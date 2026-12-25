@@ -62,6 +62,8 @@ import { hintDue, keepHints, loadHints, type HintId } from './ui/hints';
 import { SLOTS_HELD, loadoutOf, setFor, suggested, withSkill, type Loadout } from './ui/loadout';
 import { LOCAL_NAMES } from './ui/localNames';
 import { IDENTITY, SKILLS, skillOf, type GroundDef, type Skill } from './engine/skills';
+import { setsWorn } from './ui/gearLook';
+import { fetchWorn } from './ui/tierSets';
 import { figureOf, loadModels, requestAhead, type ModelKey } from './ui/models';
 import { randomName } from './ui/famousNames';
 import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_NAMES, factionOf, raceOf, racesFor, type Faction, type RaceId } from './ui/races';
@@ -307,6 +309,7 @@ async function start() {
   if (run?.state.pet) need.push(PET_FAMILIES[run.state.pet.family].model as ModelKey);
   await loadModels(import.meta.env.BASE_URL, (d, t) => { $('load').style.width = `${d / t * 100}%`; }, [...new Set(heroes)], need); // (the heroes' races' models, if not Human's)
 
+  { const on = setsWorn(shownWorn(me), me.cls), race = raceOf(me); await fetchWorn(on.shared, on.tiers, race === 'human' ? undefined : race); } // (what he has on: any other character's comes in as the home screen shows them)
   if (run) requestAhead(mobModels(zone(wakeAt)));
   const view = new View(canvas, $('pops'), wakeAt, me.cls, raceOf(me)); // (the zone he'll wake in, so it's built only once)
   const minimap = new MiniMap($('minimap') as HTMLCanvasElement), subzone = $('subzone');

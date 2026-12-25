@@ -79,6 +79,8 @@ export function tiles(geo: THREE.BufferGeometry, nx: number, nz: number, n = 16,
   return out;
 }
 
+/** The kinds of scenery laid since last asked, their shaders still to be built (warm.ts). */
+export const newPools: THREE.InstancedMesh[] = [];
 /** One part of one kind of scenery, over the whole zone: every piece's place, by the chunk that brought it, and an
  *  instanced mesh holding only those in view. One draw for the kind, however many chunks it's spread over. */
 export class Pool {
@@ -93,7 +95,7 @@ export class Pool {
   private shown = '';
   constructor(private geometry: THREE.BufferGeometry, private material: THREE.Material, private kind: string, private group: THREE.Group, private shadows: { cast: boolean; receive: boolean }) {
     if (!geometry.boundingSphere) geometry.computeBoundingSphere();
-    this.mesh = this.make(16);
+    this.mesh = this.make(16); newPools.push(this.mesh);
   }
   private make(room: number) {
     const m = new THREE.InstancedMesh(this.geometry, this.material, room);

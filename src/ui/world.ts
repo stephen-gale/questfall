@@ -20,7 +20,7 @@ import { TINTS } from './tints';
 import type { ZoneKind } from '../engine/world';
 import { effects, windOf, windy } from './gfx';
 import { heightAt } from './terrain';
-import { Pool, tiles, type Eye } from './cull';
+import { Pool, newPools, tiles, type Eye } from './cull';
 import type { HallStyle } from '../engine/maps';
 import { dressOf } from '../engine/dungeons';
 import { CELL, WORLD, cellProps, openness, sceneKind, zone, zoneKind, type Prop } from '../engine/world';
@@ -42,6 +42,10 @@ export const loadProp = (kind: string) => {
   if (!p) { p = loader.loadAsync(asset(`models/props/${file}.glb`)); props.set(file, p); }
   return p;
 };
+/** A kind of scenery fetched, and its shaders asked for, before any of it stands anywhere (warm.ts). */
+export function readyProp(kind: string) {
+  void loadProp(kind).then(g => { const hold = new THREE.Group(); for (const p of parts(kind, g)) { const m = new THREE.InstancedMesh(p.geometry, p.material, 1); hold.add(m); newPools.push(m); } });
+}
 /** Let go of the scenery but these kinds (their shapes off the graphics chip and out of memory): a phone hasn't room for
  *  every zone's. One wanted again comes from the app's own cache. */
 export function letGoProps(keep: Set<string>) {

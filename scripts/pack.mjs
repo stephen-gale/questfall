@@ -8,7 +8,7 @@
 // Shapes, skins, materials and every other key are as they were. A model already packed (marked in its extras) is left alone,
 // so it can be run again; every script that makes or changes a model writes it with `save`, which packs it.
 //
-//   node scripts/pack.mjs [--check] [files or dirs ...]   (default: public/models and its props and tiers; --check only says
+//   node scripts/pack.mjs [--check] [files or dirs ...]   (default: public/models and its props, tiers and wear; --check only says
 //   which aren't packed yet)
 import { Logger, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
@@ -108,7 +108,7 @@ export async function save(f, doc) {
 const packed = f => { const b = readFileSync(f); return /"packed":true/.test(b.toString('latin1', 20, 20 + b.readUInt32LE(12))); };
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2), check = args.includes('--check'), targets = args.filter(a => !a.startsWith('--'));
-  const files = (targets.length ? targets : ['public/models', 'public/models/props', 'public/models/tiers', 'public/models/coats'])
+  const files = (targets.length ? targets : ['public/models', 'public/models/props', 'public/models/tiers', 'public/models/wear', 'public/models/coats'])
     .flatMap(t => statSync(t).isDirectory() ? readdirSync(t).filter(f => /\.(glb|webp)$/.test(f)).map(f => join(t, f)) : [t]);
   if (check) { const left = files.filter(f => f.endsWith('.glb') && !packed(f)); console.log(left.join('\n') || 'All packed.'); process.exit(left.length ? 1 : 0); }
   if (files.length > 40 && !args.includes('--part')) {
