@@ -220,7 +220,7 @@ function seeThrough(mat: THREE.Material, ring: boolean) {
     }
     vec3 seeV = vSeeWorld - uSeeCam;
     #ifdef CUT_LID
-      if (length(uSeeCam.xz + seeV.xz * ((uSeePlayer.y - 1.0 - uSeeCam.y) / min(seeV.y, -0.001)) - uSeePlayer.xz) > uSeeRing * 0.97 && length(seeV) > ${SEE_RING.near[1].toFixed(1)}) discard; // (nothing's cut away here)
+      if (length(uSeeCam.xz + seeV.xz * ((uSeePlayer.y - 1.0 - uSeeCam.y) / min(seeV.y, -0.001)) - uSeePlayer.xz) > uSeeRing * 0.84 && length(seeV) > ${SEE_RING.near[1].toFixed(1)}) discard; // (nothing's cut away here)
     #endif
     if (${ring ? 1 : 0} == 1 && uSeeNear > 0.5) {
       float seeA = 1.0 - smoothstep(${SEE_NEAR[0].toFixed(1)}, ${SEE_NEAR[1].toFixed(1)}, length(seeV));
