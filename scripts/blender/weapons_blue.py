@@ -9,7 +9,7 @@ from weapons_green import drum, pyramid
 
 B = {}
 def weapon(fn): B[fn.__name__] = fn; return fn
-def use(**shapes): globals().update(shapes) # (weapons.py's: face, lay)
+def use(**shapes): globals().update(shapes) # (weapons.py's: limb, bow, grip, face, lay)
 def cut(w, pts, n=4, **k): w.plate(smooth(pts, n, closed=True), **k)
 
 # ── One-handed swords ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -36,6 +36,14 @@ def frostguard(w):  # Frostguard: a broad white blade, both its edges bitten int
         for y in (-0.026, 0.026): w.plate([(x - 0.03, z - 0.06), (x, z - 0.02), (x + 0.03, z - 0.06), (x + 0.012, z + 0.03), (x + 0.02, z + 0.08), (x - 0.012, z + 0.03)], t=0.007, inset=0.007, col='g_white', edge='g_white', y=y)
     w.box((0, 0, 0.08), (0.09, 0.06, 0.05), 'steel', 'white', bev=0.4); w.ball((0, 0, 0.1), 0.055, 'g_blue', sides=9); two(lambda s, f: w.spike((0.06 * s, 0, 0.06), (s, 0, -0.4), 0.12, 0.034, 'steel', 'white', sides=4))
     held(w, 'blue', 'navy', 'steel')
+
+@weapon
+def dark_iron_reaver(w):  # Dark Iron Reaver: a broad dark violet slab, squared off slanting, its back stepped, runes smouldering down it
+    k = (0x4a2c5c, 'm'); o = [(-0.08, 0.12), (-0.15, 0.2), (-0.13, 0.5), (-0.17, 0.56), (-0.15, 0.9), (-0.19, 0.98), (-0.12, 1.2), (0.12, 1.34), (0.19, 1.1), (0.15, 0.7), (0.13, 0.3), (0.08, 0.12)]
+    w.plate(o, t=0.04, inset=0.05, col=k, edge=(0x8a5a9c, 'm'), cut=lambda x, z: x > 0.05)
+    for z in (0.3, 0.52, 0.74, 0.96):
+        for y in (-0.036, 0.036): w.plate([(-0.07, z - 0.05), (0.0, z - 0.09), (0.08, z - 0.02), (0.03, z), (0.08, z + 0.06), (0.0, z + 0.03), (-0.05, z + 0.08), (-0.03, z)], t=0.014, inset=0.012, col=(0xe04cb0, 'g'), edge=(0xc02c8c, 'g'), y=y)
+    w.box((0, 0, 0.08), (0.13, 0.065, 0.05), 'dark', 'violetsteel', bev=0.35); two(lambda s, f: w.spike((0.1 * s, 0, 0.08), (s, 0, 0.5), 0.11, 0.038, 'dark', 'violetsteel', sides=4)); held(w, 'violet', 'soot', 'dark')
 
 # ── One-handed axes ───────────────────────────────────────────────────────────────────────────────────────────────────
 @weapon
@@ -144,6 +152,13 @@ def witchfury(w):  # Witchfury: a long straight blade paling from violet to whit
     w.blade([(0.12, .06), (0.2, .13), (0.3, .085), (1.2, .08), (1.94, 0)], (0xb49cd8, 'm'), 'white', core='lilac', t=0.036, core_w=0.2)
     two(lambda s, f: w.horn([(0.02 * s, 0, 0.08), (0.16 * s, 0, 0.06), (0.25 * s, 0, 0.14)], 0.042, 'violet', 'lilac')); w.ball((0, 0, 0.08), (0.07, 0.055, 0.065), 'violet', sides=8); w.gem((0, -0.05, 0.08), 0.03, 'g_violet', None); long(w, 'dark', 'violet', 'violetsteel')
 
+@weapon
+def blade_hanna(w):  # the Blade of Hanna: a long single-edged blade with an even curve, a small round black guard, a long hilt wound in lozenges
+    cut(w, [(-0.045, 0.1, 1), (-0.075, 0.6), (-0.06, 1.15), (0.02, 1.62), (0.2, 1.98, 1), (0.13, 1.55), (0.05, 1.1), (0.02, 0.6), (0.045, 0.1, 1)], t=0.03, inset=0.036, col=(0xb8bcc2, 'm'), edge='white', cut=lambda x, z: x > -0.02 + 0.035 * z * z)
+    w.band(0.07, 0.1, 0.035, 'dark', sides=14); w.band(0.1, 0.05, 0.05, 'gold'); w.haft(-0.56, 0.06, 0.04, 'soot', taper=1.0)
+    for i in range(9): z = -0.5 + 0.062 * i; [w.box((0, y, z), (0.022, 0.012, 0.024), 'tan', 'cord', bev=0.6) for y in (-0.038, 0.038)]; w.band(z + 0.031, 0.041, 0.016, (0x4a3426, 'c'), fat=1.1)
+    w.band(-0.57, 0.045, 0.06, 'gold')
+
 # ── Two-handed axes ───────────────────────────────────────────────────────────────────────────────────────────────────
 @weapon
 def rockslicer(w):  # Rockslicer: one broad grey sweep of a blade hung from the haft's end, notched like feathers along its back
@@ -248,6 +263,23 @@ def banshee_finger(w):  # Banshee Finger: a long white claw curving from a scrol
     rod(w, (0x5a2c24, 'c'), 'leatherdark', 'steel', 'steel', top=0.24); w.pommel(-0.24, 0.045, 'steel')
     cut(w, [(-0.03, 0.26, 1), (-0.045, 0.46), (0.0, 0.66), (0.14, 0.9, 1), (0.08, 0.64), (0.05, 0.46), (0.04, 0.26, 1)], t=0.034, inset=0.03, col='cloud', edge='g_white')
     w.ball((0, 0, 0.26), (0.06, 0.05, 0.05), 'steel', sides=8); w.tube([(x, 0, z) for x, z in smooth([(0.03, 0.26), (0.12, 0.2), (0.21, 0.27), (0.21, 0.4), (0.13, 0.44), (0.1, 0.37), (0.15, 0.34)], 3)], 0.022, 'bright', sides=6); w.tube([(x, 0, z) for x, z in smooth([(-0.03, 0.27), (-0.11, 0.22), (-0.16, 0.3), (-0.11, 0.37), (-0.07, 0.32)], 3)], 0.02, 'steel', sides=6)
+
+@weapon
+def wand_allistarj(w):  # the Wand of Allistarj: a red lacquered rod ringed in gold, a gold spike at its foot, a horned orange skull on top
+    k = (0xb02c30, 'm'); w.haft(-0.2, 0.46, 0.028, k, grain=False, taper=1.0)
+    for z in (-0.2, 0.14, 0.44): w.band(z, 0.034, 0.05, 'gold', fat=1.35); w.band(z + 0.035, 0.031, 0.02, 'palegold')
+    w.spike((0, 0, -0.2), (0, 0, -1), 0.15, 0.042, 'gold', 'palegold', sides=6); w.skull((0, -0.01, 0.6), 0.105, (0xd87a34, 'c'), 'g_red', fangs=True)
+    two(lambda s, f: w.horn([(0.07 * s, 0, 0.64), (0.16 * s, 0, 0.67), (0.21 * s, 0, 0.76)], 0.032, (0xc05a3c, 'c'), 'tan')); w.horn([(0, 0.02, 0.69), (0, 0.03, 0.78), (0, 0.0, 0.85)], 0.026, (0xc05a3c, 'c'), 'tan')
+
+# ── Bows ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+@weapon
+def searing_bow(w):  # the Bow of Searing Arrows: a long shallow red bow, its middle bound in grey-white cloth, bone claws at the tips, two dark blades below the grip
+    r = C((0xb03038, 'c')); p = limb(0.95, 0.24, 0.1); bow(w, p, [0.05, 0.052, 0.052, 0.05, 0.046, 0.042, 0.036, 0.03, 0.022], [r * q for q in (0.8, 1.0, 0.9, 1.06, 0.94, 1.0, 1.1, 1.2)], squash=0.85)
+    for s in (1, -1):
+        for i in (1, 2, 5): w.band(0, 0.056 if i < 5 else 0.046, 0.075, 'cloud' if i != 2 else 'cloth', at=(p[i][0] * s, 0), y=p[i][1], axis='x', fat=1.16)
+        x, y, _ = p[-1]; w.horn([(x * s, y, 0), ((x + 0.09) * s, y - 0.02, 0), ((x + 0.17) * s, y + 0.05, 0)], 0.03, 'boneold', 'bone')
+        w.horn([(0.16 * s, p[1][1], 0), (0.15 * s, p[1][1] - 0.16, 0), (0.24 * s, p[1][1] - 0.36, 0)], 0.045, 'violetsteel', 'steel', squash=0.4)
+    grip(w, 0.055, 'leather', 'leatherdark')
 
 # ── Shields ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 def studded(w, on, n, q, r, col): around(n, lambda c, s, k: w.ball((c * q, on(c * q, s * q) - 0.025, s * q), r, col, sides=6, rings=4), math.pi / n)

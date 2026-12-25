@@ -6,6 +6,7 @@
 // Agility, Spirit). Greens (uncommon) have one suffix; blues (rare) two different ones and a name of their own. One
 // suffix pool for everything.
 import { FAR_SETS, type FarSet } from './farSets';
+import { ACHERUS, GREEN_SUITS, plainName } from './gearNames';
 import { nowNamed } from './renames';
 import { rand } from './rng';
 import { MAX_LEVEL, MONEY, ROGUE_DUAL_LEVEL, STYLE_LEVEL, pace } from './tuning';
@@ -195,118 +196,22 @@ export const MAGE_SUFFIXES: { name: string; stats: Stat[] }[] = [
 ];
 
 // ── Gear classes (every five levels) ──────────────────────────────────────────────────────────────────────────────
-export const BRACKETS = ['Recruit\'s', 'Green Iron', 'Scarlet', 'Imperial Plate', 'Deathbone', 'Glorious'];
-/** The Paladin's: the Warrior's, but the last class his own. */
-export const PALADIN_BRACKETS = [...BRACKETS.slice(0, 5), 'Templar'];
-/** And the Dread Knight's his. */
-export const DREADKNIGHT_BRACKETS = [...BRACKETS.slice(0, 5), 'Acherus Knight\'s'];
-/** Leather's, and the Archer's weapons'. */
-export const LEATHER_BRACKETS = ['Scout\'s', 'Blackened Defias', 'Venomshroud', 'Devilsaur', 'Cadaverous', 'Nightshade'];
-/** The Hunter's and the Druid's leather: the shared sets, then each one's own Tier 0 at 26-30. */
-export const HUNTER_BRACKETS = [...LEATHER_BRACKETS.slice(0, 5), 'Tracker\'s'];
-export const DRUID_BRACKETS = [...LEATHER_BRACKETS.slice(0, 5), 'Grand'];
-/** Cloth's, and the Mage's weapons' (after WoW's best-remembered cloth sets; docs/mechanics.md). */
-export const CLOTH_BRACKETS = ['Linen', 'Azure Silk', 'Black Mageweave', 'Shadoweave', 'Necropile', 'Elegant'];
-/** The Priest's and the Warlock's cloth: the shared sets, then each one's own Tier 0 at 26-30. */
-export const PRIEST_BRACKETS = [...CLOTH_BRACKETS.slice(0, 5), 'Celestial'];
-export const WARLOCK_BRACKETS = [...CLOTH_BRACKETS.slice(0, 5), 'Bonecaster\'s'];
-/** Mail's (the Shaman's). */
-export const MAIL_BRACKETS = ['Light Mail', 'Chainmail', 'Scalemail', 'Banded', 'Green Dragonscale', 'Triumphant'];
-/** Which class an item level belongs to: 1–10 Recruit's, 11–20 Green Iron … 51–60 Glorious. */
+export const BRACKETS = GREEN_SUITS.plate.map(x => x.name), LEATHER_BRACKETS = GREEN_SUITS.leather.map(x => x.name), CLOTH_BRACKETS = GREEN_SUITS.cloth.map(x => x.name), MAIL_BRACKETS = GREEN_SUITS.mail.map(x => x.name);
+/** Which class an item level belongs to: 1–10 Recruit's, 11–20 Green Iron … 51–60 Warleader's. */
 export const bracketOf = (level: number) => Math.max(0, Math.min(BRACKETS.length - 1, Math.floor((level - 1) / 10)));
-/** Base names. */
-type ArmourKind = Exclude<ItemKind, 'one' | 'two' | 'ranged' | 'quiver' | 'orb' | 'junk'>;
-const NOUNS: Record<ArmourKind, string> = { head: 'Helm', shoulders: 'Pauldrons', chest: 'Breastplate', wrists: 'Vambraces', hands: 'Gauntlets', waist: 'Girdle', legs: 'Legplates', feet: 'Sabatons', shield: 'Shield' };
-const LEATHER_NOUNS: Record<ArmourKind, string> = { head: 'Hood', shoulders: 'Shoulderpads', chest: 'Jerkin', wrists: 'Bracers', hands: 'Gloves', waist: 'Belt', legs: 'Breeches', feet: 'Boots', shield: 'Shield' };
-const CLOTH_NOUNS: Record<ArmourKind, string> = { head: 'Cowl', shoulders: 'Mantle', chest: 'Robe', wrists: 'Cuffs', hands: 'Gloves', waist: 'Sash', legs: 'Leggings', feet: 'Slippers', shield: 'Shield' };
-const MAIL_NOUNS: Record<ArmourKind, string> = { head: 'Coif', shoulders: 'Spaulders', chest: 'Hauberk', wrists: 'Bracers', hands: 'Gauntlets', waist: 'Girdle', legs: 'Leggings', feet: 'Greaves', shield: 'Shield' };
-/** What WoW calls each piece, where it has one of that name (Steve 2026-12-25: "Use the exact names for everything you can"); the rest take the words above. */
-const PIECE_NAMES: Record<string, Partial<Record<ArmourKind, string>>> = {
-  'Recruit\'s': { chest: 'Tunic', legs: 'Pants', feet: 'Boots', shield: 'Shield' },
-  'Green Iron': { head: 'Helm', shoulders: 'Shoulders', chest: 'Hauberk', wrists: 'Bracers', hands: 'Gauntlets', legs: 'Leggings', feet: 'Boots' },
-  Scarlet: { chest: 'Chestpiece', wrists: 'Wristguards', hands: 'Gauntlets', waist: 'Belt', legs: 'Leggings', feet: 'Boots' },
-  'Imperial Plate': { head: 'Helm', shoulders: 'Shoulders', chest: 'Chest', wrists: 'Bracers', waist: 'Belt', legs: 'Leggings', feet: 'Boots' },
-  Deathbone: { chest: 'Chestplate', hands: 'Gauntlets', waist: 'Girdle', legs: 'Legguards', feet: 'Sabatons' },
-  Glorious: { head: 'Headdress', shoulders: 'Shoulder Pads', chest: 'Breastplate', wrists: 'Bindings', hands: 'Gauntlets', waist: 'Belt', legs: 'Legplates', feet: 'Sabatons', shield: 'Shield' },
-  Templar: { head: 'Crown', shoulders: 'Pauldrons', chest: 'Chestplate', wrists: 'Bracers', hands: 'Gauntlets', waist: 'Girdle', legs: 'Legplates', feet: 'Boots', shield: 'Shield' },
-  'Acherus Knight\'s': { head: 'Hood', shoulders: 'Pauldrons', chest: 'Tunic', wrists: 'Wristguard', hands: 'Gauntlets', waist: 'Girdle', legs: 'Legplates', feet: 'Greaves' },
-  'Scout\'s': { head: 'Hood', legs: 'Pants', feet: 'Boots' },
-  'Blackened Defias': { chest: 'Armor', hands: 'Gloves', waist: 'Belt', legs: 'Leggings', feet: 'Boots' },
-  Venomshroud: { head: 'Mask', shoulders: 'Mantle', chest: 'Vest', wrists: 'Armguards', hands: 'Mitts', waist: 'Belt', legs: 'Leggings', feet: 'Boots' },
-  Devilsaur: { hands: 'Gauntlets', legs: 'Leggings' },
-  Cadaverous: { chest: 'Armor', hands: 'Gloves', waist: 'Belt', legs: 'Leggings', feet: 'Walkers' },
-  Nightshade: { head: 'Helmet', shoulders: 'Spaulders', chest: 'Tunic', wrists: 'Armguards', hands: 'Gloves', waist: 'Girdle', legs: 'Leggings', feet: 'Boots' },
-  'Tracker\'s': { head: 'Headband', shoulders: 'Shoulderpads', chest: 'Tunic', wrists: 'Wristguards', hands: 'Gloves', waist: 'Belt', legs: 'Leggings', feet: 'Boots' },
-  Grand: { head: 'Crown', shoulders: 'Shoulders', chest: 'Breastplate', wrists: 'Armguards', hands: 'Gauntlets', waist: 'Belt', legs: 'Legguards', feet: 'Boots' },
-  Linen: { waist: 'Belt', feet: 'Boots' },
-  'Azure Silk': { head: 'Hood', chest: 'Vest', hands: 'Gloves', waist: 'Belt', legs: 'Pants' },
-  'Black Mageweave': { head: 'Headband', shoulders: 'Shoulders', chest: 'Robe', hands: 'Gloves', legs: 'Leggings', feet: 'Boots' },
-  Shadoweave: { head: 'Mask', shoulders: 'Shoulders', chest: 'Robe', hands: 'Gloves', waist: 'Belt', legs: 'Pants', feet: 'Boots' },
-  Necropile: { shoulders: 'Mantle', chest: 'Robe', wrists: 'Cuffs', legs: 'Leggings', feet: 'Boots' },
-  Elegant: { head: 'Circlet', shoulders: 'Mantle', chest: 'Tunic', wrists: 'Bracers', hands: 'Gloves', waist: 'Belt', legs: 'Leggings', feet: 'Boots' },
-  Celestial: { head: 'Crown', shoulders: 'Pauldrons', chest: 'Tunic', wrists: 'Bindings', hands: 'Handwraps', waist: 'Belt', legs: 'Kilt', feet: 'Slippers' },
-  'Bonecaster\'s': { head: 'Crown', shoulders: 'Spaulders', chest: 'Vest', wrists: 'Bindings', hands: 'Gloves', waist: 'Belt', legs: 'Sarong', feet: 'Boots' },
-  'Light Mail': { chest: 'Armor', wrists: 'Bracers', hands: 'Gloves', waist: 'Belt', legs: 'Leggings', feet: 'Boots' },
-  Chainmail: { chest: 'Armor', wrists: 'Bracers', hands: 'Gloves', waist: 'Belt', legs: 'Pants', feet: 'Boots' },
-  Scalemail: { chest: 'Vest', wrists: 'Bracers', hands: 'Gloves', waist: 'Belt', legs: 'Pants', feet: 'Boots' },
-  Banded: { head: 'Helm', shoulders: 'Pauldrons', chest: 'Armor', wrists: 'Bracers', hands: 'Gauntlets', waist: 'Girdle', legs: 'Leggings', feet: 'Boots', shield: 'Shield' },
-  'Green Dragonscale': { chest: 'Breastplate', hands: 'Gauntlets', legs: 'Leggings' },
-  Triumphant: { head: 'Skullcap', shoulders: 'Shoulder Pads', chest: 'Chestpiece', wrists: 'Bracers', hands: 'Gauntlets', waist: 'Girdle', legs: 'Legplates', feet: 'Sabatons', shield: 'Shield' },
-};
-const ONE_NOUNS: Partial<Record<WeaponType, string>> = { sword: 'Sword', axe: 'Axe', mace: 'Mace', spear: 'Spear', dagger: 'Dagger', bow: 'Bow', crossbow: 'Crossbow', staff: 'Staff', wand: 'Wand' };
-const TWO_NOUNS: Partial<Record<WeaponType, string>> = { sword: 'Greatsword', axe: 'Greataxe', mace: 'Maul', spear: 'Spear' };
 /** Whose an item is, by what it's made of: the Archer's (leather, bows, crossbows, quivers), the Mage's (cloth,
  *  staves, wands, orbs), or the Knight's (named by plate's classes). */
 export const ownerOf = (kind: ItemKind, weapon?: WeaponType, material?: ArmourType): ClassId =>
   material === 'mail' ? 'shaman' : material === 'leather' || weapon === 'bow' || weapon === 'crossbow' || kind === 'quiver' ? 'archer'
     : material === 'cloth' || weapon === 'staff' || weapon === 'wand' || kind === 'orb' ? 'mage' : 'knight';
-/** Each class's gear's classes (the words before the piece). */
-export const BRACKETS_OF: Record<ClassId, string[]> = { knight: BRACKETS, archer: HUNTER_BRACKETS, mage: CLOTH_BRACKETS, rogue: LEATHER_BRACKETS, priest: PRIEST_BRACKETS, warlock: WARLOCK_BRACKETS, paladin: PALADIN_BRACKETS, shaman: MAIL_BRACKETS, druid: DRUID_BRACKETS, dreadknight: DREADKNIGHT_BRACKETS };
-/** Whose bracket names a piece takes: its owner's, but a Paladin's plate is his own (Templar), and a Rogue's or a
- *  Druid's leather theirs (Nightshade, Grand) where the Hunter's is Tracker's, and a Priest's or a Warlock's
- *  cloth theirs (Celestial, Bonecaster's) where the Mage's is Elegant. */
-const namer = (owner: ClassId, cls?: ClassId): ClassId =>
-  owner === 'knight' && (cls === 'paladin' || cls === 'dreadknight') ? cls : owner === 'archer' && (cls === 'rogue' || cls === 'druid') ? cls
-    : owner === 'mage' && (cls === 'priest' || cls === 'warlock') ? cls : owner;
-/** A piece's plain name: its class (bracket), then the piece. `cls`, who it drops for: the Paladin's plate and weapons
- *  take his own last class's name (Templar) where the Warrior's are Glorious; likewise leather (namer). */
-export const baseName = (kind: ItemKind, level: number, weapon?: WeaponType, material?: ArmourType, cls?: ClassId) => {
-  const family = BRACKETS_OF[namer(ownerOf(kind, weapon, material), cls)][bracketOf(level)];
-  return `${family} ${PIECE_NAMES[family]?.[kind as ArmourKind] ?? (kind === 'quiver' ? 'Quiver' : kind === 'orb' ? 'Orb' : kind === 'one' || kind === 'ranged' ? ONE_NOUNS[weapon!] : kind === 'two' ? TWO_NOUNS[weapon!] : (material === 'leather' ? LEATHER_NOUNS : material === 'cloth' ? CLOTH_NOUNS : material === 'mail' ? MAIL_NOUNS : NOUNS)[kind as ArmourKind])}`;
+/** Each class's armour, by class of level: the greens' suits (gearNames.ts), the Dread Knight's last his own. */
+export const BRACKETS_OF: Record<ClassId, string[]> = {
+  knight: BRACKETS, paladin: BRACKETS, dreadknight: [...BRACKETS.slice(0, 5), ACHERUS.name], archer: LEATHER_BRACKETS, rogue: LEATHER_BRACKETS, druid: LEATHER_BRACKETS,
+  mage: CLOTH_BRACKETS, priest: CLOTH_BRACKETS, warlock: CLOTH_BRACKETS, shaman: MAIL_BRACKETS,
 };
-
-/** A blue's name: its own, from the class's word and a word for the piece ("Gravewatch Helm", "Bonesplitter"). */
-const ROOTS = [
-  ['Gloom', 'Thorn', 'Moss', 'Oak', 'Bramble', 'Fern'],
-  ['Grave', 'Bone', 'Marrow', 'Cairn', 'Ash', 'Dusk'],
-  ['Stone', 'Ruin', 'Crown', 'Rubble', 'Pillar', 'Flint'],
-  ['Storm', 'Thunder', 'Zephyr', 'Squall', 'Tempest', 'Sky'],
-  ['Frost', 'Dread', 'Blood', 'Wraith', 'Grim', 'Night'],
-  ['Dawn', 'Sun', 'King', 'Glory', 'Oath', 'Star'],
-];
-const TAILS = ['warden', 'heart', 'bound', 'watch', 'guard', 'crest', 'forged', 'vein', 'wake', 'born'];
-const BLUE_NOUNS: Record<ArmourKind, string[]> = {
-  head: ['Helm', 'Visor', 'Greathelm'], shoulders: ['Pauldrons', 'Mantle', 'Spaulders'], chest: ['Cuirass', 'Breastplate', 'Carapace'],
-  wrists: ['Vambraces', 'Bracers', 'Armguards'], hands: ['Gauntlets', 'Grips', 'Fists'], waist: ['Girdle', 'Waistguard', 'Warbelt'], legs: ['Greaves', 'Legguards', 'Legplates'], feet: ['Sabatons', 'Treads', 'Stompers'], shield: ['Aegis', 'Bulwark', 'Ward'],
-};
-const BLUE_LEATHER: Record<ArmourKind, string[]> = {
-  head: ['Hood', 'Cowl', 'Mask'], shoulders: ['Shoulderpads', 'Mantle', 'Spaulders'], chest: ['Jerkin', 'Tunic', 'Vest'],
-  wrists: ['Bracers', 'Armguards', 'Wristwraps'], hands: ['Gloves', 'Grips', 'Handwraps'], waist: ['Belt', 'Waistband', 'Strap'], legs: ['Breeches', 'Leggings', 'Trousers'], feet: ['Boots', 'Treads', 'Footpads'], shield: ['Ward'],
-};
-const BLUE_MAIL: Record<ArmourKind, string[]> = {
-  head: ['Coif', 'Headguard', 'Helm'], shoulders: ['Spaulders', 'Mantle', 'Shoulderguards'], chest: ['Hauberk', 'Chain', 'Vest'],
-  wrists: ['Bracers', 'Wristguards', 'Armbands'], hands: ['Gauntlets', 'Grips', 'Handguards'], waist: ['Girdle', 'Waistguard', 'Links'], legs: ['Leggings', 'Legguards', 'Kilt'], feet: ['Greaves', 'Boots', 'Treads'], shield: ['Ward'],
-};
-const BLUE_CLOTH: Record<ArmourKind, string[]> = {
-  head: ['Cowl', 'Circlet', 'Hood'], shoulders: ['Mantle', 'Amice', 'Shoulders'], chest: ['Robe', 'Vestments', 'Raiment'],
-  wrists: ['Cuffs', 'Bindings', 'Wristwraps'], hands: ['Gloves', 'Handwraps', 'Mitts'], waist: ['Sash', 'Cord', 'Cincture'], legs: ['Leggings', 'Pants', 'Trousers'], feet: ['Slippers', 'Sandals', 'Footwraps'], shield: ['Ward'],
-};
-const WEAPON_TAILS: Record<WeaponType, string[]> = {
-  sword: ['reaver', 'fang', 'edge', 'brand'], axe: ['splitter', 'cleaver', 'bite', 'hewer'],
-  mace: ['breaker', 'crusher', 'smasher', 'fall'], spear: ['piercer', 'lance', 'spire', 'thorn'], dagger: ['shiv', 'stiletto', 'sting', 'whisper'],
-  bow: ['string', 'flight', 'song', 'reach'], crossbow: ['bolt', 'quarrel', 'striker', 'shot'],
-  staff: ['staff', 'spire', 'stave', 'rod'], wand: ['wand', 'spark', 'gleam', 'twig'],
-};
+/** What WoW calls it (gearNames.ts), less a green's "of the Bear": `fine`, a blue or an epic of no set. `cls`, who it drops for. */
+export const baseName = (kind: ItemKind, level: number, weapon?: WeaponType, material?: ArmourType, cls?: ClassId, fine = false, id = 0) =>
+  plainName(kind, bracketOf(level), weapon, material ?? 'plate', fine, id, cls === 'dreadknight');
 
 // ── Bases ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 /** Gear grows ×1.5 every six item levels, like the character's power and the mobs' health. */
@@ -517,8 +422,7 @@ export const sharedOut = (it: Item): Item => isSetPiece(it) || !ARMOUR_KINDS.inc
 export function matching(it: Item, kind: 'wrists' | 'waist', id: number, cls: ClassId): Item {
   const tier = setTier(it), owner = setOf(it), material = armourType(it)!;
   if (tier !== undefined && owner) return epicItem(owner, kind, id, tier);
-  const noun = (material === 'leather' ? BLUE_LEATHER : material === 'cloth' ? BLUE_CLOTH : material === 'mail' ? BLUE_MAIL : BLUE_NOUNS)[kind][0];
-  return { ...it, id, kind, name: it.suffixes.length > 1 ? it.name.replace(/\S+$/, noun) : `${baseName(kind, it.level, undefined, material, cls)}${it.suffixes[0] ? ` ${it.suffixes[0]}` : ''}`,
+  return { ...it, id, kind, name: it.suffixes.length > 1 ? baseName(kind, it.level, undefined, material, cls, true) : `${baseName(kind, it.level, undefined, material, cls)}${it.suffixes[0] ? ` ${it.suffixes[0]}` : ''}`,
     armour: armourFor(kind, it.level, material), stats: spread(it.stats, LOOT.weight[kind]! / LOOT.weight[it.kind]!) };
 }
 
@@ -609,11 +513,7 @@ export function rollItem(seed: number, base: number, id: number, rarity: Rarity 
     stats[suf.stats[0]] = (stats[suf.stats[0]] ?? 0) + a;
     if (share - a > 0) stats[suf.stats[1]] = (stats[suf.stats[1]] ?? 0) + share - a;
   });
-  const b = bracketOf(level);
-  const name = fine
-    ? weapon ? `${pick(ROOTS[b])}${pick(WEAPON_TAILS[weapon])}` : kind === 'quiver' ? `${pick(ROOTS[b])}${pick(['fletch', 'flight', 'feather', 'shaft'])} Quiver`
-      : kind === 'orb' ? `${pick(ROOTS[b])}${pick(['glow', 'light', 'heart', 'eye'])} Orb` : `${pick(ROOTS[b])}${pick(TAILS)} ${pick((material === 'leather' ? BLUE_LEATHER : material === 'cloth' ? BLUE_CLOTH : material === 'mail' ? BLUE_MAIL : BLUE_NOUNS)[kind as ArmourKind])}`
-    : `${baseName(kind, level, weapon, material, forCls)} ${sufs[0].name}`;
+  const plain = baseName(kind, level, weapon, material, forCls, fine, id), name = fine ? plain : `${plain} ${sufs[0].name}`;
   const item: Item = { id, kind, name, level, suffixes: sufs.map(x => x.name), stats };
   if (fine) item.rarity = rarity;
   if (weapon) { item.weapon = weapon; item.damage = ratingFor(level); }
@@ -682,6 +582,13 @@ export const baseLine = (it: Item) => (it.damage ? `Damage ${it.damage}` : it.ar
 /** A rough worth, for comparing items in the same slot. */
 export const score = (it: Item) => Object.values(it.stats).reduce((a, b) => a + b, 0) + (it.armour ?? 0) / 3 + (it.damage ?? 0) / 2;
 
+/** A found green, blue or epic (one suffix or two; a set's piece and a boss's own have none) under the name of what it's now drawn as. */
+function named(it: Item): Item {
+  const n = it.suffixes?.length ?? 0, dread = /^(Acherus Knight's|Runed Soulblade)/.test(it.name) ? 'dreadknight' : undefined;
+  if (!n || it.kind === 'junk' || it.rarity === 'poor') return it;
+  const plain = baseName(it.kind, it.level, it.weapon, armourType(it), dread, n > 1, it.id);
+  return { ...it, name: n > 1 ? plain : `${plain} ${it.suffixes[0]}` };
+}
 /** Items saved before plate (a single weapon slot), or with this morning's direct stats: the same item in today's
  *  terms: its slot (the old weapon slot is the main hand), item level and points, as attributes (Damage → Strength,
  *  Health → Stamina, Crit → Agility, Regen → Spirit; armour, damage reduction and block → Stamina, attack speed and crit
@@ -691,7 +598,7 @@ export function upgradeItem(old: Record<string, unknown>): Item | null {
   if (typeof old !== 'object' || !old || typeof old.level !== 'number' || typeof old.name !== 'string') return null;
   const stats: Partial<Record<Stat, number>> = {};
   for (const [k, v] of Object.entries((old.stats ?? {}) as Record<string, number>)) if (BACK[k]) stats[BACK[k]] = (stats[BACK[k]] ?? 0) + v;
-  if (old.kind) return freshPiece({ ...(old as unknown as Item), name: nowNamed(old.name), stats });
+  if (old.kind) return freshPiece(named({ ...(old as unknown as Item), name: nowNamed(old.name), stats }));
   const slotMap: Record<string, ItemKind> = { weapon: 'one', head: 'head', chest: 'chest', hands: 'hands', legs: 'legs', feet: 'feet' };
   const kind = slotMap[old.slot as string];
   if (!kind) return null;

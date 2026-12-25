@@ -270,7 +270,7 @@ export const BOSS_ARMS: readonly BossArm[] = [...[...ROWS, ...FAR_ROWS].map(([lo
 })];
 const BY_NAME = new Map(BOSS_ARMS.map(a => [a.name, a]));
 /** The boss's own piece an item is, if it's one. */
-export const armOf = (it: Pick<Item, 'name' | 'rarity'>): BossArm | undefined => it.rarity === 'blue' || it.rarity === 'epic' ? BY_NAME.get(it.name) : undefined;
+export const armOf = (it: Pick<Item, 'name' | 'rarity'> & { suffixes?: string[] }): BossArm | undefined => (it.rarity === 'blue' || it.rarity === 'epic') && !it.suffixes?.length ? BY_NAME.get(it.name) : undefined;
 
 const uses = (cls: ClassId, a: BossArm) => CLASS_GEAR[cls].kinds.includes(a.kind) && (!a.weapon || CLASS_GEAR[cls].weapons.includes(a.weapon)) && (!a.material || a.material === ARMOUR_OF[cls]);
 /** What a boss leaves that `cls` can use, at `level` (no helms or shoulders before KIND_LEVEL). */

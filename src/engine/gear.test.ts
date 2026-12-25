@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { zoneQuests, objectives, setStyle } from './sim';
 import { mobScale } from './talents';
-import { BRACKETS_OF, CLASSES, LOOT, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, setTier, upgradeItem, usable, type Item } from './loot';
+import { baseName, CLASSES, LOOT, SUFFIXES, armourFor, bracketOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, setTier, upgradeItem, usable, type Item } from './loot';
 import { zone, zoneSeed } from './world';
 import { riftSpot } from './rifts';
 import type { Input } from './types';
@@ -52,7 +52,7 @@ describe('gear', () => {
       expect(it.level).toBeLessThan(base + 6);
       expect(Object.keys(it.stats).length).toBeGreaterThan(0);
       expect(it.name).toMatch(/ of /);
-      expect(it.name.startsWith(BRACKETS_OF[ownerOf(it.kind, it.weapon, it.material)][bracketOf(it.level)])).toBe(true); // its class, by item level (every five)
+      expect(it.name).toBe(`${baseName(it.kind, it.level, it.weapon, it.material, undefined, false, it.id)} ${it.suffixes[0]}`); // WoW's name for it, by item level (every ten)
       expect(it.suffixes).toHaveLength(1);
       if (it.kind === 'one' || it.kind === 'two' || it.kind === 'ranged') { expect(it.weapon).toBeDefined(); expect(it.damage).toBe(ratingFor(it.level)); }
       else if (it.kind !== 'quiver' && it.kind !== 'orb') expect(it.armour).toBe(armourFor(it.kind, it.level, it.material)); // (a quiver: its stats alone)
@@ -60,17 +60,17 @@ describe('gear', () => {
     }
   });
 
-  it('blues: two different suffixes, a name of their own, more points than a green', () => {
+  it('blues: two different suffixes, WoW\'s name with no suffix to it, more points than a green', () => {
     let seed = 9; const names = new Set<string>();
     for (let k = 0; k < 120; k++) {
       let b, g; [b, seed] = rollItem(seed, 2, k, 'blue'); const s2 = seed; [g] = rollItem(s2, 2, k);
-      expect(b.rarity).toBe('blue'); expect(b.name).not.toMatch(/ of /);
+      expect(b.rarity).toBe('blue'); expect(b.name).toBe(baseName(b.kind, b.level, b.weapon, b.material, undefined, true, k));
       expect(b.suffixes).toHaveLength(2); expect(b.suffixes[0]).not.toBe(b.suffixes[1]);
       names.add(b.name);
       const pts = (it: typeof b) => Object.values(it.stats).reduce((a, x) => a + x, 0);
       if (g.kind === b.kind && g.level === b.level) expect(pts(b)).toBeGreaterThan(pts(g));
     }
-    expect(names.size).toBeGreaterThan(40);
+    expect(names.size).toBeGreaterThan(10);
   });
 
   it('stats turn into effects; armour cuts hits; only the style in use counts its weapons', () => {
@@ -236,6 +236,10 @@ describe('loot on the ground', () => {
   it('renames what was saved under an older name, and keeps it its set\'s', () => {
     const was = (name: string, kind: Item['kind'], rarity?: Item['rarity']) => upgradeItem({ id: 1, kind, name, level: 60, rarity, suffixes: [], stats: { str: 5 } })!;
     expect(was('Iron Vow Pauldrons of the Bear', 'shoulders').name).toBe('Glorious Pauldrons of the Bear');
+    // (a green or a blue that was found: what it's now drawn as)
+    const found = (name: string, kind: Item['kind'], suffixes: string[], rarity?: Item['rarity'], weapon?: Item['weapon']) => upgradeItem({ id: 1, kind, name, level: 45, rarity, weapon, suffixes, stats: { str: 5 } })!.name;
+    expect(found('Gravebone Greatsword of the Bear', 'two', ['of the Bear'], undefined, 'sword')).toBe('Moonsteel Broadsword of the Bear');
+    expect(found('Dreadwatch Visor', 'head', ['of the Bear', 'of Stamina'], 'blue')).toBe('Deathbone Helm');
     expect(was("Stormcaller's Coif of the Owl", 'head').name).toBe('Triumphant Coif of the Owl');
     const old = was('Cenarian Helm', 'head', 'epic'); expect(old.name).toBe('Cenarion Helm'); expect(setTier(old)).toBe(2);
     expect(was("Turalyan's Helm of Triumph", 'head', 'epic').name).toBe("Turalyon's Helm of Triumph");

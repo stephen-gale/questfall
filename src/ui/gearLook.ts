@@ -8,10 +8,11 @@
 import { figureHeights, keepPaint, paintFigure } from './paint';
 import { asset } from './asset';
 import * as THREE from 'three';
-import { ARMOUR_SLOTS, DREADKNIGHT_BRACKETS, EPIC_SETS, armourType, bracketOf, isSetPiece, setOf as classSet, setTier, type ClassId, type GearSlot, type Item, type Style, type WeaponType } from '../engine/loot';
+import { ARMOUR_SLOTS, EPIC_SETS, armourType, bracketOf, isSetPiece, setOf as classSet, setTier, type ClassId, type GearSlot, type Item, type Style } from '../engine/loot';
 import { armOf } from '../engine/bossLoot';
 import type { Figure } from './models';
 import { propGroup } from './world';
+import { ACHERUS, BLUE_SHIELDS, GREEN_SHIELDS, SOULBLADE, armFor, suitOf, type Suit } from '../engine/gearNames';
 import { SKINS } from './armourSkins';
 import { repainted } from './repaint';
 import { OWN_COVERS, TIER_COVERS, hangShared, tierFile, wearTiers, type SharedSet } from './tierSets';
@@ -138,34 +139,7 @@ function prepare(f: Figure): Dressing {
 }
 
 // ── Weapons ──────────────────────────────────────────────────────────────────────────────────────────────────────
-/** The models for each class (Recruit's … Champion's) of each kind of weapon, and their scales. Bracket 0 is WoW's worn
- *  starting weapons, 1-5 each class's iconic WoW Classic weapon of that kind: all our own models, in their own colours
- *  (scripts/blender/weapons.py, docs/mechanics.md, Weapon looks). Where a class has more than one, each item is one of
- *  them (by its id). */
-type Look = [string, number];
-type Looks = Look[][];
-const g = (...names: string[]): Look[] => names.map(n => [`gw_${n}`, 1]);
-const ONE: Partial<Record<WeaponType, Looks>> = {
-  sword: [g('worn_sword'), g('redmask_barb'), g('silversong'), g('sandfang'), g('warchiefs_edge'), g('moonsong')],
-  axe: [g('worn_axe'), g('foremans_reaver'), g('crimson_hatchet'), g('bonecleaver'), g('sunderer'), g('deepwood_axe')],
-  mace: [g('worn_mace'), g('cooks_mallet'), g('vigil_mace'), g('troll_skullcrusher'), g('anvilbreaker'), g('lightstone_hammer')],
-  spear: [g('worn_spear'), g('tribal_spear'), g('crimson_halberd'), g('frostbarb_spear'), g('smiting_halberd'), g('dunebarb')],
-  dagger: [g('worn_dagger'), g('thiefs_knife'), g('scarlet_kris'), g('crystalfang'), g('emberedge'), g('cinderfang')], // (the Rogue's)
-};
-/** The Archer's ranged weapons, held when she shoots; the casters' staves and wands. */
-const RANGED: Partial<Record<WeaponType, Looks>> = {
-  bow: [g('worn_bow'), g('ash_shortbow'), g('thornbough_longbow'), g('venomspit_bow'), g('bonewing_bow'), g('strikeshot_bow')],
-  crossbow: [g('xbow_hunting'), g('xbow_hunting'), g('xbow_vigil'), g('xbow_talon'), g('xbow_carver'), g('xbow_ashen')],
-  staff: [g('gnarled_staff'), g('gnarled_staff'), g('silverspire_staff'), g('glamour_rod'), g('scholars_charge'), g('dominion_staff')],
-  wand: [g('starshard_wand'), g('starshard_wand'), g('gravestone_rod'), g('frostsnap_wand'), g('ghastgrip_wand'), g('cinderglass_wand')],
-};
-const TWO: Partial<Record<WeaponType, Looks>> = {
-  sword: [g('worn_greatsword'), g('ironbound_claymore'), g('silverwrought_champion'), g('sandlash'), g('gravelords_runeblade'), g('dawnward')],
-  axe: [g('worn_battleaxe'), g('corpsehewer'), g('whirling_reaper'), g('bonesplitter_greataxe'), g('headsmans_cleaver'), g('runeglass_reaper')],
-  mace: [g('worn_club'), g('foremans_maul'), g('vigil_maul'), g('troll_skullcrusher').map(([k]) => [k, 1.5] as Look), g('earthshaker_maul'), g('emberhand_maul')],
-  spear: [g('worn_spear'), g('tribal_spear'), g('crimson_halberd'), g('frostbarb_spear'), g('smiting_halberd'), g('dunebarb')],
-};
-const SHIELDS: Looks = [g('worn_shield'), g('redmask_buckler'), g('vigil_heater'), g('highguard_heater'), g('skullfire_shield'), g('drillspike_disk')];
+// (which model each green and blue is: src/engine/gearNames.ts; all our own, scripts/blender/weapons.py, docs/mechanics.md, Weapon looks)
 /** The classes' epic weapons and shields, each its own model (by the first word of its name). */
 const EPIC_LOOK: Record<string, string> = {
   Kingsbane: 'kingsbane', Ashfall: 'ashfall', Bulwark: 'ashen_bulwark', Dawnmaul: 'dawnmaul', Dawnforge: 'dawnforge', Aegis: 'sunward_aegis',
@@ -178,6 +152,12 @@ const RUNEBLADES = { set: ['ramskull_runeblade', 'ebon_greatsword'], plain: ['ru
 const RARE_SIZE = 1.12;
 /** Shields beside his own round shield's size (a buckler): drawn bigger, as WoW's cover the forearm. */
 const SHIELD_SIZE = 1.4;
+/** Whether it's one of the famous ones (a blue, an epic) or a plain green. */
+export const fineOf = (it: Item) => it.rarity === 'blue' || it.rarity === 'epic';
+/** The suit an armour piece belongs to (gearNames.ts), if it's no class's set nor a boss's own. */
+export const suitFor = (it: Item): Suit | undefined => { const m = armourType(it); return !m || classSet(it) || armOf(it) ? undefined : suitOf(m, bracketOf(it.level), fineOf(it), it.name.startsWith(ACHERUS.name)); };
+/** The other paint a piece is in (armourSkins.ts), if any: a boss's own, or a suit's. */
+const skinName = (it: Item) => armOf(it)?.skin ?? suitFor(it)?.skin;
 /** An item's model and scale. A boss's own (bossLoot.ts) has one of its own. */
 export function lookOf(it: Item): { key: string; scale: number } {
   const b = bracketOf(it.level), arm = armOf(it);
@@ -185,10 +165,12 @@ export function lookOf(it: Item): { key: string; scale: number } {
   const w = it.weapon ?? 'sword';
   const cls = classSet(it), tier = setTier(it) ?? 0, twin = cls && cls !== 'dreadknight' && tier > 2 ? EPIC_SETS[cls].pieces[it.kind]?.name : it.name; // (Tiers 2 to 10 share Tier 1's weapons, WoW's having none)
   const epic = isSetPiece(it) && twin ? cls === 'dreadknight' ? RUNEBLADES.set[it.kind === 'two' ? 1 : 0] : EPIC_LOOK[twin.split(/[ ,]/)[0]]
-    : w === 'sword' && it.name.startsWith(DREADKNIGHT_BRACKETS[5]) ? RUNEBLADES.plain[it.kind === 'two' ? 1 : 0] : undefined;
-  const looks = epic ? g(epic) : (it.kind === 'shield' ? SHIELDS : it.kind === 'two' ? (TWO[w] ?? TWO.sword!) : it.kind === 'ranged' ? (RANGED[w] ?? RANGED.bow!) : (ONE[w] ?? ONE.sword!))[b];
-  const [key, scale] = looks[Math.abs(it.id) % looks.length];
-  return { key, scale: scale * ((it.rarity === 'blue' || it.rarity === 'epic') && b >= 4 ? RARE_SIZE : 1) };
+    : w === 'sword' && it.name.startsWith(SOULBLADE) ? RUNEBLADES.plain[it.kind === 'two' ? 1 : 0] : undefined;
+  if (epic) return { key: `gw_${epic}`, scale: b >= 4 ? RARE_SIZE : 1 };
+  if (it.rarity === 'poor' && w === 'bow') return { key: 'gw_worn_bow', scale: 1 }; // (what a Hunter starts with)
+  const fine = fineOf(it), row = it.kind === 'shield' ? (fine ? BLUE_SHIELDS : GREEN_SHIELDS)[b] : undefined;
+  const [look] = row?.find(([, name]) => it.name.startsWith(name)) ?? armFor(it.kind, b, w, fine, it.id);
+  return { key: `gw_${look}`, scale: fine && b >= 4 ? RARE_SIZE : 1 };
 }
 
 /** What burns or shines in our own models (their `gw_glow` corners): its own colour, whatever the light, a little
@@ -313,8 +295,8 @@ export function setOf(worn: Partial<Record<GearSlot, Item>>, kind: 'plate' | 'le
     const it = worn[slot];
     const t = it && armourType(it);
     if (!it || (t !== kind && !(kind === 'cloth' && t === 'mail'))) continue;
-    const b = bracketOf(it.level), skin = SKINS[armOf(it)?.skin ?? ''];
-    const n = skin ? +skin[0].replace(/\D+/, '') : own && (setTier(it) ?? 0) >= 2 ? own.epic : own && b === 5 ? own.own : t === 'mail' ? (b === 5 ? 8 : MAIL_SETS + b) : b;
+    const b = bracketOf(it.level), skin = SKINS[skinName(it) ?? ''], shared = suitFor(it)?.set;
+    const n = skin ? +skin[0].replace(/\D+/, '') : own && (setTier(it) ?? 0) >= 2 ? own.epic : shared ?? (own && b === 5 ? own.own : t === 'mail' ? (b === 5 ? 8 : MAIL_SETS + b) : b);
     out[slot] = n;
   }
   return out;
@@ -362,8 +344,8 @@ function wearSet(f: Figure, kind: 'plate' | 'leather' | 'cloth', set: Partial<Re
     const o = n === undefined ? undefined : f.body.getObjectByName(`${kind}${n}_${slot}`);
     if (!o) continue;
     o.visible = true;
-    const skin = SKINS[armOf(worn[slot]!)?.skin ?? ''], first = setTier(worn[slot]) === 1 ? classSet(worn[slot]) : undefined;
-    coat(f, o, skin ? (map, piece) => repainted(armOf(worn[slot]!)!.skin!, map, piece, skin[1]) : first && (map => coatOf(first, map)));
+    const paint = skinName(worn[slot]!), skin = SKINS[paint ?? ''], first = setTier(worn[slot]) === 1 ? classSet(worn[slot]) : undefined;
+    coat(f, o, skin ? (map, piece) => repainted(paint!, map, piece, skin[1]) : first && (map => coatOf(first, map)));
   }
   if (late.size) void Promise.all(late).then(again, () => { /* (offline: what he had on stays) */ });
 }
@@ -397,9 +379,9 @@ function coat(f: Figure, o: THREE.Object3D, paint?: (own: THREE.Texture, piece: 
  *  faces leave them showing. A new set with such a helm goes here. */
 type Covers = Record<'hair' | 'ears' | 'nose', readonly number[]>;
 const COVERS: Record<'plate' | 'leather' | 'cloth', Covers> = {
-  plate: { hair: [1, 3, 4, 5, 7, 8], ears: [0, 1, 2, 3, 4, 5, 6, 7, 8], nose: [1, 3, 4, 5, 8] },
-  leather: { hair: [4, 5, 6, 8, 9], ears: [4, 5, 6, 8, 9], nose: [1, 5, 8] },
-  cloth: { hair: [1, 4, 7, 12, 14, 16, 17], ears: [1, 4, 7, 8, 12, 14, 15, 16, 17], nose: [3, 7] },
+  plate: { hair: [1, 3, 4, 5, 7, 8, 10, 11, 12, 13], ears: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13], nose: [1, 3, 4, 5, 8, 10, 11, 12, 13] },
+  leather: { hair: [4, 5, 6, 8, 9, 12, 13, 14], ears: [4, 5, 6, 8, 9, 12, 13, 14], nose: [1, 5, 8] },
+  cloth: { hair: [1, 4, 7, 12, 14, 16, 17, 22, 23, 24, 25, 26], ears: [1, 4, 7, 8, 12, 14, 15, 16, 17, 22, 23, 24, 25, 26], nose: [3, 7, 24, 25] },
 };
 /** Show a race's own features (scripts/blender/race.py) unless the helm of set `n` covers them (`closed`: a helm of no
  *  set that covers everything). Ears and nose are the gnomes': the elves' long ears stand out of a helm, as WoW's. */
@@ -510,7 +492,6 @@ function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   orbOn(f, worn.quiver?.kind === 'orb' ? worn.quiver : undefined);
 }
 /** Her orb (or what she holds in her off hand), by class. */
-const ORBS = ['orb_moss', 'orb_moss', 'orb_blue', 'orb_violet', 'orb_ember', 'orb_sun'];
 /** Her orb, held in her left hand. */
 function orbOn(f: Figure, it: Item | undefined) {
   const hand = f.body.getObjectByName('handslotl');
@@ -531,9 +512,8 @@ function orbOn(f: Figure, it: Item | undefined) {
 export const ORB = { x: 0, y: 0.08, z: 0.02 };
 
 /** Quivers, by class. */
-const QUIVERS = ['quiver_light', 'quiver_light', 'quiver_heavy', 'quiver_sinew', 'quiver_night', 'quiver_night'];
 /** A quiver's or an orb's model. */
-export const offLook = (it: Item) => `gw_${(it.kind === 'orb' ? ORBS : QUIVERS)[bracketOf(it.level)]}`;
+export const offLook = (it: Item) => `gw_${armFor(it.kind, bracketOf(it.level), undefined, fineOf(it), it.id)[0]}`;
 
 /** Her quiver, on her back (on the chest bone, behind and over her left shoulder). */
 function quiverOn(f: Figure, it: Item | undefined) {

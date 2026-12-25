@@ -15,16 +15,16 @@ renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.A
 // (the heroes of the races that a class with no humans is drawn on, besides the human ones)
 const ready = loadModels(import.meta.env.BASE_URL, undefined, [figureOf('archer', 'dwarf'), figureOf('druid', 'nightelf'), figureOf('shaman', 'dwarf')]);
 
-/** A piece by a short name: `slot: [level, weapon or material, id]`, or `t<tier>` for the class's set piece. */
-type Spec = Partial<Record<GearSlot, [number, string?, number?] | `t${number}` | `@${string}`>>; // (`@look`: a boss's own, bossLoot.ts)
+/** A piece by a short name: `slot: [level, weapon or material, id, rarity]` (a green, unless it says), or `t<tier>` for the class's set piece. */
+type Spec = Partial<Record<GearSlot, [number, string?, number?, Item['rarity']?] | `t${number}` | `@${string}`>>; // (`@look`: a boss's own, bossLoot.ts)
 const KIND: Partial<Record<GearSlot, Item['kind']>> = { main: 'one', off: 'one' };
 function wornOf(cls: ClassId, spec: Spec): Partial<Record<GearSlot, Item>> {
   const worn: Partial<Record<GearSlot, Item>> = {};
-  for (const [slot, s] of Object.entries(spec) as [GearSlot, [number, string?, number?] | string][]) {
+  for (const [slot, s] of Object.entries(spec) as [GearSlot, [number, string?, number?, Item['rarity']?] | string][]) {
     const kind = KIND[slot] ?? (slot as Item['kind']);
     if (typeof s === 'string' && s[0] === '@') { worn[slot] = bossItem(BOSS_ARMS.find(a => a.look === s.slice(1))!, cls, 1, { level: 60, set: 2 }); continue; }
     if (typeof s === 'string') { worn[slot] = epicItem(cls, kind, 1, +s.slice(1) as SetTier); continue; }
-    const it = { id: s[2] ?? 0, kind, name: 'x', level: s[0], rarity: 'green', suffixes: [], stats: {} } as unknown as Item;
+    const it = { id: s[2] ?? 0, kind, name: 'x', level: s[0], rarity: s[3] ?? 'green', suffixes: [], stats: {} } as unknown as Item;
     if (['main', 'off', 'two', 'ranged'].includes(slot)) it.weapon = s[1] as Item['weapon']; else if (s[1]) it.material = s[1] as Item['material'];
     if (slot === 'quiver' && s[1] === 'orb') { it.kind = 'orb'; delete it.material; }
     worn[slot] = it as Item;
