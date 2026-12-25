@@ -1553,8 +1553,9 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
  *  past `far` the fourth, as Outland's and Northrend's sets make you stronger more slowly.
  *  Where you step in: `clear` m off any camp and `tents` off the tents at the way in, no more than `inside` m from where
  *  you'd land. The portal home opens `near` m off you, and has to be `away` m clear of you before it
- *  takes you. `tap` m: the Meeting Stone's reach. */
-export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, raid: 0.5, boss: 25, side: 0.6, last: 0.75, half: 2, halfTo: 7, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, packs: [24, 32], beside: 12, clear: 13, tents: 3, inside: 80, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
+ *  takes you. `tap` m: the Meeting Stone's reach. `xp`: what a kill in one is worth of its XP
+ *  outdoors, bosses aside: its packs stand so close that a level and a half came before the boss did (Steve 2026-12-25). */
+export const RIFT = { level: 60, need: 100, xp: 0.4, pack: 6, rare: 10, passive: 1, raid: 0.5, boss: 25, side: 0.6, last: 0.75, half: 2, halfTo: 7, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, packs: [24, 32], beside: 12, clear: 13, tents: 3, inside: 80, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
 /** The classes against a dungeon's or raid's bosses: how many times as hard each hits them (its pet and bleeds too), and is hit by them.
  *  The boss's escort and helpers count as him. Each gates the next. (Hunter and Shaman had bonuses here, and the Mage a bigger one, until the bot playtest of 2026-12-25: they never lost.) */
 export const BOSS_CLASS: Partial<Record<import('./loot').ClassId, { dealt?: number; taken?: number }>> = { mage: { dealt: 1.2, taken: 0.8 }, warlock: { dealt: 1.1, taken: 0.9 }, priest: { dealt: 0.8, taken: 1.4 } };
