@@ -83,7 +83,6 @@ button { font-family: var(--body); }
 .riftbar span em { overflow: hidden; text-overflow: ellipsis; font-style: normal; } /* (a long name cut short, how full never) */
 .riftbar.full i { animation: riftfull 1.4s ease-in-out infinite; }
 @keyframes riftfull { 50% { filter: brightness(1.5); } }
-#fade.nether { background: radial-gradient(circle at 50% 45%, #8fd0ff, #1c5cb8 45%, #041230); }
 .card.rift .deep { display: grid; gap: 2px; text-align: center; } .card.rift .deep b { font: 400 22px var(--title); }
 .card.rift p { text-align: center; margin: 6px 0; } .card.rift button.in { display: block; margin: 12px auto 0; min-height: 44px; }
 .card.rift h3 { margin: 10px 0 4px; text-align: center; font: 400 15px var(--title); }
@@ -708,8 +707,6 @@ body.ghost #fury, body.fallen #fury { display: none; }
 #banner.show { animation: banner 1.8s cubic-bezier(.2, .7, .3, 1) forwards; }
 @keyframes banner { 0% { opacity: 0; } 14% { opacity: 1; }
   78% { opacity: 1; } 100% { opacity: 0; transform: translateY(-4px); } }
-#fade { position: fixed; inset: 0; z-index: 25; background: #000; opacity: 0; pointer-events: none; transition: opacity .3s; } /* (over the HUD: a zone's loading screen) */
-#fade.on { opacity: 1; }
 body.hurt::after { content: ""; position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 90px #a0000080; animation: hurt .35s ease-out forwards; }
 @keyframes hurt { to { opacity: 0; } }
 
@@ -1303,21 +1300,6 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 .itemcard span { color: #fff; }
 .itemcard .setname { color: #ffd100; margin-top: 6px; } .itemcard .setbonus { color: #808080; } .itemcard .setbonus.on { color: #1eff00; }
 
-/* Loading, kept clean (Steve, 2026-12-17): black, where you're going over a bar, in the middle. Opaque, over everything.
-   Quiet, not shiny (Steve 2026-12-18 found the bright red in a gold frame garish): a slim bar of dull ember red in a dark
-   bronze hairline, warming only at its leading edge. */
-.loading { position: fixed; inset: 0; z-index: 2; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); background: #000; }
-.loading .where { position: relative; display: grid; gap: 16px; justify-items: center; width: 100%; }
-.loading .where b { font: var(--zone); font-size: 24px; letter-spacing: .04em; color: transparent; -webkit-background-clip: text; background-clip: text;
-  background-image: linear-gradient(#fff6dc 0%, #f3d792 40%, #c9974a 72%, #e9c983 100%); }
-.loading .lbar { position: relative; width: 72%; height: 10px; border-radius: 2px; background: #0c0908; overflow: hidden;
-  box-shadow: inset 0 1px 3px #000, 0 0 0 1px #4a3a22, 0 0 10px #8a5a2a22; }
-.loading .lbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(#9b3a22, #6e1d10 55%, #4a120a); box-shadow: inset 0 1px 0 #ffffff22; }
-.loading .lbar i::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 18px; background: linear-gradient(90deg, transparent, #e0874a66); }
-/* (how long the work takes isn't known: the bar runs most of the way at once and creeps on, as WoW's does) */
-.loading .lbar i.creep { animation: creep 6s cubic-bezier(.1, .7, .3, 1) forwards; }
-@keyframes creep { 0% { width: 4%; } 30% { width: 62%; } 100% { width: 94%; } }
 /* (on the parchment: the picked reward ringed in dark gold, readable on the page) */
 #questcard .rw.sel { border-color: #8a5a10; box-shadow: 0 0 0 2px #8a5a10, 0 0 10px #8a5a1088; }
 #questcard .zone.quest .zi { border-color: #8a5a10; }

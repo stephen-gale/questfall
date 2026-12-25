@@ -53,6 +53,12 @@ export const loadProp = (kind: string) => {
 export function readyProp(kind: string) {
   void loadProp(kind).then(g => { const hold = new THREE.Group(); for (const p of parts(kind, g)) { const m = new THREE.InstancedMesh(p.geometry, p.material, 1); hold.add(m); newPools.push(m); } });
 }
+/** The scenery round a spot fetched before there's a world to stand it in (as the game opens, alongside the models). */
+export function fetchRound(seed: number, x: number, z: number, near = 40) {
+  const kinds = new Set<string>(), i0 = Math.floor(x / CELL), j0 = Math.floor(z / CELL), r = Math.ceil(near / CELL);
+  for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) for (const p of cellProps(seed, i0 + i, j0 + j)) if (!p.kind.startsWith('_')) kinds.add(p.kind);
+  for (const k of kinds) void loadProp(k);
+}
 /** Let go of the scenery but these kinds (their shapes off the graphics chip and out of memory): a phone hasn't room for
  *  every zone's. One wanted again comes from the app's own cache. */
 export function letGoProps(keep: Set<string>) {

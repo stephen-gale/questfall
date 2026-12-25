@@ -1295,7 +1295,19 @@ export class View {
     return Promise.all([this.world.whenReady(p.x, p.z), this.folk.loaded, Promise.race([mobs, new Promise(r => setTimeout(r, 4000))])]).then(() => { this.fx.warm(this.renderer); this.warmer.now(); }); // (4 s at most: on a poor line he goes in, and they appear as they come)
   }
 
-  /** A fresh room: drop the old enemies' models. */
+  /** What stands right round him in, or `most` ms gone by: a poor phone goes in with the last of it still coming. */
+  roundIn = (s: State, most: number) => Promise.race([this.world.whenReady(s.player.pos.x, s.player.pos.z, 24), new Promise<void>(r => setTimeout(r, most))]);
+
+  /** The world got ready while something else is on the screen (the character screen), `on` saying whether it still is: its shaders asked
+   *  for all at once, which the graphics chip builds alongside, and it's drawn, unseen, only once they've had time to be. */
+  async prepareBehind(s: State, on: () => boolean) {
+    await this.roundIn(s, 1500);
+    if (!on()) return;
+    this.warmer.now();
+    await new Promise(r => setTimeout(r, 1500));
+    if (on()) this.render(s, s, 1, 0, 0);
+  }
+
   /** How far you can see (1: the original view; Settings → View distance): the haze, the scenery built round you and
    *  the camera's far plane all scale with it. */
   setSight(k: number) {
