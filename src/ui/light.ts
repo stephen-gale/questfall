@@ -150,7 +150,7 @@ const KINDS: Record<string, { r: number; colour: number; kind: Lamp['kind'] }> =
   lm_winter_tower: lamp(8, 0xff9038), lm_goblin_works: lamp(7, 0xff9038), lm_tuskarr_shore: lamp(9, 0xff9038), lm_taunka_lodges: lamp(7, 0xff9038), lm_frozen_war: lamp(7, 0x60b8ff), lm_windrunner_spire: lamp(8, 0xc0b0ff), lm_sunreaver_spire: lamp(8, 0xffb0a0), lm_anguish_ring: lamp(8, 0xff9038), lm_argent_pavilion: lamp(7, WARM, 'window'), lm_nidavelir: lamp(9, 0x60b8ff), lm_shadow_vault: lamp(9, 0x40b8ff),
   lm_westfall_light: lamp(9, 0xffd070), lm_azora: lamp(7, WARM, 'window'), lm_ilgalar: lamp(8, 0x9050ff), lm_dalaran_dome: lamp(10, 0x9070ff), lm_hearthglen: lamp(7, WARM, 'window'), lm_stonewatch: lamp(6, WARM, 'window'), lm_moonbrook: lamp(7, WARM, 'window'),
   lm_moon_bridge: lamp(8, 0xb090ff), lm_cursed_tower: lamp(8, 0x9050ff), lm_elf_pool: lamp(8, 0x90b0ff), lm_orc_hold: lamp(7, 0xff9038),
-  lm_boat_landing: lamp(5, WARM), lm_troll_ruin: lamp(6, 0x60ff90), lm_tunnel_gate: lamp(6, WARM), hw_lantern: lamp(4.5, WARM), mk_lantern: lamp(5, WARM), hw_post_lantern: lamp(6, WARM),
+  lm_kr_lamp: lamp(5.5, WARM), lm_boat_landing: lamp(5, WARM), lm_troll_ruin: lamp(6, 0x60ff90), lm_tunnel_gate: lamp(6, WARM), hw_lantern: lamp(4.5, WARM), mk_lantern: lamp(5, WARM), hw_post_lantern: lamp(6, WARM),
   gy_lamp: lamp(6, 0x70ffb0), hw_skull_candle: lamp(4, WARM), hw_candles: lamp(4, WARM), hw_candle_melted: lamp(4, WARM), mk_candles: lamp(4, WARM), sw_mush_4: lamp(4.5, 0x60ffb0),
   
   

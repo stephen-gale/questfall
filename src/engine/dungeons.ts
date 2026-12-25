@@ -316,7 +316,7 @@ const CELL = 4; // (world.ts's: scenery cells, in metres)
 /** How far (m) furniture keeps from the mobs' spots, from the boss's lair, and from the way in's camp. */
 const CLEAR = { camp: 3.2, lair: 14, wall: 9, /* (nearer a boss along a built hall's walls, so a small lair isn't bare) */ chest: 3 };
 /** How full the rooms are: times the odds of something by a wall, and of something loose on the floor (`wild`: a cave's or a ruin's). */
-const FILL = { by: 1.5, bits: 1.7, wild: 2.6 };
+const FILL = { by: 2.2, bits: 2.6, wild: 2.6 };
 /** How big its rocks are drawn beside open ground and further in, and how tall a side wall and its pillars are (all of
  *  it lower than the wall to the north, which hides nothing). */
 const SIZE = { rock: 1.12, deep: 1.7, side: 0.62, post: 0.75 };
@@ -344,7 +344,7 @@ export function bossFloors(z: Zone): Vec[] {
 }
 
 /** A dungeon's rooms by cell, worked out once: whose room each open cell is (the nearest place's). */
-interface Plan { at: (cx: number, cz: number) => { room: Room; i: number; j: number }; spots: (x: number, z: number, lair?: number) => boolean; rooms: { at: Vec; lair: Lair }[] }
+interface Plan { at: (cx: number, cz: number) => { room: Room; i: number; j: number }; spots: (x: number, z: number, lair?: number, camp?: number) => boolean; rooms: { at: Vec; lair: Lair }[] }
 const plans = new WeakMap<Zone, Plan>();
 function planOf(z: Zone, dg: Cave, D: Dress): Plan {
   const had = plans.get(z);
@@ -359,10 +359,10 @@ function planOf(z: Zone, dg: Cave, D: Dress): Plan {
       const lair = LAIRS[boss]; return lair && all.findIndex(o => o.boss === boss) === i ? [{ at, lair }] : [];
     }),
     /** Whether something standing there would be in anybody's way. */
-    spots: (x, zz, lair = CLEAR.lair) => {
+    spots: (x, zz, lair = CLEAR.lair, camp = CLEAR.camp) => {
       if (lairs.some(l => Math.hypot(l.x - x, l.z - zz) < lair)) return true;
       if (dg.chests?.some(c => Math.hypot(c.x - x, c.z - zz) < CLEAR.chest)) return true;
-      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (near.get(key(x + i * 8, zz + j * 8))?.some(c => Math.hypot(c.x - x, c.z - zz) < CLEAR.camp)) return true;
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (near.get(key(x + i * 8, zz + j * 8))?.some(c => Math.hypot(c.x - x, c.z - zz) < camp)) return true;
       return false;
     },
   };
@@ -382,21 +382,54 @@ export const madeOf = (code: string, thing: string) => { const k = `dg_${code}_$
 const bayOf = (cx: number, cz: number, n: number) => Math.abs(Math.sin(Math.floor(cx / BAY.size) * 127.1 + Math.floor(cz / BAY.size) * 311.7 + n * 74.7) * 43758.5453) % 1;
 /** Whether a bay's left clear (never two side by side). */
 const clearBay = (cx: number, cz: number) => mod(Math.floor(cx / BAY.size) + Math.floor(cz / BAY.size), 2) === 0 && bayOf(cx, cz, 1) < BAY.open;
-/** Whether a room's floor is set out in bays: a built hall's, unless its own furniture already fills it. */
-const inBays = (D: Dress, room: Room) => D.build === 'halls' && !room.set?.some(([, across, down]) => across * down <= 16);
-/** What stands in a cell of a bay: four small ones in a square, a row of three, two facing each other, a pair back to back, or one big piece. */
-function bayProps(D: Dress, room: Room, cx: number, cz: number, x: number, z: number): Prop[] {
-  const u = mod(cx, BAY.size), v = mod(cz, BAY.size);
-  if (clearBay(cx, cz) || !u || !v) return [];
-  const mine = [...new Set([...(room.set ?? []).map(q => q[0]), ...(room.by ?? []).map(q => q[0])])], fits = (t: string) => !ON_WALLS.test(t) && !!DG_MODEL[madeOf(D.code, t)];
-  const own = mine.filter(fits), pool = own.length ? own : (D.plain.by ?? []).map(q => q[0]).filter(fits);
-  if (!pool.length) return [];
-  const thing = madeOf(D.code, pick(bayOf(cx, cz, 2), pool)), r = DG_MODEL[thing].r, how = bayOf(cx, cz, 3), put = (rot: number, dx = 0, dz = 0) => placed(thing, x + dx, z + dz, rot);
-  if (r > 1.9) return u === 2 && v === 2 ? put(0) : [];
-  if (r < 1 && how < 0.6) return u !== 2 && v !== 2 ? put(0, u === 1 ? 1.2 : -1.2, v === 1 ? 1.2 : -1.2) : []; // (small things: four, squared round the bay's middle)
-  if (how < 0.4) return v === 2 ? put(0) : []; // (a row of three)
-  if (how < 0.7) return v === 2 && u !== 2 ? put(u === 1 ? Math.PI / 2 : -Math.PI / 2) : []; // (two, facing)
-  return u === 2 && v !== 3 ? put(v === 1 ? Math.PI : 0, 0, v === 1 ? 2 - Math.min(1.6, r) : -2 + Math.min(1.6, r)) : []; // (two, back to back)
+/** Whether a room's floor is set out in bays: a built hall's, unless its own furniture already fills it (a cathedral's pews). */
+const inBays = (D: Dress, room: Room) => D.build === 'halls' && (room.set ?? []).reduce((n, [, across, down, , , , run = 1]) => n + run / (across * down), 0) < 1 / 6;
+/** What of a room's own things can stand out on its floor (a room with none has the rest of the place's), no wider than `max`. */
+function floorThings(D: Dress, room: Room, max = 9): string[] {
+  const of = (q: Room) => [...new Set([...(q.set ?? []), ...(q.by ?? [])].map(p => p[0]))].filter(t => !ON_WALLS.test(t) && (DG_MODEL[madeOf(D.code, t)]?.r ?? 99) <= max), own = of(room);
+  return own.length ? own : of(D.plain);
+}
+/** How a bay's furnished, metres from its middle (its edges are 6 m off, the aisles between the pillars past them): its main thing, a second kind to go with it, and small ones (`a`, `b`, `c`), each
+ *  with its front that way. Every one leaves a way through. */
+type Group = [thing: 'a' | 'b' | 'c', x: number, z: number, turn: number][];
+const GROUPS: Group[] = [
+  [['a', -4.4, -3, 0], ['a', 0, -3, 0], ['a', 4.4, -3, 0], ['b', -4.4, 3.2, 180], ['b', 4.4, 3.2, 180]], // a row, two more facing it
+  [['a', -4.4, -2.4, 90], ['a', -4.4, 2.4, 90], ['a', 4.4, -2.4, -90], ['a', 4.4, 2.4, -90], ['c', 0, -4.6, 0]], // two sides facing
+  [['a', -4.4, -4.4, 0], ['b', -0.6, -4.6, 0], ['c', -4.8, -1, 90], ['a', 4.4, 4.4, 180], ['b', 4.6, 0.4, -90], ['c', 1.2, 4.8, 180]], // two opposite corners stacked
+  [['b', 0, 0, 0], ['c', -4, -4, 45], ['c', 4, -4, -45], ['c', -4, 4, 135], ['c', 4, 4, -135], ['a', -4.6, 0, 90], ['a', 4.6, 0, -90]], // one in the middle, the rest round it
+  [['a', -2.4, -1.4, 180], ['a', 2.4, -1.4, 180], ['a', -2.4, 1.8, 0], ['a', 2.4, 1.8, 0], ['b', 0, -5, 0], ['c', -5.2, 0.2, 90], ['c', 5.2, 0.2, -90]], // back to back
+];
+/** A thing in its place in a group: small ones by the pair, side by side. */
+function stood(kind: string, x: number, z: number, rot: number): Prop[] {
+  const r = DG_MODEL[kind].r; if (r >= 0.95) return placed(kind, x, z, rot);
+  const d = r + 0.15; return [-1, 1].flatMap(q => placed(kind, x + Math.cos(rot) * d * q, z - Math.sin(rot) * d * q, rot));
+}
+/** What stands in a cell of a bay. */
+function bayProps(z: Zone, dg: Cave, D: Dress, plan: Plan, room: Room, cx: number, cz: number, i: number): Prop[] {
+  const u = mod(cx, BAY.size), v = mod(cz, BAY.size), mx = (cx - u + 2.5) * CELL, mz = (cz - v + 2.5) * CELL, out: Prop[] = [];
+  if (clearBay(cx, cz)) { // (left to fight in: only a square let into its floor)
+    const edge = `dg_${D.code}_inlay`, laid = (room.second === 'strip' || room.second === 'carpet') && u - i >= 0 && u - i <= BAY.size; // (its carpet runs through it)
+    if (laid || !DG_MODEL[edge] || room.second === 'all' || (room.kin && DG_MODEL[`dg_${D.code}_floor_${room.kin}`])) return out;
+    for (let p = 0; p < 4; p++) for (let q = 0; q < 4; q++) { const k = `${cx - u + 1 + p},${cz - v + 1 + q}`; if (!dg.open.has(k) || dg.water.has(k) || z.siteClear?.has(k) || dg.road?.has(k)) return out; } // (whole or not at all)
+    const flat = (kind: string, dx: number, dz: number, rot: number) => { if (Math.floor((mx + dx) / CELL) === cx && Math.floor((mz + dz) / CELL) === cz) out.push({ kind, x: mx + dx, z: mz + dz, rot, scale: 1, r: 0 }); };
+    for (const q of [-1, 1]) for (const t of [-2, 2]) { flat(edge, t, q * 4, 0); flat(edge, q * 4, t, Math.PI / 2); }
+    for (const q of [-1, 1]) for (const j of [-1, 1]) flat(`${edge}_c`, q * 4, j * 4, 0);
+    return out;
+  }
+  if ((room.second === 'strip' || room.second === 'carpet') && i === 0) return out; // (nothing on the carpet)
+  const all = floorThings(D, room), rest = floorThings(D, D.plain), small = [...floorThings(D, room, 1.15), ...D.bits.map(q => q[0]).filter(t => (DG_MODEL[madeOf(D.code, t)]?.r ?? 9) <= 1.15)];
+  if (!all.length) return out;
+  const n = Math.floor(bayOf(cx, cz, 2) * all.length) % all.length, a = all[n], others = all.length > 1 ? all.filter(t => t !== a) : rest.filter(t => t !== a), b = others.length ? pick(bayOf(cx, cz, 4), others) : a, c = small.length ? pick(bayOf(cx, cz, 5), small) : '';
+  const big = (t: string) => DG_MODEL[madeOf(D.code, t)].r, flip = bayOf(cx, cz, 6) < 0.5 ? -1 : 1, wide = big(a) > 1.95;
+  for (const [what, x, z0, turn] of GROUPS[wide ? 3 : Math.floor(bayOf(cx, cz, 3) * GROUPS.length)]) {
+    const thing = wide ? (what === 'b' ? a : what === 'a' ? c : c) : what === 'a' ? a : what === 'b' ? b : c; if (!thing) continue;
+    const px = mx + x * flip, pz = mz + z0, r = big(thing); if (Math.floor(px / CELL) !== cx || Math.floor(pz / CELL) !== cz) continue;
+    if (r > 1.95 && (x || z0)) continue; // (too big for a place in a group)
+    const near = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([p, q]) => !dg.open.has(`${Math.floor((px + p * (r + 0.6)) / CELL)},${Math.floor((pz + q * (r + 0.6)) / CELL)}`));
+    if (near || dg.road?.has(`${cx},${cz}`) || plan.spots(px, pz, CLEAR.lair, r + 1.4) || z.marks?.some(m => Math.hypot(m.x - px, m.z - pz) < m.r + r + 1.2)) continue;
+    out.push(...stood(madeOf(D.code, thing), px, pz, turn * flip * Math.PI / 180));
+  }
+  return out;
 }
 
 /** The same for a cave or a ruin under the sky (Steve, 2026-12-24): nothing in rows, but in most bays a heap of the room's own things,
@@ -408,8 +441,9 @@ function heapProps(D: Dress, room: Room, cx: number, cz: number, x: number, z: n
   const mine = [...new Set([...names(room), ...names(D.plain)])], small = D.bits.map(q => q[0]).filter(fits), a = Math.floor(bayOf(cx, cz, 5) * 3) - 1, b = Math.floor(bayOf(cx, cz, 6) * 3) - 1;
   const one = bayOf(cx * BAY.size, cz * BAY.size, 7), put = (list: string[], n: number, size: number) => list.length ? placed(madeOf(D.code, pick(n, list)), x + (one - 0.5) * 1.6, z + (bayOf(cx * BAY.size, cz * BAY.size, 8) - 0.5) * 1.6, one * 6.28, size) : [];
   if (u === a && v === b) return put(mine, bayOf(cx, cz, 2), 1 + one * 0.25);
-  const off = Math.abs(u - a) + Math.abs(v - b);
-  return off === 1 && one < 0.55 ? put(one < 0.25 ? mine : small, one * 1.8, 0.85) : off === 2 && one < 0.2 ? put(small, one * 5, 0.9) : [];
+  // (Where all its things are small, more of them to a heap.)
+  const off = Math.abs(u - a) + Math.abs(v - b), more = mine.reduce((s, t) => s + DG_MODEL[madeOf(D.code, t)].r, 0) < mine.length * 1.5 ? 1.6 : 1;
+  return off === 1 && one < 0.55 * more ? put(one < 0.25 * more ? mine : small, one * 1.8 / more, 0.85) : off === 2 && one < 0.2 * more ? put(more > 1 && one < 0.12 ? mine : small, one * 5 / more, 0.9) : [];
 }
 
 /** What frames each set piece (Steve, 2026-12-24: "I want all the dungeons and raids to have this level of detail also"), so none stands
@@ -421,7 +455,7 @@ function courtsOf(z: Zone, dg: Cave, D: Dress, plan: Plan): Map<string, Prop[]> 
   if (had) return had;
   const out = new Map<string, Prop[]>(), marks = z.marks ?? [], H = CELL / 2; courts.set(z, out);
   const open = (x: number, y: number) => dg.open.has(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`);
-  const pool = (room: Room, max: number) => { const of = (q: Room) => [...new Set([...(q.set ?? []), ...(q.by ?? [])].map(p => p[0]))].filter(t => !ON_WALLS.test(t) && (DG_MODEL[madeOf(D.code, t)]?.r ?? 9) <= max); const own = of(room); return own.length ? own : of(D.plain); };
+  const pool = (room: Room, max: number) => floorThings(D, room, max);
   for (const m of marks) {
     if (!m.kind.startsWith('dg_') || plan.rooms.some(l => Math.hypot(l.at.x - m.x, l.at.z - m.z) < m.r + 16)) continue; // (a boss's room has its own round it)
     const { room } = plan.at(Math.floor(m.x / CELL), Math.floor(m.z / CELL)), kin = (t: string) => { const k = madeOf(D.code, `${t}_${room.kin}`); return room.kin && DG_MODEL[k] ? k : madeOf(D.code, t); };
@@ -525,19 +559,36 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
   }
   if (plan.rooms.some(l => Math.hypot(l.at.x - x, l.at.z - zz) < CLEAR.lair)) return out; // (a boss's floor has only what his room has)
   // ---- what's out on the floor ----
-  if (AROUND.every(([p, q]) => has(cx + p, cz + q)) && !plan.spots(x, zz) && !AROUND.some(([p, q]) => z.siteClear?.has(`${cx + p},${cz + q}`))) {
-    const bays = inBays(D, room);
-    if (!bays) for (const [thing, across, down, dx = 0, dz = 0, turn = 0, run = 1] of room.set ?? []) {
-      if (mod(i - dx, across) >= run || mod(j - dz, down) !== 0) continue;
-      return [...out, ...placed(made(thing), x, zz, turn === 'any' ? a * 6.28 : turn * Math.PI / 180)];
+  if (!AROUND.some(([p, q]) => z.siteClear?.has(`${cx + p},${cz + q}`))) {
+    const bays = inBays(D, room), wide = AROUND.every(([p, q]) => has(cx + p, cz + q)), gap = bays ? BAY.size : D.pillars;
+    if (wide && !plan.spots(x, zz)) {
+      if (!bays) for (const [thing, across, down, dx = 0, dz = 0, turn = 0, run = 1] of room.set ?? []) {
+        if (mod(i - dx, across) >= run || mod(j - dz, down) !== 0) continue;
+        return [...out, ...placed(made(thing), x, zz, turn === 'any' ? a * 6.28 : turn * Math.PI / 180)];
+      }
+      if (D.pillars && gap && mod(cx, gap) === 0 && mod(cz, gap) === 0) return [...out, ...placed(own('col'), x, zz, 0)];
     }
-    const gap = bays ? BAY.size : D.pillars;
-    if (D.pillars && gap && mod(cx, gap) === 0 && mod(cz, gap) === 0) return [...out, ...placed(own('col'), x, zz, 0)];
-    const c = bays ? bayProps(D, room, cx, cz, x, zz) : heapProps(D, room, cx, cz, x, zz);
+    const c = bays ? bayProps(z, dg, D, plan, room, cx, cz, i) : wide && !plan.spots(x, zz) ? heapProps(D, room, cx, cz, x, zz) : [];
     if (c.length) return [...out, ...c];
   }
   let odds = a;
   for (const [thing, p] of D.bits) if ((odds -= p * (D.build === 'halls' ? FILL.bits : FILL.wild)) < 0) { out.push(...placed(made(thing), x + (b - 0.5) * 1.8, zz + (c - 0.5) * 1.8, b * c * 40)); break; }
+  return out;
+}
+
+/** The way in, where you land (Steve, 2026-12-25): set out in bays like the halls past it, the dungeon's own pillars, torches and furniture where a
+ *  settlement would have its stall, tents and stores. Its flight master, his beast's roost and banner stay. */
+export function arrivalPieces(town: { x: number; z: number; wide: number; deep: number; pieces: Prop[] }, D: Dress, clear: (x: number, z: number, r: number) => boolean): Prop[] {
+  const own = floorThings(D, D.plain, 1.95), all = own.length > 1 ? own : [...new Set([D.plain, ...D.rooms.map(q => q[1])].flatMap(q => floorThings(D, q, 2.35)))], small = [...floorThings(D, D.plain, 1.15), ...D.bits.map(q => q[0]).filter(t => (DG_MODEL[madeOf(D.code, t)]?.r ?? 9) <= 1.15)], out = town.pieces.filter(p => /^lm_(roost|flag)_/.test(p.kind));
+  const put = (thing: string, x: number, z: number, rot: number) => { const kind = madeOf(D.code, thing), r = DG_MODEL[kind]?.r; if (r !== undefined && clear(x, z, r)) out.push(...(thing === 'col' ? placed(kind, x, z, 0) : stood(kind, x, z, rot))); };
+  for (const p of town.pieces) if (p.kind.startsWith('t_flag_')) put('torch', p.x, p.z, 0);
+  const size = BAY.size * CELL, x0 = town.x - town.wide / 2, z0 = town.z - town.deep / 2;
+  for (let i = 0; i <= town.wide / size; i++) for (let j = 0; j <= town.deep / size; j++) {
+    if (i && j && i < town.wide / size && j < town.deep / size) put('col', x0 + i * size, z0 + j * size, 0);
+    if (i === town.wide / size || j === town.deep / size || !all.length) continue;
+    const n = i + j * 3, a = all[n % all.length], b = all[(n + 1) % all.length], c = small.length ? small[n % small.length] : '', turn = D.build === 'halls' ? 0 : n * 1.3; // (nothing square in a cave)
+    for (const [what, x, z, face] of GROUPS[n % GROUPS.length]) { const t = what === 'a' ? a : what === 'b' ? b : c; if (t) put(t, x0 + (i + 0.5) * size + x * Math.cos(turn) + z * Math.sin(turn), z0 + (j + 0.5) * size - x * Math.sin(turn) + z * Math.cos(turn), face * Math.PI / 180 + turn); }
+  }
   return out;
 }
 

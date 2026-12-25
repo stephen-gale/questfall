@@ -177,6 +177,7 @@ export function carryOver(fresh: State, old: Partial<State>): State {
     const has = (k: ZoneKind, id: QuestId) => zoneQuests(s, k).some(q => q.id === id);
     const fit = gs.filter(g => {
       if (g.where === 'town' || g.status === 'done' || g.status === 'turned' || has(g.where, g.quest)) return true;
+      if (g.status === 'offer' && !questsFor(g.where, sideOf(s.townSeed))) return false; // (not taken, in a zone his side has none in: off the board)
       const to = ZONES.find(k => !gs.some(o => o.where === k) && has(k, g.quest));
       if (to) g.where = to;
       return !!to;
@@ -458,10 +459,10 @@ export function stockBoard(s: State) {
  *  trainer, the letter, a settlement's offers); the board topped up; a character with none held starts with all three
  *  (Steve 2026-12-20: "just start with 3 bounties"). */
 export function tidyBounties(s: State) {
-  const seen = new Set<ZoneKind>();
+  const seen = new Set<ZoneKind>(), side = sideOf(s.townSeed); // (none left in a zone his side has none in, unless it's done: Steve 2026-12-25)
   s.givers = s.givers.filter(g => {
     if (isErrand(g.quest) && g.where === 'town') return true; // (an errand in the city, kept)
-    if (g.status === 'turned' || g.where === 'town' || seen.has(g.where) || !QUESTS.some(q => q.id === g.quest && BOUNTY.kinds.includes(q.kind))) return false;
+    if (g.status === 'turned' || g.where === 'town' || seen.has(g.where) || g.status !== 'done' && !questsFor(g.where, side) || !QUESTS.some(q => q.id === g.quest && BOUNTY.kinds.includes(q.kind))) return false;
     seen.add(g.where); return true;
   });
   // (One held in a dungeon, from before they had no quests, goes (Steve 2026-12-24): the rest of the set is enough to hand
@@ -470,6 +471,7 @@ export function tidyBounties(s: State) {
   s.givers = left.some(g => !isErrand(g.quest)) ? left : [...left, ...earned.filter(g => !left.includes(g))];
   if (s.givers.some(g => g.status !== 'offer')) s.givers = s.givers.filter(g => g.status !== 'offer'); // (a set half taken: the rest of it off the board)
   if (!s.givers.length) newBounties(s);
+  else if (s.givers.every(g => g.status === 'offer') && s.givers.length < BOUNTY.board) stockBoard(s); // (one off the board: another up in its place)
 }
 /** Three new bounties up on the board, one objective each in three zones, for you to take there (Steve 2026-12-20:
  *  "3 quests then 1 turn in for 1 reward"; "the player should pick them up from the board themselves"). */
@@ -3149,7 +3151,7 @@ function separate(s: State) {
 const RISEN: EnemyType[] = ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul'];
 /** A zone's camps by id (looked up every tick: a zone of lone wanderers has a couple of hundred). */
 const campIndex = new WeakMap<Zone, Map<number, CampDef>>();
-function campsOf(z: Zone) {
+export function campsOf(z: Zone) {
   let m = campIndex.get(z);
   if (!m) { m = new Map(z.camps.map(c => [c.id, c])); campIndex.set(z, m); }
   return m;

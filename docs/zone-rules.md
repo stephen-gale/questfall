@@ -39,8 +39,11 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
 
 - **Both sides land in a town of their own** (Steve 2026-12-24): where WoW's Horde has one it's the Blood Pact's (`PACT_TOWNS`, `src/engine/maps/pact.ts`), on
   the ground its picture shows, at least a yard clear of every other landmark; `pact.test.ts` lays each out. A zone where WoW's Horde has none gets a
-  scouts' camp (`scouts`) and no quests for it. A new zone needs its row there, its buildings in `PACT_KITS` (`src/engine/pactTowns.ts`, after a
+  scouts' camp (`scouts`) and no quests for it; the same for the Commonwealth (`CAMPS`; Steve 2026-12-25). A new zone needs its row there, its buildings in `PACT_KITS` (`src/engine/pactTowns.ts`, after a
   picture of the WoW town: `docs/horde-towns.md`), its people in `PACT_PEOPLES` and its flight master in `PACT_FLIERS`.
+
+- **The other side's town and posts stand there too, held by their own people** (Steve 2026-12-25): `rivalTown` (`maps/pact.ts`) and `POSTS` (`maps/posts.ts`),
+  on ground that's theirs in WoW, on a road, clear of your own town. A new zone needs its posts there and its people in `PEOPLES`; the census: `docs/rival-towns.md`.
 
 ### Roads
 9. **Roads stop only at a landmark, the lair or a gate. Never abruptly** (2026-12-19; `maps.test.ts`, "roads

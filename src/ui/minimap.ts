@@ -2,7 +2,7 @@
 // arrow the way he faces, showing the paths, the town and the areas round him. The whole world is drawn once per
 // world (2 px a metre) and the window just shows the part round him each frame.
 import { FAR_LOOK } from './farLooks';
-import { CELL, WORLD, sceneKind, type Zone, tarOf } from '../engine/world';
+import { CELL, WORLD, sceneKind, townsIn, type Zone, tarOf } from '../engine/world';
 import { inTown } from '../engine/town';
 import { outOfCapital } from '../engine/capitals';
 import { isCapital } from '../engine/maps';
@@ -97,9 +97,9 @@ export class MiniMap {
     const scene = sceneKind(seed), capital = isCapital(scene) ? scene : null, ink = capital ? CAPITAL_LOOKS[capital].map : CANYON;
     if (t?.canyon) for (let x = -t.wide / 2 - 2; x < t.wide / 2 + 2; x += 0.5) for (let zz = -t.deep / 2 - 2; zz < t.deep / 2 + 2; zz += 0.5) { const [px, py] = at(t.x + x, t.z + zz), d = capital ? outOfCapital(capital, x, zz) : outOf(x, zz); g.fillStyle = d < 0 ? ink.open : d < 1 ? ink.edge : ink.rock; g.fillRect(px, py, PX / 2 + 0.5, PX / 2 + 0.5); }
     if (t?.canyon) return;
-    if (t) for (let x = t.x - t.wide / 2 - 2; x < t.x + t.wide / 2 + 2; x += 1) for (let zz = t.z - t.deep / 2 - 2; zz < t.z + t.deep / 2 + 2; zz += 1) if (inTown(t, { x, z: zz })) { const [px, py] = at(x, zz); g.fillStyle = TOWN; g.fillRect(px, py, PX + 0.5, PX + 0.5); }
+    for (const t of townsIn(z)) for (let x = t.x - t.wide / 2 - 2; x < t.x + t.wide / 2 + 2; x += 1) for (let zz = t.z - t.deep / 2 - 2; zz < t.z + t.deep / 2 + 2; zz += 1) if (inTown(t, { x, z: zz })) { const [px, py] = at(x, zz); g.fillStyle = TOWN; g.fillRect(px, py, PX + 0.5, PX + 0.5); }
     g.strokeStyle = WALL; g.lineWidth = 2;
-    if (t) for (let x = t.x - t.wide / 2 - 2; x < t.x + t.wide / 2 + 2; x += 1) for (let zz = t.z - t.deep / 2 - 2; zz < t.z + t.deep / 2 + 2; zz += 1) {
+    for (const t of townsIn(z)) for (let x = t.x - t.wide / 2 - 2; x < t.x + t.wide / 2 + 2; x += 1) for (let zz = t.z - t.deep / 2 - 2; zz < t.z + t.deep / 2 + 2; zz += 1) {
       if (inTown(t, { x, z: zz }) && !inTown(t, { x, z: zz }, -1)) { const [px, py] = at(x, zz); g.fillStyle = WALL; g.fillRect(px, py, PX, PX); }
     }
   }

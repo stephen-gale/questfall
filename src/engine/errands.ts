@@ -7,7 +7,7 @@ import { NODE } from './tuning';
 import { markMobs, type MarkKind } from './landmarks';
 import type { QuestDef } from './talents';
 import type { Vec } from './types';
-import { WORLD, obstaclesNear, standable, zone, type Zone } from './world';
+import { WORLD, obstaclesNear, standable, townsIn, zone, type Zone } from './world';
 import { placesOf, landingPlace } from './explore';
 
 /** Whether something of radius `r` can stand at a point: open ground, clear of the scenery, out of the settlement and
@@ -15,7 +15,7 @@ import { placesOf, landingPlace } from './explore';
 export function clearAt(seed: number, p: Vec, r = 0.8): boolean {
   const z = zone(seed);
   if (Math.abs(p.x) > WORLD.hw - 8 || Math.abs(p.z) > WORLD.hh - 8) return false;
-  if (z.town && inTown(z.town, p, 6)) return false;
+  if (townsIn(z).some(t => inTown(t, p, 6))) return false;
   if (!standable(z, p)) return false;
   return obstaclesNear(seed, p.x, p.z).every(o => Math.hypot(o.x - p.x, o.z - p.z) > o.r + r);
 }

@@ -129,7 +129,12 @@ Alliance and Horde are never shown. What the side changes:
   Camp...), with its own people, houses (the orcs' stone inns and burrows, the oxkin's tents, the trolls' thatch, the Deathless' slate: `docs/horde-towns.md`) and flying beast; the Commonwealth's is another place on the map. The other zones' towns serve both.
 - **Quests:** the same quests, given by the side's own people. In the eleven zones where WoW's Horde has no town (Elwynn, Westfall, Redridge, Dun
   Morogh, Loch Modan, the Wetlands, Teldrassil, Darkshore, Duskwood, Deadwind and the Blasted Lands) the Blood Pact has a scouts' camp to land at and
-  no quests on its board. Its first three are in Durotar, Mulgore and Tirisfal.
+  no quests on its board. Its first three are in Durotar, Mulgore and Tirisfal. Nor has the Commonwealth any where only the Blood Pact has a town (Steve
+  2026-12-25): Durotar, Mulgore, Tirisfal, Silverpine, the Barrens and the Badlands (`questsFor`). You can still fly to them and fight; one already done is handed in, any
+  other comes off the board (`tidyBounties`), and the achievements for quests in every zone ask only for those that give your side some.
+- **The other side's towns** (Steve 2026-12-25; `docs/rival-towns.md`): where they have a town in WoW it stands in your world too, with its houses, walls and
+  road, but held against you by its own people (`src/engine/garrison.ts`): Astranar by Sentinels and druids, the Crossroad by grunts and shamans. So do their
+  posts (`src/engine/maps/posts.ts`). Each guard goes by his place ("Astranar Sentinel"); no quest asks for them, and they give XP and coin as any mob.
 - Everything else (mobs, dungeons, gear, levels) is the same for both. The side is in the world's seed (`sideOf(state.townSeed)`).
 
 ## Difficulty
@@ -949,18 +954,20 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   round the spots WoW's own spawns are thickest, at tier 0 (by the settlement) to 3 (far out); **quiet ground** has only
   `LONE` (3) of a wildlife kind wandering.
 - **Dungeons and raids** are entered at the Meeting Stone and no other way (Steve 2026-12-24; below, Dungeons and raids): no quests in them and no flights to them. A quest still held in one from before goes as the character is loaded, and the rest of the set hands in without it (if it is done and the only one held, it stays to be handed in).
-  They're corridors and large rooms, wide and never a maze, no roads, a camp of tents at the way in. Built
+  They're corridors and large rooms, wide and never a maze, no roads, and at the way in the dungeon's own pillars, torches and furniture round the flight master (`arrivalPieces`; nothing of a village's, Steve 2026-12-25). Built
   ones (`hall`) have walls, pillars and floors, caves rock. **Each has scenery of its own** (Steve 2026-12-23): walls or
   rock, columns, floors, torches, furniture and a set piece at each named place, none shared between two dungeons
   (`dg_<code>_*`, `scripts/blender/dg_*.py`). What each room is furnished with is `DRESS` in `src/engine/dungeons.ts`: a room is
   the ground nearest its named place, laid out in rows, along its walls and loose on the floor, clear of the mobs' spots
   (`CLEAR`), of chests and of the boss's lair. **No floor is left bare** (Steve 2026-12-24): a built hall's is set out in bays
-  (`BAY`), a pillar at their corners and a group of the room's own furniture in most, square to the floor, never two clear ones side
-  by side; a cave or an open ruin has heaps of its own things instead
+  (`BAY`), a pillar at their corners and a group of five to seven of the room's own things in most (`GROUPS`: rows, facing pairs, stacked corners, round a middle one; ways left between), square to the floor, never two clear ones side
+  by side, a clear one with a square let into its floor; a cave or an open ruin has heaps of its own things instead
   (`heapProps`). **Each raid boss's room, and each dungeon's last boss's, is as WoW's own looks** (Steve 2026-12-24; the census: `docs/boss-rooms.md`): the floor he
   stands on (`dg_<raid>_lair_<which>`) and what stands round it, `LAIRS` in `src/engine/lairs.ts`; nothing else within 14 m of him,
   and a boss with no row has the hall's plain floor. In every built hall or street the set pieces stand square to the floor too (`placeMarksAt`, `square`). Like the rest of a zone's scenery it's walked through. A hall with no
   `DRESS` row is built from the dungeon pack in its style's colours (`HALL_DRESS`, `world.ts`).
+- **The city's streets** (Steve 2026-12-25; Stormwind's pictures: `scripts/blender/lm_kingsreach.py`): blue-capped lamps every 6.5 m, either side in turn, kerbed flower beds between them, apple trees and pines in
+  stone planters 7.5 m apart over the lawns, a three-tiered fountain by the square and two ale wagons, wherever there's room clear of the paths, doors and people (`cityDress`, `CITY_DRESS` in `town.ts`).
 - **The city's gate**: a gatehouse of twin blue-roofed towers (`lm_city_gate`, `scripts/blender/city_gate.py`, drawn ×`GRAND.scale`
   1.12 over the wall's gate section and its neighbours) in the middle of the north wall at the head of the main avenue
   (Steve 2026-12-17: "Like stormwind, have a grander exit also"; "centre top, not top left"), its portcullis down since
@@ -3740,6 +3747,28 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Gnoll Mauler | 280 | 19 | 1.15 s | 5 | The gnolls' brutes, leading the later packs: bigger, in blue breeches and one steel shoulder, a two-handed iron maul brought down hard (2 m). Can't be interrupted |
 | Nightwood Sentinel | 150 | 12 | 0.85 s | 4 | Moonwood's night elves, in patrols and war bands: quick, silver breastplate and shoulders, violet leggings, a two-bladed glaive swept down across (1.8 m). Hitting it interrupts it |
 | Nightwood Druid | 110 | 14 | 1 s | 4 | The night elves' casters, in brown hooded robes with long green hair and a leafy staff, with the sentinels: keep about 9 m back and call down bolts of lightning. Hitting it interrupts it |
+| Commonwealth Guard | 170 | 13 | 0.9 s | 5 | The other side's towns and posts (each called after its own, "Southshores Guard"): a mailed swordsman in the Commonwealth's blue tabard, an open helm with a blue plume and a kite shield; an overhead cut (1.9 m). Hitting it interrupts it |
+| Commonwealth Archer | 115 | 13 | 1 s | 5 | The other side's towns and posts (each called after its own, "Southshores Archer"): a leather-clad crossbowman in a mail hood and a white and blue tabard; keeps about 9 m back. Hitting it interrupts it |
+| Dwarven Mountaineer | 190 | 13 | 0.9 s | 5 | The other side's towns and posts (each called after its own, "Astranar Mountaineer"): a red-bearded dwarf in a green hood and brown leathers, a stone hammer and a round shield; an overhead blow (1.7 m). Hitting it interrupts it |
+| Dwarven Rifleman | 115 | 13 | 1 s | 5 | The other side's towns and posts (each called after its own, "Astranar Rifleman"): a dwarf in tan leathers, a flat cap and goggles, with a long rifle; keeps about 9 m back. Hitting it interrupts it |
+| Gnomish Guard | 150 | 13 | 0.9 s | 5 | The other side's towns and posts (each called after its own, "Astranar Tinker Guard"): a small, pink-haired gnome in a steel cuirass and goggles, a short sword and a cog of a shield (1.6 m). Hitting it interrupts it |
+| Gnomish Mage | 115 | 13 | 1 s | 5 | The other side's towns and posts (each called after its own, "Astranar Mage"): a white-haired gnome in violet and gold robes, hurling frost from a wand; keeps about 9 m back. Hitting it interrupts it |
+| Sentinel Guard | 155 | 13 | 0.9 s | 5 | The other side's towns and posts (each called after its own, "Astranar Sentinel"): the Sentinels: violet leathers, silver shoulders and a two-bladed glaive swept down across (1.9 m). Hitting it interrupts it |
+| Nightwood Grovewarden | 115 | 13 | 1 s | 5 | The other side's towns and posts (each called after its own, "Astranar Druid"): a brown-hooded druid with a leafy staff, calling down lightning; keeps about 9 m back. Hitting it interrupts it |
+| High Elf Guard | 160 | 13 | 0.9 s | 5 | The other side's towns and posts (each called after its own, "Astranar Swordsman"): a tall elf in green and gold, caped, a curved sword (1.9 m). Hitting it interrupts it |
+| High Elf Ranger | 115 | 13 | 1 s | 5 | The other side's towns and posts (each called after its own, "Astranar Ranger"): the same company's archer, with a recurved bow; keeps about 9 m back. Hitting it interrupts it |
+| Draenei Defender | 190 | 13 | 0.9 s | 6 | The other side's towns and posts (each called after its own, "Astranar Defender"): a broad, horned draenei in blue and brown, with a glowing mace (2.1 m). Hitting it interrupts it |
+| Draenei Anchorite | 115 | 13 | 1 s | 5 | The other side's towns and posts (each called after its own, "Astranar Anchorite"): a draenei in pale blue robes, calling down light from a crystal staff; keeps about 9 m back. Hitting it interrupts it |
+| Blood Pact Grunt | 170 | 14 | 0.9 s | 5 | The other side's towns and posts (each called after its own, "Astranar Grunt"): a bare-chested orc under great red spiked shoulders, a broad axe brought down hard (1.9 m). Hitting it interrupts it |
+| Blood Pact Shaman | 115 | 13 | 1 s | 5 | The other side's towns and posts (each called after its own, "Astranar Shaman"): an orc in a grey wolf's hide, calling down lightning with a bone-headed staff; keeps about 9 m back. Hitting it interrupts it |
+| Troll Watcher | 155 | 13 | 0.9 s | 5 | The other side's towns and posts (each called after its own, "Astranar Watcher"): a blue troll with a red mohawk and a tall wooden shield; a long, narrow chop (2.2 m). Hitting it interrupts it |
+| Troll Headhunter | 115 | 13 | 1 s | 5 | The other side's towns and posts (each called after its own, "Astranar Headhunter"): a troll who throws axes; keeps about 8 m back. Hitting it interrupts it |
+| Oxkin Brave | 215 | 16 | 1.1 s | 6 | The other side's towns and posts (each called after its own, "Astranar Brave"): a huge brown Oxkin in tribal straps, a double-headed axe swung in both hands (2.1 m). Hitting it interrupts it |
+| Oxkin Spiritwalker | 145 | 13 | 1 s | 6 | The other side's towns and posts (each called after its own, "Astranar Spiritwalker"): a pale Oxkin in hides and feathers, calling down lightning with a totem; keeps about 9 m back. Hitting it interrupts it |
+| Deathguard | 170 | 13 | 0.9 s | 5 | The other side's towns and posts (each called after its own, "Astranar Deathguard"): a pale Deathless in a dark purple hood and mail, a sword and a shield (1.9 m). Hitting it interrupts it |
+| Deathless Apothecary | 115 | 13 | 1 s | 5 | The other side's towns and posts (each called after its own, "Astranar Apothecary"): a Deathless in spiked shoulders and an apron, throwing flasks; keeps about 9 m back. Hitting it interrupts it |
+| Blood Elf Guardian | 170 | 13 | 0.9 s | 5 | The other side's towns and posts (each called after its own, "Astranar Guardian"): a blood elf in red and gold leathers, a curved blade and a gold shield (1.9 m). Hitting it interrupts it |
+| Blood Elf Magister | 115 | 13 | 1 s | 5 | The other side's towns and posts (each called after its own, "Astranar Magister"): a blood elf in red robes, hurling fire from a staff; keeps about 9 m back. Hitting it interrupts it |
 | Moonkin Thrasher | 240 | 15 | 0.95 s | 5 | Moonwood's moonkin, in roosts: great pear-shaped owlbeasts on short legs, tan with a dark mantle hung with skulls, a cream belly of scaled feathers, a hooked yellow beak and tall antlers; wings hung with long white-tipped feathers, raking with the talons of both hands (3.1 m to the antler tips). Hitting it interrupts it |
 | Highland Owlbeast | 360 | 20 | 1.05 s | 7 | The Hinterland' owlbeasts: the moonkin's body drawn bigger (3.6 m to the antler tips) in the Hinterlands' red and black, as Classic's Primitive and Vicious Owlbeasts: a blue-black mantle, face and antlers, flame-red arms and legs, a gold-to-orange belly, bone-white charms. A heavier, slower two-talon rake; hits barely shift it. Hitting it interrupts it |
 | Moonkin Starcaller | 150 | 15 | 1.05 s | 4 | The moonkin's oracles, blue and pale cyan with teal antlers and glowing charms, a moon orb in each hand, in the later roosts: keep about 9 m away and call down moonfire. Hitting it interrupts it |

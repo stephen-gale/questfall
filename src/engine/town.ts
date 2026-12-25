@@ -4,16 +4,16 @@
 // wall, watchtowers along its walls, its south, east and west gates walled up, the grand north one shut.
 // Every zone out in the wild has a small settlement where you land: a few houses and buildings inside a wall with a gate
 // open, and the flight master.
-import { FLIER, settlers, type Beast, type People } from './peoples';
+import { FLIER, settlers, type Beast, type Settler } from './peoples';
 import { capitalDoor, HALLS } from './capitals';
-import { CITY_NAMES, type City } from './sides';
+import { CITY_NAMES, type City, type Faction } from './sides';
 import { MEETING } from './meeting';
 import { orgDoor } from './orgrimar';
 import { YARD, isTall, pactDoor, pactRoom, pactSolids } from './pactTowns';
 import type { Vec } from './types';
 import { rand } from './rng';
 import { OVERLOOK } from './tuning';
-import { settleBits, type Settle } from './settlements';
+import { awayOf, settleOf, settleBits, type Settle } from './settlements';
 
 /** How big the pack's pieces are drawn: a wall section 8 m long and 4.4 m high, a cottage about 3.7 m tall. */
 export const TOWN_SCALE = 4;
@@ -125,6 +125,8 @@ export const WALLED: Record<string, boolean> = { barrens: true, swamp: true, for
   hellfire: true, terokkar: true, netherstorm: true, shadowmoon: true };
 /** How far out the door of one of the Blood Pact's buildings is (Orgrimar's, or its towns'). */
 const ownDoor = (kind: string) => orgDoor(kind) ?? pactDoor(kind) ?? capitalDoor(kind);
+/** Whether a side's town in a zone is walled: with its people's own fence, its own palisade, or as its WoW town is. */
+export const walledOf = (k: string, side: Faction) => { const away = awayOf(k, side), kit = settleOf(k, side)?.kit; return kit ? !!kit.wall : away ? !!away.stakes : !!WALLED[k]; };
 /** How many things stand about between a settlement's houses. */
 const SETTLE_BITS = 22;
 /** How many of its people's own things stand about a Blood Pact town, and how many spots are tried for each: it goes in the barest. */
@@ -209,7 +211,7 @@ export function gateAt(c: Vec, side: Side, toward: Vec, wide = TOWN.wide, deep =
  *  `deep`. The city: only its grand north gate (the others walled up), barracks and an archery range by the
  *  north wall (where talents are learnt), watchtowers along the walls, more of everything, no quest givers. A settlement:
  *  its gates open, a well, a few homes and a building or two, and three quest givers about its square. */
-export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, kind: TownKind = 'city', looks?: string[], walled = true, settle?: Settle, peoples?: [People, number][], [flier, beast]: [string, Beast] = FLIER): Town {
+export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, kind: TownKind = 'city', looks?: string[], walled = true, settle?: Settle, peoples?: [Settler, number][], [flier, beast]: [string, Beast] = FLIER): Town {
   const shut = kind === 'city', city = kind === 'city', walls = city || walled;
   const pick = <T,>(list: T[]) => list[Math.min(list.length - 1, Math.floor(r() * list.length))];
   const picked = pick(['blue', 'red', 'green', 'yellow'] as const), hamlet = pick(kind === 'city' ? NAMES : HAMLETS);
@@ -577,8 +579,45 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     givers.push(at);
     // (Not drawn: no quests but the board's (Steve 2026-12-20). The spot kept for anything that still points there.)
   }
+  if (city) {
+    const ways = [[fat, { x: fat.x + Math.sin(fface) * OUTWARD, z: fat.z + Math.cos(fface) * OUTWARD }], ...(roost ? [[roost.at, { x: roost.at.x + Math.sin(roost.face) * OUTWARD, z: roost.at.z + Math.cos(roost.face) * OUTWARD }]] : [])] as [Vec, Vec][];
+    pieces.push(...cityDress({ x0, x1, z0, z1 }, pieces, streets, lanes, ways, [...folk.filter(f => !f.walk).map(f => f.at), ...givers, hearth, start, land], c));
+  }
   return { name, wide, deep, colour, x: mid.x, z: mid.z, gates: shown, streets, lanes, start, pieces, folk, givers, hearth, flight };
 }
+
+/** Kingsreach's street furniture (Steve, 2026-12-25), each from pictures of Stormwind (scripts/blender/lm_kingsreach.py): how much room it takes, and how much of that is solid. */
+const DRESS_ROOM = { lamp: [0.45, 0.35], bed: [1.9, 0], planter: [1.75, 1.15], pine: [1.6, 1.05], wagon: [1.9, 1.2], fountain: [3.2, 2.8] } as const;
+/** How it's set out (m): the lamps' distance apart along a street (either side in turn), how far off its middle they and the beds stand, and how far apart the trees are. */
+const CITY_DRESS = { lamps: 6.5, lampOff: 2.65, bedOff: 3.5, trees: 7.5, square: 9.5 };
+/** The city's lamps along its streets, kerbed beds between them, a fountain by the square, ale wagons by the tavern, the smithy and the mill, and trees in planters over its lawns: wherever there's room, clear
+ *  of the paths, the doors and whoever stands about. (No random numbers: the rest of the city as it was.) */
+function cityDress(b: { x0: number; x1: number; z0: number; z1: number }, pieces: Piece[], streets: [Vec, Vec][], lanes: [Vec, Vec][], ways: [Vec, Vec][], folk: Vec[], square: Vec): Piece[] {
+  // (Room before the Meeting Stone for the quest board, `boardAt` in sim.ts, and whoever reads it.)
+  const south = streets.filter(([s, e]) => Math.abs(s.z - e.z) < 0.5 && s.z < ways[0][0].z && Math.min(s.x, e.x) <= ways[0][0].x && Math.max(s.x, e.x) >= ways[0][0].x).reduce((m, [s]) => Math.max(m, s.z), square.z);
+  const out: Piece[] = [], taken: { x: number; z: number; r: number }[] = [{ x: square.x, z: south - 3, r: 3 }], solid = pieces.filter(q => q.r > 0 || /^t_(barrel|crate|sack|bucket|lumber|wheelbarrow)|^lm_flag/.test(q.kind)).map(q => ({ x: q.x, z: q.z, r: Math.max(q.r, 0.5) }));
+  const ok = (p: Vec, r: number, gap = 0.7) => p.x - r > b.x0 + 1.6 && p.x + r < b.x1 - 1.6 && p.z - r > b.z0 + 2.4 && p.z + r < b.z1 - 1.8
+    && streets.every(([s, e]) => segDist(p, s, e) > r + 1.95) && lanes.every(([s, e]) => segDist(p, s, e) > r + 1.1) && ways.every(([s, e]) => segDist(p, s, e) > r + 1)
+    && folk.every(q => Math.hypot(q.x - p.x, q.z - p.z) > r + 1.6) && [...solid, ...taken].every(q => Math.hypot(q.x - p.x, q.z - p.z) > q.r + r + gap);
+  const put = (kind: keyof typeof DRESS_ROOM, p: Vec, rot = 0) => { const [room, r] = DRESS_ROOM[kind]; out.push({ kind: `lm_kr_${kind}`, ...p, rot, scale: 1, r }); taken.push({ ...p, r: room }); };
+  const grid = (step: number) => { const g: Vec[] = []; for (let z = b.z0 + 3; z < b.z1 - 2; z += step) for (let x = b.x0 + 3; x < b.x1 - 2; x += step) g.push({ x, z }); return g; };
+  const near = (to: Vec, kind: keyof typeof DRESS_ROOM, far: number) => grid(0.75).filter(p => Math.hypot(p.x - to.x, p.z - to.z) < far && ok(p, DRESS_ROOM[kind][0])).sort((p, q) => Math.hypot(p.x - to.x, p.z - to.z) - Math.hypot(q.x - to.x, q.z - to.z))[0];
+  const f = near(square, 'fountain', 40); if (f) put('fountain', f);
+  for (const k of ['t_tavern', 't_lumbermill', 't_blacksmith']) { const q = pieces.find(p => p.kind.startsWith(k)), at = q && near(q, 'wagon', 12); if (at) put('wagon', at, k === 't_tavern' ? 0.3 : Math.PI - 0.3); }
+  for (const what of ['lamp', 'bed'] as const) for (const [s, e] of streets) {
+    const L = Math.hypot(e.x - s.x, e.z - s.z), u = { x: (e.x - s.x) / (L || 1), z: (e.z - s.z) / (L || 1) }, off = what === 'lamp' ? CITY_DRESS.lampOff : CITY_DRESS.bedOff;
+    for (let n = 0, d = what === 'lamp' ? 2 : 2 + CITY_DRESS.lamps / 2; d < L - 1; d += CITY_DRESS.lamps, n++) for (const side of what === 'lamp' ? [n % 2 ? 1 : -1] : [-1, 1]) {
+      const p = { x: s.x + u.x * d - u.z * off * side, z: s.z + u.z * d + u.x * off * side };
+      if (what === 'lamp' ? !ok(p, 0.45, 0.35) || out.some(q => q.kind === 'lm_kr_lamp' && Math.hypot(q.x - p.x, q.z - p.z) < 5) : !bedFits(p, u, ok) || out.some(q => q.kind === 'lm_kr_bed' && Math.hypot(q.x - p.x, q.z - p.z) < 4.8)) continue;
+      put(what, p, what === 'lamp' ? 0 : Math.atan2(-u.z, u.x));
+      if (what === 'bed') { taken.pop(); for (const t of [-1.4, 0, 1.4]) taken.push({ x: p.x + u.x * t, z: p.z + u.z * t, r: 0.85 }); for (const t of [-1.45, 0, 1.45]) out.push({ kind: '_wall', x: p.x + u.x * t, z: p.z + u.z * t, rot: 0, scale: 1, r: 0.75 }); }
+    }
+  }
+  let n = 0;
+  for (const p of grid(1.5)) if (ok(p, 1.75) && Math.hypot(p.x - square.x, p.z - square.z) > CITY_DRESS.square && out.every(q => !/planter|pine/.test(q.kind) || Math.hypot(q.x - p.x, q.z - p.z) > CITY_DRESS.trees)) put(n++ % 3 === 1 ? 'pine' : 'planter', p);
+  return out;
+}
+const bedFits = (p: Vec, u: Vec, ok: (p: Vec, r: number, gap?: number) => boolean) => [-1.4, 0, 1.4].every(t => ok({ x: p.x + u.x * t, z: p.z + u.z * t }, 0.85, 0.4));
 
 /** Where a new character first stands in a settlement (Steve 2026-12-19): at its back, as far from every gate as can
  *  be, facing the square with all three quest givers in view (each in sight past the buildings, ahead of you, all within

@@ -109,3 +109,12 @@ describe('achievements', () => {
     expect(getStats().earned.level10).toBeGreaterThan(0); expect(getAccountStats().classes).toEqual({ mage: 12 });
   });
 });
+
+it("ask a character only for what their side can do: the other side's guards, and the zones and bosses its own quests send it to (Steve 2026-12-25)", () => {
+  for (const side of ['alliance', 'horde'] as const) {
+    const his = achievementsOf('knight', side), parts = (id: string) => his.find(a => a.id === id)!.parts!({ stats: { kills: {}, questZones: {} } } as unknown as Progress).map(x => x.name);
+    expect(his.some(a => a.id === 'zonequests-durotar')).toBe(side === 'horde'); expect(his.some(a => a.id === 'zonequests-plains')).toBe(side === 'alliance');
+    expect(parts('bestiary').includes('Blood Pact Grunt')).toBe(side === 'alliance'); expect(parts('bestiary').includes('Commonwealth Guard')).toBe(side === 'horde');
+    expect(parts('quests-zones')).not.toContain(side === 'horde' ? 'Elwin Forest' : 'Durothar');
+  }
+});

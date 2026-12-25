@@ -74,6 +74,8 @@ export interface MapLayout {
   /** A raid's bosses, where they stand. */
   bosses: { boss: GuardianId; x: number; z: number }[];
   gates: { side: Side; toward: Vec; at: Vec }[];
+  /** The other side's town (a map's `rival`): its middle, and its one gate. */
+  rival?: { yard: Vec; gate: { side: Side; toward: Vec; at: Vec } };
 }
 
 /** Smooth noise over cells (a value lattice every `g` cells, eased between), -1..1, from a seed. */
@@ -92,8 +94,8 @@ function smooth(seed: number, g: number) {
 
 const ROCK = 0, OPEN = 1, WOODS = 2, DEEP = 3, LAVA = 4;
 const LETTER: Record<string, number> = { '#': ROCK, '.': OPEN, '=': OPEN, '~': OPEN, '%': OPEN, w: WOODS, v: DEEP, l: LAVA };
-/** What a step costs a road: along the map's own, beside rock (each rock cell within two), through shallows, through woods. */
-const COST = { traced: 0.35, rock: 0.6, water: 3, woods: 4, wander: 0.75 };
+/** What a step costs a road: along the map's own, beside rock (each rock cell within two), through shallows, through woods; `walls`: so many times as much along another town's walls. */
+const COST = { traced: 0.35, rock: 0.6, water: 3, woods: 4, wander: 0.75, walls: 4 };
 /** How far (cells) a gate's road runs straight out before it may turn. */
 const GATE_ROAD = 3;
 /** The most gates a settlement has: more, and their streets leave no room for its houses. */
@@ -151,9 +153,9 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
   /** Open ground round a point (m), `r` cells across from its middle; dry it too if asked. */
   const clear = (p: Vec, r: number, dry = false) => { const cx = p.x / C - ox, cy = p.z / C - oz; for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) if (Math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= r) dig(x, y, dry); };
 
-  // The settlement's yard, on whole cells, a cell clear round its walls.
-  const yard: Vec = { x: Math.round(map.settle[0] + ox) * C, z: Math.round(map.settle[1] + oz) * C };
-  { const i = at(yard), cx = i % W, cy = Math.floor(i / W), hw = SETTLEMENT.wide / 2 / C + 1, hd = SETTLEMENT.deep / 2 / C + 1; for (let y = cy - hd; y < cy + hd; y++) for (let x = cx - hw; x < cx + hw; x++) { dig(x, y, true); if (!rim(x, y)) traced[y * W + x] = 0; } }
+  // The settlement's yard, on whole cells, a cell clear round its walls; and the other side's town's.
+  const yardAt = ([x, y]: [number, number]): Vec => ({ x: Math.round(x + ox) * C, z: Math.round(y + oz) * C }), yard = yardAt(map.settle), theirs = map.rival && yardAt(map.rival.at);
+  for (const t of theirs ? [yard, theirs] : [yard]) { const i = at(t), cx = i % W, cy = Math.floor(i / W), hw = SETTLEMENT.wide / 2 / C + 1, hd = SETTLEMENT.deep / 2 / C + 1; for (let y = cy - hd; y < cy + hd; y++) for (let x = cx - hw; x < cx + hw; x++) { dig(x, y, true); if (!rim(x, y)) traced[y * W + x] = 0; } }
   const lair = vec(map.lair), marks = map.marks.map(([name, kind, x, y]) => ({ name, kind, ...vec([x, y]) }));
   const bosses = (map.bosses ?? []).map(([boss, x, y]) => ({ boss, ...vec([x, y]) }));
   clear(lair, lairR);
@@ -167,7 +169,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
   const start = at(yard), seen = new Uint8Array(n), todo = [start]; seen[start] = 1;
   const flood = () => { while (todo.length) { const i = todo.pop()!, x = i % W; for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < n && !seen[j] && ground[j] === OPEN) { seen[j] = 1; todo.push(j); } } };
   flood();
-  for (const p of [lair, ...bosses, ...marks.filter(m => m.kind)]) {
+  for (const p of [lair, ...bosses, ...marks.filter(m => m.kind), ...(theirs ? [theirs] : [])]) {
     const i = at(p); if (i < 0 || seen[i]) continue;
     const px = i % W, py = Math.floor(i / W); let best = -1, bd = Infinity;
     for (let j = 0; j < n; j++) if (seen[j]) { const d = Math.hypot(j % W - px, Math.floor(j / W) - py); if (d < bd) { bd = d; best = j; } }
@@ -190,33 +192,45 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
   } };
   price();
   const walker = new Walker(W, H, cost), hw = SETTLEMENT.wide / 2 + C, hd = SETTLEMENT.deep / 2 + C;
-  const gates: MapLayout['gates'] = [], sites = [...marks.filter(m => m.kind), lair], far = (p: Vec) => Math.hypot(p.x - yard.x, p.z - yard.z);
+  /** Where the cheapest way from the settlement to `to` crosses the walls of the town at `t`. */
+  const through = (t: Vec, to: Vec): MapLayout['gates'][number] => {
+    const goal = at(to), way = walker.walk(start, i => i === goal)?.map(mid) ?? [], beyond = (q: Vec) => Math.abs(q.x - t.x) >= hw || Math.abs(q.z - t.z) >= hd;
+    const out = (t === yard ? way.reverse() : way).find(beyond) ?? (t === yard ? to : yard);
+    const rx = (out.x - t.x) / hw, rz = (out.z - t.z) / hd, side: Side = Math.abs(rx) >= Math.abs(rz) ? (rx > 0 ? 'e' : 'w') : rz > 0 ? 's' : 'n';
+    return { side, toward: out, at: gateAt(t, side, out, SETTLEMENT.wide, SETTLEMENT.deep) };
+  };
+  const rival = theirs && { yard: theirs, gate: through(theirs, theirs) };
+  const gates: MapLayout['gates'] = [], sites = [...marks.filter(m => m.kind), lair, ...(theirs ? [theirs] : [])], far = (p: Vec) => Math.hypot(p.x - yard.x, p.z - yard.z);
   const mains: Vec[] = []; // (the farthest place each gate's road goes to)
   for (const p of map.dungeon ? [lair] : sites.sort((a, b) => far(b) - far(a))) {
-    const goal = at(p), out = walker.walk(start, i => i === goal)?.reverse().map(mid).find(q => Math.abs(q.x - yard.x) >= hw || Math.abs(q.z - yard.z) >= hd) ?? p;
-    const rx = (out.x - yard.x) / hw, rz = (out.z - yard.z) / hd, side: Side = Math.abs(rx) >= Math.abs(rz) ? (rx > 0 ? 'e' : 'w') : rz > 0 ? 's' : 'n';
-    if (gates.length < GATES && !gates.some(g => g.side === side)) mains.push(p), gates.push({ side, toward: out, at: gateAt(yard, side, out, SETTLEMENT.wide, SETTLEMENT.deep) });
+    if (gates.length === GATES) break;
+    const g = through(yard, p);
+    if (!gates.some(o => o.side === g.side)) mains.push(p), gates.push(g);
   }
   /** The two cells of a gate's road, `t` cells out from it. */
   const ahead = (g: { side: Side; at: Vec }, t: number) => { const o = SIDE_OUT[g.side]; return [-1, 0].map(w => at({ x: g.at.x + o.x * (t + 0.5) * C + (o.z ? w * C : 0), z: g.at.z + o.z * (t + 0.5) * C + (o.x ? w * C : 0) })).filter(i => i >= 0 && !rim(i % W, Math.floor(i / W))); };
-  for (const g of gates) for (let t = 0; t <= GATE_ROAD + 2; t++) for (const i of ahead(g, t)) dig(i % W, Math.floor(i / W), t <= GATE_ROAD);
+  const doors = rival ? [...gates, rival.gate] : gates;
+  for (const g of doors) for (let t = 0; t <= GATE_ROAD + 2; t++) for (const i of ahead(g, t)) dig(i % W, Math.floor(i / W), t <= GATE_ROAD);
   price();
 
   // The roads (none in a dungeon: its halls are the way): from each gate to the farthest place its way leads, two cells
-  // wide, then the other landmarks and the lair off the nearest road. A road never runs through the settlement: they start at its gates.
+  // wide, then the other landmarks, the lair and the other side's town (its gate) off the nearest road. A road never runs
+  // through a town: they start at its gates, and keep off the other side's walls.
   const onRoad = new Uint8Array(n), road = new Uint8Array(n);
   if (!map.dungeon) {
-    for (let i = 0; i < n; i++) { const q = mid(i); if (Math.abs(q.x - yard.x) < hw && Math.abs(q.z - yard.z) < hd) cost[i] = 0; }
-    const fronts = gates.map(g => at({ x: g.at.x + SIDE_OUT[g.side].x * C * (GATE_ROAD + 0.5), z: g.at.z + SIDE_OUT[g.side].z * C * (GATE_ROAD + 0.5) }));
+    for (let i = 0; i < n; i++) { const q = mid(i); if (Math.abs(q.x - yard.x) < hw && Math.abs(q.z - yard.z) < hd) cost[i] = 0; if (theirs && cost[i] && Math.abs(q.x - theirs.x) < hw + C && Math.abs(q.z - theirs.z) < hd + C) cost[i] = Math.abs(q.x - theirs.x) < hw - C && Math.abs(q.z - theirs.z) < hd - C ? 0 : cost[i] * COST.walls; }
+    const front = (g: { side: Side; at: Vec }) => at({ x: g.at.x + SIDE_OUT[g.side].x * C * (GATE_ROAD + 0.5), z: g.at.z + SIDE_OUT[g.side].z * C * (GATE_ROAD + 0.5) }), fronts = gates.map(front), door = rival ? front(rival.gate) : -1;
+    const ends = (p: Vec) => (p === theirs ? door : at(p)); // (their town's road ends at its gate)
+    if (rival) cost[door] ||= 1;
     for (const f of fronts) { onRoad[f] = 1; cost[f] ||= 1; }
     const lay = (path: number[], wide: boolean) => { path.forEach(i => {
       onRoad[i] = road[i] = 1; if (ground[i] === WOODS) ground[i] = OPEN;
       const x = i % W, y = Math.floor(i / W), side = noise((ox + x) * 3, (oz + y) * 3) > 0, j = side ? i + 1 : i + W;
       if (wide && (side ? x < W - 2 : y < H - 2) && cost[j]) { onRoad[j] = road[j] = 1; if (ground[j] === WOODS) ground[j] = OPEN; }
     }); };
-    mains.forEach((p, g) => { const path = walker.walk(at(p), i => i === fronts[g]); if (path) lay(path, true); });
-    for (const p of sites.sort((a, b) => far(a) - far(b))) { const i = at(p); if (i >= 0 && cost[i]) { const path = walker.walk(i, j => !!onRoad[j]); if (path) lay(path, false); } }
-    gates.forEach(g => { for (let t = 0; t <= GATE_ROAD; t++) for (const i of ahead(g, t)) { road[i] = 1; ground[i] = OPEN; } });
+    mains.forEach((p, g) => { const path = walker.walk(ends(p), i => i === fronts[g]); if (path) lay(path, true); });
+    for (const p of sites.sort((a, b) => far(a) - far(b))) { const i = ends(p); if (i >= 0 && cost[i]) { const path = walker.walk(i, j => !!onRoad[j]); if (path) lay(path, false); } }
+    doors.forEach(g => { for (let t = 0; t <= GATE_ROAD; t++) for (const i of ahead(g, t)) { road[i] = 1; ground[i] = OPEN; } });
     for (let i = 0; i < n; i++) if (road[i] && wet[i] && traced[i]) wet[i] = 0; // (a road over water: a causeway)
   }
 
@@ -238,7 +252,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
     box: { cx0: ox, cx1: ox + W - 1, cz0: oz, cz1: oz + H - 1 },
     open: set(i => ground[i] === OPEN), road: set(i => !!road[i] && ground[i] === OPEN), water: set(i => ground[i] === OPEN && !!wet[i]),
     lava: set(i => ground[i] === LAVA), deep: set(i => ground[i] === DEEP), woods: wooded ? set(i => ground[i] === WOODS && !rim(i % W, Math.floor(i / W))) : new Set(),
-    sea: (['n', 's', 'e', 'w'] as Side[]).filter(edge), camps: alive, gates, lair, yard, bosses,
+    sea: (['n', 's', 'e', 'w'] as Side[]).filter(edge), camps: alive, gates, lair, yard, bosses, ...(rival ? { rival } : {}),
     // (Each landmark faces its nearest mobs, or the settlement if none are near.)
     anchors: marks.flatMap(m => {
       if (!m.kind) return [];

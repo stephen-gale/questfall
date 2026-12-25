@@ -99,10 +99,17 @@ const PACT_STYLE: Record<string, SettleStyle> = {
   zangarmarsh: 'marsh', terokkar: 'wood', nagrand: 'hide', bladesedge: 'clay', shadowmoon: 'ember', plains: 'farm', westfall: 'straw', redridge: 'lake', haunted: 'gloom',
   dunmorogh: 'snowy', lochmodan: 'highland', wetlands: 'marsh', teldrassil: 'elven', darkshore: 'elven', deadwind: 'gloom', blastedlands: 'ember',
 };
+/** The Commonwealth's camps in the Blood Pact's zones (CAMPS, maps/pact.ts). */
+const CAMP_SETTLES: Record<string, Settle> = {
+  durotar: s('harbour', 'blue', 'blacksmith', 1, true), barrens: s('harbour', 'blue', 'church', 1, true), mulgore: s('highland', 'blue', 'blacksmith', 3), canyons: s('elven', 'blue', 'lumbermill'), badlands: s('clay', 'blue', 'blacksmith', 4), swamp: s('marsh', 'blue', 'lumbermill', 4),
+  silverpine: s('lake', 'blue', 'church'), tirisfal: s('gloom', 'blue', 'blacksmith', 4), thousandneedles: s('elven', 'green', 'church'), forest: s('elven', 'blue', 'church', 0, true),
+};
 const DEATHLESS = new Set(['hillsbrad', 'plague', 'howlingfjord']);
 const PACT_SETTLES: Record<string, Settle> = Object.fromEntries(Object.entries(PACT_STYLE).map(([k, style]) => [k, { ...s(style, DEATHLESS.has(k) ? 'green' : 'red'), kit: PACT_KITS[k] }]));
 /** A zone's settlement, as a side finds it. */
-export const settleOf = (k: string, side: Faction): Settle | undefined => (side === 'horde' && PACT_SETTLES[k]) || SETTLES[k];
+export const settleOf = (k: string, side: Faction): Settle | undefined => awayOf(k, side) ?? SETTLES[k];
+/** The same, only where a side's town isn't the zone's own. */
+export const awayOf = (k: string, side: Faction): Settle | undefined => (side === 'horde' ? PACT_SETTLES : CAMP_SETTLES)[k];
 /** What stands about a settlement of this style. */
 export const settleBits = (style: SettleStyle) => DRESS[style];
 /** A building repainted in a settlement's style (`t_home_a_snowy`): the pack's own it's painted over, and the style. */
