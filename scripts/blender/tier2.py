@@ -348,7 +348,7 @@ def tenstorms(k, w):
         for q in (-1, 1): chain(p, w.link, G.at(40 * q, *G.row_at(0.95), 0.03), G.at(6 * q, *G.row_at(0.78), 0.03), 0.02, 6, SPINE, r=0.017)
         sheet(p, w.brown, SPINE, k.BD(0.3, 0.308, [(0.84, 0.99), (0.7, 1.0)], back=0.245), ns=18, rim=w.edge, top_rim=True, rim_w=0.016)
     k.robe(w.kilt, None, w.hem, bottom=0.16, flare=(0.42, 0.4), hem_h=0.2, fold=0.04)
-    with k.on('chest') as p: tuft_ring(p, w.fur, (0, -0.03, 0.19), UP, FRONT, 0.425, 0.39, 0.09, 44, {'hips': 0.4, 'upperleg.l': 0.3, 'upperleg.r': 0.3}, flare=0.5)
+    with k.on('chest') as p: tuft_ring(p, w.fur, (0, -0.03, 0.19), UP, FRONT, 0.425, 0.39, 0.09, 44, lambda at: hang_weight(at.x, 1.0), flare=0.5)
     for a in (-30, 0, 30): k.hang(w.tan, w.edge, [(-0.075, 0), (0.075, 0), (0.05, 0.16), (0.0, 0.27 if a == 0 else 0.22), (-0.05, 0.16)], at=k.BD(0.34, 0.36, [(0.7, 1), (0.6, 1)]).at(a, 0.69, 1), X=(math.cos(math.radians(a)), math.sin(math.radians(a)), 0))
     with k.on('chest', 'metal') as p:
         D = k.BD(0.375, 0.375, [(0.6, 1.0), (0.4, 1.06)], -90, 90)

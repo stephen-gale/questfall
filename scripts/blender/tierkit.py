@@ -6,7 +6,7 @@ import numpy as np
 from contextlib import contextmanager
 from gnollkit import Part, V, tube, ball, blade_geo, ss
 from armourkit import *
-from platekit import Sheet, sheet, worn, edged, engraved, rolled, value, tone
+from platekit import Form, Sheet, chest_form, sheet, worn, edged, engraved, rolled, value, tone
 from leatherkit import *
 from tier1kit import *
 
@@ -101,9 +101,12 @@ class Kit:
 
     # ── The body ──
     def breast(self, sw, back, rim, rows=((1.2, 0.8), (1.13, 0.98), (1.04, 1.08), (0.95, 1.07), (0.84, 0.98)), a=84, keel=0.03, m='matte', collar=None):
-        F = self.BD(0.29, 0.29, list(rows), -a, a, keel=keel, kw=50)
+        if m == 'metal':  # (beaten to the shape of a chest, as the shared suits' are; cloth and hide lie flat)
+            mid = [tuple((p + q) / 2 for p, q in zip(r, s)) for r, s in zip(rows, rows[1:])]; rows = [r for pair in zip(rows, mid) for r in pair] + [rows[-1]]
+            F = Form((0, 0, 0), UP, FRONT, 0.29, 0.29, rows, -a, a, keel=keel, kw=50, bump=chest_form(soft=0.75).bump)
+        else: F = self.BD(0.29, 0.29, list(rows), -a, a, keel=keel, kw=50)
         with self.on('chest', m) as p:
-            sheet(p, sw, CHEST, F, ns=14, rim=rim, top_rim=True, rim_w=0.024)
+            sheet(p, sw, CHEST, F, ns=20 if m == 'metal' else 14, rim=rim, top_rim=True, rim_w=0.024)
             sheet(p, back, CHEST, self.BD(0.29, 0.22, [(1.14, 0.86), (1.03, 0.98), (0.84, 1.05)], -86, 86, front=BACK), ns=8, rim=rim, rim_h=0.008)
             if collar: sheet(p, collar, CHEST, self.BD(0.24, 0.235, [(1.3, 0.93), (1.23, 1.0), (1.165, 1.17)]), ns=16, rim=rim, rim_w=0.02)
         return F

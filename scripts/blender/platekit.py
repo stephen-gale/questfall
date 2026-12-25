@@ -82,6 +82,107 @@ def sheet(p, sw, bones, sh, ns=10, thick=0.018, rim=None, rim_w=0.03, rim_h=0.01
     p.add(verts, faces, uvs, bones)
 
 
+class Form(Sheet):
+    """A Sheet with muscle: `bump`(a, z) metres stand out of it at an angle and a height."""
+    def __init__(self, *a, bump=None, **k): super().__init__(*a, **k); self.bump = bump
+    def at(self, a, z, s, fwd=0.0, out=0.0): return super().at(a, z, s, fwd, out + (self.bump(a, z) if self.bump else 0.0))
+
+
+def patch(p, sw, F, edge, bones, nz=8, step=7, thick=0.02, out=0.0, uv=None):
+    """A piece of the Sheet F between two lines across it: `edge` = [(angle, top, bottom) ...], straight from one to the next
+    (so a neckline, a pointed hem), its edge given a thickness. uv: (a, z) -> (u, v) in the swatch."""
+    cols = []
+    for (a0, t0, b0), (a1, t1, b1) in zip(edge, edge[1:]):
+        m = max(1, math.ceil(abs(a1 - a0) / step)); cols += [(a0 + (a1 - a0) * k / m, t0 + (t1 - t0) * k / m, b0 + (b1 - b0) * k / m) for k in range(m)]
+    cols.append(edge[-1]); n, zt, zb = len(cols), max(c[1] for c in cols), min(c[2] for c in cols)
+    uv = uv or (lambda a, z: ((a - cols[0][0]) / (cols[-1][0] - cols[0][0]), 0.28 + 0.6 * (z - zb) / (zt - zb)))
+    V_, U_ = [], []
+    for a, t, b in cols:
+        for k in range(nz + 1): z = t + (b - t) * k / nz; V_.append(F.at(a, *F.row_at(z), out)); U_.append(uv(a, z))
+    F_ = [(i * (nz + 1) + k, (i + 1) * (nz + 1) + k, (i + 1) * (nz + 1) + k + 1, i * (nz + 1) + k + 1) for i in range(n - 1) for k in range(nz)]
+    p.add(V_, F_, [[swatch_uv(sw, *(min(1, max(0, x)) for x in U_[i])) for i in f] for f in F_], bones)
+    rim = [i * (nz + 1) for i in range(n)] + [(n - 1) * (nz + 1) + k for k in range(1, nz + 1)] + [i * (nz + 1) + nz for i in range(n - 2, -1, -1)] + list(range(nz - 1, 0, -1))
+    az = [(cols[i // (nz + 1)][0], cols[i // (nz + 1)][1] + (cols[i // (nz + 1)][2] - cols[i // (nz + 1)][1]) * (i % (nz + 1)) / nz) for i in rim]
+    m = len(rim); W_ = [V_[i] for i in rim] + [F.at(a, *F.row_at(z), out - thick) for a, z in az]
+    F_ = [((i + 1) % m, i, m + i, m + (i + 1) % m) for i in range(m)]
+    p.add(W_, F_, [[swatch_uv(sw, 0.5, 0.05)] * 4 for _ in F_], bones)
+
+
+def ribbon(p, sw, F, L, width, h, bones, closed=False, D=0.0056, side=1, step=9, base=0.0):
+    """A raised strip along the line L = [(angle, height) ...] on the Sheet F, on one side of it (side 0: astride it).
+    D: metres to a degree there."""
+    K_ = []
+    for i in range(len(L) - (0 if closed else 1)):
+        (a0, z0), (a1, z1) = L[i], L[(i + 1) % len(L)]; m = max(1, math.ceil(max(abs(a1 - a0) / step, abs(z1 - z0) / 0.07)))
+        K_ += [(a0 + (a1 - a0) * k / m, z0 + (z1 - z0) * k / m) for k in range(m)]
+    if not closed: K_.append(L[-1])
+    n = len(K_); rows = [[], [], [], []]
+    nrm = lambda u, v: (lambda x, y, l: (-y / l, x / l) if l > 1e-9 else None)((v[0] - u[0]) * D, v[1] - u[1], math.hypot((v[0] - u[0]) * D, v[1] - u[1]))
+    for i in range(n):
+        g, j = K_[(i - 1) % n] if closed or i else K_[i], K_[(i + 1) % n] if closed or i < n - 1 else K_[i]
+        n0, n1 = nrm(g, K_[i]) or nrm(K_[i], j), nrm(K_[i], j) or nrm(g, K_[i])
+        x, y = n0[0] + n1[0], n0[1] + n1[1]; l = math.hypot(x, y) or 1; x, y = x / l, y / l; k = width / max(0.6, x * n0[0] + y * n0[1])
+        def go(f, o): f = f * side if side else f - 0.5; z = K_[i][1] + y * k * f; return F.at(K_[i][0] + x * k * f / D, *F.row_at(z), o + base)
+        rows[0].append(go(0, -0.045 if side else -0.004)); rows[1].append(go(0 if side else 0.2, h * (0.75 if side else 1))); rows[2].append(go(0.5 if side else 0.8, h)); rows[3].append(go(1, -0.004))
+    for A, B, va, vb in zip(rows, rows[1:], (0.0, 0.3, 1.0), (0.3, 1.0, 0.25)):
+        F_ = [(i, n + i, n + (i + 1) % n, (i + 1) % n)[::-1 if side < 0 else 1] for i in range(n if closed else n - 1)]
+        p.add(A + B, F_, [[swatch_uv(sw, 0.5, v) for v in (va, vb, vb, va)] for _ in F_], bones)
+
+
+def crest_pad(p, sw, rim, at, bones, W, outline, start, end, arch=0.1, spread=1.0, thick=0.03, rim_w=0.035, rim_h=0.012, back=None, nt=6):
+    """A curved plate springing off the left shoulder at `at`, W wide from front to back: it sets out along `start` and bends to `end`
+    ((x, z) directions), as long at each place across it as `outline` says ([(u, length) ...], u from -1, the front, to 1, the back).
+    `arch`: how far its front and back hang lower than its middle; `spread`: its width at the tip against its root."""
+    at = V(*at); R = max(l for _, l in outline)
+    d0, d1 = math.atan2(start[1], start[0]), math.atan2(end[1], end[0])
+    def path(s):  # (a bend, evenly spread along its length)
+        k = max(1e-4, d1 - d0) if d1 >= d0 else min(-1e-4, d1 - d0); q = d0 + k * s / R
+        return R / k * (math.sin(q) - math.sin(d0)), R / k * (math.cos(d0) - math.cos(q)), q
+    us = []
+    for (u0, l0), (u1, l1) in zip(outline, outline[1:]): m = max(1, math.ceil((u1 - u0) / 0.34)); us += [(u0 + (u1 - u0) * k / m, l0 + (l1 - l0) * k / m) for k in range(m)]
+    us.append(outline[-1]); e = rim_w / W
+    us = [us[0], (us[0][0] + e, us[0][1] + (us[1][1] - us[0][1]) * min(1, e / (us[1][0] - us[0][0])))] + [q for q in us[1:-1] if -1 + e * 1.4 < q[0] < 1 - e * 1.4] + [(us[-1][0] - e, us[-1][1] + (us[-2][1] - us[-1][1]) * min(1, e / (us[-1][0] - us[-2][0]))), us[-1]]
+    n = len(us)
+    def P(i, t, o):
+        u, l = us[i]; x, z, q = path(l * t); N = V(-math.sin(q), 0, math.cos(q)); w = W * (1 + (spread - 1) * l * t / R)
+        return at + V(x, u * w, z) - N * arch * u * u + N * o
+    ts = lambda l: [0.0] + [k / nt * (1 - rim_w / l) for k in range(1, nt + 1)] + [1.0]
+    for sd, s in ((1, sw), (-1, back or sw)):
+        V_, edge = [], lambda i, j: i in (0, n - 1) or j == nt + 1
+        for i in range(n):
+            for j, t in enumerate(ts(us[i][1])): V_.append(P(i, t, sd * (thick / 2 + (rim_h if edge(i, j) else 0))))
+        m = nt + 2; F_, U_ = [], []
+        for i in range(n - 1):
+            for j in range(m - 1):
+                f = (i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j); F_.append(f[::sd]); r = i in (0, n - 2) or j == m - 2
+                U_.append([swatch_uv(rim, 0.5, 0.9 if edge(k // m, k % m) else 0.35) if r else swatch_uv(s, 0.5 + us[k // m][0] / 2, 0.05 + 0.9 * (k % m) / m) for k in F_[-1]])
+        p.add(V_, F_, U_, bones)
+    ring = [(i, 1.0) for i in range(n)]; ring = [(0, t / 3) for t in range(3)] + ring + [(n - 1, 1 - t / 3) for t in range(1, 4)]
+    a, b = [P(i, t, thick / 2 + rim_h) for i, t in ring], [P(i, t, -thick / 2 - rim_h) for i, t in ring]; m = len(ring)
+    F_ = [(i, m + i, m + i + 1, i + 1) for i in range(m - 1)]; p.add(a + b, F_, [[swatch_uv(rim, 0.5, v) for v in (0.95, 0.6, 0.6, 0.95)] for _ in F_], bones)
+
+
+def chest_form(k=1.0, rx=0.29, ry=0.285, back=0.23, soft=1.0):
+    """The body's own shape under a close-fitting chest piece, muscled in front (soft: less so), k times as wide as plate's."""
+    def bump(a, z):
+        q = abs((a + 180) % 360 - 180)
+        b = 0.05 * math.exp(-((q - 25) / 18) ** 2 - ((z - 1.045) / 0.07) ** 2) - 0.012 * math.exp(-((q - 27) / 24) ** 2 - ((z - 0.945) / 0.018) ** 2)
+        for zz in (0.9, 0.825): b += 0.016 * math.exp(-((q - 11) / 8) ** 2 - ((z - zz) / 0.03) ** 2)
+        return b * soft
+    return Form((0, 0, 0), (0, 0, 1), (0, -1, 0), rx * k, ry * k, [(1.24, 0.72), (1.18, 0.86), (1.1, 0.99), (1.02, 1.04), (0.94, 1.02), (0.86, 1.0), (0.78, 1.04), (0.68, 1.1), (0.56, 1.17), (0.4, 1.25)], -180, 180, back=back, bump=bump)
+
+
+def vest(p, sw, rim, F, neck=0.13, hem=0.68, dip=0.0, lines=(), line=None, w=0.02, wide=34, bones=None, thick=0.022, out=0.008, split=None):
+    """A close-fitting front on chest_form's F: cut to a V `neck` deep and, below, `dip` to a point, bound in `rim`, `lines` raised on it
+    in `line` (each drawn both sides). split: open down the middle by so many degrees at the foot."""
+    bones = bones or {'chest': 0.6, 'spine': 0.4}
+    E = [(-90, 1.1, hem + 0.03), (-62, 1.18, hem + 0.02), (-wide, 1.215, hem), (0, 1.215 - neck, hem - dip), (wide, 1.215, hem), (62, 1.18, hem + 0.02), (90, 1.1, hem + 0.03)]
+    patch(p, sw, F, E, bones, nz=12, step=6, thick=thick, out=out)
+    if rim: ribbon(p, rim, F, [(a, t) for a, t, _ in E], w, 0.012, bones, side=-1, base=out); ribbon(p, rim, F, [(a, b) for a, _, b in E], w, 0.012, bones, base=out)
+    for L in lines:
+        for q in ((-1, 1) if any(a for a, _ in L) else (1,)): ribbon(p, line or rim, F, [(q * a, z) for a, z in L], w * 0.7, 0.009, bones, side=0, base=out, step=6)
+
+
 def face_helm(new, new_dark, done, SH, HEAD, dark, sw, border, back=None, eyes='slant', slit=5.5, keel=0.1, chin=0.09, w=0.034, h=0.026, g=0.0):
     """A closed helm with a face plate, as WoW's: eye openings either side of the nose running into one slit down
     the middle to the chin, a raised `border` all round the opening and another along the plate's lower edge.
@@ -113,26 +214,8 @@ def face_helm(new, new_dark, done, SH, HEAD, dark, sw, border, back=None, eyes='
         hi, lo = edge(E[:wide_ + 1], mid), edge(E[wide_:], mid)
         if hi: fill(a0, a1, lambda a: 1.98, hi, 3); fill(a0, a1, lo, foot, 2 if mid < slit else 5)
         else: fill(a0, a1, lambda a: 1.98, foot, 7)
-    def ribbon(L, closed, width):  # a raised strip along a line on the plate, on its outer side
-        K, D = [], 0.0088
-        for i in range(len(L) - (0 if closed else 1)):
-            (a0, z0), (a1, z1) = L[i], L[(i + 1) % len(L)]; m = max(1, math.ceil(abs(a1 - a0) / 9))
-            K += [(a0 + (a1 - a0) * k / m, z0 + (z1 - z0) * k / m) for k in range(m)]
-        if not closed: K.append(L[-1])
-        n = len(K); rows = [[], [], [], []]
-        for i in range(n):
-            g, j = K[(i - 1) % n] if closed or i else K[i], K[(i + 1) % n] if closed or i < n - 1 else K[i]
-            def nrm(u, v): x, y = (v[0] - u[0]) * D, v[1] - u[1]; l = math.hypot(x, y) or 1; return (-y / l, x / l) if (x or y) else None
-            n0, n1 = nrm(g, K[i]) or nrm(K[i], j), nrm(K[i], j) or nrm(g, K[i])
-            x, y = n0[0] + n1[0], n0[1] + n1[1]; l = math.hypot(x, y) or 1; x, y = x / l, y / l; k = width / max(0.6, x * n0[0] + y * n0[1])
-            go = lambda f, out: at(K[i][0] + x * k * f / D, K[i][1] + y * k * f, out)
-            rows[0].append(go(0, -0.045)); rows[1].append(go(0, h * 0.75)); rows[2].append(go(0.5, h)); rows[3].append(go(1, -0.004))
-        for A, B, va, vb in zip(rows, rows[1:], (0.0, 0.3, 1.0), (0.3, 1.0, 0.25)):
-            m = n if closed else n - 1; V_ = A + B
-            F_ = [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(m)]
-            p.add(V_, F_, [[swatch_uv(border, 0.5, v) for v in (va, vb, vb, va)] for _ in F_], HEAD)
-    ribbon(E + [(-a, z) for a, z in E[-2:0:-1]], True, w)
-    ribbon([(a, foot(a)) for a in (-98, -74, -48, -24, 0, 24, 48, 74, 98)], False, w)
+    ribbon(p, border, M, E + [(-a, z) for a, z in E[-2:0:-1]], w, h, HEAD, closed=True, D=0.0088)
+    ribbon(p, border, M, [(a, foot(a)) for a in (-98, -74, -48, -24, 0, 24, 48, 74, 98)], w, h, HEAD, D=0.0088)
     done(p)
     p = new_dark(); sheet(p, dark, HEAD, SH(0.42 - g, 0.485 - g, [(1.96, 0.9), (1.8, 1.0), (1.6, 1.02), (1.2, 0.86)], -98, 98), ns=10); done(p)
 

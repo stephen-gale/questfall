@@ -206,7 +206,7 @@ def tuft_ring(p, sw, c, za, front, rx, ry, L, n, bones, a0=0, a1=360, flare=0.5,
         out = s * math.sin(a) + f * math.cos(a); at = c + s * (rx * math.sin(a)) + f * (ry * math.cos(a))
         l = L * g.uniform(0.95, 1.45)
         D = (out * flare - za + (za.cross(out)) * g.uniform(-0.25, 0.25)).normalized()
-        blade_geo(p, sw, at + za * L * 0.1, D, za.cross(out), l, w, t=w * 0.55, bend=out * -0.1 * l, bones=bones)
+        blade_geo(p, sw, at + za * L * 0.1, D, za.cross(out), l, w, t=w * 0.55, bend=out * -0.1 * l, bones=bones(at) if callable(bones) else bones)
 
 
 def lace(p, sw, at, z0, z1, w, rows, bones, r=0.009):
@@ -224,15 +224,19 @@ def buckle(p, sw, c, n, up, w, h, bones, t=0.011):
     tube(p, sw, [c - s * w, c + s * w * 1.05 + n * t], [t * 0.7, t * 0.6], bones, sides=4)
 
 
+def hang_weight(x, t):
+    """What a skirt goes with, x to the side and t of the way down it (anything sewn to its hem goes with the same: t = 1)."""
+    side = max(-1.0, min(1.0, x / 0.15)); hip = 1 - 0.75 * t
+    return {'hips': hip, 'upperleg.l': (1 - hip) * (1 + side) / 2 + 1e-4, 'upperleg.r': (1 - hip) * (1 - side) / 2 + 1e-4}
+
+
 def skirt(p, sw, top=0.7, bottom=0.14, r_top=(0.3, 0.29), r_bot=(0.38, 0.36), ns=30, rings=4, front_cut=0.0, hem=None, open_=0, edge=None, back=0.235, fold=0.055, hem_h=0.12):
     """A robe's skirt from the waist to the ankles: hung from the hips at the top, each side swinging more with its own
     thigh further down (so it follows her stride), in folds that deepen to a turned hem (swatch `hem`). front_cut opens a slit up the front (0: closed);
     open_ leaves it open in front all the way up, that many degrees either side at the foot (an over-robe), its edges rolled in `edge`. hem_h: how much of its height the hem takes."""
     verts, w = [], []
     n = ns + 1 if open_ else ns
-    def weight(x, t):
-        side = max(-1.0, min(1.0, x / 0.15)); hip = 1 - 0.75 * t
-        return {'hips': hip, 'upperleg.l': (1 - hip) * (1 + side) / 2 + 1e-4, 'upperleg.r': (1 - hip) * (1 - side) / 2 + 1e-4}
+    weight = hang_weight
     def ring_at(t, out=0.0):
         z = top + (bottom - top) * t; ring = []
         rx, ry = r_top[0] + (r_bot[0] - r_top[0]) * t + out, r_top[1] + (r_bot[1] - r_top[1]) * t + out

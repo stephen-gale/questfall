@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gnollkit as K
 from gnollkit import Part, V, tube, ball, swatch_uv, blade_geo, WEDGE
 from armourkit import *
-from platekit import Sheet, sheet, face_helm, worn, value
+from platekit import Sheet, sheet, patch, ribbon, crest_pad, chest_form, vest, face_helm, worn, value
 from leatherkit import *
 from tier1kit import *
 
@@ -67,7 +67,7 @@ PAL = [
     dict(cloth=0x2f6a94, cloth2=0x24507a, trim=0xd8a83a, dark=0x1c2c48, accent=0x2c3eb0, metal=0xd8a83a, mail=0x8a8a88, bone=0xe8e0c8, glow=None, hem=0x24407c, hide=0x33303a, art=22),   # Arcane
     # The plain (green) mail, and the blue dragonscale:
     dict(cloth=0x4a6a3a, cloth2=0x3a5230, trim=0xa88a44, dark=0x2a3020, accent=0x2c6a68, metal=0x9a8a5a, mail=0x7f9c62, tip=0xd2dcae, bone=0xe8e0c8, glow=0x58d0b0, hide=0x5a4228),   # Turtle Scale
-    dict(cloth=0x2f58b0, cloth2=0x4a3a5e, trim=0x8a6440, dark=0x1c2038, accent=0x2c50c0, metal=0x8a7a64, mail=0x3a68b4, tip=0x9cc4ec, bone=0xe8e0c8, glow=None, hide=0x5c3a26),   # Blue Dragonscale
+    dict(cloth=0x2f58b0, cloth2=0x4a3a5e, trim=0x8a6440, dark=0x1c2038, accent=0x2c50c0, metal=0x66707e, mail=0x3a68b4, tip=0x9cc4ec, bone=0xe8e0c8, glow=None, hide=0x5c3a26),   # Blue Dragonscale
     dict(cloth=0x24262e, cloth2=0x1c1e26, trim=0x8a90a0, dark=0x16181e, accent=0x2a3c4c, metal=0x33424f, mail=0x4c505c, bone=0xe0d0c0, glow=None, hide=0x2a262a, art=25),   # Ebonhold
     dict(cloth=0x8a2418, cloth2=0x6a1a14, trim=0xcc9a4c, dark=0x3a1410, accent=0xc02822, metal=0xb02420, mail=0x8a2a1c, tip=0xd05030, bone=0xc02a22, glow=None, hide=0x5a2418, art=26),   # Bloodlust
     # the blues' two of mail that had shared the Banded's shape (2026-12-25)
@@ -250,8 +250,8 @@ def build(c, rig, mats):
             sheet(p, sw, CHEST, BD(0.3, 0.335, [(1.2, 0.74), (1.08, 0.89), (0.95, 0.99), (0.7, 1.01)], *r), ns=3, thick=0.012)
             sheet(p, sw, {'hips': 1.0}, BD(0.33, 0.345, [(0.7, 0.98), (0.5, 1.06), (bottom, 1.15)], *r), ns=3, thick=0.012, rim=rim, rim_w=0.025, rim_h=0.008)
         done('chest', p)
-    def tabard(sw, w=22, bottom=0.26, rim=EDGE, top=0.68):
-        p = P('chest'); sheet(p, sw, {'hips': 1.0}, BD(0.34, 0.345, [(top, 0.98), (0.5, 1.06), (bottom, 1.16)], -w, w), ns=5, thick=0.014, rim=rim, rim_w=0.022, rim_h=0.01); done('chest', p)
+    def tabard(sw, w=22, bottom=0.26, rim=EDGE, top=0.68, k=1.0):
+        p = P('chest'); sheet(p, sw, {'hips': 1.0}, BD(0.34 * k, 0.345 * k, [(top, 0.98), (0.5, 1.06), (bottom, 1.16)], -w, w), ns=5, thick=0.014, rim=rim, rim_w=0.022, rim_h=0.01); done('chest', p)
     def sash(sw=PANEL2, rim=EDGE, clasp=None, h=0.05, tails=True, z=0.68):
         """A sash wound twice round the waist, its ends hanging at her side, held by a clasp."""
         p = P('waist')
@@ -342,6 +342,15 @@ def build(c, rig, mats):
 
     # ── What the Tier 1 sets share ──
     def stand(m=None): p = P('shoulders', m); p.anchor = 'upperarm.l'; return p  # (a shoulder piece that stands beside the head: tier1kit.SHO)
+    def crests(sw, rim, layers, back=None, m=None, sleeve=CLOTH, **k):
+        """Shoulder plates of their own outline: crest_pad's (at, W, outline, start, end, arch), the outermost first, over a close sleeve."""
+        for n_ in arms: sh('shoulders', n_, in_arm(0.0, 0.56), 0.012, sleeve, axis='x', m=metal if sleeve == MAIL else None)
+        p = stand(m)
+        for at, W, line, a, b, arch in layers: crest_pad(p, sw, rim, S + V(*at), SHO, W, line, a, b, arch, back=back, **k)
+        done('shoulders', p, mirror=True)
+    def breast(sw, rim=EDGE, m=None, k=1.03, **o):
+        """A close-fitting front, muscled, over the underlayer."""
+        F = chest_form(k, ry=0.3); p = P('chest', m); vest(p, sw, rim, F, **o); done('chest', p); return F
     def lames(n, r, sw, rim, m=None, sleeve=CLOTH):
         for n_ in arms: sh('shoulders', n_, in_arm(0.0, 0.56), 0.012, sleeve, axis='x')
         p = P('shoulders', m)
@@ -408,16 +417,19 @@ def build(c, rig, mats):
     # ═════════ 3 Umbral (Shadoweave): a violet robe over black, a black hood and violet mask, a gold belt ═════════
     elif c == 3:
         mask(PANEL)  # his own hair over a violet mask
-        pads(3, 0.195, sw=PANEL2, top=PANEL2, crest=None)
-        p = P('shoulders')  # dark crests swept up and out like wings, edged in ember
-        for (y, L, k) in ((-0.1, 0.25, 0.14), (0.0, 0.36, 0.17), (0.1, 0.27, 0.14)):
-            blade_geo(p, ACCENT, S + V(0.065, y + 0.012, 0.05), V(0.8, y * 1.5, 0.8), V(0, 1, 0), L * 1.07, k * 1.3, t=0.02, bend=V(-0.03, 0, 0.08), bones=ua(), profile=WEDGE)
-            blade_geo(p, DARKC, S + V(0.06, y, 0.055), V(0.8, y * 1.5, 0.8), V(0, 1, 0), L, k, t=0.05, bend=V(-0.03, 0, 0.08), bones=ua(), profile=WEDGE)
-        done('shoulders', p, mirror=True)
-        bodice(CLOTH2, collar=PANEL2, yoke=PANEL2, wrap=False); robe(CLOTH, CLOTH2, gap=14); tabard(PANEL2, w=17, bottom=0.17); belt(STRAP, plate=METAL)
-        p = P('chest'); sheet(p, PANEL2, SPINE, BD(0.306, 0.338, [(1.12, 0.84), (1.05, 0.91), (0.95, 0.99), (0.7, 1.01)], -17, 17), ns=5, thick=0.012, rim=EDGE, rim_w=0.016, rim_h=0.008); done('chest', p)  # its front panel, throat to hem
-        gem('chest', (0, -0.365, 0.68), (0.032, 0.02, 0.032), HIPS)
-        sleeves(PANEL, lining=CLOTH2, glove=CLOTH2, wide=0.195); cuffs(PANEL2); leggings(CLOTH2); shoes(curl=0.06)
+        crests(DARKC, EDGE_D, [((0.12, 0, -0.07), 0.2, [(-1, 0.2), (-0.7, 0.34), (-0.3, 0.22), (0, 0.36), (0.3, 0.22), (0.7, 0.34), (1, 0.2)], (1, -0.35), (1, 0.45), 0.1),  # two dark teal mantles, their edges drawn up into claws
+                              ((0.0, 0, 0.03), 0.22, [(-1, 0.26), (-0.75, 0.46), (-0.35, 0.28), (0, 0.5), (0.35, 0.28), (0.75, 0.46), (1, 0.26)], (1, 0.05), (0.7, 1), 0.1)], rim_w=0.022, rim_h=0.01, sleeve=PANEL)
+        body(CLOTH2, 0.018); F = breast(CLOTH2, rim=None, neck=0.2, hem=0.7, k=1.09)
+        p = P('chest')  # his pale ribbed shirt between the fronts of a long black vest edged in gold
+        patch(p, BONE, F, [(-22, 1.2, 0.66), (0, 1.16, 0.66), (22, 1.2, 0.66)], SPINE, nz=10, out=0.016)
+        for z in (1.0, 0.93, 0.86, 0.79): ribbon(p, METAL, F, [(-14, z), (0, z - 0.012), (14, z)], 0.008, 0.006, SPINE, side=0, base=0.016)
+        for q in (-1, 1):
+            E = [(9, 0.95, 0.66), (13, 1.1, 0.66), (24, 1.22, 0.66), (50, 1.2, 0.66)]; E = [(q * a, t, b) for a, t, b in E][::q]; patch(p, PANEL2, F, E, SPINE, nz=10, out=0.03); ribbon(p, EDGE, F, [(q * a, z) for a, z in ((9, 0.68), (9, 0.95), (13, 1.1), (24, 1.21))], 0.018, 0.012, SPINE, side=0, base=0.03)
+            sheet(p, PANEL2, {'hips': 1.0}, BD(0.372, 0.378, [(0.7, 0.96), (0.5, 1.05), (0.2, 1.15)], *sorted((q * 7, q * 33))), ns=4, thick=0.014, rim=EDGE, rim_w=0.024, rim_h=0.01)
+        sheet(p, PANEL2, CHEST, BD(0.235, 0.225, [(1.33, 1.16), (1.27, 1.02), (1.18, 1.06)], 40, 320), ns=14, thick=0.02, rim=EDGE, top_rim=True, rim_w=0.014)
+        done('chest', p); robe(CLOTH, CLOTH2, gap=0); belt(STRAP, plate=METAL)
+        gem('waist', (0, -0.372, 0.68), (0.032, 0.02, 0.032), HIPS)
+        sleeves(PANEL, lining=CLOTH2, glove=CLOTH2, wide=0.175); cuffs(PANEL2); leggings(CLOTH2); shoes(curl=0.06)
 
     # ═════════ 4 Boneshroud (Necropile): a black-teal shroud, bone ribs and spines, a pale crown on the hood ═════════
     elif c == 4:
@@ -430,12 +442,14 @@ def build(c, rig, mats):
         p = P('shoulders')
         for y, L in ((-0.1, 0.13), (0.0, 0.18), (0.1, 0.13)): blade_geo(p, PANEL2, S + V(0.06, y, 0.05), V(0.8, y * 2, 0.7), V(0, 1, 0), L, 0.11, t=0.035, bend=V(0, 0, 0.03), bones=ua(), profile=WEDGE); tube(p, TRIM, [S + V(0.06, y, 0.075), S + V(0.06 + L * 0.62, y * 1.4, 0.07 + L * 0.72)], [0.012, 0.0], ua(), sides=4)
         done('shoulders', p, mirror=True)
-        bodice(CLOTH2, front=PANEL, wrap=False, collar=PANEL_L)
-        F = BD(0.302, 0.33, [(1.18, 0.76), (1.08, 0.88), (0.97, 0.97), (0.7, 1.0)], 0, 90); p = P('chest')
+        bodice(CLOTH2, front=None, collar=PANEL_L); F = breast(PANEL, rim=TRIM, neck=0.15, hem=0.72, w=0.016); p = P('chest')
         for i in range(3):  # silver boning down the breast, curving in to points at the waist
-            for s in (-1, 1): tube(p, TRIM, [F.at(s * a, *F.row_at(z), 0.004) for a, z in ((12 + 15 * i, 1.13 - 0.02 * i), (22 + 15 * i, 1.02 - 0.03 * i), (12 + 9 * i, 0.9 - 0.02 * i), (3 + 3 * i, 0.8 - 0.01 * i))], [0.012, 0.018, 0.014, 0.004], SPINE, sides=5)
+            for s in (-1, 1): tube(p, TRIM, [F.at(s * a, *F.row_at(z), 0.012) for a, z in ((12 + 15 * i, 1.13 - 0.02 * i), (22 + 15 * i, 1.02 - 0.03 * i), (12 + 9 * i, 0.9 - 0.02 * i), (3 + 3 * i, 0.8 - 0.01 * i))], [0.012, 0.018, 0.014, 0.004], SPINE, sides=5)
         done('chest', p)
-        robe(CLOTH, CLOTH2, gap=26, rim=EDGE_D); belt(STRAP, plate=BONE); skull('chest', (0, -0.375, 0.63), 0.62, HIPS)
+        robe(CLOTH, CLOTH2, gap=0, rim=EDGE_D); p = P('chest'); F = BD(0.335, 0.34, [(0.72, 0.98), (0.55, 1.05), (0.3, 1.13)], -180, 180, back=0.27)
+        for q in (-1, 1):  # an overskirt in two pale-edged points, cut away in front
+            E = [(q * a, 0.72, b) for a, b in ((6, 0.62), (24, 0.5), (48, 0.36), (70, 0.46), (100, 0.56), (150, 0.6))][::q]; patch(p, PANEL2, F, E, HIPS, nz=5, step=9, thick=0.016); ribbon(p, TRIM, F, [(a, b) for a, _, b in E], 0.018, 0.01, HIPS)
+        done('chest', p); belt(STRAP, plate=BONE); skull('chest', (0, -0.375, 0.63), 0.62, HIPS)
         sleeves(PANEL, wide=0.18, rim=EDGE_D, glove=CLOTH2, back_=BONE); cuffs(PANEL_L, BONE); leggings(CLOTH_D); shoes(sw=CLOTH, rim=EDGE_D)
 
     # ═════════ 5 Spellwarden's (Magister's, the Mage's Tier 0): crimson and violet, gold, a flared high collar ═════════
@@ -697,29 +711,22 @@ def build(c, rig, mats):
             for k in range(3): spike(p, ((0.05 + 0.035 * k) * sx, -0.65 + 0.07 * k, 1.8 + 0.02 * k), (0.1 * sx, -0.1, -1), 0.08, 0.017, HEAD, sw=BONE, sides=4)
         for k in range(4): blade_geo(p, PANEL_A, (0, -0.2 + 0.16 * k, 2.06 - 0.03 * abs(k - 1)), V(0, 0.6, 1), V(0, 1, -0.3), 0.24 - 0.02 * k, 0.17, t=0.03, bones=HEAD)
         done('head', p); gem('head', (0.13, -0.5, 1.99), (0.03, 0.022, 0.022), HEAD, mirror=True)
-        pads(4, 0.205, sw=SCALE, sleeve=MAIL, puff=False)
-        p = P('shoulders')
-        for (y, k) in ((-0.1, 0.8), (0.0, 1.0), (0.1, 0.8)): tube(p, BONE, [S + V(0.05, y, 0.06), S + V(0.13, y * 1.2, 0.06 + 0.13 * k), S + V(0.25, y * 1.3, 0.06 + 0.21 * k)], [0.042 * k, 0.03 * k, 0.0], ua(), sides=6)
+        crests(DARKC, BONE, [((0.1, 0, -0.08), 0.21, [(-1, 0.26), (-0.5, 0.33), (0, 0.38), (0.5, 0.33), (1, 0.26)], (1, -0.45), (1, -0.1), 0.15),  # black plates edged in white, a black horn standing on each
+                             ((0.0, 0, 0.03), 0.23, [(-1, 0.3), (-0.5, 0.38), (0, 0.46), (0.5, 0.38), (1, 0.3)], (1, 0.0), (1, 0.4), 0.17)], rim_w=0.028, sleeve=SCALE, m=metal)
+        p = stand()
+        tube(p, DARKC, [S + V(0.16, 0.02, 0.06), S + V(0.22, 0.04, 0.2), S + V(0.22, 0.05, 0.38), S + V(0.27, 0.05, 0.56)], [0.075, 0.058, 0.034, 0.0], SHO, sides=7); tube(p, DARKC, [S + V(0.3, -0.06, 0.1), S + V(0.36, -0.07, 0.2), S + V(0.38, -0.07, 0.34)], [0.05, 0.034, 0.0], SHO, sides=6)
         done('shoulders', p, mirror=True)
         hauberk(sw=SCALE, front=None, yoke=PANEL_L, bottom=0.34, m=matte); gem('chest', (0, -0.325, 1.08), (0.045, 0.024, 0.045), CHEST)
-        flaps(SCALE, n=3, L=0.25, gap=16); tabard(PANEL_A, w=14, bottom=0.26); belt(plate=METAL)
+        flaps(SCALE, n=3, L=0.25, gap=16); tabard(PANEL_A, w=14, bottom=0.26, k=1.12); belt(plate=METAL)
         gauntlets(sw=LEATHER, cuff=SCALE, hand_=SCALE); leggings(SCALE, knee=PLATE); shoes(sw=LEATHER, toe=SCALE, cuff=SCALE, top=0.2)
 
     # ── What the later sets share ──
-    def finpads(panel_, fin, r=0.2, sleeve=CLOTH):
-        """WoW's framed mantle: a brocade panel over each shoulder between two horned fins, the tall one at the neck."""
-        for n_ in arms: sh('shoulders', n_, in_arm(0.0, 0.56), 0.012, sleeve, axis='x')
-        p = stand(); q = V(0.4, 0, 1.12); d = V(1, 0, -0.32).normalized()
-        A = lambda x, k: Sheet(q + d * x, d * -1, UP, r * k, r * k, [], -100, 100)
-        rows = [(0.2, 1.02), (0.1, 1.0), (0.0, 1.04), (-0.05, 1.1)]
-        for x0, x1, sw, k in ((-0.03, 0.14, panel_, 1.02), (0.14, 0.31, panel_, 0.92)):
-            sheet(p, sw, SHO, Sheet(q + d * x0, d * -1, UP, r * k, r * k, [(0.0, 1.03), (-(x1 - x0) / 2, 1.02), (-(x1 - x0), 1.0)], -100, 100), ns=9, thick=0.03, rim=DARKC, top_rim=True, rim_w=0.022)
-        for x, k, h, w in ((-0.05, 1.12, 0.3, 0.085), (0.15, 1.07, 0.13, 0.05), (0.32, 1.02, 0.19, 0.06)):  # each fin: a hoop over the arm, its front and back ends swept up to points
-            pts, rad = [], []
-            for a in np.linspace(-118, 118, 13): t = math.radians(a); pts.append(q + d * x + (V(0, -math.sin(t), 0) + V(0.32, 0, 1).normalized() * math.cos(t)) * r * k); rad.append(w * (0.55 + 0.45 * math.cos(t * 0.75)))
-            tube(p, fin, pts, rad, SHO, sides=5, squash=(1, 0.5))
-            blade_geo(p, fin, q + d * x + V(0.3, 0, 1).normalized() * r * k * 0.86, V(0.55 if x > 0.2 else 0.1, 0, 1), V(0, 1, 0), h, 0.26 if h > 0.25 else 0.2, t=0.045, bend=V(0.05, 0, 0), bones=SHO, profile=WEDGE)
-        done('shoulders', p, mirror=True)
+    def finpads(panel_, fin, sleeve=CLOTH):
+        """WoW's framed mantle: one curved slab of brocade off each shoulder in a horn-coloured frame, its two outer corners drawn up to
+        points, a lower one under it and a tall fin standing at the neck."""
+        crests(panel_, fin, [((0.11, 0, -0.08), 0.2, [(-1, 0.25), (-0.7, 0.29), (0.7, 0.29), (1, 0.25)], (1, -0.5), (1, -0.3), 0.15),
+                             ((0.0, 0, 0.02), 0.23, [(-1, 0.52), (-0.8, 0.44), (-0.4, 0.36), (0.4, 0.36), (0.8, 0.44), (1, 0.52)], (1, -0.05), (0.95, 0.7), 0.17),
+                             ((-0.03, 0, 0.05), 0.17, [(-1, 0.16), (-0.5, 0.2), (0, 0.33), (0.5, 0.2), (1, 0.16)], (0.25, 1), (0.5, 1), 0.05)], sleeve=sleeve, rim_w=0.04, rim_h=0.016)
     def coat(sw, bottom, r_bot, open_=26, hem=None, hem_h=0.1):
         """A shorter coat over the robe, cut away in front."""
         p = P('chest'); skirt(p, sw, top=0.72, bottom=bottom, r_top=(0.312, 0.325), r_bot=r_bot, hem=hem, open_=open_, edge=EDGE, hem_h=hem_h); done('chest', p)
@@ -734,7 +741,9 @@ def build(c, rig, mats):
         robe(CLOTH2, CLOTH2, hem=PANEL_A, gap=0, bottom=0.12, hem_h=0.09)
         p = P('chest'); skirt(p, CLOTH2, top=0.4, bottom=0.255, r_top=(0.345, 0.34), r_bot=(0.378, 0.362), hem=PANEL_A, hem_h=0.035, open_=0, edge=EDGE); done('chest', p)  # (the second orange line above the hem)
         coat(CLOTH, 0.42, (0.36, 0.352), open_=34, hem=PANEL_A, hem_h=0.045)
-        p = P('chest'); sheet(p, BROCADE, HIPS, BD(0.345, 0.35, [(0.7, 0.98), (0.5, 1.06), (0.36, 1.12), (0.27, 1.15)], -22, 22), ns=5, thick=0.014, rim=EDGE, rim_w=0.03, rim_h=0.012); done('chest', p)
+        p = P('chest'); F = BD(0.352, 0.358, [(0.72, 0.97), (0.5, 1.06), (0.2, 1.17)], -40, 40)  # the front panel, widening to a point low on the skirt, a jewel at its foot
+        E = [(-24, 0.4, 0.34), (-11, 0.72, 0.28), (0, 0.72, 0.21), (11, 0.72, 0.28), (24, 0.4, 0.34)]; patch(p, PANEL, F, E, HIPS, nz=6, step=6, thick=0.016)
+        ribbon(p, PANEL_A, F, [(-11, 0.72), (-24, 0.4), (-24, 0.34), (0, 0.21), (24, 0.34), (24, 0.4), (11, 0.72)], 0.024, 0.012, HIPS, side=0); emblem(p, PANEL_A, F, 0.34, 0, 0.06, 0.07, HIPS, PANEL_A, out=0.02); done('chest', p)
         sash(PANEL, rim=EDGE_D, tails=False, h=0.035)
         sleeves(PANEL, lining=CLOTH2, wide=0.165); p = P('hands'); sheet(p, PANEL_A, la(), Sheet((0.655, 0, 1.107), (-1, 0, 0), (0, 0, -1), 0.152, 0.152, [(0.03, 0.88), (-0.05, 1.03, 0.03)], 0, 360, kw=110), ns=14, thick=0.016, rim=EDGE, top_rim=True, rim_w=0.014); done('hands', p, mirror=True)
         cuffs(PANEL, EDGE_D); leggings(CLOTH2); shoes(sw=CLOTH2, toe=PANEL, cuff=None)
@@ -792,10 +801,8 @@ def build(c, rig, mats):
         p.add([v for r in ring for v in r], [(i * ns + k, i * ns + (k + 1) % ns, (i + 1) * ns + (k + 1) % ns, (i + 1) * ns + k) for i in range(len(rows) - 1) for k in range(ns)],
               [[swatch_uv(ACCENT, k / ns, i / 6), swatch_uv(ACCENT, (k + 1) / ns, i / 6), swatch_uv(ACCENT, (k + 1) / ns, (i + 1) / 6), swatch_uv(ACCENT, k / ns, (i + 1) / 6)] for i in range(len(rows) - 1) for k in range(ns)], HEAD)  # (the crown, slouched to a bent tip)
         done('head', p)
-        pads(2, 0.18, sw=ART1, rim=EDGE)
-        p = P('shoulders')
-        for y, L, dz in ((-0.09, 0.27, 0.12), (0.0, 0.36, 0.22), (0.09, 0.27, 0.12)): blade_geo(p, ART1, S + V(0.05, y, 0.06), V(1, y * 2.2, dz), V(0, 1, 0), L, 0.24, t=0.045, bend=V(0, 0, -0.03), bones=ua(), profile=WEDGE); tube(p, TRIM, [S + V(0.08, y, 0.1), S + V(0.05 + L * 0.94, y * 1.6, 0.07 + L * dz)], [0.013, 0.004], ua(), sides=4)
-        done('shoulders', p, mirror=True)
+        crests(ART1, EDGE, [((0.12, 0, -0.08), 0.18, [(-1, 0.2), (-0.4, 0.27), (0, 0.32), (0.4, 0.27), (1, 0.2)], (1, -0.55), (1, -0.35), 0.14),  # one long blue wing worked in gold over a shorter
+                            ((0.0, 0, 0.02), 0.21, [(-1, 0.28), (-0.5, 0.38), (0, 0.52), (0.5, 0.38), (1, 0.28)], (1, -0.05), (1, 0.15), 0.17)], rim_w=0.024)
         bodice(CLOTH, front=PANEL, wrap=False, yoke=BROCADE, collar=PANEL_A)
         F = BD(0.292, 0.33, [(1.18, 0.76), (1.08, 0.89), (0.95, 0.99), (0.7, 1.01)], 0, 90); p = P('chest')
         lace(p, STRAP, lambda x, z: F.at(math.degrees(x / 0.3), *F.row_at(z), 0.012), 0.82, 1.03, 0.045, 3, SPINE); done('chest', p)
@@ -828,15 +835,16 @@ def build(c, rig, mats):
         p = P('shoulders'); r = 0.19
         sheet(p, SCALE, ua(), Sheet((S.x + 0.1, 0, 1.1), (-1, 0, 0.12), UP, 0.155, 0.14, [(0.08, 0.9), (0.02, 1.0), (-0.06, 1.12)], -115, 115), ns=8, rim=EDGE, rim_w=0.018)
         done('shoulders', p, mirror=True)
-        p = stand(); q = V(0.42, 0, 1.16)  # wide flat pads, each drawn out to a long point
-        for z, k, sw in ((0.0, 1.0, PANEL), (0.05, 0.72, PANEL_A)): plaque(p, sw, EDGE_D, [(-0.1 * k, -0.17 * k), (0.12 * k, -0.2 * k), (0.3 * k, -0.13 * k), (0.52 * k, 0.0), (0.3 * k, 0.13 * k), (0.12 * k, 0.2 * k), (-0.1 * k, 0.17 * k)], q + V(0, 0, z), (1, 0, 0.12), (0, 1, 0), SHO, thick=0.05, rim_w=0.026)
+        p = stand(); q = V(0.42, 0, 1.16)  # broad plates edged in steel, each rising outward to a long point, a second standing behind
+        crest_pad(p, PANEL, METAL, S + V(0.03, 0, 0.0), SHO, 0.24, [(-1, 0.3), (-0.5, 0.42), (0, 0.62), (0.5, 0.42), (1, 0.3)], (1, 0.05), (1, 0.45), 0.19, thick=0.045, rim_w=0.034, rim_h=0.014)
+        crest_pad(p, PANEL, METAL, S + V(0.0, 0.02, 0.06), SHO, 0.18, [(-1, 0.16), (0, 0.26), (0.55, 0.4), (1, 0.2)], (0.5, 1), (0.75, 1), 0.05, thick=0.04, rim_w=0.03, rim_h=0.012)
         done('shoulders', p, mirror=True)
         hauberk(sw=SCALE, front=None, yoke=None, bottom=0.36, m=matte)
         p = P('chest')  # brown straps crossed on the breast, a violet cloth between the thighs
         F = BD(0.3, 0.325, [(1.18, 0.76), (1.08, 0.89), (0.95, 0.99), (0.7, 1.01)], -90, 90)
         for q_ in (-1, 1): sheet(p, PANEL_L, SPINE, BD(0.3, 0.325, [(1.17, 0.78), (1.08, 0.9), (0.95, 1.0), (0.72, 1.02)], *sorted((q_ * 30, q_ * 44))), ns=2, thick=0.02)
         for z in (1.02, 0.86): sheet(p, PANEL_L, SPINE, BD(0.304, 0.33, [(z + 0.03, 0.97 if z > 1 else 1.0), (z - 0.03, 1.0)], -80, 80), ns=12, thick=0.02)
-        done('chest', p); tabard(PANEL2, w=18, bottom=0.3); belt(PANEL_L, h=0.08)
+        done('chest', p); tabard(PANEL2, w=18, bottom=0.3, k=1.12); belt(PANEL2, h=0.08)
         gauntlets(sw=LEATHER, cuff=SCALE, hand_=PANEL_L); leggings(SCALE, knee=PANEL_L)
         shoes(sw=LEATHER, toe=SCALE, cuff=PANEL_L, top=0.2); p = P('feet'); tuft_ring(p, BONE, (LX, 0, 0.17), (0, 0, -1), FRONT, 0.125, 0.125, 0.12, 18, ll(), flare=0.4); done('feet', p, mirror=True)
 
@@ -850,7 +858,7 @@ def build(c, rig, mats):
         done('shoulders', p, mirror=True)
         hauberk(front=None, collar=PANEL_L, bottom=0.36)
         p = P('chest', metal)
-        sheet(p, ART2, CHEST, BD(0.295, 0.325, [(1.17, 0.8), (1.08, 0.97), (0.99, 1.04), (0.92, 0.98)], -80, 80, keel=-0.03, kw=16), ns=14, thick=0.022, rim=EDGE, top_rim=True, rim_w=0.016); done('chest', p)
+        vest(p, ART2, EDGE, chest_form(1.05, ry=0.31), neck=0.1, hem=0.84, dip=0.05, w=0.016); done('chest', p)
         flaps(MAIL, n=3, L=0.24, gap=14, m=metal); belt(plate=METAL)
         gauntlets(cuff=PLATE, hand_=PLATE, m=metal, flare=1.35); leggings(MAIL, knee=PLATE, m=metal); shoes(sw=LEATHER, toe=PLATE, cuff=PANEL_L, top=0.2, flare=1.25)
 
@@ -867,12 +875,11 @@ def build(c, rig, mats):
         p = P('head'); tube(p, BONE, [(0.35, HY - 0.05, 1.9), (0.47, HY - 0.06, 1.95), (0.54, HY - 0.06, 2.06), (0.555, HY - 0.05, 2.2), (0.52, HY - 0.04, 2.36), (0.46, HY - 0.02, 2.5)], [0.095, 0.085, 0.07, 0.052, 0.03, 0.0], HEAD, sides=7); tube(p, EDGE, [(0.42, HY - 0.055, 1.925), (0.48, HY - 0.06, 1.965)], [0.105, 0.095], HEAD, sides=8); done('head', p, mirror=True)
         pads(2, 0.17, sw=ART2, rim=EDGE, sleeve=ART1, puff=False)
         p = stand(metal)  # two broad angled slabs, one over the other, bound in gold
-        for x, z, k in ((0.1, -0.09, 0.92), (0.0, 0.0, 1.0)): plaque(p, ART2, TRIM, [(-0.12 * k, -0.16 * k), (0.15 * k, -0.2 * k), (0.31 * k, -0.13 * k), (0.34 * k, 0.0), (0.31 * k, 0.13 * k), (0.15 * k, 0.2 * k), (-0.12 * k, 0.16 * k)], V(0.42 + x, 0, 1.25 + z), (1, 0, -0.36), (0, 1, 0), SHO, thick=0.045, rim_w=0.02)
+        for x, z, k in ((0.1, -0.08, 0.92), (0.0, 0.03, 1.0)): crest_pad(p, ART2, TRIM, S + V(x, 0, z), SHO, 0.23 * k, [(-1, 0.3 * k), (-0.6, 0.38 * k), (0, 0.42 * k), (0.6, 0.38 * k), (1, 0.3 * k)], (1, 0.0), (1, -0.7), 0.09, thick=0.04, rim_w=0.03, rim_h=0.014)
         done('shoulders', p, mirror=True)
         body(ART1, 0.024)
         p = P('chest'); skirt(p, ART1, top=0.72, bottom=0.42, r_top=(0.3, 0.31), r_bot=(0.345, 0.335), rings=3, fold=0.01, hem=PANEL_A, hem_h=0.04)
-        for i in range(4):  # ridges over the breast and belly
-            z = 1.1 - 0.095 * i; sheet(p, ART2 if i % 2 else ART1, SPINE, BD(0.292, 0.318, [(z + 0.045, 0.9 if i == 0 else 0.98), (z, 0.99 if i == 0 else 1.02), (z - 0.05, 1.03)], -75, 75, keel=0.03, kw=30), ns=12, thick=0.02)
+        vest(p, ART1, TRIM, chest_form(1.03, ry=0.3), neck=0.08, hem=0.7, w=0.016, line=ART2, lines=[[(5, 1.1 - 0.09 * i), (28, 1.13 - 0.09 * i), (60, 1.08 - 0.08 * i)] for i in range(5)])  # ridges over the breast and belly
         sheet(p, PANEL_A, CHEST, BD(0.232, 0.222, [(1.26, 0.92), (1.2, 1.02), (1.15, 1.1)], 0, 360), ns=16, thick=0.018); done('chest', p)
         belt(PANEL_L, plate=TRIM); gauntlets(sw=ART1, cuff=ART2, hand_=ART2, rim=EDGE_D, flare=1.4, straps=0)
         leggings(ART1, knee=ART2); shoes(sw=LEATHER, toe=ART2, cuff=ART2, top=0.2)
@@ -881,7 +888,7 @@ def build(c, rig, mats):
     elif c == 27:
         face_helm(lambda: P('head', metal), lambda: P('head'), lambda p: done('head', p), HD, HEAD, DARK, PLATE, TRIM, g=0.02)
         p = P('head'); tube(p, BONE, [(0.38, HY, 1.8), (0.55, HY - 0.02, 1.86), (0.71, HY - 0.05, 1.83), (0.82, HY - 0.08, 1.71), (0.88, HY - 0.1, 1.55)], [0.1, 0.095, 0.075, 0.045, 0.0], HEAD, sides=8); done('head', p, mirror=True)
-        pads(3, 0.205, sw=PLATE, rim=TRIM, m=metal, sleeve=MAIL, puff=False); hauberk(sw=MAIL, front=PLATE, yoke=PLATE, rim=TRIM, bottom=0.34)
+        pads(3, 0.205, sw=PLATE, rim=TRIM, m=metal, sleeve=MAIL, puff=False); hauberk(sw=MAIL, front=None, collar=PLATE, rim=TRIM, bottom=0.34); breast(PLATE, TRIM, m=metal, neck=0.1, hem=0.83, dip=0.05, lines=[[(1, 0.97), (24, 1.0), (54, 1.09)]])
         flaps(PLATE, rim=TRIM, n=3, L=0.22, gap=14, m=metal); belt(LEATHER, plate=TRIM)
         gauntlets(cuff=PLATE, hand_=PLATE, rim=TRIM, m=metal); leggings(MAIL, knee=PLATE, rim=TRIM, m=metal); shoes(sw=LEATHER, toe=PLATE, cuff=PLATE, rim=TRIM, top=0.2)
 
@@ -894,11 +901,13 @@ def build(c, rig, mats):
         for z, k in ((1.72, 1.03), (1.46, 1.14)): curtain(p, MAIL, 66, [(z, k), (z - 0.28, k + 0.11)])
         tube(p, TRIM, [(0, HY - 0.44, 1.9), (0, HY - 0.3, 2.08), (0, HY, 2.18), (0, HY + 0.3, 2.08), (0, HY + 0.43, 1.88)], [0.02, 0.036, 0.042, 0.036, 0.02], HEAD, sides=6)
         done('head', p)
-        pads(3, 0.21, sw=PLATE, rim=TRIM, m=metal, sleeve=MAIL, puff=False); hauberk(front=CLOTH, yoke=PLATE, rim=TRIM, bottom=0.36, collar=None)
-        p = P('chest'); sheet(p, CLOTH, HIPS, BD(0.385, 0.392, [(0.69, 0.94), (0.5, 1.07), (0.27, 1.2)], -30, 30), ns=7, thick=0.02, rim=TRIM, rim_w=0.022, rim_h=0.01); done('chest', p)
-        p = P('chest'); emblem(p, ACCENT, BD(0.292, 0.318, [(1.14, 0.82), (1.05, 0.93), (0.94, 1.0), (0.78, 1.01)], -62, 62, keel=0.02), 0.93, 0, 0.1, 0.13, CHEST, ACCENT, out=0.035,
+        pads(3, 0.21, sw=PLATE, rim=TRIM, m=metal, sleeve=MAIL, puff=False); hauberk(front=None, rim=TRIM, bottom=0.4, collar=PLATE)
+        F = breast(CLOTH, PLATE, k=1.1, neck=0.07, hem=0.66, w=0.03, wide=26, lines=[[(40, 1.2), (38, 0.95), (36, 0.67)]], line=PLATE)  # white between red braces, its throat bound in red
+        p = P('chest', metal); H = BD(0.352, 0.352, [(0.72, 0.98), (0.5, 1.07), (0.3, 1.13)], -180, 180, back=0.27)  # a red kilt cut away over the mail
+        patch(p, PLATE, H, [(-176, 0.7, 0.44), (-90, 0.7, 0.42), (-40, 0.7, 0.5), (0, 0.7, 0.58), (40, 0.7, 0.5), (90, 0.7, 0.42), (176, 0.7, 0.44)], HIPS, nz=4, step=10, thick=0.02); ribbon(p, TRIM, H, [(-176, 0.44), (-90, 0.42), (-40, 0.5), (0, 0.58), (40, 0.5), (90, 0.42), (176, 0.44)], 0.018, 0.012, HIPS); done('chest', p)
+        p = P('chest'); emblem(p, ACCENT, F, 0.95, 0, 0.1, 0.13, CHEST, ACCENT, out=0.03,
             pts=((-0.35, -1), (0.35, -1), (0.85, -0.45), (0.95, 0.45), (0.55, 0.05), (0.42, 0.75), (0.2, 0.25), (0.0, 1.15), (-0.2, 0.25), (-0.42, 0.75), (-0.55, 0.05), (-0.95, 0.45), (-0.85, -0.45))); done('chest', p)
-        belt(LEATHER, plate=TRIM)
+        belt(PLATE, h=0.09, plate=TRIM)
         gauntlets(cuff=PLATE, hand_=PLATE, rim=TRIM, m=metal, flare=1.4); leggings(MAIL, knee=PLATE, rim=TRIM, m=metal); shoes(sw=LEATHER, toe=PLATE, cuff=PLATE, rim=TRIM, top=0.27, flare=1.3)
 
     own_cape(objs, 'chest', 'Mage_Cape', CAPE, rig, matte, f'Cloth_chest_{len(objs["chest"])}', off=0.12)  # (the game hides hers under it, gearLook.ts)

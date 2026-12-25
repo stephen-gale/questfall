@@ -14,6 +14,7 @@ import type { Figure } from './models';
 import { propGroup } from './world';
 import { ACHERUS, BLUE_SHIELDS, GREEN_SHIELDS, SOULBLADE, armFor, suitOf, type Suit } from '../engine/gearNames';
 import { SKINS } from './armourSkins';
+import { buildOf } from './physique';
 import { repainted } from './repaint';
 import { OWN_COVERS, TIER_COVERS, hangShared, tierFile, wearTiers, type SharedSet } from './tierSets';
 
@@ -150,8 +151,10 @@ const EPIC_LOOK: Record<string, string> = {
 const RUNEBLADES = { set: ['ramskull_runeblade', 'ebon_greatsword'], plain: ['runed_soulsaber', 'runed_soulblade'] } as const;
 /** A rare (blue) or epic one of the last two classes is drawn bigger: the super-sized look is kept for the end game's. */
 const RARE_SIZE = 1.12;
-/** Shields beside his own round shield's size (a buckler): drawn bigger, as WoW's cover the forearm. */
-const SHIELD_SIZE = 1.4;
+/** Shields beside his own round shield's size (a buckler): drawn bigger, as WoW's: a heater from his shoulder to his knee. */
+const SHIELD_SIZE = 1.85;
+/** What a race holds is as big as its hands, partly, as WoW's; and a shield stands off a thick forearm (metres). */
+const heldBy = (race: string | undefined) => { const b = buildOf(race, false); return { size: 1 + (b.hand / 1.15 - 1) * 0.7, off: Math.max(0, b.fore - 1.2) * 0.55 }; };
 /** Whether it's one of the famous ones (a blue, an epic) or a plain green. */
 export const fineOf = (it: Item) => it.rarity === 'blue' || it.rarity === 'epic';
 /** The suit an armour piece belongs to (gearNames.ts), if it's no class's set nor a boss's own. */
@@ -202,7 +205,7 @@ export function ours(g: THREE.Object3D, glint?: number) {
  *  sword or shield, keeping its place in the hand), replacing what was there; `own` is his own piece there, shown when
  *  the hand is otherwise empty and `useOwn` is set. The Fantasy Weapons models face the other way and sit at the hand
  *  itself, so they're turned to match (`fw`: from the hand's frame into `ref`'s). */
-function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | undefined, ref: THREE.Object3D | undefined, own: THREE.Object3D | undefined, useOwn: boolean, fw: THREE.Matrix4) {
+function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | undefined, ref: THREE.Object3D | undefined, own: THREE.Object3D | undefined, useOwn: boolean, fw: THREE.Matrix4, by = heldBy(undefined)) {
   if (!hand) return;
   const want = it ? `${it.id}:${lookOf(it).key}` : null;
   const name = `wielded-${slotName}`, old = hand.getObjectByName(name);
@@ -221,12 +224,12 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
     if (ref) { if (!placed) holder.position.copy(ref.position); holder.quaternion.copy(ref.quaternion); holder.scale.copy(ref.scale); }
     // (A shield sits where his round shield does, as KayKit's do: the sword's place isn't for it. Our own
     // axes and halberds have the blade out along +X, his along -X: turned half round so the edge faces down as his.)
-    if (slotName === 'shield') { g.applyMatrix4(new THREE.Matrix4().makeRotationZ(-Math.PI / 2)); g.scale.multiplyScalar(SHIELD_SIZE); } // (a heater's point down, not along his fist)
+    if (slotName === 'shield') { g.applyMatrix4(new THREE.Matrix4().makeRotationZ(-Math.PI / 2)); g.scale.multiplyScalar(SHIELD_SIZE); g.position.z += by.off; } // (a heater's point down, not along his fist)
     else if (!placed) {
       if (it.weapon === 'axe' || it.weapon === 'spear') g.applyMatrix4(new THREE.Matrix4().makeRotationY(Math.PI));
       g.applyMatrix4(fw);
     }
-    g.scale.multiplyScalar(scale);
+    g.scale.multiplyScalar(scale * by.size);
     ours(g, it.rarity === 'epic' ? 0xb98cff : it.rarity === 'blue' ? 0x9cc8ff : undefined);
     holder.add(g);
     hand.add(holder);
@@ -265,14 +268,14 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
   const offRef = f.body.getObjectByName('1H_Sword_Offhand'), twoRef = f.body.getObjectByName('2H_Sword');
   if (offRef) offRef.visible = false;
   if (twoRef) twoRef.visible = false;
-  const right = sword?.parent ?? f.body.getObjectByName('handslotr'), left = shield?.parent ?? f.body.getObjectByName('handslotl');
+  const by = heldBy(raceSkin(f).race), right = sword?.parent ?? f.body.getObjectByName('handslotr'), left = shield?.parent ?? f.body.getObjectByName('handslotl');
   // A Fantasy Weapons model sat straight on the hand, turned half round, matched his own sword: so inside his sword's
   // place it's that, undone by his sword's own turn.
   const fw = sword ? new THREE.Matrix4().compose(sword.position, sword.quaternion, sword.scale).invert().multiply(new THREE.Matrix4().makeRotationY(Math.PI)) : new THREE.Matrix4().makeRotationY(Math.PI);
-  hold(right, 'main', style === 'two' ? undefined : worn.main, sword, sword, style !== 'two', fw);
-  hold(twoRef?.parent ?? right, 'two', style === 'two' ? worn.two : undefined, twoRef, undefined, false, fw);
-  hold(left, 'shield', style === 'shield' ? worn.shield : undefined, shield, shield, style === 'shield' && classOf(f, worn) !== 'dreadknight', fw); // (he never holds one)
-  hold(offRef?.parent ?? left, 'off', style === 'dual' ? worn.off : undefined, offRef, undefined, false, fw);
+  hold(right, 'main', style === 'two' ? undefined : worn.main, sword, sword, style !== 'two', fw, by);
+  hold(twoRef?.parent ?? right, 'two', style === 'two' ? worn.two : undefined, twoRef, undefined, false, fw, by);
+  hold(left, 'shield', style === 'shield' ? worn.shield : undefined, shield, shield, style === 'shield' && classOf(f, worn) !== 'dreadknight', fw, by); // (he never holds one)
+  hold(offRef?.parent ?? left, 'off', style === 'dual' ? worn.off : undefined, offRef, undefined, false, fw, by);
 }
 
 /** The sets that are one class's own, by kind of armour (scripts/blender/plate.py's list): in the last class (bracket),
@@ -454,14 +457,14 @@ function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: St
   const knife = f.body.getObjectByName('Knife'), offRef = f.body.getObjectByName('Knife_Offhand');
   const cb1 = f.body.getObjectByName('1H_Crossbow'), cb2 = f.body.getObjectByName('2H_Crossbow');
   for (const o of [knife, offRef, cb1, cb2]) if (o) o.visible = false;
-  const right = knife?.parent ?? f.body.getObjectByName('handslotr'), left = offRef?.parent ?? f.body.getObjectByName('handslotl');
+  const by = heldBy(raceSkin(f).race), right = knife?.parent ?? f.body.getObjectByName('handslotr'), left = offRef?.parent ?? f.body.getObjectByName('handslotl');
   const fw = knife ? new THREE.Matrix4().compose(knife.position, knife.quaternion, knife.scale).invert().multiply(new THREE.Matrix4().makeRotationY(Math.PI)) : new THREE.Matrix4().makeRotationY(Math.PI);
   const r = worn.ranged?.kind === 'ranged' ? worn.ranged : undefined, bow = r?.weapon !== 'crossbow';
   const blades = !r; // (the Rogue's: no bow, so blades)
-  hold(right, 'main', blades ? worn.main : undefined, knife, undefined, false, fw);
-  hold(left, 'off', blades && style === 'dual' ? worn.off : undefined, offRef, undefined, false, fw);
-  hold(left, 'ranged-bow', bow ? r : undefined, offRef, undefined, false, fw);
-  hold(cb2?.parent ?? right, 'ranged-xbow', bow ? undefined : r, cb2, undefined, false, fw);
+  hold(right, 'main', blades ? worn.main : undefined, knife, undefined, false, fw, by);
+  hold(left, 'off', blades && style === 'dual' ? worn.off : undefined, offRef, undefined, false, fw, by);
+  hold(left, 'ranged-bow', bow ? r : undefined, offRef, undefined, false, fw, by);
+  hold(cb2?.parent ?? right, 'ranged-xbow', bow ? undefined : r, cb2, undefined, false, fw, by);
   quiverOn(f, worn.quiver?.kind === 'quiver' ? worn.quiver : undefined);
 }
 
@@ -485,12 +488,12 @@ function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   if (cape) cape.visible = !!mine(worn.chest) && set.chest === undefined; // (each cloth or mail set's chest has a cape of its own)
   // Her staff or wand (her own models), the one she fights with showing, in its class's colours and size.
   const r = worn.ranged?.kind === 'ranged' && (worn.ranged.weapon === 'staff' || worn.ranged.weapon === 'wand') ? worn.ranged : undefined;
-  const own = !r; // (nothing worn there: her model's own wand)
+  const by = heldBy(raceSkin(f).race), own = !r; // (nothing worn there: her model's own wand)
   for (const [name, w] of [['2H_Staff', 'staff'], ['1H_Wand', 'wand']] as const) {
     const o = f.body.getObjectByName(name);
     if (!o) continue;
     const fw = new THREE.Matrix4().compose(o.position, o.quaternion, o.scale).invert().multiply(new THREE.Matrix4().makeRotationY(Math.PI));
-    hold(o.parent ?? undefined, `ranged-${w}`, !own && r?.weapon === w ? r : undefined, o, undefined, false, fw);
+    hold(o.parent ?? undefined, `ranged-${w}`, !own && r?.weapon === w ? r : undefined, o, undefined, false, fw, by);
     o.visible = own && w === 'wand';
   }
   orbOn(f, worn.quiver?.kind === 'orb' ? worn.quiver : undefined);

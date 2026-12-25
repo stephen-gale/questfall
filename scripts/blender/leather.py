@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gnollkit as K
 from gnollkit import Part, V, tube, ball, swatch_uv, blade_geo, WEDGE
 from armourkit import *
-from platekit import Sheet, sheet, worn, value
+from platekit import Sheet, sheet, patch, ribbon, crest_pad, chest_form, vest, face_helm, worn, value
 from leatherkit import *
 from tier1kit import *
 
@@ -214,6 +214,20 @@ def build(c, rig, mats):
         if waist:
             p = P('chest'); sheet(p, waist, {'spine': 0.8, 'hips': 0.2}, BD(0.302, 0.305, [(0.9, 0.99), (0.8, 1.0), (0.665, 1.0)], 0, 360, back=0.243), ns=16, rim=rim, top_rim=True, rim_w=0.018, rim_h=0.01); done('chest', p)
 
+    def fitted(sw, rim=EDGE, under=LEATHER_D, k=1.03, soft=0.8, back=None, collar=None, **o):
+        """A close-fitting vest, muscled, over a soft underlayer: platekit's vest in front, a panel behind."""
+        sh('chest', 'Rogue_Body', torso(0.36, 1.25), 0.02, under); F = chest_form(k, soft=soft, back=0.24); p = P('chest')
+        if collar: sheet(p, collar, CHEST, BD(0.215, 0.205, [(1.29, 0.92), (1.21, 0.99), (1.14, 1.06)], 24, 336), ns=14, thick=0.022, rim=rim, top_rim=True, rim_w=0.014)
+        vest(p, sw, rim, F, bones=SPINE, **o)
+        sheet(p, back or sw, SPINE, BD(0.285, 0.232, [(1.16, 0.74), (1.05, 0.88), (0.9, 0.98), (0.7, 1.02)], -92, 92, front=BACK), ns=8, rim=rim, rim_w=0.02, rim_h=0.006)
+        done('chest', p); return F
+    def crests(sw, rim, layers, back=None, m=None, sleeve=LEATHER_D, **k):
+        """Shoulder pieces of their own outline: crest_pad's (at, W, outline, start, end, arch), the outermost first, over a close sleeve."""
+        for n_ in arms: sh('shoulders', n_, in_arm(0.0, 0.53), 0.009, sleeve, axis='x')
+        p = P('shoulders', m); p.anchor = 'upperarm.l'
+        for at, W, line, a, b, arch in layers: crest_pad(p, sw, rim, S + V(*at), SHO, W, line, a, b, arch, back=back, **k)
+        done('shoulders', p, mirror=True)
+
     def flaps(sw, rim=EDGE, n=3, L=0.2, gap=10, z=0.67, seg=((0, 48), (52, 102), (106, 158))):
         """Panels hanging from the belt over her hips, each lapping its neighbour."""
         p = P('chest')
@@ -307,17 +321,17 @@ def build(c, rig, mats):
 
     # ═════════ 1 Defias (Defias Leather): dark grey-green leathers, a red bandana over the face ═════════
     elif c == 1:
-        mask(ACCENT, EDGE_A)
+        mask(ACCENT, None)
         p = P('head')  # the bandana knotted behind, its tails hanging, a corner of it down over her throat
         sheet(p, ACCENT, HEAD, HD(0.41, 0.4, [(1.56, 0.99), (1.49, 1.02), (1.42, 0.98)], 96, 264), ns=8, thick=0.02)
-        sheet(p, ACCENT, HEAD, HD(0.36, 0.45, [(1.3, 0.98, 0.02), (1.2, 0.98, 0.03), (1.08, 0.8, 0.04)], -24, 24), ns=4, thick=0.012)
+        patch(p, ACCENT, HD(0.42, 0.5, [(1.5, 1.0), (1.36, 1.0), (1.24, 0.97), (1.0, 0.86)], -90, 90), [(-88, 1.5, 1.36), (-45, 1.5, 1.2), (0, 1.5, 0.99), (45, 1.5, 1.2), (88, 1.5, 1.36)], HEAD, nz=8, step=9, thick=0.014, out=0.006)  # (the kerchief's point, hanging on the breast)
         ball(p, ACCENT, (0, 0.4, 1.49), (0.055, 0.045, 0.045), HEAD, rings=4, sides=7)
         for sx in (1, -1): blade_geo(p, ACCENT, (0.03 * sx, 0.41, 1.48), V(0.35 * sx, 0.35, -1), V(1, 0, 0), 0.3, 0.12, t=0.02, bones=HEAD)
         done('head', p)
-        brow(PANEL_D, EDGE_D, h=0.035)
-        pads(3, 0.18, rim=EDGE_D)
-        jerkin(CLOTH, front=PANEL, rim=EDGE_D, waist=PANEL_D)
-        baldric(); flaps(PANEL, EDGE_D, n=2, L=0.17, gap=16); belt()
+        crests(PANEL_D, EDGE_D, [((0.1, 0, -0.08), 0.17, [(-1, 0.2), (0, 0.27), (1, 0.2)], (1, -0.6), (1, -1.2), 0.08),  # close shoulders ending in one grey claw turned up
+                                 ((0.0, 0, 0.0), 0.19, [(-1, 0.18), (-0.45, 0.24), (0, 0.4), (0.45, 0.24), (1, 0.18)], (1, -0.35), (1, 0.6), 0.09)], rim_w=0.02, rim_h=0.008)
+        fitted(PANEL, EDGE_D, under=CLOTH, collar=PANEL_D, soft=1.0, neck=0.05, hem=0.7, w=0.012, line=PANEL_D, lines=[[(0, 1.14), (0, 0.72)], [(48, 1.14), (40, 0.95), (46, 0.72)]])
+        belt(PANEL_D, h=0.05, tail=False)
         gloves(hand_=PANEL_D, rim=EDGE_D); leggings(rim=EDGE_D); boots(rim=EDGE_D, cuff=PANEL)
 
     # ═════════ 2 Serpentcoil (Embrace of the Viper): violet leather coiled with gold, serpent-headed pads ═════════
@@ -374,17 +388,16 @@ def build(c, rig, mats):
         p = P('shoulders', metal)  # its edge drawn out in blunt steel points, front, side and back
         for y, dx, L in ((-0.15, 0.45, 0.2), (0.0, 1.0, 0.26), (0.15, 0.45, 0.2)): blade_geo(p, PLATE, S + V(0.12 * dx + 0.03, y, 0.05), V(dx, y * 5, 0.42), V(-y * 5, dx, 0), L, 0.22, t=0.07, bend=V(0, 0, 0.05), bones=ua(), profile=WEDGE)
         done('shoulders', p, mirror=True)
-        jerkin(LEATHER_D, front=STRIPE, back=STRIPE, rim=EDGE_D, laced=False, open_=5, yoke=PANEL_D)
-        p = P('chest', metal)  # a steel ring at the breast, straps running from it to the shoulders and the belt
-        F = BD(0.3, 0.306, [(1.17, 0.76), (1.08, 0.88), (0.97, 0.98), (0.74, 1.0)], 0, 90)
-        ring = [F.at(math.degrees(0.27 * math.cos(t)), *F.row_at(0.97 + 0.078 * math.sin(t)), 0.016) for t in np.linspace(0, 2 * math.pi, 17)]
-        tube(p, METAL, ring, [0.013] * 17, CHEST, sides=6)
-        for sx in (-1, 1): tube(p, PLATE, [F.at(sx * a, *F.row_at(z), 0.012) for a, z in ((11, 1.03), (24, 1.1), (36, 1.16))], [0.016] * 3, CHEST, sides=5, squash=(1, 0.6))
-        tube(p, PLATE, [F.at(0, *F.row_at(z), 0.012) for z in (0.89, 0.81, 0.74)], [0.016] * 3, SPINE, sides=5, squash=(1, 0.6))
+        F = fitted(LEATHER_D, EDGE_A, soft=1.0, neck=0.12, hem=0.7, w=0.016, line=PLATE, lines=[[(16, 0.98), (30, 1.06), (44, 1.2)], [(12, 0.9), (28, 0.86), (50, 0.92)], [(4, 0.82), (24, 0.77), (48, 0.82)]])
+        p = P('chest', metal)  # a pale ring at the breast, straps running from it to the shoulders and the belt
+        ring = [F.at(math.degrees(0.27 * math.cos(t)), *F.row_at(0.97 + 0.078 * math.sin(t)), 0.03) for t in np.linspace(0, 2 * math.pi, 17)]
+        tube(p, METAL, ring, [0.018] * 17, CHEST, sides=6)
+        for sx in (-1, 1): tube(p, PLATE, [F.at(sx * a, *F.row_at(z), 0.026) for a, z in ((11, 1.03), (24, 1.1), (36, 1.18))], [0.016] * 3, CHEST, sides=5, squash=(1, 0.6))
+        tube(p, PLATE, [F.at(0, *F.row_at(z), 0.026) for z in (0.89, 0.81, 0.74)], [0.016] * 3, SPINE, sides=5, squash=(1, 0.6))
         done('chest', p)
-        flaps(STRIPE, EDGE_D, n=3, L=0.2, gap=14); belt(STRAP, plate=PLATE)
+        belt(STRAP, plate=PLATE)
         gem('chest', (0, -0.348, 0.67), (0.034, 0.02, 0.034), HIPS)
-        gloves(cuff=STRIPE, rim=EDGE_A, hand_=PANEL_A); leggings(thigh=STRIPE, knee=PANEL_A, rim=EDGE_D); boots(cuff=PANEL_A, rim=EDGE_D)
+        gloves(cuff=PANEL_D, rim=EDGE_A, hand_=PANEL_A, flare=1.45); leggings(thigh=PANEL_D, knee=PANEL_A, rim=EDGE_A); boots(cuff=PANEL_A, rim=EDGE_D)
 
     # ═════════ 5 Nightstitch (Shadowcraft, the Rogue's Tier 0): violet-grey, a dark hood and mask, green gems ═════════
     elif c == 5:
@@ -593,7 +606,9 @@ def build(c, rig, mats):
     # ═════════ 11 Forest Leather (Forest Leather): olive cloth under brown hide, round padded shoulders, great cuffs at the knee ═════════
     if c == 11:
         brow(PANEL, EDGE_D, h=0.045)  # (WoW's has no hat: a band of its hide)
-        pads(3, 0.225, sw=PANEL, rim=EDGE_D, lean=0.5, crest=PANEL, sleeve=CLOTH)
+        crests(PANEL, EDGE_D, [((0.17, 0, -0.17), 0.19, [(-1, 0.13), (0, 0.16), (1, 0.13)], (1, -0.7), (1, -0.9), 0.09),  # three broad stiff tiers of hide, the lowest widest out
+                               ((0.09, 0, -0.07), 0.21, [(-1, 0.2), (0, 0.24), (1, 0.2)], (1, -0.45), (1, -0.8), 0.09),
+                               ((-0.02, 0, 0.02), 0.22, [(-1, 0.3), (0, 0.34), (1, 0.3)], (1, 0.05), (1, -0.6), 0.09)], thick=0.045, rim_w=0.03, sleeve=CLOTH)
         sh('chest', 'Rogue_Body', torso(0.36, 1.25), 0.024, CLOTH)
         p = P('chest')  # a cloth tunic, open at the throat over a cord, a hide girdle rising to a point
         sheet(p, HEM, CHEST, BD(0.225, 0.215, [(1.27, 0.88), (1.2, 1.0), (1.12, 1.14)], 16, 344), ns=14, thick=0.014, rim=EDGE_A, rim_w=0.02)
@@ -615,13 +630,16 @@ def build(c, rig, mats):
         p = P('head')
         sheet(p, STUDDED, HEAD, HD(0.42, 0.46, [(2.09, 0.36), (2.01, 0.7), (1.91, 0.92), (1.8, 1.0)], 0, 360), ns=16, cap=2.13, rim=EDGE_D, rim_w=0.02); done('head', p)
         brow(STUD, EDGE_P, z=1.79, h=0.035)
-        pads(3, 0.225, sw=STUDDED, rim=EDGE_D, crest=STUD)
-        jerkin(LEATHER, front=STUDDED, rim=EDGE_D, laced=False, open_=2, waist=STUD)
-        p = P('chest', metal)  # silver bosses in rows down the breast, a great one in the middle
-        F = BD(0.288, 0.292, [(1.17, 0.76), (1.08, 0.88), (0.97, 0.98), (0.86, 1.0), (0.74, 1.0)], -90, 90)
-        for z in (1.09, 1.0, 0.91):
-            for a in (-48, -28, 28, 48): v = F.at(a, *F.row_at(z), 0.03); ball(p, METAL, v, (0.022, 0.016, 0.028), SPINE, rings=3, sides=6)
-        ball(p, METAL, F.at(0, *F.row_at(0.99), 0.035), (0.04, 0.02, 0.055), SPINE, rings=4, sides=7); done('chest', p)
+        A = [((0.13, 0, -0.11), 0.2, [(-1, 0.2), (0, 0.25), (1, 0.2)], (1, -0.55), (1, -0.75), 0.09), ((0.0, 0, 0.02), 0.22, [(-1, 0.34), (-0.5, 0.36), (0, 0.42), (0.5, 0.36), (1, 0.34)], (1, -0.1), (1, -0.35), 0.09)]
+        crests(PANEL, EDGE_D, A, thick=0.045, rim_w=0.03)  # two stiff tiers set with bosses
+        p = P('shoulders', metal); p.anchor = 'upperarm.l'
+        for y in (-0.13, 0.0, 0.13): ball(p, METAL, S + V(0.14, y, 0.03 - 1.2 * y * y), (0.032, 0.03, 0.026), SHO, rings=3, sides=6); ball(p, METAL, S + V(0.31, y, -0.03 - 1.2 * y * y), (0.026, 0.026, 0.022), SHO, rings=3, sides=6)
+        done('shoulders', p, mirror=True)
+        F = fitted(PANEL, EDGE_D, neck=0.09, hem=0.7, soft=1.0, line=LEATHER_D, lines=[[(3, 1.06), (30, 1.12), (60, 1.07)], [(3, 0.92), (30, 0.94), (62, 0.92)], [(3, 0.81), (30, 0.82), (62, 0.81)]])
+        p = P('chest', metal)  # silver bosses in rows down the breast between its bands, a great one in the middle
+        for z in (1.0, 0.865, 0.755):
+            for a in (-56, -34, -14, 14, 34, 56): v = F.at(a, *F.row_at(z), 0.014); ball(p, METAL, v, (0.022, 0.016, 0.028), SPINE, rings=3, sides=6)
+        ball(p, METAL, F.at(0, *F.row_at(1.0), 0.02), (0.04, 0.02, 0.055), SPINE, rings=4, sides=7); done('chest', p)
         flaps(STUDDED, EDGE_D, n=3, L=0.34, gap=20, seg=((0, 60), (64, 118), (122, 168))); belt(frame=METAL)
         gloves(cuff=STUDDED, hand_=PANEL_D, rim=EDGE_D, straps=2, flare=1.3)
         leggings(thigh=STUDDED, knee=PANEL_D, rim=EDGE_D)
@@ -636,12 +654,12 @@ def build(c, rig, mats):
         done('head', p)
         p = P('head')  # the tall blue ears
         blade_geo(p, PANEL, (0.3, HY - 0.02, 1.94), V(0.42, 0.1, 1), V(0.8, 0.1, -0.35), 0.6, 0.23, t=0.06, bend=V(-0.09, 0, 0), bones=HEAD); done('head', p, mirror=True)
-        pads(3, 0.2, sw=PANEL_A2, rim=EDGE_A)
-        p = P('shoulders')  # their edges turned up in two horns front and back
-        for y in (-0.14, 0.14): blade_geo(p, PANEL_A, S + V(0.07, y, 0.05), V(0.5, y * 2.5, 1.1), V(0, 1, 0), 0.24, 0.2, t=0.05, bones=ua(), profile=WEDGE)
-        done('shoulders', p, mirror=True)
-        jerkin(CLOTH, front=PANEL, rim=EDGE_A, laced=False, open_=1, waist=PANEL_A2)
-        p = P('chest'); sheet(p, PANEL_A, SPINE, BD(0.312, 0.318, [(0.99, 0.97), (0.93, 1.0), (0.72, 1.01)], -20, 20, keel=0.02, kw=20), ns=5, rim=EDGE_A, top_rim=True, rim_w=0.018); done('chest', p)
+        crests(PANEL_A2, EDGE_A, [((0.16, 0, -0.14), 0.18, [(-1, 0.16), (0, 0.19), (1, 0.16)], (1, -0.7), (1, -0.5), 0.09),  # two tiers of brown edged in bronze, their corners turned up in small horns
+                                  ((0.0, 0, 0.02), 0.22, [(-1, 0.42), (-0.75, 0.34), (-0.35, 0.29), (0.35, 0.29), (0.75, 0.34), (1, 0.42)], (1, -0.35), (1, 0.9), 0.08)], thick=0.04, rim_w=0.028)
+        F = fitted(PANEL, EDGE_A, under=CLOTH, neck=0.1, hem=0.72, w=0.022)
+        p = P('chest')  # a brown girdle rising to two cups, open over the belly
+        for q in (-1, 1): E = [(q * a, t, 0.7) for a, t in ((7, 0.9), (26, 0.98), (50, 0.9), (88, 0.87))][::q]; patch(p, PANEL_A2, F, E, SPINE, nz=6, out=0.026); ribbon(p, EDGE_A, F, [(q * a, z) for a, z in ((7, 0.71), (7, 0.9), (26, 0.98), (50, 0.9), (88, 0.87))], 0.018, 0.012, SPINE, side=0, base=0.026)
+        done('chest', p)
         belt(sw=PANEL_A)
         gloves(sw=CLOTH, cuff=PANEL_A2, hand_=PANEL, rim=EDGE_A, straps=0, flare=1.45)
         leggings(sw=SWIRL, thigh=SWIRL, knee=PANEL, rim=EDGE_A, strap=False)
@@ -659,14 +677,12 @@ def build(c, rig, mats):
         tube(p, ACCENT, [(0, HY - 0.43, 1.9), (0, HY - 0.47, 2.06), (0, HY - 0.44, 2.24), (0, HY - 0.38, 2.38)], [0.075, 0.06, 0.035, 0.0], HEAD, sides=7); done('head', p)
         p = P('head'); tube(p, ACCENT, [(0.36, HY - 0.05, 1.88), (0.48, HY - 0.06, 1.9), (0.57, HY - 0.06, 1.97), (0.61, HY - 0.05, 2.09), (0.6, HY - 0.04, 2.21), (0.56, HY - 0.03, 2.33), (0.5, HY - 0.02, 2.44)], [0.09, 0.085, 0.075, 0.062, 0.046, 0.026, 0.0], HEAD, sides=7)
         tube(p, ACCENT2, [(0.42, HY - 0.055, 1.915), (0.47, HY - 0.055, 1.93)], [0.1, 0.1], HEAD, sides=8); done('head', p, mirror=True)
-        pads(3, 0.24, sw=PANEL_A, rim=EDGE_A, sleeve=LEATHER)
+        crests(PANEL_A, EDGE_A, [((0.15, 0, -0.13), 0.21, [(-1, 0.2), (0, 0.24), (1, 0.2)], (1, -0.6), (1, -0.9), 0.1), ((-0.01, 0, 0.0), 0.23, [(-1, 0.34), (0, 0.38), (1, 0.34)], (1, 0.1), (1, -0.75), 0.1)], sleeve=LEATHER, thick=0.045, rim_w=0.026)
         p = P('shoulders', metal)  # a dark band over each, three silver bosses on it
-        ax = V(0.42, 0, 1).normalized(); t = V(1, 0, -0.42).normalized(); r = 0.24
-        A = Sheet(S + V(0.02, 0, -0.04) + t * 0.02, t, UP, r * 1.1, r * 0.6, [(0.07, 0.95), (0.0, 1.0), (-0.07, 0.95)], -80, 80)
-        sheet(p, PANEL_D, ua(), A, ns=9, thick=0.025, rim=EDGE_D, top_rim=True, rim_w=0.016, rim_h=0.01)
-        for a in (-52, 0, 52): ball(p, METAL, A.at(a, 0.0, 1.0, 0.035), (0.036, 0.036, 0.026), ua(), rings=3, sides=7)
+        p.anchor = 'upperarm.l'; crest_pad(p, PANEL_D, EDGE_D, S + V(0.12, 0, 0.045), SHO, 0.235, [(-1, 0.11), (0, 0.12), (1, 0.11)], (1, -0.2), (1, -0.35), 0.1, thick=0.05, rim_w=0.016)
+        for y in (-0.15, 0.0, 0.15): ball(p, METAL, S + V(0.18, y, 0.065 - 1.7 * y * y), (0.036, 0.036, 0.026), SHO, rings=3, sides=7)
         done('shoulders', p, mirror=True)
-        jerkin(LEATHER, front=STUDDED, rim=EDGE_A, yoke=PANEL_D, waist=STUD); flaps(PANEL_A, EDGE_A, n=2, L=0.2, gap=14); belt(frame=METAL)
+        fitted(STUDDED, EDGE_A, under=LEATHER, collar=PANEL_D, neck=0.09, hem=0.7, line=PANEL_D, lines=[[(3, 0.94), (28, 0.97), (58, 0.94)], [(3, 0.83), (28, 0.84), (60, 0.83)]]); flaps(PANEL_A, EDGE_A, n=2, L=0.2, gap=14); belt(frame=METAL)
         gloves(cuff=PANEL_D, hand_=PANEL_D, rim=EDGE_A, straps=1, flare=1.3)
         leggings(thigh=STUDDED, knee=PANEL_A, rim=EDGE_A)
         boots(cuff=STUD, rim=EDGE_A, toe=PANEL_D, flare=1.25, laces=False)
@@ -681,15 +697,14 @@ def build(c, rig, mats):
         ball(p, PANEL, (0.05, 0.4, 1.78), (0.055, 0.045, 0.045), HEAD, rings=4, sides=7)
         for sx in (1, -1): blade_geo(p, PANEL, (0.05 + 0.03 * sx, 0.41, 1.76), V(0.3 * sx, 0.3, -1), V(1, 0, 0), 0.3, 0.11, t=0.02, bones=HEAD)
         done('head', p); p = P('head', metal); ring(p, (0, HY - 0.475, 1.78), (0, -1, 0), 0.045, HEAD); done('head', p)
-        pads(2, 0.18, sw=PANEL_A, rim=EDGE_D)
-        p = P('shoulders')  # a broad slab of russet hide over each, wider at its outer edge
-        plaque(p, PANEL_A, EDGE_D, [(-0.1, -0.15), (0.12, -0.17), (0.3, -0.25), (0.27, 0.0), (0.3, 0.25), (0.12, 0.17), (-0.1, 0.15)], S + V(-0.02, 0, 0.12), (1, 0, 0.42), (0, 1, 0), ua(), thick=0.06, rim_w=0.03)
+        crests(PANEL_D, EDGE_A, [((0.02, 0, 0.02), 0.19, [(-1, 0.42), (-0.55, 0.33), (0, 0.37), (0.55, 0.33), (1, 0.42)], (1, 0.15), (1, 0.3), 0.07)], spread=1.35, thick=0.06, rim_w=0.026, rim_h=0.016)  # dark hide flaring to two corners
+        p = P('shoulders'); p.anchor = 'upperarm.l'  # a russet strap over each, standing at the neck
+        crest_pad(p, PANEL_A, EDGE_D, S + V(0.0, 0, 0.04), SHO, 0.12, [(-1, 0.2), (0, 0.24), (1, 0.2)], (0.1, 1), (0.45, 1), 0.04, thick=0.04, rim_w=0.02); sheet(p, PANEL_A, ua(), Sheet((S.x + 0.09, 0, 1.1), (-1, 0, 0.12), UP, 0.17, 0.155, [(0.08, 0.95), (0.0, 1.0), (-0.05, 1.06)], -115, 115), ns=9, rim=EDGE_D, rim_w=0.018)
         done('shoulders', p, mirror=True)
-        jerkin(LEATHER, front=PANEL, rim=EDGE_P, laced=False, open_=1, waist=PANEL)
+        F = fitted(PANEL, EDGE_P, neck=0.06, hem=0.7, w=0.013, soft=1.0, line=METAL, lines=[[(14, 1.02), (26, 1.1), (30, 1.2)], [(10, 0.96), (16, 0.86), (12, 0.72)], [(44, 1.14), (38, 0.95), (42, 0.72)]])
         p = P('chest', metal)
-        F = BD(0.288, 0.292, [(1.17, 0.76), (1.08, 0.88), (0.97, 0.98), (0.86, 1.0), (0.74, 1.0)], -90, 90)
         for a, z, r in ((0, 1.02, 0.06), (0, 1.12, 0.03), (-30, 1.03, 0.026), (30, 1.03, 0.026), (0, 0.8, 0.036), (-19, 0.8, 0.032), (19, 0.8, 0.032)):
-            v = F.at(a, *F.row_at(z), 0.032); ring(p, v, (math.sin(math.radians(a)), -math.cos(math.radians(a)), 0.05), r, SPINE)
+            v = F.at(a, *F.row_at(z), 0.02); ring(p, v, (math.sin(math.radians(a)), -math.cos(math.radians(a)), 0.05), r, SPINE)
         done('chest', p)
         belt(sw=PANEL_D, h=0.09, tail=False); flaps(PANEL, EDGE_D, n=2, L=0.14, gap=22)
         gloves(cuff=PANEL, hand_=PANEL_D, rim=EDGE_P, straps=0, flare=1.4)

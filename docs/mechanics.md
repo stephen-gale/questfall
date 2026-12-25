@@ -2982,15 +2982,15 @@ each class's own (`CLASS_SETS` in `src/ui/gearLook.ts`): Tier 0 looks in the las
 | Set | After (WoW) | Helm | Shoulders | Chest | Gloves | Leggings | Boots |
 |---|---|---|---|---|---|---|---|
 | Recruit's | starting gear | padded leather cap with ear flaps | leather caps | quilted gambeson, belt (no cape) | leather wraps | cloth, leather knee pads | leather boots, turned-down cuffs |
-| Green Iron | Green Iron | closed green helm banded in gold, a pale horn drooping from each temple | green domes, gold rims, small gold spikes | green scale, gold belt | green gauntlets, gold cuffs | green scale | green sabatons, gold cuffs |
+| Green Iron | Green Iron | closed green helm banded in gold, a pale horn drooping from each temple | green domes, gold rims, small gold spikes | a muscled green breastplate edged in gold over scale, gold belt | green gauntlets, gold cuffs | green scale | green sabatons, gold cuffs |
 | Scarlet | Chain of the Scarlet Crusade | open red war-cap, mail aventail, gold band | red domes, gold rims | a broad white tabard with a five-tongued red flame over red plate and mail, a belt of gold rings | big flared red gauntlets | mail, red knee cops | red boots, puffed below the knee |
-| Imperial Plate | Imperial Plate | white-silver closed helm, its eyes and a slit down the middle edged in blue, blue crest and temple fins | great six-sided blue slabs, one over the other, rising to a point | silver plate, gold belt | silver, blue cuffs | silver | silver boots under bells of blue |
-| Deathbone | Deathbone Guardian | a dark hood over a copper mask, white eyes | dark plates flaring up in broad steel points | fluted black plate edged in steel blue, skull buckle | black, steel rims | dark, spiked knees | black boots, belled below the knee |
+| Imperial Plate | Imperial Plate | white-silver closed helm, its eyes and a slit down the middle edged in blue, blue crest and temple fins | two great curved blue slabs in steel frames, the upper standing up beside the head | a muscled silver breastplate traced in gold, gold belt | silver, blue cuffs | silver | silver boots under bells of blue |
+| Deathbone | Deathbone Guardian | a dark hood over a copper mask, white eyes | three dark fins either side, curling up and out | black plate ribbed in steel blue, a belt of bone skulls | black, steel rims | dark, spiked knees | black boots, belled below the knee |
 | Outrunner's | Outrunner's | violet scaled coif | square studded pads | violet scales banded in teal | teal cuffs | violet scale | bound violet boots |
 | Heavy Mithril | Heavy Mithril | dark, horns out to the sides | plain round domes | plain violet-grey plate | fur cuffs | grey plate | grey sabatons |
-| Ornate Mithril | Ornate Mithril | black, gold-eyed | batwing pads | blue steel over black-violet | blue steel | blue steel | blue steel |
-| Warleader's | Warleader's | a teal crown-helm edged in steel | wedges standing tall | dark teal plate edged in pale steel | teal | teal | teal greaves |
-| Savage Gladiator | the Gladiator | closed pale helm, its eyes and a slit down the middle edged in blue, under a blue brush | bare but for a strap | a silver breastplate over mail | dark bracers of three great hoops | mail | black, belled |
+| Ornate Mithril | Ornate Mithril | black, gold-eyed | batwing pads | a muscled breastplate of blue steel, a collar of points | blue steel | blue steel | blue steel |
+| Warleader's | Warleader's | a teal crown-helm edged in steel | wedges standing tall | a muscled dark teal breastplate edged in pale steel | teal | teal | teal greaves |
+| Savage Gladiator | the Gladiator | closed pale helm, its eyes and a slit down the middle edged in blue, under a blue brush | bare but for a strap | a small muscled silver breastplate over dark mail | dark bracers of three great hoops | mail | black, belled |
 | Valor (Warrior, Tier 0) | Battlegear of Valor | gunmetal helm, gold bands and wings, green gem | round gunmetal pauldrons, heavy gold rims, green gems | gunmetal, gold bands, green gems | heavy gold cuffs | big gold knee cops | gold-cuffed sabatons |
 | Lightforge (Paladin, Tier 0) | Lightforge Armor | open gold crown-helm | two-tier gold pauldrons | gold cuirass over crimson, a crimson tabard with a gold sun | gold gauntlets | crimson, gold knees | gold sabatons |
 | Might (Warrior, Molten Core) | Battlegear of Might (Tier 1) | a crown of steel spikes round an open black helm, a jagged steel guard over the jaw | dark domes, a great steel horn banded in gold standing off each, a jagged rim | black iron over a blue and gold lattice, blue tassets, a black cape with a gold lozenge | black, gold bands | gold knees | steel-toed black sabatons |
@@ -3000,7 +3000,8 @@ Since 2026-12-23 (Steve: "It looks smooth like a bowling ball") every set but Re
 metal, each with a thickness and a raised rim (`scripts/blender/platekit.py`): a helm of skull, brow, visor or cheeks, jaw
 and neck guard with the dark inside showing at the eyes; a two-tier shoulder cap with sheets lapping down the arm; a gorget,
 breastplate, waist hoops and tassets; elbow, forearm and hand plates; thigh plates, winged knees, greaves and lapped
-sabatons. Their atlas is twice as fine (1024 × 512) and painted as worn metal: lit edges, dark laps, rivets, scratches,
+sabatons. Since 2026-12-25 the shared suits' breastplates are beaten to the shape of a chest (`chest_form` and `vest`, `platekit.py`), cut to a V at the neck and a point at
+the waist, with no skirt of plates where WoW's has none, and their shoulders have WoW's own outlines (`crest_pad`); the leather and mail fronts and the class sets' metal ones likewise. Their atlas is twice as fine (1024 × 512) and painted as worn metal: lit edges, dark laps, rivets, scratches,
 dents, fluted and inlaid breastplates, with little shine. They're let out to a broader race's body (`reach` in
 `armourkit.py`), and not rounded off in the game (`tessellate.ts`).
 
@@ -3019,15 +3020,15 @@ Tracker's, Druid Grand; `namer` in `src/engine/loot.ts`).
 | Set | After (WoW) | Look |
 |---|---|---|
 | Scout's | starting gear | headband and feather, a laced linen tunic with a strap across, small leather pads and bracers, simple boots |
-| Blackened Defias | Defias Leather | dark grey-green leathers, crossed straps, a red bandana over the face |
+| Blackened Defias | Defias Leather | a close dark grey-green jerkin, a claw turned up on each shoulder, a red kerchief over the face, its point on the breast |
 | of the Fang | Embrace of the Viper | violet leather in broad coils of gold, a serpent rearing from the brow, serpent-headed pads |
 | Devilsaur | Devilsaur Leather | ochre scaled hide banded in brown, a crown of the beast's teeth, fur, claws |
-| Cadaverous | Cadaverous Garb | black leather ribbed grey, a hood, domed steel pauldrons drawn out in three points, a steel ring at the breast with straps from it, a red gem |
-| Forest Leather | Forest Leather | olive cloth under brown hide, round padded shoulders, great cuffs at the knee |
-| Insignia | Insignia | dark brown hide studded with silver all over, long side skirts, a small studded cap |
-| Glyphed | Glyphed | navy cloth edged in bronze, layered brown pads, grey leggings coiled with brown, tall ears on the cap |
+| Cadaverous | Cadaverous Garb | black leather traced in pale lines, a hood, domed steel pauldrons drawn out in three points, a steel ring at the breast with straps from it, a red gem |
+| Forest Leather | Forest Leather | olive cloth under brown hide, three stiff tiers on each shoulder, great cuffs at the knee |
+| Insignia | Insignia | dark brown hide in bands set with rows of silver bosses, two stiff tiers on each shoulder, long side skirts, a small studded cap |
+| Glyphed | Glyphed | navy cloth edged in bronze under a brown girdle, brown pads with their corners turned up, grey leggings coiled with brown, tall ears on the cap |
 | Heraldic | Heraldic | a red and gold helm of three horns, broad red pads banded dark and studded, black hide |
-| Wicked Leather | Wicked Leather | black hide set with pale rings, russet pads flared outward, long gloves |
+| Wicked Leather | Wicked Leather | black hide set with pale rings, dark pads flared to two corners over russet straps, long gloves |
 | Shadowcraft (Rogue, Tier 0) | Shadowcraft (Tier 0) | violet-grey, a dark hood and mask, green gems |
 | Beaststalker (Hunter, Tier 0) | Beaststalker (Tier 0) | gold-brown scale, a horned beast's skull for a helm, white fur |
 | Wildheart (Druid, Tier 0) | Wildheart (Tier 0) | a violet robe, teal feather mantles and crest |
@@ -3056,15 +3057,15 @@ classes (`MAIL_SETS` in `src/ui/gearLook.ts`), then his own Tier 0 and Tier 1.
 | Linen, cloth | starting gear | a headwrap, small linen caps, a tunic to mid-thigh, a rope belt |
 | Azure Silk, cloth | Azure Silk | a sky-blue robe trimmed white, a silk hood, tasselled pads, turned-up slippers |
 | Black Mageweave, cloth | Black Mageweave | a long brown-black robe hemmed in lavender scales, lavender scrollwork at the throat, a pointed scaled girdle, flared cuffs |
-| Shadoweave, cloth | Shadoweave | a violet robe with a grey front panel edged in gold, bare-headed over a violet mask, dark crests edged in ember swept up off the shoulders, a gold buckle |
-| Necropile, cloth | Necropile | a black-teal shroud hemmed in silver, silver boning curving down the breast, short silver-ridged points on the pads, a bone crown on the hood |
-| Shimmering, cloth | Shimmering | green over darker green, broad orange hems and front |
-| of Doan, cloth | Robe and Mantle of Doan | dark red, a crimson mantle framed in lilac horns |
-| Windchaser, cloth | Windchaser | a brown robe worked in gold, a blue brocade mantle between gold horns, a jewelled circlet |
+| Shadoweave, cloth | Shadoweave | a violet robe under a long black vest edged in gold, open over a pale shirt, a violet mask, dark teal mantles clawed at their edges, a gold buckle |
+| Necropile, cloth | Necropile | a black-teal shroud hemmed in silver, silver boning curving down a close bodice, an overskirt in two pale-edged points, short silver-ridged points on the pads, a bone crown on the hood |
+| Shimmering, cloth | Shimmering | green over darker green, broad orange hems, a front panel ending in a point |
+| of Doan, cloth | Robe and Mantle of Doan | dark red, a crimson mantle in a lilac frame, its corners drawn up to points, a fin at the neck |
+| Windchaser, cloth | Windchaser | a brown robe worked in gold, a blue brocade mantle in a gold frame, its corners drawn up to points, a fin at the neck, a jewelled circlet |
 | Imperial Red, cloth | Imperial Red | a red coat over white, black sleeves and hems scrolled in silver |
-| Arcane, cloth | Arcane | a broad blue wizard's hat, a laced blue tunic, blue pads worked in gold sweeping out to points |
+| Arcane, cloth | Arcane | a broad blue wizard's hat, a laced blue tunic, a long blue wing worked in gold off each shoulder |
 | Turtle Scale, mail | Turtle Scale | a cuirass, leggings and long gloves of big green scales bound in teal, a scaled coif |
-| Blue Dragonscale, mail | Blue Dragonscale | bright blue scales, flat blue wings for pads, brown straps, pale fur at the boots |
+| Blue Dragonscale, mail | Blue Dragonscale | bright blue scales, broad blue plates edged in steel rising outward to a point, brown straps, pale fur at the boots |
 | Ebonhold, mail | Ebonhold | black mail, great blue-black fluted pads, a black helm with a pale-edged visor and bone horns |
 | Bloodlust, mail | Bloodlust | ridged russet and red, red pads edged in gold, a red helm of three horns |
 | Magister's (Mage, Tier 0) | Magister's (Tier 0) | crimson and violet, gold-rimmed, a great collar fanned up behind the head |
@@ -3080,7 +3081,7 @@ classes (`MAIL_SETS` in `src/ui/gearLook.ts`), then his own Tier 0 and Tier 1.
 | Scalemail, mail | scale mail | bronze scales edged in gold, a pointed helm with cheek guards |
 | Green Iron, mail | Green Iron | green mail and plates edged in gold, a face plate with a pale horn drooping from each temple |
 | Scarlet, mail | Chain of the Scarlet Crusade | mail and red plates, a white tabard with a red flame, a red war-cap over a mail curtain, great red gauntlets |
-| Green Dragonscale, mail | dragonscale mail | sage-green dragon scales, green cloth, the dragon's horned head for a helm, spines on the shoulders |
+| Green Dragonscale, mail | dragonscale mail | sage-green dragon scales, green cloth, the dragon's horned head for a helm, black plates edged in white on the shoulders, black horns standing on them |
 
 
 **Tiers 2, 2.5 and 3** (Steve 2026-12-23: "a census of all tiers from vanilla and build them"), sculpted from pictures of WoW's own, each

@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gnollkit as K
 from gnollkit import Part, V, tube, ball, blade_geo, WEDGE
 from armourkit import *
-from platekit import Sheet, sheet, face_helm, worn, edged, engraved, rolled, value
+from platekit import Sheet, sheet, Form, patch, ribbon, crest_pad, face_helm, worn, edged, engraved, rolled, value, chest_form
 from tier1kit import *
 from leatherkit import own_cape, woven
 
@@ -55,7 +55,7 @@ PAL = [
     dict(metal=0x85829a, trim=0x5c5a74, accent=0x4e3e8e, leather=0x5c3a20, cloth=0x2c2a36, cloth2=0x4a4860, mail=0x6a6880, glow=None, emblem=None, art='mithril'),  # Heavy Mithril
     dict(metal=0x3c3a5c, trim=0x6a98b4, accent=0x5e90ae, leather=0x2a2430, cloth=0x26243a, cloth2=0x26243a, mail=0x4a5070, glow=None, emblem=None, art='ornate'),  # Ornate Mithril
     dict(metal=0x1f5664, trim=0x9cb4c4, accent=0x173c4c, leather=0x2a2c34, cloth=0x1c2a34, cloth2=0x1c2a34, mail=0x4a5660, glow=None, emblem=None, art='warleader'),  # Warleader's
-    dict(metal=0xc2c8d6, trim=0x7c86a0, accent=0x2f6fd0, leather=0x23262e, cloth=0x2a2c34, cloth2=0x2f6fd0, mail=0xb4b8c4, glow=None, emblem=None, art='gladiator'),  # Savage Gladiator
+    dict(metal=0xc2c8d6, trim=0x7c86a0, accent=0x2f6fd0, leather=0x23262e, cloth=0x2a2c34, cloth2=0x2f6fd0, mail=0x4c505e, glow=None, emblem=None, art='gladiator'),  # Savage Gladiator
 ]
 # Swatches (row, col) on the 8 x 4 atlas
 METAL, METAL_D, TRIM, LEATHER, CLOTH, MAIL, QUILT, DARK = (0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (0, 7)
@@ -249,6 +249,42 @@ def build(c, rig, mats):
                 sheet(p, tasset_sw or SHEET, HIPS, Sheet((0, 0, 0), UP, FRONT, 0.305, 0.315, [(0.69, 1.0), (0.6, 1.08), (0.69 - L, 1.22)], *sorted((q * a0, q * a1)), back=0.245), ns=4, rim=RIM)
         done('chest', p)
 
+    muscled = chest_form
+
+    def cuirass(sw, trim=None, under=METAL_D, belly=None, neck=0.13, hem=0.775, dip=0.05, lines=(), line=None, w=0.02):
+        """A breastplate after WoW's: muscled, cut to a V at the neck and a point at the waist, edged in `trim`, over a belly of
+        `belly` plate; `lines` ([(angle, height) ...], drawn both sides) are raised on it in `line`. And its backplate and gorget."""
+        trim = trim or RIM; F = muscled()
+        sh('chest', 'Knight_Body', torso(0.42, 1.27), 0.02, under, matte if under in (MAIL, CLOTH, QUILT, SCALE) else metal)
+        p = P('chest')
+        sheet(p, SHEET, CHEST, Sheet((0, 0.01, 0), UP, FRONT, 0.235, 0.225, [(1.3, 0.92), (1.22, 1.0), (1.17, 1.16)], 62, 298), ns=12, rim=RIM, rim_w=0.022)
+        E = [(-88, 1.1, 0.86), (-62, 1.18, 0.83), (-34, 1.215, 0.8), (0, 1.215 - neck, hem - dip), (34, 1.215, 0.8), (62, 1.18, 0.83), (88, 1.1, 0.86)]
+        if belly is not None:
+            patch(p, belly, F, [(-92, 0.95, 0.66), (0, 0.95, 0.62), (92, 0.95, 0.66)], {'chest': 0.2, 'spine': 0.8}, nz=6, step=8, out=-0.008)
+        patch(p, sw, F, E, {'chest': 0.85, 'spine': 0.15}, nz=12, step=6, thick=0.03, out=0.008)
+        ribbon(p, trim, F, [(a, t) for a, t, _ in E], w, 0.014, CHEST, side=-1, base=0.008); ribbon(p, trim, F, [(a, b) for a, _, b in E], w, 0.014, {'chest': 0.6, 'spine': 0.4}, base=0.008)
+        for L in lines:
+            for q in (-1, 1): ribbon(p, line or trim, F, [(q * a, z) for a, z in L], w * 0.75, 0.01, {'chest': 0.8, 'spine': 0.2}, side=0, base=0.008, step=6)
+        sheet(p, SHEET, CHEST, Sheet((0, 0, 0), UP, (0, 1, 0), 0.29, 0.215, [(1.12, 0.86), (1.03, 0.98), (0.86, 1.06)], -84, 84), ns=8, rim=RIM, rim_h=0.008)
+        done('chest', p); return F
+
+    def hips(sw, trim=None, point=0.09, low=0.5):
+        """The seat of plate trousers: a close skirt of plate over each hip, cut away to a point in front."""
+        p = P('legs'); F = Sheet((0, 0, 0), UP, FRONT, 0.3, 0.3, [(0.71, 1.0), (0.6, 1.05), (0.46, 1.1), (0.3, 1.1)], -180, 180, back=0.235)
+        E = [(-176, 0.7, low), (-96, 0.7, low + 0.03), (-52, 0.7, low + 0.05), (0, 0.7, low - point), (52, 0.7, low + 0.05), (96, 0.7, low + 0.03), (176, 0.7, low)]
+        patch(p, sw, F, E, HIPS, nz=4, step=12); 
+        if trim: ribbon(p, trim, F, [(a, b) for a, _, b in E], 0.018, 0.012, HIPS)
+        done('legs', p)
+
+    def crests(sw, rim, layers, back=None, on=None, **k):
+        """Shoulder plates of their own outline, one over the other: crest_pad's (at, W, outline, start, end, arch) from the outermost in."""
+        p = stand() if on is None else P('shoulders')
+        for at, W, line, a, b, arch in layers: crest_pad(p, sw, rim, S + V(*at), on or SHO, W, line, a, b, arch, back=back, **k)
+        done('shoulders', p, mirror=True)
+
+    def stand(m=None):  # (a shoulder piece that stands beside the head: tier1kit.SHO)
+        p = P('shoulders', m); p.anchor = 'upperarm.l'; return p
+
     def arms(cuff=0.15, under=METAL_D, vambrace=None, spikes=0):
         """Elbow cops, forearm guards of two lapping sheets, a hand plate and knuckles over the gauntlet's shell."""
         both('hands', in_arm(0.5, 0.98), 0.012, under, matte if under == MAIL else metal, arms=True)
@@ -333,7 +369,7 @@ def build(c, rig, mats):
         spike(p, S + V(0.03, 0, 0.13), (0.3, 0, 1), 0.16, 0.035, ua(), sw=TRIM)
         spike(p, S + V(0.14, 0, 0.09), (0.9, 0, 0.6), 0.12, 0.03, ua(), sw=TRIM)
         done('shoulders', p, mirror=True)
-        torso_plates(under=SCALE, breast=None, hoops=0, tassets=2)
+        cuirass(SHEET, under=SCALE, neck=0.1, hem=0.86, lines=[[(1, 0.97), (24, 1.0), (54, 1.09)]])
         p = P('chest'); sheet(p, SHEET, CHEST, Sheet((0, 0, 0), UP, FRONT, 0.29, 0.29, [(1.19, 0.8), (1.1, 0.98), (1.0, 1.02), (0.93, 1.0)], -62, 62, keel=0.03), ns=10, rim=RIM, top_rim=True); done('chest', p)
         belt(TRIM, buckle=METAL)
         arms(cuff=0.13, under=SCALE)
@@ -346,10 +382,12 @@ def build(c, rig, mats):
         ring_stack(p, MAIL, hx, hy, [(1.22, 0.37, 0.4, 0.37), (1.34, 0.42, 0.45, 0.42), (1.44, 0.43, 0.47, 0.42)], HEAD, skip=lambda k, i: k in (0, 1, 11))
         done('head', p)
         pauldrons(3, 0.21)
-        torso_plates(under=MAIL, breast=SHEET, hoops=1, tassets=2, gap=30)
-        p = P('chest', matte)  # the tabard, front and back, to below the belt
-        for y, w in ((-1, 1), (1, 1)):
-            sheet(p, TABARD, {'chest': 0.5, 'spine': 0.5}, Sheet((0, 0, 0), UP, (0, y, 0), 0.34, 0.35, [(1.17, 0.86), (1.1, 0.97), (1.0, 1.05), (0.8, 1.02), (0.66, 1.06), (0.46, 1.12)], -56, 56, keel=0.02), ns=10, thick=0.012)
+        F = cuirass(SHEET, trim=TRIM, under=MAIL, belly=SHEET, neck=0.05)
+        p = P('chest', matte)  # the tabard over it, front and back, to below the belt, its collar red
+        T = lambda a, z: (0.5 + a / 90, (z - 0.4) / 0.78)
+        patch(p, TABARD, F, [(-46, 1.17, 0.8), (-15, 1.165, 0.8), (0, 1.13, 0.8), (15, 1.165, 0.8), (46, 1.17, 0.8)], {'chest': 0.85, 'spine': 0.15}, nz=9, step=6, thick=0.02, out=0.036, uv=T)
+        patch(p, TABARD, F, [(-46, 0.84, 0.42), (0, 0.84, 0.39), (46, 0.84, 0.42)], {'chest': 0.2, 'spine': 0.8}, nz=8, step=6, thick=0.02, out=0.034, uv=T)
+        sheet(p, TABARD, {'chest': 0.5, 'spine': 0.5}, Sheet((0, 0, 0), UP, (0, 1, 0), 0.34, 0.35, [(1.17, 0.86), (1.1, 0.97), (1.0, 1.05), (0.8, 1.02), (0.66, 1.06), (0.46, 1.12)], -56, 56, keel=0.02), ns=10, thick=0.012)
         done('chest', p)
         p = P('chest')  # the belt with its gold rings
         sheet(p, LEATHER, HIPS, Sheet((0, 0, 0), UP, FRONT, 0.372, 0.392, [(0.72, 0.99), (0.68, 1.02), (0.64, 1.0)], 0, 360, back=0.262), ns=18, rim=RIM, top_rim=True, rim_w=0.014)
@@ -357,7 +395,8 @@ def build(c, rig, mats):
         done('chest', p)
         arms(cuff=0.16, under=MAIL)
         legs(under=MAIL, flare=0.155)
-        bells(SHEET, 0.17)  # the big flared boots
+        bells(SHEET, 0.18)  # the big flared boots, a buff band round each
+        p = P('feet'); sheet(p, TRIM, ll(), Sheet((0.171, -0.005, 0), UP, FRONT, 0.166, 0.188, [(0.165, 0.98), (0.13, 0.92)], 0, 360), ns=12, thick=0.015); done('feet', p, mirror=True)
 
     # ═════════ 3 Highguard (Imperial Plate): white-silver, swept blue pauldrons and boots, a blue crest ═════════
     elif c == 3:
@@ -368,16 +407,13 @@ def build(c, rig, mats):
         p = P('head')  # little swept fins at the temples
         for j in range(2): tube(p, ACCENT, [(0.44, -0.05 + 0.1 * j, 1.9 - 0.08 * j), (0.52, 0.1 + 0.1 * j, 2.08 - 0.06 * j), (0.56, 0.3 + 0.08 * j, 2.24 - 0.08 * j)], [0.05, 0.04, 0.0], HEAD, sides=4, squash=(0.4, 1))
         done('head', p, mirror=True)
-        pauldrons(2, 0.2, sw=SHEET2)
-        p = P('shoulders')  # great six-sided slabs of blue, one over the other, standing wide and rising to their outer edge
-        ax = V(0.24, 0, 1).normalized()
-        for r, lift, sw in ((0.33, 0.05, SHEET2), (0.22, 0.13, SHEET2)):
-            sheet(p, sw, ua(), Sheet(S + V(0.11, 0, lift), ax, (0, -1, 0), r, r * 0.86, [(r * 0.36, 0.42), (r * 0.2, 0.82), (-r * 0.1, 1.04)], 0, 360), ns=6, rim=RIM, rim_w=0.034, rim_h=0.018, cap=r * 0.42)
-        blade_geo(p, ACCENT, S + V(0.12, 0, 0.12), V(0.62, 0, 0.8), V(0, 1, 0), 0.3, 0.3, t=0.09, bend=V(0.05, 0, 0), bones=ua(), profile=WEDGE)
-        done('shoulders', p, mirror=True)
-        torso_plates(under=METAL_D, breast=ENGRAVED, hoops=3, tassets=2)
-        belt(TRIM, h=0.075, buckle=LEATHER)
-        arms(cuff=0.15, vambrace=SHEET2)
+        pauldrons(2, 0.19, sw=SHEET)
+        crests(SHEET2, METAL, [((0.13, 0, -0.06), 0.25, [(-1, 0.26), (-0.8, 0.33), (0.8, 0.33), (1, 0.26)], (1, -0.35), (1, -0.2), 0.17),  # two great slabs of blue in pale steel frames, the upper standing up beside the head
+                               ((0.04, 0, 0.03), 0.23, [(-1, 0.36), (-0.75, 0.47), (0.75, 0.47), (1, 0.36)], (1, 0.3), (0.85, 1), 0.2)], rim_w=0.034, rim_h=0.014)
+        cuirass(SHEET, trim=TRIM, belly=SHEET, neck=0.12, dip=0.09, lines=[[(14, 1.17), (17, 1.05), (9, 0.93), (10, 0.79)], [(30, 1.2), (36, 1.06), (24, 0.93), (26, 0.8)]], line=TRIM)
+        belt(TRIM, h=0.1, buckle=LEATHER)
+        hips(SHEET, TRIM, point=0.12)
+        arms(cuff=0.15, vambrace=SHEET)
         legs(knee=SHEET, greave=SHEET, flare=0.13)
         bells(SHEET2, 0.17)  # bells of blue over silver shins
 
@@ -392,14 +428,18 @@ def build(c, rig, mats):
         p = P('head', glow)
         for s_ in (-1, 1): emblem(p, GEM, MK, 1.7, 14.5 * s_, 0.055, 0.021, HEAD, GEM, out=0.012, pts=((-1, -0.6 * s_), (0, -1), (1, 0.6 * s_), (0, 1)))
         done('head', p)
-        pauldrons(3, 0.23, ns=7)  # angular, dark steel flaring up off the outer edge in points
-        p = P('shoulders')
-        for y, dx, L, w in ((-0.02, 0.62, 0.36, 0.3), (-0.09, 0.95, 0.27, 0.19), (0.08, 0.95, 0.27, 0.19)): blade_geo(p, SHEET, S + V(0.09, y, 0.05), V(dx, y * 2.2, 0.8), V(0, 1, 0), L, w, t=0.08, bend=V(-0.05, 0, 0.06), bones=ua(), profile=WEDGE)
-        done('shoulders', p, mirror=True)
-        torso_plates(under=METAL_D, breast=ENGRAVED, hoops=3, tassets=2)
-        p = P('chest', matte); ball(p, BONE, (0, -0.365, 0.68), (0.075, 0.045, 0.065), HIPS, rings=4, sides=6); done('chest', p)  # a skull buckle
-        belt(LEATHER, h=0.06)
-        arms(cuff=0.14)
+        pauldrons(2, 0.19, ns=7)  # three dark fins a side, each curling up past the last, edged pale
+        crests(SHEET, RIM, [((0.16, 0, -0.1), 0.2, [(-1, 0.12), (-0.5, 0.2), (0.1, 0.27), (0.6, 0.2), (1, 0.13)], (1, -0.35), (1, 0.75), 0.09),
+                            ((0.1, 0, -0.01), 0.21, [(-1, 0.14), (-0.45, 0.24), (0.1, 0.34), (0.6, 0.25), (1, 0.16)], (1, -0.1), (0.8, 1), 0.09),
+                            ((0.03, 0, 0.05), 0.2, [(-1, 0.16), (-0.4, 0.28), (0.15, 0.42), (0.6, 0.3), (1, 0.18)], (1, 0.15), (0.35, 1), 0.08)], rim_w=0.03)
+        cuirass(SHEET, trim=RIM, belly=METAL_D, neck=0.1, lines=[[(3, 1.0), (20, 1.09), (44, 1.12), (70, 1.07)], [(3, 0.94), (24, 0.985), (50, 0.98), (76, 0.94)], [(3, 0.86), (26, 0.9), (52, 0.88), (80, 0.88)]])
+        p = P('waist'); W_ = Sheet((0, 0, 0), UP, FRONT, 0.325, 0.335, [(0.76, 0.98), (0.69, 1.03), (0.6, 1.02)], 0, 360, back=0.25)  # a broad belt of bone, a great skull on it
+        sheet(p, SHEET, HIPS, W_, ns=18, rim=SPIKE, top_rim=True, rim_w=0.026)
+        skull3(p, BONE, DARK, W_.at(0, *W_.row_at(0.69), 0.02), 1.15, HIPS); 
+        for q in (-1, 1): skull3(p, BONE, DARK, W_.at(q * 48, *W_.row_at(0.69), 0.01), 0.7, HIPS, n=(q * 0.75, -0.66, 0))
+        done('waist', p)
+        hips(SHEET, RIM)
+        arms(cuff=0.15, vambrace=SPIKE)
         legs(spike_len=0.1, knee=TRIM)
         bells(SHEET, 0.15)
 
@@ -413,7 +453,8 @@ def build(c, rig, mats):
         gem('head', (0, hy - 0.62, 1.87), (0.05, 0.03, 0.05), HEAD)
         pauldrons(3, 0.25, top=ENGRAVED)
         gem('shoulders', S + V(0.13, 0.0, 0.13), (0.045, 0.045, 0.045), ua(), mirror=True)
-        torso_plates(under=METAL_D, breast=ENGRAVED, hoops=3, tassets=3)
+        cuirass(SHEET, trim=TRIM, belly=SHEET, neck=0.11, lines=[[(4, 1.03), (20, 1.1), (30, 1.18)], [(10, 0.9), (24, 0.98), (48, 1.04), (72, 1.12)]])
+        hips(SHEET, TRIM)
         gem('chest', (0, -0.36, 1.06), (0.055, 0.035, 0.055), CHEST)
         belt(TRIM, h=0.07, buckle=METAL_D, gem=True)
         arms(cuff=0.165, vambrace=ENGRAVED)
@@ -429,7 +470,7 @@ def build(c, rig, mats):
         done('head', p)
         gem('head', (0, -0.57, 1.88), (0.05, 0.03, 0.06), HEAD)
         pauldrons(3, 0.25, top=ENGRAVED)
-        torso_plates(under=CLOTH, breast=ENGRAVED, hoops=1, tassets=0)
+        cuirass(SHEET, trim=TRIM, under=CLOTH, belly=SHEET, neck=0.11, lines=[[(2, 0.98), (20, 1.08), (40, 1.13), (62, 1.1)], [(4, 0.9), (30, 0.97), (60, 0.98)]])
         p = P('chest', matte)  # a crimson tabard with a gold sun, front and back
         sheet(p, TABARD, {'spine': 0.5, 'hips': 0.5}, Sheet((0, 0, 0), UP, FRONT, 0.34, 0.34, [(0.88, 0.98), (0.66, 1.05), (0.38, 1.14)], -32, 32), ns=6, thick=0.012)
         sheet(p, CLOTH, {'spine': 0.5, 'hips': 0.5}, Sheet((0, 0, 0), UP, (0, 1, 0), 0.34, 0.33, [(0.88, 0.98), (0.66, 1.02), (0.38, 1.08)], -32, 32), ns=6, thick=0.012)
@@ -439,8 +480,6 @@ def build(c, rig, mats):
         legs(under=CLOTH, flare=0.15)
 
     # ── What the two Tier 1 sets share ──
-    def stand(m=None):  # (a shoulder piece that stands beside the head: tier1kit.SHO)
-        p = P('shoulders', m); p.anchor = 'upperarm.l'; return p
     def lames(n, r, sw, rim=RIM):
         p = P('shoulders')
         for i in range(n, 0, -1): sheet(p, sw, ua(), Sheet((S.x + 0.07 + 0.05 * i, 0, 1.1), (-1, 0, 0.12), (0, 0, 1), r - 0.012 * i, r * 0.92 - 0.012 * i, [(0.085, 0.92), (0.03, 1.0), (-0.035, 1.06)], -118, 118), ns=9, rim=rim, rim_w=0.022)
@@ -608,7 +647,8 @@ def build(c, rig, mats):
         sheet(p, SHEET2, ua(), Sheet((S.x + 0.1, 0, 1.1), (-1, 0, 0.12), UP, 0.145, 0.13, [(0.085, 0.92), (0.03, 1.0), (-0.035, 1.05)], -112, 112), ns=9, rim=RIM, rim_w=0.02)
         sheet(p, ACCENT, ua(), Sheet(S + V(0.04, 0, -0.03), ax, FRONT, r, r, [(r * 0.62, 0.34), (r * 0.55, 0.62), (r * 0.36, 0.88), (r * 0.08, 1.03), (-r * 0.16, 1.06)], 0, 360), ns=14, rim=RIM, rim_w=0.022, cap=r * 0.66)
         done('shoulders', p, mirror=True)
-        torso_plates(under=METAL_D, breast=METAL, hoops=2, tassets=1)
+        cuirass(METAL, trim=RIM, belly=SHEET, neck=0.1, lines=[[(1, 1.0), (22, 0.965), (52, 1.0)]])
+        hips(SHEET, RIM)
         belt(ART3, h=0.07, buckle=METAL)
         arms(cuff=0.12, under=METAL_D)
         for slot, z, ax_ in (('hands', 0, 0), ('legs', 0, 0)):  # thick rolls of hide at the elbows and round the knees
@@ -626,12 +666,13 @@ def build(c, rig, mats):
         p = P('head')
         for q in (0,): horn(p, METAL, (0.43, hy + 0.05, 1.92), (0.5, 0.5, 0.6), 0.24, 0.05, HEAD, curl=(0, 0.3, 0.5), sides=5)
         done('head', p, mirror=True)
-        pauldrons(3, 0.215, sw=SHEET2, top=SHEET)
-        p = P('shoulders')  # a batwing off the outer edge of each: three points on a web of plate
-        for y, L, dx, dz in ((-0.13, 0.25, 0.8, 0.45), (0.0, 0.33, 0.85, 0.75), (0.13, 0.25, 0.8, 0.45)): blade_geo(p, SHEET, S + V(0.12, y * 0.8, 0.02), V(dx, y * 2.4, dz), V(0, 1, 0), L, 0.2, t=0.05, bend=V(0, 0, 0.05), bones=ua(), profile=WEDGE)
-        done('shoulders', p, mirror=True)
-        torso_plates(under=METAL_D, breast=ART2, hoops=3, tassets=2, tasset_sw=SHEET2)
+        pauldrons(2, 0.19, sw=SHEET2, top=SHEET)
+        crests(SHEET, RIM, [((0.15, 0, -0.1), 0.19, [(-1, 0.1), (-0.7, 0.2), (-0.35, 0.15), (0, 0.27), (0.35, 0.17), (0.7, 0.22), (1, 0.1)], (1, -0.3), (1, 0.6), 0.09),  # batwings of black-violet, their edges cut to points
+                            ((0.08, 0, 0.0), 0.2, [(-1, 0.12), (-0.7, 0.25), (-0.35, 0.18), (0, 0.34), (0.35, 0.2), (0.7, 0.27), (1, 0.12)], (1, 0), (0.9, 0.9), 0.08),
+                            ((0.02, 0, 0.06), 0.18, [(-1, 0.13), (-0.7, 0.27), (-0.35, 0.2), (0, 0.38), (0.35, 0.22), (0.7, 0.29), (1, 0.13)], (1, 0.2), (0.6, 1), 0.07)], rim_w=0.022, rim_h=0.008)
+        cuirass(ART2, trim=RIM, belly=SHEET, neck=0.1, hem=0.88, dip=0.03, lines=[[(1, 1.04), (12, 1.1), (16, 1.17)], [(5, 1.0), (26, 1.09), (34, 1.18)], [(12, 0.985), (42, 1.06), (54, 1.16)]])  # (a collar of points over pale blue steel)
         belt(LEATHER, h=0.06, buckle=TRIM)
+        hips(SHEET, RIM)
         arms(cuff=0.17, vambrace=SHEET)
         legs(knee=SHEET, greave=SHEET, flare=0.12)
         bells(ART2, 0.175)  # wide pale cuffs to the boots
@@ -652,8 +693,8 @@ def build(c, rig, mats):
             pts = [(-0.02, 0.05), (0.13, 0.0), (0.15, 0.2), (0.27, 0.48), (0.12, 0.36), (0.0, 0.2)]
             plaque(p, METAL, TRIM, pts if s < 0 else pts[::-1], q + V(-0.05, 0.16 * s, 0.0), (1, 0, 0), (0.05, 0.16 * s, 1), SHO, thick=0.05, rim_w=0.035, rim_h=0.016)
         done('shoulders', p, mirror=True)
-        torso_plates(under=METAL_D, breast=SHEET, hoops=3, tassets=2)
-        p = P('chest'); sheet(p, ART1, CHEST, Sheet((0, 0, 0), UP, FRONT, 0.305, 0.305, [(1.13, 0.96), (1.06, 1.08), (0.99, 1.1)], -58, 58, keel=0.04), ns=10, thick=0.02, rim=RIM, rim_w=0.016); done('chest', p)
+        cuirass(SHEET, trim=ART1, belly=SHEET, neck=0.13, lines=[[(1, 0.98), (24, 1.03), (52, 1.12)]], line=ART1)
+        hips(SHEET, ART1)
         belt(ART1, h=0.07, buckle=METAL)
         arms(cuff=0.16, vambrace=SHEET)
         p = P('hands'); blade_geo(p, ART1, (0.6, 0, 1.23), V(-1, 0, 0.45), V(0, 1, 0), 0.26, 0.17, t=0.04, bones=la(), profile=WEDGE); done('hands', p, mirror=True)
@@ -673,7 +714,7 @@ def build(c, rig, mats):
         done('head', p)
         p = P('shoulders', matte)  # (his shoulders are bare but for a strap of dark leather)
         sheet(p, LEATHER, ua(), Sheet((S.x + 0.06, 0, 1.1), (-1, 0, 0.12), UP, 0.14, 0.13, [(0.07, 0.95), (0.0, 1.0), (-0.05, 1.05)], -115, 115), ns=9, rim=SILVER, top_rim=True, rim_w=0.02); done('shoulders', p, mirror=True)
-        torso_plates(under=MAIL, breast=SHEET, hoops=0, tassets=0)
+        cuirass(SHEET, trim=RIM, under=MAIL, neck=0.1, hem=0.9, dip=0.02, lines=[[(1, 0.99), (24, 0.965), (50, 1.0)]])
         p = P('chest'); skirt_ = Sheet((0, 0, 0), UP, FRONT, 0.315, 0.32, [(0.7, 1.0), (0.58, 1.07), (0.44, 1.17)], 0, 360, back=0.25); sheet(p, MAIL, HIPS, skirt_, ns=20, thick=0.02, rim=RIM, rim_w=0.02); done('chest', p)
         belt(LEATHER, h=0.07, buckle=TRIM)
         arms(cuff=0.15, under=METAL_D, vambrace=ART1)
