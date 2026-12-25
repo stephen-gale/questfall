@@ -9,16 +9,16 @@ import type { RaceId } from './ui/races';
 import { propGroup } from './ui/world';
 import { epicItem, type ClassId, type GearSlot, type Item, type SetTier, type Style } from './engine/loot';
 
-const canvas = document.createElement('canvas');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+export const canvas = document.createElement('canvas');
+export const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.setPixelRatio(1);
 // (the heroes of the races that a class with no humans is drawn on, besides the human ones)
-const ready = loadModels(import.meta.env.BASE_URL, undefined, [figureOf('archer', 'dwarf'), figureOf('druid', 'nightelf'), figureOf('shaman', 'dwarf')]);
+export const ready = loadModels(import.meta.env.BASE_URL, undefined, [figureOf('archer', 'dwarf'), figureOf('druid', 'nightelf'), figureOf('shaman', 'dwarf')]);
 
 /** A piece by a short name: `slot: [level, weapon or material, id, rarity]` (a green, unless it says), or `t<tier>` for the class's set piece. */
 type Spec = Partial<Record<GearSlot, [number, string?, number?, Item['rarity']?] | `t${number}` | `@${string}`>>; // (`@look`: a boss's own, bossLoot.ts)
 const KIND: Partial<Record<GearSlot, Item['kind']>> = { main: 'one', off: 'one' };
-function wornOf(cls: ClassId, spec: Spec): Partial<Record<GearSlot, Item>> {
+export function wornOf(cls: ClassId, spec: Spec): Partial<Record<GearSlot, Item>> {
   const worn: Partial<Record<GearSlot, Item>> = {};
   for (const [slot, s] of Object.entries(spec) as [GearSlot, [number, string?, number?, Item['rarity']?] | string][]) {
     const kind = KIND[slot] ?? (slot as Item['kind']);
@@ -31,11 +31,11 @@ function wornOf(cls: ClassId, spec: Spec): Partial<Record<GearSlot, Item>> {
   }
   return worn;
 }
-const settle = async () => { // (every texture and model asked for is in)
+export const settle = async () => { // (every texture and model asked for is in)
   let last = -1;
   for (let quiet = 0; quiet < 3;) { await new Promise(r => setTimeout(r, 60)); const n = performance.getEntriesByType('resource').length; quiet = n === last ? quiet + 1 : 0; last = n; }
 };
-const lights = (scene: THREE.Scene, k = 1) => {
+export const lights = (scene: THREE.Scene, k = 1) => {
   scene.add(new THREE.HemisphereLight(0xc8d4e8, 0x2a2016, 1.2 * k));
   const a = new THREE.DirectionalLight(0xffe2bc, 2.8 * k); a.position.set(-2, 4, 4); scene.add(a);
   const b = new THREE.DirectionalLight(0x8ab0ff, 2 * k); b.position.set(3, 2, -3); scene.add(b);
