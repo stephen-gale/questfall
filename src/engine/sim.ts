@@ -3,6 +3,7 @@
 import { WAKING } from './risen';
 import { earn, repAt, repsFrom, type RepId } from './reputation';
 import { mountDrop, mountPace } from './mounts';
+import { outdoors } from './outdoors';
 import { companionDrop, type CompanionId } from './companions';
 import { clone } from './clone';
 import { rand } from './rng';
@@ -1868,11 +1869,11 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   const onRun = p.action.kind === 'swing' || p.action.kind === 'ability' || p.action.kind === 'clap';
   if (p.action.kind === 'none' || (onRun && moving)) speed = PLAYER.speed * mm.move;
 
-  // Your mount: run a while (moving, not fighting) and you're mounted; fighting or being hurt puts you back on foot.
-  const fighting = p.action.kind !== 'none' || input.strike || !!input.ability || (p.auto && p.target !== null), hurt = p.calm < TICK * 1.5;
-  if (p.mounted && (fighting || hurt || s.phase !== 'fight')) { p.mounted = false; p.runT = 0; ev.push({ type: 'mount', on: false }); }
+  // Your mount: run a while (moving, not fighting) and you're mounted; fighting, being hurt or going in under a roof puts you back on foot.
+  const fighting = p.action.kind !== 'none' || input.strike || !!input.ability || (p.auto && p.target !== null), hurt = p.calm < TICK * 1.5, roofed = m.riding && !outdoors(s.worldSeed, p.pos);
+  if (p.mounted && (fighting || hurt || roofed || s.phase !== 'fight')) { p.mounted = false; p.runT = 0; ev.push({ type: 'mount', on: false }); }
   else if (!p.mounted) {
-    p.runT = moving && !fighting && !hurt && m.riding ? p.runT + TICK : 0; // (from MOUNT_LEVEL, riding bought)
+    p.runT = moving && !fighting && !hurt && !roofed && m.riding ? p.runT + TICK : 0; // (from MOUNT_LEVEL, riding bought)
     if (p.runT >= m.mountAfter) { p.mounted = true; ev.push({ type: 'mount', on: true }); }
   }
   // Free movement: accelerate towards the stick, ease to a stop, turn smoothly. He only moves when you drag.
@@ -2600,7 +2601,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     }
     fillRift(s, e); reputeKill(s, e, ev);
     s.killsBy[e.type] = (s.killsBy[e.type] ?? 0) + 1;
-    const xp = e.owner ? 0 : Math.round(XP[e.type] * (e.lead ? LEADER.xp : 1) * ARPG.kill * mobScale(e.level).xp * xpFor(e.level, s.level) * outgrownCut(s)); // (a zone outgrown: a fifth)
+    const xp = e.owner ? 0 : Math.round(XP[e.type] * (e.lead ? LEADER.xp : 1) * ARPG.kill * mobScale(e.level).xp * xpFor(e.level, s.level) * outgrownCut(s) * (s.rift?.on && !isBoss(e.type) ? RIFT.xp : 1)); // (a zone outgrown: a fifth; a dungeon's mobs: RIFT.xp)
     if (xp > 0) gainXp(s, Math.max(1, xp), e.pos, ev); // (grey mobs give none)
     // The quest: a collect quest's mobs each have a chance of giving one of its items; a slay quest counts its kills; a
     // boss quest ends with him. With them all (or him dead), it's done.
