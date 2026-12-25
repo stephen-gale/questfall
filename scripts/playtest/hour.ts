@@ -41,7 +41,7 @@ for (const cls of (E.CL ?? CLASSES.join()).split(',') as ClassId[]) {
       quests.push(`${id}@${g.where} ${now()}m ${((P.ticks - a) * TICK / 60).toFixed(1)}min ${P.kills - k}k ${P.deaths - d}d ${P.s.givers.find(x => x.quest === id)?.have ?? '-'}/${P.s.givers.find(x => x.quest === id)?.need ?? g.need}${st() === 'taken' ? ' (left)' : ''}`);
       if (!ok) { P.note('quest never done', id); P.s.givers = P.s.givers.filter(x => x.quest !== id); }
       const more = P.s.givers.find(x => x.status === 'taken' && x.where === g!.where); if (more && !(first && can())) continue;
-      mode = 'home'; for (let q = 0; q < 6 && zone(P.s.worldSeed).kind !== 'town'; q++) { P.play(30, () => !P.foe()); P.do({ hearth: true }); for (let i = 0; i < 3 / TICK && zone(P.s.worldSeed).kind !== 'town'; i++) P.do({}); }
+      mode = 'home'; for (let q = 0; q < 40 && zone(P.s.worldSeed).kind !== 'town'; q++) { P.play(60, () => P.s.player.hp > 0 && P.s.phase !== 'ghost' && !P.foe()); P.do({ hearth: true }); for (let i = 0; i < 3 / TICK && zone(P.s.worldSeed).kind !== 'town'; i++) P.do({}); }
       if (first && can()) break;
     }
   } } catch (e: any) { if (e !== 'time') P.note('ERROR', String(e.stack ?? e).slice(0, 500)); }
