@@ -37,6 +37,7 @@ const SAMPLES: Record<string, string[]> = {
   stone: [0, 1, 2, 3, 4].map(k => `impact_mining_00${k}`),
   wood: [0, 1, 2].map(k => `impact_wood_heavy_00${k}`),
   step: [0, 1, 2, 3, 4].map(k => `footstep_grass_00${k}`),
+  u_enterWorld: ['enter_world'], // (sfx.ogg's own, in a file by itself: wanted before that's in, as the page opens for another character)
   leather: ['handle_small_leather', 'handle_small_leather_2'],
   coins: ['handle_coins', 'handle_coins_2'],
   cloth: ['cloth_1', 'cloth_2', 'cloth_3'],
@@ -356,6 +357,10 @@ export const sfx = {
   enterWorld() {
     if (has('u_enterWorld')) { play('u_enterWorld', 0.8, { vary: 0, wet: 0.3 }); return; }
     tone('sine', 90, 35, 1.2, 0.8);
+  },
+  /** The same as soon as it's in and can be heard (the page loaded again for another character): not if that's too late to belong to the tap. */
+  enterWorldSoon(tries = 40) {
+    if (has('u_enterWorld') && ctx?.state === 'running') this.enterWorld(); else if (tries) setTimeout(() => this.enterWorldSoon(tries - 1), 50);
   },
   hearthed() {
     if (has('u_hearthed')) { play('u_hearthed', 0.75, { vary: 0, wet: 0.3 }); return; }

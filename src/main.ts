@@ -50,6 +50,7 @@ import { ACHIEVEMENTS, achievementsOf, CATEGORIES, REGIONS, pointsIn, pointsOf, 
 import { bossesAt, completed, tallies, type Found } from './ui/dungeonLeft';
 import { ROAD, riftSpot, roadReached, stepOf, stepTier, stepOpen, stepsOpen, type Step } from './engine/rifts';
 import type { Input, Rift, State } from './engine/types';
+import { fetchPicture, hideLoading, keepPlace, loadBar, loadingUp, showLoading } from './ui/loading';
 import { buzz, hushAudio, isMuted, MUSIC_LEVELS, musicSetting, setMuted, setAmbience, setMusic, setMusicSetting, sfx, unlockAudio } from './ui/audio';
 import { Controls, HOLD_MS } from './ui/input';
 import { matsLine, professionsScreen, readyCount } from './ui/professions';
@@ -72,6 +73,7 @@ import { rankName, rivalName, RIVALS, typeOfRival, type Rival } from './engine/r
 import { View, shapeOf, LOOT_COLOURS, coatOf, enemyFigure, enemyModel, enemyReady, idleClip, mobModels, questMob, setFlight } from './ui/view';
 import { LIGHT, setNight } from './ui/light';
 import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, STANDOUT, U, applyLook, applyStandout, saveGfx, type Gfx } from './ui/gfx';
+import { SEE } from './ui/world';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
 import { FLIGHT_NEW, MARK, markScale, markTexture, type GiverMark } from './ui/folk';
 import { GIVER_SPOTS } from './engine/town';
@@ -190,7 +192,7 @@ function fatal(err: unknown) {
   document.body.classList.add('menu');
   overlay.innerHTML = `<h1>Something went wrong</h1><pre class="crash">${esc(e.message)}\n${esc(where)}</pre>
     <button id="crhome" class="alt">Back to the city</button><button id="crretry">Try again</button>`;
-  overlay.classList.add('on'); overlay.classList.remove('page');
+  overlay.classList.add('on'); overlay.classList.remove('page'); hideLoading();
   $('crretry').addEventListener('click', () => location.reload());
   $('crhome').addEventListener('click', () => {
     try { const run = localStorage.getItem('laststand-run'); if (run !== null) localStorage.setItem('laststand-run-broken', run); localStorage.removeItem('laststand-run'); } catch { /* storage unavailable */ }
@@ -287,14 +289,18 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 
 declare global { interface Window { __game?: () => State; __set?: (fn: (s: State) => void) => void; __tp?: (x: number, z: number) => void; __zone?: () => unknown; __drop?: () => void; __doll?: (k: string) => void } }
 
-/** A loading screen, kept clean (Steve, 2026-12-17): black, with where you're going over a bar in the middle (`bar`: its
- *  fill's attributes; by default it creeps along, how long the work takes not being known). */
-const loadingScreen = (where = '', bar = 'class="creep"') =>
-  `<div class="loading"><div class="where">${where ? `<b>${where}</b>` : ''}<div class="lbar"><i ${bar}></i></div></div></div>`;
+/** A zone as the loading screen knows it: its picture's name and what it's called (a city's by which it is). */
+const placeOf = (k: ZoneKind, townSeed: number): [string, string] => k === 'town' ? [cityOf(townSeed), cityName(townSeed)] : [k, BIOME_LABEL[k]];
+/** Where a character will wake: the place they were last in, or the city they set out from (theirs by race) if they've not been anywhere. */
+const wakesIn = (run: RunSave | null, me: { townSeed?: number; race?: RaceId }): [string, string] => {
+  const own = homeSide(me.race);
+  return run && sideOf(run.state.worldSeed) === own ? placeOf(zoneKind(run.state.worldSeed), run.state.townSeed) : placeOf('town', seedFor(me.townSeed ?? 0, own));
+};
 
 async function start() {
-  overlay.classList.add('on');
-  overlay.innerHTML = loadingScreen('', 'id="load"');
+  overlay.classList.add('on'); overlay.innerHTML = ''; // (under the loading screen, up since the page opened: index.html, loading.ts)
+  // (Enter world as another character: the page has just been loaded again for them, and their drum and roar play over it.)
+  try { if (sessionStorage.getItem('laststand-enter') === '1') { unlockAudio(); sfx.enterWorldSoon(); } } catch { /* storage unavailable */ }
   // Progress saved to GitHub from another device: if it's newer than this one's, take it and start again with it.
   if (getToken()) {
     const remote = await Promise.race([pullBundle().catch(() => null), new Promise<null>(r => setTimeout(() => r(null), 5000))]);
@@ -306,11 +312,12 @@ async function start() {
   // Only what's needed to start is waited for: the heroes, and the mobs about him where he left off (and the Druid's
   // beasts, the pet); the rest of the zone's mobs come once he's in (View.stock).
   const run = loadRun(), wakeAt = run && sideOf(run.state.worldSeed) === SIDE ? run.state.worldSeed : me.townSeed ? zoneSeed(seedFor(me.townSeed, homeSide(me.race)), 'town') : WORLD_SEED;
+  showLoading(...wakesIn(run, me), false);
   if (run) setFlight(zoneKind(wakeAt)); // (the coats his zone's mobs wear)
   const need = run ? run.state.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), e.rare)[0]) : [];
   if (me.cls === 'druid') need.push('bear', 'tiger');
   if (run?.state.pet) need.push(PET_FAMILIES[run.state.pet.family].model as ModelKey);
-  await loadModels(import.meta.env.BASE_URL, (d, t) => { $('load').style.width = `${d / t * 100}%`; }, [...new Set(heroes)], need); // (the heroes' races' models, if not Human's)
+  await loadModels(import.meta.env.BASE_URL, (d, t) => loadBar(0.12 + 0.55 * d / t, 0.5), [...new Set(heroes)], need); // (the heroes' races' models, if not Human's)
 
   { const on = setsWorn(shownWorn(me), me.cls), race = raceOf(me); await fetchWorn(on.shared, on.tiers, race === 'human' ? undefined : race); } // (what he has on: any other character's comes in as the home screen shows them)
   if (run) requestAhead(mobModels(zone(wakeAt)));
@@ -377,7 +384,7 @@ async function start() {
    *  follows you into the next zone); anything else that stops the game (a menu, a trainer, a level's new move) closes it. */
   const keepMap = (now: number) => {
     if (worldmap.hidden) return;
-    if (paused && !$('fade').classList.contains('on')) { closeMap(); return; }
+    if (paused && !loadingUp()) { closeMap(); return; }
     const k = hereKind(state);
     if (k !== mapZone || now - mapDrawn >= 100) { mapDrawn = now; showZoneMap(k); }
   };
@@ -802,7 +809,7 @@ async function start() {
     for (const c of soundSpots.churches) church = Math.min(church, d(c));
     return { fire, church };
   };
-  if (location.hash.includes('autotest')) { window.__game = () => state; (window as unknown as { __view: unknown; __THREE: unknown }).__view = view; (window as unknown as { __THREE: unknown }).__THREE = THREE; (window as unknown as { __skills: unknown }).__skills = SKILLS; window.__set = fn => { fn(state); prev = state; }; window.__tp = (x, z) => { state.player.pos = { x, z }; prev = state; view.reset(state); }; window.__zone = () => zone(state.worldSeed); (window as unknown as { __gfx: unknown }).__gfx = { U, applyLook, LOOKS, STANDOUT, applyStandout, LIGHT, setNight }; (window as unknown as { __fly: unknown }).__fly = (k: ZoneKind | City) => { if ((CITIES[SIDE] as readonly string[]).includes(k)) { pendingCity = k as City; k = 'town'; } k = k as ZoneKind; if (isRift(k)) { /* (a dungeon: by way of the city) */ state.worldSeed = zoneSeed(state.townSeed, 'town'); const sp = riftSpot(zone(zoneSeed(state.townSeed, k))); state.rift = { id: k, zone: k, fill: 0, at: sp.at, face: sp.face }; state.player.pos = { ...stoneAt(state)! }; prev = state; pendingRift = 'in'; return; } state.player.pos = { ...zone(state.worldSeed).flight.at }; if (k !== 'town' && !knowsPath(state, k)) (state.recent.paths ??= []).push(k as never); if (!zoneOpen(state, k)) { state.level = Math.max(state.level, ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]); (state.recent.been ??= []).push(k as never); } /* (a zone not open yet: up to its level, and counted as been in) */ prev = state; pendingFly = k; skipFlight = !location.hash.includes('fly'); }; /* (#autotest: straight there, as before the gryphon flew in real time; #autotest-fly to ride it) */ (window as unknown as { __h: unknown }).__h = heightAt; (window as unknown as { __props: unknown }).__props = (cx: number, cz: number) => cellProps(state.worldSeed, cx, cz);
+  if (location.hash.includes('autotest')) { window.__game = () => state; (window as unknown as { __view: unknown; __THREE: unknown }).__view = view; (window as unknown as { __THREE: unknown }).__THREE = THREE; (window as unknown as { __skills: unknown }).__skills = SKILLS; window.__set = fn => { fn(state); prev = state; }; window.__tp = (x, z) => { state.player.pos = { x, z }; prev = state; view.reset(state); }; window.__zone = () => zone(state.worldSeed); (window as unknown as { __gfx: unknown }).__gfx = { SEE, U, applyLook, LOOKS, STANDOUT, applyStandout, LIGHT, setNight }; (window as unknown as { __fly: unknown }).__fly = (k: ZoneKind | City) => { if ((CITIES[SIDE] as readonly string[]).includes(k)) { pendingCity = k as City; k = 'town'; } k = k as ZoneKind; if (isRift(k)) { /* (a dungeon: by way of the city) */ state.worldSeed = zoneSeed(state.townSeed, 'town'); const sp = riftSpot(zone(zoneSeed(state.townSeed, k))); state.rift = { id: k, zone: k, fill: 0, at: sp.at, face: sp.face }; state.player.pos = { ...stoneAt(state)! }; prev = state; pendingRift = 'in'; return; } state.player.pos = { ...zone(state.worldSeed).flight.at }; if (k !== 'town' && !knowsPath(state, k)) (state.recent.paths ??= []).push(k as never); if (!zoneOpen(state, k)) { state.level = Math.max(state.level, ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]); (state.recent.been ??= []).push(k as never); } /* (a zone not open yet: up to its level, and counted as been in) */ prev = state; pendingFly = k; skipFlight = !location.hash.includes('fly'); }; /* (#autotest: straight there, as before the gryphon flew in real time; #autotest-fly to ride it) */ (window as unknown as { __h: unknown }).__h = heightAt; (window as unknown as { __props: unknown }).__props = (cx: number, cz: number) => cellProps(state.worldSeed, cx, cz);
     // A move of your class's used at once, learnt or not, with its bar full and its cooldowns clear (and the list of them), to see how each looks.
     (window as unknown as { __cast: unknown }).__cast = (id: AbilityId) => {
       if (state.trained && !state.trained.includes(id)) state.trained.push(id);
@@ -1226,6 +1233,7 @@ async function start() {
   /** `refresh`: the same screen updated (a talent picked, an item equipped): no entrance animation, and it stays
    *  scrolled where it was. */
   const show = (html: string, page = false, refresh = false) => {
+    if (html) hideLoading();
     portrait?.dispose(); portrait = null; stage?.dispose(); stage = null; faces?.dispose(); faces = null;
     const scroll = overlay.scrollTop, listScroll = overlay.querySelector(':scope > .scroll')?.scrollTop ?? 0;
     overlay.innerHTML = html; overlay.classList.add('on'); overlay.classList.toggle('page', page);
@@ -1245,7 +1253,7 @@ async function start() {
   window.addEventListener('storage', e => { if (e.key === 'laststand-roster') stale(); });
   /** Saves the world; `shown` puts "Auto saving" with its spinner under the place name by the minimap (the quiet
    *  ten-second saves leave it off). */
-  const keepRun = (shown = true) => { if (live && !stale()) { saveRun({ state, runTime, runLost, where: placeNow() }); if (shown === true) savingNote(); } };
+  const keepRun = (shown = true) => { if (live && !stale()) { saveRun({ state, runTime, runLost, where: placeNow() }); keepPlace(...hereNow()); if (shown === true) savingNote(); } };
   /** Something threw while the world was being put back or played: stopped there, on `fatal`'s card. */
   let crashed = false;
   const crash = (err: unknown) => { if (crashed) return; crashed = true; paused = true; live = false; fatal(err); }; // (nothing saved over the world as it was)
@@ -1258,6 +1266,8 @@ async function start() {
     if (profile.city !== n) { profile.city = n; saveProfile(profile); }
     return n;
   };
+  /** Where he is, for the loading screen. */
+  const hereNow = () => placeOf(zoneKind(state.worldSeed), state.townSeed);
   // If the phone takes the graphics away (WebGL context lost: low memory, or the app left in the background), the scene
   // goes black. Keep the run, and reload once the graphics come back, carrying on where you were.
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); keepRun(false); });
@@ -1296,11 +1306,31 @@ async function start() {
     if (PROFESSIONS.on) state.works = structuredClone(profile.works);
     state.gear = gearFxOf(state.kit, state.style); state.fx = allFx(state);
     const max = mods(state).maxHp; state.player.maxHp = max; state.player.hp = Math.min(max, state.player.hp);
-    prev = state; view.reset(state); view.dress(shownWorn(profile), state.style);
+    prev = state; if (warmed !== r) view.reset(state); warmed = null; laid = false; view.dress(shownWorn(profile), state.style);
     document.body.classList.remove('menu'); pauseBtn.classList.remove('hidden');
     // Straight back in (as WoW's logging back in), unless something's fighting him: then the pause menu, to choose when.
-    if (fighting()) { paused = true; pauseMenu(); } else { paused = false; overlay.classList.remove('on', 'page'); } // (the loading card goes; the frame clock starts below, after this runs at load)
-    setCardDue();
+    // (Once what's round him is in, so nothing pops in as the picture dissolves.)
+    paused = true;
+    void view.prepare(state).then(() => {
+      if (overlay.childElementCount) return; // (left for another app meanwhile: the pause menu's up)
+      if (fighting()) pauseMenu(); else { paused = false; overlay.classList.remove('on', 'page'); hideLoading(); }
+      last = performance.now(); setCardDue();
+    }).catch(crash);
+  };
+  /** The world got ready behind the character screen (Steve 2026-12-25: a shorter wait at Enter world): the save laid out, its shaders
+   *  built and a frame drawn, a piece at a time so the screen still answers. `warmed` is the save that's ready. */
+  let warmed: RunSave | null = null, warming = 0, laid = false;
+  const getReady = () => {
+    const mine = ++warming, on = (fn: () => void, ms = 60) => setTimeout(() => { if (mine === warming && document.body.classList.contains('menu') && !starting) try { fn(); } catch (err) { console.warn(err); } }, ms);
+    if (warmed || laid) return;
+    on(() => {
+      const r = fitRun(loadRun()), st = r?.state ?? newGame(seed, zoneSeed(townSeedOf(), 'town'), buildOf(profile));
+      zone(st.worldSeed);
+      on(() => {
+        fitCamps(st); state = st; prev = st; view.reset(st); view.dress(shownWorn(profile), st.style); warmed = r; laid = true;
+        on(() => { void view.prepare(st).then(() => on(() => view.render(st, st, 1, 0, 0))); });
+      });
+    }, 700);
   };
   /** Whether anything's fighting him (not just standing about at its camp, or walking home). */
   const fighting = () => state.enemies.some(e => !['lying', 'spawn', 'idle', 'home', 'dead'].includes(e.state));
@@ -1317,7 +1347,7 @@ async function start() {
     if (starting) return;
     starting = true; unlockAudio(); atHome(false);
     // (Then the town's laid out and its scenery and folk load; its name comes once you're there.)
-    show(loadingScreen());
+    show(''); showLoading(...placeOf('town', townSeedOf()));
     requestAnimationFrame(() => setTimeout(() => {
       seed = (Math.floor(Math.random() * 1e9) % 1000000) + 1;
       zone(zoneSeed(townSeedOf(), 'town')); // (lays the town out)
@@ -1325,7 +1355,7 @@ async function start() {
     }, 0));
   };
   const beginRun = async () => {
-    live = true;
+    live = true; warmed = null; laid = false;
     statsBtn.classList.add('hidden');
     // Every run sets out from the character's own town (the zones out in the wild are laid out afresh as you fly to them).
     runLost = 0; roadReady();
@@ -1333,7 +1363,7 @@ async function start() {
     paused = true;
     await view.prepare(state); // (the town's scenery and folk, so nothing pops in)
     trackRunStart();
-    overlay.classList.remove('on', 'page'); document.body.classList.remove('menu'); pauseBtn.classList.remove('hidden'); paused = false;
+    overlay.classList.remove('on', 'page'); hideLoading(); document.body.classList.remove('menu'); pauseBtn.classList.remove('hidden'); paused = false;
     // The town you're setting out from.
     if (profile.asleep) { delete profile.asleep; saveProfile(profile); keepRun(false); openQuest(0, false, true); }
     else showBanner(placeNow(), hereKind(state) === 'town' ? 'Town' : settlementName(hereKind(state), side()) ?? '');
@@ -1347,8 +1377,6 @@ async function start() {
   const restStyle = (p: typeof profile): Style => { const k = kitOf(p.worn, p.cls, p.level, p.skills ?? []); return stylesOf(k, p.level, p.skills ?? []).includes(p.style ?? 'shield') ? p.style ?? 'shield' : 'shield'; };
   /** The character picked on the character select (kept for the session; the one in play till another's tapped). */
   const PICK_KEY = 'laststand-pick', ENTER_KEY = 'laststand-enter';
-  /** How long Enter world as another character waits for its sound before the page reloads (the roar's peak past). */
-  const ENTER_SOUND_MS = 2200;
   const session = (k: string, v?: string | null) => { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch { /* storage unavailable */ } return null; };
   // Home: a dashboard (Steve 2026-12-24): a row for each character (tap to pick; their portrait opens them on their dais,
   // the cog renames, changes race or deletes), the account's totals under them, and Enter world at the bottom. Mute top
@@ -1399,7 +1427,7 @@ async function start() {
     $('hset').addEventListener('click', () => settingsScreen());
     document.body.classList.add('menu'); controls.setAutoRun(false); // (logged out: he doesn't run on)
     $('mute').addEventListener('click', toggleMute);
-    enterButton(() => picked);
+    enterButton(() => picked); getReady();
   };
   /** A character on their dais (tapped by their portrait on the home screen; swipe to spin them), in front of their
    *  race's homeland, their pet and companion with them. */
@@ -1418,26 +1446,27 @@ async function start() {
     enterButton(() => r);
   };
   /** Enter world as the one picked: straight in if they're in play, else swapped in first (the page reloads, then goes in).
-   *  (The drum and roar first: swapping characters reloads the page, so it waits for the sound before it does.) */
+   *  (Their drum and roar play once it has: `enterWorldSoon`. The page used to wait for them, 2.2 s of nothing else done.) */
   const enterButton = (who: () => Row) => {
     let going = false;
     $('go').addEventListener('click', () => {
       if (going) return;
-      going = true; unlockAudio(); sfx.enterWorld();
+      going = true; unlockAudio();
       const r = who();
-      if (r.active) { enterWorld(); return; }
+      if (r.active) { sfx.enterWorld(); enterWorld(); return; }
       saveStats(); selectCharacter(r.id); session(ENTER_KEY, '1'); freezeStats();
-      show(loadingScreen()); setTimeout(() => location.reload(), ENTER_SOUND_MS);
+      show(''); showLoading(...wakesIn(loadRun(), parseProfile(r.character)));
+      requestAnimationFrame(() => setTimeout(() => location.reload(), 0)); // (once it's painted)
     });
   };
   /** Enter world: back into the run left with Change character, just where he was (as WoW's logging back in), or, with
    *  none, a new one from his town. */
   const enterWorld = () => {
-    const r = fitRun(loadRun());
-    if (!r) { startRun(); return; }
     if (starting) return;
+    const r = warmed ?? fitRun(loadRun());
+    if (!r) { startRun(); return; }
     starting = true; unlockAudio(); atHome(false);
-    show(loadingScreen(esc(r.where ?? '')));
+    show(''); showLoading(...wakesIn(r, profile));
     requestAnimationFrame(() => setTimeout(() => {
       zone(r.state.worldSeed); // (lays the zone out)
       try { resumeRun(r); } catch (err) { crash(err); } last = performance.now(); starting = false;
@@ -1982,6 +2011,7 @@ async function start() {
     const q = <T extends HTMLElement>(sel: string) => questCard.querySelector<T>(sel)!;
     const show = () => {
       const st = ROAD[at], set = st.set !== null && hasSet(profile.cls, st.set) ? st.set : null, ok = open(st), one = face === 'dungeon', list = q('.list');
+      if (one) fetchPicture(st.zone); // (its loading screen's)
       q('.tens').hidden = face === 'all'; q('.which b').textContent = BIOME_LABEL[st.zone]; q('.which span').textContent = under(st);
       questCard.querySelectorAll<HTMLButtonElement>('[data-page]').forEach(b => { b.disabled = beside(+b.dataset.page!) === undefined; });
       q('.sfilter').hidden = face !== 'all'; q('.left').hidden = !one;
@@ -2510,7 +2540,7 @@ async function start() {
     const input = $('cname') as HTMLInputElement;
     $('croll').addEventListener('click', () => { input.value = randomName(cls, race, input.value); });
     $('back').addEventListener('click', () => raceScreen(cls));
-    $('cmake').addEventListener('click', () => { const first = untouched(); if (first) { session(ENTER_KEY, '1'); unlockAudio(); show(loadingScreen()); } /* (their first: straight into the world) */ saveStats(); newCharacter(cls, cleanName(input.value) || randomName(cls, race), race); session(PICK_KEY, null); freezeStats(); location.reload(); });
+    $('cmake').addEventListener('click', () => { const first = untouched(); if (first) { session(ENTER_KEY, '1'); show(''); showLoading(...placeOf('town', seedFor(0, homeSide(race)))); } /* (their first: straight into the world) */ saveStats(); newCharacter(cls, cleanName(input.value) || randomName(cls, race), race); session(PICK_KEY, null); freezeStats(); location.reload(); });
   };
   /** Change a name: a box over the screen, Save or Cancel. */
   const askName = (now: string, cls: ClassId, race: RaceId, done: (name: string) => void) => {
@@ -2915,6 +2945,7 @@ async function start() {
             if (e.type === 'questLogFull') showErr(`Your quest log is full (${QUEST.log})`);
             if (e.type === 'questAbandon') { showBanner('Quest abandoned', questDef(state, e.id).name); setTimeout(keepRun, 0); }
             if (e.type === 'questReady') { const q = questDef(state, e.id); showBanner(q.kind === 'boss' ? `${bossName(lastBoss)} slain!` : q.name, 'Objectives complete'); }
+            if (e.type === 'hearth' && e.on) fetchPicture(placeOf(homeOf(state), state.townSeed)[0]);
             if (e.type === 'hearth' && !e.on) { castbar.classList.add('stopped'); castbar.querySelector('span')!.textContent = 'Interrupted'; setTimeout(() => { castbar.classList.remove('stopped'); castbar.querySelector('span')!.textContent = 'Hearthstone'; }, 900); }
             if (e.type === 'flew') {
               profile.townSeed = state.townSeed; profile.recent = structuredClone(state.recent); saveProfile(profile); // (a new town kept from now on; the zone flown to remembered)
@@ -2928,21 +2959,21 @@ async function start() {
                 break;
               }
               if (riftHop !== null) {
-                // Into a dungeon or home from it: a blue flash, the zone past it got ready during the fight (view.lookAhead).
-                const fade = $('fade'), where = riftHop; riftHop = null; fade.innerHTML = ''; fade.classList.add('on', 'nether'); paused = true; prev = state; acc = 0; sfx.release();
-                setTimeout(() => { view.reset(state); void view.prepare(state).then(() => { fade.classList.remove('on'); setTimeout(() => fade.classList.remove('nether'), 400); paused = false; last = performance.now(); if (where) showBanner(esc(placeNow()), where); else setCardDue(); setTimeout(keepRun, 0); }); }, 320);
+                // Into a dungeon or home from it: its picture while it's laid out.
+                const where = riftHop; riftHop = null; showLoading(...hereNow()); paused = true; prev = state; acc = 0; sfx.release();
+                setTimeout(() => { view.reset(state); void view.prepare(state).then(() => { hideLoading(); paused = false; last = performance.now(); if (where) showBanner(esc(placeNow()), where); else setCardDue(); setTimeout(keepRun, 0); }); }, 320);
                 break;
               }
               // Another zone: its loading screen while it's laid out and its scenery comes in round you.
-              const fade = $('fade'); fade.innerHTML = loadingScreen(esc(placeNow())); fade.classList.add('on'); paused = true; prev = state;
-              acc = 0; setTimeout(() => { view.reset(state); void Promise.all([view.prepare(state), new Promise(r => setTimeout(r, 400))]).then(() => { fade.classList.remove('on'); paused = false; last = performance.now(); setTimeout(keepRun, 0); setCardDue(); }); }, 250);
+              showLoading(...hereNow()); paused = true; prev = state;
+              acc = 0; setTimeout(() => { view.reset(state); void Promise.all([view.prepare(state), new Promise(r => setTimeout(r, 400))]).then(() => { hideLoading(); paused = false; last = performance.now(); setTimeout(keepRun, 0); setCardDue(); }); }, 250);
               break;
             }
             if (e.type === 'homeSet') { showBanner(`${e.name} is now your home`); sfx.holy(); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
             if (e.type === 'hearthed') {
               // Home: its loading screen a moment while the town comes in round you.
-              const fade = $('fade'); fade.innerHTML = loadingScreen(esc(placeNow())); fade.classList.add('on'); paused = true;
-              void Promise.all([view.prepare(state), new Promise(r => setTimeout(r, 350))]).then(() => { fade.classList.remove('on'); paused = false; last = performance.now(); setTimeout(keepRun, 0); });
+              showLoading(...hereNow()); paused = true;
+              void Promise.all([view.prepare(state), new Promise(r => setTimeout(r, 350))]).then(() => { hideLoading(); paused = false; last = performance.now(); setTimeout(keepRun, 0); });
             }
             if (e.type === 'cave') {
               // Walked into somewhere new: its name, and what kind of place it is.
