@@ -6,6 +6,8 @@ import type { Scene } from '../engine/world';
 export interface FarLook {
   /** Its rock's floor, its open ground and its roads. */
   floor?: [rock: string, open: string]; road?: string;
+  /** A built hall's courts of grass (`Cave.soft`). */
+  lawn?: string;
   /** As `View.LIGHT`'s rows. */
   light?: [fog: number, near: number, far: number, hemi: number, hemiColour: number, sun: number, sunColour: number];
   /** Over its look's sky. */
@@ -108,15 +110,15 @@ export const FAR_LOOK: Partial<Record<Scene, FarLook>> = {
   lowerblackrock: { light: [0x2c1810, 44, 96, 1.55, 0xf0e0d0, 2.0, 0xffd4a8] },
   upperblackrock: { light: [0x2c1610, 44, 96, 1.55, 0xf0e0d0, 2.0, 0xffd0a4] },
   stockade: { light: [0x2c2014, 44, 96, 1.55, 0xf4e4d0, 2.0, 0xffd4a0] },
-  diremauleast: { light: [0x5c6450, 46, 102, 1.5, 0xecece0, 2.1, 0xf4ecd4] },
-  diremaulwest: { light: [0x484868, 46, 100, 1.5, 0xe4e4f0, 2.0, 0xece4ec] },
-  diremaulnorth: { light: [0x585c54, 46, 102, 1.5, 0xecece4, 2.1, 0xf4e8d4] },
-  scarletlibrary: { light: [0x2c2018, 44, 96, 1.55, 0xf4e4d0, 2.0, 0xffd4a0] },
-  scarletarmoury: { light: [0x2c2018, 44, 96, 1.55, 0xf4e4d0, 2.0, 0xffd4a0] },
-  scarletcathedral: { light: [0x342818, 44, 98, 1.55, 0xf4e8d4, 2.0, 0xffdcac] },
+  diremauleast: { lawn: '#4a5a30', light: [0x5c6450, 46, 102, 1.5, 0xecece0, 2.1, 0xf4ecd4] },
+  diremaulwest: { lawn: '#4e5a3a', light: [0x484868, 46, 100, 1.5, 0xe4e4f0, 2.0, 0xece4ec] },
+  diremaulnorth: { lawn: '#50582e', light: [0x585c54, 46, 102, 1.5, 0xecece4, 2.1, 0xf4e8d4] },
+  scarletlibrary: { lawn: '#4c5a30', light: [0x2c2018, 44, 96, 1.55, 0xf4e4d0, 2.0, 0xffd4a0] },
+  scarletarmoury: { lawn: '#4c5a30', light: [0x2c2018, 44, 96, 1.55, 0xf4e4d0, 2.0, 0xffd4a0] },
+  scarletcathedral: { lawn: '#4e6430', light: [0x342818, 44, 98, 1.55, 0xf4e8d4, 2.0, 0xffdcac] },
   stratholmeliving: { floor: ['#2a1e18', '#54402f'], road: '#5e4a3a', light: [0x3a100a, 40, 92, 1.5, 0xf4d4bc, 2.0, 0xffbc90], map: { open: '#6a4632', shut: '#24120e' } },
   stratholmedead: { floor: ['#241a18', '#4a3a34'], road: '#5a4840', light: [0x2c0e0a, 38, 88, 1.45, 0xe8ccc0, 1.8, 0xf0b898], map: { open: '#5c4038', shut: '#20100e' } },
-  scarletgraveyard: { floor: ['#22361e', '#44683a'], road: '#746a80', light: [0x2c4034, 42, 94, 1.65, 0xcce4d0, 1.9, 0xe4ecd0], map: { open: '#4e7040', shut: '#20321e' } },
+  scarletgraveyard: { floor: ['#1c241a', '#3e4a2e'], road: '#746a80', light: [0x2c4034, 42, 94, 1.65, 0xcce4d0, 1.9, 0xe4ecd0], map: { open: '#4a5638', shut: '#1e261a' } },
   zulfarak: { floor: ['#a48a60', '#d6bc8c'], road: '#e0caa0', map: { open: '#dcc494', shut: '#8a6e48' } },
   maraudon: { floor: ['#22362a', '#46683e'], road: '#7a6e58', light: [0x1c3c3c, 42, 94, 1.65, 0xcceadc, 1.9, 0xe4ecd0], water: [0x34b4ac, 0x0e5660, 0x60dccc, 0x46683e], map: { open: '#4e7444', shut: '#20342a' } },
   // Tanaris: pale cream sand under a clear, white-hot sky.

@@ -59,6 +59,8 @@ const SIDE_STEP: Record<Side, [number, number]> = { n: [0, -1], s: [0, 1], w: [-
 export interface MapLayout {
   box: { cx0: number; cx1: number; cz0: number; cz1: number };
   open: Set<string>; road: Set<string>; water: Set<string>;
+  /** A dungeon's paving, and its bare earth or grass (`LETTER`). */
+  paved?: Set<string>; soft?: Set<string>;
   /** Lava, and deep water (the sea, lakes' middles): neither can be walked on. */
   lava: Set<string>; deep: Set<string>;
   /** Woods: solid as the ground goes, but walked through. */
@@ -93,7 +95,8 @@ function smooth(seed: number, g: number) {
 }
 
 const ROCK = 0, OPEN = 1, WOODS = 2, DEEP = 3, LAVA = 4;
-const LETTER: Record<string, number> = { '#': ROCK, '.': OPEN, '=': OPEN, '~': OPEN, '%': OPEN, w: WOODS, v: DEEP, l: LAVA };
+/** (In a dungeon `=` is paving and `,` bare earth or grass among built halls: neither keeps mobs off, as a road does.) */
+const LETTER: Record<string, number> = { '#': ROCK, '.': OPEN, ',': OPEN, '=': OPEN, '~': OPEN, '%': OPEN, w: WOODS, v: DEEP, l: LAVA };
 /** What a step costs a road: along the map's own, beside rock (each rock cell within two), through shallows, through woods; `walls`: so many times as much along another town's walls. */
 const COST = { traced: 0.35, rock: 0.6, water: 3, woods: 4, wander: 0.75, walls: 4 };
 /** How far (cells) a gate's road runs straight out before it may turn. */
@@ -144,8 +147,8 @@ export const mapRows = (m: ZoneMap): string[] => m.rows.split('|').map(r => r.re
 /** Lay a zone out from its map. `markR`: each landmark's footing (m); `lairR`: the lair's (cells). */
 export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => number, lairR = 4): MapLayout {
   const W = map.w, H = map.h, n = W * H, ox = -W / 2, oz = -H / 2, wooded = map.rows.includes('w');
-  const ground = new Uint8Array(n), wet = new Uint8Array(n), traced = new Uint8Array(n), rim = (x: number, y: number) => x < 1 || y < 1 || x >= W - 1 || y >= H - 1;
-  mapRows(map).forEach((row, y) => { for (let x = 0; x < W; x++) { const c = row[x], i = y * W + x; ground[i] = LETTER[c]; if (c === '~') wet[i] = 1; if (c === '=' || c === '%') traced[i] = 1; if (rim(x, y) && (ground[i] === OPEN || ground[i] === WOODS)) { ground[i] = ROCK; wet[i] = 0; } } }); // (its edge closed all round)
+  const ground = new Uint8Array(n), wet = new Uint8Array(n), soft = new Uint8Array(n), traced = new Uint8Array(n), rim = (x: number, y: number) => x < 1 || y < 1 || x >= W - 1 || y >= H - 1;
+  mapRows(map).forEach((row, y) => { for (let x = 0; x < W; x++) { const c = row[x], i = y * W + x; ground[i] = LETTER[c]; if (c === '~') wet[i] = 1; if (c === ',') soft[i] = 1; if (c === '=' || c === '%') traced[i] = 1; if (rim(x, y) && (ground[i] === OPEN || ground[i] === WOODS)) { ground[i] = ROCK; wet[i] = 0; } } }); // (its edge closed all round)
   const key = (i: number) => `${ox + i % W},${oz + Math.floor(i / W)}`, mid = (i: number): Vec => ({ x: (ox + i % W + 0.5) * C, z: (oz + Math.floor(i / W) + 0.5) * C });
   const at = (p: Vec) => { const x = Math.floor(p.x / C) - ox, y = Math.floor(p.z / C) - oz; return x < 0 || y < 0 || x >= W || y >= H ? -1 : y * W + x; };
   const vec = ([x, y]: readonly [number, number]): Vec => ({ x: (ox + x) * C, z: (oz + y) * C });
@@ -251,6 +254,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
   return {
     box: { cx0: ox, cx1: ox + W - 1, cz0: oz, cz1: oz + H - 1 },
     open: set(i => ground[i] === OPEN), road: set(i => !!road[i] && ground[i] === OPEN), water: set(i => ground[i] === OPEN && !!wet[i]),
+    ...(map.dungeon ? { paved: set(i => ground[i] === OPEN && !!traced[i]), soft: set(i => ground[i] === OPEN && !!soft[i]) } : {}),
     lava: set(i => ground[i] === LAVA), deep: set(i => ground[i] === DEEP), woods: wooded ? set(i => ground[i] === WOODS && !rim(i % W, Math.floor(i / W))) : new Set(),
     sea: (['n', 's', 'e', 'w'] as Side[]).filter(edge), camps: alive, gates, lair, yard, bosses, ...(rival ? { rival } : {}),
     // (Each landmark faces its nearest mobs, or the settlement if none are near.)

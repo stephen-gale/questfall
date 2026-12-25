@@ -61,9 +61,9 @@ function hillMap(z: Zone) {
   const cell = (key: string, both = true) => { const [cx, cz] = key.split(',').map(Number), k = idx(cx, cz); if (k >= 0) { flat[k] = 1; if (both) hard[k] = 1; } };
   for (const t of townsIn(z)) for (let x = t.x - t.wide / 2 - 3; x <= t.x + t.wide / 2 + 3; x += CELL / 2) for (let zz = t.z - t.deep / 2 - 3; zz <= t.z + t.deep / 2 + 3; zz += CELL / 2) disc(x, zz, 0, true);
   for (const d of z.dungeons) {
-    for (const k of d.water) cell(k); for (const k of d.lava) cell(k); for (const k of d.built) cell(k);
+    for (const k of d.water) cell(k); for (const k of d.lava) cell(k); for (const k of d.built) cell(k); for (const k of d.paved ?? []) cell(k);
     for (const k of d.alt ?? []) { const [cx, cz] = k.split(',').map(Number), i = idx(cx, cz); if (i >= 0) up[i] = 1; }
-    if (d.hall || dressOf(z.kind)?.build === 'houses') { flat.fill(1); hard.fill(1); } // (built halls: a level floor)
+    if (d.hall || ['houses', 'halls'].includes(dressOf(z.kind)?.build ?? '')) { flat.fill(1); hard.fill(1); } // (built halls: a level floor)
     // (The rim: a band just inside the zone's box, so the water's and sea's sheets meet level ground at their edges.)
     const b = d.box, rim = Math.ceil(HILLS.rim / CELL);
     for (let cx = b.cx0 - 4; cx <= b.cx1 + 4; cx++) for (let cz = b.cz0 - 4; cz <= b.cz1 + 4; cz++) {

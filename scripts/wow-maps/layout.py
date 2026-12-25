@@ -3,11 +3,11 @@ from base import *
 import re
 MAXD=172;OPEN=14500
 def load():
-    ROADS={};SET={};z=None
+    ROADS={};SETT={};z=None
     for l in open(TAB+'roads.txt'):
         if l[0]=='#' or not l.strip():continue
         if l[0]!=' ':
-            z,p=l.split();SET[z]=tuple(map(float,p.split(',')));ROADS[z]=[]
+            z,p=l.split();SETT[z]=tuple(map(float,p.split(',')));ROADS[z]=[]
         else:ROADS[z].append([tuple(map(float,p.split(','))) for p in l.split()])
     MK={};z=None
     for l in open(TAB+'marks.txt'):
@@ -18,16 +18,18 @@ def load():
         if re.match(r'^[\d.]+,[\d.]+$',p):xy=tuple(map(float,p.split(',')))
         else:
             s=[t for t in subs(z) if t[0].strip()==p]
-            if not s:print('NO SUB',z,p);continue
+            if not s:
+                if D.get('zn'):print('NO SUB',z,p)
+                continue
             xy=(s[0][3],s[0][4])
         MK[z]['places'].append((n,m,xy))
-    return ROADS,SET,MK
-ROADS,SET,MK=load()
+    return ROADS,SETT,MK
+ROADS,SETT,MK=load()
 def crop(z):
     """the playable bounding box in map %"""
     k=mask(z);ys,xs=np.nonzero(k)
     x0,x1=xs.min()/IW*100,xs.max()/IW*100;y0,y1=ys.min()/IH*100,ys.max()/IH*100
-    P=[SET[z]]+[p for r in ROADS[z] for p in r]+[p[2] for p in MK[z]['places']]
+    P=[SETT[z]]+[p for r in ROADS[z] for p in r]+[p[2] for p in MK[z]['places']]
     x0=max(0,min(x0,*[p[0]-1.5 for p in P]));x1=min(100,max(x1,*[p[0]+1.5 for p in P]));y0=max(0,min(y0,*[p[1]-1.5 for p in P]));y1=min(100,max(y1,*[p[1]+1.5 for p in P]))
     return x0,y0,x1,y1
 CR={ 'feralas':(35,2,96,80),'dustwallow':(26.5,4,74,90),'darkshore':(28,1,66,98.5),'westfall':(26,5,74,88)}

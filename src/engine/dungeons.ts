@@ -31,7 +31,7 @@ interface Room {
   walls?: string;
   /** Which posts, low walls and torches it has, where they aren't the dungeon's usual (`col_ice` for 'ice': a cavern under a hall). */
   kin?: string;
-  /** Under a roof, in a dungeon of streets: walls round it, not houses. */
+  /** Under a roof, in a dungeon that's outdoors (walls round it, not houses, and a floor laid). */
   indoors?: boolean;
 }
 export interface Dress {
@@ -51,6 +51,8 @@ export interface Dress {
   bits: By[];
   /** Its rooms: the places each is (a place in none is like `plain`). */
   plain: Room; rooms: [places: string[], room: Room][];
+  /** What its way in is furnished as, where that isn't `plain`. */
+  way?: Room;
 }
 
 export const DRESS: Partial<Record<ZoneId, Dress>> = {
@@ -155,7 +157,7 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
       [['The Athenaeum', 'The Restricted Stacks', 'The Scriptorium', "Doan's Study"], { set: [['shelf', 4, 3, 0, 1, 0, 2], ['desk', 8, 6, 3, 0], ['books', 5, 5, 2, 2, 'any']], by: [['shelf', 0.45], ['candle', 0.1]], second: 'strip', walls: 'aabc' }],
       [['The Gallery of Treasures'], { set: [['case', 3, 3, 1, 1]], by: [['case', 0.24], ['candle', 0.08]], second: 'strip' }],
       [['The Reading Cloister', "The Huntsman's Cloister"], { set: [['bench', 5, 5, 1, 2], ['tree', 7, 6, 3, 0]], by: [['bench', 0.16], ['candle', 0.08]], kin: 'yard', walls: 'd' }],
-      [['The Kennel Yard', "Houndmaster's Rest"], { set: [['cage', 4, 4, 1, 1], ['hay', 4, 4, 3, 3, 'any']], by: [['cage', 0.18], ['hay', 0.12]], kin: 'yard', walls: 'd' }],
+      [['The Kennel Yard', "Houndmaster's Rest"], { set: [['cage', 4, 4, 1, 1], ['hay', 4, 4, 3, 3, 'any']], by: [['cage', 0.18], ['hay', 0.12]], walls: 'd' }],
     ],
   },
   scarletarmoury: {
@@ -172,16 +174,17 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
     plain: { by: [['urn', 0.1], ['candle', 0.12]], second: 'strip' },
     rooms: [
       [['The Crimson Cathedral', 'The High Altar'], { set: [['pew', 2, 2, 1, 1]], by: [['candle', 0.14], ['urn', 0.08]], second: 'strip', walls: 'aabb' }],
-      [['The Chapel Gardens', 'The Fountain Court'], { set: [['hedge', 4, 4, 1, 1, 0, 2], ['cypress', 6, 5, 4, 3]], by: [['cypress', 0.2], ['hedge', 0.2], ['urn', 0.06]], kin: 'yard', walls: 'd' }],
+      [['The Chapel Gardens', 'The Fountain Court'], { set: [['hedge', 4, 4, 1, 1, 0, 2], ['cypress', 6, 5, 4, 3]], by: [['cypress', 0.2], ['hedge', 0.2], ['urn', 0.06]], walls: 'd' }],
       [['The West Barracks', 'The East Barracks'], { set: [['bunk', 2, 4, 0, 1]], by: [['bunk', 0.12], ['candle', 0.06]] }],
       [["Fairbanks's Chamber", 'The Vestry'], { set: [['lectern', 5, 5, 2, 2]], by: [['urn', 0.18], ['candle', 0.12]] }],
     ],
   },
+  // (Roofed from the way in to the cloister; then the burial ground under the sky, a wide paved way down its middle to Honor's Tomb.)
   scarletgraveyard: {
-    code: 'smg', build: 'blocks', solid: ['block', 'block_b'], bare: true, bits: [['grave_c', 0.02]],
-    plain: { set: [['grave_a', 2, 3, 0, 1], ['grave_b', 2, 3, 1, 0], ['yew', 7, 7, 3, 2, 'any']], by: [['yew', 0.1], ['urn', 0.06]] },
+    code: 'smg', build: 'halls', bare: true, bits: [['grave_c', 0.012]], way: { by: [['urn', 0.12], ['tombs', 0.05]] },
+    plain: { set: [['grave_a', 2, 3, 0, 1], ['grave_b', 2, 3, 1, 0], ['yew', 7, 7, 3, 2, 'any']], by: [['yew', 0.12], ['urn', 0.05], ['tombs', 0.04]] },
     rooms: [
-      [["The Pilgrims' Corridor", 'The Chamber of Atonement', 'The Cloister'], { by: [['urn', 0.16], ['tombs', 0.06]] }],
+      [["The Pilgrims' Corridor", 'The Chamber of Atonement', 'The Cloister'], { by: [['urn', 0.12], ['tombs', 0.05]], indoors: true, kin: 'hall', walls: 'dde' }],
       [["The Honor's Tomb", "The Fallen Champion's Rest", "Ironspine's Row"], { set: [['tombs', 3, 3, 1, 1], ['yew', 7, 6, 4, 3, 'any']], by: [['urn', 0.14], ['yew', 0.08]] }],
     ],
   },
@@ -251,7 +254,6 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
     plain: { set: [['stump', 6, 6, 2, 3], ['fern', 4, 4, 0, 1, 'any']], by: [['root', 0.14], ['hedge', 0.12], ['fern', 0.16], ['banner', 0.05]], second: 'spots' },
     rooms: [
       [['The Conservatory', 'The Side Garden', "Alzzin's Glade"], { set: [['planter', 3, 4, 1, 1], ['sapling', 5, 5, 3, 3, 'any'], ['bloom', 7, 6, 2, 3, 'any']], by: [['planter', 0.14], ['fern', 0.24]] }],
-      [['The Maul'], { set: [['root', 6, 6, 2, 2, 'any']], by: [['root', 0.2], ['fern', 0.12]] }],
       [['The Warpwood Quarter', 'The Overgrown Court', "Lethtendris's Web"], { set: [['bloom', 6, 6, 1, 2, 'any'], ['stump', 6, 6, 4, 4], ['fern', 3, 3, 0, 1, 'any']], by: [['root', 0.28], ['fern', 0.2]] }],
     ],
   },
@@ -467,7 +469,7 @@ function courtsOf(z: Zone, dg: Cave, D: Dress, plan: Plan): Map<string, Prop[]> 
       (out.get(k) ?? out.set(k, []).get(k)!).push(...placed(kind, x, y, rot, scale));
     };
     const h = (n: number) => Math.abs(Math.sin(m.x * 12.9898 + m.z * 78.233 + n * 37.719) * 43758.5453) % 1;
-    if (D.build === 'halls' || (D.build === 'houses' && room.indoors)) {
+    if (D.build === 'halls' || (D.build !== 'rock' && room.indoors)) {
       // (A border let into the floor, whole 4 m lengths of it, with the pillars and torches at its corners.)
       const n = Math.max(2, Math.ceil((m.r * 1.48 + 3) / 4)), a = n * 2, things = pool(room, 2), edge = `dg_${D.code}_inlay`;
       if (DG_MODEL[edge] && room.second !== 'all' && !(room.kin && DG_MODEL[`dg_${D.code}_floor_${room.kin}`])) { // (only on the stone it's cut from, not a garden or a dig)
@@ -494,17 +496,25 @@ function courtsOf(z: Zone, dg: Cave, D: Dress, plan: Plan): Map<string, Prop[]> 
 
 /** A dungeon's floor in one cell, if it lays one there: its room's second floor where the room says. */
 function floorOf(dg: Cave, D: Dress, cx: number, cz: number, room: Room, i: number): Prop[] {
-  if (D.bare || D.build === 'rock' || dg.water.has(`${cx},${cz}`)) return [];
+  const k = `${cx},${cz}`, laid = !(D.bare || D.build === 'rock');
+  if (dg.water.has(k) || dg.soft?.has(k) || !(laid || room.indoors || dg.paved?.has(k))) return [];
   const edge = room.second === 'edge' && AROUND.some(([a, b]) => !dg.open.has(`${cx + a},${cz + b}`));
   const strip = (room.second === 'strip' || room.second === 'carpet') && i === 0, second = room.second === 'all' || room.second === 'carpet' || edge || strip || (room.second === 'spots' && mod(cx, 4) === 0 && mod(cz, 4) === 0);
   const floor = `dg_${D.code}_floor`, plain = strip && DG_MODEL[`${floor}3`] ? `${floor}3` : second ? `${floor}2` : floor, kind = room.kin && DG_MODEL[`${plain}_${room.kin}`] ? `${plain}_${room.kin}` : plain;
-  return [{ kind, x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL, rot: D.flags && !strip && !(second && D.flags === 'first') ? mod(cx * 7 + cz * 5 + (cx * cz) % 3, 4) * Math.PI / 2 : 0, scale: 1, r: 0 }];
+  // (Paving out of doors has a kerb where it meets the grass.)
+  const kerb = `dg_${D.code}_kerb`, open = (a: number, b: number) => dg.open.has(`${cx + a},${cz + b}`) && !dg.paved?.has(`${cx + a},${cz + b}`), kerbs: Prop[] = laid || room.indoors || !DG_MODEL[kerb] ? [] : ([[0, -1], [1, 0], [-1, 0], [0, 1]] as const).filter(([a, b]) => open(a, b)).map(([a, b]) => ({ kind: kerb, x: (cx + 0.5 + a / 2) * CELL, z: (cz + 0.5 + b / 2) * CELL, rot: Math.atan2(-a, -b), scale: 1, r: 0 }));
+  return [...kerbs, { kind, x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL, rot: D.flags && !strip && !(second && D.flags === 'first') ? mod(cx * 7 + cz * 5 + (cx * cz) % 3, 4) * Math.PI / 2 : 0, scale: 1, r: 0 }];
 }
 /** The floor alone (under a landmark). */
 export function dungeonFloor(z: Zone, dg: Cave, D: Dress, cx: number, cz: number): Prop[] {
   if (!dg.open.has(`${cx},${cz}`)) return [];
   const { room, i } = planOf(z, dg, D).at(cx, cz);
   return floorOf(dg, D, cx, cz, room, i);
+}
+
+/** Whether a dungeon lays a floor at a spot. */
+export function laidAt(z: Zone, p: Vec): boolean {
+  const dg = z.dungeons[0], D = dressOf(z.kind); return !!dg && !!D && dungeonFloor(z, dg, D, Math.floor(p.x / CELL), Math.floor(p.z / CELL)).length > 0;
 }
 
 /** A dungeon's scenery for one cell. `mine`: the cell is a landmark's, so it gets its walls and floor but nothing loose. */
@@ -536,7 +546,7 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
     if (has(cx + dx, cz + dz) || hot(cx + dx, cz + dz)) continue; // (nothing between you and a pool of lava or deep water)
     if (dz !== 1 && !wall) wall = [dx, dz];
     const v = rnd(), south = dz === 1;
-    if (!(D.build === 'halls' || (D.build === 'houses' && room.indoors) || (D.build === 'blocks' && !dx))) continue;
+    if (!(D.build === 'halls' || (D.build !== 'rock' && room.indoors) || (D.build === 'blocks' && !dx))) continue;
     const low = south || (D.build === 'halls' && causeway(dx, dz)); // (a causeway's walls low on both sides, over the drop)
     if (!low && !DG_MODEL[made('wall_a')]) continue; // (blocks with no wall of their own stand bare)
     out.push({ kind: low ? own('low') : made(`wall_${pick(v, [...(room.walls ?? (DG_MODEL[made('wall_c')] ? 'aabc' : 'aab'))])}`), x: x + dx * H, z: zz + dz * H, rot: Math.atan2(-dx, -dz), scale: 1, r: 0, ...(!low && dx ? { sy: SIZE.side } : {}) });
@@ -544,7 +554,7 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
   }
   const t = dg.torches.find(q => Math.floor(q.x / CELL) === cx && Math.floor(q.z / CELL) === cz);
   if (t) { out.push({ kind: own('torch'), x: t.x, z: t.z, rot: wall ? Math.atan2(-wall[0], -wall[1]) : 0, scale: 1, r: 0 }); return out; }
-  if (mine || court || dg.water.has(k)) return out;
+  if (mine || court || dg.water.has(k) || (D.bare && !room.indoors && !wall && dg.paved?.has(k))) return out; // (a paved way's kept clear)
   // ---- what's by them ----
   const a = rnd(), b = rnd(), c = rnd();
   if (wall) {
@@ -579,7 +589,8 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
 /** The way in, where you land (Steve, 2026-12-25): set out in bays like the halls past it, the dungeon's own pillars, torches and furniture where a
  *  settlement would have its stall, tents and stores. Its flight master, his beast's roost and banner stay. */
 export function arrivalPieces(town: { x: number; z: number; wide: number; deep: number; pieces: Prop[] }, D: Dress, clear: (x: number, z: number, r: number) => boolean): Prop[] {
-  const own = floorThings(D, D.plain, 1.95), all = own.length > 1 ? own : [...new Set([D.plain, ...D.rooms.map(q => q[1])].flatMap(q => floorThings(D, q, 2.35)))], small = [...floorThings(D, D.plain, 1.15), ...D.bits.map(q => q[0]).filter(t => (DG_MODEL[madeOf(D.code, t)]?.r ?? 9) <= 1.15)], out = town.pieces.filter(p => /^lm_(roost|flag)_/.test(p.kind));
+  const way = D.way ?? D.plain;
+  const own = floorThings(D, way, 1.95), all = own.length > 1 ? own : [...new Set([way, ...D.rooms.map(q => q[1])].flatMap(q => floorThings(D, q, 2.35)))], small = [...floorThings(D, way, 1.15), ...D.bits.map(q => q[0]).filter(t => (DG_MODEL[madeOf(D.code, t)]?.r ?? 9) <= 1.15)], out = town.pieces.filter(p => /^lm_(roost|flag)_/.test(p.kind));
   const put = (thing: string, x: number, z: number, rot: number) => { const kind = madeOf(D.code, thing), r = DG_MODEL[kind]?.r; if (r !== undefined && clear(x, z, r)) out.push(...(thing === 'col' ? placed(kind, x, z, 0) : stood(kind, x, z, rot))); };
   for (const p of town.pieces) if (p.kind.startsWith('t_flag_')) put('torch', p.x, p.z, 0);
   const size = BAY.size * CELL, x0 = town.x - town.wide / 2, z0 = town.z - town.deep / 2;

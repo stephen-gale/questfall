@@ -17,14 +17,7 @@ o 34,54,8,8 pactenforcer|Taragaman's Maw
 c 7 28,70 24,78
 o 29,84,13,10 pactenforcer|Jergosh's Circle|dg_rfc_circle
 o 40,88,7,5 pactwarlock|Bazzalan's Ledge
-l 34,49,5,5
-l 48,53,5,6
-l 35,62,5,5
-l 47,65,4,5
-l 78,43,1.8,7
-l 87,46,1.6,8
-l 22,80,1.8,4
-l 36,78,4,3
+ink lava
 boss 34,54
 @wailingcaverns|Wailing Caverns|Disciples' Rest|swamp||WailingCaverns|WoW's Wailing Caverns
 camp 30,70
@@ -91,7 +84,7 @@ w 77,21,8,2.5
 w 72,40,2.5,2
 boss 88,40
 @shadowfang|Shadowfang Keep|Pyrewood Village|crypt|keep|ShadowfangKeep|WoW's Shadowfang Keep
-camp 88,55
+camp 79,60
 c 4 82,56 74,56
 r 66,64,8,6 worgen|The Kennels|dg_sfk_kennels
 r 66,53,7,5 zombie|The Holding Cells
@@ -111,12 +104,32 @@ r 7,78,5,9,15 zombie|Baron Silverlaine's Chapel|dg_sfk_chapel
 c 4 12,86 18,88
 r 23,86,8,5,15 bat|The Battlements
 c 4 26,34 24,28
-o 24,24,8,7 worgencaster|Fenrus's Lair|dg_sfk_den
+r 67,29,5,9,15 worgencaster|Fenrus's Lair|dg_sfk_den
 c 4 32,24 40,22
-r 46,22,8,8 voidwalker|The Laboratory|dg_sfk_lab
+o 47,27,5,7 voidwalker|The Laboratory|dg_sfk_lab
 c 4 54,20 60,18
-r 67,18,8,9 worgencaster|Arugal's Chamber|dg_sfk_arugal
-boss 69,14
+r 27,11,6,8,15 worgencaster|Arugal's Chamber|dg_sfk_arugal
++ 3.4 68,53 66.5,44 66,38
++ 3.4 59,40 45,37 47,33
++ 3.4 43,37 18,36 19,31
++ 2.6 45,36 38.5,31 38,25 42,20 46,19
++ 2.6 17,35 11,30 10.5,24 15,19 19,18
++ p 20,18 24,4 36,7 32,20 26,19
++ p 15,24 18,18 26,20 24,30 20,33 16,30
++ p 46,16 50,13 55,14 51,26 52,30 47,34 42,28 44,22
++ p 66,20 73,21 70,30 66,40 60,37 62,26
+- r 55,77,13,5
+- p 23,64 26.5,78 22,74 20.5,79 18.6,79 22.6,66
+- p 41.5,40.5 48,41.5 63.5,45 63.5,49.5 53,50 51,52.6 41,50
+| 15.5,61.5 10,79 8.5,83 17,86 18.8,80
+| 30.5,51 27.6,61
+| 28.2,59 30.8,69
+| 33.6,57 34.6,60.5
+| 35.4,64 36.6,68
+| 60.4,49 61.8,57
+| 61.6,65 60.4,69.5
+| 64,58.4 73,60
+boss 28,8
 @blackfathom|Blackfathom Deeps|The Zoram Strand|cove|sunk|BlackfathomDeeps|WoW's Blackfathom Deeps
 camp 20,10
 c 4 27,11 36,11 41,18
@@ -147,12 +160,12 @@ w 25,61,3,1.5
 w 90,84,4,4
 boss 95,84
 @stockade|The Stockade|The Mage Ward|crypt|gaol|TheStockade|WoW's Stockade
-camp 50,82
+camp 50,72
 c 5 50,72 50,64
-o 50,63,8,5 woodbandit|The Guard Hall|dg_stk_guards
+r 50,57.5,1.7,4 woodbandit|The Guard Hall|dg_stk_guards
 c 5 50,60 50,32
-r 40,53,6,4 woodbandit|The South Cells
-r 60,53,6,4 footpad|The Riot Cells|dg_stk_cells
+r 44,54.5,4.5,2.4 woodbandit|The South Cells
+r 56,54.5,4.5,2.4 footpad|The Riot Cells|dg_stk_cells
 c 4 44,53 56,53
 c 5 20,42 50,38 80,42
 r 50,31,6,5 banditmage|The Warden's Row|dg_stk_warden
@@ -164,7 +177,28 @@ r 69,48,5,6 woodbandit|The East Cells
 c 4 69,36 69,43
 o 15,42,9,9 footpad|Bazil Thredd's Ring|dg_stk_thredd
 o 85,43,9,9 ironguard|Kam Deepfury's Ring|dg_stk_deepfury
-boss 12,38
++ o 50,66.5,5.2,5
++ o 45,72,5,5
++ o 55,72,5,5
++ o 50,77,5.2,5
++ r 10,29.5,5,2.4,27
++ r 22.5,26,2.4,5,27
++ r 14,42,2.5,5,27
++ r 44.3,47.4,4.5,2.4
++ r 55.7,47.4,4.5,2.4
+| 35.2,29 34.2,38
+| 33.6,43 32.3,50.5
+| 40.2,29 40.4,38.8
+| 60,29 60.3,38.8
+| 68.8,30 67.8,38.5
+| 65.6,43.8 64.6,52
+| 39.7,43.2 39.2,57
+| 60.4,43.2 61,57
+| 40,51 48,51
+| 52,51 60.5,51
+| 40,43.7 48,43.7
+| 52,43.7 60.5,43.7
+boss 18.5,34
 @gnomeregan|Gnomeregan|The Lift Hall|crypt|tinker|Gnomeregan|WoW's Gnomeregan
 camp 66,14
 c 4 74,13 81,14 82,22 77,28
@@ -219,22 +253,31 @@ o 12,61,5,4 -|The Sealed Way
 c 4 12,37 11,34
 boss 40,33
 @scarletgraveyard|Scarlet Monastery Graveyard|The Whispering Gate|haunted||SMGraveyard|WoW's Scarlet Monastery: Graveyard
-camp 93,80
-c 5 92,71 84,64
-r 83,57,5,8 crusader|The Pilgrims' Corridor
-c 5 80,49 76,48
-r 74,49,6,6 inquisitor|The Chamber of Atonement|dg_smg_atonement
-c 5 68,49 64,49
-r 63,43,5,14 crusader|The Cloister|dg_smg_cloister
-c 6 58,43 52,43
-r 44,33,7,6 zombie|The North Plots
-r 44,53,7,6 zombie|The South Plots
-r 27,43,20,14 ghoul|The Forlorn Graveyard|dg_smg_plots
-r 32,34,3,3 -|Azshir's Grave
-r 24,52,5,5 minion|The Fallen Champion's Rest|dg_smg_champion
-r 18,35,6,6 banshee|Ironspine's Row
-c 5 10,43 7,43
-o 8,43,6,8 banshee|The Honor's Tomb|dg_smg_mausoleum
+camp 96,75
+r 84,58,2,9 crusader|The Pilgrims' Corridor
+r 75.5,49.5,5,6 inquisitor|The Chamber of Atonement|dg_smg_atonement
+r 66,43,3,13 crusader|The Cloister|dg_smg_cloister
+r 44.5,33,7,3.2 zombie|The North Plots
+r 44.5,52.8,7,3.2 zombie|The South Plots
+r 26,37,10,5 ghoul|The Forlorn Graveyard|dg_smg_plots
+r 32.7,33.5,3,3 -|Azshir's Grave
+r 24.7,53.5,4,4 minion|The Fallen Champion's Rest|dg_smg_champion
+r 12,34,4,5 banshee|Ironspine's Row
+o 8,43,6,6 banshee|The Honor's Tomb|dg_smg_mausoleum
+- r 57,31,5.4,5
+- r 57,54.5,5.4,5
+- r 66,59.5,8,2.6
+- r 71.5,30,2.5,4
+- r 71.5,56.5,2.5,2.5
++ r 36,42.8,21,6
++ r 66,43,3.3,14
++ r 59.5,43,4.5,1.8
++ r 69.6,47,2,1.8
+= r 44.5,33,7,3.3
+= r 44.5,52.8,7,3.3
+= r 44.5,42.8,12.2,1.9
+= r 24.5,43,8.6,3.3
+= r 9,43,8,2.4
 boss 7,43
 @scarletlibrary|Scarlet Monastery Library|The Huntsman's Door|crypt|scarlet|SMLibrary|WoW's Scarlet Monastery: Library
 camp 13,8
@@ -256,6 +299,8 @@ c 5 88,44 88,48
 r 88,53,7,6 crusader|The Scriptorium
 c 5 88,59 88,62
 o 88,68,9,8 inquisitor|Doan's Study|dg_sml_doan
+, r 26.3,58,5.8,5.8
+, r 24.5,77,3,3
 boss 88,70
 @scarletarmoury|Scarlet Monastery Armory|The Drill Door|crypt|scarlet|SMArmory|WoW's Scarlet Monastery: Armory
 camp 18,90
@@ -273,22 +318,23 @@ c 5 48,27 48,25
 r 49,21,9,6 crusader|The Hall of Champions|dg_sma_champions
 c 5 57,18 59,14
 o 59,8,9,7 inquisitor|Herod's Ring|dg_sma_herod
+, r 42,77.5,4,7.5
 boss 59,6
 @scarletcathedral|Scarlet Monastery Cathedral|The Pilgrims' Door|crypt|scarlet|SMCathedral|WoW's Scarlet Monastery: Cathedral
 camp 84,88
 c 5 76,90 68,90
-r 57,89,14,5 crusader|The Lower Cloister
+r 60,88.8,11,1.8 crusader|The Lower Cloister
 c 5 50,85 50,82
 r 50,73,11,10 crusader|The Chapel Gardens|dg_smc_gardens
-r 28,78,5,12 crusader|The West Barracks|dg_smc_footmen
+r 40.7,75,1.5,9 crusader|The West Barracks|dg_smc_footmen
 c 5 33,82 40,80
-r 72,78,5,10 inquisitor|The East Barracks|dg_smc_barracks
+r 59.3,75,1.5,9 inquisitor|The East Barracks|dg_smc_barracks
 c 5 60,78 68,78
 c 6 50,64 50,60
 r 50,52,15,10 inquisitor|The Fountain Court|dg_smc_fountain
-r 27,48,5,11 inquisitor|The West Walk
+r 37,53,1.6,9 inquisitor|The West Walk
 c 5 31,52 36,52
-r 73,48,5,11 crusader|The East Walk
+r 63.5,53,1.6,9 crusader|The East Walk
 c 5 69,52 64,52
 c 6 50,43 50,38
 r 50,29,8,10 crusader|The Crimson Cathedral|dg_smc_cathedral
@@ -296,8 +342,24 @@ r 36,21,6,5 inquisitor|Fairbanks's Chamber|dg_smc_tomb
 r 64,21,6,5 inquisitor|The Vestry|dg_smc_vestry
 c 5 40,21 60,21
 r 50,18,9,6 inquisitor|The High Altar|dg_smc_altar
-w 50,54,4,5
-w 50,72,3,6
+- r 28,64,7.3,34
+- r 72.5,54,6.8,24
+- r 70,79,8,7
+- r 37,35.5,5,4.5
+- r 63,35.5,5,4.5
+- r 43.5,95,3,4
+- r 60,95.5,16,4.6
+- r 60,85.8,8,1.4
++ 3.2 78,90 48,88.8 50,84
++ o 50,6.5,4.2,4.2
++ 3 50,10 50,16
++ r 50,21.8,16.5,3.2
++ r 50,31,7.6,8.4
+, p 39,44 61,44 61,61 57.5,61 57.5,53 55,50.5 45,50.5 42.5,53 42.5,61 39,61
+, p 42.3,66.5 46,66.5 46,76.5 54,76.5 54,66.5 58,66.5 58,82 42.3,82
+~ o 50,55,6,3.7
+~ r 50,60.5,2.5,3.5
+~ r 50,69.8,3.2,5.4
 boss 50,15
 @razorfendowns|Razorfen Downs|The Barrow Gate|plague||RazorfenDowns|WoW's Razorfen Downs
 camp 10,10
@@ -398,6 +460,9 @@ o 62,56,9,6 sandtroll|Ukorz's Court|dg_zf_god
 c 5 70,59 76,62
 c 5 47,37 46,40
 w 45,24,4,3
+ink pale 140
++ r 36,24,5,5
++ 4 79,86 78,92
 boss 36,47
 @maraudon|Maraudon|The Purple Crystal|crater||Maraudon|WoW's Maraudon
 camp 84,8
@@ -463,9 +528,10 @@ c 5 22,53 22,46
 o 16,43,6,5 ooze|The Sludge Well|dg_st_sludge
 c 4 18,47 21,52
 w 22,68,8,7
++ 3.4 54,60 45,62 38,64
 boss 82,58
 @blackrockdepths|Blackrock Depths|The Molten Span|crypt|blackrock|BlackrockDepths|WoW's Blackrock Depths
-camp 10,82
+camp 22,89
 c 5 18,80 25,79
 c 5 25,79 25,70
 o 25,75,6,5 ironguard|The Prison Gate
@@ -496,15 +562,20 @@ c 5 52,20 55,18
 c 5 53,36 58,30
 o 60,27,8,6 golemling|The Lava Causeway|dg_brd_causeway
 c 5 66,29 72,28
-o 75,28,6,5 wargolem|The Molten Bridge
+o 76,27,3.6,4.5 wargolem|The Molten Bridge
 c 5 60,21 60,19
 r 60,11,10,8 ironguard|The Lyceum|dg_brd_lyceum
 c 5 70,11 80,11
 r 86,11,8,7 firebinder|The Imperial Seat|dg_brd_throne
-l 52,55,3,5
-l 47,58,4,1.6
-l 53,40,1.6,3
-l 60,29,3,2
+ink lava
++ 4 26,69.5 20,67.5 15,64
++ o 11,62,4.5,3.8
++ 3.2 50,18 58,24 63,31 65,34
++ 3.2 64,31 70,29 76,27
++ o 76,27,4,5
++ 3.2 45,19 40,25
++ 3.2 50,20 54,16
++ 4 24,83 26,79
 boss 88,10
 @lowerblackrock|Lower Blackrock Spire|The Mountain Door|crypt|blackrock|BlackrockSpireLower|WoW's Lower Blackrock Spire
 camp 8,3
@@ -530,7 +601,7 @@ c 5 82,31 85,31
 c 5 85,57 85,62
 r 80,64,12,4 orc|The Armory Way
 c 5 70,64 66,66
-r 62,68,8,6 worg|Halycon's Kennels|dg_lbrs_kennels
+r 62,70,6,6 worg|Halycon's Kennels|dg_lbrs_kennels
 c 5 62,73 62,78
 r 62,82,7,6 worg|Gizrul's Den|dg_lbrs_gizrul
 c 5 68,86 74,88
@@ -543,46 +614,85 @@ r 10,63,8,7 orc|Quartermaster's Hold|dg_lbrs_quarter
 c 5 12,70 14,76
 r 20,79,14,4 orc|The Lower Barracks
 c 5 34,79 38,81
-o 41,83,6,5 dragonx|Urok's Doom|dg_lbrs_urok
+o 41,83,6,5 ogremage|Urok's Doom|dg_lbrs_urok
 r 12,86,7,5 ogre|The Ogre Pens
 c 5 12,82 12,83
-l 38,24,6,2.5
-l 58,24,5,1.5
++ 3.4 4,9 5,14 12,13
++ 3.4 68,14 74,12
++ 3.4 87,19 87,42
++ 3.4 94,56 95,64
++ 3.4 50,89 38,92 30,88 28,79
+- r 55,22.8,9.5,2.3
+- r 19.5,25,1.7,3.5
+- r 37.5,30,2.6,1.8
+- r 50,30,2.3,1.7
+! p 30,24.5 36,24 41,21.5 41,26 36,27.5 30,27.5
+! p 49,66 62,65.5 67,63 67,67 62,68.5 49,69.5
 boss 88,90
 @upperblackrock|Upper Blackrock Spire|The Seal Door|crypt|blackrock|BlackrockSpireUpper|WoW's Upper Blackrock Spire
-camp 6,46
-c 5 8,38 12,34
+camp 25,47
 r 24,33,13,5 orc|The Hall of Binding|dg_ubrs_binding
-c 5 24,28 24,24
-r 25,20,8,7 firebinder|Emberseer's Altar|dg_ubrs_emberseer
-c 5 22,14 18,10
-r 18,8,8,5 blackwhelp|The Rookery|dg_ubrs_rookery
-c 5 26,9 34,14 42,18
-r 52,19,10,6 orccaster|Solakar's Watch
-r 52,34,12,6 orc|Goraluk's Forge|dg_ubrs_forge
-c 5 52,24 52,29
-c 5 62,20 70,20
-r 80,18,10,12 dragonspawn|The Blackrock Stadium|dg_ubrs_stadium
-c 5 80,30 80,34
-r 80,36,8,5 wyrmkin|Rend's Balcony
-r 95,24,4,12 dragonspawn|The East Walk
-c 5 90,30 92,30
-c 5 80,40 80,46
-r 80,53,9,7 drakonid|The Furnace|dg_ubrs_furnace
-c 5 72,54 60,56
-r 52,57,10,8 worg|The Beast's Lair|dg_ubrs_beast
-c 5 80,59 80,70
-r 78,77,9,7 scalebane|The Hall of Blackhand|dg_ubrs_blackhand
-c 5 86,72 92,66
-r 92,62,6,6 blackdrake|The Spire Stair
-c 5 70,80 62,82
-r 48,84,14,9 scalebane|Drakkisath's Hall|dg_ubrs_drakk
-c 5 40,56 28,58
-r 20,60,8,7 orc|The Dragonspire Cells|dg_ubrs_cells
-c 5 34,84 26,82
-r 18,82,8,8 blackflamecaller|General's Reach|dg_ubrs_general
-l 80,53,3,2
-boss 46,86
+r 25,20,4.5,6 firebinder|Emberseer's Altar|dg_ubrs_emberseer
+r 22,10,6,4 blackwhelp|The Rookery|dg_ubrs_rookery
+r 53,20,10,4.5 orccaster|Solakar's Watch
+r 52,36,11,6 orc|Goraluk's Forge|dg_ubrs_forge
+r 81,20,7.5,9 dragonspawn|The Blackrock Stadium|dg_ubrs_stadium
+r 80,32.5,8,2.6 wyrmkin|Rend's Balcony
+r 91.5,20,1.6,12 dragonspawn|The East Walk
+r 88.5,86,5,6 drakonid|The Furnace|dg_ubrs_furnace
+o 92.7,67.5,4.5,6 worg|The Beast's Lair|dg_ubrs_beast
+r 75,87,6,5 scalebane|The Hall of Blackhand|dg_ubrs_blackhand
+r 89,76,4,3 blackdrake|The Spire Stair
+r 40,90,11,6.5 scalebane|Drakkisath's Hall|dg_ubrs_drakk
+r 9,63.5,6.5,6.5 orc|The Dragonspire Cells|dg_ubrs_cells
+r 15,78,11.5,7 blackflamecaller|General's Reach|dg_ubrs_general
+l 91.5,86,1.4,2.4
+ink plain
++ r 25,35,13,4
++ 3.4 25,40 25,28
++ r 25,20,4.5,6
++ r 18.4,19.5,2.4,2.1
++ r 31.6,19.5,2.4,2.1
++ r 21,26,2.2,2.2,45
++ r 29.5,26,2.2,2.2,45
++ p 15,7 27,7 29,11 29,17 21,17 21,13.6 15,13.6
++ r 21.5,4.6,2,2.4
++ r 28.3,7,2.2,2.2,45
++ 3 20,4.8 12.3,4.8 12.3,13
++ 3.4 12,12 5,17 4,45 9,51 9,58
++ r 9,63.5,6.7,6.7
++ 3.2 9,69 9,73
++ r 15,78,11.7,7
++ 3.2 9,84 9,90
++ 3.4 25,77 37,66 42,54 42,38
++ r 52,36,11.3,6.3
++ 3 46.7,31 46.7,23
++ 3 58,31 58,23
++ r 53.5,20,11.7,4.5
++ r 81,20,7.6,9.2
++ r 81,7,6.2,2.8
++ 3.6 81,7 81,14
++ 3.2 69,11 69,39
++ 3.2 91.5,7 91.5,40
++ 3.2 64,17.3 74,17.3
++ 3.2 64,23 74,23
++ 3.2 87,17.5 92,17.5
++ 3.2 87,23 92,23
++ 3.2 68,32.3 98,32.3
++ 3.2 81,28 81,33
++ o 69,33,3,3
++ o 80.5,32.5,3.2,3
++ o 91.5,33,3,3
++ 3.4 91.5,38 84,50 76,62 75,83
++ r 75,87,6,5.2
++ 3.4 80,87 85,87
++ r 88.5,82,5,9.5
++ o 92.7,67.5,4.7,6
++ 3.4 70,85 50,85
++ r 40,90.5,11,6
++ r 36.5,84.5,3,2
++ r 47.7,84.5,3.4,2
+boss 34,91
 @diremauleast|Dire Maul East|The Broken Commons|forest|~elven|DireMaulEast|WoW's Dire Maul East
 camp 6,66
 c 5 10,58 14,56
@@ -590,7 +700,7 @@ r 23,60,11,19 treant|The Warpwood Quarter|dg_dme_ironbark
 r 22,50,8,6 satyr|Pusillin's Run|dg_dme_pusillin
 r 23,75,8,5 treantcaster|The Overgrown Court|dg_dme_court
 c 5 23,42 23,38
-o 45,30,16,13 ogre|The Maul|dg_dme_maul
+o 45,30,16,13 treantcaster|Alzzin's Glade|dg_dme_alzzin
 c 5 28,36 32,33
 c 5 34,52 38,54
 r 40,56,6,6 imp|Hydrospawn's Hall|dg_dme_hydro
@@ -602,9 +712,10 @@ r 68,54,14,6 lasher|The Conservatory|dg_dme_conserv
 o 48,72,5,5 satyr|The Side Garden|dg_dme_side
 c 5 45,71 46,72
 c 5 80,54 86,58
-o 89,63,8,7 treantcaster|Alzzin's Glade|dg_dme_alzzin
 c 5 60,36 66,44 68,49
-boss 91,65
+, r 23.5,61,6,12.5
++ 3.2 33,41 48,42 52,50 56,54
+boss 47,24
 @diremaulwest|Dire Maul West|The Capital Gardens|moonwood|~elven|DireMaulWest|WoW's Dire Maul West
 camp 98,30
 c 5 95,36 91,42
@@ -622,6 +733,7 @@ o 32,42,7,6 minion|The Northern Pylon|dg_dmw_pylon
 o 32,67,7,6 zombie|The South Pylon|dg_dmw_pylon_b
 o 12,42,6,6 treant|Tendris's Bough|dg_dmw_tendris
 o 12,66,6,6 nightelf|The Western Pylon|dg_dmw_pylon_c
+, r 83.8,50,3.7,8.5
 boss 18,54
 @diremaulnorth|Dire Maul North|The Gordunni Steps|hinterlands|~elven|DireMaulNorth|WoW's Dire Maul North
 camp 76,80
@@ -639,6 +751,8 @@ c 5 24,44 28,40 28,36
 r 28,28,6,8 hyena|The Hounds' Stair|dg_dmn_hounds
 c 5 28,22 28,20
 o 28,13,12,9 ogre|King Gordok's Seat|dg_dmn_gordok
+, r 51.5,56.7,3.8,4.7
+, r 74.5,57,8,5.4
 boss 28,10
 @scholomance|Scholomance|Caer Darrow|crypt|scourge|Scholomance|WoW's Scholomance
 camp 30,3
@@ -674,53 +788,81 @@ c 5 50,28 60,24
 r 70,20,10,7 whelp|The Dragon Pens
 r 90,70,6,6 banshee|The Shadow Vault|dg_sch_vault
 c 5 84,70 85,70
+- r 24,33.8,1.7,3.4
++ 3.4 51,33 58,22
++ 3.4 38.5,47 38,72
++ 3.4 63,71 71,71
+| 20,27.8 35.5,27.8
+| 35.7,24 35.7,31.4
+| 35.7,35.6 35.7,42.6
+| 25,40.6 31,40.6
+| 33.8,40.6 36,40.6
+| 22.4,40 22.4,57
+| 6,40.7 12,40.7
+| 16.5,40.7 22,40.7
 boss 78,72
 @stratholmeliving|Stratholme Main Gate|The King's Gate|plague||Stratholme|WoW's Stratholme, the living side
 camp 52,94
-c 6 52,88 52,84
 o 50,79,11,7 zombie|King's Square|dg_stl_square
-c 6 58,75 63,70
-o 63,65,7,7 ghoul|Market Row|dg_stl_market
-c 6 62,58 58,55
-o 55,55,8,6 skelmage|Festival Lane|dg_stl_festival
-c 6 48,58 46,60
-o 45,63,6,6 zombie|The Burnt Street|dg_stl_burnt
-c 6 46,68 47,72
-c 6 41,60 38,55
-o 37,54,8,6 crusader|Crusaders' Square|dg_stl_crusaders
-c 6 32,57 30,58
-o 27,60,7,6 crusader|The Scarlet Bastion Gate|dg_stl_bastion
-c 5 22,63 20,65
-r 20,68,7,6 inquisitor|The Hall of Lights|dg_stl_lights
-c 5 15,72 11,73
-r 9,72,7,6 crusader|The Hall of the High Command|dg_stl_command
-c 5 18,74 18,78
-r 18,82,7,5 inquisitor|The Crimson Throne Way
-c 5 17,86 17,88
-o 16,92,8,6 inquisitor|Balnazzar's Chamber|dg_stl_balnazzar
-c 6 70,64 74,62
-o 78,61,7,7 abomination|The Elders' Square Gate|dg_stl_gate
-boss 15,93
+o 65.5,63,4,7 ghoul|Market Row|dg_stl_market
+o 56,57,6,3 skelmage|Festival Lane|dg_stl_festival
+r 46.5,65,2,6 zombie|The Burnt Street|dg_stl_burnt
+o 38.5,57,4.5,4 crusader|Crusaders' Square|dg_stl_crusaders
+o 30,61,5,5 crusader|The Scarlet Bastion Gate|dg_stl_bastion
+o 22,65,5,5 inquisitor|The Hall of Lights|dg_stl_lights
+r 8,74.5,5.5,3 crusader|The Hall of the High Command|dg_stl_command
+r 17.5,80,2.5,6,-25 inquisitor|The Crimson Throne Way
+o 16,88.5,3.4,3.4 inquisitor|Balnazzar's Chamber|dg_stl_balnazzar
+o 77,61,5,6 abomination|The Elders' Square Gate|dg_stl_gate
+ink plain
++ 5 52,92 52,77
++ p 45,66 48.5,66 49.5,72 53.5,74.5 57.5,74 62,70 67,69 61,76.5 54.5,79 48,78 44.8,73
++ 4.6 46.7,68 46.5,63 43.5,59.5 39,57
++ o 38.8,57,4.6,4
++ 4.4 44,60 52,60.5 57,57.5 62,55
++ 5 61.5,55 65,60 66,68
++ o 65.8,63.5,4,7
++ 4 36,58 31,61
++ o 30,61,5.6,5.4
++ 3.4 27,63 22,65
++ o 22.3,65,5,5
++ 3.4 20,67 18,71 13,74
++ o 11.8,74,2.6,2.6
++ o 9.5,71.6,2.6,2.6
++ o 7.6,75.6,3,2.6
++ o 4.6,73,2.4,2.6
++ 3.4 15.8,71 19,75.5
++ 3.4 16,76 20,81.5 17,83 19.5,86.5 16,88.5
++ o 16,88.7,3.4,3.4
++ 4 66,64 77,62
++ o 77,61,5,6.4
+boss 15.5,89
 @stratholmedead|Stratholme Service Entrance|The Service Gate|haunted||Stratholme|WoW's Stratholme, the undead side
 camp 78,76
-c 6 78,70 78,67
-o 77,60,9,7 ghoul|Elders' Square|dg_std_elders
-c 6 77,54 77,49
-o 78,44,8,6 minion|The Gauntlet
-c 6 84,42 88,41
-o 91,40,8,8 cryptfiend|Nerub'enkan's Ziggurat|dg_std_nerub
-c 6 71,42 68,42
-o 63,41,8,8 banshee|Baroness Anastari's Ziggurat|dg_std_anastari
-c 6 74,38 73,28
-c 6 82,38 82,26
-o 77,25,9,5 abomination|Slaughter Row|dg_std_row
-o 72,33,4,4 zombie|The Ruined Lane
-c 6 82,22 83,21
-o 84,15,8,8 skelmage|Maleki's Ziggurat|dg_std_maleki
-c 6 69,22 67,19
-o 66,16,6,6 gargoyle|The Slaughter Gate|dg_std_gate
-c 6 61,18 58,18
-o 53,18,10,9 abomination|Slaughter Square|dg_std_square
-c 5 44,18 42,18
-r 36,18,7,7 deathknight|Rivendare's Hall|dg_std_rivendare
-boss 34,17
+o 77,61,5,6 ghoul|Elders' Square|dg_std_elders
+o 78,43.5,6,3 minion|The Gauntlet
+o 92,41,5,5 cryptfiend|Nerub'enkan's Ziggurat|dg_std_nerub
+o 65,42.5,5,5 banshee|Baroness Anastari's Ziggurat|dg_std_anastari
+o 76,26,6,3 abomination|Slaughter Row|dg_std_row
+o 70.5,34,2,3 zombie|The Ruined Lane
+o 83,18,5,5 skelmage|Maleki's Ziggurat|dg_std_maleki
+o 67.5,19,3,3 gargoyle|The Slaughter Gate|dg_std_gate
+o 56.5,20,5,9 abomination|Slaughter Square|dg_std_square
+o 48,21,5,5 deathknight|Rivendare's Hall|dg_std_rivendare
+ink plain
++ 3.6 79,76 81,69 79,65
++ o 76.7,61,5.2,6.4
++ 4 76.5,56 76,49 80,44
++ 6 69,40.5 75,44 82,42.5 90,41
++ o 92.3,41,5.4,5.4
++ o 64.7,42.5,5.2,5
++ 4.6 71,42 70.5,33 71,26
++ 4.6 85,43 84.5,34 80.5,27
++ 6.5 69,23 73,26 78,26.5 81,22
++ o 83,18,5.2,5.2
++ 4.6 68.5,24 67.5,17
++ 4 69,20.5 60,20.5
++ o 56,20,6.6,9.4
++ 4.4 54,21 48,21
++ o 48.3,21,5.6,5.8
+boss 46.5,21

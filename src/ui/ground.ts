@@ -62,7 +62,9 @@ const MIX: Record<string, Mix> = {
   plague: mix('dirt', 'litter', 0.4, 'gravel'), epl: mix('dirt', 'cracked', 0.35, 'gravel'),
   // The dungeons with a floor of earth or rock; a hall's ground lies under its paving.
   crypt: mix('rock', 'gravel', 0.3), cave: mix('rock', 'gravel', 0.35), ragefire: mix('rock', 'cracked', 0.4), wailingcaverns: mix('rock', 'mud', 0.45), razorfenkraul: mix('dirt', 'gravel', 0.4), razorfendowns: mix('dirt', 'mud', 0.4),
-  maraudon: mix('rock', 'moss', 0.45), zulfarak: mix('sand', 'slabs', 0.3, 'sand'), scarletgraveyard: mix('grass', 'dirt', 0.3), stratholmeliving: mix('dirt', 'gravel', 0.4, 'gravel'), stratholmedead: mix('dirt', 'gravel', 0.45, 'gravel'),
+  maraudon: mix('rock', 'moss', 0.45), zulfarak: mix('sand', 'slabs', 0.3, 'sand'), scarletgraveyard: mix('grass', 'dirt', 0.5), stratholmeliving: mix('dirt', 'gravel', 0.4, 'gravel'), stratholmedead: mix('dirt', 'gravel', 0.45, 'gravel'),
+  // (A hall's courts of grass: FAR_LOOK's `lawn`.)
+  scarletlibrary: mix('grass', 'dirt', 0.35), scarletarmoury: mix('grass', 'dirt', 0.5), scarletcathedral: mix('grass', 'dirt', 0.2), diremauleast: mix('grass', 'dirt', 0.4), diremaulwest: mix('grass', 'dirt', 0.3), diremaulnorth: mix('grass', 'dirt', 0.45),
   culling: mix('dirt', 'gravel', 0.4, 'gravel'), oldhillsbrad: mix('grass', 'dirt', 0.3), blackmorass: mix('mud', 'moss', 0.45), slavepens: mix('moss', 'mud', 0.45), underbog: mix('mud', 'moss', 0.45), nexus: mix('ice', 'snow', 0.4, 'ice'),
   azjolnerub: mix('rock', 'ice', 0.3), pitofsaron: mix('snow', 'rock', 0.45, 'gravel'), moltencore: mix('rock', 'cracked', 0.45), onyxiaslair: mix('rock', 'gravel', 0.35), obsidiansanctum: mix('rock', 'cracked', 0.4), rubysanctum: mix('grass', 'litter', 0.35),
   hyjalsummit: mix('grass', 'dirt', 0.4), zulaman: mix('grass', 'litter', 0.45), zulgurub: mix('grass', 'moss', 0.4), ahnruins: mix('sand', 'cracked', 0.4, 'sand'), ahntemple: mix('sand', 'rock', 0.4, 'sand'), trialchampion: mix('sand', 'dirt', 0.3, 'sand'),

@@ -3,6 +3,7 @@
 # rooms are furnished with, and its set pieces. Rooms' names are in scripts/wow-maps/dungeons.txt.
 from dungeonkit import *
 
+import random
 def reg(code, **fs):
     for n, f in fs.items(): MODELS[f'{code}_{n}'] = f
 def F(c, blotch=0.08): return P(c, dark=1, blotch=blotch, refine=False)
@@ -343,6 +344,27 @@ TURF = P('#34502a', top='#4e7a38', blotch=0.4); GST = P('#5a5460', top='#8c8494'
 def fence(k, x0, y0, x1, y1):
     n = max(1, round(math.hypot(x1 - x0, y1 - y0) / 0.42)); a = math.degrees(math.atan2(y1 - y0, x1 - x0)); L = math.hypot(x1 - x0, y1 - y0)
     [k.box((L, 0.07, 0.07), ((x0 + x1) / 2, (y0 + y1) / 2, z), rot=(0, 0, a), paint=IRON) for z in (0.25, 1.0)]; [k.cyl(0.05, 0.0, 1.35, (x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, 0), n=4, paint=IRON) for i in range(n + 1)]
+def crazy(k, p, joint, n=4, seed=5, gap=0.035):
+    """A cell of crazy paving: many-sided stones that run on over its edges into the next cell's (the same all round, so never turned)."""
+    k.plane((4, 4), (0, 0, -0.012), paint=joint, sub=0); r = random.Random(seed); g = 4 / n
+    at = [((i + 0.5 + r.uniform(-0.32, 0.32)) * g - 2, (j + 0.5 + (i % 2) * 0.4 - 0.2 + r.uniform(-0.25, 0.25)) * g - 2) for i in range(n) for j in range(n)]
+    all_ = [(x + a * 4, y + b * 4) for x, y in at for a in (-1, 0, 1) for b in (-1, 0, 1)]; tones = [shade(p, s) for s in (0.84, 0.94, 1.0, 1.07, 1.15)]
+    for x, y in at:
+        poly = [(x - 3, y - 3), (x + 3, y - 3), (x + 3, y + 3), (x - 3, y + 3)]
+        for u, v in all_:
+            dx, dy = u - x, v - y; L = math.hypot(dx, dy)
+            if L < 1e-6 or L > 4: continue
+            side = lambda q: (q[0] - x) * dx / L + (q[1] - y) * dy / L - (L / 2 - gap); out = []
+            for q, t in zip(poly, poly[1:] + poly[:1]):
+                a, b = side(q), side(t)
+                if a <= 0: out.append(q)
+                if a * b < 0: out.append((q[0] + (t[0] - q[0]) * a / (a - b), q[1] + (t[1] - q[1]) * a / (a - b)))
+            poly = out
+        # (its corners worn off)
+        worn = [(q[0] + (t[0] - q[0]) * f, q[1] + (t[1] - q[1]) * f) for q, t in zip(poly, poly[1:] + poly[:1]) for f in (0.2, 0.8)]
+        k.sheet([(u, v, 0.004) for u, v in worn], [list(range(len(worn)))], r.choice(tones))
+reg('smg', floor=lambda k: crazy(k, F('#685e6c'), F('#302a34')), kerb=lambda k: [k.box((1.3, 0.42, 0.2), (x, -0.05, 0), paint=c) for x, c in zip((-1.34, 0, 1.34), (F('#7c7080'), F('#746878'), F('#827686')))],
+    floor_hall=lambda k: k.floor('flags', F('#84705a'), F('#3c3028')), wall_d=lambda k: (wall_sm(k), window(k, AD, STG)), wall_e=lambda k: (wall_sm(k), crusade(k, 0, -0.6, 3.3, 1.3)), low_hall=sm_low, col_hall=sm_col, torch_hall=sm_torch)
 reg('smg', wall_a=lambda k: (k.wall(GST, AD, 2.6), buttress(k, GST, AD, 2.5), k.ivy(YEW, -0.42, 6, h=2.5)), wall_b=lambda k: (k.box((4.0, 0.6, 0.7), paint=GST), k.box((0.7, 0.7, 2.4), (-1.8, 0, 0), paint=AD), fence(k, -1.4, 0, 2.0, 0)), low=lambda k: k.low(GST, AD, 0.6), block=lambda k: (k.box((4.1, 4.1, 2.6), paint=GST), k.box((4.12, 0.3, 1.7), (0, -1.96, 0.5), paint=BLACK), [k.box((0.4, 0.5, 2.3), (x, -2.05, 0), paint=AD) for x in (-1.85, -0.6, 0.6, 1.85)], k.box((4.3, 4.5, 0.25), (0, 0, 2.6), paint=AD), [k.box((4.3, 2.6, 0.18), (0, s * 1.15, 3.3), rot=(-s * 32, 0, 0), paint=TILE) for s in (-1, 1)], k.box((4.32, 0.35, 0.25), (0, 0, 4.0), paint=TILE)),
     block_b=lambda k: (k.ball(2.3, (0, 0, 0.3), scale=(1.05, 1.05, 0.9), paint=YEW, sub=2, jitter=0.2), k.ball(1.5, (0.7, 0.5, 2.0), paint=YEW, sub=2, jitter=0.2), k.box((4.1, 4.1, 0.5), paint=TURF)), col=lambda k: (k.col(0, 0, 3.4, 0.45, GST, AD), k.ball(0.4, (0, 0, 4.0), paint=GST)), torch=torch(IRON, IRON, '#c8b0ff'),
     grave_a=lambda k: (k.ball(0.8, (0, -0.4, 0), scale=(0.7, 1.3, 0.25), paint=TURF, sub=2), k.grave(0, 0.8, GST, 0)), grave_b=lambda k: (k.ball(0.8, (0, -0.4, 0), scale=(0.7, 1.3, 0.25), paint=TURF, sub=2), k.grave(0, 0.8, GST, 1), k.candles(0.5, 0.3, 0.1, n=2, lamp=False)), grave_c=lambda k: (k.box((1.1, 2.2, 0.12), paint=BLACK), k.rubble(6, 0.8, 1.2, P('#4a3828', top='#6a5238'), (0.2, 0.35)), k.grave(0, 1.3, GST, 2), k.bone(0.4, -0.4, 0.6)), tombs=lambda k: k.tomb(0, 0, GST, AD, s=0.9), urn=lambda k: (k.urn(0, 0, 1.2, GST), k.fern(0, 0, 0.6, YEW)), yew=lambda k: (k.cyl(0.3, 0.2, 1.2, n=6, paint=WOOD_D), k.cyl(1.0, 0.1, 3.0, (0, 0, 0.7), n=8, paint=YEW, jitter=0.12, rings=3)))

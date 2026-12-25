@@ -70,7 +70,7 @@ def build(z):
     walk|=dr<=3.2
     yy,xx=np.mgrid[0:H,0:W]
     disc=lambda x,y,r:(xx+.5-x)**2+(yy+.5-y)**2<=r*r
-    sx,sy=X(SET[z][0]),Y(SET[z][1])
+    sx,sy=X(SETT[z][0]),Y(SETT[z][1])
     marks=[(n,k,X(p[0]),Y(p[1])) for n,k,p in MK[z]['places']]
     # a wavy rim, rock let into the open country
     seed=abs(hash(z))%1000 if 0 else sum(map(ord,z))*7

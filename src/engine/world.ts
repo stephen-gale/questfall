@@ -139,6 +139,8 @@ export interface Cave {
   lava: Set<string>; // the dragon peaks' pools of lava, and the cove's sea: cells inside that aren't open (you can't walk on them)
   deep: Set<string>; // the part of `lava` that's deep water: the sea, a lake's middle
   sea?: Side[]; // the sides its sea lies along, on out to the horizon
+  /** A dungeon's ground as WoW's map shows it: where it's paved though the rest has no floor laid, and where it's grass or earth though the rest has. */
+  paved?: Set<string>; soft?: Set<string>;
   /** A dungeon (Steve, 2026-12-23: zones like the rest): dark past its walls; `hall`: how they're built, where they are. */
   dungeon?: boolean; hall?: HallStyle;
   /** Its named places (explore.ts), the settlement's first, and where its chests may stand (chests.ts). */
@@ -475,7 +477,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const map = mapFor(kind, side), look = map.look, L = layMap(map, seed, markRadius), { lair, yard } = L, key = (p: Vec) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
   const cave: Cave = { kind: look, zone: kind, name: map.name, box: L.box, start: yard, open: L.open, torches: [], water: L.water, lava: new Set([...L.lava, ...L.deep]), deep: L.deep, built: new Set(),
-    road: L.road, places: L.places, chests: L.chests, ...(L.woods.size ? { woods: L.woods } : {}), ...(L.sea.length ? { sea: L.sea } : {}), ...(map.dungeon ? { dungeon: true } : {}), ...(map.hall ? { hall: map.hall } : {}) };
+    road: L.road, places: L.places, chests: L.chests, ...(L.woods.size ? { woods: L.woods } : {}), ...(L.sea.length ? { sea: L.sea } : {}), ...(map.dungeon ? { dungeon: true, paved: L.paved, soft: L.soft } : {}), ...(map.hall ? { hall: map.hall } : {}) };
   if (map.grey) { const b = L.box; cave.alt = new Set(); for (let cx = b.cx0; cx <= b.cx1; cx++) for (let cz = b.cz0; cz <= b.cz1; cz++) cave.alt.add(`${cx},${cz}`); }
   // Torches against the rock now and then (a cave's, the swamp's toadstools, the haunted woods' wisps, the jungle's; more
   // of them down a dungeon's halls), none in the yard.

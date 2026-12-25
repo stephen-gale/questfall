@@ -30,7 +30,7 @@ import { footingSheets } from './footings';
 import { ROAD, gridNormals, soilTint, softened } from './sheets';
 import { isCapital, type HallStyle } from '../engine/maps';
 import { CAPITAL_LOOKS, capitalFloor } from './capitalLook';
-import { dressOf } from '../engine/dungeons';
+import { dressOf, laidAt } from '../engine/dungeons';
 import { CELL, WORLD, cellProps, openness, sceneKind, townsIn, zone, zoneKind, type Prop } from '../engine/world';
 
 const CHUNK = 48; // metres; 12 × 12 scenery cells (bigger chunks, fewer draw calls: 48 m cut them by a fifth with no change on screen, Steve 2026-12-19)
@@ -618,7 +618,7 @@ export class WorldView {
       const stones = capital ? CAPITAL_LOOKS[capital].street : tz.town.canyon ? CANYON_PAVE : undefined; if (stones !== 0) this.group.add(cobbleSheet(tz.town, stones));
     }
     // (A settlement's streets, square and door paths: dirt; a hall's camp stands on its tiles.)
-    else if (!tz.dungeons[0]?.hall) for (const t of townsIn(tz)) this.group.add(dirtSheet(t, tz.kind, tz.dungeons[0]?.road));
+    else if (!tz.dungeons[0]?.hall) for (const t of townsIn(tz)) if (!laidAt(tz, t)) this.group.add(dirtSheet(t, tz.kind, tz.dungeons[0]?.road));
     if (tz.dungeons[0] && !tz.dungeons[0].dungeon) for (const m of yield* footingSheets(seed)) this.group.add(m); // (worn ground under its landmarks)
     // Underground floors: rough dark stone in the cave, cold grey flagstones under the crypt's tiles; black rock
     // elsewhere, with soft edges.
@@ -636,7 +636,7 @@ export class WorldView {
       // litter, the plains bright grass, the jungle a mossy floor.)
       const own = FAR_LOOK[dg.zone], FLOOR = { ...FLOORS }, road = own?.road ?? ROAD[dg.kind];
       if (own?.floor) FLOOR[dg.kind] = own.floor;
-      if (dg.hall) FLOOR[dg.kind] = ['#0c0c10', '#26262a']; // (built halls: black past their walls)
+      if (dg.hall) FLOOR[dg.kind] = ['#0c0c10', dg.soft?.size && own?.lawn || '#26262a']; // (built halls: black past their walls; what isn't under tiles is a court's grass)
       s.fillStyle = FLOOR[dg.kind][0]; s.fillRect(0, 0, small.width, small.height);
       // (The zone's second country, `Cave.alt`, in its own colours: the plains' highlands a darker moorland green, the
       // canyons' Desolace grey dust.)
@@ -774,7 +774,7 @@ export class WorldView {
       for (const [kind, g] of loaded) {
         const mine = list.filter(p => p.kind === kind);
         parts(kind, g).forEach((part, i) => {
-          const at = mine.map(p => new THREE.Matrix4().compose(new THREE.Vector3(p.x, (kind.startsWith('hall_') ? (kind.endsWith('floor_tile') ? 0.045 : 0) : kind.startsWith('dg_') ? (/_floor[23]?(_(ice|forge|scrap|vat|red|deck|bare|frost))?$/.test(kind) ? 0.085 : level || kind.includes('_lair_') ? 0.09 : 0) : hall && kind.startsWith('lm_') ? 0.09 : LIFT[kind] ?? 0), p.z), q.setFromAxisAngle(up, p.rot), new THREE.Vector3(p.scale, p.scale * (p.sy ?? 1), p.scale)).multiply(part.matrix));
+          const at = mine.map(p => new THREE.Matrix4().compose(new THREE.Vector3(p.x, (kind.startsWith('hall_') ? (kind.endsWith('floor_tile') ? 0.045 : 0) : kind.startsWith('dg_') ? (/_floor[23]?(_(ice|forge|scrap|vat|red|deck|bare|frost|hall))?$/.test(kind) ? 0.085 : level || kind.includes('_lair_') ? 0.09 : 0) : hall && kind.startsWith('lm_') ? 0.09 : LIFT[kind] ?? 0), p.z), q.setFromAxisAngle(up, p.rot), new THREE.Vector3(p.scale, p.scale * (p.sy ?? 1), p.scale)).multiply(part.matrix));
           // Only things taller than the knight's waist cast shadows (grass, bones, pebbles and tiles don't: the shadow
           // pass draws everything again, so small casters cost a lot for nothing you'd notice). Flat things receive them.
           if (!part.geometry.boundingBox) part.geometry.computeBoundingBox();
