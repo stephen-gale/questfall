@@ -39,7 +39,9 @@ stats. Everything is saved in the browser (`warrior-character`).
 - **Riding** (from **level 40**, once **Apprentice Riding** is bought from the class's trainer for **4 gold**, `MONEY.riding`, and a mount from any market; a Paladin's and a Warlock's comes with a mount, for an ability's price: Mounts, below): run for **3 s** (moving, not fighting, not hurt) and
   you're instantly on your mount, **60% faster**, or **100%** on a swift one (Mounts, below). You stay up standing still; fighting, any ability, or
   being hurt, puts you straight back on foot (and stopping before you're up starts
-  the count again). Nothing else changes its speed (`MOUNT` in tuning.ts). No timer takes it away.
+  the count again). Nothing else changes its speed (`MOUNT` in tuning.ts). No timer takes it away. **Only outside:** every zone and
+  city, and a dungeon's or raid's streets, courtyards, terraces and rooftops; riding in under a roof puts you on foot (which places
+  are which: `src/engine/outdoors.ts`).
 - **Character** (home screen and pause menu): a paper doll with the eight armour slots round the warrior (helm,
   shoulders, chest and wrists on the left; waist, gloves, leggings and boots on the right), level and XP under him, then one row of
   weapon slots: **Main hand, Off hand, Two hand, Shield** (Two hand only from level 10 and Off hand from 16, when those

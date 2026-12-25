@@ -1,7 +1,9 @@
 // Mounts (mounts.ts): how fast each goes, what riding and each one cost, and that every one can be had and drawn.
 import { describe, expect, it } from 'vitest';
 import { FOR_SALE, MOUNT_IDS, RARE_MOUNT, classMount, mountDef, ridingPrice, mountDrop, mountPrice, type MountId } from './mounts';
-import { MAPS } from './maps';
+import { isRift, MAPS, type ZoneId } from './maps';
+import { outdoors, UNLIKE_THE_REST } from './outdoors';
+import { zone, zoneSeed } from './world';
 import { ENEMIES } from './tuning';
 import { mods } from './talents';
 import { MONEY, MOUNT_LEVEL, PLAYER, SWIFT_LEVEL } from './tuning';
@@ -85,5 +87,25 @@ describe('mounts', () => {
     expect(buyRiding(p)).toBe(true); expect(parseProfile(JSON.stringify(p)).mount).toBeUndefined();
     expect(buyRiding(p, true)).toBe(true); expect(p.mount).toBe('deathcharger');
     expect(FOR_SALE).not.toContain('charger'); expect(buyMount(p, 'charger')).toBe(false);
+  });
+  it('you ride only under the open sky: in a dungeon, its courtyards and terraces', () => {
+    for (const [k, names] of Object.entries(UNLIKE_THE_REST)) {
+      expect(isRift(k as ZoneId), k).toBe(true);
+      const places = zone(zoneSeed(7, k as ZoneId)).dungeons[0].places.map(p => p.name);
+      for (const n of names) expect(places, `${k}: a place renamed or gone (outdoors.ts)`).toContain(n);
+    }
+    const at = (k: ZoneId, name: string) => { const seed = zoneSeed(7, k), p = zone(seed).dungeons[0].places.find(q => q.name === name)!; return { seed, pos: { x: p.x, z: p.z } }; };
+    const rides = (k: ZoneId, name: string, mounted = false) => {
+      const { seed, pos } = at(k, name), s = newGame(1, seed); s.level = MOUNT_LEVEL; s.enemies = []; s.camps.forEach(c => { c.status = 'cleared'; c.timer = 1e9; }); s.player.pos = { ...pos }; s.player.mounted = mounted;
+      // (To and fro, so he stays in it.)
+      let r = run(s, 2, { move: { x: 1, z: 0 } }); if (!mounted) for (let i = 0; i < 8; i++) r = run(r.s, secs(0.5), { move: { x: i % 2 ? 1 : -1, z: 0 } });
+      return r.s.player.mounted;
+    };
+    expect(rides('scarletcathedral', 'The Chapel Gardens')).toBe(true); expect(rides('scarletcathedral', 'The Crimson Cathedral')).toBe(false);
+    expect(rides('stratholmeliving', 'Market Row')).toBe(true); expect(rides('stratholmeliving', 'The Hall of Lights')).toBe(false);
+    expect(rides('ragefire', 'Trogg Warrens')).toBe(false);
+    // Riding in under a roof puts you on foot.
+    expect(rides('scarletcathedral', 'The Crimson Cathedral', true)).toBe(false); expect(rides('scarletcathedral', 'The Chapel Gardens', true)).toBe(true);
+    expect(outdoors(zoneSeed(7, 'town'), { x: 0, z: 0 })).toBe(true); expect(outdoors(zoneSeed(7, 'plains'), { x: 0, z: 0 })).toBe(true);
   });
 });
