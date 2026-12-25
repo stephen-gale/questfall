@@ -33,7 +33,7 @@ export const GHOST = { speed: 1.5, reach: 14, hp: 0.5 };
  *  1 ÷ `bonus` of the quest table's (Steve 2026-12-17: the table's XP is the bonus zone's). `log`: the most quests on at
  *  once (taken, done or not yet handed in). `early`: below this level a quest (or a breadcrumb) gives at most `earlyMost` of a level's XP
  *  (Steve 2026-12-19: a playtester's first quest, the Marshal's boars, took them from level 2 to 5; a whole level each until 2026-12-25, when the first set handed in was three at once). */
-export const QUEST = { easy: 0.5, ramp: { slay: [[1, 9], [4, 12], [6, 15], [10, 20], [20, 25], [35, 30]], collect: [[1, 6], [4, 9], [6, 12]] } as Record<string, [number, number][]>, lone: 0.5, xp: 260, bonus: 1.5, log: 6, early: 6, earlyMost: 0.5 }; // (easy: a gather or use quest's count below EASY.below; ramp: every slay and loot quest's count by level, [from level, count], never more than its own count times BOUNTY.more (Steve 2026-12-21: one ramp easing players in while they have few skills; past 20 it grows with the packs, about five of them a quest); lone: the share of it asked where the mobs stand alone, not in packs (Steve 2026-12-23); xp: an ordinary quest's, before its level: the breadcrumb and discoveries are shares of it)
+export const QUEST = { easy: 0.5, ramp: { slay: [[1, 4], [4, 5], [6, 6], [10, 8], [20, 10]], collect: [[1, 3], [4, 4], [6, 5], [10, 6]] } as Record<string, [number, number][]>, lone: 0.75, xp: 260, bonus: 1.5, log: 6, early: 6, earlyMost: 0.5 }; // (easy: a gather or use quest's count below EASY.below; ramp: every slay and loot quest's count by level, [from level, count], never more than its own count times BOUNTY.more (Steve 2026-12-21: one ramp easing players in while they have few skills; past 20 it grows with the packs, about five of them a quest); lone: the share of it asked where the mobs stand alone, not in packs (Steve 2026-12-23); xp: an ordinary quest's, before its level: the breadcrumb and discoveries are shares of it)
 /** Never a clean place to stop (Steve, 2026-12-15): a giver whose quest is handed in offers a follow-up at once (a fresh
  *  quest of the zone), up to `steps` in all while the zone has fresh ones; the quests move on once every giver has none
  *  left. Then a breadcrumb: reaching the zone they've moved to pays `crumb` × a quest's XP. Each reward is a choice of
@@ -494,7 +494,9 @@ export const STEALTH = 0.5;
 export const NORMAL_SWING = 43;
 export const ABILITY_SCALE: Record<Style, number> = { shield: 1.3, two: 1.65, dual: 1.15 };
 /** The global cooldown: seconds after an instant ability before another. */
-export const GCD = 0; // (none, as Diablo's (Steve 2026-12-20): only each ability's own cooldown and resource; was 0.5, WoW's 1.2)
+export const GCD = 1.2; // (WoW's rhythm, Steve 2026-12-25; none, as Diablo's, from 2026-12-20. A press while it runs is kept, PRESS.)
+/** The moves outside it: they neither wait for it nor start it (the interrupts: Pummel, Scatter Shot and their twins), as WoW's. */
+export const OFF_GCD: string[] = ['pummel', 'scatter'];
 /** An instant ability's animation (Rend, Overpower, Execute): the hit after `windup`. */
 export const STRIKE = { windup: 0.12, recover: 0.3, knock: 4, hitstop: 0.1 };
 export const ABILITY_CLIPS: Record<'rend' | 'sunder' | 'overpower' | 'execute', Record<Style, Clip>> = {
@@ -1402,9 +1404,9 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = { ...MOBS, ...Object.fromEnt
  *  (`reach` further) for `share` of it; each kill gives back `heal` of your health; `gcd` is the global cooldown; a body by you gives up what's in it `loot` s
  *  after it falls (no Loot button). A kill drops a health globe by `globe` (at most `globeMax` lying about); walked within
  *  `globeReach` it heals `globeHeal` of your health. */
-export const ARPG = { pack: [[1, 3], [10, 4], [20, 5], [35, 6]] as [number, number][], ease: 0.5, hp: 0.45, damage: 0.55, xp: 4, kill: 2.5, swing: 0.6, splash: 6, share: 0.35, early: 0.6, reach: 0.6, heal: 0.03, gcd: 0, loot: 0.5, lie: 2.3, // (lie: s from a green or better leaving a mob till it can be picked up: 1.25 in the air, the rest on the ground, its light seen (Steve 2026-12-20) and its name read)
+export const ARPG = { pack: [[1, 3], [20, 4]] as [number, number][], out: 2, crowd: 3, ease: 0.5, hp: 0.45, damage: 0.55, xp: 4, kill: 11, boss: 2.5, swing: 0.6, splash: 6, share: 0.35, early: 0.6, reach: 0.6, heal: 0.08, loot: 0.5, lie: 2.3, // (lie: s from a green or better leaving a mob till it can be picked up: 1.25 in the air, the rest on the ground, its light seen (Steve 2026-12-20) and its name read)
  
-  globe: 0.12, globeHeal: 0.2, globeReach: 1.8, globeMax: 12,
+  globe: 0.3, globeHeal: 0.2, globeReach: 1.8, globeMax: 12,
   /** Moves for packs (Steve 2026-12-20, "do all, as long as classes stay balanced and consistent"). `dot`: every class's
    *  level-4 DoT (Rend and its twins) also takes hold on the `spread` nearest others within `radius` m of the target, one
    *  more with each rank past the first; Consecration instead burns everything within `ground` m of where it's laid.
@@ -1417,10 +1419,33 @@ export const ARPG = { pack: [[1, 3], [10, 4], [20, 5], [35, 6]] as [number, numb
    *  after the last, none later than `last`. */
   rain: { first: 0.4, step: 0.06, last: 0.8 } };
 
-/** A new character's first quest (Steve 2026-12-23, the Diablo Immortal review: "one big easy pack in the first quest"):
- *  till their first hand-in at level 1 the board offers only quests on mobs that come in packs, and the nearest of them
- *  as they land is a swarm of `pack`, each with `hp` of its health (`most` at the most) and dealing `damage` of its damage (`blow` at
- *  the most), whatever kind it is; the packs within `clear` m of it, and within `road` m of the way there, come only `later` s after. Those quests are in zones of WoW's level `zones` (its starting zones), and each of the swarm has the quest's item. There till they've killed one of it. The last of it to fall drops the copper for their second move (`coin`, MONEY.train at level 2). */
+/** How tough an ordinary mob is beside its health above (Steve 2026-12-25, "WoW pace and WoW packs"): [level, times], straight
+ *  between them, so one lasts about 6 s of your moves at every level (yours grow faster than its health does from 40 on).
+ *  The kinds are drawn together about `like`, their health's distance from it to the power `close` (a wolf had a tenth of an
+ *  ogre's: about 4 s to his 11). Each of a camp's two or three has `pair` or `three` of it. Dungeons' and raids', who come in
+ *  packs, have `deep` of it, [how hard the dungeon is (Step.hard), share], its bosses `boss` of theirs, and whoever fights beside a boss `aid`: in a set the skills do
+ *  most of the work, and there are fewer of them now. A quest's boss has his own (bossHp). */
+export const TOUGH = { at: [[1, 3], [5, 4], [30, 4], [40, 5], [50, 6.3], [60, 7.5]] as [number, number][], like: 150, close: 0.4, pair: 0.85, three: 0.7, aid: [[1, 0.3], [10, 0.15], [30, 0.08]] as [number, number][],
+  deep: [[1, 0.45], [10, 0.26], [30, 0.16], [80, 0.12]] as [number, number][], boss: [[1, 0.5], [10, 0.38], [30, 0.28], [70, 0.23]] as [number, number][] };
+/** A table's value at `n`: straight between its rows, its ends' beyond them. */
+export const between = (at: [number, number][], n: number) => {
+  const k = at.findIndex(([l]) => l >= n);
+  if (k <= 0) return k ? at[at.length - 1][1] : at[0][1];
+  const [a, x] = at[k - 1], [b, y] = at[k];
+  return x + (y - x) * (n - a) / (b - a);
+};
+export const tough = (level: number, t: EnemyType) => between(TOUGH.at, level) * (TOUGH.like / ENEMIES[t].hp) ** (1 - TOUGH.close);
+/** The kinds that live alone out in the zones (Steve 2026-12-25: "hacking through wolves and bears just feels odd"): beasts,
+ *  elementals, dragons, plants, machines. */
+const WILD = /(owl|eagle|vulture|roc|gryphon|hippogryph|pterrordax|bat|nightwing|birb|strider|chimaera|windserpent|skycoil|spider|spiderlurker|scorpid|silithid|scarab|wasp|cryptfiend|grub|borer|ravager|moth|netherray|jormungar|fencreeper|armabee|crab|turtle|raptor|velociraptor|rex|basilisk|lizard|serpent|snake|frog|tarbeast|ooze|lasher|mushnub|mushbrute|sporebat|treant|treantcaster|bogbeast|elemental|golem|giant|threshadon|wyvern|wolf|helboar|warpstalker|drake|wyrm|whelp|wyrmkin|rhino|worg|hyena|lion|lioness|tiger|panther|saber|bear|boar|gorilla|silverback|yeti|bull|monkroose|rat|hound|lynx|fenray|dragonhawk|silithidreaver|colossus|thunderlizard|crocolisk|grubdevourer|snowling|golemling|owlbeast|moonkin|moonkincaster)$/;
+export const lives = (t: EnemyType): 'alone' | 'crowd' | 'folk' => WILD.test(t) && t !== 'quilboar' ? 'alone' : CROWDS.test(t) ? 'crowd' : 'folk';
+/** Those who come in threes, not twos: the little, the many and the risen. */
+const CROWDS = /^(imp|kobold|murloc|gnoll|mirefin|gorloc|wretched|zombie|ghoul|minion|bandit|goblin|leper|gnome|gnomebot|homunculus|powerspark|snobold|thedamned|plaguegnome|mechagnome|bomberbot|prickling|trogg)$/;
+
+/** A new character's first quest: till their first hand-in at level 1 the board offers only quests on mobs that fight, in
+ *  zones of WoW's level `zones` (its starting zones), and the nearest camp of them as they land is an easy one: `hp` of its
+ *  health, dealing `damage` of its damage (`blow` at the most), each with the quest's item, and the last to fall drops the copper
+ *  for their second move (`coin`, MONEY.train at level 2). (A swarm of ten until Steve chose WoW's packs, 2026-12-25.) */
 /** What an auto attack does to the others it catches, as a share of the blow: a good deal at first, with few skills to
  *  use, less by level 20, when hitting a crowd is what your skills are for (Steve 2026-12-23). */
 export const splashShare = (level: number) => ARPG.early + (ARPG.share - ARPG.early) * Math.max(0, Math.min(1, (level - 5) / 15));
@@ -1430,7 +1455,7 @@ export const splashShare = (level: number) => ARPG.early + (ARPG.share - ARPG.ea
 export const LEADER = { level: 8, chance: 0.3, hp: 2.6, xp: 2, size: 1.14, first: 1.5 };
 /** A boss's health beside its base, growing past level 10 so he's a fight at every level. */
 export const bossHp = (level: number) => 1 + Math.max(0, level - 10) * 0.045;
-export const OPENING = { pack: 10, hp: 0.5, most: 32, damage: 0.35, blow: 3, coin: 10, clear: 20, road: 18, later: 180, zones: 1 };
+export const OPENING = { hp: 0.5, damage: 0.35, blow: 3, coin: 10, zones: 1 };
 
 /** Which flight a zone's dragonspawn are of, as WoW's (their colours, and the bolt the casters throw); the green where it isn't said. */
 export type Flight = 'green' | 'red' | 'blue' | 'black';
@@ -1556,7 +1581,7 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
  *  you'd land. The portal home opens `near` m off you, and has to be `away` m clear of you before it
  *  takes you. `tap` m: the Meeting Stone's reach. `xp`: what a kill in one is worth of its XP
  *  outdoors, bosses aside: its packs stand so close that a level and a half came before the boss did (Steve 2026-12-25; 0.4 until kills everywhere were halved that evening). */
-export const RIFT = { level: 60, need: 100, xp: 0.8, pack: 6, rare: 10, passive: 1, raid: 0.5, boss: 25, side: 0.6, last: 0.75, half: 2, halfTo: 7, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, packs: [24, 32], beside: 12, clear: 13, tents: 3, inside: 80, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
+export const RIFT = { level: 60, need: 100, xp: 0.3, pack: 8, rare: 10, passive: 1, raid: 0.5, boss: 25, side: 0.45, last: 0.75, half: 2, halfTo: 7, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, packs: [18, 24], beside: 12, clear: 13, tents: 3, inside: 80, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
 /** The classes against a dungeon's or raid's bosses: how many times as hard each hits them (its pet and bleeds too), and is hit by them.
  *  The boss's escort and helpers count as him. Each gates the next. (Hunter and Shaman had bonuses here, and the Mage a bigger one, until the bot playtest of 2026-12-25: they never lost.) */
 export const BOSS_CLASS: Partial<Record<import('./loot').ClassId, { dealt?: number; taken?: number }>> = { mage: { dealt: 1.2, taken: 0.8 }, warlock: { dealt: 1.1, taken: 0.9 }, priest: { dealt: 0.8, taken: 1.4 } };
@@ -1739,13 +1764,13 @@ export const MONEY = {
   /** A kill's chance of a piece of grey junk, out in the zones and in a dungeon or raid (a boss's or rare elite's: always,
    *  and worth `junkBoss` times as much). Four in ten everywhere until Steve's bag filled too fast (2026-12-24): each piece
    *  is worth `junkPer` ÷ its chance times as much, so a kill still pays the same. */
-  junkChance: 0.15, junkDungeon: 0.1, junkPer: 0.4, junkBoss: 4,
+  junkChance: 0.4, junkDungeon: 0.15, junkPer: 2, junkBoss: 4,
   /** What a kill's junk is worth at a mob's level (± `spread`), before `junkPer`. */
   junk: (level: number) => Math.round(2 + pace(level) * 3), spread: 0.3,
   /** Loose copper (Steve 2026-12-18, from a WoW clip: "You loot 4 Copper" off every Defias Thug): `coinChance` of the
    *  folk who carry money (COIN_FOLK) have some on them, `coin` at their level (± `coinSpread`); a boss or rare elite
    *  always, `junkBoss` times as much. */
-  coinChance: 0.8, coin: (level: number) => Math.max(1, Math.round(pace(level) * 1.5)), coinSpread: 0.6,
+  coinChance: 0.8, coin: (level: number) => Math.max(1, Math.round(pace(level) * 4.5)), coinSpread: 0.6,
   /** What gear sells for: a green at its item level; a grey (worn starter gear) `poor` of that; a blue and an epic more. */
   green: (level: number) => Math.round(5 + pace(level) * 6), poor: 0.25, blue: 2.5, epic: 4,
   /** A quest handed in: coins on top of its XP, at the quests' level. */

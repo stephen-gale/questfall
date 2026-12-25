@@ -54,7 +54,7 @@ describe('the later skills', () => {
       if (k.rage >= 0) expect(one.s.player.rage, id).toBeLessThanOrEqual(100 - k.rage + 1); else expect(one.s.player.rage, id).toBeGreaterThan(0);
       // (One with charges has another left; with none, it waits.)
       expect(chargesLeft(one.s.player, mods(one.s), id), id).toBe(k.cooldown ? (k.charges ?? 1) - 1 : 1);
-      if (k.cooldown && !k.charges) expect(run({ ...one.s, player: { ...one.s.player, rage: 100, action: { kind: 'none' } } }, 0, id).events.some(e => e.type === 'noRage'), id).toBe(true);
+      if (k.cooldown && !k.charges) expect(run({ ...one.s, player: { ...one.s.player, rage: 100, gcd: 0, action: { kind: 'none' } } }, 0, id).events.some(e => e.type === 'noRage'), id).toBe(true);
       const r = run(one.s, 1.2), e = r.s.enemies[0];
       expect(r.events.concat(one.events).some(x => x.type === 'skill' && x.id === id), id).toBe(true);
       if (k.damage || k.ground?.damage) expect(hits(r.events.concat(one.events)).length, id).toBeGreaterThan(0);
@@ -77,7 +77,7 @@ describe('the later skills', () => {
     expect(hits(run(a.s, 0.2).events)).toHaveLength(1);
   });
   it('bleeds and burns lie side by side on one enemy, and Envenom bites harder for each', () => {
-    let s = fight('rogue', 60); s = run(s, 0.6, 'garrote').s; s.player.rage = 100; s = run(s, 0.6, 'rupture').s;
+    let s = fight('rogue', 60); s = run(s, 1.3, 'garrote').s; s.player.rage = 100; s = run(s, 1.3, 'rupture').s;
     expect(s.enemies[0].bleed).toBeGreaterThan(0); expect(s.enemies[0].dots).toHaveLength(1);
     s.player.rage = 100; s.player.swingT = s.player.offT = 9;
     const big = hits(run(s, 0.3, 'envenom').events).find(e => e.kind === 'heroic')!.damage, bare = fight('rogue', 60); bare.player.swingT = bare.player.offT = 9;
@@ -109,7 +109,7 @@ describe('what sets the classes apart', () => {
   });
   it('the Rogue: Garrote deepens on one enemy, up to three times over', () => {
     let s = fight('rogue', 60, [[0, -1.6], [1, -1.6]]); const dmg: number[] = [];
-    for (let k = 0; k < 4; k++) { s.player.rage = 100; s = run(s, 0.6, 'garrote').s; dmg.push(s.enemies[0].bleedDmg); }
+    for (let k = 0; k < 4; k++) { s.player.rage = 100; s = run(s, 1.3, 'garrote').s; dmg.push(s.enemies[0].bleedDmg); }
     expect(dmg[1]).toBe(dmg[0] * 2); expect(dmg[3]).toBe(dmg[0] * IDENTITY.stacks); expect(s.enemies[1].bleed).toBe(0);
   });
   it('the Priest: her spells give health back', () => {

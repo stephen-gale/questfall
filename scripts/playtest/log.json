@@ -165,7 +165,7 @@
       "culling": {"print":"bd376b9775","day":"2026-12-24","commit":"d81cfa1c","runs":3},
       "darkshore": {"print":"195c567e63","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "deadwind": {"print":"efff2a9929","day":"2026-12-25","commit":"f2a56ba5","runs":10},
-      "desert": {"print":"0462f7b29d","day":"2026-12-25","commit":"f2a56ba5","runs":10},
+      "desert": {"print":"1bc4262355","day":"2026-12-25","commit":"c20fe223","runs":10},
       "desolace": {"print":"6a0e1139d3","day":"2026-12-25","commit":"f2a56ba5","runs":10,"found":"druid lost to azrethok"},
       "diremauleast": {"print":"f707acffd5","day":"2026-12-23","commit":"6056995","runs":9},
       "diremaulnorth": {"print":"1374105f2e","day":"2026-12-23","commit":"6056995","runs":9},
@@ -193,7 +193,7 @@
       "howlingfjord": {"print":"3dfb7a1f35","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "hyjalsummit": {"print":"fef8c28f95","day":"2026-12-24","commit":"c0009a54","runs":5},
       "icecrown": {"print":"617d044411","day":"2026-12-25","commit":"f2a56ba5","runs":10},
-      "jungle": {"print":"8c8bd999de","day":"2026-12-25","commit":"f2a56ba5","runs":10},
+      "jungle": {"print":"29f47e9d75","day":"2026-12-25","commit":"c20fe223","runs":10},
       "karazhan": {"print":"9fb16b50ad","day":"2026-12-24","commit":"8d93d1f3","runs":16},
       "lochmodan": {"print":"b99215b868","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "lowerblackrock": {"print":"cbeb39dbb9","day":"2026-12-23","commit":"6056995","runs":9},
@@ -216,7 +216,7 @@
       "ragefire": {"print":"3cc3eaa53d","day":"2026-12-23","commit":"6056995","runs":9},
       "razorfendowns": {"print":"f6e878c85e","day":"2026-12-23","commit":"6056995","runs":9},
       "razorfenkraul": {"print":"a6da4f0fa4","day":"2026-12-23","commit":"6056995","runs":9},
-      "redridge": {"print":"f5267bf54d","day":"2026-12-25","commit":"f2a56ba5","runs":10},
+      "redridge": {"print":"a55a36a4e8","day":"2026-12-25","commit":"c20fe223","runs":10},
       "scarletarmoury": {"print":"c7be853dd1","day":"2026-12-23","commit":"6056995","runs":9},
       "scarletcathedral": {"print":"4e582c5860","day":"2026-12-23","commit":"6056995","runs":9},
       "scarletgraveyard": {"print":"a4ed291fc0","day":"2026-12-23","commit":"6056995","runs":9},
@@ -260,7 +260,7 @@
     "dungeon": {
       "ahnkahet": {"print":"c56c5396bd","day":"2026-12-25","commit":"912ad9f7","runs":1},
       "ahnruins": {"print":"ed5387c9d4","day":"2026-12-25","commit":"912ad9f7","runs":1},
-      "ahntemple": {"print":"8db163a6d5","day":"2026-12-25","commit":"912ad9f7","runs":1},
+      "ahntemple": {"print":"5df55df94b","day":"2026-12-25","commit":"c20fe223","runs":4},
       "arcatraz": {"print":"c3114f44ba","day":"2026-12-25","commit":"912ad9f7","runs":1},
       "archavon": {"print":"9eeb2718d3","day":"2026-12-25","commit":"912ad9f7","runs":1},
       "auchenai": {"print":"0745296bc2","day":"2026-12-25","commit":"912ad9f7","runs":1},
@@ -289,7 +289,7 @@
       "hallsofstone": {"print":"619a17a5a1","day":"2026-12-25","commit":"912ad9f7","runs":1},
       "hyjalsummit": {"print":"20c07f1f3b","day":"2026-12-25","commit":"912ad9f7","runs":1},
       "icecrowncitadel": {"print":"1ec899a1dc","day":"2026-12-25","commit":"912ad9f7","runs":1},
-      "karazhan": {"print":"802ff1fd3c","day":"2026-12-25","commit":"912ad9f7","runs":1},
+      "karazhan": {"print":"188b6268c5","day":"2026-12-25","commit":"c20fe223","runs":4,"found":"karazhan lost"},
       "lowerblackrock": {"print":"46f639c097","day":"2026-12-25","commit":"97c1d654","runs":1},
       "magisters": {"print":"a3978169e8","day":"2026-12-25","commit":"912ad9f7","runs":1},
       "magtheridonslair": {"print":"df97e17e0a","day":"2026-12-25","commit":"912ad9f7","runs":1},
@@ -517,5 +517,5 @@
       "warlock": {"print":"59a7cb06c2","day":"2026-12-25","commit":"6779d81b","runs":1}
     }
   },
-  "shared": {"play":{"print":"468a4c14ce","day":"2026-12-25","commit":"88f2f5d4"},"screen":{"print":"b85dad14b5","day":"2026-12-25","commit":"6779d81b"}}
+  "shared": {"play":{"print":"0229f8d7d2","day":"2026-12-25","commit":"c20fe223"},"screen":{"print":"b85dad14b5","day":"2026-12-25","commit":"6779d81b"}}
 }
