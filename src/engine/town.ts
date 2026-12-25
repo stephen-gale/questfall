@@ -4,14 +4,14 @@
 // wall, watchtowers along its walls, its south, east and west gates walled up, the grand north one shut.
 // Every zone out in the wild has a small settlement where you land: a few houses and buildings inside a wall with a gate
 // open, and the flight master.
-import { FLIER, settlers, type Beast, type People } from './peoples';
+import { FLIER, settlers, type Beast, type Settler } from './peoples';
 import { CITY_NAMES, type Faction } from './sides';
 import { MEETING } from './meeting';
 import { orgDoor, orgSolids } from './orgrimar';
 import type { Vec } from './types';
 import { rand } from './rng';
 import { OVERLOOK } from './tuning';
-import { settleBits, type Settle } from './settlements';
+import { awayOf, settleBits, type Settle } from './settlements';
 
 /** How big the pack's pieces are drawn: a wall section 8 m long and 4.4 m high, a cottage about 3.7 m tall. */
 export const TOWN_SCALE = 4;
@@ -121,6 +121,8 @@ export const WALLED: Record<string, boolean> = { barrens: true, swamp: true, for
   dustwallow: true, wetlands: true, blastedlands: true, badlands: true, durotar: true,
   borean: true, howlingfjord: true, dragonblight: true, icecrown: true, wintergrasp: true,
   hellfire: true, terokkar: true, netherstorm: true, shadowmoon: true };
+/** Whether a side's town in a zone is walled: with its own palisade, or as its WoW town is. */
+export const walledOf = (k: string, side: Faction) => { const away = awayOf(k, side); return away ? !!away.stakes : !!WALLED[k]; };
 /** The orcs' second houses, and how much room each hut takes (m). */
 const HUTS_B = ['home_b', 'home_c'], HUT_R: Record<string, number> = { home_a: 3, home_b: 3.1, home_c: 3.3, home_d: 3.9, home_e: 5, blacksmith: 4 };
 /** How many things stand about between a settlement's houses. */
@@ -205,7 +207,7 @@ export function gateAt(c: Vec, side: Side, toward: Vec, wide = TOWN.wide, deep =
  *  `deep`. The city: only its grand north gate (the others walled up), barracks and an archery range by the
  *  north wall (where talents are learnt), watchtowers along the walls, more of everything, no quest givers. A settlement:
  *  its gates open, a well, a few homes and a building or two, and three quest givers about its square. */
-export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, kind: TownKind = 'city', looks?: string[], walled = true, settle?: Settle, peoples?: [People, number][], [flier, beast]: [string, Beast] = FLIER): Town {
+export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, kind: TownKind = 'city', looks?: string[], walled = true, settle?: Settle, peoples?: [Settler, number][], [flier, beast]: [string, Beast] = FLIER): Town {
   const shut = kind === 'city', city = kind === 'city', walls = city || walled;
   const pick = <T,>(list: T[]) => list[Math.min(list.length - 1, Math.floor(r() * list.length))];
   const picked = pick(['blue', 'red', 'green', 'yellow'] as const), hamlet = pick(kind === 'city' ? NAMES : HAMLETS);

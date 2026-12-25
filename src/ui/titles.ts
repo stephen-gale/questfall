@@ -61,7 +61,7 @@ type Known = Pick<Progress, 'reps'>;
 export const hasTitle = (t: Title, earned: Record<string, number>, r: Known) => t.rep ? standingWith(r, t.rep) === EXALTED : !!earned[t.id];
 /** What earns it, and how far along that is (0 to 1). */
 export const titleBy = (t: Title, cls?: ClassId) => t.rep ? `Become Exalted with ${inWords(t.rep)}` : achOf(t.id, cls).line;
-export const titleShare = (t: Title, p: Progress) => { if (t.rep) return pointsWith(p, t.rep) / REP_MAX; const a = achOf(t.id, p.cls); return progressOf(a, p) / a.goal; };
+export const titleShare = (t: Title, p: Progress) => { if (t.rep) return pointsWith(p, t.rep) / REP_MAX; const a = achievementsOf(p.cls, p.side).find(a => a.id === t.id) ?? achOf(t.id, p.cls); return progressOf(a, p) / a.goal; };
 /** The title an achievement brings this class, if it does. */
 export const titleFor = (id: string | undefined, cls: ClassId): Title | undefined => { const t = id ? BY_ID.get(id) : undefined; return t && (!t.cls || t.cls === cls) ? t : undefined; };
 /** A name (already made safe for the page) with its title on a line of its own, before or after it as it's said. */

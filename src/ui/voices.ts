@@ -227,6 +227,9 @@ const KIND: Record<string, [VoiceFamily, number]> = Object.fromEntries([
   ...F('pterro', 'gargoyle', 0.8),
   // The rival adventurers, by their people (rivals.ts).
   ...F('orc', 'rival_orc'), ...F('troll', 'rival_troll'), ...F('orc', 'rival_tauren', 0.8), ...F('undead', 'rival_deathless', 1.1),
+  // The other side's garrisons, by theirs (garrison.ts).
+  ...F('man', 'guardhuman bowhuman guardnightelf druidnightelf guardhighelf bowhighelf guardbloodelf magebloodelf', 1.05), ...F('man', 'guarddwarf gundwarf guarddraenei priestdraenei', 0.85), ...F('small', 'guardgnome magegnome', 1.1),
+  ...F('orc', 'guardorc shamanorc'), ...F('orc', 'guardtauren shamantauren', 0.8), ...F('troll', 'guardtroll axetroll'), ...F('undead', 'guarddeathless brewerdeathless', 1.1),
   ...F('man', 'rival_human rival_nightelf'), ...F('man', 'rival_dwarf', 0.85), ...F('small', 'rival_gnome', 1.1),
 ]);
 /** (The guardians speak as their kind, deeper.) */

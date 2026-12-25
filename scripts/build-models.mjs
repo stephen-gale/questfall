@@ -747,6 +747,20 @@ const MODELS = {
   orccaster: { src: mob('orccaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // Moonwood's night elves: KayKit's Rogue (the Nightwood Sentinel) and hooded Rogue (the Nightwood Druid) rebuilt in Blender with
   // long ears, violet skin and their kit (scripts/blender/oldwilds.py).
+  // The two sides' town guards (scripts/blender/garrison.py; garrison.ts).
+  guardhuman: { src: mob('guardhuman'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  bowhuman: { src: mob('bowhuman'), clips: ['Idle', 'Running_A', '2H_Ranged_Shoot', 'Hit_A', 'Death_A'] },
+  guarddwarf: { src: mob('guarddwarf'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  gundwarf: { src: mob('gundwarf'), clips: ['Idle', 'Running_A', '2H_Ranged_Shoot', 'Hit_A', 'Death_A'] },
+  guardgnome: { src: mob('guardgnome'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  magegnome: { src: mob('magegnome'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  guardhighelf: { src: mob('guardhighelf'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  bowhighelf: { src: mob('bowhighelf'), clips: ['Idle', 'Running_A', '2H_Ranged_Shoot', 'Hit_A', 'Death_A'] },
+  guardorc: { src: mob('guardorc'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  shamanorc: { src: mob('shamanorc'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  guardtauren: { src: mob('guardtauren'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  shamantauren: { src: mob('shamantauren'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  guarddeathless: { src: mob('guarddeathless'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   nightelf: { src: mob('nightelf'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Death_A'] },
   nightelfdruid: { src: mob('nightelfdruid'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // Moonwood's furbolgs: hunched bear-folk (oldbeasts.py), a club for the Ravager, a totem staff with a green

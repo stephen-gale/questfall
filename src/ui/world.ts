@@ -23,7 +23,7 @@ import { heightAt } from './terrain';
 import { Pool, newPools, tiles, type Eye } from './cull';
 import type { HallStyle } from '../engine/maps';
 import { dressOf } from '../engine/dungeons';
-import { CELL, WORLD, cellProps, openness, sceneKind, zone, zoneKind, type Prop } from '../engine/world';
+import { CELL, WORLD, cellProps, openness, sceneKind, townsIn, zone, zoneKind, type Prop } from '../engine/world';
 
 const CHUNK = 48; // metres; 12 × 12 scenery cells (bigger chunks, fewer draw calls: 48 m cut them by a fifth with no change on screen, Steve 2026-12-19)
 /** Props shorter than this (metres) don't cast shadows. */
@@ -612,7 +612,7 @@ export class WorldView {
     const tz = zone(seed);
     if (tz.kind === 'town' && tz.town) this.group.add(cobbleSheet(tz.town, tz.town.canyon ? CANYON_PAVE : undefined));
     // (A settlement's streets, square and door paths: dirt; a hall's camp stands on its tiles.)
-    else if (tz.town && !tz.dungeons[0]?.hall) this.group.add(dirtSheet(tz.town, tz.kind, tz.dungeons[0]?.road));
+    else if (!tz.dungeons[0]?.hall) for (const t of townsIn(tz)) this.group.add(dirtSheet(t, tz.kind, tz.dungeons[0]?.road));
     // Underground floors: rough dark stone in the cave, cold grey flagstones under the crypt's tiles; black rock
     // elsewhere, with soft edges.
     for (const dg of zone(seed).dungeons) {

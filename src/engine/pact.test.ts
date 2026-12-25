@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { hasQuests, MAPS, type ZoneId } from './maps';
 import { mapFor, PACT_TOWNS, questsFor } from './maps/pact';
+import { postsOf } from './maps/posts';
 import { CLASSES } from './loot';
 import { markRadius } from './landmarks';
 import { outOf } from './orgrimar';
 import { seedFor, sideOf } from './sides';
-import { boardAt, carryOver, newGame, stockBoard, trainerOf, zoneQuests } from './sim';
+import { boardAt, carryOver, newGame, stockBoard, tidyBounties, trainerOf, zoneQuests } from './sim';
+import type { State } from './types';
 import { doorOf, SETTLEMENT } from './town';
 import { standable, zone, ZONES, zoneSeed, type WildKind } from './world';
 
@@ -33,6 +35,22 @@ describe('Orgrimar', () => {
     for (const f of t.folk) for (const p of [f.at, ...(f.walk ?? [])]) expect(outOf(p.x, p.z), `${f.kind} ${p.x},${p.z}`).toBeLessThan(0);
     for (const [a, b] of t.streets) for (const p of [a, b]) expect(outOf(p.x, p.z)).toBeLessThan(1.5);
   });
+});
+
+it("the other side's towns, and the Commonwealth's landings in the Blood Pact's country, stand clear of every landmark and lair", () => {
+  for (const side of ['alliance', 'horde'] as const) for (const k of Object.keys(MAPS) as ZoneId[]) {
+    const m = mapFor(k, side); if (m === MAPS[k]) continue;
+    for (const at of [m.settle, ...(m.rival ? [m.rival.at] : [])]) {
+      const far = (x: number, y: number, r: number) => Math.max((Math.abs(x - at[0]) * 4 - r) - SETTLEMENT.wide / 2, (Math.abs(y - at[1]) * 4 - r) - SETTLEMENT.deep / 2);
+      for (const [name, kind, x, y] of m.marks) if (kind) expect(far(x, y, markRadius(kind)), `${side} ${k}: ${name}`).toBeGreaterThan(-1);
+      expect(far(...m.lair, 12), `${side} ${k}: lair`).toBeGreaterThan(-1);
+    }
+    if (m.rival) expect(Math.abs(m.rival.at[0] - m.settle[0]) * 4 > SETTLEMENT.wide + 8 || Math.abs(m.rival.at[1] - m.settle[1]) * 4 > SETTLEMENT.deep + 8, `${side} ${k}: the towns`).toBe(true);
+    for (const p of m.posts ?? []) expect(m.marks.some(q => q[0] === p.at), `${side} ${k}: ${p.at}`).toBe(true);
+  }
+});
+it('every post is a landmark of its zone', () => {
+  for (const side of ['alliance', 'horde'] as const) for (const [k, posts] of Object.entries(postsOf(side))) for (const n of Object.keys(posts)) expect(MAPS[k as ZoneId].marks.some(q => q[0] === n), `${k}: ${n}`).toBe(true);
 });
 
 describe("the Blood Pact's towns", () => {
@@ -67,4 +85,25 @@ it('sets a character moved to the other side down afresh', () => {
   const was = newGame(1, zoneSeed(1234, 'town'), { level: 20, xp: 0 }); was.player.pos = { x: was.player.pos.x + 3, z: was.player.pos.z };
   const now = carryOver(newGame(1, zoneSeed(HOME, 'town'), { level: 20, xp: 0 }), was);
   expect(now.player.pos).toEqual(city.start);
+});
+
+// Steve 2026-12-25: no quests, for either side, where only the other has a town.
+describe("a zone that's only the other side's", () => {
+  const his = (side: 'alliance' | 'horde', level = 20) => newGame(1, zoneSeed(seedFor(1234, side), 'town'), { level, xp: 0, bounty: true });
+  it('gives no quests, and the board is still full at every level', () => {
+    for (const side of ['alliance', 'horde'] as const) for (let level = 1; level <= 60; level += level < 10 ? 1 : 7) for (let n = 0; n < 6; n++) {
+      const s = his(side, level); s.givers = []; s.seed = 100 + n; stockBoard(s);
+      expect(s.givers.length, `${side} ${level}`).toBe(3);
+      for (const g of s.givers) expect(questsFor(g.where, side), `${side} ${g.where}`).toBe(true);
+    }
+    expect(ZONES.filter(k => hasQuests(k) && !questsFor(k, 'alliance')).sort()).toEqual(['badlands', 'barrens', 'durotar', 'mulgore', 'silverpine', 'tirisfal']);
+  });
+  it('has its quests off the board of one who had them, given up or not begun; one done is still handed in', () => {
+    const quest = zoneQuests(newGame(1, zoneSeed(HOME, 'town'), { level: 20, xp: 0 }), 'durotar')[0].id, held = (status: 'offer' | 'taken' | 'done', where: 'durotar' | 'plains' | 'forest' = 'durotar') => ({ quest: where === 'durotar' ? quest : zoneQuests(his('alliance'), where).find(q => q.kind === 'slay' || q.kind === 'collect')!.id, have: status === 'done' ? 9 : 0, status, at: 0, where, step: 1 });
+    const both = (givers: State['givers']) => [true, false].map(update => { const old: State = { ...his('alliance'), givers }, s = update ? carryOver(his('alliance'), structuredClone(old)) : old; tidyBounties(s); return s.givers; });
+    for (const g of both([held('offer'), held('offer', 'plains'), held('offer', 'forest')])) { expect(g.map(x => x.where)).not.toContain('durotar'); expect(g).toHaveLength(3); }
+    for (const g of both([held('offer'), held('taken', 'plains'), held('done', 'forest')])) expect(g.map(x => x.where).sort()).toEqual(['forest', 'plains']);
+    for (const g of both([held('taken')])) { expect(g.map(x => x.where)).not.toContain('durotar'); expect(g.length).toBeGreaterThan(0); }
+    for (const g of both([held('done'), held('done', 'plains')])) expect(g.map(x => x.where)).toContain('durotar');
+  });
 });

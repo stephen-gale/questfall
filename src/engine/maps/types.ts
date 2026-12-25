@@ -1,4 +1,5 @@
 // What a zone's map holds: the WoW zone or dungeon it's laid out from, on our 4 m cells (data.ts; docs/zone-maps.md).
+import type { People } from '../peoples';
 import type { MarkKind } from '../landmarks';
 import type { EnemyType } from '../tuning';
 import type { GuardianId } from '../guardians';
@@ -23,6 +24,9 @@ export interface ZoneMap {
   /** Its mobs' pockets: who, how hard (0 to 3), whether only a few lone ones, and the spots they're spread round. */
   pockets: [EnemyType, number, 0 | 1, [number, number][]][];
   chests: [number, number][];
+  /** The other side's town, as a side finds it (`mapFor`, pact.ts): its middle and its name; and its smaller places, by the
+   *  landmark each stands at, with whose they are (posts.ts). */
+  rival?: { at: [number, number]; name: string }; posts?: { at: string; who: People[] }[];
   /** The ground, row by row from the north ('|' between), each run of cells its count (when over one) and its letter:
    *  `#` rock, `.` open, `w` woods, `=` road, `~` shallows, `%` a road through or over water, `v` deep water, `l` lava. */
   rows: string;

@@ -7,12 +7,13 @@
 import { rand } from './rng';
 import { VARIANTS, ROAD, SPREAD, type EnemyType } from './tuning';
 import type { Vec } from './types';
-import { mapFor, PACT_TOWNS } from './maps/pact';
+import { mapFor } from './maps/pact';
+import { garrisonCamps, HOLD, type Garrisoned } from './garrison';
 import { settleOf } from './settlements';
 import { flierOf, peoplesOf, type Beast } from './peoples';
 import { layOrgrimar } from './orgrimar';
-import { cityName, sideOf } from './sides';
-import { GRAND, SETTLEMENT, SIDE_OUT, TOWN, WALLED, inTown, layTown, type Side, type Town } from './town';
+import { cityName, otherSide, sideOf, type Faction } from './sides';
+import { GRAND, SETTLEMENT, SIDE_OUT, TOWN, inTown, layTown, walledOf, type Side, type Town } from './town';
 import { giverOf } from './story';
 import { QUESTS, killQuest } from './talents';
 import { dressOf, dungeonFloor, dungeonProps } from './dungeons';
@@ -52,7 +53,7 @@ const FIRE_KIN = new Set<EnemyType>(['flamewaker', 'flamepriest', 'moltengiant',
 /** Whether a camp has a fire in its middle (a fire pit the view lights and the sound crackles round). */
 export const campFire = (c: CampDef) => !c.boss && !c.cave && c.area === undefined && c.enemies.some(t => FIRE_KIN.has(t));
 
-export interface CampDef { id: number; x: number; z: number; enemies: EnemyType[]; tier: number; boss?: boolean; side?: boolean; cave?: boolean; area?: number; lone?: boolean } // lone: a quiet slot's few wanderers (LONE, not SPREAD.count); area: one of a mob area's lone wanderers (spreadCamps), its chunk
+export interface CampDef { id: number; x: number; z: number; enemies: EnemyType[]; tier: number; boss?: boolean; side?: boolean; cave?: boolean; area?: number; lone?: boolean; held?: string } // lone: a quiet slot's few wanderers (LONE, not SPREAD.count); area: one of a mob area's lone wanderers (spreadCamps), its chunk; held: one of a garrison's (garrison.ts), and the place it holds
 
 
 /** A piece of scenery. `r` is its collision radius (0 = walk through). `kind` names a model in public/models/props. */
@@ -74,6 +75,8 @@ export interface Zone {
   startIn: DungeonKind | 'forest';
   /** Your city (in its own zone), or the settlement where you land in a wild one (and its pieces by cell). */
   town: Town | null;
+  /** The other side's town, held against you (maps/pact.ts `rivalTown`): walls and houses as your own, its people its garrison. */
+  rival?: Town;
   /** How much of the grid the zone really is (the city: its walls and the forest round them), for the maps; none: all of it. */
   bounds?: { x0: number; z0: number; x1: number; z1: number };
   townCells: Map<string, Prop[]>;
@@ -99,6 +102,9 @@ export interface Zone {
 export type DungeonKind = 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater' | 'plague' | 'hinterlands' | 'barrens' | 'felwood';
 /** The zones out in the wild, dungeons and all (maps/data.ts: one for every WoW zone and dungeon, Steve 2026-12-23). */
 export type WildKind = ZoneId;
+/** Every town standing in a zone: your own, and the other side's. */
+export const townsIn = (z: Zone): Town[] => [...(z.town ? [z.town] : []), ...(z.rival ? [z.rival] : [])];
+
 export type ZoneKind = WildKind | 'town';
 /** The zones you can fly to, as the maps list them. */
 export const ZONES = Object.keys(MAPS) as WildKind[];
@@ -436,6 +442,8 @@ export function spreadCamps(seed: number, camps: CampDef[], ok: (p: Vec, home: C
 const PLAN_SEED = 1;
 /** How many wander a quiet stretch (a map's lone pockets), not SPREAD.count. */
 export const LONE = 3;
+/** How far from the middle of the other side's post other kinds' mobs keep (m). */
+const POST_CLEAR = 20;
 /** Zones whose rooms each hold only the mob named for them: the Vault of Archavon's watchers keep a warder of their own element. */
 const UNMIXED = new Set<string>(['archavon']);
 /** Who a map's pocket holds: its mob and the others of its kind (VARIANTS: a gnoll camp's mystics, now and then a brute),
@@ -472,7 +480,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     const [cx, cz] = k.split(',').map(Number), wall = DIRS.find(([dx, dz]) => { const n = `${cx + dx},${cz + dz}`; return !L.open.has(n) && !cave.lava.has(n) && cellInBox(L.box, cx + dx, cz + dz); });
     if (!wall || r() >= (map.dungeon ? 0.09 : 0.06) || L.road.has(k) || L.water.has(k)) continue;
     const t = { x: (cx + 0.5 + wall[0] * 0.38) * CELL, z: (cz + 0.5 + wall[1] * 0.38) * CELL };
-    if (!nearYard(yard, t)) cave.torches.push(t);
+    if (!nearYard(yard, t) && !(L.rival && nearYard(L.rival.yard, t))) cave.torches.push(t);
   }
   const camps: CampDef[] = L.camps.map((c, n) => ({ id: n + 1, x: c.x, z: c.z, cave: true, area: c.area, enemies: pocketMobs(c.mob, c.tier, c.lone, UNMIXED.has(kind)), tier: c.tier, ...(c.lone ? { lone: true } : {}) }));
   const siteCells = new Map<string, Prop[]>(), siteClear = new Set<string>();
@@ -490,7 +498,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   for (const area of new Set(camps.map(c => c.area))) {
     const mine = camps.filter(c => c.area === area);
     if (!mine[0].enemies.some(e => BY_WATER.includes(e)) || mine.some(c => cells.filter(q => cave.open.has(q.k) && Math.hypot(q.x - c.x, q.z - c.z) < SPREAD.reach).length > 12)) continue;
-    const free = cells.filter(q => cave.open.has(q.k) && !cave.water.has(q.k) && !cave.lava.has(q.k) && !cave.road?.has(q.k) && !siteClear.has(q.k) && !nearYard(yard, q));
+    const free = cells.filter(q => cave.open.has(q.k) && !cave.water.has(q.k) && !cave.lava.has(q.k) && !cave.road?.has(q.k) && !siteClear.has(q.k) && !nearYard(yard, q) && !(L.rival && nearYard(L.rival.yard, q)));
     for (const c of mine) { const to = free.filter(q => mine.every(o => o === c || Math.hypot(o.x - q.x, o.z - q.z) > 3 * CELL)).reduce<Vec | null>((b, q) => (!b || Math.hypot(q.x - c.x, q.z - c.z) < Math.hypot(b.x - c.x, b.z - c.z) ? q : b), null); if (to) { c.x = to.x; c.z = to.z; } }
   }
   // How far each cell round a spot is on foot (m), out to SPREAD.walk (Infinity past it).
@@ -507,10 +515,12 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     }
     return far[cellAt(p)];
   };
+  const posts = (map.posts ?? []).map(p => L.places.find(q => q.name === p.at)!);
   // WoW's way (Steve, 2026-12-16): no packs; each pocket's spots become its kind's lone wanderers spread over it.
   const spread = spreadCamps(seed, camps, (p, home) => {
     const k = key(p), h = key(home);
-    if (!cave.open.has(k) || cave.lava.has(k) || cave.built.has(k) || nearRoad(cave.road, p) || siteClear.has(k) || nearYard(yard, p)) return false;
+    if (!cave.open.has(k) || cave.lava.has(k) || cave.built.has(k) || nearRoad(cave.road, p) || siteClear.has(k) || nearYard(yard, p) || (L.rival && nearYard(L.rival.yard, p))) return false;
+    if (posts.some(m => within(m.x - p.x, m.z - p.z, POST_CLEAR) && !within(m.x - home.x, m.z - home.z, POST_CLEAR))) return false; // (a post's ground is its garrison's, but for mobs whose spot is there)
     // (The same country as its spot: the shallows or dry ground, the farmland or not, so the naga keep to the water and
     // the harvest golems to the fields.)
     if (cave.water.has(k) !== cave.water.has(h) || !!cave.farm?.cells.has(k) !== !!cave.farm?.cells.has(h)) return false;
@@ -523,17 +533,44 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   for (const b of L.bosses) spread.push({ id: spread.length + 1, x: b.x, z: b.z, enemies: [b.boss], tier: 3, boss: true, cave: true });
   // The settlement where you land (its gates where its roads leave), the flight master inside; a dungeon's,
   // a camp of tents at its way in.
-  const town = layTown(r, yard, L.gates.map(g => ({ side: g.side, toward: g.toward })), SETTLEMENT.wide, SETTLEMENT.deep, map.dungeon ? 'camp' : 'settlement', [0, 1, 2].map(k => giverOf(kind, k, side).look), side === 'horde' && PACT_TOWNS[kind] ? !!settleOf(kind, side)?.stakes : !!WALLED[kind], settleOf(kind, side), peoplesOf(kind, side), flierOf(kind, side));
+  const settled = (r: () => number, at: Vec, gates: { side: Side; toward: Vec }[], whose: Faction) => layTown(r, at, gates.map(g => ({ side: g.side, toward: g.toward })), SETTLEMENT.wide, SETTLEMENT.deep, map.dungeon ? 'camp' : 'settlement', [0, 1, 2].map(k => giverOf(kind, k, whose).look), walledOf(kind, whose), settleOf(kind, whose), peoplesOf(kind, whose), flierOf(kind, whose));
+  const town = settled(r, yard, L.gates, side);
   town.name = map.sett;
+  // The other side's town and posts, and those who hold them (garrison.ts; on numbers of their own, so they move nothing else).
+  let rival: Town | undefined, s3 = (seed ^ 0x3d20adea) >>> 0;
+  if (L.rival) {
+    rival = settled(() => { let v: number; [v, s3] = rand(s3); return v; }, L.rival.yard, [L.rival.gate], otherSide(side));
+    rival.name = map.rival!.name; rival.folk = []; rival.pieces = rival.pieces.filter(p => !/^lm_(roost|flag)_/.test(p.kind)); // (no one there to talk to, nor to fly you)
+  }
+  const far = Math.max(...spread.map(c => Math.hypot(c.x - yard.x, c.z - yard.z))), hold = (place: string, at: Vec, spots: Vec[], most: number, who: [Garrisoned, number][], least: number, ok: (p: Vec) => boolean) => {
+    const area = HOLD.area + held++, tier = Math.max(least, Math.min(3, Math.floor(Math.hypot(at.x - yard.x, at.z - yard.z) / far * 4)));
+    for (const g of garrisonCamps(seed + area, spots, most, who, ok)) spread.push({ id: spread.length + 1, x: g.x, z: g.z, enemies: [g.type], tier, area, cave: true, held: place });
+  };
+  let held = 0;
+  if (rival) {
+    const t = rival, solid = t.pieces.filter(p => p.r > 0), spots: Vec[] = [];
+    for (let x = -t.wide / 2 + 4; x <= t.wide / 2 - 4; x += 2) for (let z = -t.deep / 2 + 4; z <= t.deep / 2 - 4; z += 2) spots.push({ x: t.x + x, z: t.z + z });
+    hold(t.name, t, spots, HOLD.town, peoplesOf(kind, otherSide(side)).flatMap(([p, n]) => p === 'goblin' ? [] : [[p, n] as [Garrisoned, number]]), 2, p => solid.every(q => Math.hypot(q.x - p.x, q.z - p.z) > q.r + 1.6) && !nearYard(yard, p));
+  }
+  const wild = spread.filter(c => !c.held);
+  for (const post of map.posts ?? []) {
+    const m = L.places.find(p => p.name === post.at)!, r0 = marks.reduce((b, o) => (Math.hypot(o.x - m.x, o.z - m.z) < 1 ? Math.max(b, o.r) : b), 4), spots: Vec[] = [];
+    for (let x = -r0 - HOLD.ring[1]; x <= r0 + HOLD.ring[1]; x += 2) for (let z = -r0 - HOLD.ring[1]; z <= r0 + HOLD.ring[1]; z += 2) { const d = Math.hypot(x, z); if (d > r0 + HOLD.ring[0] && d < r0 + HOLD.ring[1]) spots.push({ x: m.x + x, z: m.z + z }); }
+    hold(post.at, m, spots, HOLD.post, post.who.map((p, n) => [p as Garrisoned, post.who.length - n]), 0, p => {
+      const k = key(p);
+      return cave.open.has(k) && !cave.water.has(k) && !cave.lava.has(k) && !cave.built.has(k) && !nearRoad(cave.road, p) && !siteClear.has(k) && !nearYard(yard, p) && !(rival && inTown(rival, p, 8))
+        && wild.every(c => !within(c.x - p.x, c.z - p.z, HOLD.camps)) && onFoot(m, p) <= Math.hypot(m.x - p.x, m.z - p.z) * SPREAD.round + 2 * CELL && Math.hypot(lair.x - p.x, lair.z - p.z) > SPREAD.lair;
+    });
+  }
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(look));
-  return { kind, name: map.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps: spread, ruins: kind === 'forest' ? { x: lair.x, z: lair.z, r: RUINS_R } : { x: 1e5, z: 1e5, r: 0 }, dungeons: [cave], startIn: look, town,
-    townCells: cellsOf(town), woods: [], lairs: { [kind]: lair }, woodOf: new Map(), chunks, ridges: [], siteCells, marks, siteClear };
+  return { kind, name: map.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps: spread, ruins: kind === 'forest' ? { x: lair.x, z: lair.z, r: RUINS_R } : { x: 1e5, z: 1e5, r: 0 }, dungeons: [cave], startIn: look, town, ...(rival ? { rival } : {}),
+    townCells: cellsOf(town, ...(rival ? [rival] : [])), woods: [], lairs: { [kind]: lair }, woodOf: new Map(), chunks, ridges: [], siteCells, marks, siteClear };
 }
 
-/** A town's pieces, by cell. */
-function cellsOf(town: Town): Map<string, Prop[]> {
+/** Towns' pieces, by cell. */
+function cellsOf(...towns: Town[]): Map<string, Prop[]> {
   const cells = new Map<string, Prop[]>();
-  for (const p of town.pieces) { const key = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`; cells.set(key, [...(cells.get(key) ?? []), p]); }
+  for (const p of towns.flatMap(t => t.pieces)) { const key = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`; cells.set(key, [...(cells.get(key) ?? []), p]); }
   return cells;
 }
 
@@ -658,10 +695,10 @@ function openIndex(z: Zone): Map<string, OpenBit[]> {
   for (const path of z.paths) for (let i = 0; i < path.length - 1; i++) bits.push({ a: path[i], b: path[i + 1], r: 2.5 });
   for (const c of z.camps) if (!c.cave) bits.push({ a: c, r: c.boss ? 10 : 7 });
   bits.push({ a: z.ruins, r: z.ruins.r });
-  if (z.town) {
-    bits.push({ a: z.town, r: z.town.wide > 40 ? 9 : 4.5 }); // (the square)
-    if (z.kind !== 'town') for (const [a, b] of z.town.streets) bits.push({ a, b, r: 2.5 }); // (a settlement's streets: the city's are its paths)
-    for (const [a, b] of z.town.lanes) bits.push({ a, b, r: 0.9 }); // (the paths to the doors)
+  for (const t of townsIn(z)) {
+    bits.push({ a: t, r: t.wide > 40 ? 9 : 4.5 }); // (the square)
+    if (z.kind !== 'town') for (const [a, b] of t.streets) bits.push({ a, b, r: 2.5 }); // (a settlement's streets: the city's are its paths)
+    for (const [a, b] of t.lanes) bits.push({ a, b, r: 0.9 }); // (the paths to the doors)
   }
   bits.push({ a: z.start, r: 5 }); // a clearing round the start
   const ix = new Map<string, OpenBit[]>();
@@ -738,7 +775,7 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   // The city or settlement (and a strip round its walls): its own pieces only.
   // (And the city's road out of its north gate, between the statues: kept clear of the woods.)
   const mid = { x: x0 + CELL / 2, z: z0 + CELL / 2 }, valley = z.avenue && segDist(mid, ...z.avenue) < GRAND.across + 4;
-  if (z.town && (valley || inTown(z.town, mid, 3))) { const c = [...paved(z, cx, cz), ...(z.townCells.get(`${cx},${cz}`) ?? [])]; propCache.set(key, c); return c; }
+  if (valley || townsIn(z).some(t => inTown(t, mid, 3))) { const c = [...paved(z, cx, cz), ...(z.townCells.get(`${cx},${cz}`) ?? [])]; propCache.set(key, c); return c; }
   const own = z.dungeons[0]?.dungeon ? dressOf(z.kind) : undefined; // (a dungeon with its own scenery: dungeons.ts)
   if (own && dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) { const c = [...dungeonProps(z, z.dungeons[0], own, cx, cz, rnd, !!z.siteClear?.has(`${cx},${cz}`)), ...(z.siteCells.get(`${cx},${cz}`) ?? [])]; propCache.set(key, c); return c; }
   if (dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) {

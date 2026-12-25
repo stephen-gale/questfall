@@ -15,6 +15,7 @@ import { ARPG, FLIGHT, TWIN, ownMove, type AbilityId, type Weapon } from '../eng
 import { CLASS_UI } from './classes';
 import { rareNamed } from '../engine/rares';
 import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesFor, type GuardianId, type GuardianMove, type MoveLook } from '../engine/guardians';
+import { GARRISON_TYPES, isGarrison, type GarrisonType } from '../engine/garrison';
 import { foesOf, isRival, RIVALS, RIVAL_RACES, RIVAL_TYPES, type Rival, type RivalType } from '../engine/rivals';
 import { sideOf } from '../engine/sides';
 import { rivalGear } from './rivalGear';
@@ -281,6 +282,12 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
 };
 let coatZone = '';
 export const setFlight = (kind: string) => { flight = flightOf(kind); coatZone = kind; };
+/** The garrisons' models: the elves', trolls', draenei's and Deathless apothecary's are those their peoples have already (docs/rival-towns.md). */
+const GUARD_MODELS: Record<GarrisonType, ModelKey> = {
+  guardhuman: 'guardhuman', bowhuman: 'bowhuman', guarddwarf: 'guarddwarf', gundwarf: 'gundwarf', guardgnome: 'guardgnome', magegnome: 'magegnome', guardnightelf: 'nightelf', druidnightelf: 'nightelfdruid', guardhighelf: 'guardhighelf', bowhighelf: 'bowhighelf',
+  guarddraenei: 'auchenai', priestdraenei: 'auchenaipriest', guardorc: 'guardorc', shamanorc: 'shamanorc', guardtroll: 'troll', axetroll: 'trollaxe', guardtauren: 'guardtauren', shamantauren: 'shamantauren', guarddeathless: 'guarddeathless', brewerdeathless: 'plaguebrewer',
+  guardbloodelf: 'bloodelf', magebloodelf: 'bloodelfcaster',
+};
 /** The model an enemy is drawn with, and how tall if not its own height. (`rare`: a rare
  *  elite's name: its kind in colours of its own.) */
 export function enemyModel(type: EnemyType, coat = 0, rare?: string): [ModelKey, number?] {
@@ -288,6 +295,7 @@ export function enemyModel(type: EnemyType, coat = 0, rare?: string): [ModelKey,
   if (r) { const [kind, height] = r.model ? [r.model as ModelKey] : enemyModel(type), h = height ?? heightOf(kind); return [rareModel(kind, r.name, r.ghost, r.mane), h && h * (r.size ?? 1)]; }
   if (DRAGONSPAWN.has(type)) return [(coat ? `${type}_${COLOURS[coat]}` : type) as ModelKey];
   if (isRival(type)) return [figureOf(RIVALS[type].cls, [...foesOf(type, 'alliance'), ...foesOf(type, 'horde')].includes(RIVAL_RACES[coat]) ? RIVAL_RACES[coat] : RIVALS[type].races[0])];
+  if (isGarrison(type)) return [GUARD_MODELS[type]];
   const zc = ZONE_COATS[type]; if (zc) return [zc.coats[coat]];
   if (type === 'kodo') return [KODO_COATS[coat % KODO_COATS.length]];
   return type === 'chieftain' ? ['brute', 3.6] : type === 'guard' ? ['brute', 2.8]
@@ -320,7 +328,7 @@ export const idleClip = (type: EnemyType) => CLIPS[type].idle;
 const lightOf = (seed: number): DungeonKind => { const z = zone(seed); return z.kind === 'town' ? (z.town?.canyon ? MAPS.durotar.look : 'forest') : z.dungeons[0]?.kind ?? 'forest'; };
 
 export type Ways = { idle: string; run: string; hurt: string; stun: string; death: string; spawn?: string; walk?: string; runScale: number };
-const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType>, Ways> = {
+const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, Ways> = {
   gronnpriest: { idle: 'Idle', run: 'Walking_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
   phantomguest: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   spectralpatron: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
@@ -742,7 +750,7 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType>, Ways> = {
   brute: { idle: 'Idle_Combat', run: 'Walking_D_Skeletons', hurt: 'Hit_A', stun: 'Block_Hit', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1.2 },
 };
 /** (The guardians move as their kind, slower for their size.) */
-export const CLIPS: Record<EnemyType, Ways> = { ...MOB_CLIPS, ...Object.fromEntries(RIVAL_TYPES.map(t => [t, { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.1 }])) as Record<RivalType, Ways>, ...Object.fromEntries(GUARDIAN_IDS.map(g => { const c = MOB_CLIPS[GUARDIANS[g].base]; return [g, { ...c, idle: GUARDIANS[g].idle ?? c.idle, runScale: c.runScale * 0.75 }]; })) as Record<GuardianId, Ways> };
+export const CLIPS: Record<EnemyType, Ways> = { ...MOB_CLIPS, ...Object.fromEntries(RIVAL_TYPES.map(t => [t, { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.1 }])) as Record<RivalType, Ways>, ...Object.fromEntries(GARRISON_TYPES.map(t => [t, { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1 }])) as Record<GarrisonType, Ways>, ...Object.fromEntries(GUARDIAN_IDS.map(g => { const c = MOB_CLIPS[GUARDIANS[g].base]; return [g, { ...c, idle: GUARDIANS[g].idle ?? c.idle, runScale: c.runScale * 0.75 }]; })) as Record<GuardianId, Ways> };
 /** What colour a guardian's signature moves are, by what they're made of. */
 /** What a guardian's burst sounds like, by what it's of. */
 const NOVA_SOUNDS: Record<MoveLook, string> = { earth: 's_quake', frost: 's_freeze', fire: 'land_fireBlast', storm: 's_storm', venom: 's_poison', blood: 's_howl', water: 'land_waterbolt' };

@@ -5,7 +5,8 @@ import { rand } from './rng';
 import { PROFESSIONS } from './tuning';
 import type { Vec } from './types';
 import { isRift } from './maps';
-import { CELL, cellProps, nearRoad, obstaclesNear, tarOf, zone } from './world';
+import { CELL, cellProps, nearRoad, obstaclesNear, tarOf, townsIn, zone } from './world';
+import { inTown } from './town';
 
 export type NodeKind = 'ore' | 'herb' | 'fish';
 export interface GatherSpot { kind: NodeKind; x: number; z: number }
@@ -19,8 +20,8 @@ export function gatherSpots(seed: number): GatherSpot[] {
   if (memo.size > 8) memo.clear();
   memo.set(seed, out);
   if (z.kind === 'town' || !cave || isRift(z.kind)) return out;
-  const t = z.town, lair = Object.values(z.lairs)[0], tar = tarOf(cave);
-  const clear = (p: Vec) => !(t && Math.abs(p.x - t.x) < t.wide / 2 + 14 && Math.abs(p.z - t.z) < t.deep / 2 + 14)
+  const towns = townsIn(z), lair = Object.values(z.lairs)[0], tar = tarOf(cave);
+  const clear = (p: Vec) => !towns.some(t => inTown(t, p, 14))
     && !(z.marks ?? []).some(m => Math.hypot(m.x - p.x, m.z - p.z) < m.r + 3) && !(lair && Math.hypot(lair.x - p.x, lair.z - p.z) < 14)
     && !cave.chests.some(c => Math.hypot(c.x - p.x, c.z - p.z) < 6);
   const land = (k: string, cx: number, cz: number, p: Vec) => {

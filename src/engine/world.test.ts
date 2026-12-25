@@ -1,6 +1,7 @@
 // The world: the city, camps waking and coming back, falling, travel, and saving.
 import { describe, expect, it } from 'vitest';
 import { fitCamps, mixOf, questTier, freshQuest, zoneQuests, carryOver, objectives, flights } from './sim';
+import { questsFor } from './maps/pact';
 import { type QuestId, killQuest, mods } from './talents';
 import type { } from './loot';
 import { ZONES, cellProps, collide, standable, zone, zoneSeed } from './world';
@@ -46,7 +47,7 @@ describe('the world', () => {
   it('arriving in the forest names its settlement, with the zone under it, and walking out of the gate the zone', () => {
     const z = zone(7), s = newGame(1, 7); s.enemies = []; s.camps.forEach(c => { c.status = 'cleared'; c.timer = 1e9; });
     const r = run(s, 2), e = r.events.find(x => x.type === 'cave');
-    expect(e).toMatchObject({ name: 'Camp Mojash', label: 'Ferallas' });
+    expect(e).toMatchObject({ name: 'Feathermoon Hold', label: 'Ferallas' });
     r.s.player.pos = { ...z.town!.start };
     const g = z.town!.gates[0], out = run(r.s, secs(4), { move: SIDE_OUT[g.side] }).events.find(x => x.type === 'cave');
     if (out?.type !== 'cave') throw new Error('no name on the way out');
@@ -383,7 +384,7 @@ describe('zones', () => {
   it('a giver\'s quests are of the camps at your level (RAMP, Steve: "based on my current level")', () => {
     const s0 = newGame(3, zoneSeed(3, 'town'));
     // (At a zone's entry level: its easiest camps, every zone; the other continents' is the level cap, where every camp is yours.)
-    for (const k of ZONES.filter(k => hasQuests(k) && ZONE_LEVEL[k] < 60)) {
+    for (const k of ZONES.filter(k => hasQuests(k) && questsFor(k, 'alliance') && ZONE_LEVEL[k] < 60)) {
       const sd = zoneSeed(s0.townSeed, k), qs = zoneQuests(s0, k, sd), s = structuredClone(s0);
       Object.assign(s, { questZone: k, zoneQuests: [], givers: [], quests: 5, level: ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] });
       for (let n = 0; n < 3; n++) { const id = freshQuest(s, k)!; s.zoneQuests!.push(id); expect(questTier(qs.find(q => q.id === id)!, sd), `${k} ${id}`).toBe(0); }

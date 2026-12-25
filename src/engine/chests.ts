@@ -5,8 +5,9 @@
 // roads and the settlement, kept well apart. Which of them has a chest just now is the character's (State.chests).
 import { rand } from './rng';
 import { CHEST } from './tuning';
+import { inTown } from './town';
 import type { Vec } from './types';
-import { CELL, nearRoad, obstaclesNear, zone } from './world';
+import { CELL, nearRoad, obstaclesNear, townsIn, zone } from './world';
 
 const memo = new Map<number, Vec[]>(); // (by the zone's seed: its scenery, which they keep clear of, is the character's)
 
@@ -17,12 +18,12 @@ export function chestSpots(seed: number): Vec[] {
   const z = zone(seed), cave = z.dungeons[0], out: Vec[] = [];
   if (z.kind === 'town' || !cave) { memo.set(seed, out); return out; }
   const key = (p: Vec) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
-  const t = z.town, lair = Object.values(z.lairs)[0];
+  const towns = townsIn(z), lair = Object.values(z.lairs)[0];
   const ok = (p: Vec) => {
     const k = key(p);
     if (!cave.open.has(k) || cave.lava.has(k) || cave.water.has(k) || cave.built.has(k) || z.siteClear?.has(k)) return false;
     if (nearRoad(cave.road, p)) return false;
-    if (t && Math.abs(p.x - t.x) < t.wide / 2 + 14 && Math.abs(p.z - t.z) < t.deep / 2 + 14) return false;
+    if (towns.some(t => inTown(t, p, 14))) return false;
     if ((z.marks ?? []).some(m => Math.hypot(m.x - p.x, m.z - p.z) < m.r + 4)) return false;
     if (lair && Math.hypot(lair.x - p.x, lair.z - p.z) < 16) return false;
     // (Room round it: nothing solid within reach, and every cell round it open, so it stands clear and can be walked up to.)
@@ -38,7 +39,7 @@ export function chestSpots(seed: number): Vec[] {
     if (ok(p)) { near.push(p); break; }
   }
   // As far apart as they'll go: each next the one furthest from those chosen (the first the one furthest from the settlement).
-  const from = t ? { x: t.x, z: t.z } : z.start;
+  const from = z.town ? { x: z.town.x, z: z.town.z } : z.start;
   const gap = (p: Vec) => Math.min(...(out.length ? out : [from]).map(o => Math.hypot(o.x - p.x, o.z - p.z)));
   while (out.length < CHEST.spots && near.length) {
     near.sort((a, b) => gap(b) - gap(a));

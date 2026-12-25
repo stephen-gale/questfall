@@ -1,61 +1,85 @@
-// The zones as a Blood Pact character finds them (Steve 2026-12-24: "Playing as the Horde"): the same ground, mobs, roads and
-// chests, but he lands at the Blood Pact's own town there, where WoW's Horde has it (Hammerfell, Tarrens Mill, Grom'gol...),
-// and the Commonwealth's town is one more place on the map, as his is to them. The ten zones whose town was the Horde's
-// already (Razor Hills, the Crossroad...) are the same for both, and so are the neutral towns, but for whose beast flies you
-// (`PACT_FLIERS`, peoples.ts). In the Commonwealth's own country, where WoW's Horde has no town, he has a scouts' camp and no quests.
+// The zones as each side finds them (Steve 2026-12-24: "Playing as the Horde"; 2026-12-25: "Areas where there is the rival faction,
+// e.g. as a horde there should be astrannar in ashenvale - include the settlement / landmark and have the mobs be the relevant
+// race(s)"): the same ground, wild mobs and chests, but each lands at his own side's town there, where WoW has it (Hammerfell,
+// Tarrens Mill, Grom'gol...; the Commonwealth's Northwatch, Thalanaar, Feathermoon...), and the other side's town stands where
+// it does in WoW, whole, held against him by its own people (`rival`), as do its smaller places (`posts`: posts.ts, garrison.ts).
+// The neutral towns are the same for both, but for whose beast flies you (`PACT_FLIERS`, peoples.ts). In the Commonwealth's own
+// country, where WoW's Horde has no town, a Blood Pact character has a scouts' camp and no quests.
 import type { MarkKind } from '../landmarks';
 import type { Faction } from '../sides';
 import { SETTLEMENT } from '../town';
+import { postsIn } from './posts';
 import type { ZoneMap } from './types';
 import { MAPS, type ZoneId } from './zones';
 
-interface PactTown {
-  /** Which of the zone's named places it stands on (a camp or hold that's his), or its middle, in the map's cells, if WoW's stood elsewhere. */
+interface Landing {
+  /** Which of the zone's named places it stands on (a camp or hold that's theirs), or its middle, in the map's cells, if WoW's stood elsewhere. */
   at: string | [number, number];
   /** Its name, where it isn't the place's. */
   sett?: string;
-  /** What stands where the Commonwealth's town was. */
-  was: MarkKind | '';
-  /** No town of his in WoW: a scouts' camp in the Commonwealth's country, which no quests are given for. */
+  /** A neutral town's: the landmark standing for it, for those who land elsewhere. */
+  was?: MarkKind;
+  /** No town of theirs in WoW: a scouts' camp in the other side's country, and no quests for them there (Steve 2026-12-25: both sides). */
   scouts?: true;
 }
-export const PACT_TOWNS: Partial<Record<ZoneId, PactTown>> = {
-  hillsbrad: { at: 'Tarrens Mill', was: 'homestead' }, arathi: { at: 'Hammerfell', was: 'tower' }, alterac: { at: [106, 92], sett: 'Frostwolf Camp', was: 'watchpost' },
-  hinterlands: { at: [140, 112], sett: 'Revantusk Hamlet', was: 'tower' }, plague: { at: 'The West Bulwark', was: 'watchpost' }, peaks: { at: [110, 30], sett: 'Flame Crests', was: 'watchpost' },
-  moonwood: { at: [130, 78], sett: 'Splintertree Camp', was: 'sentineltower' }, desolace: { at: 'Shadowprey Hamlet', was: 'sentineltower' }, dustwallow: { at: 'Brackenwall Hamlet', was: 'tower' },
-  cove: { at: 'Valormoq', was: 'sentineltower' }, felwood: { at: [48, 96], sett: 'Bloodvenom Camp', was: 'moonwell' }, jungle: { at: "Grom'gol Camp", was: 'piratelanding' },
-  borean: { at: 'Warsong Fortress', was: 'seafort' }, howlingfjord: { at: 'Vengeance Landings', was: 'seafort' }, dragonblight: { at: "Agmar's Hammers", was: 'tower' }, grizzly: { at: 'Conquest Holds', was: 'loglodge' }, wintergrasp: { at: 'Horde Landings', sett: 'Blood Pact Landing', was: 'watchpost' },
-  hellfire: { at: 'Thrallmarr', was: 'tower' }, zangarmarsh: { at: "Zabra'jinn", was: 'elftower' }, terokkar: { at: 'Stonebreaker Holds', was: 'elftower' }, nagrand: { at: 'Garadarr', was: 'draeneitemple' },
-  bladesedge: { at: 'Thunderlord Strongholds', was: 'sentineltower' }, shadowmoon: { at: 'Shadowmoon Hamlet', was: 'dwarfgate' },
-  plains: { at: "Jerrod's Landing", was: 'homestead', scouts: true }, westfall: { at: 'The Dust Plain', was: 'tower', scouts: true }, redridge: { at: 'Three Corner', was: 'homestead', scouts: true }, haunted: { at: 'The Hushed Banks', was: 'homestead', scouts: true },
-  dunmorogh: { at: 'Misty Pine Refuges', was: 'cabin', scouts: true }, lochmodan: { at: 'Grizzlepaw Ridges', was: 'cabin', scouts: true }, wetlands: { at: 'Direforge Hills', was: 'lighthouse', scouts: true }, teldrassil: { at: [108, 49], sett: 'The Cleft', was: 'sentineltower', scouts: true },
-  darkshore: { at: 'The Long Wash', was: 'sentineltower', scouts: true }, deadwind: { at: "Ariden's Camp", was: 'watchpost', scouts: true }, blastedlands: { at: 'Garrison Armouries', was: 'tower', scouts: true },
+export const PACT_TOWNS: Partial<Record<ZoneId, Landing>> = {
+  hillsbrad: { at: 'Tarrens Mill' }, arathi: { at: 'Hammerfell' }, alterac: { at: [106, 92], sett: 'Frostwolf Camp' },
+  hinterlands: { at: [140, 112], sett: 'Revantusk Hamlet' }, plague: { at: 'The West Bulwark' }, peaks: { at: [110, 30], sett: 'Flame Crests' },
+  moonwood: { at: [130, 78], sett: 'Splintertree Camp' }, desolace: { at: 'Shadowprey Hamlet' }, dustwallow: { at: 'Brackenwall Hamlet' },
+  cove: { at: 'Valormoq' }, felwood: { at: [48, 96], sett: 'Bloodvenom Camp', was: 'moonwell' }, jungle: { at: "Grom'gol Camp", was: 'piratelanding' },
+  borean: { at: 'Warsong Fortress' }, howlingfjord: { at: 'Vengeance Landings' }, dragonblight: { at: "Agmar's Hammers" }, grizzly: { at: 'Conquest Holds' }, wintergrasp: { at: 'Horde Landings', sett: 'Blood Pact Landing' },
+  hellfire: { at: 'Thrallmarr' }, zangarmarsh: { at: "Zabra'jinn", was: 'elftower' }, terokkar: { at: 'Stonebreaker Holds' }, nagrand: { at: 'Garadarr' },
+  bladesedge: { at: 'Thunderlord Strongholds' }, shadowmoon: { at: 'Shadowmoon Hamlet' },
+  plains: { at: "Jerrod's Landing", scouts: true }, westfall: { at: 'The Dust Plain', scouts: true }, redridge: { at: 'Three Corner', scouts: true }, haunted: { at: 'The Hushed Banks', scouts: true },
+  dunmorogh: { at: 'Misty Pine Refuges', scouts: true }, lochmodan: { at: 'Grizzlepaw Ridges', scouts: true }, wetlands: { at: 'Direforge Hills', scouts: true }, teldrassil: { at: [108, 49], sett: 'The Cleft', scouts: true },
+  darkshore: { at: 'The Long Wash', scouts: true }, deadwind: { at: "Ariden's Camp", scouts: true }, blastedlands: { at: 'Garrison Armouries', scouts: true },
 };
+
+/** And where a Commonwealth character lands in the ten zones whose own town is the Blood Pact's: the Commonwealth's fort or camp there in WoW
+ *  (`scouts`: it has no town there, only a fort or a dig at most). */
+export const CAMPS: Partial<Record<ZoneId, Landing>> = {
+  durotar: { at: 'Tiragarde Fort', scouts: true }, barrens: { at: 'Northwatch Fort', scouts: true }, mulgore: { at: "Bael'dun Dig", scouts: true }, canyons: { at: 'Stonetalon Summit' }, badlands: { at: "Hammertoe's Dig", scouts: true }, swamp: { at: 'The Harbourage' },
+  silverpine: { at: 'Ambermills', scouts: true }, tirisfal: { at: 'Nightmare Vales', scouts: true }, thousandneedles: { at: [14, 66], sett: 'Thalanar' }, forest: { at: 'The Forgotten Coasts', sett: 'Feathermoon Hold' },
+};
+/** The Blood Pact's towns that are a landmark of their own: that stands, held as its posts are, not a town of huts in its place. */
+const HOLDS = new Set<ZoneId>(['arathi', 'dragonblight', 'borean', 'wintergrasp', 'hellfire', 'nagrand', 'terokkar', 'bladesedge', 'shadowmoon']);
+/** The other side's town in a zone, for a character of `side`: where it stands, and its name. */
+export function rivalTown(k: ZoneId, side: Faction): { at: [number, number]; name: string } | undefined {
+  const own = MAPS[k], theirs = PACT_TOWNS[k], camp = CAMPS[k];
+  if (side === 'horde' ? theirs && !theirs.was : camp) return { at: own.settle, name: own.sett };
+  if (side === 'horde' && camp?.sett) { const m = own.marks.find(m => m[0] === camp.at); return { at: m ? [m[2], m[3]] : camp.at as [number, number], name: camp.sett }; } // (a town of its own, not a landmark that stands already)
+  if (side === 'horde' || !theirs || theirs.scouts || HOLDS.has(k)) return undefined;
+  const at = typeof theirs.at === 'string' ? own.marks.find(m => m[0] === theirs.at)! : undefined;
+  return { at: at ? [at[2], at[3]] : theirs.at as [number, number], name: theirs.sett ?? theirs.at as string };
+}
 
 /** How far mobs' spots and chests stand from a town's middle, in cells: its yard and two more. */
 const WIDE = SETTLEMENT.wide / 8 + 2.5, DEEP = SETTLEMENT.deep / 8 + 2.5;
-const made = new Map<ZoneId, ZoneMap>();
+const made = new Map<string, ZoneMap>();
 /** A zone's map, as a side finds it. */
 export function mapFor(k: ZoneId, side: Faction): ZoneMap {
-  const own = MAPS[k], town = side === 'horde' ? PACT_TOWNS[k] : undefined;
-  if (!town) return own;
-  const hit = made.get(k); if (hit) return hit;
-  const stood = typeof town.at === 'string' ? own.marks.find(m => m[0] === town.at) : undefined;
-  const settle: [number, number] = stood ? [stood[2], stood[3]] : (town.at as [number, number]);
-  // (Whatever stood in the new town's yard goes straight out to its edge.)
-  const out = ([x, y]: [number, number]): [number, number] => {
-    const dx = x + 0.5 - settle[0], dy = y + 0.5 - settle[1], f = Math.max(Math.abs(dx) / WIDE, Math.abs(dy) / DEEP);
+  const own = MAPS[k], town = (side === 'horde' ? PACT_TOWNS : CAMPS)[k], rival = rivalTown(k, side), posts = postsIn(k, side);
+  if (!town && !rival && !posts.length) return own;
+  const id = `${side}:${k}`, hit = made.get(id); if (hit) return hit;
+  const stood = town && typeof town.at === 'string' ? own.marks.find(m => m[0] === town.at) : undefined;
+  const settle: [number, number] = !town ? own.settle : stood ? [stood[2], stood[3]] : (town.at as [number, number]);
+  // (Whatever stood in a town's yard goes straight out to its edge.)
+  const out = (from: [number, number]) => ([x, y]: [number, number]): [number, number] => {
+    const dx = x + 0.5 - from[0], dy = y + 0.5 - from[1], f = Math.max(Math.abs(dx) / WIDE, Math.abs(dy) / DEEP);
     if (f >= 1) return [x, y];
     const g = 1 / Math.max(f, 0.05), at = (mid: number, d: number, n: number) => Math.max(2, Math.min(n - 3, Math.floor(mid + (f < 0.05 ? DEEP : d * g))));
-    return [at(settle[0], dx, own.w), at(settle[1], dy, own.h)];
+    return [at(from[0], dx, own.w), at(from[1], dy, own.h)];
   };
-  const map: ZoneMap = {
-    ...own, sett: town.sett ?? (town.at as string), settle,
-    marks: [...own.marks.filter(m => m !== stood && m[0] !== town.sett), [own.sett, town.was, own.settle[0], own.settle[1]]],
-    pockets: own.pockets.map(([mob, tier, lone, homes]) => [mob, tier, lone, homes.map(out)]), chests: own.chests.map(out),
-  };
-  made.set(k, map);
+  const clear = (p: [number, number]) => { for (const c of [...(town ? [settle] : []), ...(rival ? [rival.at] : [])]) p = out(c)(p); return p; };
+  // (A hold of theirs goes by the name they give it: Wintergrasp's landing.)
+  const theirs = side === 'alliance' && !rival ? PACT_TOWNS[k] : undefined, called = (n: string) => (theirs?.sett && !theirs.was && n === theirs.at ? theirs.sett : n);
+  const marks: ZoneMap['marks'] = own.marks.filter(m => m !== stood && m[0] !== town?.sett && m[0] !== rival?.name && !(rival && m[2] === rival.at[0] && m[3] === rival.at[1])).map(([n, ...m]) => [called(n), ...m]);
+  if (rival) marks.push([rival.name, '', ...rival.at]); // (its name for the map: the town itself is laid out as his own is)
+  else if (town) marks.push([own.sett, town.was!, ...own.settle]);
+  const map: ZoneMap = { ...own, sett: town ? town.sett ?? (town.at as string) : own.sett, settle, marks, ...(rival ? { rival } : {}), ...(posts.length ? { posts: posts.map(p => ({ ...p, at: called(p.at) })) } : {}),
+    pockets: own.pockets.map(([mob, tier, lone, homes]) => [mob, tier, lone, homes.map(clear)]), chests: own.chests.map(clear) };
+  made.set(id, map);
   return map;
 }
-/** Whether a side is given quests for a zone: the Blood Pact isn't, in the Commonwealth's own country. */
-export const questsFor = (k: string, side: Faction) => side === 'alliance' || !PACT_TOWNS[k as ZoneId]?.scouts;
+/** Whether a side is given quests for a zone: neither is where only the other has a town (Steve 2026-12-25: as WoW, both ways). */
+export const questsFor = (k: string, side: Faction) => !(side === 'horde' ? PACT_TOWNS : CAMPS)[k as ZoneId]?.scouts;
