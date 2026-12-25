@@ -21,7 +21,7 @@ export const MOUNT_LOOK: Record<MountId, MountLook> = {
   brownhorse: horse('mount_horse'), chestnutmare: horse('mount_horse_chestnut'), blackstallion: horse('mount_horse_black'), palomino: horse('mount_horse_palomino'), pinto: horse('mount_horse_pinto'), whitestallion: horse('mount_horse_white'),
   swiftbrownsteed: L('mount_horse', 0x3c6272, 0xb08a5a, { leather: 0x9a5c30, metal: 0x685c56, gem: 0xe05aff }), swiftpalomino: L('mount_horse_palomino', 0x8a3030, GOLD, { metal: 0x6e6a64, gem: 0x5ac8ff }), swiftwhitesteed: L('mount_horse_white', 0x2c4a96, GOLD, { leather: TAN, metal: 0x626e80, gem: 0x6ab4ff }),
   whiteram: ram('mount_ram'), greyram: ram('mount_ram_grey'), brownram: ram('mount_ram_brown'), blackram: ram('mount_ram_black'), frostram: ram('mount_ram_frost'),
-  swiftwhiteram: L('mount_ram', 0x1c5a48, GOLD, { metal: GOLD, gem: 0x7aff5a, fleece: 0xc8b490 }), swiftgreyram: L('mount_ram_grey', 0x4a3440, 0xc0a070, { leather: DUN, metal: GOLD, gem: 0x5ae0ff, fleece: 0xb8a488 }), swiftbrownram: L('mount_ram_brown', 0x7a1c58, 0xd0ac6c, { leather: DUN, metal: GOLD, gem: 0xff7ad8, fleece: 0xd8c4a0 }),
+  swiftwhiteram: L('mount_ram_storm', 0x1c5a48, GOLD, { metal: GOLD, gem: 0x7aff5a, fleece: 0xc8b490 }), swiftgreyram: L('mount_ram_dun', 0x4a3440, 0xc0a070, { leather: DUN, metal: GOLD, gem: 0x5ae0ff, fleece: 0xb8a488 }), swiftbrownram: L('mount_ram_brown', 0x7a1c58, 0xd0ac6c, { leather: DUN, metal: GOLD, gem: 0xff7ad8, fleece: 0xd8c4a0 }),
   nightsabre: sabre('mount_sabre_night'), spottedfrostsabre: sabre('mount_sabre_spotted'), stripedfrostsabre: sabre('mount_sabre_frost'), bengaltiger: sabre('mount_sabre'),
   swiftfrostsabre: L('mount_sabre_snow', 0x7a2030, 0xb4bcc0, { metal: 0x84928e, gem: 0x3aff4a }), swiftmistsabre: L('mount_sabre_mist', 0x6a3a34, 0x8c98a8, { leather: DUN, metal: 0x6c7c92, gem: 0x3ab0ff }), swiftstormsabre: L('mount_sabre_storm', 0x7c3a4e, GOLD, { metal: 0x98a07c, gem: 0x3aa8ff }),
   redstrider: strider('mount_strider'), bluestrider: strider('mount_strider_blue'), greenstrider: strider('mount_strider_green'), barestrider: strider('mount_strider_bare'),
@@ -49,9 +49,9 @@ export const MOUNT_LOOK: Record<MountId, MountLook> = {
 interface Kind { at: [number, number, number]; high: number; idle?: string; run: string; pace: number; astride: number; foot: 'hoof' | 'paw' | 'cog'; shadow: number }
 export const KINDS: Record<MountKind, Kind> = {
   horse: { at: [0, 3.45, 0.223], high: 1.5, run: 'Gallop', pace: 1, astride: 1.15, foot: 'hoof', shadow: 1.5 },
-  ram: { at: [0, 4.048, 0.21], high: 1.4, run: 'Gallop', pace: 1.1, astride: 1.15, foot: 'hoof', shadow: 1.5 },
-  sabre: { at: [0, 1.897, 0.078], high: 1.35, run: 'Gallop', pace: 1.05, astride: 1.15, foot: 'paw', shadow: 1.5 },
-  wolf: { at: [0, 2.19, 0.04], high: 1.4, run: 'Gallop', pace: 1.05, astride: 1.15, foot: 'paw', shadow: 1.5 },
+  ram: { at: [0, 3.564, -0.193], high: 1.4, run: 'Gallop', pace: 1.1, astride: 1.15, foot: 'hoof', shadow: 1.5 },
+  sabre: { at: [0, 1.888, -0.112], high: 1.3, run: 'Gallop', pace: 1.05, astride: 1.15, foot: 'paw', shadow: 1.5 },
+  wolf: { at: [0, 2.333, -0.164], high: 1.4, run: 'Gallop', pace: 1.05, astride: 1.15, foot: 'paw', shadow: 1.5 },
   raptor: { at: [0, 1.194, 0.288], high: 1.55, run: 'Run', pace: 1.1, astride: 1.15, foot: 'paw', shadow: 1.4 },
   strider: { at: [0, 1.791, -0.058], high: 1.6, run: 'Run', pace: 1.1, astride: 1.15, foot: 'cog', shadow: 1.3 },
   charger: { at: [0, 3.45, 0.223], high: 1.55, run: 'Gallop', pace: 1, astride: 1.15, foot: 'hoof', shadow: 1.5 },
