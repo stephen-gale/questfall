@@ -10,7 +10,7 @@ import { rand } from './rng';
 import { sideOfRace, type Faction } from './sides';
 
 /** Both sides' peoples (ids as src/ui/races.ts's): the ones you meet are the other side's to you. */
-export const RIVAL_RACES = ['orc', 'troll', 'tauren', 'deathless', 'human', 'dwarf', 'nightelf', 'gnome'] as const;
+export const RIVAL_RACES = ['orc', 'troll', 'tauren', 'deathless', 'human', 'dwarf', 'nightelf', 'gnome', 'draenei'] as const;
 export type RivalRace = (typeof RIVAL_RACES)[number];
 export type RivalType = 'rivalwarrior' | 'rivalhunter' | 'rivalrogue' | 'rivalmage' | 'rivalpriest' | 'rivalwarlock' | 'rivalshaman' | 'rivaldruid';
 /** One of them: his class (whose gear he wears), people, name, and rank (0: none yet; RIVAL_RANKS). `seed`: his gear's. */
@@ -62,10 +62,10 @@ export const RIVALS: Record<RivalType, RivalClass> = {
       { kind: 'nova', name: 'Swipe', look: 'blood', every: 8, time: 1, radius: 3.4, hit: 1.3 },
       { kind: 'heal', name: 'Frenzied Regeneration', look: 'blood', every: 16, time: 2.4, below: 0.4, share: 0.13 }] },
 };
-/** Which of the Commonwealth's peoples each class may be, met by a Blood Pact character (as WoW's; its Shamans dwarves, Steve 2026-12-23). */
+/** Which of the Commonwealth's peoples each class may be, met by a Blood Pact character (as WoW's; its Shamans draenei, not dwarves, Steve 2026-12-25). */
 const COMMONWEALTH: Record<RivalType, RivalRace[]> = {
   rivalwarrior: ['human', 'dwarf', 'nightelf', 'gnome'], rivalhunter: ['dwarf', 'nightelf'], rivalrogue: ['human', 'dwarf', 'nightelf', 'gnome'], rivalmage: ['human', 'gnome'],
-  rivalpriest: ['human', 'dwarf', 'nightelf'], rivalwarlock: ['human', 'gnome'], rivalshaman: ['dwarf'], rivaldruid: ['nightelf'],
+  rivalpriest: ['human', 'dwarf', 'nightelf'], rivalwarlock: ['human', 'gnome'], rivalshaman: ['draenei'], rivaldruid: ['nightelf'],
 };
 /** Who may be one of a class, met by a character on `side`. */
 export const foesOf = (t: RivalType, side: Faction): RivalRace[] => (side === 'horde' ? COMMONWEALTH[t] : RIVALS[t].races);
@@ -92,6 +92,7 @@ const NAMES: Record<RivalRace, string> = {
   dwarf: 'Brunhilda Thorgrum Dagna Magnir Barleybeard Alehammer Hildrun Kegstand Durgrim Stoutlad Ironmug Helgrid Bromgar Rockbiter Gimblin Muradon Beardlock Anvilina Thrainn Coalbeard',
   nightelf: 'Sylvaris Elunara Thalorin Moonpaw Kaelith Starwhisper Lunessa Fandris Shadeleaf Aeloria Illidude Nightfern Velaria Dorandel Leafblower Mirethas Ashalaen Silverglade Treehugz Wispette',
   gnome: 'Fizzbolt Tinkerella Cogsworthy Punchline Sprocketeer Wizzlebang Nibblet Gearloose Anklebiter Millie Boltwick Shortfuse Pipkin Tiddles Smolrage Gizmina Copperknob Bitsy Overclock Kneecapper',
+  draenei: 'Vaalun Irideska Khazriel Nuulora Tolaan Hoofington Azurene Maladren Velouria Exodude Ruulani Tailspin Jorvaan Shaluu Crystalle Boraan Naarly Oruuna Phaelix Spacegoat',
 };
 
 /** Honourable Kills, and the rank they bring (Classic's names, and as many of them): each side's its own. A rank is yours for good: no decay. */
