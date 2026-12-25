@@ -26,13 +26,13 @@ ALL = box(-HX, -HY, HX, HY); R = random.Random(7)
 NV = lambda *c: [P(x, None, 0.9, 0.22) for x in c]
 STYLES = {
     'ironforge': dict(h=[1.5, 3.0, 4.6, 6.4], inset=[0, 0.1, 0.2, 0.32], face=NV('#7c604c', '#8c6c54', '#6e5444', '#947460'), joint='#3a2c24', top='#231b18', lip='#6a5a50', post='dwarf', every=7.5, block=2.0),
-    'undercity': dict(h=[1.4, 2.9, 4.5, 6.2], inset=[0, 0.12, 0.24, 0.4], face=NV('#6a7062', '#5c6256', '#787c6c', '#50584e'), joint='#262a26', top='#171a18', lip='#4c5248', post='scourge', every=8, block=1.6),
+    'undercity': dict(h=[1.4, 2.9, 4.5, 6.2], inset=[0, 0.12, 0.24, 0.4], face=NV('#5a5c70', '#4e5064', '#66687c', '#46485a'), joint='#22222c', top='#16161e', lip='#444656', post='scourge', every=8, block=1.6),
     'exodar': dict(h=[1.3, 2.9, 4.7, 6.4], inset=[0, 0.05, 0.35, 0.95], face=NV('#5e5274', '#6e6086', '#524866', '#786a90'), joint='#2a2240', top='#1c1628', lip='#6e5c4c', post='naaru', every=8, block=3.2),
     'silvermoon': dict(h=[1.2, 2.5, 3.9, 5.2], inset=[0, 0.05, 0.1, 0.16], face=NV('#cdb490', '#c0a680', '#d8c2a0', '#b49a78'), joint='#8c7458', top='#8a6a34', lip='#6e2420', post='sunfury', every=8.5, block=2.4, trees='gold'),
     'shattrath': dict(h=[1.3, 2.7, 4.2, 5.6], inset=[0, 0.2, 0.45, 0.8], face=NV('#8a7a5c', '#7a6c52', '#988868', '#6c614c'), joint='#3e3a2e', top='#4a5a44', lip='#6e664e', post='draenei', every=9, block=2.4, trees='olemba'),
     'darnassus': dict(h=[0.7, 1.8, 3.2], inset=[0, 1.0, 2.4], face=[V('#8a94a0', None, 0.85), V('#3c5238', None, 0.8, 0.35), V('#34482e', None, 0.8, 0.35)], joint='#4c5660', top='#2e4a34', lip='#a4aeb8', post='lamp', every=99, block=1.7, trees='teldrassil', rough=0.5),
     'dalaran': dict(drop=34, face=NV('#a48c9c', '#947c90', '#b49cac'), joint='#5c4c60', lip='#c8b4bc', rock='#7a7086', rock2='#625a72'),
-    'thunderbluff': dict(drop=26, face=NV('#a8683c', '#b87a48', '#985a34'), joint='#5c3420', lip='#8a5a34', rock='#b0703e', rock2='#8c5230'),
+    'thunderbluff': dict(drop=26, face=NV('#80664c', '#8e7458', '#725a42'), joint='#4c3828', lip='#6c543c', rock='#8a6c50', rock2='#785c44'),
 }
 S = STYLES[PLAN['style']]
 TILES = {}
@@ -58,6 +58,7 @@ def tris(g, z, G=4, paint=None, wave=0.0):
         for j in range(math.floor(y0 / G), math.ceil(y1 / G)):
             for q in polys(box(i * G, j * G, (i + 1) * G, (j + 1) * G).intersection(g), 0.01):
                 for t in shapely.constrained_delaunay_triangles(q).geoms:
+                    if not q.buffer(0.01).contains(t.centroid) or (z > 0.2 and OPEN.contains(t.centroid)): continue # (it can bridge a gap)
                     v = [(x, y, z + wave * noise.noise((x * 0.4, y * 0.4, z))) for x, y in list(t.exterior.coords)[:3]]; put((i + 0.5) * G, (j + 0.5) * G, paint, [v if shapely.is_ccw(t.exterior) else v[::-1]])
 JOINT, LIP = P(S['joint'], None, 0.95, 0.1), P(S['lip'], None, 0.9, 0.2)
 def course(ring, z0, z1, paints, step, off=0, proud=0.09, back=0.0, lip=False):
@@ -146,7 +147,7 @@ def walls():
     return trees
 def pools():
     if POOLS.is_empty: return
-    w = POOLS.difference(OPEN); paint = SLIME if CITY == 'undercity' else LAKE; tris(w.buffer(0.3).difference(OPEN.buffer(-0.2)), 0.05, 3, paint)
+    w = POOLS.difference(OPEN); paint = SLIME if CITY == 'undercity' else LAKE; tris(w.buffer(0.3).difference(OPEN.buffer(0.12)), 0.05, 3, paint)
     for c in rings(w): kerb(c[::-1], 0.34, 0.45)
 def drop():
     D = S['drop']; RK, RK2 = Paint(S['rock'], dark=0.95, blotch=0.35, var=S['rock2']), Paint(S['rock2'], dark=0.95, blotch=0.35, var=S['rock'])
@@ -174,6 +175,7 @@ def drop():
             for i in range(n):
                 x, y = c[i]; o = Vector((c[(i + 1) % n][1] - y, x - c[(i + 1) % n][0]))
                 if o.y > 0.3 * o.length: continue
+                put(x, y, JOINT, [[pt(i, z1, grow - 0.5), pt(i + 1, z1, grow - 0.5), pt(i + 1, z, -0.45), pt(i, z, -0.45)]])
                 h = (z + z1) / 2; put(x, y, RK if (k + int(4 * noise.noise((x * 0.1, y * 0.1, k)))) % 2 else RK2, [[pt(i, h, grow * 0.6 + 0.15), pt(i + 1, h, grow * 0.6 + 0.15), pt(i + 1, z, 0), pt(i, z, 0)], [pt(i, z1, grow), pt(i + 1, z1, grow), pt(i + 1, h, grow * 0.6 + 0.15), pt(i, h, grow * 0.6 + 0.15)]])
         g, z, k = nxt, z1, k + 1
     ROPE, WOOD = V('#a88c5c', '#c0a470'), [V('#8a6440', '#a07a50'), V('#765434', '#8c6844')]

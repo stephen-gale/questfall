@@ -9,6 +9,7 @@ import { cutFloor, hallBits } from './halls';
 import { shadePool, shadesOf } from './shade';
 import { lampOf, type Lamp } from './light';
 import { inTown, SIDE_OUT, type Town } from '../engine/town';
+import { pactModel } from '../engine/pactTowns';
 import { repainted, SETTLE_PAINT, type Paint, type SettleStyle } from '../engine/settlements';
 import type { Vec } from '../engine/types';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
@@ -279,6 +280,8 @@ const bare = (kind: string) => (kind.startsWith(TALL) ? kind.slice(TALL.length) 
 function aliasOf(kind: string): ((typeof ALIAS)[string] & { lift?: boolean; style?: SettleStyle }) | undefined {
   const own = repainted(kind);
   if (own) return own;
+  const pact = pactModel(kind);
+  if (pact) return { file: pact };
   const cut = kind.indexOf('~');
   if (!kind.startsWith(TALL) && cut < 0) { const own = ALIAS[kind], file = own ? kind : capitalModel(kind); return own ?? (file === kind ? undefined : { file }); } // (a capital's hall: its own model)
   const b = bare(cut < 0 ? kind : kind.slice(0, cut)), base = ALIAS[b] ?? { file: b }, t = cut < 0 ? undefined : TINTS[kind.slice(cut + 1)];

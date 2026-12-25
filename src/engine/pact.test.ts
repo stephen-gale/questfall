@@ -1,3 +1,4 @@
+import { PACT_KITS, pactModel, SHARED_KITS, YARD } from './pactTowns';
 import { describe, expect, it } from 'vitest';
 import { hasQuests, MAPS, type ZoneId } from './maps';
 import { mapFor, PACT_TOWNS, questsFor } from './maps/pact';
@@ -54,6 +55,18 @@ describe("the Blood Pact's towns", () => {
       expect(['wyvern', 'bat'], k).toContain(t.flight.beast); expect(t.pieces.some(p => p.kind.startsWith('t_market_')), k).toBe(true); expect(t.gates.length, k).toBeGreaterThan(0);
       for (const f of t.folk) expect(f.kind, k).toMatch(/_(orc|troll|tauren|deathless)$/);
       expect(z.camps.every(c => Math.abs(c.x - t.x) > t.wide / 2 || Math.abs(c.z - t.z) > t.deep / 2), k).toBe(true);
+    }
+  });
+  it('are built of their own people\'s buildings (docs/horde-towns.md), every one standing and every one a model', () => {
+    const models = import.meta.glob('../../public/models/props/lm_*.glb');
+    for (const [k, kit] of Object.entries({ ...SHARED_KITS, ...PACT_KITS })) {
+      const p = at(k as WildKind).town!.pieces, count = (kind: string) => p.filter(q => q.kind === kind).length;
+      const built = [...kit.halls, ...kit.homes];
+      for (const id of built) expect(count(`t_home_pt${id}`), `${k} ${id}`).toBe(built.filter(x => x === id).length);
+      for (const w of kit.watch ?? []) expect(count(`t_watch_pt${w}`), `${k} ${w}`).toBeGreaterThan(0);
+      for (const [kind] of [kit.heart, ...(kit.about ?? [])]) expect(count(kind), `${k} ${kind}`).toBeGreaterThan(0);
+      expect(p.filter(q => q.kind.slice(6) in YARD).length, `${k}: things about its yards`).toBeGreaterThanOrEqual(10);
+      for (const q of p) { const m = pactModel(q.kind) ?? (q.kind.startsWith('lm_pt_') ? q.kind : ''); if (m) expect(`../../public/models/props/${m}.glb` in models, m).toBe(true); }
     }
   });
   it("gives quests in every zone but the Commonwealth's own country, and a new character's three in his", () => {

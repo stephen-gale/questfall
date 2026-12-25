@@ -14,20 +14,20 @@ sunk in the middle.
 | Ours (`lm_org_*`) | Pictures | What it shows | Verdict |
 |---|---|---|---|
 | `skytower` (the bank, the flight master on it) | `Valley_of_Strength`, `Orgrimmar_Valley_of_Strength`, `Durotar_zeppelintower` | red roofs stacked up, ringed with tusks | matches |
-| `inn` | `Bank_of_Orgrimmar` | a round red-roofed hall on boulders | matches |
-| `auction` | `Orgrimmar_Auction_House` | a wide hall on boulders, signs either side of an open front | matches |
-| `hut_a`, `hut_c` | `Orgrimmar_General_Store`, `To_Tame_a_Land_Orgrimmar_streets` | a round clay hut under a spiked red roof | matches |
-| `hut_b` | `OR_Valley_of_Spirits_1` | two floors, lit windows under each roof | matches |
-| `watch` | `OR_Valley_of_Spirits_2` | a stone watch-house | matches |
+| `inn` | `Bank_of_Orgrimmar` | clay and timber walls leaning out over a ring of boulders, a low red roof | rebuilt 2026-12-25: its roof hid the walls |
+| `auction` | `Orgrimmar_Auction_House` | the same, wider, signs either side of an open front | rebuilt 2026-12-25, the same |
+| `hut_a`, `hut_c` | `Orgrimmar_General_Store`, `To_Tame_a_Land_Orgrimmar_streets` | walls that lean out as they rise, a lit storey over a lashed log, a low roof hardly past them | rebuilt 2026-12-25: its roof was too wide |
+| `hut_b` | `OR_Valley_of_Spirits_1` | two floors, great capped posts slanting out through the roofs | rebuilt 2026-12-25 |
+| `watch` | `OR_Valley_of_Spirits_2` | a tall square tower of bulging stone, four tusks upright on its roof | rebuilt 2026-12-25: it was a squat hut |
 | `brave` (Warrior) | `Hall_of_the_Brave_old`, `Hall_of_the_Brave` | a long hall under great tusks | matches |
-| `hunters` (Hunter) | `Hunters_Hall` | a low, dark, red-roofed hall under banners | matches |
+| `hunters` (Hunter) | `Hunters_Hall` | open between studded pillars, dark red hides laced over beams ending in steel arrowheads, marked hides hung between tall posts | rebuilt 2026-12-25 |
 | `grommash` (Shaman, Paladin) | `Grommash_Hold` | the warchief's hold, a stepped round roof | matches |
 | `mannoroth` | `Valley_of_Wisdom`, `Valley_of_Strength` | the demon lord's armour hung up as a trophy | ours stands on rocks, where WoW's hangs from a dead tree |
 | `lodge_mage` (Mage) | `Darkbriar_Lodge` | a troll lodge on posts, masks, thatch | matches |
 | `lodge_spirit` (Priest) | `Spirit_Lodge1`, `Spirit_Lodge3` | the same, for the spirits | matches |
 | `pool` | `Valley_of_Spirits` | a pool with stepping stones | matches |
-| `den` (Rogue) | `Shadowswift_Brotherhood`, `Cleft_Shadow` | a dark den under great tusks, lit purple | matches |
-| `enclave` (Warlock) | `Darkfire_Enclave`, `Cleft_Shadow` | the same den, a skull over the door, purple light | matches |
+| `den` (Rogue) | `Shadowswift_Brotherhood`, `Cleft_Shadow` | a gateway: a hide tower between four tusk-ended pillars, a ragged hide slung on two timbers before it | rebuilt 2026-12-25: it was a mound |
+| `enclave` (Warlock) | `Darkfire_Enclave`, `Cleft_Shadow` | the same, taller, a beast's skull and cold fire beside it | rebuilt 2026-12-25 |
 | `gate` | `Orgrimmar_Gates_Classic_2` | two towers and a spiked beam | matches |
 | `tusks` | `Valley_of_Spirits_entrance` | crossed tusks over a pass | matches |
 | `tauren` (Druid) | none of a tent in the city | an oxkin tent, as the tauren's towns have | WoW's city has no druid trainer: ours alone |

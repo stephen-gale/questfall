@@ -59,7 +59,7 @@ CITIES = {
         flight=dict(at=[-8.4, 32], face=0.3, land=[-5, 33.4], roost=dict(at=[-11.6, 32], face=0.5), beast='bat', flyer='folk_flyer_highelf'), start=[0, 34], board=[7.4, 29.4], gate=[0, 44],
         people=dict(guard=['folk_guard_highelf'], folk=['folk_man_highelf', 'folk_lady_highelf', 'folk_elder_highelf', 'folk_woman_highelf']), props=[], walks=[[(0, 34), (0, 2), (-6, -8), (-30, -15)], [(-36, 22), (-10, 23.4), (10, 23.4), (32, 23)], [(34, -14), (35, -6), (36, 12)], [(-35.6, -10), (-36, 12)], [(6, -7), (26, -15), (36, -14)]]),
     # Shattrath: the Terrace of Light, Aldor Rise to the west of it, the Scryers' Tier to the east, the Lower City below.
-    'shattrath': dict(code='sh', wide=108, deep=88, style='shattrath',
+    'shattrath': dict(code='sh', wide=108, deep=88, style='shattrath', scatter=dict(kinds=[['f_grass_1_a~moor', 1.5], ['f_grass_2_a~moor', 1.5], ['f_grass_1_a', 1.5]], n=110, trees=[['un_oak_2~moss', 1.3]], m=3),
         open=[[-4, -8, 4, -8, 17], [-40, -18, -34, -18, 12], [34, -18, 40, -18, 12], [-18, -10, -30, -16, 4], [18, -10, 30, -16, 4], [-26, 26, 26, 26, 10.5], [0, 6, 0, 24, 4.6], [-38, 22, -34, 22, 9], [34, 22, 38, 22, 9], [-39, -8, -38, 16, 4.2], [39, -8, 38, 16, 4.2], [0, 34, 0, 38, 5]],
         spots=[['lm_sh_terrace', 0, -9, S], ['t_church_sh', -37.6, -23, 0.05], ['t_sanctum_sh', 37.6, -23, -0.05], ['t_barracks_sh', -36.6, 17, 0.4], ['t_tavern_sh', 35.6, 17, -0.4], ['t_market_sh', 17.6, 20.4, -0.1], ['t_blacksmith_sh', -16.6, 20.6, 0.1], ['t_home_a_sh', -27.4, 21.6, 0.1], ['t_home_b_sh', 27.4, 22.4, -0.1], ['t_home_a_sh', -46, -14, 1.2], ['t_home_b_sh', 46, -14, -1.2], ['lm_sh_tent', -8.4, 31.6, 0.4], ['lm_sh_tent', 22, 32.4, -0.4], ['lm_sh_gatepost', -6.4, 35.4, 0.2], ['lm_sh_gatepost', 6.4, 35.4, -0.2],
                ['t_meeting_stone', 0, 25.6, S], ['t_meeting_ring', 0, 25.6, S], *[['lm_sh_crystal', x, z, a] for x, z, a in ((-14, 1.6, 0), (14, 1.6, 1), (-15.4, -17, 2), (15.4, -17, 0), (-31, -9.6, 1), (31, -9.6, 2), (-24, 33, 0), (-42.6, 26, 1), (43, 26, 2))],
@@ -82,7 +82,8 @@ CITIES = {
         bridges=[[-30.5, -14.3, -20.5, -7.8], [30.5, -16.4, 20.8, -9.8], [24.6, 15.6, 31, 19.4]],
         spots=[['lm_tb_tower', 0, -4, S], ['t_tavern_tb', -16, 2, 0.4], ['t_market_tb', 15, 1.4, -0.4], ['t_blacksmith_tb', -18, 15.4, 0.8], ['t_home_a_tb', 19, 13, -0.9], ['t_home_b_tb', -8.6, -12, 0.3], ['t_home_a_tb', 10, -11.6, -0.3], ['t_hold_tb', -39, -24, 0.1], ['t_hall_tb', -45.4, -15.4, 1.1], ['t_grove_tb', 39, -26.4, -0.05], ['t_home_b_tb', 47, -18, -1.0], ['t_barracks_tb', 41, 18.4, S], ['lm_tb_mill', -12.6, 23, 0.4], ['lm_tb_totem', 7.4, 25.6, S], ['lm_tb_totem', -7.4, 9.6, 0.3], ['lm_tb_totem', 32.6, 30, -0.3], ['lm_tb_totem', -33, -16.4, 0.4], ['lm_tb_totem', 32, -26, -0.3], ['lm_tb_bonfire', 14.6, 21, S], ['lm_tb_sign', -11.4, 5.8, 0.4], ['lm_tb_sign', 11, 5.6, -0.4],
                ['t_meeting_stone', 0, 14, S], ['t_meeting_ring', 0, 14, S]],
-        streets=way((0, 26), (0, 6)) + way((-15, 9), (0, 8), (15, 9)) + way((-20, -8), (-12, 3), (0, 8), (12, 2), (20, -9)) + way((0, 14), (23, 15)),
+        scatter=dict(kinds=[['f_grass_1_a', 1.5], ['f_grass_2_a', 1.5], ['f_grass_1_a', 1.7], ['f_grass_2_a', 1.7], ['un_stump~brown', 1.5]], n=150, trees=[['un_pine_1~pine', 1.5], ['un_pine_3~pine', 1.4], ['un_pine_5~pine', 1.5]], m=16),
+        streets=way((0, 26), (0, 6)) + way((-15, 9), (0, 8), (15, 9)) + way((-17.6, -6), (-12, 3), (0, 8), (12, 2), (18, -8)) + way((0, 14), (22, 14.4)) + way((-33.6, -16.4), (-41, -18)) + way((32.6, -17.4), (41, -19.6)) + way((33.4, 21), (41, 25)),
         flight=dict(at=[7.6, 5.6], face=-0.2, land=[5.4, 8.8], roost=dict(at=[8, 9.4], face=-0.4), beast='wyvern', flyer='folk_flyer_tauren'), start=[0, 22], board=[-7.4, 16], gate=[0, 30],
         people=dict(guard=['folk_guard_tauren'], folk=['folk_man_tauren', 'folk_woman_tauren', 'folk_elder_tauren', 'folk_goodwife_tauren']), props=['t_crate', 't_sack', 't_barrel']),
     # The Undercity: the Trade Quarter ringed by its canal, four quarters off it, the Royal Quarter at the back.
@@ -174,7 +175,7 @@ def lay(city, c):
     if grow:
         for _ in range(6000):
             x, z = round(r.uniform(-c['wide'] / 2, c['wide'] / 2), 1), round(r.uniform(-c['deep'] / 2, c['deep'] / 2), 1); d = outside(c['open'], x, z)
-            if d > -0.5 or off(x, z) < 2.6: continue
+            if d > -0.5 or off(x, z) < 2.6 or any(outside([[*b, 3]], x, z) < 0 for b in c.get('bridges', [])): continue
             trees = [g for g in green if g[5]]
             if len(trees) < grow['m'] and -3.4 < d and free(x, z, 1.7) and off(x, z) > 3.6 and all(math.hypot(x - g[1], z - g[2]) > 9 for g in trees): k, sc = r.choice(grow['trees']); green.append([k, x, z, round(r.random() * 6, 1), round(sc * r.uniform(0.85, 1.15), 2), 1]); taken.append((x, z, 0.5, 'tree'))
             elif len(green) - len(trees) < grow['n'] and free(x, z, 0.2) and (d > -3 or r.random() < 0.5): k, sc = r.choice(grow['kinds']); green.append([k, x, z, round(r.random() * 6, 1), round(sc * r.uniform(0.8, 1.2), 2), 0])

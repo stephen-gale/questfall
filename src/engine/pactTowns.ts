@@ -1,0 +1,93 @@
+// The Blood Pact's towns in the zones, each built of its own people's buildings (Steve 2026-12-25: "Do a review of horde buildings and
+// settlements. Do a census and use visual references"): the orcs' stone inns and burrows, the tauren's tepees and hide tents, the
+// trolls' thatched halls, the Deathless' slate-roofed houses, the clay halls of Outland and the iron holds of Northrend. The census,
+// town by town with the pictures: docs/horde-towns.md. The models: scripts/blender/lm_pact.py, lm_pact2.py and lm_pact3.py (`lm_pt_<id>.glb`); a town's piece is
+// `t_<home|market|wall|gate|watch|flag>_pt<id>`.
+import { PACT_SOLIDS } from './pactSolids';
+
+/** What a town is built of: ids of the models, but for `heart` and `about`, which are any piece's kind. */
+export interface Kit {
+  /** Its great buildings, the one it's known by first: along the back, facing you. */
+  halls: string[];
+  homes: string[];
+  stall: string;
+  /** What stands in the middle, and how wide it's solid (m). */
+  heart: [kind: string, r: number];
+  /** Its fence and gateway, if it has any. */
+  wall?: string; gate?: string;
+  /** Its watchtowers: the first at a corner of its fence, the rest inside. */
+  watch?: string[];
+  /** What stands either side of each way in. */
+  flag: string;
+  /** One of each about the place. */
+  about?: [kind: string, r: number][];
+  /** Its people's own things, over and over wherever the ground's barest (`YARD`). */
+  yard: string[];
+}
+/** What stands about the yards (scripts/blender/lm_pact3.py), and how wide each is solid (m). */
+export const YARD: Record<string, number> = { stores: 1.3, hidestores: 1.3, spit: 1.2, tanrack: 1.1, spears: 1, fishrack: 1.2, logpile: 1.2, bones: 0.8, headstones: 1 };
+const FIRE: Kit['heart'] = ['lm_org_bonfire', 1.4], PIT: Kit['heart'] = ['lm_firepit', 0.7];
+const pt = (id: string, r: number): [string, number] => [`lm_pt_${id}`, r];
+const ORC = { yard: ['stores', 'spit', 'spears', 'tanrack', 'logpile', 'bones', 'stores', 'spears'], stall: 'stall', heart: FIRE, flag: 'banner' }, STAKES = { wall: 'stakes', gate: 'gate' };
+const TAUREN = { yard: ['tanrack', 'hidestores', 'spit', 'logpile', 'tanrack', 'hidestores', 'spears', 'bones'], stall: 'tstall', heart: pt('drums', 2.2), flag: 'totem' }, HIDE = { wall: 'hidefence', gate: 'tgate' };
+const TROLL = { yard: ['fishrack', 'hidestores', 'spit', 'fishrack', 'logpile', 'tanrack', 'bones', 'spears'], stall: 'trolstall', heart: pt('cauldron', 1.6), flag: 'maskpost' };
+const BRILL = { yard: ['headstones', 'hidestores', 'logpile', 'headstones'], stall: 'cartstall', heart: pt('gibbet', 1.8), flag: 'dbanner' };
+const CLAY = { yard: ['tanrack', 'stores', 'spit', 'bones', 'spears', 'tanrack', 'logpile'], stall: 'stall', heart: FIRE, flag: 'banner' }, IRON = { yard: ['stores', 'spears', 'logpile', 'spit', 'stores', 'spears', 'tanrack'], stall: 'ironstall', heart: FIRE, flag: 'banner', wall: 'ironwall', gate: 'irongate' };
+/** A scouts' camp in the Commonwealth's country, where WoW's Horde has no town: tents and burrows round a fire. */
+const camp = (fence = false): Kit => ({ ...ORC, heart: PIT, halls: ['barrack'], homes: ['bivouac', 'burrow', 'bivouac', 'burrow', 'bivouac'], about: [pt('warcart', 1.8), ['mk_weaponstand', 0.5]], ...(fence && { ...STAKES, watch: ['campwatch'] }) });
+
+/** The Horde's own towns in WoW, found by both sides (settlements.ts, SETTLES). */
+export const SHARED_KITS: Record<string, Kit> = {
+  durotar: { ...ORC, ...STAKES, halls: ['inn', 'warhall'], homes: ['burrow', 'burrow', 'burrow', 'burrow'], watch: ['watch'], about: [pt('warcart', 1.8)] },
+  barrens: { ...ORC, ...STAKES, halls: ['inn', 'warhall'], homes: ['burrow', 'belltent', 'burrow', 'belltent', 'burrow'], watch: ['watch'], about: [pt('warcart', 1.8)] },
+  badlands: { ...ORC, ...STAKES, halls: ['tuskhall', 'barrack'], homes: ['burrow', 'burrow', 'bivouac', 'burrow'], watch: ['watch'], about: [pt('warcart', 1.8)] },
+  swamp: { ...ORC, ...STAKES, halls: ['boghall', 'barrack'], homes: ['burrow', 'burrow', 'burrow', 'burrow'], watch: ['watch'], about: [pt('warcart', 1.8)] },
+  mulgore: { ...TAUREN, halls: ['tepee', 'tlodge'], homes: ['roundtent', 'belltent', 'roundtent', 'belltent'], about: [pt('eagle', 1.8)] },
+  canyons: { ...TAUREN, halls: ['tlodge', 'tepee'], homes: ['roundtent', 'belltent', 'belltent', 'roundtent'], about: [pt('totem', 0.8), pt('eagle', 1.8)] },
+  thousandneedles: { ...TAUREN, heart: pt('totem', 0.8), halls: ['tepee', 'roundtent'], homes: ['belltent', 'roundtent', 'belltent', 'belltent'], about: [pt('drums', 2.2), pt('eagle', 1.8)] },
+  forest: { ...TAUREN, ...HIDE, halls: ['tlodge', 'tlodge'], homes: ['roundtent', 'belltent', 'roundtent', 'belltent'], watch: ['campwatch'], about: [pt('eagle', 1.8)] },
+  tirisfal: { ...BRILL, halls: ['brillhall', 'brillchapel'], homes: ['brillhouse', 'brillhouse', 'brillhouse', 'brillhouse'], about: [['hw_post_lantern', 0.2], pt('dbanner', 0.4)] },
+  silverpine: { ...BRILL, heart: ['hw_post_lantern', 0.3], halls: ['brillchapel', 'crypt'], homes: ['crypt', 'ridgetent', 'crypt', 'ridgetent'], about: [pt('dbanner', 0.4), pt('gibbet', 1.8)] },
+};
+/** His own where the Commonwealth has another (maps/pact.ts). */
+export const PACT_KITS: Record<string, Kit> = {
+  hillsbrad: { ...BRILL, halls: ['brillhall', 'brillhouse'], homes: ['brillhouse', 'brillhouse', 'brillhouse', 'ridgetent'], about: [pt('dbanner', 0.4)] },
+  plague: { ...BRILL, wall: 'spikebar', gate: 'bargate', heart: pt('cauldron', 1.6), halls: ['ridgetent', 'crypt'], homes: ['ridgetent', 'ridgetent', 'ridgetent', 'ridgetent'], about: [pt('gibbet', 1.8), pt('dbanner', 0.4), pt('vatwagon', 1.8)] },
+  howlingfjord: { yard: BRILL.yard, stall: 'gothstall', heart: pt('vatwagon', 2), flag: 'dbanner', wall: 'gothwall', gate: 'gothgate', halls: ['gothinn', 'gothround'], homes: ['gothround', 'gothround', 'ridgetent'], watch: ['gothtower', 'gothpost'], about: [pt('dbanner', 0.4)] },
+  arathi: { ...ORC, ...STAKES, halls: ['campinn', 'barrack'], homes: ['burrow', 'barrack', 'bivouac', 'burrow'], watch: ['campwatch'], about: [pt('warcart', 1.8)] },
+  alterac: { ...ORC, halls: ['frostkeep', 'frosthut'], homes: ['frosthut', 'burrow', 'frosthut', 'bivouac'], watch: ['campwatch'], about: [pt('warcart', 1.8)] },
+  hinterlands: { ...TROLL, halls: ['trolhall', 'trolhall'], homes: ['trolhut', 'patchtent', 'trolhut', 'patchtent'], watch: ['trolwatch'], about: [pt('maskpost', 0.6)] },
+  desolace: { ...TROLL, halls: ['trolhall', 'trolhut'], homes: ['trolhut', 'patchtent', 'trolhut', 'patchtent'], about: [pt('maskpost', 0.6), pt('drums', 2.2)] },
+  zangarmarsh: { ...TROLL, wall: 'tuskfence', gate: 'trolgate', halls: ['trolhall', 'trolhut'], homes: ['trolhut', 'trolhut', 'patchtent', 'trolhut'], watch: ['trolwatch'], about: [pt('maskpost', 0.6)] },
+  peaks: { ...ORC, halls: ['cragden', 'barrack'], homes: ['bivouac', 'burrow', 'bivouac', 'burrow'], about: [pt('warcart', 1.8)] },
+  moonwood: { ...ORC, ...STAKES, halls: ['inn', 'warhall'], homes: ['burrow', 'burrow', 'burrow', 'burrow'], watch: ['watch'], about: [pt('warcart', 1.8)] },
+  dustwallow: { ...ORC, ...STAKES, halls: ['ogremound', 'barrack'], homes: ['burrow', 'ogremound', 'burrow', 'bivouac'], watch: ['ogrewatch'], about: [pt('drums', 2.2)] },
+  cove: { ...ORC, halls: ['barrack', 'campinn'], homes: ['burrow', 'bivouac', 'burrow', 'bivouac'], watch: ['campwatch'], about: [pt('warcart', 1.8)] },
+  felwood: { ...TAUREN, halls: ['tlodge', 'roundtent'], homes: ['belltent', 'roundtent', 'belltent', 'belltent'], about: [pt('totem', 0.8)] },
+  jungle: { ...ORC, ...STAKES, halls: ['zeptower', 'warhall'], homes: ['burrow', 'burrow', 'burrow', 'bivouac'], watch: ['watch'], about: [pt('warcart', 1.8)] },
+  hellfire: { ...ORC, ...STAKES, halls: ['inn', 'warhall'], homes: ['burrow', 'burrow', 'burrow', 'burrow'], watch: ['watch'], about: [pt('warcart', 1.8), pt('drums', 2.2)] },
+  terokkar: { ...CLAY, ...STAKES, halls: ['clayhall', 'clayhut'], homes: ['clayhut', 'clayhut', 'clayhut', 'clayhut'], watch: ['claywatch'], about: [pt('warcart', 1.8)] },
+  nagrand: { ...CLAY, halls: ['clayhall', 'clayhut'], homes: ['clayhut', 'clayhut', 'clayhut', 'clayhut'], about: [pt('drums', 2.2), pt('totem', 0.8)] },
+  bladesedge: { ...CLAY, ...STAKES, halls: ['clayhall', 'clayhut'], homes: ['clayhut', 'clayhut', 'clayhut', 'clayhut'], watch: ['claywatch'], about: [pt('warcart', 1.8), pt('drums', 2.2)] },
+  shadowmoon: { ...ORC, ...STAKES, halls: ['zeptower', 'pavilion'], homes: ['pavilion', 'burrow', 'burrow', 'pavilion'], watch: ['watch'], about: [pt('warcart', 1.8)] },
+  borean: { ...IRON, halls: ['ironhold', 'irontower'], homes: ['ironhut', 'ironhut', 'ironhut', 'ironhut'], watch: ['irontower'], about: [pt('warcart', 1.8)] },
+  dragonblight: { ...IRON, halls: ['ironhold', 'ironhut'], homes: ['ironhut', 'ironhut', 'ironhut', 'ironhut'], watch: ['irontower'], about: [pt('warcart', 1.8)] },
+  grizzly: { ...IRON, halls: ['ironhold', 'barrack'], homes: ['ironhut', 'ironhut', 'bivouac', 'ironhut'], watch: ['irontower'], about: [pt('warcart', 1.8)] },
+  wintergrasp: { ...IRON, halls: ['ironhold', 'barrack'], homes: ['ironhut', 'bivouac', 'ironhut', 'bivouac'], watch: ['irontower'], about: [pt('warcart', 1.8), ['mk_weaponstand', 0.5]] },
+  ...Object.fromEntries(['plains', 'westfall', 'redridge', 'haunted', 'dunmorogh', 'lochmodan', 'teldrassil', 'darkshore', 'deadwind'].map(k => [k, camp()])), wetlands: camp(true), blastedlands: camp(true),
+};
+
+/** The ones tall enough to hide what's behind them (over 6 m): only ever along the back of the town. */
+const TALL = new Set(['inn', 'warhall', 'tepee', 'zeptower', 'watch', 'brillhall', 'brillchapel', 'gothinn', 'gothtower', 'gothpost', 'ironhold', 'irontower', 'trolhall', 'trolwatch', 'cragden', 'campinn', 'campwatch', 'frostkeep', 'ogrewatch']);
+export const isTall = (id: string) => TALL.has(id);
+const idOf = (kind: string) => /^(?:t_[a-z]+_pt|lm_pt_)(\w+)$/.exec(kind)?.[1] ?? '';
+/** The model of one of their pieces (ui/world.ts). */
+export const pactModel = (kind: string) => (/^t_[a-z]+_pt\w+$/.test(kind) ? `lm_pt_${idOf(kind)}` : undefined);
+/** What's solid of one ([x, z toward the door, r], m), and how far in front of its middle its door is. */
+export const pactSolids = (kind: string) => PACT_SOLIDS[idOf(kind)] ?? [];
+export const pactDoor = (kind: string): number | undefined => {
+  const s = PACT_SOLIDS[idOf(kind)];
+  return s && Math.max(...s.filter(([x]) => Math.abs(x) < 1.2).map(([, z, r]) => z + r));
+};
+/** How much room one takes (m, from its middle). */
+export const pactRoom = (id: string) => Math.max(...PACT_SOLIDS[id].map(([x, z, r]) => Math.max(Math.abs(x), Math.abs(z)) + r));

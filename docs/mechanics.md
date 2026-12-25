@@ -126,7 +126,7 @@ Alliance and Horde are never shown. What the side changes:
   flight master, inn, market, smithy and a trainer for every class (Warrior at the Hall of the Braves, Paladin and Shaman at Grommosh Hold, Hunter at the Hunters' Hall, Mage
   at the Darkbriar Lodge, Rogue at the Shadowswift Den, Priest at the Spirit Lodge, Warlock at the Darkfire Enclave, Druid at the Elders' Lodge, an oxkin tent).
 - **Where you land:** in 34 zones the Blood Pact has a town of its own (`PACT_TOWNS`, `src/engine/maps/pact.ts`: Hammerfell, Tarrens Mill, Grom'gol
-  Camp...), with its own people, houses and flying beast; the Commonwealth's is another place on the map. The other zones' towns serve both.
+  Camp...), with its own people, houses (the orcs' stone inns and burrows, the oxkin's tents, the trolls' thatch, the Deathless' slate: `docs/horde-towns.md`) and flying beast; the Commonwealth's is another place on the map. The other zones' towns serve both.
 - **Quests:** the same quests, given by the side's own people. In the eleven zones where WoW's Horde has no town (Elwynn, Westfall, Redridge, Dun
   Morogh, Loch Modan, the Wetlands, Teldrassil, Darkshore, Duskwood, Deadwind and the Blasted Lands) the Blood Pact has a scouts' camp to land at and
   no quests on its board. Its first three are in Durotar, Mulgore and Tirisfal.

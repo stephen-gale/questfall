@@ -5,6 +5,7 @@
 // to the pixels as one colour to multiply by and one to add, so it costs next to nothing however many lamps there are.
 //
 // A zone needs nothing set to have it: it's daylight unless its look says how much `night` it has (gfx.ts LOOKS).
+import { pactModel } from '../engine/pactTowns';
 import { DG_MODEL } from '../engine/dungeonModels';
 import * as THREE from 'three';
 
@@ -130,6 +131,8 @@ const KINDS: Record<string, { r: number; colour: number; kind: Lamp['kind'] }> =
   lm_sm_den: lamp(5, 0x702848), lm_sm_blacksmith: lamp(5, 0xff9038), lm_sm_tavern: lamp(6, 0x3058b0), lm_sm_crystal: lamp(4, 0x409828), lm_sm_fountain: lamp(6, 0x3878a0),
   lm_sh_terrace: lamp(9, 0x908858), lm_sh_church: lamp(6, 0x6a4a88), lm_sh_sanctum: lamp(5, 0x80303c), lm_sh_crystal: lamp(5, 0x308088), lm_sh_lamp: lamp(5, 0x409098), lm_sh_blacksmith: lamp(5, 0xe08030),
   lm_dl_sanctum: lamp(7, 0x7040a8), lm_dl_lamp: lamp(5, 0x5090b8), lm_dl_statue: lamp(4, 0x4858a8), lm_dl_tavern: lamp(5, 0xc08838), lm_dl_blacksmith: lamp(5, 0xe08030), lm_dl_barracks: lamp(5, 0xa09040),
+  lm_uc_bank: lamp(8, 0xc08848), lm_uc_sanctum: lamp(7, 0x58a030), lm_uc_barracks: lamp(7, 0x58a030), lm_uc_hall: lamp(7, 0xb07838), lm_uc_den: lamp(7, 0xa85048), lm_uc_throne: lamp(7, 0xb88048), lm_uc_tavern: lamp(7, 0xc08040), lm_uc_market: lamp(5, 0xa88048), lm_uc_blacksmith: lamp(6, 0xe08030), lm_uc_vats: lamp(5, 0x489828), lm_uc_lamp: lamp(6, 0xc89850),
+  lm_tb_bonfire: lamp(6, 0xe08838), lm_tb_blacksmith: lamp(5, 0xe08030), lm_tb_hall: lamp(5, 0x4890a0),
   lm_org_lantern: lamp(5, WARM), lm_org_bonfire: lamp(9, 0xff9038), lm_org_coldfire: lamp(8, 0x9a60ff), lm_org_chasm: lamp(8, 0xff6020), lm_org_skytower: lamp(8, WARM, 'window'), lm_org_watch: lamp(4, WARM, 'window'),
   lm_dun_garok: lamp(8, WARM, 'window'), lm_angor_fortress: lamp(8, WARM, 'window'), lm_dun_snow: lamp(8, WARM, 'window'), lm_coldridge_gate: lamp(6, WARM), lm_gnome_tower: lamp(8, 0xffc860, 'window'), lm_dwarf_lodge: lamp(6, WARM),
   lm_agamand_mill: lamp(6, WARM, 'window'), lm_jansen_mill: lamp(6, WARM, 'window'), lm_mistmantle: lamp(7, WARM, 'window'), lm_coldhearth: lamp(6, WARM, 'window'), lm_tranquil_chapel: lamp(7, WARM), lm_raven_cemetery: lamp(7, WARM), lm_deathknell: lamp(8, 0x90d060), lm_raven_hill: lamp(7, WARM, 'window'), lm_shady_rest: lamp(6, WARM), lm_rotten_farm: lamp(6, WARM, 'window'), lm_ambermill: lamp(8, 0xb080ff, 'window'), lm_shadowfang: lamp(8, WARM, 'window'), lm_karazhan: lamp(8, 0x60e090, 'window'), lm_necropolis_float: lamp(9, 0x80f040), lm_plague_arch: lamp(7, 0x80f040), lm_binding_circle: lamp(6, 0x50e0b0),
@@ -152,9 +155,16 @@ const KINDS: Record<string, { r: number; colour: number; kind: Lamp['kind'] }> =
   
   
 };
+/** The Blood Pact's own buildings' (pactTowns.ts), by model: their fires and lit windows. */
+const PACT_LAMPS: typeof KINDS = {
+  spit: lamp(5, 0xff9038),
+  inn: lamp(8, WARM), warhall: lamp(8, 0xff9038), tuskhall: lamp(7, WARM), boghall: lamp(7, WARM), zeptower: lamp(7, WARM, 'window'), bivouac: lamp(6, 0xff9038), campinn: lamp(6, WARM), frostkeep: lamp(7, WARM), frosthut: lamp(5, WARM), cragden: lamp(6, WARM),
+  tepee: lamp(6, WARM), tlodge: lamp(7, WARM), roundtent: lamp(5, WARM), trolhall: lamp(7, 0xff9038), trolhut: lamp(5, WARM), cauldron: lamp(6, 0x80f040), brillhall: lamp(7, WARM, 'window'), brillhouse: lamp(6, WARM, 'window'), brillchapel: lamp(6, WARM, 'window'),
+  gothinn: lamp(8, 0xa070ff, 'window'), gothround: lamp(6, 0xa070ff, 'window'), gothtower: lamp(6, 0xa070ff, 'window'), vatwagon: lamp(6, 0x80f040), clayhall: lamp(8, WARM), clayhut: lamp(5, WARM), ironhold: lamp(8, 0xff9038), ironhut: lamp(5, WARM), pavilion: lamp(6, 0xff9038),
+};
 /** The lamp a piece of scenery gives, if it gives one: lights and fires, and the windows of the buildings people live in. */
 export function lampOf(p: { kind: string; x: number; z: number; rot: number; scale: number }, zone: string): Lamp | null {
-  const k = KINDS[p.kind], own = p.kind.startsWith('dg_') ? DG_MODEL[p.kind]?.l : undefined;
+  const k = KINDS[p.kind] ?? PACT_LAMPS[(pactModel(p.kind) ?? p.kind).replace('lm_pt_', '')], own = p.kind.startsWith('dg_') ? DG_MODEL[p.kind]?.l : undefined;
   // (A dungeon's piece: its brightest light only, so a room keeps to a few.)
   if (own) { const [x, z, r, colour] = own.reduce((a, b) => (b[2] > a[2] ? b : a)), c = Math.cos(p.rot), s = Math.sin(p.rot); return { x: p.x + (x * c + z * s) * p.scale, z: p.z + (z * c - x * s) * p.scale, r, colour, kind: 'fire' }; }
   if (k) return { x: p.x, z: p.z, ...k, ...(zone === 'haunted' && p.kind === 'hw_post_lantern' ? { colour: 0xb8a0ff } : {}) }; // (the haunted woods' lanterns burn violet)

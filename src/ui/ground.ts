@@ -132,7 +132,7 @@ const noise: Paint = (g, S, r) => {
 
 /** The capitals' paving (capitalLook.ts), as pale greys to be tinted, a tile 4 m square: great flagstones in uneven courses,
  *  metal plates with a raised rib, small bricks laid in a bond, or marble squares with an inlaid lozenge at each corner. */
-export type Paving = 'slabs' | 'plates' | 'bricks' | 'marble';
+export type Paving = 'slabs' | 'plates' | 'bricks' | 'marble' | 'turf';
 const PAVING: Record<Paving, Paint> = {
   slabs: (g, S, r) => {
     for (let j = 0; j < 4; j++) { const h = S / 4, off = (j % 2) * S / 6 + r() * 10; for (let i = 0; i < 3; i++) stoneOf(g, r, off + i * S / 3, j * h, S / 3, h, 5, 168 + r() * 44); }
@@ -145,6 +145,10 @@ const PAVING: Record<Paving, Paint> = {
       g.strokeStyle = 'rgba(245,240,255,.5)'; g.lineWidth = 2; g.beginPath(); g.arc(x + w / 2, y + w / 2 - 2, w * 0.33, 0, 6.283); g.stroke();
       for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.785; g.fillStyle = 'rgba(80,80,90,.7)'; blob(g, x + w / 2 + Math.cos(a) * w * 0.56, y + w / 2 + Math.sin(a) * w * 0.56, 4, 4); }
     }
+  },
+  turf: (g, S, r) => {
+    g.fillStyle = '#c6c8b2'; g.fillRect(0, 0, S, S);
+    for (let k = 0; k < 2600; k++) { const x = r() * S, y = r() * S, l = 5 + r() * 8; g.strokeStyle = r() < 0.5 ? 'rgba(110,122,84,.22)' : 'rgba(248,250,214,.2)'; g.lineWidth = 1 + r(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 6, y - l); g.stroke(); }
   },
   marble: (g, S, r) => {
     for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const w = S / 3; stoneOf(g, r, i * w, j * w, w, w, 3, 192 + r() * 26); }
@@ -161,7 +165,7 @@ function stoneOf(g: CanvasRenderingContext2D, r: () => number, x: number, y: num
 const pavings = new Map<Paving, THREE.Texture>();
 export function flagTile(p: Paving): THREE.Texture {
   let t = pavings.get(p);
-  if (!t) { t = tile(512, 61 + p.length, '#5c5654', PAVING[p], 0.8); t.anisotropy = 4; pavings.set(p, t); }
+  if (!t) { t = tile(512, 61 + p.length, '#5c5654', PAVING[p], p === 'turf' ? 0.25 : 0.8); t.anisotropy = 4; pavings.set(p, t); }
   return t;
 }
 

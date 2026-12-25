@@ -31,8 +31,8 @@ const builtOf = (kind: string): Built | undefined => {
 };
 /** How far in front of one of their buildings' middle its door is (doorOf, town.ts). */
 export const capitalDoor = (kind: string): number | undefined => builtOf(kind)?.door;
-/** How far a point (about the middle) is outside a capital's open ground: under 0 on it. */
-export const outOfCapital = (c: Capital, x: number, z: number): number => outside(PLANS[c].open, x, z);
+/** How far a point (about the middle) is outside a capital's open ground: under 0 on it. `broad` leaves out its rope bridges. */
+export const outOfCapital = (c: Capital, x: number, z: number, broad = false): number => outside(broad ? PLANS[c].open.filter(o => o[4] > 2) : PLANS[c].open, x, z);
 export const layCapital = (c: Capital): Town => layOpen({ ...PLANS[c], rim: `lm_${CODE[c]}_rim_` }, builtOf, { x: 0, z: 0 }, CITY_LABEL[c]);
 
 /** Where each class learns in each capital: the start of its building's kind, and what it's called. WoW's own halls, near

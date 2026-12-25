@@ -7,7 +7,7 @@
 import { rand } from './rng';
 import { VARIANTS, ROAD, SPREAD, type EnemyType } from './tuning';
 import type { Vec } from './types';
-import { mapFor, PACT_TOWNS } from './maps/pact';
+import { mapFor } from './maps/pact';
 import { settleOf } from './settlements';
 import { flierOf, peoplesOf, type Beast } from './peoples';
 import { layCapital } from './capitals';
@@ -525,7 +525,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   for (const b of L.bosses) spread.push({ id: spread.length + 1, x: b.x, z: b.z, enemies: [b.boss], tier: 3, boss: true, cave: true });
   // The settlement where you land (its gates where its roads leave), the flight master inside; a dungeon's,
   // a camp of tents at its way in.
-  const town = layTown(r, yard, L.gates.map(g => ({ side: g.side, toward: g.toward })), SETTLEMENT.wide, SETTLEMENT.deep, map.dungeon ? 'camp' : 'settlement', [0, 1, 2].map(k => giverOf(kind, k, side).look), side === 'horde' && PACT_TOWNS[kind] ? !!settleOf(kind, side)?.stakes : !!WALLED[kind], settleOf(kind, side), peoplesOf(kind, side), flierOf(kind, side));
+  const town = layTown(r, yard, L.gates.map(g => ({ side: g.side, toward: g.toward })), SETTLEMENT.wide, SETTLEMENT.deep, map.dungeon ? 'camp' : 'settlement', [0, 1, 2].map(k => giverOf(kind, k, side).look), settleOf(kind, side)?.kit ? !!settleOf(kind, side)!.kit!.wall : !!WALLED[kind], settleOf(kind, side), peoplesOf(kind, side), flierOf(kind, side));
   town.name = map.sett;
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(look));
   return { kind, name: map.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps: spread, ruins: kind === 'forest' ? { x: lair.x, z: lair.z, r: RUINS_R } : { x: 1e5, z: 1e5, r: 0 }, dungeons: [cave], startIn: look, town,

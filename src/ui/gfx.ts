@@ -127,7 +127,7 @@ interface Tone { rim?: number; ground?: [number, number, number]; gain?: [number
 const TONES: Partial<Record<Scene, Tone>> = {
   // The capitals (their grounds and light: farLooks.ts): Ironforge lit by its forge, Darnassus' violet night, the Exodar's pink crystal light, the Undercity's green gloom, Silvermoon's gold afternoon, Shattrath under a teal haze, Dalaran's clear cold day.
   ironforge: { night: 0.6, bright: 1.0, gain: [1.0, 0.97, 0.95], dim: [1.2, 1.0, 0.86] }, darnassus: { night: 0.55, bright: 1.05, gain: [0.98, 0.96, 1.08], sat: 1.08 }, exodar: { night: 0.6, bright: 0.95, gain: [1.0, 0.95, 1.08], sat: 1.05, dim: [1.1, 0.92, 1.2] },
-  thunderbluff: { gain: [1.03, 1.0, 0.95] }, undercity: { night: 0.7, bright: 1.05, gain: [0.98, 1.02, 0.94], sat: 0.95, dim: [0.92, 1.12, 0.84] }, silvermoon: { bright: 0.98, gain: [1.0, 1.0, 1.0], sat: 0.92 }, shattrath: { night: 0.15, bright: 1.1, gain: [1.0, 1.01, 0.97] }, dalaran: { gain: [1.03, 0.98, 1.03], sat: 1.02 },
+  thunderbluff: { gain: [1.03, 1.0, 0.95] }, undercity: { night: 0.7, bright: 1.05, gain: [1.0, 1.0, 1.0], sat: 0.98, dim: [0.88, 0.94, 1.14] }, silvermoon: { bright: 0.98, gain: [1.0, 1.0, 1.0], sat: 0.92 }, shattrath: { night: 0.15, bright: 1.1, gain: [1.0, 1.01, 0.97] }, dalaran: { gain: [1.03, 0.98, 1.03], sat: 1.02 },
   westfall: { gain: [1.04, 1, 0.9] },
   redridge: { gain: [1.03, 0.98, 0.94] },
   arathi: { gain: [1.02, 1, 0.94] },
