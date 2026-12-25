@@ -6,7 +6,8 @@ import { isRanged, isCaster, type ClassId, type GearSlot, type Item, type Style 
 import { DG_MODEL } from '../engine/dungeonModels';
 import { dressOf } from '../engine/dungeons';
 import * as THREE from 'three';
-import { ABILITY_ICON, ARCHER_GLYPH, PAINTED_ONE } from './layout';
+import { ABILITY_ICON } from './layout';
+import { GAME_ICONS } from './gameIcons';
 import { bothHands } from './ik';
 import { Portal } from './portal';
 import { heightAt, prepareTerrain, setTerrain, withTerrain } from './terrain';
@@ -24,7 +25,6 @@ import { CELL, campFire, cellProps, tarOf, sceneKind, zone, zoneKind, zoneSeed, 
 import { SETTLEMENT } from '../engine/town';
 import type { Beast } from '../engine/peoples';
 import { QUESTS, con, killQuest, type Con, type QuestDef } from '../engine/talents';
-import { GAME_ICONS, ICON_TURN, TURN_MATRIX } from './gameIcons';
 import type { Rarity } from '../engine/loot';
 import type { Enemy, GameEvent, Shot, State, Vec } from '../engine/types';
 import { buzz, missileOf, sfx } from './audio';
@@ -44,7 +44,7 @@ import { GLEAM } from './paint';
 import { skillOf, type SkillId } from '../engine/skills';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { Companion } from './companion';
-import { makeMount, mountReady, requestMount, riddenOf, sit, strideMount, type Steed } from './mounts';
+import { blaze, burning, makeMount, mountReady, requestMount, riddenOf, sit, strideMount, type Blaze, type Steed } from './mounts';
 import type { CompanionId } from '../engine/companions';
 import { heightOf, rareModel, KODO_COATS, attach, figureOf, flash, loop, freeFigure, makeFigure, makeProp, once, ready, request, requestAhead, requestMob, letGo, runAndScrub, scrub, type Figure, type ModelKey } from './models';
 import { SwordTrail } from './trail';
@@ -76,7 +76,7 @@ function clipTime(t: number, windup: number, rest: number, from: number, impact:
 
 interface EnemyView {
   k: number; // how big it is for what lands on it (1: a man): skillLooks.ts
-  fig: Figure; type: EnemyType; shadow: THREE.Mesh;
+  fig: Figure; type: EnemyType; shadow: THREE.Mesh; blaze?: Blaze; // blaze: the flames at its hooves (mounts.ts)
   zone: THREE.Group; zoneFill: THREE.Mesh;
   nova?: { ring: THREE.Group; fill: THREE.Mesh; move: number }; // a guardian's area move: the ground it will take, filling as it winds up
   stars: THREE.Group; bar: THREE.Group; barFill: THREE.Mesh; lvl: THREE.Mesh; lvlKey: string; quest: THREE.Mesh; debuffs: THREE.Mesh[]; order: Debuff[]; had?: Map<Debuff, number>; // had: how much of each was left last frame, to see one go on
@@ -102,7 +102,7 @@ interface EnemyView {
 }
 
 /** A body left lying (bodies.ts). */
-interface Body { fig: Figure; slot: string | null; sinking: boolean }
+interface Body { fig: Figure; slot: string | null; sinking: boolean; blaze?: Blaze }
 
 /** How long the throw at a spell's end takes (s); how far a guardian leans back into a great move and down with it, and how
  *  far a stunned one sways (rad); how long a roar lasts (s). */
@@ -287,6 +287,8 @@ const GUARD_MODELS: Record<GarrisonType, ModelKey> = {
   guarddraenei: 'auchenai', priestdraenei: 'auchenaipriest', guardorc: 'guardorc', shamanorc: 'shamanorc', guardtroll: 'troll', axetroll: 'trollaxe', guardtauren: 'guardtauren', shamantauren: 'shamantauren', guarddeathless: 'guarddeathless', brewerdeathless: 'plaguebrewer',
   guardbloodelf: 'bloodelf', magebloodelf: 'bloodelfcaster',
 };
+/** The rares whose hooves burn, as the Felsteed's do. */
+const BURNING = new Set(['Shleipnarr']);
 /** The model an enemy is drawn with, and how tall if not its own height. (`rare`: a rare
  *  elite's name: its kind in colours of its own.) */
 export function enemyModel(type: EnemyType, coat = 0, rare?: string): [ModelKey, number?] {
@@ -1091,15 +1093,6 @@ export class View {
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
     const mat = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false });
     this.debuffMats.set(id, mat);
-    const glyph = PAINTED_ONE.has(id) ? undefined : ARCHER_GLYPH[id];
-    if (glyph) {
-      // A glyph move: its button's glyph on its colour (layout.ts), in the same frame.
-      const grad = g.createRadialGradient(26, 20, 4, 32, 32, 40); grad.addColorStop(0, glyph[0]); grad.addColorStop(1, glyph[1]);
-      g.fillStyle = '#0a0607'; g.fillRect(0, 0, 64, 64); g.fillStyle = grad; g.fillRect(5, 5, 54, 54);
-      g.save(); g.translate(12, 12); g.scale(40 / 512, 40 / 512); g.fillStyle = '#fff6e0'; const key = `ab_${id}`, turn = ICON_TURN[key], path = new Path2D(); path.addPath(new Path2D(GAME_ICONS[key] ?? ''), turn ? new DOMMatrix([...TURN_MATRIX[turn]]) : undefined); g.fill(path); g.restore();
-      g.strokeStyle = '#c0281c'; g.lineWidth = 4; g.strokeRect(3, 3, 58, 58);
-      return mat;
-    }
     const img = new Image();
     img.onload = () => {
       g.fillStyle = '#0a0607'; g.fillRect(0, 0, 64, 64); g.drawImage(img, 5, 5, 54, 54);
@@ -1438,7 +1431,7 @@ export class View {
     if (v.gait) fig.body.position.y = v.footing + v.gait[v.death === 'UAL_Death' ? 'lie2' : 'lie'] * fig.tall;
     p.y = 0; fig.root.rotation.x = 0; fig.root.visible = true;
     rest(fig.root);
-    this.bodies.push({ fig, slot: v.slot, sinking: false });
+    this.bodies.push({ fig, slot: v.slot, sinking: false, blaze: v.blaze });
   }
 
   /** The bodies lying about: the oldest over the cap sink away, and those far behind are let go. */
@@ -1448,6 +1441,7 @@ export class View {
       const r = b.fig.root, p = r.position;
       if (!b.sinking && over > 0) { b.sinking = true; over--; }
       if (b.sinking) { p.y -= dt * BODIES.sink; THREE.Object3D.prototype.updateMatrixWorld.call(r, true); }
+      if (b.blaze && r.visible) blaze({ fig: b.fig, speed: 0, blaze: b.blaze });
       if (p.y > -BODIES.gone && Math.hypot(p.x - px, p.z - pz) < BODIES.far) return true;
       this.dropBody(b); return false;
     });
@@ -1529,7 +1523,7 @@ export class View {
       // (Half of each kind stand about in the library's idle and half in their own, and half fall its way: by id, so a
       // mob keeps its ways while in sight.)
       idle: CLIPS[shape].idle === 'Idle' && e.id % 2 ? has(fig, 'UAL_Idle', 'Idle') : CLIPS[shape].idle,
-      death: (e.id >> 1) % 2 ? has(fig, 'UAL_Death', CLIPS[shape].death) : CLIPS[shape].death, blows: 0, hits: 0, atk: null, gait: gaitOf(shape), pace: 0, lift: 0, footing: fig.body.position.y, roarT: 9 };
+      death: (e.id >> 1) % 2 ? has(fig, 'UAL_Death', CLIPS[shape].death) : CLIPS[shape].death, blows: 0, hits: 0, atk: null, gait: gaitOf(shape), pace: 0, lift: 0, footing: fig.body.position.y, roarT: 9, blaze: BURNING.has(e.rare ?? '') ? burning(fig) : undefined };
     this.enemies.set(e.id, v);
     return v;
   }
@@ -1626,6 +1620,7 @@ export class View {
       const far = Math.hypot(x - this.camera.position.x, z - this.camera.position.z), every = far > 75 ? 4 : far > 45 ? 2 : 1;
       { const plain = this.cameraMode === 'behind' && far > (v.plain ? 40 : 44); if (plain !== !!v.plain) { v.plain = plain; if (plain) v.fig.root.traverse(o => { if (o.userData.outline) o.visible = false; }); else showOutlines(v.fig.root); } } // (an outline there is finer than a pixel, and as dear as the mob)
       if (v.fig.root.visible && (this.frameN + e.id) % every === 0) { v.fig.mixer.update(v.animDt); v.animDt = 0; } // (off the screen, not at all: caught up as it comes on, below)
+      if (v.blaze && v.fig.root.visible) blaze({ fig: v.fig, speed: e.state === 'dead' ? 0 : v.pace, blaze: v.blaze });
       v.flashT = Math.max(0, v.flashT - realDt);
       if (v.fig.root.visible) this.looks.wears(e, x, z, v.k, this.cls, realDt);
       const chilled = e.slow > 0 && e.state !== 'dead' && CHILLS.has(this.cls);

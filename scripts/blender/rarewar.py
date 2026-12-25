@@ -1,10 +1,9 @@
-# Two rare elites' bodies grown on a finished mob's (rarekit.py: coat, reshape, dress), each with its own atlas:
+# A rare elite's body grown on a finished mob's (rarekit.py: coat, reshape, dress), with its own atlas. (The felsteed: felsteed.py.)
 #
 #   warboar    (boar) armoured for war: a riveted mask down the snout, plates lapped along the spine, shields at the
 #              shoulders and haunches, a tall black crest, four tusks.
-#   felsteed   (zhevra) the warlocks' hell horse: black, no horn, its mane, fetlocks and hooves on fire.
 #
-#   python scripts/blender/rarewar.py <dir with boar.glb, zhevra.glb> <out dir> <form>
+#   python scripts/blender/rarewar.py <dir with boar.glb> <out dir> <form>
 # writes <out>/<form>.glb (every clip), .blend and _kit.png. (Brief: mobs/rarebodies/reference-brief.md, models branch.)
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -49,23 +48,5 @@ def warboar():
         wrap('steel', lambda u, v: R.side(s, u, 2.0 + .18 * (u + 3.6) + v), (-3.45, -3.8, -4.2), (-.2, 0, .2), .05, .06)
         R.horn('tusk', R.on('Head', (s * .6, -4.95, 1.2)), [(-s * .15, 0, -.1), (s * .4, -.2, .1), (s * .6, -.4, .7), (s * .42, -.55, 1.35)], .2, 8, 8); R.horn('tusk', R.on('Head', (s * .62, -4.4, 1.25)), [(-s * .15, 0, -.1), (s * .4, -.1, .1), (s * .6, -.3, .5), (s * .5, -.4, .95)], .16, 8, 7)
 
-def felsteed():
-    R.cut(lambda p: p.z > 4.2 and p.y < -2.75 and abs(p.x) < .1, only=('bits',))   # (the horn)
-    R.coat((dict(val=(0, 1)), ['080607', '150f11', '1c1416', '261b1d'], .95))
-    R.swatch('mane', '050304', '2c2022'); R.glow('fire', (1, .3, .03), .6); R.glow('core', (1, .62, .14), .7); g = np.random.default_rng(3)
-    for i, t in enumerate(np.linspace(0, 1, 11)): y = -1.5 - 1.05 * t; h = R.top(0, y); R.feather('mane', h, (.25 * (-1) ** i, .75, .6), .95 - .25 * abs(t - .4), .17, (0, 1, -.4), t=.09, bend=(0, .2, -.3))
-    # Fire about each hoof, and licking up behind it.
-    for f, bone, y in (('FrontLowerLeg', 'FrontLowerLeg', -1.33), ('BackLowerLeg', 'BackLowerLeg', 1.8)):
-        for s, S in ((1, 'L'), (-1, 'R')):
-            w = {f'{bone}.{S}': 1.0}; c = V(.42 * s, y, .12); R.K.tube(R.part('core'), R.swatches['core'], [c + V(0, -.03, -.1), c + V(0, 0, .12), c + V(0, .02, .3)], [.3, .27, .2], w, sides=9)
-            for k in range(11):
-                a = math.tau * k / 11; d = V(math.sin(a), math.cos(a), 0); L = .5 + .55 * max(0, math.cos(a)) + g.uniform(0, .18); h = R.Hit(c + d * .22 + V(0, 0, .02), d, w)
-                R.horn('fire' if k % 3 else 'core', h, [(0, 0, 0), tuple(d * .16 + V(0, .04, L * .4)), tuple(d * .1 + V(0, .22, L * .75)), tuple(d * .16 + V(0, .3, L))], .12, 6, 5)
-    # The forelock and jaw lit as if from inside.
-    for i, (y, z) in enumerate(((-2.45, 4.62), (-2.6, 4.55), (-2.3, 4.5))): R.horn('fire', R.on('Head', (0, y, z)), [(0, 0, 0), (0, .1, .2), (.03 * (-1) ** i, .32, .32), (0, .55, .42)], .1, 6, 5)
-    for s in BOTH:
-        h = R.round_((0, -2.66, 4.22), (s, -.35, .18)); R.sac('core', h, .07, .4)
-        for k in range(4): R.horn('fire', R.on('Neck3', (s * .14, -2.05 - .1 * k, 3.72 + .14 * k)), [(0, 0, 0), (s * .1, .1, .05), (s * .12, .3, .16), (s * .08, .45, .3)], .07, 6, 5)
-
 if __name__ == '__main__':
-    src, out, n = sys.argv[1:4]; R.open_mob(f"{src}/{dict(warboar='boar', felsteed='zhevra')[n]}.glb", n); globals()[n](); R.done(out)
+    src, out, n = sys.argv[1:4]; R.open_mob(f"{src}/{dict(warboar='boar')[n]}.glb", n); globals()[n](); R.done(out)

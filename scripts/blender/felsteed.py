@@ -9,7 +9,8 @@
 # has a material of its own (`_glow`), lit by its own paint; the flames round it are the game's (`FIRES` in src/ui/mounts.ts).
 #
 #   python scripts/blender/felsteed.py <Horse.gltf> <out dir>
-# writes <out>/mount_fel.glb and .blend, mount-fel_texture.png and mount-fel-dread_texture.png
+# writes <out>/mount_fel.glb and .blend, mount-fel_texture.png and mount-fel-dread_texture.png, and <out>/rarefelsteed.glb: the
+# Felsteed again with a mob's clips, for the rare of its kind, Shleipnarr (scripts/rares/rares.txt)
 import bpy, math, sys, os, random
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -222,16 +223,19 @@ def paint(P, ao):
     return np.clip(col * np.where(hot, 1.0, shade), 0, 1)
 FELS = {'mount-fel': dict(dark=rgb(20, 13, 12), coat=rgb(44, 29, 23), lit=rgb(88, 62, 46), vein=rgb(116, 84, 64), hair=(rgb(8, 7, 9), rgb(62, 54, 56)), high=1.75, scaly=False),
         'mount-fel-dread': dict(dark=rgb(22, 11, 15), coat=rgb(84, 42, 46), lit=rgb(150, 92, 92), vein=rgb(0, 0, 0), hair=(rgb(8, 7, 9), rgb(62, 54, 56)), high=1.95, scaly=True)}
-for k, P in FELS.items(): K.save_tex(paint(P, AO[k]), f'{OUT}/{k}_texture.png', 1024)
-kinds = {'': (list(range(16)), 0, None), '_glow': ([FIRE, LEG], 1.0, None)}
+FELS['mount-fel-wild'] = {**FELS['mount-fel'], 'dark': rgb(30, 20, 17), 'coat': rgb(66, 46, 36), 'lit': rgb(124, 92, 70), 'hair': (rgb(12, 11, 13), rgb(80, 72, 74))}   # (Shleipnarr's: a shade lighter, to be seen by the lava's light)
+for k, P in FELS.items(): K.save_tex(paint(P, AO['mount-fel' if k == 'mount-fel-wild' else k]), f'{OUT}/{k}_texture.png', 1024)
+kinds = {'': ([k for k in range(16) if k not in (FIRE, LEG)], 0, None), '_glow': ([FIRE, LEG], 0.6, None)}
 def finish(atlas): K.materials('mount_fel', parts, f'{OUT}/{atlas}_texture.png', kinds)
 finish('mount-fel'); fire2 = objs['both']
 K.strip_attrs(parts); coat = K.join([body, fire2], 'coat')
 for o in (coat, objs['plain'], objs['epic']): K.bind(o)
+WILD = ('Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death')
 for a in list(bpy.data.actions):
-    if a.name not in ('Idle', 'Gallop'): bpy.data.actions.remove(a)
+    if a.name not in WILD: bpy.data.actions.remove(a)
 top_ = skin.cast(V((0, 0.223, 6)), -Z); print('SEAT', tuple(round(v, 3) for v in top_[0]))
 rig.data.pose_position = 'POSE'
+rig.animation_data.action = None
 bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/mount_fel.blend')
 def export(name, sel, atlas=None):
     if atlas:
@@ -239,5 +243,9 @@ def export(name, sel, atlas=None):
     bpy.ops.object.select_all(action='DESELECT')
     for o in [rig] + sel: o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=f'{OUT}/{name}.glb', export_format='GLB', use_selection=True, export_animation_mode='ACTIONS', export_skins=True)
-export('mount_fel', [coat, objs['plain'], objs['epic']])
+objs['plain'].name = objs['plain'].data.name = 'hair'   # (the game hides whatever's called tack until it's ridden)
+export('rarefelsteed', [coat, objs['plain']], 'mount-fel-wild'); objs['plain'].name = objs['plain'].data.name = 'tack_plain'
+for a in list(bpy.data.actions):
+    if a.name not in ('Idle', 'Gallop'): bpy.data.actions.remove(a)
+export('mount_fel', [coat, objs['plain'], objs['epic']], 'mount-fel')
 if os.environ.get('CHECK'): export('check_fel', [coat, objs['plain']]); export('check_dread', [coat, objs['epic']], 'mount-fel-dread')

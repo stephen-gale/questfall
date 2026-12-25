@@ -119,12 +119,60 @@ async function weaponIcon(name: string, how: 'long' | 'pole' | 'shield' | 'bow' 
   frame(scene, turn, how === 'long' ? 1.02 : how === 'pole' ? 1.75 : 0.9, undefined, how === 'pole' ? 0.42 : 0);
   return paint();
 }
+/** The models' hands are closed blocks, which on their own read as nothing, so a glove's picture gets fingers and a thumb,
+ *  in the glove's own colour, size and stuff. Gives back what puts them away. */
+function fingers(root: THREE.Object3D): () => void {
+  root.updateMatrixWorld(true);
+  const added: THREE.Object3D[] = [], v = new THREE.Vector3(), arms: THREE.SkinnedMesh[] = [];
+  root.traverseVisible(o => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh && [m.material].flat().some(x => x !== HIDDEN)) arms.push(m); });
+  for (const side of ['l', 'r']) {
+    let best: { m: THREE.SkinnedMesh; bone: THREE.Bone; at: number[]; w: number; y: number; z: number } | undefined;
+    for (const m of arms) {
+      const i = m.skeleton.bones.findIndex(b => b.name === `hand${side}`), W = m.geometry.getAttribute('skinWeight'), I = m.geometry.getAttribute('skinIndex'), at: number[] = [], box = new THREE.Box3(); if (i < 0) continue;
+      const bone = m.skeleton.bones[i], inv = bone.matrixWorld.clone().invert();
+      for (let k = 0; k < W.count; k++) {
+        let b = 0; for (let j = 1; j < 4; j++) if (W.getComponent(k, j) > W.getComponent(k, b)) b = j;
+        if (I.getComponent(k, b) !== i || matAt(m, k) === HIDDEN) continue;
+        m.getVertexPosition(k, v); box.expandByPoint(v.applyMatrix4(m.matrixWorld).applyMatrix4(inv)); if (v.y > 0.02) at.push(k);
+      }
+      if (at.length > (best?.at.length ?? 0)) best = { m, bone, at, w: Math.min(box.max.x, 0.13), y: Math.min(box.max.y, 0.19), z: Math.min(box.max.z, 0.12) };
+    }
+    if (!best) continue;
+    // (its commonest colour: the spot on the atlas most of it is painted from)
+    const uv = best.m.geometry.getAttribute('uv'), seen = new Map<string, number[]>();
+    for (const k of best.at) { const key = `${uv.getX(k).toFixed(2)},${(uv.getY(k) * 4).toFixed(0)}`; seen.set(key, [...seen.get(key) ?? [], k]); }
+    const from = [...seen.values()].sort((p, q) => q.length - p.length)[0], k0 = from[from.length >> 1], mat = matAt(best.m, k0)!, { w, y, z } = best, r = w * 0.31, s = side === 'l' ? 1 : -1;
+    const digit = (pts: [number, number, number][], thick: number) => {
+      const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), 8, thick, 9), tip = new THREE.SphereGeometry(thick, 9, 7); tip.translate(...pts[pts.length - 1]);
+      for (const part of [g, tip]) {
+        for (const [name, a] of Object.entries(best!.m.geometry.attributes)) if (!['position', 'normal', 'skinIndex', 'skinWeight'].includes(name)) {
+          const c = part.getAttribute('position').count, out = new Float32Array(c * a.itemSize); for (let i = 0; i < c; i++) for (let j = 0; j < a.itemSize; j++) out[i * a.itemSize + j] = a.getComponent(k0, j);
+          part.setAttribute(name, new THREE.BufferAttribute(out, a.itemSize));
+        }
+        const mesh = new THREE.Mesh(part, mat); mesh.frustumCulled = false; best!.bone.add(mesh); added.push(mesh);
+      }
+    };
+    for (let i = 0; i < 4; i++) { const x = (i - 1.5) * w * 0.55, L = w * [0.85, 1.1, 1.05, 0.7][s > 0 ? i : 3 - i], top = z * 0.35; digit([[x, y - w * 0.5, top], [x * 1.08, y + L * 0.45, top - w * 0.02], [x * 1.14, y + L * 0.85, top - w * 0.3], [x * 1.12, y + L * 1.02, top - w * 0.62]], r); }
+    digit([[-s * w * 0.6, y * 0.15, -w * 0.1], [-s * w * 1.35, y * 0.75, -w * 0.12], [-s * w * 1.5, y * 1.35, -w * 0.3]], r * 1.12);
+  }
+  return () => { for (const a of added) { a.removeFromParent(); (a as THREE.Mesh).geometry.dispose(); } };
+}
+/** What a corner of a mesh is made of, whichever of its groups it's in. */
+function matAt(m: THREE.Mesh, k: number): THREE.Material | undefined {
+  if (!Array.isArray(m.material)) return m.material;
+  const idx = m.geometry.getIndex();
+  let of = cornerOf.get(m.geometry);
+  if (!of) { of = new Map(); for (const g of m.geometry.groups) for (let i = g.start; i < g.start + g.count; i++) of.set(idx ? idx.getX(i) : i, g.materialIndex!); cornerOf.set(m.geometry, of); }
+  return m.material[of.get(k) ?? 0];
+}
+const cornerOf = new WeakMap<THREE.BufferGeometry, Map<number, number>>();
 /** A piece of armour as it's worn, the rest of whoever wears it hidden. */
 async function armourIcons(cls: ClassId, worn: Spec, race?: RaceId): Promise<Record<string, string>> {
   await ready; await request([figureOf(cls, race)]);
   const f = makeFigure(figureOf(cls, race)), items = wornOf(cls, worn), put = () => dress(f, items, 'shield', cls), scene = new THREE.Scene(); lights(scene, 1.05);
   put(); await settle(); put(); await settle();
-  loop(f, 'Idle', 0); f.mixer.update(0.3); scene.add(f.root);
+  const low = new THREE.DirectionalLight(0xffe8d0, 2.2); low.position.set(-2, -3, 4); scene.add(low); // (up at a glove, whose cuff hangs in its own shade)
+  loop(f, 'Idle', 0); f.mixer.update(0.3); const turn = new THREE.Group(); turn.add(f.root); scene.add(turn);
   const mats = f.body.userData.dressing.mats as Partial<Record<GearSlot, THREE.Material>>, own = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>(), out: Record<string, string> = {};
   f.root.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { own.set(m, m.material); m.frustumCulled = false; } });
   for (const slot of Object.keys(worn) as GearSlot[]) {
@@ -135,10 +183,13 @@ async function armourIcons(cls: ClassId, worn: Spec, race?: RaceId): Promise<Rec
       const cape = /_Cape$/.test(m.name) || /_Cape$/.test(m.parent?.name ?? '');
       m.material = set ? (set === slot ? mat : HIDDEN) : cape || (slot === 'shoulders' && setOn) ? HIDDEN : Array.isArray(mat) ? mat.map(x => (x === mats[slot] ? x : HIDDEN)) : mat === mats[slot] ? mat : HIDDEN;
     }
-    const yaw = { head: 0.55, shoulders: -0.35, chest: 0.35, wrists: -0.9, hands: -0.9, waist: 0.35, legs: 0.35, feet: 0.7 }[slot as string] ?? 0.4, one = slot === 'shoulders' || slot === 'hands' || slot === 'wrists';
-    f.root.rotation.y = yaw; // (one glove, bracer and shoulder, large; boots and leggings as a pair)
-    frame(scene, f.root, one ? 0.84 : 0.92, new THREE.Vector3(0, 0.18, 1).normalize(), 0, one ? new THREE.Plane(new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw))) : undefined);
-    out[slot] = paint();
+    const yaw = { head: 0.55, shoulders: -0.35, chest: 0.35, wrists: -0.9, hands: -1.5, waist: 0.35, legs: 0.35, feet: 0.7 }[slot as string] ?? 0.4, one = slot === 'shoulders' || slot === 'hands' || slot === 'wrists';
+    // (one glove, bracer and shoulder, large; boots and leggings as a pair. A glove is turned knuckles up and to the left, a bracer leant to show its face)
+    const lean = { hands: -2.65, wrists: 0.35 }[slot as string] ?? 0, down = { hands: -0.45, wrists: 0.5 }[slot as string] ?? 0.18;
+    low.visible = slot === 'hands'; f.root.rotation.y = yaw; turn.rotation.z = lean; turn.updateMatrixWorld(true);
+    const away = slot === 'hands' ? fingers(f.root) : undefined;
+    frame(scene, f.root, one ? 0.84 : 0.92, new THREE.Vector3(0, down, 1).normalize(), 0, one ? new THREE.Plane(new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw))).applyMatrix4(turn.matrixWorld) : undefined);
+    out[slot] = paint(); away?.();
   }
   for (const [m, mat] of own) m.material = mat;
   freeFigure(f.root);

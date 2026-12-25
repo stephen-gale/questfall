@@ -152,8 +152,10 @@ export { MAX_LEVEL };
 /** XP from one level to the next. The first few come quickly (Steve, 2026-12-17: about 5 kills to level 2, 10 more to
  *  level 3; a starting zone's nearest mobs give about 2.3 XP each), so your first talents and the feel of levelling come
  *  early; from level 10 it's the grind. */
-export const EARLY_XP = [200, 480, 720, 1000, 1800, 2300, 2800, 3300, 3750]; // (the first the opening pack of ten (OPENING), then about 10, 15 and 20 kills to levels 3–5; from 5 on a climb to LEVELLING's own pace at 10, no level a wall after the one before: Steve 2026-12-25)
-export const xpToNext = (level: number) => level < LEVELLING.from ? EARLY_XP[level - 1] : Math.round(LEVELLING.quests * QUEST.xp * mobScale(level).xp / 10) * 10; // (a level as many quests' XP at your level from LEVELLING.from: the same pace for good, Steve 2026-12-20)
+export const EARLY_XP = [200, 480, 720, 1000, 1800, 2300, 2800, 3300, 3750]; // (the first about the first quest, then a quest or so each to levels 3–5; from 5 on a climb to LEVELLING's own pace at 10, no level a wall after the one before: Steve 2026-12-25)
+/** How many times level 20's work a level takes past it (LEVELLING.longer): 1.02 at 21, 2 at 59. */
+const longer = (level: number) => { const [a, b, most] = LEVELLING.longer; return most ** (Math.max(0, level - a) / (b - a)); };
+export const xpToNext = (level: number) => level < LEVELLING.from ? EARLY_XP[level - 1] : Math.round(LEVELLING.quests * QUEST.xp * mobScale(level).xp * longer(level) / 10) * 10; // (a level as many quests' XP at your level from LEVELLING.from, and past 20 a little more each: Steve 2026-12-25)
 /** Each level past the first also raises the character's attributes (BASE_STATS in loot.ts: +3 Strength, +2 Stamina,
  *  +1 Agility, +1 Spirit), which is +3% damage, +4 health, +0.4% crit and 3% faster health back. */
 

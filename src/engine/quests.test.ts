@@ -364,15 +364,20 @@ describe('the quest log', () => {
 });
 
 describe('levelling pace', () => {
-  it('the first levels come quickly; then every level the same pace for good (Steve 2026-12-20: no slowing at 7)', () => {
+  it('the first levels come quickly; then the same pace to 20 (Steve 2026-12-20: no slowing at 7), and a little longer each to 60 (Steve 2026-12-25)', () => {
     expect(xpToNext(1)).toBeLessThanOrEqual(8 * 4 * XP.goblin * ARPG.kill * mobScale(1).xp); // (a few camps of goblins to level 2)
     const quests = (level: number) => xpToNext(level) / (QUEST.xp * mobScale(level).xp); // (quests' XP at your level)
     const kills = (level: number) => xpToNext(level) / (XP.goblin * ARPG.kill * mobScale(level).xp); // (kills of your own level)
-    for (let l = LEVELLING.from; l < 60; l++) {
+    for (let l = LEVELLING.from; l <= 20; l++) {
       expect(quests(l), `level ${l}`).toBeCloseTo(LEVELLING.quests, 1);
       expect(kills(l) / kills(LEVELLING.from), `level ${l}`).toBeGreaterThan(0.95);
       expect(kills(l) / kills(LEVELLING.from), `level ${l}`).toBeLessThan(1.05);
     }
+  });
+  it('past 20 each level takes about 2% longer than the last, 59 twice as long as 20', () => {
+    const work = (level: number) => xpToNext(level) / mobScale(level).xp;
+    for (let l = 20; l < 59; l++) { expect(work(l + 1) / work(l), `level ${l + 1}`).toBeGreaterThan(1.01); expect(work(l + 1) / work(l), `level ${l + 1}`).toBeLessThan(1.03); }
+    expect(work(59) / work(20)).toBeCloseTo(2, 1);
   });
   it('no level is a wall after the one before (Steve 2026-12-25: "super fast 1-5 then progress stalled suddenly")', () => {
     const pays = (level: number) => XP.goblin * killPay(level) * mobScale(level).xp, kills = (level: number) => xpToNext(level) / pays(level);

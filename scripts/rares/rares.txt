@@ -285,7 +285,7 @@ golemling>rockelemental | Smoldar | Smoldar | black rock, orange bands | rock=2c
 sailback>helboar | Crystalback | Crystalback | violet-blue hide, white spines | hide=5458a8 dark=c4c0c4
 golemling>wolf=raremastiff | Rexxus | Rexxus | tan mastiff, dark muzzle | fur=a87c5c
 tarantula>boar=rarewarboar | Hogzilla | Hogzilla | cream-white boar, black crest, red-marked plates | hide=a09078 dark=2c2420
-golemling>zhevra=rarefelsteed | Shleipnarr | Shleipnarr | black horse, burning hooves | all=241c1c
+golemling>zhevra=rarefelsteed | Shleipnarr | Shleipnarr | a felsteed: black-brown, black mane, hooves, eyes and nostrils on fire | 
 
 [peaks]
 worg | Deathmaw | Deathmaw | brown-tan, a dark back | fur=80603c pale=d0b080

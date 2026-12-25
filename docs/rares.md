@@ -337,7 +337,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | searinggorge | Crystalback | Crystalback | sailback | helboar | violet-blue hide, white spines |
 | searinggorge | Rexxus | Rexxus | golemling | raremastiff | tan mastiff, dark muzzle |
 | searinggorge | Hogzilla | Hogzilla | tarantula | rarewarboar | cream-white boar, black crest, red-marked plates |
-| searinggorge | Shleipnarr | Shleipnarr | golemling | rarefelsteed | black horse, burning hooves |
+| searinggorge | Shleipnarr | Shleipnarr | golemling | rarefelsteed | a felsteed: black-brown, black mane, hooves, eyes and nostrils on fire |
 | peaks | Deathmaw | Deathmaw | worg | worg | brown-tan, a dark back |
 | peaks | Gorgon'och | Gorgon'och | ogre | ogremage | two heads, yellow-tan skin, blue cloth |
 | peaks | Hahk'Zor | Hahk'Zor | ogre | rareogre | tan skin, black and white plate |
