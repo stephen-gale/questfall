@@ -1,4 +1,4 @@
-// The capitals besides Kingsreach and Orgrimar (Steve 2026-12-25: "Build all the capital cities, but just their main areas /
+// The capitals besides Stormwynd and Orgrimar (Steve 2026-12-25: "Build all the capital cities, but just their main areas /
 // iconic landmarks - not full scale"; "Each will have the same buildings and functionality"): Ironforge, Darnassus and the
 // Exodar, Thunder Bluff, the Undercity and Silvermoon, and Shattrath and Dalaran, which are open to both sides. Each is a plan of
 // its own, `<city>.json`: `open` (where you can walk, which its rim is modelled from too: scripts/blender/capital_rim.py; make

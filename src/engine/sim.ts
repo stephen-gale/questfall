@@ -47,7 +47,7 @@ export const townOf = (s: State) => zone(zoneSeed(s.townSeed, 'town')).town!;
 /** Where the Hearthstone brings you (Steve 2026-12-18): the inn you last made your home at a tavern, in the city or any
  *  settlement; Goldenshire's, Elwin Forest's settlement, until you do. */
 export const HOME: ZoneKind = 'plains';
-export const homeOf = (s: State): ZoneKind => s.recent.home ?? (s.bounty ? 'town' : HOME); // (Last Stand: Kingsreach till you set another inn)
+export const homeOf = (s: State): ZoneKind => s.recent.home ?? (s.bounty ? 'town' : HOME); // (Last Stand: Stormwynd till you set another inn)
 /** The town your Hearthstone's set to (its `hearth`: outside the tavern's door). */
 export const homeTown = (s: State) => zone(zoneSeed(s.townSeed, homeOf(s))).town!;
 /** The tavern here (the city's or a settlement's) if you're within reach of it, to make it your home. */

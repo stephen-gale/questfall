@@ -1,4 +1,4 @@
-// Orgrimar, the Blood Pact's city: Kingsreach's opposite number, built by hand like it (Steve 2026-12-24: "You'll need to
+// Orgrimar, the Blood Pact's city: Stormwynd's opposite number, built by hand like it (Steve 2026-12-24: "You'll need to
 // build orgrimmar like you have the alliance city"), after WoW's own map and pictures (the census: docs/orgrimar.md). A red
 // canyon of six valleys joined by passes: the Valley of Strength inside the south gate (the bank under its Sky Tower, the
 // flight master, the inn, the auction house, the Meeting Stone), the Valley of Spirits to the west of it, the Cleft of Shadow

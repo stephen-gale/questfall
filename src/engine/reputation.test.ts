@@ -84,7 +84,7 @@ describe('reputations', () => {
     expect(zone(old.worldSeed).kind).toBe('stratholmedead');
   });
 
-  it('are named as a sentence would', () => { expect((['shatteredsun', 'kingsreach', 'argentdawn'] as const).map(inWords)).toEqual(['the Shattered Sun', 'Kingsreach', 'the Order of the Argent Dawn']); });
+  it('are named as a sentence would', () => { expect((['shatteredsun', 'kingsreach', 'argentdawn'] as const).map(inWords)).toEqual(['the Shattered Sun', 'Stormwynd', 'the Order of the Argent Dawn']); });
 
   it('switched off, nothing is earned, told or given, and the game\'s other rolls come out the same', () => {
     REPUTATION.on = false;

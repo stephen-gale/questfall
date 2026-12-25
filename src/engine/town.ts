@@ -586,7 +586,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   return { name, wide, deep, colour, x: mid.x, z: mid.z, gates: shown, streets, lanes, start, pieces, folk, givers, hearth, flight };
 }
 
-/** Kingsreach's street furniture (Steve, 2026-12-25), each from pictures of Stormwind (scripts/blender/lm_kingsreach.py): how much room it takes, and how much of that is solid. */
+/** Stormwynd's street furniture (Steve, 2026-12-25), each from pictures of Stormwind (scripts/blender/lm_kingsreach.py): how much room it takes, and how much of that is solid. */
 const DRESS_ROOM = { lamp: [0.45, 0.35], bed: [1.9, 0], planter: [1.75, 1.15], pine: [1.6, 1.05], wagon: [1.9, 1.2], fountain: [3.2, 2.8] } as const;
 /** How it's set out (m): the lamps' distance apart along a street (either side in turn), how far off its middle they and the beds stand, and how far apart the trees are. */
 const CITY_DRESS = { lamps: 6.5, lampOff: 2.65, bedOff: 3.5, trees: 7.5, square: 9.5 };

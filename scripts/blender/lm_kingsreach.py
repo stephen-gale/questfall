@@ -1,4 +1,4 @@
-# Kingsreach's street furniture, from pictures of Stormwind (Steve 2026-12-25: the city reviewed for fullness): its blue-capped street lamps
+# Stormwynd's street furniture, from pictures of Stormwind (Steve 2026-12-25: the city reviewed for fullness): its blue-capped street lamps
 # (Valley of Heroes), trees in square stone planters and the three-tiered fountain (Dwarven District), kerbed beds of shrubs and flowers
 # (the Park, Cathedral Square) and the barrel wagon (Dwarven District). Set out along the streets by CITY_DRESS in src/engine/town.ts.
 #

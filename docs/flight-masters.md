@@ -10,7 +10,7 @@ roost: `ROOSTED` in `src/ui/folk.ts`; flown: `View.FLIERS` in `src/ui/view.ts`. 
 
 | Figure | WoW's | What makes it | Zones | Verdict |
 |---|---|---|---|---|
-| `flyer_human` | Dungar Longdrink, Thor, Cedrik Prose | red leather, gold spread wing, fleece cuffs, tan breeches, goggles | Kingsreach, plains, westfall, arathi, deadwind | matches; shoulders softer |
+| `flyer_human` | Dungar Longdrink, Thor, Cedrik Prose | red leather, gold spread wing, fleece cuffs, tan breeches, goggles | Stormwynd, plains, westfall, arathi, deadwind | matches; shoulders softer |
 | `flywoman_human` | Ariena Stormfeather, Felicia Maline, Shellei Brondir, Darla Harris, Alexandra Constantine | the same | redridge, haunted, wetlands, hillsbrad, blastedlands | matches |
 | `flyer_dwarf` | Thorgrum Borrelson, Guthrum Thunderfist, Gyll, Baldruc, Brubeck Stormfoot | the same in Wildhammer orange-red | dunmorogh, lochmodan, hinterlands, peaks, jungle, dustwallow, shadowmoon | matches; hair always red |
 | `flywoman_dwarf` | Khaelyn Steelwing, Lanie Reed, Bera Stonehammer, Borgus Stoutarm | the same, no goggles | epl, searinggorge, desert, hellfire | hellfire's Krill Bitterhue wears plate and a tabard: strays |

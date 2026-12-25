@@ -17,7 +17,7 @@ const H = (era: Era, name: string, ...places: WildKind[]): Rep => ({ name, era, 
 
 /** In WoW's own order: the cities, the old world's others as you come to them, then Outland's and Northrend's. */
 export const REPS = {
-  kingsreach: F('old', 'Kingsreach', 'plains', 'westfall', 'redridge', 'haunted', 'hillsbrad', 'dustwallow', 'blastedlands', 'peaks', 'cave', 'stockade', 'sunkentemple', 'lowerblackrock', 'upperblackrock', 'onyxiaslair', 'blackwinglair'),
+  kingsreach: F('old', 'Stormwynd', 'plains', 'westfall', 'redridge', 'haunted', 'hillsbrad', 'dustwallow', 'blastedlands', 'peaks', 'cave', 'stockade', 'sunkentemple', 'lowerblackrock', 'upperblackrock', 'onyxiaslair', 'blackwinglair'),
   ironforge: F('old', 'Ironforge Hold', 'dunmorogh', 'lochmodan', 'wetlands', 'uldaman'),
   gnomeregan: F('old', 'Gnomeragan Exiles', 'gnomeregan'),
   darnassus: F('old', 'Darnassas', 'teldrassil', 'darkshore', 'moonwood', 'desolace', 'cove', 'blackfathom'),

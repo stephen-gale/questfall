@@ -14,7 +14,7 @@ export const SIDE_RACES = {
 export const sideOfRace = (race: string | null | undefined): Faction => ((SIDE_RACES.horde as readonly string[]).includes(race ?? '') ? 'horde' : 'alliance');
 
 /** Whether the Blood Pact can be played (its city and towns are being built: Steve 2026-12-24). Until then its races are
- *  hidden on New character, and anyone who is one already lives in Kingsreach. */
+ *  hidden on New character, and anyone who is one already lives in Stormwynd. */
 export const HORDE_OPEN: boolean = true;
 /** Whose world a character of this race lives in. */
 export const homeSide = (race: string | null | undefined): Faction => (HORDE_OPEN ? sideOfRace(race) : 'alliance');
@@ -39,7 +39,7 @@ export const CITIES: Record<Faction, readonly City[]> = {
   horde: ['orgrimar', 'thunderbluff', 'undercity', 'silvermoon', 'shattrath', 'dalaran'],
 };
 export const CITY_LABEL: Record<City, string> = {
-  kingsreach: 'Kingsreach', ironforge: 'Ironforge Hold', darnassus: 'Darnassas', exodar: 'The Exodarr', orgrimar: 'Orgrimar', thunderbluff: 'Thunder Bluffs', undercity: 'The Under City', silvermoon: 'Silvermoone',
+  kingsreach: 'Stormwynd', ironforge: 'Ironforge Hold', darnassus: 'Darnassas', exodar: 'The Exodarr', orgrimar: 'Orgrimar', thunderbluff: 'Thunder Bluffs', undercity: 'The Under City', silvermoon: 'Silvermoone',
   shattrath: 'Shattrathe', dalaran: 'Dalaraan',
 };
 const CITY_BIT = 1 << 20, CITY_STEPS = 8;

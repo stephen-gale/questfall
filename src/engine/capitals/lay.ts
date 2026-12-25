@@ -1,4 +1,4 @@
-// Lays out a city from a plan of its own rather than inside Kingsreach's walls: Orgrimar (orgrimar.ts) and every capital here.
+// Lays out a city from a plan of its own rather than inside Stormwynd's walls: Orgrimar (orgrimar.ts) and every capital here.
 // Where you can walk is the plan's `open` (round-ended strips), and what stands round it (cliffs, walls, the edge of a drop) is
 // modelled from the same strips, so the two always meet.
 import { MEETING } from '../meeting';

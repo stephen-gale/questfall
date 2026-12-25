@@ -177,7 +177,7 @@ const SPEAKER = (off: boolean) => gameIcon(off ? 'muted' : 'sound');
 /** HTML-safe text (names are typed in). */
 const esc = (t: string) => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 /** Something threw while the game was starting, or the world was being put back or played (Steve 2026-12-21: a saved
- *  world that wouldn't load left a black screen). A card says what went wrong; Back to Kingsreach keeps the character but
+ *  world that wouldn't load left a black screen). A card says what went wrong; Back to Stormwynd keeps the character but
  *  sets the world in progress aside (kept under laststand-run-broken, given back once by the next build) and starts afresh in the city. */
 let fatalShown = false;
 function fatal(err: unknown) {
@@ -2526,7 +2526,7 @@ async function start() {
   for (const c of characters()) noteClass(c.cls, c.level);
   checkAchievements(profile.level, profile); // (those already reached by what was counted before: earned quietly)
   view.companionOut = profile.petOut ?? null;
-  // A world set aside by the error card's Back to Kingsreach is given back once, on the next build (which may have fixed it).
+  // A world set aside by the error card's Back to Stormwynd is given back once, on the next build (which may have fixed it).
   try {
     const broken = localStorage.getItem('laststand-run-broken'), was = JSON.parse(localStorage.getItem('laststand-crash') ?? 'null') as { build?: string } | null;
     if (broken !== null && was?.build !== __BUILT_AT__) { if (localStorage.getItem('laststand-run') === null) localStorage.setItem('laststand-run', broken); localStorage.removeItem('laststand-run-broken'); }

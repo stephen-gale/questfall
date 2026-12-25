@@ -2195,7 +2195,7 @@ export class View {
     const gh = this.camH = this.camH + (heightAt(this.camPos.x, this.camPos.z) + this.alt - this.camH) * k;
     this.camera.position.set(this.camPos.x + s.x, gh + TOP.up * this.zoom + s.y, this.camPos.z + TOP.back * this.zoom + s.z);
     this.camera.lookAt(this.camPos.x + s.x * 0.5, gh, this.camPos.z + TOP.look);
-    SEE.near.value = 0; SEE.on.value = 1; SEE.ring.value = this.alt > 1 || zoneKind(this.worldSeed) === 'town' ? 0 : SEE_RING.ring; /* (not up on the gryphon, nor in Kingsreach: no fights there, its roofs kept) */ SEE.cam.value.copy(this.camera.position); SEE.player.value.set(px, heightAt(px, pz) + this.alt + 1.0, pz); // (canopies and roofs between the camera and him fade, as in the behind view)
+    SEE.near.value = 0; SEE.on.value = 1; SEE.ring.value = this.alt > 1 || zoneKind(this.worldSeed) === 'town' ? 0 : SEE_RING.ring; /* (not up on the gryphon, nor in Stormwynd: no fights there, its roofs kept) */ SEE.cam.value.copy(this.camera.position); SEE.player.value.set(px, heightAt(px, pz) + this.alt + 1.0, pz); // (canopies and roofs between the camera and him fade, as in the behind view)
   }
 
   /** Turn events into feel: sound, buzz, sparks, flashes, shake, numbers. Returns hit-stop seconds wanted. */

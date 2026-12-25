@@ -65,7 +65,7 @@ function pactContact(zone: string, mark: string): Person {
 /** The city's gate warden, a side's. */
 export const wardenOf = (side: Faction): Person => (side === 'horde' ? { name: 'Gatekeeper Mokrash', look: 'folk_guard_orc' } : WARDEN);
 /** A quest's words as a side's own people would say them: its city, its first town and its flyers. */
-const PACT_WORDS: [RegExp, string][] = [[/Kingsreach/g, CITY_NAMES.horde], [/Goldenshire/g, 'Razor Hills'], [/gryphon master/g, 'wyvern master'], [/our gryphons/g, 'our wyverns']];
+const PACT_WORDS: [RegExp, string][] = [[/Stormwynd/g, CITY_NAMES.horde], [/Goldenshire/g, 'Razor Hills'], [/gryphon master/g, 'wyvern master'], [/our gryphons/g, 'our wyverns']];
 export const inWordsOf = (text: string, side: Faction) => (side === 'horde' ? PACT_WORDS.reduce((t, [a, b]) => t.replace(a, b), text) : text);
 
 /** What each quest's giver says offering it (`tell`) and on its handing in (`done`). Placeholders: {name} (you), {class},
@@ -422,7 +422,7 @@ export const STORY: Partial<Record<QuestId, [string, string]>> = {
   furs: ['Yetis raid our stores, and they don\'t even like the food. They sit on it. But there\'s no warmer fur in the world, and I\'m the one who\'s been sleeping next to the broken shutter.', 'Oh, that\'s warm. It smells dreadful, and I\'m never taking it off.'],
   dusktracts: ['The Duskhammer hand these tracts to anyone hungry enough to listen. Two of our own have walked off to join them. Bring me every copy you find on them, and I will find a use for the paper.', 'Page after page about the end of all things. They cannot even spell it.'],
   threshercrests: ['Nobody believes me about the thing in the shallows. Neck like a ship\'s mast, crest like a flag. Bring me a few of those crests and we will see who is laughing in the tavern.', 'Ha! Mounted over the bar by nightfall. Every one of them.'],
-  scarabcases: ['Ladies in Kingsreach are paying silver for scarab wing cases. Brooches, combs, who knows. The scarabs are not selling, so that is where you come in.', 'Lovely colour on these. I will not tell them where the legs went.'],
+  scarabcases: ['Ladies in Stormwynd are paying silver for scarab wing cases. Brooches, combs, who knows. The scarabs are not selling, so that is where you come in.', 'Lovely colour on these. I will not tell them where the legs went.'],
   tankvalves: ['Every boiler down there is my own design, and every one is running hot. Pull the valves before the whole city goes up. Lefty loosey, mind.', 'Still warm! And you still have your eyebrows. Splendid.'],
   sentrylamps: ['The sentries see everything and tell Thermaplugg all of it. Take their lamps and he is as blind as a trogg in a sack.', 'They keep blinking at me. I have put them in a drawer.'],
   nullcoils: ['No spell will stick to an enforcer while its coil is turning. Clever, if I say so myself. Bring me the coils and I shall do something cleverer.', 'Marvellous. Do not wear those near a mage.'],

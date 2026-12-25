@@ -17,7 +17,7 @@ const after = (id: string, text: string): Title => ({ id, text });
 /** WoW's class orders' own, for reaching level 60 as the class: worn by that class alone. */
 const order = (cls: ClassId, text: string): Title => ({ id: `class-${cls}`, text, before: true, cls });
 
-/** A faction's: "of Kingsreach". Those that read better otherwise: */
+/** A faction's: "of Stormwynd". Those that read better otherwise: */
 const OF: Partial<Record<RepId, string>> = { argentdawn: 'of the Argent Dawn', keepers: 'Keeper of Time' };
 const exalted = (rep: RepId): Title => ({ id: `exalted-${rep}`, text: OF[rep] ?? `of ${inWords(rep)}`, rep });
 

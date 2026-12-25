@@ -122,7 +122,7 @@ stats. Everything is saved in the browser (`warrior-character`).
 Steve 2026-12-24, "Playing as the Horde". A character's race is their side for good (`src/engine/sides.ts`): **The Commonwealth** (Human, Dwarf,
 Nightwood Elf, Gnome, Draenei) or **The Blood Pact** (Orc, Deathless, Oxkin, Troll, Blood Elf). New character shows both, a column each; the names
 Alliance and Horde are never shown. What the side changes:
-- **The city:** Kingsreach, or **Orgrimar** (`src/engine/orgrimar.ts`, `docs/orgrimar.md`), with the same things to do: quest board, Meeting Stone,
+- **The city:** Stormwynd, or **Orgrimar** (`src/engine/orgrimar.ts`, `docs/orgrimar.md`), with the same things to do: quest board, Meeting Stone,
   flight master, inn, market, smithy and a trainer for every class (Warrior at the Hall of the Braves, Paladin and Shaman at Grommosh Hold, Hunter at the Hunters' Hall, Mage
   at the Darkbriar Lodge, Rogue at the Shadowswift Den, Priest at the Spirit Lodge, Warlock at the Darkfire Enclave, Druid at the Elders' Lodge, an oxkin tent).
 - **Its other capitals** (Steve 2026-12-25; `docs/capitals.md`): Ironforge Hold, Darnassas and the Exodarr for the Commonwealth, Thunder Bluffs, the Under City and
@@ -1912,7 +1912,7 @@ Melee, in plate, Strength: a two-hander, or a blade in each hand (one blade unti
 rank of that level trained, greens of it in every slot, a two-handed sword, 5 gold and every talent point to spend. They wake at **the Waking Barrow** in Deadwinds Pass
 (a landmark of our own, beside Morgan's Plot) and have three quests of their own, one after another, told by the hill, each paid out there with an item at their feet:
 **Back to Sleep** (30 of the restless dead), **Grave Robbers** (9 stolen grave goods from the ogres) and the **Deadwind Twinmage**. Then a visit to their trainer at the
-**Hollow Barrow**, a burial mound in Kingsreach's north-east corner and in Orgrimar's Valley of Wisdom, and after that the board, as everybody. Played by a bot: about four minutes, to level 58.
+**Hollow Barrow**, a burial mound in Stormwynd's north-east corner and in Orgrimar's Valley of Wisdom, and after that the board, as everybody. Played by a bot: about four minutes, to level 58.
 
 He works as the Warrior does move for move (`TWIN`), with four things of his own (`IDENTITY`, `RESOURCES`):
 
@@ -3070,7 +3070,7 @@ each dungeon and raid also following wow sequencing"). There are no Nether Rifts
 comes ("You have to defeat enough of the mobs in the dungeon to summon the boss"). No quests in them. The road: `ORDER` and `ROAD` in
 `src/engine/rifts.ts` (the code still says rift); how it runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.ts`; the portal home: `src/ui/portal.ts`.
 
-- **The Meeting Stone** stands alone in the middle of Kingsreach's square, where the streets meet, on a round of brick with four waystones (`MEETING` in `town.ts`; the market is just off the square, by the landing), blue, not WoW's red (Steve: "Red looks nefarious"). It opens on the list of dungeons and raids (Steve, 2026-12-24), at the last you ran (at first, the furthest you've reached), each with the tier it leaves. It lists what's open to you with something left to do there; **Filters** has two ticks, both off at first, **Show unavailable** (those not open yet) and **Show completed**, which stay as set while the game's open. Tap one for what's left there, its set and tokens, its **Lore** (below, The Lore Library) and **Enter**; the arrows step along those listed. The one you're part way through has Continue in place of Enter, and Start again.
+- **The Meeting Stone** stands alone in the middle of Stormwynd's square, where the streets meet, on a round of brick with four waystones (`MEETING` in `town.ts`; the market is just off the square, by the landing), blue, not WoW's red (Steve: "Red looks nefarious"). It opens on the list of dungeons and raids (Steve, 2026-12-24), at the last you ran (at first, the furthest you've reached), each with the tier it leaves. It lists what's open to you with something left to do there; **Filters** has two ticks, both off at first, **Show unavailable** (those not open yet) and **Show completed**, which stay as set while the game's open. Tap one for what's left there, its set and tokens, its **Lore** (below, The Lore Library) and **Enter**; the arrows step along those listed. The one you're part way through has Continue in place of Enter, and Start again.
   **Completed** is nothing left to do there (Steve: "all set pieces have been found from it, all locations in it have been explored etc"; `src/ui/dungeonLeft.ts`): its boss beaten, and each of a raid's; every place explored; every rare elite that roams it defeated; every companion and mount that drops only there found; and every piece of the set it leaves, for your class, wherever it was found. A place that comes twice has its boss to beat each time. Rare elites, companions and mounts count from any of your characters.
   It **glows** when something has opened since you last looked (`stepsOpen`; "Meeting stones should glow when a new dungeon becomes available").
 - **A step opens** at its level, once the one before it has been beaten. A character from before the road keeps what was open to it: by its level every one of the old world's dungeons, and the places as hard as its best rift (`roadReached`). Settings → Gameplay → Dungeons opens them all, for trying them.
@@ -3402,7 +3402,7 @@ A title does nothing but look good. One earned by what an account shares may be 
 | Ambassador *name* | Become Exalted with every city |
 | *name* the Argent Champion | Become Exalted with the Argent Dawn and the Argent Crusade |
 | *name*, Guardian of Cenarios | Become Exalted with the Circle of Cenarios and the Cenarion Expeditioners |
-| *name* of Kingsreach | Become Exalted with Kingsreach |
+| *name* of Stormwynd | Become Exalted with Stormwynd |
 | *name* of Ironforge Hold | Become Exalted with Ironforge Hold |
 | *name* of the Gnomeragan Exiles | Become Exalted with the Gnomeragan Exiles |
 | *name* of Darnassas | Become Exalted with Darnassas |

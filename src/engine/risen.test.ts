@@ -39,7 +39,7 @@ describe('the Dread Knight wakes', () => {
     expect(step(home, { ...input, visit: 'trainer' }).state.givers).toHaveLength(3);
   });
   it('the hill has words of its own for them', () => {
-    const c = { name: 'Osmere', cls: 'Dread Knight', zone: '', settlement: '', city: 'Kingsreach' };
+    const c = { name: 'Osmere', cls: 'Dread Knight', zone: '', settlement: '', city: 'Stormwynd' };
     for (const id of ['guardian_twinmage', 'trainer'] as const) { const t = questStory(QUESTS.find(q => q.id === id)!, c, 3, true).tell; expect(t).not.toMatch(/\{/); expect(RISEN_STORY[id]).toBeTruthy(); }
   });
 });

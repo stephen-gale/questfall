@@ -13,12 +13,12 @@ takes all of it out again: nothing is then earned or shown, and points already e
 ## The factions
 
 WoW's own, by near names. Which zones and dungeons are whose follows who gives the quests or whose reputation the dungeon earns in WoW. Where WoW gives none, it's the
-nearest neighbour's, and ours: Blackrock's spires, Blackwings' Lair, Onyxea's Lair and the Sunken Temple to Kingsreach, the nerubian and frozen halls to the Ebon Blade,
+nearest neighbour's, and ours: Blackrock's spires, Blackwings' Lair, Onyxea's Lair and the Sunken Temple to Stormwynd, the nerubian and frozen halls to the Ebon Blade,
 the titans' halls to the Explorers, the Culling to the Timekeepers. Zul'Aman is no one's.
 
 | Faction | WoW's | Crest (cloth, emblem) | Its places | To the Blood Pact |
 |---|---|---|---|---|
-| Kingsreach | Stormwind | lion (#1d2a86, #f0c84a) | Elwin Forest, Westfell, Redridge Hills, Duskwold, Hillsbrand Foothills, Dustwallow Mire, The Blasted Land, The Burning Steppe, The Dead Mines, The Stockades, The Sunken Temple, Lower Blackrock Spires, Upper Blackrock Spires, Onyxea's Lair, Blackwings' Lair | Elwin Forest, Westfell, Redridge Hills, Duskwold |
+| Stormwynd | Stormwind | lion (#1d2a86, #f0c84a) | Elwin Forest, Westfell, Redridge Hills, Duskwold, Hillsbrand Foothills, Dustwallow Mire, The Blasted Land, The Burning Steppe, The Dead Mines, The Stockades, The Sunken Temple, Lower Blackrock Spires, Upper Blackrock Spires, Onyxea's Lair, Blackwings' Lair | Elwin Forest, Westfell, Redridge Hills, Duskwold |
 | Ironforge Hold | Ironforge | warhammer (#a8441c, #e8d8b8) | Dun Morrogh, Loch Modain, The Wetlands, Uldamon | Dun Morrogh, Loch Modain, The Wetlands |
 | Gnomeragan Exiles | Gnomeregan Exiles | gears (#3a2a6e, #c89a5a) | Gnomeragan | none: the Commonwealth's own |
 | Darnassas | Darnassus | oak (#43325c, #dcd6e6) | Teldrasil, Darkshores, Ashen Vale, Desolance, Azhara, Blackfathom Depths | Teldrasil, Darkshores |

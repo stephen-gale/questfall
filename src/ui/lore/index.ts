@@ -13,7 +13,7 @@ import { PLACE_LORE } from './places';
 
 /** Names that are no zone's or boss's in the game, or shorter than theirs: as close to WoW's as a small change allows, as everywhere. */
 export const PEOPLE: Record<string, string> = {
-  kingsreach: 'Kingsreach', ironforge: 'Ironforge Hold', lordaeran: 'Lordaeran', dalaraan: 'Dalaraan', gilneas: 'Gilneras', thedarkportal: 'the Dark Portal', blackrockmountain: 'Blackrock Mountain', strat: 'Strathholme',
+  kingsreach: 'Stormwynd', ironforge: 'Ironforge Hold', lordaeran: 'Lordaeran', dalaraan: 'Dalaraan', gilneas: 'Gilneras', thedarkportal: 'the Dark Portal', blackrockmountain: 'Blackrock Mountain', strat: 'Strathholme',
   ulduarr: 'Ulduarr', auchindounn: 'Auchindounn', draenorr: 'Draenorr',
   redmasks: 'Redmasks', ebonpact: 'Ebonpact', deathless: 'Deathless', oxkin: 'Oxkin', draenai: 'draenai',
   arthus: 'Arthus', uthar: 'Uthar', medivhe: 'Medivhe', guldann: 'Gul\'dann', nerzhull: 'Ner\'zhull', illidann: 'Illidann', kaelthos: 'Kael\'thos', thrall: 'Thral', grom: 'Grom Hellscreem', akama: 'Akamma', sylvannas: 'Sylvannas', anveena: 'Anveenah',

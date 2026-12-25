@@ -1,7 +1,7 @@
 # The other capitals
 
 Steve, 2026-12-25: "Build all the capital cities, but just their main areas / iconic landmarks - not full scale", "Allow players of a faction to go
-between each using the flight master" and "Each will have the same buildings and functionality". Kingsreach (Stormwind) and Orgrimar
+between each using the flight master" and "Each will have the same buildings and functionality". Stormwynd (Stormwind) and Orgrimar
 (`docs/orgrimar.md`) stood already; these are the other eight. The pictures are Warcraft Wiki's; they stay out of this public repository, so they're
 named here by file.
 
@@ -87,4 +87,4 @@ make the rim again. How each looks (light, paving, rim, map): `src/ui/capitalLoo
 | Undercity | the canals | `Canals`, `Sewers` | green slime under stone bridges | matches |
 
 **Strays:** each is its best-known places close together, not its whole map. What WoW has indoors (the Undercity, the Exodar, Ironforge) is open to
-the camera from above, and halls are fronts: nothing is gone into, as in Kingsreach. The Deeprun Tram and the portals are only for show.
+the camera from above, and halls are fronts: nothing is gone into, as in Stormwynd. The Deeprun Tram and the portals are only for show.

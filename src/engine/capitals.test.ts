@@ -1,4 +1,4 @@
-// The capitals besides Kingsreach and Orgrimar (docs/capitals.md): each works like home, and flying between them changes nothing else.
+// The capitals besides Stormwynd and Orgrimar (docs/capitals.md): each works like home, and flying between them changes nothing else.
 import { describe, expect, it } from 'vitest';
 import { capitalModel, CODE, HALLS, outOfCapital } from './capitals';
 import { CLASSES } from './loot';
