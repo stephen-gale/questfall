@@ -498,7 +498,7 @@ describe('the quests\' story (Steve, 2026-12-17)', () => {
     const t = questStory(QUESTS.find(q => q.id === 'dispatch')!, { name: 'Brynja', cls: 'Warrior', zone: 'Elwin Forest', settlement: 'Goldenshire', to: 'Scout Edda Rook', mark: 'the lumber mill' });
     expect(t.tell).toContain('Scout Edda Rook'); expect(t.tell).toContain('the lumber mill'); expect(t.tell).not.toContain('{');
     // (Every placeholder filled, {class} too, in every quest's words.)
-    const c = { name: 'Brynja', cls: 'Warrior', zone: 'Elwin Forest', settlement: 'Goldenshire', to: 'Scout Edda Rook', mark: 'the lumber mill' };
+    const c = { name: 'Brynja', cls: 'Warrior', zone: 'Elwin Forest', settlement: 'Goldenshire', to: 'Scout Edda Rook', mark: 'the lumber mill', city: 'Kingsreach' };
     for (const q of QUESTS) { const w = questStory(q, c, 2); expect(w.tell + w.wait + w.done, q.id).not.toContain('{'); }
   });
 
