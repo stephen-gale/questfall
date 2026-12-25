@@ -361,3 +361,113 @@ def st_pit(k):  # an eight-sided floor of mossed gold stone about a black well, 
     k.cyl(0.35, 0.3, 0.3, (0, 2.6, 0.33), n=8, paint=GOLD); k.cyl(0.16, 0.13, 1.7, (0, 2.6, 0.6), n=7, paint=WAX); k.flame(0, 2.6, 2.3, 0.22, FIRE2); k.vines(7, 1.0, 2.4, 4.4, P('#2c4a24', top='#4a6e34'), 0, 3.7)
     for x, y in ((-3.6, -0.6), (3.4, -1.8), (-1.6, -3.6)): k.bones(5, 0.7, x, y + 0.0, h=0.7)
     k.lamp(0, -0.6, 9, '#ffe890')
+
+# ==== the old world's raids ====
+from dg_raids import MRD, MR, MRO
+from dg_raids_south import ZS, ZD, ZB, TEAL, TIM, VINE, LEAF as ZLEAF, OCH, BLUD, BLOOD, QD, QS, QC, QSA, OBE, OBG, FLS, FLD, PIT, TS as TQ, TSD as TQD, VBR, ORG, TSAND, stair, mask, spiral, drape, post, bamboo, cobra
+GSTONE = P('#5e5234', top='#867850', blotch=0.4, var='#4c5c34', freq=0.9); GSTONE_D = P('#3e3522', top='#5c5034', blotch=0.35); TEAL_D = P('#0f4a46', top='#23786c', dark=0.7, blotch=0.4, var='#3c3a22', freq=1.6); LEDGE = P('#54432a', top='#7e6844', blotch=0.35)
+def storey(k, w, d, h, z=0, y=0, batter=0.88, ledge=True, eave=0.35):
+    """One storey of a Gurubashi temple: walls of squared blocks leaning in, a teal band under a timber ledge."""
+    k.box((w, d, h), (0, y, z), paint=GSTONE, taper=batter)
+    n = max(3, round(h / 0.62))
+    for j in range(n):  # the courses of blocks, on the front and the two sides that show
+        zz = z + h * (j + 0.08) / n; q = 1 - (1 - batter) * (j + 0.5) / n; m = max(3, round(w / 1.05))
+        for i in range(m): x = (i + 0.5 + (0.24 if j % 2 else -0.24)) / m - 0.5; k.box((w / m * 0.86, 0.12, h / n * 0.82), (x * w * q * 0.94, y - d / 2 * q - 0.01, zz), paint=GSTONE if (i * 3 + j) % 4 else GSTONE_D, jitter=0.02)
+        for s in (-1, 1):
+            c = max(2, round(d / 1.2))
+            for i in range(c): k.box((0.12, d / c * 0.84, h / n * 0.82), (s * (w / 2 * q + 0.01), y + ((i + 0.5) / c - 0.5) * d * q * 0.94, zz), paint=GSTONE if (i + j) % 3 else GSTONE_D, jitter=0.02)
+    if not ledge: return
+    W, D = w * batter + eave * 2, d * batter + eave * 2
+    k.box((W - 0.2, D - 0.2, 0.34), (0, y, z + h - 0.12), paint=TEAL_D)
+    for i in range(max(4, round(W / 0.95))): x = (i + 0.5) / max(4, round(W / 0.95)) - 0.5; k.box((0.34, 0.05, 0.16), (x * (W - 0.4), y - D / 2 + 0.07, z + h - 0.03), rot=(0, 28 if i % 2 else -28, 0), paint=TEAL)
+    k.box((W + 0.1, D + 0.1, 0.24), (0, y, z + h + 0.2), paint=LEDGE)
+    for x in (-W / 2, W / 2):
+        for yy in (y - D / 2, y + D / 2): k.box((0.42, 0.42, 0.5), (x, yy, z + h + 0.12), paint=ZB, jitter=0.04)
+def props(k, xs, y, z, h):  # the timbers a ledge rests on, braced
+    for x in xs: k.box((0.3, 0.3, h), (x, y, z), paint=TIM, jitter=0.04); [k.tube([(x, y, z + h - 0.75), (x + s * 0.5, y, z + h - 0.05)], 0.09, TIM, n=4) for s in (-1, 1)]
+def flight(k, x, y0, y1, h, w=1.7, z=0):  # a long flight with a heavy rail each side, blocks along it
+    n = max(5, round(h / 0.36))
+    for i in range(n): k.box((w, (y1 - y0) / n + 0.04, h * (i + 1) / n), (x, y0 + (y1 - y0) * (i + 0.5) / n, z), paint=GSTONE if i % 2 else GSTONE_D)
+    for s in (-1, 1):
+        X = x + s * (w / 2 + 0.18); k.tube([(X, y0 - 0.15, z + 0.35), (X, y1, z + h + 0.35)], 0.2, LEDGE, n=4)
+        for t in (0.0, 0.34, 0.67, 1.0): k.box((0.42, 0.42, 0.6), (X, y0 + (y1 - y0) * t, z + h * t + 0.12), paint=ZB, jitter=0.05)
+@remake
+def zg_altar(k):  # the Altar of the Blood God: a broad battered base with a skull-lined terrace, the stepped tower and its mask, red siphon horns
+    k.dais(9.6, 7.0, 0.3, 0, 0.5, GSTONE_D, 1); storey(k, 9.0, 5.4, 1.9, 0.3, 1.1, 0.9); props(k, (-4.1, 4.1), -1.75, 0.3, 1.8)
+    storey(k, 5.6, 3.2, 1.3, 2.7, 1.9, 0.92); storey(k, 3.4, 2.2, 1.1, 4.4, 2.1, 0.92); k.box((1.7, 1.3, 1.5), (0, 2.1, 5.9), paint=GSTONE, taper=0.86); k.box((1.9, 1.5, 0.3), (0, 2.1, 7.3), paint=TEAL_D); k.box((2.1, 1.7, 0.26), (0, 2.1, 7.6), paint=LEDGE)
+    mask(k, 0, 1.35, 5.85, 0.9, OCH); flight(k, 0, -3.1, -1.2, 2.3); [k.box((0.55, 0.06, 1.7), (s * 1.75, -1.62, 0.45), paint=BLUD) for s in (-1, 1)]; k.box((1.2, 0.1, 0.5), (0, 0.1, 2.75), paint=BLUD)
+    for s in (-1, 1):
+        for i in range(5): k.skull(s * (1.5 + i * 0.56), -1.25, 2.55, 0.62, rot=s * -4)
+        for i in range(4): k.skull(s * (0.55 + i * 0.55), 0.25, 4.25, 0.5)
+        for q, (dx, h) in enumerate(((0, 2.6), (0.55, 2.0))): k.tube([(s * (3.6 + dx), 0.1 - q * 0.5, 2.6), (s * (4.7 + dx), -0.2 - q * 0.5, 2.7 + h * 0.4), (s * (4.6 + dx), -0.4 - q * 0.5, 2.6 + h * 0.85), (s * (3.7 + dx), -0.5 - q * 0.5, 2.6 + h)], [0.3, 0.26, 0.17, 0.03], P('#7a1016', top='#c42a26', smooth=True), n=7)
+        k.cyl(0.85, 1.05, 0.45, (s * 3.4, -2.6, 0), n=8, paint=GSTONE_D); k.disc(0.8, (s * 3.4, -2.6, 0.46), paint=BLOOD, n=8); bamboo(k, s * 4.9, 2.9, 5, 4.2)
+    drape(k, -3.2, -1.5, 2.2, 1.5); drape(k, 2.7, -1.5, 2.2, 1.3); k.lamp(0, -2, 10, '#ff8a60')
+@remake
+def zg_panther(k):  # the Temple of Bethekk: storeys leaning in, teal under every ledge, the long railed stair up one side to a hipped roof
+    k.dais(8.6, 6.8, 0.25, 0, 0.6, GSTONE_D, 1); storey(k, 8.0, 5.2, 1.8, 0.25, 1.1, 0.9); props(k, (-3.75, -1.6), -1.7, 0.25, 1.75)
+    storey(k, 5.8, 3.6, 1.5, 2.5, 1.5, 0.9); props(k, (-2.7, -0.5), -0.45, 2.45, 1.5); k.box((3.6, 2.2, 0.9), (-0.2, 1.7, 4.4), paint=GSTONE_D); k.box((0.9, 0.12, 0.7), (0.6, 0.56, 4.45), paint=BLACK)
+    k.box((4.9, 3.2, 0.34), (-0.2, 1.7, 5.3), paint=TEAL_D); k.box((5.2, 3.5, 0.24), (-0.2, 1.7, 5.6), paint=LEDGE); k.box((4.9, 3.2, 1.0), (-0.2, 1.7, 5.84), paint=GSTONE, taper=0.6)
+    for x, y, r in ((-1.6, 0.42, 26), (0.2, 0.36, -22), (1.2, 0.46, 30)): k.box((0.95, 0.08, 0.5), (x, y, 6.0), rot=(-36, r, 0), paint=TEAL)
+    k.box((3.0, 1.95, 0.3), (-0.2, 1.7, 6.8), paint=TEAL_D); k.box((3.2, 2.15, 0.22), (-0.2, 1.7, 7.05), paint=LEDGE); flight(k, 1.75, -3.3, 0.0, 4.2, 1.5)
+    PAN = P('#1c1c26', top='#3e3e50', blotch=0.2)
+    from dg_raids_south import cat
+    k.box((1.7, 1.8, 0.6), (-1.6, -2.5, 0), paint=GSTONE_D); cat(k, -1.6, -2.5, 0.6, 0.95, PAN); [k.brazier(x, -2.9, GSTONE_D, h=1.0) for x in (-3.6, 3.9)]; bamboo(k, 4.3, 2.4, 6, 4.4); bamboo(k, -4.4, 2.9, 5, 3.8); drape(k, -3.4, -1.6, 2.0, 1.4); drape(k, -2.4, -0.4, 3.9, 1.3)
+@remake
+def zg_madness(k):  # the Edge of Madness: standing stones like shark's teeth, thorned vines thick as trees coiled over them, skull-faced drums, the fire
+    SLAB = P('#6e5c3c', top='#9c8860', blotch=0.45, var='#50502e', freq=1.0)
+    for x, y, h, w, l in ((0.5, 2.9, 6.4, 2.5, 0), (2.7, 2.5, 4.6, 2.0, 5), (-2.6, 2.6, 5.0, 2.2, -6), (-4.3, 1.4, 3.2, 1.6, -9)):
+        m = k.mark(); k.box((w, 0.9, h * 0.62), paint=SLAB, taper=0.86, jitter=0.05); k.box((w * 0.86, 0.8, h * 0.24), (0, 0, h * 0.6), paint=SLAB, taper=0.62); k.box((w * 0.54, 0.6, h * 0.17), (0, 0, h * 0.82), paint=SLAB, taper=0.2)
+        for j in range(4): k.box((w * (0.94 - j * 0.05), 0.06, 0.07), (0, -0.46 + j * 0.01, h * (0.12 + j * 0.13)), paint=GSTONE_D)
+        k.group(m, (x, y, -0.1), (0, l, 0))
+    k.skull(0.5, 2.2, 3.6, 1.5); k.box((0.7, 0.08, 0.8), (0.5, 2.38, 1.7), paint=P('#5a1814', top='#8e3020'))
+    for x, y, s in ((-3.0, 0.2, 1.0), (3.9, 0.3, 0.86)):  # the drums, a skull cut in each
+        k.cyl(0.95 * s, 0.85 * s, 0.5 * s, (x, y, 0), n=9, paint=GSTONE_D); k.cyl(0.8 * s, 0.86 * s, 1.8 * s, (x, y, 0.5 * s), n=9, paint=SLAB); k.cyl(1.0 * s, 0.9 * s, 0.4 * s, (x, y, 2.3 * s), n=9, paint=LEDGE); k.skull(x, y - 0.62 * s, 0.75 * s, 1.9 * s, P('#7c6a46', top='#ab9668')); [k.cyl(0.1, 0.02, 0.5 * s, (x + math.cos(a) * 0.8 * s, y + math.sin(a) * 0.8 * s, 2.7 * s), n=4, paint=BONE) for a in (0.6, 1.8, 3.4, 4.7, 5.8)]
+    V = P('#4a4a2a', top='#767646', smooth=True, blotch=0.3); V2 = P('#3c4226', top='#646a3c', smooth=True, blotch=0.3)
+    k.thorn([(5.2, 2.8, -0.2), (4.6, 1.9, 2.6), (3.2, 1.3, 4.6), (1.9, 1.2, 4.3), (1.7, 1.1, 3.2), (2.7, 1.0, 2.8), (3.3, 1.0, 3.6), (2.8, 0.95, 4.2)], 0.5, V, 18); k.thorn([(-1.2, 2.2, -0.2), (-1.7, 1.6, 2.2), (-3.0, 1.2, 3.7), (-4.2, 1.0, 3.2), (-4.1, 0.9, 2.2), (-3.2, 0.8, 2.3), (-3.0, 0.8, 3.0)], 0.42, V2, 15); k.thorn([(4.9, 0.6, -0.3), (4.5, -0.9, 1.0), (3.2, -1.9, 0.9), (1.9, -2.2, -0.3)], 0.4, V, 10); k.thorn([(-4.8, 0.2, -0.3), (-4.4, -1.3, 0.9), (-3.0, -2.1, 0.8), (-2.0, -2.2, -0.3)], 0.34, V2, 9)
+    k.cyl(1.1, 1.3, 0.25, (0, -0.8, 0), n=9, paint=GSTONE_D); [k.rock(0.3, (x, y - 0.8, 0.15), paint=SLAB) for x, y, _ in around(8, 0.95)]; [k.flame(x, y - 0.8, 0.3, q) for x, y, q in ((0, 0.1, 0.7), (-0.35, -0.1, 0.45), (0.35, -0.05, 0.5))]; k.flame(0.1, -1.15, 0.3, 0.4, VIOLET, VIOLET); k.lamp(0, -1, 10, '#ffa870')
+@remake
+def aqr_comb(k):  # the Comb: a hill of pale egg-pods heaped on a spread of red honeycombed flesh
+    COMB = P('#7a2e1c', top='#c0603a', smooth=True, blotch=0.5, var='#8a5a24', freq=1.6); EGG_ = P('#c08a5c', top='#f0c898', smooth=True, blotch=0.3, var='#e09060', freq=1.4); TIP = P('#c0481c', top='#f08040', smooth=True)
+    k.ball(1, (0, 1.6, 0), scale=(5.6, 3.6, 1.5), paint=COMB, sub=3, jitter=0.05); [k.ball(1, (s * 4.6, 0.6, 0), scale=(1.5, 1.6, 0.8), paint=FLD, sub=2, jitter=0.08) for s in (-1, 1)]
+    for i in range(34):  # its cells, dark, over the skirt of it
+        a = math.pi + (i * 0.618 % 1) * math.pi; t = 0.12 + (i * 0.414 % 1) * 0.55; c = math.cos(t); k.ball(0.26 + 0.1 * (i % 3), (math.cos(a) * 5.55 * c, 1.6 + math.sin(a) * 3.55 * c, 1.5 * math.sin(t)), scale=(1.2, 1.0, 0.7), paint=PIT if i % 5 else ORG, sub=1)
+    rows = ((9, 3.7, 2.2, 0.9, 1.0), (8, 3.1, 1.8, 1.7, 1.05), (6, 2.3, 1.3, 2.5, 1.0), (4, 1.4, 0.7, 3.2, 0.95), (1, 0, 0, 3.8, 1.0))
+    for n, rx, ry, z, s in rows:
+        for i in range(n):
+            a = math.pi * 1.0 + math.pi * (i + 0.5) / n if n > 1 else 0; x, y = math.cos(a) * rx, 2.2 + math.sin(a) * ry; q = s * k.u(0.85, 1.15); m = k.mark()
+            k.ball(1, (0, 0, 0.5 * q), scale=(0.56 * q, 0.52 * q, 0.85 * q), paint=EGG_, sub=2); k.cyl(0.3 * q, 0.2 * q, 0.22 * q, (0, 0, 1.18 * q), n=7, paint=TIP); k.disc(0.15 * q, (0, 0, 1.42 * q), n=7, paint=PIT); k.group(m, (x, y, z - 0.35), (-math.sin(a) * 26 if n > 1 else 0, math.cos(a) * 26 if n > 1 else 0, 0))
+    for i in range(7): x = -3.6 + i * 1.2; k.tube([(x, 0.0 - (i % 2) * 0.3, 0.7), (x * 1.08, -1.5 - (i % 2) * 0.4, 0.35), (x * 1.15, -2.4 - (i % 3) * 0.3, 0)], [0.4, 0.28, 0.08], COMB, n=6)
+    for x, y, s in ((-3.6, -2.0, 0.42), (2.9, -2.3, 0.5), (0.7, -2.6, 0.36)): k.ball(s, (x, y, s * 0.6), scale=(1.3, 1, 0.8), paint=QSA, sub=2)
+    for s in (-1, 1): k.tube([(s * 4.9, 2.4, -0.2), (s * 5.3, 2.2, 2.4), (s * 4.4, 1.8, 4.2), (s * 3.2, 1.6, 4.7)], [0.55, 0.42, 0.28, 0.05], FLS, n=7)
+    k.lamp(0, -0.5, 11, '#ff9a60')
+@remake
+def aqt_altar(k):  # the Temple Gates: a long low front under a parapet, the way up its middle, the sun disc in its claws, obelisks behind
+    SL = P('#4a3e58', top='#75657e', blotch=0.35, var='#5a4452', freq=0.8); SLD = P('#2e2638', top='#4c4256', blotch=0.3); BLU = P('#27305c', top='#465498', blotch=0.3); BRZ_ = P('#4c3a30', top='#8a6a50', up=0.35)
+    def key(x, y, z, s): spiral(k, x, y, z, s, SLD)
+    k.box((10.4, 1.5, 1.3), (0, 0.1, 0), paint=SL, taper=0.96); k.box((10.7, 1.8, 0.26), (0, 0.1, 1.3), paint=SLD); k.box((10.0, 2.6, 1.4), (0, 2.0, 0), paint=SLD)
+    for s in (-1, 1):
+        for i in range(3): X = s * (2.2 + i * 1.35); k.box((0.95, 0.1, 0.72), (X, -0.67, 0.3), paint=SLD); key(X, -0.74, 0.62, 0.42)
+        k.box((2.7, 1.9, 1.7), (s * 3.0, 2.3, 1.4), paint=BLU); [k.box((0.34, 0.24, 1.7), (s * (1.9 + i * 0.75), 1.25, 1.4), paint=SL) for i in range(4)]
+        k.box((1.1, 1.0, 1.1), (s * 4.3, 0.0, 1.5), paint=SL, taper=0.86); k.box((1.3, 1.2, 0.2), (s * 4.3, 0, 2.6), paint=SLD)  # a winged beast on its block
+        k.ball(0.4, (s * 4.3, 0.05, 3.1), scale=(0.8, 1.0, 1.0), paint=SLD, sub=2); k.ball(0.26, (s * 4.3, -0.35, 3.6), scale=(0.8, 1.2, 0.9), paint=SLD); k.cyl(0.1, 0.02, 0.3, (s * 4.3, -0.6, 3.55), rot=(90, 0, 0), n=4, paint=BRZ_)
+        for q in (-1, 1): k.tube([(s * 4.3 + q * 0.2, 0.15, 3.2), (s * 4.3 + q * 0.75, 0.2, 3.9), (s * 4.3 + q * 1.05, 0.15, 3.3)], [0.16, 0.3, 0.04], SLD, n=5, flat=(1, 0.35))
+        for i in range(4): k.box((0.7, 0.5, 0.36 * (i + 1)), (s * 1.62, 0.3 + i * 0.42, 1.3), paint=SL if i % 2 else SLD)
+    for i in range(5): k.box((2.0, 0.45, 0.27 * (i + 1)), (0, -2.6 + i * 0.42, 0), paint=SL if i % 2 else SLD)
+    [k.box((0.36, 2.3, 0.7), (s * 1.2, -1.7, 0), rot=(0, 0, 0), paint=SLD) for s in (-1, 1)]; k.box((2.3, 0.2, 1.8), (0, 1.5, 1.35), paint=PIT); k.box((1.7, 0.1, 0.12), (0, 1.36, 3.0), paint=OBG)
+    k.box((9.6, 2.6, 0.42), (0, 2.4, 3.1), paint=SLD); k.box((10.0, 2.9, 0.75), (0, 2.4, 3.5), paint=SL, taper=0.97); [key(x, 0.9, 3.86, 0.5) for x in (-3.9, -2.6, -1.3, 1.3, 2.6, 3.9)]; k.box((3.0, 1.9, 0.5), (0, 2.4, 4.25), paint=SLD)
+    for x, h, w in ((0, 5.4, 1.1), (-3.2, 3.2, 0.8), (3.2, 3.2, 0.8)):
+        y = 3.4 if x == 0 else 2.6; k.box((w * 1.5, w * 1.5, 0.4), (x, y, 4.2), paint=SLD); k.box((w, w, h * 0.8), (x, y, 4.6), paint=BLU, taper=0.72); k.cyl(w * 0.51, 0.02, h * 0.18, (x, y, 4.6 + h * 0.8), rot=(0, 0, 45), n=4, paint=BLU); k.box((w * 1.05, w * 1.05, 0.2), (x, y, 4.6 + h * 0.55), paint=BRZ_); [k.box((w * 0.45, 0.05, 0.1), (x, y - w * (0.5 - 0.02 * j), 4.9 + j * 0.42), rot=(0, (0, 40, -40)[j % 3], 0), paint=OBG) for j in range(int(h / 0.62))]
+    k.cyl(0.95, 0.95, 0.24, (0, 2.1, 5.75), rot=(90, 0, 0), n=20, paint=P('#9a4c14', top='#e09040', up=0.2)); k.ball(0.66, (0, 1.86, 5.75), scale=(1, 0.3, 1), paint=ORG, sub=2)
+    for s in (-1, 1): k.tube([(s * 0.3, 2.0, 4.6), (s * 1.15, 2.0, 5.0), (s * 1.4, 2.0, 5.9), (s * 0.95, 2.0, 6.7), (s * 0.45, 2.0, 7.0)], [0.2, 0.26, 0.24, 0.16, 0.03], BRZ_, n=6); [k.cyl(0.1, 0.01, 0.45, (s * (1.25 + 0.15 * (j == 1)), 2.0, 5.1 + j * 0.62), rot=(0, s * (70 - j * 24), 0), n=4, paint=BRZ_) for j in range(3)]
+    k.lamp(0, -0.5, 11, '#ffa060')
+@remake
+def mc_ragnaros(k):  # his isle: a dark crescent curling round a pool of lava, slag heaped at its back, lava dripping from above
+    AM = P('#3a2016', top='#6a4430', blotch=0.45, var='#4a1c10', freq=1.0, dark=0.5); k.disc(6.4, (0, 0.2, 0.05), n=26, paint=LAVA)
+    pts = [(math.cos(a) * (4.3 - 0.42 * (a - 0.2)) * 1.12, math.sin(a) * (4.3 - 0.42 * (a - 0.2)) + 0.3) for a in [0.2 + i * 0.36 for i in range(15)]]
+    for i, (x, y) in enumerate(pts): q = 1.85 - 0.075 * i; k.cyl(q * 1.12, q * 0.84, 0.3 + 0.04 * (i % 3), (x, y, 0), n=9, paint=AM if i % 2 else MRO, jitter=0.1); k.disc(q * 0.7, (x, y, 0.34 + 0.04 * (i % 3)), n=8, paint=AM)
+    [k.rock(r, (x, y, 0), paint=(MR, MRD, MRO)[i % 3], scale=(1.35, 1, s)) for i, (x, y, r, s) in enumerate(((-3.4, 3.4, 1.7, 0.9), (-1.0, 4.2, 1.5, 0.7), (2.4, 4.0, 1.9, 1.1), (4.6, 2.6, 1.3, 0.8), (-5.0, 1.8, 1.1, 0.8)))]
+    for x, y, h, r, l in ((-3.6, 3.9, 5.4, 1.1, -7), (3.4, 4.2, 6.4, 1.3, 6), (0.2, 4.7, 3.6, 0.9, 0)):  # slag stacks with lava running down them
+        k.tube([(x, y, -0.2), (x + l * 0.02, y, h * 0.5), (x + l * 0.07, y - 0.1, h)], [r * 1.25, r * 0.75, r * 0.2], MR, n=8); k.tube([(x + l * 0.05, y - r * 0.3, h * 0.8), (x + l * 0.02, y - r * 0.72, h * 0.5), (x, y - r * 1.12, h * 0.18), (x, y - r * 1.5, 0.1)], [0.1, 0.17, 0.2, 0.4], LAVA2, n=5)
+    k.cyl(1.15, 0.9, 0.22, (0.1, 0.5, 0.05), n=12, paint=LAVA2); [k.flame(x, y, 0.2, q, FIRE, FIRE2) for x, y, q in ((0.1, 0.6, 0.8), (-0.6, 0.2, 0.55), (0.8, 0.3, 0.6))]
+    for x, y, r in ((-2.2, -2.9, 0.4), (3.0, -2.2, 0.35), (4.6, -1.0, 0.45), (-4.7, -0.9, 0.4)): k.ball(r, (x, y, 0.1), scale=(1.2, 1.2, 0.5), paint=LAVA2)
+    k.lamp(0, 0, 14, '#ff7020'); k.lamp(0, 3.5, 9, '#ff5010')
