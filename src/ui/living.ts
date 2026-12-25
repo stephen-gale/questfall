@@ -48,7 +48,7 @@ export function splitLiving(file: string, part: Part, glow: number, tint: THREE.
       if (l) put(at, v, 0, KIND.water + l[5], box(l)); else if (p) { put(at, v, p[6], KIND.pit, q => [q.x - p[0], q.z - p[2], p[7] ? -p[3] : p[3], p[4]]); for (const back of [12, 8, 4]) a8.setHex(p[5]).toArray(T, T.length - back); } else keep.push(...at);
       continue;
     }
-    if (level && v[0].y < 0.3 && /_rim_/.test(file)) { put(at, v, k, file.startsWith('lm_uc') ? KIND.slime : KIND.water, () => [0, 0, 6, 6]); continue; } // (a city's canals and lakes, any shape)
+    if (level && v[0].y < 0.3 && /_rim_/.test(file)) { const vile = file.startsWith('lm_uc'), from = T.length; put(at, v, k, vile ? KIND.slime : KIND.water, () => [0, 0, 6, 6]); if (vile) for (let i = from; i < T.length; i += 4) { T[i] = T[i] * 2.6 + 0.06; T[i + 1] *= 1.7; } continue; } // (a city's canals and lakes, any shape; the Undercity's slime brighter than it's modelled, as WoW's lights the place)
     const fire = S.f?.find(d => v.every(p => Math.hypot(p.x - d[0], p.z - d[2]) < d[3] * 1.12 + 0.05 && p.y > d[1] - 0.05 && p.y < d[1] + d[4] + 0.05));
     if (fire) { fires.add(fire); continue; }
     const l = S.l?.find(d => d[6] === undefined && v.every(p => p.y < d[1] + 0.05 && p.y > d[1] - 0.5) && inBox(v, d[0], d[2], d[3], d[4]));
