@@ -7,8 +7,10 @@ import { CLASSES } from './loot';
 import { markRadius } from './landmarks';
 import { outOf } from './orgrimar';
 import { seedFor, sideOf } from './sides';
-import { boardAt, carryOver, newGame, stockBoard, tidyBounties, trainerOf, zoneQuests } from './sim';
-import type { State } from './types';
+import { sideHeld } from './garrison';
+import { slayLine } from './story';
+import { askedBy, boardAt, carryOver, newGame, objectives, questDef, stockBoard, tidyBounties, trainerOf, zoneQuests } from './sim';
+import type { Enemy, State } from './types';
 import { doorOf, SETTLEMENT } from './town';
 import { standable, zone, ZONES, zoneSeed, type WildKind } from './world';
 
@@ -118,5 +120,24 @@ describe("a zone that's only the other side's", () => {
     for (const g of both([held('offer'), held('taken', 'plains'), held('done', 'forest')])) expect(g.map(x => x.where).sort()).toEqual(['forest', 'plains']);
     for (const g of both([held('taken')])) { expect(g.map(x => x.where)).not.toContain('durotar'); expect(g.length).toBeGreaterThan(0); }
     for (const g of both([held('done'), held('done', 'plains')])) expect(g.map(x => x.where)).toContain('durotar');
+  });
+});
+
+describe("quests against the other side's towns (Steve 2026-12-25)", () => {
+  const taken = (quest: 'assault_nightelf', where: WildKind): State => { const s = newGame(1, zoneSeed(HOME, where), { level: 30, xp: 0 }); s.givers = [{ quest, have: 0, status: 'taken', at: 0, where, step: 1 }]; return s; };
+  it("name the place, and only its own guards count: the arrow leads to them, not to another post's", () => {
+    const s = taken('assault_nightelf', 'moonwood'), q = questDef(s, 'assault_nightelf'), z = at('moonwood');
+    expect([q.name, q.items, q.held]).toEqual(['The Sack of Astranar', 'Astranar guards', 'Astranar']); expect(slayLine(q)).toBe(`Slay ${q.need} Astranar guards`);
+    const camp = (own: boolean) => z.camps.find(c => c.held && (c.held === 'Astranar') === own)!, mob = (own: boolean) => { const c = camp(own); return { type: c.enemies[0], camp: c.id } as Enemy; };
+    expect(askedBy(s, q, mob(true))).toBe(true); expect(askedBy(s, q, mob(false))).toBe(false);
+    const goals = objectives(s); expect(goals.length).toBeGreaterThan(0); for (const g of goals) expect(Math.hypot(g.x - z.rival!.x, g.z - z.rival!.z)).toBeLessThan(40);
+  });
+  it('are kept over an update, given only against the other side, and never in a new character\'s first set', () => {
+    const s = taken('assault_nightelf', 'moonwood'); expect(carryOver(newGame(1, zoneSeed(HOME, 'moonwood'), { level: 30, xp: 0 }), s).givers[0]).toMatchObject({ quest: 'assault_nightelf', where: 'moonwood' });
+    for (const side of ['alliance', 'horde'] as const) {
+      const g = newGame(1, zoneSeed(seedFor(1234, side), 'town'), { level: 60, xp: 0 }), all = ZONES.flatMap(k => zoneQuests(g, k)).filter(q => q.assault);
+      expect(new Set(all.map(q => q.assault)).size).toBe(side === 'horde' ? 6 : 5); for (const q of all) expect(sideHeld(q.assault!)).not.toBe(side);
+    }
+    for (let n = 0; n < 40; n++) { const g = newGame(n, zoneSeed(HOME, 'town')); g.givers = []; stockBoard(g); expect(g.givers.some(x => x.quest.startsWith('assault'))).toBe(false); }
   });
 });

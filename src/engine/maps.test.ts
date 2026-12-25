@@ -4,6 +4,7 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { hasQuests, MAPS, mapRows } from './maps';
 import { FAR, FAR_LEVEL, FAR_ORDER } from './maps/continents';
+import { assaultAt, assaultIn } from './assaults';
 import { GARRISON, HOLD, isGarrison, type GarrisonType } from './garrison';
 import { mapFor, questsFor } from './maps/pact';
 import { flierOf, peoplesOf } from './peoples';
@@ -219,8 +220,14 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     if (!questsFor(k, side)) return;
     expect(qs.length).toBeGreaterThanOrEqual(2); // (the Scarlet cathedral's: slay the Scarlets, or take their insignia)
     // (And standing there, not only on the map's list: Elwin Forest's worgs were crowded out, their quests still given.)
+    // (One against the other side: at the place it names, enough for it there but for a pack or so that comes back, and as hard as the board took it to be.)
+    for (const q of qs.filter(q => q.assault)) {
+      const at = assaultAt(k, side, q.assault!)!, there = z.camps.filter(c => c.held === at.place), of = there.map(c => GARRISON[c.enemies[0] as GarrisonType].people as string), n = (p: string) => of.filter(o => o === p).length;
+      expect(there.length, `${q.id} ${at.place}`).toBeGreaterThanOrEqual(4); expect(of.some(p => n(p) > n(q.assault!)), `${q.id} ${at.place}`).toBe(false); expect(there.every(c => c.tier === at.tier)).toBe(true);
+      const said = assaultIn(q, k, side); expect(said.held).toBe(at.place); expect(said.name + said.items).not.toContain('{');
+    }
     for (const q of qs) expect(z.camps.filter(c => c.enemies.some(e => q.from.includes(e))).length, q.id).toBeGreaterThanOrEqual(3);
-    for (const q of qs) expect(Math.max(...areas.map(a => a.filter(e => q.from.includes(e)).length)), q.id).toBeGreaterThanOrEqual(q.need / q.chance);
+    for (const q of qs.filter(q => !q.assault)) expect(Math.max(...areas.map(a => a.filter(e => q.from.includes(e)).length)), q.id).toBeGreaterThanOrEqual(q.need / q.chance);
   });
   // Steve 2026-12-25: "Areas where there is the rival faction ... include the settlement / landmark and have the mobs be the relevant race(s)".
   if (m.rival || m.posts) test('the other side\'s town and posts stand there, held by their own people and no others, and can be walked into', () => {

@@ -10,7 +10,7 @@ import { ABILITY_ICON, ARCHER_GLYPH, PAINTED_ONE } from './layout';
 import { bothHands } from './ik';
 import { Portal } from './portal';
 import { heightAt, prepareTerrain, setTerrain, withTerrain } from './terrain';
-import { flightBearing, flightSeed, homeOf, inbound, zoneRect } from '../engine/sim';
+import { askedBy, flightBearing, flightSeed, homeOf, inbound, questDef, zoneRect } from '../engine/sim';
 import { ARPG, FLIGHT, TWIN, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import { rareNamed } from '../engine/rares';
@@ -23,7 +23,7 @@ import { lookOf } from '../engine/maps';
 import { CELL, campFire, cellProps, tarOf, sceneKind, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type Zone } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
 import type { Beast } from '../engine/peoples';
-import { QUESTS, con, killQuest, type Con } from '../engine/talents';
+import { QUESTS, con, killQuest, type Con, type QuestDef } from '../engine/talents';
 import { GAME_ICONS, ICON_TURN, TURN_MATRIX } from './gameIcons';
 import type { Rarity } from '../engine/loot';
 import type { Enemy, GameEvent, Shot, State, Vec } from '../engine/types';
@@ -2417,7 +2417,7 @@ export class View {
         case 'questItem': {
           // One of the quest's items (or a slay quest's kill, "Bat slain"): "Strider beak 3/10" over your head in quest gold,
           // held long enough to read, with a soft chime (Steve 2026-12-21: over the character, not off at the kill).
-          const q = QUESTS.find(x => x.id === e.id)!;
+          const q = questDef(s, e.id);
           const n = events.slice(0, events.indexOf(e)).filter(x => x.type === 'questItem').length;
           this.fx.text(at(p.pos.x, p.pos.z, 2.3 + n * 0.5), `${q.item} ${e.have}/${e.need}`, 'quest');
           sfx.questItem(e.have >= e.need);
@@ -2881,7 +2881,7 @@ const CHILLS = new Set<ClassId>(['mage', 'shaman', 'archer']);
 /** The fury's fire. */
 const FURY_FIRE = 0xff7a1e;
 
-/** The kinds of mob the quests you have on here ask for (none while the Chieftain's up: he alone). */
-export const questWanted = (s: State): string[] => s.boss === null ? s.givers.filter(g => g.status === 'taken' && g.where === zone(s.worldSeed).kind).flatMap(g => { const q = QUESTS.find(o => o.id === g.quest); return q && (killQuest(q) || q.kind === 'boss') ? q.from : []; }) : []; // (only quests whose mobs you kill or loot: not the camp mobs by a gather or use quest's things, Steve 2026-12-18)
+/** The quests you have on here that ask for mobs (none while the Chieftain's up: he alone). */
+export const questWanted = (s: State): QuestDef[] => s.boss === null ? s.givers.filter(g => g.status === 'taken' && g.where === zone(s.worldSeed).kind).map(g => questDef(s, g.quest)).filter(q => killQuest(q) || q.kind === 'boss') : []; // (only quests whose mobs you kill or loot: not the camp mobs by a gather or use quest's things, Steve 2026-12-18)
 /** A mob you need to defeat for a quest: marked with the quest sword by its health bar and on its target portrait. */
-export const questMob = (s: State, e: Enemy, wanted = questWanted(s)) => wanted.includes(e.type) || e.id === s.boss || !!e.named; // (a Wanted quest's outlaw: there only while it's on)
+export const questMob = (s: State, e: Enemy, wanted = questWanted(s)) => wanted.some(q => askedBy(s, q, e)) || e.id === s.boss || !!e.named; // (a Wanted quest's outlaw: there only while it's on)

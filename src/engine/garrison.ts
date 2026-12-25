@@ -1,7 +1,7 @@
 // The other side's towns and posts, held against you (Steve 2026-12-25: "Areas where there is the rival faction ... have the mobs
 // be the relevant race(s)"): each people's guards, one who fights hand to hand and one from afar, as they are in WoW round their
 // own towns (docs/rival-towns.md). Which places are whose: maps/pact.ts (the towns), maps/posts.ts (the rest); where each pack
-// stands: `garrisonCamps`. They're mobs like any others, in packs, but no quest asks for them.
+// stands: `garrisonCamps`. They're mobs like any others, in packs; quests against them: assaults.ts.
 import { rand } from './rng';
 import type { People } from './peoples';
 import type { Faction } from './sides';
@@ -52,6 +52,8 @@ export const isGarrison = (t: EnemyType): t is GarrisonType => t in GARRISON;
 export const sideHeld = (p: Garrisoned): Faction => (['orc', 'troll', 'tauren', 'deathless', 'bloodelf'].includes(p) ? 'horde' : 'alliance');
 /** A people's guards: him who fights hand to hand first. */
 export const guardsOf = (p: Garrisoned): GarrisonType[] => GARRISON_TYPES.filter(t => GARRISON[t].people === p);
+/** Everyone on a people's side: whoever stands in a place of theirs. */
+export const guardsWith = (p: Garrisoned): GarrisonType[] => GARRISON_TYPES.filter(t => sideHeld(GARRISON[t].people) === sideHeld(p));
 
 /** What a place's guards are called after: its name, less "The" and what sort of place it is (unless it's someone's). */
 export const placeTag = (name: string): string => {

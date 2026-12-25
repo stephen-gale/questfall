@@ -137,7 +137,7 @@ Alliance and Horde are never shown. What the side changes:
   other comes off the board (`tidyBounties`), and the achievements for quests in every zone ask only for those that give your side some.
 - **The other side's towns** (Steve 2026-12-25; `docs/rival-towns.md`): where they have a town in WoW it stands in your world too, with its houses, walls and
   road, but held against you by its own people (`src/engine/garrison.ts`): Astranar by Sentinels and druids, the Crossroad by grunts and shamans. So do their
-  posts (`src/engine/maps/posts.ts`). Each guard goes by his place ("Astranar Sentinel"); no quest asks for them, and they give XP and coin as any mob.
+  posts (`src/engine/maps/posts.ts`). Each guard goes by his place ("Astranar Sentinel"); they give XP and coin as any mob, and each people has a quest against its places (Steve 2026-12-25: "Add quests to slay mobs in those settlements"; `src/engine/assaults.ts`): one place a zone for each people, its town or the first post it leads, and only that place's guards count, whoever they are. A new character's first set has none; after that about one set in three or four has one.
 - Everything else (mobs, dungeons, gear, levels) is the same for both. The side is in the world's seed (`sideOf(state.townSeed)`).
 
 ## Difficulty
@@ -497,6 +497,17 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Restless Spirits | slay | lay 10 spirits to rest | the haunted woods' ghosts and wraiths | every kill | 200 |
   | Snuff the Brood | slay | slay 10 whelps | the dragon peaks' whelps | every kill | 200 |
   | Thin the Flock | slay | slay 10 striders | the Barrens' tallgrass striders | every kill | 200 |
+  | The Fall of (place) | slay | slay 7 of the place's guards | the humans' places (Southshores, Theramoor...), for the Blood Pact | every kill | 260 |
+  | Hammer and Tongs at (place) | slay | slay 7 of the place's guards | the dwarves' (Aerie Peaks, Dun Garrok...), for the Blood Pact | every kill | 260 |
+  | Short Work at (place) | slay | slay 7 of the place's guards | the gnomes' (Fizzcrank Airstrips, Toshley's Stations), for the Blood Pact | every kill | 260 |
+  | The Sack of (place) | slay | slay 7 of the place's guards | the Nightwood Elves' (Astranar, Feathermoon Hold...), for the Blood Pact | every kill | 260 |
+  | Silence at (place) | slay | slay 7 of the place's guards | the high elves' (Quel'Danil Hall, Windrunner's Overlooks), for the Blood Pact | every kill | 260 |
+  | Lights Out at (place) | slay | slay 7 of the place's guards | the Draenei's (Telredorr, the Harbourage...), for the Blood Pact | every kill | 260 |
+  | The March on (place) | slay | slay 7 of the place's guards | the orcs' (Hammerfell, Splintertree Camp...), for the Commonwealth | every kill | 260 |
+  | No Quarter at (place) | slay | slay 7 of the place's guards | the trolls' (Revantusk Hamlet, Malaka'jinn...), for the Commonwealth | every kill | 260 |
+  | Trouble at (place) | slay | slay 7 of the place's guards | the Oxkin's (Freewinds Post, Camp Mojash...), for the Commonwealth | every kill | 260 |
+  | The Late Guards of (place) | slay | slay 7 of the place's guards | the Deathless's (Tarrens Mill, Vengeance Landings...), for the Commonwealth | every kill | 260 |
+  | The Pride of (place) | slay | slay 7 of the place's guards | the blood elves' (Falcon's Watch, Sunreaver's Commands), for the Commonwealth | every kill | 260 |
   | Root Them Out | slay | slay 10 boars | Elwin Forest's ridgeback boars | every kill | 200 |
   | Thin the Herd | slay | slay 4 bulls | the Barrens' bulls | every kill | 200 |
   | Drums in the Jungle | slay | slay 10 tribesmen | the jungle's tribesmen | every kill | 200 |

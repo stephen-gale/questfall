@@ -35,6 +35,7 @@ import { FAR } from './maps/continents';
 import { armOf, armsFrom, bossItem } from './bossLoot';
 import { hasQuests, isRaid, isRift, lookOf, MAPS, WORLD_AT } from './maps';
 import { mapFor, questsFor } from './maps/pact';
+import { assaultAt, assaultIn } from './assaults';
 import { landingPlace, placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
 import { BOSS_EASE } from './bossEase';
@@ -278,9 +279,9 @@ function needNow(s: State, q: QuestDef) {
   if (!ramp) return Math.ceil(full * (s.level < EASY.below ? QUEST.easy : 1));
   return Math.ceil(Math.min(full, ramp.filter(([l]) => s.level >= l).at(-1)![1]) * (loneQuest(q) ? QUEST.lone : 1));
 }
-/** A quest, with how many it needs: what it asked when you took it (Giver.need), or asks now. */
+/** A quest, with how many it needs: what it asked when you took it (Giver.need), or asks now; an assault, with its place in the zone it's given in. */
 export const questDef = (s: State, id: QuestId) => {
-  const q = QUESTS.find(q => q.id === id)!, held = s.givers.find(g => g.quest === id && (g.status === 'taken' || g.status === 'done') && g.need !== undefined);
+  const plain = QUESTS.find(q => q.id === id)!, at = plain.assault && (s.givers.find(g => g.quest === id && g.status !== 'turned') ?? s.givers.find(g => g.quest === id)), q = at ? assaultIn(plain, at.where, sideOf(s.townSeed)) : plain, held = s.givers.find(g => g.quest === id && (g.status === 'taken' || g.status === 'done') && g.need !== undefined);
   const need = held?.need ?? needNow(s, q);
   return need === q.need ? q : { ...q, need };
 };
@@ -310,6 +311,9 @@ export const questLevelIn = (s: State, k: ZoneKind) => questLevel(mobBase(s.boun
 /** The level gear is rolled from (quest rewards, drops): two below the quest level, as when the mobs kept up with you. */
 const gearBase = (s: State) => Math.max(1, questLevelOf(s) - 2);
 
+/** Whether a mob is one a quest asks for: an assault's, only those who stand in its place. */
+export const askedBy = (s: State, q: QuestDef, e: Enemy) => q.from.includes(e.type) && (!q.assault || !!q.held && campsOf(zone(s.worldSeed)).get(e.camp)?.held === q.held);
+
 /** The quests a zone could offer: those whose mobs it holds enough of in one area to do it there, on average (Steve,
  *  2026-12-18: "enough mobs for a quest in 1 area"; spreadCamps sizes the areas for them), and bosses whose ground it is
  *  (not those set aside, `off`). */
@@ -323,6 +327,7 @@ export function zoneQuests(s: State, k: ZoneKind, seed = zoneSeed(s.townSeed, k)
   const has = (q: QuestDef) => ((q.zones as string[]).includes(look) || (q.zones as string[]).includes(k)) && !(q.not as string[] | undefined)?.includes(k);
   const out = QUESTS.filter(q => q.off ? false : q.kind === 'boss' ? (q.in ? q.in === k : q.ground === look && !guardianIn(k)) // (a zone's own guardian in place of its look's boss)
     : q.kind === 'wanted' ? has(q) && marks.some(m => m[1] === q.outlaw!.mark)
+    : q.assault ? !!assaultAt(k, side, q.assault)
     : killQuest(q) ? areas.some(a => a.filter(e => q.from.includes(e)).length >= q.need / q.chance)
     // (Things in the world: in the zones they're found in, round the camps of their mobs if they lie by camps.)
     : (!q.zones || has(q)) && (q.lie !== 'camps' || mobs.filter(e => q.from.includes(e)).length >= NODE.camps));
@@ -338,6 +343,7 @@ export function questTier(q: QuestDef, seed: number) {
   const top = RAMP.tiers - 1;
   if (q.kind === 'boss') return top;
   if (q.kind === 'wanted') return RAMP.wanted;
+  if (q.assault) return assaultAt(zoneKind(seed), sideOf(seed), q.assault)?.tier ?? top;
   const enough = killQuest(q) ? q.need / q.chance : q.lie === 'camps' ? NODE.camps : 0;
   if (!enough) return 0;
   const areas = killQuest(q) ? zoneTiers(seed) : [zoneTiers(seed).flat()];
@@ -437,7 +443,7 @@ function takeBounty(s: State, k: ZoneKind) {
  *  each ONE objective in a zone of its own (a fighting one: BOUNTY.kinds). */
 export function stockBoard(s: State) {
   let tries = 0;
-  const first = opening(s), /* (a new character's first set: WoW's own starting zones) */ from = first ? ZONES.filter(k => levelOf(k) <= OPENING.zones) : ZONES, fits = (id: QuestId) => { const q = questDef(s, id); return BOUNTY.kinds.includes(q.kind) && (!first || killQuest(q) && q.from.every(t => grows(t))); };
+  const first = opening(s), /* (a new character's first set: WoW's own starting zones) */ from = first ? ZONES.filter(k => levelOf(k) <= OPENING.zones) : ZONES, fits = (id: QuestId) => { const q = questDef(s, id); return BOUNTY.kinds.includes(q.kind) && (!first || killQuest(q) && !q.assault && q.from.every(t => grows(t))); };
   while (s.givers.length < BOUNTY.board && tries++ < 40) {
     const free = from.filter(k => !s.givers.some(g => g.where === k) && (s.level >= MAX_LEVEL || levelOf(k) < MAX_LEVEL) && /* (the other continents from 60) */ zoneQuests(s, k).length >= GIVER_SPOTS);
     if (!free.length) break;
@@ -566,7 +572,7 @@ export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?:
   const cap = Math.max(aim, Math.min(...left.map(q => tierOf.get(q.id)!)));
   left = left.filter(q => tierOf.get(q.id)! <= cap);
   if (left.some(q => tierOf.get(q.id)! >= aim)) left = left.filter(q => tierOf.get(q.id)! >= aim); // (none of the camps you've outgrown while there's work at yours)
-  const ramp = (q: QuestDef) => every && q.kind === 'boss' ? RAMP.boss : RAMP.below ** (cap - tierOf.get(q.id)!);
+  const ramp = (q: QuestDef) => every && q.kind === 'boss' ? RAMP.boss : (q.assault ? RAMP.assault : 1) * RAMP.below ** (cap - tierOf.get(q.id)!);
   const kin = (q: QuestDef) => chain.near && q.from.some(e => chain.near!.includes(e)) ? CHAIN.local : 1;
   [r, s.seed] = rand(s.seed);
   return left[pickWeighted(left.map(q => freshness(s.recent.quests.indexOf(q.id), FRESH.questFloor) * kin(q) * ramp(q)), r)].id;
@@ -2319,8 +2325,8 @@ function takenGoals(s: State, z: Zone, g: Giver, mobs: boolean): Vec[] {
   if (q.kind === 'wanted') { const o = s.enemies.find(e => e.named === q.outlaw!.name && (alive(e) || lootable(e))), at = o ? o.pos : outlawSpot(s, q); return at && g.have < 1 ? [{ ...at }] : []; }
   if (q.kind === 'gather' || q.kind === 'use' || q.kind === 'explore') return s.nodes?.seed === s.worldSeed ? s.nodes.list.filter(n => n.quest === q.id && !n.done).map(n => ({ ...n.pos })) : [];
   return [
-    ...(mobs ? s.enemies.filter(e => alive(e) && e.state !== 'home' && q.from.includes(e.type)).map(e => e.pos) : []),
-    ...s.camps.filter(c => c.status !== 'cleared').map(c => z.camps.find(x => x.id === c.id)!).filter(d => d.enemies.some(e => q.from.includes(e))).map(d => ({ x: d.x, z: d.z })),
+    ...(mobs ? s.enemies.filter(e => alive(e) && e.state !== 'home' && askedBy(s, q, e)).map(e => e.pos) : []),
+    ...s.camps.filter(c => c.status !== 'cleared').map(c => z.camps.find(x => x.id === c.id)!).filter(d => (q.assault ? d.held === q.held : d.enemies.some(e => q.from.includes(e)))).map(d => ({ x: d.x, z: d.z })),
   ];
 }
 
@@ -2604,7 +2610,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     // good (Steve's Imp Horns stuck at 7/8, 2026-12-20). Spares are cleared from bodies once the quest is done.
     for (const g of s.givers) {
       const q = questDef(s, g.quest);
-      if (g.status !== 'taken' || !killQuest(q) || g.have >= q.need || !q.from.includes(e.type) || g.where !== hereKind(s)) continue; // (only its own zone's)
+      if (g.status !== 'taken' || !killQuest(q) || g.have >= q.need || g.where !== hereKind(s) || !askedBy(s, q, e)) continue; // (only its own zone's)
       let r = 0;
       if (q.chance < 1 && !e.weak) [r, s.seed] = rand(s.seed); // (the opening's swarm: every one has it, so the first pack is the first quest done)
       if (r >= q.chance) continue;

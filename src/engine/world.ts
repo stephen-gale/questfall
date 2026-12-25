@@ -8,6 +8,7 @@ import { rand } from './rng';
 import { VARIANTS, ROAD, SPREAD, type EnemyType } from './tuning';
 import type { Vec } from './types';
 import { mapFor } from './maps/pact';
+import { holdTier } from './assaults';
 import { garrisonCamps, HOLD, sideHeld, type Garrisoned } from './garrison';
 import { settleOf } from './settlements';
 import { flierOf, peoplesOf, type Beast } from './peoples';
@@ -549,21 +550,21 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     rival = settled(() => { let v: number; [v, s3] = rand(s3); return v; }, L.rival.yard, [L.rival.gate], otherSide(side));
     rival.name = map.rival!.name; rival.folk = []; rival.pieces = rival.pieces.filter(p => !/^lm_(roost|flag)_/.test(p.kind)); // (no one there to talk to, nor to fly you)
   }
-  const far = Math.max(...spread.map(c => Math.hypot(c.x - yard.x, c.z - yard.z))), hold = (place: string, at: Vec, spots: Vec[], most: number, who: [Garrisoned, number][], least: number, ok: (p: Vec) => boolean) => {
-    const area = HOLD.area + held++, tier = Math.max(least, Math.min(3, Math.floor(Math.hypot(at.x - yard.x, at.z - yard.z) / far * 4)));
+  const hold = (place: string, spots: Vec[], most: number, who: [Garrisoned, number][], ok: (p: Vec) => boolean) => {
+    const area = HOLD.area + held++, tier = holdTier(map, place);
     for (const g of garrisonCamps(seed + area, spots, most, who, ok)) spread.push({ id: spread.length + 1, x: g.x, z: g.z, enemies: [g.type], tier, area, cave: true, held: place });
   };
   let held = 0;
   if (rival) {
     const t = rival, solid = t.pieces.filter(p => p.r > 0), spots: Vec[] = [];
     for (let x = -t.wide / 2 + 4; x <= t.wide / 2 - 4; x += 2) for (let z = -t.deep / 2 + 4; z <= t.deep / 2 - 4; z += 2) spots.push({ x: t.x + x, z: t.z + z });
-    hold(t.name, t, spots, HOLD.town, peoplesOf(kind, otherSide(side)).flatMap(([p, n]) => p === 'goblin' || sideHeld(p) === side ? [] : [[p, n] as [Garrisoned, number]]), 2, p => solid.every(q => Math.hypot(q.x - p.x, q.z - p.z) > q.r + 1.6) && !nearYard(yard, p));
+    hold(t.name, spots, HOLD.town, peoplesOf(kind, otherSide(side)).flatMap(([p, n]) => p === 'goblin' || sideHeld(p) === side ? [] : [[p, n] as [Garrisoned, number]]), p => solid.every(q => Math.hypot(q.x - p.x, q.z - p.z) > q.r + 1.6) && !nearYard(yard, p));
   }
   const wild = spread.filter(c => !c.held);
   for (const post of map.posts ?? []) {
     const m = L.places.find(p => p.name === post.at)!, r0 = marks.reduce((b, o) => (Math.hypot(o.x - m.x, o.z - m.z) < 1 ? Math.max(b, o.r) : b), 4), spots: Vec[] = [];
     for (let x = -r0 - HOLD.ring[1]; x <= r0 + HOLD.ring[1]; x += 2) for (let z = -r0 - HOLD.ring[1]; z <= r0 + HOLD.ring[1]; z += 2) { const d = Math.hypot(x, z); if (d > r0 + HOLD.ring[0] && d < r0 + HOLD.ring[1]) spots.push({ x: m.x + x, z: m.z + z }); }
-    hold(post.at, m, spots, HOLD.post, post.who.map((p, n) => [p as Garrisoned, post.who.length - n]), 0, p => {
+    hold(post.at, spots, HOLD.post, post.who.map((p, n) => [p as Garrisoned, post.who.length - n]), p => {
       const k = key(p);
       return cave.open.has(k) && !cave.water.has(k) && !cave.lava.has(k) && !cave.built.has(k) && !nearRoad(cave.road, p) && !siteClear.has(k) && !nearYard(yard, p) && !(rival && inTown(rival, p, 8))
         && wild.every(c => !within(c.x - p.x, c.z - p.z, HOLD.camps)) && onFoot(m, p) <= Math.hypot(m.x - p.x, m.z - p.z) * SPREAD.round + 2 * CELL && Math.hypot(lair.x - p.x, lair.z - p.z) > SPREAD.lair;

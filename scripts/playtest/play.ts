@@ -19,7 +19,7 @@ for (const { c, k, zi, ci } of todo) {
     // Which quests: one of the zone's fights, a different one for each class, and its boss.
     const all = zoneQuests(s, k as any), fights = all.filter(q => killQuest(q) || q.kind === 'wanted'), bosses = all.filter(q => q.kind === 'boss'), boss = bosses[+(E.BOSS ?? ci) % Math.max(1, bosses.length)]; // (a raid has several: BOSS picks one)
     row.offers = [fights.length, boss?.id];
-    const q = fights.length && E.ONLY !== 'boss' ? fights[(ci + zi) % fights.length] : undefined;
+    const asked = E.QUEST ? fights.filter(q => q.id.startsWith(E.QUEST!)) : fights, q = asked.length && E.ONLY !== 'boss' ? asked[(ci + zi) % asked.length] : undefined; // (QUEST: only those whose id starts so: `assault`)
     s.quests = 9; s.sets = 3; s.givers = [q, boss].filter(Boolean).map((x, at) => ({ quest: x!.id, have: 0, status: 'offer', at, where: k, step: 1 })) as any;
     // Taken at the board, walked to the flight master by the arrow, flown.
     const b = boardAt(s)!; const walk = (to: any, near: number, secs: number) => { for (let i = 0; i < secs / TICK && D(to, P!.s.player.pos) > near; i++) P!.toward(to, i); return D(to, P!.s.player.pos) <= near; };

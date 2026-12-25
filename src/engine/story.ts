@@ -69,7 +69,7 @@ const PACT_WORDS: [RegExp, string][] = [[/Stormwynd/g, CITY_NAMES.horde], [/Gold
 export const inWordsOf = (text: string, side: Faction) => (side === 'horde' ? PACT_WORDS.reduce((t, [a, b]) => t.replace(a, b), text) : text);
 
 /** What each quest's giver says offering it (`tell`) and on its handing in (`done`). Placeholders: {name} (you), {class},
- *  {zone}, {settlement}; an errand's {to} (whom it's for) and {mark} (where they are). */
+ *  {zone}, {settlement}; an errand's {to} (whom it's for) and {mark} (where they are); an assault's {held} (the place). */
 export const STORY: Partial<Record<QuestId, [string, string]>> = {
   // The zones' guardians (guardians.ts).
   guardian_hogger: ['Every adventurer this side of the river has a story about Hogger, and most of them end with running. He leads the gnolls from his hollow, and he eats what he catches. Finish him, {name}.', 'Hogger? Dead? You\'d better sit down and tell me everything.'],
@@ -656,6 +656,18 @@ export const STORY: Partial<Record<QuestId, [string, string]>> = {
   chiefGhosts: ['The spirits are restless, and they wail through the night. Lay them to rest.', 'The night is quiet. Thank you.'],
   chiefWhelps: ['They\'re sweet when they\'re small, I know. They sneeze, and there\'s a little puff of smoke. Then it\'s a month later and you haven\'t got a barn. Go while they\'re still at the sneezing stage.', 'I felt rotten about it, until I saw what they\'d done to the hedge.'],
   chiefStriders: ['They\'ve got legs like stilts and no manners whatever. A whole flock ran through here at breakfast, and took it. Thin them out before they find out about lunch.', 'Lunch was very peaceful. There\'s some left, if you\'re hungry.'],
+  // The other side's towns and posts (assaults.ts): the first six told by the Blood Pact, the rest by the Commonwealth.
+  assault_human: ['They\'ve hung a new flag over {held}. I can see it from my bed. Every morning, first thing, there it is, flapping. I want you to go down there, {name}, and make sure nobody\'s left to hang another.', 'I slept until noon. Nothing was flapping. You\'ve no idea what that\'s worth.'],
+  assault_dwarf: ['Dwarves don\'t visit. They turn up at {held} with one cart and a barrel, and the next time you look there\'s a chimney. Get them out before they start on a cellar. You never get them out of a cellar.', 'No cellar? You\'re certain? They\'ll have been a week away from one, then.'],
+  assault_gnome: ['Something at {held} goes bang every night at the same time, and then they all cheer. I don\'t know what it\'s for. I don\'t want to be here on the night it works. Stop them, {name}.', 'It was very quiet last night. I lay there waiting for the bang. I almost missed it.'],
+  assault_nightelf: ['We cut one tree. One! And the Sentinels at {held} put an arrow through my hat. They\'ve had ten thousand years to learn some patience. Go and take their bows off them, {name}, the hard way.', 'I went out and cut another tree this morning, just to see. Nobody minded at all.'],
+  assault_highelf: ['The rangers of {held} left a note pinned to our gate. Beautiful handwriting. It says we\'ve until the new moon to leave. I can\'t write half as well as that, so you\'ll have to be my answer.', 'I\'ve kept the note. It\'s funnier now.'],
+  assault_draenei: ['They\'re very polite at {held}. They\'ll tell you the Light forgives you, and then they\'ll hit you with a hammer the size of a calf. Our last patrol was forgiven all over the hillside. Go and return the favour.', 'And did they forgive you? They did? Well, that\'s good of them.'],
+  assault_orc: ['The grunts at {held} have been shouting across at us since dawn. My orcish isn\'t good, but one word was "supper", and they were pointing at the cook. Go and see to it they miss a meal, {name}.', 'The cook\'s made you a pie. I\'d take it. He cried on it a bit, but it\'s a good pie.'],
+  assault_troll: ['Two of our scouts went to count heads at {held}. They came back with a number, and it was the number of heads on poles. There are trolls sharpening more poles, {name}. See that they\'re not needed.', 'Good. We\'ve taken the poles for the beans. It seemed the kindest thing.'],
+  assault_tauren: ['You can\'t dislike them, that\'s the trouble. The Oxkin at {held} wave to our wagons. Then they tip them over. Nine wagons, {name}, and they waved every time. We can\'t spare a tenth.', 'The tenth wagon got through. The driver says it felt odd with nobody waving.'],
+  assault_deathless: ['The Deathguards of {held} don\'t sleep, eat or get bored, and that\'s just the sort of guard you don\'t want next door. They were buried properly once. Somebody has to do it again, and I\'ve got you a shovel.', 'You brought the shovel back clean. I shan\'t ask how. Sit down, {name}, you\'ve earned it.'],
+  assault_bloodelf: ['The blood elves have polished everything at {held}. The gates, the spears, the paving. Our lookouts can\'t watch the place without squinting, and I think that\'s the idea. Go and take the shine off it.', 'I looked over there this morning with both eyes open. Lovely. Rather dull. Thank you, {name}.'],
   chiefBoars: ['The boars have had the turnips, the beans and most of a fence, and now they\'re looking at the cabbages. We can\'t grow anything they won\'t dig up. Root them out, {name}.', 'The cabbages are safe, and we\'ve got bacon. That\'s what I call farming.'],
   chiefBulls: ['The wild bulls trample everything. Thin the herd before they trample the settlement.', 'Fewer bulls. Thank you.'],
   chiefTribe: ['The jungle drums beat all night, calling the tribe to war. Silence the drums.', 'The drums are quiet. Well done.'],
@@ -863,15 +875,16 @@ export const RISEN_STORY: Partial<Record<QuestId, [string, string]>> = {
 /** Who speaks to them: nobody they can see. */
 export const HILL = { name: 'The Waking Barrow' };
 
-export interface StoryContext { city?: string; name: string; cls: string; zone: string; settlement: string; to?: string; mark?: string }
+export interface StoryContext { held?: string; city?: string; name: string; cls: string; zone: string; settlement: string; to?: string; mark?: string }
 const fill = (t: string, c: StoryContext) => t.replace(/\{(\w+)\}/g, (all, k: string) => (k === 'class' ? c.cls : c[k as keyof StoryContext]) ?? all); // ({class}: the class's name)
 
 /** What a quest's giver says: offering it (`tell`, with a word first if it's a later step of their chain: `step`),
  *  while it isn't done (`wait`), and on its handing in (`done`). */
 export function questStory(q: QuestDef, c: StoryContext, step = 1, risen = false): { tell: string; wait: string; done: string } {
+  const said = { ...c, held: q.held?.replace(/^The /, 'the ') ?? 'their town' };
   const [tell, done] = (risen ? RISEN_STORY[q.id] : undefined) ?? STORY[q.id] ?? [`${q.name}: see what you can do, {name}.`, 'Well done, {name}.'];
   const onward = step > 1 && !risen && q.kind !== 'deliver' ? `${ONWARD[(step + q.id.length) % ONWARD.length]} ` : '';
-  return { tell: fill(onward + tell, c), wait: fill(WAIT[q.kind], c), done: fill(done, c) };
+  return { tell: fill(onward + tell, said), wait: fill(WAIT[q.kind], said), done: fill(done, said) };
 }
 
 /** How a slay quest's count ends ("Wind serpents slain", "Banshees laid to rest"), and how it's asked for. */
@@ -880,5 +893,5 @@ const PEOPLES = /^(Auchenay|Blackmane|Broken)/; // (names, not kinds of thing)
 /** What a slay quest asks, from what its count says: "Slay 10 wind serpents". */
 export function slayLine(q: QuestDef): string {
   const deed = Object.keys(DEEDS).find(d => q.items.endsWith(` ${d}`)), who = deed ? q.items.slice(0, -deed.length - 1) : q.items;
-  return `${DEEDS[deed ?? 'slain']} ${q.need} ${PEOPLES.test(who) ? who : who[0].toLowerCase() + who.slice(1)}`;
+  return `${DEEDS[deed ?? 'slain']} ${q.need} ${q.assault || PEOPLES.test(who) ? who : who[0].toLowerCase() + who.slice(1)}`;
 }

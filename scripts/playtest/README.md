@@ -14,7 +14,7 @@ the log with the change:
 | Check | What it does | Run |
 |---|---|---|
 | `walk` | follows the arrow on foot to every camp, landmark, chest and pass | `walk.mjs`; `Z=` zones |
-| `play` | every class in a zone with quests: board, flight, a quest, the guardian, home, hand-in | `play.mjs`; `Z=`, `CL=` classes, `LV=`, `SEED=`, `HOW=green\|blue\|set0` to `set12` (the class sets, by place in `EPIC.budget`) |
+| `play` | every class in a zone with quests: board, flight, a quest, the guardian, home, hand-in | `play.mjs`; `Z=`, `CL=` classes, `LV=`, `SEED=`, `QUEST=assault` only such quests, `HOW=green\|blue\|set0` to `set12` (the class sets, by place in `EPIC.budget`) |
 | `classPlay` | a changed class in a spread of eight zones | the same, `CL=` that class |
 | `rift` | a changed class, or its sets, in a spread of dungeons and raids | `rift.mjs`; `CL=` that class, `Z=` a few steps |
 | `dungeon` | a whole dungeon or raid: its bar, its boss, home | `rift.mjs`; `Z=` steps of the road by id (`ROAD` in `rifts.ts`: `crypt`, `crypt+`), or `stone` (levelling and Tier 0), `half` (Tier 0.5), `raids`, `far` (Outland's and Northrend's dungeons) or `all`, each by one class, in turn, in the set the places before leave (`LESS=1`: the one before that); `N=1` |
