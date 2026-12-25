@@ -13,7 +13,7 @@ import { HERO } from './light';
 
 /** Ripples' slopes (red, green), a web of cells' edges (blue: 0 on an edge) and soft noise (alpha), 256 px, repeating. */
 let waves: THREE.DataTexture | null = null;
-function wavesTex() {
+export function wavesTex() {
   if (waves) return waves;
   const S = 256, data = new Uint8Array(S * S * 4), h = new Float32Array(S * S), soft = new Float32Array(S * S);
   let s = 9173; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
