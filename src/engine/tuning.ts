@@ -1754,12 +1754,12 @@ export const MONEY = {
    *  The first comes at level 2 for 10 copper (OPENING.coin sees to it). (1.2 till the later skills came, 2026-12-23:
    *  half as many again to buy, for about the same in all.) */
   train: (level: number) => { const c = pace(level) ** 2 * 0.7, step = c < 100 ? 10 : c < 1000 ? 50 : 100; return Math.max(10, Math.round(c / step) * step); },
-  /** Apprentice Riding (from MOUNT_LEVEL), bought from your trainer: the big thing to save up for. (Steve 2026-12-23, over a gold in hand in his 20s: 4 gold, and 1 for the mount.) */
-  riding: 40000,
-  /** Journeyman Riding (from SWIFT_LEVEL): the next one, "expensive (like WoW's epic riding)". */
-  swiftRiding: 160000,
+  /** Apprentice Riding (from MOUNT_LEVEL), bought from your trainer: the big thing to save up for. (Steve 2026-12-25: 2 gold, and 50 silver for the mount; 4 and 1 before.) */
+  riding: 20000,
+  /** Journeyman Riding (from SWIFT_LEVEL): the next one, "expensive (like WoW's epic riding)": four times the first, as its mount is. */
+  swiftRiding: 80000,
   /** A mount at the market, ordinary and swift (mounts.ts). */
-  mount: 10000, swiftMount: 40000,
+  mount: 5000, swiftMount: 20000,
 };
 /** The folk who carry money (MONEY.coin): people of every kind, not beasts, spirits or the mindless dead. */
 export const COIN_FOLK = new Set<string>([...GARRISON_TYPES, 'gronnpriest', 'phantomguest', 'spectralpatron', 'operaplayer', 'lairbrute', 'hellwarder', 'hellchanneler', 'naxcult', 'naxxknight', 'gurubashi', 'gurubashaxe', 'hakkaripriest', 'talonguard', 'talonwing', 'ymirjar', 'ymirjarseer', 'diretroll', 'argent', 'argentpriest', 'auchenai', 'auchenaipriest', 'durnholde', 'infinite', 'deathknight', 'felorc', 'felorccaster', 'bloodelf', 'bloodelfcaster', 'demonhunter', 'arakkoa', 'arakkoamage', 'ethereal', 'etherealcaster', 'broken', 'brokenseer', 'ganarg', 'moarg', 'magnataur', 'wolvar', 'gorloc', 'vrykul', 'vrykulmaiden', 'vrykulseer', 'irondwarf', 'ironrunner', 'drakkari', 'drakkarioracle', ...RIVAL_TYPES, 'bandit', 'woodbandit', 'banditmage', 'footpad', 'shadowmage', 'crusader', 'inquisitor', 'duskzealot', 'duskdoomsayer', 'pactwarlock', 'pactenforcer',

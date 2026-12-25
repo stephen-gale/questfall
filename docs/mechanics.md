@@ -36,7 +36,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   "Talents" (the building no longer glows: Steve found it looked on fire). Talents aren't on the Character screen at all, and no red dot shows for a point to spend.
   With the first point a card explains talents (once per character, after the ding's other cards): what they do, and that
   they're spent at the class's trainer (named) back in the city, shown as that building from your own city, turning slowly.
-- **Riding** (from **level 40**, once **Apprentice Riding** is bought from the class's trainer for **4 gold**, `MONEY.riding`, and a mount from any market; a Paladin's and a Warlock's comes with a mount, for an ability's price: Mounts, below): run for **3 s** (moving, not fighting, not hurt) and
+- **Riding** (from **level 40**, once **Apprentice Riding** is bought from the class's trainer for **2 gold**, `MONEY.riding`, and a mount from any market; a Paladin's and a Warlock's comes with a mount, for an ability's price: Mounts, below): run for **3 s** (moving, not fighting, not hurt) and
   you're instantly on your mount, **60% faster**, or **100%** on a swift one (Mounts, below). You stay up standing still; fighting, any ability, or
   being hurt, puts you straight back on foot (and stopping before you're up starts
   the count again). Nothing else changes its speed (`MOUNT` in tuning.ts). No timer takes it away. **Only outside:** every zone and
@@ -3643,8 +3643,8 @@ What each makes, its best (tier 6) and its name at each tier; the lower tiers ar
 
 | | Needs | A mount costs | Speed |
 |---|---|---|---|
-| **Ordinary** (28) | Apprentice Riding: level 40, 4 gold | 1 gold | +60% |
-| **Swift** (18) | Journeyman Riding: level 60, 16 gold | 4 gold | +100% |
+| **Ordinary** (28) | Apprentice Riding: level 40, 2 gold | 50 silver | +60% |
+| **Swift** (18) | Journeyman Riding: level 60, 8 gold | 2 gold | +100% |
 
 | Kind | Ordinary | Swift |
 |---|---|---|
