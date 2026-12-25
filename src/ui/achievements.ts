@@ -253,6 +253,11 @@ function build(cls: ClassId): Achievement[] {
   if (REPUTATION.on) {
     const both = REP_IDS.filter(id => !repOf(id).side), exalted = (p: Progress, id: RepId) => standingWith(p, id) === EXALTED;
     counts('character', 'exalted', [[1, 'Friends in High Places'], [5, 'Well Connected', 25], [10, 'Everybody\u2019s Friend', 25], [20, 'The Diplomatic Service', 50]], n => n === 1 ? 'Become Exalted with a faction' : `Become Exalted with ${n} factions`, p => REP_IDS.filter(id => exalted(p, id)).length);
+    // (WoW's own for several together, each with its title: titles.ts)
+    const all = (id: string, name: string, line: string, reps: RepId[], points: number) => every('character', id, name, line, reps, r => repOf(r).name, exalted, points);
+    all('exalted-cities', 'Ambassador', 'Become Exalted with every city', ['kingsreach', 'ironforge', 'gnomeregan', 'darnassus', 'orgrimmar', 'thunderbluff', 'undercity'], 50);
+    all('exalted-argent', 'The Argent Champion', 'Become Exalted with the Argent Dawn and the Argent Crusade', ['argentdawn', 'argentcrusade'], 50);
+    all('exalted-cenarios', 'Guardian of Cenarios', 'Become Exalted with the Circle of Cenarios and the Cenarion Expeditioners', ['cenarion', 'expedition'], 50);
     for (const id of both) add('character', `exalted-${id}`, repOf(id).name, `Become Exalted with ${inWords(id)}`, REP_MAX, p => pointsWith(p, id), 25);
   }
 

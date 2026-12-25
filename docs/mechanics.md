@@ -2879,8 +2879,8 @@ the code: `src/engine/reputation.ts`, `REPUTATION` in `tuning.ts`.
 - **Earning:** a quest handed in gives **500**. A dungeon's or raid's kills give **8** for each point they fill of its bar, and completing it **500**
   more, told together at the end; so a dungeon is worth about three quests. Points are each character's own, never fall, and stop at 42,000.
 - **Standings**, WoW's own steps: Neutral from 0, Friendly 3,000, Honoured 9,000, Revered 21,000, Exalted 42,000. They bring achievements
-  and nothing else (Steve, 2026-12-24): no coin, items or titles, and nothing to hand in or buy.
-- **Achievements:** Exalted with 1, 5, 10 and 20 factions, and one for each faction both sides know.
+  and, Exalted, a title (Titles, below; Steve, 2026-12-24 and 25): no coin or items, and nothing to hand in or buy.
+- **Achievements:** Exalted with 1, 5, 10 and 20 factions; with every city, both Argent orders and both of Cenarios's (50 each); and one for each faction both sides know.
 
 ## Gear you can see
 Each armour piece worn shows on the warrior in its class's colours: the knight's own plate with its metal recoloured
@@ -3322,7 +3322,7 @@ In each category those earned come first, then the rest, both in the same set or
 
 ## Titles
 Some achievements bring a **title** to wear with the name (Steve, 2026-12-24: "Add titles"). Pick one in Character → Collections → **Titles** (or tap the name on the Character screen, once one's earned); tap the one worn to take it off. It shows on the Character screen and on the character select's dais, never over the player's head (Steve, 2026-12-18). Defined in `src/ui/titles.ts`.
-A title does nothing but look good. One earned by what an account shares may be worn by any character; a class order's only by its own class. Achievements earned before titles came in have theirs already. WoW's own title wherever it has one for much the same feat (its class orders', its raids', the Explorer, the Seeker, Loremaster, Jenkins), under our spelling of any name; the rest are ours.
+A title does nothing but look good. One earned by what an account shares may be worn by any character; a class order's only by its own class. Achievements earned before titles came in have theirs already. Every faction brings one too, once Exalted with it (Steve, 2026-12-25: "And reputations"), read from the standing itself, as a faction only one side knows has no achievement. WoW's own title wherever it has one for much the same feat (its class orders', its raids', the Explorer, the Seeker, Loremaster, Jenkins), under our spelling of any name; the rest are ours.
 
 | Title | Earned by |
 |---|---|
@@ -3335,6 +3335,7 @@ A title does nothing but look good. One earned by what an account shares may be 
 | Netherlord *name* | Reach level 60 as a Warlock |
 | Archdruid *name* | Reach level 60 as a Druid |
 | Farseer *name* | Reach level 60 as a Shaman |
+| Deathlord *name* | Reach level 60 as a Dread Knight |
 | *name* the Supreme | Reach level 60 as every class (shared) |
 | Pathfinder *name* | Discover 50 places |
 | *name* the Explorer | Explore every zone |
@@ -3384,6 +3385,59 @@ A title does nothing but look good. One earned by what an account shares may be 
 | Zookeeper *name* | Find 30 companions (shared) |
 | Stable Master *name* | Own 25 mounts |
 | *name* the Beastlord | Find every rare mount (shared) |
+| *name* the Diplomat | Become Exalted with 10 factions |
+| *name* the Exalted | Become Exalted with 20 factions |
+| Ambassador *name* | Become Exalted with every city |
+| *name* the Argent Champion | Become Exalted with the Argent Dawn and the Argent Crusade |
+| *name*, Guardian of Cenarios | Become Exalted with the Circle of Cenarios and the Cenarion Expeditioners |
+| *name* of Kingsreach | Become Exalted with Kingsreach |
+| *name* of Ironforge Hold | Become Exalted with Ironforge Hold |
+| *name* of the Gnomeragan Exiles | Become Exalted with the Gnomeragan Exiles |
+| *name* of Darnassas | Become Exalted with Darnassas |
+| *name* of Orgrimar | Become Exalted with Orgrimar |
+| *name* of Thunder Bluffs | Become Exalted with Thunder Bluffs |
+| *name* of the Under City | Become Exalted with the Under City |
+| *name* of the League of Arathy | Become Exalted with the League of Arathy (the Commonwealth only) |
+| *name* of the Stormpike Guards | Become Exalted with the Stormpike Guards (the Commonwealth only) |
+| *name* of the Wildhammers | Become Exalted with the Wildhammers (the Commonwealth only) |
+| *name* of the Steamwheedle Company | Become Exalted with the Steamwheedle Company |
+| *name* of Timbermaw Hollow | Become Exalted with Timbermaw Hollow |
+| *name* of the Thorium Brotherhood | Become Exalted with the Thorium Brotherhood |
+| *name* of the Argent Dawn | Become Exalted with the Order of the Argent Dawn |
+| *name* of the Circle of Cenarios | Become Exalted with the Circle of Cenarios |
+| *name* of the Shen'dralarr | Become Exalted with the Shen'dralarr |
+| *name* of the Hydraxian Lords | Become Exalted with the Hydraxian Lords |
+| *name* of the Zandalari Tribe | Become Exalted with the Zandalari Tribe |
+| *name* of the Bronze Brood | Become Exalted with the Bronze Brood |
+| *name* of the Violet Eyes | Become Exalted with the Violet Eyes |
+| *name* of Honour Hold | Become Exalted with Honour Hold (the Commonwealth only) |
+| *name* of the Cenarion Expeditioners | Become Exalted with the Cenarion Expeditioners |
+| *name* of Sporeggarr | Become Exalted with Sporeggarr |
+| *name* of Lower Shattrath | Become Exalted with Lower Shattrath |
+| *name* of the Ethereal Consortium | Become Exalted with the Ethereal Consortium |
+| *name* of the Kurenay | Become Exalted with the Kurenay (the Commonwealth only) |
+| *name* of Ogri'lah | Become Exalted with Ogri'lah |
+| *name* of the Sha'tari | Become Exalted with the Sha'tari |
+| *name*, Keeper of Time | Become Exalted with the Timekeepers |
+| *name* of the Scales of Sand | Become Exalted with the Scales of Sand |
+| *name* of the Netherwing Flight | Become Exalted with the Netherwing Flight |
+| *name* of the Ashtongue Sworn | Become Exalted with the Ashtongue Sworn |
+| *name* of the Shattered Sun | Become Exalted with the Shattered Sun |
+| *name* of the Valiant Expedition | Become Exalted with the Valiant Expedition (the Commonwealth only) |
+| *name* of the Explorers' Guild | Become Exalted with the Explorers' Guild |
+| *name* of the Wyrmrest Pact | Become Exalted with the Wyrmrest Pact |
+| *name* of the Kirin Tor | Become Exalted with the Kirin Tor |
+| *name* of the Argent Crusade | Become Exalted with the Argent Crusade |
+| *name* of the Gorloc Oracles | Become Exalted with the Gorloc Oracles |
+| *name* of Hodir's Sons | Become Exalted with Hodir's Sons |
+| *name* of the Ebon Blade | Become Exalted with the Ebon Blade |
+| *name* of the Ashen Judgement | Become Exalted with the Ashen Judgement |
+| *name* of the Darkspears | Become Exalted with the Darkspears (the Blood Pact only) |
+| *name* of the Defilers of Arathy | Become Exalted with the Defilers of Arathy (the Blood Pact only) |
+| *name* of the Frostwolf Clans | Become Exalted with the Frostwolf Clans (the Blood Pact only) |
+| *name* of Thralmar | Become Exalted with Thralmar (the Blood Pact only) |
+| *name* of the Mag'harr | Become Exalted with the Mag'harr (the Blood Pact only) |
+| *name* of the Warsong Offence | Become Exalted with the Warsong Offence (the Blood Pact only) |
 
 ## Treasure chests
 Every wild zone has 6 set spots where a treasure chest may stand (`chestSpots` in `src/engine/chests.ts`: open ground at the middle of a mob area, so it's guarded, kept off the roads, water, landmarks, the boss's lair, passes and the settlement, at least 45 m apart). At most one chest stands in a zone at a time (`State.chests`, kept with the character).

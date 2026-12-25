@@ -76,4 +76,4 @@ the titans' halls to the Explorers, the Culling to the Timekeepers. Zul'Aman is 
 
 ## If it grows
 
-Not built: a quartermaster's stock, tabards to wear, reputation mounts, recipes sold for standing, and points for quests done before it was on. A purse, a rare, two epics and a title to wear came with the standings as first built; Steve took them out.
+Not built: a quartermaster's stock, tabards to wear, reputation mounts, recipes sold for standing, and points for quests done before it was on. A purse, a rare and two epics came with the standings as first built; Steve took them out. The titles, taken out with them, came back on 2026-12-25 at his ask, with the other titles (`src/ui/titles.ts`).
