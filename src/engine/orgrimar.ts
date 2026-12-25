@@ -46,7 +46,7 @@ const SPOTS: Spot[] = [
   // The Cleft of Shadow, and the way down to Ragefire.
   ['t_den_org', -5.6, -19.4, 0.15], ['t_hall_org', 7.2, -19.4, -0.15], ['lm_org_chasm', 7.6, -10.6, S], ['lm_org_coldfire', -8, -10.4, S], ['lm_org_coldfire', -2.4, -8.8, S], ['lm_org_coldfire', 2.6, -21.6, S],
   // The Drag: shops up the winding street.
-  ['t_home_c_org', 30, 6.8, S], ['t_home_a_org', 37.6, -0.6, E], ['t_home_b_org', 52, 6.8, W], ['t_blacksmith_org', 38.4, 21.6, 0.35], ['lm_org_lantern', 26.4, 11.4, S], ['lm_org_lantern', 42, 5.4, S], ['lm_org_sign', 49.4, 11, -0.6], ['lm_org_tusks', 44.8, -9, S],
+  ['t_home_c_org', 30, 6.8, S], ['t_home_a_org', 37.6, -0.6, E], ['t_home_b_org', 52, 6.8, W], ['t_blacksmith_org', 37.4, 21.4, 0.35], ['lm_org_lantern', 26.4, 11.4, S], ['lm_org_lantern', 42, 5.4, S], ['lm_org_sign', 49.4, 11, -0.6], ['lm_org_tusks', 44.8, -9, S],
   // The Valley of Honor.
   ['t_barracks_org', 42, -31.4, S], ['t_archery_org', 28.8, -27.4, 0.2], ['lm_org_ring', 53, -19.6, S], ['t_home_a_org', 55.6, -29.6, -0.4], ['lm_org_banner', 35.4, -26.4, S], ['lm_org_banner', 48.8, -27.4, S], ['lm_org_spikes', 33, -11.4, 0.2], ['lm_org_spikes', 54.4, -11.8, -0.6],
   // The Valley of Wisdom.

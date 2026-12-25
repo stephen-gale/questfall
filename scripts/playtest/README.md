@@ -21,6 +21,7 @@ the log with the change:
 | (not logged) | one boss, one life, the same for every class: wins, time, damage dealt and taken by kind; for balance (`BOSS_EASE`) | `guardian.mjs`; `CL=`, `Z=` steps or `all`, `N=`, `STYLE=`, `ONE=1` a style a round, `SUB=1` a raid's other bosses instead, `LESS=1` a set further back |
 | (not logged) | a new character's first hour as a newcomer: board, flight, quests by the arrow, home, trainer; levels by the minute, quests, gear, deaths | `hour.mjs`; `CL=`, `SEED=`, `MAX=` minutes |
 | (not logged) | the whole road from level 60 in only what it gives: worn as it comes, tokens traded, a place farmed when the next is too hard; runs, minutes and falls a place | `career.mjs`; `CL=`, `SEED=`, `FROM=` a step, `HOW=blue`, `MAX=` seconds a class |
+| (not logged) | every class round its side's capitals by the arrow: board, stone, trainer, market, smithy, inn, flight master, and on | `capitals.mjs`; `CL=` |
 | `screen` | a zone in a browser: every kind of mob, landmark and the guardian; errors and missing files | `node screen.cjs`; `Z=` |
 | `buttons` | a class's buttons pressed in a browser | `node screen.cjs`; `CLS=` |
 
@@ -28,6 +29,6 @@ the log with the change:
 - `cast.cjs <dist> <out> <class,..> [ability,..|all] [scale] [zone]` takes five pictures of each ability as it goes off, to see how it looks (`docs/ability-effects.md`).
 - `memory.cjs` prints what the page holds as it goes from zone to zone: it should level off.
 - "Shared code changed" means `sim.ts` or the view changed, which no zone or class owns: test what the change touches, or three zones with every class.
-- `SIDE=horde` plays any of them as a Blood Pact character, from Orgrimar.
+- `SIDE=horde` plays any of them as a Blood Pact character, from Orgrimar; `CITY=silvermoon` from another of their side's capitals.
 - One seed is luck: three or more (`SEED=`) before calling a fight too hard. Don't run browsers beside the plays.
 - Log only whole runs (every class for `play`), and only on the commit they ran on.
