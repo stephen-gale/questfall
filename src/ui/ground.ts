@@ -1,315 +1,154 @@
-// The ground's surface up close: painted tiles (grass blades, soil with pebbles, sand, snow, mud, stone), drawn once
-// on canvases and repeated over the world in the shader, two sizes mixed and turned so the repeat doesn't show, with
-// a soft noise to break up where grass meets soil. The world's own low-resolution map (world.ts) still says where
-// each goes and tints it, so paths, clearings and the ruins keep their look from afar.
+// The ground's surface up close (Steve 2026-12-25: "Do a review of floor textures everywhere"): grey hand-painted tiles 4 m
+// square (turf, earth, sand, snow, mud, cracked plates, rock, gravel, fallen leaves..., all our own: scripts/ground-tiles.py),
+// laid over the world's own low-resolution map (world.ts), which still says what colour each place is. Each zone has its own
+// three (MIX): what most of it is, what shows through in patches, and what its roads are made of.
 import * as THREE from 'three';
-import { baked } from './bake';
 import { U, effects } from './gfx';
-import { reliefOf } from './relief';
+import { packOf, type Tile } from './tiles';
 
-type Paint = (g: CanvasRenderingContext2D, S: number, r: () => number) => void;
-
-/** A tile S px square that repeats seamlessly: everything is drawn again shifted by a tile each way. */
-function tile(S: number, seed: number, base: string, paint: Paint, relief = 0): THREE.Texture {
-  const c = document.createElement('canvas'); c.width = c.height = S;
-  const g = c.getContext('2d')!;
-  g.fillStyle = base; g.fillRect(0, 0, S, S);
-  let s = seed; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  const wrap = (draw: (dx: number, dy: number) => void) => { for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) draw(dx, dy); };
-  const proxy = new Proxy(g, {
-    get(t, k) {
-      const v = (t as unknown as Record<string | symbol, unknown>)[k];
-      if (typeof v !== 'function') return v;
-      // Shapes are drawn nine times (wrapped); state calls pass straight through.
-      if (k === 'fillRect' || k === 'fill' || k === 'stroke') return (...a: unknown[]) => {
-        if (k === 'fillRect') { const [x, y, w, h] = a as number[]; wrap((dx, dy) => t.fillRect(x + dx, y + dy, w, h)); return; }
-        const m = t.getTransform(); wrap((dx, dy) => { t.setTransform(m.a, m.b, m.c, m.d, m.e + dx, m.f + dy); (t[k as 'fill'])(); }); t.setTransform(m);
-      };
-      return (v as (...a: unknown[]) => unknown).bind(t);
-    },
-    set(t, k, v) { (t as unknown as Record<string | symbol, unknown>)[k] = v; return true; },
-  });
-  paint(proxy, S, r);
-  if (relief) { // (its light parts raised: relief.ts)
-    const im = g.getImageData(0, 0, S, S), d = im.data, h = new Float32Array(S * S);
-    for (let k = 0; k < h.length; k++) h[k] = d[k * 4] * 0.3 + d[k * 4 + 1] * 0.6 + d[k * 4 + 2] * 0.1;
-    const e = reliefOf(h, S, Math.round(S / 128));
-    for (let k = 0; k < h.length; k++) { const m = 1 + Math.max(-0.5, Math.min(0.6, e[k] * relief)); for (let j = 0; j < 3; j++) d[k * 4 + j] *= m; }
-    g.putImageData(im, 0, 0);
-  }
-  const tex = baked(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 2;
-  return tex;
-}
-
-const rgb = (a: number[]) => `rgb(${a.map(v => Math.max(0, Math.min(255, v | 0))).join(',')})`;
-const blob = (g: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, rot = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); g.fill(); };
-
-/** Grass: a mottled green under a thick layer of short blades leaning every way, a few clover leaves and tiny flowers. */
-const grass: Paint = (g, S, r) => {
-  for (let k = 0; k < 70; k++) { g.fillStyle = rgb([70 + r() * 20, 100 + r() * 26, 46 + r() * 14]); g.globalAlpha = 0.35; blob(g, r() * S, r() * S, 8 + r() * 20, 6 + r() * 16, r() * 3); }
-  g.globalAlpha = 1; g.lineCap = 'round';
-  for (let k = 0; k < 2600; k++) {
-    const x = r() * S, y = r() * S, len = 3 + r() * 6, a = -Math.PI / 2 + (r() - 0.5) * 1.6, v = r();
-    g.strokeStyle = v < 0.25 ? rgb([44 + r() * 12, 70 + r() * 16, 34]) : v < 0.85 ? rgb([78 + r() * 26, 112 + r() * 30, 50 + r() * 16]) : rgb([104 + r() * 20, 132 + r() * 16, 60]);
-    g.lineWidth = 0.8 + r() * 0.9;
-    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * len * 0.5 + (r() - 0.5) * 2, y + Math.sin(a) * len * 0.5, x + Math.cos(a) * len, y + Math.sin(a) * len); g.stroke();
-  }
-  for (let k = 0; k < 14; k++) { // clover
-    const x = r() * S, y = r() * S; g.fillStyle = rgb([60, 108 + r() * 20, 44]);
-    for (let l = 0; l < 3; l++) blob(g, x + Math.cos(l * 2.1) * 1.6, y + Math.sin(l * 2.1) * 1.6, 1.5, 1.5);
-  }
-  for (let k = 0; k < 10; k++) { g.fillStyle = r() < 0.5 ? '#e8e2c8' : '#d8c060'; blob(g, r() * S, r() * S, 1, 1); }
-};
-
-/** Soil: packed earth in patches of brown, small stones with a lit top and a shadow, a few cracks and twigs. */
-const soil: Paint = (g, S, r) => {
-  for (let k = 0; k < 900; k++) { const v = r(); g.fillStyle = rgb([104 + v * 34, 84 + v * 26, 60 + v * 18]); g.globalAlpha = 0.22; blob(g, r() * S, r() * S, 1.5 + r() * 3, 1 + r() * 2.5, r() * 3); }
-  g.globalAlpha = 1;
-  for (let k = 0; k < 1400; k++) { const v = r(); g.fillStyle = v < 0.5 ? 'rgba(60,44,30,.35)' : 'rgba(190,160,120,.25)'; g.fillRect(r() * S, r() * S, 1, 1); }
-  g.strokeStyle = 'rgba(62,46,32,.45)'; g.lineWidth = 0.8;
-  for (let k = 0; k < 10; k++) { let x = r() * S, y = r() * S; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 4; j++) { x += (r() - 0.5) * 14; y += (r() - 0.5) * 14; g.lineTo(x, y); } g.stroke(); }
-  for (let k = 0; k < 40; k++) {
-    const x = r() * S, y = r() * S, w = 1.2 + r() * 3, h = w * (0.6 + r() * 0.3), rot = r() * 3, v = 96 + r() * 40;
-    g.fillStyle = 'rgba(40,30,22,.5)'; blob(g, x + 0.8, y + 0.9, w, h, rot);
-    g.fillStyle = rgb([v, v * 0.95, v * 0.88]); blob(g, x, y, w, h, rot);
-    g.fillStyle = 'rgba(255,250,235,.18)'; blob(g, x - w * 0.25, y - h * 0.3, w * 0.45, h * 0.35, rot);
-  }
-  g.strokeStyle = 'rgba(70,50,30,.8)'; g.lineWidth = 1;
-  for (let k = 0; k < 5; k++) { const x = r() * S, y = r() * S, a = r() * 6.28, l = 5 + r() * 8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
-};
-
-/** Cobbles: the city's paving (Steve, 2026-12-16: "the main city should look as such"; then bigger, uneven, not in neat
- *  rows; then less contrast): worn grey stones about 40 cm across, each an irregular rounded shape of its own size, turn and shade,
- *  set on a jittered grid with dark joints between, lit on top and shadowed at the foot, the odd one mossy or cracked.
- *  One tile is 2.4 m square. */
-const cobbleOf = (id: boolean): Paint => (g, S, r) => {
-  g.fillStyle = id ? '#000' : '#5e5650'; g.fillRect(0, 0, S, S); // (the joints: a little darker than the stones, not black)
-  const n = 6, cell = S / n;
-  const stone = (cx: number, cy: number, rad: number, rot: number, grow: number) => {
-    const k = 8, pts: [number, number][] = [];
-    for (let i = 0; i < k; i++) { const a = rot + i / k * Math.PI * 2, d = rad * (0.78 + r() * 0.3) * grow; pts.push([cx + Math.cos(a) * d * 1.08, cy + Math.sin(a) * d * 0.92]); }
-    g.beginPath();
-    const mid = (i: number) => [(pts[i][0] + pts[(i + 1) % k][0]) / 2, (pts[i][1] + pts[(i + 1) % k][1]) / 2];
-    g.moveTo(mid(k - 1)[0], mid(k - 1)[1]);
-    for (let i = 0; i < k; i++) { const m = mid(i); g.quadraticCurveTo(pts[i][0], pts[i][1], m[0], m[1]); }
-    g.closePath();
+/** Soft noise that repeats without a seam, to break up edges and lay broad patches of light and dark: in red, and three times
+ *  finer in green, so one look at it gives both (each look costs, on ground that fills the screen). */
+let soft: THREE.DataTexture | null = null;
+function theNoise(): THREE.DataTexture {
+  if (soft) return soft;
+  const N = 128; let seed = 29; const r = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const blurred = (radius: number) => {
+    let a = Float32Array.from({ length: N * N }, r);
+    for (let pass = 0; pass < 6; pass++) { // (three boxes each way: near enough a Gaussian)
+      const o = new Float32Array(N * N), along = pass % 2 ? N : 1, across = pass % 2 ? 1 : N;
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let v = 0; for (let k = -radius; k <= radius; k++) v += a[j * across + (i + k + N) % N * along]; o[j * across + i * along] = v; }
+      a = o;
+    }
+    const mean = a.reduce((x, y) => x + y) / a.length, dev = Math.sqrt(a.reduce((x, y) => x + (y - mean) ** 2, 0) / a.length);
+    return a.map(v => (v - mean) / dev);
   };
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const cx = (i + 0.5 + (j % 2) * 0.5 + (r() - 0.5) * 0.35) * cell, cy = (j + 0.5 + (r() - 0.5) * 0.35) * cell;
-    const rad = cell * (0.48 + r() * 0.1), rot = r() * 6.28, v = 96 + r() * 22, warm = r() * 18, seed = r();
-    const shape = (grow: number, dx = 0, dy = 0) => { const keep = r; let t = seed * 1e6 + 1; r = () => { t = (t * 16807) % 2147483647; return t / 2147483647; }; stone(cx + dx, cy + dy, rad, rot, grow); r = keep; };
-    if (id) { // (the stones' map: each stone its own grey, the joints black; the same draws, so the same stones)
-      const w = 50 + Math.round(seed * 205); g.fillStyle = `rgb(${w},${w},${w})`; shape(1); g.fill();
-      for (let k = 0; k < 14; k++) { r(); r(); r(); }
-      if (r() < 0.1) { r(); } if (r() < 0.1) { /* */ }
-      continue;
-    }
-    g.fillStyle = rgb([v + warm, v + warm * 0.6, v - 4]); shape(1); g.fill();
-    g.fillStyle = 'rgba(255,248,230,.08)'; shape(0.7, -rad * 0.12, -rad * 0.18); g.fill(); // (its top, catching the light)
-    g.strokeStyle = 'rgba(50,44,38,.22)'; g.lineWidth = 2; shape(1); g.stroke(); // (a soft rim into the joint)
-    for (let k = 0; k < 14; k++) { g.fillStyle = r() < 0.5 ? 'rgba(40,36,32,.14)' : 'rgba(230,224,210,.1)'; g.fillRect(cx + (r() - 0.5) * rad, cy + (r() - 0.5) * rad, 2, 2); }
-    if (r() < 0.1) { g.fillStyle = 'rgba(80,110,50,.3)'; blob(g, cx + (r() - 0.5) * rad, cy + rad * 0.75, rad * 0.4, rad * 0.18); } // (moss in a joint)
-    if (r() < 0.1) { g.strokeStyle = 'rgba(40,34,30,.35)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx - rad * 0.4, cy - rad * 0.2); g.lineTo(cx, cy + rad * 0.1); g.lineTo(cx + rad * 0.3, cy); g.stroke(); }
-  }
-};
-/** The cobbles' tile (made once). */
-let cobbles: THREE.Texture | null = null;
-export const cobbleTile = () => { if (!cobbles) { cobbles = tile(512, 41, '#3e3834', cobbleOf(false), 0.9); cobbles.anisotropy = 4; } return cobbles; };
-/** The same tile's stones, each a grey of its own and the joints black: so a street's edge can break up stone by stone. */
-let stoneIds: THREE.Texture | null = null;
-export const cobbleStones = () => { if (!stoneIds) { stoneIds = tile(512, 41, '#000', cobbleOf(true)); stoneIds.colorSpace = THREE.NoColorSpace; stoneIds.anisotropy = 4; } return stoneIds; };
-
-/** The settlements' dirt paths' tile (made once): the soil tile drawn bigger, 3 m to the tile, so its stones read. */
-export const soilTile = () => theTiles().soil;
-
-/** Soft noise (grey), for breaking up edges and big patches of light and dark. */
-const noise: Paint = (g, S, r) => {
-  g.filter = 'blur(6px)';
-  for (let k = 0; k < 160; k++) { const v = r() * 255; g.fillStyle = rgb([v, v, v]); g.globalAlpha = 0.5; blob(g, r() * S, r() * S, 8 + r() * 22, 8 + r() * 22); }
-  g.globalAlpha = 1; g.filter = 'none';
-};
-
-/** The capitals' paving (capitalLook.ts), as pale greys to be tinted, a tile 4 m square: great flagstones in uneven courses,
- *  metal plates with a raised rib, small bricks laid in a bond, or marble squares with an inlaid lozenge at each corner. */
-export type Paving = 'slabs' | 'plates' | 'bricks' | 'marble' | 'turf';
-const PAVING: Record<Paving, Paint> = {
-  slabs: (g, S, r) => {
-    for (let j = 0; j < 4; j++) { const h = S / 4, off = (j % 2) * S / 6 + r() * 10; for (let i = 0; i < 3; i++) stoneOf(g, r, off + i * S / 3, j * h, S / 3, h, 5, 168 + r() * 44); }
-  },
-  bricks: (g, S, r) => { for (let j = 0; j < 12; j++) for (let i = 0; i < 6; i++) stoneOf(g, r, (i + (j % 2) / 2) * S / 6, j * S / 12, S / 6, S / 12, 3, 150 + r() * 62); },
-  plates: (g, S, r) => {
-    for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) {
-      const w = S / 2, x = i * w, y = j * w; stoneOf(g, r, x, y, w, w, 5, 176 + r() * 24);
-      g.strokeStyle = 'rgba(90,90,100,.55)'; g.lineWidth = 5; g.beginPath(); g.arc(x + w / 2, y + w / 2, w * 0.33, 0, 6.283); g.stroke();
-      g.strokeStyle = 'rgba(245,240,255,.5)'; g.lineWidth = 2; g.beginPath(); g.arc(x + w / 2, y + w / 2 - 2, w * 0.33, 0, 6.283); g.stroke();
-      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.785; g.fillStyle = 'rgba(80,80,90,.7)'; blob(g, x + w / 2 + Math.cos(a) * w * 0.56, y + w / 2 + Math.sin(a) * w * 0.56, 4, 4); }
-    }
-  },
-  turf: (g, S, r) => {
-    g.fillStyle = '#c6c8b2'; g.fillRect(0, 0, S, S);
-    for (let k = 0; k < 2600; k++) { const x = r() * S, y = r() * S, l = 5 + r() * 8; g.strokeStyle = r() < 0.5 ? 'rgba(110,122,84,.22)' : 'rgba(248,250,214,.2)'; g.lineWidth = 1 + r(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 6, y - l); g.stroke(); }
-  },
-  marble: (g, S, r) => {
-    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const w = S / 3; stoneOf(g, r, i * w, j * w, w, w, 3, 192 + r() * 26); }
-    for (let k = 0; k < 14; k++) { g.strokeStyle = 'rgba(150,140,135,.28)'; g.lineWidth = 1 + r() * 1.5; let x = r() * S, y = r() * S; g.beginPath(); g.moveTo(x, y); for (let n = 0; n < 4; n++) { x += (r() - 0.3) * 40; y += (r() - 0.5) * 40; g.lineTo(x, y); } g.stroke(); }
-    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const x = i * S / 3, y = j * S / 3, d = S * 0.045; g.fillStyle = '#8c5a50'; g.beginPath(); g.moveTo(x, y - d); g.lineTo(x + d, y); g.lineTo(x, y + d); g.lineTo(x - d, y); g.closePath(); g.fill(); }
-  },
-};
-/** One stone of a paving: its joint, its face, the light along its top edge, a chip or two. */
-function stoneOf(g: CanvasRenderingContext2D, r: () => number, x: number, y: number, w: number, h: number, joint: number, v: number) {
-  g.fillStyle = rgb([v, v * 0.985, v * 0.96]); g.fillRect(x + joint / 2, y + joint / 2, w - joint, h - joint);
-  g.fillStyle = 'rgba(255,252,244,.22)'; g.fillRect(x + joint / 2, y + joint / 2, w - joint, 2.5); g.fillStyle = 'rgba(30,26,30,.28)'; g.fillRect(x + joint / 2, y + h - joint / 2 - 3, w - joint, 3);
-  for (let k = 0; k < 4; k++) { const d = r() < 0.5, l = 0.25 + r() * 0.3; g.strokeStyle = d ? 'rgba(60,54,56,.1)' : 'rgba(255,250,240,.12)'; g.lineWidth = 1 + r() * 2; const px = x + w * (0.12 + r() * (0.76 - l)), py = y + h * (0.2 + r() * 0.6); g.beginPath(); g.moveTo(px, py); g.lineTo(px + w * l, py + (r() - 0.5) * h * 0.2); g.stroke(); }
-}
-const pavings = new Map<Paving, THREE.Texture>();
-export function flagTile(p: Paving): THREE.Texture {
-  let t = pavings.get(p);
-  if (!t) { t = tile(512, 61 + p.length, '#5c5654', PAVING[p], p === 'turf' ? 0.25 : 0.8); t.anisotropy = 4; pavings.set(p, t); }
-  return t;
+  const broad = blurred(7), fine = blurred(3), at = (k: number) => Math.max(0, Math.min(255, 128 + (broad[k] * 0.9 + fine[k] * 0.45) * 50));
+  const d = new Uint8Array(N * N * 4);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const k = y * N + x; d[k * 4] = at(k); d[k * 4 + 1] = at((y * 3 % N) * N + x * 3 % N); d[k * 4 + 3] = 255; }
+  soft = new THREE.DataTexture(d, N, N, THREE.RGBAFormat);
+  soft.wrapS = soft.wrapT = THREE.RepeatWrapping; soft.magFilter = THREE.LinearFilter; soft.minFilter = THREE.LinearMipmapLinearFilter; soft.generateMipmaps = true; soft.needsUpdate = true;
+  return soft;
 }
 
-/** The noise again three times finer in its green, so one look at it gives both (each look costs, on ground that fills the screen). */
-function finer(t: THREE.Texture) {
-  const { data: d, width: S } = t.image as unknown as { data: Uint8Array; width: number };
-  const red = new Uint8Array(S * S); for (let k = 0; k < red.length; k++) red[k] = d[k * 4];
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) d[(y * S + x) * 4 + 1] = red[(y * 3 % S) * S + x * 3 % S];
-  return t;
+// ---- what each zone's ground is made of ----
+interface Mix {
+  /** What most of it is; what shows through in patches, how much of it (0 to 1) and its colour (left out: halfway to the road's); what its roads are. */
+  main: Tile; second: Tile; much: number; tone?: string; road: Tile;
+  /** How strongly the tiles show (1 unless it says). */
+  depth?: number;
 }
-let tiles: { grass: THREE.Texture; soil: THREE.Texture; noise: THREE.Texture } | null = null;
-const theTiles = () => tiles ??= { grass: tile(256, 7, '#5a7a3a', grass, 0.9), soil: tile(256, 13, '#7a6044', soil, 1.1), noise: finer(tile(128, 29, '#808080', noise)) };
+const mix = (main: Tile, second: Tile, much: number, road: Tile = 'dirt', more: Partial<Mix> = {}): Mix => ({ main, second, much, road, ...more });
+/** By zone, or by the look it shares. */
+const MIX: Record<string, Mix> = {
+  // Green country.
+  plains: mix('grass', 'dirt', 0.22), hinterlands: mix('grass', 'litter', 0.25), forest: mix('grass', 'moss', 0.35), moonwood: mix('grass', 'moss', 0.4),
+  westfall: mix('grass', 'dirt', 0.35), redridge: mix('grass', 'dirt', 0.45), lochmodan: mix('grass', 'dirt', 0.3), hillsbrad: mix('grass', 'dirt', 0.2), arathi: mix('grass', 'rock', 0.25, 'gravel'),
+  teldrassil: mix('grass', 'moss', 0.45), darkshore: mix('moss', 'rock', 0.4, 'gravel'), moonglade: mix('grass', 'moss', 0.4), mulgore: mix('grass', 'dirt', 0.2), nagrand: mix('grass', 'dirt', 0.2),
+  howlingfjord: mix('grass', 'rock', 0.35, 'gravel'), barrens: mix('grass', 'cracked', 0.45), borean: mix('grass', 'gravel', 0.4, 'gravel'), cove: mix('grass', 'litter', 0.45, 'sand'), crystalsong: mix('ice', 'moss', 0.35, 'gravel'),
+  // Woods and jungle: fallen leaves, moss.
+  haunted: mix('grass', 'litter', 0.45), silverpine: mix('grass', 'litter', 0.4), tirisfal: mix('grass', 'dirt', 0.45), grizzly: mix('litter', 'grass', 0.45), terokkar: mix('grass', 'litter', 0.45),
+  jungle: mix('grass', 'litter', 0.4), crater: mix('moss', 'litter', 0.4), sholazar: mix('grass', 'litter', 0.35), felwood: mix('litter', 'dirt', 0.45),
+  // Snow and ice.
+  snow: mix('snow', 'ice', 0.3, 'gravel', { tone: '#a9bccb', depth: 0.75 }), dunmorogh: mix('snow', 'rock', 0.18, 'gravel', { depth: 0.75 }), alterac: mix('snow', 'grass', 0.4, 'gravel'), dragonblight: mix('snow', 'ice', 0.4, 'gravel', { tone: '#a4bcc6', depth: 0.8 }),
+  zuldrak: mix('snow', 'rock', 0.4, 'gravel'), stormpeaks: mix('snow', 'rock', 0.3, 'gravel', { depth: 0.8 }), icecrown: mix('snow', 'ice', 0.45, 'gravel', { tone: '#5c7484' }), wintergrasp: mix('snow', 'dirt', 0.4, 'dirt'),
+  // Sand, dust and baked earth.
+  desert: mix('sand', 'cracked', 0.2, 'sand'), silithus: mix('sand', 'cracked', 0.4, 'gravel'), canyons: mix('cracked', 'grass', 0.3, 'gravel', { tone: '#7c7840' }), badlands: mix('cracked', 'gravel', 0.35, 'dirt'),
+  durotar: mix('dirt', 'cracked', 0.45, 'gravel'), thousandneedles: mix('cracked', 'sand', 0.4, 'dirt'), desolace: mix('cracked', 'gravel', 0.4, 'dirt'), blastedlands: mix('cracked', 'dirt', 0.35, 'gravel'),
+  hellfire: mix('cracked', 'gravel', 0.35, 'dirt'), bladesedge: mix('dirt', 'grass', 0.35, 'gravel', { tone: '#6e7044' }),
+  // Ash and rock.
+  peaks: mix('rock', 'gravel', 0.4), searinggorge: mix('rock', 'cracked', 0.4), deadwind: mix('rock', 'gravel', 0.45, 'gravel'), shadowmoon: mix('cracked', 'rock', 0.4, 'gravel'), netherstorm: mix('rock', 'cracked', 0.4, 'gravel'),
+  // Marsh and blight.
+  swamp: mix('mud', 'moss', 0.4, 'dirt'), wetlands: mix('grass', 'mud', 0.45, 'dirt'), dustwallow: mix('mud', 'grass', 0.4, 'dirt', { tone: '#5c6438' }), zangarmarsh: mix('moss', 'mud', 0.45, 'dirt'),
+  plague: mix('dirt', 'litter', 0.4, 'gravel'), epl: mix('dirt', 'cracked', 0.35, 'gravel'),
+  // The dungeons with a floor of earth or rock; a hall's ground lies under its paving.
+  crypt: mix('rock', 'gravel', 0.3), cave: mix('rock', 'gravel', 0.35), ragefire: mix('rock', 'cracked', 0.4), wailingcaverns: mix('rock', 'mud', 0.45), razorfenkraul: mix('dirt', 'gravel', 0.4), razorfendowns: mix('dirt', 'mud', 0.4),
+  maraudon: mix('rock', 'moss', 0.45), zulfarak: mix('sand', 'slabs', 0.3, 'sand'), scarletgraveyard: mix('grass', 'dirt', 0.3), stratholmeliving: mix('dirt', 'gravel', 0.4, 'gravel'), stratholmedead: mix('dirt', 'gravel', 0.45, 'gravel'),
+  culling: mix('dirt', 'gravel', 0.4, 'gravel'), oldhillsbrad: mix('grass', 'dirt', 0.3), blackmorass: mix('mud', 'moss', 0.45), slavepens: mix('moss', 'mud', 0.45), underbog: mix('mud', 'moss', 0.45), nexus: mix('ice', 'snow', 0.4, 'ice'),
+  azjolnerub: mix('rock', 'ice', 0.3), pitofsaron: mix('snow', 'rock', 0.45, 'gravel'), moltencore: mix('rock', 'cracked', 0.45), onyxiaslair: mix('rock', 'gravel', 0.35), obsidiansanctum: mix('rock', 'cracked', 0.4), rubysanctum: mix('grass', 'litter', 0.35),
+  hyjalsummit: mix('grass', 'dirt', 0.4), zulaman: mix('grass', 'litter', 0.45), zulgurub: mix('grass', 'moss', 0.4), ahnruins: mix('sand', 'cracked', 0.4, 'sand'), ahntemple: mix('sand', 'rock', 0.4, 'sand'), trialchampion: mix('sand', 'dirt', 0.3, 'sand'),
+};
+/** The mix of `zone`, else of the look it shares. */
+const mixOf = (zone: string, look = ''): Mix => MIX[zone] ?? MIX[look] ?? MIX.plains;
 
-/** Turn the forest's ground material into the painted one. Its map's colour is the tint; its alpha, how much is soil
- * (1) rather than grass (0). The ground mesh sits at the world's origin, so its own x, z are the world's. */
-export function paintGround(mat: THREE.MeshLambertMaterial, own?: THREE.Color) {
-  const t = theTiles(), uOwn = { value: own ? new THREE.Vector4(own.r, own.g, own.b, 1) : new THREE.Vector4(0, 0, 0, 0) }; // (`own`: a zone's colour in place of grass; none in the city. A bare Vector4 has w 1: black ground)
+/** What both grounds share: the tiles seen twice at two sizes, upright both times (their light comes from the top left), mixed
+ *  by the noise so no repeat shows; and the ground's own tone (gfx.ts STANDOUT). */
+const SHARED = `uniform sampler2D tTiles, tNoise; uniform vec2 uGroundTone; uniform vec3 uGroundTint;
+vec3 tilesAt(vec2 p, float n) {
+  p = vec2(p.x, -p.y) / 4.0;
+  return mix(texture2D(tTiles, p).rgb, texture2D(tTiles, p / 1.31 + vec2(0.37, 0.61)).rgb, smoothstep(0.43, 0.57, n));
+}
+// (A tile's light and dark on a colour: the lights a little warm, the darks a little cool, as if painted.)
+vec3 worked(float g, float depth) { float v = (g - 0.5) * depth; return (1.0 + v * 2.3) * (1.0 + v * vec3(0.22, 0.04, -0.26)); }
+vec3 toned(vec3 c, float k, float big, float mid) {
+  return c * uGroundTint * mix(1.0, uGroundTone.x, k * smoothstep(0.03, 0.2, dot(c, vec3(0.2126, 0.7152, 0.0722)))) * (1.0 + ((big - 0.5) * 1.4 + (mid - 0.5)) * uGroundTone.y);
+}
+`;
+const shared = (m: Mix) => ({ tTiles: { value: packOf(m.main, m.second, m.road) }, tNoise: { value: theNoise() }, uGroundTone: U.groundTone, uGroundTint: U.groundTint });
+
+/** The country round the zones and under the city. Its map's colour is the tint; its alpha, how much is earth (1) rather than
+ *  grass (0). The ground mesh sits at the world's origin, so its own x, z are the world's. `own`: a zone's colour in place of
+ *  grass, over the same tiles as `zone`'s (none in the city). */
+export function paintGround(mat: THREE.MeshLambertMaterial, own?: THREE.Color, zone = '', look = '') {
+  const uOwn = { value: own ? new THREE.Vector4(own.r, own.g, own.b, 1) : new THREE.Vector4(0, 0, 0, 0) }, m = own ? mixOf(zone, look) : mix('grass', 'dirt', 0, 'dirt'); // (a bare Vector4 has w 1: black ground)
   mat.onBeforeCompile = sh => {
-    sh.uniforms.uOwn = uOwn; sh.uniforms.tGrass = { value: t.grass }; sh.uniforms.tSoil = { value: t.soil }; sh.uniforms.tNoise = { value: t.noise }; sh.uniforms.uGroundTone = U.groundTone; sh.uniforms.uGroundTint = U.groundTint;
+    Object.assign(sh.uniforms, shared(m), { uOwn });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec2 vGround; varying float vUp;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGround = position.xz; vUp = normal.y;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
-uniform sampler2D tGrass, tSoil, tNoise; uniform vec4 uOwn; uniform vec2 uGroundTone; uniform vec3 uGroundTint; varying vec2 vGround; varying float vUp;
-// Two sizes of the same tile, the second turned, mixed by the noise, so no repeat shows.
-vec3 twice(sampler2D t, vec2 p, float n) {
-  vec3 a = texture2D(t, p / 3.2).rgb, b = texture2D(t, mat2(0.8, -0.6, 0.6, 0.8) * p / 5.3 + 0.37).rgb;
-  return mix(a, b, smoothstep(0.35, 0.65, n));
-}`)
+      .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>\n${SHARED}uniform vec4 uOwn; varying vec2 vGround; varying float vUp;`)
       .replace('#include <map_fragment>', `
 vec4 macro = texture2D(map, vMapUv);
-vec2 n2 = texture2D(tNoise, vGround / 17.0).rg; float n = n2.x, mid = n2.y, big = texture2D(tNoise, vGround / 71.0 + 0.5).r;
-// How much soil: the map's say, its edge broken up by the noise, and more on steep slopes.
-float soilAmt = clamp(macro.a + (n - 0.5) * 0.7 + (1.0 - vUp) * 5.0, 0.0, 1.0);
-soilAmt = smoothstep(0.38, 0.62, soilAmt);
-vec3 gr = twice(tGrass, vGround, n) * vec3(0.84, 0.86, 0.9), so = texture2D(tSoil, vGround / 3.2).rgb;
-// Tint by the map against the plain grass and soil it was made from, so the ruins' grey and every world's shades stay.
-vec3 plain = mix(vec3(0.069, 0.136, 0.034), vec3(0.195, 0.120, 0.061), macro.a);
-vec3 tint = clamp(macro.rgb / plain, 0.6, 1.6);
-diffuseColor.rgb *= mix(gr, so, soilAmt) * mix(vec3(1.0), tint, 0.7) * (0.88 + big * 0.24);
-if (uOwn.a > 0.5) diffuseColor.rgb = uOwn.rgb * (0.55 + 3.6 * dot(so, vec3(0.3, 0.6, 0.1))) * (0.88 + big * 0.24);
-diffuseColor.rgb *= uGroundTint * mix(1.0, uGroundTone.x, smoothstep(0.03, 0.2, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)))) * (1.0 + ((big - 0.5) * 1.4 + (mid - 0.5)) * uGroundTone.y); // (darker and patchier: gfx.ts STANDOUT)
+vec2 n2 = texture2D(tNoise, vGround / 13.0).rg; float n = n2.x, mid = n2.y, big = texture2D(tNoise, vGround / 71.0 + 0.5).r;
+vec3 k = tilesAt(vGround, n);
+// How much earth: the map's say, its edge broken by the noise and the grass's own tufts, and more on steep slopes.
+float earth = smoothstep(0.42, 0.58, macro.a + (n - 0.5) * 0.6 + (k.g - k.r) * 0.35 + (1.0 - vUp) * 5.0);
+// Tint by the map against the plain grass and earth it was made from, so every shade in it stays.
+vec3 bare = mix(vec3(0.069, 0.136, 0.034), vec3(0.195, 0.120, 0.061), macro.a);
+vec3 tint = clamp(macro.rgb / bare, 0.6, 1.6);
+diffuseColor.rgb *= mix(vec3(0.058, 0.117, 0.031) * worked(k.r, 1.0), vec3(0.195, 0.120, 0.061) * worked(k.g, 1.0), earth) * mix(vec3(1.0), tint, 0.7) * (0.88 + big * 0.24);
+if (uOwn.a > 0.5) diffuseColor.rgb = uOwn.rgb * worked(k.r, ${(m.depth ?? 1).toFixed(2)}) * (0.88 + big * 0.24);
+diffuseColor.rgb = toned(diffuseColor.rgb, 1.0, big, mid);
 `);
     sh.fragmentShader = '#define GRADE_K 0.4\n' + sh.fragmentShader; effects(sh); // (the zone's grade and light, as on all that stands on it: gfx.ts)
   };
-  mat.customProgramCacheKey = () => 'ground';
+  mat.customProgramCacheKey = () => `ground-${m.depth ?? 1}`;
 }
 
-/** Sand: wind ripples in long soft bands, fine grains, a few pebbles and shell bits (grey: a pattern only). */
-const sand: Paint = (g, S, r) => {
-  g.lineCap = 'round';
-  for (let k = 0; k < 26; k++) { // (ripples: a lit crest with its shadow just below, gently waving)
-    const y0 = (k + r() * 0.4) * S / 26, amp = 3 + r() * 4, ph = r() * 6.28;
-    const wave = (dy: number) => { g.beginPath(); for (let x = -8; x <= S + 8; x += 8) { const y = y0 + dy + Math.sin(x / S * Math.PI * 2 * 2 + ph) * amp; x < 0 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); };
-    g.strokeStyle = rgb([150, 150, 150]); g.lineWidth = 3; g.globalAlpha = 0.7; wave(0);
-    g.strokeStyle = rgb([100, 100, 100]); g.lineWidth = 2.5; wave(3.5); g.globalAlpha = 1;
-  }
-  for (let k = 0; k < 2600; k++) { const v = 90 + r() * 80; g.fillStyle = rgb([v, v, v]); g.fillRect(r() * S, r() * S, 1, 1); }
-  for (let k = 0; k < 18; k++) { const x = r() * S, y = r() * S, w = 1.5 + r() * 2.5; g.fillStyle = 'rgba(40,40,40,.5)'; blob(g, x + 0.8, y + 0.8, w, w * 0.7); g.fillStyle = rgb([150 + r() * 40, 150, 150]); blob(g, x, y, w, w * 0.7); }
-};
-/** Snow: soft drifts, wind-scoured streaks and a sparkle of crystals. */
-const snow: Paint = (g, S, r) => {
-  for (let k = 0; k < 60; k++) { const v = 112 + r() * 34; g.fillStyle = rgb([v, v, v]); g.globalAlpha = 0.4; blob(g, r() * S, r() * S, 12 + r() * 30, 6 + r() * 14, r() * 0.4); }
-  g.globalAlpha = 1; g.lineCap = 'round';
-  for (let k = 0; k < 50; k++) { const x = r() * S, y = r() * S, l = 14 + r() * 30; g.strokeStyle = 'rgba(90,90,90,.35)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 2, x + l, y + 1); g.stroke(); g.strokeStyle = 'rgba(200,200,200,.5)'; g.beginPath(); g.moveTo(x, y - 2); g.quadraticCurveTo(x + l / 2, y - 4, x + l, y - 1); g.stroke(); }
-  for (let k = 0; k < 500; k++) { g.fillStyle = r() < 0.7 ? 'rgba(230,230,230,.8)' : 'rgba(80,80,80,.3)'; g.fillRect(r() * S, r() * S, 1, 1); }
-};
-/** Mud: wet dark hollows with a sheen at their rims, churned clods, puddle glints and pebbles. */
-const mud: Paint = (g, S, r) => {
-  for (let k = 0; k < 40; k++) { const x = r() * S, y = r() * S, rx = 8 + r() * 22, ry = rx * (0.4 + r() * 0.4), a = r() * 3; g.fillStyle = 'rgba(60,60,60,.55)'; blob(g, x, y, rx, ry, a); g.fillStyle = 'rgba(190,190,190,.35)'; blob(g, x - rx * 0.2, y - ry * 0.5, rx * 0.6, ry * 0.18, a); }
-  for (let k = 0; k < 500; k++) { const x = r() * S, y = r() * S, w = 1.5 + r() * 3, v = 100 + r() * 60; g.fillStyle = 'rgba(50,50,50,.5)'; blob(g, x + 0.8, y + 1, w, w * 0.6); g.fillStyle = rgb([v, v, v]); blob(g, x, y, w, w * 0.6); }
-};
-/** Leaf litter: fallen leaves of every shade, lying every way, over dark earth; twigs. */
-const litter: Paint = (g, S, r) => {
-  for (let k = 0; k < 900; k++) { const x = r() * S, y = r() * S, l = 3 + r() * 5, a = r() * 6.28, v = 90 + r() * 90; g.fillStyle = 'rgba(40,40,40,.45)'; blob(g, x + 1, y + 1.2, l, l * 0.5, a); g.fillStyle = rgb([v, v, v]); blob(g, x, y, l, l * 0.5, a); }
-  g.strokeStyle = 'rgba(50,50,50,.7)'; g.lineWidth = 1;
-  for (let k = 0; k < 14; k++) { const x = r() * S, y = r() * S, a = r() * 6.28, l = 8 + r() * 14; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
-};
-/** Cracked earth: baked ground split into plates, each its own shade, the cracks dark, the plate edges lit. */
-const cracked: Paint = (g, S, r) => {
-  for (let k = 0; k < 80; k++) { const v = 110 + r() * 40; g.fillStyle = rgb([v, v, v]); g.globalAlpha = 0.5; blob(g, r() * S, r() * S, 10 + r() * 24, 8 + r() * 18, r() * 3); }
-  g.globalAlpha = 1; g.lineJoin = 'round';
-  for (let k = 0; k < 30; k++) {
-    let x = r() * S, y = r() * S; const pts: [number, number][] = [[x, y]];
-    for (let j = 0; j < 5; j++) { x += (r() - 0.5) * 50; y += (r() - 0.5) * 50; pts.push([x, y]); }
-    const path = () => { g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke(); };
-    g.strokeStyle = 'rgba(200,200,200,.3)'; g.lineWidth = 3; g.setTransform(1, 0, 0, 1, -1, -1.5); path();
-    g.setTransform(1, 0, 0, 1, 0, 0); g.strokeStyle = 'rgba(40,40,40,.55)'; g.lineWidth = 1.3; path();
-  }
-  for (let k = 0; k < 1200; k++) { const v = 80 + r() * 100; g.fillStyle = rgb([v, v, v]); g.fillRect(r() * S, r() * S, 1, 1); }
-};
-
-/** Which painted ground each area's floor wears (its own colours kept: the tiles are grey, or greyed). */
-const FLOOR_TILE: Record<string, 'grass' | 'sand' | 'snow' | 'mud' | 'litter' | 'cracked' | 'soil'> = {
-  forest: 'grass', plains: 'grass', jungle: 'grass', hinterlands: 'grass', moonwood: 'grass', felwood: 'grass', crater: 'grass', barrens: 'grass',
-  desert: 'sand', cove: 'sand', snow: 'snow', swamp: 'mud', plague: 'mud', haunted: 'litter', canyons: 'cracked', peaks: 'cracked',
-};
-const floorTiles = new Map<string, THREE.Texture>();
-function floorTile(name: string): THREE.Texture {
-  let t = floorTiles.get(name);
-  if (!t) {
-    const paint = { sand, snow, mud, litter, cracked }[name as 'sand'];
-    t = name === 'grass' ? theTiles().grass : name === 'soil' || !paint ? theTiles().soil : tile(256, 50 + name.length, '#808080', paint, 0.85);
-    floorTiles.set(name, t);
-  }
-  return t;
-}
-
-/** The areas' floors (their own map keeps its colour): the zone's painted ground (grass, sand, snow, mud, leaf litter
- *  or cracked earth: FLOOR_TILE) as a grey pattern over it at two sizes, trodden soil where the map shows a road (its
- *  road colour, `road`, against its open ground's, `open`), and a broad noise, so every zone's ground gets texture
- *  without changing colour. */
-export function grainFloor(mat: THREE.MeshLambertMaterial, kind: string, open?: string, road?: string) {
-  const t = theTiles(), name = FLOOR_TILE[kind] ?? 'soil', detail = floorTile(name);
-  // (Each tile's average brightness, so the pattern only lightens and darkens round it: grass and soil are coloured.)
-  const mean = name === 'grass' ? 0.11 : name === 'soil' ? 0.13 : 0.22;
-  const amt = kind === 'snow' ? 0.5 : name === 'sand' ? 0.75 : 0.9;
-  const lin = (hex?: string) => new THREE.Color(hex ?? '#000').convertSRGBToLinear();
-  const openC = lin(open), roadC = lin(road ?? open);
+/** The zones' floors (their own map keeps its colour): each zone's tiles over it (MIX), its second kind of ground in patches,
+ *  and roads where the map shows its road colour (`road`) against its open ground's (`open`), their edges ragged with tufts.
+ *  `size`: how far the map reaches (m). */
+export function grainFloor(mat: THREE.MeshLambertMaterial, zone: string, look: string, open: string, road: string | undefined, size: [number, number]) {
+  const m = mixOf(zone, look), openC = new THREE.Color(open), roadC = new THREE.Color(road ?? open), roads = !!road && road !== open;
+  // (The second ground's colour, as a change to the open's: no more than so much, so it's a patch and not a puddle of paint.)
+  const second = m.tone ? new THREE.Color(m.tone) : openC.clone().lerp(roadC, 0.45), change = (a: number, b: number) => Math.max(0.5, Math.min(1.9, a / Math.max(b, 0.004)));
+  const uPatch = { value: new THREE.Vector3(change(second.r, openC.r), change(second.g, openC.g), change(second.b, openC.b)) };
   mat.onBeforeCompile = sh => {
-    sh.uniforms.tSoil = { value: t.soil }; sh.uniforms.tNoise = { value: t.noise }; sh.uniforms.tDetail = { value: detail };
-    sh.uniforms.uOpen = { value: openC }; sh.uniforms.uRoad = { value: roadC }; sh.uniforms.uGroundTone = U.groundTone; sh.uniforms.uGroundTint = U.groundTint;
+    Object.assign(sh.uniforms, shared(m), { uOpen: { value: openC }, uRoad: { value: roadC }, uPatch, uMuch: { value: m.much }, uSize: { value: new THREE.Vector2(...size) } });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec2 vFloor;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFloor = (modelMatrix * vec4(position, 1.0)).xz;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D tSoil, tNoise, tDetail; uniform vec3 uOpen, uRoad; uniform vec2 uGroundTone; uniform vec3 uGroundTint; varying vec2 vFloor;')
-      .replace('#include <map_fragment>', `#include <map_fragment>
+      .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>\n${SHARED}uniform vec3 uOpen, uRoad, uPatch; uniform float uMuch; uniform vec2 uSize; varying vec2 vFloor;`)
+      .replace('#include <map_fragment>', `
 vec2 n2 = texture2D(tNoise, vFloor / 13.0).rg; float n = n2.x, mid = n2.y, big = texture2D(tNoise, vFloor / 53.0 + 0.3).r;
-// (Two sizes of the tile, the second turned, mixed by the noise, so no repeat shows.)
-vec3 da = texture2D(tDetail, vFloor / 3.2).rgb, db = texture2D(tDetail, mat2(0.8, -0.6, 0.6, 0.8) * vFloor / 4.7 + 0.37).rgb;
-float g = dot(mix(da, db, smoothstep(0.35, 0.65, n)), vec3(0.333)) / ${mean.toFixed(3)};
-float s = dot(texture2D(tSoil, vFloor / 3.6).rgb, vec3(0.333)) / 0.13;
-// (How much this is road: nearer the road's colour than the open ground's.)
-float span = max(distance(uOpen, uRoad), 0.0001);
-float road = ${road && road !== open ? '1.0' : '0.0'} * smoothstep(0.75, 0.25, distance(diffuseColor.rgb, uRoad) / span);
-road *= smoothstep(0.3, 0.7, n + 0.25);
-float grain = mix(g, s, road);
-diffuseColor.rgb *= mix(1.0, clamp(grain, 0.45, 1.6), ${amt.toFixed(2)}) * (0.86 + n * 0.14 + big * 0.14);
+// (The map looked at a step or two aside, this way and that, so its roads wander and their corners go.)
+diffuseColor *= texture2D(map, vMapUv + vec2(texture2D(tNoise, vFloor / 29.0 + 0.15).r - 0.5, n - 0.5) * vec2(8.0, 5.0) / uSize);
+vec3 k = tilesAt(vFloor, n);
+// (Its second ground: in patches a few strides across, one lying over the other by its own lumps.)
+float spot = smoothstep(-0.05, 0.05, (big - 0.5) * 0.7 + (n - 0.5) * 0.6 + (mid - 0.5) * 0.25 + (uMuch - 0.5) * 0.5 + (k.g - k.r) * 0.16);
+float g = mix(k.r, k.g, spot);
+${roads ? `// (How far this is along from the open ground's colour to the road's; anything off that line is rock or another country's ground.)
+vec3 way = uRoad - uOpen, from = diffuseColor.rgb - uOpen; float len = max(dot(way, way), 0.000001), t = clamp(dot(from, way) / len, 0.0, 1.0);
+float on = t * (1.0 - smoothstep(0.35, 0.8, length(from - t * way) / sqrt(len)));
+float trod = smoothstep(0.38, 0.6, on + (n - 0.5) * 0.55 + (mid - 0.5) * 0.3 + (k.b - g) * 0.3);
+diffuseColor.rgb = max(diffuseColor.rgb + (trod - on) * way, vec3(0.0)) * (1.0 - 0.5 * trod * (1.0 - trod)); // (its edge sharp again, and a little sunk)
+spot *= 1.0 - trod; g = mix(g, k.b, trod);` : ''}
+diffuseColor.rgb *= mix(vec3(1.0), uPatch, spot * 0.85) * worked(g, ${(m.depth ?? 1).toFixed(2)}) * (0.86 + n * 0.14 + big * 0.14);
 // (A step darker (bright ground most, already-dark ground hardly) and patchier than it was, as WoW's ground is, so the figures on it stand out: gfx.ts STANDOUT.)
-diffuseColor.rgb *= uGroundTint * mix(1.0, uGroundTone.x, ${kind === 'snow' ? '0.45' : '1.0'} * smoothstep(0.03, 0.2, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)))) * (1.0 + ((big - 0.5) * 1.4 + (mid - 0.5)) * uGroundTone.y);
+diffuseColor.rgb = toned(diffuseColor.rgb, ${look === 'snow' ? '0.45' : '1.0'}, big, mid);
 `);
     sh.fragmentShader = '#define GRADE_K 0.4\n' + sh.fragmentShader; effects(sh); // (the zone's grade and light, as on all that stands on it: gfx.ts)
   };
-  mat.customProgramCacheKey = () => `floor-${kind}`;
+  mat.customProgramCacheKey = () => `floor-${roads}-${look === 'snow'}-${m.depth ?? 1}`;
 }

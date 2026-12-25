@@ -257,7 +257,7 @@ export const FAR_LOOK: Partial<Record<Scene, FarLook>> = {
   // Ashenvale: blue-green turf under its purple trees.
   moonwood: { floor: ['#1e3a30', '#3e8058'], road: '#5a6450' },
   // Felwood: brown, blighted earth, the green only in its pools and light.
-  felwood: { floor: ['#32220f', '#7a5226'] },
+  felwood: { floor: ['#32220f', '#7a5226'], road: '#7c6654' },
   // Un'Goro: deep wet green.
   crater: { floor: ['#26361c', '#4c6a34'] },
   // Borean Tundra: russet moor under a wide pale-blue sky.

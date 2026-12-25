@@ -17,9 +17,32 @@
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="mobile-web-app-capable" content="yes">
   <title>Questfall</title>
+  <style>
+    /* The loading screen (src/ui/loading.ts): here, not in style.css, so it's up before anything else is in. */
+    #loading { position: fixed; inset: 0; z-index: 40; overflow: hidden; background: #0c0d0f; transition: opacity .9s; }
+    #loading[hidden] { display: none; }
+    #loading.off { opacity: 0; pointer-events: none; }
+    /* (as tall as the screen and a quarter wider, sliding by a fifth of itself in 18 s: Steve's pick of the speeds; then back) */
+    #loading img { position: absolute; left: 0; top: 0; width: max(124vw, 65.1vh); height: 100%; max-width: none; object-fit: cover; transform-origin: 50% 35%; opacity: 0; transition: opacity .3s; animation: drift 18s linear infinite alternate; }
+    #loading img.in { opacity: 1; }
+    @keyframes drift { from { transform: translateX(0) scale(1.02); } to { transform: translateX(-18.5%) scale(1.16); } }
+    #loading::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 78%, #0009); }
+    #loading div { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: calc(22px + env(safe-area-inset-bottom)); display: grid; gap: 9px; text-align: left; }
+    #loading span { min-height: 18px; font: 13px/18px 'Marcellus', Georgia, serif; letter-spacing: .03em; color: #fff; opacity: .72; text-shadow: 0 1px 3px #000c; }
+    #loading b { height: 3px; border-radius: 2px; overflow: hidden; background: #0006; }
+    #loading i { display: block; height: 100%; background: linear-gradient(#d9a55c, #9b5a22); transform-origin: 0 0; transform: scaleX(0); }
+  </style>
   <link rel="stylesheet" href="./src/ui/style.css">
 </head>
 <body class="menu">
+  <!-- The loading screen: the place the character was last in, or Stormwind for a new game (Steve 2026-12-25). From here on it's src/ui/loading.ts's. -->
+  <div id="loading"><img alt=""><div><span></span><b><i></i></b></div></div>
+  <script>
+    (function () { var p = null, box = document.getElementById('loading'), img = box.querySelector('img'), bar = box.querySelector('i');
+      try { p = JSON.parse(localStorage.getItem('laststand-place')); if (!p && !localStorage.getItem('laststand-character')) p = { place: 'kingsreach', name: 'Stormwind', src: 'vistas/kingsreach.webp' }; } catch (e) { /* storage unavailable */ }
+      if (p && p.src) { box.dataset.place = p.place; box.querySelector('span').textContent = p.name; img.onload = function () { img.classList.add('in'); }; img.src = p.src; }
+      void bar.offsetWidth; bar.style.transition = 'transform 3s cubic-bezier(.2, .6, .4, 1)'; bar.style.transform = 'scaleX(.12)'; })();
+  </script>
   <canvas id="game"></canvas>
   <div id="combat"></div>
   <div id="vignette"></div>
@@ -123,7 +146,6 @@
   <div id="qarrow" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="qag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset="0.45" stop-color="#f2c24a"/><stop offset="1" stop-color="#b07818"/></linearGradient></defs><path d="M6 6 L36 20 L6 34 L14 20 Z" fill="url(#qag)"/></svg></div>
   <div id="guide" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 6 L34 20 L8 34 L15 20 Z"/></svg></div>
   <div id="banner"></div>
-  <div id="fade"></div>
   <div id="overlay"></div>
   <script type="module" src="./src/main.ts"></script>
 </body>

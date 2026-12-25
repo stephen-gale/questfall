@@ -5,7 +5,7 @@ import { outOfCapital } from '../engine/capitals';
 import type { Capital } from '../engine/sides';
 import type { Town } from '../engine/town';
 import { effects } from './gfx';
-import { flagTile, type Paving } from './ground';
+import { flagTile, type Paving } from './tiles';
 
 interface CapitalLook {
   /** Floored all over with this, in this colour (none: its own ground, painted as a zone's, in `FAR_LOOK`'s `floor`). */
