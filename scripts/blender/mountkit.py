@@ -136,7 +136,31 @@ def shell(part, skin, at, ns, nt, off, thick, pid, g=0.5, rim=None, rimw=1, far=
             elif rim is not None and r and edge(i + da, (j + db) % nt if closed else j + db) >= rimw: fs.append((vert(q[b], True), vert(q[a], True), vert(q[a], False), vert(q[b], False)))
     part.add(vs, fs, pids, gs, ws)
 
+def fell(o, skin, k=0.75):
+    """Locks of hair lit as the coat they lie on: their normals turned `k` of the way to the skin's under them, so the light
+    along an outline runs round the beast and not round every lock."""
+    me = o.data; me.update(); out = []
+    for v in me.vertices:
+        _, n, fi, _ = skin.tree.find_nearest(v.co); a, b, c = (skin.v[i] for i in skin.f[fi]); f = (b - a).cross(c - a).normalized(); out.append((v.normal * (1 - k) + (f if f.dot(n) > 0 else -f) * k).normalized())
+    me.normals_split_custom_set_from_vertices(out)
+
+def settle(names, clip='Idle'):
+    """Turns these bones' keys in every clip so that they stand just as they rest at the start of `clip`: a beast modelled as it stands."""
+    keys = lambda act, n: {f.array_index: f for f in act.layers[0].strips[0].channelbags[0].fcurves if f.data_path == f'pose.bones["{n}"].rotation_quaternion'}
+    act0 = bpy.data.actions[clip]; t0 = act0.frame_range[0]
+    for n in names:
+        k0 = keys(act0, n)
+        if len(k0) < 4: continue
+        q0 = Quaternion([k0[i].evaluate(t0) for i in range(4)]).normalized().inverted()
+        for act in bpy.data.actions:
+            k = keys(act, n)
+            if len(k) < 4: continue
+            for j in range(min(len(k[i].keyframe_points) for i in range(4))):
+                q = q0 @ Quaternion([k[i].keyframe_points[j].co[1] for i in range(4)])
+                for i in range(4): p = k[i].keyframe_points[j]; d = q[i] - p.co[1]; p.co[1] += d; p.handle_left[1] += d; p.handle_right[1] += d
+
 def ram_horn(H, s, t):
-    """The middle of a ram's horn (s: its side) at t along it: round once beside the head, then forward and out to a point."""
-    a = math.radians(118 - 330 * min(t, 0.8) / 0.8); r = 0.98 * (1 - 0.18 * t); q = sm((t - 0.62) / 0.38)
-    return H + V((s * (0.34 + 0.5 * sm(t / 0.3) + 0.25 * t + 0.95 * q), 0.4 - 0.05 * t - math.cos(a) * r - 0.75 * q, 0.02 + math.sin(a) * r - 0.05 * q))
+    """The middle of a ram's horn (s: its side) at t along it: up from the brow and right round beside the head, then forward and out to a point."""
+    q = min(t, 0.74) / 0.74; a = math.radians(48 + 232 * q); r = 0.8 * (1 - 0.12 * q); out = sm((t - 0.6) / 0.4)
+    c = V((0.2 + 0.42 * sm(q / 0.45) + 0.36 * q, 0.38, 0.0)); f = max(0.0, t - 0.74) / 0.26
+    return H + V((s * (c.x + 0.5 * out), c.y - math.cos(a) * r - 1.05 * f, c.z + math.sin(a) * r - 0.04 * f + 0.22 * f * f))
