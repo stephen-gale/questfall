@@ -22,7 +22,7 @@ export const FAR_LOOK: Partial<Record<Scene, FarLook>> = {
   exodar: { floor: ['#120d1c', '#1c142a'], road: '#8a78a8', light: [0x3a2858, 44, 98, 1.35, 0xe8def4, 1.6, 0xf8e4f0] },
   thunderbluff: { floor: ['#a89a5c', '#c8b878'], road: '#c0a070', light: [0xd8cca0, 56, 126, 1.5, 0xfff4e0, 3.0, 0xffecc8] },
   undercity: { floor: ['#0a0c0a', '#141814'], road: '#6a6e60', light: [0x1c2a1c, 42, 94, 1.55, 0xd8e8d0, 1.9, 0xe4ecc8] },
-  silvermoon: { floor: ['#7a7a3c', '#a8a050'], road: '#dcc098', light: [0xe0c094, 54, 118, 1.5, 0xfff4e4, 2.9, 0xffe8c0] },
+  silvermoon: { floor: ['#7a7a3c', '#a8a050'], road: '#dcc098', light: [0xe0c094, 54, 118, 1.3, 0xf8f0ec, 2.0, 0xfff0dc] },
   shattrath: { floor: ['#4c5a48', '#7c7a5c'], road: '#b8a884', light: [0x64807c, 48, 106, 1.55, 0xe4f4ec, 2.6, 0xfff0d8] },
   dalaran: { floor: ['#7c84a8', '#98a4c4'], road: '#b098a8', light: [0xa0acd0, 54, 122, 1.5, 0xf4ecff, 2.8, 0xfff0e4] },
   // ---- the old world's, where a zone's ground or light isn't its look's (Steve, 2026-12-24: every zone to match its WoW zone; the census: docs/environment.md) ----

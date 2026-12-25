@@ -22,9 +22,9 @@ export const CAPITAL_LOOKS: Record<Capital, CapitalLook> = {
   exodar: { paved: ['plates', 0x786a90], street: 0, map: { open: '#8a78b0', edge: '#d088d8', rock: '#3a2c54' } },
   thunderbluff: { street: 0xc8a070, drop: 26, map: { open: '#8aa04c', edge: '#8a5430', rock: '#c0a868' } },
   undercity: { paved: ['bricks', 0x7e8272], street: 0, map: { open: '#74786a', edge: '#58b030', rock: '#26282a' } },
-  silvermoon: { paved: ['marble', 0xe0c49c], street: 0, map: { open: '#dcc094', edge: '#b03028', rock: '#6a4430' } },
-  shattrath: { street: 0xc4b490, map: { open: '#a89a74', edge: '#4e6a54', rock: '#3c5244' } },
-  dalaran: { paved: ['slabs', 0xb898a8], street: 0, drop: 34, map: { open: '#b49cac', edge: '#7a58a8', rock: '#8c96b4' } },
+  silvermoon: { paved: ['marble', 0xc8b49c], street: 0, map: { open: '#dcc094', edge: '#b03028', rock: '#6a4430' } },
+  shattrath: { street: 0x8c867a, map: { open: '#a89a74', edge: '#4e6a54', rock: '#3c5244' } },
+  dalaran: { paved: ['slabs', 0xa87c88], street: 0, drop: 34, map: { open: '#b49cac', edge: '#7a58a8', rock: '#8c96b4' } },
 };
 /** How far the paving runs in under the rim (m); over a drop, only to the kerb. */
 const UNDER = { rim: 1.2, drop: 0.25 }, CELL = 1, REPEAT = 4;

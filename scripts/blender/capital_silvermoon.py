@@ -5,7 +5,7 @@
 #   python scripts/blender/capital_silvermoon.py <out dir> [name ...]
 from capitalkit import *
 ST = Stone('#bca486', '#b0987a', '#c8b092', '#d4bc9a', '#8e765e', '#6e5a48'); DARK = Stone('#6a5e80', '#5e5274', '#766a8c', '#867a9a', '#484060', '#302a44')
-CREAM = P('#c4ac8c', '#d8c0a0', 0.75, 0.15, var='#b89e7c'); OCH = P('#a8682c', '#c8883c', 0.72, 0.2, var='#945a26'); GO = P('#c08c30', '#e0b04c', 0.75, 0.15); RED = P('#8c1a1c', '#a82a26', 0.8, 0.15, var='#7a1418'); GLASS = Paint('#c02030', dark=1.0, blotch=0.4, glow=('#901420', 0.25)); GREENC = Paint('#60d83c', top='#b0f470', dark=0.85, blotch=0.2, glow=('#38a81c', 0.25)); BLUEL = lit('#60d0ff', '#2898e0', 0.38); WATER = Paint('#7cc8e8', dark=1.0, glow=('#4898c0', 0.25)); INN = lit('#3868d8', '#2048b0', 0.3)
+CREAM = P('#c4ac8c', '#d8c0a0', 0.75, 0.15, var='#b89e7c'); OCH = P('#a8682c', '#c8883c', 0.72, 0.2, var='#945a26'); GO = P('#c08c30', '#e0b04c', 0.75, 0.15); RED = P('#641a20', '#7c2628', 0.8, 0.15, var='#561620'); GLASS = Paint('#c02030', dark=1.0, blotch=0.4, glow=('#901420', 0.25)); GREENC = Paint('#60d83c', top='#b0f470', dark=0.85, blotch=0.2, glow=('#38a81c', 0.25)); BLUEL = lit('#60d0ff', '#2898e0', 0.38); WATER = Paint('#7cc8e8', dark=1.0, glow=('#4898c0', 0.25)); INN = lit('#3868d8', '#2048b0', 0.3)
 HEDGE = Paint('#3c5a24', top='#64843a', dark=0.6, blotch=0.4, smooth=True); CYP = Paint('#a87418', top='#dca838', dark=0.55, blotch=0.35, smooth=True); CLOTH = P('#5c1838', '#74244a', 0.8, 0.15)
 
 def crest(k, x, y, z, s=1.0, gem=GLASS):
