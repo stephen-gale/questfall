@@ -31,7 +31,7 @@ export function pictureOf(it: Item, cls?: ClassId): { file: string; at?: number 
   const own = setOf(it), arm = armOf(it), suit = suitFor(it);
   if (arm) return { file: `b_${arm.skin}` };
   if (own) return { file: `a_${own}_t${setTier(it)}`, at };
-  if (suit?.set !== undefined) return { file: `a_${suit.skin ?? `${type}${suit.set}`}`, at };
+  if (suit?.set !== undefined) return { file: `a_${type}${suit.set}`, at };
   return cls ? { file: `a_${cls}_t0`, at } : undefined;
 }
 /** An item's icon, `size` px square, `cls` the class looking at it. */

@@ -70,6 +70,9 @@ PAL = [
     dict(cloth=0x2f58b0, cloth2=0x4a3a5e, trim=0x8a6440, dark=0x1c2038, accent=0x2c50c0, metal=0x8a7a64, mail=0x3a68b4, tip=0x9cc4ec, bone=0xe8e0c8, glow=None, hide=0x5c3a26),   # Blue Dragonscale
     dict(cloth=0x24262e, cloth2=0x1c1e26, trim=0x8a90a0, dark=0x16181e, accent=0x2a3c4c, metal=0x33424f, mail=0x4c505c, bone=0xe0d0c0, glow=None, hide=0x2a262a, art=25),   # Ebonhold
     dict(cloth=0x8a2418, cloth2=0x6a1a14, trim=0xcc9a4c, dark=0x3a1410, accent=0xc02822, metal=0xb02420, mail=0x8a2a1c, tip=0xd05030, bone=0xc02a22, glow=None, hide=0x5a2418, art=26),   # Bloodlust
+    # the blues' two of mail that had shared the Banded's shape (2026-12-25)
+    dict(cloth=0x2c5a30, cloth2=0x245a2a, trim=0xc89a3c, dark=0x141c16, accent=0x2f7a3c, metal=0x2a7040, mail=0x3a8040, bone=0xe0cdb4, glow=None, hide=0x4a3220),   # Green Iron
+    dict(cloth=0xece6da, cloth2=0x8a1c20, trim=0xd8b050, dark=0x241414, accent=0xb8202a, metal=0xa8262a, mail=0x8e8a8c, bone=0xe8e0c8, glow=None, hide=0x4a2a1c, cape=0x8a1c20),   # Scarlet
 ]
 # Swatches (row, col) on the 8 x 4 atlas (leatherkit.py paints them): cloths, the trim's embroidery, skins of metal and stone
 CLOTH, CLOTH_D, TRIM, DARKC, ACCENT, METAL, CLOTH2, DARK = (0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (0, 7)
@@ -879,6 +882,36 @@ def build(c, rig, mats):
         sheet(p, PANEL_A, CHEST, BD(0.232, 0.222, [(1.26, 0.92), (1.2, 1.02), (1.15, 1.1)], 0, 360), ns=16, thick=0.018); done('chest', p)
         belt(PANEL_L, plate=TRIM); gauntlets(sw=ART1, cuff=ART2, hand_=ART2, rim=EDGE_D, flare=1.4, straps=0)
         leggings(ART1, knee=ART2); shoes(sw=LEATHER, toe=ART2, cuff=ART2, top=0.2)
+
+    # ═════════ 27 Green Iron, mail: green mail and plates edged in gold under the horned face plate of its helm ═════════
+    elif c == 27:
+        p = P('head', metal)  # a face plate to the chin, ridged down the nose, its eyes open; a pale horn drooping from each temple
+        sheet(p, PLATE, HEAD, HD(0.42, 0.47, [(2.14, 0.24), (2.05, 0.6), (1.92, 0.9), (1.8, 1.0)], 0, 360), ns=16, cap=2.18)
+        sheet(p, PLATE, HEAD, HD(0.42, 0.44, [(1.84, 1.0), (1.55, 1.03), (1.34, 1.07), (1.2, 1.14)], 74, 286), ns=12, rim=TRIM, rim_w=0.028)
+        sheet(p, PLATE, HEAD, HD(0.44, 0.49, [(1.9, 0.98), (1.82, 1.04), (1.75, 1.04)], -98, 98, keel=0.06, kw=40), ns=12, rim=TRIM, rim_w=0.034)
+        sheet(p, PLATE, HEAD, HD(0.44, 0.5, [(1.62, 1.03), (1.46, 1.06, 0.05), (1.28, 0.98, 0.07), (1.14, 0.82, 0.07)], -98, 98, keel=0.13, kw=45), ns=14, rim=TRIM, top_rim=True, rim_w=0.03)
+        tube(p, TRIM, [(0, HY - 0.5, 1.84), (0, HY - 0.6, 1.68), (0, HY - 0.68, 1.5)], [0.026, 0.03, 0.02], HEAD, sides=5); done('head', p)
+        p = P('head'); sheet(p, DARK, HEAD, HD(0.405, 0.46, [(1.86, 1.0), (1.6, 1.02), (1.3, 0.92)], -98, 98), ns=8); done('head', p)
+        p = P('head'); tube(p, BONE, [(0.38, HY, 1.8), (0.55, HY - 0.02, 1.86), (0.71, HY - 0.05, 1.83), (0.82, HY - 0.08, 1.71), (0.88, HY - 0.1, 1.55)], [0.1, 0.095, 0.075, 0.045, 0.0], HEAD, sides=8); done('head', p, mirror=True)
+        pads(3, 0.205, sw=PLATE, rim=TRIM, m=metal, sleeve=MAIL, puff=False); hauberk(sw=MAIL, front=PLATE, yoke=PLATE, rim=TRIM, bottom=0.34)
+        flaps(PLATE, rim=TRIM, n=3, L=0.22, gap=14, m=metal); belt(LEATHER, plate=TRIM)
+        gauntlets(cuff=PLATE, hand_=PLATE, rim=TRIM, m=metal); leggings(MAIL, knee=PLATE, rim=TRIM, m=metal); shoes(sw=LEATHER, toe=PLATE, cuff=PLATE, rim=TRIM, top=0.2)
+
+    # ═════════ 28 Scarlet, mail: a red war-cap and mail curtain, red pads, a white tabard with the Crusade's flame, great red gauntlets and boots ═════════
+    elif c == 28:
+        p = P('head', metal)
+        sheet(p, PLATE, HEAD, HD(0.42, 0.47, [(2.1, 0.38), (2.02, 0.7), (1.91, 0.92), (1.8, 0.99)], 0, 360), ns=16, cap=2.15)
+        sheet(p, PLATE, HEAD, HD(0.43, 0.48, [(1.86, 0.98), (1.79, 1.04), (1.72, 1.05)], -180, 180), ns=18, rim=TRIM, top_rim=True, rim_w=0.024)
+        for q in (-1, 1): sheet(p, PLATE, HEAD, HD(0.44, 0.48, [(1.74, 1.03), (1.56, 1.05), (1.38, 1.02), (1.26, 0.94)], *sorted((q * 44, q * 98))), ns=4, rim=TRIM, rim_w=0.03)
+        for z, k in ((1.72, 1.03), (1.46, 1.14)): curtain(p, MAIL, 66, [(z, k), (z - 0.28, k + 0.11)])
+        tube(p, TRIM, [(0, HY - 0.44, 1.9), (0, HY - 0.3, 2.08), (0, HY, 2.18), (0, HY + 0.3, 2.08), (0, HY + 0.43, 1.88)], [0.02, 0.036, 0.042, 0.036, 0.02], HEAD, sides=6)
+        done('head', p)
+        pads(3, 0.21, sw=PLATE, rim=TRIM, m=metal, sleeve=MAIL, puff=False); hauberk(front=CLOTH, yoke=PLATE, rim=TRIM, bottom=0.36, collar=None)
+        p = P('chest'); sheet(p, CLOTH, HIPS, BD(0.385, 0.392, [(0.69, 0.94), (0.5, 1.07), (0.27, 1.2)], -30, 30), ns=7, thick=0.02, rim=TRIM, rim_w=0.022, rim_h=0.01); done('chest', p)
+        p = P('chest'); emblem(p, ACCENT, BD(0.292, 0.318, [(1.14, 0.82), (1.05, 0.93), (0.94, 1.0), (0.78, 1.01)], -62, 62, keel=0.02), 0.93, 0, 0.1, 0.13, CHEST, ACCENT, out=0.035,
+            pts=((-0.35, -1), (0.35, -1), (0.85, -0.45), (0.95, 0.45), (0.55, 0.05), (0.42, 0.75), (0.2, 0.25), (0.0, 1.15), (-0.2, 0.25), (-0.42, 0.75), (-0.55, 0.05), (-0.95, 0.45), (-0.85, -0.45))); done('chest', p)
+        belt(LEATHER, plate=TRIM)
+        gauntlets(cuff=PLATE, hand_=PLATE, rim=TRIM, m=metal, flare=1.4); leggings(MAIL, knee=PLATE, rim=TRIM, m=metal); shoes(sw=LEATHER, toe=PLATE, cuff=PLATE, rim=TRIM, top=0.27, flare=1.3)
 
     own_cape(objs, 'chest', 'Mage_Cape', CAPE, rig, matte, f'Cloth_chest_{len(objs["chest"])}', off=0.12)  # (the game hides hers under it, gearLook.ts)
     return join_slots(objs, 'Cloth')

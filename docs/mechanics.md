@@ -3078,7 +3078,8 @@ classes (`MAIL_SETS` in `src/ui/gearLook.ts`), then his own Tier 0 and Tier 1.
 | Light Mail, mail | early mail | dull rings over a padded coat, a strapped leather cap, bound shins |
 | Chainmail, mail | the guards' chain | a bright steel hauberk and coif under a blue surcoat |
 | Scalemail, mail | scale mail | bronze scales edged in gold, a pointed helm with cheek guards |
-| Green Iron and Scarlet (one shape, two paints), mail | banded mail | laced bands of dark steel over crimson, a crested helm |
+| Green Iron, mail | Green Iron | green mail and plates edged in gold, a face plate with a pale horn drooping from each temple |
+| Scarlet, mail | Chain of the Scarlet Crusade | mail and red plates, a white tabard with a red flame, a red war-cap over a mail curtain, great red gauntlets |
 | Green Dragonscale, mail | dragonscale mail | sage-green dragon scales, green cloth, the dragon's horned head for a helm, spines on the shoulders |
 
 

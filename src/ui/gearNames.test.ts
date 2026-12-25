@@ -21,7 +21,7 @@ describe('green and blue gear', () => {
         expect(s.pieces, s.name).toHaveLength(8);
         const kind = m === 'mail' ? 'cloth' : m;
         for (const r of RACES) expect(existsSync(`public/models/wear/${kind}${s.set}${r}.glb`), `${kind}${s.set}${r}`).toBe(true);
-        expect(existsSync(`public/item-icons/a_${s.skin ?? m + s.set}.webp`), `${s.name} (${m})`).toBe(true);
+        expect(existsSync(`public/item-icons/a_${m}${s.set}.webp`), `${s.name} (${m})`).toBe(true);
       }
     }
     expect(ACHERUS.pieces).toHaveLength(8);

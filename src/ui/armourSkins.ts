@@ -2,9 +2,6 @@
 // a shape the heroes already carry (gearLook.ts: plate1, cloth14...) and the three colours it's repainted in, its main one,
 // its second and its trim (repaint.ts). Named by slot, material and a number.
 export const SKINS: Record<string, readonly [shape: string, colours: string]> = {
-  // (two of the blues' suits, in the Shaman's size: gearNames.ts)
-  green_iron: ['cloth16', '3f7a4a 8c9a86 c9a44a'],
-  scarlet_mail: ['cloth16', 'a82a22 8e9298 d8b24e'],
   chc0: ['cloth7', '421e66 85848e 8b85c3'],
   chc1: ['cloth3', '6e116a b29869 e4decc'],
   chc2: ['cloth0', '5e4339 c4c1ac dcc88e'],

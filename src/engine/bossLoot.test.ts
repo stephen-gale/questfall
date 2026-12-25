@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest';
 import { BOSS_ARMS, armOf, armsAt, armsFrom, bossItem } from './bossLoot';
 import { GUARDIANS, guardianIn, type GuardianId } from './guardians';
-import { BLUE_SUITS } from './gearNames';
 import { CLASSES, hasSet, EPIC_SETS, SETS, epicItem, isSetPiece, upgradeItem, usable, type Item } from './loot';
 import { mapOf } from './maps';
 import { ROAD, stepOf } from './rifts';
@@ -41,8 +40,7 @@ describe('bosses\' own weapons, shields and armour', () => {
     const own = BOSS_ARMS.filter(a => a.skin && !SKINS[a.skin]); expect(own.length).toBe(50);
     for (const a of own) for (const cls of wearers[a.material!]) for (const r of RACES_FOR[cls]) { const f = `${a.material}_${a.skin}${r === 'human' ? '' : `_${r}`}`; expect(tiers.has(f), `${f}.glb`).toBe(true); }
     for (const id of Object.keys(OWN_COVERS)) expect(own.some(a => a.skin === id && a.kind === 'head'), id).toBe(true);
-    const suits = Object.values(BLUE_SUITS).flat();
-    for (const id of Object.keys(SKINS)) expect(BOSS_ARMS.some(a => a.skin === id) || suits.some(x => x.skin === id), id).toBe(true);
+    for (const id of Object.keys(SKINS)) expect(BOSS_ARMS.some(a => a.skin === id), id).toBe(true);
   });
   it('none shares its name with another or a set\'s piece', () => {
     const names = BOSS_ARMS.map(a => a.name); expect(new Set(names).size).toBe(names.length);

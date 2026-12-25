@@ -7,9 +7,9 @@ import type { ArmourType, ItemKind, WeaponType } from './loot';
 type Piece = Exclude<ItemKind, 'one' | 'two' | 'ranged' | 'quiver' | 'orb' | 'junk' | 'shield'>;
 export const PIECES: readonly Piece[] = ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet'];
 /** A suit: its name (one that begins with "of" follows the piece), WoW's words for its eight pieces in PIECES' order, its model
- *  (scripts/blender/plate.py, leather.py, cloth.py: none for a class's own Tier 0 look), and other paint for it (SKINS in armourSkins.ts). */
-export interface Suit { name: string; pieces: string[]; set?: number; skin?: string }
-const suit = (name: string, set: number | undefined, pieces: string, skin?: string): Suit => ({ name, set, pieces: pieces.split(', '), skin });
+ *  (scripts/blender/plate.py, leather.py, cloth.py: none for a class's own Tier 0 look). */
+export interface Suit { name: string; pieces: string[]; set?: number }
+const suit = (name: string, set: number | undefined, pieces: string): Suit => ({ name, set, pieces: pieces.split(', ') });
 
 /** The greens' suits, by class of level. (Mail's are drawn on the cloth body, so numbered with cloth's.) */
 export const GREEN_SUITS: Record<ArmourType, Suit[]> = {
@@ -59,7 +59,7 @@ export const BLUE_SUITS: Record<ArmourType, Suit[]> = {
     suit('Devilsaur', 3, 'Helm, Shoulders, Armor, Bracers, Gauntlets, Belt, Leggings, Boots'), suit('Cadaverous', 4, 'Hood, Mantle, Armor, Bracers, Gloves, Belt, Leggings, Walkers')),
   cloth: six(suit('Azure Silk', 1, 'Hood, Mantle, Vest, Cuffs, Gloves, Belt, Pants, Boots'), suit('of Doan', 19, 'Hood, Mantle, Robe, Bracers, Gloves, Sash, Leggings, Boots'),
     suit('Shadoweave', 3, 'Mask, Shoulders, Robe, Cuffs, Gloves, Belt, Pants, Boots'), suit('Necropile', 4, 'Cowl, Mantle, Robe, Cuffs, Gloves, Sash, Leggings, Boots')),
-  mail: six(suit('Green Iron', 16, GREEN_IRON, 'green_iron'), suit('Scarlet', 16, SCARLET, 'scarlet_mail'), suit('Blue Dragonscale', 24, 'Helm, Shoulders, Breastplate, Bracers, Gauntlets, Belt, Leggings, Boots'),
+  mail: six(suit('Green Iron', 27, GREEN_IRON), suit('Scarlet', 28, SCARLET), suit('Blue Dragonscale', 24, 'Helm, Shoulders, Breastplate, Bracers, Gauntlets, Belt, Leggings, Boots'),
     suit('Green Dragonscale', 17, 'Helm, Shoulders, Breastplate, Bracers, Gauntlets, Belt, Leggings, Boots')),
 };
 

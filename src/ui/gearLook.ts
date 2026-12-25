@@ -157,7 +157,7 @@ export const fineOf = (it: Item) => it.rarity === 'blue' || it.rarity === 'epic'
 /** The suit an armour piece belongs to (gearNames.ts), if it's no class's set nor a boss's own. */
 export const suitFor = (it: Item): Suit | undefined => { const m = armourType(it); return !m || classSet(it) || armOf(it) ? undefined : suitOf(m, bracketOf(it.level), fineOf(it), it.name.startsWith(ACHERUS.name)); };
 /** The other paint a piece is in (armourSkins.ts), if any: a boss's own, or a suit's. */
-const skinName = (it: Item) => armOf(it)?.skin ?? suitFor(it)?.skin;
+const skinName = (it: Item) => armOf(it)?.skin;
 /** An item's model and scale. A boss's own (bossLoot.ts) has one of its own. */
 export function lookOf(it: Item): { key: string; scale: number } {
   const b = bracketOf(it.level), arm = armOf(it);
@@ -385,7 +385,7 @@ type Covers = Record<'hair' | 'ears' | 'nose', readonly number[]>;
 const COVERS: Record<'plate' | 'leather' | 'cloth', Covers> = {
   plate: { hair: [1, 3, 4, 5, 7, 8, 10, 11, 12, 13], ears: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13], nose: [1, 3, 4, 5, 8, 10, 11, 12, 13] },
   leather: { hair: [4, 5, 6, 8, 9, 12, 13, 14], ears: [4, 5, 6, 8, 9, 12, 13, 14], nose: [1, 5, 8] },
-  cloth: { hair: [1, 4, 7, 12, 14, 16, 17, 22, 23, 24, 25, 26], ears: [1, 4, 7, 8, 12, 14, 15, 16, 17, 22, 23, 24, 25, 26], nose: [3, 7, 24, 25] },
+  cloth: { hair: [1, 4, 7, 12, 14, 16, 17, 22, 23, 24, 25, 26, 27, 28], ears: [1, 4, 7, 8, 12, 14, 15, 16, 17, 22, 23, 24, 25, 26, 27, 28], nose: [3, 7, 24, 25, 27] },
 };
 /** Show a race's own features (scripts/blender/race.py) unless the helm of set `n` covers them (`closed`: a helm of no
  *  set that covers everything). Ears and nose are the gnomes': the elves' long ears stand out of a helm, as WoW's. */
