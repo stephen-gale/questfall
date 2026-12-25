@@ -1,6 +1,7 @@
 import { baked } from './bake';
 import { asset } from './asset';
 import { doorwayMaterial, splitDoorways } from './doorway';
+import { flameMaterial, livingMaterial, splitLiving } from './living';
 import { isGear, paintDetail, paintRole, paintHeights } from './paint';
 // The world on screen: a painted ground (grass, with the path and clearings worn to dirt) and scenery streamed in
 // chunks around the warrior, built when you come near and thrown away once you're well past. The trees, rocks and ruins
@@ -331,6 +332,7 @@ function glowing(mat: THREE.Material) {
     before(sh, r);
   };
 }
+const WHITE = new THREE.Color(1, 1, 1);
 const partsCache = new Map<string, { geometry: THREE.BufferGeometry; material: THREE.Material; matrix: THREE.Matrix4 }[]>();
 function parts(kind: string, g: GLTF) {
   let p = partsCache.get(kind);
@@ -371,7 +373,12 @@ function parts(kind: string, g: GLTF) {
     if (al?.lift) { list.push({ geometry: lifted(own, matrix, top * (al.squash?.[1] ?? 1)), material, matrix: new THREE.Matrix4() }); return; }
     const doors = splitDoorways(al?.file ?? kind, { geometry: own, matrix }, (m.material as THREE.MeshStandardMaterial).emissive?.getHex() > 0); // (its doorways, seen into: doorway.ts)
     if (doors) { const dark = doorwayMaterial(); seeThrough(dark, false); dark.customProgramCacheKey = () => 'see-doorway'; list.push({ geometry: doors.doors, material: dark, matrix: new THREE.Matrix4() }); }
-    list.push({ geometry: doors?.rest ?? own, material, matrix });
+    const std = m.material as THREE.MeshStandardMaterial, e = std.emissive, burn = e && !std.map ? Math.max(e.r, e.g, e.b) * (std.emissiveIntensity ?? 1) : 0;
+    const live = /^(lm_|dg_|t_)/.test(al?.file ?? kind) ? splitLiving(al?.file ?? kind, { geometry: doors?.rest ?? own, matrix }, burn > 0.002 ? Math.min(1, burn ** 0.45) : 0, std.color ?? WHITE) : null; // (its water, fires, glass and crystal: living.ts)
+    if (live?.living) { const lit = livingMaterial(); seeThrough(lit, false); lit.customProgramCacheKey = () => 'see-living'; list.push({ geometry: live.living, material: lit, matrix: new THREE.Matrix4() }); }
+    if (live?.flames) list.push({ geometry: live.flames, material: flameMaterial(), matrix: new THREE.Matrix4() });
+    const rest = live ? live.rest : doors?.rest ?? own;
+    if (rest) list.push({ geometry: rest, material, matrix });
   });
   if (!isGear(kind)) paintHeights(list);
   partsCache.set(kind, list);
@@ -777,6 +784,7 @@ export class WorldView {
           let pool = this.pools.get(name);
           if (!pool) this.pools.set(name, pool = new Pool(part.geometry, part.material, kind, this.group, { cast: false, receive: kind.endsWith('floor_tile') || /^dg_.*_floor/.test(kind) || kind.startsWith('rubble') || kind === 't_meeting_ring' }));
           if (/^dg_.*_floor/.test(kind)) pool.order = -3.2; // (before the ground at -3, which is then never worked out under it)
+          if (part.material.name === 'flames') pool.order = 4;
           pool.fades = !!part.material.userData.ring;
           pool.add(key, at, tall > SHADOW_HEIGHT && !kind.startsWith('f_grass') && !kind.endsWith('floor_tile'));
         });
