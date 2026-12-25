@@ -6,6 +6,7 @@
 // Where you can walk is orgrimar.plan.json's `open` (round-ended strips), which the cliffs are cut from too.
 import PLAN from './orgrimar.plan.json';
 import { MEETING } from './meeting';
+import { YARD } from './pactTowns';
 import type { Town } from './town';
 import type { Vec } from './types';
 
@@ -19,15 +20,15 @@ const BUILT: Record<string, { solid: [number, number, number][]; door?: number }
   t_home_a_org: { solid: [[0, 0, 2.8]], door: 2.9 }, t_home_b_org: { solid: [[0, 0, 2.9]], door: 3 }, t_home_c_org: { solid: [[0, 0, 3], [2.4, 3.8, 0.8]], door: 3.1 },
   t_home_e_org: { solid: [[-1.6, 0, 3.4], [1.6, 0, 3.4], [-1.9, 4.9, 0.4], [1.9, 4.9, 0.4], [0, 3.6, 0.9]], door: 5 },
   t_home_d_org: { solid: [[0, 0, 3.6], [3.3, 3.4, 0.9]], door: 3.7 },
-  t_tavern_org: { solid: [[0, 0, 4.3], [-2.2, 4.6, 0.9], [3.5, 4.8, 0.8]], door: 4.4 }, t_market_org: { solid: [[0, 0, 4.4], [-3, 5.2, 0.8], [3, 5.2, 0.8], [1.8, 4.9, 0.7], [-1.9, 4.8, 0.6]], door: 5.2 },
+  t_tavern_org: { solid: [[0, 0, 4.5], [-2.2, 4.6, 0.9], [3.5, 4.8, 0.8]], door: 4.6 }, t_market_org: { solid: [[0, 0, 4.6], [-3, 5.2, 0.8], [3, 5.2, 0.8], [1.8, 4.9, 0.7], [-1.9, 4.8, 0.6]], door: 5.2 },
   t_blacksmith_org: { solid: [[0, 0, 3.6], [-2.9, 4.4, 0.8]], door: 3.6 }, lm_org_skytower: { solid: [[0, 0, 5.4], [-3.6, 5.6, 0.6], [3.7, 5.5, 0.8]], door: 5.4 },
   t_barracks_org: { solid: [[0, 0, 4.4], [-4.2, 0.2, 2.4], [4.2, 0.2, 2.4], [0, 4, 1.7], [-2, 5.7, 0.4], [2, 5.7, 0.4]], door: 5.6 }, t_archery_org: { solid: [[0, 0, 4.7], [-4, 4.6, 0.7], [4, 4.6, 0.7]], door: 4.8 },
   t_hold_org: { solid: [[0, -1.4, 5], [-6.3, 1, 2.6], [6.3, 1, 2.6], [0, 4, 2.2], [-3.2, 4, 1.4], [3.2, 4, 1.4], [-2.6, 6, 0.5], [2.6, 6, 0.5]], door: 6 },
   t_grove_org: { solid: [[0, 0, 3.6], [3.3, 3.4, 0.9], [-3, 3.6, 0.8]], door: 3.7 }, lm_org_mannoroth: { solid: [[0, 0, 2.1]] },
   t_sanctum_org: { solid: [[-2.2, 0, 3.4], [2.2, 0, 3.4], [-2.2, 4.9, 0.4], [2.2, 4.9, 0.4], [0, 3.6, 0.9]], door: 5 }, t_church_org: { solid: [[-1.6, 0, 3.4], [1.6, 0, 3.4], [-1.9, 4.9, 0.4], [1.9, 4.9, 0.4], [0, 3.6, 0.9]], door: 5 },
-  t_den_org: { solid: [[0, -1.2, 2.6], [-2.9, 0.4, 1.4], [2.9, 0.4, 1.4], [-2.1, 2.4, 0.5], [2.1, 2.4, 0.5]], door: 2.4 }, t_hall_org: { solid: [[0, -1.2, 2.6], [-2.9, 0.4, 1.4], [2.9, 0.4, 1.4], [-2.1, 2.4, 0.5], [2.1, 2.4, 0.5]], door: 2.4 },
+  t_den_org: { solid: [[-1.6, 0.2, 1.2], [1.6, 0.2, 1.2], [-1.6, -1.6, 1.2], [1.6, -1.6, 1.2], [0, -0.7, 1.6], [-3, 2.7, 0.35], [3, 2.7, 0.35], [2, 3.1, 0.35], [3.4, 1.4, 0.5], [-3.2, 1.5, 0.6]], door: 2.4 }, t_hall_org: { solid: [[-1.6, 0.2, 1.2], [1.6, 0.2, 1.2], [-1.6, -1.6, 1.2], [1.6, -1.6, 1.2], [0, -0.7, 1.6], [-3, 2.7, 0.35], [3, 2.7, 0.35], [2, 3.1, 0.35], [-2, 3.1, 0.35], [3.6, -0.5, 0.6], [-3.5, 0.9, 0.9]], door: 2.4 },
   t_barrow_org: { solid: [[0, -0.8, 3.7], [-1.8, 2.3, 1.1], [1.8, 2.3, 1.1], [-3, 0.5, 1.5], [3, 0.5, 1.5], [-2.2, 3.7, 0.3], [2.2, 3.7, 0.3]], door: 3.6 }, // (the Dread Knight's: the same old hill, under another city)
-  lm_org_pool: { solid: [[-2.6, 0, 2.6], [0, 0, 3.2], [2.6, 0, 2.6]] }, lm_org_chasm: { solid: [[-1, 0, 2.2], [1, 0, 2.2]] }, lm_org_watch: { solid: [[0, 0, 1.9]] },
+  lm_org_pool: { solid: [[-2.6, 0, 2.6], [0, 0, 3.2], [2.6, 0, 2.6]] }, lm_org_chasm: { solid: [[-1, 0, 2.2], [1, 0, 2.2]] }, lm_org_watch: { solid: [[0, 0, 2]] },
   lm_org_gate: { solid: [] }, lm_org_tusks: { solid: [[-3.2, 0, 0.7], [3.2, 0, 0.7]] }, lm_org_lantern: { solid: [[0, 0, 0.5]] }, lm_org_coldfire: { solid: [[0, 0, 0.4]] }, lm_org_bonfire: { solid: [[0, 0, 1.4]] },
   lm_org_banner: { solid: [[0, 0, 0.4]] }, lm_org_sign: { solid: [[-0.7, 0, 0.35], [0.7, 0, 0.35]] }, lm_org_spikes: { solid: [[-1, 0, 0.5], [0, 0, 0.5], [1, 0, 0.5]] }, lm_org_ring: { solid: [[-4, 0, 0.7], [4, 0, 0.7], [-3.6, -2.4, 0.7], [3.6, -2.4, 0.7], [-3.6, 2.4, 0.7], [3.6, 2.4, 0.7]] },
 };
@@ -58,6 +59,13 @@ const BITS: Spot[] = [
   ['pk_palm_1', -59, 19.8, 0, 1.9], ['pk_palm_2', -53, 31.6, 1, 1.8], ['pk_palm_1', -39.4, 31.8, 2, 1.7], ['pk_palm_3', -46.6, 13, 3, 1.7], ['pk_palm_2', 2.8, 27, 3, 0.01], ['pk_palm_1', -3.6, 3.4, 1, 1.8], ['pk_palm_2', 58.6, -17.4, 1, 1.8], ['pk_palm_1', 34.4, -35, 1, 1.8],
   ['sv_grass_b', -14, 24.6, 0, 1.9], ['sv_tuft', 7.8, 26.2, 0, 1.9], ['sv_tuft', -24, 13, 0, 1.8], ['sv_grass_b', 24.6, 15.2, 0, 1.8], ['sv_tuft', -52, 22.6, 0, 1.9], ['sv_grass_b', -40, 25.4, 0, 1.9], ['sv_grass_b', -38.4, 19.8, 0, 1.6], ['sv_tuft', 36, -14, 0, 1.9], ['sv_grass_b', 48, -14.4, 0, 1.9], ['sv_tuft', -53, -30, 0, 1.9], ['sv_grass_b', -44.6, -13, 0, 1.9], ['sv_tuft', 42.8, 9.6, 0, 1.7],
   ['t_crate', 5.6, 8, 0.4, 4], ['t_barrel', 5, 9.2, 0, 4], ['t_crate_b', 24.4, 13.6, 1, 4], ['t_barrel', 33.6, 8.8, 0, 4], ['t_crate', 41, -2.6, 0.6, 4], ['t_barrel', 35, 20.6, 0, 4], ['t_crates_long', 41.8, 23.4, 0.3, 4], ['t_weaponrack', 36.4, -22.6, 0.3, 4], ['t_target', 24.4, -21.6, 0.4, 4], ['t_target', 27.2, -20.6, 0.2, 4], ['t_weaponrack', 57.2, -14.6, -0.5, 4], ['t_sack', 34, 9.6, 0, 4], ['t_barrel', -11, -17, 0, 4], ['t_crate_b', 11.8, -17.4, 1, 4],
+];
+/** Its people's own things wherever the ground was bare (pactTowns.ts, `YARD`), clear of the streets, the doors and the walkers' ways. */
+const YARDS: [id: string, x: number, z: number, face: number][] = [
+  ['stores', 27.6, 19.2, -0.5], ['spears', 49.3, -1.8, 0.2], ['logpile', 43, 13.6, -0.2], ['tanrack', -55, -13.7, 0.5], ['spit', 28.3, -15.1, 0.1], ['tanrack', -20.7, 6.6, -0.3], ['hidestores', -52.9, -32.6, 0.4],
+  ['logpile', -29.8, -33.3, 0], ['stores', 37.4, 8.7, -0.4], ['spit', -40.3, -9.5, 0.3], ['spears', 51.4, -35.4, -0.1], ['tanrack', -25.6, -13.7, -0.5], ['logpile', 21.3, 20.6, 0.2], ['stores', -4.6, 23.4, -0.2],
+  ['tanrack', -13.7, 25.5, 0.5], ['stores', 37.4, -15.1, 0.1], ['spears', 49.3, -13, -0.3], ['fishrack', -31.2, 24.1, 0.4], ['hidestores', -44.5, -17.2, 0], ['logpile', -48.7, -34, -0.4], ['spears', 32.5, 18.5, 0.3],
+  ['spit', 59.1, -24.9, -0.1], ['hidestores', -36.1, -9.5, -0.5], ['bones', -34, -34, 0.2], ['tanrack', 40.9, -5.3, -0.2], ['fishrack', -58.5, 26.9, 0.5], ['stores', 31.1, -34.7, 0.1], ['spears', 45.1, 10.1, -0.3],
 ];
 /** Its streets: paved, from the gate and up through every valley. */
 const STREETS: [number, number][][] = [
@@ -114,6 +122,7 @@ export function layOrgrimar(mid: Vec, name: string): Town {
     lanes.push([door, best]);
   }
   for (const [kind, x, z, rot, scale = 1] of BITS) if (scale > 0.1) pieces.push({ kind, ...at(x, z), rot, scale, r: /palm|rack|target/.test(kind) ? 0.4 : 0 });
+  for (const [id, x, z, rot] of YARDS) pieces.push({ kind: `lm_pt_${id}`, ...at(x, z), rot, scale: 1, r: YARD[id] });
   const folk: Town['folk'] = FOLK.map(([kind, x, z, face, walk]) => ({ kind, at: walk ? at(...walk[0]) : at(x, z), face, ...(walk && { walk: walk.map(w => at(...w)) }) }));
   const inn = SPOTS.find(q => q[0] === 't_tavern_org')!, hearth = at(inn[1], inn[2] + BUILT.t_tavern_org.door! + 1.8);
   // The wyvern master at the Sky Tower's foot, his wyvern on its roost beside him.

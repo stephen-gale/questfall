@@ -4,6 +4,7 @@
 // stands: `garrisonCamps`. They're mobs like any others, in packs, but no quest asks for them.
 import { rand } from './rng';
 import type { People } from './peoples';
+import type { Faction } from './sides';
 import type { EnemyDef, EnemyType } from './tuning';
 import type { Vec } from './types';
 
@@ -47,13 +48,15 @@ export const GARRISON: Record<GarrisonType, Guard> = {
 };
 export const GARRISON_TYPES = Object.keys(GARRISON) as GarrisonType[];
 export const isGarrison = (t: EnemyType): t is GarrisonType => t in GARRISON;
+/** Whose guards a people are (a tauren lives at Talrendis Camp, but doesn't hold it). */
+export const sideHeld = (p: Garrisoned): Faction => (['orc', 'troll', 'tauren', 'deathless', 'bloodelf'].includes(p) ? 'horde' : 'alliance');
 /** A people's guards: him who fights hand to hand first. */
 export const guardsOf = (p: Garrisoned): GarrisonType[] => GARRISON_TYPES.filter(t => GARRISON[t].people === p);
 
 /** What a place's guards are called after: its name, less "The" and what sort of place it is (unless it's someone's). */
 export const placeTag = (name: string): string => {
   const n = name.replace(/^(The|Camp) /, ''), short = n.replace(/ (Keep|Holds?|Fort|Harbour|Strongholds?|Lodges|Hamlet|Village|Camp|Landings?|Outposts|Posts?|Tower|Encampments|Crash Sites|Watch)$/, '');
-  return short === n || /['’]s?$/.test(short) || / of$/.test(short) ? n : short;
+  return short === n || short === 'Honour' || /['’]s?$/.test(short) || / of$/.test(short) ? n : short;
 };
 /** What one of a garrison is called, standing where it does. */
 export const guardName = (t: GarrisonType, place: string) => `${placeTag(place)} ${GARRISON[t].label}`;

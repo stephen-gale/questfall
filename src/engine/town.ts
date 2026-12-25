@@ -7,11 +7,12 @@
 import { FLIER, settlers, type Beast, type Settler } from './peoples';
 import { CITY_NAMES, type Faction } from './sides';
 import { MEETING } from './meeting';
-import { orgDoor, orgSolids } from './orgrimar';
+import { orgDoor } from './orgrimar';
+import { YARD, isTall, pactDoor, pactRoom, pactSolids } from './pactTowns';
 import type { Vec } from './types';
 import { rand } from './rng';
 import { OVERLOOK } from './tuning';
-import { awayOf, settleBits, type Settle } from './settlements';
+import { awayOf, settleOf, settleBits, type Settle } from './settlements';
 
 /** How big the pack's pieces are drawn: a wall section 8 m long and 4.4 m high, a cottage about 3.7 m tall. */
 export const TOWN_SCALE = 4;
@@ -121,12 +122,14 @@ export const WALLED: Record<string, boolean> = { barrens: true, swamp: true, for
   dustwallow: true, wetlands: true, blastedlands: true, badlands: true, durotar: true,
   borean: true, howlingfjord: true, dragonblight: true, icecrown: true, wintergrasp: true,
   hellfire: true, terokkar: true, netherstorm: true, shadowmoon: true };
-/** Whether a side's town in a zone is walled: with its own palisade, or as its WoW town is. */
-export const walledOf = (k: string, side: Faction) => { const away = awayOf(k, side); return away ? !!away.stakes : !!WALLED[k]; };
-/** The orcs' second houses, and how much room each hut takes (m). */
-const HUTS_B = ['home_b', 'home_c'], HUT_R: Record<string, number> = { home_a: 3, home_b: 3.1, home_c: 3.3, home_d: 3.9, home_e: 5, blacksmith: 4 };
+/** How far out the door of one of the Blood Pact's buildings is (Orgrimar's, or its towns'). */
+const ownDoor = (kind: string) => orgDoor(kind) ?? pactDoor(kind);
+/** Whether a side's town in a zone is walled: with its people's own fence, its own palisade, or as its WoW town is. */
+export const walledOf = (k: string, side: Faction) => { const away = awayOf(k, side), kit = settleOf(k, side)?.kit; return kit ? !!kit.wall : away ? !!away.stakes : !!WALLED[k]; };
 /** How many things stand about between a settlement's houses. */
 const SETTLE_BITS = 22;
+/** How many of its people's own things stand about a Blood Pact town, and how many spots are tried for each: it goes in the barest. */
+const YARD_BITS = 14, YARD_TRIES = 60;
 /** What's being laid out: your city, a wild zone's settlement, or the camp pitched at a dungeon's way in. */
 export type TownKind = 'city' | 'settlement' | 'camp';
 
@@ -214,6 +217,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   const colour = kind === 'city' ? 'blue' : settle?.banner ?? picked, name = kind === 'city' ? CITY_NAME : hamlet; // (the city's own: always the same)
   /** What its buildings are painted in (a settlement's own style: settlements.ts), and what its walls' kinds end in. */
   const paint = settle?.style ?? colour, own = settle ? `_${settle.style}` : '';
+  const kit = settle?.kit;
   const { seg } = TOWN, S = TOWN_SCALE, pieces: Piece[] = [], big = wide * deep / (32 * 24);
   const gates = sides.map(s => ({ side: s.side, at: gateAt(mid, s.side, s.toward, wide, deep) }));
   const x0 = mid.x - wide / 2, x1 = mid.x + wide / 2, z0 = mid.z - deep / 2, z1 = mid.z + deep / 2;
@@ -235,7 +239,11 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       // (The city's north gate is shut behind its portcullis: no zone is walked out of, Steve 2026-12-24.)
       const open = gate && (!shut || side === 'n');
       if (gate && side === 's' && !shut) continue;
-      if (settle?.stakes && !gate) {
+      if (kit) {
+        // (Their own fence, two lengths to a section, the south one low; their gateway across the way in.)
+        if (gate) pieces.push({ kind: `t_gate_pt${kit.gate}`, ...at, rot: side === 'n' ? Math.PI : side === 'e' ? Math.PI / 2 : -Math.PI / 2, scale: 1, r: 0 });
+        else for (const f of [-seg / 4, seg / 4]) pieces.push({ kind: `t_wall_pt${kit.wall}`, x: ns ? at.x + f : at.x, z: ns ? at.z : at.z + f, rot: ns ? 0 : side === 'e' ? Math.PI / 2 : -Math.PI / 2, scale: 1, r: 0, ...(side === 's' ? { sy: 0.65 } : {}) });
+      } else if (settle?.stakes && !gate) {
         // (A palisade: two lengths of stakes to a section. The pack's fence stands to one side of its middle, so it's set back by as much.)
         const rot = ns ? Math.PI / 2 : 0;
         for (const f of [-seg / 4, seg / 4]) pieces.push({ kind: `t_wallstakes${own}`, x: (ns ? at.x + f : at.x) + Math.cos(rot) * S, z: (ns ? at.z : at.z + f) - Math.sin(rot) * S, rot, scale: S, r: 0, sy: side === 's' ? 0.8 : 1.6 });
@@ -268,6 +276,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) {
     if (!walls) { r(); continue; } // (an open settlement: no towers)
     const w = z === z0 && watch.includes(x);
+    if (kit) { if (w && kit.watch) pieces.push({ kind: `t_watch_pt${kit.watch[0]}`, x, z, rot: 0, scale: 1, r: 1.8 }); continue; }
     if (settle?.stakes && !w) { r(); continue; } // (a palisade: its one watchtower, no stone ones)
     pieces.push(w ? { kind: `t_watch_${paint}`, x, z, rot: square(x, z), scale: S, r: 2.2 } : { kind: `t_tower_${paint}`, x, z, rot: r() * 6.28, scale: S, r: 2, ...(z === z1 ? { sy: 0.45 } : {}) });
   }
@@ -280,9 +289,9 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       pieces.push({ kind: `t_watch_${colour}`, ...at, rot: square(at.x, at.z), scale: S, r: 2.2 });
     }
   }
-  for (const g of shown) {
+  if (!kit?.gate) for (const g of shown) {
     const o = SIDE_OUT[g.side], along = { x: -o.z, z: o.x };
-    for (const s of [-1, 1]) pieces.push({ kind: `t_flag_${colour}`, x: g.at.x + along.x * 3.4 * s - o.x * 1.6, z: g.at.z + along.z * 3.4 * s - o.z * 1.6, rot: Math.atan2(o.x, o.z) + Math.PI / 2, scale: S * 2.2, r: 0 });
+    for (const s of [-1, 1]) pieces.push({ x: g.at.x + along.x * 3.4 * s - o.x * 1.6, z: g.at.z + along.z * 3.4 * s - o.z * 1.6, ...(kit ? { kind: `t_flag_pt${kit.flag}`, rot: 0, scale: 1, r: 0.4 } : { kind: `t_flag_${colour}`, rot: Math.atan2(o.x, o.z) + Math.PI / 2, scale: S * 2.2, r: 0 }) });
   }
   // The streets: from each gate in to the square in the middle.
   const inner = shown.map(g => ({ x: g.at.x - SIDE_OUT[g.side].x * 3, z: g.at.z - SIDE_OUT[g.side].z * 3 }));
@@ -335,11 +344,8 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       pieces.push({ kind: kd, x: p.x + Math.sin(b) * d, z: p.z + Math.cos(b) * d, rot: r() * 6.28, scale: S, r: 0 });
     }
   };
-  // (The orcs' and tauren's towns: Orgrimar's own huts for the pack's houses, at their own size. Their market's the pack's stall.)
-  const hutOf = (kind: string) => (!settle?.huts || !/^home|blacksmith/.test(kind) ? '' : settle.huts === 'troll' ? (kind === 'blacksmith' ? 'home_c' : 'home_e') : settle.huts === 'tauren' ? (kind === 'blacksmith' ? '' : 'home_d') : kind === 'home_b' ? HUTS_B[Math.floor(r() * HUTS_B.length)] : kind);
   const put = (kind: string, near: Vec | null, spread: number, tries = 60) => {
-    const hut = hutOf(kind);
-    const rr = hut ? HUT_R[hut] : kind === 'tent' ? 1.7 : kind === 'hide' ? 2.5 : kind === 'fire' ? 0.8 : SIZE[kind];
+    const rr = kind === 'tent' ? 1.7 : kind === 'hide' ? 2.5 : kind === 'fire' ? 0.8 : SIZE[kind];
     for (let k = 0; k < tries; k++) {
       const p = near ? { x: near.x + (r() - 0.5) * spread * 2, z: near.z + (r() - 0.5) * spread * 2 } : { x: x0 + r() * wide, z: z0 + r() * deep };
       if (!room(p, rr)) continue;
@@ -348,16 +354,24 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       const rot = Math.round(face(p) / (Math.PI / 2)) * (Math.PI / 2);
       if (kind === 'hide') { pieces.push({ kind: 'lm_hidetent', ...p, rot, scale: 1.1, r: 2.1 }); return true; }
       if (kind === 'tent' || kind === 'fire') { pieces.push(kind === 'tent' ? { kind: 't_tent', ...p, rot, scale: S * BUILDING, r: rr * 0.8 } : { kind: 'lm_firepit', ...p, rot: 0, scale: 1, r: 0 }); if (kind === 'tent') clutter(p, rot, rr); return true; }
-      if (hut) {
-        const cos = Math.cos(rot), sin = Math.sin(rot);
-        pieces.push({ kind: `t_${hut}_org`, ...p, rot, scale: 1, r: 0 });
-        for (const [x, z, rs] of orgSolids(`t_${hut}_org`)) pieces.push({ kind: '_wall', x: p.x + x * cos + z * sin, z: p.z - x * sin + z * cos, rot: 0, scale: 1, r: rs });
-        clutter(p, rot, rr);
-        return true;
-      }
       pieces.push({ kind: `t_${kind}_${paint}`, ...p, rot, scale: S * BUILDING * (GROW[kind] ?? 1), r: FOOT[kind] ? 0 : rr * 0.85, ...(GROW[kind] ? { sy: GROW_TALL } : {}) });
       solid(kind, p, rot);
       clutter(p, rot, rr);
+      return true;
+    }
+    return false;
+  };
+  // One of the Blood Pact's own buildings (pactTowns.ts): square to the walls, facing its street, but never its back to the camera;
+  // a tall one only along the back of the town.
+  const raise = (kind: string, id: string, near: Vec | null, spread: number, tries: number, back = isTall(id)) => {
+    const rr = pactRoom(id);
+    for (let k = 0; k < tries; k++) {
+      const p = near ? { x: near.x + (r() - 0.5) * spread * 2, z: near.z + (r() - 0.5) * spread * 2 } : { x: x0 + r() * wide, z: z0 + r() * (back ? deep / 2 : deep) };
+      if ((back && p.z > c.z - 2) || !room(p, rr)) continue;
+      const turn = Math.round(face(p) / (Math.PI / 2)), rot = Math.abs(turn) === 2 ? (p.x < c.x ? Math.PI / 2 : -Math.PI / 2) : turn * Math.PI / 2, cos = Math.cos(rot), sin = Math.sin(rot);
+      placed.push({ ...p, rr });
+      pieces.push({ kind, ...p, rot, scale: 1, r: 0 });
+      for (const [x, z, rs] of pactSolids(kind)) pieces.push({ kind: '_wall', x: p.x + x * cos + z * sin, z: p.z - x * sin + z * cos, rot: 0, scale: 1, r: rs });
       return true;
     }
     return false;
@@ -385,6 +399,21 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     // (An expedition's camp: a market stall, a cook fire by the middle, and tents.)
     put('market', null, 0, 400); put('fire', c, 8);
     for (let n = 0; n < 8; n++) put('tent', n < 3 ? c : null, 11);
+  } else if (kit) {
+    // (Its great halls first, then its market, what stands in the middle, its homes and what's about them.)
+    const stand = ([kind, rr]: [string, number], near: Vec | null, spread: number, clear: number) => {
+      for (let k = 0; k < 300; k++) {
+        const p = near && k < 200 ? { x: near.x + (r() - 0.5) * spread * 2, z: near.z + (r() - 0.5) * spread * 2 } : { x: x0 + r() * wide, z: z0 + r() * deep };
+        if (!room(p, rr + clear)) continue;
+        placed.push({ ...p, rr: rr + clear }); pieces.push({ kind, ...p, rot: 0, scale: 1, r: rr }); return;
+      }
+    };
+    for (const id of kit.halls) if (!raise(`t_home_pt${id}`, id, null, 0, 500, true)) raise(`t_home_pt${id}`, id, null, 0, 300);
+    raise(`t_market_pt${kit.stall}`, kit.stall, null, 0, 900);
+    stand(kit.heart, c, 7, 0.4);
+    for (const id of kit.homes) raise(`t_home_pt${id}`, id, null, 0, 1200);
+    for (const id of walls ? kit.watch?.slice(1) ?? [] : kit.watch ?? []) raise(`t_watch_pt${id}`, id, null, 0, 200);
+    for (const a of kit.about ?? []) stand(a, null, 0, 0.3);
   } else {
     put(pick(['home_a', 'home_b']), start, 7); put(pick(['home_a', 'home_b']), start, 8);
     if (big >= 3) { put('market', c, 8); put('well', c, 7); } else put(city && r() < 0.25 ? 'market' : 'well', c, 5);
@@ -399,9 +428,9 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   }
   // A path from each building's door to the nearest street (it faces it), so every door is reached by one.
   for (const q of pieces) {
-    const k = /^t_(home_[a-e]|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall|lodge|totems|barrow)(?:_|$)/.exec(q.kind)?.[1];
+    const k = /^t_(home_[a-e]|home_pt\w+|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall|lodge|totems|barrow)(?:_|$)/.exec(q.kind)?.[1];
     if (!k) continue;
-    const dd = orgDoor(q.kind) ?? (FOOT[k] ? FOOT[k][1] : SIZE[k] - 0.4), door = { x: q.x + Math.sin(q.rot) * dd, z: q.z + Math.cos(q.rot) * dd };
+    const dd = ownDoor(q.kind) ?? (FOOT[k] ? FOOT[k][1] : SIZE[k] - 0.4), door = { x: q.x + Math.sin(q.rot) * dd, z: q.z + Math.cos(q.rot) * dd };
     let best = c, bd = Infinity;
     for (const [a, b] of streets) {
       const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz, t = l2 ? Math.max(0, Math.min(1, ((door.x - a.x) * dx + (door.z - a.z) * dz) / l2)) : 0;
@@ -430,7 +459,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   }
   for (const p of pieces.filter(q => /^t_(home|tavern|blacksmith|church|lumbermill)/.test(q.kind))) {
     if (r() > 0.45) continue;
-    const fk = p.kind.split('_').slice(1, -1).join('_'), rr = orgDoor(p.kind) ?? FOOT[fk]?.[1] ?? SIZE[fk] ?? 2, at = { x: p.x + Math.sin(p.rot) * (rr + 1.1), z: p.z + Math.cos(p.rot) * (rr + 1.1) };
+    const fk = p.kind.split('_').slice(1, -1).join('_'), rr = ownDoor(p.kind) ?? FOOT[fk]?.[1] ?? SIZE[fk] ?? 2, at = { x: p.x + Math.sin(p.rot) * (rr + 1.1), z: p.z + Math.cos(p.rot) * (rr + 1.1) };
     if (Math.hypot(at.x - start.x, at.z - start.z) < 2.5) continue;
     folk.push({ kind: someone(), at, face: p.rot + (r() - 0.5) * 1.2 });
   }
@@ -518,13 +547,25 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   // else, on `gr`: it moves nothing.)
   if (settle) {
     const bits = settleBits(settle.style), way = [{ x: fat.x + Math.sin(fface) * OUTWARD, z: fat.z + Math.cos(fface) * OUTWARD }, ...(roost ? [{ x: roost.at.x + Math.sin(roost.face) * OUTWARD, z: roost.at.z + Math.cos(roost.face) * OUTWARD }] : [])];
-    const from = [fat, ...(roost ? [roost.at] : [])];
+    const from = [fat, ...(roost ? [roost.at] : [])], clear = (p: Vec, rad: number) => room(p, Math.max(0.5, rad)) && !way.some((w, i) => segDist(p, from[i], w) < rad + 1) && !folk.some(f => !f.walk && Math.hypot(f.at.x - p.x, f.at.z - p.z) < rad + 1);
+    for (let n = 0; kit && n < YARD_BITS; n++) {
+      const id = kit.yard[n % kit.yard.length], rad = YARD[id];
+      let best: Vec | null = null, bare = 0;
+      for (let k = 0; k < YARD_TRIES; k++) {
+        const p = { x: x0 + 1.7 + gr() * (wide - 3.4), z: z0 + 1.7 + gr() * (deep - 3.4) };
+        if (!clear(p, rad)) continue;
+        const gap = Math.min(...placed.map(q => Math.hypot(q.x - p.x, q.z - p.z) - q.rr));
+        if (gap > bare) { best = p; bare = gap; }
+      }
+      if (!best) continue;
+      pieces.push({ kind: `lm_pt_${id}`, ...best, rot: (gr() - 0.5) * 1.2, scale: 1, r: rad }); // (facing you, more or less)
+      placed.push({ ...best, rr: rad });
+    }
     for (let n = 0, k = 0; n < SETTLE_BITS && k < 500; k++) {
       const [bit, scale, rad, edge] = bits[n % bits.length], p = { x: x0 + 1.7 + gr() * (wide - 3.4), z: z0 + 1.7 + gr() * (deep - 3.4) };
       if (edge && Math.min(p.x - x0, x1 - p.x, p.z - z0, z1 - p.z) > 6) continue;
       if (edge && p.z > c.z + 4) continue; // (nothing tall between the camera and the square)
-      if (!room(p, Math.max(0.5, rad)) || way.some((w, i) => segDist(p, from[i], w) < rad + 1)) continue;
-      if (folk.some(f => !f.walk && Math.hypot(f.at.x - p.x, f.at.z - p.z) < rad + 1)) continue;
+      if (!clear(p, rad)) continue;
       pieces.push({ kind: bit, ...p, rot: gr() * 6.28, scale: scale * (0.9 + gr() * 0.2), r: rad });
       placed.push({ ...p, rr: Math.max(0.5, rad) }); n++;
     }
@@ -570,6 +611,6 @@ export function overlook(t: Town): { at: Vec; face: number } | null {
 
 /** In front of a building's door (it faces its street): where to walk up to it. */
 export function doorOf(q: { kind: string; x: number; z: number; rot: number }, out = 1.5): Vec {
-  const k = /^t_([a-z]+?)(?:_[a-z]+)?$/.exec(q.kind)?.[1] ?? '', dd = (orgDoor(q.kind) ?? (FOOT[k] ? FOOT[k][1] : SIZE[k] ?? 3)) + out;
+  const k = /^t_([a-z]+?)(?:_[a-z]+)?$/.exec(q.kind)?.[1] ?? '', dd = (ownDoor(q.kind) ?? (FOOT[k] ? FOOT[k][1] : SIZE[k] ?? 3)) + out;
   return { x: q.x + Math.sin(q.rot) * dd, z: q.z + Math.cos(q.rot) * dd };
 }

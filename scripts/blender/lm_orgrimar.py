@@ -14,7 +14,7 @@ BEAM = P('#4e3422', '#664630', 0.75, 0.3, var='#5c402a'); BEAM_L = P('#6e4c30', 
 RED_T = [P('#5d2e24', None, 0.88, 0.34, var='#4c231b'), P('#6b392c', None, 0.88, 0.34, var='#572d23'), P('#4f261f', None, 0.88, 0.34, var='#603127')]
 DUSK_T = [P('#3c2c44', None, 0.9, 0.3, var='#30243a'), P('#4a3650', None, 0.9, 0.3, var='#3a2a42')]
 STRAW = [P('#957434', None, 0.85, 0.36, var='#7c5f28'), P('#a8853e', None, 0.85, 0.36, var='#8e6f32'), P('#826328', None, 0.85, 0.36, var='#987638')]
-WHITEWOOD = P('#a89a80', '#bcae94', 0.78, 0.3, var='#8e8068'); PALEROCK = Stone('#8a8276', '#7a7268', '#989084', '#a49c90', '#5e5a56', '#4a4642')
+CAPWOOD = P('#7c7266', '#948a7c', 0.75, 0.3, var='#6a6156'); WHITEWOOD = P('#a89a80', '#bcae94', 0.78, 0.3, var='#8e8068'); PALEROCK = Stone('#8a8276', '#7a7268', '#989084', '#a49c90', '#5e5a56', '#4a4642')
 LAMP = Paint('#ffb850', dark=1.0, glow=('#e8901c', 0.35)); VIOLET = Paint('#a070ff', dark=1.0, glow=('#7a48ff', 0.45)); VIOLET_L = Paint('#d0b0ff', dark=1.0, glow=('#a878ff', 0.45)); EMBER = Paint('#ff7a28', dark=1.0, glow=('#ff5a10', 0.4))
 WATER = Paint('#2c7c86', top='#3a96a0', dark=0.95, blotch=0.3, freq=0.5, glow=('#154a54', 0.15)); PAVED = P('#a8886a', '#b89878', 0.9, 0.25, var='#94765a')
 
@@ -103,30 +103,43 @@ class Orc(Horde):
 
 # ---- the huts, shops and inn ----
 def hut(name, seed, r=2.7, two=False, sign=None):
-    """An orc hut (the General Store's kind): boulders, a slab door, a flaring daub wall, fur, a wide tiled roof; `two`: a smaller
-    storey with lit windows on top, under a roof of its own."""
-    k = Orc(name, seed); h = 3.1; k.boulders(r * 0.86, 13, 0.62, 26); k.storey(6, r * 0.8, r * 1.08, 0.45, h); k.fur(6, r * 1.1, h + 0.05); k.slabdoor(-r * 0.84, 1.35, 1.75)
-    k.tiled(6, r * 1.32, h - 0.1, r * (0.72 if two else 0.24), h + (1.0 if two else 1.65), 3 if two else 4)
-    k.lamps(6, r * 1.0, 1.95, sides=(1, 5, 2, 4), w=0.95, h=0.5)
-    top = h + (0.95 if two else 1.6)
+    """An orc hut (the General Store's kind): daub walls leaning out as they rise, a slab door, fur under a lashed log, a lit storey
+    leaning out further over it, and a low red roof hardly past the wall. `two` (the Valley of Spirits'): plain walls under a low
+    roof, a smaller lit storey above, great capped posts slanting out through both."""
+    k = Orc(name, seed)
     if two:
-        k.storey(6, r * 0.6, r * 0.74, top, top + 1.35, DAUB_D, brace=False, post=0.17, over=0.3); k.lamps(6, r * 0.7, top + 0.5, w=0.85); k.tiled(6, r * 1.02, top + 1.25, r * 0.18, top + 2.15, 3); top += 2.1
-    k.cap(0, 0, top, 0.34)
-    for i, (x, y) in enumerate(ring(6, r * 1.34)):
-        if i % 2 == 0: k.horn(x, y, h - 0.1, 1.3, 0.35, 0.17)
-        else: k.cap(x, y, h - 0.12, 0.24)
+        k.loft(6, [(r * 1.02, 0), (r * 1.0, 0.35)], SLAB); k.storey(6, r * 0.94, r * 1.02, 0.3, 2.6, brace=False, post=0.3, over=0.0); k.fur(6, r * 1.06, 2.75); k.slabdoor(-r * 0.86, 1.3, 1.75); k.tiled(6, r * 1.2, 2.6, r * 0.7, 3.35, 3, size=1.2)
+        k.storey(6, r * 0.64, r * 0.78, 3.25, 4.55, DAUB_D, brace=False, post=0.18, over=0.0); k.lamps(6, r * 0.75, 3.7, w=1.05, h=0.5); k.fur(6, r * 0.82, 4.65, h=0.22); k.tiled(6, r * 0.98, 4.5, r * 0.16, 5.25, 3, size=1.2)
+        for i, ((x, y), (u, v)) in enumerate(zip(ring(6, r * 0.7), ring(6, r * 1.14))):
+            k.tube([(x, y, 3.3), (u, v, 6.0 - 0.35 * (i % 2))], [0.24, 0.26], BEAM_L, n=6); d = Vector((u - x, v - y, 2.6)).normalized(); q = 6.0 - 0.35 * (i % 2); k.tube([(u, v, q), (u + d.x * 0.7, v + d.y * 0.7, q + d.z * 0.7)], [0.33, 0.3], CAPWOOD, n=5)
+        for x, y in ring(6, r * 1.18): k.cap(x, y, 2.45, 0.26)
+        return k
+    k.loft(6, [(r * 0.86, 0), (r * 0.82, 0.3)], SLAB); k.storey(6, r * 0.72, r * 0.96, 0.25, 2.5, brace=False, post=0.26, over=0.0); k.fur(6, r * 1.02, 2.5, h=0.45); k.slabdoor(-r * 0.76, 1.3, 1.7)
+    lo = ring(6, r * 1.02); [k.tube([(*a, 2.62), (*b, 2.62)], 0.2, BEAM_L, n=6) for a, b in zip(lo, lo[1:] + lo[:1])]; [k.cyl(0.27, 0.27, 0.42, (x, y, 2.4), n=6, paint=LASH) for x, y in lo]
+    k.storey(6, r * 0.98, r * 1.14, 2.7, 4.1, brace=False, post=0.28, over=0.0); k.lamps(6, r * 1.1, 3.1, w=1.2, h=0.55); k.fur(6, r * 1.17, 4.2, h=0.2); k.tiled(6, r * 1.27, 4.1, r * 0.25, 5.1, 4, size=1.15); k.cap(0, 0, 5.05, 0.3)
+    for i, (x, y) in enumerate(ring(6, r * 1.2)): k.tube([(x * 0.94, y * 0.94, 3.3), (x * 1.1, y * 1.1, 4.45)], [0.24, 0.32], SLAB, n=5); (k.horn(x * 0.72, y * 0.72, 4.5, 1.6, 0.12, 0.2) if i % 2 == 0 else None)
     if sign: k.hidesign(r * 0.98, -r * 1.35, sign, -14, 0.85)
     return k
+def boulderhall(k, r, n, z=2.1, h=2.7, gap=24):
+    """The great round halls' lower half: a wall of smooth grey boulders taller than an orc, parted at the front, and a daub storey
+    leaning out over them between studded timbers, lit through."""
+    k.cyl(r * 0.8, r * 0.8, z + 0.3, (0, 0.25, 0), n=16, paint=VOID); m = max(9, round(r * 2.9))
+    for i in range(m):
+        a = -90 + 360 * (i + 0.5) / m; off = abs((a + 90 + 180) % 360 - 180); c, q = math.cos(math.radians(a)), math.sin(math.radians(a))
+        if off < gap: continue
+        k.rock(1.12 * k.r.uniform(0.95, 1.1), (c * r * 0.86, q * r * 0.86, 0), scale=(1.05, 1.05, 1.25), paint=BOULDER, rough=0.1, sink=0.1, sub=2); k.rock(0.95 * k.r.uniform(0.95, 1.1), (c * r * 0.88, q * r * 0.88, 1.15), scale=(1.15, 1.1, 0.95), paint=BOULDER, rough=0.1, sink=0.1, sub=2)
+    k.box((r * 0.75, 0.3, 0.75), (0, -r * 0.72, 1.25), paint=LAMP); k.storey(n, r * 0.94, r * 1.12, z, z + h, over=0.15, post=0.27); k.fur(n, r * 1.15, z + h + 0.05)
+    for (x, y), (u, v) in zip(ring(n, r * 0.97), ring(n, r * 1.17)): a = math.degrees(math.atan2(y, x)) + 90; [k.stud(x + (u - x) * t, y + (v - y) * t, z + h * t, 0.17, a) for t in (0.2, 0.5, 0.8)]
 def inn():
-    k = Orc('lm_org_inn', 420); r = 4.0; k.boulders(r * 0.88, 17, 0.85, 22); k.storey(8, r * 0.86, r * 1.02, 0.6, 3.3); k.fur(8, r * 1.05, 3.35); k.slabdoor(-r * 0.84, 1.7, 2.0); k.tiled(8, r * 1.26, 3.2, r * 0.76, 4.2, 3)
-    k.storey(8, r * 0.7, r * 0.84, 4.1, 5.9, DAUB_D, brace=False); k.lamps(8, r * 0.78, 4.75, w=1.1, h=0.55); k.fur(8, r * 0.87, 5.95); k.tiled(8, r * 1.1, 5.8, r * 0.2, 7.6, 4); k.cap(0, 0, 7.5, 0.45); k.lamps(8, r * 0.95, 1.9, w=0.9, sides=(1, 2, 6, 7))
-    for i, (x, y) in enumerate(ring(8, r * 1.28)): k.horn(x, y, 3.2, 1.7, 0.4, 0.2) if i % 2 == 0 else k.cap(x, y, 3.18, 0.28)
+    k = Orc('lm_org_inn', 420); r = 4.0; boulderhall(k, r, 8); k.tiled(8, r * 1.24, 4.7, r * 0.62, 5.5, 3, size=1.15)
+    k.storey(8, r * 0.56, r * 0.68, 5.35, 6.7, DAUB_D, brace=False, over=0.0); k.lamps(8, r * 0.63, 5.8, w=0.95, h=0.5); k.tiled(8, r * 0.82, 6.6, r * 0.14, 7.5, 3, size=1.1); k.cap(0, 0, 7.4, 0.42)
+    for i, (x, y) in enumerate(ring(8, r * 1.2)): k.box((0.62, 0.62, 0.5), (x, y, 4.5), rot=(0, 0, math.degrees(math.atan2(y, x))), paint=CAPWOOD); (k.horn(x * 0.72, y * 0.72, 5.1, 1.7, 0.15, 0.22) if i % 2 == 0 else None)
     k.hidesign(3.5, -4.9, P('#c88a30', '#dca040'), -12); k.lantern(-3.2, -4.9); [k.cyl(0.36, 0.36, 0.85, (x, y, 0), n=9, paint=BEAM_L) for x, y in ((-2.1, -4.5), (-1.7, -5.1))]; return k
 def auction():
-    """The auction house: a drum of great boulders open at the front, a daub storey bellying out over them, a wide roof."""
-    k = Orc('lm_org_auction', 421); r = 3.7; k.boulders(r * 0.9, 13, 1.3, 30, h=1.05); k.cyl(r * 0.78, r * 0.78, 2.3, (0, 0.4, 0), n=16, paint=VOID); k.storey(10, r * 1.0, r * 1.18, 2.0, 4.0); k.fur(10, r * 1.2, 4.05); k.tiled(10, r * 1.46, 3.9, r * 0.5, 5.3, 4)
-    k.tiled(10, r * 0.62, 5.2, r * 0.1, 6.0, 2); k.cap(0, 0, 5.95, 0.4); k.lamps(10, r * 1.08, 2.7, w=0.9, sides=(2, 8))
-    for i, (x, y) in enumerate(ring(10, r * 1.48)): k.horn(x, y, 3.9, 1.5, 0.35, 0.19) if i % 2 == 0 else k.cap(x, y, 3.88, 0.26)
+    """The auction house: the bank's kind, wider and lower, its front open between the boulders."""
+    k = Orc('lm_org_auction', 421); r = 4.1; boulderhall(k, r, 10, 2.0, 2.4, 28); k.tiled(10, r * 1.24, 4.3, r * 0.5, 5.2, 4, size=1.15)
+    k.tiled(10, r * 0.6, 5.15, r * 0.1, 5.75, 2); k.cap(0, 0, 5.7, 0.4); r = 3.7
+    for i, (x, y) in enumerate(ring(10, 4.95)): k.box((0.6, 0.6, 0.5), (x, y, 4.1), rot=(0, 0, math.degrees(math.atan2(y, x))), paint=CAPWOOD); (k.horn(x * 0.7, y * 0.7, 4.7, 1.5, 0.15, 0.2) if i % 2 == 0 else None)
     k.box((2.6, 0.7, 0.95), (0, -r * 0.92, 0), paint=BEAM_L); k.box((2.8, 0.9, 0.12), (0, -r * 0.92, 0.95), paint=HIDE); [k.box((0.5, 0.5, 0.45), (x, -r * 0.92 - 0.02, 1.07), rot=(0, 0, 14 * x), paint=p) for x, p in ((-0.8, HIDE_D), (0.75, RED))]; k.ball(0.22, (0, -r * 0.95, 1.25), paint=GOLD, sub=2)
     for s, c in ((-1, RED), (1, P('#c88a30', '#dca040'))): k.hidesign(s * 3.0, -5.3, c, s * -14)
     [k.box((0.8, 0.8, 0.7), (x, y, 0), rot=(0, 0, a), paint=BEAM_L) for x, y, a in ((-1.9, -4.9, 10), (1.8, -4.7, -20), (1.7, -5.5, 30))]; return k
@@ -171,16 +184,30 @@ def brave():
     k.tiled(8, 5.6, 5.9, 3.0, 7.0, 3, at=(0, 0.6), sy=0.72); k.storey(8, 2.7, 3.1, 6.7, 8.5, DAUB, at=(0, 0.6), sy=0.8, brace=False); k.lamps(8, 2.9, 7.2, at=(0, 0.6), w=1.0, h=0.55, sy=0.8, paint=EMBER); k.tiled(8, 4.1, 8.4, 0.8, 9.9, 3, at=(0, 0.6), sy=0.8)
     for x, y in ring(8, 4.1, sy=0.8): k.horn(x, y + 0.6, 8.4, 1.7, 0.35, 0.2)
     k.skull(0, -3.2, 5.3, 0.62); return k
+HUNTRED = P('#64170f', '#7a2217', 0.75, 0.28, var='#52110b'); HIDEBLACK = P('#1e1a1c', '#2a2426')
 def hunters():
-    """The Hunter's Hall: a low open lodge on stone posts under a wide roof run out in spiked timbers, hides stretched over it, chained down."""
-    k = Orc('lm_org_hunters', 441); k.loft(8, [(4.6, 0), (4.4, 0.3)], SLAB); k.loft(8, [(3.3, 0.3), (3.3, 2.9)], VOID)
-    for i, (x, y) in enumerate(ring(8, 3.9)): k.cyl(0.62, 0.5, 2.7, (x, y, 0.2), n=7, paint=SLAB, jitter=0.1); k.stud(x * 1.13, y * 1.13, 1.6, 0.18, math.degrees(math.atan2(y, x)) + 90)
-    k.fur(8, 4.6, 3.1); k.tiled(8, 5.6, 2.8, 1.4, 4.5, 4)
-    for i, (x, y) in enumerate(ring(8, 5.4)): k.tube([(x * 0.6, y * 0.6, 3.6), (x, y, 2.95), (x * 1.22, y * 1.22, 2.75)], [0.24, 0.24, 0.2], BEAM, n=6); k.cyl(0.24, 0.0, 0.7, (x * 1.22, y * 1.22, 2.75), rot=(0, 78, math.degrees(math.atan2(y, x))), n=6, paint=STEEL)
-    for x, w, h, y in ((-2.1, 1.7, 2.2, -0.6), (0, 2.4, 3.0, -1.0), (2.1, 1.7, 2.2, -0.6)):
-        for s in (-1, 1): k.tube([(x + s * w / 2, y + 0.2, 3.4), (x + s * w / 2 * 1.08, y, 4.3 + h)], [0.16, 0.13], BEAM, n=5); k.cyl(0.18, 0.0, 0.5, (x + s * w / 2 * 1.08, y, 4.3 + h), n=5, paint=TUSK)
-        k.prism([(x - w / 2, 4.1 + h), (x + w / 2, 4.1 + h), (x + w / 2 * 0.92, 4.5), (x, 4.1), (x - w / 2 * 0.92, 4.5)], y - 0.08, y, RED); k.ball(0.4 * w / 2, (x, y - 0.1, 4.4 + h * 0.52), scale=(1, 0.12, 1.2), paint=VOID, sub=1)
-    k.slabdoor(-3.95, 1.8, 2.0); [k.tube([(s * 3.0, -4.9, 0.02), (s * 3.0, -4.9, 1.9)], 0.09, BEAM_L, n=5) for s in (-1, 1)]
+    """The Hunter's Hall: open all round between fat studded stone pillars, a low roof of dark red hides laced over beams that run out
+    into great steel arrowheads, and over it tall steel-tipped posts, black-marked red hides hung between them, chained down."""
+    k = Orc('lm_org_hunters', 441); k.loft(8, [(4.7, 0), (4.5, 0.2)], P('#6a4a38', '#7c5844', 0.85, 0.25, var='#5a3e30')); k.loft(8, [(2.6, 0.2), (2.6, 2.9)], VOID); PIL = P('#6a5a54', '#82706a', 0.72, 0.3, var='#5a4c48')
+    for x, y in ring(8, 3.9):
+        k.cyl(0.85, 0.62, 2.9, (x, y, 0.1), n=8, paint=PIL, rings=3, jitter=0.12); a = math.degrees(math.atan2(y, x)) + 90; q = math.hypot(x, y); [k.stud(x * (q + 0.72 - 0.1 * i) / q, y * (q + 0.72 - 0.1 * i) / q, 0.8 + 0.75 * i, 0.2, a) for i in range(3)]
+    R = lambda r: ring(8, r); lo, mid, hi = R(5.3), R(3.6), R(1.7); v = [(x, y, 3.0) for x, y in lo] + [(x, y, 3.75) for x, y in mid] + [(x, y, 4.35) for x, y in hi]; f = [[l * 8 + i, l * 8 + (i + 1) % 8, l * 8 + 8 + (i + 1) % 8, l * 8 + 8 + i] for l in range(2) for i in range(8)] + [list(range(16, 24))]
+    k.mesh(v, f, HUNTRED); k.mesh([(x, y, z - 0.08) for x, y, z in v], [q[::-1] for q in f], BEAM)
+    for i in range(8):
+        a, b = lo[i], lo[(i + 1) % 8]; c, d = mid[i], mid[(i + 1) % 8]; e, g = hi[i], hi[(i + 1) % 8]; pt = lambda p, q, t, z: (*mix(p, q, t), z + 0.04)
+        k.beam((*a, 3.0), (*b, 3.0), 0.24, BEAM); [k.stud(*mix(a, b, t), 3.0, 0.15, -90 + 45 * (i + 1) + 90) for t in (0.3, 0.7)]
+        k.tube([pt(c, d, 0, 3.75), pt(c, d, 0.3, 3.66), pt(c, d, 0.65, 3.84), pt(c, d, 1, 3.75)], 0.05, HIDEBLACK, n=4); k.tube([pt(a, b, 0.5, 3.05), pt(c, d, 0.42, 3.72)], 0.05, HIDEBLACK, n=4); k.tube([pt(c, d, 0.6, 3.78), pt(e, g, 0.5, 4.35)], 0.05, HIDEBLACK, n=4)
+        x, y = a; k.tube([(x * 0.32, y * 0.32, 4.5), (x * 0.68, y * 0.68, 3.95), (x * 1.08, y * 1.08, 3.12)], [0.2, 0.24, 0.26], BEAM, n=6)
+        if i % 2 == 0: m = k.mark(); k.cyl(0.48, 0.0, 1.5, (0, 0, 0), n=4, paint=STEEL); k.cyl(0.5, 0.42, 0.3, (0, 0, -0.28), n=6, paint=IRON); k.group(m, rot=(0, 104, math.degrees(math.atan2(y, x)))); k.group(m, loc=(x * 1.1, y * 1.1, 3.1))
+    posts = [(-3.3, 0.5, 6.2), (-1.35, -1.6, 7.6), (1.35, -1.6, 7.6), (3.3, 0.5, 6.2)]
+    for x, y, h in posts: k.tube([(x, y, 3.4), (x, y, h)], [0.26, 0.2], P('#5c5250', '#756a66', 0.7, 0.3), n=6); k.cyl(0.22, 0.0, 1.0, (x, y, h), n=6, paint=STEEL)
+    for (x0, y0, h0), (x1, y1, h1) in zip(posts, posts[1:]):
+        n = 6; w = [(*mix((x0, y0), (x1, y1), 0.04 + 0.92 * t / n), (h0 + (h1 - h0) * t / n) * (1 - u) + 4.15 * u - 0.42 * math.sin(t / n * math.pi) * (1 - u) - (0.18 * (t % 2) if u == 1 else 0)) for u in (0, 0.5, 1) for t in range(n + 1)]; g = [[l * 7 + t, l * 7 + 7 + t, l * 7 + 8 + t, l * 7 + 1 + t] for l in range(2) for t in range(n)]
+        k.mesh(w, g, HUNTRED); k.mesh([(x, y + 0.05, z) for x, y, z in w], [q[::-1] for q in g], HUNTRED); m = k.mark(); s = 0.85
+        [k.tube([(q * 0.12, 0, -0.75), (q * 0.14, 0, -0.1), (q * 0.55, 0, 0.12), (q * 0.6, 0, 0.55), (q * 0.22, 0, 0.8), (0, 0, 0.72)], 0.1, HIDEBLACK, n=4) for q in (-1, 1)]; [k.cyl(0.12, 0.0, 0.4, (q * 0.55, 0, 0.6), rot=(0, q * 40, 0), n=4, paint=HIDEBLACK) for q in (-1, 1)]; k.ball(0.16, (0, 0, 0.35), scale=(1, 0.4, 1), paint=HIDEBLACK, sub=1)
+        k.group(m, scale=s, rot=(0, 0, math.degrees(math.atan2(y1 - y0, x1 - x0)))); k.group(m, loc=((x0 + x1) / 2, (y0 + y1) / 2 - 0.12, (h0 + h1) / 2 * 0.52 + 2.0))
+    for (x, y, h), e in zip((posts[0], posts[1], posts[2], posts[3]), (R(5.3)[6], R(5.3)[7], R(5.3)[0], R(5.3)[1])): [k.ball(0.11, (x + (e[0] - x) * t / 12, y + (e[1] - y) * t / 12, h - 0.3 + (3.2 - h) * t / 12 - 0.5 * math.sin(t / 12 * math.pi)), scale=(1.2, 0.7, 1), paint=IRON, sub=1) for t in range(13)]
+    k.prism([(-1.0, 0.2), (1.0, 0.2), (0.9, 2.6), (-0.9, 2.6)], -2.5, -2.38, VOID)
     for s in (-1, 1): k.cyl(0.62, 0.62, 0.2, (s * 4.0, -4.7, 1.15), rot=(80, 0, 0), n=12, paint=HIDE_L); k.cyl(0.38, 0.38, 0.22, (s * 4.0, -4.72, 1.15), rot=(80, 0, 0), n=12, paint=RED); k.cyl(0.15, 0.15, 0.24, (s * 4.0, -4.74, 1.15), rot=(80, 0, 0), n=8, paint=GOLD); k.beam((s * 4.0 - 0.5, -4.4, 0), (s * 4.0, -4.6, 1.5), 0.06); k.beam((s * 4.0 + 0.5, -4.4, 0), (s * 4.0, -4.6, 1.5), 0.06)
     return k
 
@@ -262,16 +289,24 @@ def pool():
 
 # ---- the Cleft of Shadow ----
 def den(name, seed, enclave=False):
-    """A den's mouth in the Cleft: dark cloth over crossed posts between giant banded tusks, a stone arch lit violet, braziers of cold fire."""
-    k = Orc(name, seed); ST = P('#4c4454', '#645a6e', 0.72, 0.3, var='#3e3848'); DT = Paint('#8c7c94', top='#b8a8c0', dark=0.6, blotch=0.25); CL = P('#3a2c4c', '#4e3c62', 0.8, 0.25, var='#2e2440')
-    [k.rock(q, (x, 1.5, 0), scale=(1, 0.8, h2), paint=ST, rough=0.25, sink=0.05, sub=2) for x, q, h2 in ((-2.3, 1.7, 1.5), (0, 2.1, 1.5), (2.4, 1.6, 1.4))]; w, h = 1.25, 2.3; o = [(-w, 0), (w, 0), (w, h * 0.6), (w * 0.7, h * 0.87), (0, h), (-w * 0.7, h * 0.87), (-w, h * 0.6)]; k.prism(o, -0.35, 0.3, VIOLET if enclave else VOID); k.prism([(a * 0.8, b * 0.86) for a, b in o], -0.42, 0.2, VOID); k.prism([(a * 0.35, b * 0.3) for a, b in o], -0.46, 0.2, VIOLET)
-    k.tube([(a * 1.18, -0.3, b * 1.1) for a, b in [o[1], o[2], o[3], o[4], o[5], o[6], o[0]]], 0.34, ST, n=6)
+    """A den's gate in the Cleft of Shadow: a steep tower of dark hide between four leaning pillars, each ending in a tusk, an arch at its
+    foot lit violet, and before it a ragged hide slung between two great timbers. `enclave` (the warlocks'): taller, more tusks,
+    a beast's skull, crystals and cold fire; the rogues': shorter, a rack of blades."""
+    k = Orc(name, seed); PIL = Paint('#8c8494', top='#b0a6b6', dark=0.62, blotch=0.25); CL = P('#4a4258', '#62586e', 0.8, 0.25, var='#3c354a'); DK = P('#2c2440', '#3c3254', 0.8, 0.3, var='#221b34'); TK = Paint('#b0a4b4', top='#d6cad6', dark=0.62, blotch=0.2); WB = P('#54305c', '#6a4074'); H = 6.2 if enclave else 4.9
+    k.prism([(-1.95, 0), (1.95, 0), (1.15, H), (-1.15, H)], -0.5, 1.9, DK)
+    w, h = 1.3, 2.5; o = [(-w, 0), (w, 0), (w, h * 0.55), (w * 0.72, h * 0.86), (0, h), (-w * 0.72, h * 0.86), (-w, h * 0.55)]; k.prism(o, -0.56, 0.3, VIOLET); k.prism([(a * 0.82, b * 0.84) for a, b in o], -0.62, 0.2, VOID); k.prism([(a * 0.6, b * 0.3) for a, b in o], -0.66, 0.2, VIOLET)
+    k.tube([(a * 1.13, -0.62, b * 1.07) for a, b in [o[1], o[2], o[3], o[4], o[5], o[6], o[0]]], 0.2, BEAM, n=6); [k.beam((-1.6 + 0.2 * j, -0.7, z), (1.6 - 0.2 * j, -0.7, z), 0.14, BEAM) for j, z in enumerate((3.1, H - 0.2))]
     for s in (-1, 1):
-        k.tube([(s * 3.2, -1.3, 0), (s * 3.5, -1.6, 2.2), (s * 3.0, -1.5, 4.4), (s * 1.7, -1.2, 6.0)], [0.5, 0.46, 0.32, 0.03], DT, n=8); [k.cyl(0.55 - 0.05 * i, 0.54 - 0.05 * i, 0.22, (s * (3.22 + 0.12 * i), -1.32 - 0.12 * i, 0.4 + 0.9 * i), n=8, paint=P('#54305c', '#6a4074')) for i in range(2)]
-        k.cyl(0.2, 0.2, 3.4, (s * 2.1, -2.2, 0), n=6, paint=BEAM); k.horn(s * 2.1, -2.2, 3.3, 1.0, 0.3, 0.17, a=0 if s > 0 else math.pi, band=False); k.cyl(0.14, 0.32, 1.1, (s * 1.5, -2.9, 0), n=6, paint=IRON); k.cyl(0.32, 0.0, 0.75, (s * 1.5, -2.9, 1.1), n=6, paint=VIOLET); k.cyl(0.17, 0.0, 0.45, (s * 1.5, -3.0, 1.1), n=5, paint=VIOLET_L)
-    n = 8; v = [(-2.7 + 5.4 * i / n, y, zz - 0.45 * (1 - (2 * i / n - 1) ** 2) - (0.3 * (i % 2) if j == 2 else 0)) for j, (y, zz) in enumerate(((0.4, 3.75), (-2.3, 3.45), (-2.65, 2.8))) for i in range(n + 1)]; f = [[j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i] for j in range(2) for i in range(n)]; k.mesh(v, f, CL); k.mesh([(a, b, c - 0.05) for a, b, c in v], [q[::-1] for q in f], CL)
-    if enclave: k.tusk(-0.9, -0.2, 5.0, (0.7, 0), 0.26, 0); k.tusk(0.9, -0.2, 5.0, (-0.7, 0), 0.26, 0); k.skull(0, -2.55, 2.7, 0.42); [k.cyl(0.24 * q, 0.0, 1.1 * q, (x, -2.4, 0), rot=(0, a, 0), n=5, paint=VIOLET) for x, q, a in ((-2.9, 1.0, -14), (-3.3, 0.7, 18), (3.0, 0.8, 12))]
-    else: k.box((1.0, 0.6, 0.7), (2.7, -2.7, 0), rot=(0, 0, 20), paint=BEAM); k.beam((-3.0, -2.6, 0), (-2.8, -2.2, 1.6), 0.06); k.prism([(-3.3, 0.6), (-2.6, 0.6), (-2.6, 1.5), (-3.3, 1.5)], -2.55, -2.45, CL); [k.prism([(x, 0.7), (x + 0.08, 0.75), (x + 0.04, 1.4)], -2.62, -2.55, STEEL) for x in (-3.15, -2.9)]
+        for y, q in ((-0.5, 1.0), (1.9, 0.92)):
+            top = (s * 1.35, y * 0.8, H + 0.1); k.tube([(s * 2.35, y, 0), (s * 1.9, y * 0.92, H * 0.5), top], [0.72 * q, 0.6 * q, 0.46 * q], PIL, n=8); [k.cyl(0.66 * q - 0.05 * i, 0.64 * q - 0.05 * i, 0.16, (s * (2.02 - 0.12 * i), y * 0.93, H * 0.36 + 0.42 * i), n=8, paint=WB) for i in range(3)]
+            k.tube([top, (s * 1.5, y * 0.8, H + 1.1), (s * 1.35, y * 0.7, H + 2.0), (s * 0.95, y * 0.6, H + (3.1 if enclave else 2.9) * q)], [0.42 * q, 0.36 * q, 0.22 * q, 0.02], TK, n=7)
+        k.tube([(s * 3.0, -2.7, 0), (s * 2.75, -2.5, 3.9)], [0.25, 0.2], BEAM_L, n=6); k.skull(s * 2.8, -2.8, 2.7, 0.2); [k.cyl(0.16, 0.16, 0.3, (s * 1.7, -2.72, z), n=6, paint=p) for z, p in ((3.0, RED), (2.75, FUR))]
+        if enclave or s > 0: k.cyl(0.14, 0.32, 1.1, (s * 2.0, -3.1, 0), n=6, paint=IRON); k.cyl(0.32, 0.0, 0.75, (s * 2.0, -3.1, 1.1), n=6, paint=VIOLET); k.cyl(0.17, 0.0, 0.45, (s * 2.0, -3.2, 1.1), n=5, paint=VIOLET_L)
+    n = 10; sag = lambda i: 0.75 * (1 - (2 * i / n - 1) ** 2); v = [(-2.95 + 5.9 * i / n, y, z - sag(i) - (0.35 * (i % 2) if j == 2 else 0)) for j, (y, z) in enumerate(((-0.6, 3.9), (-2.5, 4.05), (-2.72, 3.25))) for i in range(n + 1)]; f = [[j * (n + 1) + i + 1, j * (n + 1) + i, (j + 1) * (n + 1) + i, (j + 1) * (n + 1) + i + 1] for j in range(2) for i in range(n)]; k.mesh(v, f, CL); k.mesh([(a, b + 0.04, c - 0.05) for a, b, c in v], [q[::-1] for q in f], CL)
+    if enclave:
+        k.tube([(3.4, 0.6, 0), (3.75, 0.5, 2.0), (3.5, 0.5, 3.8), (2.9, 0.4, 5.2)], [0.5, 0.46, 0.3, 0.02], TK, n=8); k.cyl(0.54, 0.52, 0.2, (3.6, 0.55, 1.0), n=8, paint=WB); k.skull(-3.5, -0.9, 0.1, 0.95); [k.cyl(0.24 * q, 0.0, 1.1 * q, (x, -2.6, 0), rot=(0, a, 0), n=5, paint=VIOLET) for x, q, a in ((3.6, 1.0, 14), (4.0, 0.7, -18), (3.4, 0.6, -12))]
+    else:
+        k.box((1.0, 0.6, 0.7), (3.4, -1.4, 0), rot=(0, 0, 20), paint=BEAM); k.beam((-3.7, -1.5, 0), (-3.7, -1.5, 1.5), 0.07); k.beam((-2.7, -1.5, 0), (-2.7, -1.5, 1.5), 0.07); k.beam((-3.8, -1.5, 1.2), (-2.6, -1.5, 1.2), 0.07); [k.prism([(x, 0.35), (x + 0.1, 0.45), (x + 0.05, 1.4)], -1.66, -1.58, STEEL) for x in (-3.5, -3.25, -3.0)]
     return k
 def chasm():
     """Ragefire's way down: a rent in the rock, the fire far below lighting its lips, chained off with tusks."""
@@ -299,8 +334,14 @@ def gate():
         for q in (-1, 1): k.prism([(X - 0.7, 4.9), (X + 0.7, 4.9), (X + 0.7, 2.0), (X, 1.5), (X - 0.7, 2.0)], q * 1.78 - 0.05, q * 1.78 + 0.05, RED); k.ball(0.42, (X, q * 1.84, 3.5), scale=(1, 0.12, 1.3), paint=VOID, sub=1)
     return k
 def watch():
-    """A stone watch hut, tusked: OR_Valley_of_Spirits_2."""
-    k = Orc('lm_org_watch', 481); k.st = PALEROCK; k.loft(4, [(1.9, 0), (1.55, 0.5), (1.6, 2.4), (1.95, 3.2)], P('#7e786e', '#989184', 0.75, 0.3, var='#6a645c')); [k.loft(4, [(1.72, z), (1.72, z + 0.18)], SLAB) for z in (1.0, 2.2)]; k.lamps(4, 1.8, 2.5, w=0.9, h=0.4); k.fur(4, 2.05, 3.25); k.tiled(4, 2.75, 3.1, 0.4, 4.1, 3, size=0.7); [k.horn(x, y, 3.15, 1.5, 0.35, 0.2) for x, y in ring(4, 2.6)]; k.cap(0, 0, 4.0, 0.3); return k
+    """A stone watch-house: a tall square tower of bulging pale blocks on a cobbled foot, a slit in each face, a lit row under the eaves,
+    a low red roof and four tusks bound upright on it: OR_Valley_of_Spirits_2."""
+    k = Orc('lm_org_watch', 481); WALL = P('#7a7c80', '#94969a', 0.7, 0.3, var='#696b70'); R2 = math.sqrt(2)
+    k.loft(4, [(1.75 * R2, 0), (1.55 * R2, 0.45)], BOULDER); k.loft(4, [(1.35 * R2, 0.4), (1.45 * R2, 1.1), (1.34 * R2, 1.8), (1.44 * R2, 2.5), (1.33 * R2, 3.2), (1.42 * R2, 3.9), (1.5 * R2, 4.7)], WALL)
+    k.lamps(4, 1.52 * R2, 4.0, w=1.35, h=0.42); [k.group(m, rot=(0, 0, 90 * i)) for i in range(4) for m in [k.mark()] if not (k.box((0.4, 0.12, 0.62), (0.1, -1.46, 2.3), paint=BEAM), k.box((0.26, 0.14, 0.46), (0.1, -1.48, 2.38), paint=LAMP), k.tube([(-1.35, -1.35, 3.4), (-1.7, -1.7, 3.5)], 0.17, BEAM_L, n=6), k.cap(-1.75, -1.75, 3.42, 0.2))[0]]
+    k.fur(4, 1.62 * R2, 4.85, h=0.25); k.tiled(4, 2.05 * R2, 4.7, 0.3, 5.6, 4, size=1.1)
+    for x, y in ring(4, 1.25 * R2): k.tube([(x, y, 4.9), (x * 1.08, y * 1.08, 5.9), (x * 0.92, y * 0.92, 6.9)], [0.3, 0.23, 0.02], TUSK, n=7); k.cyl(0.33, 0.29, 0.4, (x, y, 5.0), n=7, paint=LASH)
+    return k
 def lantern():
     k = Orc('lm_org_lantern', 482); k.lantern(0, 0, 2.3); return k
 def coldlamp():

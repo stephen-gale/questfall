@@ -3,6 +3,7 @@
 // repainted in the zone's own colours (`SETTLE_PAINT`, drawn over the pack's palette in src/ui/world.ts), the buildings a
 // place of its kind would have, and what stands about between them, taken from the zone's own scenery.
 
+import { PACT_KITS, SHARED_KITS, type Kit } from './pactTowns';
 import type { Faction } from './sides';
 
 /** Colours for a style's roofs (and awnings), plaster, stone and timber: the pack's own where left out. */
@@ -57,8 +58,7 @@ const DRESS: Record<SettleStyle, Bit[]> = {
 
 /** A zone's settlement: its style, its banners' colour, the big building it's sure to have, how many hide tents stand
  *  among its houses, and whether its wall (WALLED, town.ts) is a palisade of stakes. */
-export interface Settle { style: SettleStyle; banner: 'blue' | 'red' | 'green' | 'yellow'; big?: 'church' | 'lumbermill' | 'windmill' | 'blacksmith'; tents?: number; stakes?: boolean; /** Whose huts stand for its houses (Orgrimar's: orgrimar.ts), where it isn't built of the pack's. */ huts?: Huts }
-export type Huts = 'orc' | 'tauren' | 'troll'
+export interface Settle { style: SettleStyle; banner: 'blue' | 'red' | 'green' | 'yellow'; big?: 'church' | 'lumbermill' | 'windmill' | 'blacksmith'; tents?: number; stakes?: boolean; /** The Blood Pact's own buildings, where it's a town of theirs (pactTowns.ts), in place of the pack's houses. */ kit?: Kit }
 const s = (style: SettleStyle, banner: Settle['banner'], big?: Settle['big'], tents = 0, stakes = false): Settle => ({ style, banner, big, tents, stakes });
 /** Each settlement after its WoW town (a dungeon's camp after the country round its way in). */
 export const SETTLES: Record<string, Settle> = {
@@ -91,24 +91,21 @@ export const SETTLES: Record<string, Settle> = {
   sunkentemple: s('marsh', 'green'), blackrockdepths: s('ember', 'yellow'), lowerblackrock: s('ember', 'red'), upperblackrock: s('ember', 'blue'), diremauleast: s('wood', 'green'), diremaulwest: s('wood', 'blue'), diremaulnorth: s('wood', 'yellow'),
   crypt: s('blight', 'green'), stratholmeliving: s('blight', 'red'), stratholmedead: s('blight', 'yellow'),
 };
-/** Which zones' towns are huts, for everyone: WoW's orcs' and tauren's (the Deathless live in the old human houses, as WoW's do). */
-const HUTS: Record<string, Huts> = { badlands: 'orc', swamp: 'orc', durotar: 'orc', barrens: 'orc', canyons: 'orc', mulgore: 'tauren', thousandneedles: 'tauren', forest: 'tauren' };
-for (const [k, huts] of Object.entries(HUTS)) SETTLES[k].huts = huts;
-/** The Blood Pact's own towns (maps/pact.ts): in the style of the country round them, its scouts' camps mostly tents. */
-const hut = (style: SettleStyle, huts: Huts = 'orc', tents = 1, stakes = false): Settle => ({ ...s(style, 'red', 'blacksmith', tents, stakes), huts });
-const scouts = (style: SettleStyle, stakes = false): Settle => ({ ...s(style, 'red', 'blacksmith', 4, stakes), huts: 'orc' });
-const PACT_SETTLES: Record<string, Settle> = {
-  hillsbrad: s('gloom', 'green', 'church'), plague: s('blight', 'green', 'church'), howlingfjord: s('gloom', 'green', 'windmill'),
-  arathi: hut('clay', 'orc', 1, true), alterac: hut('snowy'), hinterlands: hut('palm', 'troll', 2), peaks: hut('ember', 'orc', 2), moonwood: hut('wood', 'orc', 1, true), desolace: hut('palm', 'tauren', 2), dustwallow: hut('marsh', 'orc', 1, true), cove: hut('clay', 'orc', 2), felwood: hut('jade'), jungle: hut('palm', 'orc', 1, true),
-  borean: hut('snowy', 'orc', 0, true), dragonblight: hut('snowy', 'orc', 1, true), grizzly: hut('wood', 'orc', 1, true), wintergrasp: hut('snowy', 'orc', 2, true),
-  hellfire: hut('ember', 'orc', 0, true), zangarmarsh: hut('marsh', 'troll', 2), terokkar: hut('wood', 'orc', 1, true), nagrand: hut('hide', 'orc', 1), bladesedge: hut('clay', 'orc', 1, true), shadowmoon: hut('ember', 'orc', 1, true),
-  plains: scouts('farm'), westfall: scouts('straw'), redridge: scouts('lake'), haunted: scouts('gloom'), dunmorogh: scouts('snowy'), lochmodan: scouts('highland'), wetlands: scouts('marsh', true), teldrassil: scouts('elven'), darkshore: scouts('elven'), deadwind: scouts('gloom'), blastedlands: scouts('ember', true),
+for (const [k, kit] of Object.entries(SHARED_KITS)) SETTLES[k].kit = kit;
+/** The Blood Pact's own towns (maps/pact.ts), dressed in the style of the country round them. */
+const PACT_STYLE: Record<string, SettleStyle> = {
+  hillsbrad: 'gloom', plague: 'blight', howlingfjord: 'gloom', arathi: 'clay', alterac: 'snowy', hinterlands: 'palm', peaks: 'ember', moonwood: 'wood', desolace: 'palm',
+  dustwallow: 'marsh', cove: 'clay', felwood: 'jade', jungle: 'palm', borean: 'snowy', dragonblight: 'snowy', grizzly: 'wood', wintergrasp: 'snowy', hellfire: 'ember',
+  zangarmarsh: 'marsh', terokkar: 'wood', nagrand: 'hide', bladesedge: 'clay', shadowmoon: 'ember', plains: 'farm', westfall: 'straw', redridge: 'lake', haunted: 'gloom',
+  dunmorogh: 'snowy', lochmodan: 'highland', wetlands: 'marsh', teldrassil: 'elven', darkshore: 'elven', deadwind: 'gloom', blastedlands: 'ember',
 };
 /** The Commonwealth's camps in the Blood Pact's zones (CAMPS, maps/pact.ts). */
 const CAMP_SETTLES: Record<string, Settle> = {
   durotar: s('harbour', 'blue', 'blacksmith', 1, true), barrens: s('harbour', 'blue', 'church', 1, true), mulgore: s('highland', 'blue', 'blacksmith', 3), canyons: s('elven', 'blue', 'lumbermill'), badlands: s('clay', 'blue', 'blacksmith', 4), swamp: s('marsh', 'blue', 'lumbermill', 4),
   silverpine: s('lake', 'blue', 'church'), tirisfal: s('gloom', 'blue', 'blacksmith', 4), thousandneedles: s('elven', 'green', 'church'), forest: s('elven', 'blue', 'church', 0, true),
 };
+const DEATHLESS = new Set(['hillsbrad', 'plague', 'howlingfjord']);
+const PACT_SETTLES: Record<string, Settle> = Object.fromEntries(Object.entries(PACT_STYLE).map(([k, style]) => [k, { ...s(style, DEATHLESS.has(k) ? 'green' : 'red'), kit: PACT_KITS[k] }]));
 /** A zone's settlement, as a side finds it. */
 export const settleOf = (k: string, side: Faction): Settle | undefined => awayOf(k, side) ?? SETTLES[k];
 /** The same, only where a side's town isn't the zone's own. */

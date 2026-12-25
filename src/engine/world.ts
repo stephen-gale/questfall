@@ -8,7 +8,7 @@ import { rand } from './rng';
 import { VARIANTS, ROAD, SPREAD, type EnemyType } from './tuning';
 import type { Vec } from './types';
 import { mapFor } from './maps/pact';
-import { garrisonCamps, HOLD, type Garrisoned } from './garrison';
+import { garrisonCamps, HOLD, sideHeld, type Garrisoned } from './garrison';
 import { settleOf } from './settlements';
 import { flierOf, peoplesOf, type Beast } from './peoples';
 import { layOrgrimar } from './orgrimar';
@@ -550,7 +550,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   if (rival) {
     const t = rival, solid = t.pieces.filter(p => p.r > 0), spots: Vec[] = [];
     for (let x = -t.wide / 2 + 4; x <= t.wide / 2 - 4; x += 2) for (let z = -t.deep / 2 + 4; z <= t.deep / 2 - 4; z += 2) spots.push({ x: t.x + x, z: t.z + z });
-    hold(t.name, t, spots, HOLD.town, peoplesOf(kind, otherSide(side)).flatMap(([p, n]) => p === 'goblin' ? [] : [[p, n] as [Garrisoned, number]]), 2, p => solid.every(q => Math.hypot(q.x - p.x, q.z - p.z) > q.r + 1.6) && !nearYard(yard, p));
+    hold(t.name, t, spots, HOLD.town, peoplesOf(kind, otherSide(side)).flatMap(([p, n]) => p === 'goblin' || sideHeld(p) === side ? [] : [[p, n] as [Garrisoned, number]]), 2, p => solid.every(q => Math.hypot(q.x - p.x, q.z - p.z) > q.r + 1.6) && !nearYard(yard, p));
   }
   const wild = spread.filter(c => !c.held);
   for (const post of map.posts ?? []) {

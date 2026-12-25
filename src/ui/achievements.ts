@@ -5,7 +5,7 @@
 // Each reads its progress from the lifetime stats (src/ui/stats.ts) or the character, so what was counted before one came in
 // counts towards it. The lists of zones, dungeons, raids, bosses, rare elites and foes are made from the game's own data: a
 // new zone has its achievements by being there.
-import { GARRISON_TYPES } from '../engine/garrison';
+import { GARRISON, GARRISON_TYPES, isGarrison, sideHeld } from '../engine/garrison';
 import { isRival, RIVAL_TYPES } from '../engine/rivals';
 import { GUARDIANS, GUARDIAN_IDS, guardianIn, type GuardianId } from '../engine/guardians';
 import { EXALTED, REP_IDS, REP_MAX, pointsWith, repOf, standingWith, inWords, type RepId } from '../engine/reputation';
@@ -206,7 +206,8 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   counts('bosses', 'bosses', [[10, 'Boss Hunter'], [50, 'Boss Breaker'], [250, 'Boss Crusher', 25], [1000, 'No One Left to Rule', 50]], n => `Defeat ${num(n)} bosses`, p => p.stats.bossesSlain);
   add('bosses', 'nemesis', 'We Meet Again', 'Defeat the same boss 10 times', 10, p => Math.max(0, ...GUARDIAN_IDS.map(b => p.stats.kills[b] ?? 0)));
   // (A raid has several, each in his own room: MAPS[z].bosses.)
-  const bossesOf = (z: ZoneKind): EnemyType[] => mapOf(z)?.bosses?.map(b => b[0]) ?? [guardianIn(z)!].filter(Boolean);
+  // (Nor a zone's where his side has no quests: only its quest calls him out.)
+  const bossesOf = (z: ZoneKind): EnemyType[] => side && !questsFor(z, side) ? [] : mapOf(z)?.bosses?.map(b => b[0]) ?? [guardianIn(z)!].filter(Boolean);
   for (const r of REGIONS) { const raids = r.id === 'raids'; every('bosses', `bosses-in-${r.id}`, `Conqueror of ${r.of}`, `Defeat ${raids ? 'every' : 'the'} boss of every ${r.each}`, r.zones.flatMap(bossesOf), plain, slain, raids ? 100 : 25); }
   const bosses = IN_ORDER.flatMap(bossesOf);
   every('bosses', 'bosses-all', 'Bane of Bosses', 'Defeat every boss', bosses, plain, slain, 50);
@@ -237,7 +238,8 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   counts('slayer', 'kills', [[100, '100 Kills'], [1000, '1,000 Kills'], [5000, '5,000 Kills'], [10000, '10,000 Kills'], [50000, '50,000 Kills', 25], [100000, '100,000 Kills', 50]], n => `Defeat ${num(n)} enemies`, p => p.stats.enemiesDefeated);
   const families = FAMILIES.filter(f => f.types.some(t => FOES_MET.includes(t))).sort((a, b) => +!!THOUSANDS[b.id] - +!!THOUSANDS[a.id]); // (the big ones first)
   every('slayer', 'families-all', 'Enemy of Everyone', 'Defeat 100 of every family of foe', families, f => f.plural[0].toUpperCase() + f.plural.slice(1), (p, f) => kills(p, f.types) >= 100, 50);
-  every('slayer', 'bestiary', 'Bestiary', 'Defeat one of every kind of foe', FOES_MET, t => ENEMY_NAMES[t], (p, t) => !!p.stats.kills[t], 50);
+  every('slayer', 'bestiary', 'Bestiary', 'Defeat one of every kind of foe', FOES_MET.filter(t => !side || !isGarrison(t) || sideHeld(GARRISON[t].people) !== side), // (his own side's guards are no foes of his)
+    t => ENEMY_NAMES[t], (p, t) => !!p.stats.kills[t], 50);
   for (const f of families) {
     add('slayer', `family-${f.id}`, f.name, `Defeat 100 ${f.plural}`, 100, p => kills(p, f.types));
     if (THOUSANDS[f.id]) add('slayer', `thousand-${f.id}`, THOUSANDS[f.id], `Defeat 1,000 ${f.plural}`, 1000, p => kills(p, f.types), 25);
