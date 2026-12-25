@@ -4312,7 +4312,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Burru the Gorger | 1950 | 36 | 1.2 s | 60 | One of The Ruins of Ahn'Qirash's bosses: **Gathering Speed**, **Creeping Plague**, **Hatchlings**. Blows can't be interrupted |
 | Ayamisse the Hunter | 1850 | 34 | 1 s | 60 | One of The Ruins of Ahn'Qirash's bosses: **Stinger Spray**, **Poison Cloud**, **Larvae**. Blows can't be interrupted |
 | Ossirrian the Unscarred | 2700 | 41 | 1.35 s | 60 | The Ruins of Ahn'Qirash's guardian: **War Stomp**, **Curse of Tongues**, **Strength of Ossirrian**, **The Watchers Wake**. Blows can't be interrupted |
-| The Prophet Skerram | 1950 | 35 | 1.1 s | 60 | One of The Temple of Ahn'Qirash's bosses: **Arcane Explosion**, **Earth Shock**, **Split Images**. Blows can't be interrupted |
+| The Prophet Skerram | 1650 | 28 | 1.1 s | 60 | One of The Temple of Ahn'Qirash's bosses: **Arcane Explosion**, **Earth Shock**, **Split Images**. Blows can't be interrupted |
 | Lord Krii | 1750 | 34 | 1.1 s | 60 | One of The Temple of Ahn'Qirash's bosses: **Toxic Volley**, **Cleave**, **Toxic Vapours**. Blows can't be interrupted |
 | Princess Yauji | 1700 | 33 | 1.1 s | 60 | One of The Temple of Ahn'Qirash's bosses: **Fear**, **Great Heal**, **Yauji's Brood**. Blows can't be interrupted |
 | Vemme | 1850 | 37 | 1.15 s | 60 | One of The Temple of Ahn'Qirash's bosses: **Berserker Charge**, **Knockdown**, **Vengeance**. Blows can't be interrupted |

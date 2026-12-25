@@ -892,7 +892,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'enrage', name: 'Strength of Ossirrian', look: 'earth', below: 0.7, hit: 1.4 },
     { kind: 'call', name: 'The Watchers Wake', look: 'earth', at: [0.5], type: 'anubisath', n: 1 }] },
   // The Temple of Ahn'Qiraj's Prophet Skeram.
-  skeramm: { zone: 'ahntemple', room: true, name: 'The Prophet Skerram', base: 'mindslayer', escort: 'mindslayer', def: { hp: 1950, damage: 35, radius: 1.1, reach: 3, windup: 1.1, speed: 3.2, ranged: { shot: 'lightning', speed: 11, range: 6 } }, moves: [
+  skeramm: { zone: 'ahntemple', room: true, name: 'The Prophet Skerram', base: 'mindslayer', escort: 'mindslayer', def: { hp: 1650, damage: 28, radius: 1.1, reach: 3, windup: 1.1, speed: 3.2, ranged: { shot: 'lightning', speed: 11, range: 6 } }, moves: [
     { kind: 'nova', name: 'Arcane Explosion', look: 'storm', every: 8, time: 1.4, radius: 5.5, hit: 1.3 },
     { kind: 'bolt', name: 'Earth Shock', look: 'earth', every: 9, time: 1.5, hit: 1.3, shot: 'lightning', speed: 13 },
     { kind: 'call', name: 'Split Images', look: 'storm', at: [0.75, 0.5, 0.25], type: 'mindslayer', n: 2 }] },
