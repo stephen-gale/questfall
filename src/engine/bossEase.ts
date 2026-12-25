@@ -8,7 +8,7 @@ export const BOSS_EASE: Record<string, number> = {
   'stratholmedead+': 0.81, moltencore: 0.82, onyxiaslair: 0.65, blackwinglair: 0.75, zulgurub: 0.96, ahnruins: 0.89, ahntemple: 0.48, naxxramas: 0.58,
   ramparts: 0.74, bloodfurnace: 0.6, slavepens: 0.7, underbog: 0.78, manatombs: 0.78, auchenai: 0.68, oldhillsbrad: 0.78, sethekk: 0.58,
   shadowlab: 0.84, shatteredhalls: 0.56, steamvault: 0.54, blackmorass: 0.59, mechanar: 0.92, botanica: 0.63, arcatraz: 0.7, magisters: 0.62,
-  karazhan: 0.52, gruulslair: 0.87, magtheridonslair: 0.43, serpentshrine: 0.59, tempestkeep: 0.62, hyjalsummit: 0.67, blacktemple: 0.57, zulaman: 0.71,
+  karazhan: 0.52, gruulslair: 0.87, magtheridonslair: 0.43, serpentshrine: 0.59, tempestkeep: 0.62, hyjalsummit: 0.67, blacktemple: 0.57, zulaman: 0.6,
   sunwell: 0.47, utgardekeep: 0.75, nexus: 0.74, azjolnerub: 0.77, ahnkahet: 0.77, draktharon: 0.6, violethold: 0.59, gundrak: 0.57,
   hallsofstone: 0.57, hallsoflightning: 0.68, oculus: 0.57, culling: 0.55, utgardepinnacle: 0.53, trialchampion: 0.6, forgeofsouls: 0.67, pitofsaron: 0.55,
   hallsofreflection: 0.6, 'naxxramas+': 0.49, obsidiansanctum: 0.46, eyeofeternity: 0.45, archavon: 0.51, ulduar: 0.7, trialcrusader: 0.52, icecrowncitadel: 0.63,

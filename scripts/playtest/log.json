@@ -336,7 +336,7 @@
       "utgardepinnacle": {"print":"704b8a593b","day":"2026-12-25","commit":"9db933ac","runs":2,"found":"utgardepinnacle lost"},
       "violethold": {"print":"19ef3d8069","day":"2026-12-25","commit":"9db933ac","runs":2},
       "wailingcaverns": {"print":"911df96312","day":"2026-12-25","commit":"9db933ac","runs":2},
-      "zulaman": {"print":"679d037a6b","day":"2026-12-25","commit":"9db933ac","runs":2},
+      "zulaman": {"print":"679d037a6b","day":"2026-12-25","commit":"83ab936a","runs":8,"found":"zulaman lost"},
       "zulfarak": {"print":"4133a75ec0","day":"2026-12-25","commit":"9db933ac","runs":2},
       "zulgurub": {"print":"4d3d3b59ce","day":"2026-12-25","commit":"9db933ac","runs":2}
     },
