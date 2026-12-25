@@ -145,7 +145,7 @@ export const HOME_SCENERY: Partial<Record<string, HomeScenery>> = {
   },
   // Darkshore: grey-olive conifers on pale trunks, grey ground, bracken.
   darkshore: {
-    rock: crags('darkshore'), wall: all(PINES, 'shore', 2.5), trees: all(PINES, 'shore', 2.8), solid: [...all(PINES, 'shore', 2.7), ['rock_d~darkshore', 2.4]], often: 0.09, thick: 0.6,
+    rock: crags('darkshore'), wall: all(PINES, 'shore', 2.2), trees: all(PINES, 'shore', 1.7), solid: [...all(PINES, 'shore', 1.6), ['rock_d~darkshore', 2.4]], often: 0.09, thick: 0.6,
     dress: [['lm_fd_bracken~frond', 1], ['lm_fd_bracken~frond', 0.8], ['rock_e~darkshore', 0.6], ['un_log~grey', 1.8], ['f_grass_1_a~silver', 1.5]], dressing: 0.42,
   },
   // Moonglade: rounded dark teal trees.

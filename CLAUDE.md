@@ -110,6 +110,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   Which three a zone has (most of it, its patches, its roads) is its row in `MIX` there: a new zone needs one, and a road colour in `FAR_LOOK` or `ROAD`. A dungeon's laid stones, boards and plates get their worn edges by themselves (`src/ui/slabs.ts`, from the floor model's rectangles).
   What has gathered on a dungeon's floor (moss, dust, sand, soot) is its code's row in `LAIN` there: a new dungeon needs one.
 - **What a model is painted as** (leaves and bark, stone, planks) goes by its name: `paintRole` in `src/ui/paint.ts`. A new tree, plant or rock whose name it doesn't know comes out as planks and roof tiles, and isn't cut away over the fight: look at it in `node scripts/surfaces.mjs sheet`.
+  What's cut away over the fight is closed by a flat lid (`lidOf` in `src/ui/world.ts`, `Pool.lids` in `cull.ts`): a rock or bush pressed flat, a trunk by its outline.
   The snow zones' pines and bushes are made from the green ones by `scripts/snowy.mjs`, Arathi's knoll by `scripts/knoll.mjs`.
 - **Doorways and footings** (Steve 2026-12-25): a doorway modelled as a flat dark or glowing face is drawn as an opening you see into (`src/ui/doorway.ts`), from the table `src/ui/doorways.ts`:
   after adding or changing a model with a doorway run `node scripts/doorways.mjs` (which faces count, their floors and lights: `scripts/doorwayRules.mjs`) and look at `node scripts/doorways.mjs sheet <out> <name>` (with `npx vite --port 5199` running).
@@ -131,6 +132,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   `dg_yonder_raids.py` (read last, so they win); the dark's own colour `dim` (`TONES`, `gfx.ts`), mist and window light `OWN` (`halls.ts`: `moon: 0` where there are no windows).
 - **Capitals** (Steve 2026-12-25; `docs/capitals.md`): eight besides Stormwind and Orgrimmar, each side flying between its own. All are the `town` zone, which one kept in the town's seed (`cityOf`,
   `sides.ts`; never reorder `CITIES`), so ask `cityOf(state.townSeed)`, never take it that a town is Stormwind. Plans: `scripts/capitals/plans.py` (never edit `src/engine/capitals/*.json`); models `capital_*.py`.
+  A city's paving (`src/ui/capitalLook.ts`): `stain` is what its patches and the foot of its walls are dirtied with, `spill` a glow lying beside its canals.
   Something new every city needs (a trainer's hall, a new class) goes in all ten: `capitals.test.ts` and `pact.test.ts`.
 - **Bosses' rooms** (raids', and dungeons' last bosses'; Steve 2026-12-24): each from a picture of the real one, never made up: the census `docs/boss-rooms.md`, the floors
   `scripts/blender/dg_lairs.py`, what stands round them `LAIRS` in `src/engine/lairs.ts`. A new raid's bosses need their rows in all three.
