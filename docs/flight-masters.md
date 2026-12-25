@@ -45,3 +45,6 @@ The banners are after WoW's own flight-point signs (Flight master gryphon, hippo
 
 **The Blood Pact's** (2026-12-24; `PACT_FLIERS`, `src/engine/peoples.ts`): in its own towns, and in the neutral ones, a Blood Pact character flies by
 wyvern from orcs and oxkin, or by bat from the Deathless, on the same roosts and banners. In Orgrimar the wyverns are at the foot of the Sky Tower.
+
+**The other capitals'** (2026-12-25; `docs/capitals.md`): Ironforge a dwarf with a gryphon, Darnassus a nightwood elf and the Exodar a draenei with hippogryphs, Thunder Bluff
+an oxkin with a wyvern, the Undercity a Deathless and Silvermoon a blood elf with bats, Shattrath a blood elf and Dalaran a human with gryphons. Each lists his side's other capitals.
