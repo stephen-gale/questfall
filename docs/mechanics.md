@@ -1489,7 +1489,7 @@ block button, no parry window.
   (Heroic Strike and Cleave aren't on it). The buttons show it as a sweep.
 - **Your hit table** against an enemy's blow: **dodge** 5% + 0.1% per Agility; **parry** by style (shield 5%,
   two-handed 8%, dual wield 6%) + 0.05% per Strength (talents add); each at most **30%**. A parry staggers the attacker
-  for 0.5 s. With a **shield**, **block** 10% + 1% per class of the shield (Recruit's 10% … Iron Vow 15%; talents add),
+  for 0.5 s. With a **shield**, **block** 10% + 1% per class of the shield (Recruit's 10% … Glorious 15%; talents add),
   at most 50%: a blocked hit loses **60%** of its damage. Shots can be dodged or blocked, never parried.
 - **Enemies' hit table** against your swings, Rend, Sunder Armour and Execute, as Classic WoW's (Steve 2026-12-18;
   `LEVEL_GAP` in `tuning.ts`, a level counted as 5 points of weapon skill against defence):
@@ -1954,8 +1954,8 @@ He works as the Warrior does move for move (`TWIN`), with four things of his own
 
 ## Shaman
 The ninth class, **the Hunter's twin move for move** under Classic WoW's elemental shaman spells (`TWIN`): storm, frost,
-flame and earth. **Mail** (80% of plate's armour; its classes Ringmail, Chainmail, Scalemail, Banded, Wyrmscale,
-Stormcaller's), a **staff** (he starts with a Gnarled Staff; Shoot as the Mage's, a bolt of lightning), **Intellect**,
+flame and earth. **Mail** (80% of plate's armour; its classes Light Mail, Chainmail, Scalemail, Banded, Green Dragonscale,
+Triumphant), a **staff** (he starts with a Gnarled Staff; Shoot as the Mage's, a bolt of lightning), **Intellect**,
 a blue **Mana** bar filled by fighting; the off-hand orb from 16. Drawn as the Mage's figure for now, in mail
 sets of his own (Cloth and mail sets). Races: Dwarf, Draenei, Orc, Troll or Oxkin. He learns his talents at the
 **Stormstone Circle** in the city, by the east wall (standing stones and four carved totems, one per element, round a fire, on a plot of its own away from the houses); in Orgrimar, at Grommosh Hold.
@@ -2319,19 +2319,19 @@ hold in it or better ("Iron set 5/8", green when full; `setProgress`). The Warri
 shields; the Hunter's bows, crossbows and quivers; the Mage's staves, wands and off-hand orbs. The Rogue shares the
 Hunter's leather and the Warrior's one-handed swords and maces, and has daggers of her own (a card names every class that can use it: "Warrior or
 Rogue only"); her drops are leather, daggers and one-handed blades. Leather's classes:
-Scout's, Redmask, Serpentcoil, Tyranthide, Ossuary, then each class's own (Rogue Nightstitch, Hunter Wildtracker, Druid Feathermantle), as plate's, every five levels. Cloth's, after WoW's best-remembered cloth sets (the looks: Cloth and mail sets, below); the last class is the Mage's
-Spellwarden's, the Priest's Faithful or the Warlock's Nightwhisper:
+Scout's, Blackened Defias, Venomshroud, Devilsaur, Cadaverous, then each class's own (Rogue Nightshade, Hunter Tracker's, Druid Grand), as plate's, every five levels. Cloth's, after WoW's best-remembered cloth sets (the looks: Cloth and mail sets, below); the last class is the Mage's
+Elegant, the Priest's Celestial or the Warlock's Bonecaster's:
 
 | Cloth class | Item levels |
 |---|---|
 | Linen | 1–10 |
-| Skysilk | 11–20 |
-| Duskweave | 21–30 |
-| Umbral | 31–40 |
-| Boneshroud | 41–50 |
-| Spellwarden's | 51–60 |
-| Faithful | 51–60 |
-| Nightwhisper | 51–60 |
+| Azure Silk | 11–20 |
+| Black Mageweave | 21–30 |
+| Shadoweave | 31–40 |
+| Necropile | 41–50 |
+| Elegant | 51–60 |
+| Celestial | 51–60 |
+| Bonecaster's | 51–60 |
 
 Cloth's names: the class, then Cowl, Mantle, Robe, Gloves, Leggings or Slippers; Staff, Wand or Orb.
 
@@ -2339,12 +2339,12 @@ The Shaman's **mail** (80% of plate's armour), after WoW's mail:
 
 | Mail class | Item levels |
 |---|---|
-| Ringmail | 1–10 |
+| Light Mail | 1–10 |
 | Chainmail | 11–20 |
 | Scalemail | 21–30 |
 | Banded | 31–40 |
-| Wyrmscale | 41–50 |
-| Stormcaller's | 51–60 |
+| Green Dragonscale | 41–50 |
+| Triumphant | 51–60 |
 
 **Attributes by class:** each class's main attribute gives **1% damage** a point (the Warrior's Strength, the Hunter's
 Agility, the Mage's Intellect) and grows by 3 a level; the other grows by 1 and does far less (a Warrior's Agility: 0.2% crit and 0.1% dodge;
@@ -2373,17 +2373,17 @@ either hand. Only the style in use counts its weapons (armour always counts).
 | Class | Item levels |
 |---|---|
 | Recruit's | 1–10 |
-| Greenforged | 11–20 |
-| Crimson Vigil | 21–30 |
-| Highguard | 31–40 |
-| Gravebone | 41–50 |
-| Iron Vow | 51–60 |
+| Green Iron | 11–20 |
+| Scarlet | 21–30 |
+| Imperial Plate | 31–40 |
+| Deathbone | 41–50 |
+| Glorious | 51–60 |
 
-(The Paladin's last class is his own, **Sunforged**, in place of Iron Vow: `PALADIN_BRACKETS`.)
+(The Paladin's last class is his own, **Templar**, in place of Glorious: `PALADIN_BRACKETS`.)
 
 Names: the class, then the piece: Helm, Pauldrons, Breastplate, Vambraces, Gauntlets, Girdle, Legplates, Sabatons, Shield; one-handed
 Sword, Axe or Mace; two-handed Greatsword, Greataxe, Maul or Spear (spears are two-handed only). A green adds its
-suffix ("Crimson Vigil Breastplate of the Bear").
+suffix ("Scarlet Breastplate of the Bear").
 
 **Bases:** armour pieces and shields have **armour** = share × 8 × 1.5^((pace(item level) − 1) / 6), rounded; shares: chest
 0.85, leggings 0.65, helm and shoulders 0.5, gloves, belt and boots 0.4, bracers 0.3 (4 for all eight, as WoW shares it out), shield 1.2 (counted only in the weapon and shield
@@ -2464,12 +2464,12 @@ characters of WoW's. Tier 9's are named after characters too, so each has a lett
 | Class | Set | 3 pieces | 6 pieces |
 |---|---|---|---|
 | Warrior | Battlegear of Valor | Cleave strikes twice | Thunder Clap leaves the ground burning |
-| Hunter | Beaststalker Armour | Arcane Shot leaves the ground burning | Aimed Shot drags enemies in to your target |
+| Hunter | Beaststalker Armor | Arcane Shot leaves the ground burning | Aimed Shot drags enemies in to your target |
 | Mage | Magister's Regalia | Fire Blast strikes twice | Flamestrike drags enemies in to its middle |
-| Rogue | Shadowcraft Armour | Sinister Strike heals you | Blade Flurry bursts over everything round you |
+| Rogue | Shadowcraft Armor | Sinister Strike heals you | Blade Flurry bursts over everything round you |
 | Priest | Vestments of the Devout | Mind Blast strikes twice | Shadow Word: Death strikes twice |
 | Warlock | Dreadmist Raiment | Shadow Bolt fouls the ground | Seed of Corruption heals you |
-| Paladin | Lightforge Armour | Judgement heals you | Divine Storm strikes twice |
+| Paladin | Lightforge Armor | Judgement heals you | Divine Storm strikes twice |
 | Shaman | The Elements | Lightning Bolt strikes twice | Lava Burst drags enemies in to your target |
 | Druid | Wildheart Raiment | Claw heals you | Swipe drags enemies in to you |
 
@@ -2482,12 +2482,12 @@ brick red and orange for the Shaman (Five Thunders):
 | Class | Set | 3 pieces | 6 pieces |
 |---|---|---|---|
 | Warrior | Battlegear of Heroism | Heroic Leap leaves the ground burning | Bladestorm drags enemies in to you |
-| Hunter | Beastmaster Armour | Explosive Shot leaves the ground burning | Chimera Shot bursts over everything near your target |
+| Hunter | Beastmaster Armor | Explosive Shot leaves the ground burning | Chimera Shot bursts over everything near your target |
 | Mage | Sorcerer's Regalia | Cone of Cold strikes twice | Meteor leaves the ground molten |
-| Rogue | Darkmantle Armour | Shadowstep bursts over everything where you appear | Killing Spree heals you |
+| Rogue | Darkmantle Armor | Shadowstep bursts over everything where you appear | Killing Spree heals you |
 | Priest | Vestments of the Virtuous | Penance bursts over everything near your target | Mind Sear drags enemies in to its middle |
 | Warlock | Deathmist Raiment | Chaos Bolt leaves the ground burning | Corruption takes hold of everything near your target |
-| Paladin | Soulforge Armour | Crusader Strike bursts over everything near your target | Avenging Wrath erupts all round you |
+| Paladin | Soulforge Armor | Crusader Strike bursts over everything near your target | Avenging Wrath erupts all round you |
 | Shaman | The Five Thunders | Thunderstorm strikes twice | Earthquake drags enemies in to its middle |
 | Druid | Feralheart Raiment | Wild Charge bursts over everything where you land | Berserk drags enemies in to you |
 
@@ -2496,28 +2496,28 @@ brick red and orange for the Shaman (Five Thunders):
 | Class | Set | 2 pieces | 4 pieces | 6 pieces |
 |---|---|---|---|---|
 | Warrior | Battlegear of Might | Rend takes hold of everything near your target | Mortal Strike splits the ground, and it burns | Whirlwind drags enemies in to you |
-| Hunter | Giantstalker Armour | Poison Sting leaves a pool of venom | Aimed Shot splinters into everything near your target | Explosive Shot goes off twice |
+| Hunter | Giantstalker Armor | Poison Sting leaves a pool of venom | Aimed Shot splinters into everything near your target | Explosive Shot goes off twice |
 | Mage | Arcanist Regalia | Ignite takes hold of everything near your target | Blizzard drags enemies in to its middle | Flamestrike strikes twice |
-| Rogue | Nightslayer Armour | Garrote takes hold of everything near your target | Rupture leaves a pool of burning blood | Envenom bursts over everything near your target |
+| Rogue | Nightslayer Armor | Garrote takes hold of everything near your target | Rupture leaves a pool of burning blood | Envenom bursts over everything near your target |
 | Priest | Vestments of Prophecy | Shadow Word: Pain takes hold of everything near your target | Devouring Plague fouls the ground | Halo rings out twice |
 | Warlock | Felheart Raiment | Immolate explodes on everything near your target | Curse of Agony takes hold of everything near your target | Seed of Corruption bursts twice |
-| Paladin | Lawbringer Armour | Consecration erupts as it is laid | Avenger's Shield leaves the ground burning | Divine Storm drags enemies in to you |
+| Paladin | Lawbringer Armor | Consecration erupts as it is laid | Avenger's Shield leaves the ground burning | Divine Storm drags enemies in to you |
 | Shaman | The Earthfury | Flame Shock takes hold of everything near your target | Lava Burst leaves the ground molten | Magma Totem erupts as it is planted |
-| Druid | Cenarian Raiment | Rake takes hold of everything near your target | Mangle heals you | Thrash leaves the ground thick with thorns |
+| Druid | Cenarion Raiment | Rake takes hold of everything near your target | Mangle heals you | Thrash leaves the ground thick with thorns |
 
 **Tier 2** (Onyxia's Lair and Blackwing Lair), 2, 4 and 6 pieces:
 
 | Class | Set | 2 pieces | 4 pieces | 6 pieces |
 |---|---|---|---|---|
 | Warrior | Battlegear of Wrath | Thunder Clap strikes twice | Heroic Leap bursts over everything where you land | Mortal Strike bursts over everything near your target |
-| Hunter | Dragonstalker Armour | Disengage leaves the ground burning | Poison Sting bursts over everything near your target | Aimed Shot leaves the ground burning |
+| Hunter | Dragonstalker Armor | Disengage leaves the ground burning | Poison Sting bursts over everything near your target | Aimed Shot leaves the ground burning |
 | Mage | Netherwind Regalia | Fire Blast bursts over everything near your target | Cone of Cold leaves the ground frozen | Meteor drags enemies in to its middle |
-| Rogue | Bloodfang Armour | Sinister Strike bursts over everything near your target | Shadowstep leaves the ground burning with shadow | Killing Spree leaves a pool of burning blood |
+| Rogue | Bloodfang Armor | Sinister Strike bursts over everything near your target | Shadowstep leaves the ground burning with shadow | Killing Spree leaves a pool of burning blood |
 | Priest | Vestments of Transcendence | Mind Blast bursts over everything near your target | Shadow Word: Pain bursts over everything near your target | Halo drags enemies in to you |
 | Warlock | Nemesis Raiment | Shadow Bolt bursts over everything near your target | Corruption fouls the ground | Inferno drags enemies in to its middle |
-| Paladin | Judgement Armour | Judgement bursts over everything near your target | Exorcism leaves the ground burning | Divine Storm heals you |
+| Paladin | Judgement Armor | Judgement bursts over everything near your target | Exorcism leaves the ground burning | Divine Storm heals you |
 | Shaman | The Ten Storms | Lightning Bolt bursts over everything near your target | Flame Shock bursts over everything near your target | Earthquake bursts as it begins |
-| Druid | Stormsage Raiment | Claw bursts over everything near your target | Swipe heals you | Wild Charge leaves the ground thick with thorns |
+| Druid | Stormrage Raiment | Claw bursts over everything near your target | Swipe heals you | Wild Charge leaves the ground thick with thorns |
 
 **Tier 2.5** (Zul'Gurub and Ahn'Qiraj), 3 and 5 pieces, as WoW's:
 
@@ -2538,21 +2538,21 @@ brick red and orange for the Shaman (Five Thunders):
 | Class | Set | 2 pieces | 4 pieces | 6 pieces |
 |---|---|---|---|---|
 | Warrior | Dreadnaught's Battlegear | Cleave leaves the ground burning | Rend bursts over everything near your target | Bladestorm strikes twice |
-| Hunter | Cryptstalker Armour | Arcane Shot bursts over everything near your target | Aimed Shot strikes twice | Chimera Shot strikes twice |
+| Hunter | Cryptstalker Armor | Arcane Shot bursts over everything near your target | Aimed Shot strikes twice | Chimera Shot strikes twice |
 | Mage | Frostfire Regalia | Fire Blast leaves the ground burning | Blizzard bursts twice | Meteor strikes twice |
-| Rogue | Bonescythe Armour | Garrote bursts over everything near your target | Shadowstep strikes twice | Killing Spree bursts over everything near your target |
+| Rogue | Bonescythe Armor | Garrote bursts over everything near your target | Shadowstep strikes twice | Killing Spree bursts over everything near your target |
 | Priest | Vestments of Faith | Devouring Plague bursts over everything near your target | Mind Blast fouls the ground | Penance strikes twice |
 | Warlock | Plagueheart Raiment | Immolate leaves the ground burning | Drain Life heals you | Inferno strikes twice |
-| Paladin | Redemption Armour | Seal of Command bursts over everything near your target | Crusader Strike leaves the ground burning | Avenging Wrath erupts twice |
+| Paladin | Redemption Armor | Seal of Command bursts over everything near your target | Crusader Strike leaves the ground burning | Avenging Wrath erupts twice |
 | Shaman | The Earthshatterer | Magma Totem drags enemies in to it | Lava Burst bursts over everything near your target | Earthquake strikes twice |
-| Druid | Dreamwalker Raiment | Rake leaves the ground thick with thorns | Swipe strikes twice | Berserk erupts all round you |
+| Druid | Dreamwalker Raiments | Rake leaves the ground thick with thorns | Swipe strikes twice | Berserk erupts all round you |
 
 **Tier 4** (Outland's dungeons, Karazhan, Gruul's and Magtheridon's lairs), 2, 4 and 6 pieces:
 
 | Class | Set | 2 pieces | 4 pieces | 6 pieces |
 |---|---|---|---|---|
 | Warrior | Warbringer Battlegear | Heroic Strike bursts over everything near your target | Mortal Strike heals you | Thunder Clap drags enemies in to you |
-| Hunter | Demon Stalker Armour | Arcane Shot strikes twice | Poison Sting takes hold of everything near your target | Chimera Shot drags enemies in to your target |
+| Hunter | Demon Stalker Armor | Arcane Shot strikes twice | Poison Sting takes hold of everything near your target | Chimera Shot drags enemies in to your target |
 | Mage | Aldor Regalia | Fire Blast heals you | Cone of Cold erupts all round you | Flamestrike heals you |
 | Rogue | Netherblade | Sinister Strike strikes twice | Rupture bursts over everything near your target | Envenom strikes twice |
 | Priest | Incarnate Regalia | Mind Blast heals you | Shadow Word: Death drags enemies in to your target | Halo erupts all round you |
@@ -2566,7 +2566,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Class | Set | 2 pieces | 4 pieces | 6 pieces |
 |---|---|---|---|---|
 | Warrior | Destroyer Battlegear | Heroic Strike strikes twice | Cleave heals you | Heroic Leap drags enemies in to where you land |
-| Hunter | Rift Stalker Armour | Arcane Shot drags enemies in to your target | Disengage erupts all round you | Explosive Shot heals you |
+| Hunter | Rift Stalker Armor | Arcane Shot drags enemies in to your target | Disengage erupts all round you | Explosive Shot heals you |
 | Mage | Tirisfal Regalia | Fire Blast drags enemies in to your target | Ignite heals you | Blizzard bursts over everything round it |
 | Rogue | Deathmantle | Garrote heals you | Shadowstep drags enemies in to your target | Blade Flurry heals you |
 | Priest | Avatar Regalia | Shadow Word: Pain fouls the ground | Mind Blast drags enemies in to your target | Penance heals you |
@@ -2580,9 +2580,9 @@ brick red and orange for the Shaman (Five Thunders):
 | Class | Set | 2 pieces | 4 pieces | 6 pieces |
 |---|---|---|---|---|
 | Warrior | Onslaught Battlegear | Cleave erupts all round you | Mortal Strike strikes twice | Whirlwind heals you |
-| Hunter | Gronnstalker's Armour | Poison Sting strikes twice | Aimed Shot heals you | Chimera Shot heals you |
+| Hunter | Gronnstalker's Armor | Poison Sting strikes twice | Aimed Shot heals you | Chimera Shot heals you |
 | Mage | Tempest Regalia | Ignite strikes twice | Cone of Cold drags enemies in to you | Meteor heals you |
-| Rogue | Slayer's Armour | Sinister Strike leaves a pool of burning blood | Envenom drags enemies in to your target | Killing Spree drags enemies in to your target |
+| Rogue | Slayer's Armor | Sinister Strike leaves a pool of burning blood | Envenom drags enemies in to your target | Killing Spree drags enemies in to your target |
 | Priest | Absolution Regalia | Shadow Word: Death fouls the ground | Devouring Plague takes hold of everything near your target | Penance drags enemies in to your target |
 | Warlock | Malefic Raiment | Shadow Bolt heals you | Immolate strikes twice | Seed of Corruption fouls the ground |
 | Paladin | Lightbringer Battlegear | Judgement leaves the ground burning | Exorcism heals you | Avenging Wrath drags enemies in to you |
@@ -2623,16 +2623,16 @@ brick red and orange for the Shaman (Five Thunders):
 
 | Class | Set | 2 pieces | 4 pieces | 6 pieces |
 |---|---|---|---|---|
-| Warrior | Wryn's Battlegear | Rend heals you | Whirlwind drags enemies in to you and strikes twice | Heroic Leap bursts over everything where you land and leaves the ground burning |
+| Warrior | Wrynn's Battlegear | Rend heals you | Whirlwind drags enemies in to you and strikes twice | Heroic Leap bursts over everything where you land and leaves the ground burning |
 | Hunter | Windrunner's Battlegear | Arcane Shot strikes twice and leaves the ground burning | Poison Sting heals you | Aimed Shot drags enemies in to your target and strikes twice |
-| Mage | Khadgor's Regalia | Fire Blast strikes twice and leaves the ground burning | Cone of Cold drags enemies in to you and strikes twice | Meteor drags enemies in to its middle and leaves the ground molten |
-| Rogue | VanCleaf's Battlegear | Rupture takes hold of everything near your target | Shadowstep heals you | Blade Flurry drags enemies in to you and strikes twice |
-| Priest | Velan's Regalia | Shadow Word: Pain takes hold of everything near your target and heals you | Devouring Plague bursts over everything near your target and fouls the ground | Penance drags enemies in to your target and strikes twice |
-| Warlock | Kel'Thuzar's Regalia | Corruption takes hold of everything near your target and heals you | Chaos Bolt drags enemies in to your target | Seed of Corruption drags enemies in to its middle and strikes twice |
-| Paladin | Turalyan's Battlegear | Crusader Strike drags enemies in to your target | Exorcism drags enemies in to your target | Avenging Wrath heals you |
-| Shaman | Nobunda's Regalia | Flame Shock takes hold of everything near your target and heals you | Magma Totem heals you | Lava Burst drags enemies in to your target and leaves the ground molten |
-| Druid | Malfurian's Battlegear | Rake takes hold of everything near your target and heals you | Mangle strikes twice | Thrash drags enemies in to you and strikes twice |
-| Dread Knight | Thassarion's Battlegear | Blight Strike takes hold of everything near your target and heals you | Runebreaker strikes twice | Hoarblast drags enemies in to its middle and strikes twice |
+| Mage | Khadgar's Regalia | Fire Blast strikes twice and leaves the ground burning | Cone of Cold drags enemies in to you and strikes twice | Meteor drags enemies in to its middle and leaves the ground molten |
+| Rogue | VanCleef's Battlegear | Rupture takes hold of everything near your target | Shadowstep heals you | Blade Flurry drags enemies in to you and strikes twice |
+| Priest | Velen's Regalia | Shadow Word: Pain takes hold of everything near your target and heals you | Devouring Plague bursts over everything near your target and fouls the ground | Penance drags enemies in to your target and strikes twice |
+| Warlock | Kel'Thuzad's Regalia | Corruption takes hold of everything near your target and heals you | Chaos Bolt drags enemies in to your target | Seed of Corruption drags enemies in to its middle and strikes twice |
+| Paladin | Turalyon's Battlegear | Crusader Strike drags enemies in to your target | Exorcism drags enemies in to your target | Avenging Wrath heals you |
+| Shaman | Nobundo's Regalia | Flame Shock takes hold of everything near your target and heals you | Magma Totem heals you | Lava Burst drags enemies in to your target and leaves the ground molten |
+| Druid | Malfurion's Battlegear | Rake takes hold of everything near your target and heals you | Mangle strikes twice | Thrash drags enemies in to you and strikes twice |
+| Dread Knight | Thassarian's Battlegear | Blight Strike takes hold of everything near your target and heals you | Runebreaker strikes twice | Hoarblast drags enemies in to its middle and strikes twice |
 
 **Tier 10** (Icecrown Citadel), 2, 4 and 6 pieces:
 
@@ -2693,7 +2693,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Warlock | Felheart Horns, Felheart Shoulder Pads, Felheart Robes, Felheart Bracers, Felheart Gloves, Felheart Belt, Felheart Pants, Felheart Slippers, Soulwick, Felheart Staff, Felheart Orb |
 | Paladin | Lawbringer Helm, Lawbringer Spaulders, Lawbringer Chestguard, Lawbringer Bracers, Lawbringer Gauntlets, Lawbringer Belt, Lawbringer Legplates, Lawbringer Boots, Dawnmaul, Lawbringer Hammer, Aegis of the Lawbringer, Dawnforge, Lawbringer Greathammer |
 | Shaman | Earthfury Helmet, Earthfury Epaulets, Earthfury Vestments, Earthfury Bracers, Earthfury Gauntlets, Earthfury Belt, Earthfury Legguards, Earthfury Boots, Stormroot, Earthfury Staff, Earthfury Orb |
-| Druid | Cenarian Helm, Cenarian Spaulders, Cenarian Vestments, Cenarian Bracers, Cenarian Gloves, Cenarian Belt, Cenarian Leggings, Cenarian Boots, Thornclaw, Cenarian Mace, Moonbough, Cenarian Greatmaul |
+| Druid | Cenarion Helm, Cenarion Spaulders, Cenarion Vestments, Cenarion Bracers, Cenarion Gloves, Cenarion Belt, Cenarion Leggings, Cenarion Boots, Thornclaw, Cenarian Mace, Moonbough, Cenarian Greatmaul |
 
 | Class | Tier 2's pieces |
 |---|---|
@@ -2705,7 +2705,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Warlock | Nemesis Skullcap, Nemesis Spaulders, Nemesis Robes, Nemesis Bracers, Nemesis Gloves, Nemesis Belt, Nemesis Leggings, Nemesis Boots, Nemesis Staff, Nemesis Orb |
 | Paladin | Judgement Crown, Judgement Spaulders, Judgement Breastplate, Judgement Bindings, Judgement Gauntlets, Judgement Belt, Judgement Legplates, Judgement Sabatons, Judgement Hammer, Judgement Shield, Judgement Greathammer |
 | Shaman | Helmet of Ten Storms, Epaulets of Ten Storms, Breastplate of Ten Storms, Bracers of Ten Storms, Gauntlets of Ten Storms, Belt of Ten Storms, Legplates of Ten Storms, Greaves of Ten Storms, Staff of Ten Storms, Orb of Ten Storms |
-| Druid | Stormsage Cover, Stormsage Pauldrons, Stormsage Chestguard, Stormsage Bracers, Stormsage Handguards, Stormsage Belt, Stormsage Legguards, Stormsage Boots, Stormsage Mace, Stormsage Greatmaul |
+| Druid | Stormrage Cover, Stormrage Pauldrons, Stormrage Chestguard, Stormrage Bracers, Stormrage Handguards, Stormrage Belt, Stormrage Legguards, Stormrage Boots, Stormrage Mace, Stormrage Greatmaul |
 
 | Class | Tier 2.5's pieces |
 |---|---|
@@ -2728,7 +2728,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Priest | Circlet of Faith, Shoulderpads of Faith, Robe of Faith, Bindings of Faith, Gloves of Faith, Belt of Faith, Leggings of Faith, Sandals of Faith, Staff of Faith, Orb of Faith |
 | Warlock | Plagueheart Circlet, Plagueheart Shoulderpads, Plagueheart Robe, Plagueheart Bindings, Plagueheart Gloves, Plagueheart Belt, Plagueheart Leggings, Plagueheart Sandals, Plagueheart Staff, Plagueheart Orb |
 | Paladin | Redemption Headpiece, Redemption Spaulders, Redemption Tunic, Redemption Wristguards, Redemption Handguards, Redemption Girdle, Redemption Legguards, Redemption Boots, Redemption Hammer, Redemption Shield, Redemption Greathammer |
-| Shaman | Earthshatterer Headpiece, Earthshatterer Spaulders, Earthshatterer Tunic, Earthshatterer Wristguards, Earthshatterer Handguards, Earthshatterer Girdle, Earthshatterer Legguards, Earthshatterer Boots, Earthshatterer Staff, Earthshatterer Orb |
+| Shaman | Earthshatter Headpiece, Earthshatter Spaulders, Earthshatter Tunic, Earthshatter Wristguards, Earthshatter Handguards, Earthshatter Girdle, Earthshatter Legguards, Earthshatter Boots, Earthshatter Staff, Earthshatter Orb |
 | Druid | Dreamwalker Headpiece, Dreamwalker Spaulders, Dreamwalker Tunic, Dreamwalker Wristguards, Dreamwalker Handguards, Dreamwalker Girdle, Dreamwalker Legguards, Dreamwalker Boots, Dreamwalker Mace, Dreamwalker Greatmaul |
 
 - Item level **60**, fixed stats: **1.5×** a green's points for Tier 0 (as any blue), **2.2×** for Tier 0.5, **3.1×** for Tier 1, **4.2×** for Tier 2, **5.6×** for Tier 2.5, **7.3×** for Tier 3, then **9.4×**, **12×**, **15×**, **18.7×**, **23.2×**, **28.8×** and **35.7×** for Tiers 4 to 10: each about 1.3× the damage and 1.2× the health of the last, so it's needed for what comes next (`EPIC.budget`). Chance to crit past 100%, as the last of them give, goes to a crit's damage instead,
@@ -2937,7 +2937,7 @@ Tiers 2 to 10 share Tier 1's, WoW's tiers having none.
 | Staff | as 11–20 | Gnarled Staff | Silverspire Staff (Staff of Jordan) | Glamour Rod (Illusionary Rod) | Scholar's Charge (Headmaster's Charge) | Dominion Staff (Staff of Dominance) |
 | Wand | as 11–20 | Starshard Wand (Lesser Magic Wand) | Gravestone Rod (Gravestone Scepter) | Frostsnap Wand (Cold Snap) | Ghastgrip Wand (Skul's Ghastly Touch) | Cinderglass Wand (Blazing Wand) |
 | Bow | Worn Shortbow | Ash Shortbow (Hornwood Recurve Bow) | Thornbough Longbow (Huntsman's Recurve Bow) | Venomspit Bow (Venomstrike) | Bonewing Bow (Ancient Bone Bow) | Strikeshot Bow (Striker's Mark) |
-| Shield | Worn Shield | Redmask Buckler (Worn Wooden Shield) | Vigil Heater (Aegis of the Scarlet Commander) | Highguard Heater (City Guard Heater Shield) | Skullfire Shield (Skullflame Shield) | Drillspike Disk (Drillborer Disk) |
+| Shield | Worn Shield | Redmask Buckler (Worn Wooden Shield) | Vigil Heater (Aegis of the Scarlet Commander) | Imperial Plate Heater (City Guard Heater Shield) | Skullfire Shield (Skullflame Shield) | Drillspike Disk (Drillborer Disk) |
 | Crossbow | Hunting (Light Crossbow) | the same | Vigil (Silver Crossbow) | Talon (Blackcrow) | Carver (Bloodseeker) | Ashen (Ashjre'thul) |
 | Quiver | Light Quiver | the same | Heavy Quiver | sinew-bound | night blue | the same |
 | Orb | Moss (Orb of Mistmantle) | the same | blue | violet (Orb of Soran'ruk) | ember | a winged sun |
@@ -2954,12 +2954,12 @@ each class's own (`CLASS_SETS` in `src/ui/gearLook.ts`): Tier 0 looks in the las
 | Set | After (WoW) | Helm | Shoulders | Chest | Gloves | Leggings | Boots |
 |---|---|---|---|---|---|---|---|
 | Recruit's (1–5) | starting gear | padded leather cap with ear flaps | leather caps | quilted gambeson, belt (no cape) | leather wraps | cloth, leather knee pads | leather boots, turned-down cuffs |
-| Greenforged (6–10) | Green Iron | closed green helm, gold bands and nasal | green domes, gold rims, small gold spikes | green scale, gold belt | green gauntlets, gold cuffs | green scale | green sabatons, gold cuffs |
-| Crimson Vigil (11–15) | Chain of the Scarlet Crusade | open red war-cap, mail aventail, gold band | red domes, gold rims | a broad white tabard with a five-tongued red flame over red plate and mail, a belt of gold rings | big flared red gauntlets | mail, red knee cops | red boots, puffed below the knee |
-| Highguard (16–20) | Imperial Plate | white-silver closed helm, blue crest and temple fins | great six-sided blue slabs, one over the other, rising to a point | silver plate, gold belt | silver, blue cuffs | silver | silver boots under bells of blue |
-| Gravebone (21–25) | Deathbone Guardian | a dark hood over a copper mask, white eyes | dark plates flaring up in broad steel points | fluted black plate edged in steel blue, skull buckle | black, steel rims | dark, spiked knees | black boots, belled below the knee |
-| Iron Vow (Warrior, 26–30) | Battlegear of Valor | gunmetal helm, gold bands and wings, green gem | round gunmetal pauldrons, heavy gold rims, green gems | gunmetal, gold bands, green gems | heavy gold cuffs | big gold knee cops | gold-cuffed sabatons |
-| Sunforged (Paladin, 26–30) | Lightforge Armor | open gold crown-helm | two-tier gold pauldrons | gold cuirass over crimson, a crimson tabard with a gold sun | gold gauntlets | crimson, gold knees | gold sabatons |
+| Green Iron (6–10) | Green Iron | closed green helm, gold bands and nasal | green domes, gold rims, small gold spikes | green scale, gold belt | green gauntlets, gold cuffs | green scale | green sabatons, gold cuffs |
+| Scarlet (11–15) | Chain of the Scarlet Crusade | open red war-cap, mail aventail, gold band | red domes, gold rims | a broad white tabard with a five-tongued red flame over red plate and mail, a belt of gold rings | big flared red gauntlets | mail, red knee cops | red boots, puffed below the knee |
+| Imperial Plate (16–20) | Imperial Plate | white-silver closed helm, blue crest and temple fins | great six-sided blue slabs, one over the other, rising to a point | silver plate, gold belt | silver, blue cuffs | silver | silver boots under bells of blue |
+| Deathbone (21–25) | Deathbone Guardian | a dark hood over a copper mask, white eyes | dark plates flaring up in broad steel points | fluted black plate edged in steel blue, skull buckle | black, steel rims | dark, spiked knees | black boots, belled below the knee |
+| Glorious (Warrior, 26–30) | Battlegear of Valor | gunmetal helm, gold bands and wings, green gem | round gunmetal pauldrons, heavy gold rims, green gems | gunmetal, gold bands, green gems | heavy gold cuffs | big gold knee cops | gold-cuffed sabatons |
+| Templar (Paladin, 26–30) | Lightforge Armor | open gold crown-helm | two-tier gold pauldrons | gold cuirass over crimson, a crimson tabard with a gold sun | gold gauntlets | crimson, gold knees | gold sabatons |
 | Might (Warrior, Molten Core) | Battlegear of Might (Tier 1) | a crown of steel spikes round an open black helm, a jagged steel guard over the jaw | dark domes, a great steel horn banded in gold standing off each, a jagged rim | black iron over a blue and gold lattice, blue tassets, a black cape with a gold lozenge | black, gold bands | gold knees | steel-toed black sabatons |
 | Lawbringer (Paladin, Molten Core) | Lawbringer Armor (Tier 1) | closed gold helm, a slit for the eyes and one for the breath, tall gold fins | silver pauldrons, gold wings spread behind | silver plate with a shield at the breast, quilted white and gold skirts, a white cape with a gold sun | silver, gold cuffs | gold | silver sabatons |
 
@@ -2980,19 +2980,19 @@ standing wide of the head and carried by the chest more than the arm (`SHO`). Ab
 **Leather sets** (2026-12-17): the Hunter's, the Rogue's and the Druid's leather likewise, a set per class over the
 recoloured leather (`scripts/blender/leather.py`, built into the Rogue model and each race's), each after one of WoW's
 best-remembered leather sets (our own names and models); her own hood stays off, the set's helm in its place. The
-last class and the epics are each class's own (`CLASS_SETS`), and so are their names (Rogue Nightstitch, Hunter
-Wildtracker, Druid Feathermantle; `namer` in `src/engine/loot.ts`).
+last class and the epics are each class's own (`CLASS_SETS`), and so are their names (Rogue Nightshade, Hunter
+Tracker's, Druid Grand; `namer` in `src/engine/loot.ts`).
 
 | Set | After (WoW) | Look |
 |---|---|---|
 | Scout's (1–5) | starting gear | headband and feather, a laced linen tunic with a strap across, small leather pads and bracers, simple boots |
-| Redmask (6–10) | Defias Leather | dark grey-green leathers, crossed straps, a red bandana over the face |
-| Serpentcoil (11–15) | Embrace of the Viper | violet leather in broad coils of gold, a serpent rearing from the brow, serpent-headed pads |
-| Tyranthide (16–20) | Devilsaur Leather | ochre scaled hide banded in brown, a crown of the beast's teeth, fur, claws |
-| Ossuary (21–25) | Cadaverous Garb | black leather ribbed grey, a hood, domed steel pauldrons drawn out in three points, a steel ring at the breast with straps from it, a red gem |
-| Nightstitch (Rogue, 26–30) | Shadowcraft (Tier 0) | violet-grey, a dark hood and mask, green gems |
-| Wildtracker (Hunter, 26–30) | Beaststalker (Tier 0) | gold-brown scale, a horned beast's skull for a helm, white fur |
-| Feathermantle (Druid, 26–30) | Wildheart (Tier 0) | a violet robe, teal feather mantles and crest |
+| Blackened Defias (6–10) | Defias Leather | dark grey-green leathers, crossed straps, a red bandana over the face |
+| Venomshroud (11–15) | Embrace of the Viper | violet leather in broad coils of gold, a serpent rearing from the brow, serpent-headed pads |
+| Devilsaur (16–20) | Devilsaur Leather | ochre scaled hide banded in brown, a crown of the beast's teeth, fur, claws |
+| Cadaverous (21–25) | Cadaverous Garb | black leather ribbed grey, a hood, domed steel pauldrons drawn out in three points, a steel ring at the breast with straps from it, a red gem |
+| Nightshade (Rogue, 26–30) | Shadowcraft (Tier 0) | violet-grey, a dark hood and mask, green gems |
+| Tracker's (Hunter, 26–30) | Beaststalker (Tier 0) | gold-brown scale, a horned beast's skull for a helm, white fur |
+| Grand (Druid, 26–30) | Wildheart (Tier 0) | a violet robe, teal feather mantles and crest |
 | Nightslayer (Rogue, Molten Core) | Nightslayer (Tier 1) | midnight steel cap with a fin, a blood-red mask, spiked round pauldrons, a steel skull over ribs at the breast, a red skull on the cape |
 | Giantstalker (Hunter, Molten Core) | Giantstalker (Tier 1) | a winged, spiked steel helm open at the face, tall gold-framed slab pauldrons, steel and gold lames, a white fur ruff and a beast's skull, chevroned tassets |
 | Cenarian (Druid, Molten Core) | Cenarion (Tier 1) | antlers and a wreath of leaves, mantles of leaves and branches, a laced tan robe with a skirt of leaves and white feathers |
@@ -3016,23 +3016,23 @@ classes (`MAIL_SETS` in `src/ui/gearLook.ts`), then his own Tier 0 and Tier 1.
 | Set | After (WoW) | Look |
 |---|---|---|
 | Linen (1–10) | starting gear | a headwrap, small linen caps, a tunic to mid-thigh, a rope belt |
-| Skysilk (11–20) | Azure Silk | a sky-blue robe trimmed white, a silk hood, tasselled pads, turned-up slippers |
-| Duskweave (21–30) | Black Mageweave | a long brown-black robe hemmed in lavender scales, lavender scrollwork at the throat, a pointed scaled girdle, flared cuffs |
-| Umbral (31–40) | Shadoweave | a violet robe with a grey front panel edged in gold, bare-headed over a violet mask, dark crests edged in ember swept up off the shoulders, a gold buckle |
-| Boneshroud (41–50) | Necropile | a black-teal shroud hemmed in silver, silver boning curving down the breast, short silver-ridged points on the pads, a bone crown on the hood |
-| Spellwarden's (Mage, 51–60) | Magister's (Tier 0) | crimson and violet, gold-rimmed, a great collar fanned up behind the head |
-| Faithful (Priest, 51–60) | Devout (Tier 0) | a lavender robe, a tall mitre, stepped square mantles |
-| Nightwhisper (Warlock, 51–60) | Dreadmist (Tier 0) | a violet hood and mask crowned with spikes, glowing eyes, beasts' skulls on the shoulders |
-| Stormcaller's (Shaman, 51–60, mail) | The Elements (Tier 0) | blue mail, bronze, a horned cap, a forked totem standing off each shoulder |
+| Azure Silk (11–20) | Azure Silk | a sky-blue robe trimmed white, a silk hood, tasselled pads, turned-up slippers |
+| Black Mageweave (21–30) | Black Mageweave | a long brown-black robe hemmed in lavender scales, lavender scrollwork at the throat, a pointed scaled girdle, flared cuffs |
+| Shadoweave (31–40) | Shadoweave | a violet robe with a grey front panel edged in gold, bare-headed over a violet mask, dark crests edged in ember swept up off the shoulders, a gold buckle |
+| Necropile (41–50) | Necropile | a black-teal shroud hemmed in silver, silver boning curving down the breast, short silver-ridged points on the pads, a bone crown on the hood |
+| Elegant (Mage, 51–60) | Magister's (Tier 0) | crimson and violet, gold-rimmed, a great collar fanned up behind the head |
+| Celestial (Priest, 51–60) | Devout (Tier 0) | a lavender robe, a tall mitre, stepped square mantles |
+| Bonecaster's (Warlock, 51–60) | Dreadmist (Tier 0) | a violet hood and mask crowned with spikes, glowing eyes, beasts' skulls on the shoulders |
+| Triumphant (Shaman, 51–60, mail) | The Elements (Tier 0) | blue mail, bronze, a horned cap, a forked totem standing off each shoulder |
 | Arcanist (Mage, Molten Core) | Arcanist (Tier 1) | a blue robe, violet and gold, an orange embroidered breast, a tall violet crown between two orange fins, fins fanned off the shoulders |
 | Prophecy (Priest, Molten Core) | Prophecy (Tier 1) | a white robe, red stole and chevroned front panel, great round gold-rimmed shoulders, two hooked red and gold panels standing above the head |
 | Felheart (Warlock, Molten Core) | Felheart (Tier 1) | a crimson robe over a black panel of skulls, a horned circlet, fel-green gems, skulled shoulders with banded horns |
 | Earthfury (Shaman, Molten Core, mail) | Earthfury (Tier 1) | violet cloth and gold straps over black rock veined with lava, a horned black cowl with burning eyes, shoulders of split rock, a skirt fringed with gold teeth |
-| Ringmail (Shaman, 1–10, mail) | early mail | dull rings over a padded coat, a strapped leather cap, bound shins |
+| Light Mail (Shaman, 1–10, mail) | early mail | dull rings over a padded coat, a strapped leather cap, bound shins |
 | Chainmail (Shaman, 11–20, mail) | the guards' chain | a bright steel hauberk and coif under a blue surcoat |
 | Scalemail (Shaman, 21–30, mail) | scale mail | bronze scales edged in gold, a pointed helm with cheek guards |
 | Banded (Shaman, 31–40, mail) | banded mail | laced bands of dark steel over crimson, a crested helm |
-| Wyrmscale (Shaman, 41–50, mail) | dragonscale mail | sage-green dragon scales, green cloth, the dragon's horned head for a helm, spines on the shoulders |
+| Green Dragonscale (Shaman, 41–50, mail) | dragonscale mail | sage-green dragon scales, green cloth, the dragon's horned head for a helm, spines on the shoulders |
 
 
 **Tiers 2, 2.5 and 3** (Steve 2026-12-23: "a census of all tiers from vanilla and build them"), sculpted from pictures of WoW's own, each
@@ -3127,31 +3127,31 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Boss | Leaves |
 | --- | --- |
 | Taragamon the Hungerer (Ragefire Cavern) | Cursed Felblade (one-handed sword) |
-| Mutanus the Devourer (The Wailing Caves) | Venomstrike (bow), Stinging Viper (one-handed mace), Living Root (staff), Kreshe's Back (shield) |
-| Edwin VanCleeve (The Dead Mines) | Cruel Barb (one-handed sword), Smite's Mighty Hammer (two-handed mace), Smite's Reaver (one-handed axe), Cookie's Tenderiser (one-handed mace), Emberstone Staff (staff), Buzzer Blade (dagger), Impaling Harpoon (spear) |
-| Archmage Arugal (Shadefang Keep) | Butcher's Cleaver (one-handed axe), Meteor Shard (dagger), Oddo's Ley Staff (staff), Arced War Axe (two-handed axe) |
-| Aku'mei (Blackfathom Depths) | Strike of the Hydra (two-handed sword), Rod of the Sleepwalker (staff), Bite of Serra'kiss (dagger), Fallenroot Longbow (bow) |
-| Bazil Thredd (The Stockades) | Prison Shank (dagger), Kamm's Walking Stick (staff) |
+| Mutanus the Devourer (The Wailing Caves) | Venomstrike (bow), Stinging Viper (one-handed mace), Living Root (staff), Kresh's Back (shield) |
+| Edwin VanCleeve (The Dead Mines) | Cruel Barb (one-handed sword), Smite's Mighty Hammer (two-handed mace), Smite's Reaver (one-handed axe), Cookie's Tenderizer (one-handed mace), Emberstone Staff (staff), Buzzer Blade (dagger), Impaling Harpoon (spear) |
+| Archmage Arugal (Shadefang Keep) | Butcher's Cleaver (one-handed axe), Meteor Shard (dagger), Odo's Ley Staff (staff), Arced War Axe (two-handed axe) |
+| Aku'mei (Blackfathom Depths) | Strike of the Hydra (two-handed sword), Rod of the Sleepwalker (staff), Bite of Serra'kis (dagger), Fallenroot Longbow (bow) |
+| Bazil Thredd (The Stockades) | Prison Shank (dagger), Kam's Walking Stick (staff) |
 | Bloodmage Thalnus (Scarlet Abbey Graveyard) | Morbid Dawn (two-handed sword), Necrotic Wand (wand) |
-| Mekgineer Thermaplugg (Gnomeragan) | Thermaplugg's Left Arm (two-handed axe), Thermaplugg's Central Core (shield), Hydrocane (staff), Electrocutioner Leg (one-handed sword), Manual Crowd Pummeller (two-handed mace) |
-| Charlgah Razorflank (Razorfen Krall) | Corpsemaker (two-handed axe), Nightstalker Bow (bow), Heart of Agamagan (shield), Swinetusk Shank (dagger), Death Prophet Spine (staff) |
+| Mekgineer Thermaplugg (Gnomeragan) | Thermaplugg's Left Arm (two-handed axe), Thermaplugg's Central Core (shield), Hydrocane (staff), Electrocutioner Leg (one-handed sword), Manual Crowd Pummeler (two-handed mace) |
+| Charlgah Razorflank (Razorfen Krall) | Corpsemaker (two-handed axe), Nightstalker Bow (bow), Heart of Agamaggan (shield), Swinetusk Shank (dagger), Death Prophet Spine (staff) |
 | Arcanist Doane (Scarlet Abbey Library) | Illusionary Rod (staff), Hypnotic Blade (dagger) |
 | Herod (Scarlet Abbey Armoury) | Ravager (two-handed axe) |
-| High Inquisitor Whitemayne (Scarlet Abbey Cathedral) | Hand of Righteousness (one-handed mace), Aegis of the Scarlet Commander (shield), Mograyne's Might (two-handed mace) |
+| High Inquisitor Whitemayne (Scarlet Abbey Cathedral) | Hand of Righteousness (one-handed mace), Aegis of the Scarlet Commander (shield), Mograine's Might (two-handed mace) |
 | Amnennar the Coldbringer (Razorfen Barrow) | Coldrage Dagger (dagger), X'caliboar (two-handed sword), Plaguerot Sprig (wand) |
-| Archaedus (Uldamon) | Stoneslayer (two-handed sword), Galgan's Firehammer (one-handed mace), Baelogg's Shortbow (bow), Olaf's All Purpose Shield (shield), Stone Keeper Spire (staff) |
-| Chief Ukorz Sandscalpe (Zul'Farrag) | Jang'thrazz the Protector (one-handed sword), Sang'thrazz the Deflector (one-handed sword), The Hand of Antu'sull (one-handed mace), Zum'raah's Vexing Cane (staff), Gahz'rila Fang (dagger) |
-| Princess Theradris (Maraudan) | Princess Theradris' Sceptre (two-handed mace), Blade of Eternal Darkness (dagger), Inventor's Focal Sword (one-handed sword), Gatorbite Axe (two-handed axe), Noxious Shooter (wand) |
-| Shade of Eranicus (The Sunken Temple) | Dragon's Call (one-handed sword), Spire of Hakkarr (staff), Dire Nail (dagger), Smouldering Claw (spear) |
+| Archaedus (Uldamon) | Stoneslayer (two-handed sword), Galgann's Firehammer (one-handed mace), Baelog's Shortbow (bow), Olaf's All Purpose Shield (shield), Stone Keeper Spire (staff) |
+| Chief Ukorz Sandscalpe (Zul'Farrag) | Jang'thraze the Protector (one-handed sword), Sang'thraze the Deflector (one-handed sword), The Hand of Antu'sul (one-handed mace), Zum'rah's Vexing Cane (staff), Gahz'rilla Fang (dagger) |
+| Princess Theradris (Maraudan) | Princess Theradras' Scepter (two-handed mace), Blade of Eternal Darkness (dagger), Inventor's Focal Sword (one-handed sword), Gatorbite Axe (two-handed axe), Noxious Shooter (wand) |
+| Shade of Eranicus (The Sunken Temple) | Dragon's Call (one-handed sword), Spire of Hakkar (staff), Dire Nail (dagger), Smoldering Claw (spear) |
 | Emperor Dagran Thaurisson (Blackrock Deeps) | Ironfoe (one-handed mace), Dreadforge Retaliator (two-handed axe), Houndmaster's Bow (bow), Kindling Stave (staff), Flarethorn (dagger) |
 | Overlord Wyrmthalek (Lower Blackrock Spires) | Blackcrow (crossbow), Fang of the Crystal Spider (dagger), Chillpike (spear), Bashguuder (one-handed mace), Trindlehaven Staff (staff), Relentless Scythe (two-handed sword) |
-| Alzzin the Wildshaper (Dire Mawl East) | Fiendish Machete (one-handed sword), Satyr's Bow (bow), Lethendris's Wand (wand) |
+| Alzzin the Wildshaper (Dire Mawl East) | Fiendish Machete (one-handed sword), Satyr's Bow (bow), Lethtendris's Wand (wand) |
 | Prince Tortheldrim (Dire Mawl West) | Stoneshatter (crossbow), Stoneflower Staff (staff), Petrified Bark Shield (shield), Blade of the New Moon (dagger) |
-| King Gordokk (Dire Mawl North) | Barbarous Blade (two-handed sword), Mana Channelling Wand (wand), Monstrous Glaive (spear), Treant's Bane (two-handed axe) |
-| General Drakkisath (Upper Blackrock Spires) | Dal'Rhend's Sacred Charge (one-handed sword), Dal'Rhend's Tribal Guardian (one-handed sword), Felstriker (dagger), Blackhande Doomsaw (spear), Draconian Deflector (shield), Blackblade of Shahraam (two-handed sword) |
-| Darkmaster Gandeling (Scholomanse) | Headmaster's Charge (staff), Mirrah's Song (one-handed sword), Ancient Bone Bow (bow), Witchblade (dagger), Barovan Family Sword (two-handed sword) |
-| Balnazzer (Strathholme Living Side) | Skull's Ghastly Touch (wand), Demonshear (two-handed sword), Hammer of the Grand Crusader (two-handed mace), Gift of the Elven Magi (dagger) |
-| Baron Rivendere (Strathholme Dead Side) | Runeblade of Baron Rivendere (two-handed sword), Skullforge Reaver (one-handed sword), Slavedriver's Cane (staff), Screeching Bow (bow), Husk of Nerub'enkaan (shield), Bonescraper (dagger) |
+| King Gordokk (Dire Mawl North) | Barbarous Blade (two-handed sword), Mana Channeling Wand (wand), Monstrous Glaive (spear), Treant's Bane (two-handed axe) |
+| General Drakkisath (Upper Blackrock Spires) | Dal'Rend's Sacred Charge (one-handed sword), Dal'Rend's Tribal Guardian (one-handed sword), Felstriker (dagger), Blackhand Doomsaw (spear), Draconian Deflector (shield), Blackblade of Shahram (two-handed sword) |
+| Darkmaster Gandeling (Scholomanse) | Headmaster's Charge (staff), Mirah's Song (one-handed sword), Ancient Bone Bow (bow), Witchblade (dagger), Barovian Family Sword (two-handed sword) |
+| Balnazzer (Strathholme Living Side) | Skul's Ghastly Touch (wand), Demonshear (two-handed sword), Hammer of the Grand Crusader (two-handed mace), Gift of the Elven Magi (dagger) |
+| Baron Rivendere (Strathholme Dead Side) | Runeblade of Baron Rivendare (two-handed sword), Skullforge Reaver (one-handed sword), Slavedriver's Cane (staff), Screeching Bow (bow), Husk of Nerub'enkan (shield), Bonescraper (dagger) |
 | Gharr (The Moulten Core) | Drillborer Disk (shield), Aurastone Hammer (one-handed mace), Brutality Blade (one-handed sword), Gutgore Ripper (dagger) |
 | Gehennash, Lucifronn (The Moulten Core) | Crimson Shocker (wand) |
 | Shazrah, Lucifronn, Gehennash (The Moulten Core) | Sorcerous Dagger (dagger) |
@@ -3159,72 +3159,72 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Magmadarr (The Moulten Core) | Striker's Mark (bow), Earthshaker (two-handed mace) |
 | Golemmag the Incinerator (The Moulten Core) | Staff of Dominance (staff), Azuresong Mageblade (one-handed sword) |
 | Sulfuronn Harbinger (The Moulten Core) | Shadowstrike (spear) |
-| Majordomo Executis (The Moulten Core) | Core Hound Tooth (dagger), Finkel's Lava Dredger (two-handed mace) |
-| Ragnarros the Firelord (The Moulten Core) | Perdition's Blade (dagger), Bonereaver's Edge (two-handed sword), Spinal Reaper (two-handed axe), Malistarr's Defender (shield) |
-| Onyxea (Onyxea's Lair) | Deathbringer (one-handed axe), Vis'kagg the Bloodletter (one-handed sword) |
+| Majordomo Executis (The Moulten Core) | Core Hound Tooth (dagger), Finkle's Lava Dredger (two-handed mace) |
+| Ragnarros the Firelord (The Moulten Core) | Perdition's Blade (dagger), Bonereaver's Edge (two-handed sword), Spinal Reaper (two-handed axe), Malistar's Defender (shield) |
+| Onyxea (Onyxea's Lair) | Deathbringer (one-handed axe), Vis'kag the Bloodletter (one-handed sword) |
 | Razorgorr the Untamed (Blackwings' Lair) | Spineshatter (one-handed mace), The Untamed Blade (two-handed sword) |
 | Vaelastrass the Corrupt (Blackwings' Lair) | Dragonfang Blade (dagger), Red Dragonscale Protector (shield) |
-| Broodlord Lashlayar (Blackwings' Lair) | Heartstriker (bow), Maladathe, Runed Blade of the Black Flight (one-handed sword) |
+| Broodlord Lashlayar (Blackwings' Lair) | Heartstriker (bow), Maladath, Runed Blade of the Black Flight (one-handed sword) |
 | Firemawe, Ebonrocc, Flamegorr (Blackwings' Lair) | Drake Talon Cleaver (two-handed axe), Shadow Wing Focus Staff (staff) |
 | Flamegorr (Blackwings' Lair) | Dragon's Touch (wand), Herald of Woe (two-handed mace) |
-| Chromaggos (Blackwings' Lair) | Ashjre'thull, Crossbow of Smiting (crossbow), Chromatically Tempered Sword (one-handed sword), Claw of Chromaggos (dagger), Elementium Reinforced Bulwark (shield) |
-| Nefarion (Blackwings' Lair) | Ashkandii, Greatsword of the Brotherhood (two-handed sword), Crul'shorukk, Edge of Chaos (one-handed axe), Lok'ameer il Romathis (one-handed mace), Staff of the Shadow Flame (staff) |
-| High Priest Venoxiss (Zul'Gurubb) | Fang of Venoxiss (dagger) |
-| High Priestess Jeklikk (Zul'Gurubb) | Jeklikk's Crusher (two-handed mace) |
-| Gahz'rankaa (Zul'Gurubb) | Nat Paggle's Fish Terminator (staff), Tiggule's Harpoon (spear) |
-| Jin'doo the Hexxer (Zul'Gurubb) | Jin'doo's Judgement (staff), Jin'doo's Hexxer (one-handed mace) |
+| Chromaggos (Blackwings' Lair) | Ashjre'thul, Crossbow of Smiting (crossbow), Chromatically Tempered Sword (one-handed sword), Claw of Chromaggus (dagger), Elementium Reinforced Bulwark (shield) |
+| Nefarion (Blackwings' Lair) | Ashkandi, Greatsword of the Brotherhood (two-handed sword), Crul'shorukh, Edge of Chaos (one-handed axe), Lok'amir il Romathis (one-handed mace), Staff of the Shadow Flame (staff) |
+| High Priest Venoxiss (Zul'Gurubb) | Fang of Venoxis (dagger) |
+| High Priestess Jeklikk (Zul'Gurubb) | Jeklik's Crusher (two-handed mace) |
+| Gahz'rankaa (Zul'Gurubb) | Nat Pagle's Fish Terminator (staff), Tigule's Harpoon (spear) |
+| Jin'doo the Hexxer (Zul'Gurubb) | Jin'do's Judgement (staff), Jin'do's Hexxer (one-handed mace) |
 | High Priestess Arlock, High Priest Thekall (Zul'Gurubb) | Zulian Slicer (one-handed sword) |
-| Gri'lekk (Zul'Gurubb) | Gri'lekk's Carver (two-handed axe) |
+| Gri'lekk (Zul'Gurubb) | Gri'lek's Carver (two-handed axe) |
 | Hazza'rahh (Zul'Gurubb) | Thoughtblighter (wand) |
-| Renatakki (Zul'Gurubb) | Renatakki's Soul Conduit (one-handed sword), Pitchfork of Madness (spear) |
-| High Priestess Mar'lii (Zul'Gurubb) | Mar'lii's Touch (wand) |
-| Bloodlord Mandokirr (Zul'Gurubb) | Halberd of Smiting (spear), Mandokirr's Sting (bow) |
-| Hakkarr the Soulflayer (Zul'Gurubb) | Ancient Hakkarri Manslayer (one-handed axe), Warblade of the Hakkarri (one-handed sword), Fang of the Faceless (dagger), Zin'rokk, Destroyer of Worlds (two-handed sword), Touch of Chaos (wand), Aegis of the Blood God (shield) |
-| Kurrinnaxx (The Ruins of Ahn'Qirash) | Qirashi Sacrificial Dagger (dagger) |
-| General Rajaxxe (The Ruins of Ahn'Qirash) | Manslayer of the Qirashi (two-handed sword) |
-| Burru the Gorger (The Ruins of Ahn'Qirash) | Burru's Skull Fragment (shield) |
-| Ayamisse the Hunter (The Ruins of Ahn'Qirash) | Stinger of Ayamisse (one-handed mace), Bow of Taut Sinew (bow) |
+| Renatakki (Zul'Gurubb) | Renataki's Soul Conduit (one-handed sword), Pitchfork of Madness (spear) |
+| High Priestess Mar'lii (Zul'Gurubb) | Mar'li's Touch (wand) |
+| Bloodlord Mandokirr (Zul'Gurubb) | Halberd of Smiting (spear), Mandokir's Sting (bow) |
+| Hakkarr the Soulflayer (Zul'Gurubb) | Ancient Hakkari Manslayer (one-handed axe), Warblade of the Hakkari (one-handed sword), Fang of the Faceless (dagger), Zin'rokh, Destroyer of Worlds (two-handed sword), Touch of Chaos (wand), Aegis of the Blood God (shield) |
+| Kurrinnaxx (The Ruins of Ahn'Qirash) | Qiraji Sacrificial Dagger (dagger) |
+| General Rajaxxe (The Ruins of Ahn'Qirash) | Manslayer of the Qiraji (two-handed sword) |
+| Burru the Gorger (The Ruins of Ahn'Qirash) | Buru's Skull Fragment (shield) |
+| Ayamisse the Hunter (The Ruins of Ahn'Qirash) | Stinger of Ayamiss (one-handed mace), Bow of Taut Sinew (bow) |
 | Ossirrian the Unscarred (The Ruins of Ahn'Qirash) | Crossbow of Imminent Doom (crossbow), Sand Polished Hammer (one-handed mace), Staff of the Ruins (staff) |
-| The Prophet Skerram (The Temple of Ahn'Qirash) | Hammer of Ji'zhii (two-handed mace), Staff of the Qirashi Prophets (staff) |
-| Lord Krii, Princess Yauji, Vemme (The Temple of Ahn'Qirash) | Wand of Qirashi Nobility (wand) |
-| Battleguard Sarturra, Fankriss the Unyeilding (The Temple of Ahn'Qirash) | Ancient Qirashi Ripper (one-handed sword) |
+| The Prophet Skerram (The Temple of Ahn'Qirash) | Hammer of Ji'zhi (two-handed mace), Staff of the Qiraji Prophets (staff) |
+| Lord Krii, Princess Yauji, Vemme (The Temple of Ahn'Qirash) | Wand of Qiraji Nobility (wand) |
+| Battleguard Sarturra, Fankriss the Unyeilding (The Temple of Ahn'Qirash) | Ancient Qiraji Ripper (one-handed sword) |
 | Fankriss the Unyeilding (The Temple of Ahn'Qirash) | Barb of the Sand Reaver (spear) |
 | Visciduss (The Temple of Ahn'Qirash) | Sharpened Silithid Femur (one-handed sword) |
-| Princess Huhurann (The Temple of Ahn'Qirash) | Huhurann's Stinger (bow) |
-| Emperor Vek'nilosh, Emperor Vek'lorr (The Temple of Ahn'Qirash) | Kalimdorr's Revenge (two-handed sword) |
+| Princess Huhurann (The Temple of Ahn'Qirash) | Huhuran's Stinger (bow) |
+| Emperor Vek'nilosh, Emperor Vek'lorr (The Temple of Ahn'Qirash) | Kalimdor's Revenge (two-handed sword) |
 | Ouroe (The Temple of Ahn'Qirash) | Wormscale Blocker (shield) |
 | C'Thunn (The Temple of Ahn'Qirash) | Dark Edge of Insanity (two-handed axe), Death's Sting (dagger), Scepter of the False Prophet (one-handed mace) |
 | Grand Widow Faerlinna (Naxxramus) | Widow's Remorse (one-handed sword), The Widow's Embrace (one-handed mace) |
-| Maexna (Naxxramus) | Maexna's Fang (dagger), Wraith Blade (one-handed sword) |
+| Maexna (Naxxramus) | Maexxna's Fang (dagger), Wraith Blade (one-handed sword) |
 | Patchwerck (Naxxramus) | Severance (two-handed axe), The Plague Bearer (shield) |
 | Patchwerck, Anub'Rekkan (Naxxramus) | Wand of Fates (wand) |
 | Grobulus (Naxxramus) | Midnight Haze (dagger), The End of Dreams (one-handed mace) |
 | Glutt (Naxxramus) | Claymore of Unholy Might (two-handed sword), Death's Bargain (shield) |
 | Thadius, Stalaggh, Feugenn (Naxxramus) | Spire of Twilight (staff) |
 | Thadius (Naxxramus) | The Castigator (one-handed mace) |
-| Instructor Razuvius (Naxxramus) | Ibliss, Blade of the Fallen Seraph (one-handed sword) |
+| Instructor Razuvius (Naxxramus) | Iblis, Blade of the Fallen Seraph (one-handed sword) |
 | Instructor Razuvius, Gothikk the Harvester (Naxxramus) | Wand of the Whispering Dead (wand) |
 | Thane Korth'azzar, Lady Blaumeuxx, Sir Zelliek, Baron Rivenderre (Naxxramus) | Corrupted Ashbringer (two-handed sword) |
 | Lady Blaumeuxx, Baron Rivenderre (Naxxramus) | Soulstring (bow) |
 | Thane Korth'azzar, Sir Zelliek (Naxxramus) | Maul of the Redeemed Crusader (two-handed mace) |
 | Nothh the Plaguebringer, Heigann the Unclean (Naxxramus) | Hatchet of Sundered Bone (one-handed axe) |
-| Lothebb (Naxxramus) | Brimstone Staff (staff), The Eye of Nerubb (spear) |
+| Lothebb (Naxxramus) | Brimstone Staff (staff), The Eye of Nerub (spear) |
 | Saphiron (Naxxramus) | The Face of Death (shield) |
-| Kel'Thuzar (Naxxramus) | Gressill, Dawn of Ruin (one-handed sword), Kingsfall (dagger), Might of Menethill (two-handed mace), Nerubian Slavemaker (crossbow), Soulseeker (staff), Hammer of the Twisting Nether (one-handed mace), Doomfinger (wand), The Hungering Cold (one-handed sword) |
+| Kel'Thuzar (Naxxramus) | Gressil, Dawn of Ruin (one-handed sword), Kingsfall (dagger), Might of Menethil (two-handed mace), Nerubian Slavemaker (crossbow), Soulseeker (staff), Hammer of the Twisting Nether (one-handed mace), Doomfinger (wand), The Hungering Cold (one-handed sword) |
 | Vazrudan the Herald (Hellfire Rampart) | Hellreaver (spear), Feltooth Eviscerator (dagger), Blood Knight Defender (shield), Crystalfire Staff (staff) |
 | Keli'dun the Breaker (The Blood Furnaces) | Warsong Howling Axe (two-handed axe), Adamantine Repeater (crossbow), The Willbreaker (one-handed sword), Diamond-Core Sledgemace (one-handed mace) |
 | Quagmirrun (The Slave Pen) | Bleeding Hollow Warhammer (one-handed mace), Phosphorescent Blade (one-handed sword), Calming Spore Reed (wand), Coilfang Needler (crossbow) |
 | The Blackened Stalker (The Underbogs) | The Stalker's Fangs (dagger), The Black Stalk (wand), Endbringer (two-handed sword), Stormshield of Renewal (shield) |
-| Nexus-Prince Shaffer (The Mana-Tomb) | Ethereal Warp-Bow (bow), Grand Sceptre of the Nexus-Kings (staff), Warp-Storm Warblade (one-handed sword), Twinblade of Mastery (dagger) |
-| Exarch Maladar (The Auchenay Crypts) | Ironstaff of Regeneration (staff), The Harvester of Souls (one-handed axe), Shaardh the Lesser (one-handed sword) |
-| The Epoch Hunter (Olde Hillsbrad) | Time-Shifted Dagger (dagger), Reaver of the Infinites (two-handed axe), Bloodskull Destroyer (one-handed mace), Amanni Venom-Axe (one-handed axe) |
-| Talon King Ikkis (The Sethekk Hall) | Crow Wing Reaper (two-handed axe), Terrok's Nightmace (one-handed mace), Terrok's Shadowstaff (staff), Talon of Anzuu (dagger) |
+| Nexus-Prince Shaffer (The Mana-Tomb) | Ethereal Warp-Bow (bow), Grand Scepter of the Nexus-Kings (staff), Warp-Storm Warblade (one-handed sword), Twinblade of Mastery (dagger) |
+| Exarch Maladar (The Auchenay Crypts) | Ironstaff of Regeneration (staff), The Harvester of Souls (one-handed axe), Shaarde the Lesser (one-handed sword) |
+| The Epoch Hunter (Olde Hillsbrad) | Time-Shifted Dagger (dagger), Reaver of the Infinites (two-handed axe), Bloodskull Destroyer (one-handed mace), Amani Venom-Axe (one-handed axe) |
+| Talon King Ikkis (The Sethekk Hall) | Crow Wing Reaper (two-handed axe), Terokk's Nightmace (one-handed mace), Terokk's Shadowstaff (staff), Talon of Anzu (dagger) |
 | Murmer (The Shadow Labyrinths) | Greatsword of Horrid Dreams (one-handed sword), Silvermoon Crest Shield (shield), Whispering Blade of Slaying (dagger), Wand of the Netherwing (wand) |
 | Warchief Kargoth Bladefist (The Shattered Hall) | Nexus Torch (wand), Firemaul of Destruction (two-handed mace), Skyfire Hawk-Bow (bow), Runesong Dagger (dagger) |
 | Warlord Kalithrash (The Steam Vault) | Wrathtide Longbow (bow), Serpentcrest Life-Staff (staff) |
-| Aeonis (The Black Mire) | Bloodfire Greatstaff (staff), Lattro's Shifting Sword (one-handed sword), Quantum Blade (two-handed sword), Melmortha's Twilight Longbow (bow) |
+| Aeonis (The Black Mire) | Bloodfire Greatstaff (staff), Latro's Shifting Sword (one-handed sword), Quantum Blade (two-handed sword), Melmorta's Twilight Longbow (bow) |
 | Pathalion the Calculator (The Mechanarr) | Edge of the Cosmos (one-handed sword), The Sun Eater (one-handed sword), Plasma Rat's Hyper-Scythe (spear), Stellaris (one-handed axe) |
-| Warpsplintered (The Botanicum) | Warpstaff of Arcanum (staff), Greatsword of Forlorn Visions (two-handed sword), Warpsplinter's Thorn (dagger), Aegis of the Sunbird (shield) |
+| Warpsplintered (The Botanicum) | Warpstaff of Arcanum (staff), Greatsword of Forlorn Visions (two-handed sword), Warp Splinter's Thorn (dagger), Aegis of the Sunbird (shield) |
 | Harbinger Skyrisse (The Arcatraxx) | Hungering Spineripper (dagger), Nether Core's Control Rod (wand), Emberhawk Crossbow (crossbow), Warmaul of Infused Light (two-handed mace) |
 | Kael'thos Sunstrider (The Magisters' Terraces) | Sun-Forged Cleaver (one-handed axe), Jaded Crystal Dagger (dagger), Battle-Mace of the High Priestess (one-handed mace) |
 | Moroess (Karazahn) | Emerald Ripper (dagger) |
@@ -3238,87 +3238,87 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Netherspight (Karazahn) | Spiteblade (one-handed sword) |
 | Terestian Illhooff (Karazahn) | Fool's Bane (one-handed mace) |
 | Warchief Blackhande (Karazahn) | Triptych Shield of the Ancients (shield) |
-| Prince Malchezzar (Karazahn) | Light's Justice (one-handed mace), Malchezeen (dagger), Nathrezzim Mindblade (dagger), Sunfury Bow of the Phoenix (bow), Gorehowl (two-handed axe) |
+| Prince Malchezzar (Karazahn) | Light's Justice (one-handed mace), Malchazeen (dagger), Nathrezim Mindblade (dagger), Sunfury Bow of the Phoenix (bow), Gorehowl (two-handed axe) |
 | High King Maulgarr, Kroshh Firehand, Olmm the Summoner, Kigler the Crazed, Blindeyes the Seer (Gruull's Lair) | Hammer of the Naaru (two-handed mace) |
-| Gruull the Dragonkiller (Gruull's Lair) | Aldorri Legacy Defender (shield), Axe of the Gronn Lords (two-handed axe), Bloodmaw Magus-Blade (one-handed sword) |
-| Magtheridonn (Magtheridonn's Lair) | Aegis of the Vindicator (shield), Crystalheart Pulse-Staff (staff), Eredarr Wand of Obliteration (wand), Glaive of the Pit (spear) |
+| Gruull the Dragonkiller (Gruull's Lair) | Aldori Legacy Defender (shield), Axe of the Gronn Lords (two-handed axe), Bloodmaw Magus-Blade (one-handed sword) |
+| Magtheridonn (Magtheridonn's Lair) | Aegis of the Vindicator (shield), Crystalheart Pulse-Staff (staff), Eredar Wand of Obliteration (wand), Glaive of the Pit (spear) |
 | The Lurker Beneath (Serpentshrine Caverns) | Mallet of the Tides (one-handed mace) |
 | Leotheros the Blind (Serpentshrine Caverns) | Fang of the Leviathan (one-handed sword) |
 | Fathom-Lord Karathros (Serpentshrine Caverns) | World Breaker (two-handed mace) |
 | Morogrimm Tidewalker (Serpentshrine Caverns) | Luminescent Rod of the Naaru (wand) |
-| Lady Vashje (Serpentshrine Caverns) | Fang of Vashje (dagger), Lightfathom Sceptre (one-handed mace), Serpent Spine Longbow (bow) |
+| Lady Vashje (Serpentshrine Caverns) | Fang of Vashj (dagger), Lightfathom Scepter (one-handed mace), Serpent Spine Longbow (bow) |
 | Al'arr, the Phoenix God (The Tempest Keep) | Netherbane (one-handed axe) |
 | High Astromancer Solarien (The Tempest Keep) | Ethereum Life-Staff (staff), Heartrazor (dagger), Wand of the Forgotten Star (wand) |
 | Prince Kael'thos (The Tempest Keep) | Rod of the Sun King (one-handed mace), The Nexus Key (staff), Twinblade of the Phoenix (two-handed sword) |
 | Rage Winterchille (Hyjal Summits) | Tracker's Blade (dagger) |
 | Anetherion (Hyjal Summits) | Bastion of Light (shield), Blade of Infamy (one-handed sword), Pillar of Ferocity (staff) |
-| Kaz'roggal (Hyjal Summits) | Hammer of Atonement (one-handed mace), Kaz'roggal's Hardened Heart (shield) |
+| Kaz'roggal (Hyjal Summits) | Hammer of Atonement (one-handed mace), Kaz'rogal's Hardened Heart (shield) |
 | Azgalorr (Hyjal Summits) | Boundless Agony (dagger) |
-| Archimonde the Defiler (Hyjal Summits) | Antonidus's Aegis of Rapt Concentration (shield), Apostle of Arguss (staff), Bristleblitz Striker (bow), Cataclysm's Edge (two-handed sword), Tempest of Chaos (one-handed sword) |
+| Archimonde the Defiler (Hyjal Summits) | Antonidas's Aegis of Rapt Concentration (shield), Apostle of Argus (staff), Bristleblitz Striker (bow), Cataclysm's Edge (two-handed sword), Tempest of Chaos (one-handed sword) |
 | High Warlord Naj'entos (The Black Temple) | Halberd of Desolation (spear), Rising Tide (one-handed axe), The Maelstrom's Fury (dagger) |
 | Supremos (The Black Temple) | Legionkiller (crossbow), The Brutalizer (one-handed axe) |
 | Terron Gorefiend (The Black Temple) | Soul Cleaver (two-handed axe) |
 | Gurtog Bloodboil (The Black Temple) | Messenger of Fate (dagger), Wand of Prismatic Focus (wand) |
 | Reliquary of the Lost Soul (The Black Temple) | Torch of the Damned (two-handed mace) |
 | Mother Shahrazz (The Black Temple) | Blade of Savagery (one-handed sword) |
-| Illidann Stormrage (The Black Temple) | Black Bow of the Betrayer (bow), Bulwark of Azzinnoth (shield), Crystal Spire of Karaborr (one-handed mace), Shard of Azzinnoth (dagger), Zhar'dhoom, Greatstaff of the Devourer (staff) |
+| Illidann Stormrage (The Black Temple) | Black Bow of the Betrayer (bow), Bulwark of Azzinoth (shield), Crystal Spire of Karabor (one-handed mace), Shard of Azzinoth (dagger), Zhar'dhoom, Greatstaff of the Devourer (staff) |
 | Hex Lord Malacrasse (Zul'Amann) | Heartless (one-handed sword) |
-| Zul'jinn (Zul'Amann) | Ancient Amanni Longbow (bow), Blade of Twisted Visions (one-handed sword), Cleaver of the Unforgiving (one-handed axe), Dark Blessing (one-handed mace), Jin'rohkk, the Great Apocalypse (two-handed sword) |
-| Kalecgoss (The Sunwell Plateaus) | Dragonscale-Encrusted Longblade (one-handed sword), Fang of Kalecgoss (dagger) |
+| Zul'jinn (Zul'Amann) | Ancient Amani Longbow (bow), Blade of Twisted Visions (one-handed sword), Cleaver of the Unforgiving (one-handed axe), Dark Blessing (one-handed mace), Jin'rohkk, the Great Apocalypse (two-handed sword) |
+| Kalecgoss (The Sunwell Plateaus) | Dragonscale-Encrusted Longblade (one-handed sword), Fang of Kalecgos (dagger) |
 | Brutalluss (The Sunwell Plateaus) | Reign of Misery (one-handed mace) |
 | Felmist (The Sunwell Plateaus) | Grand Magister's Staff of Torrents (staff), Sword Breaker's Bulwark (shield) |
-| Grand Warlock Alythes, Lady Sacrolashe (The Sunwell Plateaus) | Archon's Gavel (one-handed mace), Golden Bow of Quel'Thallas (bow), Shiv of Exsanguination (dagger) |
+| Grand Warlock Alythes, Lady Sacrolashe (The Sunwell Plateaus) | Archon's Gavel (one-handed mace), Golden Bow of Quel'Thalas (bow), Shiv of Exsanguination (dagger) |
 | M'uruu, Entropiuss (The Sunwell Plateaus) | Aegis of Angelic Fortune (shield), Muramassa (one-handed sword) |
-| Kil'jaedenn the Deceiver (The Sunwell Plateaus) | Apollyon, the Soul-Render (two-handed sword), Crux of the Apocalypse (dagger), Golden Staff of the Sin'dorai (staff), Hammer of Sanctification (one-handed mace), Sunflare (dagger) |
-| Ingvarr the Plunderer (Utgard Keep) | Ingvarr's Monolithic Cleaver (two-handed axe), Enraged Feral Staff (staff), Wand of the San'layne (wand), Dagger of Betrayal (dagger) |
+| Kil'jaedenn the Deceiver (The Sunwell Plateaus) | Apollyon, the Soul-Render (two-handed sword), Crux of the Apocalypse (dagger), Golden Staff of the Sin'dorei (staff), Hammer of Sanctification (one-handed mace), Sunflare (dagger) |
+| Ingvarr the Plunderer (Utgard Keep) | Ingvar's Monolithic Cleaver (two-handed axe), Enraged Feral Staff (staff), Wand of the San'layn (wand), Dagger of Betrayal (dagger) |
 | Keristrassa (The Nexxus) | Glacier Sharpened Vileblade (dagger), War Mace of Unrequited Love (one-handed mace), Bulwark of the Noble Protector (shield) |
 | Anub'arrak (Azjol-Nerab) | Rod of the Fallen Monarch (wand), Crypt Lord's Deft Blade (one-handed sword), Cobweb Machete (dagger), Life-Staff of the Web Lair (staff) |
-| Herald Volazz (Ahn'kahat) | Wand of Ahn'kahat (wand), Staff of Sinister Claws (staff), Titanium Compound Bow (bow), Amanittar Skullbow (crossbow) |
-| The Prophet Tharron'ja (Drak'Tharun Keep) | Tharron'ja's Aegis (shield), Mojo Masked Crusher (two-handed mace), Summoner's Stone Gavel (one-handed mace), Cursed Lich Blade (one-handed sword) |
+| Herald Volazz (Ahn'kahat) | Wand of Ahn'kahet (wand), Staff of Sinister Claws (staff), Titanium Compound Bow (bow), Amanitar Skullbow (crossbow) |
+| The Prophet Tharron'ja (Drak'Tharun Keep) | Tharon'ja's Aegis (shield), Mojo Masked Crusher (two-handed mace), Summoner's Stone Gavel (one-handed mace), Cursed Lich Blade (one-handed sword) |
 | Cyanigossa (The Violet Holds) | Jailer's Baton (staff), Saliva Corroded Pike (spear), Riot Shield (shield), The Key (one-handed axe) |
-| Gal'darrah (Gundrakk) | Witch Doctor's Wildstaff (staff), Wand of Sserattus (wand), Drakkarri Hunting Bow (bow) |
+| Gal'darrah (Gundrakk) | Witch Doctor's Wildstaff (staff), Wand of Sseratus (wand), Drakkari Hunting Bow (bow) |
 | Sjonnirr the Ironshaper (The Hall of Stones) | The Fleshshaper (dagger), Hammer of Grief (two-handed mace) |
 | Lokken (The Hall of Lightnings) | Ancient Measuring Rod (wand), Colossal Skull-Clad Cleaver (two-handed axe), Lightning Giant Staff (staff) |
-| Ley-Guardian Eregoss (The Occulus) | Lifeblade of Belgaristrass (dagger), The Interrogator (one-handed sword), Cloudstrider's Waraxe (one-handed axe) |
-| Mal'Gannis (The Culling of Strathholme) | Leekah's Shield (shield), Dreadlord's Blade (two-handed sword), Royal Crest of Lordaeran (shield) |
+| Ley-Guardian Eregoss (The Occulus) | Lifeblade of Belgaristrasz (dagger), The Interrogator (one-handed sword), Cloudstrider's Waraxe (one-handed axe) |
+| Mal'Gannis (The Culling of Strathholme) | Leeka's Shield (shield), Dreadlord's Blade (two-handed sword), Royal Crest of Lordaeron (shield) |
 | King Ymirron (Utgard Pinnacle) | Trophy Gatherer (bow) |
-| The Blackest Knight (The Trial of the Champions) | Spectral Kris (dagger), Peacekeeper Blade (one-handed sword), Aledarr's Battlestar (one-handed mace), Marrowstrike (spear) |
+| The Blackest Knight (The Trial of the Champions) | Spectral Kris (dagger), Peacekeeper Blade (one-handed sword), Aledar's Battlestar (one-handed mace), Marrowstrike (spear) |
 | Devourer of the Souls (The Forge of the Souls) | Tower of the Mouldering Corpse (staff), Heartshiver (dagger), Seethe (one-handed sword), Lucky Old Sun (one-handed mace) |
 | Scourgelord Tyrannuss (The Pits of Saron) | Protector of Frigid Souls (shield), Engraved Gargoyle Femur (staff), Rimefang's Claw (one-handed sword), Surgeon's Needle (dagger) |
-| Marwynn (The Hall of Reflections) | Splintered Door of the Citadel (shield), Orca-Hunter's Harpoon (spear), Falrick's Wrist-Chopper (one-handed axe), Soulsplinter (wand) |
+| Marwynn (The Hall of Reflections) | Splintered Door of the Citadel (shield), Orca-Hunter's Harpoon (spear), Falric's Wrist-Chopper (one-handed axe), Soulsplinter (wand) |
 | Sarthareon (The Obsidean Sanctum) | Staff of Restraint (staff) |
-| Malygus the Spell-Weaver (The Eye of Eternety) | Barricade of Eternity (shield), Greatstaff of the Nexus (staff), Hailstorm (one-handed sword), Ice Spire Sceptre (one-handed mace) |
+| Malygus the Spell-Weaver (The Eye of Eternety) | Barricade of Eternity (shield), Greatstaff of the Nexus (staff), Hailstorm (one-handed sword), Ice Spire Scepter (one-handed mace) |
 | Flame Leviathon (Ulduan) | Firesoul (one-handed sword), Ironsoul (two-handed mace), Petrified Ivy Sprig (wand) |
 | Ignus the Furnace Master (Ulduan) | Relentless Edge (spear), Intensity (staff), Worldcarver (two-handed axe) |
-| Razorscail (Ulduan) | Razorscail Talon (one-handed sword) |
+| Razorscail (Ulduan) | Razorscale Talon (one-handed sword) |
 | XT-002 Deconstructer (Ulduan) | Golem-Shard Sticker (dagger), Pulsing Spellshield (shield), Twisted Visage (staff) |
 | Runemaster Molgeym, Stormcaller Brundur, Steelbreacher (Ulduan) | Rune-Etched Nightblade (one-handed sword), Stormtip (dagger), Rapture (staff) |
-| Algalan the Observer (Ulduan) | Bulwark of Algalan (shield), Constellus (one-handed mace), Dreambinder (staff) |
+| Algalan the Observer (Ulduan) | Bulwark of Algalon (shield), Constellus (one-handed mace), Dreambinder (staff) |
 | Kolagarn (Ulduan) | Spire of Withering Dreams (staff) |
 | Auriya (Ulduan) | Siren's Cry (bow), Stonerender (one-handed mace) |
 | Freyja (Ulduan) | The Lifebinder (staff), Unraveling Reach (staff) |
 | Thorum (Ulduan) | Vulmirr, the Northern Tempest (one-handed mace) |
 | Hodur (Ulduan) | Northern Barrier (shield), Staff of Endless Winter (staff) |
 | Mimeron (Ulduan) | Pulse Baton (one-handed mace) |
-| General Vezaks (Ulduan) | Shadowbite (dagger), Lotraffen, Spear of the Damned (spear), Sceptre of Lost Souls (wand) |
-| Yogg-Saran (Ulduan) | Abadon (two-handed sword), Deliverance (crossbow), Devotion (staff), Earthshaper (two-handed mace), Touch of Madness (one-handed axe) |
+| General Vezaks (Ulduan) | Shadowbite (dagger), Lotraffen, Spear of the Damned (spear), Scepter of Lost Souls (wand) |
+| Yogg-Saran (Ulduan) | Abaddon (two-handed sword), Deliverance (crossbow), Devotion (staff), Earthshaper (two-handed mace), Touch of Madness (one-handed axe) |
 | Gormuk the Impaler, Dreadscayle, Acidmaugh, Icehowle (The Trial of the Crusaders) | Blade of the Unbroken Covenant (one-handed sword), Hellion Glaive (spear) |
 | Lord Jaraxxas (The Trial of the Crusaders) | Orcish Deathblade (dagger), Lionhead Slasher (one-handed axe), Death's Head Crossbow (crossbow) |
 | Gorgrim Shadowcleeve (The Trial of the Crusaders) | Justicebringer (two-handed axe), Bastion of Purity (shield) |
 | Fjola Lightbain, Eydis Darkbain (The Trial of the Crusaders) | Icefall Blade (dagger), Reckoning (two-handed sword), Enlightenment (staff) |
 | Anub'arakk the Traitor (The Trial of the Crusaders) | Archon Glaive (spear), Crusader's Glory (one-handed sword), Blackhorn Bludgeon (one-handed mace), Misery's End (one-handed mace) |
 | Lord Marrowgarr (The Icecrown Citadell) | Bone Warden's Splitter (one-handed axe), Bryntroll, the Bone Arbiter (two-handed axe), Frozen Bonespike (dagger) |
-| Lady Deathwisper (The Icecrown Citadell) | Zodd's Repeating Longbow (bow), Heartpierce (dagger), Nibelung (staff) |
+| Lady Deathwisper (The Icecrown Citadell) | Zod's Repeating Longbow (bow), Heartpierce (dagger), Nibelung (staff) |
 | High Overlord Saurfeng (The Icecrown Citadell) | Neverending Winter (shield), Midnight Sun (dagger) |
-| Deathbringer Saurfeng (The Icecrown Citadell) | Ramaladne's Blade of Culling (two-handed axe), Bloodvenom Blade (one-handed sword), Mag'harri Chieftain's Staff (staff) |
+| Deathbringer Saurfeng (The Icecrown Citadell) | Ramaladni's Blade of Culling (two-handed axe), Bloodvenom Blade (one-handed sword), Mag'hari Chieftain's Staff (staff) |
 | Rotfayce (The Icecrown Citadell) | Rib Spreader (dagger), Trauma (one-handed mace), Corpse-Impaling Spike (wand) |
 | Festergutt (The Icecrown Citadell) | Gutbuster (one-handed mace), Distant Land (staff) |
 | Professor Putricyde (The Icecrown Citadell) | Flesh-Carving Scalpel (dagger), Rigormortis (one-handed sword) |
-| Prince Valanarr, Prince Taldarim, Prince Kelseth (The Icecrown Citadell) | Herssir's Greatspear (spear), Soulbreaker (one-handed sword), Wand of Ruby Claret (wand) |
-| Sister Svalnar (The Icecrown Citadell) | Oxheart (two-handed mace), Nightmare Ender (wand), Sister Svalnar's Aether Staff (staff) |
+| Prince Valanarr, Prince Taldarim, Prince Kelseth (The Icecrown Citadell) | Hersir's Greatspear (spear), Soulbreaker (one-handed sword), Wand of Ruby Claret (wand) |
+| Sister Svalnar (The Icecrown Citadell) | Oxheart (two-handed mace), Nightmare Ender (wand), Sister Svalna's Aether Staff (staff) |
 | Sindragossa (The Icecrown Citadell) | Lost Pavise of the Blue Flight (shield) |
 | Blood-Queen Lana'thell (The Icecrown Citadell) | Bloodsipper (dagger), Icecrown Glacial Wall (shield), Dying Light (staff) |
-| The Lich King (The Icecrown Citadell) | Bloodsurge, Kel'Thuzar's Blade of Agony (one-handed sword), Fal'inrushe, Defender of Quel'Thallas (crossbow), Glorenzelge, High-Blade of the Silver Hand (two-handed sword), Havoc's Call, Blade of Lordaeran Kings (one-handed axe), Oathbinder, Charge of the Ranger-General (spear), Royal Sceptre of Terenus II (one-handed mace), Archuss, Greatstaff of Antonidus (staff), Heaven's Fall, Kryss of a Thousand Lies (dagger) |
+| The Lich King (The Icecrown Citadell) | Bloodsurge, Kel'Thuzad's Blade of Agony (one-handed sword), Fal'inrushe, Defender of Quel'Thallas (crossbow), Glorenzelge, High-Blade of the Silver Hand (two-handed sword), Havoc's Call, Blade of Lordaeran Kings (one-handed axe), Oathbinder, Charge of the Ranger-General (spear), Royal Scepter of Terenas II (one-handed mace), Archuss, Greatstaff of Antonidus (staff), Heaven's Fall, Kryss of a Thousand Lies (dagger) |
 
 ## The Lore Library
 Pause menu → **Lore Library** (Steve, 2026-12-24: "I want a Lore Library where it has info about each zone, dungeon, boss. Accessible from the pause menu"): every zone, dungeon and raid by region, in the order you come to them, each with its story and those of its bosses, with their pictures. Each opens as you unlock it ("Open as you unlock them, not beat"; `loreOpen`): a zone's once you've been there, a dungeon's or raid's, all its bosses included, once it's open at the Meeting Stone; the rest are listed with a lock and what opens them. Back is at the top of every page as well as the foot, held there with the title. The Meeting Stone's **Lore** button shows the same for the dungeon picked, once it's open.

@@ -140,7 +140,7 @@ def darkruned(k, w):
     k.cape(w.cape)
 
 
-# ═════════ Tier 9, Thassarion's: royal blue under pale gold, half-moon fins at the helm and great crescent blades standing on the shoulders ═════════
+# ═════════ Tier 9, Thassarian's: royal blue under pale gold, half-moon fins at the helm and great crescent blades standing on the shoulders ═════════
 @tier('dreadknight9', glow=0x40a8f0, plate=framed(worn(0x3e4a72, 1, 0.55, 1.3), 0xb0a878, 0.07), gold=framed(edged(worn(0xa09a70, 2, 0.5, 1.25)), 0xd0c89c, 0.05), rim=rolled(0xb8b080), fin=framed(edged(worn(0xa8a48c, 3, 0.55, 1.2)), 0xd8d0b0, 0.05), blue=framed(woven(0x2c5a80, 4, folds=3), 0xb0a878, 0.05), scarf=woven(0x24547a, 5, folds=3), under=woven(0x2a3a5c, 6), glove=framed(hide(0x4a4a50, 7), 0x8a8460, 0.06), dark=DK, breast=framed(scrolls(worn(0x3c4870, 8, 0.55, 1.3), 0x9098b0, reps=1), 0xb8b080, 0.06), fur=pelt(0xc08a40, 9), skull=bone(0xc4bc94, 10), boot=framed(edged(worn(0x7a6440, 11, 0.55, 1.2)), 0xb8b080, 0.06), thigh=framed(worn(0x42507a, 12, 0.55, 1.3), 0xb8b080, 0.08), gem_g=bright(0x60c0ff), cape=cape_cloth(woven(0x26436c, 13, folds=3), 0xb8b080, mark_skull))
 def thassarion(k, w):
     hx, hy = k.hc

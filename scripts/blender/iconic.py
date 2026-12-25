@@ -133,7 +133,7 @@ def impenetrable(k, w):  # dark and gold, closed: a mask of overlapping plates s
         for q in (-1, 1): fan(p, w.plate, w.rim, (0.36 * q, hy - 0.2, 1.93), ((55, 0.34), (28, 0.3)), 0.075, HEAD, back=0.5, k=q, rim_w=0.018)
 
 
-@piece('plate_crown_of_anasterrian', glow=0x90ff30, plate=worn(0x3e444a, 1, 0.55, 1.35), red=worn(0x5e2a20, 2, 0.6, 1.25), rim=rolled(0x6c747c), gem_g=bright(0xa8ff50), dark=DK)
+@piece('plate_crown_of_anasterian', glow=0x90ff30, plate=worn(0x3e444a, 1, 0.55, 1.35), red=worn(0x5e2a20, 2, 0.6, 1.25), rim=rolled(0x6c747c), gem_g=bright(0xa8ff50), dark=DK)
 def anasterian(k, w):  # a blackened mask under two great square-shouldered horns that stand up either side, a green eye at the brow
     hy = k.hc[1]; helm(k, w.plate, w.rim, dark=w.dark, cheek=w.red, open_=5, keel=0.09)
     with k.on('head', 'metal') as p:
@@ -154,7 +154,7 @@ def ram(k, w, L=1.0):  # (Broken Ram Skull and Landsoul's: a rune-lit iron helm,
         for q in (-1, 1): spine_tube(p, w.rune_g, [(0.12 * q, hy - 0.5, 1.95), (0.2 * q, hy - 0.46, 1.98), (0.24 * q, hy - 0.45, 1.92)], [0.012, 0.012, 0.004], HEAD, sides=5)
     eyes(k, w.rune_g, z=1.68, r=0.02)
 piece('plate_broken_ram_skull_helm', glow=0x40e8ff, plate=worn(0x6c708a, 1, 0.6, 1.25), face=worn(0x9094b0, 7, 0.8, 1.3), rim=rolled(0x8a8ea4), horn=ringed(0xd0d8cc, 0x5a7a7c, 10), rune_g=bright(0x60f0ff), dark=DK)(ram)
-piece('plate_landsoules_horned_greathelm', glow=0x40e8ff, plate=worn(0x666a72, 1, 0.6, 1.25), face=worn(0x9a968c, 7, 0.8, 1.3), rim=rolled(0xa89a78), horn=ringed(0xd8ccb0, 0x6a5a48, 10), rune_g=bright(0x60f0ff), dark=DK)(lambda k, w: ram(k, w, 1.2))
+piece('plate_landsouls_horned_greathelm', glow=0x40e8ff, plate=worn(0x666a72, 1, 0.6, 1.25), face=worn(0x9a968c, 7, 0.8, 1.3), rim=rolled(0xa89a78), horn=ringed(0xd8ccb0, 0x6a5a48, 10), rune_g=bright(0x60f0ff), dark=DK)(lambda k, w: ram(k, w, 1.2))
 
 
 # ═════════ Mail helms ═════════
@@ -193,7 +193,7 @@ def big_bad_wolf(k, w):  # his whole head over the wearer's: long muzzle, bared 
         for i in range(4): blade_geo(p, w.brow, (0, hy - 0.05 + 0.13 * i, 2.12 - 0.05 * i * i * 0.6), V(0, 0.9, 0.8), V(1, 0, 0), 0.26, 0.2, t=0.07, bones=HEAD)
 
 
-@piece('mail_maulgarrs_warhelm', glow=0xd030e0, skin=scales(0xb8542a, 0xf0a058, 8, 6), brow=worn(0xd8883c, 4), tooth=worn(0xf0e0b8, 5, 0.8, 1.2), eye_g=bright(0xe050f0), hem=rolled(0xe09a48), horn=ringed(0xe8b878, 0x9a5a28, 9), fin=framed(worn(0x8a1c14, 6, 0.6, 1.3), 0xd07a30, 0.05))
+@piece('mail_maulgars_warhelm', glow=0xd030e0, skin=scales(0xb8542a, 0xf0a058, 8, 6), brow=worn(0xd8883c, 4), tooth=worn(0xf0e0b8, 5, 0.8, 1.2), eye_g=bright(0xe050f0), hem=rolled(0xe09a48), horn=ringed(0xe8b878, 0x9a5a28, 9), fin=framed(worn(0x8a1c14, 6, 0.6, 1.3), 0xd07a30, 0.05))
 def maulgar(k, w):  # a red dragon's head: horns swept up and back, webbed crests behind the jaw and over the crown
     hy = k.hc[1]; beast_helm(k, w, z=1.93, s=1.95, y=-0.1, snout=0.85, teeth=5)
     horns2(k, w.horn, (0.22, 0.06, 2.1), (0.35, 0.35, 1), 0.8, 0.1, (0.0, 1.0, 0.1), n=8, sides=8)
@@ -242,7 +242,7 @@ def eyepatch(k, w, side=-1):
         c = V(0.15 * side, hy - 0.43, 1.64); X = V(1, 0.33 * side, 0).normalized()
         plaque(p, w.patch, w.rim, [(-0.13, 0.1), (0.0, 0.13), (0.13, 0.09), (0.12, -0.05), (0.04, -0.15), (-0.05, -0.14), (-0.12, -0.04)], c + V(0, -0.03, 0), X, UP, HEAD, thick=0.035, rim_w=0.016, warp=lambda x, y: 0.02 - 1.0 * (x * x + y * y))
         for x in (-0.115, 0.115): ball(p, w.stud, c + X * x + V(0, -0.055, 0.075), 0.017, HEAD, rings=4, sides=6)
-piece('leather_eye_of_rende', patch=hide(0x3a2a20, 1), rim=rolled(0x1e1612), strap=hide(0x2a1e18, 2), stud=worn(0xc89a40, 3))(eyepatch)
+piece('leather_eye_of_rend', patch=hide(0x3a2a20, 1), rim=rolled(0x1e1612), strap=hide(0x2a1e18, 2), stud=worn(0xc89a40, 3))(eyepatch)
 piece('leather_lizardscale_eyepatch', patch=scales(0x24242a, 0x5a5c66, 6, 5), rim=rolled(0x15151a), strap=hide(0x1c1c20, 2), stud=worn(0xd0a848, 3))(lambda k, w: eyepatch(k, w, 1))
 
 
@@ -280,7 +280,7 @@ def malefic(k, w):  # a tall pointed cowl worked with pale scrolls, its edge dra
     eyes(k, w.eye_g, z=1.67, x=(0.07, 0.14, 0.21), r=0.03, y=0.485, up=0.03)
 
 
-@piece('leather_cursed_vision_of_sargerras', glow=0x9aff20, cloth=woven(0x2e2a26, 1), rim=rolled(0x54483a), eye_g=bright(0xb0ff40), tail=woven(0x3a342c, 3))
+@piece('leather_cursed_vision_of_sargeras', glow=0x9aff20, cloth=woven(0x2e2a26, 1), rim=rolled(0x54483a), eye_g=bright(0xb0ff40), tail=woven(0x3a342c, 3))
 def cursed_vision(k, w):  # Illidan's own: a dark blindfold, fel light burning through it, its ends trailing behind
     hy = k.hc[1]; S = k.HD(0.39, 0.43, [(1.71, 1.0), (1.62, 1.05), (1.52, 1.03)])
     with k.on('head') as p:
@@ -291,7 +291,7 @@ def cursed_vision(k, w):  # Illidan's own: a dark blindfold, fel light burning t
         for q in (-1, 1): r = S.row_at(1.62); spine_tube(p, w.eye_g, [S.at(a * q, *r, 0.012) + V(0, 0, 0.012 * i) for i, a in enumerate((9, 20, 32))], [0.012, 0.04, 0.01], HEAD, sides=6, squash=(0.5, 1))
 
 
-@piece('leather_geistlordes_punishment_sack', sack=flow(woven(0x6a7c7c, 1, folds=3), 0x4a5a5a, n=2, seed=6, w=0.09, halo=0.0), hem=rolled(0x9a7a44), rope=rolled(0x8a6a3a, beads=9), stitch=worn(0x2a2622, 3), dark=DK, frill=woven(0x8a6c44, 5))
+@piece('leather_geistlords_punishment_sack', sack=flow(woven(0x6a7c7c, 1, folds=3), 0x4a5a5a, n=2, seed=6, w=0.09, halo=0.0), hem=rolled(0x9a7a44), rope=rolled(0x8a6a3a, beads=9), stitch=worn(0x2a2622, 3), dark=DK, frill=woven(0x8a6c44, 5))
 def punishment_sack(k, w):  # a hangman's sack over the whole head, its mouth sewn shut, tied in a ruff at the neck
     hy = k.hc[1]; S = k.HD(0.43, 0.475, [(2.14, 0.42), (2.05, 0.78), (1.9, 0.98), (1.65, 1.06, 0.02), (1.42, 1.04, 0.01), (1.26, 0.82), (1.2, 0.78)])
     with k.on('head') as p:
@@ -319,7 +319,7 @@ def tricorne(k, w):  # a pirate captain's: black, gold braid, a skull and crosse
         for q in (-1, 1): spine_tube(p, w.bone, [(-0.17 * q, hy - 0.6, 1.98), (-0.15 * q, hy - 0.61, 1.99), (0.15 * q, hy - 0.64, 2.17), (0.17 * q, hy - 0.64, 2.18)], [0.028, 0.017, 0.017, 0.028], HEAD, sides=6)
 
 
-@piece('cloth_whitemaynes_chapeau', glow=0xa01008, felt=woven(0x8c1420, 1, folds=2), trim=rolled(0xd8a040), band=framed(worn(0xb0701e, 2), 0xf0c868, 0.1), gem_g=bright(0xc81410), gold=worn(0xe0b050, 3))
+@piece('cloth_whitemanes_chapeau', glow=0xa01008, felt=woven(0x8c1420, 1, folds=2), trim=rolled(0xd8a040), band=framed(worn(0xb0701e, 2), 0xf0c868, 0.1), gem_g=bright(0xc81410), gold=worn(0xe0b050, 3))
 def chapeau(k, w):  # the High Inquisitor's: crimson, its two front wings swept high and apart, a ruby on a gold band
     hy = k.hc[1]; cocked(k, w, [(0, 0.56, 0.58, 2.0), (14, 0.56, 0.59, 2.1), (34, 0.66, 0.62, 2.5), (72, 0.84, 0.66, 2.22), (95, 0.86, 0.64, 2.1), (135, 0.62, 0.62, 2.3), (180, 0.58, 0.6, 2.36)], band=w.band)
     with k.on('head', 'metal') as p:
@@ -339,7 +339,7 @@ def fedora(k, w):  # (the Crimson Felt Hat and Don Rigoberto's: a pinched crown,
         S = k.HD(0.418, 0.463, [(1.97, 0.99), (1.88, 1.02)]); sheet(p, w.ribbon, HEAD, S, ns=22, rim=w.ribbon, top_rim=True, rim_w=0.012, rim_h=0.008)
         for i in (-1, 1): plaque(p, w.ribbon, w.ribbon, [(0, -0.02), (0.12, -0.07), (0.1, 0), (0.12, 0.07), (0, 0.02)], (0.435, hy - 0.05, 1.93), (0, i, 0.12), UP, HEAD, thick=0.03, rim_w=0.01)
 piece('cloth_crimson_felt_hat', felt=woven(0xb0281c, 1, folds=2), trim=rolled(0xe8a030), ribbon=worn(0xe08a28, 2))(fedora)
-piece('cloth_don_rigoberttos_lost_hat', felt=woven(0x4a4c78, 1, folds=2), trim=rolled(0x6a6c9c), ribbon=worn(0x2a2c4c, 2))(fedora)
+piece('cloth_don_rigobertos_lost_hat', felt=woven(0x4a4c78, 1, folds=2), trim=rolled(0x6a6c9c), ribbon=worn(0x2a2c4c, 2))(fedora)
 
 
 def pointed(k, w, R=0.92, lean=0.3, H=1.05, dip=0.16):

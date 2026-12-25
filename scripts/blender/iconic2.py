@@ -14,7 +14,7 @@ def pad(k, w, sw, rim, dx=0.0, r=0.24, h=0.0, tilt=0.42, m='matte', rows=None, c
     return s
 
 
-@piece('plate_herrods_shoulder', plate=worn(0x7e2018, 1, 0.55, 1.25), rim=rolled(0xc89a3c), under=worn(0x3a2420, 2), spike=fade(worn(0xb4b0ac, 3), 0xf4f0ea, 0.4), band=framed(worn(0x5a1610, 4, 0.6, 1.3), 0xc89a3c, 0.1), stud=worn(0xd0ccc4, 5))
+@piece('plate_herods_shoulder', plate=worn(0x7e2018, 1, 0.55, 1.25), rim=rolled(0xc89a3c), under=worn(0x3a2420, 2), spike=fade(worn(0xb4b0ac, 3), 0xf4f0ea, 0.4), band=framed(worn(0x5a1610, 4, 0.6, 1.3), 0xc89a3c, 0.1), stud=worn(0xd0ccc4, 5))
 def herod(k, w):  # a great slab of dark red in gold lines, three thick white spikes driven through it, one over the next
     base(k, w, 0.26, m='metal')
     S = pad(k, w, w.plate, w.rim, r=0.31, h=0.02, m='metal', ns=8, rows=[(0.2, 0.55), (0.17, 0.85), (0.02, 1.03), (-0.12, 1.08)], cap=0.215, rim_w=0.04)
@@ -177,7 +177,7 @@ def deathdealer(k, w):  # quilted crimson between copper-bound plates, white sca
     k.waist(w.scale, w.rim, 3); k.tassets(w.scale, w.rim, L=0.3); k.cape(w.cape)
 
 
-@piece('leather_malfurians_blessed_bulwark', plate=hide(0x4a5a26, 1), rim=rolled(0xc89a3c), breast=framed(chevrons(hide(0x7a6a34, 2), (0xd8ac4c, 0x4a5a26), n=3, w=0.09, slope=-0.9), 0xc89a3c, 0.05), under=hide(0x2e3a1e, 3), leaf=leaves(0x4a6a28, 0x9ab84a), gem=worn(0x7ad05a, 4, 0.8, 1.4), cape=cape_cloth(woven(0x2c3c1c, 5, folds=3), 0xc89a3c, mark_leaf))
+@piece('leather_malfurions_blessed_bulwark', plate=hide(0x4a5a26, 1), rim=rolled(0xc89a3c), breast=framed(chevrons(hide(0x7a6a34, 2), (0xd8ac4c, 0x4a5a26), n=3, w=0.09, slope=-0.9), 0xc89a3c, 0.05), under=hide(0x2e3a1e, 3), leaf=leaves(0x4a6a28, 0x9ab84a), gem=worn(0x7ad05a, 4, 0.8, 1.4), cape=cape_cloth(woven(0x2c3c1c, 5, folds=3), 0xc89a3c, mark_leaf))
 def bulwark(k, w):  # forest green hide, gold bands meeting in a point down the breast, skirts of leaves
     k.body(w.under); k.breast(w.breast, w.plate, w.rim, collar=w.leaf); G = k.front()
     with k.on('chest', 'metal') as p:
@@ -215,7 +215,7 @@ def masquerade(k, w):  # deep violet to the floor, a grey panel worked in gold a
     k.gem('chest', w.gem_g, G.at(0, *G.row_at(1.1), 0.085), (0.026, 0.016, 0.05), CHEST); k.cape(w.cape)
 
 
-@piece('cloth_robes_of_rhonnin', glow=0x9a60ff, robe=scrolls(woven(0x2a1f24, 1, folds=2), 0x5e4a42, reps=3), rim=rolled(0xb89a80), panel=framed(flow(worn(0x32242a, 2, 0.7, 1.2), 0xc8a488, n=3, seed=5, w=0.07, halo=0.2), 0xb89a80, 0.07), hem=embroidered(woven(0x33262a, 3), 0xb89a80, 5), breast=framed(scrolls(worn(0x3a2a2e, 4, 0.7, 1.2), 0xc8a488, reps=1), 0xb89a80, 0.05), under=woven(0x241a1e, 5), gem_g=bright(0x6a28e0), silver=worn(0xc0a898, 6, 0.6, 1.2), cape=cape_cloth(woven(0x241a20, 7, folds=3), 0xb89a80, mark_star))
+@piece('cloth_robes_of_rhonin', glow=0x9a60ff, robe=scrolls(woven(0x2a1f24, 1, folds=2), 0x5e4a42, reps=3), rim=rolled(0xb89a80), panel=framed(flow(worn(0x32242a, 2, 0.7, 1.2), 0xc8a488, n=3, seed=5, w=0.07, halo=0.2), 0xb89a80, 0.07), hem=embroidered(woven(0x33262a, 3), 0xb89a80, 5), breast=framed(scrolls(worn(0x3a2a2e, 4, 0.7, 1.2), 0xc8a488, reps=1), 0xb89a80, 0.05), under=woven(0x241a1e, 5), gem_g=bright(0x6a28e0), silver=worn(0xc0a898, 6, 0.6, 1.2), cape=cape_cloth(woven(0x241a20, 7, folds=3), 0xb89a80, mark_star))
 def rhonin(k, w):  # near black and covered in pale rose scrollwork, a winged breastpiece, violet fire in the stones at its breast, waist and skirt
     k.body(w.under); k.robe(w.robe, None, w.hem, bottom=0.12, flare=(0.44, 0.41), fold=0.03, hem_h=0.2)
     k.panel(w.panel, w.rim, w=24, bottom=0.15, k=1.03); F = k.breast(w.breast, w.breast, w.rim, collar=w.under); G = k.front(); S = k.BD(0.346, 0.36, [(0.68, 0.985), (0.5, 1.06), (0.15, 1.16)], -24, 24)
