@@ -21,7 +21,7 @@ const BEYOND: Record<string, [top: number, is: number, colour: number]> = { if: 
 /** Models whose glow is something kept in glass: it has bubbles rising in it, and no cracks. */
 const VESSEL = /vat|souls|tank|_lab|alembic|still|gears|thermaplugg|_maker|dreamer|noxxion|cauldron|specimen|tube/;
 /** Soft things that glow: no cracks in them either. */
-const SOFT = /_cap|mushroom|spore|toad|fung|egg|pod|cocoon|flower|bloom|lantern|lamp|globe|orb/;
+const SOFT = /_cap|mushroom|spore|toad|fung|egg|pod|cocoon|flower|bloom|lantern|lamp|globe|orb|naaru/;
 
 /** Take what's alive out of one of a model's meshes: the rest of it (none left: null), what's drawn by `livingMaterial`, and
  *  its flames (`flameMaterial`). `glow`: how strongly the mesh burns (0: it doesn't, but for corners of no alpha). */
@@ -104,7 +104,7 @@ const mat2 LIVE_TURN = mat2(0.8, -0.6, 0.6, 0.8);`)
     vec3 rd = normalize(vSeeWorld - cameraPosition), n = normalize(vLiveN), c = pow(max(vTone.rgb, vec3(0.0)), vec3(0.4545)); // (c: as it shows on the screen)
     float kind = floor(vTone.a + 0.5); selfLit = vGlow;
     c = kind < 0.5 ? liveCrystal(c, n, rd) : kind < 1.5 ? liveWater(c) : kind < 2.5 ? liveSlime(c) : kind < 3.5 ? liveLava(c) : kind < 6.5 ? liveFalls(c, kind - 4.0) : kind < 7.5 ? livePane(c, n, rd) : kind < 8.5 ? livePit(rd) : liveBeyond(c, vLive.w);
-    if (kind > 2.5 && kind < 3.5 || kind > 5.5 && kind < 6.5) selfLit = 1.0; else if (kind > 6.5 && kind < 7.5) selfLit = max(selfLit, 0.8);
+    if (kind > 2.5 && kind < 3.5 || kind > 5.5 && kind < 6.5) selfLit = 1.0; else if (kind > 6.5 && kind < 7.5 || kind < 0.5) selfLit = max(selfLit, 0.8);
     ownGlow = c; diffuseColor.rgb = pow(max(c, vec3(0.0)), vec3(2.2));
   }`)
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>
@@ -224,7 +224,7 @@ vec3 liveCrystal(vec3 c, vec3 n, vec3 rd) {
   }
   float shine = pow(max(dot(reflect(rd, n), normalize(vec3(-0.3, 0.8, 0.45))), 0.0), 18.0);
   o += vec3(0.55) * shine * much;
-  return mix(c * (0.72 + 0.4 * light), o, 0.35 + 0.65 * much);
+  return mix(c * (0.72 + 0.4 * light), o, (0.35 + 0.65 * much) * (vLive.w > 0.3 && vLive.w < 0.6 ? 0.5 : 1.0));
 }`;
 
 /** A model's fires as squares that turn to the camera: each corner its fire's foot, how far it goes across and up, and which. */
