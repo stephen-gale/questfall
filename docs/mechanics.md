@@ -949,18 +949,20 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   round the spots WoW's own spawns are thickest, at tier 0 (by the settlement) to 3 (far out); **quiet ground** has only
   `LONE` (3) of a wildlife kind wandering.
 - **Dungeons and raids** are entered at the Meeting Stone and no other way (Steve 2026-12-24; below, Dungeons and raids): no quests in them and no flights to them. A quest still held in one from before goes as the character is loaded, and the rest of the set hands in without it (if it is done and the only one held, it stays to be handed in).
-  They're corridors and large rooms, wide and never a maze, no roads, a camp of tents at the way in. Built
+  They're corridors and large rooms, wide and never a maze, no roads, and at the way in the dungeon's own pillars, torches and furniture round the flight master (`arrivalPieces`; nothing of a village's, Steve 2026-12-25). Built
   ones (`hall`) have walls, pillars and floors, caves rock. **Each has scenery of its own** (Steve 2026-12-23): walls or
   rock, columns, floors, torches, furniture and a set piece at each named place, none shared between two dungeons
   (`dg_<code>_*`, `scripts/blender/dg_*.py`). What each room is furnished with is `DRESS` in `src/engine/dungeons.ts`: a room is
   the ground nearest its named place, laid out in rows, along its walls and loose on the floor, clear of the mobs' spots
   (`CLEAR`), of chests and of the boss's lair. **No floor is left bare** (Steve 2026-12-24): a built hall's is set out in bays
-  (`BAY`), a pillar at their corners and a group of the room's own furniture in most, square to the floor, never two clear ones side
-  by side; a cave or an open ruin has heaps of its own things instead
+  (`BAY`), a pillar at their corners and a group of five to seven of the room's own things in most (`GROUPS`: rows, facing pairs, stacked corners, round a middle one; ways left between), square to the floor, never two clear ones side
+  by side, a clear one with a square let into its floor; a cave or an open ruin has heaps of its own things instead
   (`heapProps`). **Each raid boss's room, and each dungeon's last boss's, is as WoW's own looks** (Steve 2026-12-24; the census: `docs/boss-rooms.md`): the floor he
   stands on (`dg_<raid>_lair_<which>`) and what stands round it, `LAIRS` in `src/engine/lairs.ts`; nothing else within 14 m of him,
   and a boss with no row has the hall's plain floor. In every built hall or street the set pieces stand square to the floor too (`placeMarksAt`, `square`). Like the rest of a zone's scenery it's walked through. A hall with no
   `DRESS` row is built from the dungeon pack in its style's colours (`HALL_DRESS`, `world.ts`).
+- **The city's streets** (Steve 2026-12-25; Stormwind's pictures: `scripts/blender/lm_kingsreach.py`): blue-capped lamps every 6.5 m, either side in turn, kerbed flower beds between them, apple trees and pines in
+  stone planters 7.5 m apart over the lawns, a three-tiered fountain by the square and two ale wagons, wherever there's room clear of the paths, doors and people (`cityDress`, `CITY_DRESS` in `town.ts`).
 - **The city's gate**: a gatehouse of twin blue-roofed towers (`lm_city_gate`, `scripts/blender/city_gate.py`, drawn ×`GRAND.scale`
   1.12 over the wall's gate section and its neighbours) in the middle of the north wall at the head of the main avenue
   (Steve 2026-12-17: "Like stormwind, have a grander exit also"; "centre top, not top left"), its portcullis down since

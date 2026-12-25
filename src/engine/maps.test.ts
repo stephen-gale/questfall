@@ -91,8 +91,10 @@ describe.each(ZONES)('%s', k => {
     expect(t.flight.roost && t.pieces.some(p => p.kind === `lm_roost_${t.flight.beast}`)).toBe(true); // (the flight master's beast on its roost, his banner by him)
     expect(t.pieces.filter(p => p.kind === `lm_flag_${t.flight.beast}`)).toHaveLength(1);
     if (!m.dungeon) expect([t.folk.find(f => f.flight)!.kind, t.flight.beast]).toEqual(FLIERS[k]); // (its WoW town's own: Steve 2026-12-24)
-    expect(t.pieces.filter(p => m.dungeon ? /tent/.test(p.kind) : /^t_(home|tavern|blacksmith|church|lumbermill|windmill)_/.test(p.kind)).length).toBeGreaterThanOrEqual(4); // (a dungeon's: a camp of tents at its way in)
-    expect(t.pieces.filter(p => p.kind.startsWith('t_market_'))).toHaveLength(1); expect(t.pieces.filter(p => p.kind.startsWith('t_tavern_'))).toHaveLength(0); // (the city's tavern is the only one: Steve 2026-12-20)
+    // (A dungeon's way in has the dungeon's own things about it and nothing of a village's: Steve 2026-12-25.)
+    if (m.dungeon) { expect(t.pieces.filter(p => !/^(dg_|_block|lm_roost_|lm_flag_)/.test(p.kind))).toEqual([]); expect(t.pieces.filter(p => p.kind.startsWith('dg_')).length).toBeGreaterThanOrEqual(12); }
+    else { expect(t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|lumbermill|windmill)_/.test(p.kind)).length).toBeGreaterThanOrEqual(4); expect(t.pieces.filter(p => p.kind.startsWith('t_market_'))).toHaveLength(1); }
+    expect(t.pieces.filter(p => p.kind.startsWith('t_tavern_'))).toHaveLength(0); // (the city's tavern is the only one: Steve 2026-12-20)
     // (Its people are its WoW town's own, each with a model: Steve 2026-12-24.)
     if (!m.dungeon) {
       const own = PEOPLES[k].map(([p]) => p as string), of = (f: { kind: string }) => f.kind.split('_')[2].replace('broken', 'draenei');

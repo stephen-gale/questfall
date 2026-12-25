@@ -15,7 +15,7 @@ import { cityName, sideOf } from './sides';
 import { GRAND, SETTLEMENT, SIDE_OUT, TOWN, WALLED, inTown, layTown, type Side, type Town } from './town';
 import { giverOf } from './story';
 import { QUESTS, killQuest } from './talents';
-import { dressOf, dungeonFloor, dungeonProps } from './dungeons';
+import { arrivalPieces, dressOf, dungeonFloor, dungeonProps } from './dungeons';
 import { farmFields, markRadius, placeMarksAt, type Mark, type MarkKind } from './landmarks';
 import { layMap, MAPS, mapOf, type HallStyle, type ZoneId } from './maps';
 import { HOME_SCENERY, type HomeScenery } from './homeScenery';
@@ -522,9 +522,14 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   // (A raid's bosses, each alone in his own room.)
   for (const b of L.bosses) spread.push({ id: spread.length + 1, x: b.x, z: b.z, enemies: [b.boss], tier: 3, boss: true, cave: true });
   // The settlement where you land (its gates where its roads leave), the flight master inside; a dungeon's,
-  // a camp of tents at its way in.
+  // the dungeon's own things about its way in.
   const town = layTown(r, yard, L.gates.map(g => ({ side: g.side, toward: g.toward })), SETTLEMENT.wide, SETTLEMENT.deep, map.dungeon ? 'camp' : 'settlement', [0, 1, 2].map(k => giverOf(kind, k, side).look), side === 'horde' && PACT_TOWNS[kind] ? !!settleOf(kind, side)?.stakes : !!WALLED[kind], settleOf(kind, side), peoplesOf(kind, side), flierOf(kind, side));
   town.name = map.sett;
+  const own = map.dungeon ? dressOf(kind) : undefined;
+  if (own) {
+    const stand = [...town.folk.filter(f => !f.walk).map(f => f.at), town.flight.at, town.flight.land, town.start, ...(town.flight.roost ? [town.flight.roost.at] : [])];
+    town.pieces = arrivalPieces(town, own, (x, z, rr) => stand.every(q => Math.hypot(q.x - x, q.z - z) > rr + 1.6) && town.streets.every(([a, b]) => segDist({ x, z }, a, b) > rr + 1.2));
+  }
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(look));
   return { kind, name: map.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps: spread, ruins: kind === 'forest' ? { x: lair.x, z: lair.z, r: RUINS_R } : { x: 1e5, z: 1e5, r: 0 }, dungeons: [cave], startIn: look, town,
     townCells: cellsOf(town), woods: [], lairs: { [kind]: lair }, woodOf: new Map(), chunks, ridges: [], siteCells, marks, siteClear };
@@ -757,7 +762,7 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
     // in), with bushes, rocks and the odd dead tree between.
     const density = open < 3 ? 0.04 : Math.min(0.7, 0.04 + (open - 3) * 0.045);
     const k = rnd();
-    if (open > 14 && k < 0.014) {
+    if (open > 14 && k < 0.014 && !(z.town && p.z > z.town.z)) { // (none between the camera and the city)
       // Feralas (Steve, 2026-12-14): now and then deep in the wood, one of the ancient giants, its canopy high over the rest.
       out.push({ kind: 'lm_giant_tree', x: p.x, z: p.z, rot, scale: 0.62 + rnd() * 0.12, r: 1.4 });
     } else if (open > 6 && open < 13 && k > 0.994) {
