@@ -3,7 +3,7 @@
 // modelled from the same strips, so the two always meet.
 import { MEETING } from '../meeting';
 import type { Beast } from '../peoples';
-import type { Town } from '../town';
+import { roostPieces, type Town } from '../town';
 import type { Vec } from '../types';
 
 type Piece = Town['pieces'][number];
@@ -63,7 +63,7 @@ export function layOpen(c: OpenCity, built: (kind: string) => Built | undefined,
   const folk: Town['folk'] = c.folk.map(([kind, x, z, face, walk]) => ({ kind, at: walk ? at(...walk[0]) : at(x, z), face, ...(walk && { walk: walk.map(w => at(...w)) }) }));
   const inn = c.spots.find(q => q[0].startsWith('t_tavern_'))!, out = (built(inn[0])?.door ?? 4) + HEARTH_OUT, hearth = at(inn[1] + Math.sin(inn[3]) * out, inn[2] + Math.cos(inn[3]) * out);
   const f = c.flight, flight: Town['flight'] = { at: at(...f.at), face: f.face, land: at(...f.land), roost: { at: at(...f.roost.at), face: f.roost.face }, beast: f.beast };
-  pieces.push({ kind: `lm_roost_${f.beast}`, ...flight.roost!.at, rot: f.roost.face, scale: 1, r: 1.3 }, { kind: `lm_flag_${f.beast}`, x: flight.at.x + 1.5, z: flight.at.z - 0.6, rot: 0, scale: 0.92, r: 0 });
+  pieces.push(...roostPieces(f.beast, flight.roost!.at, f.roost.face), { kind: `lm_flag_${f.beast}`, x: flight.at.x + 1.5, z: flight.at.z - 0.6, rot: 0, scale: 0.92, r: 0 });
   folk.push({ kind: f.flyer, at: flight.at, face: f.face, flight: true });
   return { name, wide: c.wide, deep: c.deep, colour: 'red', x: mid.x, z: mid.z, gates: [{ side: 's', at: at(...c.gate) }], start: at(...c.start), streets, lanes, pieces, folk, givers: [], hearth, flight, board: at(...c.board), canyon: true };
 }

@@ -2601,7 +2601,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     }
     fillRift(s, e); reputeKill(s, e, ev);
     s.killsBy[e.type] = (s.killsBy[e.type] ?? 0) + 1;
-    const xp = e.owner ? 0 : Math.round(XP[e.type] * (e.lead ? LEADER.xp : 1) * ARPG.kill * mobScale(e.level).xp * xpFor(e.level, s.level) * outgrownCut(s)); // (a zone outgrown: a fifth)
+    const xp = e.owner ? 0 : Math.round(XP[e.type] * (e.lead ? LEADER.xp : 1) * ARPG.kill * mobScale(e.level).xp * xpFor(e.level, s.level) * outgrownCut(s) * (s.rift?.on && !isBoss(e.type) ? RIFT.xp : 1)); // (a zone outgrown: a fifth; a dungeon's mobs: RIFT.xp)
     if (xp > 0) gainXp(s, Math.max(1, xp), e.pos, ev); // (grey mobs give none)
     // The quest: a collect quest's mobs each have a chance of giving one of its items; a slay quest counts its kills; a
     // boss quest ends with him. With them all (or him dead), it's done.

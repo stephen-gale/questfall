@@ -3,6 +3,7 @@
 import { Play, bestFor, character, styleFor, zone, TICK, D } from './lib';
 import { CLASSES, type ClassId } from '../../src/engine/loot';
 import { stoneAt } from '../../src/engine/sim';
+import { xpToNext } from '../../src/engine/talents';
 import { ROAD, type Step } from '../../src/engine/rifts';
 import { isRaid } from '../../src/engine/maps';
 import { appendFileSync } from 'fs';
@@ -17,10 +18,10 @@ for (let r = 0; r < N; r++) for (const c of CL) for (let z = 0; z < ZN.length; z
   const P = new Play(s); s.player.pos = { ...stoneAt(s)! };
   try {
     P.do({ rift: { id: st.id }, riftAny: true }); if (!P.s.rift?.on) throw new Error('it did not open');
-    const t = P.ticks; 
+    const t = P.ticks, x0 = P.s.xpRun, levels = () => +((P.s.xpRun - x0) / xpToNext(lv)).toFixed(2); // (levels' worth of XP so far)
     // The bar, by the arrow; then the guardian, four falls at most.
     const full = P.play(+(E.MAX ?? 1500), () => !P.s.rift?.on || P.s.boss !== null, undefined, e => true);
-    Object.assign(row, { bar: Math.round((P.ticks - t) * TICK), barDeaths: P.deaths, fill: Math.round(P.s.rift?.fill ?? 0) });
+    Object.assign(row, { bar: Math.round((P.ticks - t) * TICK), barDeaths: P.deaths, barKills: P.kills, barLevels: levels(), fill: Math.round(P.s.rift?.fill ?? 0) });
     if (!full) P.note('bar never filled', P.s.rift?.zone ?? '');
     if (P.s.boss !== null && P.s.rift?.on) {
       const id = P.s.boss, tb = P.ticks, db = P.deaths; let lowest = 1; row.guardian = P.s.enemies.find(e => e.id === id)?.type;
@@ -28,7 +29,7 @@ for (let r = 0; r < N; r++) for (const c of CL) for (let z = 0; z < ZN.length; z
       row.first = P.deaths === db && !!P.s.rift?.home; row.boss = { boss: row.guardian, t: Math.round((P.ticks - tb) * TICK), deaths: P.deaths - db, won: !!P.s.rift?.home, left: +lowest.toFixed(2) };
     }
     if (P.s.rift?.home) { P.play(60, () => !P.foe()); const h = P.s.rift?.home; if (h) for (let i = 0; i < 6 / TICK && D(P.s.player.pos, h) < 4; i++) P.do({ move: { x: Math.sin(i / 90 | 0), z: Math.cos(i / 90 | 0) } }); P.play(60, () => zone(P.s.worldSeed).kind === 'town', () => P.s.rift?.home ?? null); if (zone(P.s.worldSeed).kind !== 'town') P.note('portal home did not take'); }
-    row.t = Math.round((P.ticks - t) * TICK);
+    row.t = Math.round((P.ticks - t) * TICK); row.levels = levels(); row.kills = P.kills;
   } catch (e: any) { row.error = String(e.stack ?? e).slice(0, 600); }
   Object.assign(row, { deaths: P.deaths, notes: P.notes.filter(x => !x.what.startsWith('=')), killers: P.killers, casts: P.casts });
   appendFileSync(out, JSON.stringify(row) + '\n');

@@ -8,6 +8,7 @@ import { FLIER, settlers, type Beast, type Settler } from './peoples';
 import { capitalDoor, HALLS } from './capitals';
 import { CITY_NAMES, type City, type Faction } from './sides';
 import { MEETING } from './meeting';
+import { grid } from './posts';
 import { orgDoor } from './orgrimar';
 import { YARD, isTall, pactDoor, pactRoom, pactSolids } from './pactTowns';
 import type { Vec } from './types';
@@ -80,6 +81,11 @@ const OUTWARD = 5;
 const LANDING = { out: 3.6, turn: 0.6, clear: 0.9 };
 /** The flight master's roost: how far from him its middle is, the room it takes, how wide it's solid. */
 const ROOST = { gap: 3, r: 1.5, solid: 1.3 };
+/** A roost, solid where it stands: the bats' is only a post at its back. */
+export function roostPieces(beast: Beast, at: Vec, face: number): Town['pieces'] {
+  const kind = `lm_roost_${beast}`, piece = { kind, x: at.x, z: at.z, rot: face, scale: 1 };
+  return beast === 'bat' ? [{ ...piece, r: 0 }, { kind: '_wall', x: at.x - Math.sin(face) * 1.3, z: at.z - Math.cos(face) * 1.3, rot: 0, scale: 1, r: 0.7 }] : [{ ...piece, r: ROOST.solid }];
+}
 
 /** The city's townsfolk, and the dungeon camps' (the settlements' are their own peoples: peoples.ts): Alliance folk (Steve, 2026-12-16), humans and as many dwarves, gnomes and Night Elves, all in
  *  medieval clothes (Steve, 2026-12-18: `folk_<outfit>_<race>`, scripts/blender/townsfolk.py). The races' heroes in their
@@ -103,6 +109,15 @@ const SIZE: Record<string, number> = Object.fromEntries(Object.entries({ home_a:
 /** The homes' and the tavern's footprints (half across, half deep, the door on the front), solid as invisible posts down
  *  the long way (`solid` in layTown), not just a circle round the middle. */
 const FOOT: Record<string, [number, number]> = { home_a: [1.8 * BUILDING, 1.8 * BUILDING], home_b: [2.0 * BUILDING, 2.0 * BUILDING], tavern: [2.6 * BUILDING, 2.6 * BUILDING] };
+/** The buildings no circle fits, solid where they're seen to stand ([x, z toward the door, r], m, as drawn): the market's stalls, the archery
+ *  range's yard, hut and fence, the barracks, the great oak's roots, the ring of stones. (Steve, 2026-12-25: no invisible walls; plans from `PLAN=` scripts/playtest/walls.ts.) */
+const POSTS: Record<string, [number, number, number][]> = {
+  market: [...grid(-5, 5.3, -3.2, 0.3, 1.2), ...grid(-4.9, 3.9, 0, 3, 1.2), [-1.5, -3.2, 1], [0.5, -3.2, 1]],
+  archery: [...grid(-7, 6.5, -5.6, -0.1, 1.3), ...grid(1.5, 5.4, -2, 2.4, 1.2), ...grid(-7.1, -4.4, 0, 5.8, 1.2), [4, -6.2, 0.8]],
+  barracks: [...grid(-6, 6, -6, 5.9, 1.5), ...grid(-3.8, 1.8, 4.5, 6.9, 1.1)],
+  grove: [[0, -1, 2.9], [-3.9, -1.2, 0.7], [3.9, -1.2, 0.7]],
+  totems: [[0, -1.4, 3], [-3.4, 0.4, 1.1], [3.7, 0.4, 1.1]],
+};
 /** The Wizard's Sanctum's size, drawn (its model is built 24 m tall; Steve found that huge beside the rest, then two thirds small beside the barracks). */
 const SANCTUM_SCALE = 0.8;
 /** The Slaughtered Lamb's (the Halloween pack's crypt, dark): just bigger than a house (Steve, 2026-12-16), about 4.5 by 6 m and 6 m tall. */
@@ -327,6 +342,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   // The village buildings' walls, solid: invisible posts down the middle of the long way, each as wide as the short way.
   const solid = (kind: string, p: Vec, rot: number) => {
     const f = FOOT[kind];
+    for (const [x, z, rad] of POSTS[kind] ?? []) pieces.push({ kind: '_wall', x: p.x + x * Math.cos(rot) + z * Math.sin(rot), z: p.z - x * Math.sin(rot) + z * Math.cos(rot), rot: 0, scale: 1, r: rad });
     if (!f) return;
     const [hw, hd] = f, along = hw > hd, half = along ? hw : hd, rad = Math.min(hw, hd) * 0.92, n = Math.max(1, Math.ceil((half - rad) / rad * 1.4) + 1);
     for (let k = 0; k < n; k++) {
@@ -355,7 +371,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       const rot = Math.round(face(p) / (Math.PI / 2)) * (Math.PI / 2);
       if (kind === 'hide') { pieces.push({ kind: 'lm_hidetent', ...p, rot, scale: 1.1, r: 2.1 }); return true; }
       if (kind === 'tent' || kind === 'fire') { pieces.push(kind === 'tent' ? { kind: 't_tent', ...p, rot, scale: S * BUILDING, r: rr * 0.8 } : { kind: 'lm_firepit', ...p, rot: 0, scale: 1, r: 0 }); if (kind === 'tent') clutter(p, rot, rr); return true; }
-      pieces.push({ kind: `t_${kind}_${paint}`, ...p, rot, scale: S * BUILDING * (GROW[kind] ?? 1), r: FOOT[kind] ? 0 : rr * 0.85, ...(GROW[kind] ? { sy: GROW_TALL } : {}) });
+      pieces.push({ kind: `t_${kind}_${paint}`, ...p, rot, scale: S * BUILDING * (GROW[kind] ?? 1), r: FOOT[kind] || POSTS[kind] ? 0 : rr * 0.85, ...(GROW[kind] ? { sy: GROW_TALL } : {}) });
       solid(kind, p, rot);
       clutter(p, rot, rr);
       return true;
@@ -392,7 +408,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
         continue;
       }
       if (rr > 0.6) placed.push({ ...p, rr });
-      pieces.push({ kind: kind.replace('_colour', `_${colour}`), ...p, rot, scale, r: FOOT[k] ? 0 : SIZE[k] ? rr * 0.85 : kind === 't_target' || kind === 't_weaponrack' ? 0.5 : rr, ...(GROW[k] ? { sy: GROW_TALL } : {}) });
+      pieces.push({ kind: kind.replace('_colour', `_${colour}`), ...p, rot, scale, r: FOOT[k] || POSTS[k] ? 0 : SIZE[k] ? rr * 0.85 : kind === 't_target' || kind === 't_weaponrack' ? 0.5 : rr, ...(GROW[k] ? { sy: GROW_TALL } : {}) });
       solid(k, p, rot);
       if (/^t_(home|tavern|blacksmith|lumbermill|market)/.test(kind)) clutter(p, rot, rr);
     }
@@ -525,7 +541,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   if (roost) {
     placed.push({ ...roost.at, rr: ROOST.r });
     // (The roost, turned so its barrels are at the beast's back; solid, so you walk round it.)
-    pieces.push({ kind: `lm_roost_${beast}`, x: roost.at.x, z: roost.at.z, rot: roost.face, scale: 1, r: ROOST.solid });
+    pieces.push(...roostPieces(beast, roost.at, roost.face));
   }
   // (The banner square to the camera whichever way he faces, on the side away from the roost, clear of him and of the wing over him.)
   pieces.push({ kind: `lm_flag_${beast}`, x: fat.x + (roost && roost.at.x > fat.x ? -1.5 : 1.5), z: fat.z - 0.4, rot: 0, scale: 0.92, r: 0 });

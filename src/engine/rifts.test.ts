@@ -351,3 +351,20 @@ describe('the dungeons and raids', () => {
   });
   it('a pack of every kind is one the bar knows', () => { for (const t of Object.keys(ENEMIES) as (keyof typeof ENEMIES)[]) expect(riftWorth(t, packSize(t, 60), false)).toBeGreaterThan(0); });
 });
+
+describe('XP in a dungeon', () => {
+  it("is RIFT.xp of a mob's outdoors, and all of a boss's", () => {
+    /** The XP one blow's kill gives, in the dungeon as it runs or as if it were open country. */
+    const kill = (boss: boolean, on: boolean) => {
+      let s = enter(atStone(30), 'gnomeregan').state; const c = zone(s.worldSeed).camps.find(c => !c.boss && c.enemies.some(t => !PASSIVE.includes(t)))!;
+      if (!boss) s.player.pos = { x: c.x, z: c.z };
+      s = run(s, 1).s;
+      if (boss) { s.rift!.fill = RIFT.need; s = run(s, 1).s; }
+      const e = boss ? s.enemies.find(e => e.id === s.boss)! : s.enemies.find(e => e.state !== 'dead' && !PASSIVE.includes(e.type))!;
+      s.enemies = [e]; e.state = 'chase'; e.t = 0; e.hp = 1; s.player.pos = { x: e.pos.x + 1.6, z: e.pos.z }; if (!on) delete s.rift;
+      return fell(s, 600, s => s.kills > 0).ev.filter(e => e.type === 'xp').reduce((n, e) => n + (e as { amount: number }).amount, 0);
+    };
+    expect(kill(false, true) / kill(false, false)).toBeCloseTo(RIFT.xp, 1);
+    expect(kill(true, true)).toBe(kill(true, false));
+  });
+});

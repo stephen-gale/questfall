@@ -22,6 +22,7 @@ the log with the change:
 | (not logged) | a new character's first hour as a newcomer: board, flight, quests by the arrow, home, trainer; levels by the minute, quests, gear, deaths | `hour.mjs`; `CL=`, `SEED=`, `MAX=` minutes |
 | (not logged) | the whole road from level 60 in only what it gives: worn as it comes, tokens traded, a place farmed when the next is too hard; runs, minutes and falls a place | `career.mjs`; `CL=`, `SEED=`, `FROM=` a step, `HOW=blue`, `MAX=` seconds a class |
 | (not logged) | every class round its side's capitals by the arrow: board, stone, trainer, market, smithy, inn, flight master, and on | `capitals.mjs`; `CL=` |
+| (not logged) | no invisible walls: every place you're stopped, in every zone, dungeon and city of both sides, against the models drawn there | `npx rolldown -c scripts/playtest/walls.config.mjs`, then `walls.mjs`; `Z=` (`"orgrimar (horde)"` for the Horde's), `PART=`; `GIRTH=1` writes `src/engine/girth.ts` |
 | `screen` | a zone in a browser: every kind of mob, landmark and the guardian; errors and missing files | `node screen.cjs`; `Z=` |
 | `buttons` | a class's buttons pressed in a browser | `node screen.cjs`; `CLS=` |
 
