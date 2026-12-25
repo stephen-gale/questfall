@@ -80,7 +80,7 @@ function tackTexture(t: Tack): THREE.CanvasTexture {
 }
 const strips = new Map<MountId, THREE.CanvasTexture>();
 
-/** The flames on the warlocks', as WoW's burn: where each rises from (the bone it goes with, the place on the model in its own
+/** The flames on the warlocks' (and on the rare of the Felsteed's kind, Shleipnarr), as WoW's burn: where each rises from (the bone it goes with, the place on the model in its own
  *  measure), how far up it licks, and how many tongues. */
 type Fire = readonly [bone: string, at: readonly [number, number, number], rise: number, n: number];
 const HOOVES: Fire[] = (['L', 'R'] as const).flatMap((n, i): Fire[] => [[`FF.${n}`, [i ? -0.42 : 0.42, 0.22, 1.42], 0.9, 8], [`FFB.${n}`, [i ? -0.42 : 0.42, 0.22, -1.7], 0.9, 8]]);
@@ -89,9 +89,9 @@ const FIRES: Partial<Record<MountId, Fire[]>> = {
   dreadsteed: [...HOOVES, ['Head', [0, 4.5, 2.35], 0.9, 4], ['Neck3', [0, 4.4, 2.1], 0.95, 5], ['Neck2', [0, 4.1, 1.8], 0.95, 5], ['Neck1', [0, 3.8, 1.45], 0.85, 5], ['Torso3', [0, 3.5, 1.1], 0.6, 3]],
 };
 interface Tongue { bone: THREE.Object3D; at: THREE.Vector3; rise: number; off: number; pace: number; x: number; z: number }
-interface Blaze { points: THREE.Points; tongues: Tongue[]; scale: number }
-/** How wide a tongue is (m). */
-const FLAME = 0.42;
+export interface Blaze { points: THREE.Points; tongues: Tongue[] }
+/** How wide a tongue is on a horse you ride (m), and that horse's size (its model's scale): a bigger one's are as much wider. */
+const FLAME = 0.42, RIDDEN = 0.445;
 let flameLook: THREE.PointsMaterial | null = null;
 function flameMaterial() {
   if (flameLook) return flameLook;
@@ -101,21 +101,27 @@ function flameMaterial() {
   g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   return flameLook = new THREE.PointsMaterial({ map: new THREE.CanvasTexture(c), size: FLAME, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
 }
-function light(id: MountId, fig: Figure, scale: number): Blaze | undefined {
-  const fires = FIRES[id]; if (!fires) return;
+function light(fires: Fire[], fig: Figure, scale: number): Blaze {
+  fig.root.updateMatrixWorld(true);
   const tongues = fires.flatMap(([name, at, rise, n]) => {
     const bone = boneOf(fig, name) ?? fig.body.getObjectByName(name.replace('.', '')); if (!bone) return [];
     const local = bone.worldToLocal(fig.body.localToWorld(new THREE.Vector3(...at)));
     return Array.from({ length: n }, (_, i): Tongue => ({ bone, at: local, rise: rise * scale, off: (i + (at[0] * 7.3 + at[2] * 3.1) % 1) / n, pace: 1.1 + 0.25 * ((i * 0.618) % 1), x: Math.sin(i * 2.4 + at[2]) * 0.12 * scale, z: Math.cos(i * 2.4 + at[2]) * 0.12 * scale }));
   });
-  const g = new THREE.BufferGeometry(), n = tongues.length;
+  const g = new THREE.BufferGeometry(), n = tongues.length, wide = FLAME * scale / RIDDEN;
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 4), 4));
-  const points = new THREE.Points(g, flameMaterial()); points.frustumCulled = false; points.renderOrder = 2; points.onBeforeRender = (_r, _s, camera) => { flameMaterial().size = FLAME * camera.projectionMatrix.elements[5]; }; fig.root.add(points);
-  return { points, tongues, scale };
+  const points = new THREE.Points(g, flameMaterial()); points.frustumCulled = false; points.renderOrder = 2; points.onBeforeRender = (_r, _s, camera) => { flameMaterial().size = wide * camera.projectionMatrix.elements[5]; }; fig.root.add(points);
+  return { points, tongues };
 }
+/** What burns is drawn after the shadow under it on the ground, not dimmed by it. */
+function overShadow(fig: Figure) {
+  fig.body.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) for (const x of Array.isArray(m.material) ? m.material : [m.material]) if (x.name === 'mount_fel_glow') { x.transparent = true; m.renderOrder = 1; } });
+}
+/** A mob of the Felsteed's kind set alight as the Felsteed is (once it's at its size). */
+export function burning(fig: Figure): Blaze { overShadow(fig); return light(HOOVES, fig, fig.body.scale.y); }
 const flameAt = new THREE.Vector3();
 /** The flames this frame, once its bones have moved: each tongue rises, streams back as it runs, and burns down from yellow to red. */
-export function blaze(s: Steed, now = performance.now() / 1000) {
+export function blaze(s: { fig: Figure; speed: number; blaze?: Blaze }, now = performance.now() / 1000) {
   const b = s.blaze; if (!b) return;
   const p = b.points.geometry.getAttribute('position') as THREE.BufferAttribute, c = b.points.geometry.getAttribute('color') as THREE.BufferAttribute;
   s.fig.root.updateWorldMatrix(true, false);
@@ -146,7 +152,6 @@ export function makeMount(id: MountId): Steed {
     const m = o as THREE.SkinnedMesh; if (!m.isMesh) return;
     if (!coat && m.isSkinnedMesh && (m.name === 'coat' || m.parent?.name === 'coat')) coat = m;
     const list = (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[];
-    for (const x of list) if (x.name === 'mount_fel_glow') { x.transparent = true; m.renderOrder = 1; } // (what burns drawn after your shadow on the ground, not dimmed by it)
     for (const x of list) if (x.name.startsWith('mount_tack')) {
       x.map = map!; x.emissiveMap = null; x.needsUpdate = true;
       if (x.name.endsWith('_glow')) { x.emissive = new THREE.Color(look.tack.gem ?? 0x5ab0ff); x.emissiveIntensity = 0.45; }
@@ -167,7 +172,7 @@ export function makeMount(id: MountId): Steed {
       bone = c.skeleton.bones[ix.getComponent(i, top)];
     }
   }
-  const seat = { bone, at: bone.worldToLocal(at) }, fire = light(id, fig, k);
+  const seat = { bone, at: bone.worldToLocal(at) }, fires = FIRES[id], fire = fires && light(fires, fig, k); overShadow(fig);
   loop(fig, kind.idle ?? 'Idle', 0);
   return { id, kind, fig, seat, speed: 0, blaze: fire };
 }
