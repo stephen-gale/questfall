@@ -225,14 +225,12 @@ body.menu #lootfeed, body.fallen #lootfeed { display: none; }
 /* Its debuffs in a row under the bar, or under the cast bar while it casts (Steve 2026-12-19). */
 .plate .db { position: absolute; left: 0; top: 11px; display: flex; gap: 2px; }
 .plate.casting .db { top: 25px; }
-.plate .db img, .plate .db .dbg { width: 15px; height: 15px; border-radius: 3px; display: block; box-shadow: 0 1px 3px #000c; }
-.plate .db .dbg svg { width: 100%; height: 100%; display: block; }
+.plate .db img { width: 15px; height: 15px; border-radius: 3px; display: block; box-shadow: 0 1px 3px #000c; }
 /* A debuff going on: its icon big over the mob, shaking, then down into it (animated by main.ts, DEBUFF_POP). */
 .dbpop { position: fixed; left: 0; top: 0; z-index: 4; pointer-events: none; will-change: transform; }
 .dbpop[hidden] { display: none; }
 .dbpop span { position: absolute; left: calc(var(--s) / -2); top: calc(var(--s) / -2); width: var(--s); height: var(--s); will-change: transform, opacity; }
-.dbpop img, .dbpop .dbg { width: 100%; height: 100%; border-radius: 7px; display: block; overflow: hidden; box-shadow: 0 0 0 2px #a8261a, 0 0 12px #ff5030aa; }
-.dbpop .dbg svg { width: 100%; height: 100%; display: block; }
+.dbpop img { width: 100%; height: 100%; border-radius: 7px; display: block; overflow: hidden; box-shadow: 0 0 0 2px #a8261a, 0 0 12px #ff5030aa; }
 /* A caster's cast bar under its plate: gold filling as the spell winds up, its name on it; red "Interrupted" when broken off. */
 .plate .cb { position: absolute; left: 6px; right: 6px; top: 12px; height: 9px; border-radius: 2px; overflow: hidden; display: none;
   background: linear-gradient(#0a0908e0, #1c1814d8); box-shadow: inset 0 1px 2px #000a, 0 0 0 1px #9a8a6a, 0 1px 4px #000a; }
@@ -849,7 +847,6 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
 .tier.locked { opacity: .35; }
 .tier.heads { padding: 0; margin-bottom: 2px; }
 .tier.heads span { font: 700 12px var(--title); color: var(--gold); white-space: nowrap; display: flex; justify-content: center; }
-#overlay button.tal .picon.skill { padding: 0; } #overlay button.tal .picon.skill > * { width: 100%; height: 100%; border-radius: 3px; }
 #overlay button.tal.out { opacity: .35; } /* (another of this strong row's taken) */
 #overlay button.tal { min-width: 0; min-height: 0; width: 48px; height: 48px; padding: 3px; position: relative; background: #121014; border: 1px solid var(--edge);
   box-shadow: none; border-radius: 4px; filter: grayscale(.85) brightness(.8); }
@@ -864,9 +861,9 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
 .talinfo { display: grid; gap: 3px; width: min(330px, 92vw); min-height: 66px; }
 .talinfo b { font: 700 16px var(--title); color: var(--gold); }
 .talinfo span { color: var(--text); }
-/* Talent icons: a glyph on a deep, muted gradient with a thin dark frame. */
-.picon { display: grid; place-items: center; border-radius: 3px; border: 1px solid #0000; box-shadow: inset 0 0 0 1px #ffffff22, inset 0 -8px 12px #0008; filter: saturate(.75); }
-.picon svg { width: 60%; height: 60%; fill: #f4ecdc; filter: drop-shadow(0 2px 1px #000a); }
+/* Talent icons: painted squares with a thin dark frame. */
+.picon { display: block; border-radius: 3px; overflow: hidden; box-shadow: inset 0 0 0 1px #ffffff22; }
+.picon img { display: block; width: 100%; height: 100%; }
 
 /* Home: the title and level, a big Start run with crossed swords, the run level only when there's a choice, and
    Character and Talents set apart below. */
@@ -1043,19 +1040,6 @@ body.menu #guide { display: none; }
 #overlay button.racepick.now { border-color: var(--gold); }
 .charrow .clsicon { width: 22px; height: 22px; fill: var(--gold); }
 
-/* The Archer's move icons: a glyph on a painted ground. */
-.paint.glyph { position: relative; display: grid; place-items: center; width: 100%; height: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 30%, var(--a), var(--b)); }
-/* (on a button: filling its circle, as the Knight's painted icons do) */
-.btn .paint.glyph { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); border-radius: calc(var(--r) - 2px); pointer-events: none; box-shadow: none; }
-.ab.cooling .paint.glyph, .strike.cooling .paint.glyph { filter: brightness(.45) saturate(.5); }
-.paint.glyph svg { width: 62%; height: 62%; fill: #fff6e0; filter: drop-shadow(0 2px 2px #0008); }
-/* A badge: the move's effect, small in the lower right (the main glyph nudged up and left to make room). */
-.btn .paint.glyph > svg:first-child, .paint.glyph > svg:first-child { width: 62%; height: 62%; position: static; }
-/* Arcane Shot's twinkles round its arrow. */
-.btn .paint.glyph svg.twinkles, .paint.glyph svg.twinkles { position: absolute; inset: 0; width: 100%; height: 100%; fill: #fff4c8; filter: drop-shadow(0 0 3px #e8d0ff); }
-.btn .paint.glyph.badged > svg:first-child, .paint.glyph.badged > svg:first-child { width: 54%; height: 54%; transform: translate(-12%, -12%); }
-.btn .paint.glyph svg.fxbadge, .paint.glyph svg.fxbadge { position: absolute; right: 12%; bottom: 12%; width: 36%; height: 36%; fill: #bfe8ff; filter: drop-shadow(0 0 3px #000) drop-shadow(0 1px 1px #000); }
-
 /* Stats' tabs: Character and Account, side by side. */
 .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(320px, 92vw); }
 #overlay .tabs button small { display: block; font-size: 12px; } #overlay .tabs button.on small { color: inherit; }
@@ -1096,10 +1080,7 @@ body.menu #guide { display: none; }
 .debuffs { display: flex; gap: 3px; min-height: 0; }
 .debuffs:empty { display: none; }
 #target .debuffs { justify-content: flex-end; }
-.debuffs img, .debuffs .dbg { width: 20px; height: 20px; border-radius: 3px; box-shadow: 0 0 0 2px #a8261a; }
-.debuffs .dbg { display: block; overflow: hidden; }
-.debuffs .dbg .paint.glyph { border-radius: 3px; }
-
+.debuffs img, 
 /* The target's name in its level's colour (Steve): white within range, green below, red above (grey far below). A wild
    animal that leaves you be till attacked (foxes, stags, tallgrass striders): yellow, as WoW's neutral mobs. */
 #target .info > #tgtname.con.grey { color: #9d9d9d; } #target .info > #tgtname.con.green { color: #40c040; }
@@ -1152,14 +1133,14 @@ button.ach.open .achparts { display: grid; }
 /* The Hunter's pet under her frame: its family's icon and a thin health bar. */
 #petframe { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
 #petframe[hidden] { display: none; }
-#petframe .pi { width: 16px; height: 16px; color: #e8c890; flex: none; filter: drop-shadow(0 1px 1px #000); }
-#petframe .pi svg { width: 100%; height: 100%; fill: currentColor; }
+#petframe .pi { width: 20px; height: 20px; flex: none; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px #000a; }
+#petframe .pi img { display: block; width: 100%; height: 100%; }
 #petframe .hp { flex: 1; height: 7px; }
 #petframe.down { opacity: .45; }
 /* The stable master's beasts. */
 .stable { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100%, 360px); margin: 6px auto 12px; }
 #overlay .petpick { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; min-height: 96px; min-width: 0; width: auto; text-transform: none; letter-spacing: 0; }
-#overlay .petpick svg { width: 34px; height: 34px; fill: currentColor; }
+#overlay .petpick img { width: 52px; height: 52px; border-radius: 4px; }
 #overlay .petpick b { font-size: 14px; }
 #overlay .petpick small { font-size: 12px; line-height: 1.2; opacity: .85; white-space: normal; }
 #overlay .petpick.mine { box-shadow: 0 0 0 2px var(--gold); }
@@ -1248,7 +1229,7 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 @keyframes tipin { from { opacity: 0; transform: translateY(6px) scale(.97); } }
 #tip .head, .abtip .head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
 #tip .ic, .abtip .ic { flex: none; position: relative; width: 44px; height: 44px; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 2px #6a5a3a; }
-#tip .ic img.paint, #tip .ic .paint.glyph, .abtip .ic img.paint, .abtip .ic .paint.glyph { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
+#tip .ic img.paint, .abtip .ic img.paint { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
 #tip .ic.hs { background: #1a1f2a; display: grid; place-items: center; }
 #tip .ic.hs svg { width: 86%; height: 86%; }
 #tip .ic.bagic { background: #140c06; border-radius: 50%; } /* (the bag's and Auto-run's: round, as their buttons) */
@@ -1477,10 +1458,10 @@ body.bigonly #ghost span { font-size: 17px; }
 #overlay button.skslot.pick, #overlay button.skrow.pick { box-shadow: 0 0 0 2px #ffe08a, 0 0 12px #e8c872; }
 #overlay button.skslot.ask { box-shadow: 0 0 0 2px #e8c872, 0 0 8px #e8c87288; }
 #overlay button.skslot:disabled { opacity: .6; }
-.skslot img.paint, .skslot .paint.glyph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.skslot img.paint { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 #overlay button.skrow { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin: 6px auto; width: 100%; max-width: 360px; min-height: 60px; box-sizing: border-box; border: 1px solid var(--edge); border-radius: 4px; background: #0008; text-align: left; text-transform: none; letter-spacing: 0; box-shadow: none; }
 .skrow .bi { flex: none; position: relative; width: 44px; height: 44px; border-radius: 3px; overflow: hidden; }
-.skrow .bi img.paint, .skrow .bi .paint.glyph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.skrow .bi img.paint { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
 .skrow .bt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 #overlay .skrow .bt b { color: #fff; font: 15px var(--title); }
 #overlay .skrow .bt small { color: #c8b896; font: 12px/1.25 var(--body); }

@@ -1,13 +1,11 @@
-import { ABILITIES, TWIN, type AbilityId, type Weapon } from '../engine/tuning';
-import { SKILLS, type SkillId } from '../engine/skills';
+import { ABILITIES, type AbilityId, type PetFamily, type Weapon } from '../engine/tuning';
 import { asset } from './asset';
-import { gameIcon } from './gameIcons';
 // The button cluster, Diablo Immortal style: Charge big in the bottom-right corner, the other abilities in an arc
 // round it, and the fighting-style button. (Auto attack has no button: it starts by itself.)
 
 /** What each button is called. */
 export const NAMES = Object.fromEntries(Object.entries(ABILITIES).map(([k, a]) => [k, a.name])) as Record<AbilityId, string>;
-/** Each ranged or Rogue move's colours: its glyph's ground (game-icons, credited), used for any move not yet in PAINTED_ONE. */
+/** Each move's colours, light and dark: what it does in the world is drawn in the first (skillFx.ts), and so is its button's glow. */
 export const ARCHER_GLYPH: Partial<Record<AbilityId, [string, string]>> = {
   arcane: ['#7a4ad8', '#201040'], concussive: ['#c86a2a', '#3a1608'], multishot: ['#3aa86a', '#0c2a18'], sting: ['#6aa82a', '#16280a'],
   mark: ['#d8a02a', '#3a2606'], pet: ['#c8843a', '#2e1a08'], trap: ['#6ad8f0', '#0a2a3a'], pierce: ['#2a8ad8', '#0a2040'], rapidfire: ['#e0d040', '#3a3008'], killshot: ['#d83a3a', '#3a0a0a'],
@@ -50,31 +48,14 @@ export const ARCHER_GLYPH: Partial<Record<AbilityId, [string, string]>> = {
   flashoflight: ['#fff0a0', '#333020'], divinestorm: ['#ffe080', '#332c19'], avengersshield: ['#ffd860', '#332b13'], exorcism: ['#fff0b0', '#333023'], crusaderstrike: ['#ffc850', '#332810'], divineshield: ['#fff4b0', '#333023'], avengingwrath: ['#ffd040', '#33290c'],
   mangle: ['#f08a40', '#301b0c'], rip: ['#e03028', '#2c0908'], frenziedregeneration: ['#70d050', '#162910'], thrash: ['#e85030', '#2e1009'], wildcharge: ['#e0c060', '#2c2613'], savageroar: ['#e0a040', '#2c200c'], berserk: ['#ff5028', '#331008'],
 };
-/** The buttons' icons: game-icons.net (credited), except Charge's two chevrons, which Steve chose. */
-/** Icons painted in Blender from the game's own weapon models (`scripts/blender/ability_icons.py`): one
- *  per weapon type (your main hand's type decides). */
-/** (Icons are drawn for the Knight's weapons.) */
+/** The Warrior's first moves show the weapon in his hand, a picture for each kind; every other move has the one. All painted
+ *  by `scripts/icons/paint.py`. */
+const WITH_WEAPON: ReadonlySet<AbilityId> = new Set<AbilityId>(['charge', 'heroic', 'cleave', 'rend', 'thunderclap', 'overpower', 'execute']);
 const ICON_WEAPONS: Weapon[] = ['sword', 'axe', 'mace', 'spear'];
-/** The other classes' moves, painted the same way, one icon a move (not per weapon). */
-export const PAINTED_ONE: ReadonlySet<AbilityId> = new Set<AbilityId>([
-  'arcane', 'concussive', 'multishot', 'sting', 'mark', 'pet', 'trap', 'pierce', 'rapidfire', 'killshot',
-  'pummel', 'kick', 'rebuke', 'bash', 'scatter', 'counterspell', 'silence', 'spelllock', 'windshear', // (the interrupts: one each, the Warrior's too)
-  'fireblast', 'frostbolt', 'missiles', 'ignite', 'weakness', 'wandspec', 'nova', 'icelance', 'pyroblast',
-  'cheapshot', 'sinister', 'bladeflurry', 'garrote', 'expose', 'riposte', 'fanofknives', 'eviscerate',
-  'bite', 'chainlightning', 'claw', 'consecration', 'corruption', 'crusader', 'deathcoil', 'demon', 'drainsoul', 'earthbind', 'earthshock', 'elemastery', 'faeriefire', 'flameshock', 'frostshock', 'hammerjustice', 'hammerwrath', 'holyfire', 'holynova', 'holywrath', 'howl', 'judgement', 'lightningbolt', 'mindblast', 'mindflay', 'pounce', 'psychicscream', 'pwshield', 'rainoffire', 'rake', 'reckoning', 'roar', 'sealcommand', 'searing', 'shadowbolt', 'shadowburn', 'shadowvuln', 'shred', 'smite', 'stormstrike', 'swipe', 'swpain', 'weaving',
-  ...Object.keys(SKILLS) as SkillId[], // (the later skills)
-  'gravegrip', 'rimestrike', 'marrowcleave', 'blightstrike', 'gravechill', 'grimanswer', 'reap', 'throttle', 'creepingrot', 'thrall', // (the Death Knight's)
-  'gravehunger', 'defiledground', 'boneward', 'hoarblast', 'runebreaker', 'plaguebolt', 'barrowlegion',
-]);
-export const ABILITY_ICON = (id: AbilityId, weapon: Weapon = 'sword') => asset(`abilities/${PAINTED_ONE.has(id) ? id : `${id}_${ICON_WEAPONS.includes(weapon) ? weapon : 'sword'}`}.webp`);
-/** A small second glyph in a move's corner, saying what it does to its target (none now). */
-const BADGE: Partial<Record<AbilityId, string>> = {};
-/** Twinkles: four-pointed stars round Arcane Shot's arrow (it's imbued with magic). [x, y, size] in a 100 box. */
-const TWINKLES: [number, number, number][] = [[22, 24, 13], [78, 20, 9], [80, 70, 12], [30, 78, 8], [52, 12, 6], [88, 45, 6]];
-const star = (x: number, y: number, r: number) => `M${x} ${y - r}Q${x + r * 0.16} ${y - r * 0.16} ${x + r} ${y}Q${x + r * 0.16} ${y + r * 0.16} ${x} ${y + r}Q${x - r * 0.16} ${y + r * 0.16} ${x - r} ${y}Q${x - r * 0.16} ${y - r * 0.16} ${x} ${y - r}Z`;
-const EXTRA: Partial<Record<AbilityId, string>> = { arcane: `<svg class="twinkles" viewBox="0 0 100 100"><path d="${TWINKLES.map(([x, y, r]) => star(x, y, r)).join('')}"/></svg>` };
-
-export const iconFor = (id: AbilityId, weapon: Weapon = 'sword') => { if (PAINTED_ONE.has(id)) return `<img class="paint" src="${ABILITY_ICON(id)}" alt="">`; const own = ARCHER_GLYPH[id], tw = TWIN[id] as AbilityId | undefined, g = own ?? (tw && ARCHER_GLYPH[tw]), gid = own ? id : tw && ARCHER_GLYPH[tw] ? tw : id, b = BADGE[id]; return g ? `<span class="paint glyph${b ? ' badged' : ''}" style="--a:${g[0]};--b:${g[1]}">${gameIcon(`ab_${gid}`)}${b ? gameIcon(b, 'fxbadge') : ''}${EXTRA[id] ?? ''}</span>` : `<img class="paint" src="${ABILITY_ICON(id, weapon)}" alt="">`; };
+export const ABILITY_ICON = (id: AbilityId, weapon: Weapon = 'sword') => asset(`abilities/${WITH_WEAPON.has(id) ? `${id}_${ICON_WEAPONS.includes(weapon) ? weapon : 'sword'}` : id}.webp`);
+export const iconFor = (id: AbilityId, weapon: Weapon = 'sword') => `<img class="paint" src="${ABILITY_ICON(id, weapon)}" alt="">`;
+/** A pet's or demon's portrait. */
+export const petIcon = (f: PetFamily) => `<img class="paint" src="${asset(`pets/${f}.webp`)}" alt="">`;
 
 /** The cluster sits in the bottom-right corner (300 × 280): Charge big in the corner (dragging it also walks); round
  *  its upper left a fan of 60 px circles (style.css; Steve, 2026-12-17: "let's try them as circles"), centred on 135°
