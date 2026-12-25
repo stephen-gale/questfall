@@ -17,7 +17,7 @@ describe('the class sets', () => {
     })).filter(f => !existsSync(`public/models/tiers/${f}`));
     expect(missing).toEqual([]);
   });
-  it("give the Dread Knight a runeblade of his own, the ordinary ones of his last class too, each with its picture", () => {
+  it("give the Death Knight a runeblade of his own, the ordinary ones of his last class too, each with its picture", () => {
     const look = (name: string, kind: ItemKind, level: number, rarity: string) => lookOf({ id: 1, kind, name, weapon: 'sword', level, rarity, suffixes: [], stats: {} } as Item).key;
     const keys = (['one', 'two'] as const).flatMap(kind => [...tiersOf('dreadknight').map(t => look(SETS[t].dreadknight.pieces[kind]!.name, kind, 60, 'epic')), look(baseName(kind, 55, 'sword', undefined, 'dreadknight'), kind, 55, 'green')]);
     expect([...new Set(keys)]).toEqual(['gw_ramskull_runeblade', 'gw_runed_soulsaber', 'gw_ebon_greatsword', 'gw_runed_soulblade']);

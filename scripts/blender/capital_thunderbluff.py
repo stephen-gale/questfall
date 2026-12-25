@@ -56,7 +56,7 @@ def grove(n):
     """The Hall of Elders: a broad white lodge ringed by logs, a carved crescent and claws over its door."""
     k = Bluff(n, 129); lodge(k, 3.4, HIDE, HIDE, h=1.05); k.way(-3.4, 1.7, 2.5); k.tube([(math.cos(math.radians(a)) * 0.95, -3.7, 3.5 + math.sin(math.radians(a)) * 0.95) for a in range(150, 400, 30)], [0.04, 0.14, 0.2, 0.24, 0.24, 0.2, 0.14, 0.09, 0.04][:9], BARE, n=6); [k.pole(s * 4.2, -2.6, 3.6, 0.34, ((0.64, 0.7),)) for s in (-1, 1)]; k.jars([(-1.9, -4.2, 0.9), (1.9, -4.2, 0.9)]); return k
 def barracks(n):
-    """The Hunters' Hall: great humped sails of laced hide, the front one swept up to a horned peak, painted drums and targets before it."""
+    """The Hunter's Hall: great humped sails of laced hide, the front one swept up to a horned peak, painted drums and targets before it."""
     k = Bluff(n, 130); W = 2.9
     for i, (y0, y1, h, b) in enumerate(((-1.9, 0.5, 6.2, 1.5), (0.5, 2.5, 4.3, 0.5), (2.5, 4.2, 3.2, 0.2))):
         N = 8; w = W * (1 - 0.1 * i)

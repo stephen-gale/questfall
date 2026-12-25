@@ -3,83 +3,83 @@
 // models are scripts/blender/weapons_far.py's.
 export type ArmRow = readonly [look: string, name: string, kind: string, from: string];
 export const FAR_ROWS: readonly ArmRow[] = [
-  // Hellfire Rampart
+  // Hellfire Ramparts
   ['hellreaver', 'Hellreaver', 'two spear', 'vazruden'],
   ['feltooth', 'Feltooth Eviscerator', 'one dagger', 'vazruden'],
   ['blood_knight_shield', 'Blood Knight Defender', 'shield', 'vazruden'],
   ['crystalfire_staff', 'Crystalfire Staff', 'ranged staff', 'vazruden'],
-  // The Blood Furnaces
+  // The Blood Furnace
   ['warsong_axe', 'Warsong Howling Axe', 'two axe', 'kelidan'],
   ['adamantine_repeater', 'Adamantine Repeater', 'ranged crossbow', 'kelidan'],
   ['willbreaker', 'The Willbreaker', 'one sword', 'kelidan'],
   ['diamond_sledge', 'Diamond-Core Sledgemace', 'one mace', 'kelidan'],
-  // The Slave Pen
+  // The Slave Pens
   ['bleeding_hollow', 'Bleeding Hollow Warhammer', 'one mace', 'quagmirran'],
   ['phosphor_blade', 'Phosphorescent Blade', 'one sword', 'quagmirran'],
   ['spore_reed', 'Calming Spore Reed', 'ranged wand', 'quagmirran'],
   ['coilfang_needler', 'Coilfang Needler', 'ranged crossbow', 'quagmirran'],
-  // The Underbogs
+  // The Underbog
   ['stalkers_fangs', 'The Stalker\'s Fangs', 'one dagger', 'blackstalker'],
   ['black_stalk', 'The Black Stalk', 'ranged wand', 'blackstalker'],
   ['endbringer', 'Endbringer', 'two sword', 'blackstalker'],
   ['stormshield', 'Stormshield of Renewal', 'shield', 'blackstalker'],
-  // The Mana-Tomb
+  // Mana-Tombs
   ['warp_bow', 'Ethereal Warp-Bow', 'ranged bow', 'shaffar'],
   ['nexus_scepter', 'Grand Scepter of the Nexus-Kings', 'ranged staff', 'shaffar'],
   ['warpstorm_blade', 'Warp-Storm Warblade', 'one sword', 'shaffar'],
   ['twinblade_mastery', 'Twinblade of Mastery', 'one dagger', 'shaffar'],
-  // The Auchenay Crypts
+  // Auchenai Crypts
   ['ironstaff', 'Ironstaff of Regeneration', 'ranged staff', 'maladaar'],
   ['harvester_souls', 'The Harvester of Souls', 'one axe', 'maladaar'],
   ['shaarde_lesser', 'Shaarde the Lesser', 'one sword', 'maladaar'],
-  // Olde Hillsbrad
+  // Old Hillsbrad Foothills
   ['timeshifted_dagger', 'Time-Shifted Dagger', 'one dagger', 'epochhunter'],
   ['reaver_infinites', 'Reaver of the Infinites', 'two axe', 'epochhunter'],
   ['bloodskull', 'Bloodskull Destroyer', 'one mace', 'epochhunter'],
   ['venom_axe', 'Amani Venom-Axe', 'one axe', 'epochhunter'],
-  // The Sethekk Hall
+  // Sethekk Halls
   ['crow_reaper', 'Crow Wing Reaper', 'two axe', 'ikiss'],
   ['nightmace', 'Terokk\'s Nightmace', 'one mace', 'ikiss'],
   ['shadowstaff', 'Terokk\'s Shadowstaff', 'ranged staff', 'ikiss'],
   ['talon_anzu', 'Talon of Anzu', 'one dagger', 'ikiss'],
-  // The Shadow Labyrinths
+  // Shadow Labyrinth
   ['horrid_dreams', 'Greatsword of Horrid Dreams', 'one sword', 'murmur'],
   ['silvermoon_shield', 'Silvermoon Crest Shield', 'shield', 'murmur'],
   ['whispering_blade', 'Whispering Blade of Slaying', 'one dagger', 'murmur'],
   ['netherwing_wand', 'Wand of the Netherwing', 'ranged wand', 'murmur'],
-  // The Shattered Hall
+  // The Shattered Halls
   ['nexus_torch', 'Nexus Torch', 'ranged wand', 'kargath'],
   ['firemaul', 'Firemaul of Destruction', 'two mace', 'kargath'],
   ['hawk_bow', 'Skyfire Hawk-Bow', 'ranged bow', 'kargath'],
   ['runesong', 'Runesong Dagger', 'one dagger', 'kargath'],
-  // The Steam Vault
+  // The Steamvault
   ['wrathtide_bow', 'Wrathtide Longbow', 'ranged bow', 'kalithresh'],
   ['serpentcrest', 'Serpentcrest Life-Staff', 'ranged staff', 'kalithresh'],
-  // The Black Mire
+  // The Black Morass
   ['bloodfire_staff', 'Bloodfire Greatstaff', 'ranged staff', 'aeonus'],
   ['latros_sword', 'Latro\'s Shifting Sword', 'one sword', 'aeonus'],
   ['quantum_blade', 'Quantum Blade', 'two sword', 'aeonus'],
   ['twilight_bow', 'Melmorta\'s Twilight Longbow', 'ranged bow', 'aeonus'],
-  // The Mechanarr
+  // The Mechanar
   ['edge_cosmos', 'Edge of the Cosmos', 'one sword', 'pathaleon'],
   ['sun_eater', 'The Sun Eater', 'one sword', 'pathaleon'],
   ['hyper_scythe', 'Plasma Rat\'s Hyper-Scythe', 'two spear', 'pathaleon'],
   ['stellaris', 'Stellaris', 'one axe', 'pathaleon'],
-  // The Botanicum
+  // The Botanica
   ['warpstaff', 'Warpstaff of Arcanum', 'ranged staff', 'warpsplinter'],
   ['forlorn_visions', 'Greatsword of Forlorn Visions', 'two sword', 'warpsplinter'],
   ['warp_thorn', 'Warp Splinter\'s Thorn', 'one dagger', 'warpsplinter'],
   ['sunbird_aegis', 'Aegis of the Sunbird', 'shield', 'warpsplinter'],
-  // The Arcatraxx
+  // The Arcatraz
   ['spineripper', 'Hungering Spineripper', 'one dagger', 'skyriss'],
   ['control_rod', 'Nether Core\'s Control Rod', 'ranged wand', 'skyriss'],
   ['emberhawk', 'Emberhawk Crossbow', 'ranged crossbow', 'skyriss'],
   ['infused_warmaul', 'Warmaul of Infused Light', 'two mace', 'skyriss'],
-  // The Magisters' Terraces
+  // Magisters' Terrace
   ['sunforged_cleaver', 'Sun-Forged Cleaver', 'one axe', 'kaelthas'],
   ['jaded_dagger', 'Jaded Crystal Dagger', 'one dagger', 'kaelthas'],
   ['priestess_mace', 'Battle-Mace of the High Priestess', 'one mace', 'kaelthas'],
-  // Karazahn
+  // Karazhan
   ['emerald_ripper', 'Emerald Ripper', 'one dagger', 'moroess'],
   ['steelhawk', 'Steelhawk Crossbow', 'ranged crossbow', 'attumenn'],
   ['shard_virtuous', 'Shard of the Virtuous', 'one mace', 'maidenvirtue'],
@@ -99,17 +99,17 @@ export const FAR_ROWS: readonly ArmRow[] = [
   ['mindblade', 'Nathrezim Mindblade', 'one dagger', 'malchezzar'],
   ['sunfury_bow', 'Sunfury Bow of the Phoenix', 'ranged bow', 'malchezzar'],
   ['gorehowl', 'Gorehowl', 'two axe', 'malchezzar'],
-  // Gruull's Lair
+  // Gruul's Lair
   ['naaru_hammer', 'Hammer of the Naaru', 'two mace', 'maulgarr kroshh olmm kigler blindeyes'],
   ['aldori_shield', 'Aldori Legacy Defender', 'shield', 'gruull'],
   ['gronn_axe', 'Axe of the Gronn Lords', 'two axe', 'gruull'],
   ['bloodmaw', 'Bloodmaw Magus-Blade', 'one sword', 'gruull'],
-  // Magtheridonn's Lair
+  // Magtheridon's Lair
   ['vindicator_aegis', 'Aegis of the Vindicator', 'shield', 'magtheridonn'],
   ['pulse_staff', 'Crystalheart Pulse-Staff', 'ranged staff', 'magtheridonn'],
   ['eredar_wand', 'Eredar Wand of Obliteration', 'ranged wand', 'magtheridonn'],
   ['glaive_pit', 'Glaive of the Pit', 'two spear', 'magtheridonn'],
-  // Serpentshrine Caverns
+  // Serpentshrine Cavern
   ['mallet_tides', 'Mallet of the Tides', 'one mace', 'lurkerbelow'],
   ['fang_leviathan', 'Fang of the Leviathan', 'one sword', 'leotheras'],
   ['world_breaker', 'World Breaker', 'two mace', 'karathress'],
@@ -117,7 +117,7 @@ export const FAR_ROWS: readonly ArmRow[] = [
   ['fang_vashj', 'Fang of Vashj', 'one dagger', 'vashj'],
   ['lightfathom', 'Lightfathom Scepter', 'one mace', 'vashj'],
   ['serpent_bow', 'Serpent Spine Longbow', 'ranged bow', 'vashj'],
-  // The Tempest Keep
+  // Tempest Keep
   ['netherbane', 'Netherbane', 'one axe', 'alar'],
   ['ethereum_staff', 'Ethereum Life-Staff', 'ranged staff', 'solarian'],
   ['heartrazor', 'Heartrazor', 'one dagger', 'solarian'],
@@ -125,7 +125,7 @@ export const FAR_ROWS: readonly ArmRow[] = [
   ['sun_king_rod', 'Rod of the Sun King', 'one mace', 'kaelthass'],
   ['nexus_key', 'The Nexus Key', 'ranged staff', 'kaelthass'],
   ['phoenix_twinblade', 'Twinblade of the Phoenix', 'two sword', 'kaelthass'],
-  // Hyjal Summits
+  // Hyjal Summit
   ['trackers_blade', 'Tracker\'s Blade', 'one dagger', 'winterchill'],
   ['bastion_light', 'Bastion of Light', 'shield', 'anetheron'],
   ['blade_infamy', 'Blade of Infamy', 'one sword', 'anetheron'],
@@ -153,15 +153,15 @@ export const FAR_ROWS: readonly ArmRow[] = [
   ['azzinoth_bulwark', 'Bulwark of Azzinoth', 'shield', 'illidan'],
   ['crystal_spire', 'Crystal Spire of Karabor', 'one mace', 'illidan'],
   ['shard_azzinoth', 'Shard of Azzinoth', 'one dagger', 'illidan'],
-  ['zhardoom', 'Zhar\'dhoom, Greatstaff of the Devourer', 'ranged staff', 'illidan'],
-  // Zul'Amann
+  ['zhardoom', 'Zhar\'doom, Greatstaff of the Devourer', 'ranged staff', 'illidan'],
+  // Zul'Aman
   ['heartless', 'Heartless', 'one sword', 'malacrass'],
   ['amani_bow', 'Ancient Amani Longbow', 'ranged bow', 'zuljin'],
   ['twisted_visions', 'Blade of Twisted Visions', 'one sword', 'zuljin'],
   ['cleaver_unforgiving', 'Cleaver of the Unforgiving', 'one axe', 'zuljin'],
   ['dark_blessing', 'Dark Blessing', 'one mace', 'zuljin'],
-  ['jinrohk', 'Jin\'rohkk, the Great Apocalypse', 'two sword', 'zuljin'],
-  // The Sunwell Plateaus
+  ['jinrohk', 'Jin\'rohk, the Great Apocalypse', 'two sword', 'zuljin'],
+  // Sunwell Plateau
   ['dragonscale_blade', 'Dragonscale-Encrusted Longblade', 'one sword', 'kalecgos'],
   ['fang_kalecgos', 'Fang of Kalecgos', 'one dagger', 'kalecgos'],
   ['reign_misery', 'Reign of Misery', 'one mace', 'brutallus'],
@@ -171,90 +171,90 @@ export const FAR_ROWS: readonly ArmRow[] = [
   ['quelthalas_bow', 'Golden Bow of Quel\'Thalas', 'ranged bow', 'alythess sacrolash'],
   ['exsanguination', 'Shiv of Exsanguination', 'one dagger', 'alythess sacrolash'],
   ['angelic_aegis', 'Aegis of Angelic Fortune', 'shield', 'muru entropius'],
-  ['muramasa', 'Muramassa', 'one sword', 'muru entropius'],
-  ['apolyon', 'Apollyon, the Soul-Render', 'two sword', 'kiljaeden'],
+  ['muramasa', 'Muramasa', 'one sword', 'muru entropius'],
+  ['apolyon', 'Apolyon, the Soul-Render', 'two sword', 'kiljaeden'],
   ['crux_apocalypse', 'Crux of the Apocalypse', 'one dagger', 'kiljaeden'],
   ['sindorei_staff', 'Golden Staff of the Sin\'dorei', 'ranged staff', 'kiljaeden'],
   ['sanctification', 'Hammer of Sanctification', 'one mace', 'kiljaeden'],
   ['sunflare', 'Sunflare', 'one dagger', 'kiljaeden'],
-  // Utgard Keep
+  // Utgarde Keep
   ['monolithic_cleaver', 'Ingvar\'s Monolithic Cleaver', 'two axe', 'ingvar'],
   ['feral_staff', 'Enraged Feral Staff', 'ranged staff', 'ingvar'],
   ['sanlayn_wand', 'Wand of the San\'layn', 'ranged wand', 'ingvar'],
   ['betrayal_dagger', 'Dagger of Betrayal', 'one dagger', 'ingvar'],
-  // The Nexxus
+  // The Nexus
   ['glacier_vileblade', 'Glacier Sharpened Vileblade', 'one dagger', 'keristrasza'],
   ['unrequited_mace', 'War Mace of Unrequited Love', 'one mace', 'keristrasza'],
   ['noble_bulwark', 'Bulwark of the Noble Protector', 'shield', 'keristrasza'],
-  // Azjol-Nerab
+  // Azjol-Nerub
   ['fallen_monarch', 'Rod of the Fallen Monarch', 'ranged wand', 'anubarak'],
   ['crypt_blade', 'Crypt Lord\'s Deft Blade', 'one sword', 'anubarak'],
   ['cobweb_machete', 'Cobweb Machete', 'one dagger', 'anubarak'],
   ['web_staff', 'Life-Staff of the Web Lair', 'ranged staff', 'anubarak'],
-  // Ahn'kahat
+  // Ahn'kahet
   ['ahnkahet_wand', 'Wand of Ahn\'kahet', 'ranged wand', 'volazj'],
   ['sinister_claws', 'Staff of Sinister Claws', 'ranged staff', 'volazj'],
   ['titanium_bow', 'Titanium Compound Bow', 'ranged bow', 'volazj'],
   ['skullbow', 'Amanitar Skullbow', 'ranged crossbow', 'volazj'],
-  // Drak'Tharun Keep
+  // Drak'Tharon Keep
   ['tharonja_aegis', 'Tharon\'ja\'s Aegis', 'shield', 'tharonja'],
   ['mojo_crusher', 'Mojo Masked Crusher', 'two mace', 'tharonja'],
   ['stone_gavel', 'Summoner\'s Stone Gavel', 'one mace', 'tharonja'],
   ['lich_blade', 'Cursed Lich Blade', 'one sword', 'tharonja'],
-  // The Violet Holds
+  // The Violet Hold
   ['jailers_baton', 'Jailer\'s Baton', 'ranged staff', 'cyanigosa'],
   ['corroded_pike', 'Saliva Corroded Pike', 'two spear', 'cyanigosa'],
   ['riot_shield', 'Riot Shield', 'shield', 'cyanigosa'],
   ['the_key', 'The Key', 'one axe', 'cyanigosa'],
-  // Gundrakk
+  // Gundrak
   ['wildstaff', 'Witch Doctor\'s Wildstaff', 'ranged staff', 'galdarah'],
   ['sseratus_wand', 'Wand of Sseratus', 'ranged wand', 'galdarah'],
   ['drakkari_bow', 'Drakkari Hunting Bow', 'ranged bow', 'galdarah'],
-  // The Hall of Stones
+  // Halls of Stone
   ['fleshshaper', 'The Fleshshaper', 'one dagger', 'sjonnir'],
   ['hammer_grief', 'Hammer of Grief', 'two mace', 'sjonnir'],
-  // The Hall of Lightnings
+  // Halls of Lightning
   ['measuring_rod', 'Ancient Measuring Rod', 'ranged wand', 'loken'],
   ['colossal_cleaver', 'Colossal Skull-Clad Cleaver', 'two axe', 'loken'],
   ['lightning_staff', 'Lightning Giant Staff', 'ranged staff', 'loken'],
-  // The Occulus
+  // The Oculus
   ['belgaristrasz', 'Lifeblade of Belgaristrasz', 'one dagger', 'eregos'],
   ['interrogator', 'The Interrogator', 'one sword', 'eregos'],
   ['cloud_waraxe', 'Cloudstrider\'s Waraxe', 'one axe', 'eregos'],
-  // The Culling of Strathholme
+  // The Culling of Stratholme
   ['leekas_shield', 'Leeka\'s Shield', 'shield', 'malganis'],
   ['dreadlords_blade', 'Dreadlord\'s Blade', 'two sword', 'malganis'],
   ['lordaeron_crest', 'Royal Crest of Lordaeron', 'shield', 'malganis'],
-  // Utgard Pinnacle
+  // Utgarde Pinnacle
   ['trophy_bow', 'Trophy Gatherer', 'ranged bow', 'ymiron'],
-  // The Trial of the Champions
+  // Trial of the Champion
   ['spectral_kris', 'Spectral Kris', 'one dagger', 'trialknight'],
   ['peacekeeper', 'Peacekeeper Blade', 'one sword', 'trialknight'],
   ['battlestar', 'Aledar\'s Battlestar', 'one mace', 'trialknight'],
   ['marrowstrike', 'Marrowstrike', 'two spear', 'trialknight'],
-  // The Forge of the Souls
+  // The Forge of Souls
   ['mouldering_tower', 'Tower of the Mouldering Corpse', 'ranged staff', 'devourer'],
   ['heartshiver', 'Heartshiver', 'one dagger', 'devourer'],
   ['seethe', 'Seethe', 'one sword', 'devourer'],
   ['lucky_sun', 'Lucky Old Sun', 'one mace', 'devourer'],
-  // The Pits of Saron
+  // Pit of Saron
   ['frigid_protector', 'Protector of Frigid Souls', 'shield', 'tyrannus'],
   ['gargoyle_femur', 'Engraved Gargoyle Femur', 'ranged staff', 'tyrannus'],
   ['rimefang_claw', 'Rimefang\'s Claw', 'one sword', 'tyrannus'],
   ['surgeons_needle', 'Surgeon\'s Needle', 'one dagger', 'tyrannus'],
-  // The Hall of Reflections
+  // Halls of Reflection
   ['citadel_door', 'Splintered Door of the Citadel', 'shield', 'marwyn'],
   ['orca_harpoon', 'Orca-Hunter\'s Harpoon', 'two spear', 'marwyn'],
   ['falrics_chopper', 'Falric\'s Wrist-Chopper', 'one axe', 'marwyn'],
   ['soulsplinter', 'Soulsplinter', 'ranged wand', 'marwyn'],
-  // The Obsidean Sanctum
+  // The Obsidian Sanctum
   ['staff_restraint', 'Staff of Restraint', 'ranged staff', 'sartharion'],
-  // The Eye of Eternety
+  // The Eye of Eternity
   ['eternity_barricade', 'Barricade of Eternity', 'shield', 'malygos'],
   ['nexus_greatstaff', 'Greatstaff of the Nexus', 'ranged staff', 'malygos'],
   ['hailstorm', 'Hailstorm', 'one sword', 'malygos'],
   ['ice_spire', 'Ice Spire Scepter', 'one mace', 'malygos'],
-  // Ulduan
+  // Ulduar
   ['firesoul', 'Firesoul', 'one sword', 'leviathan'],
   ['ironsoul', 'Ironsoul', 'two mace', 'leviathan'],
   ['ivy_sprig', 'Petrified Ivy Sprig', 'ranged wand', 'leviathan'],
@@ -276,19 +276,19 @@ export const FAR_ROWS: readonly ArmRow[] = [
   ['stonerender', 'Stonerender', 'one mace', 'auriaya'],
   ['lifebinder', 'The Lifebinder', 'ranged staff', 'freya'],
   ['unraveling', 'Unraveling Reach', 'ranged staff', 'freya'],
-  ['vulmir', 'Vulmirr, the Northern Tempest', 'one mace', 'thorim'],
+  ['vulmir', 'Vulmir, the Northern Tempest', 'one mace', 'thorim'],
   ['northern_barrier', 'Northern Barrier', 'shield', 'hodir'],
   ['endless_winter', 'Staff of Endless Winter', 'ranged staff', 'hodir'],
   ['pulse_baton', 'Pulse Baton', 'one mace', 'mimiron'],
   ['shadowbite', 'Shadowbite', 'one dagger', 'vezax'],
-  ['lotrafen', 'Lotraffen, Spear of the Damned', 'two spear', 'vezax'],
+  ['lotrafen', 'Lotrafen, Spear of the Damned', 'two spear', 'vezax'],
   ['lost_souls', 'Scepter of Lost Souls', 'ranged wand', 'vezax'],
   ['abaddon', 'Abaddon', 'two sword', 'yoggsaron'],
   ['deliverance', 'Deliverance', 'ranged crossbow', 'yoggsaron'],
   ['devotion', 'Devotion', 'ranged staff', 'yoggsaron'],
   ['earthshaper', 'Earthshaper', 'two mace', 'yoggsaron'],
   ['touch_madness', 'Touch of Madness', 'one axe', 'yoggsaron'],
-  // The Trial of the Crusaders
+  // Trial of the Crusader
   ['unbroken_covenant', 'Blade of the Unbroken Covenant', 'one sword', 'gormok dreadscale acidmaw icehowl'],
   ['tears_vanquished', 'Hellion Glaive', 'two spear', 'gormok dreadscale acidmaw icehowl'],
   ['orcish_deathblade', 'Orcish Deathblade', 'one dagger', 'jaraxxus'],
@@ -303,7 +303,7 @@ export const FAR_ROWS: readonly ArmRow[] = [
   ['crusaders_glory', 'Crusader\'s Glory', 'one sword', 'anubarakk'],
   ['blackhorn_bludgeon', 'Blackhorn Bludgeon', 'one mace', 'anubarakk'],
   ['misery_end', 'Misery\'s End', 'one mace', 'anubarakk'],
-  // The Icecrown Citadell
+  // Icecrown Citadel
   ['bone_splitter', 'Bone Warden\'s Splitter', 'one axe', 'marrowgar'],
   ['bryntroll', 'Bryntroll, the Bone Arbiter', 'two axe', 'marrowgar'],
   ['bonespike', 'Frozen Bonespike', 'one dagger', 'marrowgar'],
@@ -333,11 +333,11 @@ export const FAR_ROWS: readonly ArmRow[] = [
   ['glacial_wall', 'Icecrown Glacial Wall', 'shield', 'lanathel'],
   ['dying_light', 'Dying Light', 'ranged staff', 'lanathel'],
   ['blade_agony', 'Bloodsurge, Kel\'Thuzad\'s Blade of Agony', 'one sword', 'lichking'],
-  ['falinrush', 'Fal\'inrushe, Defender of Quel\'Thallas', 'ranged crossbow', 'lichking'],
-  ['glorenzelg', 'Glorenzelge, High-Blade of the Silver Hand', 'two sword', 'lichking'],
-  ['havocs_call', 'Havoc\'s Call, Blade of Lordaeran Kings', 'one axe', 'lichking'],
+  ['falinrush', 'Fal\'inrush, Defender of Quel\'Thalas', 'ranged crossbow', 'lichking'],
+  ['glorenzelg', 'Glorenzelg, High-Blade of the Silver Hand', 'two sword', 'lichking'],
+  ['havocs_call', 'Havoc\'s Call, Blade of Lordaeron Kings', 'one axe', 'lichking'],
   ['oathbinder', 'Oathbinder, Charge of the Ranger-General', 'two spear', 'lichking'],
   ['terenas_scepter', 'Royal Scepter of Terenas II', 'one mace', 'lichking'],
-  ['archus', 'Archuss, Greatstaff of Antonidus', 'ranged staff', 'lichking'],
+  ['archus', 'Archus, Greatstaff of Antonidas', 'ranged staff', 'lichking'],
   ['heavens_fall', 'Heaven\'s Fall, Kryss of a Thousand Lies', 'one dagger', 'lichking'],
 ];

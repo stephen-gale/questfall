@@ -123,7 +123,7 @@ const WATER = `{
   foam *= uWetK.y;
 #endif
   c = mix(c, vec3(0.62, 0.68, 0.66), clamp(foam, 0.0, 0.9));
-  // (Glints in drifting patches, not all over.)
+  // (Glint in drifting patches, not all over.)
   float glint = smoothstep(0.984, 0.999, dot(normalize(vec3(n.x * 0.5, 1.0, n.y * 0.5)), vec3(0.19, 0.961, -0.2))) * smoothstep(0.5, 0.66, lo.a);
   wetGlow += vec3(0.6, 0.58, 0.5) * glint * uWetK.x * wet;
   float over = mix(uWetK.z, 1.0, clamp(max(deep, wide * 0.7) + foam * 0.5, 0.0, 1.0)) * wet;

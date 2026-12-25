@@ -1,13 +1,13 @@
 # Northrend's dungeons, written as ../outland/dungeons.txt is: hundredths of the map's height (150 across, 100 down).
 # `f <map> <dx>,<dy>`: what follows is on that floor, drawn moved on by so much, so that floors one above another lie side by side.
-@utgardekeep|Utgard Keep|Utgard Portcullis|snow|keep|UtgardeKeep|WoW's Utgarde Keep
+@utgardekeep|Utgarde Keep|Utgarde Portcullis|snow|keep|UtgardeKeep|WoW's Utgarde Keep
 camp 104,77
 c 6 104,74 101,64 97,57
 r 95,51,7,6 vrykul|The Keep Crossing|dg_utk_prow
 c 6 94,46 91,41
 o 90,30,13,13 vrykul|The Furnace of Hate|dg_utk_furnace
 c 6 78,28 68,29
-r 52,31,16.5,8.5,-15 protodrake|The Dragonflayer Pens|dg_utk_pens
+r 52,31,16.5,8.5,-15 protodrake|Dragonflayer Pens|dg_utk_pens
 c 5 37,38 38,50
 o 43,62,11,10.5 vrykulseer|The Reavers' Hall|dg_utk_frosttomb
 c 5 34,71 31,77
@@ -34,7 +34,7 @@ o 81,49,5,4.5 vrykul|Tyr's Terrace
 c 5 82,50 101,42
 o 108.5,37.5,9,9 -|Ingvar's Rest|dg_utk_dragongate
 boss 109,38
-@utgardepinnacle|Utgard Pinnacle|Pinnacle Door|snow|keep|UtgardePinnacle1|WoW's Utgarde Pinnacle
+@utgardepinnacle|Utgarde Pinnacle|Pinnacle Door|snow|keep|UtgardePinnacle1|WoW's Utgarde Pinnacle
 f UtgardePinnacle 78,-26
 camp 71,18
 c 5 74,18 82,19
@@ -66,7 +66,7 @@ r 65,70,7,5.5 vrykulseer|The Fanatics' Hall
 c 5 66,64 66,60
 r 65,53,8.5,9 -|Ymiron's Seat|dg_utp_ships
 boss 65,51
-@nexus|The Nexxus|Coldarra Tunnel|snow||TheNexus|WoW's The Nexus
+@nexus|The Nexus|Coldarra Tunnel|snow||TheNexus|WoW's The Nexus
 camp 53.5,90
 c 6 53.5,86 53.5,76
 r 53.5,79,4,5 -|The Lower Lens
@@ -97,7 +97,7 @@ c 6 70,67.5 60,67.5
 r 54,67,7,7,45 -|The Axis of Alignment|dg_nex_axis
 c 4 47,67.5 42,67.5
 boss 54,67
-@oculus|The Occulus|Ring of Variance|canyons|elven|Nexus81|WoW's The Oculus
+@oculus|The Oculus|Ring of Variance|canyons|elven|Nexus81|WoW's The Oculus
 camp 90,49
 c 7 91,47 96,38 95,27 90,17 82,12 74,11 65,12 57,17 51,26 50,36 52,43 56,50
 o 95,31,5,5 whelp|The Whelps' Walk
@@ -122,7 +122,7 @@ f Nexus83 72,18
 c 5 46,135 66,112 73,66
 o 74,48,17,17 -|The Ring of Alignment|dg_ocu_eye
 boss 74,47
-@azjolnerub|Azjol-Nerab|The Old Tunnel|crypt||AzjolNerub|WoW's Azjol-Nerub
+@azjolnerub|Azjol-Nerub|The Old Tunnel|crypt||AzjolNerub|WoW's Azjol-Nerub
 camp 131,75
 c 6 131,72 128,62 126,51 118,49
 r 112,48.5,3.5,4 spiderlurker|The Web Door
@@ -152,7 +152,7 @@ r 71,45,7.5,14 -|The Crypt Lord's Hall|dg_azn_throne
 c 5 45,40 36,38 32,48
 o 31,49,6,7 nerubian|The Brood Keepers' Bend
 boss 72,45
-@ahnkahet|Ahn'kahat|The Old Kingdom Gate|crypt|temple|Ahnkahet|WoW's Ahn'kahet: The Old Kingdom
+@ahnkahet|Ahn'kahet|The Old Kingdom Gate|crypt|temple|Ahnkahet|WoW's Ahn'kahet: The Old Kingdom
 camp 133,79
 c 5 132,77 128,68 121,62
 r 118,56,8,6 spiderlurker|The Crawlers' Stair
@@ -184,7 +184,7 @@ c 5 76,53 66,51 57,51
 o 63,51,4.5,5 faceless|The Whispering Door
 r 40,51,11,11.5 -|The Herald's Hall|dg_ahk_whisper
 boss 34,51
-@draktharon|Drak'Tharun Keep|The Keep Steps|jungle|temple|DrakTharonKeep|WoW's Drak'Tharon Keep
+@draktharon|Drak'Tharon Keep|The Keep Steps|jungle|temple|DrakTharonKeep|WoW's Drak'Tharon Keep
 camp 41,81
 c 5 43,81 50,80 56,88
 c 6 55,88 66,87 72,80 72,42
@@ -213,7 +213,7 @@ r 79,24,6,3 mossflayer|The Dead Guard
 c 5 85,22 84,15 80,14
 o 71,14,8,8 -|The Prophet's Dais|dg_dtk_serpents
 boss 71,12
-@violethold|The Violet Holds|The Violet Door|crypt|gaol|VioletHold|WoW's The Violet Hold
+@violethold|The Violet Hold|The Violet Door|crypt|gaol|VioletHold|WoW's The Violet Hold
 camp 68,94
 c 9 68,90 68,80
 o 68,86,16,6 wyrmkin|The Guards' Post|dg_vlh_desk
@@ -232,7 +232,7 @@ c 6 92,60 94,70
 r 95,72,6,5 corehound|The Hound Cell
 c 6 90,72 84,68
 boss 72,56
-@gundrak|Gundrakk|The Gundrakk Gate|jungle|temple|Gundrak1|WoW's Gundrak
+@gundrak|Gundrak|The Gundrak Gate|jungle|temple|Gundrak1|WoW's Gundrak
 camp 96,20
 c 5 96,24 89,32
 r 88,37,5.5,5.5 drakkari|The East Post
@@ -265,7 +265,7 @@ c 6 69,38 69,30
 o 69,33,4.5,4.5 rhino|The Rhino Steps
 r 68,20,10,9 -|The Ritual Chamber of Akali|dg_gdk_rhino
 boss 69,22
-@hallsofstone|The Hall of Stones|The Stone Gate|cave|titan|Ulduar77|WoW's Halls of Stone
+@hallsofstone|Halls of Stone|The Stone Gate|cave|titan|Ulduar77|WoW's Halls of Stone
 camp 50,36
 c 5 53,36 58,36
 r 60,36,6,4 irondwarf|The Outer Post
@@ -291,7 +291,7 @@ c 5 75,29 75,20
 r 75,23,3.6,4.5 irongiant|The Giants' Stair
 o 75,12.5,11,6 -|The Forge of Wills|dg_hos_forge
 boss 75,12
-@hallsoflightning|The Hall of Lightnings|The Storm Gate|cave|titan|HallsofLightning|WoW's Halls of Lightning
+@hallsoflightning|Halls of Lightning|The Storm Gate|cave|titan|HallsofLightning|WoW's Halls of Lightning
 camp 7,53
 c 6 9,53 48,53
 r 19,53,7,5 ironvrykul|The Entry Hall|dg_hol_guardian
@@ -306,7 +306,7 @@ o 48,72,5,5 irondwarf|The South-West Dial
 o 82,72,5,5 ironvrykul|The South-East Dial
 o 82,53,5,5 ironvrykul|The East Dial
 c 6 86,53 98,53
-r 113,53,8,8 rockelemental|The Slag Pits|dg_hol_crucible
+r 113,53,8,8 rockelemental|The Slag Pit|dg_hol_crucible
 c 6 121,53 131,53
 r 134,53,4,11 flamerevenant|The Iron Crucible
 f HallsofLightning1 30,72
@@ -327,7 +327,7 @@ o 29,77,13.5,11.5 irongiant|The Terrestrial Watchtower|dg_hol_globe
 c 5 29,66 29,60
 o 29,52,9,6.5 -|Loken's Stair|dg_hol_throne
 boss 29,50
-@culling|The Culling of Strathholme|King's Square Gate|plains||CoTStratholme1|WoW's The Culling of Stratholme
+@culling|The Culling of Stratholme|King's Square Gate|plains||CoTStratholme1|WoW's The Culling of Stratholme
 camp 75,80
 c 7 75,76 75,68
 o 75,67,8,6 zombie|King's Square|dg_cul_fountain
@@ -352,7 +352,7 @@ o 91,20,6,4.5 abomination|The Slaughtered Square
 c 6 82,25 98,25
 r 99,26,5,5 -|The Scourge Gate|dg_cul_gate
 boss 99,26
-@trialchampion|The Trial of the Champions|The Tourney Gate|snow|scarlet|TheArgentColiseum|WoW's Trial of the Champion
+@trialchampion|Trial of the Champion|The Tourney Gate|snow|scarlet|TheArgentColiseum|WoW's Trial of the Champion
 camp 42,54
 c 9 45,54 58,54
 r 51,54,5,6 argent|The Champions' Gate|dg_toc_gate
@@ -368,7 +368,7 @@ r 105,54,4,8 argent|The Monks' Hall
 c 5 76,74 76,79
 r 76,81,8,4 argent|The Squires' Hall
 boss 78,53
-@forgeofsouls|The Forge of the Souls|The Frozen Halls|crypt|scourge|TheForgeofSouls|WoW's The Forge of Souls
+@forgeofsouls|The Forge of Souls|The Frozen Halls|crypt|scourge|TheForgeofSouls|WoW's The Forge of Souls
 camp 98,89
 c 6 97,87 94,84
 c 7 89,85 98,82 105,74 107,66 103,57 98,54
@@ -391,7 +391,7 @@ o 59,26,7.5,5 soulreaper|The Lost Ledge|dg_fos_forge
 c 5 66,30 72,19 68,15
 r 64,11,6.5,5.5 -|The Devourer's Door|dg_fos_mirrors
 boss 64,12
-@pitofsaron|The Pits of Saron|The Pit Mouth|snow||PitofSaron|WoW's Pit of Saron
+@pitofsaron|Pit of Saron|The Pit Mouth|snow||PitofSaron|WoW's Pit of Saron
 camp 61,80
 c 7 61,76 61,70
 o 61,66,8,6 necromancer|The Slavers' Gate|dg_pos_gate
@@ -415,7 +415,7 @@ o 83,18.5,6.5,4 brute|The Icicle Tunnel|dg_pos_icicles
 c 6 73,20 69,24
 o 66,26,8,7 -|The Scourgelord's Ledge|dg_pos_throne
 boss 66,25
-@hallsofreflection|The Hall of Reflections|Frostmourne's Door|crypt|scourge|HallsofReflection|WoW's Halls of Reflection
+@hallsofreflection|Halls of Reflection|Frostmourne's Door|crypt|scourge|HallsofReflection|WoW's Halls of Reflection
 camp 70,92
 c 7 68,90 63,83
 o 58,79,9.5,9.5 spectralfootman|Frostmourne's Hall|dg_hor_altar
@@ -437,24 +437,24 @@ o 120,78,11,12 -|The Broken Ledge|dg_hor_ledge
 boss 121,78
 
 # ---- the raids: the bosses each in his own room (b), the last where `last` says ----
-@obsidiansanctum|The Obsidean Sanctum|The Black Landing|peaks||TheObsidianSanctum|WoW's The Obsidian Sanctum
+@obsidiansanctum|The Obsidian Sanctum|The Black Landing|peaks||TheObsidianSanctum|WoW's The Obsidian Sanctum
 camp 76,49.5
 c 7 74,49.5 68,49.5
 o 66,49.5,5,5 talonguard|The Black Landing|dg_osa_arrival
 c 6 66,45 65,38 62,33
 o 64,35,6,5.5 wyrmkin+talonguard|The Ember Shelf
 c 6 60,32 54,28
-o 52,26,8,7.5 scalebane+wyrmkin|Shadrun's Aerie|dg_osa_clutch
+o 52,26,8,7.5 scalebane+wyrmkin|Shadron's Aerie|dg_osa_clutch
 b 52,22 shadron
 c 6 45,26 40,28
 o 38,29,6,6.5 whelp|The Hatching Shelf|dg_osa_portal
 c 6 37,35 36,42
-o 34,48,7.5,8 talonwing+talonguard|Tenebrun's Aerie|dg_osa_fall
+o 34,48,7.5,8 talonwing+talonguard|Tenebron's Aerie|dg_osa_fall
 b 30,48 tenebron
 c 6 34,55 36,62
 o 37,66,6.5,6 scalebane|The Cinder Ledge
 c 6 43,68 48,71
-o 53,73,8,7.5 wyrmkin+scalebane|Vesperun's Aerie
+o 53,73,8,7.5 wyrmkin+scalebane|Vesperon's Aerie
 b 53,77 vesperon
 c 6 61,72 66,68
 o 68,65,6,6 whelp|The Smouldering Clutch
@@ -471,7 +471,7 @@ l 50,37,6,1.6
 l 50,62,6,1.6
 l 60,57,1.8,3.5
 l 60,42,1.8,3.5
-@eyeofeternity|The Eye of Eternety|The Rune Platform|crypt||TheEyeOfEternity|WoW's The Eye of Eternity
+@eyeofeternity|The Eye of Eternity|The Rune Platform|crypt||TheEyeOfEternity|WoW's The Eye of Eternity
 camp 50,94
 c 7 50,92 50,84
 o 50,82,6,5 nexuslord|The Southern Spoke
@@ -493,7 +493,7 @@ c 6 71,50 60,50
 o 50,50,12.5,12.5 -|The Eye|dg_eye_dial
 boss 50,50
 last malygos
-@archavon|Vault of Archavan|The Wintergrasp Door|crypt|gaol|VaultofArchavon|WoW's Vault of Archavon
+@archavon|Vault of Archavon|The Wintergrasp Door|crypt|gaol|VaultofArchavon|WoW's Vault of Archavon
 camp 49,97
 c 6 49,95 49,88
 r 49,86,5,5 stonerevenant|The Door Wardens|dg_vau_sword
@@ -503,25 +503,25 @@ c 5 49,66 49,58
 o 49,54,7,7 stonerevenant+flamerevenant|The First Crossing|dg_vau_hearth
 c 5 43,54 32,54
 r 34,54,4.5,4 flamerevenant|The Flame Gallery
-o 20,54,8.5,8.5 flamerevenant+stonerevenant|Koralan's Furnace|dg_vau_flame
+o 20,54,8.5,8.5 flamerevenant+stonerevenant|Koralon's Furnace|dg_vau_flame
 b 18,54 flamewatcher
 c 5 55,54 66,54
 r 64,54,4.5,4 stormrevenant|The Storm Gallery
-o 78,54,8.5,8.5 stormrevenant+stonerevenant|Emalan's Chamber|dg_vau_storm
+o 78,54,8.5,8.5 stormrevenant+stonerevenant|Emalon's Chamber|dg_vau_storm
 b 80,54 stormwatcher
 c 5 49,48 49,38
 r 49,41,4.5,5 stormrevenant|The Long Gallery
 o 49,32,7,6.5 frostwarder+stonerevenant|The Second Crossing
 c 5 55,32 66,32
 r 64,32,4.5,4 frostwarder|The Frost Gallery
-o 78,31,8.5,8.5 frostwarder|Toravan's Chamber|dg_vau_ice
+o 78,31,8.5,8.5 frostwarder|Toravon's Chamber|dg_vau_ice
 b 80,31 icewatcher
 c 5 49,27 49,20
 r 49,21.5,4.5,4 stonerevenant|The Last Gallery
-o 49,9,9.5,9 -|Archavan's Hall|dg_vau_stone
+o 49,9,9.5,9 -|Archavon's Hall|dg_vau_stone
 boss 49,8
 last stonewatcher
-@rubysanctum|The Ruby Sanctem|The Vale's Gate|plains||TheRubySanctum|WoW's The Ruby Sanctum
+@rubysanctum|The Ruby Sanctum|The Vale's Gate|plains||TheRubySanctum|WoW's The Ruby Sanctum
 camp 49.5,14
 c 7 49.5,17 49.5,24
 o 49.5,26,8,5.5 wyrmkin+scalebane|The Vale's Gate|dg_rub_door
@@ -541,7 +541,7 @@ o 34,71,7.5,6.5 talonwing+wyrmkin|The Charscale Camp
 o 65,71,7.5,6.5 scalebane+talonguard+wyrmkin|The Burnt Grove
 c 7 38,75 44,79
 c 7 61,75 56,79
-o 49.5,81,9,6.5 wyrmkin+talonguard|Zarithrion's Ridge|dg_rub_banner
+o 49.5,81,9,6.5 wyrmkin+talonguard|Zarithrian's Ridge|dg_rub_banner
 b 49.5,84 zarithrian
 c 6 49.5,31 49.5,42
 c 6 49.5,75 49.5,65
@@ -551,7 +551,7 @@ o 49.5,53,11.5,11.5 -|The Scorched Ring|dg_rub_ring
 boss 49.5,53
 last halion
 w 19,47,3.2,6
-@ulduar|Ulduan|The Expedition's Base Camp|cave|titan|Ulduar|WoW's Ulduar
+@ulduar|Ulduar|The Expedition's Base Camp|cave|titan|Ulduar|WoW's Ulduar
 f Ulduar -58.7,94.2,1.5,.55
 camp 72.5,96
 c 7 72.5,94 72.5,80
@@ -562,30 +562,30 @@ c 7 72.5,58 72.5,14
 r 72.5,41,11,8 -|The Formation Ground
 b 72.5,41 leviathan
 c 6 72.5,31 57,31
-o 57,31,9,8.5 flamerevenant+irondwarf|The Colossal Forges|dg_ulr_forge|ignis
+o 57,31,9,8.5 flamerevenant+irondwarf|The Colossal Forge|dg_ulr_forge|ignis
 b 56,32 ignis
 c 6 72.5,28 85,28
-o 85,28,8.5,8.5 irondwarf+ironvrykul|Razorscail's Aerie|dg_ulr_harpoon
+o 85,28,8.5,8.5 irondwarf+ironvrykul|Razorscale's Aerie|dg_ulr_harpoon
 b 86,29 razorscale
-r 72.5,12,11,8.5 compactbot+bomberbot|The Scrapyards|dg_ulr_scrap
+r 72.5,12,11,8.5 compactbot+bomberbot|The Scrapyard|dg_ulr_scrap
 b 72.5,11 xt
 f Ulduar1 0,41.8,.9,.6
 c 7 55.6,90 55.6,75
-o 55.6,75,7,6 runeconstruct+irondwarf|The Antechambers|dg_ulr_gate
+o 55.6,75,7,6 runeconstruct+irondwarf|The Antechamber|dg_ulr_gate
 c 6 55.6,75 55.6,40
 r 55.6,54,6,5 irondwarf+runeconstruct|The Titans' Stair
 o 55.6,33,10,8 titankeeper+runeconstruct|The Observation Rings|dg_ulr_ring
 c 6 50,31 37,29 23,32 23,46
 r 36,29,5,4.5 ironvrykul|The Iron Gallery
-r 23,56,9.5,10 ironvrykul+irondwarf|The Assembly of Irons|dg_ulr_council
+r 23,56,9.5,10 ironvrykul+irondwarf|The Assembly of Iron|dg_ulr_council
 b 23,51 molgeim
 b 18,60 brundir
 b 27,60 steelbreaker
 c 6 23,68 23,80
-o 23,83,6.5,5.5 runeconstruct|The Archivem|dg_ulr_archive
+o 23,83,6.5,5.5 runeconstruct|The Archivum|dg_ulr_archive
 c 6 61,31 80,30 97,36 110,44
 r 81,30,5,4.5 titankeeper|The Planetarium Walk
-o 119,46,11.5,11 constellation|The Celestial Planetariam|dg_ulr_orrery
+o 119,46,11.5,11 constellation|The Celestial Planetarium|dg_ulr_orrery
 b 119,46 algalon
 c 6 55.6,26 55.6,14
 o 55.6,13,9,6 -|The Shattered Walk|dg_ulr_bridge
@@ -594,41 +594,41 @@ f Ulduar2 -30.5,-13.1,1.05,.66
 c 6 76.7,98 76.7,66
 o 76.7,65,9.5,8.5 titankeeper+runeconstruct|The Keepers' Hall
 c 6 76.7,60 76.7,30
-o 76.7,45,7.5,5.5 panther|Auriya's Walk
+o 76.7,45,7.5,5.5 panther|Auriaya's Walk
 b 76.7,44 auriaya
-o 80,20,14,10 leafent+lasher+frayer|The Conservatory of Lives|dg_ulr_garden
+o 80,20,14,10 leafent+lasher+frayer|The Conservatory of Life|dg_ulr_garden
 b 84,18 freya
 c 6 82,60 92,52 104,45
-o 113,42,9.5,9 ironvrykul+irondwarf|The Clash of Thunders|dg_ulr_arena
+o 113,42,9.5,9 ironvrykul+irondwarf|The Clash of Thunder|dg_ulr_arena
 b 113,43 thorim
 c 6 84,67 98,71
-o 107,73,9.5,9 iceelemental+jormungar|The Halls of Winters|dg_ulr_frost
+o 107,73,9.5,9 iceelemental+jormungar|The Halls of Winter|dg_ulr_frost
 b 107,74 hodir
 c 6 69,68 48,74
 o 47,75,7.5,6 titankeeper|The Hall of Memory
 c 6 71,60 58,54 44,48
-r 44,48,6.5,5 mechagnome+bomberbot|The Corridors of Ingenuities
+r 44,48,6.5,5 mechagnome+bomberbot|The Corridors of Ingenuity
 c 6 44,48 40,34 40,26
-o 40,22,10.5,9.5 arachnobot+mechagnome|The Spark of Imaginations|dg_ulr_lab
+o 40,22,10.5,9.5 arachnobot+mechagnome|The Spark of Imagination|dg_ulr_lab
 b 40,22 mimiron
 f Ulduar3 46,69.6,.9,.8
 c 6 6,4 25,24 40,37 46,58
-o 45,64,7.5,6.5 duskzealot+faceless|The Descent into Madnesses|dg_ulr_saronite
+o 45,64,7.5,6.5 duskzealot+faceless|The Descent into Madness|dg_ulr_saronite
 c 6 48,66 60,70 70,64
 o 60,71,5,4.5 duskdoomsayer+duskzealot|The Twilit Stair
 o 79,62,10.5,10 faceless+duskdoomsayer|The Saronite Cavern
 b 80,62 vezax
 c 6 86,54 94,46
-o 105,38,13,11.5 -|The Prison of Yogg-Saran|dg_ulr_prison
+o 105,38,13,11.5 -|The Prison of Yogg-Saron|dg_ulr_prison
 boss 105,38
 last yoggsaron
 w 105,30,7,2.5
 
-@trialcrusader|The Trial of the Crusaders|The Champions' Tents|cave|scarlet|TheArgentColiseum|WoW's Trial of the Crusader
+@trialcrusader|Trial of the Crusader|The Champions' Tents|cave|scarlet|TheArgentColiseum|WoW's Trial of the Crusader
 camp 4,50
 c 7 4,50 28,50
 r 16,50,7,6.5 argent+argentpriest|The Crusaders' Gate|dg_tcr_gate
-o 44,50,15,15 argent+champwarrior|The Crusaders' Coliseum|dg_tcr_star
+o 44,50,15,15 argent+champwarrior|Crusaders' Coliseum|dg_tcr_star
 c 6 16,44 16,28
 r 16,21,9.5,8 argentpriest+argent|The Alliance's Stand|dg_tcr_alliance
 c 6 16,56 16,72
@@ -663,61 +663,61 @@ o 109,28,13.5,15 -|The Traitor King's Lair|dg_tcr_nest
 boss 109,28
 last anubarakk
 
-@icecrowncitadel|The Icecrown Citadell|The Hammer of the Light|cave|scourge|IcecrownCitadel3|WoW's Icecrown Citadel
+@icecrowncitadel|Icecrown Citadel|Light's Hammer|cave|scourge|IcecrownCitadel3|WoW's Icecrown Citadel
 wide 176
 f IcecrownCitadel3 -25,20,1.1,.95
 camp 36.3,98
 c 7 36.3,98 36.3,88
 r 36.3,86,8,6 throneservant+thedamned|The Crusade's Foothold|dg_icc_hammer
 c 7 36.3,86 36.3,67
-o 36.3,64,12,11 cryptfiend+throneservant|Marrowgarr's Spire|dg_icc_spire
+o 36.3,64,12,11 cryptfiend+throneservant|Marrowgar's Spire|dg_icc_spire
 b 36.3,64 marrowgar
 c 6 36.3,60 36.3,44
 o 36.3,43,6,5 cultadherent|The Spire's Crossing
-r 36.3,19,10,11 cultzealot+cultadherent|The Oratory of the Dammed|dg_icc_oratory
+r 36.3,19,10,11 cultzealot+cultadherent|The Oratory of the Damned|dg_icc_oratory
 c 6 36.3,43 36.3,5
 b 36.3,20 deathwhisper
 f IcecrownCitadel1 -21.4,-18,.8,.5
 c 6 45.5,86 45.5,82
 c 6 45.5,82 57,74 62.5,55 57,36 45.5,28 34,36 28.5,55 34,74 45.5,82
-o 45.5,25,9,5 gargoyle+throneservant|The Ramparts of Skulls|dg_icc_rampart
+o 45.5,25,9,5 gargoyle+throneservant|The Rampart of Skulls|dg_icc_rampart
 o 26,55,5,5 gargoyle|The Western Rampart
 c 6 62.5,55 80,56
 r 89,56,13,8 orc+orccaster|The Deck of Orgrimm's Hammer|dg_icc_gunship
 b 90,57 overlord
 f IcecrownCitadel2 14.5,27.5,.5,.35
 c 6 71,8 71,20 51,30
-r 51,50,11,9.5 -|Deathbringer's Rising|dg_icc_rise
+r 51,50,11,9.5 -|Deathbringer's Rise|dg_icc_rise
 b 51,52 saurfang
 c 6 51,70 51,138 95,138
 r 80,138,7,6 thedamned+throneservant|The Lower Spire Hall
 f IcecrownCitadel4 61.35,5.25,1.1,.75
 c 6 -10,94.3 51.5,94.3 51.5,53
 r 28,94.3,8,6 thedamned+gargoyle|The Upper Spire Hall
-o 51.5,53,12,11 thedamned+gargoyle|The Upper Spyre
+o 51.5,53,12,11 thedamned+gargoyle|The Upper Spire
 c 6 51.5,53 36,53
-o 36,53,6,6 fleshgiant+abomination|The Gate of the Plagueworks|dg_icc_gate
+o 36,53,6,6 fleshgiant+abomination|The Plagueworks|dg_icc_gate
 c 6 36,53 26,53
 c 5 27,53 27,42 19.5,42
 c 5 27,53 27,65 19.5,65
-o 18.5,40,8,6.5 plaguegnome+pusthorror|Rotfayce's Vats|dg_icc_rot
+o 18.5,40,8,6.5 plaguegnome+pusthorror|Rotface's Vats|dg_icc_rot
 b 18.5,41 rotface
-o 18.5,67,8,6.5 pusthorror+plaguegnome|Festergutt's Vats|dg_icc_fester
+o 18.5,67,8,6.5 pusthorror+plaguegnome|Festergut's Vats|dg_icc_fester
 b 18.5,68 festergut
 c 5 27,53 8,53
-o 0,53,10,9 plaguegnome|Putricyde's Laboratory|dg_icc_lab
+o 0,53,10,9 plaguegnome|Putricide's Laboratory|dg_icc_lab
 b 0,54 putricide
 c 6 51.5,53 51.5,20
-o 51.5,14,11.5,9 bloodknight+darkmage+tactician|The Crimson Halls|dg_icc_crimson
+o 51.5,14,11.5,9 bloodknight+darkmage+tactician|The Crimson Hall|dg_icc_crimson
 b 46.5,15 valanar
 b 56.5,15 taldaram
 b 51.5,20 keleseth
 c 6 71,53 83,53
 c 6 51.5,53 71,53
-r 72,53,7,6 ymirjar+ymirjarseer|The Frostwyng Halls|dg_icc_frostwing
+r 72,53,7,6 ymirjar+ymirjarseer|The Frostwing Halls|dg_icc_frostwing
 b 72,54 svalna
 c 6 73,53 77,72
-o 77.5,79,10,9 geist+ymirjarseer|The Dreamwalker's Prison|dg_icc_dream
+o 77.5,79,10,9 geist+ymirjarseer|The Sanctuary of Dreams|dg_icc_dream
 c 6 80,53 90,53
 o 92,53,11,10.5 bonewhelp|The Frost Queen's Lair|dg_icc_lair
 b 92,55 sindragosa
@@ -728,6 +728,6 @@ b 51,45 lanathel
 f IcecrownCitadel6 136.7,-19.7,.52,.4
 c 6 49.8,150 49.8,70
 o 49.8,107,6.5,6 valkyr|The Frozen Stair|dg_icc_stair
-o 49.8,53,13.5,12 -|The Frozen Throne's Summit|dg_icc_throne
+o 49.8,53,13.5,12 -|The Frozen Throne|dg_icc_throne
 boss 49.8,55
 last lichking

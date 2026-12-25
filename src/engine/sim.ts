@@ -46,9 +46,9 @@ import { watchFacing, campMates, CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed
 export const hereKind = (s: State): ZoneKind => zoneKind(s.worldSeed);
 export const townOf = (s: State) => zone(zoneSeed(s.townSeed, 'town')).town!;
 /** Where the Hearthstone brings you (Steve 2026-12-18): the inn you last made your home at a tavern, in the city or any
- *  settlement; Goldenshire's, Elwin Forest's settlement, until you do. */
+ *  settlement; Goldshire's, Elwynn Forest's settlement, until you do. */
 export const HOME: ZoneKind = 'plains';
-export const homeOf = (s: State): ZoneKind => s.recent.home ?? (s.bounty ? 'town' : HOME); // (Last Stand: Stormwynd till you set another inn)
+export const homeOf = (s: State): ZoneKind => s.recent.home ?? (s.bounty ? 'town' : HOME); // (Last Stand: Stormwind till you set another inn)
 /** The town your Hearthstone's set to (its `hearth`: outside the tavern's door). */
 export const homeTown = (s: State) => zone(zoneSeed(s.townSeed, homeOf(s))).town!;
 /** The tavern here (the city's or a settlement's) if you're within reach of it, to make it your home. */
@@ -218,17 +218,17 @@ export function carryOver(fresh: State, old: Partial<State>): State {
   return s;
 }
 
-/** A new character's start (Steve 2026-12-18, as new humans in WoW start at the abbey): in Goldenshire, its flight path
+/** A new character's start (Steve 2026-12-18, as new humans in WoW start at the abbey): in Goldshire, its flight path
  *  known, at the back of the settlement facing its three givers, the first (the Marshal) whose first quest is a simple one on the boars about it; handed in, he
  *  sends you to your class trainer in the city (`trainer`, handed in by tapping the trainer's building), and back there
- *  the gate warden sends you on to Goldenshire again (`letter`). */
+ *  the gate warden sends you on to Goldshire again (`letter`). */
 function intro(s: State) {
   travel(s, 'plains', []);
   (s.recent.paths ??= []).push('plains');
   const g = s.givers.find(g => g.where === 'plains' && g.at === 0);
   if (!g) return;
   // (Only the Marshal to start (Steve 2026-12-19: one quest, then the trainer, then back; three from then on): the other
-  // two givers come back once you're back in Goldenshire from the city, `held`.)
+  // two givers come back once you're back in Goldshire from the city, `held`.)
   const others = s.givers.filter(o => o !== g && o.where === 'plains').map(o => o.quest);
   s.givers = s.givers.filter(o => o === g || o.where !== 'plains');
   s.zoneQuests = (s.zoneQuests ?? []).filter(q => !others.includes(q) && q !== g.quest);
@@ -243,7 +243,7 @@ function intro(s: State) {
   s.player.pos = p; s.player.facing = view ? view.face : angleOf(sub(at, p));
 }
 
-/** The Dread Knight's start (risen.ts): at the door of the hill they were buried in, the first of their quests in hand. */
+/** The Death Knight's start (risen.ts): at the door of the hill they were buried in, the first of their quests in hand. */
 function wake(s: State) {
   travel(s, WAKING.zone, []);
   const m = zone(s.worldSeed).marks?.find(o => o.kind === WAKING.mark);
@@ -253,7 +253,7 @@ function wake(s: State) {
   }
   s.risen = 0; risenQuest(s);
 }
-/** The quest of the Dread Knight's first that `risen` says, taken; past the last, the visit to the trainer. */
+/** The quest of the Death Knight's first that `risen` says, taken; past the last, the visit to the trainer. */
 function risenQuest(s: State) {
   const quest = WAKING.quests[s.risen!];
   if (!quest) { delete s.risen; s.sets = Math.max(1, s.sets ?? 0); s.givers = [{ quest: 'trainer', have: 1, status: 'done', at: 0, where: 'town', step: 1, risen: true }]; return; }
@@ -389,7 +389,7 @@ function stock(s: State, k: ZoneKind, seed?: number) {
   }
 }
 
-/** A new character's Goldenshire: only the Marshal till his boars and the visit to your trainer are done (his part 3 on)
+/** A new character's Goldshire: only the Marshal till his boars and the visit to your trainer are done (his part 3 on)
  *  and you're back (Steve 2026-12-19); the other two givers offer theirs on your return. */
 const held = (s: State, k: ZoneKind) => s.givers.some(g => (g.intro && g.where === k && (g.step ?? 1) < 3) || (g.quest === 'trainer' && g.status !== 'turned')); // (and nowhere else while the visit to your trainer is out: the one quest then (Steve 2026-12-19))
 
@@ -482,7 +482,7 @@ export function tidyBounties(s: State) {
 /** Three new bounties up on the board, one objective each in three zones, for you to take there (Steve 2026-12-20:
  *  "3 quests then 1 turn in for 1 reward"; "the player should pick them up from the board themselves"). */
 function newBounties(s: State) {
-  s.givers = []; s.zoneQuests = []; s.hereQuests = []; stockBoard(s); // (a fresh set: what the last ones asked isn't held against them, or Elwin Forest, the quests' first zone, ran out and never gave a boss again)
+  s.givers = []; s.zoneQuests = []; s.hereQuests = []; stockBoard(s); // (a fresh set: what the last ones asked isn't held against them, or Elwynn Forest, the quests' first zone, ran out and never gave a boss again)
 }
 /** Whether the three are all done, to hand in at the board. */
 export const bountiesReady = (s: State) => s.givers.some(g => g.status === 'done' && !isErrand(g.quest)) && s.givers.every(g => (g.status === 'done' && !isErrand(g.quest)) || g.status === 'turned');
@@ -717,7 +717,7 @@ function talk(s: State, k: number, ev: GameEvent[], pick = 0, bagFull = false) {
   // no room in the log.)
   if (g.quest === 'letter') {
     if (g.status !== 'offer') return;
-    g.status = 'turned'; s.crumb = 'plains'; // (Goldenshire's)
+    g.status = 'turned'; s.crumb = 'plains'; // (Goldshire's)
     ev.push({ type: 'questAccept', id: g.quest, giver: k });
     return;
   }
@@ -1283,7 +1283,7 @@ function honour(s: State, e: Enemy, ev: GameEvent[]) {
 }
 
 /** The Hearthstone's cast: a hit sets it back a little; when it's done, you're by the door of the inn it's set to
- *  (`homeOf`: Goldenshire's till you pick another at a tavern; Steve 2026-12-18), wherever you were. */
+ *  (`homeOf`: Goldshire's till you pick another at a tavern; Steve 2026-12-18), wherever you were. */
 function updateHearth(s: State, hp0: number, ev: GameEvent[]) {
   const p = s.player;
   if (p.hearthT <= 0) return;
@@ -1719,7 +1719,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       }
     }
     else if (id === 'charge' && s.cls === 'dreadknight') {
-      // Grave Grip: Charge's numbers, but the enemy is dragged to him (a boss only feels the blow).
+      // Death Grip: Charge's numbers, but the enemy is dragged to him (a boss only feels the blow).
       const t = tgt && len(sub(tgt.pos, p.pos)) <= CHARGE.range + ENEMIES[tgt.type].radius ? tgt : pickTarget(s, CHARGE.range, aim) ?? undefined;
       if (!ready(s, mm, id) || !t) fail();
       else {
@@ -1753,7 +1753,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       if (!t || p.rage < cost) fail();
       else { attack(t); p.rage -= cost; p.gcd = GCD; if (!moving) p.facing = angleOf(sub(t.pos, p.pos)); ev.push({ type: 'ability', id }); interrupt(s, t, id, ev); }
     } else {
-      // Rend, Sunder Armour, Overpower, Execute: at your target (or the nearest) in reach.
+      // Rend, Sunder Armor, Overpower, Execute: at your target (or the nearest) in reach.
       const t = tgt && inReach(tgt, 0.5) ? tgt : pickTarget(s, mm.reach + 1.5, aim) ?? undefined;
             const ok = (id === 'rend' || id === 'sunder' || id === 'overpower' || id === 'execute') && !!t && inReach(t, 0.5) && p.rage >= cost // (the Archer's are above)
         && (id !== 'overpower' || p.overpowerT > 0) && (id !== 'execute' || t.hp <= t.maxHp * ABILITIES.execute.below);
@@ -1937,7 +1937,7 @@ function archerAbility(s: State, p: Player, id: AbilityId, tgt: Enemy | undefine
     else {
       // (Rain of Fire and Holy Nova: everything within ARPG.area of her target, for packs.)
       const d = ABILITIES.multishot, area = s.cls === 'warlock' || s.cls === 'priest';
-      const reach = ARPG.area + (mm.multiTargets - d.targets) * ARPG.areaTalent; // (Improved Rain of Fire, Improved Holy Nova: further)
+      const reach = ARPG.area + (mm.multiTargets - d.targets) * ARPG.areaTalent; // (Destructive Reach, Divine Fury: further)
       const near = s.enemies.filter(o => targetable(o) && o !== t && len(sub(o.pos, t.pos)) <= (area ? reach + ENEMIES[o.type].radius : d.radius) && inRange(o))
         .sort((a, b) => len(sub(a.pos, t.pos)) - len(sub(b.pos, t.pos))).slice(0, area ? undefined : mm.multiTargets - 1);
       [t, ...near].forEach((o, k) => {
@@ -2445,7 +2445,7 @@ function autoHit(s: State, p: Player, e: Enemy, hand: 'main' | 'off', w: 'auto' 
   const heroic = kind === 'heroic', big = heroic || fury;
   // A glancing blow (an auto-attack swing only): more often, and weaker, the higher the enemy is above you; never a crit.
   const gl = glancing(e.level - s.level), glance = !big && gl.chance > 0 && rnd(s) < gl.chance, share = glance ? gl.lo + rnd(s) * (gl.hi - gl.lo) : 1;
-  if (heroic && m.knows('sunder')) { e.sunderT = ABILITIES.sunder.time; ev.push({ type: 'sunder', id: e.id, pos: { ...e.pos } }); } // (Sunder Armour: Heroic Strike sunders)
+  if (heroic && m.knows('sunder')) { e.sunderT = ABILITIES.sunder.time; ev.push({ type: 'sunder', id: e.id, pos: { ...e.pos } }); } // (Sunder Armor: Heroic Strike sunders)
   damageEnemy(s, e, base * share + (heroic ? m.unit * ABILITIES.heroic.bonus * m.rank('heroic') : 0), dir, big ? SWING.knock * 2 : SWING.knock, big, heroic ? 'heroic' : 'strike', big ? SWING.hitstop * 1.8 : SWING.hitstop, ev, { ...(fury ? { fury: true as const } : {}), crit: m.swingCrit, stagger: m.swingStagger && rnd(s) < m.swingStagger ? 0.8 : 0, glance });
   // The swing catches others in reach (ARPG.splash).
   let caught = 1;
@@ -2471,7 +2471,7 @@ function abilityHit(s: State, p: Player, e: Enemy, id: 'rend' | 'sunder' | 'over
   }
   if (avoided(s, e, ev)) return;
   if (id === 'execute') { damageEnemy(s, e, m.unit * ABILITIES.execute.damage * m.rank('execute'), dir, STRIKE.knock * 2, true, 'execute', STRIKE.hitstop * 1.6, ev); if (!alive(e) && s.cls === 'knight') addRage(s, IDENTITY.execute); return; } // (a kill gives the Warrior rage back)
-  // Sunder Armour: its armour cracked, it takes more from everything for a while (a fresh one starts it again).
+  // Sunder Armor: its armour cracked, it takes more from everything for a while (a fresh one starts it again).
   if (id === 'sunder') { e.sunderT = ABILITIES.sunder.time; aggroCamp(s, e.camp); ev.push({ type: 'sunder', id: e.id, pos: { ...e.pos } }); return; }
   // Rend: a bleed, ticking every few seconds (a fresh one replaces it).
   const d = ABILITIES.rend;
@@ -2480,7 +2480,7 @@ function abilityHit(s: State, p: Player, e: Enemy, id: 'rend' | 'sunder' | 'over
   aggroCamp(s, e.camp);
 }
 
-/** A DoT (Rend and its twins, Poison Sting and its twins) on `e` and, for packs (ARPG.dot), on the nearest others round
+/** A DoT (Rend and its twins, Serpent Sting and its twins) on `e` and, for packs (ARPG.dot), on the nearest others round
  *  it, one more with each rank. A fresh one replaces the last. */
 function spreadDot(s: State, e: Enemy, id: 'rend' | 'sting', poison: boolean, dmg: (o: Enemy) => number) {
   const d = ABILITIES[id], a = ARPG.dot, m = mods(s);
@@ -2548,7 +2548,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   aggroCamp(s, e.camp);
   // Still fighting it: its camp's leash runs from here now, so you can kite it as far as you keep hitting it.
   for (const o of s.enemies) if (o === e || e.camp !== 0 && o.camp === e.camp) o.fought = { ...s.player.pos };
-  // Keen Edge: a chance to hit twice as hard. Bloodthirst: heal a little on every hit.
+  // Dark Conviction: a chance to hit twice as hard. Bloodthirst: heal a little on every hit.
   let r: number; [r, s.seed] = rand(s.seed);
   const crit = kind !== 'thorns' && kind !== 'bleed' && !extra.glance && r < m.crit + (extra.crit ?? 0) + (s.cls === 'mage' && e.slow > 0 ? IDENTITY.chill : 0) - LEVEL_GAP.critPer * Math.max(0, e.level - s.level); // (a crit 1% a level less likely on one above you)
   if (kind !== 'bleed' || extra.ground) damage = Math.round(damage * m.out * dealtBy(e.level, s.level) * (crit ? m.critMult : 1));
@@ -2560,7 +2560,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   if (crit && kind !== 'pet' && m.critRage) addRage(s, m.critRage);
   if (kind === 'bleed' && !extra.ground && m.dotLeech && s.player.hp > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + Math.min(damage, e.hp) * m.dotLeech);
   if (e.sunderT > 0) damage = Math.round(damage * (1 + ABILITIES.sunder.bonus));
-  if ((e.markT ?? 0) > 0) damage = Math.round(damage * (1 + ABILITIES.mark.bonus)); // (Hunter's Mark: the same, the Archer's) // (Sunder Armour: everything hits it harder)
+  if ((e.markT ?? 0) > 0) damage = Math.round(damage * (1 + ABILITIES.mark.bonus)); // (Hunter's Mark: the same, the Archer's) // (Sunder Armor: everything hits it harder)
   if (kind !== 'thorns' && kind !== 'bleed' && kind !== 'pet' && m.leech) s.player.hp = Math.min(s.player.maxHp, s.player.hp + m.leech);
   const mine = PROFESSIONS.on && kind !== 'thorns' && kind !== 'bleed' && kind !== 'pet';
   if (mine && m.rally && (s.rally ?? 0) < 0) damage = Math.round(damage * (1 + m.rally));

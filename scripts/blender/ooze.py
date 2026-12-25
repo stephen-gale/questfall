@@ -16,8 +16,8 @@
 #
 #   python scripts/blender/ooze.py <out dir>
 #
-# Writes <out>/ooze.glb (Idle, Walk, Slam, Hit, Death), <out>/ooze.blend, <out>/ooze_texture.png (Bog Ooze, green) and
-# the other palettes on the same layout: <out>/ooze-tar_texture.png (the Tar Ooze, black and silver, swapped in by the
+# Writes <out>/ooze.glb (Idle, Walk, Slam, Hit, Death), <out>/ooze.blend, <out>/ooze_texture.png (Tainted Ooze, green) and
+# the other palettes on the same layout: <out>/ooze-tar_texture.png (the Black Ooze, black and silver, swapped in by the
 # game), <out>/ooze-variant-a_texture.png (crimson) and <out>/ooze-variant-b_texture.png (violet).
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -277,8 +277,8 @@ def paint(P):
 
 
 PALS = {
-    'ooze': dict(dark=rgb(22, 78, 14), mid=rgb(86, 186, 34), light=rgb(168, 236, 70), shine=rgb(236, 255, 168)),       # Bog Ooze
-    'ooze-tar': dict(dark=rgb(8, 9, 10), mid=rgb(30, 32, 32), light=rgb(110, 114, 108), shine=rgb(232, 236, 222), sheen=1.5),      # Tar Ooze
+    'ooze': dict(dark=rgb(22, 78, 14), mid=rgb(86, 186, 34), light=rgb(168, 236, 70), shine=rgb(236, 255, 168)),       # Tainted Ooze
+    'ooze-tar': dict(dark=rgb(8, 9, 10), mid=rgb(30, 32, 32), light=rgb(110, 114, 108), shine=rgb(232, 236, 222), sheen=1.5),      # Black Ooze
     'ooze-variant-a': dict(dark=rgb(70, 8, 4), mid=rgb(170, 34, 16), light=rgb(232, 96, 34), shine=rgb(255, 200, 110)),  # crimson
     'ooze-variant-b': dict(dark=rgb(30, 16, 70), mid=rgb(90, 62, 168), light=rgb(150, 128, 232), shine=rgb(220, 210, 255)),  # violet
 }

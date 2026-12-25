@@ -1,4 +1,4 @@
-# Builds the Murloc Tideseer (mobs/murloc_caster source GLB), the murlocs' caster (the oracles of the reference
+# Builds the Murloc Oracle (mobs/murloc_caster source GLB), the murlocs' caster (the oracles of the reference
 # brief), on top of the Murloc: it opens the murloc.blend that scripts/blender/murloc.py writes (so any change to the
 # murloc carries over: run that first), sets the spear aside, wears the murloc's variant-a colours (turquoise blue,
 # violet down the back, a yellow crest, green hands and feet), and gives him a crooked driftwood staff whose head is an

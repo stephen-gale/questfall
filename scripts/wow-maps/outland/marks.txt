@@ -1,168 +1,168 @@
-@hellfire|Hellfire Peninsular|Honour Hold|canyons
-Hellfire Citadels|hellfirecitadel|47,51
-The Dark Portals|darkportal|87,48
-Temple of Telhamatt|draeneitemple|23,40
-Falcon's Watch|elftower|27,61
-Mag'harr Post|maghar|32,28
-Expedition Armoury|ruinkeep|54,82
-The Legion Fronts|forgecamp|70,51
-Zeth'Gorr|felorchold|67,75
-Expedition Points|fallenreaver|71,63
-Void Ridges|voidrift|79,78
-Pools of Aggonarr|felpool|40,32
-Throne of Kil'jaedan|felthrone|63,16
-Ruins of Sha'narr|draeneiruin|14,59
-Den of Haal'eshi|arakkoavillage|28,77
-Fallen Skies Ridge|redcrystal|14,42
-Forge Camp: Mageddonn|forgecamp|65,31
-Forge Camp: Rages|forgecamp|53,28
-The Warped Fields|voidrift|46,81
-Shatter Points|floatkeep|78,35
-Spinebreaker Posts|spikepost|61,81
-Broken Hills|felorctower|47,38
-The Overlooks|felorctower|55,54
-Thrallmarr|orchold|55,37
-@zangarmarsh|Zangermarsh|Cenarion Refuges|swamp
-Telredorr|draeneitemple|68,49
-Zabra'jinn|trollcamp|32,50
-Swamprat Posts|spikepost|85,54
-Sporegarr|sporeggar|19,51
-Coilfang Reservoirs|coilfang|50,41
-Orebor Harbourage|draeneitemple|42,27
-Umbrafen Hamlet|brokenhuts|83,82
-Funggor Caverns|shroomcave|75,91
-The Spawning Glens|spawnglen|14,62
-The Lagoons|greatshrooms|61,64
-The Hewn Bogs|loggingcamp|48,56
-Ango'roshe Stronghold|ogrehall|18,9
-Ango'roshe Grounds|ogrecamp|18,22
-Bloodscale Enclaves|nagatemple|26,41
-Feralfen Hamlet|brokenhuts|46,63
-Quagg Ridges|greatshrooms|32,60
-The Dead Mires|deadshrooms|81,40
-Twin Spire Ruin|draeneiruin|49,52
-Darkcrest Shores|nagatemple|71,80
-Daggerfen Hamlet|brokenhuts|26,24
-Blades' Runs|bladespires|69,33
-Bloodscale Ground|coilpump|64,64
-Marshlight Lakes|greatshrooms|15,39
-@terokkar|Terokar Forest|Allerian Strongholds|forest
+@hellfire|Hellfire Peninsula|Honor Hold|canyons
+Hellfire Citadel|hellfirecitadel|47,51
+The Dark Portal|darkportal|87,48
+Temple of Telhamat|draeneitemple|23,40
+Falcon Watch|elftower|27,61
+Mag'har Post|maghar|32,28
+Expedition Armory|ruinkeep|54,82
+The Legion Front|forgecamp|70,51
+Zeth'Gor|felorchold|67,75
+Expedition Point|fallenreaver|71,63
+Void Ridge|voidrift|79,78
+Pools of Aggonar|felpool|40,32
+Throne of Kil'jaeden|felthrone|63,16
+Ruins of Sha'naar|draeneiruin|14,59
+Den of Haal'esh|arakkoavillage|28,77
+Fallen Sky Ridge|redcrystal|14,42
+Forge Camp: Mageddon|forgecamp|65,31
+Forge Camp: Rage|forgecamp|53,28
+The Warp Fields|voidrift|46,81
+Shatter Point|floatkeep|78,35
+Spinebreaker Post|spikepost|61,81
+Broken Hill|felorctower|47,38
+The Overlook|felorctower|55,54
+Thrallmar|orchold|55,37
+@zangarmarsh|Zangarmarsh|Cenarion Refuge|swamp
+Telredor|draeneitemple|68,49
+Zabra'jin|trollcamp|32,50
+Swamprat Post|spikepost|85,54
+Sporeggar|sporeggar|19,51
+Coilfang Reservoir|coilfang|50,41
+Orebor Harborage|draeneitemple|42,27
+Umbrafen Village|brokenhuts|83,82
+Funggor Cavern|shroomcave|75,91
+The Spawning Glen|spawnglen|14,62
+The Lagoon|greatshrooms|61,64
+The Hewn Bog|loggingcamp|48,56
+Ango'rosh Stronghold|ogrehall|18,9
+Ango'rosh Grounds|ogrecamp|18,22
+Bloodscale Enclave|nagatemple|26,41
+Feralfen Village|brokenhuts|46,63
+Quagg Ridge|greatshrooms|32,60
+The Dead Mire|deadshrooms|81,40
+Twin Spire Ruins|draeneiruin|49,52
+Darkcrest Shore|nagatemple|71,80
+Daggerfen Village|brokenhuts|26,24
+Blades' Run|bladespires|69,33
+Bloodscale Grounds|coilpump|64,64
+Marshlight Lake|greatshrooms|15,39
+@terokkar|Terokkar Forest|Allerian Stronghold|forest
 Shattrath|shattrath|29,24
-Stonebreaker Holds|maghar|48,45
-Auchindounn|auchindoun|40,66
-Firewing Points|elftower|73,35
-Tuuremm|draeneiruin|54,30
-Cenarion Thickets|elflodge|44,23
-Skettiss|arakkoavillage|74,85
-Bonechewer Ruin|felorchold|66,53
-Raastok Glades|greatoaks|60,41
-Razorthorn Shelves|thornmaw|58,20
-Grangol'varr Village|spikepost|39,40
-The Shadow Tombs|etherealcamp|32,52
-Tomb of Light|draeneitomb|48,57
-Refugee Caravans|caravan|37,51
-Veil Shienorr|arakkoavillage|58,29
-Veil Skithe|arakkoavillage|31,42
-Veil Rhazze|arakkoavillage|26,55
-Veil Shalass|arakkoavillage|66,43
-Carrion Hills|bonepit|43,51
-Ring of Observances|draeneitomb|34,66
-Blackwind Lakes|greatoaks|67,68
-Terokk's Rests|terokkrest|66,78
-Bleeding Hollow Ruin|felorchold|20,66
-@nagrand|Nagrande|Telaarr|plains
-Halaaa|halaa|42,44
-Garadarr|maghar|56,36
-Oshu'gunn|oshugun|36,71
-Throne of the Element|elementthrone|61,22
-Sunspring Posts|maghar|31,43
-Warmaul Hills|ogrehall|27,22
-Kil'sorrow Fortresses|manakeep|70,80
-The Ring of Bloods|bloodring|43,21
-The Ring of Trial|ringoftrials|66,52
-Laughing Skull Ruin|ogrecamp|47,18
-Burning Blade Ruin|ogrecamp|76,65
-Ancestral Ground|ancestors|27,60
-Clan Watches|maghar|62,63
-Forge Camp: Fears|forgecamp|21,50
-Forge Camp: Hates|forgecamp|24,37
-Nesingwary's Safaris|huntcamp|71,41
-Southwind Clefts|waterfall|50,57
-Windyreed Hamlet|brokenhuts|73,54
-Windyreed Passes|greatoaks|74,62
-Spirit Field|apexis|44,64
-Aeris Landings|etherealcamp|32,57
-The Twilight Ridges|voidrift|17,40
-Zangar Ridges|greatshrooms|34,17
-@bladesedge|Blades Edge Mountains|Sylvanarr|canyons
-Thunderlord Strongholds|maghar|52,56
-Toshley's Stations|gnomewreck|61,69
-Mok'Nathal Hamlet|maghar|75,61
-Evergroves|elflodge|62,38
-Ogri'lah|apexis|29,57
-Gruul's Lairs|gruullair|68,21
-Bladespire Holds|ogrehall|42,54
-Bladed Gulches|bladespires|65,33
-Circle of Bloods|bloodring|54,44
-Bloodmaul Outposts|ogrehall|46,77
-Raven's Woods|greatoaks|32,28
-Grishnathe|arakkoavillage|40,21
-Death's Doors|forgecamp|64,62
-Forge Camp: Wraths|forgecamp|33,40
-Forge Camp: Terrors|forgecamp|29,80
-Forge Camp: Angers|forgecamp|74,41
-Vim'gol's Circles|ritual|77,31
-Skaldd|fireplume|73,20
-Crystal Spines|apexis|63,11
-Vekhaar Stands|greatoaks|77,74
-Bash'ir Landings|etherealcamp|52,15
-Razor Ridges|bladespires|68,64
-Veil Lashhe|arakkoavillage|37,79
-Veil Ruuann|arakkoavillage|65,28
-@netherstorm|Netherstorms|Area 51|canyons
-The Stormspires|stormspire|45,34
-Cosmowrenches|goblinfort|66,67
-Tempest's Keep|tempestkeep|72,63
-Manaforge B'narr|manaforge|24,71
-Manaforge Coru|manaforge|49,83
-Manaforge Durro|manaforge|59,66
-Manaforge Arra|manaforge|27,39
-Manaforge Ultriss|manaforge|62,40
-Kirin'Varr Village|kirinvar|58,87
-Eco-Dome Midrealms|ecodome|45,54
-Eco-Dome Farfields|ecodome|46,11
-Eco-Dome Sutheronn|ecodome|57,43
-Celestial Ridges|apexis|72,40
-Ruins of Enkatt|draeneiruin|33,54
-Ruins of Farahlonn|draeneiruin|55,21
-Arklon Ruin|draeneiruin|40,74
-Socrethar's Seats|felthrone|30,17
-Forge Base: Oblivions|forgecamp|38,27
-Forge Base: Gehennas|forgecamp|40,18
-Protectorate Watch Posts|etherealcamp|58,31
-Ethereum Staging Ground|etherealcamp|56,42
-Trelleum Mines|minetent|28,77
-Sunfury Holds|elftower|56,79
-The Heaps|slagpit|30,60
-Gyro-Plank Bridges|gyrobridge|21,56
-@shadowmoon|Shadowmoon Vale|Wildhammer Strongholds|peaks
-The Black Temples|blacktemple|72,43
-Shadowmoon Hamlet|spikepost|30,28
-The Hand of Gul'dann|handofguldan|52,42
-Altar of Sha'tarr|draeneitemple|61,28
-Sanctum of the Star|elftower|56,59
-Warden's Cages|felorchold|58,49
-Netherwing Ledges|apexis|70,85
-Dragonmaw Fortresses|felorchold|69,61
-Netherwing Field|apexis|63,58
-Coilskar Points|draeneiruin|45,28
-Coilskar Cisterns|nagatemple|53,14
-Eclipse Points|draeneiruin|47,67
-Legion Holds|forgecamp|23,37
-Illidari Points|draeneiruin|30,52
-The Deathforges|felforge|40,38
-Ruins of Baa'rii|draeneiruin|57,35
-Ruins of Karaborr|draeneiruin|69,51
-Altar of Damnations|altardamnation|42,45
-The Fel Pit|felpool|51,29
-Invasion Point: Cataclysms|forgecamp|25,28
+Stonebreaker Hold|maghar|48,45
+Auchindoun|auchindoun|40,66
+Firewing Point|elftower|73,35
+Tuurem|draeneiruin|54,30
+Cenarion Thicket|elflodge|44,23
+Skettis|arakkoavillage|74,85
+Bonechewer Ruins|felorchold|66,53
+Raastok Glade|greatoaks|60,41
+Razorthorn Shelf|thornmaw|58,20
+Grangol'var Village|spikepost|39,40
+The Shadow Tomb|etherealcamp|32,52
+Tomb of Lights|draeneitomb|48,57
+Refugee Caravan|caravan|37,51
+Veil Shienor|arakkoavillage|58,29
+Veil Skith|arakkoavillage|31,42
+Veil Rhaze|arakkoavillage|26,55
+Veil Shalas|arakkoavillage|66,43
+Carrion Hill|bonepit|43,51
+Ring of Observance|draeneitomb|34,66
+Blackwind Lake|greatoaks|67,68
+Terokk's Rest|terokkrest|66,78
+Bleeding Hollow Ruins|felorchold|20,66
+@nagrand|Nagrand|Telaar|plains
+Halaa|halaa|42,44
+Garadar|maghar|56,36
+Oshu'gun|oshugun|36,71
+Throne of the Elements|elementthrone|61,22
+Sunspring Post|maghar|31,43
+Warmaul Hill|ogrehall|27,22
+Kil'sorrow Fortress|manakeep|70,80
+The Ring of Blood|bloodring|43,21
+The Ring of Trials|ringoftrials|66,52
+Laughing Skull Ruins|ogrecamp|47,18
+Burning Blade Ruins|ogrecamp|76,65
+Ancestral Grounds|ancestors|27,60
+Clan Watch|maghar|62,63
+Forge Camp: Fear|forgecamp|21,50
+Forge Camp: Hate|forgecamp|24,37
+Nesingwary Safari|huntcamp|71,41
+Southwind Cleft|waterfall|50,57
+Windyreed Village|brokenhuts|73,54
+Windyreed Pass|greatoaks|74,62
+Spirit Fields|apexis|44,64
+Aeris Landing|etherealcamp|32,57
+The Twilight Ridge|voidrift|17,40
+Zangar Ridge|greatshrooms|34,17
+@bladesedge|Blade's Edge Mountains|Sylvanaar|canyons
+Thunderlord Stronghold|maghar|52,56
+Toshley's Station|gnomewreck|61,69
+Mok'Nathal Village|maghar|75,61
+Evergrove|elflodge|62,38
+Ogri'la|apexis|29,57
+Gruul's Lair|gruullair|68,21
+Bladespire Hold|ogrehall|42,54
+Bladed Gulch|bladespires|65,33
+Circle of Blood|bloodring|54,44
+Bloodmaul Outpost|ogrehall|46,77
+Raven's Wood|greatoaks|32,28
+Grishnath|arakkoavillage|40,21
+Death's Door|forgecamp|64,62
+Forge Camp: Wrath|forgecamp|33,40
+Forge Camp: Terror|forgecamp|29,80
+Forge Camp: Anger|forgecamp|74,41
+Vim'gol's Circle|ritual|77,31
+Skald|fireplume|73,20
+Crystal Spine|apexis|63,11
+Vekhaar Stand|greatoaks|77,74
+Bash'ir Landing|etherealcamp|52,15
+Razor Ridge|bladespires|68,64
+Veil Lashh|arakkoavillage|37,79
+Veil Ruuan|arakkoavillage|65,28
+@netherstorm|Netherstorm|Area 52|canyons
+The Stormspire|stormspire|45,34
+Cosmowrench|goblinfort|66,67
+Tempest Keep|tempestkeep|72,63
+Manaforge B'naar|manaforge|24,71
+Manaforge Coruu|manaforge|49,83
+Manaforge Duro|manaforge|59,66
+Manaforge Ara|manaforge|27,39
+Manaforge Ultris|manaforge|62,40
+Kirin'Var Village|kirinvar|58,87
+Eco-Dome Midrealm|ecodome|45,54
+Eco-Dome Farfield|ecodome|46,11
+Eco-Dome Sutheron|ecodome|57,43
+Celestial Ridge|apexis|72,40
+Ruins of Enkaat|draeneiruin|33,54
+Ruins of Farahlon|draeneiruin|55,21
+Arklon Ruins|draeneiruin|40,74
+Socrethar's Seat|felthrone|30,17
+Forge Base: Oblivion|forgecamp|38,27
+Forge Base: Gehenna|forgecamp|40,18
+Protectorate Watch Post|etherealcamp|58,31
+Ethereum Staging Grounds|etherealcamp|56,42
+Trelleum Mine|minetent|28,77
+Sunfury Hold|elftower|56,79
+The Heap|slagpit|30,60
+Gyro-Plank Bridge|gyrobridge|21,56
+@shadowmoon|Shadowmoon Valley|Wildhammer Stronghold|peaks
+The Black Temple|blacktemple|72,43
+Shadowmoon Village|spikepost|30,28
+The Hand of Gul'dan|handofguldan|52,42
+Altar of Sha'tar|draeneitemple|61,28
+Sanctum of the Stars|elftower|56,59
+Warden's Cage|felorchold|58,49
+Netherwing Ledge|apexis|70,85
+Dragonmaw Fortress|felorchold|69,61
+Netherwing Fields|apexis|63,58
+Coilskar Point|draeneiruin|45,28
+Coilskar Cistern|nagatemple|53,14
+Eclipse Point|draeneiruin|47,67
+Legion Hold|forgecamp|23,37
+Illidari Point|draeneiruin|30,52
+The Deathforge|felforge|40,38
+Ruins of Baa'ri|draeneiruin|57,35
+Ruins of Karabor|draeneiruin|69,51
+The Altar of Damnation|altardamnation|42,45
+The Fel Pits|felpool|51,29
+Invasion Point: Cataclysm|forgecamp|25,28

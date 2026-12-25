@@ -8,7 +8,7 @@ import { trainerPiece } from '../engine/town';
 import type { ClassId, GearSlot, Style } from '../engine/loot';
 
 /** A class's first eight, in its twin's order (Heroic Strike, Charge, Cleave, Rend, Thunder Clap, Overpower,
- *  Execute, Pummel; or Arcane Shot, Concussive Shot, Multi-Shot, Poison Sting, Frost Trap, Rapid Fire, Kill Shot,
+ *  Execute, Pummel; or Arcane Shot, Concussive Shot, Multi-Shot, Serpent Sting, Frost Trap, Rapid Fire, Kill Shot,
  *  Scatter Shot): the second is the big button, the last three pop up, the rest fan out round the big one. */
 const ids = (c: ClassId) => CLASS_ABILITIES[c] as readonly AbilityId[];
 export const arcOf = (c: ClassId): AbilityId[] => [ids(c)[0], ids(c)[2], ids(c)[3], ids(c)[4]];
@@ -44,14 +44,14 @@ export const CLASS_UI: Record<ClassId, ClassUi> = {
   rogue: { trainer: { piece: 't_barracks_', name: 'barracks' }, blurb: 'Melee · quick blades', bar: 'energy', weapons: ['main', 'off'],
     uses: { shield: ['main'], two: [], dual: ['main', 'off'] }, proc: 'Riposte!', daze: 'Dazed' },
   priest: { trainer: { piece: 't_church_', name: 'church' }, blurb: 'Ranged · holy and shadow', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Surge of Light!', daze: 'Slowed', spell: 0xfff0b0 },
-  warlock: { trainer: { piece: 't_hall_', name: 'Shadowed Hall' }, blurb: 'Ranged · curses and a demon', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Shadow Trance!', daze: 'Cowering', spell: 0xb070ff },
+  warlock: { trainer: { piece: 't_hall_', name: 'The Slaughtered Lamb' }, blurb: 'Ranged · curses and a demon', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Shadow Trance!', daze: 'Cowering', spell: 0xb070ff },
   paladin: { trainer: { piece: 't_church_', name: 'church' }, blurb: 'Melee · holy might', bar: 'mana', weapons: ['main', 'shield', 'two'],
     uses: { shield: ['main', 'shield'], two: ['two'], dual: ['main'] }, proc: 'Reckoning!', daze: 'Stunned' },
   shaman: { trainer: { piece: 't_totems_', name: 'Stormstone Circle' }, blurb: 'Ranged · storms and totems', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Clearcasting!', daze: 'Frozen', spell: 0x8ad0ff },
   druid: { trainer: { piece: 't_grove_', name: 'Tree Shrine' }, blurb: 'Melee · bear and cat', bar: 'rage', weapons: ['main', 'two'],
     uses: { shield: ['main'], two: ['two'], dual: ['main'] }, proc: 'Shred!', daze: 'Dazed' },
-  dreadknight: { trainer: { piece: 't_barrow_', name: 'Hollow Barrow' }, blurb: 'Melee · sickness and a risen thrall', bar: 'dread', weapons: ['main', 'off', 'two'],
-    uses: { shield: ['main'], two: ['two'], dual: ['main', 'off'] }, proc: 'Grim Answer!', daze: 'Stunned' },
+  dreadknight: { trainer: { piece: 't_barrow_', name: 'Ebon Hold' }, blurb: 'Melee · diseases and a ghoul', bar: 'dread', weapons: ['main', 'off', 'two'],
+    uses: { shield: ['main'], two: ['two'], dual: ['main', 'off'] }, proc: 'Rune Strike!', daze: 'Stunned' },
 };
 /** The class's bar in a style (the Druid's: Rage as a bear, Energy as a cat). */
 /** Each class's colour, as WoW's: their name on the character select, and the light round their feet there. */
@@ -60,9 +60,9 @@ export const CLASS_COLOUR: Record<ClassId, string> = {
 };
 export const barOf = (c: ClassId, style: Style) => (c === 'druid' && style === 'two' ? 'energy' : CLASS_UI[c].bar);
 
-/** The Blood Pact's trainers' halls, in Orgrimar (which building: trainerPiece, town.ts). */
+/** The Horde's trainers' halls, in Orgrimmar (which building: trainerPiece, town.ts). */
 const PACT_HALLS: Record<ClassId, string> = {
-  knight: 'Hall of the Braves', archer: "Hunters' Hall", mage: 'Darkbriar Lodge', rogue: 'Shadowswift Den', priest: 'Spirit Lodge', warlock: 'Darkfire Enclave', paladin: 'Grommosh Hold', shaman: 'Grommosh Hold', druid: "Elders' Lodge", dreadknight: 'Hollow Barrow',
+  knight: 'Hall of the Brave', archer: "Hunter's Hall", mage: 'Darkbriar Lodge', rogue: 'Shadowswift Brotherhood', priest: 'Spirit Lodge', warlock: 'Darkfire Enclave', paladin: 'Grommash Hold', shaman: 'Grommash Hold', druid: "Elders' Lodge", dreadknight: 'Ebon Hold',
 };
 /** Where a class learns, in one of its side's capitals: the building's piece (what it starts with) and what it's called. */
 export const hallOf = (cls: ClassId, city: City) => (city === 'kingsreach' ? CLASS_UI[cls].trainer : { piece: trainerPiece(cls, city), name: city === 'orgrimar' ? PACT_HALLS[cls] : HALLS[city][cls][1] });

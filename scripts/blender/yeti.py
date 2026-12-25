@@ -490,7 +490,7 @@ ao = (0.5 + 0.5 * np.clip(AO, 0, 1))[..., None]
 def rgb(*c): return np.array(c, dtype=np.float32) / 255
 def mix(a, b, t): return a * (1 - t) + b * t
 PAL = {
-    # The Rimehorn Yeti: white fur shaded blue-grey (Alterac's and Hillsbrad's mountain yetis), bare slate-blue skin
+    # The Mountain Yeti: white fur shaded blue-grey (Alterac's and Hillsbrad's mountain yetis), bare slate-blue skin
     # with a paler blue chest and belly, tan horns darkening to the tips.
     'yeti': dict(fur=rgb(220, 226, 234), dark=rgb(124, 140, 170), frost=rgb(250, 252, 255), skin=rgb(84, 118, 166), skin_d=rgb(30, 44, 80),
                  skin_l=rgb(116, 192, 214), face=rgb(58, 80, 122), face_l=rgb(110, 136, 172), horn=rgb(196, 160, 112), horn_d=rgb(92, 64, 42)),

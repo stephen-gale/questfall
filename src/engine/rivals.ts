@@ -19,7 +19,7 @@ export interface Rival { cls: ClassId; race: RivalRace; name: string; rank: numb
 interface RivalClass { cls: ClassId; label: string; races: RivalRace[]; def: EnemyDef; moves: GuardianMove[]; pets?: Partial<Record<RivalRace, EnemyType>>; jokes: string }
 const MELEE = { radius: 0.45, speed: 5.6, active: 0.08, recover: 0.4, cooldown: 0.9, reach: 1.6, arc: 1.7, poise: true, knockScale: 0.4, spawn: 0.4, hurt: 0.12 };
 const CASTER = { ...MELEE, speed: 4.6, active: 0.05, recover: 0.45, cooldown: 1.5, reach: 1.3, arc: 1, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9 };
-/** Each class (the Paladin is the Commonwealth's alone, as Classic's): who may be one (as WoW's), its numbers and moves. */
+/** Each class (the Paladin is the Alliance's alone, as Classic's): who may be one (as WoW's), its numbers and moves. */
 export const RIVALS: Record<RivalType, RivalClass> = {
   rivalwarrior: { cls: 'knight', label: 'Warrior', races: ['orc', 'troll', 'tauren', 'deathless'], jokes: 'Chargealot Hitstuff Bigsmash Ragebar Tankington Overpowerd',
     def: { ...MELEE, hp: 900, damage: 18, windup: 0.8, reach: 1.9, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.72, clipTo: 1.35 }, moves: [
@@ -62,7 +62,7 @@ export const RIVALS: Record<RivalType, RivalClass> = {
       { kind: 'nova', name: 'Swipe', look: 'blood', every: 8, time: 1, radius: 3.4, hit: 1.3 },
       { kind: 'heal', name: 'Frenzied Regeneration', look: 'blood', every: 16, time: 2.4, below: 0.4, share: 0.13 }] },
 };
-/** Which of the Commonwealth's peoples each class may be, met by a Blood Pact character (as WoW's; its Shamans draenei, not dwarves, Steve 2026-12-25). */
+/** Which of the Alliance's peoples each class may be, met by a Horde character (as WoW's; its Shamans draenei, not dwarves, Steve 2026-12-25). */
 const COMMONWEALTH: Record<RivalType, RivalRace[]> = {
   rivalwarrior: ['human', 'dwarf', 'nightelf', 'gnome'], rivalhunter: ['dwarf', 'nightelf'], rivalrogue: ['human', 'dwarf', 'nightelf', 'gnome'], rivalmage: ['human', 'gnome'],
   rivalpriest: ['human', 'dwarf', 'nightelf'], rivalwarlock: ['human', 'gnome'], rivalshaman: ['draenei'], rivaldruid: ['nightelf'],

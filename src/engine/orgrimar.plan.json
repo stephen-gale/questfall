@@ -1,5 +1,5 @@
 {
-  "about": "Orgrimar's plan, in metres about its middle (x east, z south, as the game's). Read by src/engine/orgrimar.ts (where you can walk and what stands where) and scripts/blender/lm_orgrimar.py (the cliffs round the open ground). After changing `open`, build the cliffs again.",
+  "about": "Orgrimmar's plan, in metres about its middle (x east, z south, as the game's). Read by src/engine/orgrimar.ts (where you can walk and what stands where) and scripts/blender/lm_orgrimar.py (the cliffs round the open ground). After changing `open`, build the cliffs again.",
   "wide": 126, "deep": 84,
   "open": [
     [0, 40, 0, 26, 4.6], [-12, 14, 12, 14, 13],

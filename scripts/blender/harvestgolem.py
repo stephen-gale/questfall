@@ -10,8 +10,8 @@
 # farmer's hat, iron gauntlets with three long curved scythe claws each, and big rounded iron clogs.
 #
 # One body, two roles, each its own GLB with its own atlas (the same meshes):
-#   harvestgolem.glb    the Haybound Thresher: olive burlap shirt, moss-green trousers, mustard yoke, brown hat
-#   harvestwatcher.glb  the Haybound Scarewatch: brick-red shirt, plum trousers, gold yoke, dusty rose hat
+#   harvestgolem.glb    the Harvest Golem: olive burlap shirt, moss-green trousers, mustard yoke, brown hat
+#   harvestwatcher.glb  the Harvest Watcher: brick-red shirt, plum trousers, gold yoke, dusty rose hat
 # Colour variants for later: harvestgolem-variant-a (straw-yellow shirt, as the reapers), -variant-b (teal, as the
 # rare foe reaper).
 #

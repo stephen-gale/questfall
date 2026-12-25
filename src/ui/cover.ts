@@ -278,7 +278,7 @@ const merge = (ps: Piece[]): Piece => ({ pos: ps.flatMap(p => p.pos), nrm: ps.fl
  *  average (patchy: thick in drifts, thin between), and which pieces come in clusters (flowers in drifts). */
 interface Cover { pieces: Record<string, (v: number) => Piece>; weights: Record<string, number>; perCell: number; cluster?: string[] }
 const COVER: Partial<Record<string, Cover>> = {
-  // Ferallas (Feralas): lush grass, big ferns, moss and clover under the trees, the odd flower, pebble, twig, fallen leaves and red toadstool.
+  // Feralas (Feralas): lush grass, big ferns, moss and clover under the trees, the odd flower, pebble, twig, fallen leaves and red toadstool.
   forest: {
     pieces: { grass: v => grass(v, 11, 0.5, '#12300f', '#3f7a2a'), tall: v => grass(v + 9, 14, 0.75, '#102c0e', '#4a8430', 0.28),
       fern: v => fern(v, 7, 0.7, '#0e300e', '#3a7426'), bigfern: v => fern(v + 5, 9, 1.2, '#0c2c0c', '#357022'), clover: v => rosette(v, 4, 0.08, '#2a5c20', '#66a83e'),
@@ -317,7 +317,7 @@ const COVER: Partial<Record<string, Cover>> = {
     weights: { grass: 4, tall: 2, fern: 2.4, red: 0.6, orange: 0.5, pebbles: 0.8, moss: 0.8 },
     perCell: 8, cluster: ['red', 'orange', 'fern'],
   },
-  // Fellwood: sickly olive grass, black twigs and ash-grey leaf litter, fel-green toadstools and flowers glowing.
+  // Felwood: sickly olive grass, black twigs and ash-grey leaf litter, fel-green toadstools and flowers glowing.
   felwood: {
     pieces: { grass: v => grass(v, 7, 0.42, '#1e2a10', '#6a7a28'), twigs: v => twigs(v, 4, 0.45, '#100e10', '#2a2628'),
       leaves: v => litter(v, 8, 0.15, ['#3a3a22', '#2a2a20', '#4a4426', '#1e2416']), felcap: v => mushrooms(v, 3, 0.14, '#7aff3a', '#c8e0a0', 0.85),

@@ -1,5 +1,5 @@
-# Builds the Blackmane Spiritcaller (models/taurencaster source GLB), the hostile tauren's shaman, on top of the
-# Blackmane Hornbreaker: it opens the tauren.blend that scripts/blender/tauren.py writes (so any change to the warrior
+# Builds the Grimtotem Geomancer (models/taurencaster source GLB), the hostile tauren's shaman, on top of the
+# Grimtotem Brute: it opens the tauren.blend that scripts/blender/tauren.py writes (so any change to the warrior
 # carries over), sets the maul and the loincloth aside, and dresses it as the references' Grimtotem shamans and
 # naturalists: a long moss-green robe to the ground, its hem and cuffs banded ochre with a bone-white zigzag, green
 # leather on the shoulder and wrists; a tall totem staff, a carved and painted pole crowned with a horned skull and a

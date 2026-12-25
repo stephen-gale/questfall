@@ -1,4 +1,4 @@
-# Builds the Leper Gnome Radguard (models/radguard source GLB), the leper gnomes' armoured melee, on the Scrapper's
+# Builds the Leprous Defender (models/radguard source GLB), the leper gnomes' armoured melee, on the Scrapper's
 # build: opens gnome.blend (scripts/blender/gnome.py), so a rebuild of the Scrapper carries over. After Classic's
 # Leprous Defenders and Crazed Leper Gnomes (reference brief: mobs/gnome/reference-brief.md on the models branch):
 #   - his whole head (ears, hair, goggles) inside a big round, red diving-bell helmet with a glowing green glass

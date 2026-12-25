@@ -1,4 +1,4 @@
-# Builds the Skeleton Mage (models/skeleton_mage source GLB): the bare skeleton (skeleton.blend, from
+# Builds the Skeletal Mage (models/skeleton_mage source GLB): the bare skeleton (skeleton.blend, from
 # scripts/blender/skeleton.py) dressed as the Scourge's skeletal casters of Classic (Scholomance, the Plaguelands,
 # Duskwood's crypts; reference brief mobs/skeleton/reference-brief.md on the models branch):
 #   - a skull wreathed in violet-pink fire, the same fire burning in the sockets;

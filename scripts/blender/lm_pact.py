@@ -1,4 +1,4 @@
-# The Blood Pact's towns (Steve 2026-12-25: "Do a review of horde buildings and settlements. Do a census and use visual
+# The Horde's towns (Steve 2026-12-25: "Do a review of horde buildings and settlements. Do a census and use visual
 # references"): each people's own houses, halls, watchtowers, walls and gates, after WoW's pictures (docs/horde-towns.md
 # names each one's). Orcs, their iron holds in the north, the Mag'har's clay, ogres and the scouts' camps here; the tauren,
 # trolls and Forsaken in lm_pact2.py. Fronts toward -Y, in metres; a wall is 4 m long, along x.
@@ -21,7 +21,7 @@ R2 = math.sqrt(2)
 class Pact(Legion, Orc):
     boulders = Orc.boulders
     def emblem(self, x, y, z, s=1.0, paint=BLACKC):
-        """The Blood Pact's crossed tusks on a round shield, painted on a cloth at y."""
+        """The Horde's crossed tusks on a round shield, painted on a cloth at y."""
         self.prism([(x + math.cos(i / 10 * math.tau) * 0.3 * s, z + math.sin(i / 10 * math.tau) * 0.3 * s) for i in range(10)], y - 0.03, y + 0.02, paint)
         for q in (-1, 1): self.prism([(x + q * 0.2 * s, z - 0.5 * s), (x + q * 0.52 * s, z - 0.12 * s), (x + q * 0.5 * s, z + 0.5 * s), (x + q * 0.34 * s, z)], y - 0.03, y + 0.02, paint)
     def flagpole(self, x, y, h=3.6, c=RED_B, w=1.0, mark=BLACKC):

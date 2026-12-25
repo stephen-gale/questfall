@@ -24,7 +24,7 @@ const ground = (skill: AbilityId, colour: number, g: Partial<GroundDef> = {}) =>
 export const TREE_NAMES: Record<ClassId, [string, string, string]> = {
   knight: ['Arms', 'Fury', 'Protection'], archer: ['Marksmanship', 'Beast Mastery', 'Survival'], mage: ['Fire', 'Arcane', 'Frost'],
   rogue: ['Assassination', 'Combat', 'Subtlety'], priest: ['Shadow', 'Holy', 'Discipline'], warlock: ['Affliction', 'Destruction', 'Demonology'],
-  paladin: ['Retribution', 'Holy', 'Protection'], shaman: ['Elemental', 'Enhancement', 'Restoration'], druid: ['Cat', 'Bear', 'Wild'], dreadknight: ['Marrow', 'Rime', 'Rot'],
+  paladin: ['Retribution', 'Holy', 'Protection'], shaman: ['Elemental', 'Enhancement', 'Restoration'], druid: ['Feral', 'Guardian', 'Restoration'], dreadknight: ['Blood', 'Frost', 'Unholy'],
 };
 
 /** The Warrior's: hard single blows, quick swings and rage, or standing his ground. */
@@ -47,7 +47,7 @@ export const TALENTS = tree([
   ['executioner', 'Weapon Mastery', '+4% damage', 5, { damage: 0.04 }],
   ['impWhirlwind', 'Improved Whirlwind', 'Whirlwind and Bladestorm deal 10% more', 3, on(['whirlwind', 'bladestorm'], { damage: 0.1 })],
   ['unbreakable', 'Last Stand', '+10 max health, +1% chance to block', 5, { hp: 10, block: 0.01 }],
-  ['shatterStrike', 'Shattering Strike', 'Mortal Strike bursts over everything near your target', 1, burst('mortalstrike', RED, 4, 1.6)],
+  ['shatterStrike', 'Sudden Death', 'Mortal Strike bursts over everything near your target', 1, burst('mortalstrike', RED, 4, 1.6)],
   ['recklessness', 'Recklessness', 'Whirlwind holds one more charge', 1, on('whirlwind', { charges: 1 })],
   ['earthshaker', 'Earthshaker', 'Heroic Leap drags enemies in as you land', 1, pull('heroicleap', STEEL)],
 ]);
@@ -59,7 +59,7 @@ export const ARCHER_TALENTS = tree([
   ['toughness', 'Survivalist', '+8 max health', 5, { hp: 8 }],
   ['lethalShots', 'Lethal Shots', '+2% chance to crit', 5, { crit: 0.02 }],
   ['enduranceTraining', 'Endurance Training', 'Your pet has 15% more health', 3, { petHp: 0.15 }],
-  ['impSting', 'Improved Poison Sting', 'Poison Sting deals 15% more', 3, on('sting', { damage: 0.15 })],
+  ['impSting', 'Improved Stings', 'Serpent Sting deals 15% more', 3, on('sting', { damage: 0.15 })],
   ['impMultishot', 'Improved Multi-Shot', 'Multi-Shot hits one more enemy', 3, { multishot: 1 }],
   ['serpentSwift', "Serpent's Swiftness", '+4% attack speed', 5, { haste: 0.04 }],
   ['entrapment', 'Entrapment', 'Frost Trap stuns what it catches for 0.5 s', 3, { trapStun: 0.5 }],
@@ -72,9 +72,9 @@ export const ARCHER_TALENTS = tree([
   ['marksman', 'Ranged Weapon Specialization', '+4% damage', 5, { damage: 0.04 }],
   ['impKill', 'Improved Kill Command', 'Kill Command deals 15% more', 3, on('killcommand', { damage: 0.15 })],
   ['survivalInstincts', 'Survival Instincts', '+6% damage to slowed enemies', 5, { slowDamage: 0.06 }],
-  ['trueshot', 'Trueshot', 'Aimed Shot holds one more charge', 1, on('aimedshot', { charges: 1 })],
+  ['trueshot', 'Trueshot Aura', 'Aimed Shot holds one more charge', 1, on('aimedshot', { charges: 1 })],
   ['beastWithin', 'The Beast Within', 'Kill Command tears into everything near your target', 1, burst('killcommand', RED, 4, 1.4)],
-  ['noxiousStings', 'Noxious Stings', 'Poison Sting takes hold of everything near your target', 1, spread('sting', VENOM)],
+  ['noxiousStings', 'Noxious Stings', 'Serpent Sting takes hold of everything near your target', 1, spread('sting', VENOM)],
 ]);
 
 /** The Mage's: fire that spreads, arcane power and Mana, or frost that holds them for the kill. */
@@ -82,7 +82,7 @@ export const MAGE_TALENTS = tree([
   ['impFireBlast', 'Improved Fire Blast', 'Fire Blast deals 10% more', 3, on('fireblast', { damage: 0.1 })],
   ['arcaneFocus', 'Arcane Concentration', 'Spells cost 1 less Mana', 3, { rageCost: 1 }],
   ['impFrostbolt', 'Improved Frostbolt', 'Frostbolt and Blink ready 8% sooner', 5, { concCd: 0.08 }],
-  ['impIgnite', 'Improved Ignite', 'Ignite deals 15% more', 3, on('ignite', { damage: 0.15 })],
+  ['impIgnite', 'Pyromaniac', 'Ignite deals 15% more', 3, on('ignite', { damage: 0.15 })],
   ['netherwind', 'Netherwind Presence', '+4% attack speed', 5, { haste: 0.04 }],
   ['frostWarding', 'Frost Warding', '+8 max health', 5, { hp: 8 }],
   ['criticalMass', 'Critical Mass', '+2% chance to crit', 5, { crit: 0.02 }],
@@ -107,12 +107,12 @@ export const ROGUE_TALENTS = tree([
   ['malice', 'Malice', '+2% chance to crit', 5, { crit: 0.02 }],
   ['impSinister', 'Improved Sinister Strike', 'Sinister Strike deals 10% more', 3, on('sinister', { damage: 0.1 })],
   ['fleet', 'Elusiveness', '+3% move speed', 5, { move: 0.03 }],
-  ['impGarrote', 'Improved Garrote', 'Garrote and Rupture deal 10% more', 3, on(['garrote', 'rupture'], { damage: 0.1 })],
+  ['impGarrote', 'Blood Spatter', 'Garrote and Rupture deal 10% more', 3, on(['garrote', 'rupture'], { damage: 0.1 })],
   ['lightningReflexes', 'Precision', '+4% attack speed', 5, { haste: 0.04 }],
   ['deflection', 'Lightning Reflexes', '+2% chance to dodge', 5, { dodge: 0.02 }],
   ['relentless', 'Relentless Strikes', 'Kills give 5 Energy', 3, { killRage: 5 }],
-  ['impBladeFlurry', 'Improved Blade Flurry', 'Blade Flurry hits one more enemy', 3, { cleave: 1 }],
-  ['impCheapShot', 'Improved Cheap Shot', 'Cheap Shot and Shadowstep ready 8% sooner', 5, { chargeCd: 0.08 }],
+  ['impBladeFlurry', 'Blade Twisting', 'Blade Flurry hits one more enemy', 3, { cleave: 1 }],
+  ['impCheapShot', 'Initiative', 'Cheap Shot and Shadowstep ready 8% sooner', 5, { chargeCd: 0.08 }],
   ['lethality', 'Lethality', 'Crits deal 20% more', 5, { critDamage: 0.2 }],
   ['vigor', 'Vigor', 'Hold 10 more Energy', 3, { rageMax: 10 }],
   ['opportunity', 'Opportunity', 'Ambush deals 15% more', 3, on('ambush', { damage: 0.15 })],
@@ -136,7 +136,7 @@ export const PRIEST_TALENTS = tree([
   ['divineFury', 'Divine Fury', 'Smite and Penance ready 8% sooner', 5, { concCd: 0.08 }],
   ['impShield', 'Improved Power Word: Shield', 'Power Word: Shield holds 15% more', 3, { guard: 0.15 }],
   ['darkness', 'Darkness', 'Shadow over time deals 8% more', 5, { dots: 0.08 }],
-  ['impHolyNova', 'Improved Holy Nova', 'Holy Nova reaches 1 m further', 3, { multishot: 1 }],
+  ['impHolyNova', 'Blessed Resilience', 'Holy Nova reaches 1 m further', 3, { multishot: 1 }],
   ['mentalAgility', 'Mental Agility', 'Spells cost 1 less Mana', 3, { rageCost: 1 }],
   ['shadowPower', 'Shadow Power', 'Crits deal 20% more', 5, { critDamage: 0.2 }],
   ['searingLight', 'Searing Light', 'Halo and Holy Nova deal 10% more', 3, on(['halo', 'holynova'], { damage: 0.1 })],
@@ -161,7 +161,7 @@ export const WARLOCK_TALENTS = tree([
   ['devastation', 'Devastation', '+2% chance to crit', 5, { crit: 0.02 }],
   ['impImp', 'Unholy Power', 'Your demon deals 10% more', 5, { pet: 0.1 }],
   ['siphonLife', 'Siphon Life', 'Curses and burns heal you for 4% of their damage', 5, { dotLeech: 0.04 }],
-  ['impRainOfFire', 'Improved Rain of Fire', 'Rain of Fire reaches 1 m further', 3, { multishot: 1 }],
+  ['impRainOfFire', 'Destructive Reach', 'Rain of Fire reaches 1 m further', 3, { multishot: 1 }],
   ['felStamina', 'Fel Vitality', 'Your demon has 15% more health', 3, { petHp: 0.15 }],
   ['shadowMastery', 'Shadow Mastery', 'Curses and burns deal 8% more', 5, { dots: 0.08 }],
   ['ruin', 'Ruin', 'Crits deal 20% more', 5, { critDamage: 0.2 }],
@@ -185,7 +185,7 @@ export const PALADIN_TALENTS = tree([
   ['conviction', 'Conviction', '+2% chance to crit', 5, { crit: 0.02 }],
   ['impConsecration', 'Improved Consecration', 'Consecration deals 15% more', 3, on('consecration', { damage: 0.15 })],
   ['redoubt', 'Redoubt', '+2% chance to block', 5, { block: 0.02 }],
-  ['impSealCommand', 'Improved Seal of Command', 'Seal of Command hits one more enemy', 3, { cleave: 1 }],
+  ['impSealCommand', 'Sanctified Seals', 'Seal of Command hits one more enemy', 3, { cleave: 1 }],
   ['benediction', 'Illumination', 'Mana comes back 15% faster', 3, { regenRes: 0.15 }],
   ['guardiansFavor', "Guardian's Favor", 'Hammer of Justice and Crusader Strike ready 8% sooner', 5, { chargeCd: 0.08 }],
   ['vengeance', 'Vengeance', 'Crits deal 20% more', 5, { critDamage: 0.2 }],
@@ -199,7 +199,7 @@ export const PALADIN_TALENTS = tree([
   ['devotion', 'Improved Devotion Aura', '+10 max health, +1% chance to block', 5, { hp: 10, block: 0.01 }],
   ['repentance', 'Final Verdict', 'Crusader Strike bursts over everything near your target', 1, burst('crusaderstrike', HOLY, 4, 0.8)],
   ['wakeOfAshes', "Light's Hammer", 'Judgement leaves holy ground that burns them and heals you', 1, ground('judgement', HOLY, { heal: 0.01 })],
-  ['bulwark', 'Bulwark of Light', "Avenger's Shield holds one more charge", 1, on('avengersshield', { charges: 1 })],
+  ['bulwark', 'Bulwark of Order', "Avenger's Shield holds one more charge", 1, on('avengersshield', { charges: 1 })],
 ]);
 
 /** The Shaman's: lightning and lava, quick weapons and totems of fire, or water that mends. */
@@ -207,7 +207,7 @@ export const SHAMAN_TALENTS = tree([
   ['concussion', 'Concussion', 'Lightning Bolt deals 10% more', 3, on('lightningbolt', { damage: 0.1 })],
   ['thundering', 'Thundering Strikes', '+2% chance to crit', 5, { crit: 0.02 }],
   ['toughness', 'Ancestral Knowledge', '+8 max health', 5, { hp: 8 }],
-  ['impFlameShock', 'Improved Flame Shock', 'Flame Shock deals 15% more', 3, on('flameshock', { damage: 0.15 })],
+  ['impFlameShock', 'Storm, Earth and Fire', 'Flame Shock deals 15% more', 3, on('flameshock', { damage: 0.15 })],
   ['impSearing', 'Improved Fire Totems', 'Searing Totem and Magma Totem deal 10% more', 5, { pet: 0.1, ...on('magmatotem', { damage: 0.1 }) }],
   ['anticipation', 'Anticipation', '+2% chance to dodge', 5, { dodge: 0.02 }],
   ['impChain', 'Improved Chain Lightning', 'Chain Lightning hits one more enemy', 3, { multishot: 1 }],
@@ -229,14 +229,14 @@ export const SHAMAN_TALENTS = tree([
 
 /** The Druid's: the cat's bleeds and Energy, the bear's reach and hide, or what serves both. */
 export const DRUID_TALENTS = tree([
-  ['impRake', 'Improved Rake', 'Rake and Rip deal 10% more', 3, on(['rake', 'rip'], { damage: 0.1 })],
+  ['impRake', 'Savage Fury', 'Rake and Rip deal 10% more', 3, on(['rake', 'rip'], { damage: 0.1 })],
   ['ferocity2', 'Ferocity', 'Claw deals 10% more', 3, on('claw', { damage: 0.1 })],
   ['fleet', 'Feline Swiftness', '+3% move speed', 5, { move: 0.03 }],
   ['sharpenedClaws', 'Sharpened Claws', '+2% chance to crit', 5, { crit: 0.02 }],
   ['thickHide', 'Thick Hide', '+8 max health', 5, { hp: 8 }],
   ['feralInstinct', 'Feral Instinct', '+2% chance to dodge', 5, { dodge: 0.02 }],
   ['bloodFrenzy', 'Blood Frenzy', 'Bleeds deal 8% more', 5, { dots: 0.08 }],
-  ['impSwipe', 'Improved Swipe', 'Swipe hits one more enemy', 3, { cleave: 1 }],
+  ['impSwipe', 'Feral Aggression', 'Swipe hits one more enemy', 3, { cleave: 1 }],
   ['feralCharge', 'Feral Charge', 'Pounce and Wild Charge ready 8% sooner', 5, { chargeCd: 0.08 }],
   ['primalFury', 'Primal Fury', 'Crits give back 2 Rage or Energy', 5, { critRage: 2 }],
   ['brutalImpact', 'Brutal Impact', 'Pounce stuns everything near where you land for 0.5 s', 3, { shock: 0.5 }],
@@ -252,29 +252,29 @@ export const DRUID_TALENTS = tree([
   ['leaderOfThePack', 'Leader of the Pack', 'Mangle heals 3% of your health', 1, on('mangle', { heal: 0.03 })],
 ]);
 
-/** The Dread Knight's: blood that keeps him standing, frost and quick blades, or sickness and his thrall. */
+/** The Death Knight's: blood that keeps him standing, frost and quick blades, or sickness and his thrall. */
 export const DREADKNIGHT_TALENTS = tree([
-  ['deepMarrow', 'Deep Marrow', '+8 max health', 5, { hp: 8 }],
-  ['bitterRime', 'Bitter Rime', 'Rime Strike deals 10% more', 3, on('rimestrike', { damage: 0.1 })],
-  ['virulence', 'Slow Poisoning', 'Blight Strike deals 15% more', 3, on('blightstrike', { damage: 0.15 })],
-  ['redThirst', 'Red Thirst', 'Heal 1 per hit', 5, { leech: 1 }],
-  ['keenEdge', 'Keen Edge', '+2% chance to crit', 5, { crit: 0.02 }],
-  ['tightLeash', 'Tight Leash', 'Your thrall deals 10% more', 5, { pet: 0.1 }],
-  ['wideReach', 'Wide Reach', 'Marrow Cleave hits one more enemy', 3, { cleave: 1 }],
-  ['coldHaste', 'Quick Frost', '+4% attack speed', 5, { haste: 0.04 }],
-  ['longArm', 'Long Arm', 'Grave Grip and Runebreaker ready 8% sooner', 5, { chargeCd: 0.08 }],
-  ['ironBlood', 'Iron Blood', 'Grave Hunger heals 2% more of your health', 3, on('gravehunger', { heal: 0.02 })],
-  ['cruelWinter', 'Cruel Winter', 'Crits deal 20% more', 5, { critDamage: 0.2 }],
-  ['gatheringDread', 'Gathering Dread', '+10% Dread from fighting', 5, { rageGain: 0.1 }],
-  ['parrying', 'Deathly Guard', '+2% chance to dodge', 5, { dodge: 0.02 }],
-  ['frozenWake', 'Frozen Wake', 'Hoarblast and Grave Chill deal 10% more', 3, on(['hoarblast', 'gravechill'], { damage: 0.1 })],
-  ['foulEarth', 'Foul Earth', 'Defiled Ground and Plague Bolt deal 10% more', 3, on(['defiledground', 'plaguebolt'], { damage: 0.1 })],
-  ['unbowed', 'Unbowed', '+10 max health, +1% chance to dodge', 5, { hp: 10, dodge: 0.01 }],
-  ['masterOfArms', 'Bladewright', '+4% damage', 5, { damage: 0.04 }],
-  ['stitchedHide', 'Stitched Hide', 'Your thrall has 15% more health', 3, { petHp: 0.15 }],
-  ['graveRing', 'Open Graves', 'Grave Grip drags in everything near your target', 1, pull('gravegrip', RED)],
-  ['whiteout', 'Whiteout', 'Hoarblast holds one more charge', 1, on('hoarblast', { charges: 1 })],
-  ['outbreak', 'Outbreak', 'Blight Strike takes hold of everything near your target', 1, spread('blightstrike', VENOM)],
+  ['deepMarrow', 'Veteran of the Third War', '+8 max health', 5, { hp: 8 }],
+  ['bitterRime', 'Blood of the North', 'Frost Strike deals 10% more', 3, on('rimestrike', { damage: 0.1 })],
+  ['virulence', 'Virulence', 'Plague Strike deals 15% more', 3, on('blightstrike', { damage: 0.15 })],
+  ['redThirst', 'Improved Blood Presence', 'Heal 1 per hit', 5, { leech: 1 }],
+  ['keenEdge', 'Dark Conviction', '+2% chance to crit', 5, { crit: 0.02 }],
+  ['tightLeash', 'Night of the Dead', 'Your ghoul deals 10% more', 5, { pet: 0.1 }],
+  ['wideReach', 'Bloody Strikes', 'Heart Strike hits one more enemy', 3, { cleave: 1 }],
+  ['coldHaste', 'Icy Talons', '+4% attack speed', 5, { haste: 0.04 }],
+  ['longArm', 'Unholy Command', 'Death Grip and Obliterate ready 8% sooner', 5, { chargeCd: 0.08 }],
+  ['ironBlood', 'Improved Death Strike', 'Death Strike heals 2% more of your health', 3, on('gravehunger', { heal: 0.02 })],
+  ['cruelWinter', 'Guile of Gorefiend', 'Crits deal 20% more', 5, { critDamage: 0.2 }],
+  ['gatheringDread', 'Chill of the Grave', '+10% Runic Power from fighting', 5, { rageGain: 0.1 }],
+  ['parrying', 'Anticipation', '+2% chance to dodge', 5, { dodge: 0.02 }],
+  ['frozenWake', 'Glacier Rot', 'Howling Blast and Hungering Cold deal 10% more', 3, on(['hoarblast', 'gravechill'], { damage: 0.1 })],
+  ['foulEarth', 'Morbidity', 'Death and Decay and Death Coil deal 10% more', 3, on(['defiledground', 'plaguebolt'], { damage: 0.1 })],
+  ['unbowed', 'Toughness', '+10 max health, +1% chance to dodge', 5, { hp: 10, dodge: 0.01 }],
+  ['masterOfArms', 'Nerves of Cold Steel', '+4% damage', 5, { damage: 0.04 }],
+  ['stitchedHide', 'Ravenous Dead', 'Your ghoul has 15% more health', 3, { petHp: 0.15 }],
+  ['graveRing', 'Gorefiend\'s Grasp', 'Death Grip drags in everything near your target', 1, pull('gravegrip', RED)],
+  ['whiteout', 'Rime', 'Howling Blast holds one more charge', 1, on('hoarblast', { charges: 1 })],
+  ['outbreak', 'Outbreak', 'Plague Strike takes hold of everything near your target', 1, spread('blightstrike', VENOM)],
 ]);
 
 export const CLASS_TALENTS: Record<ClassId, Talent[]> = { knight: TALENTS, archer: ARCHER_TALENTS, mage: MAGE_TALENTS, rogue: ROGUE_TALENTS, priest: PRIEST_TALENTS, warlock: WARLOCK_TALENTS, paladin: PALADIN_TALENTS, shaman: SHAMAN_TALENTS, druid: DRUID_TALENTS, dreadknight: DREADKNIGHT_TALENTS };

@@ -1,4 +1,4 @@
-@ragefire|Ragefire Cavern|Orgrimmar Depths|peaks||RagefireChasm|WoW's Ragefire Chasm
+@ragefire|Ragefire Chasm|Orgrimmar|peaks||RagefireChasm|WoW's Ragefire Chasm
 camp 64,7
 c 4 70,7 78,7
 o 84,9,8,7 trogg|The Cavern Mouth|dg_rfc_gate
@@ -26,7 +26,7 @@ l 87,46,1.6,8
 l 22,80,1.8,4
 l 36,78,4,3
 boss 34,54
-@wailingcaverns|The Wailing Caves|Disciples' Rest|swamp||WailingCaverns|WoW's Wailing Caverns
+@wailingcaverns|Wailing Caverns|Disciples' Rest|swamp||WailingCaverns|WoW's Wailing Caverns
 camp 30,70
 c 4 34,63 43,57
 o 40,51,8,4 raptor|The Weeping Tunnel
@@ -63,15 +63,15 @@ w 31,41,5,2
 w 58,65,2,6
 w 90,63,3,2
 boss 15,55
-@deadmines|The Dead Mines|Moonbrooke Cellar|cave||TheDeadmines|WoW's Deadmines
+@deadmines|The Deadmines|Moonbrook|cave||TheDeadmines|WoW's Deadmines
 camp 24,14
 c 4 18,18 9,20
 c 4 8,20 8,26
-o 8,29,7,5 woodbandit|The Redmask Hideout|dg_dm_hideout
+o 8,29,7,5 woodbandit|The Defias Hideout|dg_dm_hideout
 c 4 8,33 10,37
 o 15,39,7,4 woodbandit|Miners' Rest|dg_dm_camp
 c 4 12,42 13,49 18,52
-o 22,54,7,6 woodbandit|Rhakzor's Chamber|dg_dm_dig
+o 22,54,7,6 woodbandit|Rhahk'Zor's Chamber|dg_dm_dig
 c 4 28,53 34,51 38,46
 c 4 34,53 35,58 30,64
 o 31,60,5,4 goblin|The Mast Room Way
@@ -90,7 +90,7 @@ c 6 72,30 80,30
 w 77,21,8,2.5
 w 72,40,2.5,2
 boss 88,40
-@shadowfang|Shadefang Keep|Pyrewood Gate|crypt|keep|ShadowfangKeep|WoW's Shadowfang Keep
+@shadowfang|Shadowfang Keep|Pyrewood Village|crypt|keep|ShadowfangKeep|WoW's Shadowfang Keep
 camp 88,55
 c 4 82,56 74,56
 r 66,64,8,6 worgen|The Kennels|dg_sfk_kennels
@@ -117,7 +117,7 @@ r 46,22,8,8 voidwalker|The Laboratory|dg_sfk_lab
 c 4 54,20 60,18
 r 67,18,8,9 worgencaster|Arugal's Chamber|dg_sfk_arugal
 boss 69,14
-@blackfathom|Blackfathom Depths|Zoram Shelter|cove|sunk|BlackfathomDeeps|WoW's Blackfathom Deeps
+@blackfathom|Blackfathom Deeps|The Zoram Strand|cove|sunk|BlackfathomDeeps|WoW's Blackfathom Deeps
 camp 20,10
 c 4 27,11 36,11 41,18
 o 41,28,8,7 murloc|The Drowned Stair|dg_bfd_stair
@@ -146,7 +146,7 @@ w 41,30,4,2
 w 25,61,3,1.5
 w 90,84,4,4
 boss 95,84
-@stockade|The Stockades|The Mage Ward|crypt|gaol|TheStockade|WoW's Stockade
+@stockade|The Stockade|The Mage Ward|crypt|gaol|TheStockade|WoW's Stockade
 camp 50,82
 c 5 50,72 50,64
 o 50,63,8,5 woodbandit|The Guard Hall|dg_stk_guards
@@ -159,13 +159,13 @@ r 50,31,6,5 banditmage|The Warden's Row|dg_stk_warden
 r 31,31,5,6 woodbandit|The West Cells
 r 31,48,5,6 banditmage|The Hanging Cells|dg_stk_gallows
 c 4 31,36 31,43
-r 69,31,5,6 footpad|The Redmask Cells
+r 69,31,5,6 footpad|The Defias Cells
 r 69,48,5,6 woodbandit|The East Cells
 c 4 69,36 69,43
 o 15,42,9,9 footpad|Bazil Thredd's Ring|dg_stk_thredd
 o 85,43,9,9 ironguard|Kam Deepfury's Ring|dg_stk_deepfury
 boss 12,38
-@gnomeregan|Gnomeragan|The Lift Hall|crypt|tinker|Gnomeregan|WoW's Gnomeregan
+@gnomeregan|Gnomeregan|The Lift Hall|crypt|tinker|Gnomeregan|WoW's Gnomeregan
 camp 66,14
 c 4 74,13 81,14 82,22 77,28
 o 71,33,9,8 trogg|The Hall of Gears|dg_gno_gears
@@ -186,7 +186,7 @@ o 24,66,6,5 gnometank|Crowd Pummeller's Way|dg_gno_pummeller
 o 10,40,10,9 sparkwright|Thermaplugg's Platform|dg_gno_thermaplugg
 w 32,45,4,4
 boss 8,38
-@razorfenkraul|Razorfen Krall|Thornside Camp|barrens||RazorfenKraul|WoW's Razorfen Kraul
+@razorfenkraul|Razorfen Kraul|Thornside Camp|barrens||RazorfenKraul|WoW's Razorfen Kraul
 camp 82,74
 c 4 76,71 68,69 64,64
 o 62,59,8,5 quilboar|The Bramble Gate|dg_rfk_gate
@@ -218,7 +218,7 @@ c 4 10,48 6,55 10,61
 o 12,61,5,4 -|The Sealed Way
 c 4 12,37 11,34
 boss 40,33
-@scarletgraveyard|Scarlet Abbey Graveyard|The Whispering Gate|haunted||SMGraveyard|WoW's Scarlet Monastery: Graveyard
+@scarletgraveyard|Scarlet Monastery Graveyard|The Whispering Gate|haunted||SMGraveyard|WoW's Scarlet Monastery: Graveyard
 camp 93,80
 c 5 92,71 84,64
 r 83,57,5,8 crusader|The Pilgrims' Corridor
@@ -234,9 +234,9 @@ r 32,34,3,3 -|Azshir's Grave
 r 24,52,5,5 minion|The Fallen Champion's Rest|dg_smg_champion
 r 18,35,6,6 banshee|Ironspine's Row
 c 5 10,43 7,43
-o 8,43,6,8 banshee|The Honour's Tomb|dg_smg_mausoleum
+o 8,43,6,8 banshee|The Honor's Tomb|dg_smg_mausoleum
 boss 7,43
-@scarletlibrary|Scarlet Abbey Library|The Huntsman's Door|crypt|scarlet|SMLibrary|WoW's Scarlet Monastery: Library
+@scarletlibrary|Scarlet Monastery Library|The Huntsman's Door|crypt|scarlet|SMLibrary|WoW's Scarlet Monastery: Library
 camp 13,8
 c 5 13,15 13,20
 r 13,35,5,17 crusader|The Huntsman's Cloister
@@ -257,7 +257,7 @@ r 88,53,7,6 crusader|The Scriptorium
 c 5 88,59 88,62
 o 88,68,9,8 inquisitor|Doan's Study|dg_sml_doan
 boss 88,70
-@scarletarmoury|Scarlet Abbey Armoury|The Drill Door|crypt|scarlet|SMArmory|WoW's Scarlet Monastery: Armory
+@scarletarmoury|Scarlet Monastery Armory|The Drill Door|crypt|scarlet|SMArmory|WoW's Scarlet Monastery: Armory
 camp 18,90
 c 5 25,89 38,89
 r 36,89,6,4 crusader|The Drill Passage
@@ -274,7 +274,7 @@ r 49,21,9,6 crusader|The Hall of Champions|dg_sma_champions
 c 5 57,18 59,14
 o 59,8,9,7 inquisitor|Herod's Ring|dg_sma_herod
 boss 59,6
-@scarletcathedral|Scarlet Abbey Cathedral|The Pilgrims' Door|crypt|scarlet|SMCathedral|WoW's Scarlet Monastery: Cathedral
+@scarletcathedral|Scarlet Monastery Cathedral|The Pilgrims' Door|crypt|scarlet|SMCathedral|WoW's Scarlet Monastery: Cathedral
 camp 84,88
 c 5 76,90 68,90
 r 57,89,14,5 crusader|The Lower Cloister
@@ -299,7 +299,7 @@ r 50,18,9,6 inquisitor|The High Altar|dg_smc_altar
 w 50,54,4,5
 w 50,72,3,6
 boss 50,15
-@razorfendowns|Razorfen Barrow|The Barrow Gate|plague||RazorfenDowns|WoW's Razorfen Downs
+@razorfendowns|Razorfen Downs|The Barrow Gate|plague||RazorfenDowns|WoW's Razorfen Downs
 camp 10,10
 c 4 10,17 10,22
 o 11,27,7,6 quilboar|The Caller's Chamber|dg_rfd_gate
@@ -310,7 +310,7 @@ o 37,25,7,6 skelmage|Mordresh's Pit|dg_rfd_mordresh
 c 4 38,31 42,36
 o 41,37,6,4 quilboar|The Bonewind Way
 c 4 46,35 48,34
-o 53,36,7,7 ghoul|Tuten'kah's Gong|dg_rfd_gong
+o 53,36,7,7 ghoul|Tuten'kash's Gong|dg_rfd_gong
 c 5 58,41 64,44 68,41
 o 77,26,10,9 zombie|Plaguemaw's Hall|dg_rfd_plague
 c 5 70,36 72,33
@@ -326,7 +326,7 @@ c 4 14,59 18,59
 o 38,72,7,6 cryptfiend|Glutton's Larder
 o 24,70,6,6 skelmage|Amnennar's Approach|dg_rfd_lich
 boss 31,59
-@uldaman|Uldamon|The Dig Site|cave|~titan|Uldaman|WoW's Uldaman
+@uldaman|Uldaman|The Dig Site|cave|~titan|Uldaman|WoW's Uldaman
 camp 90,86
 c 4 90,78 90,73 84,73
 r 82,73,5,5 ironguard|The Hall of the Keepers|dg_uld_keepers
@@ -365,11 +365,11 @@ r 17,23,6,5 ironguard|Grimlok's Hold
 c 5 44,30 50,29
 o 52,28,7,5 wargolem|The Khaz'gor Walk
 c 4 50,24 48,21
-o 46,13,8,8 earthen|The Chamber of Khazmul|dg_uld_altar
+o 46,13,8,8 earthen|The Chamber of Khaz'mul|dg_uld_altar
 r 38,6,6,5 wargolem|The Discs' Vault|dg_uld_discs
 c 4 42,8 44,10
 boss 46,12
-@zulfarak|Zul'Farrag|Sandsorrow Rest|desert||ZulFarrak|WoW's Zul'Farrak
+@zulfarak|Zul'Farrak|Sandsorrow Watch|desert||ZulFarrak|WoW's Zul'Farrak
 camp 78,92
 c 5 78,86 79,72
 o 80,64,7,7 sandtroll|The Sand Gate|dg_zf_gate
@@ -399,14 +399,14 @@ c 5 70,59 76,62
 c 5 47,37 46,40
 w 45,24,4,3
 boss 36,47
-@maraudon|Maraudan|The Purple Crystal|crater||Maraudon|WoW's Maraudon
+@maraudon|Maraudon|The Purple Crystal|crater||Maraudon|WoW's Maraudon
 camp 84,8
 c 4 77,8 72,9
 o 67,14,8,8 satyr|The Orange Crystal Way|dg_mar_way_orange
 c 4 60,12 58,10
 o 57,6,6,5 centaur|Khan Kolk's Rest|dg_mar_khan
 c 4 55,12 50,16 46,16
-o 43,18,6,4 lasher|The Noxxious Bough
+o 43,18,6,4 lasher|The Noxious Bough
 c 4 54,16 54,22
 o 52,26,11,6 ooze|Noxxion's Hollow|dg_mar_noxxion
 c 4 62,18 66,22
@@ -435,7 +435,7 @@ w 38,54,5,4
 w 55,84,6,2
 w 54,70,4,2
 boss 35,83
-@sunkentemple|The Sunken Temple|The Broken Stair|crypt|temple|TheSunkenTemple|WoW's Sunken Temple
+@sunkentemple|The Temple of Atal'Hakkar|The Broken Stair|crypt|temple|TheSunkenTemple|WoW's Sunken Temple
 camp 22,8
 c 5 30,8 50,8
 r 61,8,11,6 troll|The Hall of Masks|dg_st_masks
@@ -464,7 +464,7 @@ o 16,43,6,5 ooze|The Sludge Well|dg_st_sludge
 c 4 18,47 21,52
 w 22,68,8,7
 boss 82,58
-@blackrockdepths|Blackrock Deeps|The Molten Span|crypt|blackrock|BlackrockDepths|WoW's Blackrock Depths
+@blackrockdepths|Blackrock Depths|The Molten Span|crypt|blackrock|BlackrockDepths|WoW's Blackrock Depths
 camp 10,82
 c 5 18,80 25,79
 c 5 25,79 25,70
@@ -506,12 +506,12 @@ l 47,58,4,1.6
 l 53,40,1.6,3
 l 60,29,3,2
 boss 88,10
-@lowerblackrock|Lower Blackrock Spires|The Mountain Door|crypt|blackrock|BlackrockSpireLower|WoW's Lower Blackrock Spire
+@lowerblackrock|Lower Blackrock Spire|The Mountain Door|crypt|blackrock|BlackrockSpireLower|WoW's Lower Blackrock Spire
 camp 8,3
 c 5 10,8 14,12
 r 22,14,10,5 orc|The Hordemar Gate|dg_lbrs_gate
 c 5 32,14 36,14
-r 42,14,7,6 orc|The Tazz'Alaor Walk
+r 42,14,7,6 orc|Tazz'Alaor
 c 5 48,14 52,14
 r 60,16,9,7 scarab|Skitterweb Ledge|dg_lbrs_skitter
 r 17,23,5,5 ogre|The Lower Stores
@@ -528,7 +528,7 @@ r 85,48,10,9 spider|Mother Smolderweb's Nest|dg_lbrs_smolder
 r 80,30,4,4 -|The Side Cell|dg_lbrs_cell
 c 5 82,31 85,31
 c 5 85,57 85,62
-r 80,64,12,4 orc|The Armoury Way
+r 80,64,12,4 orc|The Armory Way
 c 5 70,64 66,66
 r 62,68,8,6 worg|Halycon's Kennels|dg_lbrs_kennels
 c 5 62,73 62,78
@@ -549,7 +549,7 @@ c 5 12,82 12,83
 l 38,24,6,2.5
 l 58,24,5,1.5
 boss 88,90
-@upperblackrock|Upper Blackrock Spires|The Seal Door|crypt|blackrock|BlackrockSpireUpper|WoW's Upper Blackrock Spire
+@upperblackrock|Upper Blackrock Spire|The Seal Door|crypt|blackrock|BlackrockSpireUpper|WoW's Upper Blackrock Spire
 camp 6,46
 c 5 8,38 12,34
 r 24,33,13,5 orc|The Hall of Binding|dg_ubrs_binding
@@ -583,7 +583,7 @@ c 5 34,84 26,82
 r 18,82,8,8 blackflamecaller|General's Reach|dg_ubrs_general
 l 80,53,3,2
 boss 46,86
-@diremauleast|Dire Mawl East|The Broken Commons|forest|~elven|DireMaulEast|WoW's Dire Maul East
+@diremauleast|Dire Maul East|The Broken Commons|forest|~elven|DireMaulEast|WoW's Dire Maul East
 camp 6,66
 c 5 10,58 14,56
 r 23,60,11,19 treant|The Warpwood Quarter|dg_dme_ironbark
@@ -605,7 +605,7 @@ c 5 80,54 86,58
 o 89,63,8,7 treantcaster|Alzzin's Glade|dg_dme_alzzin
 c 5 60,36 66,44 68,49
 boss 91,65
-@diremaulwest|Dire Mawl West|The Capital Gardens|moonwood|~elven|DireMaulWest|WoW's Dire Maul West
+@diremaulwest|Dire Maul West|The Capital Gardens|moonwood|~elven|DireMaulWest|WoW's Dire Maul West
 camp 98,30
 c 5 95,36 91,42
 r 82,49,10,14 nightelf|The Court of the Highborne|dg_dmw_court
@@ -618,12 +618,12 @@ r 52,29,11,5 nightelfdruid|The Athenaeum of Eldre'Thalas|dg_dmw_athenaeum
 c 5 42,33 40,37
 c 5 47,53 42,54
 o 21,54,18,17 arcaneelemental|The Prison of Immol'thor|dg_dmw_prison
-o 32,42,7,6 minion|The North Pylon|dg_dmw_pylon
+o 32,42,7,6 minion|The Northern Pylon|dg_dmw_pylon
 o 32,67,7,6 zombie|The South Pylon|dg_dmw_pylon_b
 o 12,42,6,6 treant|Tendris's Bough|dg_dmw_tendris
-o 12,66,6,6 nightelf|The West Pylon|dg_dmw_pylon_c
+o 12,66,6,6 nightelf|The Western Pylon|dg_dmw_pylon_c
 boss 18,54
-@diremaulnorth|Dire Mawl North|The Gordunni Steps|hinterlands|~elven|DireMaulNorth|WoW's Dire Maul North
+@diremaulnorth|Dire Maul North|The Gordunni Steps|hinterlands|~elven|DireMaulNorth|WoW's Dire Maul North
 camp 76,80
 c 5 74,73 74,68
 r 74,56,12,11 ogre|The Gordok Commons|dg_dmn_commons
@@ -640,7 +640,7 @@ r 28,28,6,8 hyena|The Hounds' Stair|dg_dmn_hounds
 c 5 28,22 28,20
 o 28,13,12,9 ogre|King Gordok's Seat|dg_dmn_gordok
 boss 28,10
-@scholomance|Scholomanse|Caer Darrowe|crypt|scourge|Scholomance|WoW's Scholomance
+@scholomance|Scholomance|Caer Darrow|crypt|scourge|Scholomance|WoW's Scholomance
 camp 30,3
 c 5 34,10 34,14
 r 28,21,10,6 necromancer|The Reliquary|dg_sch_reliquary
@@ -675,7 +675,7 @@ r 70,20,10,7 whelp|The Dragon Pens
 r 90,70,6,6 banshee|The Shadow Vault|dg_sch_vault
 c 5 84,70 85,70
 boss 78,72
-@stratholmeliving|Strathholme Living Side|The King's Gate|plague||Stratholme|WoW's Stratholme, the living side
+@stratholmeliving|Stratholme Main Gate|The King's Gate|plague||Stratholme|WoW's Stratholme, the living side
 camp 52,94
 c 6 52,88 52,84
 o 50,79,11,7 zombie|King's Square|dg_stl_square
@@ -701,7 +701,7 @@ o 16,92,8,6 inquisitor|Balnazzar's Chamber|dg_stl_balnazzar
 c 6 70,64 74,62
 o 78,61,7,7 abomination|The Elders' Square Gate|dg_stl_gate
 boss 15,93
-@stratholmedead|Strathholme Dead Side|The Service Gate|haunted||Stratholme|WoW's Stratholme, the undead side
+@stratholmedead|Stratholme Service Entrance|The Service Gate|haunted||Stratholme|WoW's Stratholme, the undead side
 camp 78,76
 c 6 78,70 78,67
 o 77,60,9,7 ghoul|Elders' Square|dg_std_elders

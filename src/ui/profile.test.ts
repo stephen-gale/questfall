@@ -69,7 +69,7 @@ describe('transmog', () => {
     const green = (kind: Item['kind'], share: number): Item => ({ id: 1, kind, name: `Umbral ${kind} of the Owl`, level: 35, material: 'cloth', armour: Math.round(share * 8 * levelScale(35) * 0.6), suffixes: ['of the Owl'], stats: { int: 9, spi: 9 } });
     const worn = { head: green('head', 0.6), shoulders: green('shoulders', 0.6), chest: green('chest', 1), hands: green('hands', 0.5), legs: green('legs', 0.8), feet: green('feet', 0.5) };
     const p = parseProfile(JSON.stringify({ ...old, level: 35, worn })), sum = (w: object, of: (i: Item) => number) => Object.values(w).reduce((t, i) => t + of(i as Item), 0);
-    expect(p.worn.wrists!.name).toBe('Shadoweave Cuffs of the Owl'); expect(p.worn.waist!.name).toBe('Shadoweave Belt of the Owl'); expect(p.worn.waist!.id).not.toBe(p.worn.wrists!.id);
+    expect(p.worn.wrists!.name).toBe('Windchaser Cuffs of the Owl'); expect(p.worn.waist!.name).toBe('Windchaser Cinch of the Owl'); expect(p.worn.waist!.id).not.toBe(p.worn.wrists!.id);
     for (const of of [(i: Item) => i.armour!, (i: Item) => i.stats.int! + i.stats.spi!]) expect(Math.abs(sum(p.worn, of) / sum(worn, of) - 1)).toBeLessThan(0.04);
     expect(parseProfile(JSON.stringify(p)).worn).toEqual(p.worn); // (once only)
     expect(parseProfile(JSON.stringify({ cls: 'knight' })).worn.wrists).toBeUndefined();

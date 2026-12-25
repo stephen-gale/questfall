@@ -1,4 +1,4 @@
-# The Longshade Giraffe, the Barrens' giraffes, in the broad Vanilla WoW style, on the horse rig of Quaternius's Ultimate
+# The Barrens Giraffe, the Barrens' giraffes, in the broad Vanilla WoW style, on the horse rig of Quaternius's Ultimate
 # Animated Animals (KayKit has no quadruped), its neck bones drawn up to a giraffe's; the horse's clips kept. A smooth
 # metaball body: high shoulders and a back sloping to the rump, a neck as long as the legs, a small wedge of a head
 # with two black horns swept back like a gazelle's; cream, covered in orange-brown patches (a Voronoi's cells), white

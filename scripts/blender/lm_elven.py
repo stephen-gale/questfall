@@ -310,7 +310,7 @@ def diremaul():
     [k.bush(x, y, 0.65) for x, y in ((-3.6, -0.6), (3.6, -0.4), (-9.6, -0.4), (9.9, -0.2))]; return k
 
 def glaive():
-    """The Masters' Glaive: a giant's sword, its blade driven down through the bleached skull of an Old God's beast, only its hilt
+    """The Master's Glaive: a giant's sword, its blade driven down through the bleached skull of an Old God's beast, only its hilt
     standing: the long bowed guard, the lit blue panel in its orange frame, a second guard, the orange pommel. The beast's thick
     plated coils, mossed green along the back, loop out of the ground round it."""
     k = Elven('lm_masters_glaive', 61, OLDSTONE); H = Paint('#8d8474', top='#bdb29c', dark=0.55, blotch=0.4, var='#7c7262'); G = Paint('#3f5836', top='#5f7a48', dark=0.6, blotch=0.4); W = P('#7a684c', '#988460'); O = P('#a85a24', '#cc7a34'); BL = Paint('#5fd0e8', dark=1.0, glow=('#40a8d0', 0.3))

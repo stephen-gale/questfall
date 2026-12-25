@@ -1,205 +1,205 @@
-@borean|Boreal Tundra|Valiance Hold|barrens
-Coldara|icespire|22,34
-The Nexxus|nexus|28,28
-Warsong Fortress|warsonghold|42,54
-Amber Ledges|magetower|46,34
-Fizzcrank Airstrips|gnomewreck|57,20
-The Geyser Field|hotsprings|64,30
-Fizzcrank Pumping Stations|gnomedrill|64,23
-Garrosh's Landings|warcamp|33,51
-Riplash Strands|nagashrine|47,79
-Farshire Fields|farmstead|57,59
-Coldrock Quarries|digsite|44,65
-Magmoth Caves|yeticave|56,11
-Temple City of En'kilar|scourgespire|87,26
-Talramus|necropolis|69,14
-Taunka'lee Village|taunkacamp|77,37
-Death's Stands|plaguecamp|83,42
-Kaskela|tuskarrcamp|66,47
-Bor'gorok Outposts|watchpost|49.5,10
-The Mammoth Plain|beastbones|58,33
-Steeljaw's Caravans|caravan|50,24
+@borean|Borean Tundra|Valiance Keep|barrens
+Coldarra|icespire|22,34
+The Nexus|nexus|28,28
+Warsong Hold|warsonghold|42,54
+Amber Ledge|magetower|46,34
+Fizzcrank Airstrip|gnomewreck|57,20
+The Geyser Fields|hotsprings|64,30
+Fizzcrank Pumping Station|gnomedrill|64,23
+Garrosh's Landing|warcamp|33,51
+Riplash Strand|nagashrine|47,79
+Farshire|farmstead|57,59
+Coldrock Quarry|digsite|44,65
+Magmoth|yeticave|56,11
+Temple City of En'kilah|scourgespire|87,26
+Talramas|necropolis|69,14
+Taunka'le Village|taunkacamp|77,37
+Death's Stand|plaguecamp|83,42
+Kaskala|tuskarrcamp|66,47
+Bor'gorok Outpost|watchpost|49.5,10
+The Mammoth Plains|beastbones|58,33
+Steeljaw's Caravan|caravan|50,24
 D.E.H.T.A. Encampments|huntcamp|57,44
-@howlingfjord|Howling Fjords|Valguard|hinterlands
-Utgarde Hold|utgarde|57,45
-Westguarde Keep|seafort|30,43
-New Agamande|chapel|53,68
-Kamagwa|tuskarrcamp|26,59
-Fort Wildervarr|watchpost|61,16
-Vengeance Landings|boatlanding|78,29
-Skorne|vrykulred|45,32
-Gjalerbrun|barrow|36,11
-Camp Winterhoofs|taunkacamp|49,12
-Ember Clutches|eggclutch|40,51
-Halgrinde|vrykulred|50,54
-Nifflevarr|vrykulred|68,54
-Baelgun's Excavation Sites|digsite|72,71
-Steel Gates|tunnelgate|31,27
-Explorers' League Outposts|cabin|75,66
-Giants' Runs|colossi|70,27
-The Ancient Lifts|greatlift|40.5,60
-Baleheim Ruins|vrykulred|64,40
-Scalawag Points|piratelanding|35,79
-Vibrant Glades|moontree|54,18
-Apothecary Camps|witchhut|26,24
-Cauldros Isles|necropolis|59,79
-@dragonblight|Dragonsblight|Wintergard Keep|snow
-Wyrmrest Temples|wyrmrest|60,54
-Galakrond's Bones|dragon|56,35
-Agmar's Hammers|orchold|37,46
-Stars' Rests|moonwell|29,55
-New Hearthglenn|crusade|71,75
-Moa'ki Harbours|tuskarrcamp|48.5,74
-Venomspites|darkspire|77,62
-Naxxramus|naxxramas|87,47
-Icemist Hamlet|taunkacamp|25,41
-Azjol-Nerubb|spidernest|26,50
-Emerald Dragonshrines|greattree|63,72
-Ruby Dragonshrines|rubyshrine|48,49
-Obsidian Dragonshrines|ashpillar|39,31
-Bronze Dragonshrines|hourglass|72,39
-Azure Dragonshrines|azureshrine|55,66
-Angrathar the Wrath Gate|wrathgate|38,18
-The Crystal Vices|icespire|58,18
-The Carrion Field|bonepit|85,53
-The Forgotten Shores|wreck|82,68
-Moonrest Garden|starfallruins|21,60
-Light's Trusts|watchpost|84,27
-Indu'le Hamlet|sunken|40,63
-Lake Indu'lee|frozenlake|44,69
-Snowfall Glades|wolvarcamp|46,60
-@grizzly|Grizzled Hills|Amberpine Lodges|forest
-Drak'Tharon Hold|ziggurat|18,27
-Conquest Holds|warcamp|21,65
-Grizzlemaw Tree|grizzlemaw|50,44
-Thor Modann|dwarfgate|68,16
-Westfall Brigade Encampments|watchpost|59,28
-Camp Oneqwa|taunkacamp|65,47
-Dunn Argol|forge|77,60
-Voldrunes|vrykulred|29,76
-Venture Bays|boatlanding|15,80
-Granite Spring|hotsprings|16,48
-Silverbrooke|loglodge|27,34
-Blue Sky Logging Ground|loggingcamp|35,39
-Zeb'Halakk|trollruin|17,36
-Drakil'jin Ruin|greatruin|71,25
-Ursoc's Dens|wolfden|52,21
-Solstice Villages|loglodge|61,40
-Heart's Bloods Shrine|beastshrine|44,28
-Rage Fang Shrines|beastshrine|37,66
-Redwood Trading Posts|loglodge|55,46
-Ruuna's Camping Ground|caravan|44,48
-Boulder Hill|colossi|71,38
-@zuldrak|Zul'Drakk|The Argent Stands|snow
-Gundrakk|gundrak|81,18
-Voltaruss|necropolis|28,46
-Zeramass|necropolis|21,75
-Kolramass|necropolis|61,78
-Altar of Sseratuss|drakaltar|40,39
-Altar of Rhunock|drakaltar|53,37
-Altar of Mam'tothe|trollterrace|73,45
-Altar of Quetz'lunn|drakaltar|76,58
-Altar of Har'koah|drakaltar|64,69
-Zim'Torgah|trollruin|60,57
-The Amphitheatre of Anguishes|arena|48,57
-Ebon Watchpost|watchpost|14,73
-Light's Breaches|chapel|32,75
-Thrym's Ending|bonepit|17,57
-Zol'Maz Strongholds|orchold|66,36
-Drak'Sotra Field|farmstead|42,77
-Drak'Tharon Overlooks|overlook|27,83
-Heb'Valock|trollcamp|35,52
-@sholazar|Sholozar Basin|Nesingwary's Base Camp|jungle
-River's Hearts|waterfall|46,66
-The Glimmering Pillars|pillarglimmer|50,36
-The Suntouched Pillars|pillarsun|33,50
-The Mosslight Pillars|pillarmoss|36,73
-The Skyreach Pillars|pillarsky|53,79
-The Lifeblood Pillars|lifeblood|66,60
-The Avalanches|frozenlake|73,36
-Rainspeaker Canopies|gorlochut|54,56
-Frenzyheart Hills|wolvarcamp|56,69
-Kartak's Holds|vrykulred|24,81
-The Savage Thickets|raptornest|47,25
-The Makers' Perches|makerhall|29,39
-The Makers' Overlooks|makerhall|80,55
-Mistwhisper Refuges|gorlochut|44,37
-Sparktouched Havens|gorlochut|32,75
-The Sapphire Hives|hive|59,79
-Death's Hands|plaguecamp|66,46
-The Lost Land|bonepit|66,42
-The Stormwright's Shelves|elfpool|26,33
-Wildgrowth Mangals|mangrove|42,56
-Swindlegrin's Digs|digsite|35,47
-Dorian's Outposts|huntcamp|42,28
-Hardknuckle Clearings|beastbones|65,74
-@stormpeaks|The Stormy Peaks|K-3|snow
-Ulduarr|ulduar|44,16
-Temple of Storm|titantemple|34,58
-Brunnhildarr Village|vrykulblue|48,69
-Dunn Niffelem|niffelem|64,60
-Frosthild|tunnelgate|29,74
-Terrace of the Maker|makerhall|53,43
-Grom'arsh Crash Sites|zeppelin|37,50
-Camp Tunka'loh|taunkacamp|67,50
-Valkyrions|vrykulblue|25,60
-Bouldercrag's Refuges|makerhall|31,38
-Nidavelirr|forge|26,48
-Snowdrift Plain|frozenlake|30,43
-Engine of the Maker|makerengine|42,57
-Temple of Wisdoms|titantemple|64,43
-Temple of Winters|titantemple|52,57
-Garm's Banes|gnomewreck|50,81
-Crystalweb Caverns|spidernest|43,76
-Sifreldarr Village|vrykulblue|41,72
-Thunderfalls|icebattle|72,49
-Frostfield Lakes|elfpool|70,60
-Sparksocket Minefields|slagpit|37,83
-The Inventor's Libraries|makerhall|38,43
-@icecrown|Icecrowne|The Argent Vanguards|snow
-Icecrown Citadels|icecrown|54,86
-Argent Tournament Ground|arena|73,21
-The Shadow Vaults|shadowhold|44,20
-Aldur'tharr: The Desolation Gate|scourgewall|54,35
-Corp'retharr: The Horror Gate|scourgewall|49,72
-Mord'retharr: The Death Gate|scourgewall|68,60
-Ymirheims|vrykulred|56,56
-Jotunheims|vrykulred|28,40
-Onslaught Harbours|crusade|9,41
-The Fleshwork|slagpit|33,66
-Sindragosa's Falls|dragon|73,40
-Valhalaz|vrykulblue|36,24
-The Bombardments|infernalcrater|64,45
-Scourgeholmes|necropolis|79,62
-Crusaders' Pinnacles|watchpost|79,72
-The Valley of Echo|bonepit|82,79
-Weeping Quarries|digsite|38,38
-The Broken Fronts|longwall|68,66
-Death's Rises|cursedtower|19,49
-The Conflagrations|cauldron|42,54
-@crystalsong|Crystalsong Wood|Dalaraan|moonwood
-The Violet Stands|violetdome|14.5,44
-Forlorn Wood|ruins|46,42
-The Unbound Thickets|crystaltree|66,61
-Windrunner's Overlooks|quelspire|75,79
-Sunreaver's Commands|quelspire|77,50
-The Great Trees|greattree|13,34
-The Decrepit Flows|frozenlake|15,21
-The Azure Fronts|crystaltree|24,59
-The Twilight Rivulets|waterfall|49,52
+@howlingfjord|Howling Fjord|Valgarde|hinterlands
+Utgarde Keep|utgarde|57,45
+Westguard Keep|seafort|30,43
+New Agamand|chapel|53,68
+Kamagua|tuskarrcamp|26,59
+Fort Wildervar|watchpost|61,16
+Vengeance Landing|boatlanding|78,29
+Skorn|vrykulred|45,32
+Gjalerbron|barrow|36,11
+Camp Winterhoof|taunkacamp|49,12
+Ember Clutch|eggclutch|40,51
+Halgrind|vrykulred|50,54
+Nifflevar|vrykulred|68,54
+Baelgun's Excavation Site|digsite|72,71
+Steel Gate|tunnelgate|31,27
+Explorers' League Outpost|cabin|75,66
+Giants' Run|colossi|70,27
+The Ancient Lift|greatlift|40.5,60
+Baleheim|vrykulred|64,40
+Scalawag Point|piratelanding|35,79
+Vibrant Glade|moontree|54,18
+Apothecary Camp|witchhut|26,24
+Cauldros Isle|necropolis|59,79
+@dragonblight|Dragonblight|Wintergarde Keep|snow
+Wyrmrest Temple|wyrmrest|60,54
+Galakrond's Rest|dragon|56,35
+Agmar's Hammer|orchold|37,46
+Stars' Rest|moonwell|29,55
+New Hearthglen|crusade|71,75
+Moa'ki Harbor|tuskarrcamp|48.5,74
+Venomspite|darkspire|77,62
+Naxxramas|naxxramas|87,47
+Icemist Village|taunkacamp|25,41
+Azjol-Nerub|spidernest|26,50
+Emerald Dragonshrine|greattree|63,72
+Ruby Dragonshrine|rubyshrine|48,49
+Obsidian Dragonshrine|ashpillar|39,31
+Bronze Dragonshrine|hourglass|72,39
+Azure Dragonshrine|azureshrine|55,66
+Angrathar the Wrathgate|wrathgate|38,18
+The Crystal Vice|icespire|58,18
+The Carrion Fields|bonepit|85,53
+The Forgotten Shore|wreck|82,68
+Moonrest Gardens|starfallruins|21,60
+Light's Trust|watchpost|84,27
+Indu'le Village|sunken|40,63
+Lake Indu'le|frozenlake|44,69
+Snowfall Glade|wolvarcamp|46,60
+@grizzly|Grizzly Hills|Amberpine Lodge|forest
+Drak'Tharon Keep|ziggurat|18,27
+Conquest Hold|warcamp|21,65
+Grizzlemaw|grizzlemaw|50,44
+Thor Modan|dwarfgate|68,16
+Westfall Brigade Encampment|watchpost|59,28
+Camp Oneqwah|taunkacamp|65,47
+Dun Argol|forge|77,60
+Voldrune|vrykulred|29,76
+Venture Bay|boatlanding|15,80
+Granite Springs|hotsprings|16,48
+Silverbrook|loglodge|27,34
+Blue Sky Logging Grounds|loggingcamp|35,39
+Zeb'Halak|trollruin|17,36
+Drakil'jin Ruins|greatruin|71,25
+Ursoc's Den|wolfden|52,21
+Solstice Village|loglodge|61,40
+Heart's Blood Shrine|beastshrine|44,28
+Rage Fang Shrine|beastshrine|37,66
+Redwood Trading Post|loglodge|55,46
+Ruuna's Camp|caravan|44,48
+Boulder Hills|colossi|71,38
+@zuldrak|Zul'Drak|The Argent Stand|snow
+Gundrak|gundrak|81,18
+Voltarus|necropolis|28,46
+Zeramas|necropolis|21,75
+Kolramas|necropolis|61,78
+Altar of Sseratus|drakaltar|40,39
+Altar of Rhunok|drakaltar|53,37
+Altar of Mam'toth|trollterrace|73,45
+Altar of Quetz'lun|drakaltar|76,58
+Altar of Har'koa|drakaltar|64,69
+Zim'Torga|trollruin|60,57
+Amphitheater of Anguish|arena|48,57
+Ebon Watch|watchpost|14,73
+Light's Breach|chapel|32,75
+Thrym's End|bonepit|17,57
+Zol'Maz Stronghold|orchold|66,36
+Drak'Sotra Fields|farmstead|42,77
+Drak'Tharon Overlook|overlook|27,83
+Heb'Valok|trollcamp|35,52
+@sholazar|Sholazar Basin|Nesingwary Base Camp|jungle
+River's Heart|waterfall|46,66
+The Glimmering Pillar|pillarglimmer|50,36
+The Suntouched Pillar|pillarsun|33,50
+The Mosslight Pillar|pillarmoss|36,73
+The Skyreach Pillar|pillarsky|53,79
+The Lifeblood Pillar|lifeblood|66,60
+The Avalanche|frozenlake|73,36
+Rainspeaker Canopy|gorlochut|54,56
+Frenzyheart Hill|wolvarcamp|56,69
+Kartak's Hold|vrykulred|24,81
+The Savage Thicket|raptornest|47,25
+The Makers' Perch|makerhall|29,39
+The Makers' Overlook|makerhall|80,55
+Mistwhisper Refuge|gorlochut|44,37
+Sparktouched Haven|gorlochut|32,75
+The Sapphire Hive|hive|59,79
+Death's Hand Encampment|plaguecamp|66,46
+The Lost Lands|bonepit|66,42
+The Stormwright's Shelf|elfpool|26,33
+Wildgrowth Mangal|mangrove|42,56
+Swindlegrin's Dig|digsite|35,47
+Dorian's Outpost|huntcamp|42,28
+Hardknuckle Clearing|beastbones|65,74
+@stormpeaks|The Storm Peaks|K-3|snow
+Ulduar|ulduar|44,16
+Temple of Storms|titantemple|34,58
+Brunnhildar Village|vrykulblue|48,69
+Dun Niffelem|niffelem|64,60
+Frosthold|tunnelgate|29,74
+Terrace of the Makers|makerhall|53,43
+Grom'arsh Crash-Site|zeppelin|37,50
+Camp Tunka'lo|taunkacamp|67,50
+Valkyrion|vrykulblue|25,60
+Bouldercrag's Refuge|makerhall|31,38
+Nidavelir|forge|26,48
+Snowdrift Plains|frozenlake|30,43
+Engine of the Makers|makerengine|42,57
+Temple of Wisdom|titantemple|64,43
+Temple of Winter|titantemple|52,57
+Garm's Bane|gnomewreck|50,81
+Crystalweb Cavern|spidernest|43,76
+Sifreldar Village|vrykulblue|41,72
+Thunderfall|icebattle|72,49
+Frostfield Lake|elfpool|70,60
+Sparksocket Minefield|slagpit|37,83
+The Inventor's Library|makerhall|38,43
+@icecrown|Icecrown|The Argent Vanguard|snow
+Icecrown Citadel|icecrown|54,86
+Argent Tournament Grounds|arena|73,21
+The Shadow Vault|shadowhold|44,20
+Aldur'thar: The Desolation Gate|scourgewall|54,35
+Corp'rethar: The Horror Gate|scourgewall|49,72
+Mord'rethar: The Death Gate|scourgewall|68,60
+Ymirheim|vrykulred|56,56
+Jotunheim|vrykulred|28,40
+Onslaught Harbor|crusade|9,41
+The Fleshwerks|slagpit|33,66
+Sindragosa's Fall|dragon|73,40
+Valhalas|vrykulblue|36,24
+The Bombardment|infernalcrater|64,45
+Scourgeholme|necropolis|79,62
+Crusaders' Pinnacle|watchpost|79,72
+Valley of Echoes|bonepit|82,79
+The Weeping Quarry|digsite|38,38
+The Broken Front|longwall|68,66
+Death's Rise|cursedtower|19,49
+The Conflagration|cauldron|42,54
+@crystalsong|Crystalsong Forest|Dalaran|moonwood
+The Violet Stand|violetdome|14.5,44
+Forlorn Woods|ruins|46,42
+The Unbound Thicket|crystaltree|66,61
+Windrunner's Overlook|quelspire|75,79
+Sunreaver's Command|quelspire|77,50
+The Great Tree|greattree|13,34
+The Decrepit Flow|frozenlake|15,21
+The Azure Front|crystaltree|24,59
+The Twilight Rivulet|waterfall|49,52
 Ruins of Shandaral|starfallruins|73,65
 The Unbound Glade|corruptwell|85,66
-@wintergrasp|Winter's Grasp|Valiance Camp|snow
-Wintergrasp Citadel|makerhall|50,16
-The Sunken Rings|siegeshop|65,40
-The Broken Temples|titantemple|50,51
-The Cauldron of Flame|fireplume|82,71
-Westpark Workshops|siegeshop|28,60
-Eastpark Workshops|siegeshop|75,56
-Shadowsight Towers|wgtower|40,69
-Winter's Edge Towers|wgtower|58,64
-Flamewatch Towers|wgtower|66,56
-The Forest of Shadow|shrooms|24,66
-Horde Landings|warsonghold|22,45
+@wintergrasp|Wintergrasp|Valiance Landing Camp|snow
+Wintergrasp Fortress|makerhall|50,16
+The Sunken Ring|siegeshop|65,40
+The Broken Temple|titantemple|50,51
+The Cauldron of Flames|fireplume|82,71
+Westpark Workshop|siegeshop|28,60
+Eastpark Workshop|siegeshop|75,56
+Shadowsight Tower|wgtower|40,69
+Winter's Edge Tower|wgtower|58,64
+Flamewatch Tower|wgtower|66,56
+The Forest of Shadows|shrooms|24,66
+Warsong Camp|warsonghold|22,45
 The Steppe of Life|moonwell|74,42
-Glacial Fall|frozenlake|30,27
+Glacial Falls|frozenlake|30,27

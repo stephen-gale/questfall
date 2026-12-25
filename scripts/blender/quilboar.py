@@ -1,4 +1,4 @@
-# Builds the Quillback Tusker (models/quilboar source GLB), the quilboar warrior, in Blender, headless, from KayKit's
+# Builds the Razormane Quilboar (models/quilboar source GLB), the quilboar warrior, in Blender, headless, from KayKit's
 # Barbarian: his rig, body, arms and legs, and every one of the Adventurers' animations, kept; his head, bear hat,
 # cape, shield, mug and axes set aside. New low-poly parts, weighted to the same bones: a boar's head of its own (a
 # long, flat-ended snout, small eyes under a heavy brow, pointed ears out to the sides and two ivory tusks curving up

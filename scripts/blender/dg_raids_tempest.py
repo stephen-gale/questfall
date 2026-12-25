@@ -6,7 +6,7 @@ from dungeonkit import *
 from dg_halls import reg, F
 from dg_outland import ring, around, at, horn, star, pine, house, coral, GRY, GRYD, TURF, PINE, BARK, STEM, AQUA
 
-# ==== Serpentshrine Caverns ====
+# ==== Serpentshrine Cavern ====
 SG = P('#2c4840', top='#56806c', blotch=0.4, var='#2a3a4a', freq=0.7); SGD = P('#182c2a', top='#34524a', blotch=0.35); BRZ = P('#6a4620', top='#c08c44', up=0.4, var='#3a6a5a', freq=1.2); VERD = P('#2a6a58', top='#58a888', up=0.35, blotch=0.35); GG = G('#60ff90', 0.6, '#28a050'); GW = G('#48d8b8', 0.5); CAPT = P('#5c2a5e', top='#a058a0', smooth=True, soft=True); CAPN = P('#8a4a24', top='#d88a48', smooth=True, soft=True); SPT = G('#b0ffb0', 0.5); NET = P('#6a6248', dark=0.8, soft=True)
 def cobra(k, x, y, h, p=BRZ, rot=0, eye=GG):   # a serpent reared, hood spread
     m = k.mark(); k.tube([(0, 0.7, 0), (0, 0.4, h * 0.3), (0, 0.5, h * 0.62), (0, 0.0, h * 0.84), (0, -0.5, h * 0.86)], [h * 0.12, h * 0.1, h * 0.085, h * 0.08, h * 0.05], p, n=8); k.ball(h * 0.19, (0, 0.34, h * 0.68), scale=(1.5, 0.35, 1.5), paint=p, sub=2); k.ball(h * 0.11, (0, -0.32, h * 0.87), scale=(1.0, 1.7, 0.75), paint=p, sub=2); [k.ball(h * 0.026, (s * h * 0.075, -0.3 - h * 0.1, h * 0.91), paint=eye) for s in (-1, 1)]; [horn(k, [(s * h * 0.04, -0.3 - h * 0.15, h * 0.85), (s * h * 0.04, -0.3 - h * 0.16, h * 0.76)], h * 0.018, BONE, 4) for s in (-1, 1)]; k.group(m, (x, y, 0), (0, 0, rot))
@@ -62,7 +62,7 @@ def ssc_dais(k):   # Vashj's: a stepped round of green marble on gold, four shie
     for x, y, d in around(4, 5.6, 0.785): k.cyl(0.75, 0.55, 0.6, (x, y, 0), n=8, paint=BRZ); [horn(k, [(x + math.cos(a) * 0.5, y + math.sin(a) * 0.5, 0.5), (x + math.cos(a) * 0.75, y + math.sin(a) * 0.75, 1.5), (x + math.cos(a) * 0.3, y + math.sin(a) * 0.3, 2.6)], 0.14, BRZ, 5) for a in (0.4, 2.5, 4.6)]; k.ball(0.42, (x, y, 1.7), paint=GG, sub=2); k.tube([(x, y, 1.7), (x * 0.5, y * 0.5, 2.4), (0, 0, 2.8)], [0.08, 0.05, 0.02], GG, n=4)
     k.lamp(0, 0, 13, '#70ffa8')
 
-# ==== The Tempest Keep, the Eye ====
+# ==== Tempest Keep, the Eye ====
 EB = P('#3c3466', top='#7468a8', blotch=0.25, var='#5a2a56', freq=0.6); EBD = P('#241c40', top='#443a6c', blotch=0.25); CRI = P('#7a1420', top='#c43038', blotch=0.2, up=0.3); AU = P('#a06c1c', top='#ffc850', up=0.4); RC = G('#ff4858', 0.6, '#c02040'); PC = G('#d870ff', 0.55); PH = G('#ffa030', 0.75, '#ff6018'); SILK = P('#8a1426', top='#d83a40', dark=0.65, blotch=0.15, soft=True); STAR = G('#a0b0ff', 0.8); VOID = P('#141030', top='#2a2256', dark=0.7, blotch=0.4)
 def sunbird(k, x, y, z, s=1.0, p=AU, tail=True):   # the Sunfury's bird, wings up
     m = k.mark(); k.ball(0.32, (0, 0, 0.6), scale=(0.8, 0.4, 1.4), paint=p); k.ball(0.18, (0, -0.1, 1.2), paint=p); horn(k, [(0, -0.15, 1.2), (0, -0.4, 1.15), (0, -0.45, 1.0)], 0.07, p, 4)
@@ -110,7 +110,7 @@ def tk_window(k):   # Kael's: the great window on the nether, his seat before it
     k.box((10.5, 0.4, 7.0), (0, 3.4, 0), paint=EBD); k.box((9.6, 0.3, 6.2), (0, 3.2, 0.5), paint=G('#7030b0', 0.45, '#3a1070')); [k.ball(r, (x, 3.0, z), scale=(1.4, 0.1, 1), paint=p) for x, z, r, p in ((-2.6, 4.6, 0.9, G('#ff70c0', 0.5)), (2.2, 3.2, 1.2, G('#6080ff', 0.5)), (0.6, 5.4, 0.6, G('#ffb0e0', 0.6)))]; [k.ball(0.07, (x, 2.98, z), paint=STAR) for x, z in ((-4, 2), (-3, 3.2), (-1.4, 2.4), (0.4, 4.2), (3.6, 5.6), (4.2, 1.8), (-0.6, 6.0), (1.2, 1.9))]
     [k.tube([(x, 2.9, 0), (x * 1.04, 2.6, 3.4), (x * 0.8, 2.8, 7.4)], [0.34, 0.28, 0.1], AU, n=7) for x in (-5, -1.8, 1.8, 5)]; k.dais(5.6, 3.0, 0.7, 0, 1.0, CRI, 2); k.throne(0, 1.4, AU, CRI, SILK, 1.1, 3.4, 0.7); sunbird(k, 0, 1.7, 4.2, 1.0, tail=False); [k.ball(0.5, (s * 3.6, 0.6, 2.4), paint=FEL, sub=2) for s in (-1, 1)]; [(k.cyl(0.6, 0.4, 0.5, (s * 3.6, 0.6, 0), n=8, paint=EBD), [horn(k, [(s * 3.6 + math.cos(a) * 0.4, 0.6 + math.sin(a) * 0.4, 0.4), (s * 3.6 + math.cos(a) * 0.8, 0.6 + math.sin(a) * 0.8, 1.6), (s * 3.6 + math.cos(a) * 0.5, 0.6 + math.sin(a) * 0.5, 2.8)], 0.13, AU, 5) for a in (0.5, 2.6, 4.7)]) for s in (-1, 1)]; k.lamp(0, -1, 13, '#e080ff')
 
-# ==== Hyjal Summits ====
+# ==== Hyjal Summit ====
 HYT = P('#2a4a24', top='#5a8a3a', blotch=0.45, freq=1.2); HYP = P('#18383a', top='#3a7a5a', blotch=0.4, freq=2, soft=True); HYPV = P('#3a2a5a', top='#6a5a9a', blotch=0.4, freq=2, soft=True); HRK = P('#5a5a4a', top='#8a8c6c', blotch=0.45, var='#3e4e34', freq=0.7); BLUE_ = P('#1e3a7a', top='#4070c0', dark=0.7, blotch=0.2, soft=True); HIDE = P('#7a3a1c', top='#c06a34', blotch=0.35); HREDS = P('#6a1c14', top='#a83a26', blotch=0.3); TUSK = BONE; VIOL = P('#3a2454', top='#74509c', blotch=0.3); ELFW = P('#5a4658', top='#8e7488', blotch=0.35); MOON = G('#a0c8ff', 0.6); FELF = G('#80ff40', 0.8)
 def spk(k, x, y, h, rot=0, p=WOOD): m = k.mark(); k.cyl(0.2, 0.18, h * 0.8, n=6, paint=p); k.cyl(0.2, 0.0, h * 0.25, (0, 0, h * 0.8), n=6, paint=WOOD_L); k.group(m, (x, y, 0), (0, 0, rot))
 reg('hyj',

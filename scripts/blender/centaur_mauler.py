@@ -1,4 +1,4 @@
-# Builds the Centaur Ironhoof (models/centaurbrute source GLB), the centaurs' heavy brute, on the Centaur's build: opens
+# Builds the Kolkar Mauler (models/centaurbrute source GLB), the centaurs' heavy brute, on the Centaur's build: opens
 # centaur.blend (its horse half, the Barbarian torso, rig, clips and atlas, so a rebuild of the Centaur carries over),
 # sets his axe, thorn band and topknot aside and arms him as the Classic maulers (Kolkar, Gelkis, Magram): a red leather
 # cap with an iron spike, a red plate cuirass with iron bosses, a red plate peytral over the horse's chest, red plate

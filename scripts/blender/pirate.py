@@ -1,11 +1,11 @@
-# Builds the Redwake, our pirates (Classic WoW's Bloodsail Buccaneers: Stranglethorn's coast and Booty Bay's harbour,
+# Builds the Bloodsail, our pirates (Classic WoW's Bloodsail Buccaneers: Stranglethorn's coast and Booty Bay's harbour,
 # the Lost Rigger Cove of Tanaris; reference brief: mobs/pirate/reference-brief.md on the models branch, census sheet
-# mobs/human/census-other.png), on the Redmask Cutthroat's body, so any change to his body and face carries over:
+# mobs/human/census-other.png), on the Defias Cutpurse's body, so any change to his body and face carries over:
 #
-#   buccaneer  the Redwake Buccaneer (mobs/buccaneer): opens human.blend, sets the mask and the pauldrons aside, a
+#   buccaneer  the Bloodsail Swashbuckler (mobs/buccaneer): opens human.blend, sets the mask and the pauldrons aside, a
 #              loose white shirt, a crimson sash, crimson breeches, black sea boots, a crimson headscarf knotted
 #              behind with its tails hanging, a black eye patch, and a curved cutlass with a brass guard.
-#   magus      the Redwake Magus (mobs/magus): opens human_caster.blend (the Firebrand's robe and staff), sets the mask
+#   magus      the Bloodsail Mage (mobs/magus): opens human_caster.blend (the Firebrand's robe and staff), sets the mask
 #              aside, the robe black with a crimson panel and gold trim, the crimson headscarf, and a sea-green
 #              glowing orb on his staff. He keeps back and throws bolts of brine.
 #

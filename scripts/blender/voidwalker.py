@@ -1,4 +1,4 @@
-# Builds the Bound Voidwalker (the game's own take on Classic WoW's voidwalkers: the warlock's hulking blue demon of
+# Builds the Rogue Voidwalker (the game's own take on Classic WoW's voidwalkers: the warlock's hulking blue demon of
 # shadow, and the Voidwalker Minions the Dark Strand and the satyrs' hellcallers call up in Ashenvale and Felwood) in
 # Blender, headless, on KayKit's Barbarian's rig and every one of the Adventurers' animations; none of his meshes is
 # kept. The rig is hunched and drawn out first (the hips lifted off the ground, the spine bowed forward, the head sunk

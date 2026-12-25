@@ -5,7 +5,7 @@ import { ARMOUR_SLOTS, armourType, bracketOf, setOf, setTier, type ClassId, type
 import { armOf } from '../engine/bossLoot';
 import { asset } from './asset';
 import { iconPath } from './gameIcons';
-import { lookOf, offLook, MAIL_SETS } from './gearLook';
+import { lookOf, offLook, suitFor } from './gearLook';
 
 /** Each class's metal, light to dark (the same colours as the armour on the warrior: BRACKET_METAL in gearLook.ts). */
 export const TINT: [string, string][] = [
@@ -28,10 +28,10 @@ export function pictureOf(it: Item, cls?: ClassId): { file: string; at?: number 
   if (it.kind === 'quiver' || it.kind === 'orb') return { file: offLook(it).replace('gw_', 'w_') };
   const type = armourType(it), at = (ARMOUR_SLOTS as readonly string[]).indexOf(it.kind);
   if (at < 0) return { file: lookOf(it).key.replace('gw_', 'w_') };
-  const own = setOf(it), b = bracketOf(it.level), arm = armOf(it);
+  const own = setOf(it), arm = armOf(it), suit = suitFor(it);
   if (arm) return { file: `b_${arm.skin}` };
   if (own) return { file: `a_${own}_t${setTier(it)}`, at };
-  if (b < 5) return { file: `a_${type}${type === 'mail' ? MAIL_SETS + b : b}`, at };
+  if (suit?.set !== undefined) return { file: `a_${type}${suit.set}`, at };
   return cls ? { file: `a_${cls}_t0`, at } : undefined;
 }
 /** An item's icon, `size` px square, `cls` the class looking at it. */

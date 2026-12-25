@@ -1,10 +1,10 @@
-# The maned lion (the wild plains' Sunhide Lion), in the broad Vanilla WoW style, layered on the shared big cat
+# The maned lion (the wild plains' Savannah Patriarch), in the broad Vanilla WoW style, layered on the shared big cat
 # (scripts/blender/bigcat.py, run first): its body, head, fangs and clips kept, painted with bigcat's 'lion' palette
 # (golden, a browner back, cream belly, muzzle and paws), and a great shaggy mane added as WoW's Barrens lions wear it:
 # a smooth dark ruff round the neck, the back of the head, the throat and the chest, grown over with chunky pointed
 # locks of chocolate brown running to rust and dark tips, framing the face and sweeping back and down, with a crest of
 # shorter locks running on down the spine to the middle of the back, and a dark tuft on the tip of the tail.
-# The lioness (the Sunhide Huntress) is the same body without the mane, in bigcat's 'lioness' palette. Both need the
+# The lioness (the Savannah Huntress) is the same body without the mane, in bigcat's 'lioness' palette. Both need the
 # lions' own head (a domed crown, small rounded ears upright on its back corners): run bigcat.py with CAT=lion first.
 #
 #   CAT=lion python scripts/blender/bigcat.py <Wolf.gltf> <bigcat out dir>

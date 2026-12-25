@@ -1,4 +1,4 @@
-# Builds the Orc Grunt (mobs/orc source GLB) in Blender, headless, from KayKit's Barbarian: his rig, body, arms and
+# Builds the Blackrock Grunt (mobs/orc source GLB) in Blender, headless, from KayKit's Barbarian: his rig, body, arms and
 # legs, his chest strap, big buckled belt and bracers (an orc's harness), and every one of the Adventurers' animations,
 # kept; his head, bear hat, cape, axes, shield and mug set aside. Slimmed with the shared body (scripts/blender/body.py)
 # but much less than a man (bulk is an orc's look), then given what makes a Classic orc at phone distance (reference
@@ -22,7 +22,7 @@
 #   python scripts/blender/orc.py <KayKit Adventurers dir> <out dir>
 #
 # Writes <out>/orc.glb (every clip; scripts/build-models.mjs keeps the game's), <out>/orc.blend, <out>/orc_texture.png
-# and the variants' atlases. scripts/blender/orc_caster.py builds the Orc Doomcaller on orc.blend.
+# and the variants' atlases. scripts/blender/orc_caster.py builds the Blackrock Warlock on orc.blend.
 import bpy, math, sys, os
 import numpy as np
 from mathutils import Vector, Matrix

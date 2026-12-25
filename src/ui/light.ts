@@ -155,7 +155,7 @@ const KINDS: Record<string, { r: number; colour: number; kind: Lamp['kind'] }> =
   
   
 };
-/** The Blood Pact's own buildings' (pactTowns.ts), by model: their fires and lit windows. */
+/** The Horde's own buildings' (pactTowns.ts), by model: their fires and lit windows. */
 const PACT_LAMPS: typeof KINDS = {
   spit: lamp(5, 0xff9038),
   inn: lamp(8, WARM), warhall: lamp(8, 0xff9038), tuskhall: lamp(7, WARM), boghall: lamp(7, WARM), zeptower: lamp(7, WARM, 'window'), bivouac: lamp(6, 0xff9038), campinn: lamp(6, WARM), frostkeep: lamp(7, WARM), frosthut: lamp(5, WARM), cragden: lamp(6, WARM),

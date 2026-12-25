@@ -1,4 +1,4 @@
-# Builds the Felsworn Legionnaire (mobs/felguard source GLB), the felguard of the demon family, in Blender, headless,
+# Builds the Felguard (mobs/felguard source GLB), the felguard of the demon family, in Blender, headless,
 # from KayKit's Barbarian: his rig, his body, arms, legs and hands, and every one of the Adventurers' animations, kept;
 # his head, hat, cape, axes, shield and mug set aside. Not slimmed: a felguard is all bulk. Then given what makes a
 # Classic felguard at phone distance (reference brief: mobs/felguard/reference-brief.md on the models branch):

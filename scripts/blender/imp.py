@@ -1,4 +1,4 @@
-# Builds the Cackling Imp (mobs/imp source GLB) in Blender, headless, from KayKit's Barbarian: his rig, body, arms
+# Builds the Imp (mobs/imp source GLB) in Blender, headless, from KayKit's Barbarian: his rig, body, arms
 # and legs, his belt, and every one of the Adventurers' animations, kept; his head, hat, cape, axes, shield and mug set
 # aside. The Classic imp (reference brief: mobs/imp/reference-brief.md on the models branch), at phone distance:
 #   - a small, wiry, hunched demon: thin limbs, a narrow chest, long arms ending in big clawed hands;

@@ -1,4 +1,4 @@
-# Builds the Leper Gnome Scrapper (models/gnome source GLB) in Blender, headless, from KayKit's Barbarian: his rig,
+# Builds the Leper Gnome (models/gnome source GLB) in Blender, headless, from KayKit's Barbarian: his rig,
 # body, arms, legs and head, and every one of the Adventurers' animations, kept; his bear hat, cape, axes, shield and
 # mug set aside, and his beard moved to its own hidden object (Gnome_Beard: the Sparkwright, gnome_caster.py, wears it).
 # Slimmed with the shared S3 body (scripts/blender/body.py) and given the shared grounded face (head.py), then made a

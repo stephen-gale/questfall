@@ -232,7 +232,7 @@ def harpy_roost():
     k.export(OUT)
 
 def great_totem():
-    """A Blackmane tauren totem ground: a towering totem pole of stacked carved faces, wings at its top, round a
+    """A Grimtotem tauren totem ground: a towering totem pole of stacked carved faces, wings at its top, round a
     stone-ringed fire, drums and hides on frames beside it."""
     k = Kit('lm_great_totem', seed=214)
     k.cyl(0.6, 0.55, 7.0, (0, 0, 0), n=10, paint=TOTEMWOOD)

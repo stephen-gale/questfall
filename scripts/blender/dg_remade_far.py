@@ -151,7 +151,7 @@ def strings(k, a, b, n=4, drop=0.9):  # lamps hung along a sagging line
     for i in range(n): x, y, z = P0((i + 0.7) / (n + 0.4)); L = 0.5 + 0.3 * (i % 2); k.tube([(x, y, z), (x, y, z - L)], 0.025, ROPEY, n=3); k.cyl(0.13, 0.17, 0.3, (x, y, z - L - 0.3), n=6, paint=GLIM); k.cyl(0.22, 0.04, 0.18, (x, y, z - L), n=6, paint=ST_)
 def campfire(k, x, y, s=1.0): [k.rock(0.22 * s, (x + a * 0.8 * s, y + b * 0.8 * s, 0), paint=SD) for a, b, _ in around(8, 1.0)]; [k.tube([(x + a * 0.6 * s, y + b * 0.6 * s, 0.05), (x, y, 0.75 * s)], 0.08 * s, WOOD_D, n=4) for a, b, _ in around(5, 1.0, 0.4)]; [k.flame(x + q * 0.25 * s, y + 0.1 * (q % 2), 0.12, (0.62 - 0.14 * abs(q)) * s, FIRE, FIRE2) for q in (-1, 0, 1)]; k.lamp(x, y - 0.4, 8, '#ff9040')
 @remake
-def sth_nests(k):  # Veil Sethek: huts of leaned branches about a fire, lamps strung over them, a nest or two of eggs
+def sth_nests(k):  # Veil Sethekk: huts of leaned branches about a fire, lamps strung over them, a nest or two of eggs
     stickhut(k, -3.6, 1.8, 3.0, 1.35, 24); stickhut(k, 0.3, 2.9, 3.5, 1.5, 0); stickhut(k, 3.8, 1.5, 2.8, 1.25, -28); campfire(k, 0.2, -0.6, 1.2); nest(k, -2.6, -1.6, 0.95, 3); nest(k, 2.7, -1.7, 0.85, 2)
     for x in (-5.2, 5.2): k.tube([(x, 0.4, 0), (x * 0.99, 0.4, 2.4), (x * 0.96, 0.3, 4.6)], [0.17, 0.13, 0.07], TWIG, n=5); feathers(k, x * 0.96, 0.2, 4.2, 4, 0.8, FEO)
     strings(k, (-5.0, 0.3, 4.6), (0, 2.8, 4.9), 3, 0.5); strings(k, (0, 2.8, 4.9), (5.0, 0.3, 4.6), 3, 0.5); k.tube([(0, 3.0, 3.0), (0, 2.8, 5.0)], 0.08, TWIG, n=4); k.lamp(0, 1.5, 8, '#a080ff')

@@ -1,4 +1,4 @@
-# The Dread Knight's runeblades, each after WoW's from its picture (the table and a verdict each: mobs/tiers/dreadknight-brief.md
+# The Death Knight's runeblades, each after WoW's from its picture (the table and a verdict each: mobs/tiers/dreadknight-brief.md
 # on the models branch). weapons.py builds them with the rest, in the same frame (weapons_bosses.py).
 from weaponkit import C, smooth, flip, both
 from weapons_bosses import P, two, held, long

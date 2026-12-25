@@ -1,4 +1,4 @@
-# Builds the Dragon Whelp (models/whelp source GLB) in Blender, headless, with scripts/blender/dragonkit.py: a dragon
+# Builds the Crimson Whelp (models/whelp source GLB) in Blender, headless, with scripts/blender/dragonkit.py: a dragon
 # hatchling half a man's height, never standing: it hangs upright on its wings (dragonshape.py's whelp(), against large
 # pictures of WoW's), a blunt heavy head, slit glowing eyes, two horns swept back, little arms at its breast, big clawed
 # feet dangling and a thin tail hanging down. A red whelp: bright crimson, an orange-gold belly, orange membranes.

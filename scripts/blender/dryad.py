@@ -1,4 +1,4 @@
-# Builds the dryads (models/dryad source GLB; the Grovewild Spearmaiden, and her green-skinned sister the Grovewild
+# Builds the dryads (models/dryad source GLB; the Dryad, and her green-skinned sister the Grovewild
 # Thornguard as a palette of the same model) in Blender, headless: KayKit's Rogue from the waist up (her rig, head,
 # body, arms and every one of the Adventurers' animations, kept), standing out of the front of a slender fawn's body
 # built new on new bones, as the centaur's horse half is (scripts/blender/centaurkit.py keys its motion). Her legs,

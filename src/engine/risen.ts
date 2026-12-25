@@ -1,5 +1,5 @@
-// The Dread Knight's beginning (2026-12-24; our own, not WoW's): not a new recruit but a warrior of long ago, woken at
-// level 55 under a burial hill in Deadwinds Pass. Three quests out there, one after another, then the trainer in the city;
+// The Death Knight's beginning (2026-12-24; our own, not WoW's): not a new recruit but a warrior of long ago, woken at
+// level 55 under a burial hill in Deadwind Pass. Three quests out there, one after another, then the trainer in the city;
 // from there on the board, as everybody else. The words: RISEN_STORY in story.ts. The hill: 'wakingbarrow' (landmarks.ts).
 import { ARMOUR_SLOTS, handsOf, rollItem, type GearSlot, type Item } from './loot';
 import type { MarkKind } from './landmarks';

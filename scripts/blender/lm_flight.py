@@ -2,7 +2,7 @@
 # references. Any other props around them for example"), each people's own as in WoW (the pictures: docs/flight-masters.md):
 #
 #   lm_roost_gryphon     a great timber trough on splayed stumps, its corners strapped with blue iron, heaped with hay
-#   lm_roost_hippogryph  the Nightwood Elves': a low cradle of curved, dark, carved timber with hay in it, on red posts
+#   lm_roost_hippogryph  the Night Elves': a low cradle of curved, dark, carved timber with hay in it, on red posts
 #   lm_roost_wyvern      split logs stood on end in a tight ring, uneven, bound twice round with rope: the wyvern on top
 #   lm_roost_bat         a crooked post and beam with iron skulls on it, spiked hoops hung from it on chains for the bats
 #   lm_flag_<beast>      the banner beside the flight master: a gryphon on red, a stag's head on violet, a wyvern's wing

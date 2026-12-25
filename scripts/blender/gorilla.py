@@ -10,7 +10,7 @@
 # (Reference brief: mobs/gorilla/reference-brief.md on the models branch.)
 #
 #   python scripts/blender/gorilla.py <KayKit Adventurers dir> <out dir>
-# writes <out>/gorilla.glb (Mosscrest Gorilla), silverback.glb (Mosscrest Silverback), gorilla.blend, the textures,
+# writes <out>/gorilla.glb (Mistvale Gorilla), silverback.glb (Elder Mistvale Gorilla), gorilla.blend, the textures,
 # and the variants' textures (gorilla-variant-a: Un'Goro's slate teal, gorilla-variant-b: Feralas's Groddoc rust).
 import bpy, bmesh, math, random, sys, os
 import numpy as np
@@ -528,12 +528,12 @@ ao = (0.5 + 0.5 * np.clip(AO, 0, 1))[..., None]
 def rgb(*c): return np.array(c, dtype=np.float32) / 255
 def mix(a, b, t): return a * (1 - t) + b * t
 PAL = {
-    # The Mosscrest Gorilla: Stranglethorn's jungle apes, blue-black fur shot with slate, a bare dark grey face, chest,
+    # The Mistvale Gorilla: Stranglethorn's jungle apes, blue-black fur shot with slate, a bare dark grey face, chest,
     # hands and feet a shade lighter.
     'gorilla': dict(fur=rgb(38, 42, 62), dark=rgb(13, 14, 22), sheen=rgb(88, 100, 136), skin=rgb(96, 98, 110), skin_d=rgb(40, 42, 52),
                     skin_l=rgb(140, 142, 152), face=rgb(92, 94, 106), face_l=rgb(146, 148, 160), hair=rgb(28, 30, 46), hair_l=rgb(84, 96, 132),
                     saddle=0.0),
-    # The Mosscrest Silverback: an elder in charcoal fur with a silver saddle, a white crest, beard and sideburns.
+    # The Elder Mistvale Gorilla: an elder in charcoal fur with a silver saddle, a white crest, beard and sideburns.
     'silverback': dict(fur=rgb(64, 66, 76), dark=rgb(26, 27, 34), sheen=rgb(126, 130, 146), skin=rgb(84, 84, 92), skin_d=rgb(34, 34, 40),
                        skin_l=rgb(128, 126, 132), face=rgb(60, 60, 68), face_l=rgb(114, 114, 124), hair=rgb(206, 210, 218), hair_l=rgb(246, 248, 252),
                        saddle=1.0, silver=rgb(184, 190, 200), silver_d=rgb(110, 116, 128)),

@@ -348,7 +348,7 @@ def zf_stair(k):  # storeys of pale stone, each lipped and flared at its corners
     for s in (-1, 1): k.tube([(s * 2.0, 1.5, z + 2.1), (s * 3.0, 1.3, z + 2.3), (s * 3.3, 1.1, z + 2.9)], [0.4, 0.3, 0.05], L, n=5); k.ball(0.2, (s * 0.8, 0.08, z + 2.1), paint=P('#1e7a78', top='#3ac0b0')); k.cage(s * 3.6, -2.6, 1.7, 1.4, 1.9, z=1.35)
     k.box((1.4, 0.4, 0.5), (0, 0.1, z + 1.85), paint=L, taper=0.7); [k.skull(x, y, 0, 0.8) for x, y in ((2.8, -4.4), (-2.9, -4.1))]; k.lamp(0, -4, 9, '#ffb868'); k.lamp(0, 0.4, 8, '#ffc070')
 
-# ==== The Sunken Temple: the Pit of Sacrifice ====
+# ==== The Temple of Atal'Hakkar: the Pit of Sacrifice ====
 @remake
 def st_pit(k):  # an eight-sided floor of mossed gold stone about a black well, the carved altar-wall behind it, one tall candle
     GY = P('#5c5c34', top='#8c8a50', var='#3e5236'); k.cyl(5.7, 5.7, 0.3, (0, -0.4, 0), n=8, paint=TD); k.cyl(5.5, 5.5, 0.04, (0, -0.4, 0.3), n=8, paint=GY)

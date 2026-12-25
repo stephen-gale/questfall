@@ -1,4 +1,4 @@
-# The orc's head, shared by the Orc Grunt (orc.py, and so orc_caster.py, which opens orc.blend) and the playable orcs
+# The orc's head, shared by the Blackrock Grunt (orc.py, and so orc_caster.py, which opens orc.blend) and the playable orcs
 # (race.py): a brute's face, not a man's, so built of its own rather than the shared head (head.py) reshaped.
 #
 # The Classic orc face (reference brief: mobs/orc/reference-brief.md on the models branch): a low, flat-topped skull,
@@ -10,7 +10,7 @@
 #   import orchead
 #   orchead.build(neck, sw, female=False, k=1.0, prefix='Orc')
 #     neck: the head bone's root (the rig in its rest pose, facing -Y); k: the head's size about the neck (1 = the
-#     Orc Grunt's); sw: the atlas swatches {'head', 'skin', 'eye', 'gum', 'tusk', 'earin', 'hair', 'band'} of the
+#     Blackrock Grunt's); sw: the atlas swatches {'head', 'skin', 'eye', 'gum', 'tusk', 'earin', 'hair', 'band'} of the
 #     gnollkit atlas set up with K.setup(). The head's own swatch is painted by u from the back of the skull (0) to the
 #     face (1) and v from under the jaw (0) to the crown (1).
 #   Returns the objects: <prefix>_Head, _Face, _Ears_L, _Ears_R, _Hair.

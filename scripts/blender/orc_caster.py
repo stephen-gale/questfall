@@ -1,4 +1,4 @@
-# Builds the Orc Doomcaller (mobs/orc_caster source GLB), the orcs' warlock, on top of the Orc Grunt: it opens the
+# Builds the Blackrock Warlock (mobs/orc_caster source GLB), the orcs' warlock, on top of the Blackrock Grunt: it opens the
 # orc.blend that scripts/blender/orc.py writes (so any change to the grunt carries over), sets the axe, shield,
 # pauldron and war-cloth aside, and gives him what the wiki's shadowcasters, summoners and warlocks share (reference
 # brief: mobs/orc/reference-brief.md on the models branch): a long maroon robe from the belt to his ankles with a black

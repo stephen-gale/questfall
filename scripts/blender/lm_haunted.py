@@ -1,5 +1,5 @@
 # The haunted woods' landmarks: a ruined chapel (roof fallen in, its bell tower broken, a lych-gate before it and a
-# gallows nearby), and the Deathless's plague camp (ragged tents, vats of green brew, a plague cart).
+# gallows nearby), and the Forsaken's plague camp (ragged tents, vats of green brew, a plague cart).
 #
 #   python scripts/blender/lm_haunted.py <out dir> [names...]
 import sys, os, math

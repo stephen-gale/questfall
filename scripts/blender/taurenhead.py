@@ -1,4 +1,4 @@
-# The tauren's bull head, shared by the Blackmane tauren (tauren.py, and so tauren_caster.py) and the playable
+# The tauren's bull head, shared by the Grimtotem tauren (tauren.py, and so tauren_caster.py) and the playable
 # cattle-folk (race.py): a beast's head, built of its own rather than the shared human head (head.py) reshaped.
 #
 # The Classic tauren head (reference brief: mobs/tauren/reference-brief.md on the models branch): a broad brow, a

@@ -34,7 +34,7 @@ MEN = ('man', 'worker', 'cook', 'elder', 'guard', 'flyer', 'snowflyer', 'northfl
 
 # ── Colours ───────────────────────────────────────────────────────────────────────────────────────────────────────
 # Dyes a medieval town could have: madder reds, woad blues, weld yellows, walnut browns, undyed linen and wool. Each
-# race wears its own (dwarves russet and slate, gnomes brighter, the Nightwood Elves violet, teal and moss).
+# race wears its own (dwarves russet and slate, gnomes brighter, the Night Elves violet, teal and moss).
 DYES = {
     'human':    dict(main=[0x7a4a2a, 0x3e5a8a, 0x6a7a3a, 0x8a2a24, 0x5a4a6a], second=[0x8a7a5a, 0x4a3a2a, 0x5a6a7a, 0x9a8a5a]),
     'dwarf':    dict(main=[0x8a3a20, 0x46586a, 0x6a4a2a, 0x7a6a3a], second=[0x5a4030, 0x3a3a3e, 0x8a7050, 0x6a2a1a]),
@@ -49,7 +49,7 @@ DYES = {
     'tauren':   dict(main=[0xa87848, 0x8a5a34, 0x6a7a5a, 0xa85a34], second=[0x5a3a24, 0x7a5a3a, 0x4a3a30, 0x6a4430]),
     'deathless': dict(main=[0x4a3a5a, 0x3a4a3a, 0x4a3030, 0x3a3a4a], second=[0x2a2a2e, 0x3a302a, 0x4a4a44, 0x2e2436]),
 }
-# The watch's tabard: the town's blue and gold for the Commonwealth's humans, each other people's own (cloth, trim).
+# The watch's tabard: the town's blue and gold for the Alliance's humans, each other people's own (cloth, trim).
 TABARDS = {'dwarf': (0x7a2a1a, 0xd8a83c), 'goblin': (0x6a4226, 0xc89a40), 'highelf': (0x2a5a9a, 0xd8dce4), 'orc': (0x8a1a14, 0x2a2420),
            'tauren': (0x8a5a34, 0xd8ccae), 'deathless': (0x43305a, 0x9a94a8)}
 # Peoples whose ears, horns, crests or topknots no hat, hood, veil or helm goes over: they go bareheaded.

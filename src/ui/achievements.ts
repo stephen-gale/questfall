@@ -71,23 +71,23 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'sea', name: 'Tidebreaker', plural: 'naga, gorlocs and creatures of the sea', types: ['bogstrok', 'gorloc', 'naga', 'nagacaster', 'mirefin', 'murloc', 'tideseer', 'finback', 'jawbrute', 'tentacle', 'makrura', 'makrurabrute'] },
   { id: 'dragonkin', name: 'Dragonslayer', plural: 'dragonkin', types: ['talonguard', 'talonwing', 'infinite', 'infinitecaster', 'frostwyrm', 'manawyrm', 'netherdrake', 'protodrake', 'dragonspawn', 'wyrmkin', 'scalebane', 'faerie', 'whelp', 'drake', 'drakonid', 'drakonidcaster', 'blackwhelp', 'blackdrake', 'blackdrakonid', 'blackflamecaller'] },
   { id: 'moonkin', name: 'Owlbane', plural: 'moonkin', types: ['moonkin', 'moonkincaster', 'owlbeast'] },
-  { id: 'duskhammer', name: 'Doom Delayed', plural: 'Duskhammer cultists', types: ['duskzealot', 'duskdoomsayer'] },
-  { id: 'ebonpact', name: 'Pactbreaker', plural: 'Ebonpact cultists', types: ['pactwarlock', 'pactenforcer'] },
-  { id: 'satyrs', name: 'Horns of the Shadehorn', plural: 'satyrs', types: ['satyr', 'satyrcaster', 'satyrrogue'] },
+  { id: 'duskhammer', name: 'Doom Delayed', plural: 'Twilight\'s Hammer cultists', types: ['duskzealot', 'duskdoomsayer'] },
+  { id: 'ebonpact', name: 'Pactbreaker', plural: 'Shadow Council cultists', types: ['pactwarlock', 'pactenforcer'] },
+  { id: 'satyrs', name: 'Horns of the Bleakheart', plural: 'satyrs', types: ['satyr', 'satyrcaster', 'satyrrogue'] },
   { id: 'demons', name: 'Demonbane', plural: 'demons of the Legion', types: ['shivarra', 'doomguard', 'deathwatcher', 'proteanhorror', 'eredar', 'ganarg', 'moarg', 'terrorfiend', 'voidwraith', 'demonhunter', 'dreadlord', 'infernal', 'voidwalker', 'succubus', 'felguard', 'felhound', 'imp'] },
   { id: 'worgen', name: 'Wolfsbane', plural: 'worgen', types: ['worgen', 'worgencaster'] },
   { id: 'furbolgs', name: 'Bear Baiter', plural: 'furbolgs', types: ['furbolg', 'furbolgshaman', 'deadfurbolg'] },
-  { id: 'sandhive', name: 'Swarm Breaker', plural: 'Sandhive silithids', types: ['silithidcolossus', 'silithid', 'silithidreaver', 'silithidwasp'] },
+  { id: 'sandhive', name: 'Swarm Breaker', plural: 'Silithid silithids', types: ['silithidcolossus', 'silithid', 'silithidreaver', 'silithidwasp'] },
   { id: 'spiders', name: 'Web Breaker', plural: 'spiders and nerubians', types: ['nerubian', 'spider', 'spiderlurker', 'tarantula'] },
   { id: 'treants', name: 'Timber!', plural: 'treants', types: ['frayer', 'treant', 'treantcaster', 'lasher'] },
   { id: 'dryads', name: 'Glade Breaker', plural: 'dryads', types: ['dryad', 'dryadthorn'] },
   { id: 'nightelves', name: 'Moonfall', plural: 'night elves', types: ['nightelf', 'nightelfdruid'] },
   { id: 'deathless', name: 'Rest at Last', plural: 'deathless', types: ['gravewarden', 'plaguebrewer', 'deathstalker'] },
-  { id: 'cult', name: 'Cult Breaker', plural: 'Blightsworn necromancers', types: ['necromancer'] },
+  { id: 'cult', name: 'Cult Breaker', plural: 'Cult of the Damned necromancers', types: ['necromancer'] },
   { id: 'gnomes', name: 'Cog Breaker', plural: 'leper gnomes', types: ['gnome', 'sparkwright', 'radguard'] },
   { id: 'troggs', name: 'Trogg Smasher', plural: 'troggs', types: ['trogg', 'lostone', 'troggcaster'] },
   { id: 'gnolls', name: 'Pack Breaker', plural: 'gnolls and wolvar', types: ['wolvar', 'gnoll', 'gnollmystic', 'gnollbrute'] },
-  { id: 'dwarves', name: 'Forge Breaker', plural: 'Embervein dwarves', types: ['irondwarf', 'ironrunner', 'ironguard', 'firebinder'] },
+  { id: 'dwarves', name: 'Forge Breaker', plural: 'Dark Iron dwarves', types: ['irondwarf', 'ironrunner', 'ironguard', 'firebinder'] },
   { id: 'trolls', name: 'Troll Hunter', plural: 'trolls', types: ['diretroll', 'drakkari', 'drakkarioracle', 'troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'sandtroll', 'sandtrollhexer', 'icetroll', 'icetrollhexer', 'mossflayer', 'mosscannibal'] },
   { id: 'vrykul', name: 'Giants\' Bane', plural: 'vrykul, risen and drowned ones too', types: ['vrykul', 'vrykulmaiden', 'vrykulseer', 'vargul', 'kvaldir'] },
   { id: 'felorcs', name: 'Blood Curse', plural: 'fel orcs', types: ['felorc', 'felorccaster'] },
@@ -95,24 +95,24 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'arakkoa', name: 'Pecking Order', plural: 'arakkoa', types: ['arakkoa', 'arakkoamage'] },
   { id: 'ethereals', name: 'Unwrapped', plural: 'ethereals', types: ['ethereal', 'etherealcaster'] },
   { id: 'brokenfolk', name: 'Mended', plural: 'Broken', types: ['broken', 'brokenseer'] },
-  { id: 'auchenai', name: 'Rest in Pieces', plural: 'Auchenay', types: ['auchenai', 'auchenaipriest'] },
-  { id: 'durnhold', name: 'Prison Break', plural: 'Durnhold guards', types: ['durnholde'] },
+  { id: 'auchenai', name: 'Rest in Pieces', plural: 'Auchenai', types: ['auchenai', 'auchenaipriest'] },
+  { id: 'durnhold', name: 'Prison Break', plural: 'Durnholde guards', types: ['durnholde'] },
   { id: 'azjol', name: 'Bug Hunt', plural: 'crushers and faceless things', types: ['crusher', 'faceless'] },
-  { id: 'ymirhar', name: 'Dead Again', plural: 'Ymirhar', types: ['ymirjar', 'ymirjarseer'] },
+  { id: 'ymirhar', name: 'Dead Again', plural: 'Ymirjar', types: ['ymirjar', 'ymirjarseer'] },
   { id: 'argents', name: 'Good Sport', plural: 'Argent champions', types: ['argent', 'argentpriest'] },
   { id: 'soulguard', name: 'Reaper Man', plural: 'soulguards and flesh giants', types: ['spectralfootman', 'phantommage', 'ghostlypriest', 'soulreaper', 'fleshgiant'] },
-  { id: 'moltenguard', name: 'House Fire', plural: 'Flamewalkers', types: ['flamewaker', 'flamepriest'] },
-  { id: 'gurubashi', name: 'Blood Drive', plural: 'Gurubash', types: ['gurubashi', 'gurubashaxe', 'hakkaripriest', 'gurubashberserker', 'witheredmistress'] },
-  { id: 'qiraji', name: 'Bug Report', plural: 'Qirajji', types: ['qirajiwarrior', 'swarmguard', 'mindslayer', 'obsidian', 'eyetentacle', 'clawtentacle'] },
-  { id: 'naxxramas', name: 'Dead Reckoning', plural: 'dead and cultists of Naxxramus', types: ['naxcult', 'patchgolem', 'livingmonstrosity', 'necroknight', 'naxxcaptain', 'naxxknight', 'bonyconstruct', 'unholyaxe', 'cavalier'] },
-  { id: 'karazahn', name: 'House Guest', plural: 'guests and guardians of Karazahn', types: ['phantomguest', 'spectralpatron', 'operaplayer', 'spectralcharger', 'phasehound', 'arcaneguard', 'homunculus', 'fleshbeast'] },
+  { id: 'moltenguard', name: 'House Fire', plural: 'Flamewakers', types: ['flamewaker', 'flamepriest'] },
+  { id: 'gurubashi', name: 'Blood Drive', plural: 'Gurubashi', types: ['gurubashi', 'gurubashaxe', 'hakkaripriest', 'gurubashberserker', 'witheredmistress'] },
+  { id: 'qiraji', name: 'Bug Report', plural: 'Qiraji', types: ['qirajiwarrior', 'swarmguard', 'mindslayer', 'obsidian', 'eyetentacle', 'clawtentacle'] },
+  { id: 'naxxramas', name: 'Dead Reckoning', plural: 'dead and cultists of Naxxramas', types: ['naxcult', 'patchgolem', 'livingmonstrosity', 'necroknight', 'naxxcaptain', 'naxxknight', 'bonyconstruct', 'unholyaxe', 'cavalier'] },
+  { id: 'karazahn', name: 'House Guest', plural: 'guests and guardians of Karazhan', types: ['phantomguest', 'spectralpatron', 'operaplayer', 'spectralcharger', 'phasehound', 'arcaneguard', 'homunculus', 'fleshbeast'] },
   { id: 'blacktemple', name: 'Shell Company', plural: 'Temple beasts', types: ['dragonturtle'] },
   { id: 'sunwellwatch', name: 'Lights Out', plural: 'Sunwell guards', types: ['doomfire', 'reaverguard'] },
   { id: 'eternity', name: 'Eye Strain', plural: 'mages and sparks of the Eye', types: ['nexuslord', 'eternityscion', 'powerspark'] },
-  { id: 'citadel', name: 'Cold Reception', plural: 'dead, cultists and San\'layn of the Icecrown Citadell', types: ['thedamned', 'throneservant', 'cultzealot', 'cultadherent', 'plaguegnome', 'pusthorror', 'bloodknight', 'darkmage', 'tactician', 'bonewhelp'] },
+  { id: 'citadel', name: 'Cold Reception', plural: 'dead, cultists and San\'layn of the Icecrown Citadel', types: ['thedamned', 'throneservant', 'cultzealot', 'cultadherent', 'plaguegnome', 'pusthorror', 'bloodknight', 'darkmage', 'tactician', 'bonewhelp'] },
   { id: 'tournament', name: 'Tournament Ladder', plural: 'snobolds and champions of the coliseum', types: ['snobold', 'champwarrior', 'champwarlock', 'champpaladin', 'champrogue', 'champpriest'] },
-  { id: 'ulduar', name: 'Maker\'s Marks', plural: 'keepers, machines, stars and tentacles of Ulduan', types: ['titankeeper', 'compactbot', 'mechagnome', 'arachnobot', 'bomberbot', 'crushtentacle', 'constellation', 'leafent'] },
-  { id: 'magtheridonn', name: 'Prison Visitor', plural: 'servants of Gruull and Magtheridonn', types: ['gronnpriest', 'lairbrute', 'hellwarder', 'hellchanneler'] },
+  { id: 'ulduar', name: 'Maker\'s Marks', plural: 'keepers, machines, stars and tentacles of Ulduar', types: ['titankeeper', 'compactbot', 'mechagnome', 'arachnobot', 'bomberbot', 'crushtentacle', 'constellation', 'leafent'] },
+  { id: 'magtheridonn', name: 'Prison Visitor', plural: 'servants of Gruul and Magtheridon', types: ['gronnpriest', 'lairbrute', 'hellwarder', 'hellchanneler'] },
   { id: 'golems', name: 'Scrap Dealer', plural: 'harvest golems', types: ['harvestgolem', 'harvestwatcher'] },
   { id: 'dinosaurs', name: 'Extinction Event', plural: 'dinosaurs', types: ['ruinsdweller', 'velociraptor', 'trex', 'pterrordax', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'] },
 ];
@@ -141,8 +141,8 @@ const roadAt = (z: ZoneKind) => { const i = ROAD.findIndex(st => st.zone === z);
 const byLevel = (z: ZoneKind) => (stageOf(z) ? 0 : ZONE_LEVEL[z as keyof typeof ZONE_LEVEL]);
 export const IN_ORDER = [...ZONES].sort((a, b) => stageOf(a) - stageOf(b) || byLevel(a) - byLevel(b) || +isRift(a) - +isRift(b) || (isRift(a) ? roadAt(a) - roadAt(b) : 0));
 export const REGIONS: Region[] = ([
-  ...Object.entries({ eastern: 'the Eastern Kingdom', kalimdor: 'Kalimdar', ...FAR_NAMES }).map(([id, name]) => ({ id, of: name, each: `zone of ${name}`, zones: IN_ORDER.filter(z => !MAPS[z].dungeon && !MAPS[z].raid && continentOf(z) === id) })),
-  { id: 'dungeons', of: 'the Dungeons', each: 'dungeon of the Eastern Kingdom and Kalimdar', zones: IN_ORDER.filter(z => MAPS[z].dungeon && !MAPS[z].raid && !farOf(z)) },
+  ...Object.entries({ eastern: 'the Eastern Kingdoms', kalimdor: 'Kalimdor', ...FAR_NAMES }).map(([id, name]) => ({ id, of: name, each: `zone of ${name}`, zones: IN_ORDER.filter(z => !MAPS[z].dungeon && !MAPS[z].raid && continentOf(z) === id) })),
+  { id: 'dungeons', of: 'the Dungeons', each: 'dungeon of the Eastern Kingdoms and Kalimdor', zones: IN_ORDER.filter(z => MAPS[z].dungeon && !MAPS[z].raid && !farOf(z)) },
   ...Object.entries(FAR_NAMES).map(([id, name]) => ({ id: `dungeons-${id}`, of: `${name}\u2019s Dungeons`, each: `dungeon of ${name}`, zones: IN_ORDER.filter(z => MAPS[z].dungeon && !MAPS[z].raid && farOf(z) === id) })),
   { id: 'raids', of: 'the Raids', each: 'raid', zones: IN_ORDER.filter(z => MAPS[z].raid) },
 ] as Region[]).filter(r => r.zones.length);
@@ -210,7 +210,9 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   const bossesOf = (z: ZoneKind): EnemyType[] => side && !questsFor(z, side) ? [] : mapOf(z)?.bosses?.map(b => b[0]) ?? [guardianIn(z)!].filter(Boolean);
   for (const r of REGIONS) { const raids = r.id === 'raids'; every('bosses', `bosses-in-${r.id}`, `Conqueror of ${r.of}`, `Defeat ${raids ? 'every' : 'the'} boss of every ${r.each}`, r.zones.flatMap(bossesOf), plain, slain, raids ? 100 : 25); }
   const bosses = IN_ORDER.flatMap(bossesOf);
-  every('bosses', 'bosses-all', 'Bane of Bosses', 'Defeat every boss', bosses, plain, slain, 50);
+  // (A few share a name, as WoW's: those say which place's.)
+  const names = bosses.map(plain), placed = (b: EnemyType) => names.filter(n => n === plain(b)).length > 1 ? `${plain(b)} (${label(GUARDIANS[b as GuardianId].zone as ZoneKind)})` : plain(b);
+  every('bosses', 'bosses-all', 'Bane of Bosses', 'Defeat every boss', bosses, placed, slain, 50);
   for (const z of IN_ORDER) {
     for (const b of bossesOf(z) as GuardianId[]) add('bosses', `boss-${b}`, `${plain(b)} Defeated`, `Defeat ${ENEMY_NAMES[b]} in ${label(GUARDIANS[b].zone as ZoneKind)}`, 1, p => slain(p, b) ? 1 : 0, mapOf(GUARDIANS[b].zone as ZoneKind)?.raid && !GUARDIANS[b].room ? 25 : 10);
     if (bossesOf(z).length > 1) every('bosses', `cleared-${z}`, `${label(z)} Cleared`, `Defeat every boss of ${label(z)}`, bossesOf(z), plain, slain, 25);
@@ -265,7 +267,7 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
     const all = (id: string, name: string, line: string, reps: RepId[], points: number) => every('character', id, name, line, reps, r => repOf(r).name, exalted, points);
     all('exalted-cities', 'Ambassador', 'Become Exalted with every city', ['kingsreach', 'ironforge', 'gnomeregan', 'darnassus', 'orgrimmar', 'thunderbluff', 'undercity'], 50);
     all('exalted-argent', 'The Argent Champion', 'Become Exalted with the Argent Dawn and the Argent Crusade', ['argentdawn', 'argentcrusade'], 50);
-    all('exalted-cenarios', 'Guardian of Cenarios', 'Become Exalted with the Circle of Cenarios and the Cenarion Expeditioners', ['cenarion', 'expedition'], 50);
+    all('exalted-cenarios', 'Guardian of Cenarius', 'Become Exalted with the Cenarion Circle and the Cenarion Expeditioners', ['cenarion', 'expedition'], 50);
     for (const id of both) add('character', `exalted-${id}`, repOf(id).name, `Become Exalted with ${inWords(id)}`, REP_MAX, p => pointsWith(p, id), 25);
   }
 

@@ -20,36 +20,36 @@ const M = (kind: MountKind, name: string, swift?: boolean): MountDef => ({ name,
  *  WoW, or whose people ride it; any class may have any. */
 const F = (kind: MountKind, name: string, swift: boolean, who: string, types: EnemyType[], more: { zones?: ZoneKind[]; chance?: number } = {}): MountDef => ({ ...M(kind, name, swift), from: { who, types, ...more } });
 const DWARVES: EnemyType[] = ['ironguard', 'firebinder'], ORCS: EnemyType[] = ['orc', 'orccaster'], SILITHIDS: EnemyType[] = ['silithid', 'silithidreaver', 'silithidwasp'];
-/** A kill's chance of a rare mount of its kind's, and Baron Rivendere's of his, killed far less often. */
+/** A kill's chance of a rare mount of its kind's, and Baron Rivendare's of his, killed far less often. */
 export const RARE_MOUNT = { level: SWIFT_LEVEL, chance: 0.001, baron: 0.02 };
 export const MOUNTS = {
   brownhorse: M('horse', 'Brown Horse'), chestnutmare: M('horse', 'Chestnut Mare'), blackstallion: M('horse', 'Black Stallion'),
   palomino: M('horse', 'Palomino'), pinto: M('horse', 'Pinto'), whitestallion: M('horse', 'White Stallion'),
   swiftbrownsteed: M('horse', 'Swift Brown Steed', true), swiftpalomino: M('horse', 'Swift Palomino', true), swiftwhitesteed: M('horse', 'Swift White Steed', true),
-  whiteram: M('ram', 'White Ram'), greyram: M('ram', 'Grey Ram'), brownram: M('ram', 'Brown Ram'), blackram: M('ram', 'Black Ram'), frostram: M('ram', 'Frost Ram'),
-  swiftwhiteram: M('ram', 'Swift White Ram', true), swiftgreyram: M('ram', 'Swift Grey Ram', true), swiftbrownram: M('ram', 'Swift Brown Ram', true),
-  nightsabre: M('sabre', 'Striped Nightsabre'), spottedfrostsabre: M('sabre', 'Spotted Frostsabre'), stripedfrostsabre: M('sabre', 'Striped Frostsabre'), bengaltiger: M('sabre', 'Bengal Tiger'),
-  swiftfrostsabre: M('sabre', 'Swift Frostsabre', true), swiftmistsabre: M('sabre', 'Swift Mistsabre', true), swiftstormsabre: M('sabre', 'Swift Stormsabre', true),
+  whiteram: M('ram', 'White Ram'), greyram: M('ram', 'Gray Ram'), brownram: M('ram', 'Brown Ram'), blackram: M('ram', 'Black Ram'), frostram: M('ram', 'Frost Ram'),
+  swiftwhiteram: M('ram', 'Swift White Ram', true), swiftgreyram: M('ram', 'Swift Gray Ram', true), swiftbrownram: M('ram', 'Swift Brown Ram', true),
+  nightsabre: M('sabre', 'Striped Nightsaber'), spottedfrostsabre: M('sabre', 'Spotted Frostsaber'), stripedfrostsabre: M('sabre', 'Striped Frostsaber'), bengaltiger: M('sabre', 'Bengal Tiger'),
+  swiftfrostsabre: M('sabre', 'Swift Frostsaber', true), swiftmistsabre: M('sabre', 'Swift Mistsaber', true), swiftstormsabre: M('sabre', 'Swift Stormsaber', true),
   redstrider: M('strider', 'Red Mechanostrider'), bluestrider: M('strider', 'Blue Mechanostrider'), greenstrider: M('strider', 'Green Mechanostrider'), barestrider: M('strider', 'Unpainted Mechanostrider'),
   swiftgreenstrider: M('strider', 'Swift Green Mechanostrider', true), swiftwhitestrider: M('strider', 'Swift White Mechanostrider', true), swiftyellowstrider: M('strider', 'Swift Yellow Mechanostrider', true),
   timberwolf: M('wolf', 'Timber Wolf'), direwolf: M('wolf', 'Dire Wolf'), brownwolf: M('wolf', 'Brown Wolf'), blackwolf: M('wolf', 'Black Wolf'), arcticwolf: M('wolf', 'Arctic Wolf'),
-  swifttimberwolf: M('wolf', 'Swift Timber Wolf', true), swiftbrownwolf: M('wolf', 'Swift Brown Wolf', true), swiftgreywolf: M('wolf', 'Swift Grey Wolf', true),
+  swifttimberwolf: M('wolf', 'Swift Timber Wolf', true), swiftbrownwolf: M('wolf', 'Swift Brown Wolf', true), swiftgreywolf: M('wolf', 'Swift Gray Wolf', true),
   violetraptor: M('raptor', 'Violet Raptor'), emeraldraptor: M('raptor', 'Emerald Raptor'), redraptor: M('raptor', 'Mottled Red Raptor'), turquoiseraptor: M('raptor', 'Turquoise Raptor'),
   swiftblueraptor: M('raptor', 'Swift Blue Raptor', true), swiftoliveraptor: M('raptor', 'Swift Olive Raptor', true), swiftorangeraptor: M('raptor', 'Swift Orange Raptor', true),
   zuliantiger: F('sabre', 'Swift Zulian Tiger', true, 'tigers', ['tiger'], { zones: ['jungle'] }),
   razzashiraptor: F('raptor', 'Swift Razzashi Raptor', true, 'raptors', ['raptor'], { zones: ['jungle'] }),
-  deathcharger: F('bones', "Rivendere's Deathcharger", true, 'Baron Rivendere', ['rivendere'], { chance: RARE_MOUNT.baron }),
-  wintersabre: F('sabre', 'Winterspring Frostsabre', true, 'Icepelt Sabercats', ['frostsaber'], { zones: ['snow'] }),
+  deathcharger: F('bones', "Rivendare's Deathcharger", true, 'Baron Rivendare', ['rivendere'], { chance: RARE_MOUNT.baron }),
+  wintersabre: F('sabre', 'Winterspring Frostsaber', true, 'Frostsabers', ['frostsaber'], { zones: ['snow'] }),
   bluetank: F('tank', 'Blue Qiraji Battle Tank', true, 'silithids', SILITHIDS, { zones: ['silithus'] }), redtank: F('tank', 'Red Qiraji Battle Tank', true, 'silithids', SILITHIDS, { zones: ['silithus'] }),
   yellowtank: F('tank', 'Yellow Qiraji Battle Tank', true, 'silithids', SILITHIDS, { zones: ['silithus'] }), greentank: F('tank', 'Green Qiraji Battle Tank', true, 'silithids', SILITHIDS, { zones: ['silithus'] }),
   blacktank: F('tank', 'Black Qiraji Battle Tank', true, 'silithids', SILITHIDS, { zones: ['silithus'] }),
-  warsteed: F('horse', 'Black War Steed', true, 'Crimson Oath Crusaders', ['crusader']), warram: F('ram', 'Black War Ram', true, 'dwarves', DWARVES), wartiger: F('sabre', 'Black War Tiger', true, 'night elves', ['nightelf', 'nightelfdruid']),
+  warsteed: F('horse', 'Black War Steed', true, 'Scarlet Crusade Crusaders', ['crusader']), warram: F('ram', 'Black War Ram', true, 'dwarves', DWARVES), wartiger: F('sabre', 'Black War Tiger', true, 'night elves', ['nightelf', 'nightelfdruid']),
   battlestrider: F('strider', 'Black Battlestrider', true, 'leper gnomes', ['gnome', 'sparkwright', 'radguard']),
   warwolf: F('wolf', 'Black War Wolf', true, 'orcs', ORCS), warraptor: F('raptor', 'Black War Raptor', true, 'trolls', ['troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'sandtroll', 'sandtrollhexer', 'icetroll', 'icetrollhexer']),
-  warkodo: F('kodo', 'Black War Kodo', true, 'tauren', ['tauren', 'taurencaster']), redwarhorse: F('bones', 'Red Skeletal Warhorse', true, 'the Deathless', ['gravewarden', 'plaguebrewer', 'deathstalker']),
+  warkodo: F('kodo', 'Black War Kodo', true, 'tauren', ['tauren', 'taurencaster']), redwarhorse: F('bones', 'Red Skeletal Warhorse', true, 'the Forsaken', ['gravewarden', 'plaguebrewer', 'deathstalker']),
   stormpike: F('ram', 'Stormpike Battle Charger', true, 'dwarves', DWARVES, { zones: ['dunmorogh'] }), frostwolf: F('wolf', 'Frostwolf Howler', true, 'orcs', ORCS, { zones: ['grizzly', 'wintergrasp'] }),
-  warhorse: F('charger', 'Warhorse', false, 'Crimson Oath Crusaders', ['crusader']), charger: F('charger', 'Charger', true, 'Crimson Oath Inquisitors', ['inquisitor']),
-  felsteed: F('fel', 'Felsteed', false, 'Ebonpact warlocks', ['pactwarlock', 'pactenforcer']), dreadsteed: F('fel', 'Dreadsteed', true, 'dreadlords and felguards', ['dreadlord', 'felguard']),
+  warhorse: F('charger', 'Warhorse', false, 'Scarlet Crusade Crusaders', ['crusader']), charger: F('charger', 'Charger', true, 'Scarlet Crusade Inquisitors', ['inquisitor']),
+  felsteed: F('fel', 'Felsteed', false, 'Shadow Council warlocks', ['pactwarlock', 'pactenforcer']), dreadsteed: F('fel', 'Dreadsteed', true, 'dreadlords and felguards', ['dreadlord', 'felguard']),
 } satisfies Record<string, MountDef>;
 export type MountId = keyof typeof MOUNTS;
 export const MOUNT_IDS = Object.keys(MOUNTS) as MountId[];

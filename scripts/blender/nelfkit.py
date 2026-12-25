@@ -1,5 +1,5 @@
-# Shared pieces for the night elves (scripts/blender/nightelf.py, the Nightwood Sentinel on KayKit's Rogue, and
-# scripts/blender/nightelf_druid.py, the Nightwood Fangcaller on KayKit's Knight): loading a KayKit character with its
+# Shared pieces for the night elves (scripts/blender/nightelf.py, the Eldreth Seether on KayKit's Rogue, and
+# scripts/blender/nightelf_druid.py, the Night Elf Fangcaller on KayKit's Knight): loading a KayKit character with its
 # leftover clip cleared, setting parts aside, swatch painting on the 8 x 4 atlas, low-poly part builders weighted to
 # the rig's bones, the long swept elf ears, and the export.
 import bpy, bmesh, math, os

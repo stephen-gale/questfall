@@ -3,15 +3,15 @@
 # metaballs, voxel remeshed and skinned by distance; a head sculpted the same way, finer; a beard of thick locks; a
 # great hammer in the right hand; everything painted in numpy over the baked position, normal and occlusion.
 #
-#   earthen    the Vaultborn Mason (mobs/earthen): Uldaman's Earthen, a living statue of a dwarf: grey stone with fine
+#   earthen    the Earthen Stonebreaker (mobs/earthen): Uldaman's Earthen, a living statue of a dwarf: grey stone with fine
 #              cracks, short thick legs, a bald crown with a blue gem at the brow, a rust beard, carved bracers with
 #              blue gems, a carved belt round stone trunks, blue-lit eyes, a white stone maul bound in green cord.
-#   seagiant   the Tidewrack Giant (mobs/seagiant): Classic's sea giants (Azshara's Striders, Feralas's Shore and Wave
+#   seagiant   the Shore Strider (mobs/seagiant): Classic's sea giants (Azshara's Striders, Feralas's Shore and Wave
 #              Striders, the Deepstriders): a hunched blue-green colossus, finned ears, a long beard of kelp, scallop
 #              shells for shoulder plates, kelp cord wound round the forearms, an ochre sash under a belt of rings with
 #              weed hanging from it, a bronze-bound hammer.
 #
-#   lostone    the Mirebound Outcast (mobs/lostone): the Swamp of Sorrows' Lost Ones: a stooping, pot-bellied, lavender
+#   lostone    the Lost One Muckdweller (mobs/lostone): the Swamp of Sorrows' Lost Ones: a stooping, pot-bellied, lavender
 #              outcast on long legs with great cloven feet, a long drooping face ending in stubby feelers, lit eyes
 #              under a leather hood with one swept-back horn, bandaged forearms, a loincloth, a bone charm, a club.
 #

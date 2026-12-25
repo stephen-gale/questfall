@@ -4,100 +4,100 @@ Steve 2026-12-25: "Areas where there is the rival faction, e.g. as a horde there
 have the mobs be the relevant race(s)". Counted from WoW's own maps and spawns: `rivalTown` (`src/engine/maps/pact.ts`), `POSTS` (`src/engine/maps/posts.ts`), the guards
 `src/engine/garrison.ts`, their models `scripts/blender/garrison.py`. This table is made from those.
 
-## What a Blood Pact character meets
+## What a Horde character meets
 
 | Zone | Its town, and who hold it | Its posts |
 |---|---|---|
-| Elwin Forest | Goldenshire (human) | East Vale Logging Camp (human) |
-| Duskwold | Darkenshire (human) |  |
-| Westfell | Sentinels' Hill (human) |  |
-| Redridge Hills | Lakeshore (human, dwarf) |  |
-| Dun Morrogh | Kharanas (dwarf, gnome) | South Gate Post (dwarf); North Gate Post (dwarf); Amberstill's Ranch (dwarf); Gates of Ironforge Hold (dwarf); Brewnal Village (dwarf, gnome) |
-| Loch Modain | Thelsamarr (dwarf) | The Farstrider's Lodge (dwarf); North Gate Way (dwarf) |
-| The Wetlands | Menethill Harbour (dwarf, human) |  |
-| Arathy Highlands | Refuge Point (human, dwarf) | Dabyrie's Farm (human) |
-| Hillsbrand Foothills | Southshores (human) | Hillsbrand Fields (human); Dun Garrok (dwarf) |
-| Alterrac Mountains | Chillwind Camp (human, gnome, dwarf) | Dalaren (human, gnome) |
-| The Hinterland | Aerie Peaks (dwarf) | Quel'Danil Hall (highelf) |
-| Silverpine Wood |  | Ambermills (human) |
-| West Plaguelands | Chillwind Point (human, gnome, dwarf) |  |
-| The Badlands |  | Hammertoe's Dig (dwarf) |
-| The Burning Steppe | Morgan's Vigils (human, dwarf, gnome, nightelf) |  |
-| Swamp of Sorrow |  | The Harbourage (draenei) |
-| The Blasted Land | Nethergard Keep (human, gnome) |  |
-| Deadwinds Pass | Deadman's Cross (human) |  |
-| Stranglethorne Vale |  | The Rebels' Camp (human) |
-| Teldrasil | Dolanar (nightelf) | Darnasus Gate (nightelf) |
-| Darkshores | Auberdeen (nightelf, dwarf) | Grove of the Ancient (nightelf) |
-| Ashen Vale | Astranar (nightelf) | Maestra's Camp (nightelf); Raynewood Tower (nightelf) |
-| Stonetalon Peaks |  | Stonetalon Summit (nightelf) |
-| The Barrens |  | Northwatch Fort (human); Bael Moden (dwarf); Honour's Stand (human) |
-| Durothar |  | Tiragarde Fort (human) |
-| Mullgore |  | Bael'dun Dig (dwarf) |
-| The Thousand Needles | Thalanar (nightelf) |  |
-| Desolance | Nijel's Camp (human, nightelf, dwarf) |  |
-| Ferallas | Feathermoon Hold (nightelf) |  |
-| Dustwallow Mire | Theramoor (human, dwarf) | Sentry Point (human); North Point Watch (human) |
-| Azhara | Talrendis Camp (nightelf) |  |
-| Fellwood |  | Talonbranch Glades (nightelf) |
-| Winterspring Vale |  | Starfall Hamlet (nightelf) |
-| Boreal Tundra | Valiance Hold (human, dwarf, gnome) | Fizzcrank Airstrips (gnome); Fizzcrank Pumping Stations (gnome); Farshire Fields (human) |
-| Howling Fjords | Valguard (human, nightelf, dwarf, gnome) | Westguarde Keep (human, dwarf); Fort Wildervarr (human); Explorers' League Outposts (dwarf); Steel Gates (dwarf) |
-| Dragonsblight | Wintergard Keep (human, nightelf, dwarf, gnome) | Stars' Rests (nightelf) |
-| Grizzled Hills | Amberpine Lodges (human) | Westfall Brigade Encampments (human) |
-| The Stormy Peaks |  | Frosthild (dwarf) |
-| Crystalsong Wood |  | Windrunner's Overlooks (highelf) |
-| Winter's Grasp | Valiance Camp (human, dwarf, gnome, nightelf, draenei) |  |
-| Hellfire Peninsular | Honour Hold (human, dwarf) | Temple of Telhamatt (draenei) |
-| Zangermarsh |  | Telredorr (draenei); Orebor Harbourage (draenei) |
-| Terokar Forest | Allerian Strongholds (human, highelf) |  |
-| Nagrande | Telaarr (draenei) |  |
-| Blades Edge Mountains | Sylvanarr (nightelf, dwarf) | Toshley's Stations (gnome) |
-| Shadowmoon Vale | Wildhammer Strongholds (dwarf) |  |
+| Elwynn Forest | Goldshire (human) | Eastvale Logging Camp (human) |
+| Duskwood | Darkshire (human) |  |
+| Westfall | Sentinel Hill (human) |  |
+| Redridge Mountains | Lakeshire (human, dwarf) |  |
+| Dun Morogh | Kharanos (dwarf, gnome) | South Gate Outpost (dwarf); North Gate Outpost (dwarf); Amberstill Ranch (dwarf); Gates of Ironforge (dwarf); Brewnall Village (dwarf, gnome) |
+| Loch Modan | Thelsamar (dwarf) | The Farstrider Lodge (dwarf); North Gate Pass (dwarf) |
+| Wetlands | Menethil Harbor (dwarf, human) |  |
+| Arathi Highlands | Refuge Pointe (human, dwarf) | Dabyrie's Farmstead (human) |
+| Hillsbrad Foothills | Southshore (human) | Hillsbrad Fields (human); Dun Garok (dwarf) |
+| Alterac Mountains | Chillwind Camp (human, gnome, dwarf) | Dalaran (human, gnome) |
+| The Hinterlands | Aerie Peak (dwarf) | Quel'Danil Lodge (highelf) |
+| Silverpine Forest |  | Ambermill (human) |
+| Western Plaguelands | Chillwind Point (human, gnome, dwarf) |  |
+| Badlands |  | Hammertoe's Digsite (dwarf) |
+| Burning Steppes | Morgan's Vigil (human, dwarf, gnome, nightelf) |  |
+| Swamp of Sorrows |  | The Harborage (draenei) |
+| Blasted Lands | Nethergarde Keep (human, gnome) |  |
+| Deadwind Pass | Deadman's Crossing (human) |  |
+| Stranglethorn Vale |  | Rebel Camp (human) |
+| Teldrassil | Dolanaar (nightelf) | Darnassus (nightelf) |
+| Darkshore | Auberdine (nightelf, dwarf) | Grove of the Ancients (nightelf) |
+| Ashenvale | Astranaar (nightelf) | Maestra's Post (nightelf); Raynewood Retreat (nightelf) |
+| Stonetalon Mountains |  | Stonetalon Peak (nightelf) |
+| The Barrens |  | Northwatch Hold (human); Bael Modan (dwarf); Honor's Stand (human) |
+| Durotar |  | Tiragarde Keep (human) |
+| Mulgore |  | Bael'dun Digsite (dwarf) |
+| Thousand Needles | Thalanaar (nightelf) |  |
+| Desolace | Nijel's Point (human, nightelf, dwarf) |  |
+| Feralas | Feathermoon Stronghold (nightelf) |  |
+| Dustwallow Marsh | Theramore (human, dwarf) | Sentry Point (human); North Point Tower (human) |
+| Azshara | Talrendis Point (nightelf) |  |
+| Felwood |  | Talonbranch Glade (nightelf) |
+| Winterspring |  | Starfall Village (nightelf) |
+| Borean Tundra | Valiance Keep (human, dwarf, gnome) | Fizzcrank Airstrip (gnome); Fizzcrank Pumping Station (gnome); Farshire (human) |
+| Howling Fjord | Valgarde (human, nightelf, dwarf, gnome) | Westguard Keep (human, dwarf); Fort Wildervar (human); Explorers' League Outpost (dwarf); Steel Gate (dwarf) |
+| Dragonblight | Wintergarde Keep (human, nightelf, dwarf, gnome) | Stars' Rest (nightelf) |
+| Grizzly Hills | Amberpine Lodge (human) | Westfall Brigade Encampment (human) |
+| The Storm Peaks |  | Frosthold (dwarf) |
+| Crystalsong Forest |  | Windrunner's Overlook (highelf) |
+| Wintergrasp | Valiance Landing Camp (human, dwarf, gnome, nightelf, draenei) |  |
+| Hellfire Peninsula | Honor Hold (human, dwarf) | Temple of Telhamat (draenei) |
+| Zangarmarsh |  | Telredor (draenei); Orebor Harborage (draenei) |
+| Terokkar Forest | Allerian Stronghold (human, highelf) |  |
+| Nagrand | Telaar (draenei) |  |
+| Blade's Edge Mountains | Sylvanaar (nightelf, dwarf) | Toshley's Station (gnome) |
+| Shadowmoon Valley | Wildhammer Stronghold (dwarf) |  |
 
-## What a Commonwealth character meets
+## What a Alliance character meets
 
 | Zone | Its town, and who hold it | Its posts |
 |---|---|---|
-| Arathy Highlands |  | Hammerfell (orc, troll); Go'Shek's Farm (orc) |
-| Hillsbrand Foothills | Tarrens Mill (deathless) |  |
-| Alterrac Mountains | Frostwolf Camp (orc, troll) |  |
-| The Hinterland | Revantusk Hamlet (troll) |  |
-| Silverpine Wood | The Sepulchre (deathless) |  |
-| Tirisfell Glades | Brills (deathless) | Deathknells (deathless); The Bulwarks (deathless); Ruins of Lordaeran (deathless) |
-| West Plaguelands | The West Bulwark (deathless) |  |
-| The Badlands | Kargath Post (orc, troll, tauren, deathless) |  |
-| The Burning Steppe | Flame Crests (orc, troll) |  |
-| Swamp of Sorrow | Stonardh (orc) |  |
-| Stranglethorne Vale | Grom'gol Camp (orc, troll) |  |
-| Ashen Vale | Splintertree Camp (orc, troll) | Warsong Logging Camp (orc) |
-| Stonetalon Peaks | Sun Rock Rest (orc, tauren) | Malaka'jinn (troll); Camp Aparache (tauren) |
-| The Barrens | The Crossroad (orc, tauren, troll) | Camp Taurajoe (tauren); Far Watch (orc); The Mor'shan Ramparts (orc); Grol'dom Farmstead (orc) |
-| Durothar | Razor Hills (orc, troll) | Valley of Trial (orc); Sen'jin Hamlet (troll); Orgrimar Gate (orc) |
-| Mullgore | Bloodhoof Hamlet (tauren) | Red Cloud Mesas (tauren); Thunder Bluffs (tauren) |
-| The Thousand Needles | Freewinds Post (tauren) | Whitereach Camp (tauren); The Great Lifts (tauren) |
-| Desolance | Shadowprey Hamlet (troll, tauren) |  |
-| Ferallas | Camp Mojash (tauren, orc) |  |
-| Dustwallow Mire | Brackenwall Hamlet (orc, troll) |  |
-| Azhara | Valormoq (orc, troll) |  |
-| Fellwood | Bloodvenom Camp (orc, tauren) |  |
-| Boreal Tundra |  | Warsong Fortress (orc, tauren); Garrosh's Landings (orc); Bor'gorok Outposts (orc); Taunka'lee Village (tauren) |
-| Howling Fjords | Vengeance Landings (deathless) | New Agamande (deathless); Apothecary Camps (deathless); Camp Winterhoofs (tauren) |
-| Dragonsblight |  | Agmar's Hammers (orc, troll); Venomspites (deathless) |
-| Grizzled Hills | Conquest Holds (orc, tauren) | Camp Oneqwa (tauren) |
-| The Stormy Peaks |  | Grom'arsh Crash Sites (orc); Camp Tunka'loh (tauren) |
-| Crystalsong Wood |  | Sunreaver's Commands (bloodelf) |
-| Winter's Grasp |  | Blood Pact Landing (orc, troll) |
-| Hellfire Peninsular |  | Thrallmarr (orc, troll); Falcon's Watch (bloodelf); Mag'harr Post (orc); Spinebreaker Posts (orc) |
-| Zangermarsh | Zabra'jinn (troll) | Swamprat Posts (orc, troll) |
-| Terokar Forest |  | Stonebreaker Holds (orc, troll) |
-| Nagrande |  | Garadarr (orc) |
-| Blades Edge Mountains |  | Thunderlord Strongholds (orc); Mok'Nathal Hamlet (orc) |
-| Shadowmoon Vale |  | Shadowmoon Hamlet (orc, troll) |
+| Arathi Highlands |  | Hammerfall (orc, troll); Go'Shek Farm (orc) |
+| Hillsbrad Foothills | Tarren Mill (deathless) |  |
+| Alterac Mountains | Frostwolf Village (orc, troll) |  |
+| The Hinterlands | Revantusk Village (troll) |  |
+| Silverpine Forest | The Sepulcher (deathless) |  |
+| Tirisfal Glades | Brill (deathless) | Deathknell (deathless); The Bulwark (deathless); Ruins of Lordaeron (deathless) |
+| Western Plaguelands | The Bulwark (deathless) |  |
+| Badlands | Kargath (orc, troll, tauren, deathless) |  |
+| Burning Steppes | Flame Crest (orc, troll) |  |
+| Swamp of Sorrows | Stonard (orc) |  |
+| Stranglethorn Vale | Grom'gol Base Camp (orc, troll) |  |
+| Ashenvale | Splintertree Post (orc, troll) | Warsong Lumber Camp (orc) |
+| Stonetalon Mountains | Sun Rock Retreat (orc, tauren) | Malaka'jin (troll); Camp Aparaje (tauren) |
+| The Barrens | The Crossroads (orc, tauren, troll) | Camp Taurajo (tauren); Far Watch Post (orc); The Mor'shan Rampart (orc); Grol'dom Farm (orc) |
+| Durotar | Razor Hill (orc, troll) | Valley of Trials (orc); Sen'jin Village (troll); Orgrimmar (orc) |
+| Mulgore | Bloodhoof Village (tauren) | Red Cloud Mesa (tauren); Thunder Bluff (tauren) |
+| Thousand Needles | Freewind Post (tauren) | Whitereach Post (tauren); The Great Lift (tauren) |
+| Desolace | Shadowprey Village (troll, tauren) |  |
+| Feralas | Camp Mojache (tauren, orc) |  |
+| Dustwallow Marsh | Brackenwall Village (orc, troll) |  |
+| Azshara | Valormok (orc, troll) |  |
+| Felwood | Bloodvenom Post (orc, tauren) |  |
+| Borean Tundra |  | Warsong Hold (orc, tauren); Garrosh's Landing (orc); Bor'gorok Outpost (orc); Taunka'le Village (tauren) |
+| Howling Fjord | Vengeance Landing (deathless) | New Agamand (deathless); Apothecary Camp (deathless); Camp Winterhoof (tauren) |
+| Dragonblight |  | Agmar's Hammer (orc, troll); Venomspite (deathless) |
+| Grizzly Hills | Conquest Hold (orc, tauren) | Camp Oneqwah (tauren) |
+| The Storm Peaks |  | Grom'arsh Crash-Site (orc); Camp Tunka'lo (tauren) |
+| Crystalsong Forest |  | Sunreaver's Command (bloodelf) |
+| Wintergrasp |  | Horde Landing (orc, troll) |
+| Hellfire Peninsula |  | Thrallmar (orc, troll); Falcon Watch (bloodelf); Mag'har Post (orc); Spinebreaker Post (orc) |
+| Zangarmarsh | Zabra'jin (troll) | Swamprat Post (orc, troll) |
+| Terokkar Forest |  | Stonebreaker Hold (orc, troll) |
+| Nagrand |  | Garadar (orc) |
+| Blade's Edge Mountains |  | Thunderlord Stronghold (orc); Mok'Nathal Village (orc) |
+| Shadowmoon Valley |  | Shadowmoon Village (orc, troll) |
 
 ## The guards, after WoW's
 
-Each people has two: one who fights hand to hand and one from afar. (deathless: the undead; tauren: Oxkin.)
+Each people has two: one who fights hand to hand and one from afar. (deathless: the undead; tauren: Tauren.)
 
 | People | WoW's, and how they look | Ours |
 |---|---|---|

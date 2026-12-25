@@ -1,10 +1,10 @@
 // The zones as each side finds them (Steve 2026-12-24: "Playing as the Horde"; 2026-12-25: "Areas where there is the rival faction,
 // e.g. as a horde there should be astrannar in ashenvale - include the settlement / landmark and have the mobs be the relevant
-// race(s)"): the same ground, wild mobs and chests, but each lands at his own side's town there, where WoW has it (Hammerfell,
-// Tarrens Mill, Grom'gol...; the Commonwealth's Northwatch, Thalanaar, Feathermoon...), and the other side's town stands where
+// race(s)"): the same ground, wild mobs and chests, but each lands at his own side's town there, where WoW has it (Hammerfall,
+// Tarren Mill, Grom'gol...; the Alliance's Northwatch, Thalanaar, Feathermoon...), and the other side's town stands where
 // it does in WoW, whole, held against him by its own people (`rival`), as do its smaller places (`posts`: posts.ts, garrison.ts).
-// The neutral towns are the same for both, but for whose beast flies you (`PACT_FLIERS`, peoples.ts). In the Commonwealth's own
-// country, where WoW's Horde has no town, a Blood Pact character has a scouts' camp and no quests.
+// The neutral towns are the same for both, but for whose beast flies you (`PACT_FLIERS`, peoples.ts). In the Alliance's own
+// country, where WoW's Horde has no town, a Horde character has a scouts' camp and no quests.
 import type { MarkKind } from '../landmarks';
 import type { Faction } from '../sides';
 import { SETTLEMENT } from '../town';
@@ -23,25 +23,25 @@ interface Landing {
   scouts?: true;
 }
 export const PACT_TOWNS: Partial<Record<ZoneId, Landing>> = {
-  hillsbrad: { at: 'Tarrens Mill' }, arathi: { at: 'Hammerfell' }, alterac: { at: [106, 92], sett: 'Frostwolf Camp' },
-  hinterlands: { at: [140, 112], sett: 'Revantusk Hamlet' }, plague: { at: 'The West Bulwark' }, peaks: { at: [110, 30], sett: 'Flame Crests' },
-  moonwood: { at: [130, 78], sett: 'Splintertree Camp' }, desolace: { at: 'Shadowprey Hamlet' }, dustwallow: { at: 'Brackenwall Hamlet' },
-  cove: { at: 'Valormoq' }, felwood: { at: [48, 96], sett: 'Bloodvenom Camp', was: 'moonwell' }, jungle: { at: "Grom'gol Camp", was: 'piratelanding' },
-  borean: { at: 'Warsong Fortress' }, howlingfjord: { at: 'Vengeance Landings' }, dragonblight: { at: "Agmar's Hammers" }, grizzly: { at: 'Conquest Holds' }, wintergrasp: { at: 'Horde Landings', sett: 'Blood Pact Landing' },
-  hellfire: { at: 'Thrallmarr' }, zangarmarsh: { at: "Zabra'jinn", was: 'elftower' }, terokkar: { at: 'Stonebreaker Holds' }, nagrand: { at: 'Garadarr' },
-  bladesedge: { at: 'Thunderlord Strongholds' }, shadowmoon: { at: 'Shadowmoon Hamlet' },
-  plains: { at: "Jerrod's Landing", scouts: true }, westfall: { at: 'The Dust Plain', scouts: true }, redridge: { at: 'Three Corner', scouts: true }, haunted: { at: 'The Hushed Banks', scouts: true },
-  dunmorogh: { at: 'Misty Pine Refuges', scouts: true }, lochmodan: { at: 'Grizzlepaw Ridges', scouts: true }, wetlands: { at: 'Direforge Hills', scouts: true }, teldrassil: { at: [108, 49], sett: 'The Cleft', scouts: true },
-  darkshore: { at: 'The Long Wash', scouts: true }, deadwind: { at: "Ariden's Camp", scouts: true }, blastedlands: { at: 'Garrison Armouries', scouts: true },
+  hillsbrad: { at: 'Tarren Mill' }, arathi: { at: 'Hammerfall' }, alterac: { at: [106, 92], sett: 'Frostwolf Village' },
+  hinterlands: { at: [140, 112], sett: 'Revantusk Village' }, plague: { at: 'The Bulwark' }, peaks: { at: [110, 30], sett: 'Flame Crest' },
+  moonwood: { at: [130, 78], sett: 'Splintertree Post' }, desolace: { at: 'Shadowprey Village' }, dustwallow: { at: 'Brackenwall Village' },
+  cove: { at: 'Valormok' }, felwood: { at: [48, 96], sett: 'Bloodvenom Post', was: 'moonwell' }, jungle: { at: "Grom'gol Base Camp", was: 'piratelanding' },
+  borean: { at: 'Warsong Hold' }, howlingfjord: { at: 'Vengeance Landing' }, dragonblight: { at: "Agmar's Hammer" }, grizzly: { at: 'Conquest Hold' }, wintergrasp: { at: 'Warsong Camp', sett: 'Horde Landing' },
+  hellfire: { at: 'Thrallmar' }, zangarmarsh: { at: "Zabra'jin", was: 'elftower' }, terokkar: { at: 'Stonebreaker Hold' }, nagrand: { at: 'Garadar' },
+  bladesedge: { at: 'Thunderlord Stronghold' }, shadowmoon: { at: 'Shadowmoon Village' },
+  plains: { at: "Jerod's Landing", scouts: true }, westfall: { at: 'The Dust Plains', scouts: true }, redridge: { at: 'Three Corners', scouts: true }, haunted: { at: 'The Hushed Bank', scouts: true },
+  dunmorogh: { at: 'Misty Pine Refuge', scouts: true }, lochmodan: { at: 'Grizzlepaw Ridge', scouts: true }, wetlands: { at: 'Direforge Hill', scouts: true }, teldrassil: { at: [108, 49], sett: 'The Cleft', scouts: true },
+  darkshore: { at: 'The Long Wash', scouts: true }, deadwind: { at: "Ariden's Camp", scouts: true }, blastedlands: { at: 'Garrison Armory', scouts: true },
 };
 
-/** And where a Commonwealth character lands in the ten zones whose own town is the Blood Pact's: the Commonwealth's fort or camp there in WoW
+/** And where a Alliance character lands in the ten zones whose own town is the Horde's: the Alliance's fort or camp there in WoW
  *  (`scouts`: it has no town there, only a fort or a dig at most). */
 export const CAMPS: Partial<Record<ZoneId, Landing>> = {
-  durotar: { at: 'Tiragarde Fort', scouts: true }, barrens: { at: 'Northwatch Fort', scouts: true }, mulgore: { at: "Bael'dun Dig", scouts: true }, canyons: { at: 'Stonetalon Summit' }, badlands: { at: "Hammertoe's Dig", scouts: true }, swamp: { at: 'The Harbourage' },
-  silverpine: { at: 'Ambermills', scouts: true }, tirisfal: { at: 'Nightmare Vales', scouts: true }, thousandneedles: { at: [14, 66], sett: 'Thalanar' }, forest: { at: 'The Forgotten Coasts', sett: 'Feathermoon Hold' },
+  durotar: { at: 'Tiragarde Keep', scouts: true }, barrens: { at: 'Northwatch Hold', scouts: true }, mulgore: { at: "Bael'dun Digsite", scouts: true }, canyons: { at: 'Stonetalon Peak' }, badlands: { at: "Hammertoe's Digsite", scouts: true }, swamp: { at: 'The Harborage' },
+  silverpine: { at: 'Ambermill', scouts: true }, tirisfal: { at: 'Nightmare Vale', scouts: true }, thousandneedles: { at: [14, 66], sett: 'Thalanaar' }, forest: { at: 'The Forgotten Coast', sett: 'Feathermoon Stronghold' },
 };
-/** The Blood Pact's towns that are a landmark of their own: that stands, held as its posts are, not a town of huts in its place. */
+/** The Horde's towns that are a landmark of their own: that stands, held as its posts are, not a town of huts in its place. */
 const HOLDS = new Set<ZoneId>(['arathi', 'dragonblight', 'borean', 'wintergrasp', 'hellfire', 'nagrand', 'terokkar', 'bladesedge', 'shadowmoon']);
 /** The other side's town in a zone, for a character of `side`: where it stands, and its name. */
 export function rivalTown(k: ZoneId, side: Faction): { at: [number, number]; name: string } | undefined {

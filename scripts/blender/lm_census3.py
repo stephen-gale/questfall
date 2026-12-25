@@ -251,7 +251,7 @@ def dig_site():
 
 
 def great_lift():
-    """The great lift in our own design (Thousand Needles'): a sheer red cliff face behind, a tall timber tower against it
+    """The great lift in our own design (Thousand Needle'): a sheer red cliff face behind, a tall timber tower against it
     with a winch house on top, two great wheels, ropes running down to a railed platform at its foot."""
     k = Kit('lm_great_lift', seed=909)
     for i in range(7):  # (the cliff)

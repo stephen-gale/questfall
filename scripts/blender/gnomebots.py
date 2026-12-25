@@ -1,11 +1,11 @@
 # Gnomeregan's machines, in the broad Vanilla WoW style, built from riveted hard parts (scripts/blender/elemkit.py does
 # the bake, the materials and the export; scripts/blender/dragonkit.py the keyed clips). Every part rides one bone.
 #
-#   gnometank    the Gearspur Crawler (Mechano-Tanks, Mechano-Flamewalkers): a green car of a hull on four clawed spider
+#   gnometank    the Mechano-Tank (Mechano-Tanks, Mechano-Flamewakers): a green car of a hull on four clawed spider
 #                legs, two headlamps and a gun in front, a boiler with a brass funnel behind, a leper gnome at the wheel
-#   gnomestrider the Cogwing Sentry (Mechanized Sentries): a red mechanical ostrich: a ringed steel neck, a long brass
+#   gnomestrider the Mechanized Sentry (Mechanized Sentries): a red mechanical ostrich: a ringed steel neck, a long brass
 #                beak under two great green lamps, exhaust pipes fanned out for a tail, sprung legs on three-toed feet
-#   gnomebot     the Nullbolt Enforcer (Arcane Nullifiers, Techbot): a barrel-chested steel walker, one yellow lamp for a
+#   gnomebot     the Arcane Nullifier X-21 (Arcane Nullifiers, Techbot): a barrel-chested steel walker, one yellow lamp for a
 #                face under a peaked brow, pipes over its shoulders, two pincer arms and two small ones, boiler boots
 #
 #   python scripts/blender/gnomebots.py <KayKit Adventurers dir> <out dir> gnometank|gnomestrider|gnomebot|mountstrider

@@ -1,4 +1,4 @@
-# Builds the Harpy Stormcaller (models/harpycaster source GLB), the harpy's spellcaster, in Blender, headless, on top
+# Builds the Bloodfeather Sorceress (models/harpycaster source GLB), the harpy's spellcaster, in Blender, headless, on top
 # of the Harpy: it opens the harpy.blend that scripts/blender/harpy.py writes (so any rebuild of the Harpy carries
 # over: run that first), and keeps its rig, meshes and every clip. Her plumage shifts from teal to storm violet and
 # her crimson crest and feather tips to electric cyan; a crown of tall plumes rises straight up over the crest (a

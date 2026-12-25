@@ -1,5 +1,5 @@
 // Bosses' own weapons, shields and armour (Steve 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses
-// classic loot"): WoW's best known from each, under its name (a letter changed where it's a person's), each its own model
+// classic loot"): WoW's best known from each, under its name, each its own model
 // (scripts/blender/weapons.py, weapons_bosses.py and weapons_far.py, from WoW's pictures; armour: bossArmour.ts). In a dungeon where only the last boss stands he
 // leaves what the others there do in WoW. The old world's are here, Outland's and Northrend's in bossLootFar.ts. How often: RIFT_LOOT.own; how good: `bossItem`.
 import { ARMOUR_ROWS } from './bossArmour';
@@ -12,14 +12,14 @@ export interface BossArm { look: string; name: string; kind: ItemKind; weapon?: 
 /** Armour (rows in bossArmour.ts) has its material, and its `skin`: which of armourSkins.ts it's drawn in, or a model of its own (its `look`). */
 /** Its model (gw_<look>) and picture (w_<look>), its name, what it is, and who leaves it. */
 const ROWS: readonly ArmRow[] = [
-  // Ragefire Cavern
+  // Ragefire Chasm
   ['cursed_felblade', 'Cursed Felblade', 'one sword', 'taragamon'],
-  // The Wailing Caves
+  // Wailing Caverns
   ['venomspit_bow', 'Venomstrike', 'ranged bow', 'mutanus'],
   ['stinging_viper', 'Stinging Viper', 'one mace', 'mutanus'],
   ['living_root', 'Living Root', 'ranged staff', 'mutanus'],
   ['kreshs_back', 'Kresh\'s Back', 'shield', 'mutanus'],
-  // The Dead Mines
+  // The Deadmines
   ['redmask_barb', 'Cruel Barb', 'one sword', 'vancleeve'],
   ['foremans_maul', 'Smite\'s Mighty Hammer', 'two mace', 'vancleeve'],
   ['foremans_reaver', 'Smite\'s Reaver', 'one axe', 'vancleeve'],
@@ -27,123 +27,123 @@ const ROWS: readonly ArmRow[] = [
   ['emberstone_staff', 'Emberstone Staff', 'ranged staff', 'vancleeve'],
   ['buzzer_blade', 'Buzzer Blade', 'one dagger', 'vancleeve'],
   ['impaling_harpoon', 'Impaling Harpoon', 'two spear', 'vancleeve'],
-  // Shadefang Keep
+  // Shadowfang Keep
   ['crimson_hatchet', 'Butcher\'s Cleaver', 'one axe', 'arugal'],
   ['meteor_shard', 'Meteor Shard', 'one dagger', 'arugal'],
   ['odos_ley_staff', 'Odo\'s Ley Staff', 'ranged staff', 'arugal'],
   ['arced_war_axe', 'Arced War Axe', 'two axe', 'arugal'],
-  // Blackfathom Depths
+  // Blackfathom Deeps
   ['strike_hydra', 'Strike of the Hydra', 'two sword', 'akumei'],
   ['rod_sleepwalker', 'Rod of the Sleepwalker', 'ranged staff', 'akumei'],
   ['bite_serrakis', 'Bite of Serra\'kis', 'one dagger', 'akumei'],
   ['fallenroot_bow', 'Fallenroot Longbow', 'ranged bow', 'akumei'],
-  // The Stockades
+  // The Stockade
   ['prison_shank', 'Prison Shank', 'one dagger', 'thredd'],
   ['kams_stick', 'Kam\'s Walking Stick', 'ranged staff', 'thredd'],
-  // Scarlet Abbey Graveyard
+  // Scarlet Monastery Graveyard
   ['morbid_dawn', 'Morbid Dawn', 'two sword', 'thalnus'],
   ['necrotic_wand', 'Necrotic Wand', 'ranged wand', 'thalnus'],
-  // Gnomeragan
+  // Gnomeregan
   ['left_arm', 'Thermaplugg\'s Left Arm', 'two axe', 'thermaplugg'],
   ['central_core', 'Thermaplugg\'s Central Core', 'shield', 'thermaplugg'],
   ['hydrocane', 'Hydrocane', 'ranged staff', 'thermaplugg'],
   ['electro_leg', 'Electrocutioner Leg', 'one sword', 'thermaplugg'],
   ['crowd_pummeler', 'Manual Crowd Pummeler', 'two mace', 'thermaplugg'],
-  // Razorfen Krall
+  // Razorfen Kraul
   ['corpsehewer', 'Corpsemaker', 'two axe', 'charlgah'],
   ['nightstalker_bow', 'Nightstalker Bow', 'ranged bow', 'charlgah'],
   ['heart_agamaggan', 'Heart of Agamaggan', 'shield', 'charlgah'],
   ['swinetusk_shank', 'Swinetusk Shank', 'one dagger', 'charlgah'],
   ['prophet_spine', 'Death Prophet Spine', 'ranged staff', 'charlgah'],
-  // Scarlet Abbey Library
+  // Scarlet Monastery Library
   ['glamour_rod', 'Illusionary Rod', 'ranged staff', 'doane'],
   ['hypnotic_blade', 'Hypnotic Blade', 'one dagger', 'doane'],
-  // Scarlet Abbey Armoury
+  // Scarlet Monastery Armory
   ['ravager', 'Ravager', 'two axe', 'herod'],
-  // Scarlet Abbey Cathedral
+  // Scarlet Monastery Cathedral
   ['vigil_mace', 'Hand of Righteousness', 'one mace', 'whitemane'],
   ['vigil_heater', 'Aegis of the Scarlet Commander', 'shield', 'whitemane'],
   ['vigil_maul', 'Mograine\'s Might', 'two mace', 'whitemane'],
-  // Razorfen Barrow
+  // Razorfen Downs
   ['coldrage_dagger', 'Coldrage Dagger', 'one dagger', 'amnennar'],
   ['xcaliboar', 'X\'caliboar', 'two sword', 'amnennar'],
   ['plaguerot_sprig', 'Plaguerot Sprig', 'ranged wand', 'amnennar'],
-  // Uldamon
+  // Uldaman
   ['stoneslayer', 'Stoneslayer', 'two sword', 'archaedus'],
   ['galgann_hammer', 'Galgann\'s Firehammer', 'one mace', 'archaedus'],
   ['baelog_bow', 'Baelog\'s Shortbow', 'ranged bow', 'archaedus'],
   ['olaf_shield', 'Olaf\'s All Purpose Shield', 'shield', 'archaedus'],
   ['stonekeeper_spire', 'Stone Keeper Spire', 'ranged staff', 'archaedus'],
-  // Zul'Farrag
+  // Zul'Farrak
   ['sandfang', 'Jang\'thraze the Protector', 'one sword', 'ukorz'],
   ['sangthraze', 'Sang\'thraze the Deflector', 'one sword', 'ukorz'],
   ['troll_skullcrusher', 'The Hand of Antu\'sul', 'one mace', 'ukorz'],
   ['vexing_cane', 'Zum\'rah\'s Vexing Cane', 'ranged staff', 'ukorz'],
   ['gahzrilla_fang', 'Gahz\'rilla Fang', 'one dagger', 'ukorz'],
-  // Maraudan
+  // Maraudon
   ['theradras_scepter', 'Princess Theradras\' Scepter', 'two mace', 'theradris'],
   ['eternal_darkness', 'Blade of Eternal Darkness', 'one dagger', 'theradris'],
   ['focal_sword', 'Inventor\'s Focal Sword', 'one sword', 'theradris'],
   ['gatorbite_axe', 'Gatorbite Axe', 'two axe', 'theradris'],
   ['noxious_shooter', 'Noxious Shooter', 'ranged wand', 'theradris'],
-  // The Sunken Temple
+  // The Temple of Atal'Hakkar
   ['dragons_call', 'Dragon\'s Call', 'one sword', 'eranikus'],
   ['spire_hakkar', 'Spire of Hakkar', 'ranged staff', 'eranikus'],
   ['dire_nail', 'Dire Nail', 'one dagger', 'eranikus'],
   ['smoldering_claw', 'Smoldering Claw', 'two spear', 'eranikus'],
-  // Blackrock Deeps
+  // Blackrock Depths
   ['anvilbreaker', 'Ironfoe', 'one mace', 'thaurisson'],
   ['dreadforge', 'Dreadforge Retaliator', 'two axe', 'thaurisson'],
   ['houndmaster_bow', 'Houndmaster\'s Bow', 'ranged bow', 'thaurisson'],
   ['kindling_stave', 'Kindling Stave', 'ranged staff', 'thaurisson'],
   ['flarethorn', 'Flarethorn', 'one dagger', 'thaurisson'],
-  // Lower Blackrock Spires
+  // Lower Blackrock Spire
   ['xbow_talon', 'Blackcrow', 'ranged crossbow', 'wyrmthalak'],
   ['crystalfang', 'Fang of the Crystal Spider', 'one dagger', 'wyrmthalak'],
   ['chillpike', 'Chillpike', 'two spear', 'wyrmthalak'],
   ['bashguuder', 'Bashguuder', 'one mace', 'wyrmthalak'],
   ['trindlehaven', 'Trindlehaven Staff', 'ranged staff', 'wyrmthalak'],
   ['relentless_scythe', 'Relentless Scythe', 'two sword', 'wyrmthalak'],
-  // Dire Mawl East
+  // Dire Maul East
   ['fiendish_machete', 'Fiendish Machete', 'one sword', 'alzzin'],
   ['satyrs_bow', 'Satyr\'s Bow', 'ranged bow', 'alzzin'],
   ['lethtendris_wand', 'Lethtendris\'s Wand', 'ranged wand', 'alzzin'],
-  // Dire Mawl West
+  // Dire Maul West
   ['stoneshatter', 'Stoneshatter', 'ranged crossbow', 'tortheldrim'],
   ['stoneflower', 'Stoneflower Staff', 'ranged staff', 'tortheldrim'],
   ['petrified_bark', 'Petrified Bark Shield', 'shield', 'tortheldrim'],
   ['new_moon', 'Blade of the New Moon', 'one dagger', 'tortheldrim'],
-  // Dire Mawl North
+  // Dire Maul North
   ['barbarous_blade', 'Barbarous Blade', 'two sword', 'gordokk'],
   ['mana_wand', 'Mana Channeling Wand', 'ranged wand', 'gordokk'],
   ['monstrous_glaive', 'Monstrous Glaive', 'two spear', 'gordokk'],
   ['treants_bane', 'Treant\'s Bane', 'two axe', 'gordokk'],
-  // Upper Blackrock Spires
+  // Upper Blackrock Spire
   ['warchiefs_edge', 'Dal\'Rend\'s Sacred Charge', 'one sword', 'drakkisath'],
   ['tribal_guardian', 'Dal\'Rend\'s Tribal Guardian', 'one sword', 'drakkisath'],
   ['felstriker', 'Felstriker', 'one dagger', 'drakkisath'],
   ['doomsaw', 'Blackhand Doomsaw', 'two spear', 'drakkisath'],
   ['draconian_deflector', 'Draconian Deflector', 'shield', 'drakkisath'],
   ['shahram', 'Blackblade of Shahram', 'two sword', 'drakkisath'],
-  // Scholomanse
+  // Scholomance
   ['scholars_charge', 'Headmaster\'s Charge', 'ranged staff', 'gandling'],
   ['silversong', 'Mirah\'s Song', 'one sword', 'gandling'],
   ['bonewing_bow', 'Ancient Bone Bow', 'ranged bow', 'gandling'],
   ['witchblade', 'Witchblade', 'one dagger', 'gandling'],
   ['barovian_sword', 'Barovian Family Sword', 'two sword', 'gandling'],
-  // Strathholme Living Side
+  // Stratholme Main Gate
   ['ghastgrip_wand', 'Skul\'s Ghastly Touch', 'ranged wand', 'balnazzar'],
   ['demonshear', 'Demonshear', 'two sword', 'balnazzar'],
   ['grand_crusader', 'Hammer of the Grand Crusader', 'two mace', 'balnazzar'],
   ['elven_magi', 'Gift of the Elven Magi', 'one dagger', 'balnazzar'],
-  // Strathholme Dead Side
+  // Stratholme Service Entrance
   ['gravelords_runeblade', 'Runeblade of Baron Rivendare', 'two sword', 'rivendere'],
   ['skullforge', 'Skullforge Reaver', 'one sword', 'rivendere'],
   ['slavedriver', 'Slavedriver\'s Cane', 'ranged staff', 'rivendere'],
   ['screeching_bow', 'Screeching Bow', 'ranged bow', 'rivendere'],
   ['nerubenkan', 'Husk of Nerub\'enkan', 'shield', 'rivendere'],
   ['bonescraper', 'Bonescraper', 'one dagger', 'rivendere'],
-  // The Moulten Core
+  // Molten Core
   ['drillspike_disk', 'Drillborer Disk', 'shield', 'gharr'],
   ['lightstone_hammer', 'Aurastone Hammer', 'one mace', 'gharr'],
   ['brutality_blade', 'Brutality Blade', 'one sword', 'gharr'],
@@ -162,10 +162,10 @@ const ROWS: readonly ArmRow[] = [
   ['bonereaver', 'Bonereaver\'s Edge', 'two sword', 'ragnarros'],
   ['spinal_reaper', 'Spinal Reaper', 'two axe', 'ragnarros'],
   ['malistar', 'Malistar\'s Defender', 'shield', 'ragnarros'],
-  // Onyxea's Lair
+  // Onyxia's Lair
   ['deathbringer', 'Deathbringer', 'one axe', 'onyxea'],
   ['viskag', 'Vis\'kag the Bloodletter', 'one sword', 'onyxea'],
-  // Blackwings' Lair
+  // Blackwing Lair
   ['spineshatter', 'Spineshatter', 'one mace', 'razorgorr'],
   ['untamed_blade', 'The Untamed Blade', 'two sword', 'razorgorr'],
   ['dragonfang', 'Dragonfang Blade', 'one dagger', 'vaelastrass'],
@@ -184,7 +184,7 @@ const ROWS: readonly ArmRow[] = [
   ['crulshorukh', 'Crul\'shorukh, Edge of Chaos', 'one axe', 'nefarion'],
   ['lokamir', 'Lok\'amir il Romathis', 'one mace', 'nefarion'],
   ['shadow_flame', 'Staff of the Shadow Flame', 'ranged staff', 'nefarion'],
-  // Zul'Gurubb
+  // Zul'Gurub
   ['fang_venoxis', 'Fang of Venoxis', 'one dagger', 'venoxis'],
   ['jeklik_crusher', 'Jeklik\'s Crusher', 'two mace', 'jeklikk'],
   ['fish_terminator', 'Nat Pagle\'s Fish Terminator', 'ranged staff', 'gahzranka'],
@@ -205,7 +205,7 @@ const ROWS: readonly ArmRow[] = [
   ['zinrokh', 'Zin\'rokh, Destroyer of Worlds', 'two sword', 'hakkarr'],
   ['touch_chaos', 'Touch of Chaos', 'ranged wand', 'hakkarr'],
   ['aegis_blood_god', 'Aegis of the Blood God', 'shield', 'hakkarr'],
-  // The Ruins of Ahn'Qirash
+  // Ruins of Ahn'Qiraj
   ['sacrificial_dagger', 'Qiraji Sacrificial Dagger', 'one dagger', 'kurinnax'],
   ['manslayer_qiraji', 'Manslayer of the Qiraji', 'two sword', 'rajax'],
   ['buru_skull', 'Buru\'s Skull Fragment', 'shield', 'buruu'],
@@ -214,7 +214,7 @@ const ROWS: readonly ArmRow[] = [
   ['imminent_doom', 'Crossbow of Imminent Doom', 'ranged crossbow', 'ossiriann'],
   ['sand_hammer', 'Sand Polished Hammer', 'one mace', 'ossiriann'],
   ['staff_ruins', 'Staff of the Ruins', 'ranged staff', 'ossiriann'],
-  // The Temple of Ahn'Qirash
+  // Temple of Ahn'Qiraj
   ['hammer_jizhi', 'Hammer of Ji\'zhi', 'two mace', 'skeramm'],
   ['qiraji_prophets', 'Staff of the Qiraji Prophets', 'ranged staff', 'skeramm'],
   ['qiraji_wand', 'Wand of Qiraji Nobility', 'ranged wand', 'kryy yaujj vemm'],
@@ -227,7 +227,7 @@ const ROWS: readonly ArmRow[] = [
   ['dark_edge', 'Dark Edge of Insanity', 'two axe', 'cthunn'],
   ['deaths_sting', 'Death\'s Sting', 'one dagger', 'cthunn'],
   ['false_prophet', 'Scepter of the False Prophet', 'one mace', 'cthunn'],
-  // Naxxramus
+  // Naxxramas
   ['widows_remorse', 'Widow\'s Remorse', 'one sword', 'faerlinna'],
   ['widows_embrace', 'The Widow\'s Embrace', 'one mace', 'faerlinna'],
   ['maexxna_fang', 'Maexxna\'s Fang', 'one dagger', 'maexna'],
@@ -270,7 +270,7 @@ export const BOSS_ARMS: readonly BossArm[] = [...[...ROWS, ...FAR_ROWS].map(([lo
 })];
 const BY_NAME = new Map(BOSS_ARMS.map(a => [a.name, a]));
 /** The boss's own piece an item is, if it's one. */
-export const armOf = (it: Pick<Item, 'name' | 'rarity'>): BossArm | undefined => it.rarity === 'blue' || it.rarity === 'epic' ? BY_NAME.get(it.name) : undefined;
+export const armOf = (it: Pick<Item, 'name' | 'rarity'> & { suffixes?: string[] }): BossArm | undefined => (it.rarity === 'blue' || it.rarity === 'epic') && !it.suffixes?.length ? BY_NAME.get(it.name) : undefined;
 
 const uses = (cls: ClassId, a: BossArm) => CLASS_GEAR[cls].kinds.includes(a.kind) && (!a.weapon || CLASS_GEAR[cls].weapons.includes(a.weapon)) && (!a.material || a.material === ARMOUR_OF[cls]);
 /** What a boss leaves that `cls` can use, at `level` (no helms or shoulders before KIND_LEVEL). */

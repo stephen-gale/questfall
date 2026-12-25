@@ -128,7 +128,7 @@ def roost(name, rock, seed):
     k.skull(-1.9, -2.2, 0, 0.3, 30); return k
 
 def raptornest():
-    """The Raptor Grounds: a tall den of woven boughs under a crown of stakes, feathers hung on it, and low nests about."""
+    """Raptor Grounds: a tall den of woven boughs under a crown of stakes, feathers hung on it, and low nests about."""
     k = Wild('lm_raptor_den', 124); prof = ((0, 2.7), (0.8, 2.55), (1.6, 2.1), (2.4, 1.55), (3.2, 1.12), (3.9, 1.0), (4.4, 1.12)); m = k.mark()
     for (z, r), (z1, r1) in zip(prof, prof[1:]): k.cyl(r * 0.9, r1 * 0.9, z1 - z, (0, 0, z), n=12, paint=STICK_D)
     z = 0.12

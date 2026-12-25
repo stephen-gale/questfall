@@ -1,4 +1,4 @@
-# Builds the Gravelback Geomancer (mobs/troggcaster source GLB), the troggs' earth-caster, on top of the Trogg: it opens
+# Builds the Stonesplinter Geomancer (mobs/troggcaster source GLB), the troggs' earth-caster, on top of the Trogg: it opens
 # the trogg.blend that scripts/blender/trogg.py writes (so any change to the trogg carries over), sets the club aside,
 # and gives him what the wiki's trogg geomancers, shamans, seers and oracles share (reference brief:
 # mobs/trogg/reference-brief.md on the models branch): the same hunched body, in the slate-blue hide and white stone
