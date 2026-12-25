@@ -819,6 +819,7 @@ export const levelPower = (level: number, cls: ClassId = 'knight') => Math.pow(R
 export const mods = (s: State) => {
   const style: Style = s.style ?? 'shield', close = s.level >= IDENTITY.close.level ? s.cls ?? 'knight' : undefined, kit = s.kit?.styles?.[style], weapon = kit?.weapon ?? 'sword', wt = WEAPON_TYPES[weapon];
   const speed = (1 + f(s, 'haste')), auto = AUTO[style];
+  const maxHp = Math.round((PLAYER.hp + f(s, 'hp') + lv(s, 'hp')) * (1 + f(s, 'vigour')) * (close === 'druid' && style === 'shield' ? 1 + IDENTITY.close.hide : 1));
   return {
     style, weapon, off: kit?.off,
     /** Everything you deal is multiplied by `out` (gear and level, the weapon's damage against your level's);
@@ -880,7 +881,7 @@ export const mods = (s: State) => {
     multiTargets: ABILITIES.multishot.targets + f(s, 'multishot'),
     rapidfire: ABILITIES.rapidfire.damage * (1 + f(s, 'rapidfire')), barrage: f(s, 'barrage') > 0,
     trapStun: f(s, 'trapStun'), trapHeal: f(s, 'trapHeal'),
-    maxHp: Math.round((PLAYER.hp + f(s, 'hp') + lv(s, 'hp')) * (1 + f(s, 'vigour')) * (close === 'druid' && style === 'shield' ? 1 + IDENTITY.close.hide : 1)),
+    maxHp,
     crit: Math.min(1, f(s, 'crit') + lv(s, 'crit')), critMult: 2 + f(s, 'critDamage') + Math.max(0, f(s, 'crit') + lv(s, 'crit') - 1), // (chance past certain goes to a crit's damage: the late sets')
     leech: f(s, 'leech'),
     cleaveTargets: ABILITIES.cleave.targets + f(s, 'cleave') + (s.cls === 'druid' && style === 'shield' ? IDENTITY.bear : 0),
@@ -904,7 +905,7 @@ export const mods = (s: State) => {
     rageGain: 1 + f(s, 'rageGain'),
     rageMax: RAGE.max + f(s, 'rageMax'), // how much rage you can hold
     rageHeal: f(s, 'rageHeal'), rampage: f(s, 'rampage') > 0,
-    regenAfter: Math.max(1.5, PLAYER.regenAfter - 2.4 * (f(s, 'regen') + lv(s, 'regen'))), regen: PLAYER.regen * (1 + f(s, 'regen') + lv(s, 'regen')),
+    regenAfter: Math.max(1.5, PLAYER.regenAfter - 2.4 * (f(s, 'regen') + lv(s, 'regen'))), regen: Math.max(PLAYER.regen, maxHp * PLAYER.regenShare) * (1 + f(s, 'regen') + lv(s, 'regen')),
   };
 };
 

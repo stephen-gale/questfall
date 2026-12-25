@@ -178,6 +178,7 @@ export const PLAYER = {
   hurtInvuln: 0.35,
   regenAfter: 5, // seconds without being hurt before health comes back
   regen: 8, // health per second
+  regenShare: 0.04, // or this share of it all, if that's more (a raid's set holds ten times a level 60's health, so 8 a second was over four minutes)
 };
 
 /** Auto-aim: the nearest enemy within this range, favouring the one you're pushing towards. */
@@ -1388,7 +1389,7 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType>, EnemyDef> = {
  *  his own, as hard to stop as any boss. */
 export const ENEMIES: Record<EnemyType, EnemyDef> = { ...MOBS, ...Object.fromEntries(RIVAL_TYPES.map(t => [t, RIVALS[t].def])) as Record<RivalType, EnemyDef>, ...Object.fromEntries(GUARDIAN_IDS.map(g => {
   const { base, def } = GUARDIANS[g], { ranged: _shot, bolt: _bolt, ...mob } = MOBS[base];
-  return [g, { ...mob, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, recover: 0.8, cooldown: 1.4, ...def }];
+  return [g, { ...mob, poise: true, knockScale: def.speed === 0 ? 0 : 0.1, spawn: 1.6, hurt: 0.2, recover: 0.8, cooldown: 1.4, ...(def.speed === 0 ? { rooted: true } : {}), ...def }]; // (one that can't walk is never knocked from its place: it couldn't walk back)
 })) as Record<GuardianId, EnemyDef> };
 
 /** Last Stand's action pace (Steve 2026-12-19: Diablo 3's loop, all about slaying): each camp's slot is a pack of

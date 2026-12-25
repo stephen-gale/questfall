@@ -12,14 +12,15 @@ import { seedFor } from '../../src/engine/sides';
 import type { State, GameEvent, Vec } from '../../src/engine/types';
 
 const gears: any = {};
-export function gear(cls: ClassId, level: number, style: string, how = 'green') {
-  const key = [cls, level, style, how].join(); if (gears[key]) return gears[key];
+export const gear = (cls: ClassId, level: number, style: string, how = 'green') => gears[[cls, level, style, how].join()] ??= kitOf(wornFor(cls, level, style, how), cls, level);
+/** What such a character has on, piece by piece. */
+export function wornFor(cls: ClassId, level: number, style: string, how = 'green') {
   const worn: any = {}; let seed = 1234;
   if (/^set\d+$/.test(how)) { let id = 1; for (const k of Object.keys(SETS[1][hasSet(cls, 1) ? cls : 'knight'].pieces).filter(k => hasSet(cls, 1) || k !== 'shield')) { const set = +how.slice(3) as 0, own = hasSet(cls, set), it = own ? epicItem(cls, k as any, id++, set) : { ...epicItem('knight', k as any, id++, set), name: 'Of no set' }; worn[({ one: 'main', orb: 'quiver' } as any)[k] ?? k] = it; } }
   for (let n = 0; n < 2500; n++) { let it: any; [it, seed] = rollItem(seed, Math.max(1, level - 2), n + 100, how === 'blue' ? 'blue' : 'green', level, cls);
     if (!usable(cls, it, level)) continue;
     for (const sl of slotsFor(it.kind)) { if (sl === 'off' && style !== 'dual') continue; if (!worn[sl]) { worn[sl] = it; break; } } }
-  return gears[key] = kitOf(worn, cls, level);
+  return worn;
 }
 export function tal(cls: ClassId, level: number) { const t: any = {}; let pts = pointsAt(level);
   for (let g = 0; pts > 0 && g < 500; g++) { const c = CLASS_TALENTS[cls].filter(x => (t[x.id] ?? 0) < x.max && !talentLock(t, x.id, level, cls)).sort((a, b) => a.tier - b.tier || a.col - b.col)[0]; if (!c) break; t[c.id] = (t[c.id] ?? 0) + 1; pts--; }

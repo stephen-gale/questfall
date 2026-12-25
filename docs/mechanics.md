@@ -845,7 +845,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   soft grey fog; quest objectives, givers, the flight master and loot show on it all the same, and the mini map
   is never fogged (as WoW's). Every place of a zone found: "[zone] explored" (and its achievement, "Explore [zone]").
   Not in the city.
-- Health comes back at **8 per second** after **5 s** without being hurt.
+- Health comes back at **8 per second**, or **4% of it all** a second if that's more (`PLAYER.regenShare`), after **5 s** without being hurt.
 - Stats are kept behind the scenes (time played, enemies defeated and a count of each enemy type, greens found)
   for the achievements; there's no Stats screen.
 

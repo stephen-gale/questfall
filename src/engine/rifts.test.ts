@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { newGame as fresh, boardAt, bountiesReady, tidyBounties, carryOver, flights, stockBoard, zoneQuests, hereKind, packSize, questWay, stoneAt, step } from './sim';
 import { ORDER, ROAD, riftBlow, riftHealth, bossRoom, riftSpot, riftWorth, roadReached, stepOf, stepTier, stepOpen, stepsOpen } from './rifts';
 import { idle, newGame, run } from './testkit';
+import { mods } from './talents';
 import { ENEMIES, RIFT, RIFT_LOOT, TICK } from './tuning';
 import { ARMOUR_KINDS, EPIC, EPIC_SETS, pieceKey, isSetPiece, setTier, SETS, rollItem, LOOT, usable, type Item } from './loot';
 import { guardianIn } from './guardians';
@@ -289,6 +290,17 @@ describe('the dungeons and raids', () => {
     expect(flat(s.player.pos, s.rift!.at)).toBeLessThan(1); expect(s.rift!.fill).toBe(RIFT.need);
   });
 
+  it('bosses that can\'t walk (C\'Thunn, Yogg-Saran) are never knocked from their place, and take you on again after you fall', () => {
+    for (const id of ['ahntemple', 'ulduar']) {
+      let s = enter(atStone(), id, true).state; s.rift!.fill = RIFT.need; s = run(s, 1).s;
+      const him = () => s.enemies.find(e => e.id === s.boss)!, at = { ...him().pos }; expect(ENEMIES[him().type]).toMatchObject({ speed: 0, rooted: true, knockScale: 0 });
+      s.enemies = [him()]; him().state = 'home'; him().pos = { x: at.x + 2, z: at.z }; // (as one knocked off it was, in a fight already under way)
+      s = run(s, 60).s; expect(him().state, id).toBe('idle');
+    }
+  });
+  it('health comes back as fast for one in a raid\'s set as in the first greens', () => {
+    const s = newGame(5, zoneSeed(7, 'town'), { level: 60 }); s.fx = { ...s.fx, hp: 3000 }; expect(mods(s).regen).toBeGreaterThan(mods(s).maxHp * 0.039);
+  });
   it('is carried over by an update, where you were in it; one from before every rift was a dungeon is gone, as are quests held in one', () => {
     let { state: s } = enter(atStone(), 'naxxramas+'); s.rift!.fill = 55;
     const over = (o: State) => carryOver(fresh(5, s.worldSeed, { level: 60, xp: 0, bounty: true }), JSON.parse(JSON.stringify(o)));

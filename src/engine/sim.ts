@@ -2862,7 +2862,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
       const g = sub(e.home, e.pos), gl = len(g);
       e.onPet = false;
       e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.5 * TICK);
-      if (gl < 0.3) { e.state = 'idle'; e.hp = e.maxHp; if (isBoss(e.type)) e.facing = watchFacing(zone(s.worldSeed), e.home); break; }
+      if (gl < 0.3 || !d.speed) { e.state = 'idle'; e.hp = e.maxHp; if (isBoss(e.type)) e.facing = watchFacing(zone(s.worldSeed), e.home); break; }
       const m = Math.min(d.speed * 1.2 * TICK, gl);
       e.pos = { x: e.pos.x + g.x / gl * m, z: e.pos.z + g.z / gl * m };
       e.facing = turnTo(e.facing, angleOf(g), 8 * TICK);

@@ -24,7 +24,7 @@ function fight(cls: ClassId, pieces: number, spots: [number, number][], tier: Se
   s.kit = kitOf(wear(cls, pieces, tier), cls, 60);
   setStyle(s, 'shield'); s.fx = { ...s.fx, expertise: 1, crit: -1, dodge: -1, parry: -1, block: -1 };
   s.player.maxHp = mods(s).maxHp; s.player.hp = s.player.maxHp / 2; s.player.rage = 100; s.recent.places = {};
-  s.player.swingT = s.player.shotT = 99;
+  s.player.swingT = s.player.shotT = 99; s.player.calm = 0; // (just hurt, so no health comes back by itself)
   s.enemies = spots.map(([x, z], k): Enemy => ({ id: 100 + k, type: 'goblin', level: 60, camp: 0, home: { x: camp.x + x, z: camp.z + z }, pos: { x: camp.x + x, z: camp.z + z }, knock: { x: 0, z: 0 }, facing: 0, hp: 1e6, maxHp: 1e6, state: 'stunned', t: 99, cd: 99, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 }));
   s.nextId = 500;
   return s;
