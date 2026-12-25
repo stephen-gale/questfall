@@ -1,5 +1,5 @@
 // The whole road of dungeons and raids from level 60, in only what it gives: a character in the greens it levelled in (HOW=blue: Tier 0) takes each place in turn, wears whatever's
-// better, trades its tokens, and goes on as soon as a place is beaten; after a boss it can't beat (four falls) it goes back to the last place it beat, then
+// better, trades its tokens, and goes on as soon as a place is beaten; after a boss it can't beat (four falls) it goes back to the last place it beat without a fall (or, failing there, the one before), then
 // tries again. How many runs and minutes each place and set takes, and where a class sticks. CL= classes, SEED=, MAX= seconds for each class, FROM= a step, OUT=.
 import { Play, character, styleFor, wornFor, tal, D, TICK } from './lib';
 import { newGame, setStyle, stoneAt } from '../../src/engine/sim';
@@ -41,17 +41,17 @@ for (const cls of (E.CL ?? CLASSES.join()).split(',') as ClassId[]) {
   };
   const low = (kind: string) => Math.min(...Object.values(pr.worn).filter((w: any) => w.kind === kind).map((w: any) => worth(cls, w)), 1e9) % 1e9;
   const wearing = () => { const c: Record<string, number> = {}; for (const w of Object.values(pr.worn) as any[]) { const k = setOf(w) === cls ? 't' + setTier(w) : w.rarity ?? 'grey'; c[k] = (c[k] ?? 0) + 1; } return c; };
-  let last = ''; const from = E.FROM ? ORDERED.findIndex(st => st.id === E.FROM) : 0;
+  const beaten: string[] = []; const from = E.FROM ? ORDERED.findIndex(st => st.id === E.FROM) : 0;
   try {
     for (let i = Math.max(0, from); i < ORDERED.length; i++) {
       const st = ORDERED[i], row: any = { c: cls, id: st.id, set: st.set, tries: 0, farmed: 0, start: wearing(), m0: +mins.toFixed(0) }; let won = false;
       while (!won && row.tries < 8 && Date.now() - t0 < MAX) {
         const r = run(st.id); row.tries++; won = r.won; row.first ??= r.first; row.fellBar = (row.fellBar ?? 0) + r.falls; row.fellBoss = (row.fellBoss ?? 0) + r.boss; (row.mins ??= []).push(r.m); row.ups = (row.ups ?? 0) + r.up; if (r.notes.length) row.notes = [...(row.notes ?? []), ...r.notes].slice(0, 6);
-        if (won) row.got = r.got; else if (last) { const f = run(last); row.farmed++; if (f.notes.length) row.notes = [...(row.notes ?? []), ...f.notes].slice(0, 6); }
+        if (won) row.got = r.got; else if (beaten.length) { const f = run(beaten[beaten.length - 1]); row.farmed++; if (!f.won && beaten.length > 1) beaten.pop(); if (f.notes.length) row.notes = [...(row.notes ?? []), ...f.notes].slice(0, 6); }
       }
       appendFileSync(out, JSON.stringify({ ...row, won, runs: n, total: +mins.toFixed(0), ms: Date.now() - t0 }) + '\n');
       if (Date.now() - t0 > MAX) break;
-      if (!won) pr.recent.rifts = [...(pr.recent.rifts ?? []), st.id]; else last = st.id; // (stuck: noted, and on to the next)
+      if (!won) pr.recent.rifts = [...(pr.recent.rifts ?? []), st.id]; else if (row.first || !beaten.length) beaten.push(st.id); // (stuck: noted, and on to the next)
     }
   } catch (e: any) { appendFileSync(out, JSON.stringify({ c: cls, error: String(e.stack ?? e).slice(0, 600) }) + '\n'); }
 }
