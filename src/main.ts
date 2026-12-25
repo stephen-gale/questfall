@@ -57,7 +57,7 @@ import { matsLine, professionsScreen, readyCount } from './ui/professions';
 import { loadStore, takeIn } from './ui/materials';
 import { disenchant, type MatId, type Mats } from './engine/professions';
 import { gatherSpots } from './engine/gather';
-import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, FRAMES_CLEAR, PROCS, procRow, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
+import { ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR, PROCS, procRow, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigsOf, hallOf, popsOf, slotSkillsOf } from './ui/classes';
 import { hintDue, keepHints, loadHints, type HintId } from './ui/hints';
 import { SLOTS_HELD, loadoutOf, setFor, suggested, withSkill, type Loadout } from './ui/loadout';
@@ -450,7 +450,7 @@ async function start() {
   const sk = () => profile.skills ?? [];
   /** A style's, slot's or demon's trainer row: its icon, name and line. */
   const skillLook = (id: string) => id === 'quiver' ? (CLS === 'archer' ? { icon: gameIcon('quiver'), name: 'Quiver', line: LEARN_LINE.quiver } : { icon: gameIcon('orb'), name: 'Off-hand orb', line: LEARN_LINE.orb })
-    : id in PET_FAMILIES ? { icon: gameIcon(`pet_${id}`), name: PET_FAMILIES[id as PetFamily].name, line: PET_FAMILIES[id as PetFamily].trait }
+    : id in PET_FAMILIES ? { icon: petIcon(id as PetFamily), name: PET_FAMILIES[id as PetFamily].name, line: PET_FAMILIES[id as PetFamily].trait }
     : { icon: gameIcon(styleIcon(id as Style)), name: styleName(CLS, id as Style), line: LEARN_LINE[CLS === 'rogue' ? 'duals' : CLS === 'druid' ? 'cat' : id] };
   const demonHeld = (p: Profile, f: PetFamily) => p.level >= demonLevel(f) && (demonLevel(f) <= 1 || !!p.skills?.includes(f));
   const learnedAt = (_level: number): { icon: string; name: string; kind: string; line?: string }[] => [
@@ -1926,7 +1926,7 @@ async function start() {
         const x = TREE.find(y => y.tier === tier && y.col === col);
         if (!x) return '<span></span>';
         const r = t[x.id] ?? 0;
-        return `<button class="tal${r ? ' has' : ''}${r === x.max ? ' max' : ''}${x.id === picked ? ' sel' : ''}${spend && canLearn(t, profile.level, x.id, profile.cls) ? ' can' : ''}${x.level ? ' ability' : ''}" data-tal="${x.id}" aria-label="${x.name}">${talentIcon(x.id, 46)}<i>${r}/${x.max}</i></button>`;
+        return `<button class="tal${r ? ' has' : ''}${r === x.max ? ' max' : ''}${x.id === picked ? ' sel' : ''}${spend && canLearn(t, profile.level, x.id, profile.cls) ? ' can' : ''}${x.level ? ' ability' : ''}" data-tal="${x.id}" aria-label="${x.name}">${talentIcon(CLS, x.id, 46)}<i>${r}/${x.max}</i></button>`;
       }).join('')}</div>`; }).join('')}</div>
       <div class="talinfo${refresh ? ' swap' : ''}"><b>${d.name}</b><span>${d.text}${d.max > 1 ? ' per rank' : ''}</span><small>Rank ${t[d.id] ?? 0} / ${d.max}</small></div>
       ${spend ? `<button id="learn" ${canLearn(t, profile.level, picked, profile.cls) ? '' : 'disabled'}>Learn</button>
@@ -2365,7 +2365,7 @@ async function start() {
     show(`<button id="stclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${demons ? 'Summon demon' : 'Stable master'}</h1>
       ${demons ? '' : `<small class="hint">${ready ? "Tame any beast you've slain" : untrained ? `Train Tame Beast at the ${hall().name}` : `Tame a beast from level ${lvl}`}</small>`}
       <div class="stable">${(demons ? DEMON_IDS.filter(f => demonHeld(profile, f)) : PET_IDS).map(f => { const d = PET_FAMILIES[f], ok = ready && slain(f), mine = mineOf(f);
-        return `<button class="petpick alt${mine ? ' mine' : ''}" data-pet="${f}" ${ok && !mine ? '' : 'disabled'}>${gameIcon(`pet_${f}`)}<b>${d.name}${mine ? ' <small class="gold">Yours</small>' : ''}</b><small>${ok || mine ? d.trait : `Slay a ${ENEMY_NAMES[d.from[0]]} first`}</small></button>`; }).join('')}</div>
+        return `<button class="petpick alt${mine ? ' mine' : ''}" data-pet="${f}" ${ok && !mine ? '' : 'disabled'}>${petIcon(f)}<b>${d.name}${mine ? ' <small class="gold">Yours</small>' : ''}</b><small>${ok || mine ? d.trait : `Slay a ${ENEMY_NAMES[d.from[0]]} first`}</small></button>`; }).join('')}</div>
       <button id="back">Back</button>`, true);
     for (const b of overlay.querySelectorAll<HTMLElement>('[data-pet]')) b.addEventListener('click', () => {
       pendingTame = b.dataset.pet as PetFamily; overlay.classList.remove('on', 'page'); inRun = false; paused = false; last = performance.now(); setTimeout(keepRun, 0);
@@ -2617,12 +2617,12 @@ async function start() {
     write(tgtHp, `${Math.max(0, Math.ceil(e.hp))} / ${e.maxHp}`);
     // Its debuffs under its health, as over its bar (Rend, Sunder Armor; the Archer's Serpent Sting, Hunter's Mark).
     const db = view.debuffsOf(e.id), dk = `${db.join()}|${mods(state).weapon}`;
-    if (dk !== tgtDebuffs) { tgtDebuffs = dk; $('tdebuffs').innerHTML = db.map(debuffIcon).join(''); } // (the Archer's and Mage's: their buttons' glyphs)
+    if (dk !== tgtDebuffs) { tgtDebuffs = dk; $('tdebuffs').innerHTML = db.map(debuffIcon).join(''); }
     tface.tick();
   };
   let tgtDebuffs = '';
-  /** A debuff's icon (the Archer's and Mage's: their buttons' glyphs). */
-  const debuffIcon = (base: string) => { const id = ownMove(CLS, base as AbilityId); return ARCHER_GLYPH[id as AbilityId] && !PAINTED_ONE.has(id as AbilityId) ? `<i class="dbg">${iconFor(id as AbilityId)}</i>` : `<img src="${ABILITY_ICON(id as AbilityId, mods(state).weapon)}" alt="">`; };
+  /** A debuff's icon: its move's. */
+  const debuffIcon = (base: string) => `<img src="${ABILITY_ICON(ownMove(CLS, base as AbilityId) as AbilityId, mods(state).weapon)}" alt="">`;
   // A debuff going on (Steve 2026-12-23: "pop up bigger over the affected mob, and do a shake before shrinking and
   // animating down into them"): its icon springs up big over the mob, shakes, then shrinks down into it, and only then
   // takes its place under the plate. Kept cheap for a whole pack: a few elements used again, moved by transforms only.
@@ -3029,7 +3029,7 @@ async function start() {
     const pet = state.pet, pf = $('petframe');
     pf.hidden = !pet;
     if (pet) {
-      if (pf.dataset.fam !== pet.family) { pf.dataset.fam = pet.family; pf.querySelector('.pi')!.innerHTML = gameIcon(`pet_${pet.family}`); }
+      if (pf.dataset.fam !== pet.family) { pf.dataset.fam = pet.family; pf.querySelector('.pi')!.innerHTML = petIcon(pet.family); }
       $('petfill').style.width = `${Math.max(0, pet.hp) / pet.maxHp * 100}%`; pf.classList.toggle('down', pet.state === 'down');
     }
     write(lvl, String(state.level)); refreshFace(); write($('pname'), nameOf(profile));

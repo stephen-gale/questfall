@@ -6,7 +6,8 @@ import { isRanged, isCaster, type ClassId, type GearSlot, type Item, type Style 
 import { DG_MODEL } from '../engine/dungeonModels';
 import { dressOf } from '../engine/dungeons';
 import * as THREE from 'three';
-import { ABILITY_ICON, ARCHER_GLYPH, PAINTED_ONE } from './layout';
+import { ABILITY_ICON } from './layout';
+import { GAME_ICONS } from './gameIcons';
 import { bothHands } from './ik';
 import { Portal } from './portal';
 import { heightAt, prepareTerrain, setTerrain, withTerrain } from './terrain';
@@ -24,7 +25,6 @@ import { CELL, campFire, cellProps, tarOf, sceneKind, zone, zoneKind, zoneSeed, 
 import { SETTLEMENT } from '../engine/town';
 import type { Beast } from '../engine/peoples';
 import { QUESTS, con, killQuest, type Con, type QuestDef } from '../engine/talents';
-import { GAME_ICONS, ICON_TURN, TURN_MATRIX } from './gameIcons';
 import type { Rarity } from '../engine/loot';
 import type { Enemy, GameEvent, Shot, State, Vec } from '../engine/types';
 import { buzz, missileOf, sfx } from './audio';
@@ -1091,15 +1091,6 @@ export class View {
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
     const mat = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false });
     this.debuffMats.set(id, mat);
-    const glyph = PAINTED_ONE.has(id) ? undefined : ARCHER_GLYPH[id];
-    if (glyph) {
-      // A glyph move: its button's glyph on its colour (layout.ts), in the same frame.
-      const grad = g.createRadialGradient(26, 20, 4, 32, 32, 40); grad.addColorStop(0, glyph[0]); grad.addColorStop(1, glyph[1]);
-      g.fillStyle = '#0a0607'; g.fillRect(0, 0, 64, 64); g.fillStyle = grad; g.fillRect(5, 5, 54, 54);
-      g.save(); g.translate(12, 12); g.scale(40 / 512, 40 / 512); g.fillStyle = '#fff6e0'; const key = `ab_${id}`, turn = ICON_TURN[key], path = new Path2D(); path.addPath(new Path2D(GAME_ICONS[key] ?? ''), turn ? new DOMMatrix([...TURN_MATRIX[turn]]) : undefined); g.fill(path); g.restore();
-      g.strokeStyle = '#c0281c'; g.lineWidth = 4; g.strokeRect(3, 3, 58, 58);
-      return mat;
-    }
     const img = new Image();
     img.onload = () => {
       g.fillStyle = '#0a0607'; g.fillRect(0, 0, 64, 64); g.drawImage(img, 5, 5, 54, 54);
