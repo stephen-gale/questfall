@@ -246,7 +246,7 @@ describe('the Warlock', () => {
     expect(r.s.enemies[0].onPet).toBeFalsy();
     expect(r.events.some(e => e.type === 'shot' && e.mine && e.kind === 'spell')).toBe(true); // (and his own Shoot)
   });
-  it('his other demons answer him by level (Voidwalker 10, Succubus 20, Felhunter 30), summoned at the Shadowed Hall', () => {
+  it('his other demons answer him by level (Voidwalker 10, Succubus 20, Felhunter 30), summoned at the Slaughtered Lamb', () => {
     expect([1, 10, 20, 30].map(l => DEMON_IDS.filter(f => demonLevel(f) <= l))).toEqual([['imp'], ['imp', 'voidwalker'], ['imp', 'voidwalker', 'succubus'], ['imp', 'voidwalker', 'succubus', 'felhound']]);
     const town = (level: number) => newGame(7, zoneSeed(7, 'town'), { level, xp: 0, cls: 'warlock' });
     expect(run(town(9), 2, { tame: 'voidwalker' }).s.petFamily).toBeNull(); // (not yet)
@@ -279,7 +279,7 @@ describe('the Warlock', () => {
     const caster = (Object.keys(ENEMIES) as EnemyType[]).find(t => ENEMIES[t].ranged && !isBoss(t))!;
     expect(hit(caster)).toBeGreaterThan(hit('brute') * 1.2);
   });
-  it('the Imp: bound at his Shadowed Hall in the city (no Hunter can), it keeps its distance and throws firebolts, never drawing enemies off him', () => {
+  it('the Imp: bound at his Slaughtered Lamb in the city (no Hunter can), it keeps its distance and throws firebolts, never drawing enemies off him', () => {
     const s = warlock(10); s.enemies = [];
     expect(run(s, 1, { tame: 'imp' }).s.petFamily).toBeNull(); // (out in the forest)
     const t = newGame(7, zoneSeed(7, 'town'), { level: 10, xp: 0, cls: 'warlock' });
@@ -444,11 +444,11 @@ describe('the Rogue', () => {
   });
 });
 
-describe('the Dread Knight', () => {
+describe('the Death Knight', () => {
   const sword = (id: number, level: number, kind: 'one' | 'two' = 'one'): Item => ({ id, kind, name: 's', level, weapon: 'sword', damage: ratingFor(level), suffixes: [], stats: {} });
   const knight = (level: number, ...placed: [EnemyType, number, number][]) => { const s = at(level, ...placed); s.cls = 'dreadknight'; s.kit = kitOf({ two: sword(9, level, 'two') }, 'dreadknight'); setStyle(s, level >= 20 ? 'two' : 'shield'); return s; };
   const gap = (s: State) => Math.hypot(s.enemies[0].pos.x - s.player.pos.x, s.enemies[0].pos.z - s.player.pos.z);
-  it('Grave Grip drags an enemy to him, stunned, and gives Dread; he stays put, and a boss does too', () => {
+  it('Death Grip drags an enemy to him, stunned, and gives Dread; he stays put, and a boss does too', () => {
     const s = knight(4, ['brute', 0, -9]); s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.player.rage = 0;
     const r = run(s, secs(0.8), press('gravegrip'));
     expect(r.events.some(e => e.type === 'grip')).toBe(true); expect(gap(r.s)).toBeLessThan(3.5); expect(gap(r.s)).toBeGreaterThan(0.8);

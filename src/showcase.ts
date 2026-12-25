@@ -136,7 +136,7 @@ async function main() {
   window.__ready = true;
 }
 
-/** The zone's types grouped by family (the first word of their names: Shadehorn Ravager beside Shadehorn Hellcaller),
+/** The zone's types grouped by family (the first word of their names: Bleakheart Satyr beside Bleakheart Hellcaller),
  *  the families in the order the zone's tables first name them. */
 function order(types: EnemyType[]) {
   const fam = (t: EnemyType) => ENEMY_NAMES[t].split(' ')[0];

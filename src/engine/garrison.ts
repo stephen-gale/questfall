@@ -14,7 +14,7 @@ export type GarrisonType = 'guardhuman' | 'bowhuman' | 'guarddwarf' | 'gundwarf'
 export type Garrisoned = Exclude<People, 'goblin'>;
 interface Guard {
   people: Garrisoned;
-  /** What they're called, alone and after their place's name ("Astranar Sentinel"). */
+  /** What they're called, alone and after their place's name ("Astranaar Sentinel"). */
   name: string; label: string;
   def: EnemyDef; xp: number;
 }
@@ -23,32 +23,32 @@ const CASTER: EnemyDef = { hp: 115, radius: 0.45, speed: 3.0, windup: 1.0, activ
 const SHOOTER: EnemyDef = { ...CASTER, clipAttack: '2H_Ranged_Shoot', clipImpact: 0.4, clipTo: 1.0, ranged: { shot: 'bolt', speed: 13, range: 9 } };
 const THROWER: EnemyDef = { ...CASTER, clipAttack: 'Throw', clipImpact: 0.55, clipTo: 0.95 };
 export const GARRISON: Record<GarrisonType, Guard> = {
-  guardhuman: { people: 'human', name: 'Commonwealth Guard', label: 'Guard', xp: 5, def: MELEE },
-  bowhuman: { people: 'human', name: 'Commonwealth Archer', label: 'Archer', xp: 5, def: SHOOTER },
-  guarddwarf: { people: 'dwarf', name: 'Dwarven Mountaineer', label: 'Mountaineer', xp: 5, def: { ...MELEE, hp: 190, speed: 3.2, reach: 1.7 } },
-  gundwarf: { people: 'dwarf', name: 'Dwarven Rifleman', label: 'Rifleman', xp: 5, def: SHOOTER },
-  guardgnome: { people: 'gnome', name: 'Gnomish Guard', label: 'Tinker Guard', xp: 5, def: { ...MELEE, hp: 150, radius: 0.42, reach: 1.6 } },
+  guardhuman: { people: 'human', name: 'Stormwind City Guard', label: 'Guard', xp: 5, def: MELEE },
+  bowhuman: { people: 'human', name: 'Alliance Archer', label: 'Archer', xp: 5, def: SHOOTER },
+  guarddwarf: { people: 'dwarf', name: 'Ironforge Mountaineer', label: 'Mountaineer', xp: 5, def: { ...MELEE, hp: 190, speed: 3.2, reach: 1.7 } },
+  gundwarf: { people: 'dwarf', name: 'Alliance Rifleman', label: 'Rifleman', xp: 5, def: SHOOTER },
+  guardgnome: { people: 'gnome', name: 'Gnomeregan Guard', label: 'Tinker Guard', xp: 5, def: { ...MELEE, hp: 150, radius: 0.42, reach: 1.6 } },
   magegnome: { people: 'gnome', name: 'Gnomish Mage', label: 'Mage', xp: 5, def: { ...CASTER, radius: 0.42, ranged: { shot: 'waterbolt', speed: 10, range: 9 } } },
-  guardnightelf: { people: 'nightelf', name: 'Sentinel Guard', label: 'Sentinel', xp: 5, def: { ...MELEE, hp: 155, radius: 0.45, speed: 3.9, clipAttack: '1H_Melee_Attack_Slice_Diagonal', clipImpact: 0.45 } },
-  druidnightelf: { people: 'nightelf', name: 'Nightwood Grovewarden', label: 'Druid', xp: 5, def: { ...CASTER, ranged: { shot: 'lightning', speed: 11, range: 9 } } },
+  guardnightelf: { people: 'nightelf', name: 'Darnassus Sentinel', label: 'Sentinel', xp: 5, def: { ...MELEE, hp: 155, radius: 0.45, speed: 3.9, clipAttack: '1H_Melee_Attack_Slice_Diagonal', clipImpact: 0.45 } },
+  druidnightelf: { people: 'nightelf', name: 'Druid of the Grove', label: 'Druid', xp: 5, def: { ...CASTER, ranged: { shot: 'lightning', speed: 11, range: 9 } } },
   guardhighelf: { people: 'highelf', name: 'High Elf Guard', label: 'Swordsman', xp: 5, def: { ...MELEE, hp: 160, speed: 3.8 } },
   bowhighelf: { people: 'highelf', name: 'High Elf Ranger', label: 'Ranger', xp: 5, def: { ...SHOOTER, clipAttack: 'Bow_Draw', clipImpact: 0.9, clipTo: 1.2 } },
-  guarddraenei: { people: 'draenei', name: 'Draenei Defender', label: 'Defender', xp: 6, def: { ...MELEE, hp: 190, radius: 0.6, reach: 2.1 } },
+  guarddraenei: { people: 'draenei', name: 'Exodar Peacekeeper', label: 'Peacekeeper', xp: 6, def: { ...MELEE, hp: 190, radius: 0.6, reach: 2.1 } },
   priestdraenei: { people: 'draenei', name: 'Draenei Anchorite', label: 'Anchorite', xp: 5, def: { ...CASTER, radius: 0.55, ranged: { shot: 'moonfire', speed: 10, range: 9 } } },
-  guardorc: { people: 'orc', name: 'Blood Pact Grunt', label: 'Grunt', xp: 5, def: { ...MELEE, speed: 3.4, damage: 14 } },
-  shamanorc: { people: 'orc', name: 'Blood Pact Shaman', label: 'Shaman', xp: 5, def: { ...CASTER, ranged: { shot: 'lightning', speed: 11, range: 9 } } },
-  guardtroll: { people: 'troll', name: 'Troll Watcher', label: 'Watcher', xp: 5, def: { ...MELEE, hp: 155, reach: 2.2, arc: 0.9 } },
-  axetroll: { people: 'troll', name: 'Troll Headhunter', label: 'Headhunter', xp: 5, def: { ...THROWER, ranged: { shot: 'axe', speed: 11, range: 8 } } },
-  guardtauren: { people: 'tauren', name: 'Oxkin Brave', label: 'Brave', xp: 6, def: { ...MELEE, hp: 215, radius: 0.6, speed: 3.2, windup: 1.1, recover: 0.7, cooldown: 1.6, reach: 2.1, damage: 16, knockScale: 0.6, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 } },
-  shamantauren: { people: 'tauren', name: 'Oxkin Spiritwalker', label: 'Spiritwalker', xp: 6, def: { ...CASTER, hp: 145, radius: 0.6, knockScale: 0.7, ranged: { shot: 'lightning', speed: 11, range: 9 } } },
+  guardorc: { people: 'orc', name: 'Orgrimmar Grunt', label: 'Grunt', xp: 5, def: { ...MELEE, speed: 3.4, damage: 14 } },
+  shamanorc: { people: 'orc', name: 'Horde Shaman', label: 'Shaman', xp: 5, def: { ...CASTER, ranged: { shot: 'lightning', speed: 11, range: 9 } } },
+  guardtroll: { people: 'troll', name: 'Sen\'jin Watcher', label: 'Watcher', xp: 5, def: { ...MELEE, hp: 155, reach: 2.2, arc: 0.9 } },
+  axetroll: { people: 'troll', name: 'Horde Headhunter', label: 'Headhunter', xp: 5, def: { ...THROWER, ranged: { shot: 'axe', speed: 11, range: 8 } } },
+  guardtauren: { people: 'tauren', name: 'Bluffwatcher', label: 'Brave', xp: 6, def: { ...MELEE, hp: 215, radius: 0.6, speed: 3.2, windup: 1.1, recover: 0.7, cooldown: 1.6, reach: 2.1, damage: 16, knockScale: 0.6, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 } },
+  shamantauren: { people: 'tauren', name: 'Tauren Spiritwalker', label: 'Spiritwalker', xp: 6, def: { ...CASTER, hp: 145, radius: 0.6, knockScale: 0.7, ranged: { shot: 'lightning', speed: 11, range: 9 } } },
   guarddeathless: { people: 'deathless', name: 'Deathguard', label: 'Deathguard', xp: 5, def: MELEE },
-  brewerdeathless: { people: 'deathless', name: 'Deathless Apothecary', label: 'Apothecary', xp: 5, def: { ...THROWER, ranged: { shot: 'hex', speed: 9, range: 9 } } },
-  guardbloodelf: { people: 'bloodelf', name: 'Blood Elf Guardian', label: 'Guardian', xp: 5, def: { ...MELEE, speed: 3.9 } },
+  brewerdeathless: { people: 'deathless', name: 'Forsaken Apothecary', label: 'Apothecary', xp: 5, def: { ...THROWER, ranged: { shot: 'hex', speed: 9, range: 9 } } },
+  guardbloodelf: { people: 'bloodelf', name: 'Silvermoon Guardian', label: 'Guardian', xp: 5, def: { ...MELEE, speed: 3.9 } },
   magebloodelf: { people: 'bloodelf', name: 'Blood Elf Magister', label: 'Magister', xp: 5, def: { ...CASTER, ranged: { shot: 'fireball', speed: 9, range: 9 } } },
 };
 export const GARRISON_TYPES = Object.keys(GARRISON) as GarrisonType[];
 export const isGarrison = (t: EnemyType): t is GarrisonType => t in GARRISON;
-/** Whose guards a people are (a tauren lives at Talrendis Camp, but doesn't hold it). */
+/** Whose guards a people are (a tauren lives at Talrendis Point, but doesn't hold it). */
 export const sideHeld = (p: Garrisoned): Faction => (['orc', 'troll', 'tauren', 'deathless', 'bloodelf'].includes(p) ? 'horde' : 'alliance');
 /** A people's guards: him who fights hand to hand first. */
 export const guardsOf = (p: Garrisoned): GarrisonType[] => GARRISON_TYPES.filter(t => GARRISON[t].people === p);
@@ -57,8 +57,8 @@ export const guardsWith = (p: Garrisoned): GarrisonType[] => GARRISON_TYPES.filt
 
 /** What a place's guards are called after: its name, less "The" and what sort of place it is (unless it's someone's). */
 export const placeTag = (name: string): string => {
-  const n = name.replace(/^(The|Camp) /, ''), short = n.replace(/ (Keep|Holds?|Fort|Harbour|Strongholds?|Lodges|Hamlet|Village|Camp|Landings?|Outposts|Posts?|Tower|Encampments|Crash Sites|Watch)$/, '');
-  return short === n || short === 'Honour' || /['’]s?$/.test(short) || / of$/.test(short) ? n : short;
+  const n = name.replace(/^(The|Camp) /, ''), short = n.replace(/ (Keep|Hold|Fort|Harbor|Stronghold|Lodge|Hamlet|Village|Camp|Landing|Outpost|Post|Tower|Encampment|Crash Site|Watch|Pointe?)$/, '');
+  return short === n || short === 'Honor' || /['’]s?$/.test(short) || / of$/.test(short) ? n : short;
 };
 /** What one of a garrison is called, standing where it does. */
 export const guardName = (t: GarrisonType, place: string) => `${placeTag(place)} ${GARRISON[t].label}`;

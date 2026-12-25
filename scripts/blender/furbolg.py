@@ -11,8 +11,8 @@
 # the models branch.)
 #
 # Two roles, one script (both on the same body, so they always match):
-#   furbolg       the Furbolg Ravager: the warrior, a spiked wooden club in his right paw.
-#   furbolgshaman the Furbolg Totemcaller, the shaman: a crest of big feathers on the crown, a fringed hide mantle, a carved disc
+#   furbolg       the Thistlefur Avenger: the warrior, a spiked wooden club in his right paw.
+#   furbolgshaman the Thistlefur Totemic, the shaman: a crest of big feathers on the crown, a fringed hide mantle, a carved disc
 #                 talisman on a second string of beads, and a tall totem staff crowned by a carved bear head holding
 #                 a glowing green crystal (a glow material, furbolgshaman_glow).
 #
@@ -475,7 +475,7 @@ torso.build(smooth=True)
 
 def hl(x, y, z): return tuple(handslot_mw @ V(x, y, z))
 CB = {'hand.r': 1.0}
-# ---- The Ravager's club: a knotted wooden club swelling to a heavy head, studded with iron spikes, two feathers
+# ---- The Ravage's club: a knotted wooden club swelling to a heavy head, studded with iron spikes, two feathers
 # tied under it ----
 club = Part('FurbolgW_Club')
 tube(club, S_WOOD, [hl(0, -0.2, 0), hl(0, 0.15, 0), hl(0, 0.4, 0), hl(0, 0.62, 0), hl(0, 0.84, 0), hl(0, 0.96, 0)], [0.045, 0.048, 0.07, 0.12, 0.13, 0.09], CB, sides=8)

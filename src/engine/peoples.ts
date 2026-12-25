@@ -21,7 +21,7 @@ const OUTFITS: Record<Settler, string[]> = {
   tauren: ['man', 'woman', 'elder', 'goodwife'],
   deathless: ['man', 'lady', 'elder', 'goodwife'],
 };
-/** Who stands watch at the gate where a people has the most: the Nightwood Elves' sentinels are women in leather, and
+/** Who stands watch at the gate where a people has the most: the Night Elves' sentinels are women in leather, and
  *  Telaar's watchers are Broken, as in WoW. */
 const WATCH: Record<Settler, string> = {
   human: 'folk_guard_human', dwarf: 'folk_guard_dwarf', gnome: 'folk_knight_gnome', nightelf: 'folk_rogue_nightelf', highelf: 'folk_guard_highelf', draenei: 'folk_guard_broken',
@@ -52,14 +52,14 @@ export const PEOPLES: Record<string, [Settler, number][]> = {
   bladesedge: [['nightelf', 6], ['dwarf', 1]], netherstorm: [['goblin', 1]], shadowmoon: [['dwarf', 1]],
 };
 
-/** The Blood Pact's own towns' peoples, where a zone has one of theirs besides (maps/pact.ts), and its scouts in the Commonwealth's country. */
+/** The Horde's own towns' peoples, where a zone has one of theirs besides (maps/pact.ts), and its scouts in the Alliance's country. */
 const PACT_PEOPLES: Record<string, [Settler, number][]> = {
   ...of([['deathless', 1]], ['hillsbrad', 'plague', 'howlingfjord', 'haunted']), ...of([['orc', 5], ['troll', 1]], ['arathi', 'alterac', 'peaks', 'moonwood', 'cove', 'jungle', 'dragonblight', 'wintergrasp', 'shadowmoon', 'bladesedge', 'nagrand', 'terokkar', 'dustwallow', 'wetlands', 'deadwind', 'blastedlands']),
   ...of([['troll', 1]], ['hinterlands', 'zangarmarsh']), desolace: [['troll', 4], ['tauren', 3]], felwood: [['orc', 3], ['tauren', 1]], borean: [['orc', 8], ['tauren', 2], ['deathless', 1]], grizzly: [['orc', 5], ['tauren', 3]], hellfire: [['orc', 8], ['troll', 2], ['tauren', 1]],
   ...of([['orc', 2], ['troll', 1], ['deathless', 1]], ['plains', 'westfall', 'redridge', 'dunmorogh', 'lochmodan']), ...of([['tauren', 1], ['orc', 1]], ['teldrassil', 'darkshore']),
 };
 function of(who: [Settler, number][], zones: string[]) { return Object.fromEntries(zones.map(z => [z, who])); }
-/** And the Commonwealth's camps' in the Blood Pact's zones (CAMPS, maps/pact.ts). */
+/** And the Alliance's camps' in the Horde's zones (CAMPS, maps/pact.ts). */
 const CAMP_PEOPLES: Record<string, [Settler, number][]> = {
   durotar: [['human', 1]], barrens: [['human', 7], ['dwarf', 1]], silverpine: [['human', 1]], tirisfal: [['human', 2], ['dwarf', 1]], ...of([['dwarf', 1]], ['mulgore', 'badlands']), ...of([['nightelf', 1]], ['canyons', 'thousandneedles', 'forest']), swamp: [['draenei', 1]],
 };
@@ -78,13 +78,13 @@ export const FLIERS: Record<string, [figure: string, beast: Beast]> = {
   ...on('wyvern', { flyer_orc: ['badlands', 'swamp', 'barrens', 'durotar'], flyer_tauren: ['canyons', 'mulgore'], flywoman_tauren: ['thousandneedles', 'forest'] }),
   ...on('bat', { flyer_deathless: ['silverpine', 'tirisfal'] }),
 };
-/** And the Blood Pact's: its towns' own, and in the neutral towns the one who flies its side (WoW's have one for each). */
+/** And the Horde's: its towns' own, and in the neutral towns the one who flies its side (WoW's have one for each). */
 const PACT_FLIERS: Record<string, [figure: string, beast: Beast]> = {
   ...on('bat', { flyer_deathless: ['hillsbrad', 'plague', 'epl', 'howlingfjord', 'haunted', 'plains', 'westfall', 'redridge'] }),
   ...on('wyvern', { flyer_orc: ['arathi', 'alterac', 'hinterlands', 'peaks', 'moonwood', 'cove', 'jungle', 'dragonblight', 'wintergrasp', 'shadowmoon', 'bladesedge', 'nagrand', 'terokkar', 'zangarmarsh', 'dustwallow', 'felwood', 'borean', 'hellfire', 'wetlands', 'deadwind', 'blastedlands', 'dunmorogh', 'lochmodan', 'desert', 'silithus', 'searinggorge', 'snow'],
     flyer_tauren: ['desolace', 'moonglade', 'teldrassil', 'darkshore'], flywoman_tauren: ['grizzly'] }),
 };
-/** And the Commonwealth's, where its camp is in one of the Blood Pact's zones. */
+/** And the Alliance's, where its camp is in one of the Horde's zones. */
 const CAMP_FLIERS: Record<string, [figure: string, beast: Beast]> = {
   ...on('gryphon', { flyer_human: ['durotar', 'tirisfal'], flywoman_human: ['barrens', 'silverpine'], flyer_dwarf: ['mulgore', 'badlands'] }),
   ...on('hippogryph', { flywoman_nightelf: ['canyons', 'forest'], flyer_nightelf: ['thousandneedles'], flywoman_draenei: ['swamp'] }),

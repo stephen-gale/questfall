@@ -1,4 +1,4 @@
-# Builds the wyvern (Classic's wild wyverns, Thousand Needles' Highperch and Stonetalon's Pridewing) in Blender,
+# Builds the wyvern (Classic's wild wyverns, Thousand Needle' Highperch and Stonetalon's Pridewing) in Blender,
 # headless, on the gryphon's rig (scripts/blender/gryphon.py: four legs, neck, jaw, tail and three-boned wings) with the
 # same clips, all its shape its own.
 #

@@ -1,4 +1,4 @@
-# Builds the succubus (models/succubus source GLB; in game the Shadowlash Temptress) in Blender, headless, from
+# Builds the succubus (models/succubus source GLB; in game the Succubus) in Blender, headless, from
 # KayKit's Rogue: her rig, head, body, arms and legs and every one of the Adventurers' animations, kept; her cape,
 # crossbows, knives and throwable set aside. As the Classic succubi (reference brief: mobs/succubus/reference-brief.md
 # on the models branch; the warlock's minion, Mistress Nagmara, the Hederine Initiates, Moora, Salia, the Blood

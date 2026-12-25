@@ -27,7 +27,7 @@ export function assaultAt(k: string, side: Faction, people: Garrisoned): { place
 }
 
 const said = new Map<string, QuestDef>();
-/** An assault as it's given in a zone: its place named, in its title and its count ("Astranar guards"). */
+/** An assault as it's given in a zone: its place named, in its title and its count ("Astranaar guards"). */
 export function assaultIn(q: QuestDef, k: string, side: Faction): QuestDef {
   const id = `${q.id}:${k}:${side}`, hit = said.get(id); if (hit) return hit;
   const at = q.assault && assaultAt(k, side, q.assault); if (!at) return q;

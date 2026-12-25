@@ -31,11 +31,11 @@ export type Side = 'n' | 's' | 'e' | 'w';
  *  bulk (to bump into), and the statues out along the road: how many pairs, how far either side, the first's distance
  *  out and between them. */
 /** The gate warden (Steve 2026-12-18): just inside the grand north gate, `side` m east of the avenue and `in` m in: he
- *  sends a new character, back from their trainer, on to Goldenshire. */
+ *  sends a new character, back from their trainer, on to Goldshire. */
 export const HERALD = { side: 3.4, in: 5.5 };
 /** Each class's trainer in the city: the start of its building's kind (the UI's CLASS_UI uses these too). */
 export const TRAINER_PIECE: Record<string, string> = { knight: 't_barracks_', archer: 't_archery_', mage: 't_sanctum', rogue: 't_barracks_', priest: 't_church_', warlock: 't_hall_', paladin: 't_church_', shaman: 't_totems_', druid: 't_grove_', dreadknight: 't_barrow_' };
-/** Where a side's class learns: Orgrimar's own halls (the Hall of the Brave, the Hunter's Hall, Grommash Hold...: orgrimar.ts). */
+/** Where a side's class learns: Orgrimmar's own halls (the Hall of the Brave, the Hunter's Hall, Grommash Hold...: orgrimar.ts). */
 const HORDE_PIECE: Record<string, string> = { ...TRAINER_PIECE, rogue: 't_den_', paladin: 't_hold_', shaman: 't_hold_' };
 export const trainerPiece = (cls: string, city: City): string => (city === 'orgrimar' ? HORDE_PIECE : city === 'kingsreach' ? TRAINER_PIECE : null)?.[cls] ?? (city === 'kingsreach' || city === 'orgrimar' ? 't_barracks_' : HALLS[city][cls as keyof typeof HALLS[typeof city]]?.[0] ?? 't_barracks_');
 export const GRAND = { scale: 1.12, tower: 6.05, towerR: 3.0, statues: 3, across: 5, first: 8, apart: 6.5 };
@@ -70,7 +70,7 @@ export interface Town {
   flight: { at: Vec; face: number; land: Vec; roost?: { at: Vec; face: number }; beast?: Beast };
   /** Where the quest board stands, if not worked out from the streets (`boardAt`, sim.ts). */
   board?: Vec;
-  /** Cut into rock rather than walled (Orgrimar): nothing grows round it, only its own cliffs. */
+  /** Cut into rock rather than walled (Orgrimmar): nothing grows round it, only its own cliffs. */
   canyon?: boolean;
 }
 
@@ -81,7 +81,7 @@ const LANDING = { out: 3.6, turn: 0.6, clear: 0.9 };
 /** The flight master's roost: how far from him its middle is, the room it takes, how wide it's solid. */
 const ROOST = { gap: 3, r: 1.5, solid: 1.3 };
 
-/** The city's townsfolk, and the dungeon camps' (the settlements' are their own peoples: peoples.ts): Alliance folk (Steve, 2026-12-16), humans and as many dwarves, gnomes and Nightwood Elves, all in
+/** The city's townsfolk, and the dungeon camps' (the settlements' are their own peoples: peoples.ts): Alliance folk (Steve, 2026-12-16), humans and as many dwarves, gnomes and Night Elves, all in
  *  medieval clothes (Steve, 2026-12-18: `folk_<outfit>_<race>`, scripts/blender/townsfolk.py). The races' heroes in their
  *  adventuring gear (`folk_<figure>_<race>`) are left to the quest givers who'd wear it (wardens, sergeants, sentinels). */
 export const FOLK = ['folk_cook_human', 'folk_elder_human', 'folk_lady_human', 'folk_worker_human', 'folk_goodwife_human', 'folk_man_human', 'folk_woman_human', 'folk_lass_human',
@@ -105,7 +105,7 @@ const SIZE: Record<string, number> = Object.fromEntries(Object.entries({ home_a:
 const FOOT: Record<string, [number, number]> = { home_a: [1.8 * BUILDING, 1.8 * BUILDING], home_b: [2.0 * BUILDING, 2.0 * BUILDING], tavern: [2.6 * BUILDING, 2.6 * BUILDING] };
 /** The Wizard's Sanctum's size, drawn (its model is built 24 m tall; Steve found that huge beside the rest, then two thirds small beside the barracks). */
 const SANCTUM_SCALE = 0.8;
-/** The Shadowed Hall's (the Halloween pack's crypt, dark): just bigger than a house (Steve, 2026-12-16), about 4.5 by 6 m and 6 m tall. */
+/** The Slaughtered Lamb's (the Halloween pack's crypt, dark): just bigger than a house (Steve, 2026-12-16), about 4.5 by 6 m and 6 m tall. */
 const HALL_SCALE = 0.75;
 /** The Meeting Stone in the city's square: how big it's drawn, how wide it's solid (its flags, m), and how far out the
  *  waystones round it stand (scripts/blender/meeting_ring.py). */
@@ -117,19 +117,19 @@ const GROW_TALL = 1.15;
 export const SETTLEMENT = { wide: 48, deep: 32 };
 /** Which zones' settlements stand inside walls (Steve, 2026-12-17: "Not every settlement needs walls and gates though.
  *  Match the vibe of the zone"): those whose WoW town is a walled or fortified one (the Crossroads' palisade, Menethil's
- *  keep, Feathermoon Stronghold, Gadgetzan, Everlook, Light's Hope). The rest are open villages and camps, banners on
+ *  keep, Feathermoon Stronghold, Gadgetzan, Everlook, Light's Hope Chapel). The rest are open villages and camps, banners on
  *  posts where their gates would be. */
 export const WALLED: Record<string, boolean> = { barrens: true, swamp: true, forest: true, desert: true, snow: true, epl: true,
   dustwallow: true, wetlands: true, blastedlands: true, badlands: true, durotar: true,
   borean: true, howlingfjord: true, dragonblight: true, icecrown: true, wintergrasp: true,
   hellfire: true, terokkar: true, netherstorm: true, shadowmoon: true };
-/** How far out the door of one of the Blood Pact's buildings is (Orgrimar's, or its towns'). */
+/** How far out the door of one of the Horde's buildings is (Orgrimmar's, or its towns'). */
 const ownDoor = (kind: string) => orgDoor(kind) ?? pactDoor(kind) ?? capitalDoor(kind);
 /** Whether a side's town in a zone is walled: with its people's own fence, its own palisade, or as its WoW town is. */
 export const walledOf = (k: string, side: Faction) => { const away = awayOf(k, side), kit = settleOf(k, side)?.kit; return kit ? !!kit.wall : away ? !!away.stakes : !!WALLED[k]; };
 /** How many things stand about between a settlement's houses. */
 const SETTLE_BITS = 22;
-/** How many of its people's own things stand about a Blood Pact town, and how many spots are tried for each: it goes in the barest. */
+/** How many of its people's own things stand about a Horde town, and how many spots are tried for each: it goes in the barest. */
 const YARD_BITS = 14, YARD_TRIES = 60;
 /** What's being laid out: your city, a wild zone's settlement, or the camp pitched at a dungeon's way in. */
 export type TownKind = 'city' | 'settlement' | 'camp';
@@ -147,8 +147,8 @@ const CITY_STREETS: [[number, number], [number, number]][] = [
 ];
 /** The city, building by building (Steve, 2026-12-16: hand-built, one city for everyone). In plan metres (see
  *  CITY_STREETS) and the way each door faces. North (the top): the garrison either side of the avenue on to the north
- *  gate: the barracks and the archery range, the Wizard's Sanctum by the north-east corner with the Hollow Barrow in it (the Dread Knight's), the
- *  Shadowed Hall tucked into the north-west one. Between the garrison street and the gates' street: the well, the tavern, the smithy, the
+ *  gate: the barracks and the archery range, the Wizard's Sanctum by the north-east corner with the Ebon Hold in it (the Death Knight's), the
+ *  Slaughtered Lamb tucked into the north-west one. Between the garrison street and the gates' street: the well, the tavern, the smithy, the
  *  lumber mill and houses, and the Meeting Stone in the square. South of it: the market and the church either side of the square (the church's door to the south street and the camera, Steve 2026-12-24), the Tree Shrine by the west wall, the Stormstone Circle by the east, and rows of
  *  houses facing their streets. */
 const CITY_PLAN: [string, number, number, keyof typeof DOOR][] = [
@@ -362,7 +362,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     }
     return false;
   };
-  // One of the Blood Pact's own buildings (pactTowns.ts): square to the walls, facing its street, but never its back to the camera;
+  // One of the Horde's own buildings (pactTowns.ts): square to the walls, facing its street, but never its back to the camera;
   // a tall one only along the back of the town.
   const raise = (kind: string, id: string, near: Vec | null, spread: number, tries: number, back = isTall(id)) => {
     const rr = pactRoom(id);
@@ -572,7 +572,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     }
   }
   // The city's one quest giver, the gate warden (HERALD): just inside the grand north gate, a guard who sends a new
-  // character, back from their trainer, on to Goldenshire (by the road through the gate, or by gryphon). (No random
+  // character, back from their trainer, on to Goldshire (by the road through the gate, or by gryphon). (No random
   // numbers: the rest of the city as it was.)
   if (grand) {
     const at = { x: grand.at.x + HERALD.side, z: grand.at.z + HERALD.in };
@@ -586,7 +586,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   return { name, wide, deep, colour, x: mid.x, z: mid.z, gates: shown, streets, lanes, start, pieces, folk, givers, hearth, flight };
 }
 
-/** Stormwynd's street furniture (Steve, 2026-12-25), each from pictures of Stormwind (scripts/blender/lm_kingsreach.py): how much room it takes, and how much of that is solid. */
+/** Stormwind's street furniture (Steve, 2026-12-25), each from pictures of Stormwind (scripts/blender/lm_kingsreach.py): how much room it takes, and how much of that is solid. */
 const DRESS_ROOM = { lamp: [0.45, 0.35], bed: [1.9, 0], planter: [1.75, 1.15], pine: [1.6, 1.05], wagon: [1.9, 1.2], fountain: [3.2, 2.8] } as const;
 /** How it's set out (m): the lamps' distance apart along a street (either side in turn), how far off its middle they and the beds stand, and how far apart the trees are. */
 const CITY_DRESS = { lamps: 6.5, lampOff: 2.65, bedOff: 3.5, trees: 7.5, square: 9.5 };

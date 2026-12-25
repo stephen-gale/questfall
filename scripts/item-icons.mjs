@@ -29,7 +29,7 @@ for (const [m, [cls, from]] of Object.entries(SHARED)) for (let b = 0; b < 5; b+
   jobs[`${m}${from + b}`] = { fn: 'armourIcons', args: [cls, Object.fromEntries(SLOTS.map(s => [s, m === 'plate' ? [b * 10 + 5] : [b * 10 + 5, m]]))], out: `a_${m}${from + b}` };
 // (no human is a Hunter, a Druid or a Shaman, so their later sets are on another race's body only)
 const RACE = { archer: 'dwarf', druid: 'nightelf', shaman: 'dwarf' };
-for (const cls of ['knight', 'paladin', 'archer', 'rogue', 'druid', 'mage', 'priest', 'warlock', 'shaman', 'dreadknight']) for (let t = 0; t < 13; t++) if (cls !== 'dreadknight' || !t || t > 8) // (the Dread Knight's: the suit he starts in, then Tiers 7 to 10)
+for (const cls of ['knight', 'paladin', 'archer', 'rogue', 'druid', 'mage', 'priest', 'warlock', 'shaman', 'dreadknight']) for (let t = 0; t < 13; t++) if (cls !== 'dreadknight' || !t || t > 8) // (the Death Knight's: the suit he starts in, then Tiers 7 to 10)
   jobs[`${cls}_t${t}`] = { fn: 'armourIcons', args: [cls, Object.fromEntries(SLOTS.map(s => [s, `t${t}`])), RACE[cls]], out: `a_${cls}_t${t}` };
 
 // (bosses' armour of no set, src/engine/bossArmour.ts: b_<its look>, eight different pieces drawn on one hero at a time)

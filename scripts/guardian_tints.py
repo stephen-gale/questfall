@@ -387,7 +387,7 @@ COATS = {
     'terokk': ('arakkoa', [
         (dict(hue=(85, 185), sat=(.15, 1)), ['08060e', '1e1830', '40345c', '7c6ca0'], 1.1),
         (dict(hue=(10, 45), sat=(.6, 1), val=(.4, 1)), ['2c1060', '7838d0', 'c890ff', 'f0dcff'], 1)]),
-    # Outland's hydras (Aku'mei's body) in marsh green, and its mobs' other coats, one a zone as WoW's.
+    # Outland's hydras (Aku'mai's body) in marsh green, and its mobs' other coats, one a zone as WoW's.
     'hydra': ('akumei', [
         (dict(hue=(5, 45), sat=(.55, 1), val=(.3, 1)), ['3c2c08', '947018', 'd8b838', 'f4e890'], 1),
         (dict(sat=(0, 1)), ['0c1c10', '2c5230', '5c8c4c', 'a8c878'], 1)]),

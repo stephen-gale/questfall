@@ -1,5 +1,5 @@
-# Builds the Redmask Firebrand (mobs/human_caster source GLB), the outlaw brotherhood's renegade fire mage, on top of
-# the Redmask Cutthroat: it opens the human.blend that scripts/blender/human.py writes (so any change to the cutthroat,
+# Builds the Defias Rogue Wizard (mobs/human_caster source GLB), the outlaw brotherhood's renegade fire mage, on top of
+# the Defias Cutpurse: it opens the human.blend that scripts/blender/human.py writes (so any change to the cutthroat,
 # his face and his mask carries over), sets the sword and the pauldrons aside, and dresses him as the wiki's renegade
 # mages, evokers and pillagers (reference brief: mobs/human/reference-brief.md on the models branch): a long crimson
 # robe to the ground with a black panel down its front and a gold hem, black sleeves and a black sash, a black

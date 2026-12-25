@@ -1,4 +1,4 @@
-# Builds the Nightwood Druid (the night elves' caster, as the druids of Classic WoW; models/nightelfdruid source GLB) in
+# Builds the Druid of the Fang (the night elves' caster, as the druids of Classic WoW; models/nightelfdruid source GLB) in
 # Blender, headless, from KayKit's hooded Rogue: her rig, hooded head, body, arms, legs and cloak, and every one of the
 # Adventurers' animations, kept; her crossbows, knives and throwable set aside. (Steve, 2026-12-14: the casters look
 # like WoW druids: long green hair and a brown hooded robe. The ears and part builders are shared with the Sentinel

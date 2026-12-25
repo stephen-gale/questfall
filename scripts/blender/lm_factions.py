@@ -2,9 +2,9 @@
 # and add the mobs"). Our own designs; each piece stands on the ground at the origin, its front (where its camp
 # stands) toward -Y.
 #
-#   Dun Khaldar:         the Icetusk den (Frostmane Hold: the ice trolls' cave)
-#   Blighted Marches:    the Crimson Oath bastion (the Scarlet Crusade's towers, Hearthglen, Tyr's Hand)
-#   Sorrowtide Coast:    the Redwake landing (Lost Rigger Cove, the Bloodsail camps on Stranglethorn's shore)
+#   Dun Khaldar:         the Frostmane den (Frostmane Hold: the ice trolls' cave)
+#   Blighted Marches:    the Scarlet Crusade bastion (the Scarlet Crusade's towers, Hearthglen, Tyr's Hand)
+#   Sorrowtide Coast:    the Bloodsail landing (Lost Rigger Cove, the Bloodsail camps on Stranglethorn's shore)
 #
 #   python scripts/blender/lm_factions.py <out dir> [names...]
 import sys, os, math

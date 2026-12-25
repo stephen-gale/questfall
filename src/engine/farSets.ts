@@ -111,7 +111,7 @@ const MOVES: Partial<Record<AbilityId, readonly [at: 'you' | 'your target' | 'it
   lightningbolt: ['your target', 0.9, 0x80b0ff, 'leaves the ground crackling'], flameshock: ['your target', 1, 0xff7a20], lavaburst: ['your target', 1.2, 0xff5a10, 'leaves the ground molten'], magmatotem: ['its middle', 1.1, 0xff7a20], thunderstorm: ['you', 1.3, 0x80b0ff, 'leaves the ground crackling'], earthquake: ['its middle', 1.9, 0xc89050],
   claw: ['your target', 0.8, 0xe03030, 'leaves the ground thick with thorns'], rake: ['your target', 1, 0xe03030], mangle: ['your target', 1.1, 0xe03030, 'leaves the ground thick with thorns'], swipe: ['you', 1, 0x70d050, 'leaves the ground thick with thorns'], thrash: ['you', 1.1, 0x70d050], wildcharge: ['where you land', 1.3, 0x70d050], berserk: ['you', 2.1, 0xffa040],
 };
-// The Dread Knight's.
+// The Death Knight's.
 Object.assign(MOVES, {
   rimestrike: ['your target', 0.9, 0x80d8ff, 'leaves the ground frozen'], blightstrike: ['your target', 1, 0x90d040, 'fouls the ground'], marrowcleave: ['you', 0.9, 0xd8d0b8], gravehunger: ['your target', 1.2, 0xc02840],
   hoarblast: ['its middle', 1.2, 0x80d8ff], plaguebolt: ['your target', 1.2, 0x90d040, 'fouls the ground'], runebreaker: ['your target', 1.1, 0x60c0ff], barrowlegion: ['you', 2.1, 0x90d040],

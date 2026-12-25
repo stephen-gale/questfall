@@ -1,4 +1,4 @@
-// The wild zones' landmarks, as Ferallas has its mill, tower, farmstead and stones: one or two great set pieces in each
+// The wild zones' landmarks, as Feralas has its mill, tower, farmstead and stones: one or two great set pieces in each
 // zone (the bones of a dragon on the peaks, a wreck on the cove's sand, a ruined chapel in the haunted woods...), each
 // standing behind one of the zone's camps (that camp's mobs guarding it), dressed round with its own clutter. The
 // models are built in headless Blender (scripts/blender/lm_*.py) as `lm_*` scenery.
@@ -31,8 +31,8 @@ type OwnMark = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine' | 'loo
   | 'boatlanding' | 'elfpool' | 'waterfall' | 'homestead' | 'tunnelgate' | 'cabin' | 'trollruin' | 'overlook' | 'crag' // (for the smaller places, several zones each)
   | 'nexus' | 'utgarde' | 'wyrmrest' | 'naxxramas' | 'ulduar' | 'icecrown' | 'drakaltar' | 'gundrak' | 'crystaltree' | 'greattree' | 'pillarglimmer' | 'pillarsun' | 'pillarmoss' | 'pillarsky' | 'lifeblood' | 'grizzlemaw' | 'scourgewall' | 'wrathgate' | 'gorlochut' | 'vrykulred' | 'vrykulblue' | 'titantemple' | 'makerhall' | 'makerengine' | 'wgtower' | 'siegeshop' | 'tuskarrcamp' | 'taunkacamp' | 'warsonghold' | 'niffelem' | 'wolvarcamp' | 'beastshrine' | 'azureshrine' | 'rubyshrine' | 'quelspire' | 'loglodge' | 'icebattle' // (Northrend's, 2026-12-23)
   | 'hellfirecitadel' | 'felorctower' | 'felorchold' | 'forgecamp' | 'fallenreaver' | 'voidrift' | 'felpool' | 'felthrone' | 'draeneitemple' | 'draeneiruin' | 'draeneitomb' | 'elftower' | 'maghar' | 'redcrystal' | 'floatkeep' | 'spikepost' | 'sporeggar' | 'greatshrooms' | 'deadshrooms' | 'spawnglen' | 'shroomcave' | 'coilfang' | 'coilpump' | 'nagatemple' | 'brokenhuts' | 'shattrath' | 'auchindoun' | 'arakkoavillage' | 'greatoaks' | 'terokkrest' | 'halaa' | 'oshugun' | 'elementthrone' | 'ogrehall' | 'gruullair' | 'bladespires' | 'apexis' | 'bloodring' | 'ringoftrials' | 'ancestors' | 'manakeep' | 'etherealcamp' | 'manaforge' | 'tempestkeep' | 'ecodome' | 'stormspire' | 'kirinvar' | 'minetent' | 'goblinfort' | 'gyrobridge' | 'blacktemple' | 'handofguldan' | 'felforge' | 'altardamnation' // (Outland's, 2026-12-23)
-  | 'wakingbarrow' // (our own: where the Dread Knight wakes, risen.ts)
-  | 'mill' | 'tower' | 'stones'; // (Ferallas')
+  | 'wakingbarrow' // (our own: where the Death Knight wakes, risen.ts)
+  | 'mill' | 'tower' | 'stones'; // (Feralas')
 /** What stands at a place: one of the landmarks below, or a dungeon's own set piece (dungeons.ts), known by its model. */
 export type MarkKind = OwnMark | `dg_${string}`;
 export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: number; /** Its own zone's model (`DRESSED`). */ look?: string }
@@ -40,7 +40,7 @@ export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: nu
 /** Each landmark's name, as it comes up when you find it (discovery XP, DISCOVER in tuning.ts). */
 export const MARK_NAMES: Record<OwnMark, string> = {
   mill: 'The Lumber Mill', tower: 'The Old Tower', stones: 'The Standing Stones',
-  dragon: "The Dragon's Bones", forge: 'The Embervein Forge', emberaltar: 'The Ember Altar', dwarfgate: 'The Dwarven Gate', eggclutch: 'The Egg Clutch',
+  dragon: "The Dragon's Bones", forge: 'The Dark Iron Forge', emberaltar: 'The Ember Altar', dwarfgate: 'The Dwarven Gate', eggclutch: 'The Egg Clutch',
   wreck: 'The Shipwreck', nagashrine: 'The Naga Shrine', lookout: "The Smugglers' Lookout", jetty: 'The Old Jetty', treasure: 'The Buried Hoard',
   chapel: 'The Ruined Chapel', plaguecamp: 'The Plague Camp', witchhut: "The Witch's Hut", graveyard: 'The Graveyard', bonepit: 'The Bone Pit', ritual: 'The Ritual Circle', wraithstones: 'The Wraith Stones', barn: 'The Abandoned Barn',
   moonwell: 'The Moonwell', furbolgden: 'The Furbolg Den', webnest: 'The Web Nest', sentineltower: "The Sentinels' Tower",
@@ -48,42 +48,42 @@ export const MARK_NAMES: Record<OwnMark, string> = {
   farmstead: 'The Farmstead', centaurcamp: 'The Centaur Camp', beastbones: 'The Great Bones', waterhole: 'The Waterhole', barrow: 'The Barrow', caravan: 'The Wrecked Caravan', highkeep: 'The Highland Keep', stonecircle: 'The Stone Circle', trollterrace: 'The Troll Terraces', aerie: 'The Aerie', trollcamp: 'The Troll Village',
   minehead: 'The Mine Head', shrooms: 'The Glowcap Grotto', spidernest: "The Widows' Nest", crystals: 'The Crystal Field', koboldcamp: 'The Kobold Camp',
   mausoleum: 'The Mausoleum',
-  sunken: 'The Sunken Temple', warcamp: 'The Orc War Camp', stilthut: 'The Stilt Huts', mangrove: 'The Great Mangrove', oozepit: 'The Ooze Pit',
+  sunken: 'The Temple of Atal\'Hakkar', warcamp: 'The Orc War Camp', stilthut: 'The Stilt Huts', mangrove: 'The Great Mangrove', oozepit: 'The Ooze Pit',
   gnomewreck: 'The Gnomish Wreck', snowden: 'The Frostfur Den', yeticave: 'The Yeti Cave', gnomedrill: 'The Gnomish Drill', icespire: 'The Ice Spire',
   fireplume: 'The Fire Plume', pylon: 'The Crystal Pylon',
-  ziggurat: 'The Troll Ziggurat', dinonest: 'The Great Nest', idolhead: 'The Idol Head', tarpit: 'The Tar Pits',
+  ziggurat: 'Troll Ziggurat', dinonest: 'The Great Nest', idolhead: 'The Idol Head', tarpit: 'The Tar Pits',
   statue: 'The Fallen Statue', banditcamp: 'The Bandit Camp', trollaltar: 'The Troll Altar', ruins: 'The Sand-Swept Ruins', oasis: 'The Oasis', hive: 'The Hive', twilightcamp: 'The Twilight Camp',
   windmill: 'The Old Windmill', burntvillage: 'The Burnt Village', gnollcamp: 'The Gnoll Camp', lakekeep: 'The Lakeside Keep', orchard: 'The Old Orchard', abbey: 'The Abbey', magetower: "The Mage's Tower",
-  greatruin: 'The Fallen Citadel', ogrecamp: 'The Ogre Camp', colossi: 'The Twin Colossi', dreamgate: 'The Dream Gate',
+  greatruin: 'The Fallen Citadel', ogrecamp: 'The Ogre Camp', colossi: 'The Twin Colossals', dreamgate: 'The Dream Gate',
   scourgespire: 'The Scourge Ziggurat', cauldron: 'The Plague Cauldron', towngate: 'The Fallen Gate', herotomb: "The Hero's Tomb", necropolis: 'The Necropolis',
   arena: 'The Blood Arena', huntcamp: "The Hunters' Camp", darkkeep: 'The Dark Keep', darkspire: 'The Dark Spire',
   starfallruins: 'The Starfallen Ruins', glaive: 'The Great Glaive', moontree: 'The Moon Tree', scarabgate: 'The Scarab Gate', hourglass: 'The Hourglass Cave',
   watchpost: 'The Watch Post', hotsprings: 'The Hot Springs', burntinn: 'The Burnt Inn', dragoncave: "The Dragon's Cave",
-  mountaingate: 'The Mountain Gate', snowruins: 'The Snowbound Ruins', frozenlake: 'The Frozen Lake', icetrolls: 'Icetusk Hollow', crusade: 'The Crimson Bastion', piratelanding: 'Redwake Landing', slagpit: 'The Slag Pit', blackcrag: 'The Black Crag', ashpillar: 'The Ash Pillar',
+  mountaingate: 'The Mountain Gate', snowruins: 'The Snowbound Ruins', frozenlake: 'The Frozen Lake', icetrolls: 'Frostmane Hollow', crusade: 'The Crimson Bastion', piratelanding: 'Bloodsail Landing', slagpit: 'The Slag Pit', blackcrag: 'The Black Crag', ashpillar: 'The Ash Pillar',
   searuins: 'The Drowned Ruins', lighthouse: 'The Lighthouse', sharkarch: "The Shark's Maw", shadowhold: 'The Shadow Hold', violetdome: 'The Violet Dome',
   loggingcamp: 'The Logging Camp', digsite: 'The Dig Site', greatlift: 'The Great Lift', racetrack: 'The Salt Flats Track',
-  roost: 'The Harpy Roost', greattotem: 'The Great Totem', brambleden: 'The Bramble Den', wolfden: 'The Wolf Den', raptornest: 'The Raptor Nest', kodograve: 'The Kodo Graveyard',
-  lordaeron: 'The Ruined Capital', thunderbluff: 'The High Mesa', orgrimmar: 'The Great Gate', darkportal: 'The Dark Gate', dam: 'The Stonewrought Weir', thandol: 'The Broken Span',
-  greymane: 'The Greymane Walls', darnassus: 'The Temple Gate', gnomeregan: 'The Vault Door', zulgurub: 'The Masked Gate',
+  roost: 'The Harpy Roost', greattotem: 'The Great Totem', brambleden: 'The Bramble Den', wolfden: 'The Wolf Den', raptornest: 'The Raptor Nest', kodograve: 'Kodo Graveyard',
+  lordaeron: 'The Ruined Capital', thunderbluff: 'The High Mesa', orgrimmar: 'The Great Gate', darkportal: 'The Dark Gate', dam: 'The Stonewrought Dam', thandol: 'The Broken Span',
+  greymane: 'The Greymane Wall', darnassus: 'The Temple Gate', gnomeregan: 'The Vault Door', zulgurub: 'The Masked Gate',
   wakingbarrow: 'The Waking Barrow', bulwark: 'The Barricade', longwall: 'The Broken Wall', orchold: 'The Orc Hold', zeppelin: 'The Airship Tower', blackrock: 'The Black Hold', seafort: 'The Sea Fort', ruinkeep: 'The Sacked Keep', manor: 'The Haunted Manor',
-  islekeep: 'The Island Keep', magetown: 'The Mages\' Hamlet', monastery: 'The Scarlet Abbey', moonbridge: 'The Moon Bridge', elflodge: 'The Elven Lodge', cursedtower: 'The Cursed Tower', fallenhero: 'The Fallen Monument', taurencamp: 'The Oxkin Camp',
-  hidehut: 'The Hunter\'s Hut', watchers: 'The Stone Watchers', taurenwell: 'The Water Well', thornmaw: 'The Thorn Maw', wailingcave: 'The Wailing Cave', earthgate: 'The Earthen Gate', dwarfkings: 'The Dwarven Kings', boatlanding: 'The Boat Landing',
+  islekeep: 'The Island Keep', magetown: 'The Mages\' Hamlet', monastery: 'The Scarlet Abbey', moonbridge: 'The Moon Bridge', elflodge: 'The Elven Lodge', cursedtower: 'The Cursed Tower', fallenhero: 'The Fallen Monument', taurencamp: 'The Tauren Camp',
+  hidehut: 'The Hunter\'s Hut', watchers: 'The Stone Watcher', taurenwell: 'The Water Well', thornmaw: 'The Thorn Maw', wailingcave: 'The Wailing Cave', earthgate: 'The Earthen Gate', dwarfkings: 'The Dwarven Kings', boatlanding: 'The Boat Landing',
   elfpool: 'The Moonlit Pool', waterfall: 'The Waterfall', homestead: 'The Old Homestead', tunnelgate: 'The Tunnel Gate', cabin: 'The Mountain Cabin', trollruin: 'The Troll Ruin', overlook: 'The Overlook', crag: 'The Great Crag',
-  hellfirecitadel: 'The Iron Citadel', felorctower: 'The Spiked Tower', felorchold: 'The Spiked Hold', forgecamp: 'The Forge Camp', fallenreaver: 'The Fallen Reaver', voidrift: 'The Torn Sky', felpool: 'The Fel Pools', felthrone: 'The Fel Throne', draeneitemple: 'The Shell Temple', draeneiruin: 'The Broken Shells', draeneitomb: 'The Bone Tomb', elftower: 'The Red Spire', maghar: 'The Clay Huts', redcrystal: 'The Fallen Crystal', floatkeep: 'The Sundered Keep', spikepost: 'The Tusked Post', sporeggar: 'The Mushroom Houses', greatshrooms: 'The Great Mushrooms', deadshrooms: 'The Withered Mushrooms', spawnglen: 'The Spore Glen', shroomcave: 'The Mushroom Cave', coilfang: 'The Great Pump', coilpump: 'The Naga Pump', nagatemple: 'The Coiled Shrines', brokenhuts: 'The Bark Huts', shattrath: 'The City of Light', auchindoun: 'The Shattered Tomb', arakkoavillage: 'The High Nests', greatoaks: 'The Dark Oaks', terokkrest: 'The Raven Circle', halaa: 'The High Village', oshugun: 'The Crystal Mountain', elementthrone: "The Elements' Throne", ogrehall: 'The Horned Halls', gruullair: "The Gronn's Mouth", bladespires: 'The Blade Rocks', apexis: 'The Apexis Crystals', bloodring: 'The Blood Ring', ringoftrials: 'The Trial Ring', ancestors: "The Ancestors' Stones", manakeep: "The Cult's Keep", etherealcamp: 'The Violet Post', manaforge: 'The Manaforge', tempestkeep: 'The Crystal Keep', ecodome: 'The Living Dome', stormspire: 'The Storm Spire', kirinvar: 'The Drowned Tower', minetent: 'The Tented Mine', goblinfort: "The Tinkers' Fort", gyrobridge: 'The Plank Bridge', blacktemple: 'The Black Gate of Gold', handofguldan: 'The Fel Volcano', felforge: 'The Death Forge', altardamnation: 'The Altar of the Damned',
+  hellfirecitadel: 'The Iron Citadel', felorctower: 'The Spiked Tower', felorchold: 'The Spiked Hold', forgecamp: 'The Forge Camp', fallenreaver: 'The Fallen Reaver', voidrift: 'The Torn Sky', felpool: 'The Fel Pools', felthrone: 'The Fel Throne', draeneitemple: 'The Shell Temple', draeneiruin: 'The Broken Shells', draeneitomb: 'The Bone Tomb', elftower: 'The Red Spire', maghar: 'The Clay Huts', redcrystal: 'The Fallen Crystal', floatkeep: 'The Sundered Keep', spikepost: 'The Tusked Post', sporeggar: 'The Mushroom Houses', greatshrooms: 'The Great Mushrooms', deadshrooms: 'The Withered Mushrooms', spawnglen: 'The Spore Glen', shroomcave: 'The Mushroom Cave', coilfang: 'The Great Pump', coilpump: 'The Naga Pump', nagatemple: 'The Coiled Shrines', brokenhuts: 'The Bark Huts', shattrath: 'The City of Light', auchindoun: 'The Shattered Tomb', arakkoavillage: 'The High Nests', greatoaks: 'The Dark Oaks', terokkrest: 'The Raven Circle', halaa: 'The High Village', oshugun: 'The Crystal Mountain', elementthrone: "The Elements' Throne", ogrehall: 'The Horned Halls', gruullair: "The Gronn's Mouth", bladespires: 'The Blade Rocks', apexis: 'The Apexis Crystals', bloodring: 'The Blood Ring', ringoftrials: 'The Trial Ring', ancestors: "The Ancestors' Stones", manakeep: "The Cult's Keep", etherealcamp: 'The Violet Post', manaforge: 'The Manaforge', tempestkeep: 'The Crystal Keep', ecodome: 'The Living Dome', stormspire: 'The Stormspire', kirinvar: 'The Drowned Tower', minetent: 'The Tented Mine', goblinfort: "The Tinkers' Fort", gyrobridge: 'The Plank Bridge', blacktemple: 'The Black Gate of Gold', handofguldan: 'The Fel Volcano', felforge: 'The Deathforge', altardamnation: 'The Altar of the Damned',
   nexus: 'The Floating Spire', utgarde: 'The Horned Keep', wyrmrest: "The Dragons' Tower", naxxramas: 'The Floating Necropolis', ulduar: "The Titans' City", icecrown: 'The Frozen Citadel', drakaltar: "The Animal God's Altar", gundrak: 'The Drakkari Citadel', crystaltree: 'The Crystal Tree', greattree: 'The Great Oak', pillarglimmer: 'The White Pillar', pillarsun: 'The Golden Pillar', pillarmoss: 'The Green Pillar', pillarsky: 'The Blue Pillar', lifeblood: 'The Red Pillar', grizzlemaw: 'The Fallen World Tree', scourgewall: 'The Black Gate', wrathgate: 'The Burning Gate', gorlochut: 'The Bough Huts', vrykulred: 'The Dragon-Prowed Hall', vrykulblue: 'The Frost-Roofed Hall', titantemple: "The Titans' Temple", makerhall: "The Makers' Hall", makerengine: "The Titans' Engine", wgtower: 'The Siege Tower', siegeshop: 'The Siege Workshop', tuskarrcamp: 'The Whalebone Huts', taunkacamp: 'The Winged Totems', warsonghold: 'The Iron Fortress', niffelem: "The Giants' Ice Gate", wolvarcamp: 'The Bone-Spiked Dens', beastshrine: 'The Log Beast', azureshrine: 'The Violet Hollow', rubyshrine: 'The Red-Gold Hollow', quelspire: "The High Elves' Spire", loglodge: "The Trappers' Lodge", icebattle: 'The Frozen Duel',
 };
 /** Each landmark's ground (m: kept clear of the zone's own scenery), how far behind its camp it stands, and the mobs
  *  whose camp it would rather stand behind (any camp will do if none of theirs has room). */
 const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: boolean; alt?: boolean; face?: number }> = {
-  // Ferallas': the mill the Redmask outlaws have taken, the abandoned tower with an ogre's camp in its ruins (goblins
+  // Feralas': the mill the Defias outlaws have taken, the abandoned tower with an ogre's camp in its ruins (goblins
   // serving him), the ruined farmstead's squatters (goblins, then an orc warband), and the stones where wolves den.
   mill: { r: 13, back: 7, mobs: ['woodbandit', 'banditmage', 'footpad', 'shadowmage'] },
   tower: { r: 11, back: 6.5, mobs: ['ogre', 'ogremage'] },
   stones: { r: 11, back: 0, mobs: ['wolf'] },
   dragon: { r: 13, back: 10, mobs: ['dragonspawn', 'wyrmkin', 'scalebane', 'drake', 'drakonid', 'drakonidcaster', 'whelp', 'blackwhelp', 'blackdrake', 'blackdrakonid', 'blackflamecaller'] },
   forge: { r: 10, back: 6.5, mobs: ['ironguard', 'firebinder'] },
-  wreck: { r: 12, back: 9, mobs: ['buccaneer', 'magus', 'crab'] }, // (the Redwake's since the old pirates went, 2026-12-17)
-  chapel: { r: 11, back: 8.5, mobs: ['gravewarden', 'plaguebrewer', 'deathstalker'] }, // (the Deathless keep it since the ghosts went, 2026-12-17)
+  wreck: { r: 12, back: 9, mobs: ['buccaneer', 'magus', 'crab'] }, // (the Bloodsail's since the old pirates went, 2026-12-17)
+  chapel: { r: 11, back: 8.5, mobs: ['gravewarden', 'plaguebrewer', 'deathstalker'] }, // (the Forsaken keep it since the ghosts went, 2026-12-17)
   plaguecamp: { r: 9, back: 5, mobs: ['necromancer', 'zombie', 'ghoul'] }, // (the Plaguelands': the Cult of the Damned's, its dead about it)
   moonwell: { r: 9, back: 6.5, mobs: ['nightelfdruid', 'nightelf'] },
   centaurcamp: { r: 10, back: 4, mobs: ['centaur', 'centaurcaster', 'centaurbrute'] },
@@ -140,7 +140,7 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
   oasis: { r: 7.5, back: 6, mobs: ['centaur', 'centaurcaster', 'centaurbrute'] }, // (the Barrens' centaur oasis, moved from the desert, 2026-12-15)
   ruins: { r: 9, back: 6.5, mobs: ['sandtroll', 'sandtrollhexer'] },
   raptornest: { r: 7.5, back: 6, mobs: ['raptor'] },
-  hive: { r: 9, back: 7, mobs: ['silithid', 'silithidwasp', 'silithidreaver'] }, // (Silithus's hive: the Sandhive's silithids keep it)
+  hive: { r: 9, back: 7, mobs: ['silithid', 'silithidwasp', 'silithidreaver'] }, // (Silithus's hive: the Silithid's silithids keep it)
   twilightcamp: { r: 8, back: 5, mobs: ['bandit'] },
   highkeep: { r: 10, back: 7.5, mobs: ['silvermane', 'owlbeast'] }, // (the Hinterlands' ruined keep, Quel'Danil's or Stromgarde's)
   stonecircle: { r: 8, back: 6, mobs: ['gryphon', 'silvermane'] }, // (the gryphons' and the silvermanes' standing stones)
@@ -179,7 +179,7 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
   moontree: { r: 10, back: 7, mobs: ['dryad', 'nightelfdruid'] }, // (Raynewood, Aessina's tree)
   scarabgate: { r: 12, back: 8, mobs: ['scarab', 'silithid', 'silithidreaver', 'silithidwasp'] }, // (the Scarab Wall and gong)
   hourglass: { r: 10, back: 7, mobs: ['scorpid', 'airelemental'] }, // (the Caverns of Time's mouth)
-  watchpost: { r: 8, back: 6, mobs: ['centaur', 'centaurcaster', 'centaurbrute'] }, // (the Far Watch)
+  watchpost: { r: 8, back: 6, mobs: ['centaur', 'centaurcaster', 'centaurbrute'] }, // (the Far Watch Post)
   hotsprings: { r: 8, back: 6, mobs: ['gorilla', 'silverback', 'pterrordax', 'sailback'] }, // (Golakka)
   burntinn: { r: 10, back: 7, mobs: ['crocolisk', 'snake', 'serpent'] }, // (Shady Rest)
   dragoncave: { r: 9, back: 7, mobs: ['whelp', 'drake'] }, // (Onyxia's lair, Grim Batol: the Wetlands folded in)
@@ -212,7 +212,7 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
   darnassus: { r: 11.5, back: 8, mobs: ['nightelf', 'nightelfdruid'] }, // (Darnassus's gate)
   gnomeregan: { r: 12, back: 8, mobs: ['gnome', 'radguard', 'sparkwright'] }, // (Gnomeregan's door)
   zulgurub: { r: 13.5, back: 9, mobs: ['troll', 'trollaxe', 'trollhexer'] }, // (Zul'Gurub's gate)
-  wakingbarrow: { r: 8, back: 6, mobs: ['banshee', 'phantomguest', 'spectralpatron'] }, // (the Dread Knight's hill)
+  wakingbarrow: { r: 8, back: 6, mobs: ['banshee', 'phantomguest', 'spectralpatron'] }, // (the Death Knight's hill)
   bulwark: { r: 12, back: 8.5, mobs: ['zombie', 'minion', 'ghoul'] }, // (the Bulwark)
   longwall: { r: 14.5, back: 9, mobs: ['raptor', 'gryphon'] }, // (Thoradin's Wall)
   orchold: { r: 11, back: 7.5, mobs: ['orc', 'orccaster'] }, // (Hammerfall, Thunder Axe)
@@ -926,7 +926,7 @@ export function markProps(m: Mark, r: () => number): Prop[] {
   return out;
 }
 
-/** Ferallas' landmarks, built from the town's and the forest's own pieces (no model of their own): `put` as markProps's. */
+/** Feralas' landmarks, built from the town's and the forest's own pieces (no model of their own): `put` as markProps's. */
 function forestMark(m: Mark, r: () => number): Prop[] {
   const out: Prop[] = [], S = TOWN_SCALE, f = m.rot;
   const at = (a: number, d: number) => ({ x: m.x + Math.sin(f + a) * d, z: m.z + Math.cos(f + a) * d });

@@ -142,7 +142,7 @@ export const RARE_MOVES: { of: EnemyType[]; moves: GuardianMove[] }[] = [
     { kind: 'nova', name: 'Undertow', look: 'water', every: 12, time: 1.6, radius: 4.8, hit: 1.4 }] },
   { of: ['makrura', 'crab'], moves: [
     { kind: 'nova', name: 'Shearing Claw', look: 'water', every: 11, time: 1.4, radius: 4.2, hit: 1.5 },
-    { kind: 'heal', name: 'Harden Shell', look: 'water', every: 25, time: 3, below: 0.5, share: 0.08 }] },
+    { kind: 'heal', name: 'Hardened Shells', look: 'water', every: 25, time: 3, below: 0.5, share: 0.08 }] },
   { of: ['imp'], moves: [
     { kind: 'bolt', name: 'Fire Bolt', look: 'storm', every: 7, time: 1.6, hit: 1.2, shot: 'fireball', speed: 14 },
     { kind: 'call', name: 'Friends!', look: 'fire', at: [0.6, 0.3], type: 'imp', n: 2 }] },

@@ -77,11 +77,11 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
     code: 'dm', build: 'rock', solid: ['rock_a', 'rock_a', 'rock_b'], bits: [['planks', 0.035], ['cart', 0.012]],
     plain: { by: [['frame', 0.1], ['crates', 0.12], ['cart', 0.06]] },
     rooms: [
-      [['The Mast Room Way', 'The Winding Shaft', "Miners' Rest", "Rhakzor's Chamber"], { set: [['rails', 1, 40, 0, 0, 90], ['cart', 6, 5, 2, 3, 'any']], by: [['frame', 0.16], ['crates', 0.1]] }],
+      [['The Mast Room Way', 'The Winding Shaft', "Miners' Rest", "Rhahk'Zor's Chamber"], { set: [['rails', 1, 40, 0, 0, 90], ['cart', 6, 5, 2, 3, 'any']], by: [['frame', 0.16], ['crates', 0.1]] }],
       [['The Lumber Hall'], { set: [['planks', 3, 3, 1, 1, 'any']], by: [['crates', 0.14], ['frame', 0.1]] }],
       [['The Goblin Foundry'], { set: [['cart', 4, 5, 1, 2, 'any'], ['powder', 6, 5, 4, 0]], by: [['powder', 0.12], ['crates', 0.1]] }],
       [['Ironclad Cove', 'The Iron Deck', "The Smuggler's Beach"], { set: [['cannon', 5, 5, 1, 1, 90], ['powder', 5, 5, 3, 3, 'any'], ['crates', 7, 5, 5, 2, 'any']], by: [['crates', 0.14], ['powder', 0.1]] }],
-      [['The Redmask Hideout'], { set: [['crates', 5, 4, 2, 1, 'any']], by: [['crates', 0.2], ['powder', 0.08]] }],
+      [['The Defias Hideout'], { set: [['crates', 5, 4, 2, 1, 'any']], by: [['crates', 0.2], ['powder', 0.08]] }],
     ],
   },
   razorfenkraul: {
@@ -182,7 +182,7 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
     plain: { set: [['grave_a', 2, 3, 0, 1], ['grave_b', 2, 3, 1, 0], ['yew', 7, 7, 3, 2, 'any']], by: [['yew', 0.1], ['urn', 0.06]] },
     rooms: [
       [["The Pilgrims' Corridor", 'The Chamber of Atonement', 'The Cloister'], { by: [['urn', 0.16], ['tombs', 0.06]] }],
-      [["The Honour's Tomb", "The Fallen Champion's Rest", "Ironspine's Row"], { set: [['tombs', 3, 3, 1, 1], ['yew', 7, 6, 4, 3, 'any']], by: [['urn', 0.14], ['yew', 0.08]] }],
+      [["The Honor's Tomb", "The Fallen Champion's Rest", "Ironspine's Row"], { set: [['tombs', 3, 3, 1, 1], ['yew', 7, 6, 4, 3, 'any']], by: [['urn', 0.14], ['yew', 0.08]] }],
     ],
   },
   uldaman: {
@@ -190,7 +190,7 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
     plain: { set: [['tent', 7, 6, 2, 1, 'any'], ['dig', 5, 5, 4, 3, 'any']], by: [['dig', 0.14], ['rubble', 0.08]], kin: 'dig', walls: 'dde' },
     rooms: [
       [["Baelog's Camp", 'The Hall of the Keepers', 'The South Vault', 'The North Vault', 'The Fallen Vault'], { set: [['dig', 5, 5, 2, 1, 'any'], ['rubble', 5, 5, 4, 3, 'any']], by: [['urn', 0.12], ['dig', 0.06], ['rubble', 0.08]], walls: 'aab' }],
-      [['The Map Room', "Ironaya's Chamber", 'The Chamber of Khazmul', "The Discs' Vault", 'The Stone Cells'], { set: [['post', 6, 6, 1, 1]], by: [['urn', 0.16], ['post', 0.06]], second: 'edge', walls: 'ab' }],
+      [['The Map Room', "Ironaya's Chamber", "The Chamber of Khaz'mul", "The Discs' Vault", 'The Stone Cells'], { set: [['post', 6, 6, 1, 1]], by: [['urn', 0.16], ['post', 0.06]], second: 'edge', walls: 'ab' }],
     ],
   },
   zulfarak: {
@@ -228,7 +228,7 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
     plain: { set: [['bedroll', 4, 4, 1, 1, 'any'], ['tusks', 6, 6, 4, 2], ['fire', 7, 8, 3, 3]], by: [['crates', 0.12], ['rack', 0.1], ['tusks', 0.08]] },
     rooms: [
       [["Butcher's Row", 'The Ogre Pens', "Crystal Fang's Lair", "Urok's Doom"], { set: [['bones', 6, 6, 1, 1, 'any'], ['table', 6, 6, 3, 3]], by: [['bones', 0.08], ['cage', 0.1], ['crates', 0.08]] }],
-      [["Quartermaster's Hold", 'The Lower Stores', 'The Armoury Way'], { set: [['crates', 3, 4, 1, 1, 'any'], ['rack', 5, 4, 3, 3]], by: [['crates', 0.28], ['rack', 0.14]] }],
+      [["Quartermaster's Hold", 'The Lower Stores', 'The Armory Way'], { set: [['crates', 3, 4, 1, 1, 'any'], ['rack', 5, 4, 3, 3]], by: [['crates', 0.28], ['rack', 0.14]] }],
       [["Mother Smolderweb's Nest", 'Skitterweb Ledge'], { set: [['web', 5, 5, 2, 2, 'any'], ['bones', 5, 5, 4, 0, 'any']], by: [['web', 0.24], ['bones', 0.08]] }],
       [["Hearthsinger's Court", 'The Hordemar Gate', 'The Lower Barracks'], { set: [['tent', 5, 5, 1, 2], ['fire', 6, 7, 4, 4], ['bedroll', 4, 4, 3, 1, 'any']], by: [['crates', 0.12], ['rack', 0.08]] }],
       [["Halycon's Kennels", "Gizrul's Den", 'The Side Cell'], { set: [['cage', 4, 4, 1, 1], ['bones', 6, 6, 3, 3, 'any']], by: [['cage', 0.18], ['bones', 0.06]] }],
@@ -261,7 +261,7 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
     rooms: [
       [["The Athenaeum of Eldre'Thalas", 'The North Gallery'], { set: [['shelf', 4, 3, 0, 1, 0, 2], ['desk', 7, 6, 3, 0]], by: [['shelf', 0.45]], second: 'strip', walls: 'aac' }],
       [['The Court of the Highborne', "Tendris's Bough", 'The South Gallery'], { set: [['tree', 4, 4, 1, 1, 'any'], ['bench', 4, 4, 3, 3]], by: [['hedge', 0.2], ['statue', 0.08], ['bench', 0.12]], second: 'spots' }],
-      [["The Prison of Immol'thor", 'The North Pylon', 'The South Pylon', 'The West Pylon'], { set: [['crystal', 5, 5, 2, 2, 'any']], by: [['crystal', 0.06], ['banner', 0.1], ['statue', 0.08]] }],
+      [["The Prison of Immol'thor", 'The Northern Pylon', 'The South Pylon', 'The Western Pylon'], { set: [['crystal', 5, 5, 2, 2, 'any']], by: [['crystal', 0.06], ['banner', 0.1], ['statue', 0.08]] }],
       [['The Hall of Whispers'], { set: [['statue', 4, 4, 1, 1]], by: [['urn', 0.18], ['banner', 0.06]] }],
     ],
   },

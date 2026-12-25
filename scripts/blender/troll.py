@@ -121,11 +121,11 @@ TRIBES = {
                  leather=(rgb(30, 24, 22), rgb(84, 62, 46)), feather=(rgb(40, 30, 80), rgb(220, 200, 120))),
     # The Mossrot tribe's living (Classic's Mossflayer Cannibals and Shadowhunters): a brighter yellow-green than the
     # forest trolls, crimson crests, rust-orange cloth, bone-white paint; drawn in the haunted woods beside their dead
-    # (the Mossrot Shambler, scripts/blender/mossflayer.py).
+    # (the Unliving Mossflayer, scripts/blender/mossflayer.py).
     'moss': dict(skin=(rgb(66, 96, 24), rgb(150, 186, 64), rgb(212, 232, 140)), paint=rgb(240, 236, 220), paint2=rgb(120, 20, 20),
                  hair=(rgb(100, 8, 8), rgb(226, 40, 30)), cloth=(rgb(96, 40, 14), rgb(196, 104, 44)), trim=rgb(236, 220, 180),
                  leather=(rgb(36, 26, 20), rgb(96, 66, 44)), feather=(rgb(110, 20, 14), rgb(240, 150, 60))),
-    # The Icetusk tribe, our ice trolls (Classic's Frostmane of Dun Morogh: mobs/troll/ice-census.jpg on the models
+    # The Frostmane tribe, our ice trolls (Classic's Frostmane of Dun Morogh: mobs/troll/ice-census.jpg on the models
     # branch): a deep cobalt-to-cyan skin, darker and more saturated than the jungle's sky blue, navy-black crests,
     # plum and charcoal cloth, frost-white fur trim, pale ice-blue paint.
     'ice': dict(skin=(rgb(22, 50, 140), rgb(52, 120, 220), rgb(140, 210, 250)), paint=rgb(214, 240, 255), paint2=rgb(40, 20, 70),

@@ -125,7 +125,7 @@ export class SkillLooks {
 }
 
 type Lasts = 'fire' | 'blood' | 'poison' | 'shadow' | 'curse';
-/** What each class's first damage over time looks like on whom it's on (its twin of Rend or Poison Sting). */
+/** What each class's first damage over time looks like on whom it's on (its twin of Rend or Serpent Sting). */
 const FIRST_DOT: Partial<Record<ClassId, Lasts>> = { knight: 'blood', rogue: 'blood', druid: 'blood', archer: 'poison', mage: 'fire', priest: 'shadow', warlock: 'poison', shaman: 'fire', dreadknight: 'poison' };
 const LASTS: Partial<Record<AbilityId, Lasts>> = { rupture: 'blood', rip: 'blood', thrash: 'blood', flamestrike: 'fire', immolate: 'fire', devouringplague: 'poison', curseofagony: 'curse', seedofcorruption: 'poison', plaguebolt: 'poison' };
 /** What's round you while your next blows hit harder: its colour and its light. */
@@ -138,7 +138,7 @@ const CAST: Partial<Record<AbilityId, Cast>> = {
   cheapshot: (l, me) => l.puff(me, 0x6a4aa0, 0xd0b0ff, 0.9),
   heroicleap: (l, me) => { l.fx.rubble.chips(me.x, me.z, 0.7, 5); },
   shadowstep: (l, _me, to) => { if (to) l.puff(to, 0x6a30c8, 0xd8b0ff, 1.3); },
-  // The Dread Knight's.
+  // The Death Knight's.
   gravegrip: (l, _me, to) => { if (to) { l.fx.beams.add('drain', l.chest(to), l.hand, 0x7fa86a, 0xe4f0d0, 0.45, 0.7); l.mark('void', to, 1.1, 0x7fa86a, { life: 0.4, grow: 0.3 }); } },
   plaguebolt: (l, _me, to) => { if (to) l.fx.beams.add('ray', l.hand, l.chest(to), 0x8ab838, 0xe8ffb0, 0.3, 0.45); },
   // The Hunter's.
@@ -306,7 +306,7 @@ const LAND: Partial<Record<AbilityId, Land>> = {
   thrash: (l, o, r) => { for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; l.claws({ x: o.x + Math.sin(a) * r * 0.6, z: o.z + Math.cos(a) * r * 0.6, k: 1 }, 0xe83020, 1.25, -a + 0.4, 0xffd0c0, i * 0.03); } l.ring(o, r, 0xe85030, 0.4, 0.25); },
   wildcharge: (l, o) => { l.claws(o, 0xffc850, 1.6, -0.4); l.star(o, 0xffe090, 1.1); l.fx.smoke.puff(o.x, o.z, 0.6, 5, l.fx.rubble.dust(), { size: 0.95, out: 1.5, alpha: 0.45 }); },
   savageroar: (l, o) => { l.roar(o, 4, 0xff9030, 0xfff0c0); l.ready(0xffa040, 0xfff0c0); },
-  // ---- the Dread Knight's ----
+  // ---- the Death Knight's ----
   rimestrike: (l, o) => { l.cut(o, FROST, 1.45, -0.6); l.mark('crystal', o, 0.9, 0x8adcff, { life: 0.5, delay: 0.05 }); },
   gravegrip: (l, o) => { l.mark('void', o, 1.2, 0x7fa86a, { life: 0.5, grow: 0.3 }); l.star(o, 0xb8d8a0, 1); },
   blightstrike: (l, o) => { l.cut(o, 0x9ac840, 1.35, 0.6, 0xf0ffc0); l.bubbles(o, 8, 0x8ab838); },

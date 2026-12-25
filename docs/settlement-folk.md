@@ -22,7 +22,7 @@ from humans by name. The counts are therefore close, not exact.
 | hinterlands | Aerie Peak | 9 dwarf |
 | silverpine | The Sepulcher | 21 undead, 1 tauren |
 | tirisfal | Brill | 38 undead |
-| epl | Light's Hope Chapel | 37 human, 7 dwarf, one each of others |
+| epl | Light's Hope Chapel Chapel | 37 human, 7 dwarf, one each of others |
 | badlands | Kargath | 16 orc, 3 troll, 2 tauren, 2 undead |
 | searinggorge | Thorium Point | dwarves |
 | peaks | Morgan's Vigil | 4 human, 2 dwarf, 1 gnome, 1 night elf |
@@ -68,7 +68,7 @@ from humans by name. The counts are therefore close, not exact.
 
 One person in a crowd is left out where a settlement of ours, eight to twelve people, would make them a tenth of the town.
 The gate guards are the people the town has most of; the flight master is WoW's own there (`docs/flight-masters.md`). A troll town's guards are orcs; night elf towns'
-are sentinels. Stormwynd and the dungeons' camps keep their mix.
+are sentinels. Stormwind and the dungeons' camps keep their mix.
 
 ## The figures
 
@@ -86,14 +86,14 @@ rounder, as everyone in the game is, and wear our own medieval clothes, not WoW'
 | High elf | Aeman Brightsong, Theine Brightsong, Ros'eleth, Captain Auric Sunchaser and 9 more | long upswept ears, long straight fair hair, green | matches |
 | Orc | Innkeeper Grosk, Zargh, Kargath Grunt, Razor Hill Grunt | tusks, topknot (the playable race's figure) | matches; guards wear mail, not a grunt's spiked shoulders |
 | Troll | Sen'jin Watcher, Lar Prowltusk, Tai'jin | tusks, long nose and ears, red crest | matches |
-| Tauren (Oxkin) | Innkeeper Kauth, Innkeeper Boorand Plainswind, Bluffwatcher | horns, muzzle, nose ring, braids | matches; one brown coat, where WoW's vary |
-| Undead (Deathless) | Innkeeper Renee, Innkeeper Bates, Deathguard Dillinger | grey skin, pale lit eyes, dark purple | matches; no bare bone at the elbows |
+| Tauren (Tauren) | Innkeeper Kauth, Innkeeper Boorand Plainswind, Bluffwatcher | horns, muzzle, nose ring, braids | matches; one brown coat, where WoW's vary |
+| Undead (Forsaken) | Innkeeper Renee, Innkeeper Bates, Deathguard Dillinger | grey skin, pale lit eyes, dark purple | matches; no bare bone at the elbows |
 
 Not used, though found: the pictures for Goblin (an icon), Vereesa Windrunner (a film still), High elf (a mounted archmage),
 Elementalist Sharvak (no draenei).
 
-## The Blood Pact's towns
+## The Horde's towns
 
-Who a Blood Pact character finds in the 34 towns that are its own (`PACT_PEOPLES`): the race WoW's town is known for. Deathless at Tarrens Mill, the
-Bulwark, Vengeance Landings and in Duskwood; trolls at Revantusk and Zabra'jinn; oxkin and trolls at Shadowprey; orcs, with a few of their allies,
+Who a Horde character finds in the 34 towns that are its own (`PACT_PEOPLES`): the race WoW's town is known for. Forsaken at Tarren Mill, the
+Bulwark, Vengeance Landing and in Duskwood; trolls at Revantusk and Zabra'jin; oxkin and trolls at Shadowprey; orcs, with a few of their allies,
 everywhere else. These are from WoW's pictures and town pages, not counted from spawns as the table above is.

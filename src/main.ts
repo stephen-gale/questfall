@@ -177,7 +177,7 @@ const SPEAKER = (off: boolean) => gameIcon(off ? 'muted' : 'sound');
 /** HTML-safe text (names are typed in). */
 const esc = (t: string) => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 /** Something threw while the game was starting, or the world was being put back or played (Steve 2026-12-21: a saved
- *  world that wouldn't load left a black screen). A card says what went wrong; Back to Stormwynd keeps the character but
+ *  world that wouldn't load left a black screen). A card says what went wrong; Back to Stormwind keeps the character but
  *  sets the world in progress aside (kept under laststand-run-broken, given back once by the next build) and starts afresh in the city. */
 let fatalShown = false;
 function fatal(err: unknown) {
@@ -417,15 +417,15 @@ async function start() {
     mindflay: 'After a crit: a Mind Flay', holyfire: 'Holy fire to finish a target under 20% health',
     // The Warlock's
     deathcoil: 'Make your target cower and gain Mana', shadowbolt: 'An instant bolt of shadow', rainoffire: 'Fire on everything round your target', corruption: 'Your target and two near it are corrupted',
-    shadowvuln: 'Shadow Bolt makes its target take more from everything', demon: 'A demon at your side: the Imp first, then the Voidwalker (10), Succubus (20) and Felhunter (30); pick one at the Shadowed Hall', howl: 'Make everything around you cower',
+    shadowvuln: 'Shadow Bolt makes its target take more from everything', demon: 'A demon at your side: the Imp first, then the Voidwalker (10), Succubus (20) and Felhunter (30); pick one at the Slaughtered Lamb', howl: 'Make everything around you cower',
     shadowburn: 'After a crit: a burst of shadow', drainsoul: 'Drain the soul of a target under 20% health',
     // The Paladin's
     hammerjustice: 'Throw a hammer that stuns, and gain Mana', judgement: 'A holy blow at once', sealcommand: 'A holy sweep at two enemies', consecration: 'The ground you stand on burns them and heals you',
     crusader: 'Judgement makes its target take more damage', reckoning: 'After a dodge or parry: a heavy blow', holywrath: 'Hit and slow all around you', hammerwrath: 'Finish a target under 20% health',
-    // The Dread Knight's
+    // The Death Knight's
     gravegrip: 'Drag an enemy to you and stun it', rimestrike: 'A cold, heavy blow at once', marrowcleave: 'Your next swing hits two', blightstrike: 'Your target and two near it sicken',
     gravechill: 'Hit and slow all around you', grimanswer: 'After a dodge or parry: a heavy blow', reap: 'Finish a target under 20% health',
-    creepingrot: 'Rime Strike makes its target take more damage', thrall: 'A risen thrall that fights beside you',
+    creepingrot: 'Frost Strike makes its target take more damage', thrall: 'A ghoul that fights beside you',
     // The Shaman's
     frostshock: 'Freeze your target and gain Mana', lightningbolt: 'An instant bolt of lightning', chainlightning: 'Lightning leaps between enemies', flameshock: 'Your target and two near it burn',
     stormstrike: 'Lightning Bolt makes its target take more from everything', searing: 'A totem that throws fire at your foes', earthbind: 'A totem that slows enemies near it',
@@ -456,7 +456,7 @@ async function start() {
   };
   /** Hold a button: its tooltip, as WoW's (Steve): the icon and name, what it costs, its range, cast and cooldown, and
    *  what it does (the learned card's line, then its numbers as they stand with your talents). */
-  const RES = { rage: 'Rage', focus: 'Focus', mana: 'Mana', energy: 'Energy', dread: 'Dread' } as const;
+  const RES = { rage: 'Rage', focus: 'Focus', mana: 'Mana', energy: 'Energy', dread: 'Runic Power' } as const;
   const pc = (x: number) => `${Math.round(x * 100)}%`;
   const secs = (x: number) => `${+x.toFixed(1)}`;
   /** `at`: the trainer's (the rank it would teach, none of the "train it" lines, and what that rank adds to the one before). */
@@ -747,7 +747,7 @@ async function start() {
   const usedBuilding = (id: 'wardrobe' | 'tavern') => { if (!profile.hints?.includes(id)) { profile.hints = [...profile.hints ?? [], id]; saveProfile(profile); } };
   // What a building does when it's used (tapped, or the big button pressed beside it).
   const useTrainer = () => {
-    // (Sent here by Goldenshire's Marshal: the quest handed in first, then the trainer's screen.)
+    // (Sent here by Goldshire's Marshal: the quest handed in first, then the trainer's screen.)
     const tq = state.givers.findIndex(g => g.quest === 'trainer' && g.status === 'done');
     if (state.bounty) pendingVisit = 'trainer'; // (Last Stand: the errand here done on opening it)
     else if (tq >= 0) { openQuest(tq, true); return; }
@@ -994,13 +994,13 @@ async function start() {
   questCard.addEventListener('click', e => { if (performance.now() - cardAt < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
   let questArt: BuildingPortrait | null = null;
   const closeQuest = () => { questCard.hidden = true; questArt?.dispose(); questArt = null; paused = false; last = performance.now(); };
-  /** The hill's next words to its Dread Knight (risen.ts), once nothing's fighting them and no screen's up. */
+  /** The hill's next words to its Death Knight (risen.ts), once nothing's fighting them and no screen's up. */
   const hillSpeaks = () => { if (!state.givers[0]?.risen) return; if (paused || fighting() || state.phase !== 'fight') setTimeout(hillSpeaks, 700); else openQuest(0, false, true); };
   /** A quest's card: what it asks (and how far along, if taken) and its rewards, a choice of items shown from the start
    *  under "Reward options:", none picked (tap one to see it); handing it in, "Choose your reward:", tap the one you
    *  want first, WoW-style; by its giver, Accept or Complete Quest. */
   let pendingPick = 0;
-  const openQuest = (k: number, byGiver: boolean, told = false) => { // (told: the hill's next words to its Dread Knight, brought up by themselves)
+  const openQuest = (k: number, byGiver: boolean, told = false) => { // (told: the hill's next words to its Death Knight, brought up by themselves)
     const g = state.givers[k], q = questDef(state, g.quest), rewards = g.rewards ?? [];
     const act = byGiver && g.status === 'offer' ? 'Accept' : byGiver && g.status === 'done' ? 'Complete Quest' : '';
     const choose = act === 'Complete Quest' && rewards.length > 1;
@@ -1329,7 +1329,7 @@ async function start() {
     statsBtn.classList.add('hidden');
     // Every run sets out from the character's own town (the zones out in the wild are laid out afresh as you fly to them).
     runLost = 0; roadReady();
-    state = newGame(seed, zoneSeed(townSeedOf(), 'town'), buildOf(profile)); prev = state; knownBefore = null; view.reset(state); view.dress(shownWorn(profile), state.style); runTime = 0; // (a new character: in Goldenshire, at its Marshal's: `intro`)
+    state = newGame(seed, zoneSeed(townSeedOf(), 'town'), buildOf(profile)); prev = state; knownBefore = null; view.reset(state); view.dress(shownWorn(profile), state.style); runTime = 0; // (a new character: in Goldshire, at its Marshal's: `intro`)
     paused = true;
     await view.prepare(state); // (the town's scenery and folk, so nothing pops in)
     trackRunStart();
@@ -2526,7 +2526,7 @@ async function start() {
   for (const c of characters()) noteClass(c.cls, c.level);
   checkAchievements(profile.level, profile); // (those already reached by what was counted before: earned quietly)
   view.companionOut = profile.petOut ?? null;
-  // A world set aside by the error card's Back to Stormwynd is given back once, on the next build (which may have fixed it).
+  // A world set aside by the error card's Back to Stormwind is given back once, on the next build (which may have fixed it).
   try {
     const broken = localStorage.getItem('laststand-run-broken'), was = JSON.parse(localStorage.getItem('laststand-crash') ?? 'null') as { build?: string } | null;
     if (broken !== null && was?.build !== __BUILT_AT__) { if (localStorage.getItem('laststand-run') === null) localStorage.setItem('laststand-run', broken); localStorage.removeItem('laststand-run-broken'); }
@@ -2578,7 +2578,7 @@ async function start() {
     tgtName.className = `${PASSIVE.includes(e.type) ? 'neutral' : e.rival ? 'rival' : `con ${c}`}${foeName(e).length > 13 ? ' long' : ''}`; // (its name in its level's colour, as the level: white in range, green below, red above; yellow for those that leave you be, as WoW's; a rival's always red)
     tgtFill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`;
     write(tgtHp, `${Math.max(0, Math.ceil(e.hp))} / ${e.maxHp}`);
-    // Its debuffs under its health, as over its bar (Rend, Sunder Armour; the Archer's Poison Sting, Hunter's Mark).
+    // Its debuffs under its health, as over its bar (Rend, Sunder Armor; the Archer's Serpent Sting, Hunter's Mark).
     const db = view.debuffsOf(e.id), dk = `${db.join()}|${mods(state).weapon}`;
     if (dk !== tgtDebuffs) { tgtDebuffs = dk; $('tdebuffs').innerHTML = db.map(debuffIcon).join(''); } // (the Archer's and Mage's: their buttons' glyphs)
     tface.tick();

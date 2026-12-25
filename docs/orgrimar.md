@@ -1,6 +1,6 @@
-# Orgrimar, the Blood Pact's city
+# Orgrimmar, the Horde's city
 
-Steve, 2026-12-24: "You'll need to build orgrimmar like you have the alliance city": by hand, like Stormwynd. The pictures are Warcraft Wiki's, of
+Steve, 2026-12-24: "You'll need to build orgrimmar like you have the alliance city": by hand, like Stormwind. The pictures are Warcraft Wiki's, of
 the city before Cataclysm; they stay out of this public repository, so they're named here by file.
 
 **The ground** is cut from Classic's own map (`WorldMap_Orgrimmar_c60`, `Orgrimmarmapmanual`): `src/engine/orgrimar.plan.json` holds where you can

@@ -90,7 +90,7 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   mw_column: { file: 'column', mul: [0.95, 0.95, 1.15] },
   mw_pillar: { file: 'pillar_dec', mul: [0.95, 0.95, 1.15] },
   mw_ruin_wall: { file: 'wall_broken', mul: [0.95, 0.95, 1.15] },
-  // Fellwood (Felwood; its trees are its own, lm_feltree_*): the dead brush black, the rock dark, toadstools
+  // Felwood (Felwood; its trees are its own, lm_feltree_*): the dead brush black, the rock dark, toadstools
   // and flowers glowing fel green (`glow`: a material's own light), the elven ruins stained green-grey.
   fw_dead_l: { file: 'hw_dead_l', mul: [0.3, 0.32, 0.3] },
   fw_dead_m: { file: 'hw_dead_m', mul: [0.3, 0.32, 0.3] },
@@ -108,15 +108,15 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   // The graveyard (the crypt's zone): dark yews, tall and narrow, in rows round its wall and here and there inside.
   ...Object.fromEntries([1, 3, 5].map((k, n) => [`gy_yew_${n + 1}`, { file: `un_pine_${k}`, colour: { Green: [0.05, 0.13, 0.1], Wood: [0.1, 0.08, 0.07] } as Record<string, [number, number, number]>, squash: [0.7, 1.35, 0.7] as [number, number, number] }])),
   gy_mausoleum: { file: 'hw_crypt', mul: [0.62, 0.74, 0.86] },
-  // Orgrimar's halls (scripts/blender/lm_orgrimar.py), under the pieces' names the game knows them by.
+  // Orgrimmar's halls (scripts/blender/lm_orgrimar.py), under the pieces' names the game knows them by.
   ...Object.fromEntries(Object.entries({ home_a: 'hut_a', home_b: 'hut_b', home_c: 'hut_c', home_d: 'tauren', home_e: 'lodge_spirit', tavern: 'inn', market: 'auction', blacksmith: 'smithy', barracks: 'brave', archery: 'hunters', hold: 'grommash', grove: 'tauren', sanctum: 'lodge_mage', church: 'lodge_spirit', den: 'den', hall: 'enclave' }).map(([k, f]) => [`t_${k}_org`, { file: `lm_org_${f}` }])),
   t_grove_oak: { file: 'lm_tree_shrine' }, // (the Druid's Tree Shrine: scripts/blender/tree_shrine.py)
   t_totems_stone: { file: 'lm_totem_circle' }, // (the Shaman's Stormstone Circle: scripts/blender/totem_circle.py)
-  t_barrow_mound: { file: 'lm_barrow_hall' }, // (the Dread Knight's Hollow Barrow: scripts/blender/barrow_hall.py)
+  t_barrow_mound: { file: 'lm_barrow_hall' }, // (the Death Knight's Ebon Hold: scripts/blender/barrow_hall.py)
   t_barrow_org: { file: 'lm_barrow_hall' },
   t_meeting_stone: { file: 'lm_meeting_stone' }, // (the Meeting Stone: scripts/blender/meeting_stone.py)
   t_meeting_ring: { file: 'lm_meeting_ring' }, // (the paving and waystones round it: scripts/blender/meeting_ring.py)
-  t_hall_dark: { file: 'hw_crypt', mul: [0.42, 0.34, 0.55] }, // (the city's Shadowed Hall, where the Warlock trains: the crypt, small and violet-dark, in a corner)
+  t_hall_dark: { file: 'hw_crypt', mul: [0.42, 0.34, 0.55] }, // (the city's Slaughtered Lamb, where the Warlock trains: the crypt, small and violet-dark, in a corner)
   gy_lamp: { file: 'hw_post_lantern', mul: [0.7, 1.15, 0.95] }, // (the graveyard's lamps: a ghostly green, not the haunted woods' violet)
   sv_pebble: { file: 'rock_e', mul: SANDSTONE },
   // The Barrens: the KayKit rocks in a dusty tan.
@@ -124,7 +124,7 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   bn_pebble: { file: 'rock_e', mul: [1.25, 1.02, 0.7] },
   sv_wolf_den: { file: 'lm_wolf_den', mul: SANDSTONE }, // (the red canyons' wolf den, in their stone)
   ...Object.fromEntries([2, 3, 4].map(k => [`sv_cliff_${k}`, { file: `sv_cliff_${k}`, mul: [1.3, 0.72, 0.5] as [number, number, number] }])), // (the Pirate Kit's sea cliffs, simplified: scripts/canyon-cliffs.mjs; red)
-  // Ferallas (Feralas, Steve 2026-12-15: "rich in green, not gloomy"): the oaks and willows drawn tall in a deep,
+  // Feralas (Feralas, Steve 2026-12-15: "rich in green, not gloomy"): the oaks and willows drawn tall in a deep,
   // warm green, their trunks gone mossy, and mossy boulders between.
   ...Object.fromEntries([1, 2, 3, 4, 5].map(k => [`fe_oak_${k}`, { file: `un_oak_${k}`, colour: { Green: [0.022, 0.12, 0.022], DarkGreen: [0.01, 0.065, 0.014], Wood: [0.1, 0.1, 0.04] } as Record<string, [number, number, number]>, squash: [1, 1.45, 1] as [number, number, number] }])),
   ...Object.fromEntries([1, 3].map(k => [`fe_willow_${k}`, { file: `un_willow_${k}`, colour: { DarkGreen: [0.016, 0.09, 0.016], Wood: [0.1, 0.1, 0.04] } as Record<string, [number, number, number]>, squash: [1, 1.3, 1] as [number, number, number] }])),
@@ -419,7 +419,7 @@ function groundTexture(seed: number): THREE.Texture {
 
 /** How wide the city's paving is (m): its streets and the paths to its doors; the mask's pixels a metre; how soft its
  *  edge is (m: the stones give out one by one across it, not along a ruled line); the worn earth's reach past them. */
-const CANYON_PAVE = 0xc49a80; // (Orgrimar's flags: pale tan)
+const CANYON_PAVE = 0xc49a80; // (Orgrimmar's flags: pale tan)
 const PAVE = { street: 3.6, lane: 1.6, px: 8, edge: 0.45, wander: 0.7 };
 /** `computeVertexNormals` for a sheet of ground, on its arrays themselves: the same sums in the same order, several times quicker. */
 function gridNormals(geo: THREE.BufferGeometry) {
@@ -597,7 +597,7 @@ export class WorldView {
     // (Past the zone's own floor, its country goes on in its own colour: green hills stood behind the desert's rocks, seen from behind him.)
     const dg0 = zone(seed).dungeons[0], past = dg0 && (FAR_LOOK[dg0.zone]?.floor ?? FLOORS[dg0.kind]);
     const scene = sceneKind(seed), capital = isCapital(scene) ? scene : null;
-    const red = zone(seed).town?.canyon && FAR_LOOK[sceneKind(seed)]?.floor; // (Orgrimar: the red earth of Durotar, open ground all of it)
+    const red = zone(seed).town?.canyon && FAR_LOOK[sceneKind(seed)]?.floor; // (Orgrimmar: the red earth of Durotar, open ground all of it)
     paintGround(mat, red ? new THREE.Color(red[0]).lerp(new THREE.Color(red[1]), 0.7) : past && new THREE.Color(past[0]).lerp(new THREE.Color(past[1]), 0.5)); // (painted grass and soil up close: ground.ts)
     // The ground, rolling (terrain.ts): a 2 m grid lifted here, with its normals, so the hills catch the light (its own
     // shader isn't lifted again: it doesn't hand on to the terrain's).

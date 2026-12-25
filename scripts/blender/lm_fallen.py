@@ -134,7 +134,7 @@ def ravenvillage():
     k.path([(-6.4, -1.6), (-2.0, -2.2), (2.6, -1.8), (7.0, -2.8)], 2.0); k.tree(0.4, 0.8, 5.0); k.tree(-8.2, -0.6, 4.4, 50); k.fence([(-7.4, -4.2), (-4.2, -5.4)]); k.fence([(3.0, -5.6), (6.6, -5.0)]); k.cart(-0.6, -4.4, 24); k.stump(6.9, -0.4, 0.4, 0.6); k.bush(-3.4, 0.4, 0.5); k.bush(1.2, 3.8, 0.6); return k
 
 def shadyrest():
-    """The Shady Rest: an inn burnt to its floor, charred corner frames standing at odd heights, the red brick chimney whole, and its
+    """Shady Rest Inn: an inn burnt to its floor, charred corner frames standing at odd heights, the red brick chimney whole, and its
     stone sign-pillar by the road with the lamp still lit."""
     k = Fallen('lm_shady_rest', 108, FIELD); k.house(8.4, 5.8, 0, 0.55, 1, at=(0.4, 2.0), nw=9, nd=6, corners=False); k.box((8.1, 5.5, 0.12), (0.4, 2.0, 0.5), paint=CHAR)
     for i in range(12): k.box((0.62, 5.2, 0.08 + 0.03 * (i % 2)), (-3.2 + i * 0.66, 2.0, 0.58), paint=CHAR if i % 3 else TIMBER_D)

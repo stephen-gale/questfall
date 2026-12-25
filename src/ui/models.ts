@@ -145,25 +145,25 @@ const TINTS: Partial<Record<ModelKey, { from: ModelKey; tex: string; ghost?: boo
   rotface: { from: 'festergut', tex: 'festergut-rotface' }, keleseth: { from: 'valanar', tex: 'valanar-keleseth' }, taldaram: { from: 'valanar', tex: 'valanar-taldaram' }, svalna: { from: 'valkyr', tex: 'g-svalna' },
   hydra: { from: 'akumei', tex: 'g-hydra' }, // (scripts/guardian_tints.py)
   sapphirewasp: { from: 'silithidwasp', tex: 'g-sapphirewasp' }, iceelemental: { from: 'rockelemental', tex: 'g-iceelemental' }, // (Northrend's: scripts/guardian_tints.py)
-  grubdevourer: { from: 'grub', tex: 'grub-devourer' }, // (the haunted woods' Charnel Devourer: the grub in amber and blood-brown, drawn bigger)
-  owlbeast: { from: 'moonkin', tex: 'moonkin-owlbeast' }, // (the plains highlands' Highland Owlbeast: the moonkin in the Hinterlands' red and black, drawn bigger)
-  plaguebear: { from: 'bear', tex: 'bear-plagued' }, // (the haunted woods' Blightfur Grizzly: the grizzly sickly mauve, sores, gashes)
-  plagueboar: { from: 'boar', tex: 'boar-plagued' }, // (the haunted woods' Blightback Swine: the boar corpse-grey, ribs bare, sores)
-  panther: { from: 'tiger', tex: 'panther' }, // (the jungle's Duskclaw Panther: the big cat in its panther coat)
+  grubdevourer: { from: 'grub', tex: 'grub-devourer' }, // (the haunted woods' Carrion Devourer: the grub in amber and blood-brown, drawn bigger)
+  owlbeast: { from: 'moonkin', tex: 'moonkin-owlbeast' }, // (the plains highlands' Primitive Owlbeast: the moonkin in the Hinterlands' red and black, drawn bigger)
+  plaguebear: { from: 'bear', tex: 'bear-plagued' }, // (the haunted woods' Diseased Grizzly: the grizzly sickly mauve, sores, gashes)
+  plagueboar: { from: 'boar', tex: 'boar-plagued' }, // (the haunted woods' Plagued Swine: the boar corpse-grey, ribs bare, sores)
+  panther: { from: 'tiger', tex: 'panther' }, // (the jungle's Panther: the big cat in its panther coat)
   kodo_ochre: { from: 'kodo', tex: 'kodo-ochre' }, kodo_slate: { from: 'kodo', tex: 'kodo-slate' }, kodo_seafoam: { from: 'kodo', tex: 'kodo-seafoam' }, kodo_violet: { from: 'kodo', tex: 'kodo-violet' }, kodo_umber: { from: 'kodo', tex: 'kodo-umber' },
-  canyonwolf: { from: 'wolf', tex: 'wolf-canyon' }, // (the red canyons' Canyon Wolf: the Timber Wolf in light brown)
+  canyonwolf: { from: 'wolf', tex: 'wolf-canyon' }, // (the red canyons' Coyote: the Timber Wolf in light brown)
   silvermane: { from: 'wolf', tex: 'wolf-silvermane' }, // (the Hinterlands' Silvermane Wolf, in the plains' highlands for now: the Timber Wolf in silver-white)
   velociraptor: { from: 'raptor', tex: 'raptor-jungle' }, // (the jungle's: the raptor in green, rust stripes)
-  tarooze: { from: 'ooze', tex: 'ooze-tar' }, // (the swamp's Tar Ooze: the Bog Ooze black, banded silver)
+  tarooze: { from: 'ooze', tex: 'ooze-tar' }, // (the swamp's Black Ooze: the Tainted Ooze black, banded silver)
   nightwing: { from: 'bat', tex: 'bat-pallid' }, // (the cave's Pallid Nightwings: the bat in ash grey and pale pink, drawn bigger)
   roc: { from: 'vulture', tex: 'vulture-roc' },
-  dryadthorn: { from: 'dryad', tex: 'g-dryadthorn' }, // (Moonwood's Grovewild Thornguard: the Spearmaiden in moss green, as Maraudon's dryads)
+  dryadthorn: { from: 'dryad', tex: 'g-dryadthorn' }, // (Moonwood's Keeper of the Grove: the Spearmaiden in moss green, as Maraudon's dryads)
   skycoil: { from: 'windserpent', tex: 'windserpent-cloud' }, // (the red canyons' elder wind serpents: lilac and white, drawn bigger) // (the desert's rocs: the vulture in crimson, drawn bigger)
-  fencreeper: { from: 'tarbeast', tex: 'tarbeast-fen' }, // (Sludgeroot Creeper: the tarbeast re-coloured, 2026-12-17)
-  jadeooze: { from: 'ooze', tex: 'ooze-jade' }, // (Emerald Ooze: the ooze re-coloured, 2026-12-17)
-  blackwhelp: { from: 'whelp', tex: 'whelp-black' }, // (Blackscale Whelp: the whelp re-coloured, 2026-12-17)
+  fencreeper: { from: 'tarbeast', tex: 'tarbeast-fen' }, // (Fen Creeper: the tarbeast re-coloured, 2026-12-17)
+  jadeooze: { from: 'ooze', tex: 'ooze-jade' }, // (Jade Ooze: the ooze re-coloured, 2026-12-17)
+  blackwhelp: { from: 'whelp', tex: 'whelp-black' }, // (Black Dragon Whelp: the whelp re-coloured, 2026-12-17)
   azurewhelp: { from: 'whelp', tex: 'whelp-azure' }, emeraldwhelp: { from: 'whelp', tex: 'whelp-emerald' }, netherwhelp: { from: 'whelp', tex: 'whelp-nether' }, // (companions' only: src/ui/companion.ts)
-  blackdrake: { from: 'drake', tex: 'drake-black' }, // (Blackscale Drake: the drake re-coloured, 2026-12-17)
+  blackdrake: { from: 'drake', tex: 'drake-black' }, // (Black Drake: the drake re-coloured, 2026-12-17)
   threshadon_murk: { from: 'threshadon', tex: 'threshadon-murk' }, threshadon_green: { from: 'threshadon', tex: 'threshadon-green' },
   // Zul'Gurub's and Ahn'Qiraj's coats, picked by zone (view.ts ZONE_COATS).
   soulflayer: { from: 'windserpent', tex: 'g-soulflayer' }, serpent_razzashi: { from: 'serpent', tex: 'g-serpent_razzashi' }, raptor_razzashi: { from: 'raptor', tex: 'g-raptor_razzashi' }, ooze_flesh: { from: 'ooze', tex: 'g-ooze_flesh' }, ooze_viscid: { from: 'ooze', tex: 'g-viscidius' }, reaver_green: { from: 'silithidreaver', tex: 'g-reaver_green' }, reaver_yellow: { from: 'silithidreaver', tex: 'g-reaver_yellow' }, silithid_brown: { from: 'silithid', tex: 'g-silithid_brown' }, silithid_teal: { from: 'silithid', tex: 'g-silithid_teal' }, silithid_red: { from: 'silithid', tex: 'g-silithid_red' }, wasp_white: { from: 'silithidwasp', tex: 'g-wasp_white' }, wasp_violet: { from: 'silithidwasp', tex: 'g-wasp_violet' }, wasp_brown: { from: 'silithidwasp', tex: 'g-wasp_brown' }, scorpid_grey: { from: 'scorpid', tex: 'g-scorpid_grey' }, scarab_pink: { from: 'scarab', tex: 'g-scarab_pink' }, grub_feeder: { from: 'grub', tex: 'g-grub_feeder' }, qiraji_gladiator: { from: 'qirajiwarrior', tex: 'qirajiwarrior-gladiator' }, swarmguard_needler: { from: 'swarmguard', tex: 'swarmguard-needler' }, mindslayer_brainwasher: { from: 'mindslayer', tex: 'mindslayer-brainwasher' }, clawtentacle_flesh: { from: 'clawtentacle', tex: 'clawtentacle-flesh' },
@@ -192,10 +192,10 @@ const TINTS: Partial<Record<ModelKey, { from: ModelKey; tex: string; ghost?: boo
   borer_red: { from: 'borer', tex: 'borer-red' }, borer_teal: { from: 'borer', tex: 'borer-teal' }, borer_green: { from: 'borer', tex: 'borer-green' }, // (the borers' coats, picked by zone: `coatOf` in view.ts)
   // (the dragonspawn's flights: the green is the model's own, the rest re-coloured, picked by zone: `coatOf` in view.ts)
   dragonspawn_red: { from: 'dragonspawn', tex: 'dragonspawn-red' }, dragonspawn_blue: { from: 'dragonspawn', tex: 'dragonspawn-blue' }, dragonspawn_black: { from: 'dragonspawn', tex: 'dragonspawn-black' }, wyrmkin_red: { from: 'wyrmkin', tex: 'wyrmkin-red' }, wyrmkin_blue: { from: 'wyrmkin', tex: 'wyrmkin-blue' }, wyrmkin_black: { from: 'wyrmkin', tex: 'wyrmkin-black' }, scalebane_red: { from: 'scalebane', tex: 'scalebane-red' }, scalebane_blue: { from: 'scalebane', tex: 'scalebane-blue' }, scalebane_black: { from: 'scalebane', tex: 'scalebane-black' },
-  blackdrakonid: { from: 'drakonid', tex: 'drakonid-black' }, // (Blackscale Broodguard: the drakonid re-coloured, 2026-12-17)
-  blackflamecaller: { from: 'drakonidcaster', tex: 'drakonidcaster-black' }, // (Blackscale Flamecaller: the drakonidcaster re-coloured, 2026-12-17)
-  frostsaber: { from: 'tiger', tex: 'bigcat-frost' }, // (Icepelt Sabercat: the tiger re-coloured, 2026-12-17)
-  deadfurbolg: { from: 'furbolg', tex: 'furbolg-deadwood' }, // (Rotpelt Furbolg: the furbolg re-coloured, 2026-12-17)
+  blackdrakonid: { from: 'drakonid', tex: 'drakonid-black' }, // (Rage Talon Dragonspawn: the drakonid re-coloured, 2026-12-17)
+  blackflamecaller: { from: 'drakonidcaster', tex: 'drakonidcaster-black' }, // (Rage Talon Fire Tongue: the drakonidcaster re-coloured, 2026-12-17)
+  frostsaber: { from: 'tiger', tex: 'bigcat-frost' }, // (Frostsaber: the tiger re-coloured, 2026-12-17)
+  deadfurbolg: { from: 'furbolg', tex: 'furbolg-deadwood' }, // (Deadwood Warrior: the furbolg re-coloured, 2026-12-17)
   // The zones' guardians (docs/guardians.md): a mob's body in the coat of the elite it's drawn from (scripts/guardian_tints.py).
   stitches: { from: 'abomination', tex: 'g-stitches' }, bangalash: { from: 'tiger', tex: 'g-bangalash' }, arugalson: { from: 'worgen', tex: 'g-arugalson' }, fozruk: { from: 'giant', tex: 'g-fozruk' },
   mosh: { from: 'trex', tex: 'g-mosh' }, vagash: { from: 'yeti', tex: 'g-vagash' }, margol: { from: 'thunderlizard', tex: 'g-margol' }, arikara: { from: 'windserpent', tex: 'g-arikara' }, arrachea: { from: 'kodo', tex: 'g-arrachea' },
@@ -427,8 +427,8 @@ export function makeFigure(key: ModelKey, height?: number): Figure {
     const list = (Array.isArray(m.material) ? m.material : [m.material]).map(x => {
       const c = (x as THREE.MeshStandardMaterial).clone();
       if (/_glow$/.test(c.name)) return c; // (a glowing part, such as a caster's orb: keeps its light, and stays out of the hit flash)
-      if (/_energy_lit$/.test(c.name)) { c.transparent = true; c.opacity = 0.85; } // (a body of light, such as the Starfallen Apparition's: self-lit (the _lit rule below) and a little see-through)
-      if (/_energy_lit$/.test(c.name)) { c.transparent = true; c.opacity = 0.85; } // (a body of light, such as the Starfallen Apparition's: self-lit (the _lit rule below) and a little see-through)
+      if (/_energy_lit$/.test(c.name)) { c.transparent = true; c.opacity = 0.85; } // (a body of light, such as the Highborne Apparition's: self-lit (the _lit rule below) and a little see-through)
+      if (/_energy_lit$/.test(c.name)) { c.transparent = true; c.opacity = 0.85; } // (a body of light, such as the Highborne Apparition's: self-lit (the _lit rule below) and a little see-through)
       if (/_ghost$/.test(c.name)) { c.transparent = true; c.opacity = 0.82; c.depthWrite = true; } // (a ghost's body, such as a banshee's: drawn a little see-through)
       if (/_lit$/.test(c.name)) { c.userData.lit = c.emissiveIntensity; c.emissive = new THREE.Color(1, 1, 1); materials.push(c); return c; } // (a body that is its own light, such as a fire elemental's: keeps it, and still flashes brighter when hit)
       c.emissive = new THREE.Color(0, 0, 0);

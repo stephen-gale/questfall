@@ -1,4 +1,4 @@
-# Builds the Duskmantle Dreadlord (mobs/dreadlord source GLB), the nathrezim of the demon family, in Blender, headless,
+# Builds the Dreadlord (mobs/dreadlord source GLB), the nathrezim of the demon family, in Blender, headless,
 # from KayKit's Barbarian: his rig, body, arms and head, and every one of the Adventurers' animations, kept; his hat,
 # cape, axes, shield, mug and legs set aside. As the Classic dreadlords (Lord Banehollow in Felwood, the Tainted Scar's
 # Dreadlords, Balnazzar in Stratholme, Varimathras in the Undercity; reference brief: mobs/dreadlord/reference-brief.md

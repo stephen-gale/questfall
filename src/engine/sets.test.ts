@@ -37,7 +37,7 @@ function use(s: State, ability: AbilityId, seconds = 2.2) {
 
 const TIERS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const, AT = [[3, 6], [3, 6], [2, 4, 6], [2, 4, 6], [3, 5], ...Array(8).fill([2, 4, 6])];
 describe('the class sets', () => {
-  it('are thirteen to a class, the Dread Knight\'s only WoW\'s own four, Tiers 7 to 10 (Steve 2026-12-25)', () => {
+  it('are thirteen to a class, the Death Knight\'s only WoW\'s own four, Tiers 7 to 10 (Steve 2026-12-25)', () => {
     for (const cls of CLASSES) expect(tiersOf(cls), cls).toEqual(cls === 'dreadknight' ? [9, 10, 11, 12] : [...TIERS]);
   });
   it('count the armour and the style’s own weapons, only of your own class’s set', () => {

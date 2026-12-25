@@ -10,7 +10,7 @@ import { CRESTS } from './crests';
 
 /** WoW's own colours for them. */
 export const STANDING_COLOUR = ['#d8c840', '#3ec43e', '#22c492', '#3aa8f0', '#b878ff'] as const;
-export const ERA_NAMES: Record<Era, string> = { old: 'Eastern Kingdom and Kalimdar', outland: 'Outland', northrend: 'Northrend' };
+export const ERA_NAMES: Record<Era, string> = { old: 'Eastern Kingdom and Kalimdor', outland: 'Outland', northrend: 'Northrend' };
 /** A faction's crest: its emblem on a hanging cloth of its tabard's colours. */
 export const crest = (id: RepId, size = 40): string => { const [cloth, mark, glyph] = CRESTS[id];
   return `<svg class="crest" width="${size}" height="${size * 1.15}" viewBox="0 0 80 92" aria-hidden="true"><path d="M4 3h72v68L40 89 4 71z" fill="${cloth}" stroke="#0a090b" stroke-width="4"/><path d="M9 8h62v60L40 83 9 68z" fill="none" stroke="${mark}" stroke-opacity=".55" stroke-width="2"/><g transform="translate(16 14) scale(.094)" fill="${mark}"><path d="${glyph}"/></g></svg>`; };

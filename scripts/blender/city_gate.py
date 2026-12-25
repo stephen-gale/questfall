@@ -1,4 +1,4 @@
-# Stormwynd's grand north gate and the statues lining the road out of it (Steve, 2026-12-17: "Like stormwind, have a
+# Stormwind's grand north gate and the statues lining the road out of it (Steve, 2026-12-17: "Like stormwind, have a
 # grander exit also"): our own design, in the spirit of a great capital's gate, not a copy of any.
 #
 #   lm_city_gate    twin round towers under blue cones and gold finials, a deep arched gate passage between them with

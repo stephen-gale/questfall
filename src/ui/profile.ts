@@ -84,7 +84,7 @@ export interface Profile {
   xpScale?: number; // the XP_SCALE its XP was saved at (none: 1, before XP was shown ten times bigger, 2026-12-20)
   dots4?: boolean; // saved in the hour the opening moves came sooner (2026-12-23): put right on loading
   slots8?: boolean; // gear with bracers and belts (2026-12-24: a character from before was given its own, `withWrists`)
-  asleep?: true; // a Dread Knight not yet played: they wake under their hill (risen.ts)
+  asleep?: true; // a Death Knight not yet played: they wake under their hill (risen.ts)
   cap60?: boolean; // levels on the 60 scale (2026-12-17: a character from before had its level and its gear's moved, `to60`)
   ranks?: Partial<Record<AbilityId, number>>; // the rank of each trained ability (none listed: rank 1; characters from before ranks: every rank their level allowed)
   trained?: AbilityId[]; // abilities trained at the class's trainer (characters from before: every one their level allowed)
@@ -109,7 +109,7 @@ export const nameOf = (p: { name?: string | null; cls: ClassId }) => p.name?.tri
 
 /** A level on the old 30 scale on the new 60 one (as strong: `pace` in tuning.ts). */
 export const to60 = (level: number) => Math.min(60, Math.ceil(1 + (level - 1) * 59 / 29));
-const fresh = (cls: ClassId = 'knight'): Profile => (cls === 'dreadknight' ? { ...anew(cls), level: WAKING.level, worn: risenGear(), nextItem: 20, gold: WAKING.gold, skills: skillsFor(cls).map(k => k.id), style: 'two' } : anew(cls)); // (the Dread Knight wakes at 55 in the gear they were buried in: risen.ts)
+const fresh = (cls: ClassId = 'knight'): Profile => (cls === 'dreadknight' ? { ...anew(cls), level: WAKING.level, worn: risenGear(), nextItem: 20, gold: WAKING.gold, skills: skillsFor(cls).map(k => k.id), style: 'two' } : anew(cls)); // (the Death Knight wakes at 55 in the gear they were buried in: risen.ts)
 const anew = (cls: ClassId): Profile => ({ cls, cap60: true, slots8: true, xpScale: XP_SCALE, level: 1, xp: 0, talents: {}, ranks: {}, worn: starterGear(cls), bag: [], nextItem: 3, difficulty: NORMAL }); // (a poor sword and shield, or dagger and bow)
 
 export function loadProfile(): Profile {

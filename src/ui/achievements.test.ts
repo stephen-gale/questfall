@@ -85,7 +85,7 @@ describe('achievements', () => {
     expect(ACHIEVEMENTS.filter(a => !got.has(a)).map(a => a.id)).toEqual([]);
     for (const a of ACHIEVEMENTS) if (a.parts) expect([a.id, a.parts(p).length, new Set(a.parts(p).map(x => x.name)).size]).toEqual([a.id, a.goal, a.goal]);
   });
-  it('ask the Dread Knight only for the four tiers he has', () => {
+  it('ask the Death Knight only for the four tiers he has', () => {
     const his = achievementsOf('dreadknight'), sets = his.filter(a => /^set\d/.test(a.id));
     expect(sets.map(a => a.name)).toEqual(['Tier 7', 'Tier 8', 'Tier 9', 'Tier 10']); expect(his.length).toBe(ACHIEVEMENTS.length - 9);
     expect(his.find(a => a.id === 'sets-all')!.goal).toBe(4); expect(tally({}, undefined, 'dreadknight').total).toBe(his.length); expect(pointsIn('dreadknight')).toBeLessThan(pointsIn('knight'));
@@ -114,7 +114,7 @@ it("ask a character only for what their side can do: the other side's guards, an
   for (const side of ['alliance', 'horde'] as const) {
     const his = achievementsOf('knight', side), parts = (id: string) => his.find(a => a.id === id)!.parts!({ stats: { kills: {}, questZones: {} } } as unknown as Progress).map(x => x.name);
     expect(his.some(a => a.id === 'zonequests-durotar')).toBe(side === 'horde'); expect(his.some(a => a.id === 'zonequests-plains')).toBe(side === 'alliance');
-    expect(parts('bestiary').includes('Blood Pact Grunt')).toBe(side === 'alliance'); expect(parts('bestiary').includes('Commonwealth Guard')).toBe(side === 'horde');
-    expect(parts('quests-zones')).not.toContain(side === 'horde' ? 'Elwin Forest' : 'Durothar');
+    expect(parts('bestiary').includes('Orgrimmar Grunt')).toBe(side === 'alliance'); expect(parts('bestiary').includes('Stormwind City Guard')).toBe(side === 'horde');
+    expect(parts('quests-zones')).not.toContain(side === 'horde' ? 'Elwynn Forest' : 'Durotar');
   }
 });

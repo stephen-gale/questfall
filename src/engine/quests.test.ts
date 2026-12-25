@@ -456,7 +456,7 @@ describe('difficulty', () => {
 });
 
 describe('fresh quests', () => {
-  it('a new set on the board forgets what the zones gave before: Elwin Forest\'s bosses come up again', () => {
+  it('a new set on the board forgets what the zones gave before: Elwynn Forest\'s bosses come up again', () => {
     const s = newGame(5, zoneSeed(5, 'town'), { level: 30 }); s.quests = 10; s.zoneQuests = zoneQuests(s, 'plains').map(q => q.id);
     s.givers = []; tidyBounties(s);
     expect(s.zoneQuests.length).toBeLessThan(3); expect(s.givers).toHaveLength(BOUNTY.board);
@@ -495,10 +495,10 @@ describe('the quests\' story (Steve, 2026-12-17)', () => {
     for (const q of QUESTS.filter(q => !q.off)) { expect(STORY[q.id], q.id).toBeDefined(); expect(STORY[q.id]![0].length).toBeGreaterThan(30); }
     for (const k of ZONES) if (GIVERS[k]) expect(new Set(GIVERS[k]!.map(p => p.name)).size, k).toBe(3); // (every quest is the board's: no zone needs givers of its own)
     expect(contactOf('plains', 'mill')).toEqual(contactOf('plains', 'mill')); // (always the same one there)
-    const t = questStory(QUESTS.find(q => q.id === 'dispatch')!, { name: 'Brynja', cls: 'Warrior', zone: 'Elwin Forest', settlement: 'Goldenshire', to: 'Scout Edda Rook', mark: 'the lumber mill' });
+    const t = questStory(QUESTS.find(q => q.id === 'dispatch')!, { name: 'Brynja', cls: 'Warrior', zone: 'Elwynn Forest', settlement: 'Goldshire', to: 'Scout Edda Rook', mark: 'the lumber mill' });
     expect(t.tell).toContain('Scout Edda Rook'); expect(t.tell).toContain('the lumber mill'); expect(t.tell).not.toContain('{');
     // (Every placeholder filled, {class} too, in every quest's words.)
-    const c = { name: 'Brynja', cls: 'Warrior', zone: 'Elwin Forest', settlement: 'Goldenshire', to: 'Scout Edda Rook', mark: 'the lumber mill', city: 'Stormwynd' };
+    const c = { name: 'Brynja', cls: 'Warrior', zone: 'Elwynn Forest', settlement: 'Goldshire', to: 'Scout Edda Rook', mark: 'the lumber mill', city: 'Stormwind' };
     for (const q of QUESTS) { const w = questStory(q, c, 2); expect(w.tell + w.wait + w.done, q.id).not.toContain('{'); }
   });
 
@@ -509,7 +509,7 @@ describe('the quests\' story (Steve, 2026-12-17)', () => {
     const all = [...given.keys()], names = all.map(id => QUESTS.find(q => q.id === id)!.name), said = all.flatMap(id => STORY[id]!);
     expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]); expect(said.filter((n, i) => said.indexOf(n) !== i)).toEqual([]);
     const LAND: [RegExp, string[]][] = [[/\bsnow|frostbite/i, ['snow', 'hinterlands']], [/\bdunes?\b|\bsands\b/i, ['desert']], [/\bjungle/i, ['jungle', 'crater']], [/\bmarsh|\bmire\b|\bswamp/i, ['swamp']], [/\bmoonlit/i, ['moonwood']]];
-    const GANG: [RegExp, string[]][] = [[/Redmask/, ['woodbandit', 'banditmage']], [/Blackveil/, ['footpad', 'shadowmage']], [/tiger/i, ['tiger']], [/\btar\b/i, ['tarbeast']]];
+    const GANG: [RegExp, string[]][] = [[/Defias/, ['woodbandit', 'banditmage']], [/Syndicate/, ['footpad', 'shadowmage']], [/tiger/i, ['tiger']], [/\btar\b/i, ['tarbeast']]];
     const wrong: string[] = [];
     for (const [id, zones] of given) {
       const q = QUESTS.find(q => q.id === id)!, words = [q.name, q.items, ...STORY[id]!].join(' ');
@@ -522,7 +522,7 @@ describe('the quests\' story (Steve, 2026-12-17)', () => {
 
   it('a slay quest names all of what it asks for: "Slay 10 wind serpents", not "Slay 10 wind"', async () => {
     const { slayLine } = await import('./story'), line = (id: QuestId) => slayLine(QUESTS.find(q => q.id === id)!);
-    expect(line('chiefSerpents')).toBe('Slay 10 wind serpents'); expect(line('chiefBanshees')).toBe('Lay to rest 10 banshees'); expect(line('chiefTauren')).toBe('Slay 10 Blackmane');
+    expect(line('chiefSerpents')).toBe('Slay 10 wind serpents'); expect(line('chiefBanshees')).toBe('Lay to rest 10 banshees'); expect(line('chiefTauren')).toBe('Slay 10 Grimtotem');
     for (const q of QUESTS.filter(q => q.kind === 'slay')) expect(slayLine(q), q.id).not.toMatch(/ (slain|felled|wrecked|uprooted|shattered|banished|broken|burned|rest)$/);
   });
 

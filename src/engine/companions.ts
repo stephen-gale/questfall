@@ -29,17 +29,17 @@ export const COMPANIONS: Record<CompanionId, CompanionDef> = {
   bombaycat: { name: 'Bombay Cat', who: 'panthers', types: ['panther'] },
   spectraltiger: { name: 'Spectral Tiger Cub', who: 'tigers', types: ['tiger'] },
   // Bears
-  dunmoroghcub: { name: 'Dun Morrogh Cub', who: 'bears', types: ['bear'], zones: ['dunmorogh'] },
+  dunmoroghcub: { name: 'Dun Morogh Cub', who: 'bears', types: ['bear'], zones: ['dunmorogh'] },
   blizzardbear: { name: 'Baby Blizzard Bear', who: 'bears', types: ['bear'], zones: ['snow'] },
   // Other beasts
   worgpup: { name: 'Worg Pup', who: 'worgs', types: ['worg'], zones: ['lowerblackrock'] },
-  corehound: { name: 'Core Hound Pup', who: 'Cindermane Hounds', types: ['firehound'] },
+  corehound: { name: 'Core Hound Pup', who: 'core hounds', types: ['firehound'] },
   goldenpig: { name: 'Golden Pig', who: 'boars', types: ['boar'] },
   bananas: { name: 'Bananas', who: 'gorillas', types: ['gorilla'] },
   // Winged
   hornedowl: { name: 'Great Horned Owl', who: 'owls', types: ['owl'], zones: ['teldrassil'] },
-  mulgorehatchling: { name: 'Mullgore Hatchling', who: 'striders', types: ['strider'], zones: ['mulgore'] },
-  tirisfalbatling: { name: 'Tirisfell Batling', who: 'bats', types: ['bat', 'nightwing'], zones: ['tirisfal'] },
+  mulgorehatchling: { name: 'Mulgore Hatchling', who: 'striders', types: ['strider'], zones: ['mulgore'] },
+  tirisfalbatling: { name: 'Tirisfal Batling', who: 'bats', types: ['bat', 'nightwing'], zones: ['tirisfal'] },
   gryphon: { name: 'Gryphon Hatchling', who: 'gryphons', types: ['gryphon'] },
   hippogryph: { name: 'Hippogryph Hatchling', who: 'hippogryphs', types: ['hippogryph'] },
   windridercub: { name: 'Wind Rider Cub', who: 'wyverns', types: ['wyvern'] },
@@ -66,20 +66,20 @@ export const COMPANIONS: Record<CompanionId, CompanionDef> = {
   treefrog: { name: 'Tree Frog', who: 'murlocs', types: ['murloc', 'tideseer'], zones: ['swamp'] }, // (no frogs or rats in any zone: from those who'd keep them)
   // Vermin and shellfish
   sewerrat: { name: 'Giant Sewer Rat', who: 'kobolds', types: ['kobold', 'rockcaller'] },
-  durotarscorpion: { name: 'Durothar Scorpion', who: 'scorpids', types: ['scorpid'], zones: ['durotar'] },
-  smoulderweb: { name: 'Smoulderweb Hatchling', who: 'spiders', types: ['spider', 'spiderlurker'], zones: ['lowerblackrock'] },
+  durotarscorpion: { name: 'Durotar Scorpion', who: 'scorpids', types: ['scorpid'], zones: ['durotar'] },
+  smoulderweb: { name: 'Smolderweb Hatchling', who: 'spiders', types: ['spider', 'spiderlurker'], zones: ['lowerblackrock'] },
   strandcrawler: { name: 'Strand Crawler', who: 'crabs', types: ['crab'] },
   crawdad: { name: 'Magical Crawdad', who: 'makrura', types: ['makrura', 'makrurabrute'] },
   // Oddities
   murky: { name: 'Murky', who: 'murlocs', types: ['murloc', 'tideseer'] },
   spritedarter: { name: 'Sprite Darter Hatchling', who: 'faerie dragons', types: ['faerie'] },
-  sproutling: { name: 'Teldrasil Sproutling', who: 'treants', types: ['treant', 'treantcaster'], zones: ['teldrassil'] },
+  sproutling: { name: 'Teldrassil Sproutling', who: 'treants', types: ['treant', 'treantcaster'], zones: ['teldrassil'] },
   oozeling: { name: 'Disgusting Oozeling', who: 'oozes', types: ['ooze', 'jadeooze', 'tarooze'] },
   frostling: { name: 'Frigid Frostling', who: 'ice elementals', types: ['iceelemental'] },
   // Machines
-  mechanopeep: { name: 'Mechanopeep', who: 'Cogwing Sentries', types: ['gnomestrider'] },
-  smoky: { name: "Lil' Smoky", who: 'Nullbolt Enforcers', types: ['gnomebot'], zones: ['gnomeregan'] },
-  crashin: { name: "Crashin' Thrashin' Robot", who: 'Gearspur Crawlers', types: ['gnometank'] },
+  mechanopeep: { name: 'Mechanopeep', who: 'Mechanized Sentries', types: ['gnomestrider'] },
+  smoky: { name: "Lil' Smoky", who: 'Arcane Nullifiers', types: ['gnomebot'], zones: ['gnomeregan'] },
+  crashin: { name: "Crashin' Thrashin' Robot", who: 'Mechano-Tanks', types: ['gnometank'] },
 };
 /** The first line-up's (an hour on 2026-12-23), renamed or swapped: nobody loses one. */
 export const COMPANION_WAS: Record<string, CompanionId> = { panthercub: 'bombaycat', snowyowl: 'hornedowl', redfox: 'dunmoroghcub', strider: 'mechanopeep', murki: 'murky', snowling: 'frostling', fiendimp: 'corehound', voidling: 'spectraltiger' };

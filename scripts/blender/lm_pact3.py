@@ -1,4 +1,4 @@
-# What stands about in the Blood Pact's towns and in Orgrimar (docs/horde-towns.md): the stores, spits, hide racks and the like
+# What stands about in the Horde's towns and in Orgrimmar (docs/horde-towns.md): the stores, spits, hide racks and the like
 # seen between the buildings in the pictures of Razor Hill, the Crossroads, Bloodhoof Village, Sen'jin and Vengeance Landing.
 #
 #   python scripts/blender/lm_pact3.py <out> [name ...]      then      node scripts/landmarks.mjs <out>
@@ -51,7 +51,7 @@ def bones():
     """A beast's skull and ribs, picked clean."""
     k = Pact('lm_pt_bones', 826); k.skull(-0.5, -0.2, 0.05, 0.42); [k.tube([(0.35 + 0.28 * i, s * 0.12, 0), (0.35 + 0.28 * i, s * 0.42, 0.45), (0.38 + 0.28 * i, s * 0.12, 0.85 - 0.08 * i)], [0.06, 0.05, 0.02], BONE, n=5) for i in range(4) for s in (-1, 1)]; k.tube([(0.2, 0, 0.06), (1.5, 0, 0.06)], 0.08, BONE, n=5); return k
 def headstones():
-    """The Deathless' ground: two leaning stones and an open grave, a spade in the heap."""
+    """The Forsaken' ground: two leaning stones and an open grave, a spade in the heap."""
     k = Dead('lm_pt_headstones', 827); [k.box((0.6, 0.18, 0.95), (x, 0.5, 0), rot=(a, 0, b), paint=MARBLE.tones[1], taper=0.82) for x, a, b in ((-0.9, -7, 6), (0.55, 6, -5))]
     k.box((0.75, 1.4, 0.04), (0.55, -0.45, 0.01), paint=VOID); [k.ball(q, (x, y, 0.05), scale=(1, 1, 0.6), paint=P('#4e4030', '#62523e', 0.95, 0.3), sub=1) for x, y, q in ((-0.25, -0.7, 0.34), (-0.4, -0.25, 0.28), (-0.15, -1.05, 0.24))]; k.tube([(-0.4, -0.5, 0.1), (-0.65, -0.35, 1.2)], 0.035, GWOOD, n=5); return k
 

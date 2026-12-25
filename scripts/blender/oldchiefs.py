@@ -104,7 +104,7 @@ def gordokk():
         N.tufts(m.hair, m.HD + V((0, 0, -0.16)), V((0, -0.2, 1)), 0.33, 18, 0.2, 0.1, FUR, 'chest', out=0.8)
     def coat(b, o):
         dk = MT(b, (38, 26, 22), (142, 122, 108)); wh = MT(b, (196, 204, 212), (255, 255, 255)); return over(b, o, (CLOTH, dk), (METAL, np.where((b.z > 1.9) & (b.ax < 0.5), MT(b, (40, 38, 42), (150, 146, 152)), wh)), (WOOD, C3(b, ((60, 84, 92), (130, 160, 168), (206, 228, 232)))), (LEATHER, np.where(b.z < 0.32, C3(b, ((36, 24, 20), (84, 60, 50), (136, 106, 92))), C3(b, ((62, 14, 10), (140, 44, 32), (202, 100, 80))))), (FUR, HR3(b, ((64, 52, 44), (140, 120, 106), (208, 190, 172)))), (TRIM, C3(b, ((56, 40, 32), (120, 92, 76), (182, 150, 130)))))
-    m_hd = [2.4]; ogre_('Gordokk', ((106, 70, 46), (196, 150, 112), (240, 204, 166)), BLUES, (156, 44, 30), False, 'warlord', boss, coat)
+    m_hd = [2.4]; ogre_('Gordok', ((106, 70, 46), (196, 150, 112), (240, 204, 166)), BLUES, (156, 44, 30), False, 'warlord', boss, coat)
 
 
 @form
@@ -122,7 +122,7 @@ def ukorz():
 
 @form
 def thaurisson():
-    m = Hero(KK, OUT, 'Thaurisson', 'knight', 'dwarf', dye=dict(skin=(rgb(52, 46, 40), rgb(180, 166, 150)), hair=BLACK, eyes=(rgb(200, 60, 10), rgb(255, 170, 40)))); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.34, at=(0, -0.09, 0.16), brow=1.1, jaw=1.1, eye=(0.028, 0.014, 0.014)); hp = m.hp; brows(m, HAIR, 0.1); greatbeard(m, 0.92, 0.32, 9)
+    m = Hero(KK, OUT, 'Thaurissan', 'knight', 'dwarf', dye=dict(skin=(rgb(52, 46, 40), rgb(180, 166, 150)), hair=BLACK, eyes=(rgb(200, 60, 10), rgb(255, 170, 40)))); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.34, at=(0, -0.09, 0.16), brow=1.1, jaw=1.1, eye=(0.028, 0.014, 0.014)); hp = m.hp; brows(m, HAIR, 0.1); greatbeard(m, 0.92, 0.32, 9)
     ax = V((0, 0.03, 1)).normalized(); lathe(m, hp(0, 0.015, 0.06), ax, [(0, 0.2), (0.07, 0.212), (0.13, 0.2), (0.19, 0.12), (0.21, 0)], TRIM, 'head', 18); ring(m.bits, hp(0, 0.015, 0.07), ax, 0.2, 0.05, 0.026, METAL, 'head', sides=20); m.ball(hp(0, -0.155, 0.13), (0.055, 0.04, 0.05), GEM, 'head', g=1); [m.tg(hp(0.14 * s, 0.04, 0.1), (0.8 * s, 0.3, 0.7), 0.16, 0.06, TRIM, rings=4) for s in (1, -1)]
     for s in (1, -1): plait(m, [hp(0.15 * s, -0.05, -0.08), CH + V((0.25 * s, -0.37, 0.22)), CH + V((0.27 * s, -0.42, 0.0)), SP + V((0.25 * s, -0.42, 0.04))], 0.05, METAL, (3, 9))
     B = [CH + V((0, -0.5, -0.12)), SP + V((0, -0.52, 0.05)), HP + V((0, -0.5, 0.1)), HP + V((0, -0.52, -0.12))]; [m.ball(curve_(B, i / 9), (0.085, 0.075, 0.075), HAIR, 'spine', g=0.6, seg=10, rings=6) for i in range(10)]; [ring(m.bits, curve_(B, i / 9), V((0, 0, 1)), 0.088, 0.05, 0.02, METAL, 'spine', sides=12) for i in (6, 7, 8)]; [tg(B[-1] + V((0.03 * j, 0, 0)), (0.2 * j, -0.1, -1), 0.16, 0.07, HAIR, 'spine', part=m.hair, rings=4) for j in (-1, 0, 1)]
@@ -140,7 +140,7 @@ def thaurisson():
 
 @form
 def tortheldrim():
-    m = Hero(KK, OUT, 'Tortheldrim', 'knight', 'nightelf', dye=dict(hair=WHITE), keep=(HAIR,)); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.1, brow=0.8, jaw=1.05, eye=(0.026, 0.011, 0.012)); hp = m.hp; longhair(m, 0.42, 12); [tg(hp(0.13 * s, 0.0, 0.01), (0.9 * s, 0.4, 0.75), 0.4, 0.07, HEAD, flat=0.35, rings=8, profile=lambda t: 0.8 + 0.6 * t - 1.3 * t ** 2.2) for s in (1, -1)]; [tg(hp(0.13 * s, -0.09, 0.02), (0.05 * s, -0.25, -1), 0.5, 0.07, HAIR, part=m.hair, flat=0.5, rings=7) for s in (1, -1)]; ring(m.bits, hp(0, 0.0, 0.085), V((0, -0.05, 1)), 0.148, 0.025, 0.014, TRIM, 'head', sides=16)
+    m = Hero(KK, OUT, 'Tortheldrin', 'knight', 'nightelf', dye=dict(hair=WHITE), keep=(HAIR,)); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.1, brow=0.8, jaw=1.05, eye=(0.026, 0.011, 0.012)); hp = m.hp; longhair(m, 0.42, 12); [tg(hp(0.13 * s, 0.0, 0.01), (0.9 * s, 0.4, 0.75), 0.4, 0.07, HEAD, flat=0.35, rings=8, profile=lambda t: 0.8 + 0.6 * t - 1.3 * t ** 2.2) for s in (1, -1)]; [tg(hp(0.13 * s, -0.09, 0.02), (0.05 * s, -0.25, -1), 0.5, 0.07, HAIR, part=m.hair, flat=0.5, rings=7) for s in (1, -1)]; ring(m.bits, hp(0, 0.0, 0.085), V((0, -0.05, 1)), 0.148, 0.025, 0.014, TRIM, 'head', sides=16)
     collar(m, TRIM, 0.13, 0.06, 0.0); f = m.front(0, CH.z + 0.12) or CH; m.ball(f + V((0, -0.02, 0)), (0.06, 0.03, 0.08), TRIM, 'chest', g=0.9); [N.girdle(m.bits, m.btree, z, 0.0, 0.045, 0.02, CLOTH2, 'chest' if z > SP.z + 0.14 else 'spine', far=0.42) for z in (CH.z - 0.08, CH.z - 0.19, CH.z - 0.3)]; m.belt(0.03, 0.11, LEATHER, th=0.04); m.ball((m.front(0, HP.z + 0.08) or HP) + V((0, -0.05, 0)), (0.06, 0.02, 0.05), METAL, 'hips', g=1)
     for s, x in SIDES:
         u = bh(f'upperarm.{x}'); m.shell(s, x, (0.04, 0, 0.06), (0.21, 0.25, 0.12), FIN, 0.4, 0.6, bone='chest'); rim(m, u + V((0.07 * s, 0, 0.07)), s, 0.6, 0.235, CLOTH2, h=0.05); tg(u + V((-0.1 * s, -0.12, 0.12)), (0.15 * s, 0.15, 1), 0.42, 0.14, CLOTH2, 'chest', flat=0.4, rings=6); [tg(u + V((0.2 * s, 0.13 * j, 0.03 - 0.05 * i)), (1 * s, 0.25 * j, -0.15 - 0.4 * i), 0.24, 0.09, CLOTH2, 'chest', flat=0.4, rings=6) for i in (0, 1) for j in (-1, 0, 1)]
@@ -162,7 +162,7 @@ def charlgah():
     def coat(b, o):
         sk = C3(b, ((82, 56, 58), (164, 124, 120), (218, 182, 172)), 3.5); a = np.arctan2(b.x, -b.y); HPz = 1.32; br = C3(b, ((40, 20, 16), (98, 56, 44), (152, 104, 86)), 3.0); z = b.z; sg = (np.abs(a) < 0.5) & (z > 0.35) & (z < 0.85); r_ = np.hypot(a / 0.5, (z - 0.6) / 0.22); mk = ss(0.12, 0.06, np.abs(r_ - 0.8)) + ss(0.1, 0.05, np.abs(np.abs(a) / 0.5 - 0.3)) * (r_ < 0.8); lum = o.mean(-1, keepdims=True); keep = (b.pid == CLOTH); o = np.where(keep[..., None], mix(br, rgb(206, 190, 160) * b.occ, np.clip(mk, 0, 1) * sg), o); body = (b.pid != CLOTH) & (b.pid != HAIR) & (b.pid != TEAL) & (b.pid != CLAW) & (b.pid != TOOTH) & (b.pid != LEATHER) & (b.pid != CORD) & (b.pid != TRIM) & (b.pid != GLOW) & (b.pid != EYE) & (b.pid != MOUTH) & (b.pid != NOSE); o = np.where(body[..., None], np.clip(o * np.array([1.26, 1.14, 0.82]), 0, 1), o)
         return over(b, o, (HAIR, HR3(b, ((12, 8, 12), (42, 30, 38), (98, 82, 90)))), (TEAL, np.where(b.ax > 0.55, C3(b, ((20, 44, 40), (56, 98, 88), (120, 168, 152))), C3(b, ((34, 20, 14), (86, 56, 40), (140, 102, 78))))), (GLOW, mix(rgb(120, 110, 104), rgb(240, 232, 224), b.g)), (NOSE, C3(b, ((120, 62, 62), (196, 124, 118), (240, 178, 168)))))
-    quilboar_('Charlgah', True, boss, coat)
+    quilboar_('Charlga', True, boss, coat)
 
 
 @form

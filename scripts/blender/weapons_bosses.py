@@ -216,7 +216,7 @@ def hypnotic_blade(w):  # Hypnotic Blade: a thin bronze sickle, a spiral of fire
     w.band(0.08, 0.085, 0.05, 'bronze', sides=12, axis='y'); w.ball((0, 0, 0.08), (0.08, 0.036, 0.08), 'g_fire', sides=10); [w.tube([(r * math.cos(a), y, 0.08 + r * math.sin(a)) for a, r in [(k * 0.9, 0.006 + 0.0075 * k) for k in range(9)]], 0.008, 'g_yellow', sides=4) for y in (-0.036, 0.036)]
     w.horn([(-0.08, 0, 0.1), (-0.17, 0, 0.16), (-0.2, 0, 0.3)], 0.024, 'copper', 'palegold'); shank(w, 'violet', 'soot', 'copper')
 @weapon
-def ravager(w):  # Ravager: Herod's: a slab of black steel wide as a door, red fire cut through it, hooked at both ends
+def ravager(w):  # Ravage: Herod's: a slab of black steel wide as a door, red fire cut through it, hooked at both ends
     axe_haft(w, 'redmetal', 0.8, low=-0.7, a='leatherdark', b='soot', metal='dark', r=0.046); [w.band(z, 0.055, 0.08, 'dark') for z in (0.5, 0.78)]
     o = [(0.06, 0.72), (0.2, 0.64), (0.44, 0.5), (0.4, 0.78), (0.33, 1.0), (0.33, 1.5), (0.5, 1.86), (0.12, 1.78), (-0.08, 1.86), (-0.42, 1.92), (-0.25, 1.6), (-0.2, 1.1), (-0.32, 0.86), (-0.22, 0.8), (-0.06, 0.74)]
     w.plate(o, t=0.04, inset=0.075, col='black', edge='bright'); fl = [(0.0, 0.86), (0.08, 0.96), (0.05, 1.08), (0.16, 1.14), (0.08, 1.24), (0.17, 1.42), (0.06, 1.42), (0.08, 1.64), (-0.03, 1.44), (-0.08, 1.52), (-0.07, 1.3), (-0.11, 1.16), (-0.02, 1.08), (-0.06, 0.96)]

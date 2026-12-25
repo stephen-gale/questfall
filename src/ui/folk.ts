@@ -1,5 +1,5 @@
 // The townsfolk, only for show: guards by the gate, people at their doors and by the square, a few walking the streets;
-// humans, dwarves, gnomes and Nightwood Elves (the Alliance's). Those standing about turn to look at you as you pass
+// humans, dwarves, gnomes and Night Elves (the Alliance's). Those standing about turn to look at you as you pass
 // (no cheering or waving: Steve, 2026-12-16).
 import * as THREE from 'three';
 import { blobMesh } from './gfx';

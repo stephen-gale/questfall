@@ -504,7 +504,7 @@ def ss(e0, e1, x): t = np.clip((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 
 def rgb(*c): return np.array(c, dtype=np.float32) / 255
 def mix(a, b, t): return a * (1 - t) + b * t
 PAL = {
-    # The Blightwing Gargoyle: Classic's Stoneskin and Plagued Gargoyles, blue-grey stone, a white mane, dusky lavender
+    # The Stoneskin Gargoyle: Classic's Stoneskin and Plagued Gargoyles, blue-grey stone, a white mane, dusky lavender
     # wings, eyes glowing plague-green.
     'gargoyle': dict(stone=rgb(112, 124, 150), light=rgb(184, 194, 214), dark=rgb(52, 56, 80), crack=rgb(34, 36, 54),
                      mane=rgb(222, 222, 216), mane_d=rgb(120, 124, 136), memb=rgb(104, 98, 128), memb_d=rgb(56, 52, 74),

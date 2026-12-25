@@ -17,7 +17,7 @@ const after = (id: string, text: string): Title => ({ id, text });
 /** WoW's class orders' own, for reaching level 60 as the class: worn by that class alone. */
 const order = (cls: ClassId, text: string): Title => ({ id: `class-${cls}`, text, before: true, cls });
 
-/** A faction's: "of Stormwynd". Those that read better otherwise: */
+/** A faction's: "of Stormwind". Those that read better otherwise: */
 const OF: Partial<Record<RepId, string>> = { argentdawn: 'of the Argent Dawn', keepers: 'Keeper of Time' };
 const exalted = (rep: RepId): Title => ({ id: `exalted-${rep}`, text: OF[rep] ?? `of ${inWords(rep)}`, rep });
 
@@ -32,10 +32,10 @@ export const TITLES: Title[] = [
   after('boards10', 'the Dependable'), after('quests1000', 'the Seeker'), before('quests-zones', 'Loremaster'),
   // Bosses, and the raids'.
   after('bosses50', 'the Bold'), after('bosses1000', 'the Unstoppable'),
-  before('boss-ragnarros', 'Firelord'), after('boss-nefarion', 'Blackwings\u2019 Bane'), before('cleared-ahntemple', 'Scarab Lord'), after('cleared-naxxramas', 'Conqueror of Naxxramus'),
+  before('boss-ragnarros', 'Firelord'), after('boss-nefarion', 'Blackwings\u2019 Bane'), before('cleared-ahntemple', 'Scarab Lord'), after('cleared-naxxramas', 'Conqueror of Naxxramas'),
   after('cleared-tempestkeep', 'Champion of the Naaru'), after('cleared-blacktemple', 'Hand of A\u2019dall'), after('bosses-in-dungeons-outland', 'Defender of a Shattered World'),
   after('bosses-in-dungeons-northrend', 'Champion of the Frozen Wastes'), after('boss-sartharion', 'of the Nightfall'), after('boss-malygos', 'the Magic Seeker'),
-  before('boss-algalon', 'Starcaller'), after('cleared-ulduar', 'Champion of Ulduan'), before('cleared-trialcrusader', 'Grand Crusader'), after('boss-lichking', 'the Kingslayer'), after('cleared-icecrowncitadel', 'Bane of the Fallen King'),
+  before('boss-algalon', 'Starcaller'), after('cleared-ulduar', 'Champion of Ulduar'), before('cleared-trialcrusader', 'Grand Crusader'), after('boss-lichking', 'the Kingslayer'), after('cleared-icecrowncitadel', 'Bane of the Fallen King'),
   before('boss-halion', 'Twilight Vanquisher'), after('bosses-in-raids', 'the Conqueror'),
   // Rare elites.
   before('rares50', 'Headhunter'), after('rares-all', 'the Insane'),
@@ -48,7 +48,7 @@ export const TITLES: Title[] = [
   // Loot and collections.
   after('items2500', 'the Hoarder'), after('gold250', 'the Wealthy'), after('sets-all', 'the Magnificent'), before('pets30', 'Zookeeper'), before('mounts25', 'Stable Master'), after('found-all', 'the Beastlord'),
   // Reputations, while they're in the game: several together, then each faction's.
-  ...(REPUTATION.on ? [after('exalted10', 'the Diplomat'), after('exalted20', 'the Exalted'), before('exalted-cities', 'Ambassador'), after('exalted-argent', 'the Argent Champion'), after('exalted-cenarios', 'Guardian of Cenarios'), ...REP_IDS.map(exalted)] : []),
+  ...(REPUTATION.on ? [after('exalted10', 'the Diplomat'), after('exalted20', 'the Exalted'), before('exalted-cities', 'Ambassador'), after('exalted-argent', 'the Argent Champion'), after('exalted-cenarios', 'Guardian of Cenarius'), ...REP_IDS.map(exalted)] : []),
 ];
 const BY_ID = new Map(TITLES.map(t => [t.id, t]));
 

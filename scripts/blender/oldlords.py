@@ -160,7 +160,7 @@ def arugal():
 
 @form
 def doane():
-    m = Hero(KK, OUT, 'Doane', 'knight', bald=True, keep=(HAIR,)); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.1, brow=0.75, jaw=1.15, eye=(0.018, 0.009, 0.011)); hp = m.hp; ears(m); brows(m)
+    m = Hero(KK, OUT, 'Doan', 'knight', bald=True, keep=(HAIR,)); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.1, brow=0.75, jaw=1.15, eye=(0.018, 0.009, 0.011)); hp = m.hp; ears(m); brows(m)
     [tg(hp(0.028 * j, -0.13 + 0.012 * abs(j), -0.11 + 0.012 * abs(j)), (0.12 * j, -0.3, -1), 0.17 - 0.018 * abs(j), 0.065, HAIR, part=m.hair, rings=6) for j in range(-3, 4)]; [m.ball(hp(0.112 * s, -0.05, -0.06), (0.026, 0.055, 0.075), HAIR, 'head', g=0.4) for s in (1, -1)]; [tg(hp(0.01 * s, -0.175, -0.045), (0.9 * s, 0.05, -0.6), 0.09, 0.028, HAIR, rings=4) for s in (1, -1)]
     lathe(m, HD + V((0, 0.03, -0.14)), V((0, 0.12, 1)), [(0, 0.24), (0.08, 0.19), (0.2, 0.22), (0.2, 0.19), (0.08, 0.16)], CLOTH2, 'chest', 18)
     for s, x in SIDES:
@@ -211,7 +211,7 @@ def gandling():
 
 @form
 def helculer():
-    m = Hero(KK, OUT, 'Helculer', 'knight', 'deathless', dye=dict(hair=BLACK)); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.12, brow=1.1, jaw=1.1, eye=(0.03, 0.014, 0.012)); hp = m.hp; hoodcap(m, CLOTH2); lathe(m, HD + V((0, -0.01, -0.22)), V((0, -0.2, 1)), [(0, 0.27), (0.1, 0.25), (0.2, 0.17), (0.2, 0.14)], CLOTH2, 'chest', 18)
+    m = Hero(KK, OUT, 'Helcular', 'knight', 'deathless', dye=dict(hair=BLACK)); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.12, brow=1.1, jaw=1.1, eye=(0.03, 0.014, 0.012)); hp = m.hp; hoodcap(m, CLOTH2); lathe(m, HD + V((0, -0.01, -0.22)), V((0, -0.2, 1)), [(0, 0.27), (0.1, 0.25), (0.2, 0.17), (0.2, 0.14)], CLOTH2, 'chest', 18)
     N.girdle(m.bits, m.btree, CH.z - 0.12, 0.0, 0.34, 0.022, CLOTH, 'chest', far=0.5); y = lambda z: (m.front(0, z) or CH).y - 0.035; N.panel(m.bits, [V((0, y(z), z)) for z in np.linspace(CH.z + 0.06, SP.z + 0.04, 5)], 0.07, 0.02, TUNIC, 'chest', taper=0.4)
     for s, x in SIDES:
         u = bh(f'upperarm.{x}'); c, d, r = m.on(f'upperarm.{x}', 0.62); m.ball(c, (0.16, r + 0.06, r + 0.065), TUNIC, f'upperarm.{x}', g=0.6); m.cuff(f'upperarm.{x}', 0.5, 1.0, 0.05, 0.02, TUNIC, th=0.025); rings(m, f'upperarm.{x}', (0.22,), 0.03, 0.05, 0.025, TRIM, 14); m.shell(s, x, (0.04, 0, 0.0), (0.15, 0.17, 0.11), TUNIC, 0.3, 0.5); tg(u + V((0.05 * s, -0.05, 0.12)), (0.4 * s, -0.1, 1), 0.13, 0.07, BONE, f'upperarm.{x}', rings=4)

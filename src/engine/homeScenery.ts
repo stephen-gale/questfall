@@ -62,7 +62,7 @@ export const HOME_SCENERY: Partial<Record<string, HomeScenery>> = {
     rock: crags('modan'), wall: [...all(PINES, 'pine', 2.3), ...boulders('modan', 3.6)], trees: all(PINES, 'pine', 2.4), solid: [...all(PINES, 'pine', 2.3), ...boulders('modan', 2.6)], often: 0.075,
     dress: [['f_grass_1_a', 1.5], ['rock_e~modan', 0.6], ['un_log~brown', 1.7]], dressing: 0.42, fence: ['lm_fence_rail', 0.1],
   },
-  // The Wetlands: umbrella trees and willows over golden reeds.
+  // Wetlands: umbrella trees and willows over golden reeds.
   wetlands: {
     rock: crags('wet'), wall: [['lm_ft_nagra_b~marsh', 1.1], ['un_willow_1~marsh', 1.8], ['sw_reed_4~gold', 2.4]], trees: [['lm_ft_nagra_b~marsh', 1.4], ...all(WILLOWS, 'marsh', 1.7)], solid: [['lm_ft_nagra_a~marsh', 1.3], ['lm_ft_nagra_b~marsh', 1.4], ...all(WILLOWS, 'marsh', 1.7), ['rock_d~wet', 2.2]], often: 0.035,
     dress: [['sw_reed_3~gold', 2.2], ['sw_reed_4~gold', 2.2], ['sw_grass_4~gold', 2.4], ['sw_grass_3~gold', 2.4], ['lm_fd_bracken~frond', 0.8]], dressing: 0.45, reeds: [['sw_reed_4~gold', 2.5], ['sw_reed_3~gold', 2.4]], reedy: 0.55,
@@ -108,7 +108,7 @@ export const HOME_SCENERY: Partial<Record<string, HomeScenery>> = {
     rock: crags('scourge'), wall: [...all(PINES, 'rustpine', 2.3), ['lm_ft_shroom_a~tan', 1]], trees: [...all(PINES, 'rustpine', 1.8), ['lm_ft_shroom_b~tan', 1.2]], solid: [...all(PINES, 'rustpine', 1.8), ...all(PINES, 'rustpine', 1.6), ['lm_ft_shroom_a~tan', 1.2], ['lm_ft_shroom_b~tan', 1], ['un_dead_2~brown', 2.1]], often: 0.06, thick: 0.45,
     dress: [...tuft('rust'), ['rock_e~scourge', 0.6], ['un_stump~brown', 1.6], ['lm_fd_shroom~tan', 0.8], ...BONES], dressing: 0.34, fence: ['lm_fence_broken', 0.28],
   },
-  // The Badlands: red rock and orange boulders, dead trees with their arms up.
+  // Badlands: red rock and orange boulders, dead trees with their arms up.
   badlands: {
     stands: 3, heart: [...crags('badland', 1.3), ...boulders('badland', 6.5), ['un_dead_1~brown', 1.9]],
     rock: [['sv_cliff_2~badland', 1], ['sv_cliff_3~badland', 1], ...boulders('badland', 5.4)], wall: boulders('badland', 3.4), trees: all(BARE, 'brown', 2), solid: [...boulders('badland', 2.6), ...all(BARE, 'brown', 1.9)], often: 0.04,

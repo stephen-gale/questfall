@@ -1,14 +1,14 @@
-# Builds the Ebonpact, our cult of human demon-summoners (Classic WoW's Shadow Council: the Shadowsworn of the Blasted
+# Builds the Shadow Council, our cult of human demon-summoners (Classic WoW's Shadow Council: the Shadowsworn of the Blasted
 # Lands, Jaedenar's cultists and adepts in Felwood, the Dark Strand; reference brief: mobs/pact/reference-brief.md on the
-# models branch), on top of the Redmask Cutthroat: it opens the human.blend that scripts/blender/human.py writes (so
+# models branch), on top of the Defias Cutpurse: it opens the human.blend that scripts/blender/human.py writes (so
 # any change to his body, face and head carries over) and dresses him as one of two forms:
 #
-#   warlock   the Ebonpact Warlock (mobs/pact_warlock): a long violet-black robe to the ground with a ragged, pointed
+#   warlock   the Shadow Council Warlock (mobs/pact_warlock): a long violet-black robe to the ground with a ragged, pointed
 #             hem and a band of fel-green runes, a black tabard down his front with a green eye sigil, a high fan of
 #             black spikes standing behind his neck, black iron pauldrons with curved horns, a pointed black goatee,
 #             glowing fel-green eyes, a tall black staff whose two horns cradle a burning green orb, and fel fire in
 #             his left hand. He keeps back and hurls shadow bolts.
-#   enforcer  the Ebonpact Enforcer (mobs/pact_enforcer): the cult's heavy, in charcoal leather, the brotherhood's
+#   enforcer  the Shadowsworn Enforcer (mobs/pact_enforcer): the cult's heavy, in charcoal leather, the brotherhood's
 #             mask dyed violet, the stepped pauldrons iron and spiked, a violet tabard with the green eye from the belt
 #             to his knees, glowing green eyes over the mask, and a flanged, spiked mace.
 #

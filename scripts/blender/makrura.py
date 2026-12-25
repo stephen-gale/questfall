@@ -13,8 +13,8 @@
 # belly and the carapace are skinned with bone heat (hips, spine and chest).
 #
 # Two roles, one script (the same body, so they always match):
-#   makrura      the Reefclaw Pincher: the common makrura, a red-orange shell with cream spots, a pale cream belly.
-#   makrurabrute the Reefclaw Shellback: the heavy-shelled kind, slower and tougher, drawn as
+#   makrura      the Makrura Clacker: the common makrura, a red-orange shell with cream spots, a pale cream belly.
+#   makrurabrute the Makrura Shellhide: the heavy-shelled kind, slower and tougher, drawn as
 #                the old world's horned makrura (Steve 2026-12-15): a maroon shell ringed with spiked plates, great red horn
 #                antennae with glowing tips, small glowing eyes, four glowing tendrils, long hooked claws (its own kit).
 # Variants (material only, unwired): a green-shelled one (the Drysnap's) and a deep blue one.
@@ -341,12 +341,12 @@ for o in ALL:
 def rgb(*c): return np.array(c, dtype=np.float32) / 255
 def mix(a, b, t): return a * (1 - t) + b * t
 PAL = {
-    # The Reefclaw Pincher: a red-orange shell with cream spots, a pale cream belly, red claws darkening to the tips.
+    # The Makrura Clacker: a red-orange shell with cream spots, a pale cream belly, red claws darkening to the tips.
     'makrura': dict(shell=rgb(222, 74, 30), shell_d=rgb(122, 26, 14), spot=rgb(252, 226, 170), rim=rgb(246, 168, 66), rim_d=rgb(170, 76, 26),
                     belly=rgb(240, 222, 196), belly_d=rgb(176, 128, 110), claw=rgb(224, 82, 36), claw_d=rgb(110, 22, 16),
                     leg=rgb(214, 70, 30), leg_d=rgb(120, 28, 14), face=rgb(214, 60, 28), feeler=rgb(236, 120, 50), feeler_d=rgb(180, 50, 24),
                     eye=rgb(206, 170, 88), horn=rgb(240, 200, 150)),
-    # The Reefclaw Shellback: a dark slate shell with ochre rims and pale spots, an ochre belly, slate claws.
+    # The Makrura Shellhide: a dark slate shell with ochre rims and pale spots, an ochre belly, slate claws.
     # (Steve 2026-12-15: as the old world's horned makrura: maroon shell, red horns, glowing orange tendrils and eyes.)
     'makrurabrute': dict(shell=rgb(134, 50, 46), shell_d=rgb(52, 18, 22), spot=rgb(176, 112, 96), spotk=0.25, rim=rgb(156, 70, 58), rim_d=rgb(70, 26, 24),
                          belly=rgb(166, 116, 104), belly_d=rgb(76, 44, 42), claw=rgb(150, 76, 62), claw_d=rgb(54, 22, 22),

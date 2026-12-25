@@ -18,8 +18,8 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
    dungeons are laid out as zones are, but are entered at the Meeting Stone, raids too, with no quests (2026-12-24). **Laid out from that zone's WoW map** and kept in parity with it: settlement, roads,
    landmarks, mobs and chests where WoW has them (`docs/zone-maps.md`). Compare with the original (the private
    `questfall-maps` repository) before changing a layout. Blizzard's own images never go in this repository.
-2. **One fixed name**, the same every visit, and its settlement's too: **as close as possible to WoW's own, a small
-   change of spelling or word if needed** (2026-12-23, replacing the rule against near-miss spellings).
+2. **One fixed name**, the same every visit, and its settlement's too: **WoW's own, exactly**
+   (2026-12-25, replacing "as close as possible").
 3. **One fixed map** for everyone (`src/engine/maps/data.ts`), whatever the character's seed (2026-12-17), written by
    `scripts/wow-maps`, never by hand. About twice the ground the zones had before (2026-12-23).
 4. **WoW's own level**: `ZONE_LEVEL`, cap 60 (2026-12-17). Mobs are your level wherever you quest (2026-12-20).
@@ -37,9 +37,9 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
    **Its people are its WoW town's** (Steve 2026-12-24): a row in `PEOPLES` (`src/engine/peoples.ts`), counted from WoW's spawns
    (`docs/settlement-folk.md`). A new zone needs both.
 
-- **Both sides land in a town of their own** (Steve 2026-12-24): where WoW's Horde has one it's the Blood Pact's (`PACT_TOWNS`, `src/engine/maps/pact.ts`), on
+- **Both sides land in a town of their own** (Steve 2026-12-24): where WoW's Horde has one it's the Horde's (`PACT_TOWNS`, `src/engine/maps/pact.ts`), on
   the ground its picture shows, at least a yard clear of every other landmark; `pact.test.ts` lays each out. A zone where WoW's Horde has none gets a
-  scouts' camp (`scouts`) and no quests for it; the same for the Commonwealth (`CAMPS`; Steve 2026-12-25). A new zone needs its row there, its buildings in `PACT_KITS` (`src/engine/pactTowns.ts`, after a
+  scouts' camp (`scouts`) and no quests for it; the same for the Alliance (`CAMPS`; Steve 2026-12-25). A new zone needs its row there, its buildings in `PACT_KITS` (`src/engine/pactTowns.ts`, after a
   picture of the WoW town: `docs/horde-towns.md`), its people in `PACT_PEOPLES` and its flight master in `PACT_FLIERS`.
 
 - **The other side's town and posts stand there too, held by their own people** (Steve 2026-12-25): `rivalTown` (`maps/pact.ts`) and `POSTS` (`maps/posts.ts`),

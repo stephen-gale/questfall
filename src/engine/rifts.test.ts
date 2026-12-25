@@ -244,7 +244,7 @@ describe('the dungeons and raids', () => {
     expect(clearRift(dungeon(atStone(), 'ragefire').state).s.recent.tokens).toBeUndefined();
   }, 60000);
 
-  it('leaves the Dread Knight two pieces of no set where he has none, one as good as a set\'s, and no token; from Tier 7 his own (Steve 2026-12-25)', () => {
+  it('leaves the Death Knight two pieces of no set where he has none, one as good as a set\'s, and no token; from Tier 7 his own (Steve 2026-12-25)', () => {
     const his = (id: string) => { const s = newGame(5, zoneSeed(7, 'town'), { level: 60, cls: 'dreadknight' }); s.player.pos = { ...stoneAt(s)! }; s.recent.road = ROAD[ROAD.length - 1].id; return dungeon(s, id).state; };
     const points = (i: Item) => Object.values(i.stats).reduce((n, v) => n + v!, 0) / (LOOT.weight[i.kind] ?? 1);
     for (const [id, set] of [['crypt', 0], ['moltencore', 2], ['sunwell', 8]] as const) {
@@ -303,7 +303,7 @@ describe('the dungeons and raids', () => {
     expect(flat(s.player.pos, s.rift!.at)).toBeLessThan(1); expect(s.rift!.fill).toBe(RIFT.need);
   });
 
-  it('bosses that can\'t walk (C\'Thunn, Yogg-Saran) are never knocked from their place, and take you on again after you fall', () => {
+  it('bosses that can\'t walk (C\'Thun, Yogg-Saron) are never knocked from their place, and take you on again after you fall', () => {
     for (const id of ['ahntemple', 'ulduar']) {
       let s = enter(atStone(), id, true).state; s.rift!.fill = RIFT.need; s = run(s, 1).s;
       const him = () => s.enemies.find(e => e.id === s.boss)!, at = { ...him().pos }; expect(ENEMIES[him().type]).toMatchObject({ speed: 0, rooted: true, knockScale: 0 });

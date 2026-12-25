@@ -2,47 +2,47 @@
 # change to those carries over: bossmen.py's way of working, for the other peoples. Each is dressed from the pictures of that one
 # character (his reference brief: mobs/<form>/reference-brief.md on the models branch), in our own shapes and paint.
 #
-#   gathilzog   Gath'Ilzog (Redridge): orc.blend. Swarthy, long black braids bound in red, great round steel pauldrons on
+#   gathilzog   Gath'Ilzogg (Redridge): orc.blend. Swarthy, long black braids bound in red, great round steel pauldrons on
 #               leather, brass bracers and knees, a short broad sword and a wooden shield.
-#   nekrosk     Chieftain Nek'rosk (the Wetlands): orc.blend. Sallow, green war-paint across the brow, huge moss-green
+#   nekrosk     Chieftain Nek'rosh (the Wetlands): orc.blend. Sallow, green war-paint across the brow, huge moss-green
 #               pauldrons fringed with fleece, banded blue bracers, tall dark teal boots, a long blue two-handed sword.
-#   kromzer     Warlord Krom'zer (the Barrens): centaur.blend. Rust-red plates riveted with steel on chest and shoulders,
+#   kromzer     Warlord Krom'zar (the Barrens): centaur.blend. Rust-red plates riveted with steel on chest and shoulders,
 #               shaven, a spiked brow band, and a spear with a great blue leaf of a head.
-#   mugthul     Mug'thul (the Alterrac Mountains; as in Classic): ogre.blend. Pale, green paint round the eyes, green
+#   mugthul     Mug'thol (the Alterac Mountains; as in Classic): ogre.blend. Pale, green paint round the eyes, green
 #               wristbands and loincloth, a chin tuft, the iron Crown of Will, a hooked and toothed blade.
-#   gordokk     King Gordokk (Dire Maul): ogre.blend. Pale, a horned red helm, chains to plates on his chest, a great round
+#   gordokk     King Gordok (Dire Maul): ogre.blend. Pale, a horned red helm, chains to plates on his chest, a great round
 #               belly plate, one spiked red gauntlet, furred leathers, a sword as long as he's wide.
-#   taragamon   Taragamon the Hungerer (Ragefire): felguard.blend. Slate-skinned, faceless behind a red and ivory mask,
+#   taragamon   Taragaman the Hungerer (Ragefire): felguard.blend. Slate-skinned, faceless behind a red and ivory mask,
 #               scarlet plate edged in ivory, a slab of a sword with a burning red heart.
-#   helculer    Helculer (Hillsbrad): plaguebrewer.blend. A brown cowl over a dead white face, scarlet sleeves worn through
+#   helculer    Helcular (Hillsbrad): plaguebrewer.blend. A brown cowl over a dead white face, scarlet sleeves worn through
 #               to the bone, a brown robe with a scarlet front edged in gold, his rod.
-#   thalnus     Bloodmage Thalnus (the Scarlet graveyard): skeleton.blend. Blackened bones in chased pewter plate, rags of
+#   thalnus     Bloodmage Thalnos (the Scarlet graveyard): skeleton.blend. Blackened bones in chased pewter plate, rags of
 #               magenta at hood and hip, a staff with a green crystal.
-#   ukorz       Chief Ukorz Sandscalpe (Zul'Farrak): troll.blend. Dun skin, a scarlet mohawk, studded red pauldrons, black
+#   ukorz       Chief Ukorz Sandscalp (Zul'Farrak): troll.blend. Dun skin, a scarlet mohawk, studded red pauldrons, black
 #               breeches seamed in red, a long spiked club hung with teal and ivory feathers.
-#   charlgah    Charlgah Razorflank (Razorfen Kraul): quilboar.blend. An old sow: a dark mane, forelocks over the eyes, a long
+#   charlgah    Charlga Razorflank (Razorfen Kraul): quilboar.blend. An old sow: a dark mane, forelocks over the eyes, a long
 #               brown skirt with pale knotwork, a spiked scrying-glass in her fist.
-#   thaurisson  Emperor Dagran Thaurisson (Blackrock Depths): dwarf.blend. Ash-black, a gold circlet with a red stone, a black
+#   thaurisson  Emperor Dagran Thaurissan (Blackrock Depths): dwarf.blend. Ash-black, a gold circlet with a red stone, a black
 #               beard in gold rings, robes of red, black and gold under upswept shoulders, a great gold hammer.
-#   tortheldrim Prince Tortheldrim (Dire Maul): nightelf.blend. Long white hair, lamp eyes, teal leathers flamed in orange,
+#   tortheldrim Prince Tortheldrin (Dire Maul): nightelf.blend. Long white hair, lamp eyes, teal leathers flamed in orange,
 #               upswept shoulders, wide cuffs and boot tops, two pale swords.
 #   araj        Araj the Summoner (the west Plaguelands), a lich: skeleton.blend without its legs. A tall gold crown with a
 #               violet veil, horned gold shoulders, chains across his ribs, a column of violet parting in four gemmed tails.
-#   amnennar    Amnennar the Coldbringer (Razorfen Barrow), the same lich in colder cloth and light.
-#   kazzek      Lord Kazzek (the Blasted Land; as in Classic), a doomguard: dreadlord.blend grown brawny. Tawny red, chased
+#   amnennar    Amnennar the Coldbringer (Razorfen Downs), the same lich in colder cloth and light.
+#   kazzek      Lord Kazzak (the Blasted Land; as in Classic), a doomguard: dreadlord.blend grown brawny. Tawny red, chased
 #               white plate down his arms, long bound beards, black horns, great dark red wings.
-#   kazrogal    Kaz'roggal (Hyjal), kazzek's brother in arms: gold-skinned, a great black sword with fire down its middle.
-#   azrethok    Lord Azrethok (Desolance; as in Classic), a doomguard: orange, black and gold slabs of plate, tall horns, a
+#   kazrogal    Kaz'rogal (Hyjal), kazzek's brother in arms: gold-skinned, a great black sword with fire down its middle.
+#   azrethok    Lord Azrethoc (Desolace; as in Classic), a doomguard: orange, black and gold slabs of plate, tall horns, a
 #               green stone at his belt, violet wings.
-#   thermaplugg Mekgineer Thermaplugg (Gnomeragan): shredder.blend. A round machine of orange, red and steel with a porthole,
+#   thermaplugg Mekgineer Thermaplugg (Gnomeregan): shredder.blend. A round machine of orange, red and steel with a porthole,
 #               a drum for one fist and twin pistons for the other, a green gnome in goggles at the levers.
-#   hexx        Vile Priestess Hex (the Hinterland): nightelf.blend. No picture of her is known, so she's dressed as her
+#   hexx        Vile Priestess Hexx (the Hinterland): nightelf.blend. No picture of her is known, so she's dressed as her
 #               tribe's shadowcasters: green, dark hood, black and red bodice, dark red cuffs, a long violet skirt.
-#   archaedus   Archaedus (Uldamon): plaguebrewer.blend turned to stone. Hood and beard, light in the eyes, an open patterned
+#   archaedus   Archaedas (Uldaman): plaguebrewer.blend turned to stone. Hood and beard, light in the eyes, an open patterned
 #               coat over a bare chest, cross-bound shins, knee plates, a stone maul.
-#   theradris   Princess Theradris (Maraudan): ogre.blend as pale cracked rock. A fan of crystal for hair, four arms, brown
+#   theradris   Princess Theradras (Maraudon): ogre.blend as pale cracked rock. A fan of crystal for hair, four arms, brown
 #               halter with a dark stone, a yellow fringe of a skirt, gold bracelets, blocks for feet.
-#   rivendere   Baron Rivendere (Strathholme): centaur.blend, the torso become a rider and a dead horse's neck and long-horned
+#   rivendere   Baron Rivendare (Stratholme): centaur.blend, the torso become a rider and a dead horse's neck and long-horned
 #               skull grown before him. Violet-grey plate, skulls on the barding, white hair, a masked face, a runed sword.
 #
 #   python scripts/blender/bossbrutes.py <dir holding the bodies' .blend files> <out dir> <form>

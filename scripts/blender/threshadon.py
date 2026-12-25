@@ -1,4 +1,4 @@
-# Builds the Stillwater Thresher (models/threshadon source GLB) in Blender, headless, on scripts/blender/dragonkit.py's
+# Builds the Young Threshadon (models/threshadon source GLB) in Blender, headless, on scripts/blender/dragonkit.py's
 # lofting, baking and painting, the crocolisk's road (crocolisk.py): no pack has a long-necked swimmer, so the rig and
 # clips are made here.
 #

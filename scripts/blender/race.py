@@ -4,9 +4,9 @@
 #
 # A race is three things, done in this order on the rig in its rest pose:
 #   1. the body: bone lengths (a dwarf's legs shortened, the hips lowered to match, as dwarf.py does) and the shared
-#      body (scripts/blender/body.py) run with the race's own girth (a dwarf broad, the Deathless gaunt);
+#      body (scripts/blender/body.py) run with the race's own girth (a dwarf broad, the Forsaken gaunt);
 #   2. new parts on the head, in KayKit's head units before the head is reshaped (a dwarf's beard and braids, the night
-#      elves' long swept ears; the Deathless keep a human face), so the shared head warps them with the face;
+#      elves' long swept ears; the Forsaken keep a human face), so the shared head warps them with the face;
 #   3. the shared head (scripts/blender/head.py) with the race's numbers, and the head's swatches repainted (skin, hair,
 #      eyes; glowing eyes moved to a `<race>_glow` material the game keeps lit).
 # A race whose face isn't a human's (`own_head`: the orcs) skips 2 and 3: KayKit's head mesh is emptied and the race's
@@ -375,7 +375,7 @@ def gnome_parts(rig, female):
 
 
 def deathless_parts(rig, female):
-    """None: the Deathless keep a human face (Steve, 2026-12-15: less frightening); their skin, hair and eyes set them apart."""
+    """None: the Forsaken keep a human face (Steve, 2026-12-15: less frightening); their skin, hair and eyes set them apart."""
     return []
 
 

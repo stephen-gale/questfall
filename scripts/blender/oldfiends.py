@@ -1,13 +1,13 @@
 # The last of the old world's men made again to WoW's own proportions, each beside large pictures of WoW's (Steve, 2026-12-23):
 #
-#   drakonid        Drakonid Broodguard: a red dragon stood up on great clawed legs, grey plate over deep red, a red apron, a tail. Coat: black
-#   drakonidcaster  Drakonid Flamecaller: the same folk in a caster's collar and long apron, a fire on a staff. Coat: black
-#   worgen          Grimhowl Ripper: a lean wolf-man, his head slung low and forward, long arms bound in ochre to huge dark claws. Blue-grey
-#   worgencaster    Grimhowl Nightcaller: brown, a collar of bones, a green light in each hand
-#   anubisath       Obsidian Anubisath: a tall jackal-headed man of black stone, a white and gold stole, a short skirt, sandals, a gold mace
+#   drakonid        Chromatic Drakonid: a red dragon stood up on great clawed legs, grey plate over deep red, a red apron, a tail. Coat: black
+#   drakonidcaster  Rage Talon Flamescale: the same folk in a caster's collar and long apron, a fire on a staff. Coat: black
+#   worgen          Nightbane Worgen: a lean wolf-man, his head slung low and forward, long arms bound in ochre to huge dark claws. Blue-grey
+#   worgencaster    Nightbane Shadow Weaver: brown, a collar of bones, a green light in each hand
+#   anubisath       Anubisath Guardian: a tall jackal-headed man of black stone, a white and gold stole, a short skirt, sandals, a gold mace
 #   lostone         Lost One: tan and stooped, a hood, bound arms, great two-toed hooves, a club
-#   dreadlord       Duskmantle Dreadlord: tall on goat's legs, green plate edged in gold, wings hanging to the ground like a cloak
-#   felguard        Felsworn Legionnaire: broad and bare-chested, a small head sunk under a crown of black blades, long legs all in plate
+#   dreadlord       Dreadlord: tall on goat's legs, green plate edged in gold, wings hanging to the ground like a cloak
+#   felguard        Felguard: broad and bare-chested, a small head sunk under a crown of black blades, long legs all in plate
 #
 #   python scripts/blender/oldfiends.py <KayKit Adventurers dir> <out dir> <form>
 import sys, os

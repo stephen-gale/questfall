@@ -33,7 +33,7 @@ export const SET_BONUSES: Record<ClassId, readonly SetBonus[]> = {
     { at: 6, skill: 'whirlwind', colour: 0xd0e0ff, line: 'Whirlwind drags enemies in to you', burst: { radius: 8, damage: 0.3, pull: true } },
   ],
   archer: [
-    { at: 2, skill: 'sting', colour: 0x70d040, line: 'Poison Sting leaves a pool of venom', ground: FIRE },
+    { at: 2, skill: 'sting', colour: 0x70d040, line: 'Serpent Sting leaves a pool of venom', ground: FIRE },
     { at: 4, skill: 'aimedshot', colour: 0xffe0a0, line: 'Aimed Shot splinters into everything near your target', burst: { radius: 4, damage: 0.9 } },
     { at: 6, skill: 'explosiveshot', colour: 0xff7a20, line: 'Explosive Shot goes off twice', burst: { radius: 3.5, damage: 0.7, again: 0.5 } },
   ],
@@ -163,7 +163,7 @@ export const WRATH_BONUSES: Record<ClassId, readonly SetBonus[]> = {
   ],
   archer: [
     { at: 2, skill: 'disengage', colour: 0xff7a20, line: 'Disengage leaves the ground burning', ground: { ...FIRE, radius: 3, damage: 0.35 } },
-    { at: 4, skill: 'sting', colour: 0x70d040, line: 'Poison Sting bursts over everything near your target', burst: { radius: 4, damage: 0.8 } },
+    { at: 4, skill: 'sting', colour: 0x70d040, line: 'Serpent Sting bursts over everything near your target', burst: { radius: 4, damage: 0.8 } },
     { at: 6, skill: 'aimedshot', colour: 0xffe0a0, line: 'Aimed Shot leaves the ground burning', ground: { ...FIRE, radius: 3, damage: 0.3 } },
   ],
   mage: [

@@ -1,6 +1,6 @@
 # The old world's raids, written as ../outland/dungeons.txt is: hundredths of the map's height (150 across, 100 down).
 # `b x,y <guardian>`: one of its bosses, in his own room; `last <guardian>`: the one who waits at `boss x,y`, the raid's last.
-@moltencore|The Moulten Core|Lothoss's Rift|peaks||MoltenCore|WoW's Molten Core
+@moltencore|Molten Core|Lothos' Rift|peaks||MoltenCore|WoW's Molten Core
 camp 39,23
 c 7 43,26 48,21 52,16 60,13
 o 69,21,9.5,9 moltengiant|The Giants' Cavern|dg_mc_arch
@@ -8,15 +8,15 @@ l 62,21,5.5,2.6
 c 9 66,28 61,33 57,39
 o 61,33,6,6 slaglord|The Annihilators' Slope
 c 8 57,39 53,47
-o 50.5,48.5,6,5.5 flamewaker|Gehennash's Post|dg_mc_rune
+o 50.5,48.5,6,5.5 flamewaker|Gehennas's Post|dg_mc_rune
 c 8 52,52 53,59
 o 54,58,4.5,5 moltengiant|The West Shelf
-o 46,69,8,8.5 slaglord|Gharr's Hollow|dg_mc_stones
+o 46,69,8,8.5 slaglord|Garr's Hollow|dg_mc_stones
 b 46,70 gharr
 b 49.5,48.7 gehennash
 c 6 53,71 62,72 71,71
-o 78.5,75,7,6.5 golemling|Geddonn's Flats
-o 81,84,6,6.5 golemling|Shazrah's Point|dg_mc_vent
+o 78.5,75,7,6.5 golemling|Geddon's Flats
+o 81,84,6,6.5 golemling|Shazzrah's Point|dg_mc_vent
 b 78,76 geddonn
 b 82,84.5 shazrah
 c 6 83,72 91,69 99,66
@@ -28,42 +28,42 @@ l 94,79,4,5
 c 7 75,29 80,31 86,31 91,36
 o 89,34,5,4.5 imp|The Imps' Bridge
 c 6 91,38 95,41 98,36
-o 98,35,5,6 flamepriest|Lucifronn's Pass
+o 98,35,5,6 flamepriest|Lucifron's Pass
 b 98,38 lucifronn
 c 7 100,30 103,25
-o 103.5,22.5,5.5,8 corehound|Magmadarr's Cavern|dg_mc_den
+o 103.5,22.5,5.5,8 corehound|Magmadar's Cavern|dg_mc_den
 b 104.5,18.5 magmadarr
 c 7 99,66 103,59
-r 102.5,54,5.5,8 corehound|Golemmag's Hall|dg_mc_forge
+r 102.5,54,5.5,8 corehound|Golemagg's Hall|dg_mc_forge
 b 102.5,56 golemmag
 c 6 104,48 110,49 116,54 119,60
 o 116,54,4.5,4.5 moltengiant|The High Road
 c 6 102,65 107,68 110,74
-r 117,81,9,5.5,20 flamepriest|Sulfuronn's Post
+r 117,81,9,5.5,20 flamepriest|Sulfuron's Post
 b 123,83 sulfuronn
 c 6 111,74 114,66 117,60
-o 126,66.5,7,7.5 flamewaker|Executis's Chamber|dg_mc_cache
+o 126,66.5,7,7.5 flamewaker|Executus's Chamber|dg_mc_cache
 b 126,66 executis
 c 6 119,60 122,62
-o 83.5,53.5,9.5,9.5 -|Ragnarros's Lair|dg_mc_ragnaros
+o 83.5,53.5,9.5,9.5 -|Ragnaros's Lair|dg_mc_ragnaros
 l 77,58,3,3
 l 90,48,2.6,3
 boss 83.5,51
 last ragnarros
-@blackwinglair|Blackwings' Lair|The Orb of Commands|crypt|blackrock|BlackwingLair2|WoW's Blackwing Lair
+@blackwinglair|Blackwing Lair|The Orb of Command|crypt|blackrock|BlackwingLair2|WoW's Blackwing Lair
 camp 60,49
 c 6 60,46 64,43
 r 69,38,8,12,-33 whelp|The Hatching Hall|dg_bwl_orb
 b 71,43 razorgorr
 c 6 59,37 53,37 49,35
-r 46,24,9.5,7.5,-33 dragonspawn|Vaelastrass's Chamber|dg_bwl_chains
+r 46,24,9.5,7.5,-33 dragonspawn|Vaelastrasz's Chamber|dg_bwl_chains
 b 51,21 vaelastrass
 c 6 38,29 36,36
 f BlackwingLair1 -4,8
 r 45,50,7,9,-33 orc|The Broken Garrison
 c 5 36,28 40,38
 c 7 48,58 52,62
-r 57,70,9,11.5,-33 whelp|The Halls of Strifes|dg_bwl_device
+r 57,70,9,11.5,-33 whelp|Halls of Strife|dg_bwl_device
 c 6 64,76 70,76
 r 79,70,7,10,-33 whelp|The Whelps' Hall
 f BlackwingLair2 0,8
@@ -73,22 +73,22 @@ c 5 84,64 95,72 95,90 88,99
 f BlackwingLair3 54,48
 r 32,54,11,5.5,-33 goblincaster|The Technicians' Hall|dg_bwl_vats
 c 5 41,50 46,49 50,45
-r 56,40,9,11,-33 orccaster|The Crimson Laboratories|dg_bwl_table
+r 56,40,9,11,-33 orccaster|Crimson Laboratories|dg_bwl_table
 b 53,37 firemawe
 b 61,47 ebonrocc
 c 7 62,52 65,57
 o 70,62,8,7.5 talonwing|The Wyrmguards' Hall
 b 74,66 flamegorr
 c 6 64,66 60,71
-r 58.5,72,4.5,4.5,-33 -|Chromaggos's Pen|dg_bwl_pen
+r 58.5,72,4.5,4.5,-33 -|Chromaggus's Pen|dg_bwl_pen
 b 58.5,72 chromaggos
 c 5 76,57 82,53
 r 81,54,5,3.5,-33 talonguard|The Last Stair
 c 5 83,56 88,64 93,67
-r 104,71,12,15,-33 scalebane|Nefarion's Terrace|dg_bwl_throne
+r 104,71,12,15,-33 scalebane|Nefarian's Terrace|dg_bwl_throne
 boss 107,74
 last nefarion
-@onyxiaslair|Onyxea's Lair|The Wyrmbogg Mouth|peaks||OnyxiasLair|WoW's Onyxia's Lair
+@onyxiaslair|Onyxia's Lair|Wyrmbog|peaks||OnyxiasLair|WoW's Onyxia's Lair
 camp 50,20
 c 6 54,20 60,21
 o 66,21,6,3.5 scalebane|The Entrance Cave
@@ -110,24 +110,24 @@ c 4 114,41 118,44 117,52 114,58
 o 110,62,5.5,4 blackwhelp|The East Hatchery
 boss 101,31
 last onyxea
-@zulgurub|Zul'Gurubb|Zandalari Landing|jungle||ZulGurub|WoW's Zul'Gurub
+@zulgurub|Zul'Gurub|Zandalari Landing|jungle||ZulGurub|WoW's Zul'Gurub
 camp 41,48.7
 c 6 44,48.7 50,48
-r 54.5,47.5,5,4.5 serpent|The Gurubash Gate|dg_zg_gate
+r 54.5,47.5,5,4.5 serpent|The Gurubashi Gate|dg_zg_gate
 c 6 58,48 65,51.5 71,54
 r 76.5,55,6,5 serpent|The Coil|dg_zg_coil
 b 78,55 venoxis
 c 5 64,52 61,58 59,66
-r 57.5,75,6,8 bat|Jekliks's Roost|dg_zg_roost
+r 57.5,75,6,8 bat|Jeklik's Roost|dg_zg_roost
 b 57,79 jeklikk
 c 5 66,52 68,58
-o 69.5,64,5,5 crocolisk|Paggle's Point|dg_zg_totem
+o 69.5,64,5,5 crocolisk|Pagle's Pointe|dg_zg_totem
 b 69.5,66 gahzranka
 w 71.5,65,2.4,3
 c 6 64,51 63,43 61.5,34 64,28.5
 o 62,38,4,4.5 sonofhakkar|The Blood Stair
 c 5 62,39 69,40
-r 75,40,7.5,7 -|The Altar of the Bloodgod|dg_zg_altar
+r 75,40,7.5,7 -|Altar of the Blood God|dg_zg_altar
 boss 76,41
 last hakkarr
 c 6 62,30 55,25 50,24
@@ -135,7 +135,7 @@ r 46.5,23.5,7,6.5 witheredmistress|The Devils' Terrace|dg_zg_cauldron
 b 45,22 jindoo
 c 6 64,28 70,28 79,28 87,31
 c 5 71,28 71,24
-r 71,18.5,7,5.5 panther|The Temple of Bethek|dg_zg_panther
+r 71,18.5,7,5.5 panther|Temple of Bethekk|dg_zg_panther
 b 71,16.5 arlokk
 o 82,29,4,3.5 gurubashaxe|The Drummers' Rise
 c 6 87,31 86.5,40 84.5,49 82,56
@@ -143,57 +143,57 @@ r 94,33,5.5,6 tiger|The Tiger's Den|dg_zg_tiger
 c 5 86,32 90,33
 b 96,33 thekall
 c 5 86,47 90,47
-r 92.5,47,5,5 hakkaripriest|The Edge of Madnes|dg_zg_madness
+r 92.5,47,5,5 hakkaripriest|The Edge of Madness|dg_zg_madness
 b 91,44.5 grilek
 b 95,47 hazzarah
 b 91,49.5 renatakki
 c 6 82,56 80,62 76,66 74,71
 o 83,60,4.5,4 gurubashberserker|The Broken Causeway
 c 5 82,61 86,67 88,73
-r 71.5,77,5.5,6.5 spiderlurker|Mar'lis's Web|dg_zg_web
+r 71.5,77,5.5,6.5 spiderlurker|Mar'li's Web|dg_zg_web
 b 71,80 marlii
-r 90,79,7,6.5 gurubashi|Mandokirr's Domain|dg_zg_arena
+r 90,79,7,6.5 gurubashi|Mandokir's Domain|dg_zg_arena
 b 92,81 mandokirr
 c 5 91,73 94,69
 o 95,65.5,4.5,5 raptor|The Raptor Run
-@ahnruins|The Ruins of Ahn'Qirash|Scarab Gate|desert||RuinsofAhnQiraj|WoW's Ruins of Ahn'Qiraj
+@ahnruins|Ruins of Ahn'Qiraj|Scarab Gate|desert||RuinsofAhnQiraj|WoW's Ruins of Ahn'Qiraj
 camp 92,8.5
 c 6 92,12 93,17
-r 95,22,8,7,25 silithidreaver|The Scarab Terraces|dg_aqr_gate
+r 95,22,8,7,25 silithidreaver|Scarab Terrace|dg_aqr_gate
 c 6 89,26 86,31
 o 84,36,6.5,5.5 scarab|The Sand Trap|dg_aqr_dune
 b 84,38 kurinnax
 c 7 85,40 86,45
-r 87,50,7,6 qirajiwarrior|The General's Terrace|dg_aqr_banner
+r 87,50,7,6 qirajiwarrior|General's Terrace|dg_aqr_banner
 b 88,52 rajax
 c 7 80,47 76,42.5 69,37 61,34 54,35
 o 75,44,4.5,4 swarmguard|The Canal Bank
-r 48.5,37,6,5.5,-35 obsidian|The Dry Reservoir|dg_aqr_obelisk
+r 48.5,37,6,5.5,-35 obsidian|The Reservoir|dg_aqr_obelisk
 b 47,38 moamm
 w 63,41,7,2.6
 c 6 80,47 74,50 66,46 57,47 50,51
-o 49,52,5,4 ooze|The Broken Water Stair
+o 49,52,5,4 ooze|The Comb
 c 6 51,54 57,59
-r 66,66,9.5,9.5 anubisath|The Watchers' Terraces|dg_aqr_crystal
+r 66,66,9.5,9.5 anubisath|Watchers' Terrace|dg_aqr_crystal
 boss 63.5,69
 last ossiriann
 c 6 92,54 97,57
-r 104,61.5,7.5,7,-35 silithidreaver|The Hatcheries|dg_aqr_eggs
+r 104,61.5,7.5,7,-35 silithidreaver|The Hatchery|dg_aqr_eggs
 b 105,62 buruu
 c 6 103,68 102,74
-o 101,76,5,4.5 grub|The Combs
+o 101,76,5,4.5 grub|The Comb
 c 6 98,78 90,80 86,82
 o 86,82,5,4 silithidwasp|The Swarm Steps
 c 6 84,80 78,76 73,72
 c 6 88,84 92,87
 o 93,91,6.5,5.5 silithidwasp|The Flesh Nest|dg_aqr_comb
 b 94,92 ayamis
-@ahntemple|The Temple of Ahn'Qirash|The Scarab Door|desert||AhnQiraj2|WoW's Temple of Ahn'Qiraj
+@ahntemple|Temple of Ahn'Qiraj|The Scarab Door|desert||AhnQiraj2|WoW's Temple of Ahn'Qiraj
 camp 78,28
 c 6 76,25 68,17 60,15
 r 59,20,6,5.5 anubisath|The West Colonnade
 c 7 57,24 57,34 59,42
-r 68.5,48,8.5,9,-18 anubisath|Skerram's Temple|dg_aqt_altar
+r 68.5,48,8.5,9,-18 anubisath|Skeram's Temple|dg_aqt_altar
 b 68.5,50 skeramm
 c 6 82,30 91,40 97,48
 o 98,50,7,6.5 obsidian|The East Court|dg_aqt_statue
@@ -208,11 +208,11 @@ b 42,47.5 yaujj
 b 40,52 vemm
 c 5 46,49 43,49.5
 c 6 57,38 62,37
-o 67,33,6,5.5 swarmguard|Sarturra's Hall|dg_aqt_ribs
+o 67,33,6,5.5 swarmguard|Sartura's Hall|dg_aqt_ribs
 b 68,33 sarturra
 c 6 68,29 69,22 74,16 84,15 89,20
 o 78,15,5,4 silithid|The Drone Tunnel
-o 93,23,6,5.5 silithid|Fankris's Nest|dg_aqt_eggs
+o 93,23,6,5.5 silithid|Fankriss's Nest|dg_aqt_eggs
 b 94,23 fankris
 c 5 98,21 103,18
 o 108,18,5,5 ooze|The Slime Vat|dg_aqt_slime
@@ -222,7 +222,7 @@ o 86,40,4.5,4.5 scorpid|The Crawlers' Bend
 c 6 84,48 76,52 70,51
 o 80,53,5,4 silithidwasp|The Green Pool
 w 82,54,2.4,2
-o 65,50,6,6 silithidwasp|Huhurans' Hive|dg_aqt_hive
+o 65,50,6,6 silithidwasp|Huhuran's Hive|dg_aqt_hive
 b 64,49 huhurann
 c 6 67,55 72,62 79,67 86,70
 c 6 47,48 53,60 57,66 56,73
@@ -244,12 +244,12 @@ c 6 66,44 74,50
 boss 85,64
 last cthunn
 # (its second floor, the Frostwyrm Lair, stands below the first: down the middle from the hub, in by its east side as there, Kel'Thuzad west of it)
-@naxxramas|Naxxramus|The Lower Necropoliss|crypt|scourge|Naxxramas4|WoW's Naxxramas
+@naxxramas|Naxxramas|The Lower Necropolis|crypt|scourge|Naxxramas4|WoW's Naxxramas
 camp 79,50
 c 6 84,46 89,41 93.5,36
-o 89.5,40.5,4.5,4 spiderlurker|The Arachnid Quarters|dg_nax_cocoons
+o 89.5,40.5,4.5,4 spiderlurker|The Arachnid Quarter|dg_nax_cocoons
 c 5 88.5,39 85,33
-o 84.5,28.5,5.5,5.5 cryptfiend|Anub'Rekkan's Vault|dg_nax_bowl
+o 84.5,28.5,5.5,5.5 cryptfiend|Anub'Rekhan's Vault|dg_nax_bowl
 b 85,27.5 anubrekhan
 c 5 93,36 97,32 98,26
 o 95.5,22.5,6,5.5 naxcult|The Worshippers' Chapel|dg_nax_altar
@@ -258,36 +258,36 @@ c 5 99,25 104,31 107,38 113,43
 o 107,36,4,5 cryptfiend|The Webbed Gallery
 c 7 114,43 114.5,26 114.5,17
 o 114.5,30,4,5 spiderlurker|The Arachnid Ring|dg_nax_grate
-o 115,14,6.5,6 -|Maexna's Nest|dg_nax_web
+o 115,14,6.5,6 -|Maexxna's Nest|dg_nax_web
 b 115,13 maexna
 c 6 74,45 68,40 63,42
-r 67,39.5,4.5,4,45 patchgolem|The Construct Quarters|dg_nax_vats
-o 57,43.5,7,5.5 plaguebrewer|Patchwerck's Hall|dg_nax_pillar
+r 67,39.5,4.5,4,45 patchgolem|The Construct Quarter|dg_nax_vats
+o 57,43.5,7,5.5 plaguebrewer|Patchwerk's Hall|dg_nax_pillar
 o 54.5,49.5,4,3.2 livingmonstrosity|The Operating Floor|dg_nax_slab
 b 57,46 patchwerck
 c 5 59,40 61,36 64.5,31 68,29
-r 71,28.5,4.8,6 fleshgiant|Grobulus's Vat|dg_nax_slime
+r 71,28.5,4.8,6 fleshgiant|Grobbulus's Vat|dg_nax_slime
 b 71,27.5 grobulus
 c 5 68,28 62,28
-o 57.5,28,5.5,5 zombie|Glutt's Grate|dg_nax_pen
+o 57.5,28,5.5,5 zombie|Gluth's Grate|dg_nax_pen
 b 56.5,28 glutt
 c 5 54,25 51,20
 c 7 51,20 57,16 72,16
 o 66,16,5,4 geist|The Construct Ring
-r 46,14.5,7.5,7,-40 -|The Halls of Reanimations|dg_nax_reanimator
+r 46,14.5,7.5,7,-40 -|Halls of Reanimation|dg_nax_reanimator
 b 42.5,18 stalag
 b 49.5,11.5 feugenn
 b 46,13 thadius
 c 6 74,55 68,60 62,62
-r 68,60,4.5,4.5,45 bonyconstruct|The Military Quarters|dg_nax_rack
+r 68,60,4.5,4.5,45 bonyconstruct|The Military Quarter|dg_nax_rack
 r 58,60,4.5,4.5 cavalier|The Training Yard|dg_nax_dummies
 c 5 57,63 54,67
-r 53,68,5,4.5 naxxcaptain|Razuvius's Post
+r 53,68,5,4.5 naxxcaptain|Razuvious's Post
 b 53,69 razuvius
 c 6 56,70 62,73
 o 62,73.5,5,4 unholyaxe|The Hall of Axes|dg_nax_stall
 c 5 64,71 69,66
-r 73,71,5,7 necroknight|Gothikk's Gate|dg_nax_gate
+r 73,71,5,7 necroknight|Gothik's Gate|dg_nax_gate
 b 73,74 gothikk
 c 7 72,76 71,83 57,84 50,81
 o 59,83.5,5,4 naxxknight|The Military Ring|dg_nax_forge
@@ -297,24 +297,24 @@ b 43,90 blaumeuxx
 b 47.5,88 zelliek
 b 45,83 rivendair
 c 6 83,55 87,59
-r 87.3,60.3,3.8,3.8 ooze|The Plague Quarters|dg_nax_lab
+r 87.3,60.3,3.8,3.8 ooze|The Plague Quarter|dg_nax_lab
 c 5 87.5,62 88,68
 r 89.5,73,5,5.5 gargoyle|Noth's Balcony|dg_nax_pots
 b 89.5,74 nothh
 c 5 93,71 96,66 97,61
 o 98,58,4.5,4 bat|The Rotting Garden|dg_nax_growth
 c 5 99,60 101,66
-o 101.5,69,5.5,5 -|Heigann's Dance Floor|dg_nax_geysers
+o 101.5,69,5.5,5 -|Heigan's Dance Floor|dg_nax_geysers
 b 101.5,70 heigann
 c 5 105,68 109,65 108,60 115,57
 o 108,61,3.5,4 grub|The Maggots' Tunnel
 o 114.5,57,4.5,5 ghoul|The Plague Ring
 c 6 116,57 124,57
-o 125,57,6.5,6 -|Lothebb's Chamber|dg_nax_spores
+o 125,57,6.5,6 -|Loatheb's Chamber|dg_nax_spores
 b 126,57 lothebb
 c 5 81,56 81.3,70 81.3,90 88,94 112,93 118,98 113,103
-r 112,92.5,4,3.5 minion|The Upper Necropoliss
-o 103,105,9.5,8 -|Saphiron's Lair|dg_nax_maw
+r 112,92.5,4,3.5 minion|The Upper Necropolis
+o 103,105,9.5,8 -|Sapphiron's Lair|dg_nax_maw
 b 101,105 saphiron
 c 5 95,107 86,110 78,107
 o 69,105,9,8.5 -|Kel'Thuzad's Chamber|dg_nax_throne

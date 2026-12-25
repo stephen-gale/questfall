@@ -11,7 +11,7 @@
 # shins with a knee spike, and huge pointed boat-like feet.
 #
 # One build, written with three atlases (the same meshes):
-#   shredder.glb                the Timbergrinder Shredder: weathered tan metal, rust, red trim (the in-game one)
+#   shredder.glb                the Venture Co. Shredder: weathered tan metal, rust, red trim (the in-game one)
 #   shredder-variant-a texture  pale steel and brick red, as the XT prototypes (for later)
 #   shredder-variant-b texture  dark brown iron with green trim, as the Warsong shredders (for later)
 #

@@ -1,6 +1,6 @@
-// The Blood Pact's towns in the zones, each built of its own people's buildings (Steve 2026-12-25: "Do a review of horde buildings and
+// The Horde's towns in the zones, each built of its own people's buildings (Steve 2026-12-25: "Do a review of horde buildings and
 // settlements. Do a census and use visual references"): the orcs' stone inns and burrows, the tauren's tepees and hide tents, the
-// trolls' thatched halls, the Deathless' slate-roofed houses, the clay halls of Outland and the iron holds of Northrend. The census,
+// trolls' thatched halls, the Forsaken' slate-roofed houses, the clay halls of Outland and the iron holds of Northrend. The census,
 // town by town with the pictures: docs/horde-towns.md. The models: scripts/blender/lm_pact.py, lm_pact2.py and lm_pact3.py (`lm_pt_<id>.glb`); a town's piece is
 // `t_<home|market|wall|gate|watch|flag>_pt<id>`.
 import { PACT_SOLIDS } from './pactSolids';
@@ -33,7 +33,7 @@ const TAUREN = { yard: ['tanrack', 'hidestores', 'spit', 'logpile', 'tanrack', '
 const TROLL = { yard: ['fishrack', 'hidestores', 'spit', 'fishrack', 'logpile', 'tanrack', 'bones', 'spears'], stall: 'trolstall', heart: pt('cauldron', 1.6), flag: 'maskpost' };
 const BRILL = { yard: ['headstones', 'hidestores', 'logpile', 'headstones'], stall: 'cartstall', heart: pt('gibbet', 1.8), flag: 'dbanner' };
 const CLAY = { yard: ['tanrack', 'stores', 'spit', 'bones', 'spears', 'tanrack', 'logpile'], stall: 'stall', heart: FIRE, flag: 'banner' }, IRON = { yard: ['stores', 'spears', 'logpile', 'spit', 'stores', 'spears', 'tanrack'], stall: 'ironstall', heart: FIRE, flag: 'banner', wall: 'ironwall', gate: 'irongate' };
-/** A scouts' camp in the Commonwealth's country, where WoW's Horde has no town: tents and burrows round a fire. */
+/** A scouts' camp in the Alliance's country, where WoW's Horde has no town: tents and burrows round a fire. */
 const camp = (fence = false): Kit => ({ ...ORC, heart: PIT, halls: ['barrack'], homes: ['bivouac', 'burrow', 'bivouac', 'burrow', 'bivouac'], about: [pt('warcart', 1.8), ['mk_weaponstand', 0.5]], ...(fence && { ...STAKES, watch: ['campwatch'] }) });
 
 /** The Horde's own towns in WoW, found by both sides (settlements.ts, SETTLES). */
@@ -49,7 +49,7 @@ export const SHARED_KITS: Record<string, Kit> = {
   tirisfal: { ...BRILL, halls: ['brillhall', 'brillchapel'], homes: ['brillhouse', 'brillhouse', 'brillhouse', 'brillhouse'], about: [['hw_post_lantern', 0.2], pt('dbanner', 0.4)] },
   silverpine: { ...BRILL, heart: ['hw_post_lantern', 0.3], halls: ['brillchapel', 'crypt'], homes: ['crypt', 'ridgetent', 'crypt', 'ridgetent'], about: [pt('dbanner', 0.4), pt('gibbet', 1.8)] },
 };
-/** His own where the Commonwealth has another (maps/pact.ts). */
+/** His own where the Alliance has another (maps/pact.ts). */
 export const PACT_KITS: Record<string, Kit> = {
   hillsbrad: { ...BRILL, halls: ['brillhall', 'brillhouse'], homes: ['brillhouse', 'brillhouse', 'brillhouse', 'ridgetent'], about: [pt('dbanner', 0.4)] },
   plague: { ...BRILL, wall: 'spikebar', gate: 'bargate', heart: pt('cauldron', 1.6), halls: ['ridgetent', 'crypt'], homes: ['ridgetent', 'ridgetent', 'ridgetent', 'ridgetent'], about: [pt('gibbet', 1.8), pt('dbanner', 0.4), pt('vatwagon', 1.8)] },

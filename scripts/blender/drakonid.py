@@ -15,7 +15,7 @@
 #   python scripts/blender/drakonid.py <KayKit Adventurers dir> <out dir> [variant] [caster]
 #                                                       (variant: black, blue; red default)
 #
-# With `caster`, the role variant: the Drakonid Flamecaller (drakonidcaster.glb), the same body and head under a deep
+# With `caster`, the role variant: the Rage Talon Flamescale (drakonidcaster.glb), the same body and head under a deep
 # red hood, a long tabard to the knees, small gold shoulder caps instead of the great pauldrons, an ember set glowing
 # in the chest, and a staff in his right hand, a burning orb held in gold claws at its head (the glows a material of
 # their own, <name>_fire_glow). He keeps back and casts fireballs (Spellcast_Shoot).

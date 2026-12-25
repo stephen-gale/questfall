@@ -1,4 +1,4 @@
-# Builds the Goblin Prospector (mobs/goblin source GLB) in Blender, headless, from KayKit's Barbarian: his rig, body,
+# Builds the Venture Co. Laborer (mobs/goblin source GLB) in Blender, headless, from KayKit's Barbarian: his rig, body,
 # arms and legs, his chest strap, belt and bracers, and every one of the Adventurers' animations, kept; his head, bear
 # hat, cape, axes, shield and mug set aside. Slimmed past the shared S3 body (scripts/blender/body.py) to a goblin's
 # wiry frame, then given what makes a goblin at phone distance (reference brief: mobs/goblin/reference-brief.md on the

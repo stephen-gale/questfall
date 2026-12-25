@@ -1,4 +1,4 @@
-# Builds the Centaur Windseer (models/centaurcaster source GLB), the centaurs' caster, on the Centaur's build: opens
+# Builds the Kolkar Windchaser (models/centaurcaster source GLB), the centaurs' caster, on the Centaur's build: opens
 # centaur.blend (its horse half, rig, clips and atlas, so a rebuild of the Centaur carries over), sets the Barbarian's
 # torso, head, axe and armour aside, and puts KayKit's Rogue from the waist up in their place (same rig, so her meshes
 # go straight onto it). As the Classic stormers and windchasers: pale skin, long pale-gold hair falling in front of her

@@ -53,7 +53,7 @@ elif FORM_ == 'taragamon':
             [m.tg(m.hp(x, 0.03, 0.12), (dx, 0.15, 1), L, 0.085, BONE, flat=0.6, rings=8, bend=V((-dx, 0, 1)), bendk=0.4) for x, dx, L in ((-0.07, 0.42, 1.15), (0.0, 0.0, 1.5))]
         def coat(b, o, m):
             T = ((22, 27, 38), (62, 72, 92), (126, 138, 158)); sk = muscle(b, m, C3(b, T, 4.0), rgb(*T[0]), 0.6); rd = MT(b, (76, 8, 8), (206, 44, 34)); rd = rd * (0.6 + 0.4 * b.occ); cr = MT(b, (140, 96, 66), (250, 226, 196)); hd = facepaint(b, m, sk, rgb(16, 18, 26), rgb(30, 24, 34)); base = np.where((b.pid == 1)[..., None], sk, o); base = np.where((b.pid == 1)[..., None] & (b.ax > abs(bh('hand.l').x) - 0.06), rd * 0.9, base); rp = (b.x < -0.2) & (b.z > m.CH.z - 0.02); rd = np.where(rp, MT(b, (30, 18, 14), (104, 70, 54)), rd); cr = np.where(rp, MT(b, (84, 50, 24), (206, 156, 96)), cr); return over(b, base, (0, sk), (HEAD, hd), (PLATE, rd), (LEGS, rd), (METAL, cr), (BONE, mix(C3(b, ((70, 6, 10), (170, 26, 28), (236, 90, 74))), rgb(250, 210, 180), ss(0.8, 1, b.g) * 0.5)), (NOSE, MT(b, (70, 58, 62), (184, 168, 170))), (GLOW, mix(rgb(120, 6, 8), rgb(255, 70, 50), ss(0.2, 0.8, 0.5 + 0.5 * np.sin(b.noise(9.0, 2, 3) * 30)))))
-        felguard_('Taragamon', boss, coat)
+        felguard_('Taragaman', boss, coat)
 elif FORM_ in ('kazzek', 'azrethok'):
     from outhalls import *
     from outhalls import FORMS as _F, doomguard_, PLATE, WING
@@ -69,14 +69,14 @@ elif FORM_ in ('kazzek', 'azrethok'):
         def coat(b, o, m):
             u = bh('upperarm.l'); bn = C3(b, ((120, 100, 80), (214, 196, 170), (252, 244, 228)), 3.0); dk = C3(b, ((18, 14, 18), (52, 42, 48), (104, 92, 96)), 3.0); pl = np.where((b.ax > 0.24) & (b.z > m.CH.z - 0.1), mix(bn, dk, ss(0.55, 0.66, 0.5 + 0.5 * np.sin(b.noise(3.0, 2, 4) * 34))), dk); web = mix(rgb(48, 12, 16), rgb(124, 34, 32), ss(0.0, 0.9, b.g)) * (0.75 + 0.35 * b.noise(5.0)) * b.occ
             return tawny(b, o, m, pl, MT(b, (112, 74, 32), (246, 206, 130)), web, b.horn(rgb(120, 70, 24), rgb(214, 156, 76), rgb(255, 224, 150)), mix(rgb(200, 60, 10), rgb(255, 200, 80), b.g))
-        doomguard_('Kazzek', straps, lambda b, o, m: over(b, coat(b, o, m), (40, b.horn(rgb(120, 66, 20), rgb(216, 150, 72), rgb(255, 220, 146)))), head=1.05, wrist=(0.5, 0.45, 1.15), web=[(2.1, 0.25, 0.42), (2.3, 0.3, -0.2), (1.75, 0.3, -0.7), (0.95, 0.28, -1.0)], root=(0.02, 0.06, 0.05), gem=False, tall=False)
+        doomguard_('Kazzak', straps, lambda b, o, m: over(b, coat(b, o, m), (40, b.horn(rgb(120, 66, 20), rgb(216, 150, 72), rgb(255, 220, 146)))), head=1.05, wrist=(0.5, 0.45, 1.15), web=[(2.1, 0.25, 0.42), (2.3, 0.3, -0.2), (1.75, 0.3, -0.7), (0.95, 0.28, -1.0)], root=(0.02, 0.06, 0.05), gem=False, tall=False)
     @form
     def azrethok():
         def boss(m):
             hl = m.staff(-0.35, 0.72, 0.034, LEATHER); [ring(m.bits, hl(0, q, 0), hl(0, 1, 0) - hl(0, 0, 0), 0.034, 0.06, 0.022, METAL, 'hand.r', sides=9) for q in (-0.32, 0.3, 0.68)]; m.blade(hl, [(0.02, 0.12, 0.42), (0.02, 0.34, 0.26), (0.02, 0.46, 0.38), (0.02, 0.5, 0.56), (0.02, 0.46, 0.74), (0.02, 0.34, 0.86), (0.02, 0.12, 0.68)], FIN, th=0.035); m.tg(hl(-0.02, 0.55, 0), hl(-1, 0.2, 0) - hl(0, 0, 0), 0.26, 0.07, FIN, 'hand.r', rings=4)
         def coat(b, o, m):
             web = mix(rgb(44, 26, 26), rgb(120, 84, 80), ss(0.0, 0.9, b.g)) * (0.75 + 0.35 * b.noise(5.0)) * b.occ; gd = MT(b, (92, 78, 30), (234, 214, 128)); pl = C3(b, ((18, 16, 20), (52, 48, 56), (108, 102, 112)), 3.0); pl = mix(pl, gd, ss(0.6, 0.8, np.sin(b.noise(3.0, 2, 4) * 40)) * 0.3); return tawny(b, o, m, pl, gd, web, b.horn(rgb(16, 14, 18), rgb(54, 50, 56), rgb(128, 120, 126)), mix(rgb(20, 140, 40), rgb(160, 255, 140), ss(0.2, 0.9, b.up)) * one(b), ((66, 24, 10), (132, 60, 28), (190, 114, 64)))
-        doomguard_('Azrethok', boss, lambda b, o, m: over(b, coat(b, o, m), (40, b.horn(rgb(66, 26, 12), rgb(136, 66, 34), rgb(200, 120, 74)))), head=1.12, wrist=(0.34, 0.45, 1.3), web=[(1.75, 0.25, 0.0), (1.7, 0.3, -0.55), (1.2, 0.3, -1.05), (0.55, 0.28, -1.3)], root=(0.02, 0.06, 0.0), tall=False)
+        doomguard_('Azrethoc', boss, lambda b, o, m: over(b, coat(b, o, m), (40, b.horn(rgb(66, 26, 12), rgb(136, 66, 34), rgb(200, 120, 74)))), head=1.12, wrist=(0.34, 0.45, 1.3), web=[(1.75, 0.25, 0.0), (1.7, 0.3, -0.55), (1.2, 0.3, -1.05), (0.55, 0.28, -1.3)], root=(0.02, 0.06, 0.0), tall=False)
 elif FORM_ == 'thermaplugg':
     from ulduarbots import *
     from ulduarbots import FORMS as _F
@@ -109,7 +109,7 @@ elif FORM_ == 'thalnus':
     _F.clear()
     @form
     def thalnus():
-        m = Man(KK, OUT, 'Thalnus', leg=3.1, sh=0.4, arm=1.4, w=0.3, ak=0.25, lk=0.25, hk=0.3, fk=0.4, toes=0, waist=0.8, wide=1.35, bend={'chest': 5, 'head': -5}, body_ratio=0.1); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+        m = Man(KK, OUT, 'Thalnos', leg=3.1, sh=0.4, arm=1.4, w=0.3, ak=0.25, lk=0.25, hk=0.3, fk=0.4, toes=0, waist=0.8, wide=1.35, bend={'chest': 5, 'head': -5}, body_ratio=0.1); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
         bones(m, ribs=6, k=1.1); fingers(m, 0.18, 0.95); skullhead(m, (0, -0.06, 0.14), 1.05, 0.01); hp = m.hp; m.eyes(0.052, 0.025, (0.02, 0.016, 0.018), 0)
         # what's left of a red hood standing behind the skull, a breast of torn pale cloth, a broad worked belt
         [tg(hp(0.13 * math.sin(a), 0.07 + 0.04 * j, 0.03 + 0.1 * math.cos(a)), (0.8 * math.sin(a), 0.45 + 0.3 * j, 0.15 + 0.9 * math.cos(a)), 0.2 + 0.07 * (i % 2), 0.1, CLOTH, flat=0.3, rings=5, sides=6) for j in (0, 1) for i, a in enumerate(np.linspace(-2.0, 2.0, 9))]; m.ball(hp(0, 0.1, 0.03), (0.17, 0.1, 0.2), CLOTH, 'head', g=0.3); K.lathe(m.bits, HD + V((0, 0.02, -0.2)), V((0, -0.05, 1)), [(0, 0.27), (0.08, 0.22), (0.17, 0.13), (0.17, 0.1)], CLOTH, 'chest', sides=16)
@@ -136,7 +136,7 @@ elif FORM_ == 'archaedus':
     _F.clear()
     @form
     def archaedus():
-        m = Man(KK, OUT, 'Archaedus', **{**MAN, 'sh': 0.4, 'w': 1.16, 'ak': 1.12, 'lk': 1.08, 'leg': 3.2, 'hk': 1.35, 'fk': 1.35, 'toes': 5, 'wide': 1.6}); tg, HP, SP, CH, HD = unpack(m); m.w_ = 1.16; visage(m, 1.14, brow=0.95, jaw=1.15, eye=(0.03, 0.014, 0.014)); hp = m.hp; hoodcap(m, CLOTH); [tg(hp(0.028 * j, -0.13 + 0.01 * abs(j), -0.1), (0.1 * j, -0.35, -1), 0.34 - 0.035 * abs(j), 0.075, HAIR, part=m.hair, rings=7) for j in range(-3, 4)]; [tg(hp(0.012 * s, -0.17, -0.045), (0.7 * s, -0.1, -0.8), 0.14, 0.035, HAIR, rings=4) for s in (1, -1)]; lathe(m, HD + V((0, 0.02, -0.18)), V((0, -0.1, 1)), [(0, 0.32), (0.08, 0.26), (0.18, 0.18), (0.18, 0.14)], CLOTH, 'chest', 18)
+        m = Man(KK, OUT, 'Archaedas', **{**MAN, 'sh': 0.4, 'w': 1.16, 'ak': 1.12, 'lk': 1.08, 'leg': 3.2, 'hk': 1.35, 'fk': 1.35, 'toes': 5, 'wide': 1.6}); tg, HP, SP, CH, HD = unpack(m); m.w_ = 1.16; visage(m, 1.14, brow=0.95, jaw=1.15, eye=(0.03, 0.014, 0.014)); hp = m.hp; hoodcap(m, CLOTH); [tg(hp(0.028 * j, -0.13 + 0.01 * abs(j), -0.1), (0.1 * j, -0.35, -1), 0.34 - 0.035 * abs(j), 0.075, HAIR, part=m.hair, rings=7) for j in range(-3, 4)]; [tg(hp(0.012 * s, -0.17, -0.045), (0.7 * s, -0.1, -0.8), 0.14, 0.035, HAIR, rings=4) for s in (1, -1)]; lathe(m, HD + V((0, 0.02, -0.18)), V((0, -0.1, 1)), [(0, 0.32), (0.08, 0.26), (0.18, 0.18), (0.18, 0.14)], CLOTH, 'chest', 18)
         # the coat: open down the front to the thigh, its edges worked; under it a banded shirt and a cloth at the loins
         m.skirt(HP.z + 0.12, 0.82, 0.41, 0.5, CLOTH, n=34, rows=6, wave=0.03, folds=9, legs=0.5, gap=0.42); [[N.panel(m.bits, [V((x * s, (m.front(x * s, z) or CH).y - 0.035, z)) for z in np.linspace(HD.z - 0.14, HP.z + 0.1, 8)], w, 0.03, p, 'chest') for x, w, p in ((0.2, 0.14, CLOTH), (0.13, 0.05, TRIM))] for s in (1, -1)]; [cord(m, [V((0.17 * s, HP.y - 0.36, HP.z + 0.1)), V((0.2 * s, HP.y - 0.44, HP.z - 0.2)), V((0.22 * s, HP.y - 0.49, 0.84))], 0.034, TRIM, 'hips', n=10, sides=6) for s in (1, -1)]
         for z in (CH.z, CH.z - 0.13, CH.z - 0.26): N.girdle(m.bits, m.btree, z, 0.0, 0.05, 0.022, PL, 'chest' if z > SP.z + 0.14 else 'spine', far=0.5)

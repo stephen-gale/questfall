@@ -1,4 +1,4 @@
-# Builds the Starfallen Apparition (the game's own take on Classic WoW's Highborne apparitions, the hooded ghosts of
+# Builds the Highborne Apparition (the game's own take on Classic WoW's Highborne apparitions, the hooded ghosts of
 # Dire Maul's halls and Darkshore's ruins) in Blender, headless, on KayKit's hooded Rogue's rig and every one of the
 # Adventurers' animations; none of her meshes is kept (Steve, 2026-12-15: "less like a humanoid ghost and more like
 # energy"). The rig is drawn out tall first (the hips lifted, the spine and arms lengthened, baked into the rest pose as

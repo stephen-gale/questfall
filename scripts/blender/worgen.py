@@ -9,8 +9,8 @@
 # with claws. (Reference brief: mobs/worgen/reference-brief.md on the models branch.)
 #
 # Two roles, one script (the same body, so they always match):
-#   worgen        the Grimhowl Ripper: the common worgen, deep blue-slate fur (as the Nightbane's), claws.
-#   worgencaster  the Grimhowl Nightcaller: the shadow-weaver, pale silver-blue fur (as the Moonrage Darksouls'), a
+#   worgen        the Nightbane Worgen: the common worgen, deep blue-slate fur (as the Nightbane's), claws.
+#   worgencaster  the Nightbane Shadow Weaver: the shadow-weaver, pale silver-blue fur (as the Moonrage Darksouls'), a
 #                 tattered violet mantle with a necklace of bones, and orbs of violet shadow in both hands (a glow
 #                 material, worgencaster_glow).
 #
@@ -443,10 +443,10 @@ ao = (0.4 + 0.6 * np.clip(AO, 0, 1))[..., None]
 def rgb(*c): return np.array(c, dtype=np.float32) / 255
 def mix(a, b, t): return a * (1 - t) + b * t
 PAL = {
-    # The Grimhowl Ripper: deep blue-slate fur (the Nightbane's), a paler grey-blue chest and muzzle, a pale crest.
+    # The Nightbane Worgen: deep blue-slate fur (the Nightbane's), a paler grey-blue chest and muzzle, a pale crest.
     'worgen': dict(fur=rgb(52, 62, 104), dark=rgb(22, 26, 50), frost=rgb(96, 112, 168), pale=rgb(118, 130, 170), hair=rgb(200, 206, 226),
                    cloth=rgb(206, 150, 46), cloth_d=rgb(110, 62, 20), eye=rgb(255, 70, 40)),
-    # The Grimhowl Nightcaller: pale silver-blue fur (the Moonrage Darksouls'), a white crest, the violet mantle.
+    # The Nightbane Shadow Weaver: pale silver-blue fur (the Moonrage Darksouls'), a white crest, the violet mantle.
     'worgencaster': dict(fur=rgb(150, 170, 196), dark=rgb(70, 84, 112), frost=rgb(214, 226, 240), pale=rgb(214, 222, 234), hair=rgb(246, 248, 252),
                          cloth=rgb(100, 52, 136), cloth_d=rgb(38, 18, 58), eye=rgb(255, 70, 40)),
     # Variants (material only): a black worgen (the Bloodfang/Shadowfang) and a brown one (the Wolf Master's).

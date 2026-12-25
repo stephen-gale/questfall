@@ -189,24 +189,24 @@ after a picture of WoW's own. The pictures are Blizzard's and aren't kept here: 
 | Savage Roar | orange waves, orange arcs round the Druid till the last blow | Savage Roar TCG.jpg |
 | Berserk | claw marks in every direction, again and again | Berserk Elemental Reforged.png |
 
-## Dread Knight
+## Death Knight
 
 Our own class: no pictures to match.
 
 | Ability | Ours |
 |---|---|
-| Grave Grip | a pale green rope of light from the hand, a whirl where it takes hold, dust where the enemy stood |
-| Rime Strike | an ice-blue cut and frost |
-| Marrow Cleave | a wide bone-white sweep |
-| Blight Strike | a sickly green cut; green drips while it lasts |
-| Grave Chill | a ring of frost and ice crystals |
-| Grim Answer | a pale violet cut |
-| Reaping Blow | a heavy dark red cut |
-| Throttle | a flash; the spell's circle cracks |
-| Grave Hunger | a red cut, red motes drawn back |
-| Defiled Ground | fouled green ground with skulls rising |
-| Bone Ward | a bone-white bubble and rings till broken |
-| Hoarblast | a burst of ice on the target |
-| Runebreaker | an ice-blue cut and a rune ring |
-| Plague Bolt | a green whirl, green drips after |
-| Barrow Legion | stones and shades thrown up round them, bone-white rings |
+| Death Grip | a pale green rope of light from the hand, a whirl where it takes hold, dust where the enemy stood |
+| Frost Strike | an ice-blue cut and frost |
+| Heart Strike | a wide bone-white sweep |
+| Plague Strike | a sickly green cut; green drips while it lasts |
+| Hungering Cold | a ring of frost and ice crystals |
+| Rune Strike | a pale violet cut |
+| Soul Reaper | a heavy dark red cut |
+| Mind Freeze | a flash; the spell's circle cracks |
+| Death Strike | a red cut, red motes drawn back |
+| Death and Decay | fouled green ground with skulls rising |
+| Bone Shield | a bone-white bubble and rings till broken |
+| Howling Blast | a burst of ice on the target |
+| Obliterate | an ice-blue cut and a rune ring |
+| Death Coil | a green whirl, green drips after |
+| Army of the Dead | stones and shades thrown up round them, bone-white rings |

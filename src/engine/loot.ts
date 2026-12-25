@@ -49,7 +49,7 @@ export const CLASSES: ClassId[] = ['knight', 'archer', 'mage', 'rogue', 'priest'
 /** The classes a new character can be: the rest are being built (and the Shaman waits for an orc or troll to be). */
 export const OPEN_CLASSES: ClassId[] = ['knight', 'archer', 'mage', 'rogue', 'priest', 'paladin', 'warlock', 'druid', 'shaman', 'dreadknight'];
 /** The names shown (Steve, 2026-12-15: WoW's Warrior and Hunter); the ids stay knight and archer, so saves carry on. */
-export const CLASS_NAMES: Record<ClassId, string> = { knight: 'Warrior', archer: 'Hunter', mage: 'Mage', rogue: 'Rogue', priest: 'Priest', warlock: 'Warlock', paladin: 'Paladin', shaman: 'Shaman', druid: 'Druid', dreadknight: 'Dread Knight' };
+export const CLASS_NAMES: Record<ClassId, string> = { knight: 'Warrior', archer: 'Hunter', mage: 'Mage', rogue: 'Rogue', priest: 'Priest', warlock: 'Warlock', paladin: 'Paladin', shaman: 'Shaman', druid: 'Druid', dreadknight: 'Death Knight' };
 /** The machinery each class runs on: the Warrior's (melee: the Rogue, Paladin and Druid are his twins move for move) or
  *  the Hunter's (from range: the Mage, Priest, Warlock and Shaman are hers). Every move of a twin class works as its
  *  twin's (TWIN in tuning.ts), with the same numbers. */
@@ -80,7 +80,7 @@ export const CLASS_GEAR: Record<ClassId, { kinds: ItemKind[]; weapons: WeaponTyp
   shaman: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'ranged', 'orb'], weapons: ['staff'] },
   // The Druid: leather, one-handed maces and daggers (Bear Form) and two-handed maces and polearms (Cat Form).
   druid: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'one', 'two'], weapons: ['mace', 'dagger', 'spear'] },
-  // The Dread Knight: plate, a great blade or one in each hand, never a shield.
+  // The Death Knight: plate, a great blade or one in each hand, never a shield.
   dreadknight: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'one', 'two'], weapons: ['sword', 'axe', 'mace', 'spear'] },
 };
 /** The fighting styles a melee class can learn (the Warrior's three; the Rogue no two-handers; the Paladin never dual
@@ -198,7 +198,7 @@ export const MAGE_SUFFIXES: { name: string; stats: Stat[] }[] = [
 export const BRACKETS = ['Recruit\'s', 'Green Iron', 'Scarlet', 'Imperial Plate', 'Deathbone', 'Glorious'];
 /** The Paladin's: the Warrior's, but the last class his own. */
 export const PALADIN_BRACKETS = [...BRACKETS.slice(0, 5), 'Templar'];
-/** And the Dread Knight's his. */
+/** And the Death Knight's his. */
 export const DREADKNIGHT_BRACKETS = [...BRACKETS.slice(0, 5), 'Acherus Knight\'s'];
 /** Leather's, and the Archer's weapons'. */
 export const LEATHER_BRACKETS = ['Scout\'s', 'Blackened Defias', 'Venomshroud', 'Devilsaur', 'Cadaverous', 'Nightshade'];
@@ -370,7 +370,7 @@ export const EPIC = { level: 60, from: 50, budget: [1.5, 2.2, 3.1, 4.2, 5.6, 7.3
 interface SetDef { name: string; pieces: Partial<Record<ItemKind, { name: string; weapon?: WeaponType }>> }
 type Eight = [string, string, string, string, string, string, string, string];
 /** A set: its armour's names (in ARMOUR_KINDS' order) and the rest of it. */
-/** A class WoW has no set of the tier for: the Dread Knight's begin at Tier 7 (Steve 2026-12-25: "don't invent tiers"). */
+/** A class WoW has no set of the tier for: the Death Knight's begin at Tier 7 (Steve 2026-12-25: "don't invent tiers"). */
 const NO_SET: SetDef = { name: '', pieces: {} };
 const suit = (name: string, armour: Eight, rest: SetDef['pieces']): SetDef =>
   ({ name, pieces: { ...Object.fromEntries(ARMOUR_KINDS.map((k, i) => [k, { name: armour[i] }])), ...rest } });
@@ -385,7 +385,7 @@ export const EPIC_SETS: Record<ClassId, SetDef> = {
   warlock: suit('Felheart Raiment', ['Felheart Horns', 'Felheart Shoulder Pads', 'Felheart Robes', 'Felheart Bracers', 'Felheart Gloves', 'Felheart Belt', 'Felheart Pants', 'Felheart Slippers'], { ranged: { name: 'Soulwick, Felheart Staff', weapon: 'staff' }, orb: { name: 'Felheart Orb' } }),
   paladin: suit('Lawbringer Armor', ['Lawbringer Helm', 'Lawbringer Spaulders', 'Lawbringer Chestguard', 'Lawbringer Bracers', 'Lawbringer Gauntlets', 'Lawbringer Belt', 'Lawbringer Legplates', 'Lawbringer Boots'], { one: { name: 'Dawnmaul, Lawbringer Hammer', weapon: 'mace' }, shield: { name: 'Aegis of the Lawbringer' }, two: { name: 'Dawnforge, Lawbringer Greathammer', weapon: 'mace' } }),
   shaman: suit('The Earthfury', ['Earthfury Helmet', 'Earthfury Epaulets', 'Earthfury Vestments', 'Earthfury Bracers', 'Earthfury Gauntlets', 'Earthfury Belt', 'Earthfury Legguards', 'Earthfury Boots'], { ranged: { name: 'Stormroot, Earthfury Staff', weapon: 'staff' }, orb: { name: 'Earthfury Orb' } }),
-  druid: suit('Cenarion Raiment', ['Cenarion Helm', 'Cenarion Spaulders', 'Cenarion Vestments', 'Cenarion Bracers', 'Cenarion Gloves', 'Cenarion Belt', 'Cenarion Leggings', 'Cenarion Boots'], { one: { name: 'Thornclaw, Cenarian Mace', weapon: 'mace' }, two: { name: 'Moonbough, Cenarian Greatmaul', weapon: 'mace' } }),
+  druid: suit('Cenarion Raiment', ['Cenarion Helm', 'Cenarion Spaulders', 'Cenarion Vestments', 'Cenarion Bracers', 'Cenarion Gloves', 'Cenarion Belt', 'Cenarion Leggings', 'Cenarion Boots'], { one: { name: 'Thornclaw, Cenarion Mace', weapon: 'mace' }, two: { name: 'Moonbough, Cenarion Greatmaul', weapon: 'mace' } }),
   dreadknight: NO_SET,
 };
 /** Tier 0: */

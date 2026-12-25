@@ -1,4 +1,4 @@
-# Builds the Leper Gnome Sparkwright (models/sparkwright source GLB), the leper gnomes' engineer and caster, on the
+# Builds the Leprous Technician (models/sparkwright source GLB), the leper gnomes' engineer and caster, on the
 # Scrapper's build: opens gnome.blend (scripts/blender/gnome.py), so a rebuild of the Scrapper carries over. What
 # changes (reference brief: mobs/gnome/reference-brief.md on the models branch, after Classic's Gnomeregan machinesmiths):
 #   - his beard back on (set aside on the Scrapper), wild hair, brows, moustache and beard a fiery orange-red;

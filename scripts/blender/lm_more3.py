@@ -1,4 +1,4 @@
-# More landmarks, so every zone has five: the peaks' dragon egg clutch and Embervein gate, the cove's jetty and buried
+# More landmarks, so every zone has five: the peaks' dragon egg clutch and Dark Iron gate, the cove's jetty and buried
 # treasure, the haunted woods' ruined barn and wraith stones, Moonwood's fel circle and sentinel tower, the plains'
 # raided caravan and centaur barrow, the cave's crystal cluster and kobold candle camp, the graveyard's weeping angel
 # and gravedigger's yard, the swamp's great mangrove and ooze pit, the snowfields' ice spires and gnome drill, the
@@ -94,7 +94,7 @@ def egg_clutch():
     k.export(OUT)
 
 def dwarf_gate():
-    """The Embervein dwarves' gate: a square door cut into a crag of basalt, its lintel and posts dressed stone carved
+    """The Dark Iron dwarves' gate: a square door cut into a crag of basalt, its lintel and posts dressed stone carved
     with glowing runes, iron doors ajar on the dark, a squat stone dwarf with a hammer standing guard each side,
     braziers burning."""
     k = Kit('lm_dwarf_gate', seed=302)

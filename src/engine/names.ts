@@ -1,4 +1,4 @@
-// Place names (Steve, 2026-12-23: "as close as possible to the wow original. A small spelling or word change if needed"):
+// Place names: WoW's own, exactly (Steve, 2026-12-25: "Use the exact names for everything you can"):
 // each zone's and its settlement's come with its map (maps/data.ts, written in scripts/wow-maps). Only your city has a
 // name of its own (town.ts).
 import { mapFor } from './maps/pact';

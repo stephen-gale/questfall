@@ -1,4 +1,4 @@
-# Builds the Embervein Ironguard (models/ironguard source GLB), the Dark Iron-style dwarf warrior, in Blender, headless,
+# Builds the Dark Iron Dwarf (models/ironguard source GLB), the Dark Iron-style dwarf warrior, in Blender, headless,
 # from KayKit's Barbarian: his rig, head (and its beard), body, arms, legs and round shield, and every one of the
 # Adventurers' animations, kept; his bear hat, cape, mug and axes set aside.
 #

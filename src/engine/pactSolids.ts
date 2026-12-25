@@ -1,4 +1,4 @@
-// What's solid of each of the Blood Pact's own buildings (scripts/blender/lm_pact.py, lm_pact2.py), as circles ([x, z toward the door,
+// What's solid of each of the Horde's own buildings (scripts/blender/lm_pact.py, lm_pact2.py), as circles ([x, z toward the door,
 // radius], m), measured from the models by scripts/blender/solid.py.
 export const PACT_SOLIDS: Record<string, [number, number, number][]> = {
   banner: [[0, 0, 0.4]],

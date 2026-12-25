@@ -151,7 +151,7 @@ describe('the hit table', () => {
 });
 
 describe('abilities', () => {
-  it('learned by level, as WoW orders them: Charge 1, Heroic Strike 2, Rend 4, Thunder Clap 6, Cleave 8, Overpower 12, Sunder Armour 14, Pummel 26, Execute 34; the horse at 40', () => {
+  it('learned by level, as WoW orders them: Charge 1, Heroic Strike 2, Rend 4, Thunder Clap 6, Cleave 8, Overpower 12, Sunder Armor 14, Pummel 26, Execute 34; the horse at 40', () => {
     expect(Object.fromEntries([...ABILITY_IDS, 'sunder' as const].map(k => [k, ABILITIES[k].level]))).toEqual({ heroic: 2, charge: 1, cleave: 8, rend: 4, sunder: 14, overpower: 12, thunderclap: 6, execute: 34, pummel: 26 });
     const s = at(ABILITIES.heroic.level - 1, ['goblin', 0, -1.4]); s.player.rage = 100;
     expect(run(s, 5, press('heroic')).events.some(e => e.type === 'ability')).toBe(false);
@@ -165,7 +165,7 @@ describe('abilities', () => {
     expect(mods(u).knows('heroic')).toBe(ABILITIES.heroic.level <= 1);
     expect(mods(u).knows('thunderclap')).toBe(false);
     u.trained = ['thunderclap']; expect(mods(u).knows('thunderclap')).toBe(true);
-    // Passives too (Steve 2026-12-21: "nothing auto acquired"): Sunder Armour, Tame Beast, Searing Totem once bought.
+    // Passives too (Steve 2026-12-21: "nothing auto acquired"): Sunder Armor, Tame Beast, Searing Totem once bought.
     const sv = at(ABILITIES.sunder.level); sv.trained = []; expect(mods(sv).knows('sunder')).toBe(false);
     sv.trained = ['sunder']; expect(mods(sv).knows('sunder')).toBe(true);
     const sh = { ...at(ABILITIES.searing.level), cls: 'shaman' as const, trained: [] as AbilityId[] }; expect(petOut(sh)).toBe(false);
@@ -257,7 +257,7 @@ describe('abilities', () => {
     expect([...first.events, ...r.events].filter(e => e.type === 'hit' && e.kind === 'bleed')).toHaveLength(ABILITIES.rend.ticks);
   });
 
-  it('Sunder Armour (a passive): Heroic Strike makes its target take more from everything for a while', () => {
+  it('Sunder Armor (a passive): Heroic Strike makes its target take more from everything for a while', () => {
     const s = sure(at(ABILITIES.sunder.level, ['brute', 0, -1.6])); s.enemies[0].hp = 99999; s.enemies[0].maxHp = 99999; s.enemies[0].cd = 99; s.player.rage = 50;
     const r = run(s, secs(2.5), press('heroic'));
     expect(r.events.some(e => e.type === 'sunder')).toBe(true);

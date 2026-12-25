@@ -1,4 +1,4 @@
-# The Hollow Barrow, where the Dread Knight learns their talents in the city: a burial mound older than the walls round it,
+# The Hollow Barrow, where the Death Knight learns their talents in the city: a burial mound older than the walls round it,
 # grown over with grass, a door of three great stones open into the dark, cold green lamps either side, kerb stones round
 # its foot, and the swords of those laid there standing in the turf.
 #

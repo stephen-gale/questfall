@@ -4,7 +4,7 @@
 #   bulwark, longwall (Thoradin's), orchold (Hammerfall), zeppelin (Grom'gol), blackrock (its stronghold), seafort
 #   (Tiragarde, Northwatch), ruinkeep (Durnholde), manor (Mistmantle, Cold Hearth), islekeep (Caer Darrow, Fenris),
 #   magetown (Ambermill), monastery (the Scarlets'), moonbridge, elflodge (Stonetalon Peak), cursedtower (Althalaxx),
-#   fallenhero (Ravencrest's Monument), taurencamp (Red Cloud Mesa), hidehut (Kormek's), watchers (Tanaris), taurenwell
+#   fallenhero (Ravencrest Monument), taurencamp (Red Cloud Mesa), hidehut (Kormek's), watchers (Tanaris), taurenwell
 #   (Mulgore's), thornmaw (Razorfen), wailingcave, earthgate (Maraudon), dwarfkings (the Valley of Kings)
 #
 #   python scripts/blender/lm_sights.py <out dir> [names...]
@@ -386,7 +386,7 @@ def cursedtower():
 
 
 def fallenhero():
-    """Ravencrest's Monument: a colossal elven warrior of blue-white stone broken at the thighs, the legs still on their
+    """Ravencrest Monument: a colossal elven warrior of blue-white stone broken at the thighs, the legs still on their
     plinth, the upper half lying before them, helm half in the ground, one arm holding a great glaive up."""
     k = Kit('lm_fallen_hero', seed=1315)
     k.box((6.4, 4.6, 1.2), (-4.4, 2.6, 0), paint=MOON_D, bevel=0.08); k.box((5.8, 4.0, 0.5), (-4.4, 2.6, 1.2), paint=MOON, bevel=0.05)

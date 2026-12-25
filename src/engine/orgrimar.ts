@@ -1,4 +1,4 @@
-// Orgrimar, the Blood Pact's city: Stormwynd's opposite number, built by hand like it (Steve 2026-12-24: "You'll need to
+// Orgrimmar, the Horde's city: Stormwind's opposite number, built by hand like it (Steve 2026-12-24: "You'll need to
 // build orgrimmar like you have the alliance city"), after WoW's own map and pictures (the census: docs/orgrimar.md). A red
 // canyon of six valleys joined by passes: the Valley of Strength inside the south gate (the bank under its Sky Tower, the
 // flight master, the inn, the auction house, the Meeting Stone), the Valley of Spirits to the west of it, the Cleft of Shadow
@@ -26,7 +26,7 @@ const BUILT: Record<string, Built> = {
   t_grove_org: { solid: [[0, 0, 3.6], [3.3, 3.4, 0.9], [-3, 3.6, 0.8]], door: 3.7 }, lm_org_mannoroth: { solid: [[0, 0, 2.1]] },
   t_sanctum_org: { solid: [[-2.2, 0, 3.4], [2.2, 0, 3.4], [-2.2, 4.9, 0.4], [2.2, 4.9, 0.4], [0, 3.6, 0.9]], door: 5 }, t_church_org: { solid: [[-1.6, 0, 3.4], [1.6, 0, 3.4], [-1.9, 4.9, 0.4], [1.9, 4.9, 0.4], [0, 3.6, 0.9]], door: 5 },
   t_den_org: { solid: [[-1.6, 0.2, 1.2], [1.6, 0.2, 1.2], [-1.6, -1.6, 1.2], [1.6, -1.6, 1.2], [0, -0.7, 1.6], [-3, 2.7, 0.35], [3, 2.7, 0.35], [2, 3.1, 0.35], [3.4, 1.4, 0.5], [-3.2, 1.5, 0.6]], door: 2.4 }, t_hall_org: { solid: [[-1.6, 0.2, 1.2], [1.6, 0.2, 1.2], [-1.6, -1.6, 1.2], [1.6, -1.6, 1.2], [0, -0.7, 1.6], [-3, 2.7, 0.35], [3, 2.7, 0.35], [2, 3.1, 0.35], [-2, 3.1, 0.35], [3.6, -0.5, 0.6], [-3.5, 0.9, 0.9]], door: 2.4 },
-  t_barrow_org: { solid: [[0, -0.8, 3.7], [-1.8, 2.3, 1.1], [1.8, 2.3, 1.1], [-3, 0.5, 1.5], [3, 0.5, 1.5], [-2.2, 3.7, 0.3], [2.2, 3.7, 0.3]], door: 3.6 }, // (the Dread Knight's: the same old hill, under another city)
+  t_barrow_org: { solid: [[0, -0.8, 3.7], [-1.8, 2.3, 1.1], [1.8, 2.3, 1.1], [-3, 0.5, 1.5], [3, 0.5, 1.5], [-2.2, 3.7, 0.3], [2.2, 3.7, 0.3]], door: 3.6 }, // (the Death Knight's: the same old hill, under another city)
   lm_org_pool: { solid: [[-2.6, 0, 2.6], [0, 0, 3.2], [2.6, 0, 2.6]] }, lm_org_chasm: { solid: [[-1, 0, 2.2], [1, 0, 2.2]] }, lm_org_watch: { solid: [[0, 0, 2]] },
   lm_org_gate: { solid: [] }, lm_org_tusks: { solid: [[-3.2, 0, 0.7], [3.2, 0, 0.7]] }, lm_org_lantern: { solid: [[0, 0, 0.5]] }, lm_org_coldfire: { solid: [[0, 0, 0.4]] }, lm_org_bonfire: { solid: [[0, 0, 1.4]] },
   lm_org_banner: { solid: [[0, 0, 0.4]] }, lm_org_sign: { solid: [[-0.7, 0, 0.35], [0.7, 0, 0.35]] }, lm_org_spikes: { solid: [[-1, 0, 0.5], [0, 0, 0.5], [1, 0, 0.5]] }, lm_org_ring: { solid: [[-4, 0, 0.7], [4, 0, 0.7], [-3.6, -2.4, 0.7], [3.6, -2.4, 0.7], [-3.6, 2.4, 0.7], [3.6, 2.4, 0.7]] },
@@ -88,7 +88,7 @@ const FOLK: Folk[] = [
 /** How far a point (about the middle) is outside the open ground: under 0 on it. */
 export const outOf = (x: number, z: number): number => outside(PLAN.open, x, z);
 
-/** Orgrimar, laid out about `mid`. */
+/** Orgrimmar, laid out about `mid`. */
 export function layOrgrimar(mid: Vec, name: string): Town {
   const t = layOpen({
     ...PLAN, rim: 'lm_org_cliff_', spots: SPOTS, bits: BITS, streets: STREETS, folk: FOLK, start: [0, 27], board: [7.4, 21.4], gate: [0, 38], shut: 33, // (the gate's pass shut short of the gate)

@@ -49,7 +49,7 @@ describe('reputations', () => {
   });
 
   it('stand by WoW\'s own steps, and never go past Exalted', () => {
-    expect([0, 2999, 3000, 8999, 9000, 21000, 41999, 42000, 1e6].map(n => STANDINGS[standingAt(n)])).toEqual(['Neutral', 'Neutral', 'Friendly', 'Friendly', 'Honoured', 'Revered', 'Revered', 'Exalted', 'Exalted']);
+    expect([0, 2999, 3000, 8999, 9000, 21000, 41999, 42000, 1e6].map(n => STANDINGS[standingAt(n)])).toEqual(['Neutral', 'Neutral', 'Friendly', 'Friendly', 'Honored', 'Revered', 'Revered', 'Exalted', 'Exalted']);
     expect(within(4250)).toEqual({ got: 1250, of: 6000 }); expect(within(REP_MAX)).toEqual({ got: 1, of: 1 });
     const r = {}; expect(earn(r, 'hodir', 10000)).toEqual([1, 2]); expect(earn(r, 'hodir', 1e6)).toEqual([3, 4]); expect(r).toEqual({ reps: { hodir: REP_MAX } });
     expect(repsFrom({ hodir: 5, nobody: 9, kirintor: NaN } as never)).toEqual({ hodir: 5 });
@@ -84,7 +84,7 @@ describe('reputations', () => {
     expect(zone(old.worldSeed).kind).toBe('stratholmedead');
   });
 
-  it('are named as a sentence would', () => { expect((['shatteredsun', 'kingsreach', 'argentdawn'] as const).map(inWords)).toEqual(['the Shattered Sun', 'Stormwynd', 'the Order of the Argent Dawn']); });
+  it('are named as a sentence would', () => { expect((['shatteredsun', 'kingsreach', 'argentdawn'] as const).map(inWords)).toEqual(['the Shattered Sun Offensive', 'Stormwind', 'the Argent Dawn']); });
 
   it('switched off, nothing is earned, told or given, and the game\'s other rolls come out the same', () => {
     REPUTATION.on = false;

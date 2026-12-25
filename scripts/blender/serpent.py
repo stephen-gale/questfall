@@ -4,11 +4,11 @@
 # is a chibi with four bones in its body, an IK pole, no death clip and a head too big to reshape.
 #
 # Two forms, the old world's commonest (reference brief: mobs/serpent/reference-brief.md on the models branch):
-#   serpent  the Bogscale Serpent, the rearing hooded serpent of Wailing Caverns and Zul'Gurub (the Deviate Viper's
+#   serpent  the Emperor Cobra, the rearing hooded serpent of Wailing Caverns and Zul'Gurub (the Deviate Viper's
 #            look): the body rises in an S from a tail curled on the ground into a huge oval hood, ribbed pale down
 #            its front, dark on its back, edged all round with a flame-coloured frill of fins and dark spines; a
 #            small lizard-like head on top with a crest of spikes, the jaws open on fangs and a forked tongue.
-#   adder    the Bogscale Adder, a big ground snake (the pythons, moccasins and king snakes): long and thick, lying in
+#   adder    the Deviate Adder, a big ground snake (the pythons, moccasins and king snakes): long and thick, lying in
 #            S-curves with the front third raised to strike, a broad viper's head, banded red, cream and black.
 # The face is part of the body (the body's tube runs on through the skull to the snout, so the head is coloured and
 # shaded with the body, never stuck on); the jaw hinges under it.

@@ -1,4 +1,4 @@
-# Builds Hogger (mobs/hogger source GLB), Elwin Forest's elite gnoll and its rift guardian, on top of the Gnoll: it opens
+# Builds Hogger (mobs/hogger source GLB), Elwynn Forest's elite gnoll and its rift guardian, on top of the Gnoll: it opens
 # the gnoll.blend that scripts/blender/gnoll.py writes (so any change to the gnoll carries over) and dresses him as
 # Classic's Hogger is (reference brief: mobs/hogger/reference-brief.md on the models branch): paler, heavily spotted
 # fur under a tall navy mohawk, a spiked brow band, a black hide vest slung over his left shoulder with an orange lining,
