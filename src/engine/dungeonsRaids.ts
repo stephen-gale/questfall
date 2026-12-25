@@ -92,7 +92,7 @@ export const RAID_DRESS: Partial<Record<ZoneId, Dress>> = {
       [['The Plague Quarters', "Noth's Balcony", 'The Plague Ring'], { set: [['slime', 4, 4, 1, 1, 'any']], walls: 'acb', by: [['bench', 0.12], ['shroom', 0.08]] }],
       [['The Rotting Garden', "The Maggots' Tunnel", "Lothebb's Chamber", "Heigann's Dance Floor"], { set: [['slime', 5, 5, 1, 1, 'any']], walls: 'ca', by: [['shroom', 0.22], ['bones', 0.06]] }],
       [["Saphiron's Lair", 'The Upper Necropoliss'], { set: [['frost', 4, 4, 1, 1, 'any']], walls: 'aba', by: [['ice', 0.24], ['bones', 0.06]] }],
-      [["Kel'Thuzar's Chamber"], { second: 'strip', walls: 'bab', by: [['ice', 0.08], ['bones', 0.08]] }],
+      [["Kel'Thuzad's Chamber"], { second: 'strip', walls: 'bab', by: [['ice', 0.08], ['bones', 0.08]] }],
     ],
   },
 };

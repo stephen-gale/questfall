@@ -317,6 +317,6 @@ r 112,92.5,4,3.5 minion|The Upper Necropoliss
 o 103,105,9.5,8 -|Saphiron's Lair|dg_nax_maw
 b 101,105 saphiron
 c 5 95,107 86,110 78,107
-o 69,105,9,8.5 -|Kel'Thuzar's Chamber|dg_nax_throne
+o 69,105,9,8.5 -|Kel'Thuzad's Chamber|dg_nax_throne
 boss 68,105
 last kelthuzadd

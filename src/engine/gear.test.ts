@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { zoneQuests, objectives, setStyle } from './sim';
 import { mobScale } from './talents';
-import { BRACKETS_OF, CLASSES, LOOT, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, usable, type Item } from './loot';
+import { BRACKETS_OF, CLASSES, LOOT, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, setTier, upgradeItem, usable, type Item } from './loot';
 import { zone, zoneSeed } from './world';
 import { riftSpot } from './rifts';
 import type { Input } from './types';
@@ -232,5 +232,12 @@ describe('loot on the ground', () => {
       const p = run(r.s, secs(ARPG.lie));
       expect(got(p)).toBe(gap === 1); expect(p.s.loot).toHaveLength(gap === 1 ? 0 : 1);
     }
+  });
+  it('renames what was saved under an older name, and keeps it its set\'s', () => {
+    const was = (name: string, kind: Item['kind'], rarity?: Item['rarity']) => upgradeItem({ id: 1, kind, name, level: 60, rarity, suffixes: [], stats: { str: 5 } })!;
+    expect(was('Iron Vow Pauldrons of the Bear', 'shoulders').name).toBe('Glorious Pauldrons of the Bear');
+    expect(was("Stormcaller's Coif of the Owl", 'head').name).toBe('Triumphant Coif of the Owl');
+    const old = was('Cenarian Helm', 'head', 'epic'); expect(old.name).toBe('Cenarion Helm'); expect(setTier(old)).toBe(2);
+    expect(was("Turalyan's Helm of Triumph", 'head', 'epic').name).toBe("Turalyon's Helm of Triumph");
   });
 });

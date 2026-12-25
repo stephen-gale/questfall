@@ -1,11 +1,12 @@
 // Gear, for the three classes: the Knight wears plate, the Archer leather, the Mage cloth (each can find the others',
 // but can't wear it).
 // A new class of gear every five levels (plate: Recruit's, Iron, Steel, Knight's, Reinforced, Champion's; leather:
-// Scout's, Redmask, Serpentcoil, Tyranthide, Ossuary, then each class's own), each with its own look: eight armour pieces and the weapons. An item's class gives its base (armour for
+// Scout's, Blackened Defias, Venomshroud, Devilsaur, Cadaverous, then each class's own), each with its own look: eight armour pieces and the weapons. An item's class gives its base (armour for
 // armour and shields, a damage rating for weapons); its suffix ("of the Bear") gives attributes (Strength, Stamina,
 // Agility, Spirit). Greens (uncommon) have one suffix; blues (rare) two different ones and a name of their own. One
 // suffix pool for everything.
 import { FAR_SETS, type FarSet } from './farSets';
+import { nowNamed } from './renames';
 import { rand } from './rng';
 import { MAX_LEVEL, MONEY, ROGUE_DUAL_LEVEL, STYLE_LEVEL, pace } from './tuning';
 import type { Effects } from './talents';
@@ -194,24 +195,24 @@ export const MAGE_SUFFIXES: { name: string; stats: Stat[] }[] = [
 ];
 
 // ── Gear classes (every five levels) ──────────────────────────────────────────────────────────────────────────────
-export const BRACKETS = ['Recruit\'s', 'Greenforged', 'Crimson Vigil', 'Highguard', 'Gravebone', 'Iron Vow'];
-/** The Paladin's: the Warrior's, but the last class his own (Sunforged, after WoW's Lightforge, as Iron Vow is after Valor). */
-export const PALADIN_BRACKETS = [...BRACKETS.slice(0, 5), 'Sunforged'];
+export const BRACKETS = ['Recruit\'s', 'Green Iron', 'Scarlet', 'Imperial Plate', 'Deathbone', 'Glorious'];
+/** The Paladin's: the Warrior's, but the last class his own. */
+export const PALADIN_BRACKETS = [...BRACKETS.slice(0, 5), 'Templar'];
 /** And the Dread Knight's his. */
-export const DREADKNIGHT_BRACKETS = [...BRACKETS.slice(0, 5), 'Barrowplate'];
+export const DREADKNIGHT_BRACKETS = [...BRACKETS.slice(0, 5), 'Acherus Knight\'s'];
 /** Leather's, and the Archer's weapons'. */
-export const LEATHER_BRACKETS = ['Scout\'s', 'Redmask', 'Serpentcoil', 'Tyranthide', 'Ossuary', 'Nightstitch'];
+export const LEATHER_BRACKETS = ['Scout\'s', 'Blackened Defias', 'Venomshroud', 'Devilsaur', 'Cadaverous', 'Nightshade'];
 /** The Hunter's and the Druid's leather: the shared sets, then each one's own Tier 0 at 26-30. */
-export const HUNTER_BRACKETS = [...LEATHER_BRACKETS.slice(0, 5), 'Wildtracker'];
-export const DRUID_BRACKETS = [...LEATHER_BRACKETS.slice(0, 5), 'Feathermantle'];
+export const HUNTER_BRACKETS = [...LEATHER_BRACKETS.slice(0, 5), 'Tracker\'s'];
+export const DRUID_BRACKETS = [...LEATHER_BRACKETS.slice(0, 5), 'Grand'];
 /** Cloth's, and the Mage's weapons' (after WoW's best-remembered cloth sets; docs/mechanics.md). */
-export const CLOTH_BRACKETS = ['Linen', 'Skysilk', 'Duskweave', 'Umbral', 'Boneshroud', 'Spellwarden\'s'];
+export const CLOTH_BRACKETS = ['Linen', 'Azure Silk', 'Black Mageweave', 'Shadoweave', 'Necropile', 'Elegant'];
 /** The Priest's and the Warlock's cloth: the shared sets, then each one's own Tier 0 at 26-30. */
-export const PRIEST_BRACKETS = [...CLOTH_BRACKETS.slice(0, 5), 'Faithful'];
-export const WARLOCK_BRACKETS = [...CLOTH_BRACKETS.slice(0, 5), 'Nightwhisper'];
+export const PRIEST_BRACKETS = [...CLOTH_BRACKETS.slice(0, 5), 'Celestial'];
+export const WARLOCK_BRACKETS = [...CLOTH_BRACKETS.slice(0, 5), 'Bonecaster\'s'];
 /** Mail's (the Shaman's). */
-export const MAIL_BRACKETS = ['Ringmail', 'Chainmail', 'Scalemail', 'Banded', 'Wyrmscale', 'Stormcaller\'s'];
-/** Which class an item level belongs to: 1–10 Recruit's, 11–20 Greenforged … 51–60 Iron Vow. */
+export const MAIL_BRACKETS = ['Light Mail', 'Chainmail', 'Scalemail', 'Banded', 'Green Dragonscale', 'Triumphant'];
+/** Which class an item level belongs to: 1–10 Recruit's, 11–20 Green Iron … 51–60 Glorious. */
 export const bracketOf = (level: number) => Math.max(0, Math.min(BRACKETS.length - 1, Math.floor((level - 1) / 10)));
 /** Base names. */
 type ArmourKind = Exclude<ItemKind, 'one' | 'two' | 'ranged' | 'quiver' | 'orb' | 'junk'>;
@@ -219,6 +220,39 @@ const NOUNS: Record<ArmourKind, string> = { head: 'Helm', shoulders: 'Pauldrons'
 const LEATHER_NOUNS: Record<ArmourKind, string> = { head: 'Hood', shoulders: 'Shoulderpads', chest: 'Jerkin', wrists: 'Bracers', hands: 'Gloves', waist: 'Belt', legs: 'Breeches', feet: 'Boots', shield: 'Shield' };
 const CLOTH_NOUNS: Record<ArmourKind, string> = { head: 'Cowl', shoulders: 'Mantle', chest: 'Robe', wrists: 'Cuffs', hands: 'Gloves', waist: 'Sash', legs: 'Leggings', feet: 'Slippers', shield: 'Shield' };
 const MAIL_NOUNS: Record<ArmourKind, string> = { head: 'Coif', shoulders: 'Spaulders', chest: 'Hauberk', wrists: 'Bracers', hands: 'Gauntlets', waist: 'Girdle', legs: 'Leggings', feet: 'Greaves', shield: 'Shield' };
+/** What WoW calls each piece, where it has one of that name (Steve 2026-12-25: "Use the exact names for everything you can"); the rest take the words above. */
+const PIECE_NAMES: Record<string, Partial<Record<ArmourKind, string>>> = {
+  'Recruit\'s': { chest: 'Tunic', legs: 'Pants', feet: 'Boots', shield: 'Shield' },
+  'Green Iron': { head: 'Helm', shoulders: 'Shoulders', chest: 'Hauberk', wrists: 'Bracers', hands: 'Gauntlets', legs: 'Leggings', feet: 'Boots' },
+  Scarlet: { chest: 'Chestpiece', wrists: 'Wristguards', hands: 'Gauntlets', waist: 'Belt', legs: 'Leggings', feet: 'Boots' },
+  'Imperial Plate': { head: 'Helm', shoulders: 'Shoulders', chest: 'Chest', wrists: 'Bracers', waist: 'Belt', legs: 'Leggings', feet: 'Boots' },
+  Deathbone: { chest: 'Chestplate', hands: 'Gauntlets', waist: 'Girdle', legs: 'Legguards', feet: 'Sabatons' },
+  Glorious: { head: 'Headdress', shoulders: 'Shoulder Pads', chest: 'Breastplate', wrists: 'Bindings', hands: 'Gauntlets', waist: 'Belt', legs: 'Legplates', feet: 'Sabatons', shield: 'Shield' },
+  Templar: { head: 'Crown', shoulders: 'Pauldrons', chest: 'Chestplate', wrists: 'Bracers', hands: 'Gauntlets', waist: 'Girdle', legs: 'Legplates', feet: 'Boots', shield: 'Shield' },
+  'Acherus Knight\'s': { head: 'Hood', shoulders: 'Pauldrons', chest: 'Tunic', wrists: 'Wristguard', hands: 'Gauntlets', waist: 'Girdle', legs: 'Legplates', feet: 'Greaves' },
+  'Scout\'s': { head: 'Hood', legs: 'Pants', feet: 'Boots' },
+  'Blackened Defias': { chest: 'Armor', hands: 'Gloves', waist: 'Belt', legs: 'Leggings', feet: 'Boots' },
+  Venomshroud: { head: 'Mask', shoulders: 'Mantle', chest: 'Vest', wrists: 'Armguards', hands: 'Mitts', waist: 'Belt', legs: 'Leggings', feet: 'Boots' },
+  Devilsaur: { hands: 'Gauntlets', legs: 'Leggings' },
+  Cadaverous: { chest: 'Armor', hands: 'Gloves', waist: 'Belt', legs: 'Leggings', feet: 'Walkers' },
+  Nightshade: { head: 'Helmet', shoulders: 'Spaulders', chest: 'Tunic', wrists: 'Armguards', hands: 'Gloves', waist: 'Girdle', legs: 'Leggings', feet: 'Boots' },
+  'Tracker\'s': { head: 'Headband', shoulders: 'Shoulderpads', chest: 'Tunic', wrists: 'Wristguards', hands: 'Gloves', waist: 'Belt', legs: 'Leggings', feet: 'Boots' },
+  Grand: { head: 'Crown', shoulders: 'Shoulders', chest: 'Breastplate', wrists: 'Armguards', hands: 'Gauntlets', waist: 'Belt', legs: 'Legguards', feet: 'Boots' },
+  Linen: { waist: 'Belt', feet: 'Boots' },
+  'Azure Silk': { head: 'Hood', chest: 'Vest', hands: 'Gloves', waist: 'Belt', legs: 'Pants' },
+  'Black Mageweave': { head: 'Headband', shoulders: 'Shoulders', chest: 'Robe', hands: 'Gloves', legs: 'Leggings', feet: 'Boots' },
+  Shadoweave: { head: 'Mask', shoulders: 'Shoulders', chest: 'Robe', hands: 'Gloves', waist: 'Belt', legs: 'Pants', feet: 'Boots' },
+  Necropile: { shoulders: 'Mantle', chest: 'Robe', wrists: 'Cuffs', legs: 'Leggings', feet: 'Boots' },
+  Elegant: { head: 'Circlet', shoulders: 'Mantle', chest: 'Tunic', wrists: 'Bracers', hands: 'Gloves', waist: 'Belt', legs: 'Leggings', feet: 'Boots' },
+  Celestial: { head: 'Crown', shoulders: 'Pauldrons', chest: 'Tunic', wrists: 'Bindings', hands: 'Handwraps', waist: 'Belt', legs: 'Kilt', feet: 'Slippers' },
+  'Bonecaster\'s': { head: 'Crown', shoulders: 'Spaulders', chest: 'Vest', wrists: 'Bindings', hands: 'Gloves', waist: 'Belt', legs: 'Sarong', feet: 'Boots' },
+  'Light Mail': { chest: 'Armor', wrists: 'Bracers', hands: 'Gloves', waist: 'Belt', legs: 'Leggings', feet: 'Boots' },
+  Chainmail: { chest: 'Armor', wrists: 'Bracers', hands: 'Gloves', waist: 'Belt', legs: 'Pants', feet: 'Boots' },
+  Scalemail: { chest: 'Vest', wrists: 'Bracers', hands: 'Gloves', waist: 'Belt', legs: 'Pants', feet: 'Boots' },
+  Banded: { head: 'Helm', shoulders: 'Pauldrons', chest: 'Armor', wrists: 'Bracers', hands: 'Gauntlets', waist: 'Girdle', legs: 'Leggings', feet: 'Boots', shield: 'Shield' },
+  'Green Dragonscale': { chest: 'Breastplate', hands: 'Gauntlets', legs: 'Leggings' },
+  Triumphant: { head: 'Skullcap', shoulders: 'Shoulder Pads', chest: 'Chestpiece', wrists: 'Bracers', hands: 'Gauntlets', waist: 'Girdle', legs: 'Legplates', feet: 'Sabatons', shield: 'Shield' },
+};
 const ONE_NOUNS: Partial<Record<WeaponType, string>> = { sword: 'Sword', axe: 'Axe', mace: 'Mace', spear: 'Spear', dagger: 'Dagger', bow: 'Bow', crossbow: 'Crossbow', staff: 'Staff', wand: 'Wand' };
 const TWO_NOUNS: Partial<Record<WeaponType, string>> = { sword: 'Greatsword', axe: 'Greataxe', mace: 'Maul', spear: 'Spear' };
 /** Whose an item is, by what it's made of: the Archer's (leather, bows, crossbows, quivers), the Mage's (cloth,
@@ -228,16 +262,18 @@ export const ownerOf = (kind: ItemKind, weapon?: WeaponType, material?: ArmourTy
     : material === 'cloth' || weapon === 'staff' || weapon === 'wand' || kind === 'orb' ? 'mage' : 'knight';
 /** Each class's gear's classes (the words before the piece). */
 export const BRACKETS_OF: Record<ClassId, string[]> = { knight: BRACKETS, archer: HUNTER_BRACKETS, mage: CLOTH_BRACKETS, rogue: LEATHER_BRACKETS, priest: PRIEST_BRACKETS, warlock: WARLOCK_BRACKETS, paladin: PALADIN_BRACKETS, shaman: MAIL_BRACKETS, druid: DRUID_BRACKETS, dreadknight: DREADKNIGHT_BRACKETS };
-/** Whose bracket names a piece takes: its owner's, but a Paladin's plate is his own (Sunforged), and a Rogue's or a
- *  Druid's leather theirs (Nightstitch, Feathermantle) where the Hunter's is Wildtracker, and a Priest's or a Warlock's
- *  cloth theirs (Faithful, Nightwhisper) where the Mage's is Spellwarden's. */
+/** Whose bracket names a piece takes: its owner's, but a Paladin's plate is his own (Templar), and a Rogue's or a
+ *  Druid's leather theirs (Nightshade, Grand) where the Hunter's is Tracker's, and a Priest's or a Warlock's
+ *  cloth theirs (Celestial, Bonecaster's) where the Mage's is Elegant. */
 const namer = (owner: ClassId, cls?: ClassId): ClassId =>
   owner === 'knight' && (cls === 'paladin' || cls === 'dreadknight') ? cls : owner === 'archer' && (cls === 'rogue' || cls === 'druid') ? cls
     : owner === 'mage' && (cls === 'priest' || cls === 'warlock') ? cls : owner;
 /** A piece's plain name: its class (bracket), then the piece. `cls`, who it drops for: the Paladin's plate and weapons
- *  take his own last class's name (Sunforged) where the Warrior's are Iron Vow; likewise leather (namer). */
-export const baseName = (kind: ItemKind, level: number, weapon?: WeaponType, material?: ArmourType, cls?: ClassId) =>
-  `${BRACKETS_OF[namer(ownerOf(kind, weapon, material), cls)][bracketOf(level)]} ${kind === 'quiver' ? 'Quiver' : kind === 'orb' ? 'Orb' : kind === 'one' || kind === 'ranged' ? ONE_NOUNS[weapon!] : kind === 'two' ? TWO_NOUNS[weapon!] : (material === 'leather' ? LEATHER_NOUNS : material === 'cloth' ? CLOTH_NOUNS : material === 'mail' ? MAIL_NOUNS : NOUNS)[kind as ArmourKind]}`;
+ *  take his own last class's name (Templar) where the Warrior's are Glorious; likewise leather (namer). */
+export const baseName = (kind: ItemKind, level: number, weapon?: WeaponType, material?: ArmourType, cls?: ClassId) => {
+  const family = BRACKETS_OF[namer(ownerOf(kind, weapon, material), cls)][bracketOf(level)];
+  return `${family} ${PIECE_NAMES[family]?.[kind as ArmourKind] ?? (kind === 'quiver' ? 'Quiver' : kind === 'orb' ? 'Orb' : kind === 'one' || kind === 'ranged' ? ONE_NOUNS[weapon!] : kind === 'two' ? TWO_NOUNS[weapon!] : (material === 'leather' ? LEATHER_NOUNS : material === 'cloth' ? CLOTH_NOUNS : material === 'mail' ? MAIL_NOUNS : NOUNS)[kind as ArmourKind])}`;
+};
 
 /** A blue's name: its own, from the class's word and a word for the piece ("Gravewatch Helm", "Bonesplitter"). */
 const ROOTS = [
@@ -342,25 +378,25 @@ const suit = (name: string, armour: Eight, rest: SetDef['pieces']): SetDef =>
  *  WoW's sets have none of, by their set's. Tier 1: */
 export const EPIC_SETS: Record<ClassId, SetDef> = {
   knight: suit('Battlegear of Might', ['Helm of Might', 'Pauldrons of Might', 'Breastplate of Might', 'Bracers of Might', 'Gauntlets of Might', 'Belt of Might', 'Legplates of Might', 'Sabatons of Might'], { one: { name: 'Kingsbane, Blade of Might', weapon: 'sword' }, shield: { name: 'Bulwark of Might' }, two: { name: 'Ashfall, Warhammer of Might', weapon: 'mace' } }),
-  archer: suit('Giantstalker Armour', ["Giantstalker's Helmet", "Giantstalker's Epaulets", "Giantstalker's Breastplate", "Giantstalker's Bracers", "Giantstalker's Gloves", "Giantstalker's Belt", "Giantstalker's Leggings", "Giantstalker's Boots"], { ranged: { name: "Thunderstring, Giantstalker's Bow", weapon: 'bow' }, quiver: { name: "Giantstalker's Quiver" } }),
+  archer: suit('Giantstalker Armor', ["Giantstalker's Helmet", "Giantstalker's Epaulets", "Giantstalker's Breastplate", "Giantstalker's Bracers", "Giantstalker's Gloves", "Giantstalker's Belt", "Giantstalker's Leggings", "Giantstalker's Boots"], { ranged: { name: "Thunderstring, Giantstalker's Bow", weapon: 'bow' }, quiver: { name: "Giantstalker's Quiver" } }),
   mage: suit('Arcanist Regalia', ['Arcanist Crown', 'Arcanist Mantle', 'Arcanist Robes', 'Arcanist Bindings', 'Arcanist Gloves', 'Arcanist Belt', 'Arcanist Leggings', 'Arcanist Boots'], { ranged: { name: 'Astralis, Arcanist Staff', weapon: 'staff' }, orb: { name: 'Arcanist Orb' } }),
-  rogue: suit('Nightslayer Armour', ['Nightslayer Cover', 'Nightslayer Shoulder Pads', 'Nightslayer Chestpiece', 'Nightslayer Bracelets', 'Nightslayer Gloves', 'Nightslayer Belt', 'Nightslayer Pants', 'Nightslayer Boots'], { one: { name: 'Nightsting, Nightslayer Dagger', weapon: 'dagger' } }),
+  rogue: suit('Nightslayer Armor', ['Nightslayer Cover', 'Nightslayer Shoulder Pads', 'Nightslayer Chestpiece', 'Nightslayer Bracelets', 'Nightslayer Gloves', 'Nightslayer Belt', 'Nightslayer Pants', 'Nightslayer Boots'], { one: { name: 'Nightsting, Nightslayer Dagger', weapon: 'dagger' } }),
   priest: suit('Vestments of Prophecy', ['Circlet of Prophecy', 'Mantle of Prophecy', 'Robes of Prophecy', 'Vambraces of Prophecy', 'Gloves of Prophecy', 'Girdle of Prophecy', 'Pants of Prophecy', 'Boots of Prophecy'], { ranged: { name: 'Lightbinder, Staff of Prophecy', weapon: 'staff' }, orb: { name: 'Orb of Prophecy' } }),
   warlock: suit('Felheart Raiment', ['Felheart Horns', 'Felheart Shoulder Pads', 'Felheart Robes', 'Felheart Bracers', 'Felheart Gloves', 'Felheart Belt', 'Felheart Pants', 'Felheart Slippers'], { ranged: { name: 'Soulwick, Felheart Staff', weapon: 'staff' }, orb: { name: 'Felheart Orb' } }),
-  paladin: suit('Lawbringer Armour', ['Lawbringer Helm', 'Lawbringer Spaulders', 'Lawbringer Chestguard', 'Lawbringer Bracers', 'Lawbringer Gauntlets', 'Lawbringer Belt', 'Lawbringer Legplates', 'Lawbringer Boots'], { one: { name: 'Dawnmaul, Lawbringer Hammer', weapon: 'mace' }, shield: { name: 'Aegis of the Lawbringer' }, two: { name: 'Dawnforge, Lawbringer Greathammer', weapon: 'mace' } }),
+  paladin: suit('Lawbringer Armor', ['Lawbringer Helm', 'Lawbringer Spaulders', 'Lawbringer Chestguard', 'Lawbringer Bracers', 'Lawbringer Gauntlets', 'Lawbringer Belt', 'Lawbringer Legplates', 'Lawbringer Boots'], { one: { name: 'Dawnmaul, Lawbringer Hammer', weapon: 'mace' }, shield: { name: 'Aegis of the Lawbringer' }, two: { name: 'Dawnforge, Lawbringer Greathammer', weapon: 'mace' } }),
   shaman: suit('The Earthfury', ['Earthfury Helmet', 'Earthfury Epaulets', 'Earthfury Vestments', 'Earthfury Bracers', 'Earthfury Gauntlets', 'Earthfury Belt', 'Earthfury Legguards', 'Earthfury Boots'], { ranged: { name: 'Stormroot, Earthfury Staff', weapon: 'staff' }, orb: { name: 'Earthfury Orb' } }),
-  druid: suit('Cenarian Raiment', ['Cenarian Helm', 'Cenarian Spaulders', 'Cenarian Vestments', 'Cenarian Bracers', 'Cenarian Gloves', 'Cenarian Belt', 'Cenarian Leggings', 'Cenarian Boots'], { one: { name: 'Thornclaw, Cenarian Mace', weapon: 'mace' }, two: { name: 'Moonbough, Cenarian Greatmaul', weapon: 'mace' } }),
+  druid: suit('Cenarion Raiment', ['Cenarion Helm', 'Cenarion Spaulders', 'Cenarion Vestments', 'Cenarion Bracers', 'Cenarion Gloves', 'Cenarion Belt', 'Cenarion Leggings', 'Cenarion Boots'], { one: { name: 'Thornclaw, Cenarian Mace', weapon: 'mace' }, two: { name: 'Moonbough, Cenarian Greatmaul', weapon: 'mace' } }),
   dreadknight: NO_SET,
 };
 /** Tier 0: */
 export const ZERO_SETS: Record<ClassId, SetDef> = {
   knight: suit('Battlegear of Valor', ['Helm of Valor', 'Spaulders of Valor', 'Breastplate of Valor', 'Bracers of Valor', 'Gauntlets of Valor', 'Belt of Valor', 'Legplates of Valor', 'Boots of Valor'], { one: { name: 'Blade of Valor', weapon: 'sword' }, shield: { name: 'Shield of Valor' }, two: { name: 'Greatsword of Valor', weapon: 'sword' } }),
-  archer: suit('Beaststalker Armour', ["Beaststalker's Cap", "Beaststalker's Mantle", "Beaststalker's Tunic", "Beaststalker's Bindings", "Beaststalker's Gloves", "Beaststalker's Belt", "Beaststalker's Pants", "Beaststalker's Boots"], { ranged: { name: "Beaststalker's Bow", weapon: 'bow' }, quiver: { name: "Beaststalker's Quiver" } }),
+  archer: suit('Beaststalker Armor', ["Beaststalker's Cap", "Beaststalker's Mantle", "Beaststalker's Tunic", "Beaststalker's Bindings", "Beaststalker's Gloves", "Beaststalker's Belt", "Beaststalker's Pants", "Beaststalker's Boots"], { ranged: { name: "Beaststalker's Bow", weapon: 'bow' }, quiver: { name: "Beaststalker's Quiver" } }),
   mage: suit("Magister's Regalia", ["Magister's Crown", "Magister's Mantle", "Magister's Robes", "Magister's Bindings", "Magister's Gloves", "Magister's Belt", "Magister's Leggings", "Magister's Boots"], { ranged: { name: "Magister's Staff", weapon: 'staff' }, orb: { name: "Magister's Orb" } }),
-  rogue: suit('Shadowcraft Armour', ['Shadowcraft Cap', 'Shadowcraft Spaulders', 'Shadowcraft Tunic', 'Shadowcraft Bracers', 'Shadowcraft Gloves', 'Shadowcraft Belt', 'Shadowcraft Pants', 'Shadowcraft Boots'], { one: { name: 'Shadowcraft Dagger', weapon: 'dagger' } }),
+  rogue: suit('Shadowcraft Armor', ['Shadowcraft Cap', 'Shadowcraft Spaulders', 'Shadowcraft Tunic', 'Shadowcraft Bracers', 'Shadowcraft Gloves', 'Shadowcraft Belt', 'Shadowcraft Pants', 'Shadowcraft Boots'], { one: { name: 'Shadowcraft Dagger', weapon: 'dagger' } }),
   priest: suit('Vestments of the Devout', ['Devout Crown', 'Devout Mantle', 'Devout Robe', 'Devout Bracers', 'Devout Gloves', 'Devout Belt', 'Devout Skirt', 'Devout Sandals'], { ranged: { name: 'Devout Staff', weapon: 'staff' }, orb: { name: 'Devout Orb' } }),
   warlock: suit('Dreadmist Raiment', ['Dreadmist Mask', 'Dreadmist Mantle', 'Dreadmist Robe', 'Dreadmist Bracers', 'Dreadmist Wraps', 'Dreadmist Belt', 'Dreadmist Leggings', 'Dreadmist Sandals'], { ranged: { name: 'Dreadmist Staff', weapon: 'staff' }, orb: { name: 'Dreadmist Orb' } }),
-  paladin: suit('Lightforge Armour', ['Lightforge Helm', 'Lightforge Spaulders', 'Lightforge Breastplate', 'Lightforge Bracers', 'Lightforge Gauntlets', 'Lightforge Belt', 'Lightforge Legplates', 'Lightforge Boots'], { one: { name: 'Lightforge Mace', weapon: 'mace' }, shield: { name: 'Lightforge Shield' }, two: { name: 'Lightforge Maul', weapon: 'mace' } }),
+  paladin: suit('Lightforge Armor', ['Lightforge Helm', 'Lightforge Spaulders', 'Lightforge Breastplate', 'Lightforge Bracers', 'Lightforge Gauntlets', 'Lightforge Belt', 'Lightforge Legplates', 'Lightforge Boots'], { one: { name: 'Lightforge Mace', weapon: 'mace' }, shield: { name: 'Lightforge Shield' }, two: { name: 'Lightforge Maul', weapon: 'mace' } }),
   shaman: suit('The Elements', ['Coif of Elements', 'Pauldrons of Elements', 'Vest of Elements', 'Bindings of Elements', 'Gauntlets of Elements', 'Cord of Elements', 'Kilt of Elements', 'Boots of Elements'], { ranged: { name: 'Staff of Elements', weapon: 'staff' }, orb: { name: 'Orb of Elements' } }),
   druid: suit('Wildheart Raiment', ['Wildheart Cowl', 'Wildheart Spaulders', 'Wildheart Vest', 'Wildheart Bracers', 'Wildheart Gloves', 'Wildheart Belt', 'Wildheart Kilt', 'Wildheart Boots'], { one: { name: 'Wildheart Mace', weapon: 'mace' }, two: { name: 'Wildheart Maul', weapon: 'mace' } }),
   dreadknight: NO_SET,
@@ -368,12 +404,12 @@ export const ZERO_SETS: Record<ClassId, SetDef> = {
 /** Tier 0.5: */
 export const FIRST_SETS: Record<ClassId, SetDef> = {
   knight: suit('Battlegear of Heroism', ['Helm of Heroism', 'Spaulders of Heroism', 'Breastplate of Heroism', 'Bracers of Heroism', 'Gauntlets of Heroism', 'Belt of Heroism', 'Legplates of Heroism', 'Boots of Heroism'], { one: { name: 'Blade of Heroism', weapon: 'sword' }, shield: { name: 'Shield of Heroism' }, two: { name: 'Greatsword of Heroism', weapon: 'sword' } }),
-  archer: suit('Beastmaster Armour', ["Beastmaster's Cap", "Beastmaster's Mantle", "Beastmaster's Tunic", "Beastmaster's Bindings", "Beastmaster's Gloves", "Beastmaster's Belt", "Beastmaster's Pants", "Beastmaster's Boots"], { ranged: { name: "Beastmaster's Bow", weapon: 'bow' }, quiver: { name: "Beastmaster's Quiver" } }),
+  archer: suit('Beastmaster Armor', ["Beastmaster's Cap", "Beastmaster's Mantle", "Beastmaster's Tunic", "Beastmaster's Bindings", "Beastmaster's Gloves", "Beastmaster's Belt", "Beastmaster's Pants", "Beastmaster's Boots"], { ranged: { name: "Beastmaster's Bow", weapon: 'bow' }, quiver: { name: "Beastmaster's Quiver" } }),
   mage: suit("Sorcerer's Regalia", ["Sorcerer's Crown", "Sorcerer's Mantle", "Sorcerer's Robes", "Sorcerer's Bindings", "Sorcerer's Gloves", "Sorcerer's Belt", "Sorcerer's Leggings", "Sorcerer's Boots"], { ranged: { name: "Sorcerer's Staff", weapon: 'staff' }, orb: { name: "Sorcerer's Orb" } }),
-  rogue: suit('Darkmantle Armour', ['Darkmantle Cap', 'Darkmantle Spaulders', 'Darkmantle Tunic', 'Darkmantle Bracers', 'Darkmantle Gloves', 'Darkmantle Belt', 'Darkmantle Pants', 'Darkmantle Boots'], { one: { name: 'Darkmantle Dagger', weapon: 'dagger' } }),
+  rogue: suit('Darkmantle Armor', ['Darkmantle Cap', 'Darkmantle Spaulders', 'Darkmantle Tunic', 'Darkmantle Bracers', 'Darkmantle Gloves', 'Darkmantle Belt', 'Darkmantle Pants', 'Darkmantle Boots'], { one: { name: 'Darkmantle Dagger', weapon: 'dagger' } }),
   priest: suit('Vestments of the Virtuous', ['Virtuous Crown', 'Virtuous Mantle', 'Virtuous Robe', 'Virtuous Bracers', 'Virtuous Gloves', 'Virtuous Belt', 'Virtuous Skirt', 'Virtuous Sandals'], { ranged: { name: 'Virtuous Staff', weapon: 'staff' }, orb: { name: 'Virtuous Orb' } }),
   warlock: suit('Deathmist Raiment', ['Deathmist Mask', 'Deathmist Mantle', 'Deathmist Robe', 'Deathmist Bracers', 'Deathmist Wraps', 'Deathmist Belt', 'Deathmist Leggings', 'Deathmist Sandals'], { ranged: { name: 'Deathmist Staff', weapon: 'staff' }, orb: { name: 'Deathmist Orb' } }),
-  paladin: suit('Soulforge Armour', ['Soulforge Helm', 'Soulforge Spaulders', 'Soulforge Breastplate', 'Soulforge Bracers', 'Soulforge Gauntlets', 'Soulforge Belt', 'Soulforge Legplates', 'Soulforge Boots'], { one: { name: 'Soulforge Mace', weapon: 'mace' }, shield: { name: 'Soulforge Shield' }, two: { name: 'Soulforge Maul', weapon: 'mace' } }),
+  paladin: suit('Soulforge Armor', ['Soulforge Helm', 'Soulforge Spaulders', 'Soulforge Breastplate', 'Soulforge Bracers', 'Soulforge Gauntlets', 'Soulforge Belt', 'Soulforge Legplates', 'Soulforge Boots'], { one: { name: 'Soulforge Mace', weapon: 'mace' }, shield: { name: 'Soulforge Shield' }, two: { name: 'Soulforge Maul', weapon: 'mace' } }),
   shaman: suit('The Five Thunders', ['Coif of The Five Thunders', 'Pauldrons of The Five Thunders', 'Vest of The Five Thunders', 'Bindings of The Five Thunders', 'Gauntlets of The Five Thunders', 'Cord of The Five Thunders', 'Kilt of The Five Thunders', 'Boots of The Five Thunders'], { ranged: { name: 'Staff of The Five Thunders', weapon: 'staff' }, orb: { name: 'Orb of The Five Thunders' } }),
   druid: suit('Feralheart Raiment', ['Feralheart Cowl', 'Feralheart Spaulders', 'Feralheart Vest', 'Feralheart Bracers', 'Feralheart Gloves', 'Feralheart Belt', 'Feralheart Kilt', 'Feralheart Boots'], { one: { name: 'Feralheart Mace', weapon: 'mace' }, two: { name: 'Feralheart Maul', weapon: 'mace' } }),
   dreadknight: NO_SET,
@@ -381,14 +417,14 @@ export const FIRST_SETS: Record<ClassId, SetDef> = {
 /** Tier 2: */
 export const WRATH_SETS: Record<ClassId, SetDef> = {
   knight: suit('Battlegear of Wrath', ['Helm of Wrath', 'Pauldrons of Wrath', 'Breastplate of Wrath', 'Bracelets of Wrath', 'Gauntlets of Wrath', 'Waistband of Wrath', 'Legplates of Wrath', 'Sabatons of Wrath'], { one: { name: 'Blade of Wrath', weapon: 'sword' }, shield: { name: 'Shield of Wrath' }, two: { name: 'Warhammer of Wrath', weapon: 'mace' } }),
-  archer: suit('Dragonstalker Armour', ["Dragonstalker's Helm", "Dragonstalker's Spaulders", "Dragonstalker's Breastplate", "Dragonstalker's Bracers", "Dragonstalker's Gauntlets", "Dragonstalker's Belt", "Dragonstalker's Legguards", "Dragonstalker's Greaves"], { ranged: { name: "Dragonstalker's Bow", weapon: 'bow' }, quiver: { name: "Dragonstalker's Quiver" } }),
+  archer: suit('Dragonstalker Armor', ["Dragonstalker's Helm", "Dragonstalker's Spaulders", "Dragonstalker's Breastplate", "Dragonstalker's Bracers", "Dragonstalker's Gauntlets", "Dragonstalker's Belt", "Dragonstalker's Legguards", "Dragonstalker's Greaves"], { ranged: { name: "Dragonstalker's Bow", weapon: 'bow' }, quiver: { name: "Dragonstalker's Quiver" } }),
   mage: suit('Netherwind Regalia', ['Netherwind Crown', 'Netherwind Mantle', 'Netherwind Robes', 'Netherwind Bindings', 'Netherwind Gloves', 'Netherwind Belt', 'Netherwind Pants', 'Netherwind Boots'], { ranged: { name: 'Netherwind Staff', weapon: 'staff' }, orb: { name: 'Netherwind Orb' } }),
-  rogue: suit('Bloodfang Armour', ['Bloodfang Hood', 'Bloodfang Spaulders', 'Bloodfang Chestpiece', 'Bloodfang Bracers', 'Bloodfang Gloves', 'Bloodfang Belt', 'Bloodfang Pants', 'Bloodfang Boots'], { one: { name: 'Bloodfang Dagger', weapon: 'dagger' } }),
+  rogue: suit('Bloodfang Armor', ['Bloodfang Hood', 'Bloodfang Spaulders', 'Bloodfang Chestpiece', 'Bloodfang Bracers', 'Bloodfang Gloves', 'Bloodfang Belt', 'Bloodfang Pants', 'Bloodfang Boots'], { one: { name: 'Bloodfang Dagger', weapon: 'dagger' } }),
   priest: suit('Vestments of Transcendence', ['Halo of Transcendence', 'Pauldrons of Transcendence', 'Robes of Transcendence', 'Bindings of Transcendence', 'Handguards of Transcendence', 'Belt of Transcendence', 'Leggings of Transcendence', 'Boots of Transcendence'], { ranged: { name: 'Staff of Transcendence', weapon: 'staff' }, orb: { name: 'Orb of Transcendence' } }),
   warlock: suit('Nemesis Raiment', ['Nemesis Skullcap', 'Nemesis Spaulders', 'Nemesis Robes', 'Nemesis Bracers', 'Nemesis Gloves', 'Nemesis Belt', 'Nemesis Leggings', 'Nemesis Boots'], { ranged: { name: 'Nemesis Staff', weapon: 'staff' }, orb: { name: 'Nemesis Orb' } }),
-  paladin: suit('Judgement Armour', ['Judgement Crown', 'Judgement Spaulders', 'Judgement Breastplate', 'Judgement Bindings', 'Judgement Gauntlets', 'Judgement Belt', 'Judgement Legplates', 'Judgement Sabatons'], { one: { name: 'Judgement Hammer', weapon: 'mace' }, shield: { name: 'Judgement Shield' }, two: { name: 'Judgement Greathammer', weapon: 'mace' } }),
+  paladin: suit('Judgement Armor', ['Judgement Crown', 'Judgement Spaulders', 'Judgement Breastplate', 'Judgement Bindings', 'Judgement Gauntlets', 'Judgement Belt', 'Judgement Legplates', 'Judgement Sabatons'], { one: { name: 'Judgement Hammer', weapon: 'mace' }, shield: { name: 'Judgement Shield' }, two: { name: 'Judgement Greathammer', weapon: 'mace' } }),
   shaman: suit('The Ten Storms', ['Helmet of Ten Storms', 'Epaulets of Ten Storms', 'Breastplate of Ten Storms', 'Bracers of Ten Storms', 'Gauntlets of Ten Storms', 'Belt of Ten Storms', 'Legplates of Ten Storms', 'Greaves of Ten Storms'], { ranged: { name: 'Staff of Ten Storms', weapon: 'staff' }, orb: { name: 'Orb of Ten Storms' } }),
-  druid: suit('Stormsage Raiment', ['Stormsage Cover', 'Stormsage Pauldrons', 'Stormsage Chestguard', 'Stormsage Bracers', 'Stormsage Handguards', 'Stormsage Belt', 'Stormsage Legguards', 'Stormsage Boots'], { one: { name: 'Stormsage Mace', weapon: 'mace' }, two: { name: 'Stormsage Greatmaul', weapon: 'mace' } }),
+  druid: suit('Stormrage Raiment', ['Stormrage Cover', 'Stormrage Pauldrons', 'Stormrage Chestguard', 'Stormrage Bracers', 'Stormrage Handguards', 'Stormrage Belt', 'Stormrage Legguards', 'Stormrage Boots'], { one: { name: 'Stormrage Mace', weapon: 'mace' }, two: { name: 'Stormrage Greatmaul', weapon: 'mace' } }),
   dreadknight: NO_SET,
 };
 /** Tier 2.5 (WoW's have no gloves: ours named with the rest): */
@@ -407,14 +443,14 @@ export const QIRAJI_SETS: Record<ClassId, SetDef> = {
 /** Tier 3: */
 export const NAXX_SETS: Record<ClassId, SetDef> = {
   knight: suit("Dreadnaught's Battlegear", ['Dreadnaught Helmet', 'Dreadnaught Pauldrons', 'Dreadnaught Breastplate', 'Dreadnaught Bracers', 'Dreadnaught Gauntlets', 'Dreadnaught Waistguard', 'Dreadnaught Legplates', 'Dreadnaught Sabatons'], { one: { name: 'Dreadnaught Blade', weapon: 'sword' }, shield: { name: 'Dreadnaught Shield' }, two: { name: 'Dreadnaught Warhammer', weapon: 'mace' } }),
-  archer: suit('Cryptstalker Armour', ['Cryptstalker Headpiece', 'Cryptstalker Spaulders', 'Cryptstalker Tunic', 'Cryptstalker Wristguards', 'Cryptstalker Handguards', 'Cryptstalker Girdle', 'Cryptstalker Legguards', 'Cryptstalker Boots'], { ranged: { name: 'Cryptstalker Bow', weapon: 'bow' }, quiver: { name: 'Cryptstalker Quiver' } }),
+  archer: suit('Cryptstalker Armor', ['Cryptstalker Headpiece', 'Cryptstalker Spaulders', 'Cryptstalker Tunic', 'Cryptstalker Wristguards', 'Cryptstalker Handguards', 'Cryptstalker Girdle', 'Cryptstalker Legguards', 'Cryptstalker Boots'], { ranged: { name: 'Cryptstalker Bow', weapon: 'bow' }, quiver: { name: 'Cryptstalker Quiver' } }),
   mage: suit('Frostfire Regalia', ['Frostfire Circlet', 'Frostfire Shoulderpads', 'Frostfire Robe', 'Frostfire Bindings', 'Frostfire Gloves', 'Frostfire Belt', 'Frostfire Leggings', 'Frostfire Sandals'], { ranged: { name: 'Frostfire Staff', weapon: 'staff' }, orb: { name: 'Frostfire Orb' } }),
-  rogue: suit('Bonescythe Armour', ['Bonescythe Helmet', 'Bonescythe Pauldrons', 'Bonescythe Breastplate', 'Bonescythe Bracers', 'Bonescythe Gauntlets', 'Bonescythe Waistguard', 'Bonescythe Legplates', 'Bonescythe Sabatons'], { one: { name: 'Bonescythe Dagger', weapon: 'dagger' } }),
+  rogue: suit('Bonescythe Armor', ['Bonescythe Helmet', 'Bonescythe Pauldrons', 'Bonescythe Breastplate', 'Bonescythe Bracers', 'Bonescythe Gauntlets', 'Bonescythe Waistguard', 'Bonescythe Legplates', 'Bonescythe Sabatons'], { one: { name: 'Bonescythe Dagger', weapon: 'dagger' } }),
   priest: suit('Vestments of Faith', ['Circlet of Faith', 'Shoulderpads of Faith', 'Robe of Faith', 'Bindings of Faith', 'Gloves of Faith', 'Belt of Faith', 'Leggings of Faith', 'Sandals of Faith'], { ranged: { name: 'Staff of Faith', weapon: 'staff' }, orb: { name: 'Orb of Faith' } }),
   warlock: suit('Plagueheart Raiment', ['Plagueheart Circlet', 'Plagueheart Shoulderpads', 'Plagueheart Robe', 'Plagueheart Bindings', 'Plagueheart Gloves', 'Plagueheart Belt', 'Plagueheart Leggings', 'Plagueheart Sandals'], { ranged: { name: 'Plagueheart Staff', weapon: 'staff' }, orb: { name: 'Plagueheart Orb' } }),
-  paladin: suit('Redemption Armour', ['Redemption Headpiece', 'Redemption Spaulders', 'Redemption Tunic', 'Redemption Wristguards', 'Redemption Handguards', 'Redemption Girdle', 'Redemption Legguards', 'Redemption Boots'], { one: { name: 'Redemption Hammer', weapon: 'mace' }, shield: { name: 'Redemption Shield' }, two: { name: 'Redemption Greathammer', weapon: 'mace' } }),
-  shaman: suit('The Earthshatterer', ['Earthshatterer Headpiece', 'Earthshatterer Spaulders', 'Earthshatterer Tunic', 'Earthshatterer Wristguards', 'Earthshatterer Handguards', 'Earthshatterer Girdle', 'Earthshatterer Legguards', 'Earthshatterer Boots'], { ranged: { name: 'Earthshatterer Staff', weapon: 'staff' }, orb: { name: 'Earthshatterer Orb' } }),
-  druid: suit('Dreamwalker Raiment', ['Dreamwalker Headpiece', 'Dreamwalker Spaulders', 'Dreamwalker Tunic', 'Dreamwalker Wristguards', 'Dreamwalker Handguards', 'Dreamwalker Girdle', 'Dreamwalker Legguards', 'Dreamwalker Boots'], { one: { name: 'Dreamwalker Mace', weapon: 'mace' }, two: { name: 'Dreamwalker Greatmaul', weapon: 'mace' } }),
+  paladin: suit('Redemption Armor', ['Redemption Headpiece', 'Redemption Spaulders', 'Redemption Tunic', 'Redemption Wristguards', 'Redemption Handguards', 'Redemption Girdle', 'Redemption Legguards', 'Redemption Boots'], { one: { name: 'Redemption Hammer', weapon: 'mace' }, shield: { name: 'Redemption Shield' }, two: { name: 'Redemption Greathammer', weapon: 'mace' } }),
+  shaman: suit('The Earthshatterer', ['Earthshatter Headpiece', 'Earthshatter Spaulders', 'Earthshatter Tunic', 'Earthshatter Wristguards', 'Earthshatter Handguards', 'Earthshatter Girdle', 'Earthshatter Legguards', 'Earthshatter Boots'], { ranged: { name: 'Earthshatter Staff', weapon: 'staff' }, orb: { name: 'Earthshatter Orb' } }),
+  druid: suit('Dreamwalker Raiments', ['Dreamwalker Headpiece', 'Dreamwalker Spaulders', 'Dreamwalker Tunic', 'Dreamwalker Wristguards', 'Dreamwalker Handguards', 'Dreamwalker Girdle', 'Dreamwalker Legguards', 'Dreamwalker Boots'], { one: { name: 'Dreamwalker Mace', weapon: 'mace' }, two: { name: 'Dreamwalker Greatmaul', weapon: 'mace' } }),
   dreadknight: NO_SET,
 };
 /** Tiers 4 to 10 (farSets.ts), their weapons, which WoW's sets have none of, called as their other pieces. */
@@ -655,12 +691,12 @@ export function upgradeItem(old: Record<string, unknown>): Item | null {
   if (typeof old !== 'object' || !old || typeof old.level !== 'number' || typeof old.name !== 'string') return null;
   const stats: Partial<Record<Stat, number>> = {};
   for (const [k, v] of Object.entries((old.stats ?? {}) as Record<string, number>)) if (BACK[k]) stats[BACK[k]] = (stats[BACK[k]] ?? 0) + v;
-  if (old.kind) return freshPiece({ ...(old as unknown as Item), stats });
+  if (old.kind) return freshPiece({ ...(old as unknown as Item), name: nowNamed(old.name), stats });
   const slotMap: Record<string, ItemKind> = { weapon: 'one', head: 'head', chest: 'chest', hands: 'hands', legs: 'legs', feet: 'feet' };
   const kind = slotMap[old.slot as string];
   if (!kind) return null;
   const level = old.level;
-  const it: Item = { id: old.id as number, kind, name: old.name, level, suffixes: [], stats };
+  const it: Item = { id: old.id as number, kind, name: nowNamed(old.name), level, suffixes: [], stats };
   if (old.rarity === 'blue') it.rarity = 'blue';
   if (kind === 'one') { it.weapon = /axe|splitter|cleaver/i.test(old.name) ? 'axe' : /hammer|bringer/i.test(old.name) ? 'mace' : 'sword'; it.damage = ratingFor(level); }
   if (ARMOUR_SHARE[kind]) it.armour = armourFor(kind, level);
