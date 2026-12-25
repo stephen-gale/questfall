@@ -608,6 +608,7 @@ body.menu #tcycle { display: none; }
 }
 @keyframes popin { from { transform: scale(.4); opacity: 0; } }
 .ab .cd, .strike .cd { position: absolute; inset: 0; z-index: 1; border-radius: var(--r); pointer-events: none; background: conic-gradient(#000b calc(var(--cd, 0) * 360deg), transparent 0); }
+.ab.pausing .cd, .strike.pausing .cd { background: conic-gradient(#0007 calc(var(--cd, 0) * 360deg), transparent 0); } /* (the global cooldown) */
 .ab.cooling svg, .strike.cooling svg { opacity: .45; }
 /* The painted ability icons: the whole button face, under a dark rim. */
 .btn img.paint { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); border-radius: calc(var(--r) - 2px); object-fit: cover; pointer-events: none; box-shadow: none; }
@@ -621,6 +622,7 @@ body.menu #tcycle { display: none; }
 .strike.charge { background: radial-gradient(circle at 50% 30%, #9a7434, #3a280c 75%); }
 .strike svg { width: 70%; height: 70%; } /* (Charge's chevrons are bold: less of the button than the old sword) */
 .ab.pressed { box-shadow: 0 0 0 3px var(--q), 0 0 18px var(--q), inset 0 2px 5px #ffffff2a, inset 0 -8px 14px #0008; }
+.ab.next, .strike.next { box-shadow: 0 0 0 3px var(--q), 0 0 14px var(--q), inset 0 -8px 14px #0008; } /* (pressed during the global cooldown: next to go) */
 .ab.nope, .strike.nope { animation: nope .25s; }
 @keyframes nope { 25% { transform: translate(-50%, 50%) translateX(-4px); } 75% { transform: translate(-50%, 50%) translateX(4px); } }
 /* Attack as the movement wheel: the icon stays put; the button tilts towards your thumb and a glowing arc on its rim

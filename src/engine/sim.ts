@@ -8,7 +8,7 @@ import { companionDrop, type CompanionId } from './companions';
 import { clone } from './clone';
 import { rand } from './rng';
 import {
-  ABILITIES, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  ABILITIES, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, OFF_GCD, TOUGH, tough, between, lives, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, RIVAL, REPUTATION,
@@ -27,7 +27,6 @@ import { leavings, mat, tierHere, type Mats } from './professions';
 import { allFx, pointsAt, talentBonuses, TALENT_LEVEL, DIFFICULTY, EASY, NORMAL, crushing, glancing, hitTable, mobBase, outgrownXp, MAX_LEVEL, QUESTS, XP, killPay, killQuest, type QuestDef, type QuestId, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, validTalents, xpToNext, type Build } from './talents';
 import { SET_PULL, setBonusesOf, type SetBonus } from './sets';
 import { holds, hasSet, BASE_OF, EPIC, LOOT, isCaster, epicItem, heldBracket, SETS, type ItemKind, pieceKey, setTier, type Item, type SetTier, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
-import { segDist } from './world';
 import { along, detour, route, townWay, wayRound } from './nav';
 import { GIVER_SPOTS, doorOf, inTown, overlook, trainerPiece } from './town';
 import { CITIES, cityOf, sideOf, withCity, type City } from './sides';
@@ -411,19 +410,16 @@ function arrive(s: State) {
 }
 /** Whether this is a new character still on their first quest (OPENING). */
 const opening = (s: State) => !!s.bounty && s.level === 1 && !s.sets && !s.opened;
-/** The nearest pack of the quest here is the opening's swarm: the one the quest arrow leads to. */
+/** The nearest camp of the quest's here is the opening's easy one: the one the quest arrow leads to. */
 function swarm(s: State) {
   const z = zone(s.worldSeed), from = s.givers.filter(g => g.status === 'taken' && g.where === hereKind(s)).flatMap(g => { const q = questDef(s, g.quest); return killQuest(q) ? q.from : []; });
   const all = z.camps.filter(d => !d.boss && d.enemies.length === 1 && from.includes(d.enemies[0]) && grows(d.enemies[0]));
   const close = all.filter(d => !ENEMIES[d.enemies[0]].ranged), near = close.length ? close : all; // (those who come to you, if there are any: not a ring of casters)
   if (!near.length) return;
-  const by = route(z, s.player.pos, near), to = by?.target ?? near[0], way = [s.player.pos, ...(by?.way ?? []), to], def = near.find(d => d.x === to.x && d.z === to.z) ?? near[0];
+  const by = route(z, s.player.pos, near), to = by?.target ?? near[0], def = near.find(d => d.x === to.x && d.z === to.z) ?? near[0];
   const c = s.camps.find(c => c.id === def.id);
   if (!c) return;
   c.swarm = true; delete c.rare;
-  // (Nothing round it, nor along the way there: the first fight is this one, not whoever's by the road.)
-  const off = new Set(z.camps.filter(d => d !== def && !d.boss && (Math.hypot(d.x - def.x, d.z - def.z) < OPENING.clear || way.some((p, i) => i > 0 && segDist(d, way[i - 1], p) < OPENING.road))).map(d => d.id));
-  for (const o of s.camps) if (off.has(o.id)) { o.status = 'cleared'; o.timer = OPENING.later; o.down = Object.fromEntries(z.camps.find(d => d.id === o.id)!.enemies.map((_, k) => [k, OPENING.later])); }
 }
 
 /** Last Stand: the zone's bounty taken (a fighting one, BOUNTY.kinds; another drawn in place of an errand or a gathering). */
@@ -832,7 +828,7 @@ function quested(s: State, where: ZoneKind, ev: GameEvent[]) {
 function reputeKill(s: State, e: Enemy, ev: GameEvent[]) {
   const r = s.rift, id = REPUTATION.on && r?.on && !r.home && (e.camp > 0 || e.id === s.boss) ? repAt(r.zone, sideOf(s.townSeed)) : null;
   if (!id) return;
-  const points = riftWorth(e.type, packSize(e.type, s.level), !!e.rare, r!.zone) * REPUTATION.kill;
+  const points = riftWorth(e.type, packSize(e.type, s.level, isRift(hereKind(s))), !!e.rare, r!.zone) * REPUTATION.kill;
   r!.rep = (r!.rep ?? 0) + points;
   repute(s, id, points, ev);
 }
@@ -1027,14 +1023,14 @@ function spawnBoss(s: State, ev: GameEvent[], { boss, escort }: { boss: EnemyTyp
   const z = zone(s.worldSeed);
   let at = { ...lair };
   for (let k = 0; k < 24 && !fits(z, at, ENEMIES[boss].radius); k++) at = { x: lair.x + Math.sin(k * 2.4) * (1 + k * 0.4), z: lair.z + Math.cos(k * 2.4) * (1 + k * 0.4) };
-  const d = ENEMIES[boss], level = bossLevel(questLevelOf(s)), hp = Math.round(d.hp * mobScale(level).hp * bossHp(level) * riftHp(s) * raidEase(s, true));
+  const d = ENEMIES[boss], level = bossLevel(questLevelOf(s)), hp = Math.round(d.hp * mobScale(level).hp * bossHp(level) * riftHp(s) * raidEase(s, true) * bossPace(s));
   const id = s.nextId++;
   s.enemies.push({ id, type: boss, level, camp: 0, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: watchFacing(z, at), hp, maxHp: hp,
     state: 'spawn', t: d.spawn, cd: 1, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
   s.boss = id;
   ev.push({ type: 'spawn', id }, { type: 'bossRises', id, pos: { ...at } });
   // His escort rises either side of him: two of his ground's toughest, as hardy as the Chieftain's guards.
-  const g = ENEMIES[escort], glevel = bossLevel(questLevelOf(s), true), ghp = Math.round(Math.max(g.hp, ENEMIES.guard.hp) * mobScale(glevel).hp * riftHp(s) * easeOf(s));
+  const g = ENEMIES[escort], glevel = bossLevel(questLevelOf(s), true), ghp = Math.round(Math.max(g.hp, ENEMIES.guard.hp) * mobScale(glevel).hp * tough(glevel, escort) * between(TOUGH.aid, hardIn(s)) * riftHp(s) * easeOf(s));
   for (const side of [-1, 1]) {
     // Either side of him if there's room; in a narrow tunnel, in front of or behind him instead; never inside a wall.
     const tries = [[side * 2.6, 0.8], [side * 1.6, 0.6], [0, side * 2.4], [side * 1.2, side * 1.6], [0, side * 1.4]];
@@ -1080,6 +1076,8 @@ const riftHp = (s: State) => riftHealth(hardIn(s)), riftHit = (s: State) => rift
 /** A raid's bosses in a rift: made to be beaten alone, its last (`last`) nearer a dungeon's boss at the same number, those on the way less still. */
 const easeOf = (s: State) => s.rift?.on ? BOSS_EASE[s.rift.id] ?? 1 : 1;
 const raidEase = (s: State, last: boolean) => !s.rift?.on ? 1 : last ? (isRaid(s.rift.zone) ? RIFT.last : 1) * easeOf(s) : isRaid(s.rift.zone) ? RIFT.side : 1;
+/** A dungeon's or raid's boss's health beside what it was before there was a global cooldown (TOUGH.boss). */
+const bossPace = (s: State) => s.rift?.on ? between(TOUGH.boss, hardIn(s)) : 1;
 /** A new one, from its way in. */
 function openRift(s: State, id: string, k: WildKind) {
   const sp = riftSpot(zone(zoneSeed(s.townSeed, k)));
@@ -1105,7 +1103,7 @@ function enterRift(s: State, how: NonNullable<Input['rift']>, any: boolean, ev: 
 function fillRift(s: State, e: Enemy) {
   const r = s.rift;
   if (!r?.on || r.fill >= RIFT.need || e.camp <= 0) return;
-  r.fill += riftWorth(e.type, packSize(e.type, s.level), !!e.rare, r.zone);
+  r.fill += riftWorth(e.type, packSize(e.type, s.level, true), !!e.rare, r.zone);
   if (r.fill > RIFT.need - 0.01) r.fill = RIFT.need;
 }
 /** Open ground near you for something of radius `r` to come out on, with nothing between: out in front of you if it can be. */
@@ -1216,11 +1214,11 @@ function updateOutlaw(s: State, ev: GameEvent[]) {
   const dist = len(sub(at, s.player.pos)), up = mine.filter(alive);
   if (!mine.some(e => e.named)) { // (him not about (nor his body): he's there as you come near)
     if (dist >= wakeOf(s)) return;
-    const o = q.outlaw!, level = questLevelOf(s) + WANTED.levels, d = ENEMIES[o.type], hp = Math.round(d.hp * mobScale(level).hp * WANTED.hp), id = s.nextId++;
+    const o = q.outlaw!, level = questLevelOf(s) + WANTED.levels, d = ENEMIES[o.type], hp = Math.round(d.hp * mobScale(level).hp * tough(level, o.type) * WANTED.hp), id = s.nextId++;
     s.enemies.push({ id, type: o.type, level, camp: OUTLAW_CAMP, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: Math.PI, hp, maxHp: hp,
       state: 'spawn', t: d.spawn, cd: 1, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, named: o.name, ...(o.torch ? { torch: true as const } : {}) });
     ev.push({ type: 'spawn', id });
-    const gd = ENEMIES[o.guard], glevel = questLevelOf(s), ghp = Math.round(gd.hp * mobScale(glevel).hp), z = zone(s.worldSeed);
+    const gd = ENEMIES[o.guard], glevel = questLevelOf(s), ghp = Math.round(gd.hp * mobScale(glevel).hp * tough(glevel, o.guard)), z = zone(s.worldSeed);
     const off = [[2.2, 1.2], [-2.2, 1.2], [0, 2.4], [1.6, -1.6], [-1.6, -1.6]].find(([dx, dz]) => fits(z, { x: at.x + dx, z: at.z + dz }, gd.radius)) ?? [0, 1.5];
     const pos = { x: at.x + off[0], z: at.z + off[1] }, gid = s.nextId++;
     s.enemies.push({ id: gid, type: o.guard, level: glevel, camp: OUTLAW_CAMP, home: { ...pos }, pos, knock: { x: 0, z: 0 }, facing: Math.PI, hp: ghp, maxHp: ghp,
@@ -1680,15 +1678,18 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   if (want) p.press = undefined;
   else if (p.press && (p.press.t -= TICK) > 0) want = p.press.id;
   else p.press = undefined;
-  if (want && locked) { p.press ??= { id: want, t: PRESS.keep }; want = null; }
+  // (And one made while the global cooldown runs goes off as it ends; not at something new, once the fight it was for is over.)
+  const wait = want !== null && p.gcd > 0 && !OFF_GCD.includes(TWIN[want] ?? want), fought = () => s.enemies.some(e => alive(e) && hostile(e));
+  if (want && wait && mm.knows(TWIN[want] ?? want) && !readyIn(p, mm, want, p.gcd)) { ev.push({ type: 'noRage', id: TWIN[want] ?? want }); p.press = undefined; want = null; } // (its own cooldown longer still: no use keeping it)
+  if (want && (locked || wait)) { p.press ??= { id: want, t: Math.max(PRESS.keep, p.gcd + 2 * TICK), ...(fought() ? { fight: true as const } : {}) }; want = null; }
+  else if (want && p.press?.fight && !fought()) want = null, p.press = undefined;
   if (want) {
     p.press = undefined;
     const id = TWIN[want] ?? want, cost = mm.cost(id);
     const fail = () => ev.push({ type: 'noRage', id });
     if (!mm.knows(id)) { /* not learned yet: the button isn't there */ }
-    else if (skillOf(id)) { if (p.gcd <= 0) castSkill(s, p, id as SkillId, tgt, aim, moving, mm, attack, fail, ev); }
+    else if (skillOf(id)) castSkill(s, p, id as SkillId, tgt, aim, moving, mm, attack, fail, ev);
     else if (archer) archerAbility(s, p, id, tgt, aim, mm, attack, fail, ev);
-    else if (p.gcd > 0) { /* on the global cooldown */ }
     else if (id === 'heroic' || id === 'cleave') {
       // A blow of its own straight away, on the global cooldown (paid now; the swing timer carries on as it was).
       const t = tgt && inReach(tgt, 0.5) ? tgt : pickTarget(s, mm.reach + 1.5, aim) ?? undefined;
@@ -1752,7 +1753,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       // Pummel (Kick, Rebuke, Bash): your target's spell broken off, if it's casting one in your reach.
       const t = tgt && inReach(tgt, 0.5) && casting(tgt) ? tgt : undefined;
       if (!t || p.rage < cost) fail();
-      else { attack(t); p.rage -= cost; p.gcd = GCD; if (!moving) p.facing = angleOf(sub(t.pos, p.pos)); ev.push({ type: 'ability', id }); interrupt(s, t, id, ev); }
+      else { attack(t); p.rage -= cost; if (!moving) p.facing = angleOf(sub(t.pos, p.pos)); ev.push({ type: 'ability', id }); interrupt(s, t, id, ev); }
     } else {
       // Rend, Sunder Armor, Overpower, Execute: at your target (or the nearest) in reach.
       const t = tgt && inReach(tgt, 0.5) ? tgt : pickTarget(s, mm.reach + 1.5, aim) ?? undefined;
@@ -1899,7 +1900,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
 function archerAbility(s: State, p: Player, id: AbilityId, tgt: Enemy | undefined, aim: number, mm: ReturnType<typeof mods>,
   attack: (e?: Enemy) => Enemy | undefined, fail: () => void, ev: GameEvent[]) {
   const cost = mm.cost(id), busy = p.action.kind !== 'none' && p.action.kind !== 'recover';
-  if (p.gcd > 0 || busy) return; // (on the global cooldown)
+  if (busy) return;
   if (id === 'concussive' && !ready(s, mm, id)) { fail(); return; } // (Concussive Shot, as Charge: a cooldown, and it gives Focus)
   if (p.rage < cost) { fail(); return; }
   if (id === 'trap') {
@@ -1921,7 +1922,7 @@ function archerAbility(s: State, p: Player, id: AbilityId, tgt: Enemy | undefine
   if (id === 'scatter') {
     // Scatter Shot (Counterspell, Silence, Spell Lock, Wind Shear): your target's spell broken off, if it's casting one in range.
     if (!tgt || !inRange(tgt) || !casting(tgt)) { fail(); return; }
-    attack(tgt); p.rage -= cost; p.gcd = GCD; p.facing = angleOf(sub(tgt.pos, p.pos));
+    attack(tgt); p.rage -= cost; p.facing = angleOf(sub(tgt.pos, p.pos));
     ev.push({ type: 'ability', id }); interrupt(s, tgt, id, ev);
     return;
   }
@@ -1963,6 +1964,8 @@ const DASH = { speed: 26, time: 0.25 };
  *  (Skill.charges: each use puts one more cooldown on, and one comes back as each runs out). */
 export const cooling = (p: Player, id: AbilityId): number => { const b = TWIN[id] ?? id, k = skillOf(b); return (k ? k.rage < 0 : b === 'charge' || b === 'concussive') ? p.chargeCd : b === 'thunderclap' ? p.clapCd : b === 'trap' ? p.trapCd : p.cds?.[b] ?? 0; };
 export const chargesLeft = (p: Player, mm: ReturnType<typeof mods>, id: AbilityId): number => { const cd = mm.cooldown(id); return cd ? Math.max(0, mm.charges(id) - Math.ceil(cooling(p, id) / cd - 1e-6)) : mm.charges(id); };
+/** Whether it'll be ready `t` s from now. */
+const readyIn = (p: Player, mm: ReturnType<typeof mods>, id: AbilityId, t: number): boolean => { const cd = mm.cooldown(id); return !cd || Math.ceil((cooling(p, id) - t) / cd - 1e-6) < mm.charges(id); };
 const ready = (s: State, mm: ReturnType<typeof mods>, id: AbilityId) => chargesLeft(s.player, mm, id) > 0;
 
 /** What your next auto attack is worth (Skill.next: Slice and Dice, Power Infusion), one of them spent. */
@@ -2601,7 +2604,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     }
     fillRift(s, e); reputeKill(s, e, ev);
     s.killsBy[e.type] = (s.killsBy[e.type] ?? 0) + 1;
-    const xp = e.owner ? 0 : Math.round(XP[e.type] * (e.lead ? LEADER.xp : 1) * killPay(s.level) * mobScale(e.level).xp * xpFor(e.level, s.level) * outgrownCut(s) * (s.rift?.on && !isBoss(e.type) ? RIFT.xp : 1)); // (a zone outgrown: a fifth; a dungeon's mobs: RIFT.xp)
+    const xp = e.owner ? 0 : Math.round(XP[e.type] * (e.lead ? LEADER.xp : 1) * killPay(s.level) * (isBoss(e.type) ? ARPG.boss / ARPG.kill : 1) * mobScale(e.level).xp * xpFor(e.level, s.level) * outgrownCut(s) * (s.rift?.on && !isBoss(e.type) ? RIFT.xp : 1)); // (a zone outgrown: a fifth; a dungeon's mobs: RIFT.xp)
     if (xp > 0) gainXp(s, Math.max(1, xp), e.pos, ev); // (grey mobs give none)
     // The quest: a collect quest's mobs each have a chance of giving one of its items; a slay quest counts its kills; a
     // boss quest ends with him. With them all (or him dead), it's done.
@@ -2945,7 +2948,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
 /** How hard a mob hits beside others of its kind: a rare elite, an outlaw, a guardian enraged; one of the opening's swarm
  *  hardly at all, one of a pack grown bigger than the first a little softer (ARPG.ease). */
 const might = (s: State, e: Enemy) => e.rare ? RARE.damage * (e.raging ? enrageOf(e) : 1) : e.named ? WANTED.damage : e.raging ? enrageOf(e) : e.weak ? Math.min(OPENING.damage, OPENING.blow / ENEMIES[e.type].damage)
-  : e.camp > 0 && grows(e.type) ? (ARPG.pack[0][1] / packSize(e.type, s.level)) ** ARPG.ease : 1;
+  : e.camp > 0 && grows(e.type) ? Math.min(1, ARPG.pack[0][1] / packSize(e.type, s.level, isRift(hereKind(s)))) ** ARPG.ease : 1;
 const enrageOf = (e: Enemy) => { const m = movesFor(e)?.find(m => m.kind === 'enrage'); return m?.kind === 'enrage' ? m.hit : 1; };
 
 /** A guardian's signature moves (guardians.ts), between his blows: whether he began one. `gap`: m between his edge and yours
@@ -2978,7 +2981,7 @@ const clearRun = (s: State, a: Vec, b: Vec) => { const z = zone(s.worldSeed), n 
 
 /** One of a guardian's kind runs in to help him, from behind him, already after you. */
 function callIn(s: State, e: Enemy, type: EnemyType, way: number, ev: GameEvent[]) {
-  const z = zone(s.worldSeed), d = ENEMIES[type], level = Math.max(1, e.level - 2), hp = Math.round(d.hp * mobScale(level).hp * HELPER * riftHp(s) * (bossFight(s, e) ? easeOf(s) : 1)), id = s.nextId++;
+  const z = zone(s.worldSeed), d = ENEMIES[type], level = Math.max(1, e.level - 2), hp = Math.round(d.hp * mobScale(level).hp * tough(level, type) * between(TOUGH.aid, hardIn(s)) * HELPER * riftHp(s) * (bossFight(s, e) ? easeOf(s) : 1)), id = s.nextId++;
   const at = [6, 4.5, 3, 1.5].map(r => ({ x: e.pos.x + Math.sin(way) * r, z: e.pos.z + Math.cos(way) * r })).find(p => fits(z, p, d.radius)) ?? { ...e.pos };
   s.enemies.push({ id, type, level, camp: e.rival ? e.camp : 0, ...(e.rival ? { owner: e.id } : {}), home: { ...e.home }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: way + Math.PI, hp, maxHp: hp,
     state: 'chase', t: 0, cd: 1, token: false, orbit: id % 2 ? 1 : -1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
@@ -3242,7 +3245,7 @@ const freshCamps = (z: Zone): CampState[] => { const spare = isRift(z.kind) ? sp
 function spawnSlot(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent[], lying: boolean, rising = false) {
   // (Last Stand: each slot is a pack of ARPG.pack, the rest about the first; never a boss, a beast that leaves you be, or a rare.)
   // (Only those of the pack not standing already: one of it killed comes back alone.)
-  const n = c.rare?.slot === k ? 1 : c.swarm ? OPENING.pack : packSize(def.enemies[k], s.level), have = s.enemies.filter(e => e.camp === c.id && e.slot === k && alive(e)).length;
+  const n = c.rare?.slot === k ? 1 : packSize(def.enemies[k], s.level, isRift(hereKind(s))), have = s.enemies.filter(e => e.camp === c.id && e.slot === k && alive(e)).length;
   // (Mixed packs, PACK_MIX: the first stands as the camp has it; the rest as any of its variants, or now and then all as
   // the first. A whole pack mixed has one of another kind at least; one coming back alone is any of them.)
   const rare = c.rare?.slot === k ? rareNamed(c.rare.name) : undefined, head = rare ? rareType(rare) : def.enemies[k], pool = mixOf(zone(s.worldSeed), head).filter(t => !c.swarm || t === head || !ENEMIES[t].ranged);
@@ -3281,8 +3284,14 @@ export function mixOf(z: Zone, t: EnemyType): EnemyType[] {
 /** Whether a kind's packs grow with you: not a boss's or a beast's that leaves you be (alone), nor the heavies' (but for
  *  one who only leads lesser kinds). */
 const grows = (t: EnemyType) => !isBoss(t) && !PASSIVE.includes(t) && (!ENEMIES[t].poise || VARIANTS.some(v => v.lead?.includes(t)));
-/** How many stand in a camp's slot of this kind at your level (ARPG.pack; a boss, a beast that leaves you be or one of ALONE, by itself). */
-export const packSize = (t: EnemyType, level: number) => (isBoss(t) || PASSIVE.includes(t) || ALONE.includes(t) ? 1 : grows(t) ? ARPG.pack.filter(([l]) => level >= l).at(-1)![1] : ARPG.pack[0][1]);
+/** How many stand in a camp's slot of this kind: out in the zones as WoW's, beasts and the heavies alone, folk in twos and
+ *  threes (`lives`, ARPG.out and .crowd); in a dungeon or raid (`deep`) a pack by your level (ARPG.pack), the heavies two.
+ *  A boss, a beast that leaves you be or one of ALONE, always by itself. */
+export const packSize = (t: EnemyType, level: number, deep = false) => isBoss(t) || PASSIVE.includes(t) || ALONE.includes(t) ? 1
+  : deep ? grows(t) ? ARPG.pack.filter(([l]) => level >= l).at(-1)![1] : ARPG.out
+  : !grows(t) || lives(t) === 'alone' ? 1 : lives(t) === 'crowd' ? ARPG.crowd : ARPG.out;
+/** An ordinary mob's toughness here (TOUGH). */
+const toughHere = (s: State, t: EnemyType, level: number, n = 1) => tough(level, t) * (isRift(hereKind(s)) ? between(TOUGH.deep, hardIn(s)) : n > 2 ? TOUGH.three : n > 1 ? TOUGH.pair : 1);
 function spawnOne(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent[], lying: boolean, rising: boolean, i: number, type = def.enemies[k]) {
   const a = (k / def.enemies.length) * Math.PI * 2 + 0.4 + i * 2.1;
   let r: number; [r, s.seed] = rand(s.seed);
@@ -3291,14 +3300,14 @@ function spawnOne(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent
   // (Not in the rock, the woods or a tent: round the ring to the first clear spot.)
   if (i) { const z = zone(s.worldSeed); for (let j = 1; j < 9 && !standable(z, home); j++) { home.x = def.x + Math.sin(a + j * 0.7) * ring; home.z = def.z + Math.cos(a + j * 0.7) * ring; } if (!standable(z, home)) collide(s.worldSeed, home, ENEMIES[type].radius); }
   if (!isBoss(type)) collide(s.worldSeed, home, Math.min(0.5, ENEMIES[type].radius)); // (nor inside the mountains round the zone's edge, where no one can follow)
-  const d = ENEMIES[type], level = isBoss(type) ? bossLevel(questLevelOf(s)) : campLevel(baseOf(s), s.bounty ? 0 : def.tier, !!d.poise), full = Math.round(d.hp * mobScale(level).hp * (isBoss(type) ? bossHp(level) * raidEase(s, false) : 1) * riftHp(s)), hp = c.swarm ? Math.min(OPENING.most, Math.ceil(full * OPENING.hp)) : full;
+  const d = ENEMIES[type], level = isBoss(type) ? bossLevel(questLevelOf(s)) : campLevel(baseOf(s), s.bounty ? 0 : def.tier, !!d.poise), full = Math.round(d.hp * mobScale(level).hp * (isBoss(type) ? bossHp(level) * raidEase(s, false) * bossPace(s) : toughHere(s, type, level, packSize(def.enemies[k], s.level))) * riftHp(s)), hp = c.swarm ? Math.ceil(full * OPENING.hp) : full;
   const e: Enemy = { id: s.nextId++, type, level, camp: c.id, slot: k, home: { ...home }, pos: { ...home }, knock: { x: 0, z: 0 }, facing: isBoss(type) ? watchFacing(zone(s.worldSeed), home) : r * 6.28,
     hp, maxHp: hp, state: rising ? 'spawn' : lying && RISEN.includes(type) ? 'lying' : 'idle', t: rising ? CAMP.rise : 0, cd: 0.5 + r * 0.5, token: false, orbit: r < 0.5 ? -1 : 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, ...(c.swarm ? { weak: true as const } : {}) };
   s.enemies.push(e);
   // Now and then one of them is a rare elite (RARE), decided already (updateRare) so the maps show it.
   if (c.rare?.slot === k && !i) {
     e.rare = c.rare.name; e.level += RARE.levels;
-    e.hp = e.maxHp = Math.round(d.hp * mobScale(e.level).hp * RARE.hp * riftHp(s));
+    e.hp = e.maxHp = Math.round(d.hp * mobScale(e.level).hp * RARE.hp * toughHere(s, type, e.level) * riftHp(s));
     ev.push({ type: 'rare', id: e.id, name: e.rare });
   }
   if (rising) ev.push({ type: 'spawn', id: e.id });

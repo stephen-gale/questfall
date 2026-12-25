@@ -21,7 +21,7 @@ export type CompanionId = 'bombaycat' | 'treefrog' | 'crimsonsnake' | 'dunmorogh
 export interface CompanionDef { name: string; who: string; types: EnemyType[]; zones?: ZoneKind[] }
 
 /** A kill's chance of its kind's companion. */
-export const COMPANION = { chance: 0.0025 };
+export const COMPANION = { chance: 0.0075 };
 
 /** In the order Collections shows them (Steve 2026-12-24: "a defined sensible order"): like with like. */
 export const COMPANIONS: Record<CompanionId, CompanionDef> = {

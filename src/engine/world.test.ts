@@ -210,7 +210,7 @@ describe('the world', () => {
     expect(run(far, 3).s.camps[CI].status).toBe('dormant');
   });
 
-  it('packs mix their kind\'s variants (lions and huntresses, centaur warhoofs and windseers), now and then all one', () => {
+  it('packs mix their kind\'s variants (quilboar and their geomancers), now and then all one', () => {
     const s = there(newGame(7), 'barrens'), z = zone(s.worldSeed);
     expect(mixOf(z, 'lion').sort()).toEqual(['lion', 'lioness']);
     expect(mixOf(z, 'centaurbrute')).not.toContain('centaurbrute'); // (a heavy only heads a pack)
@@ -227,7 +227,7 @@ describe('the world', () => {
     const mixed = packs.filter(p => new Set(p).size > 1).length;
     expect(mixed).toBeGreaterThan(packs.length / 3);
     expect(mixed).toBeLessThan(packs.length);
-    expect(packs.some(p => p.includes('lion') && p.includes('lioness'))).toBe(true);
+    expect(packs.some(p => p.includes('quilboar') && p.includes('earthcaller'))).toBe(true);
   });
 
   it('one killed comes back by itself after a while, not when you walk away and back', () => {

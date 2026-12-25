@@ -6,7 +6,7 @@ import { questsFor } from './maps/pact';
 import { ORDER, ROAD, riftBlow, riftHealth, bossRoom, riftSpot, riftWorth, roadReached, sparePacks, stepOf, stepTier, stepOpen, stepsOpen } from './rifts';
 import { idle, newGame, run } from './testkit';
 import { mods } from './talents';
-import { ENEMIES, PASSIVE, RIFT, RIFT_LOOT, SHOOTERS, TICK } from './tuning';
+import { ENEMIES, PASSIVE, RIFT, RIFT_LOOT, SHOOTERS, TICK, TOUGH, between } from './tuning';
 import { ARMOUR_KINDS, EPIC, EPIC_SETS, pieceKey, isSetPiece, setTier, SETS, rollItem, LOOT, usable, type Item } from './loot';
 import { guardianIn } from './guardians';
 import { rareNamed, rareType, ZONE_RARES } from './rares';
@@ -28,7 +28,7 @@ const enter = (s: State, how = 'moltencore', riftAny = false) => how === 'in' ? 
 function sets(go: () => State, n: number, mind = (_: State) => {}) {
   const out: Item[] = [];
   for (let k = 0; k < n; k++) {
-    const s0 = go(); s0.seed = k * 7919 + 1; mind(s0);
+    const s0 = go(); s0.seed = Math.imul(k + 1, 0x9e3779b1) | 0; mind(s0);
     const at = s0.rift; let s = s0; s.rift = at; s.rift!.fill = RIFT.need; s = run(s, 1).s;
     const g = s.enemies.find(e => e.id === s.boss)!; s.enemies = [g]; g.state = 'chase'; g.t = 0; g.hp = 1; s.player.pos = { x: g.pos.x + 1.6, z: g.pos.z };
     out.push(...fell(s, 600, s => !!s.rift?.home).ev.flatMap(e => e.type === 'drop' ? [e.item] : []));
@@ -85,7 +85,7 @@ describe('the dungeons and raids', () => {
     const from = s0(20); from.recent.rifts = ['ragefire']; const r = dungeon(from, 'wailingcaverns'); let s = r.state;
     expect(s.rift).toMatchObject({ id: 'wailingcaverns', zone: 'wailingcaverns', on: true, fill: 0 }); expect(hereKind(s)).toBe('wailingcaverns');
     const hp = (id: string) => { let s = dungeon(atStone(), id).state; s.seed = 9; s.rift!.fill = RIFT.need; s = run(s, 1).s; return s.enemies.find(e => e.id === s.boss)!.maxHp; };
-    expect(hp('stratholmedead+') / hp('stratholmedead')).toBeCloseTo(riftHealth(stepOf('stratholmedead+')!.hard) * BOSS_EASE['stratholmedead+'], 1);
+    expect(hp('stratholmedead+') / hp('stratholmedead')).toBeCloseTo(riftHealth(stepOf('stratholmedead+')!.hard) * BOSS_EASE['stratholmedead+'] * between(TOUGH.boss, stepOf('stratholmedead+')!.hard) / between(TOUGH.boss, 1), 1);
     // (Home beside the stone; a rare or an epic, a tick on the list, the next one open.)
     const done = clearRift(s); s = done.s; expect(s.recent.rifts).toEqual(['ragefire', 'wailingcaverns']); expect(done.ev.find(e => e.type === 'riftClear')).toMatchObject({ id: 'wailingcaverns' });
     expect(done.ev.some(e => e.type === 'drop' && (e.item.rarity === 'blue' || e.item.rarity === 'epic'))).toBe(true); expect(stepOpen(20, s.recent, ROAD[2].id)).toBe(true);
@@ -223,7 +223,7 @@ describe('the dungeons and raids', () => {
 
   it('is harder a set: more health and harder blows', () => {
     const boss = (id: string) => { const s0 = atStone(); s0.seed = 77; let { state: s } = enter(s0, id); s.rift!.fill = RIFT.need; s = run(s, 1).s; return s.enemies.find(e => e.id === s.boss)!.maxHp; };
-    expect(boss('naxxramas+') / boss('naxxramas')).toBeCloseTo(riftHealth(stepOf('naxxramas+')!.hard) / riftHealth(40) * BOSS_EASE['naxxramas+'] / BOSS_EASE.naxxramas, 1); expect(riftBlow(10)).toBeGreaterThan(3);
+    expect(boss('naxxramas+') / boss('naxxramas')).toBeCloseTo(riftHealth(stepOf('naxxramas+')!.hard) / riftHealth(40) * BOSS_EASE['naxxramas+'] / BOSS_EASE.naxxramas * between(TOUGH.boss, stepOf('naxxramas+')!.hard) / between(TOUGH.boss, 40), 1); expect(riftBlow(10)).toBeGreaterThan(3);
   });
 
   it('always leaves a piece of its own set, any of them, had already or not, and a token of it (Steve 2026-12-24)', () => {

@@ -21,7 +21,7 @@ const M = (kind: MountKind, name: string, swift?: boolean): MountDef => ({ name,
 const F = (kind: MountKind, name: string, swift: boolean, who: string, types: EnemyType[], more: { zones?: ZoneKind[]; chance?: number } = {}): MountDef => ({ ...M(kind, name, swift), from: { who, types, ...more } });
 const DWARVES: EnemyType[] = ['ironguard', 'firebinder'], ORCS: EnemyType[] = ['orc', 'orccaster'], SILITHIDS: EnemyType[] = ['silithid', 'silithidreaver', 'silithidwasp'];
 /** A kill's chance of a rare mount of its kind's, and Baron Rivendare's of his, killed far less often. */
-export const RARE_MOUNT = { level: SWIFT_LEVEL, chance: 0.001, baron: 0.02 };
+export const RARE_MOUNT = { level: SWIFT_LEVEL, chance: 0.003, baron: 0.02 };
 export const MOUNTS = {
   brownhorse: M('horse', 'Brown Horse'), chestnutmare: M('horse', 'Chestnut Mare'), blackstallion: M('horse', 'Black Stallion'),
   palomino: M('horse', 'Palomino'), pinto: M('horse', 'Pinto'), whitestallion: M('horse', 'White Stallion'),

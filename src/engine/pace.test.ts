@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { chargesLeft, newGame, newMove, setStyle, step } from './sim';
 import { CLASS_TALENTS, addFx, canLearn, mods, talentFx } from './talents';
 import { CLASSES, kitOf, ratingFor, type ClassId, type Item } from './loot';
-import { LEADER, PRESS, RESOURCES, TICK, bossHp, resourceOf, splashShare, CHARGE, type AbilityId } from './tuning';
+import { LEADER, PRESS, RESOURCES, TICK, bossHp, GCD, resourceOf, splashShare, CHARGE, type AbilityId } from './tuning';
 import { detour } from './nav';
 import { standable, zone, zoneSeed, type ZoneKind } from './world';
 import type { Enemy, GameEvent, Input, State } from './types';
@@ -32,7 +32,7 @@ const used = (ev: GameEvent[]) => ev.flatMap(e => e.type === 'ability' ? [e.id] 
 
 describe('presses', () => {
   it('one made during another move goes off as soon as that ends', () => {
-    const r = run(fight('knight', 60), 1.2, k => k === 0 ? 'mortalstrike' : k === 3 ? 'heroic' : null);
+    const r = run(fight('knight', 60), GCD + 0.1, k => k === 0 ? 'mortalstrike' : k === 3 ? 'heroic' : null);
     expect(used(r.events)).toEqual(['mortalstrike', 'heroic']);
   });
   it('is not kept for long: nothing goes off by itself well after', () => {

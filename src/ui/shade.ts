@@ -50,13 +50,20 @@ function footOf(kind: string, parts: Part[]) {
   }
   return f;
 }
+/** How high a dungeon's paving is, and a hair (m): world.ts stands its floors' models that much up. */
+const LAID = 0.115;
 const NONE = /grass|fern|flower|tuft|reed|floor_tile|rubble|grave_|dirt|pebble|web|bone|lily|weed|mountain|cliff|crater|lake|oasis|springs|pit$|dune|bridge|jetty|dock|rug|ribcage|meeting_ring/;
 const LEAFY = /tree|oak|pine|palm|birch|willow|acacia|orchard|mangrove|fern_tree|bamboo/;
-/** The shadows of a chunk's scenery, by which of the three they are. */
-export function shadesOf(kinds: { kind: string; parts: Part[]; props: Prop[] }[]): Map<Shade, THREE.Matrix4[]> {
+/** The shadows of a chunk's scenery, by which of the three they are. `laid`: a dungeon's, which lie on its paving (under it, as they were till 2026-12-25, none showed). */
+export function shadesOf(kinds: { kind: string; parts: Part[]; props: Prop[] }[], laid = false): Map<Shade, THREE.Matrix4[]> {
   const out = new Map<Shade, THREE.Matrix4[]>(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
   const crowns: [number, number][] = []; // (in a thicket one crown's shadow stands for its neighbours': laid over each other they'd go black)
   for (const { kind, parts, props } of kinds) {
+    if (/^dg_[a-z]+_wall/.test(kind)) { // (the dark along a wall's foot: each length's meets its neighbours', half and half)
+      const f = footOf(kind, parts);
+      for (const p of props) { const c = Math.cos(p.rot), s = Math.sin(p.rot), x = f.x * p.scale, z = f.z * p.scale; (out.get('box') ?? out.set('box', []).get('box')!).push(new THREE.Matrix4().compose(new THREE.Vector3(p.x + x * c + z * s, laid ? LAID : 0.03, p.z - x * s + z * c), q.setFromAxisAngle(up, p.rot), new THREE.Vector3(f.w * p.scale * 1.2, 1, f.d * p.scale + 1.5))); }
+      continue;
+    }
     if (NONE.test(kind) || kind.startsWith('hall_') || (kind.startsWith('dg_') && /_(floor|wall|low|block|rock|thorn|torch|cracks|puddle|pool|slime|drift|planks|rails|straw|bedroll|furs|ruin)/.test(kind))) continue; // (nor a dungeon's walls, or what lies flat)
     const f = footOf(kind, parts), shape: Shade = /^t_(?!.*(tree|oak|meeting))|^wall|hw_crypt|house|shack|tent|crate|fence|gate/.test(kind) ? 'box' : LEAFY.test(kind) && !/dead|bare|stump|log/.test(kind) ? 'leaf' : 'round';
     for (const p of props) {
@@ -65,7 +72,7 @@ export function shadesOf(kinds: { kind: string; parts: Part[]; props: Prop[] }[]
       const w = f.w * p.scale * grow + pad, d = f.d * p.scale * grow + pad; if (Math.max(w, d) > 14) continue;
       if (shape === 'leaf') { if (crowns.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < Math.min(6, w * 1.1))) continue; crowns.push([p.x, p.z]); }
       const lean = Math.min(SHADE.most, h * (shape === 'leaf' ? 1 : 0.6)), c = Math.cos(p.rot), s = Math.sin(p.rot), ox = f.x * p.scale, oz = f.z * p.scale;
-      const m = new THREE.Matrix4().compose(new THREE.Vector3(p.x + ox * c + oz * s + SHADE.lean[0] * lean, 0.03, p.z - ox * s + oz * c + SHADE.lean[1] * lean), q.setFromAxisAngle(up, p.rot), new THREE.Vector3(w, 1, d));
+      const m = new THREE.Matrix4().compose(new THREE.Vector3(p.x + ox * c + oz * s + SHADE.lean[0] * lean, laid ? LAID : 0.03, p.z - ox * s + oz * c + SHADE.lean[1] * lean), q.setFromAxisAngle(up, p.rot), new THREE.Vector3(w, 1, d));
       (out.get(shape) ?? out.set(shape, []).get(shape)!).push(m);
     }
   }

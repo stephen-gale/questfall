@@ -27,7 +27,7 @@ import { HILL, contactOf, giverOf, inWordsOf, questStory, slayLine, wardenOf, ty
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { GUARDIANS } from './engine/guardians';
-import { PROFESSIONS, REPUTATION, RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { PROFESSIONS, REPUTATION, RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions';
 import { companionIcon } from './ui/companion';
@@ -863,7 +863,7 @@ async function start() {
     const sk = skillOf(id);
     if (sk?.pet || sk?.petNext) if (!state.pet || state.pet.state === 'down') return 'You have no pet.';
     if (sk?.aim === 'self' && !sk.damage && !sk.next && !(p.cds?.[id])) { if (sk.heal && p.hp >= p.maxHp) return 'You are at full health.'; if (sk.guard && (p.shield ?? 0) >= Math.round(p.maxHp * sk.guard)) return 'Your shield still holds.'; }
-    if (!chargesLeft(p, m, id) || p.gcd > 0) return 'Ability is not ready yet.';
+    if (!chargesLeft(p, m, id)) return 'Ability is not ready yet.';
     if (p.rage < m.cost(id)) return `Not enough ${RES[barOf(CLS, state.style)].toLowerCase()}`;
     if (base === 'charge' && CLS !== 'paladin' && tgt && Math.hypot(tgt.pos.x - p.pos.x, tgt.pos.z - p.pos.z) < CHARGE.min) return 'Target too close.';
     if (!inRangeFor(state, id)) return tgt ? 'Out of range.' : 'You have no target.';
@@ -3114,9 +3114,11 @@ async function start() {
       const cd = left || !full ? 0 : cooling(p, id) / full - (most - 1); // (with a charge left it's ready)
       if (most > 1) b.dataset.n = String(left);
       else if (sk?.next || sk?.petNext) b.dataset.n = String((sk.next ? p.boost?.id === id ? p.boost.n : 0 : state.pet?.boost?.n) || ''); // (blows left of it)
-      const gcd = GCD ? p.gcd / GCD : 0;
-      b.style.setProperty('--cd', String(Math.ceil(Math.max(cd, gcd) * 180) / 180)); // (in steps of 2°: painted afresh each time it moves)
-      b.classList.toggle('cooling', cd > 0 || gcd > 0);
+      // (The global cooldown: a lighter sweep, the icon left bright, so a move with a cooldown of its own still to run stands out.)
+      const gcd = OFF_GCD.includes(base) ? 0 : p.gcd / GCD, own = cd > 0 && cd * full > gcd * GCD;
+      b.style.setProperty('--cd', String(Math.ceil((own ? cd : gcd) * 180) / 180)); // (in steps of 2°: painted afresh each time it moves)
+      b.classList.toggle('cooling', own); b.classList.toggle('pausing', !own && gcd > 0);
+      b.classList.toggle('next', p.press?.id === id); // (pressed during it: goes off as it ends)
       // Lit only with the rage and an enemy in range. Else (Steve 2026-12-18): grey with nothing in range; red when what
       // you're targeting is in range but you're short of rage (energy, mana).
       const inRange = inRangeFor(state, id), short = p.rage < m0.cost(id);

@@ -44,8 +44,8 @@ export function splitLiving(file: string, part: Part, glow: number, tint: THREE.
     if (!k) {
       if (past && level && v[0].y > 2 && alike(c.setRGB(col.getX(at[0]), col.getY(at[0]), col.getZ(at[0])), past[0])) { put(at, v, 0, KIND.beyond, () => [0, 0, 0, past[1]]); a8.setHex(past[2]).toArray(T, T.length - 12); a8.toArray(T, T.length - 8); a8.toArray(T, T.length - 4); continue; }
       const l = level ? S.l?.find(d => d[6] !== undefined && v.every(p => Math.abs(p.y - d[1]) < 0.14) && inBox(v, d[0], d[2], d[3], d[4]) && alike(c.setRGB(col.getX(at[0]), col.getY(at[0]), col.getZ(at[0])), d[6])) : undefined;
-      const p = level && !l ? S.p?.find(d => v.every(p => Math.abs(p.y - d[1]) < 0.12) && inBox(v, d[0], d[2], d[3], d[4]) && col.getX(at[0]) + col.getY(at[0]) + col.getZ(at[0]) < 0.06) : undefined;
-      if (l) put(at, v, 0, KIND.water + l[5], box(l)); else if (p) put(at, v, 0, KIND.pit, box(p)); else keep.push(...at);
+      const p = level && !l ? S.p?.find(d => v.every(p => Math.abs(p.y - d[1]) < 0.12) && inBox(v, d[0], d[2], d[3], d[4]) && col.getX(at[0]) + col.getY(at[0]) + col.getZ(at[0]) < 0.08) : undefined;
+      if (l) put(at, v, 0, KIND.water + l[5], box(l)); else if (p) { put(at, v, p[6], KIND.pit, q => [q.x - p[0], q.z - p[2], p[7] ? -p[3] : p[3], p[4]]); for (const back of [12, 8, 4]) a8.setHex(p[5]).toArray(T, T.length - back); } else keep.push(...at);
       continue;
     }
     if (level && v[0].y < 0.3 && /_rim_/.test(file)) { put(at, v, k, file.startsWith('lm_uc') ? KIND.slime : KIND.water, () => [0, 0, 6, 6]); continue; } // (a city's canals and lakes, any shape)
@@ -80,11 +80,11 @@ const a8 = new THREE.Color();
 function alike(c: THREE.Color, hex: number) { a8.setHex(hex); return Math.abs(c.r - a8.r) + Math.abs(c.g - a8.g) + Math.abs(c.b - a8.b) < 0.05 + 0.4 * (a8.r + a8.g + a8.b); }
 
 const ROUGH: { value: THREE.Texture | null } = { value: null };
-let mat: THREE.MeshLambertMaterial | null = null;
-/** What they're all drawn with but the flames (its shader needs `vSeeWorld`, the world position: `seeThrough`, world.ts). */
-export function livingMaterial(): THREE.MeshLambertMaterial {
-  if (mat) return mat;
-  mat = new THREE.MeshLambertMaterial({ name: 'living' });
+const mats = new Map<string, THREE.MeshLambertMaterial>();
+/** What they're all drawn with but the flames (its shader needs `vSeeWorld`, the world position: `seeThrough`, world.ts). `own`: one apart, for what's cut away differently. */
+export function livingMaterial(own = ''): THREE.MeshLambertMaterial {
+  const had = mats.get(own); if (had) return had;
+  const mat = new THREE.MeshLambertMaterial({ name: 'living' }); mats.set(own, mat);
   const [stone] = paintTiles(); void loadGround().then(() => { ROUGH.value = packOf('rock', 'cracked', 'grass'); });
   mat.onBeforeCompile = sh => {
     sh.uniforms.tWaves = { value: wavesTex() }; sh.uniforms.tStone = { value: stone }; sh.uniforms.uLiveT = U.time; sh.uniforms.tRough = ROUGH;
@@ -102,8 +102,8 @@ const mat2 LIVE_TURN = mat2(0.8, -0.6, 0.6, 0.8);`)
       .replace('#include <clipping_planes_pars_fragment>', `#include <clipping_planes_pars_fragment>\n${LIVE}`) // (after `vSeeWorld`)
       .replace('#include <color_fragment>', `{
     vec3 rd = normalize(vSeeWorld - cameraPosition), n = normalize(vLiveN), c = pow(max(vTone.rgb, vec3(0.0)), vec3(0.4545)); // (c: as it shows on the screen)
-    float kind = floor(vTone.a + 0.5); selfLit = vGlow;
-    c = kind < 0.5 ? liveCrystal(c, n, rd) : kind < 1.5 ? liveWater(c) : kind < 2.5 ? liveSlime(c) : kind < 3.5 ? liveLava(c) : kind < 6.5 ? liveFalls(c, kind - 4.0) : kind < 7.5 ? livePane(c, n, rd) : kind < 8.5 ? livePit(rd) : liveBeyond(c, vLive.w);
+    float kind = floor(vTone.a + 0.5); selfLit = kind > 7.5 && kind < 8.5 ? 0.0 : vGlow; // (a pit's: how deep it is)
+    c = kind < 0.5 ? liveCrystal(c, n, rd) : kind < 1.5 ? liveWater(c) : kind < 2.5 ? liveSlime(c) : kind < 3.5 ? liveLava(c) : kind < 6.5 ? liveFalls(c, kind - 4.0) : kind < 7.5 ? livePane(c, n, rd) : kind < 8.5 ? livePit(c, rd, vGlow) : liveBeyond(c, vLive.w);
     if (kind > 2.5 && kind < 3.5 || kind > 5.5 && kind < 6.5) selfLit = 1.0; else if (kind > 6.5 && kind < 7.5 || kind < 0.5) selfLit = max(selfLit, 0.8);
     ownGlow = c; diffuseColor.rgb = pow(max(c, vec3(0.0)), vec3(2.2));
   }`)
@@ -135,6 +135,7 @@ vec3 liveWater(vec3 c) {
   return c + vec3(0.5, 0.52, 0.5) * glint;
 }
 vec3 liveSlime(vec3 c) {
+  float tar = 1.0 - smoothstep(0.14, 0.26, max(c.r, max(c.g, c.b))); c = mix(c, vec3(0.27, 0.22, 0.21), tar); // (near black: tar, thick and slow, a dull shine on its swells)
   vec2 p = vSeeWorld.xz; float t = uLiveT, e = liveShore();
   vec4 lo = texture2D(tWaves, p / 7.0 + t * 0.006), a = texture2D(tWaves, p / 5.5 + (lo.rg - 0.5) * 0.5 + vec2(0.004, 0.006) * t), b = texture2D(tWaves, LIVE_TURN * p / 2.6 - vec2(0.007, 0.004) * t);
   float skin = smoothstep(0.02, 0.55, a.z), swell = lo.a * 0.6 + a.a * 0.4;
@@ -145,7 +146,7 @@ vec3 liveSlime(vec3 c) {
   vec2 at = fract(q) - vec2(0.3 + 0.4 * h, 0.3 + 0.4 * fract(h * 17.0)); float R = 0.24 * sqrt(life) * step(0.35, h), d = length(at);
   float ball = smoothstep(R, R - 0.04, d) * step(life, 0.94) * step(0.03, R);
   c = mix(c, mix(dark * 1.4, livePale(c, 0.25), smoothstep(R, 0.0, d)) + smoothstep(0.06, 0.0, length(at - vec2(-0.3, -0.35) * R)) * 0.5, ball);
-  c += livePale(c, 0.4) * smoothstep(0.72, 0.95, b.a * 0.6 + b.r * 0.5) * 0.35;
+  c += livePale(c, 0.4) * smoothstep(0.72, 0.95, b.a * 0.6 + b.r * 0.5) * 0.35 * (1.0 - tar) + vec3(0.2, 0.21, 0.25) * smoothstep(0.55, 0.72, a.r * 0.5 + lo.g * 0.5) * tar;
   return mix(c * 0.45 + dark * 0.3, c, smoothstep(0.0, 0.3, e));
 }
 vec3 liveMelt(float heat, vec3 c) { return mix(vec3(0.13, 0.07, 0.06), mix(c * vec3(0.95, 0.55, 0.45), livePale(c, 0.35) * vec3(1.05, 1.0, 0.75), smoothstep(0.45, 1.0, heat)), smoothstep(0.08, 0.5, heat)); }
@@ -181,14 +182,18 @@ vec3 livePane(vec3 c, vec3 n, vec3 rd) {
   g *= 0.6 + 0.4 * smoothstep(0.0, 0.08, in1); g *= 0.75 + 0.25 * smoothstep(0.0, 0.35, h.y - p.y);
   return g;
 }
-vec3 livePit(vec3 rd) {
-  vec2 h = vLive.zw, o = vLive.xy / h, d = rd.xz / max(-rd.y, 0.1) / h; // (across, for each metre down)
-  float A = max(dot(d, d), 1e-5), B = dot(o, d), C = min(dot(o, o) - 1.0, 0.0), deep = (-B + sqrt(max(B * B - A * C, 0.0))) / A; vec2 at = o + d * deep;
-  float round = atan(at.y, at.x) * min(h.x, h.y); float g = texture2D(tStone, vec2(round / 2.6, deep / 2.2)).r, ledge = texture2D(tWaves, vec2(round / 9.0, deep / 4.0)).a;
-  vec3 c = vec3(0.34, 0.27, 0.36) * clamp(1.0 + (g - 0.5) * 2.0, 0.3, 1.8) * (0.6 + 0.8 * ledge) * exp(-deep * 0.42);
-  float far = smoothstep(2.0, 9.0, deep), breath = 0.7 + 0.3 * sin(uLiveT * 0.8);
-  c += vec3(0.24, 0.06, 0.22) * far * breath * (0.5 + texture2D(tWaves, (vLive.xy + rd.xz * 6.0) / 7.0 + uLiveT * 0.01).a);
-  return c * (0.35 + 0.65 * smoothstep(0.0, 0.12, 1.0 - length(o)) );
+// (Its walls and, if it has one, its floor, worked out from where the look goes in: h.x less than 0, square sides.)
+vec3 livePit(vec3 c, vec3 rd, float bed) {
+  bool square = vLive.z < 0.0; vec2 h = abs(vLive.zw), o = vLive.xy / h, d = rd.xz / max(-rd.y, 0.1) / h; // (across, for each metre down)
+  float A = max(dot(d, d), 1e-5), B = dot(o, d), C = min(dot(o, o) - 1.0, 0.0), deep = (-B + sqrt(max(B * B - A * C, 0.0))) / A, round = 0.0, edge = 1.0 - length(o);
+  if (square) { vec2 way = (1.0 - o * sign(d)) / (abs(d) + 1e-4); deep = min(way.x, way.y); round = way.x < way.y ? vLive.y + rd.z / max(-rd.y, 0.1) * deep : vLive.x + rd.x / max(-rd.y, 0.1) * deep + 3.0; edge = 1.0 - max(abs(o.x), abs(o.y)); }
+  else { vec2 at = o + d * deep; round = atan(at.y, at.x) * min(h.x, h.y); }
+  bool floored = bed > 0.0 && deep > bed; vec2 foot = vLive.xy + rd.xz / max(-rd.y, 0.1) * bed;
+  float g = floored ? texture2D(tRough, foot / 2.6 + 0.2).g : texture2D(tStone, vec2(round / 2.6, deep / 2.2)).r, ledge = floored ? 0.6 : texture2D(tWaves, vec2(round / 9.0, deep / 4.0)).a;
+  if (floored) { deep = bed; vec2 q = (h - abs(foot)) ; g *= 0.35 + 0.65 * smoothstep(0.0, 0.5 * min(h.x, h.y), square ? min(q.x, q.y) : (1.0 - length(foot / h)) * min(h.x, h.y)); } // (dark where it meets the walls)
+  vec3 r = c * 0.55 * clamp(1.0 + (g - 0.5) * 2.0, 0.3, 1.8) * (0.6 + 0.8 * ledge) * exp(-deep * 0.42);
+  if (bed <= 0.0) r += c * c * vec3(0.62, 0.2, 0.55) * smoothstep(2.0, 9.0, deep) * (0.7 + 0.3 * sin(uLiveT * 0.8)) * (0.5 + texture2D(tWaves, (vLive.xy + rd.xz * 6.0) / 7.0 + uLiveT * 0.01).a);
+  return r * (0.35 + 0.65 * smoothstep(0.0, 0.12, edge));
 }
 // The rock (or the hull) a city's cut out of, seen from over it: the grounds' own tiles, great and small (tiles.ts).
 vec3 liveBeyond(vec3 c, float what) {

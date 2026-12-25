@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { packOf } from './tiles';
 import { reliefOf } from './relief';
-import { SLABS } from './slabs';
+import { SLABS, lainOn } from './slabs';
 
 type Draw = (g: CanvasRenderingContext2D, S: number, r: () => number) => void;
 const S = 512;
@@ -180,16 +180,27 @@ function textures() {
 /** Gear (weapons and shields) moves with its bearer, so it keeps its own look: patterns laid by world position would swim. */
 export const isGear = (kind: string) => /^(aw_|fw_|qw_|sk_|kb_)/.test(kind);
 
+/** Whether a material is a tree's leaves, by the packs' names for it. */
+export const leafy = (mat: THREE.Material) => /^(Dark)?Green$/.test(mat.name);
+
 export type Role = 'floor' | 'built' | 'hall' | 'rock' | 'plant' | 'plain' | 'auto';
+/** Dungeon pieces that are all or mostly leaves (a tree in a planter: its kerb is stone, which a plant's paint sees to). */
+const GROWN = /_(pine|pine_b|cypress|yew|shrub|sprouts|burnt|tree|trees|tree_b|tree_bit|redtree|goldtree|winetree|fern|hedge|garden|gardens|planter|vine|vines|roots?|rootarch|logs?|reeds|grass|moss|lily|bloom|flower|pods?|pods_bit|coral|shrooms?|mushrooms|shroomthrone|spores)$/;
+/** Outland's and Northrend's own trees and undergrowth (`lm_ft_`, `lm_fd_`), but for their crystal, bones, ice and cracks. */
+const FAR_GROWN = /^lm_ft_(?!song_crystal)|^lm_fd_(bracken|frond|tundra|\w*(fern|torch|pike|log|shroom))/;
 export function paintRole(kind: string, file: string): Role {
   const k = `${kind} ${file}`;
+  if (/lm_[a-z]{2}_(tree|planter|bed)/.test(k)) return 'plant'; // (the capitals' trees and flower beds)
   if (/lm_((if|da|ex|uc|sm|sh|dl)_|tb_(rim|hall))/.test(k)) return 'rock'; // (the capitals', their blocks and tiles modelled one by one: worn like stone, never grained as wood for being brown)
   if (kind.startsWith('hall_')) return /pillar|column/.test(kind) ? 'plain' : 'hall'; // (a dungeon's halls: courses of blocks up their walls, flagstones underfoot)
   if (kind.startsWith('dg_')) { // (the dungeons' own, already coloured face by face: dungeonkit.py)
     if (/^dg_[a-z]+_(floor|lair|inlay)/.test(kind)) return 'floor'; // (its stones are modelled, each its own size: slabs.ts)
     if (/^dg_[a-z]+_(wall|low)/.test(kind)) return 'hall';
-    return /^dg_(rfc|wc|dm|mar)_(rock|falls|landslide)/.test(kind) ? 'rock' : /_(col|thorn|bones|ribs|bones|web|cocoon|crystal|eggs|orange|purple)/.test(kind) ? 'plain' : 'built';
+    if (GROWN.test(kind)) return 'plant';
+    if (/_(rock_[abc]|rocks|stalag|rubble|rubble_bit|heaps|spikes|jags|diggings|mound)$|^dg_(rfc|wc|dm|mar)_(falls|landslide)/.test(kind)) return 'rock';
+    return /_(ice|icewall|icicles|frosttomb)$/.test(kind) ? 'plain' : /_(col|thorn|bones|ribs|bones|web|cocoon|crystal|eggs|orange|purple)/.test(kind) ? 'plain' : 'built';
   }
+  if (/^lm_f[td]_/.test(kind) && FAR_GROWN.test(kind)) return 'plant';
   if (/^t_/.test(kind)) return /oak|tree/.test(kind) ? 'plant' : 'built'; // (the town's own: its archery range isn't an arch of rock)
   if (/logging|lumber|gate|^wall|_farm$|furbolg_logs|raven_hill|plague_arch/.test(k)) return 'built';
   if (/crystal|shards|ice_spire|bone|skull|skeleton|ribcage|_glow|egg|silithid_hive|raptor_den|fungal_vale|noxious_glade|thunder_bluff|telredor|marsh_giants|mire_giants|spawn_pods|sporeggar_huts|arakkoa_veil|legion_|kiljaeden|reaver_wreck|void_ridge|storm_spire|ecodome|ethereal_landing|nether_forge|tempest_ship|oshugun_peak|fallen_shard|ogrila|nexus_column|sindragosa|warsong_keep|angrathar|saronite_wall|shadow_vault|nerubian|goblin_works|pump_deck|fizzcrank|niffelem|frozen_war|wolvar_domes|azure_|engine_shaft/.test(k)) return 'plain';
@@ -213,18 +224,18 @@ export function paintHeights(list: { geometry: THREE.BufferGeometry; matrix: THR
 }
 
 /** Lay the painted detail into a scenery material (its shader must have `vSeeWorld`, the world position: world.ts). */
-export function paintDetail(mat: THREE.Material, role: Role) {
+export function paintDetail(mat: THREE.Material, role: Role, kind = '') {
   const [a, b] = textures();
   const before = mat.onBeforeCompile.bind(mat);
   mat.onBeforeCompile = (sh, r) => {
     sh.uniforms.tPaintA = { value: a }; sh.uniforms.tPaintB = { value: b };
     const floor = role === 'floor';
-    if (floor) sh.uniforms.tSlab = { value: packOf('stone', 'wood', 'metal') };
+    if (floor) { sh.uniforms.tSlab = { value: packOf('stone', 'wood', 'metal') }; sh.uniforms.uLain = { value: lainOn(kind) }; }
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>\nattribute float paintY;\nvarying float vPaintY;\n${floor ? SLABS.vertexHead : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvPaintY = paintY;\n${floor ? SLABS.vertex : ''}`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform sampler2D tPaintA, tPaintB;\nvarying float vPaintY;\n#define PAINT_${role.toUpperCase()} 1\n${floor ? SLABS.head : ''}`)
+      .replace('#include <common>', `#include <common>\nuniform sampler2D tPaintA, tPaintB;\nvarying float vPaintY;\n#define PAINT_${role.toUpperCase()} 1\n${leafy(mat) ? '#define LEAFY\n' : ''}${floor ? SLABS.head : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
   {
     vec3 pw = vSeeWorld, wn = normalize(cross(dFdx(pw), dFdy(pw)));
@@ -256,7 +267,11 @@ export function paintDetail(mat: THREE.Material, role: Role) {
     else if (lum > 0.5 && sat < 0.35) { d = texture2D(tPaintB, uv / 2.0).b; amt = 0.7; }
     else if (leaf) { d = texture2D(tPaintA, uv / 2.4).a; amt = 0.8; }
 #elif defined(PAINT_PLANT)
-    if (wood || lum < 0.12) { d = texture2D(tPaintB, sp / 1.0).a; amt = 0.85; }
+    // (Autumn's crowns are bark's colours: told from it by the material, or in a model all one by how high and how strong.)
+#ifdef LEAFY
+    wood = false;
+#endif
+    if ((wood && !(vPaintY > 0.55 && sat > 0.5 && lum > 0.27)) || lum < 0.12) { d = texture2D(tPaintB, sp / 1.0).a; amt = 0.85; }
     else if (stone && !leaf) { d = texture2D(tPaintB, (ay > 0.8 ? tp : sp) / 3.0).r; amt = 0.8; }
     else { d = texture2D(tPaintA, (ay > 0.8 ? tp : sp) / 2.4 + pw.y * 0.09).a; amt = 1.0; }
 #elif defined(PAINT_ROCK)
@@ -267,7 +282,11 @@ export function paintDetail(mat: THREE.Material, role: Role) {
     else if (wood) { d = texture2D(tPaintB, sp / 1.0).a; amt = 0.85; }
     else { d = texture2D(tPaintB, (ay > 0.8 ? tp : sp) / 3.0).r; amt = stone ? 0.8 : 0.5; }
 #endif
+#ifdef PAINT_FLOOR
+    float m = vBroad; // (in place of the mottle below, and worked out at the corners)
+#else
     float m = texture2D(tPaintB, pw.xz / 6.0 + pw.y * 0.05).g;
+#endif
     diffuseColor.rgb *= (1.0 + (d - 0.5) * 2.0 * amt * ${PAINT.detail.toFixed(2)}) * (1.0 + (m - 0.5) * ${(0.32 * PAINT.detail).toFixed(2)});
     // (Darker towards the foot, a little cooler in the shade: hand-painted models carry their own light.)
     float up = smoothstep(0.0, 1.0, vPaintY);
