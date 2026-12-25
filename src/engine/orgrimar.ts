@@ -26,6 +26,7 @@ const BUILT: Record<string, { solid: [number, number, number][]; door?: number }
   t_grove_org: { solid: [[0, 0, 3.6], [3.3, 3.4, 0.9], [-3, 3.6, 0.8]], door: 3.7 }, lm_org_mannoroth: { solid: [[0, 0, 2.1]] },
   t_sanctum_org: { solid: [[-2.2, 0, 3.4], [2.2, 0, 3.4], [-2.2, 4.9, 0.4], [2.2, 4.9, 0.4], [0, 3.6, 0.9]], door: 5 }, t_church_org: { solid: [[-1.6, 0, 3.4], [1.6, 0, 3.4], [-1.9, 4.9, 0.4], [1.9, 4.9, 0.4], [0, 3.6, 0.9]], door: 5 },
   t_den_org: { solid: [[0, -1.2, 2.6], [-2.9, 0.4, 1.4], [2.9, 0.4, 1.4], [-2.1, 2.4, 0.5], [2.1, 2.4, 0.5]], door: 2.4 }, t_hall_org: { solid: [[0, -1.2, 2.6], [-2.9, 0.4, 1.4], [2.9, 0.4, 1.4], [-2.1, 2.4, 0.5], [2.1, 2.4, 0.5]], door: 2.4 },
+  t_barrow_org: { solid: [[0, -0.8, 3.7], [-1.8, 2.3, 1.1], [1.8, 2.3, 1.1], [-3, 0.5, 1.5], [3, 0.5, 1.5], [-2.2, 3.7, 0.3], [2.2, 3.7, 0.3]], door: 3.6 }, // (the Dread Knight's: the same old hill, under another city)
   lm_org_pool: { solid: [[-2.6, 0, 2.6], [0, 0, 3.2], [2.6, 0, 2.6]] }, lm_org_chasm: { solid: [[-1, 0, 2.2], [1, 0, 2.2]] }, lm_org_watch: { solid: [[0, 0, 1.9]] },
   lm_org_gate: { solid: [] }, lm_org_tusks: { solid: [[-3.2, 0, 0.7], [3.2, 0, 0.7]] }, lm_org_lantern: { solid: [[0, 0, 0.5]] }, lm_org_coldfire: { solid: [[0, 0, 0.4]] }, lm_org_bonfire: { solid: [[0, 0, 1.4]] },
   lm_org_banner: { solid: [[0, 0, 0.4]] }, lm_org_sign: { solid: [[-0.7, 0, 0.35], [0.7, 0, 0.35]] }, lm_org_spikes: { solid: [[-1, 0, 0.5], [0, 0, 0.5], [1, 0, 0.5]] }, lm_org_ring: { solid: [[-4, 0, 0.7], [4, 0, 0.7], [-3.6, -2.4, 0.7], [3.6, -2.4, 0.7], [-3.6, 2.4, 0.7], [3.6, 2.4, 0.7]] },
@@ -49,7 +50,7 @@ const SPOTS: Spot[] = [
   // The Valley of Honor.
   ['t_barracks_org', 42, -31.4, S], ['t_archery_org', 28.8, -27.4, 0.2], ['lm_org_ring', 53, -19.6, S], ['t_home_a_org', 55.6, -29.6, -0.4], ['lm_org_banner', 35.4, -26.4, S], ['lm_org_banner', 48.8, -27.4, S], ['lm_org_spikes', 33, -11.4, 0.2], ['lm_org_spikes', 54.4, -11.8, -0.6],
   // The Valley of Wisdom.
-  ['t_hold_org', -41, -28.8, S], ['t_grove_org', -26.4, -25, -0.1], ['lm_org_mannoroth', -31.4, -11.6, S], ['lm_org_bonfire', -51, -17.6, S], ['lm_org_bonfire', -33.6, -19.8, S], ['lm_org_banner', -47.8, -20.6, S], ['lm_org_watch', -57, -26, 0.5], ['lm_org_lantern', -20.6, -14.8, S],
+  ['t_barrow_org', -55, -23, 0.3, 1.25], ['t_hold_org', -41, -28.8, S], ['t_grove_org', -26.4, -25, -0.1], ['lm_org_mannoroth', -31.4, -11.6, S], ['lm_org_bonfire', -48.6, -13.6, S], ['lm_org_bonfire', -33.6, -19.8, S], ['lm_org_banner', -47.8, -20.6, S], ['lm_org_watch', -57, -26, 0.5], ['lm_org_lantern', -20.6, -14.8, S],
 ];
 /** Small things about the place, nothing to bump into. */
 const BITS: Spot[] = [

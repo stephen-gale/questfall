@@ -12,7 +12,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, TALENT_LEVEL, campLevel, abilityFigure, withRank, rankGain, con, type QuestDef, CLASS_TALENTS, TREE_NAMES, allFx, canLearn, defence, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
 import { BONUSES, setCount } from './engine/sets';
-import { ARMOUR_KINDS, pieceKey, TIER_NAMES, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
+import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
 import { questMats, wayToBoard, wayToTrainer, raresUp, baseOf, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
@@ -22,7 +22,8 @@ import { isRift } from './engine/maps';
 import { scapeOf } from './ui/soundscape';
 import { BIOME_LABEL, settlementName } from './engine/names';
 import { markName } from './engine/landmarks';
-import { contactOf, giverOf, inWordsOf, questStory, slayLine, wardenOf, type Person } from './engine/story';
+import { WAKING } from './engine/risen';
+import { HILL, contactOf, giverOf, inWordsOf, questStory, slayLine, wardenOf, type Person } from './engine/story';
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { GUARDIANS } from './engine/guardians';
@@ -39,15 +40,15 @@ import { itemIcon as iconOf, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
 import { CREST_AUTHORS } from './ui/crests';
 import { crest, repCard, repRows, standingName } from './ui/reputation';
-import { EXALTED, REPS, STANDINGS, repAt, repsOf, standingWith, type RepId } from './engine/reputation';
+import { EXALTED, REPS, STANDINGS, repAt, repOf, repsOf, standingWith, type RepId } from './engine/reputation';
 import { BuildingPortrait, Face, Faces, Portrait, TargetFace } from './ui/portrait';
 import { GearIcons } from './ui/gearIcons';
 import { allEarned, checkAchievements, freezeStats, getAccountStats, getStats, noteClass, progress, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
 import { bossesIn, bossLore, loreOpen, placeLore } from './ui/lore';
-import { titleFor, titlesFor, withTitle } from './ui/titles';
-import { ACHIEVEMENTS, ACHIEVEMENT_POINTS, CATEGORIES, REGIONS, pointsOf, progressOf, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
+import { hasTitle, titleBy, titleFor, titleShare, titlesFor, withTitle } from './ui/titles';
+import { ACHIEVEMENTS, achievementsOf, CATEGORIES, REGIONS, pointsIn, pointsOf, progressOf, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
 import { bossesAt, completed, tallies, type Found } from './ui/dungeonLeft';
-import { ROAD, riftSpot, roadReached, stepOf, stepOpen, stepsOpen, type Step } from './engine/rifts';
+import { ROAD, riftSpot, roadReached, stepOf, stepTier, stepOpen, stepsOpen, type Step } from './engine/rifts';
 import type { Input, Rift, State } from './engine/types';
 import { buzz, hushAudio, isMuted, MUSIC_LEVELS, musicSetting, setMuted, setAmbience, setMusic, setMusicSetting, sfx, unlockAudio } from './ui/audio';
 import { Controls, HOLD_MS } from './ui/input';
@@ -61,6 +62,8 @@ import { hintDue, keepHints, loadHints, type HintId } from './ui/hints';
 import { SLOTS_HELD, loadoutOf, setFor, suggested, withSkill, type Loadout } from './ui/loadout';
 import { LOCAL_NAMES } from './ui/localNames';
 import { IDENTITY, SKILLS, skillOf, type GroundDef, type Skill } from './engine/skills';
+import { setsWorn } from './ui/gearLook';
+import { fetchWorn } from './ui/tierSets';
 import { figureOf, loadModels, requestAhead, type ModelKey } from './ui/models';
 import { randomName } from './ui/famousNames';
 import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_NAMES, factionOf, raceOf, racesFor, type Faction, type RaceId } from './ui/races';
@@ -76,7 +79,7 @@ import { checkToken, getToken, setToken } from './ui/github';
 import { RUN_VERSION, loadRun, saveRun, staleRun, type RunSave } from './ui/runSave';
 import { accountLine, heroLine, hhmm, parseStats, purse } from './ui/dashboard';
 import { CharStage, RACE_SCENE } from './ui/charStage';
-import { activeId, characters, changeRace, deleteCharacter, dropTestCharacter, isStale, newCharacter, newcomer, renameCharacter, selectCharacter, untouched } from './ui/roster';
+import { activeId, canMake, characters, changeRace, deleteCharacter, dropTestCharacter, isStale, newCharacter, newcomer, renameCharacter, selectCharacter, untouched } from './ui/roster';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 /** An element's words, set only when they change: set every frame, even to the same, they have the whole page laid out again. */
@@ -306,6 +309,7 @@ async function start() {
   if (run?.state.pet) need.push(PET_FAMILIES[run.state.pet.family].model as ModelKey);
   await loadModels(import.meta.env.BASE_URL, (d, t) => { $('load').style.width = `${d / t * 100}%`; }, [...new Set(heroes)], need); // (the heroes' races' models, if not Human's)
 
+  { const on = setsWorn(shownWorn(me), me.cls), race = raceOf(me); await fetchWorn(on.shared, on.tiers, race === 'human' ? undefined : race); } // (what he has on: any other character's comes in as the home screen shows them)
   if (run) requestAhead(mobModels(zone(wakeAt)));
   const view = new View(canvas, $('pops'), wakeAt, me.cls, raceOf(me)); // (the zone he'll wake in, so it's built only once)
   const minimap = new MiniMap($('minimap') as HTMLCanvasElement), subzone = $('subzone');
@@ -394,7 +398,7 @@ async function start() {
     rend: 'Your target and two near it bleed', thunderclap: 'Hit and slow all around you', overpower: 'After a dodge or parry: a heavy blow',
     arcane: 'An instant, heavy shot', concussive: 'Slow your target and gain Focus', multishot: 'Shoot your target and four near it', sting: 'Your target and two near it are poisoned',
     mark: 'Arcane Shot makes its target take more damage', rapidfire: 'After a crit: another quick shot', pierce: 'Auto Shot carries on into the next enemy', pet: 'A beast at your side: tame one at the archery range', sunder: 'Heroic Strike makes its target take more damage', killshot: 'Finish a target under 20% health', trap: 'A trap that slows enemies\' attacks', quiver: 'Wear a quiver',
-    ...Object.fromEntries((['pummel', 'scatter', 'kick', 'rebuke', 'bash', 'counterspell', 'silence', 'spelllock', 'windshear'] as const).map(id => [id, 'Break off your target\'s spell'])),
+    ...Object.fromEntries((['pummel', 'scatter', 'kick', 'rebuke', 'bash', 'counterspell', 'silence', 'spelllock', 'windshear', 'throttle'] as const).map(id => [id, 'Break off your target\'s spell'])),
     execute: 'Finish a target under 20% health', two: 'Two-handed weapons', dual: 'A weapon in each hand', riding: 'Run a moment to mount up',
     // The Mage's
     fireblast: 'An instant blast of fire', frostbolt: 'Chill your target and gain Mana', missiles: 'Arcane bolts at your target and four near it', ignite: 'Your target and two near it burn',
@@ -415,6 +419,10 @@ async function start() {
     // The Paladin's
     hammerjustice: 'Throw a hammer that stuns, and gain Mana', judgement: 'A holy blow at once', sealcommand: 'A holy sweep at two enemies', consecration: 'The ground you stand on burns them and heals you',
     crusader: 'Judgement makes its target take more damage', reckoning: 'After a dodge or parry: a heavy blow', holywrath: 'Hit and slow all around you', hammerwrath: 'Finish a target under 20% health',
+    // The Dread Knight's
+    gravegrip: 'Drag an enemy to you and stun it', rimestrike: 'A cold, heavy blow at once', marrowcleave: 'Your next swing hits two', blightstrike: 'Your target and two near it sicken',
+    gravechill: 'Hit and slow all around you', grimanswer: 'After a dodge or parry: a heavy blow', reap: 'Finish a target under 20% health',
+    creepingrot: 'Rime Strike makes its target take more damage', thrall: 'A risen thrall that fights beside you',
     // The Shaman's
     frostshock: 'Freeze your target and gain Mana', lightningbolt: 'An instant bolt of lightning', chainlightning: 'Lightning leaps between enemies', flameshock: 'Your target and two near it burn',
     stormstrike: 'Lightning Bolt makes its target take more from everything', searing: 'A totem that throws fire at your foes', earthbind: 'A totem that slows enemies near it',
@@ -445,7 +453,7 @@ async function start() {
   };
   /** Hold a button: its tooltip, as WoW's (Steve): the icon and name, what it costs, its range, cast and cooldown, and
    *  what it does (the learned card's line, then its numbers as they stand with your talents). */
-  const RES = { rage: 'Rage', focus: 'Focus', mana: 'Mana', energy: 'Energy' } as const;
+  const RES = { rage: 'Rage', focus: 'Focus', mana: 'Mana', energy: 'Energy', dread: 'Dread' } as const;
   const pc = (x: number) => `${Math.round(x * 100)}%`;
   const secs = (x: number) => `${+x.toFixed(1)}`;
   /** `at`: the trainer's (the rank it would teach, none of the "train it" lines, and what that rank adds to the one before). */
@@ -491,7 +499,7 @@ async function start() {
   /** What a later skill does, in numbers, from its makings (skills.ts). */
   const skillDetail = (k: Skill, unit: string) => {
     const out: string[] = [], who = k.radius ? k.targets ? `up to ${k.targets} enemies within ${k.radius} m` : `everything within ${k.radius} m` : 'your target';
-    if (k.damage) out.push(`${pc(k.damage)} of ${unit}${k.radius ? ` to ${who}` : ''}${k.perDot ? `, and ${pc(k.perDot)} more for each of your ${CLS === 'rogue' || CLS === 'druid' ? 'bleeds' : 'burns and curses'} on it` : ''}${k.fresh ? `, ${secs(1 + k.fresh)} times that above ${pc(0.9)} health` : ''}.`);
+    if (k.damage) out.push(`${pc(k.damage)} of ${unit}${k.radius ? ` to ${who}` : ''}${k.perDot ? `, and ${pc(k.perDot)} more for each of your ${CLS === 'rogue' || CLS === 'druid' ? 'bleeds' : CLS === 'dreadknight' ? 'sicknesses' : 'burns and curses'} on it` : ''}${k.fresh ? `, ${secs(1 + k.fresh)} times that above ${pc(0.9)} health` : ''}.`);
     if (k.dot) out.push(`${k.dot.ticks} hits over ${secs(k.dot.ticks * k.dot.every)} sec, each ${pc(k.dot.damage)} of ${unit}${k.dot.leech ? `, ${pc(k.dot.leech)} of it back as health` : ''}.`);
     if (k.ground) out.push(groundText(k.ground, unit));
     if (k.stun) out.push(`Stuns ${k.damage && k.radius ? 'them' : who} for ${secs(k.stun)} sec.`);
@@ -928,7 +936,7 @@ async function start() {
     return m ? markName(m.kind).replace(/^The /, 'the ') : 'the place marked on your map';
   };
   /** Who a giver is (as they stand now: one of their settlement's three, or someone out at a landmark). */
-  const personOf = (g: Giver, k: number): Person => { const m = awayAt(g); return g.where === 'town' ? wardenOf(side()) : m ? contactOf(g.where, m, side()) : giverOf(g.where as WildKind, g.at ?? k, side()); };
+  const personOf = (g: Giver, k: number): Person => { const m = awayAt(g); return g.risen ? { ...HILL, look: '' } : g.where === 'town' ? wardenOf(side()) : m ? contactOf(g.where, m, side()) : giverOf(g.where as WildKind, g.at ?? k, side()); };
   /** The zone a quest is about: its giver's (the city gate warden's letter: the zone it's for, the quests'). */
   const aboutZone = (g?: Giver): ZoneKind => !g ? state.questZone : g.quest === 'trainer' ? 'town' : g.where === 'town' ? state.questZone : g.where; // (the trainer's visit: the city)
   /** Where an errand goes: whoever's at its landmark (once taken), or "someone out in the zone" (on offer). */
@@ -937,7 +945,7 @@ async function start() {
   const storyOf = (g: Giver) => {
     const q = questDef(state, g.quest), w = aboutZone(g) as WildKind;
     const said = questStory(q, { name: nameOf(profile), cls: CLASS_NAMES[profile.cls] ?? 'adventurer', zone: BIOME_LABEL[w], settlement: settlementName(w, side()) ?? 'the settlement',
-      to: g.dest ? contactOf(g.where, g.dest, side()).name : 'our scout', mark: g.dest ? markName(g.dest).replace(/^The /, 'the ') : 'the landmark' }, g.step ?? 1), own = (t: string) => inWordsOf(t, side());
+      to: g.dest ? contactOf(g.where, g.dest, side()).name : 'our scout', mark: g.dest ? markName(g.dest).replace(/^The /, 'the ') : 'the landmark', city: CITY_NAMES[side()] }, g.step ?? 1, !!g.risen), own = (t: string) => inWordsOf(t, side());
     return { tell: own(said.tell), wait: own(said.wait), done: own(said.done) };
   };
   // (The count is its own span, so the quest log can make it pop as it ticks up.)
@@ -979,11 +987,13 @@ async function start() {
   questCard.addEventListener('click', e => { if (performance.now() - cardAt < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
   let questArt: BuildingPortrait | null = null;
   const closeQuest = () => { questCard.hidden = true; questArt?.dispose(); questArt = null; paused = false; last = performance.now(); };
+  /** The hill's next words to its Dread Knight (risen.ts), once nothing's fighting them and no screen's up. */
+  const hillSpeaks = () => { if (!state.givers[0]?.risen) return; if (paused || fighting() || state.phase !== 'fight') setTimeout(hillSpeaks, 700); else openQuest(0, false, true); };
   /** A quest's card: what it asks (and how far along, if taken) and its rewards, a choice of items shown from the start
    *  under "Reward options:", none picked (tap one to see it); handing it in, "Choose your reward:", tap the one you
    *  want first, WoW-style; by its giver, Accept or Complete Quest. */
   let pendingPick = 0;
-  const openQuest = (k: number, byGiver: boolean) => {
+  const openQuest = (k: number, byGiver: boolean, told = false) => { // (told: the hill's next words to its Dread Knight, brought up by themselves)
     const g = state.givers[k], q = questDef(state, g.quest), rewards = g.rewards ?? [];
     const act = byGiver && g.status === 'offer' ? 'Accept' : byGiver && g.status === 'done' ? 'Complete Quest' : '';
     const choose = act === 'Complete Quest' && rewards.length > 1;
@@ -997,16 +1007,16 @@ async function start() {
     // (WoW's: who's speaking, what they say (offering it, waiting on it, or taking it back), then its objectives.)
     const who = personOf(g, k), said = storyOf(g), words = byGiver && g.status === 'done' ? said.done : byGiver && g.status === 'taken' ? said.wait || said.tell : said.tell;
     const errandDone = q.kind === 'deliver' && g.status === 'done';
-    const kind = turnin ? '<p class="kind band">✔ Quest Complete</p>' : `<p class="kind">${g.status === 'offer' ? 'New Quest' : g.status === 'done' && !errandDone ? 'Quest complete' : 'Quest'}${(g.step ?? 1) > 1 ? ` · part ${g.step}` : ''}</p>`;
+    const kind = turnin ? '<p class="kind band">✔ Quest Complete</p>' : `<p class="kind">${g.status === 'offer' ? 'New Quest' : g.status === 'done' && !errandDone ? 'Quest complete' : told ? 'New Quest' : 'Quest'}${(g.step ?? 1) > 1 ? ` · part ${g.step}` : ''}</p>`;
     questCard.innerHTML = `<div class="card quest ${turnin ? `turnin${choose ? '' : ' picked'}` : g.status === 'offer' ? 'offer' : 'log'}"><button class="x" aria-label="Close">×</button>${kind}<h2>${q.name}</h2>${q.outlaw && !turnin ? `<div class="wanted"><b>Wanted</b><span>${esc(q.outlaw.name)}</span></div>` : ''}`
       + `<p class="who">${esc(byGiver || g.status === 'offer' ? who.name : giverName(g, k))}</p><p class="story">${esc(words)}</p>${q.id === 'trainer' ? '<canvas class="hall"></canvas>' : ''}`
       + (turnin ? '' : `<h3>Quest Objectives</h3><p class="ask">${askLine(q, g)}</p><p class="where">${whereLine(aboutZone(g))}</p>${g.status !== 'offer' && !errandDone ? `<p class="prog${g.status === 'done' ? ' done' : ''}">${goalLine(q, g.have, g)}</p>` : ''}`)
       + `<h3>Rewards</h3>`
       + (rewards.length ? `<p class="rwlabel">${label}</p><div class="rewards">${tiles}</div><div class="rwinfo">${choose ? '<p class="hint">Tap the reward you want</p>' : ''}</div>` : '')
       + `<p class="reward">${rewards.length ? 'You will also receive' : 'You will receive'}: <b>${giverXp(state, g)} XP</b>${rewards.length || g.quest === 'letter' ? '' : ' and an item'}${g.where === state.questZone ? ` <span class="bonus">(${QUEST.bonus}× bonus zone)</span>` : ''}</p>${paysMats(g)}`
-      + (!byGiver && (g.status === 'taken' || g.status === 'done') ? `<button class="track${tracked(state) === k ? ' on' : ''}">${tracked(state) === k ? 'Clear Active Quest' : 'Make Active Quest'}</button>` : '') // (at the top of the options: Steve 2026-12-19)
+      + (!byGiver && !told && (g.status === 'taken' || g.status === 'done') ? `<button class="track${tracked(state) === k ? ' on' : ''}">${tracked(state) === k ? 'Clear Active Quest' : 'Make Active Quest'}</button>` : '') // (at the top of the options: Steve 2026-12-19)
       + (act === 'Accept' ? `<div class="acts"><button class="ok">Accept</button><button class="decline">Decline</button></div>` : `<button class="ok"${choose ? ' disabled' : ''}>${act || 'OK'}</button>`)
-      + (!byGiver && (g.status === 'taken' || g.status === 'done') ? '<button class="abandon">Abandon Quest</button>' : '') + '</div>';
+      + (!byGiver && !g.risen && (g.status === 'taken' || g.status === 'done') ? '<button class="abandon">Abandon Quest</button>' : '') + '</div>';
     questCard.hidden = false; cardAt = performance.now();
     // (The visit to your trainer: their building drawn, so you know it when you see it.)
     questArt?.dispose(); questArt = null;
@@ -1044,7 +1054,7 @@ async function start() {
     questsKey = key;
     qList.querySelector('b')!.textContent = BIOME_LABEL[r.zone];
     qList.querySelector<HTMLElement>('i')!.style.width = `${part}%`;
-    qList.querySelector('span')!.innerHTML = (r.id.endsWith('+') ? `<em>Tier ${TIER_NAMES[stepOf(r.id)!.set!]}</em>&nbsp;· ` : '') + (r.home ? 'Complete' : part >= 100 ? 'Defeat the boss' : `${part}%`);
+    qList.querySelector('span')!.innerHTML = (r.id.endsWith('+') ? `<em>${stepTier(stepOf(r.id)!, profile.cls)}</em>&nbsp;· ` : '') + (r.home ? 'Complete' : part >= 100 ? 'Defeat the boss' : `${part}%`);
     qList.firstElementChild!.classList.toggle('full', part >= 100 && !r.home);
   };
   const drawQuests = () => {
@@ -1318,7 +1328,8 @@ async function start() {
     trackRunStart();
     overlay.classList.remove('on', 'page'); document.body.classList.remove('menu'); pauseBtn.classList.remove('hidden'); paused = false;
     // The town you're setting out from.
-    showBanner(placeNow(), hereKind(state) === 'town' ? 'Town' : settlementName(hereKind(state), side()) ?? '');
+    if (profile.asleep) { delete profile.asleep; saveProfile(profile); keepRun(false); openQuest(0, false, true); }
+    else showBanner(placeNow(), hereKind(state) === 'town' ? 'Town' : settlementName(hereKind(state), side()) ?? '');
     setCardDue();
   };
   let runLost = 0; // greens left behind this run because the bag was full
@@ -1460,7 +1471,7 @@ async function start() {
   const recentNow = () => (charFrom === 'pause' ? state.recent : profile.recent), mySide = side;
   /** The name and the title worn (which stands in for a rank by Honourable Kills), tapped to pick one, once there's one to pick. */
   const nameBlock = () => {
-    const worn = titleFor(profile.title, profile.cls), any = titlesFor(profile.cls).some(t => allEarned()[t.id]);
+    const worn = titleFor(profile.title, profile.cls), earned = allEarned(), any = titlesFor(profile.cls, mySide()).some(t => hasTitle(t, earned, recentNow() ?? {}));
     const name = `<b class="cname">${!worn && honourRank() ? `${honourRank()} ` : ''}${esc(nameOf(profile))}</b>`;
     return any ? `<button id="titlebtn">${worn ? withTitle(name, profile.title, profile.cls) : `${name}<b class="ctitle none">Choose a title</b>`}</button>` : name;
   };
@@ -1490,7 +1501,7 @@ async function start() {
           <div><span>Damage taken</span><b>${armourCut < 0 ? '+' : '−'}${Math.abs(armourCut)}%</b></div></div>
       </div>
       ${from === 'pause' ? '<button id="skbtn" class="alt">Skill loadout</button>' : ''}
-      <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${tally(allEarned()).earned} / ${ACHIEVEMENTS.length}</small></button><button id="colbtn" class="alt">Collections <small>${collections().reduce((t, c) => t + c.have, 0)} / ${collections().reduce((t, c) => t + c.all, 0)}</small></button>${REPUTATION.on ? `<button id="repbtn" class="alt">Reputation <small>${repsOf(mySide()).filter(id => standingWith(recentNow(), id) === EXALTED).length} / ${repsOf(mySide()).length} Exalted</small></button>` : ''}${PROFESSIONS.on ? `<button id="profbtn" class="alt">Professions${readyCount(profile, stores) ? ` <small>${readyCount(profile, stores)} ready</small>` : ''}</button>` : ''}</div>
+      <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${tally(allEarned(), undefined, profile.cls).earned} / ${achievementsOf(profile.cls).length}</small></button><button id="colbtn" class="alt">Collections <small>${collections().reduce((t, c) => t + c.have, 0)} / ${collections().reduce((t, c) => t + c.all, 0)}</small></button>${REPUTATION.on ? `<button id="repbtn" class="alt">Reputation <small>${repsOf(mySide()).filter(id => standingWith(recentNow(), id) === EXALTED).length} / ${repsOf(mySide()).length} Exalted</small></button>` : ''}${PROFESSIONS.on ? `<button id="profbtn" class="alt">Professions${readyCount(profile, stores) ? ` <small>${readyCount(profile, stores)} ready</small>` : ''}</button>` : ''}</div>
       <button id="back">Back</button>`, true, refresh);
     $('skbtn')?.addEventListener('click', () => skillsScreen('character'));
     $('achbtn').addEventListener('click', () => achievementScreen(from));
@@ -1564,11 +1575,11 @@ async function start() {
    *  collected in colour, the rest dark. */
   interface Collection { id: string; name: string; have: number; all: number; body: () => string; wire?: () => void }
   const collections = (): Collection[] => {
-    const titles = titlesFor(profile.cls), earned = allEarned();
+    const titles = titlesFor(profile.cls, mySide()), earned = allEarned(), mine = titles.filter(t => hasTitle(t, earned, recentNow() ?? {})).map(t => t.id);
     return [
       // Every transmog look there is for your class: its sets' armour.
-      { id: 'looks', name: 'Appearances', have: (profile.looks ?? []).length, all: ARMOUR_SLOTS.length * SETS.length, body: () => `<small class="hint">Looks are kept, even once the piece is sold. Wear them at the blacksmith in your city.</small>
-        <div class="cols">${SETS.map((s, t) => { const tier = t as SetTier, got = ARMOUR_SLOTS.filter(sl => hasLook(profile, sl, tier));
+      { id: 'looks', name: 'Appearances', have: (profile.looks ?? []).length, all: ARMOUR_SLOTS.length * tiersOf(profile.cls).length, body: () => `<small class="hint">Looks are kept, even once the piece is sold. Wear them at the blacksmith in your city.</small>
+        <div class="cols">${tiersOf(profile.cls).map(tier => { const s = SETS[tier], got = ARMOUR_SLOTS.filter(sl => hasLook(profile, sl, tier));
           return `<div class="colrow"><small>${esc(s[profile.cls].name)} <b>${got.length} / ${ARMOUR_SLOTS.length}</b></small><div>${ARMOUR_SLOTS.map(sl => { const it = setLook(sl, tier); return `<span class="slot colitem${got.includes(sl) ? '' : ' missing'}" aria-label="${esc(it.name)}${got.includes(sl) ? '' : ' (not collected)'}">${itemIcon(it, 44)}</span>`; }).join('')}</div></div>`; }).join('')}</div>` },
       { id: 'companions', name: 'Companions', have: (profile.pets ?? []).length, all: COMPANION_IDS.length,
         body: () => ownedOrNot(COMPANION_IDS, profile.pets, ids => `<div class="comps">${ids.map(id => { const got = !!profile.pets?.includes(id);
@@ -1580,13 +1591,13 @@ async function start() {
           box.querySelector('.cgo')?.addEventListener('click', () => { sendOut(out ? null : id); sfx.pick(); collectionsScreen(charFrom, true); });
         })) },
       { id: 'mounts', name: 'Mounts', have: (profile.mounts ?? []).length, all: MOUNT_IDS.length, body: () => ownedOrNot(inSorts(MOUNT_IDS), profile.mounts, (ids, mine) => mine ? `<div class="comps">${ids.map(mountTile).join('')}</div>` : mountGrids(ids)), wire: () => wireMounts(() => collectionsScreen(charFrom, true)) },
-      // Titles (Steve 2026-12-24), each from an achievement: tap one earned to wear it, or the one worn to take it off.
-      { id: 'titles', name: 'Titles', have: titles.filter(t => earned[t.id]).length, all: titles.length,
+      // Titles (Steve 2026-12-24), each from an achievement or a faction: tap one earned to wear it, or the one worn to take it off.
+      { id: 'titles', name: 'Titles', have: mine.length, all: titles.length,
         body: () => {
-          const p = progress(charFrom === 'pause' ? state.level : profile.level, profile);
-          return ownedOrNot(titles.map(t => t.id), Object.keys(earned), ids => `<div class="achlist titles">${ids.map(id => {
-            const a = ACHIEVEMENTS.find(x => x.id === id)!, got = !!earned[id], on = got && profile.title === id;
-            return `<button class="ach${got ? ' got' : ''}${on ? ' worn' : ''}" ${got ? `data-title="${id}" aria-pressed="${on}"` : 'disabled'}><span><b>${titleFor(id, profile.cls)!.text}</b><small>${a.line}</small></span><i>${on ? 'Worn' : got ? '' : `${Math.floor(progressOf(a, p) / a.goal * 100)}%`}</i></button>`; }).join('')}</div>`, ['Earned', 'Not earned']);
+          const p = { ...progress(charFrom === 'pause' ? state.level : profile.level, profile), reps: recentNow()?.reps };
+          return ownedOrNot(titles.map(t => t.id), mine, ids => `<div class="achlist titles">${ids.map(id => {
+            const t = titleFor(id, profile.cls)!, got = mine.includes(id), on = got && profile.title === id;
+            return `<button class="ach${got ? ' got' : ''}${on ? ' worn' : ''}" ${got ? `data-title="${id}" aria-pressed="${on}"` : 'disabled'}><span><b>${t.text}</b><small>${titleBy(t, profile.cls)}</small></span><i>${on ? 'Worn' : got ? '' : `${Math.floor(titleShare(t, p) * 100)}%`}</i></button>`; }).join('')}</div>`, ['Earned', 'Not earned']);
         },
         wire: () => overlay.querySelectorAll<HTMLElement>('[data-title]').forEach(el => el.addEventListener('click', () => {
           const id = el.dataset.title!;
@@ -1688,14 +1699,14 @@ async function start() {
   let standingsDue = 0;
   const newStanding = (id: RepId, n: 0 | 1 | 2 | 3 | 4) => {
     const at = Math.max(performance.now() + 4200, standingsDue, achUntil); standingsDue = at + 2600;
-    setTimeout(() => { showBanner(`${crest(id, 44)}<br>${esc(REPS[id].name)}`, standingName(n)); sfx.learn(); }, at - performance.now());
+    setTimeout(() => { showBanner(`${crest(id, 44)}<br>${esc(REPS[id].name)}`, `${standingName(n)}${n === EXALTED && repOf(id).side ? `<br>Title: ${titleFor(`exalted-${id}`, profile.cls)!.text}` : ''}`); sfx.learn(); }, at - performance.now());
   };
   const achievementScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     statsBtn.classList.add('hidden');
     const level = from === 'pause' ? state.level : profile.level;
     checkAchievements(level, profile); // (anything already reached, such as gear just put on)
-    const st = getStats(), earned = allEarned(), p = progress(level, profile), all = tally(earned);
-    const fresh = new Set(ACHIEVEMENTS.filter(a => unseenAch.has(a.id)).map(a => a.cat));
+    const st = getStats(), earned = allEarned(), p = progress(level, profile), all = tally(earned, undefined, profile.cls), mine = achievementsOf(profile.cls);
+    const fresh = new Set(mine.filter(a => unseenAch.has(a.id)).map(a => a.cat));
     fresh.forEach(c => openCats.add(c));
     const date = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     const row = (a: Achievement) => {
@@ -1705,17 +1716,17 @@ async function start() {
     };
     show(`<button id="achclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1 class="achh">Achievements</h1>
       <div class="played"><small>Time played</small><b>${hhmm(st.timePlayed)}</b></div>
-      <p class="achall"><b>${pointsOf(earned).toLocaleString('en-GB')}</b> / ${ACHIEVEMENT_POINTS.toLocaleString('en-GB')} points · ${all.earned} / ${all.total} earned</p>
-      ${CATEGORIES.map(c => { const t = tally(earned, c.id);
+      <p class="achall"><b>${pointsOf(earned).toLocaleString('en-GB')}</b> / ${pointsIn(profile.cls).toLocaleString('en-GB')} points · ${all.earned} / ${all.total} earned</p>
+      ${CATEGORIES.map(c => { const t = tally(earned, c.id, profile.cls);
         return `<details class="achcat${fresh.has(c.id) ? ' glow' : ''}" data-cat="${c.id}"${openCats.has(c.id) ? ' open' : ''}><summary>${gameIcon(c.icon)}<b>${c.name}</b><span class="${t.earned === t.total ? 'all' : ''}">${t.earned} / ${t.total}</span></summary>
-          <div class="achlist">${ACHIEVEMENTS.filter(a => a.cat === c.id).sort((a, b) => +!!earned[b.id] - +!!earned[a.id]).map(row).join('')}</div></details>`; }).join('')}
+          <div class="achlist">${mine.filter(a => a.cat === c.id).sort((a, b) => +!!earned[b.id] - +!!earned[a.id]).map(row).join('')}</div></details>`; }).join('')}
       <button id="back">Back</button>`, true, refresh);
     unseenAch.clear(); // (seen now: they glow while this screen's up, not next time)
     overlay.querySelector('.ach.glow')?.scrollIntoView({ block: 'center' });
     overlay.querySelectorAll<HTMLDetailsElement>('.achcat').forEach(d => d.addEventListener('toggle', () => { const c = d.dataset.cat as CategoryId; if (d.open) openCats.add(c); else openCats.delete(c); }));
     // Tapping one not yet earned shows (or hides) its progress bar, and what it asks for all of: what's left first.
     overlay.querySelectorAll<HTMLElement>('.ach:not(.got)').forEach(el => el.addEventListener('click', () => {
-      const list = el.querySelector('.achparts'), a = ACHIEVEMENTS.find(a => a.id === el.dataset.ach);
+      const list = el.querySelector('.achparts'), a = mine.find(a => a.id === el.dataset.ach);
       if (list && !list.firstChild) list.innerHTML = a!.parts!(p).sort((x, y) => +x.done - +y.done).map(x => `<li${x.done ? ' class="done"' : ''}>${esc(x.name)}</li>`).join('');
       el.classList.toggle('open'); sfx.pick();
     }));
@@ -1951,20 +1962,20 @@ async function start() {
     const furthest = ROAD.reduce((at, st, i) => stepOpen(state.level, state.recent, st.id) ? i : at, 0);
     let face: 'dungeon' | 'pieces' | 'arms' | 'lore' | 'all' = 'all', at = ROAD.findIndex(st => st.id === (r && !r.home ? r.id : profile.stoneLast)); // (Steve: "default selected on the previous one ran")
     if (at < 0) at = furthest;
-    const under = (st: Step) => st.set === null ? `Level ${st.level}` : `Tier ${TIER_NAMES[st.set]}`;
+    const under = (st: Step) => stepTier(st, profile.cls) ?? `Level ${st.level}`;
     const found = foundNow(), full = new Set(ROAD.filter(st => completed(st, found)).map(st => st.id)); // (nothing's found while the card's up)
     const listed = () => ROAD.map((_, i) => i).filter(i => (stoneFilter.unavail || open(ROAD[i])) && (stoneFilter.done || !full.has(ROAD[i].id)));
     /** The one listed before or after this. */
     const beside = (by: number) => by < 0 ? listed().filter(i => i < at).pop() : listed().find(i => i > at);
     paused = true;
     questCard.innerHTML = `<div class="card quest rift stone"><button class="x" aria-label="Close">×</button><h2>Meeting Stone</h2>`
-      + (r ? `<p class="deep"><b>${esc(BIOME_LABEL[r.zone])}</b><span>${r.id.endsWith('+') ? `Tier ${TIER_NAMES[stepOf(r.id)!.set!]} · ` : ''}${Math.floor(r.fill / RIFT.need * 100)}%</span></p><button class="ok in">Continue</button>` : '')
+      + (r ? `<p class="deep"><b>${esc(BIOME_LABEL[r.zone])}</b><span>${r.id.endsWith('+') ? `${stepTier(stepOf(r.id)!, profile.cls)} · ` : ''}${Math.floor(r.fill / RIFT.need * 100)}%</span></p><button class="ok in">Continue</button>` : '')
       + '<div class="tens"><button data-page="-1" aria-label="Earlier">‹</button><div class="which"><b></b><span></span></div><button data-page="1" aria-label="Later">›</button></div>'
       + `<div class="sfilter"><button class="alt" aria-expanded="false">Filters <span class="caret">▾</span></button><div class="menu" hidden>${([['unavail', 'Show unavailable'], ['done', 'Show completed']] as const).map(([k, name]) => `<label><input type="checkbox" data-filt="${k}" ${stoneFilter[k] ? 'checked' : ''}><span>${name}</span></label>`).join('')}</div></div>`
       + '<div class="top"><div class="art"></div><button class="alt tolore">Lore</button></div><div class="left"></div><button class="alt toarms"></button><h3 class="setline"></h3><div class="tokens"><span></span><button class="alt"></button></div><div class="list"></div><button class="ok go"></button><button class="all again">Start again</button><button class="all back">Back</button></div>';
     const q = <T extends HTMLElement>(sel: string) => questCard.querySelector<T>(sel)!;
     const show = () => {
-      const st = ROAD[at], set = st.set, ok = open(st), one = face === 'dungeon', list = q('.list');
+      const st = ROAD[at], set = st.set !== null && hasSet(profile.cls, st.set) ? st.set : null, ok = open(st), one = face === 'dungeon', list = q('.list');
       q('.tens').hidden = face === 'all'; q('.which b').textContent = BIOME_LABEL[st.zone]; q('.which span').textContent = under(st);
       questCard.querySelectorAll<HTMLButtonElement>('[data-page]').forEach(b => { b.disabled = beside(+b.dataset.page!) === undefined; });
       q('.sfilter').hidden = face !== 'all'; q('.left').hidden = !one;
@@ -2285,9 +2296,9 @@ async function start() {
     const pick = (sl: GearSlot, b: SetTier | 'own', it: Item | undefined) => { const on = !!it && !!profile.worn[sl]; // (as WoW, only over something worn)
       return `<button class="slot mogpick${on && (profile.mog?.[sl] ?? 'own') === b ? ' sel' : ''}" data-mog="${sl}" data-b="${b}" ${on ? '' : 'disabled'} aria-label="${it ? esc(it.name) : SLOT_NAMES[sl]}">${it ? itemIcon(it, 44) : slotIcon(sl, 44, isCaster(profile.cls))}</button>`; };
     const row = (name: string, cells: string[]) => `<div class="mogrow"><small>${name}</small><div>${cells.join('')}</div></div>`;
-    show(`<button id="waclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Wardrobe</h1><small class="hint">${have ? "Tap a look to wear it over your gear. Looks are kept, even once the piece is sold." : `Set armour you find can be shown over what you wear. It drops from level ${EPIC.from}.`}</small>
-      <div class="figure"><canvas class="knight" id="doll3d"></canvas></div>${have ? `<small class="hint">Looks collected: ${have} / ${ARMOUR_SLOTS.length * SETS.length}</small>
-      <div class="mog">${row('Your gear', ARMOUR_SLOTS.map(sl => pick(sl, 'own', profile.worn[sl])))}${SETS.map((s, t) => { const tier = t as SetTier;
+    show(`<button id="waclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Wardrobe</h1><small class="hint">${have ? "Tap a look to wear it over your gear. Looks are kept, even once the piece is sold." : `Set armour you find can be shown over what you wear. It drops from level ${hasSet(profile.cls, 0) ? EPIC.from : EPIC.level}.`}</small>
+      <div class="figure"><canvas class="knight" id="doll3d"></canvas></div>${have ? `<small class="hint">Looks collected: ${have} / ${ARMOUR_SLOTS.length * tiersOf(profile.cls).length}</small>
+      <div class="mog">${row('Your gear', ARMOUR_SLOTS.map(sl => pick(sl, 'own', profile.worn[sl])))}${tiersOf(profile.cls).map(tier => { const s = SETS[tier];
         return ARMOUR_SLOTS.some(sl => hasLook(profile, sl, tier)) ? row(esc(s[profile.cls].name), ARMOUR_SLOTS.map(sl => pick(sl, tier, hasLook(profile, sl, tier) ? setLook(sl, tier) : undefined))) : ''; }).join('')}</div>` : ''}
       <button id="back">Back</button>`, true, refresh);
     portrait = new Portrait($('doll3d') as HTMLCanvasElement, figureOf(profile.cls, raceOf(profile)), shownWorn(profile), state.style, profile.cls);
@@ -2469,7 +2480,7 @@ async function start() {
     const BLURB: Record<ClassId, string> = Object.fromEntries(CLASSES.map(c => [c, CLASS_UI[c].blurb])) as Record<ClassId, string>;
     const first = untouched(); // (a first-time player: the first screen there is)
     if (first) { document.body.classList.add('menu'); controls.setAutoRun(false); }
-    show(`${first ? `<button id="hset" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button><h1 class="dashtitle">Questfall</h1><h2>Choose a class</h2>` : '<h1>New character</h1>'}<div class="classes">${OPEN_CLASSES.filter(c => racesFor(c).length).sort((a, b) => CLASS_NAMES[a].localeCompare(CLASS_NAMES[b])).map(c => `<button class="classpick alt" data-cls="${c}">${gameIcon(`cls_${c}`)}<b>${CLASS_NAMES[c]}</b><small>${BLURB[c]}</small></button>`).join('')}</div>${first ? '' : '<button id="back">Back</button>'}`, !first);
+    show(`${first ? `<button id="hset" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button><h1 class="dashtitle">Questfall</h1><h2>Choose a class</h2>` : '<h1>New character</h1>'}<div class="classes">${OPEN_CLASSES.filter(c => racesFor(c).length && (!first || canMake(c))).sort((a, b) => CLASS_NAMES[a].localeCompare(CLASS_NAMES[b])).map(c => `<button class="classpick alt${canMake(c) ? '' : ' no'}" data-cls="${c}"${canMake(c) ? '' : ' disabled'}>${gameIcon(`cls_${c}`)}<b>${CLASS_NAMES[c]}</b><small>${canMake(c) ? BLURB[c] : `Reach level ${WAKING.level} with any character`}</small></button>`).join('')}</div>${first ? '' : '<button id="back">Back</button>'}`, !first);
     $(first ? 'hset' : 'back').addEventListener('click', () => first ? settingsScreen() : title());
     for (const el of overlay.querySelectorAll<HTMLElement>('.classpick')) el.addEventListener('click', () => raceScreen(el.dataset.cls as ClassId));
   };
@@ -2882,6 +2893,7 @@ async function start() {
               if (g?.status === 'offer' && !state.bounty) setTimeout(() => showBanner('More work', `${questDef(state, g.quest).name} · from the same giver`), 2200);
             }
             // (All three handed in: the quests have moved on; the flight master knows where.)
+            if (e.type === 'risen') setTimeout(hillSpeaks, 2600);
             if (e.type === 'bountiesUp') showBanner('New quests', 'On the board');
             if (e.type === 'bountiesTaken') { showBanner('Quests taken'); for (const g of state.givers) if (g.status === 'taken') unfold(g.where); }
             if (e.type === 'bountiesDone') { setTimeout(() => { { const er = state.givers.find(g => isErrand(g.quest)); showBanner('Quests complete', er ? goalLine(questDef(state, er.quest), 1, er) : 'New ones on the board'); } document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding'); }, 1800); }
@@ -2943,7 +2955,7 @@ async function start() {
             }
             if (e.type === 'swapStyle') { profile.style = e.style; saveProfile(profile); view.dress(shownWorn(profile), e.style); }
             if (e.type === 'bossDown') lastBoss = e.boss;
-            if (e.type === 'riftIn') riftHop = e.id.endsWith('+') ? `Tier ${TIER_NAMES[stepOf(e.id)!.set!]}` : 'Dungeon';
+            if (e.type === 'riftIn') riftHop = e.id.endsWith('+') ? stepTier(stepOf(e.id)!, profile.cls)! : 'Dungeon';
             if (e.type === 'riftHome') riftHop = '';
             if (e.type === 'riftFull') setTimeout(keepRun, 0);
             if (e.type === 'riftClear') { profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(() => showBanner(`${esc(BIOME_LABEL[e.zone])} complete`), 1600); setTimeout(keepRun, 0); }
@@ -3075,7 +3087,7 @@ async function start() {
     rageFill.style.width = `${p.rage / m0.rageMax * 100}%`;
     rageFill.parentElement!.classList.toggle('hidden', !m0.knows(MY_IDS[0])); // (no rage shown until he has something to spend it on)
     const bar = barOf(CLS, state.style); // (the Hunter's Focus, the casters' and Paladin's Mana blue, the Rogue's Energy yellow, as WoW's)
-    for (const k of ['focus', 'mana', 'energy'] as const) rageFill.parentElement!.classList.toggle(k, bar === k);
+    for (const k of ['focus', 'mana', 'energy', 'dread'] as const) rageFill.parentElement!.classList.toggle(k, bar === k);
     // Health and rage over his head.
     // (his frame and his target's: just above the ability fan's top button, Steve 2026-12-20)
     const oh = view.overHead(), clear = framesFoot() - Math.max(fanTop, arcTop) - FRAMES_CLEAR; // (and over the joystick's arc on a tablet)

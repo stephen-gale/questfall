@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_LEVEL } from './tuning';
-import { ARMOUR_OF, CLASSES, EPIC_SETS, armourType, epicItem, heldBracket, rollItem, SETS, isSetPiece, setOf, setTier, starterGear, usable, type Item, type ItemKind } from './loot';
+import { ARMOUR_OF, tiersOf, CLASSES, armourType, epicItem, heldBracket, rollItem, SETS, isSetPiece, setOf, setTier, starterGear, usable, type Item, type ItemKind } from './loot';
 
 // Steve (2026-12-15): nothing a class can't use ever drops for it (no plate for the Mage): every loot pool, every class.
 describe('loot pools hold only usable items', () => {
@@ -11,7 +11,7 @@ describe('loot pools hold only usable items', () => {
       expect(usable(cls, it, lvl), `${cls} L${lvl}: ${it.name}`).toBe(true);
       if (armourType(it)) expect(armourType(it)).toBe(ARMOUR_OF[cls]);
     }
-    for (const kind of Object.keys(EPIC_SETS[cls].pieces) as ItemKind[]) expect(usable(cls, epicItem(cls, kind, 1)), `${cls} epic ${kind}`).toBe(true);
+    for (const tier of tiersOf(cls)) for (const kind of Object.keys(SETS[tier][cls].pieces) as ItemKind[]) expect(usable(cls, epicItem(cls, kind, 1, tier)), `${cls} epic ${kind}`).toBe(true);
     for (const it of Object.values(starterGear(cls))) expect(usable(cls, it!, 1), `${cls} starter ${it!.name}`).toBe(true);
   });
 });
@@ -40,7 +40,7 @@ it('an epic off a set is a blue with more points at any level, and not a set pie
     expect([epic.kind, epic.level, epic.name]).toEqual([blue.kind, blue.level, blue.name]);
     expect(epic.rarity).toBe('epic'); expect(epic.suffixes).toHaveLength(2);
     expect(pts(epic), `${cls} L${lvl}`).toBeGreaterThan(pts(blue));
-    if (lvl === MAX_LEVEL) expect(pts(epic)).toBeLessThan(pts(epicItem(cls, epic.kind, 1)));
+    if (lvl === MAX_LEVEL) expect(pts(epic)).toBeLessThan(pts(epicItem(cls, epic.kind, 1, tiersOf(cls).at(-1))));
     expect(isSetPiece(epic)).toBe(false); expect(heldBracket(epic)).toBe(heldBracket(blue));
   }
   expect(isSetPiece(epicItem('mage', 'chest', 1))).toBe(true);

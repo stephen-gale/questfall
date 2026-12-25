@@ -33,6 +33,8 @@ const MOVES: Partial<Record<AbilityId, Move>> = {
   // The Paladin.
   hammerjustice: hurl, consecration: { ...CHOP.shield, time: 0.55, from: 0.4 }, holywrath: burst, rebuke: s => (s === 'shield' ? bash : punch), flashoflight: raise, divinestorm: s => whirl(s),
   avengersshield: hurl, exorcism: hurl, crusaderstrike: s => SLASH[s], divineshield: raise, avengingwrath: burst,
+  // The Dread Knight.
+  gravegrip: hurl, marrowcleave: s => SLASH[s], gravechill: burst, throttle: punch, gravehunger: s => STAB[s], defiledground: burst, boneward: raise, hoarblast: hurl, runebreaker: s => CHOP[s], plaguebolt: hurl, barrowlegion: raise,
   // The Mage.
   frostbolt: hurl, pyroblast: hurl, nova: burst, counterspell: bolt, coneofcold: burst, manashield: raise, blizzard: raise, flamestrike: raise, presence: raise, meteor: raise, blink: bolt,
   // The Priest.

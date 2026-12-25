@@ -67,7 +67,7 @@ export interface Flight { to: ZoneKind; leg: 0 | 1; from: Vec; end: Vec; d: numb
 
 /** A quest giver in the quest zone's settlement: the quest they offer (!), the one you've taken from them (a grey ? till
  *  it's done, then a gold ? to hand it in), or nothing more once it's handed in ('turned'). */
-export interface Giver { quest: QuestId; have: number; need?: number; /* (how many it asks, fixed as it's taken, whatever levels follow: Steve 2026-12-23) */ status: 'offer' | 'taken' | 'done' | 'turned'; at?: number; where: ZoneKind; step?: number; rewards?: Item[]; dest?: MarkKind; prev?: QuestId; intro?: true } // (intro: a new character's first giver, in Goldenshire: their boars, then the visit to the class trainer) // (dest: an errand taken, handed in to whoever's out at that landmark (every quest is offered in the settlement). prev: the quest before this one in their chain)
+export interface Giver { risen?: true; /* (the Dread Knight's own first quests: the hill's words, risen.ts) */ quest: QuestId; have: number; need?: number; /* (how many it asks, fixed as it's taken, whatever levels follow: Steve 2026-12-23) */ status: 'offer' | 'taken' | 'done' | 'turned'; at?: number; where: ZoneKind; step?: number; rewards?: Item[]; dest?: MarkKind; prev?: QuestId; intro?: true } // (intro: a new character's first giver, in Goldenshire: their boars, then the visit to the class trainer) // (dest: an errand taken, handed in to whoever's out at that landmark (every quest is offered in the settlement). prev: the quest before this one in their chain)
 /** A thing in the world for a gather or use quest (a crate to pick up, a tent to burn): laid out for the layout you're in. */
 export interface QuestNode { id: number; quest: QuestId; pos: Vec; done?: boolean } // (step: which of their follow-ups this is, from 1 (CHAIN.steps in all). rewards: the items on offer for it, one picked on handing it in) // (at: which of the settlement's giver spots they stand at. where: the zone it's in, whose mobs count: the quest zone)
 
@@ -173,6 +173,7 @@ export interface State {
   givers: Giver[]; // the quest givers whose quests matter: the quest zone's three, the zone you're in's three, and any whose quest you've taken (how many of its items or kills you have)
   globes?: { id: number; pos: Vec }[]; // Last Stand's health globes lying about (ARPG.globe)
   opened?: true; // the opening's swarm met (OPENING)
+  risen?: number; // which of the Dread Knight's first quests this is (WAKING.quests; past them, off to the trainer); gone once on the board
   sets?: number; // Last Stand: sets of three bounties handed in
   bounty?: boolean; // Last Stand's bounties (BOUNTY): a wild zone's three quests are taken as you arrive, each paid as it's done, and a cache once all three are
   questZone: ZoneKind; // the bonus zone (the flight master says): its quests pay QUEST.bonus × XP. Its three givers all done, it moves to another zone
@@ -250,6 +251,7 @@ export type GameEvent =
   | { type: 'miss'; id: number; pos: Vec; how: 'miss' | 'resist' | 'dodge' | 'parry' } // your blow missed (a spell resisted), or dodged or parried by an enemy
   | { type: 'kill'; id: number; pos: Vec }
   | { type: 'charge' }
+  | { type: 'grip'; from: Vec; target: number } // (the Dread Knight's Grave Grip takes hold, there)
   | { type: 'throw' } // (the Paladin's Hammer of Justice leaves his hand)
   | { type: 'shieldUp' } | { type: 'shieldHit'; left: number } // (the Priest's Power Word: Shield: whole again; a blow on it)
   | { type: 'windup'; id: number }
@@ -280,6 +282,7 @@ export type GameEvent =
   | { type: 'looted'; ids: number[]; pos: Vec } // the bodies looted at once (AoE loot), and where you stood
   | { type: 'questItem'; id: QuestId; pos: Vec; have: number; need: number } // one more for a quest's count from a kill: a collect quest's item, or a slay quest's kill
   | { type: 'questNode'; id: number; quest: QuestId; pos: Vec } // a quest's thing picked up or used (it goes)
+  | { type: 'risen'; step: number } // the Dread Knight's next first quest (risen.ts)
   | { type: 'questReady'; id: QuestId } // a quest's done: hand it in to its giver
   | { type: 'questDone'; id: QuestId; xp: number; coin?: number; giver: number; where?: ZoneKind } // a quest handed in (its XP and coins (copper, MONEY.quest), and its reward flies out)
   | { type: 'questAccept'; id: QuestId; giver: number } // a quest taken from a giver

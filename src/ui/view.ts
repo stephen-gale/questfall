@@ -57,11 +57,12 @@ import { tierHere } from '../engine/professions';
 import { Usable, type UsablePiece } from './usable';
 import { Eye } from './cull';
 import { rest } from './bodies';
-import { SEE, SEE_RING, SIGHT, WorldView, letGoProps, loadProp, propGroup } from './world';
+import { SEE, SEE_RING, SIGHT, WorldView, letGoProps, propGroup, readyProp } from './world';
 import { Sky } from './sky';
 import { FAR_LOOK } from './farLooks';
 import { actOf, beastActOf, RECOIL, STORM, stormOf, type Act } from './skillMoves';
 import { blowOf, dipAt, gaitOf, goAt, moveOf, onBeat, turnsOf, type Gait } from './moves';
+import { Warmer } from './warm';
 import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, TABLET, U, applyLook, aimAt, applyTone, blobMesh, gradeColour, markMob, outline, outlineFor, quickShaders, showOutlines } from './gfx';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -919,7 +920,7 @@ export class View {
     this.fx = new Fx(this.scene, this.camera, popLayer);
     this.meteors = new Meteors(this.fx);
     this.looks = new SkillLooks(this.fx, () => this.player.root.position); this.skillFx = new SkillFx(this.scene, this.fx, this.looks, this.spot);
-    this.fx.warm(this.renderer);
+    this.warmer = new Warmer(this.renderer, this.scene, this.camera);
     this.cls = cls;
     this.player = makeFigure(figureOf(cls, race));
     this.scene.add(this.player.root);
@@ -1284,7 +1285,7 @@ export class View {
   prepare(s: State) {
     const p = s.player.pos, near = s.enemies.filter(e => e.state !== 'dead' && Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < 30);
     const mobs = Promise.all(near.map(e => requestMob(enemyModel(shapeOf(e), coatOf(e), e.rare)[0])));
-    return Promise.all([this.world.whenReady(p.x, p.z), this.folk.loaded, Promise.race([mobs, new Promise(r => setTimeout(r, 4000))])]).then(() => {}); // (4 s at most: on a poor line he goes in, and they appear as they come)
+    return Promise.all([this.world.whenReady(p.x, p.z), this.folk.loaded, Promise.race([mobs, new Promise(r => setTimeout(r, 4000))])]).then(() => { this.fx.warm(this.renderer); this.warmer.now(); }); // (4 s at most: on a poor line he goes in, and they appear as they come)
   }
 
   /** A fresh room: drop the old enemies' models. */
@@ -1301,7 +1302,7 @@ export class View {
    *  one's and the last one's kept (you may fly back). */
   private stock(s: State) {
     const seed = s.worldSeed, here = mobModels(zone(seed), s.player.pos);
-    requestAhead(here);
+    requestAhead(here); this.warmer.expect(here);
     if (this.stocked.seed !== seed) this.stocked = { seed, here, last: this.stocked.here };
     setTimeout(() => {
       if (this.worldSeed !== seed) return;
@@ -1309,6 +1310,7 @@ export class View {
       letGoProps(new Set([...this.world.kinds, ...this.ahead?.world?.kinds ?? [], ...this.nodes.kinds]));
     }, 3000); // (once what's on the screen has settled)
   }
+  private warmer!: Warmer;
   private stocked = { seed: 0, here: [] as ModelKey[], last: [] as ModelKey[] };
   /** Into another zone (or the same one afresh). `shift`: flown over the edge without a break,
    *  this far (m): the camera moves on with him, turned as it was. */
@@ -1370,13 +1372,13 @@ export class View {
             if (!withTerrain(seed, () => steps.next()).done) { on(); return; }
             const [first, ...rest] = mine.at;
             if (first) w.update(first.x, first.z); // (the scenery round where you'll come in)
-            mine.world = w;
+            mine.world = w; this.warmer.later(w.group);
             later(() => {
               // (The models of what stands along the rest of the way, loaded now so it builds at once.)
               const kinds = new Set<string>();
               for (const p of rest) for (let i = -6; i <= 6; i += 2) for (let j = -6; j <= 6; j += 2) for (const q of cellProps(seed, Math.floor(p.x / CELL) + i, Math.floor(p.z / CELL) + j)) if (!q.kind.startsWith('_')) kinds.add(q.kind);
-              for (const k of kinds) void loadProp(k);
-              requestAhead(mobModels(z, first)); // (and its mobs', the nearest first)
+              for (const k of kinds) readyProp(k);
+              { const mobs = mobModels(z, first); requestAhead(mobs); this.warmer.expect(mobs); } // (and its mobs', the nearest first)
             });
           }, 30);
           on();
@@ -1540,7 +1542,7 @@ export class View {
         fog.color.copy(this.haze.colour).lerp(View.CLOUD, 0.55 * m);
       }
     }
-    this.lookAhead(cur);
+    this.lookAhead(cur); this.warmer.step(dt);
     // (On the gryphon: up and away from the flight master, level in the air, and down by the next.)
     { const f = p1.flight, smooth = (t: number) => { const u = Math.max(0, Math.min(1, t)); return u * u * (3 - 2 * u); };
       const goal = f ? FLIGHT.alt * smooth(f.leg === 0 ? f.d / FLIGHT.climb : Math.hypot(f.end.x - f.from.x, f.end.z - f.from.z) / FLIGHT.climb - f.d / FLIGHT.climb) : 0;
@@ -2256,6 +2258,7 @@ export class View {
         case 'petDown': this.fx.text(at(s.pet?.pos.x ?? p.pos.x, s.pet?.pos.z ?? p.pos.z, 1.4), 'Your pet has fallen', ''); if (s.pet) sfx.voice(PET_FAMILIES[s.pet.family].model, 'd'); break;
         case 'globeTaken': { const w = new THREE.Vector3(e.pos.x, heightAt(e.pos.x, e.pos.z) + 0.5, e.pos.z); this.fx.ring(w.clone().setY(w.y - 0.4), 1.2, 0xff4050, 0.4, 0.25); this.fx.sparksAt(w, new THREE.Vector3(0, 1, 0), 12, 0xff8090); sfx.globe(); buzz(15); this.fx.text(new THREE.Vector3(this.player.root.position.x, 0, this.player.root.position.z), `+${e.heal}`, 'heal'); break; }
         case 'kill': { sfx.kill(); const k = s.enemies.find(x => x.id === e.id); if (k) sfx.voice(voiceOf(k), 'd'); break; }
+        case 'grip': this.fx.smoke.puff(e.from.x, e.from.z, 0.5, 5, this.fx.rubble.dust(), { size: 0.7, alpha: 0.5 }); break;
         case 'charge': if (this.cls === 'knight') sfx.charge(); else sfx.cue(MOVE_SOUNDS[ownMove(this.cls, 'charge')] ?? 's_leap'); this.fx.smoke.puff(p.pos.x, p.pos.z, 0.5, 4, this.fx.rubble.dust(), { size: 0.8, alpha: 0.42 }); this.fx.ring(at(p.pos.x, p.pos.z), 0.9, 0xffffff, 0.25, 0.1, 0.5); break;
         case 'shot': if (e.mine && e.kind !== 'arrow' && e.kind !== 'spell' && e.kind !== 'hammer') break; sfx.cast(missileOf(e.kind, e.ability, this.cls)); break; // (a reflected shot makes no new sound)
         case 'shoot': this.shotAt = 0; break;

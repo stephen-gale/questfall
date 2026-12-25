@@ -13,12 +13,12 @@ import gnollkit as K
 from tierkit import Kit, Swatches
 import tier2
 SETS = dict(tier2.SETS)
-for m in ('tier0', 'tier25', 'tier3', 'tier4', 'tier5', 'tier6', 'tier7', 'tier8', 'tier9', 'tier10', 'iconic', 'iconic2'):
+for m in ('tier0', 'tier25', 'tier3', 'tier4', 'tier5', 'tier6', 'tier7', 'tier8', 'tier9', 'tier10', 'dread', 'iconic', 'iconic2'):
     try: SETS.update(__import__(m).SETS)
     except ModuleNotFoundError as e:
         if e.name != m: raise
 
-BODY = {'knight': 'Knight', 'paladin': 'Knight', 'rogue': 'Rogue', 'archer': 'Rogue', 'druid': 'Rogue', 'mage': 'Mage', 'priest': 'Mage', 'warlock': 'Mage', 'shaman': 'Mage',
+BODY = {'knight': 'Knight', 'paladin': 'Knight', 'dreadknight': 'Knight', 'rogue': 'Rogue', 'archer': 'Rogue', 'druid': 'Rogue', 'mage': 'Mage', 'priest': 'Mage', 'warlock': 'Mage', 'shaman': 'Mage',
         'plate': 'Knight', 'leather': 'Rogue', 'cloth': 'Mage', 'mail': 'Mage'}  # (iconic.py's, by material)
 body_of = lambda n: BODY[n.split('_')[0].rstrip('0123456789')]
 # How far the human Rogue's and Mage's bodies reach round each bone (armourkit.reach), as leather.py's and cloth.py's.

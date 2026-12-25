@@ -427,6 +427,7 @@
     },
     "classPlay": {
       "archer": {"print":"f5b440c227","day":"2026-12-23","commit":"6056995","runs":83},
+      "dreadknight": {"print":"3c1ee93fec","day":"2026-12-25","commit":"ba8a52df","runs":8},
       "druid": {"print":"8e44acbb58","day":"2026-12-23","commit":"da45b8d6","runs":7},
       "knight": {"print":"4f07d108cd","day":"2026-12-23","commit":"56a902bd","runs":7},
       "mage": {"print":"800817fb99","day":"2026-12-23","commit":"6056995","runs":83},
@@ -438,6 +439,7 @@
     },
     "rift": {
       "archer": {"print":"c5dbb56305","day":"2026-12-24","commit":"6ff4252","runs":2},
+      "dreadknight": {"print":"995eba47aa","day":"2026-12-25","commit":"ba8a52df","runs":6,"found":"ulduar lost"},
       "druid": {"print":"d45202a314","day":"2026-12-24","commit":"6ff4252","runs":2,"found":"10 lost"},
       "knight": {"print":"43f8b08097","day":"2026-12-24","commit":"6ff4252","runs":2},
       "mage": {"print":"c5f8d9bf38","day":"2026-12-24","commit":"6ff4252","runs":2},
@@ -449,6 +451,7 @@
     },
     "buttons": {
       "archer": {"print":"f5b440c227","day":"2026-12-24","commit":"886af3b4","runs":1},
+      "dreadknight": {"print":"3c1ee93fec","day":"2026-12-25","commit":"ba8a52df","runs":1},
       "druid": {"print":"8e44acbb58","day":"2026-12-24","commit":"d50145d1","runs":1},
       "knight": {"print":"ba95b5c776","day":"2026-12-24","commit":"d50145d1","runs":1},
       "mage": {"print":"800817fb99","day":"2026-12-24","commit":"d50145d1","runs":1},

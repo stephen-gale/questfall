@@ -970,6 +970,8 @@ import weapons_bosses
 weapons_bosses.use(limb=limb, bow=bow, grip=grip, xbow=xbow, face=face, heater=heater, lay=lay); B.update(weapons_bosses.B)
 import weapons_far # (Outland's and Northrend's)
 weapons_far.use(limb=limb, bow=bow, grip=grip, xbow=xbow, face=face, heater=heater, lay=lay); B.update(weapons_far.B)
+import weapons_dread # (the Dread Knight's)
+B.update(weapons_dread.B)
 
 # ── Build ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 os.makedirs(OUT, exist_ok=True)

@@ -1,3 +1,6 @@
+// The armour that's fetched as it's first worn, each set a file of its own on each race's body.
+// The sets shared by level and the classes' Tiers 0 to 1 (scripts/blender/plate.py, leather.py, cloth.py): taken out of the
+// heroes' own files by scripts/wear.mjs (2026-12-24), so a hero comes down with none but what's on him.
 // The class sets of Tiers 2, 2.5 and 3, and two helms and shoulders of Tier 0 and 0.5 (Steve 2026-12-23: "a census of all tiers from vanilla and build them", "every 10
 // rifts"): each is a file of its own on each race's body (scripts/blender/tiers.py, scripts/build-tiers.mjs), fetched the
 // first time it's worn, so the heroes themselves stay as quick to load. The piece is a skin of the hero's own bones.
@@ -6,12 +9,14 @@ import { asset } from './asset';
 import { loadGltf, type Figure } from './models';
 import { figureHeights, paintFigure } from './paint';
 import { buildOf, skin } from './physique';
-import type { ClassId, GearSlot, SetTier } from '../engine/loot';
+import { tessellateScene } from './tessellate';
+import { ARMOUR_SLOTS, type ClassId, type GearSlot, type SetTier } from '../engine/loot';
 
 /** What each tier's files are called after the class (SETS in loot.ts: by tier). */
 const FILE: Partial<Record<SetTier, string>> = { 3: '2', 4: '25', 5: '3', 6: '4', 7: '5', 8: '6', 9: '7', 10: '8', 11: '9', 12: '10' };
-/** The classes whose Tier 0 and 0.5 have helms and shoulders here too, in place of the heroes' own (scripts/blender/tier0.py). */
-const FIRST: Partial<Record<ClassId, readonly GearSlot[]>> = { druid: ['head', 'shoulders'], priest: ['head', 'shoulders'] };
+/** The classes whose Tier 0 and 0.5 have helms and shoulders here too, in place of the heroes' own (scripts/blender/tier0.py); the Dread
+ *  Knight has no such set (his begin at Tier 7), but the suit he starts in is a file as Tier 0's are (dread.py). */
+const FIRST: Partial<Record<ClassId, readonly GearSlot[]>> = { druid: ['head', 'shoulders'], priest: ['head', 'shoulders'], dreadknight: ARMOUR_SLOTS };
 /** The file a piece of a class's set is in, if it has one: `tier` undefined for gear that shares the class's Tier 0 look. */
 export const tierFile = (cls: ClassId, slot: GearSlot, tier: SetTier | undefined): string | undefined =>
   (tier ?? 0) > 1 ? FILE[tier!] : FIRST[cls]?.includes(slot) ? (tier ? '05' : '0') : undefined;
@@ -26,6 +31,7 @@ export const TIER_COVERS: Record<ClassId, Record<string, string>> = {
   priest: { 5: 'hen', 6: 'he', 8: 'hen', 9: 'hen', 10: 'he' },
   warlock: { 2: 'hen', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'hen', 7: 'hen', 8: 'hen', 9: 'hen', 10: 'hen' },
   shaman: { 2: 'e', 25: 'he', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'hen', 7: 'hen', 8: 'he', 9: 'hen', 10: 'hen' },
+  dreadknight: { '0': 'hen', 7: 'hen', 8: 'hen', 9: 'he', 10: 'hen' },
 };
 
 /** The same for the helms bosses leave that are models of their own (src/engine/bossArmour.ts, scripts/blender/iconic.py), by
@@ -52,7 +58,7 @@ function fetchSet(set: string, race?: string): Promise<void> {
       const mat = m.material as THREE.MeshStandardMaterial;
       mat.map = map; if (/_glow$/.test(mat.name)) mat.emissiveIntensity = GLOW;
     });
-    figureHeights(g.scene); skin(g.scene, buildOf(race, !/^(knight|paladin|plate_)/.test(set))); // (cut for KayKit's figure: drawn to its wearer's)
+    figureHeights(g.scene); skin(g.scene, buildOf(race, !/^(knight|paladin|dreadknight|plate_)/.test(set))); // (cut for KayKit's figure: drawn to its wearer's)
     sets.set(key, g.scene);
   });
   p.catch(() => { asked.delete(key); atlases.delete(set); }); // (offline or a bad fetch: asked for again the next time it's put on)
@@ -93,3 +99,37 @@ function bind(f: Figure, piece: THREE.Object3D | undefined): THREE.Object3D[] {
   return out;
 }
 const boneMap = (body: THREE.Object3D) => { const m = new Map<string, THREE.Bone>(); body.traverse(o => { if ((o as THREE.Bone).isBone && !m.has(o.name)) m.set(o.name, o as THREE.Bone); }); return m; };
+
+/** A shared set's name: its kind of armour and its number there (setOf in gearLook.ts). */
+export type SharedSet = `${'plate' | 'leather' | 'cloth'}${number}`;
+/** Fetch a shared set for a race; done at once if it's in. */
+function fetchShared(set: SharedSet, race?: string): Promise<void> {
+  const key = race ? `${set}_${race}` : set;
+  let p = asked.get(key);
+  if (p) return p;
+  if (!atlases.has(set)) atlases.set(set, new THREE.TextureLoader().loadAsync(asset(`models/wear/${set}.webp`)).then(t => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }));
+  p = Promise.all([loadGltf(`models/wear/${key}.glb`), atlases.get(set)!]).then(([g, map]) => {
+    g.scene.traverse(o => {
+      const mat = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+      for (const slot of (mat?.userData.atlas ?? []) as ('map' | 'emissiveMap')[]) mat![slot] = map;
+    });
+    figureHeights(g.scene); skin(g.scene, buildOf(race, !set.startsWith('plate')));
+    tessellateScene(g.scene); // (the first plate, whose parts are plain ones; the rest are left as they are)
+    sets.set(key, g.scene);
+  });
+  p.catch(() => { asked.delete(key); atlases.delete(set); });
+  asked.set(key, p);
+  return p;
+}
+/** Hang a shared set's piece on a figure, hidden, unless it's there already. Its set not in yet: what to wait for. */
+export function hangShared(f: Figure, set: SharedSet, slot: GearSlot, race: string | undefined): Promise<void> | null {
+  const name = `${set}_${slot}`;
+  if (f.body.getObjectByName(name)) return null;
+  const from = sets.get(race ? `${set}_${race}` : set);
+  if (!from) return fetchShared(set, race);
+  const piece = new THREE.Group(); piece.name = name; piece.visible = false; f.body.add(piece);
+  piece.add(...bind(f, from.getObjectByName(name)));
+  return null;
+}
+/** Fetch the sets a character wears, so they're on from the first frame. */
+export const fetchWorn = (shared: SharedSet[], tiers: string[], race?: string) => Promise.all([...shared.map(s => fetchShared(s, race)), ...tiers.map(s => fetchSet(s, race))]).then(() => undefined, () => undefined);

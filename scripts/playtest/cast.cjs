@@ -43,17 +43,17 @@ const STEPS = (stepsA || '3,4,4,6,8').split(',').map(Number);
         __set(s => {
           const p = s.player, live = s.enemies.filter(e => e.state !== 'dead' && !e.owner); s.shots = []; s.grounds = []; s.trap = null; p.pos = { ...__spot }; p.vel = { x: 0, z: 0 }; p.shield = 0; p.boost = undefined; p.furyN = 0; p.fury = 0; p.hp = p.maxHp = 1e7;
           if (['flashheal','healingwave','flashoflight','frenziedregeneration','manashield','divineshield'].includes(id)) p.hp = 5e6;
-          const rush = ['charge', 'cheapshot', 'pounce', 'heroicleap', 'wildcharge', 'shadowstep', 'hammerjustice', 'avengersshield', 'exorcism'].includes(id);
+          const rush = ['charge', 'gravegrip', 'cheapshot', 'pounce', 'heroicleap', 'wildcharge', 'shadowstep', 'hammerjustice', 'avengersshield', 'exorcism'].includes(id);
           const far = ranged && !['coneofcold', 'thunderstorm', 'nova', 'halo', 'psychicscream', 'howl', 'earthbind', 'trap'].includes(id) ? 6 : rush ? 7 : 1.7;
           const c = far > 3 ? { x: p.pos.x, z: p.pos.z - far } : p.pos, spots = far > 3 ? [[0, 0], [-2, -.6], [2, -.4], [-1, -2.2], [1.3, -2.4]] : [[0, -far], [-1.9, -.7], [1.9, -.7], [-1.3, 1.6], [1.4, 1.6]];
           live.sort((a, b) => Math.hypot(a.home.x - __spot.x, a.home.z - __spot.z) - Math.hypot(b.home.x - __spot.x, b.home.z - __spot.z));
-          s.enemies = live.slice(0, 5); s.enemies.forEach((e, k) => { e.pos = { x: c.x + spots[k][0], z: c.z + spots[k][1] }; e.home = { ...e.pos }; e.knock = { x: 0, z: 0 }; e.maxHp = 1e7; e.hp = ['execute','eviscerate','killshot','pyroblast','holyfire','drainsoul','elemastery','hammerwrath','bite'].includes(id) ? 1.5e6 : 1e7; e.state = 'circle'; e.t = 9; e.cd = 9; e.token = false; e.dots = []; e.bleed = 0; e.slow = 0; e.sunderT = 0; e.markT = 0; });
+          s.enemies = live.slice(0, 5); s.enemies.forEach((e, k) => { e.pos = { x: c.x + spots[k][0], z: c.z + spots[k][1] }; e.home = { ...e.pos }; e.knock = { x: 0, z: 0 }; e.maxHp = 1e7; e.hp = ['execute','eviscerate','killshot','pyroblast','holyfire','drainsoul','elemastery','hammerwrath','bite','reap'].includes(id) ? 1.5e6 : 1e7; e.state = 'circle'; e.t = 9; e.cd = 9; e.token = false; e.dots = []; e.bleed = 0; e.slow = 0; e.sunderT = 0; e.markT = 0; });
           p.target = s.enemies[0].id; p.facing = Math.PI; p.swingT = 9; p.shotT = 9; p.auto = false;
-          if (['pummel','kick','rebuke','bash','scatter','counterspell','silence','spelllock','windshear'].includes(id)) { const e = s.enemies[0]; e.state = 'windup'; e.t = 2; e.bolting = true; e.castT = 2; }
+          if (['pummel','kick','rebuke','bash','scatter','counterspell','silence','spelllock','windshear','throttle'].includes(id)) { const e = s.enemies[0]; e.state = 'windup'; e.t = 2; e.bolting = true; e.castT = 2; }
         });
       }, [id, ranged]);
       await q(14); // (the last one's effects gone)
-      await q(70); await pg.evaluate(id => { __set(s => { s.player.target = s.enemies[0]?.id ?? null; s.player.swingT = s.player.shotT = 9; s.shots = []; for (const e of s.enemies) { e.cd = 9; } if (['pummel','kick','rebuke','bash','scatter','counterspell','silence','spelllock','windshear'].includes(id)) { const e = s.enemies[0]; e.state = 'windup'; e.t = 2; e.bolting = true; e.castT = 2; } }); __cast(id); }, id);
+      await q(70); await pg.evaluate(id => { __set(s => { s.player.target = s.enemies[0]?.id ?? null; s.player.swingT = s.player.shotT = 9; s.shots = []; for (const e of s.enemies) { e.cd = 9; } if (['pummel','kick','rebuke','bash','scatter','counterspell','silence','spelllock','windshear','throttle'].includes(id)) { const e = s.enemies[0]; e.state = 'windup'; e.t = 2; e.bolting = true; e.castT = 2; } }); __cast(id); }, id);
       for (const [i, n] of STEPS.entries()) {
         await q(n - 1); await pg.evaluate(() => __step(33));
         await pg.screenshot({ path: `${out}/${cls}-${id}-${i}.jpg`, quality: 90, type: 'jpeg', clip: process.env.WIDE ? { x: 0, y: 130, width: 393, height: 420 } : { x: +(process.env.X||66), y: +(process.env.Y||175), width: +(process.env.W||261), height: +(process.env.H||279) } });

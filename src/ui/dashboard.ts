@@ -1,6 +1,6 @@
 // The figures on the home screen (Steve 2026-12-24: "more like a dashboard"): a line for each character, and the
 // account's under them. Only read here, from each character's profile and stats as they're kept.
-import { ARMOUR_SLOTS, CLASSES, SETS, type ClassId, type SetTier } from '../engine/loot';
+import { ARMOUR_SLOTS, CLASSES, tiersOf, type ClassId, type SetTier } from '../engine/loot';
 import { COMPANION_IDS } from '../engine/companions';
 import { MOUNT_IDS } from '../engine/mounts';
 import { ROAD, stepOf } from '../engine/rifts';
@@ -17,13 +17,12 @@ export function parseStats(json: string | null): Stats {
 }
 
 const RARE_NAMES = [...new Set(Object.values(ZONE_RARES).flat().map(r => r.name))];
-const TIERS = SETS.map((_, t) => t as SetTier);
 /** The class sets a character has found every piece of armour of, by tier. (As transmog collects them: kept once sold.) */
-export const setsDone = (p: Profile): SetTier[] => TIERS.filter(t => ARMOUR_SLOTS.every(sl => hasLook(p, sl, t)));
+export const setsDone = (p: Profile): SetTier[] => tiersOf(p.cls).filter(t => ARMOUR_SLOTS.every(sl => hasLook(p, sl, t)));
 
 /** A character's line. */
 export const heroLine = ({ profile, stats }: Hero) => ({
-  points: pointsOf(stats.earned), sets: setsDone(profile).length, setsAll: SETS.length, dungeons: [(profile.recent?.rifts ?? []).filter(stepOf).length, ROAD.length] as [number, number], played: stats.timePlayed,
+  points: pointsOf(stats.earned), sets: setsDone(profile).length, setsAll: tiersOf(profile.cls).length, dungeons: [(profile.recent?.rifts ?? []).filter(stepOf).length, ROAD.length] as [number, number], played: stats.timePlayed,
 });
 
 /** The account's: what's collected by anyone, once each. Time and rares are the account's own, so a deleted character's still count. */
@@ -36,7 +35,7 @@ export function accountLine(heroes: Hero[], account: Stats) {
     mounts: [MOUNT_IDS.filter(m => mounts.has(m)).length, MOUNT_IDS.length],
     rares: [RARE_NAMES.filter(n => account.rares?.[n]).length, RARE_NAMES.length],
     points: heroes.reduce((n, h) => n + pointsOf(h.stats.earned), pointsOf(account.earned)), // (the shared achievements are kept on the account, once)
-    sets: [sets.size, SETS.length * CLASSES.length],
+    sets: [sets.size, CLASSES.reduce((n, c) => n + tiersOf(c).length, 0)],
     played: account.timePlayed,
   };
 }

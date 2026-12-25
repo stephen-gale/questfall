@@ -1893,6 +1893,42 @@ Races: Human, Dwarf, Draenei or Blood Elf. He learns his talents at the **church
 | Divine Shield | 42 | 30 | A shield of 30% of your health, till broken. 18 s cooldown |
 | Avenging Wrath | 50 | 30 | Heals 30% of your health; your next 15 auto attacks hit 100% harder. 18 s cooldown |
 
+## Dread Knight
+Melee, in plate, Strength: a two-hander, or a blade in each hand (one blade until level 20); never a shield, so no block. Open to every race.
+
+**Waking** (`src/engine/risen.ts`): made only once any character has reached level 55 (`canMake`, `roster.ts`), and starts there, with every ability and
+rank of that level trained, greens of it in every slot, a two-handed sword, 5 gold and every talent point to spend. They wake at **the Waking Barrow** in Deadwinds Pass
+(a landmark of our own, beside Morgan's Plot) and have three quests of their own, one after another, told by the hill, each paid out there with an item at their feet:
+**Back to Sleep** (30 of the restless dead), **Grave Robbers** (9 stolen grave goods from the ogres) and the **Deadwind Twinmage**. Then a visit to their trainer at the
+**Hollow Barrow**, a burial mound in Kingsreach's north-east corner and in Orgrimar's Valley of Wisdom, and after that the board, as everybody. Played by a bot: about four minutes, to level 58.
+
+He works as the Warrior does move for move (`TWIN`), with four things of his own (`IDENTITY`, `RESOURCES`):
+
+- **Dread**, his bar, comes only from fighting and his builders, as Rage does, 10% faster, and keeps.
+- **Sickness:** his auto attacks and next-blow moves land 13% harder for each damage over time of his on whom they strike.
+- **His thrall**, a ghoul, fights beside him from level 10.
+- Up close, from level 10, he takes 25% less.
+
+| Move | Level | Dread | What it does |
+|---|---|---|---|
+| Grave Grip | 1 | +15 | As Charge (range, stun, cooldown), but it drags the enemy to him in place of a rush; a boss only takes the blow and the stun |
+| Rime Strike | 2 | 15 | As Heroic Strike |
+| Blight Strike | 4 | 10 | As Rend: a sickness, not a bleed |
+| Grave Chill | 6 | 20 | As Thunder Clap |
+| Marrow Cleave | 8 | 20 | As Cleave |
+| Raise Thrall | 10 | 0 | A passive: a ghoul (`thrall` in `PET_FAMILIES`) at his side, 0.9× a pet's health and damage, up again after each fight |
+| Grim Answer | 12 | 0 | As Overpower: after his target dodges or parries |
+| Creeping Rot | 14 | 0 | A passive, as Sunder Armour: Rime Strike's target takes 15% more |
+| Grave Hunger | 16 | 25 | 1.7 units, 0.4 more for each sickness of his on the target; heals 10% of his health. 5 s cooldown |
+| Defiled Ground | 20 | 25 | Within 10 m: 0.45 units within 4.5 m, 7 times over 4.9 s, slowing. 8 s cooldown |
+| Bone Ward | 24 | 20 | A shield of 22% of his health, till broken. 12 s cooldown |
+| Throttle | 26 | 0 | As Pummel: breaks off his target's spell, 6 s without casting |
+| Hoarblast | 28 | 25 | Within 10 m: 1.5 units to everything within 5 m of the target, slowed 5 s. 6 s cooldown, 2 charges |
+| Reaping Blow | 34 | 0 | As Execute: only on a target under 20% health, 3 units |
+| Runebreaker | 36 | +15 | The other big button: 1.4 units, 0.4 more for each sickness. 5 s cooldown, 2 charges |
+| Plague Bolt | 40 | 20 | Within 12 m: 1.8 units, then 0.35 a second for 4 s. 6 s cooldown |
+| Barrow Legion | 50 | 40 | 0.95 units within 5 m of him, 8 times over 3.2 s, going with him. 20 s cooldown |
+
 ## Shaman
 The ninth class, **the Hunter's twin move for move** under Classic WoW's elemental shaman spells (`TWIN`): storm, frost,
 flame and earth. **Mail** (80% of plate's armour; its classes Ringmail, Chainmail, Scalemail, Banded, Wyrmscale,
@@ -2222,6 +2258,32 @@ talent names, working on that class's own moves. They cost a point each, one a l
 | Pulverize | 7 | Swipe bursts over everything around you | 1 | Bear |
 | Leader of the Pack | 7 | Mangle heals 3% of your health | 1 | Wild |
 
+### The Dread Knight's talents
+
+| Talent | Row | Effect per rank | Max | Way |
+|---|---|---|---|---|
+| Deep Marrow | 1 | +8 max health | 5 | Marrow |
+| Bitter Rime | 1 | Rime Strike deals 10% more | 3 | Rime |
+| Slow Poisoning | 1 | Blight Strike deals 15% more | 3 | Rot |
+| Red Thirst | 2 | Heal 1 per hit | 5 | Marrow |
+| Keen Edge | 2 | +2% chance to crit | 5 | Rime |
+| Tight Leash | 2 | Your thrall deals 10% more | 5 | Rot |
+| Wide Reach | 3 | Marrow Cleave hits one more enemy | 3 | Marrow |
+| Quick Frost | 3 | +4% attack speed | 5 | Rime |
+| Long Arm | 3 | Grave Grip and Runebreaker ready 8% sooner | 5 | Rot |
+| Iron Blood | 4 | Grave Hunger heals 2% more of your health | 3 | Marrow |
+| Cruel Winter | 4 | Crits deal 20% more | 5 | Rime |
+| Gathering Dread | 4 | +10% Dread from fighting | 5 | Rot |
+| Deathly Guard | 5 | +2% chance to dodge | 5 | Marrow |
+| Frozen Wake | 5 | Hoarblast and Grave Chill deal 10% more | 3 | Rime |
+| Foul Earth | 5 | Defiled Ground and Plague Bolt deal 10% more | 3 | Rot |
+| Unbowed | 6 | +10 max health, +1% chance to dodge | 5 | Marrow |
+| Bladewright | 6 | +4% damage | 5 | Rime |
+| Stitched Hide | 6 | Your thrall has 15% more health | 3 | Rot |
+| Open Graves | 7 | Grave Grip drags in everything near your target | 1 | Marrow |
+| Whiteout | 7 | Hoarblast holds one more charge | 1 | Rime |
+| Outbreak | 7 | Blight Strike takes hold of everything near your target | 1 | Rot |
+
 ## Gear
 The Warrior wears **plate**, the Hunter **leather** and the Mage **cloth**. **Every drop is made for your class**
 (2026-12-15: other classes' gear no longer drops; any already in a bag shows a red ✕ and "Warrior only", "Hunter only"
@@ -2273,7 +2335,7 @@ Spirit (regen) are the same for both.
 | Uncommon (green) | one suffix | level 1 |
 | Rare (blue) | two suffixes, a name of its own, 1.5× a green's points; from level 50 a piece of Tier 0 while there's any you've yet to find | level 1 |
 | Epic (purple) | a better rare: two suffixes, 1.75× a green's points; no effect on skills (Standalone epics, below) | level 1 |
-| Set piece (blue for Tier 0, purple above) | one of your class's thirteen sets; enough worn change your skills (Class sets, below) | level 50; from Tier 0.5 level 60, dungeons and raids |
+| Set piece (blue for Tier 0, purple above) | one of your class's sets; enough worn change your skills (Class sets, below) | level 50; from Tier 0.5 level 60, dungeons and raids |
 | Legendary (orange) | not in the game: WoW had only a handful, so few, and later | end game |
 
 An item has a kind (an armour piece, a one-handed weapon, a shield or a two-handed weapon), an item level, a **class** by its
@@ -2361,11 +2423,15 @@ Steve 2026-12-23: "Standalone epics are just better rares", "Include standalone 
 can drop more than once (`isSetPiece` tells the two apart).
 
 ## Class sets (from level 50)
-Each class has **thirteen sets**, one piece in each for every kind it wears (`SETS` in `loot.ts`). WoW's **Tier 0 is the set of levels 50 to 60**; the rest come only from **the
+Each class but the Dread Knight has **thirteen sets**, one piece in each for every kind it wears (`SETS` in `loot.ts`). WoW's **Tier 0 is the set of levels 50 to 60**; the rest come only from **the
 bosses of dungeons and raids**: Tier 0.5 at level 60 from the old world's last nine dungeons, picked harder, then set after set along the road of dungeons and raids (Steve 2026-12-24: "have progression match wows"; the table under Dungeons and raids; "Do a census of all
 tiers from vanilla and build them", "Put them in the game every 10 rifts", "build armour tiers for outland and northrend, and add set bonuses", "No epic sets to come from questing,
 although it can drop standalone epics"). Tier 0's pieces are blue, the others' purple; what sets them apart is that **wearing enough of one changes
 your skills** (`BONUSES` in `src/engine/sets.ts`; Steve 2026-12-23: "The change in abilities comes from set pieces").
+
+**The Dread Knight has four: Tiers 7 to 10**, as WoW's Death Knight has none before (Steve 2026-12-25: "don't invent tiers"; `hasSet`, `tiersOf`). Where a place leaves a set he hasn't, its last boss
+leaves him two pieces of no set, one of them an epic as good as the set's pieces, and no token; the place is called by its level, or Harder the second time round, not by a tier (`stepTier`).
+His achievements, collections, wardrobe and count on the character select are of those four (`achievementsOf`).
 
 All go by WoW's own names, a letter or a word changed only where it can't be (Steve 2026-12-23): Cenarian for Cenarion and Stormsage for Stormrage, whose names are
 characters of WoW's. Tier 9's are named after characters too, so each has a letter changed (Wryn, Turalyan, VanCleaf, Malfurian, Khadgor, Velan, Kel'Thuzar, Nobunda; Windrunner is a family's). Tier 7 has WoW's Valorous before it, being Tier 3's sets again. WoW's Tier 2.5 has no gloves, bracers or belt, nor Tiers 4, 5 and 7 to 10 bracers or belts, nor most of Tiers 4 to 10 boots, so ours are named with the rest of their set. The weapons, which WoW's sets have none of, are named to match. Pieces saved under the old names are renamed as they load (`WERE`).
@@ -2513,6 +2579,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Paladin | Valorous Redemption Battlegear | Crusader Strike strikes twice | Seal of Command heals you | Divine Storm leaves the ground burning |
 | Shaman | Valorous Earthshatter Garb | Flame Shock drags enemies in to your target | Lava Burst strikes twice | Thunderstorm leaves the ground crackling |
 | Druid | Valorous Dreamwalker Battlegear | Rake heals you | Thrash strikes twice | Wild Charge strikes twice |
+| Dread Knight | Scourgeborne Battlegear | Blight Strike heals you | Plague Bolt strikes twice | Hoarblast drags enemies in to its middle |
 
 **Tier 8** (Ulduar), 2, 4 and 6 pieces:
 
@@ -2527,6 +2594,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Paladin | Aegis Battlegear | Judgement drags enemies in to your target | Avenger's Shield strikes twice | Consecration strikes twice |
 | Shaman | Worldbreaker Garb | Lightning Bolt drags enemies in to your target | Magma Totem drags enemies in to its middle and heals you | Earthquake drags enemies in to its middle and strikes twice |
 | Druid | Nightsong Battlegear | Claw drags enemies in to your target | Swipe erupts all round you | Berserk strikes twice |
+| Dread Knight | Darkruned Battlegear | Rime Strike drags enemies in to your target | Grave Hunger drags enemies in to your target and strikes twice | Barrow Legion strikes twice |
 
 **Tier 9** (the Trial of the Crusader), 2, 4 and 6 pieces:
 
@@ -2541,6 +2609,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Paladin | Turalyan's Battlegear | Crusader Strike drags enemies in to your target | Exorcism drags enemies in to your target | Avenging Wrath heals you |
 | Shaman | Nobunda's Regalia | Flame Shock takes hold of everything near your target and heals you | Magma Totem heals you | Lava Burst drags enemies in to your target and leaves the ground molten |
 | Druid | Malfurian's Battlegear | Rake takes hold of everything near your target and heals you | Mangle strikes twice | Thrash drags enemies in to you and strikes twice |
+| Dread Knight | Thassarion's Battlegear | Blight Strike takes hold of everything near your target and heals you | Runebreaker strikes twice | Hoarblast drags enemies in to its middle and strikes twice |
 
 **Tier 10** (Icecrown Citadel), 2, 4 and 6 pieces:
 
@@ -2555,6 +2624,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Paladin | Lightsworn Battlegear | Judgement strikes twice and leaves the ground burning | Avenger's Shield drags enemies in to your target and leaves the ground burning | Divine Storm drags enemies in to you and strikes twice |
 | Shaman | Frost Witch's Regalia | Lightning Bolt strikes twice and leaves the ground crackling | Thunderstorm drags enemies in to you and strikes twice | Earthquake drags enemies in to its middle and heals you |
 | Druid | Lasherweave Battlegear | Claw strikes twice and leaves the ground thick with thorns | Swipe drags enemies in to you and strikes twice | Berserk drags enemies in to you and strikes twice |
+| Dread Knight | Scourgelord's Battlegear | Rime Strike strikes twice and leaves the ground frozen | Plague Bolt drags enemies in to your target and strikes twice | Barrow Legion drags enemies in to you and strikes twice |
 
 - **What counts:** the armour, a bow, staff, quiver or orb, and the weapons of the style in use. Only your own class's
   set. Each set counts its own pieces, so some of both can both work. An item's card names its set, how many you
@@ -2809,8 +2879,8 @@ the code: `src/engine/reputation.ts`, `REPUTATION` in `tuning.ts`.
 - **Earning:** a quest handed in gives **500**. A dungeon's or raid's kills give **8** for each point they fill of its bar, and completing it **500**
   more, told together at the end; so a dungeon is worth about three quests. Points are each character's own, never fall, and stop at 42,000.
 - **Standings**, WoW's own steps: Neutral from 0, Friendly 3,000, Honoured 9,000, Revered 21,000, Exalted 42,000. They bring achievements
-  and nothing else (Steve, 2026-12-24): no coin, items or titles, and nothing to hand in or buy.
-- **Achievements:** Exalted with 1, 5, 10 and 20 factions, and one for each faction both sides know.
+  and, Exalted, a title (Titles, below; Steve, 2026-12-24 and 25): no coin or items, and nothing to hand in or buy.
+- **Achievements:** Exalted with 1, 5, 10 and 20 factions; with every city, both Argent orders and both of Cenarios's (50 each); and one for each faction both sides know.
 
 ## Gear you can see
 Each armour piece worn shows on the warrior in its class's colours: the knight's own plate with its metal recoloured
@@ -3252,7 +3322,7 @@ In each category those earned come first, then the rest, both in the same set or
 
 ## Titles
 Some achievements bring a **title** to wear with the name (Steve, 2026-12-24: "Add titles"). Pick one in Character → Collections → **Titles** (or tap the name on the Character screen, once one's earned); tap the one worn to take it off. It shows on the Character screen and on the character select's dais, never over the player's head (Steve, 2026-12-18). Defined in `src/ui/titles.ts`.
-A title does nothing but look good. One earned by what an account shares may be worn by any character; a class order's only by its own class. Achievements earned before titles came in have theirs already. WoW's own title wherever it has one for much the same feat (its class orders', its raids', the Explorer, the Seeker, Loremaster, Jenkins), under our spelling of any name; the rest are ours.
+A title does nothing but look good. One earned by what an account shares may be worn by any character; a class order's only by its own class. Achievements earned before titles came in have theirs already. Every faction brings one too, once Exalted with it (Steve, 2026-12-25: "And reputations"), read from the standing itself, as a faction only one side knows has no achievement. WoW's own title wherever it has one for much the same feat (its class orders', its raids', the Explorer, the Seeker, Loremaster, Jenkins), under our spelling of any name; the rest are ours.
 
 | Title | Earned by |
 |---|---|
@@ -3265,6 +3335,7 @@ A title does nothing but look good. One earned by what an account shares may be 
 | Netherlord *name* | Reach level 60 as a Warlock |
 | Archdruid *name* | Reach level 60 as a Druid |
 | Farseer *name* | Reach level 60 as a Shaman |
+| Deathlord *name* | Reach level 60 as a Dread Knight |
 | *name* the Supreme | Reach level 60 as every class (shared) |
 | Pathfinder *name* | Discover 50 places |
 | *name* the Explorer | Explore every zone |
@@ -3314,6 +3385,59 @@ A title does nothing but look good. One earned by what an account shares may be 
 | Zookeeper *name* | Find 30 companions (shared) |
 | Stable Master *name* | Own 25 mounts |
 | *name* the Beastlord | Find every rare mount (shared) |
+| *name* the Diplomat | Become Exalted with 10 factions |
+| *name* the Exalted | Become Exalted with 20 factions |
+| Ambassador *name* | Become Exalted with every city |
+| *name* the Argent Champion | Become Exalted with the Argent Dawn and the Argent Crusade |
+| *name*, Guardian of Cenarios | Become Exalted with the Circle of Cenarios and the Cenarion Expeditioners |
+| *name* of Kingsreach | Become Exalted with Kingsreach |
+| *name* of Ironforge Hold | Become Exalted with Ironforge Hold |
+| *name* of the Gnomeragan Exiles | Become Exalted with the Gnomeragan Exiles |
+| *name* of Darnassas | Become Exalted with Darnassas |
+| *name* of Orgrimar | Become Exalted with Orgrimar |
+| *name* of Thunder Bluffs | Become Exalted with Thunder Bluffs |
+| *name* of the Under City | Become Exalted with the Under City |
+| *name* of the League of Arathy | Become Exalted with the League of Arathy (the Commonwealth only) |
+| *name* of the Stormpike Guards | Become Exalted with the Stormpike Guards (the Commonwealth only) |
+| *name* of the Wildhammers | Become Exalted with the Wildhammers (the Commonwealth only) |
+| *name* of the Steamwheedle Company | Become Exalted with the Steamwheedle Company |
+| *name* of Timbermaw Hollow | Become Exalted with Timbermaw Hollow |
+| *name* of the Thorium Brotherhood | Become Exalted with the Thorium Brotherhood |
+| *name* of the Argent Dawn | Become Exalted with the Order of the Argent Dawn |
+| *name* of the Circle of Cenarios | Become Exalted with the Circle of Cenarios |
+| *name* of the Shen'dralarr | Become Exalted with the Shen'dralarr |
+| *name* of the Hydraxian Lords | Become Exalted with the Hydraxian Lords |
+| *name* of the Zandalari Tribe | Become Exalted with the Zandalari Tribe |
+| *name* of the Bronze Brood | Become Exalted with the Bronze Brood |
+| *name* of the Violet Eyes | Become Exalted with the Violet Eyes |
+| *name* of Honour Hold | Become Exalted with Honour Hold (the Commonwealth only) |
+| *name* of the Cenarion Expeditioners | Become Exalted with the Cenarion Expeditioners |
+| *name* of Sporeggarr | Become Exalted with Sporeggarr |
+| *name* of Lower Shattrath | Become Exalted with Lower Shattrath |
+| *name* of the Ethereal Consortium | Become Exalted with the Ethereal Consortium |
+| *name* of the Kurenay | Become Exalted with the Kurenay (the Commonwealth only) |
+| *name* of Ogri'lah | Become Exalted with Ogri'lah |
+| *name* of the Sha'tari | Become Exalted with the Sha'tari |
+| *name*, Keeper of Time | Become Exalted with the Timekeepers |
+| *name* of the Scales of Sand | Become Exalted with the Scales of Sand |
+| *name* of the Netherwing Flight | Become Exalted with the Netherwing Flight |
+| *name* of the Ashtongue Sworn | Become Exalted with the Ashtongue Sworn |
+| *name* of the Shattered Sun | Become Exalted with the Shattered Sun |
+| *name* of the Valiant Expedition | Become Exalted with the Valiant Expedition (the Commonwealth only) |
+| *name* of the Explorers' Guild | Become Exalted with the Explorers' Guild |
+| *name* of the Wyrmrest Pact | Become Exalted with the Wyrmrest Pact |
+| *name* of the Kirin Tor | Become Exalted with the Kirin Tor |
+| *name* of the Argent Crusade | Become Exalted with the Argent Crusade |
+| *name* of the Gorloc Oracles | Become Exalted with the Gorloc Oracles |
+| *name* of Hodir's Sons | Become Exalted with Hodir's Sons |
+| *name* of the Ebon Blade | Become Exalted with the Ebon Blade |
+| *name* of the Ashen Judgement | Become Exalted with the Ashen Judgement |
+| *name* of the Darkspears | Become Exalted with the Darkspears (the Blood Pact only) |
+| *name* of the Defilers of Arathy | Become Exalted with the Defilers of Arathy (the Blood Pact only) |
+| *name* of the Frostwolf Clans | Become Exalted with the Frostwolf Clans (the Blood Pact only) |
+| *name* of Thralmar | Become Exalted with Thralmar (the Blood Pact only) |
+| *name* of the Mag'harr | Become Exalted with the Mag'harr (the Blood Pact only) |
+| *name* of the Warsong Offence | Become Exalted with the Warsong Offence (the Blood Pact only) |
 
 ## Treasure chests
 Every wild zone has 6 set spots where a treasure chest may stand (`chestSpots` in `src/engine/chests.ts`: open ground at the middle of a mob area, so it's guarded, kept off the roads, water, landmarks, the boss's lair, passes and the settlement, at least 45 m apart). At most one chest stands in a zone at a time (`State.chests`, kept with the character).
@@ -3408,17 +3532,17 @@ What each makes, its best (tier 6) and its name at each tier; the lower tiers ar
 
 | Epic | Era | For |
 |---|---|---|
-| Lionheart Helm | the old world | Warrior, Paladin |
-| Stronghold Gauntlets | the old world | Warrior, Paladin |
-| Nightfall | the old world | Warrior, Paladin |
-| Persuader | the old world | Rogue, Druid, Warrior, Paladin |
-| Breastplate of Kings | Outland | Warrior, Paladin |
-| Lionheart Champion | Outland | Warrior, Paladin |
-| Dragonstrike | Outland | Rogue, Druid, Warrior, Paladin |
-| Brilliant Titansteel Helm | Northrend | Warrior, Paladin |
-| Titansteel Destroyer | Northrend | Warrior, Paladin, Druid |
+| Lionheart Helm | the old world | Warrior, Paladin, Dread Knight |
+| Stronghold Gauntlets | the old world | Warrior, Paladin, Dread Knight |
+| Nightfall | the old world | Warrior, Paladin, Dread Knight |
+| Persuader | the old world | Rogue, Druid, Warrior, Paladin, Dread Knight |
+| Breastplate of Kings | Outland | Warrior, Paladin, Dread Knight |
+| Lionheart Champion | Outland | Warrior, Paladin, Dread Knight |
+| Dragonstrike | Outland | Rogue, Druid, Warrior, Paladin, Dread Knight |
+| Brilliant Titansteel Helm | Northrend | Warrior, Paladin, Dread Knight |
+| Titansteel Destroyer | Northrend | Warrior, Paladin, Druid, Dread Knight |
 | Titansteel Shield Wall | Northrend | Warrior, Paladin |
-| Titansteel Bonecrusher | Northrend | Warrior, Paladin |
+| Titansteel Bonecrusher | Northrend | Warrior, Paladin, Dread Knight |
 | Titansteel Shanker | Northrend | Rogue |
 | Titansteel Guardian | Northrend | Druid |
 | Blood Tiger Breastplate | the old world | Rogue, Druid, Hunter |

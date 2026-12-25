@@ -39,6 +39,7 @@ export const RACES_FOR: Record<ClassId, readonly RaceId[]> = {
   paladin: ['human', 'dwarf', 'draenei', 'bloodelf'],
   shaman: ['orc', 'troll', 'tauren', 'draenei'],
   druid: ['nightelf', 'tauren'],
+  dreadknight: RACES,
 };
 /** The Commonwealth's (all a new character may be if `HORDE_OPEN` is off). */
 export const ALLIANCE: readonly RaceId[] = FACTIONS.alliance.races;

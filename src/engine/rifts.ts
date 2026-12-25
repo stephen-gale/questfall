@@ -4,7 +4,7 @@
 // in at its way in, fill the bar by killing enough of its mobs, and its own boss, its guardian, rises in his room; he's down,
 // and a portal takes you home (sim.ts runs it; the numbers are RIFT in tuning.ts). (The code still calls it a rift.) This file
 // also finds where in a dungeon you step out.
-import { type SetTier } from './loot';
+import { hasSet, TIER_NAMES, type ClassId, type SetTier } from './loot';
 import { guardianIn } from './guardians';
 import { isRift, MAPS } from './maps';
 import { route } from './nav';
@@ -50,6 +50,8 @@ export const ROAD: readonly Step[] = [
 ];
 const AT = new Map(ROAD.map((st, i) => [st.id, i]));
 export const stepOf = (id: string | undefined): Step | undefined => ROAD[AT.get(id ?? '') ?? -1];
+/** What a step's called beside its place: the tier whose set it leaves your class, or, the second time round and none for you, that it's harder. */
+export const stepTier = (st: Step, cls: ClassId): string | null => st.set !== null && hasSet(cls, st.set) ? `Tier ${TIER_NAMES[st.set]}` : st.id.endsWith('+') ? 'Harder' : null;
 /** Whether a step is open: from its level, once the one before it's been beaten (or it has, or it's no further than `road`, what a
  *  character from before the road had reached). */
 export const stepOpen = (level: number, recent: { rifts?: string[]; road?: string }, id: string): boolean => {

@@ -948,6 +948,7 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 const only = process.argv.slice(8);
 import { existsSync, mkdirSync } from 'node:fs';
 import { packFile, save } from './pack.mjs';
+import { split } from './wear.mjs';
 mkdirSync('public/models/props', { recursive: true });
 for (const [key, src] of Object.entries(PROPS)) {
   if (only.length && !only.includes(key) && !only.includes('props')) continue; // `props` builds all scenery
@@ -1111,6 +1112,7 @@ for (const [key, m] of Object.entries(MODELS)) {
   await doc.transform(smoothNormals(creaseFor(m.like ?? key)), meshopt({ encoder: MeshoptEncoder })); // (faceting smoothed out: smooth.mjs)
   const out = `public/models/${key}.glb`;
   await save(out, doc);
+  if (/^(knight|rogue|mage)(_[a-z]+)?$/.test(key)) await split(key); // (his armour sets into files of their own)
   const size = statSync(out).size; total += size;
   console.log(key.padEnd(8), `${(size / 1024).toFixed(0)} KB`.padStart(7), [...kept.map(a => a.getName()), ...extra].join(' '));
   // A tribe's palette: the same model's atlas painted in other colours (<mob dir>/<name>_texture.png), as the game's

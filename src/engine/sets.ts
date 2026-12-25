@@ -72,6 +72,7 @@ export const SET_BONUSES: Record<ClassId, readonly SetBonus[]> = {
     { at: 4, skill: 'mangle', colour: 0x70d050, line: 'Mangle heals you', heal: 0.05 },
     { at: 6, skill: 'thrash', colour: 0x70d050, line: 'Thrash leaves the ground thick with thorns', ground: { ...FIRE, radius: 4 } },
   ],
+  dreadknight: [],
 };
 /** Tier 0's: the first a character meets, on the skills they use most. */
 export const ZERO_BONUSES: Record<ClassId, readonly SetBonus[]> = {
@@ -111,6 +112,7 @@ export const ZERO_BONUSES: Record<ClassId, readonly SetBonus[]> = {
     { at: 3, skill: 'claw', colour: 0xe03030, line: 'Claw heals you', heal: 0.05 },
     { at: 6, skill: 'swipe', colour: 0x70d050, line: 'Swipe drags enemies in to you', burst: { radius: 7, damage: 0.3, pull: true } },
   ],
+  dreadknight: [],
 };
 /** Tier 0.5's: other skills than Tier 1's, or the same ones otherwise, so pieces of both help. */
 export const FIRST_BONUSES: Record<ClassId, readonly SetBonus[]> = {
@@ -150,6 +152,7 @@ export const FIRST_BONUSES: Record<ClassId, readonly SetBonus[]> = {
     { at: 3, skill: 'wildcharge', colour: 0x70d050, line: 'Wild Charge bursts over everything where you land', burst: { radius: 4, damage: 0.6 } },
     { at: 6, skill: 'berserk', colour: 0xffa040, line: 'Berserk drags enemies in to you', burst: { radius: 8, damage: 0.3, pull: true } },
   ],
+  dreadknight: [],
 };
 /** Tier 2's. */
 export const WRATH_BONUSES: Record<ClassId, readonly SetBonus[]> = {
@@ -198,6 +201,7 @@ export const WRATH_BONUSES: Record<ClassId, readonly SetBonus[]> = {
     { at: 4, skill: 'swipe', colour: 0x70d050, line: 'Swipe heals you', heal: 0.06 },
     { at: 6, skill: 'wildcharge', colour: 0x70d050, line: 'Wild Charge leaves the ground thick with thorns', ground: { ...FIRE, radius: 4, damage: 0.35 } },
   ],
+  dreadknight: [],
 };
 /** Tier 2.5's. */
 export const QIRAJI_BONUSES: Record<ClassId, readonly SetBonus[]> = {
@@ -237,6 +241,7 @@ export const QIRAJI_BONUSES: Record<ClassId, readonly SetBonus[]> = {
     { at: 3, skill: 'thrash', colour: 0x70d050, line: 'Thrash drags enemies in to you', burst: { radius: 8, damage: 0.6, pull: true } },
     { at: 5, skill: 'mangle', colour: 0xe03030, line: 'Mangle bursts over everything near your target', burst: { radius: 5, damage: 1.0 } },
   ],
+  dreadknight: [],
 };
 /** Tier 3's. */
 export const NAXX_BONUSES: Record<ClassId, readonly SetBonus[]> = {
@@ -285,6 +290,7 @@ export const NAXX_BONUSES: Record<ClassId, readonly SetBonus[]> = {
     { at: 4, skill: 'swipe', colour: 0xe03030, line: 'Swipe strikes twice', burst: { radius: 5, damage: 1.0, again: 0.5 } },
     { at: 6, skill: 'berserk', colour: 0xffa040, line: 'Berserk erupts all round you', burst: { radius: 7, damage: 2.2 } },
   ],
+  dreadknight: [],
 };
 /** Each set's bonuses, by tier (SETS in loot.ts). */
 export const BONUSES = [ZERO_BONUSES, FIRST_BONUSES, SET_BONUSES, WRATH_BONUSES, QIRAJI_BONUSES, NAXX_BONUSES, ...FAR_BONUSES] as readonly Record<ClassId, readonly SetBonus[]>[];
