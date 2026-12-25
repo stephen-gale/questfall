@@ -285,7 +285,7 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
   const fw = sword ? new THREE.Matrix4().compose(sword.position, sword.quaternion, sword.scale).invert().multiply(new THREE.Matrix4().makeRotationY(Math.PI)) : new THREE.Matrix4().makeRotationY(Math.PI);
   hold(right, 'main', style === 'two' ? undefined : worn.main, sword, sword, style !== 'two', fw);
   hold(twoRef?.parent ?? right, 'two', style === 'two' ? worn.two : undefined, twoRef, undefined, false, fw);
-  hold(left, 'shield', style === 'shield' ? worn.shield : undefined, shield, shield, style === 'shield', fw);
+  hold(left, 'shield', style === 'shield' ? worn.shield : undefined, shield, shield, style === 'shield' && classOf(f, worn) !== 'dreadknight', fw); // (he never holds one)
   hold(offRef?.parent ?? left, 'off', style === 'dual' ? worn.off : undefined, offRef, undefined, false, fw);
 }
 
