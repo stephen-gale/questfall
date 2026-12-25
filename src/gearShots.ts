@@ -3,6 +3,7 @@
 // WoW's are. Opened as gear.html on the dev server by scripts/gear-shots.mjs. Not part of the game's build.
 import { BOSS_ARMS, bossItem } from './engine/bossLoot';
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { dress, ours } from './ui/gearLook';
 import { figureOf, freeFigure, loadModels, loop, makeFigure, request } from './ui/models';
 import type { RaceId } from './ui/races';
@@ -91,7 +92,7 @@ function paint(ground?: [number, number]): string {
 }
 /** Draw what's in `scene` filling the frame, looked at from straight ahead. `fill`: how much of it the piece takes (over 1, it's cropped,
  *  `toHead` of the way from its middle to its top right corner). */
-function frame(scene: THREE.Scene, of: THREE.Object3D, fill = 0.9, dir = new THREE.Vector3(0, 0, 1), toHead = 0, side?: THREE.Plane) {
+function frame(scene: THREE.Scene, of: THREE.Object3D, fill = 0.9, dir = new THREE.Vector3(0, 0, 1), toHead: number | [number, number] = 0, side?: THREE.Plane) {
   of.updateMatrixWorld(true);
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 60), up = new THREE.Vector3(0, 1, 0), pts: THREE.Vector3[] = [], v = new THREE.Vector3();
   cam.position.copy(dir).multiplyScalar(20); cam.up.copy(up); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(true);
@@ -103,10 +104,11 @@ function frame(scene: THREE.Scene, of: THREE.Object3D, fill = 0.9, dir = new THR
   renderer.clippingPlanes = side ? [side] : [];
   const seen = side ? pts.filter(p => side.distanceToPoint(v.copy(p).applyMatrix4(cam.matrixWorld)) > 0) : pts;
   const b = new THREE.Box3().setFromPoints(seen), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()), half = Math.max(s.x, s.y) / 2 / fill;
-  c.x += s.x / 2 * toHead; c.y += s.y / 2 * toHead;
+  const [tx, ty] = typeof toHead === 'number' ? [toHead, toHead] : toHead; c.x += s.x / 2 * tx; c.y += s.y / 2 * ty;
   cam.left = c.x - half; cam.right = c.x + half; cam.bottom = c.y - half; cam.top = c.y + half; cam.updateProjectionMatrix();
   renderer.setSize(BIG, BIG, false); renderer.toneMappingExposure = 1.55; renderer.render(scene, cam);
 }
+const GAP = new THREE.MeshBasicMaterial({ color: 0x0b0806 });
 const HIDDEN = new THREE.MeshBasicMaterial({ visible: false });
 
 /** One of our weapons (public/models/props/gw_<name>), laid from the bottom left to the top right as WoW's icons are. */
@@ -119,9 +121,9 @@ async function weaponIcon(name: string, how: 'long' | 'pole' | 'shield' | 'bow' 
   frame(scene, turn, how === 'long' ? 1.02 : how === 'pole' ? 1.75 : 0.9, undefined, how === 'pole' ? 0.42 : 0);
   return paint();
 }
-/** The models' hands are closed blocks, which on their own read as nothing, so a glove's picture gets fingers and a thumb,
- *  in the glove's own colour, size and stuff. Gives back what puts them away. */
-function fingers(root: THREE.Object3D): () => void {
+/** The models' hands are closed blocks, which on their own read as nothing, so a glove's picture gets a loose fist's fingers and thumb,
+ *  in the glove's own colour, size and stuff (`hard`: plate, its joints squarer). Gives back what puts them away. */
+function fingers(root: THREE.Object3D, hard: boolean): () => void {
   root.updateMatrixWorld(true);
   const added: THREE.Object3D[] = [], v = new THREE.Vector3(), arms: THREE.SkinnedMesh[] = [];
   root.traverseVisible(o => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh && [m.material].flat().some(x => x !== HIDDEN)) arms.push(m); });
@@ -141,19 +143,29 @@ function fingers(root: THREE.Object3D): () => void {
     // (its commonest colour: the spot on the atlas most of it is painted from)
     const uv = best.m.geometry.getAttribute('uv'), seen = new Map<string, number[]>();
     for (const k of best.at) { const key = `${uv.getX(k).toFixed(2)},${(uv.getY(k) * 4).toFixed(0)}`; seen.set(key, [...seen.get(key) ?? [], k]); }
-    const from = [...seen.values()].sort((p, q) => q.length - p.length)[0], k0 = from[from.length >> 1], mat = matAt(best.m, k0)!, { w, y, z } = best, r = w * 0.31, s = side === 'l' ? 1 : -1;
-    const digit = (pts: [number, number, number][], thick: number) => {
-      const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), 8, thick, 9), tip = new THREE.SphereGeometry(thick, 9, 7); tip.translate(...pts[pts.length - 1]);
-      for (const part of [g, tip]) {
-        for (const [name, a] of Object.entries(best!.m.geometry.attributes)) if (!['position', 'normal', 'skinIndex', 'skinWeight'].includes(name)) {
-          const c = part.getAttribute('position').count, out = new Float32Array(c * a.itemSize); for (let i = 0; i < c; i++) for (let j = 0; j < a.itemSize; j++) out[i * a.itemSize + j] = a.getComponent(k0, j);
-          part.setAttribute(name, new THREE.BufferAttribute(out, a.itemSize));
-        }
-        const mesh = new THREE.Mesh(part, mat); mesh.frustumCulled = false; best!.bone.add(mesh); added.push(mesh);
+    const from = [...seen.values()].sort((p, q) => q.length - p.length)[0], k0 = from[from.length >> 1], mat = matAt(best.m, k0)!, { w, y, z } = best, s = side === 'l' ? 1 : -1;
+    /** One joint of a finger: a block with its edges worn round, from `a` to `b`, `wide` across and `deep` through, its end a little narrower. */
+    const joint = (a: number[], b: number[], wide: number, deep: number, stuff = mat) => {
+      const from = new THREE.Vector3(...a), to = new THREE.Vector3(...b), along = to.clone().sub(from), long = along.length(), g = new RoundedBoxGeometry(wide, long + deep * 0.5, deep, 4, Math.min(wide, deep) * (hard ? 0.3 : 0.42)), p = g.getAttribute('position');
+      for (let i = 0; i < p.count; i++) { const k = 1 - 0.14 * (p.getY(i) / long + 0.5); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); }
+      for (const [name, a] of Object.entries(best!.m.geometry.attributes)) if (!['position', 'normal', 'skinIndex', 'skinWeight'].includes(name)) {
+        const out = new Float32Array(p.count * a.itemSize); for (let i = 0; i < p.count; i++) for (let j = 0; j < a.itemSize; j++) out[i * a.itemSize + j] = a.getComponent(k0, j);
+        g.setAttribute(name, new THREE.BufferAttribute(out, a.itemSize));
       }
+      const mesh = new THREE.Mesh(g, stuff), across = new THREE.Vector3(1, 0, 0), up = along.normalize(), out = across.clone().cross(up).normalize(); across.copy(up).cross(out);
+      mesh.matrixAutoUpdate = false; mesh.matrix.makeBasis(across, up, out).setPosition(from.add(to).multiplyScalar(0.5)); mesh.frustumCulled = false; best!.bone.add(mesh); added.push(mesh);
     };
-    for (let i = 0; i < 4; i++) { const x = (i - 1.5) * w * 0.55, L = w * [0.85, 1.1, 1.05, 0.7][s > 0 ? i : 3 - i], top = z * 0.35; digit([[x, y - w * 0.5, top], [x * 1.08, y + L * 0.45, top - w * 0.02], [x * 1.14, y + L * 0.85, top - w * 0.3], [x * 1.12, y + L * 1.02, top - w * 0.62]], r); }
-    digit([[-s * w * 0.6, y * 0.15, -w * 0.1], [-s * w * 1.35, y * 0.75, -w * 0.12], [-s * w * 1.5, y * 1.35, -w * 0.3]], r * 1.12);
+    // (a loose fist, as WoW's: four fingers side by side over a dark gap, bent at the knuckle and again at the joint, and the thumb folded along the first)
+    const wide = w * 0.56, deep = w * 0.56, top = z * 0.34;
+    for (let i = 0; i < 4; i++) {
+      const x = (i - 1.5) * w * 0.53, n = s > 0 ? i : 3 - i, L = w * [0.92, 1, 0.94, 0.8][n], k = y - w * [0.22, 0.12, 0.2, 0.36][n];
+      joint([x, k - L * 0.15, top - L * 0.08], [x, k + L * 0.72, top - L * 0.3], wide, deep);
+      joint([x, k + L * 0.8, top - L * 0.42], [x, k + L * 0.72, top - L * 1.15], wide * 0.96, deep * 0.94);
+      joint([x, k + L * 0.6, top - L * 1.3], [x, k, top - L * 1.35], wide * 0.92, deep * 0.9);
+    }
+    joint([0, y - w * 0.5, top - w * 0.3], [0, y + w * 0.35, top - w * 0.5], w * 1.6, w * 0.4, GAP);
+    joint([-s * w * 0.85, y - w * 0.95, top - w * 0.75], [-s * w * 1.18, y - w * 0.3, top - w * 0.85], wide * 1.1, deep * 1.1);
+    joint([-s * w * 1.2, y - w * 0.2, top - w * 0.9], [-s * w * 0.95, y + w * 0.3, top - w * 1.05], wide * 1.02, deep);
   }
   return () => { for (const a of added) { a.removeFromParent(); (a as THREE.Mesh).geometry.dispose(); } };
 }
@@ -183,12 +195,12 @@ async function armourIcons(cls: ClassId, worn: Spec, race?: RaceId): Promise<Rec
       const cape = /_Cape$/.test(m.name) || /_Cape$/.test(m.parent?.name ?? '');
       m.material = set ? (set === slot ? mat : HIDDEN) : cape || (slot === 'shoulders' && setOn) ? HIDDEN : Array.isArray(mat) ? mat.map(x => (x === mats[slot] ? x : HIDDEN)) : mat === mats[slot] ? mat : HIDDEN;
     }
-    const yaw = { head: 0.55, shoulders: -0.35, chest: 0.35, wrists: -0.9, hands: -1.5, waist: 0.35, legs: 0.35, feet: 0.7 }[slot as string] ?? 0.4, one = slot === 'shoulders' || slot === 'hands' || slot === 'wrists';
+    const yaw = { head: 0.55, shoulders: -0.35, chest: 0.35, wrists: -0.9, hands: -1.75, waist: 0.35, legs: 0.35, feet: 0.7 }[slot as string] ?? 0.4, one = slot === 'shoulders' || slot === 'hands' || slot === 'wrists';
     // (one glove, bracer and shoulder, large; boots and leggings as a pair. A glove is turned knuckles up and to the left, a bracer leant to show its face)
-    const lean = { hands: -2.65, wrists: 0.35 }[slot as string] ?? 0, down = { hands: -0.45, wrists: 0.5 }[slot as string] ?? 0.18;
+    const lean = { hands: -2.45, wrists: 0.35 }[slot as string] ?? 0, down = { hands: 0.1, wrists: 0.5 }[slot as string] ?? 0.18;
     low.visible = slot === 'hands'; f.root.rotation.y = yaw; turn.rotation.z = lean; turn.updateMatrixWorld(true);
-    const away = slot === 'hands' ? fingers(f.root) : undefined;
-    frame(scene, f.root, one ? 0.84 : 0.92, new THREE.Vector3(0, down, 1).normalize(), 0, one ? new THREE.Plane(new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw))).applyMatrix4(turn.matrixWorld) : undefined);
+    const away = slot === 'hands' ? fingers(f.root, cls === 'knight' || cls === 'paladin' || cls === 'dreadknight') : undefined;
+    frame(scene, f.root, slot === 'hands' ? 1.12 : one ? 0.84 : 0.92, new THREE.Vector3(0, down, 1).normalize(), slot === 'hands' ? [-0.12, 0.2] : 0, one ? new THREE.Plane(new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw))).applyMatrix4(turn.matrixWorld) : undefined);
     out[slot] = paint(); away?.();
   }
   for (const [m, mat] of own) m.material = mat;

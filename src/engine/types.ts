@@ -58,7 +58,7 @@ export interface Player {
   cds?: Partial<Record<AbilityId, number>>; // the later skills' cooldowns (skills.ts): seconds left
   boost?: { id: SkillId; n: number; bonus: number }; // the next `n` auto attacks hit `bonus` harder (Skill.next): counted in blows, never by the clock
   fury?: number; furyN?: number; // the fury (FURY): auto attacks landed towards it, and, once it's full, its blows left
-  press?: { id: AbilityId; t: number }; // a button pressed while a move was still on its way (PRESS): it goes off as soon as it can
+  press?: { id: AbilityId; t: number; fight?: true }; // a button pressed while a move was still on its way (PRESS): it goes off as soon as it can
   hearthT: number; // > 0: casting the Hearthstone, seconds left (moving or using anything stops it; a hit sets it back)
   /** On a flight master's gryphon (sim.ts, flyOn): flying the leg from `from` to `end` (`d` m along it), `leg` 0 out of
    *  the zone you took off from, 1 in over the zone you're bound for (`to`) to its flight master. */

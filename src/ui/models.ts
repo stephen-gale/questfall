@@ -92,7 +92,7 @@ type TrollKey = 'icetroll' | 'icetrollhexer' | 'troll' | 'trollaxe' | 'trollhexe
 /** The mounts (scripts/blender/mounts.py): a model a kind, its other coats the same with its atlas swapped. Fetched only
  *  when one's ridden or looked at (src/ui/mounts.ts), never with the rest. */
 const MOUNT_COATS = {
-  horse: ['chestnut', 'black', 'palomino', 'white', 'pinto'], ram: ['grey', 'brown', 'black', 'frost', 'war', 'storm'], sabre: ['night', 'frost', 'spotted', 'mist', 'storm', 'snow', 'war', 'winter'],
+  horse: ['chestnut', 'black', 'palomino', 'white', 'pinto'], ram: ['grey', 'brown', 'black', 'frost', 'war', 'storm', 'dun'], sabre: ['night', 'frost', 'spotted', 'mist', 'storm', 'snow', 'war', 'winter'],
   wolf: ['timber', 'brown', 'silver', 'black'], raptor: ['violet', 'green', 'turquoise', 'red', 'olive', 'orange', 'black', 'moss'], strider: ['blue', 'green', 'bare', 'lime', 'white', 'yellow', 'black'],
   charger: [], fel: ['dread'], bones: [], kodo: [], tank: [], // (the rare ones' own)
 } as const;

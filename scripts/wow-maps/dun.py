@@ -82,6 +82,8 @@ def builddun(k):
             else:
                 sc=np.where(f,np.minimum(dl,R+1.5)*3+np.minimum(dw,R+1)*1.5-np.hypot(xx+.5-cx,yy+.5-cy)*.15,-99);i2=np.unravel_index(np.argmax(sc),sc.shape);cx,cy=i2[1]+.5,i2[0]+.5
         if r.get('behind'):bx,by=next(b[1:3] for b in d['bosses'] if b[0]==r['behind']);cx,cy=X(bx),Y(by)-5.5
+        if r['mark']=='-' and not (ok&~water)[int(cy),int(cx)]:  # (a name stands on ground you can walk, its room's own if it has any)
+            f=ok&~water&inr if (ok&~water&inr).any() else ok&~water;i2=np.unravel_index(np.argmin(np.where(f,np.hypot(xx+.5-cx,yy+.5-cy),1e9)),f.shape);cx,cy=i2[1]+.5,i2[0]+.5
         M.append((r['name'],r['mark'],cx,cy))
     keep=np.zeros((H,W),bool)
     for n,mk,x,y in M:

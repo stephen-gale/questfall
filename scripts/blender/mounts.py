@@ -5,7 +5,7 @@
 # The game shows one set or the other, and paints the tack from a few colours a mount (src/ui/mounts.ts), so its
 # corners' place in the texture is only which part (across) and how light (up): no picture of its own.
 # Laid over the body by mountkit's `shell`, so it follows the back and bends with it. Horse and ram: mountbodies.py;
-# the cat, wolf, raptor and strider are the mobs' own (bigcat.py, wolf.py, raptor.py, gnomebots.py; models branch).
+# sabre and wolf: mountbeasts.py; the raptor and strider are the mobs' own (raptor.py, gnomebots.py; models branch).
 #
 # The rare ones, dropped by their own mobs (2026-12-23), are more forms of the same: `charger` (the horse in a long skirt of
 # cloth: steel for the Warhorse, gold for the Charger), `kodo` (the plains' kodo in spiked war plate), and `bones` and `tank` (rarebodies.py). The warlocks' two are felsteed.py's.
@@ -39,7 +39,7 @@ if len(args) > 3:  # (another of its coats, in place of the body's own)
             for n in (m.node_tree.nodes if m and m.node_tree else ()):
                 if n.type == 'TEX_IMAGE': n.image = im
 for o in coat: w = o.matrix_world.copy(); o.parent = None; o.data.transform(w); o.matrix_world.identity(); [o.modifiers.remove(m) for m in list(o.modifiers) if m.type == 'ARMATURE']
-skin = Skin([o for o in coat if 'fur' not in o.name and 'Trappings' not in o.name], 'Tail' if BEAST == 'horse' else None)
+skin = Skin([o for o in coat if 'fur' not in o.name and 'Trappings' not in o.name], 'Tail' if BEAST in ('horse', 'ram', 'sabre', 'wolf') else None)
 CLOTH, TRIM, LEATHER, METAL, DARK, GEM, FLEECE = range(7); NCOL = 8
 plain, epic, both = Part('tack_plain'), Part('tack_epic'), Part('tack_both')
 bone = lambda n: K.seg(n)
@@ -88,9 +88,9 @@ def head_frame():
     if 'head' in rig: h = list(rig['head']); return V(h[0:3]), V(h[3:6]), V(h[6:9]), h[9]
 C = dict(
   horse=dict(U=1.0, axis=((0, -0.95, 2.62), (0, 1.5, 2.72)), seat=(0.12, 0.5), cloth=(0.05, 0.6), girth=0.13, neck=((0, -1.3, 2.9), (0, -2.3, 4.0)), chest=((0, -0.95, 3.0), (0, -0.95, 2.05)), rump=(0.6, 1.12)),
-  ram=dict(U=1.45, axis=((0, -1.35, 2.9), (0, 2.2, 3.0)), seat=(0.14, 0.52), cloth=(0.08, 0.62), girth=0.16, neck=((0, -2.2, 3.25), (0, -3.1, 3.65)), chest=((0, -1.5, 3.1), (0, -1.5, 1.95)), rump=(0.62, 1.06)),
-  sabre=dict(U=0.68, axis=((0, -0.75, 1.5), (0, 0.85, 1.5)), seat=(0.22, 0.62), cloth=(0.16, 0.72), girth=0.24, neck=((0, -0.95, 1.6), (0, -1.55, 1.5)), chest=((0, -0.6, 1.62), (0, -0.6, 0.95)), rump=(0.72, 1.12)),
-  wolf=dict(U=0.68, axis=((0, -0.55, 1.6), (0, 0.85, 1.62)), seat=(0.12, 0.62), cloth=(0.05, 0.72), girth=0.16, neck=((0, -1.0, 1.75), (0, -1.6, 1.9)), chest=((0, -0.6, 1.7), (0, -0.6, 1.02)), rump=(0.72, 1.12)),
+  ram=dict(U=1.08, axis=((0, -0.8, 2.7), (0, 1.55, 2.75)), seat=(0.24, 0.62), cloth=(0.18, 0.76), girth=0.3, neck=((0, -0.85, 3.1), (0, -2.1, 3.35)), chest=((0, -1.0, 3.0), (0, -1.0, 2.2)), rump=(0.7, 1.12)),
+  sabre=dict(U=0.74, axis=((0, -0.6, 1.42), (0, 1.35, 1.46)), seat=(0.18, 0.56), cloth=(0.1, 0.66), girth=0.22, neck=((0, -0.85, 1.6), (0, -1.75, 1.55)), chest=((0, -0.7, 1.5), (0, -0.7, 0.85)), rump=(0.62, 1.05)),
+  wolf=dict(U=0.72, axis=((0, -0.6, 1.62), (0, 0.85, 1.66)), seat=(0.3, 0.78), cloth=(0.24, 0.86), girth=0.42, neck=((0, -0.9, 1.7), (0, -1.75, 1.9)), chest=((0, -0.6, 1.7), (0, -0.6, 1.02)), rump=(0.72, 1.12)),
   raptor=dict(U=0.4, axis=((0, -0.72, 1.14), (0, 0.3, 0.86)), seat=(0.14, 0.62), cloth=(0.05, 0.74), girth=0.2, neck=((0, -0.86, 1.36), (0, -0.95, 1.62)), chest=((0, -0.45, 1.3), (0, -0.3, 0.75)), rump=(0.74, 1.2)),
   strider=dict(U=0.42, axis=((0, -0.42, 1.46), (0, 0.5, 1.36)), seat=(0.2, 0.75), cloth=(0.12, 0.84), girth=0.5, neck=((0, -0.5, 1.6), (0, -0.63, 1.9)), chest=((0, -0.1, 1.75), (0, -0.1, 1.15)), rump=(0.8, 1.05)),
   kodo=dict(U=1.1, axis=((0, -1.6, 3.2), (0, 2.4, 2.8)), seat=(0.13, 0.4), cloth=(0.08, 0.5), girth=0.2, neck=((0, -2.0, 3.0), (0, -3.5, 1.7)), chest=((0, -1.6, 3.2), (0, -1.6, 1.6)), rump=(0.62, 0.98)),
@@ -128,7 +128,7 @@ saddle(epic, 1.5 if FORM in ('sabre', 'wolf', 'ram') else 0.4, LEATHER, TRIM if 
 pts_ = lambda s, n=3: abs(math.sin(math.pi * n * s))
 under = lambda part, A, pid=CLOTH, rim=TRIM, a=c0, b=c1, n=12: shell(part, skin, back(a, b, A), n, 26, U * 0.055, U * 0.035, pid, g=lambda s, t: 0.62 - 0.3 * abs(2 * t - 1) + 0.06 * math.sin(s * 25), rim=rim, rw=U * 0.055)
 ragged = lambda A, n=4, k=0.2: lambda s: A * (1 - k + k * abs(2 * ((s * n) % 1) - 1))
-if FORM in ('horse', 'ram', 'charger'): under(plain, 100); under(epic, 100)
+if FORM in ('horse', 'ram', 'charger'): under(plain, 86 if FORM == 'ram' else 100); under(epic, 86 if FORM == 'ram' else 100)
 elif FORM in ('bones', 'kodo'): under(epic, 104)
 elif FORM == 'tank': under(epic, 62, LEATHER)
 elif FORM == 'sabre': under(plain, ragged(92, 5), CLOTH, None, n=20); under(epic, 78)
@@ -137,9 +137,7 @@ elif FORM == 'raptor': under(epic, 70)
 
 # ---- Bridle and reins: the horse, the ram and the raptor are bridled; the cats and wolves are ridden without ----
 hf = head_frame()
-if FORM in ('sabre', 'wolf'):
-    a, b = bone('Head'); HF = (b - a).normalized(); UP = HF.cross(X); UP = UP if UP.z > 0 else -UP; hf = (a, HF, UP, 0.62 if FORM == 'sabre' else 0.66)
-elif FORM == 'raptor': a, b = bone('Head'); HF = V((0, -0.98, -0.12)).normalized(); UP = HF.cross(X); UP = UP if UP.z > 0 else -UP; hf = (a, HF, UP, 0.36)
+if FORM == 'raptor': a, b = bone('Head'); HF = V((0, -0.98, -0.12)).normalized(); UP = HF.cross(X); UP = UP if UP.z > 0 else -UP; hf = (a, HF, UP, 0.36)
 elif FORM == 'kodo': HF = V((0, -0.98, -0.2)).normalized(); hf = (V((0, -3.5, 1.5)), HF, X.cross(HF) if X.cross(HF).z > 0 else -X.cross(HF), 1.45)
 elif FORM in ('bones', 'tank'): hf = HEADF
 elif FORM == 'strider': hf = (V((0, -0.62, 2.34)), V((0, -1, -0.06)).normalized(), Z, 0.34)
@@ -162,7 +160,7 @@ if FORM in ('horse', 'ram', 'raptor', 'charger', 'bones'):
     for s in (1, -1):
         b0 = bit(fb); b0 = V((abs(b0.x) * s, b0.y, b0.z)) + X * s * U * 0.05; mid = []
         for t in (0.75, 0.2):
-            c = nk0.lerp(nk1, t); d = (X * s + UPB * 0.25).normalized(); h = skin.cast(c + d * 3, -d, 3) or skin.near(c); mid.append(h[0] + d * U * (0.1 if BEAST == 'horse' else 0.42 if t > 0.5 else 0.3))
+            c = nk0.lerp(nk1, t); d = (X * s + UPB * 0.25).normalized(); h = skin.cast(c + d * 3, -d, 3) or skin.near(c); mid.append(h[0] + d * U * (0.1 if BEAST in ('horse', 'ram') else 0.42 if t > 0.5 else 0.3))
         if FORM == 'raptor': mid = [b0 + V((0.09 * s, 0.03, -0.22)), b0 + V((0.12 * s, 0.24, -0.3))]
         ctrl = [b0] + mid + [pomp + X * s * U * 0.1]; P, W = [], []; n = 9
         for i in range(n + 1):
@@ -176,7 +174,7 @@ ch0, ch1 = V(C['chest'][0]), V(C['chest'][1])
 def cheststrap(part, t, wide=0.13, pid=LEATHER, off=0.02, buckle=(15,), s_=None):
     q = ch0.lerp(ch1, t); L = []
     for a in (-88, -60, -30, 0, 30, 60, 88):
-        d = V((math.sin(rad(a)), -math.cos(rad(a)), 0.0)); h = skin.cast(q, d, 3) if FORM == 'ram' else skin.cast(q + d * 3, -d, 3); L.append(h[0] if h else skin.near(q + d)[0])
+        d = V((math.sin(rad(a)), -math.cos(rad(a)), 0.0)); h = skin.cast(q, d, 3) if FORM in ('ram', 'sabre', 'wolf') else skin.cast(q + d * 3, -d, 3); L.append(h[0] if h else skin.near(q + d)[0])
     s_ = s0 + 0.05 if s_ is None else s_; strap(part, [on(s_, -58)[0]] + L + [on(s_, 58)[0]], U * wide, pid, U * 0.03, U * off, 30, buckle=buckle)
 if FORM in ('horse', 'ram', 'raptor', 'charger'): cheststrap(plain, 0.5, 0.13, LEATHER, 0.26 if FORM == 'ram' else 0.02)
 if FORM == 'raptor':  # the horn on its nose, long, dark and swept up and forward
@@ -304,32 +302,63 @@ elif FORM == 'horse':
             w = [('FF.' + n if up_[0] == 'F' else 'FFB.' + n, 1.0)]; w = w if w[0][0] in rig.data.bones else [(f'{up_}.{n}', 1.0)]; c = V((0.42 * s, foot, 0))
             for b0, b1, ra, rb in ((0.2, 0.5, 0.36, 0.28), (0.05, 0.27, 0.4, 0.34)): K.lathe(epic, c + Z * b0, Z, [(0, ra - 0.05), (0, ra), (0.05, ra + 0.01), (b1 - b0 - 0.03, rb + 0.02), (b1 - b0, rb), (b1 - b0, rb - 0.05)], METAL, w, sides=14, g=lambda j, k: (0.1, 0.5, 0.95, 0.6, 0.8, 0.2)[j])
 elif FORM == 'ram':
-    # A crest of lapped, gilt-edged plates in its rider's colour, from the brow over the neck to the saddle, standing high
-    # behind the horns; a jewelled brow plate; dark harness with great buckles. The legs are left bare.
-    neckplates(1, 88, 0.26, -0.38, 0.84, CLOTH, None, 0.0, 1.0); neckplates(3, 92, 0.3, -0.38, 0.84, CLOTH, TRIM, 0.13, 1.1, 0.04); face(-0.02, 0.6, 66, -0.1, 0.06, 0.35, pid=CLOTH, rim=TRIM); p, n = top(0.24); gem(epic, p + n * 0.09, n, 0.15, HW)
-    cheststrap(epic, 0.3, 0.15, DARK, 0.3, (8, 15, 22)); cheststrap(epic, 0.72, 0.15, DARK, 0.3, (8, 22), s0 + 0.2)
-elif FORM == 'sabre':
-    # A helm with a jewel at the brow and points swept back past the ears, a curved plate over the shoulders and on each a
-    # great pointed shield with a long jewel; the saddle's ends winged. Back, flanks and legs are left bare.
-    face(-0.25, 0.5, 66, -0.1, 0.06, 0.42, rim=TRIM); p, n = top(0.04); gem(epic, p + n * 0.05, n, 0.095, HW)
-    shell(epic, skin, back(-0.26, 0.1, lambda s: 74 * (0.8 + 0.2 * math.sin(math.pi * s))), 5, 18, lambda s, t: U * (0.14 + 0.06 * s), U * 0.05, METAL, g=G, rim=TRIM, rw=U * 0.055)
-    for sd in (1, -1):
-        h = on(-0.1, 68 * sd); n = (h[1] * 0.4 + X * sd * 0.8 + UPB * 0.2).normalized(); boss(epic, h[0] + n * U * 0.2, n, U * 0.52, h[2], 2, 0.42, math.pi, 0.42)
-        for f, ln, u in ((-0.12, 0.4, 0.62), (-0.3, 0.5, 0.4)): h = skin.cast(hp(f, 1.2 * sd, u - 0.05), -X * sd - UP * 0.35, 3); h and spike(epic, h[0], X * sd * 0.7 + UP * 0.7 - HF * 0.9, ln, 0.065, HW, curl=UP * 0.18)
-    cheststrap(epic, 0.4, 0.14, DARK, 0.03, ())
-elif FORM == 'wolf':
-    # An iron mask over brow and muzzle, tusks at the jaw, a wide collar of spikes behind the ears; the shins bound.
-    face(-0.22, 0.98, 80, -0.12, 0.05, 0.25, 14, notch=0.78, eye=0.55)
-    for k, f in enumerate((0.0, 0.2, 0.4)): p, n = top(f); spike(epic, p, n * 0.9 - HF * 0.7, (0.24, 0.2, 0.15)[k], 0.045, HW, ring=False)
+    # WoW's: a great collar standing in a peak behind the neck, laps of the same down the crest and over the crown to a mask
+    # that runs to the nose, a plate on each cheek, all in its rider's colour edged in gilt and studded with silver; a jewel
+    # at either temple; a broad cloth over the rump, dark harness round the breast. The legs are left bare.
+    n0, n1 = V((0, -0.95, 3.0)), V((0, -2.15, 3.3)); lap = lambda a, b, A: round_(n0.lerp(n1, a), n0.lerp(n1, b), A)
+    peak = lambda t, k: max(0.0, 1 - abs(2 * t - 1) * k)
+    def collar(s, t): return U * (0.16 + 0.12 * (1 - s) + (0.16 + 0.5 * (1 - s) ** 1.4) * peak(t, 1.15) ** 1.2)
+    shell(epic, skin, lap(0.02, 0.5, lambda s: 104 - 26 * s), 7, 22, collar, U * 0.06, CLOTH, g=lambda s, t: 0.8 - 0.4 * abs(2 * t - 1), rim=TRIM, rw=U * 0.07)
+    studs = []
+    for k, (a, b, A, up_) in enumerate(((0.4, 0.68, 80, 0.12), (0.6, 0.86, 70, 0.1), (0.78, 1.04, 62, 0.08))):
+        shell(epic, skin, lap(a, b, lambda s, A=A: A * (0.88 + 0.12 * math.sin(math.pi * s))), 4, 16, lambda s, t, u=up_: U * (0.12 + u * (1 - s) + 0.05 * peak(t, 2.0)), U * 0.05, CLOTH, g=G, rim=TRIM, rw=U * 0.055)
+        o = n0.lerp(n1, (a + b) / 2 + 0.02); ax = (n1 - n0).normalized(); u_ = X.cross(ax); u_ = u_ if u_.z > 0 else -u_; studs += [(o, u_ * math.cos(rad(q)) + X * math.sin(rad(q)), 0.19 + up_ * 0.5) for q in (0, 48, -48)]
+    for f0, f1, A, lift in ((-0.12, 0.3, 74, 0.1), (0.2, 0.55, 58, 0.075), (0.48, 0.86, 54, 0.05)):   # down its face, lapped to the nose
+        shell(epic, skin, round_(hp(f0, 0, -0.05), hp(f1, 0, -0.05), lambda s, A=A: A * (1 - 0.1 * s), up=UP), 4, 12, lambda s, t, l=lift: HS * (0.045 + l * s + 0.03 * peak(t, 2.0)), HS * 0.045, CLOTH, g=G, rim=TRIM, rw=HS * 0.045, far=1.5 * HS); studs.append((hp((f0 + f1) / 2, 0, 0), UP, 0.08 + lift * 0.4))
+    for o, d, off in studs: h = skin.cast(o + d * 4, -d, 4); h and ball(epic, h[0] + d * U * off, U * 0.085, METAL, h[2], (1, 1, 0.55), Z.rotation_difference(d), 10, 6, 0.9)
     for s in (1, -1):
-        h = skin.cast(hp(0.78, 1.2 * s, -0.2), -X * s, 3); p = h[0] if h else hp(0.78, 0.16 * s, -0.2); path(epic, curve(p - X * s * 0.03, UP * 0.55 + HF * 0.45 + X * s * 0.5, 0.44, UP * 0.2 - X * s * 0.12, 6), [0.066, 0.07, 0.062, 0.048, 0.028, 0.0], X, FLEECE, HW, sides=7, g0=0.35, g1=0.95)
-        h = skin.cast(hp(0.12, 1.2 * s, 0.05), -X * s, 3); h and spike(epic, h[0], X * s + UP * 0.35 - HF * 0.6, 0.26, 0.05, HW, ring=False)
-    W_ = [('Head', 0.6), ('Neck1', 0.4)] if 'Neck1' in rig.data.bones else HW; ad = (nk1 - nk0).normalized(); c0_ = nk0.lerp(nk1, 0.78); R_ = 0.6
-    K.lathe(epic, c0_ - ad * 0.1, ad, [(0, R_), (0.03, R_ + 0.05), (0.17, R_ - 0.03), (0.2, R_ - 0.09), (0.09, R_ - 0.07), (0, R_)], METAL, W_, sides=22, g=lambda j, k: (0.25, 0.85, 0.75, 0.45, 0.1, 0.25)[j])
-    uu, ww = K.frame(ad)
-    for k in range(10): a = TAU * (k + 0.5) / 10; d = uu * math.cos(a) + ww * math.sin(a); spike(epic, c0_ + d * (R_ - 0.02), d + ad * 0.1, 0.44, 0.09, W_, METAL, ring=False)
-    for up_, s, n in LEGS: leg(up_, n, *((0.75, 1.35) if up_[0] == 'F' else (0.2, 0.7)), 180, 0.03, LEATHER, bands(4), closed=True, rows=8)
-    cheststrap(epic, 0.5, 0.14, LEATHER, 0.12)
+        shell(epic, skin, lambda q, t, s=s: (hp(0.02 + 0.42 * q, 0, -0.38 + 0.36 * t * (1 - 0.35 * q)), X * s), 5, 5, HS * 0.05, HS * 0.045, CLOTH, g=lambda q, t: 0.75 - 0.2 * q, rim=TRIM, rw=HS * 0.045, far=1.5 * HS); h = skin.cast(hp(0.22, 1.5 * s, -0.22), -X * s, 3); h and ball(epic, h[0] + X * s * HS * 0.07, 0.09, METAL, HW, (0.55, 1, 1), g=0.9)
+        h = skin.cast(hp(0.3, 1.5 * s, 0.17), -X * s, 3); h and gem(epic, h[0] + X * s * 0.03, X * s + UP * 0.3, 0.125, HW)
+    pt = lambda t: 0.82 + 0.24 * abs(math.sin(math.pi * 3 * t)); shell(epic, skin, round_(A0, A1, 96, S=lambda t: (0.5, pt(t) + 0.08 * peak(t, 1.0))), 6, 30, U * 0.075, U * 0.035, CLOTH, g=lambda s, t: 0.6 + 0.12 * math.sin(s * 9) * math.cos(t * 40), rim=TRIM, rw=U * 0.05)
+    cheststrap(epic, 0.75, 0.15, DARK, 0.3, (8, 15, 22), s0 + 0.12)
+elif FORM in ('sabre', 'wolf'):
+    n0, n1 = nk0, nk1; lap = lambda a, b, A: round_(n0.lerp(n1, a), n0.lerp(n1, b), A); peak = lambda t, k: max(0.0, 1 - abs(2 * t - 1) * k)
+    def fan(a, b, A, base, rise, pid, rim, k=1.1, part=epic, power=1.2, n=6):   # (a sheet over the neck, its hind edge standing in a peak)
+        shell(part, skin, lap(a, b, A), n, 20, lambda s, t: U * (base + rise * (1 - s) ** 1.4 * peak(t, k) ** power), U * 0.06, pid, g=lambda s, t: 0.6 - 0.35 * abs(2 * t - 1), rim=rim, rw=U * 0.07)
+    if FORM == 'sabre':
+        # A helm over brow and nose, two tall plates standing one behind the other at its nape, a jewel on
+        # the crown; a great leaf-shaped shield on each shoulder round a long jewel; the saddle walled before and behind.
+        fan(0.5, 0.86, 84, 0.1, 0.62, METAL, TRIM); fan(0.78, 1.12, 70, 0.08, 0.5, METAL, TRIM)
+        face(-0.12, 0.44, 78, -0.05, 0.05, 0.25, rim=TRIM, notch=0.1, eye=0.9); face(0.36, 0.72, 62, -0.05, 0.045, 0.3, rim=TRIM, notch=0.0)
+        p, n = top(0.1); gem(epic, p + n * 0.1, n, 0.1, HW)
+        for sd in (1, -1):
+            h = skin.cast(V((3 * sd, -0.92, 1.62)), -X * sd); nn = (h[1] * 0.4 + X * sd * 0.8 + Z * 0.2 - Y * 0.1).normalized(); c = h[0] + nn * 0.1; w = h[2]; dn = (-Z - nn * -nn.z).normalized(); si = nn.cross(dn).normalized()
+            vs, gs, pids, fs = [], [], [], []; N = 18
+            def leaf(a, k): q = math.cos(a); return c + (dn * (q * (0.44 if q < 0 else 0.56) * (1 + 0.12 * max(0, q) ** 6)) + si * math.sin(a) * 0.33 * (1 - 0.25 * max(0, q) ** 2)) * k
+            for k, up_, g, pid_ in ((1.0, -0.07, 0.15, TRIM), (1.03, 0.0, 0.5, TRIM), (0.98, 0.05, 0.95, TRIM), (0.86, 0.045, 0.6, TRIM), (0.82, 0.07, 0.45, METAL), (0.5, 0.12, 0.65, METAL)): vs += [leaf(TAU * i / N, k) + nn * up_ for i in range(N)]; gs += [g] * N; pids += [pid_] * N
+            for r_ in range(5): fs += [(r_ * N + i, r_ * N + (i + 1) % N, r_ * N + N + (i + 1) % N, r_ * N + N + i) for i in range(N)]
+            vs.append(c + nn * 0.13); gs.append(0.9); pids.append(METAL); fs += [(5 * N + i, 5 * N + (i + 1) % N, 6 * N) for i in range(N)]; fs = fs if si.cross(dn).dot(nn) < 0 else [f[::-1] for f in fs]
+            epic.add(vs, fs, pids, gs, w); ball(epic, c + nn * 0.1 + dn * 0.02, 0.2, GEM, w, (0.72, 1.15, 0.55), Z.rotation_difference(nn) if abs(nn.z) > 0.99 else __import__('mathutils').Matrix((si, dn, nn)).transposed().to_quaternion(), 14, 9, 0.35)
+        for a, b, lean in ((c0 - 0.02, c0 + 0.1, 1), (c1 - 0.12, c1, -1)):   # the saddle's two walls, highest over the thighs
+            shell(epic, skin, back(a, b, 88), 3, 24, lambda s, t, l=lean: U * (0.12 + (0.42 if l > 0 else 0.34) * ((1 - s) if l > 0 else s) * (0.45 + 0.55 * math.sin(math.pi * min(1, abs(2 * t - 1) * 1.25)))), U * 0.06, METAL, g=G, rim=TRIM, rw=U * 0.06)
+        cheststrap(epic, 0.85, 0.14, DARK, 0.03, ())
+    else:
+        # A mask of iron from the crown to the nose, brows over the eyes; a broad collar round its neck set with great spikes;
+        # tusks strapped to its jaw; before the rider a tall hide panel standing in a peak, hemmed with pelt; its shins bound.
+        fan(0.0, 0.5, 96, 0.16, 0.75, CLOTH, FLEECE, 1.15, n=7)
+        face(-0.02, 0.5, 84, -0.05, 0.06, 0.2, 12, notch=0.62, eye=0.82); face(0.5, 0.98, 74, -0.1, 0.055, 0.15, 10, notch=0.0)
+        for k in range(4): p, n = top(0.5 + 0.12 * k); shell(epic, skin, round_(hp(0.48 + 0.12 * k, 0, -0.1), hp(0.56 + 0.12 * k, 0, -0.1), 66, up=UP), 2, 10, HS * 0.075, HS * 0.03, METAL, g=0.95, far=1.5 * HS)
+        for s in (1, -1):
+            a = [hp(f_, x_ * s, 3) for f_, x_ in ((0.02, 0.24), (0.2, 0.2), (0.36, 0.14), (0.5, 0.06))]; P_ = [(skin.cast(q, -UP, 5) or skin.near(q))[0] + UP * 0.09 for q in a]; path(epic, P_, [0.03, 0.065, 0.06, 0.02], UP, METAL, HW, 0.8, 7, 0.95, 0.95)
+            h = skin.cast(hp(0.6, 1.2 * s, -0.46), -X * s, 3); p = h[0] if h else hp(0.6, 0.14 * s, -0.46); path(epic, curve(p - X * s * 0.03 - HF * 0.05, UP * 0.6 + HF * 0.5 + X * s * 0.4, 0.62, UP * 0.3 - X * s * 0.12, 7), [0.085, 0.09, 0.084, 0.07, 0.05, 0.028, 0.0], X, FLEECE, HW, sides=8, g0=0.35, g1=0.95)
+        W_ = [('Neck3', 0.6), ('Neck2', 0.4)]; ad = (n1 - n0).normalized(); c0_ = n0.lerp(n1, 0.86); rr = 0.0
+        ring_ = []
+        for k in range(24): a = TAU * k / 24; uu, ww = K.frame(ad); d = uu * math.cos(a) + ww * math.sin(a); h = skin.cast(c0_ + d * 3, -d, 3); ring_.append((h[0] - c0_).length if h else 0.7)
+        R_ = sorted(ring_)[14] + 0.03
+        K.lathe(epic, c0_ - ad * 0.12, ad, [(0, R_ - 0.03), (0.0, R_ + 0.05), (0.06, R_ + 0.09), (0.22, R_ + 0.03), (0.28, R_ - 0.06), (0.24, R_ - 0.1)], METAL, W_, sides=26, g=lambda j, k: (0.1, 0.5, 0.95, 0.75, 0.6, 0.1)[j])
+        for k in range(11): a = TAU * (k + 0.5) / 11; d = uu * math.cos(a) + ww * math.sin(a); spike(epic, c0_ + d * (R_ + 0.02), d + ad * 0.12, 0.46, 0.11, W_, METAL, ring=False)
+        for s in (1, -1):
+            for a, b in (((0.38, -0.98, 0.76), (0.38, -1.06, 0.4)), ((0.39, 1.2, 0.72), (0.38, 1.1, 0.38))): shell(epic, skin, round_((a[0] * s, *a[1:]), (b[0] * s, *b[1:]), 180, up=-Y), 8, 12, 0.03, 0.03, LEATHER, g=bands(4), closed=True, far=0.35)
 elif FORM == 'raptor':
     # Hide armour in its tribe's colour, stitched and edged in bone: a mask with a great fan of feathers behind it, lapped
     # plates down the back past the saddle on to the tail, toothed guards on the thighs, the shins bound.

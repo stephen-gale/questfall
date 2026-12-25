@@ -239,14 +239,18 @@ describe('abilities', () => {
     expect(hits(make())).toBe(ABILITIES.cleave.targets); expect(hits(make(1))).toBe(ABILITIES.cleave.targets + 1);
   });
 
-  it('no global cooldown, as Diablo\'s (Steve 2026-12-20): an ability straight after another', () => {
-    expect(GCD).toBe(0);
+  it('the global cooldown (Steve 2026-12-25): a press while it runs goes off as it ends, and an interrupt never waits', () => {
     const s = sure(at(lv(18), ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.enemies[0].cd = 99; s.player.rage = 100; s.player.overpowerT = 1;
     const r = run(s, 2, press('rend'));
-    expect(r.s.player.gcd).toBe(0);
-    let n = 0, q = r; // (only its own blow to finish first)
-    while (q.s.player.action.kind !== 'none' && n++ < 120) q = run(q.s, 1);
-    expect(run(q.s, 2, press('overpower')).events.some(e => e.type === 'overpower')).toBe(true);
+    expect(r.s.player.gcd).toBeGreaterThan(GCD - 0.1); r.s.enemies[0].cd = 99;
+    const early = run(r.s, secs(0.5), press('overpower')); early.s.enemies[0].cd = 99;
+    expect(early.events.some(e => e.type === 'overpower' || e.type === 'noRage')).toBe(false);
+    const on = run(early.s, secs(GCD)); expect(on.events.some(e => e.type === 'overpower')).toBe(true);
+    // (The fight over before it's done: it doesn't start another.)
+    const gone = structuredClone(early.s); gone.enemies[0].state = 'idle'; gone.player.auto = false; gone.player.gcd = 0; gone.player.press = { id: 'rend', t: 1, fight: true };
+    const still = run(gone, 1); expect(still.s.player.press).toBeUndefined(); expect(still.events.some(e => e.type === 'ability')).toBe(false);
+    const kick = sure(at(lv(18), ['goblin', 0, -1.6])), foe = kick.enemies[0]; kick.player.gcd = 1; kick.player.rage = 100; kick.player.target = foe.id; kick.player.auto = true; foe.hp = 9999; foe.state = 'windup'; foe.t = 1; foe.castT = 2;
+    const cut = run(kick, 1, press('pummel')); expect(cut.events.some(e => e.type === 'ability' && e.id === 'pummel')).toBe(true); expect(cut.s.player.gcd).toBeLessThan(1);
   });
 
   it('Rend: a bleed, three ticks three seconds apart', () => {
