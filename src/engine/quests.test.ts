@@ -190,18 +190,18 @@ describe('a run', () => {
 
   it('slay and loot quests ask a count by level', () => {
     const s = arena();
-    for (const [level, slay] of [[6, 15], [10, 20]]) { s.level = level; expect(questDef(s, 'chiefGorillas').need).toBe(slay); }
-    expect(questDef(s, 'dreadsignets').need).toBe(6);
+    for (const [level, slay] of [[6, 5], [10, 6]]) { s.level = level; expect(questDef(s, 'chiefGorillas').need).toBe(slay); }
+    expect(questDef(s, 'dreadsignets').need).toBe(5);
   });
 
-  it('mobs that stand alone are asked for by half', () => {
+  it('mobs that stand alone are asked for by a quarter fewer', () => {
     const s = arena();
-    for (const [level, slay, collect] of [[1, 5, 3], [4, 6, 5], [6, 8, 6], [10, 10, 6]]) {
-      s.level = level; // (half of QUEST.ramp's 9, 12, 15, 20 and 6, 9, 12)
+    for (const [level, slay, collect] of [[1, 3, 3], [4, 4, 3], [6, 5, 4], [10, 6, 5]]) {
+      s.level = level; // (three quarters of QUEST.ramp's 4, 5, 6, 8 and 3, 4, 5, 6)
       expect(questDef(s, 'chiefCrabs').need).toBe(slay); expect(questDef(s, 'crabclaws').need).toBe(collect);
     }
-    expect(questDef(s, 'dinohides').need).toBe(6); // (four herds and the packs of devilsaurs)
-    expect(questDef(s, 'chiefWolves').need).toBe(20);
+    expect(questDef(s, 'dinohides').need).toBe(5);
+    expect(questDef(s, 'chiefWolves').need).toBe(6); expect(questDef(s, 'chiefKobolds').need).toBe(8);
   });
 
   it('a quest keeps the count it was taken at, whatever level you reach', () => {
@@ -218,8 +218,8 @@ describe('a run', () => {
     const s = arena(); s.level = 5;
     s.givers = [{ quest: 'chiefCrabs', have: 8, status: 'taken', where: 'cove' }, { quest: 'chiefWolves', have: 2, status: 'taken', where: 'forest' }];
     fixCounts(s); s.level = 12;
-    expect(s.givers[0]).toMatchObject({ status: 'done', have: 6, need: 6 });
-    expect(s.givers[1]).toMatchObject({ status: 'taken', have: 2, need: 12 }); expect(questDef(s, 'chiefWolves').need).toBe(12);
+    expect(s.givers[0]).toMatchObject({ status: 'done', have: 4, need: 4 });
+    expect(s.givers[1]).toMatchObject({ status: 'taken', have: 2, need: 4 }); expect(questDef(s, 'chiefWolves').need).toBe(4);
   });
 
   it('a slay quest counts its kills and finishes on the last, with no boss', () => {
@@ -246,7 +246,7 @@ describe('a run', () => {
     expect(Math.hypot(boss.pos.x - z.lairs.forest!.x, boss.pos.z - z.lairs.forest!.z)).toBeLessThan(10);
     const guards = r.s.enemies.filter(e => e.type === 'guard');
     expect(guards).toHaveLength(2);
-    for (const g of guards) { expect(g.maxHp).toBeGreaterThan(ENEMIES.brute.hp); expect(g.maxHp).toBeLessThan(boss.maxHp / 2); }
+    for (const g of guards) { expect(g.maxHp).toBeGreaterThan(ENEMIES.brute.hp / 2); expect(g.maxHp).toBeLessThan(boss.maxHp / 2); }
     // He waits for you rather than coming for you.
     r = run(r.s, secs(3));
     expect(['spawn', 'idle']).toContain(r.s.enemies.find(e => e.id === r.s.boss)!.state);

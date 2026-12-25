@@ -13,12 +13,12 @@ stats. Everything is saved in the browser (`warrior-character`).
   2L − 2 (Rend 6 → 10, Execute 18 → 34), but WoW's own where it has one (Tame Beast, the Searing Totem and the
   Voidwalker 10, the Succubus 20, the Felhunter 30, riding 40, swift mounts 60). A character from before has its level and its gear's
   item levels moved onto the new scale (`to60` in profile.ts: 30 is 60) and starts its new level from 0 XP.
-  **Quests** and kills share the XP (a kill pays 2.5× its type's XP to level 5, easing to half that by level 20: `killPay`; Steve 2026-12-25); it's kept whatever happens. XP is shown
-  ten times what it once was (`XP_SCALE`, Steve 2026-12-20: "normal mobs give me 1 XP"; a same-level wolf gives
+  **Quests** and kills share the XP (a kill pays 11× its type's XP to level 5, easing to half that by level 20: `killPay`; Steve 2026-12-25; it was 2.5× while there were four times the mobs. A boss 2.5×, a dungeon's mobs 0.3 of a kill's, `RIFT.xp`); it's kept whatever happens. XP is shown
+  ten times what it once was (`XP_SCALE`, Steve 2026-12-20: "normal mobs give me 1 XP"; a same-level wolf then gave
   about 25 all the way to level 20): saves from before have their XP multiplied up on loading (profile.ts, runSave.ts). The first levels come quickly:
-  **200, 480, 720 and 1,000 XP** to reach levels 2 to 5 (the first quest's big pack is level 2), then **1,800, 2,300, 2,800, 3,300 and 3,750** to reach 10, a climb and not a wall (Steve 2026-12-25). From **level 10** every level takes
+  **200, 480, 720 and 1,000 XP** to reach levels 2 to 5 (the first quest is level 2), then **1,800, 2,300, 2,800, 3,300 and 3,750** to reach 10, a climb and not a wall (Steve 2026-12-25). From **level 10** every level takes
   **2.8 quests' XP at your level** (`LEVELLING` in tuning.ts: `2.8 × QUEST.xp × mobScale(level).xp`, rounded to 10), so
-  every level for good takes the same: most of a set of three quests with its kills, or ~100 kills of your level alone at 10 and ~150 from 20
+  every level for good takes the same: most of a set of three quests with its kills, or ~25 kills of your level alone at 10 and ~35 from 20
   (Steve 2026-12-20: XP felt too low at level 7, "have it feel the same as before 7"; this replaced the WoW version's
   levels twice as long from level 6 and the curve growing steeper past level 22). **Mobs are your level** (heavies, rares
   and wanted one above, bosses three): `BOUNTY.scale` 0 (it was 2, and a level 9 met level 12s in red).
@@ -71,8 +71,8 @@ stats. Everything is saved in the browser (`warrior-character`).
   a merchant (junk its own worth; gear `5 + 6 × item level` copper for a green, ×0.25 grey, ×2.5 blue, ×4 epic) and
   every quest handed in (`10 + 5 × the quests' level`, shown with its XP). **Spent:** training, riding and bags. Nothing
   costs anything by the hour (no repairs).
-- **Grey junk:** a kill has a **15%** chance, **10%** in a dungeon or raid (a boss or rare elite always, worth ×4), of a piece of junk
-  (40% everywhere until 2026-12-24: Steve's bag filled too fast; each is worth as much more, so a kill pays the same), named for what it was (JUNK: beasts a Broken Fang or Ragged Pelt, birds a Bent Feather, bugs
+- **Grey junk:** a kill has a **40%** chance, **15%** in a dungeon or raid (a boss or rare elite always, worth ×4), of a piece of junk
+  (15% and 10% while mobs came in packs of three to six, Steve's bag filling too fast; each is worth as much more in a dungeon, so a kill pays the same), named for what it was (JUNK: beasts a Broken Fang or Ragged Pelt, birds a Bent Feather, bugs
   Cracked Chitin, undead Bone Fragments, elementals a Dull Shard, oozes Murky Residue, people a Torn Cloth Scrap...),
   worth `(2 + 3 × pace(level)) × 0.4 ÷ its chance` copper ±30% (a boss's or rare's `(2 + 3 × pace(level)) × 4`). It can't be worn: it's kept until sold (or discarded).
   The same greys **stack**, up to **64** a slot (`BAG.stack`), sold or discarded a stack at a time; one with a stack to go on is picked up even with the bag full.
@@ -228,7 +228,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   Taking it, the card says "New Quest" with its objectives, the rewards small as a preview, and Accept / Decline. Handing it in looks
   unlike it (WoW's reward panel): "Quest Complete" on a gold band over a gold-edged page, no objectives, the giver's thanks,
   then "Choose your reward:" with the items big and glowing, none picked; **tap the one you want** (Complete Quest waits till you do; the others dim); it goes straight into your bag. The XP comes after the items ("You will also receive").
-  Slay and loot quests ask a count by your level, whatever the quest (`QUEST.ramp`; Steve 2026-12-21: easing you in while you have few skills): slay 9 at levels 1 to 3, 12 at 4 and 5, 15 at 6 to 9, 20 from 10, 25 from 20, 30 from 35 (as packs grow); loot 6, 9, then 12 from level 6; never more than the quest's own count (times the bounty's, `BOUNTY.more`), so scarce mobs (ogres, dreadlords) ask fewer. **Mobs that stand alone**, not in packs (crabs, boars, striders, kodos, giants, stags, foxes, faerie dragons, the plant-eating dinosaurs), are asked for by **half** that (`QUEST.lone`, rounded up; Steve 2026-12-23). The count is **fixed as you take the quest** (`Giver.need`): levelling up doesn't change it (Steve 2026-12-23). Gather and use quests ask half below level 10, rounded up. A zone is picked from those with at least three quests it has
+  Slay and loot quests ask a count by your level, whatever the quest (`QUEST.ramp`; Steve 2026-12-21: easing you in while you have few skills): slay 4 at levels 1 to 3, 5 at 4 and 5, 6 at 6 to 9, 8 from 10, 10 from 20; loot 3, 4, 5, then 6 from level 10 (9 to 30 and 6 to 12 until mobs lasted longer, Steve 2026-12-25); never more than the quest's own count (times the bounty's, `BOUNTY.more`), so scarce mobs (ogres, dreadlords) ask fewer. **Mobs that stand alone** (beasts, elementals, the heavies) are asked for by **three quarters** of that (`QUEST.lone`, rounded up). The count is **fixed as you take the quest** (`Giver.need`): levelling up doesn't change it (Steve 2026-12-23). Gather and use quests ask half below level 10, rounded up. A zone is picked from those with at least three quests it has
   enough of the right mobs for (at least need ÷ chance of them in **one mob area**, so it's done in the one place: Steve
   2026-12-18; cleared camps come back) or whose boss it is (bosses set aside, `off`, aren't offered); then its three quests, all
   different, at most one boss, and none in a run's first three. **Zones open by level** (`ZONE_LEVEL` in `tuning.ts`,
@@ -1487,8 +1487,8 @@ block button, no parry window.
 | Dual wielding | 1.8 s | 29 main hand, 14.5 off hand | 24 |
 
 - Reach **1.7 m**; a swing's blow lands 0.16 s in.
-- **The global cooldown:** **1.2 s** after Charge, Rend, Thunder Clap, Overpower or Execute, none of them can be used
-  (Heroic Strike and Cleave aren't on it). The buttons show it as a sweep.
+- **The global cooldown** (`GCD`, every class; Steve 2026-12-25): **1.2 s** after any move before the next. The interrupts (Pummel, Scatter Shot and their
+  twins) neither wait for it nor start it. The buttons show it as a light sweep, one waiting its turn ringed in its colour.
 - **Your hit table** against an enemy's blow: **dodge** 5% + 0.1% per Agility; **parry** by style (shield 5%,
   two-handed 8%, dual wield 6%) + 0.05% per Strength (talents add); each at most **30%**. A parry staggers the attacker
   for 0.5 s. With a **shield**, **block** 10% + 1% per class of the shield (Recruit's 10% … Warleader's 15%; talents add),
@@ -1530,18 +1530,20 @@ block button, no parry window.
 - **Crits** (from Cruelty and Agility) double a hit's damage (more with Impale).
 - Hits have hit-stop: 50 ms (a swing), 80 ms (Charge), 100–160 ms (abilities), 70 ms on a crit.
 
-## Packs (every class)
-Steve 2026-12-20 ("do all, as long as classes stay balanced and consistent"), for a pack per camp slot and
-quests of up to 30 kills (`ARPG` in `tuning.ts`):
-- **Packs grow with you** (Steve 2026-12-23, `ARPG.pack`): 3 to a pack, **4 from level 10, 5 from 20, 6 from 35**. Lone
-  beasts, bosses and heavies that head no pack stay as they were. The more there are the softer each one hits
-  (`ARPG.ease`: by the square root of 3 over the pack's size, so six hit for 71% each).
-- **The first quest's big pack** (Steve 2026-12-23, `OPENING`): a new character's first quests are all to slay or loot
-  mobs that go in packs, and landing for the first one finds its nearest camp holding **ten** to a slot, all fighting up
-  close, with half their health (32 at most), hitting for about a third (3 at most). Camps within 20 m of it, and within 18 m of
-  the way there, stay empty for 3 minutes, so it's the first fight and nothing joins in. Every one of the ten has the quest's
-  item, so the first pack is the first quest done, as level 2 calls you home. The first set's zones are WoW's own starting
-  zones (Elwynn Forest, Dun Morogh, Teldrassil, Tirisfal, Durotar, Mulgore: `ZONE_LEVEL` 1). It pays 10c extra at the end, enough to train the second move. Once per character.
+## Pace and packs (every class)
+Steve 2026-12-25: "the game currently is way too fast-paced ... I would like us to return to a World of Warcraft style of play which feels more
+rhythmic and intentional", and "hacking through wolves and bears just feels odd". He chose WoW's pace and WoW's packs (`GCD`, `TOUGH`, `ARPG` in `tuning.ts`):
+- **A mob lasts about 6 s** of your moves at every level, four to six presses: its health is multiplied by `TOUGH.at` (×3 at level 1, 4 from 5 to 30, 7.5 at 60),
+  and the kinds are drawn together about 150 health (`close`), so a wolf takes about 4 s and an ogre about 11. What they hit for hasn't changed.
+- **Out in the zones** beasts, elementals, plants and dragons stand **alone** (`lives`), and so do the heavies; folk stand in **twos** (`ARPG.out`), and the little
+  and the many (kobolds, murlocs, gnolls, goblins, imps, ghouls, bandits...) in **threes** (`ARPG.crowd`), each a little frailer (×0.85 and ×0.7).
+- **In dungeons and raids** (`ARPG.pack`) 3 to a pack, 4 from level 20, the heavies two; each has a share of that health, less the harder the dungeon (`TOUGH.deep`:
+  45% at first, 12% in Northrend's), a boss's escort and helpers less still (`TOUGH.aid`). A pack bigger than three hits softer each (`ARPG.ease`).
+- **Bosses:** a zone's as they were. A dungeon's or raid's has half its old health, a quarter in the later raids (`TOUGH.boss`), so with fewer moves a minute he lasts as long.
+- **A kill is worth more**, there being fewer: XP (`ARPG.kill`), copper, junk, 8% of your health back (3% before), a health globe three times in ten, and three times the chance of a companion or rare mount.
+- **The first quest** (`OPENING`): a new character's first quests are all to slay or loot mobs that fight, in WoW's own starting zones (Elwynn Forest, Dun Morogh, Teldrassil,
+  Tirisfal, Durotar, Mulgore: `ZONE_LEVEL` 1). Landing for the first finds its nearest camp an easy one: half its health, hitting for about a third (3 at most), each sure to have the
+  quest's item, and 10c on the last, enough to train the second move. Once per character. (A swarm of ten until 2026-12-25.)
 - **Mixed packs** (Steve 2026-12-21): the first of a pack is the kind its camp names; the others stand as any of
   that kind's variants found in the zone (`VARIANTS` in `tuning.ts`: lions and huntresses, warhoofs and windseers,
   tuskers and earthcallers, headhunters, axe throwers and witch doctors, ...), or, one pack in three, all as the first
@@ -1572,12 +1574,12 @@ quests of up to 30 kills (`ARPG` in `tuning.ts`):
   ring filling round it (3.4 m), for three times its blow. Stun or interrupt it, step out, or take it on a shield. The rest of the pack
   hit as they did.
 - **Bosses** have more health the higher you both stand (`bossHp`): ×1 at 10, ×3.25 at 60, so each is a fight.
-- Checked by timing every class with its suggested skills: two packs at once take 6 to 9 s at level 10, 5 to 10 at 24, 4 to 7 at 40 and
-  3 to 7 at 60, melee and ranged alike, against two to four times as long with auto attacks alone; a boss 10 to 34 s.
+- Checked by timing every class with its suggested skills at 10, 24, 40 and 60: one mob 3 to 9 s (5 to 6 in the middle), two 5 to 14 s (about 10), a zone's boss 15 to 44 s (about 28), at about 50 presses
+  a minute (70 to 145 before). One mob costs next to no health, two about a tenth.
 
 ## Presses (every class)
 Steve 2026-12-23 (`PRESS`): no press is lost.
-- A move pressed during another goes off as soon as that one can be cut short (kept 0.6 s; the last pressed wins). Auto attacks
+- A move pressed during another goes off as soon as that one can be cut short (kept 0.6 s; the last pressed wins), and one pressed during the global cooldown goes off as it ends, unless the fight it was for is over. Auto attacks
   carry on through your moves.
 - In a fight a button goes off as it's touched, and held it goes again as soon as it's ready; the big button too, if the thumb stays
   put on it. Out of a fight, holding shows its tooltip.
@@ -3159,8 +3161,8 @@ comes ("You have to defeat enough of the mobs in the dungeon to summon the boss"
 - **How hard** (`hard` in `ROAD`): each set's first place is made to be had in the whole of the set before, and the rest of its places are a little harder each. A step of `hard` to 5 has 1.25× the last's health and hits 1.4× as hard, each after 5 1.06× and 1.05×, each after 10 1.039× and 1.018×, each after 40 1.03× and 1.019×; a set is ten steps on from the last.
 - **The bosses are evened out** (`BOSS_EASE` in `src/engine/bossEase.ts`): their moves differ far more than their numbers, and each gates the next, so each place's last boss, his escort and whom he calls in have their health and blows multiplied by a number of the place's own, measured with every class (`scripts/playtest/guardian.ts`). A bot that never dodges beats them about three times in five at one try in the whole of the set before, and under half the time in the set before that.
 - **The classes against them** (`BOSS_CLASS`, only in that fight; Claude's pick, the numbers measured with that bot): the Mage deals 1.2× and takes 0.8×, the Warlock 1.1× and 0.9×, the Priest 0.8× and 1.4×; the rest as they are. (The Mage, Hunter and Shaman had more, 1.5× and 0.65× for the Mage, until 2026-12-25: with today's skills they never lost, and a boss lasted 20 seconds.)
-- **The bar** takes 100 to fill: a whole pack is worth 6 whatever its size at your level (so about seventeen packs), a rare elite 10, a passive beast 1. Along the way in to the last boss (within 12 m of it) at most **24** packs stand, or **32** in a raid with three bosses or more (`RIFT.packs`, `sparePacks`), so the bar is full about as you get to him wherever you are. No timer. You start at the way in (Steve, 2026-12-24: "so players are encouraged to make their way through the dungeons, not farm mobs at the start"). The golden arrow leads to the next boss: in a raid the nearest of those still standing while there's bar to fill; full, or none of them left, the last one's room, whether he's there yet or not. What you kill stays dead.
-- **A raid's bosses** wait in their rooms on the way and can be left be (Steve, 2026-12-24: "Sub bosses should be optional... Sub bosses count for a large number of mobs"), each worth 25 of the bar, as much as eight packs in a raid with several (four in one with a couple), with 0.6× a guardian's health and blows and each leaves an epic of no set, as good as a piece of the set before (Steve, 2026-12-24: no token, "or it'd be too quickly and easy to farm the full set. However they should drop a non set epic"). In a raid with several, packs are worth 3 and rares 5, so there's more of it to see. Its last boss is its guardian (0.75× a dungeon's strength for his kind, being made harder).
+- **The bar** takes 100 to fill: a whole pack is worth 8 whatever its size at your level (so about thirteen packs), a rare elite 10, a passive beast 1. Along the way in to the last boss (within 12 m of it) at most **18** packs stand, or **24** in a raid with three bosses or more (`RIFT.packs`, `sparePacks`), so the bar is full about as you get to him wherever you are. No timer. You start at the way in (Steve, 2026-12-24: "so players are encouraged to make their way through the dungeons, not farm mobs at the start"). The golden arrow leads to the next boss: in a raid the nearest of those still standing while there's bar to fill; full, or none of them left, the last one's room, whether he's there yet or not. What you kill stays dead.
+- **A raid's bosses** wait in their rooms on the way and can be left be (Steve, 2026-12-24: "Sub bosses should be optional... Sub bosses count for a large number of mobs"), each worth 25 of the bar, as much as six packs in a raid with several (three in one with a couple), with 0.45× a guardian's health and blows and each leaves an epic of no set, as good as a piece of the set before (Steve, 2026-12-24: no token, "or it'd be too quickly and easy to farm the full set. However they should drop a non set epic"). In a raid with several, packs are worth 4 and rares 5, so there's more of it to see. Its last boss is its guardian (0.75× a dungeon's strength for his kind, being made harder).
 - **The boss** (`docs/guardians.md`) rises with his escort in his own room, where WoW has him (`bossRoom` in `rifts.ts`), as soon as the bar is full, and waits there for you. He's down, and it's over: a blue portal opens for home. What's still on the ground comes home with you, as far as your bag has room.
 - **Loot** (Steve, 2026-12-24: "Dungeons 1-59, final boss drops an epic. Sub bosses drop a rare. Dungeons 60+, final boss drops a token and set piece, sub bosses drop a non set epic"), every time. The last boss of a place with a set leaves a piece of it, a token **and** a non-set piece (Steve, 22:12: "bosses should drop a set piece and a non set piece. So it could be a set helmet and a non piece sword"). Tier 0's places, below 60, go by the second rule too ("Basically anything with a set piece should drop from the final boss. Other bosses a standalone" epic). Where there's no set, any boss leaves a rare, or an epic 20% of the time (Steve, later that day: "Dungeons with no set: have bosses drop a rare with a chance of an epic"). Only raids have other bosses so far. The mobs' own drops are 15% likelier to be blue, and carry 15% more coin, a step (6% past 10).
 - **Set pieces and tokens** (Steve, 2026-12-24: "Have it so bosses drop a random piece for the set. They will also drop a token. Trade X tokens for a set piece. So always progressing"): the boss of any place with a set always leaves one piece of it, any of your class's, whether you've had it or not ("Even pieces that have been got can drop again, like in wow. Makes it that much sweeter the right piece drops"), and a **token** of that set, straight to your purse (`State.recent.tokens`, the character's own; they take no room). **Four tokens** buy the piece of that set you choose, at the Meeting Stone: Set pieces on the set's page, where the ones you've found are ticked. It goes into your bag, so it needs room there. A token buys only its own set.
@@ -3673,7 +3675,7 @@ All vanilla's own, matched to them one by one (Steve 2026-12-23: a full census; 
 | Paladin | Warhorse, 3 silver, +60% | Charger, 6 silver 50 copper, +100% |
 | Warlock | Felsteed, 3 silver, +60% | Dreadsteed, 6 silver 50 copper, +100% |
 
-**Rare mounts** (Steve 2026-12-23: "Have the other rare mounts to be drops from their appropriate mobs at level 60"): vanilla's that no shop sold. From level 60 every kill of the enemy named has a **0.1%** chance of each of its mounts you haven't (`RARE_MOUNT`); Baron Rivendare's is **2%**. One is yours at once and for good, never found twice, shared by all your characters (those bought at the market aren't), and can be ridden once you've the riding for its speed. Guardians' helpers and rivals drop none. Collections → Mounts lists them under Rare and says what each drops from.
+**Rare mounts** (Steve 2026-12-23: "Have the other rare mounts to be drops from their appropriate mobs at level 60"): vanilla's that no shop sold. From level 60 every kill of the enemy named has a **0.3%** chance of each of its mounts you haven't (`RARE_MOUNT`); Baron Rivendare's is **2%**. One is yours at once and for good, never found twice, shared by all your characters (those bought at the market aren't), and can be ridden once you've the riding for its speed. Guardians' helpers and rivals drop none. Collections → Mounts lists them under Rare and says what each drops from.
 
 | Mount | Speed | Drops from | Where |
 |---|---|---|---|
