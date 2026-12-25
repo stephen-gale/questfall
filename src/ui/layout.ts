@@ -86,7 +86,7 @@ export const CLUSTER = { w: 300, h: 280 };
 export const STRIKE = { x: 222, y: 80, size: 104 };
 export const SLOT_SIZE = 60;
 const at = (r: number, deg: number) => ({ x: Math.round(STRIKE.x + Math.cos(deg * Math.PI / 180) * r), y: Math.round(STRIKE.y + Math.sin(deg * Math.PI / 180) * r) });
-/** Overpower and Execute aren't in the cluster: they pop up under the warrior only while they can be used. */
+/** Overpower and Execute aren't in the cluster: they pop up between his frame and his target's only while they can be used. */
 export const POPUPS = ['overpower', 'execute', 'pummel'] as const;
 export type ArcAbility = AbilityId;
 export const ARC_IDS: ArcAbility[] = ['heroic', 'cleave', 'rend', 'thunderclap'];
@@ -118,9 +118,15 @@ export const ROGUE_ARC: ArcAbility[] = ['sinister', 'bladeflurry', 'garrote', 'f
 export const ROGUE_POPUPS = ['riposte', 'eviscerate', 'kick'] as const;
 /** All four learned. */
 export const SLOTS = fan(ARC_IDS) as Record<ArcAbility, { x: number; y: number }>;
-/** The pop-ups' row: its bottom FRAMES_CLEAR above his frame and his target's; the buttons as big as fit between that
- *  and `below` px under the warrior's feet, from `min` to `max` px (over his feet if even `min` won't), `gap` apart. */
-export const PROCS = { below: 4, gap: 14, min: 52, max: 70 };
+/** The pop-ups sit between his frame and his target's (Steve 2026-12-25: lower), `lift` px off the frames' foot, `gap`
+ *  apart, `rim` their gold ring; each frame reaches `frame` px in from its side of the screen. */
+export const PROCS = { gap: 10, min: 50, max: 70, rim: 4, lift: 4, frame: 134 };
+/** How big they are on a screen this wide and how many go side by side there (any more go in a row above). */
+export const procRow = (width: number) => {
+  const { gap, min, max, rim, frame } = PROCS, room = width - 2 * (frame + rim), fit = (px: number) => Math.floor((room + gap) / (px + gap));
+  const across = Math.max(1, Math.min(2, fit(min)), fit(max)); // (two side by side if they'll go at all; more only at full size)
+  return { across, size: Math.max(min, Math.min(max, Math.floor((room - (across - 1) * gap) / across))) };
+};
 /** His frame and his target's (their bottoms): this many px above the cluster's top button (main.ts places them). */
 export const FRAMES_CLEAR = 8;
 /** The fighting-style button (shown once you have a second style's weapons and level): tap for the next style. */

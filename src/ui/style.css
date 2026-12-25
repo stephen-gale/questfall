@@ -540,7 +540,7 @@ body.fighting #combat { opacity: 1; }
 body.fighting #combat::before { animation: edge 1.1s ease-in-out infinite; }
 body.menu #combat { display: none; }
 @keyframes edge { 50% { opacity: 1; } }
-#procs { position: fixed; left: 0; top: 0; display: flex; pointer-events: none; z-index: 2; will-change: transform; }
+#procs { position: fixed; left: 0; top: 0; display: flex; flex-wrap: wrap-reverse; justify-content: center; width: max-content; pointer-events: none; z-index: 2; will-change: transform; }
 /* Overpower and Execute when they're ready: bigger than the cluster's buttons, a thick gold ring, glowing and swelling
    gently, so they can't be mistaken for the rest. */
 #procs .btn { --r: 50%; position: relative; left: auto; bottom: auto; transform: none; width: var(--pop, 70px); height: var(--pop, 70px); } /* (in the row, not placed like the cluster's) */

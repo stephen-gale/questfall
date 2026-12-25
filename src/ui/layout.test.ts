@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ARC_IDS, ARCHER_ARC, ARCHER_POPUPS, CLUSTER, FAN, POPUPS, REACH, SLOTS, SLOT_SIZE, STRIKE, STYLE_BTN, fan, PAD, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './layout';
+import { PROCS, procRow, ARC_IDS, ARCHER_ARC, ARCHER_POPUPS, CLUSTER, FAN, POPUPS, REACH, SLOTS, SLOT_SIZE, STRIKE, STYLE_BTN, fan, PAD, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './layout';
 import { ABILITY_IDS, ARCHER_IDS } from '../engine/tuning';
 
 describe('tablet joystick', () => {
@@ -60,5 +60,16 @@ describe('button layout', () => {
       expect(Math.hypot(p.x - STRIKE.x, p.y - STRIKE.y)).toBeGreaterThanOrEqual(REACH(STRIKE.size) + REACH(p.r * 2));
       for (const q of all.slice(i + 1)) expect(Math.hypot(p.x - q.x, p.y - q.y)).toBeGreaterThanOrEqual(p.r + q.r + 8);
     });
+  });
+});
+
+describe('the pop-ups', () => {
+  it('fit between his frame and his target\'s, big enough to tap', () => {
+    for (const w of [360, 393, 412, 450, 571]) {
+      const { size, across } = procRow(w), wide = across * size + (across - 1) * PROCS.gap + 2 * PROCS.rim;
+      expect(size).toBeGreaterThanOrEqual(44);
+      expect(wide).toBeLessThanOrEqual(w - 2 * PROCS.frame);
+    }
+    expect(procRow(393).across).toBe(2);
   });
 });

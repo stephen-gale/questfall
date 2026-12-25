@@ -21,7 +21,7 @@ anything away.
   dragging it walks too) and the other abilities in one arc round its upper left, each appearing at the level it's
   learned: Heroic Strike, Rend, Cleave, Thunder Clap. **Auto attack has no button**: it starts by itself when an
   enemy fighting you is in reach or attacks you, and a red glow breathes round the screen's edge while it's on.
-  Overpower and Execute pop up gold **just under the warrior**, above his frame and his target's, only while they can be used (shrinking to 52 px when the gap is narrow).
+  Overpower and Execute pop up gold **between his frame and his target's**, level with the frames' foot, only while they can be used (two side by side, any more in a row above).
 - **Pause** at the top left (Resume, Character, Talents, Quit run); the game also pauses when the app goes to the background.
 
 ## Progression: early WoW
@@ -1027,3 +1027,4 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 | 2026-12-25 | **Cinematic loading pictures** (Steve: "Make the images look more cinematic. Maybe with a vignette or other effects") | Taken again from near the ground with a longer lens, looking a little up; soft focus, haze, light shafts, glow and a film's colours painted into the picture (`scripts/vistas_grade.py`), so they cost the phone nothing. The vignette is the screen's, so it stays put as the picture drifts |
 | 2026-12-25 | **Loading screens say so** (Steve: "The loading screen wasn't obvious it was a loading screen and the images barely moved. Put an overlay over the top and say loading or something. And speed up the panning of the images just a little") | The picture dimmed, "Loading" over the bar in the middle; the place's name stays small in the corner. The drift takes 12 s, not 18 |
 | 2026-12-25 | **No glowing buildings in the loading pictures** (Steve: "Don't show buildings glowing in the loading screens") | The gold and blue sheen on buildings you can use (`usable.ts`) is off while the pictures are taken, and the glow added round bright things is almost gone. In the game the sheen stays |
+| 2026-12-25 | **Pop-ups lower** (Steve: "Move the Overpower and other procc buttons lower") | Overpower, Execute, the interrupts, the other classes' twins of them and the Loot button came down from the row above his frame and his target's to the space between the two, level with the frames' foot: two side by side on a phone, any more in a row above (`procRow`, `src/ui/layout.ts`). |

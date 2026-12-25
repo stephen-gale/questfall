@@ -57,7 +57,7 @@ import { matsLine, professionsScreen, readyCount } from './ui/professions';
 import { loadStore, takeIn } from './ui/materials';
 import { disenchant, type MatId, type Mats } from './engine/professions';
 import { gatherSpots } from './engine/gather';
-import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, FRAMES_CLEAR, PROCS, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
+import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, FRAMES_CLEAR, PROCS, procRow, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigsOf, hallOf, popsOf, slotSkillsOf } from './ui/classes';
 import { hintDue, keepHints, loadHints, type HintId } from './ui/hints';
 import { SLOTS_HELD, loadoutOf, setFor, suggested, withSkill, type Loadout } from './ui/loadout';
@@ -2841,9 +2841,9 @@ async function start() {
   let mapAt = 0; const MAP_EVERY = 66; // (ms between paintings of the minimap: 15 a second)
   // Where the buttons' foot is, less how tall his frame is (px): asked of the page only when either has changed size (and
   // twice a second, should anything else have moved them), not every frame, which laid the whole page out each time.
-  let foot = 0, footAt = -1e9;
+  let foot = 0, framesTall = 0, footAt = -1e9;
   const footSeen = new ResizeObserver(() => { footAt = -1e9; }); footSeen.observe(buttonsEl); footSeen.observe(frames); addEventListener('resize', () => { footAt = -1e9; });
-  const framesFoot = () => { const t = performance.now(); if (t - footAt > 500) { footAt = t; foot = buttonsEl.getBoundingClientRect().bottom - frames.offsetHeight; } return foot; };
+  const framesFoot = () => { const t = performance.now(); if (t - footAt > 500) { footAt = t; framesTall = frames.offsetHeight; foot = buttonsEl.getBoundingClientRect().bottom - framesTall; } return foot; };
   const frame = (now: number) => { if (!crashed) try { play(now); } catch (err) { crash(err); } };
   const play = (now: number) => {
     // The frame-rate cap (Settings → Graphics): skip screen refreshes until a frame's worth of time has gone by.
@@ -3139,10 +3139,13 @@ async function start() {
     frames.style.transform = `translateY(${Math.round(clear)}px)`;
     castbar.style.transform = `translate(${Math.round(oh.x - 70)}px, ${Math.round(oh.y - 30)}px)`; // (over his head)
     drawTarget(tgt); drawDebuffPops(); drawPlates(tgt); drawLootNames(realDt);
-    // Overpower and Execute just under him, above his frame and his target's (Steve 2026-12-21).
-    const feet = view.underFeet(), room = clear - FRAMES_CLEAR - (feet.y + PROCS.below), pop = Math.round(Math.max(PROCS.min, Math.min(PROCS.max, room)));
-    if (procs.dataset.pop !== String(pop)) { procs.dataset.pop = String(pop); procs.style.setProperty('--pop', `${pop}px`); }
-    procs.style.transform = `translate(calc(${Math.round(feet.x)}px - 50%), ${Math.round(clear - FRAMES_CLEAR - pop)}px)`; // (sitting on the frames, Steve: "Move lower")
+    // Overpower and the other pop-ups between his frame and his target's, their feet level (Steve 2026-12-25: "lower").
+    const wide = view.box.clientWidth;
+    if (procs.dataset.w !== String(wide)) {
+      procs.dataset.w = String(wide); const { size, across } = procRow(wide);
+      procs.style.setProperty('--pop', `${size}px`); procs.style.maxWidth = `${across * (size + PROCS.gap) - PROCS.gap}px`;
+    }
+    procs.style.transform = `translate(calc(${Math.round(wide / 2)}px - 50%), calc(${Math.round(clear + framesTall - PROCS.lift)}px - 100%))`;
     // The style button: once there's a second style to switch to; it shows the style in use.
     const styles = stylesOf(state.kit, state.level, state.skills);
     bStyle.classList.add('hidden'); void styles; // (no style button in the game view: styles are picked on the Character screen)
