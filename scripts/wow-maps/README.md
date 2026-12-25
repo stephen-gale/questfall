@@ -14,7 +14,9 @@ To change a zone by hand, edit the tables here and run the steps from `build2.py
 | `marks.py` | `marks.txt`'s landmarks put straight into `data.ts`, without the source maps: what stands at a place, new places, places gone; what stood in a lake goes to its shore |
 | `plans.py` | the outdoor plans drawn again from `data.ts`, without the source maps (after `marks.py`) |
 | `build.py`, `build2.py` | a zone's ground, roads, pockets and chests traced on to our cells |
-| `dungeons.txt`, `dun.py` | the dungeons' rooms, corridors and mobs, drawn as rectangles and ellipses over their maps |
+| `trace.py`, `traces/` | a dungeon's floor traced off its own WoW map (`$WOW_MAPS`): outline, paving, lawns, water, lava, kept as small pictures, so the maps themselves aren't needed after |
+| `dungeons.txt`, `dunplan.py`, `dun.py` | the dungeons' rooms, mobs and set pieces, by their place on the map (per cent); in a traced dungeon the rooms only name the ground and place what's in it, and `+` `-` `=` `,` `~` `!` `\|` `ink` lines put the tracing right (`dunplan.py`'s head) |
+| `redun.py` | lays out the dungeons again from those and puts them into the game's data: `python3 trace.py && python3 redun.py [zone ...]` (`--check` only compares; `WOW_SET=raids`, `outland`, `northrend` for theirs) |
 | `remark.py` | `dungeons.txt`'s set pieces and hall styles put straight into `data.ts`, without the source maps (a `~` before a style: built halls on ragged ground) |
 | `reswap.py` | `swap.py`'s new rows put straight into the packed maps, without the source maps |
 | `draw.py` | the annotated plans |

@@ -40,7 +40,7 @@ def redrawn(o,s=7,dun=False):
     g=np.array([list(r) for r in o['rows']]);H,W=g.shape
     op,wd,rk=PAL.get(o['look'],('#7c756a','#5f594f','#2c2a2c')) if not dun else ('#8a7f6d','#6f6656','#2a2729')
     c=np.zeros((H,W,3),np.uint8)
-    for ch,col in(('#',hx(rk)),('.',hx(op)),('w',hx(wd)),('~',(110,165,190)),('=',(222,200,150)),('%',(200,190,150)),('v',(52,96,130)),('l',(235,110,30))):c[g==ch]=col
+    for ch,col in(('#',hx(rk)),('.',hx(op)),('w',hx(wd)),('~',(110,165,190)),('=',(222,200,150)),(',',(112,132,72)),('%',(200,190,150)),('v',(52,96,130)),('l',(235,110,30))):c[g==ch]=col
     im=Image.fromarray(c).resize((W*s,H*s),Image.BICUBIC).filter(__import__('PIL.ImageFilter',fromlist=['x']).GaussianBlur(s*.5))
     # rock's rim, darker
     k=Image.fromarray(((g=='#')*255).astype(np.uint8)).resize((W*s,H*s),Image.BICUBIC);a=np.array(k).astype(np.int16);edge=(a>90)&(a<165);A=np.array(im);A[edge]=(A[edge]*.55).astype(np.uint8);im=Image.fromarray(A)

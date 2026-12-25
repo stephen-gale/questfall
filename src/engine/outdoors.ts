@@ -10,11 +10,11 @@ import { zone, zoneKind } from './world';
 
 export const UNLIKE_THE_REST: Partial<Record<ZoneId, string[]>> = {
   // ---- open, but for these roofed places ----
-  scarletgraveyard: ["The Pilgrims' Corridor", 'The Chamber of Atonement', "The Honor's Tomb"],
+  scarletgraveyard: ['The Whispering Gate', "The Pilgrims' Corridor", 'The Chamber of Atonement', 'The Cloister'],
   razorfendowns: ["The Caller's Chamber", "Plaguemaw's Hall", 'The Hog Barrow', 'The Webbed Barrow'],
-  diremauleast: ["Pusillin's Run", 'The Warpwood Quarter', "Hydrospawn's Hall"],
+  diremauleast: ["Pusillin's Run", "Hydrospawn's Hall"],
   diremaulwest: ["The Athenaeum of Eldre'Thalas", 'The North Gallery', 'The South Gallery', "The Prison of Immol'thor", 'The Hall of Whispers'],
-  diremaulnorth: ['The Halls of Gordok', "Captain Kromcrush's Hall", 'The Sealed Archive'],
+  diremaulnorth: ["Captain Kromcrush's Hall", 'The Sealed Archive'],
   stratholmeliving: ['The Hall of Lights', 'The Hall of the High Command', 'The Crimson Throne Way', "Balnazzar's Chamber"],
   stratholmedead: ["Rivendare's Hall"],
   trialchampion: ["The Monks' Hall", "The Squires' Hall"],
