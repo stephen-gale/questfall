@@ -73,7 +73,7 @@ export const FAR_LOOK: Partial<Record<Scene, FarLook>> = {
   // Arathi: golden-green moor.
   arathi: { floor: ['#4c5628', '#82904a'], road: '#ac9466', map: { open: '#a4a450', shut: '#50502a' } },
   // Alterac: thin snow over grey stone and dull green.
-  alterac: { floor: ['#5e6668', '#929c8c'], road: '#9a968c', map: { open: '#c0cac8', shut: '#5c646c' } },
+  alterac: { floor: ['#74808a', '#b2bcbc'], road: '#9a968c', map: { open: '#c0cac8', shut: '#5c646c' } },
   // Teldrassil: green grass in a violet dusk.
   teldrassil: { floor: ['#1a3020', '#3a6a3c'], road: '#6a6a58', map: { open: '#4a7e4a', shut: '#1e3426' } },
   // Darkshore: grey ground, a cold grey-blue dusk.

@@ -224,20 +224,10 @@ function crystals(seed: number, n: number, h: number, dark: string, light: strin
   return g.p;
 }
 
-/** A low drift of snow with dry grass poking out of it. */
+/** Dry grass poking out of the snow, its tips frosted. (Without a mound of its own: that showed as a pale flat plate on the snow round it.) */
 function snowTuft(seed: number): Piece {
-  const g = new Build(seed, 0.4), s0 = lin('#b8c4d4'), s1 = lin('#f4f8ff'), S = 7, R = 0.32 + 0.1 * (seed % 3);
-  const top: V3 = [0, 0.09, 0], ring: V3[] = [];
-  for (let i = 0; i < S; i++) { const a = i / S * 6.283; ring.push([Math.cos(a) * R * (0.8 + 0.3 * Math.sin(a * 3 + seed)), 0.045, Math.sin(a) * R * 0.75]); }
-  for (let i = 0; i < S; i++) {
-    const j = (i + 1) % S;
-    g.tri(top, ring[i], ring[j], s1, s1, s1, 0.7, 0);
-    g.tri(ring[i], [ring[i][0] * 1.35, -0.01, ring[i][2] * 1.35], [ring[j][0] * 1.35, -0.01, ring[j][2] * 1.35], s1, s0, s0, 0.5, 0);
-    g.tri(ring[i], [ring[j][0] * 1.35, -0.01, ring[j][2] * 1.35], ring[j], s1, s0, s1, 0.5, 0);
-  }
-  const c0 = lin('#4a4028'), c1 = lin('#c8a860');
-  for (let k = 0; k < 9; k++) { const [root, dir] = g.around(0.2); g.blade([root[0], 0.05, root[2]], dir, 0.3 + g.r() * 0.2, 0.05, 0.5, c0, c1); }
-  g.p.sway = g.p.sway.map((s, i) => (g.p.pos[i * 3 + 1] > 0.1 ? s : 0));
+  const g = new Build(seed, 0.4), c0 = lin('#6a6450'), c1 = lin('#c0a468'), frost = lin('#e8eef6');
+  for (let k = 0; k < 13; k++) { const [root, dir] = g.around(0.24); g.blade([root[0], 0, root[2]], dir, 0.24 + g.r() * 0.26, 0.045, 0.5, c0, mixc(c1, frost, k % 3 ? 0.15 : 0.75)); }
   return g.p;
 }
 

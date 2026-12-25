@@ -2,7 +2,7 @@ import { baked } from './bake';
 import { asset } from './asset';
 import { doorwayMaterial, splitDoorways } from './doorway';
 import { flameMaterial, livingMaterial, splitLiving } from './living';
-import { isGear, paintDetail, paintRole, paintHeights } from './paint';
+import { isGear, paintDetail, leafy, paintRole, paintHeights } from './paint';
 // The world on screen: a painted ground (grass, with the path and clearings worn to dirt) and scenery streamed in
 // chunks around the warrior, built when you come near and thrown away once you're well past. The trees, rocks and ruins
 // are instanced meshes, one per kind of model for the whole zone, holding only the pieces on the screen (cull.ts).
@@ -91,7 +91,9 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   mw_willow: { file: 'un_willow_2', colour: { DarkGreen: [0.05, 0.22, 0.26], Wood: [0.12, 0.08, 0.12] } },
   mw_pine: { file: 'un_pine_2', colour: { Green: [0.06, 0.16, 0.24], Wood: [0.12, 0.08, 0.12] } },
   ...Object.fromEntries(['a', 'b', 'c'].map(k => [`f_bush_3_${k}`, { file: `f_bush_3_${k}`, mul: [0.62, 0.6, 0.62] as [number, number, number] }])), // (the round ones: lime green among the grass otherwise)
-  mw_bush: { file: 'f_bush_2_a', mul: [0.95, 0.45, 1.6] },
+  mw_bush: { file: 'f_bush_2_a', mul: [0.3, 0.32, 1.3] },
+  lm_ft_nagra_a: { file: 'lm_ft_nagra_a', mul: [0.72, 0.8, 0.85] }, lm_ft_nagra_b: { file: 'lm_ft_nagra_b', mul: [0.72, 0.8, 0.85] },
+  lm_frock_nagra: { file: 'lm_frock_nagra', mul: [0.74, 0.74, 0.82] }, // (Nagrand's crowns and grassy clifftops glared, up in the light)
   mw_bush_b: { file: 'f_bush_4_a', mul: [0.5, 0.75, 1.5] },
   mw_grass: { file: 'f_grass_1_a', mul: [0.55, 0.85, 1.25] },
   mw_rock: { file: 'rock_c', mul: [0.8, 0.8, 1.0] },
@@ -363,11 +365,12 @@ function parts(kind: string, g: GLTF) {
     material = matt(material);
     // (Painted detail over the flat colours: paint.ts. Its own material per kind, as built and grown things differ.)
     const role = paintRole(bare(kind), al?.file ?? kind), painted = !isGear(bare(kind));
-    if (painted) { material = material.clone(); paintDetail(material, role); }
+    if (painted) { material = material.clone(); paintDetail(material, role, bare(kind)); }
     const dungeon = kind.startsWith('dg_');
     if (dungeon) glowing(material);
-    seeThrough(material, role !== 'built' && !kind.startsWith('gn_') || (dungeon && /_(block|col|wall)/.test(kind))); // (the ring cuts trees and rocks, not roofs and walls: a building half cut away looks broken; nor what's there to gather)
-    if (painted) { const own = `see-paint-${role}${dungeon ? '-glow' : ''}${material.userData.ring ? '-ring' : ''}`; material.customProgramCacheKey = () => own; }
+    const ring = role !== 'built' && !kind.startsWith('gn_') || (dungeon && /_(block|col|wall)/.test(kind));
+    seeThrough(material, ring); // (the ring cuts trees and rocks, not roofs and walls: a building half cut away looks broken; nor what's there to gather)
+    if (painted) { const own = `see-paint-${role}${leafy(material) ? '-leafy' : ''}${dungeon ? '-glow' : ''}${material.userData.ring ? '-ring' : ''}`; material.customProgramCacheKey = () => own; }
     const wind = windOf(al?.file ?? kind); // (trees, bushes and grass sway: gfx.ts)
     if (wind) windy(material, wind);
     const matrix = m.matrixWorld.clone(), own = role === 'floor' && painted ? slabbed(bare(kind), m.geometry, matrix) : m.geometry;
@@ -377,7 +380,7 @@ function parts(kind: string, g: GLTF) {
     if (doors) { const dark = doorwayMaterial(); seeThrough(dark, false); dark.customProgramCacheKey = () => 'see-doorway'; list.push({ geometry: doors.doors, material: dark, matrix: new THREE.Matrix4() }); }
     const std = m.material as THREE.MeshStandardMaterial, e = std.emissive, burn = e && !std.map ? Math.max(e.r, e.g, e.b) * (std.emissiveIntensity ?? 1) : 0;
     const live = /^(lm_|dg_|t_)/.test(al?.file ?? kind) ? splitLiving(al?.file ?? kind, { geometry: doors?.rest ?? own, matrix }, burn > 0.002 ? Math.min(1, burn ** 0.45) : 0, std.color ?? WHITE) : null; // (its water, fires, glass and crystal: living.ts)
-    if (live?.living) { const lit = livingMaterial(); seeThrough(lit, false); lit.customProgramCacheKey = () => 'see-living'; list.push({ geometry: live.living, material: lit, matrix: new THREE.Matrix4() }); }
+    if (live?.living) { const cut = ring && !dungeon ? '-ring' : '', lit = livingMaterial(cut); seeThrough(lit, !!cut); lit.customProgramCacheKey = () => `see-living${cut}`; list.push({ geometry: live.living, material: lit, matrix: new THREE.Matrix4() }); }
     if (live?.flames) list.push({ geometry: live.flames, material: flameMaterial(), matrix: new THREE.Matrix4() });
     const rest = live ? live.rest : doors?.rest ?? own;
     if (rest) list.push({ geometry: rest, material, matrix });
@@ -792,7 +795,7 @@ export class WorldView {
         });
       }
       // (The soft shadow each tall thing throws on the ground: shade.ts.)
-      for (const [name, at] of shadesOf(loaded.map(([kind, g]) => ({ kind, parts: parts(kind, g), props: list.filter(p => p.kind === kind) })))) {
+      for (const [name, at] of shadesOf(loaded.map(([kind, g]) => ({ kind, parts: parts(kind, g), props: list.filter(p => p.kind === kind) })), level || !!dressOf(zoneKind(this.seed)))) {
         let pool = this.pools.get(`shade|${name}`);
         if (!pool) this.pools.set(`shade|${name}`, pool = shadePool(name, this.group));
         pool.add(key, at, false);

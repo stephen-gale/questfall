@@ -49,7 +49,7 @@ const MIX: Record<string, Mix> = {
   haunted: mix('grass', 'litter', 0.45), silverpine: mix('grass', 'litter', 0.4), tirisfal: mix('grass', 'dirt', 0.45), grizzly: mix('litter', 'grass', 0.45), terokkar: mix('grass', 'litter', 0.45),
   jungle: mix('grass', 'litter', 0.4), crater: mix('moss', 'litter', 0.4), sholazar: mix('grass', 'litter', 0.35), felwood: mix('litter', 'dirt', 0.45),
   // Snow and ice.
-  snow: mix('snow', 'ice', 0.3, 'gravel', { tone: '#a9bccb', depth: 0.75 }), dunmorogh: mix('snow', 'rock', 0.18, 'gravel', { depth: 0.75 }), alterac: mix('snow', 'grass', 0.4, 'gravel'), dragonblight: mix('snow', 'ice', 0.4, 'gravel', { tone: '#a4bcc6', depth: 0.8 }),
+  snow: mix('snow', 'ice', 0.3, 'gravel', { tone: '#a9bccb', depth: 0.75 }), dunmorogh: mix('snow', 'rock', 0.18, 'gravel', { depth: 0.75 }), alterac: mix('snow', 'grass', 0.28, 'gravel'), dragonblight: mix('snow', 'ice', 0.4, 'gravel', { tone: '#a4bcc6', depth: 0.8 }),
   zuldrak: mix('snow', 'rock', 0.4, 'gravel'), stormpeaks: mix('snow', 'rock', 0.3, 'gravel', { depth: 0.8 }), icecrown: mix('snow', 'ice', 0.45, 'gravel', { tone: '#5c7484' }), wintergrasp: mix('snow', 'dirt', 0.4, 'dirt'),
   // Sand, dust and baked earth.
   desert: mix('sand', 'cracked', 0.2, 'sand'), silithus: mix('sand', 'cracked', 0.4, 'gravel'), canyons: mix('cracked', 'grass', 0.3, 'gravel', { tone: '#7c7840' }), badlands: mix('cracked', 'gravel', 0.35, 'dirt'),

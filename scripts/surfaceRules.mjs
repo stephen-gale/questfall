@@ -3,8 +3,15 @@
 export const DRY = /^dg_[a-z]+_(floor|inlay|wall|low|col)|banner|_glyph|_rune|_seal|_dial/;
 /** Sheets that don't glow but are water all the same: only in these. */
 export const WET = /pool|fountain|lake|well|water|moonshrine|askar|falls|hydra|cistern|pump|oasis|shore|landing|thandol|bridge|dam$|geyser|sindragosa|spring|quagmire|condenser|font|tuskarr|element_rock|wolf|garden|prison|cloister|lurker|hydross|gahz|sewer|drip|kr_|org_|hor_|bfd_|tauren|gyro|sarevess|akumai|lynx|eggs|tarpit|tar_pit/;
-/** Black level faces that are drops, not floors. */
-export const PIT = /^(dg_aqt_maw|dg_aqt_mouth|dg_aqt_lair_cthun|dg_st_pit)$/;
+/** Black level faces that are drops, not floors, by model: the walls' colour, how deep (m; 0: no bottom), and whether its sides are square. */
+const STONE = 0x9e8fa2, EARTH = 0x8a6242;
+export const PIT = {
+  dg_aqt_maw: [STONE, 0], dg_aqt_mouth: [STONE, 0], dg_aqt_lair_cthun: [STONE, 0], dg_st_pit: [0x8c9c74, 0], dg_ulr_lair_yogg: [0x7c9a72, 0], dg_nax_grate: [0x86789a, 3.2], dg_brd_ring: [0xa07858, 2.6, 1],
+  lm_shadow_hold: [0x84709c, 0], lm_engine_shaft: [0xa89c88, 0],
+  dg_std_grave: [EARTH, 1.3, 1], dg_smg_grave_c: [EARTH, 1.3, 1], dg_smg_champion: [0xb0a484, 1.1, 1], dg_mnt_sarcophagus: [0x6c9ca0, 1.1, 1], dg_sch_vault: [0x9c948c, 1, 1], dg_ahk_kings: [0x6c9490, 0.8, 1], dg_ahk_sarcophagi: [0x6c9490, 0.8, 1],
+};
+/** Black sheets that are pools of tar. */
+export const TAR = /^lm_tar_pit$/;
 /** Whose upright glowing sheets aren't panes of glass. */
 export const NOT_PANES = /crystal|shard|totem|spine|ogrila|column|naaru|rift|portal|torch|brazier|fire|stele|rune|axis|dg_aqt|dg_vlh|gilded|sanctum$|summon|banner/;
 /** Fires that aren't fire's colour and are modelled as plain cones. */
