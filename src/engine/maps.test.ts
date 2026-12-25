@@ -13,7 +13,7 @@ import { SETTLES } from './settlements';
 import { BY_WATER, CELL, WORLD, ZONES, cellProps, dungeonAt, standable, zone, zoneAreas, zoneKind, zoneSeed, type Zone, type ZoneKind } from './world';
 import { chestSpots } from './chests';
 import { DG_MODEL } from './dungeonModels';
-import { DRESS } from './dungeons';
+import { DRESS, madeOf } from './dungeons';
 import { placesOf } from './explore';
 import { BIOME_LABEL, settlementName } from './names';
 import { route } from './nav';
@@ -80,13 +80,16 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     const names = m.marks.map(x => x[0]), own = (t: string) => `dg_${dress.code}_${t}`;
     const rooms = [dress.plain, ...dress.rooms.map(([, r]) => r)];
     expect(dress.rooms.flatMap(([n]) => n).filter(n => !names.includes(n))).toEqual([]);
-    expect([...dress.bits.map(b => b[0]), ...(dress.solid ?? []), ...rooms.flatMap(r => [...(r.set ?? []), ...(r.by ?? [])].map(s => s[0]))].filter(t => !DG_MODEL[own(t)])).toEqual([]);
+    expect([...dress.bits.map(b => b[0]), ...(dress.solid ?? []), ...rooms.flatMap(r => r.solid ?? []), ...rooms.flatMap(r => [...(r.set ?? []), ...(r.by ?? [])].map(s => s[0]))].filter(t => !DG_MODEL[own(t)])).toEqual([]);
     const kinds = m.marks.map(x => x[1]).filter(Boolean) as string[];
     expect(kinds.filter(t => !t.startsWith(`dg_${dress.marks ?? dress.code}_`) || !DG_MODEL[t])).toEqual([]);
     expect(new Set(kinds).size).toBe(kinds.length);
     // (one piece that isn't there leaves its whole stretch of the zone undrawn)
     const laid = new Set([...z.dungeons[0].open].flatMap(c => { const [x, y] = c.split(',').map(Number); return cellProps(seed(7), x, y).map(p => p.kind); }));
     expect([...laid].filter(t => t.startsWith('dg_') && !DG_MODEL[t])).toEqual([]);
+    // (What each place has that's its own finds room there: Steve, 2026-12-25.)
+    expect(Object.keys(dress.own ?? {}).filter(n => !names.includes(n))).toEqual([]);
+    expect([...new Set(Object.values(dress.own ?? {}).join(' ').split(' ').filter(Boolean).map(w => madeOf(dress.code, w.replace(/[!~*].*/, ''))))].filter(t => !laid.has(t))).toEqual([]);
   });
   test('its settlement, where you land: walled where its WoW town is, the flight master inside, gates toward its passes you can walk out of', () => {
     const t = z.town!;

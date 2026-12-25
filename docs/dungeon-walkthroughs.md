@@ -1,0 +1,17 @@
+# Dungeons and raids beside recorded runs of them
+
+Steve, 2026-12-25: "You need to find walkthroughs of them and get many images and cross reference with the map"; "Use this opportunity to create any
+missing props or environment assets. I want the game to feel alive not copy pasted areas". Each place was set beside every picture the wiki has of it and
+of its named rooms, and stills from about eighteen recorded runs of it; ours was photographed at every named room. What the real one has, and what was built:
+the pieces are in `scripts/blender/dg_walk*.py` (on `walkkit.py`), and which room has which is `own` in `src/engine/dungeons*.ts`.
+
+| Place | What the runs show | Was ours | Built or changed |
+|---|---|---|---|
+| Ragefire Chasm | tall jagged rust-red rock, melt falling into pools either side of the way, warlocks' circles, few tents | flat ground, tents all over | jagged walls (two more rocks), spires, lava falls, pools, a rock arch, charred boulders, burning circles, altar, drums, stores, banners, bone fires; tents only at the Searing Blade's holds |
+| Wailing Caverns | rounded brown rock, water through the gully, giants' bones, tall torches at the Fang's camps, purple eggs, vines, big tan mushrooms | one fern and one mushroom over and over | two more rocks, giants' skeletons and a horned skull, tall torches, egg clutches, a vined arch, hot springs, log bridge, druids' camps, toadstools, reeds, lilies on the water |
+| The Deadmines | ribbed timber arches, iron-bound doors, great vats, copper pipes, sawn trunks, metal pouring, a harbour full of stores | crates and carts in every room | all of those, and hammocks, VanCleef's map table, boats drawn up and afloat, moorings, a crane, cannonballs, nets, powder, ore, gears |
+| Shadowfang Keep | hearths, long tables under purple candles, webs, straw stalls, kennels, red flesh trees, a study's clutter; The Battlements walkable | barrels in every room; The Battlements' name off its floor | hearths, feasts and tables thrown over, larder, casks, stalls, kennels, saddles, webs, an organ, four-poster, wardrobe, portraits, alchemist's bench, orrery, ballistas, flesh trees; the name put on its ground |
+| Blackfathom Deeps | a sandy sea cave in dark water and violet light, great blue roots, sapphires, murlocs' huts and slop, purple fires in rings of skulls; the temple only at its shrines | paved halls throughout | the cave is rock again, paved only at Moonshrine and Sarevess's rest; four rocks, roots, sapphires, huts, slop piles, Neptulon's banner, nets, skull fires, the goddess's broken hand, fallen columns, whale bones, shells, kelp, anemones |
+| The Stockade | block cells, irons and straw, the riot's wreckage and its dead | the same white bunks everywhere | barricades, the rack, irons on the walls, hanging cages, keys, pallets, chopping block, drains, thrown-over bunks, bodies, barred gates |
+| Gnomeregan | blue steel and bronze, boilers, tall glass, pistons, consoles, gear banners, spotlights, green muck, a dug wall | bare plate with the same drums | boilers, glass tanks, pistons, consoles and screens, fans, pipes, showers, belts, sirens, spotlights, wrecked robots, blueprints, muck, the dig |
+| Razorfen Kraul | domed huts lit from inside, green trunks and rust-red roots overhead, wallows, stakes, glowing stones | thatched huts and gourds everywhere | domes, trunks, roots, wallows, stakes, spit, hides, drums, kodo bones, spear racks, crystal rings, ore, mushrooms, two more rocks |

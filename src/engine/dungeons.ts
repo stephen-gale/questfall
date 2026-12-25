@@ -31,8 +31,10 @@ interface Room {
   walls?: string;
   /** Which posts, low walls and torches it has, where they aren't the dungeon's usual (`col_ice` for 'ice': a cavern under a hall). */
   kin?: string;
-  /** Under a roof, in a dungeon that's outdoors (walls round it, not houses, and a floor laid). */
+  /** Under a roof, in a dungeon that's outdoors or in the rock (walls round it, not houses, and a floor laid). */
   indoors?: boolean;
+  /** Its own rock, where the rest of the cave's is another. */
+  solid?: string[];
 }
 export interface Dress {
   code: string;
@@ -51,6 +53,10 @@ export interface Dress {
   bits: By[];
   /** Its rooms: the places each is (a place in none is like `plain`). */
   plain: Room; rooms: [places: string[], room: Room][];
+  /** What each place has that's its own (Steve, 2026-12-25: "I want the game to feel alive not copy pasted areas"), from pictures of the real
+   *  one (docs/dungeon-walkthroughs.md): `thing thing*3 thing! thing~`, each stood once (or so many times) where there's room for it, well apart:
+   *  out on the floor, `!` with its back to a wall, `~` in the water. */
+  own?: Record<string, string>;
   /** What its way in is furnished as, where that isn't `plain`. */
   way?: Room;
 }
@@ -59,40 +65,59 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
   ...OUT_DRESS, ...NORTH_DRESS, ...RAID_DRESS,
   // ---- caves ----
   ragefire: {
-    code: 'rfc', build: 'rock', solid: ['rock_a', 'rock_a', 'rock_b'], bits: [['cracks', 0.004], ['spikes', 0.03]],
-    plain: { by: [['spikes', 0.22], ['vent', 0.02]] },
+    code: 'rfc', build: 'rock', solid: ['rock_c', 'rock_c', 'rock_d', 'rock_a', 'rock_b'], bits: [['cracks', 0.006], ['spikes', 0.03]],
+    plain: { set: [['spire', 6, 6, 2, 2, 'any']], by: [['spikes', 0.16], ['vent', 0.03], ['boulders', 0.1], ['spire', 0.06]] },
     rooms: [
-      [["Oggleflint's Rest", 'Trogg Warrens'], { set: [['tent', 5, 5, 1, 2, 'any']], by: [['spikes', 0.12]] }],
-      [['The Molten Rise', 'The Burning Hollow', "Taragaman's Maw"], { set: [['vent', 7, 8, 2, 3, 'any']], by: [['spikes', 0.22]] }],
-      [['Searing Blade Hold', "Jergosh's Circle", "Bazzalan's Ledge"], { set: [['tent', 6, 5, 2, 1, 'any'], ['vent', 6, 5, 5, 3, 'any']], by: [['spikes', 0.12]] }],
+      [["Oggleflint's Rest", 'Trogg Warrens'], { set: [['boulders', 5, 5, 1, 2, 'any']], by: [['spikes', 0.14], ['boulders', 0.12]] }],
+      [['The Molten Rise', 'The Burning Hollow', "Taragaman's Maw"], { set: [['vent', 7, 8, 2, 3, 'any'], ['spire', 6, 6, 4, 1, 'any']], by: [['spikes', 0.2], ['spire', 0.1]] }],
+      [['Searing Blade Hold', "Jergosh's Circle", "Bazzalan's Ledge"], { set: [['spire', 6, 5, 2, 1, 'any'], ['vent', 6, 5, 5, 3, 'any']], by: [['spikes', 0.12], ['boulders', 0.08]] }],
     ],
+    own: {
+      'The Cavern Mouth': 'stores! banner boulders', 'The Molten Rise': 'lavafall! melt arch boulders lavafall!', 'Trogg Warrens': 'slab bonefire boulders melt', 'The Burning Hollow': 'melt*2 lavafall! arch spire', 'Ember Nook': 'melt',
+      "Oggleflint's Rest": 'bonefire slab boulders melt lavafall!', 'Searing Blade Hold': 'ring stores! banner*2 altar drum tent*2 melt lavafall!', "Taragaman's Maw": 'lavafall! melt*2 altar', "Jergosh's Circle": 'banner*2 ring altar stores! tent lavafall! melt', "Bazzalan's Ledge": 'banner stores! drum melt',
+    },
   },
   wailingcaverns: {
-    code: 'wc', build: 'rock', solid: ['rock_a', 'rock_a', 'rock_b'], bits: [['fern', 0.06], ['drip', 0.03], ['shrooms', 0.03]],
-    plain: { by: [['fern', 0.25], ['shrooms', 0.08]] },
+    code: 'wc', build: 'rock', solid: ['rock_c', 'rock_d', 'rock_a', 'rock_b'], bits: [['fern', 0.03], ['drip', 0.03], ['moss', 0.03], ['shrooms', 0.015]],
+    plain: { set: [['boulders', 6, 6, 1, 3, 'any'], ['moss', 5, 6, 4, 1, 'any']], by: [['fern', 0.12], ['boulders', 0.12], ['reeds', 0.08], ['shrooms', 0.04]] },
     rooms: [
-      [['Screaming Gully', "Verdan's Bough", "Dreamer's Rock", "Lady Anacondra's Grove"], { set: [['fern', 4, 4, 1, 1, 'any']], by: [['fern', 0.3], ['shrooms', 0.08]] }],
-      [['Crag of the Everliving', 'The Dripping Fork', "Skum's Wallow", 'The Webbed Dead End'], { set: [['drip', 4, 4, 1, 2, 'any']], by: [['shrooms', 0.18], ['drip', 0.12]] }],
+      [['Screaming Gully', "Verdan's Bough", "Dreamer's Rock", "Lady Anacondra's Grove"], { set: [['fern', 5, 5, 1, 1, 'any'], ['boulders', 7, 6, 4, 3, 'any']], by: [['fern', 0.2], ['reeds', 0.12], ['boulders', 0.08]] }],
+      [['Crag of the Everliving', 'The Dripping Fork', "Skum's Wallow", 'The Webbed Dead End'], { set: [['drip', 5, 5, 1, 2, 'any'], ['toadstools', 7, 7, 4, 4, 'any']], by: [['shrooms', 0.1], ['drip', 0.12], ['boulders', 0.1]] }],
     ],
+    own: {
+      'The Weeping Tunnel': 'archv boulders toadstools', 'Fang Pool': 'tall*3 lilies~ camp', "Kresh's Water": 'reeds*3 horned lilies~*2 geyser', 'Screaming Gully': 'giant tall*2 reeds*3 lilies~*2 camp logbridge', 'Crag of the Everliving': 'geyser*2 archv toadstools*2',
+      "Mutanus's Pit": 'horned geyser*2 eggs toadstools', 'The Coiled Grotto': 'eggs*3 toadstools horned', "Lord Pythas's Den": 'camp tall*3 eggs', 'The Webbed Dead End': 'eggs*2 horned toadstools', "Dreamer's Rock": 'tall*4 camp logbridge', "Verdan's Bough": 'logbridge archv toadstools reeds*2',
+      "Lord Serpentis's Terrace": 'tall*3 eggs*2 camp', 'The Dripping Fork': 'archv geyser toadstools', "Skum's Wallow": 'giant geyser reeds*2 lilies~', "Lady Anacondra's Grove": 'tall*3 camp toadstools eggs',
+    },
   },
   cave: {
-    code: 'dm', build: 'rock', solid: ['rock_a', 'rock_a', 'rock_b'], bits: [['planks', 0.035], ['cart', 0.012]],
-    plain: { by: [['frame', 0.1], ['crates', 0.12], ['cart', 0.06]] },
+    code: 'dm', build: 'rock', solid: ['rock_c', 'rock_d', 'rock_a', 'rock_b'], bits: [['planks', 0.03], ['cart', 0.008], ['ore', 0.01]],
+    plain: { by: [['frame', 0.1], ['crates', 0.08], ['cart', 0.04], ['ore', 0.04], ['lantern', 0.04]] },
     rooms: [
-      [['The Mast Room Way', 'The Winding Shaft', "Miners' Rest", "Rhahk'Zor's Chamber"], { set: [['rails', 1, 40, 0, 0, 90], ['cart', 6, 5, 2, 3, 'any']], by: [['frame', 0.16], ['crates', 0.1]] }],
-      [['The Lumber Hall'], { set: [['planks', 3, 3, 1, 1, 'any']], by: [['crates', 0.14], ['frame', 0.1]] }],
-      [['The Goblin Foundry'], { set: [['cart', 4, 5, 1, 2, 'any'], ['powder', 6, 5, 4, 0]], by: [['powder', 0.12], ['crates', 0.1]] }],
-      [['Ironclad Cove', 'The Iron Deck', "The Smuggler's Beach"], { set: [['cannon', 5, 5, 1, 1, 90], ['powder', 5, 5, 3, 3, 'any'], ['crates', 7, 5, 5, 2, 'any']], by: [['crates', 0.14], ['powder', 0.1]] }],
-      [['The Defias Hideout'], { set: [['crates', 5, 4, 2, 1, 'any']], by: [['crates', 0.2], ['powder', 0.08]] }],
+      [["Miners' Rest", "Rhahk'Zor's Chamber"], { set: [['rails', 1, 40, 0, 0, 90], ['cart', 6, 6, 2, 3, 'any'], ['ore', 7, 6, 4, 1, 'any']], by: [['frame', 0.14], ['ore', 0.07], ['lantern', 0.05]] }],
+      [['The Mast Room Way', 'The Winding Shaft'], { set: [['rails', 1, 40, 0, 0, 90]], by: [['frame', 0.2], ['lantern', 0.06], ['cart', 0.05]] }],
+      [['The Lumber Hall'], { set: [['planks', 4, 4, 1, 1, 'any'], ['sawhorse', 6, 5, 3, 3]], by: [['sawhorse', 0.1], ['crates', 0.06], ['frame', 0.1]] }],
+      [['The Goblin Foundry'], { set: [['cart', 6, 5, 1, 2, 'any'], ['powder', 7, 5, 4, 0], ['ore', 8, 7, 2, 4, 'any']], by: [['powder', 0.08], ['ore', 0.1], ['crates', 0.05]] }],
+      [['Ironclad Cove', 'The Iron Deck', "The Smuggler's Beach"], { set: [['cannon', 6, 5, 1, 1, 90], ['balls', 6, 6, 4, 3], ['crates', 7, 6, 5, 2, 'any'], ['nets', 7, 7, 3, 5, 'any']], by: [['crates', 0.1], ['powder', 0.06], ['nets', 0.08], ['lantern', 0.04]] }],
+      [['The Defias Hideout'], { set: [['crates', 6, 5, 2, 1, 'any'], ['hammock', 6, 6, 4, 4]], by: [['crates', 0.12], ['powder', 0.04], ['lantern', 0.05]] }],
     ],
+    own: {
+      'The Defias Hideout': 'table hammock*2 door! vat ribarch', "Miners' Rest": 'barrow hammock anvil', "Rhahk'Zor's Chamber": 'barrow ribarch anvil lantern', 'The Mast Room Way': 'ribarch*2 door! barrow', 'The Lumber Hall': 'sawlog*2 crane pipes! door! gears', 'The Winding Shaft': 'ribarch*2 barrow lantern',
+      'The Goblin Foundry': 'pour*3 gears*2 pipes!*2 brewvat*2 anvil*2 powderkeg vat', 'Ironclad Cove': 'crane boat boat~*2 moor~*3 powderkeg door! table', 'The Iron Deck': 'balls powderkeg*2 crane hammock*2 moor~*2', "The Smuggler's Beach": 'boat*2 moor~*3 boat~ crane lantern*2',
+    },
   },
   razorfenkraul: {
-    code: 'rfk', build: 'rock', bare: true, solid: ['thorn_a', 'thorn_a', 'thorn_b'], bits: [['sprig', 0.02], ['gourds', 0.012]],
-    plain: { set: [['vine', 5, 4, 2, 1, 'any']], by: [['vine', 0.12], ['sprig', 0.16], ['gourds', 0.06]] },
+    code: 'rfk', build: 'rock', bare: true, solid: ['thorn_c', 'thorn_d', 'thorn_a', 'thorn_b'], bits: [['sprig', 0.02], ['gourds', 0.008]],
+    plain: { set: [['vine', 6, 6, 2, 1, 'any'], ['reds', 7, 7, 4, 4, 'any']], by: [['vine', 0.08], ['sprig', 0.12], ['gourds', 0.03], ['reds', 0.05]] },
     rooms: [
-      [["Overlord Ramtusk's Ground", "Roogug's Stand", "Death Speaker's Hollow", "Aggem's Ring"], { set: [['hut', 5, 5, 1, 2], ['totem', 5, 5, 3, 0, 'any']], by: [['gourds', 0.14], ['sprig', 0.12]] }],
-      [['The Winding Briar', 'The Spirit Thorns', "Charlga's Roots", 'The Sealed Way'], { set: [['vine', 4, 5, 1, 1, 'any'], ['totem', 7, 6, 3, 3, 'any']], by: [['sprig', 0.3]] }],
+      [["Overlord Ramtusk's Ground", "Roogug's Stand", "Aggem's Ring"], { set: [['stakes', 6, 6, 1, 2, 'any'], ['totem', 7, 6, 4, 0, 'any']], by: [['stakes', 0.1], ['gourds', 0.06], ['sprig', 0.12]] }],
+      [["Death Speaker's Hollow", 'The Hog Pens', "Willix's Shaft"], { set: [['reds', 6, 6, 1, 2, 'any'], ['stores', 7, 6, 4, 4, 'any']], by: [['stakes', 0.06], ['sprig', 0.14], ['gourds', 0.05]] }],
+      [['The Winding Briar', 'The Spirit Thorns', "Charlga's Roots", 'The Sealed Way'], { set: [['vine', 4, 5, 1, 1, 'any'], ['grove', 7, 7, 3, 3, 'any']], by: [['sprig', 0.24], ['reds', 0.08]] }],
     ],
+    own: {
+      'The Bramble Gate': 'stakes*2 trunk spears!', "Roogug's Stand": 'dome drums crystals*2 spit stores', 'The Hog Pens': 'wallow*2 stores trunk stakes*2', "Aggem's Ring": 'dome*2 hides spears! drums', "Death Speaker's Hollow": 'dome suncrystal*2 grove trunk', 'Kraul Roost': 'roostbones*3 trunk grove kodo',
+      "Overlord Ramtusk's Ground": 'drums spit hides spears! dome stakes', 'The Spirit Thorns': 'crystals suncrystal grove', 'The Winding Briar': 'trunk*2 grove kodo', "Agathelos's Wallow": 'wallow trunk stores', "Charlga's Roots": 'crystals*2 trunk*2 suncrystal grove', "Blind Hunter's Lair": 'roostbones*2 kodo grove', "Willix's Shaft": 'ore*2 suncrystal trunk', 'The Sealed Way': 'trunk crystals suncrystal',
+    },
   },
   razorfendowns: {
     code: 'rfd', build: 'rock', solid: ['thorn_a', 'thorn_a', 'thorn_b'], bits: [['bones', 0.02], ['sprig', 0.03]],
@@ -124,14 +149,24 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
       [['The Laboratory', "Arugal's Chamber"], { set: [['shelf', 4, 5, 1, 2, 0, 2]], by: [['shelf', 0.34], ['urn', 0.08]], second: 'all' }],
       [['The Battlements'], { set: [['bed', 3, 4, 1, 1]], by: [['barrels', 0.16]] }],
     ],
+    own: {
+      'The Kennels': 'kennel!*3 gore trough stall!', 'The Holding Cells': 'kennel!*2 webs! gore stairs', 'The Courtyard': 'trough ballista stall! casks! fleshtree', 'The Stables': 'stall!*4 saddles trough', 'The Dining Hall': 'bighearth! feast upturned portrait!*2 candelabra*2',
+      'The Kitchens': 'bighearth! larder!*2 block casks!', 'The Banquet Hall': 'feast*2 bighearth! upturned organ! candelabra*2 webs!', "Baron Silverlaine's Chapel": 'organ! candelabra*2 portrait! webs!', 'The Battlements': 'ballista*2 arms! stairs bed4 wardrobe!', "Fenrus's Lair": 'fleshtree*2 gore*2 upturned webs!', 'The Laboratory': 'alchemy*2 orrery tomes*2 wardrobe!', "Arugal's Chamber": 'orrery alchemy tomes*2 candelabra*2',
+    },
   },
+  // (A sea cave, with the night elves' temple standing in it only where it still stands: the runs' own pictures, 2026-12-25.)
   blackfathom: {
-    code: 'bfd', build: 'halls', pillars: 6, bits: [['weed', 0.06], ['clam', 0.02], ['pool', 0.03]],
-    plain: { by: [['coral', 0.12], ['weed', 0.2]], second: 'spots' },
+    code: 'bfd', build: 'rock', solid: ['rock_a', 'rock_b', 'rock_c', 'rock_d'], bits: [['weed', 0.04], ['clam', 0.015], ['fangs', 0.02]],
+    plain: { set: [['boulders', 6, 6, 1, 2, 'any'], ['fangs', 6, 7, 4, 4, 'any']], by: [['weed', 0.14], ['boulders', 0.12], ['kelp', 0.08], ['crystal', 0.04]] },
     rooms: [
-      [["Ghamoo-ra's Bank", 'The Tidepools', 'The Shallow Way', "The Pool of Ask'ar"], { set: [['coral', 4, 4, 1, 1, 'any'], ['clam', 5, 5, 3, 3, 'any']], by: [['coral', 0.24], ['weed', 0.2]] }],
-      [['The Moonshrine Sanctum', 'Moonshrine Ruins', "Gelihast's Shrine", "Lady Sarevess's Rest"], { set: [['stump', 5, 5, 2, 2]], by: [['weed', 0.16], ['coral', 0.08]], second: 'strip', walls: 'aabb' }],
+      [["Ghamoo-ra's Bank", 'The Tidepools', 'The Shallow Way', "The Pool of Ask'ar"], { set: [['coral', 5, 5, 1, 1, 'any'], ['anemone', 6, 6, 3, 3, 'any'], ['kelp', 5, 6, 2, 4, 'any']], by: [['coral', 0.12], ['weed', 0.12], ['kelp', 0.12], ['boulders', 0.08]] }],
+      [["Gelihast's Shrine"], { set: [['slop', 5, 5, 1, 1, 'any'], ['kelp', 6, 6, 4, 3, 'any']], by: [['weed', 0.16], ['slop', 0.08], ['boulders', 0.1]] }],
+      [['The Moonshrine Sanctum', 'Moonshrine Ruins', "Lady Sarevess's Rest"], { set: [['stump', 5, 5, 2, 2]], by: [['weed', 0.12], ['urns', 0.1], ['coral', 0.04]], second: 'strip', walls: 'aabb', indoors: true }],
     ],
+    own: {
+      'The Drowned Stair': 'roots boulders wreck kelp', "The Pool of Ask'ar": 'roots crystal*2 shell kelp~*2', "Ghamoo-ra's Bank": 'whale roots shell kelp*2', "Lady Sarevess's Rest": 'urns*2 wreck skullfire', 'The Tidepools': 'shell*2 anemone~ kelp~*3 roots nets',
+      "Gelihast's Shrine": 'hut*4 banner*2 nets*2 slop*2', 'The Forgotten Tunnel': 'roots*2 crystal*2 skullfire', 'Moonshrine Ruins': 'hand wreck*2 urns skullfire', 'The Moonshrine Sanctum': 'skullfire*2 urns*2 wreck', 'The Shallow Way': 'whale crystal roots kelp~*2', "Aku'mai's Pool": 'crystal*3 roots*2 hand skullfire',
+    },
   },
   stockade: {
     code: 'stk', build: 'halls', flags: true, pillars: 0, bits: [['straw', 0.012]],
@@ -140,6 +175,10 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
       [['The Guard Hall', "The Warden's Row"], { set: [['table', 4, 4, 1, 1]], by: [['barrels', 0.22], ['bunk', 0.1]] }],
       [['The Hanging Cells', "Bazil Thredd's Ring", "Kam Deepfury's Ring"], { set: [['stocks', 4, 4, 1, 1]], by: [['barrels', 0.14], ['cage', 0.12]] }],
     ],
+    own: {
+      'The Guard Hall': 'keys! feast arms!*2 brazier', 'The South Cells': 'pallet!*2 shackled! irons drain', 'The Riot Cells': 'riot*2 dead*2 bunkdown*2', "The Warden's Row": 'keys! arms! brazier irons chop', 'The West Cells': 'shackled!*2 rackt webs! pallet!', 'The Hanging Cells': 'hanging*3 chop dead drain',
+      'The Defias Cells': 'riot dead bunkdown pallet!', 'The East Cells': 'pallet!*2 webs! shackled! hanging', "Bazil Thredd's Ring": 'riot*2 feast brazier dead', "Kam Deepfury's Ring": 'rackt chop irons hanging gate!',
+    },
   },
   gnomeregan: {
     code: 'gno', build: 'halls', pillars: 7, bits: [['scrap', 0.04]],
@@ -149,6 +188,10 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
       [['The Engineering Labs', 'The Launch Bay', "Thermaplugg's Platform", 'The Hall of Gears'], { set: [['bench', 4, 4, 1, 1], ['drums', 5, 5, 3, 3, 'any']], by: [['bench', 0.14], ['drums', 0.14]], walls: 'abcc' }],
       [["The Tinkers' Court", "Crowd Pummeller's Way", "Grubbis's Tunnel"], { set: [['leak', 6, 6, 1, 2, 'any'], ['scrap', 4, 5, 3, 0, 'any']], by: [['drums', 0.16], ['scrap', 0.14]] }],
     ],
+    own: {
+      'The Hall of Gears': 'piston*2 boiler belt fan!*2 siren', 'The Clean Zone': 'shower!*3 glass valve emblem!', 'The Dormitory': 'emblem! siren screen! robot', "Grubbis's Tunnel": 'dig*3 muck robot spot', "The Tinkers' Court": 'emblem!*2 console*2 belt glass spot*2',
+      'The Engineering Labs': 'blueprints*2 screen! boiler glass*2 console wallpipes!', 'The Launch Bay': 'spot*3 valve*2 fan!*2 screen! belt', "Crowd Pummeller's Way": 'piston robot*2 wallpipes!*2 valve muck', "Thermaplugg's Platform": 'console*2 glass*2 siren*2 boiler emblem!',
+    },
   },
   scarletlibrary: {
     code: 'sml', build: 'halls', flags: true, pillars: 0, bits: [['books', 0.03]],
@@ -469,7 +512,7 @@ function courtsOf(z: Zone, dg: Cave, D: Dress, plan: Plan): Map<string, Prop[]> 
       (out.get(k) ?? out.set(k, []).get(k)!).push(...placed(kind, x, y, rot, scale));
     };
     const h = (n: number) => Math.abs(Math.sin(m.x * 12.9898 + m.z * 78.233 + n * 37.719) * 43758.5453) % 1;
-    if (D.build === 'halls' || (D.build !== 'rock' && room.indoors)) {
+    if (D.build === 'halls' || room.indoors) {
       // (A border let into the floor, whole 4 m lengths of it, with the pillars and torches at its corners.)
       const n = Math.max(2, Math.ceil((m.r * 1.48 + 3) / 4)), a = n * 2, things = pool(room, 2), edge = `dg_${D.code}_inlay`;
       if (DG_MODEL[edge] && room.second !== 'all' && !(room.kin && DG_MODEL[`dg_${D.code}_floor_${room.kin}`])) { // (only on the stone it's cut from, not a garden or a dig)
@@ -488,6 +531,54 @@ function courtsOf(z: Zone, dg: Cave, D: Dress, plan: Plan): Map<string, Prop[]> 
         const t = (n + h(n) * 0.5) / 8 * Math.PI * 2, d = m.r + 1.1 + h(n + 9) * 1.4;
         if (h(n + 20) < 0.2 || Math.cos(t - front) > 0.55 || Math.cos(t) > 0.8) continue; // (its front and the camera's side are left open)
         put(madeOf(D.code, pick(h(n + 30), things)), m.x + Math.sin(t) * d, m.z + Math.cos(t) * d, h(n + 40) * 6.28, 0.85 + h(n + 50) * 0.35);
+      }
+    }
+  }
+  return out;
+}
+
+/** What each place has of its own (`Dress.own`), by cell, and where each stands so nothing loose is put on top of it. Worked out once a zone. */
+interface Own { props: Map<string, Prop[]>; near: (x: number, z: number, r: number) => boolean }
+const owns = new WeakMap<Zone, Own>();
+function ownOf(z: Zone, dg: Cave, D: Dress, plan: Plan): Own {
+  const had = owns.get(z);
+  if (had) return had;
+  const props = new Map<string, Prop[]>(), all: { x: number; z: number; r: number }[] = [], out: Own = { props, near: (x, zz, r) => all.some(o => Math.hypot(o.x - x, o.z - zz) < o.r + r) };
+  owns.set(z, out);
+  const places = (dg.places ?? []).slice(1).map(p => ({ name: p.name, x: p.x, z: p.z, cells: [] as [number, number][] }));
+  if (!D.own || !places.length) return out;
+  const wet = (i: number, j: number) => dg.water.has(`${i},${j}`), has = (i: number, j: number) => dg.open.has(`${i},${j}`), hot = (i: number, j: number) => dg.lava.has(`${i},${j}`);
+  for (const k of [...dg.open, ...[...dg.water].filter(q => !dg.open.has(q))]) {
+    const [cx, cz] = k.split(',').map(Number), x = (cx + 0.5) * CELL, zz = (cz + 0.5) * CELL;
+    let b = places[0], bd = Infinity; for (const p of places) { const d = Math.hypot(p.x - x, p.z - zz); if (d < bd) { bd = d; b = p; } }
+    if (bd < 60) b.cells.push([cx, cz]);
+  }
+  for (const p of places) {
+    const mine: { x: number; z: number }[] = [];
+    for (const word of (D.own[p.name] ?? '').split(' ').filter(Boolean)) {
+      const [, thing, way, times] = /^(\w+)([!~]?)(?:\*(\d+))?$/.exec(word)!, kind = madeOf(D.code, thing), r = DG_MODEL[kind]?.r;
+      if (r === undefined) continue;
+      for (let n = 0; n < Number(times ?? 1); n++) {
+        let best: { x: number; z: number; rot: number } | undefined, most = -Infinity;
+        for (const [cx, cz] of p.cells) {
+          const h = Math.abs(Math.sin(cx * 91.7 + cz * 47.3 + (all.length + 1) * 13.1) * 43758.5453) % 1;
+          let x = (cx + 0.5) * CELL, zz = (cz + 0.5) * CELL, rot = (h - 0.5) * (D.build === 'halls' ? 0 : 1.1);
+          if (way === '~' ? !wet(cx, cz) : wet(cx, cz) || !has(cx, cz)) continue;
+          const reach = Math.ceil((r - 1.6) / CELL);
+          if (way === '!') {
+            // (Its back to a wall that runs on past both its ends: the north one first, where the camera sees it best.)
+            const w = ([[0, -1], [-1, 0], [1, 0]] as const).find(([i, j]) => [-reach, 0, reach].every(q => !has(cx + i + (j ? q : 0), cz + j + (i ? q : 0)) && !hot(cx + i, cz + j) && has(cx + (j ? q : 0), cz + (i ? q : 0))));
+            if (!w) continue;
+            const off = CELL / 2 - Math.min(r * 0.72, 2.4); x += w[0] * off; zz += w[1] * off; rot = Math.atan2(-w[0], -w[1]);
+          } else if (way !== '~' && ![[1, 0], [-1, 0], [0, 1], [0, -1]].every(([i, j]) => Array.from({ length: Math.max(1, reach) }, (_, q) => has(cx + i * (q + 1), cz + j * (q + 1)) && !wet(cx + i * (q + 1), cz + j * (q + 1))).every(Boolean))) continue;
+          if (dg.road?.has(`${cx},${cz}`) || dg.torches.some(t => Math.hypot(t.x - x, t.z - zz) < r + 0.8) || plan.spots(x, zz, way === '!' ? CLEAR.wall : CLEAR.lair, r + 1.6)) continue;
+          if (z.siteClear?.has(`${cx},${cz}`) || z.marks?.some(m => Math.hypot(m.x - x, m.z - zz) < m.r + r + 0.8) || out.near(x, zz, r + 1.2)) continue;
+          const score = Math.min(18, ...mine.map(o => Math.hypot(o.x - x, o.z - zz)), 18) - Math.hypot(p.x - x, p.z - zz) * 0.45 + h * 3 + (way === '!' && rot === 0 ? 5 : 0);
+          if (score > most) { most = score; best = { x, z: zz, rot }; }
+        }
+        if (!best) break;
+        const k = `${Math.floor(best.x / CELL)},${Math.floor(best.z / CELL)}`;
+        (props.get(k) ?? props.set(k, []).get(k)!).push(...placed(kind, best.x, best.z, best.rot)); all.push({ ...best, r }); mine.push(best);
       }
     }
   }
@@ -517,8 +608,8 @@ export function laidAt(z: Zone, p: Vec): boolean {
   const dg = z.dungeons[0], D = dressOf(z.kind); return !!dg && !!D && dungeonFloor(z, dg, D, Math.floor(p.x / CELL), Math.floor(p.z / CELL)).length > 0;
 }
 
-/** A dungeon's scenery for one cell. `mine`: the cell is a landmark's, so it gets its walls and floor but nothing loose. */
-export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number, rnd: () => number, mine = false): Prop[] {
+/** What's in one cell, but for what the place has of its own. */
+function cellProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number, rnd: () => number, mine: boolean, its: Own): Prop[] {
   const k = `${cx},${cz}`, has = (i: number, j: number) => dg.open.has(`${i},${j}`), hot = (i: number, j: number) => dg.lava.has(`${i},${j}`), x = (cx + 0.5) * CELL, zz = (cz + 0.5) * CELL, H = CELL / 2;
   const made = (thing: string) => madeOf(D.code, thing), plan = planOf(z, dg, D);
   if (!has(cx, cz)) return hot(cx, cz) || dg.built.has(k) ? [] : solidProps(dg, D, plan, cx, cz, rnd);
@@ -547,7 +638,7 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
     if (dz !== 1 && !wall) wall = [dx, dz];
     const v = rnd(), south = dz === 1;
     // (Blocks: a wall down the side too, wherever no block of masonry stands there: Steve, 2026-12-25, "Invisible wall".)
-    if (!(D.build === 'halls' || (D.build !== 'rock' && room.indoors) || (D.build === 'blocks' && (south || !blockAt(dg, D, cx + dx, cz + dz))))) continue;
+    if (!(D.build === 'halls' || room.indoors || (D.build === 'blocks' && (south || !blockAt(dg, D, cx + dx, cz + dz))))) continue;
     const low = south || (D.build === 'halls' && causeway(dx, dz)) || (D.build === 'blocks' && (!DG_MODEL[made('wall_a')] || (!!dx && has(cx + dx, cz - 1)))); // (a causeway's walls low on both sides, over the drop)
     if (!low && !DG_MODEL[made('wall_a')]) continue; // (blocks with no wall of their own stand bare)
     out.push({ kind: low ? own('low') : made(`wall_${pick(v, [...(room.walls ?? (DG_MODEL[made('wall_c')] ? 'aabc' : 'aab'))])}`), x: x + dx * H, z: zz + dz * H, rot: Math.atan2(-dx, -dz), scale: 1, r: 0, ...(!low && dx ? { sy: SIZE.side } : {}) });
@@ -555,6 +646,7 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
   }
   const t = dg.torches.find(q => Math.floor(q.x / CELL) === cx && Math.floor(q.z / CELL) === cz);
   if (t) { out.push({ kind: own('torch'), x: t.x, z: t.z, rot: wall ? Math.atan2(-wall[0], -wall[1]) : 0, scale: 1, r: 0 }); return out; }
+  if (its.near(x, zz, 2.2)) return out; // (what the place has of its own stands clear of the rest)
   if (mine || court || dg.water.has(k) || (D.bare && !room.indoors && !wall && dg.paved?.has(k))) return out; // (a paved way's kept clear)
   // ---- what's by them ----
   const a = rnd(), b = rnd(), c = rnd();
@@ -587,6 +679,12 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
   return out;
 }
 
+/** A dungeon's scenery for one cell. `mine`: the cell is a landmark's, so it gets its walls and floor but nothing loose. */
+export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number, rnd: () => number, mine = false): Prop[] {
+  const own = ownOf(z, dg, D, planOf(z, dg, D)), ours = own.props.get(`${cx},${cz}`);
+  return [...cellProps(z, dg, D, cx, cz, rnd, mine, own), ...(ours ?? [])];
+}
+
 /** The way in, where you land (Steve, 2026-12-25): set out in bays like the halls past it, the dungeon's own pillars, torches and furniture where a
  *  settlement would have its stall, tents and stores. Its flight master, his beast's roost and banner stay. */
 export function arrivalPieces(town: { x: number; z: number; wide: number; deep: number; pieces: Prop[] }, D: Dress, clear: (x: number, z: number, r: number) => boolean): Prop[] {
@@ -613,10 +711,12 @@ function solidProps(dg: Cave, D: Dress, plan: Plan, cx: number, cz: number, rnd:
   const has = (i: number, j: number) => dg.open.has(`${i},${j}`), x = (cx + 0.5) * CELL, z = (cz + 0.5) * CELL, a = rnd(), b = rnd(), c = rnd();
   const near = AROUND.filter(([i, j]) => has(cx + i, cz + j)), kind = `dg_${D.code}_${pick(a, D.solid)}`;
   if (D.build === 'rock') {
+    const by = near.length ? plan.at(cx + near[0][0], cz + near[0][1]).room : undefined;
+    if (by?.indoors && near.every(([i, j]) => plan.at(cx + i, cz + j).room.indoors)) return []; // (it has walls)
     if (!near.length) return [-2, -1, 0, 1, 2].some(i => [-2, -1, 0, 1, 2].some(j => has(cx + i, cz + j))) && b < 0.45 ? [{ kind, x: x + (b - 0.2) * 3, z: z + (c - 0.5) * 3, rot: c * 6.28, scale: SIZE.deep, r: 0 }] : [];
     // (Its front to where you walk.)
     const dx = near.reduce((s, n) => s + n[0], 0), dz = near.reduce((s, n) => s + n[1], 0), face = dx || dz ? Math.atan2(dx, dz) : b * 6.28;
-    return [{ kind, x: x + (b - 0.5) * 0.5, z: z + (c - 0.5) * 0.5, rot: face + (c - 0.5) * 0.7, scale: SIZE.rock * (0.92 + b * 0.25), r: 0 }];
+    return [{ kind: by?.solid ? `dg_${D.code}_${pick(a, by.solid)}` : kind, x: x + (b - 0.5) * 0.5, z: z + (c - 0.5) * 0.5, rot: face + (c - 0.5) * 0.7, scale: SIZE.rock * (0.92 + b * 0.25), r: 0 }];
   }
   if (!near.length) return D.build === 'houses' && [-2, -1, 0, 1, 2].some(i => [-2, -1, 0, 1, 2].some(j => has(cx + i, cz + j))) && b < 0.5 ? [{ kind, x, z, rot: 0, scale: 1, r: 0 }] : [];
   // (Rooms under a roof have walls round them already: but a corner that's also on a street needs its house.)
