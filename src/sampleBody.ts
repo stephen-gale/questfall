@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { wornOf, lights, settle, renderer, canvas, ready } from './gearShots';
 import { dress, ours } from './ui/gearLook';
-import { figureOf, loadGltf, loop, makeFigure, request } from './ui/models';
+import { figureOf, loadGltf, makeFigure, request } from './ui/models';
 import { propGroup } from './ui/world';
 import { paintFigure, figureHeights } from './ui/paint';
 
