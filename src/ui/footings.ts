@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { zone, zoneKind, CELL, type Prop, type Zone } from '../engine/world';
 import type { Mark } from '../engine/landmarks';
 import { DOORWAYS } from './doorways';
-import { cobbleStones, cobbleTile, soilTile } from './ground';
+import { cobbleStones, cobbleTile, soilTile } from './tiles';
 import { effects } from './gfx';
 import { heightAt } from './terrain';
 import { gridNormals, soilTint, softened } from './sheets';

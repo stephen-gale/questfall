@@ -5,7 +5,7 @@
 // dark sinks it, so every palette keeps its colours), placed by where the point is in the world, so patterns run on
 // across pieces. Every model is also shaded darker towards its foot, as hand-painted models are.
 import * as THREE from 'three';
-import { packOf } from './ground';
+import { packOf } from './tiles';
 import { reliefOf } from './relief';
 import { SLABS } from './slabs';
 
