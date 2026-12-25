@@ -11,12 +11,13 @@ describe('the home screen\'s figures', () => {
     const h = hero('mage', [0, 3]);
     h.profile.looks!.push(lookKey('head', 4));
     expect(heroLine(h).sets).toBe(2);
+    expect([heroLine(h).setsAll, heroLine(hero('dreadknight', [9])).setsAll, heroLine(hero('dreadknight', [9])).sets]).toEqual([13, 4, 1]);
   });
   it('counts what two characters share once, and sets by class', () => {
     const a = hero('mage', [0], { rides: true, mounts: ['brown'] }), one = accountLine([a], emptyStats());
     expect(accountLine([a, a], emptyStats()).mounts).toEqual(one.mounts);
     expect(accountLine([a, a], emptyStats()).sets[0]).toBe(1);
-    expect(accountLine([a, hero('priest', [0])], emptyStats()).sets).toEqual([2, 130]);
+    expect(accountLine([a, hero('priest', [0])], emptyStats()).sets).toEqual([2, 9 * 13 + 4]);
   });
   it('writes time and money short', () => {
     expect(hhmm(3600 * 12 + 65)).toBe('12h 01m');

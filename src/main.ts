@@ -12,7 +12,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, TALENT_LEVEL, campLevel, abilityFigure, withRank, rankGain, con, type QuestDef, CLASS_TALENTS, TREE_NAMES, allFx, canLearn, defence, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
 import { BONUSES, setCount } from './engine/sets';
-import { ARMOUR_KINDS, pieceKey, TIER_NAMES, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
+import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
 import { questMats, wayToBoard, wayToTrainer, raresUp, baseOf, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
@@ -46,9 +46,9 @@ import { GearIcons } from './ui/gearIcons';
 import { allEarned, checkAchievements, freezeStats, getAccountStats, getStats, noteClass, progress, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
 import { bossesIn, bossLore, loreOpen, placeLore } from './ui/lore';
 import { titleFor, titlesFor, withTitle } from './ui/titles';
-import { ACHIEVEMENTS, ACHIEVEMENT_POINTS, CATEGORIES, REGIONS, pointsOf, progressOf, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
+import { ACHIEVEMENTS, achievementsOf, CATEGORIES, REGIONS, pointsIn, pointsOf, progressOf, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
 import { bossesAt, completed, tallies, type Found } from './ui/dungeonLeft';
-import { ROAD, riftSpot, roadReached, stepOf, stepOpen, stepsOpen, type Step } from './engine/rifts';
+import { ROAD, riftSpot, roadReached, stepOf, stepTier, stepOpen, stepsOpen, type Step } from './engine/rifts';
 import type { Input, Rift, State } from './engine/types';
 import { buzz, hushAudio, isMuted, MUSIC_LEVELS, musicSetting, setMuted, setAmbience, setMusic, setMusicSetting, sfx, unlockAudio } from './ui/audio';
 import { Controls, HOLD_MS } from './ui/input';
@@ -1051,7 +1051,7 @@ async function start() {
     questsKey = key;
     qList.querySelector('b')!.textContent = BIOME_LABEL[r.zone];
     qList.querySelector<HTMLElement>('i')!.style.width = `${part}%`;
-    qList.querySelector('span')!.innerHTML = (r.id.endsWith('+') ? `<em>Tier ${TIER_NAMES[stepOf(r.id)!.set!]}</em>&nbsp;· ` : '') + (r.home ? 'Complete' : part >= 100 ? 'Defeat the boss' : `${part}%`);
+    qList.querySelector('span')!.innerHTML = (r.id.endsWith('+') ? `<em>${stepTier(stepOf(r.id)!, profile.cls)}</em>&nbsp;· ` : '') + (r.home ? 'Complete' : part >= 100 ? 'Defeat the boss' : `${part}%`);
     qList.firstElementChild!.classList.toggle('full', part >= 100 && !r.home);
   };
   const drawQuests = () => {
@@ -1498,7 +1498,7 @@ async function start() {
           <div><span>Damage taken</span><b>${armourCut < 0 ? '+' : '−'}${Math.abs(armourCut)}%</b></div></div>
       </div>
       ${from === 'pause' ? '<button id="skbtn" class="alt">Skill loadout</button>' : ''}
-      <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${tally(allEarned()).earned} / ${ACHIEVEMENTS.length}</small></button><button id="colbtn" class="alt">Collections <small>${collections().reduce((t, c) => t + c.have, 0)} / ${collections().reduce((t, c) => t + c.all, 0)}</small></button>${REPUTATION.on ? `<button id="repbtn" class="alt">Reputation <small>${repsOf(mySide()).filter(id => standingWith(recentNow(), id) === EXALTED).length} / ${repsOf(mySide()).length} Exalted</small></button>` : ''}${PROFESSIONS.on ? `<button id="profbtn" class="alt">Professions${readyCount(profile, stores) ? ` <small>${readyCount(profile, stores)} ready</small>` : ''}</button>` : ''}</div>
+      <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${tally(allEarned(), undefined, profile.cls).earned} / ${achievementsOf(profile.cls).length}</small></button><button id="colbtn" class="alt">Collections <small>${collections().reduce((t, c) => t + c.have, 0)} / ${collections().reduce((t, c) => t + c.all, 0)}</small></button>${REPUTATION.on ? `<button id="repbtn" class="alt">Reputation <small>${repsOf(mySide()).filter(id => standingWith(recentNow(), id) === EXALTED).length} / ${repsOf(mySide()).length} Exalted</small></button>` : ''}${PROFESSIONS.on ? `<button id="profbtn" class="alt">Professions${readyCount(profile, stores) ? ` <small>${readyCount(profile, stores)} ready</small>` : ''}</button>` : ''}</div>
       <button id="back">Back</button>`, true, refresh);
     $('skbtn')?.addEventListener('click', () => skillsScreen('character'));
     $('achbtn').addEventListener('click', () => achievementScreen(from));
@@ -1575,8 +1575,8 @@ async function start() {
     const titles = titlesFor(profile.cls), earned = allEarned();
     return [
       // Every transmog look there is for your class: its sets' armour.
-      { id: 'looks', name: 'Appearances', have: (profile.looks ?? []).length, all: ARMOUR_SLOTS.length * SETS.length, body: () => `<small class="hint">Looks are kept, even once the piece is sold. Wear them at the blacksmith in your city.</small>
-        <div class="cols">${SETS.map((s, t) => { const tier = t as SetTier, got = ARMOUR_SLOTS.filter(sl => hasLook(profile, sl, tier));
+      { id: 'looks', name: 'Appearances', have: (profile.looks ?? []).length, all: ARMOUR_SLOTS.length * tiersOf(profile.cls).length, body: () => `<small class="hint">Looks are kept, even once the piece is sold. Wear them at the blacksmith in your city.</small>
+        <div class="cols">${tiersOf(profile.cls).map(tier => { const s = SETS[tier], got = ARMOUR_SLOTS.filter(sl => hasLook(profile, sl, tier));
           return `<div class="colrow"><small>${esc(s[profile.cls].name)} <b>${got.length} / ${ARMOUR_SLOTS.length}</b></small><div>${ARMOUR_SLOTS.map(sl => { const it = setLook(sl, tier); return `<span class="slot colitem${got.includes(sl) ? '' : ' missing'}" aria-label="${esc(it.name)}${got.includes(sl) ? '' : ' (not collected)'}">${itemIcon(it, 44)}</span>`; }).join('')}</div></div>`; }).join('')}</div>` },
       { id: 'companions', name: 'Companions', have: (profile.pets ?? []).length, all: COMPANION_IDS.length,
         body: () => ownedOrNot(COMPANION_IDS, profile.pets, ids => `<div class="comps">${ids.map(id => { const got = !!profile.pets?.includes(id);
@@ -1593,7 +1593,7 @@ async function start() {
         body: () => {
           const p = progress(charFrom === 'pause' ? state.level : profile.level, profile);
           return ownedOrNot(titles.map(t => t.id), Object.keys(earned), ids => `<div class="achlist titles">${ids.map(id => {
-            const a = ACHIEVEMENTS.find(x => x.id === id)!, got = !!earned[id], on = got && profile.title === id;
+            const a = achievementsOf(profile.cls).find(x => x.id === id)!, got = !!earned[id], on = got && profile.title === id;
             return `<button class="ach${got ? ' got' : ''}${on ? ' worn' : ''}" ${got ? `data-title="${id}" aria-pressed="${on}"` : 'disabled'}><span><b>${titleFor(id, profile.cls)!.text}</b><small>${a.line}</small></span><i>${on ? 'Worn' : got ? '' : `${Math.floor(progressOf(a, p) / a.goal * 100)}%`}</i></button>`; }).join('')}</div>`, ['Earned', 'Not earned']);
         },
         wire: () => overlay.querySelectorAll<HTMLElement>('[data-title]').forEach(el => el.addEventListener('click', () => {
@@ -1702,8 +1702,8 @@ async function start() {
     statsBtn.classList.add('hidden');
     const level = from === 'pause' ? state.level : profile.level;
     checkAchievements(level, profile); // (anything already reached, such as gear just put on)
-    const st = getStats(), earned = allEarned(), p = progress(level, profile), all = tally(earned);
-    const fresh = new Set(ACHIEVEMENTS.filter(a => unseenAch.has(a.id)).map(a => a.cat));
+    const st = getStats(), earned = allEarned(), p = progress(level, profile), all = tally(earned, undefined, profile.cls), mine = achievementsOf(profile.cls);
+    const fresh = new Set(mine.filter(a => unseenAch.has(a.id)).map(a => a.cat));
     fresh.forEach(c => openCats.add(c));
     const date = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     const row = (a: Achievement) => {
@@ -1713,17 +1713,17 @@ async function start() {
     };
     show(`<button id="achclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1 class="achh">Achievements</h1>
       <div class="played"><small>Time played</small><b>${hhmm(st.timePlayed)}</b></div>
-      <p class="achall"><b>${pointsOf(earned).toLocaleString('en-GB')}</b> / ${ACHIEVEMENT_POINTS.toLocaleString('en-GB')} points · ${all.earned} / ${all.total} earned</p>
-      ${CATEGORIES.map(c => { const t = tally(earned, c.id);
+      <p class="achall"><b>${pointsOf(earned).toLocaleString('en-GB')}</b> / ${pointsIn(profile.cls).toLocaleString('en-GB')} points · ${all.earned} / ${all.total} earned</p>
+      ${CATEGORIES.map(c => { const t = tally(earned, c.id, profile.cls);
         return `<details class="achcat${fresh.has(c.id) ? ' glow' : ''}" data-cat="${c.id}"${openCats.has(c.id) ? ' open' : ''}><summary>${gameIcon(c.icon)}<b>${c.name}</b><span class="${t.earned === t.total ? 'all' : ''}">${t.earned} / ${t.total}</span></summary>
-          <div class="achlist">${ACHIEVEMENTS.filter(a => a.cat === c.id).sort((a, b) => +!!earned[b.id] - +!!earned[a.id]).map(row).join('')}</div></details>`; }).join('')}
+          <div class="achlist">${mine.filter(a => a.cat === c.id).sort((a, b) => +!!earned[b.id] - +!!earned[a.id]).map(row).join('')}</div></details>`; }).join('')}
       <button id="back">Back</button>`, true, refresh);
     unseenAch.clear(); // (seen now: they glow while this screen's up, not next time)
     overlay.querySelector('.ach.glow')?.scrollIntoView({ block: 'center' });
     overlay.querySelectorAll<HTMLDetailsElement>('.achcat').forEach(d => d.addEventListener('toggle', () => { const c = d.dataset.cat as CategoryId; if (d.open) openCats.add(c); else openCats.delete(c); }));
     // Tapping one not yet earned shows (or hides) its progress bar, and what it asks for all of: what's left first.
     overlay.querySelectorAll<HTMLElement>('.ach:not(.got)').forEach(el => el.addEventListener('click', () => {
-      const list = el.querySelector('.achparts'), a = ACHIEVEMENTS.find(a => a.id === el.dataset.ach);
+      const list = el.querySelector('.achparts'), a = mine.find(a => a.id === el.dataset.ach);
       if (list && !list.firstChild) list.innerHTML = a!.parts!(p).sort((x, y) => +x.done - +y.done).map(x => `<li${x.done ? ' class="done"' : ''}>${esc(x.name)}</li>`).join('');
       el.classList.toggle('open'); sfx.pick();
     }));
@@ -1959,20 +1959,20 @@ async function start() {
     const furthest = ROAD.reduce((at, st, i) => stepOpen(state.level, state.recent, st.id) ? i : at, 0);
     let face: 'dungeon' | 'pieces' | 'arms' | 'lore' | 'all' = 'all', at = ROAD.findIndex(st => st.id === (r && !r.home ? r.id : profile.stoneLast)); // (Steve: "default selected on the previous one ran")
     if (at < 0) at = furthest;
-    const under = (st: Step) => st.set === null ? `Level ${st.level}` : `Tier ${TIER_NAMES[st.set]}`;
+    const under = (st: Step) => stepTier(st, profile.cls) ?? `Level ${st.level}`;
     const found = foundNow(), full = new Set(ROAD.filter(st => completed(st, found)).map(st => st.id)); // (nothing's found while the card's up)
     const listed = () => ROAD.map((_, i) => i).filter(i => (stoneFilter.unavail || open(ROAD[i])) && (stoneFilter.done || !full.has(ROAD[i].id)));
     /** The one listed before or after this. */
     const beside = (by: number) => by < 0 ? listed().filter(i => i < at).pop() : listed().find(i => i > at);
     paused = true;
     questCard.innerHTML = `<div class="card quest rift stone"><button class="x" aria-label="Close">×</button><h2>Meeting Stone</h2>`
-      + (r ? `<p class="deep"><b>${esc(BIOME_LABEL[r.zone])}</b><span>${r.id.endsWith('+') ? `Tier ${TIER_NAMES[stepOf(r.id)!.set!]} · ` : ''}${Math.floor(r.fill / RIFT.need * 100)}%</span></p><button class="ok in">Continue</button>` : '')
+      + (r ? `<p class="deep"><b>${esc(BIOME_LABEL[r.zone])}</b><span>${r.id.endsWith('+') ? `${stepTier(stepOf(r.id)!, profile.cls)} · ` : ''}${Math.floor(r.fill / RIFT.need * 100)}%</span></p><button class="ok in">Continue</button>` : '')
       + '<div class="tens"><button data-page="-1" aria-label="Earlier">‹</button><div class="which"><b></b><span></span></div><button data-page="1" aria-label="Later">›</button></div>'
       + `<div class="sfilter"><button class="alt" aria-expanded="false">Filters <span class="caret">▾</span></button><div class="menu" hidden>${([['unavail', 'Show unavailable'], ['done', 'Show completed']] as const).map(([k, name]) => `<label><input type="checkbox" data-filt="${k}" ${stoneFilter[k] ? 'checked' : ''}><span>${name}</span></label>`).join('')}</div></div>`
       + '<div class="top"><div class="art"></div><button class="alt tolore">Lore</button></div><div class="left"></div><button class="alt toarms"></button><h3 class="setline"></h3><div class="tokens"><span></span><button class="alt"></button></div><div class="list"></div><button class="ok go"></button><button class="all again">Start again</button><button class="all back">Back</button></div>';
     const q = <T extends HTMLElement>(sel: string) => questCard.querySelector<T>(sel)!;
     const show = () => {
-      const st = ROAD[at], set = st.set, ok = open(st), one = face === 'dungeon', list = q('.list');
+      const st = ROAD[at], set = st.set !== null && hasSet(profile.cls, st.set) ? st.set : null, ok = open(st), one = face === 'dungeon', list = q('.list');
       q('.tens').hidden = face === 'all'; q('.which b').textContent = BIOME_LABEL[st.zone]; q('.which span').textContent = under(st);
       questCard.querySelectorAll<HTMLButtonElement>('[data-page]').forEach(b => { b.disabled = beside(+b.dataset.page!) === undefined; });
       q('.sfilter').hidden = face !== 'all'; q('.left').hidden = !one;
@@ -2293,9 +2293,9 @@ async function start() {
     const pick = (sl: GearSlot, b: SetTier | 'own', it: Item | undefined) => { const on = !!it && !!profile.worn[sl]; // (as WoW, only over something worn)
       return `<button class="slot mogpick${on && (profile.mog?.[sl] ?? 'own') === b ? ' sel' : ''}" data-mog="${sl}" data-b="${b}" ${on ? '' : 'disabled'} aria-label="${it ? esc(it.name) : SLOT_NAMES[sl]}">${it ? itemIcon(it, 44) : slotIcon(sl, 44, isCaster(profile.cls))}</button>`; };
     const row = (name: string, cells: string[]) => `<div class="mogrow"><small>${name}</small><div>${cells.join('')}</div></div>`;
-    show(`<button id="waclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Wardrobe</h1><small class="hint">${have ? "Tap a look to wear it over your gear. Looks are kept, even once the piece is sold." : `Set armour you find can be shown over what you wear. It drops from level ${EPIC.from}.`}</small>
-      <div class="figure"><canvas class="knight" id="doll3d"></canvas></div>${have ? `<small class="hint">Looks collected: ${have} / ${ARMOUR_SLOTS.length * SETS.length}</small>
-      <div class="mog">${row('Your gear', ARMOUR_SLOTS.map(sl => pick(sl, 'own', profile.worn[sl])))}${SETS.map((s, t) => { const tier = t as SetTier;
+    show(`<button id="waclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Wardrobe</h1><small class="hint">${have ? "Tap a look to wear it over your gear. Looks are kept, even once the piece is sold." : `Set armour you find can be shown over what you wear. It drops from level ${hasSet(profile.cls, 0) ? EPIC.from : EPIC.level}.`}</small>
+      <div class="figure"><canvas class="knight" id="doll3d"></canvas></div>${have ? `<small class="hint">Looks collected: ${have} / ${ARMOUR_SLOTS.length * tiersOf(profile.cls).length}</small>
+      <div class="mog">${row('Your gear', ARMOUR_SLOTS.map(sl => pick(sl, 'own', profile.worn[sl])))}${tiersOf(profile.cls).map(tier => { const s = SETS[tier];
         return ARMOUR_SLOTS.some(sl => hasLook(profile, sl, tier)) ? row(esc(s[profile.cls].name), ARMOUR_SLOTS.map(sl => pick(sl, tier, hasLook(profile, sl, tier) ? setLook(sl, tier) : undefined))) : ''; }).join('')}</div>` : ''}
       <button id="back">Back</button>`, true, refresh);
     portrait = new Portrait($('doll3d') as HTMLCanvasElement, figureOf(profile.cls, raceOf(profile)), shownWorn(profile), state.style, profile.cls);
@@ -2952,7 +2952,7 @@ async function start() {
             }
             if (e.type === 'swapStyle') { profile.style = e.style; saveProfile(profile); view.dress(shownWorn(profile), e.style); }
             if (e.type === 'bossDown') lastBoss = e.boss;
-            if (e.type === 'riftIn') riftHop = e.id.endsWith('+') ? `Tier ${TIER_NAMES[stepOf(e.id)!.set!]}` : 'Dungeon';
+            if (e.type === 'riftIn') riftHop = e.id.endsWith('+') ? stepTier(stepOf(e.id)!, profile.cls)! : 'Dungeon';
             if (e.type === 'riftHome') riftHop = '';
             if (e.type === 'riftFull') setTimeout(keepRun, 0);
             if (e.type === 'riftClear') { profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(() => showBanner(`${esc(BIOME_LABEL[e.zone])} complete`), 1600); setTimeout(keepRun, 0); }

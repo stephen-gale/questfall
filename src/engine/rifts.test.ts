@@ -2,10 +2,10 @@ import { BOSS_EASE } from './bossEase';
 import { armOf } from './bossLoot';
 import { describe, expect, it } from 'vitest';
 import { newGame as fresh, boardAt, bountiesReady, tidyBounties, carryOver, flights, stockBoard, zoneQuests, hereKind, packSize, questWay, stoneAt, step } from './sim';
-import { ORDER, ROAD, riftBlow, riftHealth, bossRoom, riftSpot, riftWorth, roadReached, stepOf, stepOpen, stepsOpen } from './rifts';
+import { ORDER, ROAD, riftBlow, riftHealth, bossRoom, riftSpot, riftWorth, roadReached, stepOf, stepTier, stepOpen, stepsOpen } from './rifts';
 import { idle, newGame, run } from './testkit';
 import { ENEMIES, RIFT, RIFT_LOOT, TICK } from './tuning';
-import { ARMOUR_KINDS, EPIC, EPIC_SETS, pieceKey, isSetPiece, setTier, SETS, rollItem, type Item } from './loot';
+import { ARMOUR_KINDS, EPIC, EPIC_SETS, pieceKey, isSetPiece, setTier, SETS, rollItem, LOOT, usable, type Item } from './loot';
 import { guardianIn } from './guardians';
 import { rareNamed, rareType } from './rares';
 import { route } from './nav';
@@ -230,6 +230,18 @@ describe('the dungeons and raids', () => {
     expect(clearRift(dungeon(atStone(), 'ragefire').state).s.recent.tokens).toBeUndefined();
   }, 60000);
 
+  it('leaves the Dread Knight two pieces of no set where he has none, one as good as a set\'s, and no token; from Tier 7 his own (Steve 2026-12-25)', () => {
+    const his = (id: string) => { const s = newGame(5, zoneSeed(7, 'town'), { level: 60, cls: 'dreadknight' }); s.player.pos = { ...stoneAt(s)! }; s.recent.road = ROAD[ROAD.length - 1].id; return dungeon(s, id).state; };
+    const points = (i: Item) => Object.values(i.stats).reduce((n, v) => n + v!, 0) / (LOOT.weight[i.kind] ?? 1);
+    for (const [id, set] of [['crypt', 0], ['moltencore', 2], ['sunwell', 8]] as const) {
+      const left = sets(() => his(id), 4, s => { for (const c of s.camps) c.status = 'cleared'; }).filter(i => i.rarity === 'epic' || armOf(i));
+      expect(left.length, id).toBe(8); expect(left.some(i => isSetPiece(i)), id).toBe(false); expect(left.every(i => usable('dreadknight', i)), id).toBe(true);
+      if (set) expect(left.filter(i => points(i) > LOOT.budget(50) * EPIC.budget[set] * 0.9).length, id).toBeGreaterThanOrEqual(4);
+    }
+    expect(clearRift(his('moltencore')).s.recent.tokens).toBeUndefined();
+    expect(sets(() => his('naxxramas+'), 3).filter(i => setTier(i) === 9).length).toBe(3); expect(clearRift(his('naxxramas+')).s.recent.tokens).toEqual({ 9: 1 });
+    expect(['crypt', 'crypt+', 'moltencore', 'naxxramas+', 'ragefire'].map(id => stepTier(stepOf(id)!, 'dreadknight'))).toEqual([null, 'Harder', null, 'Tier 7', null]); expect(stepTier(stepOf('crypt+')!, 'mage')).toBe('Tier 0.5');
+  }, 60000);
   it('trades tokens for the piece you choose, at the Meeting Stone', () => {
     const go = (n: number, more = {}, off = 0) => { const s = atStone(); s.recent.tokens = { 2: n }; s.player.pos.x += off; return step(s, { ...idle, trade: { set: 2, kind: 'head' }, bagRoom: 3, ...more }); };
     const r = go(RIFT_LOOT.price + 1); expect(r.state.recent.tokens).toEqual({ 2: 1 });

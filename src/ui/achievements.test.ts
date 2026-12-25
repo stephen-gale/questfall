@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACHIEVEMENTS, BOSS_TYPES, CATEGORIES, FAMILIES, FOES, IN_ORDER, REGIONS, newlyEarned, progressOf, tally, type Progress } from './achievements';
+import { ACHIEVEMENTS, achievementsOf, pointsIn, BOSS_TYPES, CATEGORIES, FAMILIES, FOES, IN_ORDER, REGIONS, newlyEarned, progressOf, tally, type Progress } from './achievements';
 import { emptyStats, track, getAccountStats, getStats, checkAchievements } from './stats';
 import { ENEMY_NAMES, type EnemyType } from '../engine/tuning';
 import { ZONES } from '../engine/world';
@@ -84,6 +84,14 @@ describe('achievements', () => {
     const got = new Set(newlyEarned(p));
     expect(ACHIEVEMENTS.filter(a => !got.has(a)).map(a => a.id)).toEqual([]);
     for (const a of ACHIEVEMENTS) if (a.parts) expect([a.id, a.parts(p).length, new Set(a.parts(p).map(x => x.name)).size]).toEqual([a.id, a.goal, a.goal]);
+  });
+  it('ask the Dread Knight only for the four tiers he has', () => {
+    const his = achievementsOf('dreadknight'), sets = his.filter(a => /^set\d/.test(a.id));
+    expect(sets.map(a => a.name)).toEqual(['Tier 7', 'Tier 8', 'Tier 9', 'Tier 10']); expect(his.length).toBe(ACHIEVEMENTS.length - 9);
+    expect(his.find(a => a.id === 'sets-all')!.goal).toBe(4); expect(tally({}, undefined, 'dreadknight').total).toBe(his.length); expect(pointsIn('dreadknight')).toBeLessThan(pointsIn('knight'));
+    for (const a of his) expect(`${a.name} ${a.line} ${a.parts?.({ stats: emptyStats(), level: 60, worn: {}, cls: 'dreadknight' }).map(x => x.name).join() ?? ''}`, a.id).not.toMatch(/Tier [0-6]\b/);
+    const p: Progress = { stats: emptyStats(), level: 60, worn: {}, cls: 'dreadknight', looks: [9, 10, 11, 12].flatMap(t => ARMOUR_SLOTS.map(sl => `${sl}:t${t}`)) };
+    expect(newlyEarned(p).map(a => a.id)).toEqual(expect.arrayContaining(['set9', 'set12', 'sets-all']));
   });
   it('count a dungeon, and how far along the road', () => {
     const z = ZONES.find(z => isRift(z) && !MAPS[z].raid)!, p = at({ cleanZones: { [z]: 1 }, riftZones: { [z]: 1, [ROAD[30].id]: 1 }, dungeons: 1 });

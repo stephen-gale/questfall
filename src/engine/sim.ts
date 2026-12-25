@@ -25,7 +25,7 @@ import { gatherSpots } from './gather';
 import { leavings, mat, tierHere, type Mats } from './professions';
 import { allFx, pointsAt, talentBonuses, TALENT_LEVEL, DIFFICULTY, EASY, NORMAL, crushing, glancing, hitTable, mobBase, outgrownXp, MAX_LEVEL, QUESTS, XP, killQuest, type QuestDef, type QuestId, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, validTalents, xpToNext, type Build } from './talents';
 import { SET_PULL, setBonusesOf, type SetBonus } from './sets';
-import { holds, BASE_OF, EPIC, LOOT, isCaster, epicItem, heldBracket, SETS, type ItemKind, pieceKey, setTier, type Item, type SetTier, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
+import { holds, hasSet, BASE_OF, EPIC, LOOT, isCaster, epicItem, heldBracket, SETS, type ItemKind, pieceKey, setTier, type Item, type SetTier, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { segDist } from './world';
 import { along, detour, route, townWay, wayRound } from './nav';
 import { GIVER_SPOTS, doorOf, inTown, overlook, trainerPiece } from './town';
@@ -1130,8 +1130,8 @@ function setPiece(s: State, body: Enemy, set: SetTier, ev: GameEvent[]) {
   intoBody(s, body, epicItem(cls, all[Math.floor(rnd(s) * all.length)], s.nextId++, set), ev);
 }
 /** An epic of no set, as good as a piece of the set before the place's, so it fills a gap till the set does. */
-function loneEpic(s: State, set: SetTier): Item {
-  const it = rollDrop(s, 1, false, 0), up = Math.max(1, EPIC.budget[Math.max(0, set - 1)] / LOOT.epic);
+function loneEpic(s: State, set: SetTier, worth = Math.max(0, set - 1)): Item {
+  const it = rollDrop(s, 1, false, 0), up = Math.max(1, EPIC.budget[worth] / LOOT.epic);
   return { ...it, stats: Object.fromEntries(Object.entries(it.stats).map(([k, v]) => [k, Math.round(v! * up)])) };
 }
 /** Where there's no set, what any boss leaves: a rare, now and then an epic. */
@@ -1160,7 +1160,8 @@ const leaves = (s: State): SetTier | null => s.level >= EPIC.from ? stepOf(s.rif
 function endRift(s: State, body: Enemy, ev: GameEvent[]) {
   const r = s.rift!, set = leaves(s);
   if (set !== null) {
-    setPiece(s, body, set, ev); giveToken(s, body, set, ev);
+    if (hasSet(s.cls ?? 'knight', set)) { setPiece(s, body, set, ev); giveToken(s, body, set, ev); }
+    else intoBody(s, body, loneEpic(s, set, set), ev); // (a class with no set of the tier: an epic as good as its pieces)
     intoBody(s, body, ownArm(s, body, RIFT_LOOT.own) ?? loneEpic(s, set), ev); // (Steve 2026-12-24: "bosses should drop a set piece and a non set piece")
   } else intoBody(s, body, ownArm(s, body, RIFT_LOOT.own) ?? rareOrEpic(s), ev);
   r.home = spotBy(s, 1.2);

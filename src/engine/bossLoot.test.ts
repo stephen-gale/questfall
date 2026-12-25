@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOSS_ARMS, armOf, armsAt, armsFrom, bossItem } from './bossLoot';
 import { GUARDIANS, guardianIn, type GuardianId } from './guardians';
-import { CLASSES, EPIC_SETS, SETS, epicItem, isSetPiece, upgradeItem, usable, type Item } from './loot';
+import { CLASSES, hasSet, EPIC_SETS, SETS, epicItem, isSetPiece, upgradeItem, usable, type Item } from './loot';
 import { mapOf } from './maps';
 import { ROAD, stepOf } from './rifts';
 import { idle, newGame, run } from './testkit';
@@ -59,7 +59,7 @@ describe('bosses\' own weapons, shields and armour', () => {
         const item = bossItem(a, cls, 7, st);
         expect(usable(cls, item), `${cls}: ${a.name}`).toBe(true); expect(item.rarity).toBe(st.set ? 'epic' : 'blue');
         expect(isSetPiece(item)).toBe(false); expect(armOf(item)).toBe(a); expect(upgradeItem({ ...item })!.stats).toEqual(item.stats);
-        if (st.set) { const mine = epicItem(cls, a.kind, 0, st.set), sum = (i: Item) => Object.values(i.stats).reduce((x, y) => x + y!, 0); if (mine && isSetPiece(mine)) expect(sum(item)).toBeLessThan(sum(mine)); }
+        if (st.set && hasSet(cls, st.set)) { const mine = epicItem(cls, a.kind, 0, st.set), sum = (i: Item) => Object.values(i.stats).reduce((x, y) => x + y!, 0); if (mine && isSetPiece(mine)) expect(sum(item)).toBeLessThan(sum(mine)); }
       }
     }
   });

@@ -11,7 +11,7 @@ import { EXALTED, REP_IDS, REP_MAX, pointsWith, repOf, standingWith, inWords, ty
 import type { Recent } from '../engine/types';
 import { REPUTATION, RIVAL, BAG, BOSSES, ENEMY_NAMES, VARIANTS, ZONE_LEVEL, type EnemyType } from '../engine/tuning';
 import { ZONES, type ZoneKind } from '../engine/world';
-import { ROAD, stepOf } from '../engine/rifts';
+import { ROAD, stepOf, stepTier } from '../engine/rifts';
 import { MAPS, WORLD_AT, hasQuests, isRift, mapOf } from '../engine/maps';
 import { FAR, type FarZone } from '../engine/maps/continents';
 import { BIOME_LABEL } from '../engine/names';
@@ -19,7 +19,7 @@ import { ZONE_RARES, rareType } from '../engine/rares';
 import { MAX_LEVEL } from '../engine/talents';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from '../engine/companions';
 import { KIND_ORDER, MOUNT_IDS, isClassMount, mountDef, type MountId } from '../engine/mounts';
-import { ARMOUR_SLOTS, CLASSES, CLASS_NAMES, SETS, SLOT_NAMES, TIER_NAMES, setTier, type ClassId, type GearSlot, type Item, type SetTier } from '../engine/loot';
+import { ARMOUR_SLOTS, CLASSES, CLASS_NAMES, SLOT_NAMES, TIER_NAMES, hasSet, setTier, tiersOf, type ClassId, type GearSlot, type Item, type SetTier } from '../engine/loot';
 import type { Stats } from './stats';
 
 /** What an achievement's progress is read from: the character's stats and the account's, its level and what it has. */
@@ -153,7 +153,9 @@ export const ZONE_QUESTS = 25;
 const THOUSANDS: Record<string, string> = { beasts: 'Apex Predator', undead: 'Grave Matters', demons: 'The Legion Falls', dragonkin: 'Wyrmbane', elementals: 'Force of Nature', goblinoids: 'No Deal', outlaws: 'Law and Order',
   sea: 'Low Tide', trolls: 'Voodoo Undone', spiders: 'Arachnophobe', monsters: 'Bigger They Are', gnolls: 'Leader of the Pack' };
 
-function build(): Achievement[] {
+/** Every achievement as a class has them: its own sets' only, and the harder dungeons called by their tier only if it has a set of it. */
+function build(cls: ClassId): Achievement[] {
+  const tiers = tiersOf(cls);
   const a: Achievement[] = [];
   const add = (cat: CategoryId, id: string, name: string, line: string, goal: number, have: (p: Progress) => number, points?: number, shared?: true) => a.push({ id, cat, name, line, goal, have, ...(points ? { points } : {}), ...(shared ? { shared } : {}) });
   /** One for all of a list of things. */
@@ -220,7 +222,7 @@ function build(): Achievement[] {
   counts('rifts', 'dungeons', [[1, 'Gather Your Party'], [10, 'Dungeon Delver'], [50, 'Dungeon Crawler'], [200, 'Set in Stone', 25], [500, 'Part of the Furniture', 50]], n => n === 1 ? 'Complete a dungeon' : `Complete ${n} dungeons and raids`, p => p.stats.dungeons ?? 0);
   const passed = (p: Progress) => ROAD.filter(st => st.id in (p.stats.riftZones ?? {})).length;
   for (const n of [10, 20, 30, 40, 50, 60, 70, 80]) if (n < ROAD.length) add('rifts', `road${n}`, `${n} Down the Road`, `Complete ${n} different dungeons and raids at the Meeting Stone`, n, passed, n < 30 ? 10 : n < 60 ? 25 : 50);
-  every('rifts', 'road-all', 'The End of the Road', 'Complete every dungeon and raid at the Meeting Stone, Tier 0.5 and all', ROAD.map(st => st.id), id => label(stepOf(id)!.zone) + (id.endsWith('+') ? ` (Tier ${TIER_NAMES[stepOf(id)!.set!]})` : ''), (p, id) => id in (p.stats.riftZones ?? {}), 100);
+  every('rifts', 'road-all', 'The End of the Road', `Complete every dungeon and raid at the Meeting Stone, ${hasSet(cls, 1) ? 'Tier 0.5' : 'the harder ones'} and all`, ROAD.map(st => st.id), id => label(stepOf(id)!.zone) + (id.endsWith('+') ? ` (${stepTier(stepOf(id)!, cls)})` : ''), (p, id) => id in (p.stats.riftZones ?? {}), 100);
   const unscathed = (p: Progress, z: ZoneKind) => z in (p.stats.cleanZones ?? {});
   for (const r of REGIONS) if (r.zones.some(isRift)) every('rifts', `cleanrifts-in-${r.id}`, `Unscathed in ${r.of}`, `Complete every ${r.each} without falling`, r.zones.filter(isRift), label, unscathed, 50);
   every('rifts', 'cleanrifts-all', 'Dungeon Master', 'Complete every dungeon and raid without falling', IN_ORDER.filter(isRift), label, unscathed, 100);
@@ -273,8 +275,8 @@ function build(): Achievement[] {
 
   // Collections: class sets (the character's own: another class's are other sets), then companions and mounts, shared.
   const setDone = (p: Progress, t: number) => ARMOUR_SLOTS.every(sl => p.looks?.includes(`${sl}:t${t}`));
-  SETS.forEach((_, t) => every('collections', `set${t}`, `Tier ${TIER_NAMES[t]}`, `Find all eight pieces of your class\u2019s Tier ${TIER_NAMES[t]} set`, ARMOUR_SLOTS, sl => SLOT_NAMES[sl], (p, sl) => !!p.looks?.includes(`${sl}:t${t}`), t < 1 ? 10 : t < 6 ? 25 : 50));
-  every('collections', 'sets-all', 'Best Dressed', 'Find every piece of every one of your class\u2019s sets', SETS.map((_, t) => t), t => `Tier ${TIER_NAMES[t]}`, setDone, 100);
+  tiers.forEach(t => every('collections', `set${t}`, `Tier ${TIER_NAMES[t]}`, `Find all eight pieces of your class\u2019s Tier ${TIER_NAMES[t]} set`, ARMOUR_SLOTS, sl => SLOT_NAMES[sl], (p, sl) => !!p.looks?.includes(`${sl}:t${t}`), t < 1 ? 10 : t < 6 ? 25 : 50));
+  every('collections', 'sets-all', 'Best Dressed', 'Find every piece of every one of your class\u2019s sets', tiers, t => `Tier ${TIER_NAMES[t]}`, setDone, 100);
   counts('collections', 'pets', [[1, 'Loyal Friend'], [5, 'Little Pack'], [15, 'Menagerie', 25], [30, 'Pied Piper', 50]], n => n === 1 ? 'Find a companion' : `Find ${n} companions`, p => p.pets?.length ?? 0, true);
   every('collections', 'pets-all', 'One of Everything', 'Find every companion', COMPANION_IDS, id => COMPANIONS[id].name, (p, id) => !!p.pets?.includes(id), 100, true);
   // (Mounts bought are each character's own, those found every character's.)
@@ -288,18 +290,25 @@ function build(): Achievement[] {
   return a;
 }
 const KIND_NAMES: Partial<Record<string, string>> = { horse: 'Horse', ram: 'Ram', sabre: 'Sabre', strider: 'Mechanostrider', wolf: 'Wolf', raptor: 'Raptor' };
-export const ACHIEVEMENTS = build();
+/** Every one there is (the Warrior's: he has every tier's set), and a class's own. */
+export const ACHIEVEMENTS = build('knight');
+const lists = new Map<ClassId, Achievement[]>();
+export function achievementsOf(cls: ClassId = 'knight'): Achievement[] {
+  if (tiersOf(cls).length === tiersOf('knight').length) return ACHIEVEMENTS;
+  if (!lists.has(cls)) lists.set(cls, build(cls));
+  return lists.get(cls)!;
+}
 
 /** How far along an achievement is (capped at its goal). */
 export const progressOf = (a: Achievement, p: Progress) => Math.min(a.goal, Math.max(0, a.have(p)));
 /** Those whose goal is reached but aren't marked earned yet. */
-export const newlyEarned = (p: Progress) => ACHIEVEMENTS.filter(a => !(a.shared ? p.account ?? p.stats : p.stats).earned[a.id] && a.have(p) >= a.goal);
+export const newlyEarned = (p: Progress) => achievementsOf(p.cls).filter(a => !(a.shared ? p.account ?? p.stats : p.stats).earned[a.id] && a.have(p) >= a.goal);
 /** Earned and in all, for one category (or every one). */
-export function tally(earned: Record<string, number>, cat?: CategoryId) {
-  const of = ACHIEVEMENTS.filter(a => !cat || a.cat === cat);
+export function tally(earned: Record<string, number>, cat?: CategoryId, cls?: ClassId) {
+  const of = achievementsOf(cls).filter(a => !cat || a.cat === cat);
   return { earned: of.filter(a => earned[a.id]).length, total: of.length };
 }
 /** What an achievement is worth, and what those earned come to. */
 export const worth = (a: Achievement) => a.points ?? 10;
 export const pointsOf = (earned: Record<string, number>) => ACHIEVEMENTS.reduce((n, a) => n + (earned[a.id] ? worth(a) : 0), 0);
-export const ACHIEVEMENT_POINTS = ACHIEVEMENTS.reduce((n, a) => n + worth(a), 0);
+export const pointsIn = (cls: ClassId) => achievementsOf(cls).reduce((n, a) => n + worth(a), 0);

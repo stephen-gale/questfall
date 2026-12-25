@@ -7,7 +7,7 @@ import type { SetBonus } from './sets';
 import { ABILITIES, type AbilityId } from './tuning';
 
 export type FarSet = readonly [name: string, as: string, head: string, shoulders: string, chest: string, wrists: string, hands: string, waist: string, legs: string, feet: string];
-export const FAR_SETS: readonly Record<ClassId, FarSet>[] = [
+export const FAR_SETS: readonly Record<ClassId, FarSet | null>[] = [
   { // Tier 4
     knight: ['Warbringer Battlegear', 'Warbringer *', 'Battle-Helm', 'Shoulderplates', 'Breastplate', 'Bracers', 'Gauntlets', 'Belt', 'Greaves', 'Sabatons'],
     paladin: ['Justicar Battlegear', 'Justicar *', 'Crown', 'Shoulderplates', 'Breastplate', 'Vambraces', 'Gauntlets', 'Girdle', 'Greaves', 'Boots'],
@@ -18,7 +18,7 @@ export const FAR_SETS: readonly Record<ClassId, FarSet>[] = [
     priest: ['Incarnate Regalia', '* of the Incarnate', 'Soul-Collar', 'Soul-Mantle', 'Shroud', 'Cuffs', 'Gloves', 'Cord', 'Leggings', 'Treads'],
     warlock: ['Voidheart Raiment', 'Voidheart *', 'Crown', 'Mantle', 'Robe', 'Bracers', 'Gloves', 'Cord', 'Leggings', 'Boots'],
     shaman: ['Cyclone Regalia', 'Cyclone *', 'Faceguard', 'Shoulderguards', 'Chestguard', 'Bracers', 'Handguards', 'Girdle', 'Legguards', 'Treads'],
-    dreadknight: ['Ogreskull Boneplate Battlegear', 'Ogreskull Boneplate *', 'Greathelm', 'Pauldrons', 'Breastplate', 'Bracers', 'Gauntlets', 'Girdle', 'Greaves', 'Sabatons'],
+    dreadknight: null,
   },
   { // Tier 5
     knight: ['Destroyer Battlegear', 'Destroyer *', 'Battle-Helm', 'Shoulderblades', 'Breastplate', 'Bracers', 'Gauntlets', 'Belt', 'Greaves', 'Sabatons'],
@@ -30,7 +30,7 @@ export const FAR_SETS: readonly Record<ClassId, FarSet>[] = [
     priest: ['Avatar Regalia', '* of the Avatar', 'Hood', 'Wings', 'Shroud', 'Cuffs', 'Handguards', 'Cord', 'Leggings', 'Treads'],
     warlock: ['Corruptor Raiment', '* of the Corruptor', 'Hood', 'Mantle', 'Robe', 'Bracers', 'Gloves', 'Cord', 'Leggings', 'Boots'],
     shaman: ['Cataclysm Regalia', 'Cataclysm *', 'Headpiece', 'Shoulderpads', 'Chestpiece', 'Bracers', 'Handgrips', 'Girdle', 'Leggings', 'Treads'],
-    dreadknight: ['Battleplate of the All-Consuming Maw', '* of the All-Consuming Maw', 'Helmet', 'Pauldrons', 'Breastplate', 'Bracers', 'Gauntlets', 'Girdle', 'Greaves', 'Sabatons'],
+    dreadknight: null,
   },
   { // Tier 6
     knight: ['Onslaught Battlegear', 'Onslaught *', 'Battle-Helm', 'Shoulderblades', 'Breastplate', 'Bracers', 'Gauntlets', 'Belt', 'Greaves', 'Treads'],
@@ -42,7 +42,7 @@ export const FAR_SETS: readonly Record<ClassId, FarSet>[] = [
     priest: ['Absolution Regalia', '* of Absolution', 'Hood', 'Shoulderpads', 'Shroud', 'Bracers', 'Handguards', 'Cord', 'Leggings', 'Treads'],
     warlock: ['Malefic Raiment', '* of the Malefic', 'Hood', 'Mantle', 'Robe', 'Bracers', 'Gloves', 'Belt', 'Leggings', 'Boots'],
     shaman: ['Skyshatter Regalia', 'Skyshatter *', 'Headguard', 'Mantle', 'Breastplate', 'Bands', 'Gauntlets', 'Cord', 'Legguards', 'Treads'],
-    dreadknight: ['Demongaze Armour', 'Demongaze *', 'Helm', 'Pauldrons', 'Chestplate', 'Bracers', 'Gauntlets', 'Girdle', 'Legplates', 'Sabatons'],
+    dreadknight: null,
   },
   { // Tier 7 (WoW's 25-man names: the sets are Tier 3's again)
     knight: ['Valorous Dreadnaught Battlegear', 'Valorous Dreadnaught *', 'Helmet', 'Shoulderplates', 'Battleplate', 'Bracers', 'Gauntlets', 'Belt', 'Legplates', 'Sabatons'],
@@ -127,7 +127,7 @@ const ROWS: Record<ClassId, readonly string[]> = {
   paladin: ['judgement T, exorcism N, divinestorm N', 'crusaderstrike H, avengersshield P, consecration H', 'judgement G, exorcism H, avengingwrath P', 'crusaderstrike T, sealcommand H, divinestorm G', 'judgement P, avengersshield T, consecration T', 'crusaderstrike P, exorcism P, avengingwrath H', 'judgement TG, avengersshield PG, divinestorm PT'],
   shaman: ['lightningbolt H, flameshock H, thunderstorm N', 'flameshock T, lavaburst H, earthquake H', 'lightningbolt G, magmatotem T, thunderstorm H', 'flameshock P, lavaburst T, thunderstorm G', 'lightningbolt P, magmatotem PH, earthquake PT', 'flameshock SH, magmatotem H, lavaburst PG', 'lightningbolt TG, thunderstorm PT, earthquake PH'],
   druid: ['claw T, mangle P, thrash H', 'rake N, swipe G, wildcharge P', 'claw G, mangle G, berserk H', 'rake H, thrash T, wildcharge T', 'claw P, swipe N, berserk T', 'rake SH, mangle T, thrash PT', 'claw TG, swipe PT, berserk PT'],
-  dreadknight: ['rimestrike T, gravehunger N, hoarblast H', 'blightstrike N, marrowcleave G, runebreaker P', 'rimestrike G, runebreaker N, barrowlegion H', 'blightstrike H, plaguebolt T, hoarblast P', 'rimestrike P, gravehunger PT, barrowlegion T', 'blightstrike SH, runebreaker T, hoarblast PT', 'rimestrike TG, plaguebolt PT, barrowlegion PT'],
+  dreadknight: ['', '', '', 'blightstrike H, plaguebolt T, hoarblast P', 'rimestrike P, gravehunger PT, barrowlegion T', 'blightstrike SH, runebreaker T, hoarblast PT', 'rimestrike TG, plaguebolt PT, barrowlegion PT'], // (none before Tier 7)
 };
 const round = (n: number) => Math.round(n * 100) / 100;
 /** One bonus from its row: `k` how many tiers past 4 it is, each a little stronger. */
@@ -144,4 +144,4 @@ function bonus(row: string, at: number, k: number): SetBonus {
   if (has('H')) b.heal = round(worth > 1.8 ? 0.2 : worth > 1.25 ? 0.1 : 0.06);
   return b;
 }
-export const FAR_BONUSES: readonly Record<ClassId, readonly SetBonus[]>[] = FAR_SETS.map((_, k) => Object.fromEntries((Object.keys(ROWS) as ClassId[]).map(c => [c, ROWS[c][k].split(', ').map((r, i) => bonus(r, 2 + 2 * i, k))])) as unknown as Record<ClassId, SetBonus[]>);
+export const FAR_BONUSES: readonly Record<ClassId, readonly SetBonus[]>[] = FAR_SETS.map((_, k) => Object.fromEntries((Object.keys(ROWS) as ClassId[]).map(c => [c, ROWS[c][k].split(', ').filter(Boolean).map((r, i) => bonus(r, 2 + 2 * i, k))])) as unknown as Record<ClassId, SetBonus[]>);
