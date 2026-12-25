@@ -845,6 +845,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   soft grey fog; quest objectives, givers, the flight master and loot show on it all the same, and the mini map
   is never fogged (as WoW's). Every place of a zone found: "[zone] explored" (and its achievement, "Explore [zone]").
   Not in the city.
+- No one blow takes more than **70%** of all your health (`PLAYER.most`).
 - Health comes back at **8 per second**, or **4% of it all** a second if that's more (`PLAYER.regenShare`), after **5 s** without being hurt.
 - Stats are kept behind the scenes (time played, enemies defeated and a count of each enemy type, greens found)
   for the achievements; there's no Stats screen.
@@ -2325,7 +2326,7 @@ The Shaman's **mail** (80% of plate's armour), after WoW's mail:
 
 **Attributes by class:** each class's main attribute gives **1% damage** a point (the Warrior's Strength, the Hunter's
 Agility, the Mage's Intellect) and grows by 3 a level; the other grows by 1 and does far less (a Warrior's Agility: 0.2% crit and 0.1% dodge;
-a Hunter's Strength: 0.2% damage). A Hunter's Agility also gives 0.15% crit and 0.08% dodge. Stamina (2 health) and
+a Hunter's Strength: 0.2% damage). A Hunter's Agility also gives 0.15% crit and 0.08% dodge. A Warrior's, Paladin's or Dread Knight's Strength gives 0.07% crit and 0.05% parry (crit since 2026-12-25: without it their damage fell from 40% of a Mage's in Molten Core to 20% in Icecrowne, as crit past 100% makes crits bigger; now about half throughout, for their plate). Stamina (2 health) and
 Spirit (regen) are the same for both.
 
 **Item tiers** (Steve 2026-12-23):

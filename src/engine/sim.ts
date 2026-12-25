@@ -2656,10 +2656,10 @@ function interrupt(s: State, e: Enemy, by: AbilityId, ev: GameEvent[]) {
   ev.push({ type: 'interrupted', id: e.id, by: ownMove(s.cls, by) });
 }
 
-/** What of a blow lands: the Rogue rolls with the worst of them (IDENTITY.close.roll). */
+/** What of a blow lands: the Rogue rolls with the worst of them (IDENTITY.close.roll), and none takes more than PLAYER.most of anyone's health. */
 function borne(s: State, dmg: number) {
   const over = s.cls === 'rogue' && s.level >= IDENTITY.close.level ? Math.max(0, dmg - s.player.maxHp * IDENTITY.close.roll) : 0;
-  return Math.round(dmg - over * (1 - IDENTITY.close.past));
+  return Math.round(Math.min(s.player.maxHp * PLAYER.most, dmg - over * (1 - IDENTITY.close.past)));
 }
 /** The Priest's Power Word: Shield takes what it can of a blow first (what's left goes on her health). */
 function absorb(s: State, dmg: number, ev: GameEvent[]) {

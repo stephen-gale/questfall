@@ -177,6 +177,7 @@ export const PLAYER = {
   blockSpeed: 0.4, // fraction of speed while blocking
   hurtInvuln: 0.35,
   regenAfter: 5, // seconds without being hurt before health comes back
+  most: 0.7, // no one blow takes more than this share of all your health (a raid boss's charge killed a Mage in his own set outright)
   regen: 8, // health per second
   regenShare: 0.04, // or this share of it all, if that's more (a raid's set holds ten times a level 60's health, so 8 a second was over four minutes)
 };

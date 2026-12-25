@@ -130,16 +130,16 @@ export const STAT_NAMES: Record<Stat, string> = { str: 'Strength', sta: 'Stamina
  *  Archer's Strength or a Mage's Agility a fifth of the damage). Stamina and Spirit are the same for all. Intellect is
  *  only on the Mage's gear (cloth, staves, wands, orbs), and Strength never is. */
 export const CLASS_STAT_FX: Record<ClassId, Record<Stat, Effects>> = {
-  knight: { str: { damage: 0.01, parry: 0.0005 }, sta: { hp: 2 }, agi: { crit: 0.002, dodge: 0.001 }, spi: { regen: 0.03 }, int: {} },
+  knight: { str: { damage: 0.01, crit: 0.0007, parry: 0.0005 }, sta: { hp: 2 }, agi: { crit: 0.002, dodge: 0.001 }, spi: { regen: 0.03 }, int: {} },
   archer: { str: { damage: 0.002 }, sta: { hp: 2 }, agi: { damage: 0.01, crit: 0.0015, dodge: 0.0008 }, spi: { regen: 0.03 }, int: {} },
   mage: { str: {}, sta: { hp: 2 }, agi: { damage: 0.002 }, spi: { regen: 0.03 }, int: { damage: 0.01, crit: 0.0015, dodge: 0.0008 } },
   rogue: { str: { damage: 0.002 }, sta: { hp: 2 }, agi: { damage: 0.01, crit: 0.0015, dodge: 0.0008 }, spi: { regen: 0.03 }, int: {} },
   priest: { str: {}, sta: { hp: 2 }, agi: { damage: 0.002 }, spi: { regen: 0.03 }, int: { damage: 0.01, crit: 0.0015, dodge: 0.0008 } },
   warlock: { str: {}, sta: { hp: 2 }, agi: { damage: 0.002 }, spi: { regen: 0.03 }, int: { damage: 0.01, crit: 0.0015, dodge: 0.0008 } },
-  paladin: { str: { damage: 0.01, parry: 0.0005 }, sta: { hp: 2 }, agi: { crit: 0.002, dodge: 0.001 }, spi: { regen: 0.03 }, int: {} },
+  paladin: { str: { damage: 0.01, crit: 0.0007, parry: 0.0005 }, sta: { hp: 2 }, agi: { crit: 0.002, dodge: 0.001 }, spi: { regen: 0.03 }, int: {} },
   shaman: { str: {}, sta: { hp: 2 }, agi: { damage: 0.002 }, spi: { regen: 0.03 }, int: { damage: 0.01, crit: 0.0015, dodge: 0.0008 } },
   druid: { str: { damage: 0.002 }, sta: { hp: 2 }, agi: { damage: 0.01, crit: 0.0015, dodge: 0.0008 }, spi: { regen: 0.03 }, int: {} },
-  dreadknight: { str: { damage: 0.01, parry: 0.0005 }, sta: { hp: 2 }, agi: { crit: 0.002, dodge: 0.001 }, spi: { regen: 0.03 }, int: {} },
+  dreadknight: { str: { damage: 0.01, crit: 0.0007, parry: 0.0005 }, sta: { hp: 2 }, agi: { crit: 0.002, dodge: 0.001 }, spi: { regen: 0.03 }, int: {} },
 };
 /** The Knight's (kept as the default). */
 export const STAT_FX = CLASS_STAT_FX.knight;
