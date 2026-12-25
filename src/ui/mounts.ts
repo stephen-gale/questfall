@@ -37,7 +37,7 @@ export const MOUNT_LOOK: Record<MountId, MountLook> = {
   battlestrider: L('mount_strider_black', 0x2c2c30, 0xe0d4b8, { leather: 0x3c4450, metal: 0x4c4c50, gem: 0xffc83a }),
   warwolf: L('mount_wolf_black', 0x8a2420, STEEL, { leather: 0x7a2c20, metal: 0xa8a8a4, fleece: 0x4c4440 }), frostwolf: L('mount_wolf_silver', 0x2c5a94, STEEL, { leather: 0x3c4c6c, metal: 0x7c94b0, fleece: 0xe8eef4 }),
   warhorse: L('mount_charger', 0x2c4468, 0x7c90a8, { leather: DUN, metal: 0x8c98a4, fleece: 0xb8a488 }), charger: L('mount_charger', 0x24487c, 0xe8b848, { leather: DUN, metal: 0xe0a83a, gem: 0xffe88a }),
-  felsteed: L('mount_fel', 0x3c1a14, 0x5c2a1c, { gem: 0xff8a1a }), dreadsteed: L('mount_fel_dread', 0xc4380c, 0xe89a2c, { leather: 0x3c1c20, metal: 0x4c2434, gem: 0xff7a14 }),
+  felsteed: L('mount_fel', 0, 0), dreadsteed: L('mount_fel_dread', 0, 0), // (no tack: painted whole, scripts/blender/felsteed.py)
   deathcharger: L('mount_bones', 0x2c2848, 0x9c98b0, { leather: 0x2c2834, metal: 0x6c6c88, gem: 0x7a9aff, fleece: 0xc4c4c8 }), redwarhorse: L('mount_bones', 0x642c28, 0xb09c78, { leather: 0x4c2c24, metal: 0x687868, gem: 0xff7ac8, fleece: 0xe0dce4 }),
   warkodo: L('mount_kodo', 0x9c2c1c, 0xe0784c, { leather: 0x7c8890, metal: 0xa4482c, gem: 0xff5a3a, fleece: 0xe8e4dc }),
   bluetank: L('mount_tank', 0x1c5ce0, 0x3ca4e8, { leather: 0x2c2838, gem: 0xb4ff4a, fleece: 0x4c80a0 }), redtank: L('mount_tank', 0xd0181c, 0xe88a3c, { leather: 0x34282c, gem: 0xffc82a, fleece: 0xe4c4a4 }), yellowtank: L('mount_tank', 0xe8a41c, 0xf4cc5c, { leather: 0x34302c, gem: 0x3ae8ff, fleece: 0x4c5470 }),
@@ -55,7 +55,7 @@ export const KINDS: Record<MountKind, Kind> = {
   raptor: { at: [0, 1.194, 0.288], high: 1.55, run: 'Run', pace: 1.1, astride: 1.15, foot: 'paw', shadow: 1.4 },
   strider: { at: [0, 1.791, -0.058], high: 1.6, run: 'Run', pace: 1.1, astride: 1.15, foot: 'cog', shadow: 1.3 },
   charger: { at: [0, 3.45, 0.223], high: 1.55, run: 'Gallop', pace: 1, astride: 1.15, foot: 'hoof', shadow: 1.5 },
-  fel: { at: [0, 3.45, 0.223], high: 1.5, run: 'Gallop', pace: 1, astride: 1.15, foot: 'hoof', shadow: 1.5 },
+  fel: { at: [0, 3.367, -0.223], high: 1.5, run: 'Gallop', pace: 1, astride: 1.15, foot: 'hoof', shadow: 1.5 },
   bones: { at: [0, 3.275, 0.216], high: 1.5, run: 'Gallop', pace: 1, astride: 1.15, foot: 'hoof', shadow: 1.5 },
   kodo: { at: [0, 4.51, 0.398], high: 1.85, run: 'Gallop', pace: 0.9, astride: 1.25, foot: 'hoof', shadow: 2 },
   tank: { at: [0, 1.4, 0.06], high: 1.35, idle: 'Silithid_Idle', run: 'Silithid_Walk', pace: 1.6, astride: 1.15, foot: 'paw', shadow: 1.8 },
@@ -80,8 +80,58 @@ function tackTexture(t: Tack): THREE.CanvasTexture {
 }
 const strips = new Map<MountId, THREE.CanvasTexture>();
 
+/** The flames on the warlocks', as WoW's burn: where each rises from (the bone it goes with, the place on the model in its own
+ *  measure), how far up it licks, and how many tongues. */
+type Fire = readonly [bone: string, at: readonly [number, number, number], rise: number, n: number];
+const HOOVES: Fire[] = (['L', 'R'] as const).flatMap((n, i): Fire[] => [[`FF.${n}`, [i ? -0.42 : 0.42, 0.22, 1.42], 0.9, 8], [`FFB.${n}`, [i ? -0.42 : 0.42, 0.22, -1.7], 0.9, 8]]);
+const FIRES: Partial<Record<MountId, Fire[]>> = {
+  felsteed: HOOVES,
+  dreadsteed: [...HOOVES, ['Head', [0, 4.5, 2.35], 0.9, 4], ['Neck3', [0, 4.4, 2.1], 0.95, 5], ['Neck2', [0, 4.1, 1.8], 0.95, 5], ['Neck1', [0, 3.8, 1.45], 0.85, 5], ['Torso3', [0, 3.5, 1.1], 0.6, 3]],
+};
+interface Tongue { bone: THREE.Object3D; at: THREE.Vector3; rise: number; off: number; pace: number; x: number; z: number }
+interface Blaze { points: THREE.Points; tongues: Tongue[]; scale: number }
+/** How wide a tongue is (m). */
+const FLAME = 0.42;
+let flameLook: THREE.PointsMaterial | null = null;
+function flameMaterial() {
+  if (flameLook) return flameLook;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d')!, r = g.createRadialGradient(32, 36, 0, 32, 36, 28);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.35, 'rgba(255,255,255,0.55)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  return flameLook = new THREE.PointsMaterial({ map: new THREE.CanvasTexture(c), size: FLAME, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+}
+function light(id: MountId, fig: Figure, scale: number): Blaze | undefined {
+  const fires = FIRES[id]; if (!fires) return;
+  const tongues = fires.flatMap(([name, at, rise, n]) => {
+    const bone = boneOf(fig, name) ?? fig.body.getObjectByName(name.replace('.', '')); if (!bone) return [];
+    const local = bone.worldToLocal(fig.body.localToWorld(new THREE.Vector3(...at)));
+    return Array.from({ length: n }, (_, i): Tongue => ({ bone, at: local, rise: rise * scale, off: (i + (at[0] * 7.3 + at[2] * 3.1) % 1) / n, pace: 1.1 + 0.25 * ((i * 0.618) % 1), x: Math.sin(i * 2.4 + at[2]) * 0.12 * scale, z: Math.cos(i * 2.4 + at[2]) * 0.12 * scale }));
+  });
+  const g = new THREE.BufferGeometry(), n = tongues.length;
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 4), 4));
+  const points = new THREE.Points(g, flameMaterial()); points.frustumCulled = false; points.renderOrder = 2; points.onBeforeRender = (_r, _s, camera) => { flameMaterial().size = FLAME * camera.projectionMatrix.elements[5]; }; fig.root.add(points);
+  return { points, tongues, scale };
+}
+const flameAt = new THREE.Vector3();
+/** The flames this frame, once its bones have moved: each tongue rises, streams back as it runs, and burns down from yellow to red. */
+export function blaze(s: Steed, now = performance.now() / 1000) {
+  const b = s.blaze; if (!b) return;
+  const p = b.points.geometry.getAttribute('position') as THREE.BufferAttribute, c = b.points.geometry.getAttribute('color') as THREE.BufferAttribute;
+  s.fig.root.updateWorldMatrix(true, false);
+  let bone: THREE.Object3D | null = null;
+  b.tongues.forEach((f, i) => {
+    if (f.bone !== bone) (bone = f.bone).updateWorldMatrix(true, false);
+    const t = (now * f.pace + f.off) % 1, heat = Math.min(1, t * 6) * (1 - t);
+    s.fig.root.worldToLocal(f.bone.localToWorld(flameAt.copy(f.at)));
+    p.setXYZ(i, flameAt.x + f.x * (1 - t * 0.5) + Math.sin(now * 5 + i * 1.7) * 0.03 * t, flameAt.y + f.rise * t, flameAt.z + f.z * (1 - t * 0.5) - s.speed * 0.035 * t);
+    c.setXYZW(i, 1, 0.52 - 0.34 * t, 0.12 * (1 - t), heat);
+  });
+  p.needsUpdate = c.needsUpdate = true;
+}
+
 /** A mount's figure, in its own tack and at its own size; `seat`: the bone the saddle rides on, and where on it. */
-export interface Steed { id: MountId; kind: Kind; fig: Figure; seat: { bone: THREE.Object3D; at: THREE.Vector3 } }
+export interface Steed { id: MountId; kind: Kind; fig: Figure; seat: { bone: THREE.Object3D; at: THREE.Vector3 }; speed: number; blaze?: Blaze }
 export const mountReady = (id: MountId) => ready(MOUNT_LOOK[id].model);
 export const requestMount = (id: MountId) => request([MOUNT_LOOK[id].model]);
 export function makeMount(id: MountId): Steed {
@@ -95,7 +145,9 @@ export function makeMount(id: MountId): Steed {
     if (set) o.visible = set === 'both' || (set === 'epic') === (!!def.swift && !look.plain);
     const m = o as THREE.SkinnedMesh; if (!m.isMesh) return;
     if (!coat && m.isSkinnedMesh && (m.name === 'coat' || m.parent?.name === 'coat')) coat = m;
-    for (const x of (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[]) if (x.name.startsWith('mount_tack')) {
+    const list = (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[];
+    for (const x of list) if (x.name === 'mount_fel_glow') { x.transparent = true; m.renderOrder = 1; } // (what burns drawn after your shadow on the ground, not dimmed by it)
+    for (const x of list) if (x.name.startsWith('mount_tack')) {
       x.map = map!; x.emissiveMap = null; x.needsUpdate = true;
       if (x.name.endsWith('_glow')) { x.emissive = new THREE.Color(look.tack.gem ?? 0x5ab0ff); x.emissiveIntensity = 0.45; }
     }
@@ -115,11 +167,13 @@ export function makeMount(id: MountId): Steed {
       bone = c.skeleton.bones[ix.getComponent(i, top)];
     }
   }
+  const seat = { bone, at: bone.worldToLocal(at) }, fire = light(id, fig, k);
   loop(fig, kind.idle ?? 'Idle', 0);
-  return { id, kind, fig, seat: { bone, at: bone.worldToLocal(at) } };
+  return { id, kind, fig, seat, speed: 0, blaze: fire };
 }
 /** Its legs: running at this speed (m/s), or stood. */
 export function strideMount(s: Steed, speed: number) {
+  s.speed = speed;
   if (speed > 0.6) loop(s.fig, s.kind.run, 0.15, Math.max(0.7, speed / 9) * s.kind.pace); else loop(s.fig, s.kind.idle ?? 'Idle', 0.2);
 }
 
@@ -145,6 +199,7 @@ function unheld(b: THREE.Object3D) {
 /** Sit the rider in the saddle, both their clips having moved them this frame: hips to the saddle as it rises and falls, a
  *  leg down either side. The mount and the rider's body share a parent, `root`. */
 export function sit(s: Steed, rider: Figure, root: THREE.Object3D) {
+  blaze(s);
   const hips = boneOf(rider, 'hips'); if (!hips) return;
   root.updateWorldMatrix(true, false); s.seat.bone.updateWorldMatrix(true, false); hips.updateWorldMatrix(true, false);
   root.worldToLocal(s.seat.bone.localToWorld(seatAt.copy(s.seat.at))); root.worldToLocal(hipsAt.setFromMatrixPosition(hips.matrixWorld));

@@ -159,9 +159,7 @@ COATS = {'horse': {
     'black': dict(back=rgb(22, 22, 30), coat=rgb(46, 46, 58), belly=rgb(66, 66, 80), sock=rgb(238, 238, 240), hair=(rgb(10, 10, 16), rgb(52, 54, 72)), muzzle=rgb(34, 32, 40), blaze=0.8),
     'palomino': dict(back=rgb(196, 130, 58), coat=rgb(230, 172, 92), belly=rgb(248, 214, 154), sock=rgb(252, 246, 232), hair=(rgb(214, 194, 160), rgb(255, 250, 236)), muzzle=rgb(150, 104, 84), blaze=0.9),
     'white': dict(back=rgb(198, 202, 212), coat=rgb(232, 234, 238), belly=rgb(248, 248, 250), sock=rgb(250, 250, 250), hair=(rgb(16, 16, 22), rgb(66, 68, 82)), muzzle=rgb(58, 54, 62), blaze=0.0, points=rgb(58, 56, 66)),
-    'pinto': dict(back=rgb(116, 58, 30), coat=rgb(164, 88, 46), belly=rgb(196, 124, 78), sock=rgb(248, 242, 232), hair=(rgb(34, 22, 20), rgb(92, 62, 52)), muzzle=rgb(150, 110, 100), blaze=1.0, patch=rgb(248, 242, 232)),
-    'fel': dict(back=rgb(26, 16, 16), coat=rgb(50, 32, 28), belly=rgb(74, 48, 40), sock=rgb(34, 20, 18), hair=(rgb(8, 6, 8), rgb(46, 34, 34)), muzzle=rgb(28, 18, 18), blaze=0.0, hoof=rgb(255, 190, 90)),
-    'dread': dict(back=rgb(38, 16, 28), coat=rgb(70, 28, 42), belly=rgb(96, 40, 50), sock=rgb(44, 16, 22), hair=(rgb(14, 6, 10), rgb(60, 22, 26)), muzzle=rgb(34, 16, 26), blaze=0.0, hoof=rgb(255, 190, 90), scales=True)},
+    'pinto': dict(back=rgb(116, 58, 30), coat=rgb(164, 88, 46), belly=rgb(196, 124, 78), sock=rgb(248, 242, 232), hair=(rgb(34, 22, 20), rgb(92, 62, 52)), muzzle=rgb(150, 110, 100), blaze=1.0, patch=rgb(248, 242, 232))},
   'ram': {
     'white': dict(back=rgb(222, 218, 210), coat=rgb(238, 234, 226), belly=rgb(214, 204, 192), sock=rgb(250, 248, 242), hair=(rgb(182, 172, 160), rgb(255, 253, 248)), muzzle=rgb(190, 160, 150), face=rgb(236, 228, 216), horn=(rgb(74, 60, 84), rgb(176, 158, 184)), blaze=0),
     'grey': dict(back=rgb(92, 98, 110), coat=rgb(128, 136, 148), belly=rgb(108, 114, 126), sock=rgb(222, 226, 230), hair=(rgb(78, 84, 96), rgb(214, 220, 228)), muzzle=rgb(84, 78, 84), face=rgb(88, 92, 104), horn=(rgb(96, 84, 74), rgb(220, 206, 180)), blaze=0),
@@ -172,7 +170,6 @@ COATS = {'horse': {
     'storm': dict(back=rgb(222, 222, 226), coat=rgb(236, 238, 242), belly=rgb(206, 210, 218), sock=rgb(248, 250, 252), hair=(rgb(176, 184, 200), rgb(252, 254, 255)), muzzle=rgb(160, 140, 140), face=rgb(226, 226, 230), horn=(rgb(40, 34, 32), rgb(128, 114, 104)), blaze=0)}}[FORM]
 def paint(P):
     st = np.clip((n2 - 0.5) * 2.4, -1, 1); coat = mix(P['coat'], P['back'], ss(0.1, 0.95, up + (n1 - 0.5) * 0.5)); coat = mix(coat, P['belly'], ss(-0.1, -0.8, up)) * (1 + 0.1 * st)
-    if 'scales' in P: coat = coat * (0.62 + 0.55 * ss(0.02, 0.2, K.cells(pos, 5.5, 4)))
     if 'patch' in P: coat = mix(coat, P['patch'] * (1 + 0.05 * st), ss(0.5, 0.53, fbm(pos + 3.1, 0.62, 2, 9)[..., None] + 0.02 * st))
     if 'points' in P: coat = mix(coat, P['points'] * (1 + 0.08 * st), ss(2.3, 1.5, z + (n2 - 0.5) * 0.4) * (1 - onhead))  # (dark legs down to the white feathers)
     if 'face' in P: coat = mix(coat, P['face'] * (1 + 0.1 * st), onhead * ss(0.05, 0.2, f))
@@ -183,7 +180,7 @@ def paint(P):
     h0, h1 = P['hair']; hairc = mix(h0, h1, np.clip(tip * 0.8 + st * 0.3 + up * 0.18, 0, 1)); wool = mix(mix(P['coat'], h0, 0.6), h1, np.clip(tip * 0.75 + st * 0.35 + up * 0.15, 0, 1))
     fe = mix(mix(P['sock'], P['coat'], 0.45), P['sock'], np.clip(tip * 1.8 + st * 0.3, 0, 1)); hoof = mix(rgb(44, 36, 34), rgb(112, 96, 86), np.clip(0.4 + st * 0.4 + (1 - tip) * 0.3, 0, 1))
     col = coat
-    for k, c in ((HAIR, hairc), (WOOL, wool), (FEATHER, fe), (HOOF, P['hoof'] * np.ones_like(hoof) if 'hoof' in P else hoof), (HORN, mix(hi, ho, np.clip(ring * 0.75 - tip * 0.1, 0, 1)) * (1 + 0.12 * st)), (EYE, rgb(30, 16, 12)), (SHINE, rgb(255, 255, 250)), (NOSE, rgb(24, 16, 18)),
+    for k, c in ((HAIR, hairc), (WOOL, wool), (FEATHER, fe), (HOOF, hoof), (HORN, mix(hi, ho, np.clip(ring * 0.75 - tip * 0.1, 0, 1)) * (1 + 0.12 * st)), (EYE, rgb(30, 16, 12)), (SHINE, rgb(255, 255, 250)), (NOSE, rgb(24, 16, 18)),
                  (EAR, mix(P.get('face', P['coat']), rgb(206, 156, 138), ss(0.35, 0.8, -nrm[..., 1:2]) * ss(1, 0.5, tip)))): col = np.where((pid == k)[..., None], c * np.ones_like(col), col)
     return np.clip(col * (0.52 + 0.48 * np.clip(ao, 0, 1)) * (0.94 + 0.1 * up), 0, 1)
 for k, P in COATS.items(): K.save_tex(paint(P), f'{OUT}/mount-{FORM}-{k}.png', 512)

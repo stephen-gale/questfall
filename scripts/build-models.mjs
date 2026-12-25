@@ -708,6 +708,7 @@ const MODELS = {
   mount_raptor: { src: mob('mount_raptor'), clips: ['Idle', 'Run'], lossy: true, tints: ['violet', 'green', 'turquoise', 'red', 'olive', 'orange', 'black', 'moss'].map(c => `mount-raptor-${c}`) },
   mount_strider: { src: mob('mount_strider'), clips: ['Idle', 'Run'], lossy: true, tints: ['blue', 'green', 'bare', 'lime', 'white', 'yellow', 'black'].map(c => `mount-strider-${c}`) },
   mount_charger: { src: mob('mount_charger'), clips: ['Idle', 'Gallop'], lossy: true },
+  // (the warlocks' two are made and painted whole by scripts/blender/felsteed.py)
   mount_fel: { src: mob('mount_fel'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['mount-fel-dread'] },
   mount_bones: { src: mob('mount_bones'), clips: ['Idle', 'Gallop'], lossy: true },
   mount_kodo: { src: mob('mount_kodo'), clips: ['Idle', 'Gallop'], lossy: true },

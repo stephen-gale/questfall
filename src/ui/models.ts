@@ -102,7 +102,7 @@ export type MountKey = { [K in keyof Coats]: `mount_${K}` | `mount_${K}_${Coats[
 const PET_COATS = { crimsonsnake: 'snake', dunmoroghcub: 'bear', mulgorehatchling: 'strider', durotarscorpion: 'scorpid', hornedowl: 'owl', sproutling: 'treant', razormaw: 'raptor', leaping: 'raptor', deviate: 'raptor', darting: 'raptor', razzashi: 'raptor', ravasaur: 'raptor', gundrak: 'raptor', worgpup: 'worg', smoulderweb: 'spider', oozeling: 'ooze', smoky: 'gnomebot', strandcrawler: 'crab', toothy: 'crocolisk', cobra: 'serpent', murky: 'murloc', blizzardbear: 'bear', goldenpig: 'boar', spectraltiger: 'tiger', frosty: 'whelp' } as const;
 type PetKey = `pet_${keyof typeof PET_COATS}`;
 const PET_TINTS = Object.fromEntries(Object.entries(PET_COATS).map(([k, from]) => [`pet_${k}`, { from: from as ModelKey, tex: `pet-${k}`, ...(k === 'spectraltiger' ? { ghost: true } : {}) }]));
-const MOUNT_TINTS = Object.fromEntries(Object.entries(MOUNT_COATS).flatMap(([k, coats]) => coats.map(c => [`mount_${k}_${c}`, { from: `mount_${k}` as ModelKey, tex: `mount-${k}-${c}`, only: 'coat' }])));
+const MOUNT_TINTS = Object.fromEntries(Object.entries(MOUNT_COATS).flatMap(([k, coats]) => coats.map(c => [`mount_${k}_${c}`, { from: `mount_${k}` as ModelKey, tex: `mount-${k}-${c}`, only: k === 'fel' ? undefined : 'coat' }])));
 const TINTS: Partial<Record<ModelKey, { from: ModelKey; tex: string; ghost?: boolean; only?: string; mane?: number }>> = {
   ...PET_TINTS, ...MOUNT_TINTS, // (`ghost`: drawn a little see-through; `only`: just the part of that name re-coloured)
   gronnpriest: { from: 'ogremage', tex: 'g-gronnpriest' }, // (scripts/guardian_tints.py)
