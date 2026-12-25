@@ -1,6 +1,7 @@
-import { Play, QUESTS, STYLES, TICK, gear } from './lib';
+import { Play, QUESTS, SIDE, STYLES, TICK, gear } from './lib';
 import { newGame } from '../../src/engine/sim';
 import { zoneSeed } from '../../src/engine/world';
+import { seedFor } from '../../src/engine/sides';
 import { WAKING, risenGear } from '../../src/engine/risen';
 import { kitOf, type ClassId } from '../../src/engine/loot';
 import { appendFileSync } from 'fs';
@@ -8,7 +9,7 @@ import { appendFileSync } from 'fs';
 const E = process.env;
 for (const cls of (E.CL ?? 'dreadknight').split(',') as ClassId[]) {
   const seed = +(E.SEED ?? 3), style = STYLES[cls]?.includes('two') ? 'two' : 'shield';
-  const P = new Play(newGame(seed, zoneSeed(7, 'town'), { bounty: true, risen: true, cls, level: WAKING.level, xp: 0, style: style as any, kit: cls === 'dreadknight' ? kitOf(risenGear(), cls, WAKING.level) : gear(cls, WAKING.level, style, 'green') }));
+  const P = new Play(newGame(seed, zoneSeed(seedFor(7, SIDE), 'town'), { bounty: true, risen: true, cls, level: WAKING.level, xp: 0, style: style as any, kit: cls === 'dreadknight' ? kitOf(risenGear(), cls, WAKING.level) : gear(cls, WAKING.level, style, 'green') }));
   const quests: string[] = [];
   while (P.s.risen !== undefined) {
     const at = P.s.risen, q = QUESTS.find(q => q.id === WAKING.quests[at])!, a = P.ticks, k = P.kills, d = P.deaths;
