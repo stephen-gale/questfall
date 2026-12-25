@@ -788,7 +788,7 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType>, EnemyDef> = {
   sonofhakkar: { hp: 250, radius: 0.7, speed: 3.8, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 2.0, damage: 19, arc: 1.2, poise: true, knockScale: 0.6, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
   qirajiwarrior: { hp: 360, radius: 0.9, speed: 3.3, windup: 1.0, active: 0.08, recover: 0.6, cooldown: 1.45, reach: 2.6, damage: 22, arc: 1.6, poise: true, knockScale: 0.3, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   swarmguard: { hp: 240, radius: 0.6, speed: 4.0, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 2.0, damage: 18, arc: 1.6, poise: false, knockScale: 0.6, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  mindslayer: { hp: 280, radius: 0.8, speed: 3.1, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.3, damage: 21, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.3, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'shadow', speed: 9, range: 9 } },
+  mindslayer: { hp: 280, radius: 0.8, speed: 3.1, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.3, damage: 17, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.3, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'shadow', speed: 9, range: 9 } },
   obsidian: { hp: 440, radius: 1.2, speed: 3.2, windup: 1.15, active: 0.08, recover: 0.75, cooldown: 1.6, reach: 2.9, damage: 24, arc: 1.6, poise: true, knockScale: 0.2, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   eyetentacle: { hp: 220, radius: 0.5, speed: 0, windup: 1.1, active: 0.05, recover: 0.7, cooldown: 2.0, reach: 1.6, damage: 20, arc: 1, poise: true, knockScale: 0, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0, rooted: true, ranged: { shot: 'shadow', speed: 11, range: 10 } },
   clawtentacle: { hp: 300, radius: 0.7, speed: 0, windup: 1.1, active: 0.1, recover: 0.8, cooldown: 1.6, reach: 3.4, damage: 23, arc: 1.4, poise: true, knockScale: 0, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0, rooted: true },
@@ -1568,6 +1568,9 @@ export const RIFT_LOOT = { price: 4, epic: 0.2, blue: 0.15, coin: 0.15, late: 0.
 
 /** At most this many enemies swing at you at once; the rest circle, waiting their turn. */
 export const ATTACKERS = 7;
+/** And in a dungeon or raid at most this many cast or shoot at you at once (bosses aside); the rest wait their turn. (A whole
+ *  pack of casters, seven or eight in one volley, killed anyone in cloth outright in the later raids: the bot playtest, 2026-12-25.) */
+export const SHOOTERS = 3;
 export const CIRCLE_DIST = 2.8;
 
 /** What each enemy is called on screen and in docs/mechanics.md. */

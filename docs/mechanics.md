@@ -845,6 +845,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   soft grey fog; quest objectives, givers, the flight master and loot show on it all the same, and the mini map
   is never fogged (as WoW's). Every place of a zone found: "[zone] explored" (and its achievement, "Explore [zone]").
   Not in the city.
+- At most **7** enemies swing at you at once (`ATTACKERS`), and in a dungeon or raid at most **3** cast or shoot (`SHOOTERS`), bosses aside; the rest wait their turn.
 - No one blow takes more than **70%** of all your health (`PLAYER.most`).
 - Health comes back at **8 per second**, or **4% of it all** a second if that's more (`PLAYER.regenShare`), after **5 s** without being hurt.
 - Stats are kept behind the scenes (time played, enemies defeated and a count of each enemy type, greens found)
@@ -3879,7 +3880,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Son of Hakkarr | 250 | 19 | 0.85 s | 7 | The blood god's winged serpents: scarlet from crest to tail, and the Soulflayers among them the blue of deep water. A bite, 2 m |
 | Qirajji Warrior | 360 | 22 | 1 s | 8 | As WoW's Qiraji Warriors: a hulk under a horned black collar edged in gold, a pale face sunk in it, plum plates, one arm a great pincer, the other two hooked blades. A sweep, 2.6 m |
 | Qirajji Swarmguard | 240 | 18 | 0.8 s | 7 | As WoW's Qiraji Swarmguards: a veiled woman in pink silk, four clear wings, a second pair of arms ending in thorns, clawed feet clear of the ground. The Needlers of the Ruins wear blue. Quick; a slash, 2 m |
-| Qirajji Mindslayer | 280 | 21 | 1.05 s | 8 | As WoW's Qiraji Mindslayers: a mottled beetle's hood standing over a small face and folded arms, long feelers, a dark skirt over six jointed legs. The Brainwashers among them are green. Keeps about 9 m away and throws shadow. Hitting it interrupts the cast |
+| Qirajji Mindslayer | 280 | 17 | 1.05 s | 8 | As WoW's Qiraji Mindslayers: a mottled beetle's hood standing over a small face and folded arms, long feelers, a dark skirt over six jointed legs. The Brainwashers among them are green. Keeps about 9 m away and throws shadow. Hitting it interrupts the cast |
 | Obsidian Destroyer | 440 | 24 | 1.15 s | 9 | As WoW's Obsidian Destroyers: a lion's body and a man's trunk cut from blue-black stone, a golden cat's mask under a striped hood, a carved gold belt, wings of stone feathers tipped with gold. A blow, 2.9 m |
 | Eye Tentacle | 220 | 20 | 1.1 s | 6 | C'Thun's lookouts: a grey stalk up through a ring of teeth, a lidded eye on the end of it. Rooted: it throws shadow at whoever it can see |
 | Claw Tentacle | 300 | 23 | 1.1 s | 6 | And his reach: a collared trunk with one great claw at the top of it. Rooted: it strikes anything within 3.4 m |

@@ -7,7 +7,7 @@ import { companionDrop, type CompanionId } from './companions';
 import { clone } from './clone';
 import { rand } from './rng';
 import {
-  ABILITIES, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  ABILITIES, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, RIVAL, REPUTATION,
@@ -2891,7 +2891,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
         const sp = d.speed * pace * TICK;
         e.pos = { x: e.pos.x + mv.x * sp, z: e.pos.z + mv.z * sp };
         e.facing = turnTo(e.facing, face, 8 * TICK);
-        if (e.cd <= 0 && dist < want + 4) { e.state = 'windup'; e.t = d.windup; e.facing = face; if (spellOf(e.type)) e.t = e.castT = d.windup * CAST.time; ev.push({ type: 'windup', id: e.id }); }
+        if (e.cd <= 0 && dist < want + 4 && mayShoot(s, e)) { e.state = 'windup'; e.t = d.windup; e.facing = face; if (spellOf(e.type)) e.t = e.castT = d.windup * CAST.time; ev.push({ type: 'windup', id: e.id }); }
         break;
       }
       // A bolt (a thunder lizard's lightning): out of its reach but in range, it throws one as it comes.
@@ -3083,6 +3083,12 @@ function defend(s: State, melee: boolean, gap: number): 'dodge' | 'parry' | 'blo
   if (melee && r < dodge + parry) return 'parry';
   if (r < dodge + (melee ? parry : 0) + block) return 'block';
   return null;
+}
+
+/** Whether it's this one's turn to cast or shoot: in a dungeon or raid only SHOOTERS do at once (a boss, and those on the pet, whenever they like). */
+function mayShoot(s: State, e: Enemy): boolean {
+  if (isBoss(e.type) || e.onPet || !isRift(hereKind(s))) return true;
+  return s.enemies.filter(o => (o.state === 'windup' || o.state === 'strike') && ENEMIES[o.type].ranged && !isBoss(o.type) && !o.onPet && alive(o)).length < SHOOTERS;
 }
 
 /** The nearest few enemies get to attack; the rest wait. Anyone mid-swing keeps their turn. */

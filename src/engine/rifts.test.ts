@@ -5,7 +5,7 @@ import { newGame as fresh, boardAt, bountiesReady, tidyBounties, carryOver, flig
 import { ORDER, ROAD, riftBlow, riftHealth, bossRoom, riftSpot, riftWorth, roadReached, sparePacks, stepOf, stepTier, stepOpen, stepsOpen } from './rifts';
 import { idle, newGame, run } from './testkit';
 import { mods } from './talents';
-import { ENEMIES, PASSIVE, RIFT, RIFT_LOOT, TICK } from './tuning';
+import { ENEMIES, PASSIVE, RIFT, RIFT_LOOT, SHOOTERS, TICK } from './tuning';
 import { ARMOUR_KINDS, EPIC, EPIC_SETS, pieceKey, isSetPiece, setTier, SETS, rollItem, LOOT, usable, type Item } from './loot';
 import { guardianIn } from './guardians';
 import { rareNamed, rareType, ZONE_RARES } from './rares';
@@ -315,6 +315,13 @@ describe('the dungeons and raids', () => {
     const him = s.enemies.find(e => e.id === s.boss)!, at = him.home; him.state = 'home'; him.pos = { x: at.x + 4, z: at.z };
     s.enemies = [him, ...[0, 1, 2].map(k => ({ ...structuredClone(him), id: 9000 + k, type: 'whelp' as const, home: { ...at }, pos: { x: at.x - 2 + k, z: at.z + 2 }, hp: 10, maxHp: 10 }))];
     s = run(s, 60 * 6).s; expect(s.enemies.map(e => e.state)).not.toContain('home');
+  });
+  it('a pack of casters takes turns: only so many cast at once', () => {
+    let s = enter(atStone(), 'ahntemple', true).state; s = run(s, 60 * 2).s; const p = s.player.pos, one = s.enemies[0]; let most = 0;
+    s.enemies = Array.from({ length: 9 }, (_, k) => ({ ...structuredClone(one), id: 9000 + k, type: 'mindslayer' as const, state: 'chase' as const, cd: 0, hp: 1e9, maxHp: 1e9, camp: 0, home: { ...p }, pos: { x: p.x - 4 + k, z: p.z - 8 } }));
+    s.player.hp = s.player.maxHp = 1e9;
+    for (let k = 0; k < 60 * 6; k++) { s = run(s, 1).s; most = Math.max(most, s.enemies.filter(e => e.id >= 9000 && (e.state === 'windup' || e.state === 'strike')).length); }
+    expect(most).toBe(SHOOTERS);
   });
   it('health comes back as fast for one in a raid\'s set as in the first greens', () => {
     const s = newGame(5, zoneSeed(7, 'town'), { level: 60 }); s.fx = { ...s.fx, hp: 3000 }; expect(mods(s).regen).toBeGreaterThan(mods(s).maxHp * 0.039);
