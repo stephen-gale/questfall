@@ -18,7 +18,7 @@ tiles = []
 for glb in GLBS:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
-    s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.samples = 16; s.cycles.use_denoising = True
+    s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.samples = int(os.environ.get("SAMPLES", 16)); s.cycles.use_denoising = True
     s.render.resolution_x, s.render.resolution_y = W, H
     s.view_settings.view_transform = 'Standard'
     s.world = bpy.data.worlds.new('W'); s.world.use_nodes = True
