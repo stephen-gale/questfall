@@ -1,3 +1,4 @@
+// @ts-expect-error (the game has no Node types; only this test reads files)
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BOSS_ARMS } from '../engine/bossLoot';

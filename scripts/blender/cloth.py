@@ -325,7 +325,7 @@ def build(c, rig, mats):
     def coif(sw=MAIL, m=metal, rim=EDGE_D, top=2.02):
         """A hood of mail close round her head, down over the collar."""
         p = P('head', m)
-        cowl(p, sw, rim, (HX, HY), [(1.08, 0.46, 0.44, 0.52, 30), (1.22, 0.41, 0.42, 0.61, 38), (1.4, 0.42, 0.45, 0.58, 48), (1.6, 0.42, 0.46, 0.42, 50), (1.76, 0.41, 0.47, 0.41, 34), (1.84, 0.38, 0.45, 0.38, 0), (1.95, 0.27, 0.32, 0.27, 0)], HEAD, cap=top, r=0.018)
+        cowl(p, sw, rim, (HX, HY), [(1.08, 0.46, 0.44, 0.52, 30), (1.22, 0.41, 0.42, 0.61, 38), (1.4, 0.42, 0.45, 0.58, 48), (1.6, 0.435, 0.485, 0.42, 50), (1.76, 0.435, 0.495, 0.425, 34), (1.84, 0.41, 0.48, 0.405, 0), (1.95, 0.3, 0.36, 0.3, 0)], HEAD, cap=top, r=0.018)
         done('head', p)
     def hauberk(sw=MAIL, bottom=0.36, front=None, yoke=None, rim=EDGE, m=metal, collar=PANEL_L, flare=(0.36, 0.345), cut=0.5):
         """A shirt of mail to the thigh, split in front, belted, with (front) a breast panel over it and (yoke) a collar piece."""
@@ -686,7 +686,7 @@ def build(c, rig, mats):
     # ═════════ 17 Wyrmscale (41–50): a dragon's dark scales, its crest and horns, fins on the shoulders ═════════
     elif c == 17:
         p = P('head')  # the dragon's brow for a helm: a scaled crown, a snout over her brow, horns swept back, a finned crest
-        sheet(p, SCALE, HEAD, HD(0.43, 0.48, [(2.07, 0.42), (1.99, 0.72), (1.89, 0.92), (1.78, 1.0)], 0, 360), ns=16, cap=2.11)
+        sheet(p, SCALE, HEAD, HD(0.44, 0.495, [(2.08, 0.44), (2.0, 0.75), (1.9, 0.94), (1.78, 1.0)], 0, 360), ns=16, cap=2.12)
         curtain(p, SCALE, 64, [(1.8, 1.0), (1.55, 1.03), (1.34, 1.04), (1.16, 1.16)])
         tube(p, SCALE, [(0, -0.28, 1.98), (0, -0.46, 1.95), (0, -0.6, 1.87), (0, -0.68, 1.8)], [0.2, 0.19, 0.13, 0.05], HEAD, sides=8, squash=(1, 0.55))
         for sx in (1, -1):
@@ -802,7 +802,7 @@ def build(c, rig, mats):
     # ═════════ 23 Turtle Scale: a cuirass, leggings and long gloves of big green scales, bound in teal, a scaled coif ═════════
     elif c == 23:
         coif(sw=SCALE, rim=EDGE)
-        p = P('head', metal); sheet(p, METAL, HEAD, HD(0.425, 0.485, [(1.83, 0.97), (1.78, 1.01), (1.73, 1.0)], 0, 360), ns=16, rim=EDGE, top_rim=True, rim_w=0.014); done('head', p); gem('head', (0, HY - 0.52, 1.79), (0.04, 0.026, 0.045), HEAD)
+        p = P('head', metal); sheet(p, METAL, HEAD, HD(0.445, 0.505, [(1.83, 0.97), (1.78, 1.01), (1.73, 1.0)], 0, 360), ns=16, rim=EDGE, top_rim=True, rim_w=0.014); done('head', p); gem('head', (0, HY - 0.52, 1.79), (0.04, 0.026, 0.045), HEAD)
         pads(3, 0.17, sw=SCALE, rim=EDGE_D, sleeve=SCALE, puff=False)
         hauberk(sw=SCALE, front=None, collar=None, bottom=0.44, cut=0.0, flare=(0.345, 0.335), m=matte)
         p = P('chest')  # its hem and throat bound in teal
@@ -817,7 +817,7 @@ def build(c, rig, mats):
     # ═════════ 24 Blue Dragonscale: bright blue scales, flat blue wings of pads, brown straps, pale fur at the boots ═════════
     elif c == 24:
         p = P('head')
-        sheet(p, SCALE, HEAD, HD(0.43, 0.48, [(2.07, 0.42), (1.99, 0.72), (1.89, 0.92), (1.78, 1.0)], 0, 360), ns=16, cap=2.11, rim=EDGE, rim_w=0.024)
+        sheet(p, SCALE, HEAD, HD(0.44, 0.495, [(2.08, 0.44), (2.0, 0.75), (1.9, 0.94), (1.78, 1.0)], 0, 360), ns=16, cap=2.12, rim=EDGE, rim_w=0.024)
         curtain(p, SCALE, 66, [(1.8, 1.0), (1.55, 1.03), (1.34, 1.04), (1.16, 1.16)])
         for k in range(4): blade_geo(p, PANEL, (0, -0.24 + 0.17 * k, 2.05 - 0.03 * abs(k - 1)), V(0, 0.6, 1), V(0, 1, -0.3), 0.22 - 0.02 * k, 0.18, t=0.03, bones=HEAD)
         done('head', p)

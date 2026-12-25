@@ -51,9 +51,9 @@ PAL = [
     dict(metal=0x454860, trim=0xa88a44, accent=0x34373f, leather=0x2a2224, cloth=0x2f6f9c, cloth2=0x23252f, mail=0x4a4e60, glow=0x4aa8e8, emblem=None),  # Might
     dict(metal=0xe0a62c, trim=0xf0c860, accent=0xd4d8e2, leather=0x8a5a24, cloth=0xc9ccd8, cloth2=0xe2b442, mail=0xc4c8d4, glow=0xfff0b0, emblem=None),  # Lawbringer
     # The plain (green) plate, each after one of WoW's green suits, and one more famous blue:
-    dict(metal=0x7464b4, trim=0x1f8290, accent=0x5a48a0, leather=0x1c4a56, cloth=0x3a3070, cloth2=0x3a3070, mail=0x6a5cb0, glow=None, emblem=None, art='outrunner'),  # Wayrunner's
-    dict(metal=0x85829a, trim=0x5c5a74, accent=0x4e3e8e, leather=0x5c3a20, cloth=0x2c2a36, cloth2=0x4a4860, mail=0x6a6880, glow=None, emblem=None, art='mithril'),  # Heavy Mithral
-    dict(metal=0x3c3a5c, trim=0x6a98b4, accent=0x5e90ae, leather=0x2a2430, cloth=0x26243a, cloth2=0x26243a, mail=0x4a5070, glow=None, emblem=None, art='ornate'),  # Ornate Mithral
+    dict(metal=0x7464b4, trim=0x1f8290, accent=0x5a48a0, leather=0x1c4a56, cloth=0x3a3070, cloth2=0x3a3070, mail=0x6a5cb0, glow=None, emblem=None, art='outrunner'),  # Outrunner's
+    dict(metal=0x85829a, trim=0x5c5a74, accent=0x4e3e8e, leather=0x5c3a20, cloth=0x2c2a36, cloth2=0x4a4860, mail=0x6a6880, glow=None, emblem=None, art='mithril'),  # Heavy Mithril
+    dict(metal=0x3c3a5c, trim=0x6a98b4, accent=0x5e90ae, leather=0x2a2430, cloth=0x26243a, cloth2=0x26243a, mail=0x4a5070, glow=None, emblem=None, art='ornate'),  # Ornate Mithril
     dict(metal=0x1f5664, trim=0x9cb4c4, accent=0x173c4c, leather=0x2a2c34, cloth=0x1c2a34, cloth2=0x1c2a34, mail=0x4a5660, glow=None, emblem=None, art='warleader'),  # Warleader's
     dict(metal=0xc2c8d6, trim=0x7c86a0, accent=0x2f6fd0, leather=0x23262e, cloth=0x2a2c34, cloth2=0x2f6fd0, mail=0xb4b8c4, glow=None, emblem=None, art='gladiator'),  # Savage Gladiator
 ]
@@ -342,7 +342,10 @@ def build(c, rig, mats):
 
     # ═════════ 1 Greenforged (Green Iron): green scale edged in gold, a closed green helm, small gold spikes ═════════
     elif c == 1:
-        helm(visor='slit', keel=0.05, comb=TRIM)
+        helm(visor='T', keel=0.08)
+        p = P('head')  # (WoW's Green Iron Helm: a pale horn drooping from each temple)
+        tube(p, BONE, [(0.42, hy, 1.8), (0.58, hy - 0.02, 1.86), (0.74, hy - 0.05, 1.83), (0.86, hy - 0.08, 1.71), (0.92, hy - 0.1, 1.54)], [0.1, 0.095, 0.075, 0.045, 0.0], HEAD, sides=8)
+        done('head', p, mirror=True)
         pauldrons(2, 0.2)
         p = P('shoulders')
         spike(p, S + V(0.03, 0, 0.13), (0.3, 0, 1), 0.16, 0.035, ua(), sw=TRIM)
@@ -592,13 +595,13 @@ def build(c, rig, mats):
         done('feet', p, mirror=True)
         cape(ART6)
 
-    # ═════════ 9 Wayrunner's (Outrunner's): violet scales banded in teal, square studded pads ═════════
+    # ═════════ 9 Outrunner's (Outrunner's): violet scales banded in teal, square studded pads ═════════
     elif c == 9:
         p = P('head')  # (WoW's has no helm: a plain cap of the same scales, banded in teal)
-        sheet(p, SCALE, HEAD, SH(0.44, 0.49, [(2.1, 0.36), (2.02, 0.7), (1.92, 0.92), (1.8, 1.0)], 0, 360), ns=16, cap=2.14)
-        sheet(p, ART3, HEAD, SH(0.455, 0.505, [(1.86, 0.97), (1.78, 1.02), (1.71, 1.01)], 0, 360), ns=16, rim=RIM, top_rim=True, rim_w=0.016)
+        sheet(p, SCALE, HEAD, SH(0.455, 0.51, [(2.12, 0.4), (2.04, 0.75), (1.93, 0.95), (1.8, 1.0)], 0, 360), ns=16, cap=2.16)
+        sheet(p, ART3, HEAD, SH(0.465, 0.52, [(1.86, 0.97), (1.78, 1.02), (1.71, 1.01)], 0, 360), ns=16, rim=RIM, top_rim=True, rim_w=0.016)
         sheet(p, SCALE, HEAD, SH(0.44, 0.47, [(1.74, 1.02), (1.56, 1.04), (1.34, 1.08), (1.2, 1.18)], 72, 288), ns=12, rim=RIM, rim_w=0.03)
-        for a in (-38, 0, 38): emblem(p, SPIKE, SH(0.455, 0.505, [(1.86, 0.97), (1.78, 1.02), (1.71, 1.01)], -90, 90), 1.785, a, 0.02, 0.034, HEAD, RIM, out=0.012)
+        for a in (-38, 0, 38): emblem(p, SPIKE, SH(0.465, 0.52, [(1.86, 0.97), (1.78, 1.02), (1.71, 1.01)], -90, 90), 1.785, a, 0.02, 0.034, HEAD, RIM, out=0.012)
         done('head', p)
         p = P('shoulders')  # square pads: a violet panel framed in studded grey, a silver diamond on each face
         for i, (x, r, k) in enumerate(((0.17, 0.205, 1), (0.08, 0.235, 0), (-0.01, 0.255, 0))):
@@ -621,7 +624,7 @@ def build(c, rig, mats):
         arms(cuff=0.13, under=SCALE, vambrace=SCALE)
         legs(under=SCALE, knee=METAL, greave=SCALE)
 
-    # ═════════ 10 Heavy Mithral (Heavy Mithril): plain violet-grey plate, a dark helm with horns out to the sides, fur cuffs ═════════
+    # ═════════ 10 Heavy Mithril (Heavy Mithril): plain violet-grey plate, a dark helm with horns out to the sides, fur cuffs ═════════
     elif c == 10:
         p = P('head')
         sheet(p, ART1, HEAD, SH(0.44, 0.49, [(2.16, 0.3), (2.07, 0.68), (1.95, 0.92), (1.8, 1.0), (1.72, 1.02)], 0, 360), ns=16, cap=2.2)
@@ -648,7 +651,7 @@ def build(c, rig, mats):
             done(slot, p, mirror=True)
         legs(knee=METAL, greave=METAL)
 
-    # ═════════ 11 Ornate Mithral (Ornate Mithril): blue steel over black-violet, a gold-eyed black helm, batwing pads ═════════
+    # ═════════ 11 Ornate Mithril (Ornate Mithril): blue steel over black-violet, a gold-eyed black helm, batwing pads ═════════
     elif c == 11:
         p = P('head')
         sheet(p, ART1, HEAD, SH(0.44, 0.49, [(2.13, 0.32), (2.05, 0.68), (1.94, 0.92), (1.84, 1.0)], 0, 360), ns=16, cap=2.17)

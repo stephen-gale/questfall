@@ -49,7 +49,7 @@ PAL = [
     dict(leather=0x2c2830, accent=0xd8a63a, accent2=0x9c1a20, cloth=0x9c1a20, fur=0xcfc6bc, metal=0xb6bcc8, scale=0x8e949e, leaf=0x6a8a3a, cape=0x7a1c1c, glow=None, art=9),     # Giantstalker
     dict(leather=0x74502f, accent=0xd9c69c, accent2=0x5a3c22, cloth=0x6e4c2e, fur=0x5a4a32, metal=0xc4ccd2, scale=0x7a5432, leaf=0x68a02c, cape=0x3e5a24, tip=0xa88454, glow=None, art=10),     # Cenarion
     # The plain (green) leathers, each after one of WoW's green suits:
-    dict(leather=0x74502e, accent=0x5a6430, accent2=0x8a6a40, cloth=0x5e6a2c, fur=0x6a5a3a, metal=0x9a8a68, scale=0x74502e, leaf=0x6a8a3a, cape=0x4e5a28, thread=0x3a2816, glow=None),   # Forester's
+    dict(leather=0x74502e, accent=0x5a6430, accent2=0x8a6a40, cloth=0x5e6a2c, fur=0x6a5a3a, metal=0x9a8a68, scale=0x74502e, leaf=0x6a8a3a, cape=0x4e5a28, thread=0x3a2816, glow=None),   # Forest Leather
     dict(leather=0x4e2c18, accent=0x6e3e20, accent2=0x3a2012, cloth=0x4e2c18, fur=0x5a4632, metal=0xc4c8d0, scale=0x4e2c18, leaf=0x6a8a3a, cape=0xb07a24, thread=0x7a5636, glow=None, art=12),   # Insignia
     dict(leather=0x26347a, accent=0x8c6440, accent2=0x5e4634, cloth=0x26347a, fur=0x6a5a4a, metal=0xb08a5a, scale=0x26347a, leaf=0x6a8a3a, cape=0x2456a4, thread=0x8c6440, glow=None, art=13),   # Glyphed
     dict(leather=0x33262a, accent=0x9c3a3c, accent2=0xc08a3a, cloth=0x3a2a2c, fur=0x5a4a40, metal=0xc8ccd2, scale=0x33262a, leaf=0x6a8a3a, cape=0x7a2428, thread=0xb0a898, glow=None),   # Heraldic
@@ -590,7 +590,7 @@ def build(c, rig, mats):
     # Her cape, in the set's own colours.
     own_cape(objs, 'chest', 'Rogue_Cape', CAPE, rig, matte, f'Leather_chest_{len(objs["chest"])}')  # (the game hides hers under it, gearLook.ts)
 
-    # ═════════ 11 Forester's (Forest Leather): olive cloth under brown hide, round padded shoulders, great cuffs at the knee ═════════
+    # ═════════ 11 Forest Leather (Forest Leather): olive cloth under brown hide, round padded shoulders, great cuffs at the knee ═════════
     if c == 11:
         brow(PANEL, EDGE_D, h=0.045)  # (WoW's has no hat: a band of its hide)
         pads(3, 0.225, sw=PANEL, rim=EDGE_D, lean=0.5, crest=PANEL, sleeve=CLOTH)
