@@ -2,13 +2,13 @@ import { BOSS_EASE } from './bossEase';
 import { armOf } from './bossLoot';
 import { describe, expect, it } from 'vitest';
 import { newGame as fresh, boardAt, bountiesReady, tidyBounties, carryOver, flights, stockBoard, zoneQuests, hereKind, packSize, questWay, stoneAt, step } from './sim';
-import { ORDER, ROAD, riftBlow, riftHealth, bossRoom, riftSpot, riftWorth, roadReached, stepOf, stepTier, stepOpen, stepsOpen } from './rifts';
+import { ORDER, ROAD, riftBlow, riftHealth, bossRoom, riftSpot, riftWorth, roadReached, sparePacks, stepOf, stepTier, stepOpen, stepsOpen } from './rifts';
 import { idle, newGame, run } from './testkit';
 import { mods } from './talents';
-import { ENEMIES, RIFT, RIFT_LOOT, TICK } from './tuning';
+import { ENEMIES, PASSIVE, RIFT, RIFT_LOOT, TICK } from './tuning';
 import { ARMOUR_KINDS, EPIC, EPIC_SETS, pieceKey, isSetPiece, setTier, SETS, rollItem, LOOT, usable, type Item } from './loot';
 import { guardianIn } from './guardians';
-import { rareNamed, rareType } from './rares';
+import { rareNamed, rareType, ZONE_RARES } from './rares';
 import { route } from './nav';
 import { ZONES, standable, zone, zoneSeed } from './world';
 import { hasQuests, isRift, MAPS } from './maps';
@@ -118,6 +118,18 @@ describe('the dungeons and raids', () => {
     expect(thin).toEqual([]);
   }, 120000);
 
+  it('has no more packs along the way to the last boss than RIFT.packs, and leaves every rare a camp', () => {
+    let some = 0;
+    for (const k of RIFTS) {
+      const z = zone(zoneSeed(7, k)), spare = sparePacks(z), way = route(z, riftSpot(z).at, [bossRoom(z)])!.way; some += spare.size;
+      const on = z.camps.filter(c => !c.boss && !spare.has(c.id) && c.enemies.some(t => !PASSIVE.includes(t)) && way.some(p => flat(p, c) < RIFT.beside));
+      expect(on.length, k).toBeLessThanOrEqual((MAPS[k].bosses?.length ?? 0) > 2 ? RIFT.packs[1] : RIFT.packs[0]);
+      expect(z.camps.some(c => c.boss && spare.has(c.id)), k).toBe(false);
+      for (const r of ZONE_RARES[k] ?? []) if (z.camps.some(c => !c.boss && c.enemies.includes(r.of))) expect(z.camps.some(c => !c.boss && !spare.has(c.id) && c.enemies.includes(r.of)), `${k} ${r.name}`).toBe(true);
+    }
+    expect(some).toBeGreaterThan(200);
+    const s = enter(atStone(), 'utgardekeep').state, left = sparePacks(zone(s.worldSeed)); expect(left.size).toBeGreaterThan(20); expect(s.camps.filter(c => c.status === 'cleared').length).toBe(left.size);
+  }, 60000);
   it('no dungeon or raid has a quest or a flight to it; every other zone has both', () => {
     const s = newGame(5, zoneSeed(7, 'town'), { level: 60 });
     for (const k of ZONES) { expect(zoneQuests(s, k).length > 0, k).toBe(!isRift(k)); expect(flights(s).includes(k), k).toBe(!isRift(k)); expect(hasQuests(k), k).toBe(!isRift(k)); }
@@ -297,6 +309,12 @@ describe('the dungeons and raids', () => {
       s.enemies = [him()]; him().state = 'home'; him().pos = { x: at.x + 2, z: at.z }; // (as one knocked off it was, in a fight already under way)
       s = run(s, 60).s; expect(him().state, id).toBe('idle');
     }
+  });
+  it('a boss and those he called in, sent home to the one spot, all settle there', () => {
+    let s = enter(atStone(), 'nexus', true).state; s.rift!.fill = RIFT.need; s = run(s, 60 * 3).s;
+    const him = s.enemies.find(e => e.id === s.boss)!, at = him.home; him.state = 'home'; him.pos = { x: at.x + 4, z: at.z };
+    s.enemies = [him, ...[0, 1, 2].map(k => ({ ...structuredClone(him), id: 9000 + k, type: 'whelp' as const, home: { ...at }, pos: { x: at.x - 2 + k, z: at.z + 2 }, hp: 10, maxHp: 10 }))];
+    s = run(s, 60 * 6).s; expect(s.enemies.map(e => e.state)).not.toContain('home');
   });
   it('health comes back as fast for one in a raid\'s set as in the first greens', () => {
     const s = newGame(5, zoneSeed(7, 'town'), { level: 60 }); s.fx = { ...s.fx, hp: 3000 }; expect(mods(s).regen).toBeGreaterThan(mods(s).maxHp * 0.039);

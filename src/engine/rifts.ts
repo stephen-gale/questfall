@@ -85,6 +85,23 @@ export function riftSpot(z: Zone): RiftSpot {
   return { at: { ...at }, face: Math.atan2(on.x - at.x, on.z - at.z) };
 }
 
+/** The packs left out along the way in to the last boss: at most RIFT.packs of them stand by it (more in a raid with a string of bosses, whose
+ *  bar is longer), a few more than fill the bar, the closest together left out first. Some places had sixty and more and took
+ *  four times as long as the rest, most of it after the bar was full (the bot playtest, 2026-12-25). Off the way they all stand. */
+const spareOf = new WeakMap<Zone, Set<number>>();
+export function sparePacks(z: Zone): Set<number> {
+  let out = spareOf.get(z); if (out) return out;
+  spareOf.set(z, out = new Set());
+  const way = route(z, riftSpot(z).at, [bossRoom(z)])?.way ?? [], most = RIFT.packs[manyBosses(z.kind) ? 1 : 0];
+  let on = z.camps.filter(c => !c.boss && c.enemies.some(fightable) && way.some(p => Math.hypot(p.x - c.x, p.z - c.z) < RIFT.beside));
+  while (on.length > most) {
+    const gap = (c: typeof on[number]) => Math.min(...on.map(o => o === c ? Infinity : Math.hypot(o.x - c.x, o.z - c.z)));
+    const out1 = on.map(c => [gap(c), c] as const).reduce((a, b) => (b[0] < a[0] ? b : a))[1];
+    out.add(out1.id); on = on.filter(c => c !== out1);
+  }
+  return out;
+}
+
 /** (`tier` in these: how hard it is, Step.hard.) How many times the health of a mob outside a tier's have, and how many times as hard they hit. */
 const grown = ([a, b, c, d]: readonly [number, number, number, number], tier: number) => a ** (Math.min(tier, RIFT.steep) - 1) * b ** Math.max(0, Math.min(tier, RIFT.late) - RIFT.steep) * c ** Math.max(0, Math.min(tier, RIFT.far) - RIFT.late) * d ** Math.max(0, tier - RIFT.far);
 export const riftHealth = (tier: number) => grown(RIFT.hp, tier);

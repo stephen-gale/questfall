@@ -38,7 +38,7 @@ import { mapFor, questsFor } from './maps/pact';
 import { landingPlace, placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
 import { BOSS_EASE } from './bossEase';
-import { riftBlow, riftHealth, riftLootTier, riftSpot, riftWorth, bossRoom, stepOf, stepOpen } from './rifts';
+import { riftBlow, riftHealth, riftLootTier, riftSpot, sparePacks, riftWorth, bossRoom, stepOf, stepOpen } from './rifts';
 import { watchFacing, campMates, CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, zoneTiers, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type WildKind, type ZoneKind, type CampDef, type Zone } from './world';
 
 /** The zone you're in, and your city. */
@@ -2862,7 +2862,9 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
       const g = sub(e.home, e.pos), gl = len(g);
       e.onPet = false;
       e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.5 * TICK);
-      if (gl < 0.3 || !d.speed) { e.state = 'idle'; e.hp = e.maxHp; if (isBoss(e.type)) e.facing = watchFacing(zone(s.worldSeed), e.home); break; }
+      // (Home too when another's in the way of the very spot: a boss and those he called in share one, and shoved each other off it for ever, never to be fought again.)
+      const there = gl < 0.3 || !d.speed || (gl < HOME_BY && e.hp >= e.maxHp && s.enemies.some(o => o !== e && alive(o) && len(sub(o.pos, e.pos)) < d.radius + ENEMIES[o.type].radius + 0.2));
+      if (there) { e.state = 'idle'; e.hp = e.maxHp; if (isBoss(e.type)) e.facing = watchFacing(zone(s.worldSeed), e.home); break; }
       const m = Math.min(d.speed * 1.2 * TICK, gl);
       e.pos = { x: e.pos.x + g.x / gl * m, z: e.pos.z + g.z / gl * m };
       e.facing = turnTo(e.facing, angleOf(g), 8 * TICK);
@@ -2989,6 +2991,7 @@ function rushing(s: State, e: Enemy, to: Vec, gap: number, ev: GameEvent[]): boo
 }
 /** The last boss's fight in a dungeon or raid, him, his escort and whom he calls in: how strong the place has them all (BOSS_EASE). */
 const bossFight = (s: State, e: Enemy) => !!s.rift?.on && e.camp === 0 && !e.rival;
+const HOME_BY = 3; // (m from its spot that's near enough, when it can't get nearer)
 const HELPER = 0.6; // (a called-in helper's health beside its kind's: they fall fast to skills that hit a crowd)
 const RUSH = 14; // (m/s of a guardian's charge)
 /** What a mob's blow is worth against you, before your armour. */
@@ -3205,8 +3208,8 @@ export function fitCamps(s: State) {
   s.enemies = s.enemies.filter(e => !e.camp || defs.has(e.camp));
   return true;
 }
-/** A zone's camps as you arrive: all asleep. */
-const freshCamps = (z: Zone): CampState[] => z.camps.map(c => ({ id: c.id, status: 'dormant', timer: 0 }));
+/** A zone's camps as you arrive: all asleep, but the packs a dungeon does without (sparePacks). */
+const freshCamps = (z: Zone): CampState[] => { const spare = isRift(z.kind) ? sparePacks(z) : null; return z.camps.map(c => spare?.has(c.id) ? { id: c.id, status: 'cleared', timer: RIFT.gone } : { id: c.id, status: 'dormant', timer: 0 }); };
 /** One of a camp's enemies (its `k`th) on its spot: as the camp wakes out of sight (simply standing there, or lying in
  *  the ground), or `rising` back up in sight once its time is up (CAMP.respawn). */
 function spawnSlot(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent[], lying: boolean, rising = false) {

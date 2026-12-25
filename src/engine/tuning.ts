@@ -1542,6 +1542,7 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
  *  killing (`need`), the dungeon's boss coming out near you once it's full, and with him it's done. The bar: a whole
  *  pack is worth `pack`, a rare elite `rare`, a beast that leaves you be `passive`.
  *  In a raid with several bosses each is worth `raid` of that, and each of its bosses, waiting in their rooms, `boss`: they've `side` of a guardian's health and blows, and its last `last` (they were made for the zones' quests, harder than the dungeons' bosses).
+ *  Of the packs along the way in to the last boss (within `beside` m of it) at most `packs` stand, or the second of them in a raid with several bosses.
  *  Nothing killed in there comes back (`gone` s). You step into a portal within `step` m.
  *  How hard (Step.hard in rifts.ts): Tier 0.5's from `half`, `halfTo` harder by its last; then ten a set, up to `within` of them by its last place. Each step's mobs have `hp` × the last's health and hit `hit` × as hard,
  *  up to `steep` (meant to be too much in Tier 0, the rares, and to be had in Tier 0.5), then the second of each a step (10 to be had in the whole of that set),
@@ -1550,7 +1551,7 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
  *  Where you step in: `clear` m off any camp and `tents` off the tents at the way in, no more than `inside` m from where
  *  you'd land. The portal home opens `near` m off you, and has to be `away` m clear of you before it
  *  takes you. `tap` m: the Meeting Stone's reach. */
-export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, raid: 0.5, boss: 25, side: 0.6, last: 0.75, half: 2, halfTo: 7, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, clear: 13, tents: 3, inside: 80, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
+export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, raid: 0.5, boss: 25, side: 0.6, last: 0.75, half: 2, halfTo: 7, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, packs: [24, 32], beside: 12, clear: 13, tents: 3, inside: 80, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
 /** The classes against a dungeon's or raid's bosses: how many times as hard each hits them (its pet and bleeds too), and is hit by them.
  *  The boss's escort and helpers count as him. Each gates the next, and alone, Mage and Hunter fell twice as often as the rest while a Priest couldn't. */
 export const BOSS_CLASS: Partial<Record<import('./loot').ClassId, { dealt?: number; taken?: number }>> = { mage: { dealt: 1.5, taken: 0.65 }, archer: { dealt: 1.35, taken: 0.85 }, shaman: { dealt: 1.2, taken: 0.75 }, warlock: { dealt: 1.1, taken: 0.9 }, priest: { dealt: 0.8, taken: 1.4 } };
