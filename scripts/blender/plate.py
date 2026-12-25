@@ -33,7 +33,7 @@ from leatherkit import own_cape, woven
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 SRC, OUT = args[0], args[1]
-SETS = 9
+SETS = 14
 CLASSES = [int(a) for a in args[2:]] or list(range(SETS))
 
 
@@ -50,6 +50,12 @@ PAL = [
     dict(metal=0xdcae3c, trim=0xf4dc8a, accent=0xb88a28, leather=0x4a2a1c, cloth=0x9a1a26, cloth2=0x7a1420, mail=0xc8a050, glow=0xffd860, emblem='sun'),  # Sunforged
     dict(metal=0x454860, trim=0xa88a44, accent=0x34373f, leather=0x2a2224, cloth=0x2f6f9c, cloth2=0x23252f, mail=0x4a4e60, glow=0x4aa8e8, emblem=None),  # Might
     dict(metal=0xe0a62c, trim=0xf0c860, accent=0xd4d8e2, leather=0x8a5a24, cloth=0xc9ccd8, cloth2=0xe2b442, mail=0xc4c8d4, glow=0xfff0b0, emblem=None),  # Lawbringer
+    # The plain (green) plate, each after one of WoW's green suits, and one more famous blue:
+    dict(metal=0x7464b4, trim=0x1f8290, accent=0x5a48a0, leather=0x1c4a56, cloth=0x3a3070, cloth2=0x3a3070, mail=0x6a5cb0, glow=None, emblem=None, art='outrunner'),  # Wayrunner's
+    dict(metal=0x85829a, trim=0x5c5a74, accent=0x4e3e8e, leather=0x5c3a20, cloth=0x2c2a36, cloth2=0x4a4860, mail=0x6a6880, glow=None, emblem=None, art='mithril'),  # Heavy Mithral
+    dict(metal=0x3c3a5c, trim=0x6a98b4, accent=0x5e90ae, leather=0x2a2430, cloth=0x26243a, cloth2=0x26243a, mail=0x4a5070, glow=None, emblem=None, art='ornate'),  # Ornate Mithral
+    dict(metal=0x1f5664, trim=0x9cb4c4, accent=0x173c4c, leather=0x2a2c34, cloth=0x1c2a34, cloth2=0x1c2a34, mail=0x4a5660, glow=None, emblem=None, art='warleader'),  # Warleader's
+    dict(metal=0xc2c8d6, trim=0x7c86a0, accent=0x2f6fd0, leather=0x23262e, cloth=0x2a2c34, cloth2=0x2f6fd0, mail=0xb4b8c4, glow=None, emblem=None, art='gladiator'),  # Savage Gladiator
 ]
 # Swatches (row, col) on the 8 x 4 atlas
 METAL, METAL_D, TRIM, LEATHER, CLOTH, MAIL, QUILT, DARK = (0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (0, 7)
@@ -147,7 +153,7 @@ def paint_atlas(p):
         out = np.where(mark, te[None, None] * (0.9 + 0.2 * v), out)
         return np.where(border, tb[None, None] * (0.9 + 0.2 * v), out)
     K.paint(TABARD, tabard)
-    for sw, fn in ART.get(p['glow'], {}).items(): K.paint(sw, fn)
+    for sw, fn in ART.get(p.get('art', p['glow']), {}).items(): K.paint(sw, fn)
 
 
 # The Tier 1 sets' patterns, by their glow's colour (tier1kit.py).
@@ -166,6 +172,11 @@ ART = {
                ART3: edge_line(chevrons(worn(_y, 85), (0xf6e0a0, _d), n=4, w=0.09, slope=0.5, reps=1), _d, ((0.5, 0.012),)),   # a feathered gold blade
                ART4: edged(engraved(worn(_w, 86, wear=0.5), _y, 'flutes')), METAL: worn(_y, 87, wear=0.3), SHEET: edged(worn(_y, 88, wear=0.3), rivets=9), HELM: edged(worn(_y, 89, wear=0.3), under=0.02),
                ART6: cape_cloth(woven(0xc6cad8, 90, folds=3), _d, mark_sun)},
+    'outrunner': {ART1: studs(worn(0x7a7c88, 91, 0.6, 1.2), 0xc8ccd6, n=6, y=0.5, r=0.12), SILVER: rolled(0x8a8c98), ART3: edge_line(woven(0x1f8290, 93), 0x0c3a44, ((0.06, 0.05), (0.94, 0.05)))},
+    'mithril': {ART1: worn(0x34333f, 91, 0.55, 1.2), ART3: worn(0x5c3a20, 93, 0.55, 1.1, 0.9)},
+    'ornate': {ART1: worn(0x201e2a, 91, 0.6, 1.3), SILVER: rolled(0xd8a43a), ART2: edged(worn(0x6e9ebc, 92))},
+    'warleader': {ART1: edged(worn(0xa8bccb, 91)), ART2: worn(0x123240, 92, 0.6, 1.2)},
+    'gladiator': {ART1: edged(worn(0x2c2f3a, 91), rivets=9), ART2: woven(0x3a8ae0, 92), SILVER: rolled(0x4a5064)},
 }
 
 
@@ -580,6 +591,137 @@ def build(c, rig, mats):
         plaque(p, METAL, TRIM, [(0, -0.07), (0.04, 0.0), (0.05, 0.07), (0, 0.045), (-0.05, 0.07), (-0.04, 0.0)], (lx, -0.155, 0.135), (1, 0, 0), UP, ll(), thick=0.02, rim_w=0.013, rim_h=0.007)
         done('feet', p, mirror=True)
         cape(ART6)
+
+    # ═════════ 9 Wayrunner's (Outrunner's): violet scales banded in teal, square studded pads ═════════
+    elif c == 9:
+        p = P('head')  # (WoW's has no helm: a plain cap of the same scales, banded in teal)
+        sheet(p, SCALE, HEAD, SH(0.44, 0.49, [(2.1, 0.36), (2.02, 0.7), (1.92, 0.92), (1.8, 1.0)], 0, 360), ns=16, cap=2.14)
+        sheet(p, ART3, HEAD, SH(0.455, 0.505, [(1.86, 0.97), (1.78, 1.02), (1.71, 1.01)], 0, 360), ns=16, rim=RIM, top_rim=True, rim_w=0.016)
+        sheet(p, SCALE, HEAD, SH(0.44, 0.47, [(1.74, 1.02), (1.56, 1.04), (1.34, 1.08), (1.2, 1.18)], 72, 288), ns=12, rim=RIM, rim_w=0.03)
+        for a in (-38, 0, 38): emblem(p, SPIKE, SH(0.455, 0.505, [(1.86, 0.97), (1.78, 1.02), (1.71, 1.01)], -90, 90), 1.785, a, 0.02, 0.034, HEAD, RIM, out=0.012)
+        done('head', p)
+        p = P('shoulders')  # square pads: a violet panel framed in studded grey, a silver diamond on each face
+        for i, (x, r, k) in enumerate(((0.17, 0.205, 1), (0.08, 0.235, 0), (-0.01, 0.255, 0))):
+            A = Sheet((S.x + 0.0 + x, 0, 1.1), (-1, 0, 0.18), (0, 0, 1), r, r * 0.95, [(0.075, 0.96), (0.0, 1.0), (-0.06, 1.05)], -104, 104)
+            sheet(p, ART1 if i != 1 else METAL, ua(), A, ns=5, thick=0.035, rim=SILVER, top_rim=True, rim_w=0.03, rim_h=0.014)
+            if i == 1:
+                for a in (-60, 0, 60): emblem(p, SPIKE, A, 0.0, a, 0.028, 0.034, ua(), SILVER, out=0.02)
+        done('shoulders', p, mirror=True)
+        sh('chest', 'Knight_Body', torso(0.42, 1.27), 0.026, SCALE, metal)
+        p = P('chest', matte)
+        for z, k in ((1.16, 0.9), (0.93, 1.02), (0.76, 1.0)): sheet(p, ART3, {'spine': 0.5, 'chest': 0.5}, Sheet((0, 0, 0), UP, FRONT, 0.3, 0.3, [(z + 0.04, k * 0.98), (z, k * 1.01), (z - 0.04, k)], 0, 360, back=0.235), ns=18, thick=0.022)
+        for q in (-1, 1): sheet(p, ART3, CHEST, Sheet((0, 0, 0), UP, FRONT, 0.29, 0.285, [(1.25, 0.72), (1.12, 0.97), (0.92, 1.03)], *sorted((q * 30, q * 46))), ns=2, thick=0.03)
+        done('chest', p)
+        p = P('chest')
+        for z, a in ((0.93, 38), (0.93, -38), (0.76, 38), (0.76, -38)): emblem(p, SPIKE, Sheet((0, 0, 0), UP, FRONT, 0.3, 0.3, [(1.2, 1.0), (0.7, 1.02)], -90, 90), z, a, 0.016, 0.026, CHEST, SPIKE, out=0.02)
+        for q in (-1, 1):  # scale tassets bound in teal over the hips, the front left open
+            for a0, a1, L in ((22, 82, 0.3), (86, 150, 0.27)): sheet(p, SCALE, HIPS, Sheet((0, 0, 0), UP, FRONT, 0.305, 0.315, [(0.69, 1.0), (0.6, 1.08), (0.69 - L, 1.2)], *sorted((q * a0, q * a1)), back=0.245), ns=5, rim=RIM, rim_w=0.04, rim_h=0.014)
+        done('chest', p)
+        belt(ART3, h=0.1)
+        arms(cuff=0.13, under=SCALE, vambrace=SCALE)
+        legs(under=SCALE, knee=METAL, greave=SCALE)
+
+    # ═════════ 10 Heavy Mithral (Heavy Mithril): plain violet-grey plate, a dark helm with horns out to the sides, fur cuffs ═════════
+    elif c == 10:
+        p = P('head')
+        sheet(p, ART1, HEAD, SH(0.44, 0.49, [(2.16, 0.3), (2.07, 0.68), (1.95, 0.92), (1.8, 1.0), (1.72, 1.02)], 0, 360), ns=16, cap=2.2)
+        sheet(p, ART1, HEAD, SH(0.44, 0.46, [(1.74, 1.02), (1.5, 1.04), (1.34, 1.07), (1.22, 1.14)], 74, 286), ns=12, rim=RIM, rim_w=0.03)
+        for q in (-1, 1): sheet(p, ART1, HEAD, SH(0.455, 0.52, [(1.64, 1.03), (1.5, 1.06), (1.36, 1.0), (1.24, 0.9)], *sorted((q * 6, q * 96)), keel=0.09, kw=50), ns=7, rim=RIM, top_rim=True, rim_w=0.024)
+        sheet(p, ART1, HEAD, SH(0.45, 0.51, [(1.84, 1.0), (1.77, 1.05), (1.72, 1.05)], -98, 98, keel=0.05, kw=50), ns=12, rim=RIM, rim_w=0.024)
+        sheet(p, ART1, HEAD, SH(0.455, 0.53, [(1.8, 1.02), (1.55, 1.06)], -5, 5, keel=0.05), ns=2, thick=0.03)
+        done('head', p)
+        p = P('head', matte); sheet(p, DARK, HEAD, SH(0.42, 0.48, [(1.86, 1.0), (1.6, 1.02), (1.3, 0.92)], -98, 98), ns=8); done('head', p)
+        p = P('head'); horn(p, BONE, (0.42, hy, 1.86), (1, -0.1, 0.05), 0.42, 0.085, HEAD, curl=(-0.15, -0.35, 0.75)); tube(p, RIM, [(0.4, hy, 1.86), (0.46, hy, 1.865)], [0.11, 0.1], HEAD, sides=9); done('head', p, mirror=True)
+        p = P('shoulders'); ax = V(0.42, 0, 1); r = 0.175  # small smooth round pads, no more
+        sheet(p, SHEET2, ua(), Sheet((S.x + 0.1, 0, 1.1), (-1, 0, 0.12), UP, 0.145, 0.13, [(0.085, 0.92), (0.03, 1.0), (-0.035, 1.05)], -112, 112), ns=9, rim=RIM, rim_w=0.02)
+        sheet(p, ACCENT, ua(), Sheet(S + V(0.04, 0, -0.03), ax, FRONT, r, r, [(r * 0.62, 0.34), (r * 0.55, 0.62), (r * 0.36, 0.88), (r * 0.08, 1.03), (-r * 0.16, 1.06)], 0, 360), ns=14, rim=RIM, rim_w=0.022, cap=r * 0.66)
+        done('shoulders', p, mirror=True)
+        torso_plates(under=METAL_D, breast=METAL, hoops=2, tassets=1)
+        belt(ART3, h=0.07, buckle=METAL)
+        arms(cuff=0.12, under=METAL_D)
+        for slot, z, ax_ in (('hands', 0, 0), ('legs', 0, 0)):  # thick rolls of hide at the elbows and round the knees
+            p = P(slot, matte)
+            if slot == 'hands':
+                for x, r in ((0.51, 0.15), (0.565, 0.155)): sheet(p, LEATHER, la(), Sheet((x, 0, 1.107), (-1, 0, 0), UP, r, r, [(-0.035, 0.9), (0, 1.03), (0.035, 0.9)], 0, 360), ns=12, thick=0.03)
+            else:
+                for zz, r in ((0.3, 0.135), (0.245, 0.142)): sheet(p, LEATHER, ll(), Sheet((0.171, -0.005, 0), UP, FRONT, r, r, [(zz + 0.035, 0.9), (zz, 1.03), (zz - 0.035, 0.9)], 0, 360), ns=12, thick=0.03)
+            done(slot, p, mirror=True)
+        legs(knee=METAL, greave=METAL)
+
+    # ═════════ 11 Ornate Mithral (Ornate Mithril): blue steel over black-violet, a gold-eyed black helm, batwing pads ═════════
+    elif c == 11:
+        p = P('head')
+        sheet(p, ART1, HEAD, SH(0.44, 0.49, [(2.13, 0.32), (2.05, 0.68), (1.94, 0.92), (1.84, 1.0)], 0, 360), ns=16, cap=2.17)
+        sheet(p, ART1, HEAD, SH(0.44, 0.46, [(1.86, 1.0), (1.6, 1.03), (1.36, 1.06), (1.22, 1.14)], 72, 288), ns=12, rim=RIM, rim_w=0.03)
+        sheet(p, ART1, HEAD, SH(0.455, 0.51, [(1.9, 0.98), (1.82, 1.04), (1.77, 1.05)], -98, 98, keel=0.05, kw=50), ns=12, rim=SILVER, rim_w=0.034, rim_h=0.018)  # the eyes' opening framed in gold
+        sheet(p, ART1, HEAD, SH(0.455, 0.52, [(1.63, 1.04), (1.5, 1.07, 0.03), (1.36, 1.0, 0.03), (1.23, 0.88)], -98, 98, keel=0.1, kw=50), ns=12, rim=SILVER, top_rim=True, rim_w=0.03, rim_h=0.016)
+        done('head', p)
+        p = P('head', matte); sheet(p, DARK, HEAD, SH(0.42, 0.48, [(1.86, 1.0), (1.6, 1.02), (1.3, 0.92)], -98, 98), ns=8); done('head', p)
+        p = P('head')
+        for q in (0,): horn(p, METAL, (0.43, hy + 0.05, 1.92), (0.5, 0.5, 0.6), 0.24, 0.05, HEAD, curl=(0, 0.3, 0.5), sides=5)
+        done('head', p, mirror=True)
+        pauldrons(3, 0.215, sw=SHEET2, top=SHEET)
+        p = P('shoulders')  # a batwing off the outer edge of each: three points on a web of plate
+        for y, L, dx, dz in ((-0.13, 0.25, 0.8, 0.45), (0.0, 0.33, 0.85, 0.75), (0.13, 0.25, 0.8, 0.45)): blade_geo(p, SHEET, S + V(0.12, y * 0.8, 0.02), V(dx, y * 2.4, dz), V(0, 1, 0), L, 0.2, t=0.05, bend=V(0, 0, 0.05), bones=ua(), profile=WEDGE)
+        done('shoulders', p, mirror=True)
+        torso_plates(under=METAL_D, breast=ART2, hoops=3, tassets=2, tasset_sw=SHEET2)
+        belt(LEATHER, h=0.06, buckle=TRIM)
+        arms(cuff=0.17, vambrace=SHEET)
+        legs(knee=SHEET, greave=SHEET, flare=0.12)
+        bells(ART2, 0.175)  # wide pale cuffs to the boots
+
+    # ═════════ 12 Warleader's: dark teal plate edged in pale steel, wedges standing tall on the shoulders ═════════
+    elif c == 12:
+        helm(visor='T', keel=0.1)
+        p = P('head')  # (WoW's greens of this suit show no helm: a pale crest plate and two swept cheek fins, as its greaves')
+        blade_geo(p, ART1, (0, hy - 0.47, 1.9), V(0, 0.35, 1), V(1, 0, 0), 0.34, 0.2, t=0.05, bend=V(0, 0.12, 0), bones=HEAD, profile=WEDGE); done('head', p)
+        p = P('head'); blade_geo(p, ART1, (0.44, hy + 0.02, 1.72), V(0.35, 0.35, 1), V(0, 1, 0), 0.34, 0.2, t=0.04, bend=V(0, 0.08, 0), bones=HEAD, profile=WEDGE); done('head', p, mirror=True)
+        p = P('shoulders')  # two sheets on the arm, and over them the wedge: a tall shield of plate flaring upward, pale at its edges
+        for i in (2, 1): sheet(p, SHEET, ua(), Sheet((S.x + 0.05 + 0.05 * i, 0, 1.1), (-1, 0, 0.12), UP, 0.19 - 0.015 * i, 0.17 - 0.012 * i, [(0.085, 0.92), (0.03, 1.0), (-0.035, 1.05)], -112, 112), ns=9, rim=RIM, rim_w=0.024)
+        done('shoulders', p, mirror=True)
+        p = stand(); q, up = V(0.455, 0, 1.02), V(0.4, 0, 1)
+        plaque(p, METAL, TRIM, [(-0.15, 0.0), (0.15, 0.0), (0.2, 0.2), (0.26, 0.5), (0.12, 0.42), (0.0, 0.46), (-0.12, 0.42), (-0.26, 0.5), (-0.2, 0.2)], q + V(0.09, 0, 0), (0, 1, 0), up, SHO, thick=0.06, rim_w=0.05, rim_h=0.02)
+        plaque(p, ART2, TRIM, [(-0.09, 0.04), (0.09, 0.04), (0.14, 0.32), (0.0, 0.24), (-0.14, 0.32)], q + V(0.13, 0, 0.02), (0, 1, 0), up, SHO, thick=0.04, rim_w=0.018)
+        for s in (-1, 1):  # its sides, closing it to a box open at the top
+            pts = [(-0.02, 0.05), (0.13, 0.0), (0.15, 0.2), (0.27, 0.48), (0.12, 0.36), (0.0, 0.2)]
+            plaque(p, METAL, TRIM, pts if s < 0 else pts[::-1], q + V(-0.05, 0.16 * s, 0.0), (1, 0, 0), (0.05, 0.16 * s, 1), SHO, thick=0.05, rim_w=0.035, rim_h=0.016)
+        done('shoulders', p, mirror=True)
+        torso_plates(under=METAL_D, breast=SHEET, hoops=3, tassets=2)
+        p = P('chest'); sheet(p, ART1, CHEST, Sheet((0, 0, 0), UP, FRONT, 0.305, 0.305, [(1.13, 0.96), (1.06, 1.08), (0.99, 1.1)], -58, 58, keel=0.04), ns=10, thick=0.02, rim=RIM, rim_w=0.016); done('chest', p)
+        belt(ART1, h=0.07, buckle=METAL)
+        arms(cuff=0.16, vambrace=SHEET)
+        p = P('hands'); blade_geo(p, ART1, (0.6, 0, 1.23), V(-1, 0, 0.45), V(0, 1, 0), 0.26, 0.17, t=0.04, bones=la(), profile=WEDGE); done('hands', p, mirror=True)
+        legs(knee=ART1, greave=SHEET, flare=0.15)
+        p = P('feet')  # the greaves' tops winged up past the knee
+        for x, y in ((0.12, 0.0), (-0.1, 0.0), (0.0, -0.13)): blade_geo(p, ART1 if y else SHEET, (0.171 + x, y, 0.16), V(x * 3, y * 2, 1), V(y * 8, 1 if x else 0, 0) if x else V(1, 0, 0), 0.23, 0.16, t=0.03, bones=ll(), profile=WEDGE)
+        done('feet', p, mirror=True)
+
+    # ═════════ 13 Savage Gladiator: a closed pale helm under a blue brush, a silver breastplate over mail, bare shoulders ═════════
+    elif c == 13:
+        p = P('head')
+        sheet(p, SHEET, HEAD, SH(0.44, 0.49, [(2.15, 0.3), (2.07, 0.66), (1.95, 0.92), (1.8, 1.0)], 0, 360), ns=18, cap=2.19)
+        sheet(p, SHEET, HEAD, SH(0.44, 0.46, [(1.84, 1.0), (1.55, 1.03), (1.34, 1.06), (1.2, 1.16)], 76, 284), ns=12, rim=RIM, rim_w=0.03)
+        sheet(p, SHEET, HEAD, SH(0.455, 0.51, [(1.88, 0.98), (1.8, 1.04), (1.75, 1.04)], -98, 98, keel=0.05, kw=50), ns=12, rim=RIM, rim_w=0.026)
+        for q in (-1, 1): sheet(p, SHEET, HEAD, SH(0.455, 0.52, [(1.64, 1.03), (1.48, 1.07, 0.03), (1.32, 1.0, 0.04), (1.18, 0.86, 0.03)], *sorted((q * 5, q * 98)), keel=0.12, kw=50), ns=8, rim=RIM, top_rim=True, rim_w=0.026)
+        tube(p, RIM, [V(0, hy, 1.72) + V(0, math.sin(t), math.cos(t)) * 0.47 for t in np.linspace(-1.3, 1.35, 11)], [0.03] + [0.055] * 9 + [0.03], HEAD, sides=6)
+        done('head', p)
+        p = P('head', matte); sheet(p, DARK, HEAD, SH(0.42, 0.48, [(1.86, 1.0), (1.6, 1.02), (1.3, 0.92)], -98, 98), ns=8); done('head', p)
+        p = P('head', matte)  # the brush: stiff blue bristle from the brow to the nape, cut square
+        for k in range(15):
+            t = math.radians(-70 + 142 * k / 14); d = V(0, math.sin(t), math.cos(t)); at = V(0, hy, 1.72) + d * 0.46
+            tube(p, ART2 if k % 2 else ACCENT, [at, at + d * 0.1, at + d * 0.27, at + d * 0.3], [0.042, 0.05, 0.062, 0.05], HEAD, sides=4)
+        done('head', p)
+        p = P('shoulders', matte)  # (his shoulders are bare but for a strap of dark leather)
+        sheet(p, LEATHER, ua(), Sheet((S.x + 0.06, 0, 1.1), (-1, 0, 0.12), UP, 0.14, 0.13, [(0.07, 0.95), (0.0, 1.0), (-0.05, 1.05)], -115, 115), ns=9, rim=SILVER, top_rim=True, rim_w=0.02); done('shoulders', p, mirror=True)
+        torso_plates(under=MAIL, breast=SHEET, hoops=0, tassets=0)
+        p = P('chest'); skirt_ = Sheet((0, 0, 0), UP, FRONT, 0.315, 0.32, [(0.7, 1.0), (0.58, 1.07), (0.44, 1.17)], 0, 360, back=0.25); sheet(p, MAIL, HIPS, skirt_, ns=20, thick=0.02, rim=RIM, rim_w=0.02); done('chest', p)
+        belt(LEATHER, h=0.07, buckle=TRIM)
+        arms(cuff=0.15, under=METAL_D, vambrace=ART1)
+        p = P('hands')  # dark bracers of three great lapping hoops to over the elbow
+        for x, r in ((0.6, 0.15), (0.54, 0.162), (0.48, 0.174)): sheet(p, ART1, la(), Sheet((x, 0, 1.107), (-1, 0, 0), UP, r, r, [(-0.05, 0.92), (0.0, 1.0), (0.045, 1.1)], 0, 360), ns=12, thick=0.03, rim=SILVER, rim_w=0.022)
+        done('hands', p, mirror=True)
+        legs(under=MAIL, knee=ART1, greave=ART1, flare=0.15)
+        bells(ART1, 0.165)
 
     return join_slots(objs, 'Plate')
 

@@ -1064,9 +1064,10 @@ for (const [key, m] of Object.entries(MODELS)) {
     head.getParentNode()?.addChild(node);
     await doc.transform(unpartition()); // (one buffer, as a .glb needs)
   }
-  for (let n = 0; m.sets && n < 18; n++) { // (a set per class, then the classes' own: as many as were built)
+  // (every set that was built, or with SETS="9 10" those alone: put the hero's own file back with git after that)
+  for (const n of m.sets ? process.env.SETS?.split(' ') ?? Array.from({ length: 40 }, (_, i) => i) : []) {
     const file = `${process.env.MOBS ?? 'mobs'}/${m.setsDir ?? m.sets}/${m.sets}_${n}.glb`;
-    if (n >= 6 && !existsSync(file)) break;
+    if (!existsSync(file)) { if (n >= 6) continue; throw new Error(`${file} is missing`); }
     const pd = await io.read(file);
     const body = root.listNodes().find(x => x.getSkin() && x.getMesh());
     const names = sk => sk.listJoints().map(j => j.getName()).join();

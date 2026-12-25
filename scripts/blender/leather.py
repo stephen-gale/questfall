@@ -30,7 +30,7 @@ from tier1kit import *
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 SRC, OUT = args[0], args[1]
-SETS = 11
+SETS = 16
 CLASSES = [int(a) for a in args[2:]] or list(range(SETS))
 
 # ── The sets' palettes ────────────────────────────────────────────────────────────────────────────────────────────
@@ -48,6 +48,12 @@ PAL = [
     dict(leather=0x24232e, accent=0xa8161e, accent2=0x434a62, cloth=0x26242c, fur=0x3a3640, metal=0x9a9dac, scale=0x2c3040, leaf=0x6a8a3a, cape=0x26242c, thread=0x6a6c78, glow=0xff3030), # Nightslayer
     dict(leather=0x2c2830, accent=0xd8a63a, accent2=0x9c1a20, cloth=0x9c1a20, fur=0xcfc6bc, metal=0xb6bcc8, scale=0x8e949e, leaf=0x6a8a3a, cape=0x7a1c1c, glow=None, art=9),     # Giantstalker
     dict(leather=0x74502f, accent=0xd9c69c, accent2=0x5a3c22, cloth=0x6e4c2e, fur=0x5a4a32, metal=0xc4ccd2, scale=0x7a5432, leaf=0x68a02c, cape=0x3e5a24, tip=0xa88454, glow=None, art=10),     # Cenarion
+    # The plain (green) leathers, each after one of WoW's green suits:
+    dict(leather=0x74502e, accent=0x5a6430, accent2=0x8a6a40, cloth=0x5e6a2c, fur=0x6a5a3a, metal=0x9a8a68, scale=0x74502e, leaf=0x6a8a3a, cape=0x4e5a28, thread=0x3a2816, glow=None),   # Forester's
+    dict(leather=0x4e2c18, accent=0x6e3e20, accent2=0x3a2012, cloth=0x4e2c18, fur=0x5a4632, metal=0xc4c8d0, scale=0x4e2c18, leaf=0x6a8a3a, cape=0xb07a24, thread=0x7a5636, glow=None, art=12),   # Insignia
+    dict(leather=0x26347a, accent=0x8c6440, accent2=0x5e4634, cloth=0x26347a, fur=0x6a5a4a, metal=0xb08a5a, scale=0x26347a, leaf=0x6a8a3a, cape=0x2456a4, thread=0x8c6440, glow=None, art=13),   # Glyphed
+    dict(leather=0x33262a, accent=0x9c3a3c, accent2=0xc08a3a, cloth=0x3a2a2c, fur=0x5a4a40, metal=0xc8ccd2, scale=0x33262a, leaf=0x6a8a3a, cape=0x7a2428, thread=0xb0a898, glow=None),   # Heraldic
+    dict(leather=0x241c24, accent=0x8a4a34, accent2=0xb8a4a8, cloth=0x1e1820, fur=0x4a4044, metal=0xc0acb0, scale=0x241c24, leaf=0x6a8a3a, cape=0x5a2c22, thread=0x9a8488, glow=None, art=15),   # Wicked
 ]
 # Swatches (row, col) on the 8 x 4 atlas (leatherkit.py paints them): plain hide, the same dark, the accents', cloth, fur
 LEATHER, LEATHER_D, ACCENT, CLOTH, FUR, STUD, METAL, DARK = (0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (0, 7)
@@ -55,6 +61,7 @@ SCALE, BONE, ACCENT2, SWIRL, BARK, LEAF, STRIPE = (1, 1), (1, 2), (1, 3), (1, 4)
 # (a gem's, then the panels', stitched along their edge: of the hide, of the dark, of each accent, studded, of cloth; edges' piping)
 GEM, PANEL, PANEL_D, PANEL_A, PANEL_A2, STUDDED, HEM, EDGE = (3, 5), (2, 1), (2, 2), (2, 3), (2, 4), (2, 5), (2, 6), (2, 7)
 EDGE_A, EDGE_D, PLATE, STRAP, CAPE = (3, 0), (3, 1), (3, 2), (3, 3), (3, 4)
+EDGE_P = LEAF  # (sets 11 on: piping in the second accent, where the feathers' swatch is)
 
 ART1, ART2, ART3, ART4, ART5, ART6 = SWIRL, BARK, STRIPE, STUD, (3, 6), STUDDED  # (what the Tier 1 sets paint their own patterns over)
 
@@ -122,6 +129,8 @@ _brown, _cream = 0x74502f, 0xdccaa2
 ART = {
     8: {ART1: quilted(_ink, 4, 3), ART2: edge_line(worn(_steel, 91, 0.45, 1.25), _grey, ((0.07, 0.05),)), ART3: chevrons(hide(0x24232e, 92), (_red, _grey), n=4, w=0.1, slope=0.7),
         ART4: worn(_grey, 93, 0.55, 1.25), ART5: panel(worn(0x33374a, 94, 0.55, 1.2), stitch=0), CAPE: cape_cloth(woven(0x22212b, 95, folds=3), _red, mark_skull)},
+    12: {LEAF: piping(0x8a9098, 90)}, 15: {LEAF: piping(0xb8a4a8, 90)},
+    13: {SWIRL: scrolls(hide(0x565e68, 91), 0x74482c, reps=2)},
     9: {ART1: edge_line(panel(worn(_iron, 91), stitch=0), _gold, ((0.12, 0.03),)), ART2: chevrons(pelt(_pale, 92), (_gold, 0x3a2c30, _gold), n=3, w=0.13, slope=0.8), ART3: scrolls(worn(0x3a3a46, 93), _gold, reps=2),
         ART4: chevrons(hide(0x2c2830, 94), (_gold, _pale), n=4, w=0.1, slope=0.9, reps=2), ART5: studs(panel(worn(_iron, 95), stitch=0), _gold, n=4, y=0.5, r=0.2), CAPE: cape_cloth(woven(0x8a1a20, 96, folds=3), _gold, mark_star)},
     10: {ART1: scales(_brown, 0xb08c5c, across=7, down=5), ART2: scrolls(hide(_brown, 91), _cream, reps=2), ART3: edge_line(lattice(woven(_cream, 92, folds=2), 0x8a6438, 0xb8905a, nx=4, ny=0.75, w=0.05, every=2), 0x6a4826, ((0.05, 0.05), (0.93, 0.04))),
@@ -580,6 +589,115 @@ def build(c, rig, mats):
 
     # Her cape, in the set's own colours.
     own_cape(objs, 'chest', 'Rogue_Cape', CAPE, rig, matte, f'Leather_chest_{len(objs["chest"])}')  # (the game hides hers under it, gearLook.ts)
+
+    # ═════════ 11 Forester's (Forest Leather): olive cloth under brown hide, round padded shoulders, great cuffs at the knee ═════════
+    if c == 11:
+        brow(PANEL, EDGE_D, h=0.045)  # (WoW's has no hat: a band of its hide)
+        pads(3, 0.225, sw=PANEL, rim=EDGE_D, lean=0.5, crest=PANEL, sleeve=CLOTH)
+        sh('chest', 'Rogue_Body', torso(0.36, 1.25), 0.024, CLOTH)
+        p = P('chest')  # a cloth tunic, open at the throat over a cord, a hide girdle rising to a point
+        sheet(p, HEM, CHEST, BD(0.225, 0.215, [(1.27, 0.88), (1.2, 1.0), (1.12, 1.14)], 16, 344), ns=14, thick=0.014, rim=EDGE_A, rim_w=0.02)
+        F = BD(0.288, 0.292, [(1.17, 0.76), (1.08, 0.88), (0.97, 0.98), (0.86, 1.0), (0.74, 1.0)], 0, 90)
+        lace(p, STRAP, lambda x, z: F.at(math.degrees(x / 0.288), *F.row_at(z), 0.0), 0.98, 1.16, 0.045, 3, CHEST)
+        sheet(p, PANEL, SPINE, BD(0.3, 0.303, [(0.9, 0.99), (0.8, 1.0), (0.7, 1.0)], 0, 360, back=0.243), ns=16, rim=EDGE_D, top_rim=True, rim_w=0.02)
+        sheet(p, PANEL, SPINE, BD(0.31, 0.315, [(0.99, 0.985), (0.9, 1.01), (0.72, 1.01)], -24, 24, keel=0.02, kw=24), ns=6, rim=EDGE_D, top_rim=True, rim_w=0.018)
+        sheet(p, HEM, HIPS, BD(0.32, 0.3, [(0.68, 0.97), (0.58, 1.06), (0.47, 1.14)], 0, 360, back=0.25), ns=20, thick=0.012)
+        done('chest', p); belt(sw=PANEL, h=0.08, tail=False, plate=PANEL)
+        gloves(sw=CLOTH, cuff=PANEL, rim=EDGE_D, hand_=PANEL_A, flare=1.5, straps=1)
+        leggings(sw=CLOTH, thigh=None, knee=None, strap=False)
+        p = P('legs')  # knee guards belling out over the shins
+        sheet(p, PANEL, ll(), LEG(0.125, 0.13, [(0.35, 0.82), (0.31, 1.04, 0.02), (0.25, 1.1, 0.01), (0.19, 1.26)], 180, keel=0.015), ns=12, rim=EDGE_D, top_rim=True, rim_w=0.022)
+        done('legs', p, mirror=True)
+        boots(sw=CLOTH, cuff=None, toe=None, laces=False, strap=False, sole=LEATHER_D)
+
+    # ═════════ 12 Insignia: dark brown hide studded with silver all over, long side skirts, a small studded cap ═════════
+    elif c == 12:
+        p = P('head')
+        sheet(p, STUDDED, HEAD, HD(0.42, 0.46, [(2.09, 0.36), (2.01, 0.7), (1.91, 0.92), (1.8, 1.0)], 0, 360), ns=16, cap=2.13, rim=EDGE_D, rim_w=0.02); done('head', p)
+        brow(STUD, EDGE_P, z=1.79, h=0.035)
+        pads(3, 0.225, sw=STUDDED, rim=EDGE_D, crest=STUD)
+        jerkin(LEATHER, front=STUDDED, rim=EDGE_D, laced=False, open_=2, waist=STUD)
+        p = P('chest', metal)  # silver bosses in rows down the breast, a great one in the middle
+        F = BD(0.288, 0.292, [(1.17, 0.76), (1.08, 0.88), (0.97, 0.98), (0.86, 1.0), (0.74, 1.0)], -90, 90)
+        for z in (1.09, 1.0, 0.91):
+            for a in (-48, -28, 28, 48): v = F.at(a, *F.row_at(z), 0.03); ball(p, METAL, v, (0.022, 0.016, 0.028), SPINE, rings=3, sides=6)
+        ball(p, METAL, F.at(0, *F.row_at(0.99), 0.035), (0.04, 0.02, 0.055), SPINE, rings=4, sides=7); done('chest', p)
+        flaps(STUDDED, EDGE_D, n=3, L=0.34, gap=20, seg=((0, 60), (64, 118), (122, 168))); belt(frame=METAL)
+        gloves(cuff=STUDDED, hand_=PANEL_D, rim=EDGE_D, straps=2, flare=1.3)
+        leggings(thigh=STUDDED, knee=PANEL_D, rim=EDGE_D)
+        boots(cuff=STUDDED, rim=EDGE_D, toe=STUDDED, flare=1.28)
+
+    # ═════════ 13 Glyphed: navy cloth edged in bronze, layered brown pads, grey leggings coiled with brown, tall ears on the cap ═════════
+    elif c == 13:
+        p = P('head')
+        sheet(p, PANEL_A2, HEAD, HD(0.42, 0.46, [(2.09, 0.36), (2.01, 0.7), (1.91, 0.92), (1.8, 1.0), (1.73, 1.01)], 0, 360), ns=16, cap=2.13, rim=EDGE_A, rim_w=0.024)
+        sheet(p, PANEL_A, HEAD, HD(0.43, 0.475, [(1.98, 0.8), (1.86, 1.0), (1.74, 1.03), (1.66, 1.02)], -20, 20, keel=0.03, kw=20), ns=5, rim=EDGE_A, rim_w=0.016)
+        for q in (-1, 1): sheet(p, PANEL_A2, HEAD, HD(0.43, 0.46, [(1.76, 1.0), (1.55, 1.03), (1.34, 0.98)], *sorted((q * 62, q * 102))), ns=4, rim=EDGE_A, rim_w=0.018)
+        done('head', p)
+        p = P('head')  # the tall blue ears
+        blade_geo(p, PANEL, (0.3, HY - 0.02, 1.94), V(0.42, 0.1, 1), V(0.8, 0.1, -0.35), 0.6, 0.23, t=0.06, bend=V(-0.09, 0, 0), bones=HEAD); done('head', p, mirror=True)
+        pads(3, 0.2, sw=PANEL_A2, rim=EDGE_A)
+        p = P('shoulders')  # their edges turned up in two horns front and back
+        for y in (-0.14, 0.14): blade_geo(p, PANEL_A, S + V(0.07, y, 0.05), V(0.5, y * 2.5, 1.1), V(0, 1, 0), 0.24, 0.2, t=0.05, bones=ua(), profile=WEDGE)
+        done('shoulders', p, mirror=True)
+        jerkin(CLOTH, front=PANEL, rim=EDGE_A, laced=False, open_=1, waist=PANEL_A2)
+        p = P('chest'); sheet(p, PANEL_A, SPINE, BD(0.312, 0.318, [(0.99, 0.97), (0.93, 1.0), (0.72, 1.01)], -20, 20, keel=0.02, kw=20), ns=5, rim=EDGE_A, top_rim=True, rim_w=0.018); done('chest', p)
+        belt(sw=PANEL_A)
+        gloves(sw=CLOTH, cuff=PANEL_A2, hand_=PANEL, rim=EDGE_A, straps=0, flare=1.45)
+        leggings(sw=SWIRL, thigh=SWIRL, knee=PANEL, rim=EDGE_A, strap=False)
+        p = P('legs'); sheet(p, PANEL_A2, ll(), LEG(0.118, 0.12, [(0.28, 0.98), (0.235, 1.06), (0.2, 1.14)], 180), ns=12, rim=EDGE_A, top_rim=True, rim_w=0.018); done('legs', p, mirror=True)
+        boots(sw=CLOTH, cuff=PANEL_A2, rim=EDGE_A, toe=PANEL, laces=False, flare=1.1, top=0.18)
+
+    # ═════════ 14 Heraldic: a red and gold helm of three horns, broad red pads banded dark and studded, black hide ═════════
+    elif c == 14:
+        p = P('head')
+        sheet(p, PANEL_A, HEAD, HD(0.42, 0.46, [(2.09, 0.36), (2.01, 0.7), (1.91, 0.92), (1.8, 1.0)], 0, 360), ns=16, cap=2.13)
+        sheet(p, PANEL_A2, HEAD, HD(0.43, 0.475, [(1.92, 0.94), (1.83, 1.02), (1.75, 1.03)], -104, 104, keel=0.03, kw=40), ns=14, rim=EDGE_A, top_rim=True, rim_w=0.02)
+        for q in (-1, 1): sheet(p, PANEL_A, HEAD, HD(0.43, 0.49, [(1.78, 1.02), (1.56, 1.04), (1.36, 0.98), (1.24, 0.86)], *sorted((q * 36, q * 104))), ns=6, rim=EDGE_A, rim_w=0.022)
+        sheet(p, PANEL_A2, HEAD, HD(0.435, 0.51, [(1.8, 1.0), (1.6, 1.03)], -5, 5, keel=0.03), ns=2, thick=0.025)
+        sheet(p, PANEL_A, HEAD, HD(0.42, 0.44, [(1.8, 1.0), (1.55, 1.03), (1.32, 1.07)], 100, 260), ns=10, rim=EDGE_A, rim_w=0.022)
+        tube(p, ACCENT, [(0, HY - 0.43, 1.9), (0, HY - 0.47, 2.06), (0, HY - 0.44, 2.24), (0, HY - 0.38, 2.38)], [0.075, 0.06, 0.035, 0.0], HEAD, sides=7); done('head', p)
+        p = P('head'); tube(p, ACCENT, [(0.36, HY - 0.05, 1.88), (0.48, HY - 0.06, 1.9), (0.57, HY - 0.06, 1.97), (0.61, HY - 0.05, 2.09), (0.6, HY - 0.04, 2.21), (0.56, HY - 0.03, 2.33), (0.5, HY - 0.02, 2.44)], [0.09, 0.085, 0.075, 0.062, 0.046, 0.026, 0.0], HEAD, sides=7)
+        tube(p, ACCENT2, [(0.42, HY - 0.055, 1.915), (0.47, HY - 0.055, 1.93)], [0.1, 0.1], HEAD, sides=8); done('head', p, mirror=True)
+        pads(3, 0.24, sw=PANEL_A, rim=EDGE_A, sleeve=LEATHER)
+        p = P('shoulders', metal)  # a dark band over each, three silver bosses on it
+        ax = V(0.42, 0, 1).normalized(); t = V(1, 0, -0.42).normalized(); r = 0.24
+        A = Sheet(S + V(0.02, 0, -0.04) + t * 0.02, t, UP, r * 1.1, r * 0.6, [(0.07, 0.95), (0.0, 1.0), (-0.07, 0.95)], -80, 80)
+        sheet(p, PANEL_D, ua(), A, ns=9, thick=0.025, rim=EDGE_D, top_rim=True, rim_w=0.016, rim_h=0.01)
+        for a in (-52, 0, 52): ball(p, METAL, A.at(a, 0.0, 1.0, 0.035), (0.036, 0.036, 0.026), ua(), rings=3, sides=7)
+        done('shoulders', p, mirror=True)
+        jerkin(LEATHER, front=STUDDED, rim=EDGE_A, yoke=PANEL_D, waist=STUD); flaps(PANEL_A, EDGE_A, n=2, L=0.2, gap=14); belt(frame=METAL)
+        gloves(cuff=PANEL_D, hand_=PANEL_D, rim=EDGE_A, straps=1, flare=1.3)
+        leggings(thigh=STUDDED, knee=PANEL_A, rim=EDGE_A)
+        boots(cuff=STUD, rim=EDGE_A, toe=PANEL_D, flare=1.25, laces=False)
+
+    # ═════════ 15 Wicked (Wicked Leather): black hide set with pale rings, russet pads flared outward, long gloves ═════════
+    elif c == 15:
+        def ring(p, at, n, r, bones, t=0.011):  # a ring of pale steel sewn to the hide
+            n = V(*n).normalized(); u = n.cross(V(0, 0, 1)); u = u.normalized() if u.length > 0.1 else V(1, 0, 0); w = n.cross(u)
+            tube(p, METAL, [V(*at) + (u * math.cos(k) + w * math.sin(k) * 1.15) * r for k in np.linspace(0, 2 * math.pi, 10)], [t] * 10, bones, sides=5)
+        p = P('head')  # (WoW's headband)
+        sheet(p, PANEL, HEAD, HD(0.4, 0.44, [(1.86, 0.95), (1.78, 1.02), (1.7, 1.01)], 0, 360), ns=16, rim=EDGE_A, top_rim=True, rim_w=0.018)
+        ball(p, PANEL, (0.05, 0.4, 1.78), (0.055, 0.045, 0.045), HEAD, rings=4, sides=7)
+        for sx in (1, -1): blade_geo(p, PANEL, (0.05 + 0.03 * sx, 0.41, 1.76), V(0.3 * sx, 0.3, -1), V(1, 0, 0), 0.3, 0.11, t=0.02, bones=HEAD)
+        done('head', p); p = P('head', metal); ring(p, (0, HY - 0.475, 1.78), (0, -1, 0), 0.045, HEAD); done('head', p)
+        pads(2, 0.18, sw=PANEL_A, rim=EDGE_D)
+        p = P('shoulders')  # a broad slab of russet hide over each, wider at its outer edge
+        plaque(p, PANEL_A, EDGE_D, [(-0.1, -0.15), (0.12, -0.17), (0.3, -0.25), (0.27, 0.0), (0.3, 0.25), (0.12, 0.17), (-0.1, 0.15)], S + V(-0.02, 0, 0.12), (1, 0, 0.42), (0, 1, 0), ua(), thick=0.06, rim_w=0.03)
+        done('shoulders', p, mirror=True)
+        jerkin(LEATHER, front=PANEL, rim=EDGE_P, laced=False, open_=1, waist=PANEL)
+        p = P('chest', metal)
+        F = BD(0.288, 0.292, [(1.17, 0.76), (1.08, 0.88), (0.97, 0.98), (0.86, 1.0), (0.74, 1.0)], -90, 90)
+        for a, z, r in ((0, 1.02, 0.06), (0, 1.12, 0.03), (-30, 1.03, 0.026), (30, 1.03, 0.026), (0, 0.8, 0.036), (-19, 0.8, 0.032), (19, 0.8, 0.032)):
+            v = F.at(a, *F.row_at(z), 0.032); ring(p, v, (math.sin(math.radians(a)), -math.cos(math.radians(a)), 0.05), r, SPINE)
+        done('chest', p)
+        belt(sw=PANEL_D, h=0.09, tail=False); flaps(PANEL, EDGE_D, n=2, L=0.14, gap=22)
+        gloves(cuff=PANEL, hand_=PANEL_D, rim=EDGE_P, straps=0, flare=1.4)
+        p = P('hands', metal); ring(p, (0.62, -0.02, 1.243), (0, -0.2, 1), 0.034, la()); done('hands', p, mirror=True)
+        leggings(thigh=PANEL, knee=PANEL_A2, rim=EDGE_D, strap=False)
+        p = P('legs', metal); ring(p, (LX, -0.13, 0.4), (0, -1, 0), 0.03, ul()); done('legs', p, mirror=True)
+        boots(cuff=PANEL, rim=EDGE_D, toe=PANEL, laces=False, flare=1.2)
+
     return join_slots(objs, 'Leather')
 
 
