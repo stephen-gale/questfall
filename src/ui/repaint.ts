@@ -26,6 +26,9 @@ function swatches(meshes: THREE.Mesh[]): number[] {
   return out;
 }
 
+/** Whether a swatch is the near-black of a helm's inside. */
+const black = (d: Uint8ClampedArray) => { let s = 0; for (let o = 0; o < d.length; o += 4) s += lum(d[o], d[o + 1], d[o + 2]); return s / (d.length / 4) < 23; };
+
 const done = new Map<string, THREE.Texture>();
 /** `from`'s paint in `colours` (three, as rrggbb: main, second, trim) where `meshes`, one piece, use it. Kept by `key`. */
 export function repainted(key: string, from: THREE.Texture, meshes: THREE.Mesh[], colours: string): THREE.Texture {
@@ -37,7 +40,7 @@ export function repainted(key: string, from: THREE.Texture, meshes: THREE.Mesh[]
   const use = swatches(meshes), all = use.reduce((x, y) => x + y, 0) || 1, w = W / ACROSS, h = H / DOWN;
   const to = colours.split(' ').map(s => [0, 2, 4].map(i => parseInt(s.slice(i, i + 2), 16) / 255) as RGB);
   // What's on the piece: a grid of points from every swatch it uses, weighing what the swatch covers.
-  const boxes = use.map((k, i) => ({ k: k / all, px: k > all * 0.002 ? g.getImageData((i % ACROSS) * w, Math.floor(i / ACROSS) * h, w, h) : null, i })).filter(b => b.px);
+  const boxes = use.map((k, i) => ({ k: k / all, px: k > all * 0.002 ? g.getImageData((i % ACROSS) * w, Math.floor(i / ACROSS) * h, w, h) : null, i })).filter(b => b.px && !black(b.px.data)); // (the dark inside a helm stays dark)
   const pts: { at: RGB; l: number; k: number }[] = [];
   for (const { k, px } of boxes) for (let y = 3; y < h; y += 5) for (let x = 3; x < w; x += 5) { const o = (y * w + x) * 4, d = px!.data, r = d[o] / 255, gr = d[o + 1] / 255, b = d[o + 2] / 255; pts.push({ at: place(r, gr, b), l: lum(r, gr, b), k }); }
   // Up to three middles: the heaviest swatch's, then twice whatever's furthest from those there are (not a speck, and not

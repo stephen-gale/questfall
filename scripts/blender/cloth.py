@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gnollkit as K
 from gnollkit import Part, V, tube, ball, swatch_uv, blade_geo, WEDGE
 from armourkit import *
-from platekit import Sheet, sheet, worn, value
+from platekit import Sheet, sheet, face_helm, worn, value
 from leatherkit import *
 from tier1kit import *
 
@@ -842,13 +842,7 @@ def build(c, rig, mats):
 
     # ═════════ 25 Ebonhold: black mail, great blue-black fluted pads, a black helm with a pale-edged visor and bone horns ═════════
     elif c == 25:
-        p = P('head', metal)
-        sheet(p, ART2, HEAD, HD(0.42, 0.47, [(2.14, 0.24), (2.05, 0.6), (1.92, 0.9), (1.8, 1.0)], 0, 360), ns=16, cap=2.18)
-        sheet(p, ART2, HEAD, HD(0.42, 0.44, [(1.84, 1.0), (1.55, 1.03), (1.34, 1.07), (1.2, 1.14)], 74, 286), ns=12, rim=EDGE, rim_w=0.028)
-        sheet(p, ART2, HEAD, HD(0.44, 0.49, [(1.9, 0.98), (1.82, 1.04), (1.75, 1.04)], -98, 98, keel=0.06, kw=40), ns=12, rim=EDGE, rim_w=0.034)
-        sheet(p, ART2, HEAD, HD(0.44, 0.5, [(1.62, 1.03), (1.46, 1.06, 0.05), (1.28, 0.98, 0.07), (1.14, 0.82, 0.07)], -98, 98, keel=0.13, kw=45), ns=14, rim=EDGE, top_rim=True, rim_w=0.03)
-        tube(p, TRIM, [(0, HY - 0.66, 1.6), (0, HY - 0.69, 1.42), (0, HY - 0.67, 1.2)], [0.02, 0.022, 0.014], HEAD, sides=5); done('head', p)
-        p = P('head'); sheet(p, DARK, HEAD, HD(0.405, 0.46, [(1.86, 1.0), (1.6, 1.02), (1.3, 0.92)], -98, 98), ns=8); done('head', p)
+        face_helm(lambda: P('head', metal), lambda: P('head'), lambda p: done('head', p), HD, HEAD, DARK, ART2, EDGE, g=0.02)
         p = P('head'); tube(p, BONE, [(0.38, HY, 1.8), (0.54, HY - 0.02, 1.83), (0.68, HY - 0.05, 1.79), (0.78, HY - 0.08, 1.68), (0.82, HY - 0.1, 1.54)], [0.1, 0.09, 0.07, 0.04, 0.0], HEAD, sides=8); done('head', p, mirror=True)
         for n_ in arms: sh('shoulders', n_, in_arm(0.0, 0.56), 0.012, MAIL, axis='x', m=metal)
         p = P('shoulders', metal)  # bulky pads: a deep roll of fluted steel round a dark hollow at the neck
@@ -885,13 +879,7 @@ def build(c, rig, mats):
 
     # ═════════ 27 Green Iron, mail: green mail and plates edged in gold under the horned face plate of its helm ═════════
     elif c == 27:
-        p = P('head', metal)  # a face plate to the chin, ridged down the nose, its eyes open; a pale horn drooping from each temple
-        sheet(p, PLATE, HEAD, HD(0.42, 0.47, [(2.14, 0.24), (2.05, 0.6), (1.92, 0.9), (1.8, 1.0)], 0, 360), ns=16, cap=2.18)
-        sheet(p, PLATE, HEAD, HD(0.42, 0.44, [(1.84, 1.0), (1.55, 1.03), (1.34, 1.07), (1.2, 1.14)], 74, 286), ns=12, rim=TRIM, rim_w=0.028)
-        sheet(p, PLATE, HEAD, HD(0.44, 0.49, [(1.9, 0.98), (1.82, 1.04), (1.75, 1.04)], -98, 98, keel=0.06, kw=40), ns=12, rim=TRIM, rim_w=0.034)
-        sheet(p, PLATE, HEAD, HD(0.44, 0.5, [(1.62, 1.03), (1.46, 1.06, 0.05), (1.28, 0.98, 0.07), (1.14, 0.82, 0.07)], -98, 98, keel=0.13, kw=45), ns=14, rim=TRIM, top_rim=True, rim_w=0.03)
-        tube(p, TRIM, [(0, HY - 0.5, 1.84), (0, HY - 0.6, 1.68), (0, HY - 0.68, 1.5)], [0.026, 0.03, 0.02], HEAD, sides=5); done('head', p)
-        p = P('head'); sheet(p, DARK, HEAD, HD(0.405, 0.46, [(1.86, 1.0), (1.6, 1.02), (1.3, 0.92)], -98, 98), ns=8); done('head', p)
+        face_helm(lambda: P('head', metal), lambda: P('head'), lambda p: done('head', p), HD, HEAD, DARK, PLATE, TRIM, g=0.02)
         p = P('head'); tube(p, BONE, [(0.38, HY, 1.8), (0.55, HY - 0.02, 1.86), (0.71, HY - 0.05, 1.83), (0.82, HY - 0.08, 1.71), (0.88, HY - 0.1, 1.55)], [0.1, 0.095, 0.075, 0.045, 0.0], HEAD, sides=8); done('head', p, mirror=True)
         pads(3, 0.205, sw=PLATE, rim=TRIM, m=metal, sleeve=MAIL, puff=False); hauberk(sw=MAIL, front=PLATE, yoke=PLATE, rim=TRIM, bottom=0.34)
         flaps(PLATE, rim=TRIM, n=3, L=0.22, gap=14, m=metal); belt(LEATHER, plate=TRIM)
