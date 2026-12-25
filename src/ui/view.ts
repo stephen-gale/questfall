@@ -1038,14 +1038,6 @@ export class View {
     return false;
   }
 
-  /** Where his feet are on screen (for the pop-ups under him). */
-  underFeet(): { x: number; y: number } {
-    const v = this.player.root.position.clone(); v.y += heightAt(v.x, v.z);
-    v.project(this.camera);
-    const c = this.box;
-    return { x: (v.x + 1) / 2 * c.clientWidth, y: (1 - v.y) / 2 * c.clientHeight };
-  }
-
   overHead(): { x: number; y: number } {
     const v = this.player.root.position.clone(); v.y += VITALS_HEIGHT + heightAt(v.x, v.z);
     v.project(this.camera);
@@ -1275,7 +1267,7 @@ export class View {
   }
 
   /** The canvas's size on the page, kept: asked of the page itself every frame, it laid the whole page out again each time. */
-  private readonly box = { clientWidth: innerWidth, clientHeight: innerHeight };
+  readonly box = { clientWidth: innerWidth, clientHeight: innerHeight };
   private readonly boxed = new ResizeObserver(() => this.fitBox());
   private fitBox() { const c = this.renderer.domElement; this.box.clientWidth = c.clientWidth; this.box.clientHeight = c.clientHeight; }
 
