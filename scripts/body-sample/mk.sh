@@ -1,1 +1,3 @@
-cd /home/user/work/build; for w in bare scarlet; do python3.11 build.py out $w > log.$w 2>&1 & done; wait; grep -h "TRIS\|Error\|mouth\|line " log.*
+#!/bin/bash
+# mk.sh <figure ...>: <bare|scarlet|defias>[_<short|loose|long|tail|spiky>], four at once
+cd "$(dirname "$0")"; printf '%s\n' "$@" | xargs -P 4 -I{} sh -c 'python3.11 build.py out {} > log.{} 2>&1; grep -h "TRIS\|Error\|line " log.{} | sed "s/^/{} /"'
