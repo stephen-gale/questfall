@@ -381,10 +381,10 @@ export const STORY: Partial<Record<QuestId, [string, string]>> = {
   barrowdead: ['You were laid here with your sword on your chest, before there was a tower in this valley or a road to it. Tonight something woke the whole hill. The others got up with nothing behind their eyes. You got up with your name, {name}. Put them back.', 'Quiet again.'],
   barrowgoods: ['The ogres did it. They broke the seal on your door and carried off everything that shone, and the dead got up to look for it. Take it back.', 'All of it, and one ring they never sold. It still fits.'],
   letter: ['Back from your trainer, {name}? Good. Goldenshire still needs every {class} it can get, and the Marshal will have more work for you. The gryphon master by the south wall will fly you there.', 'Back already, {name}! The Marshal will be glad to see you.'],
-  trainer: ['Your trainer in Kingsreach will teach you more, {name}. Go and see them.', ''],
+  trainer: ['Your trainer in {city} will teach you more, {name}. Go and see them.', ''],
   // Last Stand's errands in the city between bounties.
-  talents: ['You\'ve a talent point to spend, {name}. Your trainer\'s in Kingsreach.', ''],
-  market: ['Your bags are full, {name}. Sell at the market in Kingsreach.', ''],
+  talents: ['You\'ve a talent point to spend, {name}. Your trainer\'s in {city}.', ''],
+  market: ['Your bags are full, {name}. Sell at the market in {city}.', ''],
   // Beasts' parts.
   pelts: ['The wolves have grown bold this season. They walked straight past the watch last week and left with a ham. Bring me their pelts, {class}. The tanner will make good use of them, and we\'ll all sleep easier.', 'Fine grey pelts, these. The tanner\'s already arguing with himself about hats.'],
   tails: ['Rats! In the grain stores, in the cellars, in the bread! I\'ll pay for every tail you bring me, and gladly. Don\'t ask what I do with them.', 'Ugh, put them in the bucket. Thank you, {name}. The cellars will be quieter tonight.'],

@@ -1875,7 +1875,6 @@ async function start() {
     state.player.hp = Math.min(max, Math.max(1, state.player.hp + max - state.player.maxHp)); state.player.maxHp = max;
     prev = state;
   };
-  const TRAINER: Record<ClassId, string> = Object.fromEntries(CLASSES.map(c => [c, hall(c).name])) as Record<ClassId, string>;
   const talentScreen = (from: 'home' | 'pause' | 'trainer' = 'home', refresh = false) => {
     inRun = from !== 'home';
     const spend = from === 'trainer';
@@ -1884,7 +1883,7 @@ async function start() {
     const tiers = [...new Set(TREE.map(x => x.tier))].sort((a, b) => a - b);
     if (!TREE.some(x => x.id === picked)) picked = TREE[0].id;
     show(`<button id="talclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Talents</h1>
-      <small class="hint">${profile.level < TALENT_LEVEL ? `First point at level ${TALENT_LEVEL}` : `${free} point${free === 1 ? '' : 's'} to spend${spend || !free ? '' : ` at the ${TRAINER[profile.cls]} in your city`}`}</small>
+      <small class="hint">${profile.level < TALENT_LEVEL ? `First point at level ${TALENT_LEVEL}` : `${free} point${free === 1 ? '' : 's'} to spend${spend || !free ? '' : ` at the ${hall(profile.cls).name} in your city`}`}</small>
       <div class="tier heads">${TREE_NAMES[CLS].map(n => `<span>${n}</span>`).join('')}</div>
       <div class="tree">${tiers.map(tier => {
         // A row of three. A new ability (one rank) is framed in gold. What can't be had yet is greyed out.
@@ -2191,7 +2190,7 @@ async function start() {
     const row = (r: Row) => `<div class="buyrow ${r.st}" data-row="${r.id}:${r.n}:${r.st}"><span class="bi">${r.icon}</span><span class="bt"><b>${r.name}</b><small>${r.rank ? `${r.rank} · ` : ''}${`Level ${r.level}`}${r.st === 'known' ? '' : ` · ${money(r.price, gold)}`}</small>${r.st === 'unavail' ? '' : `<small class="does">${does(r)}</small>`}</span>${
       r.st === 'known' ? '<i class="knownmark">Known</i>' : `<button data-train="${r.id}" ${r.st === 'avail' && gold >= r.price ? '' : 'disabled'}>Train</button>`}</div>`;
     const tick = (k: keyof typeof trainFilter, label: string) => `<label class="ftick ${k}"><input type="checkbox" data-filt="${k}" ${f[k] ? 'checked' : ''}><span>${label}</span></label>`;
-    show(`<button id="trclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${esc(TRAINER[profile.cls].replace(/^\w/, c => c.toUpperCase()))}</h1>
+    show(`<button id="trclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${esc(hall(profile.cls).name.replace(/^\w/, c => c.toUpperCase()))}</h1>
       ${!fresh && (CLS === 'archer' || CLS === 'warlock') ? `<button id="stable" class="wide alt">${CLS === 'archer' ? 'Stable master' : 'Summon demon'}</button>` : ''}
       ${fresh ? '' : `<button id="skills" class="wide alt">Skill loadout</button>
       <button id="talents" class="wide ${freePoints() > 0 ? 'spend' : 'alt'}">Talents${freePoints() > 0 ? ` <small>${freePoints()} point${freePoints() === 1 ? '' : 's'} to spend</small>` : ''}</button>`}
