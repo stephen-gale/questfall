@@ -131,6 +131,7 @@ def builddun(k):
             q=np.min([np.hypot(c[:,1]-a,c[:,0]-b_) for a,b_ in sp],axis=0);j=int(np.argmax(np.where(nd.distance_transform_edt(g)[c[:,0],c[:,1]]>1,q,0)))
             if q[j]<3.5:break
             sp.append((int(c[j][1]),int(c[j][0])))
+        if len(sp)<len(kinds):print(k,'no room for all of',r['mob'],'in',r['name']);kinds=kinds[:len(sp)]
         for n,m in enumerate(kinds):h=sp[n::len(kinds)];PK.append(dict(mob=m,x=h[0][0],y=h[0][1],_wow=r['name'],homes=h,tier=min(3,int(order[i]*4))))
     CH=[];cg=ok&~water&(nd.distance_transform_edt(ok)>=1.2)&(nd.distance_transform_edt(ok)<=3)&good
     c=np.argwhere(cg);rs=np.random.RandomState(seed)

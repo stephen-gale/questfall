@@ -14,24 +14,26 @@ def loadd():
         l=l.rstrip('\n')
         if not l or l[0]=='#':continue
         if l[0]=='@':
-            k,n,s,look,style,img,src=l[1:].split('|');out[k]=dict(key=k,name=n,sett=s,look=look,style=style,img=img,src=src,rooms=[],cor=[],lava=[],water=[],floors=[(img,(0,0),(1,1))],ink=[],add=[],cut=[],paint=[],wall=[]);sh=(0,0);sc=(1,1);continue
+            k,n,s,look,style,img,src=l[1:].split('|');out[k]=dict(key=k,name=n,sett=s,look=look,style=style,img=img,src=src,rooms=[],cor=[],lava=[],water=[],floors=[(img,(0,0),(1,1))],ink=[],add=[],cut=[],hole=[],paint=[],wall=[],on=[]);sh=(0,0);sc=(1,1);fl=img;continue
         t=l.split(' ',2);D_=out[k]
         if t[0]=='f': # (another floor's map, moved on by so much, and drawn in to so much of its size across and down: its places, not its rooms' sizes)
-            q=tuple(map(float,t[2].split(',')));sh=q[:2];sc=q[2:] or (1,1);D_['floors']=[f for f in D_['floors'] if f[0]!=t[1]]+[(t[1],sh,sc)];continue
+            q=tuple(map(float,t[2].split(',')));sh=q[:2];sc=q[2:] or (1,1);fl=t[1]
+            if fl=='-':continue # (no map's: the ways between its floors)
+            D_['floors']=[f for f in D_['floors'] if f[0]!=t[1]]+[(t[1],sh,sc)];continue
         if t[0]=='wide':D_['wide']=float(t[1]);continue # (a raid too big for the usual size of map)
         if t[0]=='last':D_['last']=t[1];continue
         if t[0]=='ink':D_['ink']=l.split()[1:];continue
-        if t[0] in'-+':
-            D_['cut' if t[0]=='-' else 'add'].append(patch(l.split()[1:],mv));continue
+        if t[0] in'-+x':
+            D_[{'-':'cut','+':'add','x':'hole'}[t[0]]].append(patch(l.split()[1:],mv));continue
         if t[0]=='|':D_['wall'].append([mv(p) for p in l.split()[1:]]);continue
         if t[0] in'=,~!':D_['paint'].append((t[0],)+patch(l.split()[1:],mv));continue
-        if t[0]=='camp':D_['camp']=mv(t[1])
+        if t[0]=='camp':D_['camp']=mv(t[1]);D_['on'].append((fl,)+D_['camp'])
         elif t[0]=='boss':D_['boss']=mv(t[1])
         elif t[0]=='b':D_.setdefault('bosses',[]).append((t[2],)+mv(t[1])) # (a raid's boss, in his own room)
-        elif t[0]=='c':D_['cor'].append((float(t[1]),[mv(p) for p in t[2].split()]))
+        elif t[0]=='c':D_['cor'].append((float(t[1]),[mv(p) for p in t[2].split()]));D_['on']+=[(fl,)+q for q in D_['cor'][-1][1]]
         elif t[0] in'lw':D_['lava' if t[0]=='l' else 'water'].append(mv(t[1]))
         else:
-            p=t[2].split('|');D_['rooms'].append(dict(sh=t[0],at=mv(t[1]),mob=SUB.get(p[0],p[0]),name=p[1],mark=p[2] if len(p)>2 else '-',behind=p[3] if len(p)>3 else None)) # (`behind`: the raid boss its set piece stands behind)
+            p=t[2].split('|');D_['on'].append((fl,)+mv(t[1])[:2]);D_['rooms'].append(dict(sh=t[0],at=mv(t[1]),mob=SUB.get(p[0],p[0]),name=p[1],mark=p[2] if len(p)>2 else '-',behind=p[3] if len(p)>3 else None)) # (`behind`: the raid boss its set piece stands behind)
     return out
 DUN=loadd()
 def shape(s,a,grow=0):

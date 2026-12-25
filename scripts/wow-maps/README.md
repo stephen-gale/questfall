@@ -15,7 +15,7 @@ To change a zone by hand, edit the tables here and run the steps from `build2.py
 | `plans.py` | the outdoor plans drawn again from `data.ts`, without the source maps (after `marks.py`) |
 | `build.py`, `build2.py` | a zone's ground, roads, pockets and chests traced on to our cells |
 | `trace.py`, `traces/` | a dungeon's floor traced off its own WoW map (`$WOW_MAPS`): outline, paving, lawns, water, lava, kept as small pictures, so the maps themselves aren't needed after |
-| `dungeons.txt`, `dunplan.py`, `dun.py` | the dungeons' rooms, mobs and set pieces, by their place on the map (per cent); in a traced dungeon the rooms only name the ground and place what's in it, and `+` `-` `=` `,` `~` `!` `\|` `ink` lines put the tracing right (`dunplan.py`'s head) |
+| `dungeons.txt`, `dunplan.py`, `dun.py` | the dungeons' rooms, mobs and set pieces, by their place on the map (per cent); in a traced dungeon the rooms only name the ground and place what's in it, and `+` `-` `=` `,` `~` `!` `\|` `ink` lines put the tracing right (`dunplan.py`'s head). A place of several floors traces each `f` floor by its own rooms only; `f - 0,0` is no floor's (the ways between them), `ink drawn` traces nothing, `x` cuts a hole last of all |
 | `redun.py` | lays out the dungeons again from those and puts them into the game's data: `python3 trace.py && python3 redun.py [zone ...]` (`--check` only compares; `WOW_SET=raids`, `outland`, `northrend` for theirs) |
 | `remark.py` | `dungeons.txt`'s set pieces and hall styles put straight into `data.ts`, without the source maps (a `~` before a style: built halls on ragged ground) |
 | `reswap.py` | `swap.py`'s new rows put straight into the packed maps, without the source maps |

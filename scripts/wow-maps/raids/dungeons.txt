@@ -111,84 +111,89 @@ o 110,62,5.5,4 blackwhelp|The East Hatchery
 boss 101,31
 last onyxea
 @zulgurub|Zul'Gurub|Zandalari Landing|jungle||ZulGurub|WoW's Zul'Gurub
-camp 41,48.7
-c 6 44,48.7 50,48
-r 54.5,47.5,5,4.5 serpent|The Gurubashi Gate|dg_zg_gate
-c 6 58,48 65,51.5 71,54
-r 76.5,55,6,5 serpent|The Coil|dg_zg_coil
-b 78,55 venoxis
-c 5 64,52 61,58 59,66
-r 57.5,75,6,8 bat|Jeklik's Roost|dg_zg_roost
-b 57,79 jeklikk
-c 5 66,52 68,58
-o 69.5,64,5,5 crocolisk|Pagle's Pointe|dg_zg_totem
-b 69.5,66 gahzranka
-w 71.5,65,2.4,3
-c 6 64,51 63,43 61.5,34 64,28.5
-o 62,38,4,4.5 sonofhakkar|The Blood Stair
-c 5 62,39 69,40
-r 75,40,7.5,7 -|Altar of the Blood God|dg_zg_altar
-boss 76,41
+ink plain
+camp 43.5,48.7
+r 54,48.5,4,3 serpent|The Gurubashi Gate|dg_zg_gate
+r 76.5,54.5,4.5,4 serpent|The Coil|dg_zg_coil
+b 76.5,55.5 venoxis
+r 58.5,73,4,5 bat|Jeklik's Roost|dg_zg_roost
+b 58,74.5 jeklikk
+o 69.5,62,2.5,4 crocolisk|Pagle's Pointe|dg_zg_totem
+b 69.5,63 gahzranka
+o 63.5,38,2.5,3 sonofhakkar|The Blood Stair
+r 73,40,6,5.5 -|Altar of the Blood God|dg_zg_altar
+boss 74.5,40
 last hakkarr
-c 6 62,30 55,25 50,24
-r 46.5,23.5,7,6.5 witheredmistress|The Devils' Terrace|dg_zg_cauldron
-b 45,22 jindoo
-c 6 64,28 70,28 79,28 87,31
-c 5 71,28 71,24
-r 71,18.5,7,5.5 panther|Temple of Bethekk|dg_zg_panther
-b 71,16.5 arlokk
-o 82,29,4,3.5 gurubashaxe|The Drummers' Rise
-c 6 87,31 86.5,40 84.5,49 82,56
-r 94,33,5.5,6 tiger|The Tiger's Den|dg_zg_tiger
-c 5 86,32 90,33
-b 96,33 thekall
-c 5 86,47 90,47
-r 92.5,47,5,5 hakkaripriest|The Edge of Madness|dg_zg_madness
-b 91,44.5 grilek
-b 95,47 hazzarah
-b 91,49.5 renatakki
-c 6 82,56 80,62 76,66 74,71
-o 83,60,4.5,4 gurubashberserker|The Broken Causeway
-c 5 82,61 86,67 88,73
-r 71.5,77,5.5,6.5 spiderlurker|Mar'li's Web|dg_zg_web
-b 71,80 marlii
-r 90,79,7,6.5 gurubashi|Mandokir's Domain|dg_zg_arena
-b 92,81 mandokirr
-c 5 91,73 94,69
-o 95,65.5,4.5,5 raptor|The Raptor Run
+r 47,24.5,4.5,4 witheredmistress|The Devils' Terrace|dg_zg_cauldron
+b 47,24.5 jindoo
+r 71.5,22.5,6,4 panther|Temple of Bethekk|dg_zg_panther
+b 71.5,23 arlokk
+o 83,30.5,3,2.5 gurubashaxe|The Drummers' Rise
+r 91.5,34,3,4 tiger|The Tiger's Den|dg_zg_tiger
+b 92,34 thekall
+r 89.5,46.5,3.5,3.3 hakkaripriest|The Edge of Madness|dg_zg_madness
+b 88,44.8 grilek
+b 91,46.5 hazzarah
+b 88,48.5 renatakki
+o 84,55,2.5,2.5 gurubashberserker|The Broken Causeway
+r 72.5,77.5,4,4 spiderlurker|Mar'li's Web|dg_zg_web
+b 72.5,79 marlii
+r 89.5,79,5,4 gurubashi|Mandokir's Domain|dg_zg_arena
+b 90.5,80 mandokirr
+o 93.5,69.5,3,3.5 raptor|The Raptor Run
++ p 30,45 47,45 48,52 30,52
++ p 47,45.5 55,45 62,46 62,53 56,53.5 48,51
++ p 56,36 60,34 60,29 66,26.5 84,26.5 88,30 88,40 86,43 86,57 80,61 72,61 66,58 62,60 58,58 58,50 56,45 52,41.5 38,40 38,36.8 48,36.8
++ p 52,26 60,26 63,29 60,35 52,36 55,30 52,29.5
++ p 43,19.5 49,19.5 55,28 48,29.5 42,27.5
++ r 71.5,23,6.7,4.4
++ p 87,28.5 91,28.5 95.5,33 95.5,36 90,39 87,38.5
++ r 89,46.5,4.5,3.7
++ 3.6 81,59.5 75,61.7 75,73
++ p 67,76 72,72.5 77,72 77,78 75.5,82 70,82 67,79.5
++ 3.8 77,61.5 86.5,62.5 86.5,73
++ p 84.5,72 90,71.5 95,76.5 96.5,81 90,83.7 84.5,83
++ p 90,65 92,64 97,67 96.5,72 92,76.5 88.5,73
++ 4 60,56 60.5,66
++ p 58.5,62 62.5,62 62.7,77 58,78.5 53.3,73.5
+~ 4.5 40,38.2 55,38.5 60,35.5
+~ 5 57,40.5 62,45 68,48.5 76,48.5 81.5,43
+~ 4.5 62,33.5 70,32 78,32 83.5,36 82,42
+~ 3.8 69.5,50 69.5,66
+~ 4 52,51.5 58,51 64,49.5
 @ahnruins|Ruins of Ahn'Qiraj|Scarab Gate|desert||RuinsofAhnQiraj|WoW's Ruins of Ahn'Qiraj
-camp 92,8.5
-c 6 92,12 93,17
-r 95,22,8,7,25 silithidreaver|Scarab Terrace|dg_aqr_gate
-c 6 89,26 86,31
-o 84,36,6.5,5.5 scarab|The Sand Trap|dg_aqr_dune
-b 84,38 kurinnax
-c 7 85,40 86,45
-r 87,50,7,6 qirajiwarrior|General's Terrace|dg_aqr_banner
-b 88,52 rajax
-c 7 80,47 76,42.5 69,37 61,34 54,35
-o 75,44,4.5,4 swarmguard|The Canal Bank
-r 48.5,37,6,5.5,-35 obsidian|The Reservoir|dg_aqr_obelisk
-b 47,38 moamm
-w 63,41,7,2.6
-c 6 80,47 74,50 66,46 57,47 50,51
-o 49,52,5,4 ooze|The Comb
-c 6 51,54 57,59
-r 66,66,9.5,9.5 anubisath|Watchers' Terrace|dg_aqr_crystal
-boss 63.5,69
+ink plain
+camp 91.5,12
+r 94,21.5,7.5,6.5,25 silithidreaver|Scarab Terrace|dg_aqr_gate
+o 85,35,4.5,5 scarab|The Sand Trap|dg_aqr_dune
+b 84.5,37 kurinnax
+r 88,49.5,5,5 qirajiwarrior|General's Terrace|dg_aqr_banner
+b 88.5,51 rajax
+o 77.5,47.5,3,3 swarmguard|The Canal Bank
+r 48.5,37,4.5,4,-35 obsidian|The Reservoir|dg_aqr_obelisk
+b 48,37 moamm
+o 48,51.5,3,3 ooze|The Comb
+r 67,67,9,9 anubisath|Watchers' Terrace|dg_aqr_crystal
+boss 65,69
 last ossiriann
-c 6 92,54 97,57
-r 104,61.5,7.5,7,-35 silithidreaver|The Hatchery|dg_aqr_eggs
-b 105,62 buruu
-c 6 103,68 102,74
-o 101,76,5,4.5 grub|The Comb
-c 6 98,78 90,80 86,82
-o 86,82,5,4 silithidwasp|The Swarm Steps
-c 6 84,80 78,76 73,72
-c 6 88,84 92,87
-o 93,91,6.5,5.5 silithidwasp|The Flesh Nest|dg_aqr_comb
-b 94,92 ayamis
+r 105,60.5,6.5,6,-35 silithidreaver|The Hatchery|dg_aqr_eggs
+b 105.5,61 buruu
+o 102,75.5,3,3 grub|The Comb
+o 86.5,84,4,3.5 silithidwasp|The Swarm Steps
+o 94.5,92,5,4.5 silithidwasp|The Flesh Nest|dg_aqr_comb
+b 94.5,93 ayamis
++ p 88,10.5 92,9.5 95,13.5 105.5,21 99.5,32 94,30.5 92,31 78,28.5 84,17
++ p 79,28 92,29.5 90,36 92,42 86,44 78,37.5 81,31
++ p 82,46 85,42 91.5,41.5 94.5,49 92.5,53 99.5,58 97.5,62.5 90,57 82,55 80,50
++ p 50,31.8 68,32 77,37.5 86,43 82,47.5 82,54.5 77,55 71,51.5 66,47.5 57,47 53,51 47,56.5 43,53.5 49,47.5 41,36.5
++ 4 52,51 60,60
++ p 58,60 62,56 66,53.5 73,55.5 82,66.5 79,73 74,78 68,81 60,79 55,73.5 55,64
++ 4.4 75,74 84,83
++ p 103.5,51.5 115.5,59 110,66 104.5,71 98.5,70 96.5,62
++ p 99,69 107,70.5 105,76.5 100,82.5 93,84 101,88 101.5,97 91,98 87,90 78,87 81,82 86,77.5 92,80.5 95.5,79.5 99,74
+~ 5 51,43.5 55.5,38.5 63,37 70,40.5 75.5,44
 @ahntemple|Temple of Ahn'Qiraj|The Scarab Door|desert||AhnQiraj2|WoW's Temple of Ahn'Qiraj
+ink tight
 camp 78,28
 c 6 76,25 68,17 60,15
 r 59,20,6,5.5 anubisath|The West Colonnade
@@ -236,11 +241,20 @@ r 92,70,7,7,8 scorpid|The Emperors' Hall|dg_aqt_throne
 b 92,67 veknilosh
 b 94,73 veklorr
 c 6 97,73 106,78 116,72 124,66
+x p 72,25 78,21 86,24 84,30 80,36 79,46 74,46 71,41 74,34
+x p 56,44 59,44 58,56 65,63 61,67 58,62 53,55
+| 54,42 76,42
+| 60,60 67,65 73,71 80,73
+| 61,71 68,77 78,75
 f AhnQiraj3 62,62
 o 70,17,8,6 eyetentacle|The Whispering Cave
 c 6 63,20 63,34 66,44
 o 85,63,12.5,15 -|The Chamber of the Eye|dg_aqt_maw
 c 6 66,44 74,50
+c 5 60,64 64,76 74,82
+c 5 74,84 86,90 104,82 109,72 101,62
+c 5 90,84 90,78
+c 5 75,50 74,60 90,76
 boss 85,64
 last cthunn
 # (its second floor, the Frostwyrm Lair, stands below the first: down the middle from the hub, in by its east side as there, Kel'Thuzad west of it)
@@ -320,3 +334,5 @@ c 5 95,107 86,110 78,107
 o 69,105,9,8.5 -|Kel'Thuzad's Chamber|dg_nax_throne
 boss 68,105
 last kelthuzadd
+- r 72,92.5,24,8
+| 50,52.7 66,52.7 73,51
