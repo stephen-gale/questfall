@@ -1,5 +1,5 @@
 // The loading screen (Steve 2026-12-25: "a slow moving image of zones ... like the netflix profile selector screen"): the place
-// you're bound for, its picture drifting slowly by, its name in the corner as small as a photograph's credit, and a slim bar;
+// you're bound for, its picture drifting slowly by, its name in the corner as small as a photograph's credit, and "Loading" over a bar in the middle;
 // then it dissolves into the game. Its elements and first picture are index.html's own, up before any of the game's code is in
 // (`laststand-place`: the place the character was last in; nothing kept yet: Stormwind). It moves only by `transform` and
 // `opacity`, which the phone goes on drawing while the game's busy laying a zone out (a bar grown by its width stood still).
