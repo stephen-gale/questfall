@@ -521,7 +521,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
   kelidan: { zone: 'bloodfurnace', name: 'Keli\'dun the Breaker', base: 'felorccaster', escort: 'felorccaster', def: { hp: 1450, damage: 29, radius: 0.7, reach: 1.9, windup: 1.1, speed: 3.1, ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
     { kind: 'bolt', name: 'Shadow Bolt Volley', look: 'storm', every: 8, time: 1.9, hit: 1.4, shot: 'shadow', speed: 11 },
     { kind: 'nova', name: 'Burning Nova', look: 'fire', every: 15, time: 2.4, radius: 7, hit: 1.7 },
-    { kind: 'call', name: 'Channelers', look: 'venom', at: [0.7, 0.35], type: 'felorccaster', n: 3 }] },
+    { kind: 'call', name: 'Channelers', look: 'venom', at: [0.7, 0.35], type: 'felorccaster', n: 2 }] },
   // The Shattered Halls' Warchief Kargath Bladefist.
   kargath: { zone: 'shatteredhalls', name: 'Warchief Kargoth Bladefist', base: 'felorc', escort: 'felorc', def: { hp: 1700, damage: 34, radius: 0.71, reach: 2.5, windup: 1.05, speed: 3.9, clipAttack: 'Dualwield_Melee_Attack_Slice' }, moves: [
     { kind: 'nova', name: 'Blade Dance', look: 'blood', every: 11, time: 1.4, radius: 5.5, hit: 1.3 },

@@ -4,7 +4,7 @@ import { zoneSeed } from '../../src/engine/world';
 import { seedFor } from '../../src/engine/sides';
 import { CLASSES, starterGear, slotsFor, usable, type ClassId } from '../../src/engine/loot';
 import { ABILITIES, PROFESSIONS } from '../../src/engine/tuning';
-import { parseProfile, buildOf, addItem, toTrain, trainPrice, trainNext, sellTrash } from '../../src/ui/profile';
+import { parseProfile, buildOf, addItem, compare, equip, toTrain, trainPrice, trainNext, sellTrash } from '../../src/ui/profile';
 import { appendFileSync } from 'fs';
 // A new character's first hour, as a newcomer plays it: board, flight, quests by the arrow, home, trainer, again. CL= classes, MAX= minutes, SEED=, OUT=. CRAFTS=1: with professions on, counting the materials that come in.
 if (process.env.CRAFTS) PROFESSIONS.on = true;
@@ -21,7 +21,7 @@ for (const cls of (E.CL ?? CLASSES.join()).split(',') as ClassId[]) {
     if (P.s.player.hp > 0) low = Math.min(low, P.s.player.hp / P.s.player.maxHp);
     for (const e of ev) { if (e.type === 'mats') for (const [k, v] of Object.entries(e.got)) { mats[k] = (mats[k] ?? 0) + (v as number); mats[`from ${e.from}`] = (mats[`from ${e.from}`] ?? 0) + (v as number); }
       if (e.type === 'coin') pr.gold += e.amount;
-      if (e.type === 'pickup') { if (e.item.kind === 'junk') pr.gold += e.item.value ?? 1; else { const was = JSON.stringify(pr.worn); addItem(pr, e.item); items.push(`${now()} L${P.s.level} ${e.item.rarity ?? ''} ${e.item.name}${was !== JSON.stringify(pr.worn) ? ' worn' : ''}`); sync(); } } }
+      if (e.type === 'pickup') { if (e.item.kind === 'junk') pr.gold += e.item.value ?? 1; else { const was = JSON.stringify(pr.worn); addItem(pr, e.item); for (const it of [...pr.bag]) if (compare(pr, it) === 'up') equip(pr, it.id); items.push(`${now()} L${P.s.level} ${e.item.rarity ?? ''} ${e.item.name}${was !== JSON.stringify(pr.worn) ? ' worn' : ''}`); sync(); } } }
     if (P.s.level !== seen) { seen = pr.level = P.s.level; P.s.talents = tal(cls, seen); sync(); lv.push({ to: seen, at: now(), took: +(now() - tl).toFixed(1), kills: P.kills - k0, low: +low.toFixed(2), deaths: P.deaths }); tl = now(); k0 = P.kills; low = 1; if (!toTrain(pr).length) dry.push('L' + seen); }
     return ev; };
   const walk = (to: any, near: number, secs = 90) => { for (let i = 0; i < secs / TICK && D(to, P.s.player.pos) > near; i++) P.toward(to, i); if (D(to, P.s.player.pos) > near) P.note('cannot reach', JSON.stringify(to)); };
