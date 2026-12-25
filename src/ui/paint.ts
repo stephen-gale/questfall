@@ -154,6 +154,8 @@ const bark: Draw = (g, S, r) => {
 export const PAINT = { detail: 1, shade: 1, relief: 0.7 }; // (Steve chose the stronger of two samples, 2026-12-17)
 
 let tex: [THREE.DataTexture, THREE.DataTexture] | null = null;
+/** The painted tiles, four to a texture: stone, planks, shingles, leaves; rock, mottle, plaster, bark (doorway.ts draws rooms with them too). */
+export const paintTiles = () => textures();
 function textures() {
   if (tex) return tex;
   const pack = (a: Uint8ClampedArray, b: Uint8ClampedArray, c: Uint8ClampedArray, d: Uint8ClampedArray) => {

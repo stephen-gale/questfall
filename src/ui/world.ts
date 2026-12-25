@@ -1,5 +1,6 @@
 import { baked } from './bake';
 import { asset } from './asset';
+import { doorwayMaterial, splitDoorways } from './doorway';
 import { isGear, paintDetail, paintRole, paintHeights } from './paint';
 // The world on screen: a painted ground (grass, with the path and clearings worn to dirt) and scenery streamed in
 // chunks around the warrior, built when you come near and thrown away once you're well past. The trees, rocks and ruins
@@ -18,11 +19,12 @@ import { cobbleTile, cobbleStones, paintGround, grainFloor, soilTile } from './g
 import { CoverView } from './cover';
 import { FAR_LOOK } from './farLooks';
 import { TINTS } from './tints';
-import type { ZoneKind } from '../engine/world';
 import { effects, windOf, windy } from './gfx';
 import { heightAt } from './terrain';
 import { Pool, newPools, tiles, type Eye } from './cull';
 import { capitalModel } from '../engine/capitals';
+import { footingSheets } from './footings';
+import { ROAD, gridNormals, soilTint, softened } from './sheets';
 import { isCapital, type HallStyle } from '../engine/maps';
 import { CAPITAL_LOOKS, capitalFloor } from './capitalLook';
 import { dressOf } from '../engine/dungeons';
@@ -359,7 +361,9 @@ function parts(kind: string, g: GLTF) {
     const matrix = m.matrixWorld.clone();
     if (al?.squash) matrix.premultiply(new THREE.Matrix4().makeScale(...al.squash));
     if (al?.lift) { list.push({ geometry: lifted(m.geometry, matrix, top * (al.squash?.[1] ?? 1)), material, matrix: new THREE.Matrix4() }); return; }
-    list.push({ geometry: m.geometry, material, matrix });
+    const doors = splitDoorways(al?.file ?? kind, { geometry: m.geometry, matrix }, (m.material as THREE.MeshStandardMaterial).emissive?.getHex() > 0); // (its doorways, seen into: doorway.ts)
+    if (doors) { const own = doorwayMaterial(); seeThrough(own, false); own.customProgramCacheKey = () => 'see-doorway'; list.push({ geometry: doors.doors, material: own, matrix: new THREE.Matrix4() }); }
+    list.push({ geometry: doors?.rest ?? m.geometry, material, matrix });
   });
   if (!isGear(kind)) paintHeights(list);
   partsCache.set(kind, list);
@@ -421,27 +425,6 @@ function groundTexture(seed: number): THREE.Texture {
  *  edge is (m: the stones give out one by one across it, not along a ruled line); the worn earth's reach past them. */
 const CANYON_PAVE = 0xc49a80; // (Orgrimmar's flags: pale tan)
 const PAVE = { street: 3.6, lane: 1.6, px: 8, edge: 0.45, wander: 0.7 };
-/** `computeVertexNormals` for a sheet of ground, on its arrays themselves: the same sums in the same order, several times quicker. */
-function gridNormals(geo: THREE.BufferGeometry) {
-  const p = geo.getAttribute('position').array, ix = geo.index!.array, n = new Float32Array(p.length);
-  for (let t = 0; t < ix.length; t += 3) {
-    const a = ix[t] * 3, b = ix[t + 1] * 3, c = ix[t + 2] * 3;
-    const ux = p[c] - p[b], uy = p[c + 1] - p[b + 1], uz = p[c + 2] - p[b + 2], vx = p[a] - p[b], vy = p[a + 1] - p[b + 1], vz = p[a + 2] - p[b + 2];
-    const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
-    n[a] += x; n[a + 1] += y; n[a + 2] += z; n[b] += x; n[b + 1] += y; n[b + 2] += z; n[c] += x; n[c + 1] += y; n[c + 2] += z;
-  }
-  for (let k = 0; k < n.length; k += 3) { const l = Math.sqrt(n[k] * n[k] + n[k + 1] * n[k + 1] + n[k + 2] * n[k + 2]) || 1; n[k] /= l; n[k + 1] /= l; n[k + 2] /= l; }
-  geo.setAttribute('normal', new THREE.BufferAttribute(n, 3));
-}
-/** A mask's edges softened, all of it at once (each stroke and dab blurred as it was drawn froze the screen for seconds:
- *  Steve 2026-12-24), as a texture. */
-function softened(c: HTMLCanvasElement, px: number): THREE.Texture {
-  const o = document.createElement('canvas'); o.width = c.width; o.height = c.height;
-  const g = o.getContext('2d')!;
-  g.fillStyle = '#000'; g.fillRect(0, 0, o.width, o.height);
-  g.filter = `blur(${px}px)`; g.drawImage(c, 0, 0);
-  return new THREE.CanvasTexture(o);
-}
 /** The city's cobbles (Steve, 2026-12-21: the paving cut off "abruptly to the grass so looks like a cheap DS game"): a
  *  sheet over the walls' ground, its stones the cobble tile repeated every 2.4 m, a soft mask where the streets, the
  *  square and the door paths are, wandering a little along their edges. Where the mask thins, the stones drop out one
@@ -547,12 +530,13 @@ function dirtSheet(t: Town, kind: string, zoneRoads?: Set<string>): THREE.Mesh {
   for (let k = 0; k < 10; k++) { const a = r() * 6.28; dab({ x: t.x + Math.cos(a) * DIRT.square * 0.9, z: t.z + Math.sin(a) * DIRT.square * 0.9 }, 0.8 + r() * 1.2); }
   g.fillStyle = '#000';
   for (let k = 0; k < 40; k++) { const a = r() * 6.28; dab({ x: t.x + Math.cos(a) * DIRT.square * 1.05, z: t.z + Math.sin(a) * DIRT.square * 1.05 }, 0.2 + r() * 0.3); }
+  // (And worn earth round the foot of every building and wall, where nothing grows for the shade and the feet.)
+  g.fillStyle = '#fff'; g.globalAlpha = 0.8;
+  for (const p of t.pieces) if (p.r > 0.55) dab(p, p.r + 0.45 + r() * 0.4);
+  g.globalAlpha = 1;
   const mask = softened(c, 0.35 * P);
   const earth = soilTile().clone(); earth.repeat.set(W / 3, H / 3); earth.needsUpdate = true;
-  // (The soil tile is brown; tinted toward the zone's own road colour, so the desert's paths are sand and the
-  // snowfields' slush.)
-  const avg = new THREE.Color('#7a6044'), far = FAR_LOOK[kind as ZoneKind], road = new THREE.Color(far?.road ?? ROAD[kind] ?? '#8a7450');
-  const most = far ? 4 : 1.6, tint = new THREE.Color(Math.min(most, road.r / avg.r), Math.min(most, road.g / avg.g), Math.min(most, road.b / avg.b)).multiplyScalar(far ? 0.5 : 1); // (a far zone's blue or violet needs more of the brown tile's blue)
+  const tint = soilTint(kind); // (the desert's paths are sand and the snowfields' slush)
   const geo = new THREE.PlaneGeometry(W, H, Math.round(W / 2), Math.round(H / 2));
   geo.rotateX(-Math.PI / 2); geo.translate(t.x, 0, t.z);
   const gp = geo.getAttribute('position');
@@ -568,8 +552,6 @@ function dirtSheet(t: Town, kind: string, zoneRoads?: Set<string>): THREE.Mesh {
 /** Each look's ground: its rock, then its open ground. */
 const FLOORS: Record<string, [string, string]> = { forest: ['#223e1a', '#2d5220'], cave: ['#1e1610', '#6e5a46'], swamp: ['#141c10', '#4c4630'], desert: ['#7a5630', '#c49a5c'], snow: ['#8c98a6', '#e2e8f0'],
   crypt: ['#141a16', '#4a5846'], peaks: ['#1a1210', '#4a3e3a'], haunted: ['#1c1a20', '#4e4436'], plains: ['#4a5e2c', '#7e9a48'], jungle: ['#16240f', '#46562c'], cove: ['#a8905c', '#dcc896'], canyons: ['#7a3a22', '#b07a48'], moonwood: ['#1e2a2c', '#3a5a52'], crater: ['#2a2016', '#6a6a34'], plague: ['#26231c', '#5a5440'], hinterlands: ['#2e3a26', '#56763a'], barrens: ['#6a4a2a', '#9c8a50'], felwood: ['#141a10', '#3a4424'] };
-/** Each zone's roads: its ground trodden paler, or darker where it's soft. */
-const ROAD: Record<string, string> = { forest: '#8a7450', cave: '#8a735a', swamp: '#6e6040', desert: '#dfbe84', snow: '#b8c0c8', peaks: '#655650', haunted: '#6e5e46', plains: '#a89462', jungle: '#6e6440', cove: '#ecdcac', canyons: '#d2a26c', moonwood: '#4f6a5e', crater: '#8a7448', hinterlands: '#8e8260', barrens: '#c4a676' };
 
 interface Chunk { ready: boolean }
 
@@ -622,6 +604,7 @@ export class WorldView {
     }
     // (A settlement's streets, square and door paths: dirt; a hall's camp stands on its tiles.)
     else if (!tz.dungeons[0]?.hall) for (const t of townsIn(tz)) this.group.add(dirtSheet(t, tz.kind, tz.dungeons[0]?.road));
+    if (tz.dungeons[0] && !tz.dungeons[0].dungeon) for (const m of yield* footingSheets(seed)) this.group.add(m); // (worn ground under its landmarks)
     // Underground floors: rough dark stone in the cave, cold grey flagstones under the crypt's tiles; black rock
     // elsewhere, with soft edges.
     for (const dg of zone(seed).dungeons) {
@@ -708,7 +691,7 @@ export class WorldView {
     this.group.traverse(o => {
       const m = o as THREE.Mesh;
       if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose();
-      else if (m.isMesh && m.parent === this.group) { m.geometry.dispose(); for (const x of Array.isArray(m.material) ? m.material : [m.material]) { (x as THREE.MeshStandardMaterial).map?.dispose(); x.dispose(); } }
+      else if (m.isMesh && m.parent === this.group) { m.geometry.dispose(); for (const x of Array.isArray(m.material) ? m.material : [m.material]) { (x as THREE.MeshStandardMaterial).map?.dispose(); (x as THREE.MeshStandardMaterial).alphaMap?.dispose(); x.dispose(); } }
     });
     this.chunks.clear(); this.pools.clear();
   }

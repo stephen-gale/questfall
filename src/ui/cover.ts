@@ -11,6 +11,7 @@
 // light themselves.
 import { bossFloors, dressOf } from '../engine/dungeons';
 import * as THREE from 'three';
+import { worn } from './footings';
 import { CELL, cellProps, dungeonAt, openness, townsIn, zone, type Zone } from '../engine/world';
 import { inTown } from '../engine/town';
 import { COVER_DENSITY, GFX } from './gfx';
@@ -520,11 +521,12 @@ function patch(seed: number, x: number, z: number, size: number) {
 
 export interface Placed { kind: string; name: string; v: number; x: number; z: number; rot: number; scale: number; tint: number }
 
-/** The ground cover in one 4 m cell (none in towns, on paths, landmarks' ground, water but the swamp's, or under scenery). */
+/** The ground cover in one 4 m cell (none in towns, on paths, the earth worn round landmarks, water but the swamp's, or under scenery). */
 export function coverIn(seed: number, z: Zone, cx: number, cz: number): Placed[] {
   const out: Placed[] = [], x0 = cx * CELL, z0 = cz * CELL, mid = { x: x0 + CELL / 2, z: z0 + CELL / 2 }, k = `${cx},${cz}`;
   if (z.kind === 'town' || townsIn(z).some(t => inTown(t, mid, 4))) return out;
-  if (z.siteClear?.has(k) || z.siteCells.has(k)) return out;
+  const site = z.siteClear?.has(k) || z.siteCells.has(k); // (a landmark's ground: grown over up to the earth worn round it, footings.ts)
+  if (site && z.dungeons[0]?.dungeon) return out;
   if (bossFloors(z).some(c => Math.abs(c.x - mid.x) < 12 && Math.abs(c.z - mid.z) < 12)) return out; // (nor a boss's own floor)
   { const D = dressOf(z.kind); if (D && D.build !== 'rock' && !D.bare) return out; } // (a dungeon with a floor laid)
   const dg = dungeonAt(z, mid), kind = dg ? (dg.farm?.cells.has(k) && COVER[`${dg.kind}_farm`] ? `${dg.kind}_farm` : dg.alt?.has(k) && COVER[`${dg.kind}_alt`] ? `${dg.kind}_alt` : COVER[dg.zone] ? dg.zone : dg.kind) : z.dungeons[0]?.kind ?? 'forest', C = COVER[kind];
@@ -552,6 +554,7 @@ export function coverIn(seed: number, z: Zone, cx: number, cz: number): Placed[]
       if (!dg && openness(z, { x, z: zz }) < 0.4 + r() * 0.8) continue;
       if (dg && !dg.open.has(`${Math.floor(x / CELL)},${Math.floor(zz / CELL)}`)) continue;
       if (solid.some(p => Math.hypot(p.x - x, p.z - zz) < p.r + 0.25)) continue;
+      if (site && worn(z, x, zz)) continue;
       out.push({ kind, name, v, x, z: zz, rot: r() * 6.283, scale: SIZE * (1.1 + r() * 0.6), tint: 0.88 + r() * 0.24 });
     }
   }
