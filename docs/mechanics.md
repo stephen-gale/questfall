@@ -36,7 +36,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   "Talents" (the building no longer glows: Steve found it looked on fire). Talents aren't on the Character screen at all, and no red dot shows for a point to spend.
   With the first point a card explains talents (once per character, after the ding's other cards): what they do, and that
   they're spent at the class's trainer (named) back in the city, shown as that building from your own city, turning slowly.
-- **Riding** (from **level 40**, once **Apprentice Riding** is bought from the class's trainer for **4 gold**, `MONEY.riding`, and a mount from any market; a Paladin's and a Warlock's comes with a mount, for an ability's price: Mounts, below): run for **3 s** (moving, not fighting, not hurt) and
+- **Riding** (from **level 40**, once **Apprentice Riding** is bought from the class's trainer for **2 gold**, `MONEY.riding`, and a mount from any market; a Paladin's and a Warlock's comes with a mount, for an ability's price: Mounts, below): run for **3 s** (moving, not fighting, not hurt) and
   you're instantly on your mount, **60% faster**, or **100%** on a swift one (Mounts, below). You stay up standing still; fighting, any ability, or
   being hurt, puts you straight back on foot (and stopping before you're up starts
   the count again). Nothing else changes its speed (`MOUNT` in tuning.ts). No timer takes it away. **Only outside:** every zone and
@@ -1604,7 +1604,7 @@ passives take none.
 - A newly bought skill goes on an empty slot by itself. With every slot full, the choice is on the Skills screen: from the
   trainer, or the Character screen (`src/ui/loadout.ts`). Swapping is free, any time you aren't fighting. Each character keeps
   its own set, the Druid one for each form.
-- The Skills screen lists them under **Primary** (the big button's), **Secondaries** (the four slots') and **Procs** (the pop-ups).
+- The Skills screen lists only what's learnt, under **Primary** (the big button's), **Secondaries** (the four slots') and **Procs** (the pop-ups).
 - **Damage** below is in units of a normal swing, as the core moves'. Whatever deals none has one rank; the rest get a rank every eight levels.
 - Nothing you ready runs out with time: "your next 12 auto attacks" are counted in blows.
 - **What makes each class its own** (`IDENTITY`), always on:
@@ -3643,8 +3643,8 @@ What each makes, its best (tier 6) and its name at each tier; the lower tiers ar
 
 | | Needs | A mount costs | Speed |
 |---|---|---|---|
-| **Ordinary** (28) | Apprentice Riding: level 40, 4 gold | 1 gold | +60% |
-| **Swift** (18) | Journeyman Riding: level 60, 16 gold | 4 gold | +100% |
+| **Ordinary** (28) | Apprentice Riding: level 40, 2 gold | 50 silver | +60% |
+| **Swift** (18) | Journeyman Riding: level 60, 8 gold | 2 gold | +100% |
 
 | Kind | Ordinary | Swift |
 |---|---|---|
