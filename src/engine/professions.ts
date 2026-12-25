@@ -260,11 +260,11 @@ export function forge(cls: ClassId, kind: ItemKind, level: number, seed: number,
 /** The famous epics, WoW's own, at 60: each era's for each kind of armour, as good as a lone epic of its first raid. */
 export interface Epic { id: string; name: string; tier: 4 | 5 | 6; kind: ItemKind; cls: ClassId[]; weapon?: WeaponType }
 const E = (tier: 4 | 5 | 6, name: string, kind: ItemKind, cls: ClassId[], weapon?: WeaponType): Epic => ({ id: name.toLowerCase().replace(/[^a-z]+/g, '-'), name, tier, kind, cls, ...(weapon ? { weapon } : {}) });
-const PLATE: ClassId[] = ['knight', 'paladin'], LEATHER: ClassId[] = ['rogue', 'druid', 'archer'];
+const PLATE: ClassId[] = ['knight', 'paladin', 'dreadknight'], LEATHER: ClassId[] = ['rogue', 'druid', 'archer'];
 export const EPICS: Epic[] = [
-  E(4, 'Lionheart Helm', 'head', PLATE), E(4, 'Stronghold Gauntlets', 'hands', PLATE), E(4, 'Nightfall', 'two', PLATE, 'axe'), E(4, 'Persuader', 'one', ['rogue', 'druid', 'knight', 'paladin'], 'mace'),
-  E(5, 'Breastplate of Kings', 'chest', PLATE), E(5, 'Lionheart Champion', 'two', PLATE, 'sword'), E(5, 'Dragonstrike', 'one', ['rogue', 'druid', 'knight', 'paladin'], 'mace'),
-  E(6, 'Brilliant Titansteel Helm', 'head', PLATE), E(6, 'Titansteel Destroyer', 'two', ['knight', 'paladin', 'druid'], 'mace'), E(6, 'Titansteel Shield Wall', 'shield', PLATE), E(6, 'Titansteel Bonecrusher', 'one', PLATE, 'mace'), E(6, 'Titansteel Shanker', 'one', ['rogue'], 'dagger'), E(6, 'Titansteel Guardian', 'one', ['druid'], 'mace'),
+  E(4, 'Lionheart Helm', 'head', PLATE), E(4, 'Stronghold Gauntlets', 'hands', PLATE), E(4, 'Nightfall', 'two', PLATE, 'axe'), E(4, 'Persuader', 'one', ['rogue', 'druid', 'knight', 'paladin', 'dreadknight'], 'mace'),
+  E(5, 'Breastplate of Kings', 'chest', PLATE), E(5, 'Lionheart Champion', 'two', PLATE, 'sword'), E(5, 'Dragonstrike', 'one', ['rogue', 'druid', 'knight', 'paladin', 'dreadknight'], 'mace'),
+  E(6, 'Brilliant Titansteel Helm', 'head', PLATE), E(6, 'Titansteel Destroyer', 'two', ['knight', 'paladin', 'druid', 'dreadknight'], 'mace'), E(6, 'Titansteel Shield Wall', 'shield', ['knight', 'paladin']), E(6, 'Titansteel Bonecrusher', 'one', PLATE, 'mace'), E(6, 'Titansteel Shanker', 'one', ['rogue'], 'dagger'), E(6, 'Titansteel Guardian', 'one', ['druid'], 'mace'),
   E(4, 'Blood Tiger Breastplate', 'chest', LEATHER), E(5, 'Primalstrike Vest', 'chest', LEATHER), E(6, 'Windripper Leggings', 'legs', LEATHER),
   E(4, 'Black Dragonscale Breastplate', 'chest', ['shaman']), E(5, 'Netherstrike Breastplate', 'chest', ['shaman']), E(6, 'Stormhide Crown', 'head', ['shaman']),
   E(4, 'Robe of the Archmage', 'chest', ['mage']), E(4, 'Truefaith Vestments', 'chest', ['priest']), E(4, 'Robe of the Void', 'chest', ['warlock']),

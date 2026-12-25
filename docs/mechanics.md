@@ -3489,17 +3489,17 @@ What each makes, its best (tier 6) and its name at each tier; the lower tiers ar
 
 | Epic | Era | For |
 |---|---|---|
-| Lionheart Helm | the old world | Warrior, Paladin |
-| Stronghold Gauntlets | the old world | Warrior, Paladin |
-| Nightfall | the old world | Warrior, Paladin |
-| Persuader | the old world | Rogue, Druid, Warrior, Paladin |
-| Breastplate of Kings | Outland | Warrior, Paladin |
-| Lionheart Champion | Outland | Warrior, Paladin |
-| Dragonstrike | Outland | Rogue, Druid, Warrior, Paladin |
-| Brilliant Titansteel Helm | Northrend | Warrior, Paladin |
-| Titansteel Destroyer | Northrend | Warrior, Paladin, Druid |
+| Lionheart Helm | the old world | Warrior, Paladin, Dread Knight |
+| Stronghold Gauntlets | the old world | Warrior, Paladin, Dread Knight |
+| Nightfall | the old world | Warrior, Paladin, Dread Knight |
+| Persuader | the old world | Rogue, Druid, Warrior, Paladin, Dread Knight |
+| Breastplate of Kings | Outland | Warrior, Paladin, Dread Knight |
+| Lionheart Champion | Outland | Warrior, Paladin, Dread Knight |
+| Dragonstrike | Outland | Rogue, Druid, Warrior, Paladin, Dread Knight |
+| Brilliant Titansteel Helm | Northrend | Warrior, Paladin, Dread Knight |
+| Titansteel Destroyer | Northrend | Warrior, Paladin, Druid, Dread Knight |
 | Titansteel Shield Wall | Northrend | Warrior, Paladin |
-| Titansteel Bonecrusher | Northrend | Warrior, Paladin |
+| Titansteel Bonecrusher | Northrend | Warrior, Paladin, Dread Knight |
 | Titansteel Shanker | Northrend | Rogue |
 | Titansteel Guardian | Northrend | Druid |
 | Blood Tiger Breastplate | the old world | Rogue, Druid, Hunter |
