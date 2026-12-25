@@ -5,7 +5,9 @@
 // dark sinks it, so every palette keeps its colours), placed by where the point is in the world, so patterns run on
 // across pieces. Every model is also shaded darker towards its foot, as hand-painted models are.
 import * as THREE from 'three';
+import { packOf } from './ground';
 import { reliefOf } from './relief';
+import { SLABS } from './slabs';
 
 type Draw = (g: CanvasRenderingContext2D, S: number, r: () => number) => void;
 const S = 512;
@@ -178,13 +180,13 @@ function textures() {
 /** Gear (weapons and shields) moves with its bearer, so it keeps its own look: patterns laid by world position would swim. */
 export const isGear = (kind: string) => /^(aw_|fw_|qw_|sk_|kb_)/.test(kind);
 
-export type Role = 'built' | 'hall' | 'rock' | 'plant' | 'plain' | 'auto';
+export type Role = 'floor' | 'built' | 'hall' | 'rock' | 'plant' | 'plain' | 'auto';
 export function paintRole(kind: string, file: string): Role {
   const k = `${kind} ${file}`;
   if (/lm_((if|da|ex|uc|sm|sh|dl)_|tb_(rim|hall))/.test(k)) return 'rock'; // (the capitals', their blocks and tiles modelled one by one: worn like stone, never grained as wood for being brown)
   if (kind.startsWith('hall_')) return /pillar|column/.test(kind) ? 'plain' : 'hall'; // (a dungeon's halls: courses of blocks up their walls, flagstones underfoot)
   if (kind.startsWith('dg_')) { // (the dungeons' own, already coloured face by face: dungeonkit.py)
-    if (/^dg_[a-z]+_(floor|lair|inlay)/.test(kind)) return 'rock'; // (its stones are modelled, each its own size: worn like rock, not laid over with blocks again)
+    if (/^dg_[a-z]+_(floor|lair|inlay)/.test(kind)) return 'floor'; // (its stones are modelled, each its own size: slabs.ts)
     if (/^dg_[a-z]+_(wall|low)/.test(kind)) return 'hall';
     return /^dg_(rfc|wc|dm|mar)_(rock|falls|landslide)/.test(kind) ? 'rock' : /_(col|thorn|bones|ribs|bones|web|cocoon|crystal|eggs|orange|purple)/.test(kind) ? 'plain' : 'built';
   }
@@ -216,11 +218,13 @@ export function paintDetail(mat: THREE.Material, role: Role) {
   const before = mat.onBeforeCompile.bind(mat);
   mat.onBeforeCompile = (sh, r) => {
     sh.uniforms.tPaintA = { value: a }; sh.uniforms.tPaintB = { value: b };
+    const floor = role === 'floor';
+    if (floor) sh.uniforms.tSlab = { value: packOf('stone', 'wood', 'metal') };
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float paintY;\nvarying float vPaintY;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPaintY = paintY;');
+      .replace('#include <common>', `#include <common>\nattribute float paintY;\nvarying float vPaintY;\n${floor ? SLABS.vertexHead : ''}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvPaintY = paintY;\n${floor ? SLABS.vertex : ''}`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform sampler2D tPaintA, tPaintB;\nvarying float vPaintY;\n#define PAINT_${role.toUpperCase()} 1`)
+      .replace('#include <common>', `#include <common>\nuniform sampler2D tPaintA, tPaintB;\nvarying float vPaintY;\n#define PAINT_${role.toUpperCase()} 1\n${floor ? SLABS.head : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
   {
     vec3 pw = vSeeWorld, wn = normalize(cross(dFdx(pw), dFdy(pw)));
@@ -236,7 +240,10 @@ export function paintDetail(mat: THREE.Material, role: Role) {
     bool wood = c.r > c.g && c.g >= c.b * 0.92 && sat > 0.2 && lum < 0.62 && hue > 0.12 && hue < 0.8;
     bool leaf = c.g > c.r * 1.02 && c.g > c.b * 1.05 && sat > 0.14;
     bool stone = sat < 0.16 && lum > 0.08;
-#ifdef PAINT_HALL
+#ifdef PAINT_FLOOR
+    ${floor ? SLABS.body : ''}
+    else { d = texture2D(tPaintB, sp / 3.0).r; amt = 0.85; }
+#elif defined(PAINT_HALL)
     if (ay < 0.8) { d = texture2D(tPaintA, sp / vec2(2.1, 2.0)).r; amt = 0.9; }
     else { d = texture2D(tPaintA, tp.yx / 3.4).r; amt = 1.0; }
 #elif defined(PAINT_BUILT)
