@@ -166,7 +166,7 @@ but show the zone's level and are hit as often as the rest. A difficulty setting
 - Mobs of levels 1–9 have 70% of the health and damage, the rest coming back a little each level to full at 15 (`EASY`), and below level 6 quests ask half as many, to learn on.
 
 **The quest board** (Steve 2026-12-25: "Each zones settlement will have a bounty board, giving players 3 quests for that zone"; `boardSpot` in `town.ts`, `stockBoard`): one in every
-settlement your side has quests in, a few steps from where you land; none in the cities. It holds **three** quests, all of that zone, all to fight for, never two on the same mobs nor on those of the set before while
+settlement your side has quests in, by the middle of its green (Steve 2026-12-26); none in the cities. It holds **three** quests, all of that zone, all to fight for, never two on the same mobs nor on those of the set before while
 there are others, any of the zone's as likely as another but a boss (`RAMP.boss`, 5 times, never two sets running) and a slay quest against the other side's posts (`RAMP.assault`, 3 times). Taken together, handed in together at the same board, for a set's own XP, coin and an item; then the next
 three are up. Quests half done stay in the log while you're elsewhere, **nine at most, so three zones' sets** (`QUEST.log`; Steve 2026-12-26), those of the zone you're in at the top, and the board there waits for them. A character from before the boards keeps what it had earned: what was done is paid
 out as they next enter the world (`settle`), the rest is dropped.

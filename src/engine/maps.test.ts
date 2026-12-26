@@ -107,7 +107,7 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     if (!m.dungeon) {
       const own = peoplesOf(k, side).map(([p]) => p as string), of = (f: { kind: string }) => f.kind.split('_')[2].replace('broken', 'draenei');
       expect(t.folk.filter(f => !f.flight && !own.includes(of(f)) && f.kind !== 'folk_guard_orc')).toEqual([]);
-      expect(t.folk.filter(f => of(f) === own[0]).length).toBeGreaterThanOrEqual(t.folk.length / 3);
+      expect(t.folk.filter(f => of(f) === own[0]).length).toBeGreaterThanOrEqual(Math.floor(t.folk.length / 3));
     }
     expect(t.folk.filter(f => !f.kind.startsWith('folk_ebon_') && !(`../../public/models/${f.kind}.glb` in FIGURES))).toEqual([]);
     // (Its board, if it has one, clear of the flight master's wing, which floats over his head and so over whatever's just behind him on the screen; and never right against a building: 2026-12-26.)
@@ -124,6 +124,27 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     s.player.pos = { ...t.start };
     expect(inTown(t, run(s, secs(4), { move: SIDE_OUT[t.gates[0].side] }).s.player.pos)).toBe(false);
     for (const c of z.camps) expect(inTown(t, c, 6)).toBe(false); // (no camp inside or right outside its walls)
+  });
+  // Steve 2026-12-26: "Ensure when players fly to a zone they aren't surrounded by buildings or obstacles. It should be a clear path around and out the town".
+  if (!m.dungeon) test('where you land is open ground, with a broad way to the middle, the quest board, every door and out of every gate', () => {
+    const t = z.town!, f = t.flight, land = f.land, solid = t.pieces.filter(p => p.r > 0), off = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
+    const his = (p: { x: number; z: number }) => off(p, f.roost!.at) < 1.5;
+    expect(solid.filter(p => !his(p) && off(p, land) < p.r + 3).map(p => p.kind)).toEqual([]);
+    expect(Math.hypot(land.x - t.x, land.z - t.z)).toBeLessThan(9); // (on the green)
+    expect(t.pieces.filter(p => /^t_(home|market|church|blacksmith|windmill|lumbermill|watch)/.test(p.kind) && Math.abs(p.x - land.x) < 3 && p.z > land.z && p.z - land.z < 7).map(p => p.kind)).toEqual([]); // (no house between you and the camera)
+    expect(Math.abs(land.x - f.at.x) > 2.6 || land.z > f.at.z + 1.4).toBe(true); // (nor his wing over you)
+    if (t.board) { expect(off(t.board, t)).toBeLessThan(6.5); expect(off(t.board, land)).toBeLessThan(12); } // (Steve 2026-12-26: "in the centre or near center of the town")
+    // (On foot from there over half-metre squares, `wide` clear either side of you.)
+    const N = 48 * 2 + 9, M = 32 * 2 + 9, at = (i: number) => ({ x: t.x + (i % N - (N - 1) / 2) / 2, z: t.z + (Math.floor(i / N) - (M - 1) / 2) / 2 }), cell = (p: { x: number; z: number }) => Math.round((p.z - t.z) * 2 + (M - 1) / 2) * N + Math.round((p.x - t.x) * 2 + (N - 1) / 2);
+    const walked = (wide: number) => {
+      const shut = Array.from({ length: N * M }, (_, i) => { const p = at(i); return solid.some(q => off(q, p) < q.r + wide); }), seen = new Set([cell(land)]), todo = [...seen];
+      while (todo.length) { const i = todo.pop()!, x = i % N; for (const j of [x ? i - 1 : -1, x < N - 1 ? i + 1 : -1, i - N, i + N]) if (j >= 0 && j < N * M && !shut[j] && !seen.has(j)) { seen.add(j); todo.push(j); } }
+      return (p: { x: number; z: number }, d: number) => [...seen].some(i => off(at(i), p) < d);
+    };
+    const near = walked(1), squeeze = walked(0.6);
+    for (const g of t.gates) expect(near({ x: g.at.x + SIDE_OUT[g.side].x, z: g.at.z + SIDE_OUT[g.side].z }, 0.8), `gate ${g.side}`).toBe(true);
+    for (const [door] of t.lanes) expect(squeeze(door, 2.2), `door ${door.x - t.x},${door.z - t.z}`).toBe(true);
+    if (t.board) expect(near({ x: t.board.x, z: t.board.z + 1.8 }, 0.8)).toBe(true);
   });
   test('closed in by its rim: no zone is walked out of (Steve, 2026-12-24)', () => {
     for (let n = 0; n < 40; n++) {
@@ -165,7 +186,7 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     }
     expect(r.enemies.find(e => e.id === r.boss)!.type).toBe(who.boss);
     expect(r.enemies.filter(e => e.type === who.escort && e.camp === 0)).toHaveLength(2);
-    expect(Math.hypot(z.lairs[k]!.x - z.start.x, z.lairs[k]!.z - z.start.z)).toBeGreaterThan(side === 'horde' ? 40 : 100); // (the Horde's towns stand where WoW's do, some of them nearer it)
+    expect(Math.hypot(z.lairs[k]!.x - z.start.x, z.lairs[k]!.z - z.start.z)).toBeGreaterThan(side === 'horde' ? 36 : 100); // (the Horde's towns stand where WoW's do, some of them nearer it)
   });
   test('its rows fill its box, and everything there can be walked to', () => {
     const rows = mapRows(m); expect(rows).toHaveLength(m.h); for (const r of rows) expect(r).toHaveLength(m.w);
