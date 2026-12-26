@@ -13,7 +13,7 @@ import { asset } from './asset';
  *  the ground, m; `fangless`: the big cat without its sabre fangs, for a house cat. */
 export interface CompanionLook { model: ModelKey; tall: number; idle: string; run: string; pace: number; head?: number; up?: number; fangless?: true }
 const BEAST = { idle: 'Idle', run: 'Gallop', pace: 1 }, TROT = { idle: 'Idle', run: 'Run', pace: 1.4 }, FOLK = { idle: 'Idle', run: 'Running_A', pace: 1.4 }, FLIER = { idle: 'Idle', run: 'Fly', pace: 1.2 };
-const WHELP = { ...TROT, tall: 0.95, head: 1.25 }, HATCHLING = { ...TROT, tall: 0.8, head: 1.3 };
+const WHELP = { ...TROT, tall: 0.95, head: 1.25 }, HATCHLING = { ...TROT, tall: 0.95 };
 export const COMPANION_LOOK: Record<CompanionId, CompanionLook> = {
   bombaycat: { model: 'panther', fangless: true, tall: 0.62, head: 1.35, ...BEAST },
   treefrog: { model: 'frog', tall: 0.45, idle: 'Frog_Idle', run: 'Frog_Jump', pace: 1.4 },
@@ -39,26 +39,26 @@ export const COMPANION_LOOK: Record<CompanionId, CompanionLook> = {
   worgpup: { model: 'pet_worgpup', tall: 0.7, head: 1.35, ...BEAST },
   smoulderweb: { model: 'pet_smoulderweb', tall: 0.45, idle: 'Spider_Idle', run: 'Spider_Walk', pace: 1.6 },
   spritedarter: { model: 'faerie', tall: 0.7, head: 1.2, up: 0.7, ...FLIER },
-  oozeling: { model: 'pet_oozeling', tall: 0.55, idle: 'Idle', run: 'Walk', pace: 1.6 },
+  oozeling: { model: 'baby_oozeling', tall: 0.42, idle: 'Idle', run: 'Walk', pace: 1.6 },
   smoky: { model: 'pet_smoky', tall: 0.75, idle: 'Idle', run: 'Run', pace: 1.4 },
   crashin: { model: 'gnometank', tall: 0.7, idle: 'Idle', run: 'Run', pace: 1.4 },
   sewerrat: { model: 'rat', tall: 0.45, idle: 'Rat_Idle', run: 'Rat_Run', pace: 1.3 },
   strandcrawler: { model: 'pet_strandcrawler', tall: 0.4, idle: 'Idle', run: 'Run', pace: 1.5 },
   crawdad: { model: 'makrura', tall: 0.7, head: 1.15, ...FOLK },
-  toothy: { model: 'pet_toothy', tall: 0.32, head: 1.2, ...TROT },
+  toothy: { model: 'baby_toothy', tall: 0.5, ...TROT },
   cobra: { model: 'pet_cobra', tall: 0.95, idle: 'Serpent_Idle', run: 'Serpent_Slither', pace: 1.4 },
   frostling: { model: 'iceelemental', tall: 0.85, head: 1.15, ...FOLK },
-  protowhelp: { model: 'protodrake', tall: 0.9, head: 1.3, ...TROT },
+  protowhelp: { model: 'pet_protowhelp', tall: 0.9, head: 1.3, ...TROT },
   murky: { model: 'pet_murky', tall: 0.85, head: 1.25, ...FOLK },
-  hippogryph: { model: 'hippogryph', tall: 0.95, head: 1.3, ...TROT },
+  hippogryph: { model: 'pet_hippogryph', tall: 0.95, head: 1.3, ...TROT },
   gryphon: { model: 'gryphon', tall: 0.9, head: 1.3, ...TROT },
-  blizzardbear: { model: 'pet_blizzardbear', tall: 0.7, head: 1.35, ...BEAST },
-  bananas: { model: 'gorilla', tall: 0.8, head: 1.3, idle: 'Unarmed_Idle', run: 'Running_A', pace: 1.4 },
-  windridercub: { model: 'wyvern', tall: 0.9, head: 1.3, ...TROT },
-  goldenpig: { model: 'pet_goldenpig', tall: 0.6, head: 1.2, ...BEAST },
-  corehound: { model: 'firehound', tall: 0.75, head: 1.3, ...BEAST },
+  blizzardbear: { model: 'baby_cub', tall: 0.8, idle: 'Sit', run: 'Gallop', pace: 1 },
+  bananas: { model: 'baby_bananas', tall: 0.85, idle: 'Knuckles', run: 'Running_A', pace: 1.4 },
+  windridercub: { model: 'pet_windridercub', tall: 0.9, head: 1.3, ...TROT },
+  goldenpig: { model: 'baby_pig', tall: 0.65, ...BEAST },
+  corehound: { model: 'baby_corepup', tall: 0.75, ...BEAST },
   spectraltiger: { model: 'pet_spectraltiger', tall: 0.65, head: 1.35, ...BEAST },
-  frosty: { model: 'pet_frosty', ...WHELP },
+  frosty: { model: 'baby_frosty', ...TROT, tall: 1.15 },
   netherwhelp: { model: 'netherwhelp', ...WHELP },
 };
 /** Its picture, for the Collections screen and the market (scripts/companion_icons.py). */

@@ -27,7 +27,7 @@ import { HILL, contactOf, giverOf, inWordsOf, questStory, slayLine, wardenOf, ty
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { GUARDIANS } from './engine/guardians';
-import { PROFESSIONS, REPUTATION, RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { PROFESSIONS, REPUTATION, RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { TREE_BACK, talentIcon } from './ui/talentIcons';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions';
 import { companionIcon } from './ui/companion';
@@ -415,7 +415,7 @@ async function start() {
     ...Object.fromEntries((['pummel', 'scatter', 'kick', 'rebuke', 'bash', 'counterspell', 'silence', 'spelllock', 'windshear', 'throttle'] as const).map(id => [id, 'Break off your target\'s spell'])),
     execute: 'Finish a target under 20% health', two: 'Two-handed weapons', dual: 'A weapon in each hand', riding: 'Run a moment to mount up',
     // The Mage's
-    fireblast: 'An instant blast of fire', frostbolt: 'Chill your target and gain Mana', missiles: 'Arcane bolts at your target and four near it', ignite: 'Your target and two near it burn',
+    fireblast: 'An instant blast of fire', frostbolt: 'Chill your target and gain Mana', missiles: 'Hold still and loose missile after missile at your target', ignite: 'Your target and two near it burn',
     weakness: 'Fire Blast makes its target take more from everything', wandspec: 'Shoot carries on into the next enemy', nova: 'Chill everything around you', icelance: 'After a crit: a lance of ice',
     pyroblast: 'A great ball of fire to finish a target under 20% health', orb: 'Hold an orb in your off hand',
     // The Rogue's
@@ -425,11 +425,11 @@ async function start() {
     // The Priest's
     smite: 'Holy light that slows your target and gives Mana', mindblast: 'An instant blast of shadow', holynova: 'Holy light on everything round your target', swpain: 'Your target and two near it suffer',
     weaving: 'Mind Blast makes its target take more from everything', pwshield: 'A shield that takes blows for you, whole again between fights', psychicscream: 'Slow everything around you',
-    mindflay: 'After a crit: a Mind Flay', holyfire: 'Holy fire to finish a target under 20% health',
+    mindflay: 'After a crit: hold still and flay your target\'s mind, slowing it', holyfire: 'Holy fire to finish a target under 20% health',
     // The Warlock's
     deathcoil: 'Make your target cower and gain Mana', shadowbolt: 'An instant bolt of shadow', rainoffire: 'Fire on everything round your target', corruption: 'Your target and two near it are corrupted',
     shadowvuln: 'Shadow Bolt makes its target take more from everything', demon: 'A demon at your side: the Imp first, then the Voidwalker (10), Succubus (20) and Felhunter (30); pick one at the Slaughtered Lamb', howl: 'Make everything around you cower',
-    shadowburn: 'After a crit: a burst of shadow', drainsoul: 'Drain the soul of a target under 20% health',
+    shadowburn: 'After a crit: a burst of shadow', drainsoul: 'Hold still and drain the soul of a target under 20% health',
     // The Paladin's
     hammerjustice: 'Throw a hammer that stuns, and gain Mana', judgement: 'A holy blow at once', sealcommand: 'A holy sweep at two enemies', consecration: 'The ground you stand on burns them and heals you',
     crusader: 'Judgement makes its target take more damage', reckoning: 'After a dodge or parry: a heavy blow', holywrath: 'Hit and slow all around you', hammerwrath: 'Finish a target under 20% health',
@@ -506,8 +506,12 @@ async function start() {
       : nextAt !== undefined && nextAt <= state.level ? `<p class="need">Rank ${rank + 1} waiting at the ${hall().name}</p>` : '';
     return `<div class="head"><div class="ic">${iconFor(id, m.weapon)}</div><div><h3>${NAMES[id]}</h3><small>${MY_POPS.includes(id) ? 'Ability · pops up when usable' : 'Ability'}${ranked && rank ? ` · Rank ${rank}` : ''}</small></div></div>`
       + `<div class="row"><span>${costLine}</span><span>${range}</span></div>`
-      + `<div class="row"><span>${held > 1 ? `${held} charges` : 'Instant'}</span><span>${cd ? `${+cd.toFixed(1)} sec cooldown` : ''}</span></div>`
-      + `<p class="what">${LEARN_LINE[id] ?? ''}.</p>${(d => d ? `<p class="num">${d}</p>` : '')(own ? skillDetail(own, unit) : id === 'consecration' ? groundText(IDENTITY.ground, unit) : id === 'garrote' ? `${detail.rend} Each fresh one deepens it, up to ${IDENTITY.stacks} times.` : detail[base])}${dmgLine(id, at?.rank)}${learned}`;
+      + `<div class="row"><span>${held > 1 ? `${held} charges` : CHANNELS[id] ? `Channelled, ${secs(CHANNELS[id]!.ticks * CHANNELS[id]!.every)} sec` : 'Instant'}</span><span>${cd ? `${+cd.toFixed(1)} sec cooldown` : ''}</span></div>`
+      + `<p class="what">${LEARN_LINE[id] ?? ''}.</p>${(d => d ? `<p class="num">${d}</p>` : '')(CHANNELS[id] ? channelDetail(id, own, unit) : own ? skillDetail(own, unit) : id === 'consecration' ? groundText(IDENTITY.ground, unit) : id === 'garrote' ? `${detail.rend} Each fresh one deepens it, up to ${IDENTITY.stacks} times.` : detail[base])}${dmgLine(id, at?.rank)}${learned}`;
+  };
+  const channelDetail = (id: AbilityId, own: Skill | undefined, unit: string) => {
+    const c = CHANNELS[id]!, m = mods(state), base = TWIN[id] ?? id, one = own ? own.damage! : base === 'multishot' ? ABILITIES.multishot.share : base === 'rapidfire' ? m.rapidfire : ABILITIES.killshot.damage;
+    return `${c.ticks} ${c.beam ? 'pulls' : 'missiles'}, each ${pc(one * c.each)} of ${unit}${own?.heal ? ` and ${pc(own.heal * c.each)} of your health back` : ''}.${c.slow ? ` Slows for ${secs(c.slow)} sec.` : ''}${base === 'rapidfire' ? ' Only after a critical strike.' : base === 'killshot' ? ` Only on a target under ${pc(ABILITIES.killshot.below)} health.` : ''} Walking stops it.`;
   };
   const groundText = (g: GroundDef, unit: string) => [g.damage ? `${pc(g.damage)} of ${unit} to everything within ${g.radius} m, ${g.ticks} times over ${secs(g.ticks * g.every)} sec` : '', g.heal ? `${pc(g.heal)} of your health back each time you're within ${g.radius} m${g.damage ? '' : `, ${g.ticks} times over ${secs(g.ticks * g.every)} sec`}` : '', g.slow ? 'slowing them' : ''].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase()) + '.';
   /** What a later skill does, in numbers, from its makings (skills.ts). */
@@ -1920,7 +1924,7 @@ async function start() {
     show(`<button id="talclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Talents</h1>
       <small class="hint">${profile.level < TALENT_LEVEL ? `First point at level ${TALENT_LEVEL}` : `${free} point${free === 1 ? '' : 's'} to spend${spend || !free ? '' : ` at the ${hall(profile.cls).name} in your city`}`}</small>
       <div class="tabs treetabs">${TREE_NAMES[CLS].map((n, k) => `<button class="${k === on ? 'on' : 'alt'}" data-tree="${k}">${n}<small>${spentIn(t, k, CLS)}</small></button>`).join('')}</div>
-      <div class="tree" style="background-image: linear-gradient(#0b0a0c66, #0b0a0c99), url(${asset(`vistas/${TREE_BACK[CLS][on]}.webp`)})">${[...new Set(mine.map(x => x.tier))].map(tier => `<div class="tier${tierOpen(t, on, tier, CLS) ? '' : ' locked'}">${mine.filter(x => x.tier === tier).map(x => {
+      <div class="tree" style="background-image: linear-gradient(#0b0a0c99, #0b0a0cbb), url(${asset(`vistas/${TREE_BACK[CLS][on]}.webp`)})">${[...new Set(mine.map(x => x.tier))].map(tier => `<div class="tier${tierOpen(t, on, tier, CLS) ? '' : ' locked'}">${mine.filter(x => x.tier === tier).map(x => {
         const n = t[x.id] ?? 0;
         return `<button class="tal${n ? ' has' : ''}${n === x.max ? ' max' : ''}${x === d ? ' sel' : ''}${spend && canLearn(t, profile.level, x.id, CLS) ? ' can' : ''}" data-tal="${x.id}" aria-label="${x.name}">${talentIcon(CLS, x.id, 42)}<i>${n}/${x.max}</i></button>`;
       }).join('')}</div>`).join('')}</div>
@@ -3067,7 +3071,14 @@ async function start() {
         deathBox.dataset.kind = want; deathBox.hidden = !want;
         deathBox.innerHTML = dead ? '<p>You died.</p><button>Release Spirit</button>' : near ? '<p>Resurrect now?</p><button>Resurrect</button>' : '';
       } }
-    castbar.classList.toggle('on', p.hearthT > 0 || castbar.classList.contains('stopped'));
+    const chan = p.action.kind === 'channel' ? p.action : null; // (a channelled spell's: running down from full, as WoW's, a notch for each tick)
+    castbar.classList.toggle('on', p.hearthT > 0 || !!chan || castbar.classList.contains('stopped'));
+    castbar.classList.toggle('chan', !!chan);
+    if (chan) {
+      const c = CHANNELS[chan.id]!;
+      if (castbar.dataset.of !== chan.id) { castbar.dataset.of = chan.id; castbar.querySelector('span')!.textContent = NAMES[chan.id]; castbar.style.setProperty('--ticks', String(c.ticks)); castbar.style.setProperty('--tone', RING[chan.id] ?? '#c890ff'); }
+      (castbar.firstElementChild as HTMLElement).style.transform = `scaleX(${Math.max(0, 1 - chan.t / (c.ticks * c.every))})`;
+    } else if (castbar.dataset.of) { delete castbar.dataset.of; (castbar.firstElementChild as HTMLElement).style.transform = ''; castbar.querySelector('span')!.textContent = 'Hearthstone'; }
     if (p.hearthT > 0) {
       (castbar.firstElementChild as HTMLElement).style.width = `${(1 - p.hearthT / HEARTH.cast) * 100}%`;
       const to = castbar.querySelector('b')!, where = homeTown(state).name; // (where it'll take you, under the bar)

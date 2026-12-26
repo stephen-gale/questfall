@@ -396,7 +396,7 @@ export const ABILITIES = {
   // instant (no cast bars, as every move in the game). Here for their names and levels.
   fireblast: { name: 'Fire Blast', level: 2, rage: 15 }, // as Arcane Shot: instant
   frostbolt: { name: 'Frostbolt', level: 1, rage: -15 }, // as Concussive Shot: gives Mana, chills (slows) her target
-  missiles: { name: 'Arcane Missiles', level: 10, rage: 20 }, // as Multi-Shot: her target and the nearest others round it
+  missiles: { name: 'Arcane Missiles', level: 10, rage: 20 }, // channelled at her target (CHANNELS); each a Multi-Shot arrow's worth
   ignite: { name: 'Ignite', level: 4, rage: 10 }, // as Serpent Sting: her target burns
   weakness: { name: 'Fire Vulnerability', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Fire Blast's target takes more from everything
   wandspec: { name: 'Wand Specialization', level: 26, rage: 0 }, // a passive, as Piercing Shots: Shoot's bolts carry on
@@ -500,6 +500,16 @@ export const ABILITY_SCALE: Record<Style, number> = { shield: 1.3, two: 1.65, du
 export const GCD = 1.2; // (WoW's rhythm, Steve 2026-12-25; none, as Diablo's, from 2026-12-20. A press while it runs is kept, PRESS.)
 /** The moves outside it: they neither wait for it nor start it (the interrupts: Pummel, Scatter Shot and their twins), as WoW's. */
 export const OFF_GCD: string[] = ['pummel', 'scatter'];
+/** The channelled spells, WoW's own (Steve 2026-12-25): standing still, one tick `every` s, each `each` times what the move
+ *  does (a missile, or a pull of the beam). Walking stops one (not a drag already held as it's pressed, till its first
+ *  tick), as does an interrupt, a heal, a shield or an escape; anything else pressed waits for its end. `beam`: held on
+ *  the target, nothing flies. */
+export const CHANNELS: Partial<Record<AbilityId, { ticks: number; every: number; each: number; beam?: true; slow?: number }>> = {
+  missiles: { ticks: 5, every: 0.45, each: 1.9 },
+  mindflay: { ticks: 3, every: 0.7, each: 1.05, beam: true, slow: 3 },
+  drainlife: { ticks: 5, every: 0.5, each: 0.6, beam: true },
+  drainsoul: { ticks: 4, every: 0.55, each: 0.52, beam: true },
+};
 /** An instant ability's animation (Rend, Overpower, Execute): the hit after `windup`. */
 export const STRIKE = { windup: 0.12, recover: 0.3, knock: 4, hitstop: 0.1 };
 export const ABILITY_CLIPS: Record<'rend' | 'sunder' | 'overpower' | 'execute', Record<Style, Clip>> = {

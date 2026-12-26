@@ -2,7 +2,7 @@
 // screen, docs/mechanics.md and the tests all read these. A talent with something of its own to say (a burst, burning
 // ground) is given its line in talentTrees.ts.
 import type { Effects, SkillMod, Talent } from './talents';
-import { ABILITIES, ENRAGE, FLURRY, LOW, TWIN, ownMove, type AbilityId } from './tuning';
+import { ABILITIES, ARPG, ENRAGE, FLURRY, LOW, TWIN, ownMove, type AbilityId } from './tuning';
 import type { ClassId } from './loot';
 
 /** What fills each class's bar. (The Druid's is Rage as a bear and Energy as a cat.) */
@@ -49,7 +49,7 @@ function moves(cls: ClassId, m: Partial<SkillMod> & { skills: AbilityId[] }, n: 
   if (m.damage) does.push(`${v('deals', 'deal')} ${pc(x('damage'))} more`);
   if (m.crit) does.push(`${v('has', 'have')} +${pc(x('crit'))} chance to crit`);
   if (m.cooldown) does.push(`${v('is', 'are')} ready ${pc(x('cooldown'))} sooner`);
-  if (m.cost) does.push(`${v('costs', 'cost')} ${num(x('cost'))} less`);
+  if (m.cost) does.push(`${v('costs', 'cost')} ${num(x('cost'))} less ${BAR[cls]}`);
   if (m.gain) does.push(`${v('gives', 'give')} ${pc(x('gain'))} more ${BAR[cls]}`);
   if (m.charges) does.push(`${v('has', 'have')} ${x('charges') > 1 ? `${x('charges')} more charges` : 'one more charge'}`);
   if (m.stun) does.push(`${v('stuns', 'stun')} for ${num(x('stun'))} s${(ABILITIES as Record<string, { stun?: number }>)[m.skills[0]].stun || (TWIN[m.skills[0]] ?? m.skills[0]) === 'charge' ? ' longer' : ''}`);
@@ -64,7 +64,7 @@ const BY = { auto: 'Auto attacks have', crit: 'Crits have', dot: 'Damage over ti
 export function describe(cls: ClassId, t: Pick<Talent, 'fx' | 'mod' | 'ready' | 'when'>, n: number, own?: string): string {
   if (own) return own;
   const parts: string[] = [], call = (base: AbilityId) => names([ownMove(cls, base)]);
-  for (const [k, v] of Object.entries(t.fx) as [keyof Effects, number][]) parts.push(SAID[k]!(v * n, BAR[cls], PET[cls] ?? 'Your pet', call) + (t.when ? ` ${WHEN[t.when]}` : '')); // (talents.test.ts: none without its words)
+  for (const [k, v] of Object.entries(t.fx) as [keyof Effects, number][]) parts.push((k === 'multishot' && (cls === 'warlock' || cls === 'priest') ? `${call(k)} reaches ${num(v * n * ARPG.areaTalent)} m further` : SAID[k]!(v * n, BAR[cls], PET[cls] ?? 'Your pet', call)) + (t.when ? ` ${WHEN[t.when]}` : '')); // (talents.test.ts: none without its words)
   if (t.mod) parts.push(moves(cls, t.mod, n));
   if (t.ready) {
     const { by, skills, chance } = t.ready, finish = skills.some(id => ['execute', 'killshot'].includes(TWIN[id] ?? id));

@@ -2,7 +2,7 @@
 // every level past the first gives a talent point, and talents are what change the abilities. Gear (green items, see
 // loot.ts) adds stats. Each run also has a quest (its items summon the Chieftain, whose death completes the run).
 // All numbers here; their effects are read through mods() below.
-import { MAX_LEVEL, pace, ARPG, ABILITIES, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, LEVEL_GAP, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, LOW, PASSIVES, TRAINED, TWIN, ownMove, rankLevels, RANK, LEVELLING, ZONE_LEVEL, QUEST, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
+import { MAX_LEVEL, pace, ARPG, ABILITIES, CHANNELS, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, LEVEL_GAP, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, LOW, PASSIVES, TRAINED, TWIN, ownMove, rankLevels, RANK, LEVELLING, ZONE_LEVEL, QUEST, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
 import { mountPace } from './mounts';
 import { IDENTITY, skillOf, strikes } from './skills';
 import type { SetBonus } from './sets';
@@ -998,6 +998,8 @@ export const abilityFigure = (s: State, id: AbilityId, rank?: number): { amount:
   const m = mods(bare), r = m.rank(base), A = ABILITIES;
   const hit = (x: number) => Math.max(1, Math.round(x * m.out));
   const dot = (per: number, d: { ticks: number; every: number }) => ({ amount: hit(per) * d.ticks, over: d.ticks * d.every });
+  const c = CHANNELS[own]; // (channelled: all its ticks together)
+  if (c) { const k = skillOf(base), n = c.ticks * c.each; return { amount: hit((k ? m.shotUnit * k.damage! : base === 'multishot' ? m.shotDamage * A.multishot.share : m.shotUnit * (base === 'rapidfire' ? m.rapidfire : A.killshot.damage)) * r * n), over: Math.round(c.ticks * c.every * 10) / 10 }; }
   switch (base) {
     case 'charge': return { amount: hit(m.chargeDamage * r), each: true };
     case 'heroic': return { amount: hit(m.unit * A.heroic.bonus * r) };
