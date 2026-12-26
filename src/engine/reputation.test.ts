@@ -1,11 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { boardAt, carryOver, newGame as fresh, stoneAt, step } from './sim';
+import { carryOver, newGame as fresh, stoneAt, step } from './sim';
 import { NO_ONES, REP_IDS, REP_MAX, STANDINGS, earn, repAt, repOf, repsFrom, repsOf, standingAt, inWords, within, type RepId } from './reputation';
-import { hasQuests } from './maps';
 import { ZONES, zone, zoneSeed } from './world';
 import { BOUNTY, REPUTATION, RIFT } from './tuning';
 import { ROAD } from './rifts';
-import { idle, newGame, run } from './testkit';
+import { byBoard, finish, idle, newGame, run } from './testkit';
 import type { GameEvent, State } from './types';
 
 const was = REPUTATION.on;
@@ -13,12 +12,8 @@ beforeEach(() => { REPUTATION.on = true; }); afterEach(() => { REPUTATION.on = w
 
 /** The board's three quests done, and handed in there. */
 function handedIn(reps?: Partial<Record<RepId, number>>, level = 30) {
-  let s = newGame(7, zoneSeed(7, 'town'), { level, ...(reps ? { recent: { zones: [], quests: [], reps } } : {}) });
-  const at = boardAt(s)!; s.player.pos = { x: at.x, z: at.z + 2.5 };
-  s = run(s, 1, { board: 'town' }).s;
-  const zones = s.givers.map(g => g.where);
-  for (const g of s.givers) { g.status = 'done'; g.have = 99; }
-  return { ...run(s, 1, { board: 'town' }), zones };
+  const s = run(byBoard(7, 'arathi', { level, ...(reps ? { recent: { zones: [], quests: [], reps } } : {}) }), 1, { board: 'arathi' }).s;
+  return run(finish(s), 1, { board: 'arathi' });
 }
 const inDungeon = (id: string, reps: Partial<Record<RepId, number>> = {}) => {
   const s = newGame(5, zoneSeed(7, 'town'), { level: 60, recent: { zones: [], quests: [], reps } }); s.player.pos = { ...stoneAt(s)! }; s.recent.road = ROAD[ROAD.length - 1].id;
@@ -56,9 +51,8 @@ describe('reputations', () => {
   });
 
   it('a quest earns it with whoever\'s zone it was for', () => {
-    const { s, events, zones } = handedIn();
-    expect(zones.every(hasQuests)).toBe(true);
-    expect(told(events).map(e => e.id).sort()).toEqual(zones.map(z => repAt(z)).sort());
+    const { s, events } = handedIn();
+    expect(told(events).map(e => e.id)).toEqual(Array(BOUNTY.board).fill(repAt('arathi')));
     expect(Object.values(s.recent.reps!).reduce((a, b) => a + b, 0)).toBe(BOUNTY.board * REPUTATION.quest);
   });
 

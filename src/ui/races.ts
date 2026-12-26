@@ -1,11 +1,14 @@
 // The playable races: what a character looks like (their own model per class, scripts/blender/race.py), picked when
 // the character is made and kept with them (Profile.race). Looks only, for now: a race changes no number.
 import type { ClassId } from '../engine/loot';
+import type { ZoneId } from '../engine/maps';
 import { HORDE_OPEN, SIDE_RACES, sideOfRace, type Faction } from '../engine/sides';
 export { HORDE_OPEN, type Faction };
 export type RaceId = 'human' | 'dwarf' | 'nightelf' | 'deathless' | 'orc' | 'troll' | 'gnome' | 'tauren' | 'draenei' | 'bloodelf';
 export const RACES: readonly RaceId[] = ['human', 'dwarf', 'nightelf', 'deathless', 'orc', 'troll', 'gnome', 'tauren', 'draenei', 'bloodelf'];
 export const RACE_NAMES: Record<RaceId, string> = { human: 'Human', dwarf: 'Dwarf', nightelf: 'Night Elf', deathless: 'Undead', orc: 'Orc', troll: 'Troll', gnome: 'Gnome', tauren: 'Tauren', draenei: 'Draenei', bloodelf: 'Blood Elf' };
+/** Where WoW starts each race: first on the flight master's list for a new character of it (they may go anywhere). */
+export const RACE_HOME: Record<RaceId, ZoneId> = { human: 'plains', dwarf: 'dunmorogh', gnome: 'dunmorogh', nightelf: 'teldrassil', draenei: 'plains', orc: 'durotar', troll: 'durotar', tauren: 'mulgore', deathless: 'tirisfal', bloodelf: 'tirisfal' };
 export const RACE_BLURB: Record<RaceId, string> = {
   human: 'Steady and stubborn, from the city.',
   dwarf: 'Short, broad and bearded, from the mountain halls.',

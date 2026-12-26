@@ -77,6 +77,7 @@ export interface QuestNode { id: number; quest: QuestId; pos: Vec; done?: boolea
 export type EnemyState = 'lying' | 'spawn' | 'idle' | 'home' | 'chase' | 'windup' | 'strike' | 'recover' | 'hurt' | 'stunned' | 'staggered' | 'dead';
 
 export interface Enemy {
+  lift?: number; // fights as one so many levels above its own (a boss, his guards, a rare elite, an outlaw or a heavy out in the zones, where every mob is the zone's level)
   id: number; type: EnemyType; camp: number; home: Vec;
   level: number; // its level (shown by its health bar, coloured by how it compares with yours)
   pos: Vec; knock: Vec; facing: number; hp: number; maxHp: number;
@@ -155,7 +156,7 @@ export interface State {
   wake?: number;
   /** The character's level and XP (kept between runs), XP gained this run, its talents, and their effects added up
    *  with gear's. Then this run's kills, its quest and the Chieftain. */
-  level: number; xp: number; xpRun: number; difficulty: number; rageAbility: RageAbility; talents: Talents; gear: Effects; fx: Effects; kills: number;
+  level: number; xp: number; xpRun: number; rageAbility: RageAbility; talents: Talents; gear: Effects; fx: Effects; kills: number;
   /** What's worn (armour, and each fighting style's weapons) and the style in use: switch any time. */
   kit: Kit; style: Style;
   cls: ClassId; // the class: the Knight, the Archer (Auto Shot from range) or the Mage (Shoot from range, the Archer's twin)
@@ -177,8 +178,10 @@ export interface State {
   globes?: { id: number; pos: Vec }[]; // Last Stand's health globes lying about (ARPG.globe)
   opened?: true; // the opening's swarm met (OPENING)
   risen?: number; // which of the Death Knight's first quests this is (WAKING.quests; past them, off to the trainer); gone once on the board
-  sets?: number; // Last Stand: sets of three bounties handed in
-  bounty?: boolean; // Last Stand's bounties (BOUNTY): a wild zone's three quests are taken as you arrive, each paid as it's done, and a cache once all three are
+  sets?: number; // sets of three quests handed in at a board
+  bounty?: boolean; // Questfall as it's played: quests from the board in each zone's settlement, three at a time (BOUNTY; without it, the first Questfall's quest givers, which only tests still use)
+  boards?: true; // begun since the boards stood in the settlements (2026-12-26); one from before is settled up on loading (carryOver)
+  owed?: { quests: number; set?: true }; // quests done for the city's old board, paid on the next tick (and the item, if it was the whole set)
   questZone: ZoneKind; // the bonus zone (the flight master says): its quests pay QUEST.bonus × XP. Its three givers all done, it moves to another zone
   quests: number; // quests handed in this run
   zoneQuests?: QuestId[]; // the quests the quest zone's givers have given (since the quests moved there): their follow-ups are fresh ones
@@ -242,7 +245,7 @@ export type GameEvent =
   | { type: 'proc'; what: 'burn' | 'drain' | 'rally'; id: number; pos: Vec } // (an enchantment going off)
   | { type: 'swing'; step: number; hand: 'main' | 'off'; with: 'auto' | 'heroic' | 'cleave' }
   | { type: 'globe'; id: number; pos: Vec } | { type: 'globeTaken'; id: number; heal: number; pos: Vec } // (Last Stand: a health globe dropped, and picked up)
-  | { type: 'bountiesDone'; zone: ZoneKind } | { type: 'bountiesTaken'; zone: ZoneKind } | { type: 'bountiesUp' } // (Last Stand: a zone's three bounties all done: the cache)
+  | { type: 'bountiesDone'; zone: ZoneKind } | { type: 'bountiesTaken'; zone: ZoneKind } // (Last Stand: a zone's three bounties all done: the cache)
   | { type: 'bagFull' } // walked onto an item with no room for it in the bag (it stays on the ground)
   | { type: 'shoot' } // the Archer looses an arrow (Auto Shot)
   | { type: 'petBite'; target: number } // the Hunter's pet bites

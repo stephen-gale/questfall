@@ -94,6 +94,5 @@
   ],
   "flight": {"at": [-8.4, 39.4], "face": 0.3, "land": [-5.4, 41.6], "roost": {"at": [-10.6, 36.8], "face": 0.5}, "beast": "bat", "flyer": "folk_flyer_deathless"},
   "start": [0, 42],
-  "board": [7.6, 37.4],
   "gate": [0, 45]
 }

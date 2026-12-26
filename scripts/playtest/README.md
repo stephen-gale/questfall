@@ -14,14 +14,14 @@ the log with the change:
 | Check | What it does | Run |
 |---|---|---|
 | `walk` | follows the arrow on foot to every camp, landmark, chest and pass | `walk.mjs`; `Z=` zones |
-| `play` | every class in a zone with quests: board, flight, a quest, the guardian, home, hand-in | `play.mjs`; `Z=`, `CL=` classes, `LV=`, `SEED=`, `QUEST=assault` only such quests, `HOW=green\|blue\|set0` to `set12` (the class sets, by place in `EPIC.budget`) |
+| `play` | every class in a zone with quests: flight, board, a quest, the guardian, hand-in, home | `play.mjs`; `Z=`, `CL=` classes, `LV=`, `SEED=`, `QUEST=assault` only such quests, `HOW=green\|blue\|set0` to `set12` (the class sets, by place in `EPIC.budget`) |
 | `classPlay` | a changed class in a spread of eight zones | the same, `CL=` that class |
 | `rift` | a changed class, or its sets, in a spread of dungeons and raids | `rift.mjs`; `CL=` that class, `Z=` a few steps |
 | `dungeon` | a whole dungeon or raid: its bar, its boss, home | `rift.mjs`; `Z=` steps of the road by id (`ROAD` in `rifts.ts`: `crypt`, `crypt+`), or `stone` (levelling and Tier 0), `half` (Tier 0.5), `raids`, `far` (Outland's and Northrend's dungeons) or `all`, each by one class, in turn, in the set the places before leave (`LESS=1`: the one before that); `N=1` |
 | (not logged) | one boss, one life, the same for every class: wins, time, damage dealt and taken by kind; for balance (`BOSS_EASE`) | `guardian.mjs`; `CL=`, `Z=` steps or `all`, `N=`, `STYLE=`, `ONE=1` a style a round, `SUB=1` a raid's other bosses instead, `LESS=1` a set further back |
-| (not logged) | a new character's first hour as a newcomer: board, flight, quests by the arrow, home, trainer; levels by the minute, quests, gear, deaths | `hour.mjs`; `CL=`, `SEED=`, `MAX=` minutes |
+| (not logged) | a new character's first hour as a newcomer: flight, board, quests by the arrow, board, home, trainer; levels by the minute, zones, quests, gear, deaths | `hour.mjs`; `CL=`, `COL=green\|red` (the zones picked), `SEED=`, `MAX=` minutes |
 | (not logged) | the whole road from level 60 in only what it gives: worn as it comes, tokens traded, a place farmed when the next is too hard; runs, minutes and falls a place | `career.mjs`; `CL=`, `SEED=`, `FROM=` a step, `HOW=blue`, `MAX=` seconds a class |
-| (not logged) | every class round its side's capitals by the arrow: board, stone, trainer, market, smithy, inn, flight master, and on | `capitals.mjs`; `CL=` |
+| (not logged) | every class round its side's capitals by the arrow: stone, trainer, market, smithy, inn, flight master, and on | `capitals.mjs`; `CL=` |
 | (not logged) | no invisible walls: every place you're stopped, in every zone, dungeon and city of both sides, against the models drawn there | `npx rolldown -c scripts/playtest/walls.config.mjs`, then `walls.mjs`; `Z=` (`"orgrimar (horde)"` for the Horde's), `PART=`; `GIRTH=1` writes `src/engine/girth.ts` |
 | `screen` | a zone in a browser: every kind of mob, landmark and the guardian; errors and missing files | `node screen.cjs`; `Z=` |
 | `buttons` | a class's buttons pressed in a browser | `node screen.cjs`; `CLS=` |

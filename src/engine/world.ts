@@ -551,7 +551,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   let rival: Town | undefined, s3 = (seed ^ 0x3d20adea) >>> 0;
   if (L.rival) {
     rival = settled(() => { let v: number; [v, s3] = rand(s3); return v; }, L.rival.yard, [L.rival.gate], otherSide(side));
-    rival.name = map.rival!.name; rival.folk = []; rival.pieces = rival.pieces.filter(p => !/^lm_(roost|flag)_/.test(p.kind)); // (no one there to talk to, nor to fly you)
+    rival.name = map.rival!.name; rival.folk = []; rival.pieces = rival.pieces.filter(p => !/^lm_(roost|flag)_|^_board/.test(p.kind)); delete rival.board; // (no one there to talk to, nor to fly you, nor work for you)
   }
   const hold = (place: string, spots: Vec[], most: number, who: [Garrisoned, number][], ok: (p: Vec) => boolean) => {
     const area = HOLD.area + held++, tier = holdTier(map, place);
