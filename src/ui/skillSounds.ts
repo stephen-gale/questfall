@@ -18,7 +18,7 @@ export const SKILL_SOUNDS: Record<SkillId, Sound> = {
   presence: { cast: 's_blink' }, meteor: { cast: 'cast_pyroblast', land: 's_meteor' },
   rupture: { land: 's_bleed' }, ambush: { cast: 's_step', land: 'p_crit' }, envenom: { land: 's_poison' }, gouge: { land: 's_stun' }, shadowstep: { cast: 's_step' }, sliceanddice: { cast: 's_steel' }, killingspree: { cast: 's_step', land: 's_fan' },
   devouringplague: { shot: 'curse' }, flashheal: { land: 's_heal' }, swdeath: { shot: 'curse', land: 'p_crit' }, mindsear: { cast: 's_drain', tick: 'land_shadow' }, penance: { shot: 'holy' }, powerinfusion: { cast: 's_wings' }, halo: { land: 's_light' },
-  immolate: { shot: 'ignite' }, drainlife: { shot: 'drain' }, curseofagony: { shot: 'curse' }, seedofcorruption: { shot: 'shadow' }, chaosbolt: { shot: 'pyroblast' }, soulfire: { shot: 'pyroblast' }, inferno: { cast: 's_curse', land: 's_meteor' },
+  immolate: { shot: 'ignite' }, drainlife: { cast: 's_drain' }, curseofagony: { shot: 'curse' }, seedofcorruption: { shot: 'shadow' }, chaosbolt: { shot: 'pyroblast' }, soulfire: { shot: 'pyroblast' }, inferno: { cast: 's_curse', land: 's_meteor' },
   magmatotem: { cast: 's_totem', tick: 'land_ignite' }, healingstream: { cast: 's_totem', tick: 's_healWater' }, lavaburst: { shot: 'pyroblast' }, windfury: { cast: 's_charge' }, thunderstorm: { land: 's_storm' }, healingwave: { land: 's_healWater' },
   earthquake: { cast: 's_quake', tick: 's_quake' },
   flashoflight: { land: 's_heal' }, divinestorm: { cast: 'p_whirlwind', land: 's_light' }, avengersshield: { cast: 's_shieldThrow', land: 'p_block' }, exorcism: { cast: 'cast_holy', land: 's_light' }, crusaderstrike: { land: 'land_holy' },
@@ -37,5 +37,6 @@ export const MOVE_SOUNDS: Partial<Record<AbilityId, string>> = {
   trap: 's_freeze', nova: 's_freeze', psychicscream: 's_scream', howl: 's_howl', earthbind: 's_quake',
   heroic: 's_steel', cleave: 's_steel', sinister: 's_steel', bladeflurry: 's_steel', judgement: 'cast_holy', sealcommand: 'cast_holy', claw: 's_bleed', swipe: 's_bleed',
   rend: 's_bleed', garrote: 's_bleed', rake: 's_bleed', consecration: 's_light',
+  mindflay: 's_drain', drainsoul: 's_drain',
   execute: 'p_crit', eviscerate: 'p_crit', bite: 's_bite', hammerwrath: 'p_hammerJustice',
 };

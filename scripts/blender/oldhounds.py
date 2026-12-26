@@ -6,7 +6,8 @@
 #   worg         plum brown, shaggier and heavier: a mane like a yoke, pale grey legs, a gaping mouth of long fangs, a skirted tail.
 #   firehound    Blackrock's bloodhound: bare crimson hide, a crest of flame from the brow to the shoulders, legs gone to charcoal.
 #   plaguehound  the Scourge's: dark green hide cut with glowing runes, tall ears, two small horns, a dirty white mane, burning feet.
-#   felhound     the felhunter: low and red, black quills from brow to tail, a bone mask, two great horns and two banded feelers on the back.
+#   felhound     the felhunter: hunched and eyeless, a bone mask on a low wedge of a head, tusk-like horns out of its shoulders, a great mane of
+#                gold-banded quills, scaled red hide, dark shaggy shanks and beard, one white claw a foot, two banded feelers on the back.
 #
 #   python scripts/blender/oldhounds.py <dir with the .gltf rigs> <out dir> <form>
 # writes <out>/<form>.glb, <form>.blend and <form>_texture.png (and <form>-<coat>_texture.png). (Briefs: models branch.)
@@ -185,35 +186,75 @@ def plaguehound():
     b.paint(paint, glow=(EYE, SPIKE), strength=0.4)
 
 
+def cells(pos, scale, seed=5):
+    """How far each texel is from the seam between scales (a 3D Voronoi's F2 - F1), and a number of its own for each scale."""
+    g = np.random.default_rng(seed); lat = g.random((16, 16, 16, 4)).astype(np.float32); P = pos * scale; ip = np.floor(P).astype(np.int32)
+    f1 = np.full(P.shape[:2], 9.0, np.float32); f2 = f1.copy(); tone = np.zeros(P.shape[:2], np.float32)
+    for o in np.ndindex(3, 3, 3):
+        c = ip + np.array(o, np.int32) - 1; q = lat[c[..., 0] % 16, c[..., 1] % 16, c[..., 2] % 16]; d = np.sqrt(((c + q[..., :3] - P) ** 2).sum(-1)); near = d < f1
+        f2 = np.where(near, f1, np.minimum(f2, d)); tone = np.where(near, q[..., 3], tone); f1 = np.minimum(f1, d)
+    return (f2 - f1)[..., None], tone[..., None]
+
+
 @form
 def felhound():
-    b = rig('felhound', 0.58, neck=[(0, -1.0, 1.12), (0, -1.36, 1.1), (0, -1.66, 1.0), (0, -1.9, 0.86)], trunk=[(-0.95, 1.0, 0.5, 1.05, 1, 0.95), (-0.45, 0.98, 0.42, 1.0, 1.4, 0.95), (0.1, 0.96, 0.36, 1.0, 1.4, 0.9), (0.6, 0.98, 0.38, 1.05, 1.1, 0.95), (-1.25, 0.9, 0.4, 1.0, 1, 1)], legs=(0.46, (0.21, 0.17, 0.15), (0.25, 0.15, 0.13)), rump=(0, 0.92, 1.0), throat=(0.42, 0.32), hf=(0, -0.88, -0.47), splay=0.26)
-    canine(b, 1.25, 1.18, gape=0.14, brow=1.3); HK = 1.25; L = 1.18
+    # (hunched: the shoulders its highest and broadest, the neck falling away from them to a head hung low, the waist and haunches small)
+    b = rig('felhound', 0.6, neck=[(0, -1.0, 1.2), (0, -1.37, 1.18), (0, -1.7, 1.08), (0, -1.95, 0.95)], trunk=[(-0.98, 1.12, 0.52, 1.1, 1, 1.0), (-0.5, 1.02, 0.42, 1.0, 1.3, 0.95), (0.08, 0.96, 0.31, 1.0, 1.5, 0.92), (0.6, 0.95, 0.35, 1.0, 1.1, 0.95), (-1.3, 1.0, 0.4, 1.0, 1, 1)], legs=(0.44, (0.23, 0.17, 0.13), (0.24, 0.14, 0.11)), rump=(0, 0.92, 0.98), throat=(0.44, 0.3), hf=(0, -0.93, -0.36), splay=0.3, ratio=0.07)
+    HK, g = 1.38, 0.38; b.gape, b.long, b.HK = g, 1.0, HK
+    def hd(h):       # an eyeless wedge of bone, its brow a dome, its snout blunt and turned down; a long jaw hung open under it
+        h(-0.05, 0, 0.08, 0.42, 1.12, 1.1, 0.85); h(0.35, 0, 0.12, 0.38, 1.1, 1.3, 0.82); h(0.75, 0, 0.05, 0.28, 1.05, 1.4, 0.82); h(1.1, 0, -0.05, 0.19, 1.05, 1.3, 0.85); h(1.3, 0, -0.13, 0.11, 1.1, 1.0, 1.0)
+        for s in (1, -1): h(0.4, 0.3 * s, 0.06, 0.17, 0.8, 2.4, 0.6); h(0.62, 0.36 * s, 0.2, 0.17, 1.0, 1.7, 0.6, neg=True); h(-0.1, 0.33 * s, -0.2, 0.27, 0.8, 1.2, 1.1)
+        for f, r in ((0.05, 0.27), (0.4, 0.21), (0.72, 0.17), (1.0, 0.14)): h(f, 0, -0.27 - g * (0.2 + f), r, 1.2, 1.5, 0.55)
+        h(0.85, 0, -0.17 - g * 0.55, 0.115 + g * 0.32, 3.0, 3.2, 0.5, neg=True)
+    b.u *= HK; b.head(hd, voxel=0.036, ratio=0.09)
+    K.ellipsoid(b.bits, b.hp(0.5, 0, -0.24 - g * 0.55), (0.14 * b.u, 0.4 * b.u, 0.05 * b.u), MOUTH, 'Head', rot=b.q, seg=9, rings=5, g=1)
     for s in (1, -1):
-        for k in range(8): f = 1.3 - 0.12 * k; b.tg(b.hp(f * L, (0.13 + 0.016 * k) * s, -0.06), -b.up + X * s * 0.15, 0.17, 0.045, TOOTH, g0=0.4, rings=4); b.tg(b.hp((f - 0.06) * L, (0.1 + 0.014 * k) * s, -0.24 - 0.14 * (0.2 + f)), b.up + X * s * 0.15, 0.15, 0.042, TOOTH, g0=0.4, rings=4)
-        a = b.hp(0.0, 0.34 * s, 0.24); b.path(curve([a, a + V((0.42 * s, 0.1, 0.13)), a + V((0.88 * s, 0.0, 0.2)), a + V((1.32 * s, -0.28, 0.34))], 12), [0.3 * q for q in (1.05, 1.0, 0.95, 0.9, 0.84, 0.77, 0.69, 0.6, 0.48, 0.35, 0.2, 0.03)], HORN, sides=10)      # the great horns, straight out and turned forward
-        for k in range(5): b.tg(b.hp(0.35 - 0.16 * k, 0.4 * s, -0.36), X * s * 0.35 - b.up - b.hf * 0.5, 0.4, 0.09, SPIKE)
+        for k in range(8):
+            f = 1.28 - 0.13 * k; big = 0.24 if k in (1, 2) else 0.17; x = 0.08 + 0.032 * k
+            b.tg(b.hp(f, x * s * 1.05, -0.12), -b.up + X * s * 0.12, big, 0.045, TOOTH, g0=0.4, sides=4, rings=3); b.tg(b.hp(f - 0.1, x * s * 0.95, -0.22 - g * (0.2 + f)), b.up + X * s * 0.12, big * 0.9, 0.042, TOOTH, g0=0.4, sides=4, rings=3)
+        for k in range(8):       # the beard: bristles down both sides of the jaw
+            b.tg(b.hp(1.0 - 0.17 * k, (0.08 + 0.028 * k) * s, -0.34 - g * (0.95 - 0.13 * k)), -b.up * 0.8 - b.hf * 0.8 + X * s * 0.2, 0.42 + 0.06 * (k % 3), 0.17, FUR, part=b.hair, flat=0.45, sides=5, rings=4)
+    b.u /= HK
+    for k in range(8):       # and on down the throat to the chest
+        for s in (1, -1):
+            y = -1.8 + 0.13 * k; c = K.hit(b.bt, V((0.12 * s, y, -1)), V((0, 0, 1)))[0]; c and b.tg(c + V((0, 0, 0.06)), (0.15 * s, 0.35, -1), 0.6 + 0.15 * (k % 2), 0.2, FUR, b.near(c), b.hair, flat=0.45, sides=5, rings=4)
+    for s in (1, -1):        # the horns: out of the shoulders on roots of bone, round and forward past the head like a bull's
+        a = V((0.4 * s, -1.02, 1.3)); b.path(curve([a, a + V((0.36 * s, -0.1, 0.2)), a + V((0.72 * s, -0.5, 0.27)), a + V((0.88 * s, -1.05, 0.22)), a + V((0.86 * s, -1.72, 0.2))], 12), [0.42 * q for q in (0.9, 0.98, 0.97, 0.89, 0.82, 0.74, 0.65, 0.55, 0.44, 0.32, 0.18, 0.02)], HORN, 'Torso3', sides=9, flat=0.85)
+        for k in range(4): q = -0.6 + 0.45 * k; d = V((s, 0, 0)); c = K.hit(b.bt, V((0, -1.05 + 0.2 * math.sin(q), 1.32 - 0.1 * math.cos(q))) + d * 3, -d)[0]; c and b.tg(c + V((0.0, 0, 0.12)), (0.35 * s, 0.75 * math.sin(q), -1), 0.72, 0.13, HORN, 'Torso3', flat=0.5, sides=5, rings=5, g0=0.05, g1=0.4, bend=V((-0.6 * s, 0, -1)), bendk=0.9)
+    # the mane: long quills, thick from the brow over the neck and shoulders, short along the back and tail
+    pf = lambda t: 0.55 + 0.75 * t - 1.3 * t ** 3
+    for k in range(6):
+        for x in (-0.24, -0.08, 0.08, 0.24): b.tg(b.hp(0.32 - 0.13 * k, (x + 0.04 * (k % 2)) * (1 + 0.1 * k) * HK, 0.36 + 0.02 * k - 0.3 * abs(x)), b.up * 0.62 - b.hf * 1.05 + X * x * 1.7, 1.15 + 0.2 * k, 0.16, SPIKE, sides=4, rings=5, flat=0.7, profile=pf, bend=b.up, bendk=0.2)
+    for k in range(9):
+        y = -1.72 + 0.15 * k; L = 1.85 * (1 - 0.05 * abs(k - 3)) * (1 if k < 7 else 0.8)
+        for x in ((0.0, 0.2, 0.4) if k % 2 else (0.1, 0.31, 0.46)):
+            for s in ((1, -1) if x else (1,)): c = b.top(y, x * s); c and b.tg(c - V((0, 0, 0.08)), (1.1 * x * s, 0.95 - 0.02 * k, 0.95), L * (1 - 0.45 * x) * R.uniform(0.9, 1.1), 0.165, SPIKE, b.near(c), sides=4, rings=5, flat=0.7, profile=pf, bend=V((0, 0.5, 0.6)), bendk=0.25)
     for k in range(7):
-        for x in (-0.16, 0.0, 0.16) if k < 6 else (0,): b.tg(b.hp(0.42 - 0.13 * k, x * (1 + 0.12 * k), 0.36 + 0.02 * k), b.up * 0.8 - b.hf * 1.0 + X * x * 1.6, 0.5 + 0.1 * k, 0.12, SPIKE, flat=0.55, sides=5)       # quills up the brow
-    b.eye(0.5, 0.33, 0.12, 0.055); b.u /= HK
-    for y, L_, xs in [(-1.55 + 0.21 * k, 0.75 + 0.35 * math.sin(math.pi * min(1, (k + 2) / 9)), (0, 0.17, 0.33) if k < 9 else (0, 0.14)) for k in range(12)]:
-        for x in xs:
-            for s in ((1, -1) if x else (1,)): c = b.top(y + 0.1 * (x > 0.1), x * s); c and b.tg(c - V((0, 0, 0.07)), (0.9 * x * s, 0.95, 0.8), L_ * (1 - 0.8 * x), 0.13, SPIKE, b.near(c), sides=5, flat=0.5, bend=V((0, 0.5, 1)), bendk=0.25)
-    P, T = b.tail(0.2, prof=lambda t: 1 - 0.85 * t)
+        for x in ((0, ) if k % 2 else (0.12, -0.12)): c = b.top(-0.3 + 0.17 * k, x); c and b.tg(c - V((0, 0, 0.05)), (x, 1, 0.65), 0.75 - 0.03 * k, 0.1, SPIKE, b.near(c), sides=4, rings=4, flat=0.6, g1=0.45)
+    P, T = b.tail(0.24, prof=lambda t: 1 - 0.85 * t)
     for i in range(1, 12):
-        for s in (1, -1): b.tg(P[i], (0.5 * s, 1, 0.45), 0.55 - 0.02 * i, 0.09, SPIKE, T[min(len(T) - 1, i * len(T) // 12)], sides=5, flat=0.5)
-    b.toes(2, 0.12, claw=0.36)
-    for s in (1, -1):         # the feelers: up from the withers, over, each ending in four leaf-shaped lobes
-        c = b.top(-0.75, 0.24 * s) - V((0, 0, 0.1)); Q = curve([c, c + V((0.12 * s, 0.25, 0.45)), c + V((0.34 * s, 0.28, 0.98)), c + V((0.56 * s, -0.02, 1.36)), c + V((0.72 * s, -0.42, 1.38))], 16); b.path(Q, [0.17 - 0.0055 * i for i in range(16)], PLATE, 'Torso3', sides=9)
+        for s in (1, -1): b.tg(P[i], (0.4 * s, 1, 0.5), 0.6 - 0.01 * i, 0.09, SPIKE, T[min(len(T) - 1, i * len(T) // 12)], sides=4, rings=4, flat=0.6, g1=0.45)
+    for k_, f in b.foot.items():       # one great claw a foot, out of a dark shaggy shank
+        bone = ('FrontLowerLeg.' if 'Front' in k_ else 'BackLowerLeg.') + k_[-1]; big = 1.0 if 'Front' in k_ else 0.85
+        b.tg((f.x, f.y + 0.05, 0.17), (0.12 * (1 if f.x > 0 else -1), -1, -0.02), 1.12 * big, 0.31 * big, NAIL, bone, sides=8, rings=6, flat=0.85, profile=lambda t: 0.75 + 0.75 * t - 1.5 * t ** 2.4, bend=V((0, 0, -1)), bendk=0.25)
+        for q in range(8): a = math.tau * (q + 0.5) / 8; d = V((math.sin(a), math.cos(a), 0)); b.tg(V((f.x, f.y - 0.02, 0.5)) + d * 0.07, d * 0.5 + V((0, 0.1, -1)), 0.62 if d.y > -0.5 else 0.42, 0.16, FUR, bone, b.hair, flat=0.5, sides=5, rings=4)
+    for s in (1, -1):        # the feelers: up behind the mane and over it, each opening in a blue cup into five red blades
+        c = b.top(-0.5, 0.24 * s) - V((0, 0, 0.12)); Q = curve([c, c + V((0.14 * s, 0.24, 0.45)), c + V((0.32 * s, 0.24, 1.0)), c + V((0.46 * s, -0.08, 1.42)), c + V((0.56 * s, -0.55, 1.42))], 13); b.path(Q, [0.215 - 0.007 * i for i in range(10)] + [0.16, 0.2, 0.24], PLATE, 'Torso3', sides=8)
         d = (Q[-1] - Q[-3]).normalized(); a, w = K.frame(d)
-        for q in range(4): t = math.tau * (q + 0.5) / 4; e = a * math.cos(t) + w * math.sin(t); b.tg(Q[-1] - d * 0.05, d * 0.7 + e * 0.75, 0.95, 0.22, FIN, 'Torso3', flat=0.3, rings=7, bend=d, bendk=0.35, profile=lambda t: 0.35 + 1.7 * t - 2.0 * t ** 2.1)
-    H_ = ((70, 14, 16), (142, 36, 30), (196, 80, 56)); D = ((12, 14, 24), (34, 40, 58), (82, 94, 118)); B_ = ((92, 98, 112), (168, 176, 186), (232, 234, 232))
+        for q in range(5): t = math.tau * (q + 0.5) / 5; e = a * math.cos(t) + w * math.sin(t); b.tg(Q[-1] + e * 0.06 - d * 0.1, d * 0.9 + e * 0.8, 1.3, 0.34, FIN, 'Torso3', flat=0.3, sides=6, rings=6, bend=d, bendk=0.2, profile=lambda t: 0.4 + 1.9 * t - 2.3 * t ** 1.9)
+    H_ = ((104, 22, 14), (186, 54, 26), (228, 96, 48)); D = ((16, 26, 38), (40, 62, 82), (84, 114, 134)); F_ = ((24, 12, 14), (58, 30, 28), (104, 62, 50)); B_ = ((96, 86, 90), (164, 154, 146), (214, 206, 192))
     def paint(p):
-        f, u = local(p, b); f, u = f / HK, u / HK; n = p.noise(4.5, 3, 6); sc = p.noise(13.0, 2, 4); c = hides(p, H_, 3.0); c = mix(c, rgb(222, 150, 116) * p.occ, ss(0.58, 0.66, sc) * ss(0.2, 0.32, p.ax) * 0.55); c = mix(c, rgb(202, 138, 112) * p.occ, ss(-0.3, -0.8, p.up) * ss(0.4, 0.5, p.z) * 0.5); c = mix(c, rgb(196, 190, 186) * p.occ, ss(0.3, 0.16, p.z) * 0.85); c = mix(c, rgb(30, 22, 34), ss(1.32, 1.5, p.z) * ss(-1.2, -1.0, p.y) * 0.6)
-        hc = hides(p, H_, 3.0); hc = mix(hc, hides(p, B_, 3.0), ss(-0.02, 0.1, u + (n - 0.5) * 0.15) * ss(-0.15, 0.1, f)); hc = mix(hc, rgb(20, 10, 16), socket(p, f, u, 0.52, 0.12, 0.12) * 0.9); hc = mix(hc, rgb(90, 8, 14), gum(p, f, u, b.long, b.gape) * 0.95)
-        band = ss(0.3, 0.75, np.sin(p.g * 48)); fe = mix(hides(p, D), rgb(196, 156, 70) * p.occ, band * 0.6)
-        return p.layer(c, ((HEAD, hc), (SKIN, hides(p, H_)), (SPIKE, horns(p, D)), (PLATE, fe), (FIN, mix(rgb(40, 18, 22), rgb(134, 34, 28), ss(0.05, 0.7, p.g)) * (0.8 + 0.35 * n) * p.occ), (HORN, horns(p, ((96, 92, 92), (186, 180, 170), (244, 238, 222)), 9)), (MOUTH, rgb(120, 14, 20) * one(p)), (NOSE, rgb(150, 156, 166) * p.occ), (TOOTH, horns(p, ((186, 160, 112), (240, 230, 200), (255, 252, 240)))), (NAIL, horns(p, ((90, 86, 90), (190, 184, 180), (240, 236, 228)))), (EYE, rgb(140, 255, 90) * one(p))))
-    b.paint(paint, strength=0.4)
+        f, u = local(p, b); f, u = f / HK, u / HK; n = p.noise(4.5, 3, 6); e, tone = cells(p.pos, 4.6)
+        skin = hides(p, H_, 3.0) * (0.86 + 0.28 * tone); vein = ss(0.1, 0.03, e) * (0.35 + 0.65 * ss(0.3, 0.6, n)); skin = mix(skin, rgb(246, 176, 142) * (0.35 + 0.65 * p.occ), vein * 0.8)
+        c = mix(skin, rgb(70, 18, 18) * p.occ, ss(-0.2, -0.8, p.up) * ss(0.5, 0.7, p.z) * 0.6); c = mix(c, furs(p, F_, 6.0, 20), ss(0.66, 0.4, p.z + (n - 0.5) * 0.25))
+        edge = u + 0.1 * ss(0.3, 0.9, f) + 0.24 * (n - 0.5) + 0.04 * np.sin(f * 22); mask = ss(-0.06, 0.0, edge) * ss(-0.22, -0.08, f + 0.4 * (n - 0.5)); hc = mix(skin, furs(p, F_, 6.0, 20), ss(-0.34 - 0.42 * 0.2, -0.5, u + 0.42 * f) * 0.8); hc = mix(hc, hides(p, B_, 3.0), mask); crack = ss(0.05, 0.015, cells(p.pos, 5.5, 9)[0]) * ss(0.5, 0.65, n)
+        hc = mix(hc, rgb(116, 100, 100), mask * crack * 0.8); hc = mix(hc, rgb(62, 44, 50) * p.occ, mask * np.clip(1.5 * np.exp(-(((f - 0.6) / 0.24) ** 2 + ((u - 0.18 + 0.25 * (f - 0.6)) / 0.085) ** 2)), 0, 1) * ss(0.12, 0.24, p.ax) * 0.85); hc = mix(hc, rgb(150, 132, 126) * p.occ, mask * ss(0.05, -0.12, u) * 0.6)      # (hollows where eyes would be, and none in them)
+        hc = mix(hc, rgb(70, 8, 14), gum(p, f, u, 1.0, g) * 0.97)
+        band = ss(0.8, 0.95, np.sin(p.g * 38)) * ss(0.2, 0.3, p.g); fe = mix(hides(p, D), rgb(206, 158, 52) * p.occ, band)
+        qb = np.maximum(ss(0.025, 0.012, np.abs(p.g - 0.5)), ss(0.025, 0.012, np.abs(p.g - 0.6))) * ss(0.45, 0.55, p.noise(2.0, 2, 3)); qu = mix(horns(p, D), rgb(214, 164, 54), qb * 0.95)
+        fin = mix(rgb(60, 16, 18) * one(p), rgb(178, 44, 28), ss(0.02, 0.4, p.g)); fin = mix(fin, rgb(64, 20, 24), ss(0.6, 1.0, p.g) * 0.7) * (0.8 + 0.35 * n) * p.occ
+        return p.layer(c, ((HEAD, hc), (SKIN, mix(skin, horns(p, D), ss(0.6, 0.95, p.g))), (SPIKE, qu), (PLATE, fe), (FIN, fin), (FUR, locks(p, F_)), (HORN, horns(p, ((112, 92, 88), (204, 194, 182), (246, 240, 226)), 0)), (MOUTH, rgb(132, 22, 26) * one(p)), (TOOTH, horns(p, ((186, 160, 112), (240, 230, 200), (255, 252, 240)))), (NAIL, horns(p, ((124, 112, 108), (206, 198, 190), (246, 242, 234))))))
+    b.ease(0.5, ('Attack',)); b.paint(paint, glow=(), strength=0.4)
 
 
 if __name__ == '__main__': OB.SRC, OB.OUT = sys.argv[1], os.path.abspath(sys.argv[2]); FORMS[sys.argv[3]]()
