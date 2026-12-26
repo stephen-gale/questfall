@@ -217,10 +217,7 @@ const CLOSE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 4.
 // The target portrait's dragon frames (an elite's gold, a rare's silver), from public/ by their hashed addresses.
 for (const k of ['elite', 'rare']) document.documentElement.style.setProperty(`--dragon-${k}`, `url(${new URL(asset(`frames/${k}.webp`), location.href).href})`); // (whole: a var() url is read against the stylesheet)
 const bagImg = (tier: number) => `<img src="${asset(`bags/bag${Math.max(0, Math.min(BAG.bags.length, tier))}.webp`)}" alt="" draggable="false">`;
-const HEARTH_ICON = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hs" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#c9d2dc"/><stop offset=".6" stop-color="#7d8b9a"/><stop offset="1" stop-color="#3c4652"/></radialGradient><radialGradient id="hg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#d8f0ff"/><stop offset=".5" stop-color="#5fb0ff"/><stop offset="1" stop-color="#1e5fbf" stop-opacity="0"/></radialGradient></defs>`
-  + `<path d="M32 6C46 6 56 16 57 31 58 47 47 58 32 58 17 58 6 47 7 31 8 16 18 6 32 6Z" fill="url(#hs)" stroke="#1b2028" stroke-width="3"/>`
-  + `<circle cx="32" cy="33" r="17" fill="url(#hg)" opacity=".85"/>`
-  + `<path d="M32 19c7 0 12 5 12 12 0 5-4 9-9 9-4 0-7-3-7-6.5 0-3 2.5-5.5 5.5-5.5 2.4 0 4 1.8 4 3.8" fill="none" stroke="#eaf6ff" stroke-width="3.6" stroke-linecap="round"/></svg>`;
+const HEARTH_ICON = `<img class="paint" src="${asset('items/hearthstone.webp')}" alt="" draggable="false">`;
 
 
 // Fill the buttons with their icons, and put them in their places (src/ui/layout.ts).
@@ -555,7 +552,7 @@ async function start() {
   };
   const hearthTip = () => {
     const where = homeTown(state).name;
-    return `<div class="head"><div class="ic hs">${HEARTH_ICON}</div><div><h3>Hearthstone</h3><small>Item</small></div></div>`
+    return `<div class="head"><div class="ic">${HEARTH_ICON}</div><div><h3>Hearthstone</h3><small>Item</small></div></div>`
       + `<div class="row"><span>${HEARTH.cast} sec cast</span><span>No cooldown</span></div>`
       + (state.bounty ? `<p class="what">Returns you to ${homeOf(state) === 'town' ? esc(cityName(state.townSeed)) : `the bounty board in ${esc(where)}`}.</p>` : `<p class="what">Returns you to the inn at ${esc(where)}. Speak to the innkeeper at any tavern to change it.</p>`) + `<p class="num">Being hit sets the cast back ${HEARTH.pushback} sec.</p>`;
   };

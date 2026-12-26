@@ -23,6 +23,7 @@ describe('painted icons', () => {
     const have = new Set([...files('abilities'), ...files('talents')]);
     for (const [cls, talents] of Object.entries(CLASS_TALENTS)) for (const t of talents) expect(have, `${cls} ${t.id}`).toContain(shown(talentIcon(cls as ClassId, t.id)));
   });
+  it('the Hearthstone', () => expect(files('items')).toContain('hearthstone.webp'));
   it('pets and grey loot', () => {
     for (const f of Object.keys(PET_FAMILIES) as PetFamily[]) expect(files('pets')).toContain(shown(petIcon(f)));
     for (const [, icon] of JUNK.flatMap(j => j.items)) expect(files('junk')).toContain(`${icon.slice(2)}.webp`);

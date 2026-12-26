@@ -122,9 +122,9 @@ body.menu #quests { display: none; }
 #rares span.new { animation: rarenew 2.4s ease-out; }
 @keyframes rarenew { 0%, 40% { color: #fff; text-shadow: var(--outline), 0 0 10px #bfe0ff, 0 0 4px #bfe0ff; } }
 /* The Hearthstone: a round button on the right, in reach of the thumb; glowing while it's cast. */
-#hearth { position: fixed; left: 14px; bottom: calc(env(safe-area-inset-bottom) + 22px); width: 54px; height: 54px; padding: 4px; border-radius: 50%; z-index: 3;
-  background: radial-gradient(circle at 50% 35%, #2a3a52, #0c1018 75%); border: 0; box-shadow: 0 0 0 3px #8a8270, 0 4px 10px #000a; }
-#hearth svg { width: 100%; height: 100%; display: block; }
+#hearth { position: fixed; left: 14px; bottom: calc(env(safe-area-inset-bottom) + 22px); width: 54px; height: 54px; padding: 0; border-radius: 50%; z-index: 3;
+  background: #0a1626; border: 0; box-shadow: 0 0 0 3px #8a8270, 0 4px 10px #000a; }
+#hearth img { width: 100%; height: 100%; display: block; border-radius: 50%; pointer-events: none; }
 #hearth.casting { box-shadow: 0 0 16px #5fb0ff, 0 0 30px #5fb0ff88; animation: hearthpulse 1s ease-in-out infinite alternate; }
 @keyframes hearthpulse { to { box-shadow: 0 0 24px #9fd0ff, 0 0 40px #5fb0ffaa; } }
 #hearth.call { box-shadow: 0 0 14px #ffd76a, 0 0 28px #ffd76a88; animation: hearthpulse 1s ease-in-out infinite alternate; }
@@ -1250,8 +1250,6 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 #tip .head, .abtip .head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
 #tip .ic, .abtip .ic { flex: none; position: relative; width: 44px; height: 44px; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 2px #6a5a3a; }
 #tip .ic img.paint, .abtip .ic img.paint { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
-#tip .ic.hs { background: #1a1f2a; display: grid; place-items: center; }
-#tip .ic.hs svg { width: 86%; height: 86%; }
 #tip .ic.bagic { background: #140c06; border-radius: 50%; } /* (the bag's and Auto-run's: round, as their buttons) */
 #tip .ic.bagic img { width: 100%; height: 100%; display: block; }
 #tip h3, .abtip h3 { margin: 0; font: 17px var(--title); color: #fff; }
