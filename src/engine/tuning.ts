@@ -497,7 +497,7 @@ export const STEALTH = 0.5;
 export const NORMAL_SWING = 43;
 export const ABILITY_SCALE: Record<Style, number> = { shield: 1.3, two: 1.65, dual: 1.15 };
 /** The global cooldown: seconds after an instant ability before another. */
-export const GCD = 1.2; // (WoW's rhythm, Steve 2026-12-25; none, as Diablo's, from 2026-12-20. A press while it runs is kept, PRESS.)
+export const GCD = 1.0; // (1.2 at first, WoW's rhythm, Steve 2026-12-25; 1.0 on trial from 2026-12-26: "a clean 1.0s"; none, as Diablo's, from 2026-12-20. A press while it runs is kept, PRESS.)
 /** The moves outside it: they neither wait for it nor start it (the interrupts: Pummel, Scatter Shot and their twins), as WoW's. */
 export const OFF_GCD: string[] = ['pummel', 'scatter'];
 /** The channelled spells, WoW's own (Steve 2026-12-25): standing still, one tick `every` s, each `each` times what the move
@@ -1134,7 +1134,7 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   scorpid: { hp: 230, radius: 0.55, speed: 3.6, windup: 0.95, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.6, damage: 15, arc: 1.3, poise: true, knockScale: 0.55, spawn: 0.6, hurt: 0.25, clipAttack: 'Scorpid_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   // Worgs (scripts/blender/worg.py, a new body on Quaternius's wolf rig): the haunted woods' Worg, as Classic
   // Silverpine's and Duskwood's worgs: a wolf grown huge and savage, a great black mane; quick, in packs, a lunging bite.
-  // The felhound (scripts/blender/felhound.py, a new body on Quaternius's wolf rig): a demon's hunting hound, as Classic
+  // The felhound (scripts/blender/oldhounds.py, a new body on Quaternius's wolf rig): a demon's hunting hound, as Classic
   // Felwood's and the Blasted Lands' felhounds: two tentacles, an eyeless jaw, bone horns; parked by Moonwood's fel
   // circle with the satyrs until Felwood is built. Tough and quick, a savage bite.
   // The plaguehound (scripts/blender/plaguehound.py, a new body on Quaternius's wolf rig): Classic's Eastern Plaguelands
@@ -1761,7 +1761,7 @@ export const PET_FAMILIES: Record<PetFamily, { name: string; model: EnemyType; f
   thrall: { name: 'Ghoul', model: 'ghoul', from: [], height: 1.7, radius: 0.45, hp: 0.9, damage: 0.9, speed: 1.2, taken: 1, trait: 'Risen to fight at his side', raised: true },
   voidwalker: { name: 'Voidwalker', model: 'voidwalker', from: [], height: 2.0, radius: 0.55, hp: 1.6, damage: 0.65, speed: 0.95, taken: 0.75, trait: 'The tank: takes less, and its threat draws everything near its target', demon: true, level: 10 },
   succubus: { name: 'Succubus', model: 'succubus', from: [], height: 1.9, radius: 0.45, hp: 0.85, damage: 1.35, speed: 1.1, taken: 1, trait: 'Lash of Pain hits hardest; her first lash on each foe seduces it, holding it still', demon: true, level: 20 },
-  felhound: { name: 'Felhunter', model: 'felhound', from: [], height: 2.2, radius: 0.5, hp: 1.15, damage: 1, speed: 1.2, taken: 1, trait: 'Spell Lock: its bites hit casters harder and always break their spells', demon: true, level: 30 },
+  felhound: { name: 'Felhunter', model: 'felhound', from: [], height: 2.35, radius: 0.5, hp: 1.15, damage: 1, speed: 1.2, taken: 1, trait: 'Spell Lock: its bites hit casters harder and always break their spells', demon: true, level: 30 },
 };
 /** The Hunter's beasts, tamed from mobs she has slain. */
 export const PET_IDS = (Object.keys(PET_FAMILIES) as PetFamily[]).filter(f => !PET_FAMILIES[f].demon && !PET_FAMILIES[f].totem && !PET_FAMILIES[f].raised);
@@ -1860,8 +1860,9 @@ export const JUNK_KINDS: { match: RegExp; mat: 'ore' | 'leather' | 'cloth' | 'he
 /** New players' one-off hints (Steve's kids, 2026-12-19): the big button pressed `mashes` times within `mashWithin` ms
  *  while it's cooling in a fight says auto attack does the hitting; the ghost stick shows till you've run `moved` s.
  *  The next thing to do is named once it's gone undone `wait` s (in a fight, `fight` s), `above` px over the frames
- *  (Steve 2026-12-24); a player with a character of level `veteran` when hints came in is past them all. */
-export const HINT = { mashes: 3, mashWithin: 6000, moved: 4, wait: 4, fight: 1, above: 14, veteran: 10, sight: 14 };
+ *  (Steve 2026-12-24); a player with a character of level `veteran` when hints came in is past them all. `eager` presses
+ *  within `eagerWithin` ms, each a second or later one in the same global cooldown, say how it works (Steve 2026-12-26). */
+export const HINT = { mashes: 3, mashWithin: 6000, eager: 3, eagerWithin: 6000, moved: 4, wait: 4, fight: 1, above: 14, veteran: 10, sight: 14 };
 /** Two taps of the big button within this many ms: auto-run on or off, out of a fight (Steve 2026-12-19). */
 export const DOUBLE_TAP = 320;
 /** Auto-running with the big button the only stick (Steve 2026-12-20): a drag anywhere steers it and it keeps on; a quick

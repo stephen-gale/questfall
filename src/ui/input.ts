@@ -68,6 +68,8 @@ export class Controls {
   /** Whether you're in a fight (buttons act as they're touched, and repeat held), and whether a move could go now. */
   fighting: () => boolean = () => false;
   canGo: (id: AbilityId) => boolean = () => false;
+  /** A button touched for its move in a fight (each touch, not the repeats while it's held). */
+  onPress: (id: AbilityId) => void = () => {};
   private holding: { id: AbilityId; by: number } | null = null;
   /** Show a button's tooltip (held: `big` is Charge's, else the ability's id), and hide it. */
   onHold: (name: string, el: HTMLElement) => void = () => {};
@@ -103,7 +105,7 @@ export class Controls {
         el.setPointerCapture(e.pointerId);
         el.classList.add('down');
         if (name === 'next' || name === 'prev') { this.cycle = name === 'next' ? 1 : -1; return; } // (at once, no tooltip)
-        if (name !== 'style' && this.fighting()) { this.ability = name; this.holding = { id: name, by: e.pointerId }; return; }
+        if (name !== 'style' && this.fighting()) { this.onPress(name); this.ability = name; this.holding = { id: name, by: e.pointerId }; return; }
         this.startHold(name, el);
       };
       // Lifted before the tooltip showed: a tap, so it goes off (a cancelled touch or a held one doesn't).
@@ -233,6 +235,7 @@ export class Controls {
       if (w.mode === 'move' && this.bigOnly && this.autoRun) this.flick(e.clientX - w.x, e.clientY - w.y, w.t);
       if (w.mode === 'pending' && this.onBigUse()) { this.lastBigTap = 0; }
       else if (w.mode === 'pending') {
+        if (this.fighting()) this.onPress(this.big);
         this.ability = this.big; // a tap (not a drag, nor held for its tooltip): Charge (the Archer: Concussive Shot)
         // A second tap soon after (Steve 2026-12-19): auto-run on or off, if main.ts allows it (not mid-fight).
         const t = performance.now();

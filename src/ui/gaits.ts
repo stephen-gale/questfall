@@ -189,7 +189,7 @@ export const GAITS: Partial<Record<EnemyType, Gait>> = {
   faerlinna: { walk: 0.412, jog: 1.019, run: 2.254, dips: null, lie: -0.022, lie2: 0, lean: 0.07 },
   fankris: { walk: 0, jog: 0, run: 0.713, dips: null, lie: 0, lie2: 0, lean: 0.04 },
   felguard: { walk: 0.517, jog: 1.276, run: 2.425, dips: null, lie: -0.14, lie2: 0, lean: 0.04 },
-  felhound: { walk: 0.462, jog: 0, run: 0, dips: [0.074, 0.042, 0, 0, 0.074, 0.1, 0.1, 0.065, 0.046, 0.083, 0.096, 0.091], lie: 0.033, lie2: 0, lean: 0.04 },
+  felhound: { walk: 0.492, jog: 0, run: 1.251, dips: [0.077, 0.05, 0, 0, 0.044, 0.1, 0.1, 0.057, 0.043, 0.073, 0.088, 0.089], lie: 0.079, lie2: 0, lean: 0.04 },
   felmyst: { walk: 0, jog: 0, run: 0, dips: [0, 0, 0, 0, 0, 0, 0, 0, 0.1, 0.1, 0.1, 0], lie: 0, lie2: 0, lean: 0.04 },
   felorc: { walk: 0.428, jog: 1.026, run: 2.32, dips: null, lie: 0, lie2: 0, lean: 0.04 },
   felorccaster: { walk: 0.403, jog: 1.072, run: 2.492, dips: null, lie: 0, lie2: 0, lean: 0.07, bare: true },

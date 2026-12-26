@@ -70,10 +70,10 @@ TALENTS = {
         siphonLife=L(pulse, 'fel', '#7a1420'), shadowEmbrace=L(grasp, 'shadow'), shadowMastery=L(orb, 'shadow', 3), darkPact=L(palm, 'shadow', PALE), pandemic=L(ghostly, 'rot', drift=(.5, -.4)),
         # Demonology
         improvedHealthstone=L(crystals, 'fel'), improvedImp=L(imp, 'red'), demonicEmbrace=L(grasp, 'fel'), improvedHealthFunnel=L(vortex, 'fel'), improvedVoidwalker=L(beast, 'shadow', 'voidwalker', 1.1), felIntellect=L(orb, 'fel', 2), improvedSayaad=L(beast, 'pink', 'succubus', 1.15, flames=False), felDomination=L(rage, 'fel', GREENSKIN),
-        felStamina=L(beast, 'fel', 'felhound', 1.1), masterSummoner=L(ring, 'fel'), unholyPower=L(blaze, 'fel'), demonicResilience=L(ward, 'fel'), demonicSacrifice=L(deathshead, 'fel', eyes='#c0ff40'), improvedFirestone=L(orb, 'fire', 7), masterDemonologist=lambda: demonform('shadow'), demonicTactics=L(claws, 'fel'),
+        felStamina=L(beast, 'fel', 'felhound_jaws', 1.05), masterSummoner=L(ring, 'fel'), unholyPower=L(blaze, 'fel'), demonicResilience=L(ward, 'fel'), demonicSacrifice=L(deathshead, 'fel', eyes='#c0ff40'), improvedFirestone=L(orb, 'fire', 7), masterDemonologist=lambda: demonform('shadow'), demonicTactics=L(claws, 'fel'),
         soulLink=L(bound, 'fel', heart(stuff('#5a8a20', .8, 18, 'brush'))), metamorphosis=lambda: demonform('fel'),
         # Destruction
-        cataclysm=L(vortex, 'fire'), bane=L(beacon, 'shadow'), aftermath=L(ring, 'fire'), improvedFirebolt=L(imp, 'fire'), devastation=L(orb, 'fire', 2), shadowburn='=shadowburn', destructiveReach=L(rain, 'fire'), moltenSkin=L(chestplate, 'fire', EMBER), pyroclasm=L(blaze, 'fire'),
+        cataclysm=L(vortex, 'fire'), bane=L(beacon, 'shadow'), aftermath=L(ring, 'fire'), improvedFirebolt=L(imp, 'fire'), devastation=L(orb, 'fire', 2), destructiveReach=L(rain, 'fire'), moltenSkin=L(chestplate, 'fire', EMBER), pyroclasm=L(blaze, 'fire'),
         ruin=L(deathshead, 'fire', '#3a2018', '#ffb030'), emberstorm=L(ghostly, 'fire', drift=(.1, .5)), conflagrate=lambda: _twofires()),
     'paladin': dict(
         # Holy

@@ -884,6 +884,15 @@ async function start() {
     const t = performance.now(); mashes = [...mashes.filter(x => t - x < HINT.mashWithin), t];
     if (mashes.length >= HINT.mashes && state.player.auto) { showHint('mash', 'Auto attack swings for you. Use abilities as they light up.'); mashes = []; }
   };
+  /** Pressing again and again while the global cooldown runs (Steve 2026-12-26): how it works, once each time the game's opened. */
+  let eager: number[] = [], pauseLeft = 0, pausePresses = 0, eagerSaid = false;
+  controls.onPress = id => {
+    const left = state.player.gcd; if (eagerSaid || left <= 0 || OFF_GCD.includes(TWIN[id] ?? id) || !tipsOn()) return;
+    if (left > pauseLeft) pausePresses = 0; // (a new one)
+    pauseLeft = left; if (++pausePresses < 2) return; // (one early press is well timed: it's kept)
+    const t = performance.now(); eager = [...eager.filter(x => t - x < HINT.eagerWithin), t];
+    if (eager.length >= HINT.eager) { eagerSaid = true; sayHint(`Abilities share a ${GCD} second cooldown. Press once and the next goes off when it ends.`, 'show'); }
+  };
   /** A new player's ghost stick (and the big button ringed), till they've run `HINT.moved` s. */
   const ghosting = () => tipsOn() && !done.has('move'), ghostEl = $('ghost');
   /** Last Stand's ghost stick (Steve 2026-12-20): its ring over the big button, the knob nudging off it, how to move above

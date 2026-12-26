@@ -22,8 +22,9 @@ export function wornFor(cls: ClassId, level: number, style: string, how = 'green
     for (const sl of slotsFor(it.kind)) { if (sl === 'off' && style !== 'dual') continue; if (!worn[sl]) { worn[sl] = it; break; } } }
   return worn;
 }
+/** Every point they'd have, spent straight down the class's first tree, then the next. */
 export function tal(cls: ClassId, level: number) { const t: any = {}; let pts = pointsAt(level);
-  for (let g = 0; pts > 0 && g < 500; g++) { const c = CLASS_TALENTS[cls].filter(x => (t[x.id] ?? 0) < x.max && !talentLock(t, x.id, level, cls)).sort((a, b) => a.tier - b.tier || a.col - b.col)[0]; if (!c) break; t[c.id] = (t[c.id] ?? 0) + 1; pts--; }
+  for (let g = 0; pts > 0 && g < 500; g++) { const c = CLASS_TALENTS[cls].filter(x => (t[x.id] ?? 0) < x.max && !talentLock(t, x.id, cls)).sort((a, b) => a.tree - b.tree || b.tier - a.tier || a.col - b.col)[0]; if (!c) break; t[c.id] = (t[c.id] ?? 0) + 1; pts--; }
   return t; }
 export const STYLES: Record<string, string[]> = { knight: ['shield', 'two', 'dual'], rogue: ['shield', 'dual'], paladin: ['shield', 'two'], druid: ['shield', 'two'], dreadknight: ['two', 'dual'] };
 export function styleFor(cls: ClassId, level: number, k: number) { const l = (STYLES[cls] ?? ['shield']).filter(s => s === 'shield' || (cls === 'druid' ? level >= 20 : s === 'two' ? level >= 20 : level >= (cls === 'rogue' ? 20 : 30))); return l[k % l.length]; }
