@@ -23,7 +23,7 @@ character screens have it (Steve 2026-12-26: "Dramatically improve the dais scre
 
 then copy `<work>/<race>.webp` and `<race>-map.webp` to `public/dais/`. Look at it in the game at 393 × 744 with a big set of armour on:
 
-- A phone shows 2.7 m across of the picture's 4.9: what matters stands within 1.36 × (8.2 − z) / 8.2 m of the middle at depth z.
+- A phone shows 2.5 m across of the picture's 4.9: what matters stands within 1.26 × (8.2 − z) / 8.2 m of the middle at depth z.
 - The character covers the middle up to 2.2 m, their shoulders 1 m each side: keep the brightest, busiest things off their outline.
 - The bottom sixth lies under the buttons.
 - Every dais has the same outline (1.07 m across its top, a step at −0.2 to 1.42, ground at −0.42): the live shadow falls on it.

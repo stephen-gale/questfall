@@ -717,7 +717,7 @@ if __name__ == '__main__':
         if not grade:
             import kit
             random.seed(1)
-            kit.begin(props, 560 if quick else 1260, 24 if quick else 64)
+            kit.begin(props, 560 if quick else 1260, 24 if quick else 36)
             SCENES[race]()
             kit.shoot(exr)
         film.make(exr, exr[:-4], SKY[race], SKY[race].get('quality', 82))

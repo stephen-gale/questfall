@@ -65,7 +65,7 @@ const AIR = {
 
 /** How the stage is seen (m, radians, seconds). `eye`, `wide` and `up` are the camera the pictures were filmed with (CAM in
  *  scripts/dais/kit.py): how high it stands and how far back, and what of the plane the character stands on they hold. */
-const STAGE = { eye: [1.55, 8.2], wide: [-2.45, 2.45], up: [-1.7, 4.4], show: 2.72, tall: 2.9, foot: 0.3, pet: [-0.62, -0.75] as const, companion: [0.66, 0.1] as const, turn: 0.42, perPx: 0.014, slow: 0.04, fade: 0.28 };
+const STAGE = { eye: [1.55, 8.2], wide: [-2.45, 2.45], up: [-1.7, 4.4], show: 2.52, tall: 2.9, foot: 0.3, pet: [-0.62, -0.75] as const, companion: [0.66, 0.1] as const, turn: 0.42, turnTwo: -0.35, perPx: 0.014, slow: 0.04, fade: 0.28 };
 
 const at = (race: RaceId, map = '') => asset(`dais/${race}${map}.webp`);
 /** Fetch a race's picture ahead of its being looked at. */
@@ -77,20 +77,20 @@ const BACK_VERT = 'uniform vec4 uBox; varying vec2 vP; varying vec2 vS; void mai
 const BACK_FRAG = `uniform sampler2D uPic, uMap; uniform float uT, uFoot, uShown; uniform vec4 uMist; uniform vec3 uTop, uLow; varying vec2 vP; varying vec2 vS;
 ${NOISE}
 void main() {
-  // (Past its sides on a wide screen the picture folds back into the dark.)
+  // (Past its sides on a wide screen the picture folds back, out of focus and into the dark.)
   vec2 p = vP; float past = max(0.0, abs(p.x - 0.5) - 0.5); p.x = 1.0 - abs(1.0 - abs(p.x)); p.y = 1.0 - abs(1.0 - abs(p.y));
   vec3 m = texture2D(uMap, p).rgb; float sway = max(0.0, m.b - 0.56) * 2.27, wet = max(0.0, 0.44 - m.b) * 2.27;
   vec2 q = p;
   q.x += sin(uT * 1.1 + p.x * 23.0 + p.y * 17.0) * (0.6 + 0.4 * sin(uT * 0.37 + p.x * 5.0)) * 0.0016 * sway + sin(uT * 0.23) * 0.0022 * m.r;
   q.y += sin(uT * 1.7 + p.y * 140.0 + nn(vec2(p.x * 30.0, uT * 0.4)) * 6.0) * 0.0016 * wet;
-  vec3 c = texture2D(uPic, q).rgb;
+  vec3 c = texture2D(uPic, q, min(6.5, past * 60.0)).rgb;
   float flick = 0.94 + 0.06 * sin(uT * 7.3) * sin(uT * 4.1 + p.x * 9.0) + 0.05 * sin(uT * 1.9 + p.x * 14.0);
   c *= mix(1.0, flick, min(1.0, m.g * 1.3));
   c += c * wet * 0.16 * smoothstep(0.5, 0.95, nn(vec2(p.x * 60.0, p.y * 150.0 - uT * 0.4)));
   float fog = nn(vec2(p.x * 3.2 - uT * 0.045, p.y * 9.0 + uT * 0.02)) * 0.65 + nn(vec2(p.x * 7.0 - uT * 0.09, p.y * 19.0)) * 0.35;
   c = mix(c, uMist.rgb, uMist.a * smoothstep(0.38, 0.85, fog) * smoothstep(0.02, 0.3, m.r) * smoothstep(0.62, 0.36, p.y));
   // Darker behind the buttons and at the very top.
-  c *= mix(0.22, 1.0, smoothstep(0.1, 0.85, vS.y / max(uFoot, 0.01))) * (1.0 - 0.3 * smoothstep(0.9, 1.0, vS.y)) * exp(-past * 5.0);
+  c *= mix(0.22, 1.0, smoothstep(0.1, 0.85, vS.y / max(uFoot, 0.01))) * (1.0 - 0.3 * smoothstep(0.9, 1.0, vS.y)) * exp(-past * 3.0);
   gl_FragColor = vec4(mix(mix(uLow, uTop, smoothstep(uFoot, 1.0, vS.y)) * smoothstep(0.0, uFoot, vS.y), c, uShown), 1.0);
 }`;
 const AIR_VERT = `uniform float uT, uPx, uSize, uSway; uniform vec2 uGo; attribute vec4 aSeed; varying float vA; varying vec2 vR;
@@ -129,7 +129,7 @@ export class CharStage {
   private hemi = new THREE.HemisphereLight();
   private key = new THREE.DirectionalLight();
   private sun = new THREE.DirectionalLight();
-  private glow = new THREE.PointLight(0xffffff, 2.2, 2.6, 1.6);
+  private glow = new THREE.PointLight(0xffffff, 1.1, 2.6, 1.6);
   private back: THREE.ShaderMaterial;
   private ring: THREE.ShaderMaterial;
   private air: THREE.ShaderMaterial;
@@ -234,7 +234,7 @@ export class CharStage {
       for (const [x, y, z, size] of sc.fires) { const light = new THREE.PointLight(0xff8a30, 1, 4.5, 1.4); light.position.set(x, y + size, z + 0.3); this.torches.push({ light, phase: x * 1.7 }); this.fires.add(light); }
     }
     u.uShown.value = this.seen = 0; u.uPic.value?.dispose(); u.uMap.value?.dispose(); u.uPic.value = u.uMap.value = null;
-    const load = (map = '') => new THREE.TextureLoader().loadAsync(at(race, map)).then(t => { t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t; });
+    const load = (map = '') => new THREE.TextureLoader().loadAsync(at(race, map)).then(t => { t.colorSpace = THREE.NoColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; return t; });
     void Promise.all([load(), load('-map')]).then(([pic, map]) => {
       if (this.gone || this.race !== race) { pic.dispose(); map.dispose(); return; }
       u.uPic.value = pic; u.uMap.value = map; this.seen = 0.001;
@@ -249,8 +249,9 @@ export class CharStage {
     const f = makeFigure(key);
     f.redressed = () => { if (!this.gone && this.fig === f) this.setOpacity(f, this.fadeT / STAGE.fade); };
     dress(f, worn, style, cls);
+    if (!this.old && style === 'two') this.turn = STAGE.turnTwo; // (faced so that what they hold is in view)
     f.root.rotation.y = this.turn;
-    loop(f, f.actions.Idle_Combat ? 'Idle_Combat' : 'Idle', 0);
+    loop(f, style === 'two' && f.actions['2H_Melee_Idle'] ? '2H_Melee_Idle' : f.actions.Idle_Combat ? 'Idle_Combat' : 'Idle', 0); // (a two-hander held ready, as in the world: not through the dais)
     this.scene.add(f.root);
     this.fig = f; this.fadeT = this.old ? 0 : STAGE.fade;
     this.setOpacity(f, this.old ? 0 : 1);
