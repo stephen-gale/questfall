@@ -48,6 +48,10 @@ export class SkillLooks {
   private v = new THREE.Vector3();
   /** `me`: where the player is drawn now. */
   constructor(readonly fx: Fx, readonly me: () => P) {}
+  /** The channelled spell going on (which casting of it, counted up; 0: none): its beam holds as long. */
+  channel = 0;
+  /** A channelled spell's beam: light drawn back out of the target, for as long as it's held. */
+  stream(to: Spot, colour: number, core: number) { const mine = this.channel; this.fx.beams.add('drain', this.chest(to), this.hand, colour, core, 0.5, 0.75, 0, () => mine > 0 && this.channel === mine); }
 
   // ---- the pieces ----
   hand = () => { const m = this.me(); return new THREE.Vector3(m.x, 1.25, m.z); };
@@ -149,11 +153,11 @@ const CAST: Partial<Record<AbilityId, Cast>> = {
   blink: (l, me) => { l.mark('void', me, 1.4, 0xb060ff, { core: 0xffffff, life: 0.5, grow: 0.4 }); l.pillar(me, 0xb060ff, 3.4, 0.9, 0.35); l.sparks(me, 14, 0xd8a8ff); },
   // The Priest's.
   penance: (l, _me, to) => { if (to) for (let i = 0; i < 3; i++) l.fx.beams.add('ray', l.hand, l.chest(to), 0xffa226, WHITE, 0.24, 0.34, i * 0.12); },
-  mindflay: (l, _me, to) => { if (to) l.fx.beams.add('drain', l.chest(to), l.hand, 0x9040f0, 0xf0d8ff, 0.7, 0.55); },
+  mindflay: (l, _me, to) => { if (to) l.stream(to, 0x9040f0, 0xf0d8ff); },
   holyfire: (l, me) => l.mark('sun', me, 0.9, 0xffb020, { life: 0.4, y: 1.3 }),
   // The Warlock's.
-  drainlife: (l, _me, to) => { if (to) l.fx.beams.add('drain', l.chest(to), l.hand, 0x48e030, 0xf0ffd8, 0.8, 0.65); },
-  drainsoul: (l, _me, to) => { if (to) l.fx.beams.add('drain', l.chest(to), l.hand, 0x7050ff, 0xe8e0ff, 0.9, 0.7); },
+  drainlife: (l, _me, to) => { if (to) l.stream(to, 0x48e030, 0xf0ffd8); },
+  drainsoul: (l, _me, to) => { if (to) l.stream(to, 0x7050ff, 0xe8e0ff); },
   soulfire: (l, me) => l.flames(me, 5, 0xff5010, 0xfff0a0, 0.7, 0.65),
   chaosbolt: (l, me) => l.mark('void', me, 1, 0x48d828, { core: 0xf0ffc0, life: 0.4, y: 1.2 }),
   // The Shaman's.

@@ -244,6 +244,9 @@ body.menu #lootfeed, body.fallen #lootfeed { display: none; }
 #castbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 3px; background: var(--bar-cast); }
 #castbar b { position: absolute; top: 100%; left: -40px; right: -40px; margin-top: 5px; text-align: center; white-space: nowrap; font: 600 11px var(--body); color: #f3dfa6; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 #castbar.stopped b { visibility: hidden; }
+#castbar.chan b { display: none; }
+#castbar.chan i { width: 100% !important; transform-origin: left; background: linear-gradient(#ffffff55, transparent 45%, #0005), var(--tone); }
+#castbar.chan::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--ticks) - 1.5px), #0009 calc(100% / var(--ticks) - 1.5px) calc(100% / var(--ticks))); } /* (a notch at each tick) */
 #castbar span { position: absolute; inset: 0; display: grid; place-items: center; font: 700 11px var(--body); color: #fff; text-shadow: 0 1px 2px #000; }
 #castbar.stopped i { width: 100% !important; background: linear-gradient(#a8402c, #5a140a); }
 body.menu #castbar { display: none; }
