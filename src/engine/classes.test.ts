@@ -157,13 +157,13 @@ describe('the Mage', () => {
       s.player.rage = 100; s.enemies[0].hp = 99999; s.enemies[0].maxHp = 99999; s.enemies[0].state = 'stunned'; s.enemies[0].t = 99; s.fx = { expertise: 1, crit: -1 };
       return run(s, secs(2), press(id)).events.filter(e => e.type === 'hit').reduce((a, e) => a + (e as { damage: number }).damage, 0);
     };
-    for (const [m, a] of [['fireblast', 'arcane'], ['frostbolt', 'concussive'], ['missiles', 'multishot']] as const) expect(dealt('mage', m), m).toBe(dealt('archer', a));
+    for (const [m, a] of [['fireblast', 'arcane'], ['frostbolt', 'concussive']] as const) expect(dealt('mage', m), m).toBe(dealt('archer', a));
   });
-  it('Arcane Missiles hit her target and those beside it, as Multi-Shot; Frost Nova chills everything near her at once', () => {
+  it('Arcane Missiles go one after another at her target; Frost Nova chills everything near her at once', () => {
     const s = mage(14, ['brute', 0, -3], ['goblin', 1, -4], ['goblin', -1, -4], ['goblin', 0, -5], ['goblin', 0, -14], ['goblin', 1.5, -3]); s.player.rage = 100;
     for (const e of s.enemies) { e.hp = 99999; e.maxHp = 99999; e.state = 'stunned'; e.t = 99; }
-    const r = run(s, secs(0.5), press('missiles'));
-    expect(r.events.filter(e => e.type === 'shot' && e.mine && e.kind === 'spell').length).toBeGreaterThanOrEqual(ABILITIES.multishot.targets);
+    const r = run(s, secs(2.4), press('missiles')), shots = r.events.filter(e => e.type === 'shot' && e.mine && e.ability === 'multishot');
+    expect(shots.length).toBe(5); expect(r.events.filter(e => e.type === 'channel').every(e => e.target === s.player.target || e.target === r.s.player.target)).toBe(true);
     const n = run(r.s, secs(1.5)), nova = run(n.s, secs(0.3), press('nova'));
     expect(nova.events.some(e => e.type === 'ability' && e.id === 'nova')).toBe(true);
     expect(nova.s.enemies.filter(e => e.slow > 0).length).toBeGreaterThanOrEqual(4);
