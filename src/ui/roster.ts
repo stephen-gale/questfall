@@ -4,7 +4,7 @@
 // character now in play.
 import { WAKING } from '../engine/risen';
 import { markSaved } from './cloud';
-import { raceOf, type RaceId } from './races';
+import { raceOf, type RaceId, type Sex } from './races';
 import { CLASSES, type ClassId } from '../engine/loot';
 
 export const ROSTER_KEY = 'laststand-roster';
@@ -39,18 +39,18 @@ export const isStale = () => { const now = activeId(); return !!(mine && now && 
 const save = (r: Roster) => { mine = r.active; write(ROSTER_KEY, JSON.stringify(r)); markSaved(true); };
 
 /** What a character row shows (and how they're stored: their character, stats and run). */
-export interface CharacterRow { id: string; active: boolean; character: string | null; stats: string | null; run: string | null; cls: ClassId; race: RaceId; name: string | null; level: number; itemLevel: number | null; played: number }
+export interface CharacterRow { id: string; active: boolean; character: string | null; stats: string | null; run: string | null; cls: ClassId; race: RaceId; sex?: Sex; name: string | null; level: number; itemLevel: number | null; played: number }
 
 function summary(id: string, active: boolean, character: string | null, stats: string | null, run: string | null): CharacterRow {
-  let level = 1, itemLevel: number | null = null, played = 0, cls: CharacterRow['cls'] = 'knight', name: string | null = null, race: RaceId = 'human';
+  let level = 1, itemLevel: number | null = null, played = 0, cls: CharacterRow['cls'] = 'knight', name: string | null = null, race: RaceId = 'human', sex: Sex | undefined;
   try {
-    const p = JSON.parse(character ?? '{}') as { level?: number; cls?: string; race?: string; name?: string; worn?: Record<string, { level: number }> };
-    race = raceOf(p); level = p.level ?? 1; if (CLASSES.includes(p.cls as ClassId)) cls = p.cls as ClassId; name = p.name?.trim() || null;
+    const p = JSON.parse(character ?? '{}') as { level?: number; cls?: string; race?: string; sex?: Sex; name?: string; worn?: Record<string, { level: number }> };
+    race = raceOf(p); sex = p.sex; level = p.level ?? 1; if (CLASSES.includes(p.cls as ClassId)) cls = p.cls as ClassId; name = p.name?.trim() || null;
     const items = Object.values(p.worn ?? {});
     if (items.length) itemLevel = Math.round(items.reduce((a, it) => a + it.level, 0) / items.length);
   } catch { /* defaults */ }
   try { played = (JSON.parse(stats ?? '{}') as { timePlayed?: number }).timePlayed ?? 0; } catch { /* none */ }
-  return { id, active, character, stats, run, cls, race, name, level, itemLevel, played };
+  return { id, active, character, stats, run, cls, race, sex, name, level, itemLevel, played };
 }
 
 /** When a stored character was last played: put away (`left`), or, from before that was kept, made. */
@@ -87,9 +87,11 @@ export function untouched(): boolean {
   if (activeId() !== null || read(LIVE.run) !== null) return false;
   try { const p = JSON.parse(read(LIVE.character) ?? '{}') as { name?: string; level?: number; xp?: number }; return !p.name && (p.level ?? 1) <= 1 && !p.xp; } catch { return false; }
 }
-/** Start a new level-1 character of a class and race (the current one is kept): stored as just its class, race and name
- *  till it's first loaded (profile.ts gives it its class's starting gear). */
-export function newCharacter(cls: ClassId = 'knight', name?: string, race: RaceId = 'human') { const r = load(); if (!untouched()) stash(r); bring(r, null); write(LIVE.character, JSON.stringify({ cls, name, ...(race === 'human' ? {} : { race }), ...(cls === 'dreadknight' ? { level: WAKING.level, cap60: true, slots8: true, asleep: true } : {}) })); save(r); }
+/** A new level-1 character as first stored: just its class, race, sex and name, till it's first loaded (profile.ts gives it its class's
+ *  starting gear). */
+export const newborn = (cls: ClassId, race: RaceId = 'human', sex?: Sex, name?: string) => JSON.stringify({ cls, name, sex, ...(race === 'human' ? {} : { race }), ...(cls === 'dreadknight' ? { level: WAKING.level, cap60: true, slots8: true, asleep: true } : {}) });
+/** Start a new character (the current one is kept). */
+export function newCharacter(cls: ClassId = 'knight', name?: string, race: RaceId = 'human', sex?: Sex) { const r = load(); if (!untouched()) stash(r); bring(r, null); write(LIVE.character, newborn(cls, race, sex, name)); save(r); }
 
 /** Change a character waiting in the roster (the one in play is changed through its profile). */
 function amend(id: string, change: (p: Record<string, unknown>) => void) {
@@ -102,6 +104,7 @@ export const canMake = (cls: ClassId) => cls !== 'dreadknight' || characters().s
 export const renameCharacter = (id: string, name: string) => amend(id, p => { p.name = name; });
 /** A new race for a character in the roster (Human stored as none, as newCharacter does). */
 export const changeRace = (id: string, race: RaceId) => amend(id, p => { if (race === 'human') delete p.race; else p.race = race; });
+export const changeSex = (id: string, sex: Sex) => amend(id, p => { p.sex = sex; });
 
 /** Play another character. */
 export function selectCharacter(id: string) {

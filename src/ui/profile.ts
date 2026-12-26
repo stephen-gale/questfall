@@ -7,7 +7,7 @@ import { armOf } from '../engine/bossLoot';
 import { MAX_LEVEL, validTalents, type Build, type Talents } from '../engine/talents';
 import type { Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
-import { shotOf, type RaceId } from './races';
+import { shotOf, type RaceId, type Sex } from './races';
 import type { Loadouts } from './loadout';
 import { COMPANION_WAS, type CompanionId } from '../engine/companions';
 import { asRareMounts, foundOf, settleFinds, sharedFinds, together, type Found } from './sharedPool';
@@ -56,6 +56,7 @@ export const trainNext = (p: Profile, id: AbilityId) => {
 export interface Profile {
   cls: ClassId; // Knight or Archer (characters from before classes are Knights)
   race?: RaceId; // how they look (src/ui/races.ts); none is Human (characters from before races)
+  sex?: Sex; // man or woman; none: as their class's figure was before there was a choice (`bornAs`)
   level: number; xp: number; talents: Talents;
   worn: Partial<Record<GearSlot, Item>>; bag: Item[]; nextItem: number;
   runLevel?: number; bestRun?: number; // (no longer used)

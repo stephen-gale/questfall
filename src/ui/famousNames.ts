@@ -2,14 +2,10 @@
 // one's race, sex and class checked on warcraft.wiki.gg. One word each, as a character's name is in WoW: the part
 // they're best known by (Whitemane, not Sally).
 import type { ClassId } from '../engine/loot';
-import type { RaceId } from './races';
+import { bornAs, type RaceId, type Sex } from './races';
 
-/** Who a class's figure is (`figureOf` in models.ts): the Knight's figure (Warrior, Paladin) is a man, the Rogue's (Hunter, Rogue, Druid) and the Mage's (Mage, Priest, Warlock, Shaman) women. */
-export type Sex = 'he' | 'she';
-export const sexOf = (cls: ClassId): Sex => cls === 'knight' || cls === 'paladin' || cls === 'dreadknight' ? 'he' : 'she';
-
-/** By race, then class: men for the Warrior and Paladin, women for the rest, as their figures are. `he` and `she` are
- *  the race's other famous names, for a class with few of its own. */
+/** By race, then class: men for the Warrior and Paladin, women for the rest (`bornAs`, races.ts). `he` and `she` are
+ *  the race's other famous names, for a class with few of its own, and for one of the other sex. */
 type RaceNames = Partial<Record<ClassId, string>> & Record<Sex, string>;
 const FAMOUS: Record<RaceId, RaceNames> = {
   human: {
@@ -120,15 +116,20 @@ const FAMOUS: Record<RaceId, RaceNames> = {
 /** A class with fewer famous names of its own than this shares its race's others. */
 export const ENOUGH = 10;
 const split = (s = '') => s.split(' ').filter(Boolean);
-/** The names for a race and class: its own, and its race's others to fall back on (none where it has enough). */
-export const famousNames = (cls: ClassId, race: RaceId): { own: string[]; rest: string[] } => {
+/** The names for a race, class and sex: its own, and its race's others to fall back on (none where it has enough). A class's own names are
+ *  all of the one sex: the other's are all its race has, of any class (but the Death Knight's, which are made up for them). */
+export const famousNames = (cls: ClassId, race: RaceId, sex: Sex = bornAs(cls)): { own: string[]; rest: string[] } => {
+  if (sex !== bornAs(cls)) {
+    const others = (Object.keys(FAMOUS[race]) as (ClassId | Sex)[]).filter(k => k === sex || k !== 'he' && k !== 'she' && k !== 'dreadknight' && bornAs(k) === sex);
+    return { own: [...new Set(others.flatMap(k => split(FAMOUS[race][k])))], rest: [] };
+  }
   const own = split(FAMOUS[race][cls]);
-  return { own, rest: own.length >= ENOUGH ? [] : split(FAMOUS[race][sexOf(cls)]).filter(n => !own.includes(n)) };
+  return { own, rest: own.length >= ENOUGH ? [] : split(FAMOUS[race][sex]).filter(n => !own.includes(n)) };
 };
 /** A random name for a new character, a famous one of their race and class (not `not`, the one just shown). Where the
  *  class has few, half the time its race's others. */
-export const randomName = (cls: ClassId, race: RaceId, not = '') => {
-  const { own, rest } = famousNames(cls, race), mine = own.filter(n => n !== not), others = rest.filter(n => n !== not);
+export const randomName = (cls: ClassId, race: RaceId, sex: Sex = bornAs(cls), not = '') => {
+  const { own, rest } = famousNames(cls, race, sex), mine = own.filter(n => n !== not), others = rest.filter(n => n !== not);
   const l = mine.length && (!others.length || Math.random() < 0.5) ? mine : others;
   return l[Math.floor(Math.random() * l.length)];
 };

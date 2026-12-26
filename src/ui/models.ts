@@ -3,7 +3,7 @@
 import type { People } from '../engine/peoples';
 import * as THREE from 'three';
 import { isCaster, type ClassId } from '../engine/loot';
-import type { RaceId } from './races';
+import { bornAs, raceOf, type RaceId, type Sex } from './races';
 import type { GuardianId } from '../engine/guardians';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { modelLoader } from './gltf';
@@ -14,7 +14,7 @@ import { asset } from './asset';
 import { loadMoves, moveOf } from './moves';
 import { joinParts } from './bodies';
 import { WEARS } from './kin';
-import { buildOf, shape, type Build } from './physique';
+import { buildOf, heroOf, shape, type Build } from './physique';
 
 /** The companions with bodies of their own (scripts/blender/babies.py, frosty.py). */
 type BabyKey = `baby_${'pig' | 'cub' | 'corepup' | 'hatchling' | 'toothy' | 'bananas' | 'oozeling' | 'frosty'}`;
@@ -22,7 +22,8 @@ export type ModelKey = PetKey | BabyKey | 'fleetdefender' | 'scarletinfantry' | 
 const KEYS: ModelKey[] = ['fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletmedic', 'scarletminer', 'scarletpeasant', 'scarletcaptain', 'havenhorse', 'valroth', 'scourgegryphon', 'srisstiz', 'lynx_springpaw', 'murloc_grimscale', 'murloc_zombified', 'murloc_siltfin', 'murloc_blacksilt', 'tiger_nightstalker', 'stag_moongraze', 'ravager_specimen', 'ravager_bloodmyst', 'whelp_veridian', 'naga_wrathscale', 'nagacaster_wrathscale', 'naga_bloodcursed', 'nagacaster_bloodcursed', 'treant_tender', 'treant_corrupted', 'owlbeast_irradiated', 'moth_vale', 'bear_grizzled', 'bat_mist', 'turtle_snapper', 'manawyrm_serpent', 'arcaneguard_patroller', 'arcaneguard_reaver', 'gnoll_blackpaw', 'satyr_nazzivus', 'waterelemental_fouled', 'foresttrollaxe_amani', 'foresttroll_shadowpine', 'foresttrollhexer_shadowpine', 'furbolg_bristlelimb', 'furbolgshaman_bristlelimb', 'strider_timber', 'dragonhawk_crazed', 'wretched_thirsting', 'tideseer_siltfin', 'tideseer_blacksilt', 'tideseer_grimscale', 'zulmarosh', 'darkhan', 'sironas', 'baby_pig', 'baby_cub', 'baby_corepup', 'baby_hatchling', 'baby_toothy', 'baby_bananas', 'baby_oozeling', 'baby_frosty', 'guardhuman', 'bowhuman', 'guarddwarf', 'gundwarf', 'guardgnome', 'magegnome', 'guardhighelf', 'bowhighelf', 'guardorc', 'shamanorc', 'guardtauren', 'shamantauren', 'guarddeathless', 'marrowgar', 'deathwhisper', 'overlord', 'saurfang', 'festergut', 'putricide', 'valanar', 'lanathel', 'sindragosa', 'lichking', 'thedamned', 'throneservant', 'cultzealot', 'cultadherent', 'plaguegnome', 'pusthorror', 'bloodknight', 'darkmage', 'tactician', 'bonewhelp', 'snobold', 'champwarrior', 'champwarlock', 'champpaladin', 'champrogue', 'champpriest', 'gormok', 'icehowl', 'jaraxxus', 'gorgrim', 'fjola', 'eydis', 'leviathan', 'razorscale', 'xt', 'kologarn', 'auriaya', 'hodir', 'thorim', 'freya', 'mimiron', 'vezax', 'algalon', 'yoggsaron', 'titankeeper', 'compactbot', 'mechagnome', 'arachnobot', 'bomberbot', 'crushtentacle', 'constellation', 'leafent', 'sartharion', 'flamewatcher', 'stormwatcher', 'icewatcher', 'stonewatcher', 'baltharus', 'halion', 'nexuslord', 'eternityscion', 'powerspark', 'malygos', 'akilzon', 'nalorakk', 'janalai', 'halazzi', 'malacrass', 'zuljin', 'kalecgos', 'sathrovarr', 'brutallus', 'alythess', 'muru', 'entropius', 'kiljaeden', 'lynx', 'warbear', 'najentus', 'supremus', 'akama', 'teron', 'gurtogg', 'reliquary', 'gathios', 'zerevor', 'malande', 'veras', 'illidan', 'dragonturtle', 'lurkerbelow', 'leotheras', 'karathress', 'vashj', 'alar', 'solarian', 'thaladred', 'sanguinar', 'capernian', 'telonicus', 'kazrogal', 'archimonde', 'phantomman', 'julianne', 'strawman', 'tinhead', 'roarlion', 'attumenn', 'moroess', 'maidenvirtue', 'oldcrone', 'romullo', 'shadearan', 'illhooff', 'blackhande', 'malchezzar', 'maulgarr', 'magtheridonn', 'spectralcharger', 'arcaneguard', 'homunculus', 'fleshbeast', 'hellwarder', 'hellchanneler', 'faerlinna', 'maexna', 'nothh', 'heigann', 'razuvius', 'korthaz', 'blaumeuxx', 'zelliek', 'rivendair', 'patchwerck', 'grobulus', 'glutt', 'feugenn', 'thadius', 'kelthuzadd', 'naxcult', 'necroknight', 'naxxcaptain', 'bonyconstruct', 'unholyaxe', 'cavalier', 'arlokk', 'mandokirr', 'jindoo', 'hakkarr', 'kurinnax', 'buruu', 'ayamis', 'veknilosh', 'veklorr', 'ourro', 'cthunn', 'witheredmistress', 'qirajiwarrior', 'swarmguard', 'mindslayer', 'obsidian', 'eyetentacle', 'clawtentacle', 'magmadarr', 'ragnarros', 'vaelastrass', 'chromaggos', 'nefarion', 'onyxea', 'flamewaker', 'moltengiant', 'slaglord', 'talonguard', 'talonwing', 'ruinsdweller', 'ingvar', 'ymiron', 'keristrasza', 'eregos', 'anubarak', 'tharonja', 'cyanigosa', 'galdarah', 'sjonnir', 'loken', 'malganis', 'trialknight', 'devourer', 'tyrannus', 'marwyn', 'ymirjar', 'ymirjarseer', 'ironvrykul', 'runeconstruct', 'irongiant', 'crusher', 'faceless', 'diretroll', 'fleshgiant', 'argent', 'argentpriest', 'soulreaper', 'centrifuge', 'vazruden', 'kelidan', 'kargath', 'kalithresh', 'shaffar', 'maladaar', 'ikiss', 'murmur', 'pathaleon', 'warpsplinter', 'skyriss', 'kaelthas', 'auchenai', 'auchenaipriest', 'wretched', 'durnholde', 'shivarra', 'doomguard', 'tempestgolem', 'bogstrok', 'boglurker', 'fenray', 'underbat', 'frayer', 'proteanhorror', 'deathwatcher', 'warhound', 'irondwarf', 'ironrunner', 'drakkari', 'drakkarioracle', 'jormungar', 'frostgiant', 'frostwyrm', 'stormrevenant', 'stonerevenant', 'flamerevenant', 'waterrevenant', 'deathknight', 'ram', 'corehound', 'silithidcolossus', 'manawyrm', 'anubisath', 'eredar', 'rarebeetle', 'rarebonespider', 'rarecarvedone', 'rareclockrabbit', 'rareclocksquirrel', 'rareeagle', 'rarefelsteed', 'rarefox', 'raremastiff', 'raremonkey', 'rarerammachine', 'rareshalespider', 'tarantula', 'rarewarboar', 'dragonhawk', 'felreaver', 'doomwalker', 'durn', 'grulloc', 'felorc', 'felorccaster', 'bloodelf', 'bloodelfcaster', 'demonhunter', 'arakkoa', 'arakkoamage', 'ethereal', 'etherealcaster', 'broken', 'brokenseer', 'ganarg', 'moarg', 'terrorfiend', 'voidwraith', 'rockflayer', 'fungalgiant', 'colossus', 'ravager', 'helboar', 'clefthoof', 'talbuk', 'elekk', 'windroc', 'warpstalker', 'netherray', 'netherdrake', 'sporebat', 'marshstrider', 'moth', 'magnataur', 'nerubian', 'geist', 'valkyr', 'wolvar', 'gorloc', 'protodrake', 'vrykul', 'vrykulmaiden', 'vrykulseer', 'vargul', 'kvaldir', 'mammoth', 'rhino', 'shoveltusk', 'crystalbark', 'perobas', 'thelzan', 'ursoc', 'drakuru', 'krush', 'timelost', 'blackknight', 'vyragosa', 'archavon', 'omen', 'akumei', 'archaedus', 'theradris', 'rivendere', 'araj', 'amnennar', 'kazzek', 'azrethok', 'thermaplugg', 'hexx', 'taragamon', 'helculer', 'thalnus', 'ukorz', 'charlgah', 'thaurisson', 'tortheldrim', 'gathilzog', 'nekrosk', 'kromzer', 'mugthul', 'gordokk', 'thredd', 'caliph', 'nathanos', 'doane', 'whitemane', 'gandling', 'vancleeve', 'herod', 'arugal', 'drakkisath', 'zhevra', 'borer', 'borer_red', 'borer_teal', 'borer_green', 'lasher', 'lasher_green', 'lasher_gold', 'duskzealot', 'duskdoomsayer', 'wyvern', 'gnometank', 'gnomestrider', 'gnomebot', 'giraffe', 'firehound', 'arcaneelemental', 'lostone', 'earthen', 'seagiant', 'scarab', 'scarab_spire', 'threshadon', 'threshadon_murk', 'threshadon_green', 'wargolem', 'wargolem_iron', 'wargolem_stone', 'wargolem_black', 'dragonspawn', 'wyrmkin', 'scalebane', 'dragonspawn_red', 'dragonspawn_blue', 'dragonspawn_black', 'wyrmkin_red', 'wyrmkin_blue', 'wyrmkin_black', 'scalebane_red', 'scalebane_blue', 'scalebane_black', 'hogger', 'sailback', 'crusader', 'inquisitor', 'buccaneer', 'magus', 'bogbeast', 'tarbeast', 'cryptfiend', 'mossflayer', 'plaguehound', 'trogg', 'troggcaster', 'dreadlord', 'grub', 'abomination', 'abomspewer', 'imp', 'infernal', 'imp', 'voidwalker', 'gargoyle', 'tarbeast', 'felguard', 'pactwarlock', 'pactenforcer', 'hyena', 'succubus', 'lioness', 'apparition', 'chimaera', 'treant', 'treantcaster', 'faerie', 'shredder', 'banshee', 'pterrordax', 'owl', 'chimaera', 'kodo', 'thunderlizard', 'serpent', 'lion', 'chimaera', 'silithid', 'silithidreaver', 'silithidwasp', 'dryad', 'harvestgolem', 'harvestwatcher', 'moonkin', 'moonkincaster', 'makrura', 'makrurabrute', 'gryphon', 'windserpent', 'crab', 'crocolisk', 'vulture', 'bear', 'tiger', 'hippogryph', 'worg', 'felhound', 'worgen', 'worgencaster', 'satyr', 'satyrcaster', 'satyrrogue', 'furbolg', 'furbolgshaman', 'gravewarden', 'plaguebrewer', 'necromancer', 'deathstalker', 'tauren', 'taurencaster', 'nightelf', 'nightelfdruid', 'whelp', 'drake', 'golemling', 'golem', 'airelemental', 'waterelemental', 'rockelemental', 'giant', 'witch', 'bull', 'boar', 'strider', 'armabee', 'tribal', 'monkroose', 'birb', 'orc', 'stag', 'fox', 'raptor', 'ooze', 'spikeooze', 'mushnub', 'mushbrute', 'mirefin', 'ghost', 'wraith', 'knight', 'rogue', 'mage', 'goblin', 'wolf', 'rat', 'spider', 'spiderlurker', 'wasp', 'snake', 'frog', 'zombie', 'woodbandit', 'banditmage', 'ogre', 'ogremage', 'bat', 'thornhulk', 'prickling', 'snowling', 'raider', 'yeti', 'sporeking', 'bogtyrant', 'sandreaver', 'rimefiend', 'minion', 'brute', 'archer', 'skelmage', 'blade', 'axe', 'crossbow', 'staff', 'arrow', 'harpy', 'trex', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus', 'corsair', 'finback', 'jawbrute', 'drowned', 'gunner', 'tentacle', 'redgale', 'naga', 'kobold', 'murloc', 'tideseer', 'nagacaster', 'rockcaller', 'quilboar', 'earthcaller', 'harpycaster', 'drakonid', 'drakonidcaster', 'ironguard', 'firebinder', 'centaur', 'centaurcaster', 'centaurbrute', 'wyrm', 'gnoll', 'gnollmystic', 'gnollbrute', 'gnome', 'sparkwright', 'radguard', 'ghoul', 'orccaster', 'troll', 'trollaxe', 'trollhexer', 'goblincaster', 'hobgoblin', 'scorpid', 'basilisk', 'turtle', 'gorilla', 'silverback'];
 /** The heroes of the other races: each class's model rebuilt as that race (scripts/blender/race.py), loaded only for
  *  the character being played (loadModels' `extra`). */
-type HeroKey = `${'knight' | 'rogue' | 'mage'}_${Exclude<RaceId, 'human'>}`;
+type HeroOwn = 'knight' | 'rogue' | 'mage' | `${'knight' | 'rogue' | 'mage'}_${Exclude<RaceId, 'human'>}`;
+type HeroKey = HeroOwn | `${HeroOwn}_${'f' | 'm'}`; // (_f: a woman on the Knight's body; _m: a man on the Rogue's or the Mage's)
 /** Height in metres each model is scaled to. */
 const HEIGHT: Partial<Record<ModelKey, number>> = {
   guardhuman: 2.05, bowhuman: 1.92, guarddwarf: 1.66, gundwarf: 1.62, guardgnome: 1.4, magegnome: 1.42, guardhighelf: 1.98, bowhighelf: 1.98, guardorc: 2.0, shamanorc: 2.12, guardtauren: 2.4, shamantauren: 2.4, guarddeathless: 1.95, // (the garrisons')
@@ -213,6 +214,10 @@ const TINTS: Partial<Record<ModelKey, { from: ModelKey; tex: string; ghost?: boo
   balnazzar: { from: 'dreadlord', tex: 'g-balnazzar' }, wyrmthalak: { from: 'scalebane', tex: 'scalebane-black' }, somnus: { from: 'keristrasza', tex: 'g-somnus' },
   blackwyrm: { from: 'wyrm', tex: 'wyrm-black' }, // (the Burning Steppe' Ember Wyrm black, to match his brood: Steve 2026-12-17)
 };
+// (the other sex of a figure stands as tall as its race's own men or women: the Knight's figure is the men's height, the Rogue's the women's)
+for (const race of ['', '_dwarf', '_nightelf', '_deathless', '_orc', '_troll', '_gnome', '_tauren', '_draenei', '_bloodelf'] as const) {
+  HEIGHT[`knight${race}_f`] = HEIGHT[`rogue${race}`]; HEIGHT[`rogue${race}_m`] = HEIGHT[`mage${race}_m`] = HEIGHT[`knight${race}`]; HEIGHT[`mage${race}_f`] = HEIGHT[`mage${race}`];
+}
 
 /** What's kept of a model once it's in: not the loader's parser, which holds on to the whole file. */
 type Model = Pick<GLTF, 'scene' | 'animations'>;
@@ -265,8 +270,8 @@ const BODY = new Map(Object.entries(WEARS).flatMap(([body, l]) => l.map(k => [k,
 function builtAs(k: ModelKey): Build | null {
   const [, dress, people] = /^folk_([a-z]+)_([a-z]+)$/.exec(k) ?? [];
   if (dress) return k === 'folk_guard_broken' ? null : buildOf(people, /^rogue|^mage|wife|woman|lady|lass/.test(dress));
-  const [, figure, race] = /^(knight|rogue|mage)(?:_([a-z]+))?$/.exec(BODY.get(k) ?? k) ?? [];
-  return figure ? buildOf(race, figure !== 'knight') : null;
+  const h = heroOf(BODY.get(k) ?? k);
+  return h && buildOf(h.race, h.woman, h.other);
 }
 const build = (k: ModelKey, g: GLTF) => { const b = builtAs(k); if (b) shape(g.scene, g.animations, b); };
 
@@ -371,12 +376,18 @@ export async function loadModels(_base: string, onProgress?: (done: number, tota
   await Promise.all([loadMoves(), ...first.map(k => loadOne(k).then(() => onProgress?.(++done, first.length)))]);
 }
 
+/** The races whose Mage is a woman in short hair, hard to tell from a man: one who's chosen to be a woman wears it long (`mage_f`). */
+const LONG_HAIR = new Set<RaceId>(['human', 'nightelf', 'deathless']);
 /** The model a class's character is drawn with: the Knight, the Rogue for the Archer (and the Rogue), KayKit's Mage for the Mage; as
  *  their race (scripts/blender/race.py) for any race but Human. */
-export const figureOf = (cls: ClassId, race: RaceId = 'human'): ModelKey => {
+export const figureOf = (cls: ClassId, race: RaceId = 'human', sex?: Sex): ModelKey => {
   const base = cls === 'archer' || cls === 'rogue' || cls === 'druid' ? 'rogue' : isCaster(cls) ? 'mage' : 'knight'; // (Priests, Warlocks and Shamans in the Mage's robes for now; the Paladin the Knight)
-  return race === 'human' ? base : `${base}_${race}`;
+  const own = race === 'human' ? base : `${base}_${race}` as const;
+  if (sex === 'she' && base === 'mage' && LONG_HAIR.has(race)) return `${own}_f`; // (one who never chose keeps her short hair)
+  return !sex || sex === bornAs(cls) ? own : `${own}_${sex === 'she' ? 'f' : 'm'}`;
 };
+/** A character's own model, by their class, race and sex. */
+export const figureFor = (p: { cls: ClassId; race?: string | null; sex?: string | null }): ModelKey => figureOf(p.cls, raceOf(p), p.sex === 'he' || p.sex === 'she' ? p.sex : undefined);
 
 export interface Figure {
   root: THREE.Group; // positioned and turned by the game
@@ -410,7 +421,7 @@ function shownBox(o: THREE.Object3D): THREE.Box3 {
 
 /** The heroes (every class and race, wherever they're drawn: in the world, on the character select's dais, on the paper
  *  doll and in the portraits) are seen closest, so their outlines are rounded out (tessellate.ts), once, on first use. */
-const HERO = /^(knight|rogue|mage)(_[a-z]+)?$/, rounded = new Set<ModelKey>();
+const HERO = /^(knight|rogue|mage)(_[a-z]+)*$/, rounded = new Set<ModelKey>();
 
 /** Each model's box as it stands (measured point by point through its bones, so once per model, not for every mob that
  *  comes into sight: a pack of ten used to stop the game while each was measured). */

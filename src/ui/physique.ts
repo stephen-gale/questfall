@@ -27,8 +27,25 @@ RACES.goblin = { man: { ...RACES.gnome.man, waist: 0.85, arm: 1.15, head: 1.1 },
 RACES.highelf = RACES.bloodelf;
 RACES.draenei = { man: { leg: 1.62, thigh: 1.35, calf: 1.2, foot: 1.2, waist: 0.92, chest: 1.5, deep: 1.18, arm: 1.2, upper: 1.36, fore: 1.4, hand: 1.35, head: 0.95, stoop: 0.08 }, woman: { leg: 1.58, calf: 1, waist: 0.76, head: 0.9 } };
 
-/** A figure's build. */
-export const buildOf = (race: string | undefined, woman: boolean): Build => ({ ...(woman ? WOMAN : MAN), ...(RACES[race ?? 'human'] ?? {})[woman ? 'woman' : 'man'] });
+/** Which player's figure a model is: `knight_orc_f` a woman on the Orc Knight's body, `mage_m` a man on the Mage's (`mage_f`, a woman on it in longer hair). `other`: not whom that body was made for. */
+export function heroOf(key: string): { race?: string; woman: boolean; other: boolean } | null {
+  const [, figure, race, sex] = /^(knight|rogue|mage)(?:_([a-z]{2,}))?(?:_([fm]))?$/.exec(key) ?? [];
+  return figure ? { race, woman: sex ? sex === 'f' : figure !== 'knight', other: !!sex && (sex === 'f') === (figure === 'knight') } : null;
+}
+/** The big races' men were modelled bulkier and more bent than their women (scripts/blender/race.py: `body` and `body_f`, `hunch`): how a man's body
+ *  compares with a woman's, taken off a woman who stands on a man's (the Knight's) and put on a man who stands on a woman's. The stoop is added, the rest shares. */
+const BULK: Record<string, Partial<Build>> = {
+  orc: { waist: 1.18, chest: 1.18, hips: 1.18, deep: 1.08, upper: 1.18, fore: 1.3, hand: 1.24, thigh: 1.16, calf: 1.16, foot: 1.14, stoop: 0.14 },
+  troll: { arm: 1.06, hand: 1.18, foot: 1.11, stoop: 0.19 },
+  tauren: { waist: 1.2, chest: 1.2, hips: 1.2, deep: 1.13, upper: 1.24, fore: 1.29, hand: 1.25, thigh: 1.14, calf: 1.14, foot: 1.1, stoop: 0.17 },
+  draenei: { waist: 1.36, chest: 1.36, hips: 1.36, deep: 1.16, upper: 1.35, fore: 1.35, hand: 1.17, thigh: 1.35, calf: 1.35 }, // (hooves each sex's own)
+};
+/** A figure's build. `other`: on a body made for the other sex. */
+export function buildOf(race: string | undefined, woman: boolean, other = false): Build {
+  const b = { ...(woman ? WOMAN : MAN), ...(RACES[race ?? 'human'] ?? {})[woman ? 'woman' : 'man'] };
+  if (other) for (const [k, v] of Object.entries(BULK[race ?? 'human'] ?? {}) as [keyof Build, number][]) b[k] = k === 'stoop' ? b[k] + (woman ? -v : v) : woman ? b[k] / v : b[k] * v;
+  return b;
+}
 
 /** What a build makes of one bone's share of the body: across, along, and front to back, in the bone's own turn. */
 function drawn(b: Build, bone: string): [number, number, number] | null {

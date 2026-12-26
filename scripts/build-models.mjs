@@ -18,7 +18,7 @@ import { copyToDocument, dedup, meshopt, prune, resample, simplify, textureCompr
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import { creaseFor, smoothNormals } from './smooth.mjs';
 import sharp from 'sharp';
-import { statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { addUal, isKayKit, ualFor } from './ual.mjs';
 import { HOOFED, bareHooves } from './hoofed.mjs';
 
@@ -1042,6 +1042,12 @@ for (const race of ['dwarf', 'nightelf', 'deathless', 'orc', 'troll', 'gnome', '
   MODELS[`rogue_${race}`] = { ...MODELS.rogue, src: mob(`rogue_${race}`), hood: mob(`rogue_hooded_${race}`), setsDir: `leather_${race}` };
   MODELS[`mage_${race}`] = { ...MODELS.mage, src: mob(`mage_${race}`), setsDir: `cloth_${race}` };
 }
+// The other sex of each figure (scripts/blender/race.py: a woman in the Knight's place, a man in the Rogue's and the Mage's): the
+// same body, so they wear the same files of armour and need none of their own.
+for (const race of ['', 'dwarf', 'nightelf', 'deathless', 'orc', 'troll', 'gnome', 'tauren', 'draenei', 'bloodelf']) for (const [cls, sex] of [['knight', 'f'], ['rogue', 'm'], ['mage', 'm'], ['mage', 'f']]) { // (mage_f: a woman in longer hair, where the Mage's own is short as a man's)
+  const own = race ? `${cls}_${race}` : cls;
+  if (sex === 'm' || cls === 'knight' || /^(|nightelf|deathless)$/.test(race)) MODELS[`${own}_${sex}`] = { ...MODELS[cls], src: mob(`${own}_${sex}`), hood: undefined, sets: undefined, spanOf: own };
+}
 // The townsfolk of the other Alliance races (dwarves, gnomes, Night Elves about the city and the settlements): the
 // races' heroes again, light (no armour sets, no weapons) and with only what townsfolk do, stand and walk.
 const UNARMED = ['1H_Sword_Offhand', 'Badge_Shield', 'Rectangle_Shield', 'Round_Shield', 'Spike_Shield', '1H_Sword', '2H_Sword',
@@ -1071,6 +1077,7 @@ for (const [key, like] of Object.entries(RARES)) MODELS[key] = { ...MODELS[like]
 for (const [race, outfits] of Object.entries(TOWNSFOLK)) for (const o of outfits) {
   MODELS[`folk_${o}_${race}`] = { src: `${process.env.MOBS ?? 'mobs'}/townsfolk/folk_${o}_${race}.glb`, clips: ['Idle', 'Walking_A'] };
 }
+const spanIn = k => { const b = readFileSync(`public/models/${k}.glb`); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()).scenes[0].extras.span; };
 let total = 0, ual = null;
 for (const [key, m] of Object.entries(MODELS)) {
   if (only.length && !only.includes(key)) continue;
@@ -1150,9 +1157,10 @@ for (const [key, m] of Object.entries(MODELS)) {
     textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], ...(m.lossy || m.like ? { quality: 90 } : { lossless: true }), pattern: /^(?!(plate|leather|cloth)_)/ }),
     textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 1024], quality: 88, pattern: /^(plate|leather|cloth)_/ }), prune());
   await doc.transform(smoothNormals(creaseFor(m.like ?? key)), meshopt({ encoder: MeshoptEncoder })); // (faceting smoothed out: smooth.mjs)
+  if (m.spanOf) (root.getDefaultScene() ?? root.listScenes()[0]).setExtras({ span: spanIn(m.spanOf) }); // (the painted grain laid as on the armour cut for that body)
   const out = `public/models/${key}.glb`;
   await save(out, doc);
-  if (/^(knight|rogue|mage)(_[a-z]+)?$/.test(key)) await split(key); // (his armour sets into files of their own)
+  if (m.sets && /^(knight|rogue|mage)(_[a-z]+)?$/.test(key)) await split(key); // (his armour sets into files of their own)
   const size = statSync(out).size; total += size;
   console.log(key.padEnd(8), `${(size / 1024).toFixed(0)} KB`.padStart(7), [...kept.map(a => a.getName()), ...extra].join(' '));
   // A tribe's palette: the same model's atlas painted in other colours (<mob dir>/<name>_texture.png), as the game's

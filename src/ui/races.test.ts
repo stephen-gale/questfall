@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { OPEN_CLASSES } from '../engine/loot';
-import { FACTIONS, RACES, RACES_FOR, factionOf, racesFor, RACE_BLURB, RACE_NAMES, raceOf } from './races';
+import { FACTIONS, RACES, RACES_FOR, factionOf, racesFor, RACE_BLURB, RACE_NAMES, raceOf, sexOf } from './races';
+import { figureFor, figureOf } from './models';
+import { heroOf } from './physique';
 
+const MODELS = import.meta.glob('../../public/models/*.glb', { query: '?url' });
 describe('races', () => {
   it('reads a stored race, and anything else (or none) as Human', () => {
     expect(raceOf({ race: 'dwarf' })).toBe('dwarf');
@@ -29,5 +32,20 @@ describe('races', () => {
   });
   it("offers both sides' races now the Horde has its city (Steve 2026-12-24)", () => {
     for (const c of OPEN_CLASSES) expect(racesFor(c)).toEqual(RACES_FOR[c]);
+  });
+  it('has a man and a woman of every race and class (Steve 2026-12-26), each a model of their own', () => {
+    for (const c of OPEN_CLASSES) for (const r of RACES_FOR[c]) {
+      const he = figureOf(c, r, 'he'), she = figureOf(c, r, 'she');
+      expect(he).not.toBe(she);
+      expect([heroOf(he)?.woman, heroOf(she)?.woman], `${r} ${c}`).toEqual([false, true]);
+      for (const k of [he, she]) expect(`../../public/models/${k}.glb` in MODELS, k).toBe(true);
+    }
+  });
+  it('leaves a character from before the choice as they were', () => {
+    for (const r of RACES) for (const [c, base] of [['knight', 'knight'], ['archer', 'rogue'], ['mage', 'mage']] as const) {
+      expect(figureFor({ cls: c, race: r })).toBe(r === 'human' ? base : `${base}_${r}`);
+      expect(figureFor({ cls: c, race: r, sex: 'neither' })).toBe(figureFor({ cls: c, race: r }));
+    }
+    expect([sexOf({ cls: 'knight' }), sexOf({ cls: 'mage' }), sexOf({ cls: 'mage', sex: 'he' })]).toEqual(['he', 'she', 'he']);
   });
 });
