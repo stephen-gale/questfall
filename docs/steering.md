@@ -31,8 +31,8 @@
   `/tmp/claude-tool-results/...`, so packs Steve shares on Drive can be fetched one file at a time.
 - **Model sources:**
   - Raw Quaternius monsters: the healer repo's `models` branch (`models/raw/`).
-  - Animals, Easy Enemy Pack, props and the **Pirate Kit**: this repo's `models` branch
-    (`git fetch origin models`, then work from `FETCH_HEAD`).
+  - Animals, Easy Enemy Pack, props and the **Pirate Kit**: `questfall-models` (private)
+    (its one branch is `models`).
 - **Building models:** `scripts/build-models.mjs` takes six positional pack directories and then the model keys to
   build. To build only a few monsters or animals, pass dummy paths and an empty Forest Nature Pack folder:
   ```

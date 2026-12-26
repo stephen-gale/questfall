@@ -13,7 +13,7 @@ from elemkit import V, Part
 from northkit import bh, bt
 from outkit import LEGS, HAIR, EYE, HEAD
 
-SRC = os.environ.get('HEROES', '/home/user/questfall-classic/.wt-models/mobs')      # (the `models` branch's mobs/)
+SRC = os.environ.get('HEROES', '/home/user/questfall-models/mobs')      # (a checkout of questfall-models)
 # Each head's skull: its middle and half its size over Man's (0.14 across, 0.155 deep, 0.185 high)
 SKULL = {'human': ((0, -0.05, 1.62), (2.55, 2.4, 2.3)), 'orc': ((0, -0.13, 1.42), (1.95, 1.95, 2.05)), 'troll': ((0, -0.16, 1.44), (1.7, 2.0, 2.1)), 'tauren': ((0, -0.2, 1.4), (2.3, 2.3, 2.3))}
 CELL = {'skin': (0, 0), 'hair': (0, 1), 'eyes': (0, 2), 'own': (3, 0), 'owneyes': (3, 7), 'beard': (3, 0), 'braid': (3, 1), 'band': (3, 2), 'ear': (3, 3), 'nose': (3, 4)}

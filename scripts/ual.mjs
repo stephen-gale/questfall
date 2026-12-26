@@ -1,4 +1,4 @@
-// Quaternius's Universal Animation Library (CC0; on this repo's `models` branch as universal_animation/: point UAL at
+// Quaternius's Universal Animation Library (CC0; on `questfall-models` (private) as universal_animation/: point UAL at
 // it) retargeted onto KayKit's rig, the one every humanoid mob and hero is built on (hips, spine, chest, head,
 // upperarm.l ... toes.r). Both rigs stand in a T-pose facing +Z at rest, so each mapped bone is turned in model space
 // by the turn its library bone makes from that rest, on top of the model's own rest (a hunched kobold stays hunched);
