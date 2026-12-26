@@ -1099,7 +1099,7 @@ async function start() {
     const list = state.givers.map((g, k) => ({ g, k })).filter(x => x.g.status === 'taken' || x.g.status === 'done');
     const now = performance.now();
     const counting = (id: string) => (countUntil.get(id) ?? 0) > now;
-    const key = list.map(x => `${x.k}:${x.g.quest}:${x.g.have}:${x.g.status}:${counting(`${x.k}:${x.g.quest}`)}`).join('|') + `|${state.crumb ?? ''}|${tracked(state)}`;
+    const key = list.map(x => `${x.k}:${x.g.quest}:${x.g.have}:${x.g.status}:${counting(`${x.k}:${x.g.quest}`)}`).join('|') + `|${state.crumb ?? ''}|${tracked(state)}|${hereKind(state)}`;
     if (key === questsKey) return;
     questsKey = key;
     const ticks: [HTMLElement, number][] = [];
@@ -1125,7 +1125,8 @@ async function start() {
     }
     const zl = (k: ZoneKind) => ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] ?? 0;
     const doneIn = (k: ZoneKind) => list.filter(x => x.g.where === k).every(x => x.g.status === 'done') ? 1 : 0; // (Steve 2026-12-20: completed ones at the bottom)
-    qList.innerHTML = [...lines].sort(([a], [b]) => doneIn(a) - doneIn(b) || zl(a) - zl(b)).map(([z, l]) => `<div class="qzone${qFolds.has(z) ? ' folded' : ''}" data-zone="${z}"><button class="zhead" data-fold="${z}"><b>${whereLine(z)}</b></button><div class="zq">${l.sort((a, b) => a[0] - b[0]).map(x => x[1]).join('')}</div></div>`).join('');
+    const hereFirst = (k: ZoneKind) => k === hereKind(state) ? 0 : 1; // (with nine on, the list may scroll: where you are on top)
+    qList.innerHTML = [...lines].sort(([a], [b]) => doneIn(a) - doneIn(b) || hereFirst(a) - hereFirst(b) || zl(a) - zl(b)).map(([z, l]) => `<div class="qzone${qFolds.has(z) ? ' folded' : ''}" data-zone="${z}"><button class="zhead" data-fold="${z}"><b>${whereLine(z)}</b></button><div class="zq">${l.sort((a, b) => a[0] - b[0]).map(x => x[1]).join('')}</div></div>`).join('');
     questHad.clear();
     for (const { g, k } of list) questHad.set(`${k}:${g.quest}`, g.have);
     qFade();
