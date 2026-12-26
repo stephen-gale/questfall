@@ -587,6 +587,10 @@ const MODELS = {
   kalecgos: { src: mob('kalecgos'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   sathrovarr: { src: mob('sathrovarr'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   brutallus: { src: mob('brutallus'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  // The Blood Elves' and Draenei's first zones' (scripts/blender/mistbosses.py).
+  zulmarosh: { src: mob('zulmarosh'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  darkhan: { src: mob('darkhan'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  sironas: { src: mob('sironas'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   alythess: { src: mob('alythess'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Spellcast_Shoot', 'Hit_A', 'Death_A'], tints: ['alythess-sacrolash'] },
   muru: { src: mob('muru'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   entropius: { src: mob('entropius'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
