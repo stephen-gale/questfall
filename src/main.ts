@@ -1832,7 +1832,7 @@ async function start() {
     return box;
   };
   const closeTip = () => { overlay.querySelectorAll('.tip, .tipcover').forEach(n => n.remove()); overlay.querySelectorAll('.sel').forEach(n => n.classList.remove('sel')); };
-  const WEAPON_NAMES: Record<string, string> = { sword: 'Sword', axe: 'Axe', mace: 'Mace', spear: 'Polearm', bow: 'Bow', crossbow: 'Crossbow', staff: 'Staff', wand: 'Wand' };
+  const WEAPON_NAMES: Record<string, string> = { sword: 'Sword', axe: 'Axe', mace: 'Mace', spear: 'Polearm', dagger: 'Dagger', fist: 'Fist Weapon', bow: 'Bow', crossbow: 'Crossbow', staff: 'Staff', wand: 'Wand' };
   const ARMOUR_NAMES = { plate: 'Plate', leather: 'Leather', cloth: 'Cloth', mail: 'Mail' } as const;
   /** How many are in a stack, in its slot's corner. */
   const stackNo = (it: Item) => (it.count ?? 1) > 1 ? `<b class="stack">${it.count}</b>` : '';
