@@ -2962,7 +2962,7 @@ async function start() {
             if (e.type === 'crumb') { setTimeout(() => showBanner(`Letter delivered: ${e.name}`, `+${e.xp} XP · ${QUEST.bonus}× quest XP in ${BIOME_LABEL[e.to]}`), 2600); setTimeout(keepRun, 0); }
             if ((e.type === 'drop' || e.type === 'bodyDrop') && e.item.rarity === 'epic') { showBanner(`<span class="epic">${esc(e.item.name)}</span>`, 'Epic!'); document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding'); }
             if (e.type === 'flightPath') { showBanner(`${e.name} flight path discovered`); sfx.discover(); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
-            if (e.type === 'discover') { showBanner(`Discovered: ${e.name}`, `+${e.xp} XP`); sfx.discover(); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
+            if (e.type === 'discover') { showBanner(`Discovered: ${e.name}`, e.xp ? `+${e.xp} XP` : undefined); sfx.discover(); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
             if (e.type === 'explored') setTimeout(() => showBanner(`${BIOME_LABEL[e.zone]} explored`, 'Every place found'), 2200);
             if (e.type === 'questAccept') { const q = questDef(state, e.id), g = state.givers[e.giver]; unfold(g.where); profile.recent = structuredClone(state.recent); saveProfile(profile); showBanner(q.name, `${askLine(q, g)} · ${BIOME_LABEL[aboutZone(g)]}`); setTimeout(keepRun, 0); }
             if (e.type === 'questLogFull') showErr(`Your quest log is full (${QUEST.log})`);

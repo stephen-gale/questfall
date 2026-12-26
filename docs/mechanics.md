@@ -20,8 +20,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   **2.8 quests' XP at your level** (`LEVELLING` in tuning.ts: `2.8 × QUEST.xp × mobScale(level).xp`, rounded to 10), so
   every level to 20 takes the same, and past it **about 2% longer than the last, level 59 twice level 20** (`LEVELLING.longer`; Steve 2026-12-25): most of a set of three quests with its kills, or ~25 kills of your level alone at 10, ~35 at 20 and ~70 at 59
   (Steve 2026-12-20: XP felt too low at level 7, "have it feel the same as before 7"; this replaced the WoW version's
-  levels twice as long from level 6 and the curve growing steeper past level 22). **Mobs are your level** (heavies, rares
-  and wanted one above, bosses three): `BOUNTY.scale` 0 (it was 2, and a level 9 met level 12s in red).
+  levels twice as long from level 6 and the curve growing steeper past level 22). The mobs' levels are their zone's: Zone levels, below.
 - **The ding:** each level heals you fully and raises your attributes: **+3 Strength, +2 Stamina, +1 Agility, +1
   Spirit** (from 20 / 20 / 15 / 15 at level 1; only what's above the level-1 values counts, the same as gear's
   points). That's +3% damage, +4 max health, +0.4% crit and 3% faster health back per level, plus a **talent point** every level from level 10. No menu: the fight carries on.
@@ -124,7 +123,7 @@ stats. Everything is saved in the browser (`warrior-character`).
 Steve 2026-12-24, "Playing as the Horde". A character's race is their side for good (`src/engine/sides.ts`): **The Alliance** (Human, Dwarf,
 Night Elf, Gnome, Draenei) or **The Horde** (Orc, Forsaken, Tauren, Troll, Blood Elf). New character shows both, a column each; the names
 are WoW's own (Steve 2026-12-25). What the side changes:
-- **The city:** Stormwind, or **Orgrimmar** (`src/engine/orgrimar.ts`, `docs/orgrimar.md`), with the same things to do: quest board, Meeting Stone,
+- **The city:** Stormwind, or **Orgrimmar** (`src/engine/orgrimar.ts`, `docs/orgrimar.md`), with the same things to do: Meeting Stone,
   flight master, inn, market, smithy and a trainer for every class (Warrior at the Hall of the Brave, Paladin and Shaman at Grommash Hold, Hunter at the Hunter's Hall, Mage
   at the Darkbriar Lodge, Rogue at the Shadowswift Brotherhood, Priest at the Spirit Lodge, Warlock at the Darkfire Enclave, Druid at the Elders' Lodge, an oxkin tent).
 - **Its other capitals** (Steve 2026-12-25; `docs/capitals.md`): Ironforge, Darnassus and the Exodarr for the Alliance, Thunder Bluff, the Under City and
@@ -136,26 +135,39 @@ are WoW's own (Steve 2026-12-25). What the side changes:
   Morogh, Loch Modan, the Wetlands, Teldrassil, Darkshore, Duskwood, Deadwind and the Blasted Lands) the Horde has a scouts' camp to land at and
   no quests on its board. Its first three are in Durotar, Mulgore and Tirisfal. Nor has the Alliance any where only the Horde has a town (Steve
   2026-12-25): Durotar, Mulgore, Tirisfal, Silverpine, the Barrens and the Badlands (`questsFor`). You can still fly to them and fight; one already done is handed in, any
-  other comes off the board (`tidyBounties`), and the achievements for quests in every zone ask only for those that give your side some.
+  other comes out of the log (`tidyBounties`), and the achievements for quests in every zone ask only for those that give your side some.
 - **The other side's towns** (Steve 2026-12-25; `docs/rival-towns.md`): where they have a town in WoW it stands in your world too, with its houses, walls and
   road, but held against you by its own people (`src/engine/garrison.ts`): Astranaar by Sentinels and druids, the Crossroads by grunts and shamans. So do their
   posts (`src/engine/maps/posts.ts`). Each guard goes by his place ("Astranaar Sentinel"); they give XP and coin as any mob, and each people has a quest against its places (Steve 2026-12-25: "Add quests to slay mobs in those settlements"; `src/engine/assaults.ts`): one place a zone for each people, its town or the first post it leads, and only that place's guards count, whoever they are. A new character's first set has none; after that about one set in three or four has one.
 - Everything else (mobs, dungeons, gear, levels) is the same for both. The side is in the world's seed (`sideOf(state.townSeed)`).
 
-## Difficulty
-**The mobs are your level in every zone** (Steve 2026-12-20; `BOUNTY.scale` 0, `baseOf` in `sim.ts`): heavies, rares and outlaws
-one above, bosses three and their guards two, camps never past 60 and bosses never past 62. Every zone is open from the
-start and its quests, XP, gear and coin are your level's too; `ZONE_LEVEL` only says which of two neighbours is the easier
-and the order they're listed in. The **Difficulty** (in Settings, per character; tap to go round **Easy**, **Normal**,
-**Hard**; Normal to start) moves them all: **−2** on Easy, **+2** on Hard (never below 1; `mobBase`; at 60 there's no
-going higher, so Hard's ordinary mobs are Normal's). Changing it takes from the next camp. Mobs of levels 1–9 have 70% of the
-health and damage, the rest coming back a little each level to full at 15 (`EASY`), and below level 6 quests ask half as many, to learn on. Settings → Gameplay shows the difficulty and,
-under it, the mobs' level, in its colour against yours. Greens drop from two below the quest level up to five above that.
+## Zone levels
+**Every zone has one level of its own and keeps it** (Steve 2026-12-25: "not having zones level with you but have them at a fixed level. The player
+chooses where they want to level"; `ZONE_LEVEL`, `zoneLevelOf`): every mob in it, its quests and its boss are that level against yours, so the whole
+zone is one colour. Rare elites, heavies, outlaws, the boss and his guards are tougher than the rest (`lift`: by as much as one to three levels in health, blows and XP),
+but show the zone's level and are hit as often as the rest. A difficulty setting is no more: which zone you're in is the difficulty.
 
-**At level 60 the quest board opens right up** (Steve's backlog, 2026-12-18): on the way up it picks each zone's quests by how
-far its camps are above or below you by `ZONE_LEVEL` (`RAMP`), which left a level 60 only the furthest camps' quests in most
-zones, some 600 of the 1,450 there are. At 60 any quest of any zone may come up, a boss 5 times as likely as
-another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays as it did: the class sets come only from dungeons and raids.
+| Colour | The zone's level | To fight | XP |
+|---|---|---|---|
+| Grey | 10+ below yours | no contest | none |
+| Green | 3–9 below | easy | less the further below |
+| White | within 2 | normal | full |
+| Red | 3–9 above | hard: more misses, harder blows | +15% a level over yours, up to ×2.2 (`MOB.xpRed`, `xpRedMax`) |
+
+- **The starting zones** (Elwynn Forest, Dun Morogh, Teldrassil, Durotar, Mulgore, Tirisfal Glades) rise with you from level 1 to **9** (`STARTER`), and stay there.
+- **The levels**, close to WoW's own: Westfall, Darkshore 13; Loch Modan, Silverpine Forest, the Barrens 14; Stonetalon Mountains, Redridge Mountains 18; Ashenvale 19; Duskwood 22;
+  Hillsbrad Foothills 23; Thousand Needles 24; Wetlands 27; Alterac Mountains 28; Arathi Highlands 29; Desolace 32; Dustwallow Marsh 34; Stranglethorn Vale 36; Swamp of Sorrows 37;
+  Badlands 39; the Hinterlands 41; Feralas 42; Tanaris 44; Searing Gorge 45; Blasted Lands 47; Azshara 48; Un'Goro Crater 49; Felwood 50; Burning Steppes, Western Plaguelands 53;
+  Winterspring 54; Deadwind Pass 57; Eastern Plaguelands, Silithus, Moonglade 58; all of Outland and Northrend 60. Each side has two white zones or more at every level (`opening.test.ts`).
+- **They stay low at 60** (Steve 2026-12-26, "old zones stay low"): there you quest in Outland, Northrend and the last few of the old world.
+- A zone ten levels or more above you gives no quests yet; you can still fly there. Outland and Northrend open at 60.
+- Mobs of levels 1–9 have 70% of the health and damage, the rest coming back a little each level to full at 15 (`EASY`), and below level 6 quests ask half as many, to learn on.
+
+**The quest board** (Steve 2026-12-25: "Each zones settlement will have a bounty board, giving players 3 quests for that zone"; `boardSpot` in `town.ts`, `stockBoard`): one in every
+settlement your side has quests in, a few steps from where you land; none in the cities. It holds **three** quests, all of that zone, all to fight for, never two on the same mobs nor on those of the set before while
+there are others, any of the zone's as likely as another but a boss (`RAMP.boss`, 5 times, never two sets running) and a slay quest against the other side's posts (`RAMP.assault`, 3 times). Taken together, handed in together at the same board, for a set's own XP, coin and an item; then the next
+three are up. Quests half done stay in the log while you're elsewhere (`QUEST.log`), and the board there waits for them. A character from before the boards keeps what it had earned: what was done is paid
+out as they next enter the world (`settle`), the rest is dropped.
 
 ## The world (no runs)
 - **There are no runs** (Steve 2026-12-17: "Remove the concept of a run"). Each character has one world that goes on
@@ -940,8 +952,8 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   (`lookAhead` in `view.ts`).
 - **The flight master**: one in your side's city, where you start (a gold **wing** over his head, a banner of
   his beast beside him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
-  the city (with its name; from a city, your side's other capitals, five of them) and every zone out in the wild open at your level but the one you're in (by name; those not open yet greyed at the foot, what each waits on under its name, "Unlocks at level N" while you're below it, then "N more quests in <the zone before>"), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; each capital a view of itself), the quest zone on top, a little taller; it (and the city, with a
-  talent point to spend) come first, edged and lit gold, "Quests" (or "Talents") under their name. Pick one and **his beast (gryphon, hippogryph, wyvern or bat) flies you there in real time** (Steve 2026-12-17: "have gryphons fly you there in real time, not just a loading screen"): up from beside him and out over the zone the way the other lies (`bearing`, from the zones' places on their continents), `FLIGHT.speed` (34 m/s), `FLIGHT.alt` (26 m) up, climbing and coming down over `FLIGHT.climb` (70 m); `FLIGHT.past` (30 m) out past the zone's edge, in the clouds (the mist, thinner in the air: 10 to 52 m), the zone you're bound for comes in under you without a break (the zones between are passed over in the clouds) and it flies on in over it and lands by its flight master (`fly`, `flyOn` and `inbound` in `sim.ts`; `Player.flight`, its leg 0 out, 1 in; events `takeoff`, `flew` with `shift`, `landed`). While you fly nothing about you stirs: no fights, no Hearthstone, nothing to steer (a flight across the map takes 10 to 20 s). You land beside its flight master, its camps asleep. Loot lying
+  the city (with its name; from a city, your side's other capitals, five of them) and every zone out in the wild your side has quests in but the one you're in (by name, with its **level in its colour** under it (Steve 2026-12-25): the zones you hold quests in first, then the white ones, the red, the green and the grey, nearest your level first; those with no quests for you yet greyed at the foot, "Quests from level N"), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; each capital a view of itself), a zone you hold quests in (and the city, with a
+  talent point to spend) edged and lit gold. A new character's list starts with the zone WoW starts their race in (`RACE_HOME`). Pick one and **his beast (gryphon, hippogryph, wyvern or bat) flies you there in real time** (Steve 2026-12-17: "have gryphons fly you there in real time, not just a loading screen"): up from beside him and out over the zone the way the other lies (`bearing`, from the zones' places on their continents), `FLIGHT.speed` (34 m/s), `FLIGHT.alt` (26 m) up, climbing and coming down over `FLIGHT.climb` (70 m); `FLIGHT.past` (30 m) out past the zone's edge, in the clouds (the mist, thinner in the air: 10 to 52 m), the zone you're bound for comes in under you without a break (the zones between are passed over in the clouds) and it flies on in over it and lands by its flight master (`fly`, `flyOn` and `inbound` in `sim.ts`; `Player.flight`, its leg 0 out, 1 in; events `takeoff`, `flew` with `shift`, `landed`). While you fly nothing about you stirs: no fights, no Hearthstone, nothing to steer (a flight across the map takes 10 to 20 s). You land beside its flight master, its camps asleep. Loot lying
   about comes with you; whatever was fighting you, and a boss, stay behind.
 - **The Hearthstone** brings you back to your home inn (Goldshire's till you set another at a tavern), by its door.
 - **Place names** (`src/engine/names.ts`, from the maps), the same every visit: each zone's, its settlement's and its
@@ -998,7 +1010,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   south wall low) with its gates **open**, a well, two homes by the gate, a market (the only place to sell) and a tavern (its inn, where you can set your Hearthstone), a church, lumber mill,
   windmill or blacksmith, and two more homes (as many as fit); two guards inside the first gate, folk at doors and by the
   well, one or two walking; the **flight master** inside, near the first gate. **No quest givers** (Steve 2026-12-20): every
-  quest is taken and handed in at the board in the city (`giverHere` is false with `State.bounty`; `givers` keeps only the
+  quest is taken and handed in at the settlement's board (Zone levels, above; `giverHere` is false with `State.bounty`; `givers` keeps only the
   three spots, for where you first stand).
   One of its north corner towers is a watchtower. A name of its own (one of 22, never a city's), and its own roof colour. No camp within 26 m of its middle or 14 m of
   its walls; the peaks' lava, the cove's sea and the swamp's water keep clear of it too.
@@ -1450,16 +1462,16 @@ block button, no parry window.
   button, whose double tap is auto-run's). **New players' hints** (Steve, 2026-12-24, after Diablo Immortal's; `src/ui/hints.ts`, `HINT` in
   `tuning.ts`): one line over the frames naming the next thing to do, only once it's gone undone 4 s (1 s in a fight),
   never pausing, gone when it's done: move (a **ghost stick** over the big button till he's run 4 s; a tablet's is a line),
-  tap the board to take quests, tap the flight master to fly to a quest, follow the gold arrow, press the big button when it lights
-  up (ringed in gold), the Hearthstone home with all the quests done or a first skill to learn (ringed), tap the
-  trainer's building, tap your bag when something in it is better than what you wear, hand in at the board, and as a ghost
+  tap the flight master to fly to a zone, tap its board to take quests, follow the gold arrow, press the big button when it lights
+  up (ringed in gold), hand in at the board, the Hearthstone home with a first skill to learn (ringed), tap the
+  trainer's building, tap your bag when something in it is better than what you wear, and as a ghost
   follow the arrow to your body. The board, flight master and trainer's hints lead you there by the gold arrow first and only
   say "tap" once you're near enough for a tap to work.
   Two are said once, for 7 s: the big button pressed 3 times in 6 s while cooling in a fight ("Auto attack swings for you.
   Use abilities as they light up."), and the first full fury ring. Pressing on through the global cooldown (3 presses in 6 s, each after
   the first in the same cooldown) says how it works, once each time the game's opened. What's been done counts for every character on the
   device; one already at level 10 when hints came in is past them all. Settings → Gameplay: **Helper tips** off hides them,
-  **Reset hints** brings them all back. The flight master, with no quest taken, says to take quests from the board first.
+  **Reset hints** brings them all back.
 - **Movement** (Settings → Gameplay → Movement, `questfall-joystick`): **Drag** (a phone's default), **Joystick** (the
   tablet's fixed joystick, a tablet's default; smaller on a phone, `PAD_PHONE` in `layout.ts`, the bag, Hearthstone and
   Auto-run in its arc) or **Arrows** (Steve 2026-12-19, WoW's WASD): four arrow keys in an inverted T bottom left
@@ -1933,7 +1945,7 @@ Melee, in plate, Strength: a two-hander, or a blade in each hand (one blade unti
 rank of that level trained, greens of it in every slot, a two-handed sword, 5 gold and every talent point to spend. They wake at **the Waking Barrow** in Deadwind Pass
 (a landmark of our own, beside Morgan's Plot) and have three quests of their own, one after another, told by the hill, each paid out there with an item at their feet:
 **Back to Sleep** (30 of the restless dead), **Grave Robbers** (9 stolen grave goods from the ogres) and the **Deadwind Ogre Mage**. Then a visit to their trainer at the
-**Ebon Hold**, a burial mound in Stormwind's north-east corner and in Orgrimmar's Valley of Wisdom, and after that the board, as everybody. Played by a bot: about four minutes, to level 58.
+**Ebon Hold**, a burial mound in Stormwind's north-east corner and in Orgrimmar's Valley of Wisdom, and after that any zone's board, as everybody (Deadwind Pass's own is white to them). Played by a bot: about four minutes, to level 58.
 
 He works as the Warrior does move for move (`TWIN`), with four things of his own (`IDENTITY`, `RESOURCES`):
 
@@ -2739,7 +2751,7 @@ brick red and orange for the Shaman (Five Thunders):
 - Item level **60**, fixed stats: **1.5×** a green's points for Tier 0 (as any blue), **2.2×** for Tier 0.5, **3.1×** for Tier 1, **4.2×** for Tier 2, **5.6×** for Tier 2.5, **7.3×** for Tier 3, then **9.4×**, **12×**, **15×**, **18.7×**, **23.2×**, **28.8×** and **35.7×** for Tiers 4 to 10: each about 1.3× the damage and 1.2× the health of the last, so it's needed for what comes next (`EPIC.budget`). Chance to crit past 100%, as the last of them give, goes to a crit's damage instead,
   60% your main attribute and 40% Stamina; the level's armour or weapon rating. A piece found when its set gave less is
   brought up as the character loads (`freshPiece`). A blue piece of Tier 0.5, from the hour that was the set of levels 50 to 60, is Tier 0's now.
-- **Where from:** Tier 0: every blue that drops for you from level 50 (mobs in zones of your level, rare elites, chests, bounty caches, dungeons' blues) is a piece you
+- **Where from:** Tier 0: every blue that drops for you from level 50 (mobs in zones about your level, rare elites, chests, bounty caches, dungeons' blues) is a piece you
   don't hold, then an armour piece you've never found, however good what you wear (Steve 2026-12-24: "ensure players can go back and collect all sets"), till you've had the whole set; then blues are any again (`EPIC.from`, `rollItem`). Quests' own rewards stay green. The rest: the bosses at the Meeting Stone from Tier 0.5 on only (Dungeons and raids, below).
 - **Never twice:** a piece you hold (worn, in the bag or picked up this run, or lying on the ground) is out of its set's pool,
   and a higher tier's keeps the lower ones' of its kind out too (`epicsLeft`, `heldBracket`), but for armour never found, which every tier's bosses still leave (`State.looks`). Sold, it goes back in. **Sell trash** keeps your class's set pieces till you've one of a higher set in its place.
@@ -2903,7 +2915,7 @@ none lost.
 WoW's factions, and how well each thinks of you (Character, Reputation). The factions, their crests and their places: `docs/reputations.md`;
 the code: `src/engine/reputation.ts`, `REPUTATION` in `tuning.ts`.
 
-- **Whose:** every zone, dungeon and raid (but Zul'Aman) is one of WoW's factions', 42 to a Alliance character. It's named under a quest on the board and on a dungeon's page at the Meeting Stone.
+- **Whose:** every zone, dungeon and raid (but Zul'Aman) is one of WoW's factions', 42 to a Alliance character. It's named on a zone's board and on a dungeon's page at the Meeting Stone.
 - **Earning:** a quest handed in gives **500**. A dungeon's or raid's kills give **8** a point (a whole pack 8 points whatever its size at your level, half that in a raid with several bosses, a rare elite 10, a passive beast 1, a boss 25), and completing it **500**
   more, told together at the end; so a dungeon cleared on the way to its boss is worth three or four quests. Points are each character's own, never fall, and stop at 42,000.
 - **Standings**, WoW's own steps: Neutral from 0, Friendly 3,000, Honored 9,000, Revered 21,000, Exalted 42,000. They bring achievements
@@ -4481,8 +4493,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Rival Shaman | 800 | 18 | 0.9 s | 16 | A rival adventurer (casts); his moves under Rival adventurers |
 | Rival Druid | 900 | 15 | 0.8 s | 16 | A rival adventurer (melee); his moves under Rival adventurers |
 
-- **Mob levels**, as in WoW. A camp's mobs are the zone's band's bottom (its level and the difficulty's) near the flight point up to 8 above
-  for the furthest camps (heavies one more, within the band); a boss is 3 above his quest's level and his escort 2. Each level gives ×1.5 health, ×1.35 damage and ×1.6 XP every six levels. The level shows to the left of the
+- **Mob levels**, as in WoW: the zone's own, all of them (Zone levels); in a dungeon yours, a boss 3 above and his escort 2. Each level gives ×1.5 health, ×1.35 damage and ×1.6 XP every six levels. The level shows to the left of the
   health bar (always shown while it's up; a quest-yellow sword beside it marks the mobs the quest you're on asks for, or
   the boss while he's up), coloured by the gap to yours, and the gap changes the fight both ways by
   **12% a level** (your damage × 1.12^(you − it), its damage to you × 1.12^(it − you)):
@@ -4492,12 +4503,12 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
   | Grey | 10+ below | up to ×3 | down to ×0.25 | none (a grey quest gives a twentieth) |
   | Green | 3–9 below | ×1.4–2.8 | ×0.36–0.71 | much less (−12% a level, to a tenth) |
   | White | within 2 | ×0.8–1.25 | ×0.8–1.25 | about the same |
-  | Red | 3–9 above | ×0.36–0.71 | ×1.4–2.8 | a little more (+5% a level, to ×1.3) |
+  | Red | 3–9 above | ×0.36–0.71 | ×1.4–2.8 | more (+15% a level out in a zone, to ×2.2; in a dungeon +5%, to ×1.3) |
   | Skull (no number) | 10+ above | ×0.25 | ×4 | — you won't live to see it |
 
-  With your level's power keeping pace (×1.5 damage every six levels) and the mobs following your level, a fight takes
+  With your level's power keeping pace (×1.5 damage every six levels), a fight with mobs of your own level takes
   about the same hits at every level. Camp mobs have three times the health they had; the Chieftain and his guards
-  twice. Quests have the level of the middle of the band, and their XP falls away the same way.
+  twice. Quests have their zone's level, and their XP goes by the same colours.
 
 - At most **three** enemies attack at once; the rest circle, waiting their turn.
 - Every attack shows a red wedge on the ground where it will land.

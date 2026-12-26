@@ -8,7 +8,7 @@ each decision is in `docs/design.md`.
 ## Other continents
 
 Their zones are rows in `src/engine/maps/continents.ts` (its head says how to add one), reached by gryphon. Their mobs are
-always level 60 and the city's board only offers their quests from level 60 (Steve 2026-12-23). A new zone also needs
+always level 60 and their boards only have quests from level 60 (Steve 2026-12-23). A new zone also needs
 a look in `SETTLES`, a guardian and an icon (`public/zones/`).
 
 ## Every zone
@@ -22,7 +22,8 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
    (2026-12-25, replacing "as close as possible").
 3. **One fixed map** for everyone (`src/engine/maps/data.ts`), whatever the character's seed (2026-12-17), written by
    `scripts/wow-maps`, never by hand. About twice the ground the zones had before (2026-12-23).
-4. **WoW's own level**: `ZONE_LEVEL`, cap 60 (2026-12-17). Mobs are your level wherever you quest (2026-12-20).
+4. **One fixed level**, close to WoW's own (`ZONE_LEVEL`; Steve 2026-12-25), the same for every mob, quest and boss in it, so the whole zone is one colour to you.
+   Each side must have two white zones at every level (`opening.test.ts`).
 
 ### Settlement
 5. **Where the WoW zone's best-known town is** (2026-12-17, again 2026-12-19). A dungeon's is a camp of tents at its way in.
@@ -97,18 +98,18 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
     packs (2026-12-16/18), never the other side of a wall from the rest (`SPREAD.round`, `maps.test.ts`). A third to a half of the map is quiet ground with only a few wildlife (2026-12-17).
 26. **Danger rises with distance from the settlement**: tier 0 beside it, up to 3 far out; the boss's lair far out
     (`maps.test.ts`).
-27. **Mobs keep their zone's levels**, not yours (2026-12-18). Murlocs only by water (2026-12-17; `maps.test.ts`).
+27. **Mobs are their zone's one level**, not yours (2026-12-25). Murlocs only by water (2026-12-17; `maps.test.ts`).
 28. **Enough of a quest's mob in one area** to finish it there, with a quarter to spare (2026-12-18; `maps.test.ts`).
 29. Respawns are by time, not distance (2026-12-17).
 
 ### Quests
-30. **Every zone is in the pool quests are taken from, and no dungeon** (2026-12-24, `hasQuests`; the raids still are): three at a time from the board in the
-    city, each in a different zone (2026-12-20).
-31. **At your level**, wherever the quest is (2026-12-20).
+30. **Every zone has a quest board in its settlement** (Steve 2026-12-25; `boardSpot` in `town.ts`), near the landing, where a side has quests there; three at a time, all for that zone, handed in there.
+    No dungeon or raid has quests (2026-12-24, `hasQuests`). A new zone needs open ground by its landing for the board and enough kinds of mob for sets that differ (`pact.test.ts` checks the board).
+31. **At the zone's level**, whatever yours is (2026-12-25).
 32. **Only WoW's own kinds of objective**, and only fighting ones: slay, collect from bodies, Wanted, a boss at his lair.
 33. A quest's words must fit every zone it can turn up in (`src/engine/story.ts`): no naming one zone's country.
 34. **No time pressure**: nothing earned runs out with time (`docs/design.md`).
-35. **Never two quests on the same mobs in a row** (2026-12-19; `quests.test.ts`, "never the same mobs twice in a set"): the city's board never holds two on the same
+35. **Never two quests on the same mobs in a row** (2026-12-19; `quests.test.ts`, "never the same mobs twice in a set"): a board never holds two on the same
     mobs, nor any of the set before (`stockBoard`); a giver's next quest is on other mobs (after an errand, other than the quest before it too),
     and where there's a choice the three givers aren't on the same mobs at once.
 

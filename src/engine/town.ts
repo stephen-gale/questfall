@@ -605,26 +605,26 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
 }
 
 /** A settlement's quest board (Steve 2026-12-25): as you land you should see it, so `ideal` m from there and better up the
- *  screen than down it; `r` the room it needs, `front` the clear ground before it for whoever reads it, and nothing tall
+ *  screen than down it, and no further than `side` across it; `r` the room it needs, `front` the clear ground before it for whoever reads it, and nothing tall
  *  within `over` m south of it, between it and the camera. */
-const BOARD = { ideal: 5.5, far: 16, r: 1.3, front: 2.2, over: 5 };
+const BOARD = { ideal: 5.5, side: 5, far: 16, r: 1.3, front: 2.2, over: 5 };
 /** Where it goes: the best spot on a fine grid about where you land, out of the streets and lanes, clear of all that stands
  *  there. (No random numbers: the rest of the settlement as it was.) */
 function boardSpot(b: { x0: number; x1: number; z0: number; z1: number }, pieces: Piece[], streets: [Vec, Vec][], lanes: [Vec, Vec][], folk: Town['folk'], flight: Town['flight'], face: number): Vec {
   const land = flight.land, way = { x: flight.at.x + Math.sin(face) * OUTWARD, z: flight.at.z + Math.cos(face) * OUTWARD }, stood = pieces.filter(q => q.kind !== '_gone').map(q => ({ x: q.x, z: q.z, r: Math.max(q.r, 0.35) }));
   const walls = 2.2, off = (p: Vec, q: Vec) => Math.hypot(p.x - q.x, p.z - q.z);
-  // (Less and less asked, for the most cramped: first the view of it, then the lanes, then the streets.)
+  // (Less and less asked, for the most cramped: first how clear the lanes are, then the streets, and only then the view of it.)
   for (const ease of [0, 1, 2, 3]) {
     let best: Vec | null = null, score = Infinity;
     for (let z = b.z0 + walls; z < b.z1 - walls - 1; z += 0.5) for (let x = b.x0 + walls; x < b.x1 - walls; x += 0.5) {
-      const p = { x, z }, d = off(p, land), s = Math.abs(d - BOARD.ideal) + (z > land.z ? (z - land.z) * 0.8 : 0);
+      const p = { x, z }, d = off(p, land), s = Math.abs(d - BOARD.ideal) + (z > land.z ? (z - land.z) * 0.8 : 0) + Math.max(0, Math.abs(x - land.x) - BOARD.side);
       if (d > BOARD.far * (1 + ease / 2) || d < 2.4 || s >= score) continue;
       const read = { x, z: z + BOARD.front };
       if (segDist(p, flight.at, way) < BOARD.r + 0.6 || stood.some(q => off(q, p) < q.r + BOARD.r || segDist(q, p, read) < q.r + 0.6)) continue;
       if (folk.some(f => off(f.at, p) < BOARD.r + 0.6 || f.walk?.some((w, i) => segDist(p, w, f.walk![(i + 1) % f.walk!.length]) < BOARD.r))) continue;
-      if (ease < 3 && streets.some(([s, e]) => segDist(p, s, e) < BOARD.r + 1.2)) continue;
-      if (ease < 2 && lanes.some(([s, e]) => segDist(p, s, e) < BOARD.r + 0.4)) continue;
-      if (ease < 1 && pieces.some(q => q.r > 1.2 && q.z > z && q.z - q.r - z < BOARD.over && Math.abs(q.x - x) < q.r + 0.8)) continue;
+      if (streets.some(([s, e]) => segDist(p, s, e) < BOARD.r + (ease < 2 ? 1.2 : 0.2)) && ease < 3) continue;
+      if (ease < 2 && lanes.some(([s, e]) => segDist(p, s, e) < BOARD.r + (ease ? -0.4 : 0.4))) continue;
+      if (ease < 3 && pieces.some(q => q.r > 1.2 && q.z > z && q.z - q.r - z < BOARD.over && Math.abs(q.x - x) < q.r + 0.8)) continue;
       best = p; score = s;
     }
     if (best) return best;
