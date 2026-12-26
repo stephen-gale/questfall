@@ -710,7 +710,7 @@ export const GAITS: Partial<Record<EnemyType, Gait>> = {
   vulture: { walk: 0, jog: 0, run: 0, dips: null, lie: 0.015, lie2: 0, lean: 0.04 },
   vyragosa: { walk: 0, jog: 0, run: 0, dips: null, lie: 0, lie2: 0, lean: 0.04 },
   warbear: { walk: 0.613, jog: 0, run: 3.086, dips: null, lie: 0, lie2: 0, lean: 0.04 },
-  warboar: { walk: 0.601, jog: 0, run: 2.05, dips: null, lie: 0.025, lie2: 0, lean: 0.04 },
+  warboar: { walk: 0.5, jog: 0, run: 1.981, dips: null, lie: 0.05, lie2: 0, lean: 0.04 },
   wargolem: { walk: 0, jog: 0, run: 0.464, dips: [0.017, 0.034, 0.028, 0, 0, 0, 0.049, 0.076, 0.063, 0.043, 0.02, 0], lie: 0, lie2: 0, lean: 0.04 },
   warhound: { walk: 1.061, jog: 0, run: 3.206, dips: null, lie: 0.029, lie2: 0, lean: 0.04 },
   warlord: { walk: 0.729, jog: 1.875, run: 3.44, dips: null, lie: -0.217, lie2: 0, lean: 0.04 },

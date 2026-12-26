@@ -1,7 +1,8 @@
 # More of the rare elites' own bodies, in the broad Vanilla WoW style, each on the rig and clips of one of our finished
 # mobs (its .blend on the models branch), with a new skin:
 #
-#   beetle         (scarab) a great armoured beetle: a high shell strapped with raised bands, thick legs plated like greaves.
+#   beetle         (scarab) a great armoured beetle: a faceted shell, broadest and highest before its middle, bound in thick pale
+#                  bands about a stone; legs of lapped blades, each longer than the joint it covers. (Again 2026-12-26.)
 #   skelraptor     (raptor) a raptor's bones and nothing else: spine, ribs, a horned skull, claws.
 #   eagle          (vulture) broad feathered wings, a deep-browed head and hooked beak, a fanned tail, yellow talons.
 #   manawyrm       (wind serpent) a wingless ribbon of a dragon, spined sails down its back, a beaked head with whiskers.
@@ -59,35 +60,50 @@ if FORM == 'beetle':
     LEGS = [[(.36, -.46, .56), (.82, -.86, 1.08), (1.06, -1.2, .62), (1.12, -1.5, 0)], [(.44, -.08, .56), (1.06, -.1, 1.12), (1.4, -.14, .58), (1.6, -.2, 0)], [(.4, .34, .56), (.92, .66, 1.06), (1.18, .96, .56), (1.32, 1.2, 0)]]
     soft('belly', [((0, .25, .72), .46, 1.1, 1.5, .7), ((0, -.4, .66), .34, 1.1, 1, .8)], .035, .2, 'hips')
     _, ht = soft('head', [((0, -.82, .62), .27, 1.15, 1, .85), ((0, -1.0, .52), .17, 1.2, 1, .8)], .025, .25, 'head', HEAD)
-    # The shell: a dome in two halves, straps standing proud across it and along the seam.
-    def dome(a, t, k=1.): prof = max(0, 1 - abs(2 * t ** .85 - 1) ** 2.6) ** .5; return V((math.sin(a) * (.92 * prof + .1) * k, -.62 + 1.95 * t, .62 + (math.cos(a) * (.88 * prof + .08) if math.cos(a) > 0 else math.cos(a) * .3) * k))
-    for s, bone in ((1, 'hips'), (-1, 'hips')):   # (one shell: its halves never part)
-        vs, fs, gs = [], [], []
-        for j in range(13):
-            for i in range(9): vs.append(dome(s * math.radians(108 * i / 8), j / 12)); gs.append(j / 12)
-        for j in range(12):
-            for i in range(8): fs.append((j * 9 + i, j * 9 + i + 1, j * 9 + 10 + i, j * 9 + 9 + i))
-        o = len(vs); vs += [dome(s * math.radians(108 * i / 8), j / 12, .93) for j in range(13) for i in range(9)]; gs += [0.] * (13 * 9); fs += [tuple(o + q for q in f[::-1]) for f in fs]
-        rim = [i for i in range(9)] + [j * 9 + 8 for j in range(1, 13)] + [12 * 9 + i for i in range(7, -1, -1)] + [j * 9 for j in range(11, 0, -1)]; fs += [(a, b, o + b, o + a) for a, b in zip(rim, rim[1:] + rim[:1])]; bits.add(vs, fs, BODY, gs, bone)
-        # (each strap laid flat to the shell: `n0` across it)
-        band = lambda A, w: loft(bits, A, [(w, .045)] * len(A), BAND, bone, sides=6, n0=V((0, 1, 0)))
-        for t in (.2, .5, .8): band([dome(s * math.radians(a), t, 1.02) for a in np.linspace(2, 104, 8)], .085)
-        loft(bits, [dome(s * math.radians(106), t, 1.02) for t in np.linspace(.06, .95, 9)], [.075] * 9, BAND, bone, sides=6, n0=V((0, 0, 1))); loft(bits, [dome(s * math.radians(4), t, 1.03) for t in np.linspace(.05, .95, 9)], [.065] * 9, BAND, bone, sides=6)
+    # The shell: great flat facets, and the bands that lie on their edges.
+    hard, plates = Part('hard'), Part('plates'); ROW = ((-.8, .34, .3), (-.62, .84, .6), (-.12, 1.12, .84), (.62, 1.0, .66), (1.12, .74, .4), (1.34, .36, .16)); COL = (0, 34, 66, 92, 116)
+    def at(i, j):       # a point on the facets: i along the rows, j out from the seam
+        i0, j0 = min(int(i), 4), min(int(abs(j)), 3); a, b = i - i0, abs(j) - j0; s = 1 if j >= 0 else -1
+        def c(i, j): y, w, h = ROW[i]; q = math.radians(COL[j]); return V((math.sin(q) ** .85 * w * s, y + (.1 if i < 3 else -.1) * math.sin(q) ** 4, .66 + (math.cos(q) * h if math.cos(q) > 0 else math.cos(q) * .3)))
+        return c(i0, j0).lerp(c(i0, j0 + 1), b).lerp(c(i0 + 1, j0).lerp(c(i0 + 1, j0 + 1), b), a)
+    ns = 9; vs = [at(i, j - 4) for i in range(6) for j in range(ns)]; mid_ = V((0, .2, .7)); o = len(vs); vs += [p.lerp(mid_, .1) for p in vs]; fs = []
+    for i in range(5):
+        for j in range(ns - 1): q = (i * ns + j, i * ns + j + 1, (i + 1) * ns + j + 1, (i + 1) * ns + j); fs += [q, tuple(o + k for k in q[::-1])]
+    rim = list(range(ns)) + [i * ns + ns - 1 for i in range(1, 6)] + [5 * ns + j for j in range(ns - 2, -1, -1)] + [i * ns for i in range(4, 0, -1)]; fs += [(a, o + a, o + b, b) for a, b in zip(rim, rim[1:] + rim[:1])]
+    hard.add(vs, fs, BODY, [1. - abs(j - 4) / 4 for i in range(6) for j in range(ns)] + [0.] * o, 'hips')
+    def strip(ij, w, th=.055, pid=BAND):       # a band laid along the facets, square-edged and proud of them
+        P = [at(*q) for q in ij]; n = len(P); vs, fs, gs = [], [], []
+        for k, p in enumerate(P):
+            d = (P[min(k + 1, n - 1)] - P[max(k - 1, 0)]).normalized(); up = (p - V((0, p.y * .8, .55))).normalized(); a = d.cross(up).normalized(); up = a.cross(d); wk = w[k] if isinstance(w, (list, tuple)) else w
+            for x, h, g in ((-1, -.05, 0), (-1, th * .5, .4), (-.62, th, 1), (.62, th, 1), (1, th * .5, .4), (1, -.05, 0)): vs.append(p + a * x * wk + up * h); gs.append(g)
+        for k in range(n - 1): fs += [(k * 6 + q, k * 6 + q + 1, k * 6 + 7 + q, k * 6 + 6 + q) for q in range(5)]
+        fs += [tuple(range(6)), tuple(range(n * 6 - 6, n * 6))[::-1]]; hard.add(vs, fs, pid, gs, 'hips')
+    strip([(0, j * .5 - 4) for j in range(17)], .1); strip([(5, j - 4) for j in range(9)], .09)
+    for s in (1, -1):
+        strip([(i * .5, 3.75 * s) for i in range(11)], .13); strip([(.12, .15 * s), (.6, 1 * s), (1, 1.9 * s), (1.35, 2.8 * s), (1.6, 3.6 * s)], .085)                                   # the rim; the brow
+        strip([(2.0, .35 * s), (1.7, 1.2 * s), (1.35, 2.2 * s), (1.2, 2.9 * s)], [.1, .08, .075, .07]); strip([(2.3, .35 * s), (2.8, 1.2 * s), (3.3, 2.1 * s), (3.7, 2.9 * s), (3.9, 3.6 * s)], [.1, .085, .08, .08, .07]); strip([(3.0, .03 * s), (4, .03 * s), (5, .03 * s)], [.05, .06, .06])
+    strip([(1.55, 0), (2.0, 0), (2.45, 0), (3.05, 0)], [.1, .21, .22, .08], .07); c = at(2.2, 0); gem = [c + V((.12 * math.cos(q), .17 * math.sin(q), .055)) for q in (k * math.tau / 6 for k in range(6))]; top_ = [c + (p - c) * .55 + V((0, 0, .08)) for p in gem]; hard.add(gem + top_, [(k, (k + 1) % 6, 6 + (k + 1) % 6, 6 + k) for k in range(6)] + [tuple(range(6, 12))], GUM, [.3] * 6 + [1.] * 6, 'hips')
+    for s in (1, -1):
         S = 'L' if s > 0 else 'R'
         d = V((s * .5, -1, .35)).normalized(); loc, _ = K.hit(ht, V((s * .1, -.9, .62)) + d, -d); K.ellipsoid(bits, loc or V((s * .2, -1.05, .68)), (.055, .05, .035), EYE, 'head', seg=8, rings=6, g=1)
         K.tongue(bits, V((.17 * s, -1.02, .5)), V((.55 * s, -1, -.1)), .5, .1, SPIKE, f'jaw.{S}', bend=V((-1 * s, -.2, 0)), bendk=1.4, sides=7, rings=7)
         K.tongue(bits, V((.2 * s, -.62, .92)), V((.35 * s, -1, .35)), .42, .15, BAND, 'hips', bend=V((0, -.4, -1)), bendk=.6, sides=7, rings=5, flat=.6)
         for i, J in enumerate(LEGS):
             P = [V((x * s, y, z)) for x, y, z in J]
-            for n, a, b, r0, r1 in (('thigh', P[0], P[1], .13, .2), ('shin', P[1], P[2], .19, .15), ('foot', P[2], P[3], .16, .04)):
-                loft(bits, [a, a.lerp(b, .12), a.lerp(b, .75), b], [r0 * .7, r0, r1 * 1.0, r1 * .75], LEG, f'{n}{i}.{S}', sides=8)
-                d = (b - a).normalized(); up = V((s, 0, 1)); up = (up - d * up.dot(d)).normalized()       # greaves: two plates lapped down the outside
-                for t in (.02, .48): K.tongue(bits, a.lerp(b, t) + up * r0 * .55, d + up * .22, (b - a).length * .62, r0 * 1.15, TRIM if n != 'foot' else LEG, f'{n}{i}.{S}', bend=-up, bendk=.3, sides=7, rings=5, flat=.55, profile=lambda q: 1 - q ** 2.4)
-    loft(bits, [V((0, -.72, .98)), V((0, -.98, .92)), V((0, -1.12, .74))], [(.36, .1), (.33, .09), (.2, .05)], BAND, 'head', sides=10)
+            for n, a, b, r0, r1 in (('thigh', P[0], P[1], .1, .12), ('shin', P[1], P[2], .11, .09), ('foot', P[2], P[3], .09, .03)): loft(bits, [a, a.lerp(b, .5), b], [r0, r0, r1], LEG, f'{n}{i}.{S}', sides=6)
+            def blade(a, d, L, w, n, bone, g0=0.):       # a lance-head of shell: a ridge down it, edges to either side, a point past the joint
+                d = d.normalized(); n = (n - d * n.dot(d)).normalized(); e = d.cross(n); vs, gs = [], []
+                for t, k, h in ((0, .5, .1), (.3, 1, .17), (.62, .78, .13)): c = a + d * L * t; vs += [c + e * w * k, c + n * w * h * 6 * .5, c - e * w * k, c - n * w * .22]; gs += [g0 + (1 - g0) * t] * 4
+                vs.append(a + d * L - n * w * .1); gs.append(1.); fs = [(3, 2, 1, 0)] + [(q * 4 + k, q * 4 + (k + 1) % 4, q * 4 + 4 + (k + 1) % 4, q * 4 + 4 + k) for q in (0, 1) for k in range(4)] + [(8 + k, 8 + (k + 1) % 4, 12) for k in range(4)]; plates.add(vs, fs, TRIM, gs, bone)
+            out = V((s, (P[2].y - P[0].y) * .6, 0)).normalized(); up = V((0, 0, 1)); big = (1.08, 1.12, 1.0)[i]
+            blade(P[0].lerp(P[1], .05) + up * .04, P[1] - P[0], (P[1] - P[0]).length * 1.12, .2 * big, up + out * .2, f'thigh{i}.{S}'); blade(P[1] + up * .14 - out * .12, P[2] - P[1] + out * .1, (P[2] - P[1]).length * 1.25, .235 * big, out + up * .4, f'shin{i}.{S}')
+            blade(P[2] + (P[1] - P[2]) * .42 + out * .05, P[3] - P[2] + out * .12, (P[2] - P[1]).length * .8, .2 * big, out + up * .3, f'shin{i}.{S}'); blade(P[2] + up * .1 + out * .03, P[3] - P[2], (P[3] - P[2]).length * 1.12, .175 * big, out + up * .3, f'foot{i}.{S}')
+    loft(bits, [V((0, -.66, .9)), V((0, -.92, .86)), V((0, -1.1, .7))], [(.33, .09), (.3, .08), (.17, .05)], TRIM, 'head', sides=6)
+    parts += [hard.build(smooth=False), plates.build(smooth=False)]
     def paint(P):
-        n2 = P.noise(5, 2, 4); d, m, l = rgb(66, 40, 30), rgb(142, 90, 58), rgb(202, 146, 96); shell = mix(P.hide(d, m, l, 3), l, ss(.5, 1, P.up) * .2) * (.9 + .2 * n2)
-        band = mix(rgb(70, 78, 88), rgb(150, 162, 172), ss(-.2, .9, P.up)) * P.occ; leg = mix(mix(rgb(56, 40, 34), rgb(116, 80, 58), ss(0, .8, P.up * .5 + .5)), rgb(60, 44, 38), ss(.8, 1, P.g) * .5)
-        return P.layer(shell * P.occ, [(HEAD, P.hide(d, m, l) * P.occ), (BAND, band), (LEG, leg * P.occ), (TRIM, mix(d, l, ss(.1, .9, P.g) * .7 + .2 * np.clip(P.up, 0, 1)) * P.occ), (SPIKE, mix(d, rgb(210, 176, 130), P.g)), (EYE, rgb(255, 120, 60) * one(P))])
+        n2 = P.noise(5, 2, 4); d, m, l = rgb(66, 34, 26), rgb(142, 84, 58), rgb(202, 140, 98); grain = .5 + .5 * np.sin(P.ax * 26 + P.y * 5 + P.noise(3, 3, 8) * 9); shell = mix(P.hide(d, m, l, 3), d, grain * .28) * (.9 + .2 * n2); shell = mix(shell, l, ss(.5, 1, P.up) * .15)
+        band = mix(rgb(84, 92, 104), rgb(168, 180, 192), ss(.2, 1, P.g) * (.6 + .4 * ss(-.4, .6, P.up))) * (.85 + .3 * n2) * P.occ; leg = mix(mix(rgb(56, 40, 34), rgb(116, 80, 58), ss(0, .8, P.up * .5 + .5)), rgb(60, 44, 38), ss(.8, 1, P.g) * .5)
+        return P.layer(shell * P.occ, [(HEAD, P.hide(d, m, l) * P.occ), (BAND, band), (LEG, leg * P.occ), (TRIM, mix(mix(d, m, ss(-.3, .8, P.up)), l, ss(.35, 1, P.g) * .6) * (.8 + .4 * n2) * P.occ), (GUM, mix(rgb(150, 74, 16), rgb(255, 190, 60), P.g)), (SPIKE, mix(d, rgb(210, 176, 130), P.g)), (EYE, rgb(255, 120, 60) * one(P))])
 
 if FORM == 'skelraptor':
     J = {n: seg(n) for n in ('Tail1', 'Tail2', 'Tail3', 'Tail4', 'Tail5', 'Back', 'Hips', 'Torso', 'Shoulders', 'Neck', 'Head', 'Jaw')}; bone = lambda a, b, r, b_, pid=BODY, r2=None: (loft(bits, [a, a.lerp(b, .12), a.lerp(b, .3), a.lerp(b, .7), a.lerp(b, .88), b], [r * .8, r * 1.35, r * .8, (r2 or r) * .8, (r2 or r) * 1.35, (r2 or r) * .8], pid, b_, sides=7))
