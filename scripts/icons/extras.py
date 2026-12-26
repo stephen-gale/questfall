@@ -1,7 +1,5 @@
-"""The icons that aren't a button's: each talent that has no ability of its own to show, the pets, and grey loot.
-
-A talent is a row: a shape (below) in the colours of what it's about. `=name` is that ability's own picture, for a
-talent that betters it. paint.py paints them."""
+"""The icons that aren't a button's: the shapes the talents are made of (each talent's row is in talents.py), the pets,
+and grey loot. A shape is drawn in the colours of what it's about (`P`). paint.py paints them."""
 import abilities
 from abilities import *
 from abilities import _marks, _totem
@@ -102,47 +100,9 @@ def rain(c, n=7):
     p, r, rim, halo = pic(c); g = np.random.default_rng(_n[0])
     for i in range(n): x = -1 + 2 * (i + .5) / n; y = g.uniform(-.5, .7); p.add(comet(r, (x - .1, y), 238, g.uniform(.13, .24), 1.2, i + 3, 1.0))
     return p
-def same(name): return abilities.ICONS[name]
 
 
-# ---- the talents, class by class ----
-
-TALENTS = {
-    'knight': dict(
-        cruelty=lambda: hit('red', 'havocs_call', 1.45), toughness=lambda: chestplate('steel'), flurry=lambda: fan('fire', 'moonsteel_broadsword'), shieldMastery=lambda: shield('steel'), impCharge='=charge_sword', cleave='=cleave_axe',
-        bloodCraze=lambda: pulse('red'), impale=lambda: wound('red', 'relentless_edge', 1.7, (.3, -.34)), unbridled=lambda: blaze('red'), shockwave=lambda: ring('earth', 'volcanic_hammer'), sweep=lambda: slashes('fire', '#ff7a18'), battleFury=lambda: rage('red'),
-        executioner=lambda: crossed('gold', 'arced_war_axe', 'moonsteel_broadsword', 1.4), unbreakable=lambda: helmheart('gold')),
-    'archer': dict(
-        unleashedFury=lambda: beast('red', 'wolf', 1.15, tint='#a02818', tk=.5), toughness=lambda: beast('green', 'bear', 1.15, flames=False), lethalShots=lambda: target('red'), enduranceTraining=lambda: beast('green', 'wolf', 1.15), impMultishot='=multishot',
-        serpentSwift='=sting', entrapment=lambda: web('green'), mortalShots=lambda: arrows('red', 1, True), evasion=lambda: crossed('storm', 'merc_sword'), invigoration=lambda: strike('green'), trapMastery=lambda: jaws('frost'), marksman=lambda: arrows('gold'),
-        survivalInstincts=lambda: beast('gold', 'raptor', 1.12, flames=False)),
-    'mage': dict(
-        arcaneFocus=lambda: beacon('arcane'), impFrostbolt='=frostbolt', netherwind=lambda: vortex('storm'), frostWarding=lambda: ward('frost'), criticalMass=lambda: orb('fire'), impMissiles='=missiles', frostbite=lambda: palm('frost', stuff('#7ab0d8', .8, 24, 'ice', dark='#143050')),
-        burningSoul=lambda: ghostly('fire', drift=(.1, .5)), meditation=lambda: mind('arcane', '#a070c0'), iceShards=lambda: crystals('frost'), arcaneInstability=lambda: orb('arcane', 4), firePower=lambda: blaze('fire'), arcaneShielding=lambda: ward('arcane'),
-        shatter=lambda: crystals('frost', True), arcanePower=lambda: rage('arcane', stuff('#b080d0', .4, 14), GOLD)),
-    'rogue': dict(
-        malice=lambda: deathshead('red'), fleet=lambda: stride('gold'), lightningReflexes=lambda: poised('gold', 'kingsfall'), deflection=lambda: crossed('storm', 'scalpel', z=1.2), relentless=lambda: fan('red', 'kingsfall'), impBladeFlurry='=bladeflurry',
-        impCheapShot='=cheapshot', lethality=lambda: wound('red', 'gutgore_ripper', 1.3), vigor=lambda: rage('gold'), combatPotency=lambda: hit('gold', 'shard_virtuous'), kidneyShot=lambda: palm('red', DARKSTEEL), bloodSpatter=lambda: wound('red', 'deadly_kris', 1.3), aggression=lambda: hit('fire', 'viskag'),
-        endurance=lambda: ghostly('shadow')),
-    'priest': dict(
-        holySpec=lambda: beacon('gold'), toughness=lambda: palm('gold', cuff=GOLD), divineFury=lambda: blaze('gold'), impShield='=pwshield', darkness=lambda: orb('shadow'), impHolyNova=lambda: ward('gold'), mentalAgility=lambda: mind('gold'),
-        shadowPower=lambda: deathshead('shadow', '#7a5a98', '#ff80ff'), meditation2=lambda: mind('frost', '#7090b8'), vampiric=lambda: pulse('shadow', '#7a1450'), enlightenment=lambda: wings('gold'), shadowForm=lambda: ghostly('shadow', _figure, .98, (0, -.02)), forceOfWill=lambda: ward('shadow'), rapture=lambda: vortex('gold')),
-    'warlock': dict(
-        demonicEmbrace=lambda: grasp('fel'), devastation=lambda: orb('fire', 2), impImp=lambda: imp('red'), siphonLife=lambda: pulse('fel', '#7a1420'), impRainOfFire=lambda: rain('fire'), felStamina=lambda: beast('fel', 'felhound_jaws', 1.05), shadowMastery=lambda: orb('shadow', 3),
-        ruin=lambda: deathshead('fire', '#3a2018', '#ffb030'), grimReach=lambda: grasp('shadow'), soulHarvest='=drainsoul', cataclysm=lambda: vortex('fel'), eradication=lambda: ghostly('shadow', drift=(.5, -.4)), shadowAndFlame=lambda: _twofires(), demonicPact=lambda: beast('shadow', 'voidwalker', 1.1), demonicEmpower=lambda: demonform('fel')),
-    'paladin': dict(
-        toughness=lambda: chestplate('gold'), conviction=lambda: hit('gold', 'flarethorn', 1.4), redoubt=lambda: shield('gold', 'highguard_heater'), impSealCommand='=sealcommand', benediction=lambda: beacon('gold'), guardiansFavor=lambda: palm('gold', cuff=STEEL), vengeance=lambda: rage('gold', SKIN, STEEL),
-        righteous=lambda: ring('gold', 'vigil_mace'), fanaticism=lambda: fan('gold', 'silverwrought_champion'), divineStrength=lambda: mind('gold', '#d09048'), holyShield=lambda: ward('gold', 'vigil_heater'), twoHandSpec=lambda: poised('fire', 'dawnmaul', 1.5, (.2, -.28), 40), devotion=lambda: wings('gold', core=cuirass())),
-    'shaman': dict(
-        thundering=lambda: hit('storm', 'infused_warmaul', 1.55, (.26, -.34), 40), toughness=lambda: mind('frost', '#8a9a70'), anticipation=lambda: stride('storm'), impChain='=chainlightning', shFlurry=lambda: fan('storm', 'arced_war_axe', 1.3), tidalFocus=lambda: tide('frost'), elementalFury=lambda: orb('fire', 6),
-        reverberation=lambda: ring('storm'), earthsGrasp=lambda: palm('earth', STONE, None), callOfThunder=lambda: bolts('storm'), unleashedRage=lambda: rage('storm', stuff('#6a8a50', .4, 14)), ancestral=lambda: leafed('green'), manaTide=lambda: _tidetotem()),
-    'druid': dict(
-        fleet=lambda: beast('gold', 'tiger', 1.05, (0, 0), flames=False), sharpenedClaws=lambda: claws('red'), thickHide=lambda: pelt('gold'), feralInstinct=lambda: beast('green', 'tiger', 1.05, (0, 0), '#30284a', .65), bloodFrenzy=lambda: slashes('red', '#ff3418'), impSwipe='=swipe', feralCharge='=wildcharge',
-        primalFury=lambda: beast('fire', 'bear', 1.15), brutalImpact=lambda: strike('gold'), predatory=lambda: jawsof('red'), furor=lambda: strike('red'), naturesGrace=lambda: leafed('green'), heartOfTheWild=lambda: pulse('green', '#a83018'), survivalOfFittest=lambda: beast('earth', 'lion', 1.1, (0, 0), flames=False)),
-    'dreadknight': dict(
-        deepMarrow=lambda: chestplate('shadow', DARKSTEEL), redThirst=lambda: _bloodfall(), keenEdge=lambda: hit('red', 'runed_soulblade'), tightLeash=lambda: beast('shadow', 'ghoul', 1.1, (0, 0)), wideReach=lambda: wound('red', 'gorehowl', 1.55, (.24, -.3)), coldHaste=lambda: claws('frost'), longArm=lambda: bound('shadow', fist(stuff('#7a6a90', .4, 14), DARKSTEEL)),
-        cruelWinter=lambda: deathshead('frost', '#a0c0d8', '#60d0ff'), gatheringDread=lambda: ghostly('frost'), parrying=lambda: crossed('frost', 'frostguard', z=1.2), unbowed=lambda: chestplate('frost', DARKSTEEL), masterOfArms=lambda: poised('frost', 'lich_blade'), stitchedHide=lambda: beast('rot', 'ghoul', 1.1, (0, 0), '#8a9a40', .5)),
-}
+# ---- a few shapes only the talents use (talents.py) ----
 
 def jawsof(c): p, r, rim, halo = pic(c); p.add(rays(halo, (0, 0), 12, k=.9)); p.lay(solid(maw(), rim, zoom=.95, spin=8, tilt=(4, 14)), halo=halo, halok=.6); return p
 def _figure(q): d = join(ball(q, (0, .56, 0), .22), rod(q, (0, .22, 0), (0, -.6, 0), .3, .24), .1); d = join(d, rod(q, (-.26, .2, 0), (-.62, -.3, .15), .12, .08), .06); return [(join(d, rod(q, (.26, .2, 0), (.62, -.3, .15), .12, .08), .06), BONE), (np.minimum(ball(q, (-.09, .58, .2), .045), ball(q, (.09, .58, .2), .045)), stuff('#ffffff', 0, 8, 'none', glow=4))]
@@ -193,5 +153,5 @@ JUNKS = dict(fang=_junk(_fang), hide=_junk(_hide), claw=_junk(_claw3), bone=_jun
 def _row(i, f):
     def go(): _n[0] = i; return f()
     return go
-_ALL = {**{f'talents/{c}_{t}': (same(f[1:]) if isinstance(f, str) else f) for c, ts in TALENTS.items() for t, f in ts.items()}, **{f'pets/{k}': f for k, f in PETS.items()}, **{f'junk/{k}': f for k, f in JUNKS.items()}}
+_ALL = {**{f'pets/{k}': f for k, f in PETS.items()}, **{f'junk/{k}': f for k, f in JUNKS.items()}}
 ICONS = {k: _row(i + 1, f) for i, (k, f) in enumerate(_ALL.items())}

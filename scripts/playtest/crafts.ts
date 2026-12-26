@@ -25,7 +25,7 @@ for (const id of steps) for (const c of CL) {
     const s = character(c, 60, (STYLES[c] ?? ['shield'])[0], Number(E.SEED ?? 917), 'town', bestFor(stepOf(id)!));
     if (works) { s.works = works; s.fx = allFx(s); const m = mods(s).maxHp; s.player.maxHp = s.player.hp = m; }
     s.player.pos = { ...stoneAt(s)! };
-    const P = new Play(s); P.do({ rift: { id }, riftAny: true }); P.s.rift!.fill = 100; P.s.camps.forEach(x => { x.status = 'cleared' as typeof x.status; }); P.s.enemies = []; P.do({});
+    const P = new Play(s); P.do({ rift: { id }, riftAny: true }); P.s.camps.forEach(x => { x.status = 'cleared' as typeof x.status; }); P.s.enemies = []; P.do({});
     const b = P.s.enemies.find(e => e.id === P.s.boss)!; b.pos = { x: P.s.player.pos.x, z: P.s.player.pos.z - 9 };
     const t0 = P.ticks; let low = 1;
     for (let k = 0; k < 200 / TICK && P.s.player.hp > 0 && !P.s.rift?.home; k++) { const foe = P.foe(e => e.id === b.id) ?? P.s.enemies.find(e => e.id === b.id && e.state !== 'dead'); if (foe) P.fight(foe); else P.do({}); const x = P.s.enemies.find(e => e.id === b.id); if (x) low = Math.min(low, Math.max(0, x.hp / x.maxHp)); }

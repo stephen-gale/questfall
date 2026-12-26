@@ -67,7 +67,7 @@ export const WANTED = { levels: 1, hp: 2.4, damage: 1.25, size: 1.1 };
 export const RARE = { up: 1 / 3, hold: 1200, levels: 1, hp: 3, damage: 1.35, size: 1.33 };
 /** Reputations (reputation.ts; 2026-12-24; `on` false takes all of it out: what's earned, the Reputation screen
  *  and achievements). `steps`: the points each standing starts at, WoW's own. A quest earns `quest`
- *  with whoever's zone it's for; a dungeon's kills `kill` × what they fill of its bar (riftWorth) and completing it `clear`, so
+ *  with whoever's zone it's for; a dungeon's kills `kill` × what they're worth (riftWorth) and completing it `clear`, so
  *  three quests and a dungeon earn about the same, as they do everything else. Standings bring achievements and nothing else (Steve). */
 export const REPUTATION = { on: true, steps: [0, 3000, 9000, 21000, 42000], quest: 500, kill: 8, clear: 500 };
 /** Rival adventurers (rivals.ts, updateRival in sim.ts): from `level`, out in the wild zones (never a dungeon or
@@ -210,7 +210,7 @@ export const PARRY = { stagger: 0.5 };
 // global cooldown (GCD); Heroic Strike and Cleave replace your next main-hand swing instead. Every style and weapon
 // deals the same auto-attack damage over time (a test checks); they differ in how it comes.
 export type Style = 'shield' | 'two' | 'dual';
-export type Weapon = 'sword' | 'axe' | 'mace' | 'spear' | 'dagger' | 'bow' | 'crossbow' | 'staff' | 'wand';
+export type Weapon = 'sword' | 'axe' | 'mace' | 'spear' | 'dagger' | 'fist' | 'bow' | 'crossbow' | 'staff' | 'wand';
 /** Auto attack by style: seconds between swings and damage per swing (level 1, a level-1 weapon). Dual wield swings
  *  both blades, the off hand for half (its timer half a swing behind). */
 export const AUTO: Record<Style, { speed: number; damage: number; off?: number }> = {
@@ -226,17 +226,18 @@ export const STYLE_RISK: Record<Style, { dealt: number; taken: number }> = { shi
 export const SWING = { windup: 0.16, recover: 0.26, reach: 1.7, knock: 2, hitstop: 0.05, splash: { shield: 0, two: 1, dual: 0 } as Record<Style, number> };
 /** Weapon types: `speed` (slower swings hit harder by as much: damage over time stays the same), and what each adds to
  *  auto attacks: a sword's crit chance, an axe's swing also striking another enemy in reach (half damage), a mace's
- *  chance to stagger (not a boss), a spear's reach. */
-export const WEAPON_TYPES: Record<Weapon, { speed: number; crit: number; splash: number; stagger: number; reach: number }> = {
+ *  chance to stagger (not a boss), a spear's reach, a fist weapon's chance that its hand strikes `again` at once. */
+export const WEAPON_TYPES: Record<Weapon, { speed: number; crit: number; splash: number; stagger: number; reach: number; again?: number }> = {
   sword: { speed: 1, crit: 0.05, splash: 0, stagger: 0, reach: 0 },
   axe: { speed: 1.1, crit: 0, splash: 1, stagger: 0, reach: 0 },
   mace: { speed: 1.2, crit: 0, splash: 0, stagger: 0.1, reach: 0 },
   spear: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 1.2 },
-  dagger: { speed: 0.75, crit: 0.03, splash: 0, stagger: 0, reach: 0 }, // (the Rogue's: quick, light stabs)
+  dagger: { speed: 0.75, crit: 0.03, splash: 0, stagger: 0, reach: 0 }, // (quick, light stabs)
+  fist: { speed: 0.9, crit: 0, splash: 0, stagger: 0, reach: 0, again: 0.05 },
   // Ranged (the Archer's Auto Shot; `speed` as for swings: a crossbow's slower shots hit harder by as much)
   bow: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 0 },
   crossbow: { speed: 1.35, crit: 0.03, splash: 0, stagger: 0, reach: 0 },
-  // The Mage's Shoot, the same way: a wand as a bow, a staff (slower, harder bolts) as a crossbow
+  // The Mage's Shoot, the same way: a wand as a bow, a staff (slower, harder bolts) as a crossbow (and the Druid's, swung in both hands)
   wand: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 0 },
   staff: { speed: 1.35, crit: 0.03, splash: 0, stagger: 0, reach: 0 },
 };
@@ -267,6 +268,11 @@ export const SWING_CLIPS: Record<Style, { main: Clip[]; off?: Clip; heroic: Clip
     off: { clip: 'Dualwield_Melee_Attack_Chop', from: 0.62, impact: 0.85, to: 1.15 },
     heroic: { clip: 'Dualwield_Melee_Attack_Stab', from: 0.15, impact: 0.38, to: 0.8 }, cleave: { clip: 'Dualwield_Melee_Attack_Slice', from: 0.2, impact: 0.55, to: 1.0 },
   },
+};
+/** A hand in a fist weapon punches, whatever the style: the right hand's blows, and the left's. */
+export const PUNCHES: { main: Clip[]; off: Clip } = {
+  main: [{ clip: 'Unarmed_Melee_Attack_Punch_A', from: 0.08, impact: 0.48, to: 1.1 }, { clip: 'Unarmed_Melee_Attack_Punch_B', from: 0.05, impact: 0.46, to: 1 }],
+  off: { clip: 'Dualwield_Melee_Attack_Chop', from: 0.62, impact: 0.85, to: 1.15 }, // (KayKit's punches are both the right hand's)
 };
 /** Abilities, learned by level. Damage is in units of a normal swing (43 at level 1 with a level-1 weapon; × the
  *  style's `ABILITY_SCALE`). Heroic Strike and Cleave go on your next main-hand swing (no rage from that swing); the
@@ -368,6 +374,9 @@ export const OWN_PLACE: readonly AbilityId[] = ['demon'];
 /** Everything a class's trainer teaches: its abilities, then its passives. */
 export const TRAINED = (cls: keyof typeof CLASS_ABILITIES): AbilityId[] => [...CLASS_ABILITIES[cls], ...PASSIVES[cls].filter(id => !OWN_PLACE.includes(id))];
 // (Every pop-up, the interrupts too, is free, so what pops up can always be used: Steve 2026-12-23.)
+/** Talents (talentTrees.ts): the blows a Flurry lasts, the hits an Enrage does, a crit's wound (its ticks, and seconds
+ *  between them), how long an auto attack's stun lasts (s), and what share of your health counts as badly hurt. */
+export const FLURRY = 3, ENRAGE = 8, WOUND = { ticks: 4, every: 1 }, PROC_STUN = 1.5, LOW = 0.35;
 export const ABILITIES = {
   heroic: { name: 'Heroic Strike', level: 2, rank2: 8, rage: 15, bonus: 0.9 }, // + this many swings' damage
   charge: { name: 'Charge', level: 1, rage: -15 }, // gives rage (the resource builder, from level 1)
@@ -1580,11 +1589,11 @@ export const VARIANTS: { kinds: EnemyType[]; lead?: EnemyType[] }[] = [
  *  each a blue by `blue` (Steve 2026-12-19: as a WoW boss, about two pieces), and `xp` × a quest's XP. */
 export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[], cache: 1, blue: 0.25, xp: 1, tries: 8, fresh: 30, board: 3, scale: 0, back: 3.2, reach: 4, drop: 3.2, lie: 2.3, more: { slay: 3, collect: 1.5 } as Record<string, number> }; // (fresh: zones tried for a quest on mobs neither on the board nor in the set before; more: a bounty's count times this, by kind, Steve 2026-12-20: Diablo's are kill 30-odd) // (cache: items out of the board per bounty handed in, green or (blue) blue (Steve 2026-12-20); board: bounties held or on the board at once; back: the board north of the street above the flight master; reach: how near to hand in; drop: how far east of it (and a metre in front) the item lands; lie: s it lies there, its light seen, before it can be picked up; scale: the mobs' base over your level, so Normal's are your level, heavies a level up (was 2: level 9 met red 12s, Steve 2026-12-20): mobBase)
 
-/** Dungeons and raids (rifts.ts; Steve 2026-12-24), Tier 0.5's and on from `level`: a bar to fill by
- *  killing (`need`), the dungeon's boss coming out near you once it's full, and with him it's done. The bar: a whole
- *  pack is worth `pack`, a rare elite `rare`, a beast that leaves you be `passive`.
- *  In a raid with several bosses each is worth `raid` of that, and each of its bosses, waiting in their rooms, `boss`: they've `side` of a guardian's health and blows, and its last `last` (they were made for the zones' quests, harder than the dungeons' bosses).
- *  Of the packs along the way in to the last boss (within `beside` m of it) at most `packs` stand, or the second of them in a raid with several bosses.
+/** Dungeons and raids (rifts.ts; Steve 2026-12-24), Tier 0.5's and on from `level`: every boss stands in his room from the start, what's
+ *  between is yours to clear or run past (HUNT), and with the last boss down it's done.
+ *  To its faction a whole pack is worth `pack`, a rare elite `rare`, a beast that leaves you be `passive`, a boss `boss`, and in a raid with several bosses all but them `raid` of that. A raid's other bosses have `side` of a guardian's health and blows, and its last `last` (they were made for the zones' quests, harder than the dungeons' bosses).
+ *  Of the packs along the way in to the last boss (within `beside` m of it) at most `packs` stand, or the second of them in a raid with several bosses, and the third along the round of all of them.
+ *  Where the way runs `bare` m with none by it, one's moved on to it (packs.ts). They notice you from `notice` m, if nothing's between (CAMP.aggro out in the zones).
  *  Nothing killed in there comes back (`gone` s). You step into a portal within `step` m.
  *  How hard (Step.hard in rifts.ts): Tier 0.5's from `half`, `halfTo` harder by its last; then ten a set, up to `within` of them by its last place. Each step's mobs have `hp` × the last's health and hit `hit` × as hard,
  *  up to `steep` (meant to be too much in Tier 0, the rares, and to be had in Tier 0.5), then the second of each a step (10 to be had in the whole of that set),
@@ -1594,7 +1603,7 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
  *  you'd land. The portal home opens `near` m off you, and has to be `away` m clear of you before it
  *  takes you. `tap` m: the Meeting Stone's reach. `xp`: what a kill in one is worth of its XP
  *  outdoors, bosses aside: its packs stand so close that a level and a half came before the boss did (Steve 2026-12-25; 0.4 until kills everywhere were halved that evening). */
-export const RIFT = { level: 60, need: 100, xp: 0.3, pack: 8, rare: 10, passive: 1, raid: 0.5, boss: 25, side: 0.45, last: 0.75, half: 2, halfTo: 7, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, packs: [18, 24], beside: 12, clear: 13, tents: 3, inside: 80, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
+export const RIFT = { level: 60, xp: 0.3, pack: 8, rare: 10, passive: 1, raid: 0.5, boss: 25, side: 0.45, last: 0.75, half: 2, halfTo: 7, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, packs: [18, 24, 45], beside: 12, bare: 14, notice: 12, clear: 13, tents: 3, inside: 80, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
 /** The classes against a dungeon's or raid's bosses: how many times as hard each hits them (its pet and bleeds too), and is hit by them.
  *  The boss's escort and helpers count as him. Each gates the next. (Hunter and Shaman had bonuses here, and the Mage a bigger one, until the bot playtest of 2026-12-25: they never lost.) */
 export const BOSS_CLASS: Partial<Record<import('./loot').ClassId, { dealt?: number; taken?: number }>> = { mage: { dealt: 1.2, taken: 0.8 }, warlock: { dealt: 1.1, taken: 0.9 }, priest: { dealt: 0.8, taken: 1.4 } };
@@ -1607,6 +1616,18 @@ export const BOSS_CLASS: Partial<Record<import('./loot').ClassId, { dealt?: numb
  *  much more coin they carry, a step (both by `late` of a step past RIFT.late). `own`: how often what a boss leaves is a weapon, shield or armour of his
  *  own (bossLoot.ts) if he has one for you (the last of a place with a set leaves that besides its piece). */
 export const RIFT_LOOT = { price: 4, epic: 0.2, blue: 0.15, coin: 0.15, late: 0.4, own: 0.75 };
+
+/** Why nobody runs past everything in WoW (Steve 2026-12-25: "Consider how / why people don't speed run in wow. There's the daze debuff"):
+ *  its mobs run faster than you do (8 yards a second to your 7), those in a dungeon never give up, and a blow from behind as you
+ *  run may daze you. So in a dungeon or raid, once you've been running for `after` s, whatever's after you runs `speed` × as fast as
+ *  you, round corners by the way you went (your last `trail` spots, `step` m apart, those within `sight` m of it), swinging as it runs;
+ *  one that can't find you for `lost` s gives up. As in WoW, a blow at someone running has `leeway` m more reach; its shots lead you; and they
+ *  `jostle` each other that much less. (Standing and fighting, nothing's different.) Past `crowd` at you at once, one more strikes at a time
+ *  for every `attacker` and one more casts for every `shooter`: a dungeon's worth dragged to its boss isn't a queue. */
+export const HUNT = { after: 1.2, speed: 8 / 7, trail: 60, step: 2, sight: 24, lost: 6, leeway: 2.4, jostle: 0.2, crowd: 12, attacker: 3, shooter: 4 };
+/** Dazed (WoW's): a blow from behind as you run away has `chance` to halve your speed (`slow`) for `time` s, `per` more a level it has on
+ *  you (less a level under), `most` at the most; growing from nothing to that by level `full`, and never below level `from`. */
+export const DAZE = { chance: 0.2, per: 0.04, most: 0.4, full: 30, from: 6, slow: 0.5, time: 4 };
 
 /** At most this many enemies swing at you at once; the rest circle, waiting their turn. */
 export const ATTACKERS = 7;

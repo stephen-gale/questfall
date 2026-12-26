@@ -2,7 +2,7 @@
 // every level past the first gives a talent point, and talents are what change the abilities. Gear (green items, see
 // loot.ts) adds stats. Each run also has a quest (its items summon the Chieftain, whose death completes the run).
 // All numbers here; their effects are read through mods() below.
-import { MAX_LEVEL, pace, ARPG, ABILITIES, CHANNELS, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, LEVEL_GAP, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, PASSIVES, TRAINED, TWIN, ownMove, rankLevels, RANK, LEVELLING, ZONE_LEVEL, QUEST, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
+import { MAX_LEVEL, pace, ARPG, ABILITIES, CHANNELS, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, LEVEL_GAP, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, LOW, PASSIVES, TRAINED, TWIN, ownMove, rankLevels, RANK, LEVELLING, ZONE_LEVEL, QUEST, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
 import { mountPace } from './mounts';
 import { IDENTITY, skillOf, strikes } from './skills';
 import type { SetBonus } from './sets';
@@ -66,6 +66,30 @@ export interface Effects {
   guard?: number; // +fraction to what Power Word: Shield holds
   pet?: number; // +fraction pet, demon or totem damage
   petHp?: number; // and its health
+  // The three trees' own (Steve 2026-12-25: "Improve the talent trees. Copy wows if you need to"); all counted in blows, never by the clock
+  autos?: number; // +fraction auto attack damage
+  catch?: number; // auto attacks catch this many more enemies in reach
+  flurry?: number; // after a crit, your next FLURRY auto attacks come this much faster
+  enrage?: number; // after a blow taken, your next ENRAGE hits are this much harder
+  wound?: number; // a crit leaves a wound (or a burn) worth this share of it over WOUND
+  clear?: number; // chance for an auto attack to make your next move cost nothing
+  extra?: number; // chance for an auto attack to strike twice
+  stunChance?: number; // chance for an auto attack to stun, DAZE seconds
+  cheat?: number; // once a fight, what would have killed you leaves you with this share of your health
+  wards?: number; // −fraction damage taken
+  lowTaken?: number; // and under LOW of your health
+  healing?: number; // +fraction health from your own healing
+  drink?: number; // this share of the damage you deal heals you
+  killHeal?: number; // a kill gives back this share of your health
+  counter?: number; // dodging, parrying or blocking a blow strikes back for this share of a normal swing
+  avoidRage?: number; // and puts this much in the bar
+  spikes?: number; // a blow that lands on you hurts whoever dealt it, a share of a normal swing
+  slowCrit?: number; // +chance to crit slowed enemies
+  stunCrit?: number; // and stunned ones
+  dotCrit?: number; // chance for damage over time to crit
+  perDot?: number; // +fraction damage for each bleed, poison, plague or burn of yours on an enemy
+  petHaste?: number; petCrit?: number; // your pet's
+  petHeal?: number; // this share of your pet's damage heals you
   // What professions make (professions.ts): shares of all you deal, all your health and all your armour, and what goes off on a blow
   might?: number; vigour?: number; plating?: number;
   burn?: number; // PROFESSIONS.burn of your blows burn for this share again
@@ -74,26 +98,34 @@ export interface Effects {
 }
 export type Effect = keyof Effects;
 
+/** What a talent (or glyph) does to one move: Talent.mod, every rank added up. */
+export interface SkillMod { damage: number; cooldown: number; charges: number; heal: number; crit: number; cost: number; gain: number; stun: number; slow: number; next: number; ticks: number }
+const NO_MOD: SkillMod = { damage: 0, cooldown: 0, charges: 0, heal: 0, crit: 0, cost: 0, gain: 0, stun: 0, slow: 0, next: 0, ticks: 0 };
 export interface Talent {
-  id: string; name: string; text: string; max: number;
-  tier: number; col: number; // its row (0 at the top) and column: 0 offence, 1 defence and health, 2 movement and the rest
+  id: string; name: string; max: number;
+  /** What it does with this many ranks in it, in words (talentText.ts), so the words always say what the numbers do. */
+  text: (ranks: number) => string;
+  tree: number; tier: number; col: number; // which of its class's three trees, its row there (0 at the top) and its place along the row
   fx: Effects; // per rank
-  level?: number; // a new ability (one rank): only from this character level
+  when?: 'two' | 'one' | 'dual'; // only with a two-handed weapon, with one-handed (and a shield, or one in each hand), or with one in each hand
   /** What it does to some of your moves, a rank: more damage, a shorter cooldown (fractions), more charges, and a share of
-   *  your health healed as they land. */
-  mod?: { skills: AbilityId[]; damage?: number; cooldown?: number; charges?: number; heal?: number };
+   *  your health healed as they land; +chance to crit, less cost, more in the bar from a builder (a fraction), seconds of
+   *  stun and slow on what they hit, more boosted blows (Skill.next, petNext), and more ticks of their damage over time or ground. */
+  mod?: { skills: AbilityId[] } & Partial<SkillMod>;
+  /** What readies a move: an auto attack or crit of yours, a tick of damage over time, a blow avoided, or one of these
+   *  moves landing; a rank's chance to do it. `skills` are off cooldown at once (what only pops up, pops up; what only
+   *  finishes the nearly dead works on anyone once). */
+  ready?: { by: 'auto' | 'crit' | 'dot' | 'avoid' | AbilityId[]; skills: AbilityId[]; chance: number };
   /** What it adds as one of your skills lands, as a class set's (sets.ts): a burst, its damage over time spread, burning
    *  ground, enemies dragged in. */
   bonus?: Omit<SetBonus, 'at' | 'line'>;
 }
 
-/** Each class's own tree (talentTrees.ts): rows of three, a column for each of its WoW trees. A row opens once ROW_POINTS
- *  per row above it are spent in the rows above, so everything on a row opens at the same level (abilities are learned by
- *  level, not here). Talents can be bought up to a few ranks; none needs another (Steve 2026-12-23: "All talents on the
- *  same row should be available at the same time"). */
+/** Each class's three trees (talentTrees.ts), WoW's own. A row opens once ROW_POINTS for each row above it are spent in
+ *  its tree, so everything on a row opens at the same level (abilities are learned by level, not here); none needs
+ *  another (Steve 2026-12-23: "All talents on the same row should be available at the same time"). */
 export { CLASS_TALENTS, TREE_NAMES, TALENTS, ARCHER_TALENTS, MAGE_TALENTS, ROGUE_TALENTS, PRIEST_TALENTS, WARLOCK_TALENTS, PALADIN_TALENTS, SHAMAN_TALENTS, DRUID_TALENTS };
-/** Points that must be spent in the rows above to open each row (per row above): 5, as WoW's, so the sixth row opens
- *  with 25 points (level 34). */
+/** Points spent in a tree to open each of its rows, per row above: 5, as WoW's, so the last opens with 30 (level 40). */
 export const ROW_POINTS = 5;
 export type Talents = Record<string, number>;
 
@@ -104,26 +136,30 @@ export const TALENT_LEVEL = 10;
 /** A talent point every level from TALENT_LEVEL, as WoW's (Steve 2026-12-19): 51 at level 60, of the 76 ranks in a tree. */
 export const pointsAt = (level: number) => level < TALENT_LEVEL ? 0 : level - TALENT_LEVEL + 1;
 export const spent = (t: Talents) => Object.values(t).reduce((a, b) => a + b, 0);
-const spentAbove = (t: Talents, tier: number, cls: ClassId = 'knight') => CLASS_TALENTS[cls].filter(x => x.tier < tier).reduce((a, x) => a + (t[x.id] ?? 0), 0);
-/** Points a row needs spent in the rows above: ROW_POINTS per row above. */
+/** Points spent in one of a class's trees (in its rows above `tier`, if given). */
+export const spentIn = (t: Talents, tree: number, cls: ClassId = 'knight', tier = Infinity) => CLASS_TALENTS[cls].filter(x => x.tree === tree && x.tier < tier).reduce((a, x) => a + (t[x.id] ?? 0), 0);
+/** The points a row needs spent in its tree. */
 export const rowGate = (tier: number): number => tier * ROW_POINTS;
-/** Whether a row is open: enough points spent in the rows above. */
-export const tierOpen = (t: Talents, tier: number, cls: ClassId = 'knight') => spentAbove(t, tier, cls) >= rowGate(tier);
+/** Whether a tree's row is open: enough points spent in the rows above it. */
+export const tierOpen = (t: Talents, tree: number, tier: number, cls: ClassId = 'knight') => spentIn(t, tree, cls, tier) >= rowGate(tier);
 /** Why a talent can't be learned yet (or null if it can, points aside). */
-export function talentLock(t: Talents, id: string, level = 99, cls: ClassId = 'knight'): string | null {
+export function talentLock(t: Talents, id: string, cls: ClassId = 'knight'): string | null {
   const d = CLASS_TALENTS[cls].find(x => x.id === id);
   if (!d) return 'unknown';
-  if (spentAbove(t, d.tier, cls) < rowGate(d.tier)) return `Needs ${rowGate(d.tier)} points above`;
-  if (d.level && level < d.level) return `Level ${d.level}`;
-  return null;
+  return tierOpen(t, d.tree, d.tier, cls) ? null : `Needs ${rowGate(d.tier)} points in ${TREE_NAMES[cls][d.tree]}`;
+}
+/** The tree most of your points are in, if there is one: what you'd call yourself in WoW. */
+export function mainTree(t: Talents, cls: ClassId): number | null {
+  const n = [0, 1, 2].map(k => spentIn(t, k, cls)), most = Math.max(...n);
+  return most > 0 && n.filter(x => x === most).length === 1 ? n.indexOf(most) : null;
 }
 /** Whether one more point can go into a talent. */
 export const canLearn = (t: Talents, level: number, id: string, cls: ClassId = 'knight') => {
   const d = CLASS_TALENTS[cls].find(x => x.id === id);
-  return !!d && (t[id] ?? 0) < d.max && spent(t) < pointsAt(level) && !talentLock(t, id, level, cls);
+  return !!d && (t[id] ?? 0) < d.max && spent(t) < pointsAt(level) && !talentLock(t, id, cls);
 };
 
-/** Keep only the ranks that are allowed, in tree order (a save from an older version, or too few points). */
+/** Keep only the ranks that are allowed, from the top rows down (too few points, or a tree since changed). */
 export function validTalents(t: Talents | undefined, level: number, cls: ClassId = 'knight'): Talents {
   const out: Talents = {};
   for (const d of [...CLASS_TALENTS[cls]].sort((a, b) => a.tier - b.tier)) for (let r = 0; r < (t?.[d.id] ?? 0); r++) if (canLearn(out, level, d.id, cls)) out[d.id] = (out[d.id] ?? 0) + 1;
@@ -136,8 +172,10 @@ export function addFx(...all: Effects[]): Effects {
   for (const fx of all) for (const [k, v] of Object.entries(fx)) out[k as Effect] = (out[k as Effect] ?? 0) + (v as number);
   return out;
 }
-export const talentFx = (t: Talents, cls: ClassId = 'knight'): Effects =>
-  addFx(...Object.entries(t).map(([id, r]) => { const d = talent(id, cls); return d ? Object.fromEntries(Object.entries(d.fx).map(([k, v]) => [k, v * r])) : {}; }));
+export const talentFx = (t: Talents, cls: ClassId = 'knight', style: Style = 'shield'): Effects =>
+  addFx(...Object.entries(t).map(([id, r]) => { const d = talent(id, cls); return d && holding(d, style) ? Object.fromEntries(Object.entries(d.fx).map(([k, v]) => [k, v * r])) : {}; }));
+/** Whether a talent works with the weapons in your hands (Talent.when). */
+const holding = (d: Talent, style: Style) => !d.when || (d.when === 'one' ? style !== 'two' : style === d.when);
 
 /** What the character brings into a run: level, XP, talents and gear's effects. */
 export interface Build { works?: Works; bounty?: boolean; risen?: boolean; looks?: string[]; intro?: boolean; trained?: AbilityId[]; ranks?: Partial<Record<AbilityId, number>>; rides?: boolean; mount?: string; mounts?: string[]; pets?: string[]; skills?: string[]; level: number; xp: number; difficulty?: number; recent?: Recent; rageAbility?: RageAbility; talents?: Talents; kit?: Kit; style?: Style; cls?: ClassId; pet?: PetFamily | null; have?: Partial<Record<ItemKind, number>> }
@@ -807,10 +845,10 @@ export const QUESTS: QuestDef[] = [
 
 /** What your talents do to one of your moves (Talent.mod), every rank added up. */
 export function skillMod(s: Pick<State, 'talents' | 'cls' | 'works'>, own: AbilityId) {
-  const out = { damage: 0, cooldown: 0, charges: 0, heal: 0 };
+  const out = { ...NO_MOD };
   for (const [id, n] of Object.entries(s.talents ?? {})) {
     const d = n ? MODS[s.cls ?? 'knight'].get(id) : undefined;
-    if (d?.skills.includes(own)) for (const k of ['damage', 'cooldown', 'charges', 'heal'] as const) out[k] += (d[k] ?? 0) * n;
+    if (d?.skills.includes(own)) for (const k in NO_MOD) out[k as keyof SkillMod] += (d[k as keyof SkillMod] ?? 0) * n;
   }
   const g = glyphMod(s.works, own, COOLS(own));
   if (g) { out.damage += g.damage; out.cooldown += g.cooldown; }
@@ -821,10 +859,13 @@ export const COOLS = (own: AbilityId) => { const k = skillOf(own); return k ? !k
 /** The moves a glyph can be made for: all but the interrupt. */
 export const glyphable = (cls: ClassId) => CLASS_ABILITIES[cls].filter(id => !['pummel', 'scatter'].includes(TWIN[id] ?? id));
 /** Everything on you at once: talents, gear, and what your professions have made. */
-export const allFx = (s: Pick<State, 'talents' | 'cls' | 'gear' | 'works'>): Effects => addFx(talentFx(s.talents, s.cls ?? 'knight'), s.gear, worksFx(s.works));
+export const allFx = (s: Pick<State, 'talents' | 'cls' | 'gear' | 'works'> & { style?: Style }): Effects => addFx(talentFx(s.talents, s.cls ?? 'knight', s.style), s.gear, worksFx(s.works));
 const MODS = Object.fromEntries(Object.entries(CLASS_TALENTS).map(([c, t]) => [c, new Map(t.filter(x => x.mod).map(x => [x.id, x.mod!]))])) as Record<ClassId, Map<string, NonNullable<Talent['mod']>>>;
 /** What your talents add as a skill of yours lands (Talent.bonus). */
 export const talentBonuses = (s: State, skill: AbilityId) => CLASS_TALENTS[s.cls ?? 'knight'].filter(t => t.bonus?.skill === skill && (s.talents?.[t.id] ?? 0) > 0).map(t => t.bonus!);
+/** What your talents may ready (Talent.ready), each with its chance at the ranks you have. */
+export const readies = (s: State) => READIES[s.cls ?? 'knight'].filter(t => (s.talents?.[t.id] ?? 0) > 0).map(t => ({ ...t.ready!, chance: t.ready!.chance * s.talents[t.id]! }));
+const READIES = Object.fromEntries(Object.entries(CLASS_TALENTS).map(([c, t]) => [c, t.filter(x => x.ready)])) as Record<ClassId, Talent[]>;
 const f = (s: State, k: Effect) => s.fx[k] ?? 0;
 const clamp01 = (most: number, x: number) => Math.max(0, Math.min(most, x)); // (a chance: never below nothing)
 // The level's attributes, cached per level (mods() runs often).
@@ -837,22 +878,26 @@ const lv = (s: State, k: Effect) => { const key = `${s.cls ?? 'knight'}${s.level
 export const levelPower = (level: number, cls: ClassId = 'knight') => Math.pow(RUN.hp, (pace(level) - 1) / 6) / (1 + (CLASS_STAT_FX[cls][PRIMARY[cls]].damage ?? 0) * CLASS_BASE_STATS[cls][PRIMARY[cls]].per * (pace(level) - 1));
 
 /** Every effect, in one place. */
+/** Whether a free move (Effects.clear) can be this one: anything that costs, but an interrupt. */
+export const freed = (id: AbilityId) => ABILITIES[id].rage > 0 && !['pummel', 'scatter'].includes(TWIN[id] ?? id);
 export const mods = (s: State) => {
   const style: Style = s.style ?? 'shield', close = s.level >= IDENTITY.close.level ? s.cls ?? 'knight' : undefined, kit = s.kit?.styles?.[style], weapon = kit?.weapon ?? 'sword', wt = WEAPON_TYPES[weapon];
-  const speed = (1 + f(s, 'haste')), auto = AUTO[style];
+  const speed = (1 + f(s, 'haste')) * ((s.player?.flurry ?? 0) > 0 ? 1 + f(s, 'flurry') : 1), auto = AUTO[style];
   const maxHp = Math.round((PLAYER.hp + f(s, 'hp') + lv(s, 'hp')) * (1 + f(s, 'vigour')) * (close === 'druid' && style === 'shield' ? 1 + IDENTITY.close.hide : 1));
   return {
     style, weapon, off: kit?.off,
     /** Everything you deal is multiplied by `out` (gear and level, the weapon's damage against your level's);
      *  everything you take by `taken`. */
     out: (1 + f(s, 'might')) * (1 + f(s, 'damage') + lv(s, 'damage')) * levelPower(s.level, s.cls ?? 'knight') * weaponFactor(kit?.rating ?? OWN_RATING, s.level)
-      * ((s.player?.rage ?? 0) >= (RAGE.max + f(s, 'rageMax')) / 2 ? 1 + f(s, 'rageDamage') : 1) * STYLE_RISK[style].dealt,
-    taken: STYLE_RISK[style].taken * (close === 'knight' && s.player ? 1 - IDENTITY.close.grit - (IDENTITY.close.hurt - IDENTITY.close.grit) * (1 - clamp01(1, s.player.hp / s.player.maxHp)) : close === 'paladin' ? 1 - IDENTITY.close.faith : close === 'dreadknight' ? 1 - IDENTITY.close.pall : 1),
+      * ((s.player?.rage ?? 0) >= (RAGE.max + f(s, 'rageMax')) / 2 ? 1 + f(s, 'rageDamage') : 1) * STYLE_RISK[style].dealt
+      * ((s.player?.enraged ?? 0) > 0 ? 1 + f(s, 'enrage') : 1),
+    taken: (1 - Math.min(0.5, f(s, 'wards'))) * (s.player && s.player.hp < s.player.maxHp * LOW ? 1 - f(s, 'lowTaken') : 1) * STYLE_RISK[style].taken * (close === 'knight' && s.player ? 1 - IDENTITY.close.grit - (IDENTITY.close.hurt - IDENTITY.close.grit) * (1 - clamp01(1, s.player.hp / s.player.maxHp)) : close === 'paladin' ? 1 - IDENTITY.close.faith : close === 'dreadknight' ? 1 - IDENTITY.close.pall : 1),
     speed,
     /** Auto attack: seconds between main-hand (and off-hand) swings, their damage, reach, and the weapon's extras. */
     swingTime: ARPG.swing * auto.speed * wt.speed / speed, swingDamage: auto.damage * wt.speed,
     offTime: auto.off ? ARPG.swing * auto.speed * WEAPON_TYPES[kit?.off ?? 'sword'].speed / speed : 0, offDamage: (auto.off ?? 0) * WEAPON_TYPES[kit?.off ?? 'sword'].speed,
-    reach: SWING.reach + wt.reach + ARPG.reach, splash: Math.max(ARPG.splash, SWING.splash[style] + wt.splash), swingCrit: wt.crit, swingStagger: wt.stagger,
+    reach: SWING.reach + wt.reach + ARPG.reach, splash: Math.max(ARPG.splash, SWING.splash[style] + wt.splash) + f(s, 'catch'), swingCrit: wt.crit, swingStagger: wt.stagger,
+    again: { main: wt.again ?? 0, off: WEAPON_TYPES[kit?.off ?? 'sword'].again ?? 0 },
     /** An ability's damage unit: a normal swing, by style (two-handed abilities hit harder, dual wield's less). */
     unit: NORMAL_SWING * ABILITY_SCALE[style],
     /** A move's cooldown, s (0: none), and how many times it can be used before that matters (Skill.charges). */
@@ -865,7 +910,7 @@ export const mods = (s: State) => {
     /** What your talents do to a move (Talent.mod), added up. */
     skill: (id: AbilityId) => skillMod(s, ownMove(s.cls ?? 'knight', id)),
     regenRes: 1 + f(s, 'regenRes'),
-    cost: (id: AbilityId) => Math.max(0, ABILITIES[id].rage - (ABILITIES[id].rage > 0 ? f(s, 'rageCost') : 0)),
+    cost: (id: AbilityId) => ABILITIES[id].rage <= 0 ? 0 : s.player?.free && freed(id) ? 0 : Math.max(0, ABILITIES[id].rage - f(s, 'rageCost') - skillMod(s, ownMove(s.cls ?? 'knight', id)).cost),
     /** The share of an ability's damage its rank lets through (`id`: the Warrior's or Hunter's move it runs as). As WoW's,
      *  the rank carries the growth, not your level (Steve 2026-12-18: a rank you haven't trained should clearly fall
      *  behind): each rank hits as everything does halfway to the next (RANK.every ÷ 2 levels on), whatever your level,
@@ -880,11 +925,11 @@ export const mods = (s: State) => {
     rankN: (id: AbilityId) => rankHeld(s, id),
     /** What the ranks add besides damage (RANK.extra): Charge's stun and the rage it gives, Thunder Clap's slow,
      *  Concussive Shot's slow and the Focus it gives. */
-    chargeStun: CHARGE.stun + RANK.extra.stun * (rankHeld(s, 'charge') - 1),
-    chargeGain: -ABILITIES.charge.rage + RANK.extra.gain * (rankHeld(s, 'charge') - 1),
+    chargeStun: CHARGE.stun + RANK.extra.stun * (rankHeld(s, 'charge') - 1) + skillMod(s, ownMove(s.cls ?? 'knight', 'charge')).stun,
+    chargeGain: (-ABILITIES.charge.rage + RANK.extra.gain * (rankHeld(s, 'charge') - 1)) * (1 + skillMod(s, ownMove(s.cls ?? 'knight', 'charge')).gain),
     clapSlow: ABILITIES.thunderclap.slow + RANK.extra.slow * (rankHeld(s, 'thunderclap') - 1),
     concDaze: ABILITIES.concussive.daze + RANK.extra.daze * (rankHeld(s, 'concussive') - 1),
-    concGain: -ABILITIES.concussive.rage + RANK.extra.gain * (rankHeld(s, 'concussive') - 1),
+    concGain: (-ABILITIES.concussive.rage + RANK.extra.gain * (rankHeld(s, 'concussive') - 1)) * (1 + skillMod(s, ownMove(s.cls ?? 'knight', 'concussive')).gain),
     /** Whether a move is learned (the Mage's spells also answer for the Archer twins they work as: sim.ts runs them as those). */
     knows: (id: AbilityId) => ([...CLASS_ABILITIES[s.cls ?? 'knight'], ...PASSIVES[s.cls ?? 'knight']] as AbilityId[]).some(x => (x === id || TWIN[x] === id) && (ABILITIES[x].level > 1 && s.trained && TRAINED(s.cls ?? 'knight').includes(x) ? s.trained.includes(x) : s.level >= ABILITIES[x].level)), // (an ability past level 1 once it's trained: MONEY.train; passives too: TRAINED) // (at the class's own move's level: the Rogue's Eviscerate early, Garrote late)
     /** The Archer's Auto Shot (the Mage's Shoot): seconds between shots, each arrow's damage (before `out`; × the ranged
@@ -918,6 +963,9 @@ export const mods = (s: State) => {
     blockChance: style === 'shield' ? clamp01(DEFENCE.blockMax, (kit?.block ?? DEFENCE.block) + f(s, 'block')) : 0,
     blockReduce: DEFENCE.blockReduce,
     overpower: ABILITIES.overpower.damage * (1 + f(s, 'overpower')),
+    autos: 1 + f(s, 'autos'), flurry: f(s, 'flurry'), enrage: f(s, 'enrage'), wound: f(s, 'wound'), clear: f(s, 'clear'), extra: f(s, 'extra'), stunChance: f(s, 'stunChance'),
+    cheat: f(s, 'cheat'), healing: 1 + f(s, 'healing'), drink: f(s, 'drink'), killHeal: f(s, 'killHeal'), counter: f(s, 'counter'), avoidRage: f(s, 'avoidRage'), spikes: f(s, 'spikes'),
+    slowCrit: f(s, 'slowCrit'), stunCrit: f(s, 'stunCrit'), dotCrit: f(s, 'dotCrit'), perDot: f(s, 'perDot'), petHaste: 1 + f(s, 'petHaste'), petCrit: f(s, 'petCrit'), petHeal: f(s, 'petHeal'),
     /** Gear's armour (against an attacker's level). */
     armour: f(s, 'armour') * (1 + f(s, 'plating')),
     burn: f(s, 'burn'), drain: f(s, 'drain'), rally: f(s, 'rally'),
