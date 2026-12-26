@@ -66,6 +66,12 @@ export const iconFor = (id: AbilityId, weapon?: Weapon) => `<img class="paint" s
 /** A pet's or demon's portrait. */
 export const petIcon = (f: PetFamily) => `<img class="paint" src="${asset(`pets/${f}.webp`)}" alt="">`;
 
+/** One padding round the screen (px, Steve 2026-12-26): everything at its edge lines up to it by what's seen, rims included
+ *  (`--pad` in style.css, set from here in main.ts). `floor`: how high what stands over the XP bar starts (the bar's 10 px and a 7 px gap over
+ *  the padding; `--floor`). `rim`: the steel rim drawn outside a round button or key. */
+const PADDING = 12;
+export const EDGE = { pad: PADDING, floor: PADDING + 17, rim: 3 };
+
 /** The cluster sits in the bottom-right corner (300 × 280): Charge big in the corner (dragging it also walks); round
  *  its upper left a fan of 60 px circles (style.css; Steve, 2026-12-17: "let's try them as circles"), centred on 135°
  *  (straight up-left), so it widens evenly both ways as more are learned. The fan hugs Charge (Steve, 2026-12-18: they
@@ -110,7 +116,7 @@ export const ROGUE_POPUPS = ['riposte', 'eviscerate', 'kick'] as const;
 export const SLOTS = fan(ARC_IDS) as Record<ArcAbility, { x: number; y: number }>;
 /** The pop-ups sit between his frame and his target's (Steve 2026-12-25: lower), `lift` px off the frames' foot, `gap`
  *  apart, `rim` their gold ring; each frame reaches `frame` px in from its side of the screen. */
-export const PROCS = { gap: 10, min: 50, max: 70, rim: 4, lift: 4, frame: 134 };
+export const PROCS = { gap: 10, min: 50, max: 70, rim: 4, lift: 4, frame: EDGE.pad + 122 };
 /** How big they are on a screen this wide and how many go side by side there (any more go in a row above). */
 export const procRow = (width: number) => {
   const { gap, min, max, rim, frame } = PROCS, room = width - 2 * (frame + rim), fit = (px: number) => Math.floor((room + gap) / (px + gap));
@@ -129,12 +135,13 @@ export const TARGET_BTNS = { apart: 100, above: 40, size: 44 };
  *  round its upper right (the bag on top). A screen is a tablet's when its short side is at least `minSide` CSS px
  *  before its zoom (index.html; a phone's is under 450). Centres in px from the screen's bottom-left corner (above the safe area); `ring` is how far
  *  the buttons' centres sit from the joystick's; `travel` how far its knob goes. */
-export const PAD = { x: 84, y: 84, size: 124, knob: 52, travel: 34, ring: 102, minSide: 600 }; // (in the tablet's zoomed px: index.html)
+const inCorner = (size: number) => ({ x: EDGE.pad + EDGE.rim + size / 2, y: EDGE.floor + EDGE.rim + size / 2 });
+export const PAD = { ...inCorner(124), size: 124, knob: 52, travel: 34, ring: 102, minSide: 600 }; // (in the tablet's zoomed px: index.html)
 export const PAD_ARC = { bagbtn: 92, hearth: 46, autorun: 0 } as const;
 /** Where each of the arc's buttons sits (its centre). */
 /** The same joystick on a phone, if switched on in Settings (Steve's kids, 2026-12-19): smaller, its arc kept clear of
  *  his frame above it and the big button to the right. */
-export const PAD_PHONE = { x: 78, y: 78, size: 118, knob: 50, travel: 32, ring: 92, minSide: 0 };
+export const PAD_PHONE = { ...inCorner(118), size: 118, knob: 50, travel: 32, ring: 92, minSide: 0 };
 export type Pad = typeof PAD;
 export const padArc = (pad: Pad = PAD) => Object.fromEntries(Object.entries(PAD_ARC).map(([k, deg]) => [k, { x: Math.round(pad.x + Math.cos(deg * Math.PI / 180) * pad.ring), y: Math.round(pad.y + Math.sin(deg * Math.PI / 180) * pad.ring) }])) as Record<keyof typeof PAD_ARC, { x: number; y: number }>;
 /** How much a tablet's page is zoomed (index.html: the screen laid out ÷ this, so everything is bigger). */
@@ -144,8 +151,8 @@ export const isTablet = (w: number, h: number, zoom = uiZoom()) => Math.min(w, h
  *  bottom-left corner (px, above the safe area), `key` each key's side and `gap` between them; the Hearthstone and
  *  Auto-run sit in its top corners (either side of ↑), the bag over the Hearthstone. Phones' clear the style button and
  *  the cluster's fan to the right. */
-export const ARROW_KEYS = { x: 8, y: 10, key: 50, gap: 6 };
-export const ARROW_KEYS_TABLET = { x: 14, y: 14, key: 54, gap: 7 };
+export const ARROW_KEYS = { x: EDGE.pad + EDGE.rim, y: EDGE.floor + EDGE.rim, key: 50, gap: 6 };
+export const ARROW_KEYS_TABLET = { x: EDGE.pad + EDGE.rim, y: EDGE.floor + EDGE.rim, key: 54, gap: 7 };
 export type ArrowPad = typeof ARROW_KEYS;
 /** Each key's centre and the arc buttons' (px from the screen's bottom-left corner). */
 export const arrowSpots = (a: ArrowPad = ARROW_KEYS) => {

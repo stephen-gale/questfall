@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PROCS, procRow, ARC_IDS, ARCHER_ARC, ARCHER_POPUPS, CLUSTER, FAN, POPUPS, REACH, SLOTS, SLOT_SIZE, STRIKE, STYLE_BTN, fan, PAD, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './layout';
+import { PROCS, procRow, ARC_IDS, ARCHER_ARC, ARCHER_POPUPS, CLUSTER, FAN, POPUPS, REACH, SLOTS, SLOT_SIZE, STRIKE, STYLE_BTN, fan, PAD, PAD_PHONE, EDGE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './layout';
 import { ABILITY_IDS, ARCHER_IDS } from '../engine/tuning';
 
 describe('tablet joystick', () => {
@@ -10,7 +10,6 @@ describe('tablet joystick', () => {
       expect(Math.min(b.x, b.y)).toBeGreaterThan(r);
     }
     for (let i = 1; i < arc.length; i++) expect(Math.hypot(arc[i].x - arc[i - 1].x, arc[i].y - arc[i - 1].y)).toBeGreaterThanOrEqual(2 * r + 8);
-    expect(PAD.x - PAD.size / 2).toBeGreaterThan(20);
   });
   it('only on a tablet-sized screen', () => {
     expect(isTablet(393, 744)).toBe(false); expect(isTablet(744, 393)).toBe(false);
@@ -60,6 +59,16 @@ describe('button layout', () => {
       expect(Math.hypot(p.x - STRIKE.x, p.y - STRIKE.y)).toBeGreaterThanOrEqual(REACH(STRIKE.size) + REACH(p.r * 2));
       for (const q of all.slice(i + 1)) expect(Math.hypot(p.x - q.x, p.y - q.y)).toBeGreaterThanOrEqual(p.r + q.r + 8);
     });
+  });
+});
+
+describe('the padding round the screen', () => {
+  it('the joystick, the arrow keys and the full fan all start at it', () => {
+    for (const p of [PAD, PAD_PHONE]) { expect(p.x - p.size / 2 - EDGE.rim).toBe(EDGE.pad); expect(p.y - p.size / 2 - EDGE.rim).toBe(EDGE.floor); }
+    for (const a of [ARROW_KEYS, ARROW_KEYS_TABLET]) { expect(a.x - EDGE.rim).toBe(EDGE.pad); expect(a.y - EDGE.rim).toBe(EDGE.floor); }
+    const all = Object.values(SLOTS), rim = SLOT_SIZE / 2 + EDGE.rim; // (the cluster's box is 5 px outside the padding, 7 px under the floor: #buttons)
+    expect(CLUSTER.w - Math.max(...all.map(p => p.x)) - rim).toBe(5);
+    expect(Math.min(...all.map(p => p.y)) - rim).toBe(7);
   });
 });
 

@@ -57,7 +57,7 @@ import { matsLine, professionsScreen, readyCount } from './ui/professions';
 import { loadStore, takeIn } from './ui/materials';
 import { disenchant, type MatId, type Mats } from './engine/professions';
 import { gatherSpots } from './engine/gather';
-import { ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR, PROCS, procRow, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
+import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR, PROCS, procRow, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigsOf, hallOf, popsOf, slotSkillsOf } from './ui/classes';
 import { hintDue, keepHints, loadHints, type HintId } from './ui/hints';
 import { SLOTS_HELD, loadoutOf, setFor, suggested, withSkill, type Loadout } from './ui/loadout';
@@ -214,6 +214,7 @@ const CLOSE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 4.
  *  merchant sells (BAG.bags), as WoW's bag icons. The inventory button above the Hearthstone, Loot and the merchant's
  *  Buy row all show it (Steve, 2026-12-18). */
 // The target portrait's dragon frames (an elite's gold, a rare's silver), from public/ by their hashed addresses.
+for (const k of ['pad', 'floor'] as const) document.documentElement.style.setProperty(`--${k}`, `${EDGE[k]}px`); // (the padding round the screen)
 for (const k of ['elite', 'rare']) document.documentElement.style.setProperty(`--dragon-${k}`, `url(${new URL(asset(`frames/${k}.webp`), location.href).href})`); // (whole: a var() url is read against the stylesheet)
 const bagImg = (tier: number) => `<img src="${asset(`bags/bag${Math.max(0, Math.min(BAG.bags.length, tier))}.webp`)}" alt="" draggable="false">`;
 const HEARTH_ICON = `<img class="paint" src="${asset('items/hearthstone.webp')}" alt="" draggable="false">`;
@@ -1427,7 +1428,7 @@ async function start() {
     live = true; warmed = null; laid = false;
     statsBtn.classList.add('hidden');
     runLost = 0; roadReady();
-    state = setOut(); prev = state; knownBefore = null; view.reset(state); view.dress(shownWorn(profile), state.style); runTime = 0;
+    state = setOut(); prev = state; knownBefore = null; view.reset(state); view.dress(shownWorn(profile), state.style); showAttack(); runTime = 0;
     paused = true;
     await view.prepare(state); // (the town's scenery and folk, so nothing pops in)
     trackRunStart();
@@ -3117,7 +3118,7 @@ async function start() {
     }
     write(lvl, String(state.level)); refreshFace(); write($('pname'), nameOf(profile));
     bagBtn.classList.toggle('dot', bagNews(profile)); $('face').classList.toggle('dot', wornNews(profile)); showBag(); // (something new in the bag: a dot on the bag; something gone on by itself: a dot on the portrait, Steve 2026-12-21)
-    xpFill.style.width = `${state.xp / xpToNext(state.level) * 100}%`;
+    xpFill.style.width = `${state.xp / xpToNext(state.level) * 100}%`; xpFill.style.display = state.xp > 0 ? '' : 'none'; // (no lit tip on an empty bar)
     // The quest log, and what each giver has over their head.
     drawQuests(); drawRares();
     const marks: GiverMark[] = Array(GIVER_SPOTS).fill(null);

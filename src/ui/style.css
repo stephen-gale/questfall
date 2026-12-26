@@ -3,6 +3,9 @@
    text (Marcellus, standing in for WoW's Friz Quadrata), set in mixed case and one weight; Metamorphous (for Morpheus)
    on quest titles, the logo and the loading screen, Spectral for the figures; Alegreya Sans for the numbers that fly off hits. */
 :root {
+  /* One padding round the screen (Steve 2026-12-26: "a single padding value used around the screen and the elements align to it"): --pad is set from EDGE (src/ui/layout.ts),
+     and everything at the screen's edge is placed by it. What's seen lines up, not the box: an element with a rim drawn outside its box adds the rim's width. --floor is where what stands over the XP bar starts. */
+  --pad: 12px; --floor: 29px;
   --bg: #0b0a0d; --panel: linear-gradient(#1d1b20, #0e0d11); --panel-flat: #16151a;
   --bronze: #6e675a; --bronze-hi: #b9b09c; --edge: #3c3a40;
   --text: #f4f1ea; --muted: #b8b0a2; --dim: #7a746a; --gold: #e8c872; /* (a soft antique gold: WoW's lemon #e8c872 looked cheap, Steve) */
@@ -43,10 +46,10 @@ html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; c
 button { font-family: var(--body); }
 
 /* HUD: the level badge with health, rage and XP. Slim bars in dark frames with a bronze edge. */
-#hud { position: fixed; top: calc(env(safe-area-inset-top) + 10px); left: 66px; right: 128px; /* (pause on the left, the mini map on the right) */ pointer-events: none; display: grid; gap: 7px; }
+#hud { position: fixed; top: calc(env(safe-area-inset-top) + var(--pad)); left: 66px; right: 128px; /* (pause on the left, the mini map on the right) */ pointer-events: none; display: grid; gap: 7px; }
 /* The quest tracker, right side under the mini map: each zone's name over its quests' objectives ("Goblin ears: 3/6",
    green once done), no quest names. Slim: a long label is cut short, its count never. Plain text on a soft dark shade. */
-#quests { position: fixed; right: 6px; top: calc(env(safe-area-inset-top) + 134px); /* (below the clock) */ max-width: 168px; /* (as wide as its longest line, up to this) */ display: grid; z-index: 2; }
+#quests { position: fixed; right: var(--pad); top: calc(env(safe-area-inset-top) + var(--pad) + 129px); /* (below the clock) */ max-width: 168px; /* (as wide as its longest line, up to this) */ display: grid; z-index: 2; }
 #quests, #qlist, #quests .qzone, #quests .zq { grid-template-columns: minmax(0, 1fr); } /* (never wider than the list: a long zone name pushed every count off the screen, 2026-12-26) */
 /* Each zone's name hides its quests when tapped (and brings them back): a 44 px target drawn as one slim line. */
 #quests .qzone { display: grid; gap: 4px; }
@@ -113,7 +116,7 @@ button { font-family: var(--body); }
 body.menu #quests { display: none; }
 /* The rare elites alive in this zone, in a rare's silver, down the left edge under pause and mute: clear of the fight and
    of the quests, which start lower on the right. */
-#rares { position: fixed; left: 10px; top: calc(env(safe-area-inset-top) + 58px); max-width: min(196px, 50vw); min-width: 44px; min-height: 44px; display: grid; align-content: start; justify-items: start; gap: 3px; padding: 4px 16px 6px 8px; z-index: 2;
+#rares { position: fixed; left: var(--pad); top: calc(env(safe-area-inset-top) + var(--pad) + 56px); max-width: min(196px, 50vw); min-width: 44px; min-height: 44px; display: grid; align-content: start; justify-items: start; gap: 3px; padding: 4px 16px 6px 8px; z-index: 2;
   text-align: left; border: 0; border-radius: 4px; background: linear-gradient(90deg, #0009 60%, transparent); cursor: pointer; }
 #rares[hidden], body.menu #rares { display: none; }
 #rares b, #rares span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: var(--outline), 0 0 6px #000; }
@@ -122,7 +125,7 @@ body.menu #quests { display: none; }
 #rares span.new { animation: rarenew 2.4s ease-out; }
 @keyframes rarenew { 0%, 40% { color: #fff; text-shadow: var(--outline), 0 0 10px #bfe0ff, 0 0 4px #bfe0ff; } }
 /* The Hearthstone: a round button on the right, in reach of the thumb; glowing while it's cast. */
-#hearth { position: fixed; left: 14px; bottom: calc(env(safe-area-inset-bottom) + 22px); width: 54px; height: 54px; padding: 0; border-radius: 50%; z-index: 3;
+#hearth { position: fixed; left: calc(var(--pad) + 3px); bottom: calc(env(safe-area-inset-bottom) + var(--floor) + 3px); width: 54px; height: 54px; padding: 0; border-radius: 50%; z-index: 3;
   background: #0a1626; border: 0; box-shadow: 0 0 0 3px #8a8270, 0 4px 10px #000a; }
 #hearth img { width: 100%; height: 100%; display: block; border-radius: 50%; pointer-events: none; }
 #hearth.casting { box-shadow: 0 0 16px #5fb0ff, 0 0 30px #5fb0ff88; animation: hearthpulse 1s ease-in-out infinite alternate; }
@@ -131,7 +134,7 @@ body.menu #quests { display: none; }
 #hearth.hidden, body.menu #hearth { display: none; }
 /* The bag, above the Hearthstone (Steve, 2026-12-18): the bag you carry, painted, in the same steel rim; the free
    what's in it out of what it holds in its corner, 3/12 (red when it's full), a dot for something new in it. Opens the inventory. */
-#bagbtn { position: fixed; left: 14px; bottom: calc(env(safe-area-inset-bottom) + 88px); width: 54px; height: 54px; padding: 0; border-radius: 50%; z-index: 3;
+#bagbtn { position: fixed; left: calc(var(--pad) + 3px); bottom: calc(env(safe-area-inset-bottom) + var(--floor) + 69px); width: 54px; height: 54px; padding: 0; border-radius: 50%; z-index: 3;
   background: #140c06; border: 0; box-shadow: 0 0 0 3px #8a8270, 0 4px 10px #000a; }
 #bagbtn i { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; pointer-events: none; }
 #bagbtn img { width: 124%; height: 124%; margin: -10% -12%; display: block; pointer-events: none; } /* (the bag a little closer than in its painting) */
@@ -150,7 +153,7 @@ body.menu #quests { display: none; }
 .card.quest .wanted i { display: block; margin-top: 4px; font: italic 12px var(--body, sans-serif); color: #5a4020; }
 /* The loot feed (Steve 2026-12-18, from WoW's chat in a levelling clip): what you've just looted, above the bag,
    the newest at the bottom; each line fades on its own. Touches pass through. */
-#lootfeed { position: fixed; left: 12px; bottom: calc(env(safe-area-inset-bottom) + 154px); width: 190px; z-index: 2; pointer-events: none;
+#lootfeed { position: fixed; left: var(--pad); bottom: calc(env(safe-area-inset-bottom) + var(--floor) + 135px); width: 190px; z-index: 2; pointer-events: none;
   display: flex; flex-direction: column; gap: 2px; font: 600 12.5px/1.25 var(--body, sans-serif); text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 #lootfeed > div { color: #e8e0cc; animation: feedout 7s ease-in forwards; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #lootfeed .poor { color: #9d9d9d; } #lootfeed .green { color: #4ae04a; } #lootfeed .blue { color: #5aaeff; } #lootfeed .epic { color: #c070ff; }
@@ -176,7 +179,7 @@ body.menu #lootfeed, body.fallen #lootfeed { display: none; }
 /* Auto-run beside the Hearthstone, and Use (in Loot's place): painted from his own boots and gloves (gearIcons.ts),
    in an ability button's steel rim, in full colour (Steve: dimmed it looked disabled); Auto-run pulsing gently while he
    runs on by himself (tap again to stop). */
-#autorun { position: fixed; left: 78px; bottom: calc(env(safe-area-inset-bottom) + 24px); width: 52px; height: 52px; padding: 0; border-radius: 50%; z-index: 3; border: 0; background: #140c06;
+#autorun { position: fixed; left: calc(var(--pad) + 67px); bottom: calc(env(safe-area-inset-bottom) + var(--floor) + 4px); width: 52px; height: 52px; padding: 0; border-radius: 50%; z-index: 3; border: 0; background: #140c06;
   box-shadow: 0 0 0 3px #8a8270, 0 5px 12px #000d; }
 .gearcv { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); border-radius: 50%; display: block; pointer-events: none; box-shadow: none; }
 #autorun:active { transform: scale(0.94); }
@@ -250,15 +253,15 @@ body.menu #lootfeed, body.fallen #lootfeed { display: none; }
 body.menu #castbar { display: none; }
 /* The target frame, top middle between the buttons and the mini map: a round portrait (its level on the frame) and its
    name over its health. */
-#target { margin-left: auto; width: 112px; display: flex; flex-direction: column-reverse; justify-content: flex-end; align-items: flex-end; gap: 6px; }
+#target { margin-left: auto; width: 122px; display: flex; flex-direction: column-reverse; justify-content: flex-end; align-items: flex-end; }
 #target[hidden] { display: none; }
-#target .pf { position: relative; flex: none; width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #3a3630, #0e0c0a 75%); box-shadow: var(--frame); } /* (WoW's plain unit frame is steel; gold is only an elite's dragon, Steve 2026-12-19) */
+#target .pf { position: relative; flex: none; width: 52px; height: 52px; margin-right: 4px; z-index: 1; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #3a3630, #0e0c0a 75%); box-shadow: var(--frame); } /* (WoW's plain unit frame is steel; gold is only an elite's dragon, Steve 2026-12-19) */
 #target .pf canvas { width: 100%; height: 100%; border-radius: 50%; display: block; transform: scaleX(-1); } /* (facing him, mirrored) */
-#target .pf b { position: absolute; right: -6px; bottom: -6px; min-width: 26px; height: 26px; padding: 0 3px; border-radius: 13px; display: grid; place-items: center; font: 12px var(--title); background: radial-gradient(circle at 45% 35%, #2e2622, #0e0b0c); border: 1px solid #a8a090; box-shadow: none; text-shadow: var(--outline); }
+#target .pf b { position: absolute; right: -4px; bottom: -6px; min-width: 26px; height: 26px; padding: 0 3px; border-radius: 13px; display: grid; place-items: center; font: 12px var(--title); background: radial-gradient(circle at 45% 35%, #2e2622, #0e0b0c); border: 1px solid #a8a090; box-shadow: none; text-shadow: var(--outline); }
 /* An elite's (a boss's, his escort's): a gold dragon coiled round the ring, as WoW's; a rare elite's the same dragon in
    silver (painted by scripts/blender/dragon_frame.py; its picture 3.6 portrait radii wide, the ring's centre 1.4 in
    from its left and 2.2 down from its top). main.ts sets --dragon-elite and --dragon-rare. */
-#target.elite .pf { box-shadow: none; }
+#target.elite .pf { box-shadow: none; margin-right: 30px; } /* (the dragon's wing, not the ring, level with the plate's edge) */
 #target.elite .pf::before { content: ''; position: absolute; left: -20%; top: -60%; width: 180%; height: 180%; pointer-events: none;
   background: var(--dragon-elite) 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 2px 3px #000b); }
 #target.rare .pf::before { background-image: var(--dragon-rare); } #target.rare .pf b { border-color: #9aa0aa; } #target.elite:not(.rare) .pf b { border-color: #b08a30; }
@@ -267,7 +270,7 @@ body.menu #castbar { display: none; }
 #tgtquest[hidden] { display: none; }
 #tgtquest svg { width: 100%; height: 100%; display: block; overflow: visible; }
 #tgtquest path { fill: #ffd24a; } #tgtquest { filter: drop-shadow(0 1px 1px #000c) drop-shadow(0 0 3px #0009); }
-#target .info { width: 100%; display: grid; gap: 2px; text-align: right; }
+#target .info { text-align: right; }
 #target .info > span.long { font-size: 10px; letter-spacing: 0; }
 #target .bar { position: relative; height: 14px; border-radius: 2px; background: var(--trough); border: 0; box-shadow: var(--bezel); overflow: hidden; }
 #target .bar i { position: absolute; right: 0; top: 0; bottom: 0; background: var(--bar-hp); transition: width .15s ease-out; } /* (drains toward the portrait, mirrored) */
@@ -278,9 +281,10 @@ body.menu #castbar { display: none; }
 #fps { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 10px); font: 700 12px var(--body); color: #fff; background: #0008; padding: 2px 7px; border-radius: 9px; pointer-events: none; z-index: 4; }
 #fps[hidden] { display: none; }
 /* A new player's hint, over the frames (main.ts places it): the next thing to do, till it's done (`on`), or a word said once (`show`). */
-#hint { position: fixed; left: 50%; bottom: 36%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 40px); box-sizing: border-box; padding: 9px 16px;
-  text-align: center; text-wrap: balance; white-space: pre-line; font: 17px/1.3 var(--body); color: #f3e3bd; background: #120e0adc; border: 1px solid #a8803c; border-radius: 4px;
-  box-shadow: 0 2px 10px #000a; opacity: 0; pointer-events: none; z-index: 4; }
+#hint { position: fixed; left: var(--pad); right: var(--pad); bottom: 36%; box-sizing: border-box; padding: 11px 24px;
+  text-align: center; text-wrap: balance; font: 19px/1.3 var(--body); color: #fbeecb; text-shadow: 0 1px 2px #000, 0 0 8px #000; opacity: 0; pointer-events: none; z-index: 4;
+  background: linear-gradient(90deg, #e8c87200, #e8c872 35% 65%, #e8c87200) 50% 0 / 80% 1px no-repeat, linear-gradient(90deg, #e8c87200, #e8c872 35% 65%, #e8c87200) 50% 100% / 80% 1px no-repeat,
+    linear-gradient(90deg, #0000, #000000b8 25% 75%, #0000); } /* (lettering between two gold lines, no box: Steve 2026-12-26) */
 #hint.on { animation: hintin .4s ease-out forwards; }
 body.menu #hint { display: none; }
 @keyframes hintin { from { opacity: 0; } to { opacity: 1; } }
@@ -371,10 +375,11 @@ body.firstmove:not(.menu) #ghost { display: block; }
 /* Health and rage above the warrior's head (the view moves it each frame to just over him). */
 /* The frames under him, as WoW's: his on the left (portrait, then name, health, rage and the swing timer), his
    target's mirrored on the right (name and health, then its portrait). The view places them under his feet. */
-#frames { position: fixed; left: 22px; right: 22px; top: 0; display: flex; align-items: flex-start; gap: 10px; pointer-events: none; z-index: 2; will-change: transform; }
+#frames { position: fixed; left: var(--pad); right: var(--pad); top: 0; display: flex; align-items: flex-start; gap: 10px; pointer-events: none; z-index: 2; will-change: transform; }
 body.menu #frames { display: none; }
-#pframe { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 112px; }
-#vitals { width: 100%; display: grid; gap: 2px; }
+#pframe { display: flex; flex-direction: column; align-items: flex-start; width: 122px; }
+/* A dark plate behind each frame's name and bars, tucked under its portrait (Steve 2026-12-26: "add darker plate but not bigger bars"). */
+#vitals, #target .info { width: 100%; display: grid; gap: 2px; margin-top: -4px; padding: 10px 5px 5px; border-radius: 5px; background: linear-gradient(#0d0c10e0, #0d0c10b8); box-shadow: 0 2px 8px #0008, inset 0 0 0 1px #ffffff1c; }
 #vitals .nm, #target .info > span { font: 12px var(--title); color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: var(--outline), 0 0 6px #000; }
 #vitals .hp { height: 14px; }
 #vitals .hp span { font-size: 10px; }
@@ -388,17 +393,17 @@ body.menu #frames { display: none; }
   background: repeating-linear-gradient(to right, transparent 0 calc(var(--step, 33.34%) - 1.5px), #0008 calc(var(--step, 33.34%) - 1.5px) var(--step, 33.34%)); }
 /* Level and XP along the bottom: the level in a badge bottom left (clear of the buttons), XP a thin gold bar across the
    bottom edge. */
-#xpbar { position: fixed; left: 0; right: 0; bottom: 0; height: calc(env(safe-area-inset-bottom) + 13px); pointer-events: none; }
-/* (Held in from the edges and lifted off the bottom, clear of the phone's rounded corners, so the first bit of XP shows.) */
-#xpbar .xp { position: absolute; left: 28px; right: 28px; bottom: calc(env(safe-area-inset-bottom) + 5px); height: 8px; /* (thick enough to see filling) */ border-radius: 2px; background: #000d; border: 0; box-shadow: var(--bezel); overflow: hidden; }
-/* WoW's XP bar: purple, cut into twenty bubbles. */
+#xpbar { position: fixed; left: 0; right: 0; bottom: 0; height: calc(env(safe-area-inset-bottom) + var(--floor)); pointer-events: none; }
+#xpbar .xp { position: absolute; left: calc(var(--pad) + 1px); right: calc(var(--pad) + 1px); bottom: calc(env(safe-area-inset-bottom) + var(--pad) + 1px); height: 8px; /* (thick enough to see filling) */ border-radius: 2px; background: #000d; border: 0; box-shadow: var(--bezel); overflow: visible; }
+/* WoW's XP bar: purple, cut into twenty bubbles, its tip lit (Steve 2026-12-26). */
 #xpbar .xp::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 calc(5% - 1px), #000c calc(5% - 1px) 5%); }
-#xpbar .xp i { background: var(--bar-xp); }
+#xpbar .xp i { position: relative; min-width: 3px; border-radius: 2px; background: var(--bar-xp); }
+#xpbar .xp i::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 3px; border-radius: 1px; background: #fbeaff; box-shadow: 0 0 5px 1px #e9b8ff, 0 0 12px 3px #c070f0b0; }
 /* His portrait, bottom left above the XP bar: his head in a round steel frame, the level badge on its lower left. */
-#face { position: relative; flex: none; width: 52px; height: 52px; padding: 0; border-radius: 50%; pointer-events: auto;
+#face { position: relative; flex: none; width: 52px; height: 52px; margin-left: 4px; z-index: 1; /* (its rim level with the plate's edge) */ padding: 0; border-radius: 50%; pointer-events: auto;
   background: radial-gradient(circle at 50% 35%, #3a3028, #0e0b0c 75%); border: 0; box-shadow: var(--frame), 0 3px 8px #000c; }
 #face canvas { width: 100%; height: 100%; border-radius: 50%; display: block; }
-#face b { position: absolute; left: -6px; bottom: -6px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--title); color: var(--gold);
+#face b { position: absolute; left: -4px; bottom: -6px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--title); color: var(--gold);
   background: radial-gradient(circle at 45% 35%, #2e2622, #0e0b0c); border: 1px solid #a8a090; box-shadow: none; text-shadow: var(--outline); }
 #face:active { transform: scale(.96); }
 /* Auto attack on (as WoW's Attack button flashing): the weapon in a small disc on the portrait's lower right, pulsing. */
@@ -450,21 +455,22 @@ body.menu #face { display: none; }
 #learned .welcome .wtip p .gold { font: inherit; color: #ffd200; }
 #learned .welcome .ok { display: block; margin: 0 auto; }
 /* The mini map: top right, under the pause button; north up. */
-#minimap { position: fixed; top: calc(env(safe-area-inset-top) + 8px); right: 8px; width: 104px; height: 104px; border-radius: 50%; z-index: 3; cursor: pointer;
+#minimap { position: fixed; top: calc(env(safe-area-inset-top) + var(--pad) + 7px); right: calc(var(--pad) + 7px); width: 104px; height: 104px; border-radius: 50%; z-index: 3; cursor: pointer;
   box-shadow: 0 0 0 4px #4e4838, 0 0 0 6px #b8ab88, 0 0 0 7px #5e5644, 0 4px 12px #000c; }
 body.menu #minimap { display: none; }
 /* Lit gold and pulsing while a hint names the map (painted once, its opacity moved). */
-#mapglow { position: fixed; top: calc(env(safe-area-inset-top) + 8px); right: 8px; width: 104px; height: 104px; border-radius: 50%; z-index: 3; pointer-events: none; display: none;
+#mapglow { position: fixed; top: calc(env(safe-area-inset-top) + var(--pad) + 7px); right: calc(var(--pad) + 7px); width: 104px; height: 104px; border-radius: 50%; z-index: 3; pointer-events: none; display: none;
   background: radial-gradient(circle, transparent 40%, #ffd87066); box-shadow: 0 0 0 5px #ffc94a, 0 0 26px 8px #ffb020; animation: mappulse .8s ease-in-out infinite alternate; }
 @keyframes mappulse { from { opacity: .1; } to { opacity: 1; } }
 body.hintmap:not(.menu) #mapglow { display: block; }
 /* The time of day under the minimap, as WoW's (Steve 2026-12-20). */
-#clock { position: fixed; top: calc(env(safe-area-inset-top) + 114px); right: 8px; width: 104px; text-align: center; z-index: 3; pointer-events: none; font: 13px var(--body); color: #f4ead0; text-shadow: var(--outline); }
+#clock { position: fixed; top: calc(env(safe-area-inset-top) + var(--pad) + 104px); right: calc(var(--pad) + 32px); width: 54px; height: 20px; border-radius: 10px; text-align: center; z-index: 3; pointer-events: none; font: 12px/20px var(--body); color: #f4ead0; text-shadow: var(--outline);
+  background: linear-gradient(#2a2721, #100e0c); box-shadow: 0 0 0 1.5px #b8ab88, 0 0 0 2.5px #5e5644, 0 2px 5px #000a; } /* (set into the map's rim: Steve 2026-12-26) */
 body.menu #clock { display: none; }
 /* The place you're in, beside the minimap (WoW's subzone): a planned zone's pocket, the road out to a neighbour, the city.
    Along the top of the screen, running leftwards from the map's ring (right-aligned), between it and the pause and mute
    buttons; a long name wraps to a second line rather than reaching them. */
-#place { position: fixed; top: calc(env(safe-area-inset-top) + 8px); right: 124px; max-width: calc(100vw - 236px);
+#place { position: fixed; top: calc(env(safe-area-inset-top) + var(--pad)); right: calc(var(--pad) + 124px); max-width: calc(100vw - 2 * var(--pad) - 236px);
   text-align: right; z-index: 3; pointer-events: none; }
 #subzone { overflow-wrap: break-word;
   font: 13px/1.2 var(--title); color: #f4d68a; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
@@ -488,11 +494,11 @@ body.menu #place { display: none; }
   background: var(--btn); border: 1px solid #0000; border-radius: 5px; box-shadow: var(--btn-edge), 0 3px 8px #000a; }
 #worldmap .close { background: var(--btn-alt); }
 #worldmap .x { position: absolute; top: calc(env(safe-area-inset-top) + 6px); right: 8px; width: 44px; height: 44px; font-size: 30px; line-height: 1; color: #c9b48a; background: none; border: 0; }
-#pause, #statsbtn { position: fixed; top: calc(env(safe-area-inset-top) + 6px); right: 12px; width: 46px; height: 46px; border-radius: 4px;
+#pause, #statsbtn { position: fixed; top: calc(env(safe-area-inset-top) + var(--pad) + 4px); right: calc(var(--pad) + 4px); width: 46px; height: 46px; border-radius: 4px;
   border: 0; background: var(--panel); box-shadow: var(--frame), 0 2px 8px #000c; padding: 0; }
-#pause { display: flex; align-items: center; justify-content: center; gap: 6px; width: 44px; height: 44px; right: auto; left: 10px; } /* top left */
+#pause { display: flex; align-items: center; justify-content: center; gap: 6px; width: 44px; height: 44px; right: auto; left: calc(var(--pad) + 4px); z-index: 2; } /* top left */
 /* Mute in a run: beside pause, hidden with it. */
-#gmute { position: fixed; top: calc(env(safe-area-inset-top) + 6px); left: 60px; width: 44px; height: 44px; border-radius: 4px;
+#gmute { position: fixed; top: calc(env(safe-area-inset-top) + var(--pad) + 4px); left: calc(var(--pad) + 56px); z-index: 2; width: 44px; height: 44px; border-radius: 4px;
   border: 0; background: var(--panel); box-shadow: var(--frame), 0 2px 8px #000c; padding: 0;
   display: flex; align-items: center; justify-content: center; color: var(--text); }
 #gmute svg { width: 24px; height: 24px; fill: currentColor; }
@@ -554,7 +560,7 @@ body.menu #combat { display: none; }
 #procs .btn.down { transform: translateY(2px) scale(.96); }
 @keyframes procglow { 50% { transform: scale(1.08); box-shadow: 0 0 0 4px #fff0b8, 0 0 34px #ffd85aff; } }
 body.menu #procs { display: none; }
-#buttons { position: fixed; z-index: 2; right: 6px; bottom: calc(env(safe-area-inset-bottom) + 14px); width: 300px; height: 280px; pointer-events: none; }
+#buttons { position: fixed; z-index: 2; right: calc(var(--pad) - 5px); /* (the full fan's outermost rim is 5 px in from its box) */ bottom: calc(env(safe-area-inset-bottom) + var(--floor) - 7px); width: 300px; height: 280px; pointer-events: none; }
 /* Each button's left/bottom is its centre (src/ui/layout.ts). */
 #buttons .btn { position: absolute; transform: translate(-50%, 50%); }
 #buttons .btn.down { transform: translate(-50%, 50%) translateY(2px) scale(.96); }
@@ -933,7 +939,7 @@ body.ding::before { content: ''; position: fixed; inset: 0; pointer-events: none
 body:has(#overlay.on) :is(#pause, #gmute) { visibility: hidden; }
 /* Mute / unmute: a speaker button in the top-left corner of the home screen and the pause menu (Stats or Pause sit
    top right). */
-#overlay button.corner { position: fixed; top: calc(env(safe-area-inset-top) + 6px); left: 12px; min-width: 0; min-height: 0; width: 46px; height: 46px;
+#overlay button.corner { position: fixed; top: calc(env(safe-area-inset-top) + var(--pad) + 4px); left: calc(var(--pad) + 4px); min-width: 0; min-height: 0; width: 46px; height: 46px;
   padding: 0; display: grid; place-items: center; border-radius: 4px; color: var(--text); background: var(--panel); border: 0; box-shadow: var(--frame); }
 #overlay button.corner svg { width: 26px; height: 26px; fill: currentColor; }
 #overlay.enter > button.corner { animation: none; }
@@ -1434,9 +1440,10 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 #questcard .card.turnin .x { color: #fff3c8; text-shadow: var(--outline); top: -2px; }
 
 /* Last Stand: left-handed (Settings → Gameplay): the cluster bottom left (main.ts mirrors its buttons), the bag and Hearthstone bottom right. */
-body.lefty #buttons { right: auto; left: 6px; }
-body.lefty #hearth, body.lefty #bagbtn { left: auto; right: 14px; }
-body.lefty #autorun { left: auto; right: 78px; }
+body.lefty #buttons { right: auto; left: calc(var(--pad) - 5px); }
+body.lefty #hearth, body.lefty #bagbtn { left: auto; right: calc(var(--pad) + 3px); }
+body.lefty #bagbtn b { right: auto; left: -14px; } /* (its count kept off the padding) */
+body.lefty #autorun { left: auto; right: calc(var(--pad) + 67px); }
 body.bigonly #autorun { display: none !important; } /* (auto-run by double-tapping the big button only, Steve 2026-12-20) */
 
 /* Last Stand: Diablo-sized numbers (Steve: "bigger numbers" are the dopamine): hits bigger and bolder with a quick
