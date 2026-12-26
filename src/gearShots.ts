@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { dress, ours } from './ui/gearLook';
 import { figureOf, freeFigure, loadModels, loop, makeFigure, request } from './ui/models';
+import { moveOf } from './ui/moves';
 import type { RaceId } from './ui/races';
 import { propGroup } from './ui/world';
 import { epicItem, type ClassId, type GearSlot, type Item, type SetTier, type Style } from './engine/loot';
@@ -42,14 +43,14 @@ const lights = (scene: THREE.Scene, k = 1) => {
   const b = new THREE.DirectionalLight(0x8ab0ff, 2 * k); b.position.set(3, 2, -3); scene.add(b);
 };
 
-export interface Hero { cls: ClassId; race?: RaceId; worn: Spec; style?: Style; yaw?: number; clip?: string; w?: number; h?: number; bg?: string; face?: boolean }
+export interface Hero { cls: ClassId; race?: RaceId; worn: Spec; style?: Style; yaw?: number; clip?: string; time?: number; w?: number; h?: number; bg?: string; face?: boolean }
 async function hero(o: Hero): Promise<string> {
   await ready; await request([figureOf(o.cls, o.race)]);
   const w = o.w ?? 420, h = o.h ?? 560, scene = new THREE.Scene(); lights(scene);
   if (o.bg) scene.background = new THREE.Color(o.bg);
   const f = makeFigure(figureOf(o.cls, o.race)), worn = wornOf(o.cls, o.worn), put = () => dress(f, worn, o.style ?? 'shield', o.cls);
   put(); await settle(); put(); await settle();
-  loop(f, o.clip && f.actions[o.clip] ? o.clip : f.actions.Idle_Combat ? 'Idle_Combat' : 'Idle', 0); f.mixer.update(0.3);
+  loop(f, o.clip && moveOf(f, o.clip) ? o.clip : f.actions.Idle_Combat ? 'Idle_Combat' : 'Idle', 0); f.mixer.update(o.time ?? 0.3);
   f.root.rotation.y = o.yaw ?? 0.45; scene.add(f.root);
   const box = new THREE.Box3().setFromObject(f.root, true), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
   const cam = new THREE.PerspectiveCamera(26, w / h, 0.1, 50), d = Math.max(size.y, size.x * h / w) * 0.56 / Math.tan(THREE.MathUtils.degToRad(13));
