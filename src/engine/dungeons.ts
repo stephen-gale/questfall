@@ -120,21 +120,33 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
     },
   },
   razorfendowns: {
-    code: 'rfd', build: 'rock', solid: ['thorn_a', 'thorn_a', 'thorn_b'], bits: [['bones', 0.02], ['sprig', 0.03]],
-    plain: { set: [['vine', 6, 6, 2, 1, 'any'], ['fence', 6, 6, 5, 4]], by: [['fence', 0.14], ['sprig', 0.16], ['bones', 0.06]] },
+    code: 'rfd', build: 'rock', solid: ['rock_a', 'rock_a', 'rock_b', 'thorn_a', 'thorn_b'], bits: [['bones', 0.02], ['sprig', 0.03]],
+    plain: { set: [['vine', 6, 6, 2, 1, 'any'], ['boulders', 7, 6, 5, 4, 'any']], by: [['fence', 0.08], ['sprig', 0.14], ['boulders', 0.1], ['bones', 0.05]] },
     rooms: [
-      [['The Boneyard', "Glutton's Larder", 'The Bonewind Way', "Mordresh's Pit"], { set: [['ribs', 5, 5, 2, 1, 'any'], ['bones', 4, 4, 0, 3, 'any']], by: [['bones', 0.24]] }],
-      [['The Spiral of Thorns', 'Withered Thorns', "Amnennar's Approach"], { set: [['vine', 4, 5, 1, 2, 'any']], by: [['sprig', 0.28], ['fence', 0.1]] }],
+      [['The Boneyard', "Glutton's Larder", 'The Bonewind Way', "Mordresh's Pit"], { set: [['ribs', 6, 6, 2, 1, 'any'], ['bones', 5, 5, 0, 3, 'any']], by: [['bones', 0.18], ['boulders', 0.08]] }],
+      [['The Spiral of Thorns', 'Withered Thorns', "Amnennar's Approach"], { set: [['vine', 5, 6, 1, 2, 'any']], by: [['sprig', 0.24], ['boulders', 0.08], ['fence', 0.06]], solid: ['thorn_a', 'thorn_b', 'rock_a'] }],
     ],
+    own: {
+      "The Caller's Chamber": 'frost*2 corpses wisp*2 idol', 'Withered Thorns': 'bigvine*2 hut*2 wisp*2 heap larder', "Mordresh's Pit": 'heap*2 ribgate wisp*2', 'The Bonewind Way': 'ribgate*2 bigvine wisp boulders heap',
+      "Tuten'kash's Gong": 'web_bit*2 eggs*2 drum holding', "Plaguemaw's Hall": 'plague_bit corpses*2 caskets wisp larder', 'The Boneyard': 'heap*3 ribgate corpses wisp*2', 'The Hog Barrow': 'hut*3 spit holding*2 wicker*2 bigvine',
+      'The Spiral of Thorns': 'bigvine*3 wisp*2 idol caskets', 'The Webbed Barrow': 'web_bit*4 eggs*3 bigvine corpses', "Glutton's Larder": 'larder*3 spit*2 heap wicker', "Amnennar's Approach": 'frost*3 caskets*2 wisp*2 idol',
+    },
   },
+  // (Three caves in one: orange and gone bad, purple with crystal, then the green valley and its falls.)
   maraudon: {
-    code: 'mar', build: 'rock', solid: ['rock_c'], bits: [['fern', 0.035]],
-    plain: { set: [['pods', 5, 5, 2, 1, 'any']], by: [['fern', 0.2], ['pods', 0.08]] },
+    code: 'mar', build: 'rock', solid: ['rock_g', 'rock_g2', 'rock_c'], bits: [['fern', 0.03]],
+    plain: { set: [['ferns', 7, 6, 2, 1, 'any'], ['rocks', 7, 7, 5, 4, 'any']], by: [['fern', 0.16], ['rocks', 0.1], ['bush', 0.06]] },
     rooms: [
-      [['The Orange Crystal Way', "Khan Kolk's Rest"], { set: [['orange', 4, 4, 1, 1, 'any']], by: [['orange', 0.2]] }],
-      [['The Purple Way', "Vyletongue's Seat", "Lord Vyletongue's Court"], { set: [['purple', 4, 4, 1, 1, 'any']], by: [['purple', 0.2]] }],
-      [['Earthsong Falls', 'The Thorn Garden', "Celebras's Grove", "Zaetar's Bank", "Zaetar's Grave", "Rotgrip's Wallow"], { set: [['fern', 4, 3, 1, 1, 'any']], by: [['fern', 0.35]] }],
+      [['The Orange Crystal Way', "Khan Kolk's Rest", 'The Noxious Bough', "Noxxion's Hollow"], { set: [['orange', 6, 6, 1, 1, 'any'], ['pods', 6, 6, 4, 4, 'any']], by: [['orange', 0.12], ['pods', 0.1], ['caps', 0.06]], solid: ['rock_o', 'rock_o', 'rock_o2'] }],
+      [['The Purple Way', "Vyletongue's Seat", "Lord Vyletongue's Court"], { set: [['purple', 6, 6, 1, 1, 'any']], by: [['purple', 0.14], ['pods', 0.05]], solid: ['rock_v', 'rock_v', 'rock_v2'] }],
+      [['Earthsong Falls', 'The Thorn Garden', "Celebras's Grove", "Zaetar's Bank", "Zaetar's Grave", "Rotgrip's Wallow"], { set: [['fern', 5, 4, 1, 1, 'any'], ['ferns', 7, 7, 4, 3, 'any']], by: [['fern', 0.22], ['reeds', 0.1], ['bush', 0.08]] }],
     ],
+    own: {
+      'The Orange Crystal Way': 'ambercrystal*2 podtree*2 caps*2 slime', "Khan Kolk's Rest": 'khanstone*2 podtree caps vylestem bones', 'The Noxious Bough': 'vylestem*3 podtree*2 slime*2 caps*2', "Noxxion's Hollow": 'vylestem*3 slime*2 toxfall caps*2 podtree',
+      'The Purple Way': 'purplecrystal*3 khanstone rocks vylehealed', "Vyletongue's Seat": 'satyr_bit*3 purplecrystal*2 bones', "Lord Vyletongue's Court": 'satyr_bit*2 purplecrystal*2 vylestem*2 bones', 'The Poison Falls': 'toxfall*3 vylestem*2 slime rocks*2 arch',
+      'Earthsong Falls': 'waterfall*3 rocks*2 bush*2 ferns lily_bit~*3', 'The Thorn Garden': 'bush*3 ferns*2 vylehealed*2 rocks', "Landslide's Shelf": 'giantstone*3 rocks*3 arch ferns', "Celebras's Grove": 'bush*3 ferns*3 vylehealed*2 waterfall',
+      "Zaetar's Bank": 'reeds*3 waterfall lily_bit~*4 rocks*2 bush*2', "Rotgrip's Wallow": 'bones*2 reeds*3 lily_bit~*3 rocks*2', "Zaetar's Grave": 'waterfall*2 bush*3 ferns*3 arch rocks*2',
+    },
   },
   // ---- halls ----
   shadowfang: {
@@ -202,6 +214,11 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
       [['The Reading Cloister', "The Huntsman's Cloister"], { set: [['bench', 5, 5, 1, 2], ['tree', 7, 6, 3, 0]], by: [['bench', 0.16], ['candle', 0.08]], kin: 'yard', walls: 'd' }],
       [['The Kennel Yard', "Houndmaster's Rest"], { set: [['cage', 4, 4, 1, 1], ['hay', 4, 4, 3, 3, 'any']], by: [['cage', 0.18], ['hay', 0.12]], walls: 'd' }],
     ],
+    own: {
+      "The Huntsman's Cloister": 'bed*2 stbench*2 houndstat*2 apple', 'The Kennel Yard': 'dogs!*3 bowls*2 hay_bit!*2 houndstat', "Houndmaster's Rest": 'dogs!*2 bowls hearth! houndstat*2 hay_bit!', 'The Reading Cloister': 'bed*2 apple*2 stbench*3 kneel',
+      'The Gallery of Treasures': 'plunder*3 kneel*2 portrait!*2 glasswin!', 'The Athenaeum': 'tomes*2 globe desks armchairs ladder!*2 hearth! shelfdown', 'The Restricted Stacks': 'shelfdown*2 tomes*2 ladder!*2 lectern',
+      'The Scriptorium': 'desks*3 lectern globe glasswin!*2', "Doan's Study": 'armchairs globe ladder! lectern tomes hearth!',
+    },
   },
   scarletarmoury: {
     code: 'sma', build: 'halls', flags: true, pillars: 7, bits: [['crates', 0.012]],
@@ -211,6 +228,10 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
       [['The Barracks', "The Footman's Hall", "The Hounds' Hall"], { set: [['bunk', 2, 4, 0, 1], ['table', 6, 4, 1, 3]], by: [['rack', 0.12], ['crates', 0.12]] }],
       [['The Hall of Champions', "Herod's Ring"], { set: [['rack', 5, 5, 2, 2]], by: [['rack', 0.24]], second: 'strip', walls: 'abab' }],
     ],
+    own: {
+      'The Drill Passage': 'lances! banners! armoury!', 'The Training Ground': 'sparring*3 lances!*2 armoury! balls ballista', "The Footman's Hall": 'feast*2 hearth! casks! statue banners!', 'The Barracks': 'beds!*3 armoury! hearth! casks!',
+      "The Hounds' Hall": 'dogs!*3 grind casks!', 'The Hall of Champions': 'statue*4 banners!*3 armoury!*2 anvil bellows', "Herod's Ring": 'armoury!*2 banners!*2 lances!',
+    },
   },
   scarletcathedral: {
     code: 'smc', build: 'halls', flags: true, pillars: 6, bits: [],
@@ -221,6 +242,11 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
       [['The West Barracks', 'The East Barracks'], { set: [['bunk', 2, 4, 0, 1]], by: [['bunk', 0.12], ['candle', 0.06]] }],
       [["Fairbanks's Chamber", 'The Vestry'], { set: [['lectern', 5, 5, 2, 2]], by: [['urn', 0.18], ['candle', 0.12]] }],
     ],
+    own: {
+      'The Lower Cloister': 'arches*2 planter*2 stbench kneel', 'The Chapel Gardens': 'bed*4 roses*3 stbench*3 kneel planter*2', 'The West Barracks': 'beds!*3 feast arms!*2 wardrobe!', 'The East Barracks': 'beds!*3 arms! wardrobe! feast',
+      'The Fountain Court': 'bed*3 roses*2 planter*2 stbench*2', 'The West Walk': 'arches*2 saint planter stbench', 'The East Walk': 'arches*2 kneel planter stbench', 'The Crimson Cathedral': 'saint*2 candelabra*4 organ! font bell',
+      "Fairbanks's Chamber": 'altar_bit! kneel wardrobe!', 'The Vestry': 'wardrobe!*2 bell lectern_bit candelabra', 'The High Altar': 'saint*2 candelabra*2 kneel*2',
+    },
   },
   // (Roofed from the way in to the cloister; then the burial ground under the sky, a wide paved way down its middle to Honor's Tomb.)
   scarletgraveyard: {
@@ -230,14 +256,27 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
       [["The Pilgrims' Corridor", 'The Chamber of Atonement', 'The Cloister'], { by: [['urn', 0.12], ['tombs', 0.05]], indoors: true, kin: 'hall', walls: 'dde' }],
       [["The Honor's Tomb", "The Fallen Champion's Rest", "Ironspine's Row"], { set: [['tombs', 3, 3, 1, 1], ['yew', 7, 6, 4, 3, 'any']], by: [['urn', 0.14], ['yew', 0.08]] }],
     ],
+    own: {
+      "The Pilgrims' Corridor": 'candelabra*2 coals keys!', 'The Chamber of Atonement': 'wheel rackt*2 redcage*2 keys! coals*2 candelabra', 'The Cloister': 'bench*2 cross candelabra', 'The North Plots': 'dug*2 deadtree*3 angel cross*3 wall*2 bench',
+      'The South Plots': 'dug*2 deadtree*2 cross*3 vault wall*2 pyre', 'The Forlorn Graveyard': 'angel*2 deadtree*2 cross*2 wall', "Azshir's Grave": 'dug cross angel vault', "The Fallen Champion's Rest": 'angel*2 deadtree wall cross*2',
+      "Ironspine's Row": 'dug*2 cross*2 pyre deadtree vault', "The Honor's Tomb": 'angel*2 deadtree*2 cross*2',
+    },
   },
+  // (The titans' halls, green-floored, and the dig in the red earth through them.)
   uldaman: {
-    code: 'uld', build: 'halls', flags: true, pillars: 6, bits: [['rubble', 0.02]],
-    plain: { set: [['tent', 7, 6, 2, 1, 'any'], ['dig', 5, 5, 4, 3, 'any']], by: [['dig', 0.14], ['rubble', 0.08]], kin: 'dig', walls: 'dde' },
+    code: 'uld', build: 'rock', flags: true, pillars: 6, solid: ['rock_a', 'rock_a', 'rock_b'], bits: [['rubble', 0.02]],
+    plain: { set: [['dig', 6, 6, 4, 3, 'any'], ['boulders', 7, 7, 1, 5, 'any']], by: [['dig', 0.08], ['rubble', 0.1], ['boulders', 0.1]], kin: 'dig' },
     rooms: [
-      [["Baelog's Camp", 'The Hall of the Keepers', 'The South Vault', 'The North Vault', 'The Fallen Vault'], { set: [['dig', 5, 5, 2, 1, 'any'], ['rubble', 5, 5, 4, 3, 'any']], by: [['urn', 0.12], ['dig', 0.06], ['rubble', 0.08]], walls: 'aab' }],
-      [['The Map Room', "Ironaya's Chamber", "The Chamber of Khaz'mul", "The Discs' Vault", 'The Stone Cells'], { set: [['post', 6, 6, 1, 1]], by: [['urn', 0.16], ['post', 0.06]], second: 'edge', walls: 'ab' }],
+      [["Baelog's Camp", 'The Hall of the Keepers', 'The South Vault', 'The North Vault', 'The Fallen Vault'], { set: [['rubble', 6, 6, 4, 3, 'any']], by: [['urn', 0.1], ['dig', 0.05], ['rubble', 0.08]], walls: 'aab', indoors: true }],
+      [['The Map Room', "Ironaya's Chamber", "The Chamber of Khaz'mul", "The Discs' Vault", 'The Stone Cells'], { set: [['post', 7, 7, 1, 1]], by: [['urn', 0.12], ['post', 0.04]], second: 'edge', walls: 'ab', indoors: true }],
     ],
+    own: {
+      'The Hall of the Keepers': 'mural!*3 atlas*2 hall circles!', 'The North Vault': 'hall mural! roofs circles!', 'The South Vault': 'hall*2 circles! mural! idolbits', "Baelog's Camp": 'brew digtable mural! hall', 'The Map Room': 'staff roofs*3 mural! circles!',
+      'The Fallen Vault': 'hall*2 idolbits roofs circles!', "Revelosh's Hollow": 'boulders*2 tent_bit spoil digtable props', 'The Echomok Cavern': 'cart*2 winch digtable spoil props*2 tent_bit boulders*2', "Ironaya's Chamber": 'atlas*2 mural!*2 plate',
+      'Stonevault Warrens': 'boulders*3 scorpids tipped props spoil', 'The Scorpid Run': 'scorpids*3 boulders*3 tipped', 'The Obsidian Hollow': 'obsid*4 boulders*2 winch', 'The Stone Cells': 'cells!*4 atlas hall', "Annora's Room": 'digtable brew props boulders',
+      'The Shadowforge Way': 'cart*2 tipped dforge props*2 boulders', 'Shadowforge City Gate': 'dforge*2 dbar cart winch', "Galgann's Hearth": 'dbar dforge spoil boulders', "Grimlok's Hold": 'boulders*3 idolbits tipped brew',
+      "The Khaz'gor Walk": 'props*2 cart idolbits boulders*2 spoil', "The Chamber of Khaz'mul": 'plate atlas*2 mural!*2 console!', "The Discs' Vault": 'console!*2 circles!*2 atlas',
+    },
   },
   zulfarak: {
     code: 'zf', build: 'blocks', solid: ['block', 'block', 'block_b'], bare: true, bits: [['urns', 0.008]],
@@ -245,6 +284,11 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
     rooms: [
       [["The Chief's Ground", 'The Sacred Rise', "Ukorz's Court", "The Prisoners' Stair"], { set: [['col', 5, 5, 2, 2], ['urns', 6, 6, 4, 1, 'any']], by: [['urns', 0.14], ['skulls', 0.08]] }],
     ],
+    own: {
+      'The Sand Gate': 'snake*2 mask palms skullpile dune', 'The Scarab Ground': 'beetles*3 dune*2 downed coffer', "Theka's Court": 'snake*2 coffer altar_bit dune mask', "The Pool of Zum'rah": 'voodoo skullpile*2 coffer palms downed',
+      "Zum'rah's Graves": 'coffer*2 skullpile dune voodoo', "Antu'sul's Den": 'hut cookpot dune*2 palms cages', "Gahz'rilla's Pool": 'gong palms*3 fisher*2 awning', 'The Sacred Rise': 'altar_bit snake*2 mask*2 skullpile*2',
+      "The Prisoners' Stair": 'cages*2 skullpile*2 totem*2 downed', "The Chief's Ground": 'totem*2 hut*2 cookpot awning mask', "Ukorz's Court": 'totem*2 mask skullpile*2 altar_bit',
+    },
   },
   sunkentemple: {
     code: 'st', build: 'halls', flags: true, pillars: 6, bits: [['bones', 0.012], ['rubble', 0.015]],
@@ -255,6 +299,11 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
       [['The Pit of Worms', 'The Pit of Refuse', 'The Sludge Well'], { set: [['moss', 4, 4, 1, 1, 'any'], ['bones', 6, 6, 2, 3, 'any']], by: [['rubble', 0.14], ['bones', 0.1], ['moss', 0.1]] }],
       [['The Chamber of the Dreamers', 'The Lair of the Green', "The Shade's Chamber"], { set: [['idol', 6, 6, 2, 2]], by: [['moss', 0.14], ['stele', 0.1], ['urns', 0.08]] }],
     ],
+    own: {
+      'The Hall of Masks': 'mask!*4 eflame*2 urnrow tablet', 'The Hall of Serpents': 'snakepost*4 serpentstone*2 urnrow!', 'The North-West Tomb': 'urnrow!*2 tablet rubbleheap captive', 'The Butchery of Atal': 'captive*2 altarb hexfeast jail!',
+      'The Pit of Worms': 'worms*3 roots rubbleheap dragonbones', 'The Chamber of the Dreamers': 'moonwell dragonbones*2 bigfern*3 vinefall', 'The Lair of the Green': 'dragonbones*2 dragonegg*3 bigfern*2 roots font', "Zolo's Corner": 'hexbench hexfeast captive jail!',
+      "Jammal'an's Door": 'eflame*2 snakepost*2 altarb mask!*2', "The Shade's Chamber": 'dragonegg*2 font*2 serpentstone vinefall bigfern', 'The Pit of Refuse': 'worms*2 rubbleheap*2 roots jail!', 'The Sludge Well': 'sludge_bit*3 roots rubbleheap tablet',
+    },
   },
   blackrockdepths: {
     code: 'brd', build: 'halls', flags: true, pillars: 6, bits: [['ingots', 0.015]],
@@ -263,11 +312,17 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
       [['The Prison Gate', 'The Detention Block'], { set: [['cage', 4, 4, 1, 1]], by: [['cage', 0.24]] }],
       [['The Grim Guzzler'], { set: [['table', 3, 4, 1, 1]], by: [['keg', 0.34]] }],
       [['The Domicile'], { set: [['bed', 3, 4, 1, 1], ['table', 6, 4, 2, 3]], by: [['keg', 0.12], ['rack', 0.1]] }],
-      [["Fineous's Works", 'The Black Anvil', 'The Mould Foundry', 'The Lava Causeway', 'The Molten Bridge'], { set: [['anvil', 4, 4, 1, 1], ['ingots', 4, 4, 3, 3, 'any']], by: [['ingots', 0.18], ['rack', 0.12]], second: 'spots', walls: 'abb' }],
+      [["Fineous's Works", 'The Black Anvil', 'The Mold Foundry', 'The Lava Causeway', 'The Molten Bridge'], { set: [['anvil', 4, 4, 1, 1], ['ingots', 4, 4, 3, 3, 'any']], by: [['ingots', 0.18], ['rack', 0.12]], second: 'spots', walls: 'abb' }],
       [['The Vault'], { set: [['ingots', 2, 3, 0, 1, 'any']], by: [['ingots', 0.4]] }],
       [["The Summoners' Tomb", 'The Shrine of Thaurissan'], { set: [['sarc', 3, 4, 1, 1]], by: [['sarc', 0.12], ['lamps', 0.08]] }],
       [['The Lyceum', 'The Imperial Seat', 'The Ring of Law'], { set: [['pew', 4, 4, 1, 1]], by: [['lamps', 0.14], ['rack', 0.06]], walls: 'abcc' }],
     ],
+    own: {
+      'The Prison Gate': 'cells!*3 rackt barricade banners!', 'The Detention Block': 'cells!*3 rackt*2 banners!', 'The Ring of Law': 'stands*3 cells banners!*2', 'The Shrine of Thaurissan': 'statue*2 relief!*2 flamering*2',
+      'The Black Anvil': 'anvilset*2 bellows grind golemdown moulds', 'The Vault': 'vaultdoor!*2 safes!*3 minecart', 'The Dark Iron Highway': 'statue*2 barricade siege*2 minecart*2 relief!', 'The Domicile': 'beds*3 trophies hearth longfeast',
+      "Fineous's Works": 'golem golemdown anvilset pump moulds minecart', 'The Grim Guzzler': 'bar*2 stage longfeast*3 kegstack*2 brawl hearth', "The Summoners' Tomb": 'flamering*3 statue*2 relief!*2', 'The Mold Foundry': 'golem*2 moulds*2 pump bellows golemdown',
+      'The Lava Causeway': 'minecart moulds pump siege flamering', 'The Molten Bridge': 'golem*2 siege barricade flamering', 'The Lyceum': 'flamering*3 relief!*3 statue*2', 'The Imperial Seat': 'statue*4 banners!*3 relief!*2 flamering*2',
+    },
   },
   lowerblackrock: {
     code: 'lbrs', build: 'halls', flags: true, pillars: 6, bits: [['bones', 0.008]],
@@ -280,6 +335,12 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
       [["Halycon's Kennels", "Gizrul's Den", 'The Side Cell'], { set: [['cage', 4, 4, 1, 1], ['bones', 6, 6, 3, 3, 'any']], by: [['cage', 0.18], ['bones', 0.06]] }],
       [["War Master's Hall", "Overlord's Seat"], { set: [['rack', 4, 4, 1, 1]], by: [['rack', 0.2], ['tusks', 0.08]] }],
     ],
+    own: {
+      'The Hordemar Gate': 'tuskgate barricade spikes*2 warbanner*2 spit', "Tazz'Alor": 'bigmush*2 mush*3 totem*2 roots mask!', 'Skitterweb Ledge': 'webbed*3 eggs*3 silkpit mush roots', 'The Lower Stores': 'stores*3 ore anvil armoury!',
+      "Butcher's Row": 'larder*2 cook spit stores', "Hearthsinger's Court": 'hexpot totem*2 mask! tent_bit*2 cook', "War Master's Hall": 'armoury!*2 drums totem feast warbanner', "Mother Smolderweb's Nest": 'webbed*3 silkpit*2 eggs*3', 'The Side Cell': 'pens ogrebed',
+      'The Armory Way': 'armoury!*3 anvil stores barricade', "Halycon's Kennels": 'wolfden*2 pens larder', "Gizrul's Den": 'wolfden*2 pens hide', "Overlord's Seat": 'warbanner*2 feast drums ogrebed tuskgate', "Crystal Fang's Lair": 'crystals*3 webbed larder',
+      "Quartermaster's Hold": 'stores*2 armoury! feast anvil', 'The Lower Barracks': 'tent_bit*3 spit hide*2 feast', "Urok's Doom": 'ogrebed*2 spikes drums cook', 'The Ogre Pens': 'ogrebed*2 pens*2 spit larder',
+    },
   },
   upperblackrock: {
     code: 'ubrs', build: 'halls', pillars: 6, bits: [['bones', 0.008]],
@@ -291,6 +352,12 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
       [["The Beast's Lair", 'The Dragonspire Cells'], { set: [['cage', 4, 5, 1, 1], ['bones', 7, 7, 3, 3, 'any']], by: [['cage', 0.18], ['bones', 0.07]] }],
       [['The Hall of Blackhand', "General's Reach", 'The Hall of Binding'], { set: [['table', 4, 4, 1, 1]], by: [['tusks', 0.12], ['rack', 0.12]], walls: 'abc' }],
     ],
+    own: {
+      'The Hall of Binding': 'runering*3 chained*2 warbanner', "Emberseer's Altar": 'runering*2 chained*2 dragonstat*2', 'The Rookery': 'nest*4 clutch*3 brokeneggs*2 dragonskel', "Solakar's Watch": 'nest*2 clutch*2 brokeneggs chained',
+      "Goraluk's Forge": 'blackforge moulds anvil armoury!*2 stuckarms', 'The Blackrock Stadium': 'stands!*4 arenabones*3 pitgate!*2 stuckarms*2', "Rend's Balcony": 'warbanner*2 stands!*2 drums feast', 'The East Walk': 'armoury! barricade warbanner spikes_bit',
+      'The Furnace': 'blackforge*2 moulds*2 anvil stores', "The Beast's Lair": 'dragonskel arenabones chained*2 hide', 'The Hall of Blackhand': 'spit tent*3 cook feast wartable warbanner*2 hide', 'The Spire Stair': 'dragonstat*2 barricade warbanner',
+      "Drakkisath's Hall": 'dragonstat*4 nest*2 warbanner*2', 'The Dragonspire Cells': 'chained*2 dragonskel pitgate!*2 brokeneggs', "General's Reach": 'wartable tuskgate armoury! warbanner*2',
+    },
   },
   diremauleast: {
     code: 'dme', build: 'halls', flags: true, pillars: 6, bits: [['fern', 0.07], ['root', 0.02]],
@@ -299,6 +366,10 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
       [['The Conservatory', 'The Side Garden', "Alzzin's Glade"], { set: [['planter', 3, 4, 1, 1], ['sapling', 5, 5, 3, 3, 'any'], ['bloom', 7, 6, 2, 3, 'any']], by: [['planter', 0.14], ['fern', 0.24]] }],
       [['The Warpwood Quarter', 'The Overgrown Court', "Lethtendris's Web"], { set: [['bloom', 6, 6, 1, 2, 'any'], ['stump', 6, 6, 4, 4], ['fern', 3, 3, 0, 1, 'any']], by: [['root', 0.28], ['fern', 0.2]] }],
     ],
+    own: {
+      'The Warpwood Quarter': 'oak*2 rootarch*2 ruin downed trellis toad', "Pusillin's Run": 'imps*2 ruin fountain lamp deadtree', 'The Overgrown Court': 'rootarch*2 downed*2 oak fountain toad*2', "Alzzin's Glade": 'felpool*3 felthorn*3 deadtree*2',
+      "Hydrospawn's Hall": 'downed*2 fountain pots*2 rootarch', "Lethtendris's Web": 'webbed*3 silkeggs*3 ruin deadtree', 'The Conservatory': 'appletree*3 planter_bit*2 trellis*2 flowerbed*2 pots stbench', 'The Side Garden': 'appletree flowerbed*2 trellis pots stbench',
+    },
   },
   diremaulwest: {
     code: 'dmw', build: 'halls', flags: true, pillars: 5, bits: [['urn', 0.012]],
@@ -309,6 +380,11 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
       [["The Prison of Immol'thor", 'The Northern Pylon', 'The South Pylon', 'The Western Pylon'], { set: [['crystal', 5, 5, 2, 2, 'any']], by: [['crystal', 0.06], ['banner', 0.1], ['statue', 0.08]] }],
       [['The Hall of Whispers'], { set: [['statue', 4, 4, 1, 1]], by: [['urn', 0.18], ['banner', 0.06]] }],
     ],
+    own: {
+      'The Court of the Highborne': 'fountain leafy*2 autumn planter*2 lamp*2 topiary*2', 'The Hall of Whispers': 'beast*2 portal lamp arches*2', 'The North Gallery': 'shelfdown tomes globe armchairs lectern desks',
+      'The South Gallery': 'leafy*2 autumn*2 bluecaps*2 planter ruin deadtree', "The Athenaeum of Eldre'Thalas": 'tomes*2 desks*2 globe orrery armchairs shelfdown', "The Prison of Immol'thor": 'wardring*2 pylonm*2 beast*2 ruin',
+      'The Northern Pylon': 'bluecaps*2 beast lamp downed ruin', 'The South Pylon': 'bluecaps*2 deadtree arches downed', "Tendris's Bough": 'leafy*2 deadtree bluecaps*2 downed ruin', 'The Western Pylon': 'bluecaps*2 beast wardring arches',
+    },
   },
   diremaulnorth: {
     code: 'dmn', build: 'halls', flags: true, pillars: 6, bits: [['bones', 0.012], ['rubble', 0.015]],
@@ -318,6 +394,10 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
       [["The Hounds' Stair"], { set: [['bones', 3, 3, 1, 1, 'any'], ['stump', 6, 6, 4, 2]], by: [['bones', 0.24]] }],
       [["King Gordok's Seat", "Captain Kromcrush's Hall", 'The Halls of Gordok'], { set: [['clubs', 5, 5, 1, 1], ['furs', 5, 5, 3, 3, 'any'], ['stump', 7, 7, 5, 2]], by: [['clubs', 0.16], ['kegs', 0.08]] }],
     ],
+    own: {
+      'The Gordok Commons': 'bonfire hut*2 autumn spit cookpot ogrebed', "Guard Mol'dar's Post": 'clubrack trophy*2 bonfire statuebroke', "Stomper Kreeg's Rest": 'kegs_bit*3 feast ogrebed*2 hut', 'The Halls of Gordok': 'tuskgate drums hides*2 statuebroke downed feast',
+      'The Sealed Archive': 'downed*2 statuebroke ruin jail', "Captain Kromcrush's Hall": 'clubrack*2 trophy*2 drums feast', "The Hounds' Stair": 'hounds_bit*3 stonethrow autumn trophy', "King Gordok's Seat": 'trophy*2 bonfire*2 feast hides*2 stonethrow',
+    },
   },
   crypt: {
     code: 'sch', build: 'halls', flags: true, pillars: 6, bits: [['bones', 0.01]],
@@ -330,6 +410,12 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
       [['The Hatchery', 'The Dragon Pens'], { set: [['cage', 4, 4, 1, 1], ['bones', 5, 5, 3, 3, 'any']], by: [['cage', 0.16], ['bones', 0.14]] }],
       [['The Shadow Vault', 'The Entry Hall', 'The Chamber of Summoning'], { set: [['coffin', 3, 4, 1, 1]], by: [['coffin', 0.14], ['candle', 0.06]], second: 'strip' }],
     ],
+    own: {
+      'The Reliquary': 'tomes globe armchairs portrait!*2 shelfdown', 'The Entry Hall': 'statue*2 candelabra*2 portrait! coffins!', 'The Chamber of Summoning': 'ritual*2 candelabra*2 hands*2 bonewall!', 'The Great Ossuary': 'bonewall!*4 coffins!*2 hands*2 sarcoph',
+      'The Viewing Room': 'desks*3 lectern dissect portrait!', 'The Laboratory': 'alchemy*3 dissect*2 vats!*2', "Rattlegore's Hall": 'bonewall!*3 bodies hands*2 candelabra', 'The Hall of Secrets': 'desks tomes*2 shelfdown globe lectern hearth!',
+      'The Hall of the Damned': 'hooks*2 vats!*2 dissect*2 bodies', 'The Coven': 'vats! alchemy ritual web_bit*2 bodies', 'The Upper Study': 'armchairs*2 tomes globe hearth! shelfdown portrait!', "Gandling's Study": 'feast tomes lectern candelabra*2 portrait!*2',
+      "Ras's Chapel": 'altar! frost*2 statue*2 candelabra*2', 'The Hatchery': 'iceeggs*3 whelpcage*2 dragonskel', 'The Dragon Pens': 'whelpcage*3 dragonskel iceeggs hooks', 'The Shadow Vault': 'sarcoph*2 coffins!*2 statue*2 candelabra*2',
+    },
   },
   stratholmeliving: {
     code: 'stl', build: 'houses', flags: true, solid: ['block', 'block_b', 'block_c'], bits: [['rubble', 0.02]],
@@ -341,6 +427,11 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
       [['The Hall of the High Command'], { set: [['bunk', 2, 4, 0, 1]], by: [['crates', 0.12], ['candle', 0.06]], second: 'all', indoors: true }],
       [['The Crimson Throne Way', "Balnazzar's Chamber"], { set: [['col', 4, 4, 1, 1]], by: [['candle', 0.1]], second: 'carpet', indoors: true }],
     ],
+    own: {
+      "King's Square": 'lamppost*3 wagondown beams*2 housefront signpost', 'Market Row': 'awning*4 wagon trunks lamppost*2 dead', 'Festival Lane': 'awning*2 well_bit lamppost*2 wagondown signpost housefront', 'The Burnt Street': 'housefront*3 beams*3 pyre dead lamppost',
+      "Crusaders' Square": 'cannon*2 sandbags*2 pyre*2 wagon lamppost', 'The Scarlet Bastion Gate': 'cannon*2 sandbags*2 lamppost*2 wagon', 'The Hall of Lights': 'saint*4 candelabra*4 kneel*2 altar', 'The Hall of the High Command': 'wartable feast*2 beds!*3 arms!*2',
+      'The Crimson Throne Way': 'saint*2 candelabra*3 arms!', "Balnazzar's Chamber": 'felbrazier*2 candelabra*2 dead', "The Elders' Square Gate": 'beams wagondown sandbags lamppost trunks',
+    },
   },
   stratholmedead: {
     code: 'std', build: 'houses', flags: true, solid: ['block', 'block_b', 'block_c'], bits: [['rubble', 0.02], ['bones', 0.02]],
@@ -352,6 +443,11 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
       [["Elders' Square"], { set: [['grave', 3, 4, 1, 1], ['fence', 5, 4, 2, 3]], by: [['rubble', 0.12], ['bones', 0.1]] }],
       [["Rivendare's Hall"], { set: [['col', 4, 4, 1, 1]], by: [['spike', 0.1], ['bones', 0.1]], second: 'carpet', indoors: true }],
     ],
+    own: {
+      "Elders' Square": 'housefront*2 deadtree*2 dirt*2 lamppost*2 bodies', 'The Gauntlet': 'plaguecart*2 lamppost*2 ruin wagondown spire*2', "Nerub'enkan's Ziggurat": 'webs*4 eggs*3 spire deadtree',
+      "Baroness Anastari's Ziggurat": 'coffins*2 statue*2 deadtree lamppost dirt', 'Slaughter Row': 'hooks*2 choptable*2 bodies*2 plaguecart cauldrons', 'The Ruined Lane': 'housefront*3 wagondown signpost lamppost awning well',
+      "Maleki's Ziggurat": 'frost*3 spire*2 gargoyle', 'The Slaughter Gate': 'gargoyle*2 bodies*2 spire*2 cauldrons', 'Slaughter Square': 'hooks*2 choptable bodies*2 cauldrons*2 spire*2', "Rivendare's Hall": 'runeblade coffins!*2 swords*2 gargoyle*2 bodies',
+    },
   },
 };
 /** A dungeon's own scenery, if it has any. */
@@ -449,6 +545,8 @@ function stood(kind: string, x: number, z: number, rot: number): Prop[] {
   const r = DG_MODEL[kind].r; if (r >= 0.95) return placed(kind, x, z, rot);
   const d = r + 0.15; return [-1, 1].flatMap(q => placed(kind, x + Math.cos(rot) * d * q, z - Math.sin(rot) * d * q, rot));
 }
+/** What people do set out in rows: the rest of a bay's things are missing here, or another there. */
+const IN_ROWS = /pew|shelf|desk|bench|bed|cage|sarc|target|cell/;
 /** What stands in a cell of a bay. */
 function bayProps(z: Zone, dg: Cave, D: Dress, plan: Plan, room: Room, cx: number, cz: number, i: number): Prop[] {
   const u = mod(cx, BAY.size), v = mod(cz, BAY.size), mx = (cx - u + 2.5) * CELL, mz = (cz - v + 2.5) * CELL, out: Prop[] = [];
@@ -467,7 +565,9 @@ function bayProps(z: Zone, dg: Cave, D: Dress, plan: Plan, room: Room, cx: numbe
   const n = Math.floor(bayOf(cx, cz, 2) * all.length) % all.length, a = all[n], others = all.length > 1 ? all.filter(t => t !== a) : rest.filter(t => t !== a), b = others.length ? pick(bayOf(cx, cz, 4), others) : a, c = small.length ? pick(bayOf(cx, cz, 5), small) : '';
   const big = (t: string) => DG_MODEL[madeOf(D.code, t)].r, flip = bayOf(cx, cz, 6) < 0.5 ? -1 : 1, wide = big(a) > 1.95;
   for (const [what, x, z0, turn] of GROUPS[wide ? 3 : Math.floor(bayOf(cx, cz, 3) * GROUPS.length)]) {
-    const thing = wide ? (what === 'b' ? a : what === 'a' ? c : c) : what === 'a' ? a : what === 'b' ? b : c; if (!thing) continue;
+    const luck = bayOf(cx * 7 + Math.round(x), cz * 7 + Math.round(z0), 9), loose = !wide && !IN_ROWS.test(a);
+    if (loose && luck < 0.18) continue; // (never quite the same bay twice)
+    const thing = wide ? (what === 'b' ? a : what === 'a' ? c : c) : loose && luck > 0.72 && others.length ? pick((luck - 0.72) / 0.28, others) : what === 'a' ? a : what === 'b' ? b : c; if (!thing) continue;
     const px = mx + x * flip, pz = mz + z0, r = big(thing); if (Math.floor(px / CELL) !== cx || Math.floor(pz / CELL) !== cz) continue;
     if (r > 1.95 && (x || z0)) continue; // (too big for a place in a group)
     const near = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([p, q]) => !dg.open.has(`${Math.floor((px + p * (r + 0.6)) / CELL)},${Math.floor((pz + q * (r + 0.6)) / CELL)}`));
@@ -689,15 +789,18 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
  *  settlement would have its stall, tents and stores. Its flight master, his beast's roost and banner stay. */
 export function arrivalPieces(town: { x: number; z: number; wide: number; deep: number; pieces: Prop[] }, D: Dress, clear: (x: number, z: number, r: number) => boolean): Prop[] {
   const way = D.way ?? D.plain;
-  const own = floorThings(D, way, 1.95), all = own.length > 1 ? own : [...new Set([way, ...D.rooms.map(q => q[1])].flatMap(q => floorThings(D, q, 2.35)))], small = [...floorThings(D, way, 1.15), ...D.bits.map(q => q[0]).filter(t => (DG_MODEL[madeOf(D.code, t)]?.r ?? 9) <= 1.15)], out = town.pieces.filter(p => /^lm_(roost|flag)_/.test(p.kind));
+  // (What its first few rooms have of their own comes first, so no two dungeons begin alike and no camp is one thing over and over.)
+  const first = [...new Set(Object.values(D.own ?? {}).slice(0, 3).join(' ').split(' ').filter(q => q && !q.includes('!')).map(q => q.replace(/[~*].*/, '')))].filter(t => (DG_MODEL[madeOf(D.code, t)]?.r ?? 9) <= 1.95);
+  const own = [...first, ...floorThings(D, way, 1.95)], all = own.length > 1 ? own : [...new Set([way, ...D.rooms.map(q => q[1])].flatMap(q => floorThings(D, q, 2.35)))], small = [...floorThings(D, way, 1.15), ...D.bits.map(q => q[0]).filter(t => (DG_MODEL[madeOf(D.code, t)]?.r ?? 9) <= 1.15)], out = town.pieces.filter(p => /^lm_(roost|flag)_/.test(p.kind));
   const put = (thing: string, x: number, z: number, rot: number) => { const kind = madeOf(D.code, thing), r = DG_MODEL[kind]?.r; if (r !== undefined && clear(x, z, r)) out.push(...(thing === 'col' ? placed(kind, x, z, 0) : stood(kind, x, z, rot))); };
   for (const p of town.pieces) if (p.kind.startsWith('t_flag_')) put('torch', p.x, p.z, 0);
   const size = BAY.size * CELL, x0 = town.x - town.wide / 2, z0 = town.z - town.deep / 2;
   for (let i = 0; i <= town.wide / size; i++) for (let j = 0; j <= town.deep / size; j++) {
     if (i && j && i < town.wide / size && j < town.deep / size) put('col', x0 + i * size, z0 + j * size, 0);
     if (i === town.wide / size || j === town.deep / size || !all.length) continue;
-    const n = i + j * 3, a = all[n % all.length], b = all[(n + 1) % all.length], c = small.length ? small[n % small.length] : '', turn = D.build === 'halls' ? 0 : n * 1.3; // (nothing square in a cave)
-    for (const [what, x, z, face] of GROUPS[n % GROUPS.length]) { const t = what === 'a' ? a : what === 'b' ? b : c; if (t) put(t, x0 + (i + 0.5) * size + x * Math.cos(turn) + z * Math.sin(turn), z0 + (j + 0.5) * size - x * Math.sin(turn) + z * Math.cos(turn), face * Math.PI / 180 + turn); }
+    const n = i + j * 3, turn = D.build === 'halls' ? 0 : n * 1.3; // (nothing square in a cave)
+    let k = -1;
+    for (const [what, x, z, face] of GROUPS[n % GROUPS.length]) { k++; const t = what === 'c' ? (small.length ? small[(n + k) % small.length] : '') : all[(n * 2 + k) % all.length]; if (t) put(t, x0 + (i + 0.5) * size + x * Math.cos(turn) + z * Math.sin(turn), z0 + (j + 0.5) * size - x * Math.sin(turn) + z * Math.cos(turn), face * Math.PI / 180 + turn); }
   }
   return out;
 }

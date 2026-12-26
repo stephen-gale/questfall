@@ -1051,7 +1051,9 @@ any change to bigcat.py. Reference census and brief: models branch mobs/lion. Ex
   masked; summoner; liches). Brief: `mobs/necromancer/reference-brief.md` on the models branch. Extras on mobs.csv:
   acolyte (hooded, masked), dark summoner (spiked pauldrons, skull staff, summons).
 
-## Felhounds (2026-12-15)
+## Felhounds (2026-12-15; made again 2026-12-26 by `felhound` in `oldhounds.py`: Steve, "needs work")
+- As WoW's felhunter, one model for every one of them: hunched, eyeless, a bone mask, tusk-like horns out of the shoulders, a mane of gold-banded
+  quills, scaled red hide, one white claw a foot, two feelers ending in red blades. What follows is the first one's story.
 - `scripts/blender/felhound.py <Wolf.gltf> <out>`: the worg's method (worg.py) on Quaternius's wolf rig, all 12 clips kept:
   a metaball body (deep and heavy, so the long wolf legs read short), a separate plates mesh down the spine (bone heat
   like the body), jaw and mouth rigid on Head; built parts (Part: spike, path for the tentacles, ball): horns sweeping
