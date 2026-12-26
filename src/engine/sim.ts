@@ -516,7 +516,7 @@ export function boardAt(s: State): Vec | null {
 /** A new character's next moves waiting at the trainer (to level 6): worth the visit (Steve 2026-12-23). */
 export const newMove = (s: Pick<State, 'cls' | 'level' | 'trained'>) => s.level <= 6 && !!s.trained && CLASS_ABILITIES[s.cls ?? 'knight'].some(id => ABILITIES[id].level > 1 && ABILITIES[id].level <= s.level && !s.trained!.includes(id));
 /** The zone's quests that are done, handed in at its board (Steve 2026-12-26: "Allow players to turn in 1 quest at a time"; "Quests only give
- *  xp but after 3 it also drops an item"): their XP, and with the last of the three ONE item falling out of the board onto the ground
+ *  xp but after 3 it also drops an item"; then "Also give coins for quests"): their XP and coin, and with the last of the three ONE item falling out of the board onto the ground
  *  beside it, a green or (rarer) a blue, its light the colour of it; no rewards to pick. Then the next three. */
 function handInBounties(s: State, ev: GameEvent[], bagFull = false) {
   const at = boardAt(s);
@@ -815,7 +815,7 @@ function useNode(s: State, n: QuestNode, ev: GameEvent[]) {
 function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false) {
   const g = s.givers[k], q = questDef(s, g.quest), xp = giverXp(s, g), bonus = g.where === s.questZone;
   s.quests++;
-  ev.push({ type: 'questDone', id: q.id, xp, coin: s.bounty ? 0 : MONEY.quest(questLevelOf(s)), giver: k, where: g.where });
+  ev.push({ type: 'questDone', id: q.id, xp, coin: MONEY.quest(questLevelOf(s)), giver: k, where: g.where });
   const mats = questMats(s, g); if (mats) ev.push({ type: 'mats', got: mats, from: 'quest', pos: { ...s.player.pos } });
   // (Counted to the zone it was from: questsIn.)
   const done = s.recent.done ??= {};

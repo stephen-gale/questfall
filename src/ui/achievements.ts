@@ -282,7 +282,7 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   counts('loot', 'blues', [[1, 'Something Blue'], [10, 'Rare Finds'], [50, 'Collector'], [250, 'Out of the Blue', 25]], n => n === 1 ? 'Pick up a rare (blue) item' : `Pick up ${n} rare (blue) items`, p => p.stats.blues);
   counts('loot', 'epics', [[1, 'Epic'], [10, 'Purple Patch'], [100, 'Purple Reign', 25]], n => n === 1 ? 'Pick up an epic item' : `Pick up ${n} epic items`, p => p.stats.epics ?? 0);
   counts('loot', 'chests', [[1, 'What\u2019s in the Box?'], [25, 'Lid Lifter'], [100, 'X Marks the Spot', 25]], n => n === 1 ? 'Open a treasure chest' : `Open ${n} treasure chests`, p => p.stats.chests ?? 0);
-  for (const [g, name, points] of [[1, 'Pocket Money', 10], [25, 'Deep Pockets', 10], [250, 'Gold Fever', 25]] as const) add('loot', `gold${g}`, name, `Earn ${g} gold from fallen enemies`, g, p => Math.floor((p.stats.coin ?? 0) / GOLD), points);
+  for (const [g, name, points] of [[1, 'Pocket Money', 10], [25, 'Deep Pockets', 10], [250, 'Gold Fever', 25]] as const) add('loot', `gold${g}`, name, `Earn ${g} gold from quests and fallen enemies`, g, p => Math.floor((p.stats.coin ?? 0) / GOLD), points);
   // Each bag bought from a merchant (Steve, 2026-12-18), one after another as BAG sells them.
   BAG.bags.forEach((b, i) => add('loot', `bag${i + 1}`, b.name, `Buy a ${b.name} from a merchant`, 1, p => (p.bags ?? 0) > i ? 1 : 0));
   const wears = (p: Progress, sl: GearSlot, ...of: Item['rarity'][]) => !!p.worn[sl] && of.includes(p.worn[sl]!.rarity);

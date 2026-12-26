@@ -1,6 +1,6 @@
 // Quests, levelling and the board (every zone's own quests: maps.test.ts).
 import { describe, expect, it } from 'vitest';
-import { tidyBounties, hearthSpot, hereKind, homeOf, trainerOf, fixCounts, boardAt, boardCalls, zoneLock, carryOver, bountyZones, tracked, questWay, exploredIn, zoneQuests, objective, objectives, questDef, step } from './sim';
+import { questLevelOf, tidyBounties, hearthSpot, hereKind, homeOf, trainerOf, fixCounts, boardAt, boardCalls, zoneLock, carryOver, bountyZones, tracked, questWay, exploredIn, zoneQuests, objective, objectives, questDef, step } from './sim';
 import { type QuestId, MOB, QUESTS, RUN, con, dealtBy, mobScale, takenFrom, xpFor, XP, mods, weaponFactor, xpToNext, killPay } from './talents';
 import { EPIC, EPIC_SETS, epicItem, epicsLeft, isSetPiece, setTier, OWN_RATING, kitOf, ratingFor, usable, type Item } from './loot';
 import { doorOf } from './town';
@@ -9,7 +9,7 @@ import { questsFor } from './maps/pact';
 import { CELL, ZONES, standable, zone, zoneSeed, type ZoneKind } from './world';
 import { landingPlace, placeAt, placesOf } from './explore';
 import { rareNamed, rareType } from './rares';
-import { ARPG, BOUNTY, LEVELLING, pace, HEARTH, QUEST, ENEMIES } from './tuning';
+import { MONEY, ARPG, BOUNTY, LEVELLING, pace, HEARTH, QUEST, ENEMIES } from './tuning';
 import type { Enemy, State } from './types';
 import { byBoard, finish, newGame, O, arena, run, secs, kill, killLoot, sure, take, there, home, flyTo, idle } from './testkit';
 
@@ -301,9 +301,9 @@ describe("a zone's quests (Steve 2026-12-25: a board in each settlement, three q
     // The active one is the nearest, till you pick another; one done, the next.
     s = run(s, 1).s; const first = tracked(s)!, other = (first + 1) % 3; s = run(s, 1, { track: other }).s; expect(tracked(s)).toBe(other); s = run(s, 20).s; expect(tracked(s)).toBe(other);
     s.givers[other].status = 'done'; s.givers[other].have = s.givers[other].need!; s = run(s, 1).s; expect(s.givers[tracked(s)!].status).toBe('taken');
-    // One handed in by itself: XP, no coin and no item, and the arrow still on the others; kept so when saved.
+    // One handed in by itself: XP and coin, no item, and the arrow still on the others; kept so when saved.
     { const one = run(s, 1, { board: 'westfall' }), types = one.events.map(e => e.type); expect(types.filter(t => t === 'questDone')).toHaveLength(1); expect(types).not.toContain('bountiesDone'); expect(types).not.toContain('drop');
-      expect(one.events.find(e => e.type === 'questDone')).toMatchObject({ id: s.givers[other].quest, coin: 0 }); expect(one.s.xpRun).toBeGreaterThan(s.xpRun);
+      expect(one.events.find(e => e.type === 'questDone')).toMatchObject({ id: s.givers[other].quest, coin: MONEY.quest(questLevelOf(s)) }); expect(one.s.xpRun).toBeGreaterThan(s.xpRun);
       expect(one.s.givers.map(g => g.status === 'turned')).toEqual([0, 1, 2].map(k => k === other)); expect(one.s.givers[tracked(one.s)!].status).toBe('taken'); expect(boardCalls(one.s)).toBe(false);
       const kept = structuredClone(one.s); tidyBounties(kept); expect(kept.givers).toHaveLength(3);
       for (const g of kept.givers) if (g.status === 'taken') { g.status = 'done'; g.have = g.need!; }

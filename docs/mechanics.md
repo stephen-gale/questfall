@@ -169,7 +169,7 @@ but show the zone's level and are hit as often as the rest. A difficulty setting
 **The quest board** (Steve 2026-12-25: "Each zones settlement will have a bounty board, giving players 3 quests for that zone"; `boardSpot` in `town.ts`, `stockBoard`): one in every
 settlement your side has quests in, by the middle of its green (Steve 2026-12-26); none in the cities. It holds **three** quests, all of that zone, all to fight for, never two on the same mobs nor on those of the set before while
 there are others, any of the zone's as likely as another but a boss (`RAMP.boss`, 5 times, never two sets running) and a slay quest against the other side's posts (`RAMP.assault`, 3 times). Taken together, handed in at the same board
-**as they're done, one at a time if you like** (Steve 2026-12-26: "Allow players to turn in 1 quest at a time"): each gives **XP only**, no coin (its own, and a third of what the set used to pay at the end), and **with the third an item** drops
+**as they're done, one at a time if you like** (Steve 2026-12-26: "Allow players to turn in 1 quest at a time"): each gives **XP** (its own, and a third of what the set used to pay at the end) **and coin** (`MONEY.quest`; Steve 2026-12-26: "Also give coins for quests"), and **with the third an item** drops
 out of the board; then the next three are up. Hand in takes every one that's done; the card says how many of the three are in. Quests half done stay in the log while you're elsewhere, **nine at most, so three zones' sets** (`QUEST.log`; Steve 2026-12-26), those of the zone you're in at the top, and the board there waits for them. A character from before the boards keeps what it had earned: what was done is paid
 out as they next enter the world (`settle`), the rest is dropped.
 
@@ -3550,7 +3550,7 @@ A title does nothing but look good. Each is worn by the character who earned it.
 | Spellbreaker *name* | Interrupt 100 spells |
 | *name* the Furious | Fill the fury ring 250 times |
 | *name* the Hoarder | Pick up 2,500 items |
-| *name* the Wealthy | Earn 250 gold from fallen enemies |
+| *name* the Wealthy | Earn 250 gold from quests and fallen enemies |
 | *name* the Magnificent | Find every piece of every one of your class’s sets |
 | Zookeeper *name* | Find 30 companions |
 | Stable Master *name* | Own 25 mounts |

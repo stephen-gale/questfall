@@ -1461,7 +1461,7 @@ async function start() {
         <button class="dashface" aria-label="View ${esc(nameOf(p))}"><canvas></canvas><em>${p.level}</em></button>
         <div class="dashwho">${gameIcon(`cls_${p.cls}`, 'clsicon')}<b>${esc(nameOf(p))}</b></div>
         <button class="dashedit" aria-label="Edit ${esc(nameOf(p))}">${gameIcon('edit')}</button>
-        <div class="dashfigs">${fig('Achievements', of(l.achievements))}${fig('Currency', money(purse(p.gold ?? 0)))}${fig('Played', hhmm(l.played))}</div></div>`;
+        <div class="dashfigs">${fig('Achievements', of(l.achievements))}${fig('Coins', money(purse(p.gold ?? 0)))}${fig('Played', hhmm(l.played))}</div></div>`;
     };
     show(`<div class="dash">
       <button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button>
@@ -2024,7 +2024,7 @@ async function start() {
     paused = true;
     const here = hereKind(state), ready = bountiesReady(state), its = state.givers.filter(g => g.where === here && g.status !== 'turned'), offers = its.some(g => g.status === 'offer');
     const all = state.givers.filter(g => g.where === here).length;
-    const row = (g: Giver) => { const q = questDef(state, g.quest); return `<div class="bounty"><h3>${esc(q.name)}</h3><p class="held${g.status === 'done' ? '' : ' open'}">${g.status === 'done' ? `Complete · ${giverXp(state, g).toLocaleString('en-GB')} XP` : g.status === 'offer' ? askLine(q, g) : goalLine(q, g.have, g)}</p>${paysMats(g)}</div>`; };
+    const row = (g: Giver) => { const q = questDef(state, g.quest); return `<div class="bounty"><h3>${esc(q.name)}</h3><p class="held${g.status === 'done' ? '' : ' open'}">${g.status === 'done' ? `Complete · ${giverXp(state, g).toLocaleString('en-GB')} XP · ${money(MONEY.quest(questLevelIn(state, here)))}` : g.status === 'offer' ? askLine(q, g) : goalLine(q, g.have, g)}</p>${paysMats(g)}</div>`; };
     questCard.innerHTML = `<div class="card quest board"><button class="x" aria-label="Close">×</button><h2>${esc(BIOME_LABEL[here])}</h2>${levelLine(here)}${repLine(here)}`
       + (its.length ? its.map(row).join('') : `<p class="none">Quests from level ${zoneLock(state, here)?.level ?? state.level}</p>`) + (its.length ? `<p class="after">Item reward: ${all - its.length} / ${all} handed in</p>` : '') + (ready ? '<button class="ok take">Hand in</button>' : offers ? '<button class="ok take">Accept</button>' : '') + '</div>';
     questCard.hidden = false; cardAt = performance.now();
@@ -3006,7 +3006,7 @@ async function start() {
               setTimeout(() => { keepRun(); void pushNow(); }, 0); // (once this tick's state is in)
               if (e.coin) { profile.gold = (profile.gold ?? 0) + e.coin; saveProfile(profile); } // (its coins: MONEY.quest)
               if (!state.bounty) showBanner('Quest complete', `+${e.xp} XP${e.coin ? ` · ${money(e.coin)}` : ''}`);
-              else { const paid = r.events.filter(x => x.type === 'questDone'); if (paid[paid.length - 1] === e && !r.events.some(x => x.type === 'levelUp')) showBanner(paid.length > 1 ? `${paid.length} quests complete` : 'Quest complete', `+${paid.reduce((n, x) => n + (x.type === 'questDone' ? x.xp : 0), 0).toLocaleString('en-GB')} XP`); }
+              else { const paid = r.events.filter(x => x.type === 'questDone'); if (paid[paid.length - 1] === e && !r.events.some(x => x.type === 'levelUp')) showBanner(paid.length > 1 ? `${paid.length} quests complete` : 'Quest complete', `+${paid.reduce((n, x) => n + (x.type === 'questDone' ? x.xp : 0), 0).toLocaleString('en-GB')} XP · ${money(paid.reduce((n, x) => n + (x.type === 'questDone' ? x.coin ?? 0 : 0), 0))}`); }
               // (A follow-up from them straight away: their ! is back.)
               const g = state.givers[e.giver];
               if (g?.status === 'offer' && !state.bounty) setTimeout(() => showBanner('More work', `${questDef(state, g.quest).name} · from the same giver`), 2200);

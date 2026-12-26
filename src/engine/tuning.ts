@@ -1827,7 +1827,7 @@ export const MONEY = {
   coinChance: 0.8, coin: (level: number) => Math.max(1, Math.round(pace(level) * 4.5)), coinSpread: 0.6,
   /** What gear sells for: a green at its item level; a grey (worn starter gear) `poor` of that; a blue and an epic more. */
   green: (level: number) => Math.round(5 + pace(level) * 6), poor: 0.25, blue: 2.5, epic: 4,
-  /** (The first Questfall's:) a quest handed in: coins on top of its XP. The bounty board's give XP only (Steve 2026-12-26). */
+  /** A quest handed in: coins on top of its XP, at the quests' level. */
   quest: (level: number) => Math.round(10 + pace(level) * 5),
   /** Training an ability at your class's trainer, by the level it's learnt at (those of level 1 come free), rounded to
    *  a clean price (Steve: "cleaner numbers"): 10 copper steps under a silver, 50 under 10 silver, then whole silver.
