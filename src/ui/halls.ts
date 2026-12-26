@@ -47,7 +47,7 @@ const OWN: Partial<Record<ZoneKind, Partial<(typeof HALL)[HallStyle]>>> = {
   hallsofreflection: { deep: 0x020a10, mist: 0x1e5468, stone: 0x40606c, moon: 0 },
   blackwinglair: { deep: 0x100603, mist: 0x5a2c14, stone: 0x5c4838, moon: 0 },
   karazhan: { deep: 0x080814, mist: 0x3a3a64, stone: 0x5c5a74, moon: 0 }, gruulslair: { mist: 0x5a3424, stone: 0x6a4a3a, moon: 0 }, magtheridonslair: { deep: 0x040c0a, mist: 0x28584a, stone: 0x4e6460, moon: 0 },
-  serpentshrine: { deep: 0x040c10, mist: 0x30545c, stone: 0x5e4c40, moon: 0 }, tempestkeep: { deep: 0x100820, mist: 0x5a3c8c, stone: 0x7466a4, moon: 0 },
+  serpentshrine: { deep: 0x040c10, mist: 0x30545c, stone: 0x56603c, moon: 0 }, tempestkeep: { deep: 0x100820, mist: 0x7c3c70, stone: 0x94687c, moon: 0 },
   blacktemple: { deep: 0x080a08, mist: 0x443c40, stone: 0x5c504c, moon: 0 }, sunwell: { mist: 0xa87c50, stone: 0xb8a47c, moon: 0 },
   naxxramas: { deep: 0x080610, mist: 0x44305c, stone: 0x524660, moon: 0 },
   eyeofeternity: { deep: 0x04081c, mist: 0x2c4490, stone: 0x4a5690, moon: 0 }, archavon: { mist: 0x5a4c34, stone: 0x6a5e48, moon: 0 },

@@ -25,7 +25,7 @@ export const MOUNT_LOOK: Record<MountId, MountLook> = {
   nightsabre: sabre('mount_sabre_night'), spottedfrostsabre: sabre('mount_sabre_spotted'), stripedfrostsabre: sabre('mount_sabre_frost'), bengaltiger: sabre('mount_sabre'),
   swiftfrostsabre: L('mount_sabre_snow', 0x7a2030, 0xb4bcc0, { metal: 0x84928e, gem: 0x3aff4a }), swiftmistsabre: L('mount_sabre_mist', 0x6a3a34, 0x8c98a8, { leather: DUN, metal: 0x6c7c92, gem: 0x3ab0ff }), swiftstormsabre: L('mount_sabre_storm', 0x7c3a4e, GOLD, { metal: 0x98a07c, gem: 0x3aa8ff }),
   redstrider: strider('mount_strider'), bluestrider: strider('mount_strider_blue'), greenstrider: strider('mount_strider_green'), barestrider: strider('mount_strider_bare'),
-  swiftgreenstrider: L('mount_strider_lime', 0x1e9a34, 0xd8c83a, { leather: 0x3c4450, metal: PIPE, gem: 0xff6a4a }), swiftwhitestrider: L('mount_strider_white', 0xc8c8c0, 0xb02c28, { leather: 0x3c4450, metal: PIPE, gem: 0xff8a3a }), swiftyellowstrider: L('mount_strider_yellow', 0xb89c38, 0x6c7464, { leather: 0x3c4450, metal: PIPE, gem: 0x7aff6a }),
+  swiftgreenstrider: L('mount_strider_lime', 0x1e9a34, 0xd8c83a, { leather: 0x3c4450, metal: PIPE, gem: 0xffa040 }), swiftwhitestrider: L('mount_strider_white', 0xc8c8c0, 0xb02c28, { leather: 0x3c4450, metal: PIPE, gem: 0xff8a3a }), swiftyellowstrider: L('mount_strider_yellow', 0xb89c38, 0x6c7464, { leather: 0x3c4450, metal: PIPE, gem: 0x7aff6a }),
   timberwolf: wolf('mount_wolf_timber', 0xe8cc98), direwolf: wolf('mount_wolf', 0x8c8478), brownwolf: wolf('mount_wolf_brown', 0xd8b890), blackwolf: wolf('mount_wolf_black', 0x6a5c52), arcticwolf: wolf('mount_wolf_silver', 0xe8e4dc),
   swifttimberwolf: L('mount_wolf_silver', 0x4a3a34, STEEL, { leather: 0x6a4430, metal: 0x5e5a58, fleece: 0xe0d8cc }), swiftbrownwolf: L('mount_wolf_brown', 0x5c6440, STEEL, { leather: 0x5c5a48, metal: 0x626c7a, fleece: 0xd8c4a0 }), swiftgreywolf: L('mount_wolf', 0x8a3a24, BRONZE, { leather: 0x7a4228, metal: 0x7c6248, fleece: 0xd2bc98 }),
   violetraptor: raptor('mount_raptor_violet'), emeraldraptor: raptor('mount_raptor_green'), redraptor: raptor('mount_raptor_red'), turquoiseraptor: raptor('mount_raptor_turquoise'),
@@ -34,12 +34,12 @@ export const MOUNT_LOOK: Record<MountId, MountLook> = {
   zuliantiger: L('mount_sabre', 0x5c2c5c, 0xa8bca0, { leather: DUN, metal: 0x8fa890, gem: 0xc8d048 }), wintersabre: { ...L('mount_sabre_winter', 0x5c4630, SILVER, { leather: DUN }), plain: true }, wartiger: L('mount_sabre_war', 0x6c3048, 0xb08a80, { leather: DUN, metal: 0x8c6460, gem: 0xe82ac8 }),
   razzashiraptor: L('mount_raptor_moss', 0x9c2a2a, 0x2c9c94, { leather: DUN, fleece: BONE }), warraptor: L('mount_raptor_black', 0xa02430, 0xd0482c, { leather: DUN, fleece: BONE }),
   warsteed: L('mount_horse_black', 0x244470, 0xd0a03c, { leather: 0xa06420, metal: 0x7c5a4e, gem: 0xe82aff }), warram: L('mount_ram_war', 0x54201c, 0x8c6a4c, { leather: DUN, metal: BRONZE, gem: 0x5affe8, fleece: 0x6c5c50 }), stormpike: L('mount_ram_storm', 0xa42420, 0xd8a848, { leather: DUN, metal: GOLD, gem: 0x5ac8ff, fleece: 0xc8b490 }),
-  battlestrider: L('mount_strider_black', 0x2c2c30, 0xe0d4b8, { leather: 0x3c4450, metal: 0x4c4c50, gem: 0xffc83a }),
+  battlestrider: L('mount_strider_black', 0x121418, 0x24282e, { leather: 0x3c4450, metal: PIPE, gem: 0xffc83a }),
   warwolf: L('mount_wolf_black', 0x8a2420, STEEL, { leather: 0x7a2c20, metal: 0xa8a8a4, fleece: 0x4c4440 }), frostwolf: L('mount_wolf_silver', 0x2c5a94, STEEL, { leather: 0x3c4c6c, metal: 0x7c94b0, fleece: 0xe8eef4 }),
   warhorse: L('mount_charger', 0x24406c, 0x9caab8, { leather: 0x7c5434, metal: 0x74849a, fleece: 0xdce4f0 }), charger: L('mount_charger', 0x1c3c78, 0xf0c04c, { leather: 0x4a4038, metal: 0xc88a24, gem: 0x7ae0a0, fleece: 0xe8f0ff }),
   felsteed: L('mount_fel', 0, 0), dreadsteed: L('mount_fel_dread', 0, 0), // (no tack: painted whole, scripts/blender/felsteed.py)
   deathcharger: L('mount_bones', 0x38407c, 0x4c4858, { leather: 0x5c4438, metal: 0x8480a0, gem: 0x6ae0d0, fleece: 0xe4e0d4 }), redwarhorse: L('mount_bones', 0x8c3030, 0x46504c, { leather: 0x48685c, metal: 0x7c8478, gem: 0xe04a8c, fleece: 0xf0e4e0 }),
-  warkodo: L('mount_kodo', 0x9c2c1c, 0xe0784c, { leather: 0x7c8890, metal: 0xa4482c, gem: 0xff5a3a, fleece: 0xe8e4dc }),
+  warkodo: L('mount_kodo', 0x7c2018, 0x96543c, { leather: 0x7c8890, metal: 0x7e3620, gem: 0xff5a3a, fleece: 0xe8e4dc }),
   bluetank: L('mount_tank', 0x1c5ce0, 0x3ca4e8, { leather: 0x2c2838, gem: 0xb4ff4a, fleece: 0x4c80a0 }), redtank: L('mount_tank', 0xd0181c, 0xe88a3c, { leather: 0x34282c, gem: 0xffc82a, fleece: 0xe4c4a4 }), yellowtank: L('mount_tank', 0xe8a41c, 0xf4cc5c, { leather: 0x34302c, gem: 0x3ae8ff, fleece: 0x4c5470 }),
   greentank: L('mount_tank', 0x1ca070, 0x5cc498, { leather: 0x40302c, gem: 0xf03af0, fleece: 0xd4b898 }), blacktank: L('mount_tank', 0x3c2450, 0xc89a3c, { leather: 0x3c2c30, gem: 0xfff03a, fleece: 0xb0823c }),
 };
@@ -88,8 +88,12 @@ const FIRES: Partial<Record<MountId, Fire[]>> = {
   felsteed: HOOVES,
   dreadsteed: [...HOOVES, ['Head', [0, 4.5, 2.35], 0.9, 4], ['Neck3', [0, 4.4, 2.1], 0.95, 5], ['Neck2', [0, 4.1, 1.8], 0.95, 5], ['Neck1', [0, 3.8, 1.45], 0.85, 5], ['Torso3', [0, 3.5, 1.1], 0.6, 3]],
 };
+/** The mechanostriders' exhausts smoke, a puff at a time: the same table, drawn grey. */
+const PIPES: Fire[] = [['tail', [0, 1.97, -1.15], 0.95, 5], ['tail', [0.38, 1.81, -1.04], 0.95, 4], ['tail', [-0.38, 1.81, -1.04], 0.95, 4]];
+const BANKS: Fire[] = [1, -1].flatMap((s): Fire[] => [['hips', [0.82 * s, 1.84, -0.95], 1.05, 6], ['hips', [0.77 * s, 1.55, -0.82], 1.05, 4]]);
+const smokeOf = (id: MountId): Fire[] | undefined => mountDef(id).kind !== 'strider' ? undefined : mountDef(id).swift ? BANKS : PIPES;
 interface Tongue { bone: THREE.Object3D; at: THREE.Vector3; rise: number; off: number; pace: number; x: number; z: number }
-export interface Blaze { points: THREE.Points; tongues: Tongue[] }
+export interface Blaze { points: THREE.Points; tongues: Tongue[]; smoke?: boolean }
 /** How wide a tongue is on a horse you ride (m), and that horse's size (its model's scale): a bigger one's are as much wider. */
 const FLAME = 0.42, RIDDEN = 0.445;
 let flameLook: THREE.PointsMaterial | null = null;
@@ -101,17 +105,21 @@ function flameMaterial() {
   g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   return flameLook = new THREE.PointsMaterial({ map: new THREE.CanvasTexture(c), size: FLAME, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
 }
-function light(fires: Fire[], fig: Figure, scale: number): Blaze {
+let smokeLook: THREE.PointsMaterial | null = null;
+/** A puff: wide (m), soft and grey. */
+const PUFF = 0.6;
+const smokeMaterial = () => smokeLook ??= new THREE.PointsMaterial({ map: flameMaterial().map, size: PUFF, vertexColors: true, transparent: true, depthWrite: false });
+function light(fires: Fire[], fig: Figure, scale: number, smoke = false): Blaze {
   fig.root.updateMatrixWorld(true);
   const tongues = fires.flatMap(([name, at, rise, n]) => {
     const bone = boneOf(fig, name) ?? fig.body.getObjectByName(name.replace('.', '')); if (!bone) return [];
     const local = bone.worldToLocal(fig.body.localToWorld(new THREE.Vector3(...at)));
     return Array.from({ length: n }, (_, i): Tongue => ({ bone, at: local, rise: rise * scale, off: (i + (at[0] * 7.3 + at[2] * 3.1) % 1) / n, pace: 1.1 + 0.25 * ((i * 0.618) % 1), x: Math.sin(i * 2.4 + at[2]) * 0.12 * scale, z: Math.cos(i * 2.4 + at[2]) * 0.12 * scale }));
   });
-  const g = new THREE.BufferGeometry(), n = tongues.length, wide = FLAME * scale / RIDDEN;
+  const g = new THREE.BufferGeometry(), n = tongues.length, wide = smoke ? PUFF : FLAME * scale / RIDDEN, look = smoke ? smokeMaterial() : flameMaterial();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 4), 4));
-  const points = new THREE.Points(g, flameMaterial()); points.frustumCulled = false; points.renderOrder = 2; points.onBeforeRender = (_r, _s, camera) => { flameMaterial().size = wide * camera.projectionMatrix.elements[5]; }; fig.root.add(points);
-  return { points, tongues };
+  const points = new THREE.Points(g, look); points.frustumCulled = false; points.renderOrder = 2; points.onBeforeRender = (_r, _s, camera) => { look.size = wide * camera.projectionMatrix.elements[5]; }; fig.root.add(points);
+  return { points, tongues, smoke };
 }
 /** What burns is drawn after the shadow under it on the ground, not dimmed by it. */
 function overShadow(fig: Figure) {
@@ -128,10 +136,10 @@ export function blaze(s: { fig: Figure; speed: number; blaze?: Blaze }, now = pe
   let bone: THREE.Object3D | null = null;
   b.tongues.forEach((f, i) => {
     if (f.bone !== bone) (bone = f.bone).updateWorldMatrix(true, false);
-    const t = (now * f.pace + f.off) % 1, heat = Math.min(1, t * 6) * (1 - t);
+    const t = (now * f.pace * (b.smoke ? 0.5 : 1) + f.off) % 1, heat = Math.min(1, t * 6) * (1 - t);
     s.fig.root.worldToLocal(f.bone.localToWorld(flameAt.copy(f.at)));
-    p.setXYZ(i, flameAt.x + f.x * (1 - t * 0.5) + Math.sin(now * 5 + i * 1.7) * 0.03 * t, flameAt.y + f.rise * t, flameAt.z + f.z * (1 - t * 0.5) - s.speed * 0.035 * t);
-    c.setXYZW(i, 1, 0.52 - 0.34 * t, 0.12 * (1 - t), heat);
+    p.setXYZ(i, flameAt.x + f.x * (1 - t * 0.5) + Math.sin(now * 5 + i * 1.7) * 0.03 * t, flameAt.y + f.rise * t, flameAt.z + f.z * (1 - t * 0.5) - s.speed * (b.smoke ? 0.09 : 0.035) * t);
+    if (b.smoke) { const grey = 0.08 + 0.2 * t; c.setXYZW(i, grey, grey, grey * 1.04, 0.85 * heat); } else c.setXYZW(i, 1, 0.52 - 0.34 * t, 0.12 * (1 - t), heat);
   });
   p.needsUpdate = c.needsUpdate = true;
 }
@@ -147,8 +155,8 @@ export function makeMount(id: MountId): Steed {
   let map = strips.get(id); if (!map) strips.set(id, map = tackTexture(look.tack));
   let coat: THREE.SkinnedMesh | null = null;
   fig.body.traverse(o => {
-    const set = /^tack_(plain|epic|both)/.exec(o.name)?.[1]; // (a set in two materials comes in as a group and its parts, named alike)
-    if (set) o.visible = set === 'both' || (set === 'epic') === (!!def.swift && !look.plain);
+    const set = /^tack_(plain|epic|both|battle)/.exec(o.name)?.[1]; // (a set in two materials comes in as a group and its parts, named alike)
+    if (set) o.visible = set === 'both' || set === 'battle' ? set === 'both' || id === 'battlestrider' : (set === 'epic') === (!!def.swift && !look.plain);
     const m = o as THREE.SkinnedMesh; if (!m.isMesh) return;
     if (!coat && m.isSkinnedMesh && (m.name === 'coat' || m.parent?.name === 'coat')) coat = m;
     const list = (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[];
@@ -172,7 +180,7 @@ export function makeMount(id: MountId): Steed {
       bone = c.skeleton.bones[ix.getComponent(i, top)];
     }
   }
-  const seat = { bone, at: bone.worldToLocal(at) }, fires = FIRES[id], fire = fires && light(fires, fig, k); overShadow(fig);
+  const seat = { bone, at: bone.worldToLocal(at) }, fires = FIRES[id], pipes = smokeOf(id), fire = fires ? light(fires, fig, k) : pipes && light(pipes, fig, k, true); overShadow(fig);
   loop(fig, kind.idle ?? 'Idle', 0);
   return { id, kind, fig, seat, speed: 0, blaze: fire };
 }

@@ -172,10 +172,9 @@ class Part:
         for p in me.polygons: p.use_smooth = smooth
         pa = me.attributes.new('pid', 'FLOAT', 'POINT'); ga = me.attributes.new('grad', 'FLOAT', 'POINT')
         for i, (pv, gv) in enumerate(zip(self.pid, self.g)): pa.data[i].value = pv; ga.data[i].value = gv
-        for n in set(self.bone):
-            if n is None: continue
+        for n in {q for b in set(self.bone) if b for q in b.split('+')}:      # 'chest+upperarm.l' goes half with each
             vg = o.vertex_groups.get(n) or o.vertex_groups.new(name=n)
-            vg.add([i for i, b in enumerate(self.bone) if b == n], 1.0, 'REPLACE')
+            for k in {b.count('+') + 1 for b in set(self.bone) if b and n in b.split('+')}: vg.add([i for i, b in enumerate(self.bone) if b and n in b.split('+') and b.count('+') + 1 == k], 1.0 / k, 'REPLACE')
         return o
 
 

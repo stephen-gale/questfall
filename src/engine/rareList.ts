@@ -97,7 +97,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'tarooze', as: 'bogbeast', name: 'Mirelow' },
     { of: 'ironguard', name: 'Rufus Darkshot' },
     { of: 'murloc', as: 'tideseer', name: 'Two-Toes' },
-    { of: 'raptor', name: 'Sarltooth', model: 'rareskelraptor' },
+    { of: 'raptor', name: 'Sarltooth' },
   ],
   arathi: [
     { of: 'ogre', name: 'Foulbelly', model: 'rareogre' },

@@ -5,7 +5,7 @@
 import { ARMOUR_ROWS } from './bossArmour';
 import { FAR_ROWS, type ArmRow } from './bossLootFar';
 import type { GuardianId } from './guardians';
-import { ARMOUR_OF, CLASS_GEAR, EPIC, KIND_LEVEL, LOOT, PRIMARY, armourFor, ratingFor, type ArmourType, type ClassId, type Item, type ItemKind, type WeaponType } from './loot';
+import { ARMOUR_OF, CLASS_GEAR, EPIC, KIND_LEVEL, LOOT, PRIMARY, armourFor, ratingFor, suits, type ArmourType, type ClassId, type Item, type ItemKind, type ShotWith, type WeaponType } from './loot';
 import type { Step } from './rifts';
 
 export interface BossArm { look: string; name: string; kind: ItemKind; weapon?: WeaponType; both?: true; material?: ArmourType; skin?: string; from: readonly string[] }
@@ -51,6 +51,7 @@ const ROWS: readonly ArmRow[] = [
   ['hydrocane', 'Hydrocane', 'ranged staff both', 'thermaplugg'],
   ['electro_leg', 'Electrocutioner Leg', 'one sword', 'thermaplugg'],
   ['crowd_pummeler', 'Manual Crowd Pummeler', 'two mace', 'thermaplugg'],
+  ['glass_shooter', 'Glass Shooter', 'ranged gun', 'thermaplugg'],
   // Razorfen Kraul
   ['corpsehewer', 'Corpsemaker', 'two axe', 'charlgah'],
   ['nightstalker_bow', 'Nightstalker Bow', 'ranged bow', 'charlgah'],
@@ -76,6 +77,7 @@ const ROWS: readonly ArmRow[] = [
   ['baelog_bow', 'Baelog\'s Shortbow', 'ranged bow', 'archaedus'],
   ['olaf_shield', 'Olaf\'s All Purpose Shield', 'shield', 'archaedus'],
   ['stonekeeper_spire', 'Stone Keeper Spire', 'ranged staff', 'archaedus'],
+  ['galganns_blaster', 'Galgann\'s Fireblaster', 'ranged gun', 'archaedus'],
   // Zul'Farrak
   ['sandfang', 'Jang\'thraze the Protector', 'one sword', 'ukorz'],
   ['sangthraze', 'Sang\'thraze the Deflector', 'one sword', 'ukorz'],
@@ -89,6 +91,7 @@ const ROWS: readonly ArmRow[] = [
   ['gatorbite_axe', 'Gatorbite Axe', 'two axe', 'theradris'],
   ['noxious_shooter', 'Noxious Shooter', 'ranged wand', 'theradris'],
   ['claw_celebras', 'Claw of Celebras', 'one fist', 'theradris'],
+  ['megashot', 'Megashot Rifle', 'ranged gun', 'theradris'],
   // The Temple of Atal'Hakkar
   ['dragons_call', 'Dragon\'s Call', 'one sword', 'eranikus'],
   ['spire_hakkar', 'Spire of Hakkar', 'ranged staff both', 'eranikus'],
@@ -102,6 +105,7 @@ const ROWS: readonly ArmRow[] = [
   ['flarethorn', 'Flarethorn', 'one dagger', 'thaurisson'],
   ['bloodfist', 'Bloodfist', 'one fist', 'thaurisson'],
   ['leftys_knuckle', 'Lefty\'s Brass Knuckle', 'one fist', 'thaurisson'],
+  ['houndmaster_rifle', 'Houndmaster\'s Rifle', 'ranged gun', 'thaurisson'],
   // Lower Blackrock Spire
   ['xbow_talon', 'Blackcrow', 'ranged crossbow', 'wyrmthalak'],
   ['crystalfang', 'Fang of the Crystal Spider', 'one dagger', 'wyrmthalak'],
@@ -110,6 +114,7 @@ const ROWS: readonly ArmRow[] = [
   ['trindlehaven', 'Trindlehaven Staff', 'ranged staff', 'wyrmthalak'],
   ['relentless_scythe', 'Relentless Scythe', 'two sword', 'wyrmthalak'],
   ['hurd_smasher', 'Hurd Smasher', 'one fist', 'wyrmthalak'],
+  ['harquebus', 'Burstshot Harquebus', 'ranged gun', 'wyrmthalak'],
   // Dire Maul East
   ['fiendish_machete', 'Fiendish Machete', 'one sword', 'alzzin'],
   ['satyrs_bow', 'Satyr\'s Bow', 'ranged bow', 'alzzin'],
@@ -119,6 +124,7 @@ const ROWS: readonly ArmRow[] = [
   ['stoneflower', 'Stoneflower Staff', 'ranged staff', 'tortheldrim'],
   ['petrified_bark', 'Petrified Bark Shield', 'shield', 'tortheldrim'],
   ['new_moon', 'Blade of the New Moon', 'one dagger', 'tortheldrim'],
+  ['xorothian', 'Xorothian Firestick', 'ranged gun', 'tortheldrim'],
   // Dire Maul North
   ['barbarous_blade', 'Barbarous Blade', 'two sword', 'gordokk'],
   ['mana_wand', 'Mana Channeling Wand', 'ranged wand', 'gordokk'],
@@ -143,6 +149,7 @@ const ROWS: readonly ArmRow[] = [
   ['grand_crusader', 'Hammer of the Grand Crusader', 'two mace', 'balnazzar'],
   ['elven_magi', 'Gift of the Elven Magi', 'one dagger', 'balnazzar'],
   ['willeys_scratcher', 'Willey\'s Back Scratcher', 'one fist', 'balnazzar'],
+  ['howitzer', 'Willey\'s Portable Howitzer', 'ranged gun', 'balnazzar'],
   // Stratholme Service Entrance
   ['gravelords_runeblade', 'Runeblade of Baron Rivendare', 'two sword', 'rivendere'],
   ['skullforge', 'Skullforge Reaver', 'one sword', 'rivendere'],
@@ -165,6 +172,7 @@ const ROWS: readonly ArmRow[] = [
   ['eskhandar_left', 'Eskhandar\'s Left Claw', 'one fist', 'magmadarr'],
   ['dominion_staff', 'Staff of Dominance', 'ranged staff', 'golemmag'],
   ['azuresong', 'Azuresong Mageblade', 'one sword', 'golemmag'],
+  ['blastershot', 'Blastershot Launcher', 'ranged gun', 'golemmag'],
   ['shadowstrike', 'Shadowstrike', 'two spear', 'sulfuronn'],
   ['nightsting', 'Core Hound Tooth', 'one dagger', 'executis'],
   ['lava_dredger', 'Finkle\'s Lava Dredger', 'two mace', 'executis'],
@@ -184,6 +192,7 @@ const ROWS: readonly ArmRow[] = [
   ['maladath', 'Maladath, Runed Blade of the Black Flight', 'one sword', 'lashlayar'],
   ['talon_cleaver', 'Drake Talon Cleaver', 'two axe', 'firemawe ebonrocc flamegorr'],
   ['shadow_wing', 'Shadow Wing Focus Staff', 'ranged staff', 'firemawe ebonrocc flamegorr'],
+  ['dragonbreath_cannon', 'Dragonbreath Hand Cannon', 'ranged gun', 'ebonrocc'],
   ['claw_black_drake', 'Claw of the Black Drake', 'one fist', 'firemawe'],
   ['dragons_touch', 'Dragon\'s Touch', 'ranged wand', 'flamegorr'],
   ['herald_woe', 'Herald of Woe', 'two mace', 'flamegorr'],
@@ -218,6 +227,7 @@ const ROWS: readonly ArmRow[] = [
   ['zinrokh', 'Zin\'rokh, Destroyer of Worlds', 'two sword', 'hakkarr'],
   ['touch_chaos', 'Touch of Chaos', 'ranged wand', 'hakkarr'],
   ['aegis_blood_god', 'Aegis of the Blood God', 'shield', 'hakkarr'],
+  ['dwarf_destroyer', 'Gurubashi Dwarf Destroyer', 'ranged gun', 'hakkarr'],
   // Ruins of Ahn'Qiraj
   ['sacrificial_dagger', 'Qiraji Sacrificial Dagger', 'one dagger', 'kurinnax'],
   ['manslayer_qiraji', 'Manslayer of the Qiraji', 'two sword', 'rajax'],
@@ -238,6 +248,7 @@ const ROWS: readonly ArmRow[] = [
   ['huhuran_stinger', 'Huhuran\'s Stinger', 'ranged bow', 'huhurann'],
   ['kalimdors_revenge', 'Kalimdor\'s Revenge', 'two sword', 'veknilosh veklorr'],
   ['wormscale', 'Wormscale Blocker', 'shield', 'ourro'],
+  ['great_worm', 'Larvae of the Great Worm', 'ranged gun', 'ourro'],
   ['dark_edge', 'Dark Edge of Insanity', 'two axe', 'cthunn'],
   ['deaths_sting', 'Death\'s Sting', 'one dagger', 'cthunn'],
   ['false_prophet', 'Scepter of the False Prophet', 'one mace', 'cthunn'],
@@ -251,6 +262,7 @@ const ROWS: readonly ArmRow[] = [
   ['wand_fates', 'Wand of Fates', 'ranged wand', 'patchwerck anubrekhan'],
   ['midnight_haze', 'Midnight Haze', 'one dagger', 'grobulus'],
   ['end_dreams', 'The End of Dreams', 'one mace', 'grobulus'],
+  ['toxin_injector', 'Toxin Injector', 'ranged gun', 'grobulus'],
   ['unholy_claymore', 'Claymore of Unholy Might', 'two sword', 'glutt'],
   ['deaths_bargain', 'Death\'s Bargain', 'shield', 'glutt'],
   ['spire_twilight', 'Spire of Twilight', 'ranged staff', 'thadius stalag feugenn'],
@@ -289,11 +301,11 @@ export const armOf = (it: Pick<Item, 'name' | 'rarity'> & { suffixes?: string[] 
 
 /** What kind of piece it is in a class's hands. */
 const kindFor = (cls: ClassId, a: BossArm): ItemKind => a.both && !CLASS_GEAR[cls].kinds.includes(a.kind) ? 'two' : a.kind;
-const uses = (cls: ClassId, a: BossArm) => CLASS_GEAR[cls].kinds.includes(kindFor(cls, a)) && (!a.weapon || CLASS_GEAR[cls].weapons.includes(a.weapon)) && (!a.material || a.material === ARMOUR_OF[cls]);
-/** What a boss leaves that `cls` can use, at `level` (no helms or shoulders before KIND_LEVEL). */
-export const armsFrom = (boss: string, cls: ClassId, level = 60): BossArm[] => BOSS_ARMS.filter(a => a.from.includes(boss) && uses(cls, a) && level >= (KIND_LEVEL[a.kind] ?? 0));
+const uses = (cls: ClassId, a: BossArm, shot?: ShotWith) => suits(a.weapon, shot) && CLASS_GEAR[cls].kinds.includes(kindFor(cls, a)) && (!a.weapon || CLASS_GEAR[cls].weapons.includes(a.weapon)) && (!a.material || a.material === ARMOUR_OF[cls]);
+/** What a boss leaves that `cls` can use (a Hunter who shoots with `shot`), at `level` (no helms or shoulders before KIND_LEVEL). */
+export const armsFrom = (boss: string, cls: ClassId, level = 60, shot?: ShotWith): BossArm[] => BOSS_ARMS.filter(a => a.from.includes(boss) && uses(cls, a, shot) && level >= (KIND_LEVEL[a.kind] ?? 0));
 /** And all of a place's bosses, each once. */
-export const armsAt = (bosses: readonly GuardianId[], cls: ClassId): BossArm[] => BOSS_ARMS.filter(a => a.from.some(b => (bosses as readonly string[]).includes(b)) && uses(cls, a));
+export const armsAt = (bosses: readonly GuardianId[], cls: ClassId, shot?: ShotWith): BossArm[] => BOSS_ARMS.filter(a => a.from.some(b => (bosses as readonly string[]).includes(b)) && uses(cls, a, shot));
 
 /** One as it's left at a step of the road: a rare where the place leaves no set, or Tier 0; an epic past that, between the
  *  set before the place's and its own. Its points are in the class's main attribute and Stamina, as a set piece's. */

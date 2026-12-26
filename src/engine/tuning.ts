@@ -210,7 +210,7 @@ export const PARRY = { stagger: 0.5 };
 // global cooldown (GCD); Heroic Strike and Cleave replace your next main-hand swing instead. Every style and weapon
 // deals the same auto-attack damage over time (a test checks); they differ in how it comes.
 export type Style = 'shield' | 'two' | 'dual';
-export type Weapon = 'sword' | 'axe' | 'mace' | 'spear' | 'dagger' | 'fist' | 'bow' | 'crossbow' | 'staff' | 'wand';
+export type Weapon = 'sword' | 'axe' | 'mace' | 'spear' | 'dagger' | 'fist' | 'bow' | 'crossbow' | 'gun' | 'staff' | 'wand';
 /** Auto attack by style: seconds between swings and damage per swing (level 1, a level-1 weapon). Dual wield swings
  *  both blades, the off hand for half (its timer half a swing behind). */
 export const AUTO: Record<Style, { speed: number; damage: number; off?: number }> = {
@@ -234,10 +234,11 @@ export const WEAPON_TYPES: Record<Weapon, { speed: number; crit: number; splash:
   spear: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 1.2 },
   dagger: { speed: 0.75, crit: 0.03, splash: 0, stagger: 0, reach: 0 }, // (quick, light stabs)
   fist: { speed: 0.9, crit: 0, splash: 0, stagger: 0, reach: 0, again: 0.05 },
-  // Ranged (the Archer's Auto Shot; `speed` as for swings: a crossbow's slower shots hit harder by as much)
+  // Ranged (the Archer's Auto Shot; `speed` as for swings: slower shots hit harder by as much, and no more than that, as a Hunter's race settles which they shoot)
   bow: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 0 },
-  crossbow: { speed: 1.35, crit: 0.03, splash: 0, stagger: 0, reach: 0 },
-  // The Mage's Shoot, the same way: a wand as a bow, a staff (slower, harder bolts) as a crossbow (and the Druid's, swung in both hands)
+  gun: { speed: 1.15, crit: 0, splash: 0, stagger: 0, reach: 0 },
+  crossbow: { speed: 1.35, crit: 0, splash: 0, stagger: 0, reach: 0 },
+  // The Mage's Shoot, the same way: a wand as a bow, a staff slower and harder (and the Druid's, swung in both hands)
   wand: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 0 },
   staff: { speed: 1.35, crit: 0.03, splash: 0, stagger: 0, reach: 0 },
 };
@@ -1447,8 +1448,8 @@ export const ARPG = { pack: [[1, 3], [20, 4]] as [number, number][], out: 2, cro
  *  ogre's: about 4 s to his 11). Each of a camp's two or three has `pair` or `three` of it. Dungeons' and raids', who come in
  *  packs, have `deep` of it, [how hard the dungeon is (Step.hard), share], its bosses `boss` of theirs, and whoever fights beside a boss `aid`: in a set the skills do
  *  most of the work, and there are fewer of them now. A quest's boss has his own (bossHp). */
-export const TOUGH = { at: [[1, 3], [5, 4], [30, 4], [40, 5], [50, 6.3], [60, 7.5]] as [number, number][], like: 150, close: 0.4, pair: 0.85, three: 0.7, aid: [[1, 0.3], [10, 0.15], [30, 0.08]] as [number, number][],
-  deep: [[1, 0.45], [10, 0.26], [30, 0.16], [80, 0.12]] as [number, number][], boss: [[1, 0.5], [10, 0.38], [30, 0.28], [70, 0.23]] as [number, number][] };
+export const TOUGH = { at: [[1, 3], [5, 4], [30, 4], [40, 5], [50, 6.3], [60, 7.5]] as [number, number][], like: 150, close: 0.4, pair: 0.85, three: 0.7, aid: [[1, 0.27], [10, 0.13], [30, 0.066]] as [number, number][],
+  deep: [[1, 0.4], [10, 0.22], [30, 0.13], [80, 0.098]] as [number, number][], boss: [[1, 0.45], [10, 0.32], [30, 0.23], [70, 0.19]] as [number, number][] };
 /** A table's value at `n`: straight between its rows, its ends' beyond them. */
 export const between = (at: [number, number][], n: number) => {
   const k = at.findIndex(([l]) => l >= n);

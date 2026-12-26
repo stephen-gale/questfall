@@ -1,6 +1,7 @@
 // What a rival adventurer wears (rivals.ts): a set of his class's gear of about his level, rolled as your own drops are,
 // each piece from his own seed so he looks the same all through.
 import { ARMOUR_SLOTS, CLASS_GEAR, isRanged, rollItem, type ClassId, type GearSlot, type Item, type ItemKind, type Style } from '../engine/loot';
+import { shotOf } from './races';
 import type { Rival } from '../engine/rivals';
 
 /** How each class fights: the pieces in his hands, and the style they make. */
@@ -13,7 +14,7 @@ export function rivalGear(r: Rival, level: number): { worn: Partial<Record<GearS
   for (const [slot, kind] of want) {
     if (!CLASS_GEAR[r.cls].kinds.includes(kind) || ((slot === 'head' || slot === 'shoulders') && level < 20)) continue; // (helms and shoulders from 20, as yours)
     for (let n = 0; n < 200 && !worn[slot]; n++) { // (rolled till it's the kind wanted)
-      let it: Item; [it, seed] = rollItem(seed, Math.max(1, level - 5), 9e6 + (r.seed % 1e6), 'green', 99, r.cls);
+      let it: Item; [it, seed] = rollItem(seed, Math.max(1, level - 5), 9e6 + (r.seed % 1e6), 'green', 99, r.cls, undefined, false, undefined, shotOf(r));
       if (it.kind === kind) worn[slot] = it;
     }
   }
