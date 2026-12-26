@@ -8,7 +8,7 @@ from dg_northrend import slab, orb, carpet
 from dg_ulduar import titan, keeper
 
 US = P('#5e6a7a', top='#9aa8b8', blotch=0.3, var='#4e5668', freq=0.7); USD = P('#323a4a', top='#566072', blotch=0.3); UB = P('#8a5e24', top='#dca850', up=0.4, blotch=0.25); UBD = P('#54381a', top='#8e6430', blotch=0.25); UC = G('#60e0ff', 0.6, '#2c7c98'); UO = G('#ff8c28', 0.7); UG = G('#60ff90', 0.5, '#2c8048')
-MOSS = P('#3a6428', top='#74a444', dark=0.7, soft=True, blotch=0.4); PET = P('#7a3c8c', top='#c078c8', dark=0.7, soft=True); PETB = P('#3a58a8', top='#80a0e8', dark=0.7, soft=True); VINE = P('#3c5a24', top='#5e8838', soft=True); ORL = P('#b0741c', top='#f0b840', dark=0.7, soft=True, blotch=0.4)
+MOSS = P('#3a6428', top='#74a444', dark=0.7, soft=True, blotch=0.4); PET = P('#7a3c8c', top='#c078c8', dark=0.7, soft=True); PETB = P('#3a58a8', top='#80a0e8', dark=0.7, soft=True); VINE = P('#3c5a24', top='#5e8838', soft=True); ORL = P('#8a5c10', top='#c89028', soft=True, blotch=0.4)
 UICE = G('#a8e4ff', 0.3, '#5c98c4'); SNO = P('#a8bccc', top='#eef6fc', dark=0.7, soft=True, blotch=0.15); SAR = P('#1c1826', top='#443c58', dark=0.9, blotch=0.35); SARG = G('#8a50e0', 0.5, '#4a2880'); FLESH = P('#3c5a3e', top='#7c9c58', blotch=0.5, soft=True); RUST = P('#6a3c22', top='#a06a3c', blotch=0.5)
 titan('ulr', US, USD, UB, UC, '#80e0ff', '#6e7a8a', '#4c5666', '#3a4a86')
 

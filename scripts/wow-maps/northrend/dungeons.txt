@@ -592,6 +592,7 @@ o 76.7,45,7.5,5.5 panther|Auriaya's Walk
 b 76.7,44 auriaya
 o 80,20,14,10 leafent+lasher+frayer|The Conservatory of Life|dg_ulr_garden
 + p 55,17 75,10 97,14 101,28 92,40 86,50 70,50 61,38
+, o 80,21,15,11
 b 84,18 freya
 c 6 82,60 92,52 104,45
 o 113,42,9.5,9 ironvrykul+irondwarf|The Clash of Thunder|dg_ulr_arena

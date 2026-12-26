@@ -26,7 +26,7 @@ def crk(k, z, r, n, w=0.14):   # one split wandering right across, a few short o
         line([turn(q) for q in ((x, y), (x + l * 0.35, y + s * l * 0.5), (x + l * 0.3, y + s * l))], w * 0.6, w * 0.25)
 
 # ==== the Obsidian Sanctum ====
-OB = P('#3a2c28', top='#62504a', blotch=0.35, var='#30242a', freq=0.7); OBD = P('#241a1a', top='#40302e', blotch=0.35); OBL = P('#4c3c36', top='#7c685e', blotch=0.35); LAV = G('#ff5a14', 0.7, '#d02808'); LAVL = G('#ffb040', 0.8); TWE = P('#4a2a6c', top='#8c5cc0', smooth=True, blotch=0.35, freq=3); BHORN = P('#8a7c68', top='#cabca0', blotch=0.25)
+OB = P('#2a2628', top='#4e474a', blotch=0.35, var='#241e24', freq=0.7); OBD = P('#1a1719', top='#332e31', blotch=0.35); OBL = P('#3a3436', top='#665d60', blotch=0.35); LAV = G('#ff5a14', 0.7, '#d02808'); LAVL = G('#ffb040', 0.8); TWE = P('#4a2a6c', top='#8c5cc0', smooth=True, blotch=0.35, freq=3); BHORN = P('#8a7c68', top='#cabca0', blotch=0.25)
 def tegg(k, x, y, h, lean=0, rot=0): m = k.mark(); k.ball(h / 2, (0, 0, h * 0.46), scale=(0.72, 0.72, 1.0), paint=TWE, sub=2); [horn(k, [(math.cos(a) * h * 0.3, math.sin(a) * h * 0.3, h * z), (math.cos(a) * h * 0.46, math.sin(a) * h * 0.46, h * (z + 0.16))], h * 0.07, OBD, 5) for a, z in ((0.3, 0.55), (2.2, 0.62), (4.2, 0.5), (5.3, 0.7))]; k.group(m, (x, y, 0), (lean, 0, rot))
 def lavafall(k, x, y, w, h, z=0): k.tube([(x, y + 0.5, h + z), (x + 0.1, y - 0.05, h * 0.86 + z), (x - 0.12, y - 0.15, h * 0.45 + z), (x, y - 0.35, z + 0.05)], [w * 0.4, w * 0.5, w * 0.42, w * 0.62], LAV, n=6, flat=(1, 0.35)); k.tube([(x, y + 0.35, h + z), (x + 0.05, y - 0.24, h * 0.8 + z), (x, y - 0.36, h * 0.3 + z)], [w * 0.16, w * 0.22, w * 0.1], LAVL, n=5, flat=(1, 0.35))
 reg('osa',
