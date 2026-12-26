@@ -61,7 +61,7 @@ export interface Profile {
   runLevel?: number; bestRun?: number; // (no longer used)
   rageAbility?: RageAbility; // which rage ability sits in the fourth slot (Whirlwind, the only one for now)
   trainerCard?: boolean; // the card saying abilities are learnt at the class's trainer has been shown (level 2)
-  trees3?: boolean; // its talents are of the three trees (2026-12-25)
+  tree1?: boolean; // its talents are of its class's one tree (2026-12-26)
   talentCard?: boolean; // the card explaining talents has been shown (with the first talent point, at level 10)
   hints?: string[]; // buildings used once, so no longer glowing ('wardrobe': the blacksmith, with a set look to show; 'tavern')
   stoneLast?: string; // the last dungeon or raid gone into there (Step.id): it opens on it
@@ -111,7 +111,7 @@ export const nameOf = (p: { name?: string | null; cls: ClassId }) => p.name?.tri
 /** A level on the old 30 scale on the new 60 one (as strong: `pace` in tuning.ts). */
 export const to60 = (level: number) => Math.min(60, Math.ceil(1 + (level - 1) * 59 / 29));
 const fresh = (cls: ClassId = 'knight', shot?: ShotWith): Profile => (cls === 'dreadknight' ? { ...anew(cls), level: WAKING.level, worn: risenGear(), nextItem: 20, gold: WAKING.gold, skills: skillsFor(cls).map(k => k.id), style: 'two' } : anew(cls, shot)); // (the Death Knight wakes at 55 in the gear they were buried in: risen.ts)
-const anew = (cls: ClassId, shot?: ShotWith): Profile => ({ cls, cap60: true, slots8: true, trees3: true, xpScale: XP_SCALE, level: 1, xp: 0, talents: {}, ranks: {}, worn: starterGear(cls, shot), bag: [], nextItem: 3 }); // (a poor sword and shield, or dagger and bow)
+const anew = (cls: ClassId, shot?: ShotWith): Profile => ({ cls, cap60: true, slots8: true, tree1: true, xpScale: XP_SCALE, level: 1, xp: 0, talents: {}, ranks: {}, worn: starterGear(cls, shot), bag: [], nextItem: 3 }); // (a poor sword and shield, or dagger and bow)
 
 export function loadProfile(): Profile {
   let json: string | null = null;
@@ -136,7 +136,7 @@ export function parseProfile(json: string | null): Profile {
     }
     if ((stored.xpScale ?? 1) !== XP_SCALE) { p.xp = Math.round((p.xp ?? 0) * XP_SCALE / (stored.xpScale ?? 1)); p.xpScale = XP_SCALE; } // (as far into its level as before)
     p.level = Math.max(1, Math.min(MAX_LEVEL, p.level));
-    if (!stored.trees3) { p.talents = {}; p.trees3 = true; } // (three trees of its own for every class, 2026-12-25: the points spent in the old ones to spend again)
+    if (!stored.tree1) { p.talents = {}; p.tree1 = true; } // (one tree for each class, 2026-12-26: the points spent in the ones before to spend again)
     p.talents = validTalents(p.talents, p.level, p.cls);
     // Money (2026-12-17): characters from before keep every ability their level had given them, and riding if they had it.
     p.trained ??= (CLASS_ABILITIES[p.cls] as AbilityId[]).filter(id => ABILITIES[id].level <= p.level);

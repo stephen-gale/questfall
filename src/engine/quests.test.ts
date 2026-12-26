@@ -293,11 +293,12 @@ describe("a zone's quests (Steve 2026-12-25: a board in each settlement, three q
     s = run(s, 1, { visit: 'trainer' }).s; expect(s.givers.filter(g => g.where === 'town').map(g => g.quest)).toEqual(['market']);
     s = run(s, 1, { visit: 'market' }).s; expect(s.givers.some(g => g.where === 'town')).toBe(false);
   });
-  it('are kept while you quest elsewhere, two zones of them at most', () => {
+  it('are kept while you quest elsewhere, three zones of them at most', () => {
     const go = (s: State, k: ZoneKind) => { s = flyTo(s, k).s; const at = boardAt(s)!; s.player.pos = { x: at.x, z: at.z + 2 }; return run(s, 1, { board: k }); };
     let r = go(newGame(3, zoneSeed(7, 'town'), { level: 14 }), 'westfall'); r = go(r.s, 'darkshore'); expect(bountyZones(r.s).sort()).toEqual(['darkshore', 'westfall']);
-    r = go(r.s, 'lochmodan'); expect(r.events.some(e => e.type === 'questLogFull')).toBe(true); expect(bountyZones(r.s)).toHaveLength(2);
-    finish(r.s); r = go(r.s, 'westfall'); expect(r.s.givers.filter(g => g.status === 'done' && g.where !== 'town').map(g => g.where)).toEqual(Array(3).fill('darkshore')); // (only the zone's own are handed in there)
+    r = go(r.s, 'lochmodan'); expect(r.events.some(e => e.type === 'bountiesTaken')).toBe(true); expect(r.s.givers.filter(g => g.status === 'taken')).toHaveLength(9);
+    r = go(r.s, 'redridge'); expect(r.events.some(e => e.type === 'questLogFull')).toBe(true); expect(bountyZones(r.s)).toHaveLength(3);
+    finish(r.s); r = go(r.s, 'westfall'); expect(r.s.givers.filter(g => g.status === 'done' && g.where !== 'town').map(g => g.where)).toEqual([...Array(3).fill('darkshore'), ...Array(3).fill('lochmodan')]); // (only the zone's own are handed in there)
   });
   it('need you within ten levels of it: Outland and Northrend from 60', () => {
     const lock = (level: number, k: ZoneKind) => zoneLock(newGame(1, zoneSeed(7, 'town'), { level }), k)?.level;

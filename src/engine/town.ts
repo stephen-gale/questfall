@@ -600,7 +600,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     pieces.push(...cityDress({ x0, x1, z0, z1 }, pieces, streets, lanes, ways, [...folk.filter(f => !f.walk).map(f => f.at), ...givers, hearth, start, land], c));
   }
   const board = kind === 'settlement' ? boardSpot({ x0, x1, z0, z1 }, pieces, streets, lanes, folk, flight, fface) : undefined;
-  if (board) for (const x of [-0.6, 0.6]) pieces.push({ kind: '_board', x: board.x + x, z: board.z, rot: 0, scale: 1, r: 0.5 });
+  if (board) { pieces.push({ kind: 't_quest_board', ...board, rot: 0, scale: 1, r: 0 }); for (const x of [-0.6, 0.6]) pieces.push({ kind: '_board', x: board.x + x, z: board.z, rot: 0, scale: 1, r: 0.5 }); }
   return { name, wide, deep, colour, x: mid.x, z: mid.z, gates: shown, streets, lanes, start, pieces, folk, givers, hearth, flight, ...(board && { board }) };
 }
 
