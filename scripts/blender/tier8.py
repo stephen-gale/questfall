@@ -23,7 +23,6 @@ def siegebreaker(k, w):
             sheet(p, w.plate, HEAD, k.HD(0.45, 0.505, [(1.66, 1.04, 0.02), (1.5, 1.06, 0.03), (1.34, 1.0, 0.0)], *sorted((q * 40, q * 92))), ns=5, rim=w.rim, top_rim=True, rim_w=0.022)
         plaque(p, w.gold, w.rim, [(-0.035, -0.2), (0.035, -0.2), (0.1, 0.04), (0.07, 0.24), (0, 0.32), (-0.07, 0.24), (-0.1, 0.04)], (0, hy - 0.58, 1.86), (1, 0, 0), (0, 0.18, 1), HEAD, thick=0.045, rim_w=0.018); ball(p, w.blue, (0, hy - 0.595, 1.98), (0.05, 0.03, 0.08), HEAD, rings=6, sides=10)
     with k.on('head', 'matte') as p: tuft_ring(p, w.beard, (0, hy, 1.33), UP, FRONT, 0.37, 0.43, 0.24, 15, HEAD, a0=-58, a1=58, flare=0.12)
-    eyes(k, w.eye_g, z=1.69, r=0.032, y=0.5)
     k.lames(3, 0.21, w.plate, w.rim, sleeve=w.under, m='metal'); k.cap(w.plate, w.rim, 0.34, m='metal')
     with k.on('shoulders', 'metal', True, True) as p:
         coil(p, w.horn, Q + V(0.13, -0.2, 0.17), 0.27, 0.115, SHO, (0.95, 0.3, 0), (0, 0.1, 1), turns=1.45, out_=0.14, start=2.4, n=17, sides=9)

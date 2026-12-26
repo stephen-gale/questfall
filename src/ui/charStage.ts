@@ -1,13 +1,14 @@
-// The character select's stage, as WoW's: the chosen character standing on a round stone dais in the middle of the
-// home screen, lit like a portrait, with a ring of light in their class's colour round their feet, and behind them a
-// backdrop of their race's homeland (RACE_SCENE: its scenery, sky, light, drifting snow, fireflies or motes, and the
-// ambience heard). Picking another character in the list swaps the figure on the dais (a short fade), and the backdrop
-// if their race's differs. Swipe to spin them.
+// The character select's stage, as WoW's: the chosen character standing on a dais of their own people's making, in front of
+// their homeland. Everything that stands still (the place, the dais, the sky and their light) is one picture, filmed from
+// exactly this camera (public/dais/<race>.webp, made by scripts/dais/); what's live is the character and their shadow, lit as
+// the picture is, the flames, what drifts on the air, the ring in their class's colour, and the picture's own small
+// movements: leaves sway, water ripples, lamps flicker and mist goes by, told where by the picture's map (<race>-map.webp).
+// Picking another character swaps the figure (a short fade), and the picture if their race's differs. Swipe to spin them.
 // The game isn't drawing while the home screen is up, so a renderer of its own costs little; thrown away when it goes.
 import * as THREE from 'three';
+import { asset } from './asset';
 import { dress } from './gearLook';
 import { loop, makeFigure, request, type Figure, type ModelKey } from './models';
-import { propGroup } from './world';
 import { fireMeshes } from './fires';
 import { U, quickShaders } from './gfx';
 import { heightAt } from './terrain';
@@ -17,69 +18,127 @@ import type { RaceId } from './races';
 import { COMPANION_LOOK, companionFigure } from './companion';
 import type { CompanionId } from '../engine/companions';
 
-/** A race's backdrop: the sky (CSS, behind the canvas: top and horizon), the fog and ground it fades into, the light,
- *  what drifts in the air, whether braziers burn either side, its ambience (unused since 2026-12-17: the home screens only crackle with a fire), and its scenery: [prop, x, z, height
- *  (m), turn]. The camera looks from +z; the dais is at the origin, about 2.4 m wide on screen, so scenery stands off to
- *  the sides and behind, fading into the fog. */
+type Lamp = [colour: number, power: number, x: number, y: number, z: number];
+/** A race's homeland: its sky (CSS, top and horizon, till the picture's in), the light on the character (the picture's: `hemi` from
+ *  the sky, from the ground and how strong; `key` a soft light from the front; `sun` the sun or moon behind them, which throws
+ *  their shadow), its mist, what's on the air, its flames ([x, y, z, size]) and its ambience (unused since 2026-12-17: the home
+ *  screens only crackle with a fire). The scenery is in scripts/dais/scenes.py, laid out in these same metres. */
 export interface RaceScene {
-  sky: [string, string]; fog: number; ground: number; light: number; key: number;
-  air: 'motes' | 'snow' | 'flies' | 'ash' | 'leaves'; braziers: boolean; amb: Ground;
-  props: [string, number, number, number, number?][];
+  sky: [string, string]; hemi: [number, number, number]; key: Lamp; sun: Lamp; mist: [number, number];
+  air: keyof typeof AIR; fires?: [number, number, number, number][]; amb: Ground;
 }
 export const RACE_SCENE: Record<RaceId, RaceScene> = {
-  // Northshire: an abbey's stone pillars and old oaks in the evening, braziers lit.
-  human: { sky: ['#3a3048', '#7a5a4a'], fog: 0x4a3c40, ground: 0x3c4a2c, light: 0xffd8a8, key: 2.6, air: 'motes', braziers: true, amb: 'forest',
-    props: [['un_oak_2', -3.4, -5, 5.5, 1], ['un_oak_4', 3.6, -6, 6, 2], ['t_church_blue', 0.6, -15, 9, 0.3], ['un_oak_1', -5, -12, 7], ['t_flag_blue', 2.2, -3.4, 2.6, 0.4], ['f_bush_1_a', -2.2, -2.6, 0.8]] },
-  // Dun Morogh: snowy pines and rocks, snow falling, a cold blue dusk, braziers against it.
-  dwarf: { sky: ['#1c2a40', '#6a7c96'], fog: 0x5a6a80, ground: 0xc8d2de, light: 0xd8e4ff, key: 2.2, air: 'snow', braziers: true, amb: 'snow',
-    props: [['sn_pine_1', -2.8, -3.8, 4.6], ['sn_pine_3', 3, -4.6, 5.2, 1], ['sn_rock_2', -2, -2, 0.9, 0.5], ['sn_pine_2', -5, -9, 6], ['sn_pine_4', 4.4, -11, 7, 2], ['lm_dwarf_gate', 0, -14, 6.5], ['sn_rock_1', 2.2, -2.4, 0.7, 2]] },
-  // Teldrassil: violet trees at night, a moonwell's glow, fireflies.
-  nightelf: { sky: ['#0e0a24', '#3a2a5a'], fog: 0x2a2048, ground: 0x24304a, light: 0xc0b0ff, key: 2.0, air: 'flies', braziers: false, amb: 'moonwood',
-    props: [['mw_oak_1', -3, -4, 5.8], ['mw_oak_3', 3.2, -5, 6.4, 1.5], ['lm_moonarch', 0, -9, 4.6], ['mw_willow', -4.6, -10, 7], ['mw_oak_2', 2.8, -13, 7.5], ['lm_moonwell', 2.2, -2.8, 0.9]] },
-  // Dun Morogh's gnomish side: a drill and a great cog in the snow by Gnomeregan's gate, a teal dusk, sparks drifting.
-  gnome: { sky: ['#10242c', '#4a7a80'], fog: 0x4a6a70, ground: 0xb8c8cc, light: 0xc8fff4, key: 2.2, air: 'snow', braziers: false, amb: 'snow',
-    props: [['lm_gnome_drill', -3.4, -7, 4.6, 0.9], ['lm_cog', 3, -4.6, 2.6, -0.4], ['lm_minecart', -2.1, -2.2, 0.8, 1], ['sn_pine_2', -5.2, -11, 6], ['sn_pine_5', 4.8, -10, 6.5], ['lm_dwarf_gate', 0.5, -15, 6]] },
-  // Tirisfal: dead pines and graves in a green murk, lanterns, ash on the air.
-  deathless: { sky: ['#141c14', '#3c4a34'], fog: 0x2c3a2a, ground: 0x2a3024, light: 0xc8e8b0, key: 2.0, air: 'ash', braziers: false, amb: 'haunted',
-    props: [['hw_pine_o', -3, -4, 5], ['hw_pine_y', 3.2, -5, 5.6, 1], ['hw_gravestone', -1.9, -2, 0.9, 0.3], ['hw_grave_a', 2, -2.4, 0.9, -0.2], ['hw_post_lantern', 1.6, -3.2, 2.2], ['lm_mausoleum', -0.6, -12, 5], ['hw_dead_l', 4.6, -9, 5]] },
-  // Durotar: red cliffs and hide tents in a hot dusk, braziers.
-  orc: { sky: ['#40201a', '#c0704a'], fog: 0x8a4a34, ground: 0x8a4a30, light: 0xffc890, key: 2.6, air: 'motes', braziers: true, amb: 'canyons',
-    props: [['sv_cliff_3', -5, -7, 6], ['sv_cliff_2', 5.2, -8, 7, 2], ['lm_hidetent', 2.6, -3.8, 2.6, -0.6], ['lm_firepit', -2.2, -2.6, 0.7], ['sv_cliff_4', 0, -13, 9]] },
-  // The Echo Isles: palms, a tiki and the sea's green dusk.
-  troll: { sky: ['#123038', '#4a8c8a'], fog: 0x2e6a6a, ground: 0xb8a070, light: 0xffe0b8, key: 2.4, air: 'flies', braziers: true, amb: 'cove',
-    props: [['pk_palm_1', -3, -4, 5.4], ['pk_palm_2', 3.2, -4.6, 5.8, 1], ['lm_tiki', -2, -2.2, 1.8, 0.4], ['lm_troll_altar', 0, -11, 4], ['pk_palm_3', 4.8, -10, 6.5]] },
-  // Mulgore: a great totem on the plains at golden hour, hide tents, leaves on the wind.
-  tauren: { sky: ['#3a4a6a', '#e0b070'], fog: 0x9a8a6a, ground: 0x6a7a3a, light: 0xffe0a8, key: 2.6, air: 'leaves', braziers: true, amb: 'plains',
-    props: [['lm_great_totem', -2.8, -4.5, 5.5], ['lm_hidetent', 3, -4.4, 2.8, 0.8], ['lm_totem', 1.8, -2.4, 2, -0.3], ['hill', -2, -13, 4], ['un_oak_5', 5, -10, 6]] },
-  // Azuremyst: the Exodar's violet crystals fallen among blue woods, a lilac evening.
-  draenei: { sky: ['#141a40', '#6a5a9a'], fog: 0x4a4678, ground: 0x34506a, light: 0xd0c8ff, key: 2.3, air: 'motes', braziers: false, amb: 'moonwood',
-    props: [['mw_oak_1', -3.2, -5, 5.6], ['lm_crystal_spine', 3.2, -7, 3.8, 0.4], ['lm_crystals', -2, -2.4, 1.1, 0.5], ['mw_willow', 4.6, -11, 7, 1], ['lm_crystal_spine', -1.2, -14, 8, 2], ['mw_oak_2', -5.4, -10, 7]] },
-  // Eversong: golden woods in an endless spring evening, red banners.
-  bloodelf: { sky: ['#5a2c34', '#f0b468'], fog: 0xc08850, ground: 0x6a7438, light: 0xfff0d8, key: 2.5, air: 'leaves', braziers: true, amb: 'plains',
-    props: [['lm_ft_song_gold', -2.6, -6, 3.6], ['lm_ft_song_gold', 2.8, -8, 4.2, 1.4], ['t_flag_red', 1.2, -3.6, 2.4, 0.4], ['t_flag_red', -1.2, -3.6, 2.4, -0.4], ['lm_ft_song_gold', 0.2, -13, 5, 2.6], ['lm_ft_song_gold', -5.4, -12, 5.4, 4]] },
+  // Stormwind's canal walk at golden hour, the cathedral in the haze.
+  human: { sky: ['#4a6a9c', '#d8b48c'], hemi: [0xb4c4e4, 0x9a6034, 1.25], key: [0xffe4c8, 2.1, -2.6, 3.4, 5], sun: [0xffc078, 6.3, 4.6, 5, -5.6], mist: [0xffe2b8, 0.12], air: 'dust', amb: 'forest' },
+  // Dun Morogh, before Ironforge's gate, snow falling.
+  dwarf: { sky: ['#3c5c94', '#c0bccc'], hemi: [0xa8c4f0, 0xa4b0cc, 1.35], key: [0xe0ecff, 1.9, 2.2, 3.4, 5], sun: [0xffe0d0, 5.1, -4.6, 4.6, -5], mist: [0xe4ecff, 0.35], air: 'snow', fires: [[-1.2, 0.6, -2.16, 0.36], [1.2, 0.6, -2.16, 0.36]], amb: 'snow' },
+  // Dun Morogh's gnomish side: Gnomeregan's works in the snow.
+  gnome: { sky: ['#2a6470', '#c4b48c'], hemi: [0x9adce4, 0x9aa8a4, 1.3], key: [0xe0fbff, 1.9, -2.2, 3.4, 5], sun: [0xffd49c, 5.4, 4.6, 4.2, -5.4], mist: [0xd8f4f4, 0.4], air: 'snow', amb: 'snow' },
+  // Teldrassil by night: a moonwell, an arch and the moon.
+  nightelf: { sky: ['#080c28', '#1c3c60'], hemi: [0x5c78d0, 0x1c4454, 1.5], key: [0xb4c4ff, 1.7, -2.2, 3, 5], sun: [0x9cc0ff, 6.3, 1.4, 5.4, -4.6], mist: [0x6aa4d8, 0.4], air: 'flies', amb: 'moonwood' },
+  // Tirisfal: a crypt and its graves in a green murk.
+  deathless: { sky: ['#0c2422', '#2c5442'], hemi: [0x78b4a0, 0x344028, 1.45], key: [0xd8f0dc, 1.6, 2.2, 3, 5], sun: [0xa8ecc8, 4.8, -3.4, 5.2, -5], mist: [0x86b89c, 0.6], air: 'ash', amb: 'haunted' },
+  // A crag over Durotar under a burning sky.
+  orc: { sky: ['#4c1c2c', '#d87838'], hemi: [0xd08078, 0x8a4020, 1.25], key: [0xffdcc0, 2, 2.4, 3.2, 5], sun: [0xff8438, 7.5, -4.8, 3.6, -5.6], mist: [0xffa060, 0.22], air: 'embers', fires: [[-1.02, 0.1, -1.72, 0.22]], amb: 'canyons' },
+  // The Echo Isles at sundown.
+  troll: { sky: ['#24526c', '#e8a464'], hemi: [0x84bcc8, 0x9a6c3c, 1.25], key: [0xffe8d0, 2, -2.4, 3.2, 5], sun: [0xffa050, 7.2, 4.4, 3.8, -5.8], mist: [0xffd8a4, 0.25], air: 'flies', fires: [[1.2, 1.62, -2.2, 0.3], [-2, 1.62, -5.4, 0.3]], amb: 'cove' },
+  // Mulgore at the day's end, gold grass and red bluffs.
+  tauren: { sky: ['#34408c', '#e4a478'], hemi: [0x98a4e0, 0xa87430, 1.25], key: [0xffe8d0, 2, 2.4, 3.4, 5], sun: [0xffb060, 7.2, -4.8, 4, -5.4], mist: [0xffd8a0, 0.2], air: 'seeds', fires: [[0.95, 0.3, -7.15, 0.55]], amb: 'plains' },
+  // Azuremyst by the Exodar's wreck.
+  draenei: { sky: ['#181c5c', '#8c609c'], hemi: [0x8478dc, 0x3c3a64, 1.5], key: [0xdcd4ff, 1.8, 2.2, 3.2, 5], sun: [0xe0b0ff, 5.7, -4, 4.8, -5], mist: [0xb48ce0, 0.4], air: 'sparks', amb: 'moonwood' },
+  // Silvermoon at dusk, rose clouds over white and gold.
+  bloodelf: { sky: ['#7c4078', '#e8b08c'], hemi: [0xe0a0c4, 0xb07458, 1.3], key: [0xffeade, 2, -2.4, 3.4, 5], sun: [0xffb478, 6.3, 4.6, 4.2, -5.6], mist: [0xffd4c8, 0.1], air: 'petals', amb: 'plains' },
 };
 
-/** How the stage is framed and moves (m, radians, seconds). */
-const STAGE = { frame: [-1.0, 2.6], dais: 0.8, pet: [-0.62, -0.75] as const, companion: [0.66, 0.1] as const, turn: 0.42, perPx: 0.014, slow: 0.04, fade: 0.28, motes: 70 };
+/** What drifts on the air: how many, how big (m), how it goes (m a second: across, up), how far it sways, its colours, whether it
+ *  glows, whether it's a leaf or a petal turning over, and whether it blinks. */
+const AIR = {
+  dust: { n: 60, size: 0.022, go: [0.05, 0.05], sway: 0.25, colour: [0xffdca0, 0xfff0d0], glow: true },
+  snow: { n: 170, size: 0.032, go: [-0.12, -0.5], sway: 0.2, colour: [0xffffff, 0xdce8ff] },
+  flies: { n: 34, size: 0.036, go: [0, 0.02], sway: 0.7, colour: [0xd8ff80, 0xa0ffd0], glow: true, blink: true },
+  ash: { n: 80, size: 0.024, go: [0.1, -0.16], sway: 0.35, colour: [0xa8b8a0, 0x788478] },
+  embers: { n: 80, size: 0.022, go: [0.3, 0.42], sway: 0.35, colour: [0xff8020, 0xffc050], glow: true, blink: true },
+  seeds: { n: 60, size: 0.026, go: [0.4, 0.03], sway: 0.35, colour: [0xffe8a8, 0xffc870], glow: true },
+  sparks: { n: 60, size: 0.028, go: [0.02, 0.16], sway: 0.3, colour: [0xff90e8, 0xa8a0ff], glow: true, blink: true },
+  petals: { n: 46, size: 0.05, go: [0.28, -0.22], sway: 0.5, colour: [0xf07890, 0xf0b850], leaf: true },
+} satisfies Record<string, { n: number; size: number; go: [number, number]; sway: number; colour: [number, number]; glow?: boolean; leaf?: boolean; blink?: boolean }>;
+
+/** How the stage is seen (m, radians, seconds). `eye`, `wide` and `up` are the camera the pictures were filmed with (CAM in
+ *  scripts/dais/kit.py): how high it stands and how far back, and what of the plane the character stands on they hold. */
+const STAGE = { eye: [1.55, 8.2], wide: [-2.45, 2.45], up: [-1.7, 4.4], show: 2.72, tall: 2.9, foot: 0.3, pet: [-0.62, -0.75] as const, companion: [0.66, 0.1] as const, turn: 0.42, perPx: 0.014, slow: 0.04, fade: 0.28 };
+
+const at = (race: RaceId, map = '') => asset(`dais/${race}${map}.webp`);
+/** Fetch a race's picture ahead of its being looked at. */
+export function stageAhead(races: Iterable<RaceId>) { for (const r of new Set(races)) for (const m of ['', '-map']) new Image().src = at(r, m); }
+
+const NOISE = `float hh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float nn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hh(i), hh(i + vec2(1.0, 0.0)), f.x), mix(hh(i + vec2(0.0, 1.0)), hh(i + vec2(1.0, 1.0)), f.x), f.y); }`;
+const BACK_VERT = 'uniform vec4 uBox; varying vec2 vP; varying vec2 vS; void main() { vS = position.xy * 0.5 + 0.5; vP = mix(uBox.xy, uBox.zw, vS); gl_Position = vec4(position.xy, 1.0, 1.0); }';
+const BACK_FRAG = `uniform sampler2D uPic, uMap; uniform float uT, uFoot, uShown; uniform vec4 uMist; uniform vec3 uTop, uLow; varying vec2 vP; varying vec2 vS;
+${NOISE}
+void main() {
+  // (Past its sides on a wide screen the picture folds back into the dark.)
+  vec2 p = vP; float past = max(0.0, abs(p.x - 0.5) - 0.5); p.x = 1.0 - abs(1.0 - abs(p.x)); p.y = 1.0 - abs(1.0 - abs(p.y));
+  vec3 m = texture2D(uMap, p).rgb; float sway = max(0.0, m.b - 0.56) * 2.27, wet = max(0.0, 0.44 - m.b) * 2.27;
+  vec2 q = p;
+  q.x += sin(uT * 1.1 + p.x * 23.0 + p.y * 17.0) * (0.6 + 0.4 * sin(uT * 0.37 + p.x * 5.0)) * 0.0016 * sway + sin(uT * 0.23) * 0.0022 * m.r;
+  q.y += sin(uT * 1.7 + p.y * 140.0 + nn(vec2(p.x * 30.0, uT * 0.4)) * 6.0) * 0.0016 * wet;
+  vec3 c = texture2D(uPic, q).rgb;
+  float flick = 0.94 + 0.06 * sin(uT * 7.3) * sin(uT * 4.1 + p.x * 9.0) + 0.05 * sin(uT * 1.9 + p.x * 14.0);
+  c *= mix(1.0, flick, min(1.0, m.g * 1.3));
+  c += c * wet * 0.16 * smoothstep(0.5, 0.95, nn(vec2(p.x * 60.0, p.y * 150.0 - uT * 0.4)));
+  float fog = nn(vec2(p.x * 3.2 - uT * 0.045, p.y * 9.0 + uT * 0.02)) * 0.65 + nn(vec2(p.x * 7.0 - uT * 0.09, p.y * 19.0)) * 0.35;
+  c = mix(c, uMist.rgb, uMist.a * smoothstep(0.38, 0.85, fog) * smoothstep(0.02, 0.3, m.r) * smoothstep(0.62, 0.36, p.y));
+  // Darker behind the buttons and at the very top.
+  c *= mix(0.22, 1.0, smoothstep(0.1, 0.85, vS.y / max(uFoot, 0.01))) * (1.0 - 0.3 * smoothstep(0.9, 1.0, vS.y)) * exp(-past * 5.0);
+  gl_FragColor = vec4(mix(mix(uLow, uTop, smoothstep(uFoot, 1.0, vS.y)) * smoothstep(0.0, uFoot, vS.y), c, uShown), 1.0);
+}`;
+const AIR_VERT = `uniform float uT, uPx, uSize, uSway; uniform vec2 uGo; attribute vec4 aSeed; varying float vA; varying vec2 vR;
+void main() {
+  vec3 p = vec3((aSeed.x - 0.5) * 5.0, aSeed.y * 5.0 - 1.2, mix(-4.5, 1.8, aSeed.z)); float k = 0.6 + aSeed.w * 0.8;
+  p.x = mod(p.x + uGo.x * uT * k + 2.5, 5.0) - 2.5; p.y = mod(p.y + uGo.y * uT * k + 1.2, 5.0) - 1.2;
+  p.x += sin(uT * (0.5 + aSeed.w * 0.7) + aSeed.x * 40.0) * uSway; p.y += sin(uT * (0.4 + aSeed.z * 0.6) + aSeed.y * 40.0) * uSway * 0.4;
+  p.z += cos(uT * 0.4 + aSeed.w * 40.0) * uSway * 0.6;
+  vec4 v = viewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * v; gl_PointSize = uPx * uSize * k / -v.z;
+  vA = smoothstep(-1.2, -0.7, p.y) * smoothstep(3.8, 3.0, p.y) * smoothstep(2.5, 2.1, abs(p.x)); vR = vec2(aSeed.w * 6.3 + uT * (0.8 + aSeed.x), aSeed.w);
+}`;
+const AIR_FRAG = `uniform vec3 uA, uB; uniform float uT, uGlow, uLeaf, uBlink; varying float vA; varying vec2 vR;
+void main() {
+  vec2 p = gl_PointCoord * 2.0 - 1.0; float a;
+  if (uLeaf > 0.5) { float s = sin(vR.x), c = cos(vR.x); p = vec2(p.x * c - p.y * s, p.x * s + p.y * c); p.y /= 0.25 + 0.75 * abs(sin(vR.x * 1.3)); a = smoothstep(1.0, 0.7, abs(p.y) * 2.2 + p.x * p.x); }
+  else { float d = length(p); a = uGlow > 0.5 ? pow(max(0.0, 1.0 - d), 2.2) + smoothstep(0.35, 0.1, d) * 0.7 : smoothstep(1.0, 0.25, d) * 0.85; }
+  a *= vA * mix(1.0, 0.25 + 0.75 * max(0.0, sin(uT * (0.7 + vR.y) + vR.y * 60.0)), uBlink); if (a < 0.01) discard;
+  gl_FragColor = vec4(mix(uA, uB, vR.y) * a, uGlow > 0.5 ? 0.0 : a);
+}`;
+// The class's ring of light round their feet: a fine line, brighter where two glints go round it, in its own soft glow.
+const RING_FRAG = `uniform vec3 uC; uniform float uT; varying vec2 vUv;
+void main() { vec2 p = vUv * 2.0 - 1.0; float r = length(p) * 1.12, a = atan(p.y, p.x), d = abs(r - 0.8);
+  float glint = pow(0.5 + 0.5 * cos(a * 2.0 - uT * 0.5), 10.0), k = smoothstep(0.02, 0.006, d) * (0.75 + glint * 0.9) + exp(-d * 16.0) * (0.3 + glint * 0.25) + smoothstep(0.8, 0.1, r) * 0.05;
+  gl_FragColor = vec4(uC * k * (0.88 + 0.12 * sin(uT * 1.4)) * smoothstep(1.12, 0.95, r), 0.0); }`;
+const ADD = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor } as const;
+/** A colour as the screen has it (these shaders write straight to it). */
+const shown = (hex: number) => new THREE.Color().setHex(hex, THREE.LinearSRGBColorSpace);
 
 export class CharStage {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
-  private camera = new THREE.PerspectiveCamera(24, 1, 0.1, 60);
+  private camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
   private fig: Figure | null = null;
   private old: Figure | null = null;
   private fadeT = 0;
-  private ring: THREE.Mesh;
-  private glow: THREE.PointLight;
-  private hemi: THREE.HemisphereLight;
-  private key: THREE.DirectionalLight;
-  private floor: THREE.Mesh;
-  private braziers = new THREE.Group();
-  private sets = new Map<RaceId, THREE.Group>();
-  private race: RaceId | null = null;
-  private air: RaceScene['air'] = 'motes';
+  private hemi = new THREE.HemisphereLight();
+  private key = new THREE.DirectionalLight();
+  private sun = new THREE.DirectionalLight();
+  private glow = new THREE.PointLight(0xffffff, 2.2, 2.6, 1.6);
+  private back: THREE.ShaderMaterial;
+  private ring: THREE.ShaderMaterial;
+  private air: THREE.ShaderMaterial;
   private motes: THREE.Points;
+  private shade: THREE.ShadowMaterial;
+  private fires = new THREE.Group();
   private torches: { light: THREE.PointLight; phase: number }[] = [];
+  private race: RaceId | null = null;
+  private seen = 0;
   private raf = 0;
   private last = performance.now();
   private spin = 0;
@@ -89,48 +148,41 @@ export class CharStage {
   /** Each figure's pet at their side (the Hunter's beast, the Warlock's demon), standing in their root so it turns and fades with them. */
   private pets = new Map<Figure, Figure>(); private companions = new Map<Figure, { fig: Figure; after: () => void }>();
 
-  constructor(private canvas: HTMLCanvasElement) {
+  /** `canvas` fills the screen; the character stands in the part of it that `box` (its parent) covers, `under` pixels left below for the name. */
+  constructor(private canvas: HTMLCanvasElement, private under = 62, private box = canvas.parentElement ?? canvas) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); quickShaders(this.renderer);
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.15;
+    this.renderer.toneMappingExposure = 1.1;
+    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // The picture, behind everything.
+    this.back = new THREE.ShaderMaterial({ vertexShader: BACK_VERT, fragmentShader: BACK_FRAG, depthTest: false, depthWrite: false, uniforms: {
+      uPic: { value: null }, uMap: { value: null }, uT: U.time, uBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uFoot: { value: 0.2 }, uShown: { value: 0 }, uMist: { value: new THREE.Vector4() }, uTop: { value: new THREE.Color() }, uLow: { value: new THREE.Color() } } });
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.back); back.frustumCulled = false; back.renderOrder = -10; this.scene.add(back);
+    // The light on the character: the sky's, a soft one from the front, the sun behind them, and the ring's.
+    this.glow.position.set(0, 0.3, 0.35);
+    this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); this.sun.shadow.radius = 5; this.sun.shadow.bias = -0.002; this.sun.shadow.normalBias = 0.02;
+    Object.assign(this.sun.shadow.camera, { left: -2.2, right: 2.2, top: 2.6, bottom: -2.2, near: 1, far: 16 });
+    this.scene.add(this.hemi, this.key, this.sun, this.glow);
+    // Their shadow falls on the dais, down its steps and over the ground, none of which is drawn here (the picture has them).
+    this.shade = new THREE.ShadowMaterial({ opacity: 0.5 });
+    const falls = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [1.07, 0], [1.08, -0.2], [1.42, -0.2], [1.43, -0.42], [6, -0.42]].map(([x, y]) => new THREE.Vector2(x, y)), 48), this.shade);
+    this.shade.side = THREE.DoubleSide; falls.receiveShadow = true; falls.renderOrder = -9; this.scene.add(falls);
+    const dark = document.createElement('canvas'); dark.width = dark.height = 64;
+    const g2 = dark.getContext('2d')!, gr = g2.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, '#000c'); gr.addColorStop(0.45, '#0006'); gr.addColorStop(1, '#0000'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64);
+    const foot = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.95), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(dark), transparent: true, depthWrite: false }));
+    foot.rotation.x = -Math.PI / 2; foot.position.y = 0.012; foot.renderOrder = -8; this.scene.add(foot);
+    this.ring = new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: RING_FRAG, uniforms: { uC: { value: new THREE.Color(1, 1, 1) }, uT: U.time }, ...ADD });
+    const ring = new THREE.Mesh(new THREE.PlaneGeometry(2.24, 2.24), this.ring); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.016; ring.renderOrder = -7; this.scene.add(ring);
+    // What drifts on the air, moved by its shader.
+    const most = Math.max(...Object.values(AIR).map(a => a.n)), g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(most * 3), 3)); g.setAttribute('aSeed', new THREE.BufferAttribute(Float32Array.from({ length: most * 4 }, () => Math.random()), 4));
+    this.air = new THREE.ShaderMaterial({ vertexShader: AIR_VERT, fragmentShader: AIR_FRAG, ...ADD, uniforms: { uT: U.time, uPx: { value: 1 }, uSize: { value: 0.03 }, uSway: { value: 0 }, uGo: { value: new THREE.Vector2() },
+      uA: { value: shown(0xffffff) }, uB: { value: shown(0xffffff) }, uGlow: { value: 0 }, uLeaf: { value: 0 }, uBlink: { value: 0 } } });
+    this.motes = new THREE.Points(g, this.air); this.motes.frustumCulled = false; this.motes.renderOrder = 5;
+    this.scene.add(this.motes, this.fires);
     this.fit();
-    // A key from the front (the homeland's light), a cool rim from behind, a soft fill, and the class's light from the ring.
-    this.hemi = new THREE.HemisphereLight(0xb8c4dc, 0x1c140c, 1.0); this.scene.add(this.hemi);
-    this.key = new THREE.DirectionalLight(0xffdcb0, 2.6); this.key.position.set(1.6, 3.2, 4); this.scene.add(this.key);
-    const rim = new THREE.DirectionalLight(0x9ab8ff, 2.2); rim.position.set(-2.5, 2.8, -3.5); this.scene.add(rim);
-    this.glow = new THREE.PointLight(0xffffff, 3, 3.2, 1.6); this.glow.position.set(0, 0.35, 0.4); this.scene.add(this.glow);
-    // The dais: a low drum of worn stone with a bevelled lip, and the class's ring of light set into its top.
-    const stone = new THREE.MeshStandardMaterial({ color: 0x5a5450, roughness: 0.92, flatShading: true });
-    const drum = new THREE.Mesh(new THREE.CylinderGeometry(STAGE.dais, STAGE.dais + 0.12, 0.26, 28), stone); drum.position.y = -0.13;
-    const lip = new THREE.Mesh(new THREE.CylinderGeometry(STAGE.dais + 0.18, STAGE.dais + 0.24, 0.12, 28), new THREE.MeshStandardMaterial({ color: 0x3c3834, roughness: 0.95, flatShading: true }));
-    lip.position.y = -0.3;
-    this.ring = new THREE.Mesh(new THREE.RingGeometry(STAGE.dais * 0.72, STAGE.dais * 0.8, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
-    this.ring.rotation.x = -Math.PI / 2; this.ring.position.y = 0.006;
-    this.scene.add(drum, lip, this.ring);
-    // The ground of the homeland, fading into its fog.
-    this.scene.fog = new THREE.Fog(0x15121a, 9, 24);
-    this.floor = new THREE.Mesh(new THREE.CircleGeometry(30, 48), new THREE.MeshStandardMaterial({ color: 0x2e2a2c, roughness: 1 }));
-    this.floor.rotation.x = -Math.PI / 2; this.floor.position.y = -0.36; this.scene.add(this.floor);
-    // Braziers either side behind, for the homelands that have them.
-    const iron = new THREE.MeshStandardMaterial({ color: 0x2a2018, roughness: 0.6, metalness: 0.5 });
-    for (const side of [-1, 1]) {
-      const x = side * 1.2, z = -2.2;
-      const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.12, 1.5, 6), iron); stand.position.set(x, 0.39, z);
-      const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.1, 0.18, 8), iron); bowl.position.set(x, 1.2, z);
-      const [flame] = fireMeshes([{ x, y: 1.5 - heightAt(x, z), z, size: 0.34, colour: 0xff9034, flame: true }], [], new THREE.Texture()); // (as the zones' torches burn: fires.ts)
-      const light = new THREE.PointLight(0xff9a40, 4, 5, 1.4); light.position.set(x, 1.7, z + 0.3);
-      this.torches.push({ light, phase: side * 1.7 });
-      this.braziers.add(stand, bowl, flame, light);
-    }
-    this.scene.add(this.braziers);
-    // What drifts in the air: motes rising, snow falling, fireflies wandering, ash or leaves blowing.
-    const pos = new Float32Array(STAGE.motes * 3);
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    this.motes = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.035, color: 0xffffff, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false }));
-    for (let i = 0; i < STAGE.motes; i++) this.placeMote(i, true);
-    this.scene.add(this.motes);
     // Swipe left or right to spin them round; they carry on a little after you let go, slowing to a stop.
     canvas.style.touchAction = 'none';
     let lastX = 0;
@@ -146,63 +198,47 @@ export class CharStage {
     this.tick();
   }
 
-  /** A mote put back where it starts (or, at first, anywhere along its way). */
-  private placeMote(i: number, anywhere = false) {
-    const a = (this.motes.geometry.attributes.position as THREE.BufferAttribute).array as Float32Array;
-    const wide = this.air === 'motes' ? 0 : 1;
-    const ang = Math.random() * Math.PI * 2, r = wide ? 0.6 + Math.random() * 3.4 : STAGE.dais * (0.4 + Math.random() * 0.9);
-    a[i * 3] = Math.cos(ang) * r; a[i * 3 + 2] = Math.sin(ang) * r * (wide ? 0.8 : 1) - (wide ? 1 : 0);
-    a[i * 3 + 1] = anywhere ? Math.random() * 3.4 - 0.3 : this.air === 'snow' || this.air === 'ash' || this.air === 'leaves' ? 3.4 : this.air === 'flies' ? Math.random() * 2.4 : 0;
-  }
-
   private fit = () => {
-    const w = this.canvas.clientWidth || 300, h = this.canvas.clientHeight || 400;
+    const w = this.canvas.clientWidth || 300, h = this.canvas.clientHeight || 400, all = this.canvas.getBoundingClientRect(), b = this.box.getBoundingClientRect();
     this.renderer.setSize(w, h, false);
-    this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
-    // The frame holds the tallest heroes (and the dais under them, with room below it for the name), seen from a little
-    // above, so the smaller races stand smaller; on a narrow screen it steps back to keep the dais in.
-    const tan = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)), [lo, hi] = STAGE.frame;
-    const dist = Math.max((hi - lo) / 2 / tan, (STAGE.dais + 0.25) / tan / this.camera.aspect), mid = (hi + lo) / 2;
-    this.camera.position.set(0, mid + 0.6, dist);
-    this.camera.lookAt(0, mid, 0);
+    // Their feet stand above the name, with the dais's front in view under them; the tallest just fit between there and the
+    // top, so the smaller races stand smaller. `px`: how many pixels a metre is, where they stand.
+    const foot = b.bottom - all.top - this.under, top = Math.max(0, b.top - all.top) + 34;
+    const px = Math.min(w / STAGE.show, (foot - top) / (STAGE.tall + STAGE.foot)), y = foot - STAGE.foot * px;
+    const [eye, back] = STAGE.eye, near = this.camera.near, k = near / back, left = -w / 2 / px, up = y / px, down = (y - h) / px;
+    this.camera.position.set(0, eye, back); this.camera.rotation.set(0, 0, 0); this.camera.updateMatrixWorld();
+    this.camera.projectionMatrix.makePerspective(left * k, -left * k, (up - eye) * k, (down - eye) * k, near, this.camera.far);
+    this.camera.projectionMatrixInverse.copy(this.camera.projectionMatrix).invert();
+    const share = (v: number, [a, z]: number[]) => (v - a) / (z - a);
+    this.back.uniforms.uBox.value.set(share(left, STAGE.wide), share(down, STAGE.up), share(-left, STAGE.wide), share(up, STAGE.up));
+    this.back.uniforms.uFoot.value = 1 - (foot + 8) / h;
+    this.air.uniforms.uPx.value = px * back * this.renderer.getPixelRatio();
   };
 
-  /** The backdrop of a race's homeland (its scenery loaded the first time it's wanted). */
+  /** A race's homeland (its picture fetched the first time it's wanted, and faded in). */
   setRace(race: RaceId) {
     if (race === this.race) return;
     this.race = race;
-    const sc = RACE_SCENE[race];
-    (this.scene.fog as THREE.Fog).color.setHex(sc.fog);
-    (this.floor.material as THREE.MeshStandardMaterial).color.setHex(sc.ground);
-    this.key.color.setHex(sc.light); this.key.intensity = sc.key;
-    this.hemi.color.setHex(sc.light).lerp(new THREE.Color(0xb8c4dc), 0.5); this.hemi.groundColor.setHex(sc.ground).multiplyScalar(0.4);
-    this.braziers.visible = sc.braziers;
-    for (const t of this.torches) t.light.visible = sc.braziers;
-    this.air = sc.air;
-    const mat = this.motes.material as THREE.PointsMaterial;
-    mat.size = sc.air === 'snow' ? 0.05 : sc.air === 'leaves' ? 0.07 : sc.air === 'flies' ? 0.06 : 0.035;
-    mat.blending = sc.air === 'snow' || sc.air === 'leaves' || sc.air === 'ash' ? THREE.NormalBlending : THREE.AdditiveBlending;
-    mat.needsUpdate = true;
-    for (let i = 0; i < STAGE.motes; i++) this.placeMote(i, true);
-    this.tintAir();
-    for (const [r, g] of this.sets) g.visible = r === race;
-    if (this.sets.has(race)) return;
-    const set = new THREE.Group(); this.sets.set(race, set); this.scene.add(set);
-    for (const [kind, x, z, tall, turn = 0] of sc.props) void propGroup(kind).then(g => {
-      if (this.gone) return;
-      // Stood on the ground at its height, whatever size the model was made.
-      const box = new THREE.Box3().setFromObject(g), h = box.max.y - box.min.y || 1, k = tall / h;
-      g.scale.setScalar(k); g.position.set(x, -0.36 - box.min.y * k, z); g.rotation.y = turn;
-      set.add(g);
-    }).catch(() => { /* (a missing piece: the backdrop does without it) */ });
-  }
-
-  /** The air's colour: the class's light in motes and fireflies, white snow, grey ash, autumn leaves. */
-  private class = new THREE.Color(0xffffff);
-  private tintAir() {
-    const c = (this.motes.material as THREE.PointsMaterial).color;
-    if (this.air === 'snow') c.setHex(0xf4f8ff); else if (this.air === 'ash') c.setHex(0x9aa490); else if (this.air === 'leaves') c.setHex(0xc89040);
-    else if (this.air === 'flies') c.setHex(0xd8ff9a); else c.copy(this.class).lerp(new THREE.Color(0xffffff), 0.45);
+    const sc = RACE_SCENE[race], u = this.back.uniforms, a: typeof AIR[keyof typeof AIR] & { glow?: boolean; leaf?: boolean; blink?: boolean } = AIR[sc.air];
+    this.hemi.color.setHex(sc.hemi[0]); this.hemi.groundColor.setHex(sc.hemi[1]); this.hemi.intensity = sc.hemi[2];
+    for (const [l, [colour, power, x, y, z]] of [[this.key, sc.key], [this.sun, sc.sun]] as const) { l.color.setHex(colour); l.intensity = power; l.position.set(x, y, z); }
+    this.shade.color.setHex(sc.hemi[1]).multiplyScalar(0.12);
+    const m = shown(sc.mist[0]); u.uMist.value.set(m.r, m.g, m.b, sc.mist[1]);
+    const raw = (css: string) => shown(parseInt(css.slice(1), 16)); u.uTop.value = raw(sc.sky[0]); u.uLow.value = raw(sc.sky[1]);
+    this.motes.geometry.setDrawRange(0, a.n);
+    const v = this.air.uniforms; v.uSize.value = a.size * 2; v.uSway.value = a.sway; v.uGo.value.set(...a.go); v.uA.value = shown(a.colour[0]); v.uB.value = shown(a.colour[1]); v.uGlow.value = a.glow ? 1 : 0; v.uLeaf.value = a.leaf ? 1 : 0; v.uBlink.value = a.blink ? 1 : 0;
+    // Its flames (as the zones' torches burn: fires.ts), each with its light.
+    this.fires.clear(); this.torches = [];
+    if (sc.fires) {
+      this.fires.add(...fireMeshes(sc.fires.map(([x, y, z, size]) => ({ x, y: y - heightAt(x, z), z, size, colour: 0xff9034, flame: true })), [], new THREE.Texture()));
+      for (const [x, y, z, size] of sc.fires) { const light = new THREE.PointLight(0xff8a30, 1, 4.5, 1.4); light.position.set(x, y + size, z + 0.3); this.torches.push({ light, phase: x * 1.7 }); this.fires.add(light); }
+    }
+    u.uShown.value = this.seen = 0; u.uPic.value?.dispose(); u.uMap.value?.dispose(); u.uPic.value = u.uMap.value = null;
+    const load = (map = '') => new THREE.TextureLoader().loadAsync(at(race, map)).then(t => { t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t; });
+    void Promise.all([load(), load('-map')]).then(([pic, map]) => {
+      if (this.gone || this.race !== race) { pic.dispose(); map.dispose(); return; }
+      u.uPic.value = pic; u.uMap.value = map; this.seen = 0.001;
+    }).catch(() => { /* (offline and never fetched: they stand before the plain sky) */ });
   }
 
   /** Put a character on the dais (the last one fades out as they fade in), with their class's colour on the ring, and
@@ -235,17 +271,15 @@ export class CharStage {
       f.root.add(c.root); this.companions.set(f, { fig: c, after });
       this.setOpacity(f, this.fadeT / STAGE.fade);
     }).catch(() => { /* (as the pet's) */ });
-    this.class.set(colour);
-    (this.ring.material as THREE.MeshBasicMaterial).color.copy(this.class);
-    this.glow.color.copy(this.class);
+    this.glow.color.set(colour); this.ring.uniforms.uC.value.setHex(this.glow.color.getHex(), THREE.LinearSRGBColorSpace);
     this.setRace(race);
-    this.tintAir();
   }
 
   private setOpacity(f: Figure, a: number) {
     f.root.traverse(o => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
+      if (!m.userData.shell) m.castShadow = true;
       for (const mat of Array.isArray(m.material) ? m.material : [m.material]) {
         mat.userData.baseOpacity ??= mat.opacity; mat.userData.baseTransparent ??= mat.transparent;
         mat.transparent = a < 1 || mat.userData.baseTransparent; mat.opacity = mat.userData.baseOpacity * a;
@@ -263,22 +297,9 @@ export class CharStage {
       if (this.old) { this.setOpacity(this.old, 1 - k); if (k >= 1) { this.scene.remove(this.old.root); this.pets.delete(this.old); this.companions.delete(this.old); this.old = null; } }
     }
     for (const f of [this.fig, this.old]) if (f) { f.root.rotation.y = this.turn; f.mixer.update(dt); this.pets.get(f)?.mixer.update(dt); const c = this.companions.get(f); c?.fig.mixer.update(dt); c?.after(); }
-    // The air: motes climb, snow, ash and leaves fall and drift, fireflies wander; any gone past the frame start again.
-    const p = this.motes.geometry.attributes.position as THREE.BufferAttribute, a = p.array as Float32Array;
-    for (let i = 0; i < STAGE.motes; i++) {
-      const sway = Math.sin(now / 900 + i) * dt;
-      if (this.air === 'motes') { a[i * 3 + 1] += dt * (0.18 + (i % 5) * 0.05); a[i * 3] += sway * 0.04; }
-      else if (this.air === 'flies') { a[i * 3] += Math.sin(now / 1300 + i * 2.1) * dt * 0.25; a[i * 3 + 1] += Math.sin(now / 1700 + i) * dt * 0.15; a[i * 3 + 2] += Math.cos(now / 1500 + i) * dt * 0.2; }
-      else { a[i * 3 + 1] -= dt * (this.air === 'snow' ? 0.35 + (i % 4) * 0.08 : 0.25 + (i % 3) * 0.06); a[i * 3] += sway * (this.air === 'leaves' ? 0.5 : 0.15) + (this.air === 'leaves' ? dt * 0.3 : 0); }
-      if (a[i * 3 + 1] > 3.4 || a[i * 3 + 1] < -0.4 || Math.abs(a[i * 3]) > 5) this.placeMote(i);
-    }
-    p.needsUpdate = true;
-    // Fireflies blink; the braziers flicker; the ring breathes, slowly.
-    if (this.air === 'flies') (this.motes.material as THREE.PointsMaterial).opacity = 0.55 + Math.sin(now / 400) * 0.3;
-    else (this.motes.material as THREE.PointsMaterial).opacity = 0.75;
     U.time.value = now / 1000;
-    for (const t of this.torches) { const k = 0.85 + Math.sin(now / 90 + t.phase) * 0.08 + Math.sin(now / 37 + t.phase * 3) * 0.06; t.light.intensity = 4 * k; }
-    (this.ring.material as THREE.MeshBasicMaterial).opacity = 0.6 + Math.sin(now / 700) * 0.15;
+    if (this.seen > 0 && this.seen < 1) { this.seen = Math.min(1, this.seen + dt / 0.35); this.back.uniforms.uShown.value = this.seen; }
+    for (const t of this.torches) t.light.intensity = 2.6 * (0.85 + Math.sin(now / 90 + t.phase) * 0.08 + Math.sin(now / 37 + t.phase * 3) * 0.06);
     this.renderer.render(this.scene, this.camera);
     this.raf = requestAnimationFrame(this.tick);
   };
@@ -287,6 +308,7 @@ export class CharStage {
     this.gone = true;
     cancelAnimationFrame(this.raf);
     removeEventListener('resize', this.fit);
+    this.back.uniforms.uPic.value?.dispose(); this.back.uniforms.uMap.value?.dispose();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
   }

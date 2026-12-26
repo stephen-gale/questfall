@@ -42,6 +42,9 @@ export const OWN_COVERS: Record<string, string> = {
   blue_aspect_helm: 'e', cowl_of_defiance: 'hen', malefic_mask_of_the_shadows: 'hen', geistlords_punishment_sack: 'hen', uni_mind_headdress: 'he',
 };
 
+/** Helms with a beard of their own, modelled as their one part that isn't metal or alight: left off a woman (`<class><file>`). */
+const BEARDED = new Set(['knight8']);
+
 /** How bright their gems, eyes and orbs burn (over the light on them): short of white, so each keeps its colour. */
 const GLOW = 0.5;
 const sets = new Map<string, THREE.Group>(), asked = new Map<string, Promise<void>>(), atlases = new Map<string, Promise<THREE.Texture>>();
@@ -79,17 +82,17 @@ export function wearTiers(f: Figure, cls: ClassId | undefined, race: string | un
     if (!set || !id || on[slot]) continue;
     const from = sets.get(id);
     if (!from) { waiting.add(slot); loads.add(fetchSet(set, race, other)); continue; }
-    on[slot] = { id, parts: bind(f, from.getObjectByName(`Tier_${slot}`)) };
+    on[slot] = { id, parts: bind(f, from.getObjectByName(`Tier_${slot}`), slot === 'head' && BEARDED.has(set) && !!heroOf(f.key)?.woman) };
   }
   if (loads.size) void Promise.all(loads).then(again, () => { /* (the set it stands in for stays on) */ });
   return waiting;
 }
-/** A piece's meshes on the figure's own bones. */
-function bind(f: Figure, piece: THREE.Object3D | undefined): THREE.Object3D[] {
+/** A piece's meshes on the figure's own bones (`shaven`: without its beard). */
+function bind(f: Figure, piece: THREE.Object3D | undefined, shaven = false): THREE.Object3D[] {
   const out: THREE.Object3D[] = [], bones = (f.body.userData.bones ??= boneMap(f.body)) as Map<string, THREE.Bone>;
   piece?.traverse(o => {
     const m = o as THREE.SkinnedMesh;
-    if (!m.isSkinnedMesh) return;
+    if (!m.isSkinnedMesh || shaven && !/_(metal|glow)$/.test((m.material as THREE.Material).name)) return;
     const mat = (m.material as THREE.MeshStandardMaterial).clone();
     if (!/_glow$/.test(mat.name)) { mat.emissive = new THREE.Color(0, 0, 0); paintFigure(mat); f.materials.push(mat); } // (as makeFigure's: a glow keeps its light, and stays out of the hit flash)
     const s = new THREE.SkinnedMesh(m.geometry, mat);

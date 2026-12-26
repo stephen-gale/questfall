@@ -84,7 +84,7 @@ import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type S
 import { checkToken, getToken, setToken } from './ui/github';
 import { RUN_VERSION, loadRun, saveRun, staleRun, type RunSave } from './ui/runSave';
 import { accountLine, heroLine, hhmm, losses, parseStats, purse } from './ui/dashboard';
-import { CharStage, RACE_SCENE } from './ui/charStage';
+import { CharStage, RACE_SCENE, stageAhead } from './ui/charStage';
 import { activeId, canMake, characters, changeRace, changeSex, deleteCharacter, dropTestCharacter, isStale, newborn, newCharacter, newcomer, renameCharacter, selectCharacter, untouched } from './ui/roster';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -1474,7 +1474,7 @@ async function start() {
     $('hset').addEventListener('click', () => settingsScreen());
     document.body.classList.add('menu'); controls.setAutoRun(false); // (logged out: he doesn't run on)
     $('mute').addEventListener('click', toggleMute);
-    enterButton(() => picked); getReady();
+    enterButton(() => picked); getReady(); stageAhead(heroes.map(h => raceOf(h.profile)));
   };
   /** A character on their dais (tapped by their portrait on the home screen; swipe to spin them), in front of their
    *  race's homeland, their pet and companion with them. */
@@ -2590,7 +2590,7 @@ async function start() {
       <div class="tabs">${(['he', 'she'] as const).map(x => `<button class="alt" data-sex="${x}">${SEX_NAMES[x]}</button>`).join('')}</div>
       <div class="namerow"><input id="cname" maxlength="${NAME_MAX}" value="${esc(rolled)}" autocomplete="off" spellcheck="false" aria-label="Name"><button id="croll" class="alt" aria-label="Another name">${DICE_ICON}</button></div>
       <button id="cmake">Create</button></div>`);
-    const input = $('cname') as HTMLInputElement, dais = stage = new CharStage($('selcv') as HTMLCanvasElement);
+    const input = $('cname') as HTMLInputElement, dais = stage = new CharStage($('selcv') as HTMLCanvasElement, 40);
     dais.setRace(race);
     const pick = (to: Sex) => {
       sex = to;

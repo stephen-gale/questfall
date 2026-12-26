@@ -33,6 +33,7 @@ function wornOf(cls: ClassId, spec: Spec): Partial<Record<GearSlot, Item>> {
   }
   return worn;
 }
+performance.setResourceTimingBufferSize(1e5); // (counted below: a sheet of many asks for more than the usual 250)
 const settle = async () => { // (every texture and model asked for is in)
   let last = -1;
   for (let quiet = 0; quiet < 3;) { await new Promise(r => setTimeout(r, 60)); const n = performance.getEntriesByType('resource').length; quiet = n === last ? quiet + 1 : 0; last = n; }
@@ -43,7 +44,7 @@ const lights = (scene: THREE.Scene, k = 1) => {
   const b = new THREE.DirectionalLight(0x8ab0ff, 2 * k); b.position.set(3, 2, -3); scene.add(b);
 };
 
-export interface Hero { cls: ClassId; race?: RaceId; sex?: Sex; worn: Spec; style?: Style; yaw?: number; clip?: string; time?: number; w?: number; h?: number; bg?: string; face?: boolean }
+export interface Hero { cls: ClassId; race?: RaceId; sex?: Sex; worn: Spec; style?: Style; yaw?: number; clip?: string; time?: number; w?: number; h?: number; bg?: string; face?: boolean; turns?: number[]; heads?: number[] /* the same, seen again from each of these beside it, whole or close to the head */ }
 async function hero(o: Hero): Promise<string> {
   await ready; await request([figureOf(o.cls, o.race, o.sex)]);
   const w = o.w ?? 420, h = o.h ?? 560, scene = new THREE.Scene(); lights(scene);
@@ -55,8 +56,12 @@ async function hero(o: Hero): Promise<string> {
   const box = new THREE.Box3().setFromObject(f.root, true), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
   const cam = new THREE.PerspectiveCamera(26, w / h, 0.1, 50), d = Math.max(size.y, size.x * h / w) * 0.56 / Math.tan(THREE.MathUtils.degToRad(13));
   cam.position.set(mid.x, mid.y + size.y * 0.1, mid.z + d); cam.lookAt(mid);
-  if (o.face) { const head = f.body.getObjectByName('head')!.getWorldPosition(new THREE.Vector3()); head.y += size.y * 0.09; cam.position.set(head.x, head.y + 0.1, head.z + d * 0.38); cam.lookAt(head); }
-  renderer.setSize(w, h, false); renderer.toneMappingExposure = 1.2; renderer.render(scene, cam);
+  const close = () => { f.root.updateMatrixWorld(true); const head = f.body.getObjectByName('head')!.getWorldPosition(new THREE.Vector3()); head.y += size.y * 0.09; cam.position.set(head.x, head.y + 0.1, head.z + d * 0.38); cam.lookAt(head); };
+  if (o.face) close();
+  const whole = 1 + (o.turns?.length ?? 0), views = [f.root.rotation.y, ...(o.turns ?? []), ...(o.heads ?? [])];
+  renderer.setSize(w * views.length, h, false); renderer.toneMappingExposure = 1.2; renderer.setScissorTest(true);
+  views.forEach((yaw, i) => { f.root.rotation.y = yaw; if (i >= whole) close(); renderer.setViewport(w * i, 0, w, h); renderer.setScissor(w * i, 0, w, h); renderer.render(scene, cam); });
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, w * views.length, h);
   const out = canvas.toDataURL('image/png'); freeFigure(f.root);
   return out;
 }

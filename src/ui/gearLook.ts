@@ -406,7 +406,7 @@ function wearFace(f: Figure, kind: 'plate' | 'leather' | 'cloth', n: number | un
   const own = f.body.userData.tierHelm as string | undefined; // (a helm of Tiers 2 to 3)
   const covered = (what: keyof Covers) => closed || (own !== undefined ? own.includes(what[0]) : n !== undefined && COVERS[kind][what].includes(n));
   const show = (name: string, on: boolean) => { const o = f.body.getObjectByName(name); if (o) o.visible = on; };
-  show('Race_Beard', !covered('hair')); show('Race_Hair', !covered('hair'));
+  show('Race_Beard', !covered('hair')); show('Race_Hair', !covered('hair') && !(covered('ears') && raceSkin(f).race === 'bloodelf')); // (a blood elf's falls down the back: a helm that comes down over the ears has it inside)
   for (const s of ['L', 'R']) show(`Race_Brow_${s}`, !covered('hair') && !covered('ears') && !covered('nose')); // (the blood elves' long brows)
   if (raceSkin(f).race !== 'gnome') return;
   show('Race_Ear_L', !covered('ears')); show('Race_Ear_R', !covered('ears'));

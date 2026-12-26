@@ -40,7 +40,7 @@ def redemption(k, w):
             sheet(p, w.gold, HEAD, k.HD(0.45, 0.505, [(1.64, 1.04, 0.04), (1.5, 1.04, 0.03), (1.38, 0.99, 0.0)], *sorted((q * 30, q * 92)), keel=0.0), ns=6, rim=w.rim, top_rim=True, rim_w=0.022)
             for i, (a, L) in enumerate(((78, 0.44), (56, 0.4), (32, 0.34))): t = math.radians(a); plaque(p, w.wing if i == 0 else w.gold, w.rim, [(0, -0.05), (L * 0.6, -0.085), (L, 0.02), (L * 0.6, 0.06), (0, 0.05)], (0.34 * q, hy - 0.36, 1.84), (math.cos(t) * q, 0.3, math.sin(t)), (-math.sin(t) * q, 0, math.cos(t)), HEAD, thick=0.03, rim_w=0.016)
         plaque(p, w.gold, w.rim, [(-0.035, -0.26), (0.035, -0.26), (0.05, 0.0), (0.09, 0.16), (0, 0.26), (-0.09, 0.16), (-0.05, 0.0)], (0, hy - 0.59, 1.84), (1, 0, 0), (0, 0.13, 1), HEAD, thick=0.045, rim_w=0.016)
-    k.gem('head', w.gem_g, (0, hy - 0.61, 1.96), (0.034, 0.022, 0.05), HEAD); eyes(k, w.eye_g, z=1.68, r=0.032, y=0.5)
+    k.gem('head', w.gem_g, (0, hy - 0.61, 1.96), (0.034, 0.022, 0.05), HEAD)
     k.lames(3, 0.2, w.gold, w.rim, sleeve=w.under, m='metal'); k.cap(w.gold, w.rim, 0.3, m='metal')
     with k.on('shoulders', 'metal', True, True) as p:
         for a, L, W in ((64, 0.72, 0.13), (46, 0.84, 0.14), (28, 0.76, 0.12), (12, 0.56, 0.1)): blade(p, w.wing, w.rim, Q + V(-0.02, 0.1 + a * 0.0008, 0.04), a, L, W, SHO, hook=0.7, thick=0.04, rim_w=0.028)

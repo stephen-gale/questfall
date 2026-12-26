@@ -4,6 +4,7 @@ import { FACTIONS, RACES, RACES_FOR, factionOf, racesFor, RACE_BLURB, RACE_NAMES
 import { figureFor, figureOf } from './models';
 import { heroOf } from './physique';
 
+const DAIS = import.meta.glob('../../public/dais/*.webp', { query: '?url' });
 const MODELS = import.meta.glob('../../public/models/*.glb', { query: '?url' });
 describe('races', () => {
   it('reads a stored race, and anything else (or none) as Human', () => {
@@ -13,6 +14,9 @@ describe('races', () => {
   });
   it('names and describes every race', () => {
     for (const r of RACES) { expect(RACE_NAMES[r]).toBeTruthy(); expect(RACE_BLURB[r]).toBeTruthy(); }
+  });
+  it('has a homeland filmed for the dais screen of every race, and its map (docs/dais.md)', () => {
+    for (const r of RACES) for (const f of [r, `${r}-map`]) expect(DAIS, f).toHaveProperty([`../../public/dais/${f}.webp`]);
   });
   it('puts every race on one side', () => {
     expect([...FACTIONS.alliance.races, ...FACTIONS.horde.races].sort()).toEqual([...RACES].sort());
