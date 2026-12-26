@@ -18,6 +18,12 @@
 #
 #   pip install bpy   (Python 3.11; Blender 5.0 as a module)
 #   python scripts/blender/race.py <KayKit Adventurers dir> <out dir> <dwarf|nightelf|deathless|orc|troll|gnome|tauren|draenei|bloodelf|goblin|highelf> [Knight Rogue Rogue_Hooded Mage]
+#   python scripts/blender/race.py <KayKit Adventurers dir> <out dir> <human|dwarf|...> Knight_F Rogue_M Mage_M
+#
+# The second is the other sex of each figure (Steve 2026-12-26: "male and female of each class and race combo"): KayKit's Knight
+# is a man, its Rogue and Mage women. The body is left just as the race's own (so every suit of armour cut for it fits both), and
+# only what makes a man or woman of it is changed: the head, beard, horns, hooves and tail. How broad or slim they stand is the
+# game's (src/ui/physique.ts). Written as <out>/<figure>[_<race>]_<f|m>/.
 #
 # Writes <out>/<name>_<race>/<name>_<race>.glb (lower case, e.g. knight_dwarf) for each, with every clip
 # (scripts/build-models.mjs keeps the game's), and a .blend beside it. scripts/blender/render.py renders them.
@@ -182,6 +188,36 @@ def load(adv, name):
     rig.data.pose_position = 'REST'
     bpy.context.view_layer.update()
     return rig
+
+
+DONOR = {'F': ('Rogue', 'Rogue_Head'), 'M': ('Knight', 'Knight_Head')}  # (whose head a figure of the other sex wears, before it's the race's)
+
+
+def take_head(adv, sex):
+    """The donor's head, kept in a file of its own till the figure's loaded (one scene at a time: no second set of clips)."""
+    import tempfile
+    name, mesh = DONOR[sex]
+    load(adv, name)
+    o = bpy.data.objects[mesh]; o.data.name = 'DonorHead'; o.data['groups'] = [g.name for g in o.vertex_groups]
+    path = os.path.join(tempfile.mkdtemp(), 'head.blend')
+    bpy.data.libraries.write(path, {o.data})
+    return path
+
+
+def wear_head(head, path, flat):
+    """The donor's head in place of the figure's own, on the same object (its name, skin and material stay). All of KayKit's heads
+    are painted from the same places on their atlases."""
+    with bpy.data.libraries.load(path) as (src, dst): dst.meshes = ['DonorHead']
+    me = dst.meshes[0]
+    assert list(me['groups']) == [g.name for g in head.vertex_groups], 'heads: rigs differ'
+    del me['groups']
+    # (a man's hair stands higher than the women's heads the hoods and hats were cut round: laid flatter, to lie under them)
+    if flat:
+        z0 = head.parent.data.bones['head'].head_local.z + 0.6
+        for v in me.vertices:
+            if v.co.z > z0: v.co.z = z0 + (v.co.z - z0) * 0.7
+    mat = head.data.materials[0]; head.data = me
+    me.materials.clear(); me.materials.append(mat)
 
 
 def bh(rig, n): return rig.matrix_world @ rig.data.bones[n].head_local
@@ -675,7 +711,15 @@ def hunch(rig, skinned, bends):
 
 
 def build(adv, out, race, name):
-    female = name != 'Knight'
+    name, _, other = name.partition('_') if name[-2:] in ('_F', '_M') else (name, '', '')
+    built_f = name != 'Knight'                     # (whose body it is, and the armour cut for it)
+    female = other == 'F' if other else built_f    # (who stands in it)
+    donor = take_head(adv, other) if other else None
+    key = '_'.join([name.lower()] + ([race] if race != 'human' else []) + ([other.lower()] if other else []))
+    if race == 'human':
+        rig = load(adv, name); slim_body(rig)
+        wear_head(next(o for o in bpy.data.objects if o.name == f'{name}_Head'), donor, other == 'M'); ground_head(rig)
+        return export(out, key, rig, blend=False)
     R = dict(RACES[race])
     if female and R.get('human_f'): R['own_head'] = None
     rig = load(adv, name)
@@ -685,13 +729,14 @@ def build(adv, out, race, name):
     mat = head.data.materials[0]
     img = next(n.image for n in mat.node_tree.nodes if n.type == 'TEX_IMAGE')
     K.setup(rig, img, mat)
+    if donor and not R.get('own_head'): wear_head(head, donor, other == 'M')
 
     # 1. The body.
     if R['leg'] != 1.0: shorten_legs(rig, skinned, R['leg'])
-    slim_body(rig, None, R['body_f'] if female and 'body_f' in R else R['body'])
-    st = R.get('stretch_f' if female else 'stretch')
+    slim_body(rig, None, R['body_f'] if built_f and 'body_f' in R else R['body'])
+    st = R.get('stretch_f' if built_f else 'stretch')
     if st: stretch_arms(rig, skinned, st)
-    g = R.get('grow_f' if female else 'grow')
+    g = R.get('grow_f' if built_f else 'grow')
     if g: grow_arms(skinned, g)
     if R.get('own_head'):
         # 2-3. A head of the race's own in place of KayKit's.
@@ -704,9 +749,9 @@ def build(adv, out, race, name):
         ground_head(rig, None, R['head'])
         if race in AFTER: AFTER[race](rig, female)
     paint(R)
-    bends = R.get('hunch_f' if female else 'hunch')
+    bends = R.get('hunch_f' if built_f else 'hunch')
     if bends: hunch(rig, [o for o in bpy.data.objects if o.type == 'MESH' and any(m.type == 'ARMATURE' for m in o.modifiers)], bends)
-    K.finish_atlas(f'{name.lower()}_{race}_texture', f'{out}/{name.lower()}_{race}_texture.png')
+    K.finish_atlas(f'{key}_texture', f'{out}/{key}_texture.png')
     if R['glow']:
         g = K.glow(*R['glow'])
         head.data.materials.append(g)
@@ -719,7 +764,7 @@ def build(adv, out, race, name):
     # How the armour's parts (authored on the human Knight, scripts/blender/armourkit.py fit()) follow this body: each
     # bone's total forward bend from the hunch, and the helm's fit (its size, moved forward, up).
     import json
-    bends = R.get('hunch_f' if female else 'hunch') or {}
+    bends = R.get('hunch_f' if built_f else 'hunch') or {}
     total = {}
     for b in rig.data.bones:
         a, q = 0.0, b
@@ -728,10 +773,13 @@ def build(adv, out, race, name):
     rig['fit'] = json.dumps({'bend': total, 'helm': list(R.get('helm', (1.0, 0.0, 0.0)))})
     rig['skin'] = '#%02x%02x%02x' % tuple(int(round(c * 255)) for c in (R['skin'][0] * 0.35 + R['skin'][1] * 0.65))
 
-    key = f'{name.lower()}_{race}'
+    export(out, key, rig, blend=not other)
+
+
+def export(out, key, rig, blend=True):
     os.makedirs(f'{out}/{key}', exist_ok=True)
     rig.data.pose_position = 'POSE'
-    bpy.ops.wm.save_as_mainfile(filepath=f'{out}/{key}/{key}.blend')
+    if blend: bpy.ops.wm.save_as_mainfile(filepath=f'{out}/{key}/{key}.blend')
     bpy.ops.object.select_all(action='DESELECT')
     for o in bpy.data.objects: o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=f'{out}/{key}/{key}.glb', export_format='GLB', use_selection=True, export_extras=True,

@@ -14,7 +14,7 @@ import type { Figure } from './models';
 import { propGroup } from './world';
 import { ACHERUS, BLUE_SHIELDS, GREEN_SHIELDS, SOULBLADE, armFor, suitOf, type Suit } from '../engine/gearNames';
 import { SKINS } from './armourSkins';
-import { buildOf } from './physique';
+import { buildOf, heroOf } from './physique';
 import { repainted } from './repaint';
 import { OWN_COVERS, TIER_COVERS, hangShared, tierFile, wearTiers, type SharedSet } from './tierSets';
 
@@ -270,7 +270,7 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
   const helm = f.body.getObjectByName('Knight_Helmet'), cape = f.body.getObjectByName('Knight_Cape');
   if (helm) helm.visible = !!worn.head && set.head === undefined;
   wearFace(f, 'plate', set.head, set.head === undefined && !!worn.head); // (his own helmet is a closed one)
-  if (!raceSkin(f).race) blackHair(f.body.getObjectByName('Knight_Head') as THREE.Mesh | undefined); // (a race's hair is painted its own colour)
+  if (!raceSkin(f).race && !heroOf(f.key)?.other) blackHair(f.body.getObjectByName('Knight_Head') as THREE.Mesh | undefined); // (a race's hair is painted its own colour)
   if (cape) cape.visible = !!worn.chest && set.chest !== 0 && set.chest !== 7 && set.chest !== 8 && !(set.chest === 5 && classOf(f, worn) === 'dreadknight'); // (the Tier 1 chests have capes of their own, and all the Death Knight's)
   // His own pieces mark where things go (three.js loads 'handslot.r' as 'handslotr'); the off-hand and two-handed
   // swords are only markers.

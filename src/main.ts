@@ -34,7 +34,7 @@ import { companionIcon } from './ui/companion';
 import { KIND_ORDER, FOR_SALE, classMount, isClassMount, ridingLevel, ridingPrice, MOUNT_IDS, RARE_MOUNT, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
 import { mountIcon } from './ui/mounts';
 import { armsAt, bossItem } from './engine/bossLoot';
-import { ownMounts, ownPets, addCompanion, openStacks, addMount, buyMount, buyRiding, canLearnRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
+import { ownMounts, ownPets, addCompanion, openStacks, addMount, buyMount, buyRiding, canLearnRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, startsIn, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon as iconOf, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
@@ -66,9 +66,10 @@ import { LOCAL_NAMES } from './ui/localNames';
 import { IDENTITY, SKILLS, skillOf, type GroundDef, type Skill } from './engine/skills';
 import { setsWorn } from './ui/gearLook';
 import { fetchWorn } from './ui/tierSets';
-import { figureOf, loadModels, requestAhead, type ModelKey } from './ui/models';
+import { heroOf } from './ui/physique';
+import { figureFor, loadModels, request, requestAhead, type ModelKey } from './ui/models';
 import { randomName } from './ui/famousNames';
-import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_HOME, RACE_NAMES, factionOf, raceOf, racesFor, shotOf, type Faction, type RaceId } from './ui/races';
+import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_HOME, RACE_NAMES, SEX_NAMES, bornAs, factionOf, raceOf, racesFor, sexOf, shotOf, type Faction, type RaceId, type Sex } from './ui/races';
 import { guardName, isGarrison } from './engine/garrison';
 import { rankName, rivalName, RIVALS, typeOfRival, type Rival } from './engine/rivals';
 import { View, shapeOf, LOOT_COLOURS, coatOf, enemyFigure, enemyModel, enemyReady, idleClip, mobModels, questMob, setFlight } from './ui/view';
@@ -84,7 +85,7 @@ import { checkToken, getToken, setToken } from './ui/github';
 import { RUN_VERSION, loadRun, saveRun, staleRun, type RunSave } from './ui/runSave';
 import { accountLine, heroLine, hhmm, losses, parseStats, purse } from './ui/dashboard';
 import { CharStage, RACE_SCENE } from './ui/charStage';
-import { activeId, canMake, characters, changeRace, deleteCharacter, dropTestCharacter, isStale, newCharacter, newcomer, renameCharacter, selectCharacter, untouched } from './ui/roster';
+import { activeId, canMake, characters, changeRace, changeSex, deleteCharacter, dropTestCharacter, isStale, newborn, newCharacter, newcomer, renameCharacter, selectCharacter, untouched } from './ui/roster';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 /** An element's words, set only when they change: set every frame, even to the same, they have the whole page laid out again. */
@@ -293,10 +294,10 @@ declare global { interface Window { __game?: () => State; __set?: (fn: (s: State
 
 /** A zone as the loading screen knows it: its picture's name and what it's called (a city's by which it is). */
 const placeOf = (k: ZoneKind, townSeed: number): [string, string] => k === 'town' ? [cityOf(townSeed), cityName(townSeed)] : [k, BIOME_LABEL[k]];
-/** Where a character will wake: the place they were last in, or the city they set out from (theirs by race) if they've not been anywhere. */
-const wakesIn = (run: RunSave | null, me: { townSeed?: number; race?: RaceId }): [string, string] => {
+/** Where a character will wake: the place they were last in, or where they set out from if they've not been anywhere. */
+const wakesIn = (run: RunSave | null, me: Pick<Profile, 'townSeed' | 'race' | 'level' | 'asleep'>): [string, string] => {
   const own = homeSide(me.race);
-  return run && sideOf(run.state.worldSeed) === own ? placeOf(zoneKind(run.state.worldSeed), run.state.townSeed) : placeOf('town', seedFor(me.townSeed ?? 0, own));
+  return run && sideOf(run.state.worldSeed) === own ? placeOf(zoneKind(run.state.worldSeed), run.state.townSeed) : placeOf(startsIn(me), seedFor(me.townSeed ?? 0, own));
 };
 
 async function start() {
@@ -309,11 +310,11 @@ async function start() {
     if (remote && isNewer(remote)) { applyBundle(remote); location.reload(); return; }
   }
   dropTestCharacter(); // (the old test character, if this browser still has it: roster.ts)
-  const me = loadProfile(), hero = figureOf(me.cls, raceOf(me));
-  const heroes = [hero, ...characters().map(r => figureOf(r.cls, r.race))]; // (every character's, for the character select's dais)
+  const me = loadProfile(), hero = figureFor(me);
+  const heroes = [hero, ...characters().map(r => figureFor(r))]; // (every character's, for the character select's dais)
   // Only what's needed to start is waited for: the heroes, and the mobs about him where he left off (and the Druid's
   // beasts, the pet); the rest of the zone's mobs come once he's in (View.stock).
-  const run = loadRun(), wakeAt = run && sideOf(run.state.worldSeed) === SIDE ? run.state.worldSeed : me.townSeed ? zoneSeed(seedFor(me.townSeed, homeSide(me.race)), 'town') : WORLD_SEED;
+  const run = loadRun(), wakeAt = run && sideOf(run.state.worldSeed) === SIDE ? run.state.worldSeed : me.townSeed ? zoneSeed(seedFor(me.townSeed, homeSide(me.race)), startsIn(me)) : WORLD_SEED;
   showLoading(...wakesIn(run, me), false);
   if (run) setFlight(zoneKind(wakeAt)); // (the coats his zone's mobs wear)
   const need = run ? run.state.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), e.rare)[0]) : [];
@@ -323,10 +324,10 @@ async function start() {
   if (run) fetchRound(run.state.worldSeed, run.state.player.pos.x, run.state.player.pos.z);
   await loadModels(import.meta.env.BASE_URL, (d, t) => loadBar(0.12 + 0.55 * d / t, 0.5), [...new Set(heroes)], need); // (the heroes' races' models, if not Human's)
 
-  { const on = setsWorn(shownWorn(me), me.cls), race = raceOf(me); await fetchWorn(on.shared, on.tiers, race === 'human' ? undefined : race); } // (what he has on: any other character's comes in as the home screen shows them)
+  { const on = setsWorn(shownWorn(me), me.cls), race = raceOf(me); await fetchWorn(on.shared, on.tiers, race === 'human' ? undefined : race, !!heroOf(hero)?.other); } // (what he has on: any other character's comes in as the home screen shows them)
   if (run) requestAhead(mobModels(zone(wakeAt)));
   await loadGround();
-  const view = new View(canvas, $('pops'), wakeAt, me.cls, raceOf(me)); // (the zone he'll wake in, so it's built only once)
+  const view = new View(canvas, $('pops'), wakeAt, me.cls, hero); // (the zone he'll wake in, so it's built only once)
   const minimap = new MiniMap($('minimap') as HTMLCanvasElement), subzone = $('subzone');
   /** "Auto saving" under the place name, for SAVING.shown ms after each save that's shown (a save itself is instant). */
   let savingTimer = 0;
@@ -924,7 +925,7 @@ async function start() {
   const skillWay = () => { const t = performance.now(); if (t - skillAt > 250) { skillAt = t; skillWayNow = saying === 'board' ? wayToBoard(state) : wayToTrainer(state); } return skillWayNow; };
   const guide = (dt: number) => {
     const here = hereKind(state), town = here === 'town', p = state.player, taken = state.givers.filter(g => g.status === 'taken');
-    if (p.flight || !town) did('fly');
+    if (p.flight) did('fly'); // (a new character starts out in a zone: how to leave the city comes after their first visit to it)
     if (due === 'home' && town) did('home');
     if (due === 'train' && town && !firstSkill()) did('train');
     if (!town && taken.some(g => g.where === here && g.have > 0)) did('arrow');
@@ -1369,7 +1370,7 @@ async function start() {
     const mine = ++warming, on = (fn: () => void, ms = 60) => setTimeout(() => { if (mine === warming && document.body.classList.contains('menu') && !starting) try { fn(); } catch (err) { console.warn(err); } }, ms);
     if (warmed || laid) return;
     on(() => {
-      const r = fitRun(loadRun()), st = r?.state ?? newGame(seed, zoneSeed(townSeedOf(), 'town'), buildOf(profile));
+      const r = fitRun(loadRun()), st = r?.state ?? setOut();
       zone(st.worldSeed);
       on(() => {
         fitCamps(st); state = st; prev = st; view.reset(st); view.dress(shownWorn(profile), st.style); warmed = r; laid = true;
@@ -1386,25 +1387,26 @@ async function start() {
   /** The character's town: its seed, made the first time, on their own side (sides.ts). */
   const newTownSeed = () => (Math.floor(Math.random() * 1e9) % 1000000) + 1;
   const townSeedOf = () => { if (!profile.townSeed) { profile.townSeed = newTownSeed(); saveProfile(profile); } return seedFor(profile.townSeed, homeSide(profile.race)); };
-  /** Start Run: a loading card first (the town takes a moment to lay out), painted before the work begins. */
+  /** A character with no world yet, where they set out from. */
+  const setOut = () => { const k = startsIn(profile); return newGame(seed, zoneSeed(townSeedOf(), k), { ...buildOf(profile), ...(k === 'town' ? {} : { lands: true }) }); };
+  /** Start Run: a loading card first (the place takes a moment to lay out), painted before the work begins. */
   let starting = false;
   const startRun = () => {
     if (starting) return;
     starting = true; unlockAudio(); atHome(false);
-    // (Then the town's laid out and its scenery and folk load; its name comes once you're there.)
-    show(''); showLoading(...placeOf('town', townSeedOf()));
+    // (Then the place is laid out and its scenery and folk load; its name comes once you're there.)
+    show(''); showLoading(...placeOf(startsIn(profile), townSeedOf()));
     requestAnimationFrame(() => setTimeout(() => {
       seed = (Math.floor(Math.random() * 1e9) % 1000000) + 1;
-      zone(zoneSeed(townSeedOf(), 'town')); // (lays the town out)
+      zone(zoneSeed(townSeedOf(), startsIn(profile))); // (lays it out)
       requestAnimationFrame(() => setTimeout(() => { void beginRun().finally(() => { starting = false; }); }, 0));
     }, 0));
   };
   const beginRun = async () => {
     live = true; warmed = null; laid = false;
     statsBtn.classList.add('hidden');
-    // Every run sets out from the character's own town (the zones out in the wild are laid out afresh as you fly to them).
     runLost = 0; roadReady();
-    state = newGame(seed, zoneSeed(townSeedOf(), 'town'), buildOf(profile)); prev = state; knownBefore = null; view.reset(state); view.dress(shownWorn(profile), state.style); runTime = 0; // (a new character: in Goldshire, at its Marshal's: `intro`)
+    state = setOut(); prev = state; knownBefore = null; view.reset(state); view.dress(shownWorn(profile), state.style); runTime = 0;
     paused = true;
     await view.prepare(state); // (the town's scenery and folk, so nothing pops in)
     trackRunStart();
@@ -1463,7 +1465,7 @@ async function start() {
     faces = new Faces(Math.round(64 * Math.min(devicePixelRatio, 3)));
     els.forEach((el, k) => {
       const r = rows[k], p = heroes[k].profile;
-      faces!.add(el.querySelector('canvas')!, shownWorn(p), restStyle(p), figureOf(p.cls, raceOf(p)), p.cls);
+      faces!.add(el.querySelector('canvas')!, shownWorn(p), restStyle(p), figureFor(p), p.cls);
       el.addEventListener('click', () => { if (r !== picked) { pick(r); sfx.select(); } });
       el.querySelector('.dashface')!.addEventListener('click', () => { sfx.select(); stageScreen(r); });
       el.querySelector('.dashedit')!.addEventListener('click', e => { e.stopPropagation(); editCharacter(r, rows.length, reloadHome); });
@@ -1486,7 +1488,7 @@ async function start() {
       <button id="go" class="start">Enter world</button></div>`);
     stage = new CharStage($('selcv') as HTMLCanvasElement);
     const fam = petShown(p), pet = fam ? { model: PET_FAMILIES[fam].model as ModelKey, height: PET_FAMILIES[fam].height, idle: idleClip(PET_FAMILIES[fam].model) } : undefined;
-    stage.show(figureOf(p.cls, race), shownWorn(p), restStyle(p), CLASS_COLOUR[p.cls], race, p.cls, pet, p.petOut ?? undefined);
+    stage.show(figureFor(p), shownWorn(p), restStyle(p), CLASS_COLOUR[p.cls], race, p.cls, pet, p.petOut ?? undefined);
     $('back').addEventListener('click', () => title());
     enterButton(() => r);
   };
@@ -1591,7 +1593,7 @@ async function start() {
     $('titlebtn')?.addEventListener('click', () => { colTab = 'titles'; collectionsScreen(from); });
     $('profbtn')?.addEventListener('click', () => openProfessions(from));
     $('repbtn')?.addEventListener('click', () => reputationScreen(from));
-    portrait = new Portrait($('doll3d') as HTMLCanvasElement, dollKey === 'knight' ? figureOf(profile.cls, raceOf(profile)) : dollKey, shownWorn(profile), style, profile.cls);
+    portrait = new Portrait($('doll3d') as HTMLCanvasElement, dollKey === 'knight' ? figureFor(profile) : dollKey, shownWorn(profile), style, profile.cls);
     overlay.querySelectorAll<HTMLElement>('[data-worn]').forEach(el => el.addEventListener('click', () => wornTip(el, el.dataset.worn as GearSlot)));
     // Equip under a weapon: fight in its style (weapon and shield, two-handed, dual wield), now and in runs to come.
     overlay.querySelectorAll<HTMLElement>('[data-style]').forEach(el => el.addEventListener('click', () => {
@@ -2384,7 +2386,7 @@ async function start() {
       <div class="mog">${row('Your gear', ARMOUR_SLOTS.map(sl => pick(sl, 'own', profile.worn[sl])))}${tiersOf(profile.cls).map(tier => { const s = SETS[tier];
         return ARMOUR_SLOTS.some(sl => hasLook(profile, sl, tier)) ? row(esc(s[profile.cls].name), ARMOUR_SLOTS.map(sl => pick(sl, tier, hasLook(profile, sl, tier) ? setLook(sl, tier) : undefined))) : ''; }).join('')}</div>` : ''}
       <button id="back">Back</button>`, true, refresh);
-    portrait = new Portrait($('doll3d') as HTMLCanvasElement, figureOf(profile.cls, raceOf(profile)), shownWorn(profile), state.style, profile.cls);
+    portrait = new Portrait($('doll3d') as HTMLCanvasElement, figureFor(profile), shownWorn(profile), state.style, profile.cls);
     overlay.querySelectorAll<HTMLElement>('[data-mog]').forEach(el => el.addEventListener('click', () => {
       const sl = el.dataset.mog as GearSlot, b = el.dataset.b!;
       profile.mog ??= {};
@@ -2534,17 +2536,19 @@ async function start() {
     $('gunlink').addEventListener('click', () => { setToken(null); githubScreen(from); });
   };
   let confirmLoad = false;
-  /** A character's cog: change their name or race, or delete them (asked again first). */
+  /** A character's cog: change their name, race or sex, or delete them (asked again first). */
   const editCharacter = (r: ReturnType<typeof characters>[number], count: number, reload: () => void) => {
     const box = document.createElement('div'); box.className = 'confirm';
+    const other: Sex = sexOf(r) === 'he' ? 'she' : 'he';
     const menu = () => {
-      box.innerHTML = `<div><h2>${esc(nameOf(r))}</h2><button id="ename" class="alt">Change name</button><button id="erace" class="alt">Change race</button>${count > 1 ? '<button id="edel" class="danger">Delete character</button>' : ''}<button id="eno" class="alt">Cancel</button></div>`;
+      box.innerHTML = `<div><h2>${esc(nameOf(r))}</h2><button id="ename" class="alt">Change name</button><button id="erace" class="alt">Change race</button><button id="esex" class="alt">Change to ${SEX_NAMES[other]}</button>${count > 1 ? '<button id="edel" class="danger">Delete character</button>' : ''}<button id="eno" class="alt">Cancel</button></div>`;
       box.querySelector('#eno')!.addEventListener('click', () => box.remove());
-      box.querySelector('#ename')!.addEventListener('click', () => { box.remove(); askName(nameOf(r), r.cls, raceOf(r), name => { if (r.active) { profile.name = name; saveProfile(profile); } else renameCharacter(r.id, name); title(true); }); });
+      box.querySelector('#ename')!.addEventListener('click', () => { box.remove(); askName(nameOf(r), r.cls, raceOf(r), sexOf(r), name => { if (r.active) { profile.name = name; saveProfile(profile); } else renameCharacter(r.id, name); title(true); }); });
       box.querySelector('#erace')!.addEventListener('click', () => { box.remove(); raceScreen(r.cls, r.race, race => {
         if (race !== r.race) { saveStats(); if (r.active) { if (race === 'human') delete profile.race; else profile.race = race; saveProfile(profile); } else changeRace(r.id, race); freezeStats(); location.reload(); } // (a reload, to load the new race's figure)
         else title(true);
       }); });
+      box.querySelector('#esex')!.addEventListener('click', () => { saveStats(); if (r.active) { profile.sex = other; saveProfile(profile); } else changeSex(r.id, other); reload(); });
       box.querySelector('#edel')?.addEventListener('click', () => {
         saveStats(); const rows = characters(), gone = losses(rows.map(x => ({ profile: parseProfile(x.character), stats: parseStats(x.stats) })), rows.findIndex(x => x.id === r.id));
         box.innerHTML = `<div><h2>Delete ${esc(nameOf(r))}?</h2>${gone ? `<p>${gone} will go too.</p>` : ''}<button id="cyes" class="danger">Delete</button><button id="cno" class="alt">Cancel</button></div>`;
@@ -2576,22 +2580,38 @@ async function start() {
     $('back').addEventListener('click', () => pick ? title(true) : classScreen());
     for (const el of overlay.querySelectorAll<HTMLButtonElement>('.racepick:not(.no)')) el.addEventListener('click', () => pick ? pick(el.dataset.race as RaceId) : nameScreen(cls, el.dataset.race as RaceId));
   };
-  /** New character, then: a name (a random one to start from; edit it, or roll another). */
-  const nameScreen = (cls: ClassId, race: RaceId, name = randomName(cls, race)) => {
-    show(`<h1>Name your ${race === 'human' ? '' : `${RACE_NAMES[race]} `}${CLASS_NAMES[cls]}</h1><div class="namerow"><input id="cname" maxlength="${NAME_MAX}" value="${esc(name)}" autocomplete="off" spellcheck="false" aria-label="Name"><button id="croll" class="alt" aria-label="Another name">${DICE_ICON}</button></div>
-      <button id="cmake">Create</button><button id="back">Back</button>`, true, true);
-    const input = $('cname') as HTMLInputElement;
-    $('croll').addEventListener('click', () => { input.value = randomName(cls, race, input.value); });
+  /** New character, then: man or woman, seen as they'll start out, and a name (a random one to start from; edit it, or roll another). */
+  const nameScreen = (cls: ClassId, race: RaceId) => {
+    const sc = RACE_SCENE[race];
+    let sex = bornAs(cls), rolled = randomName(cls, race, sex);
+    show(`<div class="charsel making" style="--cc:${CLASS_COLOUR[cls]};--sky:${sc.sky[0]};--hz:${sc.sky[1]}">
+      <button id="back" class="corner" aria-label="Back">${BACK_ICON}</button>
+      <div class="selstage"><canvas id="selcv"></canvas><div class="selwho"><span>${RACE_NAMES[race]} ${CLASS_NAMES[cls]}</span></div></div>
+      <div class="tabs">${(['he', 'she'] as const).map(x => `<button class="alt" data-sex="${x}">${SEX_NAMES[x]}</button>`).join('')}</div>
+      <div class="namerow"><input id="cname" maxlength="${NAME_MAX}" value="${esc(rolled)}" autocomplete="off" spellcheck="false" aria-label="Name"><button id="croll" class="alt" aria-label="Another name">${DICE_ICON}</button></div>
+      <button id="cmake">Create</button></div>`);
+    const input = $('cname') as HTMLInputElement, dais = stage = new CharStage($('selcv') as HTMLCanvasElement);
+    dais.setRace(race);
+    const pick = (to: Sex) => {
+      sex = to;
+      for (const b of overlay.querySelectorAll<HTMLElement>('[data-sex]')) { const on = b.dataset.sex === sex; b.classList.toggle('on', on); b.classList.toggle('alt', !on); }
+      const p = parseProfile(newborn(cls, race, sex));
+      void request([figureFor(p)]).then(() => { if (stage === dais && sex === to) dais.show(figureFor(p), shownWorn(p), restStyle(p), CLASS_COLOUR[cls], race, cls); }).catch(() => { /* (offline and never fetched: the name can still be given) */ });
+    };
+    const roll = () => { input.value = rolled = randomName(cls, race, sex, input.value); };
+    for (const b of overlay.querySelectorAll<HTMLElement>('[data-sex]')) b.addEventListener('click', () => { const own = input.value !== rolled; pick(b.dataset.sex as Sex); if (!own) roll(); }); // (a name typed is kept)
+    pick(sex);
+    $('croll').addEventListener('click', roll);
     $('back').addEventListener('click', () => raceScreen(cls));
-    $('cmake').addEventListener('click', () => { const first = untouched(); if (first) { session(ENTER_KEY, '1'); show(''); showLoading(...placeOf('town', seedFor(0, homeSide(race)))); } /* (their first: straight into the world) */ saveStats(); newCharacter(cls, cleanName(input.value) || randomName(cls, race), race); session(PICK_KEY, null); freezeStats(); location.reload(); });
+    $('cmake').addEventListener('click', () => { const first = untouched(); if (first) { session(ENTER_KEY, '1'); show(''); showLoading(...placeOf(cls === 'dreadknight' ? WAKING.zone : RACE_HOME[race], seedFor(0, homeSide(race)))); } /* (their first: straight into the world) */ saveStats(); newCharacter(cls, cleanName(input.value) || randomName(cls, race, sex), race, sex); session(PICK_KEY, null); freezeStats(); location.reload(); });
   };
   /** Change a name: a box over the screen, Save or Cancel. */
-  const askName = (now: string, cls: ClassId, race: RaceId, done: (name: string) => void) => {
+  const askName = (now: string, cls: ClassId, race: RaceId, sex: Sex, done: (name: string) => void) => {
     const box = document.createElement('div'); box.className = 'confirm';
     box.innerHTML = `<div><h2>Name</h2><div class="namerow"><input id="rname" maxlength="${NAME_MAX}" value="${esc(now)}" autocomplete="off" spellcheck="false" aria-label="Name"><button id="rroll" class="alt" aria-label="Another name">${DICE_ICON}</button></div><button id="rsave">Save</button><button id="rno" class="alt">Cancel</button></div>`;
     overlay.appendChild(box);
     const input = box.querySelector('input')!;
-    box.querySelector('#rroll')!.addEventListener('click', () => { input.value = randomName(cls, race, input.value); });
+    box.querySelector('#rroll')!.addEventListener('click', () => { input.value = randomName(cls, race, sex, input.value); });
     box.querySelector('#rno')!.addEventListener('click', () => box.remove());
     box.querySelector('#rsave')!.addEventListener('click', () => { const n = cleanName(input.value); box.remove(); if (n) done(n); });
   };
@@ -2622,7 +2642,7 @@ async function start() {
   if (location.hash.includes('autotest')) (window as unknown as { __gearIcons: unknown }).__gearIcons = gearIcons;
   const refreshFace = () => {
     const k = `${state.style}|${Object.values(profile.worn).map(i => i?.id).join(',')}|${JSON.stringify(profile.mog ?? {})}`;
-    if (k !== faceKey) { faceKey = k; face.dressAs(shownWorn(profile), state.style, figureOf(profile.cls, raceOf(profile)), profile.cls); gearIcons.dressAs(shownWorn(profile), state.style, figureOf(profile.cls, raceOf(profile)), profile.cls); }
+    if (k !== faceKey) { faceKey = k; face.dressAs(shownWorn(profile), state.style, figureFor(profile), profile.cls); gearIcons.dressAs(shownWorn(profile), state.style, figureFor(profile), profile.cls); }
     face.tick(); gearIcons.tick();
   };
   // The target frame, top middle: what you've targeted (its portrait, level coloured by how it compares with yours,

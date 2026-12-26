@@ -1542,3 +1542,7 @@ i.lock { flex: none; width: 24px; height: 24px; background: url('./img/lock.svg'
 .pbar { position: relative; display: block; height: 16px; border: 1px solid #000; border-radius: 3px; background: #1a1614; overflow: hidden; } .pbar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#3a6ad0, #22408a); } .pbar b { position: relative; display: block; text-align: center; font-size: 12px; line-height: 14px; color: #fff; }
 .pays { margin: 4px 0 0; font-size: 14px; } .tdust .mat { margin-left: 6px; }
 .plist { display: grid; justify-items: center; gap: 10px; width: 100%; } .plist .buyrow { margin: 0 auto; }
+
+/* A new character being made: them on their dais, Male or Female, their name, Create. */
+.charsel.making { padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
+.charsel.making > :not(.selstage, .corner) { position: relative; flex: none; margin-bottom: 0; }

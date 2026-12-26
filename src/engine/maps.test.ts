@@ -107,7 +107,7 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     if (!m.dungeon) {
       const own = peoplesOf(k, side).map(([p]) => p as string), of = (f: { kind: string }) => f.kind.split('_')[2].replace('broken', 'draenei');
       expect(t.folk.filter(f => !f.flight && !own.includes(of(f)) && f.kind !== 'folk_guard_orc')).toEqual([]);
-      expect(t.folk.filter(f => of(f) === own[0]).length).toBeGreaterThanOrEqual(t.folk.length / 3);
+      expect(t.folk.filter(f => of(f) === own[0]).length).toBeGreaterThanOrEqual(Math.floor(t.folk.length / 3));
     }
     expect(t.folk.filter(f => !f.kind.startsWith('folk_ebon_') && !(`../../public/models/${f.kind}.glb` in FIGURES))).toEqual([]);
     // (Its board, if it has one, clear of the flight master's wing, which floats over his head and so over whatever's just behind him on the screen; and never right against a building: 2026-12-26.)

@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { asset } from './asset';
 import { loadGltf, type Figure } from './models';
 import { figureHeights, paintFigure } from './paint';
-import { buildOf, skin } from './physique';
+import { buildOf, heroOf, skin } from './physique';
 import { tessellateScene } from './tessellate';
 import { ARMOUR_SLOTS, type ClassId, type GearSlot, type SetTier } from '../engine/loot';
 
@@ -45,20 +45,22 @@ export const OWN_COVERS: Record<string, string> = {
 /** How bright their gems, eyes and orbs burn (over the light on them): short of white, so each keeps its colour. */
 const GLOW = 0.5;
 const sets = new Map<string, THREE.Group>(), asked = new Map<string, Promise<void>>(), atlases = new Map<string, Promise<THREE.Texture>>();
+/** What a set on a body is kept as: by race, and apart for the other sex on that body (the same file, drawn to their build). */
+const setKey = (set: string, race?: string, other = false) => `${set}${race ? `_${race}` : ''}${other ? '+' : ''}`;
 /** Fetch a set for a race; done at once if it's in. */
-function fetchSet(set: string, race?: string): Promise<void> {
-  const key = race ? `${set}_${race}` : set;
+function fetchSet(set: string, race?: string, other = false): Promise<void> {
+  const file = race ? `${set}_${race}` : set, key = setKey(set, race, other);
   let p = asked.get(key);
   if (p) return p;
   if (!atlases.has(set)) atlases.set(set, new THREE.TextureLoader().loadAsync(asset(`models/tiers/${set}.webp`)).then(t => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }));
-  p = Promise.all([loadGltf(`models/tiers/${key}.glb`), atlases.get(set)!]).then(([g, map]) => {
+  p = Promise.all([loadGltf(`models/tiers/${file}.glb`), atlases.get(set)!]).then(([g, map]) => {
     g.scene.traverse(o => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
       const mat = m.material as THREE.MeshStandardMaterial;
       mat.map = map; if (/_glow$/.test(mat.name)) mat.emissiveIntensity = GLOW;
     });
-    figureHeights(g.scene); skin(g.scene, buildOf(race, !/^(knight|paladin|dreadknight|plate_)/.test(set))); // (cut for KayKit's figure: drawn to its wearer's)
+    figureHeights(g.scene); skin(g.scene, buildOf(race, !/^(knight|paladin|dreadknight|plate_)/.test(set) !== other, other)); // (cut for KayKit's figure: drawn to its wearer's)
     sets.set(key, g.scene);
   });
   p.catch(() => { asked.delete(key); atlases.delete(set); }); // (offline or a bad fetch: asked for again the next time it's put on)
@@ -70,13 +72,13 @@ function fetchSet(set: string, race?: string): Promise<void> {
  *  set isn't in yet; `again` is called once when it is. */
 export function wearTiers(f: Figure, cls: ClassId | undefined, race: string | undefined, want: Partial<Record<GearSlot, string>>, again: () => void): Set<GearSlot> {
   const waiting = new Set<GearSlot>(), on = (f.body.userData.tierOn ??= {}) as Partial<Record<GearSlot, { id: string; parts: THREE.Object3D[] }>>;
-  const loads = new Set<Promise<void>>();
+  const loads = new Set<Promise<void>>(), other = !!heroOf(f.key)?.other;
   for (const slot of new Set([...Object.keys(on), ...Object.keys(want)] as GearSlot[])) {
-    const file = want[slot], set = file?.[0] === '@' ? file.slice(1) : cls && file ? `${cls}${file}` : undefined, id = set && (race ? `${set}_${race}` : set);
+    const file = want[slot], set = file?.[0] === '@' ? file.slice(1) : cls && file ? `${cls}${file}` : undefined, id = set && setKey(set, race, other);
     if (on[slot] && on[slot]!.id !== id) { for (const p of on[slot]!.parts) { p.removeFromParent(); (p as THREE.SkinnedMesh).skeleton.dispose(); } delete on[slot]; }
     if (!set || !id || on[slot]) continue;
     const from = sets.get(id);
-    if (!from) { waiting.add(slot); loads.add(fetchSet(set, race)); continue; }
+    if (!from) { waiting.add(slot); loads.add(fetchSet(set, race, other)); continue; }
     on[slot] = { id, parts: bind(f, from.getObjectByName(`Tier_${slot}`)) };
   }
   if (loads.size) void Promise.all(loads).then(again, () => { /* (the set it stands in for stays on) */ });
@@ -103,17 +105,17 @@ const boneMap = (body: THREE.Object3D) => { const m = new Map<string, THREE.Bone
 /** A shared set's name: its kind of armour and its number there (setOf in gearLook.ts). */
 export type SharedSet = `${'plate' | 'leather' | 'cloth'}${number}`;
 /** Fetch a shared set for a race; done at once if it's in. */
-function fetchShared(set: SharedSet, race?: string): Promise<void> {
-  const key = race ? `${set}_${race}` : set;
+function fetchShared(set: SharedSet, race?: string, other = false): Promise<void> {
+  const file = race ? `${set}_${race}` : set, key = setKey(set, race, other);
   let p = asked.get(key);
   if (p) return p;
   if (!atlases.has(set)) atlases.set(set, new THREE.TextureLoader().loadAsync(asset(`models/wear/${set}.webp`)).then(t => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }));
-  p = Promise.all([loadGltf(`models/wear/${key}.glb`), atlases.get(set)!]).then(([g, map]) => {
+  p = Promise.all([loadGltf(`models/wear/${file}.glb`), atlases.get(set)!]).then(([g, map]) => {
     g.scene.traverse(o => {
       const mat = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
       for (const slot of (mat?.userData.atlas ?? []) as ('map' | 'emissiveMap')[]) mat![slot] = map;
     });
-    figureHeights(g.scene); skin(g.scene, buildOf(race, !set.startsWith('plate')));
+    figureHeights(g.scene); skin(g.scene, buildOf(race, !set.startsWith('plate') !== other, other));
     tessellateScene(g.scene); // (the first plate, whose parts are plain ones; the rest are left as they are)
     sets.set(key, g.scene);
   });
@@ -125,11 +127,11 @@ function fetchShared(set: SharedSet, race?: string): Promise<void> {
 export function hangShared(f: Figure, set: SharedSet, slot: GearSlot, race: string | undefined): Promise<void> | null {
   const name = `${set}_${slot}`;
   if (f.body.getObjectByName(name)) return null;
-  const from = sets.get(race ? `${set}_${race}` : set);
-  if (!from) return fetchShared(set, race);
+  const other = !!heroOf(f.key)?.other, from = sets.get(setKey(set, race, other));
+  if (!from) return fetchShared(set, race, other);
   const piece = new THREE.Group(); piece.name = name; piece.visible = false; f.body.add(piece);
   piece.add(...bind(f, from.getObjectByName(name)));
   return null;
 }
 /** Fetch the sets a character wears, so they're on from the first frame. */
-export const fetchWorn = (shared: SharedSet[], tiers: string[], race?: string) => Promise.all([...shared.map(s => fetchShared(s, race)), ...tiers.map(s => fetchSet(s, race))]).then(() => undefined, () => undefined);
+export const fetchWorn = (shared: SharedSet[], tiers: string[], race?: string, other = false) => Promise.all([...shared.map(s => fetchShared(s, race, other)), ...tiers.map(s => fetchSet(s, race, other))]).then(() => undefined, () => undefined);

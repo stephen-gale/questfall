@@ -48,7 +48,6 @@ import { blaze, burning, makeMount, mountReady, requestMount, riddenOf, sit, str
 import type { CompanionId } from '../engine/companions';
 import { heightOf, rareModel, KODO_COATS, attach, figureOf, flash, loop, freeFigure, makeFigure, makeProp, once, ready, request, requestAhead, requestMob, letGo, runAndScrub, scrub, type Figure, type ModelKey } from './models';
 import { SwordTrail } from './trail';
-import type { RaceId } from './races';
 import { Folk, type Contact, type GiverMark } from './folk';
 import { ownGlow, QuestThings } from './questThings';
 import { Chests } from './chests';
@@ -914,7 +913,7 @@ export class View {
   /** Frames drawn (far mobs' animations step on some of them). */
   private frameN = 0;
 
-  constructor(canvas: HTMLCanvasElement, popLayer: HTMLElement, seed: number, cls: ClassId, race: RaceId) {
+  constructor(canvas: HTMLCanvasElement, popLayer: HTMLElement, seed: number, cls: ClassId, figure: ModelKey) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: GFX.aa, stencil: true, powerPreference: 'high-performance' }); quickShaders(this.renderer);  // (each zone's ground cut at the seam to the next: world.ts) // (anti-aliasing: Settings → Graphics, from the next launch)
     this.renderer.setPixelRatio(this.ratio);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -960,7 +959,7 @@ export class View {
     this.looks = new SkillLooks(this.fx, () => this.player.root.position); this.skillFx = new SkillFx(this.scene, this.fx, this.looks, this.spot);
     this.warmer = new Warmer(this.renderer, this.scene, this.camera);
     this.cls = cls;
-    this.player = makeFigure(figureOf(cls, race));
+    this.player = makeFigure(figure);
     this.scene.add(this.player.root);
     this.standY = this.player.body.position.y;
     this.gryphon = makeFigure('gryphon', 3.3);
