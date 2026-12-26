@@ -39,6 +39,11 @@ if len(args) > 3:  # (another of its coats, in place of the body's own)
             for n in (m.node_tree.nodes if m and m.node_tree else ()):
                 if n.type == 'TEX_IMAGE': n.image = im
 for o in coat: w = o.matrix_world.copy(); o.parent = None; o.data.transform(w); o.matrix_world.identity(); [o.modifiers.remove(m) for m in list(o.modifiers) if m.type == 'ARMATURE']
+if FORM == 'charger':   # (its mane's all under the plate: only the tail's kept)
+    import bmesh
+    for o in coat:
+        if 'mane' in o.name:
+            b_ = bmesh.new(); b_.from_mesh(o.data); bmesh.ops.delete(b_, geom=[v for v in b_.verts if v.co.y < 0.9], context='VERTS'); b_.to_mesh(o.data); b_.free()
 skin = Skin([o for o in coat if 'fur' not in o.name and 'Trappings' not in o.name], 'Tail' if BEAST in ('horse', 'ram', 'sabre', 'wolf') else None)
 CLOTH, TRIM, LEATHER, METAL, DARK, GEM, FLEECE = range(7); NCOL = 8
 plain, epic, both = Part('tack_plain'), Part('tack_epic'), Part('tack_both')
@@ -87,7 +92,7 @@ def spike(part, p, d, ln, r, w, pid=METAL, curl=V((0, 0, 0)), sides=7, ring=True
 def head_frame():
     if 'head' in rig: h = list(rig['head']); return V(h[0:3]), V(h[3:6]), V(h[6:9]), h[9]
 C = dict(
-  horse=dict(U=1.0, axis=((0, -0.95, 2.62), (0, 1.5, 2.72)), seat=(0.12, 0.5), cloth=(0.05, 0.6), girth=0.13, neck=((0, -1.3, 2.9), (0, -2.3, 4.0)), chest=((0, -0.95, 3.0), (0, -0.95, 2.05)), rump=(0.6, 1.12)),
+  horse=dict(U=1.0, axis=((0, -0.95, 2.62), (0, 1.5, 2.72)), seat=(0.12, 0.5), cloth=(0.05, 0.6), girth=0.13, neck=((0, -1.25, 2.9), (0, -2.15, 4.0)), chest=((0, -0.95, 3.0), (0, -0.95, 2.05)), rump=(0.6, 1.12)),
   ram=dict(U=1.08, axis=((0, -0.8, 2.7), (0, 1.55, 2.75)), seat=(0.24, 0.62), cloth=(0.18, 0.76), girth=0.3, neck=((0, -0.85, 3.1), (0, -2.1, 3.35)), chest=((0, -1.0, 3.0), (0, -1.0, 2.2)), rump=(0.7, 1.12)),
   sabre=dict(U=0.74, axis=((0, -0.6, 1.42), (0, 1.35, 1.46)), seat=(0.18, 0.56), cloth=(0.1, 0.66), girth=0.22, neck=((0, -0.85, 1.6), (0, -1.75, 1.55)), chest=((0, -0.7, 1.5), (0, -0.7, 0.85)), rump=(0.62, 1.05)),
   wolf=dict(U=0.72, axis=((0, -0.6, 1.62), (0, 0.85, 1.66)), seat=(0.3, 0.78), cloth=(0.24, 0.86), girth=0.42, neck=((0, -0.9, 1.7), (0, -1.75, 1.9)), chest=((0, -0.6, 1.7), (0, -0.6, 1.02)), rump=(0.72, 1.12)),
@@ -122,7 +127,7 @@ def saddle(part, high, seat=LEATHER, edge=DARK):
     if not MECH: shell(part, skin, back(girth, girth + 0.15 * U / ALEN * 1.0, 180), 2, 28, U * 0.05, U * 0.04, LEATHER, g=0.5, closed=True)
 EDGE = FLEECE if BEAST in ('horse', 'ram') and FORM != 'bones' else DARK
 if FORM in PLAIN: saddle(plain, 0, CLOTH if FORM == 'wolf' else LEATHER, EDGE)
-saddle(epic, 1.5 if FORM in ('sabre', 'wolf', 'ram') else 0.4, LEATHER, TRIM if FORM in ('sabre', 'ram', 'charger', 'bones', 'kodo', 'tank') else EDGE)
+saddle(epic, 1.5 if FORM in ('sabre', 'wolf', 'ram') else 0.4, LEATHER, TRIM if FORM in ('sabre', 'ram', 'charger', 'bones', 'kodo', 'tank') else DARK if FORM == 'horse' else EDGE)
 # ---- What's under it, as each kind has it: the horse's and ram's square cloth with a gilt border, the cat's ragged one,
 # the wolf's pelt; nothing under the raptor's or the machine's ----
 pts_ = lambda s, n=3: abs(math.sin(math.pi * n * s))
@@ -160,7 +165,7 @@ if FORM in ('horse', 'ram', 'raptor', 'charger', 'bones'):
     for s in (1, -1):
         b0 = bit(fb); b0 = V((abs(b0.x) * s, b0.y, b0.z)) + X * s * U * 0.05; mid = []
         for t in (0.75, 0.2):
-            c = nk0.lerp(nk1, t); d = (X * s + UPB * 0.25).normalized(); h = skin.cast(c + d * 3, -d, 3) or skin.near(c); mid.append(h[0] + d * U * (0.1 if BEAST in ('horse', 'ram') else 0.42 if t > 0.5 else 0.3))
+            c = nk0.lerp(nk1, t); d = (X * s + UPB * 0.25).normalized(); h = skin.cast(c + d * 3, -d, 3) or skin.near(c); mid.append(h[0] + d * U * (0.2 if FORM in ('horse', 'charger') else 0.1 if BEAST in ('horse', 'ram') else 0.42 if t > 0.5 else 0.3))
         if FORM == 'raptor': mid = [b0 + V((0.09 * s, 0.03, -0.22)), b0 + V((0.12 * s, 0.24, -0.3))]
         ctrl = [b0] + mid + [pomp + X * s * U * 0.1]; P, W = [], []; n = 9
         for i in range(n + 1):
@@ -205,6 +210,7 @@ def skirt(part, top, foot, pid=CLOTH, rim=TRIM, flare=0.2, points=22, cut=0.14, 
         a = TAU * j / n; d = V((math.sin(a), -math.cos(a), 0)); o = c0_.lerp(c1_, sm(0.5 - 0.62 * math.cos(a))) + Z * top
         h = skin.cast(o + d * 4, -d, 4) or skin.near(o + d); k = skin.cast(o + Z * 0.4 + d * 4, -d, 4) or h; U1.append(k[0]); P_.append(h[0]); N_.append(d); ws = [(b, w) for b, w in h[2] if b in ('Back', 'Torso', 'Torso2', 'Torso3')] or [('Torso2' if P_[-1].y < 0 else 'Back', 1.0)]; t = sum(w for _, w in ws); W_.append([(b, w / t) for b, w in ws])
     for _ in range(4): P_, U1 = ([(q[j - 1] + q[j] * 2 + q[(j + 1) % n]) / 4 for j in range(n)] for q in (P_, U1))
+    at_ = lambda j, t, o=0.03: (lambda q: V((q.x, q.y, top - (top - foot) * t)))(P_[j % n] + N_[j % n] * (off + flare * t + 0.05 * math.sin(TAU * folds * j / n) * t + o))
     rows = [-1, 0, 0.12, 0.3, 0.5, 0.7, 0.86, 0.93, 1.0]; m = len(rows)
     for face in (0, 1):
         vs, gs, ws, pids = [], [], [], []
@@ -215,6 +221,7 @@ def skirt(part, top, foot, pid=CLOTH, rim=TRIM, flare=0.2, points=22, cut=0.14, 
                 gs.append((0.6 + 0.2 * f * t) if not face else 0.15); pids.append(rim if rim is not None and i >= m - 2 else pid)
                 leg_ = ('FrontUpperLeg' if q.y < 0 else 'BackUpperLeg') + ('.L' if q.x > 0 else '.R'); k = stiff * t * clamp(abs(q.x) / 0.4) * clamp(abs(q.y - 0.15) / 0.8); ws.append([(b, w * (1 - k)) for b, w in W_[j]] + ([(leg_, k)] if k > 0.01 else []))
         fs = [(i * n + j, i * n + (j + 1) % n, i * n + n + (j + 1) % n, i * n + n + j) for i in range(m - 1) for j in range(n)]; part.add(vs, fs if not face else [f[::-1] for f in fs], pids, gs, ws)
+    return at_, N_, W_, n
 def flames(part, c, d, ln, r, w, n=1, spread=0.0, seed=1, pid=GEM):
     """Tongues of fire from a point: bright at the root, swept to a tip."""
     R_ = random.Random(seed)
@@ -224,44 +231,105 @@ def horn(part, pts, r, pid=DARK, w=None, rings=True, g0=0.45, g1=1.0, sides=8):
 def bezier(a, b, c, d, n=9): return [a * (1 - t) ** 3 + b * 3 * t * (1 - t) ** 2 + c * 3 * t * t * (1 - t) + d * t ** 3 for t in (i / (n - 1) for i in range(n))]
 HOOFS = [(x * s, y, f'{f}.{n}', f'{l}.{n}') for x, y, f, l in ((0.42, -1.47, 'FF', 'FrontLowerLeg'), (0.42, 1.67, 'FFB', 'BackLowerLeg')) for s, n in ((1, 'L'), (-1, 'R'))]
 
-if FORM == 'charger':
-    # The paladins'. The Warhorse in steel laps to the ears and a long blue skirt; the Charger all in gold, a horn at its
-    # brow, a great shield over either shoulder and its rump, gold banded down its legs.
-    for part in (plain, epic): neckplates(6, 74, 0.2, 0.05, 0.98, part=part); face(-0.06, 0.98, 90, part=part); skirt(part, 2.62, 1.12)
-    for part in (plain, epic):
-        under(part, 88, CLOTH, TRIM, r0 - 0.03, r1 - 0.08); shell(part, skin, round_(ch0 + Z * 0.05, ch1, 112, up=-Y, S=lambda t: (0.16, 0.7)), 5, 20, U * 0.16, U * 0.05, CLOTH, g=lambda s, t: 0.6 - 0.15 * s, rim=TRIM, rw=U * 0.055, far=3.0, out=True)
-    p, n = top(0.2); spike(epic, p, n * 0.75 + HF * 0.35, 0.85, 0.1, HW, METAL, HF * -0.12); p, n = top(0.02)
+def side(p0, p1, a0, a1, s, up=None):
+    """The way out from an axis on one side only: t swings from a0 to a1 degrees down from the top."""
+    p0, p1 = V(p0), V(p1); ax = (p1 - p0).normalized(); u = V(up) if up is not None else X.cross(ax); u = (u - ax * u.dot(ax)).normalized(); u = u if up is not None or u.z > 0 else -u; sd = u.cross(ax).normalized(); sd = sd if sd.x * s > 0 else -sd
+    return lambda q, t: (lambda a: (p0.lerp(p1, q(t) if callable(q) else q), u * math.cos(a) + sd * math.sin(a)))(rad(a0 + (a1 - a0) * t))
+def shield(part, c, nn, down, ln, wd, w, NI=9, NJ=8, thick=0.07, belly=0.2, waist=0.0, knob=0.09, swirl=True):
+    """A long shield hung from c: broad above, a point at the foot, a ridge down it, rimmed, a stud or two and a scroll on it."""
+    nn = V(nn).normalized(); down = V(down); down = (down - nn * down.dot(nn)).normalized(); sd = nn.cross(down).normalized(); vs, gs, pids, fs = [], [], [], []; m = NJ + 1; cnt = (NI + 1) * m
+    def surf(t, v):
+        half = wd * (0.86 + 0.14 * math.sin(math.pi * min(1, t * 1.15 + 0.1)) - waist * math.sin(math.pi * clamp(t * 2.2))) * (1 - max(0, (t - 0.45) / 0.55) ** 1.9); return c + down * (t * ln + (0.1 * (1 - abs(v)) if t < 0.05 else 0)) + sd * half * v + nn * (belly * (1 - v * v) + 0.05 * (1 - abs(v)) + 0.1 * math.sin(math.pi * t))
+    for f_ in (1, 0):
+        for i in range(NI + 1):
+            for j in range(m): t, v = i / NI, 2 * j / NJ - 1; edge = j in (0, NJ) or i in (0, NI); vs.append(surf(t, v) + nn * ((0.035 if edge else 0) if f_ else -thick)); gs.append((0.95 if edge else 0.55 + 0.4 * (1 - abs(v)) - 0.15 * t) if f_ else 0.1); pids.append(TRIM if edge else METAL)
+    for i in range(NI):
+        for j in range(NJ): q = (i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j); fs += [q, tuple(k + cnt for k in q[::-1])]
+    ring = list(range(m)) + [i * m + NJ for i in range(1, NI + 1)] + [i * m for i in range(NI, 0, -1)]; fs += [(a, b, b + cnt, a + cnt) for a, b in zip(ring, ring[1:] + ring[:1]) if a != b]
+    part.add(vs, fs, pids, gs, w)
+    if swirl:
+        for e in (1, -1): path(part, [surf(0.16 + 0.5 * k, e * (0.62 - 0.45 * k ** 2)) + nn * 0.03 for k in (i / 7 for i in range(8))], [0.0, 0.03, 0.04, 0.045, 0.04, 0.035, 0.025, 0.0], nn, TRIM, w, sides=5, g0=0.7, g1=0.9)
+    for e in ((0.45, -0.45) if knob else ()): gem(part, surf(0.42, e) + nn * 0.03, nn, knob, w)
+    return surf, nn
+def rivets(part, pts, r=0.045, pid=TRIM):
+    for h in pts: h and ball(part, h[0] + h[1] * (h[3] if len(h) > 3 else 0.1), r, pid, h[2], (1, 1, 0.6), Z.rotation_difference(h[1]), 7, 5, 0.9)
+def sideneck(part, n, a0, a1, off, lo, hi, lap=1.35, skew=0.22, rise=0.08):
+    """Laps of plate down each side of the neck, under the mane: their feet swept back to a corner, studded along the foot."""
     for s in (1, -1):
-        h = skin.cast(hp(0.05, 1.2 * s, 0.14), -X * s, 3); h and spike(epic, h[0], X * s * 0.6 + UP * 0.8 - HF * 0.6, 0.42, 0.07, HW, METAL)
-        # the shoulder shields: long, pointed at the foot, ridged down the middle, standing off the cloth
-        for (y, z, ln, wd, back_) in ((-1.25, 2.95, 1.8, 0.86, 0), (1.2, 2.88, 1.25, 0.76, 1)):
-            nn = V((s, -0.55 if not back_ else 0.3, 0.12)).normalized(); down = (-Z + X * s * 0.1).normalized(); sd = nn.cross(down).normalized(); c = V((0.84 * s if not back_ else 0.82 * s, y, z)); w = [('Torso2' if not back_ else 'Back', 1.0)]; vs, gs, pids = [], [], []; NI, NJ = 8, 8
-            for face_ in (1, 0):
-                b0 = len(vs)
-                for i in range(NI + 1):
-                    t = i / NI; half = wd * (0.62 + 0.38 * math.sin(math.pi * min(1, t * 1.1 + 0.15))) * (1 - max(0, (t - 0.55) / 0.45) ** 1.7) if t < 1 else 0.0
-                    for j in range(NJ + 1): v = 2 * j / NJ - 1; vs.append(c + down * (t * ln - 0.12 * (1 - v * v) * (t < 0.05)) + sd * half * v + nn * (0.2 * (1 - v * v) + 0.06 * (1 - abs(v)) - 0.12 * abs(v) + (0.0 if face_ else -0.06))); gs.append((0.62 + 0.34 * (1 - abs(v)) - 0.12 * t) if face_ else 0.1); pids.append(TRIM if (j in (0, NJ) or i in (0, NI)) else METAL)
-                m = NJ + 1; fs = [(b0 + i * m + j, b0 + i * m + j + 1, b0 + (i + 1) * m + j + 1, b0 + (i + 1) * m + j) for i in range(NI) for j in range(NJ)]; epic.faces += [tuple(k + len(epic.verts) for k in (f if (face_ == 1) else f[::-1])) for f in fs]
-            m = (NI + 1) * (NJ + 1); edge_ = [j for j in range(NJ + 1)] + [i * (NJ + 1) + NJ for i in range(1, NI + 1)] + [i * (NJ + 1) for i in range(NI, 0, -1)]
-            epic.faces += [tuple(k + len(epic.verts) for k in (a, b, b + m, a + m)) for a, b in zip(edge_, edge_[1:] + edge_[:1]) if a != b]; epic.add(vs, [], pids, gs, w); gem(epic, c + down * ln * 0.32 + nn * 0.25, nn, 0.09, w)
+        for k in range(n):
+            a, b = lo + (hi - lo) * k / n, lo + (hi - lo) * (k + lap) / n; at = side(nk0 + (nk1 - nk0) * a, nk0 + (nk1 - nk0) * b, a0, a1 * (0.86 + 0.14 * (1 - k / n)), s, NUP)
+            f = lambda q, t, at=at: at(q - skew * abs(2 * t - 1.0) ** 1.5 * (1 if t > 0.5 else -0.6), t)
+            shell(part, skin, f, 4, 8, lambda q, t, k=k: U * (off + rise * q), U * 0.05, METAL, g=lambda q, t: 0.88 - 0.4 * t - 0.12 * q, rim=METAL, rw=U * 0.035)
+            for t in (0.8,): o, d = f(0.55, t); h = skin.cast(o + d * 3, -d, 3); rivets(part, [h and (*h, U * (off + 0.1))], 0.05)
+NUP = X.cross((nk1 - nk0).normalized()); NUP = NUP if NUP.z > 0 else -NUP
+def fatrein(part, r, pid, studs=0, sagz=2.62, sagy=-2.0, ringed=False):
+    """A broad rein slung from the bit down before the chest and back up to the saddle."""
+    for s in (1, -1):
+        b0 = bit(0.78); b0 = V((abs(b0.x) * s, b0.y, b0.z)) + X * s * 0.08; ctrl = [b0, V((0.52 * s, sagy - 0.25, (b0.z + sagz) / 2 - 0.12)), V((0.72 * s, sagy + 0.3, sagz)), V((0.98 * s, -1.05, sagz + 0.25)), on(s0 + 0.02, 34 * s)[0] + V((0.14 * s, 0, 0.1))]; P, W = [], []; n = 16 if not ringed else 26
+        for i in range(n + 1):
+            q = i / n * 4; k = min(int(q), 3); t = q - k; g = lambda j: ctrl[clamp(j, 0, 4)]; a, b, c, d = g(k - 1), g(k), g(k + 1), g(k + 2); p = 0.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)
+            h = skin.near(p); p = p if (p - h[0]).dot(h[1]) > r * 1.6 else h[0] + h[1] * r * 1.6; P.append(p); u = i / n; tw = [('Torso2', 1.0)]; W.append(HW if u < 0.05 else [('Head', 1 - u / 0.4), ('Neck1', u / 0.4)] if u < 0.4 else [('Neck1', (0.6 - u) / 0.2), ('Torso2', 1 - (0.6 - u) / 0.2)] if u < 0.6 else tw)
+        path(part, P, [r * (1.35 if ringed and i % 5 == 0 else 1) for i in range(n + 1)], X, pid, W, flat=0.45 if not ringed else 1.0, sides=8, g0=0.75, g1=0.75)
+        if studs: [ball(part, P[i] + X * s * r * 0.45, r * 0.55, TRIM, W[i], (0.6, 1, 1), g=0.95) for i in range(1, n, studs)]
+def eyes(part, r=0.075):
+    for s in (1, -1): h = skin.cast(hp(0.34, 1.5 * s, 0.07), -X * s, 3 * HS); h and ball(part, h[0] + X * s * 0.045, r, GEM, HW, (0.6, 1.3, 1.0), Y.rotation_difference(HF), 10, 7, 0.95)
+_u, _w = K.frame(Z); TOE = math.atan2(-_w.y, -_u.y)
+def sabatons(part, pid=METAL):
+    """Steel over the hooves, lap over lap, flaring to the ground and drawn to a toe, bolted at the side."""
     for x, y, f, l in HOOFS:
-        for k, (b0, b1, ra, rb) in enumerate(((0.05, 0.27, 0.42, 0.35), (0.22, 0.46, 0.38, 0.3), (0.42, 0.64, 0.33, 0.25))): K.lathe(epic, V((x, y + 0.05 * k, b0)), Z, [(0, ra - 0.05), (0, ra), (0.05, ra + 0.015), (b1 - b0 - 0.03, rb + 0.02), (b1 - b0, rb), (b1 - b0, rb - 0.05)], METAL, [(f, 1.0)] if k < 2 else [(l, 1.0)], sides=14, g=lambda j, k: (0.1, 0.5, 0.95, 0.6, 0.8, 0.2)[j])
-elif FORM == 'bones':
-    # The undead's: a great plate on the breast and one to each flank, studded, a jewel at the middle; a horned skull hung at
-    # either shoulder; a long tattered cloth to its fetlocks.
-    skirt(epic, 2.6, 0.98, CLOTH, None, 0.32, 13, 0.3, 0.14, 12, 0.3, 0.08); neckplates(3, 66, 0.12, -0.15, 0.5, METAL, TRIM, 0.08, 1.2)
-    under(epic, 88, CLOTH, TRIM, r0 - 0.03, r1 - 0.08)
-    shell(epic, skin, round_(ch0 + Z * 0.05, ch1, 62, up=-Y, S=lambda t: (0.06, 1.3 - 0.75 * abs(2 * t - 1) ** 1.3)), 9, 14, lambda s, t: U * (0.2 + 0.1 * (1 - abs(2 * t - 1))), U * 0.06, METAL, g=lambda s, t: 0.8 - 0.35 * abs(2 * t - 1), rim=TRIM, rw=U * 0.07, far=3.0, out=True)
-    h = skin.cast(ch0.lerp(ch1, 0.42), -Y, 3); gem(epic, h[0] - Y * 0.36, -Y, 0.15, h[2]); [ball(epic, skin.cast(ch0.lerp(ch1, t), V((x, -1, 0)), 3)[0] + V((x * 0.25, -0.32, 0)), 0.05, TRIM, h[2], g=0.9) for t, x in ((0.15, 0.3), (0.15, -0.3), (0.75, 0.22), (0.75, -0.22))]
+        for k, (b0, b1, ra, rb) in enumerate(((0.04, 0.26, 0.45, 0.36), (0.2, 0.42, 0.39, 0.31), (0.36, 0.62, 0.4, 0.31))):
+            w = [(f, 1.0)] if k < 2 and f in rig.data.bones else [(l, 1.0)]; K.lathe(part, V((x, y + 0.05 * k, b0)), Z, [(0, ra - 0.05), (0, ra), (0.05, ra + 0.015), (b1 - b0 - 0.03, rb + 0.02), (b1 - b0, rb), (b1 - b0, rb - 0.05)], pid, w, sides=14, wob=lambda a, j: 1 + 0.2 * max(0, math.cos(a - TOE)) ** 6 * (j < 3), g=lambda j, k: (0.1, 0.5, 0.98, 0.6, 0.8, 0.2)[j])
+            if k < 2: [ball(part, V((x + e * (ra + rb) / 2, y + 0.05 * k + 0.05, b0 + 0.1)), 0.05, TRIM, w, (0.6, 1, 1), g=0.95) for e in (1, -1)]
+
+if FORM == 'charger':
+    # The paladins'. The Warhorse in pale steel: laps from the withers to the ears, a mask with two short horns, a round
+    # shoulder plate over a long one, a strap round a deep blue skirt with silver darts sewn down it. The Charger all in gold:
+    # three horns up the brow, bands over the nose, a great shield at the breast and one at either shoulder.
+    for part in (plain, epic):
+        neckplates(8, 138, 0.18, -0.08, 1.12, part=part, rise=0.09, lap=1.4, edge=0.04); face(-0.06, 0.62, 100, part=part, notch=0.3, eye=0.38)
+        for q in ((0.56, 0.7, 0.84) if part is epic else (0.6, 0.78)): shell(part, skin, round_(hp(q, 0, -0.08), hp(q + 0.13, 0, -0.08), 128, up=UP), 3, 14, HS * 0.05, HS * 0.035, METAL, g=G, rim=TRIM, rw=HS * 0.03, far=1.4 * HS)
+        at_, N_, W_, n = skirt(part, 2.62, 1.0, folds=12, points=18, cut=0.2, flare=0.24); under(part, 88, CLOTH, TRIM, r0 - 0.03, r1 - 0.08)
+        shell(part, skin, round_(ch0 + Z * 0.05, ch1, 112, up=-Y, S=lambda t: (0.16, 0.7)), 5, 20, U * 0.16, U * 0.05, CLOTH, g=lambda s, t: 0.6 - 0.15 * s, rim=TRIM, rw=U * 0.055, far=3.0, out=True)
+        for i in range(18):   # the darts: a line down the cloth, a lozenge on it
+            j = round((i + 0.5) * n / 18); P = [at_(j, t, 0.045) for t in (0.3, 0.45, 0.58, 0.64, 0.7, 0.76, 0.86)]; path(part, P, [0.0, 0.022, 0.03, 0.075, 0.03, 0.022, 0.0], N_[j % n], FLEECE, W_[j % n], flat=0.35, sides=6, g0=0.95, g1=0.85)
+        P = [at_(j, 0.13, 0.05) for j in range(n + 1)]; path(part, P, [0.075] * (n + 1), Z, LEATHER, [W_[j % n] for j in range(n + 1)], flat=1.0, sides=6, g0=0.8, g1=0.8, cap=False)
+        for j in range(0, n, 6): ball(part, at_(j, 0.13, 0.1), 0.085, TRIM, W_[j], (1, 1, 1), g=0.9)
+        for s in (1, -1):   # plate over the haunch, bolted
+            at = side(A0.lerp(A1, r0 + 0.12), A0.lerp(A1, r1 - 0.02), 16, 78, s); shell(part, skin, at, 6, 7, lambda q, t: U * (0.15 + 0.05 * math.sin(math.pi * q)), U * 0.05, METAL, g=lambda q, t: 0.9 - 0.4 * t, rim=TRIM, rw=U * 0.06)
+            rivets(part, [(*skin.cast((lambda o, d: o + d * 3)(*at(q, t)), -at(q, t)[1], 3), 0.2) for q in (0.25, 0.7) for t in (0.3, 0.7)])
+    TW = [('Torso2', 1.0)]
     for s in (1, -1):
-        for y, z, ln, wd in ((-0.62, 2.95, 1.2, 0.5),):   # (a plate down each flank, before the knee)
-            shell(epic, skin, round_((0, y - wd, 2.7), (0, y + wd, 2.7), 1, up=X * s, S=None) if 0 else (lambda q, t, s=s: (V((0, y - wd * (1 - 0.35 * t) + 2 * wd * (1 - 0.35 * t) * q, z - ln * t * (1 - 0.35 * abs(2 * q - 1) ** 2))), X * s)), 8, 8, 0.2, U * 0.06, METAL, g=lambda q, t: 0.75 - 0.3 * abs(2 * q - 1), rim=TRIM, rw=U * 0.07)
-        c = V((0.86 * s, -1.42, 2.55)); fw = V((s * 0.8, -0.62, 0)).normalized(); sd = Z.cross(fw).normalized(); w = [('Torso2', 1.0)]; at = lambda f, x, u: c + fw * f + sd * x + Z * u; q = Y.rotation_difference(fw)
-        ball(epic, at(0.14, 0, 0.08), 0.27, FLEECE, w, (1.0, 0.95, 0.95), q, 14, 10, 0.85); ball(epic, at(0.2, 0, -0.2), 0.17, FLEECE, w, (0.95, 0.9, 1.1), q, 12, 8, 0.8)
+        shield(plain, V((0.8 * s, -1.42, 2.62)), (s, -0.75, 0.05), -Z, 1.25, 0.36, TW, belly=0.12, knob=0, swirl=False)   # the Warhorse's: a long plate, a round one over it
+        c, nn = V((0.9 * s, -1.2, 2.85)), V((s, -0.5, 0.25)).normalized(); boss(plain, c, nn, 0.52, TW, gemr=0.0001); ball(plain, c + nn * 0.08, 0.3, METAL, TW, (1, 1, 0.55), Z.rotation_difference(nn), 14, 8, 0.85)
+        p, n = top(0.06); spike(plain, p + X * s * 0.13, UP * 0.9 + X * s * 0.35 - HF * 0.25, 0.55, 0.085, HW, FLEECE, HF * 0.1)
+        shield(epic, V((0.92 * s, -1.02, 3.0)), (s, -0.45, 0.1), (0.1 * s, 0, -1), 1.75, 0.6, TW, belly=0.18)
+    shield(plain, V((0, -2.1, 2.74)), (0, -1, 0.1), (0, -0.05, -1), 1.35, 0.42, TW, belly=0.12, knob=0, swirl=False)
+    shield(epic, V((0, -2.02, 2.95)), (0, -1, 0.12), (0, -0.1, -1), 2.05, 0.72, TW, belly=0.26, knob=0.1)
+    for f, ln, r, d, c in ((0.24, 1.15, 0.13, UP * 0.95 + HF * 0.35, -HF * 0.32), (0.04, 0.72, 0.1, UP - HF * 0.05, -HF * 0.2), (-0.12, 0.45, 0.075, UP - HF * 0.3, -HF * 0.12)): p, n = top(f); spike(epic, p, d, ln, r, HW, METAL, c, sides=9)
+    eyes(epic); fatrein(epic, 0.07, LEATHER, 0, 2.95, -2.1); sabatons(epic)
+    for up_, y0, y1, z0 in (('FrontLowerLeg', -1.4, -1.35, 1.2), ('BackLowerLeg', 1.85, 1.8, 1.4)):
+        for s, n in ((1, 'L'), (-1, 'R')): shell(epic, skin, round_((0.42 * s, y0, z0), (0.42 * s, y1, 0.42), 180, up=-Y), 12, 12, 0.05, 0.05, DARK, g=bands(6), closed=True, far=0.55)
+elif FORM == 'bones':
+    # The undead's: a collar of studded pads at the foot of a bare neck, a ringed bar for a rein; plate on the breast; at either
+    # shoulder a long shield with a horned skull hung on it; a tattered cloth, held by a band, to its fetlocks.
+    at_, N_, W_, n = skirt(epic, 2.6, 0.98, CLOTH, None, 0.32, 13, 0.34, 0.14, 12, 0.3, 0.12)
+    under(epic, 88, CLOTH, LEATHER, r0 - 0.03, r1 - 0.08); path(epic, [at_(j, 0.1, 0.05) for j in range(n + 1)], [0.085 * (1.3 if j % 8 == 0 else 1) for j in range(n + 1)], Z, METAL, [W_[j % n] for j in range(n + 1)], sides=6, g0=0.7, g1=0.7, cap=False)
+    for a in range(-100, 101, 25):   # the collar's pads
+        o = nk0.lerp(nk1, 0.12); ad = (nk1 - nk0).normalized(); d = NUP * math.cos(rad(a)) + X * math.sin(rad(a)); h = skin.cast(o + d * 3, -d, 3)
+        if not h: continue
+        t = ad.cross(d).normalized(); c = h[0] + d * 0.16; vs = [c + t * (0.19 * i) + ad * (0.2 * j) + d * k for k, m in ((-0.08, 1.0), (0.06, 1.0), (0.1, 0.78)) for i, j in ((-m, -m), (m, -m), (m, m), (-m, m))]
+        fs = [(b + i, b + (i + 1) % 4, b + 4 + (i + 1) % 4, b + 4 + i) for b in (0, 4) for i in range(4)] + [(8, 9, 10, 11), (3, 2, 1, 0)]; epic.add(vs, fs, [LEATHER] * 4 + [METAL] * 4 + [LEATHER] * 4, [0.2] * 4 + [0.9] * 4 + [0.55] * 4, h[2]); gem(epic, c + d * 0.11, d, 0.05, h[2])
+    shell(epic, skin, round_(ch0 + Z * 0.05, ch1, 62, up=-Y, S=lambda t: (0.06, 1.3 - 0.75 * abs(2 * t - 1) ** 1.3)), 9, 14, lambda s, t: U * (0.2 + 0.1 * (1 - abs(2 * t - 1))), U * 0.06, METAL, g=lambda s, t: 0.8 - 0.35 * abs(2 * t - 1), rim=TRIM, rw=U * 0.07, far=3.0, out=True)
+    h = skin.cast(ch0.lerp(ch1, 0.42), -Y, 3); gem(epic, h[0] - Y * 0.36, -Y, 0.15, h[2]); fatrein(epic, 0.075, LEATHER, 0, 2.75, -2.05, True)
+    for s in (1, -1):
+        w = [('Torso2', 1.0)]; surf, fw = shield(epic, V((0.93 * s, -1.0, 2.95)), (s, -0.25, 0.08), (0.05 * s, 0, -1), 1.85, 0.52, w, belly=0.14, knob=0, swirl=False)
+        for y, l in ((1.2, 0.55), (0.75, 0.4)): h = on((y + 0.95) / 2.45, 30 * s); spike(epic, h[0] + h[1] * 0.05, h[1] + Y * 0.5, l, 0.17, h[2], FLEECE, ring=False)   # shards of bone at the hip
+        c = surf(0.36, 0) + fw * 0.06; sd = Z.cross(fw).normalized(); at = lambda f, x, u: c + fw * f + sd * x + Z * u; q = Y.rotation_difference(fw)
+        ball(epic, at(0.06, 0, 0.1), 0.29, FLEECE, w, (1.05, 0.62, 0.9), q, 14, 10, 0.88); ball(epic, at(0.1, 0, -0.2), 0.2, FLEECE, w, (0.85, 0.7, 1.35), q, 12, 8, 0.82)
         for e in (1, -1):
-            ball(epic, at(0.34, 0.105 * e, 0.04), 0.085, DARK, w, (1.0, 0.7, 1.0), q, 9, 6, 0.05); horn(epic, bezier(at(0.1, 0.2 * e, 0.2), at(0.12, 0.5 * e, 0.22), at(0.15, 0.62 * e, 0.45), at(0.2, 0.52 * e, 0.78), 9), 0.095, FLEECE, w, False, 0.7, 1.0)
-        ball(epic, at(0.35, 0, -0.1), 0.045, DARK, w, (0.7, 0.7, 1.1), q, 6, 5, 0.05)
-        for k in range(5): p = at(0.33 - 0.025 * abs(k - 2), 0.05 * (k - 2), -0.27); path(epic, [p, p - Z * 0.11], [0.028, 0.018], X, FLEECE, w, sides=5, g0=0.95, g1=0.6)
+            ball(epic, at(0.2, 0.12 * e, 0.02), 0.085, DARK, w, (1.15, 0.7, 0.75), q, 9, 6, 0.05); horn(epic, bezier(at(0.05, 0.22 * e, 0.14), at(0.08, 0.5 * e, 0.06), at(0.12, 0.66 * e, 0.14), at(0.16, 0.74 * e, 0.44), 9), 0.12, FLEECE, w, False, 0.75, 1.0)
+        ball(epic, at(0.24, 0, -0.14), 0.045, DARK, w, (0.7, 0.7, 1.2), q, 6, 5, 0.05); ball(epic, at(0.17, 0, -0.36), 0.12, DARK, w, (1.0, 0.6, 0.45), q, 8, 5, 0.05)
+        for k in range(5): p = at(0.25 - 0.02 * abs(k - 2), 0.045 * (k - 2), -0.3); path(epic, [p, p - Z * 0.14], [0.028, 0.018], X, FLEECE, w, sides=5, g0=0.95, g1=0.75)
 elif FORM == 'kodo':
     # War plate the colour of old bronze, every piece spiked: a mask, laps down the neck to a crest on the hump, a shield to
     # each shoulder and haunch, bands at the ankles; chains from the jaw to the shoulders.
@@ -289,18 +357,38 @@ elif FORM == 'kodo':
         a = (k - 3) * 20; h = on(0.79, a); lock(epic, h[0] + h[1] * 0.1, Y + h[1] * 0.35, 0.6, 0.08, -Z * 0.4, FLEECE, h[2], nref=h[1])
 elif FORM == 'tank': pass  # (its armour's its own shell)
 elif FORM == 'horse':
-    # Steel down the face and in laps along the neck, a gem at the brow; bordered cloths over chest and rump; steel knees,
-    # the legs bound in cloth, and steel over the hooves.
-    neckplates(5, 72, 0.2, 0.12, 0.98); face(-0.05, 0.98, 88); p, n = top(0.22); gem(epic, p + n * 0.05, n, 0.1, HW)
-    under(epic, lambda s: 78 - 10 * s, CLOTH, TRIM, r0 - 0.03, r1 - 0.12)
-    shell(epic, skin, round_(ch0, ch1, 108, up=-Y, S=lambda t: (0.3, 0.86 - 0.12 * abs(2 * t - 1))), 7, 20, U * 0.1, U * 0.05, CLOTH, g=lambda s, t: 0.66 - 0.3 * s, rim=TRIM, rw=U * 0.055, far=3.0, out=True); cheststrap(epic, 0.62, 0.12, LEATHER, 0.17)
-    for up_, y0, y1, z0, foot in (('FrontLowerLeg', -1.4, -1.35, 1.12, -1.47), ('BackLowerLeg', 1.85, 1.8, 1.3, 1.67)):
+    # Vanilla's swift steeds and the Black War Steed, one suit in each one's metal: laps of plate down each side of the neck
+    # under a wild mane, a mask with lights for eyes; a long bordered cloth with gold leafwork; steel at the hip and shoulder,
+    # a cloth breast band flaring from it, a broad studded rein; flared plate over gilt knees, bound shins, steel hooves.
+    sideneck(epic, 4, 16, 114, 0.17, 0.02, 1.0); face(-0.05, 0.9, 104, notch=0.25, eye=0.36, narrow=0.3); eyes(epic, 0.085)
+    path(epic, [top(f)[0] + top(f)[1] * 0.06 for f in (0.02, 0.2, 0.4, 0.6, 0.86)], [0.0, 0.07, 0.06, 0.045, 0.0], X, METAL, HW, sides=6, g0=0.95, g1=0.95)
+    for s in (1, -1):
+        h = skin.cast(hp(0.6, 1.5 * s, -0.02), -X * s, 3 * HS); h and rivets(epic, [(h[0], h[1], HW, 0.08)], 0.07); spike(epic, hp(0.02, 0.17 * s, 0.16), UP * 0.6 + X * s * 0.5 - HF * 0.6, 0.3, 0.07, HW, METAL, ring=False)
+    under(epic, 112, CLOTH, TRIM, 0.02, 0.72, 14)
+    def at(q, a): h = on(q, a); return h[0] + h[1] * U * 0.085, h[2]
+    for s in (1, -1):   # the leafwork: a stem winding along the cloth's edges, leaves off it by turns
+        L = [(0.075, a) for a in range(40, 100, 5)] + [(0.075 + 0.59 * k / 16, 100) for k in range(17)] + [(0.665, a) for a in range(95, 39, -5)]; Q = []
+        for k, (q, a) in enumerate(L): wv = math.sin(k * 1.25); Q.append(at(q + (0.012 * wv if a != 100 or k in (12, 28) else 0), (a + (3.0 * wv if a == 100 else 0)) * s))
+        path(epic, [q[0] for q in Q], [0.022] * len(Q), X, TRIM, [q[1] for q in Q], sides=5, g0=0.95, g1=0.95)
+        for k in range(1, len(Q) - 1, 2):
+            d = (Q[k + 1][0] - Q[k - 1][0]).normalized(); n = X * s; e = d.cross(n).normalized() * (1 if (k // 2) % 2 else -1); path(epic, [Q[k][0], Q[k][0] + (d + e) * 0.06, Q[k][0] + (d + e) * 0.12], [0.012, 0.035, 0.0], n, TRIM, Q[k][1], flat=0.5, sides=5, g0=0.95, g1=0.9)
+        plate = side(A0.lerp(A1, 0.76), A0.lerp(A1, 1.1), 8, 70, s); skew = lambda q, t, f=plate: f(q + 0.25 * (t - 0.5) * (q > 0.5), t)   # hip
+        shell(epic, skin, skew, 6, 7, lambda q, t: U * (0.13 + 0.06 * math.sin(math.pi * q)), U * 0.06, METAL, g=lambda q, t: 0.95 - 0.45 * t, rim=METAL, rw=U * 0.06)
+        rivets(epic, [(*skin.cast(skew(q, t)[0] + skew(q, t)[1] * 3, -skew(q, t)[1], 3), 0.2) for q, t in ((0.3, 0.3), (0.3, 0.75), (0.75, 0.75))], 0.06)
+        w = [('Torso2', 1.0)]; c = V((0.0, -1.05, 2.62))   # shoulder: a five-sided plate, bolted, where the breast band's sewn
+        sh = lambda q, t, s=s: (c + Z * (0.34 - 0.62 * t) + Y * 0.0, (X * s * math.cos(rad(6 + 40 * q)) - Y * math.sin(rad(6 + 40 * q))).normalized())
+        shell(epic, skin, sh, 6, 6, lambda q, t: U * (0.17 + 0.05 * math.sin(math.pi * t)), U * 0.06, METAL, g=lambda q, t: 0.95 - 0.35 * t, rim=METAL, rw=U * 0.06)
+        rivets(epic, [(*skin.cast(sh(q, t)[0] + sh(q, t)[1] * 3, -sh(q, t)[1], 3), 0.25) for q, t in ((0.3, 0.25), (0.3, 0.75))], 0.065)
+    for z0, z1, off, lift in ((2.92, 2.5, 0.1, 0.12), (2.6, 2.12, 0.08, 0.06)):   # the breast band: two cloths, the upper over the lower, standing out along the foot
+        shell(epic, skin, round_(V((0, -1.05, z0)), V((0, -1.05, z1)), 68, up=-Y), 5, 18, lambda q, t, off=off, lift=lift: U * (off + lift * q), U * 0.05, CLOTH, g=lambda q, t: 0.75 - 0.3 * q, rim=METAL if z0 > 2.7 else TRIM, rw=U * 0.06, far=3.0, out=True)
+    fatrein(epic, 0.095, LEATHER, 2, 2.72, -2.0); sabatons(epic)
+    for up_, y0, y1, z0 in (('FrontLowerLeg', -1.4, -1.35, 1.12), ('BackLowerLeg', 1.85, 1.8, 1.3)):
         for s, n in ((1, 'L'), (-1, 'R')):
-            low, high = V((0.42 * s, y1, 0.42)), V((0.42 * s, y0, z0)); at = lambda z: low.lerp(high, (z - 0.42) / (z0 - 0.42))
-            shell(epic, skin, round_(at(z0 - 0.02), at(0.4), 180, up=-Y), 12, 12, 0.065, 0.05, CLOTH, g=bands(6), closed=True, far=0.55)
-            shell(epic, skin, round_(at(z0 + 0.3), at(z0 - 0.14), lambda s: 118 - 34 * s, up=-Y), 6, 12, lambda s, t: 0.07 + 0.05 * math.sin(math.pi * s), 0.05, METAL, g=lambda s, t: 0.9 - 0.45 * abs(2 * s - 1), rim=METAL, rw=0.05, far=0.55)
-            w = [('FF.' + n if up_[0] == 'F' else 'FFB.' + n, 1.0)]; w = w if w[0][0] in rig.data.bones else [(f'{up_}.{n}', 1.0)]; c = V((0.42 * s, foot, 0))
-            for b0, b1, ra, rb in ((0.2, 0.5, 0.36, 0.28), (0.05, 0.27, 0.4, 0.34)): K.lathe(epic, c + Z * b0, Z, [(0, ra - 0.05), (0, ra), (0.05, ra + 0.01), (b1 - b0 - 0.03, rb + 0.02), (b1 - b0, rb), (b1 - b0, rb - 0.05)], METAL, w, sides=14, g=lambda j, k: (0.1, 0.5, 0.95, 0.6, 0.8, 0.2)[j])
+            low, high = V((0.42 * s, y1, 0.42)), V((0.42 * s, y0, z0)); at_ = lambda z: low.lerp(high, (z - 0.42) / (z0 - 0.42)); w = [(f'{up_}.{n}', 1.0)]
+            shell(epic, skin, round_(at_(z0 + 0.02), at_(0.5), 180, up=-Y), 12, 12, 0.055, 0.05, CLOTH, g=bands(6), closed=True, far=0.55)
+            for lo_, hi_, o0, o1, A in ((0.12, 0.66, 0.05, 0.13, 112), (0.0, 0.28, 0.08, 0.12, 104)): shell(epic, skin, round_(at_(z0 + lo_), at_(z0 + hi_), lambda q, A=A: A - 30 * q, up=(0.55 * s, -1, 0)), 5, 12, lambda q, t, o0=o0, o1=o1: o0 + (o1 - o0) * q + 0.05 * (1 - abs(2 * t - 1)), 0.05, METAL, g=lambda q, t: 0.95 - 0.5 * abs(2 * t - 1), rim=METAL, rw=0.05, far=0.7)
+            k0 = skin.cast(at_(z0 + 0.06) - Y * 0.8, Y, 1.2); c = (k0[0] if k0 else at_(z0 + 0.06)) - Y * 0.1   # the gilt cop at the knee, a scroll on it
+            ball(epic, c, 0.19, TRIM, w, (1.0, 0.6, 1.15), None, 12, 8, 0.7); path(epic, [c + V((math.cos(q) * r_, -0.12, math.sin(q) * r_ * 1.1)) for q, r_ in ((i * 0.85, 0.15 - 0.013 * i) for i in range(11))], [0.028] * 10 + [0.0], Y, TRIM, w, sides=5, g0=1.0, g1=0.8)
 elif FORM == 'ram':
     # WoW's: a great collar standing in a peak behind the neck, laps of the same down the crest and over the crown to a mask
     # that runs to the nose, a plate on each cheek, all in its rider's colour edged in gilt and studded with silver; a jewel

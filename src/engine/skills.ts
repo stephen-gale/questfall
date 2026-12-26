@@ -77,7 +77,7 @@ export const SKILLS = table({
   halo: { name: 'Halo', level: 50, rage: 40, aim: 'self', radius: 8, damage: 3.8, heal: 0.15, cooldown: 15, line: 'A ring of light that burns them and heals you' },
   // The Warlock's.
   immolate: { name: 'Immolate', level: 6, rage: 15, aim: 'target', damage: 0.4, dot: { ticks: 3, every: 1, damage: 0.45 }, line: 'Sets your target alight, on top of Corruption' },
-  drainlife: { name: 'Drain Life', level: 10, rage: 20, aim: 'target', damage: 1.4, heal: 0.08, cooldown: 4, line: 'Takes their life for yours' },
+  drainlife: { name: 'Drain Life', level: 10, rage: 20, aim: 'target', damage: 1.4, heal: 0.05, cooldown: 4, line: 'Hold still and drain their life into yours' },
   curseofagony: { name: 'Curse of Agony', level: 20, rage: 15, aim: 'target', dot: { ticks: 6, every: 1, damage: 0.45 }, line: 'A long, slow curse' },
   seedofcorruption: { name: 'Seed of Corruption', level: 28, rage: 25, aim: 'target', radius: 4.5, damage: 1.1, dot: { ticks: 3, every: 1, damage: 0.2 }, cooldown: 5, charges: 2, line: 'Bursts on everything near your target and festers' },
   chaosbolt: { name: 'Chaos Bolt', level: 36, rage: -15, aim: 'target', damage: 0.9, perDot: 0.4, cooldown: 5, line: 'Hits harder for each curse on your target, and gives Mana' },

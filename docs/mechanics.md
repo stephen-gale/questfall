@@ -1456,7 +1456,8 @@ block button, no parry window.
   follow the arrow to your body. The board, flight master and trainer's hints lead you there by the gold arrow first and only
   say "tap" once you're near enough for a tap to work.
   Two are said once, for 7 s: the big button pressed 3 times in 6 s while cooling in a fight ("Auto attack swings for you.
-  Use abilities as they light up."), and the first full fury ring. What's been done counts for every character on the
+  Use abilities as they light up."), and the first full fury ring. Pressing on through the global cooldown (3 presses in 6 s, each after
+  the first in the same cooldown) says how it works, once each time the game's opened. What's been done counts for every character on the
   device; one already at level 10 when hints came in is past them all. Settings → Gameplay: **Helper tips** off hides them,
   **Reset hints** brings them all back. The flight master, with no quest taken, says to take quests from the board first.
 - **Movement** (Settings → Gameplay → Movement, `questfall-joystick`): **Drag** (a phone's default), **Joystick** (the
@@ -1487,8 +1488,8 @@ block button, no parry window.
 | Dual wielding | 1.8 s | 29 main hand, 14.5 off hand | 24 |
 
 - Reach **1.7 m**; a swing's blow lands 0.16 s in.
-- **The global cooldown** (`GCD`, every class; Steve 2026-12-25): **1.2 s** after any move before the next. The interrupts (Pummel, Scatter Shot and their
-  twins) neither wait for it nor start it. The buttons show it as a light sweep, one waiting its turn ringed in its colour.
+- **The global cooldown** (`GCD`, every class; Steve 2026-12-25): **1.0 s** after any move before the next (on trial from 2026-12-26; 1.2 s before). The interrupts (Pummel, Scatter Shot and their
+  twins) neither wait for it nor start it. The buttons go dark and clear clockwise behind a bright hand, then glint, one waiting its turn ringed in its colour.
 - **Your hit table** against an enemy's blow: **dodge** 5% + 0.1% per Agility; **parry** by style (shield 5%,
   two-handed 8%, dual wield 6%) + 0.05% per Strength (talents add); each at most **30%**. A parry staggers the attacker
   for 0.5 s. With a **shield**, **block** 10% + 1% per class of the shield (Recruit's 10% … Warleader's 15%; talents add),
@@ -1559,7 +1560,7 @@ rhythmic and intentional", and "hacking through wolves and bears just feels odd"
   **Consecration** burns the ground at the Paladin's feet instead, healing him while he stands on it; **Garrote** stacks
   on its one target.
 - **Areas:** Rain of Fire and Holy Nova hit everything within 5 m of the target (Destructive Reach and Improved
-  Holy Nova: 1 m further a rank); Multi-Shot, Arcane Missiles and Chain Lightning hit 5.
+  Holy Nova: 1 m further a rank); Multi-Shot and Chain Lightning hit 5.
 - **Control spells hurt:** Frost Trap, Frost Nova, Psychic Scream, Howl of Terror and Earthbind Totem deal half a shot
   to everything they catch.
 - **Damage over time leaps** (Steve 2026-12-23): the Rogue's, the Warlock's and the Druid's in Cat Form outlive
@@ -1581,6 +1582,10 @@ rhythmic and intentional", and "hacking through wolves and bears just feels odd"
 Steve 2026-12-23 (`PRESS`): no press is lost.
 - A move pressed during another goes off as soon as that one can be cut short (kept 0.6 s; the last pressed wins), and one pressed during the global cooldown goes off as it ends, unless the fight it was for is over. Auto attacks
   carry on through your moves.
+- **Channelled spells** (`CHANNELS`; Steve 2026-12-25): Arcane Missiles, Mind Flay, Drain Life and Drain Soul. You stand still while one runs, no auto
+  attacks, a tick at a time, its bar running down over your head. Walking off stops it (a drag already held as you press doesn't, till its first
+  tick), as do an interrupt, a heal, a shield or an escape; any other move pressed waits for its end. It ends with its target. What a crit gives
+  (Rapid Fire's twins, Mana) and what a set adds come only with the last tick.
 - In a fight a button goes off as it's touched, and held it goes again as soon as it's ready; the big button too, if the thumb stays
   put on it. Out of a fight, holding shows its tooltip.
 - **Charges:** some skills hold two (a count on the button). Each comes back a cooldown after the last.
@@ -1717,7 +1722,7 @@ time). Drawn as KayKit's Mage: her hat is her helm, her robe her chest piece.
 |---|---|---|---|
 | Fire Blast | 2 | 15 | As Arcane Shot: an instant blast of fire, the shot +0.9 units; it gives no Mana. On the GCD |
 | Frostbolt | 1 | +15 | As Concussive Shot: costs none, gives 15 Mana (from level 2). 0.3 units, and the target is **chilled**: everything it does at 55% speed for 4 s. 4 s cooldown (2.4 at level 1) |
-| Arcane Missiles | 10 | 20 | As Multi-Shot: violet missiles at her target and the nearest others round it (5 in all), each 80% of a shot. On the GCD |
+| Arcane Missiles | 10 | 20 | **Channelled**, 2.25 s: five violet missiles at her target, one every 0.45 s, each 152% of a shot. On the GCD |
 | Ignite | 4 | 10 | As Serpent Sting: her target burns (its icon as a debuff), 4 ticks of 0.4 units, the first at once, then every second |
 | Fire Vulnerability | 14 | 0 | A passive, as Hunter's Mark: every Fire Blast leaves its target taking 15% more from everything (her spells and bolts alike) for 20 s |
 | Wand Specialization | 26 | 0 | A passive, as Piercing Shots was: each Shoot bolt carries on through its target into the next enemy it meets, for half |
@@ -1810,7 +1815,7 @@ Troll once there is one). She learns her talents at the **church** in the city (
 | Shadow Word: Pain | 4 | 10 | As Serpent Sting: 4 ticks of 0.4 units, the first at once, then every second |
 | Shadow Weaving | 14 | 0 | A passive, as Hunter's Mark: every Mind Blast leaves its target taking 15% more from everything for 20 s |
 | Power Word: Shield | 6 | 0 | A passive, in Tame Beast's place: a golden shield worth **10% of her max health**, full again whenever nothing is fighting her, kept till blows break it (it takes them before her health). No timer |
-| Mind Flay | 22 | 0 | As Rapid Fire: ready once she crits (it goes when nothing is fighting her), 1.6 units |
+| Mind Flay | 22 | 0 | As Rapid Fire, ready once she crits (it goes when nothing is fighting her), but **channelled**, 2.1 s: three pulls 0.7 s apart, each 1.68 units and slowing for 3 s |
 | Psychic Scream | 18 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
 | Holy Fire | 34 | 0 | As Kill Shot: only on a target under 20% health, 3 units |
 | Silence | 26 | 0 | As Scatter Shot: breaks off her target's spell, 6 s without casting |
@@ -1839,10 +1844,10 @@ the walls, `src/engine/town.ts`).
 | Summon Demon | 1 | 0 | A passive, as Tame Beast: his demon at his side, the Imp from the start and the others as he levels (below) |
 | Shadowburn | 22 | 0 | As Rapid Fire (WoW's Shadow Trance): ready once he crits (it goes when nothing is fighting him), 1.6 units |
 | Howl of Terror | 34 | 15 | As Frost Trap, sprung at once round him (only with an enemy within 5 m): everything within 5 m cowers at 55% speed for 10 s. 4 s cooldown |
-| Drain Soul | 26 | 0 | As Kill Shot: only on a target under 20% health, 3 units |
+| Drain Soul | 26 | 0 | As Kill Shot, only on a target under 20% health, but **channelled**, 2.2 s: four pulls 0.55 s apart, each 1.56 units |
 | Spell Lock | 12 | 0 | As Scatter Shot: breaks off his target's spell, 6 s without casting |
 | Immolate | 6 | 15 | 0.4 units; 3 ticks, 1 s apart, of 0.45 units. |
-| Drain Life | 10 | 20 | 1.4 units; heals 8% of your health. 4 s cooldown |
+| Drain Life | 10 | 20 | **Channelled**, 2.5 s: five pulls 0.5 s apart, each 0.84 units and healing 3% of your health. 4 s cooldown |
 | Curse of Agony | 20 | 15 | 6 ticks, 1 s apart, of 0.45 units. |
 | Seed of Corruption | 28 | 25 | 1.1 units to everything within 4.5 m of the target; 3 ticks, 1 s apart, of 0.2 units. 5 s cooldown, 2 charges |
 | Chaos Bolt | 36 | +15 | 0.9 units; +0.4 units for each bleed, poison or burn of yours on it. 5 s cooldown |
@@ -2115,7 +2120,7 @@ talent names, working on that class's own moves. They cost a point each, one a l
 | Netherwind Presence | 2 | +4% attack speed | 5 | Arcane |
 | Frost Warding | 2 | +8 max health | 5 | Frost |
 | Critical Mass | 3 | +2% chance to crit | 5 | Fire |
-| Improved Arcane Missiles | 3 | Arcane Missiles hits one more enemy | 3 | Arcane |
+| Improved Arcane Missiles | 3 | Arcane Missiles deal 10% more | 3 | Arcane |
 | Frostbite | 3 | Frost Nova freezes what it catches for 0.5 s | 3 | Frost |
 | Burning Soul | 4 | Crits give back 2 Mana | 5 | Fire |
 | Arcane Meditation | 4 | Mana comes back 15% faster | 3 | Arcane |

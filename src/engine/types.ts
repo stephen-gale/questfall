@@ -23,7 +23,8 @@ export type PlayerAction =
   | { kind: 'dash'; t: number; dur: number; dir: Vec } // sprung back (Blink, Disengage)
   | { kind: 'recover'; t: number; dur: number }
   | { kind: 'ability'; id: 'rend' | 'sunder' | 'overpower' | 'execute'; t: number; target: number | null; hit: boolean; skill?: SkillId } // (skill: one of skills.ts, swung as `id` is)
-  | { kind: 'clap'; t: number; hit: boolean; skill?: SkillId };
+  | { kind: 'clap'; t: number; hit: boolean; skill?: SkillId }
+  | { kind: 'channel'; id: AbilityId; t: number; n: number; target: number; held?: true }; // (CHANNELS: `n` ticks so far; held: the drag it was pressed on hasn't let go)
 
 /** Anything flying: archers' bolts, skeleton mages' fireballs, and shots parried back. */
 export interface Shot {
@@ -32,6 +33,7 @@ export interface Shot {
   ability?: 'arcane' | 'concussive' | 'multishot' | 'sting' | 'mark' | 'rapidfire' | 'killshot' | 'charge' | SkillId; // an Archer's ability's arrow (else Auto Shot); charge: Hammer of Justice
   target?: number; // (Multi-Shot's: the enemy it's for, so it passes others by)
   fury?: true; // (one of the fury's blows: FURY)
+  part?: number; early?: true; // (a channel's: this much of what the move does; early: not its last, so nothing that comes once a cast comes with it)
   fall?: number; // (Rain of Fire's: seconds till it comes down out of the sky on its target, following it; it never flies along the ground)
   mine: boolean; // the player's (or reflected by the player)
   owner: number; // who fired it (an enemy id, or 0 for the player)
@@ -272,6 +274,7 @@ export type GameEvent =
   | { type: 'sunder'; id: number; pos: Vec } // Sunder Armor cracked an enemy's armour
   | { type: 'overpowerReady' }
   | { type: 'furyReady' } | { type: 'furyBlow'; pos: Vec; left: number } // the fury full, and each of its blows landing (left: still to come)
+  | { type: 'channel'; id: AbilityId; target: number; pos: Vec; n: number } // a channel's tick (CHANNELS), on whom
   | { type: 'skill'; id: SkillId; pos: Vec; radius?: number; to?: Vec[] } // a later skill landing (skills.ts): round `pos`, or on each of `to`
   | { type: 'falling'; id: SkillId; pos: Vec; radius: number } // one on its way down (SKILL_FALL)
   | { type: 'ground'; id: AbilityId; pos: Vec; radius: number } // a tick of burning ground, or a storm's

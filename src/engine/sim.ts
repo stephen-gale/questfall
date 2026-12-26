@@ -8,7 +8,7 @@ import { companionDrop, type CompanionId } from './companions';
 import { clone } from './clone';
 import { rand } from './rng';
 import {
-  ABILITIES, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, OFF_GCD, TOUGH, tough, between, lives, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, OFF_GCD, TOUGH, tough, between, lives, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
@@ -1597,6 +1597,8 @@ export function cycleTarget(s: State, dir: 1 | -1): Enemy | null {
 /** A move of yours being struck (not an auto attack), and when in it the blow lands, s. */
 type Move = Extract<Player['action'], { kind: 'ability' | 'clap' | 'swing' }>;
 const isMove = (a: Player['action']): a is Move => a.kind === 'ability' || a.kind === 'clap' || (a.kind === 'swing' && a.with !== 'auto');
+/** What cuts a channel short, rather than waiting for its end: an interrupt, and what saves you (a heal, a shield, an escape). */
+const cutsShort = (id: AbilityId) => { const b = TWIN[id] ?? id, k = skillOf(b); return OFF_GCD.includes(b) || !!k && (k.move === 'back' || k.aim === 'self' && !k.damage && !!(k.heal || k.guard)); };
 const landsAt = (a: Move) => a.kind === 'ability' ? STRIKE.windup : a.kind === 'clap' ? THUNDERCLAP.windup : SWING.windup;
 
 function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
@@ -1628,7 +1630,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   { const R = RESOURCES[resourceOf(s.cls, s.style)], own = s.enemies.some(e => alive(e) && hostile(e)) ? R.regen : R.calm; if (own && p.rage < m.rageMax) addRage(s, own * m.regenRes * TICK); }
   p.gcd = Math.max(0, p.gcd - TICK); p.clapCd = Math.max(0, p.clapCd - TICK);
   const a = p.action;
-  const busy = a.kind === 'charge' || a.kind === 'dash' || a.kind === 'clap' || a.kind === 'ability';
+  const busy = a.kind === 'charge' || a.kind === 'dash' || a.kind === 'clap' || a.kind === 'ability' || a.kind === 'channel';
   // (Locked: mid-rush, or a move of yours still on its way to landing. A press then is kept, PRESS.keep, and goes off as
   // soon as it can: none is lost.)
   const locked = a.kind === 'charge' || a.kind === 'dash' || (isMove(a) && !(a.hit && a.t >= landsAt(a) + PRESS.after));
@@ -1685,12 +1687,15 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   // (And one made while the global cooldown runs goes off as it ends; not at something new, once the fight it was for is over.)
   const wait = want !== null && p.gcd > 0 && !OFF_GCD.includes(TWIN[want] ?? want), fought = () => s.enemies.some(e => alive(e) && hostile(e));
   if (want && wait && mm.knows(TWIN[want] ?? want) && !readyIn(p, mm, want, p.gcd)) { ev.push({ type: 'noRage', id: TWIN[want] ?? want }); p.press = undefined; want = null; } // (its own cooldown longer still: no use keeping it)
-  if (want && (locked || wait)) { p.press ??= { id: want, t: Math.max(PRESS.keep, p.gcd + 2 * TICK), ...(fought() ? { fight: true as const } : {}) }; want = null; }
+  const chan = a.kind === 'channel' ? a : null, stays = chan && want && !cutsShort(want) ? CHANNELS[chan.id]!.ticks * CHANNELS[chan.id]!.every - chan.t : 0;
+  if (want && (locked || wait || stays)) { p.press ??= { id: want, t: Math.max(PRESS.keep, Math.max(p.gcd, stays) + 2 * TICK), ...(fought() ? { fight: true as const } : {}) }; want = null; }
   else if (want && p.press?.fight && !fought()) want = null, p.press = undefined;
   if (want) {
     p.press = undefined;
     const id = TWIN[want] ?? want, cost = mm.cost(id);
-    const fail = () => ev.push({ type: 'noRage', id });
+    let failed = false;
+    const fail = () => { failed = true; ev.push({ type: 'noRage', id }); };
+    if (chan) p.action = { kind: 'none' };
     if (!mm.knows(id)) { /* not learned yet: the button isn't there */ }
     else if (skillOf(id)) castSkill(s, p, id as SkillId, tgt, aim, moving, mm, attack, fail, ev);
     else if (archer) archerAbility(s, p, id, tgt, aim, mm, attack, fail, ev);
@@ -1774,6 +1779,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
         if (id === 'overpower') ev.push({ type: 'overpower' });
       }
     }
+    if (chan && failed) p.action = chan; // (it couldn't be used: the channel goes on)
     // (A swing it cut short lands all the same.)
     if (a.kind === 'swing' && a.with === 'auto' && !a.hit && p.action !== a) { const t2 = s.enemies.find(e => e.id === a.target && targetable(e)); if (t2 && inReach(t2, 0.5)) autoHit(s, p, t2, a.hand, 'auto', ev); }
   }
@@ -1865,6 +1871,16 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       if (mm.rampage && hits >= 3) p.rage = Math.min(mm.rageMax, p.rage + 15);
     }
     if (act.t >= c.windup + c.recover) p.action = { kind: 'none' };
+  } else if (act.kind === 'channel') {
+    // Standing still, a tick at a time, till it's done, you walk off, or it's dead or out of range.
+    const c = CHANNELS[act.id]!, t2 = s.enemies.find(e => e.id === act.target && targetable(e));
+    act.t += TICK; damp(p, 0.6);
+    if (!moving) delete act.held;
+    if (!t2 || len(sub(t2.pos, p.pos)) > RANGED.lose || (moving && !act.held)) p.action = { kind: 'none' };
+    else {
+      p.facing = turnTo(p.facing, angleOf(sub(t2.pos, p.pos)), PLAYER.turn * 3 * TICK);
+      if (act.t >= c.every * (act.n + 1) - 1e-6) { act.n++; delete act.held; channelTick(s, act.id, t2, c.each, act.n < c.ticks, ev); if (act.n >= c.ticks) p.action = { kind: 'none' }; }
+    }
   } else if (act.kind === 'recover') {
     act.t += TICK; damp(p, 0.8);
     if (act.t >= act.dur) p.action = { kind: 'none' };
@@ -1898,6 +1914,19 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   if (input.face !== undefined && (p.action.kind === 'none' || onRun)) p.facing = turnTo(p.facing, input.face, PLAYER.turn * TICK);
   p.pos = { x: p.pos.x + p.vel.x * TICK, z: p.pos.z + p.vel.z * TICK };
   collide(s.worldSeed, p.pos, PLAYER.radius);
+}
+
+/** A channel begun on `t` (CHANNELS): paid for already; its first tick comes `every` s in. */
+const channel = (p: Player, id: AbilityId, t: Enemy) => { p.facing = angleOf(sub(t.pos, p.pos)); p.action = { kind: 'channel', id, t: 0, n: 0, target: t.id, ...(len(p.vel) > 0.5 ? { held: true as const } : {}) }; };
+/** One tick of it on `e`: a missile loosed, or the beam's pull there and then. */
+function channelTick(s: State, own: AbilityId, e: Enemy, part: number, early: boolean, ev: GameEvent[]) {
+  const p = s.player, m = mods(s), id = TWIN[own] ?? own, c = CHANNELS[own]!, dir = norm(sub(e.pos, p.pos));
+  ev.push({ type: 'channel', id: own, target: e.id, pos: { ...e.pos }, n: p.action.kind === 'channel' ? p.action.n : 0 });
+  if (c.slow) e.slow = Math.max(e.slow, c.slow);
+  if (skillOf(id)) { landSkill(s, id as SkillId, e, { ...e.pos }, ev, part, early); return; }
+  const damage = m.shotDamage * ABILITIES.multishot.share * m.rank('multishot') * part;
+  if (!c.beam) { fire(s, { kind: boltOf(s), mine: true, owner: 0, from: p.pos, dir, speed: RANGED.arrow * 1.2, damage, ability: id as Shot['ability'], target: e.id }, ev); if (early) s.shots[s.shots.length - 1].early = true; return; }
+  abilityArrow(s, { id: 0, kind: boltOf(s), mine: true, owner: 0, pos: { ...e.pos }, vel: dir, damage, life: 0, pierce: 0, hit: [], ability: id as Shot['ability'], part, ...(early ? { early: true as const } : {}) }, e, ev);
 }
 
 /** An Archer's ability (tapped): her shots, instant, at her target anywhere in range (moving or not); Frost Trap at her
@@ -1937,6 +1966,7 @@ function archerAbility(s: State, p: Player, id: AbilityId, tgt: Enemy | undefine
   p.rage -= cost; p.gcd = GCD;
   if (id === 'concussive') { p.chargeCd += mm.concCd; addRage(s, mm.concGain); } // (gives Focus, as Charge gives rage)
   if (id === 'rapidfire') p.rapidT = 0;
+  { const own = ownMove(s.cls, id); if (CHANNELS[own]) { ev.push({ type: 'ability', id }); channel(p, own, t); return; } }
   if (id === 'arcane' || id === 'multishot') {
     // Arcane Shot: one hard arrow. Multi-Shot: her target and the nearest others round it (Improved Multi-Shot: more).
     const loose = (e: Enemy, damage: number) => fire(s, { kind: boltOf(s), mine: true, owner: 0, from: p.pos, dir: norm(sub(e.pos, p.pos)), speed: RANGED.arrow * 1.2, damage, ability: id, target: e.id }, ev);
@@ -2011,7 +2041,8 @@ function castSkill(s: State, p: Player, id: SkillId, tgt: Enemy | undefined, aim
   if (t && !moving) p.facing = angleOf(sub(t.pos, p.pos));
   ev.push({ type: 'ability', id });
   const at = t ? { ...t.pos } : { ...p.pos };
-  if (k.fall) {
+  if (t && CHANNELS[id]) channel(p, id, t);
+  else if (k.fall) {
     (s.grounds ??= []).push({ key: s.nextId++, id, pos: at, n: 1, t: SKILL_FALL, every: 0, radius: k.radius ?? k.ground?.radius ?? 3, dmg: 0, land: true });
     ev.push({ type: 'falling', id, pos: at, radius: k.radius ?? k.ground?.radius ?? 3 });
   } else if (k.move === 'leap') {
@@ -2032,8 +2063,8 @@ function castSkill(s: State, p: Player, id: SkillId, tgt: Enemy | undefined, aim
   else landSkill(s, id, t ?? null, at, ev);
 }
 
-/** A later skill landing, on `e` (or everything round `at`), and what it does for you. */
-function landSkill(s: State, id: SkillId, e: Enemy | null, at: Vec, ev: GameEvent[]) {
+/** A later skill landing, on `e` (or everything round `at`), and what it does for you. (A channel's tick: `part` of it, `early` but for the last.) */
+function landSkill(s: State, id: SkillId, e: Enemy | null, at: Vec, ev: GameEvent[], part = 1, early = false) {
   const k: Skill = SKILLS[id], p = s.player, m = mods(s), rank = m.rank(id), unit = (m.archer ? m.shotUnit : m.unit) * rank;
   const hit = k.radius ? s.enemies.filter(o => targetable(o) && len(sub(o.pos, at)) <= k.radius! + ENEMIES[o.type].radius)
     .sort((a, b) => Number(b === e) - Number(a === e) || len(sub(a.pos, at)) - len(sub(b.pos, at))).slice(0, k.targets) : e ? [e] : [];
@@ -2044,7 +2075,7 @@ function landSkill(s: State, id: SkillId, e: Enemy | null, at: Vec, ev: GameEven
     if (k.damage) {
       const x = k.damage + (k.perDot ? k.perDot * dotsOn(o) : 0), big = x >= 1.5;
       if (k.pet) ev.push({ type: 'petBite', target: o.id });
-      damageEnemy(s, o, unit * x * (k.fresh && o.hp > o.maxHp * 0.9 ? 1 + k.fresh : 1), norm(sub(o.pos, p.pos)), STRIKE.knock * (big ? 1.5 : 0.7), big, k.pet ? 'pet' : big ? 'heroic' : k.radius ? 'clap' : 'strike', n ? 0 : STRIKE.hitstop * (big ? 1.4 : 0.8), ev, { crit: m.archer ? m.shotCrit : 0 });
+      damageEnemy(s, o, unit * part * x * (k.fresh && o.hp > o.maxHp * 0.9 ? 1 + k.fresh : 1), norm(sub(o.pos, p.pos)), STRIKE.knock * (big ? 1.5 : 0.7), big, k.pet ? 'pet' : big ? 'heroic' : k.radius ? 'clap' : 'strike', n || part < 1 ? 0 : STRIKE.hitstop * (big ? 1.4 : 0.8), ev, { crit: m.archer ? m.shotCrit : 0, early });
     }
     if (!alive(o)) continue;
     if (k.stun && !isBoss(o.type)) { o.state = 'stunned'; o.t = k.stun; o.token = false; }
@@ -2053,13 +2084,13 @@ function landSkill(s: State, id: SkillId, e: Enemy | null, at: Vec, ev: GameEven
     if (k.renew) { if (o.bleed > 0) o.bleed = ABILITIES.rend.ticks; for (const d of o.dots ?? []) d.n = SKILLS_DOT(d.id).ticks; }
   }
   const heal = (k.heal ?? 0) + (k.ground?.heal ? 0 : m.skill(id).heal);
-  if (heal && hit.length + Number(!k.damage) > 0) mend(s, heal);
+  if (heal && hit.length + Number(!k.damage) > 0) mend(s, heal * part);
   if (k.guard) { p.shield = Math.max(p.shield ?? 0, Math.round(p.maxHp * k.guard)); ev.push({ type: 'shieldUp' }); }
   if (k.next) p.boost = { id, ...k.next };
   if (k.petNext && s.pet) s.pet.boost = { ...k.petNext };
   if (k.ground) layGround(s, id, at, k.ground, rank);
   ev.push({ type: 'skill', id, pos: at, ...(k.radius || k.ground ? { radius: k.radius ?? k.ground!.radius } : {}), ...(k.targets ? { to: hit.map(o => ({ ...o.pos })) } : {}) });
-  if (!missed) empower(s, id, e, at, ev);
+  if (!missed && !early) empower(s, id, e, at, ev);
 }
 
 /** A skill landing with its class's set worn (sets.ts): what the set adds to it, on `e` or round `at`. */
@@ -2164,21 +2195,21 @@ function abilityArrow(s: State, sh: Shot, e: Enemy, ev: GameEvent[]) {
   }
   if (id === 'concussive') { e.slow = Math.max(e.slow, m.concDaze); ev.push({ type: 'daze', id: e.id, pos: { ...e.pos } }); }
   if (id === 'arcane' && m.knows('mark')) { e.markT = ABILITIES.mark.time; ev.push({ type: 'sunder', id: e.id, pos: { ...e.pos } }); } // (Hunter's Mark: Arcane Shot marks)
-  if (id !== 'multishot') empower(s, ownMove(s.cls, id as AbilityId), e, e.pos, ev);
+  if (id !== 'multishot' && !sh.early) empower(s, ownMove(s.cls, id as AbilityId), e, e.pos, ev);
   if (id === 'arcane' || id === 'multishot') {
     // Her Auto Shot, made Arcane Shot or Multi-Shot: its damage carried on the arrow; it gives no Focus (as Heroic Strike's swing gives no rage).
-    damageEnemy(s, e, sh.damage, dir, RANGED.knock * (id === 'arcane' ? 2 : 1), id === 'arcane', id === 'arcane' ? 'heroic' : 'strike', id === 'arcane' ? STRIKE.hitstop * 1.4 : RANGED.hitstop, ev, { crit: m.shotCrit });
+    damageEnemy(s, e, sh.damage, dir, RANGED.knock * (id === 'arcane' ? 2 : 1), id === 'arcane', id === 'arcane' ? 'heroic' : 'strike', id === 'arcane' ? STRIKE.hitstop * 1.4 : sh.early ? 0 : RANGED.hitstop, ev, { crit: m.shotCrit, early: sh.early });
     return;
   }
-  const dmg = (id === 'concussive' ? m.concDamage : id === 'rapidfire' ? m.rapidfire : ABILITIES.killshot.damage) * m.rank(id as AbilityId);
+  const dmg = (id === 'concussive' ? m.concDamage : id === 'rapidfire' ? m.rapidfire : ABILITIES.killshot.damage) * m.rank(id as AbilityId) * (sh.part ?? 1);
   const BARRAGE = ABILITIES.rapidfire.barrage;
   if (id === 'rapidfire' && m.barrage) {
     // Barrage: everything near the target too.
     ev.push({ type: 'shock', pos: { ...e.pos }, radius: BARRAGE });
     for (const o of s.enemies) if (targetable(o) && o !== e && len(sub(o.pos, e.pos)) <= BARRAGE + ENEMIES[o.type].radius) damageEnemy(s, o, m.shotUnit * dmg, norm(sub(o.pos, e.pos)), RANGED.knock, false, 'strike', 0, ev, { crit: m.shotCrit });
   }
-  const big = id === 'killshot';
-  damageEnemy(s, e, m.shotUnit * dmg, dir, RANGED.knock * (big ? 2 : 1), big, big ? 'heroic' : 'strike', big ? STRIKE.hitstop * 1.4 : RANGED.hitstop, ev, { crit: m.shotCrit });
+  const big = id === 'killshot' && !sh.part; // (a channel's pull never throws it about)
+  damageEnemy(s, e, m.shotUnit * dmg, dir, sh.part ? 0 : RANGED.knock * (big ? 2 : 1), big, big ? 'heroic' : 'strike', big ? STRIKE.hitstop * 1.4 : sh.part ? 0 : RANGED.hitstop, ev, { crit: m.shotCrit, early: sh.early });
 }
 
 /** A projectile landing (with its ability, if an ability's, so the view can give each its own sound). */
@@ -2412,7 +2443,7 @@ export function setStyle(s: State, style: State['style']) {
 
 /** A hit's extras: + chance to crit, a stagger (seconds) whatever its poise (not a boss), and whether the enemy can
  *  dodge or parry it (your swings and Rend and Execute: yes; Overpower, Charge, Thunder Clap: no). */
-interface HitExtra { ground?: boolean; /* (burning ground: worked out as it lands, not when laid) */ crit?: number; stagger?: number; glance?: boolean; fury?: true }
+interface HitExtra { ground?: boolean; /* (burning ground: worked out as it lands, not when laid) */ crit?: number; stagger?: number; glance?: boolean; fury?: true; early?: boolean /* (a channel's tick before its last: what a crit gives comes once a cast) */ }
 
 /** Your blows against an enemy, as Classic WoW's hit table (LEVEL_GAP): a swing's, an arrow's or a caster's spell's
  *  chance to miss (a spell's to be resisted), and the enemy's to dodge and, armed, parry (Expertise takes off each); the higher it is above you, the likelier. */
@@ -2562,11 +2593,11 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   const crit = kind !== 'thorns' && kind !== 'bleed' && !extra.glance && r < m.crit + (extra.crit ?? 0) + (s.cls === 'mage' && e.slow > 0 ? IDENTITY.chill : 0) - LEVEL_GAP.critPer * Math.max(0, e.level - s.level); // (a crit 1% a level less likely on one above you)
   if (kind !== 'bleed' || extra.ground) damage = Math.round(damage * m.out * dealtBy(e.level, s.level) * (crit ? m.critMult : 1));
   // Rapid Fire: an Archer's crit readies another quick shot.
-  if (crit && kind !== 'pet' && m.archer && m.knows('rapidfire') && s.player.rapidT <= 0) { s.player.rapidT = 1; ev.push({ type: 'overpowerReady' }); } // (harder on lower-level mobs, softer on higher; a bleed was worked out when applied)
+  if (crit && !extra.early && kind !== 'pet' && m.archer && m.knows('rapidfire') && s.player.rapidT <= 0) { s.player.rapidT = 1; ev.push({ type: 'overpowerReady' }); } // (harder on lower-level mobs, softer on higher; a bleed was worked out when applied)
   // (Talents: harder on the slowed, the stunned, the nearly dead, or with a shield up.)
   if (kind !== 'thorns') { const x = (e.slow > 0 ? m.slowDamage : 0) + (e.state === 'stunned' ? m.stunDamage : 0) + (e.hp < e.maxHp / 3 ? m.lowDamage : 0) + ((s.player.shield ?? 0) > 0 ? m.shieldDamage : 0); if (x) damage = Math.round(damage * (1 + x)); }
   if (crit && s.cls === 'druid' && s.style === 'two' && s.level >= IDENTITY.close.level && s.player.hp > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + s.player.maxHp * IDENTITY.close.lick);
-  if (crit && kind !== 'pet' && m.critRage) addRage(s, m.critRage);
+  if (crit && !extra.early && kind !== 'pet' && m.critRage) addRage(s, m.critRage);
   if (kind === 'bleed' && !extra.ground && m.dotLeech && s.player.hp > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + Math.min(damage, e.hp) * m.dotLeech);
   if (e.sunderT > 0) damage = Math.round(damage * (1 + ABILITIES.sunder.bonus));
   if ((e.markT ?? 0) > 0) damage = Math.round(damage * (1 + ABILITIES.mark.bonus)); // (Hunter's Mark: the same, the Archer's) // (Sunder Armor: everything hits it harder)

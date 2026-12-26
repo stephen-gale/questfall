@@ -25,9 +25,9 @@ def near_bones(names, power=4, keep=3):
     return f
 def rope(a, b, ra, rb, n=6, sx=1.0, **_): a, b = V(a), V(b); return [(a.lerp(b, i / (n - 1)), ra + (rb - ra) * i / (n - 1), sx, 1, 1) for i in range(n)]
 def ridged(part, pts, r, pid, w, rings, lo=0.35, hi=0.95, sides=9):
-    """A horn, ringed: fat and thin by turns, light and dark, to a point."""
-    n = len(pts); vs = []; k = lambda i: 1.12 if i % 2 else 0.9
-    path(part, pts, [r * (1 - i / (n - 1)) ** 0.7 * k(i) + 0.004 for i in range(n - 1)] + [0.0], X, pid, w, sides=sides, g0=lo, g1=hi)
+    """A horn, ringed: fat pale rings and thin dark ones by turns, to a pale point."""
+    n = len(pts); f = lambda i: r * (1 - i / (n - 1)) ** 0.7
+    for i in range(n - 1): pale = i % 2 == 0 or i > n - 5; path(part, [pts[i], pts[i].lerp(pts[i + 1], 0.5), pts[i + 1]], [f(i) * (1.05 if pale else 0.88), f(i) * (1.14 if pale else 0.86), f(i + 1) * (1.05 if pale else 0.88) if i < n - 2 else 0.0], X, pid if pale else DARK, w, sides=sides, g0=hi if pale else 0.45, g1=hi if pale else 0.45)
 
 def bones(rig):
     P = Part('coat'); H = K.seg('Head')[0]; HF = V((0, -0.62, -0.78)).normalized(); UP = HF.cross(X); UP = UP if UP.z > 0 else -UP; HS = 1.3; HW = [('Head', 1.0)]
@@ -58,7 +58,9 @@ def bones(rig):
         ln = [V((0.16 * s, -0.02, 0)), V((0.3 * s, 0.06, 0.55)), V((0.5 * s, 0.24, 1.05)), V((0.6 * s, 0.32, 1.5)), V((0.5 * s, 0.24, 1.95))]; b0 = hp(-0.04, 0, 0.2); n = 23   # (the horns: up, out and back, in again at the tips)
         def bz(t): t *= 4; k = min(int(t), 3); u = t - k; g = lambda j: ln[clamp(j, 0, 4)]; a, b, c, d = g(k - 1), g(k), g(k + 1), g(k + 2); return b0 + 0.5 * ((2 * b) + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3)
         ridged(P, [bz(i / (n - 1)) for i in range(n)], 0.135, FLEECE, HW, 11, 0.42, 1.0)
-    for i in range(11):  # a ragged mane
+    for t0, k in ((0.12, 4), (0.55, 3), (0.86, 3)):  # what's left of a mane: lank hanks hanging from the bare bones, gaps between
+        for i in range(k):
+            for s in (1, -1): c = V((0, -2.3, 4.32)).lerp(V((0, -1.1, 3.45)), t0 + 0.055 * i); lock(P, c + X * s * 0.05, X * s * 0.55 - Z * 0.35, 1.0 + 0.35 * R.random(), 0.12, -Z * 0.75 - X * s * 0.32, DARK, nb(c), nref=X, flat=0.35)
         t = i / 10; c = V((0, -2.3, 4.36)).lerp(V((0, -1.1, 3.42)), t); s = 1 if i % 2 else -1; lock(P, c + V((0, 0, 0.0)), Z * 0.5 + X * s * 0.7 + Y * 0.3, 0.75 + 0.3 * R.random(), 0.12, -Z * 0.8 + X * s * -0.1, DARK, nb(c), nref=X, flat=0.35)
     tb = [K.seg(f'Tail{i}')[0] for i in range(1, 8)] + [K.seg('Tail7')[1]]
     for x in (0, 0.09, -0.09): path(P, [tb[i] + X * x * min(1, i / 2) for i in range(8)], [0.08, 0.1, 0.12, 0.13, 0.12, 0.09, 0.06, 0.0], Y, DARK, [[(f'Tail{max(1, i)}', 1.0)] for i in range(8)], flat=0.6, sides=6, g0=0.4, g1=0.8)
@@ -69,7 +71,8 @@ def bones(rig):
             path(P, [V((x, y0, z0 + 0.12)), V((x, y0, z0)), V((x, y0, z0 - 0.15)), V((x, (y0 + y1) / 2, 0.75)), V((x, y1, 0.4)), V((x, y1, 0.3))], [0.1, 0.17, 0.1, 0.085, 0.13, 0.12], Y, FLEECE, w, sides=9, g0=0.75, g1=0.6)
             for k in range(9): a = TAU * k / 9; d = V((math.cos(a), math.sin(a), 0)); lock(P, V((x, (y0 + y1) / 2, 0.98)) + d * 0.09, -Z + d * 0.16, 0.62 + 0.15 * R.random(), 0.11, d * 0.16, LEATHER, w, nref=d)
             c = V((x, yf, 0)); path(P, [c + V((0, 0.03, 0.36)), c + V((0, 0, 0.18)), c + V((0, -0.05, 0))], [0.18, 0.24, 0.31], Y, FLEECE, fw, flat=1.1, sides=12, g0=0.6, g1=0.95)
-            for k in range(8): a = TAU * (k + 0.5) / 8; d = V((math.cos(a), math.sin(a), 0)); path(P, curve(c + d * 0.27 + Z * 0.04, Z + d * 0.35, 0.34 + 0.16 * R.random(), d * -0.12, 5), [0.05, 0.075, 0.06, 0.03, 0.0], d, GEM, fw, flat=0.4, sides=5, g0=0.95, g1=0.5)
+            for k in range(14): a = TAU * (k + 0.5) / 14; d = V((math.cos(a), math.sin(a), 0)); lock(P, V((x, yf + 0.04, 0.72)) + d * 0.08, -Z + d * 0.42, 0.5 + 0.16 * R.random(), 0.1, d * 0.06, DARK, fw, nref=d)
+            for k in range(5): a = TAU * (k + 0.5) / 5; d = V((math.cos(a), math.sin(a), 0)); path(P, curve(c + d * 0.29 + Z * 0.02, Z + d * 0.35, 0.26 + 0.1 * R.random(), d * -0.12, 5), [0.03, 0.045, 0.035, 0.02, 0.0], d, GEM, fw, flat=0.4, sides=5, g0=0.75, g1=0.4)
     head = (H, HF, UP, HS); return P, head
 
 def tank(rig):

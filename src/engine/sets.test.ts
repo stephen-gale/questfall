@@ -29,7 +29,7 @@ function fight(cls: ClassId, pieces: number, spots: [number, number][], tier: Se
   s.nextId = 500;
   return s;
 }
-function use(s: State, ability: AbilityId, seconds = 2.2) {
+function use(s: State, ability: AbilityId, seconds = 2.8) {
   const events: GameEvent[] = [];
   for (let k = 0; k < seconds / TICK; k++) { const r = step(s, { move: { x: 0, z: 0 }, strike: false, ability: k ? null : ability }); s = r.state; events.push(...r.events); }
   return { s, events };

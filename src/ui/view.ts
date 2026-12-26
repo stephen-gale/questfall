@@ -12,7 +12,7 @@ import { bothHands } from './ik';
 import { Portal } from './portal';
 import { heightAt, prepareTerrain, setTerrain, withTerrain } from './terrain';
 import { askedBy, flightBearing, flightSeed, homeOf, inbound, questDef, zoneRect } from '../engine/sim';
-import { ARPG, FLIGHT, TWIN, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
+import { ARPG, CHANNELS, FLIGHT, TWIN, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import { rareNamed } from '../engine/rares';
 import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesFor, type GuardianId, type GuardianMove, type MoveLook } from '../engine/guardians';
@@ -875,7 +875,7 @@ export class View {
   private lastStep: { x: number; z: number; walked: number } | null = null; // footsteps: where he last was and how far he's walked since
   private shots = new Map<number, THREE.Object3D>();
   private meteors!: Meteors;
-  private skillFx!: SkillFx; private looks!: SkillLooks;
+  private skillFx!: SkillFx; private looks!: SkillLooks; private channels = 0; // (how many channelled spells so far)
   private bang: THREE.Sprite;
   /** The active quest's golden arrow head, round him on the side the way there leaves (questArrow). */
   private qArrow = document.getElementById('qarrow')!;
@@ -1823,6 +1823,12 @@ export class View {
       if (k.turns) f.body.rotation.y = -k.turns * Math.PI * 2 * (eased ? u : u * u * (3 - 2 * u));
       if (k.lean) f.body.rotation.x = k.lean * Math.sin(Math.PI * Math.min(1, u * 1.6));
     };
+    if (a.kind === 'channel') {
+      // A channelled spell: arm out at the target the whole while, pushing with each tick (Arcane Missiles: a throw for each).
+      const c = CHANNELS[a.id]!, u = a.t % c.every;
+      play('Spellcast_Shoot', c.beam ? 0.3 + 0.05 * Math.sin(a.t * Math.PI * 2 / c.every) : a.t < c.every ? Math.min(0.2, a.t) : 0.2 + Math.min(0.16, Math.abs(u - 0.16)), 0.1);
+      f.body.rotation.x = 0.1; return;
+    }
     if (a.kind === 'swing') {
       // Auto attack's swings take turns through the style's (the off hand its own); Heroic Strike and Cleave theirs.
       const c = SWING_CLIPS[s.style], k = a.hand === 'off' ? c.off ?? onBeat(c.main[0]) : onBeat(a.with === 'heroic' ? c.heroic : a.with === 'cleave' ? c.cleave : c.main[a.n % c.main.length]);
@@ -2314,9 +2320,15 @@ export class View {
         case 'shieldUp': { const q = this.player.root.position; this.fx.ring(new THREE.Vector3(q.x, 0.1, q.z), 1.3, this.cls === 'mage' ? 0xa070ff : 0xffe890, 0.4, 0.3); sfx.cue('s_ward', 0.55); break; }
         case 'shieldHit': sfx.cue(e.left <= 0 ? 's_wardBreak' : 's_wardHit', e.left <= 0 ? 0.7 : 0.4); this.bubble.material.uniforms.hit.value = 1; if (e.left <= 0) { const q = this.player.root.position; this.fx.text(new THREE.Vector3(q.x, 2.2, q.z), 'Shield broken', 'miss'); } else { const q = this.player.root.position; this.fx.text(new THREE.Vector3(q.x, 2.0, q.z), 'Absorbed', 'miss'); } break;
         case 'throw': sfx.swing(1); break;
+        case 'channel': // (a tick of it; a skill's shows itself, as do missiles as they land)
+          if (!CHANNELS[e.id]?.beam) break;
+          if (!skillOf(e.id)) this.looks.land(e.id, this.spot(e.pos));
+          sfx.cue('land_shadow', 0.4, { rate: 0.9 + e.n * 0.06 });
+          break;
         case 'skill': case 'falling': case 'ground': case 'jump': case 'setBonus': this.skillFx.event(e, p.pos); break;
         case 'ability':
           this.act = { id: ownMove(this.cls, e.id), t: 0 };
+          if (CHANNELS[this.act.id]) this.looks.channel = ++this.channels;
           if (e.id === 'volley' || e.id === 'scatter') this.shotAt = 0; // (loosed all the same, though no arrow of hers is followed)
           this.storm = Math.max(this.storm, stormOf(e.id));
           this.skillFx.event(e, p.pos);
@@ -2520,6 +2532,7 @@ export class View {
   /** Projectiles: crossbow bolts (the arrow model) and fireballs, each with a little trail. */
   private drawShots(prev: State, cur: State, alpha: number, dt: number) {
     const seen = new Set<number>();
+    if (cur.player.action.kind !== 'channel') this.looks.channel = 0;
     this.meteors.update(cur.shots, dt); this.skillFx.update(cur, dt);
     for (const sh of cur.shots) {
       if (sh.fall !== undefined) continue; // (Rain of Fire's: meteors.ts)

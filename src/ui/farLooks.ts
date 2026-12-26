@@ -150,7 +150,7 @@ export const FAR_LOOK: Partial<Record<Scene, FarLook>> = {
   blackmorass: { floor: ['#242414', '#4e4a28'], road: '#5c4a30', light: [0x3c4a34, 46, 100, 1.55, 0xe4ecd0, 2.4, 0xf4ecc0],
     sky: { zenith: 0x34442c, cloud: 0x74805c, glow: 0xb8c880, land: 0x28321e }, water: [0x4c7c50, 0x28482c, 0x0c1c0c, 0x242616, 0.9, 0.3, 0.8], map: { open: '#686c40', shut: '#23281a' } },
   // The Molten Core: black-violet rock in the red light of its own lava.
-  moltencore: { floor: ['#1e1418', '#4a3029'], road: '#6a4a40', light: [0x54200c, 44, 100, 1.25, 0xe8d8dc, 1.35, 0xffc8a8],
+  moltencore: { floor: ['#1a1610', '#42362a'], road: '#5e4c3a', light: [0x54200c, 44, 100, 1.25, 0xe8d8dc, 1.35, 0xffc8a8],
     sky: { zenith: 0x180608, cloud: 0x5a1c10, glow: 0xff6a28, land: 0x30100c }, map: { open: '#7a4a3c', shut: '#24100e' } },
   // Blackwing Lair: brown flags by red lamps, the dark blue above.
   blackwinglair: { floor: ['#30221a', '#6a503c'], road: '#76604e', light: [0x3a2214, 44, 98, 1.25, 0xe8e2e4, 1.4, 0xffd8b8],
