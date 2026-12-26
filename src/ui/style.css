@@ -1177,7 +1177,7 @@ button.ach.open .achparts { display: grid; }
 #overlay button.slot.mogpick.sel { outline-offset: -2px; box-shadow: none; }
 
 /* Home: a dashboard. The characters' rows scroll; Enter world stays at the foot, by the thumb.
-   A row: portrait with the level on its rim, class icon, name and money, the cog, then its figures under them. */
+   A row: portrait with the level on its rim, class icon and name, the cog, then its figures under them. */
 .dash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 10px;
   padding: calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 14px); }
 #overlay .dashtitle { flex: none; margin: 0; height: 42px; font: 28px/42px var(--quest); color: var(--gold); text-shadow: var(--outline), 0 2px 8px #000; }
@@ -1192,12 +1192,11 @@ button.ach.open .achparts { display: grid; }
 .dashwho { display: flex; align-items: center; gap: 6px; min-width: 0; height: 40px; }
 .dashwho .clsicon { flex: none; width: 22px; height: 22px; fill: var(--cc); }
 .dashwho > b { flex: 1; min-width: 0; font: 18px var(--title); color: var(--cc); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dashwho .money { flex: none; font-size: 13px; }
 #overlay button.dashedit { min-width: 0; min-height: 0; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; background: none; border: 0; box-shadow: none; color: var(--muted); }
 .dashedit svg { width: 20px; height: 20px; fill: currentColor; }
-.dashfigs { grid-column: 2 / 4; display: flex; justify-content: space-between; padding-right: 12px; }
-.dashfigs span { display: grid; gap: 1px; justify-items: start; }
-.dashfigs span:last-child { justify-items: end; }
+.dashfigs { grid-column: 2 / 4; display: grid; grid-template-columns: 1.25fr 1fr 1fr; padding-right: 12px; }
+.dashfigs > span { display: grid; gap: 1px; justify-items: start; }
+.dashfigs > span:last-child { justify-items: end; }
 #overlay .dashfigs small { font: 12px/14px var(--body); color: var(--muted); white-space: nowrap; }
 .dashfigs b { font: 15px/18px var(--title); color: var(--text); white-space: nowrap; }
 .dashfigs i { font-style: normal; color: var(--muted); }

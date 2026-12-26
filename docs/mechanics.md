@@ -179,8 +179,8 @@ out as they next enter the world (`settle`), the rest is dropped.
   the world in progress is still the `RunSave` in `src/ui/runSave.ts`.)
 - The home screen is a **dashboard** (`title` in `src/main.ts`, its figures in `src/ui/dashboard.ts`): a row for each character,
   the last played first, with their portrait and level, class icon, name in their class's colour (`CLASS_COLOUR` in
-  `src/ui/classes.ts`), money (no copper past a gold, no silver past a hundred), achievements earned of all there are for them (those every
-  character shares among them, as on their Achievements screen), and time played. Tap a row to pick; its pencil changes name, race or sex, or deletes; **+ New
+  `src/ui/classes.ts`), then achievements earned of all there are for them (those every
+  character shares among them, as on their Achievements screen), currency (no copper past a gold, no silver past a hundred) and time played. Tap a row to pick; its pencil changes name, race or sex, or deletes; **+ New
   character** ends the list. After it, at the foot of the list, the total time played (deleted
   characters' too, and nothing else of theirs: the box that asks before deleting says what goes with them); under the list, always in reach, **Enter world**. Tapping a portrait shows that character on a dais (swipe to spin) with their pet and
   companion. Dais and homeland are their race's, after WoW's own

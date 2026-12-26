@@ -1451,9 +1451,9 @@ async function start() {
       const p = heroes[k].profile, l = heroLine(heroes[k], getAccountStats());
       return `<div class="dashrow" data-id="${r.id}" role="button" aria-label="${esc(nameOf(p))}" style="--cc:${CLASS_COLOUR[p.cls]}">
         <button class="dashface" aria-label="View ${esc(nameOf(p))}"><canvas></canvas><em>${p.level}</em></button>
-        <div class="dashwho">${gameIcon(`cls_${p.cls}`, 'clsicon')}<b>${esc(nameOf(p))}</b>${money(purse(p.gold ?? 0))}</div>
+        <div class="dashwho">${gameIcon(`cls_${p.cls}`, 'clsicon')}<b>${esc(nameOf(p))}</b></div>
         <button class="dashedit" aria-label="Edit ${esc(nameOf(p))}">${gameIcon('edit')}</button>
-        <div class="dashfigs">${fig('Achievements', of(l.achievements))}${fig('Played', hhmm(l.played))}</div></div>`;
+        <div class="dashfigs">${fig('Achievements', of(l.achievements))}${fig('Currency', money(purse(p.gold ?? 0)))}${fig('Played', hhmm(l.played))}</div></div>`;
     };
     show(`<div class="dash">
       <button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button>
