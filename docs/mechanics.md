@@ -1488,7 +1488,7 @@ block button, no parry window.
 | Dual wielding | 1.8 s | 29 main hand, 14.5 off hand | 24 |
 
 - Reach **1.7 m**; a swing's blow lands 0.16 s in.
-- **The global cooldown** (`GCD`, every class; Steve 2026-12-25): **1.0 s** after any move before the next (on trial from 2026-12-26; 1.2 s before). The interrupts (Pummel, Scatter Shot and their
+- **The global cooldown** (`GCD`, every class; Steve 2026-12-25): WoW's own, **1.5 s** after any move before the next, 1 s for those on Energy (the Rogue, and the Druid in Cat Form; `gcdOf`). The interrupts (Pummel, Scatter Shot and their
   twins) neither wait for it nor start it. The buttons go dark and clear clockwise behind a bright hand, then glint, one waiting its turn ringed in its colour.
 - **Your hit table** against an enemy's blow: **dodge** 5% + 0.1% per Agility; **parry** by style (shield 5%,
   two-handed 8%, dual wield 6%) + 0.05% per Strength (talents add); each at most **30%**. A parry staggers the attacker
