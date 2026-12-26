@@ -3,15 +3,15 @@
 // token linked, the game uploads when you pause, leave the app, finish a quest or a run, or change your character, and
 // when opened it loads the GitHub copy if that's newer than this device's. "Newer" is a save counter that goes up with
 // every save, so a wrong clock on one device can't decide it.
-import { companionPool, mountPool } from './sharedPool';
+import { POOL_KEYS, findsById, joinFinds, settleFinds } from './sharedPool';
 import { AuthError, getFile, getToken, putFile } from './github';
 
 export const FILE = 'progress.json';
 /** The browser keys that make up a save. */
-const KEYS = { character: 'laststand-character', stats: 'laststand-stats', run: 'laststand-run', roster: 'laststand-roster', account: 'laststand-account', companions: companionPool.key, mounts: mountPool.key, materials: 'laststand-materials' } as const;
+const KEYS = { character: 'laststand-character', stats: 'laststand-stats', run: 'laststand-run', roster: 'laststand-roster', account: 'laststand-account', ...POOL_KEYS, materials: 'laststand-materials' } as const;
 const REV = 'laststand-save-rev', SAVED_AT = 'laststand-saved-at', PUSHED_AT = 'laststand-pushed-at';
 
-export interface Bundle { v: 1; rev: number; savedAt: string; character: string | null; stats: string | null; run: string | null; /** The other characters. */ roster?: string | null; /** Account-wide stats. */ account?: string | null; /** The companions every character shares. */ companions?: string | null; /** And the mounts found. */ mounts?: string | null; /** The professions' materials (materials.ts). */ materials?: string | null }
+export interface Bundle { v: 1; rev: number; savedAt: string; character: string | null; stats: string | null; run: string | null; /** The other characters. */ roster?: string | null; /** Account-wide stats. */ account?: string | null; /** The companions every character shared, in a save from before each kept its own finds (2026-12-26). */ companions?: string | null; /** And the mounts found. */ mounts?: string | null; /** The professions' materials (materials.ts). */ materials?: string | null }
 
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string | null) => {
@@ -37,11 +37,13 @@ export function parseBundle(text: string): Bundle | null {
 
 /** Replace this device's save with a bundle (the caller reloads the game afterwards). */
 export function applyBundle(b: Bundle) {
+  settleFinds(); const here = findsById();
   write(KEYS.character, b.character); write(KEYS.stats, b.stats); write(KEYS.run, b.run);
   if (b.roster !== undefined) write(KEYS.roster, b.roster);
   if (b.account) write(KEYS.account, b.account); // (an older save without one keeps this device's)
   if (b.materials) write(KEYS.materials, b.materials); // (spent as well as found, so the newer copy's)
-  companionPool.addFrom(b.companions); mountPool.addFrom(b.mounts); // (joined to this device's: none is ever lost)
+  write(KEYS.companions, b.companions ?? null); write(KEYS.mounts, b.mounts ?? null); settleFinds();
+  joinFinds(here); // (what a character found on this device stays theirs; one deleted on the other takes theirs along)
   write(SAVED_AT, b.savedAt); write(REV, String(b.rev));
 }
 

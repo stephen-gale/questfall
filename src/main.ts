@@ -34,7 +34,7 @@ import { companionIcon } from './ui/companion';
 import { KIND_ORDER, FOR_SALE, classMount, isClassMount, ridingLevel, ridingPrice, MOUNT_IDS, RARE_MOUNT, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
 import { mountIcon } from './ui/mounts';
 import { armsAt, bossItem } from './engine/bossLoot';
-import { addCompanion, openStacks, addMount, buyMount, buyRiding, canLearnRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
+import { ownMounts, ownPets, addCompanion, openStacks, addMount, buyMount, buyRiding, canLearnRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon as iconOf, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
@@ -43,8 +43,9 @@ import { crest, repCard, repRows, standingName } from './ui/reputation';
 import { EXALTED, REPS, STANDINGS, repAt, repOf, repsOf, standingWith, type RepId } from './engine/reputation';
 import { BuildingPortrait, Face, Faces, Portrait, TargetFace } from './ui/portrait';
 import { GearIcons } from './ui/gearIcons';
-import { allEarned, checkAchievements, freezeStats, getAccountStats, getStats, noteClass, progress, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
+import { allEarned, checkAchievements, dropUnearned, freezeStats, getAccountStats, getStats, noteClass, progress, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
 import { bossesIn, bossLore, loreOpen, placeLore } from './ui/lore';
+import { sharedFinds } from './ui/sharedPool';
 import { hasTitle, titleBy, titleFor, titleShare, titlesFor, withTitle } from './ui/titles';
 import { ACHIEVEMENTS, achievementsOf, CATEGORIES, REGIONS, pointsIn, pointsOf, progressOf, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
 import { bossesAt, completed, tallies, type Found } from './ui/dungeonLeft';
@@ -81,7 +82,7 @@ import { GIVER_SPOTS } from './engine/town';
 import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type SyncResult } from './ui/cloud';
 import { checkToken, getToken, setToken } from './ui/github';
 import { RUN_VERSION, loadRun, saveRun, staleRun, type RunSave } from './ui/runSave';
-import { accountLine, heroLine, hhmm, parseStats, purse } from './ui/dashboard';
+import { accountLine, heroLine, hhmm, losses, parseStats, purse } from './ui/dashboard';
 import { CharStage, RACE_SCENE } from './ui/charStage';
 import { activeId, canMake, characters, changeRace, deleteCharacter, dropTestCharacter, isStale, newCharacter, newcomer, renameCharacter, selectCharacter, untouched } from './ui/roster';
 
@@ -1426,7 +1427,7 @@ async function start() {
   // the cog renames, changes race or deletes), the account's totals under them, and Enter world at the bottom. Mute top
   // left, Settings top right.
   type Row = ReturnType<typeof characters>[number];
-  const profileOf = (r: Row) => (r.active ? profile : parseProfile(r.character));
+  const profileOf = (r: Row, shared = sharedFinds()) => (r.active ? profile : parseProfile(r.character, shared));
   const reloadHome = () => { freezeStats(); location.reload(); };
   const title = (swap = false) => {
     atHome(true); // (so a reload from here, a new character or a newer version, stays on this screen)
@@ -1435,7 +1436,7 @@ async function start() {
     pauseBtn.classList.add('hidden');
     if (untouched()) { classScreen(); return; } // (nobody made yet: nothing to show but a nameless level 1 and rows of noughts)
     saveStats(); // (so the one in play shows their time so far)
-    const rows = characters(), heroes = rows.map(r => ({ profile: profileOf(r), stats: r.active ? getStats() : parseStats(r.stats) }));
+    const rows = characters(), shared = sharedFinds(), heroes = rows.map(r => ({ profile: profileOf(r, shared), stats: r.active ? getStats() : parseStats(r.stats) }));
     let picked = rows.find(r => r.id === session(PICK_KEY)) ?? rows[0];
     const n = (v: number) => v.toLocaleString('en-GB');
     const fig = (name: string, value: string) => `<span><small>${name}</small><b>${value}</b></span>`, of = ([have, all]: number[]) => `${n(have)}<i>/${n(all)}</i>`;
@@ -1655,23 +1656,27 @@ async function start() {
   /** Collections (Steve, 2026-12-18), beside Achievements: a tab a kind (a new kind is another entry here), what you've
    *  collected in colour, the rest dark. */
   interface Collection { id: string; name: string; have: number; all: number; body: () => string; wire?: () => void }
+  /** Collections' tick (Steve 2026-12-26: "a checkbox to show all account or character only"): the companions and mounts this character came by itself. */
+  let mineOnly = false;
+  const petsNow = () => mineOnly ? ownPets(profile) : profile.pets ?? [], mountsNow = () => mineOnly ? ownMounts(profile) : profile.mounts ?? [];
   const collections = (): Collection[] => {
+    const petsShown = petsNow(), mountsShown = mountsNow();
     const titles = titlesFor(profile.cls, mySide()), earned = allEarned(), mine = titles.filter(t => hasTitle(t, earned, recentNow() ?? {})).map(t => t.id);
     return [
       // Every transmog look there is for your class: its sets' armour.
       { id: 'looks', name: 'Appearances', have: (profile.looks ?? []).length, all: ARMOUR_SLOTS.length * tiersOf(profile.cls).length, body: () => `<small class="hint">Looks are kept, even once the piece is sold. Wear them at the blacksmith in your city.</small>
         <div class="cols">${tiersOf(profile.cls).map(tier => { const s = SETS[tier], got = ARMOUR_SLOTS.filter(sl => hasLook(profile, sl, tier));
           return `<div class="colrow"><small>${esc(s[profile.cls].name)} <b>${got.length} / ${ARMOUR_SLOTS.length}</b></small><div>${ARMOUR_SLOTS.map(sl => { const it = setLook(sl, tier); return `<span class="slot colitem${got.includes(sl) ? '' : ' missing'}" aria-label="${esc(it.name)}${got.includes(sl) ? '' : ' (not collected)'}">${itemIcon(it, 44)}</span>`; }).join('')}</div></div>`; }).join('')}</div>` },
-      { id: 'companions', name: 'Companions', have: (profile.pets ?? []).length, all: COMPANION_IDS.length,
-        body: () => ownedOrNot(COMPANION_IDS, profile.pets, ids => `<div class="comps">${ids.map(id => { const got = !!profile.pets?.includes(id);
-          return `<button class="comp${got ? '' : ' missing'}${profile.petOut === id ? ' out' : ''}" data-comp="${id}" aria-label="${esc(COMPANIONS[id].name)}${got ? '' : ' (not collected)'}">${companionIcon(id)}</button>`; }).join('')}</div>`),
+      { id: 'companions', name: 'Companions', have: petsShown.length, all: COMPANION_IDS.length,
+        body: () => ownedOrNot(COMPANION_IDS, petsShown, ids => `<div class="comps">${ids.map(id => { const got = petsShown.includes(id);
+          return `<button class="comp${got ? '' : ' missing'}${got && profile.petOut === id ? ' out' : ''}" data-comp="${id}" aria-label="${esc(COMPANIONS[id].name)}${got ? '' : ' (not collected)'}">${companionIcon(id)}</button>`; }).join('')}</div>`),
         wire: () => overlay.querySelectorAll<HTMLElement>('[data-comp]').forEach(el => el.addEventListener('click', () => {
-          const id = el.dataset.comp as CompanionId, got = !!profile.pets?.includes(id), out = profile.petOut === id;
+          const id = el.dataset.comp as CompanionId, got = petsShown.includes(id), out = profile.petOut === id;
           const box = tip(el, `<div class="comptip${got ? '' : ' missing'}"><span class="pic">${companionIcon(id)}</span><h3>${esc(COMPANIONS[id].name)}</h3></div>${got ? '' : `<p class="what compfrom">${companionFrom(id)}</p>`}${got ? `<button class="cgo${out ? ' alt' : ''}">${out ? 'Dismiss' : 'Summon'}</button>` : ''}`);
           sfx.pick();
           box.querySelector('.cgo')?.addEventListener('click', () => { sendOut(out ? null : id); sfx.pick(); collectionsScreen(charFrom, true); });
         })) },
-      { id: 'mounts', name: 'Mounts', have: (profile.mounts ?? []).length, all: MOUNT_IDS.length, body: () => ownedOrNot(inSorts(MOUNT_IDS), profile.mounts, (ids, mine) => mine ? `<div class="comps">${ids.map(mountTile).join('')}</div>` : mountGrids(ids)), wire: () => wireMounts(() => collectionsScreen(charFrom, true)) },
+      { id: 'mounts', name: 'Mounts', have: mountsShown.length, all: MOUNT_IDS.length, body: () => ownedOrNot(inSorts(MOUNT_IDS), mountsShown, (ids, mine) => mine ? `<div class="comps">${ids.map(mountTile).join('')}</div>` : mountGrids(ids)), wire: () => wireMounts(() => collectionsScreen(charFrom, true)) },
       // Titles (Steve 2026-12-24), each from an achievement or a faction: tap one earned to wear it, or the one worn to take it off.
       { id: 'titles', name: 'Titles', have: mine.length, all: titles.length,
         body: () => {
@@ -1697,7 +1702,7 @@ async function start() {
   /** Mounts by sort (the ordinary ones, the swift, then the rare ones, never sold), and in each kind by kind. */
   const MOUNT_SORTS = ['Ordinary', 'Swift', 'Rare'], sortOf = (id: MountId) => mountDef(id).from && !isClassMount(CLS, id) ? 'Rare' : mountDef(id).swift ? 'Swift' : 'Ordinary';
   const inSorts = (ids: readonly MountId[]) => [...ids].sort((a, b) => MOUNT_SORTS.indexOf(sortOf(a)) - MOUNT_SORTS.indexOf(sortOf(b)) || KIND_ORDER.indexOf(mountDef(a).kind) - KIND_ORDER.indexOf(mountDef(b).kind));
-  const mountTile = (id: MountId) => { const got = !!profile.mounts?.includes(id);
+  const mountTile = (id: MountId) => { const got = mountsNow().includes(id);
     return `<button class="comp${got ? '' : ' missing'}${got && profile.mount === id ? ' out' : ''}" data-mount="${id}" aria-label="${esc(mountDef(id).name)}${got ? '' : ' (not collected)'}">${mountIcon(id)}</button>`; };
   /** Mounts to get (Collections, the market), each sort under how fast it goes. */
   const mountGrids = (ids: MountId[], head = (_swift: boolean) => '') => MOUNT_SORTS.map(sort => {
@@ -1708,7 +1713,7 @@ async function start() {
   const ridingFor = (id: MountId) => canRide(profile, id) ? '' : `<p class="what compfrom needs">${isClassMount(CLS, id) ? `Learned at the ${hall().name} from level ${ridingLevel(mountDef(id).swift)}` : `Requires ${ridingName(!!mountDef(id).swift)}`}</p>`;
   /** Tap one: its picture close to, then Ride it if it's yours, or (at the market) Buy it. */
   const wireMounts = (again: () => void, shop = false) => overlay.querySelectorAll<HTMLElement>('[data-mount]').forEach(el => el.addEventListener('click', () => {
-    const id = el.dataset.mount as MountId, got = !!profile.mounts?.includes(id), on = profile.mount === id, price = mountPrice(id), gold = profile.gold ?? 0, from = mountDef(id).from;
+    const id = el.dataset.mount as MountId, got = mountsNow().includes(id), on = profile.mount === id, price = mountPrice(id), gold = profile.gold ?? 0, from = mountDef(id).from;
     const box = tip(el, `<div class="comptip${got || shop ? '' : ' missing'}"><span class="pic">${mountIcon(id)}</span><h3>${esc(mountDef(id).name)}</h3>${from || got ? `<small>+${pc(mountPace(id))} speed</small>` : ''}</div>${
       got ? `${ridingFor(id)}<button class="cgo" ${on || !canRide(profile, id) ? 'disabled' : ''}>${on ? 'Riding' : 'Ride'}</button>`
       : shop ? `<button class="cbuy" ${gold >= price ? '' : 'disabled'}>Buy · ${money(price, gold)}</button>`
@@ -1738,16 +1743,18 @@ async function start() {
   let colTab = 'looks';
   const collectionsScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     statsBtn.classList.add('hidden');
-    const all = collections(), c = all.find(x => x.id === colTab) ?? all[0];
+    const all = collections(), c = all.find(x => x.id === colTab) ?? all[0], both = (c.id === 'companions' || c.id === 'mounts') && characters().length > 1;
     show(`<button id="colclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Collections</h1>
       ${all.length > 1 ? `<div class="tabs shoptabs${all.length > 3 ? ' four' : ''}" style="grid-template-columns: repeat(${all.length}, 1fr)">${all.map(x => `<button class="${x === c ? 'on' : 'alt'}" data-col="${x.id}">${x.name}<small>${x.have} / ${x.all}</small></button>`).join('')}</div>` : ''}
+      ${both ? `<label class="ftick trash"><input type="checkbox" id="mineonly" ${mineOnly ? 'checked' : ''}><span>This character only</span></label>` : ''}
       ${c.body()}
       <button id="back">Back</button>`, true, refresh);
+    $('mineonly')?.addEventListener('change', e => { mineOnly = (e.target as HTMLInputElement).checked; sfx.pick(); collectionsScreen(from, true); });
     overlay.querySelectorAll<HTMLElement>('[data-col]').forEach(el => el.addEventListener('click', () => { colTab = el.dataset.col!; collectionsScreen(from, true); }));
     overlay.querySelectorAll<HTMLDetailsElement>('.own').forEach(d => d.addEventListener('toggle', () => { ownOpen[d.dataset.own!] = d.open; }));
     c.wire?.();
     $('colclose').addEventListener('click', () => $('back').click());
-    $('back').addEventListener('click', () => characterScreen(from));
+    $('back').addEventListener('click', () => { mineOnly = false; characterScreen(from); });
   };
   /** Professions (Steve 2026-12-24: built, "but don't enable in game yet"): there once PROFESSIONS.on (tuning.ts). */
   const stores = loadStore();
@@ -2539,9 +2546,10 @@ async function start() {
         else title(true);
       }); });
       box.querySelector('#edel')?.addEventListener('click', () => {
-        box.innerHTML = `<div><h2>Delete ${esc(nameOf(r))}?</h2><button id="cyes" class="danger">Delete</button><button id="cno" class="alt">Cancel</button></div>`;
+        saveStats(); const rows = characters(), gone = losses(rows.map(x => ({ profile: parseProfile(x.character), stats: parseStats(x.stats) })), rows.findIndex(x => x.id === r.id));
+        box.innerHTML = `<div><h2>Delete ${esc(nameOf(r))}?</h2>${gone ? `<p>${gone} will go too.</p>` : ''}<button id="cyes" class="danger">Delete</button><button id="cno" class="alt">Cancel</button></div>`;
         box.querySelector('#cno')!.addEventListener('click', menu);
-        box.querySelector('#cyes')!.addEventListener('click', () => { saveStats(); deleteCharacter(r.id); if (r.active) reload(); else { box.remove(); title(true); } });
+        box.querySelector('#cyes')!.addEventListener('click', () => { saveStats(); deleteCharacter(r.id); reload(); }); // (a reload whoever it was: what they'd found goes from the rest)
       });
     };
     menu(); overlay.appendChild(box);
@@ -2589,6 +2597,9 @@ async function start() {
   };
   onSync(() => {});
   for (const c of characters()) noteClass(c.cls, c.level);
+  dropUnearned();
+  const wornTitle = titleFor(profile.title, profile.cls);
+  if (wornTitle && !wornTitle.rep && !hasTitle(wornTitle, allEarned(), {})) delete profile.title; // (earned by a character since deleted)
   checkAchievements(profile.level, profile); // (those already reached by what was counted before: earned quietly)
   view.companionOut = profile.petOut ?? null;
   // A world set aside by the error card's Back to Stormwind is given back once, on the next build (which may have fixed it).

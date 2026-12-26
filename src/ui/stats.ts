@@ -1,10 +1,12 @@
 // Lifetime stats, kept in the browser: the character's (`laststand-stats`) and the account's (`laststand-account`, every
-// character rolled up, kept after one is deleted). They feed the character's achievements (src/ui/achievements.ts),
+// character there is rolled up). They feed the character's achievements (src/ui/achievements.ts),
 // which replaced the Stats screen; which achievements are earned, and when, is kept here too (`earned`).
 import type { GameEvent, Recent, State } from '../engine/types';
 import { homeSide } from '../engine/sides';
 import { markSaved } from './cloud';
-import { newlyEarned, type Achievement, type Progress } from './achievements';
+import { ACHIEVEMENTS, newlyEarned, type Achievement, type Progress } from './achievements';
+import { asRareMounts, sharedFinds, type Found } from './sharedPool';
+import { isClassMount } from '../engine/mounts';
 
 export interface Stats {
   timePlayed: number; // seconds in runs (not paused or on menus)
@@ -50,6 +52,7 @@ export interface Stats {
   atOnce?: number; // the most enemies defeated within AT_ONCE seconds
   streak?: number; bestStreak?: number; // enemies defeated since you last fell, and the most
   classes?: Record<string, number>; // the highest level reached as each class (the account's only)
+  had?: Found; // the companions and mounts found by any character, as the account's shared achievements last saw them
   earned: Record<string, number>; // achievements earned: when (ms since 1970); the account's: those shared by every character
 }
 
@@ -83,13 +86,16 @@ export function loadStats(): Stats {
   try { return { ...emptyStats(), ...migrateStats(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Stats>) }; } catch { return emptyStats(); }
 }
 
-/** Account-wide stats (`laststand-account`): every character's, rolled up and kept for good, even after a character is
- *  deleted. The first time, it's made from every character there is (the one in play and the roster's). */
+/** Account-wide stats (`laststand-account`): every character's there is (the one in play and the roster's), rolled up as
+ *  the game opens, so one deleted no longer counts (Steve 2026-12-26). Only two things are the account's own: the time
+ *  played, deleted characters' too, and when the shared achievements were earned. */
 export const ACCOUNT_KEY = 'laststand-account';
 /** One set of stats added into another: counts summed, bests kept. */
 export function rollUp(into: Stats, s: Partial<Stats>) {
   const sums = ['timePlayed', 'enemiesDefeated', 'runs', 'runsCompleted', 'deaths', 'bossesSlain', 'parries', 'overpowers', 'charges', 'crits', 'damageDealt', 'damageTaken', 'itemsFound', 'dodges', 'campsCleared', 'quests', 'blues'] as const;
   for (const k of sums) into[k] += s[k] ?? 0;
+  if (s.discovered) into.discovered = (into.discovered ?? 0) + s.discovered;
+  for (const [k, v] of Object.entries(s.explored ?? {})) (into.explored ??= {})[k] = (into.explored[k] ?? 0) + v;
   into.bestLevel = Math.max(into.bestLevel, s.bestLevel ?? 1);
   into.mostKillsInRun = Math.max(into.mostKillsInRun, s.mostKillsInRun ?? 0);
   into.longestRun = Math.max(into.longestRun, s.longestRun ?? 0);
@@ -101,19 +107,21 @@ export function rollUp(into: Stats, s: Partial<Stats>) {
   for (const m of ['kills', 'questZones', 'zones'] as const) for (const [k, v] of Object.entries(s[m] ?? {})) into[m][k] = (into[m][k] ?? 0) + v;
   return into;
 }
+const keptAccount = (): Partial<Stats> | null => { try { const kept = localStorage.getItem(ACCOUNT_KEY); return kept ? migrateStats(JSON.parse(kept) as Partial<Stats>) : null; } catch { return null; } };
 function loadAccount(): Stats {
   try {
-    const kept = localStorage.getItem(ACCOUNT_KEY);
-    if (kept) return { ...emptyStats(), ...migrateStats(JSON.parse(kept) as Partial<Stats>) };
     const a = rollUp(emptyStats(), loadStats());
     const roster = JSON.parse(localStorage.getItem('laststand-roster') ?? 'null') as { chars?: Record<string, { stats: string | null }> } | null;
     for (const c of Object.values(roster?.chars ?? {})) if (c.stats) rollUp(a, migrateStats(JSON.parse(c.stats) as Partial<Stats>));
-    localStorage.setItem(ACCOUNT_KEY, JSON.stringify(a));
+    a.timePlayed = Math.max(a.timePlayed, was?.timePlayed ?? 0); a.earned = { ...was?.earned };
+    if (!was) localStorage.setItem(ACCOUNT_KEY, JSON.stringify(a));
     return a;
-  } catch { return emptyStats(); }
+  } catch { return { ...emptyStats(), ...was }; }
 }
 
 let stats = loadStats();
+/** The account as it was last saved: with any character deleted since. */
+const was = keptAccount();
 let account = loadAccount();
 let dirty = false;
 export const getStats = () => stats;
@@ -196,9 +204,21 @@ export function noteClass(cls: string, level: number) {
   (account.classes ??= {})[cls] = level; dirty = true;
 }
 
+/** As the game opens, once every character's class is noted: the shared achievements that only characters since deleted had
+ *  made good are the account's no more. (One whose goal has moved on since it was earned stays.) */
+export function dropUnearned() {
+  const now = sharedFinds(), of = (a: Partial<Stats>, had: Found): Progress => ({ stats: account, account: { ...emptyStats(), ...a }, level: 1, worn: {}, pets: had.pets, mounts: had.mounts } as Progress);
+  const before = of(was ?? account, was?.had ?? now), after = of(account, now);
+  for (const a of ACHIEVEMENTS) if (a.shared && account.earned[a.id] && a.have(before) >= a.goal && a.have(after) < a.goal) { delete account.earned[a.id]; dirty = true; }
+  account.had = now;
+}
+
 /** Mark the achievements whose goals are now reached as earned (now), and say which. */
 export function checkAchievements(level: number, p: Has): Achievement[] {
   if (p.cls) noteClass(p.cls, level);
+  const had = account.had ??= { pets: [], mounts: [] };
+  for (const id of p.pets ?? []) if (!had.pets.includes(id)) had.pets.push(id);
+  for (const id of asRareMounts(p.mounts)) if (!had.mounts.includes(id) && !isClassMount(p.cls, id)) had.mounts.push(id);
   const fresh = newlyEarned(progress(level, p)), now = Date.now();
   for (const a of fresh) (a.shared ? account : stats).earned[a.id] = now;
   if (fresh.length) dirty = true;

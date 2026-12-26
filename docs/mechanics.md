@@ -183,7 +183,7 @@ out as they next enter the world (`settle`), the rest is dropped.
   looks are, even once sold), of the 13 a class has. Tap a row to pick; its cog changes name or race, or deletes; **+ New
   character** ends the list. Under them the **Account**: companions, mounts and rare elites (each kind once, whoever found or
   slew it), every character's achievement points together, gear sets of all nine classes' 117, and time played (deleted
-  characters' too); and **Enter world**. Tapping a portrait shows that character on a dais (swipe to spin) with their pet and
+  characters' too, and nothing else of theirs: the box that asks before deleting says what goes with them); and **Enter world**. Tapping a portrait shows that character on a dais (swipe to spin) with their pet and
   companion. Behind the dais, their race's homeland (`RACE_SCENE` in `src/ui/charStage.ts`: scenery, sky, light,
   snow, fireflies or motes, and the ambience of the matching zone). (Settings top right; the Character screen is the portrait in the world). Picking only shows them; Enter world as
   another character swaps them in first (a reload, then straight in). Enter world carries on just where you were when you quit; a brand-new character starts in their
@@ -3472,7 +3472,7 @@ Pause menu → **Lore Library** (Steve, 2026-12-24: "I want a Lore Library where
 The words are our own, on WoW's story: `src/ui/lore/places.ts` and `bosses.ts`. Names in them are written `{id}`, a zone's, a boss's or one of `PEOPLE`'s (`index.ts`), so they keep to the game's. A new zone or boss needs its words there (the types ask for them) and a boss his picture: `python3 -I scripts/companion_icons.py bosses <id>` into `public/bosses/`.
 
 ## Achievements
-Character → **Achievements**. Each is worth points (10 unless said; harder ones 25, 50 or 100), and an earned one is announced in the banner. Most are the character's own. Those marked **shared** are earned once for every character, from what all of them have found: companions, rare mounts, rare elites and levelling every class.
+Character → **Achievements**. Each is worth points (10 unless said; harder ones 25, 50 or 100), and an earned one is announced in the banner. Most are the character's own. Those marked **shared** are earned once for every character, from what all of them have found: companions, rare mounts, rare elites and levelling every class. One that only a character since deleted had made good is lost with them.
 Tapping one not yet earned shows how far along it is, and, where it asks for all of something (a continent's zones, a zone's rare elites, a set's pieces), each of them with what's left first. Progress comes from the lifetime stats (`src/ui/stats.ts`) and what the character has, so what was counted before an achievement came in counts towards it. Defined in `src/ui/achievements.ts`.
 The regions are the four continents' zones, the dungeons (Outland's and Northrend's apart) and the raids, all read from the zones there are: a new zone, dungeon or raid gets its explore, quest, boss and rare elite achievements by itself, and a region with nothing in it yet isn't shown. A raid is a zone whose map says `raid`. Old bosses and foes that are in no zone any more aren't asked for.
 In each category those earned come first, then the rest, both in the same set order (Steve 2026-12-24: "There should be a defined order that is followed"), the one you come to them in: the old world's zones and dungeons by level, its raids, then Outland's and Northrend's zones, dungeons and raids (`IN_ORDER`).
@@ -3767,7 +3767,7 @@ All vanilla's own, matched to them one by one (Steve 2026-12-23: a full census; 
 | Paladin | Warhorse, 3 silver, +60% | Charger, 6 silver 50 copper, +100% |
 | Warlock | Felsteed, 3 silver, +60% | Dreadsteed, 6 silver 50 copper, +100% |
 
-**Rare mounts** (Steve 2026-12-23: "Have the other rare mounts to be drops from their appropriate mobs at level 60"): vanilla's that no shop sold. From level 60 every kill of the enemy named has a **0.3%** chance of each of its mounts you haven't (`RARE_MOUNT`); Baron Rivendare's is **2%**. One is yours at once and for good, never found twice, shared by all your characters (those bought at the market aren't), and can be ridden once you've the riding for its speed. Guardians' helpers and rivals drop none. Collections → Mounts lists them under Rare and says what each drops from.
+**Rare mounts** (Steve 2026-12-23: "Have the other rare mounts to be drops from their appropriate mobs at level 60"): vanilla's that no shop sold. From level 60 every kill of the enemy named has a **0.3%** chance of each of its mounts you haven't (`RARE_MOUNT`); Baron Rivendare's is **2%**. One is yours at once and for good, never found twice, shared by all your characters (those bought at the market aren't) till the one who found it is deleted, and can be ridden once you've the riding for its speed. Guardians' helpers and rivals drop none. Collections → Mounts lists them under Rare and says what each drops from.
 
 | Mount | Speed | Drops from | Where |
 |---|---|---|---|
@@ -3795,7 +3795,7 @@ The speed is the mount's, so an ordinary one is still 60% once you can ride swif
 
 ## Companions
 
-Small creatures that follow you for show (`src/engine/companions.ts`): kept for good and shared by all your characters, each with its own one out at a time, summoned or dismissed under Collections → Companions, where those not found yet show only as dark silhouettes under a padlock (mounts too). Each tab has a section for those owned and one, shut at first, for those not, both kind by kind (mounts not owned under Ordinary, Swift and Rare). They don't fight, can't be hurt and give nothing. The first you get comes out by itself. (Not the Hunter's or Warlock's pet, which can be out beside one.)
+Small creatures that follow you for show (`src/engine/companions.ts`): shared by all your characters till the one who found it is deleted (Steve 2026-12-26), each with its own one out at a time, summoned or dismissed under Collections → Companions, where those not found yet show only as dark silhouettes under a padlock (mounts too). With more than one character, a tick on both tabs, **This character only**, shows just what this one came by itself. Each tab has a section for those owned and one, shut at first, for those not, both kind by kind (mounts not owned under Ordinary, Swift and Rare). They don't fight, can't be hurt and give nothing. The first you get comes out by itself. (Not the Hunter's or Warlock's pet, which can be out beside one.)
 
 All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (`docs/companions.md` has all 163 of theirs), and all are got the same way: 1 kill in 400 of its own mob leaves it, until you have it.
 
