@@ -259,7 +259,7 @@ def barricade(k, wood, extra=None):
     """What was to hand, thrown across the way."""
     m = k.mark(); k.table(0, 0, 2.4, 1.2, wood); k.group(m, (-0.4, 0.1, 0.55), (82, 4, 6)); m = k.mark(); k.chair(0, 0, wood); k.group(m, (1.2, -0.3, 0.3), (70, 20, 30)); k.barrel(1.6, 0.4); k.crate(-1.7, 0.3, 0.9, WOOD_L, 14); [k.box((2.2, 0.18, 0.08), (0.2, -0.45, 0.4 + i * 0.4), rot=(0, 12 - i * 18, 4), paint=tone(wood, 1.2)) for i in range(3)]
 def rags(k, cloth, x=0, y=0, r=0.8): k.ball(r, (x, y, 0.02), scale=(1.1, 0.9, 0.2), paint=STRAW, sub=2, jitter=0.1); k.box((r * 1.2, r * 0.9, 0.12), (x, y, 0.12), rot=(3, -4, 24), paint=cloth, jitter=0.05)
-def blood(k, r=1.0, n=5): B = P('#3a0e0c', top='#5c1814', blotch=0.4, soft=True); k.disc(r, (0, 0, 0.025), n=10, paint=B); [k.disc(r * k.u(0.15, 0.4), (C(i * 1.3) * r * 1.15, S(i * 1.3) * r * 1.15, 0.022), n=8, paint=B) for i in range(n)]
+def blood(k, r=1.0, n=5): B = P('#7a1a14', top='#982a20', blotch=0.3, soft=True); k.disc(r, (0, 0, 0.025), n=10, paint=B); [k.disc(r * k.u(0.15, 0.4), (C(i * 1.3) * r * 1.15, S(i * 1.3) * r * 1.15, 0.022), n=8, paint=B) for i in range(n)]
 def wreck(k, stone, dark, n=3, h=2.0, r=0.5):
     """A run of broken columns, one lying where it fell."""
     k.col(-1.4, 0.4, h, r, stone, dark, broken=True); k.col(0.6, 0.8, h * 0.5, r, stone, dark, broken=True, base=True); m = k.mark(); k.col(0, 0, h * 1.6, r, stone, dark, base=False, cap=True); k.group(m, (1.9, -1.2, r * 0.9), (90, 0, 62)); k.rubble(7, 0.4, 2.2, stone, (0.18, 0.45))

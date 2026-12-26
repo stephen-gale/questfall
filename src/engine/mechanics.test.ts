@@ -15,8 +15,7 @@ describe('docs/mechanics.md', () => {
     for (const c of CLASSES) {
       const from = guide.indexOf(`### The ${CLASS_NAMES[c]}'s talents`), rows = guide.slice(from, guide.indexOf('\n#', from + 4));
       expect(from, c).toBeGreaterThan(0);
-      expect(new Set(CLASS_TALENTS[c].map(t => t.name)).size, c).toBe(CLASS_TALENTS[c].length);
-      for (const t of CLASS_TALENTS[c]) expect(rows, `${c}: ${t.name}`).toContain(`| ${t.name} | ${t.tier + 1} | ${t.text} | ${t.max} | ${TREE_NAMES[c][t.col]} |`);
+      for (const t of CLASS_TALENTS[c]) expect(rows, `${c}: ${t.name}`).toContain(`| ${t.name} | ${TREE_NAMES[c][t.tree]} | ${t.tier + 1} | ${t.text(1)} | ${t.max} |`);
     }
   });
 

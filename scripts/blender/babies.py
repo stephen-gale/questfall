@@ -6,6 +6,8 @@
 #   toothy     Toothy: a chubby six-legged crocolisk with big eyes and two tusks     (crocolisk.blend's rig)
 #   bananas    Bananas: a bald, big-eared, blue-eyed baby gorilla on its knuckles    (gorilla.blend's rig)
 #   oozeling   Disgusting Oozeling: a low glossy dome full of bubbles                (ooze.blend's rig)
+#   monkey     no pet: Gib the Banana-Hoarder, the rare elite, on the same hands and knees: a pale-faced, big-toothed
+#              olive ape in a red fez                                                (gorilla.blend's rig)
 # Each stands on its grown kind's rig drawn in to a baby's shape, so it keeps that kind's clips. (Frosty: frosty.py.)
 #
 #   python scripts/blender/babies.py <Wolf.gltf | grown kind's .blend> <out dir> <form>
@@ -18,10 +20,10 @@ import elemkit as K
 from elemkit import rgb, mix, ss, fbm, blob
 from mountkit import *
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
-SRC, OUT, FORM = args[0], os.path.abspath(args[1]), args[2]; NAME = f'baby_{FORM}'
+SRC, OUT, FORM = args[0], os.path.abspath(args[1]), args[2]; NAME = f'baby_{FORM}' if FORM != 'monkey' else FORM
 R = random.Random(5); rad = math.radians
 SKIN, EYE, PUPIL, SHINE, CLAW, TOOTH, MOUTH, EAR, NOSE, HORN, IRON, STRAP, LEAF, FIRE, HAIR = range(1, 16)
-RIGS = dict(hatchling='Raptor_Rig', toothy='Crocolisk_Rig', bananas='Gorilla_Rig', oozeling='Ooze_Rig')
+RIGS = dict(hatchling='Raptor_Rig', toothy='Crocolisk_Rig', bananas='Gorilla_Rig', monkey='Gorilla_Rig', oozeling='Ooze_Rig')
 WOLF = FORM not in RIGS
 rig = K.adopt(SRC, OUT, f'{NAME}_Rig', 'AnimalArmature') if WOLF else K.reopen(SRC, OUT, f'{NAME}_Rig', RIGS[FORM])
 M, MI = rig.matrix_world.copy(), rig.matrix_world.inverted()
@@ -62,7 +64,7 @@ def flesh(name, fill, vox, tris, bone=None, skip=()):
     mb, o = K.family(name, vox * 1.15); fill(mb); o = K.to_mesh(o, name, vox, 1.0, 3)
     m = o.modifiers.new('D', 'DECIMATE'); m.ratio = min(1, tris / K.tris(o)); bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier=m.name)
     if bone: K.rigid(o, bone); return o
-    no = [b for b in rig.data.bones if b.use_deform and b.name.startswith(('PoleTarget', 'IK', 'Ear', 'root', 'control', 'knee', 'elbow', 'heel', 'hand', 'Jaw', 'jaw') + tuple(skip)) and not (FORM == 'toothy' and b.name.startswith('hand')) and not (FORM == 'bananas' and b.name in ('hand.l', 'hand.r'))]
+    no = [b for b in rig.data.bones if b.use_deform and b.name.startswith(('PoleTarget', 'IK', 'Ear', 'root', 'control', 'knee', 'elbow', 'heel', 'hand', 'Jaw', 'jaw') + tuple(skip)) and not (FORM == 'toothy' and b.name.startswith('hand')) and not (FORM in ('bananas', 'monkey') and b.name in ('hand.l', 'hand.r'))]
     for b in no: b.use_deform = False
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); rig.select_set(True); bpy.context.view_layer.objects.active = rig
     bpy.ops.object.parent_set(type='ARMATURE_AUTO')
@@ -250,6 +252,30 @@ if FORM == 'bananas':
         h = sk.cast(V((0.092 * s, -2, 1.26)), Y); eye(h[0] - h[1] * 0.012, h[1] + V((0, -1, 0)), 0.062, HW, lid=0.5, squash=0.9); h = sk.cast(V((0.034 * s, -3, 1.16)), Y); ball(bits, h[0], 0.02, PUPIL, HW, (1.3, 0.4, 0.8), seg=8, rings=5)
         c = V((0.285 * s, -0.42, 1.27)); q = Z.rotation_difference(V((0.55 * s, -0.8, 0)).normalized()); ball(bits, c, 0.13, SKIN, HW, (0.95, 1.05, 0.32), q, 14, 7); ball(bits, c + V((0.55 * s, -0.8, 0)).normalized() * 0.03, 0.088, EAR, HW, (0.9, 1.05, 0.28), q, 12, 6)
     for k in range(7): a = TAU * k / 7; lock(bits, V((math.sin(a) * 0.025, -0.42 + math.cos(a) * 0.025, 1.565)), V((math.sin(a) * 0.35, math.cos(a) * 0.35 + 0.15, 1)), 0.17 * R.uniform(0.7, 1.2), 0.02, V((0, 0.4, 0)), HAIR, HW)
+if FORM == 'monkey':
+    HW = [('head', 1.0)]; HD = V((0, -0.46, 1.17)); CLOTH, TASSEL = IRON, STRAP
+    def fill(mb):
+        blob(mb, V((0, 0.03, 0.42)), 0.19, 1.05, 1.0, 0.95); blob(mb, V((0, -0.08, 0.62)), 0.205, 1.1, 1.05, 1.1); blob(mb, V((0, -0.24, 0.84)), 0.24, 1.2, 0.95, 1.0); blob(mb, V((0, -0.33, 1.0)), 0.16, 1.1, 1, 1)
+        blob(mb, HD + V((0, 0.03, 0.08)), 0.2, 1.05, 1.0, 1.0); blob(mb, HD + V((0, -0.09, 0.0)), 0.17, 1.1, 0.85, 1.0); blob(mb, HD + V((0, -0.17, 0.075)), 0.06, 2.4, 0.8, 0.7); blob(mb, HD + V((0, -0.2, -0.055)), 0.115, 1.12, 0.95, 1.0); blob(mb, HD + V((0, -0.21, -0.15)), 0.1, 1.45, 0.95, 0.75); blob(mb, HD + V((0, -0.2, 0.0)), 0.05, 0.9, 1.0, 1.7)
+        for s in (1, -1):
+            blob(mb, HD + V((0.15 * s, -0.02, -0.06)), 0.115, 0.9, 0.9, 1.25)
+            blob(mb, V((0.23 * s, -0.27, 0.94)), 0.15); tube(mb, (0.26 * s, -0.27, 0.955), (0.52 * s, -0.27, 0.955), 0.115, 0.085); tube(mb, (0.52 * s, -0.27, 0.955), (0.88 * s, -0.28, 0.94), 0.105, 0.1); blob(mb, V((1.0 * s, -0.28, 0.94)), 0.105, 1.1, 1.05, 0.7)
+            for k in range(4): y = -0.375 + 0.063 * k; tube(mb, (1.04 * s, y, 0.94), (1.22 * s, y, 0.915), 0.042, 0.034, 4)
+            tube(mb, (0.97 * s, -0.37, 0.93), (1.06 * s, -0.45, 0.9), 0.038, 0.032, 4)
+            blob(mb, V((0.17 * s, 0.0, 0.42)), 0.15); tube(mb, (0.18 * s, 0, 0.4), (0.18 * s, 0.0, 0.14), 0.12, 0.085); tube(mb, (0.18 * s, 0.03, 0.07), (0.19 * s, -0.16, 0.055), 0.08, 0.075)
+            for k in range(4): tube(mb, (0.19 * s + (k - 1.5) * 0.05, -0.2, 0.05), (0.19 * s + (k - 1.5) * 0.066, -0.33 + 0.02 * abs(k - 1.5), 0.04), 0.038, 0.032, 4)
+    body = flesh('monkey_body', fill, 0.016, 3400); sk = Skin([body]); parts = [body]
+    h = sk.cast(HD + V((0, -3, -0.12)), Y)[0]; ball(bits, h + Y * 0.012, 0.1, MOUTH, HW, (1.25, 0.32, 0.52), None, 14, 7)                       # a great grin, gappy teeth in it
+    for i, x in enumerate((-0.075, -0.03, 0.02, 0.07)): ball(bits, h + V((x, -0.014 + 1.2 * x * x, 0.032 - 2 * x * x)), 0.022, TOOTH, HW, (1.0, 0.5, 1.15), seg=8, rings=5)
+    for i, x in enumerate((-0.06, 0.035)): ball(bits, h + V((x, -0.012, -0.034)), 0.02, TOOTH, HW, (1.05, 0.5, 1.0), seg=8, rings=5)
+    for s in (1, -1):
+        h = sk.cast(HD + V((0.072 * s, -2, 0.045)), Y); eye(h[0] - h[1] * 0.006, h[1] + V((0, -1, 0)), 0.05, HW, lid=0.35, squash=1.0); h = sk.cast(HD + V((0.03 * s, -3, -0.055)), Y); ball(bits, h[0], 0.015, PUPIL, HW, (1.0, 0.4, 1.4), seg=8, rings=5)
+        c = HD + V((0.235 * s, 0.0, 0.06)); d = V((0.85 * s, -0.35, 0.45)).normalized(); horn(c - d * 0.04, d, 0.2, 0.085, HW, SKIN, V((0, 0.1, 0.35)), Y, 0.4, prof=(0.7, 1.0, 1.0, 0.75, 0.4, 0.0)); horn(c - d * 0.02 + V((0, -0.022, 0)), d, 0.15, 0.055, HW, EAR, V((0, 0.1, 0.35)), Y, 0.4, prof=(0.7, 1.0, 1.0, 0.75, 0.4, 0.0))
+        for k in range(8):           # the pale ruff round its face
+            a = rad(20 + 17 * k); d = V((math.sin(a) * s, 0, math.cos(a))); h = sk.cast(HD + V((0, -0.1, -0.02)) + d * 2, -d); lock(bits, h[0] - d * 0.05, d * 0.6 + V((0, -0.05, -0.6)), 0.17, 0.07, V((0, 0.1, -0.3)), HAIR, HW)
+    for k in range(6): a = TAU * k / 6; lock(bits, HD + V((math.sin(a) * 0.1, 0.03 + math.cos(a) * 0.1, 0.25)), V((math.sin(a), math.cos(a), 0.3)), 0.12, 0.035, V((0, 0, -0.4)), SKIN, HW)
+    F0, up_ = HD + V((0, 0.03, 0.25)), V((0.03, 0.06, 1)).normalized(); path(bits, [F0 + up_ * t for t in (0, 0.0, 0.03, 0.13, 0.23, 0.235)], [0.02, 0.135, 0.136, 0.12, 0.104, 0.02], X, CLOTH, HW, sides=16)                # the fez
+    T_ = F0 + up_ * 0.24; path(bits, [T_, T_ + V((0.07, -0.03, 0.012)), T_ + V((0.112, -0.05, -0.02)), T_ + V((0.13, -0.055, -0.1))], [0.01, 0.009, 0.009, 0.01], X, TASSEL, HW, sides=5); horn(T_ + V((0.13, -0.055, -0.09)), V((0.02, 0, -1)), 0.08, 0.02, HW, TASSEL)
 if FORM == 'oozeling':
     fr = lambda a: 1 + 0.1 * math.sin(3 * a + 0.5) + 0.07 * math.sin(7 * a + 1.2) + 0.05 * math.sin(11 * a)
     vs, fs, gs, ws = [], [], [], []; N = 44; prof = [(1.02, 0.0), (0.99, 0.05), (0.93, 0.075), (0.87, 0.1), (0.815, 0.15), (0.775, 0.22), (0.745, 0.34), (0.69, 0.47), (0.6, 0.6), (0.47, 0.71), (0.31, 0.785), (0.15, 0.82)]
@@ -310,6 +336,14 @@ def paint(P=None):
             for yy in (-0.4, 0.02, 0.42): col = around(None, col, (0.46 * s, yy - 0.02, 0.58), 0.02, 0.09, rgb(252, 246, 130), 0.85)
             col = around(None, col, hd(0.27, 0.32 * s, 0.14), 0.11, 0.18, rgb(92, 78, 22), 0.55)
         return lay(col, {EYE: rgb(250, 240, 200), PUPIL: rgb(74, 30, 48), SHINE: rgb(255, 255, 250), CLAW: mix(rgb(70, 52, 36), rgb(34, 26, 24), g), TOOTH: mix(rgb(196, 170, 110), rgb(250, 240, 210), ss(0, 0.6, g)), MOUTH: mix(rgb(186, 50, 16), rgb(255, 126, 40), ss(-0.6, 0.8, up))})
+    if FORM == 'monkey':
+        fur, lo, hi, face_ = rgb(92, 86, 42), rgb(44, 40, 22), rgb(140, 132, 72), rgb(214, 158, 104); hair = fbm(pos * np.array([1.3, 1.3, 0.35], np.float32), 36, 2, 8)[..., None] * 1.4 - 0.2; col = mix(lo, fur, np.clip(0.5 + 0.35 * up + 0.35 * (hair - 0.5) + 0.3 * st, 0, 1)); col = mix(col, hi, ss(0.4, 1.0, up) * 0.35)
+        q = pos - npv(HD); fx, fz = np.abs(q[..., 0:1]), q[..., 2:3]; front = ss(-0.02, -0.1, q[..., 1:2])
+        col = mix(col, face_ * (0.9 + 0.2 * n2), front * ss(1.12, 0.92, np.sqrt((fx / 0.155) ** 2 + ((fz + 0.04) / 0.2) ** 2))); col = mix(col, hi * 1.15, front * ss(0.1, 0.14, fz) * ss(0.2, 0.1, fx) * 0.5)
+        col = mix(col, rgb(236, 196, 150), front * np.exp(-(((fz + 0.13) / 0.06) ** 2 + (fx / 0.12) ** 2)) * 0.6); col = mix(col, rgb(150, 92, 58), front * np.exp(-(((fx - 0.05) / 0.012) ** 2 + ((fz + 0.02) / 0.05) ** 2)) * 0.6)
+        for s in (1, -1): col = mix(col, rgb(130, 76, 46), np.exp(-(((q[..., 0:1] - 0.072 * s) / 0.06) ** 2 + ((fz - 0.045) / 0.055) ** 2)) * front * 0.7)
+        chest = ss(-0.1, -0.7, nrm[..., 1:2]) * ss(0.2, 0.1, ax_) * ss(0.45, 0.55, z) * ss(0.98, 0.9, z); col = mix(col, hi, chest * 0.6); col = mix(col, rgb(108, 84, 58), np.maximum(ss(1.0, 1.08, ax_) * (z > 0.8), ss(0.1, 0.05, z)) * 0.8)
+        return lay(col, {EYE: mix(rgb(196, 232, 90), rgb(246, 248, 226), ss(0.022, 0.032, np.sqrt((fx - 0.072) ** 2 + (fz - 0.045) ** 2))), PUPIL: rgb(20, 14, 10), SHINE: rgb(255, 255, 255), EAR: rgb(180, 118, 82), MOUTH: rgb(80, 22, 24), TOOTH: rgb(246, 236, 206), HAIR: mix(rgb(122, 116, 66), rgb(206, 196, 140), ss(0.3, 0.75, n2)), IRON: mix(rgb(120, 14, 12), rgb(206, 38, 28), np.clip(0.5 + 0.5 * nrm[..., 0:1] + 0.3 * n1, 0, 1)), STRAP: rgb(236, 190, 70)})
     if FORM == 'bananas':
         fur, lo, sk_, hi = rgb(70, 64, 84), rgb(40, 36, 50), rgb(152, 146, 172), rgb(186, 180, 204); hair = fbm(pos * np.array([1.3, 1.3, 0.35], np.float32), 36, 2, 8)[..., None] * 1.4 - 0.2; col = mix(lo, fur, np.clip(0.5 + 0.35 * up + 0.35 * (hair - 0.5) + 0.3 * st, 0, 1))
         chest = ss(-0.1, -0.7, nrm[..., 1:2]) * ss(0.22, 0.12, ax_) * ss(0.45, 0.55, z) * ss(1.02, 0.95, z); col = mix(col, sk_ * (1 + 0.08 * st), chest * 0.9)
@@ -391,24 +425,30 @@ if FORM == 'cub':
             pb = rig.pose.bones[n]; pb.rotation_mode = 'QUATERNION'; pb.matrix = MI @ G[n] @ M @ rest[n]; bpy.context.view_layer.update()
         for n in order: rig.pose.bones[n].keyframe_insert('rotation_quaternion', frame=fr_); rig.pose.bones[n].keyframe_insert('location', frame=fr_); rig.pose.bones[n].keyframe_insert('scale', frame=fr_)
     print('SIT', act.frame_range[:])
-if FORM == 'bananas':
-    rig.data.pose_position = 'POSE'; act = bpy.data.actions.new('Knuckles'); act.use_fake_user = True; rig.animation_data_create(); rig.animation_data.action = act
+def knuckles(name, frames):
+    """A clip on all fours, keyed here: (frame, breath, look, stride) a row; stride swings each leg with the other side's arm."""
+    if name in bpy.data.actions: bpy.data.actions.remove(bpy.data.actions[name])
+    rig.data.pose_position = 'POSE'; act = bpy.data.actions.new(name); act.use_fake_user = True; rig.animation_data_create(); rig.animation_data.action = act
     if hasattr(act, 'slots'): rig.animation_data.action_slot = act.slots.new('OBJECT', rig.name)
     rest = {b.name: b.matrix_local.copy() for b in rig.data.bones}; order = [b.name for b in rig.data.bones]
     turn = lambda piv, a, ax='X': Matrix.Translation(piv) @ Matrix.Rotation(rad(a), 4, ax) @ Matrix.Translation(-V(piv))
     for pb in rig.pose.bones: [pb.constraints.remove(c) for c in list(pb.constraints)]
-    for fr_, br, look in ((0, 0, 0), (20, 1, 0), (40, 0, 16), (60, 1, 16), (80, 0, 0), (100, 1, -14), (120, 0, 0)):
+    for fr_, br, look, go in frames:
         T = turn((0, 0.02, 0.5), 20 + br * 1.3); G = {}
         for n in order:
             s = 1 if n.endswith('.l') else -1
             if n.startswith(('upperarm', 'lowerarm', 'wrist', 'hand')) and 'IK' not in n:
-                sh = V((0.26 * s, -0.27, 0.95)); d = T @ sh - sh; A = Matrix.Translation(d) @ turn(sh, 12) @ turn(sh, 78 * s, 'Y'); G[n] = A
+                sh = V((0.26 * s, -0.27, 0.95)); d = T @ sh - sh; A = Matrix.Translation(d) @ turn(sh, 12 - 34 * go * s) @ turn(sh, 78 * s, 'Y'); G[n] = A
                 if n.startswith(('hand', 'wrist')): w = V((0.98 * s, -0.28, 0.94)); G[n] = A @ turn(w, 45 * s, 'Y')
             elif n in ('spine', 'chest'): G[n] = T
             elif n == 'head': p = V((0, -0.4, 1.02)); d = T @ p - p; G[n] = Matrix.Translation(d) @ Matrix.Translation(p) @ Matrix.Rotation(rad(look), 4, 'Z') @ Matrix.Translation(-p) @ turn(p, 3)
             elif n == 'hips': G[n] = turn((0, 0.02, 0.5), 8)
-            elif n.startswith(('upperleg', 'lowerleg', 'foot', 'toes')): G[n] = Matrix.Translation(V((0.05 * s, 0.05, 0)))
+            elif n.startswith(('upperleg', 'lowerleg', 'foot', 'toes')): G[n] = Matrix.Translation(V((0.05 * s, 0.05, 0.05 * abs(go)))) @ turn(V((0.18 * s, 0, 0.42)), 36 * go * s) if FORM == 'monkey' or not go else Matrix.Identity(4)
             else: G[n] = Matrix.Identity(4)
         for n in order: pb = rig.pose.bones[n]; pb.rotation_mode = 'QUATERNION'; pb.matrix = MI @ G[n] @ M @ rest[n]; bpy.context.view_layer.update()
         for n in order: [rig.pose.bones[n].keyframe_insert(q, frame=fr_) for q in ('rotation_quaternion', 'location', 'scale')]
+AT_REST = ((0, 0, 0, 0), (20, 1, 0, 0), (40, 0, 16, 0), (60, 1, 16, 0), (80, 0, 0, 0), (100, 1, -14, 0), (120, 0, 0, 0))
+if FORM == 'bananas': knuckles('Knuckles', AT_REST)
+if FORM == 'monkey':
+    knuckles('Unarmed_Idle', AT_REST); knuckles('Running_A', [(2 * k, 2 * math.cos(TAU * k / 4), 0, math.sin(TAU * k / 8)) for k in range(9)])
 K.export(parts, NAME)

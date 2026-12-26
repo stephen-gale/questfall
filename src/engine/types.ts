@@ -61,6 +61,7 @@ export interface Player {
   shield?: number; // Power Word: Shield (or Mana Shield, Divine Shield): what's left of it (taken before health; the Priest's full again between fights)
   cds?: Partial<Record<AbilityId, number>>; // the later skills' cooldowns (skills.ts): seconds left
   boost?: { id: SkillId; n: number; bonus: number }; // the next `n` auto attacks hit `bonus` harder (Skill.next): counted in blows, never by the clock
+  flurry?: number; enraged?: number; free?: true; sure?: true; saved?: true; // (talents: Effects.flurry's quick blows left, .enrage's hard ones, a move that costs nothing, a finisher that works on anyone, and .cheat used this fight)
   fury?: number; furyN?: number; // the fury (FURY): auto attacks landed towards it, and, once it's full, its blows left
   press?: { id: AbilityId; t: number; fight?: true }; // a button pressed while a move was still on its way (PRESS): it goes off as soon as it can
   hearthT: number; // > 0: casting the Hearthstone, seconds left (moving or using anything stops it; a hit sets it back)
@@ -90,6 +91,7 @@ export interface Enemy {
   sunderT: number; // Sunder Armor: seconds left of taking more damage
   markT?: number; // Hunter's Mark: the same, the Archer's
   dots?: { id: SkillId; n: number; t: number; dmg: number }[]; // the later skills' damage over time, each on its own beside `bleed`: ticks left, seconds to the next, a tick's damage
+  wound?: { n: number; t: number; dmg: number }; // what a crit left (Effects.wound): ticks left, seconds to the next, a tick's damage
   poison?: boolean; // its damage over time is Serpent Sting's (shown so), not Rend's
   wander?: Vec; // waiting at camp: where it's pacing to
   bolting?: boolean; // this wind-up is for its bolt (EnemyDef.bolt), not a blow
@@ -248,7 +250,7 @@ export interface Input {
 
 export type GameEvent =
   | { type: 'mats'; got: Mats; from: 'quest' | 'mob' | 'ore' | 'herb' | 'fish'; pos: Vec; at?: number } // (professions: materials, straight to the store; `at`: which of the zone's spots)
-  | { type: 'proc'; what: 'burn' | 'drain' | 'rally'; id: number; pos: Vec } // (an enchantment going off)
+  | { type: 'proc'; what: 'burn' | 'drain' | 'rally' | 'free' | 'ready' | 'saved'; id: number; pos: Vec } // (an enchantment going off)
   | { type: 'swing'; step: number; hand: 'main' | 'off'; with: 'auto' | 'heroic' | 'cleave' }
   | { type: 'globe'; id: number; pos: Vec } | { type: 'globeTaken'; id: number; heal: number; pos: Vec } // (Last Stand: a health globe dropped, and picked up)
   | { type: 'bountiesDone'; zone: ZoneKind } | { type: 'bountiesTaken'; zone: ZoneKind } // (Last Stand: a zone's three bounties all done: the cache)

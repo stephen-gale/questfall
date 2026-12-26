@@ -51,7 +51,7 @@ export const ARCHER_GLYPH: Partial<Record<AbilityId, [string, string]>> = {
 /** The Warrior's first moves show the weapon in his hand, a picture for each kind; every other move has the one. All painted
  *  by `scripts/icons/paint.py`. */
 const WITH_WEAPON: ReadonlySet<AbilityId> = new Set<AbilityId>(['charge', 'heroic', 'cleave', 'rend', 'thunderclap', 'overpower', 'execute']);
-const ICON_WEAPONS: Weapon[] = ['sword', 'axe', 'mace', 'spear'];
+const ICON_WEAPONS: Weapon[] = ['sword', 'axe', 'mace', 'spear', 'dagger', 'fist'];
 export const ABILITY_ICON = (id: AbilityId, weapon: Weapon = 'sword') => asset(`abilities/${WITH_WEAPON.has(id) ? `${id}_${ICON_WEAPONS.includes(weapon) ? weapon : 'sword'}` : id}.webp`);
 export const iconFor = (id: AbilityId, weapon: Weapon = 'sword') => `<img class="paint" src="${ABILITY_ICON(id, weapon)}" alt="">`;
 /** A pet's or demon's portrait. */

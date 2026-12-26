@@ -14,8 +14,8 @@ def boards(k, kind, p, q, d): k.floor('planks', F('#5a3c26'), F('#4c3220'))
 for code, kind, stone, joint, second, let, cloth, edge in (
     ('hfr', 'flags', '#6a5048', '#33242a', same, '', '#5a1a18', '#2e2628'), ('bfu', 'flags', '#5c6664', '#28302f', same, '', '#3a4644', '#28302f'), ('shh', 'flags', '#784e3c', '#331f1a', same, '', '#6a1a18', '#38343a'),
     ('stv', 'slabs', '#4e6c6a', '#263c3e', lined, '#7a5a3e', '#36565a', '#8a6444'),
-    ('mnt', 'flags', '#4e7476', '#243a3e', inset, '#5c8484', '#3c6064', '#5c8484'), ('auc', 'flags', '#606476', '#2c2e40', inset, '#6e7284', '#4c5064', '#7c8094'),
-    ('sth', 'flags', '#5c5680', '#2c2846', inset, '#6a6492', '#46406a', '#7a74a4'), ('shl', 'flags', '#5a7064', '#25362f', inset, '#688074', '#46584e', '#7a9486'),
+    ('mnt', 'flags', '#4e7476', '#243a3e', inset, '#5c8484', '#3c6064', '#5c8484'), ('auc', 'flags', '#567072', '#263a40', inset, '#667e80', '#4a3a56', '#7a6c84'),
+    ('sth', 'flags', '#4c6474', '#22323e', inset, '#5e586e', '#463e5e', '#6e6684'), ('shl', 'flags', '#5a7064', '#25362f', inset, '#688074', '#46584e', '#7a9486'),
     ('mec', 'slabs', '#5a56ac', '#434090', lined, '#7c78c8', '#4a46a0', '#8e88d8'), ('bot', 'slabs', '#5650a4', '#403c88', lined, '#7a74c4', '#46409a', '#8a84d0'), ('arc', 'slabs', '#504c9c', '#3a3680', lined, '#7470bc', '#7a2458', '#a098d8'),
     ('mgt', 'slabs', '#c8b088', '#a08658', lined, '#a87c34', '#8a1e22', '#d8ac48'),
     ('utk', 'flags', '#64503e', '#30241a', boards, '', '#5a2018', '#9a7430'), ('utp', 'flags', '#665648', '#32281e', boards, '', '#4a2458', '#9a7430'),

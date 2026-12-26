@@ -110,13 +110,13 @@ footpad | Singer | Singer | black robe and mask, two blades | cloth=24242c leath
 spiderlurker>silithidwasp | Boros | Boros | purple-black, orange claws | body=c8642c dark=342040
 vulture | Ripwing | Ripwing | red and black | feather=9c1c1c ruff=48403c head=343034
 raptor>velociraptor | Saurix | Saurix | slate blue, violet bars | body=50647c stripe=443c64
-raptor>scarab=rarebeetle | Phalanax | Phalanax | brown | shell=6c3818 dark=3c2010 plate=54301c spot=8c5424
+raptor>scarab=rarebeetle | Phalanax | Phalanax | brown | shell=6c3818 dark=3c2010 plate=7c5430 spot=c87828
 foresttroll | Nimar the Slayer | Nimar the Slayer | dark green skin, a brown crest | skin=38503c cloth=5c3c2c leather=4c3424
 shadowmage>banditmage | Darbel Montrose | Darbel Montrose | dark hair, red and black robe | cloth=8c1c24 dark=241c24 gold=382830 pale=5c4c50
 footpad>wolf=raremastiff | Snuffles | Snuffles | grey-tan mastiff | fur=8c8074
 spiderlurker | Zorn | Zorn | lime green and black | green=64a424 dark=1c2414 pale=84b43c
 spiderlurker=rareshalespider | Glint | Glint | grey-blue rock, yellow crystals | rock=6c7c84 warm=a88c54 gem=f8c830
-raptor>boar=rarewarboar | Swee | Swee | rust-brown, blue-steel plates | hide=9c5c2c dark=2c3444
+raptor>boar=rarewarboar | Swee | Swee | rust-brown, blue-steel plates | hide=9c5c2c belly=b4845c dark=343c50 steel=5c88a4 rune=18242c
 raptor>vulture=rareeagle | Cackle | Cackle | white parrot-green, black beak | feather=b4c8b4 beak=202428
 
 [hillsbrad]
@@ -136,7 +136,7 @@ lioness>panther | The Dark Prowler | The Dark Prowler | black | fur=242428 white
 bear>scarab=rarebeetle | Weevil | Weevil | grey-teal | shell=3c5c64 dark=243c44 plate=54747c spot=88a0a0
 spiderlurker>moth | Dustwing | Dustwing | grey-blue wings, white fur | wing=7c909c fur=c4d0d4
 lion>wolf=rarefox | Lopex | Lopex | dark blue-grey fox | fur=3c4860 dark=1c1c24 light=606c84
-spiderlurker=rarebonespider | Miasmiss | Miasmiss | red-brown bone, red eyes | bone=94543c
+spiderlurker=rarebonespider | Miasmiss | Miasmiss | red-brown bone, red eyes | bone=94543c skin=6c2c1c eye=e02818
 bear>vulture=rareeagle | Alitus | Alitus | tan and straw | feather=b09868
 
 [alterac]
@@ -181,7 +181,7 @@ bear>gnollbrute | Rot Hide Bruiser | Rot Hide Bruiser | mauve hide, violet mane 
 bear>gnoll | Snarlmane | Snarlmane | dusty mauve and white | fur=94808c cream=c0b0b8
 worgen>banditmage | Thule Ravenclaw | Thule Ravenclaw | dark red-brown robe | cloth=50282c dark=302024 gold=8c8080 pale=5c4c48
 worg>wolf=raremastiff | Lost Gilnean Wardog | Lost Gilnean Wardog | stone-grey mastiff | fur=8c9c94
-bear>boar=rarewarboar | Finn's Gambit | Finn's Gambit | black-blue, steel plates with blue marks | hide=30343c dark=14141c
+bear>boar=rarewarboar | Finn's Gambit | Finn's Gambit | black-blue, steel plates with blue marks | hide=30343c belly=3c4048 dark=14141c steel=8c8c84 rune=3c9cd8
 
 [tirisfal]
 murloc | Deeb | Deeb | lime green skin, red fins | skin=7ca428 fin=d42414
@@ -223,7 +223,7 @@ spider>borer | Parasitus | Parasitus | yellow, dark bands | all=a89020 dark=343c
 ghoul>bogbeast | The Husk | The Husk | dark green, red bark | body=2c4428 bark=6c2c24
 wolf>worg | Warg | Warg | grey, a black mane | fur=54545c pale=909498
 wolf=raremastiff | Tracker | Tracker | dark brown mastiff | fur=6c4430
-spiderlurker=rarebonespider | Ironweb | Ironweb | dark red-brown, thin | bone=5c3828
+spiderlurker=rarebonespider | Ironweb | Ironweb | dark red-brown, thin | bone=5c3828 skin=3c1c14 eye=d05028
 
 [epl]
 gargoyle | Gish the Unmoving | Gish the Unmoving | grey-black body, green wings | body=485048 wing=3c7c54
@@ -242,14 +242,14 @@ crusader>ironguard | Duggan Wildhammer | Duggan Wildhammer | red hair, brown lea
 plaguehound>vulture | Fene-mal | Fene-mal | white and black | feather=c0b0a0 ruff=d8c8b8 head=c09c8c
 abomination>ogre | Hed'mush the Rotting | Hed'mush the Rotting | green skin | skin=3c8424 cloth=28743c leather=2c5024
 crusader>plaguebrewer | Lynnia Abbendis | Lynnia Abbendis | red and white, white hair | robe=a02420 skin=b0a4a4
-plagueboar>scarab=rarebeetle | Quirix | Quirix | bone white, gold spots | shell=8c7c70 dark=544848 plate=a8a08c spot=c0a040
+plagueboar>scarab=rarebeetle | Quirix | Quirix | bone white, gold spots | shell=7c5c50 dark=4c3c3c plate=c0b48c spot=d0a030
 plaguehound>hyena | Snark | Snark | red | fur=c03820 dark=44302c
 plaguehound>worg | Snort | Snort | rust-brown | fur=7c3820 pale=9c6448
 grub>borer | Spirocula | Spirocula | white, grey bands | all=b8bcb0 dark=404448
 plagueboar>boar | Varah | Varah | tan and grey, half gone | hide=8c6c4c light=b09070 bristle=6c6450 | ghost
 bat>sporebat | Sporeggon | Sporeggon | tan-green hood, orange belly, red bulbs | hood=8c8454 glow=e08c4c
 crusader>bloodelf | Death-Hunter Hawkspear | Death-Hunter Hawkspear | bone and gold armour, black hair | cloth=8c7c58
-plaguehound>spiderlurker=rarebonespider | Likk the Hunter | Likk the Hunter | tan bone, green eyes | bone=a88460
+plaguehound>spiderlurker=rarebonespider | Likk the Hunter | Likk the Hunter | tan bone, green eyes | bone=a88460 skin=945434 eye=58e048
 
 [badlands]
 canyonwolf | Barnabus | Barnabus | tan with a brown back | light=a08464 dark=5c4030
@@ -284,7 +284,7 @@ sailback>trex | Slavermaw | Slavermaw | orange, dark bars | body=c06028 belly=d0
 golemling>rockelemental | Smoldar | Smoldar | black rock, orange bands | rock=2c2828 grey=201c1c gold=d88c1c
 sailback>helboar | Crystalback | Crystalback | violet-blue hide, white spines | hide=5458a8 dark=c4c0c4
 golemling>wolf=raremastiff | Rexxus | Rexxus | tan mastiff, dark muzzle | fur=a87c5c
-tarantula>boar=rarewarboar | Hogzilla | Hogzilla | cream-white boar, black crest, red-marked plates | hide=a09078 dark=2c2420
+tarantula>boar=rarewarboar | Hogzilla | Hogzilla | cream-white boar, black crest, red-marked plates | hide=c0b090 belly=d0c4a8 dark=2c2420 steel=6c4034 rune=d02c1c
 golemling>zhevra=rarefelsteed | Shleipnarr | Shleipnarr | a felsteed: black-brown, black mane, hooves, eyes and nostrils on fire | 
 
 [peaks]
@@ -323,7 +323,7 @@ fencreeper>silithidwasp | Orlix the Swamplord | Orlix the Swamplord | magenta-vi
 crab>strider | Seawing | Seawing | black-green | body=344428 limb=241c18 face=6c4c2c
 murloc>serpent | Shimmerscale | Shimmerscale | yellow belly, blue and red frill | hide=943434 belly=c0b048 frill=3c80a0
 panther>windserpent | Yukiko | Yukiko | black-green, pale belly | scale=2c3020 belly=808c6c
-panther>gorilla=raremonkey | Gib the Banana-Hoarder | Gib the Banana-Hoarder | dark olive monkey in a red fez | fur=54502c
+panther>gorilla=raremonkey | Gib the Banana-Hoarder | Gib the Banana-Hoarder | dark olive monkey in a red fez | fur=5c562a
 
 [blastedlands]
 scorpid | Clack the Reaver | Clack the Reaver | violet and black shell, red spots | shell=483c64 pale=d85030
@@ -401,7 +401,7 @@ thunderlizard>strider | Dustflight the Cowardly | Dustflight the Cowardly | viol
 panther>lioness | Feras | Feras | yellow, black spots | fur=d08c24 pale=e0d4b4 spots=2c2018
 goblin>woodbandit | Foreman Rigger | Foreman Rigger | orange waistcoat, brown trousers | cloth=e0a840 dark=70442c leather=d07820 plate=c8a02c
 kobold>gorilla | Goldenback | Goldenback | white fur, orange face | fur=b0b0a4 face=a05c3c
-basilisk>scarab=rarebeetle | Khep-Re | Khep-Re | purple-brown, blue plates | shell=5c3c44 dark=402c34 plate=485070 spot=6c78a0
+basilisk>scarab=rarebeetle | Khep-Re | Khep-Re | purple-brown, blue plates | shell=5c343c dark=34242c plate=788098 spot=28a89c
 harpy>faerie | Nal'taszar | Nal'taszar | teal, violet and red wings | body=28a08c wing=a83850 edge=4c2c78
 stag>owl | Quall | Quall | ice blue | all=5cb0d4
 panther>nightelf | Sentinel Amarassan | Sentinel Amarassan | violet and silver mail | cloth=6c4490 mail=9c90b0 skin=a07cb0
@@ -410,7 +410,7 @@ kobold>gnollbrute | Taskmaster Whipfang | Taskmaster Whipfang | orange fur, blue
 basilisk>velociraptor | Tenok | Tenok | violet and blue | body=6c348c stripe=3468a8
 stag>treant | Vengeful Ancient | Vengeful Ancient | orange bark, yellow leaves | bark=a85c28
 wyvern>silithidwasp | Volux | Volux | deep blue | body=2c2cc8 dark=1c1c54
-spiderlurker=rarebonespider | Iriss the Widow | Iriss the Widow | pale pink-brown bone, orange eyes | bone=b48c78
+spiderlurker=rarebonespider | Iriss the Widow | Iriss the Widow | pale pink-brown bone, orange eyes | bone=b48c78 skin=a85c38 eye=f0a018
 
 [barrens]
 centaur | Brokespear | Brokespear | black horse, dark brown skin and leathers | coat=2c2420 skin=6c4830 cloth=4c4034
@@ -425,7 +425,7 @@ goblin | Engineer Whirleygig | Engineer Whirleygig | yellow-brown clothes, a yel
 lioness>lion | Humar the Pridelord | Humar the Pridelord | black, white paws | fur=2c2c34 pale=8c8c98 mane=30303c
 silithid | Silithid Harvester | Silithid Harvester | olive shell, teal bands | shell=74743c blue=2c6c70 light=b8a868
 harpy | Sister Rathtalon | Sister Rathtalon | sea-green feathers and legs, pale skin | dark=1c8c74 skin=d8b0a0 wing=44c09c hair=40c49c
-hyena=rarehyena | Snort the Heckler | Snort the Heckler | wine pink, a black mane | fur=9c2850 dark=28181c
+hyena=rarehyena | Snort the Heckler | Snort the Heckler | wine pink, a black mane | fur=982050
 raptor | Takk the Leaper | Takk the Leaper | slate blue-grey, dark legs | body=4c6470 stripe=1c2830
 thunderlizard | Thunderstomp | Thunderstomp | red-brown hide, dark plates | hide=74402c crystal=4c4048
 goblin>plaguebrewer | Ambassador Bloodrage | Ambassador Bloodrage | dark red robe, pale skin | robe=8c1c18 skin=c09478
@@ -527,8 +527,8 @@ raptor>scarab=rarebeetle | Roth-Salam | Roth-Salam | orange-brown | shell=985020
 turtle>silithidwasp | Teromak | Teromak | purple-black, orange wings | body=d86818 dark=382044
 crocolisk | Ripscale | Ripscale | murky tan and olive | hide=6c6844 green=54603c belly=a49870
 spiderlurker=rareshalespider | Scintillex | Scintillex | blue-violet rock, red crystals | rock=5c5c88 warm=a03c5c gem=e03c54
-spiderlurker=rarebonespider | Paraliss | Paraliss | orange-brown bone | bone=9c6430
-raptor>boar=rarewarboar | Scruff | Scruff | dark brown, tan plates with teal marks | hide=54402c dark=1c1814
+spiderlurker=rarebonespider | Paraliss | Paraliss | orange-brown bone | bone=9c6430 skin=74381c eye=58e048
+raptor>boar=rarewarboar | Scruff | Scruff | dark brown, tan plates with teal marks | hide=483c34 belly=54483c dark=1c1814 steel=a4804c rune=28a8a0
 turtle>vulture=rareeagle | Heronis | Heronis | pale cream, brown-tipped | feather=c8ac94
 
 [desert]

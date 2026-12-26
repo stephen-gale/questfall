@@ -59,9 +59,14 @@ describe('bosses\' own weapons, shields and armour', () => {
         const item = bossItem(a, cls, 7, st);
         expect(usable(cls, item), `${cls}: ${a.name}`).toBe(true); expect(item.rarity).toBe(st.set ? 'epic' : 'blue');
         expect(isSetPiece(item)).toBe(false); expect(armOf(item)).toBe(a); expect(upgradeItem({ ...item })!.stats).toEqual(item.stats);
-        if (st.set && hasSet(cls, st.set)) { const mine = epicItem(cls, a.kind, 0, st.set), sum = (i: Item) => Object.values(i.stats).reduce((x, y) => x + y!, 0); if (mine && isSetPiece(mine)) expect(sum(item)).toBeLessThan(sum(mine)); }
+        if (st.set && hasSet(cls, st.set)) { const mine = epicItem(cls, item.kind, 0, st.set), sum = (i: Item) => Object.values(i.stats).reduce((x, y) => x + y!, 0); if (mine && isSetPiece(mine)) expect(sum(item)).toBeLessThan(sum(mine)); }
       }
     }
+  });
+  it('fist weapons go to those who punch, and a Druid\'s staff is a two-hander while a caster\'s stays ranged', () => {
+    const at = (n: string, cls: (typeof CLASSES)[number]) => { const a = BOSS_ARMS.find(x => x.name === n)!, st = ROAD.find(s => bossesOf(s.zone).some(b => a.from.includes(b)))!; return armsAt(bossesOf(st.zone), cls).includes(a) ? bossItem(a, cls, 7, st) : null; };
+    for (const c of ['knight', 'rogue', 'druid'] as const) expect(at('Bloodfist', c)).toMatchObject({ kind: 'one', weapon: 'fist' });
+    expect(at('Bloodfist', 'mage')).toBeNull(); expect(at('Hydrocane', 'druid')).toMatchObject({ kind: 'two', weapon: 'staff' }); expect(at('Hydrocane', 'mage')).toMatchObject({ kind: 'ranged', weapon: 'staff' });
   });
   it('comes from the boss you beat, about as often as RIFT_LOOT says', () => {
     const fell = (id: string, n: number) => {

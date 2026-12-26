@@ -213,7 +213,7 @@ export const PARRY = { stagger: 0.5 };
 // global cooldown (GCD); Heroic Strike and Cleave replace your next main-hand swing instead. Every style and weapon
 // deals the same auto-attack damage over time (a test checks); they differ in how it comes.
 export type Style = 'shield' | 'two' | 'dual';
-export type Weapon = 'sword' | 'axe' | 'mace' | 'spear' | 'dagger' | 'bow' | 'crossbow' | 'staff' | 'wand';
+export type Weapon = 'sword' | 'axe' | 'mace' | 'spear' | 'dagger' | 'fist' | 'bow' | 'crossbow' | 'staff' | 'wand';
 /** Auto attack by style: seconds between swings and damage per swing (level 1, a level-1 weapon). Dual wield swings
  *  both blades, the off hand for half (its timer half a swing behind). */
 export const AUTO: Record<Style, { speed: number; damage: number; off?: number }> = {
@@ -229,17 +229,18 @@ export const STYLE_RISK: Record<Style, { dealt: number; taken: number }> = { shi
 export const SWING = { windup: 0.16, recover: 0.26, reach: 1.7, knock: 2, hitstop: 0.05, splash: { shield: 0, two: 1, dual: 0 } as Record<Style, number> };
 /** Weapon types: `speed` (slower swings hit harder by as much: damage over time stays the same), and what each adds to
  *  auto attacks: a sword's crit chance, an axe's swing also striking another enemy in reach (half damage), a mace's
- *  chance to stagger (not a boss), a spear's reach. */
-export const WEAPON_TYPES: Record<Weapon, { speed: number; crit: number; splash: number; stagger: number; reach: number }> = {
+ *  chance to stagger (not a boss), a spear's reach, a fist weapon's chance that its hand strikes `again` at once. */
+export const WEAPON_TYPES: Record<Weapon, { speed: number; crit: number; splash: number; stagger: number; reach: number; again?: number }> = {
   sword: { speed: 1, crit: 0.05, splash: 0, stagger: 0, reach: 0 },
   axe: { speed: 1.1, crit: 0, splash: 1, stagger: 0, reach: 0 },
   mace: { speed: 1.2, crit: 0, splash: 0, stagger: 0.1, reach: 0 },
   spear: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 1.2 },
-  dagger: { speed: 0.75, crit: 0.03, splash: 0, stagger: 0, reach: 0 }, // (the Rogue's: quick, light stabs)
+  dagger: { speed: 0.75, crit: 0.03, splash: 0, stagger: 0, reach: 0 }, // (quick, light stabs)
+  fist: { speed: 0.9, crit: 0, splash: 0, stagger: 0, reach: 0, again: 0.05 },
   // Ranged (the Archer's Auto Shot; `speed` as for swings: a crossbow's slower shots hit harder by as much)
   bow: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 0 },
   crossbow: { speed: 1.35, crit: 0.03, splash: 0, stagger: 0, reach: 0 },
-  // The Mage's Shoot, the same way: a wand as a bow, a staff (slower, harder bolts) as a crossbow
+  // The Mage's Shoot, the same way: a wand as a bow, a staff (slower, harder bolts) as a crossbow (and the Druid's, swung in both hands)
   wand: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 0 },
   staff: { speed: 1.35, crit: 0.03, splash: 0, stagger: 0, reach: 0 },
 };
@@ -270,6 +271,11 @@ export const SWING_CLIPS: Record<Style, { main: Clip[]; off?: Clip; heroic: Clip
     off: { clip: 'Dualwield_Melee_Attack_Chop', from: 0.62, impact: 0.85, to: 1.15 },
     heroic: { clip: 'Dualwield_Melee_Attack_Stab', from: 0.15, impact: 0.38, to: 0.8 }, cleave: { clip: 'Dualwield_Melee_Attack_Slice', from: 0.2, impact: 0.55, to: 1.0 },
   },
+};
+/** A hand in a fist weapon punches, whatever the style: the right hand's blows, and the left's. */
+export const PUNCHES: { main: Clip[]; off: Clip } = {
+  main: [{ clip: 'Unarmed_Melee_Attack_Punch_A', from: 0.08, impact: 0.48, to: 1.1 }, { clip: 'Unarmed_Melee_Attack_Punch_B', from: 0.05, impact: 0.46, to: 1 }],
+  off: { clip: 'Dualwield_Melee_Attack_Chop', from: 0.62, impact: 0.85, to: 1.15 }, // (KayKit's punches are both the right hand's)
 };
 /** Abilities, learned by level. Damage is in units of a normal swing (43 at level 1 with a level-1 weapon; × the
  *  style's `ABILITY_SCALE`). Heroic Strike and Cleave go on your next main-hand swing (no rage from that swing); the
@@ -371,6 +377,9 @@ export const OWN_PLACE: readonly AbilityId[] = ['demon'];
 /** Everything a class's trainer teaches: its abilities, then its passives. */
 export const TRAINED = (cls: keyof typeof CLASS_ABILITIES): AbilityId[] => [...CLASS_ABILITIES[cls], ...PASSIVES[cls].filter(id => !OWN_PLACE.includes(id))];
 // (Every pop-up, the interrupts too, is free, so what pops up can always be used: Steve 2026-12-23.)
+/** Talents (talentTrees.ts): the blows a Flurry lasts, the hits an Enrage does, a crit's wound (its ticks, and seconds
+ *  between them), how long an auto attack's stun lasts (s), and what share of your health counts as badly hurt. */
+export const FLURRY = 3, ENRAGE = 8, WOUND = { ticks: 4, every: 1 }, PROC_STUN = 1.5, LOW = 0.35;
 export const ABILITIES = {
   heroic: { name: 'Heroic Strike', level: 2, rank2: 8, rage: 15, bonus: 0.9 }, // + this many swings' damage
   charge: { name: 'Charge', level: 1, rage: -15 }, // gives rage (the resource builder, from level 1)
@@ -496,8 +505,9 @@ export const HAMMER = { speed: 24, recover: 0.35 };
 export const STEALTH = 0.5;
 export const NORMAL_SWING = 43;
 export const ABILITY_SCALE: Record<Style, number> = { shield: 1.3, two: 1.65, dual: 1.15 };
-/** The global cooldown: seconds after an instant ability before another. */
-export const GCD = 1.0; // (1.2 at first, WoW's rhythm, Steve 2026-12-25; 1.0 on trial from 2026-12-26: "a clean 1.0s"; none, as Diablo's, from 2026-12-20. A press while it runs is kept, PRESS.)
+/** The global cooldown, s after a move before another: WoW's own (Steve 2026-12-26, "Match wows global cooldown time"; 1.2 and 1.0 before it, none from
+ *  2026-12-20 to 25), and its shorter one for Energy: the Rogue, and the Druid as a cat. A press while it runs is kept, PRESS. */
+export const GCD = 1.5, GCD_ENERGY = 1;
 /** The moves outside it: they neither wait for it nor start it (the interrupts: Pummel, Scatter Shot and their twins), as WoW's. */
 export const OFF_GCD: string[] = ['pummel', 'scatter'];
 /** The channelled spells, WoW's own (Steve 2026-12-25): standing still, one tick `every` s, each `each` times what the move
@@ -577,6 +587,8 @@ export const RESOURCES: Record<Resource, { regen: number; calm: number; fight: n
   mana: { regen: 6, calm: 15, fight: 0.5 },
 };
 export const resourceOf = (cls: ClassKey | undefined, style: Style): Resource => cls === 'dreadknight' ? 'dread' : cls === 'rogue' || (cls === 'druid' && style === 'two') ? 'energy' : cls === 'archer' ? 'focus' : !cls || cls === 'knight' || cls === 'druid' ? 'rage' : 'mana';
+/** This character's global cooldown, s. */
+export const gcdOf = (cls: ClassKey | undefined, style: Style) => resourceOf(cls, style) === 'energy' ? GCD_ENERGY : GCD;
 /** Death Grip: how fast what it drags comes, as a knock (it slides and fades), and how near him it stops, m. */
 export const GRIP = { pull: 4.9, stop: 1.4, recover: 0.35 };
 /** A press made while a move is still on its way is kept this long, s, and goes off as soon as it can: `after` s past the

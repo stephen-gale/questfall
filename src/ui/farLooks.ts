@@ -93,14 +93,14 @@ export const FAR_LOOK: Partial<Record<Scene, FarLook>> = {
   shatteredhalls: { light: [0x3a1810, 44, 96, 1.55, 0xf0dcd0, 1.9, 0xffd0a4] },
   steamvault: { light: [0x1c4448, 44, 96, 1.6, 0xd0ece8, 1.9, 0xdcf0e4] },
   manatombs: { light: [0x143840, 44, 96, 1.6, 0xccecec, 1.9, 0xd4f0ec] },
-  auchenai: { light: [0x282c44, 44, 96, 1.6, 0xdce4f0, 1.9, 0xf0ecdc] },
-  sethekk: { light: [0x2c1c48, 44, 96, 1.6, 0xe0d8f8, 1.9, 0xf0dcec] },
+  auchenai: { light: [0x1c383c, 44, 96, 1.6, 0xdce4f0, 1.9, 0xf0ecdc] },
+  sethekk: { light: [0x1a3444, 44, 96, 1.6, 0xd0e4f4, 1.9, 0xdcecec] },
   shadowlab: { light: [0x103c2c, 44, 96, 1.55, 0xc4ecd8, 1.9, 0xc8f4dc] },
-  oldhillsbrad: { floor: ['#3a3a1c', '#7a6e3c'], road: '#7a5a3c', map: { open: '#847848', shut: '#2a2814' } },
+  oldhillsbrad: { floor: ['#33401c', '#6c743a'], road: '#7a5a3c', map: { open: '#847848', shut: '#2a2814' } },
   mechanar: { light: [0x2c1c5c, 46, 104, 1.6, 0xe0dcff, 1.9, 0xecdcff] },
   botanica: { light: [0x301c58, 46, 104, 1.6, 0xe4deff, 1.9, 0xf0e0fc] },
   arcatraz: { light: [0x34185a, 46, 104, 1.6, 0xe4d8ff, 1.9, 0xf0d8f8] },
-  magisters: { light: [0x70482c, 48, 108, 1.55, 0xfff0dc, 2.1, 0xffe4b4] },
+  magisters: { lawn: '#5c6a30', light: [0x70482c, 48, 108, 1.55, 0xfff0dc, 2.1, 0xffe4b4] },
   ahnkahet: { light: [0x2c1450, 44, 96, 1.65, 0xe0d4ff, 1.9, 0xe8dcf8] },
   forgeofsouls: { light: [0x103438, 46, 100, 1.6, 0xc8e8e8, 1.9, 0xdcecd0] },
   hallsofreflection: { light: [0x10343c, 46, 100, 1.6, 0xc4e8f0, 1.9, 0xd0f0f4] },
@@ -143,11 +143,11 @@ export const FAR_LOOK: Partial<Record<Scene, FarLook>> = {
   // The Slave Pens: violet-grey rock round teal water.
   slavepens: { floor: ['#33403c', '#6c8068'], road: '#8a8c78', light: [0x3c3460, 44, 96, 1.7, 0xdce4ec, 2.1, 0xe8f0dc],
     sky: { zenith: 0x0c1424, cloud: 0x28405c, glow: 0x60b8c8, land: 0x142438 }, water: [0x3090a0, 0x14506c, 0x062838, 0x1c2234, 0.9, 0.3, 0.6], map: { open: '#646a8c', shut: '#1c2036' } },
-  // The Underbog: brown mud and dark green under the mushrooms' light.
-  underbog: { floor: ['#2e1e18', '#64483a'], road: '#7c5c4a', light: [0x3c2028, 44, 96, 1.65, 0xf0dcd0, 2.1, 0xf8e0b8],
+  // The Underbog: olive moss in a wine-red dusk.
+  underbog: { floor: ['#24281a', '#565c3a'], road: '#6e6a4c', light: [0x3c2028, 44, 96, 1.65, 0xf0dcd0, 2.1, 0xf8e0b8],
     sky: { zenith: 0x0c1810, cloud: 0x30482c, glow: 0x90c890, land: 0x18281a }, water: [0x3c8c80, 0x1c4c4c, 0x08221c, 0x241f14, 0.9, 0.3, 0.7], map: { open: '#6c6a48', shut: '#24261a' } },
   // The Black Morass: olive swamp under a heavy sky.
-  blackmorass: { floor: ['#242414', '#4e4a28'], road: '#5c4a30', light: [0x3c4a34, 46, 100, 1.55, 0xe4ecd0, 2.4, 0xf4ecc0],
+  blackmorass: { floor: ['#222614', '#4a4e2a'], road: '#5c4a30', light: [0x3c4a34, 46, 100, 1.55, 0xe4ecd0, 2.4, 0xf4ecc0],
     sky: { zenith: 0x34442c, cloud: 0x74805c, glow: 0xb8c880, land: 0x28321e }, water: [0x4c7c50, 0x28482c, 0x0c1c0c, 0x242616, 0.9, 0.3, 0.8], map: { open: '#686c40', shut: '#23281a' } },
   // The Molten Core: black-violet rock in the red light of its own lava.
   moltencore: { floor: ['#1a1610', '#42362a'], road: '#5e4c3a', light: [0x54200c, 44, 100, 1.25, 0xe8d8dc, 1.35, 0xffc8a8],
