@@ -462,7 +462,7 @@ const stones = (dark: string, light: string) => (v: number) => pebbles(v, 3, 0.1
 Object.assign(COVER, {
   nexus: { pieces: { stones: v => pebbles(v, 4, 0.11, '#1e3450', '#44688c', '#7c9cb8'), shards: v => twigs(v, 3, 0.32, '#1c3a64', '#5c94c4') }, weights: { stones: 2, shards: 0.8 }, perCell: 2.6 },
   pitofsaron: { pieces: { stones: v => pebbles(v, 4, 0.11, '#16201e', '#3c5450', '#7c9698'), shards: v => twigs(v, 3, 0.36, '#0e1c1a', '#3a6a5c') }, weights: { stones: 2, shards: 0.8 }, perCell: 2.6 },
-  blackfathom: COVER.cove!, scarletgraveyard: COVER.haunted!, razorfenkraul: { pieces: { stones: v => pebbles(v, 4, 0.1, '#3a2218', '#7a5038'), roots: v => twigs(v, 4, 0.5, '#3a2a1c', '#6a4e34') }, weights: { stones: 2, roots: 0.8 }, perCell: 3 }, // (dungeons that keep their look's, and the Kraul's bare red dirt)
+  blackfathom: COVER.cove!, scarletgraveyard: COVER.haunted!, razorfenkraul: { pieces: { stones: v => pebbles(v, 4, 0.1, '#3a2218', '#7a5038'), roots: v => twigs(v, 4, 0.5, '#3a2a1c', '#6a4e34') }, weights: { stones: 2, roots: 0.8 }, perCell: 3 }, gruulslair: { pieces: { stones: v => pebbles(v, 4, 0.11, '#2c140c', '#6a3a26') }, weights: { stones: 1 }, perCell: 2.4 }, // (dungeons that keep their look's, and the Kraul's bare red dirt)
   // (The grass in built halls' courts.)
   ...Object.fromEntries((['scarletlibrary', 'scarletarmoury', 'scarletcathedral', 'diremauleast', 'diremaulwest', 'diremaulnorth'] as const).map(k => [k, turf('#3a4c22', '#8c9c4c', 6, 0.8, { stones: stones('#5a5448', '#948c78') }, { stones: 0.2 })])),
   westfall: turf('#7a5a1c', '#e8c25a', 9, 4, { stones: stones('#7a6a50', '#b0a080'), weed: v => flowers(v, 3, 0.24, '#d8b040', '#8a5a18', '#6a5a24') }, { stones: 0.5, weed: 0.4 }, ['weed']),

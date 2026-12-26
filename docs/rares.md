@@ -113,7 +113,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | haunted | The Unknown Soldier | The Unknown Soldier | minion | brute | blue and gold, old bone |
 | haunted | Watcher Eva | Watcher Eva | zombie | deathstalker | brown and black leathers, orange trim |
 | haunted | Lightning Paw | Lightning Paw | wolf | rarefox | grey-violet fox |
-| haunted | Carved One | Carved One | zombie | rarecarvedone | jack-o'-lantern on a stalk of vines, lit within |
+| haunted | Carved One | Carved One | zombie | rarecarvedone | a browned jack-o'-lantern alight within, on a thin twisted stalk, thorned withies for arms |
 | westfall | Brack | Brack | murloc | murloc | silver-lilac skin, violet fins |
 | westfall | Slark | Slark | murloc | tideseer | lilac-grey skin, violet fins, magic in hand |
 | westfall | Leprithus | Leprithus | ghoul | ghoul | lilac-white, arms blood red |
@@ -140,7 +140,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | dunmorogh | Hammerspine | Hammerspine | trogg | trogg | deep blue skin, white hair |
 | dunmorogh | Timber | Timber | wolf | wolf | snow white, a blue shade |
 | dunmorogh | Ghostfang | Ghostfang | frostsaber | lioness | white, a blue back |
-| dunmorogh | Weaponized Rabbot | Weaponized Rabbot | radguard | rareclockrabbit | clockwork rabbit, green shell, steel ears |
+| dunmorogh | Weaponized Rabbot | Weaponized Rabbot | radguard | rareclockrabbit | clockwork rabbit all of flat plates, yellow-green, green eyes, ears lined in steel, black steel feet |
 | lochmodan | Boss Galgosh | Boss Galgosh | trogg | trogg | mauve skin, red-violet face, white beard |
 | lochmodan | Magosh | Magosh | trogg | trogg | tan skin, white hair |
 | lochmodan | Emogg the Crusher | Emogg the Crusher | ogre | ogre | dark grey skin, blood-red breastplate, white bracers |
@@ -168,9 +168,9 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | wetlands | Mirelow | Mirelow | tarooze | bogbeast | turquoise moss, brown bark |
 | wetlands | Rufus Darkshot | Rufus Darkshot | ironguard | ironguard | black clothes, black beard |
 | wetlands | Two-Toes | Two-Toes | murloc | tideseer | pale orange, purple crest, red hands |
-| wetlands | Sarltooth | Sarltooth | raptor | rareskelraptor | a raptor's skeleton, blue-white |
-| arathi | Foulbelly | Foulbelly | ogre | rareogre | blue-grey skin, steel plate, red belt |
-| arathi | Kovork | Kovork | ogre | rareogrelord | yellow-tan skin, dark brown leather |
+| wetlands | Sarltooth | Sarltooth | raptor | raptor | bright blue, darker bars, a flesh-pink belly |
+| arathi | Foulbelly | Foulbelly | ogre | rareogre | tan-pink skin, a red and grey helm, dull steel plate rimmed in red |
+| arathi | Kovork | Kovork | ogre | rareogrelord | blue skin, maroon plate bound in bone |
 | arathi | Molok the Crusher | Molok the Crusher | ogre | ogre | cream skin, a bloodied apron |
 | arathi | Ruul Onestone | Ruul Onestone | ogre | ogre | dark brown skin, fire in both fists |
 | arathi | Geomancer Flintdagger | Geomancer Flintdagger | kobold | rockcaller | navy robe, violet-pink snout |
@@ -290,10 +290,10 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | epl | Deathspeaker Selendre | Deathspeaker Selendre | necromancer | necromancer | dark blue robe, violet fire |
 | epl | Foreman Jerris | Foreman Jerris | zombie | zombie | red cloth, bone-white armour, bony arms |
 | epl | Foreman Marcrid | Foreman Marcrid | zombie | zombie | orange-red skin and cloth, a crown of spikes |
-| epl | Baron Bloodbane | Baron Bloodbane | necromancer | rivendere | violet and black plate |
+| epl | Baron Bloodbane | Baron Bloodbane | necromancer | rivendere | mauve plate over midnight-blue cloth, tall ringed horns on the charger |
 | epl | Bleakheart | Bleakheart | plaguehound | plaguehound | cream, a dark red mane |
 | epl | Brigitte Abbendis | Brigitte Abbendis | crusader | crusader | red and white tabard, gold trim |
-| epl | Duke Ragereaver | Duke Ragereaver | necromancer | rivendere | steel and blue |
+| epl | Duke Ragereaver | Duke Ragereaver | necromancer | rivendere | grey-violet steel over blue cloth, tall ringed horns on the charger |
 | epl | Duggan Wildhammer | Duggan Wildhammer | crusader | ironguard | red hair, brown leathers |
 | epl | Fene-mal | Fene-mal | plaguehound | vulture | white and black |
 | epl | Hed'mush the Rotting | Hed'mush the Rotting | abomination | ogre | green skin |
@@ -323,7 +323,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | badlands | Needlefang | Needlefang | lioness | ravager | bright green, gold claws |
 | badlands | Vorticus | Vorticus | canyonwolf | warpstalker | dark brown, olive patches, red spines |
 | badlands | Zormus | Zormus | lioness | warpstalker | near-black violet, olive patches |
-| badlands | 7:XT | 7:XT | wargolem | rarerammachine | blue steel machine, tan plates |
+| badlands | 7:XT | 7:XT | wargolem | rarerammachine | dark blue steel, pale plates: a peaked head with one yellow eye, a barrel on each shoulder, claws |
 | searinggorge | Faulty War Golem | Faulty War Golem | wargolem | wargolem | red stone, pink runes |
 | searinggorge | Highlord Mastrogonde | Highlord Mastrogonde | duskzealot | duskdoomsayer | dark plum robe, a green-tipped spear |
 | searinggorge | Rekk'tilac | Rekk'tilac | tarantula | spiderlurker | molten: orange fire, black cracks |
@@ -340,7 +340,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | searinggorge | Shleipnarr | Shleipnarr | golemling | rarefelsteed | a felsteed: black-brown, black mane, hooves, eyes and nostrils on fire |
 | peaks | Deathmaw | Deathmaw | worg | worg | brown-tan, a dark back |
 | peaks | Gorgon'och | Gorgon'och | ogre | ogremage | two heads, yellow-tan skin, blue cloth |
-| peaks | Hahk'Zor | Hahk'Zor | ogre | rareogre | tan skin, black and white plate |
+| peaks | Hahk'Zor | Hahk'Zor | ogre | rareogre | pale green-white skin and a blue-grey face, blue steel plate rimmed in bronze |
 | peaks | Gruklash | Gruklash | orc | orc | brown skin, blood-red armour |
 | peaks | Malfunctioning Reaver | Malfunctioning Reaver | wargolem | wargolem | bronze, lime runes |
 | peaks | Thauris Balgarr | Thauris Balgarr | ironguard | ironguard | rust red plate, red beard |
@@ -375,7 +375,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | blastedlands | Clack the Reaver | Clack the Reaver | scorpid | scorpid | violet and black shell, red spots |
 | blastedlands | Deatheye | Deatheye | basilisk | basilisk | black hide, blue crest, teal claws |
 | blastedlands | Grunter | Grunter | boar | boar | golden tan, black patches and bristles |
-| blastedlands | Magronos the Unyielding | Magronos the Unyielding | ogre | rareogre | violet-white skin, black and white plate |
+| blastedlands | Magronos the Unyielding | Magronos the Unyielding | ogre | rareogre | pale skin and a violet-blue face, violet steel plate rimmed in bronze |
 | blastedlands | Mojo the Twisted | Mojo the Twisted | ogre | ogremage | two heads, brick-red skin, blue cloth |
 | blastedlands | Ravage | Ravage | hyena | hyena | violet-blue and black |
 | blastedlands | Spiteflayer | Spiteflayer | vulture | vulture | golden brown, orange wingtips |
@@ -553,7 +553,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | dustwallow | Scruff | Scruff | raptor | rarewarboar | dark brown, tan plates with teal marks |
 | dustwallow | Heronis | Heronis | turtle | rareeagle | pale cream, brown-tipped |
 | desert | Cyclok the Mad | Cyclok the Mad | ogre | ogremage | two heads, blue-grey skin, red clothes |
-| desert | Omgorn the Lost | Omgorn the Lost | ogre | rareogrelord | pale tan skin, brown and steel plate |
+| desert | Omgorn the Lost | Omgorn the Lost | ogre | rareogrelord | tan skin, war paint, an ochre plate, one blue-grey shoulder |
 | desert | Haarka the Ravenous | Haarka the Ravenous | silithid | silithidreaver | black, turquoise bands |
 | desert | Jin'Zallah the Sandbringer | Jin'Zallah the Sandbringer | sandtroll | sandtrollhexer | grey-brown skin, olive and gold robe, red crest |
 | desert | Warleader Krazzilak | Warleader Krazzilak | sandtroll | sandtroll | grey skin, brown leathers |
@@ -646,8 +646,8 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | zulfarak | Sandarr Dunereaver | Sandarr Dunereaver | sandtrollhexer | sandtrollhexer | tan-brown skin, rust-red plate, an orange crest |
 | blackrockdepths | Panzor the Invincible | Panzor the Invincible | wargolem | wargolem | tan-bronze, runes unlit |
 | blackrockdepths | Warder Stilgiss | Warder Stilgiss | ironguard | firebinder | navy and gold robe, a white beard |
-| lowerblackrock | Spirestone Battle Lord | Spirestone Battle Lord | ogre | rareogre | tan-white skin, black and steel plate |
-| lowerblackrock | Spirestone Butcher | Spirestone Butcher | ogre | rareogre | grey-brown skin, dark steel plate |
+| lowerblackrock | Spirestone Battle Lord | Spirestone Battle Lord | ogre | rareogre | pale green-white skin and a blue-green face, blue steel plate rimmed in gold |
+| lowerblackrock | Spirestone Butcher | Spirestone Butcher | ogre | rareogre | grey-white skin and a grey-blue face, dark steel plate rimmed in bronze |
 | lowerblackrock | Spirestone Lord Magus | Spirestone Lord Magus | ogre | ogremage | two heads, yellow-tan skin, blue bracers and cloth |
 | lowerblackrock | Ghok Bashguud | Ghok Bashguud | orc | orc | dark brown skin, bright red plate |
 | lowerblackrock | Bannok Grimaxe | Bannok Grimaxe | orc | orc | grey skin, great red shoulders |
