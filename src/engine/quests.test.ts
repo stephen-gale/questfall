@@ -210,7 +210,7 @@ describe('a run', () => {
     const back = cast(s); expect(hereKind(back)).toBe('plains'); expect(hereKind(cast(back))).toBe('town');
     for (const g of s.givers) g.status = 'done';
     s.worldSeed = seedOf('westfall'); expect(homeOf(s)).toBe('plains'); s.worldSeed = seedOf('cave'); expect(homeOf(s)).toBe('town'); // (from a dungeon it's always the capital)
-  });
+  }, 30_000); // (every zone laid out: time enough on a slow machine)
 
   it('slay and loot quests ask a count by level', () => {
     const s = arena();
