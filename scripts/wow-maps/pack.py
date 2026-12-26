@@ -24,7 +24,9 @@ def zone(k):
     mobs=swapped(k,[p['mob'] for p in d['pockets']])
     o['pockets']=[[m,p['tier'],1 if p.get('lone') else 0,[[int(round(a)) for a in h] for h in p['homes']]] for m,p in zip(mobs,d['pockets'])]
     o['chests']=[[int(a) for a in c] for c in d['chests']]
-    o['rows']=rle(d['rows']);return o
+    o['rows']=rle(d['rows'])
+    if d.get('alt'):o['alt']=rle(d['alt'])
+    return o
 def far():
     """Another continent's zones (WOW_SET), to a file of their own that continents.ts takes in: src/engine/maps/<set>.ts"""
     import sys,os;sys.path.insert(0,HERE+SET);import importlib.util as u
@@ -33,7 +35,7 @@ def far():
     L=['// %s\'s zones as laid out from their WoW maps: written by scripts/wow-maps/pack.py (WOW_SET=%s), never by hand (docs/zone-maps.md).'%(T,SET),"import type { FarZone } from './continents';",'',
         'export type %sId = '%T+' | '.join("'%s'"%k for k in K.AT)+';','','export const %s: Record<%sId, FarZone> = {'%(SET.upper(),T)]
     for k in K.AT:
-        o=dict(zone(k),continent=SET,at=K.AT[k])
+        o=dict(zone(k),continent=getattr(K,'CONTINENT',{}).get(k,SET),at=K.AT[k])
         for p in o['pockets']:
             if p[0] not in have:p[0]=K.UNTIL[p[0]]
         L.append('  %s: {'%k)

@@ -107,4 +107,4 @@ def home_b(n): k = Cap(n, 52, ST); shell(k, -0.9, 0.3, 2.0, 3.9, 6, plates=5, ge
 def crystal(n): k = Cap(n, 53, ST); burst(k, 0, 0, 5, 3.3, 0.45, CR, 0.5); return k
 def lamp(n): k = Cap(n, 54, ST); k.lathe([(0.42, 0), (0.24, 0.3), (0.14, 1.0), (0.2, 1.5), (0.4, 1.75), (0.3, 1.8)], (0, 0, 0), 8, GOLDM); k.crystal((0, 0, 1.65), (0, 0, 1), 0.95, 0.2, GLOWP); [k.fin([(s * 0.3, 0, 1.7), (s * 0.5, 0, 2.1), (s * 0.32, 0, 2.6)], [0.16, 0.16, 0.02], [0.08, 0.08, 0.02], GOLDM) for s in (-1, 1)]; return k
 def crate(n): k = Cap(n, 55, ST); k.box((0.95, 0.75, 0.62), paint=HULL, taper=0.94); k.box((1.02, 0.82, 0.13), (0, 0, 0.46), paint=GOLDM); k.box((0.2, 0.86, 0.3), (0, 0, 0.12), paint=PALE); return k
-main({f.__name__: f for f in (naaru, church, hologram, totems, arch, barracks, sanctum, tavern, market, blacksmith, home_a, home_b, crystal, lamp, crate)}, 'ex')
+if __name__ == '__main__': main({f.__name__: f for f in (naaru, church, hologram, totems, arch, barracks, sanctum, tavern, market, blacksmith, home_a, home_b, crystal, lamp, crate)}, 'ex')

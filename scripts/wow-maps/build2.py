@@ -169,7 +169,9 @@ def finish(z,b,hs,ch,npock=None,indoor=False,settR=9):
         CH.append(q);cand.remove(q)
     g=np.full((H,W),'#');g[ok]='.';g[woods]='w';g[water]='~';g[road]='=';g[road&water]='%';g[dead&~ok&sea]='v';g[dead&~ok&lava]='l'
     # (the sea runs on to the edge where it meets it)
-    out=dict(key=z,w=W,h=H,look=look,rows=[''.join(r_) for r_ in g],settle=[round(sx,1),round(sy,1)],marks=[dict(name=n,kind=k,x=round(x,1),y=round(y,1)) for n,k,x,y in M],lair=lair,pockets=[{k:v for k,v in p.items() if k!='_t'} for p in PK+lone],chests=CH,open=int(ok.sum()))
+    if b.get('alt') is not None and b['alt'].any():extra=dict(alt=[''.join('a' if v else '.' for v in r_) for r_ in b['alt']])
+    else:extra={}
+    out=dict(extra,key=z,w=W,h=H,look=look,rows=[''.join(r_) for r_ in g],settle=[round(sx,1),round(sy,1)],marks=[dict(name=n,kind=k,x=round(x,1),y=round(y,1)) for n,k,x,y in M],lair=lair,pockets=[{k:v for k,v in p.items() if k!='_t'} for p in PK+lone],chests=CH,open=int(ok.sum()))
     return out
 def zone_(z):
     b=build(z);X,Y=b['X'],b['Y']

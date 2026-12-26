@@ -2,7 +2,7 @@
 unzipped), each given to the zone whose country (zones.txt) it stands in, as map % -> $WOW_MAPS/d_<set>.pkl, shaped as parse.py's."""
 import os,pickle,re,sys
 from collections import defaultdict
-SET=os.environ['WOW_SET'];MAP={'northrend':'571','outland':'530'}[SET]
+SET=os.environ['WOW_SET'];MAP={'northrend':'571','outland':'530','newlands':'530'}[SET]
 HERE=os.path.dirname(os.path.abspath(__file__))+'/'+SET+'/'
 W=os.environ.get('WOW_MAPS','/tmp/wk').rstrip('/')+'/'
 WANT={'creature_template','creature','gameobject','gameobject_template','creature_spawn_entry','spawn_group_entry','spawn_group_spawn'}

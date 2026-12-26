@@ -15,8 +15,8 @@ for l in open(TAB+'water.txt'):
     if l[0]!=' ':z_=l.strip();WAT[z_]=[]
     else:
         t=l.split();k=t[0]
-        if k in('river','lavariver','landway'):WAT[z_].append((k,float(t[1]),[tuple(map(float,p.split(','))) for p in t[2:]]))
-        elif k in('sea','lakepoly'):WAT[z_].append((k,0,[tuple(map(float,p.split(','))) for p in t[1:]]))
+        if k in('river','lavariver','landway','scar'):WAT[z_].append((k,float(t[1]),[tuple(map(float,p.split(','))) for p in t[2:]]))
+        elif k in('sea','lakepoly','coast','country'):WAT[z_].append((k,0,[tuple(map(float,p.split(','))) for p in t[1:]]))
         else:WAT[z_].append((k,0,[tuple(map(float,p.split(','))) for p in t[1:]]))
 def noise(seed,W,H,g):
     r=np.random.RandomState(seed);a=r.rand(H//g+3,W//g+3)
@@ -62,7 +62,8 @@ def build(z):
     m=mask(z)
     gx=np.clip(((np.arange(W)-2)/(W-4)*(x1-x0)+x0)/100*IW,0,IW-1).astype(int);gy=np.clip(((np.arange(H)-2)/(H-4)*(y1-y0)+y0)/100*IH,0,IH-1).astype(int)
     walk=m[np.ix_(gy,gx)]
-    land=pick('land','landway');sea=pick('sea')&~land;lake=pick('lake','lakepoly','river')&~land;lava=pick('lava','lavariver');rock=pick('rock')
+    land=pick('land','landway');coast=pick('coast');sea=(pick('sea')|(~coast if coast.any() else False))&~land;lake=pick('lake','lakepoly','river')&~land;lava=pick('lava','lavariver');rock=pick('rock')
+    alt=pick('scar','country') # (ground of the zone's second country: the Dead Scar)
     walk|=land|pick('landway')
     # roads as WoW drew them
     R=ROADS[z];road=raster([('r',0.01,r) for r in R])

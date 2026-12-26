@@ -1,0 +1,91 @@
+@eversong|Eversong Woods|Falconwing Square|plains
+The Sunspire|sunspire|38,18
+Shrine of Dath'Remar|dathremar|30,19
+Falthrien Academy|falthrien|30,30
+Ruins of Silvermoon|silvermoonruin|43,40
+North Sanctum|bloodsanctum|42,54
+West Sanctum|bloodsanctum|35,58
+East Sanctum|bloodsanctum|53,71
+Sunsail Anchorage|sunsail|32,70
+Golden Strand|murlochuts|26,72
+Saltheril's Haven|saltheril|38,74
+Fairbreeze Village|elfvillage|44,71
+The Scorched Grove|scorchedgrove|36,87
+Runestone Shan'dor|runestone|44,87
+Runestone Falithas|runestone|55,85
+The Living Wood|livingwood|58,73
+Zeb'Watha|amanivillage|62,80
+Tor'Watha|amanivillage|70,76
+Farstrider Retreat|farstriders|59,65
+Duskwither Spire|duskwither|69,52
+Thuron's Livery|livery|61,53
+Stillwhisper Pond|-|55,56
+The Dead Scar|-|50,66
+Lake Elrendar|-|65,78
+Goldenbough Pass|-|34,77
+@ghostlands|Ghostlands|Tranquillien|haunted
+Elrendar Crossing|elrendarbridge|49,13
+Goldenmist Village|elfvillage|27,15
+Suncrown Village|elfvillage|61,13
+Windrunner Village|elfvillage|18,43
+Dawnstar Spire|dawnstar|79,20
+Farstrider Enclave|farstriders|72,32
+Sanctum of the Moon|bloodsanctum|35,35
+Sanctum of the Sun|bloodsanctum|55,49
+Windrunner Spire|windrunner|14,57
+Bleeding Ziggurat|scourgetomb|33,48
+Howling Ziggurat|scourgetomb|40,52
+Andilien Estate|andilien|47,57
+An'daroth|nightcamp|37,18
+An'telas|runestone|60,40
+An'owyn|runestone|59,64
+Deatholme|deatholme|33,82
+Thalassian Pass|thalassiangate|48,85
+Amani Pass|amanigate|73,64
+Amani Catacombs|amanitomb|63,29
+Zeb'Nowa|amanivillage|66,74
+Zeb'Sora|amanivillage|77,40
+Shalandis Isle|nightcamp|13,25
+Isle of Tribulations|tribulations|69,9
+The Dead Scar|-|40,40
+Lake Elrendar|-|72,18
+@azuremyst|Azuremyst Isle|Azure Watch|moonwood
+The Exodar|exodarhull|30,41
+Odesyus' Landing|odesyus|46,71
+Bristlelimb Village|furbolgvillage|27,67
+Stillpine Hold|furbolgvillage|46,19
+Emberglade|emberglade|59,18
+Crash Site|crashsite|80,46
+Ammen Fields|ammenfields|74,49
+Nestlewood Hills|owlkinden|85,65
+Shadow Ridge|elfscouts|70,63
+Geezle's Camp|geezle|59,67
+Wrathscale Point|wrathscale|31,79
+Tides' Hollow|tidecave|26,75
+Silvermyst Isle|silvermyst|13,83
+Valaar's Berth|valaar|22,53
+Silting Shore|murlochuts|35,16
+Menagerie Wreckage|podwreck|54,13
+Pod Cluster|podwreck|37,58
+Fairbridge Strand|murlochuts|46,7
+Moongraze Woods|-|51,34
+Silverline Lake|-|82,53
+@bloodmyst|Bloodmyst Isle|Blood Watch|moonwood
+Kessel's Crossing|kessel|63,88
+Wrathscale Lair|wrathscale|70,66
+Nazzivian|satyrhold|37,78
+Axxarien|satyrhold|40,32
+The Warp Piston|warppiston|54,18
+The Vector Coil|vectorcoil|17,54
+The Cryo-Core|cryocore|38,60
+Amberweb Pass|amberweb|20,35
+Blacksilt Shore|murlochuts|34,90
+Wyrmscar Island|wyrmscar|74,18
+Bloodcurse Isle|bloodcurse|85,54
+Bristlelimb Enclave|furbolgvillage|66,78
+Ragefeather Ridge|owlkinden|57,34
+Ruins of Loreth'Aran|lorethruin|62,44
+Vindicator's Rest|vindicators|30,51
+The Foul Pool|-|30,38
+Mystwood|-|50,74
+Bladewood|-|48,28

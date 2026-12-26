@@ -100,4 +100,4 @@ def crystal(n):
 def planter(n):
     """A curbed bed: clipped hedge, a gold cypress and a crimson one, a blue street lamp."""
     k = Cap(n, 74, ST); k.box((2.6, 1.3, 0.34), paint=ST.trim, bevel=0.06); k.box((2.72, 1.42, 0.12), (0, 0, 0.3), paint=OCH); k.box((2.3, 1.0, 0.45), (0, 0, 0.36), paint=HEDGE, bevel=0.12); k.ball(0.42, (-0.7, 0, 1.6), scale=(0.85, 0.85, 2.3), paint=CYP, sub=2, jitter=0.04); k.ball(0.55, (0.72, 0.1, 1.35), scale=(1.1, 1, 0.9), paint=Paint('#6a1a24', top='#a03038', dark=0.6, blotch=0.4, smooth=True), sub=2, jitter=0.1); k.tube([(0.1, -0.35, 0.4), (0.1, -0.35, 2.2)], [0.1, 0.06], CREAM, n=6); k.ball(0.22, (0.1, -0.35, 2.35), scale=(1.4, 1.4, 0.7), paint=BLUEL, sub=1); k.cyl(0.36, 0.05, 0.16, (0.1, -0.35, 2.48), n=8, paint=GO); return k
-main({**{f.__name__: f for f in (sanctum, fountain, barracks, church, den, market, tavern, blacksmith, home_a, home_b, statue, crystal, planter, tree_a, tree_b)}, 'gate': gate_}, 'sm')
+if __name__ == '__main__': main({**{f.__name__: f for f in (sanctum, fountain, barracks, church, den, market, tavern, blacksmith, home_a, home_b, statue, crystal, planter, tree_a, tree_b)}, 'gate': gate_}, 'sm')
