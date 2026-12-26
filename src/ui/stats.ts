@@ -4,7 +4,7 @@
 import type { GameEvent, Recent, State } from '../engine/types';
 import { homeSide } from '../engine/sides';
 import { markSaved } from './cloud';
-import { SHARED } from '../engine/tuning';
+import { SHARED, shownHit } from '../engine/tuning';
 import { achievementsOf, newlyEarned, type Achievement, type Progress } from './achievements';
 import { ownMounts, type Profile } from './profile';
 
@@ -155,9 +155,8 @@ export function track(events: GameEvent[], s: State) {
         if (who?.rare) (st.rares ??= {})[who.rare] = (st.rares[who.rare] ?? 0) + 1;
         break;
       }
-      case 'hit': st.damageDealt += e.damage; if (e.crit) st.crits++; st.bigHit = Math.max(st.bigHit ?? 0, Math.round(e.damage)); break;
-      case 'hurt': st.damageTaken += e.damage; break;
-      case 'blocked': st.damageTaken += e.damage; break;
+      case 'hit': { const n = shownHit(e.damage, e.level); st.damageDealt += n; if (e.crit) st.crits++; st.bigHit = Math.max(st.bigHit ?? 0, n); break; } // (as it's read on the screen)
+      case 'hurt': case 'blocked': st.damageTaken += shownHit(e.damage, s.level, 'you'); break;
       case 'parry': st.parries++; break;
       case 'overpower': st.overpowers++; break;
       case 'charge': st.charges++; break;

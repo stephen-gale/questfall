@@ -108,8 +108,8 @@ stats. Everything is saved in the browser (`warrior-character`).
   far as the money goes. Ranks add more than damage, as WoW's (`RANK.extra`): each rank past the first lengthens
   Charge's stun by 0.1 sec and gives 1 more rage, and lengthens Thunder Clap's slow by 1 sec and Concussive Shot's by
   0.5 sec (Concussive Shot gives 1 more Focus too); their twins likewise. Each row says what it teaches: a new ability its line, a new rank its gain over the one before
-  in green ("+11 damage (146 → 157)"), a new ability what it hits for, by each rank's own figure as WoW's tooltips
-  give it (`abilityFigure` in `talents.ts`: fixed by the rank alone, not gear, talents or level; Heroic Strike's,
+  in green ("+11 damage (46 → 57)"), a new ability what it hits for, by each rank's own figure as WoW's tooltips
+  give it (`abilityFigure` in `talents.ts`, as shown at the rank's level: fixed by the rank alone, not gear, talents or level; Heroic Strike's,
   Cleave's and Arcane Shot's the bonus on top of the swing or shot, "+44 damage"); tapping a row opens the ability's whole
   tooltip for that rank, with "vs Rank N" as the bag's gear comparison and a Train button. The ability's tooltip shows its rank and "Rank N waiting at the …" when one is. Characters from
   before ranks have every rank of what they'd trained that their level allows.
@@ -1605,6 +1605,29 @@ rhythmic and intentional", and "hacking through wolves and bears just feels odd"
 - Checked by timing every class with its suggested skills at 10, 24, 40 and 60: one mob 3 to 9 s (5 to 6 in the middle), two 5 to 14 s (about 10), a zone's boss 15 to 44 s (about 28), at about 50 presses
   a minute (70 to 145 before). One mob costs next to no health, two about a tenth.
 
+## The numbers you see (every class)
+Steve 2026-12-26: at level 2 a Rogue hit for 33 and crit for 100; "these numbers should look a lot lower as a level 2 but still do the same relative
+damage". Everything in this file is the engine's own numbers; what's **read** on the screen is them scaled to Classic WoW's at that level (`SHOWN`,
+`tuning.ts`; straight between the rows), so no fight is any longer, shorter or harder:
+
+| Level | Damage you deal, a mob's health | Your health, damage to you, healing |
+|---|---|---|
+| 1 | ×0.137 | ×0.55 |
+| 2 | ×0.153 | |
+| 5 | ×0.19 | |
+| 10 | ×0.28 | ×1.6 |
+| 20 | ×0.4 | ×2.9 |
+| 30 | ×0.45 | ×4.2 |
+| 40 | | ×5.6 |
+| 45 on | ×0.5 | |
+| 50 | | ×6.9 |
+| 60 | | ×8 |
+
+- A mob's go by the mob's own level, so one of level 5 always reads the same whoever fights it; yours by yours.
+- A wolf reads 42 health at level 1, 55 at 2, 102 at 5, about 200 at 10, 550 at 20 and 1,000 at 30, as WoW's; at 60 about 5,200 to WoW's 3,000, as a fight takes more blows here.
+- A weapon's Damage goes by its rating: 3 at level 1, 8 at 10, 17 at 20, 27 at 30, 40 at 40, 54 at 50, 74 at 60. Armour and attributes are as they are.
+- A new number on the screen goes through `shownHit`, `shownHealth` or `shownWeapon`. The damage achievements count what's shown.
+
 ## Presses (every class)
 Steve 2026-12-23 (`PRESS`): no press is lost.
 - A move pressed during another goes off as soon as that one can be cut short (kept 0.6 s; the last pressed wins), unless the fight it was for is over. Auto attacks
@@ -2976,6 +2999,8 @@ Timed standing still in everything he does, each class with green gear: 5 to 20 
 none lost.
 
 ## Reputations
+**Out of the game for now** (Steve, 2026-12-26): nothing is earned or shown, and their achievements and titles are out with them. Points already earned are kept. `REPUTATION.on` brings it all back as below.
+
 WoW's factions, and how well each thinks of you (Character, Reputation). The factions, their crests and their places: `docs/reputations.md`;
 the code: `src/engine/reputation.ts`, `REPUTATION` in `tuning.ts`.
 
@@ -3488,13 +3513,13 @@ In each category those earned come first, then the rest, both in the same set or
 | Rare Elites | Defeat 1, 10, 50, 100 and 250 different ones; every one of each zone that has two or more, of each region, and of all |
 | Dungeons and Raids | Complete 10, 20 and each ten to 80 different places at the Meeting Stone (Tier 0.5's count apart), and every one (100); complete 1, 10, 50, 200 and 500; without falling, every dungeon of each of the three regions and every raid (50 each), and all of them (100) |
 | Slayer | Defeat 100, 1,000, 5,000, 10,000, 50,000 and 100,000 enemies; 100 of each family, and of all of them; 1,000 of each of the twelve big families; one of every kind of foe |
-| Combat | Deal 100,000, a million, a hundred million, a billion and ten billion damage; 100, 1,000, 10,000, 40,000 and 150,000 in one hit; defeat 5, 10 and 15 within two seconds, and 250, 1,000 and 5,000 in a row without falling; 100, 1,000 and 25,000 critical hits; dodge 100 and 1,000 blows; interrupt 10 and 100 spells; fill the fury ring 10 and 250 times; clear 10, 100, 500 and 2,500 camps |
+| Combat | Deal 100,000, a million, a hundred million, a billion and ten billion damage; 100, 1,000, 5,000, 20,000 and 75,000 in one hit; defeat 5, 10 and 15 within two seconds, and 250, 1,000 and 5,000 in a row without falling; 100, 1,000 and 25,000 critical hits; dodge 100 and 1,000 blows; interrupt 10 and 100 spells; fill the fury ring 10 and 250 times; clear 10, 100, 500 and 2,500 camps |
 | Loot | Pick up 10, 100, 500 and 2,500 items, 1, 10, 50 and 250 blues, 1, 10 and 100 epics; open 1, 25 and 100 chests; earn 1, 25 and 250 gold from quests and bodies; buy each bag; wear blue or better, epic, or one class set in all six armour slots |
 | Collections | Find each of your class's 13 sets, and all; own 1, 10 and 25 mounts, one of each kind sold, and all sold; find 1, 5, 15, 30 and all 45 companions; 1, 5 and all 23 rare mounts; the five Qiraji Battle Tanks |
 
 ## Titles
 Some achievements bring a **title** to wear with the name (Steve, 2026-12-24: "Add titles"). Pick one in Character → Collections → **Titles** (or tap the name on the Character screen, once one's earned); tap the one worn to take it off. It shows on the Character screen and on the character select's dais, never over the player's head (Steve, 2026-12-18). Defined in `src/ui/titles.ts`.
-A title does nothing but look good. Each is worn by the character who earned it. Achievements earned before titles came in have theirs already. Every faction brings one too, once Exalted with it (Steve, 2026-12-25: "And reputations"), read from the standing itself, as a faction only one side knows has no achievement. WoW's own title wherever it has one for much the same feat (its class orders', its raids', the Explorer, the Seeker, Loremaster, Jenkins), under our spelling of any name; the rest are ours.
+A title does nothing but look good. Each is worn by the character who earned it. Achievements earned before titles came in have theirs already. While reputations are in the game (they're out for now), every faction brings one too, once Exalted with it (Steve, 2026-12-25: "And reputations"), read from the standing itself, as a faction only one side knows has no achievement. WoW's own title wherever it has one for much the same feat (its class orders', its raids', the Explorer, the Seeker, Loremaster, Jenkins), under our spelling of any name; the rest are ours.
 
 | Title | Earned by |
 |---|---|
@@ -3545,7 +3570,7 @@ A title does nothing but look good. Each is worn by the character who earned it.
 | *name* the Argent Defender | Defeat 1,000 undead |
 | Salty *name* | Defeat 1,000 naga, gorlocs and creatures of the sea |
 | *name* Jenkins | Defeat 15 enemies within two seconds |
-| *name* the Mighty | Deal 150,000 damage in one hit |
+| *name* the Mighty | Deal 75,000 damage in one hit |
 | *name* the Invincible | Defeat 5,000 enemies in a row without falling |
 | *name* the Untouchable | Dodge 1,000 blows |
 | Spellbreaker *name* | Interrupt 100 spells |

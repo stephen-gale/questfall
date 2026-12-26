@@ -14,7 +14,7 @@ import { MAX_LEVEL, TALENT_LEVEL, abilityFigure, withRank, rankGain, con, type C
 import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
-import { allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, raresUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
+import { mightOf, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, raresUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, sceneKind, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { CITIES, CITY_LABEL, cityName, cityOf, cityless, homeSide, seedFor, sideOf, type City } from './engine/sides';
@@ -27,7 +27,7 @@ import { contactOf, giverOf, inWordsOf, questStory, riserOf, slayLine, wardenOf,
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { GUARDIANS, guardianIn } from './engine/guardians';
-import { SHARED, PROFESSIONS, REPUTATION, RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { shownHealth, shownWeapon, SHARED, PROFESSIONS, REPUTATION, RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { TREE_BACK, talentIcon } from './ui/talentIcons';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions';
 import { companionIcon } from './ui/companion';
@@ -1601,7 +1601,7 @@ async function start() {
       <div class="pdstats">
         <div class="pdbox"><h3>Attributes</h3>${CLASS_STATS[profile.cls].map(k => { const v = Math.round(baseStat(k, s.level, profile.cls)) + tot[k]; return `<div><span>${STAT_NAMES[k]}</span><b${tot[k] ? ' class="up"' : ''}>${v}</b></div>`; }).join('')}
           <div><span>Armour</span><b>${Math.round(m.armour)}</b></div></div>
-        <div class="pdbox"><h3>${isCaster(profile.cls) ? 'Spell' : isRanged(profile.cls) ? 'Ranged' : 'Melee'}</h3><div><span>Health</span><b>${m.maxHp}</b></div><div><span>Damage</span><b>+${Math.round((m.out - 1) * 100)}%</b></div>
+        <div class="pdbox"><h3>${isCaster(profile.cls) ? 'Spell' : isRanged(profile.cls) ? 'Ranged' : 'Melee'}</h3><div><span>Health</span><b>${shownHealth(m.maxHp, m.maxHp, s.level, 'you')[1]}</b></div><div><span>Damage</span><b>+${Math.round((m.out - 1) * 100)}%</b></div>
           <div><span>Crit</span><b>${Math.round(m.crit * 100)}%</b></div><div><span>Dodge</span><b>${(m.dodge * 100).toFixed(1)}%</b></div>${m.parry ? `<div><span>Parry</span><b>${(m.parry * 100).toFixed(1)}%</b></div>` : ''}${m.blockChance ? `<div><span>Block</span><b>${(m.blockChance * 100).toFixed(0)}%</b></div>` : ''}
           <div><span>Damage taken</span><b>${armourCut < 0 ? '+' : '−'}${Math.abs(armourCut)}%</b></div></div>
       </div>
@@ -1927,7 +1927,7 @@ async function start() {
   /** How a bag item changes your stats against one worn item (or none). */
   const diffLines = (it: Item, cur: Item | null | undefined) => {
     const lines: string[] = [];
-    const base = (it.armour ?? 0) - (cur?.armour ?? 0), dmg = (it.damage ?? 0) - (cur?.damage ?? 0);
+    const base = (it.armour ?? 0) - (cur?.armour ?? 0), dmg = shownWeapon(it.damage ?? 0) - shownWeapon(cur?.damage ?? 0);
     if ((it.armour !== undefined || cur?.armour !== undefined) && base) lines.push(`<span class="${base > 0 ? 'plus' : 'minus'}">${base > 0 ? '+' : '−'}${Math.abs(base)} Armour</span>`);
     if ((it.damage !== undefined || cur?.damage !== undefined) && dmg) lines.push(`<span class="${dmg > 0 ? 'plus' : 'minus'}">${dmg > 0 ? '+' : '−'}${Math.abs(dmg)} Damage</span>`);
     for (const k of Object.keys(STAT_NAMES) as Stat[]) {
@@ -2697,7 +2697,7 @@ async function start() {
     write(tgtLvl, c === 'skull' ? '??' : String(e.level)); tgtLvl.className = `con ${c}`;
     tgtName.className = `${PASSIVE.includes(e.type) ? 'neutral' : e.rival ? 'rival' : `con ${c}`}${foeName(e).length > 13 ? ' long' : ''}`; // (its name in its level's colour, as the level: white in range, green below, red above; yellow for those that leave you be, as WoW's; a rival's always red)
     tgtFill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`;
-    write(tgtHp, `${Math.max(0, Math.ceil(e.hp))} / ${e.maxHp}`);
+    write(tgtHp, shownHealth(e.hp, e.maxHp, mightOf(e)).join(' / '));
     // Its debuffs under its health, as over its bar (Rend, Sunder Armor; the Archer's Serpent Sting, Hunter's Mark).
     const db = view.debuffsOf(e.id), dk = `${db.join()}|${mods(state).weapon}`;
     if (dk !== tgtDebuffs) { tgtDebuffs = dk; $('tdebuffs').innerHTML = db.map(debuffIcon).join(''); }
@@ -3107,7 +3107,7 @@ async function start() {
     setAmbience(scape, state.place === 'town', home ? { fire: Infinity, church: Infinity } : nearSounds(), home ? false : paused || state.phase !== 'fight', home); // (on the home screens, only a fire crackling softly)
     // HUD.
     const p = state.player, hp = Math.max(0, p.hp);
-    hpFill.style.width = `${hp / p.maxHp * 100}%`; write(hpText, `${Math.ceil(hp)} / ${p.maxHp}`);
+    hpFill.style.width = `${hp / p.maxHp * 100}%`; write(hpText, shownHealth(hp, p.maxHp, state.level, 'you').join(' / '));
     hpFill.parentElement!.classList.toggle('low', hp < p.maxHp * 0.3);
     // The Hunter's pet: its family's icon and its health under hers (greyed while it's fallen).
     const pet = state.pet, pf = $('petframe');

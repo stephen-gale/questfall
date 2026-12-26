@@ -12,7 +12,7 @@ import { bothHands } from './ik';
 import { Portal } from './portal';
 import { heightAt, prepareTerrain, setTerrain, withTerrain } from './terrain';
 import { askedBy, flightBearing, flightSeed, hearthSpot, homeOf, inbound, questDef, zoneRect } from '../engine/sim';
-import { ARPG, CHANNELS, FLIGHT, TWIN, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
+import { shownHit, ARPG, CHANNELS, FLIGHT, TWIN, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import { rareNamed } from '../engine/rares';
 import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesFor, type GuardianId, type GuardianMove, type MoveLook } from '../engine/guardians';
@@ -2283,7 +2283,7 @@ export class View {
             // Her pet's bite: smaller, softer than her own hits (no shake or buzz), its number in a pet's colour.
             const w = at(e.pos.x, e.pos.z, 1);
             this.fx.sparksAt(w, new THREE.Vector3(0, 0.4, 0), 5, 0xffd8a0);
-            this.fx.text(w, String(e.damage), e.crit ? 'pet crit' : 'pet', v?.bar);
+            this.fx.text(w, String(shownHit(e.damage, e.level)), e.crit ? 'pet crit' : 'pet', v?.bar);
             sfx.hit(false, 0.4);
             break;
           }
@@ -2293,7 +2293,7 @@ export class View {
           // WoW's numbers over the target: white for a plain auto attack (swing or shot), yellow for an ability or spell,
           // smaller for a bleed's tick; a crit the same colour, much bigger, slammed in then held before it rises.
           const auto = (e.kind === 'strike' && !isCaster(this.cls)) || e.kind === 'thorns';
-          this.fx.text(where, String(e.damage), e.fury ? `dmg fury${e.hitstop ? ' big' : ''}` : `dmg${auto ? '' : ' yel'}${e.kind === 'bleed' ? ' dot' : ''}${e.crit ? ' crit' : ''}`, v?.bar);
+          this.fx.text(where, String(shownHit(e.damage, e.level)), e.fury ? `dmg fury${e.hitstop ? ' big' : ''}` : `dmg${auto ? '' : ' yel'}${e.kind === 'bleed' ? ' dot' : ''}${e.crit ? ' crit' : ''}`, v?.bar);
           if (e.kind === 'charge') { this.looks.land(ownMove(this.cls, 'charge'), this.spot(e.pos)); if (this.cls !== 'paladin') { this.fx.smoke.puff(p.pos.x, p.pos.z, 0.8, 5, this.fx.rubble.dust(), { size: 0.85, out: 1.4, alpha: 0.45 }); this.fx.rubble.chips(p.pos.x, p.pos.z, 0.7, 6); if (this.cls === 'knight') sfx.chargeHit(); else sfx.cue(this.cls === 'druid' ? 's_bleed' : 's_stun'); } } // (Hammer of Justice: its landing is the hammer's own sound)
           else if (e.kind !== 'strike' || !isCaster(this.cls)) sfx.hit(e.heavy, e.kind === 'strike' && this.cls === 'archer' ? 0.6 : 1); // (a spell's landing is its own sound; an arrow's bites softer)
           this.fx.kick(e.kind === 'overpower' ? 0.75 : e.heavy ? 0.4 : 0.18);
@@ -2304,7 +2304,7 @@ export class View {
         case 'petBite': sfx.cue('s_bite', 0.45); if (this.pet) this.pet.biteT = 0; break;
         case 'petHurt': if (this.pet) this.pet.flashT = 0.08; break;
         case 'petDown': this.fx.text(at(s.pet?.pos.x ?? p.pos.x, s.pet?.pos.z ?? p.pos.z, 1.4), 'Your pet has fallen', ''); if (s.pet) sfx.voice(PET_FAMILIES[s.pet.family].model, 'd'); break;
-        case 'globeTaken': { const w = new THREE.Vector3(e.pos.x, 0.5, e.pos.z); this.fx.ring(w.clone().setY(w.y - 0.4), 1.2, 0xff4050, 0.4, 0.25); this.fx.sparksAt(w, new THREE.Vector3(0, 1, 0), 12, 0xff8090); sfx.globe(); buzz(15); this.fx.text(new THREE.Vector3(this.player.root.position.x, 0, this.player.root.position.z), `+${e.heal}`, 'heal'); break; }
+        case 'globeTaken': { const w = new THREE.Vector3(e.pos.x, 0.5, e.pos.z); this.fx.ring(w.clone().setY(w.y - 0.4), 1.2, 0xff4050, 0.4, 0.25); this.fx.sparksAt(w, new THREE.Vector3(0, 1, 0), 12, 0xff8090); sfx.globe(); buzz(15); this.fx.text(new THREE.Vector3(this.player.root.position.x, 0, this.player.root.position.z), `+${shownHit(e.heal, s.level, 'you')}`, 'heal'); break; }
         case 'kill': { sfx.kill(); const k = s.enemies.find(x => x.id === e.id); if (k) sfx.voice(voiceOf(k), 'd'); break; }
         case 'grip': this.fx.smoke.puff(e.from.x, e.from.z, 0.5, 5, this.fx.rubble.dust(), { size: 0.7, alpha: 0.5 }); break;
         case 'charge': if (this.cls === 'knight') sfx.charge(); else sfx.cue(MOVE_SOUNDS[ownMove(this.cls, 'charge')] ?? 's_leap'); this.fx.smoke.puff(p.pos.x, p.pos.z, 0.5, 4, this.fx.rubble.dust(), { size: 0.8, alpha: 0.42 }); this.fx.ring(at(p.pos.x, p.pos.z), 0.9, 0xffffff, 0.25, 0.1, 0.5); break;
@@ -2509,7 +2509,7 @@ export class View {
           if (k && Math.random() < 0.35) sfx.voice(voiceOf(k), 'x'); // (a grunt on some blows, not all)
           break;
         }
-        case 'hurt': sfx.hurt(); buzz(e.crush ? [30, 20, 60] : 40); this.playerFlash = e.crush ? 0.25 : 0.15; this.fx.kick(e.crush ? 0.6 : 0.35); this.fx.text(at(p.pos.x, p.pos.z), e.crush ? `-${e.damage} (Crushing)` : `-${e.damage}`, 'hurt');
+        case 'hurt': sfx.hurt(); buzz(e.crush ? [30, 20, 60] : 40); this.playerFlash = e.crush ? 0.25 : 0.15; this.fx.kick(e.crush ? 0.6 : 0.35); this.fx.text(at(p.pos.x, p.pos.z), `-${shownHit(e.damage, s.level, 'you')}${e.crush ? ' (Crushing)' : ''}`, 'hurt');
           if (p.action.kind === 'none') once(this.player, hurtClip(this.player, 'Hit_A', this.hits++), 0.05, 1.5);
           break;
         case 'blocked': sfx.blocked(); buzz(12); this.fx.kick(0.15); this.fx.sparksAt(at(p.pos.x, p.pos.z, 1.1), new THREE.Vector3(0, 0, -1), 5, 0xc8d8ff);

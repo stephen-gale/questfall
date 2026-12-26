@@ -20,6 +20,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   animation, sound, haptics and screen effects. New mechanics = new event types plus how the UI shows them.
 - All randomness goes through the seeded generator in `src/engine/rng.ts`, kept in the state.
 - Textures: the models' flat colours get hand-painted detail in the shader (`src/ui/paint.ts`: scenery by what it's made of, figures and gear by their shape at rest; ground tiles in `src/ui/ground.ts`). Steve wants the flat KayKit look kept: no textured packs (Medieval Village, Stylized Nature, Modular Men were rolled back as clashing).
+- **Numbers on the screen are WoW's, the engine's aren't** (Steve 2026-12-26; `SHOWN` in `tuning.ts`): show any damage, healing or health through `shownHit` / `shownHealth` / `shownWeapon`, never raw; balance in the engine's own.
 - Every number that shapes the feel lives in `src/engine/tuning.ts`. Attack animations are scrubbed to the combat
   timings (`clipFrom` / `clipImpact` / `clipTo`), so changing a wind-up never desyncs the animation.
 - **How bodies move** (Steve 2026-12-24's review): a model's GLB holds a few clips; every other move a KayKit-rig figure makes comes from `public/models/moves.glb`
@@ -107,7 +108,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   (`scripts/blender/iconic.py`, `iconic2.py`: built by `tiers.py` and `build-tiers.mjs` as `<material>_<id>`, on every race; a helm's row in `OWN_COVERS`, `tierSets.ts`). Pictures: `node scripts/item-icons.mjs bosses`. The list: `docs/boss-armour.md`.
 - **Lore Library** (Steve 2026-12-24): `src/ui/lore/` has the story of every zone, dungeon, raid and boss (pause menu, and Lore at the Meeting Stone). A new one needs its words there, names written `{id}`, and a boss his picture (`scripts/companion_icons.py bosses <id>`).
 - **Titles** (Steve 2026-12-24): `src/ui/titles.ts`, a line each, by its achievement's id; a new class needs its class order's (WoW's: Deathlord for a Death Knight). Table: `docs/mechanics.md`, Titles.
-- **Reputations** (`docs/reputations.md`; they bring achievements and, Exalted, a title, no other rewards: Steve 2026-12-24 and 25): a new zone, dungeon or raid needs its faction in `REPS` (`src/engine/reputation.ts`), and a new faction its crest (`scripts/crests.py`).
+- **Reputations** (out of the game for now, Steve 2026-12-26: `REPUTATION.on`, `tuning.ts`; `docs/reputations.md`; they bring achievements and, Exalted, a title, no other rewards: Steve 2026-12-24 and 25): a new zone, dungeon or raid needs its faction in `REPS` (`src/engine/reputation.ts`), and a new faction its crest (`scripts/crests.py`).
 - **Rare elites** (`docs/rares.md`): WoW's own only, each in its own zone, in its picture's colours, under its WoW name. One line each in `scripts/rares/rares.txt`;
   `scripts/rares/coats.py` makes `src/engine/rareList.ts` and the coats (`public/models/r-*.webp`) from it. Moves by kind: `src/engine/rares.ts`.
 - **Zone rules** (Steve 2026-12-19): every rule a wild zone's layout, roads, mobs and quests must keep, and each zone's WoW counterpart, settlement and set pieces: `docs/zone-rules.md`. Read it before any zone change and check the change in game, not only on the map (roads stop only at landmarks, never abruptly).
