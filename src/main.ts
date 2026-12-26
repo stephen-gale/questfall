@@ -10,11 +10,11 @@ import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
-import { MAX_LEVEL, TALENT_LEVEL, campLevel, abilityFigure, withRank, rankGain, con, type QuestDef, CLASS_TALENTS, TREE_NAMES, allFx, canLearn, defence, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
+import { MAX_LEVEL, TALENT_LEVEL, campLevel, abilityFigure, withRank, rankGain, con, type QuestDef, CLASS_TALENTS, TREE_NAMES, allFx, canLearn, defence, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, spentIn, mainTree, talentLock, tierOpen, xpToNext } from './engine/talents';
 import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
-import { campsOf, capitals, questMats, wayToBoard, wayToTrainer, raresUp, baseOf, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
+import { campsOf, capitals, questMats, wayToBoard, wayToTrainer, raresUp, baseOf, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, sceneKind, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { CITIES, CITY_LABEL, cityName, cityOf, cityless, homeSide, seedFor, sideOf, type City } from './engine/sides';
@@ -28,7 +28,7 @@ import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { GUARDIANS, guardianIn } from './engine/guardians';
 import { PROFESSIONS, REPUTATION, RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
-import { talentIcon } from './ui/talentIcons';
+import { TREE_BACK, talentIcon } from './ui/talentIcons';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions';
 import { companionIcon } from './ui/companion';
 import { KIND_ORDER, FOR_SALE, classMount, isClassMount, ridingLevel, ridingPrice, MOUNT_IDS, RARE_MOUNT, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
@@ -1913,9 +1913,9 @@ async function start() {
     box.querySelector('.tdust')!.addEventListener('click', () => { discard(profile, id); takeIn(stores, dust); sfx.learn(); redo(); });
   };
 
-  // Talents: a point per level past the first. Tap a talent to see it, then Learn; tiers open as points go in above.
-  const TREE = CLASS_TALENTS[CLS]; // (this character's tree)
-  let picked = TREE[0].id;
+  // Talents: a point a level from TALENT_LEVEL, spent in any of the class's three trees, a tab each. Tap a talent to see it, then Learn.
+  const TREE = CLASS_TALENTS[CLS]; // (this character's)
+  let treeOn: number | null = null, picked: string | null = null;
   /** Talents are learnt (and reset) in the city, at the barracks (the Knight) or the archery range (the Archer): they take
    *  effect straight away. Nowhere else shows them. */
   let inRun = false;
@@ -1931,27 +1931,23 @@ async function start() {
     inRun = from !== 'home';
     const spend = from === 'trainer';
     statsBtn.classList.add('hidden');
-    const t = profile.talents, free = pointsAt(profile.level) - spent(t), d = TREE.find(x => x.id === picked) ?? TREE[0];
-    const tiers = [...new Set(TREE.map(x => x.tier))].sort((a, b) => a - b);
-    if (!TREE.some(x => x.id === picked)) picked = TREE[0].id;
+    const t = profile.talents, free = pointsAt(profile.level) - spent(t), on = treeOn ??= mainTree(t, CLS) ?? 0, mine = TREE.filter(x => x.tree === on);
+    const d = mine.find(x => x.id === picked) ?? mine[0], r = t[d.id] ?? 0, lock = talentLock(t, d.id, CLS), can = spend && canLearn(t, profile.level, d.id, CLS);
+    picked = d.id;
     show(`<button id="talclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Talents</h1>
       <small class="hint">${profile.level < TALENT_LEVEL ? `First point at level ${TALENT_LEVEL}` : `${free} point${free === 1 ? '' : 's'} to spend${spend || !free ? '' : ` at the ${hall(profile.cls).name} in your city`}`}</small>
-      <div class="tier heads">${TREE_NAMES[CLS].map(n => `<span>${n}</span>`).join('')}</div>
-      <div class="tree">${tiers.map(tier => {
-        // A row of three. A new ability (one rank) is framed in gold. What can't be had yet is greyed out.
-        return `<div class="tier${tierOpen(t, tier, profile.cls) ? '' : ' locked'}">${[0, 1, 2].map(col => {
-        const x = TREE.find(y => y.tier === tier && y.col === col);
-        if (!x) return '<span></span>';
-        const r = t[x.id] ?? 0;
-        return `<button class="tal${r ? ' has' : ''}${r === x.max ? ' max' : ''}${x.id === picked ? ' sel' : ''}${spend && canLearn(t, profile.level, x.id, profile.cls) ? ' can' : ''}${x.level ? ' ability' : ''}" data-tal="${x.id}" aria-label="${x.name}">${talentIcon(CLS, x.id, 46)}<i>${r}/${x.max}</i></button>`;
-      }).join('')}</div>`; }).join('')}</div>
-      <div class="talinfo${refresh ? ' swap' : ''}"><b>${d.name}</b><span>${d.text}${d.max > 1 ? ' per rank' : ''}</span><small>Rank ${t[d.id] ?? 0} / ${d.max}</small></div>
-      ${spend ? `<button id="learn" ${canLearn(t, profile.level, picked, profile.cls) ? '' : 'disabled'}>Learn</button>
-      <div class="row"><button id="reset" class="alt half" ${spent(t) ? '' : 'disabled'}>Reset</button><button id="back" class="half">Back</button></div>` : '<button id="back">Back</button>'}`, true, refresh);
+      <div class="tabs treetabs">${TREE_NAMES[CLS].map((n, k) => `<button class="${k === on ? 'on' : 'alt'}" data-tree="${k}">${n}<small>${spentIn(t, k, CLS)}</small></button>`).join('')}</div>
+      <div class="tree" style="background-image: linear-gradient(#0b0a0c99, #0b0a0cbb), url(${asset(`vistas/${TREE_BACK[CLS][on]}.webp`)})">${[...new Set(mine.map(x => x.tier))].map(tier => `<div class="tier${tierOpen(t, on, tier, CLS) ? '' : ' locked'}">${mine.filter(x => x.tier === tier).map(x => {
+        const n = t[x.id] ?? 0;
+        return `<button class="tal${n ? ' has' : ''}${n === x.max ? ' max' : ''}${x === d ? ' sel' : ''}${spend && canLearn(t, profile.level, x.id, CLS) ? ' can' : ''}" data-tal="${x.id}" aria-label="${x.name}">${talentIcon(CLS, x.id, 42)}<i>${n}/${x.max}</i></button>`;
+      }).join('')}</div>`).join('')}</div>
+      <div class="talinfo${refresh ? ' swap' : ''}"><div><b>${d.name}</b><span>${d.text(Math.max(1, r))}</span>${r && r < d.max ? `<small>Next rank: ${d.text(r + 1)}</small>` : lock ? `<small class="lock">${lock}</small>` : ''}</div>${spend ? `<button id="learn" ${can ? '' : 'disabled'}>Learn</button>` : ''}</div>
+      ${spend ? `<div class="row"><button id="reset" class="alt half" ${spent(t) ? '' : 'disabled'}>Reset</button><button id="back" class="half">Back</button></div>` : '<button id="back">Back</button>'}`, true, refresh);
+    overlay.querySelectorAll<HTMLElement>('[data-tree]').forEach(b => b.addEventListener('click', () => { treeOn = Number(b.dataset.tree); picked = null; talentScreen(from, true); }));
     overlay.querySelectorAll<HTMLElement>('[data-tal]').forEach(b => b.addEventListener('click', () => { picked = b.dataset.tal!; talentScreen(from, true); }));
     $('learn')?.addEventListener('click', () => {
-      if (!canLearn(profile.talents, profile.level, picked, profile.cls)) return;
-      profile.talents[picked] = (profile.talents[picked] ?? 0) + 1; saveProfile(profile); applyTalents(); sfx.learn(); talentScreen(from, true);
+      if (!canLearn(profile.talents, profile.level, d.id, CLS)) return;
+      profile.talents[d.id] = (profile.talents[d.id] ?? 0) + 1; saveProfile(profile); applyTalents(); sfx.learn(); talentScreen(from, true);
     });
     $('reset')?.addEventListener('click', () => { profile.talents = {}; saveProfile(profile); applyTalents(); talentScreen(from, true); });
     $('talclose').addEventListener('click', () => $('back').click());
@@ -3130,7 +3126,7 @@ async function start() {
       if (BIGS.includes(id) && id !== BIG) continue;
       const b = abilityBtn[id], known = m0.knows(id) && (id === BIG || MY_ARC.includes(id) || MY_POPS.includes(id));
       const base = TWIN[id] ?? id; // (a twin class's move: its Warrior's or Hunter's rules)
-      const usable = base === 'overpower' ? p.overpowerT > 0 : base === 'rapidfire' ? p.rapidT > 0 : base === 'execute' || base === 'killshot' ? !!tgt && tgt.hp <= tgt.maxHp * ABILITIES.execute.below : base === 'pummel' || base === 'scatter' ? !!tgt && casting(tgt) : true;
+      const usable = base === 'overpower' ? p.overpowerT > 0 : base === 'rapidfire' ? p.rapidT > 0 : base === 'execute' || base === 'killshot' ? !!tgt && finishable(p, tgt) : base === 'pummel' || base === 'scatter' ? !!tgt && casting(tgt) : true;
       b.classList.toggle('hidden', !known || (MY_POPS.includes(id) && !usable));
       if (!known) continue;
       const sk = skillOf(id);

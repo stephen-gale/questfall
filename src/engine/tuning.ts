@@ -374,6 +374,9 @@ export const OWN_PLACE: readonly AbilityId[] = ['demon'];
 /** Everything a class's trainer teaches: its abilities, then its passives. */
 export const TRAINED = (cls: keyof typeof CLASS_ABILITIES): AbilityId[] => [...CLASS_ABILITIES[cls], ...PASSIVES[cls].filter(id => !OWN_PLACE.includes(id))];
 // (Every pop-up, the interrupts too, is free, so what pops up can always be used: Steve 2026-12-23.)
+/** Talents (talentTrees.ts): the blows a Flurry lasts, the hits an Enrage does, a crit's wound (its ticks, and seconds
+ *  between them), how long an auto attack's stun lasts (s), and what share of your health counts as badly hurt. */
+export const FLURRY = 3, ENRAGE = 8, WOUND = { ticks: 4, every: 1 }, PROC_STUN = 1.5, LOW = 0.35;
 export const ABILITIES = {
   heroic: { name: 'Heroic Strike', level: 2, rank2: 8, rage: 15, bonus: 0.9 }, // + this many swings' damage
   charge: { name: 'Charge', level: 1, rage: -15 }, // gives rage (the resource builder, from level 1)

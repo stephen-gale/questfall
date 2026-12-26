@@ -849,15 +849,12 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
 .cell .stack { position: absolute; right: 4px; bottom: 2px; font-size: 14px; line-height: 1; color: #fff; text-shadow: 0 0 2px #000, 1px 1px 1px #000, -1px -1px 1px #000; }
 .cell i.up { color: #3ee03a; } .cell i.down { color: #e04a3a; }
 
-/* Talents: a tree of icons, four across (the fourth is rage), tiers opening downwards. */
-.tree { display: grid; gap: 2px; }
-/* Rows of three: offence, defence, movement. A strong row (take one of the three) sits in a gold frame. */
-.tier { position: relative; display: grid; grid-template-columns: repeat(3, 48px); gap: 46px; justify-content: center; padding: 2px 0; }
-.tier.strong { border: 1px solid #c9a86288; border-radius: 6px; background: #c9a86212; padding: 2px 10px; margin: 0 -11px; }
-.tier.locked { opacity: .35; }
-.tier.heads { padding: 0; margin-bottom: 2px; }
-.tier.heads span { font: 700 12px var(--title); color: var(--gold); white-space: nowrap; display: flex; justify-content: center; }
-#overlay button.tal.out { opacity: .35; } /* (another of this strong row's taken) */
+/* Talents: one of the class's three trees at a time over a picture of a place in its mood, rows opening downwards. */
+.tabs.treetabs { grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(360px, 94vw); }
+#overlay .tabs.treetabs button { padding: 0 2px; font-size: 12px; letter-spacing: 0; white-space: nowrap; }
+.tree { display: grid; gap: 1px; width: min(360px, 94vw); box-sizing: border-box; padding: 7px 0 9px; background: #14110f center / cover; border: 1px solid var(--edge); border-radius: 4px; }
+.tier { position: relative; display: flex; gap: 34px; justify-content: center; padding: 2px 0; }
+#overlay .tier.locked button.tal { filter: grayscale(1) brightness(.6); }
 #overlay button.tal { min-width: 0; min-height: 0; width: 48px; height: 48px; padding: 3px; position: relative; background: #121014; border: 1px solid var(--edge);
   box-shadow: none; border-radius: 4px; filter: grayscale(.85) brightness(.8); }
 #overlay button.tal.has, #overlay button.tal.can { filter: none; }
@@ -865,12 +862,15 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
 #overlay button.tal.max { border-color: var(--gold); }
 #overlay button.tal.sel { outline: 2px solid var(--text); outline-offset: 2px; }
 #overlay button.tal .picon { width: 40px !important; height: 40px !important; }
-#overlay button.tal i { position: absolute; right: -6px; bottom: -6px; font: 700 11px var(--body); font-style: normal; letter-spacing: 0; background: #0b0a0c;
+#overlay button.tal i { position: absolute; right: -6px; bottom: -6px; font: 700 12px/1 var(--body); font-style: normal; letter-spacing: 0; background: #0b0a0c;
   border: 1px solid var(--edge); border-radius: 2px; padding: 1px 4px; color: var(--text); }
 #overlay button.tal.max i { color: var(--gold); border-color: var(--gold); }
-.talinfo { display: grid; gap: 3px; width: min(330px, 92vw); min-height: 66px; }
+.talinfo { display: flex; align-items: center; gap: 12px; width: min(360px, 94vw); min-height: 76px; }
+.talinfo > div { flex: 1; display: grid; gap: 3px; text-align: left; font-size: 14px; line-height: 1.3; }
 .talinfo b { font: 700 16px var(--title); color: var(--gold); }
 .talinfo span { color: var(--text); }
+.talinfo small { font-size: 13px; line-height: 1.3; } .talinfo small.lock { color: #e8604c; }
+#overlay .talinfo button { min-width: 0; width: 96px; min-height: 48px; padding: 0; flex: none; }
 /* Talent icons: painted squares with a thin dark frame. */
 .picon { display: block; border-radius: 3px; overflow: hidden; box-shadow: inset 0 0 0 1px #ffffff22; }
 .picon img { display: block; width: 100%; height: 100%; }
@@ -962,7 +962,6 @@ body:has(#overlay.on) :is(#pause, #gmute) { visibility: hidden; }
 
 /* The rage ability choice above the talent tree: two buttons, the chosen one lit red like the rage bar. */
 .rages { display: flex; gap: 10px; width: 100%; max-width: 300px; margin: -6px auto 0; }
-#overlay button.tal.ability { border-color: #c9a862; box-shadow: inset 0 0 0 1px #c9a86266; } /* a new ability (one rank) */
 #overlay button.rage { flex: 1; min-width: 0; min-height: 44px; padding: 4px 10px; display: flex; align-items: center; gap: 8px;
   background: #121014; border: 1px solid var(--edge); color: #8a8088; font: 600 15px var(--body); letter-spacing: 0; text-transform: none; filter: grayscale(0.6); }
 #overlay button.rage .gi { width: 30px; height: 30px; flex: none; fill: currentColor; }

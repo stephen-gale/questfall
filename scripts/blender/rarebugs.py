@@ -22,17 +22,17 @@ OUT, FORM = os.path.abspath(args[1]), args[2]
 assert FORM in ('tarantula', 'shalespider', 'bonespider', 'silithidcolossus')
 TAR, SHA, BON, COL = (FORM == f for f in ('tarantula', 'shalespider', 'bonespider', 'silithidcolossus'))
 R = random.Random(5)
-rig = K.adopt(args[0], OUT, 'Bug_Rig', 'SpiderArmature'); K.POS = .16; B = K.blob
+rig = K.reopen(args[0], OUT, 'Bug_Rig', 'Bug_Rig') if args[0].endswith('.blend') else K.adopt(args[0], OUT, 'Bug_Rig', 'SpiderArmature'); K.POS = .16; B = K.blob
 HAIR, CLAW, LEG, FANG, HEAD, HUMP, GEM, KNOB, SPIKE = 3, 4, 6, 7, 8, 9, 10, 11, 12
 at = lambda n: K.seg(n)[0]
 LEGS = [([f'{n}{i}.{s}' for i in ('', '2', '3')], at(f'{n}.{s}'), at(f'{n}2.{s}'), at(f'{n}3.{s}'), at({'FrontLeg': 'FrontFoot', 'MidFrontLeg': 'MidFrontFoot', 'MidBackLeg': 'MidBackFoot', 'BackLeg': 'BackFoot'}[n] + ('2' if n == 'FrontLeg' and s == 'R' else '') + f'.{s}'), n, 1 if s == 'L' else -1)
         for n in ('FrontLeg', 'MidFrontLeg', 'MidBackLeg', 'BackLeg') for s in 'LR']
 legs, bits, glow = Part('legs'), Part('bits'), Part('glow'); parts = []
 
-def limb(p, a, b, ra, rb, pid, bone, sides=8, rows=5, swell=.0, g0=0., g1=1., flat=1.):
+def limb(p, a, b, ra, rb, pid, bone, sides=8, rows=5, swell=.0, g0=0., g1=1., flat=1., shape=None):
     d = (b - a).normalized(); u, w = K.frame(d); vs, fs, gs = [], [], []
     for i in range(rows):
-        t = i / (rows - 1); r = (ra + (rb - ra) * t) * (1 + swell * math.sin(math.pi * t))
+        t = i / (rows - 1); r = (ra + (rb - ra) * t) * (1 + swell * math.sin(math.pi * t)) * (shape(t) if shape else 1)
         for k in range(sides): q = math.tau * k / sides; vs.append(a.lerp(b, t) + (u * math.cos(q) + w * math.sin(q) * flat) * r); gs.append(g0 + (g1 - g0) * t)
     for i in range(rows - 1):
         for k in range(sides): fs.append((i * sides + k, i * sides + (k + 1) % sides, (i + 1) * sides + (k + 1) % sides, (i + 1) * sides + k))
@@ -75,11 +75,14 @@ if TAR:
         x, y = R.uniform(-1, 1), R.uniform(-.9, 1); q = V((x, y, 1.3)).normalized(); loc, m = K.hit(bt, V((0, 1.3, 1.35)) + q * 2, -q)
         if loc: K.tongue(bits, loc - m * .04, m * .35 + V((0, 1, .1)), .34, .07, HAIR, 'Abdomen', bend=V((0, .5, -1)), bendk=.5, sides=3, rings=3, flat=.6)
 if BON:
-    mb, o = K.family('body', .05); B(mb, V((0, 1.15, 1.45)), .72, .95, 1.2, .95); B(mb, V((0, 1.75, 1.3)), .4, .9, 1.2, .9); body = K.to_mesh(o, 'abdomen', .04, .16); K.rigid(body, 'Abdomen'); bt = K.surface([body])
+    mb, o = K.family('body', .05); B(mb, V((0, .95, 1.42)), .6, .95, 1.1, .95); B(mb, V((0, 1.45, 1.45)), .66, .95, 1.15, .95); B(mb, V((0, 1.95, 1.3)), .42, .9, 1.2, .9); body = K.to_mesh(o, 'abdomen', .04, .16); K.rigid(body, 'Abdomen'); bt = K.surface([body])
     for a in body.data.attributes['pid'].data: a.value = HUMP
     mb, o = K.family('fore', .04); B(mb, V((0, .22, 1.0)), .36, 1, 1.25, .7); B(mb, V((0, -.2, .98)), .27, 1.05, 1.1, .85); fore = K.to_mesh(o, 'fore', .03, .16); K.rigid(fore, 'Body'); ft = K.surface([fore]); parts += [body, fore]
     for n, a, b, c, d, name, s in LEGS:
-        a = C + (a - C) * .6; limb(legs, a, b, .07, .055, LEG, n[0], swell=-.2); limb(legs, b, c, .06, .05, LEG, n[1], swell=-.25); K.tongue(legs, c, d - c, (d - c).length * 1.0, .058, LEG, n[2], bend=V((0, 0, -1)), bendk=.15, sides=7, rings=7, g0=.3, profile=lambda t: 1.0 - .85 * t ** 1.6)
+        a = C + (a - C) * .6; b = b + V((.0, 0, .34)); c = c.lerp(d, -.12) + V((.06 * s, 0, .1))                       # (knees well above its back)
+        for p, q, r0, r1, bone in ((a, b, .062, .075, n[0]), (b, c, .072, .06, n[1])):                                # long bones, thick at either end, the shaft thin between
+            limb(legs, p, q, r0, r1, LEG, bone, sides=7, rows=8, shape=lambda t: .62 + .75 * abs(2 * t - 1) ** 3)
+        K.tongue(legs, c, d - c, (d - c).length * 1.0, .058, LEG, n[2], bend=V((0, 0, -1)), bendk=.15, sides=7, rings=7, g0=.3, profile=lambda t: 1.0 - .85 * t ** 1.6)
         for p, r, bone, up in ((b, .125, n[1], V((s * .3, 0, 1))), (c, .105, n[2], V((s, -.3, .6)))):
             K.ellipsoid(legs, p, (r, r * 1.05, r), KNOB, bone, seg=9, rings=6, g=.6)
             for q in (up, up + V((.5 * s, .6, -.2)), up + V((.2 * s, -.7, -.1))): K.tongue(legs, p + q.normalized() * r * .6, q, .24, .045, SPIKE, bone, sides=6, rings=4)
@@ -89,8 +92,8 @@ if BON:
             loc, m = K.hit(ft, V((x * s, -2, 1.2 + z)), V((0, 1, -.12)))
             if loc: K.ellipsoid(bits, loc, (r, r, r), EYE, 'Head', seg=8, rings=6, g=1)
     for i in range(9):
-        q = V((.35 * (-1) ** i * (i % 3), .35 + .2 * i, 1)); loc, m = K.hit(bt, V((0, 1.15, 1.45)) + q * 2, -q)
-        if loc: K.tongue(bits, loc - m * .03, m * .7 + V((0, .6, .3)), .3, .055, SPIKE, 'Abdomen', sides=6, rings=4)
+        q = V((.35 * (-1) ** i * (i % 3), .35 + .2 * i, 1)); loc, m = K.hit(bt, V((0, 1.25, 1.45)) + q * 2, -q)
+        if loc: K.tongue(bits, loc - m * .03, m * .7 + V((0, .6, .3)), .42, .075, SPIKE, 'Abdomen', sides=6, rings=4)
 if SHA:
     shard(bits, V((0, .9, 1.25)), V((0, -.45, .95)), .62, BODY, 'Body', peak=.55, flat=.85, seed=3, sides=7)
     shard(bits, V((.1, .75, 1.75)), V((0, .0, .75)), .5, BODY, 'Body', peak=.4, flat=.8, seed=9, sides=6)
@@ -144,8 +147,12 @@ def paint(P):
         blk = mix(rgb(22, 20, 26), rgb(104, 98, 108), ss(.0, .5, P.g) * ss(-.4, .9, P.up)); return P.layer(P.hide(d, m, l) * P.occ, [(LEG, mix(d, m, .5) * P.occ), (HAIR, hair), (HUMP, hump), (KNOB, rgb(34, 28, 32) * P.occ), (CLAW, blk), (FANG, mix(rgb(70, 30, 34), rgb(26, 16, 22), P.g)), (EYE, mix(rgb(20, 14, 18), rgb(210, 200, 210), ss(.7, .95, P.up)))])
     if BON:
         d, m, l = rgb(100, 72, 58), rgb(186, 152, 124), rgb(234, 212, 182); bone = mix(d, m, ss(.0, .5, .5 + .5 * P.up)); bone = mix(bone, l, ss(.3, 1, P.up) * .5 + .3 * n2) * P.occ
-        y, z = P.y - 1.15, P.z - 1.45; hump = P.hide(d, m, l, 3.0); veins = ss(.2, .06, np.abs(np.sin((P.ax * 5 + np.abs(y) * 2 + n1 * 2) * 2.2))); hump = mix(hump, d, veins * .4)
-        for ex, ey, ew, eh in ((.2, -.18, .1, .16), (.0, .12, .05, .1), (.2, .42, .06, .1)): hump = mix(hump, rgb(56, 34, 32) * one, np.exp(-((P.ax - ex) / ew) ** 4 - ((y - ey) / eh) ** 4) * ss(.2, .5, P.up) * .9)
+        hump = P.hide(d, m, l, 3.0); y = P.y - 1.25; top = ss(-.1, .35, P.up); skin = rgb(150, 74, 44)
+        rib = ss(.35, .75, np.sin((y * 1.0 - P.ax * .55) * 17)) * ss(.12, .22, P.ax) * ss(.1, .3, y); hump = mix(hump, skin * P.occ, ss(.35, .62, P.ax + .25 * (y - .3) + (n1 - .5) * .3) * .75 * ss(-.35, -.05, y)); hump = mix(hump, d * .8, rib * .8)        # rust-red hide at its sides, ribs behind
+        blot = lambda x0, y0, w, h, e=2: np.exp(-(np.abs((P.ax - x0) / w) ** e + np.abs((y - y0) / h) ** e))
+        face = np.exp(-((P.ax / .42) ** 4 + ((y + .12) / .5) ** 4)) * top; hump = mix(hump, l * P.occ, face * .75)                      # a skull on its back: brow, sockets, nose and teeth
+        for x0, y0, w, h in ((.17, -.05, .1, .13), (.045, -.27, .035, .07)): hump = mix(hump, rgb(48, 26, 26) * one, np.clip(blot(x0, y0, w, h, 4) * 1.4, 0, 1) * top)
+        hump = mix(hump, d * .7, ss(.55, .9, np.sin(P.ax * 62)) * np.exp(-((y + .47) / .07) ** 2) * ss(.26, .2, P.ax) * .9)
         return P.layer(P.hide(d, m * .85, l) * P.occ, [(LEG, bone * (.75 + .35 * P.g)), (KNOB, bone * 1.05), (SPIKE, mix(m, d * .7, P.g)), (HUMP, hump * P.occ), (FANG, mix(d, rgb(40, 24, 24), P.g)), (EYE, rgb(140, 255, 120) * one)])
     if SHA:
         d, m, l = rgb(42, 56, 78), rgb(96, 120, 142), rgb(180, 200, 206); face = P.nrm[..., 2:3] * .5 + P.nrm[..., 0:1] * .25 - P.nrm[..., 1:2] * .2; col = mix(d, m, ss(-.6, .3, face)); col = mix(col, l, ss(.25, .8, face) * .7)

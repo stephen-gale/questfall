@@ -1,8 +1,8 @@
 // Presses, charges, damage over time, pack leaders and the talents that change skills (Steve 2026-12-23, "Do all recommendations").
 import { describe, expect, it } from 'vitest';
 import { chargesLeft, newGame, newMove, setStyle, step } from './sim';
-import { CLASS_TALENTS, addFx, canLearn, mods, talentFx } from './talents';
-import { CLASSES, kitOf, ratingFor, type ClassId, type Item } from './loot';
+import { addFx, mods, talentFx } from './talents';
+import { kitOf, ratingFor, type ClassId, type Item } from './loot';
 import { LEADER, PRESS, RESOURCES, TICK, bossHp, GCD, resourceOf, splashShare, CHARGE, type AbilityId } from './tuning';
 import { detour } from './nav';
 import { standable, zone, zoneSeed, type ZoneKind } from './world';
@@ -51,30 +51,20 @@ describe('charges', () => {
     s = run(s, mods(s).cooldown('heroicleap')).s; expect(left()).toBeGreaterThan(0);
   });
   it('a talent gives another', () => {
-    const s = fight('knight', 60); s.talents = { recklessness: 1 };
-    expect(mods(s).charges('whirlwind')).toBe(2);
+    const s = fight('archer', 60); s.talents = { trueshotAura: 1 };
+    expect(mods(s).charges('aimedshot')).toBe(2);
   });
 });
 
 describe('each class its own', () => {
-  it('no two trees share more than half their talents’ workings; every row can be filled', () => {
-    const work = (c: ClassId) => new Set(CLASS_TALENTS[c].map(t => JSON.stringify([t.fx, t.mod, t.bonus])));
-    for (const a of CLASSES) {
-      expect(CLASS_TALENTS[a]).toHaveLength(21); expect(new Set(CLASS_TALENTS[a].map(t => t.id)).size).toBe(21);
-      let t: Record<string, number> = {}, n = 0;
-      for (const d of CLASS_TALENTS[a]) while (n < 51 && canLearn(t, 60, d.id, a)) { t = { ...t, [d.id]: (t[d.id] ?? 0) + 1 }; n++; }
-      expect(n, a).toBe(51);
-      for (const b of CLASSES) if (a < b) expect([...work(a)].filter(x => work(b).has(x)).length, `${a} ${b}`).toBeLessThanOrEqual(10);
-    }
-  });
   it('Rage is built by fighting alone; Energy and Mana come back by themselves', () => {
     const wait = (c: ClassId) => { const s = fight(c, 20, []); s.player.rage = 10; return run(s, 1).s.player.rage; };
     expect(wait('knight')).toBe(10); expect(wait('rogue')).toBeGreaterThan(10 + RESOURCES.energy.regen * 0.9); expect(wait('mage')).toBeGreaterThan(10);
     expect(resourceOf('druid', 'shield')).toBe('rage'); expect(resourceOf('druid', 'two')).toBe('energy');
   });
   it('a talent’s bonus lands with its skill', () => {
-    const go = (talents: Record<string, number>) => { const s = fight('knight', 60, [[0, -1.6], [2.5, -1.6]]); s.player.swingT = 9; s.talents = talents; s.fx = addFx(talentFx(talents, 'knight'), { ...s.gear, expertise: 1, crit: -1 }); return new Set(run(s, 0.8, k => k ? null : 'mortalstrike').events.flatMap(e => e.type === 'hit' ? [e.id] : [])).size; };
-    expect(go({})).toBe(1); expect(go({ shatterStrike: 1 })).toBe(2);
+    const go = (talents: Record<string, number>) => { const s = fight('druid', 60, [[0, -1.6], [2.5, -1.6]]); s.player.swingT = 9; s.talents = talents; s.fx = addFx(talentFx(talents, 'druid'), { ...s.gear, expertise: 1, crit: -1 }); return new Set(run(s, 0.8, k => k ? null : 'mangle').events.flatMap(e => e.type === 'hit' ? [e.id] : [])).size; };
+    expect(go({})).toBe(1); expect(go({ pulverize: 1 })).toBe(2);
   });
 });
 

@@ -1,7 +1,7 @@
 // What each class does.
 import { describe, expect, it } from 'vitest';
 import { setStyle, step } from './sim';
-import { addFx, mods, talentFx, validTalents } from './talents';
+import { mods, validTalents } from './talents';
 import { CLASSES, itemFx, kitOf, ratingFor, rollItem, stylesOf, usable, type Item } from './loot';
 import { zoneSeed } from './world';
 import { ABILITIES, CAMP, ENEMIES, STEALTH, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
@@ -113,12 +113,9 @@ describe('the Archer', () => {
     expect(itemFx({ id: 1, kind: 'head', name: 'h', level: 1, suffixes: [], stats: { agi: 10 } }, 'knight').damage ?? 0).toBe(0);
   });
   it('her own talent tree; its talents work on her moves', () => {
-    expect(validTalents({ cruelty: 5, impArcane: 3 }, 28, 'archer')).toEqual({ impArcane: 3 }); // (the Knight's don't carry over)
-    const s = archer(9, ['brute', 0, -8], ['goblin', 1, -9], ['goblin', -1, -9], ['goblin', 0, -10], ['goblin', 2, -8], ['goblin', -2, -8], ['goblin', 1, -11], ['goblin', -1, -11]); s.player.rage = 100;
-    for (const e of s.enemies) { e.hp = 99999; e.state = 'stunned'; e.t = 99; }
-    s.talents = { impMultishot: 1 }; s.fx = addFx(talentFx(s.talents, 'archer'), s.gear);
-    const r = run(s, 1, press('multishot')); // (at once: an arrow each)
-    expect(r.events.filter(e => e.type === 'shot' && e.mine).length - run(s, 1).events.filter(e => e.type === 'shot' && e.mine).length).toBe(ABILITIES.multishot.targets + 1);
+    expect(validTalents({ cruelty: 5, efficiency: 3 }, 28, 'archer')).toEqual({ efficiency: 3 }); // (the Knight's don't carry over)
+    const s = archer(9); s.talents = { barrage: 3 };
+    expect(mods(s).rank('multishot') / mods(archer(9)).rank('multishot')).toBeCloseTo(1.21); expect(mods(s).rank('arcane')).toBeCloseTo(mods(archer(9)).rank('arcane'));
   });
   it('drops: all her own class\'s', () => {
     let seed = 3, own = 0;
