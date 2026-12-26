@@ -23,12 +23,14 @@ export interface Now {
   skill: boolean;
   /** Something in the bag is better than what's worn. */
   gear: boolean;
-  /** This character's first quests are waiting on the board: said at once, to every new character, whatever's been done before. */
+  /** This character's first quests are waiting on the board: said as soon as they've moved, to every new character, whatever's been done before. */
   first: boolean;
   /** Its first quests are taken, and it hasn't looked at the map for them. */
   map: boolean;
   /** It has never handed a quest in: how is said to every new character. */
   fresh: boolean;
+  /** It hasn't run about yet, or nobody on this device has: how to move comes before all else. */
+  unmoved: boolean;
 }
 
 /** The hint due as things stand, if it hasn't been done yet. Only the first thing to do is ever named. */
@@ -37,12 +39,11 @@ export function hintDue(n: Now, done: ReadonlySet<HintId>): HintId | null {
   const gear = n.gear && !done.has('gear'); // (between the rest, never in a fight)
   const next: HintId | null = n.ghost ? 'body'
     : n.fighting ? (n.bigReady ? 'big' : null)
-      : n.first ? 'board' : n.map ? 'map' : n.fresh && turnIn ? turnIn
-      : !done.has('move') ? (n.stick ? null : 'move')
+      : n.unmoved ? (n.stick ? null : 'move') : n.first ? 'board' : n.map ? 'map' : n.fresh && turnIn ? turnIn
         : gear ? 'gear'
         : n.town ? (n.skill ? 'train' : null)
           : turnIn ? turnIn : n.offers && !done.has('board') ? 'board' : n.skill ? 'home' : n.arrow ? 'arrow' : null;
-  return next && (next === turnIn || n.first && next === 'board' || n.map && next === 'map' || !done.has(next)) ? next : null;
+  return next && (next === turnIn || next === 'move' || n.first && next === 'board' || n.map && next === 'map' || !done.has(next)) ? next : null;
 }
 
 export const HINTS_KEY = 'laststand-hints';
