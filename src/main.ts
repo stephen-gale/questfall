@@ -1318,6 +1318,11 @@ async function start() {
     if (profile.recent?.road !== undefined) return;
     profile.recent = { zones: [], quests: [], ...profile.recent, road: roadReached(profile.level, getStats().bestRift) }; saveProfile(profile);
   };
+  /** Auto attack on: the weapon's disc on the portrait, pulsing (as WoW's Attack button). */
+  const showAttack = () => {
+    const w = profile.worn.ranged?.weapon;
+    $('atk').innerHTML = gameIcon(!isRanged(profile.cls) ? 'strike' : profile.cls === 'archer' ? `ranged_${w === 'bow' || w === 'crossbow' || w === 'gun' ? w : shotOf(profile)}` : 'ranged_wand');
+  };
   /** Carry on a saved run: just as it was, paused, with the character's talents and gear as they are now (they may have
    *  changed on another device). */
   const resumeRun = (r: RunSave) => {
@@ -1325,8 +1330,7 @@ async function start() {
     live = true; runLost = r.runLost; runTime = r.runTime;
     state = r.state; seed = state.seed; knownBefore = null; // (what he knows on coming back isn't new)
     if (profile.cls === 'archer') state.shot = shotOf(profile);
-    // Auto attack on: the weapon's disc on the portrait, pulsing (as WoW's Attack button).
-    $('atk').innerHTML = gameIcon(!isRanged(profile.cls) ? 'strike' : profile.cls === 'archer' ? `ranged_${shotOf(profile)}` : 'ranged_wand');
+    showAttack();
     state.bounty = true; // (Last Stand: bounties, whatever the save)
     fixCounts(state); tidyBounties(state); // (an old save's Questfall quests gone: three bounties, one a zone)
     fitCamps(state); // (camps from an older layout started afresh)
@@ -1518,6 +1522,7 @@ async function start() {
     if (!stylesOf(state.kit, state.level).includes(state.style)) state.style = 'shield';
     state.gear = gearFxOf(state.kit, state.style);
     view.dress(shownWorn(profile), state.style);
+    showAttack();
     state.fx = allFx(state);
     const max = mods(state).maxHp;
     state.player.hp = Math.min(max, Math.max(1, state.player.hp + max - state.player.maxHp)); state.player.maxHp = max;

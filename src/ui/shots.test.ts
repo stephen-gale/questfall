@@ -7,20 +7,23 @@ import { parseProfile } from './profile';
 import { RACES_FOR, shotOf } from './races';
 
 const KINDS: ShotWith[] = ['bow', 'crossbow', 'gun'];
+/** What each finds: a gun's only guns, the others bows and crossbows both. */
+const FINDS: Record<ShotWith, ShotWith[]> = { bow: ['bow', 'crossbow'], crossbow: ['bow', 'crossbow'], gun: ['gun'] };
 
 describe("a Hunter's weapon goes by her race", () => {
-  it('as WoW: Dwarves and Tauren guns, Draenei crossbows, everyone else bows', () => {
+  it('starts as WoW: Dwarves and Tauren guns, Draenei crossbows, everyone else bows', () => {
     expect(Object.fromEntries(RACES_FOR.archer.map(race => [race, shotOf({ race })]))).toEqual({
       dwarf: 'gun', nightelf: 'bow', draenei: 'crossbow', orc: 'bow', troll: 'bow', tauren: 'gun', bloodelf: 'bow' });
   });
-  it('only her own kind drops, at every level, and as often as any other', () => {
+  it('guns drop for Dwarves and Tauren, bows and crossbows both for the rest, at every level, and as often', () => {
     for (let level = 1; level <= 60; level += 10) {
       const counts = KINDS.map(shot => {
-        let s = 7 + level, n = 0;
+        let s = 7 + level, n = 0; const seen = new Set<string>();
         for (let i = 0; i < 400; i++) {
           let it; [it, s] = rollItem(s, level, i, i % 3 ? 'green' : 'blue', level, 'archer', undefined, false, undefined, shot);
-          if (it.kind === 'ranged') { n++; expect(it.weapon, `${shot} at ${level}`).toBe(shot); }
+          if (it.kind === 'ranged') { n++; seen.add(it.weapon!); }
         }
+        expect([...seen].sort(), `${shot} at ${level}`).toEqual(FINDS[shot]);
         return n;
       });
       expect(counts[0], `at ${level}`).toBeGreaterThan(10);
@@ -35,12 +38,12 @@ describe("a Hunter's weapon goes by her race", () => {
       for (const i of all) expect(setTier(i), i.name).toBe(t);
     }
   });
-  it("a boss's page and his leavings show only her own kind", () => {
+  it("a boss's page and his leavings show only what she can use", () => {
     const bosses = [...new Set(BOSS_ARMS.flatMap(a => a.from))] as Parameters<typeof armsAt>[0];
     for (const shot of KINDS) {
       const ranged = armsAt(bosses, 'archer', shot).filter(a => a.kind === 'ranged');
       expect(ranged.length).toBeGreaterThan(5);
-      expect(ranged.filter(a => a.weapon !== shot)).toEqual([]);
+      expect([...new Set(ranged.map(a => a.weapon))].sort()).toEqual(FINDS[shot]);
     }
   });
   it('no race hits harder for it', () => {
@@ -57,7 +60,7 @@ describe("a Hunter's weapon goes by her race", () => {
     expect(kept.find(i => i.id === old.id)).toMatchObject({ weapon: 'gun', name: 'Old Blunderbuss' });
     expect(setTier(kept.find(i => i.id === 3))).toBe(2); expect(kept.find(i => i.id === 3)!.weapon).toBe('gun');
     expect(kept.find(i => i.id === 4)).toMatchObject({ weapon: 'bow', name: "Striker's Mark" });
-    expect(toShot(blue, 'bow', () => false)).toBe(blue);
+    expect(toShot(blue, 'bow', () => false)).toBe(blue); expect(toShot(blue, 'crossbow', () => false)).toBe(blue);
   });
 });
 
