@@ -1,6 +1,6 @@
-// Achievements, worth points (Steve 2026-12-24). Most are the character's own (kept in its stats, `laststand-stats`); those for
-// what's rarely found or takes many characters (`shared`: companions, mounts, rare elites, classes levelled) are earned once for
-// every character, kept in the account's (`laststand-account`), so a find is as good on any of them (Steve 2026-12-24). The
+// Achievements, worth points (Steve 2026-12-24), each character's own (Steve 2026-12-26: "New characters shouldn't have any
+// achievements"), kept in its stats (`laststand-stats`). Companions and mounts found are used by every character, but count
+// for one only once it has found one itself (`progress`, stats.ts). The
 // Achievements screen (Character → Achievements) shows them by category; tapping one not yet earned shows how far along it is.
 // Each reads its progress from the lifetime stats (src/ui/stats.ts) or the character, so what was counted before one came in
 // counts towards it. The lists of zones, dungeons, raids, bosses, rare elites and foes are made from the game's own data: a
@@ -15,7 +15,7 @@ import { ZONES, type ZoneKind } from '../engine/world';
 import { ROAD, stepOf, stepTier } from '../engine/rifts';
 import { MAPS, WORLD_AT, hasQuests, isRift, mapOf } from '../engine/maps';
 import { questsFor } from '../engine/maps/pact';
-import { barred } from '../engine/risen';
+import { WAKING, barred } from '../engine/risen';
 import type { Faction } from '../engine/sides';
 import { FAR, type FarZone } from '../engine/maps/continents';
 import { BIOME_LABEL } from '../engine/names';
@@ -37,7 +37,7 @@ export interface Part { name: string; done: boolean }
 export interface Achievement {
   id: string; cat: CategoryId; name: string; line: string; goal: number; have: (p: Progress) => number;
   points?: number; // (10 if not said, as WoW's)
-  shared?: true; // earned once, for every character
+  cls?: ClassId; // only this class's to earn
   parts?: (p: Progress) => Part[]; // each thing it asks for, shown ticked or not
 }
 
@@ -165,24 +165,27 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   // (Without the zone only Death Knights go to.)
   const inOrder = IN_ORDER.filter(z => !barred(z, cls)), regions = REGIONS.map(r => ({ ...r, zones: r.zones.filter(z => !barred(z, cls)) }));
   const a: Achievement[] = [];
-  const add = (cat: CategoryId, id: string, name: string, line: string, goal: number, have: (p: Progress) => number, points?: number, shared?: true) => a.push({ id, cat, name, line, goal, have, ...(points ? { points } : {}), ...(shared ? { shared } : {}) });
+  const add = (cat: CategoryId, id: string, name: string, line: string, goal: number, have: (p: Progress) => number, points?: number) => a.push({ id, cat, name, line, goal, have, ...(points ? { points } : {}) });
   /** One for all of a list of things. */
-  const every = <T>(cat: CategoryId, id: string, name: string, line: string, things: readonly T[], called: (t: T) => string, done: (p: Progress, t: T) => boolean, points?: number, shared?: true) => {
-    add(cat, id, name, line, things.length, p => things.reduce((n, t) => n + (done(p, t) ? 1 : 0), 0), points, shared);
+  const every = <T>(cat: CategoryId, id: string, name: string, line: string, things: readonly T[], called: (t: T) => string, done: (p: Progress, t: T) => boolean, points?: number) => {
+    add(cat, id, name, line, things.length, p => things.reduce((n, t) => n + (done(p, t) ? 1 : 0), 0), points);
     a[a.length - 1].parts = p => things.map(t => ({ name: called(t), done: done(p, t) }));
   };
   /** One for each of several counts: [how many, its name, its points]. */
-  const counts = (cat: CategoryId, id: string, rows: [number, string, number?][], line: (n: number) => string, have: (p: Progress) => number, shared?: true) => { for (const [n, name, points] of rows) add(cat, `${id}${n}`, name, line(n), n, have, points, shared); };
+  const counts = (cat: CategoryId, id: string, rows: [number, string, number?][], line: (n: number) => string, have: (p: Progress) => number) => { for (const [n, name, points] of rows) add(cat, `${id}${n}`, name, line(n), n, have, points); };
   const label = (z: ZoneKind) => BIOME_LABEL[z];
 
-  // Character: levels, riding, and every class (those shared, so another character is never a step back).
-  for (const l of [10, 20, 30, 40, 50, MAX_LEVEL]) add('character', `level${l}`, l === MAX_LEVEL ? 'Champion' : `Level ${l}`, `Reach level ${l}`, l, p => Math.max(p.level, p.stats.bestLevel), l === MAX_LEVEL ? 25 : 10);
-  add('character', 'rides', 'In the Saddle', 'Learn to ride', 1, p => p.rides ? 1 : 0);
+  // Character: levels, riding, and every class.
+  // (A Death Knight wakes past most of them, and riding.)
+  const start = cls === 'dreadknight' ? WAKING.level : 0;
+  for (const l of [10, 20, 30, 40, 50, MAX_LEVEL]) if (l > start) add('character', `level${l}`, l === MAX_LEVEL ? 'Champion' : `Level ${l}`, `Reach level ${l}`, l, p => Math.max(p.level, p.stats.bestLevel), l === MAX_LEVEL ? 25 : 10);
+  if (!start) add('character', 'rides', 'In the Saddle', 'Learn to ride', 1, p => p.rides ? 1 : 0);
   add('character', 'swiftrides', 'Full Gallop', 'Learn to ride a swift mount', 1, p => p.swiftRides ? 1 : 0);
-  const classLevel = (p: Progress, c: string) => p.account?.classes?.[c] ?? 0;
-  every('character', 'classes10', 'Jack of All Trades', 'Reach level 10 as every class', CLASSES, c => CLASS_NAMES[c], (p, c) => classLevel(p, c) >= 10, 25, true);
-  for (const c of CLASSES) add('character', `class-${c}`, `Master ${CLASS_NAMES[c]}`, `Reach level ${MAX_LEVEL} as a ${CLASS_NAMES[c]}`, MAX_LEVEL, p => classLevel(p, c), 25, true);
-  every('character', 'classes60', 'Master of All', `Reach level ${MAX_LEVEL} as every class`, CLASSES, c => CLASS_NAMES[c], (p, c) => classLevel(p, c) >= MAX_LEVEL, 100, true);
+  // (The highest any character has reached as it; but this one's own class must be its own doing, so a new character has none of these.)
+  const classLevel = (p: Progress, c: string) => { if (c !== p.cls) return p.account?.classes?.[c] ?? 0; const l = Math.max(p.level, p.stats.bestLevel); return l > start ? l : 0; };
+  every('character', 'classes10', 'Jack of All Trades', 'Reach level 10 as every class', CLASSES, c => CLASS_NAMES[c], (p, c) => classLevel(p, c) >= 10, 25);
+  for (const c of CLASSES) { add('character', `class-${c}`, `Master ${CLASS_NAMES[c]}`, `Reach level ${MAX_LEVEL} as a ${CLASS_NAMES[c]}`, MAX_LEVEL, p => classLevel(p, c), 25); a[a.length - 1].cls = c; }
+  every('character', 'classes60', 'Master of All', `Reach level ${MAX_LEVEL} as every class`, CLASSES, c => CLASS_NAMES[c], (p, c) => classLevel(p, c) >= MAX_LEVEL, 100);
 
   // Exploration: places discovered; each zone explored all over (kept for good, as WoW's map: Steve 2026-12-17), then a continent's, then every one.
   // (Flying to each zone went: Steve, 2026-12-15, quests in each zone instead.)
@@ -221,13 +224,13 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
     if (bossesOf(z).length > 1) every('bosses', `cleared-${z}`, `${label(z)} Cleared`, `Defeat every boss of ${label(z)}`, bossesOf(z), plain, slain, 25);
   }
 
-  // Rare elites (every character's together): how many, a zone's, a continent's, every one.
-  const beaten = (p: Progress, name: string) => !!(p.account ?? p.stats).rares?.[name];
+  // Rare elites: how many, a zone's, a continent's, every one.
+  const beaten = (p: Progress, name: string) => !!p.stats.rares?.[name];
   const raresOf = (z: ZoneKind) => (ZONE_RARES[z] ?? []).map(r => r.name), named = inOrder.flatMap(raresOf);
-  counts('rares', 'rares', [[1, 'Rare Sight'], [10, 'Silver Lining'], [50, 'Trophy Hunter'], [100, 'Most Wanted', 25], [250, 'Rarely Seen Again', 25]], n => n === 1 ? 'Defeat a rare elite' : `Defeat ${n} different rare elites`, p => Object.keys((p.account ?? p.stats).rares ?? {}).length, true);
-  for (const r of regions) { const names = r.zones.flatMap(raresOf); if (names.length > 1) every('rares', `rares-in-${r.id}`, `Hunter of ${r.of}`, `Defeat the rare elites of every ${r.each}`, names, n => n, beaten, 50, true); }
-  every('rares', 'rares-all', 'The Rarest of Them All', 'Defeat every rare elite', named, n => n, beaten, 100, true);
-  for (const z of inOrder) { const names = raresOf(z); if (names.length > 1) every('rares', `rares-${z}`, `Rares of ${label(z)}`, `Defeat every rare elite of ${label(z)}`, names, n => n, beaten, undefined, true); }
+  counts('rares', 'rares', [[1, 'Rare Sight'], [10, 'Silver Lining'], [50, 'Trophy Hunter'], [100, 'Most Wanted', 25], [250, 'Rarely Seen Again', 25]], n => n === 1 ? 'Defeat a rare elite' : `Defeat ${n} different rare elites`, p => Object.keys(p.stats.rares ?? {}).length);
+  for (const r of regions) { const names = r.zones.flatMap(raresOf); if (names.length > 1) every('rares', `rares-in-${r.id}`, `Hunter of ${r.of}`, `Defeat the rare elites of every ${r.each}`, names, n => n, beaten, 50); }
+  every('rares', 'rares-all', 'The Rarest of Them All', 'Defeat every rare elite', named, n => n, beaten, 100);
+  for (const z of inOrder) { const names = raresOf(z); if (names.length > 1) every('rares', `rares-${z}`, `Rares of ${label(z)}`, `Defeat every rare elite of ${label(z)}`, names, n => n, beaten); }
 
   // Dungeons and raids: how far along the road, how many, then every place of each region without falling. (Completing each is
   // defeating its boss, counted there.)
@@ -291,37 +294,36 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
     return Math.max(0, ...Object.values(n));
   }, 25);
 
-  // Collections: class sets (the character's own: another class's are other sets), then companions and mounts, shared.
+  // Collections: class sets (the character's own: another class's are other sets), then companions and mounts.
   const setDone = (p: Progress, t: number) => ARMOUR_SLOTS.every(sl => p.looks?.includes(`${sl}:t${t}`));
   tiers.forEach(t => every('collections', `set${t}`, `Tier ${TIER_NAMES[t]}`, `Find all eight pieces of your class\u2019s Tier ${TIER_NAMES[t]} set`, ARMOUR_SLOTS, sl => SLOT_NAMES[sl], (p, sl) => !!p.looks?.includes(`${sl}:t${t}`), t < 1 ? 10 : t < 6 ? 25 : 50));
   every('collections', 'sets-all', 'Best Dressed', 'Find every piece of every one of your class\u2019s sets', tiers, t => `Tier ${TIER_NAMES[t]}`, setDone, 100);
-  counts('collections', 'pets', [[1, 'Loyal Friend'], [5, 'Little Pack'], [15, 'Menagerie', 25], [30, 'Pied Piper', 50]], n => n === 1 ? 'Find a companion' : `Find ${n} companions`, p => p.pets?.length ?? 0, true);
-  every('collections', 'pets-all', 'One of Everything', 'Find every companion', COMPANION_IDS, id => COMPANIONS[id].name, (p, id) => !!p.pets?.includes(id), 100, true);
-  // (Mounts bought are each character's own, those found every character's.)
+  counts('collections', 'pets', [[1, 'Loyal Friend'], [5, 'Little Pack'], [15, 'Menagerie', 25], [30, 'Pied Piper', 50]], n => n === 1 ? 'Find a companion' : `Find ${n} companions`, p => p.pets?.length ?? 0);
+  every('collections', 'pets-all', 'One of Everything', 'Find every companion', COMPANION_IDS, id => COMPANIONS[id].name, (p, id) => !!p.pets?.includes(id), 100);
   const has = (p: Progress, id: MountId) => !!p.mounts?.includes(id), found = MOUNT_IDS.filter(id => mountDef(id).from), sold = MOUNT_IDS.filter(id => !mountDef(id).from);
   counts('collections', 'mounts', [[1, 'Four Legs Good'], [10, 'Stable Hand'], [25, 'Stable Master', 25]], n => n === 1 ? 'Own a mount' : `Own ${n} mounts`, p => p.mounts?.length ?? 0);
   every('collections', 'mount-kinds', 'Horses for Courses', 'Own one of every kind of mount the market sells', KIND_ORDER.filter(k => sold.some(id => mountDef(id).kind === k)), k => KIND_NAMES[k] ?? k, (p, k) => sold.some(id => mountDef(id).kind === k && has(p, id)), 25);
   every('collections', 'mounts-sold', 'Bought the Lot', 'Own every mount the market sells', sold, id => mountDef(id).name, has, 50);
-  counts('collections', 'found', [[1, 'Never for Sale', 25], [5, 'Spoils of the Hunt', 50]], n => n === 1 ? 'Find a rare mount' : `Find ${n} rare mounts`, p => p.mounts?.filter(id => found.includes(id) && !isClassMount(p.cls, id)).length ?? 0, true);
-  every('collections', 'tanks', 'Bug Collector', 'Find all five Qiraji Battle Tanks', found.filter(id => mountDef(id).kind === 'tank'), id => mountDef(id).name, has, 50, true);
-  every('collections', 'found-all', 'The Whole Herd', 'Find every rare mount', found, id => mountDef(id).name, has, 100, true);
+  counts('collections', 'found', [[1, 'Never for Sale', 25], [5, 'Spoils of the Hunt', 50]], n => n === 1 ? 'Find a rare mount' : `Find ${n} rare mounts`, p => p.mounts?.filter(id => found.includes(id) && !isClassMount(p.cls, id)).length ?? 0);
+  every('collections', 'tanks', 'Bug Collector', 'Find all five Qiraji Battle Tanks', found.filter(id => mountDef(id).kind === 'tank'), id => mountDef(id).name, has, 50);
+  every('collections', 'found-all', 'The Whole Herd', 'Find every rare mount', found, id => mountDef(id).name, has, 100);
   return a;
 }
 const KIND_NAMES: Partial<Record<string, string>> = { horse: 'Horse', ram: 'Ram', sabre: 'Sabre', strider: 'Mechanostrider', wolf: 'Wolf', raptor: 'Raptor' };
 /** Every one there is (the Warrior's: he has every tier's set, and both sides' zones), and a class's own on its side. */
 export const ACHIEVEMENTS = build('knight');
 const lists = new Map<string, Achievement[]>();
-export function achievementsOf(cls: ClassId = 'knight', side?: Faction): Achievement[] {
-  const as = tiersOf(cls).length === tiersOf('knight').length ? 'knight' : cls, id = `${as} ${side}`;
-  if (as === 'knight' && !side) return ACHIEVEMENTS;
-  if (!lists.has(id)) lists.set(id, build(as, side));
+export function achievementsOf(cls?: ClassId, side?: Faction): Achievement[] {
+  if (!cls && !side) return ACHIEVEMENTS;
+  const id = `${cls} ${side}`;
+  if (!lists.has(id)) lists.set(id, build(cls ?? 'knight', side).filter(a => !cls || !a.cls || a.cls === cls));
   return lists.get(id)!;
 }
 
 /** How far along an achievement is (capped at its goal). */
 export const progressOf = (a: Achievement, p: Progress) => Math.min(a.goal, Math.max(0, a.have(p)));
 /** Those whose goal is reached but aren't marked earned yet. */
-export const newlyEarned = (p: Progress) => achievementsOf(p.cls, p.side).filter(a => !(a.shared ? p.account ?? p.stats : p.stats).earned[a.id] && a.have(p) >= a.goal);
+export const newlyEarned = (p: Progress) => achievementsOf(p.cls, p.side).filter(a => !p.stats.earned[a.id] && a.have(p) >= a.goal);
 /** Earned and in all, for one category (or every one). */
 export function tally(earned: Record<string, number>, cat?: CategoryId, cls?: ClassId, side?: Faction) {
   const of = achievementsOf(cls, side).filter(a => !cat || a.cat === cat);

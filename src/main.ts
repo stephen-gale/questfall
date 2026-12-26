@@ -43,7 +43,7 @@ import { crest, repCard, repRows, standingName } from './ui/reputation';
 import { EXALTED, REPS, STANDINGS, repAt, repOf, repsOf, standingWith, type RepId } from './engine/reputation';
 import { BuildingPortrait, Face, Faces, Portrait, TargetFace } from './ui/portrait';
 import { GearIcons } from './ui/gearIcons';
-import { allEarned, checkAchievements, dropUnearned, freezeStats, getAccountStats, getStats, noteClass, progress, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
+import { checkAchievements, freezeStats, getAccountStats, getStats, noteClass, progress, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
 import { bossesIn, bossLore, loreOpen, placeLore } from './ui/lore';
 import { sharedFinds } from './ui/sharedPool';
 import { hasTitle, titleBy, titleFor, titleShare, titlesFor, withTitle } from './ui/titles';
@@ -401,7 +401,7 @@ async function start() {
   };
   $('minimap').addEventListener('click', () => {
     if (paused || state.phase !== 'fight' || !worldmap.hidden) return;
-    worldmap.hidden = false; mapZone = hereKind(state);
+    worldmap.hidden = false; mapZone = hereKind(state); if (state.givers.some(g => g.status === 'taken')) usedBuilding('map');
     showZoneMap(mapZone);
   });
   const closeMap = () => { worldmap.hidden = true; };
@@ -557,7 +557,7 @@ async function start() {
     const where = homeTown(state).name;
     return `<div class="head"><div class="ic hs">${HEARTH_ICON}</div><div><h3>Hearthstone</h3><small>Item</small></div></div>`
       + `<div class="row"><span>${HEARTH.cast} sec cast</span><span>No cooldown</span></div>`
-      + (state.bounty ? `<p class="what">Returns you to ${homeOf(state) === 'town' ? esc(cityName(state.townSeed)) : `the quest board in ${esc(where)}`}.</p>` : `<p class="what">Returns you to the inn at ${esc(where)}. Speak to the innkeeper at any tavern to change it.</p>`) + `<p class="num">Being hit sets the cast back ${HEARTH.pushback} sec.</p>`;
+      + (state.bounty ? `<p class="what">Returns you to ${homeOf(state) === 'town' ? esc(cityName(state.townSeed)) : `the bounty board in ${esc(where)}`}.</p>` : `<p class="what">Returns you to the inn at ${esc(where)}. Speak to the innkeeper at any tavern to change it.</p>`) + `<p class="num">Being hit sets the cast back ${HEARTH.pushback} sec.</p>`;
   };
   const tipEl = $('tip');
   /** Show a tooltip above the button held (clear of the thumb), kept on screen. */
@@ -762,7 +762,7 @@ async function start() {
     return true;
   };
   /** The tavern glows till it's been used once, the blacksmith from the first set look collected till it's been used with one (Steve 2026-12-23); kept with the character. */
-  const usedBuilding = (id: 'wardrobe' | 'tavern') => { if (!profile.hints?.includes(id)) { profile.hints = [...profile.hints ?? [], id]; saveProfile(profile); } };
+  const usedBuilding = (id: 'wardrobe' | 'tavern' | 'map') => { if (!profile.hints?.includes(id)) { profile.hints = [...profile.hints ?? [], id]; saveProfile(profile); } };
   // What a building does when it's used (tapped, or the big button pressed beside it).
   const useTrainer = () => {
     // (Sent here by Goldshire's Marshal: the quest handed in first, then the trainer's screen.)
@@ -914,11 +914,12 @@ async function start() {
   const did = (id: HintId) => { if (!done.has(id)) { done.add(id); keepHints(done); } };
   /** (Led there first: a tap from further off only says you're too far away.) */
   const near = (at: { x: number; z: number } | null | undefined, reach: number) => !!at && Math.hypot(at.x - state.player.pos.x, at.z - state.player.pos.z) <= reach;
+  const byBoard = () => near(boardSpot(), BOUNTY.reach);
   const lead = () => (qArrowOn() ? 'Follow the gold arrow to' : 'Go to');
   const HINT_SAYS: Partial<Record<HintId, () => string>> = {
-    move: () => (moveMode() === 'arrows' ? 'Use the arrows to move' : 'Use the joystick to move'), board: () => near(boardSpot(), BOUNTY.reach) ? 'Tap the board to take quests' : `${lead()} the quest board`, fly: () => near(zone(state.worldSeed).flight.at, HEARTH.talk) ? 'Tap the flight master to choose a zone' : `${lead()} the flight master`,
-    arrow: () => 'Follow the gold arrow to your quest', big: () => `Press ${NAMES[BIG]} when it lights up`, home: () => 'Tap the Hearthstone to learn a new skill in the city',
-    handIn: () => near(boardSpot(), BOUNTY.reach) ? 'Tap the board to hand in your quests' : `${lead()} the quest board`, train: () => near(trainer(), HINT.sight) ? `Tap the ${hall().name} to learn a new skill` : `${lead()} the ${hall().name}`, gear: () => 'Tap your bag: something in it is better than what you wear', body: () => 'Follow the arrow to your body' };
+    move: () => (moveMode() === 'arrows' ? 'Use the arrows to move' : 'Use the joystick to move'), board: () => byBoard() ? 'Use your Primary ability to perform actions at buildings and points of interest' : 'Check the bounty board for quests', fly: () => near(zone(state.worldSeed).flight.at, HEARTH.talk) ? 'Tap the flight master to choose a zone' : `${lead()} the flight master`,
+    map: () => 'Check the map for the location of your quest objectives', arrow: () => 'Follow the gold arrow to your quest', big: () => `Press ${NAMES[BIG]} when it lights up`, home: () => 'Tap the Hearthstone to learn a new skill in the city',
+    handIn: () => near(boardSpot(), BOUNTY.reach) ? 'Tap the bounty board to hand in your quests' : `${lead()} the bounty board`, train: () => near(trainer(), HINT.sight) ? `Tap the ${hall().name} to learn a new skill` : `${lead()} the ${hall().name}`, gear: () => 'Tap your bag: something in it is better than what you wear', body: () => 'Follow the arrow to your body' };
   /** The hint due and for how long (s), and the one on screen. */
   let due: HintId | null = null, dueFor = 0, saying: HintId | null = null, said = '';
   let skillAt = 0, skillWayNow: ReturnType<typeof wayToTrainer> = null;
@@ -930,16 +931,21 @@ async function start() {
     if (due === 'train' && town && !firstSkill()) did('train');
     if (!town && taken.some(g => g.where === here && g.have > 0)) did('arrow');
     const quiet = !tipsOn() || paused || learnOpen || !!p.flight || state.phase === 'dead' || (state.phase === 'ghost' && canRevive(state));
+    // (A character who's never taken a quest is sent to the board at once, however many characters came before: Steve 2026-12-26.)
+    const first = boardCalls(state) && !getStats().quests && !state.givers.some(g => g.status === 'taken' || g.status === 'done');
+    // (Then to the map for where they lead, till it's opened or they're under way.)
+    const map = !town && !getStats().quests && taken.some(g => g.where === here) && !state.givers.some(g => g.have > 0 || g.status === 'done') && !profile.hints?.includes('map');
     const was = due;
     due = quiet ? null : hintDue({ town, ghost: state.phase === 'ghost', stick: moveMode() === 'drag', fighting: fighting(), bigReady: !whyNot(BIG),
-      offers: boardCalls(state), handIn: bountiesReady(state), arrow: qArrowOn() && !state.rift?.on && !!trackWay && taken.some(g => g.where === here), skill: firstSkill(), gear: !!profile.upgrade }, done);
+      offers: boardCalls(state), handIn: bountiesReady(state), arrow: qArrowOn() && !state.rift?.on && !!trackWay && taken.some(g => g.where === here), skill: firstSkill(), gear: !!profile.upgrade, first, map }, done);
     dueFor = due === was ? dueFor + dt : 0;
-    const say = due && dueFor >= (due === 'big' ? HINT.fight : HINT.wait) && !hintEl.classList.contains('show') ? due : null;
+    const say = due && dueFor >= (due === 'big' ? HINT.fight : due === 'board' && first || due === 'map' ? 0 : HINT.wait) && !hintEl.classList.contains('show') ? due : null;
     const words = say ? HINT_SAYS[say]!() : '';
+    document.body.classList.toggle('hintbig', say === 'big' || say === 'board' && byBoard());
     if (say === saying && words === said) return;
     saying = say; said = words;
     if (say) sayHint(words, 'on'); else hintEl.classList.remove('on');
-    document.body.classList.toggle('hintbig', say === 'big'); document.body.classList.toggle('hinthome', say === 'home');
+    document.body.classList.toggle('hinthome', say === 'home'); document.body.classList.toggle('hintmap', say === 'map');
   };
 
   // Quests: three givers in town, each with a quest on offer (!); taken ones are listed on the right (a grey ? over the
@@ -1448,7 +1454,7 @@ async function start() {
     const n = (v: number) => v.toLocaleString('en-GB');
     const fig = (name: string, value: string) => `<span><small>${name}</small><b>${value}</b></span>`, of = ([have, all]: number[]) => `${n(have)}<i>/${n(all)}</i>`;
     const row = (r: Row, k: number) => {
-      const p = heroes[k].profile, l = heroLine(heroes[k], getAccountStats());
+      const p = heroes[k].profile, l = heroLine(heroes[k]);
       return `<div class="dashrow" data-id="${r.id}" role="button" aria-label="${esc(nameOf(p))}" style="--cc:${CLASS_COLOUR[p.cls]}">
         <button class="dashface" aria-label="View ${esc(nameOf(p))}"><canvas></canvas><em>${p.level}</em></button>
         <div class="dashwho">${gameIcon(`cls_${p.cls}`, 'clsicon')}<b>${esc(nameOf(p))}</b></div>
@@ -1559,7 +1565,7 @@ async function start() {
   const recentNow = () => (charFrom === 'pause' ? state.recent : profile.recent), mySide = side;
   /** The name and the title worn (which stands in for a rank by Honourable Kills), tapped to pick one, once there's one to pick. */
   const nameBlock = () => {
-    const worn = titleFor(profile.title, profile.cls), earned = allEarned(), any = titlesFor(profile.cls, mySide()).some(t => hasTitle(t, earned, recentNow() ?? {}));
+    const worn = titleFor(profile.title, profile.cls), earned = getStats().earned, any = titlesFor(profile.cls, mySide()).some(t => hasTitle(t, earned, recentNow() ?? {}));
     const name = `<b class="cname">${!worn && honourRank() ? `${honourRank()} ` : ''}${esc(nameOf(profile))}</b>`;
     return any ? `<button id="titlebtn">${worn ? withTitle(name, profile.title, profile.cls) : `${name}<b class="ctitle none">Choose a title</b>`}</button>` : name;
   };
@@ -1589,7 +1595,7 @@ async function start() {
           <div><span>Damage taken</span><b>${armourCut < 0 ? '+' : '−'}${Math.abs(armourCut)}%</b></div></div>
       </div>
       ${from === 'pause' ? '<button id="skbtn" class="alt">Skill loadout</button>' : ''}
-      <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${tally(allEarned(), undefined, profile.cls, mySide()).earned} / ${achievementsOf(profile.cls, mySide()).length}</small></button><button id="colbtn" class="alt">Collections <small>${collections().reduce((t, c) => t + c.have, 0)} / ${collections().reduce((t, c) => t + c.all, 0)}</small></button>${REPUTATION.on ? `<button id="repbtn" class="alt">Reputation <small>${repsOf(mySide()).filter(id => standingWith(recentNow(), id) === EXALTED).length} / ${repsOf(mySide()).length} Exalted</small></button>` : ''}${PROFESSIONS.on ? `<button id="profbtn" class="alt">Professions${readyCount(profile, stores) ? ` <small>${readyCount(profile, stores)} ready</small>` : ''}</button>` : ''}</div>
+      <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${tally(getStats().earned, undefined, profile.cls, mySide()).earned} / ${achievementsOf(profile.cls, mySide()).length}</small></button><button id="colbtn" class="alt">Collections <small>${collections().reduce((t, c) => t + c.have, 0)} / ${collections().reduce((t, c) => t + c.all, 0)}</small></button>${REPUTATION.on ? `<button id="repbtn" class="alt">Reputation <small>${repsOf(mySide()).filter(id => standingWith(recentNow(), id) === EXALTED).length} / ${repsOf(mySide()).length} Exalted</small></button>` : ''}${PROFESSIONS.on ? `<button id="profbtn" class="alt">Professions${readyCount(profile, stores) ? ` <small>${readyCount(profile, stores)} ready</small>` : ''}</button>` : ''}</div>
       <button id="back">Back</button>`, true, refresh);
     $('skbtn')?.addEventListener('click', () => skillsScreen('character'));
     $('achbtn').addEventListener('click', () => achievementScreen(from));
@@ -1667,7 +1673,7 @@ async function start() {
   const petsNow = () => mineOnly ? ownPets(profile) : profile.pets ?? [], mountsNow = () => mineOnly ? ownMounts(profile) : profile.mounts ?? [];
   const collections = (): Collection[] => {
     const petsShown = petsNow(), mountsShown = mountsNow();
-    const titles = titlesFor(profile.cls, mySide()), earned = allEarned(), mine = titles.filter(t => hasTitle(t, earned, recentNow() ?? {})).map(t => t.id);
+    const titles = titlesFor(profile.cls, mySide()), earned = getStats().earned, mine = titles.filter(t => hasTitle(t, earned, recentNow() ?? {})).map(t => t.id);
     return [
       // Every transmog look there is for your class: its sets' armour.
       { id: 'looks', name: 'Appearances', have: (profile.looks ?? []).length, all: ARMOUR_SLOTS.length * tiersOf(profile.cls).length, body: () => `<small class="hint">Looks are kept, even once the piece is sold. Wear them at the blacksmith in your city.</small>
@@ -1799,7 +1805,7 @@ async function start() {
     statsBtn.classList.add('hidden');
     const level = from === 'pause' ? state.level : profile.level;
     checkAchievements(level, profile); // (anything already reached, such as gear just put on)
-    const st = getStats(), earned = allEarned(), p = progress(level, profile), all = tally(earned, undefined, profile.cls, mySide()), mine = achievementsOf(profile.cls, mySide());
+    const st = getStats(), earned = getStats().earned, p = progress(level, profile), all = tally(earned, undefined, profile.cls, mySide()), mine = achievementsOf(profile.cls, mySide());
     const fresh = new Set(mine.filter(a => unseenAch.has(a.id)).map(a => a.cat));
     fresh.forEach(c => openCats.add(c));
     const date = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -2607,7 +2613,7 @@ async function start() {
     pick(sex);
     $('croll').addEventListener('click', roll);
     $('back').addEventListener('click', () => raceScreen(cls));
-    $('cmake').addEventListener('click', () => { const first = untouched(); if (first) { session(ENTER_KEY, '1'); show(''); showLoading(...placeOf(cls === 'dreadknight' ? WAKING.zone : RACE_HOME[race], seedFor(0, homeSide(race)))); } /* (their first: straight into the world) */ saveStats(); newCharacter(cls, cleanName(input.value) || randomName(cls, race, sex), race, sex); session(PICK_KEY, null); freezeStats(); location.reload(); });
+    $('cmake').addEventListener('click', () => { /* (Straight into the world: Steve 2026-12-26.) */ session(ENTER_KEY, '1'); show(''); showLoading(...placeOf(cls === 'dreadknight' ? WAKING.zone : RACE_HOME[race], seedFor(0, homeSide(race)))); saveStats(); newCharacter(cls, cleanName(input.value) || randomName(cls, race, sex), race, sex); session(PICK_KEY, null); freezeStats(); location.reload(); });
   };
   /** Change a name: a box over the screen, Save or Cancel. */
   const askName = (now: string, cls: ClassId, race: RaceId, sex: Sex, done: (name: string) => void) => {
@@ -2621,10 +2627,9 @@ async function start() {
   };
   onSync(() => {});
   for (const c of characters()) noteClass(c.cls, c.level);
-  dropUnearned();
+  checkAchievements(profile.level, profile, true); // (those already reached by what was counted before: earned quietly)
   const wornTitle = titleFor(profile.title, profile.cls);
-  if (wornTitle && !wornTitle.rep && !hasTitle(wornTitle, allEarned(), {})) delete profile.title; // (earned by a character since deleted)
-  checkAchievements(profile.level, profile); // (those already reached by what was counted before: earned quietly)
+  if (wornTitle && !wornTitle.rep && !hasTitle(wornTitle, getStats().earned, {})) delete profile.title; // (one earned by another character, when some were shared)
   view.companionOut = profile.petOut ?? null;
   // A world set aside by the error card's Back to Stormwind is given back once, on the next build (which may have fixed it).
   try {
@@ -3202,7 +3207,7 @@ async function start() {
       b.classList.toggle('pressed', (pressedUntil[id] ?? 0) > performance.now());
       b.style.setProperty('--q', RING[id] ?? '#f0c86a');
     }
-    const firstMove = ghosting() && state.phase === 'fight' && !paused && !learnOpen;
+    const firstMove = ghosting() && !(saying === 'board' && byBoard()) && state.phase === 'fight' && !paused && !learnOpen;
     document.body.classList.toggle('firstmove', firstMove);
     if (firstMove && controls.bigOnly) placeGhost(); // (Last Stand: over the big button)
     else if (firstMove) { const f = view.underFoot(); ghostEl.style.left = `${f.x - 60}px`; ghostEl.style.top = `${f.y + 8}px`; } // (just under him, Steve 2026-12-19)

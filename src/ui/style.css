@@ -288,6 +288,7 @@ body.menu #hint { display: none; }
 @keyframes hintin { from { opacity: 0; } to { opacity: 1; } }
 /* The button a hint names, ringed in gold. */
 body.hintbig .btn.strike::after, body.hinthome #hearth::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; border: 3px solid #ffc94a; box-shadow: 0 0 14px #ffb020; pointer-events: none; animation: hintring 1.1s ease-in-out infinite alternate; }
+body.hintbig .btn.strike:is(.poor, .short) { filter: brightness(1.2); } /* (lit up, with nothing in range to use it on) */
 @keyframes hintring { from { opacity: .45; } to { opacity: 1; } }
 /* A new player's ghost stick, just under his feet (main.ts places it): where to drag, a thumb sliding up in it and back, till they've run a little. */
 #ghost { position: fixed; width: 120px; display: none; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; z-index: 2; }
@@ -454,6 +455,11 @@ body.menu #face { display: none; }
 #minimap { position: fixed; top: calc(env(safe-area-inset-top) + 8px); right: 8px; width: 104px; height: 104px; border-radius: 50%; z-index: 3; cursor: pointer;
   box-shadow: 0 0 0 4px #4e4838, 0 0 0 6px #b8ab88, 0 0 0 7px #5e5644, 0 4px 12px #000c; }
 body.menu #minimap { display: none; }
+/* Lit gold and pulsing while a hint names the map (painted once, its opacity moved). */
+#mapglow { position: fixed; top: calc(env(safe-area-inset-top) + 8px); right: 8px; width: 104px; height: 104px; border-radius: 50%; z-index: 3; pointer-events: none; display: none;
+  background: radial-gradient(circle, transparent 40%, #ffd87066); box-shadow: 0 0 0 5px #ffc94a, 0 0 26px 8px #ffb020; animation: mappulse .8s ease-in-out infinite alternate; }
+@keyframes mappulse { from { opacity: .1; } to { opacity: 1; } }
+body.hintmap:not(.menu) #mapglow { display: block; }
 /* The time of day under the minimap, as WoW's (Steve 2026-12-20). */
 #clock { position: fixed; top: calc(env(safe-area-inset-top) + 114px); right: 8px; width: 104px; text-align: center; z-index: 3; pointer-events: none; font: 13px var(--body); color: #f4ead0; text-shadow: var(--outline); }
 body.menu #clock { display: none; }

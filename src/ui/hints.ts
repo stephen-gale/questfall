@@ -1,11 +1,11 @@
 // New players' hints (Steve 2026-12-24, after Diablo Immortal's guide messages: "experienced players can ignore them and
 // not be interrupted but it's there for players that need them"): one line over the frames naming the next thing to do,
 // shown only once it's gone undone a few seconds (HINT in tuning.ts), never pausing, gone when it's done. What's been done
-// is kept for every character on the device, so a second character isn't told again; Settings → Gameplay → Reset hints
+// is kept for every character on the device, so a second character isn't told again (but where its first quests are, each is told as it enters the world: Steve 2026-12-26); Settings → Gameplay → Reset hints
 // forgets it all.
 
 /** Every step taught, in the order a new character meets them ('mash' and 'fury' say theirs once, when they come up). */
-export const HINTS = ['move', 'body', 'big', 'fly', 'board', 'handIn', 'home', 'train', 'gear', 'arrow', 'mash', 'fury'] as const;
+export const HINTS = ['move', 'body', 'big', 'fly', 'board', 'map', 'handIn', 'home', 'train', 'gear', 'arrow', 'mash', 'fury'] as const;
 export type HintId = typeof HINTS[number];
 
 /** How things stand: what decides which hint is due. */
@@ -23,6 +23,10 @@ export interface Now {
   skill: boolean;
   /** Something in the bag is better than what's worn. */
   gear: boolean;
+  /** This character's first quests are waiting on the board: said at once, to every new character, whatever's been done before. */
+  first: boolean;
+  /** Its first quests are taken, and it hasn't looked at the map for them. */
+  map: boolean;
 }
 
 /** The hint due as things stand, if it hasn't been done yet. Only the first thing to do is ever named. */
@@ -30,11 +34,12 @@ export function hintDue(n: Now, done: ReadonlySet<HintId>): HintId | null {
   const gear = n.gear && !done.has('gear'); // (between the rest, never in a fight)
   const next: HintId | null = n.ghost ? 'body'
     : n.fighting ? (n.bigReady ? 'big' : null)
+      : n.first ? 'board' : n.map ? 'map'
       : !done.has('move') ? (n.stick ? null : 'move')
         : gear ? 'gear'
         : n.town ? (n.skill ? 'train' : 'fly')
           : n.handIn && !done.has('handIn') ? 'handIn' : n.offers && !done.has('board') ? 'board' : n.skill ? 'home' : n.arrow ? 'arrow' : null;
-  return next && !done.has(next) ? next : null;
+  return next && (n.first && next === 'board' || n.map && next === 'map' || !done.has(next)) ? next : null;
 }
 
 export const HINTS_KEY = 'laststand-hints';

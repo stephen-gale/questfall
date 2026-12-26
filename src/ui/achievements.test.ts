@@ -1,7 +1,9 @@
 import { barred } from '../engine/risen';
 import { describe, expect, it } from 'vitest';
 import { ACHIEVEMENTS, achievementsOf, pointsIn, BOSS_TYPES, CATEGORIES, FAMILIES, FOES, IN_ORDER, REGIONS, newlyEarned, progressOf, tally, type Progress } from './achievements';
-import { emptyStats, track, getAccountStats, getStats, checkAchievements } from './stats';
+import { emptyStats, track, getAccountStats, getStats, checkAchievements, progress } from './stats';
+import { parseProfile } from './profile';
+import { newborn } from './roster';
 import { ENEMY_NAMES, type EnemyType } from '../engine/tuning';
 import { ZONES } from '../engine/world';
 import { MAPS, hasQuests, isRift } from '../engine/maps';
@@ -10,7 +12,7 @@ import { GUARDIANS, GUARDIAN_IDS } from '../engine/guardians';
 import { ZONE_RARES } from '../engine/rares';
 import { ARMOUR_SLOTS, CLASSES, SETS, epicItem, type Item } from '../engine/loot';
 import { COMPANION_IDS } from '../engine/companions';
-import { MOUNT_IDS } from '../engine/mounts';
+import { MOUNT_IDS, mountDef } from '../engine/mounts';
 import { REP_MAX, repsOf } from '../engine/reputation';
 import type { GameEvent, State } from '../engine/types';
 
@@ -88,7 +90,8 @@ describe('achievements', () => {
   });
   it('ask the Death Knight only for the four tiers he has', () => {
     const his = achievementsOf('dreadknight'), sets = his.filter(a => /^set\d/.test(a.id));
-    expect(sets.map(a => a.name)).toEqual(['Tier 7', 'Tier 8', 'Tier 9', 'Tier 10']); expect(his.filter(a => !/enclave|valroth/.test(a.id)).length).toBe(ACHIEVEMENTS.length - 9);
+    // (Nine fewer sets, the five levels he wakes past, and the other nine classes'.)
+    expect(sets.map(a => a.name)).toEqual(['Tier 7', 'Tier 8', 'Tier 9', 'Tier 10']); expect(his.filter(a => !/enclave|valroth/.test(a.id)).length).toBe(ACHIEVEMENTS.length - 9 - 6 - 9); // (sets, what he wakes past, the other classes' levels)
     expect(his.find(a => a.id === 'sets-all')!.goal).toBe(4); expect(tally({}, undefined, 'dreadknight').total).toBe(his.length); expect(pointsIn('dreadknight')).toBeLessThan(pointsIn('knight'));
     for (const a of his) expect(`${a.name} ${a.line} ${a.parts?.({ stats: emptyStats(), level: 60, worn: {}, cls: 'dreadknight' }).map(x => x.name).join() ?? ''}`, a.id).not.toMatch(/Tier [0-6]\b/);
     const p: Progress = { stats: emptyStats(), level: 60, worn: {}, cls: 'dreadknight', looks: [9, 10, 11, 12].flatMap(t => ARMOUR_SLOTS.map(sl => `${sl}:t${t}`)) };
@@ -103,11 +106,16 @@ describe('achievements', () => {
     const at = (z: string) => ACHIEVEMENTS.findIndex(a => a.id === `explore-${z}`), order = ['plains', 'westfall', 'ragefire', 'shadowfang', 'desert', 'stratholmedead', 'moltencore', 'naxxramas', 'ramparts', 'karazhan', 'sunwell', 'utgardekeep', 'ulduar'].map(at);
     expect(order).not.toContain(-1); expect(order).toEqual([...order].sort((a, b) => a - b));
   });
-  it('share finds between characters: kept once, in the account\'s', () => {
-    const got = checkAchievements(12, { cls: 'mage', worn: {}, pets: ['murky'] }).map(a => a.id);
+  it('are each character\'s own: none for a new one of any class, whatever others have done or found', () => {
+    const account = { ...emptyStats(), rares: { Bushtail: 1 }, classes: Object.fromEntries(CLASSES.map(c => [c, 60])), earned: { pets1: 1, 'class-mage': 1 } };
+    for (const cls of CLASSES) {
+      const p = parseProfile(newborn(cls), { pets: [...COMPANION_IDS], mounts: MOUNT_IDS.filter(id => mountDef(id).from) });
+      expect(newlyEarned({ ...progress(p.level, p, emptyStats()), account }).map(a => a.id), cls).toEqual([]);
+      expect(achievementsOf(cls).filter(a => a.cls).map(a => a.id)).toEqual([`class-${cls}`]);
+    }
+    const got = checkAchievements(12, { cls: 'mage', worn: {}, pets: ['murky', 'cobra'], found: { pets: ['murky'], mounts: [] } }).map(a => a.id);
     expect(got).toEqual(expect.arrayContaining(['pets1', 'level10']));
-    expect(getAccountStats().earned.pets1).toBeGreaterThan(0); expect(getStats().earned.pets1).toBeUndefined();
-    expect(getStats().earned.level10).toBeGreaterThan(0); expect(getAccountStats().classes).toEqual({ mage: 12 });
+    expect(getStats().earned.pets1).toBeGreaterThan(0); expect(getAccountStats().earned.pets1).toBeUndefined(); expect(getAccountStats().classes).toEqual({ mage: 12 });
   });
 });
 

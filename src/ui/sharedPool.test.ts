@@ -119,12 +119,11 @@ describe('the account without a deleted character', () => {
     kept.set('laststand-stats', st({ timePlayed: 100, enemiesDefeated: 5, rares: { Bushtail: 1 } }));
     const earned = { pets1: 1, pets5: 2, rares1: 3, 'class-mage': 4, 'class-rogue': 5, 'pets-all': 6 };
     store('laststand-roster', { active: 'a', chars: { b: { character: JSON.stringify({ cls: 'rogue', level: 60, cap60: true, found: { pets: ['toothy', 'murky', 'crawdad', 'frosty'], mounts: ['deathcharger'] }, looks: ARMOUR_SLOTS.map(sl => lookKey(sl, 0)) }), stats: st({ timePlayed: 50, enemiesDefeated: 7, rares: { Bushtail: 1, Fenros: 2 }, earned: { level10: 1, level60: 1 } }) } } });
-    store('laststand-account', { timePlayed: 175, enemiesDefeated: 12, classes: { mage: 60, rogue: 60 }, rares: { Bushtail: 2, Fenros: 2 }, earned, had: { pets: ['cobra', 'toothy', 'murky', 'crawdad', 'frosty'], mounts: [] } });
-    const open = async () => { vi.resetModules(); const s = await import('./stats'), r = await import('./roster'); for (const c of r.characters()) s.noteClass(c.cls, c.level); s.dropUnearned(); return { a: s.getAccountStats(), s }; };
-    const { a: all } = await open(); expect(all).toMatchObject({ timePlayed: 175, enemiesDefeated: 12, rares: { Bushtail: 2, Fenros: 2 }, earned }); // (every companion: there are more now than when it was earned)
+    store('laststand-account', { timePlayed: 175, enemiesDefeated: 12, classes: { mage: 60, rogue: 60 }, rares: { Bushtail: 2, Fenros: 2 }, earned });
+    const open = async () => { vi.resetModules(); const s = await import('./stats'), r = await import('./roster'); for (const c of r.characters()) s.noteClass(c.cls, c.level); return { a: s.getAccountStats(), s }; };
+    const { a: all } = await open(); expect(all).toMatchObject({ timePlayed: 175, enemiesDefeated: 12, rares: { Bushtail: 2, Fenros: 2 } });
     deleteCharacter('b');
     const { a, s } = await open(); expect(a).toMatchObject({ timePlayed: 175, enemiesDefeated: 5, classes: { mage: 60 } }); expect(a.rares).toEqual({ Bushtail: 1 });
-    expect(Object.keys(a.earned).sort()).toEqual(['class-mage', 'pets1', 'rares1']);
     s.trackTime(5); s.saveStats();
     // Every count of the account's, as if they'd never been.
     const line = (st: typeof a) => accountLine(characters().map(r => ({ profile: parseProfile(r.character, sharedFinds()), stats: parseStats(r.stats) })), st);

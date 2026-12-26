@@ -7,7 +7,7 @@ import { homeSide } from '../engine/sides';
 import { ZONE_RARES } from '../engine/rares';
 import { tally } from './achievements';
 import { hasLook, type Profile } from './profile';
-import { emptyStats, migrateStats, rollUp, type Stats } from './stats';
+import { earnedBy, emptyStats, migrateStats, rollUp, type Stats } from './stats';
 
 export interface Hero { profile: Profile; stats: Stats }
 
@@ -20,9 +20,9 @@ const RARE_NAMES = [...new Set(Object.values(ZONE_RARES).flat().map(r => r.name)
 /** The class sets a character has found every piece of armour of, by tier. (As transmog collects them: kept once sold.) */
 export const setsDone = (p: Profile): SetTier[] => tiersOf(p.cls).filter(t => ARMOUR_SLOTS.every(sl => hasLook(p, sl, t)));
 
-/** A character's line: the achievements they've earned, those every character shares among them, of all there are for them. */
-export function heroLine({ profile, stats }: Hero, account: Stats) {
-  const { earned, total } = tally({ ...account.earned, ...stats.earned }, undefined, profile.cls, homeSide(profile.race));
+/** A character's line: the achievements they've earned, of all there are for them. */
+export function heroLine({ profile, stats }: Hero) {
+  const { earned, total } = tally(earnedBy(profile.level, profile, stats), undefined, profile.cls, homeSide(profile.race));
   return { achievements: [earned, total], played: stats.timePlayed };
 }
 

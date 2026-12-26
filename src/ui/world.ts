@@ -190,12 +190,15 @@ export const SEE = { player: { value: new THREE.Vector3() }, cam: { value: new T
 export const SEE_RING = { ring: 9, soft: 0.65, head: 0.9, near: [22, 28] };
 /** From behind him, what's this near the camera (m: gone, whole again), about as far off as he is: a boulder it's backed into filled the screen. */
 export const SEE_NEAR = [6, 10];
+/** What's built and no bigger than this (m: high, across) he walks behind, whole: a quest board, a well, a cart, a flag (Steve 2026-12-26: "go behind small points
+ *  of interest like the bounty board, not make it invisible"). Bigger things, which would hide him altogether, still open for him. */
+const SMALL = { high: 3.8, wide: 4.5 };
 function seeThrough(mat: THREE.Material, ring: boolean) {
   if (mat.userData.see) return;
-  mat.userData.see = true; mat.userData.ring = ring;
+  mat.userData.see = true; mat.userData.ring = ring; const whole = { value: 0 }; mat.userData.whole = whole;
   const before = mat.onBeforeCompile.bind(mat);
   mat.onBeforeCompile = (sh, r) => {
-    sh.uniforms.uSeePlayer = SEE.player; sh.uniforms.uSeeCam = SEE.cam; sh.uniforms.uSeeOn = SEE.on; sh.uniforms.uSeeRing = SEE.ring; sh.uniforms.uSeeNear = SEE.near;
+    sh.uniforms.uSeePlayer = SEE.player; sh.uniforms.uSeeCam = SEE.cam; sh.uniforms.uSeeOn = SEE.on; sh.uniforms.uSeeRing = SEE.ring; sh.uniforms.uSeeNear = SEE.near; sh.uniforms.uSeeWhole = whole;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeeWorld;')
       .replace('#include <project_vertex>', `#include <project_vertex>
   #ifdef TERRAIN
@@ -207,12 +210,12 @@ function seeThrough(mat: THREE.Material, ring: boolean) {
   #endif
   vSeeWorld = (modelMatrix * seeW).xyz;
   #endif`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeeWorld;\nuniform vec3 uSeePlayer;\nuniform vec3 uSeeCam;\nuniform float uSeeOn;\nuniform float uSeeRing;\nuniform float uSeeNear;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeeWorld;\nuniform vec3 uSeePlayer;\nuniform vec3 uSeeCam;\nuniform float uSeeOn;\nuniform float uSeeRing;\nuniform float uSeeNear;\nuniform float uSeeWhole;')
       .replace('void main() {', `void main() {
   if (uSeeOn > 0.5 && vSeeWorld.y > uSeePlayer.y - 0.65) { // (not the ground: above his feet's level)
     vec3 seeD = uSeePlayer - uSeeCam; float seeL = length(seeD); vec3 seeN = seeD / seeL;
     vec3 seeP = vSeeWorld - uSeeCam; float seeT = dot(seeP, seeN);
-    if (seeT > 0.0 && seeT < seeL - 0.3) {
+    if (uSeeWhole < 0.5 && seeT > 0.0 && seeT < seeL - 0.3) {
       float seeR = 0.9 + 2.3 * seeT / seeL;
       float seeA = (1.0 - smoothstep(seeR * 0.5, seeR, length(seeP - seeN * seeT))) * 0.92;
       float seeB = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
@@ -395,7 +398,7 @@ function parts(kind: string, g: GLTF) {
   if (p) return p;
   g.scene.updateMatrixWorld(true);
   const list: { geometry: THREE.BufferGeometry; material: THREE.Material; matrix: THREE.Matrix4; lid?: THREE.BufferGeometry | null }[] = [];
-  const top = new THREE.Box3().setFromObject(g.scene).max.y;
+  const box = new THREE.Box3().setFromObject(g.scene), top = box.max.y, size = [top, Math.max(box.max.x - box.min.x, box.max.z - box.min.z)];
   g.scene.traverse(o => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
@@ -423,6 +426,7 @@ function parts(kind: string, g: GLTF) {
     const ring = role !== 'built' && !kind.startsWith('gn_') || (dungeon && /_(block|col|wall)/.test(kind));
     seeThrough(material, ring); // (the ring cuts trees and rocks, not roofs and walls: a building half cut away looks broken; nor what's there to gather)
     if (painted) { const own = `see-paint-${role}${leafy(material) ? '-leafy' : ''}${dungeon ? '-glow' : ''}${material.userData.ring ? '-ring' : ''}`; material.customProgramCacheKey = () => own; }
+    if (role === 'built' && !dungeon && painted) material.userData.size = size;
     const wind = windOf(al?.file ?? kind); // (trees, bushes and grass sway: gfx.ts)
     if (wind) windy(material, wind);
     const matrix = m.matrixWorld.clone(), own = role === 'floor' && painted ? slabbed(bare(kind), m.geometry, matrix) : m.geometry;
@@ -847,6 +851,8 @@ export class WorldView {
           if (/^dg_.*_floor/.test(kind)) pool.order = -3.2; // (before the ground at -3, which is then never worked out under it)
           if (part.material.name === 'flames') pool.order = 4;
           pool.fades = !!part.material.userData.ring;
+          const { size, whole } = part.material.userData as { size?: number[]; whole?: { value: number } }, big = Math.max(...mine.map(p => p.scale * Math.max(1, p.sy ?? 1)));
+          if (size && whole) whole.value = size[0] * big <= SMALL.high && size[1] * big <= SMALL.wide ? 1 : 0;
           if (part.lid) pool.lids(part.lid, SEE_RING.ring);
           pool.add(key, at, tall > SHADOW_HEIGHT && !kind.startsWith('f_grass') && !kind.endsWith('floor_tile'));
         });

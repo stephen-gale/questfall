@@ -179,8 +179,7 @@ out as they next enter the world (`settle`), the rest is dropped.
   the world in progress is still the `RunSave` in `src/ui/runSave.ts`.)
 - The home screen is a **dashboard** (`title` in `src/main.ts`, its figures in `src/ui/dashboard.ts`): a row for each character,
   the last played first, with their portrait and level, class icon, name in their class's colour (`CLASS_COLOUR` in
-  `src/ui/classes.ts`), then achievements earned of all there are for them (those every
-  character shares among them, as on their Achievements screen), currency (no copper past a gold, no silver past a hundred) and time played. Tap a row to pick; its pencil changes name, race or sex, or deletes; **+ New
+  `src/ui/classes.ts`), then achievements earned of all there are for them, currency (no copper past a gold, no silver past a hundred) and time played. Tap a row to pick; its pencil changes name, race or sex, or deletes; **+ New
   character** ends the list. After it, at the foot of the list, the total time played (deleted
   characters' too, and nothing else of theirs: the box that asks before deleting says what goes with them); under the list, always in reach, **Enter world**. Tapping a portrait shows that character on a dais (swipe to spin) with their pet and
   companion. Dais and homeland are their race's, after WoW's own
@@ -1477,7 +1476,10 @@ block button, no parry window.
   up (ringed in gold), hand in at the board, the Hearthstone home with a first skill to learn (ringed), tap the
   trainer's building, tap your bag when something in it is better than what you wear, and as a ghost
   follow the arrow to your body. The board, flight master and trainer's hints lead you there by the gold arrow first and only
-  say "tap" once you're near enough for a tap to work.
+  say "tap" once you're near enough for a tap to work. **Every new character**, however many came before, is sent to the board as they enter the world,
+  at once ("Check the bounty board for quests", the gold arrow pointing to it), till they first take a quest; by the board the big button is ringed in gold: "Use your Primary ability to perform actions at
+  buildings and points of interest". With its first quests taken it's told to "Check the map for the location of your quest objectives", the minimap pulsing gold, till the map's
+  opened or a quest is under way (Steve 2026-12-26).
   Two are said once, for 7 s: the big button pressed 3 times in 6 s while cooling in a fight ("Auto attack swings for you.
   Use abilities as they light up."), and the first full fury ring.  What's been done counts for every character on the
   device; one already at level 10 when hints came in is past them all. Settings → Gameplay: **Helper tips** off hides them,
@@ -3469,27 +3471,27 @@ Pause menu → **Lore Library** (Steve, 2026-12-24: "I want a Lore Library where
 The words are our own, on WoW's story: `src/ui/lore/places.ts` and `bosses.ts`. Names in them are written `{id}`, a zone's, a boss's or one of `PEOPLE`'s (`index.ts`), so they keep to the game's. A new zone or boss needs its words there (the types ask for them) and a boss his picture: `python3 -I scripts/companion_icons.py bosses <id>` into `public/bosses/`.
 
 ## Achievements
-Character → **Achievements**. Each is worth points (10 unless said; harder ones 25, 50 or 100), and an earned one is announced in the banner. Most are the character's own. Those marked **shared** are earned once for every character, from what all of them have found: companions, rare mounts, rare elites and levelling every class. One that only a character since deleted had made good is lost with them.
+Character → **Achievements**. Each is worth points (10 unless said; harder ones 25, 50 or 100), and an earned one is announced in the banner. Each is the character's own: a new one, of any class, starts with none (Steve 2026-12-26: "New characters shouldn't have any achievements"). Companions and rare mounts are still every character's to use, but count for one only once it has found one itself (then all of them do, as none drops twice); rare elites count for whoever slew them; the two for every class ask for this character's own level in its class and the others' in theirs. A Death Knight isn't asked for the levels they wake past, nor to learn to ride.
 Tapping one not yet earned shows how far along it is, and, where it asks for all of something (a continent's zones, a zone's rare elites, a set's pieces), each of them with what's left first. Progress comes from the lifetime stats (`src/ui/stats.ts`) and what the character has, so what was counted before an achievement came in counts towards it. Defined in `src/ui/achievements.ts`.
 The regions are the four continents' zones, the dungeons (Outland's and Northrend's apart) and the raids, all read from the zones there are: a new zone, dungeon or raid gets its explore, quest, boss and rare elite achievements by itself, and a region with nothing in it yet isn't shown. A raid is a zone whose map says `raid`. Old bosses and foes that are in no zone any more aren't asked for.
 In each category those earned come first, then the rest, both in the same set order (Steve 2026-12-24: "There should be a defined order that is followed"), the one you come to them in: the old world's zones and dungeons by level, its raids, then Outland's and Northrend's zones, dungeons and raids (`IN_ORDER`).
 
 | Category | Achievements |
 |---|---|
-| Character | Reach level 10, 20, 30, 40, 50 and 60; learn each riding. Shared: level 60 as each class; level 10, and 60, as every class |
+| Character | Reach level 10, 20, 30, 40, 50 and 60; learn each riding; level 60 as your class; level 10, and 60, as every class |
 | Exploration | Discover 10, 50, 200 and 500 places; explore each zone, every zone of each region, and all of them |
 | Quests | Hand in 1, 10, 25, 50, 100, 250, 500, 1,000 and 2,500; the board's three together 10 and 100 times; one for every zone of each region that gives them (dungeons and raids don't), and of all; 25 in each |
 | Bosses | Defeat each zone's boss (a raid's last is worth 25), every one of each raid (25), of each region (the raids' 100), and all; 10, 50, 250 and 1,000 bosses; the same one 10 times |
-| Rare Elites (shared) | Defeat 1, 10, 50, 100 and 250 different ones; every one of each zone that has two or more, of each region, and of all |
+| Rare Elites | Defeat 1, 10, 50, 100 and 250 different ones; every one of each zone that has two or more, of each region, and of all |
 | Dungeons and Raids | Complete 10, 20 and each ten to 80 different places at the Meeting Stone (Tier 0.5's count apart), and every one (100); complete 1, 10, 50, 200 and 500; without falling, every dungeon of each of the three regions and every raid (50 each), and all of them (100) |
 | Slayer | Defeat 100, 1,000, 5,000, 10,000, 50,000 and 100,000 enemies; 100 of each family, and of all of them; 1,000 of each of the twelve big families; one of every kind of foe |
 | Combat | Deal 100,000, a million, a hundred million, a billion and ten billion damage; 100, 1,000, 10,000, 40,000 and 150,000 in one hit; defeat 5, 10 and 15 within two seconds, and 250, 1,000 and 5,000 in a row without falling; 100, 1,000 and 25,000 critical hits; dodge 100 and 1,000 blows; interrupt 10 and 100 spells; fill the fury ring 10 and 250 times; clear 10, 100, 500 and 2,500 camps |
 | Loot | Pick up 10, 100, 500 and 2,500 items, 1, 10, 50 and 250 blues, 1, 10 and 100 epics; open 1, 25 and 100 chests; earn 1, 25 and 250 gold from quests and bodies; buy each bag; wear blue or better, epic, or one class set in all six armour slots |
-| Collections | Find each of your class's 13 sets, and all; own 1, 10 and 25 mounts, one of each kind sold, and all sold. Shared: find 1, 5, 15, 30 and all 45 companions; 1, 5 and all 23 rare mounts; the five Qiraji Battle Tanks |
+| Collections | Find each of your class's 13 sets, and all; own 1, 10 and 25 mounts, one of each kind sold, and all sold; find 1, 5, 15, 30 and all 45 companions; 1, 5 and all 23 rare mounts; the five Qiraji Battle Tanks |
 
 ## Titles
 Some achievements bring a **title** to wear with the name (Steve, 2026-12-24: "Add titles"). Pick one in Character → Collections → **Titles** (or tap the name on the Character screen, once one's earned); tap the one worn to take it off. It shows on the Character screen and on the character select's dais, never over the player's head (Steve, 2026-12-18). Defined in `src/ui/titles.ts`.
-A title does nothing but look good. One earned by what an account shares may be worn by any character; a class order's only by its own class. Achievements earned before titles came in have theirs already. Every faction brings one too, once Exalted with it (Steve, 2026-12-25: "And reputations"), read from the standing itself, as a faction only one side knows has no achievement. WoW's own title wherever it has one for much the same feat (its class orders', its raids', the Explorer, the Seeker, Loremaster, Jenkins), under our spelling of any name; the rest are ours.
+A title does nothing but look good. Each is worn by the character who earned it. Achievements earned before titles came in have theirs already. Every faction brings one too, once Exalted with it (Steve, 2026-12-25: "And reputations"), read from the standing itself, as a faction only one side knows has no achievement. WoW's own title wherever it has one for much the same feat (its class orders', its raids', the Explorer, the Seeker, Loremaster, Jenkins), under our spelling of any name; the rest are ours.
 
 | Title | Earned by |
 |---|---|
@@ -3503,7 +3505,7 @@ A title does nothing but look good. One earned by what an account shares may be 
 | Archdruid *name* | Reach level 60 as a Druid |
 | Farseer *name* | Reach level 60 as a Shaman |
 | Deathlord *name* | Reach level 60 as a Death Knight |
-| *name* the Supreme | Reach level 60 as every class (shared) |
+| *name* the Supreme | Reach level 60 as every class |
 | Pathfinder *name* | Discover 50 places |
 | *name* the Explorer | Explore every zone |
 | *name* the Dependable | Hand in all three of the board’s quests together 10 times |
@@ -3528,8 +3530,8 @@ A title does nothing but look good. One earned by what an account shares may be 
 | *name*, Bane of the Fallen King | Defeat every boss of Icecrown Citadel |
 | Twilight Vanquisher *name* | Defeat Halion in The Ruby Sanctum |
 | *name* the Conqueror | Defeat every boss of every raid |
-| Headhunter *name* | Defeat 50 different rare elites (shared) |
-| *name* the Insane | Defeat every rare elite (shared) |
+| Headhunter *name* | Defeat 50 different rare elites |
+| *name* the Insane | Defeat every rare elite |
 | *name* the Patient | Complete 200 dungeons and raids |
 | *name* the Light of Dawn | Complete every dungeon and raid at the Meeting Stone, Tier 0.5 and all |
 | *name* the Undying | Complete every raid without falling |
@@ -3549,9 +3551,9 @@ A title does nothing but look good. One earned by what an account shares may be 
 | *name* the Hoarder | Pick up 2,500 items |
 | *name* the Wealthy | Earn 250 gold from quests and fallen enemies |
 | *name* the Magnificent | Find every piece of every one of your class’s sets |
-| Zookeeper *name* | Find 30 companions (shared) |
+| Zookeeper *name* | Find 30 companions |
 | Stable Master *name* | Own 25 mounts |
-| *name* the Beastlord | Find every rare mount (shared) |
+| *name* the Beastlord | Find every rare mount |
 | *name* the Diplomat | Become Exalted with 10 factions |
 | *name* the Exalted | Become Exalted with 20 factions |
 | Ambassador *name* | Become Exalted with every city |

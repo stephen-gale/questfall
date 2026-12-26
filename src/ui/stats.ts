@@ -4,9 +4,8 @@
 import type { GameEvent, Recent, State } from '../engine/types';
 import { homeSide } from '../engine/sides';
 import { markSaved } from './cloud';
-import { ACHIEVEMENTS, newlyEarned, type Achievement, type Progress } from './achievements';
-import { asRareMounts, sharedFinds, type Found } from './sharedPool';
-import { isClassMount } from '../engine/mounts';
+import { newlyEarned, type Achievement, type Progress } from './achievements';
+import { ownMounts, type Profile } from './profile';
 
 export interface Stats {
   timePlayed: number; // seconds in runs (not paused or on menus)
@@ -52,8 +51,7 @@ export interface Stats {
   atOnce?: number; // the most enemies defeated within AT_ONCE seconds
   streak?: number; bestStreak?: number; // enemies defeated since you last fell, and the most
   classes?: Record<string, number>; // the highest level reached as each class (the account's only)
-  had?: Found; // the companions and mounts found by any character, as the account's shared achievements last saw them
-  earned: Record<string, number>; // achievements earned: when (ms since 1970); the account's: those shared by every character
+  earned: Record<string, number>; // achievements earned: when (ms since 1970); the account's: when those every character shared were, till 2026-12-26
 }
 
 const KEY = 'laststand-stats';
@@ -87,8 +85,8 @@ export function loadStats(): Stats {
 }
 
 /** Account-wide stats (`laststand-account`): every character's there is (the one in play and the roster's), rolled up as
- *  the game opens, so one deleted no longer counts (Steve 2026-12-26). Only two things are the account's own: the time
- *  played, deleted characters' too, and when the shared achievements were earned. */
+ *  the game opens, so one deleted no longer counts (Steve 2026-12-26). Only the time played is
+ *  the account's own, deleted characters' too. */
 export const ACCOUNT_KEY = 'laststand-account';
 /** One set of stats added into another: counts summed, bests kept. */
 export function rollUp(into: Stats, s: Partial<Stats>) {
@@ -192,11 +190,13 @@ export function track(events: GameEvent[], s: State) {
   }
 }
 
-/** What the achievements are read from, for the character in play. */
-export type Has = Pick<Progress, 'worn' | 'bags' | 'rides' | 'swiftRides' | 'looks' | 'pets' | 'mounts' | 'cls'> & { recent?: Pick<Recent, 'reps'>; race?: string };
-export const progress = (level: number, p: Has): Progress => ({ stats, account, level, worn: p.worn, bags: p.bags, rides: p.rides, swiftRides: p.swiftRides, looks: p.looks, pets: p.pets, mounts: p.mounts, cls: p.cls, side: homeSide(p.race), reps: p.recent?.reps });
-/** Every achievement the character in play has: its own, and those every character shares. */
-export const allEarned = (): Record<string, number> => ({ ...account.earned, ...stats.earned });
+/** What the achievements are read from. What's found is every character's to use (sharedPool.ts), but counts for one only
+ *  once it has found one itself: a new character starts with none (Steve 2026-12-26). */
+export type Has = Pick<Progress, 'worn' | 'bags' | 'rides' | 'swiftRides' | 'looks' | 'pets' | 'mounts' | 'cls'> & Pick<Partial<Profile>, 'found'> & { recent?: Pick<Recent, 'reps'>; race?: string };
+export const progress = (level: number, p: Has, own = stats): Progress => ({ stats: own, account, level, worn: p.worn, bags: p.bags, rides: p.rides, swiftRides: p.swiftRides, looks: p.looks,
+  pets: p.found?.pets.length ? p.pets : [], mounts: p.found?.mounts.length ? p.mounts : ownMounts(p as Profile), cls: p.cls, side: homeSide(p.race), reps: p.recent?.reps });
+/** Every achievement a character has, those it has reached but not yet been given included (it's waiting in the roster). */
+export const earnedBy = (level: number, p: Has, own: Stats): Record<string, number> => ({ ...own.earned, ...Object.fromEntries(newlyEarned(progress(level, p, own)).map(a => [a.id, 1])) });
 
 /** The highest level reached as a class, by any character. */
 export function noteClass(cls: string, level: number) {
@@ -204,23 +204,12 @@ export function noteClass(cls: string, level: number) {
   (account.classes ??= {})[cls] = level; dirty = true;
 }
 
-/** As the game opens, once every character's class is noted: the shared achievements that only characters since deleted had
- *  made good are the account's no more. (One that asks for all of something stays if its list has only grown since.) */
-export function dropUnearned() {
-  const now = sharedFinds(), of = (a: Partial<Stats>, had: Found): Progress => ({ stats: account, account: { ...emptyStats(), ...a }, level: 1, worn: {}, pets: had.pets, mounts: had.mounts } as Progress);
-  const before = of(was ?? account, was?.had ?? now), after = of(account, now);
-  for (const a of ACHIEVEMENTS) if (a.shared && account.earned[a.id] && a.have(after) < a.goal && (!a.parts || a.have(after) < a.have(before))) { delete account.earned[a.id]; dirty = true; }
-  account.had = now;
-}
-
-/** Mark the achievements whose goals are now reached as earned (now), and say which. */
-export function checkAchievements(level: number, p: Has): Achievement[] {
+/** Mark the achievements whose goals are now reached as earned (now), and say which. `opening`: as the game opens, when
+ *  one that was shared till 2026-12-26 keeps the day it was earned. */
+export function checkAchievements(level: number, p: Has, opening = false): Achievement[] {
   if (p.cls) noteClass(p.cls, level);
-  const had = account.had ??= { pets: [], mounts: [] };
-  for (const id of p.pets ?? []) if (!had.pets.includes(id)) had.pets.push(id);
-  for (const id of asRareMounts(p.mounts)) if (!had.mounts.includes(id) && !isClassMount(p.cls, id)) had.mounts.push(id);
   const fresh = newlyEarned(progress(level, p)), now = Date.now();
-  for (const a of fresh) (a.shared ? account : stats).earned[a.id] = now;
+  for (const a of fresh) stats.earned[a.id] = (opening && account.earned[a.id]) || now;
   if (fresh.length) dirty = true;
   return fresh;
 }
