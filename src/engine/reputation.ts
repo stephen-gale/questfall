@@ -24,6 +24,9 @@ export const REPS = {
   orgrimmar: F('old', 'Orgrimmar', 'durotar', 'barrens', 'canyons', 'badlands', 'swamp', 'ragefire'),
   thunderbluff: F('old', 'Thunder Bluff', 'mulgore', 'thousandneedles', 'forest', 'wailingcaverns', 'razorfenkraul', 'razorfendowns'),
   undercity: F('old', 'Undercity', 'tirisfal', 'silverpine', 'shadowfang', 'scarletgraveyard', 'scarletlibrary', 'scarletarmoury', 'scarletcathedral'),
+  silvermoon: H('old', 'Silvermoon City', 'eversong'),
+  tranquillien: H('old', 'Tranquillien', 'ghostlands'),
+  exodar: A('old', 'Exodar', 'azuremyst', 'bloodmyst'),
   arathor: A('old', 'The League of Arathor', 'arathi'),
   stormpike: A('old', 'Stormpike Guard', 'alterac'),
   wildhammer: A('old', 'Wildhammer Clan', 'hinterlands'),
@@ -118,6 +121,6 @@ export function earn(r: Reps, id: RepId, points: number): Standing[] {
 /** What a save holds, as it's read: factions there are, and points that are points. */
 export const repsFrom = (reps: Reps['reps']): NonNullable<Reps['reps']> => Object.fromEntries(Object.entries(reps ?? {}).filter(([id, n]) => isRep(id) && Number.isFinite(n) && n > 0).map(([id, n]) => [id, Math.min(REP_MAX, n)]));
 /** Those that are a place's name, which take no "the" in a sentence. */
-const PLACES = /^(Stormwind|Ironforge|Darnassus|Orgrimmar|Thunder Bluff|Silvermoon City|Timbermaw Hold|Honor Hold|Sporeggar|Ogri'la|Thrallmar|Netherwing)$/;
+const PLACES = /^(Stormwind|Ironforge|Darnassus|Orgrimmar|Thunder Bluff|Silvermoon City|Tranquillien|Timbermaw Hold|Honor Hold|Sporeggar|Ogri'la|Thrallmar|Netherwing)$/;
 /** A faction's name within a sentence. */
 export const inWords = (id: RepId) => { const { name } = REPS[id]; return name.startsWith('The ') ? `t${name.slice(1)}` : PLACES.test(name) ? name : `the ${name}`; };

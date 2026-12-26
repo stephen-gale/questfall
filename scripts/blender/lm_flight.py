@@ -5,8 +5,9 @@
 #   lm_roost_hippogryph  the Night Elves': a low cradle of curved, dark, carved timber with hay in it, on red posts
 #   lm_roost_wyvern      split logs stood on end in a tight ring, uneven, bound twice round with rope: the wyvern on top
 #   lm_roost_bat         a crooked post and beam with iron skulls on it, spiked hoops hung from it on chains for the bats
+#   lm_roost_dragonhawk  the blood elves': a cream and ochre dais with a red cushion on it, gold horns curling up round it
 #   lm_flag_<beast>      the banner beside the flight master: a gryphon on red, a stag's head on violet, a wyvern's wing
-#                        on oxblood, a bat on black
+#                        on oxblood, a bat on black, Silvermoon's phoenix on scarlet
 #
 # What stands round each (barrels, straw, a drum, a shovel) is part of it. Each is at most about 1.5 m from its middle
 # where you can walk; its back is away from the way the beast faces.
@@ -198,6 +199,25 @@ def outline(k, pts, y, paint, s=1.0, at=(0, 0)):
         k._add(bm, paint, None)
 
 
+def dragonhawk():
+    k = Kit('lm_roost_dragonhawk', seed=905)
+    CREAM, OCHRE, GILT, SILK = Paint('#b8a88c', top='#e0d4b8', dark=0.66, blotch=0.25), Paint('#a0622a', top='#cc8c44', dark=0.62, blotch=0.3), Paint('#c89430', top='#ecc058', dark=0.7, blotch=0.2), Paint('#98201c', top='#cc3c2c', dark=0.66, blotch=0.25)
+    k.cyl(1.36, 1.28, 0.14, (0, 0, 0), n=16, paint=CREAM); k.cyl(1.06, 0.92, 0.3, (0, 0, 0.14), n=16, paint=CREAM); k.cyl(1.06, 1.14, 0.1, (0, 0, 0.44), n=16, paint=OCHRE)
+    k.ball(1, (0, 0, 0.54), scale=(0.98, 0.98, 0.2), paint=SILK, sub=3)
+    for i in range(8):  # (gold studs round the lip, and a tassel under each other one)
+        a = i / 8 * math.tau; c, s = math.cos(a), math.sin(a); k.ball(0.07, (c * 1.12, s * 1.12, 0.5), paint=GILT, sub=1)
+    for a in (0.62, 2.52, 3.76, 5.66):  # (horns at its corners, swept out, up and curled in again)
+        c, s = math.cos(a), math.sin(a)
+        k.tube([(c * 0.95, s * 0.95, 0.08), (c * 1.3, s * 1.3, 0.34), (c * 1.42, s * 1.42, 0.8), (c * 1.28, s * 1.28, 1.2), (c * 1.02, s * 1.02, 1.34), (c * 0.92, s * 0.92, 1.18)], [0.15, 0.17, 0.14, 0.1, 0.07, 0.0], paint=GILT, n=6)
+        k.ball(0.1, (c * 1.4, s * 1.4, 0.36), paint=OCHRE, sub=1)
+    # A dish of fruit and a tall jar behind it.
+    x, y = 0.62, 1.78
+    k.cyl(0.2, 0.08, 0.3, (x, y, 0), n=8, paint=OCHRE); k.cyl(0.08, 0.36, 0.2, (x, y, 0.3), n=10, paint=OCHRE)
+    for i in range(6): a = i * 1.05; k.ball(0.1, (x + math.cos(a) * 0.18, y + math.sin(a) * 0.18, 0.54), paint=Paint(('#c03890', '#e0a828', '#58a040')[i % 3], dark=0.7), sub=1)
+    k.cyl(0.16, 0.28, 0.42, (-0.7, 1.7, 0), n=9, paint=SILK); k.cyl(0.28, 0.13, 0.32, (-0.7, 1.7, 0.42), n=9, paint=SILK); k.cyl(0.13, 0.2, 0.14, (-0.7, 1.7, 0.74), n=9, paint=GILT)
+    k.export(OUT)
+
+
 GRYPHON_SIGN = [  # (a gryphon rearing: an eagle's hooked head and claws, a great wing raised, a lion's haunch and tail)
     (-0.5, 0.2), (-0.42, 0.33), (-0.28, 0.38), (-0.16, 0.32), (-0.1, 0.2), (-0.04, 0.12), (0.0, 0.34), (0.08, 0.52), (0.22, 0.64), (0.2, 0.52), (0.36, 0.56), (0.3, 0.43), (0.46, 0.42), (0.36, 0.31), (0.48, 0.24), (0.34, 0.18), (0.4, 0.07), (0.24, 0.05),
     (0.26, -0.08), (0.36, -0.12), (0.42, -0.02), (0.38, 0.0), (0.5, 0.08), (0.52, -0.06), (0.46, -0.18), (0.3, -0.24), (0.32, -0.36), (0.42, -0.5), (0.22, -0.5), (0.18, -0.34), (0.06, -0.26), (0.02, -0.38), (0.08, -0.5), (-0.12, -0.5),
@@ -211,6 +231,11 @@ WYVERN_SIGN = [  # (a wyvern's two wings and its barbed tail)
 BAT_SIGN = [  # (a bat hung by its feet, wings half spread)
     (0.05, 0.46), (0.06, 0.2), (0.2, 0.28), (0.44, 0.24), (0.36, 0.06), (0.4, -0.14), (0.26, -0.06), (0.2, -0.22), (0.1, -0.1), (0.1, -0.24), (0.16, -0.46), (0.05, -0.34),
     (-0.05, -0.34), (-0.16, -0.46), (-0.1, -0.24), (-0.1, -0.1), (-0.2, -0.22), (-0.26, -0.06), (-0.4, -0.14), (-0.36, 0.06), (-0.44, 0.24), (-0.2, 0.28), (-0.06, 0.2), (-0.05, 0.46)]
+
+
+PHOENIX_SIGN = [  # (Silvermoon's phoenix: wings thrown up either side, a crested head, a long tail of flame)
+    (0.0, 0.42), (0.06, 0.3), (0.05, 0.14), (0.16, 0.12), (0.28, 0.24), (0.32, 0.52), (0.4, 0.3), (0.5, 0.38), (0.48, 0.14), (0.38, -0.02), (0.24, -0.1), (0.12, -0.12), (0.12, -0.26), (0.24, -0.42), (0.1, -0.38), (0.0, -0.6),
+    (-0.1, -0.38), (-0.24, -0.42), (-0.12, -0.26), (-0.12, -0.12), (-0.24, -0.1), (-0.38, -0.02), (-0.48, 0.14), (-0.5, 0.38), (-0.4, 0.3), (-0.32, 0.52), (-0.28, 0.24), (-0.16, 0.12), (-0.05, 0.14), (-0.12, 0.3)]
 
 
 def banner(name, cloth, trim, sign, mark, pole, shape):
@@ -250,9 +275,10 @@ FLAGS = {
     'gryphon': ('#a02420', '#d8b050', GRYPHON_SIGN, '#e8e4d8', BEAM, 'point'),
     'hippogryph': ('#3a2068', '#c8a040', STAG_SIGN, '#e8c848', Paint('#a89c84', top='#c8bca4', dark=0.6, blotch=0.3), 'square'),
     'wyvern': ('#7a1a14', '#2c2422', WYVERN_SIGN, '#dcd6c6', LOG, 'tail'),
+    'dragonhawk': ('#b01c1c', '#dca63c', PHOENIX_SIGN, '#f0c050', Paint('#a8742c', top='#d8a448', dark=0.65, blotch=0.25), 'point'),
     'bat': ('#33284a', '#5c6470', BAT_SIGN, '#b8c4a8', GRIM, 'torn'),
 }
-for fn in (gryphon, hippogryph, wyvern, bat):
+for fn in (gryphon, hippogryph, wyvern, bat, dragonhawk):
     if not ONLY or f'roost_{fn.__name__}' in ONLY: fn()
 for nm, a in FLAGS.items():
     if not ONLY or f'flag_{nm}' in ONLY: banner(nm, *a)

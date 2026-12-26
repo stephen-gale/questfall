@@ -1721,6 +1721,7 @@ export class View {
   private static FLIERS: Record<Beast, { height: number; y: number; z: number; clip: string; rate: number }> = {
     gryphon: { height: 3.3, y: 1.35, z: -0.05, clip: 'Run', rate: 0.55 }, hippogryph: { height: 3.5, y: 1.35, z: -0.05, clip: 'Run', rate: 0.55 },
     wyvern: { height: 3.3, y: 1.6, z: -0.05, clip: 'Run', rate: 0.55 }, bat: { height: 3.2, y: 1.35, z: -0.05, clip: 'Fly', rate: 0.8 },
+    dragonhawk: { height: 3.1, y: 1.4, z: -0.05, clip: 'Run', rate: 0.8 },
   };
   /** The beast of the flight master you're flying from (after a reload in mid-air, the one you're bound for), swapped in
    *  once its model's here: the gryphon till then. */

@@ -20,7 +20,7 @@ const FOLK = { walk: 1.2, pause: 2.5, look: 6 };
 /** The flight master's beast on its roost (scripts/blender/lm_flight.py): its model, how tall it stands, how high its feet
  *  are (in the trough's hay, on top of the logs) and how far forward of the roost's middle. A bat hangs by them. */
 const ROOSTED: Record<Beast, { height: number; up: number; on: number; hung?: boolean }> = {
-  gryphon: { height: 2.3, up: 0.5, on: 0 }, hippogryph: { height: 2.5, up: 0.4, on: 0 }, wyvern: { height: 2.2, up: 1.62, on: 0 }, bat: { height: 2.0, up: 3.0, on: 0.75, hung: true },
+  gryphon: { height: 2.3, up: 0.5, on: 0 }, hippogryph: { height: 2.5, up: 0.4, on: 0 }, wyvern: { height: 2.2, up: 1.62, on: 0 }, bat: { height: 2.0, up: 3.0, on: 0.75, hung: true }, dragonhawk: { height: 2.2, up: 0.72, on: 0 },
 };
 /** The idles townsfolk may stand in besides their own (the races' figures have them: scripts/ual.mjs). */
 const IDLES = ['UAL_Idle', 'UAL_Idle_Talk'];

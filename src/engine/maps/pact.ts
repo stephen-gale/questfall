@@ -33,13 +33,15 @@ export const PACT_TOWNS: Partial<Record<ZoneId, Landing>> = {
   plains: { at: "Jerod's Landing", scouts: true }, westfall: { at: 'The Dust Plains', scouts: true }, redridge: { at: 'Three Corners', scouts: true }, haunted: { at: 'The Hushed Bank', scouts: true },
   dunmorogh: { at: 'Misty Pine Refuge', scouts: true }, lochmodan: { at: 'Grizzlepaw Ridge', scouts: true }, wetlands: { at: 'Direforge Hill', scouts: true }, teldrassil: { at: [108, 49], sett: 'The Cleft', scouts: true },
   darkshore: { at: 'The Long Wash', scouts: true }, deadwind: { at: "Ariden's Camp", scouts: true }, blastedlands: { at: 'Garrison Armory', scouts: true },
+  azuremyst: { at: 'Moongraze Woods', scouts: true }, bloodmyst: { at: 'Bladewood', scouts: true },
 };
 
-/** And where a Alliance character lands in the ten zones whose own town is the Horde's: the Alliance's fort or camp there in WoW
+/** And where a Alliance character lands in the twelve zones whose own town is the Horde's: the Alliance's fort or camp there in WoW
  *  (`scouts`: it has no town there, only a fort or a dig at most). */
 export const CAMPS: Partial<Record<ZoneId, Landing>> = {
   durotar: { at: 'Tiragarde Keep', scouts: true }, barrens: { at: 'Northwatch Hold', scouts: true }, mulgore: { at: "Bael'dun Digsite", scouts: true }, canyons: { at: 'Stonetalon Peak' }, badlands: { at: "Hammertoe's Digsite", scouts: true }, swamp: { at: 'The Harborage' },
   silverpine: { at: 'Ambermill', scouts: true }, tirisfal: { at: 'Nightmare Vale', scouts: true }, thousandneedles: { at: [14, 66], sett: 'Thalanaar' }, forest: { at: 'The Forgotten Coast', sett: 'Feathermoon Stronghold' },
+  eversong: { at: 'Goldenbough Pass', scouts: true }, ghostlands: { at: "An'daroth", scouts: true },
 };
 /** The Horde's towns that are a landmark of their own: that stands, held as its posts are, not a town of huts in its place. */
 const HOLDS = new Set<ZoneId>(['arathi', 'dragonblight', 'borean', 'wintergrasp', 'hellfire', 'nagrand', 'terokkar', 'bladesedge', 'shadowmoon']);

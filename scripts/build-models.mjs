@@ -1041,7 +1041,7 @@ MODELS.folk_mage_human = { src: mob('mage'), drop: UNARMED.filter(n => n !== '2H
 const TOWNSFOLK = { human: ['man', 'worker', 'cook', 'elder', 'guard', 'goodwife', 'woman', 'lady', 'lass', 'flyer', 'flywoman', 'northflyer', 'argent'], dwarf: ['worker', 'man', 'goodwife', 'woman', 'cook', 'guard', 'flyer', 'flywoman', 'greenflyer'],
   gnome: ['man', 'cook', 'lass', 'woman', 'flyer'], nightelf: ['elder', 'man', 'lady', 'woman', 'lass', 'flyer', 'flywoman', 'redflyer'],
   // (each settlement its own people, Steve 2026-12-24: src/engine/peoples.ts)
-  goblin: ['man', 'worker', 'cook', 'guard', 'woman', 'lass', 'goodwife', 'flyer', 'snowflyer'], draenei: ['man', 'elder', 'lady', 'woman', 'goodwife', 'flywoman'], highelf: ['man', 'elder', 'guard', 'lady', 'woman', 'flyer'],
+  goblin: ['man', 'worker', 'cook', 'guard', 'woman', 'lass', 'goodwife', 'flyer', 'snowflyer'], draenei: ['man', 'elder', 'lady', 'woman', 'goodwife', 'flywoman', 'guard'], bloodelf: ['man', 'elder', 'guard', 'flyer', 'woman', 'lady', 'lass', 'goodwife'], highelf: ['man', 'elder', 'guard', 'lady', 'woman', 'flyer'],
   orc: ['man', 'worker', 'guard', 'woman', 'goodwife', 'flyer', 'argentwoman'], troll: ['man', 'worker', 'woman'], tauren: ['man', 'elder', 'guard', 'woman', 'goodwife', 'flyer', 'flywoman'], deathless: ['man', 'elder', 'guard', 'lady', 'goodwife', 'flyer'] };
 MODELS.folk_guard_broken = { src: mob('broken'), clips: ['Idle', 'Walking_A'] }; // (Telaar's watchers)
 // The rare elites' bodies (scripts/blender/rares.py): each built as the mob it's of, with its clips. Only rarehyena is

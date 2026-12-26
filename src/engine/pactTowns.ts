@@ -1,7 +1,8 @@
 // The Horde's towns in the zones, each built of its own people's buildings (Steve 2026-12-25: "Do a review of horde buildings and
 // settlements. Do a census and use visual references"): the orcs' stone inns and burrows, the tauren's tepees and hide tents, the
 // trolls' thatched halls, the Forsaken' slate-roofed houses, the clay halls of Outland and the iron holds of Northrend. The census,
-// town by town with the pictures: docs/horde-towns.md. The models: scripts/blender/lm_pact.py, lm_pact2.py and lm_pact3.py (`lm_pt_<id>.glb`); a town's piece is
+// town by town with the pictures: docs/horde-towns.md. The lands round Silvermoon and the draenei's isles
+// (2026-12-26) have theirs here too, the Alliance's among them. The models: scripts/blender/lm_pact.py, lm_pact2.py, lm_pact3.py and lm_newtowns.py (`lm_pt_<id>.glb`); a town's piece is
 // `t_<home|market|wall|gate|watch|flag>_pt<id>`.
 import { PACT_SOLIDS } from './pactSolids';
 
@@ -25,7 +26,8 @@ export interface Kit {
   yard: string[];
 }
 /** What stands about the yards (scripts/blender/lm_pact3.py), and how wide each is solid (m). */
-export const YARD: Record<string, number> = { stores: 1.3, hidestores: 1.3, spit: 1.2, tanrack: 1.1, spears: 1, fishrack: 1.2, logpile: 1.2, bones: 0.8, headstones: 1 };
+export const YARD: Record<string, number> = { stores: 1.3, hidestores: 1.3, spit: 1.2, tanrack: 1.1, spears: 1, fishrack: 1.2, logpile: 1.2, bones: 0.8, headstones: 1,
+  fwlamp: 0.5, fwplanter: 0.8, fwbench: 1.2, fwtopiary: 0.6, trlamp: 0.5, trbarrels: 0.8, azgems: 0.8, azcrates: 1, azscrap: 0.9, aztorch: 0.4, blgems: 0.8, bltorch: 0.4 };
 const FIRE: Kit['heart'] = ['lm_org_bonfire', 1.4], PIT: Kit['heart'] = ['lm_firepit', 0.7];
 const pt = (id: string, r: number): [string, number] => [`lm_pt_${id}`, r];
 const ORC = { yard: ['stores', 'spit', 'spears', 'tanrack', 'logpile', 'bones', 'stores', 'spears'], stall: 'stall', heart: FIRE, flag: 'banner' }, STAKES = { wall: 'stakes', gate: 'gate' };
@@ -33,6 +35,12 @@ const TAUREN = { yard: ['tanrack', 'hidestores', 'spit', 'logpile', 'tanrack', '
 const TROLL = { yard: ['fishrack', 'hidestores', 'spit', 'fishrack', 'logpile', 'tanrack', 'bones', 'spears'], stall: 'trolstall', heart: pt('cauldron', 1.6), flag: 'maskpost' };
 const BRILL = { yard: ['headstones', 'hidestores', 'logpile', 'headstones'], stall: 'cartstall', heart: pt('gibbet', 1.8), flag: 'dbanner' };
 const CLAY = { yard: ['tanrack', 'stores', 'spit', 'bones', 'spears', 'tanrack', 'logpile'], stall: 'stall', heart: FIRE, flag: 'banner' }, IRON = { yard: ['stores', 'spears', 'logpile', 'spit', 'stores', 'spears', 'tanrack'], stall: 'ironstall', heart: FIRE, flag: 'banner', wall: 'ironwall', gate: 'irongate' };
+/** The blood elves' two (lm_newtowns.py): Falconwing Square's cream court, and Tranquillien, half of it gone to the Scourge's blight. */
+const SQUARE = { yard: ['fwtopiary', 'fwlamp', 'fwplanter', 'fwbench', 'fwtopiary', 'fwplanter', 'fwlamp'], stall: 'fwstall', heart: pt('fwfount', 2.5), flag: 'fwbanner' };
+/** The draenei's: the Exodar's hull plates and navy cloth. */
+const HULL = { stall: 'azstall', heart: pt('azcrystal', 1.7), flag: 'aztorch' };
+/** A blood elves' camp on the draenei's isles: silk tents. */
+const SILK: Kit = { ...SQUARE, yard: ['fwlamp', 'fwplanter', 'spears', 'fwlamp', 'fwplanter'], heart: PIT, halls: ['qpavilion'], homes: ['qtent', 'qtent', 'qtent', 'qtent'], about: [['mk_weaponstand', 0.5]] };
 /** A scouts' camp in the Alliance's country, where WoW's Horde has no town: tents and burrows round a fire. */
 const camp = (fence = false): Kit => ({ ...ORC, heart: PIT, halls: ['barrack'], homes: ['bivouac', 'burrow', 'bivouac', 'burrow', 'bivouac'], about: [pt('warcart', 1.8), ['mk_weaponstand', 0.5]], ...(fence && { ...STAKES, watch: ['campwatch'] }) });
 
@@ -48,6 +56,10 @@ export const SHARED_KITS: Record<string, Kit> = {
   forest: { ...TAUREN, ...HIDE, halls: ['tlodge', 'tlodge'], homes: ['roundtent', 'belltent', 'roundtent', 'belltent'], watch: ['campwatch'], about: [pt('eagle', 1.8)] },
   tirisfal: { ...BRILL, halls: ['brillhall', 'brillchapel'], homes: ['brillhouse', 'brillhouse', 'brillhouse', 'brillhouse'], about: [['hw_post_lantern', 0.2], pt('dbanner', 0.4)] },
   silverpine: { ...BRILL, heart: ['hw_post_lantern', 0.3], halls: ['brillchapel', 'crypt'], homes: ['crypt', 'ridgetent', 'crypt', 'ridgetent'], about: [pt('dbanner', 0.4), pt('gibbet', 1.8)] },
+  eversong: { ...SQUARE, wall: 'fwwall', gate: 'fwgate', halls: ['fwinn', 'fwspire'], homes: ['fwhouse', 'fwhouse2', 'fwhouse', 'fwhouse2'], about: [pt('fwbench', 1.2)] },
+  ghostlands: { yard: ['trlamp', 'trbarrels', 'headstones', 'trlamp', 'trbarrels', 'logpile'], stall: 'trstall', heart: pt('trheart', 2), flag: 'trbanner', wall: 'trrail', gate: 'trgate', halls: ['trinn', 'trtower'], homes: ['trhouse', 'trhouse2', 'trhouse', 'trhouse2'], about: [pt('trbarrels', 0.8)] },
+  azuremyst: { ...HULL, yard: ['azgems', 'azcrates', 'aztorch', 'azscrap', 'azgems', 'azcrates'], halls: ['azinn', 'azhull'], homes: ['aztent', 'aztent2', 'aztent', 'aztent2'], about: [pt('azscrap', 0.9)] },
+  bloodmyst: { yard: ['blgems', 'azcrates', 'bltorch', 'azscrap', 'blgems', 'azcrates'], stall: 'blstall', heart: pt('blcrystal', 1.7), flag: 'bltorch', halls: ['blpods', 'bltower'], homes: ['blpod', 'bltent', 'blpod', 'bltent'], about: [pt('azscrap', 0.9)] },
 };
 /** His own where the Alliance has another (maps/pact.ts). */
 export const PACT_KITS: Record<string, Kit> = {
@@ -74,11 +86,11 @@ export const PACT_KITS: Record<string, Kit> = {
   dragonblight: { ...IRON, halls: ['ironhold', 'ironhut'], homes: ['ironhut', 'ironhut', 'ironhut', 'ironhut'], watch: ['irontower'], about: [pt('warcart', 1.8)] },
   grizzly: { ...IRON, halls: ['ironhold', 'barrack'], homes: ['ironhut', 'ironhut', 'bivouac', 'ironhut'], watch: ['irontower'], about: [pt('warcart', 1.8)] },
   wintergrasp: { ...IRON, halls: ['ironhold', 'barrack'], homes: ['ironhut', 'bivouac', 'ironhut', 'bivouac'], watch: ['irontower'], about: [pt('warcart', 1.8), ['mk_weaponstand', 0.5]] },
-  ...Object.fromEntries(['plains', 'westfall', 'redridge', 'haunted', 'dunmorogh', 'lochmodan', 'teldrassil', 'darkshore', 'deadwind'].map(k => [k, camp()])), wetlands: camp(true), blastedlands: camp(true),
+  ...Object.fromEntries(['plains', 'westfall', 'redridge', 'haunted', 'dunmorogh', 'lochmodan', 'teldrassil', 'darkshore', 'deadwind'].map(k => [k, camp()])), wetlands: camp(true), blastedlands: camp(true), azuremyst: SILK, bloodmyst: SILK,
 };
 
 /** The ones tall enough to hide what's behind them (over 6 m): only ever along the back of the town. */
-const TALL = new Set(['inn', 'warhall', 'tepee', 'zeptower', 'watch', 'brillhall', 'brillchapel', 'gothinn', 'gothtower', 'gothpost', 'ironhold', 'irontower', 'trolhall', 'trolwatch', 'cragden', 'campinn', 'campwatch', 'frostkeep', 'ogrewatch']);
+const TALL = new Set(['inn', 'warhall', 'tepee', 'zeptower', 'watch', 'brillhall', 'brillchapel', 'gothinn', 'gothtower', 'gothpost', 'ironhold', 'irontower', 'trolhall', 'trolwatch', 'cragden', 'campinn', 'campwatch', 'frostkeep', 'ogrewatch', 'fwinn', 'fwspire', 'trinn', 'trtower', 'bltower']);
 export const isTall = (id: string) => TALL.has(id);
 const idOf = (kind: string) => /^(?:t_[a-z]+_pt|lm_pt_)(\w+)$/.exec(kind)?.[1] ?? '';
 /** The model of one of their pieces (ui/world.ts). */

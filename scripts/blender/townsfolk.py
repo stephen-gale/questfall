@@ -44,17 +44,18 @@ DYES = {
     'goblin':   dict(main=[0x9a3a2a, 0x4a5a9a, 0x7a4a2a, 0x5a3a7a], second=[0x4a3a30, 0x3a3a44, 0x6a5030, 0x5a2a2a]),
     'draenei':  dict(main=[0x6a3a8a, 0x2a4a9a, 0x8a2a3a, 0x8a7a5a], second=[0x4a2a4a, 0x3a3a5a, 0x5a4a3a, 0x2a4a5a]),
     'highelf':  dict(main=[0x2a7a4a, 0x5a4a9a, 0x2a5a8a, 0x7a2a6a], second=[0x3a3a5a, 0x5a4a3a, 0x3a4a4a, 0x6a5a3a]),
+    'bloodelf': dict(main=[0x9a1c1e, 0x2a5a48, 0xb0702a, 0x6a1c3a], second=[0x4a2420, 0x3a2a30, 0x7a5a34, 0x5a1c20]),
     'orc':      dict(main=[0x7a2a1a, 0x5a4030, 0x6a4a2a, 0x4a3a30], second=[0x3a2a20, 0x5a3a24, 0x4a4038, 0x2a2420]),
     'troll':    dict(main=[0x8a4a1a, 0x7a2a2a, 0x2a6a5a, 0x8a7a3a], second=[0x4a3a24, 0x5a3a2a, 0x3a3a30, 0x6a4a2a]),
     'tauren':   dict(main=[0xa87848, 0x8a5a34, 0x6a7a5a, 0xa85a34], second=[0x5a3a24, 0x7a5a3a, 0x4a3a30, 0x6a4430]),
     'deathless': dict(main=[0x4a3a5a, 0x3a4a3a, 0x4a3030, 0x3a3a4a], second=[0x2a2a2e, 0x3a302a, 0x4a4a44, 0x2e2436]),
 }
 # The watch's tabard: the town's blue and gold for the Alliance's humans, each other people's own (cloth, trim).
-TABARDS = {'dwarf': (0x7a2a1a, 0xd8a83c), 'goblin': (0x6a4226, 0xc89a40), 'highelf': (0x2a5a9a, 0xd8dce4), 'orc': (0x8a1a14, 0x2a2420),
+TABARDS = {'dwarf': (0x7a2a1a, 0xd8a83c), 'goblin': (0x6a4226, 0xc89a40), 'highelf': (0x2a5a9a, 0xd8dce4), 'bloodelf': (0xb01c1c, 0xe0a83c), 'draenei': (0x2a4a9a, 0xd8a84c), 'orc': (0x8a1a14, 0x2a2420),
            'tauren': (0x8a5a34, 0xd8ccae), 'deathless': (0x43305a, 0x9a94a8)}
 # Peoples whose ears, horns, crests or topknots no hat, hood, veil or helm goes over: they go bareheaded.
-NEW = ('goblin', 'draenei', 'highelf', 'orc', 'troll', 'tauren', 'deathless')
-BARE = ('goblin', 'draenei', 'highelf', 'orc', 'troll', 'tauren')
+NEW = ('goblin', 'draenei', 'highelf', 'bloodelf', 'orc', 'troll', 'tauren', 'deathless')
+BARE = ('goblin', 'draenei', 'highelf', 'bloodelf', 'orc', 'troll', 'tauren')
 LINEN, WOOL_WHITE, LEATHER_C, LEATHER_D, ROPE, GOLD, IRON, MAIL_C, BLUE = 0xd8ccae, 0xece6d8, 0x7a5232, 0x4a3020, 0xa8905a, 0xd8a83c, 0x8a8c90, 0x8a8a8e, 0x2a4a9a
 
 
@@ -86,6 +87,7 @@ FLIGHT = {
     ('snowflyer', 'goblin'): gear('plain', 0xd8d8dc, 0xc4c4cc, pad=0xeeeef2, edge=0xeeeef2, cuff=0x8a6a4a, boot=0x9a8068),
     ('flywoman', 'draenei'): gear('plain', 0x5a1a2c, 0xd8d2c4, cuff=0x2a2a30, boot=0x2a2a30, bare=True),
     ('flyer', 'highelf'): gear('plain', 0x4a2a62, 0x5e4a86, cuff=0xe8e4da, boot=0x6a4426, bare=True),
+    ('flyer', 'bloodelf'): gear('plain', 0xb02420, 0xa82420, pad=0xc02a22, edge=0xe0a83c, cuff=0xc8c4c0, boot=0x7a5434, bare=True),
     ('argent', 'human'): gear('tabard', 0x8a8c94, 0x4a4c56, pad=0xa8acb4, edge=0xd8b050, cuff=0x5a5e6a, boot=0x4a4c56, sign=0xe8c860),
     ('argentwoman', 'orc'): gear('tabard', 0x8a8c94, 0x5a5a60, pad=0x9a9ca4, edge=0xd08a3a, cuff=0xc87a34, boot=0xb8682c, sign=0xe8c860),
 }
@@ -353,7 +355,7 @@ def build(outfit, rig, mats):
             m = metal if kind == 'tabard' else None
             body(MAIN, lo=0.45 if man else 0.6, m=m); tunic(MAIN if kind != 'plain' else SECOND, 0.46)
             belt(LEATH_D, h=0.055)
-            if kind == 'plain': sleeves(CUFF if g['bare'] and RACE == 'highelf' else SKIN if g['bare'] else MAIN, to=0.62)
+            if kind == 'plain': sleeves(CUFF if g['bare'] and RACE in ('highelf', 'bloodelf') else SKIN if g['bare'] else MAIN, to=0.62)
             else: sleeves(MAIN, to=0.62, m=m)
             hands(0.62)
             if not g['bare']: bracers(CUFF, EDGE if kind == 'leather' else None); pads(ALT, EDGE)

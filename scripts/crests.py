@@ -4,10 +4,14 @@
 import json, re, subprocess, sys
 REPO = sys.argv[1]
 # faction: glyph, cloth, emblem (from the pictures)
+# (The draenei's oval seal, which the library has nothing like: a ring in four pieces about a leaf-shaped eye.)
+OVAL = 'M244 24C158 30 92 122 90 244h58c4-84 42-146 96-152zM268 24v68c54 6 92 68 96 152h58C420 122 354 30 268 24zM90 268c2 122 68 214 154 220v-68c-54-6-92-68-96-152zM364 268c-4 84-42 146-96 152v68c86-6 152-98 154-220zM256 150c-30 32-44 68-44 106s14 74 44 106c30-32 44-68 44-106s-14-74-44-106zm0 58c12 16 16 32 16 48s-4 32-16 48c-12-16-16-32-16-48s4-32 16-48z'
 CRESTS = {
   'kingsreach': ('lorc/lion', '#1d2a86', '#f0c84a'), 'ironforge': ('delapouite/warhammer', '#a8441c', '#e8d8b8'), 'gnomeregan': ('lorc/gears', '#3a2a6e', '#c89a5a'),
   'darnassus': ('lorc/oak', '#43325c', '#dcd6e6'), 'orgrimmar': ('delapouite/orc-head', '#a02a14', '#1c1210'), 'thunderbluff': ('lorc/bull', '#a86a3c', '#f0dcb8'),
-  'undercity': ('lorc/cracked-mask', '#2c3a9a', '#e8e6f2'), 'arathor': ('delapouite/dolmen', '#d8a81c', '#fff3c0'), 'stormpike': ('lorc/crossed-axes', '#8e1524', '#f0b83c'),
+  'undercity': ('lorc/cracked-mask', '#2c3a9a', '#e8e6f2'),
+  'silvermoon': ('lorc/eagle-emblem', '#a81c1c', '#f0b83c'), 'tranquillien': ('lorc/feather', '#3a2a5e', '#d8b85a'), 'exodar': (OVAL, '#4a2080', '#c08a4c'),
+  'arathor': ('delapouite/dolmen', '#d8a81c', '#fff3c0'), 'stormpike': ('lorc/crossed-axes', '#8e1524', '#f0b83c'),
   'wildhammer': ('delapouite/griffin-symbol', '#24391f', '#c8904a'), 'steamwheedle': ('delapouite/goblin-head', '#5a4a1c', '#8fd8c8'), 'timbermaw': ('sparker/bear-face', '#3a4a1e', '#d8c08a'),
   'thorium': ('lorc/anvil', '#3c2420', '#f08a3c'), 'argentdawn': ('lorc/sun', '#101a26', '#f2efe6'), 'cenarion': ('lorc/moon', '#1e4a36', '#cfe8ff'),
   'shendralar': ('lorc/book-cover', '#46246e', '#f0a83c'), 'hydraxian': ('lorc/big-wave', '#12408e', '#8ad0ff'), 'zandalar': ('skoll/troll', '#1a5a4a', '#f0c04a'),
@@ -25,6 +29,7 @@ CRESTS = {
 }
 out, authors = {}, set()
 for key, (path, cloth, mark) in CRESTS.items():
+    if path.startswith('M'): out[key] = (cloth, mark, path); continue
     svg = subprocess.run(['git', '-C', REPO, 'show', f'HEAD:{path}.svg'], capture_output=True, text=True, check=True).stdout
     out[key] = (cloth, mark, ' '.join(d for d in re.findall(r'<path[^>]*\sd="([^"]+)"', svg) if d != 'M0 0h512v512H0z'))
     authors.add(path.split('/')[0])

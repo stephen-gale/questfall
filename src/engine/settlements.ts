@@ -27,6 +27,10 @@ export const SETTLE_PAINT = {
   palm: { roof: 0x9a8440, plaster: 0xcbb88c, stone: 0x868a70, wood: 0x76522e },
   fern: { roof: 0x6e7a3a, plaster: 0xbcae88, stone: 0x6c625a, wood: 0x60482e },
   ember: { roof: 0x4a3a38, plaster: 0x9a8a7e, stone: 0x5a504e, wood: 0x4e3830 },
+  sunlit: { roof: 0xb03028, plaster: 0xe4d8c0, stone: 0xb0a48c, wood: 0xa8742c },
+  shade: { roof: 0x8a7838, plaster: 0x98a4a8, stone: 0x707c84, wood: 0x5c5044 },
+  azure: { roof: 0x34427c, plaster: 0xa8b4c4, stone: 0x7c8694, wood: 0x54444c },
+  crimson: { roof: 0x34427c, plaster: 0xb0a4b0, stone: 0x746a74, wood: 0x54444c },
   wood: { roof: 0x3e6430, plaster: 0xc8c49c, stone: 0x747c66, wood: 0x6a4e30 },
 } satisfies Record<string, Paint>;
 export type SettleStyle = keyof typeof SETTLE_PAINT;
@@ -53,6 +57,10 @@ const DRESS: Record<SettleStyle, Bit[]> = {
   palm: [['sw_palm_3', 1.9, 0.4, true], ['sw_palm_4', 1.8, 0.4, true], ['sw_bush_4', 1.3, 0], ['pk_barrel', 1.3, 0.4], ['pk_anchor', 1.2, 0.5], ['pk_cannon', 1.2, 0.6], ['lm_net', 1, 0.5]],
   fern: [['lm_tree_fern', 0.8, 0.4, true], ['lm_fern_low', 0.9, 0], ['lm_fern_low', 0.8, 0], ['cr_rock_c', 1.1, 0.6], ['lm_firepit', 0.8, 0.7], ['mk_pot', MK, 0.3], ['mk_barrel', MK, 0.4]],
   ember: [['un_dead_2', 1.4, 0.4, true], ['lm_obsidian_b', 0.4, 0.5], ['lm_basalt', 0.35, 0.6], ['mk_anvil', MK, 0.4], ['mk_weaponstand', MK, 0.5], ['lm_firepit', 0.8, 0.7], ['mk_barrel', MK, 0.4]],
+  sunlit: [['lm_ft_ever_a', 0.8, 0.5, true], ['lm_ft_everrose', 0.8, 0.5, true], ['lm_fd_everbloom', 1, 0], ['lm_fd_everpetals', 1, 0], ['lm_fd_evergrass', 1, 0]],
+  shade: [['lm_ft_ghost_a', 0.8, 0.5, true], ['lm_ft_ghost_c', 0.8, 0.5, true], ['lm_fd_ghostfern', 1, 0], ['lm_fd_ghostbloom', 1, 0], ['lm_fd_ghostcaps', 1, 0]],
+  azure: [['lm_ft_azurefir_a', 0.8, 0.5, true], ['lm_ft_azurepink', 0.8, 0.5, true], ['lm_fd_azureorchid', 1, 0], ['lm_fd_ammenbloom', 1, 0], ['lm_fd_azuregrass', 1, 0]],
+  crimson: [['lm_ft_bloodfir', 0.8, 0.5, true], ['lm_ft_bloodbare', 0.8, 0.5, true], ['lm_fd_bloodgrass', 1, 0], ['lm_fd_curlweed', 1, 0]],
   wood: [['fe_oak_2', 1.5, 0.5, true], ['fe_willow_1', 1.5, 0.5, true], ['fe_bush_a', F * 1.4, 0], ['fe_rock_b', F * 1.2, 0.5], ['sw_flower_3', 2.6, 0], ['un_log', 1.4, 0.5], ['mk_barrel', MK, 0.4]],
 };
 
@@ -73,6 +81,8 @@ export const SETTLES: Record<string, Settle> = {
   jungle: s('palm', 'red', 'blacksmith'), crater: s('fern', 'yellow', 'blacksmith', 2),
   teldrassil: s('elven', 'blue', 'lumbermill'), darkshore: s('elven', 'green', 'church'), moonwood: s('elven', 'yellow', 'blacksmith'), moonglade: s('elven', 'green', 'church'), cove: s('elven', 'red', 'lumbermill'), felwood: s('jade', 'green', 'lumbermill'),
   forest: s('wood', 'red', 'lumbermill', 2), desert: s('sand', 'yellow', 'blacksmith'), silithus: s('sand', 'green', 'church'),
+  // The lands round Silvermoon, and the draenei's isles.
+  eversong: s('sunlit', 'red'), ghostlands: s('shade', 'red'), azuremyst: s('azure', 'blue'), bloodmyst: s('crimson', 'blue'),
   // Northrend's.
   borean: s('harbour', 'blue', 'blacksmith'), howlingfjord: s('highland', 'blue', 'church'), dragonblight: s('snowy', 'blue', 'church'), grizzly: s('wood', 'blue', 'lumbermill', 2), zuldrak: s('dust', 'yellow', 'church', 3),
   sholazar: s('fern', 'green', 'lumbermill', 3, true), stormpeaks: s('ember', 'green', 'blacksmith', 2), icecrown: s('snowy', 'yellow', 'church', 3), crystalsong: s('elven', 'blue', 'church'), wintergrasp: s('snowy', 'red', 'blacksmith', 3, true),
@@ -97,12 +107,12 @@ const PACT_STYLE: Record<string, SettleStyle> = {
   hillsbrad: 'gloom', plague: 'blight', howlingfjord: 'gloom', arathi: 'clay', alterac: 'snowy', hinterlands: 'palm', peaks: 'ember', moonwood: 'wood', desolace: 'palm',
   dustwallow: 'marsh', cove: 'clay', felwood: 'jade', jungle: 'palm', borean: 'snowy', dragonblight: 'snowy', grizzly: 'wood', wintergrasp: 'snowy', hellfire: 'ember',
   zangarmarsh: 'marsh', terokkar: 'wood', nagrand: 'hide', bladesedge: 'clay', shadowmoon: 'ember', plains: 'farm', westfall: 'straw', redridge: 'lake', haunted: 'gloom',
-  dunmorogh: 'snowy', lochmodan: 'highland', wetlands: 'marsh', teldrassil: 'elven', darkshore: 'elven', deadwind: 'gloom', blastedlands: 'ember',
+  dunmorogh: 'snowy', lochmodan: 'highland', wetlands: 'marsh', teldrassil: 'elven', darkshore: 'elven', deadwind: 'gloom', blastedlands: 'ember', azuremyst: 'azure', bloodmyst: 'crimson',
 };
 /** The Alliance's camps in the Horde's zones (CAMPS, maps/pact.ts). */
 const CAMP_SETTLES: Record<string, Settle> = {
   durotar: s('harbour', 'blue', 'blacksmith', 1, true), barrens: s('harbour', 'blue', 'church', 1, true), mulgore: s('highland', 'blue', 'blacksmith', 3), canyons: s('elven', 'blue', 'lumbermill'), badlands: s('clay', 'blue', 'blacksmith', 4), swamp: s('marsh', 'blue', 'lumbermill', 4),
-  silverpine: s('lake', 'blue', 'church'), tirisfal: s('gloom', 'blue', 'blacksmith', 4), thousandneedles: s('elven', 'green', 'church'), forest: s('elven', 'blue', 'church', 0, true),
+  silverpine: s('lake', 'blue', 'church'), tirisfal: s('gloom', 'blue', 'blacksmith', 4), thousandneedles: s('elven', 'green', 'church'), forest: s('elven', 'blue', 'church', 0, true), eversong: s('elven', 'blue', 'lumbermill'), ghostlands: s('elven', 'green', 'lumbermill'),
 };
 const DEATHLESS = new Set(['hillsbrad', 'plague', 'howlingfjord']);
 const PACT_SETTLES: Record<string, Settle> = Object.fromEntries(Object.entries(PACT_STYLE).map(([k, style]) => [k, { ...s(style, DEATHLESS.has(k) ? 'green' : 'red'), kit: PACT_KITS[k] }]));
