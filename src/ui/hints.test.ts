@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HINTS, hintDue, type HintId, type Now } from './hints';
 
-const now = (n: Partial<Now>): Now => ({ town: false, ghost: false, stick: true, fighting: false, bigReady: false, offers: false, handIn: false, arrow: false, skill: false, gear: false, first: false, map: false, away: false, fresh: false, ...n });
+const now = (n: Partial<Now>): Now => ({ town: false, ghost: false, stick: true, fighting: false, bigReady: false, offers: false, handIn: false, arrow: false, skill: false, gear: false, first: false, map: false, away: false, fresh: false, unmoved: false, ...n });
 const moved = new Set<HintId>(['move']);
 
 describe('new players\' hints', () => {
@@ -31,9 +31,10 @@ describe('new players\' hints', () => {
     }
     expect(hintDue(now({ handIn: true, away: true }), moved)).toBe('back'); expect(hintDue(now({ handIn: true, away: true }), new Set(HINTS))).toBe(null);
   });
-  it('waits for the ghost stick, and says how to move where there is none', () => {
-    expect(hintDue(now({ town: true, offers: true }), new Set())).toBe(null);
-    expect(hintDue(now({ town: true, offers: true, stick: false }), new Set())).toBe('move');
+  it('shows every new character how to move before anything else, with the ghost stick or a line where there is none', () => {
+    for (const done of [new Set<HintId>(), new Set(HINTS)]) for (const stick of [true, false]) expect(hintDue(now({ unmoved: true, first: true, offers: true, stick }), done)).toBe(stick ? null : 'move');
+    expect(hintDue(now({ town: true, offers: true, unmoved: true }), new Set())).toBe(null);
+    expect(hintDue(now({ town: true, offers: true, unmoved: true, stick: false }), new Set())).toBe('move');
   });
   it('keeps quiet in a fight while the big button cools', () => expect(hintDue(now({ fighting: true, arrow: true }), moved)).toBe(null));
   it('says nothing once everything is done', () => {

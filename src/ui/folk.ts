@@ -135,6 +135,7 @@ export class Folk {
   /** The flight master's wing, and whether it's green (a flight path to learn). */
   private wing: THREE.Sprite | null = null;
   private flightNew = false;
+  private flightOff = false;
   /** The flight master's beast on its roost (if the town has one). */
   private mount: Figure | null = null;
   /** Holds a hung bat's wings folded (its clips are all for the wing). */
@@ -246,9 +247,10 @@ export class Folk {
     });
   }
 
-  /** The flight master's wing: green while he has a flight path to teach you, gold once you know it. */
-  setFlightNew(fresh: boolean) {
-    this.flightNew = fresh;
+  /** The flight master's wing: green while he has a flight path to teach you, gold once you know it; hidden while he's off (a new character's first board comes first). */
+  setFlightNew(fresh: boolean, hidden = this.flightOff) {
+    this.flightNew = fresh; this.flightOff = hidden;
+    if (this.wing) this.wing.visible = !hidden;
     const map = markTexture(fresh ? 'newwing' : 'wing');
     if (this.wing && this.wing.material.map !== map) { this.wing.material.map = map; this.wing.material.needsUpdate = true; }
   }
