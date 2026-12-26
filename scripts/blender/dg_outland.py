@@ -221,7 +221,7 @@ def gate(k, r, frame, dark, glow, y=0, base=0.5):   # an upright ring of a doorw
 @model
 def mnt_portal(k): gate(k, 2.6, MT, MD, NETH, 0.6); [k.tube([(s * 2.2, 0.6, 0.4), (s * 3.6, 0.3, 2.6), (s * 2.6, 0.2, 5.4), (s * 1.6, 0.2, 6.6)], [0.3, 0.26, 0.18, 0.02], MT, n=6) for s in (-1, 1)]; etherlamp(k, -5.0, -0.8); etherlamp(k, 5.0, -0.8); k.lamp(0, -1.4, 10, '#c070ff')
 
-AS, AD, AT_ = auch('auc', '#4a4460', '#7c7494', '#2c283e', G('#8060ff', 0.55), '#8060f0', None, '#5a5472', '#443f58'); SOUL = G('#70a0ff', 0.5); CRIM = G('#e02050', 0.5)
+AS, AD, AT_ = auch('auc', '#34545a', '#648c8c', '#1e343a', G('#50e0c0', 0.55), '#50d0b0', None, '#4c6e70', '#365256'); SOUL = G('#70a0ff', 0.5); CRIM = G('#e02050', 0.5)
 @model
 def auc_tombs(k): [k.tomb(x, y, AS, AD, s=1.15, open_=(x == 0 and y > 0), gem=SOUL) for x in (-3.4, 0, 3.4) for y in (-1.4, 2.0)]; [k.candles(x, 0.3, 1.5, AT_, fire=SOUL, lamp=False) for x in (-1.7, 1.7)]; k.lamp(0, 0, 9, '#8090ff'); k.bones(6, 0.8, 5.4, -0.4, 0.3)
 @model
@@ -239,7 +239,7 @@ def auc_ossuary(k):
 def auc_dais(k):   # Maladaar's: a rise of steps, a draenei seal, souls' stones about it
     k.dais(9.5, 9.5, 1.0, p=AD, n=3, round_=12); ring(k, 2.8, 1.04, 0.1, SOUL); star(k, 2.8, 1.04, 0.07, SOUL, 7); [k.crystal(x, y, 2.4, 0.38, SOUL, 0, 0, z=0.4) for x, y, _ in around(4, 4.0, 0.785)]; [k.tomb(x, y, AS, AD, rot=r + 90, s=0.9) for x, y, r in around(4, 6.6, 0.785)]; k.lamp(0, 0, 10, '#7090ff')
 
-SS_, SD, ST_ = auch('sth', '#443a5e', '#74649a', '#28223c', G('#a050ff', 0.55), '#a060ff', None, '#54486e', '#3c3452'); FEA = P('#2a2250', top='#5a48a0', soft=True, blotch=0.4, freq=3); FEO = P('#8a3a10', top='#e08030', soft=True, blotch=0.4, freq=3); TWIG = P('#4a3a28', top='#7a6040', blotch=0.4, freq=3)
+SS_, SD, ST_ = auch('sth', '#344c5e', '#648499', '#1e2e40', G('#50e0a0', 0.55), '#50d8a0', None, '#46606e', '#344a58'); FEA = P('#2a2250', top='#5a48a0', soft=True, blotch=0.4, freq=3); FEO = P('#8a3a10', top='#e08030', soft=True, blotch=0.4, freq=3); TWIG = P('#4a3a28', top='#7a6040', blotch=0.4, freq=3)
 def nest(k, x, y, r, eggs=3):
     for i in range(22): a = k.u(0, 6.28); q = r * k.u(0.75, 1.0); b = a + k.u(0.5, 1.1); k.tube([(x + math.cos(a) * q, y + math.sin(a) * q, k.u(0.05, 0.3) * r), (x + math.cos(b) * q * 1.05, y + math.sin(b) * q * 1.05, k.u(0.2, 0.6) * r)], 0.06 * r ** 0.5, flat(TWIG), n=3)
     k.disc(r * 0.8, (x, y, 0.1), paint=STRAW, n=10); eggs and k.eggs(eggs, r * 0.45, P('#7a90a8', top='#c8d8e0', smooth=True, soft=True), x, y, (r * 0.24, r * 0.34))

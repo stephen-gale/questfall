@@ -2,7 +2,7 @@
 // dev server, opened by scripts/companion_icons.py bosses, which calls `__shoot(id)` for each (any mob works, `__shoot(id, 0)` head on, `__shoot(id, 0, name)` in a rare's coat). Not part of the game's build.
 import * as THREE from 'three';
 import { GUARDIAN_IDS, GUARDIANS, type GuardianId } from './engine/guardians';
-import { loop, makeFigure, rareModel, request, type ModelKey } from './ui/models';
+import { loop, makeFigure, request, type ModelKey } from './ui/models';
 import { enemyModel, idleClip } from './ui/view';
 
 const canvas = document.getElementById('c') as HTMLCanvasElement;
@@ -11,7 +11,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.A
 const camera = new THREE.PerspectiveCamera(24, 1, 0.05, 200);
 
 async function shoot(id: GuardianId, turn = 0.5, rare = '') {
-  const [body, height] = enemyModel(id), model = rare ? rareModel(body, rare) : body; await request([model]);
+  const [model, height] = enemyModel(id, 0, rare || undefined); await request([model]);
   const scene = new THREE.Scene(), fig = makeFigure(model, height);
   scene.add(new THREE.HemisphereLight(0xdce6f4, 0x3a3024, 1.7));
   const key = new THREE.DirectionalLight(0xffe0b8, 2.8); key.position.set(2, 3, 4); scene.add(key);

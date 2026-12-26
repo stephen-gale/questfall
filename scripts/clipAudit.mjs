@@ -1,5 +1,5 @@
 // Every kind of enemy's moves measured and drawn (src/clipAudit.ts): shots/clipaudit/audit.json and a sheet of pictures
-// for every 12 kinds.   node scripts/clipAudit.mjs [id,id,...]    (NODRAW=1: only the figures)
+// for every 12 kinds.   node scripts/clipAudit.mjs [id,id,...]    (NODRAW=1: only the figures; PORT=: a dev server already running)
 // GAITS=1: how each covers the ground and lies on it written into src/ui/gaits.ts, for the kinds asked for (all, if none).
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -9,8 +9,8 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const out = process.env.OUT ?? 'shots/clipaudit', draw = !process.env.NODRAW, PER = 12;
 mkdirSync(out, { recursive: true });
-const port = await new Promise(res => { const s = createServer().listen(0, () => { const p = s.address().port; s.close(() => res(p)); }); });
-const vite = spawn('npx', ['vite', '--port', String(port), '--strictPort', '--host', '127.0.0.1'], { detached: true, stdio: 'ignore' });
+const port = process.env.PORT ?? await new Promise(res => { const s = createServer().listen(0, () => { const p = s.address().port; s.close(() => res(p)); }); });
+const vite = process.env.PORT ? null : spawn('npx', ['vite', '--port', String(port), '--strictPort', '--host', '127.0.0.1'], { detached: true, stdio: 'ignore' });
 try {
   for (let i = 0; i < 120; i++) { try { await fetch(`http://127.0.0.1:${port}/`); break; } catch { await new Promise(r => setTimeout(r, 500)); } }
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -39,4 +39,4 @@ try {
   for (const x of all) if (x.error) console.error(x.id, x.error);
   console.log(`${all.length} kinds in ${out}`);
   await b.close();
-} finally { process.kill(-vite.pid); }
+} finally { if (vite) process.kill(-vite.pid); }
