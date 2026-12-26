@@ -7,7 +7,8 @@
 #   eagle          (vulture) broad feathered wings, a deep-browed head and hooked beak, a fanned tail, yellow talons.
 #   manawyrm       (wind serpent) a wingless ribbon of a dragon, spined sails down its back, a beaked head with whiskers.
 #   clocksquirrel  (Gnomeregan's strider) a clockwork squirrel in steel, red and brass, its tail a banded drum.
-#   clockrabbit    (Gnomeregan's tank) a clockwork rabbit on tracks, a turtle-green shell, long steel ears, green lamps for eyes.
+#   clockrabbit    (Gnomeregan's tank) a clockwork rabbit all of flat plates, yellow-green, steel chevrons on its nape, green-framed
+#                  ears lined in ribbed steel, green lamps for eyes, four feet of black ribbed steel. (Again 2026-12-26.)
 #
 #   python scripts/blender/rarebeasts.py <dir with the .blends> <out dir> <form>
 # writes <out>/<form>.glb, <form>.blend and <form>_texture.png. (Brief: mobs/rarebodies/reference-brief.md, models branch.)
@@ -227,28 +228,32 @@ if FORM == 'clocksquirrel':
     for i, r in ((1, .24), (2, .36), (3, .42), (4, .42), (5, .34)): d = (T[i + 1] - T[i - 1]).normalized(); belt(T[i], d, r, .13, RED, 'tail'); belt(T[i] + d * .09, d, r, .045, BRASS, 'tail', .055); belt(T[i] - d * .09, d, r, .045, BRASS, 'tail', .055)
 if FORM == 'clockrabbit':
     TB = K.rig.data.bones.keys(); root = 'hull' if 'hull' in TB else 'body' if 'body' in TB else 'hips'; hd = next((b for b in ('turret', 'head') if b in TB), root); tr = lambda S: next((b for b in TB if b.lower().startswith(('track', 'tread', 'wheel')) and b.endswith(S)), root)
-    loft(bits, [V((0, 1.0, .8)), V((0, .85, .85)), V((0, .5, .95)), V((0, .05, 1.0)), V((0, -.4, .92)), V((0, -.62, .85))], [(.18, .16), (.5, .42), (.68, .62), (.7, .64), (.5, .46), (.3, .3)], RED, root, sides=18)
-    for y, r in ((.55, .67), (.08, .7), (-.35, .54)): belt((0, y, .96), (0, 1, 0), r * .97, .1, BRASS, root, .05)
-    plate((0, 1.02, .95), (.17, .16, .17), ST, root); K.ellipsoid(bits, V((0, .15, 1.62)), (.17, .17, .1), EYE, root, seg=12, rings=8, g=1)
-    plate((0, -.82, .95), (.38, .38, .33), RED, hd); loft(bits, [V((0, -1.02, .86)), V((0, -1.24, .8)), V((0, -1.32, .8))], [.24, .15, .06], RED, hd, sides=12); belt((0, -.72, .97), (0, 1, 0), .35, .08, BRASS, hd, .04)
+    def hull(rows, pid, bone, n=8):      # flat plates round a line of (y, middle z, half width, half height)
+        vs = [V((math.sin(a) * w, y, z + math.cos(a) * h)) for y, z, w, h in rows for a in [math.tau * (k + .5) / n for k in range(n)]]; bits.add(vs, [(q * n + k, q * n + (k + 1) % n, q * n + n + (k + 1) % n, q * n + n + k) for q in range(len(rows) - 1) for k in range(n)] + [tuple(range(n)), tuple(range(len(rows) * n - 1, (len(rows) - 1) * n - 1, -1))], pid, [.25 + .5 * (k % 2) for _ in rows for k in range(n)], bone)
+    def slab(o, u, v, w, out, pid, bone, g=.5):    # a flat piece: its outline out, in (across u, up v), w thick
+        k = len(out); t = u.cross(v).normalized() * w; vs = [o + u * a + v * b + t * e for e in (-1, 1) for a, b in out]; bits.add(vs, [tuple(range(k)), tuple(range(2 * k - 1, k - 1, -1))] + [(q, (q + 1) % k, k + (q + 1) % k, k + q) for q in range(k)], pid, g, bone)
+    hull([(1.08, .82, .3, .26), (.86, .92, .6, .52), (.35, .98, .74, .66), (-.2, .98, .72, .64), (-.52, .92, .52, .5)], RED, root)
+    for y, w, h in ((.62, .69, .61), (.08, .755, .675)): hull([(y + .045, .955, w, h), (y - .045, .955, w, h)], BRASS, root)
+    X, UPZ = V((1, 0, 0)), V((0, 0, 1))
+    for k in range(4): y = -.62 + .13 * k; z = 1.2 + .125 * k; slab(V((0, y, z)), X, V((0, .62, .5)), .028, [(-.36 - .03 * k, -.05), (0, -.26), (.36 + .03 * k, -.05), (.36 + .03 * k, .1), (0, -.1), (-.36 - .03 * k, .1)], BRASS, root)        # steel chevrons lapping from the nape on to the back
+    plate((0, 1.1, .95), (.15, .15, .15), ST, root); K.ellipsoid(bits, V((0, .5, 1.62)), (.15, .15, .1), EYE, root, seg=10, rings=6, g=1)
+    hull([(-.45, 1.0, .36, .36), (-.72, 1.0, .42, .38), (-1.0, .9, .38, .33), (-1.24, .74, .27, .2), (-1.34, .68, .16, .1)], RED, hd); slab(V((0, -1.33, .74)), X, UPZ, .03, [(-.06, .04), (.06, .04), (0, -.05)], DARK, hd)
     for s, S in ((1, 'L'), (-1, 'R')):
-        K.lathe(bits, V((.22 * s, -1.02, 1.0)), V((.75 * s, -1, .35)), [(-.02, .13), (.08, .13), (.09, .1)], BRASS, hd, sides=14); K.ellipsoid(bits, V((.27 * s, -1.1, 1.03)), (.09, .06, .09), EYE, hd, seg=10, rings=7, g=1)
-        base = V((.17 * s, -.7, 1.2)); up = V((.42 * s, .28, 1)).normalized(); side = up.cross(V((0, -1, .3))).normalized(); vs, fs = [], []               # the ears: long steel troughs
-        for L, w in ((0, .09), (.3, .16), (.8, .19), (.98, .15)):
-            for e, th in ((-1, -.05), (1, -.05), (1, .05), (-1, .05)): vs.append(base + up * L + side * w * e + up.cross(side) * th)
-        for j in range(3):
-            for e in range(4): fs.append((j * 4 + e, j * 4 + (e + 1) % 4, j * 4 + 4 + (e + 1) % 4, j * 4 + 4 + e))
-        fs += [(3, 2, 1, 0), (12, 13, 14, 15)]; bits.add(vs, fs, BRASS, .5, hd); vs2 = [base + up * L + side * w * e + V((0, -.075, .03)) for L, w in ((.18, .07), (.5, .11), (.86, .1)) for e in (-1, 1)]; vs2 += [v + V((0, .05, 0)) for v in vs2]
-        bits.add(vs2, [(0, 1, 3, 2), (2, 3, 5, 4), (6, 8, 9, 7), (8, 10, 11, 9), (0, 2, 8, 6), (2, 4, 10, 8), (1, 7, 9, 3), (3, 9, 11, 5), (0, 6, 7, 1), (4, 5, 11, 10)], DARK, .5, hd)
-        for k in range(3): K.tongue(bits, V((.1 * s, -1.24, .8 - .03 * k)), V((s, -.15, .25 - .25 * k)), .42, .014, DARK, hd, sides=4, rings=4)
-        for y in (-.5, .6):                                                                     # tracked paws, fore and aft
-            b = tr(S); loft(bits, [V((.62 * s - .17, y, .26)), V((.62 * s + .17, y, .26))], [(.44, .26)] * 2, DARK, b, sides=16, n0=V((0, 1, 0)))
-            for k in range(12): a = math.tau * k / 12; c = V((.62 * s, y + math.cos(a) * .44, .26 + math.sin(a) * .26)); K.ellipsoid(bits, c, (.2, .05, .045), ST, b, seg=6, rings=5)
-            plate((.62 * s, y, .5), (.24, .4, .16), RED, root); K.lathe(bits, V((.8 * s, y, .26)), V((s, 0, 0)), [(-.02, .14), (.03, .14), (.05, .06)], BRASS, b, sides=12)
+        n = V((.55 * s, -1, .32)).normalized(); c = V((.25 * s, -1.12, .99)); a_ = n.cross(UPZ).normalized(); b_ = a_.cross(n); slab(c, a_, b_, .055, [(math.cos(q) * .165, math.sin(q) * .165) for q in np.linspace(.39, .39 + math.tau, 9)[:-1]], BRASS, hd); K.lathe(bits, c, n, [(.0, .125), (.075, .11), (.1, .06), (.105, 0)], EYE, hd, sides=12, g=lambda q, k: 1)
+        base = V((.2 * s, -.6, 1.28)); up = V((.62 * s, .42, 1)).normalized(); side = up.cross(V((0, -1, .3))).normalized(); fr = side.cross(up); fr = fr if fr.y < 0 else -fr      # the ears: a green frame, dark within, ribbed
+        slab(base, side, up, .045, [(-.09, 0), (.09, 0), (.21, .92), (.15, 1.06), (-.15, 1.06), (-.21, .92)], RED, hd); slab(base + fr * .035, side, up, .025, [(-.05, .12), (.05, .12), (.125, .86), (.07, .95), (-.07, .95), (-.125, .86)], DARK, hd, .2)
+        for k in range(3): w = .065 + .027 * k; slab(base + fr * .055, side, up, .022, [(-w, .24 + .23 * k), (w, .24 + .23 * k), (w + .02, .41 + .23 * k), (-w - .02, .41 + .23 * k)], ST, hd)
+        slab(V((.36 * s, -.55, 1.08)), V((0, 1, 0)), UPZ, .05, [(-.2, -.3), (.05, -.3), (.05, .2), (-.12, .2)], BRASS, hd)
+        for k in range(3): K.tongue(bits, V((.17 * s, -1.24, .74 - .06 * k)), V((s, -.25, .16 - .2 * k)), .46, .026, ST, hd, sides=4, rings=3, profile=lambda t: 1 - .4 * t); K.ellipsoid(bits, V((.2 * s, -1.2, .74 - .06 * k)), (.05, .05, .035), DARK, hd, seg=6, rings=4)
+        for y in (-.5, .62):                                                                     # the feet: blocks of black steel, ribbed, wide at the ground
+            b = tr(S)
+            for k in range(5): q = (k - 2) * .155; vs = [V((.62 * s + (o * (.14 if t else .25)) + (.0 if t else .07 * s), y + q * (.8 if t else 1.12) + e * (.05 if t else .072), .56 * t)) for t in (0, 1) for o, e in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; bits.add(vs, [(3, 2, 1, 0), (4, 5, 6, 7)] + [(u, (u + 1) % 4, 4 + (u + 1) % 4, 4 + u) for u in range(4)], DARK, [.1] * 4 + [.9] * 4, b)
+            slab(V((.6 * s, y, .52)), V((0, 1, 0)), UPZ, .17, [(-.34, -.08), (.34, -.08), (.3, .06), (-.3, .06)], ST, b)
 if FORM in ('clocksquirrel', 'clockrabbit'):
     RB = FORM == 'clockrabbit'
     def paint(P):
         scr = P.noise(9, 3, 4); met = lambda d, l: mix(d, l, ss(-.7, .9, P.up * .8 + P.front * .35)) * (.86 + .28 * scr) * P.occ; steel, red, brass, dark = met(rgb(70, 76, 84), rgb(196, 204, 210)), met(rgb(84, 14, 14), rgb(196, 44, 34)), met(rgb(120, 76, 14), rgb(246, 200, 70)), met(rgb(28, 30, 36), rgb(92, 98, 108))
-        if RB: red, brass = met(rgb(64, 78, 32), rgb(168, 186, 92)), met(rgb(52, 62, 66), rgb(140, 152, 156))
-        rivet = 1.; return P.layer(steel, [(A2, red), (BAND, brass), (LEG, dark), (SPIKE, rgb(240, 236, 220) * one(P)), (EYE, mix(rgb(30, 170, 50), rgb(150, 255, 130), ss(.2, 1, P.front)))])
+        if RB: red, brass = met(rgb(58, 74, 18), rgb(156, 176, 58)), met(rgb(38, 46, 50), rgb(116, 128, 134))
+        if RB: steel, dark = met(rgb(52, 62, 66), rgb(150, 162, 166)), met(rgb(20, 24, 28), rgb(72, 80, 86)); red = mix(red, rgb(92, 96, 34), ss(.55, .8, P.noise(3, 3, 6)) * .5)
+        rivet = 1.; return P.layer(steel, [(A2, red), (BAND, brass), (LEG, dark), (SPIKE, rgb(240, 236, 220) * one(P)), (EYE, mix(rgb(4, 112, 18), rgb(40, 214, 50), ss(.2, 1, P.front)))])
 parts.append(bits.build()); N.finish(FORM, parts, paint, glow=glow, strength=strength)

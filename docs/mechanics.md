@@ -1539,8 +1539,8 @@ rhythmic and intentional", and "hacking through wolves and bears just feels odd"
 - **Out in the zones** beasts, elementals, plants and dragons stand **alone** (`lives`), and so do the heavies; folk stand in **twos** (`ARPG.out`), and the little
   and the many (kobolds, murlocs, gnolls, goblins, imps, ghouls, bandits...) in **threes** (`ARPG.crowd`), each a little frailer (×0.85 and ×0.7).
 - **In dungeons and raids** (`ARPG.pack`) 3 to a pack, 4 from level 20, the heavies two; each has a share of that health, less the harder the dungeon (`TOUGH.deep`:
-  45% at first, 12% in Northrend's), a boss's escort and helpers less still (`TOUGH.aid`). A pack bigger than three hits softer each (`ARPG.ease`).
-- **Bosses:** a zone's as they were. A dungeon's or raid's has half its old health, a quarter in the later raids (`TOUGH.boss`), so with fewer moves a minute he lasts as long.
+  40% at first, 10% in Northrend's), a boss's escort and helpers less still (`TOUGH.aid`). A pack bigger than three hits softer each (`ARPG.ease`).
+- **Bosses:** a zone's as they were. A dungeon's or raid's has under half its old health, a fifth in the later raids (`TOUGH.boss`), so with fewer moves a minute he lasts as long.
 - **A kill is worth more**, there being fewer: XP (`ARPG.kill`), copper, junk, 8% of your health back (3% before), a health globe three times in ten, and three times the chance of a companion or rare mount.
 - **The first quest** (`OPENING`): a new character's first quests are all to slay or loot mobs that fight, in WoW's own starting zones (Elwynn Forest, Dun Morogh, Teldrassil,
   Tirisfal, Durotar, Mulgore: `ZONE_LEVEL` 1). Landing for the first finds its nearest camp an easy one: half its health, hitting for about a third (3 at most), each sure to have the

@@ -1447,8 +1447,8 @@ export const ARPG = { pack: [[1, 3], [20, 4]] as [number, number][], out: 2, cro
  *  ogre's: about 4 s to his 11). Each of a camp's two or three has `pair` or `three` of it. Dungeons' and raids', who come in
  *  packs, have `deep` of it, [how hard the dungeon is (Step.hard), share], its bosses `boss` of theirs, and whoever fights beside a boss `aid`: in a set the skills do
  *  most of the work, and there are fewer of them now. A quest's boss has his own (bossHp). */
-export const TOUGH = { at: [[1, 3], [5, 4], [30, 4], [40, 5], [50, 6.3], [60, 7.5]] as [number, number][], like: 150, close: 0.4, pair: 0.85, three: 0.7, aid: [[1, 0.3], [10, 0.15], [30, 0.08]] as [number, number][],
-  deep: [[1, 0.45], [10, 0.26], [30, 0.16], [80, 0.12]] as [number, number][], boss: [[1, 0.5], [10, 0.38], [30, 0.28], [70, 0.23]] as [number, number][] };
+export const TOUGH = { at: [[1, 3], [5, 4], [30, 4], [40, 5], [50, 6.3], [60, 7.5]] as [number, number][], like: 150, close: 0.4, pair: 0.85, three: 0.7, aid: [[1, 0.27], [10, 0.13], [30, 0.066]] as [number, number][],
+  deep: [[1, 0.4], [10, 0.22], [30, 0.13], [80, 0.098]] as [number, number][], boss: [[1, 0.45], [10, 0.32], [30, 0.23], [70, 0.19]] as [number, number][] };
 /** A table's value at `n`: straight between its rows, its ends' beyond them. */
 export const between = (at: [number, number][], n: number) => {
   const k = at.findIndex(([l]) => l >= n);

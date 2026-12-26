@@ -81,7 +81,7 @@ def eredar():
     m.paint(FORM, paint, glow=[EYE, GLOW], strength=.5)
 
 def rammachine():
-    m = Man(KK, OUT, 'Rammer', leg=.8, sh=.5, arm=1.15, w=.7, ak=.55, lk=.6, hk=.6, fk=.8, wide=1.9, toes=0); tg = m.tg; CH, SP, HP, HD = m.CH, m.SP, m.HP, m.HD
+    m = Man(KK, OUT, 'Rammer', leg=1.2, sh=.5, arm=1.3, w=.55, ak=.35, lk=.35, hk=.4, fk=.6, wide=1.7, toes=0); tg = m.tg; CH, SP, HP, HD = m.CH, m.SP, m.HP, m.HD
     L = lambda c, d, prof, pid, bone, sides=16, **k: K.lathe(m.bits, V(c), V(d), prof, pid, bone, sides=sides, **k)
     def box(c, h, pid, bone, t=(0, 0, 0), ch=.82):
         q = rot((0, 0, 1), t[2]) @ rot((0, 1, 0), t[1]) @ rot((1, 0, 0), t[0]); vs = [V(c) + q @ V((x * h[0] * (ch if e else 1), y * h[1] * (ch if e else 1), z * h[2])) for z, e in ((-1, 1), (-.8, 0), (.8, 0), (1, 1)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
@@ -89,29 +89,30 @@ def rammachine():
     def bolts(c, r, d, n, bone, k=.022):
         u, w = K.frame(V(d))
         for i in range(n): a = math.tau * i / n; m.ball(V(c) + (u * math.cos(a) + w * math.sin(a)) * r, (k, k, k), BONE, bone, None, 1, 6, 4)
-    # the boiler, its banded belly, the wedge of a head with one lamp
-    z = SP.z + .25; L((0, .36, z), (0, -1, 0), [(0, 0), (0, .3), (.06, .4), (.62, .42), (.7, .34), (.72, 0)], METAL, 'chest', 20)
-    for y in (.24, .0, -.24): L((0, y + .03, z), (0, -1, 0), [(0, .4), (0, .45), (.07, .45), (.07, .4)], CLOTH, 'chest', 20)
-    L((0, -.36, z - .06), (0, -1, 0), [(0, .2), (.03, .24), (.05, .24), (.05, .18), (.01, .17), (.01, 0)], CLOTH, 'chest', 16); m.ball((0, -.37, z - .06), (.17, .03, .17), GLOW, 'chest'); [box((x, -.41, z - .06), (.018, .015, .18), METAL, 'chest') for x in (-.09, 0, .09)]; bolts((0, -.37, z), .33, (0, -1, 0), 12, 'chest')
-    hz = z + .46; box((0, -.12, hz), (.23, .25, .13), METAL, 'head', (.12, 0, 0)); box((0, -.36, hz - .02), (.17, .06, .09), CLOTH, 'head', (.2, 0, 0)); L((.0, -.39, hz + .01), (0, -1, -.1), [(0, .06), (0, .095), (.06, .095), (.06, .07), (.03, .06), (.03, 0)], METAL, 'head', 12); m.ball((0, -.43, hz + .005), (.068, .03, .068), EYE, 'head', g=1)
-    box((0, 0, hz + .13), (.26, .2, .03), CLOTH, 'head', (.12, 0, 0)); box((0, .05, SP.z - .1), (.26, .22, .1), CLOTH, 'hips')
-    for x in (-.17, .17): L((x, .3, z + .25), (0, .25, 1), [(0, .075), (.3, .075), (.31, .1), (.4, .1), (.4, .07), (.3, .06)], METAL, 'chest', 12); m.ball((x, .4, z + .62), (.055, .055, .03), GLOW, 'chest')
+    # a hull like a plough's share, narrow below; a small peaked head with one lamp set to the side; a barrel on each shoulder, a slatted vent standing off behind it
+    z = CH.z; keel = [V((0, -.1, HP.z - .3)), V((0, -.08, HP.z)), V((0, -.04, SP.z + .1)), V((0, 0, z + .12)), V((0, .04, z + .34))]; R_ = [(.05, .1), (.2, .24), (.3, .33), (.36, .4), (.22, .26)]
+    vs = [c + V((math.sin(a) * w, -math.cos(a) * d * (1.25 if abs(a) < .1 else 1), 0)) for c, (w, d) in zip(keel, R_) for a in np.linspace(0, math.tau, 9)[:-1]]; m.bits.add(vs, [(q * 8 + k, q * 8 + (k + 1) % 8, q * 8 + 8 + (k + 1) % 8, q * 8 + 8 + k) for q in range(4) for k in range(8)] + [tuple(range(7, -1, -1)), tuple(range(32, 40))], METAL, [.2 + .15 * (q // 8) for q in range(40)], 'chest')
+    for dz, w in ((-.02, .3), (.2, .33)): box((0, -.02, SP.z + dz), (w, w * 1.08, .035), CLOTH, 'chest', ch=1)
+    box((0, .05, HP.z + .02), (.3, .16, .09), CLOTH, 'hips'); box((0, -.36, z - .02), (.16, .05, .13), CLOTH, 'chest', (.25, 0, 0)); bolts((0, -.42, z - .02), .1, (0, -1, .2), 4, 'chest')
+    hz = z + .46; box((0, -.2, hz), (.2, .24, .12), CLOTH, 'head', (.1, 0, 0)); box((0, -.42, hz - .05), (.12, .06, .07), CLOTH, 'head', (.25, 0, 0)); m.bits.add([V(q) for q in ((-.26, -.5, hz + .1), (.26, -.5, hz + .1), (.26, .1, hz + .14), (-.26, .1, hz + .14), (0, -.56, hz + .26), (0, .1, hz + .3))], [(0, 1, 4), (1, 2, 5, 4), (2, 3, 5), (3, 0, 4, 5), (3, 2, 1, 0)], METAL, .5, 'head')
+    L((.13, -.4, hz + .02), (.15, -1, 0), [(0, .1), (.05, .1), (.06, .07), (.03, .06), (.03, 0)], METAL, 'head', 10); m.ball((.135, -.44, hz + .02), (.068, .035, .068), EYE, 'head', g=1)
+    for s in (1, -1): box((.24 * s, .34, z + .72), (.085, .035, .3), CLOTH, 'chest', (-.35, .22 * s, 0), 1); [box((.24 * s + .02 * s * q, .31 + .05 * q, z + .7 + .13 * q), (.055, .02, .025), LEATHER, 'chest', (-.35, .22 * s, 0), 1) for q in (-1, 0, 1)]
     for s, x in SIDES:
         ua, ue, la, le, ha, he = bh(f'upperarm.{x}'), bt(f'upperarm.{x}'), bh(f'lowerarm.{x}'), bt(f'lowerarm.{x}'), bh(f'hand.{x}'), bt(f'hand.{x}'); ul, ll, f = bh(f'upperleg.{x}'), bh(f'lowerleg.{x}'), bh(f'foot.{x}')
-        m.ball(ua, (.27, .28, .26), METAL, f'upperarm.{x}', g=.6, seg=16, rings=10); L(ua - V((0, .29, 0)), (0, 1, 0), [(0, 0), (0, .12), (.58, .12), (.58, 0)], CLOTH, f'upperarm.{x}', 12); bolts(ua + V((0, -.27, 0)), .17, (0, 1, 0), 8, f'upperarm.{x}'); L(ua + V((.0, 0, .16)), (.35 * s, 0, 1), [(0, .14), (.12, .15), (.14, .1), (.14, 0)], CLOTH, f'upperarm.{x}', 12)
-        L(ua.lerp(ue, .5), ue - ua, [(0, .09), ((ue - ua).length * .6, .09)], LEATHER, f'upperarm.{x}', 10); d = (he - la).normalized(); D = (ha - la).length; m.ball(la, (.14, .14, .14), CLOTH, f'lowerarm.{x}')
-        L(la, d, [(0, .1), (.02, .17), (D * .75, .19), (D * .78, .14), (D * .78, .0)], METAL, f'lowerarm.{x}', 14); [L(la + d * D * t, d, [(0, .17), (0, .215), (.05, .215), (.05, .17)], CLOTH, f'lowerarm.{x}', 14) for t in (.15, .6)]
-        L(la + d * D * .75, d, [(0, .085), (D * .4, .085)], BONE, f'hand.{x}', 10); L(ha + d * .02, d, [(0, .1), (.0, .25), (.05, .29), (.24, .29), (.27, .24), (.27, 0)], METAL, f'hand.{x}', 14); L(ha + d * .08, d, [(0, .28), (0, .315), (.05, .315), (.05, .28)], CLOTH, f'hand.{x}', 14); bolts(ha + d * .29, .18, d, 8, f'hand.{x}', .03)
-        tg(ha + d * .27, d, .16, .09, BONE, f'hand.{x}', rings=4)
-        L(ul + V((0, 0, .05)), ll - ul, [(0, .12), (.02, .15), ((ll - ul).length, .13), ((ll - ul).length + .02, .08)], METAL, f'upperleg.{x}', 12); m.ball(ll + V((0, -.06, 0)), (.13, .12, .13), CLOTH, f'lowerleg.{x}'); L(ll, f - ll, [(0, .09), ((f - ll).length, .09)], LEATHER, f'lowerleg.{x}', 10); L(V((f.x, f.y - .03, .12)), (0, 0, 1), [(0, .16), (.12, .19), (.14, .14)], METAL, f'lowerleg.{x}', 12)
-        box((f.x, f.y - .07, .075), (.19, .29, .075), METAL, f'foot.{x}'); box((f.x, f.y - .31, .07), (.2, .06, .07), CLOTH, f'foot.{x}'); bolts((f.x, f.y - .1, .155), .13, (0, 0, 1), 4, f'foot.{x}')
+        c = ua + V((.06 * s, -.42, .12)); L(c, (0, 1, 0), [(0, 0), (0, .16), (.05, .22), (.12, .3), (.2, .3), (.2, .33), (.27, .33), (.27, .3), (.62, .3), (.62, .33), (.69, .33), (.69, .3), (.84, .2), (.84, 0)], METAL, f'chest+upperarm.{x}', 12); L(c - V((0, .05, 0)), (0, 1, 0), [(0, 0), (0, .1), (.07, .1)], CLOTH, f'chest+upperarm.{x}', 8); bolts(c + V((0, .02, 0)), .13, (0, 1, 0), 6, f'chest+upperarm.{x}', .03)
+        L(ua.lerp(ue, .3), ue - ua, [(0, .08), ((ue - ua).length * .8, .08)], LEATHER, f'upperarm.{x}', 8); d = (he - la).normalized(); D = (ha - la).length; m.ball(la, (.12, .12, .12), CLOTH, f'lowerarm.{x}', seg=10, rings=6)
+        L(la, d, [(0, .08), (.02, .12), (D * .98, .13), (D, .0)], METAL, f'lowerarm.{x}', 8); [L(la + d * D * t, d, [(0, .12), (0, .16), (.09, .16), (.09, .12)], CLOTH, f'lowerarm.{x}', 8) for t in (.1, .5, .84)]; L(la + V((0, 0, -.16)), d, [(0, 0), (0, .05), (D * .9, .05), (D * .9, 0)], BONE, f'lowerarm.{x}', 6)
+        L(ha, d, [(0, .13), (.08, .17), (.14, .1), (.14, 0)], METAL, f'hand.{x}', 8); u_, w_ = K.frame(d); [tg(ha + d * .06 + (u_ * math.cos(a) + w_ * math.sin(a)) * .11, d * .8 + (u_ * math.cos(a) + w_ * math.sin(a)) * .7, .5, .085, CLOTH if q else METAL, f'hand.{x}', bend=d * .6 - (u_ * math.cos(a) + w_ * math.sin(a)) * 1.2, bendk=1., rings=6, sides=5, profile=lambda t: 1 - .9 * t ** 1.6) for q, a in enumerate((.5, 2.6, 4.7))]
+        L(ul + V((0, 0, .02)), ll - ul, [(0, .09), (.02, .13), ((ll - ul).length * .8, .1), ((ll - ul).length, .07)], METAL, f'upperleg.{x}', 8); m.ball(ll + V((0, -.03, 0)), (.12, .13, .13), CLOTH, f'lowerleg.{x}', seg=10, rings=6); L(ll, f - ll, [(0, .07), ((f - ll).length, .07)], LEATHER, f'lowerleg.{x}', 8); tg(ll + V((0, -.12, .05)), (0, -.2, -1), (ll.z - f.z) * .85, .13, METAL, f'lowerleg.{x}', flat=.4, sides=6)
+        # the feet: a great pale plate each, pointed before and behind, high at the ankle
+        o = [(0, -.62), (.2, -.36), (.27, 0), (.2, .24), (0, .34), (-.2, .24), (-.27, 0), (-.2, -.36)]; vs = [V((f.x + a_ * k_, f.y - .02 + b_ * k_ + o_, z_)) for k_, z_, o_ in ((1, 0, 0), (1, .08, 0), (.45, .24, .03), (.3, .27, .03)) for a_, b_ in o]; m.bits.add(vs, [(q * 8 + k, q * 8 + 8 + k, q * 8 + 8 + (k + 1) % 8, q * 8 + (k + 1) % 8) for q in range(3) for k in range(8)] + [tuple(range(8)), tuple(range(31, 23, -1))], CLOTH, [.3] * 8 + [.6] * 8 + [1.] * 16, f'foot.{x}'); bolts((f.x, f.y - .05, .16), .2, (0, 0, 1), 6, f'foot.{x}', .028)
     def paint(b):
-        n = b.noise(6, 3, 4); a = mix(rgb(40, 54, 70), rgb(136, 162, 182), ss(-.6, .9, b.up) * .6 + .25 * n + .15 * b.g); a = mix(a, rgb(96, 62, 40), ss(.62, .78, b.noise(4, 3, 8)) * .4) * b.occ; t = mix(rgb(40, 34, 30), rgb(150, 130, 96), ss(-.6, .9, b.up) * .7 + .2 * n) * b.occ
-        return b.layer(a * .6, ((METAL, a), (CLOTH, t), (LEATHER, rgb(34, 36, 42) * (.7 + .6 * ss(-.5, 1, b.up))), (BONE, rgb(196, 204, 210) * (.6 + .4 * ss(-.5, 1, b.up)) * b.occ), (GLOW, rgb(255, 150, 50) * one(b)), (EYE, rgb(255, 240, 170) * one(b))))
-    m.paint(FORM, paint, glow=[EYE, GLOW], strength=.5)
+        n = b.noise(6, 3, 4); a = mix(rgb(26, 36, 50), rgb(98, 122, 146), ss(-.6, .9, b.up) * .6 + .25 * n + .15 * b.g); a = mix(a, rgb(96, 62, 40), ss(.62, .78, b.noise(4, 3, 8)) * .4) * b.occ; t = mix(rgb(58, 56, 48), rgb(168, 164, 132), ss(-.6, .9, b.up) * .7 + .2 * n) * b.occ
+        return b.layer(a * .6, ((METAL, a), (CLOTH, t), (LEATHER, rgb(34, 36, 42) * (.7 + .6 * ss(-.5, 1, b.up))), (BONE, rgb(196, 204, 210) * (.6 + .4 * ss(-.5, 1, b.up)) * b.occ), (GLOW, rgb(255, 150, 50) * one(b)), (EYE, rgb(255, 214, 70) * one(b))))
+    m.paint(FORM, paint, glow=[EYE, GLOW], strength=.4)
 
 def carvedone():
-    m = Man(KK, OUT, 'Pumpkin', leg=1.05, sh=.2, arm=1.25, w=.5, ak=.42, lk=.42, hk=.55, fk=.7, waist=.85, wide=.55, toes=0); tg = m.tg; HD, CH, HP = m.HD, m.CH, m.HP
+    m = Man(KK, OUT, 'Pumpkin', leg=1.05, sh=.17, arm=1.25, w=.36, ak=.4, lk=.4, hk=.4, fk=.5, waist=.8, wide=.5, toes=0); tg = m.tg; HD, CH, HP = m.HD, m.CH, m.HP
     # the pumpkin: ten ribs round, hollow, its face cut through to the light within
     C = HD + V((0, -.02, .3)); A, H = 40, 14; r0 = .44; vs, gs, fs = [], [], []
     def skin(a, h, k=1.): p = math.pi * h / H; rr = r0 * (1 + .075 * abs(math.cos(a * 5)) ** .6 - .05) * k; return C + V((math.sin(a) * rr * math.sin(p) ** .85, -math.cos(a) * rr * math.sin(p) ** .85, (math.cos(p) * .8 - .1 * math.exp(-(p / .35) ** 2)) * r0 * k))
@@ -128,28 +129,28 @@ def carvedone():
                 a, b = lo(u) - e, hi(u) + e; uu = u + e * .8 * max(-1, min(1, (u - mid) / (abs(us[-1] - us[0]) / 2)))
                 for j in range(5): z = a + (b - a) * j / 4; v.append(skin(uu * .95, (1 - z) * H / 2, k))
             f = [(i * 5 + j, i * 5 + 5 + j, i * 5 + 6 + j, i * 5 + 1 + j) for i in range(n - 1) for j in range(4)]; m.bits.add(v, f, pid, 1., 'head')
-    for s in (1, -1): U = [s * u for u in np.linspace(.17, .8, 9)][::s]; carved(U, lambda u: .02 + .3 * max(0, abs(u) - .5) ** 1.2, lambda u: .06 + .78 * (abs(u) - .17))
+    for s in (1, -1): U = [s * u for u in np.linspace(.17, .8, 9)][::s]; carved(U, lambda u: .02 + .3 * max(0, abs(u) - .5) ** 1.2, lambda u: .06 + .56 * (abs(u) - .17))
     carved(list(np.linspace(-.13, .13, 5)), lambda u: -.2, lambda u: -.18 + .2 * (1 - abs(u) / .13)); saw = lambda u, p: abs((u * 3.6 + p) % 1 - .5) * 2
     carved(list(np.linspace(-.92, .92, 53)), lambda u: -.7 + .52 * u * u + .15 * saw(u, 0), lambda u: max(-.68 + .52 * u * u + .15 * saw(u, 0), -.3 + .3 * u * u - .15 * saw(u, .5)) if abs(u) < .9 else -.68 + .52 * u * u + .15 * saw(u, 0), .035)
     tg(C + V((0, 0, .27)), (.1, .1, 1), .3, .07, BONE, 'head', bend=V((.4, .3, .3)), bendk=.7, sides=7, profile=lambda t: 1 - .35 * t)
     for k in range(6): a = k * 1.05 + .3; tg(C + V((0, 0, .29)), (math.sin(a), math.cos(a), .1), .24, .07, FIN, 'head', flat=.3, bend=V((0, 0, -1)), bendk=.7)
-    # the stalk: a rope of vines, leaves for collar and skirt, thorned arms, roots
+    # the stalk: one thin twisted stem swelling to its foot, long leaves for a collar, thorned withies for arms, roots spread wide
+    leaf = lambda p, d, L, w, bone, droop=.8, up=V((0, 0, -1)): tg(p, d, L, w, FIN, bone, flat=.22, bend=up, bendk=droop, rings=6, profile=lambda t: math.sin(min(1, t * .98 + .1) * math.pi) ** .8 + .02)
     for j in range(3):
-        pts = [V((.055 * math.sin(t * 7 + j * 2.1), .055 * math.cos(t * 7 + j * 2.1) + (HP.y + (HD.y - HP.y) * t), HP.z - .1 + (HD.z + .1 - HP.z + .1) * t)) for t in np.linspace(0, 1, 10)]
-        for i in range(9): d = pts[i + 1] - pts[i]; tg(pts[i], d, d.length * 1.15, .065, BONE, 'hips' if i < 3 else 'spine' if i < 5 else 'chest', rings=3, sides=6, profile=lambda t: 1.)
-    for k in range(9): a = math.tau * k / 9; tg(HD + V((0, 0, .0)), (math.sin(a), -math.cos(a), .15), .42, .1, FIN, 'chest', flat=.25, bend=V((0, 0, -1)), bendk=.8, profile=lambda t: math.sin(min(1, t * 1.05 + .12) * math.pi) ** .8 + .02)
-    for k in range(9): a = math.tau * (k + .4) / 9; tg(HP + V((0, 0, .08)), (math.sin(a), -math.cos(a), -.35), .55, .12, FIN, 'hips', flat=.25, bend=V((0, 0, -1)), bendk=.7, profile=lambda t: math.sin(min(1, t * 1.05 + .12) * math.pi) ** .8 + .02)
+        pts = [V(((.05 + .07 * (1 - t) ** 3) * math.sin(t * 5 + j * 2.1), (.05 + .07 * (1 - t) ** 3) * math.cos(t * 5 + j * 2.1) + HP.y + (HD.y - HP.y) * t, HP.z - .1 + (HD.z + .1 - HP.z + .1) * t)) for t in np.linspace(0, 1, 9)]
+        for i in range(8): d = pts[i + 1] - pts[i]; tg(pts[i], d, d.length * 1.8, .062, BONE, 'hips' if i < 3 else 'spine' if i < 5 else 'chest', rings=3, sides=6, profile=lambda t: 1.)
+    for k in range(6): a = math.tau * (k + .5) / 6; leaf(HD + V((0, 0, .06)), (math.sin(a), -math.cos(a), .05), .62, .16, 'chest', .7)
+    for k in range(8): a = math.tau * (k + .4) / 8; leaf(HP + V((0, 0, -.02)), (math.sin(a), -math.cos(a), -.25), .72, .13, 'hips', .55)
     for s, x in SIDES:
+        for bone, q in ((f'upperarm.{x}', .062), (f'lowerarm.{x}', .05), (f'hand.{x}', .04)): a, b_ = bh(bone), bh(f'hand.{x}') if 'lower' in bone else bt(bone); tg(a, b_ - a, (b_ - a).length * 1.12, q, BONE, bone, rings=4, sides=6, profile=lambda t: 1 - .25 * t)
         for bone in (f'upperarm.{x}', f'lowerarm.{x}'):
-            for t in (.3, .7): c, d, r = m.on(bone, t); tg(c + V((0, 0, r * .6)), (.4 * s, .3, 1), .12, .03, BONE, bone, rings=3, sides=5)
-        c, d, r = m.on(f'lowerarm.{x}', .15); [tg(c, (.5 * s, .7 * j, -.4), .3, .08, FIN, f'lowerarm.{x}', flat=.25, bend=V((0, 0, -1)), bendk=.6, profile=lambda t: math.sin(min(1, t * 1.05 + .12) * math.pi) ** .8 + .02) for j in (-1, 1)]
+            for t in (.3, .75): c, d, r = m.on(bone, t); tg(c + V((0, 0, r * .6)), (.5 * s, .3 * (1 if t < .5 else -1), 1), .2, .028, BONE, bone, rings=3, sides=5)
         f = bh(f'foot.{x}')
-        for k in range(5): a = -1.1 + .55 * k + (.0); tg(V((f.x, f.y - .02, .09)), (math.sin(a) + .3 * s, -math.cos(a), .15), .36, .06, BONE, f'foot.{x}', bend=V((0, 0, -1)), bendk=.7)
-    m.claws(.24, .032, 4, .07, droop=1.1, pid=BONE)
+        for k in range(4): a = -1.2 + .8 * k; leaf(V((f.x * .6, f.y, .16)), (math.sin(a) + .7 * s, -math.cos(a) + .25, .1), .8, .11, f'foot.{x}', .25)
     def paint(b):
-        rib = ss(.05, .75, b.g); n = b.noise(6, 3, 5); pk = mix(rgb(104, 44, 10), rgb(222, 118, 26), rib); pk = mix(pk, rgb(250, 168, 62), ss(.3, 1, b.up) * .4 + .2 * n) * b.occ; vine = b.hide(rgb(34, 38, 18), rgb(84, 92, 40), rgb(136, 146, 70), 5) * b.occ; leaf = mix(rgb(38, 62, 20), rgb(134, 156, 52), ss(0, 1, b.g) * .7 + .3 * n) * (.6 + .4 * b.occ)
-        return b.layer(vine, ((LEGS, vine), (HEAD, pk), (BONE, vine), (LEATHER, rgb(74, 26, 6) * one(b)), (FIN, leaf), (EYE, mix(rgb(255, 170, 30), rgb(255, 232, 110), ss(-.3, .3, b.front)) * one(b))))
-    m.paint(FORM, paint, glow=[EYE], strength=.8)
+        rib = ss(.05, .75, b.g); n = b.noise(6, 3, 5); pk = mix(rgb(62, 28, 8), rgb(158, 82, 22), rib); pk = mix(pk, rgb(196, 122, 46), ss(.3, 1, b.up) * .35 + .2 * n) * b.occ; vine = b.hide(rgb(34, 38, 18), rgb(84, 92, 40), rgb(136, 146, 70), 5) * b.occ; leaf = mix(rgb(38, 62, 20), rgb(134, 156, 52), ss(0, 1, b.g) * .7 + .3 * n) * (.6 + .4 * b.occ)
+        return b.layer(vine, ((LEGS, vine), (HEAD, pk), (BONE, vine), (LEATHER, rgb(196, 84, 8) * one(b)), (FIN, leaf), (EYE, mix(rgb(232, 84, 4), rgb(255, 172, 28), ss(-.75, -.1, (b.z - m.HD.z - .3) / .44) * .4 + ss(.0, .5, (b.z - m.HD.z - .3) / .44) * .4 + .2 * n))))
+    m.paint(FORM, paint, glow=[EYE], strength=.45)
 
 def monkey():
     m = Man(KK, OUT, 'Monkey', leg=.72, sh=.27, arm=1.3, w=.92, ak=.92, lk=.95, hk=1.15, fk=1.2, bend={'spine': 14, 'chest': 16, 'head': -28}, belly=.75, fingers=4, toes=4, wide=1.25); hp = lambda *a: m.hp(*a); tg = m.tg

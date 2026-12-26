@@ -226,6 +226,7 @@ def seated(key, at, u, pids, bones=('rider', 'riderarm', 'hips'), arms=None, str
         for f in me.polygons:
             c = sum((uv[l].uv for l in f.loop_indices), V((0, 0, 0)).to_2d()) / len(f.loop_indices); cell = (int((1 - c.y % 1) * 4), int(c.x % 1 * 8)); glow = o.data.materials and me.materials[f.material_index].name.split('.')[0].endswith('_glow')
             for i in f.vertices: at_[i] = 'eyes' if glow else name_.get(cell, 'skin') if head else 'legs' if 'Leg' in w else 'body'
+        q.vertex_groups.clear()       # (the figure's own groups come over with its mesh, and its `head` would be the horse's)
         gb = {n: q.vertex_groups.new(name=n) for n in bones}
         for v, v0 in zip(me.vertices, o.data.vertices):
             c = v.co.copy(); v.co = to(H + (c - H) * 0.65 if head else c); b = max(v0.groups, key=lambda g: g.weight); n = G[b.group]; gb[bones[1] if n.endswith('.r') and 'arm' in n or n in ('wrist.r', 'hand.r') else bones[2] if 'leg' in n or 'foot' in n or 'toes' in n else bones[0]].add([v.index], 1, 'REPLACE')
