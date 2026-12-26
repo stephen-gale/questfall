@@ -961,7 +961,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   (`lookAhead` in `view.ts`).
 - **Where a new character starts** (Steve 2026-12-26): in their race's starting zone, as in WoW, set down in its settlement where a flight would land them, the quest board near
   (`RACE_HOME`, `startsIn` in `src/ui/profile.ts`; `Build.lands`): Humans in Elwynn Forest, Dwarves and Gnomes in Dun Morogh, Night Elves in Teldrassil, Draenei on Azuremyst Isle, Orcs and Trolls in Durotar, Tauren in Mulgore,
-  the Undead in Tirisfal Glades, Blood Elves in Eversong Woods. A Death Knight wakes in the Scarlet Enclave. The Hearthstone goes to their race's own capital from the start (`RACE_CITY`: Stormwind, Ironforge for Dwarves and Gnomes, Darnassus, the Exodar; Orgrimmar for Orcs and Trolls, Thunder Bluff, the Undercity, Silvermoon City), which is how they first reach their trainer; from then on, to the capital last flown to.
+  the Undead in Tirisfal Glades, Blood Elves in Eversong Woods. A Death Knight wakes in the Scarlet Enclave. Till they've taken quests at a board the Hearthstone brings them back to that one (its flight master is off till then); after that, to their race's own capital (`RACE_CITY`: Stormwind, Ironforge for Dwarves and Gnomes, Darnassus, the Exodar; Orgrimmar for Orcs and Trolls, Thunder Bluff, the Undercity, Silvermoon City), which is how they first reach their trainer; from then on, to the capital last flown to.
 - **The flight master**: one in your side's city (a gold **wing** over his head, a banner of
   his beast beside him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
   the city (with its name; from a city, your side's other capitals, five of them) and every zone out in the wild your side has quests in but the one you're in (by name, with its **level in its colour** under it (Steve 2026-12-25): the zones you hold quests in first, then the white ones, the red, the green and the grey, nearest your level first; those with no quests for you yet greyed at the foot, "Quests from level N"), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; each capital a view of itself), a zone you hold quests in (and the city, with a
@@ -1472,15 +1472,15 @@ block button, no parry window.
   (energy, mana, focus), "Target too close." (Charge), "Out of range." or "You have no target." (not for the big
   button, whose double tap is auto-run's). **New players' hints** (Steve, 2026-12-24, after Diablo Immortal's; `src/ui/hints.ts`, `HINT` in
   `tuning.ts`): one line over the frames naming the next thing to do, only once it's gone undone 4 s (1 s in a fight),
-  never pausing, gone when it's done: move (a **ghost stick** over the big button till he's run 4 s; a tablet's is a line),
+  never pausing, always in the same place, gone when it's done, and whatever it names lit gold and pulsing: move (with a **ghost stick** over the big button, till he moves),
   tap the board to take quests, follow the gold arrow, press the big button when it lights
   up (ringed in gold), the Hearthstone back to town with a quest done (ringed), hand in at the board, the Hearthstone home with a first skill to learn (ringed), tap the
   trainer's building, tap your bag when something in it is better than what you wear, and as a ghost
   follow the arrow to your body. The board's and trainer's hints lead you there by the gold arrow first and only
-  say "tap" once you're near enough for a tap to work. **Every new character**, however many came before, is shown how to move as they enter the world (the ghost stick, "Drag Primary to move"), then, once they've
-  run 4 s, left the settlement or reached the board, sent to the board ("Check the bounty board", the gold arrow pointing to it), till they open it; until then that settlement's flight master is off and his wing hidden, on the minimap too; by the board the big button is ringed in gold: "Press Primary to use
+  say "tap" once you're near enough for a tap to work. **Every new character**, however many came before, is shown how to move 2 s after they enter the world ("Drag Primary button to move", and under it "Enable Left hand mode in Settings"), unless they've moved by then, and gone at their first step; then, 4 s
+  after that, or once they've left the settlement or reached the board, sent to the board ("Check the bounty board", the gold arrow pointing to it), till they open it; until then that settlement's flight master is off and his wing hidden, on the minimap too; by the board the big button is ringed in gold: "Press Primary button to use
   the board". With its first quests taken it's told to "Check your map for quests", the minimap pulsing gold, till the map's
-  opened or a quest is under way. Its first quest done, out of the settlement: "Quest done! Use your Hearthstone", the Hearthstone ringed in gold; back in it, "Hand in
+  opened or a quest is under way (a mob slain that one asks for is enough). Its first quest done, out of the settlement: "Quest complete! Use your Hearthstone to return to town", the Hearthstone ringed in gold; back in it, "Hand in
   at the bounty board", the gold arrow to the board (Steve 2026-12-26).
   What's been done counts for every character on the
   device; one already at level 10 when hints came in is past them all. Settings → Gameplay: **Helper tips** off hides them,

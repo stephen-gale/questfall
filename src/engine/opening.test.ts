@@ -32,6 +32,7 @@ describe('packs, and the opening (Steve 2026-12-23 and 25)', () => {
       const k = startsIn({ level: 1, race }), s = newGame(5, zoneSeed(homeSeed(7, race), k), { cls: 'knight', trained: [], ranks: {}, lands: true, city: RACE_CITY[race] }), z = zone(s.worldSeed), at = boardAt(s)!;
       expect(ZONE_LEVEL[k as 'plains'], race).toBe(1); expect(z.kind).toBe(k); expect(s.questZone).toBe(k); expect(inTown(z.town!, s.player.pos), race).toBe(true);
       expect(s.player.pos).toEqual(z.flight.land); expect(s.camps.some(c => c.swarm), race).toBe(true); expect(Math.hypot(at.x - s.player.pos.x, at.z - s.player.pos.z), race).toBeLessThan(40);
+      expect(homeOf(s), race).toBe(k); // (no city, nor its flight master, till they've been to a board)
       s.player.pos = { x: at.x, z: at.z + 2 }; const r = run(s, 30, { board: k }); expect(r.s.givers.filter(g => g.status === 'taken' && g.where === k), race).toHaveLength(3); expect(homeOf(r.s)).toBe('town'); expect(cityOf(r.s.townSeed), race).toBe(RACE_CITY[race]);
       const home = run(r.s, secs(HEARTH.cast + 1), { hearth: true }).s; expect(hereKind(home), race).toBe('town'); expect(trainerOf(home), race).toBeTruthy(); // (out of the settlement and into their own capital)
     }
