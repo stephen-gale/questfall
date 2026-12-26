@@ -1,14 +1,15 @@
 // Quests, levelling and the board (every zone's own quests: maps.test.ts).
 import { describe, expect, it } from 'vitest';
-import { freshQuest, questTier, tidyBounties, trainerOf, fixCounts, boardAt, boardZones, bountyZones, tracked, questWay, exploredIn, zoneQuests, giverAt, giverHere, objective, objectives, questDef, step, zoneOpen } from './sim';
-import { type QuestId, killQuest, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, takenFrom, xpFor, XP, mods, mobBase, DIFFICULTY, NORMAL, weaponFactor, xpToNext, killPay } from './talents';
+import { trainerOf, fixCounts, boardAt, boardCalls, zoneLock, carryOver, bountyZones, tracked, questWay, exploredIn, zoneQuests, objective, objectives, questDef, step } from './sim';
+import { type QuestId, MOB, QUESTS, RUN, con, dealtBy, mobScale, takenFrom, xpFor, XP, mods, weaponFactor, xpToNext, killPay } from './talents';
 import { EPIC, EPIC_SETS, epicItem, epicsLeft, isSetPiece, setTier, OWN_RATING, kitOf, ratingFor, usable, type Item } from './loot';
 import { doorOf } from './town';
-import { CELL, ZONES, standable, zone, zoneSeed } from './world';
+import { CELL, ZONES, standable, zone, zoneSeed, type ZoneKind } from './world';
 import { landingPlace, placeAt, placesOf } from './explore';
 import { rareNamed, rareType } from './rares';
 import { ARPG, BOUNTY, LEVELLING, pace, HEARTH, QUEST, ENEMIES } from './tuning';
-import { newGame, O, arena, run, secs, kill, killLoot, sure, take, there, home, flyTo, idle } from './testkit';
+import type { Enemy, State } from './types';
+import { byBoard, finish, newGame, O, arena, run, secs, kill, killLoot, sure, take, there, home, flyTo, idle } from './testkit';
 
 describe('a run', () => {
 
@@ -205,9 +206,7 @@ describe('a run', () => {
   });
 
   it('a quest keeps the count it was taken at, whatever level you reach', () => {
-    let s = newGame(7, zoneSeed(7, 'town'), { level: 5, xp: 0 }); const at = boardAt(s)!;
-    s.player.pos = { x: at.x, z: at.z + 2 };
-    s = run(s, 1, { board: 'town' }).s;
+    const s = run(byBoard(7, 'plains', { level: 5 }), 1, { board: 'plains' }).s;
     const g = s.givers.map(g => questDef(s, g.quest).need);
     expect(s.givers.every(x => x.status === 'taken' && x.need !== undefined)).toBe(true);
     s.level = 30;
@@ -267,87 +266,65 @@ describe('a run', () => {
 
 });
 
-describe('bounties (Last Stand, as Diablo 3\'s)', () => {
-  it('three bounties at a time, one objective each in three zones; handed in at the board only once all three are done, for one green or blue falling out of it; then three more', () => {
-    const s0 = newGame(7, zoneSeed(7, 'town'), { level: 12, xp: 0 });
-    expect(s0.givers).toHaveLength(BOUNTY.board);
-    expect(new Set(boardZones(s0)).size).toBe(BOUNTY.board); // (up on the board, to take there yourself)
-    expect(bountyZones(s0)).toEqual([]);
-    expect(s0.givers.every(g => g.status === 'offer' && BOUNTY.kinds.includes(questDef(s0, g.quest).kind))).toBe(true);
-    expect(ZONES.every(k => zoneOpen(s0, k))).toBe(true); // (every zone open, its mobs at your level)
-    const at0 = boardAt(s0)!;
-    s0.player.pos = { x: at0.x, z: at0.z + 2 };
-    let r = run(s0, 1, { board: 'town' });
-    expect(r.events.some(e => e.type === 'bountiesTaken')).toBe(true);
-    const s = r.s;
-    expect(s.givers.every(g => g.status === 'taken')).toBe(true);
-    expect(new Set(bountyZones(s)).size).toBe(BOUNTY.board);
-    const [k] = bountyZones(s);
-    r = flyTo(s, k);
-    expect(r.s.givers).toHaveLength(BOUNTY.board);
-    expect(r.s.givers.some((_, j) => giverHere(r.s, j))).toBe(false); // (no one in the settlement takes them or hands them in (Steve 2026-12-20))
-    expect(objectives(r.s).some(o => r.s.givers.some((_, j) => { const p = giverAt(r.s, j); return p.x === o.x && p.z === o.z; }))).toBe(false); // (the arrow's on the quest, not a settlement giver)
-    const xp0 = r.s.xp + r.s.level * 1e6;
-    const g = r.s.givers.find(x => x.where === k)!;
-    g.have = questDef(r.s, g.quest).need; g.status = 'done';
-    r = run(r.s, 1);
-    expect(r.s.givers[tracked(r.s)!].status).toBe('taken'); // (the next unfinished one active)
-    r = flyTo(r.s, 'town');
-    const at = boardAt(r.s)!;
-    r.s.player.pos = { x: at.x, z: at.z + 2 };
-    r = run(r.s, 1, { board: 'town' });
-    expect(r.events.some(e => e.type === 'bountiesDone')).toBe(false); // (not till all three are done)
-    for (const x of r.s.givers) { x.have = questDef(r.s, x.quest).need; x.status = 'done'; }
-    const before = r.s.givers.map(x => x.quest);
-    r = run(r.s, 1, { board: 'town' });
-    expect(r.events.filter(e => e.type === 'questDone')).toHaveLength(BOUNTY.board);
-    expect(r.events.some(e => e.type === 'bountiesDone')).toBe(true);
-    const drops = r.events.filter(e => e.type === 'drop');
-    expect(drops).toHaveLength(BOUNTY.cache);
+describe("a zone's quests (Steve 2026-12-25: a board in each settlement, three quests for that zone)", () => {
+  it('are taken and handed in together at its board, for one green or blue falling out of it; then three more', () => {
+    const s0 = newGame(7, zoneSeed(7, 'town'), { level: 13 }); expect(s0.givers).toEqual([]); expect(boardAt(s0)).toBeNull(); // (none in the city)
+    let s = byBoard(7, 'westfall', { level: 13 });
+    expect(s.givers).toHaveLength(BOUNTY.board); expect(s.givers.every(g => g.where === 'westfall' && g.status === 'offer' && BOUNTY.kinds.includes(questDef(s, g.quest).kind))).toBe(true);
+    const way = (s: State) => questWay(s)!.target, at = boardAt(s)!; expect(Math.hypot(way(s).x - at.x, way(s).z - at.z)).toBeLessThan(2); expect(boardCalls(s)).toBe(true);
+    const f = structuredClone(s); f.player.pos = { x: at.x + BOUNTY.reach + 3, z: at.z }; expect(run(f, 1, { board: 'westfall' }).s.givers.every(g => g.status === 'offer')).toBe(true); // (only by it)
+    let r = run(s, 1, { board: 'westfall' }); s = r.s;
+    expect(r.events.some(e => e.type === 'bountiesTaken')).toBe(true); expect(s.givers.every(g => g.status === 'taken')).toBe(true); expect(bountyZones(s)).toEqual(['westfall']);
+    // The active one is the nearest, till you pick another; one done, the next.
+    s = run(s, 1).s; const first = tracked(s)!, other = (first + 1) % 3; s = run(s, 1, { track: other }).s; expect(tracked(s)).toBe(other); s = run(s, 20).s; expect(tracked(s)).toBe(other);
+    s.givers[other].status = 'done'; s.givers[other].have = s.givers[other].need!; s = run(s, 1).s; expect(s.givers[tracked(s)!].status).toBe('taken');
+    expect(run(s, 1, { board: 'westfall' }).events.some(e => e.type === 'bountiesDone')).toBe(false); // (not till all three are)
+    finish(s); s = run(s, 1).s; expect(Math.hypot(way(s).x - at.x, way(s).z - at.z)).toBeLessThan(2);
+    const before = s.givers.map(g => g.quest), xp = s.xpRun; r = run(s, 1, { board: 'westfall' }); s = r.s;
+    expect(r.events.filter(e => e.type === 'questDone')).toHaveLength(BOUNTY.board); expect(r.events.filter(e => e.type === 'bountiesDone')).toHaveLength(1); expect(s.xpRun).toBeGreaterThan(xp);
+    const drops = r.events.filter(e => e.type === 'drop'); expect(drops).toHaveLength(BOUNTY.cache);
     for (const d of drops) if (d.type === 'drop') { expect(['green', 'blue']).toContain(d.item.rarity ?? 'green'); expect(Math.hypot(d.pos.x - at.x, d.pos.z - at.z)).toBeLessThan(BOUNTY.drop + 2.5); }
-    expect(r.s.xp + r.s.level * 1e6).toBeGreaterThan(xp0);
-    // The first time, a visit to your trainer first (no reward), the next three once you've opened the building.
-    expect(r.s.givers.map(x => x.quest)).toEqual(['trainer']);
-    expect(bountyZones(r.s)).toEqual([]);
-    expect(objectives(r.s)).toEqual([doorOf(trainerOf(r.s)!)]); // (the guide leads to its door)
-    r = run(r.s, 1, { visit: 'market' });
-    expect(r.s.givers.map(x => x.quest)).toEqual(['trainer']);
-    const lvl = r.s.level, xp1 = r.s.xp;
-    r = run(r.s, 1, { visit: 'trainer' });
-    expect(r.events.some(e => e.type === 'bountiesUp')).toBe(true);
-    expect(r.s.level === lvl && r.s.xp === xp1).toBe(true);
-    expect(r.s.givers).toHaveLength(BOUNTY.board);
-    expect(r.s.givers.every(x => x.status === 'offer')).toBe(true);
-    expect(r.s.givers.map(x => x.quest)).not.toEqual(before);
-    r = run(r.s, 1, { board: 'town' });
-    expect(r.s.givers.every(x => x.status === 'taken')).toBe(true);
-    // Later: from level 10 with a talent point to spend, to the trainer again; the bag full, to the market too.
-    for (const x of r.s.givers) { x.have = questDef(r.s, x.quest).need; x.status = 'done'; }
-    r.s.level = Math.max(r.s.level, 12); r.s.talents = {};
-    r = run(r.s, 1, { board: 'town', bagFull: true });
-    expect(r.s.givers.map(x => x.quest).sort()).toEqual(['market', 'talents']);
-    r = run(r.s, 1, { visit: 'trainer' });
-    expect(r.s.givers.map(x => x.quest)).toEqual(['market']);
-    r = run(r.s, 1, { visit: 'market' });
-    expect(r.s.givers).toHaveLength(BOUNTY.board);
+    // The next three are up at once, and the visit to your trainer waits in the log till you're in the city.
+    const here = s.givers.filter(g => g.where === 'westfall'); expect(here).toHaveLength(BOUNTY.board); expect(here.every(g => g.status === 'offer' && !before.includes(g.quest))).toBe(true);
+    expect(s.givers.filter(g => g.where === 'town').map(g => g.quest)).toEqual(['trainer']); expect(Math.hypot(way(s).x - at.x, way(s).z - at.z)).toBeLessThan(2);
+    s = run(s, 1, { board: 'westfall' }).s; expect(s.givers.filter(g => g.status === 'taken')).toHaveLength(3); s.talents = {};
+    s = run(finish(s), 1, { board: 'westfall', bagFull: true }).s; expect(s.givers.filter(g => g.where === 'town').map(g => g.quest)).toEqual(['trainer', 'talents', 'market']);
+    s = flyTo(s, 'town').s; s = run(s, 1).s; expect(objectives(s)).toEqual([doorOf(trainerOf(s)!)]); expect(s.givers[tracked(s)!].where).toBe('town');
+    s = run(s, 1, { visit: 'trainer' }).s; expect(s.givers.filter(g => g.where === 'town').map(g => g.quest)).toEqual(['market']);
+    s = run(s, 1, { visit: 'market' }).s; expect(s.givers.some(g => g.where === 'town')).toBe(false);
+  });
+  it('are kept while you quest elsewhere, two zones of them at most', () => {
+    const go = (s: State, k: ZoneKind) => { s = flyTo(s, k).s; const at = boardAt(s)!; s.player.pos = { x: at.x, z: at.z + 2 }; return run(s, 1, { board: k }); };
+    let r = go(newGame(3, zoneSeed(7, 'town'), { level: 14 }), 'westfall'); r = go(r.s, 'darkshore'); expect(bountyZones(r.s).sort()).toEqual(['darkshore', 'westfall']);
+    r = go(r.s, 'lochmodan'); expect(r.events.some(e => e.type === 'questLogFull')).toBe(true); expect(bountyZones(r.s)).toHaveLength(2);
+    finish(r.s); r = go(r.s, 'westfall'); expect(r.s.givers.filter(g => g.status === 'done' && g.where !== 'town').map(g => g.where)).toEqual(Array(3).fill('darkshore')); // (only the zone's own are handed in there)
+  });
+  it('need you within ten levels of it: Outland and Northrend from 60', () => {
+    const lock = (level: number, k: ZoneKind) => zoneLock(newGame(1, zoneSeed(7, 'town'), { level }), k)?.level;
+    expect([lock(3, 'westfall'), lock(4, 'westfall'), lock(60, 'plains'), lock(59, 'hellfire'), lock(60, 'hellfire')]).toEqual([4, undefined, undefined, 60, undefined]);
+    let s = byBoard(1, 'westfall', { level: 3 }); expect(s.givers).toEqual([]); s.level = 4; s = run(s, 31).s; expect(s.givers).toHaveLength(3); // (up as you reach it)
+  });
+  it('of a save from when the board was in the city: those done are paid, the rest let go, once', () => {
+    const old = (done: number): State => { const s = newGame(1, zoneSeed(7, 'town'), { level: 20 }); delete s.boards; s.givers = (['plains', 'forest', 'desert'] as const).map((where, n) => ({ quest: zoneQuests(s, where).find(q => q.kind === 'slay')!.id, have: 0, status: n < done ? 'done' : 'taken', at: 0, where, step: 1 })); return s; };
+    const load = (o: State) => run(carryOver(newGame(1, zoneSeed(7, 'town'), { level: 20 }), o), 2);
+    const [none, two, all] = [0, 2, 3].map(n => load(old(n)));
+    for (const r of [none, two, all]) expect(r.s.givers).toEqual([]);
+    expect(none.s.xpRun).toBe(0); expect(two.s.xpRun).toBeGreaterThan(0); expect(all.s.xpRun).toBeGreaterThan(two.s.xpRun * 1.5);
+    expect([none, two, all].map(r => r.events.filter(e => e.type === 'drop').length)).toEqual([0, 0, 1]); expect(load(all.s).s.xpRun).toBe(all.s.xpRun);
   });
 });
 
 describe('the board and the mobs its quests are on', () => {
   it('never the same mobs twice in a set, nor again in the next (Steve 2026-12-19)', () => {
-    for (const level of [1, 12, 40, 60]) for (let seed = 1; seed <= 15; seed++) {
-      let s = newGame(seed, zoneSeed(7, 'town'), { level }), before: string[] = [];
-      const at = boardAt(s)!; s.player.pos = { x: at.x, z: at.z + 2 };
-      for (let set = 0; set < 5; set++) {
-        expect(s.givers).toHaveLength(BOUNTY.board);
-        const mobs = s.givers.flatMap(g => [...new Set<string>(questDef(s, g.quest).from)]), where = `level ${level}, seed ${seed}, set ${set}: ${s.givers.map(g => g.quest)}`;
+    for (const [level, k] of [[1, 'plains'], [13, 'westfall'], [36, 'jungle'], [60, 'hellfire']] as const) for (let seed = 1; seed <= 8; seed++) {
+      let s = byBoard(seed, k, { level }), before: string[] = [], bosses = 0;
+      for (let set = 0; set < 6; set++) {
+        const on = s.givers.filter(g => g.where === k), where = `${k}, seed ${seed}, set ${set}: ${on.map(g => g.quest)}`; expect(on, where).toHaveLength(BOUNTY.board);
+        const mobs = on.flatMap(g => [...new Set<string>(questDef(s, g.quest).from)]), boss = on.some(g => questDef(s, g.quest).kind === 'boss');
         expect(new Set(mobs).size, where).toBe(mobs.length);
-        expect(mobs.filter(m => before.includes(m)), where).toEqual([]);
-        before = mobs;
-        s = run(s, 1, { board: 'town' }).s;
-        for (const g of s.givers) { g.have = questDef(s, g.quest).need; g.status = 'done'; }
-        s = run(s, 1, { board: 'town' }).s;
-        s = run(s, 1, { visit: 'trainer' }).s; // (an errand between sets, if there's one)
+        if (k !== 'plains') expect(mobs.filter(m => before.includes(m)), where).toEqual([]);
+        if (boss) { expect(bosses, where).toBe(0); bosses = 2; } bosses = Math.max(0, bosses - 1); // (nor a boss in two sets running)
+        before = mobs; s = run(s, 1, { board: k }).s; s = run(finish(s), 1, { board: k }).s; s.level = level; s.xp = 0; s.loot = [];
       }
     }
   });
@@ -440,48 +417,35 @@ describe('levelling pace', () => {
     expect(xpFor(4, 14 + 1, true)).toBeLessThan(0.5);
   });
 
-  it('a fight with a mob of your own level is about the same at every level (Easy\'s a little below you, Hard\'s above), gentler for a new character', () => {
-    // Hits for a goblin of your level on the difficulty, by a character of `me` level with a weapon of his level (combo damage).
-    const hits = (me: number, difficulty = NORMAL) => {
-      const s = newGame(1, 7, { level: me, xp: 0, difficulty, kit: kitOf({ main: { id: 1, kind: 'one', name: 'x', level: me, weapon: 'sword', damage: ratingFor(me), suffixes: [], stats: {} } }) }), lv = mobBase(me, difficulty);
+  it('a fight with a mob of your own level is about the same at every level, gentler for a new character', () => {
+    // Hits for a goblin of your level, by a character of `me` level with a weapon of his level (combo damage).
+    const hits = (me: number, lv = me) => {
+      const s = newGame(1, 7, { level: me, xp: 0, kit: kitOf({ main: { id: 1, kind: 'one', name: 'x', level: me, weapon: 'sword', damage: ratingFor(me), suffixes: [], stats: {} } }) });
       return ENEMIES.goblin.hp * mobScale(lv).hp / (mods(s).out * dealtBy(lv, me) * 12);
     };
     for (const l of [24, 36, 48, 60]) expect(hits(l)).toBeCloseTo(hits(16), 0);
     expect(hits(2)).toBeLessThan(hits(16) * 0.9); expect(hits(9)).toBeLessThan(hits(16) * 0.8); // (mobs of levels 1–9 gentler, to learn on)
-    expect(hits(32, 0)).toBeLessThan(hits(32)); expect(hits(32, 2)).toBeGreaterThan(hits(32)); // (Easy, Hard)
+    expect(hits(32, 28)).toBeLessThan(hits(32)); expect(hits(32, 36)).toBeGreaterThan(hits(32));
   });
 
 });
 
-describe('difficulty', () => {
-  it('the mobs are your level wherever you go (Steve 2026-12-20): Easy two below, Hard two above; Normal by default', () => {
-    expect(DIFFICULTY.map(d => d.name)).toEqual(['Easy', 'Normal', 'Hard']);
-    expect(newGame(1, 7).difficulty).toBe(NORMAL);
-    const camp = (level: number, difficulty: number) => {
-      const s = newGame(1, 7, { level, xp: 0, difficulty }), c = zone(7).camps[0];
-      s.camps[0].status = 'dormant'; s.player.pos = { x: c.x, z: c.z + 10 };
-      return run(s, 2).s.enemies.filter(e => e.camp === c.id)[0];
-    };
-    const heavy = !!ENEMIES[camp(10, NORMAL).type].poise;
-    for (const [lv, d] of [[10, 0], [10, 1], [10, 2], [20, 1], [3, 0]] as const) expect(camp(lv, d).level, `${lv} ${d}`).toBe(campLevel(mobBase(lv, d), 0, heavy));
-    expect(mobBase(10, 0)).toBe(8); expect(mobBase(10, 1)).toBe(10); expect(mobBase(10, 2)).toBe(12); expect(mobBase(1, 0)).toBe(1);
+describe("a zone's level (Steve 2026-12-25: \"green or red for the whole zone\")", () => {
+  const met = (k: ZoneKind, level: number) => { const s = newGame(1, zoneSeed(7, k), { level }), z = zone(s.worldSeed), out: Enemy[] = []; for (const c of z.camps.slice(0, 40)) { s.enemies = []; s.camps.find(x => x.id === c.id)!.status = 'dormant'; s.player.pos = { x: c.x, z: c.z + 10 }; out.push(...run(s, 2).s.enemies); } return out; };
+  it('is every mob\'s in it, whatever yours; a starting zone\'s rise with you to nine', () => {
+    for (const [k, me, level] of [['westfall', 5, 13], ['westfall', 60, 13], ['hellfire', 60, 60], ['plains', 1, 1], ['plains', 6, 6], ['plains', 30, 9]] as const) { const l = met(k, me); expect(l.length).toBeGreaterThan(5); expect(new Set(l.map(e => e.level)), `${k} ${me}`).toEqual(new Set([level])); }
+  });
+  it('is its boss\'s too, who fights as one three above it', () => {
+    const s = newGame(1, zoneSeed(7, 'westfall'), { level: 13 }), q = zoneQuests(s, 'westfall').find(q => q.kind === 'boss')!, lair = zone(s.worldSeed).lairs.westfall!;
+    s.givers = [{ quest: q.id, have: 0, status: 'taken', at: 0, where: 'westfall', step: 1, need: 1 }]; s.player.pos = { ...lair };
+    const r = run(s, 2).s, boss = r.enemies.find(e => e.id === r.boss)!; expect([boss.level, boss.lift]).toEqual([13, 3]); expect(r.enemies.filter(e => e.camp === 0 && e !== boss).every(e => e.level === 13 && e.lift === 2)).toBe(true);
+  });
+  it('pays by its colour: a red one more, a grey one nothing', () => {
+    expect([-10, -4, 0, 2, 4, 6, 9].map(d => +xpFor(20 + d, 20, false, true).toFixed(2))).toEqual([0, 0.52, 1, 1.1, 1.6, 1.9, 2.2]);
   });
 });
 
 describe('fresh quests', () => {
-  it('a new set on the board forgets what the zones gave before: Elwynn Forest\'s bosses come up again', () => {
-    const s = newGame(5, zoneSeed(5, 'town'), { level: 30 }); s.quests = 10; s.zoneQuests = zoneQuests(s, 'plains').map(q => q.id);
-    s.givers = []; tidyBounties(s);
-    expect(s.zoneQuests.length).toBeLessThan(3); expect(s.givers).toHaveLength(BOUNTY.board);
-  });
-  it('at 60 the board draws on easy camps\' quests in every zone, not only the hardest (Steve\'s backlog)', () => {
-    const tiers = (level: number) => {
-      const s = newGame(5, zoneSeed(5, 'town'), { level }), seen = new Set<number>(); s.quests = 10;
-      for (let n = 0; n < 60; n++) { s.givers = []; s.zoneQuests = []; const id = freshQuest(s, 'plains')!, q = QUESTS.find(q => q.id === id)!; if (killQuest(q)) seen.add(questTier(q, zoneSeed(s.townSeed, 'plains'))); s.recent.quests = [q.id, ...s.recent.quests].slice(0, 8); }
-      return seen;
-    };
-    expect(Math.min(...tiers(60))).toBe(0); expect(Math.min(...tiers(59))).toBeGreaterThan(0);
-  });
   it('remembers the zones flown to and the quests taken, most recent first, and carries them over', () => {
     let s = home(newGame(7, 7));
     s = flyTo(s, 'jungle').s; s = flyTo(s, 'desert').s; s = flyTo(s, 'jungle').s; s = flyTo(s, 'town').s;

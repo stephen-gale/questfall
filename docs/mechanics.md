@@ -20,8 +20,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   **2.8 quests' XP at your level** (`LEVELLING` in tuning.ts: `2.8 × QUEST.xp × mobScale(level).xp`, rounded to 10), so
   every level to 20 takes the same, and past it **about 2% longer than the last, level 59 twice level 20** (`LEVELLING.longer`; Steve 2026-12-25): most of a set of three quests with its kills, or ~25 kills of your level alone at 10, ~35 at 20 and ~70 at 59
   (Steve 2026-12-20: XP felt too low at level 7, "have it feel the same as before 7"; this replaced the WoW version's
-  levels twice as long from level 6 and the curve growing steeper past level 22). **Mobs are your level** (heavies, rares
-  and wanted one above, bosses three): `BOUNTY.scale` 0 (it was 2, and a level 9 met level 12s in red).
+  levels twice as long from level 6 and the curve growing steeper past level 22). The mobs' levels are their zone's: Zone levels, below.
 - **The ding:** each level heals you fully and raises your attributes: **+3 Strength, +2 Stamina, +1 Agility, +1
   Spirit** (from 20 / 20 / 15 / 15 at level 1; only what's above the level-1 values counts, the same as gear's
   points). That's +3% damage, +4 max health, +0.4% crit and 3% faster health back per level, plus a **talent point** every level from level 10. No menu: the fight carries on.
@@ -124,7 +123,7 @@ stats. Everything is saved in the browser (`warrior-character`).
 Steve 2026-12-24, "Playing as the Horde". A character's race is their side for good (`src/engine/sides.ts`): **The Alliance** (Human, Dwarf,
 Night Elf, Gnome, Draenei) or **The Horde** (Orc, Forsaken, Tauren, Troll, Blood Elf). New character shows both, a column each; the names
 are WoW's own (Steve 2026-12-25). What the side changes:
-- **The city:** Stormwind, or **Orgrimmar** (`src/engine/orgrimar.ts`, `docs/orgrimar.md`), with the same things to do: quest board, Meeting Stone,
+- **The city:** Stormwind, or **Orgrimmar** (`src/engine/orgrimar.ts`, `docs/orgrimar.md`), with the same things to do: Meeting Stone,
   flight master, inn, market, smithy and a trainer for every class (Warrior at the Hall of the Brave, Paladin and Shaman at Grommash Hold, Hunter at the Hunter's Hall, Mage
   at the Darkbriar Lodge, Rogue at the Shadowswift Brotherhood, Priest at the Spirit Lodge, Warlock at the Darkfire Enclave, Druid at the Elders' Lodge, an oxkin tent).
 - **Its other capitals** (Steve 2026-12-25; `docs/capitals.md`): Ironforge, Darnassus and the Exodarr for the Alliance, Thunder Bluff, the Under City and
@@ -136,26 +135,39 @@ are WoW's own (Steve 2026-12-25). What the side changes:
   Morogh, Loch Modan, the Wetlands, Teldrassil, Darkshore, Duskwood, Deadwind and the Blasted Lands) the Horde has a scouts' camp to land at and
   no quests on its board. Its first three are in Durotar, Mulgore and Tirisfal. Nor has the Alliance any where only the Horde has a town (Steve
   2026-12-25): Durotar, Mulgore, Tirisfal, Silverpine, the Barrens and the Badlands (`questsFor`). You can still fly to them and fight; one already done is handed in, any
-  other comes off the board (`tidyBounties`), and the achievements for quests in every zone ask only for those that give your side some.
+  other comes out of the log (`tidyBounties`), and the achievements for quests in every zone ask only for those that give your side some.
 - **The other side's towns** (Steve 2026-12-25; `docs/rival-towns.md`): where they have a town in WoW it stands in your world too, with its houses, walls and
   road, but held against you by its own people (`src/engine/garrison.ts`): Astranaar by Sentinels and druids, the Crossroads by grunts and shamans. So do their
   posts (`src/engine/maps/posts.ts`). Each guard goes by his place ("Astranaar Sentinel"); they give XP and coin as any mob, and each people has a quest against its places (Steve 2026-12-25: "Add quests to slay mobs in those settlements"; `src/engine/assaults.ts`): one place a zone for each people, its town or the first post it leads, and only that place's guards count, whoever they are. A new character's first set has none; after that about one set in three or four has one.
 - Everything else (mobs, dungeons, gear, levels) is the same for both. The side is in the world's seed (`sideOf(state.townSeed)`).
 
-## Difficulty
-**The mobs are your level in every zone** (Steve 2026-12-20; `BOUNTY.scale` 0, `baseOf` in `sim.ts`): heavies, rares and outlaws
-one above, bosses three and their guards two, camps never past 60 and bosses never past 62. Every zone is open from the
-start and its quests, XP, gear and coin are your level's too; `ZONE_LEVEL` only says which of two neighbours is the easier
-and the order they're listed in. The **Difficulty** (in Settings, per character; tap to go round **Easy**, **Normal**,
-**Hard**; Normal to start) moves them all: **−2** on Easy, **+2** on Hard (never below 1; `mobBase`; at 60 there's no
-going higher, so Hard's ordinary mobs are Normal's). Changing it takes from the next camp. Mobs of levels 1–9 have 70% of the
-health and damage, the rest coming back a little each level to full at 15 (`EASY`), and below level 6 quests ask half as many, to learn on. Settings → Gameplay shows the difficulty and,
-under it, the mobs' level, in its colour against yours. Greens drop from two below the quest level up to five above that.
+## Zone levels
+**Every zone has one level of its own and keeps it** (Steve 2026-12-25: "not having zones level with you but have them at a fixed level. The player
+chooses where they want to level"; `ZONE_LEVEL`, `zoneLevelOf`): every mob in it, its quests and its boss are that level against yours, so the whole
+zone is one colour. Rare elites, heavies, outlaws, the boss and his guards are tougher than the rest (`lift`: by as much as one to three levels in health, blows and XP),
+but show the zone's level and are hit as often as the rest. A difficulty setting is no more: which zone you're in is the difficulty.
 
-**At level 60 the quest board opens right up** (Steve's backlog, 2026-12-18): on the way up it picks each zone's quests by how
-far its camps are above or below you by `ZONE_LEVEL` (`RAMP`), which left a level 60 only the furthest camps' quests in most
-zones, some 600 of the 1,450 there are. At 60 any quest of any zone may come up, a boss 5 times as likely as
-another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays as it did: the class sets come only from dungeons and raids.
+| Colour | The zone's level | To fight | XP |
+|---|---|---|---|
+| Grey | 10+ below yours | no contest | none |
+| Green | 3–9 below | easy | less the further below |
+| White | within 2 | normal | full |
+| Red | 3–9 above | hard: more misses, harder blows | +15% a level over yours, up to ×2.2 (`MOB.xpRed`, `xpRedMax`) |
+
+- **The starting zones** (Elwynn Forest, Dun Morogh, Teldrassil, Durotar, Mulgore, Tirisfal Glades) rise with you from level 1 to **9** (`STARTER`), and stay there.
+- **The levels**, close to WoW's own: Westfall, Darkshore 13; Loch Modan, Silverpine Forest, the Barrens 14; Stonetalon Mountains, Redridge Mountains 18; Ashenvale 19; Duskwood 22;
+  Hillsbrad Foothills 23; Thousand Needles 24; Wetlands 27; Alterac Mountains 28; Arathi Highlands 29; Desolace 32; Dustwallow Marsh 34; Stranglethorn Vale 36; Swamp of Sorrows 37;
+  Badlands 39; the Hinterlands 41; Feralas 42; Tanaris 44; Searing Gorge 45; Blasted Lands 47; Azshara 48; Un'Goro Crater 49; Felwood 50; Burning Steppes, Western Plaguelands 53;
+  Winterspring 54; Deadwind Pass 57; Eastern Plaguelands, Silithus, Moonglade 58; all of Outland and Northrend 60. Each side has two white zones or more at every level (`opening.test.ts`).
+- **They stay low at 60** (Steve 2026-12-26, "old zones stay low"): there you quest in Outland, Northrend and the last few of the old world.
+- A zone ten levels or more above you gives no quests yet; you can still fly there. Outland and Northrend open at 60.
+- Mobs of levels 1–9 have 70% of the health and damage, the rest coming back a little each level to full at 15 (`EASY`), and below level 6 quests ask half as many, to learn on.
+
+**The quest board** (Steve 2026-12-25: "Each zones settlement will have a bounty board, giving players 3 quests for that zone"; `boardSpot` in `town.ts`, `stockBoard`): one in every
+settlement your side has quests in, a few steps from where you land; none in the cities. It holds **three** quests, all of that zone, all to fight for, never two on the same mobs nor on those of the set before while
+there are others, any of the zone's as likely as another but a boss (`RAMP.boss`, 5 times, never two sets running) and a slay quest against the other side's posts (`RAMP.assault`, 3 times). Taken together, handed in together at the same board, for a set's own XP, coin and an item; then the next
+three are up. Quests half done stay in the log while you're elsewhere (`QUEST.log`), and the board there waits for them. A character from before the boards keeps what it had earned: what was done is paid
+out as they next enter the world (`settle`), the rest is dropped.
 
 ## The world (no runs)
 - **There are no runs** (Steve 2026-12-17: "Remove the concept of a run"). Each character has one world that goes on
@@ -242,7 +254,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   any level once you've found its flight master** (Steve 2026-12-17: the flight master lists them all; a zone below your
   level is greyed with "Quests from level N" but still flown to; then "players need to talk to flight masters first to
   unlock them": see Flight paths): only its **quests wait on the level**, as WoW's do (`zoneLock`: your level against
-  `guideLevel`, the lowest of the zone's levels: `ZONE_LEVEL` on your Difficulty; the quests' zone, or one you hold quests from, always counts as open). The old chain of 3 quests in the zone
+  `guideLevel`, the lowest of the zone's levels: `ZONE_LEVEL`; the quests' zone, or one you hold quests from, always counts as open). The old chain of 3 quests in the zone
   before is gone; quests handed in are still counted per zone (`recent.done`, `questsIn`). Quests only go to zones at your level or below (levels
   1–4: the starting zone's, over and over), and **a zone the quests have never been in for this character goes first**
   (`recent.been`, kept with the character; the earliest-opening first), so a zone newly opened is where they go next; once
@@ -940,8 +952,8 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   (`lookAhead` in `view.ts`).
 - **The flight master**: one in your side's city, where you start (a gold **wing** over his head, a banner of
   his beast beside him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
-  the city (with its name; from a city, your side's other capitals, five of them) and every zone out in the wild open at your level but the one you're in (by name; those not open yet greyed at the foot, what each waits on under its name, "Unlocks at level N" while you're below it, then "N more quests in <the zone before>"), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; each capital a view of itself), the quest zone on top, a little taller; it (and the city, with a
-  talent point to spend) come first, edged and lit gold, "Quests" (or "Talents") under their name. Pick one and **his beast (gryphon, hippogryph, wyvern or bat) flies you there in real time** (Steve 2026-12-17: "have gryphons fly you there in real time, not just a loading screen"): up from beside him and out over the zone the way the other lies (`bearing`, from the zones' places on their continents), `FLIGHT.speed` (34 m/s), `FLIGHT.alt` (26 m) up, climbing and coming down over `FLIGHT.climb` (70 m); `FLIGHT.past` (30 m) out past the zone's edge, in the clouds (the mist, thinner in the air: 10 to 52 m), the zone you're bound for comes in under you without a break (the zones between are passed over in the clouds) and it flies on in over it and lands by its flight master (`fly`, `flyOn` and `inbound` in `sim.ts`; `Player.flight`, its leg 0 out, 1 in; events `takeoff`, `flew` with `shift`, `landed`). While you fly nothing about you stirs: no fights, no Hearthstone, nothing to steer (a flight across the map takes 10 to 20 s). You land beside its flight master, its camps asleep. Loot lying
+  the city (with its name; from a city, your side's other capitals, five of them) and every zone out in the wild your side has quests in but the one you're in (by name, with its **level in its colour** under it (Steve 2026-12-25): the zones you hold quests in first, then the white ones, the red, the green and the grey, nearest your level first; those with no quests for you yet greyed at the foot, "Quests from level N"), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; each capital a view of itself), a zone you hold quests in (and the city, with a
+  talent point to spend) edged and lit gold. A new character's list starts with the zone WoW starts their race in (`RACE_HOME`). Pick one and **his beast (gryphon, hippogryph, wyvern or bat) flies you there in real time** (Steve 2026-12-17: "have gryphons fly you there in real time, not just a loading screen"): up from beside him and out over the zone the way the other lies (`bearing`, from the zones' places on their continents), `FLIGHT.speed` (34 m/s), `FLIGHT.alt` (26 m) up, climbing and coming down over `FLIGHT.climb` (70 m); `FLIGHT.past` (30 m) out past the zone's edge, in the clouds (the mist, thinner in the air: 10 to 52 m), the zone you're bound for comes in under you without a break (the zones between are passed over in the clouds) and it flies on in over it and lands by its flight master (`fly`, `flyOn` and `inbound` in `sim.ts`; `Player.flight`, its leg 0 out, 1 in; events `takeoff`, `flew` with `shift`, `landed`). While you fly nothing about you stirs: no fights, no Hearthstone, nothing to steer (a flight across the map takes 10 to 20 s). You land beside its flight master, its camps asleep. Loot lying
   about comes with you; whatever was fighting you, and a boss, stay behind.
 - **The Hearthstone** brings you back to your home inn (Goldshire's till you set another at a tavern), by its door.
 - **Place names** (`src/engine/names.ts`, from the maps), the same every visit: each zone's, its settlement's and its
@@ -998,7 +1010,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   south wall low) with its gates **open**, a well, two homes by the gate, a market (the only place to sell) and a tavern (its inn, where you can set your Hearthstone), a church, lumber mill,
   windmill or blacksmith, and two more homes (as many as fit); two guards inside the first gate, folk at doors and by the
   well, one or two walking; the **flight master** inside, near the first gate. **No quest givers** (Steve 2026-12-20): every
-  quest is taken and handed in at the board in the city (`giverHere` is false with `State.bounty`; `givers` keeps only the
+  quest is taken and handed in at the settlement's board (Zone levels, above; `giverHere` is false with `State.bounty`; `givers` keeps only the
   three spots, for where you first stand).
   One of its north corner towers is a watchtower. A name of its own (one of 22, never a city's), and its own roof colour. No camp within 26 m of its middle or 14 m of
   its walls; the peaks' lava, the cove's sea and the swamp's water keep clear of it too.
@@ -1450,16 +1462,16 @@ block button, no parry window.
   button, whose double tap is auto-run's). **New players' hints** (Steve, 2026-12-24, after Diablo Immortal's; `src/ui/hints.ts`, `HINT` in
   `tuning.ts`): one line over the frames naming the next thing to do, only once it's gone undone 4 s (1 s in a fight),
   never pausing, gone when it's done: move (a **ghost stick** over the big button till he's run 4 s; a tablet's is a line),
-  tap the board to take quests, tap the flight master to fly to a quest, follow the gold arrow, press the big button when it lights
-  up (ringed in gold), the Hearthstone home with all the quests done or a first skill to learn (ringed), tap the
-  trainer's building, tap your bag when something in it is better than what you wear, hand in at the board, and as a ghost
+  tap the flight master to fly to a zone, tap its board to take quests, follow the gold arrow, press the big button when it lights
+  up (ringed in gold), hand in at the board, the Hearthstone home with a first skill to learn (ringed), tap the
+  trainer's building, tap your bag when something in it is better than what you wear, and as a ghost
   follow the arrow to your body. The board, flight master and trainer's hints lead you there by the gold arrow first and only
   say "tap" once you're near enough for a tap to work.
   Two are said once, for 7 s: the big button pressed 3 times in 6 s while cooling in a fight ("Auto attack swings for you.
   Use abilities as they light up."), and the first full fury ring. Pressing on through the global cooldown (3 presses in 6 s, each after
   the first in the same cooldown) says how it works, once each time the game's opened. What's been done counts for every character on the
   device; one already at level 10 when hints came in is past them all. Settings → Gameplay: **Helper tips** off hides them,
-  **Reset hints** brings them all back. The flight master, with no quest taken, says to take quests from the board first.
+  **Reset hints** brings them all back.
 - **Movement** (Settings → Gameplay → Movement, `questfall-joystick`): **Drag** (a phone's default), **Joystick** (the
   tablet's fixed joystick, a tablet's default; smaller on a phone, `PAD_PHONE` in `layout.ts`, the bag, Hearthstone and
   Auto-run in its arc) or **Arrows** (Steve 2026-12-19, WoW's WASD): four arrow keys in an inverted T bottom left
@@ -1664,10 +1676,14 @@ in units of a normal swing (43 at level 1): ×1.3 with a shield, ×1.65 two-hand
 
 ## Hunter
 The second class: a separate character (Change character → New character → Warrior, Hunter or Mage), with her own level, gear, bag
-and talents. She wears **leather** (60% of plate's armour) and fights only from range, with a **bow or crossbow**;
+and talents. She wears **leather** (60% of plate's armour) and fights only from range, with a **bow, a crossbow or a gun**, whichever her race shoots (below);
 **no melee moves or weapons**. Her main attribute is **Agility** (below, Gear). Her rage is called **Focus** (the same
 bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her helm.
 
+- **What she shoots with goes by her race** (`shotOf`, `src/ui/races.ts`): **Dwarves and Tauren guns; Night Elves, Orcs, Trolls and
+  Blood Elves bows; Draenei crossbows**. She has no proficiency with the other two, so they never drop for her, from anything, and
+  her sets' weapon is of her kind (Beaststalker's Bow, Beaststalker's Rifle, Beaststalker's Crossbow). A Hunter from before this
+  finds her ordinary weapons turned to her race's kind, with the same level, quality and stats; a boss's own stays as it is until replaced.
 - **Auto Shot** is her auto attack: an arrow at her target **anywhere within 16 m, close up too**, **moving or
   standing** (a casual game: no stopping to shoot), every 2 s × the weapon's speed, each for 47.8 × the same (the same
   damage a second as a one-handed swing). It starts by itself at an enemy fighting her anywhere in range (or one
@@ -1712,8 +1728,7 @@ bolts and by being hit, never draining; WoW's mana runs the other way, empty to 
 time). Drawn as KayKit's Mage: her hat is her helm, her robe her chest piece.
 
 - **Shoot** is her auto attack, the Hunter's Auto Shot: an arcane bolt from her wand or staff at her target **anywhere
-  within 16 m**, moving or standing, every 2 s × the weapon's speed (a wand ×1, a staff ×1.35 and +3% crit, as bow and
-  crossbow), each for 47.8 × the same; it can be dodged and gives Mana.
+  within 16 m**, moving or standing, every 2 s × the weapon's speed (a wand ×1, a staff ×1.35 and +3% crit), each for 47.8 × the same; it can be dodged and gives Mana.
 - Every spell is **instant** (no cast bars: every move in the game goes off at once) and works as its Hunter twin
   (`TWIN` in `src/engine/tuning.ts`). **Frostbolt is her big button**; **Ice Lance** and **Pyroblast** pop up over her
   head while they can be used.
@@ -1933,7 +1948,7 @@ Melee, in plate, Strength: a two-hander, or a blade in each hand (one blade unti
 rank of that level trained, greens of it in every slot, a two-handed sword, 5 gold and every talent point to spend. They wake at **the Waking Barrow** in Deadwind Pass
 (a landmark of our own, beside Morgan's Plot) and have three quests of their own, one after another, told by the hill, each paid out there with an item at their feet:
 **Back to Sleep** (30 of the restless dead), **Grave Robbers** (9 stolen grave goods from the ogres) and the **Deadwind Ogre Mage**. Then a visit to their trainer at the
-**Ebon Hold**, a burial mound in Stormwind's north-east corner and in Orgrimmar's Valley of Wisdom, and after that the board, as everybody. Played by a bot: about four minutes, to level 58.
+**Ebon Hold**, a burial mound in Stormwind's north-east corner and in Orgrimmar's Valley of Wisdom, and after that any zone's board, as everybody (Deadwind Pass's own is white to them). Played by a bot: about four minutes, to level 58.
 
 He works as the Warrior does move for move (`TWIN`), with four things of his own (`IDENTITY`, `RESOURCES`):
 
@@ -2023,9 +2038,10 @@ against Battle and Berserker).
 | Dagger | ×0.75 | Quicker, lighter stabs, +3% chance to crit |
 | Fist | ×0.9 | Punches: 5% chance that the same hand strikes again at once |
 | Bow | ×1 | The Hunter's Auto Shot (below) |
-| Crossbow | ×1.35 | The Hunter's: slower, harder shots, +3% chance to crit |
+| Gun | ×1.15 | The Hunter's: slower shots, harder by as much |
+| Crossbow | ×1.35 | The Hunter's: slower still, and harder by as much |
 | Wand | ×1 | The Mage's Shoot (as a bow) |
-| Staff | ×1.35 | The Mage's: slower, harder bolts, +3% chance to crit (as a crossbow). The Druid's: swung in both hands, the same |
+| Staff | ×1.35 | The Mage's: slower, harder bolts, +3% chance to crit. The Druid's: swung in both hands, the same |
 
 **Who fights with what** (Steve 2026-12-25: "Introduce all the melee weapon types on wow - such as fist weapons"; `CLASS_GEAR`), as WoW's classes:
 
@@ -2658,7 +2674,7 @@ in before the next tier's (`LOOT.missing`, `haveOf`). **Helms and shoulders come
 class (Recruit's, Scout's, Linen) you don't yet hold, while any are missing (`LOOT.starterBelow`). The Character screen
 shows the set to collect under your level: your level's class and how many of the kinds that drop for you then you
 hold in it or better ("Iron set 5/8", green when full; `setProgress`). The Warrior's weapons are swords, axes, maces, polearms, daggers, fist weapons and
-shields; the Hunter's bows, crossbows and quivers; the Mage's staves, wands and off-hand orbs. The Rogue shares the
+shields; the Hunter's bows, crossbows, guns and quivers; the Mage's staves, wands and off-hand orbs. The Rogue shares the
 Hunter's leather and the Warrior's one-handed weapons (a card names every class that can use it: "Warrior or
 Rogue only"); her drops are leather and one-handed weapons. Leather's classes: Scout's, Forest Leather, Insignia, Glyphed, Heraldic, Wicked Leather, a new one every ten levels as plate's. Cloth's:
 
@@ -3071,7 +3087,7 @@ brick red and orange for the Shaman (Five Thunders):
 - Item level **60**, fixed stats: **1.5×** a green's points for Tier 0 (as any blue), **2.2×** for Tier 0.5, **3.1×** for Tier 1, **4.2×** for Tier 2, **5.6×** for Tier 2.5, **7.3×** for Tier 3, then **9.4×**, **12×**, **15×**, **18.7×**, **23.2×**, **28.8×** and **35.7×** for Tiers 4 to 10: each about 1.3× the damage and 1.2× the health of the last, so it's needed for what comes next (`EPIC.budget`). Chance to crit past 100%, as the last of them give, goes to a crit's damage instead,
   60% your main attribute and 40% Stamina; the level's armour or weapon rating. A piece found when its set gave less is
   brought up as the character loads (`freshPiece`). A blue piece of Tier 0.5, from the hour that was the set of levels 50 to 60, is Tier 0's now.
-- **Where from:** Tier 0: every blue that drops for you from level 50 (mobs in zones of your level, rare elites, chests, bounty caches, dungeons' blues) is a piece you
+- **Where from:** Tier 0: every blue that drops for you from level 50 (mobs in zones about your level, rare elites, chests, bounty caches, dungeons' blues) is a piece you
   don't hold, then an armour piece you've never found, however good what you wear (Steve 2026-12-24: "ensure players can go back and collect all sets"), till you've had the whole set; then blues are any again (`EPIC.from`, `rollItem`). Quests' own rewards stay green. The rest: the bosses at the Meeting Stone from Tier 0.5 on only (Dungeons and raids, below).
 - **Never twice:** a piece you hold (worn, in the bag or picked up this run, or lying on the ground) is out of its set's pool,
   and a higher tier's keeps the lower ones' of its kind out too (`epicsLeft`, `heldBracket`), but for armour never found, which every tier's bosses still leave (`State.looks`). Sold, it goes back in. **Sell trash** keeps your class's set pieces till you've one of a higher set in its place.
@@ -3235,7 +3251,7 @@ none lost.
 WoW's factions, and how well each thinks of you (Character, Reputation). The factions, their crests and their places: `docs/reputations.md`;
 the code: `src/engine/reputation.ts`, `REPUTATION` in `tuning.ts`.
 
-- **Whose:** every zone, dungeon and raid (but Zul'Aman) is one of WoW's factions', 42 to a Alliance character. It's named under a quest on the board and on a dungeon's page at the Meeting Stone.
+- **Whose:** every zone, dungeon and raid (but Zul'Aman) is one of WoW's factions', 42 to a Alliance character. It's named on a zone's board and on a dungeon's page at the Meeting Stone.
 - **Earning:** a quest handed in gives **500**. A dungeon's or raid's kills give **8** a point (a whole pack 8 points whatever its size at your level, half that in a raid with several bosses, a rare elite 10, a passive beast 1, a boss 25), and completing it **500**
   more, told together at the end; so a dungeon cleared on the way to its boss is worth three or four quests. Points are each character's own, never fall, and stop at 42,000.
 - **Standings**, WoW's own steps: Neutral from 0, Friendly 3,000, Honored 9,000, Revered 21,000, Exalted 42,000. They bring achievements
@@ -3277,6 +3293,7 @@ shields are models of their own (`EPIC_LOOK`); Tiers 2 to 10 share Tier 1's, WoW
 | Wand, green | Lesser Magic Wand | Shadow Wand | Opaque Wand | Dire Wand | Greater Mystic Wand | Lunar Wand |
 | Bow, green | Hornwood Recurve Bow | Farstrider's Forest Bow | Thalassian Recruit's Bow | Huntsman's Recurve Bow | Sentinel's Night Bow | Silver Ranger's Shortbow |
 | Crossbow, green | Light Crossbow | the same | the same | Silver Crossbow | Gilneas Loyalist Boltshot | Pyrewood Rebel Boltshot |
+| Gun, green | Compact Shotgun | Hunter's Muzzle Loader | "Mage-Eye" Blunderbuss | Explosive Shotgun | Thorium Rifle | Farmer Dalson's Shotgun |
 | Shield, green | Worn Wooden Shield | Ancient Defender | Furen's Favor or Collection Plate | Salbac Shield or Jade Deflector | Ebonhold Buckler | Overlord's Shield or Bloodlust Buckler |
 | Quiver, green | Light Quiver | Medium Quiver | Heavy Quiver | Quickdraw Quiver | the same | the same |
 | Orb, green | Vital Orb | the same | Conjurer's Sphere | Sorcerer Sphere | Mystical Orb | Celestial Orb |
@@ -3296,6 +3313,7 @@ shields are models of their own (`EPIC_LOOK`); Tiers 2 to 10 share Tier 1's, WoW
 | Wand, blue | Gravestone Scepter | the same | the same | Cold Snap | Banshee Finger | Wand of Allistarj |
 | Bow, blue | Bow of Searing Arrows | the same | Venomstrike | Baelog's Shortbow | Houndmaster's Bow | Ancient Bone Bow |
 | Crossbow, blue | Blackcrow | the same | the same | the same | Stoneshatter | Bloodseeker |
+| Gun, blue | Lil Timmy's Peashooter | the same | Hi-Tech Supergun | Shadowforge Bushmaster | Guttbuster | Flawless Arcanite Rifle |
 | Shield, blue | Arctic Buckler | the same | Gold-Plated Buckler | City Guard Heater Shield | Skullflame Shield | Argent Defender or Crest of Retribution |
 | Quiver, blue | Quiver of the Night Watch | the same | the same | the same | Ancient Sinew Wrapped Lamina | the same |
 | Orb, blue | Orb of Soran'ruk | the same | the same | Orb of the Forgotten Seer | Orb of Noh'Orahil | Fordring's Seal |
@@ -3535,31 +3553,31 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Aku'mai (Blackfathom Deeps) | Strike of the Hydra (two-handed sword), Rod of the Sleepwalker (staff), Bite of Serra'kis (dagger), Fallenroot Longbow (bow) |
 | Bazil Thredd (The Stockade) | Prison Shank (dagger), Kam's Walking Stick (staff), Iron Knuckles (fist weapon) |
 | Bloodmage Thalnos (Scarlet Monastery Graveyard) | Morbid Dawn (two-handed sword), Necrotic Wand (wand) |
-| Mekgineer Thermaplugg (Gnomeregan) | Thermaplugg's Left Arm (two-handed axe), Thermaplugg's Central Core (shield), Hydrocane (staff), Electrocutioner Leg (one-handed sword), Manual Crowd Pummeler (two-handed mace) |
+| Mekgineer Thermaplugg (Gnomeregan) | Thermaplugg's Left Arm (two-handed axe), Thermaplugg's Central Core (shield), Hydrocane (staff), Electrocutioner Leg (one-handed sword), Manual Crowd Pummeler (two-handed mace), Glass Shooter (gun) |
 | Charlga Razorflank (Razorfen Kraul) | Corpsemaker (two-handed axe), Nightstalker Bow (bow), Heart of Agamaggan (shield), Swinetusk Shank (dagger), Death Prophet Spine (staff) |
 | Arcanist Doan (Scarlet Monastery Library) | Illusionary Rod (staff), Hypnotic Blade (dagger) |
 | Herod (Scarlet Monastery Armory) | Ravager (two-handed axe) |
 | High Inquisitor Whitemane (Scarlet Monastery Cathedral) | Hand of Righteousness (one-handed mace), Aegis of the Scarlet Commander (shield), Mograine's Might (two-handed mace) |
 | Amnennar the Coldbringer (Razorfen Downs) | Coldrage Dagger (dagger), X'caliboar (two-handed sword), Plaguerot Sprig (wand) |
-| Archaedas (Uldaman) | Stoneslayer (two-handed sword), Galgann's Firehammer (one-handed mace), Baelog's Shortbow (bow), Olaf's All Purpose Shield (shield), Stone Keeper Spire (staff) |
+| Archaedas (Uldaman) | Stoneslayer (two-handed sword), Galgann's Firehammer (one-handed mace), Baelog's Shortbow (bow), Olaf's All Purpose Shield (shield), Stone Keeper Spire (staff), Galgann's Fireblaster (gun) |
 | Chief Ukorz Sandscalp (Zul'Farrak) | Jang'thraze the Protector (one-handed sword), Sang'thraze the Deflector (one-handed sword), The Hand of Antu'sul (one-handed mace), Zum'rah's Vexing Cane (staff), Gahz'rilla Fang (dagger) |
-| Princess Theradras (Maraudon) | Princess Theradras' Scepter (two-handed mace), Blade of Eternal Darkness (dagger), Inventor's Focal Sword (one-handed sword), Gatorbite Axe (two-handed axe), Noxious Shooter (wand), Claw of Celebras (fist weapon) |
+| Princess Theradras (Maraudon) | Princess Theradras' Scepter (two-handed mace), Blade of Eternal Darkness (dagger), Inventor's Focal Sword (one-handed sword), Gatorbite Axe (two-handed axe), Noxious Shooter (wand), Claw of Celebras (fist weapon), Megashot Rifle (gun) |
 | Shade of Eranikus (The Temple of Atal'Hakkar) | Dragon's Call (one-handed sword), Spire of Hakkar (staff), Dire Nail (dagger), Smoldering Claw (spear) |
-| Emperor Dagran Thaurissan (Blackrock Depths) | Ironfoe (one-handed mace), Dreadforge Retaliator (two-handed axe), Houndmaster's Bow (bow), Kindling Stave (staff), Flarethorn (dagger), Bloodfist (fist weapon), Lefty's Brass Knuckle (fist weapon) |
-| Overlord Wyrmthalak (Lower Blackrock Spire) | Blackcrow (crossbow), Fang of the Crystal Spider (dagger), Chillpike (spear), Bashguuder (one-handed mace), Trindlehaven Staff (staff), Relentless Scythe (two-handed sword), Hurd Smasher (fist weapon) |
+| Emperor Dagran Thaurissan (Blackrock Depths) | Ironfoe (one-handed mace), Dreadforge Retaliator (two-handed axe), Houndmaster's Bow (bow), Kindling Stave (staff), Flarethorn (dagger), Bloodfist (fist weapon), Lefty's Brass Knuckle (fist weapon), Houndmaster's Rifle (gun) |
+| Overlord Wyrmthalak (Lower Blackrock Spire) | Blackcrow (crossbow), Fang of the Crystal Spider (dagger), Chillpike (spear), Bashguuder (one-handed mace), Trindlehaven Staff (staff), Relentless Scythe (two-handed sword), Hurd Smasher (fist weapon), Burstshot Harquebus (gun) |
 | Alzzin the Wildshaper (Dire Maul East) | Fiendish Machete (one-handed sword), Satyr's Bow (bow), Lethtendris's Wand (wand) |
-| Prince Tortheldrin (Dire Maul West) | Stoneshatter (crossbow), Stoneflower Staff (staff), Petrified Bark Shield (shield), Blade of the New Moon (dagger) |
+| Prince Tortheldrin (Dire Maul West) | Stoneshatter (crossbow), Stoneflower Staff (staff), Petrified Bark Shield (shield), Blade of the New Moon (dagger), Xorothian Firestick (gun) |
 | King Gordok (Dire Maul North) | Barbarous Blade (two-handed sword), Mana Channeling Wand (wand), Monstrous Glaive (spear), Treant's Bane (two-handed axe) |
 | General Drakkisath (Upper Blackrock Spire) | Dal'Rend's Sacred Charge (one-handed sword), Dal'Rend's Tribal Guardian (one-handed sword), Felstriker (dagger), Blackhand Doomsaw (spear), Draconian Deflector (shield), Blackblade of Shahram (two-handed sword) |
 | Darkmaster Gandling (Scholomance) | Headmaster's Charge (staff), Mirah's Song (one-handed sword), Ancient Bone Bow (bow), Witchblade (dagger), Barovian Family Sword (two-handed sword) |
-| Balnazzar (Stratholme Main Gate) | Skul's Ghastly Touch (wand), Demonshear (two-handed sword), Hammer of the Grand Crusader (two-handed mace), Gift of the Elven Magi (dagger), Willey's Back Scratcher (fist weapon) |
+| Balnazzar (Stratholme Main Gate) | Skul's Ghastly Touch (wand), Demonshear (two-handed sword), Hammer of the Grand Crusader (two-handed mace), Gift of the Elven Magi (dagger), Willey's Back Scratcher (fist weapon), Willey's Portable Howitzer (gun) |
 | Baron Rivendare (Stratholme Service Entrance) | Runeblade of Baron Rivendare (two-handed sword), Skullforge Reaver (one-handed sword), Slavedriver's Cane (staff), Screeching Bow (bow), Husk of Nerub'enkan (shield), Bonescraper (dagger), Gargoyle Shredder Talons (fist weapon) |
 | Garr (Molten Core) | Drillborer Disk (shield), Aurastone Hammer (one-handed mace), Brutality Blade (one-handed sword), Gutgore Ripper (dagger) |
 | Gehennas, Lucifron (Molten Core) | Crimson Shocker (wand) |
 | Shazzrah, Lucifron, Gehennas (Molten Core) | Sorcerous Dagger (dagger) |
 | Baron Geddon, Golemagg the Incinerator (Molten Core) | Obsidian Edged Blade (two-handed sword) |
 | Magmadar (Molten Core) | Striker's Mark (bow), Earthshaker (two-handed mace), Eskhandar's Right Claw (fist weapon), Eskhandar's Left Claw (fist weapon) |
-| Golemagg the Incinerator (Molten Core) | Staff of Dominance (staff), Azuresong Mageblade (one-handed sword) |
+| Golemagg the Incinerator (Molten Core) | Staff of Dominance (staff), Azuresong Mageblade (one-handed sword), Blastershot Launcher (gun) |
 | Sulfuron Harbinger (Molten Core) | Shadowstrike (spear) |
 | Majordomo Executus (Molten Core) | Core Hound Tooth (dagger), Finkle's Lava Dredger (two-handed mace) |
 | Ragnaros (Molten Core) | Perdition's Blade (dagger), Bonereaver's Edge (two-handed sword), Spinal Reaper (two-handed axe), Malistar's Defender (shield) |
@@ -3567,7 +3585,7 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Razorgore the Untamed (Blackwing Lair) | Spineshatter (one-handed mace), The Untamed Blade (two-handed sword) |
 | Vaelastrasz the Corrupt (Blackwing Lair) | Dragonfang Blade (dagger), Red Dragonscale Protector (shield) |
 | Broodlord Lashlayer (Blackwing Lair) | Heartstriker (bow), Maladath, Runed Blade of the Black Flight (one-handed sword) |
-| Firemaw, Ebonroc, Flamegor (Blackwing Lair) | Drake Talon Cleaver (two-handed axe), Shadow Wing Focus Staff (staff), Claw of the Black Drake (fist weapon) |
+| Firemaw, Ebonroc, Flamegor (Blackwing Lair) | Drake Talon Cleaver (two-handed axe), Shadow Wing Focus Staff (staff), Claw of the Black Drake (fist weapon), Dragonbreath Hand Cannon (gun) |
 | Flamegor (Blackwing Lair) | Dragon's Touch (wand), Herald of Woe (two-handed mace) |
 | Chromaggus (Blackwing Lair) | Ashjre'thul, Crossbow of Smiting (crossbow), Chromatically Tempered Sword (one-handed sword), Claw of Chromaggus (dagger), Elementium Reinforced Bulwark (shield) |
 | Nefarian (Blackwing Lair) | Ashkandi, Greatsword of the Brotherhood (two-handed sword), Crul'shorukh, Edge of Chaos (one-handed axe), Lok'amir il Romathis (one-handed mace), Staff of the Shadow Flame (staff) |
@@ -3581,7 +3599,7 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Renataki (Zul'Gurub) | Renataki's Soul Conduit (one-handed sword), Pitchfork of Madness (spear) |
 | High Priestess Mar'li (Zul'Gurub) | Mar'li's Touch (wand) |
 | Bloodlord Mandokir (Zul'Gurub) | Halberd of Smiting (spear), Mandokir's Sting (bow) |
-| Hakkar (Zul'Gurub) | Ancient Hakkari Manslayer (one-handed axe), Warblade of the Hakkari (one-handed sword), Fang of the Faceless (dagger), Zin'rokh, Destroyer of Worlds (two-handed sword), Touch of Chaos (wand), Aegis of the Blood God (shield) |
+| Hakkar (Zul'Gurub) | Ancient Hakkari Manslayer (one-handed axe), Warblade of the Hakkari (one-handed sword), Fang of the Faceless (dagger), Zin'rokh, Destroyer of Worlds (two-handed sword), Touch of Chaos (wand), Aegis of the Blood God (shield), Gurubashi Dwarf Destroyer (gun) |
 | Kurinnaxx (Ruins of Ahn'Qiraj) | Qiraji Sacrificial Dagger (dagger) |
 | General Rajaxx (Ruins of Ahn'Qiraj) | Manslayer of the Qiraji (two-handed sword) |
 | Buru the Gorger (Ruins of Ahn'Qiraj) | Buru's Skull Fragment (shield) |
@@ -3594,13 +3612,13 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Viscidus (Temple of Ahn'Qiraj) | Sharpened Silithid Femur (one-handed sword) |
 | Princess Huhuran (Temple of Ahn'Qiraj) | Huhuran's Stinger (bow) |
 | Emperor Vek'nilash, Emperor Vek'lor (Temple of Ahn'Qiraj) | Kalimdor's Revenge (two-handed sword) |
-| Ouro (Temple of Ahn'Qiraj) | Wormscale Blocker (shield) |
+| Ouro (Temple of Ahn'Qiraj) | Wormscale Blocker (shield), Larvae of the Great Worm (gun) |
 | C'Thun (Temple of Ahn'Qiraj) | Dark Edge of Insanity (two-handed axe), Death's Sting (dagger), Scepter of the False Prophet (one-handed mace) |
 | Grand Widow Faerlina (Naxxramas) | Widow's Remorse (one-handed sword), The Widow's Embrace (one-handed mace) |
 | Maexxna (Naxxramas) | Maexxna's Fang (dagger), Wraith Blade (one-handed sword) |
 | Patchwerk (Naxxramas) | Severance (two-handed axe), The Plague Bearer (shield) |
 | Patchwerk, Anub'Rekhan (Naxxramas) | Wand of Fates (wand) |
-| Grobbulus (Naxxramas) | Midnight Haze (dagger), The End of Dreams (one-handed mace) |
+| Grobbulus (Naxxramas) | Midnight Haze (dagger), The End of Dreams (one-handed mace), Toxin Injector (gun) |
 | Gluth (Naxxramas) | Claymore of Unholy Might (two-handed sword), Death's Bargain (shield) |
 | Thaddius, Stalagg, Feugen (Naxxramas) | Spire of Twilight (staff) |
 | Thaddius (Naxxramas) | The Castigator (one-handed mace) |
@@ -3614,18 +3632,18 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Sapphiron (Naxxramas) | The Face of Death (shield), Claw of the Frost Wyrm (fist weapon) |
 | Kel'Thuzad (Naxxramas) | Gressil, Dawn of Ruin (one-handed sword), Kingsfall (dagger), Might of Menethil (two-handed mace), Nerubian Slavemaker (crossbow), Soulseeker (staff), Hammer of the Twisting Nether (one-handed mace), Doomfinger (wand), The Hungering Cold (one-handed sword) |
 | Vazruden the Herald (Hellfire Ramparts) | Hellreaver (spear), Feltooth Eviscerator (dagger), Blood Knight Defender (shield), Crystalfire Staff (staff) |
-| Keli'dan the Breaker (The Blood Furnace) | Warsong Howling Axe (two-handed axe), Adamantine Repeater (crossbow), The Willbreaker (one-handed sword), Diamond-Core Sledgemace (one-handed mace) |
+| Keli'dan the Breaker (The Blood Furnace) | Warsong Howling Axe (two-handed axe), Adamantine Repeater (crossbow), The Willbreaker (one-handed sword), Diamond-Core Sledgemace (one-handed mace), Legion Blunderbuss (gun) |
 | Quagmirran (The Slave Pens) | Bleeding Hollow Warhammer (one-handed mace), Phosphorescent Blade (one-handed sword), Calming Spore Reed (wand), Coilfang Needler (crossbow) |
 | The Black Stalker (The Underbog) | The Stalker's Fangs (dagger), The Black Stalk (wand), Endbringer (two-handed sword), Stormshield of Renewal (shield), Boggspine Knuckles (fist weapon) |
 | Nexus-Prince Shaffar (Mana-Tombs) | Ethereal Warp-Bow (bow), Grand Scepter of the Nexus-Kings (staff), Warp-Storm Warblade (one-handed sword), Twinblade of Mastery (dagger), Creepjacker (fist weapon) |
 | Exarch Maladaar (Auchenai Crypts) | Ironstaff of Regeneration (staff), The Harvester of Souls (one-handed axe), Shaarde the Lesser (one-handed sword), Claw of the Watcher (fist weapon) |
 | Epoch Hunter (Old Hillsbrad Foothills) | Time-Shifted Dagger (dagger), Reaver of the Infinites (two-handed axe), Bloodskull Destroyer (one-handed mace), Amani Venom-Axe (one-handed axe) |
-| Talon King Ikiss (Sethekk Halls) | Crow Wing Reaper (two-handed axe), Terokk's Nightmace (one-handed mace), Terokk's Shadowstaff (staff), Talon of Anzu (dagger) |
-| Murmur (Shadow Labyrinth) | Greatsword of Horrid Dreams (one-handed sword), Silvermoon Crest Shield (shield), Whispering Blade of Slaying (dagger), Wand of the Netherwing (wand) |
+| Talon King Ikiss (Sethekk Halls) | Crow Wing Reaper (two-handed axe), Terokk's Nightmace (one-handed mace), Terokk's Shadowstaff (staff), Talon of Anzu (dagger), The Boomstick (gun) |
+| Murmur (Shadow Labyrinth) | Greatsword of Horrid Dreams (one-handed sword), Silvermoon Crest Shield (shield), Whispering Blade of Slaying (dagger), Wand of the Netherwing (wand), Wrathfire Hand-Cannon (gun) |
 | Warchief Kargath Bladefist (The Shattered Halls) | Nexus Torch (wand), Firemaul of Destruction (two-handed mace), Skyfire Hawk-Bow (bow), Runesong Dagger (dagger), Demonblood Eviscerator (fist weapon) |
-| Warlord Kalithresh (The Steamvault) | Wrathtide Longbow (bow), Serpentcrest Life-Staff (staff) |
+| Warlord Kalithresh (The Steamvault) | Wrathtide Longbow (bow), Serpentcrest Life-Staff (staff), Recoilless Rocket Ripper X-54 (gun) |
 | Aeonus (The Black Morass) | Bloodfire Greatstaff (staff), Latro's Shifting Sword (one-handed sword), Quantum Blade (two-handed sword), Melmorta's Twilight Longbow (bow) |
-| Pathaleon the Calculator (The Mechanar) | Edge of the Cosmos (one-handed sword), The Sun Eater (one-handed sword), Plasma Rat's Hyper-Scythe (spear), Stellaris (one-handed axe) |
+| Pathaleon the Calculator (The Mechanar) | Edge of the Cosmos (one-handed sword), The Sun Eater (one-handed sword), Plasma Rat's Hyper-Scythe (spear), Stellaris (one-handed axe), Telescopic Sharprifle (gun) |
 | Warp Splinter (The Botanica) | Warpstaff of Arcanum (staff), Greatsword of Forlorn Visions (two-handed sword), Warp Splinter's Thorn (dagger), Aegis of the Sunbird (shield), Stormreaver Warblades (fist weapon) |
 | Harbinger Skyriss (The Arcatraz) | Hungering Spineripper (dagger), Nether Core's Control Rod (wand), Emberhawk Crossbow (crossbow), Warmaul of Infused Light (two-handed mace), Reflex Blades (fist weapon) |
 | Kael'thas Sunstrider (Magisters' Terrace) | Sun-Forged Cleaver (one-handed axe), Jaded Crystal Dagger (dagger), Battle-Mace of the High Priestess (one-handed mace) |
@@ -3633,7 +3651,7 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Attumen the Huntsman (Karazhan) | Steelhawk Crossbow (crossbow) |
 | Maiden of Virtue (Karazhan) | Shard of the Virtuous (one-handed mace) |
 | The Crone (Karazhan) | Blue Diamond Witchwand (wand), Legacy (two-handed axe) |
-| The Big Bad Wolf (Karazhan) | Big Bad Wolf's Paw (fist weapon) |
+| The Big Bad Wolf (Karazhan) | Big Bad Wolf's Paw (fist weapon), Wolfslayer Sniper Rifle (gun) |
 | Romulo and Julianne (Karazhan) | Blade of the Unrequited (dagger), Despair (two-handed sword) |
 | Nightbane (Karazhan) | Dragonheart Flameshield (shield), Nightstaff of the Everliving (staff) |
 | The Curator (Karazhan) | Staff of Infinite Mysteries (staff) |
@@ -3650,7 +3668,7 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Fathom-Lord Karathress (Serpentshrine Cavern) | World Breaker (two-handed mace) |
 | Morogrim Tidewalker (Serpentshrine Cavern) | Luminescent Rod of the Naaru (wand) |
 | Lady Vashj (Serpentshrine Cavern) | Fang of Vashj (dagger), Lightfathom Scepter (one-handed mace), Serpent Spine Longbow (bow) |
-| Al'ar (Tempest Keep) | Netherbane (one-handed axe), Claw of the Phoenix (fist weapon), Talon of the Phoenix (fist weapon) |
+| Al'ar (Tempest Keep) | Netherbane (one-handed axe), Claw of the Phoenix (fist weapon), Talon of the Phoenix (fist weapon), Arcanite Steam-Pistol (gun) |
 | High Astromancer Solarian (Tempest Keep) | Ethereum Life-Staff (staff), Heartrazor (dagger), Wand of the Forgotten Star (wand) |
 | Kael'thas Sunstrider (Tempest Keep) | Rod of the Sun King (one-handed mace), The Nexus Key (staff), Twinblade of the Phoenix (two-handed sword) |
 | Rage Winterchill (Hyjal Summit) | Tracker's Blade (dagger) |
@@ -3660,13 +3678,13 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Archimonde (Hyjal Summit) | Antonidas's Aegis of Rapt Concentration (shield), Apostle of Argus (staff), Bristleblitz Striker (bow), Cataclysm's Edge (two-handed sword), Tempest of Chaos (one-handed sword) |
 | High Warlord Naj'entus (The Black Temple) | Halberd of Desolation (spear), Rising Tide (one-handed axe), The Maelstrom's Fury (dagger) |
 | Supremus (The Black Temple) | Legionkiller (crossbow), The Brutalizer (one-handed axe) |
-| Teron Gorefiend (The Black Temple) | Soul Cleaver (two-handed axe) |
+| Teron Gorefiend (The Black Temple) | Soul Cleaver (two-handed axe), Rifle of the Stoic Guardian (gun) |
 | Gurtogg Bloodboil (The Black Temple) | Messenger of Fate (dagger), Wand of Prismatic Focus (wand) |
 | Reliquary of Souls (The Black Temple) | Torch of the Damned (two-handed mace) |
 | Mother Shahraz (The Black Temple) | Blade of Savagery (one-handed sword) |
 | Illidan Stormrage (The Black Temple) | Black Bow of the Betrayer (bow), Bulwark of Azzinoth (shield), Crystal Spire of Karabor (one-handed mace), Shard of Azzinoth (dagger), Zhar'doom, Greatstaff of the Devourer (staff) |
 | Hex Lord Malacrass (Zul'Aman) | Heartless (one-handed sword) |
-| Zul'jin (Zul'Aman) | Ancient Amani Longbow (bow), Blade of Twisted Visions (one-handed sword), Cleaver of the Unforgiving (one-handed axe), Dark Blessing (one-handed mace), Jin'rohk, the Great Apocalypse (two-handed sword), Rage (fist weapon) |
+| Zul'jin (Zul'Aman) | Ancient Amani Longbow (bow), Blade of Twisted Visions (one-handed sword), Cleaver of the Unforgiving (one-handed axe), Dark Blessing (one-handed mace), Jin'rohk, the Great Apocalypse (two-handed sword), Rage (fist weapon), Tuskbreaker (gun) |
 | Kalecgos (Sunwell Plateau) | Dragonscale-Encrusted Longblade (one-handed sword), Fang of Kalecgos (dagger) |
 | Brutallus (Sunwell Plateau) | Reign of Misery (one-handed mace) |
 | Felmyst (Sunwell Plateau) | Grand Magister's Staff of Torrents (staff), Sword Breaker's Bulwark (shield) |
@@ -3675,29 +3693,29 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Kil'jaeden (Sunwell Plateau) | Apolyon, the Soul-Render (two-handed sword), Crux of the Apocalypse (dagger), Golden Staff of the Sin'dorei (staff), Hammer of Sanctification (one-handed mace), Sunflare (dagger), Hand of the Deceiver (fist weapon) |
 | Ingvar the Plunderer (Utgarde Keep) | Ingvar's Monolithic Cleaver (two-handed axe), Enraged Feral Staff (staff), Wand of the San'layn (wand), Dagger of Betrayal (dagger), Arm Blade of Augelmir (fist weapon) |
 | Keristrasza (The Nexus) | Glacier Sharpened Vileblade (dagger), War Mace of Unrequited Love (one-handed mace), Bulwark of the Noble Protector (shield), Drakonid Arm Blade (fist weapon) |
-| Anub'arak (Azjol-Nerub) | Rod of the Fallen Monarch (wand), Crypt Lord's Deft Blade (one-handed sword), Cobweb Machete (dagger), Life-Staff of the Web Lair (staff), The Facebreaker (fist weapon), The Spinebreaker (fist weapon) |
+| Anub'arak (Azjol-Nerub) | Rod of the Fallen Monarch (wand), Crypt Lord's Deft Blade (one-handed sword), Cobweb Machete (dagger), Life-Staff of the Web Lair (staff), The Facebreaker (fist weapon), The Spinebreaker (fist weapon), BRK-1000 (gun), Fezzik's Autocannon (gun) |
 | Herald Volazj (Ahn'kahet) | Wand of Ahn'kahet (wand), Staff of Sinister Claws (staff), Titanium Compound Bow (bow), Amanitar Skullbow (crossbow) |
 | The Prophet Tharon'ja (Drak'Tharon Keep) | Tharon'ja's Aegis (shield), Mojo Masked Crusher (two-handed mace), Summoner's Stone Gavel (one-handed mace), Cursed Lich Blade (one-handed sword) |
-| Cyanigosa (The Violet Hold) | Jailer's Baton (staff), Saliva Corroded Pike (spear), Riot Shield (shield), The Key (one-handed axe) |
+| Cyanigosa (The Violet Hold) | Jailer's Baton (staff), Saliva Corroded Pike (spear), Riot Shield (shield), The Key (one-handed axe), Prison Warden's Shotgun (gun) |
 | Gal'darah (Gundrak) | Witch Doctor's Wildstaff (staff), Wand of Sseratus (wand), Drakkari Hunting Bow (bow), Fist of the Deity (fist weapon) |
 | Sjonnir The Ironshaper (Halls of Stone) | The Fleshshaper (dagger), Hammer of Grief (two-handed mace) |
-| Loken (Halls of Lightning) | Ancient Measuring Rod (wand), Colossal Skull-Clad Cleaver (two-handed axe), Lightning Giant Staff (staff) |
+| Loken (Halls of Lightning) | Ancient Measuring Rod (wand), Colossal Skull-Clad Cleaver (two-handed axe), Lightning Giant Staff (staff), Projectile Activator (gun) |
 | Ley-Guardian Eregos (The Oculus) | Lifeblade of Belgaristrasz (dagger), The Interrogator (one-handed sword), Cloudstrider's Waraxe (one-handed axe) |
-| Mal'Ganis (The Culling of Stratholme) | Leeka's Shield (shield), Dreadlord's Blade (two-handed sword), Royal Crest of Lordaeron (shield), Greed (fist weapon) |
+| Mal'Ganis (The Culling of Stratholme) | Leeka's Shield (shield), Dreadlord's Blade (two-handed sword), Royal Crest of Lordaeron (shield), Greed (fist weapon), Pierce's Pistol (gun) |
 | King Ymiron (Utgarde Pinnacle) | Trophy Gatherer (bow) |
-| The Black Knight (Trial of the Champion) | Spectral Kris (dagger), Peacekeeper Blade (one-handed sword), Aledar's Battlestar (one-handed mace), Marrowstrike (spear) |
+| The Black Knight (Trial of the Champion) | Spectral Kris (dagger), Peacekeeper Blade (one-handed sword), Aledar's Battlestar (one-handed mace), Marrowstrike (spear), True-Aim Long Rifle (gun) |
 | Devourer of Souls (The Forge of Souls) | Tower of the Mouldering Corpse (staff), Heartshiver (dagger), Seethe (one-handed sword), Lucky Old Sun (one-handed mace) |
-| Scourgelord Tyrannus (Pit of Saron) | Protector of Frigid Souls (shield), Engraved Gargoyle Femur (staff), Rimefang's Claw (one-handed sword), Surgeon's Needle (dagger) |
+| Scourgelord Tyrannus (Pit of Saron) | Protector of Frigid Souls (shield), Engraved Gargoyle Femur (staff), Rimefang's Claw (one-handed sword), Surgeon's Needle (dagger), Rimebane Rifle (gun) |
 | Marwyn (Halls of Reflection) | Splintered Door of the Citadel (shield), Orca-Hunter's Harpoon (spear), Falric's Wrist-Chopper (one-handed axe), Soulsplinter (wand) |
 | Sartharion (The Obsidian Sanctum) | Staff of Restraint (staff), Crimson Steel (fist weapon) |
 | Malygos (The Eye of Eternity) | Barricade of Eternity (shield), Greatstaff of the Nexus (staff), Hailstorm (one-handed sword), Ice Spire Scepter (one-handed mace) |
 | Flame Leviathan (Ulduar) | Firesoul (one-handed sword), Ironsoul (two-handed mace), Petrified Ivy Sprig (wand), Kinetic Ripper (fist weapon), Golden Saronite Dragon (fist weapon) |
-| Ignis the Furnace Master (Ulduar) | Relentless Edge (spear), Intensity (staff), Worldcarver (two-handed axe) |
-| Razorscale (Ulduar) | Razorscale Talon (one-handed sword) |
-| XT-002 Deconstructor (Ulduar) | Golem-Shard Sticker (dagger), Pulsing Spellshield (shield), Twisted Visage (staff) |
+| Ignis the Furnace Master (Ulduar) | Relentless Edge (spear), Intensity (staff), Worldcarver (two-handed axe), Rifle of the Platinum Guard (gun) |
+| Razorscale (Ulduar) | Razorscale Talon (one-handed sword), Veranus' Bane (gun) |
+| XT-002 Deconstructor (Ulduar) | Golem-Shard Sticker (dagger), Pulsing Spellshield (shield), Twisted Visage (staff), Magnetized Projectile Emitter (gun) |
 | Runemaster Molgeim, Stormcaller Brundir, Steelbreaker (Ulduar) | Rune-Etched Nightblade (one-handed sword), Stormtip (dagger), Rapture (staff), The Masticator (fist weapon) |
 | Algalon the Observer (Ulduar) | Bulwark of Algalon (shield), Constellus (one-handed mace), Dreambinder (staff) |
-| Kologarn (Ulduar) | Spire of Withering Dreams (staff) |
+| Kologarn (Ulduar) | Spire of Withering Dreams (staff), Giant's Bane (gun) |
 | Auriaya (Ulduar) | Siren's Cry (bow), Stonerender (one-handed mace) |
 | Freya (Ulduar) | The Lifebinder (staff), Unraveling Reach (staff) |
 | Thorim (Ulduar) | Vulmir, the Northern Tempest (one-handed mace) |
@@ -3708,7 +3726,7 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Gormok the Impaler, Dreadscale, Acidmaw, Icehowl (Trial of the Crusader) | Blade of the Unbroken Covenant (one-handed sword), Hellion Glaive (spear) |
 | Lord Jaraxxus (Trial of the Crusader) | Orcish Deathblade (dagger), Lionhead Slasher (one-handed axe), Death's Head Crossbow (crossbow) |
 | Gorgrim Shadowcleave (Trial of the Crusader) | Justicebringer (two-handed axe), Bastion of Purity (shield) |
-| Fjola Lightbane, Eydis Darkbane (Trial of the Crusader) | Icefall Blade (dagger), Reckoning (two-handed sword), Enlightenment (staff) |
+| Fjola Lightbane, Eydis Darkbane (Trial of the Crusader) | Icefall Blade (dagger), Reckoning (two-handed sword), Enlightenment (staff), The Diplomat (gun), Widebarrel Flintlock (gun) |
 | Anub'arak (Trial of the Crusader) | Archon Glaive (spear), Crusader's Glory (one-handed sword), Blackhorn Bludgeon (one-handed mace), Misery's End (one-handed mace) |
 | Lord Marrowgar (Icecrown Citadel) | Bone Warden's Splitter (one-handed axe), Bryntroll, the Bone Arbiter (two-handed axe), Frozen Bonespike (dagger) |
 | Lady Deathwhisper (Icecrown Citadel) | Zod's Repeating Longbow (bow), Heartpierce (dagger), Nibelung (staff) |
@@ -3719,8 +3737,8 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Professor Putricide (Icecrown Citadel) | Flesh-Carving Scalpel (dagger), Rigormortis (one-handed sword) |
 | Prince Valanar, Prince Taldaram, Prince Keleseth (Icecrown Citadel) | Hersir's Greatspear (spear), Soulbreaker (one-handed sword), Wand of Ruby Claret (wand), Keleseth's Seducer (fist weapon) |
 | Sister Svalna (Icecrown Citadel) | Oxheart (two-handed mace), Nightmare Ender (wand), Sister Svalna's Aether Staff (staff) |
-| Sindragosa (Icecrown Citadel) | Lost Pavise of the Blue Flight (shield), Splintershard (fist weapon) |
-| Blood-Queen Lana'thel (Icecrown Citadel) | Bloodsipper (dagger), Icecrown Glacial Wall (shield), Dying Light (staff) |
+| Sindragosa (Icecrown Citadel) | Lost Pavise of the Blue Flight (shield), Splintershard (fist weapon), Dreamhunter's Carbine (gun) |
+| Blood-Queen Lana'thel (Icecrown Citadel) | Bloodsipper (dagger), Icecrown Glacial Wall (shield), Dying Light (staff), Stakethrower (gun) |
 | The Lich King (Icecrown Citadel) | Bloodsurge, Kel'Thuzad's Blade of Agony (one-handed sword), Fal'inrush, Defender of Quel'Thalas (crossbow), Glorenzelg, High-Blade of the Silver Hand (two-handed sword), Havoc's Call, Blade of Lordaeron Kings (one-handed axe), Oathbinder, Charge of the Ranger-General (spear), Royal Scepter of Terenas II (one-handed mace), Archus, Greatstaff of Antonidas (staff), Heaven's Fall, Kryss of a Thousand Lies (dagger), Pugius, Fist of Defiance (fist weapon) |
 
 ## The Lore Library
@@ -4511,7 +4529,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Lord Banehollow | 1350 | 28 | 1.1 s | 60 | Felwood's guardian. **Carrion Swarm** (5.5 m all round, 1.1× a blow, 1.6 s to come, every 11 s); **Shadow Shock** (a 1.8 s cast, 1.3×, every 9 s); **Loose the Hounds** (2 run in at 70%, 35% health). Blows can't be interrupted |
 | Mutanus the Devourer | 1350 | 27 | 1.1 s | 60 | Wailing Caverns's guardian. **Thundercrack** (5 m all round, 1.2× a blow, 1.5 s to come, every 10 s); **Terrify** (6 m all round, 0.9× a blow, 1.7 s to come, every 15 s); **Devour** (below 30% health: 1.3× as hard and as fast); **Mrrgrglbrgl!** (3 run in at 70%, 35% health). Blows can't be interrupted |
 | Balnazzar | 1450 | 30 | 1.15 s | 60 | Stratholme Main Gate's guardian. **Mind Blast** (a 1.8 s cast, 1.4×, every 8 s); **Psychic Scream** (6 m all round, 0.9× a blow, 1.6 s to come, every 13 s); **Fury of the Legion** (below 25% health: 1.3× as hard and as fast); **Raise Dead** (3 run in at 65%, 35% health). Blows can't be interrupted |
-| Emberstrife | 1350 | 29 | 1.5 s | 60 | Dustwallow Marsh's guardian. **Flame Breath** (a 2 s cast, 1.4×, every 9 s); **Tail Sweep** (6 m all round, 1× a blow, 1.6 s to come, every 13 s); **Enrage** (below 25% health: 1.25× as hard and as fast); **Hatchlings** (3 run in at 65%, 35% health). Blows can't be interrupted |
+| Emberstrife | 1250 | 24 | 1.5 s | 60 | Dustwallow Marsh's guardian. **Flame Breath** (a 2 s cast, 1.4×, every 9 s); **Tail Sweep** (6 m all round, 1× a blow, 1.6 s to come, every 13 s); **Enrage** (below 25% health: 1.15× as hard and as fast); **Hatchlings** (2 run in at 50% health). Blows can't be interrupted |
 | Azuregos | 1350 | 29 | 1.5 s | 60 | Azshara's guardian. **Manastorm** (6.5 m all round, 1.1× a blow, 1.8 s to come, every 12 s); **Frost Breath** (a 2 s cast, 1.4×, every 9 s); **Enrage** (below 25% health: 1.25× as hard and as fast); **Wings of Azshara** (2 run in at 65%, 35% health). Blows can't be interrupted |
 | Shade of Eranikus | 1350 | 29 | 1.5 s | 60 | The Temple of Atal'Hakkar's guardian. **War Stomp** (6 m all round, 1× a blow, 1.7 s to come, every 12 s); **Acid Breath** (a 2 s cast, 1.4×, every 9 s); **Thrash** (below 30% health: 1.3× as hard and as fast); **Out of the Dream** (2 run in at 65%, 35% health). Blows can't be interrupted |
 | Alzzin the Wildshaper | 1300 | 24 | 1 s | 60 | Dire Maul East's guardian. **Knock Away** (4.5 m all round, 1.2× a blow, 1.3 s to come, every 11 s); **Wither** (a 1.8 s cast, 1.3×, every 10 s); **Wild Regeneration** (below 50% health, a 2.6 s cast for 6% of it back, every 25 s); **Come, Minions!** (4 run in at 50% health). Blows can't be interrupted |
@@ -4542,7 +4560,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Araj the Summoner | 1250 | 26 | 1.1 s | 60 | Western Plaguelands's guardian. **Frostbolt** (a 2 s cast, 1.5×, every 9 s); **Frost Nova** (5.5 m all round, 1.2× a blow, 1.7 s to come, every 12 s); **Summon Berserkers** (2 run in at 75%, 50%, 25% health). Blows can't be interrupted |
 | Amnennar the Coldbringer | 1150 | 25 | 1.1 s | 60 | Razorfen Downs's guardian. **Frostbolt** (a 1.9 s cast, 1.5×, every 8 s); **Frost Nova** (6 m all round, 1.3× a blow, 1.6 s to come, every 11 s); **Frost Spectres** (3 run in at 66%, 33% health). Blows can't be interrupted |
 | Lord Kazzak | 1550 | 33 | 1.25 s | 60 | Blasted Lands's guardian. **Shadow Volley** (6 m all round, 1.3× a blow, 1.7 s to come, every 10 s); **Void Bolt** (a 2 s cast, 1.4×, every 12 s); **Capture Soul** (below 50% health, a 2.8 s cast for 5% of it back, every 26 s); **Supreme** (below 25% health: 1.35× as hard and as fast); **Hounds of the Scar** (2 run in at 60% health). Blows can't be interrupted |
-| Lord Azrethoc | 1650 | 30 | 1.2 s | 60 | Desolace's guardian. **Bellow** (5.5 m all round, 1.2× a blow, 1.6 s to come, every 10 s); **Rush** (from 5 m or further, 1.2×, every 13 s); **Enrage** (below 30% health: 1.3× as hard and as fast); **The Coven's Gift** (3 run in at 70%, 35% health). Blows can't be interrupted |
+| Lord Azrethoc | 1350 | 22 | 1.2 s | 60 | Desolace's guardian. **Bellow** (5.5 m all round, 1.2× a blow, 1.6 s to come, every 10 s); **Rush** (from 5 m or further, 1.2×, every 13 s); **Enrage** (below 30% health: 1.15× as hard and as fast); **The Coven's Gift** (2 run in at 50% health). Blows can't be interrupted |
 | Mekgineer Thermaplugg | 1700 | 29 | 1.25 s | 60 | Gnomeregan's guardian. **Steam Blast** (5.5 m all round, 1.3× a blow, 1.7 s to come, every 11 s); **Knock Away** (from 5 m or further, 1.2×, every 13 s); **Rocket** (a 2 s cast, 1.4×, every 12 s); **Open the Vents** (4 run in at 70%, 35% health). Blows can't be interrupted |
 | Vile Priestess Hexx | 1100 | 24 | 1.1 s | 60 | The Hinterlands's guardian. **Shadow Word: Pain** (a 2 s cast, 1.5×, every 9 s); **Greater Heal** (below 60% health, a 2.8 s cast for 6% of it back, every 24 s); **Guard Me** (2 run in at 65%, 35% health). Blows can't be interrupted |
 | Omen | 1550 | 30 | 1.1 s | 60 | Moonglade's guardian. **Starfall** (6 m all round, 1.3× a blow, 1.7 s to come, every 11 s); **Pounce** (from 5 m or further, 1.2×, every 12 s); **Both Heads** (below 30% health: 1.3× as hard and as fast); **Minions of Omen** (3 run in at 70%, 35% health). Blows can't be interrupted |
@@ -4817,8 +4835,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Rival Shaman | 800 | 18 | 0.9 s | 16 | A rival adventurer (casts); his moves under Rival adventurers |
 | Rival Druid | 900 | 15 | 0.8 s | 16 | A rival adventurer (melee); his moves under Rival adventurers |
 
-- **Mob levels**, as in WoW. A camp's mobs are the zone's band's bottom (its level and the difficulty's) near the flight point up to 8 above
-  for the furthest camps (heavies one more, within the band); a boss is 3 above his quest's level and his escort 2. Each level gives ×1.5 health, ×1.35 damage and ×1.6 XP every six levels. The level shows to the left of the
+- **Mob levels**, as in WoW: the zone's own, all of them (Zone levels); in a dungeon yours, a boss 3 above and his escort 2. Each level gives ×1.5 health, ×1.35 damage and ×1.6 XP every six levels. The level shows to the left of the
   health bar (always shown while it's up; a quest-yellow sword beside it marks the mobs the quest you're on asks for, or
   the boss while he's up), coloured by the gap to yours, and the gap changes the fight both ways by
   **12% a level** (your damage × 1.12^(you − it), its damage to you × 1.12^(it − you)):
@@ -4828,12 +4845,12 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
   | Grey | 10+ below | up to ×3 | down to ×0.25 | none (a grey quest gives a twentieth) |
   | Green | 3–9 below | ×1.4–2.8 | ×0.36–0.71 | much less (−12% a level, to a tenth) |
   | White | within 2 | ×0.8–1.25 | ×0.8–1.25 | about the same |
-  | Red | 3–9 above | ×0.36–0.71 | ×1.4–2.8 | a little more (+5% a level, to ×1.3) |
+  | Red | 3–9 above | ×0.36–0.71 | ×1.4–2.8 | more (+15% a level out in a zone, to ×2.2; in a dungeon +5%, to ×1.3) |
   | Skull (no number) | 10+ above | ×0.25 | ×4 | — you won't live to see it |
 
-  With your level's power keeping pace (×1.5 damage every six levels) and the mobs following your level, a fight takes
+  With your level's power keeping pace (×1.5 damage every six levels), a fight with mobs of your own level takes
   about the same hits at every level. Camp mobs have three times the health they had; the Chieftain and his guards
-  twice. Quests have the level of the middle of the band, and their XP falls away the same way.
+  twice. Quests have their zone's level, and their XP goes by the same colours.
 
 - At most **three** enemies attack at once; the rest circle, waiting their turn.
 - Every attack shows a red wedge on the ground where it will land.

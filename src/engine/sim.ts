@@ -10,7 +10,7 @@ import { rand } from './rng';
 import {
   ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, gcdOf, OFF_GCD, TOUGH, tough, between, lives, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
-  RAMP,
+  RAMP, STARTER,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
   BOSS_CLASS,
   PROFESSIONS, PROC_STUN, ENRAGE, FLURRY, WOUND } from './tuning';
@@ -23,7 +23,7 @@ import { contactAt, destFor, layNodes } from './errands';
 import { markMobs, type MarkKind } from './landmarks';
 import { gatherSpots } from './gather';
 import { leavings, mat, tierHere, type Mats } from './professions';
-import { allFx, freed, readies, pointsAt, talentBonuses, TALENT_LEVEL, DIFFICULTY, EASY, NORMAL, crushing, glancing, hitTable, mobBase, outgrownXp, MAX_LEVEL, QUESTS, XP, killPay, killQuest, type QuestDef, type QuestId, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, validTalents, xpToNext, type Build } from './talents';
+import { allFx, freed, readies, pointsAt, talentBonuses, TALENT_LEVEL, EASY, crushing, glancing, hitTable, outgrownXp, MOB, MAX_LEVEL, QUESTS, XP, killPay, killQuest, type QuestDef, type QuestId, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, validTalents, xpToNext, type Build } from './talents';
 import { SET_PULL, setBonusesOf, type SetBonus } from './sets';
 import { holds, hasSet, BASE_OF, EPIC, LOOT, isCaster, epicItem, heldBracket, SETS, type ItemKind, pieceKey, setTier, type Item, type SetTier, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { along, detour, route, townWay, wayRound } from './nav';
@@ -71,19 +71,20 @@ export const questsIn = (s: State, k: ZoneKind) => s.recent.done?.[k] ?? 0;
  *  and the old "3 quests in the zone before" chain is gone). The city is always open, and so is the quests' zone and any
  *  you hold quests from. */
 export const zoneLock = (s: State, k: ZoneKind): { level: number } | null => {
-  if (s.bounty) return null; // (Last Stand: every zone open, its mobs at your level)
+  if (s.bounty) { // (a zone whose mobs would be certain death has no quests for you yet; Outland and Northrend have theirs from 60)
+    const at = k === 'town' || s.givers.some(g => g.where === k && g.status !== 'offer') ? 0 : k in FAR ? levelOf(k) : levelOf(k) - MOB.skull + 1;
+    return s.level < at ? { level: at } : null;
+  }
   if (k === 'town' || s.givers.some(g => g.where === k && (k === s.questZone || g.status === 'taken' || g.status === 'done'))) return null;
-  const at = guideLevel(s, k);
+  const at = levelOf(k);
   return s.level < at ? { level: at } : null;
 };
-/** The level a zone's quests start at for you: the lowest of its levels in the Guide (`zoneBand`'s from: its ZONE_LEVEL
- *  on your Difficulty). */
-export const guideLevel = (s: State, k: ZoneKind) => mobBase(levelOf(k), s.difficulty);
 /** Whether a zone offers you quests yet: `zoneLock`. */
 export const zoneOpen = (s: State, k: ZoneKind) => !zoneLock(s, k);
 /** Where the flight master will fly you: the city and every zone whose flight master you've found, whatever your level
- *  (Steve 2026-12-17: "players need to talk to flight masters first to unlock them"), but not where you are. */
-export const flights = (s: State): ZoneKind[] => (['town', ...ZONES] as ZoneKind[]).filter(k => k !== hereKind(s) && (k === 'town' || hasQuests(k) && (!!s.bounty || knowsPath(s, k)))); // (Last Stand: every zone from the start; a dungeon is only a rift)
+ *  (Steve 2026-12-17: "players need to talk to flight masters first to unlock them"), but not where you are. As it's played now:
+ *  every zone your side has quests in, from the start, but Outland and Northrend from 60. */
+export const flights = (s: State): ZoneKind[] => (['town', ...ZONES] as ZoneKind[]).filter(k => k !== hereKind(s) && (k === 'town' || hasQuests(k) && (s.bounty ? questsFor(k, sideOf(s.townSeed)) && !(k in FAR && s.level < levelOf(k)) : knowsPath(s, k))));
 /** Whether you've found a zone's flight master (the city's you know from the start). */
 export const knowsPath = (s: State, k: ZoneKind) => k === 'town' || !!s.bounty || !!s.recent.paths?.includes(k); // (Questfall's bounties: every flight path open from the start, Steve 2026-12-20)
 /** Where to head when there's nothing more to do here: the flight master. */
@@ -128,12 +129,12 @@ export function newPlayer(at: Vec): Player {
 export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { level: 1, xp: 0 }): State {
   const cls = build.cls ?? build.kit?.cls ?? 'knight';
   const level = Math.max(1, Math.min(MAX_LEVEL, build.level)), z = zone(worldSeed), kit = build.kit ?? kitOf({}, cls), style = build.style && stylesOf(kit, level, build.skills).includes(build.style) ? build.style : 'shield', gear = gearFxOf(kit, style);
-  const difficulty = DIFFICULTY[build.difficulty ?? NORMAL] ? build.difficulty ?? NORMAL : NORMAL, talents = validTalents(build.talents, level, cls);
+  const talents = validTalents(build.talents, level, cls);
   const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
     camps: freshCamps(z),
-    level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: allFx({ talents, cls, gear, works: PROFESSIONS.on ? build.works : undefined }), kit, style, cls, ...(PROFESSIONS.on && build.works ? { works: structuredClone(build.works) } : {}), ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.ranks ? { ranks: { ...build.ranks } } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), ...(build.mount ? { mount: build.mount } : {}), ...(build.skills ? { skills: [...build.skills] } : {}), ...(build.pets ? { pets: [...build.pets] } : {}), ...(build.mounts ? { mounts: [...build.mounts] } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], looks: [...(build.looks ?? [])], have: { ...build.have },
+    level, xp: build.xp, xpRun: 0, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: allFx({ talents, cls, gear, works: PROFESSIONS.on ? build.works : undefined }), kit, style, cls, ...(build.shot ? { shot: build.shot } : {}), ...(PROFESSIONS.on && build.works ? { works: structuredClone(build.works) } : {}), ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.ranks ? { ranks: { ...build.ranks } } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), ...(build.mount ? { mount: build.mount } : {}), ...(build.skills ? { skills: [...build.skills] } : {}), ...(build.pets ? { pets: [...build.pets] } : {}), ...(build.mounts ? { mounts: [...build.mounts] } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], looks: [...(build.looks ?? [])], have: { ...build.have },
     kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { ...(build.recent?.honour ? { honour: build.recent.honour } : {}), ...(build.recent?.reps ? { reps: repsFrom(build.recent.reps) } : {}), zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), rifts: (build.recent?.rifts ?? []).filter(id => stepOf(id)), ...(build.recent?.tokens ? { tokens: { ...build.recent.tokens } } : {}), ...(build.recent?.arms ? { arms: [...build.recent.arms] } : {}), ...(build.recent?.road !== undefined ? { road: build.recent.road } : {}), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as ZoneKind[]).filter(k => (ZONES as string[]).includes(k)), places: Object.fromEntries(Object.entries(build.recent?.places ?? {}).filter(([k]) => (ZONES as string[]).includes(k)).map(([k, v]) => [k, [...(v ?? [])]])), ...(build.recent?.home === 'town' || (ZONES as string[]).includes(build.recent?.home ?? '') ? { home: build.recent!.home } : {}) }, // (home: where the Hearthstone's set, kept with the character) // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
-    place: z.kind === 'town' ? 'town' : null, ...(build.bounty ? { bounty: true } : {}) };
+    place: z.kind === 'town' ? 'town' : null, ...(build.bounty ? { bounty: true, boards: true as const } : {}) };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
   updatePet(s, []); // (her pet at her side from the start)
   // (The first quests from numbers of their own, so the run's own come out as they would.)
@@ -183,6 +184,13 @@ export function carryOver(fresh: State, old: Partial<State>): State {
       return !!to;
     });
     if (fit.length) s.givers = fit;
+    // (From before each zone had its board: what was done for the city's is paid, the rest let go; next, a zone of your choosing.)
+    if (s.bounty && !old.boards && !fit.some(g => g.risen)) {
+      const set = fit.filter(g => !isErrand(g.quest) && g.where !== 'town'), done = set.filter(g => g.status === 'done').length;
+      s.givers = fit.filter(g => isErrand(g.quest));
+      if (done) s.owed = { quests: done, ...(set.every(g => g.status === 'done') ? { set: true as const } : {}) };
+    }
+    if (s.bounty && old.owed) s.owed = { quests: num(old.owed.quests, 0), ...(old.owed.set ? { set: true as const } : {}) };
   });
   keep(() => { if (isZone(old.questZone)) s.questZone = old.questZone; });
   keep(() => { if (Array.isArray(old.zoneQuests)) s.zoneQuests = old.zoneQuests.filter(isQuest); });
@@ -300,13 +308,21 @@ export function fixCounts(s: State) {
 }
 /** How near a camp wakes, and how far off it goes back to sleep (m): further for a view that sees further (`State.wake`). */
 const wakeOf = (s: State) => s.wake ?? CAMP.wake, sleepOf = (s: State) => wakeOf(s) + CAMP.sleep - CAMP.wake;
-/** The bottom of the mobs' band just now: your level and the difficulty's. */
-/** The bottom of the mobs' band where you are: the zone's own levels (ZONE_LEVEL), whatever yours. */
-export const baseOf = (s: State) => mobBase(s.bounty && !(hereKind(s) in FAR) ? s.level + BOUNTY.scale : levelOf(hereKind(s)), s.difficulty); // (Last Stand: the mobs your level wherever you go, Steve 2026-12-20; another continent's always FAR_LEVEL, 2026-12-23)
-/** The level of a quest handed in here: yours, within the zone's band. */
-export const questLevelOf = (s: State) => questLevel(baseOf(s), s.level);
-/** The level of a quest from zone `k` (the tracker's, by each quest's name). */
-export const questLevelIn = (s: State, k: ZoneKind) => questLevel(mobBase(s.bounty ? s.level + BOUNTY.scale : levelOf(k), s.difficulty), s.level);
+/** A zone's level just now: its own (ZONE_LEVEL), a starting zone's yours as far as STARTER. */
+export const zoneLevelOf = (s: State, k: ZoneKind) => s.bounty && levelOf(k) === 1 ? Math.min(STARTER, s.level) : levelOf(k);
+/** The level of the mobs where you are: the zone's; in the city and the old world's dungeons yours, another continent's always FAR_LEVEL. */
+export const baseOf = (s: State) => { const k = hereKind(s); return s.bounty && !(k in FAR) && (k === 'town' || isRift(k)) ? s.level : zoneLevelOf(s, k); };
+/** The level of a quest handed in here: the zone's. (The first Questfall's: yours, within the zone's band.) */
+export const questLevelOf = (s: State) => s.bounty ? baseOf(s) : questLevel(baseOf(s), s.level);
+/** The level of a quest from zone `k`. */
+export const questLevelIn = (s: State, k: ZoneKind) => s.bounty ? zoneLevelOf(s, k) : questLevel(levelOf(k), s.level);
+/** Whether you're out in a zone, all of one level (Steve 2026-12-25: "green or red for the whole zone, not that some mobs will be hard"). */
+const oneLevel = (s: State) => !!s.bounty && !isRift(hereKind(s));
+/** A mob who fights as one of level `as`: that level, but out in the zones the zone's, with the rest of it his `lift`. */
+const ranked = (s: State, as: number): { level: number; lift?: number } => { const level = baseOf(s); return oneLevel(s) && as !== level ? { level, lift: as - level } : { level: as }; };
+/** The level a mob fights as. */
+const mightOf = (e: Enemy) => e.level + (e.lift ?? 0);
+
 /** The level gear is rolled from (quest rewards, drops): two below the quest level, as when the mobs kept up with you. */
 const gearBase = (s: State) => Math.max(1, questLevelOf(s) - 2);
 
@@ -393,7 +409,7 @@ function stock(s: State, k: ZoneKind, seed?: number) {
 const held = (s: State, k: ZoneKind) => s.givers.some(g => (g.intro && g.where === k && (g.step ?? 1) < 3) || (g.quest === 'trainer' && g.status !== 'turned')); // (and nowhere else while the visit to your trainer is out: the one quest then (Steve 2026-12-19))
 
 /** The quests a zone's givers have given: the quest zone's since the quests came there, any other's this visit. */
-const usedIn = (s: State, k: ZoneKind) => k === s.questZone ? (s.zoneQuests ??= []) : (s.hereQuests ??= []);
+const usedIn = (s: State, k: ZoneKind) => k === s.questZone && !s.bounty ? (s.zoneQuests ??= []) : (s.hereQuests ??= []);
 
 /** Landing in a wild zone (every zone has quests, Steve 2026-12-17): offers elsewhere are dropped (but the quest
  *  zone's, kept till it moves) and this zone's givers each offer a fresh one, judged on this layout; the quest zone's
@@ -403,7 +419,8 @@ function arrive(s: State) {
   if (!s.bounty) s.givers = s.givers.filter(g => g.status === 'taken' || g.status === 'done' || g.where === s.questZone); // (Last Stand: the board's kept)
   if (here === 'town') return;
   if (here !== s.questZone) s.hereQuests = [];
-  if (!s.bounty) stock(s, here, here === s.questZone ? undefined : s.worldSeed); // (Last Stand: bounties come from the board in the city)
+  if (!s.bounty) stock(s, here, here === s.questZone ? undefined : s.worldSeed);
+  else { s.questZone = here; stockHere(s); } // (the zone you're questing in, till you land in another: what its board has had up counts all the while)
   layOut(s);
   if (opening(s) && !s.rift?.on) swarm(s);
 }
@@ -411,7 +428,7 @@ function arrive(s: State) {
 const opening = (s: State) => !!s.bounty && s.level === 1 && !s.sets && !s.opened;
 /** The nearest camp of the quest's here is the opening's easy one: the one the quest arrow leads to. */
 function swarm(s: State) {
-  const z = zone(s.worldSeed), from = s.givers.filter(g => g.status === 'taken' && g.where === hereKind(s)).flatMap(g => { const q = questDef(s, g.quest); return killQuest(q) ? q.from : []; });
+  const z = zone(s.worldSeed), from = s.givers.filter(g => (g.status === 'taken' || g.status === 'offer') && g.where === hereKind(s)).flatMap(g => { const q = questDef(s, g.quest); return killQuest(q) ? q.from : []; });
   const all = z.camps.filter(d => !d.boss && d.enemies.length === 1 && from.includes(d.enemies[0]) && grows(d.enemies[0]));
   const close = all.filter(d => !ENEMIES[d.enemies[0]].ranged), near = close.length ? close : all; // (those who come to you, if there are any: not a ring of casters)
   if (!near.length) return;
@@ -421,80 +438,54 @@ function swarm(s: State) {
   c.swarm = true; delete c.rare;
 }
 
-/** Last Stand: the zone's bounty taken (a fighting one, BOUNTY.kinds; another drawn in place of an errand or a gathering). */
-function takeBounty(s: State, k: ZoneKind) {
-  const seed = k === s.questZone ? undefined : s.worldSeed;
-  for (const g of s.givers) {
-    if (g.where !== k || g.status !== 'offer') continue;
-    for (let n = 0; n < BOUNTY.tries && !BOUNTY.kinds.includes(questDef(s, g.quest).kind); n++) {
-      const q = freshQuest(s, k, seed); if (!q) break;
-      usedIn(s, k).push(q); g.quest = q;
-    }
-    if (!BOUNTY.kinds.includes(questDef(s, g.quest).kind)) { g.status = 'turned'; continue; } // (none to be had: that one's off)
-    takeQuest(s, g); delete g.dest; remember(s.recent.quests, g.quest, FRESH.quests);
-  }
+/** The zone you're in, if it has a quest board for you: a settlement's, where your side has quests (questsFor). */
+const boardZone = (s: State): ZoneKind | null => { const k = hereKind(s); return s.bounty && k !== 'town' && hasQuests(k) && questsFor(k, sideOf(s.townSeed)) ? k : null; };
+/** Three quests up on the board of the zone you're in, if it's bare, you hold none of its and it has any for your level. */
+function stockHere(s: State) {
+  const k = boardZone(s);
+  if (k && s.risen === undefined && !s.givers.some(g => g.where === k && g.status !== 'turned') && zoneOpen(s, k)) { stockBoard(s, k); if (opening(s)) swarm(s); }
 }
-
-/** The bounty board in the city (Last Stand, Steve 2026-12-19/20): BOUNTY.board bounties in all, held or on the board,
- *  each ONE objective in a zone of its own (a fighting one: BOUNTY.kinds). */
-export function stockBoard(s: State) {
-  let tries = 0;
-  const first = opening(s), /* (a new character's first set: WoW's own starting zones) */ from = first ? ZONES.filter(k => levelOf(k) <= OPENING.zones) : ZONES, fits = (id: QuestId) => { const q = questDef(s, id); return BOUNTY.kinds.includes(q.kind) && (!first || killQuest(q) && !q.assault && q.from.every(t => grows(t))); };
-  while (s.givers.length < BOUNTY.board && tries++ < 40) {
-    const free = from.filter(k => !s.givers.some(g => g.where === k) && (s.level >= MAX_LEVEL || levelOf(k) < MAX_LEVEL) && /* (the other continents from 60) */ zoneQuests(s, k).length >= GIVER_SPOTS);
-    if (!free.length) break;
-    let r: number; [r, s.seed] = rand(s.seed);
-    const k = free[Math.floor(r * free.length)], seed = zoneSeed(s.townSeed, k);
-    stock(s, k, seed);
-    // (Only fighting ones: another drawn in place of an errand or a gathering; then the zone's first kept, alone.)
-    for (const g of s.givers) if (g.where === k && g.status === 'offer') for (let n = 0; n < BOUNTY.tries && !fits(g.quest); n++) { const q = freshQuest(s, k, seed); if (!q) break; usedIn(s, k).push(q); g.quest = q; }
-    // (Never on the mobs of one on the board already, nor of the set before (Steve 2026-12-19: "slay kobolds then next loot
-    // candle sticks from them"): if all of this zone's are, another zone's drawn instead, while there are tries left.)
-    const known = [...s.givers.filter(g => g.where !== k).map(g => g.quest), ...s.recent.quests.slice(0, BOUNTY.board)], mobs = new Set(known.flatMap(id => QUESTS.find(q => q.id === id)?.from ?? []));
-    const fit = s.givers.filter(g => g.where === k && fits(g.quest));
-    const one = fit.find(g => !questDef(s, g.quest).from.some(e => mobs.has(e))) ?? (tries > BOUNTY.fresh ? fit[0] : undefined);
-    s.givers = s.givers.filter(g => g.where !== k || g === one);
-    if (one) delete one.rewards; // (no rewards to pick: an item falls out of the board)
+/** A zone's board filled (Steve 2026-12-25: "Each zones settlement will have a bounty board, giving players 3 quests for that
+ *  zone"): BOUNTY.board quests to fight for (BOUNTY.kinds), never two on the same mobs, nor on those of the set before
+ *  (Steve 2026-12-19: "slay kobolds then next loot candle sticks from them") while there are others. */
+export function stockBoard(s: State, k: ZoneKind) {
+  const seed = zoneSeed(s.townSeed, k), first = opening(s), used = usedIn(s, k), passed: QuestId[] = [], def = (id: QuestId) => QUESTS.find(q => q.id === id)!;
+  const fits = (q: QuestDef, strict: boolean) => BOUNTY.kinds.includes(q.kind) && (!first || killQuest(q) && !q.assault && (!strict || q.from.every(t => grows(t))));
+  const lately = new Set(s.recent.quests.slice(0, BOUNTY.board).flatMap(id => def(id)?.from ?? []));
+  for (let tries = 0; tries < BOUNTY.tries; tries++) {
+    const up = s.givers.filter(g => g.where === k && g.status !== 'turned');
+    if (up.length >= BOUNTY.board) break;
+    const id = freshQuest(s, k, seed); if (!id) break;
+    const q = def(id), mobs = new Set(up.flatMap(g => def(g.quest).from));
+    used.push(id);
+    if (!fits(q, tries < BOUNTY.fresh) || up.some(g => g.quest === id) || q.from.some(e => mobs.has(e)) || tries < BOUNTY.fresh && q.from.some(e => lately.has(e))) { passed.push(id); continue; }
+    s.givers.push({ quest: id, have: 0, status: 'offer', at: up.length, where: k, step: 1 });
   }
+  for (const id of passed) used.splice(used.lastIndexOf(id), 1); // (passed over this time: still to come)
 }
-/** Last Stand's bounties as they should be: only one each zone, fighting ones, nothing left of Questfall's quests (the
- *  trainer, the letter, a settlement's offers); the board topped up; a character with none held starts with all three
- *  (Steve 2026-12-20: "just start with 3 bounties"). */
+/** The quests of a save as they should be: errands in the city, and up to three fighting ones a zone that has any for
+ *  your side (Steve 2026-12-25); the board where you are filled if it's bare. */
 export function tidyBounties(s: State) {
-  const seen = new Set<ZoneKind>(), side = sideOf(s.townSeed); // (none left in a zone his side has none in, unless it's done: Steve 2026-12-25)
+  const n = new Map<ZoneKind, number>(), side = sideOf(s.townSeed);
   s.givers = s.givers.filter(g => {
-    if (isErrand(g.quest) && g.where === 'town') return true; // (an errand in the city, kept)
-    if (g.status === 'turned' || g.where === 'town' || seen.has(g.where) || g.status !== 'done' && !questsFor(g.where, side) || !QUESTS.some(q => q.id === g.quest && BOUNTY.kinds.includes(q.kind))) return false;
-    seen.add(g.where); return true;
+    if (g.risen || isErrand(g.quest) && g.where === 'town') return true;
+    if (g.status === 'turned' || g.where === 'town' || !hasQuests(g.where) || !questsFor(g.where, side) || !QUESTS.some(q => q.id === g.quest && BOUNTY.kinds.includes(q.kind))) return false;
+    n.set(g.where, (n.get(g.where) ?? 0) + 1); return n.get(g.where)! <= BOUNTY.board;
   });
-  // (One held in a dungeon, from before they had no quests, goes (Steve 2026-12-24): the rest of the set is enough to hand
-  // in. If nothing else is held and it's done, it stays till it's handed in, so its reward isn't lost.)
-  const left = s.givers.filter(g => g.where === 'town' || hasQuests(g.where)), earned = s.givers.filter(g => g.status === 'done');
-  s.givers = left.some(g => !isErrand(g.quest)) ? left : [...left, ...earned.filter(g => !left.includes(g))];
-  if (s.givers.some(g => g.status !== 'offer')) s.givers = s.givers.filter(g => g.status !== 'offer'); // (a set half taken: the rest of it off the board)
-  if (!s.givers.length) newBounties(s);
-  else if (s.givers.every(g => g.status === 'offer') && s.givers.length < BOUNTY.board) stockBoard(s); // (one off the board: another up in its place)
+  stockHere(s);
 }
-/** Three new bounties up on the board, one objective each in three zones, for you to take there (Steve 2026-12-20:
- *  "3 quests then 1 turn in for 1 reward"; "the player should pick them up from the board themselves"). */
-function newBounties(s: State) {
-  s.givers = []; s.zoneQuests = []; s.hereQuests = []; stockBoard(s); // (a fresh set: what the last ones asked isn't held against them, or Elwynn Forest, the quests' first zone, ran out and never gave a boss again)
-}
-/** Whether the three are all done, to hand in at the board. */
-export const bountiesReady = (s: State) => s.givers.some(g => g.status === 'done' && !isErrand(g.quest)) && s.givers.every(g => (g.status === 'done' && !isErrand(g.quest)) || g.status === 'turned');
-/** The zones with a bounty on the board, in the order they went up. */
-export const boardZones = (s: State): ZoneKind[] => s.givers.filter(g => g.status === 'offer').map(g => g.where);
-/** The zones whose bounties you hold (the flight master lists them first). */
-export const bountyZones = (s: State): ZoneKind[] => s.givers.filter(g => (g.status === 'taken' || g.status === 'done') && !isErrand(g.quest)).map(g => g.where);
+/** Whether the three from the zone you're in are all done, to hand in at its board. */
+export const bountiesReady = (s: State) => { const l = s.givers.filter(g => g.where === boardZone(s) && !g.risen); return l.length > 0 && l.every(g => g.status === 'done'); };
+/** Whether the board where you are has something for you: three to hand in, or new ones and none under way here. */
+export const boardCalls = (s: State) => { const k = boardZone(s); return !!k && (bountiesReady(s) || s.givers.some(g => g.where === k && g.status === 'offer') && !s.givers.some(g => g.where === k && g.status === 'taken')); };
+/** The zones whose quests you hold. */
+export const bountyZones = (s: State): ZoneKind[] => [...new Set(s.givers.filter(g => (g.status === 'taken' || g.status === 'done') && !isErrand(g.quest)).map(g => g.where))];
 
-/** Where the bounty board stands in the city (Steve 2026-12-20): just north of the street above the flight master, square before the Meeting Stone. */
+/** Where the quest board stands: in a zone's settlement, by its flight master. */
 export function boardAt(s: State): Vec | null {
-  const z = zone(s.worldSeed); if (z.kind !== 'town' || !z.town) return null;
-  if (z.town.board) return { ...z.town.board };
-  const f = z.flight.at, st = z.town.streets.filter(([a, b]) => Math.abs(a.z - b.z) < 0.5 && a.z < f.z && Math.min(a.x, b.x) <= f.x && Math.max(a.x, b.x) >= f.x).sort((p, q) => q[0].z - p[0].z)[0];
-  return { x: z.town.pieces.find(q => q.kind === 't_meeting_stone')?.x ?? f.x, z: (st ? st[0].z : f.z - 8) - BOUNTY.back };
+  const at = boardZone(s) && zone(s.worldSeed).town?.board; return at ? { ...at } : null;
 }
-/** The three bounties done, handed in together at the board (Steve 2026-12-20): their XP and coin, and ONE item falling
+/** The zone's three quests done, handed in together at its board (Steve 2026-12-20): their XP and coin, and ONE item falling
  *  out of the board onto the ground beside it, a green or (rarer) a blue, its light the colour of it; no rewards to pick.
  *  Then the next three. */
 /** A new character's next moves waiting at the trainer (to level 6): worth the visit (Steve 2026-12-23). */
@@ -502,27 +493,32 @@ export const newMove = (s: Pick<State, 'cls' | 'level' | 'trained'>) => s.level 
 function handInBounties(s: State, ev: GameEvent[], bagFull = false) {
   const at = boardAt(s);
   if (!at || !bountiesReady(s)) return;
-  s.givers.forEach((g, i) => { if (g.status === 'done' && !isErrand(g.quest)) handIn(s, ev, i, 0); });
+  const k = hereKind(s);
+  s.givers.forEach((g, i) => { if (g.where === k) handIn(s, ev, i, 0); });
   for (let n = 0; n < BOUNTY.cache; n++) { dropItem(s, { x: at.x + BOUNTY.drop, z: at.z + 1 }, ev, BOUNTY.blue, false, false, undefined, true); Object.assign(s.loot[s.loot.length - 1], { lie: BOUNTY.lie, near: true }); } // (near: yours once its moment's up, wherever you've gone: the arrow leads off the other way)
   gainXp(s, questXpOf(s, QUEST.xp * BOUNTY.xp), s.player.pos, ev, true);
-  // Errands in the city first, if there are any (Steve 2026-12-20): after the first set, a visit to your trainer; from
-  // level 10 with a talent point unspent, to spend it there; the bag full, to the market. The next three once they're done.
-  s.givers = [];
+  s.givers = s.givers.filter(g => g.where !== k);
+  // Something to do in the city, kept in the log till you're next there (Steve 2026-12-20): after the first set, a visit to
+  // your trainer; from level 10 with a talent point unspent, to spend it there; the bag full, to the market.
   const spent = Object.values(s.talents ?? {}).reduce((a, b) => a + b, 0);
   const errands: QuestId[] = [...(!s.sets || newMove(s) ? ['trainer' as const] : s.level >= TALENT_LEVEL && spent < pointsAt(s.level) ? ['talents' as const] : []), ...(bagFull ? ['market' as const] : [])];
   s.sets = (s.sets ?? 0) + 1;
-  for (const quest of errands) s.givers.push({ quest, have: 1, status: 'done', at: 0, where: 'town', step: 1 });
-  ev.push({ type: 'bountiesDone', zone: 'town' });
-  if (!errands.length) newBounties(s);
+  for (const quest of errands) if (!s.givers.some(g => g.quest === quest)) s.givers.push({ quest, have: 1, status: 'done', at: 0, where: 'town', step: 1 });
+  s.hereQuests = s.hereQuests?.slice(-2 * BOUNTY.board); // (all but the last two sets may come up again)
+  stockHere(s);
+  ev.push({ type: 'bountiesDone', zone: k });
+}
+/** Quests done for the city's board before each zone had its own (carryOver): paid, with the item if all three were. */
+function settle(s: State, ev: GameEvent[]) {
+  const o = s.owed!; delete s.owed;
+  gainXp(s, Math.round(QUEST.xp * mobScale(s.level).xp * (o.quests / QUEST.bonus + (o.set ? BOUNTY.xp : 0))), s.player.pos, ev, true);
+  if (o.set) { dropItem(s, { ...s.player.pos }, ev, BOUNTY.blue, false, false, undefined, true); Object.assign(s.loot[s.loot.length - 1], { lie: BOUNTY.lie, near: true }); }
 }
 /** Last Stand's errands in the city (`talents`: spend a talent point; `market`: sell, the bag full), done on opening the building. */
 export const isErrand = (q: QuestId) => q === 'trainer' || q === 'talents' || q === 'market';
-/** You opened your trainer's building or the market: the errand there done, and the next three bounties once none's left. */
-function visited(s: State, ev: GameEvent[], where: 'trainer' | 'market') {
-  const had = s.givers.length;
+/** You opened your trainer's building or the market: the errand there done. */
+function visited(s: State, where: 'trainer' | 'market') {
   s.givers = s.givers.filter(g => !(where === 'trainer' ? g.quest === 'trainer' || g.quest === 'talents' : g.quest === 'market'));
-  if (s.givers.length === had) return;
-  if (!s.givers.length) { newBounties(s); ev.push({ type: 'bountiesUp' }); }
 }
 
 /** A quest for one of a zone's givers: one it holds the mobs for that the givers haven't given since the quests came
@@ -530,8 +526,8 @@ function visited(s: State, ev: GameEvent[], where: 'trainer' | 'market') {
  *  three (a run starts on ordinary quests). Null: the zone has no fresh ones left. */
 export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?: QuestDef; before?: QuestDef; near?: EnemyType[]; deliver?: boolean } = {}): QuestId | null {
   const used = [...usedIn(s, k), ...s.givers.filter(g => g.status !== 'turned').map(g => g.quest)], isBoss = (id: QuestId) => QUESTS.find(q => q.id === id)!.kind === 'boss';
-  const bossOk = s.quests >= GIVER_SPOTS && !used.some(isBoss);
-  const all = zoneQuests(s, k, seed).filter(q => !used.includes(q.id) && (q.kind !== 'boss' || bossOk));
+  const bossOk = s.quests >= GIVER_SPOTS && !(s.bounty ? [...s.givers.filter(g => g.where === k).map(g => g.quest), ...s.recent.quests.slice(0, BOUNTY.board)] : used).some(isBoss); // (on a board: none in the set before)
+  const all = zoneQuests(s, k, seed).filter(q => q.kind === 'boss' && bossOk && s.bounty && !s.givers.some(g => g.quest === q.id) || !used.includes(q.id) && (q.kind !== 'boss' || bossOk));
   // A follow-up (CHAIN): now and then an errand to someone out at a landmark; else the story goes on: likelier on the
   // same mobs as the quest before, or (after an errand) on the mobs round the landmark it went to.
   const errands = chain.deliver ? all.filter(q => q.kind === 'deliver') : [];
@@ -547,11 +543,10 @@ export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?:
   if (!left.length) return null;
   // At your level (RAMP, Steve 2026-12-18: "based on my current level"): the hardest tier whose mobs are no higher than
   // you, those at or below it, if any (else the easiest left); the other sort (fights or things) if only it has any.
-  // At the top level every camp in every zone is yours (Steve's backlog, 2026-12-18: "questing opens up across every
-  // zone again"): the board draws on all of a zone's quests alike, whatever tier or level they were for on the way up.
-  const every = !!s.bounty && s.level >= MAX_LEVEL;
+  // A settlement's board draws on all of its zone's quests alike: every mob there is of one level (Steve 2026-12-25).
+  const every = !!s.bounty;
   const tierOf = new Map(left.map(q => [q.id, every ? 0 : questTier(q, seed ?? zoneSeed(s.townSeed, k))]));
-  const base = mobBase(levelOf(k), s.difficulty), aim = every ? 0 : Array.from({ length: RAMP.tiers }, (_, t) => t).filter(t => campLevel(base, t) <= s.level).pop() ?? 0;
+  const base = levelOf(k), aim = every ? 0 : Array.from({ length: RAMP.tiers }, (_, t) => t).filter(t => campLevel(base, t) <= s.level).pop() ?? 0;
   const easy = (l: QuestDef[]) => l.some(q => tierOf.get(q.id)! <= aim);
   // Never two quests on the same mobs in a row (Steve 2026-12-19: "slay kobolds then next loot candle sticks from them
   // ... feels like you're re doing the same quest"): not on the mobs of the giver's quest before (or, after an errand,
@@ -582,7 +577,7 @@ function rollRewards(s: State): Item[] {
   for (let n = 0; n < CHAIN.rewards; n++) {
     let item!: Item;
     for (let t = 0; t < 8; t++) {
-      [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId, 'green', s.level, s.cls ?? 'knight', s.have, s.level < LOOT.starterBelow); // (below level 6: Recruit's pieces you're missing, the first set)
+      [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId, 'green', s.level, s.cls ?? 'knight', s.have, s.level < LOOT.starterBelow, undefined, s.shot); // (below level 6: Recruit's pieces you're missing, the first set)
       if (!out.some(o => o.kind === item.kind)) break;
     }
     s.nextId++; out.push(item);
@@ -661,11 +656,11 @@ function intoBody(s: State, body: Enemy, item: Item, ev: GameEvent[]) {
 }
 
 /** An ordinary quest's XP (`base` of it: QUEST.xp for a whole one) at the quests' level just now; below QUEST.early, half a level's at most. */
-export const questXpOf = (s: State, base: number, cut = true) => { const ql = questLevelOf(s), xp = Math.round(base * mobScale(ql).xp * xpFor(ql, s.level, true) * (cut ? outgrownCut(s) : 1)); return s.level < QUEST.early ? Math.min(xp, Math.round(xpToNext(s.level) * QUEST.earlyMost)) : xp; }; // (the first levels: half a level a quest at most, QUEST.early)
-/** XP from mobs and quests where you are, in a zone you've outgrown: `MOB.outgrown` of it (not in the city). */
-export const outgrownCut = (s: State) => hereKind(s) === 'town' ? 1 : outgrownXp(baseOf(s), s.level);
+export const questXpOf = (s: State, base: number, cut = true) => { const ql = questLevelOf(s), xp = Math.round(base * mobScale(ql).xp * xpFor(ql, s.level, true, oneLevel(s)) * (cut ? outgrownCut(s) : 1)); return s.level < QUEST.early ? Math.min(xp, Math.round(xpToNext(s.level) * QUEST.earlyMost)) : xp; }; // (the first levels: half a level a quest at most, QUEST.early)
+/** (The first Questfall's:) XP from mobs and quests where you are, in a zone you've outgrown: `MOB.outgrown` of it. As it's played, the colour says it all (`xpFor`). */
+export const outgrownCut = (s: State) => s.bounty || hereKind(s) === 'town' ? 1 : outgrownXp(baseOf(s), s.level);
 /** A giver's quest's XP handed in: the table's in the quest zone (the bonus zone, QUEST.bonus × the rest), else 1 ÷ QUEST.bonus of it. */
-export const giverXp = (s: State, g: Giver) => g.quest === 'letter' ? questXpOf(s, QUEST.xp * CHAIN.crumb, false) : questXpOf(s, questDef(s, g.quest).xp / (g.where === s.questZone ? 1 : QUEST.bonus)); // (the gate warden's letter: the breadcrumb's)
+export const giverXp = (s: State, g: Giver) => g.quest === 'letter' ? questXpOf(s, QUEST.xp * CHAIN.crumb, false) : questXpOf(s, questDef(s, g.quest).xp / (g.where === s.questZone && !s.bounty ? 1 : QUEST.bonus)); // (the gate warden's letter: the breadcrumb's)
 /** How many quests you have on (taken, or done and not yet handed in): at most QUEST.log. */
 export const questsOn = (s: State) => s.givers.filter(g => g.status === 'taken' || g.status === 'done').length;
 
@@ -982,7 +977,7 @@ function rollDrop(s: State, blueChance = 0, starter = false, b?: number): Item {
   if (s.rift?.on && blueChance < 1) blueChance *= 1 + RIFT_LOOT.blue * (riftLootTier(hardIn(s)) - 1);
   const have = { ...s.have }, looks = [...(s.looks ?? [])]; // (a set piece on the ground is as good as held)
   for (const { item: i } of [...s.loot, ...(s.lying?.loot ?? [])]) { const t = setTier(i); if (t !== undefined) { have[i.kind] = Math.max(have[i.kind] ?? -1, heldBracket(i)); looks.push(pieceKey(i.kind, t)); } }
-  [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId++, b < blueChance * LOOT.epicShare ? 'epic' : b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', have, starter, looks);
+  [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId++, b < blueChance * LOOT.epicShare ? 'epic' : b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', have, starter, looks, s.shot);
   return item;
 }
 
@@ -1022,9 +1017,9 @@ function spawnBoss(s: State, ev: GameEvent[], { boss, escort }: { boss: EnemyTyp
   const z = zone(s.worldSeed);
   let at = { ...lair };
   for (let k = 0; k < 24 && !fits(z, at, ENEMIES[boss].radius); k++) at = { x: lair.x + Math.sin(k * 2.4) * (1 + k * 0.4), z: lair.z + Math.cos(k * 2.4) * (1 + k * 0.4) };
-  const d = ENEMIES[boss], level = bossLevel(questLevelOf(s)), hp = Math.round(d.hp * mobScale(level).hp * bossHp(level) * riftHp(s) * raidEase(s, true) * bossPace(s));
+  const d = ENEMIES[boss], as = bossLevel(questLevelOf(s)), hp = Math.round(d.hp * mobScale(as).hp * bossHp(as) * riftHp(s) * raidEase(s, true) * bossPace(s));
   const id = s.nextId++;
-  s.enemies.push({ id, type: boss, level, camp: 0, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: watchFacing(z, at), hp, maxHp: hp,
+  s.enemies.push({ id, type: boss, ...ranked(s, as), camp: 0, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: watchFacing(z, at), hp, maxHp: hp,
     state: waiting ? 'idle' : 'spawn', t: d.spawn, cd: 1, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
   s.boss = id;
   if (!waiting) ev.push({ type: 'spawn', id }, { type: 'bossRises', id, pos: { ...at } });
@@ -1037,7 +1032,7 @@ function spawnBoss(s: State, ev: GameEvent[], { boss, escort }: { boss: EnemyTyp
     const pos = { x: at.x + off[0], z: at.z + off[1] };
     collide(s.worldSeed, pos, g.radius);
     const gid = s.nextId++;
-    s.enemies.push({ id: gid, type: escort, level: glevel, camp: 0, home: { ...pos }, pos, knock: { x: 0, z: 0 }, facing: Math.PI, hp: ghp, maxHp: ghp,
+    s.enemies.push({ id: gid, type: escort, ...ranked(s, glevel), camp: 0, home: { ...pos }, pos, knock: { x: 0, z: 0 }, facing: Math.PI, hp: ghp, maxHp: ghp,
       state: waiting ? 'idle' : 'spawn', t: g.spawn, cd: 1.5, token: false, orbit: side, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
     if (!waiting) ev.push({ type: 'spawn', id: gid });
   }
@@ -1134,7 +1129,7 @@ const PASSED = { near: 22, gone: 45 };
 /** A piece of a set into a boss's body: any of them, had already or not. */
 function setPiece(s: State, body: Enemy, set: SetTier, ev: GameEvent[]) {
   const cls = s.cls ?? 'knight', all = Object.keys(SETS[set][cls].pieces) as ItemKind[];
-  intoBody(s, body, epicItem(cls, all[Math.floor(rnd(s) * all.length)], s.nextId++, set), ev);
+  intoBody(s, body, epicItem(cls, all[Math.floor(rnd(s) * all.length)], s.nextId++, set, s.shot), ev);
 }
 /** An epic of no set, as good as a piece of the set before the place's, so it fills a gap till the set does. */
 function loneEpic(s: State, set: SetTier, worth = Math.max(0, set - 1)): Item {
@@ -1145,7 +1140,7 @@ function loneEpic(s: State, set: SetTier, worth = Math.max(0, set - 1)): Item {
 const rareOrEpic = (s: State) => rollDrop(s, 1, false, rnd(s) < RIFT_LOOT.epic ? 0 : 0.999);
 /** One of a boss's own pieces, for your class, `chance` of the time (null: not this time, or he has none for you). */
 function ownArm(s: State, body: Enemy, chance: number): Item | null {
-  const cls = s.cls ?? 'knight', arms = armsFrom(body.type, cls, s.level), st = stepOf(s.rift?.id);
+  const cls = s.cls ?? 'knight', arms = armsFrom(body.type, cls, s.level, s.shot), st = stepOf(s.rift?.id);
   if (!arms.length || !st || rnd(s) >= chance) return null;
   return bossItem(arms[Math.floor(rnd(s) * arms.length)], cls, s.nextId++, leaves(s) === null ? { ...st, set: null } : st);
 }
@@ -1159,7 +1154,7 @@ function trade(s: State, { set, kind }: NonNullable<Input['trade']>, ev: GameEve
   const at = stoneAt(s), t = s.recent.tokens ?? {}, cls = s.cls ?? 'knight';
   if (!at || len(sub(at, s.player.pos)) > RIFT.tap + 1 || (t[set] ?? 0) < RIFT_LOOT.price || bagRoom <= 0 || !SETS[set]?.[cls].pieces[kind]) return;
   t[set] -= RIFT_LOOT.price; bagRoom--;
-  ev.push({ type: 'traded', set }); take(s, epicItem(cls, kind, s.nextId++, set), ev);
+  ev.push({ type: 'traded', set }); take(s, epicItem(cls, kind, s.nextId++, set, s.shot), ev);
 }
 /** The set whose pieces the step of the road you're on leaves, if any (Tier 0's only from EPIC.from). */
 const leaves = (s: State): SetTier | null => s.level >= EPIC.from ? stepOf(s.rift?.id)?.set ?? null : null;
@@ -1214,8 +1209,8 @@ function updateOutlaw(s: State, ev: GameEvent[]) {
   const dist = len(sub(at, s.player.pos)), up = mine.filter(alive);
   if (!mine.some(e => e.named)) { // (him not about (nor his body): he's there as you come near)
     if (dist >= wakeOf(s)) return;
-    const o = q.outlaw!, level = questLevelOf(s) + WANTED.levels, d = ENEMIES[o.type], hp = Math.round(d.hp * mobScale(level).hp * tough(level, o.type) * WANTED.hp), id = s.nextId++;
-    s.enemies.push({ id, type: o.type, level, camp: OUTLAW_CAMP, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: Math.PI, hp, maxHp: hp,
+    const o = q.outlaw!, as = questLevelOf(s) + WANTED.levels, d = ENEMIES[o.type], hp = Math.round(d.hp * mobScale(as).hp * tough(as, o.type) * WANTED.hp), id = s.nextId++;
+    s.enemies.push({ id, type: o.type, ...ranked(s, as), camp: OUTLAW_CAMP, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: Math.PI, hp, maxHp: hp,
       state: 'spawn', t: d.spawn, cd: 1, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, named: o.name, ...(o.torch ? { torch: true as const } : {}) });
     ev.push({ type: 'spawn', id });
     const gd = ENEMIES[o.guard], glevel = questLevelOf(s), ghp = Math.round(gd.hp * mobScale(glevel).hp * tough(glevel, o.guard)), z = zone(s.worldSeed);
@@ -1448,17 +1443,18 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (input.trade) trade(s, input.trade, ev);
   if (input.rift && s.phase === 'fight') { enterRift(s, input.rift, !!input.riftAny, ev); if (s.rift?.on && hereKind(prev) === 'town') return { state: s, events: ev }; }
   if (input.setHome) setHome(s, ev);
-  // (Last Stand: with none active, the top unfinished one of the quest log, lowest zone first as it lists them (Steve 2026-12-20).)
-  if (s.bounty) { const t = tracked(s), here = hereKind(s), open = s.givers.map((g, k) => ({ g, k })).filter(x => x.g.status === 'taken').sort((a, b) => (a.g.where === here ? -1 : 0) - (b.g.where === here ? -1 : 0) || levelOf(a.g.where) - levelOf(b.g.where)); if (open[0] && open[0].g.where === here && t !== open[0].k) s.track = { k: open[0].k, quest: open[0].g.quest }; // (the zone you're in: its bounty active, Steve 2026-12-20)
-   else if (t === null ? true : s.givers[t].status === 'done' && open.length) { const top = open[0] ?? s.givers.map((g, k) => ({ g, k })).find(x => x.g.status === 'done'); s.track = top ? { k: top.k, quest: top.g.quest } : null; } } // (one done: the next unfinished)
-  if (input.board && s.bounty && hereKind(s) === 'town') {
-    const at = boardAt(s), near = at && Math.hypot(at.x - s.player.pos.x, at.z - s.player.pos.z) <= BOUNTY.reach;
-    if (near && s.givers.some(g => g.status === 'offer')) { for (const g of [...s.givers]) if (g.status === 'offer') takeBounty(s, g.where); s.givers = s.givers.filter(g => g.status !== 'turned'); ev.push({ type: 'bountiesTaken', zone: 'town' }); }
-    else if (near) handInBounties(s, ev, input.bagFull);
+  if (s.bounty) activeQuest(s);
+  if (s.owed && s.phase === 'fight' && !p.flight) settle(s, ev);
+  if (s.tick % 30 === 0) stockHere(s); // (a level gained may be all its quests waited for)
+  if (input.board && !p.flight) {
+    const at = boardAt(s), k = hereKind(s), offers = s.givers.filter(g => g.where === k && g.status === 'offer');
+    if (at && Math.hypot(at.x - s.player.pos.x, at.z - s.player.pos.z) <= BOUNTY.reach) {
+      if (!offers.length) handInBounties(s, ev, input.bagFull);
+      else if (s.givers.filter(g => g.status !== 'offer' && !isErrand(g.quest)).length + offers.length > QUEST.log) ev.push({ type: 'questLogFull' });
+      else { for (const g of offers) { takeQuest(s, g); remember(s.recent.quests, g.quest, FRESH.quests); } ev.push({ type: 'bountiesTaken', zone: k }); }
+    }
   }
-  if (input.visit && s.bounty && hereKind(s) === 'town') {
-    visited(s, ev, input.visit);
-  }
+  if (input.visit && s.bounty && hereKind(s) === 'town') visited(s, input.visit);
   if (s.phase === 'fight') scout(s, ev);
   if (s.risen !== undefined && s.phase === 'fight') riseOn(s, ev, input.bagFull);
   if (input.loot && s.phase === 'fight') loot(s, ev, input.bagRoom ?? (input.bagFull ? 0 : Infinity));
@@ -2133,7 +2129,7 @@ function landSkill(s: State, id: SkillId, e: Enemy | null, at: Vec, ev: GameEven
     if (!alive(o)) continue;
     if ((k.stun || x9.stun) && !isBoss(o.type)) { o.state = 'stunned'; o.t = (k.stun ?? 0) + x9.stun; o.token = false; }
     if (k.slow || x9.slow) o.slow = Math.max(o.slow, (k.slow ?? 0) + x9.slow);
-    if (k.dot) festers(o, id, Math.max(1, Math.round(unit * k.dot.damage * m.bleeds * m.out * dealtBy(o.level, s.level))), k.dot.ticks + x9.ticks);
+    if (k.dot) festers(o, id, Math.max(1, Math.round(unit * k.dot.damage * m.bleeds * m.out * dealtBy(mightOf(o), s.level))), k.dot.ticks + x9.ticks);
     if (k.renew) { if (o.bleed > 0) o.bleed = Math.max(o.bleed, ABILITIES.rend.ticks); for (const d of o.dots ?? []) d.n = Math.max(d.n, SKILLS_DOT(d.id).ticks + m.skill(d.id).ticks); }
   }
   const heal = (k.heal ?? 0) + (k.ground?.heal ? 0 : x9.heal);
@@ -2252,7 +2248,7 @@ function abilityArrow(s: State, sh: Shot, e: Enemy, ev: GameEvent[]) {
   if (avoided(s, e, ev)) return;
   if (id === 'sting') {
     const d = ABILITIES.sting;
-    spreadDot(s, e, 'sting', true, o => Math.max(1, Math.round(m.shotUnit * d.damage * m.rank('sting') * m.out * dealtBy(o.level, s.level))));
+    spreadDot(s, e, 'sting', true, o => Math.max(1, Math.round(m.shotUnit * d.damage * m.rank('sting') * m.out * dealtBy(mightOf(o), s.level))));
     empower(s, ownMove(s.cls, 'sting'), e, e.pos, ev);
     return;
   }
@@ -2402,6 +2398,7 @@ export function objectives(s: State, mobs = true): Vec[] {
   if (here === 'town' && s.givers.some(g => g.quest === 'trainer' && g.status === 'done')) { const t = trainerOf(s); if (t) out.push(doorOf(t)); }
   // (In the city, all there is to do is fly out: the flight master.)
   if (!out.length && (s.bounty ? here === 'town' : !atQuests(s))) return [onward(z)];
+  if (boardCalls(s)) { const b = boardAt(s); if (b) out.push(b); }
   for (const g of s.givers) if (g.status === 'taken' && g.where === here) out.push(...takenGoals(s, z, g, mobs));
   // A quest done: back to its giver. Nothing taken (or nothing left to find): the givers with quests on offer.
   s.givers.forEach((g, k) => { if (g.status === 'done' && g.quest !== 'trainer' && giverHere(s, k)) out.push(giverAt(s, k)); });
@@ -2441,6 +2438,21 @@ export const tracked = (s: State): number | null => {
   return t && g && g.quest === t.quest && (g.status === 'taken' || g.status === 'done') ? t.k : null;
 };
 
+/** The active quest, kept to one that makes sense: in a zone, one of the quests you're on there (the nearest, till you
+ *  pick another); in the city, an errand first; else the top of the log. Once a zone's three are done none is: the arrow
+ *  leads to its board (questWay). */
+function activeQuest(s: State) {
+  const t = tracked(s), here = hereKind(s), on = s.givers.map((g, k) => ({ g, k })), pick = (x?: { g: Giver; k: number }) => { s.track = x ? { k: x.k, quest: x.g.quest } : null; };
+  const taken = on.filter(x => x.g.status === 'taken').sort((a, b) => levelOf(a.g.where) - levelOf(b.g.where)), mine = taken.filter(x => x.g.where === here), errand = here === 'town' ? on.find(x => isErrand(x.g.quest)) : undefined;
+  if (mine.length) {
+    if (mine.some(x => x.k === t)) return;
+    const z = zone(s.worldSeed), off = (g: Giver) => Math.min(...takenGoals(s, z, g, false).map(v => len(sub(v, s.player.pos))), Infinity);
+    pick(mine.map(x => ({ ...x, off: off(x.g) })).sort((a, b) => a.off - b.off)[0]);
+  }
+  else if (errand) { if (t === null || !isErrand(s.givers[t].quest)) pick(errand); }
+  else if (t === null || s.givers[t].status === 'done' && !isErrand(s.givers[t].quest) && taken.length) pick(taken[0] ?? on.find(x => x.g.status === 'done' && !isErrand(x.g.quest)));
+}
+
 /** Where the active quest leads (Steve 2026-12-19: a golden arrow head to the nearest mob or objective): its mobs,
  *  boss or things in its own zone; done, back to whoever takes it in; in another zone, the way there (the flight
  *  master). */
@@ -2450,7 +2462,7 @@ export function questGoals(s: State, k: number): Vec[] {
   const z = zone(s.worldSeed), here = hereKind(s);
   if (g.quest === 'trainer' || g.quest === 'talents') { const t = here === 'town' ? trainerOf(s) : null; return [t ? doorOf(t) : onward(z)]; }
   if (g.quest === 'market') { const m = here === 'town' ? townOf(s).pieces.find(q => q.kind.startsWith('t_market_')) : null; return [m ? doorOf(m) : onward(z)]; }
-  if (s.bounty && g.status === 'done') { if (!bountiesReady(s)) return []; const b = boardAt(s); return [b ?? onward(z)]; } // (Last Stand: handed in at the board, all three at once)
+  if (s.bounty && g.status === 'done' && g.where === here) { const b = bountiesReady(s) && boardAt(s); return b ? [b] : []; } // (handed in at the zone's board, all three at once)
   if (g.where !== here) return [onward(z)];
   if (g.status === 'done') return [giverAt(s, k)];
   const q = questDef(s, g.quest), boss = q.kind === 'boss' && s.boss !== null ? s.enemies.find(e => e.id === s.boss && alive(e)) : undefined;
@@ -2471,13 +2483,16 @@ function wayTo(s: State, targets: Vec[]): { at: Vec; target: Vec } | null {
 export const objective = (s: State) => wayTo(s, objectives(s));
 /** The way to your class trainer's door, in the city. */
 export const wayToTrainer = (s: State) => { const t = hereKind(s) === 'town' ? trainerOf(s) : null; return t && wayTo(s, [doorOf(t)]); };
-/** The way to the quest board (a new character's first errand, while its hint is up). */
+/** The way to the quest board where you are. */
 export const wayToBoard = (s: State) => { const b = boardAt(s); return b && wayTo(s, [{ x: b.x, z: b.z + 1.2 }]); };
 /** The way to the active quest's nearest objective (none while fallen: the way back to your body is the guide's). */
 export function questWay(s: State): { at: Vec; target: Vec } | null {
   const k = tracked(s);
   if (s.rift?.on) return s.phase === 'fight' ? wayTo(s, riftGoals(s)) : null;
-  return k === null || s.phase !== 'fight' ? null : wayTo(s, questGoals(s, k));
+  if (s.phase !== 'fight') return null;
+  if (boardCalls(s) && (k === null || !isErrand(s.givers[k].quest))) return wayToBoard(s);
+  if (s.bounty && k === null && hereKind(s) === 'town') return wayTo(s, [onward(zone(s.worldSeed))]); // (nothing on: off to a zone of your choosing)
+  return k === null ? null : wayTo(s, questGoals(s, k));
 }
 
 /** The nearest enemy that can be hit. */
@@ -2582,7 +2597,7 @@ function abilityHit(s: State, p: Player, e: Enemy, id: 'rend' | 'sunder' | 'over
   if (id === 'sunder') { e.sunderT = ABILITIES.sunder.time; aggroCamp(s, e.camp); ev.push({ type: 'sunder', id: e.id, pos: { ...e.pos } }); return; }
   // Rend: a bleed, ticking every few seconds (a fresh one replaces it).
   const d = ABILITIES.rend;
-  spreadDot(s, e, 'rend', false, o => Math.max(1, Math.round(m.unit * d.damage * m.rank('rend') * m.out * dealtBy(o.level, s.level)))); // (the first tick at once)
+  spreadDot(s, e, 'rend', false, o => Math.max(1, Math.round(m.unit * d.damage * m.rank('rend') * m.out * dealtBy(mightOf(o), s.level)))); // (the first tick at once)
   empower(s, ownMove(s.cls, 'rend'), e, e.pos, ev);
   aggroCamp(s, e.camp);
 }
@@ -2660,7 +2675,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   // Dark Conviction: a chance to hit twice as hard. Bloodthirst: heal a little on every hit.
   let r: number; [r, s.seed] = rand(s.seed);
   const crit = kind === 'bleed' && !extra.ground ? !extra.wound && r < m.dotCrit : kind !== 'thorns' && kind !== 'bleed' && !extra.glance && r < (kind === 'pet' ? m.petCrit : 0) + (e.slow > 0 ? m.slowCrit : 0) + (e.state === 'stunned' ? m.stunCrit : 0) + m.crit + (extra.crit ?? 0) + (s.cls === 'mage' && e.slow > 0 ? IDENTITY.chill : 0) - LEVEL_GAP.critPer * Math.max(0, e.level - s.level); // (a crit 1% a level less likely on one above you)
-  if (kind !== 'bleed' || extra.ground) damage = Math.round(damage * m.out * dealtBy(e.level, s.level) * (crit ? m.critMult : 1));
+  if (kind !== 'bleed' || extra.ground) damage = Math.round(damage * m.out * dealtBy(mightOf(e), s.level) * (crit ? m.critMult : 1));
   else if (crit) damage = Math.round(damage * m.critMult);
   // Rapid Fire: an Archer's crit readies another quick shot.
   if (crit && !extra.early && kind !== 'pet' && m.archer && m.knows('rapidfire') && s.player.rapidT <= 0) { s.player.rapidT = 1; ev.push({ type: 'overpowerReady' }); } // (harder on lower-level mobs, softer on higher; a bleed was worked out when applied)
@@ -2718,7 +2733,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     }
     reputeKill(s, e, ev);
     s.killsBy[e.type] = (s.killsBy[e.type] ?? 0) + 1;
-    const xp = e.owner ? 0 : Math.round(XP[e.type] * (e.lead ? LEADER.xp : 1) * killPay(s.level) * (isBoss(e.type) ? ARPG.boss / ARPG.kill : 1) * mobScale(e.level).xp * xpFor(e.level, s.level) * outgrownCut(s) * (s.rift?.on && !isBoss(e.type) ? RIFT.xp : 1)); // (a zone outgrown: a fifth; a dungeon's mobs: RIFT.xp)
+    const xp = e.owner ? 0 : Math.round(XP[e.type] * (e.lead ? LEADER.xp : 1) * killPay(s.level) * (isBoss(e.type) ? ARPG.boss / ARPG.kill : 1) * mobScale(mightOf(e)).xp * (oneLevel(s) ? xpFor(e.level, s.level, false, true) : xpFor(e.level, s.level)) * outgrownCut(s) * (s.rift?.on && !isBoss(e.type) ? RIFT.xp : 1)); // (a zone outgrown: a fifth; a dungeon's mobs: RIFT.xp)
     if (xp > 0) gainXp(s, Math.max(1, xp), e.pos, ev); // (grey mobs give none)
     // The quest: a collect quest's mobs each have a chance of giving one of its items; a slay quest counts its kills; a
     // boss quest ends with him. With them all (or him dead), it's done.
@@ -3148,9 +3163,9 @@ const clearRun = (s: State, a: Vec, b: Vec) => { const z = zone(s.worldSeed), n 
 
 /** One of a guardian's kind runs in to help him, from behind him, already after you. */
 function callIn(s: State, e: Enemy, type: EnemyType, way: number, ev: GameEvent[]) {
-  const z = zone(s.worldSeed), d = ENEMIES[type], level = Math.max(1, e.level - 2), hp = Math.round(d.hp * mobScale(level).hp * tough(level, type) * between(TOUGH.aid, hardIn(s)) * HELPER * riftHp(s) * (bossFight(s, e) ? easeOf(s) : 1)), id = s.nextId++;
+  const z = zone(s.worldSeed), d = ENEMIES[type], as = Math.max(1, mightOf(e) - 2), hp = Math.round(d.hp * mobScale(as).hp * tough(as, type) * between(TOUGH.aid, hardIn(s)) * HELPER * riftHp(s) * (bossFight(s, e) ? easeOf(s) : 1)), id = s.nextId++;
   const at = [6, 4.5, 3, 1.5].map(r => ({ x: e.pos.x + Math.sin(way) * r, z: e.pos.z + Math.cos(way) * r })).find(p => fits(z, p, d.radius)) ?? { ...e.pos };
-  s.enemies.push({ id, type, level, camp: e.rival ? e.camp : 0, ...(e.rival ? { owner: e.id } : {}), home: { ...e.home }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: way + Math.PI, hp, maxHp: hp,
+  s.enemies.push({ id, type, ...ranked(s, as), camp: e.rival ? e.camp : 0, ...(e.rival ? { owner: e.id } : {}), home: { ...e.home }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: way + Math.PI, hp, maxHp: hp,
     state: 'chase', t: 0, cd: 1, token: false, orbit: id % 2 ? 1 : -1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
   ev.push({ type: 'spawn', id });
 }
@@ -3186,7 +3201,7 @@ const HOME_BY = 3; // (m from its spot that's near enough, when it can't get nea
 const HELPER = 0.6; // (a called-in helper's health beside its kind's: they fall fast to skills that hit a crowd)
 const RUSH = 14; // (m/s of a guardian's charge)
 /** What a mob's blow is worth against you, before your armour. */
-const blowOf = (s: State, e: Enemy) => ENEMIES[e.type].damage * mobScale(e.level).damage * might(s, e) * takenFrom(e.level, s.level) * riftHit(s) * (isBoss(e.type) ? raidEase(s, e.camp <= 0) : bossFight(s, e) ? easeOf(s) : 1) * (bossFight(s, e) ? BOSS_CLASS[s.cls ?? 'knight']?.taken ?? 1 : 1);
+const blowOf = (s: State, e: Enemy) => ENEMIES[e.type].damage * mobScale(mightOf(e)).damage * might(s, e) * takenFrom(mightOf(e), s.level) * riftHit(s) * (isBoss(e.type) ? raidEase(s, e.camp <= 0) : bossFight(s, e) ? easeOf(s) : 1) * (bossFight(s, e) ? BOSS_CLASS[s.cls ?? 'knight']?.taken ?? 1 : 1);
 /** A guardian's move on you, for `share` of his blow: dodged or blocked as a shot would be, never parried. */
 function moveHits(s: State, e: Enemy, share: number, ev: GameEvent[]) {
   const p = s.player, m = mods(s);
@@ -3478,14 +3493,14 @@ function spawnOne(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent
   // (Not in the rock, the woods or a tent: round the ring to the first clear spot.)
   if (i) { const z = zone(s.worldSeed); for (let j = 1; j < 9 && !standable(z, home); j++) { home.x = def.x + Math.sin(a + j * 0.7) * ring; home.z = def.z + Math.cos(a + j * 0.7) * ring; } if (!standable(z, home)) collide(s.worldSeed, home, ENEMIES[type].radius); }
   if (!isBoss(type)) collide(s.worldSeed, home, Math.min(0.5, ENEMIES[type].radius)); // (nor inside the mountains round the zone's edge, where no one can follow)
-  const d = ENEMIES[type], level = isBoss(type) ? bossLevel(questLevelOf(s)) : campLevel(baseOf(s), s.bounty ? 0 : def.tier, !!d.poise), full = Math.round(d.hp * mobScale(level).hp * (isBoss(type) ? bossHp(level) * raidEase(s, false) * bossPace(s) : toughHere(s, type, level, packSize(def.enemies[k], s.level))) * riftHp(s)), hp = c.swarm ? Math.ceil(full * OPENING.hp) : full;
-  const e: Enemy = { id: s.nextId++, type, level, camp: c.id, slot: k, home: { ...home }, pos: { ...home }, knock: { x: 0, z: 0 }, facing: isBoss(type) ? watchFacing(zone(s.worldSeed), home) : r * 6.28,
+  const d = ENEMIES[type], as = isBoss(type) ? bossLevel(questLevelOf(s)) : campLevel(baseOf(s), s.bounty ? 0 : def.tier, !!d.poise), full = Math.round(d.hp * mobScale(as).hp * (isBoss(type) ? bossHp(as) * raidEase(s, false) * bossPace(s) : toughHere(s, type, as, packSize(def.enemies[k], s.level))) * riftHp(s)), hp = c.swarm ? Math.ceil(full * OPENING.hp) : full;
+  const e: Enemy = { id: s.nextId++, type, ...ranked(s, as), camp: c.id, slot: k, home: { ...home }, pos: { ...home }, knock: { x: 0, z: 0 }, facing: isBoss(type) ? watchFacing(zone(s.worldSeed), home) : r * 6.28,
     hp, maxHp: hp, state: rising ? 'spawn' : lying && RISEN.includes(type) ? 'lying' : 'idle', t: rising ? CAMP.rise : 0, cd: 0.5 + r * 0.5, token: false, orbit: r < 0.5 ? -1 : 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, ...(c.swarm ? { weak: true as const } : {}) };
   s.enemies.push(e);
   // Now and then one of them is a rare elite (RARE), decided already (updateRare) so the maps show it.
   if (c.rare?.slot === k && !i) {
-    e.rare = c.rare.name; e.level += RARE.levels;
-    e.hp = e.maxHp = Math.round(d.hp * mobScale(e.level).hp * RARE.hp * toughHere(s, type, e.level) * riftHp(s));
+    e.rare = c.rare.name; if (oneLevel(s)) e.lift = (e.lift ?? 0) + RARE.levels; else e.level += RARE.levels;
+    e.hp = e.maxHp = Math.round(d.hp * mobScale(mightOf(e)).hp * RARE.hp * toughHere(s, type, mightOf(e)) * riftHp(s));
     ev.push({ type: 'rare', id: e.id, name: e.rare });
   }
   if (rising) ev.push({ type: 'spawn', id: e.id });

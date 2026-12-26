@@ -199,6 +199,9 @@ CUES = {
     'cast_rock': [S('mountain_dweller_tool_axe_whoosh_impact_003', len=0.5)],
     'land_rock': [S('Rock_Impact_Slide_Various_Garbage_MONO_09'), S('Designed Rocks - RAW08', take=0, hit=0.02, len=1.0)],
     'cast_bow': [[S('Bow.wav'), S('PARTICLES_WHOOSH_Arrow 01', gain=-8, delay=0.03, len=0.6)]],
+    # A Hunter's gun: an old piece, so a crack of powder and a short round boom, not a modern rifle's snap; its ball strikes with a thud.
+    'cast_gun': [[S('tank_artillery_cannon_shot_012', hit=0.004, len=1.0, rate=r, hp=260, fade=0.55), S('explosion_mortar_002_01', hit=0.003, len=0.35, rate=r * 1.1, hp=900, fade=0.25)] for r in (1.5, 1.65)],
+    'land_gun': [S('cannonball impact 005', hit=0.005, len=0.5, rate=1.5, hp=200, fade=0.3)],
     'land_bow': [S('Arrow Hit Rattle', hit=0.01, len=0.7)],
     'cast_throw': [S('HighSwings15', rate=1.15), S('whoosh_weapon_knife_swing_04')],
     # Loot and the town.

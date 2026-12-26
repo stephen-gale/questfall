@@ -5,7 +5,7 @@
 // forgets it all.
 
 /** Every step taught, in the order a new character meets them ('mash' and 'fury' say theirs once, when they come up). */
-export const HINTS = ['move', 'body', 'big', 'train', 'handIn', 'board', 'fly', 'home', 'gear', 'arrow', 'mash', 'fury'] as const;
+export const HINTS = ['move', 'body', 'big', 'fly', 'board', 'handIn', 'home', 'train', 'gear', 'arrow', 'mash', 'fury'] as const;
 export type HintId = typeof HINTS[number];
 
 /** How things stand: what decides which hint is due. */
@@ -15,8 +15,8 @@ export interface Now {
   stick: boolean;
   /** Something's fighting you; and whether the big button would land if pressed. */
   fighting: boolean; bigReady: boolean;
-  /** Quests on the board to take, taken and still to do, and all done, to hand in. */
-  offers: boolean; quests: boolean; handIn: boolean;
+  /** Quests on the board where you are to take, and all of them done, to hand in. */
+  offers: boolean; handIn: boolean;
   /** The quest arrow's showing, out where the quest is. */
   arrow: boolean;
   /** A new character's first skill is waiting at the trainer, and paid for. */
@@ -32,8 +32,8 @@ export function hintDue(n: Now, done: ReadonlySet<HintId>): HintId | null {
     : n.fighting ? (n.bigReady ? 'big' : null)
       : !done.has('move') ? (n.stick ? null : 'move')
         : gear ? 'gear'
-        : n.town ? (n.skill ? 'train' : n.handIn ? 'handIn' : n.quests ? 'fly' : n.offers ? 'board' : null)
-          : n.handIn || n.skill ? 'home' : n.arrow ? 'arrow' : null;
+        : n.town ? (n.skill ? 'train' : 'fly')
+          : n.handIn && !done.has('handIn') ? 'handIn' : n.offers && !done.has('board') ? 'board' : n.skill ? 'home' : n.arrow ? 'arrow' : null;
   return next && !done.has(next) ? next : null;
 }
 

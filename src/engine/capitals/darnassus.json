@@ -88,6 +88,5 @@
   ],
   "flight": {"at": [14.6, 28.4], "face": -0.3, "land": [11.6, 26], "roost": {"at": [17.8, 28.4], "face": -0.4}, "beast": "hippogryph", "flyer": "folk_flyer_nightelf"},
   "start": [0, 31],
-  "board": [7.4, 21],
   "gate": [0, 34]
 }

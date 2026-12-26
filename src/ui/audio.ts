@@ -97,7 +97,7 @@ function loadSamples(c: AudioContext) {
  *  than a sword hit). Each cue's loudest 0.4 s in sfx.ogg was measured and brought down to its kind's level: casts to
  *  -21 dB, landings to -20 (the big fire ones -18), the bigger warrior moves to about -19.5 (Thunder Clap -17), all
  *  as loud as a sword hit's -22 or near it. Re-measure after rebuilding the sprite. */
-const TRIM: Record<string, number> = { cast_arcaneBolt: 0.62, cast_frostbolt: 0.37, cast_hammer: 0.41, cast_hex: 0.73, cast_holy: 0.44, cast_iceLance: 0.41, cast_lightning: 0.35, cast_missiles: 0.49, cast_moonfire: 0.44, cast_rock: 0.62, cast_shadow: 0.42, cast_waterbolt: 0.36, land_arcaneBolt: 0.80, land_arcaneShot: 0.80, land_fireBlast: 0.35, land_fireball: 0.35, land_hammer: 0.45, land_ignite: 0.64, land_missiles: 0.55, land_pyroblast: 0.52, land_shadow: 0.74, land_waterbolt: 0.46, p_block: 0.88, p_charge: 0.50, p_hammerJustice: 0.47, p_parry: 0.84, p_swingHeavy: 0.46, p_thunderclap: 0.61, p_whirlwind: 0.83 };
+const TRIM: Record<string, number> = { cast_gun: 0.6, land_gun: 0.5, cast_arcaneBolt: 0.62, cast_frostbolt: 0.37, cast_hammer: 0.41, cast_hex: 0.73, cast_holy: 0.44, cast_iceLance: 0.41, cast_lightning: 0.35, cast_missiles: 0.49, cast_moonfire: 0.44, cast_rock: 0.62, cast_shadow: 0.42, cast_waterbolt: 0.36, land_arcaneBolt: 0.80, land_arcaneShot: 0.80, land_fireBlast: 0.35, land_fireball: 0.35, land_hammer: 0.45, land_ignite: 0.64, land_missiles: 0.55, land_pyroblast: 0.52, land_shadow: 0.74, land_waterbolt: 0.46, p_block: 0.88, p_charge: 0.50, p_hammerJustice: 0.47, p_parry: 0.84, p_swingHeavy: 0.46, p_thunderclap: 0.61, p_whirlwind: 0.83 };
 
 /** Play one of a sound's recordings: `vol`, slightly varied pitch, `wet` of it to the reverb, `lp` (Hz) to soften it. */
 function play(key: string, vol: number, { rate = 1, vary = 0.06, wet = 0.15, delay = 0, lp = 0 } = {}) {
@@ -198,6 +198,10 @@ const LAND: Partial<Record<Missile, string>> = { chain: 's_chain', drain: 'land_
 export const castOf = (m: Missile) => CAST[m] ?? `cast_${m}`, landOf = (m: Missile) => LAND[m] ?? `land_${m}`;
 /** When each cue last played: the same one again at once (a volley's arrows, a shield raised by the skill that says so
  *  too) is one sound, not a louder one. */
+/** A Hunter with a gun: each of the bow's sounds, and the gun's in its place. */
+const GUNFIRE: Record<string, string> = { cast_bow: 'cast_gun', cast_arcaneShot: 'cast_gun', cast_killShot: 'cast_gun', land_bow: 'land_gun' };
+let gun = false;
+const heard = (key: string) => (gun && has(GUNFIRE[key]) ? GUNFIRE[key] : key);
 const cueAt: Record<string, number> = {}, CUE_GAP = 0.07;
 const fresh = (key: string, gap = CUE_GAP) => { const t = ctx?.currentTime ?? 0; if (t - (cueAt[key] ?? -9) < gap) return false; cueAt[key] = t; return true; };
 
@@ -205,8 +209,10 @@ let voiceAt = 0; // (when the last mob voice started: at most one every VOICE_GA
 const VOICE_GAP = 0.45;
 
 export const sfx = {
+  /** Whether the player shoots with a gun. */
+  armed(withGun: boolean) { gun = withGun; },
   /** One of the sprite's cues by name (skillSounds.ts; the ones levelled as they're built). */
-  cue(key: string, vol = 0.7, { rate = 1, delay = 0, wet = 0.15 } = {}) { if (has(key) && fresh(key)) play(key, vol, { rate, delay, wet, vary: 0.05 }); },
+  cue(key: string, vol = 0.7, { rate = 1, delay = 0, wet = 0.15 } = {}) { key = heard(key); if (has(key) && fresh(key)) play(key, vol, { rate, delay, wet, vary: 0.05 }); },
   /** A mob's voice: `a` its camp spotting you, `x` winding up a blow, `d` dying. The ones it lacks fall back on
    *  another (a death on its call pitched down); families with none of a kind stay quiet for it. */
   voice(type: string, kind: 'a' | 'x' | 'd') {
@@ -367,11 +373,12 @@ export const sfx = {
     burst('bandpass', 400, 3000, 0.7, 0.3, 1.2); [784, 1047, 1319, 1568].forEach((f, k) => tone('sine', f, f, 0.7, 0.06, 0.05 + k * 0.05)); },
   /** A projectile let go: its own recording, else the old twang or whoosh. */
   cast(m: Missile) {
-    if (has(castOf(m))) { if (fresh(castOf(m), m === 'drain' ? 0.9 : CUE_GAP)) play(castOf(m), 0.6, { vary: 0.05, wet: 0.12 }); return; }
+    const key = heard(castOf(m));
+    if (has(key)) { if (fresh(key, m === 'drain' ? 0.9 : CUE_GAP)) play(key, 0.6, { vary: 0.05, wet: 0.12 }); return; }
     if (m === 'bow' || m === 'arcaneShot' || m === 'killShot' || m === 'throw' || m === 'hammer') this.twang(); else this.fireball();
   },
   /** A projectile landing (only recorded: the sparks carry it until then). */
-  land(m: Missile) { if (has(landOf(m)) && fresh(landOf(m))) play(landOf(m), 0.7, { vary: 0.05, wet: 0.15 }); },
+  land(m: Missile) { const key = heard(landOf(m)); if (has(key) && fresh(key)) play(key, 0.7, { vary: 0.05, wet: 0.15 }); },
   /** A holy chime (a quest's blessing). */
   holy() {
     if (has('u_shrine')) { play('u_shrine', 0.7, { vary: 0, wet: 0.3 }); return; }

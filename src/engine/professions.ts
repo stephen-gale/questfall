@@ -5,7 +5,7 @@
 // herbs and fishing pools along the way; all of a player's characters share them and they take no bag space. What's made
 // goes on a place (the weapon's, the chest's), not on the piece worn there, so new gear never needs it doing again; it's
 // kept for good, and whatever has been made can be swapped back in for nothing. Making takes materials and coin.
-import { ARMOUR_OF, CLASS_GEAR, EPIC, LOOT, PRIMARY, armourFor, isCaster, ratingFor, rollItem, type ClassId, type GearSlot, type Item, type ItemKind, type WeaponType } from './loot';
+import { ARMOUR_OF, CLASS_GEAR, EPIC, LOOT, PRIMARY, armourFor, isCaster, ratingFor, rollItem, type ClassId, type GearSlot, type Item, type ItemKind, type ShotWith, type WeaponType } from './loot';
 import { FAR, type FarZone } from './maps/continents';
 import { JUNK_KINDS, MAX_LEVEL, MONEY, PROFESSIONS, type AbilityId, type EnemyType } from './tuning';
 import type { Effects } from './talents';
@@ -245,11 +245,11 @@ export function makerOf(cls: ClassId, kind: ItemKind): { prof: Profession; uses:
 }
 export const forgeCost = (cls: ClassId, kind: ItemKind, level: number): Cost => costs(...makerOf(cls, kind).uses, tierAt(level), PROFESSIONS.cost.forge);
 /** A blue of your level for a slot you choose (below 60, where the dungeons' sets begin); null if none comes of it. */
-export function forge(cls: ClassId, kind: ItemKind, level: number, seed: number, id: number): Item | null {
+export function forge(cls: ClassId, kind: ItemKind, level: number, seed: number, id: number, shot?: ShotWith): Item | null {
   if (level >= MAX_LEVEL || !CLASS_GEAR[cls].kinds.includes(kind)) return null;
   let s = seed, it: Item, any: Item | null = null;
   for (let n = 0; n < 900; n++) {
-    [it, s] = rollItem(s, Math.max(1, level - 2), id, 'blue', level, cls);
+    [it, s] = rollItem(s, Math.max(1, level - 2), id, 'blue', level, cls, undefined, false, undefined, shot);
     if (it.kind !== kind) continue;
     any ??= it;
     if (Object.keys(it.stats).every(k => k === PRIMARY[cls] || k === 'sta') && it.stats[PRIMARY[cls]]) return it; // (made for you: nothing on it you've no use for)

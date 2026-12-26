@@ -97,6 +97,5 @@
   ],
   "flight": {"at": [9.6, 31.4], "face": -0.3, "land": [6.4, 33], "roost": {"at": [13, 31.6], "face": -0.4}, "beast": "gryphon", "flyer": "folk_flyer_highelf"},
   "start": [0, 33],
-  "board": [-7.4, 25],
   "gate": [0, 42]
 }

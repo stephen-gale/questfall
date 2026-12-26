@@ -92,6 +92,5 @@
   ],
   "flight": {"at": [8.4, 34], "face": -0.3, "land": [5, 35.2], "roost": {"at": [11.6, 34.4], "face": -0.4}, "beast": "hippogryph", "flyer": "folk_flywoman_draenei"},
   "start": [0, 37.4],
-  "board": [-7.4, 32],
   "gate": [0, 41]
 }

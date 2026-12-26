@@ -43,7 +43,7 @@ export const QUEST = { easy: 0.5, ramp: { slay: [[1, 4], [4, 5], [6, 6], [10, 8]
  *  (`questTier` in sim.ts; a boss the top, an outlaw `wanted`); a giver's quest is of the hardest tier whose mobs are no
  *  higher than you (`campLevel`), never above it or below it while any such are left, each tier below `below` × as
  *  likely again. */
-export const RAMP = { tiers: 4, wanted: 2, below: 0.3, boss: 5, assault: 9 }; // (boss: at the top level, where any quest of a zone may come up, a boss's this many times as likely as another, so about one bounty in eight is still a boss; assault: one on the other side's town or post, in the zones that have any, this many times as likely)
+export const RAMP = { tiers: 4, wanted: 2, below: 0.3, boss: 5, assault: 3 }; // (boss: on a settlement's board, where any quest of a zone may come up, a boss's this many times as likely as another, never in two sets running; assault: one on the other side's town or post, in the zones that have any, this many times as likely)
 export const CHAIN = { steps: 6, crumb: 0.35, rewards: 3, deliver: 0.3, fight: 0.85, local: 5, localR: 45 };
 // (fight: the chance a quest (not an errand) is to slay mobs or loot their bodies when objects in the world are also on
 // offer, so with the errands about 3 in 4 are (Steve, 2026-12-17); deliver: the chance a giver's second step is an errand to someone out at a landmark, whose quests are the third;
@@ -128,13 +128,16 @@ export const LEVELLING = { from: 10, quests: 2.8, kill: 0.5, ease: [5, 20] as co
  *  character or run saved before has its XP multiplied up on loading (profile.ts, runSave.ts). */
 export const XP_SCALE = 10;
 
-/** The level each zone's own mobs start at in WoW (Steve, 2026-12-17: "zones at WoW's own levels"). Here every zone is
- *  open from the start and its mobs are your level (BOUNTY.scale): this only says the order they're listed in. */
+/** Each zone's level, which is every mob's in it, whatever yours (Steve 2026-12-25: "not having zones level with you but have
+ *  them at a fixed level. The player chooses where they want to level"): WoW's own, moved so each side always has two or
+ *  more that are white (`con`). The starting zones, level 1, rise with you as far as `STARTER`. A dungeon's is the level it
+ *  opens at (rifts.ts). */
+export const STARTER = 9;
 export const ZONE_LEVEL: Record<ZoneId, number> = {
   plains: 1, dunmorogh: 1, teldrassil: 1, tirisfal: 1, durotar: 1, mulgore: 1,
-  westfall: 10, lochmodan: 10, darkshore: 10, silverpine: 10, barrens: 10, redridge: 15, canyons: 15, haunted: 18, moonwood: 18, wetlands: 20, hillsbrad: 20, thousandneedles: 25,
-  alterac: 30, arathi: 30, desolace: 30, jungle: 30, badlands: 35, swamp: 35, dustwallow: 35, hinterlands: 40, forest: 40, desert: 40, searinggorge: 43, blastedlands: 45,
-  cove: 45, felwood: 48, crater: 48, peaks: 50, plague: 51, epl: 53, snow: 53, deadwind: 55, silithus: 55, moonglade: 55,
+  westfall: 13, darkshore: 13, lochmodan: 14, silverpine: 14, barrens: 14, canyons: 18, redridge: 18, moonwood: 19, haunted: 22, hillsbrad: 23, thousandneedles: 24, wetlands: 27, alterac: 28, arathi: 29,
+  desolace: 32, dustwallow: 34, jungle: 36, swamp: 37, badlands: 39, hinterlands: 41, forest: 42, desert: 44, searinggorge: 45, blastedlands: 47, cove: 48, crater: 49,
+  felwood: 50, peaks: 53, plague: 53, snow: 54, deadwind: 57, epl: 58, silithus: 58, moonglade: 58,
   ragefire: 13, wailingcaverns: 17, cave: 17, shadowfang: 22, blackfathom: 24, stockade: 24, gnomeregan: 29, razorfenkraul: 29, scarletgraveyard: 28, scarletlibrary: 33, scarletarmoury: 35, scarletcathedral: 36,
   razorfendowns: 37, uldaman: 41, zulfarak: 44, maraudon: 46, sunkentemple: 50, blackrockdepths: 52, lowerblackrock: 55, upperblackrock: 57, diremauleast: 55, diremaulwest: 57, diremaulnorth: 57,
   crypt: 58, stratholmeliving: 58, stratholmedead: 58,
@@ -210,7 +213,7 @@ export const PARRY = { stagger: 0.5 };
 // global cooldown (GCD); Heroic Strike and Cleave replace your next main-hand swing instead. Every style and weapon
 // deals the same auto-attack damage over time (a test checks); they differ in how it comes.
 export type Style = 'shield' | 'two' | 'dual';
-export type Weapon = 'sword' | 'axe' | 'mace' | 'spear' | 'dagger' | 'fist' | 'bow' | 'crossbow' | 'staff' | 'wand';
+export type Weapon = 'sword' | 'axe' | 'mace' | 'spear' | 'dagger' | 'fist' | 'bow' | 'crossbow' | 'gun' | 'staff' | 'wand';
 /** Auto attack by style: seconds between swings and damage per swing (level 1, a level-1 weapon). Dual wield swings
  *  both blades, the off hand for half (its timer half a swing behind). */
 export const AUTO: Record<Style, { speed: number; damage: number; off?: number }> = {
@@ -234,10 +237,11 @@ export const WEAPON_TYPES: Record<Weapon, { speed: number; crit: number; splash:
   spear: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 1.2 },
   dagger: { speed: 0.75, crit: 0.03, splash: 0, stagger: 0, reach: 0 }, // (quick, light stabs)
   fist: { speed: 0.9, crit: 0, splash: 0, stagger: 0, reach: 0, again: 0.05 },
-  // Ranged (the Archer's Auto Shot; `speed` as for swings: a crossbow's slower shots hit harder by as much)
+  // Ranged (the Archer's Auto Shot; `speed` as for swings: slower shots hit harder by as much, and no more than that, as a Hunter's race settles which they shoot)
   bow: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 0 },
-  crossbow: { speed: 1.35, crit: 0.03, splash: 0, stagger: 0, reach: 0 },
-  // The Mage's Shoot, the same way: a wand as a bow, a staff (slower, harder bolts) as a crossbow (and the Druid's, swung in both hands)
+  gun: { speed: 1.15, crit: 0, splash: 0, stagger: 0, reach: 0 },
+  crossbow: { speed: 1.35, crit: 0, splash: 0, stagger: 0, reach: 0 },
+  // The Mage's Shoot, the same way: a wand as a bow, a staff slower and harder (and the Druid's, swung in both hands)
   wand: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 0 },
   staff: { speed: 1.35, crit: 0.03, splash: 0, stagger: 0, reach: 0 },
 };
@@ -1587,7 +1591,7 @@ export const VARIANTS: { kinds: EnemyType[]; lead?: EnemyType[] }[] = [
 /** Bounties (Last Stand, as Diablo 3's): each wild zone's three quests are yours as you arrive, only fighting ones
  *  (`kinds`); each is paid as it's done, wherever you are, and once all three are, the bounty cache: `cache` pieces,
  *  each a blue by `blue` (Steve 2026-12-19: as a WoW boss, about two pieces), and `xp` × a quest's XP. */
-export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[], cache: 1, blue: 0.25, xp: 1, tries: 8, fresh: 30, board: 3, scale: 0, back: 3.2, reach: 4, drop: 3.2, lie: 2.3, more: { slay: 3, collect: 1.5 } as Record<string, number> }; // (fresh: zones tried for a quest on mobs neither on the board nor in the set before; more: a bounty's count times this, by kind, Steve 2026-12-20: Diablo's are kill 30-odd) // (cache: items out of the board per bounty handed in, green or (blue) blue (Steve 2026-12-20); board: bounties held or on the board at once; back: the board north of the street above the flight master; reach: how near to hand in; drop: how far east of it (and a metre in front) the item lands; lie: s it lies there, its light seen, before it can be picked up; scale: the mobs' base over your level, so Normal's are your level, heavies a level up (was 2: level 9 met red 12s, Steve 2026-12-20): mobBase)
+export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[], cache: 1, blue: 0.25, xp: 1, tries: 60, fresh: 40, board: 3, reach: 4, drop: 3.2, lie: 2.3, more: { slay: 3, collect: 1.5 } as Record<string, number> }; // (tries: quests drawn to fill a board; fresh: how many of them for one on mobs neither on the board nor in the set before; more: a bounty's count times this, by kind, Steve 2026-12-20: Diablo's are kill 30-odd) // (cache: items out of the board per bounty handed in, green or (blue) blue (Steve 2026-12-20); board: bounties held or on the board at once; back: the board north of the street above the flight master; reach: how near to hand in; drop: how far east of it (and a metre in front) the item lands; lie: s it lies there, its light seen, before it can be picked up; scale: the mobs' base over your level, so Normal's are your level, heavies a level up (was 2: level 9 met red 12s, Steve 2026-12-20): mobBase)
 
 /** Dungeons and raids (rifts.ts; Steve 2026-12-24), Tier 0.5's and on from `level`: every boss stands in his room from the start, what's
  *  between is yours to clear or run past (HUNT), and with the last boss down it's done.

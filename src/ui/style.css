@@ -933,7 +933,6 @@ body:has(#overlay.on) :is(#pause, #gmute) { visibility: hidden; }
 .attrs small { font: 700 10px var(--title); color: var(--muted); }
 .attrs b { font-size: 20px; color: var(--text); }
 .attrs i { font-style: normal; font-size: 13px; font-weight: 700; color: #3ee03a; min-height: 16px; }
-.mobband { display: block; text-align: center; margin: -4px 0 6px; font-size: 14px; }
 .runlevel small.low { color: #d8584a; font-weight: 700; } /* outlevelled: reduced XP */
 /* Blues (rare): WoW's rare blue, on names, icon frames, item cards and the pick-up text. */
 .blue { color: #3a9cff; }
@@ -1279,6 +1278,8 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 #questcard .zone.cleared { border: 2px solid #3f9a2a; background: linear-gradient(#dff5c8, #b8dc98); box-shadow: 0 0 8px #3f9a2a66; }
 #questcard .zone.cleared .zt > span { color: #2a6a18; font-weight: 700; font-size: 11px; }
 #questcard .zone .zi { border-color: #5a4426; }
+#questcard .zl { display: block; font: 600 12px var(--body); color: #5a3e1c; } #questcard .zl .con { display: inline-block; padding: 1px 8px; border-radius: 8px; background: #2a1c10; font-style: normal; } /* (a zone's level in its colour, on dark so white reads) */
+#questcard .card.board .zl { text-align: center; margin: 2px 0 6px; font-size: 13px; }
 #questcard .zone .zi.city .gi { fill: #2050a0; }
 #questcard .rwinfo .itemcard { background: linear-gradient(#0e0f22f4, #06070ff4); }
 

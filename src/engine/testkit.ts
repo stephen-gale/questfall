@@ -1,5 +1,5 @@
 // What the engine's tests share: an arena to fight in, and ways to play a few seconds, kill, fly and take a quest.
-import { packSize, newGame as freshGame, step, zoneOpen } from './sim';
+import { boardAt, packSize, newGame as freshGame, step, zoneOpen } from './sim';
 import { type QuestId, QUESTS, mods } from './talents';
 import { cellProps, standable, zone, zoneSeed, type ZoneKind } from './world';
 import { placesOf } from './explore';
@@ -9,8 +9,13 @@ import type { Enemy, GameEvent, Input, State } from './types';
 
 /** A level from when the cap was 30, on today's scale for what unlocks at it (2L − 2: Rend 6 → 10). */
 export const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
-/** A new game as it's played: quests from the city's board (State.bounty), every zone open. */
+/** A new game as it's played: quests from each zone's board (State.bounty). */
 export const newGame = (seed: number, worldSeed?: number, build?: Partial<Parameters<typeof freshGame>[2]>) => freshGame(seed, worldSeed, { level: 1, xp: 0, bounty: true, ...build });
+
+/** By a zone's quest board, its three quests up. */
+export const byBoard = (seed: number, k: ZoneKind, build?: Parameters<typeof newGame>[2], townSeed = 7) => { const s = newGame(seed, zoneSeed(townSeed, k), build), at = boardAt(s)!; s.player.pos = { x: at.x, z: at.z + 2 }; return run(s, 30 - s.tick % 30 + 1).s; };
+/** Those you hold there, done. */
+export const finish = (s: State) => { for (const g of s.givers) if (g.status === 'taken') { g.have = g.need ?? 1; g.status = 'done'; } return s; };
 
 export const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
 

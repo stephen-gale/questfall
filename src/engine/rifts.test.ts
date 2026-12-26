@@ -1,7 +1,7 @@
 import { BOSS_EASE } from './bossEase';
 import { armOf } from './bossLoot';
 import { describe, expect, it } from 'vitest';
-import { newGame as fresh, boardAt, bountiesReady, tidyBounties, carryOver, flights, stockBoard, zoneQuests, hereKind, packSize, questWay, stoneAt, step } from './sim';
+import { newGame as fresh, bountiesReady, tidyBounties, carryOver, flights, zoneQuests, hereKind, packSize, questWay, stoneAt, step } from './sim';
 import { questsFor } from './maps/pact';
 import { ORDER, ROAD, riftBlow, riftHealth, bossRoom, riftSpot, riftWorth, roadReached, sparePacks, stepOf, stepTier, stepOpen, stepsOpen } from './rifts';
 import { idle, newGame, run } from './testkit';
@@ -97,7 +97,7 @@ describe('the dungeons and raids', () => {
       const s = newGame(5, zoneSeed(seed, 'town'), { level: 60 }), at = stoneAt(s)!, z = zone(s.worldSeed), t = z.town!, solid = t.pieces.filter(q => q.r > 0 && q.kind !== 't_meeting_stone' && q.kind !== '_wall');
       expect(at.x).toBeCloseTo(t.gates[0].at.x); expect(Math.min(...solid.map(q => flat(q, at) - q.r))).toBeGreaterThan(7);
       for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; expect(standable(z, { x: at.x + Math.sin(a) * 3.8, z: at.z + Math.cos(a) * 3.8 }), `${seed} ${k}`).toBe(true); } // (3.8: where a dungeon's portal home leaves you)
-      expect(boardAt(s)!.x).toBeCloseTo(at.x); expect(route(z, t.flight.land, [{ x: at.x, z: at.z + 3.8 }])).toBeTruthy();
+      expect(route(z, t.flight.land, [{ x: at.x, z: at.z + 3.8 }])).toBeTruthy();
     }
   });
 
@@ -134,8 +134,7 @@ describe('the dungeons and raids', () => {
   }, 60000);
   it('no dungeon or raid has a quest or a flight to it; every other zone has a flight, and quests where his side has a town', () => {
     const s = newGame(5, zoneSeed(7, 'town'), { level: 60 });
-    for (const k of ZONES) { expect(zoneQuests(s, k).length > 0, k).toBe(!isRift(k) && questsFor(k, 'alliance')); expect(flights(s).includes(k), k).toBe(!isRift(k)); expect(hasQuests(k), k).toBe(!isRift(k)); }
-    for (let n = 0; n < 60; n++) { s.givers = []; stockBoard(s); expect(s.givers.length).toBe(3); expect(s.givers.filter(g => isRift(g.where))).toEqual([]); }
+    for (const k of ZONES) { expect(zoneQuests(s, k).length > 0, k).toBe(!isRift(k) && questsFor(k, 'alliance')); expect(flights(s).includes(k), k).toBe(!isRift(k) && questsFor(k, 'alliance')); expect(hasQuests(k), k).toBe(!isRift(k)); }
   });
 
   it('holds its zone\'s rare elites, standing where their camp wakes', () => {
@@ -340,16 +339,15 @@ describe('the dungeons and raids', () => {
     expect(held('taken')).toEqual([]); expect(held('done')).toHaveLength(1); // (one done already is still handed in)
   });
   it('a quest still held in a dungeon goes as the character is loaded, whatever version saved it; the rest of the set hands in without it', () => {
-    const s = fresh(5, zoneSeed(7, 'town'), { level: 25, xp: 0, bounty: true });
+    const s = fresh(5, zoneSeed(7, 'plains'), { level: 9, xp: 0, bounty: true });
     const held = (where: ZoneKind, status: 'taken' | 'done') => ({ quest: 'chiefCorsairs' as const, have: status === 'done' ? 25 : 3, need: 25, status, at: 0, where, step: 1 });
     const tidied = (...givers: State['givers']) => { const t: State = { ...s, givers }; tidyBounties(t); return t; };
     for (const status of ['taken', 'done'] as const) {
-      const t = tidied(held('cave', status), held('forest', 'done'), held('plains', 'done'));
-      expect(t.givers.map(g => g.where)).toEqual(['forest', 'plains']); expect(bountiesReady(t)).toBe(true);
+      const t = tidied(held('cave', status), held('plains', 'done'));
+      expect(t.givers.map(g => g.where)).toEqual(['plains']); expect(bountiesReady(t)).toBe(true);
     }
     const alone = tidied(held('cave', 'taken'));
-    expect(alone.givers).toHaveLength(3); expect(alone.givers.every(g => g.status === 'offer' && !isRift(g.where))).toBe(true); // (three new ones on the board)
-    expect(bountiesReady(tidied(held('cave', 'done')))).toBe(true); // (all that's held, and done: still handed in)
+    expect(alone.givers).toHaveLength(3); expect(alone.givers.every(g => g.status === 'offer' && g.where === 'plains')).toBe(true); // (three new ones on the board)
   });
   it('a pack of every kind earns its faction something', () => { for (const t of Object.keys(ENEMIES) as (keyof typeof ENEMIES)[]) expect(riftWorth(t, packSize(t, 60), false)).toBeGreaterThan(0); });
 });
@@ -363,7 +361,7 @@ describe('XP in a dungeon', () => {
       s = run(s, 1).s;
             const e = boss ? s.enemies.find(e => e.id === s.boss)! : s.enemies.find(e => e.state !== 'dead' && !PASSIVE.includes(e.type))!;
       s.enemies = [e]; e.state = 'chase'; e.t = 0; e.hp = 1; s.player.pos = { x: e.pos.x + 1.6, z: e.pos.z }; if (!on) delete s.rift;
-      return fell(s, 600, s => s.kills > 0).ev.filter(e => e.type === 'xp').reduce((n, e) => n + (e as { amount: number }).amount, 0);
+      return fell(s, 600, s => s.kills > 0).ev.filter(e => e.type === 'xp').map(e => (e as { amount: number }).amount).at(-1)!; // (the kill's: a place found on the way pays too)
     };
     expect(kill(false, true) / kill(false, false)).toBeCloseTo(RIFT.xp, 1);
     expect(kill(true, true)).toBe(kill(true, false));

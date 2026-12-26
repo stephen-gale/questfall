@@ -978,6 +978,8 @@ import weapons_blue # (the rare, blue ones)
 weapons_blue.use(limb=limb, bow=bow, grip=grip, face=face, lay=lay); B.update(weapons_blue.B)
 import weapons_fists # (knuckles, claws and the like, in a frame of their own)
 B.update(weapons_fists.B)
+import weapons_guns # (rifles and hand cannons)
+B.update(weapons_guns.B)
 
 # ── Build ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 os.makedirs(OUT, exist_ok=True)
@@ -995,7 +997,8 @@ for name, fn in B.items():
         cam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam')); s.collection.objects.link(cam); s.camera = cam; cam.data.type = 'ORTHO'
         P = [v.co for v in o.data.vertices]; lo = V([min(p[i] for p in P) for i in range(3)]); hi = V([max(p[i] for p in P) for i in range(3)]); c = (lo + hi) / 2; d = hi - lo
         flat = d.z < d.x * 0.6 # (a bow or a crossbow lies along the ground: seen from above)
-        cam.location = c + (V((0, -1.2, 5)) if flat else V((1.4, -5, 0.8))); cam.rotation_euler = (c - cam.location).to_track_quat('-Z', 'Y').to_euler()
-        wide, tall = d.x, (d.y if flat else d.z); cam.data.ortho_scale = max(wide, tall) * 1.08
+        gun = name in weapons_guns.B # (seen side on, its mouth a little toward you)
+        cam.location = c + (V((-5, -1.4, 1.2)) if gun else V((0, -1.2, 5)) if flat else V((1.4, -5, 0.8))); cam.rotation_euler = (c - cam.location).to_track_quat('-Z', 'Y').to_euler()
+        wide, tall = (d.y, d.z + 0.15) if gun else (d.x, d.y if flat else d.z); cam.data.ortho_scale = max(wide, tall) * 1.08
         s.render.resolution_x, s.render.resolution_y = (420, int(420 * max(0.35, min(1, tall / wide + 0.1)))) if wide > tall else (int(420 * max(0.35, min(1, wide / tall + 0.1))), 420)
         s.render.filepath = os.path.join(OUT, f'gw_{name}.png'); bpy.ops.render.render(write_still=True)

@@ -43,6 +43,7 @@ other) is `docs/sound-libraries.tsv`; this page is the curated part.
 | Blocks, parries (metal on metal) | `blocked`, `parry` | DD Melee 1-2; Double Trouble Medieval Armor and Impacts (2017/3); Pole Position Metal Hit Sweeteners (2024/6) |
 | Charge, Thunderclap, Whirlwind | `charge`, `thunderclap` | Colossal Impacts (2026/2); 344 Audio Air Designed (2026/1); Effective Trailer Booms (2019/2, 2026/2) |
 | Bow and crossbow | `shot` (arrow) | Eiravaein Works Nocked (2019/2, bows); 344 Historical Weapons 2 (2026/1) |
+| Gun | `cast_gun`, `land_gun` (`GUNFIRE`, audio.ts: they take the bow's place for a Hunter with a gun) | A tank cannon's shot, sped up, with a mortar's crack; a cannonball's impact |
 | Mage: Shoot, Fire Blast, Pyroblast, Ignite | `shot`/`shotHit` (spell) | DD Spells Magic 1, Magic Sound FX 1 (2020/3), 2 (2023/2); 344 Elemental Palette (2026/1); Gregor Quendel Designed Fire (2018/3) |
 | Mage: Frostbolt, Ice Lance, Frost Nova | `shot`, `trap` | DD Ice & Frost Magic 1 (2020/3); Alexander Kopeikin Designed Ice (2026/2); BluezoneCorp Ice Cracking (2023/2) |
 | Arcane Missiles, shields, holy, shadow | `shot`, abilities | DD Magic Sound FX 1-2; Kopeikin Emotion and Magic (2026/2); CB Dreamcatcher (2023/2); Sound Spark Magic Spells, Buffs and Attacks (2019/5) |

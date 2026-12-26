@@ -87,6 +87,7 @@ export const GREEN_ARMS: Record<'one' | 'two' | 'ranged', Rack> = {
   ranged: {
     bow: [['ash_shortbow', 'Hornwood Recurve Bow'], ['foresters_bow', 'Farstrider\'s Forest Bow'], ['recruits_bow', 'Thalassian Recruit\'s Bow'], ['broad_recurve', 'Huntsman\'s Recurve Bow'], ['nightwatch_bow', 'Sentinel\'s Night Bow'], ['silver_ranger_bow', 'Silver Ranger\'s Shortbow']],
     crossbow: [['xbow_hunting', 'Light Crossbow'], ['xbow_hunting', 'Light Crossbow'], ['xbow_hunting', 'Light Crossbow'], ['xbow_vigil', 'Silver Crossbow'], ['xbow_loyalist', 'Gilneas Loyalist Boltshot'], ['xbow_rebel', 'Pyrewood Rebel Boltshot']],
+    gun: [['compact_shotgun', 'Compact Shotgun'], ['muzzle_loader', 'Hunter\'s Muzzle Loader'], ['mage_eye', '"Mage-Eye" Blunderbuss'], ['explosive_shotgun', 'Explosive Shotgun'], ['thorium_rifle', 'Thorium Rifle'], ['dalsons_shotgun', 'Farmer Dalson\'s Shotgun']],
     staff: STAVES,
     wand: [['starshard_wand', 'Lesser Magic Wand'], ['briar_wand', 'Shadow Wand'], ['opaque_wand', 'Opaque Wand'], ['dire_wand', 'Dire Wand'], ['greatermystic_wand', 'Greater Mystic Wand'], ['lunar_wand', 'Lunar Wand']],
   },
@@ -114,6 +115,7 @@ export const BLUE_ARMS: Record<'one' | 'two' | 'ranged', Rack> = {
   ranged: {
     bow: rise(['searing_bow', 'Bow of Searing Arrows'], ['venomspit_bow', 'Venomstrike'], ['baelog_bow', 'Baelog\'s Shortbow'], ['houndmaster_bow', 'Houndmaster\'s Bow'], ['bonewing_bow', 'Ancient Bone Bow']),
     crossbow: rise(['xbow_talon', 'Blackcrow'], ['xbow_talon', 'Blackcrow'], ['xbow_talon', 'Blackcrow'], ['stoneshatter', 'Stoneshatter'], ['xbow_carver', 'Bloodseeker']),
+    gun: rise(['peashooter', 'Lil Timmy\'s Peashooter'], ['supergun', 'Hi-Tech Supergun'], ['bushmaster', 'Shadowforge Bushmaster'], ['guttbuster', 'Guttbuster'], ['arcanite_rifle', 'Flawless Arcanite Rifle']),
     staff: FINE_STAVES,
     wand: rise(['gravestone_rod', 'Gravestone Scepter'], ['gravestone_rod', 'Gravestone Scepter'], ['frostsnap_wand', 'Cold Snap'], ['banshee_finger', 'Banshee Finger'], ['wand_allistarj', 'Wand of Allistarj']),
   },
