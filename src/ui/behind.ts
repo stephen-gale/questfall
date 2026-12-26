@@ -3,11 +3,11 @@
 // trunk and crown alike, and turns back once it's clear.
 
 /** `glass`: how much is left of what's turned (0 to 1), `house` of what's built, `crown` of what rises right up to the camera.
- *  `near`: how near that is (m). `ease`: how fast it turns (a second). `head`: what's no taller than this (m) hides nobody.
+ *  (Steve 2026-12-26: more of it left, "a translucent type of appearance"; what overlaps never adds up.) `near`: how near that is (m). `ease`: how fast it turns (a second). `head`: what's no taller than this (m) hides nobody.
  *  `small`: what's built and no bigger than this (m: high, across) he walks behind, whole: a quest board, a well, a cart (Steve
  *  2026-12-26: "go behind small points of interest like the bounty board, not make it invisible"). `reach`: a mob this near (m) is
  *  kept in sight, `fight` one that's fighting him. */
-export const BEHIND = { glass: 0.3, house: 0.38, crown: 0.2, near: 26, ease: 9, head: 2.2, small: [3.8, 4.5], reach: 9, fight: 13 };
+export const BEHIND = { glass: 0.55, house: 0.6, crown: 0.45, near: 26, ease: 9, head: 2.2, small: [3.8, 4.5], reach: 9, fight: 13 };
 
 /** One piece of scenery turning to glass, shared by every part of it: `a` how much of it is left, `to` where that's going; `tall` and
  *  `wide`: the piece's own size (m). */
