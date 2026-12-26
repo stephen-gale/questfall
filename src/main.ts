@@ -27,7 +27,7 @@ import { contactOf, giverOf, inWordsOf, questStory, riserOf, slayLine, wardenOf,
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { GUARDIANS, guardianIn } from './engine/guardians';
-import { PROFESSIONS, REPUTATION, RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, COOLDOWN_SOON, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { PROFESSIONS, REPUTATION, RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { TREE_BACK, talentIcon } from './ui/talentIcons';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions';
 import { companionIcon } from './ui/companion';
@@ -3152,9 +3152,9 @@ async function start() {
       // (The global cooldown: a lighter sweep, the icon left bright, so a move with a cooldown of its own still to run stands out.)
       const gcd = OFF_GCD.includes(base) || !pause ? 0 : p.gcd / pause, own = cd > 0 && cd * full > gcd * pause;
       b.style.setProperty('--cd', String(Math.ceil((own ? cd : gcd) * 180) / 180)); // (in steps of 2°: painted afresh each time it moves)
-      // (And its own cooldown in seconds, as OmniCC's: Steve 2026-12-26. Red for the last few.)
+      // (And its own cooldown in seconds, as OmniCC's: Steve 2026-12-26.)
       const secs = own ? Math.ceil(cd * full) : 0, num = cdEl[id] ??= b.querySelector<HTMLElement>('.cd')!, says = !secs ? '' : secs > 90 ? `${Math.ceil(secs / 60)}m` : String(secs);
-      if ((num.dataset.s ?? '') !== says) { num.dataset.s = says; num.classList.toggle('soon', secs > 0 && secs <= COOLDOWN_SOON); }
+      if ((num.dataset.s ?? '') !== says) num.dataset.s = says;
       const was = b.classList.contains('cooling') ? 'own' : b.classList.contains('pausing') ? 'gcd' : '', waits = own || gcd > 0;
       if (waits) b.classList.remove('glint', 'full'); else if (was) { b.classList.add('glint'); b.classList.toggle('full', was === 'own'); } // (ready: its rim glints)
       b.classList.toggle('cooling', own); b.classList.toggle('pausing', !own && gcd > 0);

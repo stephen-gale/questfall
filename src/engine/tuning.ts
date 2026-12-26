@@ -511,8 +511,6 @@ export const ABILITY_SCALE: Record<Style, number> = { shield: 1.3, two: 1.65, du
 export const GCD = 0, GCD_ENERGY = 0;
 /** The moves outside it: they neither wait for it nor start it (the interrupts: Pummel, Scatter Shot and their twins), as WoW's. */
 export const OFF_GCD: string[] = ['pummel', 'scatter'];
-/** The number counting down on a button turns red for this many seconds at the end. */
-export const COOLDOWN_SOON = 3;
 /** The channelled spells, WoW's own (Steve 2026-12-25): standing still, one tick `every` s, each `each` times what the move
  *  does (a missile, or a pull of the beam). Walking stops one (not a drag already held as it's pressed, till its first
  *  tick), as does an interrupt, a heal, a shield or an escape; anything else pressed waits for its end. `beam`: held on

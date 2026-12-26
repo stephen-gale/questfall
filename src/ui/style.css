@@ -620,7 +620,6 @@ body.menu #tcycle { display: none; }
 /* Seconds left of a move's own cooldown, as OmniCC's. */
 .cd[data-s]:not([data-s=""])::before { content: attr(data-s); position: absolute; inset: 0; display: grid; place-items: center; font: 700 26px/1 var(--body); color: #ffe27a;
   text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 2px #000, 0 0 6px #000; }
-.cd.soon[data-s]:not([data-s=""])::before { font-size: 30px; color: #ff6a4d; }
 .strike > .cd[data-s]:not([data-s=""])::before, #buttons .ab.big > .cd[data-s]:not([data-s=""])::before { font-size: 42px; }
 @keyframes glint { from { opacity: 1; } to { opacity: 0; } }
 .ab.cooling svg, .strike.cooling svg { opacity: .45; }

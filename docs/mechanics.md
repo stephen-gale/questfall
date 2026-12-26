@@ -1514,7 +1514,7 @@ block button, no parry window.
 
 - Reach **1.7 m**; a swing's blow lands 0.16 s in.
 - **No global cooldown** (`GCD` 0; Steve 2026-12-26): only a move on its way to landing, its own cooldown and its cost hold the next. A button cooling goes dark and clears
-  clockwise behind a bright hand, counting down in seconds (red for the last 3), then glints; one waiting its turn is ringed in its colour.
+  clockwise behind a bright hand, counting down in seconds, then glints; one waiting its turn is ringed in its colour.
 - **Your hit table** against an enemy's blow: **dodge** 5% + 0.1% per Agility; **parry** by style (shield 5%,
   two-handed 8%, dual wield 6%) + 0.05% per Strength (talents add); each at most **30%**. A parry staggers the attacker
   for 0.5 s. With a **shield**, **block** 10% + 1% per class of the shield (Recruit's 10% … Warleader's 15%; talents add),
