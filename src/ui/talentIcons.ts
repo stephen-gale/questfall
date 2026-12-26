@@ -2,7 +2,7 @@
 // (scripts/icons/talents.py, public/talents/<class>_<talent>.webp).
 import type { ClassId } from '../engine/loot';
 import { CLASS_TALENTS } from '../engine/talents';
-import type { AbilityId } from '../engine/tuning';
+import type { AbilityId, Weapon } from '../engine/tuning';
 import { asset } from './asset';
 import { iconFor } from './layout';
 
@@ -24,8 +24,8 @@ export function skillOf(cls: ClassId, talent: string): AbilityId | undefined {
 export const TREE_BACK: Record<ClassId, string> = {
   knight: 'arathi', archer: 'nagrand', mage: 'dalaran', rogue: 'alterac', priest: 'scarletcathedral', warlock: 'hellfire', paladin: 'kingsreach', shaman: 'stormpeaks', druid: 'moonglade', dreadknight: 'icecrowncitadel',
 };
-/** A square icon, `size` px. */
-export function talentIcon(cls: ClassId, talent: string, size = 56): string {
+/** A square icon, `size` px, with the weapon in hand if its skill shows one. */
+export function talentIcon(cls: ClassId, talent: string, size = 56, weapon?: Weapon): string {
   const skill = skillOf(cls, talent);
-  return `<span class="picon" style="width:${size}px;height:${size}px">${skill ? iconFor(skill) : `<img class="paint" src="${asset(`talents/${cls}_${talent}.webp`)}" alt="">`}</span>`;
+  return `<span class="picon" style="width:${size}px;height:${size}px">${skill ? iconFor(skill, weapon) : `<img class="paint" src="${asset(`talents/${cls}_${talent}.webp`)}" alt="">`}</span>`;
 }

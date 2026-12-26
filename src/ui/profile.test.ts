@@ -76,7 +76,7 @@ describe('transmog', () => {
   });
   it('every city has a blacksmith (the wardrobe)', () => {
     for (let s = 1; s <= 40; s++) expect(zone(zoneSeed(s * 7919, 'town')).town!.pieces.some(q => q.kind.startsWith('t_blacksmith_'))).toBe(true);
-  });
+  }, 20000); // (forty cities laid out: about 5 s on a slow machine)
 });
 
 describe('off hand', () => {

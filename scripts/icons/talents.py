@@ -30,7 +30,7 @@ TALENTS = {
     ),
     'rogue': dict(
         coldBlood=L(pulse, 'frost', '#5080c0'), malice=L(deathshead, 'red'), ruthlessness=L(crossed, 'red', 'gutgore_ripper', z=1.2), lethality=L(wound, 'red', 'gutgore_ripper', 1.3), findWeakness=L(target, 'red'), hungerForBlood=lambda: _bloodfall(),
-        lightningReflexes=L(poised, 'gold', 'kingsfall'), riposte='=riposte', dualWieldSpecialization=L(crossed, 'gold', 'viskag', 'merc_sword', 1.3), swordSpecialization=L(poised, 'storm', 'viskag', 1.4),
+        lightningReflexes=L(poised, 'gold', 'kingsfall'), riposte='=riposte_dagger', dualWieldSpecialization=L(crossed, 'gold', 'viskag', 'merc_sword', 1.3), swordSpecialization=L(poised, 'storm', 'viskag', 1.4),
         aggression=L(hit, 'fire', 'viskag'), adrenalineRush=L(blaze, 'gold'), camouflage=L(stride, 'shadow'), serratedBlades=L(wound, 'red', 'claw_chromaggus', 1.4), preparation=L(orb, 'shadow'), dirtyDeeds=L(deathshead, 'shadow'),
         deadliness=L(poised, 'red', 'scalpel'), shadowDance=L(fan, 'shadow', 'kingsfall'),
     ),

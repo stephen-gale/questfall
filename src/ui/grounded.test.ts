@@ -19,7 +19,7 @@ describe('everything stands on the ground', () => {
   });
 
   it('lifts what has a shader of its own', () => {
-    const level = /^(sky|halls|fires|living|gfx|terrain|world)\.ts/; // (the sky; dungeon floors, always level; and those that lift by hand)
+    const level = /^(sky|halls|fires|living|gfx|terrain|world|charStage)\.ts/; // (the sky; the character screen's own level stage; dungeon floors, always level; and those that lift by hand)
     expect(lines.filter(l => /gl_Position = projectionMatrix \* modelViewMatrix/.test(l.text) && !level.test(l.at)).map(l => l.at), 'use LIFTED (glow.ts)').toEqual([]);
   });
 
