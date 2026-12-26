@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { petOut, cycleTargets, mobAvoid, setStyle } from './sim';
 import { crushing, glancing, RUN, dealtBy, mobScale, canLearn, pointsAt, talent, mods, abilityFigure, rankGain, talentFx, validTalents } from './talents';
 import { type ClassId, CLASSES, kitOf, ratingFor, stylesOf, type Item } from './loot';
-import { ARPG, ATTACKERS, CAST, spellOf, TWIN, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, CHANNELS, ABILITY_SCALE, ABILITIES, ABILITY_IDS, AUTO, CHARGE, DEFENCE, ENEMIES, GCD, MOUNT_LEVEL, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, WEAPON_TYPES, DEMON_IDS, demonLevel, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
+import { ARPG, ATTACKERS, CAST, spellOf, TWIN, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, CHANNELS, ABILITY_SCALE, ABILITIES, ABILITY_IDS, AUTO, CHARGE, DEFENCE, ENEMIES, MOUNT_LEVEL, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, WEAPON_TYPES, DEMON_IDS, demonLevel, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
 import type { Enemy, GameEvent, State } from './types';
 import { lv, newGame, O, arena, run, secs, sure, at, press, defencePct } from './testkit';
 
@@ -239,13 +239,12 @@ describe('abilities', () => {
     expect(hits(make())).toBe(ABILITIES.cleave.targets); expect(hits(make(1))).toBe(ABILITIES.cleave.targets + 1);
   });
 
-  it('the global cooldown (Steve 2026-12-25): a press while it runs goes off as it ends, and an interrupt never waits', () => {
+  it('no global cooldown (Steve 2026-12-26): another move goes as soon as the last is done, one kept for a fight that is over does not, and an interrupt never waits', () => {
     const s = sure(at(lv(18), ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.enemies[0].cd = 99; s.player.rage = 100; s.player.overpowerT = 1;
     const r = run(s, 2, press('rend'));
-    expect(r.s.player.gcd).toBeGreaterThan(GCD - 0.1); r.s.enemies[0].cd = 99;
-    const early = run(r.s, secs(0.5), press('overpower')); early.s.enemies[0].cd = 99;
-    expect(early.events.some(e => e.type === 'overpower' || e.type === 'noRage')).toBe(false);
-    const on = run(early.s, secs(GCD)); expect(on.events.some(e => e.type === 'overpower')).toBe(true);
+    expect(r.s.player.gcd).toBe(0); r.s.enemies[0].cd = 99;
+    const early = run(r.s, secs(0.6), press('overpower')); early.s.enemies[0].cd = 99;
+    expect(early.events.some(e => e.type === 'overpower')).toBe(true);
     // (The fight over before it's done: it doesn't start another.)
     const gone = structuredClone(early.s); gone.enemies[0].state = 'idle'; gone.player.auto = false; gone.player.gcd = 0; gone.player.press = { id: 'rend', t: 1, fight: true };
     const still = run(gone, 1); expect(still.s.player.press).toBeUndefined(); expect(still.events.some(e => e.type === 'ability')).toBe(false);
@@ -584,7 +583,7 @@ describe('moves for packs (ARPG: Steve 2026-12-20, "do all, as long as classes s
     const drain = cast('warlock', 'drainlife'), c = CHANNELS.drainlife!, next = run(drain, secs(c.ticks * c.every + 0.2), k => ({ ability: k === 90 ? 'shadowbolt' as const : null }));
     expect(ticks(next)).toBe(c.ticks); expect(next.events.some(e => e.type === 'ability' && e.id === 'shadowbolt')).toBe(true);
     expect(run(drain, secs(c.ticks * c.every)).s.player.hp).toBeGreaterThan(drain.player.hp);
-    const flay = run(cast('priest', 'mindflay'), secs(2.2), k => ({ ability: k === secs(GCD) + 1 ? 'flashheal' as const : null }));
+    const flay = run(cast('priest', 'mindflay'), secs(2.2), k => ({ ability: k === secs(1.5) + 1 ? 'flashheal' as const : null }));
     expect(ticks(flay)).toBe(2); expect(flay.s.enemies[0].slow).toBeGreaterThan(0);
   });
   it("Rain of Fire's fireballs come down on their targets one after another, none on one that's gone by then", () => {

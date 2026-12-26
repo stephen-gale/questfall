@@ -1462,7 +1462,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   swamp's water blue).
 
 ## Combat
-WoW-style, protection warrior: **auto attack** plus instant abilities on a **global cooldown**. Nothing is timed: no
+WoW-style, protection warrior: **auto attack** plus instant abilities with their own cooldowns. Nothing is timed: no
 block button, no parry window.
 - **Auto attack** has no button: it starts by itself when an enemy fighting you comes within reach, when one attacks
   you (even an archer), or when you use an ability; a ring marks your target. You swing on the weapon's timer **while
@@ -1482,8 +1482,7 @@ block button, no parry window.
   follow the arrow to your body. The board, flight master and trainer's hints lead you there by the gold arrow first and only
   say "tap" once you're near enough for a tap to work.
   Two are said once, for 7 s: the big button pressed 3 times in 6 s while cooling in a fight ("Auto attack swings for you.
-  Use abilities as they light up."), and the first full fury ring. Pressing on through the global cooldown (3 presses in 6 s, each after
-  the first in the same cooldown) says how it works, once each time the game's opened. What's been done counts for every character on the
+  Use abilities as they light up."), and the first full fury ring.  What's been done counts for every character on the
   device; one already at level 10 when hints came in is past them all. Settings → Gameplay: **Helper tips** off hides them,
   **Reset hints** brings them all back.
 - **Movement** (Settings → Gameplay → Movement, `questfall-joystick`): **Drag** (a phone's default), **Joystick** (the
@@ -1514,8 +1513,8 @@ block button, no parry window.
 | Dual wielding | 1.8 s | 29 main hand, 14.5 off hand | 24 |
 
 - Reach **1.7 m**; a swing's blow lands 0.16 s in.
-- **The global cooldown** (`GCD`, every class; Steve 2026-12-25): WoW's own, **1.5 s** after any move before the next, 1 s for those on Energy (the Rogue, and the Druid in Cat Form; `gcdOf`). The interrupts (Pummel, Scatter Shot and their
-  twins) neither wait for it nor start it. The buttons go dark and clear clockwise behind a bright hand, then glint, one waiting its turn ringed in its colour.
+- **No global cooldown** (`GCD` 0; Steve 2026-12-26): only a move on its way to landing, its own cooldown and its cost hold the next. A button cooling goes dark and clears
+  clockwise behind a bright hand, counting down in seconds (red for the last 3), then glints; one waiting its turn is ringed in its colour.
 - **Your hit table** against an enemy's blow: **dodge** 5% + 0.1% per Agility; **parry** by style (shield 5%,
   two-handed 8%, dual wield 6%) + 0.05% per Strength (talents add); each at most **30%**. A parry staggers the attacker
   for 0.5 s. With a **shield**, **block** 10% + 1% per class of the shield (Recruit's 10% … Warleader's 15%; talents add),
@@ -1559,14 +1558,14 @@ block button, no parry window.
 
 ## Pace and packs (every class)
 Steve 2026-12-25: "the game currently is way too fast-paced ... I would like us to return to a World of Warcraft style of play which feels more
-rhythmic and intentional", and "hacking through wolves and bears just feels odd". He chose WoW's pace and WoW's packs (`GCD`, `TOUGH`, `ARPG` in `tuning.ts`):
-- **A mob lasts about 6 s** of your moves at every level, four to six presses: its health is multiplied by `TOUGH.at` (×3 at level 1, 4 from 5 to 30, 7.5 at 60),
+rhythmic and intentional", and "hacking through wolves and bears just feels odd". He chose WoW's pace and WoW's packs (`TOUGH`, `ARPG` in `tuning.ts`; the global cooldown that came with it went on 2026-12-26, and health went up for it):
+- **A mob lasts about 6 s** of your moves at every level: its health is multiplied by `TOUGH.at` (×3 at level 1, about 5 from 5 to 20, 10 at 60),
   and the kinds are drawn together about 150 health (`close`), so a wolf takes about 4 s and an ogre about 11. What they hit for hasn't changed.
 - **Out in the zones** beasts, elementals, plants and dragons stand **alone** (`lives`), and so do the heavies; folk stand in **twos** (`ARPG.out`), and the little
   and the many (kobolds, murlocs, gnolls, goblins, imps, ghouls, bandits...) in **threes** (`ARPG.crowd`), each a little frailer (×0.85 and ×0.7).
 - **In dungeons and raids** (`ARPG.pack`) 3 to a pack, 4 from level 20, the heavies two; each has a share of that health, less the harder the dungeon (`TOUGH.deep`:
-  40% at first, 10% in Northrend's), a boss's escort and helpers less still (`TOUGH.aid`). A pack bigger than three hits softer each (`ARPG.ease`).
-- **Bosses:** a zone's as they were. A dungeon's or raid's has under half its old health, a fifth in the later raids (`TOUGH.boss`), so with fewer moves a minute he lasts as long.
+  42% at first, 19% in Northrend's), a boss's escort and helpers less still (`TOUGH.aid`). A pack bigger than three hits softer each (`ARPG.ease`).
+- **Bosses:** a zone's about 25 s (`bossHp`). A dungeon's or raid's has half its old health at first, a third in the later raids (`TOUGH.boss`).
 - **A kill is worth more**, there being fewer: XP (`ARPG.kill`), copper, junk, 8% of your health back (3% before), a health globe three times in ten, and three times the chance of a companion or rare mount.
 - **The first quest** (`OPENING`): a new character's first quests are all to slay or loot mobs that fight, in WoW's own starting zones (Elwynn Forest, Dun Morogh, Teldrassil,
   Tirisfal, Durotar, Mulgore: `ZONE_LEVEL` 1). Landing for the first finds its nearest camp an easy one: half its health, hitting for about a third (3 at most), each sure to have the
@@ -1606,7 +1605,7 @@ rhythmic and intentional", and "hacking through wolves and bears just feels odd"
 
 ## Presses (every class)
 Steve 2026-12-23 (`PRESS`): no press is lost.
-- A move pressed during another goes off as soon as that one can be cut short (kept 0.6 s; the last pressed wins), and one pressed during the global cooldown goes off as it ends, unless the fight it was for is over. Auto attacks
+- A move pressed during another goes off as soon as that one can be cut short (kept 0.6 s; the last pressed wins), unless the fight it was for is over. Auto attacks
   carry on through your moves.
 - **Channelled spells** (`CHANNELS`; Steve 2026-12-25): Arcane Missiles, Mind Flay, Drain Life and Drain Soul. You stand still while one runs, no auto
   attacks, a tick at a time, its bar running down over your head. Walking off stops it (a drag already held as you press doesn't, till its first
@@ -1660,9 +1659,9 @@ in units of a normal swing (43 at level 1): ×1.3 with a shield, ×1.65 two-hand
 
 | Ability | Level | Rage | Effect |
 |---|---|---|---|
-| Heroic Strike | 2 | 15 | A blow of its own at once (the trail burns red, with red slashes down): a main-hand swing for +0.9 units more, at a target in reach; it gives no rage. On the GCD; the swing timer carries on |
+| Heroic Strike | 2 | 15 | A blow of its own at once (the trail burns red, with red slashes down): a main-hand swing for +0.9 units more, at a target in reach; it gives no rage.; the swing timer carries on |
 | Charge | 1 | +15 | His first move, the rage builder: costs none, gives 15 (from level 2, when there's Heroic Strike to spend it on). Rushes an enemy up to 14 m away (however close) at 24 m/s (invulnerable), 30 damage and a 1.1 s stun to everything within 1.6 m of the impact; starts auto attack. 4 s cooldown (2.4 at level 1) |
-| Cleave | 8 | 20 | A blow of its own at once (a green trail and a wide green sweep): a main-hand swing at four enemies within 2.8 m for +0.4 units more; it gives no rage. On the GCD |
+| Cleave | 8 | 20 | A blow of its own at once (a green trail and a wide green sweep): a main-hand swing at four enemies within 2.8 m for +0.4 units more; it gives no rage |
 | Rend | 4 | 10 | A bleed on your target (Rend's icon as a debuff over its health bar while it lasts): 4 ticks of 0.4 units, the first at once, then every second |
 | Sunder Armor | 14 | 0 | A passive (no button): every Heroic Strike cracks its target's armour: it takes 15% more from everything for 20 s (its icon a debuff over its health bar; a fresh one starts it again) |
 | Overpower | 12 | 0 | Ready once your target dodges or parries (it keeps till used, or till nothing is fighting you): 1.6 units, +25% chance to crit |
@@ -1683,7 +1682,7 @@ in units of a normal swing (43 at level 1): ×1.3 with a shield, ×1.65 two-hand
 - **Debuffs** (Rend, Sunder Armor) show as their icons in a row over the enemy's health bar, in the order they went
   on.
 - **Fighting styles** are learned too (bought at the trainer): **two-handed at level 20**, **dual wield at level 30** (the Rogue's at 20). **The horse** at level 40.
-- **No on-next-attack moves**: every ability goes off at once, on the global cooldown, paid when used. Its button is lit
+- **No on-next-attack moves**: every ability goes off at once, paid when used. Its button is lit
   only with the rage (or Focus) for it **and an enemy in range** (in reach for the Warrior's blows, Thunder Clap's radius,
   Charge's range, bow range for the Hunter's shots; Frost Trap any time), dim otherwise; used, it glows and throws out a
   ring in its own colour.
@@ -1710,9 +1709,9 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
 
 | Ability | Level | Rage | Effect |
 |---|---|---|---|
-| Arcane Shot | 2 | 15 | As Heroic Strike: an arrow of its own at once, the shot +0.9 units more; it gives no Focus. On the GCD |
+| Arcane Shot | 2 | 15 | As Heroic Strike: an arrow of its own at once, the shot +0.9 units more; it gives no Focus |
 | Concussive Shot | 1 | +15 | As Charge: costs none, gives 15 Focus (from level 2). 0.3 units, and the target does everything at 55% speed for 4 s ("Dazed"). 4 s cooldown (2.4 at level 1) |
-| Multi-Shot | 16 | 20 | As Cleave: at once, an arrow each at her target and the 4 nearest others within 7 m of it, each 80% of the shot; no Focus. On the GCD |
+| Multi-Shot | 16 | 20 | As Cleave: at once, an arrow each at her target and the 4 nearest others within 7 m of it, each 80% of the shot; no Focus |
 | Serpent Sting | 4 | 10 | Poison on her target (its icon as a debuff): 4 ticks of 0.4 units, the first at once, then every second |
 | Hunter's Mark | 14 | 0 | A passive (no button), as Sunder Armor: every Arcane Shot marks its target: it takes 15% more from everything for 20 s (its icon a debuff) |
 | Tame Beast | 10 | 0 | A passive (no button; in Piercing Shots' old place): her pet, tamed at the stable master in the city (below, The Hunter's pet) |
@@ -1750,9 +1749,9 @@ time). Drawn as KayKit's Mage: her hat is her helm, her robe her chest piece.
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
-| Fire Blast | 2 | 15 | As Arcane Shot: an instant blast of fire, the shot +0.9 units; it gives no Mana. On the GCD |
+| Fire Blast | 2 | 15 | As Arcane Shot: an instant blast of fire, the shot +0.9 units; it gives no Mana |
 | Frostbolt | 1 | +15 | As Concussive Shot: costs none, gives 15 Mana (from level 2). 0.3 units, and the target is **chilled**: everything it does at 55% speed for 4 s. 4 s cooldown (2.4 at level 1) |
-| Arcane Missiles | 10 | 20 | **Channelled**, 2.25 s: five violet missiles at her target, one every 0.45 s, each 152% of a shot. On the GCD |
+| Arcane Missiles | 10 | 20 | **Channelled**, 2.25 s: five violet missiles at her target, one every 0.45 s, each 152% of a shot |
 | Ignite | 4 | 10 | As Serpent Sting: her target burns (its icon as a debuff), 4 ticks of 0.4 units, the first at once, then every second |
 | Fire Vulnerability | 14 | 0 | A passive, as Hunter's Mark: every Fire Blast leaves its target taking 15% more from everything (her spells and bolts alike) for 20 s |
 | Wand Specialization | 26 | 0 | A passive, as Piercing Shots was: each Shoot bolt carries on through its target into the next enemy it meets, for half |
@@ -1814,8 +1813,8 @@ bow); her hood is her helm. She learns her abilities and talents at the **barrac
 | Ability | Level | Energy | Effect |
 |---|---|---|---|
 | Cheap Shot | 1 | +15 | As Charge: her big button, the Energy builder. Rushes an enemy up to 14 m away and stuns it 1.1 s. 4 s cooldown (2.4 at level 1) |
-| Sinister Strike | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
-| Blade Flurry | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.4 units. On the GCD |
+| Sinister Strike | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units |
+| Blade Flurry | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.4 units |
 | Garrote | 4 | 10 | As Rend: her target bleeds, 4 ticks of 0.4 units, the first at once, then every second; laid again it deepens, up to 3 times over |
 | Expose Armor | 14 | 0 | A passive, as Sunder Armor: every Sinister Strike leaves its target taking 15% more from everything for 20 s |
 | Riposte | 26 | 0 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
@@ -1840,8 +1839,8 @@ Troll once there is one). She learns her talents at the **church** in the city (
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
 | Smite | 1 | +15 | Her big button and first spell, holy (Steve 2026-12-19: a holy caster, not a Warlock's twin), as Concussive Shot: gives Mana, 0.3 units, and its target **slowed** to 55% for 4 s. 4 s cooldown (2.4 at level 1) |
-| Mind Blast | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
-| Holy Nova | 14 | 20 | As Multi-Shot: light on her target and everything within 5 m of it, each 80% of a shot. On the GCD |
+| Mind Blast | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units |
+| Holy Nova | 14 | 20 | As Multi-Shot: light on her target and everything within 5 m of it, each 80% of a shot |
 | Shadow Word: Pain | 4 | 10 | As Serpent Sting: 4 ticks of 0.4 units, the first at once, then every second |
 | Shadow Weaving | 14 | 0 | A passive, as Hunter's Mark: every Mind Blast leaves its target taking 15% more from everything for 20 s |
 | Power Word: Shield | 6 | 0 | A passive, in Tame Beast's place: a golden shield worth **10% of her max health**, full again whenever nothing is fighting her, kept till blows break it (it takes them before her health). No timer |
@@ -1867,8 +1866,8 @@ the walls, `src/engine/town.ts`).
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
 | Death Coil | 1 | +15 | His big button, as Concussive Shot: gives Mana, 0.3 units, and its target **cowers** (slowed to 55% for 4 s). 4 s cooldown (2.4 at level 1) |
-| Shadow Bolt | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
-| Rain of Fire | 16 | 20 | As Multi-Shot: fire on his target and everything within 5 m of it, each 80% of a shot. A fireball comes down out of the sky on each, the target's 0.4 s after the cast and the others' one after another, all by 0.8 s (`ARPG.rain`). On the GCD |
+| Shadow Bolt | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units |
+| Rain of Fire | 16 | 20 | As Multi-Shot: fire on his target and everything within 5 m of it, each 80% of a shot. A fireball comes down out of the sky on each, the target's 0.4 s after the cast and the others' one after another, all by 0.8 s (`ARPG.rain`) |
 | Corruption | 4 | 10 | As Serpent Sting: 4 ticks of 0.4 units, the first at once, then every second |
 | Shadow Vulnerability | 14 | 0 | A passive, as Hunter's Mark: every Shadow Bolt leaves its target taking 15% more from everything for 20 s |
 | Summon Demon | 1 | 0 | A passive, as Tame Beast: his demon at his side, the Imp from the start and the others as he levels (below) |
@@ -1911,8 +1910,8 @@ Night Elf (and the cattle-folk once there are some). She learns her talents at t
 | Ability | Level | Rage | Effect |
 |---|---|---|---|
 | Pounce | 1 | +15 | Her big button, as Charge: rushes an enemy up to 14 m away, 30 damage and a 1.1 s stun round where she lands. 4 s cooldown (2.4 at level 1) |
-| Claw | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
-| Swipe | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.4 units. On the GCD |
+| Claw | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units |
+| Swipe | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.4 units |
 | Rake | 4 | 10 | As Rend: her target bleeds, 4 ticks of 0.4 units, the first at once, then every second |
 | Faerie Fire | 14 | 0 | A passive, as Sunder Armor: every Claw leaves its target taking 15% more from everything for 20 s |
 | Shred | 26 | 0 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
@@ -1940,8 +1939,8 @@ Races: Human, Dwarf, Draenei or Blood Elf. He learns his talents at the **church
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
 | Hammer of Justice | 1 | +15 | His big button, the Mana builder: thrown up to 14 m, 30 damage and a 1.1 s stun round where it strikes. 4 s cooldown (2.4 at level 1) |
-| Judgement | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
-| Seal of Command | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.4 units. On the GCD |
+| Judgement | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units |
+| Seal of Command | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.4 units |
 | Consecration | 4 | 10 | Holy fire on the ground at his feet: 4 ticks of 0.28 units, 1.5 s apart, to everything within 4 m, each healing 1% of his health while he stands on it |
 | Judgement of the Crusader | 14 | 0 | A passive, as Sunder Armor: every Judgement leaves its target taking 15% more from everything for 20 s |
 | Reckoning | 12 | 0 | As Overpower: ready once his target dodges or parries (it goes when nothing is fighting him), 1.6 units, +25% chance to crit |
@@ -2004,8 +2003,8 @@ sets of his own (Cloth and mail sets). Races: Dwarf, Draenei, Orc, Troll or Taur
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
 | Frost Shock | 1 | +15 | His big button, as Concussive Shot: gives Mana, 0.3 units, and its target **frozen** (slowed to 55% for 4 s). 4 s cooldown (2.4 at level 1) |
-| Lightning Bolt | 2 | 15 | As Arcane Shot: the shot +0.9 units. On the GCD |
-| Chain Lightning | 16 | 20 | As Multi-Shot: his target and the nearest others round it (5 in all), each 80% of a shot. On the GCD |
+| Lightning Bolt | 2 | 15 | As Arcane Shot: the shot +0.9 units |
+| Chain Lightning | 16 | 20 | As Multi-Shot: his target and the nearest others round it (5 in all), each 80% of a shot |
 | Flame Shock | 4 | 10 | As Serpent Sting: 4 ticks of 0.4 units, the first at once, then every second |
 | Stormstrike | 14 | 0 | A passive, as Hunter's Mark: every Lightning Bolt leaves its target taking 15% more from everything for 20 s |
 | Searing Totem | 10 | 0 | A passive, in Tame Beast's place: a totem planted where he fights (below) |

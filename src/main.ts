@@ -27,7 +27,7 @@ import { contactOf, giverOf, inWordsOf, questStory, riserOf, slayLine, wardenOf,
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { GUARDIANS, guardianIn } from './engine/guardians';
-import { PROFESSIONS, REPUTATION, RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { PROFESSIONS, REPUTATION, RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, COOLDOWN_SOON, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { TREE_BACK, talentIcon } from './ui/talentIcons';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions';
 import { companionIcon } from './ui/companion';
@@ -162,6 +162,7 @@ for (const id of MY_IDS) if (!BIGS.includes(id) && !document.getElementById(`b-$
   b.id = `b-${id}`; b.className = `btn ab${pop ? ' pop hidden' : ''}`; b.innerHTML = '<b class="cd"></b>';
   if (pop) $('procs').append(b); else $('b-style').before(b);
 }
+const cdEl: Partial<Record<AbilityId, HTMLElement>> = {}; // (each button's sweep, with its number)
 const abilityBtn = Object.fromEntries(MY_IDS.map(id => [id, $(BIGS.includes(id) ? 'b-charge' : `b-${id}`)])) as Record<AbilityId, HTMLElement>;
 // (the other class's buttons stay hidden)
 for (const el of document.querySelectorAll<HTMLElement>('#buttons .ab, #procs .ab')) if (!Object.values(abilityBtn).includes(el)) el.classList.add('hidden', 'other');
@@ -692,7 +693,7 @@ async function start() {
   controls.onHold = (name, el) => { if (state.phase === 'fight' && !paused) showTip(abilityTip(name === 'big' ? BIG : name as AbilityId), el); };
   controls.onHoldEnd = hideTip;
   controls.fighting = () => state.phase === 'fight' && !paused && (state.player.auto || state.enemies.some(e => e.state === 'chase' || e.state === 'windup'));
-  // (Held, a button goes again only once the global cooldown's over, so a tap a little long casts once: Steve 2026-12-26.)
+  // (Held, a button goes again once the move before is done, HOLD_MS in, input.ts.)
   controls.canGo = id => controls.fighting() && !whyNot(id) && !state.player.press && (state.player.gcd <= 0 || OFF_GCD.includes(TWIN[id] ?? id));
   controls.enemyAt = (x, y) => view.enemyAt(x, y);
   /** The tap that opened a building's screen (the trainer, the market) also fires a click once it's lifted, on whatever
@@ -883,15 +884,6 @@ async function start() {
     if (id !== BIG || why !== 'Ability is not ready yet.' || done.has('mash') || !tipsOn()) return;
     const t = performance.now(); mashes = [...mashes.filter(x => t - x < HINT.mashWithin), t];
     if (mashes.length >= HINT.mashes && state.player.auto) { showHint('mash', 'Auto attack swings for you. Use abilities as they light up.'); mashes = []; }
-  };
-  /** Pressing again and again while the global cooldown runs (Steve 2026-12-26): how it works, once each time the game's opened. */
-  let eager: number[] = [], pauseLeft = 0, pausePresses = 0, eagerSaid = false;
-  controls.onPress = id => {
-    const left = state.player.gcd; if (eagerSaid || left <= 0 || OFF_GCD.includes(TWIN[id] ?? id) || !tipsOn()) return;
-    if (left > pauseLeft) pausePresses = 0; // (a new one)
-    pauseLeft = left; if (++pausePresses < 2) return; // (one early press is well timed: it's kept)
-    const t = performance.now(); eager = [...eager.filter(x => t - x < HINT.eagerWithin), t];
-    if (eager.length >= HINT.eager) { eagerSaid = true; sayHint(`Abilities share a ${gcdOf(CLS, state.style)} second cooldown. Press once and the next goes off when it ends.`, 'show'); }
   };
   /** A new player's ghost stick (and the big button ringed), till they've run `HINT.moved` s. */
   const ghosting = () => tipsOn() && !done.has('move'), ghostEl = $('ghost');
@@ -3156,8 +3148,11 @@ async function start() {
       if (most > 1) b.dataset.n = String(left);
       else if (sk?.next || sk?.petNext) b.dataset.n = String((sk.next ? p.boost?.id === id ? p.boost.n : 0 : state.pet?.boost?.n) || ''); // (blows left of it)
       // (The global cooldown: a lighter sweep, the icon left bright, so a move with a cooldown of its own still to run stands out.)
-      const gcd = OFF_GCD.includes(base) ? 0 : p.gcd / pause, own = cd > 0 && cd * full > gcd * pause;
+      const gcd = OFF_GCD.includes(base) || !pause ? 0 : p.gcd / pause, own = cd > 0 && cd * full > gcd * pause;
       b.style.setProperty('--cd', String(Math.ceil((own ? cd : gcd) * 180) / 180)); // (in steps of 2°: painted afresh each time it moves)
+      // (And its own cooldown in seconds, as OmniCC's: Steve 2026-12-26. Red for the last few.)
+      const secs = own ? Math.ceil(cd * full) : 0, num = cdEl[id] ??= b.querySelector<HTMLElement>('.cd')!, says = !secs ? '' : secs > 90 ? `${Math.ceil(secs / 60)}m` : String(secs);
+      if ((num.dataset.s ?? '') !== says) { num.dataset.s = says; num.classList.toggle('soon', secs > 0 && secs <= COOLDOWN_SOON); }
       const was = b.classList.contains('cooling') ? 'own' : b.classList.contains('pausing') ? 'gcd' : '', waits = own || gcd > 0;
       if (waits) b.classList.remove('glint', 'full'); else if (was) { b.classList.add('glint'); b.classList.toggle('full', was === 'own'); } // (ready: its rim glints)
       b.classList.toggle('cooling', own); b.classList.toggle('pausing', !own && gcd > 0);

@@ -68,9 +68,7 @@ export class Controls {
   /** Whether you're in a fight (buttons act as they're touched, and repeat held), and whether a move could go now. */
   fighting: () => boolean = () => false;
   canGo: (id: AbilityId) => boolean = () => false;
-  /** A button touched for its move in a fight (each touch, not the repeats while it's held). */
-  onPress: (id: AbilityId) => void = () => {};
-  private holding: { id: AbilityId; by: number } | null = null;
+  private holding: { id: AbilityId; by: number; from: number } | null = null;
   /** Show a button's tooltip (held: `big` is Charge's, else the ability's id), and hide it. */
   onHold: (name: string, el: HTMLElement) => void = () => {};
   onHoldEnd: () => void = () => {};
@@ -105,7 +103,7 @@ export class Controls {
         el.setPointerCapture(e.pointerId);
         el.classList.add('down');
         if (name === 'next' || name === 'prev') { this.cycle = name === 'next' ? 1 : -1; return; } // (at once, no tooltip)
-        if (name !== 'style' && this.fighting()) { this.onPress(name); this.ability = name; this.holding = { id: name, by: e.pointerId }; return; }
+        if (name !== 'style' && this.fighting()) { this.ability = name; this.holding = { id: name, by: e.pointerId, from: performance.now() }; return; }
         this.startHold(name, el);
       };
       // Lifted before the tooltip showed: a tap, so it goes off (a cancelled touch or a held one doesn't).
@@ -235,7 +233,6 @@ export class Controls {
       if (w.mode === 'move' && this.bigOnly && this.autoRun) this.flick(e.clientX - w.x, e.clientY - w.y, w.t);
       if (w.mode === 'pending' && this.onBigUse()) { this.lastBigTap = 0; }
       else if (w.mode === 'pending') {
-        if (this.fighting()) this.onPress(this.big);
         this.ability = this.big; // a tap (not a drag, nor held for its tooltip): Charge (the Archer: Concussive Shot)
         // A second tap soon after (Steve 2026-12-19): auto-run on or off, if main.ts allows it (not mid-fight).
         const t = performance.now();
@@ -356,7 +353,8 @@ export class Controls {
     // Auto-run, with no push of your own: straight up the screen, the way the camera looks.
     this.autoMoving = this.autoRun && x === 0 && z === 0;
     if (this.autoMoving) z = -1;
-    const again = this.holding?.id ?? (this.wheel?.mode === 'again' ? this.big : null);
+    const held = this.holding && performance.now() - this.holding.from >= HOLD_MS ? this.holding.id : null; // (a tap a little long casts once: Steve 2026-12-26)
+    const again = held ?? (this.wheel?.mode === 'again' ? this.big : null);
     if (!this.ability && again && this.canGo(again)) this.ability = again; // (held: again as soon as it's ready)
     const input: Input = {
       move: { x, z },
