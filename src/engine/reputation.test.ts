@@ -21,7 +21,7 @@ const inDungeon = (id: string, reps: Partial<Record<RepId, number>> = {}) => {
 };
 /** Its boss out and felled, everything else gone. */
 function cleared(s: State) {
-  s.rift!.fill = RIFT.need; s = run(s, 1).s;
+  s = run(s, 1).s;
   const boss = s.enemies.find(e => e.id === s.boss)!, ev: GameEvent[] = [];
   s.enemies = [boss]; boss.state = 'chase'; boss.t = 0; s.player.pos = { x: boss.pos.x + 1.6, z: boss.pos.z };
   for (let k = 0; k < 1200 && !s.rift?.home; k++) { s.player.hp = s.player.maxHp = 1e6; for (const e of s.enemies) e.hp = Math.min(e.hp, 1); const r = step(s, { ...idle, strike: k % 20 === 0 }); s = r.state; ev.push(...r.events); }
@@ -66,7 +66,7 @@ describe('reputations', () => {
     const r = cleared(inDungeon('stratholmedead')), at = RIFT.boss * REPUTATION.kill + REPUTATION.clear;
     expect(told(r.ev)).toEqual([expect.objectContaining({ id: 'argentdawn', points: at })]); // (told once, all together)
     expect(r.s.recent.reps).toEqual({ argentdawn: at }); expect(r.s.rift!.rep).toBeUndefined();
-    const whole = RIFT.need * REPUTATION.kill + at; expect(whole / (BOUNTY.board * REPUTATION.quest)).toBeCloseTo(1, 1);
+    const whole = RIFT.packs[0] * RIFT.pack * REPUTATION.kill + at; expect(whole / (BOUNTY.board * REPUTATION.quest)).toBeCloseTo(1.2, 1);
     expect(cleared(inDungeon('zulaman')).s.recent.reps).toEqual({}); // (WoW gives it to no one)
   });
 

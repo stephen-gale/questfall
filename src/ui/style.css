@@ -42,7 +42,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; c
 #vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse 80% 70% at 50% 45%, transparent var(--vig-from, 55%), var(--vig, #0006) 100%); } /* (each zone its own tint and depth: gfx.ts LOOKS) */ /* (light: the midday colour shows to the edges) */
 button { font-family: var(--body); }
 
-/* HUD: the rift bar, then the level badge with health, rage and XP. Slim bars in dark frames with a bronze edge. */
+/* HUD: the level badge with health, rage and XP. Slim bars in dark frames with a bronze edge. */
 #hud { position: fixed; top: calc(env(safe-area-inset-top) + 10px); left: 66px; right: 128px; /* (pause on the left, the mini map on the right) */ pointer-events: none; display: grid; gap: 7px; }
 /* The quest tracker, right side under the mini map: each zone's name over its quests' objectives ("Goblin ears: 3/6",
    green once done), no quest names. Slim: a long label is cut short, its count never. Plain text on a soft dark shade. */
@@ -74,15 +74,12 @@ button { font-family: var(--body); }
   55% { transform: scale(2); color: #ffe45c; text-shadow: 0 0 4px #e8c872, 0 0 10px #ffb000, 0 0 18px #ff9a00, 0 1px 2px #000; }
   100% { transform: scale(1); }
 }
-/* In a rift: how hard, which floor, and how near its guardian is. */
+/* In a dungeon: which, and its bosses down. */
 .riftbar { width: 140px; margin: 2px 8px 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; justify-items: end; }
 .riftbar b { font: 14px/1.2 var(--title); color: #d9b8ff; text-shadow: var(--outline), 0 0 8px #7a20e0; text-align: right; } /* (a long name wraps) */
-.riftbar .bar { width: 100%; height: 10px; box-sizing: border-box; padding: 1px; border: 1px solid #8a6a3a; border-radius: 3px; background: #0b0612cc; box-shadow: 0 1px 4px #000a; }
-.riftbar i { display: block; height: 100%; width: 0; border-radius: 2px; background: linear-gradient(#c890ff, #7a2ae0 60%, #5a18b0); box-shadow: 0 0 8px #9a3cff; transition: width .35s ease-out; }
 .riftbar span { max-width: 100%; display: flex; font: 12px var(--body); color: #fff; text-shadow: var(--outline), 0 0 6px #000; white-space: nowrap; }
-.riftbar span em { overflow: hidden; text-overflow: ellipsis; font-style: normal; } /* (a long name cut short, how full never) */
-.riftbar.full i { animation: riftfull 1.4s ease-in-out infinite; }
-@keyframes riftfull { 50% { filter: brightness(1.5); } }
+.riftbar span em { overflow: hidden; text-overflow: ellipsis; font-style: normal; } /* (a long name cut short, the count never) */
+.riftbar.done span { color: #6cff5a; }
 .card.rift .deep { display: grid; gap: 2px; text-align: center; } .card.rift .deep b { font: 400 22px var(--title); }
 .card.rift p { text-align: center; margin: 6px 0; } .card.rift button.in { display: block; margin: 12px auto 0; min-height: 44px; }
 .card.rift h3 { margin: 10px 0 4px; text-align: center; font: 400 15px var(--title); }
@@ -1093,7 +1090,6 @@ body.menu #guide { display: none; }
 .debuffs:empty { display: none; }
 #target .debuffs { justify-content: flex-end; }
 .debuffs img { width: 20px; height: 20px; border-radius: 3px; box-shadow: 0 0 0 2px #a8261a; }
-
 /* The target's name in its level's colour (Steve): white within range, green below, red above (grey far below). A wild
    animal that leaves you be till attacked (foxes, stags, tallgrass striders): yellow, as WoW's neutral mobs. */
 #target .info > #tgtname.con.grey { color: #9d9d9d; } #target .info > #tgtname.con.green { color: #40c040; }

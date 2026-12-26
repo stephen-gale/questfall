@@ -1,12 +1,13 @@
-import { Play, character, styleFor, zoneQuests, QUESTS, killQuest, boardAt, zone, GUARDIANS, ENEMIES, TICK, D } from './lib';
+import { Play, SIDE, character, styleFor, zoneQuests, QUESTS, killQuest, boardAt, zone, GUARDIANS, ENEMIES, TICK, D } from './lib';
 import { CLASSES, type ClassId } from '../../src/engine/loot';
 import { ZONES } from '../../src/engine/world';
 import { hasQuests } from '../../src/engine/maps';
+import { questsFor } from '../../src/engine/maps/pact';
 import { ZONE_LEVEL } from '../../src/engine/tuning';
 import { mobScale } from '../../src/engine/talents';
 import { appendFileSync } from 'fs';
 const E = process.env, [part, of] = (E.PART ?? '0/1').split('/').map(Number), out = E.OUT ?? '/tmp/play.jsonl';
-const CL = (E.CL ?? CLASSES.join()).split(',') as ClassId[], ZN = (E.Z ? E.Z.split(',') : ZONES as string[]).filter(k => hasQuests(k as any)); // (a dungeon is a rift: rift.ts)
+const CL = (E.CL ?? CLASSES.join()).split(',') as ClassId[], ZN = (E.Z ? E.Z.split(',') : ZONES as string[]).filter(k => hasQuests(k as any) && questsFor(k as any, SIDE)); // (a dungeon is a rift: rift.ts; nor where only the other side has a town)
 const todo = ZN.flatMap((k, zi) => CL.map(c => ({ c, k, zi, ci: CLASSES.indexOf(c) })));
 let n = 0;
 for (const { c, k, zi, ci } of todo) {

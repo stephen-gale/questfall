@@ -5,6 +5,7 @@
 // the pirate cove) is a zone as big as the forest. Only the zone you're in is laid out and drawn. Scenery is worked out cell by cell (a pure function of the zone's seed and the cell),
 // which is what lets the game load it lazily as you move.
 import { rand } from './rng';
+import { standInWay } from './packs';
 import { VARIANTS, ROAD, SPREAD, type EnemyType } from './tuning';
 import type { Vec } from './types';
 import { mapFor } from './maps/pact';
@@ -56,7 +57,8 @@ const FIRE_KIN = new Set<EnemyType>(['flamewaker', 'flamepriest', 'moltengiant',
 /** Whether a camp has a fire in its middle (a fire pit the view lights and the sound crackles round). */
 export const campFire = (c: CampDef) => !c.boss && !c.cave && c.area === undefined && c.enemies.some(t => FIRE_KIN.has(t));
 
-export interface CampDef { id: number; x: number; z: number; enemies: EnemyType[]; tier: number; boss?: boolean; side?: boolean; cave?: boolean; area?: number; lone?: boolean; held?: string } // lone: a quiet slot's few wanderers (LONE, not SPREAD.count); area: one of a mob area's lone wanderers (spreadCamps), its chunk; held: one of a garrison's (garrison.ts), and the place it holds
+/** (`was`: the area a dungeon's pack was in before it was stood on the way in: standInWay.) */
+export interface CampDef { id: number; x: number; z: number; enemies: EnemyType[]; tier: number; boss?: boolean; side?: boolean; cave?: boolean; area?: number; was?: number; lone?: boolean; held?: string } // lone: a quiet slot's few wanderers (LONE, not SPREAD.count); area: one of a mob area's lone wanderers (spreadCamps), its chunk; held: one of a garrison's (garrison.ts), and the place it holds
 
 
 /** A piece of scenery. `r` is its collision radius (0 = walk through). `kind` names a model in public/models/props. */
@@ -277,6 +279,7 @@ export function zone(seed: number): Zone {
     for (const cells of [propCache, mended]) for (const k of [...cells.keys()]) if (k.startsWith(`${old}:`)) cells.delete(k);
   }
   const kind = zoneKind(seed), z = kind === 'town' ? townZone(seed) : biomeZone(seed, kind);
+  if (kind !== 'town' && MAPS[kind].dungeon) standInWay(z);
   cached.set(seed, z); lastSeed = seed; lastZone = z;
   return z;
 }
