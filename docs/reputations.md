@@ -1,7 +1,7 @@
 # Reputations
 
-**Out of the game for now** (Steve 2026-12-26: "remove reputations for now from the game"); in it from 2026-12-24 till then. `REPUTATION.on = true` in `src/engine/tuning.ts`
-brings all of it back, with the points already earned. Until then nothing is earned or shown, nor its achievements and titles. The rules and numbers: `docs/mechanics.md`, Reputations.
+In the game since 2026-12-24 (taken out for a few minutes on 2026-12-26, then Steve: "Actually add them back in. I didn't realise how they were accumulated"). `REPUTATION.on = false` in `src/engine/tuning.ts`
+takes all of it out: nothing is then earned or shown, nor its achievements and titles, and points already earned are kept. The rules and numbers: `docs/mechanics.md`, Reputations.
 
 - **The factions and their places:** `REPS` in `src/engine/reputation.ts`. `repAt(zone, side)` says whose a place is, `standingWith(recent, id)` how
   well they think of you. **A new zone, dungeon or raid needs a faction there**: `reputation.test.ts` fails without one.
