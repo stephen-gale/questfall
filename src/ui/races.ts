@@ -1,6 +1,6 @@
 // The playable races: what a character looks like (their own model per class, scripts/blender/race.py), picked when
 // the character is made and kept with them (Profile.race). Looks only, for now: a race changes no number.
-import type { ClassId } from '../engine/loot';
+import type { ClassId, ShotWith } from '../engine/loot';
 import type { ZoneId } from '../engine/maps';
 import { HORDE_OPEN, SIDE_RACES, sideOfRace, type Faction } from '../engine/sides';
 export { HORDE_OPEN, type Faction };
@@ -30,6 +30,10 @@ export const FACTIONS: Record<Faction, { name: string; races: readonly RaceId[] 
 export const factionOf = (r: RaceId): Faction => sideOfRace(r);
 /** A stored race, or Human for characters made before races (or anything unknown). */
 export const raceOf = (p: { race?: string | null }): RaceId => (RACES as readonly string[]).includes(p.race ?? '') ? p.race as RaceId : 'human';
+/** What a Hunter of each race shoots with: what WoW starts theirs out with (Steve 2026-12-26). Dwarves and Tauren a gun, the Draenei a
+ *  crossbow, the rest a bow. */
+const SHOTS: Partial<Record<RaceId, ShotWith>> = { dwarf: 'gun', tauren: 'gun', draenei: 'crossbow' };
+export const shotOf = (p: { race?: string | null }): ShotWith => SHOTS[raceOf(p)] ?? 'bow';
 /** Which races can be each class, as in vanilla WoW (Steve, 2026-12-15): Hunters only dwarves, elves, orcs and trolls,
  *  Mages only humans, the Forsaken, trolls and gnomes; orcs are Warriors, Hunters, Rogues, Warlocks or Shamans; the Tauren (id `tauren`) Warriors, Hunters, Shamans or Druids. The Draenei and Blood Elves (Steve, 2026-12-24) as in The Burning Crusade: the Draenei are the Alliance's only Shamans (dwarves were from 2026-12-23 until Steve took them off, 2026-12-25). Only new characters are held to it: those made before keep their race. */
 export const RACES_FOR: Record<ClassId, readonly RaceId[]> = {

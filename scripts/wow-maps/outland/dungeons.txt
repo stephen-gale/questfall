@@ -561,7 +561,7 @@ c 5 171,33 171,52 163,66
 c 5 130,74 121,81 121,147 129,150
 - p 104,0 112,0 112,30 104,30
 
-@gruulslair|Gruul's Lair|The Lair's Mouth|canyons|elven|GruulsLair|WoW's Gruul's Lair
+@gruulslair|Gruul's Lair|The Lair's Mouth|canyons||GruulsLair|WoW's Gruul's Lair
 f GruulsLair 0,0
 camp 126,79
 c 7 124,78 112,74 104,68 97,63
@@ -883,6 +883,21 @@ o 112.5,21,13,12.5 shivarra|Terrace of the Sun|dg_sw_terrace
 x o 104.5,31.5,1.5,1.5
 c 5 119,28 123,36 118,47
 o 123,37,3.5,4 corehound|The Hounds' Garden
+, o 46,51,8,7.5
+= r 46,51,8.5,1.5
+, o 31,35,6,6
+= o 31,35,3,3
+, o 61,35,6.5,6.5
+= o 61,35,3.4,3.4
+= r 61,50,1.6,12
+, o 61,66,6.5,6.5
+= o 61,66,3.4,3.4
+, o 31,66,6,6
+= o 31,66,3,3
+, o 112.5,21,14,13.5
+= o 112.5,21,7,6.5
+= r 112.5,21,14,1.5
+, o 123,37,4.5,5
 f SunwellPlateau1 -15,75,.75,.75
 o 69,23,8.5,8 voidwraith|Shrine of the Eclipse|dg_sw_eclipse
 b 65,23 muru

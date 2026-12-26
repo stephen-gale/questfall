@@ -2,11 +2,12 @@ import { WAKING, risenGear } from '../engine/risen';
 import { PROFESSIONS, ABILITIES, BAG, CLASS_ABILITIES, TRAINED, DEMON_IDS, demonLevel, MOUNT_LEVEL, MONEY, TWIN, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up).
-import { QUIVER_LEVEL, STYLES_OF, isRanged, styleLevel, ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, setOf, setTier, epicItem, pieceKey, sharedOut, matching, SETS, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from '../engine/loot';
+import { QUIVER_LEVEL, STYLES_OF, isRanged, styleLevel, ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, toShot, setOf, setTier, epicItem, pieceKey, sharedOut, matching, SETS, type ClassId, type GearSlot, type Item, type SetTier, type ShotWith, type Stat, type Style } from '../engine/loot';
+import { armOf } from '../engine/bossLoot';
 import { MAX_LEVEL, validTalents, type Build, type Talents } from '../engine/talents';
 import type { Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
-import type { RaceId } from './races';
+import { shotOf, type RaceId } from './races';
 import type { Loadouts } from './loadout';
 import { COMPANION_WAS, type CompanionId } from '../engine/companions';
 import { companionPool, mountPool } from './sharedPool';
@@ -109,8 +110,8 @@ export const nameOf = (p: { name?: string | null; cls: ClassId }) => p.name?.tri
 
 /** A level on the old 30 scale on the new 60 one (as strong: `pace` in tuning.ts). */
 export const to60 = (level: number) => Math.min(60, Math.ceil(1 + (level - 1) * 59 / 29));
-const fresh = (cls: ClassId = 'knight'): Profile => (cls === 'dreadknight' ? { ...anew(cls), level: WAKING.level, worn: risenGear(), nextItem: 20, gold: WAKING.gold, skills: skillsFor(cls).map(k => k.id), style: 'two' } : anew(cls)); // (the Death Knight wakes at 55 in the gear they were buried in: risen.ts)
-const anew = (cls: ClassId): Profile => ({ cls, cap60: true, slots8: true, trees3: true, xpScale: XP_SCALE, level: 1, xp: 0, talents: {}, ranks: {}, worn: starterGear(cls), bag: [], nextItem: 3 }); // (a poor sword and shield, or dagger and bow)
+const fresh = (cls: ClassId = 'knight', shot?: ShotWith): Profile => (cls === 'dreadknight' ? { ...anew(cls), level: WAKING.level, worn: risenGear(), nextItem: 20, gold: WAKING.gold, skills: skillsFor(cls).map(k => k.id), style: 'two' } : anew(cls, shot)); // (the Death Knight wakes at 55 in the gear they were buried in: risen.ts)
+const anew = (cls: ClassId, shot?: ShotWith): Profile => ({ cls, cap60: true, slots8: true, trees3: true, xpScale: XP_SCALE, level: 1, xp: 0, talents: {}, ranks: {}, worn: starterGear(cls, shot), bag: [], nextItem: 3 }); // (a poor sword and shield, or dagger and bow)
 
 export function loadProfile(): Profile {
   let json: string | null = null;
@@ -125,7 +126,7 @@ export function loadProfile(): Profile {
 export function parseProfile(json: string | null): Profile {
   try {
     const stored = JSON.parse(json ?? '{}') as Partial<Profile>, cls: ClassId = CLASSES.includes(stored.cls as ClassId) ? stored.cls as ClassId : 'knight';
-    const p = { ...fresh(cls), ...stored, cls } as Profile; // (a new character is stored as just its class: roster.ts)
+    const p = { ...fresh(cls, shotOf(stored)), ...stored, cls } as Profile; // (a new character is stored as just its class: roster.ts)
     // The level cap went from 30 to 60 (Steve 2026-12-17, WoW's zone levels): a character from before keeps its strength,
     // its level and its gear's moved onto the new scale (30 is 60), its XP into the new level from nothing.
     if (!stored.cap60) {
@@ -172,6 +173,10 @@ export function parseProfile(json: string | null): Profile {
     if (p.looks?.some(k => !/:t\d+$/.test(k))) { p.looks = p.looks.filter(k => /:t\d+$/.test(k)); delete p.mog; } // (from when any armour's look could be worn: a class of gear's, not a set's)
     if (p.works) p.works = asWorks(p.works, p.cls);
     if (!stored.slots8) withWrists(p);
+    if (p.cls === 'archer') { // (each race its own weapon, 2026-12-26: an ordinary one from before turned into theirs, as good; a boss's own stays)
+      const mine = (it: Item) => toShot(it, shotOf(p), i => !!armOf(i));
+      if (p.worn.ranged) p.worn.ranged = mine(p.worn.ranged); p.bag = p.bag.map(mine);
+    }
     for (const it of [...Object.values(p.worn), ...p.bag]) if (it) learnLook(p, it);
     return p;
   } catch { return fresh(); }
@@ -206,7 +211,7 @@ export const wornNews = (p: Profile) => !!p.fresh?.some(id => Object.values(p.wo
 export const worn = (p: Profile) => GEAR_SLOTS.map(s => p.worn[s]).filter((x): x is Item => !!x);
 
 /** What the character takes into a run. */
-export const buildOf = (p: Profile): Build => ({ bounty: true, ...(p.asleep ? { risen: true } : {}), cls: p.cls, level: p.level, xp: p.xp, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level, p.skills ?? []), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, ranks: p.ranks, rides: mounted(p), mount: p.mount, pets: [...(p.pets ?? [])], mounts: [...(p.mounts ?? [])], skills: [...(p.skills ?? [])], looks: [...(p.looks ?? [])], have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight'), ...(PROFESSIONS.on && p.works ? { works: structuredClone(p.works) } : {}) }); // (newGame keeps it to the abilities you can use)
+export const buildOf = (p: Profile): Build => ({ bounty: true, ...(p.asleep ? { risen: true } : {}), cls: p.cls, ...(p.cls === 'archer' ? { shot: shotOf(p) } : {}), level: p.level, xp: p.xp, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level, p.skills ?? []), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, ranks: p.ranks, rides: mounted(p), mount: p.mount, pets: [...(p.pets ?? [])], mounts: [...(p.mounts ?? [])], skills: [...(p.skills ?? [])], looks: [...(p.looks ?? [])], have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight'), ...(PROFESSIONS.on && p.works ? { works: structuredClone(p.works) } : {}) }); // (newGame keeps it to the abilities you can use)
 
 /** A grey put on a stack of the same with room for it (BAG.stack); false if there's none. */
 function stackUp(bag: Item[], it: Item): boolean {

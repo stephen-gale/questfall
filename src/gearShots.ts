@@ -113,11 +113,11 @@ const GAP = new THREE.MeshBasicMaterial({ color: 0x0b0806 });
 const HIDDEN = new THREE.MeshBasicMaterial({ visible: false });
 
 /** One of our weapons (public/models/props/gw_<name>), laid from the bottom left to the top right as WoW's icons are. */
-async function weaponIcon(name: string, how: 'long' | 'pole' | 'shield' | 'bow' | 'crossbow' | 'orb' | 'quiver'): Promise<string> {
+async function weaponIcon(name: string, how: 'long' | 'pole' | 'shield' | 'bow' | 'crossbow' | 'gun' | 'orb' | 'quiver'): Promise<string> {
   await ready;
   const g = await propGroup(`gw_${name}`), scene = new THREE.Scene(), turn = new THREE.Group(); lights(scene, 1.1); ours(g);
   turn.add(g); scene.add(turn);
-  const e = { long: [0, 0.35, -Math.PI / 4], pole: [0, 0.35, -Math.PI / 4], bow: [-1.3, 0, Math.PI / 4], shield: [0.05, 0.45, 0], crossbow: [Math.PI / 2 - 0.5, 0, -Math.PI / 4], orb: [0.1, 0.4, 0], quiver: [0, 0.5, -0.5] }[how];
+  const e = { long: [0, 0.35, -Math.PI / 4], pole: [0, 0.35, -Math.PI / 4], bow: [-1.3, 0, Math.PI / 4], shield: [0.05, 0.45, 0], crossbow: [Math.PI / 2 - 0.5, 0, -Math.PI / 4], gun: [0, Math.PI / 2 - 0.35, Math.PI / 4], orb: [0.1, 0.4, 0], quiver: [0, 0.5, -0.5] }[how];
   g.rotation.y = e[1]; g.rotation.x = e[0]; turn.rotation.z = e[2];
   frame(scene, turn, how === 'long' ? 1.02 : how === 'pole' ? 1.75 : 0.9, undefined, how === 'pole' ? 0.42 : 0);
   return paint();

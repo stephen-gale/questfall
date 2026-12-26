@@ -192,24 +192,24 @@ export const FAR_LOOK: Partial<Record<Scene, FarLook>> = {
   zulaman: { floor: ['#4c4226', '#70603a'], road: '#7a6c50', light: [0x5c5840, 48, 112, 1.1, 0xe8f0ec, 1.15, 0xffecd0],
     sky: { zenith: 0x3c6484, cloud: 0xa8b8b8, glow: 0xd8e0d0, land: 0x24382c }, water: [0x4c7c7c, 0x28504c, 0x122c2c, 0x384030, 1, 0.5, 0.7], map: { open: '#6e8054', shut: '#22301f' } },
   // The Sunwell: pink paving and gold leaves under a violet evening.
-  sunwell: { floor: ['#aa8c5e', '#d6c096'], road: '#c0a074', light: [0xb87c48, 50, 116, 1.1, 0xfff0e4, 1.2, 0xffdcb0],
+  sunwell: { lawn: '#6a7434', floor: ['#aa8c5e', '#d6c096'], road: '#c0a074', light: [0xb87c48, 50, 116, 1.1, 0xfff0e4, 1.2, 0xffdcb0],
     sky: { zenith: 0x6050a8, cloud: 0xe8a880, glow: 0xffd098, land: 0x584838 }, water: [0xe8c060, 0xb88430, 0x5c3c14, 0x705030, 1, 0.5, 0.7], map: { open: '#c0a07c', shut: '#3c2c28' } },
   // The Black Temple: slate gone green under black iron, fel light.
   blacktemple: { floor: ['#30262a', '#6a5850'], road: '#745c60', light: [0x443a3c, 46, 106, 1.08, 0xe8f0e4, 1.05, 0xf4f4e4],
     sky: { zenith: 0x0c1814, cloud: 0x2c4838, glow: 0x80ff60, land: 0x16241c }, water: [0x3c9078, 0x1c5444, 0x0a241c, 0x2c4038, 1, 0.5, 0.7], map: { open: '#6c8074', shut: '#1c2a24' } },
   // Serpentshrine: blue-green plates over the pools. The Eye: violet and gold. Hyjal: the burnt slopes under the World Tree.
-  serpentshrine: { floor: ['#3a2920', '#74543f'], road: '#5c8484', light: [0x30505a, 44, 102, 1.05, 0xe0f0f0, 1.0, 0xf0f8f0],
+  serpentshrine: { floor: ['#2e3a22', '#5a6638'], road: '#7c8a44', light: [0x30505a, 44, 102, 1.05, 0xe0f0f0, 1.0, 0xf0f8f0],
     sky: { zenith: 0x06181c, cloud: 0x1c4850, glow: 0x50d8e0, land: 0x0c2428 }, water: [0x2c8c98, 0x144c60, 0x0a2c38, 0x2c5054, 1, 0.5, 0.8], map: { open: '#649090', shut: '#183034' } },
-  tempestkeep: { floor: ['#5a4890', '#8272ba'], road: '#9080c0', light: [0x4c3080, 46, 105, 1.05, 0xece8f4, 1.05, 0xfff4e0],
+  tempestkeep: { floor: ['#6a3c58', '#9a6680'], road: '#b080a0', light: [0x4c3080, 46, 105, 1.05, 0xece8f4, 1.05, 0xfff4e0],
     sky: { zenith: 0x180c30, cloud: 0x503078, glow: 0xff9ce0, land: 0x20143c }, water: [0x7c50b0, 0x402070, 0x20103c, 0x54407c, 1, 0.5, 0.7], map: { open: '#8c7cb0', shut: '#302448' } },
-  hyjalsummit: { floor: ['#46543a', '#6c7850'], road: '#7c7058', light: [0x44504c, 48, 112, 1.1, 0xeef0e8, 1.15, 0xfff0dc],
+  hyjalsummit: { floor: ['#4a5a2c', '#74803e'], road: '#7c7058', light: [0x44504c, 48, 112, 1.1, 0xeef0e8, 1.15, 0xfff0dc],
     sky: { zenith: 0x243040, cloud: 0x5c6460, glow: 0xffb070, land: 0x2c3828 }, water: [0x3c8ca8, 0x1c4c68, 0x10303c, 0x4c5c44, 1, 0.6, 0.8], map: { open: '#7c8860', shut: '#303c2c' } },
   // Karazhan: blue-violet flags under gold light. Gruul's Lair: red earth. Magtheridon's: iron and green.
   karazhan: { floor: ['#33324a', '#605e74'], road: '#706a80', light: [0x302e50, 44, 100, 1.0, 0xe4e4f0, 0.95, 0xf8ecdc],
     sky: { zenith: 0x0c0c24, cloud: 0x30305c, glow: 0x7090ff, land: 0x18183c }, water: [0x70b0ff, 0x2c509c, 0x0c1c44, 0x3c3864, 1, 0.5, 0.7], map: { open: '#7470a0', shut: '#24223c' } },
   gruulslair: { floor: ['#4c2e22', '#7a4a34'], road: '#8a6046', light: [0x5c3420, 46, 105, 0.92, 0xe8e8f0, 0.95, 0xf4f0ec],
     sky: { zenith: 0x2c1410, cloud: 0x5c3020, glow: 0xff9050, land: 0x2c1810 }, water: [0xc06840, 0x6c3020, 0x2c140c, 0x5c3c30, 1, 0.5, 0.7], map: { open: '#94705c', shut: '#3c2820' } },
-  magtheridonslair: { floor: ['#22322f', '#4c6660'], road: '#5c6c68', light: [0x1c4034, 46, 105, 1.0, 0xe0ece8, 1.0, 0xf4f8f0],
+  magtheridonslair: { floor: ['#1c3430', '#3e6a62'], road: '#5c6c68', light: [0x1c4034, 46, 105, 1.0, 0xe0ece8, 1.0, 0xf4f8f0],
     sky: { zenith: 0x081814, cloud: 0x1c443a, glow: 0x50ff80, land: 0x102420 }, water: [0x60ff90, 0x20803c, 0x082c14, 0x2c3c38, 1, 0.5, 0.7], map: { open: '#647870', shut: '#1c2826' } },
   // Naxxramas: violet flags and brown brick, the slime's green under everything.
   naxxramas: { floor: ['#2a2234', '#584a64'], road: '#6c5470', light: [0x3a2c54, 44, 100, 1.05, 0xe0dcec, 1.15, 0xffe8d0],

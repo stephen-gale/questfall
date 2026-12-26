@@ -7,7 +7,7 @@ import type { ZoneKind } from './world';
 import type { QuestId } from './talents';
 import type { MarkKind } from './landmarks';
 import type { AbilityId, RageAbility } from './tuning';
-import type { ClassId, Item, ItemKind, Kit, Style, SetTier } from './loot';
+import type { ClassId, Item, ItemKind, Kit, ShotWith, Style, SetTier } from './loot';
 import type { Effects, Talents } from './talents';
 import type { SkillId } from './skills';
 import type { Rival } from './rivals';
@@ -166,6 +166,7 @@ export interface State {
   level: number; xp: number; xpRun: number; rageAbility: RageAbility; talents: Talents; gear: Effects; fx: Effects; kills: number;
   /** What's worn (armour, and each fighting style's weapons) and the style in use: switch any time. */
   kit: Kit; style: Style;
+  shot?: ShotWith; // what a Hunter shoots with, by race (none given: a bow)
   cls: ClassId; // the class: the Knight, the Archer (Auto Shot from range) or the Mage (Shoot from range, the Archer's twin)
   trained?: AbilityId[]; // the abilities trained at the class's trainer (MONEY.train; none given: every one its level allows, as before training cost gold)
   ranks?: Partial<Record<AbilityId, number>>; // each trained ability's rank bought (RANK; none listed: rank 1; none given: every rank, as before ranks)

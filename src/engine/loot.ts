@@ -39,10 +39,16 @@ export const STYLE_NAMES: Record<Style, string> = { shield: 'Weapon and shield',
 /** Weapon types (WoW's): swords, axes and maces come one- or two-handed; daggers and fist weapons only one-handed, spears
  *  (polearms) only two-handed; bows and crossbows are ranged (the Archer's), and so are wands and the casters' staves; the
  *  Druid fights with a staff in both hands. */
-export type WeaponType = 'sword' | 'axe' | 'mace' | 'spear' | 'dagger' | 'fist' | 'bow' | 'crossbow' | 'staff' | 'wand';
+export type WeaponType = 'sword' | 'axe' | 'mace' | 'spear' | 'dagger' | 'fist' | 'bow' | 'crossbow' | 'gun' | 'staff' | 'wand';
 export const ONE_TYPES: WeaponType[] = ['sword', 'axe', 'mace', 'dagger', 'fist'];
 export const TWO_TYPES: WeaponType[] = ['sword', 'axe', 'mace', 'spear', 'staff'];
-export const RANGED_TYPES: WeaponType[] = ['bow', 'crossbow', 'staff', 'wand'];
+export const RANGED_TYPES: WeaponType[] = ['bow', 'crossbow', 'gun', 'staff', 'wand'];
+/** What a Hunter shoots with goes by race, as each starts out in WoW (Steve 2026-12-26: "just have it so they don't have proficiency for it so
+ *  it doesn't drop"): which race has which, `shotOf` in src/ui/races.ts. Only their own kind ever drops for them. */
+export type ShotWith = 'bow' | 'crossbow' | 'gun';
+const SHOTS: readonly WeaponType[] = ['bow', 'crossbow', 'gun'];
+/** Whether a weapon of this type is made for someone who shoots with `shot`: any but the other two's. */
+export const suits = (weapon: WeaponType | undefined, shot: ShotWith = 'bow') => !weapon || !SHOTS.includes(weapon) || weapon === shot;
 
 // ── Classes ────────────────────────────────────────────────────────────────────────────────────────────────────────
 /** The three classes: the Knight (plate, Strength), the Archer (leather, Agility) and the Mage (cloth, Intellect). */
@@ -69,7 +75,7 @@ export const NO_BLOCK: ClassId[] = ['rogue', 'druid', 'dreadknight'];
  *  quiver (the Archer: no melee weapons at all). */
 export const CLASS_GEAR: Record<ClassId, { kinds: ItemKind[]; weapons: WeaponType[] }> = {
   knight: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'one', 'shield', 'two'], weapons: ['sword', 'axe', 'mace', 'spear', 'dagger', 'fist'] },
-  archer: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'ranged', 'quiver'], weapons: ['bow', 'crossbow'] },
+  archer: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'ranged', 'quiver'], weapons: ['bow', 'crossbow', 'gun'] },
   mage: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'ranged', 'orb'], weapons: ['staff', 'wand'] },
   // The Rogue: leather, and daggers, fist weapons and one-handed swords, axes and maces (one in each hand from level 10); no shields, no two-handers.
   rogue: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'one'], weapons: ['dagger', 'sword', 'mace', 'axe', 'fist'] },
@@ -200,10 +206,10 @@ export const MAGE_SUFFIXES: { name: string; stats: Stat[] }[] = [
 export const BRACKETS = GREEN_SUITS.plate.map(x => x.name), LEATHER_BRACKETS = GREEN_SUITS.leather.map(x => x.name), CLOTH_BRACKETS = GREEN_SUITS.cloth.map(x => x.name), MAIL_BRACKETS = GREEN_SUITS.mail.map(x => x.name);
 /** Which class an item level belongs to: 1–10 Recruit's, 11–20 Green Iron … 51–60 Warleader's. */
 export const bracketOf = (level: number) => Math.max(0, Math.min(BRACKETS.length - 1, Math.floor((level - 1) / 10)));
-/** Whose an item is, by what it's made of: the Archer's (leather, bows, crossbows, quivers), the Mage's (cloth,
+/** Whose an item is, by what it's made of: the Archer's (leather, bows, crossbows, guns, quivers), the Mage's (cloth,
  *  staves, wands, orbs), or the Knight's (named by plate's classes). */
 export const ownerOf = (kind: ItemKind, weapon?: WeaponType, material?: ArmourType): ClassId =>
-  material === 'mail' ? 'shaman' : material === 'leather' || weapon === 'bow' || weapon === 'crossbow' || kind === 'quiver' ? 'archer'
+  material === 'mail' ? 'shaman' : material === 'leather' || SHOTS.includes(weapon!) || kind === 'quiver' ? 'archer'
     : material === 'cloth' || (weapon === 'staff' && kind === 'ranged') || weapon === 'wand' || kind === 'orb' ? 'mage' : 'knight';
 /** Each class's armour, by class of level: the greens' suits (gearNames.ts), the Dread Knight's last his own. */
 export const BRACKETS_OF: Record<ClassId, string[]> = {
@@ -376,7 +382,10 @@ export const hasSet = (cls: ClassId, tier: SetTier) => !!SETS[tier][cls].name;
 export const tiersOf = (cls: ClassId): SetTier[] => SETS.map((_, t) => t as SetTier).filter(t => hasSet(cls, t));
 /** What WoW calls each. */
 export const TIER_NAMES = ['0', '0.5', '1', '2', '2.5', '3', '4', '5', '6', '7', '8', '9', '10'] as const;
-const PIECES = new Map(SETS.flatMap((sets, tier) => CLASSES.flatMap(cls => Object.entries(sets[cls].pieces).map(([kind, p]) => [`${kind}:${p.name}`, { cls, tier: tier as SetTier }] as const))));
+/** A Hunter's set's bow as a race that shoots something else has it (WoW's sets have no weapon of their own). */
+const shotName = (name: string, shot: ShotWith) => shot === 'bow' ? name : name.replace(/^Thunderstring, /, '').replace(/Bow\b/, shot === 'gun' ? 'Rifle' : 'Crossbow');
+const PIECES = new Map(SETS.flatMap((sets, tier) => CLASSES.flatMap(cls => Object.entries(sets[cls].pieces).flatMap(([kind, p]) =>
+  (p.weapon === 'bow' ? ['bow', 'crossbow', 'gun'] as const : ['bow'] as const).map(shot => [`${kind}:${p.weapon === 'bow' ? shotName(p.name, shot) : p.name}`, { cls, tier: tier as SetTier }] as const)))));
 /** The sets' names before they took WoW's (2026-12-23), as every piece's had them: one saved then is its set's still, renamed as it loads (freshPiece). */
 const WERE: readonly (readonly [string, ClassId, SetTier])[] = [
   ['Ashen Crown', 'knight', 2], ['Stormrunner', 'archer', 2], ['Starweaver', 'mage', 2], ['Shadowveil', 'rogue', 2], ['Dawnchoir', 'priest', 2], ['Hollow Pact', 'warlock', 2], ['Sunward Oath', 'paladin', 2], ['Earthcaller', 'shaman', 2], ['Grovewarden', 'druid', 2],
@@ -402,15 +411,16 @@ export const epicsLeft = (cls: ClassId, have: Partial<Record<ItemKind, number>> 
  *  Tier 0.5 was the blue set of levels 50 to 60: a blue piece of it is Tier 0's now.) */
 export const freshPiece = (it: Item): Item => {
   const w = it.rarity === 'epic' && it.level === EPIC.level ? WERE.find(([was, cls, tier]) => it.name.includes(was) && SETS[tier][cls].pieces[it.kind]) : undefined, p = pieceOf(it) ?? (w && { cls: w[1], tier: w[2] });
-  return p ? epicItem(p.cls, it.kind, it.id, it.rarity === 'blue' ? 0 : p.tier) : it;
+  return p ? epicItem(p.cls, it.kind, it.id, it.rarity === 'blue' ? 0 : p.tier, it.weapon as ShotWith | undefined) : it;
 };
 /** A piece of a class's set (Tier 0's blue, the rest epic): item level 60, `EPIC.budget` × a green's points in its main attribute and Stamina
  *  (60/40), a weapon's or armour's base of the level. */
-export function epicItem(cls: ClassId, kind: ItemKind, id: number, tier: SetTier = 2): Item {
+export function epicItem(cls: ClassId, kind: ItemKind, id: number, tier: SetTier = 2, shot: ShotWith = 'bow'): Item {
   const p = SETS[tier][cls].pieces[kind]!, level = EPIC.level, material: ArmourType | undefined = ARMOUR_KINDS.includes(kind) ? ARMOUR_OF[cls] : undefined;
   const points = Math.round(LOOT.budget(level) * (LOOT.weight[kind] ?? 1) * EPIC.budget[tier]), main = Math.round(points * 0.6);
   const item: Item = { id, kind, name: p.name, level, rarity: tier ? 'epic' : 'blue', suffixes: [], stats: { [PRIMARY[cls]]: main, sta: points - main } };
   if (p.weapon) { item.weapon = p.weapon; item.damage = ratingFor(level); }
+  if (p.weapon === 'bow') { item.weapon = shot; item.name = shotName(p.name, shot); }
   if (material && material !== 'plate') item.material = material;
   if (ARMOUR_SHARE[kind]) item.armour = armourFor(kind, level, material);
   return item;
@@ -445,8 +455,10 @@ export const sellPrice = (it: Item) => it.kind === 'junk' ? it.value ?? 1
   : Math.max(1, Math.round(MONEY.green(it.level) * (it.rarity === 'poor' ? MONEY.poor : it.rarity === 'blue' ? MONEY.blue : it.rarity === 'epic' ? MONEY.epic : 1)));
 /** Rarity colours, WoW-style: green uncommon, blue rare. */
 export const RARITY_COLOUR: Record<Rarity, number> = { poor: 0x9d9d9d, green: 0x1eff00, blue: 0x2a8cff, epic: 0xa335ee };
-/** What a new character starts with: a poor (grey) sword and shield (the Knight), bow (the Archer) or wand (the Mage). */
-export const starterGear = (cls: ClassId = 'knight'): Partial<Record<GearSlot, Item>> => cls === 'shaman' ? {
+/** What each Hunter starts with. */
+const STARTERS: Record<ShotWith, string> = { bow: 'Warped Shortbow', crossbow: 'Weathered Crossbow', gun: 'Old Blunderbuss' };
+/** What a new character starts with: a poor (grey) sword and shield (the Knight), bow, crossbow or gun (the Archer) or wand (the Mage). */
+export const starterGear = (cls: ClassId = 'knight', shot: ShotWith = 'bow'): Partial<Record<GearSlot, Item>> => cls === 'shaman' ? {
   ranged: { id: 2, kind: 'ranged', name: 'Gnarled Staff', level: 1, rarity: 'poor', weapon: 'staff', damage: ratingFor(1), suffixes: [], stats: {} },
 } : cls === 'paladin' ? {
   main: { id: 1, kind: 'one', name: 'Worn Mace', level: 1, rarity: 'poor', weapon: 'mace', damage: ratingFor(1), suffixes: [], stats: {} },
@@ -460,7 +472,7 @@ export const starterGear = (cls: ClassId = 'knight'): Partial<Record<GearSlot, I
 } : cls === 'rogue' ? {
   main: { id: 1, kind: 'one', name: 'Worn Dagger', level: 1, rarity: 'poor', weapon: 'dagger', damage: ratingFor(1), suffixes: [], stats: {} },
 } : cls === 'archer' ? {
-  ranged: { id: 2, kind: 'ranged', name: 'Warped Shortbow', level: 1, rarity: 'poor', weapon: 'bow', damage: ratingFor(1), suffixes: [], stats: {} },
+  ranged: { id: 2, kind: 'ranged', name: STARTERS[shot], level: 1, rarity: 'poor', weapon: shot, damage: ratingFor(1), suffixes: [], stats: {} },
 } : {
   main: { id: 1, kind: 'one', name: 'Worn Shortsword', level: 1, rarity: 'poor', weapon: 'sword', damage: ratingFor(1), suffixes: [], stats: {} },
   shield: { id: 2, kind: 'shield', name: 'Battered Buckler', level: 1, rarity: 'poor', armour: Math.round(armourFor('shield', 1) * 0.6), suffixes: [], stats: {} },
@@ -479,7 +491,7 @@ export function setProgress(items: (Item | undefined)[], cls: ClassId, level: nu
  *  run it is: every drop is made for that class. `have`: the best class of each kind you hold (haveOf): kinds missing
  *  in the dropping item's class come `LOOT.missing` times as often. From level EPIC.from a blue is a piece of the class's Tier 0
  *  you don't hold, then (`looks`: every armour piece ever found) one never found though you wear better, till you've had all of them. */
-export function rollItem(seed: number, base: number, id: number, rarity: Rarity = 'green', charLevel = 99, cls: ClassId = 'knight', have?: Partial<Record<ItemKind, number>>, starter = false, looks?: string[]): [Item, number] {
+export function rollItem(seed: number, base: number, id: number, rarity: Rarity = 'green', charLevel = 99, cls: ClassId = 'knight', have?: Partial<Record<ItemKind, number>>, starter = false, looks?: string[], shot?: ShotWith): [Item, number] {
   let s = seed;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const pick = <T>(xs: T[]) => xs[Math.floor(r() * xs.length)];
@@ -487,7 +499,7 @@ export function rollItem(seed: number, base: number, id: number, rarity: Rarity 
   const rolled = Math.min(MAX_LEVEL, Math.max(1, base) + Math.floor(r() * 6)); // (from the bottom of the mobs' band: mobBase)
   if (rarity === 'blue' && charLevel >= EPIC.from && bracketOf(base + 5) === bracketOf(EPIC.level)) {
     const need = epicsLeft(cls, have, [], 0), left = need.length ? need : epicsLeft(cls, have, [], 0, looks);
-    if (left.length) return [epicItem(cls, pick(left), id, 0), s];
+    if (left.length) return [epicItem(cls, pick(left), id, 0, shot), s];
   }
   const level = starter ? Math.min(rolled, LOOT.starterBelow - 1) : rolled; // (`starter`: a Recruit's piece, one you're missing if any)
   const want = bracketOf(level);
@@ -496,7 +508,7 @@ export function rollItem(seed: number, base: number, id: number, rarity: Rarity 
   const drops = starter && missing.length ? missing : all.map(([k, x]): [ItemKind, number] => [k, x * (have && (have[k] ?? -1) < want ? LOOT.missing : 1)]);
   let w = r() * drops.reduce((a, [, x]) => a + x, 0), kind: ItemKind = 'head';
   for (const [k, x] of drops) { if ((w -= x) < 0) { kind = k; break; } }
-  const mine = (xs: WeaponType[]) => xs.filter(x => CLASS_GEAR[forCls].weapons.includes(x));
+  const mine = (xs: WeaponType[]) => xs.filter(x => CLASS_GEAR[forCls].weapons.includes(x) && suits(x, shot));
   const weapon = kind === 'one' ? pick(mine(ONE_TYPES)) : kind === 'two' ? pick(mine(TWO_TYPES)) : kind === 'ranged' ? pick(mine(RANGED_TYPES)) : undefined;
   const material: ArmourType | undefined = ARMOUR_KINDS.includes(kind) ? ARMOUR_OF[forCls] : undefined;
   const fine = rarity === 'blue' || rarity === 'epic', share1 = LOOT.budget(level) * (LOOT.weight[kind] ?? 1), bluePoints = Math.round(share1 * LOOT.blue);
@@ -589,6 +601,13 @@ function named(it: Item): Item {
   if (!n || it.kind === 'junk' || it.rarity === 'poor') return it;
   const plain = baseName(it.kind, it.level, it.weapon, armourType(it), dread, n > 1, it.id);
   return { ...it, name: n > 1 ? plain : `${plain} ${it.suffixes[0]}` };
+}
+/** A Hunter's weapon from before each race had its own (2026-12-26), as the kind they shoot with: as good, under that one's name. A
+ *  boss's own (`keep`) stays what it is, till they find better. */
+export function toShot(it: Item, shot: ShotWith, keep: (it: Item) => boolean): Item {
+  if (it.kind !== 'ranged' || suits(it.weapon, shot) || keep(it)) return it;
+  const tier = setTier(it);
+  return tier !== undefined ? epicItem('archer', it.kind, it.id, tier, shot) : it.rarity === 'poor' ? { ...it, weapon: shot, name: STARTERS[shot] } : named({ ...it, weapon: shot });
 }
 /** Items saved before plate (a single weapon slot), or with this morning's direct stats: the same item in today's
  *  terms: its slot (the old weapon slot is the main hand), item level and points, as attributes (Damage → Strength,

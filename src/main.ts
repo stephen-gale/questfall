@@ -67,7 +67,7 @@ import { setsWorn } from './ui/gearLook';
 import { fetchWorn } from './ui/tierSets';
 import { figureOf, loadModels, requestAhead, type ModelKey } from './ui/models';
 import { randomName } from './ui/famousNames';
-import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_HOME, RACE_NAMES, factionOf, raceOf, racesFor, type Faction, type RaceId } from './ui/races';
+import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_HOME, RACE_NAMES, factionOf, raceOf, racesFor, shotOf, type Faction, type RaceId } from './ui/races';
 import { guardName, isGarrison } from './engine/garrison';
 import { rankName, rivalName, RIVALS, typeOfRival, type Rival } from './engine/rivals';
 import { View, shapeOf, LOOT_COLOURS, coatOf, enemyFigure, enemyModel, enemyReady, idleClip, mobModels, questMob, setFlight } from './ui/view';
@@ -906,8 +906,6 @@ async function start() {
     ghostEl.querySelector('span')!.textContent = 'Hold the big button and drag to move';
   };
   let movedFor = 0;
-  // Auto attack on: the weapon's disc on the portrait, pulsing (as WoW's Attack button).
-  $('atk').innerHTML = gameIcon(!isRanged(CLS) ? 'strike' : CLS === 'archer' ? 'ranged_bow' : 'ranged_wand');
   /** The hint line over the frames: one that's said once, gone after a while (`showHint`), or the next thing a new
    *  player hasn't done yet, there till they do it (`guide`, src/ui/hints.ts). */
   const hintEl = $('hint');
@@ -1325,6 +1323,9 @@ async function start() {
     statsBtn.classList.add('hidden');
     live = true; runLost = r.runLost; runTime = r.runTime;
     state = r.state; seed = state.seed; knownBefore = null; // (what he knows on coming back isn't new)
+    if (profile.cls === 'archer') state.shot = shotOf(profile);
+    // Auto attack on: the weapon's disc on the portrait, pulsing (as WoW's Attack button).
+    $('atk').innerHTML = gameIcon(!isRanged(profile.cls) ? 'strike' : profile.cls === 'archer' ? `ranged_${shotOf(profile)}` : 'ranged_wand');
     state.bounty = true; // (Last Stand: bounties, whatever the save)
     fixCounts(state); tidyBounties(state); // (an old save's Questfall quests gone: three bounties, one a zone)
     fitCamps(state); // (camps from an older layout started afresh)
@@ -1855,7 +1856,7 @@ async function start() {
     return box;
   };
   const closeTip = () => { overlay.querySelectorAll('.tip, .tipcover').forEach(n => n.remove()); overlay.querySelectorAll('.sel').forEach(n => n.classList.remove('sel')); };
-  const WEAPON_NAMES: Record<string, string> = { sword: 'Sword', axe: 'Axe', mace: 'Mace', spear: 'Polearm', dagger: 'Dagger', fist: 'Fist Weapon', bow: 'Bow', crossbow: 'Crossbow', staff: 'Staff', wand: 'Wand' };
+  const WEAPON_NAMES: Record<string, string> = { sword: 'Sword', axe: 'Axe', mace: 'Mace', spear: 'Polearm', dagger: 'Dagger', fist: 'Fist Weapon', bow: 'Bow', crossbow: 'Crossbow', gun: 'Gun', staff: 'Staff', wand: 'Wand' };
   const ARMOUR_NAMES = { plate: 'Plate', leather: 'Leather', cloth: 'Cloth', mail: 'Mail' } as const;
   /** How many are in a stack, in its slot's corner. */
   const stackNo = (it: Item) => (it.count ?? 1) > 1 ? `<b class="stack">${it.count}</b>` : '';
@@ -2046,7 +2047,7 @@ async function start() {
       q('.left').innerHTML = tallies(st, found).map(t => t.kind === 'set' ? '' : `<p${t.got >= t.of ? ' class="full"' : ''}>${LEFT_NAMES[t.kind][t.of === 1 ? 0 : 1]}<b>${t.got} / ${t.of}</b></p>`).join('');
       const rep = REPUTATION.on ? repAt(st.zone, sideOf(state.townSeed)) : null; if (rep) q('.left').innerHTML += `<p>${esc(REPS[rep].name)}<b>${STANDINGS[standingWith(state.recent, rep)]}</b></p>`;
       // Its bosses' own gear your class can use, on a face of their own (finds, not part of Completed: another place's may be better by then).
-      const arms = armsAt(bossesAt(st.zone), profile.cls), had = arms.filter(a => state.recent.arms?.includes(a.look));
+      const arms = armsAt(bossesAt(st.zone), profile.cls, shotOf(profile)), had = arms.filter(a => state.recent.arms?.includes(a.look));
       q('.toarms').hidden = !one || !arms.length; q('.toarms').innerHTML = `Bosses' loot<b>${had.length} / ${arms.length}</b>`;
       const got = set === null ? null : setGot(set);
       q('.setline').hidden = !got || face === 'all' || face === 'lore' || face === 'arms'; q('.setline').innerHTML = got ? `${got.name}<span>${got.n}</span>` : '';
@@ -2073,10 +2074,10 @@ async function start() {
         });
       } else if (face === 'pieces' && set !== null) {
         const kinds = Object.keys(SETS[set][profile.cls].pieces) as ItemKind[], full = profile.bag.length >= bagSize(profile);
-        list.innerHTML = `<div class="rewards">${kinds.map(k => { const it = epicItem(profile.cls, k, 0, set); return `<button class="rw" data-piece="${k}" aria-label="${esc(it.name)}">${itemIcon(it, 38)}${gotPiece(k, set) ? '<i class="up">✓</i>' : ''}</button>`; }).join('')}</div><div class="rwinfo"></div><div class="foot"><button class="ok trade" disabled>${full ? 'Bag full' : `Trade ${price} tokens`}</button></div>`;
+        list.innerHTML = `<div class="rewards">${kinds.map(k => { const it = epicItem(profile.cls, k, 0, set, shotOf(profile)); return `<button class="rw" data-piece="${k}" aria-label="${esc(it.name)}">${itemIcon(it, 38)}${gotPiece(k, set) ? '<i class="up">✓</i>' : ''}</button>`; }).join('')}</div><div class="rwinfo"></div><div class="foot"><button class="ok trade" disabled>${full ? 'Bag full' : `Trade ${price} tokens`}</button></div>`;
         let kind: ItemKind | null = null;
         for (const b of list.querySelectorAll<HTMLElement>('[data-piece]')) b.addEventListener('click', () => {
-          kind = b.dataset.piece as ItemKind; const it = epicItem(profile.cls, kind, 0, set); sfx.pick();
+          kind = b.dataset.piece as ItemKind; const it = epicItem(profile.cls, kind, 0, set, shotOf(profile)); sfx.pick();
           list.querySelectorAll('.rw').forEach(o => o.classList.toggle('sel', o === b)); list.querySelector('.rwinfo')!.innerHTML = itemCard(it) + versus(it);
           list.querySelector<HTMLButtonElement>('.trade')!.disabled = full || has < price;
         });
