@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ARMOUR_SLOTS, type ClassId, type SetTier } from '../engine/loot';
-import { accountLine, heroLine, hhmm, losses, purse } from './dashboard';
+import { achievementsOf } from './achievements';
+import { accountLine, heroLine, hhmm, losses, purse, setsDone } from './dashboard';
 import { ZONE_RARES } from '../engine/rares';
 import { lookKey, parseProfile } from './profile';
 import { emptyStats } from './stats';
@@ -11,8 +12,11 @@ describe('the home screen\'s figures', () => {
   it('counts a set only once all eight pieces are found', () => {
     const h = hero('mage', [0, 3]);
     h.profile.looks!.push(lookKey('head', 4));
-    expect(heroLine(h).sets).toBe(2);
-    expect([heroLine(h).setsAll, heroLine(hero('dreadknight', [9])).setsAll, heroLine(hero('dreadknight', [9])).sets]).toEqual([13, 4, 1]);
+    expect(setsDone(h.profile)).toEqual([0, 3]);
+  });
+  it('counts a character\'s achievements with those every character shares, each once, of their own class\'s and side\'s', () => {
+    const h = { ...hero('dreadknight', [], { race: 'orc' }), stats: { ...emptyStats(), earned: { level10: 1, pets1: 1 } } };
+    expect(heroLine(h, { ...emptyStats(), earned: { pets1: 1, rares1: 1 } }).achievements).toEqual([3, achievementsOf('dreadknight', 'horde').length]);
   });
   it('counts what two characters share once, and sets by class', () => {
     const a = hero('mage', [0], { rides: true, mounts: ['brown'] }), one = accountLine([a], emptyStats());

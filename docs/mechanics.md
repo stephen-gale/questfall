@@ -179,12 +179,10 @@ out as they next enter the world (`settle`), the rest is dropped.
   the world in progress is still the `RunSave` in `src/ui/runSave.ts`.)
 - The home screen is a **dashboard** (`title` in `src/main.ts`, its figures in `src/ui/dashboard.ts`): a row for each character,
   the last played first, with their portrait and level, class icon, name in their class's colour (`CLASS_COLOUR` in
-  `src/ui/classes.ts`), money (no copper past a gold, no silver past a hundred), achievement points, gear sets complete, how
-  many of the Meeting Stone's dungeons and raids beaten, and time played. A set is complete once all eight of its armour pieces have been found (kept as transmog's
-  looks are, even once sold), of the 13 a class has. Tap a row to pick; its pencil changes name, race or sex, or deletes; **+ New
-  character** ends the list. Under them the **Account**: companions, mounts and rare elites (each kind once, whoever found or
-  slew it), every character's achievement points together, gear sets of all nine classes' 117, and time played (deleted
-  characters' too, and nothing else of theirs: the box that asks before deleting says what goes with them); and **Enter world**. Tapping a portrait shows that character on a dais (swipe to spin) with their pet and
+  `src/ui/classes.ts`), money (no copper past a gold, no silver past a hundred), achievements earned of all there are for them (those every
+  character shares among them, as on their Achievements screen), and time played. Tap a row to pick; its pencil changes name, race or sex, or deletes; **+ New
+  character** ends the list. Under them the total time played (deleted
+  characters' too, and nothing else of theirs: the box that asks before deleting says what goes with them) and **Enter world**. Tapping a portrait shows that character on a dais (swipe to spin) with their pet and
   companion. Dais and homeland are their race's, after WoW's own
   character screens: a filmed picture each, the character lit to match, with flames, snow, fireflies or petals live over it (`docs/dais.md`). (Settings top right; the Character screen is the portrait in the world). Picking only shows them; Enter world as
   another character swaps them in first (a reload, then straight in). Enter world carries on just where you were when you quit; a brand-new character starts in their

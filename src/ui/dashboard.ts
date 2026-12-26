@@ -1,11 +1,11 @@
-// The figures on the home screen (Steve 2026-12-24: "more like a dashboard"): a line for each character, and the
-// account's under them. Only read here, from each character's profile and stats as they're kept.
+// The figures on the home screen (Steve 2026-12-24: "more like a dashboard"): a line for each character, and
+// what the account holds in all. Only read here, from each character's profile and stats as they're kept.
 import { ARMOUR_SLOTS, CLASSES, tiersOf, type ClassId, type SetTier } from '../engine/loot';
 import { COMPANION_IDS } from '../engine/companions';
 import { MOUNT_IDS } from '../engine/mounts';
-import { ROAD, stepOf } from '../engine/rifts';
+import { homeSide } from '../engine/sides';
 import { ZONE_RARES } from '../engine/rares';
-import { pointsOf } from './achievements';
+import { tally } from './achievements';
 import { hasLook, type Profile } from './profile';
 import { emptyStats, migrateStats, rollUp, type Stats } from './stats';
 
@@ -20,12 +20,13 @@ const RARE_NAMES = [...new Set(Object.values(ZONE_RARES).flat().map(r => r.name)
 /** The class sets a character has found every piece of armour of, by tier. (As transmog collects them: kept once sold.) */
 export const setsDone = (p: Profile): SetTier[] => tiersOf(p.cls).filter(t => ARMOUR_SLOTS.every(sl => hasLook(p, sl, t)));
 
-/** A character's line. */
-export const heroLine = ({ profile, stats }: Hero) => ({
-  points: pointsOf(stats.earned), sets: setsDone(profile).length, setsAll: tiersOf(profile.cls).length, dungeons: [(profile.recent?.rifts ?? []).filter(stepOf).length, ROAD.length] as [number, number], played: stats.timePlayed,
-});
+/** A character's line: the achievements they've earned, those every character shares among them, of all there are for them. */
+export function heroLine({ profile, stats }: Hero, account: Stats) {
+  const { earned, total } = tally({ ...account.earned, ...stats.earned }, undefined, profile.cls, homeSide(profile.race));
+  return { achievements: [earned, total], played: stats.timePlayed };
+}
 
-/** The account's: what's collected by anyone, once each. Time is the account's own, so a deleted character's still counts. */
+/** The account's: what's collected by anyone, once each. */
 export function accountLine(heroes: Hero[], account: Stats) {
   const any = (of: (p: Profile) => readonly string[]) => new Set(heroes.flatMap(h => of(h.profile)));
   const sets = new Set(heroes.flatMap(h => setsDone(h.profile).map((t): `${ClassId}:${SetTier}` => `${h.profile.cls}:${t}`)));
@@ -34,9 +35,7 @@ export function accountLine(heroes: Hero[], account: Stats) {
     companions: [COMPANION_IDS.filter(c => pets.has(c)).length, COMPANION_IDS.length],
     mounts: [MOUNT_IDS.filter(m => mounts.has(m)).length, MOUNT_IDS.length],
     rares: [RARE_NAMES.filter(n => account.rares?.[n]).length, RARE_NAMES.length],
-    points: heroes.reduce((n, h) => n + pointsOf(h.stats.earned), pointsOf(account.earned)), // (the shared achievements are kept on the account, once)
     sets: [sets.size, CLASSES.reduce((n, c) => n + tiersOf(c).length, 0)],
-    played: account.timePlayed,
   };
 }
 

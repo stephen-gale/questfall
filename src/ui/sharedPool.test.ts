@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { addCompanion, addMount, buyMount, buyRiding, loadProfile, lookKey, ownMounts, ownPets, parseProfile, saveProfile } from './profile';
 import { applyBundle, localBundle, parseBundle } from './cloud';
 import { ARMOUR_SLOTS } from '../engine/loot';
-import { pointsOf } from './achievements';
 import { accountLine, parseStats } from './dashboard';
 import { findsById, sharedFinds } from './sharedPool';
 import { characters, deleteCharacter, newCharacter, selectCharacter, activeId } from './roster';
@@ -127,9 +126,9 @@ describe('the account without a deleted character', () => {
     const { a, s } = await open(); expect(a).toMatchObject({ timePlayed: 175, enemiesDefeated: 5, classes: { mage: 60 } }); expect(a.rares).toEqual({ Bushtail: 1 });
     expect(Object.keys(a.earned).sort()).toEqual(['class-mage', 'pets1', 'rares1']);
     s.trackTime(5); s.saveStats();
-    // Every figure of the Account panel, as if they'd never been, but for the time.
+    // Every count of the account's, as if they'd never been.
     const line = (st: typeof a) => accountLine(characters().map(r => ({ profile: parseProfile(r.character, sharedFinds()), stats: parseStats(r.stats) })), st);
-    expect(line(a)).toMatchObject({ companions: [1, 45], mounts: [0, 69], rares: [1, expect.any(Number)], sets: [0, expect.any(Number)], points: pointsOf({ 'class-mage': 1, pets1: 1, rares1: 1 }), played: 180 });
+    expect(line(a)).toMatchObject({ companions: [1, 45], mounts: [0, 69], rares: [1, expect.any(Number)], sets: [0, expect.any(Number)] });
  expect((await open()).a.timePlayed).toBe(180);
   });
 });

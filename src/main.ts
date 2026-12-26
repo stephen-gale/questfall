@@ -83,7 +83,7 @@ import { GIVER_SPOTS } from './engine/town';
 import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type SyncResult } from './ui/cloud';
 import { checkToken, getToken, setToken } from './ui/github';
 import { RUN_VERSION, loadRun, saveRun, staleRun, type RunSave } from './ui/runSave';
-import { accountLine, heroLine, hhmm, losses, parseStats, purse } from './ui/dashboard';
+import { heroLine, hhmm, losses, parseStats, purse } from './ui/dashboard';
 import { CharStage, RACE_SCENE, stageAhead } from './ui/charStage';
 import { activeId, canMake, characters, changeRace, changeSex, deleteCharacter, dropTestCharacter, isStale, newborn, newCharacter, newcomer, renameCharacter, selectCharacter, untouched } from './ui/roster';
 
@@ -1431,7 +1431,7 @@ async function start() {
   const PICK_KEY = 'laststand-pick', ENTER_KEY = 'laststand-enter';
   const session = (k: string, v?: string | null) => { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch { /* storage unavailable */ } return null; };
   // Home: a dashboard (Steve 2026-12-24): a row for each character (tap to pick; their portrait opens them on their dais,
-  // the cog renames, changes race or deletes), the account's totals under them, and Enter world at the bottom. Mute top
+  // the cog renames, changes race or deletes), the time played in all under them, and Enter world at the bottom. Mute top
   // left, Settings top right.
   type Row = ReturnType<typeof characters>[number];
   const profileOf = (r: Row, shared = sharedFinds()) => (r.active ? profile : parseProfile(r.character, shared));
@@ -1448,20 +1448,19 @@ async function start() {
     const n = (v: number) => v.toLocaleString('en-GB');
     const fig = (name: string, value: string) => `<span><small>${name}</small><b>${value}</b></span>`, of = ([have, all]: number[]) => `${n(have)}<i>/${n(all)}</i>`;
     const row = (r: Row, k: number) => {
-      const p = heroes[k].profile, l = heroLine(heroes[k]);
+      const p = heroes[k].profile, l = heroLine(heroes[k], getAccountStats());
       return `<div class="dashrow" data-id="${r.id}" role="button" aria-label="${esc(nameOf(p))}" style="--cc:${CLASS_COLOUR[p.cls]}">
         <button class="dashface" aria-label="View ${esc(nameOf(p))}"><canvas></canvas><em>${p.level}</em></button>
         <div class="dashwho">${gameIcon(`cls_${p.cls}`, 'clsicon')}<b>${esc(nameOf(p))}</b>${money(purse(p.gold ?? 0))}</div>
         <button class="dashedit" aria-label="Edit ${esc(nameOf(p))}">${gameIcon('edit')}</button>
-        <div class="dashfigs">${fig('Achievements', n(l.points))}${fig('Sets', of([l.sets, l.setsAll]))}${fig('Dungeons', of(l.dungeons))}${fig('Played', hhmm(l.played))}</div></div>`;
+        <div class="dashfigs">${fig('Achievements', of(l.achievements))}${fig('Played', hhmm(l.played))}</div></div>`;
     };
-    const a = accountLine(heroes, getAccountStats());
     show(`<div class="dash">
       <button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button>
       <button id="hset" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button>
       <h1 class="dashtitle">Questfall</h1>
       <div class="dashlist">${rows.map(row).join('')}<button class="dashnew alt" id="cnew">+ New character</button></div>
-      <div class="dashacct"><h2>Account</h2><div class="dashfigs">${fig('Companions', of(a.companions))}${fig('Mounts', of(a.mounts))}${fig('Rare elites', of(a.rares))}${fig('Achievement points', n(a.points))}${fig('Gear sets', of(a.sets))}${fig('Played', hhmm(a.played))}</div></div>
+      <p class="dashtotal">Total time played: <b>${hhmm(getAccountStats().timePlayed)}</b></p>
       <button id="go" class="start">Enter world</button></div>`, false, swap);
     const els = [...overlay.querySelectorAll<HTMLElement>('.dashrow')];
     const pick = (r: Row) => { picked = r; session(PICK_KEY, r.id); els.forEach(el => el.classList.toggle('on', el.dataset.id === r.id)); };

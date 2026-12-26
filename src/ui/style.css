@@ -1176,7 +1176,7 @@ button.ach.open .achparts { display: grid; }
 #overlay button.slot.mogpick { width: 100%; min-width: 0; height: auto; min-height: 0; aspect-ratio: 1; border-radius: 4px; }
 #overlay button.slot.mogpick.sel { outline-offset: -2px; box-shadow: none; }
 
-/* Home: a dashboard. The characters' rows scroll; the account's figures and Enter world stay at the foot, by the thumb.
+/* Home: a dashboard. The characters' rows scroll; the time played in all and Enter world stay at the foot, by the thumb.
    A row: portrait with the level on its rim, class icon, name and money, the cog, then its figures under them. */
 .dash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 10px;
   padding: calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 14px); }
@@ -1195,17 +1195,14 @@ button.ach.open .achparts { display: grid; }
 .dashwho .money { flex: none; font-size: 13px; }
 #overlay button.dashedit { min-width: 0; min-height: 0; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; background: none; border: 0; box-shadow: none; color: var(--muted); }
 .dashedit svg { width: 20px; height: 20px; fill: currentColor; }
-.dashfigs { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 6px 8px; }
-.dashrow .dashfigs { grid-column: 2 / 4; padding-right: 12px; grid-template-columns: 1fr 1fr 1.2fr auto; }
-.dashrow .dashfigs span:last-child { min-width: 66px; }
+.dashfigs { grid-column: 2 / 4; display: flex; gap: 28px; }
 .dashfigs span { display: grid; gap: 1px; justify-items: start; }
 #overlay .dashfigs small { font: 12px/14px var(--body); color: var(--muted); white-space: nowrap; }
 .dashfigs b { font: 15px/18px var(--title); color: var(--text); white-space: nowrap; }
 .dashfigs i { font-style: normal; color: var(--muted); }
 #overlay button.dashnew { flex: none; width: 100%; min-height: 46px; padding: 0; font-size: 15px; color: var(--gold); }
-.dashacct { flex: none; width: 100%; max-width: 560px; padding: 8px 14px 10px; border-radius: 5px; background: var(--panel); box-shadow: inset 0 0 0 1px #6a6458; }
-#overlay .dashacct h2 { margin: 0 0 6px; font: 15px/18px var(--title); color: var(--gold); text-align: left; }
-.dashacct .dashfigs { grid-template-columns: repeat(3, auto); }
+#overlay .dashtotal { flex: none; margin: 0; font: 14px/20px var(--body); color: var(--muted); }
+.dashtotal b { font: 15px/20px var(--title); color: var(--text); }
 .dash #go { flex: none; }
 
 /* A character looked at from home, as WoW's character select: their homeland fills the screen (charStage.ts), they stand in the part
