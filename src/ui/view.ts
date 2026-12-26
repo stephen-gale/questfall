@@ -19,7 +19,7 @@ import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesFor, type GuardianId, type Gu
 import { GARRISON_TYPES, isGarrison, type GarrisonType } from '../engine/garrison';
 import { foesOf, isRival, RIVALS, RIVAL_RACES, RIVAL_TYPES, type Rival, type RivalType } from '../engine/rivals';
 import { rivalGear } from './rivalGear';
-import { LEADER, flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
+import { LEADER, flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, PUNCHES, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
 import { lookOf } from '../engine/maps';
 import { CELL, campFire, cellProps, tarOf, sceneKind, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type Zone } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
@@ -1831,7 +1831,8 @@ export class View {
     }
     if (a.kind === 'swing') {
       // Auto attack's swings take turns through the style's (the off hand its own); Heroic Strike and Cleave theirs.
-      const c = SWING_CLIPS[s.style], k = a.hand === 'off' ? c.off ?? onBeat(c.main[0]) : onBeat(a.with === 'heroic' ? c.heroic : a.with === 'cleave' ? c.cleave : c.main[a.n % c.main.length]);
+      const c = SWING_CLIPS[s.style], armed = s.kit?.styles?.[s.style], fist = a.with === 'auto' && (a.hand === 'off' ? armed?.off : armed?.weapon) === 'fist';
+      const k = fist ? a.hand === 'off' ? PUNCHES.off : PUNCHES.main[a.n % PUNCHES.main.length] : a.hand === 'off' ? c.off ?? onBeat(c.main[0]) : onBeat(a.with === 'heroic' ? c.heroic : a.with === 'cleave' ? c.cleave : c.main[a.n % c.main.length]);
       play(k.clip, clipTime(a.t, SWING.windup, SWING.recover, k.from, k.impact, k.to), 0.05);
       return;
     }
@@ -2499,7 +2500,7 @@ export class View {
         case 'xp': if (e.quest) { const q = at(e.pos.x, e.pos.z, 1.6); setTimeout(() => this.fx.text(q, `+${e.amount} XP`, 'xpquest'), 350); } else this.fx.text(at(e.pos.x, e.pos.z, -0.5), `+${e.amount} XP`, 'xpgain'); break;
         case 'companion': this.fx.ring(at(e.pos.x, e.pos.z, 0.1), 1.6, 0xffe08a, 0.5, 0.35); this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.7), new THREE.Vector3(0, 1, 0), 24, 0xffe9a8); this.companion.cheer(); break;
         case 'levelUp': sfx.ding(); buzz([30, 40, 30, 40, 80]); this.fx.levelUp(at(p.pos.x, p.pos.z, 0)); this.cheer = true; this.companion.cheer(); break;
-        case 'riftFull': sfx.gather(); buzz([60, 40, 160]); this.fx.kick(0.7); this.fx.ring(at(e.pos.x, e.pos.z), 5, 0x9a3cff, 1.1, 0.4); this.fx.scorch(e.pos.x, e.pos.z, 3, 0x9a3cff); break;
+        case 'dazed': sfx.cue('s_stun', 0.45); buzz([20, 30, 60]); this.fx.text(at(p.pos.x, p.pos.z, 0.5), 'Dazed', 'hurt'); break;
         case 'riftClear': this.rift.opening = true; setTimeout(() => sfx.portal(), 1800); /* (after the boss's horns) */ this.fx.ring(at(e.pos.x, e.pos.z), 4, 0x60b0ff, 1, 0.35); this.fx.embers(e.pos.x, e.pos.z, 2.4, 24, 0x60b0ff); break;
         case 'bossRises': sfx.bossRises(); buzz([80, 60, 120]); this.fx.kick(0.6); this.fx.ring(at(e.pos.x, e.pos.z), 3, 0x8a2aff, 1, 0.3); break;
         case 'move': {

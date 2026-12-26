@@ -391,7 +391,7 @@ describe('talents', () => {
 });
 
 describe('fighting styles and weapon types', () => {
-  const weapon = (kind: 'one' | 'two', w: 'sword' | 'axe' | 'mace' | 'spear', id = 1): Item => ({ id, kind, name: 'x', level: 1, weapon: w, damage: ratingFor(1), suffixes: [], stats: {} });
+  const weapon = (kind: 'one' | 'two', w: 'sword' | 'axe' | 'mace' | 'spear' | 'dagger' | 'fist' | 'staff', id = 1): Item => ({ id, kind, name: 'x', level: 1, weapon: w, damage: ratingFor(1), suffixes: [], stats: {} });
 
   it('two-handed and dual wield deal more and take more than weapon and shield', () => {
     const s = arena(); s.level = 18; s.kit = kitOf({ two: { id: 1, kind: 'two', name: 'x', level: 1, weapon: 'sword', damage: 10, suffixes: [], stats: {} }, off: { id: 2, kind: 'one', name: 'y', level: 1, weapon: 'sword', damage: 10, suffixes: [], stats: {} } });
@@ -406,7 +406,7 @@ describe('fighting styles and weapon types', () => {
 
   it('every style and weapon deals the same auto-attack damage over time', () => {
     const base = AUTO.shield.damage / AUTO.shield.speed;
-    for (const style of ['shield', 'two', 'dual'] as const) for (const w of ['sword', 'axe', 'mace', 'spear'] as const) {
+    for (const style of ['shield', 'two', 'dual'] as const) for (const w of ['sword', 'axe', 'mace', 'spear', 'dagger', 'fist', 'staff'] as const) {
       const a = AUTO[style], wt = WEAPON_TYPES[w];
       const dps = a.damage * wt.speed / (a.speed * wt.speed) + (a.off ? a.off / a.speed : 0);
       expect(dps / base, `${style} ${w}`).toBeGreaterThan(0.98); expect(dps / base, `${style} ${w}`).toBeLessThan(1.02);
@@ -429,6 +429,18 @@ describe('fighting styles and weapon types', () => {
     const s = at(18, ['brute', 0, -1.6]); s.kit = kitOf({ off: weapon('one', 'sword') }); setStyle(s, 'dual'); sure(s); s.enemies[0].hp = 99999; s.enemies[0].cd = 99;
     const r = run(s, secs(4), k => ({ strike: k === 0 }));
     expect(r.events.filter(e => e.type === 'swing' && e.hand === 'off').length).toBeGreaterThan(1);
+  });
+
+  it('a fist weapon\'s hand now and then strikes again at once', () => {
+    const again = (w: 'fist' | 'dagger') => { // (how many of 200 first swings another follows before the timer would let it)
+      let n = 0;
+      for (let k = 0; k < 200; k++) {
+        const s = at(18, ['brute', 0, -1.6]); s.kit = kitOf({ main: weapon('one', w) }); setStyle(s, 'shield'); sure(s); s.seed = k * 7919 + 1; s.enemies[0].hp = 99999; s.enemies[0].cd = 99;
+        if (run(s, secs(mods(s).swingTime * 0.8), i => ({ strike: i === 0 })).events.filter(e => e.type === 'swing').length > 1) n++;
+      }
+      return n / 200;
+    };
+    expect(again('dagger')).toBe(0); const f = again('fist'); expect(f).toBeGreaterThan(0.02); expect(f).toBeLessThan(0.09);
   });
 
   it('two-handed swings catch a second enemy in reach for half; a spear reaches further', () => {
