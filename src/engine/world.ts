@@ -5,6 +5,7 @@
 // the pirate cove) is a zone as big as the forest. Only the zone you're in is laid out and drawn. Scenery is worked out cell by cell (a pure function of the zone's seed and the cell),
 // which is what lets the game load it lazily as you move.
 import { rand } from './rng';
+import { standInWay } from './packs';
 import { VARIANTS, ROAD, SPREAD, type EnemyType } from './tuning';
 import type { Vec } from './types';
 import { mapFor } from './maps/pact';
@@ -277,6 +278,7 @@ export function zone(seed: number): Zone {
     for (const cells of [propCache, mended]) for (const k of [...cells.keys()]) if (k.startsWith(`${old}:`)) cells.delete(k);
   }
   const kind = zoneKind(seed), z = kind === 'town' ? townZone(seed) : biomeZone(seed, kind);
+  if (kind !== 'town' && MAPS[kind].dungeon) standInWay(z);
   cached.set(seed, z); lastSeed = seed; lastZone = z;
   return z;
 }
