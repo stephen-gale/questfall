@@ -15,6 +15,7 @@ import type { Vec } from './types';
 import { rand } from './rng';
 import { OVERLOOK } from './tuning';
 import { awayOf, settleOf, settleBits, type Settle } from './settlements';
+import { GREEN, WAY, WAYS, type Way } from './townLies';
 
 /** How big the pack's pieces are drawn: a wall section 8 m long and 4.4 m high, a cottage about 3.7 m tall. */
 export const TOWN_SCALE = 4;
@@ -69,7 +70,7 @@ export interface Town {
   /** The flight master, near the gate you start by (his beast's banner behind him): where he stands and faces, where you
    *  land flying in, and what he keeps on the roost beside him (peoples.ts, FLIERS). */
   flight: { at: Vec; face: number; land: Vec; roost?: { at: Vec; face: number }; beast?: Beast };
-  /** Where the quest board stands: a settlement's by its flight master (`boardSpot`). */
+  /** Where the quest board stands: a settlement's by the middle of its green (`boardSpot`). */
   board?: Vec;
   /** Cut into rock rather than walled (Orgrimmar): nothing grows round it, only its own cliffs. */
   canyon?: boolean;
@@ -147,7 +148,7 @@ export const walledOf = (k: string, side: Faction) => { const away = awayOf(k, s
 /** How many things stand about between a settlement's houses. */
 const SETTLE_BITS = 22;
 /** How many of its people's own things stand about a Horde town, and how many spots are tried for each: it goes in the barest. */
-const YARD_BITS = 14, YARD_TRIES = 60;
+const YARD_BITS = 14, YARD_TRIES = 200;
 /** What's being laid out: your city, a wild zone's settlement, or the camp pitched at a dungeon's way in. */
 export type TownKind = 'city' | 'settlement' | 'camp';
 
@@ -330,8 +331,29 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     && Math.hypot(p.x - start.x, p.z - start.z) > rr + 1.8
     && placed.every(q => Math.hypot(q.x - p.x, q.z - p.z) > q.rr + rr + 0.8)
     && [[x0, z0], [x1, z0], [x0, z1], [x1, z1]].every(([x, z]) => Math.hypot(p.x - x, p.z - z) > rr + 3)
-    && lanes.every(([a, b]) => segDist(p, a, b) > rr + 1);
+    && lanes.every(([a, b]) => segDist(p, a, b) > rr + 1)
+    && (!arrival || segDist(p, arrival.land, c) > rr + WAYS.out);
+  let arrival: ReturnType<typeof arriveOn> | undefined; // (a settlement's flight master and where you land, once he has his place)
   const lanes: [Vec, Vec][] = [];
+  // A settlement's middle is open (GREEN), its buildings round it, each a body's walk and more from the next.
+  const village = kind === 'settlement', lie = settle?.lie;
+  const onGreen = (p: Vec, rr: number) => village && Math.hypot(Math.max(0, Math.abs(p.x - c.x) - GREEN.x), Math.max(0, c.z - GREEN.n - p.z, p.z - c.z - GREEN.s)) < rr;
+  /** Of so many tries, the spot for a building nearest the side it's wanted on, or with the most room about it. */
+  const site = (rr: number, way: Way | undefined, tries: number, ok: (p: Vec) => boolean): Vec | null => {
+    const want = way && { x: c.x + WAY[way].x * (GREEN.x + rr), z: c.z + WAY[way].z * (GREEN.n + rr) };
+    // (The most cramped: a little less room between it and the rest, then its front a step on to the green.)
+    for (const [apart, over] of [[WAYS.apart, 0], [WAYS.round, 0], [0.8, 0], [0.8, 2]]) {
+      let best: Vec | null = null, score = Infinity;
+      for (let k = 0; k < tries; k++) {
+        const p = { x: x0 + r() * wide, z: z0 + r() * deep };
+        if (onGreen(p, rr - over) || !ok(p) || !room(p, rr) || placed.some(q => Math.hypot(q.x - p.x, q.z - p.z) < q.rr + rr + apart)) continue;
+        const sc = want ? Math.hypot(p.x - want.x, p.z - want.z) : -Math.min(6, ...placed.map(q => Math.hypot(q.x - p.x, q.z - p.z) - q.rr - rr));
+        if (sc < score) { best = p; score = sc; }
+      }
+      if (best) return best;
+    }
+    return null;
+  };
   const face = (p: Vec) => {
     let best = c, bd = Infinity;
     for (const [a, b] of streets) {
@@ -363,14 +385,15 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       pieces.push({ kind: kd, x: p.x + Math.sin(b) * d, z: p.z + Math.cos(b) * d, rot: r() * 6.28, scale: S, r: 0 });
     }
   };
-  const put = (kind: string, near: Vec | null, spread: number, tries = 60) => {
-    const rr = kind === 'tent' ? 1.7 : kind === 'hide' ? 2.5 : kind === 'fire' ? 0.8 : SIZE[kind];
+  const put = (kind: string, near: Vec | null, spread: number, tries = 60, way?: Way) => {
+    const rr = kind === 'tent' ? 1.7 : kind === 'hide' ? 2.5 : kind === 'fire' ? 0.8 : SIZE[kind], chosen = village ? site(rr, way, 400, () => true) : null;
+    if (village && !chosen) return false;
     for (let k = 0; k < tries; k++) {
-      const p = near ? { x: near.x + (r() - 0.5) * spread * 2, z: near.z + (r() - 0.5) * spread * 2 } : { x: x0 + r() * wide, z: z0 + r() * deep };
+      const p = chosen ?? (near ? { x: near.x + (r() - 0.5) * spread * 2, z: near.z + (r() - 0.5) * spread * 2 } : { x: x0 + r() * wide, z: z0 + r() * deep });
       if (!room(p, rr)) continue;
       placed.push({ ...p, rr });
-      // (Square to the walls: facing the nearest street, to the nearest quarter turn; Steve 2026-12-18: none askew.)
-      const rot = Math.round(face(p) / (Math.PI / 2)) * (Math.PI / 2);
+      // (Square to the walls: facing the nearest street, or a settlement's green, to the nearest quarter turn; Steve 2026-12-18: none askew.)
+      const rot = Math.round((village ? Math.atan2(c.x - p.x, c.z - p.z) : face(p)) / (Math.PI / 2)) * (Math.PI / 2);
       if (kind === 'hide') { pieces.push({ kind: 'lm_hidetent', ...p, rot, scale: 1.1, r: 2.1 }); return true; }
       if (kind === 'tent' || kind === 'fire') { pieces.push(kind === 'tent' ? { kind: 't_tent', ...p, rot, scale: S * BUILDING, r: rr * 0.8 } : { kind: 'lm_firepit', ...p, rot: 0, scale: 1, r: 0 }); if (kind === 'tent') clutter(p, rot, rr); return true; }
       pieces.push({ kind: `t_${kind}_${paint}`, ...p, rot, scale: S * BUILDING * (GROW[kind] ?? 1), r: FOOT[kind] || POSTS[kind] ? 0 : rr * 0.85, ...(GROW[kind] ? { sy: GROW_TALL } : {}) });
@@ -382,18 +405,14 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   };
   // One of the Horde's own buildings (pactTowns.ts): square to the walls, facing its street, but never its back to the camera;
   // a tall one only along the back of the town.
-  const raise = (kind: string, id: string, near: Vec | null, spread: number, tries: number, back = isTall(id)) => {
-    const rr = pactRoom(id);
-    for (let k = 0; k < tries; k++) {
-      const p = near ? { x: near.x + (r() - 0.5) * spread * 2, z: near.z + (r() - 0.5) * spread * 2 } : { x: x0 + r() * wide, z: z0 + r() * (back ? deep / 2 : deep) };
-      if ((back && p.z > c.z - 2) || !room(p, rr)) continue;
-      const turn = Math.round(face(p) / (Math.PI / 2)), rot = Math.abs(turn) === 2 ? (p.x < c.x ? Math.PI / 2 : -Math.PI / 2) : turn * Math.PI / 2, cos = Math.cos(rot), sin = Math.sin(rot);
-      placed.push({ ...p, rr });
-      pieces.push({ kind, ...p, rot, scale: 1, r: 0 });
-      for (const [x, z, rs] of pactSolids(kind)) pieces.push({ kind: '_wall', x: p.x + x * cos + z * sin, z: p.z - x * sin + z * cos, rot: 0, scale: 1, r: rs });
-      return true;
-    }
-    return false;
+  const raise = (kind: string, id: string, way?: Way, back = isTall(id)) => {
+    const rr = pactRoom(id), p = site(rr, way, 600, q => !back || q.z <= c.z - 2);
+    if (!p) return false;
+    const turn = Math.round(Math.atan2(c.x - p.x, c.z - p.z) / (Math.PI / 2)), rot = Math.abs(turn) === 2 ? (p.x < c.x ? Math.PI / 2 : -Math.PI / 2) : turn * Math.PI / 2, cos = Math.cos(rot), sin = Math.sin(rot);
+    placed.push({ ...p, rr });
+    pieces.push({ kind, ...p, rot, scale: 1, r: 0 });
+    for (const [x, z, rs] of pactSolids(kind)) pieces.push({ kind: '_wall', x: p.x + x * cos + z * sin, z: p.z - x * sin + z * cos, rot: 0, scale: 1, r: rs });
+    return true;
   };
   if (city) {
     // The city is hand-built (Steve, 2026-12-16: one fixed city, the same for everyone, like Stormwind): CITY_PLAN's
@@ -419,31 +438,18 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     put('market', null, 0, 400); put('fire', c, 8);
     for (let n = 0; n < 8; n++) put('tent', n < 3 ? c : null, 11);
   } else if (kit) {
-    // (Its great halls first, then its market, what stands in the middle, its homes and what's about them.)
-    const stand = ([kind, rr]: [string, number], near: Vec | null, spread: number, clear: number) => {
-      for (let k = 0; k < 300; k++) {
-        const p = near && k < 200 ? { x: near.x + (r() - 0.5) * spread * 2, z: near.z + (r() - 0.5) * spread * 2 } : { x: x0 + r() * wide, z: z0 + r() * deep };
-        if (!room(p, rr + clear)) continue;
-        placed.push({ ...p, rr: rr + clear }); pieces.push({ kind, ...p, rot: 0, scale: 1, r: rr }); return;
-      }
-    };
-    for (const id of kit.halls) if (!raise(`t_home_pt${id}`, id, null, 0, 500, true)) raise(`t_home_pt${id}`, id, null, 0, 300);
-    raise(`t_market_pt${kit.stall}`, kit.stall, null, 0, 900);
-    stand(kit.heart, c, 7, 0.4);
-    for (const id of kit.homes) raise(`t_home_pt${id}`, id, null, 0, 1200);
-    for (const id of walls ? kit.watch?.slice(1) ?? [] : kit.watch ?? []) raise(`t_watch_pt${id}`, id, null, 0, 200);
-    for (const a of kit.about ?? []) stand(a, null, 0, 0.3);
-  } else {
-    put(pick(['home_a', 'home_b']), start, 7); put(pick(['home_a', 'home_b']), start, 8);
-    if (big >= 3) { put('market', c, 8); put('well', c, 7); } else put(city && r() < 0.25 ? 'market' : 'well', c, 5);
-    if (city) put('tavern', big >= 3 ? c : null, big >= 3 ? 14 : 0);
-    const extras = big >= 3
-      ? ['blacksmith', 'church', 'lumbermill', 'windmill', ...Array.from({ length: Math.round(big * 4.5) }, (_, k) => (k % 2 ? 'home_a' : 'home_b'))]
-      : city ? ['home_a', 'home_b', 'home_a', 'home_b', pick(['blacksmith', 'church', 'lumbermill', 'blacksmith']), 'home_a', r() < 0.4 ? 'windmill' : 'home_b', 'home_a', 'home_b']
-        : ['market', 'home_b', 'home_a', 'home_b', settle?.big ?? pick(['church', 'lumbermill', 'windmill', 'blacksmith', 'blacksmith']), 'home_a', ...Array<string>(settle?.tents ?? 0).fill('hide')];
-    // (A settlement's first, its market (the only place to sell, Steve 2026-12-18), given every chance to fit. No tavern:
-    // the city's is the only one (Steve 2026-12-20).)
-    extras.forEach((k, n) => put(k, null, 0, big >= 3 ? 120 : !city && n < 2 ? 400 : 30));
+    // (Its great halls first, then its market, its homes and what's about them; what stands in the middle goes on the green, below.)
+    kit.halls.forEach((id, n) => { const way = n ? lie?.hall : lie?.inn; if (!raise(`t_home_pt${id}`, id, way, true)) raise(`t_home_pt${id}`, id, way); });
+    // (The widest first, while there's room.)
+    for (const id of [kit.stall, ...kit.homes].sort((a, b) => pactRoom(b) - pactRoom(a))) raise(`t_${id === kit.stall ? 'market' : 'home'}_pt${id}`, id);
+    for (const id of walls ? kit.watch?.slice(1) ?? [] : kit.watch ?? []) raise(`t_watch_pt${id}`, id);
+    for (const [kind, rr] of kit.about ?? []) { const p = site(rr, undefined, 300, () => true); if (p) { placed.push({ ...p, rr }); pieces.push({ kind, ...p, rot: 0, scale: 1, r: rr }); } }
+  } else if (village) {
+    // (The market, the only place to sell (Steve 2026-12-18), the inn's house and the great building on their own sides, then the other homes. No tavern: the city's is the only one, Steve 2026-12-20.)
+    const great = settle?.big ?? pick(['church', 'lumbermill', 'windmill', 'blacksmith']);
+    const taken = [lie?.inn, lie?.hall, lie?.fly].flatMap(w => (w ? [WAY[w]] : [])), spare = (['e', 'w'] as const).map(w => [w, taken.reduce((n, t) => n + t.x * WAY[w].x, 0)] as const).sort((a, b) => a[1] - b[1])[0][0];
+    put('market', null, 0, 1, spare); put('home_b', null, 0, 1, lie?.inn); put(great, null, 0, 1, lie?.hall); // (the market, the biggest, first, on the side with least)
+    for (const k of ['home_a', 'home_b', 'home_a', 'home_b', 'home_a', ...Array<string>(settle?.tents ?? 0).fill('hide')]) put(k, null, 0, 1);
   }
   // A path from each building's door to the nearest street (it faces it), so every door is reached by one.
   for (const q of pieces) {
@@ -458,10 +464,29 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     }
     lanes.push([door, best]);
   }
+  // A settlement's green: the flight master at the edge of it, on his WoW town's side, you landing in the open before him with the way clear to
+  // the middle and out along the streets; the quest board by the middle (Steve 2026-12-26), and what the town has for its heart across from it.
+  let board: Vec | undefined;
+  if (village) {
+    arrival = arriveOn(c, lie?.fly ?? pick(['e', 'se', 'sw', 'w'] as const), pieces, streets, lanes);
+    placed.push({ ...arrival.land, rr: WAYS.land }, { ...arrival.at, rr: 1.4 }, { ...arrival.nest, rr: ROOST.r });
+    board = boardSpot(c, pieces, streets, lanes, arrival);
+    placed.push({ ...board, rr: BOARD.r }, { x: board.x, z: board.z + BOARD.front, rr: 0.8 });
+    const [heart, hr] = kit?.heart ?? [`t_well_${paint}`, SIZE.well * 0.85], b = board, a = arrival;
+    let spot: Vec | null = null, score = Infinity;
+    for (const ease of [0, 1]) for (let z = c.z - GREEN.n; !(ease && spot) && z <= c.z + GREEN.s; z += 0.5) for (let x = c.x - GREEN.x; x <= c.x + GREEN.x; x += 0.5) {
+      const p = { x, z }, d = Math.hypot(x - c.x, z - c.z) + (z > b.z ? 2 : 0);
+      if (d >= score || streets.some(([s, e]) => segDist(p, s, e) < hr + WAYS.out) || segDist(p, a.land, c) < hr + WAYS.out || (!ease && lanes.some(([s, e]) => segDist(p, s, e) < hr + 0.5))) continue;
+      if (placed.some(q => Math.hypot(q.x - x, q.z - z) < q.rr + hr + (ease ? 0.8 : WAYS.round))) continue;
+      if (z > b.z && z - hr - b.z < BOARD.over && Math.abs(x - b.x) < hr + 1.6) continue; // (not between the board and the camera)
+      spot = p; score = d;
+    }
+    if (spot) { placed.push({ ...spot, rr: hr }); pieces.push({ kind: heart, ...spot, rot: 0, scale: kit ? 1 : S * BUILDING, r: hr }); }
+  }
   // Stores by the walls: lumber, long crates and the odd wheelbarrow.
   for (let n = 0; n < (city ? 6 * Math.min(big, 8) : 6); n++) {
     const p = { x: x0 + 2 + r() * (wide - 4), z: z0 + 2 + r() * (deep - 4) };
-    if (!room(p, 0.9)) continue;
+    if (!room(p, 0.9) || onGreen(p, 0.9)) continue;
     pieces.push({ kind: pick(['t_lumber', 't_crates_long', 't_wheelbarrow', 't_barrel']), ...p, rot: r() * 6.28, scale: S, r: 0 });
   }
   // The townsfolk: two guards inside the main gate (a settlement's: the city's gate warden stands at its north gate), either side of the street; someone at a few of the doors; two
@@ -479,12 +504,14 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   for (const p of pieces.filter(q => /^t_(home|tavern|blacksmith|church|lumbermill)/.test(q.kind))) {
     if (r() > 0.45) continue;
     const fk = p.kind.split('_').slice(1, -1).join('_'), rr = ownDoor(p.kind) ?? FOOT[fk]?.[1] ?? SIZE[fk] ?? 2, at = { x: p.x + Math.sin(p.rot) * (rr + 1.1), z: p.z + Math.cos(p.rot) * (rr + 1.1) };
-    if (Math.hypot(at.x - start.x, at.z - start.z) < 2.5) continue;
+    if (Math.hypot(at.x - start.x, at.z - start.z) < 2.5 || (arrival && !room(at, -0.6))) continue;
     folk.push({ kind: someone(), at, face: p.rot + (r() - 0.5) * 1.2 });
   }
   // (The city's square has the Meeting Stone in the middle: the chatters stand clear of it, and the walkers go round it.)
   const ring = city ? MEETING.stones + 1.7 : 0;
-  const a = r() * 6.28, sq = { x: c.x + Math.cos(a) * (3.2 + ring), z: c.z + Math.sin(a) * (3.2 + ring) };
+  let a = r() * 6.28; const about = (d: number) => ({ x: c.x + Math.cos(a) * d, z: c.z + Math.sin(a) * d });
+  let sq = about(3.2 + ring);
+  for (let k = 0; village && k < 200 && !room(sq, 1); k++) { a = r() * 6.28; sq = about(3 + r() * 5); } // (clear of the board, the flight master and where you land)
   for (const s of [-1, 1]) {
     const at = { x: sq.x + Math.cos(a + Math.PI / 2) * 0.8 * s, z: sq.z + Math.sin(a + Math.PI / 2) * 0.8 * s };
     folk.push({ kind: someone(), at, face: Math.atan2(sq.x - at.x, sq.z - at.z) });
@@ -507,7 +534,8 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   const toGate = (p: Vec) => Math.hypot(p.x - gate.x, p.z - gate.z);
   let fat = null as Vec | null, nest = null as Vec | null, score = Infinity;
   // (A cramped settlement: a second look, the bed let a little nearer the street and the houses; then all over it.)
-  for (const [rr, tries, all] of [[ROOST.r, 300, false], [ROOST.r - 0.5, 600, false], [ROOST.r - 0.5, 900, true]] as const) {
+  if (arrival) { fat = arrival.at; nest = arrival.nest; }
+  else for (const [rr, tries, all] of [[ROOST.r, 300, false], [ROOST.r - 0.5, 600, false], [ROOST.r - 0.5, 900, true]] as const) {
     for (let k = 0; k < tries; k++) {
       const a = r() * 6.28, d = 3 + r() * (k < 200 ? 6 : 12), p = all ? { x: mid.x + (r() - 0.5) * wide, z: mid.z + (r() - 0.5) * deep } : { x: start.x + Math.cos(a) * d, z: start.z + Math.sin(a) * d };
       if (!clear(p, 1.2, 2.5)) continue;
@@ -534,14 +562,17 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     }
     return want;
   };
-  const fface = outward(fat);
+  const fface = arrival?.face ?? outward(fat);
   const roost = nest ? { at: nest, face: outward(nest) } : undefined;
   const stand = (turn: number) => ({ x: fat!.x + Math.sin(fface + turn) * LANDING.out, z: fat!.z + Math.cos(fface + turn) * LANDING.out }), side = nest && Math.sin(Math.atan2(nest.x - fat.x, nest.z - fat.z) - fface) > 0 ? -1 : 1;
-  const land = [side, -side].map(d => stand(d * LANDING.turn)).find(p => pieces.every(q => segDist({ x: q.x, z: q.z }, fat!, p) > q.r + LANDING.clear) && (!nest || Math.hypot(nest.x - p.x, nest.z - p.z) > ROOST.r + LANDING.clear)) ?? stand(0);
+  // (The city's: a step further out if need be, for open ground all round you and his wing not over you: Steve 2026-12-26.)
+  const open = city ? [3.6, 4.4, 5.2, 6].flatMap(out => Array.from({ length: 24 }, (_, k) => fface + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * Math.PI / 12).map(a => ({ x: fat!.x + Math.sin(a) * out, z: fat!.z + Math.cos(a) * out })))
+    .find(p => pieces.every(q => q.r <= 0 || Math.hypot(q.x - p.x, q.z - p.z) > q.r + WAYS.land) && (!nest || Math.hypot(nest.x - p.x, nest.z - p.z) > ROOST.r + WAYS.land) && (Math.abs(p.x - fat!.x) >= BOARD.wing || p.z > fat!.z + 1.4 || p.z < fat!.z - 5)) : undefined;
+  const land = arrival?.land ?? open ?? [side, -side].map(d => stand(d * LANDING.turn)).find(p => pieces.every(q => segDist({ x: q.x, z: q.z }, fat!, p) > q.r + LANDING.clear) && (!nest || Math.hypot(nest.x - p.x, nest.z - p.z) > ROOST.r + LANDING.clear)) ?? stand(0);
   const flight = { at: fat, face: fface, land, roost, beast };
-  placed.push({ ...fat, rr: 1.4 });
+  if (!arrival) placed.push({ ...fat, rr: 1.4 });
   if (roost) {
-    placed.push({ ...roost.at, rr: ROOST.r });
+    if (!arrival) placed.push({ ...roost.at, rr: ROOST.r });
     // (The roost, turned so its barrels are at the beast's back; solid, so you walk round it.)
     pieces.push(...roostPieces(beast, roost.at, roost.face));
   }
@@ -566,7 +597,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   // else, on `gr`: it moves nothing.)
   if (settle) {
     const bits = settleBits(settle.style), way = [{ x: fat.x + Math.sin(fface) * OUTWARD, z: fat.z + Math.cos(fface) * OUTWARD }, ...(roost ? [{ x: roost.at.x + Math.sin(roost.face) * OUTWARD, z: roost.at.z + Math.cos(roost.face) * OUTWARD }] : [])];
-    const from = [fat, ...(roost ? [roost.at] : [])], clear = (p: Vec, rad: number) => room(p, Math.max(0.5, rad)) && !way.some((w, i) => segDist(p, from[i], w) < rad + 1) && !folk.some(f => !f.walk && Math.hypot(f.at.x - p.x, f.at.z - p.z) < rad + 1);
+    const from = [fat, ...(roost ? [roost.at] : [])], clear = (p: Vec, rad: number) => room(p, Math.max(0.5, rad)) && !(village && rad > 0 && (onGreen(p, rad) || placed.some(q => Math.hypot(q.x - p.x, q.z - p.z) < q.rr + rad + WAYS.round))) && !way.some((w, i) => segDist(p, from[i], w) < rad + 1) && !folk.some(f => !f.walk && Math.hypot(f.at.x - p.x, f.at.z - p.z) < rad + 1);
     for (let n = 0; kit && n < YARD_BITS; n++) {
       const id = kit.yard[n % kit.yard.length], rad = YARD[id];
       let best: Vec | null = null, bare = 0;
@@ -601,40 +632,55 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     const ways = [[fat, { x: fat.x + Math.sin(fface) * OUTWARD, z: fat.z + Math.cos(fface) * OUTWARD }], ...(roost ? [[roost.at, { x: roost.at.x + Math.sin(roost.face) * OUTWARD, z: roost.at.z + Math.cos(roost.face) * OUTWARD }]] : [])] as [Vec, Vec][];
     pieces.push(...cityDress({ x0, x1, z0, z1 }, pieces, streets, lanes, ways, [...folk.filter(f => !f.walk).map(f => f.at), ...givers, hearth, start, land], c));
   }
-  const board = kind === 'settlement' ? boardSpot({ x0, x1, z0, z1 }, pieces, streets, lanes, folk, flight, fface) : undefined;
   if (board) { pieces.push({ kind: 't_quest_board', ...board, rot: 0, scale: 1, r: 0 }); for (const x of [-0.6, 0.6]) pieces.push({ kind: '_board', x: board.x + x, z: board.z, rot: 0, scale: 1, r: 0.5 }); }
   return { name, wide, deep, colour, x: mid.x, z: mid.z, gates: shown, streets, lanes, start, pieces, folk, givers, hearth, flight, ...(board && { board }) };
 }
 
-/** A settlement's quest board (Steve 2026-12-25): as you land you should see it, so `ideal` m from there and better up the
- *  screen than down it, and no further than `side` across it; `r` the room it needs, `front` the clear ground before it for whoever reads it, and nothing tall
- *  within `over` m south of it, between it and the camera; `wall` more room beside a building; and `wing` clear to either side of the flight master, whose wing
- *  floats over his head and so, on the screen, over whatever stands just behind him (2026-12-26: it hid the notices in most settlements). */
-const BOARD = { ideal: 5.5, side: 5, far: 11.5, r: 1.3, front: 2.2, over: 5, wall: 0.8, wing: 2.7 };
-/** Where it goes: the best spot on a fine grid about where you land, out of the streets and lanes, clear of all that stands
- *  there. (No random numbers: the rest of the settlement as it was.) */
-function boardSpot(b: { x0: number; x1: number; z0: number; z1: number }, pieces: Piece[], streets: [Vec, Vec][], lanes: [Vec, Vec][], folk: Town['folk'], flight: Town['flight'], face: number): Vec {
-  const land = flight.land, way = { x: flight.at.x + Math.sin(face) * OUTWARD, z: flight.at.z + Math.cos(face) * OUTWARD }, stood = pieces.filter(q => q.kind !== '_gone').map(q => ({ x: q.x, z: q.z, r: Math.max(q.r, 0.35) }));
-  const walls = 2.2, off = (p: Vec, q: Vec) => Math.hypot(p.x - q.x, p.z - q.z);
-  // (Less and less asked, for the most cramped: first how clear the lanes are, then the streets, and only then the view of it.)
-  for (const ease of [0, 1, 2, 3]) {
+/** The flight master's place on a settlement's green, as near its edge on the side `way` as leaves him, his beast and you room: where he and his
+ *  roost stand, where you land and which way he faces (you). You land south of him or well to one side, clear of the wing over his head, with
+ *  nothing solid within WAYS.land and the way to the middle clear. (No random numbers.) */
+function arriveOn(c: Vec, way: Way, pieces: Piece[], streets: [Vec, Vec][], lanes: [Vec, Vec][]): { at: Vec; nest: Vec; land: Vec; face: number } {
+  const to = { x: c.x + WAY[way].x * (GREEN.x - 1.4), z: c.z + (WAY[way].z < 0 ? 1.4 - GREEN.n : WAY[way].z * 2.6) }, solid = pieces.filter(q => q.r > 0), off = (p: Vec, q: Vec) => Math.hypot(p.x - q.x, p.z - q.z);
+  const free = (p: Vec, rr: number, lane: number) => solid.every(q => off(q, p) > q.r + rr + 0.9) && streets.every(([a, b]) => segDist(p, a, b) > rr + WAYS.out) && lanes.every(([a, b]) => segDist(p, a, b) > rr + lane);
+  let best = { at: to, nest: { x: to.x + ROOST.gap, z: to.z }, land: { x: to.x, z: to.z + LANDING.out }, face: 0 }, score = Infinity;
+  for (const lane of [0.6, -0.4, -9]) {
+    for (let z = c.z - GREEN.n; z <= c.z + 3.5; z += 0.5) for (let x = c.x - GREEN.x; x <= c.x + GREEN.x; x += 0.5) {
+      const at = { x, z }, far = off(at, to); if (far >= score || !free(at, 0.8, lane)) continue;
+      for (let j = 0; j < 12; j++) {
+        const b = j / 6 * Math.PI, nest = { x: x + Math.sin(b) * ROOST.gap, z: z + Math.cos(b) * ROOST.gap };
+        if (!free(nest, ROOST.solid, lane)) continue;
+        for (let k = 0; k < 16; k++) {
+          const face = k / 8 * Math.PI, land = { x: x + Math.sin(face) * LANDING.out, z: z + Math.cos(face) * LANDING.out }, sc = far + off(land, c) * 0.5 + (land.z < z ? 1 : 0);
+          if (sc >= score || (Math.abs(land.x - x) < BOARD.wing && land.z < z + 1.5) || off(nest, land) < ROOST.solid + WAYS.out || segDist(nest, land, c) < ROOST.solid + WAYS.out || segDist(at, land, c) < WAYS.out) continue;
+          if (nest.z > land.z && Math.abs(nest.x - land.x) < 2 || solid.some(q => off(q, land) < q.r + WAYS.land || segDist(q, land, c) < q.r + WAYS.out)) continue;
+          best = { at, nest, land, face }; score = sc;
+        }
+      }
+    }
+    if (score < Infinity) break;
+  }
+  return best;
+}
+
+/** A settlement's quest board (Steve 2026-12-26: "in the centre or near center of the town"): `r` the room it needs, `front` the clear ground before it for whoever reads
+ *  it, and nothing tall within `over` m south of it, between it and the camera; `wall` more room beside a building; and `wing` clear to either side of the flight master, whose
+ *  wing floats over his head and so, on the screen, over whatever stands just behind him (2026-12-26: it hid the notices in most settlements). */
+const BOARD = { r: 1.3, front: 2.2, over: 5, wall: 0.8, wing: 2.7 };
+/** Where it goes: as near the middle as can be, and better on your side of it, so you see it as you land; out of the streets and the way in from where you land. (No random numbers.) */
+function boardSpot(c: Vec, pieces: Piece[], streets: [Vec, Vec][], lanes: [Vec, Vec][], { at, nest, land }: ReturnType<typeof arriveOn>): Vec {
+  const off = (p: Vec, q: Vec) => Math.hypot(p.x - q.x, p.z - q.z), stood = [...pieces.filter(q => q.r > 0), { ...at, r: 0.8 }, { ...nest, r: ROOST.solid }];
+  for (const lane of [0.4, -0.4, -9]) {
     let best: Vec | null = null, score = Infinity;
-    for (let z = b.z0 + walls; z < b.z1 - walls - 1; z += 0.5) for (let x = b.x0 + walls; x < b.x1 - walls; x += 0.5) {
-      const p = { x, z }, d = off(p, land), s = Math.abs(d - BOARD.ideal) + (z > land.z ? (z - land.z) * 0.8 : 0) + Math.max(0, Math.abs(x - land.x) - BOARD.side);
-      if (d > BOARD.far * (ease < 3 ? 1 : 2) || d < 2.4 || s >= score) continue;
-      const read = { x, z: z + BOARD.front };
-      if (segDist(p, flight.at, way) < BOARD.r + 0.6 || stood.some(q => off(q, p) < q.r + BOARD.r || segDist(q, p, read) < q.r + 0.6)) continue;
-      if (folk.some(f => off(f.at, p) < BOARD.r + 0.6 || f.walk?.some((w, i) => segDist(p, w, f.walk![(i + 1) % f.walk!.length]) < BOARD.r))) continue;
-      if (streets.some(([s, e]) => segDist(p, s, e) < BOARD.r + (ease < 2 ? 1.2 : 0.2)) && ease < 3) continue;
-      if (ease < 2 && lanes.some(([s, e]) => segDist(p, s, e) < BOARD.r + (ease ? -0.4 : 0.4))) continue;
-      if (ease < 3 && Math.abs(x - flight.at.x) < BOARD.wing && z > flight.at.z - 5 && z < flight.at.z + 2) continue;
-      if (ease < 2 && stood.some(q => q.r > 1.5 && off(q, p) < q.r + BOARD.r + BOARD.wall)) continue;
-      if (ease < 3 && pieces.some(q => q.r > 1.2 && q.z > z && q.z - q.r - z < BOARD.over && Math.abs(q.x - x) < q.r + 0.8)) continue;
-      best = p; score = s;
+    for (let z = c.z - GREEN.n; z <= c.z + GREEN.s; z += 0.5) for (let x = c.x - GREEN.x; x <= c.x + GREEN.x; x += 0.5) {
+      const p = { x, z }, d = off(p, c) + off(p, land) * 0.4 + (z > c.z ? 0.6 : 0), read = { x, z: z + BOARD.front };
+      if (d >= score || off(p, land) < WAYS.land + 1.1 || segDist(p, land, c) < BOARD.r + 1 || streets.some(([s, e]) => segDist(p, s, e) < BOARD.r + 1.2) || lanes.some(([s, e]) => segDist(p, s, e) < BOARD.r + lane)) continue;
+      if (stood.some(q => off(q, p) < q.r + BOARD.r + BOARD.wall || segDist(q, p, read) < q.r + 0.6 || (q.r > 1.2 && q.z > z && q.z - q.r - z < BOARD.over && Math.abs(q.x - x) < q.r + 0.8))) continue;
+      if (Math.abs(x - at.x) < BOARD.wing && z > at.z - 5 && z < at.z + 2) continue;
+      best = p; score = d;
     }
     if (best) return best;
   }
-  return { x: land.x + 3, z: land.z }; // (never without room, but just in case)
+  return { x: c.x + 3, z: c.z - 3 }; // (never without room, but just in case)
 }
 
 /** Stormwind's street furniture (Steve, 2026-12-25), each from pictures of Stormwind (scripts/blender/lm_kingsreach.py): how much room it takes, and how much of that is solid. */
