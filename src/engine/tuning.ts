@@ -502,8 +502,9 @@ export const HAMMER = { speed: 24, recover: 0.35 };
 export const STEALTH = 0.5;
 export const NORMAL_SWING = 43;
 export const ABILITY_SCALE: Record<Style, number> = { shield: 1.3, two: 1.65, dual: 1.15 };
-/** The global cooldown: seconds after an instant ability before another. */
-export const GCD = 1.0; // (1.2 at first, WoW's rhythm, Steve 2026-12-25; 1.0 on trial from 2026-12-26: "a clean 1.0s"; none, as Diablo's, from 2026-12-20. A press while it runs is kept, PRESS.)
+/** The global cooldown, s after a move before another: WoW's own (Steve 2026-12-26, "Match wows global cooldown time"; 1.2 and 1.0 before it, none from
+ *  2026-12-20 to 25), and its shorter one for Energy: the Rogue, and the Druid as a cat. A press while it runs is kept, PRESS. */
+export const GCD = 1.5, GCD_ENERGY = 1;
 /** The moves outside it: they neither wait for it nor start it (the interrupts: Pummel, Scatter Shot and their twins), as WoW's. */
 export const OFF_GCD: string[] = ['pummel', 'scatter'];
 /** The channelled spells, WoW's own (Steve 2026-12-25): standing still, one tick `every` s, each `each` times what the move
@@ -583,6 +584,8 @@ export const RESOURCES: Record<Resource, { regen: number; calm: number; fight: n
   mana: { regen: 6, calm: 15, fight: 0.5 },
 };
 export const resourceOf = (cls: ClassKey | undefined, style: Style): Resource => cls === 'dreadknight' ? 'dread' : cls === 'rogue' || (cls === 'druid' && style === 'two') ? 'energy' : cls === 'archer' ? 'focus' : !cls || cls === 'knight' || cls === 'druid' ? 'rage' : 'mana';
+/** This character's global cooldown, s. */
+export const gcdOf = (cls: ClassKey | undefined, style: Style) => resourceOf(cls, style) === 'energy' ? GCD_ENERGY : GCD;
 /** Death Grip: how fast what it drags comes, as a knock (it slides and fades), and how near him it stops, m. */
 export const GRIP = { pull: 4.9, stop: 1.4, recover: 0.35 };
 /** A press made while a move is still on its way is kept this long, s, and goes off as soon as it can: `after` s past the

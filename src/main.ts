@@ -27,7 +27,7 @@ import { HILL, contactOf, giverOf, inWordsOf, questStory, slayLine, wardenOf, ty
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { GUARDIANS, guardianIn } from './engine/guardians';
-import { PROFESSIONS, REPUTATION, RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { PROFESSIONS, REPUTATION, RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { TREE_BACK, talentIcon } from './ui/talentIcons';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions';
 import { companionIcon } from './ui/companion';
@@ -693,7 +693,8 @@ async function start() {
   controls.onHold = (name, el) => { if (state.phase === 'fight' && !paused) showTip(abilityTip(name === 'big' ? BIG : name as AbilityId), el); };
   controls.onHoldEnd = hideTip;
   controls.fighting = () => state.phase === 'fight' && !paused && (state.player.auto || state.enemies.some(e => e.state === 'chase' || e.state === 'windup'));
-  controls.canGo = id => controls.fighting() && !whyNot(id);
+  // (Held, a button goes again only once the global cooldown's over, so a tap a little long casts once: Steve 2026-12-26.)
+  controls.canGo = id => controls.fighting() && !whyNot(id) && !state.player.press && (state.player.gcd <= 0 || OFF_GCD.includes(TWIN[id] ?? id));
   controls.enemyAt = (x, y) => view.enemyAt(x, y);
   /** The tap that opened a building's screen (the trainer, the market) also fires a click once it's lifted, on whatever
    *  the screen put under the finger: that click dropped, so nothing on it opens by itself (Steve 2026-12-20). */
@@ -891,7 +892,7 @@ async function start() {
     if (left > pauseLeft) pausePresses = 0; // (a new one)
     pauseLeft = left; if (++pausePresses < 2) return; // (one early press is well timed: it's kept)
     const t = performance.now(); eager = [...eager.filter(x => t - x < HINT.eagerWithin), t];
-    if (eager.length >= HINT.eager) { eagerSaid = true; sayHint(`Abilities share a ${GCD} second cooldown. Press once and the next goes off when it ends.`, 'show'); }
+    if (eager.length >= HINT.eager) { eagerSaid = true; sayHint(`Abilities share a ${gcdOf(CLS, state.style)} second cooldown. Press once and the next goes off when it ends.`, 'show'); }
   };
   /** A new player's ghost stick (and the big button ringed), till they've run `HINT.moved` s. */
   const ghosting = () => tipsOn() && !done.has('move'), ghostEl = $('ghost');
@@ -3122,6 +3123,7 @@ async function start() {
       for (const [id, how] of freshQueue) { const b = abilityBtn[id]; b.classList.remove('fresh', 'rankup'); void b.offsetWidth; b.classList.add(how); }
       sfx.learn(); buzz([10, 30, 20]); freshQueue.clear();
     }
+    const pause = gcdOf(CLS, state.style);
     for (const id of MY_IDS) {
       if (BIGS.includes(id) && id !== BIG) continue;
       const b = abilityBtn[id], known = m0.knows(id) && (id === BIG || MY_ARC.includes(id) || MY_POPS.includes(id));
@@ -3135,7 +3137,7 @@ async function start() {
       if (most > 1) b.dataset.n = String(left);
       else if (sk?.next || sk?.petNext) b.dataset.n = String((sk.next ? p.boost?.id === id ? p.boost.n : 0 : state.pet?.boost?.n) || ''); // (blows left of it)
       // (The global cooldown: a lighter sweep, the icon left bright, so a move with a cooldown of its own still to run stands out.)
-      const gcd = OFF_GCD.includes(base) ? 0 : p.gcd / GCD, own = cd > 0 && cd * full > gcd * GCD;
+      const gcd = OFF_GCD.includes(base) ? 0 : p.gcd / pause, own = cd > 0 && cd * full > gcd * pause;
       b.style.setProperty('--cd', String(Math.ceil((own ? cd : gcd) * 180) / 180)); // (in steps of 2°: painted afresh each time it moves)
       const was = b.classList.contains('cooling') ? 'own' : b.classList.contains('pausing') ? 'gcd' : '', waits = own || gcd > 0;
       if (waits) b.classList.remove('glint', 'full'); else if (was) { b.classList.add('glint'); b.classList.toggle('full', was === 'own'); } // (ready: its rim glints)

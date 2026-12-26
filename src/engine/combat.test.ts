@@ -589,8 +589,8 @@ describe('moves for packs (ARPG: Steve 2026-12-20, "do all, as long as classes s
     const drain = cast('warlock', 'drainlife'), c = CHANNELS.drainlife!, next = run(drain, secs(c.ticks * c.every + 0.2), k => ({ ability: k === 90 ? 'shadowbolt' as const : null }));
     expect(ticks(next)).toBe(c.ticks); expect(next.events.some(e => e.type === 'ability' && e.id === 'shadowbolt')).toBe(true);
     expect(run(drain, secs(c.ticks * c.every)).s.player.hp).toBeGreaterThan(drain.player.hp);
-    const flay = run(cast('priest', 'mindflay'), secs(1.4), k => ({ ability: k === 75 ? 'flashheal' as const : null }));
-    expect(ticks(flay)).toBe(1); expect(flay.s.enemies[0].slow).toBeGreaterThan(0);
+    const flay = run(cast('priest', 'mindflay'), secs(2.2), k => ({ ability: k === secs(GCD) + 1 ? 'flashheal' as const : null }));
+    expect(ticks(flay)).toBe(2); expect(flay.s.enemies[0].slow).toBeGreaterThan(0);
   });
   it("Rain of Fire's fireballs come down on their targets one after another, none on one that's gone by then", () => {
     const cast = () => { const s = ranged('warlock', 20, ...pack.slice(0, 5)); for (const e of s.enemies) { e.hp = 9999; e.maxHp = 9999; e.cd = 99; } return run(s, 1, press('rainoffire')).s; };
