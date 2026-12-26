@@ -6,14 +6,15 @@ import { questsFor } from '../engine/maps/pact';
 import { BIOME_LABEL } from '../engine/names';
 import type { Faction } from '../engine/sides';
 import type { Recent } from '../engine/types';
-import { CRESTS } from './crests';
+import { asset } from './asset';
 
 /** WoW's own colours for them. */
 export const STANDING_COLOUR = ['#d8c840', '#3ec43e', '#22c492', '#3aa8f0', '#b878ff'] as const;
 export const ERA_NAMES: Record<Era, string> = { old: 'Eastern Kingdom and Kalimdor', outland: 'Outland', northrend: 'Northrend' };
-/** A faction's crest: its emblem on a hanging cloth of its tabard's colours. */
-export const crest = (id: RepId, size = 40): string => { const [cloth, mark, glyph] = CRESTS[id];
-  return `<svg class="crest" width="${size}" height="${size * 1.15}" viewBox="0 0 80 92" aria-hidden="true"><path d="M4 3h72v68L40 89 4 71z" fill="${cloth}" stroke="#0a090b" stroke-width="4"/><path d="M9 8h62v60L40 83 9 68z" fill="none" stroke="${mark}" stroke-opacity=".55" stroke-width="2"/><g transform="translate(16 14) scale(.094)" fill="${mark}"><path d="${glyph}"/></g></svg>`; };
+/** Who drew the glyphs the crests' emblems are put together from (scripts/crests.py). */
+export const CREST_AUTHORS = ['carl-olsen', 'delapouite', 'lorc', 'sparker'];
+/** A faction's crest: its emblem on a hanging banner of its tabard's colours, painted by scripts/crests.py. */
+export const crest = (id: RepId, size = 40): string => `<img class="crest" src="${asset(`crests/${id}.webp`)}" width="${size}" height="${Math.round(size * 1.15)}" alt="">`;
 export const standingName = (n: Standing) => `<span style="color:${STANDING_COLOUR[n]}">${STANDINGS[n]}</span>`;
 
 type Known = Pick<Recent, 'reps'> | undefined;
@@ -26,7 +27,7 @@ export const repRows = (r: Known, side: Faction, met: boolean): { n: number; htm
   const ids = repsOf(side).filter(id => (pointsWith(r, id) > 0) === met);
   return { n: ids.length, html: (Object.keys(ERA_NAMES) as Era[]).map(era => {
     const of = ids.filter(id => repOf(id).era === era);
-    return of.length ? `<h3 class="mounthead"><b>${ERA_NAMES[era]}</b></h3>${of.map(id => `<button class="rep" data-rep="${id}">${crest(id, 36)}<span><b>${REPS[id].name}</b>${repBar(r, id)}</span></button>`).join('')}` : '';
+    return of.length ? `<h3 class="mounthead"><b>${ERA_NAMES[era]}</b></h3>${of.map(id => `<button class="rep" data-rep="${id}">${crest(id, 42)}<span><b>${REPS[id].name}</b>${repBar(r, id)}</span></button>`).join('')}` : '';
   }).join('') };
 };
 /** A faction, close to: what earns its reputation. */

@@ -7,6 +7,7 @@ import { CLASS_GEAR, type ClassId } from '../engine/loot';
 import { ABILITIES, CLASS_ABILITIES, JUNK, PET_FAMILIES, type AbilityId, type PetFamily, type Weapon } from '../engine/tuning';
 import { ABILITY_ICON, WITH_WEAPON, petIcon } from './layout';
 import { talentIcon } from './talentIcons';
+import { REP_IDS } from '../engine/reputation';
 
 const files = (dir: string) => new Set(readdirSync(`public/${dir}`) as string[]);
 const shown = (html: string) => /\/([^/]+\.webp)/.exec(html)![1];
@@ -28,6 +29,7 @@ describe('painted icons', () => {
     for (const f of Object.keys(PET_FAMILIES) as PetFamily[]) expect(files('pets')).toContain(shown(petIcon(f)));
     for (const [, icon] of JUNK.flatMap(j => j.items)) expect(files('junk')).toContain(`${icon.slice(2)}.webp`);
   });
+  it('factions', () => { for (const id of REP_IDS) expect(files('crests')).toContain(`${id}.webp`); });
   // (Steve 2026-12-26, "Debuff pictures are too large": a rule cut off after its comma took the next rule's place, and the pictures' size with it)
   it('no style rule cut short, and a size for a debuff under a frame', () => {
     const css = (readFileSync('src/ui/style.css', 'utf8') as string).replace(/\/\*[^]*?\*\//g, '~');

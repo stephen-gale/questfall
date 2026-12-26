@@ -38,8 +38,7 @@ import { ownMounts, ownPets, addCompanion, openStacks, addMount, buyMount, buyRi
 import { money } from './ui/money';
 import { itemIcon as iconOf, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
-import { CREST_AUTHORS } from './ui/crests';
-import { crest, repCard, repRows, standingName } from './ui/reputation';
+import { CREST_AUTHORS, crest, repCard, repRows, standingName } from './ui/reputation';
 import { EXALTED, REPS, STANDINGS, repAt, repOf, repsOf, standingWith, type RepId } from './engine/reputation';
 import { BuildingPortrait, Face, Faces, Portrait, TargetFace } from './ui/portrait';
 import { GearIcons } from './ui/gearIcons';
