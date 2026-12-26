@@ -19,7 +19,7 @@ import { BIOME_LABEL, settlementName } from './names';
 import { route } from './nav';
 import { ZONE_RARES } from './rares';
 import { killQuest, QUESTS } from './talents';
-import { SIDE_OUT, walledOf, inTown } from './town';
+import { FIRE, SIDE_OUT, walledOf, inTown } from './town';
 import { bossIn, CHEST, SPREAD, VARIANTS, ZONE_LEVEL } from './tuning';
 import { zoneQuests, fitCamps } from './sim';
 import { newGame, run, secs, take, there } from './testkit';
@@ -151,6 +151,13 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     for (const g of t.gates) expect(near({ x: g.at.x + SIDE_OUT[g.side].x, z: g.at.z + SIDE_OUT[g.side].z }, 0.8), `gate ${g.side}`).toBe(true);
     for (const [door] of t.lanes) expect(squeeze(door, 2.2), `door ${door.x - t.x},${door.z - t.z}`).toBe(true);
     if (t.board) expect(near({ x: t.board.x, z: t.board.z + 1.8 }, 0.8)).toBe(true);
+  });
+  test('its fires burn clear of every wall, tent, door and store (Steve, 2026-12-26)', () => {
+    for (const t of [z.town!, ...(z.rival ? [z.rival] : [])]) for (const f of t.pieces.filter(p => FIRE.test(p.kind))) {
+      const off = (q: { x: number; z: number }) => Math.hypot(q.x - f.x, q.z - f.z) - (f.r || 0.5);
+      expect(t.pieces.filter(q => q !== f && (/^_wall|tent/.test(q.kind) ? off(q) < q.r + 2.9 : (q.r > 0 || /^t_(barrel|crate|sack|bucket|lumber|wheelbarrow)/.test(q.kind)) && off(q) < Math.max(q.r, 0.5) + 1.7)).map(q => `${f.kind} by ${q.kind}`), t.name).toEqual([]);
+      if (!m.dungeon) expect(t.lanes.filter(([d]) => off(d) < 2.4)).toEqual([]);
+    }
   });
   test('closed in by its rim: no zone is walked out of (Steve, 2026-12-24)', () => {
     for (let n = 0; n < 40; n++) {

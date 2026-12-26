@@ -862,7 +862,7 @@ export function markProps(m: Mark, r: () => number): Prop[] {
       ring(4, 3.5, 7.5, [['mk_barrel', MK], ['mk_chest', MK], ['sack', 1]], 0.4, 1.1); break;
     case 'greattotem':
       model('lm_great_totem', [[0, 0, 0.8], [-2.4, 1.5, 0.5], [2.4, 1.5, 0.5]]);
-      put('lm_firepit', 0, 3, 1, 0.8, r() * 6.28);
+      put('lm_firepit', 0, 4.6, 1, 0.8, r() * 6.28);
       ring(3, 6.5, m.r - 0.5, [['sv_rock_c', 2.4], ['sv_tuft', FOREST_K * 1.2]], 0.3, 1.0); break;
     case 'eggclutch': model('lm_egg_clutch', [[0, 0, 1.8]]); ring(3, 5, m.r - 0.5, [['lm_obsidian_b', 0.6], ['lm_basalt', 0.5]], 0.8, 1.0); break;
     case 'jetty': model('lm_jetty', [[-1.0, -4.4, 0.8], [1.7, -4.6, 0.5], [2.6, 6.6, 0.8]]); ring(3, 5, m.r - 0.5, [['pk_barrel', 1.3], ['lm_crabpot', 1], ['lm_seaweed', 1]], 0, 1.2); break;
