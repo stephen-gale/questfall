@@ -141,7 +141,7 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     // (Its quiet ground has only a few lone wildlife, LONE: its pockets are what count here.)
     for (const c of z.camps) if (c.area !== undefined && !c.held) { expect(c.boss).toBeFalsy(); expect(c.enemies).toHaveLength(1); if (!c.lone) areas.set(c.area, [...(areas.get(c.area) ?? []), c]); }
     expect(areas.size).toBeGreaterThanOrEqual(7); // (the Scarlet armoury the fewest)
-    expect([...areas.values()].filter(a => a.length >= SPREAD.count - 3).length).toBeGreaterThanOrEqual(areas.size * 0.65); // (the cove's shallows are tight)
+    expect([...areas].filter(([n, a]) => a.length + z.camps.filter(c => c.was === n).length >= SPREAD.count - 3).length).toBeGreaterThanOrEqual(areas.size * 0.65); // (the cove's shallows are tight)
     for (const a of areas.values()) {
       const tier = Math.max(...a.map(c => c.tier)); expect(a.every(c => c.tier === tier)).toBe(true);
       const near = a.map(c => Math.min(...a.filter(o => o !== c).map(o => Math.hypot(o.x - c.x, o.z - c.z))));

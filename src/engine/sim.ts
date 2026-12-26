@@ -11,9 +11,9 @@ import {
   ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, OFF_GCD, TOUGH, tough, between, lives, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP,
- FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, RIVAL, REPUTATION,
+ FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
   BOSS_CLASS,
-  PROFESSIONS, DAZE, ENRAGE, FLURRY, WOUND } from './tuning';
+  PROFESSIONS, PROC_STUN, ENRAGE, FLURRY, WOUND } from './tuning';
 import { GUARDIANS, guardianIn, movesFor } from './guardians';
 import { ZONE_RARES, rareNamed, rareType, type ZoneRare } from './rares';
 import { rankAt, rankName, rollRival, typeOfRival } from './rivals';
@@ -196,9 +196,9 @@ export function carryOver(fresh: State, old: Partial<State>): State {
     const r = old.rift;
     // (One from before the road, by a rift's number, is the step it's at.)
     const st = stepOf(r?.id ?? r?.zone); if (!r || !st || st.zone !== r.zone) return;
-    // (Where you stepped out is found afresh if it's laid out otherwise now; its bar kept.)
+    // (Where you stepped out is found afresh if it's laid out otherwise now, and its mobs are all back.)
     const rz = zone(zoneSeed(s.townSeed, r.zone)), fine = (v?: Vec) => !!v && Number.isFinite(v.x) && Number.isFinite(v.z) && standable(rz, v), sp = fine(r.at) ? r : riftSpot(rz);
-    s.rift = { id: st.id, zone: r.zone, fill: Math.max(0, Math.min(RIFT.need, num(r.fill, 0))), at: { ...sp.at }, face: num(sp.face, 0),
+    s.rift = { id: st.id, zone: r.zone, at: { ...sp.at }, face: num(sp.face, 0),
       ...(r.on && hereKind(s) === r.zone ? { on: true as const } : {}), ...(r.fell ? { fell: true as const } : {}), ...(r.rep ? { rep: num(r.rep, 0) } : {}), ...(r.home ? { home: { ...(fine(r.home) ? r.home : sp.at) } } : {}) };
   });
   keep(() => { if (Array.isArray(old.found)) s.found = [...old.found]; });
@@ -1017,17 +1017,17 @@ const fits = (z: ReturnType<typeof zone>, c: Vec, r: number) =>
   standable(z, c) && [[r, 0], [-r, 0], [0, r], [0, -r]].every(([dx, dz]) => standable(z, { x: c.x + dx, z: c.z + dz }));
 
 /** A boss quest's boss rises in his lair (as you come within sight of it), an escort either side, and waits there for
- *  you like a camp. */
-function spawnBoss(s: State, ev: GameEvent[], { boss, escort }: { boss: EnemyType; escort: EnemyType }, lair: Vec) {
+ *  you like a camp. (`waiting`: a dungeon's, there from the start.) */
+function spawnBoss(s: State, ev: GameEvent[], { boss, escort }: { boss: EnemyType; escort: EnemyType }, lair: Vec, waiting = false) {
   const z = zone(s.worldSeed);
   let at = { ...lair };
   for (let k = 0; k < 24 && !fits(z, at, ENEMIES[boss].radius); k++) at = { x: lair.x + Math.sin(k * 2.4) * (1 + k * 0.4), z: lair.z + Math.cos(k * 2.4) * (1 + k * 0.4) };
   const d = ENEMIES[boss], level = bossLevel(questLevelOf(s)), hp = Math.round(d.hp * mobScale(level).hp * bossHp(level) * riftHp(s) * raidEase(s, true) * bossPace(s));
   const id = s.nextId++;
   s.enemies.push({ id, type: boss, level, camp: 0, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: watchFacing(z, at), hp, maxHp: hp,
-    state: 'spawn', t: d.spawn, cd: 1, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
+    state: waiting ? 'idle' : 'spawn', t: d.spawn, cd: 1, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
   s.boss = id;
-  ev.push({ type: 'spawn', id }, { type: 'bossRises', id, pos: { ...at } });
+  if (!waiting) ev.push({ type: 'spawn', id }, { type: 'bossRises', id, pos: { ...at } });
   // His escort rises either side of him: two of his ground's toughest, as hardy as the Chieftain's guards.
   const g = ENEMIES[escort], glevel = bossLevel(questLevelOf(s), true), ghp = Math.round(Math.max(g.hp, ENEMIES.guard.hp) * mobScale(glevel).hp * tough(glevel, escort) * between(TOUGH.aid, hardIn(s)) * riftHp(s) * easeOf(s));
   for (const side of [-1, 1]) {
@@ -1038,8 +1038,8 @@ function spawnBoss(s: State, ev: GameEvent[], { boss, escort }: { boss: EnemyTyp
     collide(s.worldSeed, pos, g.radius);
     const gid = s.nextId++;
     s.enemies.push({ id: gid, type: escort, level: glevel, camp: 0, home: { ...pos }, pos, knock: { x: 0, z: 0 }, facing: Math.PI, hp: ghp, maxHp: ghp,
-      state: 'spawn', t: g.spawn, cd: 1.5, token: false, orbit: side, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
-    ev.push({ type: 'spawn', id: gid });
+      state: waiting ? 'idle' : 'spawn', t: g.spawn, cd: 1.5, token: false, orbit: side, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
+    if (!waiting) ev.push({ type: 'spawn', id: gid });
   }
 }
 
@@ -1080,7 +1080,7 @@ const bossPace = (s: State) => s.rift?.on ? between(TOUGH.boss, hardIn(s)) : 1;
 /** A new one, from its way in. */
 function openRift(s: State, id: string, k: WildKind) {
   const sp = riftSpot(zone(zoneSeed(s.townSeed, k)));
-  s.rift = { id, zone: k, fill: 0, at: sp.at, face: sp.face };
+  s.rift = { id, zone: k, at: sp.at, face: sp.face };
 }
 /** Through the portal into it. */
 function stepIn(s: State, ev: GameEvent[]) {
@@ -1089,6 +1089,8 @@ function stepIn(s: State, ev: GameEvent[]) {
   ev.push({ type: 'riftIn', id: r.id, zone: r.zone });
   travel(s, r.zone, ev);
   s.player.pos = { ...r.at }; s.player.facing = r.face; // (at its way in)
+  for (const was of r.camps ?? []) { const k = s.camps.findIndex(c => c.id === was.id); if (k >= 0) s.camps[k] = was; } // (what you killed stays dead)
+  delete r.camps;
   if (s.pet) { s.pet.pos = followSpot(s.player); s.pet.target = null; }
 }
 /** In from the city, by the Meeting Stone: on with yours where you left it, or the one picked, if it's open to you. */
@@ -1097,13 +1099,6 @@ function enterRift(s: State, how: NonNullable<Input['rift']>, any: boolean, ev: 
   if (!st || !at || len(sub(at, s.player.pos)) > RIFT.tap + 1) return;
   if (how !== 'in') { if (!any && !stepOpen(s.level, s.recent, st.id)) return; openRift(s, st.id, st.zone); }
   stepIn(s, ev);
-}
-/** A kill in a rift: so much more of its bar. */
-function fillRift(s: State, e: Enemy) {
-  const r = s.rift;
-  if (!r?.on || r.fill >= RIFT.need || e.camp <= 0) return;
-  r.fill += riftWorth(e.type, packSize(e.type, s.level, true), !!e.rare, r.zone);
-  if (r.fill > RIFT.need - 0.01) r.fill = RIFT.need;
 }
 /** Open ground near you for something of radius `r` to come out on, with nothing between: out in front of you if it can be. */
 function spotBy(s: State, r: number): Vec {
@@ -1114,7 +1109,7 @@ function spotBy(s: State, r: number): Vec {
   }
   return { ...p.pos };
 }
-/** In a rift: the bar full, the guardian in his own room, wherever you are; and he's down, the portal home. */
+/** In a dungeon: its boss in his own room from the start (Steve 2026-12-25), and he's down, the portal home. */
 function updateRift(s: State, ev: GameEvent[]) {
   const r = s.rift;
   if (!r?.on || s.phase !== 'fight' || s.player.hp <= 0) return;
@@ -1122,14 +1117,20 @@ function updateRift(s: State, ev: GameEvent[]) {
     const dist = len(sub(s.player.pos, r.home));
     if (dist > RIFT.away) r.armed = true;
     else if (r.armed && dist < RIFT.step) leaveRift(s, ev);
-  } else if (r.fill >= RIFT.need) {
-    const g = guardianIn(r.zone);
-    if (s.boss !== null || !g) return;
-    const at = bossRoom(zone(s.worldSeed));
-    ev.push({ type: 'riftFull', pos: { ...at } });
-    spawnBoss(s, ev, { boss: g, escort: GUARDIANS[g].escort }, at);
+    return;
   }
+  const z = zone(s.worldSeed), g = guardianIn(r.zone), p = s.player.pos;
+  if (s.boss === null && g) spawnBoss(s, ev, { boss: g, escort: GUARDIANS[g].escort }, bossRoom(z), true);
+  if (s.tick % 30 === 0) for (const c of z.camps) if (c.boss) {
+    const d = Math.hypot(c.x - p.x, c.z - p.z);
+    if (d < PASSED.near) { if (!r.met?.includes(c.id)) (r.met ??= []).push(c.id); r.left = r.left?.filter(id => id !== c.id); }
+    else if (d > PASSED.gone && r.met?.includes(c.id) && !r.left?.includes(c.id)) (r.left ??= []).push(c.id);
+  }
+  const t = s.trail ??= [], last = t[t.length - 1];
+  if (!last || Math.hypot(last.x - p.x, last.z - p.z) >= HUNT.step) { t.push({ ...p }); if (t.length > HUNT.trail) t.shift(); }
 }
+/** A raid's other boss come within `near` m of, then left `gone` m behind, is one you're leaving be. */
+const PASSED = { near: 22, gone: 45 };
 /** A piece of a set into a boss's body: any of them, had already or not. */
 function setPiece(s: State, body: Enemy, set: SetTier, ev: GameEvent[]) {
   const cls = s.cls ?? 'knight', all = Object.keys(SETS[set][cls].pieces) as ItemKind[];
@@ -1302,6 +1303,7 @@ function updateHearth(s: State, hp0: number, ev: GameEvent[]) {
  *  don't need to allow players to walk between zones"): its camps asleep, whatever was about here is left behind (loot
  *  lying about comes with you), and you land by its flight master. Every zone is one fixed map (maps/). */
 function travel(s: State, to: ZoneKind, ev: GameEvent[], city?: City) {
+  s.player.dazeT = 0;
   // Questfall (Steve 2026-12-20): what's on the ground waits there while you go to town (to sell and come back); off to
   // another wild zone, it comes with you as far as your bag has room.
   const here = hereKind(s);
@@ -1315,7 +1317,8 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], city?: City) {
   // (Every wild zone is one fixed map, its map's ( Steve 2026-12-17): the seed only names it.)
   if (to === 'town' && city) s.townSeed = withCity(s.townSeed, city); // (that capital's their city from now on: its board, its stone, the Hearthstone's way home)
   s.worldSeed = zoneSeed(s.townSeed, to);
-  if (s.rift?.on && s.rift.zone !== to) { if (s.rift.home) delete s.rift; else delete s.rift.on; } // (out of the rift: done, or it waits as it is)
+  if (s.rift?.on && s.rift.zone !== to) { if (s.rift.home) delete s.rift; else { delete s.rift.on; s.rift.camps = s.camps.filter(c => c.down && Object.keys(c.down).length).map(c => ({ ...c, status: c.status === 'awake' ? 'dormant' : c.status })); } } // (out of the rift: done, or it waits as it is)
+  delete s.trail;
   if (to !== 'town') remember(s.recent.zones, to, FRESH.zones);
   const z = zone(s.worldSeed), p = s.player;
   s.camps = freshCamps(z); rareStill(s, z); updateRare(s, z);
@@ -1504,6 +1507,7 @@ function die(s: State, ev: GameEvent[]) {
     if (e.camp === 0) e.hp = e.maxHp;
   }
   s.shots = s.shots.filter(sh => sh.mine);
+  delete s.trail; p.dazeT = p.ran = 0;
   if (s.rift?.on) s.rift.fell = true;
   ev.push({ type: 'die', pos: { ...s.corpse } });
 }
@@ -1785,7 +1789,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   // Archer: her auto attack is Auto Shot, below; her blades are for Raptor Strike.)
   // (Through a move of yours too, once it has landed: the swing's blow comes with it, so using your skills never costs you one.)
   const through = isMove(p.action) && p.action.hit;
-  if (!archer && p.auto && tgt && (p.action.kind === 'none' || through) && inReach(tgt)) {
+  if (!archer && p.auto && tgt && (p.action.kind === 'none' || through) && inReach(tgt) && !fleeing(s, tgt)) {
     const off = mm.offTime > 0 && p.offT <= 0 && p.swingT > TICK * 4;
     if (through) {
       if (p.swingT <= 0) { p.swingT = mm.swingTime; autoHit(s, p, tgt, 'main', 'auto', ev); }
@@ -1801,7 +1805,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
 
   // The Archer's Auto Shot: at her target anywhere in range (close up too), moving or not, when the shot timer's up.
   const inRange = (e: Enemy | undefined) => !!e && len(sub(e.pos, p.pos)) <= RANGED.range + ENEMIES[e.type].radius;
-  if (archer && p.auto && tgt && (p.action.kind === 'none' || p.action.kind === 'recover') && inRange(tgt) && p.shotT <= 0) {
+  if (archer && p.auto && tgt && !fleeing(s, tgt) && (p.action.kind === 'none' || p.action.kind === 'recover') && inRange(tgt) && p.shotT <= 0) {
     p.shotT = mm.shotTime;
     const furious = (p.furyN ?? 0) > 0;
     fire(s, { kind: boltOf(s), mine: true, owner: 0, from: p.pos, dir: norm(sub(tgt.pos, p.pos)), speed: RANGED.arrow, damage: mm.shotDamage * mm.autos * (boosted(p) + (furious ? FURY.bonus : 0)) }, ev);
@@ -1886,7 +1890,8 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   // Swings, instant abilities and Thunder Clap never root him (as WoW): pushing, he runs on while they play out
   // (Steve 2026-12-19: movement felt sluggish, every swing stopped him dead). Charge and its recovery still do.
   const onRun = p.action.kind === 'swing' || p.action.kind === 'ability' || p.action.kind === 'clap';
-  if (p.action.kind === 'none' || (onRun && moving)) speed = PLAYER.speed * mm.move;
+  if (p.action.kind === 'none' || (onRun && moving)) speed = PLAYER.speed * mm.move * ((p.dazeT ?? 0) > 0 ? DAZE.slow : 1);
+  p.ran = moving && s.phase === 'fight' ? (p.ran ?? 0) + TICK : 0; p.dazeT = Math.max(0, (p.dazeT ?? 0) - TICK);
 
   // Your mount: run a while (moving, not fighting) and you're mounted; fighting, being hurt or going in under a roof puts you back on foot.
   const fighting = p.action.kind !== 'none' || input.strike || !!input.ability || (p.auto && p.target !== null), hurt = p.calm < TICK * 1.5, roofed = m.riding && !outdoors(s.worldSeed, p.pos);
@@ -2019,17 +2024,18 @@ function autoProcs(s: State, e: Enemy, again: () => void, ev: GameEvent[]) {
   const m = mods(s), p = s.player;
   mayReady(s, 'auto', ev);
   if (m.clear && !p.free && rnd(s) < m.clear) { p.free = true; ev.push({ type: 'proc', what: 'free', id: e.id, pos: { ...p.pos } }); }
-  if (m.stunChance && rnd(s) < m.stunChance) dazed(e, DAZE);
+  if (m.stunChance && rnd(s) < m.stunChance) dazed(e, PROC_STUN);
   if (m.extra && rnd(s) < m.extra && targetable(e)) again();
 }
 /** An enemy stunned by a talent (never a boss, nor shortening a longer one). */
 function dazed(e: Enemy, t: number) { if (t > 0 && alive(e) && !isBoss(e.type) && !(e.state === 'stunned' && e.t > t)) { e.state = 'stunned'; e.t = t; e.token = false; } }
-/** A blow taken: off the shield first, then your health; what would kill you leaves you standing once a fight (Effects.cheat), and it makes you angry (.enrage). */
-function wear(s: State, dmg: number, ev: GameEvent[]) {
-  const p = s.player, m = mods(s);
-  p.hp -= absorb(s, dmg, ev);
+/** A blow taken: off the shield first, then your health; what would kill you leaves you standing once a fight (Effects.cheat), and it makes you angry (.enrage). Gives what got through. */
+function wear(s: State, dmg: number, ev: GameEvent[]): number {
+  const p = s.player, m = mods(s), through = absorb(s, dmg, ev);
+  p.hp -= through;
   if (m.enrage && dmg > 0) p.enraged = ENRAGE;
   if (p.hp <= 0 && m.cheat && !p.saved) { p.saved = true; p.hp = p.maxHp * m.cheat; ev.push({ type: 'proc', what: 'saved', id: 0, pos: { ...p.pos } }); }
+  return through;
 }
 /** A blow dodged, parried or blocked: some back in the bar, a move readied, and a blow in answer to one struck hand to hand. */
 function answered(s: State, e: Enemy | undefined, ev: GameEvent[]) {
@@ -2405,14 +2411,14 @@ export function objectives(s: State, mobs = true): Vec[] {
 }
 
 /** Where a dungeon's or raid's arrow leads (Steve 2026-12-24: to the next boss, or where he'll spawn if he's not there):
- *  the nearest of a raid's other bosses (where he is, once he's awake) while there's bar to fill; full, or none of them
- *  left, straight to the last's room, up or not (the others needn't be fought); and he's down, home. */
+ *  the nearest of a raid's other bosses (where he is, once he's awake), but one you've gone on past (they needn't be fought);
+ *  none of them left, the last; and he's down, home. */
 function riftGoals(s: State): Vec[] {
   const r = s.rift!, z = zone(s.worldSeed), boss = s.boss === null ? undefined : s.enemies.find(e => e.id === s.boss && alive(e));
   if (r.home) return [{ ...r.home }];
   const last = guardianIn(r.zone), state = new Map(s.camps.map(c => [c.id, c]));
-  const left = z.camps.filter(c => c.boss && c.enemies[0] !== last && state.get(c.id)?.status !== 'cleared' && state.get(c.id)?.down?.[0] === undefined);
-  if (left.length && r.fill < RIFT.need) return left.map(c => { const e = s.enemies.find(e => e.camp === c.id && e.slot === 0 && alive(e)); return e ? { ...e.pos } : { x: c.x, z: c.z }; });
+  const left = z.camps.filter(c => c.boss && c.enemies[0] !== last && state.get(c.id)?.status !== 'cleared' && state.get(c.id)?.down?.[0] === undefined && !r.left?.includes(c.id));
+  if (left.length) return left.map(c => { const e = s.enemies.find(e => e.camp === c.id && e.slot === 0 && alive(e)); return e ? { ...e.pos } : { x: c.x, z: c.z }; });
   return [boss ? { ...boss.pos } : bossRoom(z)];
 }
 
@@ -2710,7 +2716,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
       s.opened = true;
       if (!s.enemies.some(o => o !== e && o.weak && alive(o))) { if (camp) delete camp.swarm; ev.push({ type: 'coin', amount: OPENING.coin, pos: { ...e.pos } }); }
     }
-    fillRift(s, e); reputeKill(s, e, ev);
+    reputeKill(s, e, ev);
     s.killsBy[e.type] = (s.killsBy[e.type] ?? 0) + 1;
     const xp = e.owner ? 0 : Math.round(XP[e.type] * (e.lead ? LEADER.xp : 1) * killPay(s.level) * (isBoss(e.type) ? ARPG.boss / ARPG.kill : 1) * mobScale(e.level).xp * xpFor(e.level, s.level) * outgrownCut(s) * (s.rift?.on && !isBoss(e.type) ? RIFT.xp : 1)); // (a zone outgrown: a fifth; a dungeon's mobs: RIFT.xp)
     if (xp > 0) gainXp(s, Math.max(1, xp), e.pos, ev); // (grey mobs give none)
@@ -2917,7 +2923,7 @@ function bite(s: State, pet: Pet, e: Enemy, ev: GameEvent[]) {
 export const sheltered = (s: State) => { const t = zone(s.worldSeed).town; return !!t && inTown(t, s.player.pos); };
 
 /** Gives up the fight and goes home (WoW's evade): healing as it goes, and whole again when it gets there. */
-function evade(e: Enemy) { e.called = undefined; e.raging = undefined; e.cds = undefined; e.move = undefined; e.state = 'home'; e.token = false; e.onPet = false; e.bolting = false; e.fought = undefined; }
+function evade(e: Enemy) { e.via = undefined; e.lostT = undefined; e.called = undefined; e.raging = undefined; e.cds = undefined; e.move = undefined; e.state = 'home'; e.token = false; e.onPet = false; e.bolting = false; e.fought = undefined; }
 
 function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
   const d = ENEMIES[e.type], p = s.player;
@@ -2983,7 +2989,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
     case 'idle':
       if (e.rival) { hunt(s, e, to, dist, face, pace, ev); break; }
       // Waiting at camp until you come close, pacing about its spot (a boss waits still in his lair).
-      if (s.phase === 'fight' && !safe && dist < CAMP.aggro * (s.cls === 'rogue' ? STEALTH : 1) && !PASSIVE.includes(e.type)) { aggroCamp(s, e.camp, false); e.wander = undefined; break; } // (wild things that leave you be don't)
+      if (s.phase === 'fight' && !safe && !PASSIVE.includes(e.type) && notices(s, e, dist)) { aggroCamp(s, e.camp, false); e.wander = undefined; break; } // (wild things that leave you be don't)
       if (e.camp === 0 || isBoss(e.type) || d.rooted) break; // (a tentacle stays where it reaches up)
       if (e.wander) {
         const g = sub(e.wander, e.pos), gl = len(g);
@@ -3018,8 +3024,14 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
       // You've run off (not hurting it) too far from where it was last fought, or from home if it never was: the whole
       // camp gives up and goes back. Kite it, hitting as you go, and it follows (Steve, 2026-12-17).
       const from = e.fought ?? e.home;
-      if (e.camp !== 0 && Math.hypot(p.pos.x - from.x, p.pos.z - from.z) > CAMP.leash) {
+      const deep = isRift(hereKind(s)) && !isBoss(e.type), hunt = hunted(s, e);
+      if (deep && track(s, e, dist) || !deep && e.camp !== 0 && Math.hypot(p.pos.x - from.x, p.pos.z - from.z) > CAMP.leash) { // (a dungeon's never do, while they can find you)
         for (const o of s.enemies) if (o.camp === e.camp && o.state === 'chase') evade(o);
+        break;
+      }
+      if (e.via && !pet) { // (round the corner after you, by the way you went)
+        const g = sub(e.via, e.pos), gl = len(g), m = Math.min((hunt || d.speed * pace) * TICK, gl);
+        if (gl > 0.05) { e.pos = { x: e.pos.x + g.x / gl * m, z: e.pos.z + g.z / gl * m }; e.facing = turnTo(e.facing, angleOf(g), 8 * TICK); }
         break;
       }
       if (d.ranged && !e.lockT) {
@@ -3029,7 +3041,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
         if (off > 1) mv = { x: to.x / dist, z: to.z / dist };
         else if (off < -2) mv = { x: -to.x / dist, z: -to.z / dist };
         else mv = { x: -to.z / dist * e.orbit * 0.5, z: to.x / dist * e.orbit * 0.5 };
-        const sp = d.speed * pace * TICK;
+        const sp = (off > 1 && hunt || d.speed * pace) * TICK;
         e.pos = { x: e.pos.x + mv.x * sp, z: e.pos.z + mv.z * sp };
         e.facing = turnTo(e.facing, face, 8 * TICK);
         if (e.cd <= 0 && dist < want + 4 && mayShoot(s, e)) { e.state = 'windup'; e.t = d.windup; e.facing = face; if (spellOf(e.type)) e.t = e.castT = d.windup * CAST.time; ev.push({ type: 'windup', id: e.id }); }
@@ -3039,7 +3051,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
       if (d.bolt && !pet && e.cd <= 0 && dist > d.reach + touch + 1 && dist < d.bolt.range) { e.state = 'windup'; e.t = d.windup; e.facing = face; e.bolting = true; ev.push({ type: 'windup', id: e.id }); break; }
       let goal: Vec;
       if (e.token) {
-        if (dist <= d.reach * 0.8 + touch - 0.4 && e.cd <= 0) { e.state = 'windup'; e.t = d.windup; e.facing = face; e.bolting = false; ev.push({ type: 'windup', id: e.id }); break; }
+        if (dist <= d.reach * 0.8 + touch - 0.4 + (hunt ? HUNT.leeway * 0.6 : 0) && e.cd <= 0) { e.state = 'windup'; e.t = d.windup; e.facing = face; e.bolting = false; ev.push({ type: 'windup', id: e.id }); break; }
         goal = dist > d.reach * 0.7 + touch - 0.4 ? p.pos : e.pos;
       } else {
         // Wait your turn: hold a ring around the player, drifting round it.
@@ -3047,19 +3059,57 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
         goal = { x: p.pos.x + Math.sin(ang) * CIRCLE_DIST, z: p.pos.z + Math.cos(ang) * CIRCLE_DIST };
       }
       const g = sub(goal, e.pos), gl = len(g);
-      const sp = d.speed * pace * (e.token ? 1 : 0.55);
+      const sp = hunt && dist > touch + 1 ? hunt : d.speed * pace * (e.token ? 1 : 0.55);
       if (gl > 0.15) { const m = Math.min(sp * TICK, gl); e.pos = { x: e.pos.x + g.x / gl * m, z: e.pos.z + g.z / gl * m }; }
       e.facing = turnTo(e.facing, face, 8 * TICK);
       break;
     }
     case 'windup':
       // Tracks you for most of the wind-up, then commits: that's your moment to dodge or parry.
-      if (e.t > d.windup * 0.35) e.facing = turnTo(e.facing, face, 6 * TICK);
+      if (runOn(s, e, to, dist - touch) || e.t > d.windup * 0.35) e.facing = turnTo(e.facing, face, 6 * TICK);
       if (e.t <= 0) { e.state = 'strike'; e.t = d.active; if (e.move !== undefined) landMove(s, e, ev); else enemyStrike(s, e, ev); }
       break;
     case 'strike': if (e.move !== undefined && rushing(s, e, to, dist - touch, ev)) break; if (e.t <= 0) { e.state = 'recover'; e.t = d.recover; } break;
-    case 'recover': if (e.t <= 0) { e.state = 'chase'; let r: number; [r, s.seed] = rand(s.seed); e.cd = Math.max(0.3, d.cooldown - (e.castT ? e.castT - d.windup : 0)) + r * 0.5; e.castT = 0; e.move = undefined; } break; // (a spell's longer cast comes off its cooldown)
+    case 'recover': runOn(s, e, to, dist - touch); if (e.t <= 0) { e.state = 'chase'; let r: number; [r, s.seed] = rand(s.seed); e.cd = Math.max(0.3, d.cooldown - (e.castT ? e.castT - d.windup : 0)) + r * 0.5; e.castT = 0; e.move = undefined; } break; // (a spell's longer cast comes off its cooldown)
   }
+}
+
+/** Whether one waiting at its camp notices you, `dist` m off: in a dungeon from further off, if there's nothing between. */
+function notices(s: State, e: Enemy, dist: number): boolean {
+  const k = s.cls === 'rogue' ? STEALTH : 1;
+  if (dist < CAMP.aggro * k) return true;
+  return dist < RIFT.notice * k && (s.tick + e.id) % 10 === 0 && !isBoss(e.type) && isRift(hereKind(s)) && clearRun(s, e.pos, s.player.pos);
+}
+/** How fast one after you runs you down (HUNT), m/s: 0 when it goes at its own pace. */
+const hunted = (s: State, e: Enemy) => (s.player.ran ?? 0) > HUNT.after && !e.onPet && ENEMIES[e.type].speed > 0 && isRift(hereKind(s))
+  ? PLAYER.speed * Math.max(1, mods(s).move) * HUNT.speed * (e.slow > 0 ? SLOWED : 1) : 0;
+/** At your back and you're running from it: auto attack stops till you turn (WoW's, you hit what you face). */
+const fleeing = (s: State, e: Enemy) => hunted(s, e) > 0 && Math.abs(wrap(angleOf(sub(e.pos, s.player.pos)) - angleOf(s.player.vel))) > Math.PI / 2;
+/** Where to aim at you: where you are, or, running from it (HUNT), where you'll be when it gets there. */
+function ahead(s: State, e: Enemy, speed: number): Vec {
+  const p = s.player, t = hunted(s, e) ? len(sub(p.pos, e.pos)) / speed : 0;
+  return { x: p.pos.x + p.vel.x * t, z: p.pos.z + p.vel.z * t };
+}
+/** How many of a dungeon's mobs are at you beyond what you'd ever meet in a fair fight (HUNT.crowd). */
+const mobbed = (s: State) => isRift(hereKind(s)) ? Math.max(0, s.enemies.filter(e => alive(e) && !e.onPet && !['idle', 'home', 'spawn', 'lying'].includes(e.state)).length - HUNT.crowd) : 0;
+/** Mid-blow and you're running from it: it runs on at your heels. */
+function runOn(s: State, e: Enemy, to: Vec, gap: number): boolean {
+  if (e.move !== undefined || e.castT || e.bolting || ENEMIES[e.type].ranged && !e.lockT) return false;
+  const v = hunted(s, e), l = len(to);
+  if (!v || l < 0.01) return false;
+  const m = Math.min(v * TICK, Math.max(0, gap - 0.2));
+  e.pos = { x: e.pos.x + to.x / l * m, z: e.pos.z + to.z / l * m };
+  return true;
+}
+/** A dungeon's mob keeping after you: in plain sight straight at you, else by the last of your trail it can see (`via`). True
+ *  once it's had neither for HUNT.lost s. (Looked for five times a second, each in its own turn.) */
+function track(s: State, e: Enemy, dist: number): boolean {
+  if ((s.tick + e.id) % 12) return false;
+  e.via = undefined;
+  if (e.onPet || dist < 3 || clearRun(s, e.pos, s.player.pos)) { e.lostT = 0; return false; }
+  const t = s.trail ?? [];
+  for (let k = t.length - 1; k >= 0; k--) if (Math.hypot(t[k].x - e.pos.x, t[k].z - e.pos.z) < HUNT.sight && clearRun(s, e.pos, t[k])) { e.via = { ...t[k] }; e.lostT = 0; return false; }
+  return (e.lostT = (e.lostT ?? 0) + 12 * TICK) > HUNT.lost;
 }
 
 /** How hard a mob hits beside others of its kind: a rare elite, an outlaw, a guardian enraged; one of the opening's swarm
@@ -3176,15 +3226,16 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
   if (shot) {
     // Shoot where you are now (it's up to you to block, parry or step aside).
     e.bolting = false;
-    fire(s, { kind: e.type === 'wyrmkin' ? FLIGHT_BOLT[flightOf(zone(s.worldSeed).kind)] : shot.shot, mine: false, owner: e.id, from: e.pos, dir: norm(sub(p.pos, e.pos)), speed: shot.speed, damage: blowOf(s, e) }, ev);
+    fire(s, { kind: e.type === 'wyrmkin' ? FLIGHT_BOLT[flightOf(zone(s.worldSeed).kind)] : shot.shot, mine: false, owner: e.id, from: e.pos, dir: norm(sub(ahead(s, e, shot.speed), e.pos)), speed: shot.speed, damage: blowOf(s, e) }, ev);
     return;
   }
   const to = sub(p.pos, e.pos), dist = len(to);
-  if (dist > d.reach + PLAYER.radius || Math.abs(wrap(angleOf(to) - e.facing)) > d.arc / 2) return;
+  if (dist > d.reach + PLAYER.radius + (hunted(s, e) ? HUNT.leeway : 0) || Math.abs(wrap(angleOf(to) - e.facing)) > d.arc / 2) return;
   if (p.action.kind === 'charge' || p.invuln > 0) return;
   const m = mods(s), hit = blowOf(s, e) * defence(s, e.level); // (harder from higher-level mobs; armour and damage reduction take some off)
   // Your hit table: dodge, parry, block (with a shield), or it lands. A parry knocks it off balance for a moment.
-  const how = defend(s, true, e.level - s.level);
+  const behind = len(p.vel) > 1.5 && Math.abs(wrap(angleOf(sub(e.pos, p.pos)) - p.facing)) > Math.PI / 2; // (running from it: WoW's, no parrying or blocking what's behind you)
+  const how = defend(s, true, e.level - s.level, behind);
   if (how) answered(s, e, ev);
   if (how === 'dodge') { ev.push({ type: 'dodge', id: e.id }); return; }
   if (how === 'parry') {
@@ -3208,7 +3259,9 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
   // A crushing blow, from one three or more levels above you (Classic WoW's): half as hard again.
   const crush = crushing(e.level - s.level) > 0 && rnd(s) < crushing(e.level - s.level);
   const dmg = borne(s, hit * m.taken * (crush ? LEVEL_GAP.crushMult : 1));
-  wear(s, dmg, ev); p.invuln = PLAYER.hurtInvuln; p.calm = 0;
+  const through = wear(s, dmg, ev);
+  p.invuln = PLAYER.hurtInvuln; p.calm = 0;
+  if (behind && through > 0 && rnd(s) < dazeChance(s.level, e.level)) { p.dazeT = DAZE.time; ev.push({ type: 'dazed' }); } // (none if a shield took it all, as WoW)
   const away = norm(sub(p.pos, e.pos)), push = d.poise ? 6 : 2;
   p.vel = { x: p.vel.x + away.x * push, z: p.vel.z + away.z * push };
   stir(s, RAGE.hit + RAGE.taken * dmg / p.maxHp);
@@ -3216,14 +3269,18 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
   ev.push({ type: 'hurt', damage: dmg, ...(crush ? { crush: true as const } : {}) });
 }
 
+/** How likely a blow from behind is to daze you as you run (DAZE). */
+export const dazeChance = (level: number, its: number) => level < DAZE.from ? 0 : Math.max(0, Math.min(DAZE.most, DAZE.chance + DAZE.per * (its - level))) * Math.min(1, level / DAZE.full);
+
 /** Your hit table against an enemy's blow (a shot can't be parried): dodge, parry, block, or null (it lands). */
-function defend(s: State, melee: boolean, gap: number): 'dodge' | 'parry' | 'block' | null {
+function defend(s: State, melee: boolean, gap: number, behind = false): 'dodge' | 'parry' | 'block' | null {
   const m = mods(s), r = rnd(s), less = LEVEL_GAP.avoidPer * Math.max(0, gap); // (a little less against one above you)
   const dodge = Math.max(0, m.dodge - less), parry = Math.max(0, m.parry - less), block = m.blockChance > 0 ? Math.max(0, m.blockChance - less) : 0;
   if (r < dodge) {
     if (s.cls === 'rogue' && s.level >= IDENTITY.close.level) s.player.hp = Math.min(s.player.maxHp, s.player.hp + s.player.maxHp * IDENTITY.close.slip);
     return 'dodge';
   }
+  if (behind) return null;
   if (melee && r < dodge + parry) return 'parry';
   if (r < dodge + (melee ? parry : 0) + block) return 'block';
   return null;
@@ -3232,7 +3289,7 @@ function defend(s: State, melee: boolean, gap: number): 'dodge' | 'parry' | 'blo
 /** Whether it's this one's turn to cast or shoot: in a dungeon or raid only SHOOTERS do at once (a boss, and those on the pet, whenever they like). */
 function mayShoot(s: State, e: Enemy): boolean {
   if (isBoss(e.type) || e.onPet || !isRift(hereKind(s))) return true;
-  return s.enemies.filter(o => (o.state === 'windup' || o.state === 'strike') && ENEMIES[o.type].ranged && !isBoss(o.type) && !o.onPet && alive(o)).length < SHOOTERS;
+  return s.enemies.filter(o => (o.state === 'windup' || o.state === 'strike') && ENEMIES[o.type].ranged && !isBoss(o.type) && !o.onPet && alive(o)).length < SHOOTERS + mobbed(s) / HUNT.shooter;
 }
 
 /** The nearest few enemies get to attack; the rest wait. Anyone mid-swing keeps their turn. */
@@ -3245,7 +3302,7 @@ function assignTokens(s: State) {
   const rest = mine.filter(e => !keep.includes(e) && e.state === 'chase' && (!ENEMIES[e.type].ranged || !!e.lockT)) // (a caster locked out of its spells: in melee)
     .sort((a, b) => len(sub(a.pos, p.pos)) - len(sub(b.pos, p.pos)));
   for (const e of ready) e.token = keep.includes(e) || !!e.onPet;
-  for (const e of rest.slice(0, Math.max(0, ATTACKERS - keep.length))) e.token = true;
+  for (const e of rest.slice(0, Math.max(0, ATTACKERS + Math.floor(mobbed(s) / HUNT.attacker) - keep.length))) e.token = true;
 }
 
 /** Nobody overlaps: enemies push each other apart, and the player shoves them. */
@@ -3260,7 +3317,8 @@ function separate(s: State) {
       const d = sub(b.pos, a.pos), dist = len(d) || 0.01;
       if (dist < min) {
         // (Something rooted doesn't budge: the other takes the whole push.)
-        const ka = ENEMIES[a.type].rooted ? 0 : ENEMIES[b.type].rooted ? 1 : 0.5, push = min - dist;
+        // (Running you down they barely jostle: those keeping their distance would wall off the rest.)
+        const ka = ENEMIES[a.type].rooted ? 0 : ENEMIES[b.type].rooted ? 1 : 0.5, push = (min - dist) * (hunted(s, a) && a.state === 'chase' && b.state === 'chase' ? HUNT.jostle : 1);
         a.pos.x -= d.x / dist * push * ka; a.pos.z -= d.z / dist * push * ka; b.pos.x += d.x / dist * push * (1 - ka); b.pos.z += d.z / dist * push * (1 - ka);
       }
     }
@@ -3439,7 +3497,7 @@ function updateCamps(s: State, ev: GameEvent[]) {
   for (const c of s.camps) {
     const def = defs.get(c.id);
     if (!def) continue; // (not this zone's: fitCamps puts that right on loading)
-    if (s.rift?.on && def.boss && def.enemies[0] === guardianIn(z.kind)) continue; // (a raid's last boss is the rift's guardian: not in till the bar's full)
+    if (s.rift?.on && def.boss && def.enemies[0] === guardianIn(z.kind)) continue; // (a raid's last boss is the dungeon's own: updateRift)
     const dist = Math.hypot(p.pos.x - def.x, p.pos.z - def.z);
     const mine = living.get(c.id) ?? [];
     const ground = def.cave ? dungeonAt(z, def)?.kind : undefined, lying = ground === 'crypt' || ground === 'haunted' || ground === 'plague'; // the graveyard's dead lie in the ground till you come close (its spirits and the living drift about)
