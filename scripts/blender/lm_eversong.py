@@ -9,7 +9,7 @@ from lm_horde import TROLL
 ST = Stone('#b8a486', '#ac9878', '#c6b294', '#d2bc9a', '#8e765e', '#6e5a48')
 T = LIVE; R = RUIN
 SCORCH = Paint('#1e1814', top='#3a2e26', dark=0.6, blotch=0.4, var='#2a201a', smooth=True); CHAR = P('#2a221e', '#3c322a', 0.7, 0.3); PALEBARK = Paint('#b8a284', top='#dcc8a8', dark=0.55, blotch=0.25, var='#a48e70', smooth=True); RUNE = lit('#5088ff', '#2858e8', 0.42); RUNESTONE = Paint('#2e2826', top='#4c423c', dark=0.6, blotch=0.35, var='#382f2b', smooth=True)
-WATERG = Paint('#4c9c98', top='#64b4ac', dark=1.0, blotch=0.12); THATCH = Paint('#2e4a24', top='#547038', dark=0.5, blotch=0.4, var='#3c5a2a'); LOGR = P('#74402a', '#915438', 0.66, 0.35, var='#633422'); LOGD = P('#4c2c20', '#623a2a', 0.7, 0.3); IVORYT = Paint('#c0ac8c', top='#e6d8ba', dark=0.6, blotch=0.25)
+WATERG = Paint('#4c9c98', top='#64b4ac', dark=1.0, blotch=0); THATCH = Paint('#2e4a24', top='#547038', dark=0.5, blotch=0.4, var='#3c5a2a'); LOGR = P('#74402a', '#915438', 0.66, 0.35, var='#633422'); LOGD = P('#4c2c20', '#623a2a', 0.7, 0.3); IVORYT = Paint('#c0ac8c', top='#e6d8ba', dark=0.6, blotch=0.25)
 
 def sunspire(n):
     """Sunstrider Isle's spire: a tall leaning trunk of a tower out of a round red-roofed hall, platforms hung about its head, steps up to it

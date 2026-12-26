@@ -302,9 +302,9 @@ export const FAR_LOOK: Partial<Record<Scene, FarLook>> = {
   ghostlands: { floor: ['#26343c', '#3e625e'], road: '#707c8c', patch: { floor: ['#2a2018', '#4c3a28'], road: '#5c4a38', map: '#5a4634' }, light: [0x264858, 46, 102, 1.55, 0xb4d8e4, 1.75, 0xb8e4ec],
     sky: { zenith: 0x10283c, cloud: 0x3c7080, glow: 0x70c8c0, stars: true, moon: 0xd8f0f4, land: 0x20404c }, water: [0x3c8c94, 0x144050, 0x081c28, 0x34484c, 1, 0.4, 0.6], map: { open: '#4c7470', shut: '#1c2c38' } },
   // Azuremyst Isle: deep teal-green turf under a violet sky; Ammen Vale brighter.
-  azuremyst: { floor: ['#2c4450', '#3c6c58'], road: '#5c6450', patch: { floor: ['#34505c', '#50845c'], road: '#7c7c64', map: '#6ca874' }, light: [0x8878b4, 48, 108, 1.45, 0xe0dcfc, 2.1, 0xf4e4f8],
+  azuremyst: { floor: ['#2c4450', '#3c6c58'], road: '#5c6450', patch: { floor: ['#3c3460', '#6c3c70'], road: '#6c6860', map: '#94609c' }, light: [0x8878b4, 48, 108, 1.45, 0xe0dcfc, 2.1, 0xf4e4f8],
     sky: { zenith: 0x483c80, cloud: 0xb8a4d8, glow: 0xf0c0e8, land: 0x5c5490 }, water: [0x4ca8c4, 0x1c5c94, 0x0c2444, 0x4c6458, 1, 0.8, 0.45], map: { open: '#4c8470', shut: '#243c50' } },
   // Bloodmyst Isle: wine-dark earth under a burning sky, the water red.
-  bloodmyst: { floor: ['#30202c', '#6c4038'], road: '#8c5c44', patch: { floor: ['#2c4450', '#446c50'], road: '#6c6850', map: '#4c7c5c' }, light: [0xb46850, 46, 104, 1.4, 0xfcdccc, 2.1, 0xffd0a4],
+  bloodmyst: { floor: ['#30202c', '#5c3638'], road: '#74504a', patch: { floor: ['#2c4450', '#446c50'], road: '#6c6850', map: '#4c7c5c' }, light: [0xa87068, 46, 104, 1.4, 0xfce4d8, 2.1, 0xffd0a4],
     sky: { zenith: 0x64283c, cloud: 0xe08c5c, glow: 0xffb060, land: 0x7c3c3c }, water: [0xb43c40, 0x641c2c, 0x280c18, 0x58342c, 1, 0.6, 0.55], map: { open: '#8c5444', shut: '#382030' } },
 };

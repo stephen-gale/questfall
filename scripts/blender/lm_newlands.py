@@ -128,7 +128,8 @@ def fd_azurecrystal(n):
 def fd_bloodcrystal(n):
     """One of the ship's red crystals, stood in the dark claws it was carried in."""
     k = Quel(n, 753, ST); crystals(k, 0, 0, 0.46, paint=REDC); [k.tube(spline([(math.cos(a) * 0.2, math.sin(a) * 0.2, 0.05), (math.cos(a) * 0.85, math.sin(a) * 0.85, 0.12), (math.cos(a) * 0.95, math.sin(a) * 0.95, 0.75), (math.cos(a) * 0.7, math.sin(a) * 0.7, 1.05)], 2), [0.13, 0.15, 0.1, 0.02], STR, n=5) for a in (0.6, 2.7, 4.8)]; return k
-def fd_azurescrap(n): k = Quel(n, 754, ST); scrap(k, 0, 0.2, 0.9, 20, HW, 20, 120, 1.5); scrap(k, 0.9, -0.5, 0.5, 80, HG, 30, 130, 0.9); return k
+SCRAPV = P('#565a78', '#7c7f9e', 0.6, 0.22, var='#4a4c68')
+def fd_azurescrap(n): k = Quel(n, 754, ST); scrap(k, 0, 0.2, 0.9, 20, SCRAPV, 20, 120, 1.5); scrap(k, 0.9, -0.5, 0.5, 80, HG, 30, 130, 0.9); return k
 def fd_azureorchid(n): k = Quel(n, 755, ST); orchid(k, 0, 0, 0.9); orchid(k, 0.45, 0.2, 0.65, P('#d060a0', '#f8b0d8', 0.8, 0.2)); return k
 
 if __name__ == '__main__': run({f.__name__: f for f in (ft_ever_a, ft_ever_b, ft_everred, ft_everrose, ft_everfir, frock_ever, frock_everlow, fd_evergrass, fd_everbloom, fd_everpetals, everlamp, ghostlamp, everrail, ft_scar, frock_scar, fd_scarbones, fd_scarspike,

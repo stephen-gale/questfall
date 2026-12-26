@@ -128,9 +128,10 @@ class Quel(Cap):
     def creeper(self, spots, paint=None):
         """Ivy and weed gathered at a wall's foot and hung on it: x, y, z, how big, how tall."""
         for x, y, z, r, t in spots: self.ball(r, (x, y, z), scale=(1.1, 1.0, t), paint=paint or IVY, sub=2, jitter=r * 0.22)
-    def pool(self, x, y, rx, ry, paint, rim, seed=0, n=20):
+    def pool(self, x, y, rx, ry, paint, rim, seed=0, n=48):
         """Still water with an uneven shore."""
-        for q, z, p in ((1.0, 0.04, rim), (0.88, 0.08, paint)): self.mesh([(x + math.cos(i / n * math.tau) * rx * q * (1 + 0.09 * math.sin(i * 2.3 + seed) + 0.05 * math.sin(i * 1.1 + seed * 2)), y + math.sin(i / n * math.tau) * ry * q * (1 + 0.09 * math.sin(i * 2.3 + seed) + 0.05 * math.sin(i * 1.1 + seed * 2)), z) for i in range(n)], [list(range(n))], p)
+        def edge(q, i): a = i / n * math.tau; w = q * (1 + 0.06 * math.sin(a * 3 + seed) + 0.035 * math.sin(a * 5 + seed * 2)); return x + math.cos(a) * rx * w, y + math.sin(a) * ry * w
+        for q, z, p in ((1.0, 0.04, rim), (0.93, 0.08, paint)): self.mesh([(*edge(q, i), h) for h in (z - 0.3, z) for i in range(n)], [list(range(n))[::-1], list(range(n, 2 * n)), *([i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n))], p)  # (closed, so its face is sure to look up)
     def rubble(self, spots, T):
         for x, y, r in spots: self.rock(r, (x, y, r * 0.3), scale=(1.1, 0.9, 0.7), paint=T.foot, sub=1, rough=0.3)
     def flagged(self, r, x=0, y=0, paint=None, n=18, z=0.05, rim=None):

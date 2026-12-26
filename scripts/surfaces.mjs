@@ -107,6 +107,7 @@ for (const f of readdirSync(DIR).filter(f => /^(lm_|dg_)/.test(f) && !/_rim_/.te
     const [h, s, v] = hsv(p.col), fill = p.area / Math.max(0.01, p.size[0] * p.size[2]);
     if (p.size[1] < 0.12 && Math.min(p.size[0], p.size[2]) > 0.9 && fill > 0.45 && h > 0.24 && h < 0.7 && s > 0.3 && v > 0.12) out.l.push([p.mid[0], p.hi[1], p.mid[2], p.size[0] / 2, p.size[2] / 2, liquid(p.col), hex(p.col)]);
   }
+  if (rules.LOW.test(kind)) out.l = out.l.filter(q => q[1] > 0.06 && q[1] < 0.5);
   const pit = rules.PIT[kind];
   if (pit) for (const p of level) if (hsv(p.col)[2] < (pit[2] ? 0.1 : 0.16) && Math.min(p.size[0], p.size[2]) > (pit[2] ? 0.7 : 1.5) && p.size[1] < 0.05 && p.area / (p.size[0] * p.size[2]) > 0.45) out.p.push([p.mid[0], p.hi[1], p.mid[2], p.size[0] / 2, p.size[2] / 2, `0x${pit[0].toString(16)}`, pit[1], pit[2] ?? 0]);
   if (rules.TAR.test(kind)) for (const p of level) if (hsv(p.col)[2] < 0.2 && Math.min(p.size[0], p.size[2]) > 2) out.l.push([p.mid[0], p.hi[1], p.mid[2], p.size[0] / 2, p.size[2] / 2, 1, hex(p.col)]);

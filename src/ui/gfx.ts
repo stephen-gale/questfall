@@ -164,7 +164,7 @@ const TONES: Partial<Record<Scene, Tone>> = {
   // Round Silvermoon, and the draenei's isles (farLooks.ts).
   eversong: { bright: 1.02, gain: [1.02, 1.0, 0.98], sat: 1.04 },
   ghostlands: { night: 0.6, bright: 1.18, gain: [0.93, 1.02, 1.05], sat: 0.92 },
-  azuremyst: { night: 0.2, bright: 1.12, gain: [0.98, 0.99, 1.06], sat: 1.05 },
+  azuremyst: { night: 0.2, bright: 1.12, gain: [0.99, 1.0, 1.02], sat: 0.98 },
   bloodmyst: { night: 0.18, bright: 1.12, gain: [1.06, 0.97, 0.94], sat: 1.02 },
   // Outland's (their grounds and light: farLooks.ts): Hellfire red under a black sky, the marsh in blue dusk, Terokkar's teal gloom, Nagrand's gold-green afternoon, orange-brown Blade's Edge, violet Netherstorm, black Shadowmoon under a green sky.
   hellfire: { gain: [1.0, 0.98, 0.98], night: 0.2, bright: 1.1, sat: 0.88 },

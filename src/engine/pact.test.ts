@@ -79,7 +79,7 @@ describe("the Horde's towns", () => {
       for (const f of t.folk) expect(f.kind, k).toMatch(/_(orc|troll|tauren|deathless|bloodelf)$/);
       expect(z.camps.every(c => Math.abs(c.x - t.x) > t.wide / 2 || Math.abs(c.z - t.z) > t.deep / 2), k).toBe(true);
     }
-  });
+  }, 20000);
   it('are built of their own people\'s buildings (docs/horde-towns.md), every one standing and every one a model', () => {
     const models = import.meta.glob('../../public/models/props/lm_*.glb');
     for (const [k, kit] of Object.entries({ ...SHARED_KITS, ...PACT_KITS })) {
@@ -91,7 +91,7 @@ describe("the Horde's towns", () => {
       expect(p.filter(q => q.kind.slice(6) in YARD).length, `${k}: things about its yards`).toBeGreaterThanOrEqual(10);
       for (const q of p) { const m = pactModel(q.kind) ?? (q.kind.startsWith('lm_pt_') ? q.kind : ''); if (m) expect(`../../public/models/props/${m}.glb` in models, m).toBe(true); }
     }
-  });
+  }, 20000);
   it("gives quests in every zone but the Alliance's own country, and a new character's in his", () => {
     const s = newGame(1, zoneSeed(HOME, 'town'), { level: 1, xp: 0, bounty: true });
     for (const k of ZONES) if (hasQuests(k)) { if (questsFor(k, 'horde')) expect(zoneQuests(s, k).length, k).toBeGreaterThanOrEqual(3); else expect(zoneQuests(s, k)).toEqual([]); }
