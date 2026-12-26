@@ -4,6 +4,8 @@ import { NO_ONES, REP_IDS, REP_MAX, STANDINGS, earn, repAt, repOf, repsFrom, rep
 import { ZONES, zone, zoneSeed } from './world';
 import { BOUNTY, REPUTATION, RIFT } from './tuning';
 import { ROAD } from './rifts';
+import { NEWLANDS } from './maps/newlands';
+import { questsFor } from './maps/pact';
 import { byBoard, finish, idle, newGame, run } from './testkit';
 import type { GameEvent, State } from './types';
 
@@ -33,7 +35,7 @@ describe('reputations', () => {
   it('every zone, dungeon and raid is one faction\'s, or known to be no one\'s', () => {
     for (const side of ['alliance', 'horde'] as const) for (const k of ZONES) {
       const id = repAt(k, side);
-      expect(id === null, k).toBe(NO_ONES.includes(k));
+      expect(id === null, k).toBe(NO_ONES.includes(k) || k in NEWLANDS && !questsFor(k, side)) /* (the Blood Elves' and Draenei's own lands: never seen by the other side) */;
       if (id && side === 'alliance') expect(repsOf(side), k).toContain(id);
       if (id && side === 'horde') expect(['arathor', 'stormpike', 'wildhammer', 'honorhold', 'kurenai', 'valiance'], k).not.toContain(id);
     }

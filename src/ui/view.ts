@@ -195,18 +195,36 @@ let flight: Flight = 'green';
 const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<string, number | number[]> }>> = { // (a list: several at once, by their number)
   // The spiders, each zone's in its own WoW colours (the first: the lime ones of Teldrassil and Stonetalon, the Night Web, the Sand Skitterers).
   spiderlurker: { coats: ['lurker_lime', 'lurker_grey', 'lurker_orange', 'lurker_red', 'rarebonespider', 'lurker_violet'], in: { moonwood: 1, moonglade: 1, arathi: 1, redridge: 2, dustwallow: 2, lochmodan: 3, silverpine: 3, cove: 3, icecrown: 4, zulgurub: 4, naxxramas: [5, 1] } }, // (Icecrown's Bone Spiders, the Venombrood)
-  spider: { coats: ['spider', 'spider_pale', 'spider_amber', 'spider_green', 'spider_glass', 'spider_ember', 'spider_coldmist'], in: { karazhan: 6, hinterlands: 1, deadwind: 1, plague: 1, wetlands: 2, silithus: 2, dustwallow: 3, searinggorge: 4, lowerblackrock: 4, zuldrak: 5 } },
+  spider: { coats: ['spider', 'spider_pale', 'spider_amber', 'spider_green', 'spider_glass', 'spider_ember', 'spider_coldmist'], in: { karazhan: 6, hinterlands: 1, deadwind: 1, plague: 1, wetlands: 2, silithus: 2, dustwallow: 3, searinggorge: 4, lowerblackrock: 4, zuldrak: 5, ghostlands: 1 } },
   tarantula: { coats: ['tarantula', 'tarantula_orange', 'tarantula_lava'], in: { plains: 1, searinggorge: 2 } },
   kobold: { coats: ['kobold', 'kobold_snow'], in: { borean: 1, howlingfjord: 1, dragonblight: 1, grizzly: 1, zuldrak: 1, sholazar: 1, stormpeaks: 1, icecrown: 1, crystalsong: 1, wintergrasp: 1 } }, // (the snobolds)
   eagle: { coats: ['eagle_imperial', 'eagle_goretalon', 'eagle', 'eagle_oiled'], in: { sholazar: 1, stormpeaks: 2, borean: 3 } }, // (Imperial Eagles and Fjord Hawk Matriarchs, Goretalon Rocs, Stormcrest Eagles, Oil-covered Hawks)
-    manawyrm: { coats: ['manawyrm_arcane', 'manawyrm_phase'], in: { netherstorm: 1 } }, // (Dragonblight's Arcane Wyrms, the Phase Hunters)
+    manawyrm: { coats: ['manawyrm_arcane', 'manawyrm_phase', 'manawyrm_serpent'], in: { netherstorm: 1, eversong: 2, ghostlands: 2 } }, // (Dragonblight's Arcane Wyrms, the Phase Hunters)
   windroc: { coats: ['windroc', 'windroc_kaliri'], in: { terokkar: 1 } }, // (the Kaliri)
   talbuk: { coats: ['talbuk', 'talbuk_tan'], in: { bladesedge: 1, netherstorm: 1 } },
-  ravager: { coats: ['ravager', 'ravager_dark'], in: { bladesedge: 1 } },
+  ravager: { coats: ['ravager', 'ravager_dark', 'ravager_specimen', 'ravager_bloodmyst'], in: { bladesedge: 1, azuremyst: 2, bloodmyst: 3 } },
   warpstalker: { coats: ['warpstalker', 'warpstalker_red'], in: { terokkar: 1 } }, // (the Forest Stalkers)
-  bloodelf: { coats: ['bloodelf', 'bloodelf_green', 'bloodelf_crimson', 'bloodelf_bloodwarder', 'bloodelf_sunblade', 'bloodelf_shadowsword'], in: { sunwell: [4, 5], tempestkeep: [2, 3], shadowmoon: 1 } }, // (the Eclipsion)
+  bloodelf: { coats: ['bloodelf', 'bloodelf_green', 'bloodelf_crimson', 'bloodelf_bloodwarder', 'bloodelf_sunblade', 'bloodelf_shadowsword'], in: { sunwell: [4, 5], tempestkeep: [2, 3], shadowmoon: 1, bloodmyst: 2 } }, // (the Eclipsion)
   bloodelfcaster: { coats: ['bloodelfcaster', 'bloodelfcaster_green', 'bloodelfcaster_novice', 'bloodelfcaster_scryer', 'bloodelfcaster_battlemage', 'bloodelfcaster_archon', 'bloodelfcaster_sunblade', 'bloodelfcaster_shadowsword'], in: { sunwell: [6, 7], blacktemple: [4, 5], tempestkeep: [2, 3], shadowmoon: 1 } }, // (the Eclipsion)
   netherdrake: { coats: ['netherdrake', 'netherdrake_black'], in: { shadowmoon: 1 } }, // (the Netherwing)
+  // Eversong's, the Ghostlands', Azuremyst's and Bloodmyst's, each from its own zone's picture.
+  lynx: { coats: ['lynx', 'lynx_springpaw'], in: { eversong: 1 } },
+  murloc: { coats: ['murloc', 'murloc_grimscale', 'murloc_zombified', 'murloc_siltfin', 'murloc_blacksilt'], in: { eversong: 1, ghostlands: 2, azuremyst: 3, bloodmyst: 4 } },
+  panther: { coats: ['panther', 'tiger_nightstalker'], in: { azuremyst: 1 } },
+  stag: { coats: ['stag', 'stag_moongraze'], in: { azuremyst: 1 } },
+  owlbeast: { coats: ['owlbeast', 'owlbeast_irradiated'], in: { bloodmyst: 1 } },
+  moth: { coats: ['moth', 'moth_vale'], in: { azuremyst: 1 } },
+  bear: { coats: ['bear', 'bear_grizzled'], in: { bloodmyst: 1 } },
+  turtle: { coats: ['turtle', 'turtle_snapper'], in: { eversong: 1, ghostlands: 1 } },
+  gnoll: { coats: ['gnoll', 'gnoll_blackpaw'], in: { ghostlands: 1 } },
+  satyr: { coats: ['satyr', 'satyr_nazzivus'], in: { bloodmyst: 1 } },
+  foresttrollaxe: { coats: ['foresttrollaxe', 'foresttrollaxe_amani'], in: { eversong: 1, ghostlands: 1 } },
+  foresttroll: { coats: ['foresttroll', 'foresttroll_shadowpine'], in: { eversong: 1, ghostlands: 1 } },
+  foresttrollhexer: { coats: ['foresttrollhexer', 'foresttrollhexer_shadowpine'], in: { eversong: 1, ghostlands: 1 } },
+  furbolg: { coats: ['furbolg', 'furbolg_bristlelimb'], in: { azuremyst: 1, bloodmyst: 1 } },
+  furbolgshaman: { coats: ['furbolgshaman', 'furbolgshaman_bristlelimb'], in: { azuremyst: 1, bloodmyst: 1 } },
+  strider: { coats: ['strider', 'strider_timber'], in: { azuremyst: 1 } },
+  wretched: { coats: ['wretched', 'wretched_thirsting'], in: { eversong: 1 } },
   // Outland's dungeons': the Greater Bogstrocks; the Arcatraxx's Sentinels and the Sunblade's; the watchers; the frayers' three; the Nightmares.
   bogstrok: { coats: ['bogstrok', 'bogstrok_red'], in: { slavepens: [0, 0, 1] } },
   tempestgolem: { coats: ['tempestgolem', 'tempestgolem_orange', 'tempestgolem_green'], in: { arcatraz: 1, magisters: 2 } },
@@ -214,11 +232,11 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   frayer: { coats: ['frayer', 'frayer_white', 'frayer_gold', 'frayer_crystal'], in: { botanica: [0, 1, 2], nexus: 3 } },
   proteanhorror: { coats: ['proteanhorror', 'proteanhorror_black'], in: { arcatraz: [0, 0, 1] } },
   // Northrend's dungeons': the Nexus's crystal keepers, Ahn'kahet's cave beasts, Volkhan's slag, the blue flight's drakes and whelps.
-  treant: { coats: ['treant', 'treant_crystal'], in: { nexus: 1 } },
+  treant: { coats: ['treant', 'treant_crystal', 'treant_tender', 'treant_corrupted'], in: { nexus: 1, eversong: 2, bloodmyst: 3 } },
   fungalgiant: { coats: ['fungalgiant', 'fungalgiant_cave', 'fungalgiant_colossus'], in: { serpentshrine: 2, ahnkahet: 1 } },
   rockelemental: { coats: ['rockelemental', 'rockelemental_slag'], in: { hallsoflightning: 1 } },
   drake: { coats: ['drake', 'drake_azure'], in: { oculus: 1, crystalsong: 1 } },
-  whelp: { coats: ['whelp', 'azurewhelp', 'whelp_twilight'], in: { obsidiansanctum: 2, oculus: 1, nexus: 1 } },
+  whelp: { coats: ['whelp', 'azurewhelp', 'whelp_twilight', 'whelp_veridian'], in: { obsidiansanctum: 2, oculus: 1, nexus: 1, bloodmyst: 3 } },
   borer: { coats: ['borer', 'borer_red', 'borer_teal', 'borer_green'], in: { ragefire: 1, sunkentemple: 2, desolace: 3 } }, // (Earthborers, Murk Worms, Rock Borers)
   threshadon: { coats: ['threshadon', 'threshadon_murk', 'threshadon_green'], in: { dustwallow: 1, lochmodan: 2 } }, // (the Murk Threshers, the Loch's)
   scarab: { coats: ['scarab', 'scarab_spire', 'scarab_pink'], in: { lowerblackrock: 1, ahnruins: [2, 2, 0] } }, // (the Spire Scarabs, the Shriekers)
@@ -239,7 +257,7 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   cryptfiend: { coats: ['cryptfiend', 'cryptfiend_teal', 'cryptfiend_red'], in: { naxxramas: [1, 2] } },
   fleshgiant: { coats: ['fleshgiant', 'fleshgiant_stitched'], in: { naxxramas: 1 } },
   gargoyle: { coats: ['gargoyle', 'gargoyle_stoneskin'], in: { naxxramas: 1 } },
-  bat: { coats: ['bat', 'bat_frenzied', 'bat_shadow'], in: { naxxramas: 1, karazhan: 2 } },
+  bat: { coats: ['bat', 'bat_frenzied', 'bat_shadow', 'bat_mist'], in: { naxxramas: 1, karazhan: 2, eversong: 3, ghostlands: 3 } },
   naxcult: { coats: ['naxcult', 'naxcult_acolyte'], in: { naxxramas: [0, 1] } },
   patchgolem: { coats: ['patchgolem', 'patchgolem_retcher'], in: { naxxramas: [0, 1] } },
   // Karazhan: the guests and those who wait on them, the ladies and the hostesses, the Opera's company, its hounds, the Greater Fleshbeasts.
@@ -249,17 +267,17 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   phasehound: { coats: ['phasehound', 'dreadbeast'], in: { karazhan: [0, 1] } },
   fleshbeast: { coats: ['fleshbeast', 'fleshbeast_greater'], in: { karazhan: [0, 0, 1] } },
   // Serpentshrine Cavern, the Eye and Hyjal Summit.
-  naga: { coats: ['naga', 'naga_shatterer', 'naga_serpentguard', 'naga_honor', 'naga_coilskar'], in: { blacktemple: 4, serpentshrine: [1, 2, 3] } },
-  nagacaster: { coats: ['nagacaster', 'nagacaster_priestess', 'nagacaster_screamer', 'nagacaster_witch'], in: { serpentshrine: [1, 2, 3] } },
-  tideseer: { coats: ['tideseer', 'tideseer_depth', 'tideseer_shaman', 'tideseer_hydro'], in: { serpentshrine: [1, 2, 3] } },
+  naga: { coats: ['naga', 'naga_shatterer', 'naga_serpentguard', 'naga_honor', 'naga_coilskar', 'naga_wrathscale', 'naga_bloodcursed'], in: { blacktemple: 4, serpentshrine: [1, 2, 3], azuremyst: 5, bloodmyst: 6 } },
+  nagacaster: { coats: ['nagacaster', 'nagacaster_priestess', 'nagacaster_screamer', 'nagacaster_witch', 'nagacaster_wrathscale', 'nagacaster_bloodcursed'], in: { serpentshrine: [1, 2, 3], azuremyst: 4, bloodmyst: 5 } },
+  tideseer: { coats: ['tideseer', 'tideseer_depth', 'tideseer_shaman', 'tideseer_hydro', 'tideseer_grimscale', 'tideseer_siltfin', 'tideseer_blacksilt'], in: { serpentshrine: [1, 2, 3], eversong: 4, azuremyst: 5, bloodmyst: 6 } },
   broken: { coats: ['broken', 'broken_technician', 'broken_ashtongue'], in: { blacktemple: 2, serpentshrine: 1 } },
   brokenseer: { coats: ['brokenseer', 'brokenseer_tidecaller', 'brokenseer_ashtongue'], in: { blacktemple: 2, serpentshrine: 1 } },
   boglurker: { coats: ['boglurker', 'boglurker_shrine'], in: { serpentshrine: 1 } },
   marshstrider: { coats: ['marshstrider', 'marshstrider_coilfang'], in: { serpentshrine: 1 } },
-  dragonhawk: { coats: ['dragonhawk', 'dragonhawk_phoenix', 'dragonhawk_sunblade'], in: { sunwell: 2, tempestkeep: 1 } },
+  dragonhawk: { coats: ['dragonhawk', 'dragonhawk_phoenix', 'dragonhawk_sunblade', 'dragonhawk_crazed'], in: { sunwell: 2, tempestkeep: 1, eversong: 3, ghostlands: 3 } },
   ghoul: { coats: ['ghoul', 'ghoul_hyjal'], in: { hyjalsummit: 1 } },
   necromancer: { coats: ['necromancer', 'necromancer_shadowy'], in: { hyjalsummit: 1 } },
-  waterelemental: { coats: ['waterelemental', 'waterelemental_aqueous'], in: { blacktemple: 1 } },
+  waterelemental: { coats: ['waterelemental', 'waterelemental_aqueous', 'waterelemental_fouled'], in: { blacktemple: 1, bloodmyst: 2 } },
   felorc: { coats: ['felorc', 'felorc_shadowmoon'], in: { blacktemple: [0, 1] } },
   felorccaster: { coats: ['felorccaster', 'felorccaster_dragonmaw'], in: { blacktemple: [1, 0] } },
   banshee: { coats: ['banshee', 'banshee_soul'], in: { blacktemple: 1 } },
@@ -269,7 +287,7 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   gurubashaxe: { coats: ['gurubashaxe', 'gurubashaxe_amani'], in: { zulaman: 1 } },
   hakkaripriest: { coats: ['hakkaripriest', 'hakkaripriest_amani', 'hakkaripriest_flame'], in: { zulaman: [1, 2] } },
   gurubashberserker: { coats: ['gurubashberserker', 'gurubashberserker_amani'], in: { zulaman: 1 } },
-  arcaneguard: { coats: ['arcaneguard', 'arcaneguard_sunblade'], in: { sunwell: 1 } },
+  arcaneguard: { coats: ['arcaneguard', 'arcaneguard_sunblade', 'arcaneguard_patroller', 'arcaneguard_reaver'], in: { sunwell: 1, eversong: 2, ghostlands: 3 } },
   corehound: { coats: ['corehound', 'corehound_cataclysm'], in: { sunwell: 1 } },
   homunculus: { coats: ['homunculus', 'homunculus_volatile'], in: { sunwell: 1 } },
   faceless: { coats: ['faceless', 'faceless_horror'], in: { ulduar: 1 } },
@@ -277,7 +295,7 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   infernal: { coats: ['infernal', 'infernal_felflame'], in: { trialcrusader: 1 } },
   clawtentacle: { coats: ['clawtentacle', 'clawtentacle_flesh'], in: { ahntemple: [0, 1] } },
   wargolem: { coats: ['wargolem', 'wargolem_iron', 'wargolem_stone', 'wargolem_black'], in: { blackrockdepths: 1, uldaman: 2, badlands: 2, darkshore: 2, lochmodan: 2, burningsteppes: 3, peaks: 3 } },
-  lasher: { coats: ['lasher', 'lasher_green', 'lasher_gold'], in: { wailingcaverns: 1, maraudon: 2 } }, // (Deviate Lashers, Constrictor Vines)
+  lasher: { coats: ['lasher', 'lasher_green', 'lasher_gold'], in: { wailingcaverns: 1, maraudon: 2, azuremyst: 2, bloodmyst: 1 } }, // (Deviate Lashers, Constrictor Vines)
 };
 let coatZone = '';
 export const setFlight = (kind: string) => { flight = flightOf(kind); coatZone = kind; };

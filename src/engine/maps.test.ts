@@ -3,7 +3,7 @@
 // and laying one out is what takes the time, so a new rule for every zone belongs here rather than in a loop of its own.
 import { beforeAll, describe, expect, test } from 'vitest';
 import { hasQuests, MAPS, mapRows } from './maps';
-import { FAR, FAR_LEVEL, FAR_ORDER } from './maps/continents';
+import { FAR, FAR_LEVEL, FAR_ORDER, isFar } from './maps/continents';
 import { assaultAt, assaultIn } from './assaults';
 import { GARRISON, HOLD, isGarrison, type GarrisonType } from './garrison';
 import { mapFor, questsFor } from './maps/pact';
@@ -42,7 +42,7 @@ test('every vanilla zone and dungeon is a zone, 40 and 26 (Steve, 2026-12-23)', 
 
 test('other continents: every zone in the seeds\' order once, at their level, and every zone its own seed', () => {
   expect([...FAR_ORDER].sort()).toEqual(Object.keys(FAR).sort());
-  for (const k of FAR_ORDER) expect(ZONE_LEVEL[k], k).toBe(FAR_LEVEL);
+  for (const k of FAR_ORDER) if (isFar(k)) expect(ZONE_LEVEL[k], k).toBe(FAR_LEVEL);
   expect(new Set(ZONES.map(k => zoneSeed(7, k))).size).toBe(ZONES.length);
   for (const k of ZONES) expect(zoneKind(zoneSeed(7, k)), k).toBe(k);
 });

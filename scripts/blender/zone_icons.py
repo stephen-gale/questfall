@@ -49,6 +49,10 @@ ZONE_ICONS = {
     'searinggorge':     ('#e0602a', '#240a04', '#ffc090', '#a89080', 0.08, None),  # mine-wagon
     'blastedlands':     ('#e04a2a', '#2a0604', '#ffb0a0', '#f07040', 0.5, None),  # portal
     'deadwind':         ('#7a7aa0', '#0e0e1a', '#d8d8ff', '#b0a8b8', 0.08, None),  # stone-tower
+    'eversong':         ('#e08a30', '#2c1204', '#ffe8a8', '#f0b040', 0.12, None),  # maple-leaf
+    'ghostlands':       ('#4a7a98', '#081420', '#c0e8f0', '#9cc4cc', 0.12, None),  # haunting
+    'azuremyst':        ('#4a70d8', '#0a1030', '#c8e0ff', '#a878f0', 0.2, None),   # crystal-growth
+    'bloodmyst':        ('#c02840', '#2a040c', '#ffb8c0', '#f05868', 0.2, None),   # meteor-impact
     'teldrassil':       ('#8a5ad8', '#160a30', '#e0c8ff', '#b890f0', 0.08, None),  # willow-tree
     'darkshore':        ('#4a7a9a', '#08141e', '#c0e0f0', '#d0d8e0', 0.08, None),  # lighthouse
     'durotar':          ('#e0702a', '#2c0e04', '#ffd0a0', '#c8c0b8', 0.08, None),  # crossed-axes

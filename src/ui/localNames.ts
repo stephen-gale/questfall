@@ -557,6 +557,32 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
   onyxiaslair: {
     scalebane: 'Onyxian Warder', blackwhelp: 'Onyxian Whelp', dragonspawn: 'Onyxian Warder',
   },
+  eversong: {
+    dragonhawk: 'Crazed Dragonhawk', lynx: 'Springpaw Stalker', wretched: 'Wretched Urchin', murloc: 'Grimscale Forager', tideseer: 'Grimscale Seer',
+    manawyrm: 'Mana Serpent', treant: 'Feral Tender', foresttrollaxe: 'Amani Axe Thrower', foresttroll: 'Shadowpine Ripper',
+    foresttrollhexer: 'Shadowpine Witch', ghoul: 'Rotlimb Marauder', apparition: 'Angershade', arcaneelemental: 'Mana Stalker',
+    arcaneguard: 'Arcane Patroller', turtle: 'Lake Snapper', nerubian: 'Nerubis Guard', minion: 'Plaguebone Pillager', bat: 'Mistbat',
+  },
+  ghostlands: {
+    dragonhawk: 'Crazed Dragonhawk', lynx: 'Ghostclaw Lynx', murloc: 'Zombified Grimscale', bat: 'Vampiric Mistbat', spider: 'Spindleweb Lurker',
+    foresttroll: 'Shadowpine Catlord', foresttrollaxe: 'Shadowpine Headhunter', foresttrollhexer: 'Shadowpine Hexxer', gnoll: 'Blackpaw Gnoll',
+    gnollmystic: 'Blackpaw Shaman', manawyrm: 'Arcane Devourer', gargoyle: 'Stonewing Slayer', ghoul: 'Risen Hungerer', nerubian: 'Nerubis Centurion',
+    apparition: 'Phantasmal Seeker', nightelf: 'Sentinel Infiltrator', nightelfdruid: 'Darnassian Druid', mossflayer: 'Mummified Headhunter',
+    banshee: 'Wailer', necromancer: 'Deatholme Necromancer', minion: 'Dreadbone Sentinel', arcaneguard: 'Arcane Reaver', turtle: 'Plagued Snapper',
+  },
+  azuremyst: {
+    crab: 'Skittering Crawler', lasher: 'Root Trapper', stag: 'Moongraze Stag', panther: 'Infected Nightstalker Runt', moth: 'Vale Moth',
+    proteanhorror: 'Volatile Mutation', ravager: 'Ravager Specimen', murloc: 'Siltfin Murloc', tideseer: 'Siltfin Oracle', owlbeast: 'Mutated Owlkin',
+    strider: 'Timberstrider', naga: 'Wrathscale Myrmidon', nagacaster: 'Wrathscale Siren', bloodelf: 'Blood Elf Scout', furbolg: 'Bristlelimb Ursa',
+    furbolgshaman: 'Bristlelimb Windcaller', goblin: 'Venture Co. Saboteur', goblincaster: 'Venture Co. Gemologist',
+  },
+  bloodmyst: {
+    lasher: 'Thistle Lasher', ravager: 'Enraged Ravager', bear: 'Grizzled Brown Bear', naga: 'Bloodcursed Voyager', nagacaster: 'Bloodcursed Naga',
+    whelp: 'Veridian Whelp', murloc: 'Blacksilt Shorestriker', tideseer: 'Blacksilt Seer', waterelemental: 'Fouled Water Spirit',
+    bloodelf: 'Sunhawk Agent', bloodelfcaster: 'Sunhawk Reclaimer', spider: 'Myst Spinner', treant: 'Corrupted Treant', satyr: 'Nazzivus Satyr',
+    satyrrogue: 'Nazzivus Rogue', satyrcaster: 'Axxarien Hellcaller', furbolg: 'Bristlelimb Warrior', furbolgshaman: 'Bristlelimb Shaman',
+    owlbeast: 'Irradiated Wildkin', moth: 'Royal Blue Flutterer', voidwalker: 'Void Anomaly',
+  },
   zulgurub: {
     serpent: 'Razzashi Serpent', bat: 'Bloodseeker Bat', crocolisk: 'Zulian Crocolisk', panther: 'Zulian Panther', tiger: 'Zulian Tiger',
     spiderlurker: 'Razzashi Venombrood', raptor: 'Razzashi Raptor',

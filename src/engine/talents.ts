@@ -289,6 +289,7 @@ export type QuestId = `guardian_${GuardianId}` | `assault_${Garrisoned}` | 'barr
   | 'stolencrates' | 'stolenore' | 'meadowbloom' | 'mirecaps' | 'gravemoss' | 'sunthistle' | 'frostbloom' | 'starlilies' | 'bloodvine' | 'driftcargo'
   | 'torchtents' | 'holywater' | 'felcauldrons' | 'charges' | 'waymarkers' | 'proclamations' | 'snares'
   | 'dispatch' | 'provisions' | 'poultice' | 'letters'
+  | 'dragonhawkdown' | 'chiefDragonhawks' | 'lynxcollars' | 'sunhawkmissives' | 'chiefSunhawks' | 'everblooms' | 'ghostcaps' | 'azurescrap' | 'redcrystals'
   | 'wantedEdric' | 'wantedSilas';
 /** The kinds of quest (Steve, 2026-12-17, WoW's: objects in the world and deliveries as well as kills). **gather**:
  *  things lying in the world (crates, herbs) picked up by walking to each and pressing Loot (or tapping it); **use**:
@@ -422,7 +423,7 @@ export const QUESTS: QuestDef[] = [
   { id: 'gorlocpearls', kind: 'collect', name: 'Shiny Things', item: 'Humming pearl', items: 'Humming pearls', need: 8, chance: 0.6, from: ['gorloc'], xp: 260 },
   { id: 'protoscales', kind: 'collect', name: 'The First Dragons', item: 'Ancient scale', items: 'Ancient scales', need: 6, chance: 0.6, from: ['protodrake'], xp: 260 },
   { id: 'bloodvials', kind: 'collect', name: 'Bad Blood', item: 'Vial of red blood', items: 'Vials of red blood', need: 8, chance: 0.6, from: ['felorc', 'felorccaster'], xp: 260 },
-  { id: 'sunfurysigils', kind: 'collect', name: 'Papers, Please', item: 'Sunfury signet', items: 'Sunfury signets', need: 8, chance: 0.6, from: ['bloodelf', 'bloodelfcaster'], xp: 260 },
+  { id: 'sunfurysigils', kind: 'collect', name: 'Papers, Please', item: 'Sunfury signet', items: 'Sunfury signets', need: 8, chance: 0.6, from: ['bloodelf', 'bloodelfcaster'], xp: 260, not: ['azuremyst', 'bloodmyst'] },
   { id: 'ravenplumes', kind: 'collect', name: 'Feathering the Nest', item: 'Raven plume', items: 'Raven plumes', need: 10, chance: 0.6, from: ['arakkoa', 'arakkoamage'], xp: 260 },
   { id: 'etherealwraps', kind: 'collect', name: 'That\'s a Wrap', item: 'Enchanted binding', items: 'Enchanted bindings', need: 8, chance: 0.6, from: ['ethereal', 'etherealcaster'], xp: 260 },
   { id: 'murkbeads', kind: 'collect', name: 'What Was Theirs', item: 'Draenei prayer bead', items: 'Draenei prayer beads', need: 8, chance: 0.6, from: ['broken', 'brokenseer'], xp: 260 },
@@ -445,7 +446,7 @@ export const QUESTS: QuestDef[] = [
   { id: 'netherscales', kind: 'collect', name: 'Scale of the Problem', item: 'Nether scale', items: 'Nether scales', need: 6, chance: 0.6, from: ['netherdrake'], xp: 260 },
   { id: 'batspores', kind: 'collect', name: 'Dust to Dust', item: 'Bright spores', items: 'Bright spores', need: 10, chance: 0.65, from: ['sporebat'], xp: 260 },
   { id: 'walkersacs', kind: 'collect', name: 'Water, Water', item: 'Marsh Walker sac', items: 'Marsh Walker sacs', need: 5, chance: 0.7, from: ['marshstrider'], xp: 260 },
-  { id: 'mothsilk', kind: 'collect', name: 'To the Flame', item: 'Teromoth silk', items: 'Teromoth silk', need: 10, chance: 0.6, from: ['moth'], xp: 260 },
+  { id: 'mothsilk', kind: 'collect', name: 'To the Flame', item: 'Teromoth silk', items: 'Teromoth silk', need: 10, chance: 0.6, from: ['moth'], xp: 260, not: ['azuremyst', 'bloodmyst'] },
   { id: 'wyrmbones', kind: 'collect', name: 'A Proper Burning', item: 'Frostbrood rib', items: 'Frostbrood ribs', need: 5, chance: 0.7, from: ['frostwyrm'], xp: 260 },
   { id: 'revenantplates', kind: 'collect', name: 'Empty Suits', item: 'Revenant plate', items: 'Revenant plates', need: 8, chance: 0.6, from: ['stormrevenant', 'stonerevenant', 'flamerevenant', 'waterrevenant'], xp: 260 },
   { id: 'runeblades', kind: 'collect', name: 'Blade and Switch', item: 'Runeblade shard', items: 'Runeblade shards', need: 8, chance: 0.6, from: ['deathknight'], xp: 260 },
@@ -459,7 +460,7 @@ export const QUESTS: QuestDef[] = [
   { id: 'bogstrockclaws', kind: 'collect', name: 'In a Pinch', item: 'Bogstrok claw', items: 'Bogstrok claws', need: 6, chance: 0.6, from: ['bogstrok'], xp: 260 },
   { id: 'frayerpetals', kind: 'collect', name: 'Pick of the Bunch', item: 'Frayer petal', items: 'Frayer petals', need: 8, chance: 0.6, from: ['frayer'], xp: 260 },
   { id: 'golemcores', kind: 'collect', name: 'Peace and Quiet', item: 'Tempestforge core', items: 'Tempestforge cores', need: 5, chance: 0.6, from: ['tempestgolem'], xp: 260 },
-  { id: 'horrorteeth', kind: 'collect', name: 'Say Aah', item: 'Horror tooth', items: 'Horror teeth', need: 8, chance: 0.6, from: ['proteanhorror'], xp: 260 },
+  { id: 'horrorteeth', kind: 'collect', name: 'Say Aah', item: 'Horror tooth', items: 'Horror teeth', need: 8, chance: 0.6, from: ['proteanhorror'], xp: 260, not: ['azuremyst'] },
   { id: 'raylights', kind: 'collect', name: 'Night Light', item: 'Ray lantern', items: 'Ray lanterns', need: 6, chance: 0.6, from: ['fenray'], xp: 260 },
   { id: 'batskins', kind: 'collect', name: 'Blind Luck', item: 'Underbat hood', items: 'Underbat hoods', need: 8, chance: 0.6, from: ['underbat'], xp: 260 },
   { id: 'ymirhelms', kind: 'collect', name: 'Hats Off', item: 'Ymirjar helm', items: 'Ymirjar helms', need: 6, chance: 0.6, from: ['ymirjar'], xp: 260 },
@@ -716,7 +717,7 @@ export const QUESTS: QuestDef[] = [
   { id: 'chiefGorlocs', kind: 'slay', name: 'Big Mouths', item: 'Gorloc slain', items: 'Gorlocs slain', need: 10, chance: 1, from: ['gorloc'], xp: 200 },
   { id: 'chiefProtodrakes', kind: 'slay', name: 'Counting Sheep', item: 'Proto-Drake slain', items: 'Proto-Drakes slain', need: 6, chance: 1, from: ['protodrake'], xp: 200 },
   { id: 'chiefFelOrcs', kind: 'slay', name: 'Seeing Red', item: 'Fel orc slain', items: 'Fel orcs slain', need: 12, chance: 1, from: ['felorc', 'felorccaster'], xp: 200 },
-  { id: 'chiefBloodElves', kind: 'slay', name: 'Lights Out', item: 'Blood elf slain', items: 'Blood elves slain', need: 11, chance: 1, from: ['bloodelf', 'bloodelfcaster'], xp: 200 },
+  { id: 'chiefBloodElves', kind: 'slay', name: 'Lights Out', item: 'Blood elf slain', items: 'Blood elves slain', need: 11, chance: 1, from: ['bloodelf', 'bloodelfcaster'], xp: 200, not: ['azuremyst', 'bloodmyst'] },
   { id: 'chiefArakkoa', kind: 'slay', name: 'Out of the Trees', item: 'Arakkoa slain', items: 'Arakkoa slain', need: 12, chance: 1, from: ['arakkoa', 'arakkoamage'], xp: 200 },
   { id: 'chiefEthereals', kind: 'slay', name: 'No Refunds', item: 'Ethereal slain', items: 'Ethereals slain', need: 10, chance: 1, from: ['ethereal', 'etherealcaster'], xp: 200 },
   { id: 'chiefBroken', kind: 'slay', name: 'Broken Promises', item: 'Broken slain', items: 'Broken slain', need: 11, chance: 1, from: ['broken', 'brokenseer'], xp: 200 },
@@ -764,6 +765,12 @@ export const QUESTS: QuestDef[] = [
   { id: 'chiefUnholyAxes', kind: 'slay', name: 'An Axe to Grind', item: 'Unholy Axe broken', items: 'Unholy Axes broken', need: 6, chance: 1, from: ['unholyaxe'], xp: 200 },
   { id: 'chiefOpera', kind: 'slay', name: 'Break a Leg', item: 'Spectral Performer slain', items: 'Opera Players slain', need: 8, chance: 1, from: ['operaplayer'], xp: 200 },
   { id: 'chiefTurtles', kind: 'slay', name: 'Turtle Neck', item: 'Dragon turtle slain', items: 'Dragon turtles slain', need: 6, chance: 1, from: ['dragonturtle'], xp: 200 },
+  // Eversong's, the Ghostlands', Azuremyst's and Bloodmyst's own.
+  { id: 'dragonhawkdown', kind: 'collect', name: 'Down Payment', item: 'Dragonhawk plume', items: 'Dragonhawk plumes', need: 8, chance: 0.6, from: ['dragonhawk'], xp: 255 },
+  { id: 'chiefDragonhawks', kind: 'slay', name: 'Out of the Sun', item: 'Dragonhawk slain', items: 'Dragonhawks slain', need: 9, chance: 1, from: ['dragonhawk'], xp: 195 },
+  { id: 'lynxcollars', kind: 'collect', name: 'Somebody\'s Cat', item: 'Lynx collar', items: 'Lynx collars', need: 7, chance: 0.6, from: ['lynx'], xp: 255, zones: ['eversong', 'ghostlands'] },
+  { id: 'sunhawkmissives', kind: 'collect', name: 'Other People\'s Post', item: 'Sunhawk missive', items: 'Sunhawk missives', need: 8, chance: 0.6, from: ['bloodelf', 'bloodelfcaster'], xp: 260, zones: ['bloodmyst'] },
+  { id: 'chiefSunhawks', kind: 'slay', name: 'Uninvited', item: 'Blood elf slain', items: 'Blood elves slain', need: 11, chance: 1, from: ['bloodelf', 'bloodelfcaster'], xp: 200, zones: ['azuremyst', 'bloodmyst'] },
   { id: 'amaniLynx', kind: 'slay', name: 'Here, Kitty', item: 'Lynx slain', items: 'Lynxes slain', need: 8, chance: 1, from: ['lynx'], xp: 195 },
   { id: 'amaniBears', kind: 'slay', name: 'Bear Necessities', item: 'War bear slain', items: 'War bears slain', need: 6, chance: 1, from: ['warbear'], xp: 200 },
   { id: 'sunwellDoomfire', kind: 'slay', name: 'Out With It', item: 'Destroyer slain', items: 'Destroyers slain', need: 5, chance: 1, from: ['doomfire'], xp: 205 },
@@ -790,12 +797,16 @@ export const QUESTS: QuestDef[] = [
   { id: 'stolencrates', kind: 'gather', name: 'Recovered Goods', item: 'Stolen crate', items: 'Stolen crates', need: 6, chance: 1, from: RAIDERS, xp: 260, thing: 'mk_crate', lie: 'camps' },
   // (Stolen goods all lie in crates, so they're easy to find (Steve 2026-12-18); the ore was a lump lost among the rocks.)
   { id: 'stolenore', kind: 'gather', name: 'Ore Gone Missing', item: 'Crate of stolen ore', items: 'Crates of stolen ore', need: 6, chance: 1, from: DIGGERS, xp: 260, thing: 'mk_crate', lie: 'camps' },
+  { id: 'everblooms', kind: 'gather', name: 'Something for the Vase', item: 'Golden everbloom', items: 'Golden everblooms', need: 8, chance: 1, from: [], xp: 240, thing: 'lm_fd_everbloom', lie: 'open', zones: ['eversong'] },
+  { id: 'ghostcaps', kind: 'gather', name: 'Do Not Lick', item: 'Ghostcap', items: 'Ghostcaps', need: 8, chance: 1, from: [], xp: 240, thing: 'lm_fd_ghostcaps', lie: 'open', zones: ['ghostlands'] },
+  { id: 'azurescrap', kind: 'gather', name: 'Some Assembly Required', item: 'Piece of the Exodar', items: 'Pieces of the Exodar', need: 8, chance: 1, from: [], xp: 240, thing: 'lm_fd_azurescrap', lie: 'open', zones: ['azuremyst'] },
+  { id: 'redcrystals', kind: 'gather', name: 'A Touch of Red', item: 'Red crystal sample', items: 'Red crystal samples', need: 8, chance: 1, from: [], xp: 240, thing: 'lm_fd_bloodcrystal', lie: 'open', zones: ['bloodmyst'] },
   { id: 'meadowbloom', kind: 'gather', name: 'Meadowbloom', item: 'Meadowbloom', items: 'Meadowblooms', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_flower_2', lie: 'open', zones: ['forest', 'hinterlands'] },
   { id: 'mirecaps', kind: 'gather', name: 'Mirecaps', item: 'Mirecap', items: 'Mirecaps', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_mush_1', lie: 'open', zones: ['swamp', 'crater', 'jungle'] },
-  { id: 'gravemoss', kind: 'gather', name: 'Gravemoss', item: 'Tuft of gravemoss', items: 'Tufts of gravemoss', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_mush_3', lie: 'open', zones: ['haunted', 'plague', 'felwood'] },
+  { id: 'gravemoss', kind: 'gather', name: 'Gravemoss', item: 'Tuft of gravemoss', items: 'Tufts of gravemoss', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_mush_3', lie: 'open', zones: ['haunted', 'plague', 'felwood'], not: ['ghostlands'] },
   { id: 'sunthistle', kind: 'gather', name: 'Sunthistle', item: 'Sunthistle', items: 'Sunthistles', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_flower_4', lie: 'open', zones: ['desert', 'barrens', 'canyons', 'peaks'], not: ['borean'] },
   { id: 'frostbloom', kind: 'gather', name: 'Frostbloom', item: 'Frostbloom', items: 'Frostblooms', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_flower_3', lie: 'open', zones: ['snow', 'borean'] },
-  { id: 'starlilies', kind: 'gather', name: 'Starlit Lilies', item: 'Starlit lily', items: 'Starlit lilies', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_flower_1', lie: 'open', zones: ['moonwood'] },
+  { id: 'starlilies', kind: 'gather', name: 'Starlit Lilies', item: 'Starlit lily', items: 'Starlit lilies', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_flower_1', lie: 'open', zones: ['moonwood'], not: ['azuremyst', 'bloodmyst'] },
   { id: 'bloodvine', kind: 'gather', name: 'Bloodvine', item: 'Coil of bloodvine', items: 'Coils of bloodvine', need: 8, chance: 1, from: [], xp: 240, thing: 'sw_vine', lie: 'open', zones: ['jungle', 'cove'] },
   { id: 'driftcargo', kind: 'gather', name: 'Washed Ashore', item: 'Barrel of cargo', items: 'Barrels of cargo', need: 6, chance: 1, from: [], xp: 240, thing: 'pk_barrel', lie: 'open', zones: ['cove'] },
   { id: 'torchtents', kind: 'use', name: 'Up in Smoke', item: 'Command tent', items: 'Command tent burned', need: 1, chance: 1, from: WARBANDS, xp: 260, thing: 'tent', lie: 'camps', ask: 'Burn their command tent', tool: 'Flask of lamp oil', fx: 'fire' },

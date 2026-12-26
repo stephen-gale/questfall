@@ -30,7 +30,7 @@ import { along, detour, route, townWay, wayRound } from './nav';
 import { GIVER_SPOTS, doorOf, inTown, overlook, trainerPiece } from './town';
 import { CITIES, cityOf, sideOf, withCity, type City } from './sides';
 import { BIOME_LABEL } from './names';
-import { isFar } from './maps/continents';
+import { FAR } from './maps/continents';
 import { armOf, armsFrom, bossItem } from './bossLoot';
 import { hasQuests, isRaid, isRift, lookOf, MAPS, WORLD_AT } from './maps';
 import { mapFor, questsFor } from './maps/pact';
@@ -343,7 +343,7 @@ export function zoneQuests(s: State, k: ZoneKind, seed = zoneSeed(s.townSeed, k)
   const out = QUESTS.filter(q => q.off ? false : q.kind === 'boss' ? (q.in ? q.in === k : q.ground === look && !guardianIn(k)) // (a zone's own guardian in place of its look's boss)
     : q.kind === 'wanted' ? has(q) && marks.some(m => m[1] === q.outlaw!.mark)
     : q.assault ? !!assaultAt(k, side, q.assault)
-    : killQuest(q) ? areas.some(a => a.filter(e => q.from.includes(e)).length >= q.need / q.chance)
+    : killQuest(q) ? !(q.zones && !has(q)) && !(q.not as string[] | undefined)?.includes(k) && areas.some(a => a.filter(e => q.from.includes(e)).length >= q.need / q.chance)
     // (Things in the world: in the zones they're found in, round the camps of their mobs if they lie by camps.)
     : (!q.zones || has(q)) && (q.lie !== 'camps' || mobs.filter(e => q.from.includes(e)).length >= NODE.camps));
   cache.set(k, out);

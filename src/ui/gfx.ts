@@ -162,7 +162,7 @@ const TONES: Partial<Record<Scene, Tone>> = {
   crystalsong: { night: 0.25, bright: 1.2, gain: [1.04, 0.98, 1.03], sat: 0.88 },
   wintergrasp: { gain: [1.02, 0.98, 1.0], sat: 0.92 },
   // Round Silvermoon, and the draenei's isles (farLooks.ts).
-  eversong: { bright: 1.02, gain: [1.03, 1.0, 0.92], sat: 1.08 },
+  eversong: { bright: 1.02, gain: [1.02, 1.0, 0.98], sat: 1.04 },
   ghostlands: { night: 0.6, bright: 1.18, gain: [0.93, 1.02, 1.05], sat: 0.92 },
   azuremyst: { night: 0.2, bright: 1.12, gain: [0.98, 0.99, 1.06], sat: 1.05 },
   bloodmyst: { night: 0.18, bright: 1.12, gain: [1.06, 0.97, 0.94], sat: 1.02 },

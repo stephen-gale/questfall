@@ -682,6 +682,11 @@ out as they next enter the world (`settle`), the rest is dropped.
   | An Axe to Grind | slay | break 6 unholy axes | Unholy Axes | every kill | 200 |
   | Break a Leg | slay | slay 8 opera players | Opera Players | every kill | 200 |
   | Turtle Neck | slay | slay 6 dragon turtles | Dragon turtles | every kill | 200 |
+  | Down Payment | collect | 8 dragonhawk plumes | dragonhawks | 60% | 255 |
+  | Out of the Sun | slay | slay 9 dragonhawks | dragonhawks | every kill | 195 |
+  | Somebody's Cat | collect | 7 lynx collars | Eversong's and the Ghostlands' lynxes | 60% | 255 |
+  | Other People's Post | collect | 8 Sunhawk missives | Bloodmyst's Sunhawks | 60% | 260 |
+  | Uninvited | slay | slay 11 blood elves | Azuremyst's and Bloodmyst's blood elves | every kill | 200 |
   | Here, Kitty | slay | slay 8 Amani lynxes | Amani lynxes | every kill | 195 |
   | Bear Necessities | slay | slay 6 war bears | War bears | every kill | 200 |
   | Out With It | slay | slay 5 Doomfire Destroyers | Doomfire Destroyers | every kill | 205 |
@@ -718,6 +723,10 @@ out as they next enter the world (`settle`), the rest is dropped.
   | The Witch Doctor | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the jungle's far chunk | — | 520 |
   | Recovered Goods | gather | 6 stolen crates | by raiders' camps (bandits, gnolls, goblins, raiders, pirates, murlocs) | — | 260 |
   | Ore Gone Missing | gather | 6 crates of stolen ore | by diggers' camps (kobolds, troggs, gnomes, dark iron dwarves) | — | 260 |
+  | Something for the Vase | gather | 8 golden everblooms | the open country: Eversong Woods | — | 240 |
+  | Do Not Lick | gather | 8 ghostcaps | the open country: the Ghostlands | — | 240 |
+  | Some Assembly Required | gather | 8 pieces of the Exodar | the open country: Azuremyst Isle | — | 240 |
+  | A Touch of Red | gather | 8 red crystal samples | the open country: Bloodmyst Isle | — | 240 |
   | Meadowbloom | gather | 8 meadowblooms | the open country: Feralas, the Hinterland (not Elwynn Forest: its first quests are fights, Steve 2026-12-19) | — | 240 |
   | Mirecaps | gather | 8 mirecaps | the open country: the Swamp of Sorrows, the crater, the jungle | — | 240 |
   | Gravemoss | gather | 8 tufts of gravemoss | the open country: Duskwood, the Western Plaguelands, Felwood | — | 240 |
@@ -4513,6 +4522,10 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Arikara | 1150 | 24 | 1 s | 60 | Thousand Needles's guardian. **Lightning Bolt** (a 1.8 s cast, 1.3×, every 7 s); **Enrage** (below 35% health: 1.35× as hard and as fast); **Call of the Winds** (2 run in at 70%, 35% health). Blows can't be interrupted |
 | Arra'chea | 1500 | 28 | 1.25 s | 60 | Mulgore's guardian. **Rushing Charge** (from 6 m or further, 1.3×, every 10 s); **Thunderclap** (5.5 m all round, 1.1× a blow, 1.5 s to come, every 11 s); **Stampede** (2 run in at 60% health). Blows can't be interrupted |
 | Brumeran | 1350 | 28 | 1.2 s | 60 | Winterspring's guardian. **Lightning Breath** (a 1.8 s cast, 1.4×, every 8 s); **Wing Buffet** (5 m all round, 0.9× a blow, 1.3 s to come, every 13 s); **Enrage** (below 30% health: 1.3× as hard and as fast); **Brood** (2 run in at 55% health). Blows can't be interrupted |
+| Chieftain Zul'Marosh | 1100 | 23 | 1.2 s | 60 | Eversong Woods' guardian. **Cleave** (3.6 m all round, 1.4× a blow, 1.3 s to come, every 9 s); **Frenzy** (below 30% health: blows 1.3×); **Call of the Amani** (2 run in at 65% and 35%). Blows can't be interrupted |
+| Dar'Khan Drathir | 1150 | 25 | 1.1 s | 60 | The Ghostlands' guardian: casts from 6 m. **Shadow Bolt Volley** (1.4× a blow, a 1.9 s cast, every 8 s); **Shadow Nova** (5 m all round, 1.1× a blow, 1.6 s to come, every 12 s); **Raise Dead** (3 get up at 70% and 35%). Blows can't be interrupted |
+| Warlord Sriss'tiz | 1150 | 23 | 1.2 s | 60 | Azuremyst Isle's guardian. **Tidal Slam** (4.6 m all round, 1.2× a blow, 1.5 s to come, every 10 s); **Frenzy** (below 30% health: blows 1.3×); **Out of the Deep** (2 come at 65% and 35%). Blows can't be interrupted |
+| Sironas | 1250 | 25 | 1.1 s | 60 | Bloodmyst Isle's guardian. **Immolate** (1.3× a blow, a 1.8 s cast, every 8 s); **Uppercut** (3.4 m all round, 1.4× a blow, 1.2 s to come, every 11 s); **Feeding on the Coil** (below 50% health, a 2.8 s cast for 6% of it back, every 25 s); **Sunhawks, to Me** (2 run in at 65% and 35%). Blows can't be interrupted |
 | Oakenscowl | 1200 | 25 | 1.35 s | 60 | Teldrassil's guardian. **Grasping Roots** (5 m all round, 1.1× a blow, 1.6 s to come, every 11 s); **Regrowth** (below 60% health, a 2.6 s cast for 6% of it back, every 25 s); **Awaken** (2 run in at 65% health). Blows can't be interrupted |
 | Besseleth | 1200 | 25 | 1.05 s | 60 | Stonetalon Mountains's guardian. **Venom Sting** (a 1.8 s cast, 1.3×, every 8 s); **Hatch** (3 run in at 70%, 35% health). Blows can't be interrupted |
 | Murkdeep | 1150 | 23 | 0.95 s | 60 | Darkshore's guardian. **Tidal Slam** (4.5 m all round, 1.2× a blow, 1.4 s to come, every 10 s); **Mrglglgl!** (3 run in at 70%, 35% health). Blows can't be interrupted |

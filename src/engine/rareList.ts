@@ -696,4 +696,14 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
   blackfathom: [
     { of: 'duskdoomsayer', name: 'Lorgus Jett' },
   ],
+  eversong: [
+    { of: 'arcaneelemental', name: 'Eldinarcus', size: 1.2 },
+    { of: 'foresttrollaxe', name: 'Tregla' },
+  ],
+  ghostlands: [
+    { of: 'ghoul', as: 'plaguebrewer', name: 'Dr. Whitherlimb' },
+  ],
+  bloodmyst: [
+    { of: 'bloodelf', name: 'Fenissa the Assassin' },
+  ],
 };

@@ -75,8 +75,8 @@ describe("the Horde's towns", () => {
     for (const k of theirs) {
       const z = at(k as WildKind), t = z.town!;
       expect(t.name).toBe(mapFor(k, 'horde').sett); expect(z.camps.length, k).toBeGreaterThan(20); expect(standable(z, z.start), k).toBe(true);
-      expect(['wyvern', 'bat'], k).toContain(t.flight.beast); expect(t.pieces.some(p => p.kind.startsWith('t_market_')), k).toBe(true); expect(t.gates.length, k).toBeGreaterThan(0);
-      for (const f of t.folk) expect(f.kind, k).toMatch(/_(orc|troll|tauren|deathless)$/);
+      expect(['wyvern', 'bat', 'dragonhawk'], k).toContain(t.flight.beast); expect(t.pieces.some(p => p.kind.startsWith('t_market_')), k).toBe(true); expect(t.gates.length, k).toBeGreaterThan(0);
+      for (const f of t.folk) expect(f.kind, k).toMatch(/_(orc|troll|tauren|deathless|bloodelf)$/);
       expect(z.camps.every(c => Math.abs(c.x - t.x) > t.wide / 2 || Math.abs(c.z - t.z) > t.deep / 2), k).toBe(true);
     }
   });
@@ -95,7 +95,7 @@ describe("the Horde's towns", () => {
   it("gives quests in every zone but the Alliance's own country, and a new character's in his", () => {
     const s = newGame(1, zoneSeed(HOME, 'town'), { level: 1, xp: 0, bounty: true });
     for (const k of ZONES) if (hasQuests(k)) { if (questsFor(k, 'horde')) expect(zoneQuests(s, k).length, k).toBeGreaterThanOrEqual(3); else expect(zoneQuests(s, k)).toEqual([]); }
-    expect(ZONES.filter(k => questsFor(k, 'horde') && hasQuests(k) && con(zoneLevelOf(s, k), 1) === 'white').sort()).toEqual(['durotar', 'mulgore', 'tirisfal']);
+    expect(ZONES.filter(k => questsFor(k, 'horde') && hasQuests(k) && con(zoneLevelOf(s, k), 1) === 'white').sort()).toEqual(['durotar', 'eversong', 'mulgore', 'tirisfal']);
   });
 });
 
@@ -127,7 +127,7 @@ describe("a zone that's only the other side's", () => {
       expect(to.filter(k => con(zoneLevelOf(s, k), level) === 'white').length, `${side} ${level}`).toBeGreaterThanOrEqual(2);
     }
     for (const [side, k] of [['alliance', 'durotar'], ['horde', 'westfall']] as const) { const s = newGame(1, zoneSeed(seedFor(1234, side), k), { level: 20, xp: 0, bounty: true }); expect(boardAt(s)).toBeNull(); expect(run(s, 40).s.givers).toEqual([]); }
-    expect(ZONES.filter(k => hasQuests(k) && !questsFor(k, 'alliance')).sort()).toEqual(['badlands', 'barrens', 'durotar', 'mulgore', 'silverpine', 'tirisfal']);
+    expect(ZONES.filter(k => hasQuests(k) && !questsFor(k, 'alliance')).sort()).toEqual(['badlands', 'barrens', 'durotar', 'eversong', 'ghostlands', 'mulgore', 'silverpine', 'tirisfal']);
   });
   it('has its quests out of the log of one who had them', () => {
     const quest = zoneQuests(newGame(1, zoneSeed(HOME, 'town'), { level: 20, xp: 0 }), 'durotar')[0].id, mine = zoneQuests(his('alliance'), 'westfall').find(q => q.kind === 'slay')!.id;

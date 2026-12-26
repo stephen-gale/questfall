@@ -26,7 +26,7 @@ export type GuardianMove = { name: string; look: MoveLook } & (
 /** What a move is made of: how the UI colours it. */
 export type MoveLook = 'earth' | 'frost' | 'fire' | 'storm' | 'venom' | 'blood' | 'water';
 
-export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fozruk' | 'mosh' | 'vagash' | 'margol' | 'arikara' | 'arrachea' | 'brumeran' | 'oakenscowl' | 'besseleth' | 'murkdeep' | 'edana'
+export type GuardianId = 'zulmarosh' | 'darkhan' | 'srisstiz' | 'sironas' | 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fozruk' | 'mosh' | 'vagash' | 'margol' | 'arikara' | 'arrachea' | 'brumeran' | 'oakenscowl' | 'besseleth' | 'murkdeep' | 'edana'
   | 'foereaper' | 'sooty' | 'maggoteye' | 'zaricotl' | 'volchan' | 'twinmage' | 'sharptalon' | 'zalazane' | 'emberstrife' | 'deathclasp' | 'azuregos' | 'banehollow' | 'mutanus' | 'eranikus' | 'alzzin' | 'balnazzar' | 'wyrmthalak' | 'somnus' | 'vancleeve' | 'herod' | 'arugal' | 'drakkisath' | 'thredd' | 'caliph' | 'nathanos' | 'doane' | 'whitemane' | 'gandling' | 'gathilzog' | 'nekrosk' | 'kromzer' | 'mugthul' | 'gordokk' | 'taragamon' | 'helculer' | 'thalnus' | 'ukorz' | 'charlgah' | 'thaurisson' | 'tortheldrim' | 'araj' | 'amnennar' | 'kazzek' | 'azrethok' | 'thermaplugg' | 'hexx' | 'omen' | 'akumei' | 'archaedus' | 'theradris' | 'rivendere'
   | 'crystalbark' | 'perobas' | 'thelzan' | 'ursoc' | 'drakuru' | 'krush' | 'timelost' | 'blackknight' | 'vyragosa' | 'archavon' // (Northrend's)
   | 'felreaver' | 'boglash' | 'terokk' | 'durn' | 'grulloc' | 'dimensius' | 'doomwalker' // (Outland's)
@@ -118,6 +118,27 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Wing Buffet', look: 'frost', every: 13, time: 1.3, radius: 5, hit: 0.9 },
     { kind: 'enrage', name: 'Enrage', look: 'blood', below: 0.3, hit: 1.3 },
     { kind: 'call', name: 'Brood', look: 'frost', at: [0.55], type: 'chimaera', n: 2 }] },
+  // Eversong's Chieftain Zul'Marosh: Cleave, his axe throwers called in.
+  zulmarosh: { zone: 'eversong', name: 'Chieftain Zul\'Marosh', base: 'foresttroll', escort: 'foresttrollaxe', def: { hp: 1100, damage: 23, radius: 0.73, reach: 2.7, windup: 1.2, speed: 3.4, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Cleave', look: 'blood', every: 9, time: 1.3, radius: 3.6, hit: 1.4 },
+    { kind: 'enrage', name: 'Frenzy', look: 'blood', below: 0.3, hit: 1.3 },
+    { kind: 'call', name: 'Call of the Amani', look: 'blood', at: [0.65, 0.35], type: 'foresttrollaxe', n: 2 }] },
+  // The Ghostlands' Dar'Khan Drathir: Shadow Bolt, Shadow Nova, the dead got up again.
+  darkhan: { zone: 'ghostlands', name: 'Dar\'Khan Drathir', base: 'necromancer', escort: 'minion', def: { hp: 1150, damage: 25, radius: 0.6, reach: 2, windup: 1.1, speed: 3.2, clipAttack: 'Spellcast_Shoot', ranged: { shot: 'shadow', speed: 10, range: 6 } }, moves: [
+    { kind: 'bolt', name: 'Shadow Bolt Volley', look: 'venom', every: 8, time: 1.9, hit: 1.4, shot: 'shadow', speed: 10 },
+    { kind: 'nova', name: 'Shadow Nova', look: 'venom', every: 12, time: 1.6, radius: 5, hit: 1.1 },
+    { kind: 'call', name: 'Raise Dead', look: 'venom', at: [0.7, 0.35], type: 'minion', n: 3 }] },
+  // Azuremyst's Warlord Sriss'tiz: Tidal Wave, Frenzy.
+  srisstiz: { zone: 'azuremyst', name: 'Warlord Sriss\'tiz', base: 'naga', escort: 'naga', def: { hp: 1150, damage: 23, radius: 0.93, reach: 2.7, windup: 1.2, speed: 3.2 }, moves: [
+    { kind: 'nova', name: 'Tidal Slam', look: 'water', every: 10, time: 1.5, radius: 4.6, hit: 1.2 },
+    { kind: 'enrage', name: 'Frenzy', look: 'water', below: 0.3, hit: 1.3 },
+    { kind: 'call', name: 'Out of the Deep', look: 'water', at: [0.65, 0.35], type: 'nagacaster', n: 2 }] },
+  // Bloodmyst's Sironas: Curse of Blood, Immolate, Uppercut.
+  sironas: { zone: 'bloodmyst', name: 'Sironas', base: 'bloodelfcaster', escort: 'bloodelf', def: { hp: 1250, damage: 25, radius: 0.73, reach: 2.4, windup: 1.1, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'bolt', name: 'Immolate', look: 'fire', every: 8, time: 1.8, hit: 1.3, shot: 'fireball', speed: 11 },
+    { kind: 'nova', name: 'Uppercut', look: 'blood', every: 11, time: 1.2, radius: 3.4, hit: 1.4 },
+    { kind: 'heal', name: 'Feeding on the Coil', look: 'venom', every: 25, time: 2.8, below: 0.5, share: 0.06 },
+    { kind: 'call', name: 'Sunhawks, to Me', look: 'fire', at: [0.65, 0.35], type: 'bloodelf', n: 2 }] },
   // Teldrassil's Oakenscowl.
   oakenscowl: { zone: 'teldrassil', name: 'Oakenscowl', base: 'treant', escort: 'treant', def: { hp: 1200, damage: 25, radius: 0.67, reach: 2.1, windup: 1.35, speed: 2.4 }, moves: [
     { kind: 'nova', name: 'Grasping Roots', look: 'venom', every: 11, time: 1.6, radius: 5, hit: 1.1 },

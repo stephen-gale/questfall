@@ -296,8 +296,8 @@ export const FAR_LOOK: Partial<Record<Scene, FarLook>> = {
     sky: { zenith: 0x4c4c74, cloud: 0xc0b0c0, glow: 0xffc8a8, land: 0x74687c }, map: { open: '#b4a8ac', shut: '#4c4048' } },
   // ---- the lands round Silvermoon, and the draenei's isles ----
   // Eversong Woods: gold-green turf in a gold light, cream roads; the Dead Scar's ash through the middle.
-  eversong: { floor: ['#6a5c34', '#8c9438'], road: '#c8ac80', patch: { floor: ['#2c241e', '#4a3c30'], road: '#5a4838', map: '#54443a' }, light: [0xe4c890, 52, 116, 1.3, 0xfff2dc, 2.5, 0xffe2a4],
-    sky: { zenith: 0x6ca4d0, cloud: 0xfff0cc, glow: 0xffe094, land: 0xb49c54 }, water: [0x58b8c8, 0x206c94, 0x0c2c40, 0xa08c58, 1, 0.8, 0.45], map: { open: '#a0a044', shut: '#5c4c2c' } },
+  eversong: { floor: ['#4c4c28', '#6c7c34'], road: '#c8ac80', patch: { floor: ['#2c241e', '#4a3c30'], road: '#5a4838', map: '#54443a' }, light: [0xdccfb8, 52, 116, 1.3, 0xfff6ea, 2.35, 0xffe8c0],
+    sky: { zenith: 0x6ca4d0, cloud: 0xfff0cc, glow: 0xffe094, land: 0xb49c54 }, water: [0x58b8c8, 0x206c94, 0x0c2c40, 0xa08c58, 1, 0.8, 0.45], map: { open: '#8c9444', shut: '#5c4c2c' } },
   // The Ghostlands: blue-green turf in teal night; Deathholme and the Scar brown murk.
   ghostlands: { floor: ['#26343c', '#3e625e'], road: '#707c8c', patch: { floor: ['#2a2018', '#4c3a28'], road: '#5c4a38', map: '#5a4634' }, light: [0x264858, 46, 102, 1.55, 0xb4d8e4, 1.75, 0xb8e4ec],
     sky: { zenith: 0x10283c, cloud: 0x3c7080, glow: 0x70c8c0, stars: true, moon: 0xd8f0f4, land: 0x20404c }, water: [0x3c8c94, 0x144050, 0x081c28, 0x34484c, 1, 0.4, 0.6], map: { open: '#4c7470', shut: '#1c2c38' } },

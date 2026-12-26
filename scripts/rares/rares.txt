@@ -677,3 +677,10 @@ vrykul | High Thane Jorfus | High Thane Jorfus | dark blue plate, horned helm | 
 vargul | Putridus the Ancient | Putridus the Ancient | teal-green rotten skin, dark furs | body=4c7460 leather=2c3430
 [blackfathom]
 duskdoomsayer | Lorgus Jett | Lorgus Jett | midnight blue robe | robe=1c2844 violet=2c4c8c
+[eversong]
+arcaneelemental | Eldinarcus | Eldinarcus | bright blue, violet at the shoulders, dark bracers | body=3c6cf0 light=c890f0 x1.2
+foresttrollaxe | Tregla | Tregla | green skin, a red crest, red pads, an axe | skin=6c9c4c crest=c01c24 cloth=2c2c34 leather=8c2c1c
+[ghostlands]
+ghoul>plaguebrewer | Dr. Whitherlimb | Dr. Whitherlimb | blue-white skin, a long grey-green apron, violet hair | skin=a4a8d0 robe=50564c
+[bloodmyst]
+bloodelf | Fenissa the Assassin | Fenissa the Assassin | black leathers cut with red, blue-black hair | cloth=241c20 gold=a02420

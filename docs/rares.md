@@ -668,3 +668,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | icecrown | High Thane Jorfus | High Thane Jorfus | vrykul | vrykul | dark blue plate, horned helm |
 | icecrown | Putridus the Ancient | Putridus the Ancient | vargul | vargul | teal-green rotten skin, dark furs |
 | blackfathom | Lorgus Jett | Lorgus Jett | duskdoomsayer | duskdoomsayer | midnight blue robe |
+| eversong | Eldinarcus | Eldinarcus | arcaneelemental | arcaneelemental | bright blue, violet at the shoulders, dark bracers |
+| eversong | Tregla | Tregla | foresttrollaxe | foresttrollaxe | green skin, a red crest, red pads, an axe |
+| ghostlands | Dr. Whitherlimb | Dr. Whitherlimb | ghoul | plaguebrewer | blue-white skin, a long grey-green apron, violet hair |
+| bloodmyst | Fenissa the Assassin | Fenissa the Assassin | bloodelf | bloodelf | black leathers cut with red, blue-black hair |

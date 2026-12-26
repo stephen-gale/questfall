@@ -209,8 +209,8 @@ export const HOME_SCENERY: Partial<Record<string, HomeScenery>> = {
   // and bowed rails by every road. The Dead Scar: burnt spikes, bones, char.
   eversong: {
     heart: [['lm_ft_ever_a', 1.5], ['lm_ft_ever_a', 1.35], ['lm_ft_ever_b', 1.4], ['lm_frock_ever', 0.9]],
-    rock: [['lm_frock_ever', 1.7], ['lm_frock_ever', 1.45], ['lm_frock_ever', 1.95]], wall: [['lm_ft_ever_b', 1.3], ['lm_ft_everred', 1.4], ['lm_frock_ever', 1], ['lm_ft_ever_a', 1.2]], trees: [['lm_ft_ever_a', 1.45], ['lm_ft_ever_b', 1.4], ['lm_ft_everred', 1.4], ['lm_ft_ever_a', 1.6], ['lm_ft_everrose', 1.35], ['lm_ft_everfir', 1.2]],
-    solid: [['lm_ft_ever_a', 1.4], ['lm_ft_everred', 1.35], ['lm_ft_ever_b', 1.3], ['lm_ft_everrose', 1.25], ['lm_frock_everlow', 1.1], ['lm_ft_ever_a', 1.25]], often: 0.05, thick: 0.5,
+    rock: [['lm_frock_ever', 1.7], ['lm_frock_ever', 1.45], ['lm_frock_ever', 1.95]], wall: [['lm_ft_ever_b', 1.3], ['lm_ft_everred', 1.4], ['lm_frock_ever', 1], ['lm_ft_ever_a', 1.2]], trees: [['lm_ft_ever_a', 1.45], ['lm_ft_ever_b', 1.4], ['lm_ft_everred', 1.4], ['lm_ft_ever_a', 1.6], ['lm_ft_everrose', 1.35], ['lm_ft_everred', 1.2], ['lm_ft_everfir', 1.2]],
+    solid: [['lm_ft_ever_a', 1.4], ['lm_ft_everred', 1.35], ['lm_ft_ever_b', 1.3], ['lm_ft_everrose', 1.25], ['lm_frock_everlow', 1.1], ['lm_ft_everred', 1.15]], often: 0.05, thick: 0.5,
     dress: [['lm_fd_evergrass', 1], ['lm_fd_evergrass', 1.25], ['lm_fd_everbloom', 1], ['lm_fd_everpetals', 1.3], ['lm_fd_everpetals', 1], ['lm_frock_everlow', 0.35]], dressing: 0.44, fence: ['lm_everrail', 0.4], post: ['lm_everlamp', 1.25, 0.2],
     patch: {
       rock: [['lm_frock_scar', 1.7], ['lm_frock_scar', 1.4]], wall: [['lm_ft_scar', 1.3], ['lm_frock_scar', 1.1]], trees: [['lm_ft_scar', 1.4], ['lm_ft_scar', 1.2]], solid: [['lm_ft_scar', 1.3], ['lm_ft_scar', 1.1], ['lm_frock_scar', 0.8]], often: 0.045, thick: 0.35,
