@@ -391,7 +391,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     for (let k = 0; k < tries; k++) {
       const p = chosen ?? (near ? { x: near.x + (r() - 0.5) * spread * 2, z: near.z + (r() - 0.5) * spread * 2 } : { x: x0 + r() * wide, z: z0 + r() * deep });
       if (!room(p, rr)) continue;
-      placed.push({ ...p, rr });
+      placed.push({ ...p, rr: kind === 'fire' ? rr + 1.6 : rr }); // (a fire's with room about it)
       // (Square to the walls: facing the nearest street, or a settlement's green, to the nearest quarter turn; Steve 2026-12-18: none askew.)
       const rot = Math.round((village ? Math.atan2(c.x - p.x, c.z - p.z) : face(p)) / (Math.PI / 2)) * (Math.PI / 2);
       if (kind === 'hide') { pieces.push({ kind: 'lm_hidetent', ...p, rot, scale: 1.1, r: 2.1 }); return true; }
@@ -474,10 +474,11 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     placed.push({ ...board, rr: BOARD.r }, { x: board.x, z: board.z + BOARD.front, rr: 0.8 });
     const [heart, hr] = kit?.heart ?? [`t_well_${paint}`, SIZE.well * 0.85], b = board, a = arrival;
     let spot: Vec | null = null, score = Infinity;
-    for (const ease of [0, 1]) for (let z = c.z - GREEN.n; !(ease && spot) && z <= c.z + GREEN.s; z += 0.5) for (let x = c.x - GREEN.x; x <= c.x + GREEN.x; x += 0.5) {
+    for (const ease of [0, 1, 2]) for (let z = c.z - GREEN.n; !(ease && spot) && z <= c.z + GREEN.s; z += 0.5) for (let x = c.x - GREEN.x; x <= c.x + GREEN.x; x += 0.5) {
       const p = { x, z }, d = Math.hypot(x - c.x, z - c.z) + (z > b.z ? 2 : 0);
       if (d >= score || streets.some(([s, e]) => segDist(p, s, e) < hr + WAYS.out) || segDist(p, a.land, c) < hr + WAYS.out || (!ease && lanes.some(([s, e]) => segDist(p, s, e) < hr + 0.5))) continue;
       if (placed.some(q => Math.hypot(q.x - x, q.z - z) < q.rr + hr + (ease ? 0.8 : WAYS.round))) continue;
+      if (!fireSafe(pieces, lanes, heart, p, hr, ease > 1 ? 0.6 : 1)) continue;
       if (z > b.z && z - hr - b.z < BOARD.over && Math.abs(x - b.x) < hr + 1.6) continue; // (not between the board and the camera)
       spot = p; score = d;
     }
@@ -486,7 +487,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   // Stores by the walls: lumber, long crates and the odd wheelbarrow.
   for (let n = 0; n < (city ? 6 * Math.min(big, 8) : 6); n++) {
     const p = { x: x0 + 2 + r() * (wide - 4), z: z0 + 2 + r() * (deep - 4) };
-    if (!room(p, 0.9) || onGreen(p, 0.9)) continue;
+    if (!room(p, 0.9) || onGreen(p, 0.9) || !fireSafe(pieces, lanes, 't_lumber', p, 1)) continue;
     pieces.push({ kind: pick(['t_lumber', 't_crates_long', 't_wheelbarrow', 't_barrel']), ...p, rot: r() * 6.28, scale: S, r: 0 });
   }
   // The townsfolk: two guards inside the main gate (a settlement's: the city's gate warden stands at its north gate), either side of the street; someone at a few of the doors; two
@@ -596,14 +597,15 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   // edges, the small things anywhere clear of the paths, the doors and the flight master's way out. (After everything
   // else, on `gr`: it moves nothing.)
   if (settle) {
-    const bits = settleBits(settle.style), way = [{ x: fat.x + Math.sin(fface) * OUTWARD, z: fat.z + Math.cos(fface) * OUTWARD }, ...(roost ? [{ x: roost.at.x + Math.sin(roost.face) * OUTWARD, z: roost.at.z + Math.cos(roost.face) * OUTWARD }] : [])];
+    const fires = <T,>(all: T[], of: (t: T) => string) => [...all.filter(t => FIRE.test(of(t))), ...all.filter(t => !FIRE.test(of(t)))]; // (fires first, while there's room about them)
+    const bits = fires(settleBits(settle.style), b => b[0]), yard = kit ? fires(Array.from({ length: YARD_BITS }, (_, n) => kit.yard[n % kit.yard.length]), id => `lm_pt_${id}`) : [], way = [{ x: fat.x + Math.sin(fface) * OUTWARD, z: fat.z + Math.cos(fface) * OUTWARD }, ...(roost ? [{ x: roost.at.x + Math.sin(roost.face) * OUTWARD, z: roost.at.z + Math.cos(roost.face) * OUTWARD }] : [])];
     const from = [fat, ...(roost ? [roost.at] : [])], clear = (p: Vec, rad: number) => room(p, Math.max(0.5, rad)) && !(village && rad > 0 && (onGreen(p, rad) || placed.some(q => Math.hypot(q.x - p.x, q.z - p.z) < q.rr + rad + WAYS.round))) && !way.some((w, i) => segDist(p, from[i], w) < rad + 1) && !folk.some(f => !f.walk && Math.hypot(f.at.x - p.x, f.at.z - p.z) < rad + 1);
-    for (let n = 0; kit && n < YARD_BITS; n++) {
-      const id = kit.yard[n % kit.yard.length], rad = YARD[id];
+    for (const id of yard) {
+      const rad = YARD[id];
       let best: Vec | null = null, bare = 0;
       for (let k = 0; k < YARD_TRIES; k++) {
         const p = { x: x0 + 1.7 + gr() * (wide - 3.4), z: z0 + 1.7 + gr() * (deep - 3.4) };
-        if (!clear(p, rad)) continue;
+        if (!clear(p, rad) || !fireSafe(pieces, lanes, `lm_pt_${id}`, p, rad)) continue;
         const gap = Math.min(...placed.map(q => Math.hypot(q.x - p.x, q.z - p.z) - q.rr));
         if (gap > bare) { best = p; bare = gap; }
       }
@@ -611,13 +613,14 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       pieces.push({ kind: `lm_pt_${id}`, ...best, rot: (gr() - 0.5) * 1.2, scale: 1, r: rad }); // (facing you, more or less)
       placed.push({ ...best, rr: rad });
     }
-    for (let n = 0, k = 0; n < SETTLE_BITS && k < 500; k++) {
+    for (let n = 0, k = 0, missed = 0; n < SETTLE_BITS && k < 500; k++) {
+      if (missed > 60) { n++; missed = 0; continue; } // (no room for this one, a fire more often than not: on to the next)
       const [bit, scale, rad, edge] = bits[n % bits.length], p = { x: x0 + 1.7 + gr() * (wide - 3.4), z: z0 + 1.7 + gr() * (deep - 3.4) };
       if (edge && Math.min(p.x - x0, x1 - p.x, p.z - z0, z1 - p.z) > 6) continue;
       if (edge && p.z > c.z + 4) continue; // (nothing tall between the camera and the square)
-      if (!clear(p, rad)) continue;
+      if (!clear(p, rad) || !fireSafe(pieces, lanes, bit, p, rad)) { missed++; continue; }
       pieces.push({ kind: bit, ...p, rot: gr() * 6.28, scale: scale * (0.9 + gr() * 0.2), r: rad });
-      placed.push({ ...p, rr: Math.max(0.5, rad) }); n++;
+      placed.push({ ...p, rr: Math.max(0.5, rad) }); n++; missed = 0;
     }
   }
   // The city's one quest giver, the gate warden (HERALD): just inside the grand north gate, a guard who sends a new
@@ -661,6 +664,19 @@ function arriveOn(c: Vec, way: Way, pieces: Piece[], streets: [Vec, Vec][], lane
   }
   return best;
 }
+
+/** Camp fires and cooking spits stand clear of whatever would catch (Steve 2026-12-26: "Looks like a fire hazard being so close something else"), from their edge (m): of any wall,
+ *  house, tent or fence, of a door, and of anything else, stores, trees and bushes too. */
+export const FIRE = /^lm_(firepit|org_bonfire|pt_spit|pt_ebfire)$/;
+export const FIRE_GAP = { wall: 3, door: 4, thing: 2 };
+/** How wide a thing is that you can walk through (r 0): a barrel, a stack of lumber, a bush. */
+const girth = (q: Piece) => q.r || (/^t_(lumber|crates_long|wheelbarrow)/.test(q.kind) ? 1 : 0.5);
+/** Whether a piece `kind` of width `r` may stand at `p`: a fire clear of everything, and everything clear of the fires. (A building's own middle, with no width, is its posts' to answer for.) */
+const fireSafe = (pieces: Piece[], lanes: [Vec, Vec][], kind: string, p: Vec, r: number, ease = 1) => {
+  const hot = FIRE.test(kind), rr = r || 0.5;
+  return (!hot || lanes.every(([d]) => Math.hypot(d.x - p.x, d.z - p.z) >= rr + FIRE_GAP.door * ease))
+    && pieces.every(q => (!hot && !FIRE.test(q.kind)) || /^t_(home|market|church|blacksmith|windmill|lumbermill|watch|wall|gate)/.test(q.kind) || Math.hypot(q.x - p.x, q.z - p.z) >= girth(q) + rr + (/^_wall|tent/.test(q.kind) || /tent/.test(kind) ? FIRE_GAP.wall : FIRE_GAP.thing) * ease);
+};
 
 /** A settlement's quest board (Steve 2026-12-26: "in the centre or near center of the town"): `r` the room it needs, `front` the clear ground before it for whoever reads
  *  it, and nothing tall within `over` m south of it, between it and the camera; `wall` more room beside a building, `clear` from any building's walls and `door` from any door, and

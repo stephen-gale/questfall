@@ -191,7 +191,7 @@ describe('a run', () => {
     expect(c.s.player.hearthT).toBeGreaterThan(HEARTH.cast - 3 + 0.5);
   });
 
-  it('the Hearthstone goes to the board your finished quests are handed in at, else to the city (Steve 2026-12-26)', () => {
+  it('the Hearthstone goes to the board of the quests you hold, else to the city (Steve 2026-12-26)', () => {
     const cast = (s: State) => run(s, secs(HEARTH.cast + 0.5), { hearth: true }).s, seedOf = (k: ZoneKind) => zoneSeed(7, k);
     for (const k of ZONES.filter(k => hasQuests(k) && questsFor(k, 'alliance'))) {
       const s = newGame(3, seedOf('plains'), { level: 30 }); s.givers = zoneQuests(s, k).slice(0, 3).map(q => ({ quest: q.id, have: 1, need: 1, status: 'done' as const, at: 0, where: k, step: 1 }));
@@ -203,7 +203,11 @@ describe('a run', () => {
       const paid = run(by, 30, { board: k }).s; expect(paid.givers.some(g => g.where === k && g.status !== 'offer' && g.status !== 'taken')).toBe(false); expect(hereKind(cast(paid))).toBe('town');
     }
     const s = newGame(3, seedOf('plains')); for (const [n, g] of s.givers.entries()) g.status = n ? 'done' : 'taken';
-    expect(homeOf(s)).toBe('town'); // (one still to do)
+    s.player.pos = { x: s.player.pos.x + 200, z: s.player.pos.z }; expect(homeOf(s)).toBe('plains'); // (one still to do: back to it all the same)
+    // Two zones' quests held: the board last taken from, unless the other's are all done; from its settlement, the city.
+    const o = structuredClone(s); o.givers.push(...o.givers.map(g => ({ ...g, where: 'westfall' as const, status: 'taken' as const }))); o.took = 'plains'; expect(homeOf(o)).toBe('plains'); o.took = 'westfall'; expect(homeOf(o)).toBe('westfall');
+    for (const g of o.givers) if (g.where === 'plains') g.status = 'done'; expect(homeOf(o)).toBe('plains');
+    const back = cast(s); expect(hereKind(back)).toBe('plains'); expect(hereKind(cast(back))).toBe('town');
     for (const g of s.givers) g.status = 'done';
     s.worldSeed = seedOf('westfall'); expect(homeOf(s)).toBe('plains'); s.worldSeed = seedOf('cave'); expect(homeOf(s)).toBe('town'); // (from a dungeon it's always the capital)
   });
