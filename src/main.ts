@@ -1459,8 +1459,8 @@ async function start() {
       <button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button>
       <button id="hset" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button>
       <h1 class="dashtitle">Questfall</h1>
-      <div class="dashlist">${rows.map(row).join('')}<button class="dashnew alt" id="cnew">+ New character</button></div>
-      <p class="dashtotal">Total time played: <b>${hhmm(getAccountStats().timePlayed)}</b></p>
+      <div class="dashlist">${rows.map(row).join('')}<button class="dashnew alt" id="cnew">+ New character</button>
+        <p class="dashtotal">Total time played: <b>${hhmm(getAccountStats().timePlayed)}</b></p></div>
       <button id="go" class="start">Enter world</button></div>`, false, swap);
     const els = [...overlay.querySelectorAll<HTMLElement>('.dashrow')];
     const pick = (r: Row) => { picked = r; session(PICK_KEY, r.id); els.forEach(el => el.classList.toggle('on', el.dataset.id === r.id)); };
