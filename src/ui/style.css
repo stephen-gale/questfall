@@ -1090,7 +1090,8 @@ body.menu #guide { display: none; }
 .debuffs { display: flex; gap: 3px; min-height: 0; }
 .debuffs:empty { display: none; }
 #target .debuffs { justify-content: flex-end; }
-.debuffs img, 
+.debuffs img { width: 20px; height: 20px; border-radius: 3px; box-shadow: 0 0 0 2px #a8261a; }
+
 /* The target's name in its level's colour (Steve): white within range, green below, red above (grey far below). A wild
    animal that leaves you be till attacked (foxes, stags, tallgrass striders): yellow, as WoW's neutral mobs. */
 #target .info > #tgtname.con.grey { color: #9d9d9d; } #target .info > #tgtname.con.green { color: #40c040; }
