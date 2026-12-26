@@ -604,8 +604,16 @@ body.menu #tcycle { display: none; }
   100% { transform: translate(-50%, 50%) scale(1); filter: brightness(1.15); box-shadow: 0 0 0 3px var(--q), 0 0 0 22px transparent, 0 0 18px var(--q); }
 }
 @keyframes popin { from { transform: scale(.4); opacity: 0; } }
-.ab .cd, .strike .cd { position: absolute; inset: 0; z-index: 1; border-radius: var(--r); pointer-events: none; background: conic-gradient(#000b calc(var(--cd, 0) * 360deg), transparent 0); }
-.ab.pausing .cd, .strike.pausing .cd { background: conic-gradient(#0007 calc(var(--cd, 0) * 360deg), transparent 0); } /* (the global cooldown) */
+/* A cooldown, as WoW's: the button goes dark and clears clockwise from the top behind a bright hand, then its rim glints as it
+   comes ready. A move's own cooldown also dims its icon; the global one leaves it in colour. */
+.ab .cd, .strike .cd { position: absolute; inset: 0; z-index: 1; border-radius: var(--r); pointer-events: none; }
+:is(.cooling, .pausing) > .cd { --at: calc((1 - var(--cd, 0)) * 360deg); --dark: #000000b0;
+  background: conic-gradient(transparent calc(var(--at) - 34deg), #ffe9b066 calc(var(--at) - 5deg), #fff6dc calc(var(--at) - 4deg), #fff6dc var(--at), var(--dark) calc(var(--at) + 1deg)); }
+.cooling > .cd { --dark: #000b; }
+.cd::after { content: ''; position: absolute; inset: 0; border-radius: var(--r); opacity: 0; box-shadow: inset 0 0 0 2px #fff0c8, inset 0 0 12px 3px #ffe09acc; }
+.glint > .cd::after { animation: glint .3s ease-out; }
+.glint.full > .cd::after { animation: glint .55s ease-out; background: radial-gradient(#fff3d088, transparent 75%); }
+@keyframes glint { from { opacity: 1; } to { opacity: 0; } }
 .ab.cooling svg, .strike.cooling svg { opacity: .45; }
 /* The painted ability icons: the whole button face, under a dark rim. */
 .btn img.paint { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); border-radius: calc(var(--r) - 2px); object-fit: cover; pointer-events: none; box-shadow: none; }
