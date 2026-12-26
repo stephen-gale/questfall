@@ -1,9 +1,11 @@
 // Quests, levelling and the board (every zone's own quests: maps.test.ts).
 import { describe, expect, it } from 'vitest';
-import { trainerOf, fixCounts, boardAt, boardCalls, zoneLock, carryOver, bountyZones, tracked, questWay, exploredIn, zoneQuests, objective, objectives, questDef, step } from './sim';
+import { hearthSpot, hereKind, homeOf, trainerOf, fixCounts, boardAt, boardCalls, zoneLock, carryOver, bountyZones, tracked, questWay, exploredIn, zoneQuests, objective, objectives, questDef, step } from './sim';
 import { type QuestId, MOB, QUESTS, RUN, con, dealtBy, mobScale, takenFrom, xpFor, XP, mods, weaponFactor, xpToNext, killPay } from './talents';
 import { EPIC, EPIC_SETS, epicItem, epicsLeft, isSetPiece, setTier, OWN_RATING, kitOf, ratingFor, usable, type Item } from './loot';
 import { doorOf } from './town';
+import { hasQuests } from './maps';
+import { questsFor } from './maps/pact';
 import { CELL, ZONES, standable, zone, zoneSeed, type ZoneKind } from './world';
 import { landingPlace, placeAt, placesOf } from './explore';
 import { rareNamed, rareType } from './rares';
@@ -187,6 +189,23 @@ describe('a run', () => {
     c = run(c.s, secs(3));
     expect(c.events.some(e => e.type === 'hurt')).toBe(true);
     expect(c.s.player.hearthT).toBeGreaterThan(HEARTH.cast - 3 + 0.5);
+  });
+
+  it('the Hearthstone goes to the board your finished quests are handed in at, else to the city (Steve 2026-12-26)', () => {
+    const cast = (s: State) => run(s, secs(HEARTH.cast + 0.5), { hearth: true }).s, seedOf = (k: ZoneKind) => zoneSeed(7, k);
+    for (const k of ZONES.filter(k => hasQuests(k) && questsFor(k, 'alliance'))) {
+      const s = newGame(3, seedOf('plains'), { level: 30 }); s.givers = zoneQuests(s, k).slice(0, 3).map(q => ({ quest: q.id, have: 1, need: 1, status: 'done' as const, at: 0, where: k, step: 1 }));
+      s.player.pos = { x: s.player.pos.x + 40, z: s.player.pos.z };
+      const to = hearthSpot(s), z = zone(seedOf(k)); expect(homeOf(s), k).toBe(k); expect(standable(z, to), k).toBe(true); expect(Math.hypot(to.x - z.town!.board!.x, to.z - z.town!.board!.z), k).toBeLessThan(BOUNTY.reach);
+      if (k !== 'plains' && k !== 'westfall') continue;
+      // Set down by it, whether from another zone or across this one, and handed in; from there it's the city.
+      const by = cast(s); expect(hereKind(by)).toBe(k); expect(homeOf(by)).toBe('town');
+      const paid = run(by, 30, { board: k }).s; expect(paid.givers.some(g => g.where === k && g.status !== 'offer' && g.status !== 'taken')).toBe(false); expect(hereKind(cast(paid))).toBe('town');
+    }
+    const s = newGame(3, seedOf('plains')); for (const [n, g] of s.givers.entries()) g.status = n ? 'done' : 'taken';
+    expect(homeOf(s)).toBe('town'); // (one still to do)
+    for (const g of s.givers) g.status = 'done';
+    s.worldSeed = seedOf('westfall'); expect(homeOf(s)).toBe('plains'); s.worldSeed = seedOf('cave'); expect(homeOf(s)).toBe('town'); // (from a dungeon it's always the capital)
   });
 
   it('slay and loot quests ask a count by level', () => {

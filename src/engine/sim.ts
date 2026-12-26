@@ -44,11 +44,31 @@ import { watchFacing, campMates, CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed
 /** The zone you're in, and your city. */
 export const hereKind = (s: State): ZoneKind => zoneKind(s.worldSeed);
 export const townOf = (s: State) => zone(zoneSeed(s.townSeed, 'town')).town!;
-/** Where the Hearthstone brings you (Steve 2026-12-18): the inn you last made your home at a tavern, in the city or any
- *  settlement; Goldshire's, Elwynn Forest's settlement, until you do. */
+/** The zone whose quests you hold, all done, and would hand in next: the one you're in first. None if you're at its board already, or in a dungeon
+ *  (Steve 2026-12-26: from there it's your capital). */
+const handInZone = (s: State): ZoneKind | null => {
+  if (!s.bounty || isRift(hereKind(s))) return null;
+  const here = hereKind(s), at = boardAt(s), l = bountyZones(s).filter(k => k !== 'town' && allDone(s, k));
+  if (l.includes(here)) return at && len(sub(at, s.player.pos)) <= BOUNTY.reach ? null : here;
+  return l[0] ?? null;
+};
+/** Where the Hearthstone brings you: to the board your finished quests are handed in at (Steve 2026-12-26), else home, your city
+ *  (before bounties, Steve 2026-12-18: the inn you last made your home at a tavern, in the city or any
+ *  settlement; Goldshire's, Elwynn Forest's settlement, until you do). */
 export const HOME: ZoneKind = 'plains';
-export const homeOf = (s: State): ZoneKind => s.recent.home ?? (s.bounty ? 'town' : HOME); // (Last Stand: Stormwind till you set another inn)
-/** The town your Hearthstone's set to (its `hearth`: outside the tavern's door). */
+export const homeOf = (s: State): ZoneKind => handInZone(s) ?? s.recent.home ?? (s.bounty ? 'town' : HOME); // (Last Stand: Stormwind till you set another inn)
+/** The spot it sets you down at: before that board, or by the city's flight master (Steve 2026-12-20). */
+export function hearthSpot(s: State): Vec {
+  const k = homeOf(s), z = zone(zoneSeed(s.townSeed, k)), b = z.town?.board, land = { ...z.flight.land };
+  if (!s.bounty) return { ...homeTown(s).hearth };
+  if (k === 'town' || !b) return land;
+  const to = angleOf(sub(land, b)); // (on the side you'd walk up to it from, or as near that as there's room)
+  for (const r of [2.4, 3.2]) for (const a of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, Math.PI]) {
+    const p = { x: b.x + Math.sin(to + a) * r, z: b.z + Math.cos(to + a) * r }; if (r < BOUNTY.reach && standable(z, p)) return p;
+  }
+  return land;
+}
+/** The town it'll bring you to (its `hearth`: outside the tavern's door). */
 export const homeTown = (s: State) => zone(zoneSeed(s.townSeed, homeOf(s))).town!;
 /** The tavern here (the city's or a settlement's) if you're within reach of it, to make it your home. */
 export const innNear = (s: State) => {
@@ -130,7 +150,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const cls = build.cls ?? build.kit?.cls ?? 'knight';
   const level = Math.max(1, Math.min(MAX_LEVEL, build.level)), z = zone(worldSeed), kit = build.kit ?? kitOf({}, cls), style = build.style && stylesOf(kit, level, build.skills).includes(build.style) ? build.style : 'shield', gear = gearFxOf(kit, style);
   const talents = validTalents(build.talents, level, cls);
-  const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
+  const s: State = { tick: 0, seed, worldSeed, townSeed: build.city ? withCity(runSeed(worldSeed), build.city) : runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
     camps: freshCamps(z),
     level, xp: build.xp, xpRun: 0, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: allFx({ talents, cls, gear, works: PROFESSIONS.on ? build.works : undefined }), kit, style, cls, ...(build.shot ? { shot: build.shot } : {}), ...(PROFESSIONS.on && build.works ? { works: structuredClone(build.works) } : {}), ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.ranks ? { ranks: { ...build.ranks } } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), ...(build.mount ? { mount: build.mount } : {}), ...(build.skills ? { skills: [...build.skills] } : {}), ...(build.pets ? { pets: [...build.pets] } : {}), ...(build.mounts ? { mounts: [...build.mounts] } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], looks: [...(build.looks ?? [])], have: { ...build.have },
     kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { ...(build.recent?.honour ? { honour: build.recent.honour } : {}), ...(build.recent?.reps ? { reps: repsFrom(build.recent.reps) } : {}), zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), rifts: (build.recent?.rifts ?? []).filter(id => stepOf(id)), ...(build.recent?.tokens ? { tokens: { ...build.recent.tokens } } : {}), ...(build.recent?.arms ? { arms: [...build.recent.arms] } : {}), ...(build.recent?.road !== undefined ? { road: build.recent.road } : {}), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as ZoneKind[]).filter(k => (ZONES as string[]).includes(k)), places: Object.fromEntries(Object.entries(build.recent?.places ?? {}).filter(([k]) => (ZONES as string[]).includes(k)).map(([k, v]) => [k, [...(v ?? [])]])), ...(build.recent?.home === 'town' || (ZONES as string[]).includes(build.recent?.home ?? '') ? { home: build.recent!.home } : {}) }, // (home: where the Hearthstone's set, kept with the character) // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
@@ -477,8 +497,10 @@ export function tidyBounties(s: State) {
   });
   stockHere(s);
 }
-/** Whether the three from the zone you're in are all done, to hand in at its board. */
-export const bountiesReady = (s: State) => { const l = s.givers.filter(g => g.where === boardZone(s) && !g.risen); return l.length > 0 && l.every(g => g.status === 'done'); };
+/** Whether the three from a zone are all done. */
+const allDone = (s: State, k: ZoneKind | null) => { const l = s.givers.filter(g => g.where === k && !g.risen); return l.length > 0 && l.every(g => g.status === 'done'); };
+/** Whether the three from the zone you're in are, to hand in at its board. */
+export const bountiesReady = (s: State) => allDone(s, boardZone(s));
 /** Whether the board where you are has something for you: three to hand in, or new ones and none under way here. */
 export const boardCalls = (s: State) => { const k = boardZone(s); return !!k && (bountiesReady(s) || s.givers.some(g => g.where === k && g.status === 'offer') && !s.givers.some(g => g.where === k && g.status === 'taken')); };
 /** The zones whose quests you hold. */
@@ -1279,8 +1301,7 @@ function honour(s: State, e: Enemy, ev: GameEvent[]) {
   ev.push({ type: 'honour', kills, who: e.rival!, ...(up ? { rank: rankName(kills, sideOf(s.townSeed))! } : {}) });
 }
 
-/** The Hearthstone's cast: a hit sets it back a little; when it's done, you're by the door of the inn it's set to
- *  (`homeOf`: Goldshire's till you pick another at a tavern; Steve 2026-12-18), wherever you were. */
+/** The Hearthstone's cast: a hit sets it back a little; when it's done, you're where it brings you (`homeOf`, `hearthSpot`), wherever you were. */
 function updateHearth(s: State, hp0: number, ev: GameEvent[]) {
   const p = s.player;
   if (p.hearthT <= 0) return;
@@ -1289,9 +1310,8 @@ function updateHearth(s: State, hp0: number, ev: GameEvent[]) {
   if (p.hearthT > 0) return;
   p.hearthT = 0;
   const from = { ...p.pos };
-  const home = homeOf(s);
+  const home = homeOf(s), to = hearthSpot(s);
   if (hereKind(s) !== home) travel(s, home, ev);
-  const to = s.bounty ? { ...zone(s.worldSeed).flight.land } : { ...homeTown(s).hearth }; // (Questfall's bounties: by the city's flight master, Steve 2026-12-20)
   collide(s.worldSeed, to, 0.4);
   ev.push({ type: 'hearthed', from, to: { ...to } });
   p.pos = to; p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null;

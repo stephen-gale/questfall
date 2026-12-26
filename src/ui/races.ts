@@ -3,13 +3,17 @@
 import type { ClassId, ShotWith } from '../engine/loot';
 import type { ZoneId } from '../engine/maps';
 import { isCaster } from '../engine/loot';
-import { HORDE_OPEN, SIDE_RACES, sideOfRace, type Faction } from '../engine/sides';
+import { HORDE_OPEN, SIDE_RACES, homeSide, seedFor, sideOfRace, withCity, type City, type Faction } from '../engine/sides';
 export { HORDE_OPEN, type Faction };
 export type RaceId = 'human' | 'dwarf' | 'nightelf' | 'deathless' | 'orc' | 'troll' | 'gnome' | 'tauren' | 'draenei' | 'bloodelf';
 export const RACES: readonly RaceId[] = ['human', 'dwarf', 'nightelf', 'deathless', 'orc', 'troll', 'gnome', 'tauren', 'draenei', 'bloodelf'];
 export const RACE_NAMES: Record<RaceId, string> = { human: 'Human', dwarf: 'Dwarf', nightelf: 'Night Elf', deathless: 'Undead', orc: 'Orc', troll: 'Troll', gnome: 'Gnome', tauren: 'Tauren', draenei: 'Draenei', bloodelf: 'Blood Elf' };
 /** Where WoW starts each race: a new character of it wakes in this zone's settlement (Steve 2026-12-26). */
 export const RACE_HOME: Record<RaceId, ZoneId> = { human: 'plains', dwarf: 'dunmorogh', gnome: 'dunmorogh', nightelf: 'teldrassil', draenei: 'azuremyst', orc: 'durotar', troll: 'durotar', tauren: 'mulgore', deathless: 'tirisfal', bloodelf: 'eversong' };
+/** Each race's own capital, as WoW's: where a new character's Hearthstone goes (Steve 2026-12-26), till they fly to another. */
+export const RACE_CITY: Record<RaceId, City> = { human: 'kingsreach', dwarf: 'ironforge', gnome: 'ironforge', nightelf: 'darnassus', draenei: 'exodar', orc: 'orgrimar', troll: 'orgrimar', tauren: 'thunderbluff', deathless: 'undercity', bloodelf: 'silvermoon' };
+/** A new character's town seed: `n` (up to a million) on their race's side, their city its capital. */
+export const homeSeed = (n: number, race: RaceId): number => withCity(seedFor(n, homeSide(race)), RACE_CITY[race]);
 export const RACE_BLURB: Record<RaceId, string> = {
   human: 'Steady and stubborn, from the city.',
   dwarf: 'Short, broad and bearded, from the mountain halls.',

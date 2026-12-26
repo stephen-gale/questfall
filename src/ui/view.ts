@@ -11,7 +11,7 @@ import { GAME_ICONS } from './gameIcons';
 import { bothHands } from './ik';
 import { Portal } from './portal';
 import { heightAt, prepareTerrain, setTerrain, withTerrain } from './terrain';
-import { askedBy, flightBearing, flightSeed, homeOf, inbound, questDef, zoneRect } from '../engine/sim';
+import { askedBy, flightBearing, flightSeed, hearthSpot, homeOf, inbound, questDef, zoneRect } from '../engine/sim';
 import { ARPG, CHANNELS, FLIGHT, TWIN, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import { rareNamed } from '../engine/rares';
@@ -1433,7 +1433,7 @@ export class View {
       });
       return;
     }
-    if (s.player.hearthT > 0) { const seed = zoneSeed(s.townSeed, homeOf(s)); this.prepareAhead(seed, () => [zone(seed).flight.land]); }
+    if (s.player.hearthT > 0) { const seed = zoneSeed(s.townSeed, homeOf(s)); this.prepareAhead(seed, () => [hearthSpot(s)]); }
   }
 
   /** How thick the mist is: in the air out past the zone's edge, the clouds the gryphon flies through between zones. */
