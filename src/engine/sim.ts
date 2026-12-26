@@ -54,11 +54,14 @@ const hearthBoard = (s: State): ZoneKind | null => {
   const done = l.filter(k => anyDone(s, k));
   return done.includes(here) ? here : done.find(k => allDone(s, k)) ?? done[0] ?? (s.took && l.includes(s.took) ? s.took : l[l.length - 1]) ?? null;
 };
+/** A new character who's never taken a quest: the Hearthstone brings them to the board of the zone they start in, not to a city, where the flight master would be the first
+ *  thing they met (Steve 2026-12-26: his wings hidden till they've been to a board). */
+const firstBoard = (s: State): ZoneKind | null => { const k = boardZone(s); return k && ZONE_LEVEL[k as WildKind] === 1 && s.took === undefined && !s.givers.some(g => g.status !== 'offer') ? k : null; };
 /** Where the Hearthstone brings you: to a board while you hold quests (`hearthBoard`), else home, your city
  *  (before bounties, Steve 2026-12-18: the inn you last made your home at a tavern, in the city or any
  *  settlement; Goldshire's, Elwynn Forest's settlement, until you do). */
 export const HOME: ZoneKind = 'plains';
-export const homeOf = (s: State): ZoneKind => hearthBoard(s) ?? s.recent.home ?? (s.bounty ? 'town' : HOME); // (Last Stand: Stormwind till you set another inn)
+export const homeOf = (s: State): ZoneKind => hearthBoard(s) ?? firstBoard(s) ?? s.recent.home ?? (s.bounty ? 'town' : HOME); // (Last Stand: Stormwind till you set another inn)
 /** The spot it sets you down at: before that board, or by the city's flight master (Steve 2026-12-20). */
 export function hearthSpot(s: State): Vec {
   const k = homeOf(s), z = zone(zoneSeed(s.townSeed, k)), b = z.town?.board, land = { ...z.flight.land };
@@ -517,12 +520,12 @@ export function boardAt(s: State): Vec | null {
 export const newMove = (s: Pick<State, 'cls' | 'level' | 'trained'>) => s.level <= 6 && !!s.trained && CLASS_ABILITIES[s.cls ?? 'knight'].some(id => ABILITIES[id].level > 1 && ABILITIES[id].level <= s.level && !s.trained!.includes(id));
 /** The zone's quests that are done, handed in at its board (Steve 2026-12-26: "Allow players to turn in 1 quest at a time"; "Quests only give
  *  xp but after 3 it also drops an item"; then "Also give coins for quests"): their XP and coin, and with the last of the three ONE item falling out of the board onto the ground
- *  beside it, a green or (rarer) a blue, its light the colour of it; no rewards to pick. Then the next three. */
-function handInBounties(s: State, ev: GameEvent[], bagFull = false) {
+ *  beside it, a green or (rarer) a blue, its light the colour of it; no rewards to pick. Then the next three. (`only`: just that quest.) */
+function handInBounties(s: State, ev: GameEvent[], bagFull = false, only?: QuestId | null) {
   const at = boardAt(s);
   if (!at || !bountiesReady(s)) return;
   const k = hereKind(s);
-  s.givers.forEach((g, i) => { if (g.where === k && g.status === 'done') handIn(s, ev, i, 0); });
+  s.givers.forEach((g, i) => { if (g.where === k && g.status === 'done' && (!only || g.quest === only)) handIn(s, ev, i, 0); });
   if (s.givers.some(g => g.where === k && g.status !== 'turned')) return;
   for (let n = 0; n < BOUNTY.cache; n++) { dropItem(s, { x: at.x + BOUNTY.drop, z: at.z + 1 }, ev, BOUNTY.blue, false, false, undefined, true); Object.assign(s.loot[s.loot.length - 1], { lie: BOUNTY.lie, near: true }); } // (near: yours once its moment's up, wherever you've gone: the arrow leads off the other way)
   s.givers = s.givers.filter(g => g.where !== k);
@@ -1475,7 +1478,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (input.board && !p.flight) {
     const at = boardAt(s), k = hereKind(s), offers = s.givers.filter(g => g.where === k && g.status === 'offer');
     if (at && Math.hypot(at.x - s.player.pos.x, at.z - s.player.pos.z) <= BOUNTY.reach) {
-      if (bountiesReady(s) || !offers.length) handInBounties(s, ev, input.bagFull);
+      if (bountiesReady(s) || !offers.length) handInBounties(s, ev, input.bagFull, input.boardQuest);
       else if (s.givers.filter(g => (g.status === 'taken' || g.status === 'done') && !isErrand(g.quest)).length + offers.length > QUEST.log) ev.push({ type: 'questLogFull' });
       else { for (const g of offers) { takeQuest(s, g); remember(s.recent.quests, g.quest, FRESH.quests); } s.took = k; ev.push({ type: 'bountiesTaken', zone: k }); }
     }

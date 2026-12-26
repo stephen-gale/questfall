@@ -122,9 +122,9 @@ body.menu #quests { display: none; }
 #rares span.new { animation: rarenew 2.4s ease-out; }
 @keyframes rarenew { 0%, 40% { color: #fff; text-shadow: var(--outline), 0 0 10px #bfe0ff, 0 0 4px #bfe0ff; } }
 /* The Hearthstone: a round button on the right, in reach of the thumb; glowing while it's cast. */
-#hearth { position: fixed; left: 14px; bottom: calc(env(safe-area-inset-bottom) + 22px); width: 54px; height: 54px; padding: 4px; border-radius: 50%; z-index: 3;
-  background: radial-gradient(circle at 50% 35%, #2a3a52, #0c1018 75%); border: 0; box-shadow: 0 0 0 3px #8a8270, 0 4px 10px #000a; }
-#hearth svg { width: 100%; height: 100%; display: block; }
+#hearth { position: fixed; left: 14px; bottom: calc(env(safe-area-inset-bottom) + 22px); width: 54px; height: 54px; padding: 0; border-radius: 50%; z-index: 3;
+  background: #0a1626; border: 0; box-shadow: 0 0 0 3px #8a8270, 0 4px 10px #000a; }
+#hearth img { width: 100%; height: 100%; display: block; border-radius: 50%; pointer-events: none; }
 #hearth.casting { box-shadow: 0 0 16px #5fb0ff, 0 0 30px #5fb0ff88; animation: hearthpulse 1s ease-in-out infinite alternate; }
 @keyframes hearthpulse { to { box-shadow: 0 0 24px #9fd0ff, 0 0 40px #5fb0ffaa; } }
 #hearth.call { box-shadow: 0 0 14px #ffd76a, 0 0 28px #ffd76a88; animation: hearthpulse 1s ease-in-out infinite alternate; }
@@ -279,26 +279,26 @@ body.menu #castbar { display: none; }
 #fps[hidden] { display: none; }
 /* A new player's hint, over the frames (main.ts places it): the next thing to do, till it's done (`on`), or a word said once (`show`). */
 #hint { position: fixed; left: 50%; bottom: 36%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 40px); box-sizing: border-box; padding: 9px 16px;
-  text-align: center; text-wrap: balance; font: 17px/1.3 var(--body); color: #f3e3bd; background: #120e0adc; border: 1px solid #a8803c; border-radius: 4px;
+  text-align: center; text-wrap: balance; white-space: pre-line; font: 17px/1.3 var(--body); color: #f3e3bd; background: #120e0adc; border: 1px solid #a8803c; border-radius: 4px;
   box-shadow: 0 2px 10px #000a; opacity: 0; pointer-events: none; z-index: 4; }
 #hint.on { animation: hintin .4s ease-out forwards; }
 body.menu #hint { display: none; }
 @keyframes hintin { from { opacity: 0; } to { opacity: 1; } }
-/* The button a hint names, ringed in gold. */
-body.hintbig .btn.strike::after, body.hinthome #hearth::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; border: 3px solid #ffc94a; box-shadow: 0 0 14px #ffb020; pointer-events: none; animation: hintring 1.1s ease-in-out infinite alternate; }
-body.hintbig .btn.strike:is(.poor, .short) { filter: brightness(1.2); } /* (lit up, with nothing in range to use it on) */
-@keyframes hintring { from { opacity: .45; } to { opacity: 1; } }
-/* A new player's ghost stick, just under his feet (main.ts places it): where to drag, a thumb sliding up in it and back, till they've run a little. */
-#ghost { position: fixed; width: 120px; display: none; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; z-index: 2; }
-body.firstmove #ghost { display: flex; }
-body.menu #ghost, body.tablet #ghost, body.arrows #ghost, body.ghost #ghost, body.fallen #ghost { display: none; }
-#ghost .ring { position: relative; width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(#ffffff14, #ffffff06); border: 2px dashed #e8dcc080; }
-#ghost .ring i { position: absolute; left: 26px; top: 26px; width: 44px; height: 44px; border-radius: 50%; background: #e8dcc060; border: 2px solid #f4ead0b0; animation: ghostknob 2.2s ease-in-out infinite; }
+#hint small { display: block; margin-top: 3px; font-size: 14px; color: #c8b896; }
+/* Whatever a hint names is lit gold and pulses (Steve 2026-12-26: "as a rule"): painted once, its opacity moved. */
+body.hintbig #buttons .btn.strike::after, body.hinthome #hearth::after, body.hintbag #bagbtn::after, body.hintpad #pad::after, body.hintpad .arrow::after { content: ''; position: absolute; inset: -7px; z-index: 2; width: auto; height: auto; border-radius: 50%;
+  border: 3px solid #ffc94a; background: radial-gradient(circle, transparent 45%, #ffd87066); box-shadow: 0 0 20px 5px #ffb020; pointer-events: none; animation: hintring .8s ease-in-out infinite alternate; }
+body.hintpad .arrow::after { border-radius: 17px; }
+body.hintbig #buttons .btn.strike:is(.poor, .short) { filter: brightness(1.2); } /* (lit up, with nothing in range to use it on) */
+body.hintbig #buttons .btn.strike.poor svg { opacity: 1; }
+body.hintarrow #qarrow svg { animation: hintarrow .8s ease-in-out infinite alternate; }
+@keyframes hintring { from { opacity: .2; } to { opacity: 1; } }
+@keyframes hintarrow { from { transform: scale(.9); opacity: .6; } to { transform: scale(1.35); opacity: 1; } }
+/* A new player's ghost stick, over the big button (main.ts places it) while the hint says to drag it: a thumb sliding off it and back. */
+#ghost { position: fixed; display: none; pointer-events: none; z-index: 3; }
+body.firstmove:not(.menu) #ghost { display: block; }
+#ghost i { position: absolute; left: 27%; top: 27%; width: 46%; height: 46%; border-radius: 50%; background: #e8dcc060; border: 2px solid #f4ead0b0; box-sizing: border-box; animation: ghostknob 2.2s ease-in-out infinite; }
 @keyframes ghostknob { 0%, 15% { transform: none; } 45%, 60% { transform: translate(14px, -24px); } 90%, 100% { transform: none; } }
-/* (and the big button, which you can drag to move too, ringed the same) */
-body.firstmove:not(.menu):not(.tablet):not(.arrows) .btn.strike::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; border: 2px dashed #e8dcc0a0; pointer-events: none; animation: ghostring 2.2s ease-in-out infinite; }
-@keyframes ghostring { 50% { transform: scale(1.06); border-color: #fff4d8e0; } }
-#ghost span { font: 14px var(--body); color: #f4ead0; text-shadow: var(--outline); }
 @keyframes errfade { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
 /* A quest's card (the learned card's look): what it asks, how far along, and its reward. */
 #questcard .prog { margin: -6px 0 12px; font-weight: 700; color: #f2ead8; }
@@ -1250,8 +1250,6 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 #tip .head, .abtip .head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
 #tip .ic, .abtip .ic { flex: none; position: relative; width: 44px; height: 44px; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 2px #6a5a3a; }
 #tip .ic img.paint, .abtip .ic img.paint { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
-#tip .ic.hs { background: #1a1f2a; display: grid; place-items: center; }
-#tip .ic.hs svg { width: 86%; height: 86%; }
 #tip .ic.bagic { background: #140c06; border-radius: 50%; } /* (the bag's and Auto-run's: round, as their buttons) */
 #tip .ic.bagic img { width: 100%; height: 100%; display: block; }
 #tip h3, .abtip h3 { margin: 0; font: 17px var(--title); color: #fff; }
@@ -1439,17 +1437,7 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 body.lefty #buttons { right: auto; left: 6px; }
 body.lefty #hearth, body.lefty #bagbtn { left: auto; right: 14px; }
 body.lefty #autorun { left: auto; right: 78px; }
-/* Only the big button moves you (Last Stand): no stick anywhere else, so no ghost stick to learn it from. */
-/* (Last Stand: a new character's ghost stick over the big button, the only stick, and how to move above it, with a
-   Left-handed button (Steve 2026-12-20)) */
-#ghost .say { display: contents; }
 body.bigonly #autorun { display: none !important; } /* (auto-run by double-tapping the big button only, Steve 2026-12-20) */
-body.bigonly #ghost { inset: 0; width: auto; display: none; }
-body.bigonly.firstmove #ghost { display: block; }
-body.bigonly #ghost .ring { position: absolute; }
-body.bigonly #ghost .ring i { left: 50%; top: 50%; width: 46%; height: 46%; margin: -23% 0 0 -23%; }
-body.bigonly #ghost .say { display: flex; position: absolute; flex-direction: column; align-items: center; gap: 8px; width: 230px; box-sizing: border-box; padding: 10px 12px; text-align: center; background: #000000a0; border: 1px solid #e8dcc040; border-radius: 10px; }
-body.bigonly #ghost span { font-size: 17px; }
 
 /* Last Stand: Diablo-sized numbers (Steve: "bigger numbers" are the dopamine): hits bigger and bolder with a quick
    pop, crits large and orange, healing green. */
@@ -1470,6 +1458,8 @@ body.bigonly #ghost span { font-size: 17px; }
 .card.board .bounty ul { margin: 0 0 6px 18px; padding: 0; }
 .card.board .bounty .held { color: #9fd08a; margin: 2px 0 0; font-size: 14px; }
 .card.board .bounty .held.open { color: inherit; }
+.card.board .bounty { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; } .card.board .bounty > * { grid-column: 1; } /* (each quest's own Hand in beside it) */
+#questcard .card.board .hand { grid-column: 2; grid-row: 1 / span 3; align-self: center; width: auto; height: 44px; margin: 0; padding: 0 14px; font-size: 15px; }
 .card.board > .after { margin: 10px 0 0; border-top: 1px solid #ffffff22; padding-top: 10px; text-align: center; color: var(--gold); font-size: 14px; }
 .card.board > .take { display: block; margin: 12px auto 0; }
 .card.board .bounty .where { margin: 0 0 6px 36px; font-size: 14px; }

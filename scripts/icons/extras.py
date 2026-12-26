@@ -1,5 +1,5 @@
 """The icons that aren't a button's: the shapes the talents are made of (each talent's row is in talents.py), the pets,
-and grey loot. A shape is drawn in the colours of what it's about (`P`). paint.py paints them."""
+grey loot and the Hearthstone. A shape is drawn in the colours of what it's about (`P`). paint.py paints them."""
 import abilities
 from abilities import *
 from abilities import _marks, _totem
@@ -152,8 +152,15 @@ def _bones(q): return also(moved(bone(_J('#c8bca0', .4, 'bone', dark='#4a3c2a'),
 JUNKS = dict(fang=_junk(_fang), hide=_junk(_hide), claw=_junk(_claw3), bone=_junk(_bones), feather=_junk(_feather, spin=40), shell=_junk(_shell), chitin=_junk(_chitin, spin=30), cloth=_junk(_cloth, spin=12), trinket=_junk(_trinket), shard=_junk(_shard), slime=_junk(_slime), leaf=_junk(leaf(_J('#6a7048', .2, dark='#22260f')), spin=36), gear=_junk(_gear, tilt=(-16, 24)),
     horn=_junk(_horns), scale=_junk(_scale, spin=20), vial=_junk(_vial, spin=16), mushroom=_junk(_shroom))
 
+# ---- the Hearthstone (its button, main.ts) ----
+
+def _hearthstone():
+    p = Pic('#1c4470', '#0a1626', seed=71); p.add(rays('#50a0f0', (0, 0), 14, k=.45)); s = solid(hearthstone(), '#a0d4ff', zoom=.95, at=(-.01, .03), spin=30, tilt=(-24, 18), keyk=1.12); p.lay(s, halo='#3080d0', halok=.28, wide=.14)
+    lit = np.clip(s.col[..., 2] - s.col[..., 0] * 1.5 - .12, 0, 1); p.add(rgb('#40b0ff') * (blur(lit, .05) * .55)[..., None]); p.add(star('#c0ecff', (.42, .12), .3, .8)); return p
+
+
 def _row(i, f):
     def go(): _n[0] = i; return f()
     return go
 _ALL = {**{f'pets/{k}': f for k, f in PETS.items()}, **{f'junk/{k}': f for k, f in JUNKS.items()}}
-ICONS = {k: _row(i + 1, f) for i, (k, f) in enumerate(_ALL.items())}
+ICONS = {**{k: _row(i + 1, f) for i, (k, f) in enumerate(_ALL.items())}, 'items/hearthstone': _hearthstone}

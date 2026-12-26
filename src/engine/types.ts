@@ -232,6 +232,7 @@ export interface Input {
   abandon?: number | null; // a taken quest given up (its giver's index), from the quest log
   bagFull?: boolean; // no room in your bag: a quest's reward is dropped at your feet, and items on the ground stay there
   board?: ZoneKind | null; // Last Stand: the three bounties handed in at the board in the city
+  boardQuest?: QuestId | null; // with `board`: only this quest of it handed in (its own Hand in button)
   visit?: 'trainer' | 'market' | null; // Last Stand: you opened your trainer's building or the market (an errand there done)
   rift?: 'in' | { id: string } | null; // into a dungeon by the Meeting Stone: on with yours, or the one picked (Step.id)
   trade?: { set: SetTier; kind: ItemKind } | null; // RIFT_LOOT.price tokens of a set for the piece picked, at the Meeting Stone
