@@ -245,8 +245,8 @@ dressButtons();
 // Sound starts on the first touch anywhere (browsers need one), so the menus have sound too.
 addEventListener('pointerdown', () => unlockAudio(), { once: true, capture: true });
 /** Left-handed (Settings → Gameplay, Last Stand): the cluster on the left, mirrored (its box is BUTTONS_W wide), the bag and Hearthstone on the right. */
-/** The quest board (where: boardAt in the engine): which way it faces, how near a tap counts (px), its ! `mark` high. */
-const BOARD_AT = { face: 0, tap: 46, mark: 3.8 };
+/** The quest board (where: boardAt in the engine): how near a tap counts (px), its ! `mark` high (m). */
+const BOARD_AT = { tap: 46, mark: 4.6 };
 /** How far above the big button a new character's move hint sits (px), clear of the ability buttons round it. */
 const GHOST_ABOVE = 180;
 /** How long a trainer's row is held for its tooltip (ms). */
@@ -1971,22 +1971,16 @@ async function start() {
   const tavern = () => zone(state.worldSeed).town?.pieces.find(q => q.kind.startsWith('t_tavern_')) ?? null;
   /** The quest board, in each zone's settlement by the flight master (Steve 2026-12-25): where it stands, if there's one for you here. */
   const boardSpot = () => boardAt(state);
-  /** The board, drawn: two posts, a plank under a little roof, notices pinned on it, and a gold ! over it while there's work. */
-  const boardMesh = (() => {
-    const g = new THREE.Group(), wood = new THREE.MeshStandardMaterial({ color: 0x7a5232, roughness: 0.9 }), dark = new THREE.MeshStandardMaterial({ color: 0x4a3020, roughness: 0.9 }), paper = new THREE.MeshStandardMaterial({ color: 0xe8dcb0, roughness: 1 });
-    const box = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number, rz = 0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.rotation.z = rz; b.castShadow = true; g.add(b); return b; };
-    box(0.16, 2.4, 0.16, dark, -1, 1.2, 0); box(0.16, 2.4, 0.16, dark, 1, 1.2, 0);
-    box(2.2, 1.3, 0.1, wood, 0, 1.55, 0.02);
-    box(1.3, 0.08, 0.6, dark, -0.55, 2.5, 0, 0.35); box(1.3, 0.08, 0.6, dark, 0.55, 2.5, 0, -0.35);
-    for (const [x, y, w, h, r] of [[-0.6, 1.7, 0.5, 0.6, 0.06], [0.05, 1.55, 0.45, 0.65, -0.05], [0.65, 1.72, 0.5, 0.55, 0.04], [-0.15, 1.2, 0.4, 0.3, 0.1]]) box(w, h, 0.02, paper, x, y, 0.09, r);
-    const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: markTexture('!'), depthWrite: false, transparent: true })); markScale(mark, '!'); mark.renderOrder = 5; mark.position.y = BOARD_AT.mark; mark.name = 'mark'; g.add(mark);
-    g.visible = false; view.scene.add(g); return g;
+  /** The gold ! over it while there's work, or ? once yours is done (the board itself stands with the town's scenery: `t_quest_board`). */
+  const boardMark = (() => {
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: markTexture('!'), depthWrite: false, transparent: true })); markScale(m, '!'); m.renderOrder = 5; m.visible = false; view.scene.add(m); return m;
   })();
   const placeBoard = () => {
-    const at = boardSpot(); boardMesh.visible = !!at;
-    if (!at) return;
-    boardMesh.position.set(at.x, heightAt(at.x, at.z), at.z); boardMesh.rotation.y = BOARD_AT.face;
-    const mark = boardMesh.getObjectByName('mark') as THREE.Sprite, hand = bountiesReady(state); mark.visible = hand || state.givers.some(g => g.status === 'offer' && g.where === hereKind(state)); const tex = markTexture(hand ? '?' : '!'); if (mark.material.map !== tex) { mark.material.map = tex; markScale(mark, hand ? '?' : '!'); } mark.position.y = BOARD_AT.mark + Math.sin(performance.now() / 1000 * MARK.speed) * MARK.bob;
+    const at = boardSpot(), hand = !!at && bountiesReady(state);
+    boardMark.visible = hand || !!at && state.givers.some(g => g.status === 'offer' && g.where === hereKind(state));
+    if (!at || !boardMark.visible) return;
+    const tex = markTexture(hand ? '?' : '!'); if (boardMark.material.map !== tex) { boardMark.material.map = tex; markScale(boardMark, hand ? '?' : '!'); }
+    boardMark.position.set(at.x, heightAt(at.x, at.z) + BOARD_AT.mark + Math.sin(performance.now() / 1000 * MARK.speed) * MARK.bob, at.z);
   };
   /** The board's card: the zone's three quests, to accept, or to hand in once they're all done. */
   /** What a quest pays for professions. */
