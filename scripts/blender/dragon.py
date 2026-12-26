@@ -53,7 +53,7 @@ RAM = VARIANT in ('cyanigosa', 'nefarian', 'onyxia', 'malygos')       # horns cu
 EYE_ = {'keristrasza': (1.0, 0.8, 0.3), 'eregos': (0.8, 1.0, 1.0), 'cyanigosa': (0.9, 0.7, 1.0), 'vaelastrasz': (1.0, 0.75, 0.2), 'nefarian': (1.0, 0.45, 0.2), 'onyxia': (1.0, 0.85, 0.2), 'kalecgos': (1.0, 0.35, 0.8), 'infinite': (0.75, 1.0, 0.95), 'malygos': (0.8, 0.6, 1.0), 'halion': (0.3, 1.0, 0.9)}.get(VARIANT, (1.0, 0.35, 0.05))
 if VARIANT in COATS:
     PAL = COATS[VARIANT]
-    if VARIANT in ('', 'sartharion', 'infinite', 'halion'): F['horns'] = [((0.95, 0.0, 0.1), (0.96, 0.0, 0.3), 0.06, None)]
+    if VARIANT in ('', 'sartharion', 'infinite', 'halion'): F['horns'] = [((0.92, 0.0, 0.08), (0.99, 0.0, 0.46), 0.075, None)]
     elif not RAM:      # two long horns straight back, a fan of three lesser ones behind the cheek
         F['horns'] = [((0.08, 0.16, 0.2), (-0.62, 0.46, 1.12), 0.14, (0.06, 0, -0.14)), ((0.12, 0.05, 0.24), (-0.55, 0.12, 0.78), 0.06, None), ((0.0, 0.24, 0.06), (-0.62, 0.5, 0.3), 0.06, None),
                       ((-0.02, 0.26, -0.08), (-0.4, 0.55, -0.04), 0.05, None), ((0.9, 0.0, 0.1), (0.86, 0.0, 0.42 if VARIANT == 'eregos' else 0.24), 0.05, None)]
@@ -74,9 +74,9 @@ def consort(P):
     jr, jt = V(P['jaw'][0]), V(P['jaw'][1])
     folds_, fan = S.folds(P, 6, (0.44, 0.33)), S.throat(P)
     if not RAM:
-        if VARIANT in ('', 'sartharion', 'infinite'):      # the black's: two great horns out from the brow and up, a comb of spines behind them
+        if VARIANT in ('', 'sartharion', 'infinite'):      # the black's: two great horns out from the brow and swept back, a comb of spines behind them
             for s in (1, -1):
-                loft(one, [at(0.1, 0.18 * s, 0.2), at(-0.05, 0.42 * s, 0.34), at(-0.1, 0.72 * s, 0.42), at(0.0, 0.98 * s, 0.62), at(0.12, 1.08 * s, 0.98)], [0.17, 0.17, 0.14, 0.09, 0.012], R_HORN, ['head'], sides=8)
+                loft(one, [at(0.1, 0.18 * s, 0.2), at(-0.06, 0.42 * s, 0.32), at(-0.28, 0.7 * s, 0.36), at(-0.56, 0.93 * s, 0.48), at(-0.86, 1.04 * s, 0.78)], [0.17, 0.17, 0.14, 0.09, 0.012], R_HORN, ['head'], sides=8)
                 for a, b in (((-0.05, 0.08, 0.28), (-0.38, 0.2, 0.78)), ((-0.1, 0.2, 0.22), (-0.5, 0.46, 0.5)), ((-0.05, 0.3, 0.0), (-0.42, 0.62, 0.02)), ((0.0, 0.29, -0.16), (-0.3, 0.52, -0.3))): cone(one, at(a[0], a[1] * s, a[2]), at(b[0], b[1] * s, b[2]), 0.1, ['head'], region=R_CLOTH, sides=6, n=4)
         if VARIANT == 'halion':        # two grey horns laid back off the brow, webbed fins behind the cheek
             for s in (1, -1):

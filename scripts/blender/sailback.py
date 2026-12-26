@@ -122,6 +122,11 @@ def make_parts():
     def top_at(y):
         i = min(range(len(path)), key=lambda k: abs(path[k].y - y))
         return path[i].z + rads[i][1] * (superellipse(0.0, 2.2, 0.0, -0.08) if y > 0.9 else 1.0)
+    # the muzzle: a short deep wedge, not a crocodile's length (2026-12-26): what lies ahead of the eyes drawn in and thickened
+    def short(p):
+        if p.y > -0.98 or abs(p.x) > 0.42: return p
+        k = min(1.0, (-0.98 - p.y) / 0.25)
+        return V(p.x * (1 - 0.06 * k), -0.98 + (p.y + 0.98) * 0.72, MOUTH_Z + (p.z - MOUTH_Z) * (1 + (0.55 if p.z > MOUTH_Z else 0.35) * k))
     # the eyes: small and beady, set in a low knob under a heavy scowling brow
     head = Part('Head', smooth=True, subdiv=True)
     eye_c = EYE_C
@@ -141,14 +146,16 @@ def make_parts():
             r = V(X * rx, y0, MOUTH_Z + 0.06 + dz)
             cone(knobs, r, r + V(X * out, ln, 0.04 + dz * 0.5), 0.036, ['head'], region=R_SPIKE, sides=4, n=4, flat=0.45,
                  up=(0, 1, 0))
-        r = V(X * 0.1, -0.9, top_at(-0.9) - 0.02)
-        cone(knobs, r, r + V(X * 0.03, 0.1, 0.07), 0.04, ['head'], region=R_SPIKE, sides=5, n=4, flat=0.7)
+        # (2026-12-26, WoW's: long horns raked back off the brow and the crown, over the neck)
+        for x0, y0, dz, ln, r_, out, up_ in ((0.075, -0.98, 0.0, 0.40, 0.036, 0.05, 0.30), (0.16, -1.02, -0.02, 0.44, 0.042, 0.12, 0.24), (0.235, -0.96, -0.06, 0.36, 0.036, 0.17, 0.15)):
+            r = V(X * x0, y0, top_at(y0) - 0.03 + dz)
+            cone(knobs, r, r + V(X * out, ln, up_), r_, ['head'], region=R_SPIKE, sides=7, n=7, bend=V(0, 0.02, -0.07))
     knobs.fixed = [{'head': 1.0}] * len(knobs.verts)
     ax_l = V(0, -1, -0.2).normalized(); ax_h = en.cross(ax_l).normalized()
     if ax_h.z < 0: ax_h = -ax_h
     ax_l = ax_h.cross(en).normalized()
     M = Matrix((en, ax_l, ax_h)).transposed()
-    eye = (tuple(eye_c), (0.026, 0.04, 0.024), 0.0, M)
+    eye = (tuple(short(eye_c)), (0.028, 0.04, 0.026), 0.0, M)
     # the lower jaw: deep and heavy, a little underslung
     jaw = Part('Jaw', smooth=True, subdiv=True)
     jy = [-0.86, -1.0, -1.15, -1.3, -1.45, -1.55, -1.62, -1.65]
@@ -174,8 +181,9 @@ def make_parts():
         y -= 0.085
     for X in (1, -1):
         r = V(X * 0.135, -1.5, MOUTH_Z - 0.03)
-        cone(sharp, r, r + V(X * 0.09, -0.06, 0.24), 0.05, ['jaw'], region=R_TOOTH, sides=7, n=6,
+        cone(sharp, r, r + V(X * 0.05, -0.10, 0.15), 0.042, ['jaw'], region=R_TOOTH, sides=7, n=6,
              bend=V(X * 0.03, 0.02, 0.0))
+    for part in (skin, head, jaw, sharp): part.verts = [short(V(p)) for p in part.verts]
     # the sail: a thick membrane slab on stiff spines from the shoulders, on down the tail, its top edge scalloped
     # between the spines, which stand a little proud of it; leaning back a touch
     sail = Part('Sail', smooth=True)

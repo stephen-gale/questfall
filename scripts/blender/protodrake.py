@@ -17,7 +17,7 @@ OUT = args[-2]; V = Vector
 P = dict(
     hips=(0, 0.75, 1.1), mid=(0, 0.1, 1.25), chest=(0, -0.6, 1.4),
     neck=[(0, -0.6, 1.4), (0, -0.95, 1.55), (0, -1.25, 1.66), (0, -1.5, 1.72), (0, -1.7, 1.75)],
-    head_dir=(0, -1, -0.24), head_len=0.98, jaw=[(0, -1.75, 1.58), (0, -2.55, 1.3)],
+    head_dir=(0, -1, -0.24), head_len=0.9, jaw=[(0, -1.6, 1.56), (0, -2.68, 1.26)],
     tail=[(0, 0.75, 1.1), (0, 1.25, 0.98), (0, 1.7, 0.85), (0, 2.1, 0.74), (0, 2.45, 0.66), (0, 2.78, 0.62), (0, 3.05, 0.62)],
     back_leg=[(0.44, 0.75, 1.0), (0.64, 0.28, 0.72), (0.64, 0.78, 0.3), (0.64, 0.58, 0.06), (0.64, 0.26, 0.04)],
     front_leg=[(0.12, -0.45, 1.35), (0.13, -0.4, 1.3), (0.13, -0.35, 1.28), (0.13, -0.3, 1.27), (0.13, -0.2, 1.26)],      # (none: folded away inside the chest)
@@ -26,13 +26,15 @@ P = dict(
     wing_attach=(0.4, 0.75, 1.2), eye=((0.2, -1.9, 1.9), (0.06, 0.09, 0.05), 0.4))
 F = dict(
     trunk_r=[(0, (0.08, 0.07)), (0.06, (0.17, 0.15)), (0.14, (0.15, 0.14)), (0.3, (0.25, 0.25)), (0.45, (0.42, 0.42)), (0.56, (0.56, 0.52)), (0.68, (0.62, 0.62)), (0.78, (0.56, 0.6)), (0.86, (0.44, 0.45)), (0.93, (0.36, 0.37)), (1, (0.33, 0.33))],
-    head_r=[(-0.15, (0.32, 0.31)), (0.05, (0.38, 0.33)), (0.25, (0.37, 0.29)), (0.45, (0.3, 0.23)), (0.7, (0.26, 0.19)), (0.92, (0.23, 0.17)), (1.0, (0.18, 0.13)), (1.04, (0.1, 0.07))],
-    head_lift=[(-0.2, 0.02), (0.3, 0.07), (1.1, 0.02)],
-    jaw_r=[(0, (0.24, 0.13)), (0.3, (0.25, 0.14)), (0.7, (0.23, 0.12)), (0.95, (0.17, 0.09)), (1.0, (0.09, 0.05))],
-    jaw_scale=(1.2, 1.3), jaw_drop=0.05, eye_at=(0.3, 0.33), eye_r=(0.05, 0.1, 0.055), eye_tilt=16, brow=1.5,
-    teeth=[(0.36, 0.06), (0.48, 0.09), (0.6, 0.07), (0.71, 0.11), (0.82, 0.08), (0.93, 0.13)],
-    horns=[((0.04, 0.24, 0.16), (-0.62, 0.52, 0.42), 0.095, (0, 0, 0.14)), ((0.02, 0.32, 0.0), (-0.42, 0.62, 0.02), 0.075, (0, 0, 0.05)), ((0.1, 0.3, -0.16), (-0.22, 0.52, -0.3), 0.055, None),
-           ((0.45, 0.14, 0.2), (0.32, 0.2, 0.36), 0.045, None), ((0.72, 0.0, 0.2), (0.62, 0.0, 0.42), 0.055, None)],
+    # (2026-12-26, beside WoW's: a blunt slab of a head, wider at the jaw than the brow, the lower jaw longer than the upper and
+    # ringed with great pale fangs standing up outside the lips, small burning eyes deep under a plated brow)
+    head_r=[(-0.15, (0.33, 0.32)), (0.05, (0.38, 0.33)), (0.25, (0.36, 0.28)), (0.45, (0.31, 0.22)), (0.7, (0.29, 0.19)), (0.92, (0.27, 0.18)), (1.0, (0.21, 0.14)), (1.04, (0.12, 0.08))],
+    head_lift=[(-0.2, 0.02), (0.3, 0.06), (1.1, 0.0)],
+    jaw_r=[(0, (0.3, 0.19)), (0.3, (0.32, 0.21)), (0.7, (0.3, 0.19)), (0.92, (0.25, 0.16)), (1.0, (0.15, 0.1))],
+    jaw_scale=(1.2, 1.35), jaw_drop=0.03, eye_at=(0.36, 0.3), eye_front=0.7, eye_in=0.95, eye_out=0.02, eye_r=(0.022, 0.066, 0.022), eye_tilt=30, brow=2.6,
+    teeth=[(0.5, 0.08), (0.63, 0.1), (0.76, 0.08), (0.9, 0.12)],
+    horns=[((0.04, 0.24, 0.16), (-0.62, 0.52, 0.36), 0.095, (0, 0, 0.12)), ((0.02, 0.32, 0.0), (-0.42, 0.62, 0.02), 0.075, (0, 0, 0.05)), ((0.1, 0.3, -0.16), (-0.22, 0.52, -0.3), 0.055, None),
+           ((0.86, 0.0, 0.14), (0.88, 0.0, 0.34), 0.055, None)],
     spikes=[], club=[(0.05, 0.24, 0.07, (-80, -40, 0, 40, 80))],
     back_r=[(0.36, 0.42), (0.25, 0.27), (0.16, 0.16), (0.16, 0.1), (0.12, 0.06)], front_r=[(0.05, 0.05)] * 5,
     claw=0.17, spar_r=(0.15, 0.06), membrane_th=0.03, sag=0.34)
@@ -52,9 +54,17 @@ def parts(P):
             root = c + n * r * 0.86 + d * L * 0.3 * (0.5 + rx); tip = root - d * L * (0.45 + 0.75 * rx) + n * (0.13 + 0.16 * rx)
             cone(arm, root, tip, w * (0.16 + 0.55 * rx), tb, region=D.R_SPIKE, sides=6, n=4, flat=0.28, up=tuple(n), bend=n * 0.05)
     j0, j1 = V(P['jaw'][0]), V(P['jaw'][1])
-    for f, L, r in ((0.2, 0.26, 0.06), (0.45, 0.32, 0.07), (0.7, 0.28, 0.06), (0.92, 0.22, 0.05)):       # tusks out of the jaw's sides, down and forward
+    for f, L, r in ((0.2, 0.22, 0.055), (0.45, 0.24, 0.06), (0.7, 0.22, 0.055)):       # spurs off the jaw's underside, raked back
         for X in (1, -1):
-            w = keyed(F['jaw_r'], f)[0] * 1.1; root = j0.lerp(j1, f) + V((X * w, 0, -0.06)); cone(spikes, root, root + V((X * 0.55, -0.35, -0.55)).normalized() * L, r, ['jaw'], region=D.R_HORN, sides=5, n=4, bend=V((0, -0.05, 0.04)))
+            w = keyed(F['jaw_r'], f)[0] * 1.05; root = j0.lerp(j1, f) + V((X * w, 0, -0.16)); cone(spikes, root, root + V((X * 0.4, 0.25, -0.7)).normalized() * L, r, ['jaw'], region=D.R_SPIKE, sides=5, n=4)
+    for f, L, r in ((0.3, 0.17, 0.05), (0.44, 0.24, 0.062), (0.58, 0.2, 0.055), (0.72, 0.3, 0.07), (0.85, 0.24, 0.06), (0.95, 0.32, 0.066)):       # the fangs, up out of the jaw and outside the lip
+        for X in (1, -1):
+            w = keyed(F['jaw_r'], f)[0] * (1.12 if f < 0.9 else 0.8); root = j0.lerp(j1, f) + V((X * w, -0.02 if f < 0.9 else -0.06, 0.08)); cone(spikes, root, root + V((X * 0.32, -0.12, 0.95)).normalized() * L, r, ['jaw'], region=D.R_TOOTH, sides=6, n=4, bend=V((X * 0.05, 0, 0)))
+    hb = V(P['neck'][-1]); hd = V(P['head_dir']).normalized(); hu = V((0, hd.z, -hd.y)); st = len(arm.verts); crown = Part('Crown')
+    for k in range(5):          # slabs lapped down the brow to the nose, the hindmost standing up as a crest
+        f = 0.72 - 0.19 * k; rx, rz = keyed(F['head_r'], max(0, f)); c = hb + hd * (P['head_len'] * f) + hu * (rz * 0.72 + 0.05)
+        cone(crown, c + hd * 0.12, c - hd * (0.3 + 0.03 * k) + hu * (0.05 + 0.045 * k), rx * (0.72 + 0.1 * k), ['head'], region=D.R_SPIKE, sides=6, n=4, flat=1.0 if False else 0.95, up=tuple(hd), bend=hu * 0.04)
+    crown.fixed = [{'head': 1.0} for _ in crown.cand]
     spikes.fixed = [{'jaw': 1.0} for _ in spikes.cand]
     W = [V(p) for p in P['wing']]; plates = Part('WingPlates')
     for a, b, bone, m in ((W[0], W[1], 'wing1.L', 3), (W[1], W[2], 'wing2.L', 4)):          # and slabs down the wing's arm, spurred at the elbow
@@ -62,5 +72,5 @@ def parts(P):
     cone(plates, W[1], W[1] + V((0.15, 0.25, 0.6)), 0.1, ['wing1.L'], region=D.R_HORN, sides=6, n=5, bend=V((0, 0.12, 0)))
     for k in (-1, 0, 1): cone(plates, W[2] + V((0.1 * k, 0, -0.12)), W[2] + V((0.16 * k, -0.42, -0.28)), 0.075, ['wing2.L'], region=D.R_HORN, sides=5, n=4, bend=V((0, 0, 0.08)))
     plates.fixed = [{c[0]: 1.0} for c in plates.cand]
-    return out + [(arm, False, 0), (spikes, False, 0), (plates, True, 0)]
+    return out + [(arm, False, 0), (crown, False, 0), (spikes, False, 0), (plates, True, 0)]
 build(args[-1].capitalize(), P, PAL, A, parts, OUT, opts=dict(plates=26, belly_from=0.4, belly_to=0.86), eye_colour=(0.4, 0.8, 1.0) if args[-1] == 'razorscale' else (1.0, 0.8, 0.2))

@@ -167,7 +167,7 @@ for i in range(len(tp) - 1):
 blob(mb, hp(0.05, 0, 0.12), 0.58 * HS, 1.12, 1.1, 0.85, rot=HQ)  # cranium
 for s in (1, -1):
     blob(mb, hp(0.15, 0.4 * s, -0.12), 0.38 * HS, 1.0, 1.1, 0.95, rot=HQ)  # cheeks
-    blob(mb, hp(0.46, 0.36 * s, 0.33), 0.22 * HS, 1.35, 1.9, 0.7, rot=along((F - U * 0.25).normalized()))  # the brow, sloping down to the front (a scowl)
+    blob(mb, hp(0.48, 0.47 * s, 0.34), 0.25 * HS, 1.35, 2.1, 0.62, rot=along((F - U * 0.5).normalized()))  # the brow, sloping down to the front (a scowl)
     blob(mb, hp(0.8, 0.27 * s, -0.16), 0.16 * HS, 1.0, 2.0, 0.7, rot=HQ)  # the lip's edge
 blob(mb, hp(0.7, 0, 0.02), 0.44 * HS, 1.05, 1.55, 0.8, rot=HQ)  # snout
 blob(mb, hp(1.15, 0, 0.02), 0.33 * HS, 1.08, 1.15, 0.72, rot=HQ)  # nose, blunt and squared
@@ -373,9 +373,9 @@ for k, (bn, t) in enumerate((('Tail6', 0.4), ('Tail7', 0.15), ('Tail7', 0.7))):
 # The great nose horn, curving up and back, and a lesser one behind it; and two short spikes sweeping back from each
 # cheek (the frill of the old world's thunder lizards).
 h = onto(hp(1.1, 0, 0.4), -U)
-if h: bits.horn(h[0] - U * 0.08, U * 1.0 + F * 0.42, 1.15 * HS, 0.26 * HS, X, HORN, HEADW, bend=-F, bendk=1.05)
+if h: bits.horn(h[0] - U * 0.08, U * 1.0 + F * 0.55, 1.2 * HS, 0.31 * HS, X, HORN, HEADW, bend=-F, bendk=1.05)
 h = onto(hp(0.72, 0, 0.45), -U)
-if h: bits.horn(h[0] - U * 0.06, U * 1.0 + F * 0.15, 0.38 * HS, 0.14 * HS, X, HORN, HEADW, bend=-F, bendk=0.6)
+if h: bits.horn(h[0] - U * 0.06, U * 1.0 + F * 0.15, 0.42 * HS, 0.21 * HS, X, HORN, HEADW, bend=-F, bendk=0.5)
 for s in (1, -1):
     for f_, u_, L in ((-0.02, 0.05, 0.55), (0.08, -0.22, 0.42)):
         d = (-F * 1.0 + X * s * 0.55 + U * 0.15).normalized()
@@ -387,13 +387,15 @@ for s in (1, -1):
         f_ = 0.42 + i * 0.16; x_ = (0.3 - 0.035 * i) * s
         h = onto(hp(f_, x_, -0.9), U)  # (the underside of the upper lip)
         if h: bits.horn(h[0] + U * 0.05, -U + F * 0.12 + X * s * 0.1, (0.26 - 0.02 * i) * HS, 0.065 * HS, F, TOOTH, HEADW, sides=6, rings=3)
-    bits.horn(hinge + (jd * 1.0 + X * 0.33 * s + U * 0.02) * HS, (U * 1.0 + F * 0.15 + X * s * 0.35), 0.55 * HS, 0.085 * HS, F, TOOTH, HEADW, bend=-F, bendk=0.3, sides=7, rings=4)
+    bits.horn(hinge + (jd * 1.0 + X * 0.33 * s + U * 0.02) * HS, (U * 1.0 + F * 0.15 + X * s * 0.35), 0.34 * HS, 0.11 * HS, F, TOOTH, HEADW, bend=-F, bendk=0.3, sides=7, rings=4)
 # Eyes: small and pale, glowing a little, sunk under the brow.
 for s in (1, -1):
     d = (X * s * 1.0 + F * 0.3).normalized()
     h = onto(hp(0.5, 0.37 * s, 0.15), -d)
     if h:
-        eyes.ball(h[0] - h[1] * 0.03, 0.06 * HS, EYE, HEADW, sq=(1.0, 1.0, 0.75), seg=10, ring=6)
+        c = h[0] - h[1] * 0.045 * HS
+        eyes.ball(c, 0.098 * HS, EYE, HEADW, sq=(1.0, 1.25, 0.72), seg=12, ring=7)
+        bits.ball(c + h[1] * 0.075 * HS - U * 0.012 * HS, 0.036 * HS, MOUTH, HEADW, sq=(1.0, 0.8, 1.6), seg=8, ring=6)  # (a dark pupil under the scowl)
 # Claws: three dark blunt claws round the front of each foot.
 for c, which, s, knee in FEET:
     for k in (-1, 0, 1):
@@ -582,8 +584,8 @@ it = N('ShaderNodeTexImage'); it.image = bpy.data.images.load(f'{OUT}/thunderliz
 L(it.outputs['Color'], bsdf.inputs['Base Color']); L(bsdf.outputs[0], N('ShaderNodeOutputMaterial').inputs['Surface'])
 glow = bpy.data.materials.new('thunderlizard_glow'); glow.use_nodes = True
 gb = glow.node_tree.nodes['Principled BSDF']
-gb.inputs['Base Color'].default_value = (*COMMON['eye'], 1); gb.inputs['Emission Color'].default_value = (*COMMON['eye'], 1)
-gb.inputs['Emission Strength'].default_value = 0.8; gb.inputs['Roughness'].default_value = 0.3
+gb.inputs['Base Color'].default_value = (0.25, 0.17, 0.025, 1); gb.inputs['Emission Color'].default_value = (1.0, 0.68, 0.1, 1)
+gb.inputs['Emission Strength'].default_value = 1.0; gb.inputs['Roughness'].default_value = 0.3
 eo.data.materials.clear(); eo.data.materials.append(glow)
 for k in ('pid', 'grad'):
     if k in eo.data.attributes: eo.data.attributes.remove(eo.data.attributes[k])

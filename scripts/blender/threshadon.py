@@ -105,7 +105,7 @@ def make_parts():
     ax_l = V(0, -1, -0.1).normalized(); ax_h = en.cross(ax_l).normalized()
     if ax_h.z < 0: ax_h = -ax_h
     ax_l = ax_h.cross(en).normalized()
-    eye = (tuple(EYE_C), (0.03, 0.05, 0.034), 0.0, Matrix((en, ax_l, ax_h)).transposed())
+    eye = (tuple(EYE_C), (0.028, 0.038, 0.028), 0.0, Matrix((en, ax_l, ax_h)).transposed())
     # the lower jaw: long and narrow, close under the head
     jaw = Part('Jaw', smooth=True, subdiv=True)
     jp = [JAW[0].lerp(JAW[1], t) for t in (0, 0.25, 0.5, 0.75, 0.95, 1.03)]
@@ -115,20 +115,19 @@ def make_parts():
     sharp = Part('Teeth')
     for k in range(7):
         t = 0.36 + 0.095 * k; c = JAW[0].lerp(JAW[1], t); w = float(np.interp(t, [0.25, 0.5, 0.75, 1.0], [0.15, 0.12, 0.095, 0.075]))
-        ln = 0.075 + 0.03 * (k % 2)
+        ln = 0.055 + 0.035 * (k % 2)
         for X in (1, -1):
             r = c + V(X * w * 0.97, 0, 0.02)
             cone(sharp, r, r + V(X * 0.025, -0.01, ln), 0.018, ['jaw'], region=R_TOOTH, sides=5, n=3)
             r = c + V(X * w * 1.0, -0.03, 0.075)
             cone(sharp, r, r + V(X * 0.02, -0.01, -ln * 0.9), 0.018, ['head'], region=R_TOOTH, sides=5, n=3)
-    # the crest: three bright lobes fanned off the back of the skull
+    # the crest: one tall leaf standing on the back of the skull (2026-12-26: WoW's has the one, never a comb of spikes)
     crest = Part('Crest', smooth=True)
-    for (y0, z0), (dy, dz), r in (((-1.86, 3.07), (0.1, 0.4), 0.13), ((-1.72, 3.05), (0.3, 0.38), 0.13), ((-1.6, 2.98), (0.42, 0.2), 0.11)):
-        cone(crest, (0, y0, z0 - 0.05), (0, y0 + dy, z0 + dz), r, ['head'], region=R_MEMBRANE, sides=8, n=6, flat=0.24,
-             up=(0, 1, 0), bend=V(0, 0.05, 0.06))
-    # the back fins: one tall one behind the shoulders, a taller over the hips, a low one on the tail, leaning back
+    cone(crest, (0, -1.80, 3.0), (0, -1.60, 3.60), 0.24, ['head'], region=R_MEMBRANE, sides=10, n=9, flat=0.22,
+         up=(0, 1, 0), bend=V(0, 0.10, 0.04))
+    # the back fins: two, one behind the shoulders and one over the hips, leaning back
     fins = Part('Fins', smooth=True)
-    for y, h, r, lean in ((-0.14, 0.58, 0.42, 0.3), (0.56, 0.7, 0.44, 0.36), (1.2, 0.34, 0.27, 0.26)):
+    for y, h, r, lean in ((-0.10, 0.72, 0.44, 0.34), (0.66, 0.66, 0.42, 0.38)):
         z = back_at(y)
         cone(fins, (0, y, z - 0.12), (0, y + lean, z + h), r, ['chest', 'hips'] + TAIL_B[:2], region=R_SPIKE, sides=10, n=7, flat=0.24,
              up=(0, 1, 0), bend=V(0, -0.05, 0.02))
@@ -149,6 +148,12 @@ def make_parts():
             root = toe - fwd * 0.04 + side * j * 0.12 * k + V(0, 0, 0.015)
             cone(claws, root, root + (fwd + side * j * 0.25) * 0.2 - V(0, 0, 0.04), 0.05, [bones[-1]], region=R_HORN, sides=6, n=4, bend=V(0, 0, 0.03))
     claws.fixed = [{c[0]: 1.0} for c in claws.cand]
+    # a short deep muzzle, not a gharial's: everything ahead of the eyes drawn in and thickened
+    def short(p):
+        if p.z < 2.4 or p.y > -1.8: return p
+        k = min(1.0, (-1.8 - p.y) / 0.3)
+        return V(p.x * (1 + 0.22 * k), -1.8 + (p.y + 1.8) * 0.72, 2.84 + (p.z - 2.84) * (1 + 0.25 * k))
+    for part in (skin, sharp, jaw): part.verts = [short(V(p)) for p in part.verts]
     for part in (head, sharp, jaw, crest): part.fixed = [{c[0]: 1.0} for c in part.cand]
     return [(skin, False), (head, True), (jaw, False), (sharp, False), (crest, False), (fins, False), (limbs, True), (claws, True)], eye
 

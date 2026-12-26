@@ -13,7 +13,8 @@ out = os.path.join(root, 'public', what)
 os.makedirs(out, exist_ok=True)
 with socket.socket() as s:
     s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]
-vite = subprocess.Popen(['npx', 'vite', '--port', str(port), '--strictPort', '--host', '127.0.0.1'], cwd=root,
+if os.environ.get('PORT'): port = int(os.environ['PORT'])   # (PORT=: a dev server already running)
+vite = None if os.environ.get('PORT') else subprocess.Popen(['npx', 'vite', '--port', str(port), '--strictPort', '--host', '127.0.0.1'], cwd=root,
                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 try:
     for _ in range(120):
@@ -36,4 +37,4 @@ try:
             print(i, os.path.getsize(os.path.join(out, f'{i}.webp')) // 1024, 'KB')
         b.close()
 finally:
-    os.killpg(vite.pid, signal.SIGTERM)
+    if vite: os.killpg(vite.pid, signal.SIGTERM)
