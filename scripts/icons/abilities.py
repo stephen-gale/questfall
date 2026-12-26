@@ -696,20 +696,8 @@ def bash():
 # ---- the Death Knight ----
 
 @icon
-def rimestrike():
-    p = Pic('#2a78b8', '#04182c', seed=153); p.add(slash(FROST, (.1, -.1), 1.05, 60, 235, .4)); p.lay(model('frostguard', 1.5, (.14, -.18), 45, rim='#c0f0ff', shine=.7), halo='#40b0ff', halok=1.0); p.lay(solid(shards([((-.3, -.95, 0), (-.72, -.3, .2), .1), ((-.05, -1.0, 0), (-.18, -.38, .2), .12), ((-.55, -1, 0), (-.95, -.62, .2), .09)]), '#f0fcff'), halo='#60c0ff', halok=.5); p.add(sparks('#e0f8ff', 24, 4)); return p
-
-@icon
 def gravegrip():
     p = Pic('#6a38a0', '#0e0420', seed=154); p.add(swirl(SHADOW, (-.05, .05), 3, 1.9, R=1.5, k=.7, eye=.01)); p.lay(solid(hand(stuff('#7a6a90', .4, 14, dark='#1c0c30'), 1.1, .75, .7, claws=stuff('#d8c8e0', .7, 20, 'bone')), '#d090ff', zoom=1.0, at=(.1, -.22), spin=18, tilt=(-14, -12)), halo='#8030e0', halok=.9); return p
-
-@icon
-def marrowcleave():
-    p = Pic('#a01018', '#1c0206', seed=155); b = splat(16, (0, 0), 135, 1.1, 70, 360); blood(p, b); p.lay(solid(heart(), '#ff8070', zoom=.86, at=(-.06, .02), spin=10, tilt=(0, 14)), halo='#ff1818', halok=.5); p.lay(model('runed_soulblade', 1.35, (.2, -.2), 45, rim='#ff7060', shine=.8), shadow=.8); drops(p, [(-.35, -.62, .11), (-.05, -.78, .09)]); return p
-
-@icon
-def blightstrike():
-    p = Pic('#4a9a1c', '#0a2004', seed=156); p.add(smoke('#80d830', 5, k=.9)); p.add(slash(FEL, (.1, -.1), 1.05, 60, 235, .32, k=.85)); l = model('apolyon', 1.5, (.14, -.18), 45, rim='#c0ff60', shine=.6); p.lay(l, halo='#60d818', halok=.8); drops(p, [(-.6, -.12, .1), (-.3, -.42, .12)], '#60c010', '#f0ffb0'); return p
 
 @icon
 def creepingrot():
@@ -718,10 +706,6 @@ def creepingrot():
 @icon
 def thrall():
     p = Pic('#2a5a6a', '#041218', seed=158, glow=(0, .15), size=.9); d = np.hypot(X, Y - .18); m = smooth(.68, .65, d); p.paint((rgb('#b8dce0') * (.55 + .6 * fbm(X * 2.4, Y * 2.4, 6))[..., None]) * .9, m); p.add(rgb('#80d8e0') * (np.exp(-np.clip(d - .66, 0, 9) * 4) * (1 - m) * .5)[..., None]); p.lay(solid(hand(stuff('#4a6a44', .35, 14, dark='#0a1810'), 1.25, .5, .75, claws=stuff('#1c1c14', .5, 18)), '#80ff90', zoom=.92, at=(.0, -.2), spin=10), halo='#20a050', halok=.4); p.lay(solid(ground(-.62), '#70c090')); return p
-
-@icon
-def grimanswer():
-    p = Pic('#1c8a98', '#041c22', seed=159); p.add(slash(FROST, (0, 0), .98, 20, 200, .24)); p.lay(model('scalpel', 1.45, (.12, -.14), 45, rim='#80fff0', tint='#4a9aa0', tintk=.4, shine=.7), halo='#30e0e0', halok=1.1); q = _runes(45, (.02, .02)); p.add(rgb('#60fff0') * (q * 1.4 + blur(q, .03) * 1.2)[..., None]); return p
 
 def _runes(ang, at, n=4, size=.13, seed=3):
     """A row of cut runes, for `add`."""
@@ -747,10 +731,6 @@ def throttle():
     p = Pic('#2a80a8', '#041a28', seed=162); p.add(rays('#80d8ff', (-.05, .15), 14, k=1.1)); p.lay(solid(_brain, '#c0f8ff', zoom=.8, at=(-.04, .14), tilt=(0, -20)), halo='#50c0ff', halok=1.0); s = [((x, -1.15, .3), (x * .8 + dx, y, .7), w) for x, dx, y, w in ((-.85, -.05, .05, .14), (-.45, 0, -.3, .17), (0, 0, -.12, .19), (.45, .05, -.34, .17), (.85, .1, .12, .15))]; p.lay(solid(shards(s), '#f0fcff'), shadow=.6, halo='#80d8ff', halok=.6); p.add(sparks('#e0fcff', 24, 4)); return p
 
 @icon
-def gravehunger():
-    p = Pic('#a01418', '#1c0206', seed=163); p.add(slash(BLOOD, (.05, 0), 1.02, 50, 235, .4)); p.lay(model('dark_edge', 1.5, (.26, -.38), 38, rim='#ff5050', shine=.7), halo='#e01020', halok=.7); b = splat(21, (-.25, .1), -100, .9, 60, 120); blood(p, b * .95); drops(p, [(-.62, -.4, .12), (-.3, -.62, .15), (.02, -.76, .09)]); return p
-
-@icon
 def defiledground():
     p = Pic('#8a2010', '#140404', seed=164, glow=(0, -.2)); p.add(smoke('#c03018', 5, (0, .1), 1.3, k=.8)); q = np.hypot(X, (Y + .52) / .42); n = fbm(X * 3, Y * 6, 5); gm = smooth(1.05, .95, q); p.paint(ramp(np.clip(.25 + n * .7, 0, 1), (0, '#160604'), (.55, '#5a1408'), (1, '#c04010')), gm); p.add(ramp(np.clip(1.15 - np.abs(q - .95) * 6 + (n - .5), 0, 1), *BLOOD) * .9); c = np.abs(fbm(X * 3, Y * 7, 9) - .5); p.add(rgb('#ff5010') * (np.exp(-c * 40) * gm * .9)[..., None])
     for x, z, a, k in ((-.5, .62, 14, 3), (.5, .56, -12, 5), (.0, .86, 4, 7)): p.lay(solid(hand(stuff('#8a8468', .35, 14, 'bone', dark='#281810'), 1.3, .4, 1.0), '#ff7040', zoom=z, at=(x, -.32 + .12 * (z > .8)), spin=a), shadow=.7, halo='#c02010', halok=.35)
@@ -767,10 +747,6 @@ def hoarblast():
     p = Pic('#2a90c8', '#042034', seed=166)
     for c, R, a, b, w in (((.1, -.1), 1.1, 60, 250, .4), ((.05, 0), .74, 150, 380, .32), ((.0, .05), .42, 250, 480, .22)): p.add(slash(FROST, c, R, a, b, w, seed=int(R * 9), k=.95))
     p.lay(solid(shards([((.5, -.5, .1), (-.05, .05, .2), .1), ((.75, .2, .1), (.3, .38, .2), .08), ((-.2, -.75, .1), (-.42, -.3, .2), .09)]), '#f0fcff'), halo='#80d8ff', halok=.6); p.add(sparks('#f0fcff', 36, 4, inner=.1)); return p
-
-@icon
-def runebreaker():
-    p = Pic('#1c88a8', '#041a26', seed=167); p.add(rays('#70e0ff', (-.05, .1), 14, k=1.0)); p.lay(model('gressil', 1.3, (.08, -.12), 45, rim='#80f0ff', tint='#6090a8', tintk=.5, shine=.7), halo='#30b0e0', halok=.6); p.lay(model('gressil', 1.3, (-.08, -.12), -45, True, rim='#80f0ff', tint='#6090a8', tintk=.5, shine=.7)); p.add(star('#e0fcff', (0, .02), .8, 1.3)); p.add(flare('#60e0ff', (0, .02), .24, 1.2)); p.add(sparks('#a0f0ff', 24, 4, inner=.1)); return p
 
 @icon
 def plaguebolt():
@@ -807,7 +783,7 @@ for _w in ('sword', 'axe', 'mace', 'spear', 'dagger', 'fist'):
     for _n, _f in (('heroic', _heroic), ('charge', _charge), ('cleave', _cleave), ('rend', _rend), ('overpower', _overpower), ('execute', _execute), ('thunderclap', _thunderclap)): ICONS[f'{_n}_{_w}'] = (lambda f=_f, w=_w: f(w))
 
 
-# ---- the later moves that show what's in hand: the Warrior's, the Rogue's and the Paladin's, one for each kind their class fights with ----
+# ---- the later moves that show what's in hand: the Warrior's, the Rogue's, the Paladin's and the Death Knight's, one for each kind their class fights with ----
 
 def _arm(p, w, ang, tip, own={}, great=False, k=1.0, at=(0, 0), flip=False, halo=None, halok=.6, shadow=.55, rim='#ffe0b0', shine=.7, light=1.1, **kw):
     """What's in hand, its top end `tip` from the middle (`at`), so long hafts and short blades strike the same spot. `own`: this move's own model and size for a kind."""
@@ -897,8 +873,22 @@ def _reckoning(w):
 def _divinestorm(w): p = Pic('#c88018', '#301204', seed=130); p.add(swirl(HOLY, (0, 0), 2, 1.5, R=1.5, k=.7, eye=.01)); p.add(slash(HOLY, (0, 0), .98, 100, 260, .22, k=.9)); p.add(slash(HOLY, (0, 0), .98, 280, 440, .22, seed=4, k=.9)); _arm(p, w, 45, 1.1, {'sword': ('icefall', 1.25), 'mace': ('dawnmaul', 1.35)}, True, .85, rim='#fff0a0', light=1.0, halo='#ffb020', halok=.7); return p
 def _crusaderstrike(w): p = Pic('#e07c14', '#3c1004', seed=133); p.add(slash(FIRE, (.08, -.08), 1.05, 55, 230, .42)); _arm(p, w, 45, 1.15, {'sword': ('flarethorn', 1.5), 'mace': ('dawnmaul', 1.5)}, rim='#fff0a0', light=1.0, halo='#ffb020', halok=1.0); p.add(star('#fff8d0', (-.5, .5), .62, 1.2)); p.add(sparks('#ffe080', 24, 5)); return p
 
+def _dread(p, w, ang, tip, sword, axe=('gorehowl', 1.5), mace=('infused_warmaul', 1.6), spear=('relentless_edge', 1.75), **kw):
+    """The Death Knight's: a runeblade, or something as grim."""
+    return _arm(p, w, ang, tip if w == 'sword' else min(tip, 1.0), {'sword': sword, 'axe': axe, 'mace': mace, 'spear': spear}, light=kw.pop('light', 1.0 if w == 'sword' else 1.15), **kw)
+def _rimestrike(w): p = Pic('#2a78b8', '#04182c', seed=153); p.add(slash(FROST, (.1, -.1), 1.05, 60, 235, .4)); _dread(p, w, 45, 1.17, ('frostguard', 1.5), rim='#c0f0ff', tint=None if w == 'sword' else '#a0d8ff', tintk=.45, halo='#40b0ff', halok=1.0); p.lay(solid(shards([((-.3, -.95, 0), (-.72, -.3, .2), .1), ((-.05, -1.0, 0), (-.18, -.38, .2), .12), ((-.55, -1, 0), (-.95, -.62, .2), .09)]), '#f0fcff'), halo='#60c0ff', halok=.5); p.add(sparks('#e0f8ff', 24, 4)); return p
+def _marrowcleave(w): p = Pic('#a01018', '#1c0206', seed=155); blood(p, splat(16, (0, 0), 135, 1.1, 70, 360)); p.lay(solid(heart(), '#ff8070', zoom=.86, at=(-.06, .02), spin=10, tilt=(0, 14)), halo='#ff1818', halok=.5); _dread(p, w, 45, .97, ('runed_soulblade', 1.35), rim='#ff7060', shine=.8, shadow=.8); drops(p, [(-.35, -.62, .11), (-.05, -.78, .09)]); return p
+def _blightstrike(w): p = Pic('#4a9a1c', '#0a2004', seed=156); p.add(smoke('#80d830', 5, k=.9)); p.add(slash(FEL, (.1, -.1), 1.05, 60, 235, .32, k=.85)); _dread(p, w, 45, 1.17, ('apolyon', 1.5), rim='#c0ff60', shine=.6, halo='#60d818', halok=.8); drops(p, [(-.6, -.12, .1), (-.3, -.42, .12)], '#60c010', '#f0ffb0'); return p
+def _grimanswer(w):
+    p = Pic('#1c8a98', '#041c22', seed=159); p.add(slash(FROST, (0, 0), .98, 20, 200, .24)); _dread(p, w, 45, 1.17, ('scalpel', 1.45), axe=('arced_war_axe', 1.6), rim='#80fff0', tint='#4a9aa0', tintk=.4, halo='#30e0e0', halok=1.1); q = _runes(45, {'sword': (.02, .02), 'axe': (.08, -.25)}.get(w, (.16, -.16))); p.add(rgb('#60fff0') * (q * 1.4 + blur(q, .03) * 1.2)[..., None]); return p
+def _gravehunger(w): p = Pic('#a01418', '#1c0206', seed=163); p.add(slash(BLOOD, (.05, 0), 1.02, 50, 235, .4)); _dread(p, w, 38, 1.1 if w == 'sword' else .93, ('runed_soulblade', 1.45), axe=('dark_edge', 1.5), rim='#ff5050', halo='#e01020', halok=.7); blood(p, splat(21, (-.25, .1) if w == 'axe' else (-.12, -.2), -100, .9 if w == 'axe' else .8, 60, 120) * .95); drops(p, [(-.62, -.4, .12), (-.3, -.62, .15), (.02, -.76, .09)]); return p
+def _runebreaker(w):
+    p = Pic('#1c88a8', '#041a26', seed=167); p.add(rays('#70e0ff', (-.05, .1), 14, k=1.0))
+    for s in (1, -1): _dread(p, w, 45 * s, 1.07, ('gressil', 1.3), ('arced_war_axe', 1.25), ('infused_warmaul', 1.3), ('relentless_edge', 1.35), at=(-.06 * s, -.06), flip=s < 0, rim='#80f0ff', tint='#6090a8', tintk=.5, halo='#30b0e0' if s > 0 else None)
+    p.add(star('#e0fcff', (0, .02), .8, 1.3)); p.add(flare('#60e0ff', (0, .02), .24, 1.2)); p.add(sparks('#a0f0ff', 24, 4, inner=.1)); return p
+
 for _ws, _fs in ((('sword', 'axe', 'mace', 'spear', 'dagger', 'fist'), (_whirlwind, _victoryrush, _mortalstrike, _concussionblow, _bladestorm, _pummel)),
                  (('dagger', 'sword', 'axe', 'mace', 'fist'), (_cheapshot, _sinister, _bladeflurry, _expose, _riposte, _eviscerate, _rupture, _envenom, _sliceanddice, _killingspree)),
-                 (('sword', 'axe', 'mace', 'spear'), (_sealcommand, _reckoning, _divinestorm, _crusaderstrike))):
+                 (('sword', 'axe', 'mace', 'spear'), (_sealcommand, _reckoning, _divinestorm, _crusaderstrike, _rimestrike, _marrowcleave, _blightstrike, _grimanswer, _gravehunger, _runebreaker))):
     for _f in _fs:
         for _w in _ws: ICONS[f'{_f.__name__[1:]}_{_w}'] = (lambda f=_f, w=_w: f(w))

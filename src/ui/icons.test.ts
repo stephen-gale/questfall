@@ -17,7 +17,7 @@ describe('painted icons', () => {
     for (const id of Object.keys(ABILITIES) as AbilityId[]) for (const w of [undefined, 'sword', 'axe', 'mace', 'spear', 'dagger', 'fist'] as (Weapon | undefined)[]) expect(have, id).toContain(ABILITY_ICON(id, w).split('/').pop());
   });
   it('the weapon shown is the one held, for every kind its class fights with', () => {
-    for (const cls of ['knight', 'rogue', 'paladin'] as const) for (const id of CLASS_ABILITIES[cls]) if (WITH_WEAPON[id]) for (const w of CLASS_GEAR[cls].weapons) expect(ABILITY_ICON(id, w as Weapon)).toContain(`${id}_${w}.webp`);
+    for (const cls of ['knight', 'rogue', 'paladin', 'dreadknight'] as const) for (const id of CLASS_ABILITIES[cls]) if (WITH_WEAPON[id]) for (const w of CLASS_GEAR[cls].weapons) expect(ABILITY_ICON(id, w as Weapon)).toContain(`${id}_${w}.webp`);
   });
   it('talents', () => {
     const have = new Set([...files('abilities'), ...files('talents')]);

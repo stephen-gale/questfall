@@ -48,14 +48,15 @@ export const ARCHER_GLYPH: Partial<Record<AbilityId, [string, string]>> = {
   flashoflight: ['#fff0a0', '#333020'], divinestorm: ['#ffe080', '#332c19'], avengersshield: ['#ffd860', '#332b13'], exorcism: ['#fff0b0', '#333023'], crusaderstrike: ['#ffc850', '#332810'], divineshield: ['#fff4b0', '#333023'], avengingwrath: ['#ffd040', '#33290c'],
   mangle: ['#f08a40', '#301b0c'], rip: ['#e03028', '#2c0908'], frenziedregeneration: ['#70d050', '#162910'], thrash: ['#e85030', '#2e1009'], wildcharge: ['#e0c060', '#2c2613'], savageroar: ['#e0a040', '#2c200c'], berserk: ['#ff5028', '#331008'],
 };
-const ANY: readonly Weapon[] = ['sword', 'axe', 'mace', 'spear', 'dagger', 'fist'], ROGUES: readonly Weapon[] = ['dagger', 'sword', 'axe', 'mace', 'fist'], PALADINS: readonly Weapon[] = ['sword', 'axe', 'mace', 'spear'];
+const ANY: readonly Weapon[] = ['sword', 'axe', 'mace', 'spear', 'dagger', 'fist'], ROGUES: readonly Weapon[] = ['dagger', 'sword', 'axe', 'mace', 'fist'], KNIGHTS: readonly Weapon[] = ['sword', 'axe', 'mace', 'spear']; // (KNIGHTS: the Paladin and the Death Knight)
 /** The moves that show the weapon in hand, and the kinds each has a picture for (what its class fights with), the first
  *  shown for any other. The rest have one picture: those that are always a dagger (Ambush, Gouge, Fan of Knives) or a
  *  hammer of Light too. All painted by `scripts/icons/paint.py`. */
 export const WITH_WEAPON: Partial<Record<AbilityId, readonly Weapon[]>> = {
   charge: ANY, heroic: ANY, cleave: ANY, rend: ANY, thunderclap: ANY, overpower: ANY, execute: ANY, whirlwind: ANY, victoryrush: ANY, mortalstrike: ANY, concussionblow: ANY, bladestorm: ANY, pummel: ANY,
   cheapshot: ROGUES, sinister: ROGUES, bladeflurry: ROGUES, expose: ROGUES, riposte: ROGUES, eviscerate: ROGUES, rupture: ROGUES, envenom: ROGUES, sliceanddice: ROGUES, killingspree: ROGUES,
-  sealcommand: PALADINS, reckoning: PALADINS, divinestorm: PALADINS, crusaderstrike: PALADINS,
+  sealcommand: KNIGHTS, reckoning: KNIGHTS, divinestorm: KNIGHTS, crusaderstrike: KNIGHTS,
+  rimestrike: KNIGHTS, marrowcleave: KNIGHTS, blightstrike: KNIGHTS, grimanswer: KNIGHTS, gravehunger: KNIGHTS, runebreaker: KNIGHTS,
 };
 export const ABILITY_ICON = (id: AbilityId, weapon?: Weapon) => {
   const kinds = WITH_WEAPON[id];
