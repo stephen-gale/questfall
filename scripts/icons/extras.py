@@ -38,8 +38,10 @@ def fan(c, w, z=1.15):  # (one blade in three places at once)
     p, r, rim, halo = pic(c); p.add(swirl(r, arms=2, twist=1.6, R=1.4, k=.4, eye=.01))
     for a, k in ((78, .35), (45 + 16, .6), (42, 1)): l = model(w, z, (math.sin(math.radians(a)) * .22, -math.cos(math.radians(a)) * .22 - .02), a, rim=rim, shine=.7); (p.lay(l, halo=halo, halok=.7) if k == 1 else p.add(l.col * k * (rgb(halo) + .3)))
     return p
-def rage(c, m=SKIN, cuff=LEATHER):
-    p, r, rim, halo = pic(c); p.add(fire(r, h=2.1, w=1.1, seed=_n[0], k=.8)); p.lay(solid(fist(m, cuff), rim, zoom=.82, at=(.02, -.04), spin=10, tilt=(-12, -20)), halo=halo, halok=1.0); p.add(sparks(rim, 18, 4)); return p
+def aflame(c, w, z=1.4, at=(.12, -.16), ang=45, **k):  # (a weapon wreathed in fire)
+    p, r, rim, halo = pic(c); p.add(fire(r, h=2.1, w=1.2, seed=_n[0], k=.9)); p.lay(model(w, z, at, ang, rim=rim, shine=.8, **k), halo=halo, halok=1.0); p.add(fire(r, at=(.1, -1.05), h=1.25, w=.9, seed=_n[0] + 7, k=.75)); p.add(sparks(rim, 24, 4)); return p
+def storming(c, col):  # (a ball of power, lightning leaping off it)
+    p, r, rim, halo = pic(c); p.add(swirl(r, arms=3, twist=1.8, R=1.4, k=.6, eye=.01)); [p.add(bolt((0, 0), (math.cos(a) * 1.2, math.sin(a) * 1.2), col, .042, 40 + i, .5, 2)) for i, a in enumerate((.5, 1.5, 2.36, 3.5, 4.5, 5.6))]; p.add(flare(halo, (0, 0), .36, 1.5)); p.add(star('#ffffff', (0, 0), .6, 1.0)); p.add(sparks(rim, 20, 4)); return p
 def blaze(c, w=1.1): p, r, rim, halo = pic(c); p.add(fire(r, h=2.1, w=w, seed=_n[0], k=1.1, lick=1.2)); p.add(fire(r, at=(0, -1.0), h=1.2, w=w * .7, seed=_n[0] + 9, k=.7)); p.add(sparks(rim, 26, 4)); return p
 def deathshead(c, m=None, eyes='#ff5030', jaw=.12, z=.84):
     p, r, rim, halo = pic(c); p.add(fire(r, h=2.0, w=1.1, seed=_n[0], k=.7)); p.lay(solid(skull(stuff(m or '#c0b0a0', .4, 16, 'bone', dark='#20140c'), jaw, eyes), rim, zoom=z, at=(0, .06), tilt=(4, 18), spin=8), halo=halo, halok=.9); return p
