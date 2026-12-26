@@ -3,7 +3,7 @@
 // loot.ts) adds stats. Each run also has a quest (its items summon the Chieftain, whose death completes the run).
 // All numbers here; their effects are read through mods() below.
 import type { City } from './sides';
-import { MAX_LEVEL, pace, ARPG, ABILITIES, CHANNELS, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, LEVEL_GAP, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, LOW, PASSIVES, TRAINED, TWIN, ownMove, rankLevels, RANK, LEVELLING, QUEST, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
+import { SHOWN, between, MAX_LEVEL, pace, ARPG, ABILITIES, CHANNELS, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, LEVEL_GAP, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, LOW, PASSIVES, TRAINED, TWIN, ownMove, rankLevels, RANK, LEVELLING, QUEST, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
 import { mountPace } from './mounts';
 import { IDENTITY, skillOf, strikes } from './skills';
 import type { SetBonus } from './sets';
@@ -989,7 +989,7 @@ export const defence = (s: State, mobLevel: number) => {
 
 /** An ability rank's own figure, as WoW's tooltips give it (Steve 2026-12-18: "just show what WoW shows"): fixed by the
  *  rank alone, not your gear, talents or level ("Heroic Strike: +44 damage"), what the move itself adds before a mob
- *  of your level and crits (Heroic Strike's, Cleave's and Arcane Shot's: their bonus on top of the swing or shot).
+ *  of its level and crits, as shown (SHOWN) at the level it's learnt (Heroic Strike's, Cleave's and Arcane Shot's: their bonus on top of the swing or shot).
  *  `rank`: the one held if not given. `each`: every enemy it reaches takes this; `over`: a bleed or poison, this much
  *  in all over that many seconds. Null for what deals no damage (the traps). */
 export const abilityFigure = (s: State, id: AbilityId, rank?: number): { amount: number; each?: true; over?: number } | null => {
@@ -997,7 +997,8 @@ export const abilityFigure = (s: State, id: AbilityId, rank?: number): { amount:
   // As a level-1 character with nothing on: the rank's own share (mods().rank) is then all that's left.
   const bare: State = { ...s, level: 1, trained: undefined, talents: {}, fx: {}, kit: { cls: s.cls, armour: {}, styles: {} }, style: 'shield', ranks: { ...s.ranks, [own]: rank ?? rankHeld(s, base) } };
   const m = mods(bare), r = m.rank(base), A = ABILITIES;
-  const hit = (x: number) => Math.max(1, Math.round(x * m.out));
+  const k0 = between(SHOWN.mob, rankLevels(own)[(rank ?? rankHeld(s, base)) - 1] ?? ABILITIES[own].level);
+  const hit = (x: number) => Math.max(1, Math.round(x * m.out * k0));
   const dot = (per: number, d: { ticks: number; every: number }) => ({ amount: hit(per) * d.ticks, over: d.ticks * d.every });
   const c = CHANNELS[own]; // (channelled: all its ticks together)
   if (c) { const k = skillOf(base), n = c.ticks * c.each; return { amount: hit((k ? m.shotUnit * k.damage! : base === 'multishot' ? m.shotDamage * A.multishot.share : m.shotUnit * (base === 'rapidfire' ? m.rapidfire : A.killshot.damage)) * r * n), over: Math.round(c.ticks * c.every * 10) / 10 }; }

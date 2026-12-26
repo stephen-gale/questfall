@@ -1471,6 +1471,26 @@ export const between = (at: [number, number][], n: number) => {
   const [a, x] = at[k - 1], [b, y] = at[k];
   return x + (y - x) * (n - a) / (b - a);
 };
+/** The numbers as they're shown (Steve 2026-12-26: 33 damage at level 2 "should look a lot lower ... but still do the same relative
+ *  damage"): fights are worked out as ever, and only what's read is scaled to Classic WoW's at that level, [level, times], so
+ *  nothing about how long one lasts changes. `mob`: a mob's health and all that's dealt to it, by the mob's own level (WoW's have 42
+ *  health at level 1, 55 at 2, 102 at 5, about 200 at 10, 550 at 20 and 1,000 at 30: a wolf here has the same; past that fights
+ *  here take more blows, so the damage is WoW's and the health above it). `you`: your health and your pet's, and all that's dealt to
+ *  or heals you, by your level. `weapon`: [a weapon's rating, the damage on its card] (rises with it all the way, so a better one always reads better). */
+export const SHOWN: Record<'mob' | 'you' | 'weapon', [number, number][]> = {
+  mob: [[1, 0.137], [2, 0.153], [5, 0.19], [10, 0.28], [20, 0.4], [30, 0.45], [45, 0.5]],
+  you: [[1, 0.55], [10, 1.6], [20, 2.9], [30, 4.2], [40, 5.6], [50, 6.9], [60, 8]],
+  weapon: [[0, 0], [10, 3], [13, 8], [19, 17], [26, 27], [37, 40], [51, 54], [71, 74]],
+};
+/** Damage or healing as shown, on a mob of `level` or (`you`) on you at `level`: never nothing when it was something. */
+export const shownHit = (amount: number, level: number, whose: 'mob' | 'you' = 'mob') => amount <= 0 ? 0 : Math.max(1, Math.round(amount * between(SHOWN[whose], level)));
+/** Health as shown: what's left (never more than the whole, nor 0 while there's any), and the whole. */
+export const shownHealth = (hp: number, max: number, level: number, whose: 'mob' | 'you' = 'mob'): [number, number] => {
+  const k = between(SHOWN[whose], level), all = Math.max(1, Math.round(max * k));
+  return [Math.min(all, Math.ceil(Math.max(0, hp) * k)), all];
+};
+/** A weapon's damage as its card gives it. */
+export const shownWeapon = (rating: number) => { const [top, at] = SHOWN.weapon.at(-1)!; return Math.round(rating > top ? rating * at / top : between(SHOWN.weapon, rating)); };
 export const tough = (level: number, t: EnemyType) => between(TOUGH.at, level) * (TOUGH.like / ENEMIES[t].hp) ** (1 - TOUGH.close);
 /** The kinds that live alone out in the zones (Steve 2026-12-25: "hacking through wolves and bears just feels odd"): beasts,
  *  elementals, dragons, plants, machines. */

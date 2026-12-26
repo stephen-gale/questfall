@@ -262,7 +262,7 @@ export type GameEvent =
   | { type: 'petHurt'; damage: number; by: number }
   | { type: 'petDown' } | { type: 'petUp' } // fallen; up again once the fight's over
   | { type: 'tamed'; family: PetFamily }
-  | { type: 'hit'; id: number; damage: number; pos: Vec; heavy: boolean; hitstop: number; kind: HitKind; crit: boolean; fury?: true }
+  | { type: 'hit'; id: number; damage: number; /* the mob's, by which the damage is shown (SHOWN) */ level: number; pos: Vec; heavy: boolean; hitstop: number; kind: HitKind; crit: boolean; fury?: true }
   | { type: 'shot'; id: number; kind: Shot['kind']; mine: boolean; ability?: Shot['ability'] }
   | { type: 'shotHit'; kind: Shot['kind']; pos: Vec; ability?: Shot['ability'] }
   | { type: 'miss'; id: number; pos: Vec; how: 'miss' | 'resist' | 'dodge' | 'parry' } // your blow missed (a spell resisted), or dodged or parried by an enemy
