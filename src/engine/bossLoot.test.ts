@@ -7,7 +7,7 @@ import { mapOf } from './maps';
 import { ROAD, stepOf } from './rifts';
 import { idle, newGame, run } from './testkit';
 import { step, stoneAt } from './sim';
-import { RIFT, RIFT_LOOT } from './tuning';
+import { RIFT_LOOT } from './tuning';
 import { RACES_FOR } from '../ui/races';
 import type { WildKind } from './world';
 import { zoneSeed } from './world';
@@ -72,7 +72,7 @@ describe('bosses\' own weapons, shields and armour', () => {
     const fell = (id: string, n: number) => {
       let own = 0; const boss = guardianIn(stepOf(id)!.zone)!, mine = armsFrom(boss, 'knight').map(a => a.name); expect(mine.length).toBeGreaterThan(0);
       let s0 = newGame(5, zoneSeed(7, 'town'), { level: 60 }); s0.player.pos = { ...stoneAt(s0)! }; s0.recent.road = ROAD[ROAD.length - 1].id; s0 = step(s0, { ...idle, rift: { id } }).state;
-      s0.rift!.fill = RIFT.need; s0 = run(s0, 1).s;
+      s0 = run(s0, 1).s;
       for (let k = 0; k < n; k++) {
         let s = structuredClone(s0); s.seed = k * 7919 + 1; const g = s.enemies.find(e => e.id === s.boss)!;
         s.enemies = [g]; g.state = 'chase'; g.t = 0; g.hp = 1; s.player.hp = s.player.maxHp = 1e6; s.player.pos = { x: g.pos.x + 1.6, z: g.pos.z };
