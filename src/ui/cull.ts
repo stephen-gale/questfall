@@ -6,8 +6,8 @@
 // - figures (mobs, townsfolk) off the screen aren't drawn, posed or animated (`Eye.figure`);
 // - scenery is one instanced mesh per kind for the whole zone, holding only the pieces in view (`Pool`).
 import * as THREE from 'three';
-import { BEHIND, HOUSES, SEE, type Glass, type Seen } from './behind';
-import { between } from './sightline';
+import { BEHIND, type Glass, type Seen } from './behind';
+import { between, meets } from './sightline';
 import { heightAt } from './terrain';
 
 /** What the camera sees, with a little to spare (`pad` m: things may move a frame before they're looked at again; more
@@ -170,13 +170,10 @@ export class Pool {
     const box = this.geometry.boundingBox!, [high, wide] = BEHIND.small;
     for (const { chunk, n } of this.pick) {
       const c = this.chunks.get(chunk)!, g = c.glass?.[n]; if (!g || g.tall < BEHIND.head) continue;
-      const turns = SEE.glass && !(h.built && (HOUSES.whole || g.wide > BEHIND.most || (g.tall <= high && g.wide <= wide)));
-      for (const p of seen) {
-        const turn = turns && p.clear; if (!turn && (p.hidden || g.a < 1)) continue; // (seen through glass already)
-        if (!between(c.into!, n * 16, box, c.hill![n], h.slim, p, cam)) continue;
-        if (turn) g.to = Math.min(g.to, h.built ? BEHIND.house : BEHIND.glass); else p.hidden = true;
-      }
-      if (turns && !h.built) {
+      if (h.built && !this.kind.startsWith('dg_') && g.tall <= high && g.wide <= wide) continue; // (a dungeon's bookcase isn't a place to find: it turns)
+      const left = h.built ? BEHIND.house : BEHIND.glass;
+      if (g.to > left && seen.some(p => between(c.into!, n * 16, box, c.hill![n], h.slim, p, cam) && (!h.built || meets(c.into!, n * 16, this.geometry, c.hill![n], p, cam)))) g.to = left;
+      if (!h.built) {
         const up = Math.min(cam.y, c.ball[n * 4 + 1] + c.ball[n * 4 + 3] + c.hill![n]); // (the nearest it comes)
         if (up > cam.y - BEHIND.near && Math.hypot(c.ball[n * 4] - cam.x, up - cam.y, c.ball[n * 4 + 2] - cam.z) < BEHIND.near) g.to = Math.min(g.to, BEHIND.crown);
       }

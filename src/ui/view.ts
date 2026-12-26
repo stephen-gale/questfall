@@ -54,7 +54,7 @@ import { Chests } from './chests';
 import { GatherNodes } from './gatherNodes';
 import { tierHere } from '../engine/professions';
 import { Usable, type UsablePiece } from './usable';
-import { BEHIND, HOUSES, SEE, Shapes, type Seen, type Side } from './behind';
+import { BEHIND, type Seen } from './behind';
 import { Eye } from './cull';
 import { rest } from './bodies';
 import { SIGHT, WorldView, letGoProps, propGroup, readyProp } from './world';
@@ -963,7 +963,6 @@ export class View {
     this.warmer = new Warmer(this.renderer, this.scene, this.camera);
     this.cls = cls;
     this.player = makeFigure(figure);
-    this.shapes = new Shapes(this.scene);
     this.scene.add(this.player.root);
     this.standY = this.player.body.position.y;
     this.gryphon = makeFigure('gryphon', 3.3);
@@ -1720,29 +1719,19 @@ export class View {
     this.seek(dt);
   }
 
-  private shapes!: Shapes;
-  /** Nobody lost behind the scenery (behind.ts): what hides you, or whoever's fighting you, turns to glass, and anyone
-   *  still hidden shows as a shape. */
+  /** Nobody lost behind the scenery: what hides you, or a mob by you, turns to glass (behind.ts). */
   private seek(dt: number) {
-    const seen: Seen[] = [], who: [Seen[], THREE.Object3D, Side][] = [], me = this.form?.fig ?? this.player, at = me.root.position;
-    const look = (body: THREE.Object3D, p: THREE.Vector3, tall: number, clear: boolean, side: Side) => {
-      const y = p.y + heightAt(p.x, p.z), of = [0.25, 0.85].map(k => ({ x: p.x, y: y + tall * k, z: p.z, clear, hidden: false })); // (his shins and his head)
-      seen.push(...of); who.push([of, body, side]);
-    };
+    const seen: Seen[] = [], at = (this.form?.fig ?? this.player).root.position;
+    const look = (p: THREE.Vector3, tall: number) => { const y = p.y + heightAt(p.x, p.z); for (const k of [0.15, 0.5, 0.9]) seen.push({ x: p.x, y: y + tall * k, z: p.z }); }; // (his shins, chest and head)
     if (this.alt < 1) { // (not up on the gryphon)
-      look(me.body, at, 1.8, true, 'him');
-      if (this.steed?.fig.root.visible) who.push([seen.slice(0, 2), this.steed.fig.body, 'him']);
-      if (this.pet?.fig.root.visible) look(this.pet.fig.body, this.pet.fig.root.position, 1.2, false, 'friend');
+      look(at, 1.8);
       for (const v of this.enemies.values()) {
-        if (!v.fig.root.visible || v.dead || v.seen !== undefined && v.seen < 1) continue;
-        const p = v.fig.root.position, near = Math.hypot(p.x - at.x, p.z - at.z) < BEHIND.reach;
-        look(v.fig.body, p, Math.min(4, v.fig.tall * (v.fig.body.userData.grown as number)), near && (v.fights || v === this.aimed), 'foe');
+        if (!v.fig.root.visible || v.dead || v.seen !== undefined && v.seen < 1) continue; // (nor a Rogue who's all but unseen)
+        const p = v.fig.root.position;
+        if (Math.hypot(p.x - at.x, p.z - at.z) < (v.fights || v === this.aimed ? BEHIND.fight : BEHIND.reach)) look(p, Math.min(4, v.fig.tall * (v.fig.body.userData.grown as number)));
       }
     }
-    HOUSES.whole = zoneKind(this.worldSeed) === 'town';
     this.world.cull(this.eye, seen, this.camera.position, dt);
-    this.shapes.show(SEE.shapes ? who.filter(([s]) => s.some(p => p.hidden)).map(([, b, side]) => [b, side]) : []);
-    this.shapes.size(this.camera, this.box.clientHeight);
   }
 
   /** Fallen and released, as WoW: your body lies where it fell (its death's last frame) and you're a pale see-through

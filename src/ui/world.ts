@@ -359,7 +359,7 @@ function parts(kind: string, g: GLTF) {
   });
   if (!isGear(kind)) paintHeights(list);
   const role = paintRole(bare(kind), aliasOf(kind)?.file ?? kind), k = aliasOf(kind)?.lift ? 1 + LIFT_AT * (LIFT_BY - 1) : 1;
-  for (const p of list) if (p.material.name !== 'flames') Object.assign(p, { hides: { built: role === 'built', slim: leafy(p.material) || role === 'built' ? 0.8 : 1 }, tall: size[0] * k, wide: size[1] });
+  for (const p of list) if (p.material.name !== 'flames') Object.assign(p, { hides: { built: role === 'built', slim: leafy(p.material) ? 0.8 : 1 }, tall: size[0] * k, wide: size[1] });
   partsCache.set(kind, list);
   return list;
 }
@@ -775,7 +775,6 @@ export class WorldView {
           const most = (part.tall ?? 0) * Math.max(...mine.map(p => p.scale * (p.sy ?? 1))), hides = part.hides && most > BEHIND.head * 0.5 && !/floor|_inlay|^gn_/.test(kind) ? part.hides : null;
           if (!pool) this.pools.set(name, pool = new Pool(part.geometry, part.material, kind, this.group, { cast: false, receive: kind.endsWith('floor_tile') || /^dg_.*_floor/.test(kind) || kind.startsWith('rubble') || kind === 't_meeting_ring' }, hides));
           if (/^dg_.*_floor/.test(kind)) pool.order = -3.2; // (before the ground at -3, which is then never worked out under it)
-          else if (!part.material.transparent) pool.order = -1; // (before the shapes of whoever's behind it, and they before the figures: behind.ts)
           if (part.material.name === 'flames') pool.order = 4;
           pool.add(key, at, tall > SHADOW_HEIGHT && !kind.startsWith('f_grass') && !kind.endsWith('floor_tile'), mine.map(p => glassOf(p, part)));
         });

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { expect, test } from 'vitest';
-import { between } from './sightline';
+import { between, meets } from './sightline';
 
 const box = new THREE.Box3(new THREE.Vector3(-1, 0, -1), new THREE.Vector3(1, 8, 1)), cam = { x: 0, y: 27, z: 27 };
 const hides = (tree: [number, number], him: [number, number], turn = 0, scale = 1, lift = 0) =>
@@ -15,3 +15,7 @@ test('a tree hides whoever stands behind it from the camera, and nobody else', (
   expect(hides([0, 4], [0, 0], 0.7)).toBe(true);
 });
 test('and as much so on a hill', () => { expect(hides([0, 4], [0, 0], 0, 1, 6)).toBe(true); expect(hides([4, 4], [0, 0], 0, 1, 6)).toBe(false); });
+test('a ruin turns only when it is really in the way, not when he stands in the middle of it', () => {
+  const wall = new THREE.BoxGeometry(12, 5, 0.6).translate(0, 2.5, 6), inv = new Float32Array(new THREE.Matrix4().elements), him = (z: number) => ({ x: 0, y: 1, z });
+  expect(meets(inv, 0, wall, 0, him(3), cam)).toBe(true); expect(meets(inv, 0, wall, 0, him(-3), cam)).toBe(false); expect(meets(inv, 0, wall, 0, him(9), cam)).toBe(false);
+});
