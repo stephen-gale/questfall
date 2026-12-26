@@ -1,6 +1,6 @@
 // Every ability, talent, pet and piece of grey loot has its painted picture (scripts/icons/).
 // @ts-expect-error (the game has no Node types; only this test reads files)
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CLASS_TALENTS } from '../engine/talents';
 import type { ClassId } from '../engine/loot';
@@ -23,5 +23,11 @@ describe('painted icons', () => {
   it('pets and grey loot', () => {
     for (const f of Object.keys(PET_FAMILIES) as PetFamily[]) expect(files('pets')).toContain(shown(petIcon(f)));
     for (const [, icon] of JUNK.flatMap(j => j.items)) expect(files('junk')).toContain(`${icon.slice(2)}.webp`);
+  });
+  // (Steve 2026-12-26, "Debuff pictures are too large": a rule cut off after its comma took the next rule's place, and the pictures' size with it)
+  it('no style rule cut short, and a size for a debuff under a frame', () => {
+    const css = (readFileSync('src/ui/style.css', 'utf8') as string).replace(/\/\*[^]*?\*\//g, '~');
+    expect(css.match(/,\s*(~|\n\s*\n|\})[^]{0,60}/g)).toBeNull();
+    expect(css).toMatch(/\.debuffs img \{ width: 20px; height: 20px;/);
   });
 });
