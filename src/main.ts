@@ -69,7 +69,7 @@ import { fetchWorn } from './ui/tierSets';
 import { heroOf } from './ui/physique';
 import { figureFor, loadModels, request, requestAhead, type ModelKey } from './ui/models';
 import { randomName } from './ui/famousNames';
-import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_HOME, RACE_NAMES, SEX_NAMES, bornAs, factionOf, raceOf, racesFor, sexOf, shotOf, type Faction, type RaceId, type Sex } from './ui/races';
+import { FACTIONS, homeSeed, HORDE_OPEN, RACE_BLURB, RACE_HOME, RACE_NAMES, SEX_NAMES, bornAs, factionOf, raceOf, racesFor, sexOf, shotOf, type Faction, type RaceId, type Sex } from './ui/races';
 import { guardName, isGarrison } from './engine/garrison';
 import { rankName, rivalName, RIVALS, typeOfRival, type Rival } from './engine/rivals';
 import { View, shapeOf, LOOT_COLOURS, coatOf, enemyFigure, enemyModel, enemyReady, idleClip, mobModels, questMob, setFlight } from './ui/view';
@@ -557,7 +557,7 @@ async function start() {
     const where = homeTown(state).name;
     return `<div class="head"><div class="ic hs">${HEARTH_ICON}</div><div><h3>Hearthstone</h3><small>Item</small></div></div>`
       + `<div class="row"><span>${HEARTH.cast} sec cast</span><span>No cooldown</span></div>`
-      + (state.bounty ? `<p class="what">Returns you to ${esc(cityName(state.townSeed))}.</p>` : `<p class="what">Returns you to the inn at ${esc(where)}. Speak to the innkeeper at any tavern to change it.</p>`) + `<p class="num">Being hit sets the cast back ${HEARTH.pushback} sec.</p>`;
+      + (state.bounty ? `<p class="what">Returns you to ${homeOf(state) === 'town' ? esc(cityName(state.townSeed)) : `the quest board in ${esc(where)}, to hand in your quests`}.</p>` : `<p class="what">Returns you to the inn at ${esc(where)}. Speak to the innkeeper at any tavern to change it.</p>`) + `<p class="num">Being hit sets the cast back ${HEARTH.pushback} sec.</p>`;
   };
   const tipEl = $('tip');
   /** Show a tooltip above the button held (clear of the thumb), kept on screen. */
@@ -932,7 +932,7 @@ async function start() {
     const quiet = !tipsOn() || paused || learnOpen || !!p.flight || state.phase === 'dead' || (state.phase === 'ghost' && canRevive(state));
     const was = due;
     due = quiet ? null : hintDue({ town, ghost: state.phase === 'ghost', stick: moveMode() === 'drag', fighting: fighting(), bigReady: !whyNot(BIG),
-      offers: boardCalls(state), handIn: bountiesReady(state), arrow: qArrowOn() && !state.rift?.on && !!trackWay && taken.some(g => g.where === here), skill: firstSkill(), gear: !!profile.upgrade }, done);
+      offers: boardCalls(state), handIn: bountiesReady(state), arrow: qArrowOn() && !state.rift?.on && !!trackWay && taken.some(g => g.where === here), skill: firstSkill() && (town || homeOf(state) === 'town'), gear: !!profile.upgrade }, done);
     dueFor = due === was ? dueFor + dt : 0;
     const say = due && dueFor >= (due === 'big' ? HINT.fight : HINT.wait) && !hintEl.classList.contains('show') ? due : null;
     const words = say ? HINT_SAYS[say]!() : '';
@@ -1318,7 +1318,7 @@ async function start() {
     if (!r || (!staleRun(r) && cityless(r.state.townSeed) === cityless(townSeedOf()))) return r; // (a race of the other side now: that side's world)
     try {
       const k = zoneKind(r.state.worldSeed), sd = typeof r.state.seed === 'number' ? r.state.seed : (Math.floor(Math.random() * 1e9) % 1000000) + 1;
-      const laid = (k: ZoneKind, old: Partial<State>) => carryOver(newGame(sd, zoneSeed(townSeedOf(), k), buildOf(profile)), old);
+      const laid = (k: ZoneKind, old: Partial<State>) => carryOver(newGame(sd, zoneSeed(townSeedOf(), k), { ...buildOf(profile), city: cityOf(townSeedOf()) }), old);
       let st = laid(k, r.state);
       if (isRift(k) && !st.rift?.on) st = laid('town', { ...r.state, phase: 'fight', player: { ...r.state.player, pos: { x: NaN, z: NaN } } }); // (in a dungeon with no rift to it any more: the city)
       return { ...r, v: RUN_VERSION, state: st, runTime: r.runTime || 0, runLost: r.runLost || 0 };
@@ -1386,9 +1386,9 @@ async function start() {
   let updateReady = false;
   /** The character's town: its seed, made the first time, on their own side (sides.ts). */
   const newTownSeed = () => (Math.floor(Math.random() * 1e9) % 1000000) + 1;
-  const townSeedOf = () => { if (!profile.townSeed) { profile.townSeed = newTownSeed(); saveProfile(profile); } return seedFor(profile.townSeed, homeSide(profile.race)); };
+  const townSeedOf = () => { if (!profile.townSeed) { profile.townSeed = homeSeed(newTownSeed(), raceOf(profile)); saveProfile(profile); } return seedFor(profile.townSeed, homeSide(profile.race)); };
   /** A character with no world yet, where they set out from. */
-  const setOut = () => { const k = startsIn(profile); return newGame(seed, zoneSeed(townSeedOf(), k), { ...buildOf(profile), ...(k === 'town' ? {} : { lands: true }) }); };
+  const setOut = () => { const k = startsIn(profile); return newGame(seed, zoneSeed(townSeedOf(), k), { ...buildOf(profile), city: cityOf(townSeedOf()), ...(k === 'town' ? {} : { lands: true }) }); };
   /** Start Run: a loading card first (the place takes a moment to lay out), painted before the work begins. */
   let starting = false;
   const startRun = () => {
@@ -3115,7 +3115,7 @@ async function start() {
     { const n = nodeNear(state), use = !!n && questDef(state, n.quest).kind === 'use' && !state.enemies.some(e => e.state === 'dead' && (e.loot?.length || e.items?.length) && Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) <= CORPSE.reach);
       if (lootBtn.dataset.use !== String(use)) { lootBtn.dataset.use = String(use); if (use) lootBtn.replaceChildren(useCv); else lootBtn.innerHTML = bagImg(profile.bags ?? 0); lootBtn.classList.toggle('use', use); lootBtn.setAttribute('aria-label', use ? 'Use' : 'Loot'); } }
     hearthBtn.classList.toggle('casting', p.hearthT > 0);
-    hearthBtn.classList.toggle('call', p.hearthT <= 0 && hereKind(state) !== 'town' && firstSkill() && !state.enemies.some(e => e.state === 'chase' || e.state === 'windup'));
+    hearthBtn.classList.toggle('call', p.hearthT <= 0 && hereKind(state) !== 'town' && firstSkill() && homeOf(state) === 'town' && !state.enemies.some(e => e.state === 'chase' || e.state === 'windup'));
     // Auto-run stops on falling, and on landing somewhere new (a flight, the Hearthstone).
     if (controls.autoRun && (state.phase === 'dead' || state.worldSeed !== autoRunSeed)) controls.setAutoRun(false);
     autoRunSeed = state.worldSeed;
