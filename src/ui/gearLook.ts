@@ -153,8 +153,10 @@ const RUNEBLADES = { set: ['ramskull_runeblade', 'ebon_greatsword'], plain: ['ru
 const RARE_SIZE = 1.12;
 /** Shields beside his own round shield's size (a buckler): drawn bigger, as WoW's: a heater from his shoulder to his knee. */
 const SHIELD_SIZE = 1.85;
+/** Where a fist weapon sits from the place a sword is gripped: back along the arm and up into the palm (metres of KayKit's rig). */
+const FIST = { along: 0.02, up: 0.056, size: 0.88, turn: new THREE.Vector3(0, 0, 1) };
 /** What a race holds is as big as its hands, partly, as WoW's; and a shield stands off a thick forearm (metres). */
-const heldBy = (race: string | undefined) => { const b = buildOf(race, false); return { size: 1 + (b.hand / 1.15 - 1) * 0.7, off: Math.max(0, b.fore - 1.2) * 0.55 }; };
+const heldBy = (race: string | undefined) => { const b = buildOf(race, false); return { size: 1 + (b.hand / 1.15 - 1) * 0.7, fist: FIST.size * Math.max(1, b.hand / 1.15), off: Math.max(0, b.fore - 1.2) * 0.55 }; };
 /** Whether it's one of the famous ones (a blue, an epic) or a plain green. */
 export const fineOf = (it: Item) => it.rarity === 'blue' || it.rarity === 'epic';
 /** The suit an armour piece belongs to (gearNames.ts), if it's no class's set nor a boss's own. */
@@ -224,7 +226,11 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
     if (ref) { if (!placed) holder.position.copy(ref.position); holder.quaternion.copy(ref.quaternion); holder.scale.copy(ref.scale); }
     // (A shield sits where his round shield does, as KayKit's do: the sword's place isn't for it. Our own
     // axes and halberds have the blade out along +X, his along -X: turned half round so the edge faces down as his.)
-    if (slotName === 'shield') { g.applyMatrix4(new THREE.Matrix4().makeRotationZ(-Math.PI / 2)); g.scale.multiplyScalar(SHIELD_SIZE); g.position.z += by.off; } // (a heater's point down, not along his fist)
+    // (A fist weapon is worn, not gripped: the middle of the fist at its origin, its blades along the forearm's line, its back to the
+    // back of the hand. The hand's own frame, so it goes on without his sword's place.)
+    const worn = it.weapon === 'fist';
+    if (worn) { holder.position.set(slotName === 'off' ? FIST.along : -FIST.along, 0, FIST.up); holder.quaternion.setFromAxisAngle(FIST.turn, slotName === 'off' ? Math.PI / 2 : -Math.PI / 2); holder.scale.setScalar(by.fist / by.size); }
+    else if (slotName === 'shield') { g.applyMatrix4(new THREE.Matrix4().makeRotationZ(-Math.PI / 2)); g.scale.multiplyScalar(SHIELD_SIZE); g.position.z += by.off; } // (a heater's point down, not along his fist)
     else if (!placed) {
       if (it.weapon === 'axe' || it.weapon === 'spear') g.applyMatrix4(new THREE.Matrix4().makeRotationY(Math.PI));
       g.applyMatrix4(fw);

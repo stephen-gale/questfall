@@ -1789,15 +1789,15 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   // (Through a move of yours too, once it has landed: the swing's blow comes with it, so using your skills never costs you one.)
   const through = isMove(p.action) && p.action.hit;
   if (!archer && p.auto && tgt && (p.action.kind === 'none' || through) && inReach(tgt) && !fleeing(s, tgt)) {
-    const off = mm.offTime > 0 && p.offT <= 0 && p.swingT > TICK * 4;
+    const off = mm.offTime > 0 && p.offT <= 0 && p.swingT > TICK * 4, again = (h: 'main' | 'off') => mm.again[h] > 0 && rnd(s) < mm.again[h]; // (a fist weapon's: that hand's next blow comes straight after)
     if (through) {
-      if (p.swingT <= 0) { p.swingT = mm.swingTime; autoHit(s, p, tgt, 'main', 'auto', ev); }
-      else if (off) { p.offT = mm.offTime; autoHit(s, p, tgt, 'off', 'auto', ev); }
+      if (p.swingT <= 0) { p.swingT = again('main') ? 0 : mm.swingTime; autoHit(s, p, tgt, 'main', 'auto', ev); }
+      else if (off) { p.offT = again('off') ? 0 : mm.offTime; autoHit(s, p, tgt, 'off', 'auto', ev); }
     } else if (p.swingT <= 0 || off) {
       const hand = off ? 'off' : 'main', w = 'auto' as const;
       if (!moving) p.facing = angleOf(sub(tgt.pos, p.pos));
       p.action = { kind: 'swing', hand, t: 0, target: tgt.id, hit: false, with: w, n: p.swings++ };
-      if (hand === 'main') p.swingT = mm.swingTime; else p.offT = mm.offTime;
+      if (hand === 'main') p.swingT = again('main') ? 0 : mm.swingTime; else p.offT = again('off') ? 0 : mm.offTime;
       ev.push({ type: 'swing', step: p.swings, hand, with: w });
     }
   }

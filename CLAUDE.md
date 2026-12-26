@@ -88,6 +88,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   (`public/item-icons/`): after changing a weapon or a set, run `node scripts/item-icons.mjs <name>` (`src/gearShots.ts`, which also draws a hero in anything, to check by eye).
   Greens are WoW's plain items and blues its famous ones, by their exact names (Steve 2026-12-25): which is which, its name and its model, `src/engine/gearNames.ts` (weapons `weapons_green.py`, `weapons_blue.py`).
   A chest that fits close is `vest` on `chest_form`, a shoulder plate `crest_pad` with its own outline (`platekit.py`): never a smooth barrel or a stack of domes where WoW's differ (Steve 2026-12-25).
+  Fist weapons (Steve 2026-12-25) are `weapons_fists.py`: worn over the closed hand (`FIST`, `gearLook.ts`), punched with (`PUNCHES`, `tuning.ts`). Which class fights with what is WoW's (`CLASS_GEAR`, `loot.ts`).
   Armour has WoW's eight slots, bracers and belt too: every set on every race is made again on the players' bodies by `scripts/armour.sh` (after a change to a body or a set).
 - **The Death Knight's gear** (2026-12-24): he has only WoW's own tiers, 7 to 10 (Steve: "don't invent tiers"), so never take it that a class has a set of every tier: ask `hasSet` / `tiersOf` (`loot.ts`), `achievementsOf(cls)` for achievements, `stepTier` (`rifts.ts`) for a dungeon's tier.
   Armour `scripts/blender/dread.py` (`dreadknight0` is his ordinary armour of levels 51 to 60), runeblades `weapons_dread.py` (`RUNEBLADES`, `gearLook.ts`).

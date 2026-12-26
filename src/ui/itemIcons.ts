@@ -15,7 +15,7 @@ export const TINT: [string, string][] = [
 /** Grey junk's tint: dull, whatever its level. */
 const JUNK_TINT: [string, string] = ['#b4aca0', '#4a4440'];
 /** The icon for an item: its slot's shape, a weapon's by its type. */
-const iconKey = (it: Item) => (it.kind === 'junk' ? 'bag' : it.kind === 'wrists' || it.kind === 'waist' ? it.kind : it.kind === 'one' ? (it.weapon === 'sword' ? 'weapon' : `one_${it.weapon}`) : it.kind === 'two' ? `two_${it.weapon}` : it.kind === 'ranged' ? `ranged_${it.weapon}` : it.material === 'leather' ? `l_${it.kind}` : it.material === 'cloth' ? `c_${it.kind}` : it.material === 'mail' ? `m_${it.kind}` : it.kind);
+const iconKey = (it: Item) => (it.kind === 'junk' ? 'bag' : it.kind === 'wrists' || it.kind === 'waist' ? it.kind : it.kind === 'one' ? (it.weapon === 'sword' ? 'weapon' : it.weapon === 'fist' ? 'hands' : `one_${it.weapon}`) : it.kind === 'two' ? (it.weapon === 'staff' ? 'ranged_staff' : `two_${it.weapon}`) : it.kind === 'ranged' ? `ranged_${it.weapon}` : it.material === 'leather' ? `l_${it.kind}` : it.material === 'cloth' ? `c_${it.kind}` : it.material === 'mail' ? `m_${it.kind}` : it.kind);
 const SLOT_ICON: Record<GearSlot, string> = { head: 'head', shoulders: 'shoulders', chest: 'chest', wrists: 'wrists', hands: 'hands', waist: 'waist', legs: 'legs', feet: 'feet', main: 'weapon', off: 'weapon', shield: 'shield', two: 'two_sword', ranged: 'ranged_bow', quiver: 'quiver' };
 
 /** Each icon's tint gets an id of its own: shared ids pointed every icon at the first one in the page, and when that

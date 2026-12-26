@@ -36,11 +36,12 @@ export const slotsFor = (k: ItemKind): GearSlot[] => (k === 'one' ? ['main', 'of
 export type Style = 'shield' | 'two' | 'dual';
 export const STYLES: Style[] = ['shield', 'two', 'dual'];
 export const STYLE_NAMES: Record<Style, string> = { shield: 'Weapon and shield', two: 'Two-handed', dual: 'Dual wield' };
-/** Weapon types: swords, axes and maces come one- or two-handed; spears (polearms) only two-handed (all the Knight's);
- *  bows and crossbows are ranged (the Archer's), and so are staves and wands (the Mage's). */
-export type WeaponType = 'sword' | 'axe' | 'mace' | 'spear' | 'dagger' | 'bow' | 'crossbow' | 'staff' | 'wand';
-export const ONE_TYPES: WeaponType[] = ['sword', 'axe', 'mace', 'dagger']; // (daggers: the Rogue's only)
-export const TWO_TYPES: WeaponType[] = ['sword', 'axe', 'mace', 'spear'];
+/** Weapon types (WoW's): swords, axes and maces come one- or two-handed; daggers and fist weapons only one-handed, spears
+ *  (polearms) only two-handed; bows and crossbows are ranged (the Archer's), and so are wands and the casters' staves; the
+ *  Druid fights with a staff in both hands. */
+export type WeaponType = 'sword' | 'axe' | 'mace' | 'spear' | 'dagger' | 'fist' | 'bow' | 'crossbow' | 'staff' | 'wand';
+export const ONE_TYPES: WeaponType[] = ['sword', 'axe', 'mace', 'dagger', 'fist'];
+export const TWO_TYPES: WeaponType[] = ['sword', 'axe', 'mace', 'spear', 'staff'];
 export const RANGED_TYPES: WeaponType[] = ['bow', 'crossbow', 'staff', 'wand'];
 
 // ── Classes ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -67,11 +68,11 @@ export const NO_BLOCK: ClassId[] = ['rogue', 'druid', 'dreadknight'];
 /** What each class can use: its armour, its weapon types, shields and two-handers (the Knight), the ranged slot and a
  *  quiver (the Archer: no melee weapons at all). */
 export const CLASS_GEAR: Record<ClassId, { kinds: ItemKind[]; weapons: WeaponType[] }> = {
-  knight: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'one', 'shield', 'two'], weapons: ['sword', 'axe', 'mace', 'spear'] },
+  knight: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'one', 'shield', 'two'], weapons: ['sword', 'axe', 'mace', 'spear', 'dagger', 'fist'] },
   archer: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'ranged', 'quiver'], weapons: ['bow', 'crossbow'] },
   mage: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'ranged', 'orb'], weapons: ['staff', 'wand'] },
-  // The Rogue: leather, and daggers and one-handed swords and maces (one in each hand from level 10); no shields, no two-handers.
-  rogue: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'one'], weapons: ['dagger', 'sword', 'mace'] },
+  // The Rogue: leather, and daggers, fist weapons and one-handed swords, axes and maces (one in each hand from level 10); no shields, no two-handers.
+  rogue: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'one'], weapons: ['dagger', 'sword', 'mace', 'axe', 'fist'] },
   // The Priest and Warlock: cloth, a wand or staff and an off-hand orb, as the Mage.
   priest: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'ranged', 'orb'], weapons: ['staff', 'wand'] },
   warlock: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'ranged', 'orb'], weapons: ['staff', 'wand'] },
@@ -79,8 +80,8 @@ export const CLASS_GEAR: Record<ClassId, { kinds: ItemKind[]; weapons: WeaponTyp
   paladin: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'one', 'shield', 'two'], weapons: ['sword', 'axe', 'mace', 'spear'] },
   // The Shaman: mail, a staff (no wands, as WoW's) and an off-hand orb.
   shaman: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'ranged', 'orb'], weapons: ['staff'] },
-  // The Druid: leather, one-handed maces and daggers (Bear Form) and two-handed maces and polearms (Cat Form).
-  druid: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'one', 'two'], weapons: ['mace', 'dagger', 'spear'] },
+  // The Druid: leather, one-handed maces, daggers and fist weapons (Bear Form) and two-handed maces, polearms and staves (Cat Form).
+  druid: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'one', 'two'], weapons: ['mace', 'dagger', 'fist', 'spear', 'staff'] },
   // The Death Knight: plate, a great blade or one in each hand, never a shield.
   dreadknight: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'one', 'two'], weapons: ['sword', 'axe', 'mace', 'spear'] },
 };
@@ -203,7 +204,7 @@ export const bracketOf = (level: number) => Math.max(0, Math.min(BRACKETS.length
  *  staves, wands, orbs), or the Knight's (named by plate's classes). */
 export const ownerOf = (kind: ItemKind, weapon?: WeaponType, material?: ArmourType): ClassId =>
   material === 'mail' ? 'shaman' : material === 'leather' || weapon === 'bow' || weapon === 'crossbow' || kind === 'quiver' ? 'archer'
-    : material === 'cloth' || weapon === 'staff' || weapon === 'wand' || kind === 'orb' ? 'mage' : 'knight';
+    : material === 'cloth' || (weapon === 'staff' && kind === 'ranged') || weapon === 'wand' || kind === 'orb' ? 'mage' : 'knight';
 /** Each class's armour, by class of level: the greens' suits (gearNames.ts), the Dread Knight's last his own. */
 export const BRACKETS_OF: Record<ClassId, string[]> = {
   knight: BRACKETS, paladin: BRACKETS, dreadknight: [...BRACKETS.slice(0, 5), ACHERUS.name], archer: LEATHER_BRACKETS, rogue: LEATHER_BRACKETS, druid: LEATHER_BRACKETS,
