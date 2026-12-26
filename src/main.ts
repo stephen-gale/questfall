@@ -76,7 +76,8 @@ import { View, shapeOf, LOOT_COLOURS, coatOf, enemyFigure, enemyModel, enemyRead
 import { LIGHT, setNight } from './ui/light';
 import { loadGround } from './ui/tiles';
 import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, STANDOUT, U, applyLook, applyStandout, saveGfx, type Gfx } from './ui/gfx';
-import { fetchRound, SEE } from './ui/world';
+import { SEE } from './ui/behind';
+import { fetchRound } from './ui/world';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
 import { FLIGHT_NEW, MARK, markScale, markTexture, type GiverMark } from './ui/folk';
 import { GIVER_SPOTS, inTown } from './engine/town';

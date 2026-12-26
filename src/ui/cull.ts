@@ -6,6 +6,8 @@
 // - figures (mobs, townsfolk) off the screen aren't drawn, posed or animated (`Eye.figure`);
 // - scenery is one instanced mesh per kind for the whole zone, holding only the pieces in view (`Pool`).
 import * as THREE from 'three';
+import { BEHIND, HOUSES, SEE, type Glass, type Seen } from './behind';
+import { between } from './sightline';
 import { heightAt } from './terrain';
 
 /** What the camera sees, with a little to spare (`pad` m: things may move a frame before they're looked at again; more
@@ -16,10 +18,12 @@ export class Eye {
   private ball = new THREE.Sphere();
   private pad = 1;
   private seen = new THREE.Matrix4();
+  /** Where the camera is. */
+  readonly at = new THREE.Vector3();
   /** Changes whenever the view has moved enough for the scenery to be looked at again. */
   stamp = 0;
   look(camera: THREE.Camera, shadows: boolean) {
-    camera.updateMatrixWorld();
+    camera.updateMatrixWorld(); this.at.setFromMatrixPosition(camera.matrixWorld);
     this.m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     this.frustum.setFromProjectionMatrix(this.m);
     this.pad = shadows ? 9 : 1;
@@ -39,8 +43,6 @@ export class Eye {
    *  once it's so far off it's a few pixels in the haze. */
   small = false;
   tiny(x: number, y: number, z: number, r: number) { const e = this.seen.elements; return this.small && Math.hypot(x - e[12], y - e[13], z - e[14]) > 25 + r * 45; }
-  /** Whether a point is within `r` m of the camera. */
-  within(x: number, y: number, z: number, r: number) { const e = this.seen.elements; return r > 0 && Math.hypot(x - e[12], y - e[13], z - e[14]) < r - Eye.STEP; }
   /** Show or hide a figure by whether it's in view. Hidden, its bones aren't worked out either. Returns whether it shows. */
   figure(root: THREE.Object3D, reach: number) {
     const p = root.position, on = this.sees(p.x, p.y + heightAt(p.x, p.z) + reach * 0.4, p.z, reach);
@@ -81,28 +83,29 @@ export function tiles(geo: THREE.BufferGeometry, nx: number, nz: number, n = 16,
 
 /** The kinds of scenery laid since last asked, their shaders still to be built (warm.ts). */
 export const newPools: THREE.InstancedMesh[] = [];
-/** At most how many of a kind have their lids drawn at once. */
-const LIDS = 32;
+/** At most how many of a kind are glass at once (any more stay whole). */
+const PANES = 48;
+/** What a kind that can hide someone (behind.ts) is like: whether it's built, and how much of its box across is really filled. */
+export interface Hides { built: boolean; slim: number }
 /** One part of one kind of scenery, over the whole zone: every piece's place, by the chunk that brought it, and an
  *  instanced mesh holding only those in view. One draw for the kind, however many chunks it's spread over. */
 export class Pool {
   mesh: THREE.InstancedMesh;
-  private chunks = new Map<string, { at: Float32Array; ball: Float32Array }>();
+  private chunks = new Map<string, { at: Float32Array; ball: Float32Array; into?: Float32Array; hill?: Float32Array; glass?: Glass[] }>();
   private total = 0;
-  /** When it's drawn among the see-through things (three.js's renderOrder). */
+  /** When it's drawn (three.js's renderOrder). */
   order = 0;
-  /** Whether it fades away close to the camera (world.ts SEE_RING): then what's wholly within that isn't drawn at all. */
-  fades = false;
   private stamp = -1;
-  private shown = '';
-  /** The lids on the pieces he's fighting among, where they're cut away (world.ts `seeThrough`), drawn after everything
-   *  that stands in front of them, so only the pixels that show are worked out. */
-  private lid: THREE.InstancedMesh | null = null;
-  private lidShown = '';
-  private reach = 0;
-  constructor(private geometry: THREE.BufferGeometry, private material: THREE.Material, private kind: string, private group: THREE.Group, private shadows: { cast: boolean; receive: boolean }) {
+  private shown = '?'; // ('?': to be filled again, whatever's in view)
+  private pick: { chunk: string; n: number }[] = [];
+  /** What's turned to glass (behind.ts): first its depth alone, then its colour over it, so only its nearest face shows. */
+  private panes: THREE.InstancedMesh[] = [];
+  private left: THREE.InstancedBufferAttribute | null = null;
+  constructor(private geometry: THREE.BufferGeometry, private material: THREE.Material, private kind: string, private group: THREE.Group, private shadows: { cast: boolean; receive: boolean }, private hides: Hides | null = null) {
     if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+    if (!geometry.boundingBox) geometry.computeBoundingBox();
     this.mesh = this.make(16); newPools.push(this.mesh);
+    if (hides) this.glaze();
   }
   private make(room: number) {
     const m = new THREE.InstancedMesh(this.geometry, this.material, room);
@@ -112,66 +115,102 @@ export class Pool {
     this.group.add(m);
     return m;
   }
-  /** Lay lids of this shape on the pieces that a cut `ring` m round him can reach. */
-  lids(geometry: THREE.BufferGeometry, ring: number) {
-    if (this.lid) return;
-    const front = this.material, mat = front.clone(); mat.side = THREE.FrontSide;
-    mat.onBeforeCompile = front.onBeforeCompile; mat.customProgramCacheKey = front.customProgramCacheKey;
-    mat.defines = { ...front.defines, CUT_LID: '' };
-    mat.polygonOffset = true; mat.polygonOffsetFactor = 1; mat.polygonOffsetUnits = 1; // (its sides lie behind the piece's own)
-    const m = this.lid = new THREE.InstancedMesh(geometry, mat, LIDS);
-    m.name = `${this.kind} (lid)`; m.count = 0; m.visible = false; m.frustumCulled = false; m.renderOrder = 0.5;
-    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.receiveShadow = this.shadows.receive;
-    this.reach = ring + 2; this.group.add(m); newPools.push(m);
+  /** The two it's drawn with as glass: the same shape and material, `aLeft` how much of each piece is left. */
+  private glaze() {
+    const g = new THREE.BufferGeometry(), own = this.material;
+    for (const [name, a] of Object.entries(this.geometry.attributes)) g.setAttribute(name, a);
+    g.setIndex(this.geometry.index); g.boundingSphere = this.geometry.boundingSphere;
+    this.left = new THREE.InstancedBufferAttribute(new Float32Array(PANES), 1); this.left.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aLeft', this.left);
+    this.panes = [0, 1].map(k => {
+      const mat = own.clone(); mat.onBeforeCompile = own.onBeforeCompile; mat.customProgramCacheKey = own.customProgramCacheKey;
+      mat.defines = { ...own.defines, GLASS: '' }; mat.transparent = true; mat.depthWrite = !k; mat.colorWrite = !!k;
+      const m = new THREE.InstancedMesh(g, mat, PANES);
+      m.name = `${this.kind} (glass)`; m.count = 0; m.visible = false; m.frustumCulled = false; m.renderOrder = 30 + k; // (over all that's see-through behind it)
+      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.castShadow = !k && this.shadows.cast; m.receiveShadow = this.shadows.receive;
+      this.group.add(m);
+      return m;
+    });
+    this.panes[1].instanceMatrix = this.panes[0].instanceMatrix;
+    newPools.push(this.panes[1]);
   }
-  private cullLids(pick: [Float32Array, number][], him: { x: number; z: number } | null) {
-    const m = this.lid!, r = this.reach, near = him ? pick.filter(([at, n]) => {
-      const wide = Math.min(6, (this.geometry.boundingSphere!.radius) * Math.hypot(at[n * 16], at[n * 16 + 1], at[n * 16 + 2]));
-      return Math.hypot(at[n * 16 + 12] - him.x, at[n * 16 + 14] - him.z) < r + wide;
-    }).slice(0, LIDS) : [];
-    const key = near.map(([at, n]) => `${at[n * 16 + 12]},${at[n * 16 + 14]}`).join();
-    if (key === this.lidShown) return;
-    this.lidShown = key;
-    near.forEach(([at, n], k) => (m.instanceMatrix.array as Float32Array).set(at.subarray(n * 16, n * 16 + 16), k * 16));
-    m.count = near.length; m.visible = near.length > 0; m.instanceMatrix.needsUpdate = true;
-  }
-  /** A chunk's pieces of this kind. `cast`: whether they're tall enough to cast shadows. */
-  add(chunk: string, matrices: THREE.Matrix4[], cast: boolean) {
-    const at = new Float32Array(matrices.length * 16), ball = new Float32Array(matrices.length * 4), s = new THREE.Sphere();
+  /** A chunk's pieces of this kind. `cast`: whether they're tall enough to cast shadows. `glass`: each piece's, shared with its other parts. */
+  add(chunk: string, matrices: THREE.Matrix4[], cast: boolean, glass?: Glass[]) {
+    const at = new Float32Array(matrices.length * 16), ball = new Float32Array(matrices.length * 4), s = new THREE.Sphere(), hides = this.hides && glass, inv = new THREE.Matrix4();
+    const into = hides ? new Float32Array(at.length) : undefined, hill = hides ? new Float32Array(matrices.length) : undefined;
     matrices.forEach((m, n) => {
       m.toArray(at, n * 16); s.copy(this.geometry.boundingSphere!).applyMatrix4(m);
       ball.set([s.center.x, s.center.y, s.center.z, s.radius], n * 4);
+      if (into) { inv.copy(m).invert().toArray(into, n * 16); hill![n] = heightAt(at[n * 16 + 12], at[n * 16 + 14]); }
     });
-    this.drop(chunk); this.chunks.set(chunk, { at, ball }); this.total += matrices.length;
-    if (cast) this.shadows.cast = this.mesh.castShadow = true;
+    this.drop(chunk); this.chunks.set(chunk, { at, ball, into, hill, glass: hides ? glass : undefined }); this.total += matrices.length;
+    if (cast) { this.shadows.cast = this.mesh.castShadow = true; if (this.panes[0]) this.panes[0].castShadow = true; }
     if (this.total > this.mesh.instanceMatrix.count) { this.free(); this.mesh = this.make(Math.ceil(this.total * 1.5)); }
-    this.stamp = -1; this.shown = '';
+    this.stamp = -1; this.shown = '?';
   }
   drop(chunk: string) {
     const c = this.chunks.get(chunk);
     if (!c) return;
-    this.chunks.delete(chunk); this.total -= c.at.length / 16; this.stamp = -1; this.shown = '';
+    this.chunks.delete(chunk); this.total -= c.at.length / 16; this.stamp = -1; this.shown = '?'; this.pick = this.pick.filter(p => p.chunk !== chunk);
   }
   get empty() { return !this.total; }
-  /** Fill the mesh with the pieces in view. */
-  cull(eye: Eye, him: { x: number; z: number } | null = null, near = 0) {
+  /** Which pieces are in view. */
+  cull(eye: Eye) {
     if (this.stamp === eye.stamp) return;
-    this.stamp = eye.stamp;
-    const pick: [Float32Array, number][] = []; let key = '';
-    for (const [name, { at, ball }] of this.chunks) for (let n = 0; n < ball.length / 4; n++) {
+    this.stamp = eye.stamp; this.pick = [];
+    for (const [chunk, { ball }] of this.chunks) for (let n = 0; n < ball.length / 4; n++) {
       const x = ball[n * 4], z = ball[n * 4 + 2];
       // (Lifted by the hills under it in the shader: terrain.ts; and swayed a little by the wind.)
-      if (eye.sees(x, ball[n * 4 + 1] + heightAt(x, z), z, ball[n * 4 + 3] + 0.6) && !eye.tiny(x, ball[n * 4 + 1], z, ball[n * 4 + 3]) && !(near && eye.within(x, ball[n * 4 + 1] + heightAt(x, z), z, near - ball[n * 4 + 3] - 0.6))) { pick.push([at, n]); key += `${name}/${n},`; }
+      if (eye.sees(x, ball[n * 4 + 1] + heightAt(x, z), z, ball[n * 4 + 3] + 0.6) && !eye.tiny(x, ball[n * 4 + 1], z, ball[n * 4 + 3])) this.pick.push({ chunk, n });
     }
-    if (this.lid) this.cullLids(pick, him);
+  }
+  /** Which of those hide anyone (`seen`), and which rise right up to the camera: those are to be glass, whole. `turned`
+   *  gathers them, with any still turning. */
+  look(seen: Seen[], cam: THREE.Vector3, turned: Set<Glass>) {
+    const h = this.hides; if (!h) return;
+    const box = this.geometry.boundingBox!, [high, wide] = BEHIND.small;
+    for (const { chunk, n } of this.pick) {
+      const c = this.chunks.get(chunk)!, g = c.glass?.[n]; if (!g || g.tall < BEHIND.head) continue;
+      const turns = SEE.glass && !(h.built && (HOUSES.whole || g.wide > BEHIND.most || (g.tall <= high && g.wide <= wide)));
+      for (const p of seen) {
+        const turn = turns && p.clear; if (!turn && (p.hidden || g.a < 1)) continue; // (seen through glass already)
+        if (!between(c.into!, n * 16, box, c.hill![n], h.slim, p, cam)) continue;
+        if (turn) g.to = Math.min(g.to, h.built ? BEHIND.house : BEHIND.glass); else p.hidden = true;
+      }
+      if (turns && !h.built) {
+        const up = Math.min(cam.y, c.ball[n * 4 + 1] + c.ball[n * 4 + 3] + c.hill![n]); // (the nearest it comes)
+        if (up > cam.y - BEHIND.near && Math.hypot(c.ball[n * 4] - cam.x, up - cam.y, c.ball[n * 4 + 2] - cam.z) < BEHIND.near) g.to = Math.min(g.to, BEHIND.crown);
+      }
+      if (g.to < 1 || g.a < 1) turned.add(g);
+    }
+  }
+  /** Fill the meshes with the pieces in view, the whole ones and the glass. */
+  fill() {
+    const whole: [Float32Array, number][] = [], glass: [Float32Array, number, number][] = []; let key = '';
+    for (const { chunk, n } of this.pick) {
+      const c = this.chunks.get(chunk)!, a = c.glass?.[n].a ?? 1;
+      if (a < 1 && glass.length < PANES) glass.push([c.at, n, a]); else { whole.push([c.at, n]); key += `${chunk}/${n},`; }
+    }
+    if (this.panes.length && (glass.length || this.panes[0].count)) {
+      const to = this.panes[0].instanceMatrix;
+      glass.forEach(([at, n, a], k) => { (to.array as Float32Array).set(at.subarray(n * 16, n * 16 + 16), k * 16); this.left!.setX(k, a); });
+      to.needsUpdate = this.left!.needsUpdate = true;
+      for (const m of this.panes) { m.count = glass.length; m.visible = glass.length > 0; }
+    }
     if (key === this.shown) return;
     this.shown = key;
     const to = this.mesh.instanceMatrix.array as Float32Array;
-    pick.forEach(([at, n], k) => { for (let i = 0; i < 16; i++) to[k * 16 + i] = at[n * 16 + i]; });
-    this.mesh.renderOrder = this.order; this.mesh.count = pick.length; this.mesh.visible = pick.length > 0;
-    this.mesh.instanceMatrix.clearUpdateRanges(); this.mesh.instanceMatrix.addUpdateRange(0, pick.length * 16); this.mesh.instanceMatrix.needsUpdate = true;
+    whole.forEach(([at, n], k) => { for (let i = 0; i < 16; i++) to[k * 16 + i] = at[n * 16 + i]; });
+    this.mesh.renderOrder = this.order; this.mesh.count = whole.length; this.mesh.visible = whole.length > 0;
+    this.mesh.instanceMatrix.clearUpdateRanges(); this.mesh.instanceMatrix.addUpdateRange(0, whole.length * 16); this.mesh.instanceMatrix.needsUpdate = true;
   }
   free() { this.group.remove(this.mesh); this.mesh.dispose(); }
   /** Let go altogether. */
-  close() { this.free(); if (this.lid) { this.group.remove(this.lid); this.lid.dispose(); (this.lid.material as THREE.Material).dispose(); this.lid = null; } }
+  close() {
+    this.free();
+    if (!this.panes.length) return;
+    const g = this.panes[0].geometry; for (const name of Object.keys(g.attributes)) if (name !== 'aLeft') g.deleteAttribute(name); // (the shape is the whole ones' too)
+    g.setIndex(null); g.dispose();
+    for (const m of this.panes) { this.group.remove(m); m.dispose(); (m.material as THREE.Material).dispose(); }
+    this.panes = [];
+  }
 }

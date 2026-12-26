@@ -54,9 +54,10 @@ import { Chests } from './chests';
 import { GatherNodes } from './gatherNodes';
 import { tierHere } from '../engine/professions';
 import { Usable, type UsablePiece } from './usable';
+import { BEHIND, HOUSES, SEE, Shapes, type Seen, type Side } from './behind';
 import { Eye } from './cull';
 import { rest } from './bodies';
-import { SEE, SEE_RING, SIGHT, WorldView, letGoProps, propGroup, readyProp } from './world';
+import { SIGHT, WorldView, letGoProps, propGroup, readyProp } from './world';
 import { Sky } from './sky';
 import { FAR_LOOK } from './farLooks';
 import { actOf, beastActOf, RECOIL, STORM, stormOf, type Act } from './skillMoves';
@@ -84,6 +85,8 @@ interface EnemyView {
   animDt: number;
   /** Far off in the view from behind: drawn without its outline. */
   plain?: boolean;
+  /** Whether it's fighting you, and whether it's fallen (behind.ts). */
+  fights?: boolean; dead?: boolean;
   flashT: number; last: string; lastPos: THREE.Vector2; deadT: number; spawnT: number; lain: boolean; // lain: was lying on the crypt floor (so it gets up rather than climbing out)
   /** Its own idle and death (its type's, or the Universal Animation Library's: scripts/ual.mjs), and how many blows it
    *  has struck and taken (its attacks and hit reactions take turns), and the attack it's striking with now. */
@@ -960,6 +963,7 @@ export class View {
     this.warmer = new Warmer(this.renderer, this.scene, this.camera);
     this.cls = cls;
     this.player = makeFigure(figure);
+    this.shapes = new Shapes(this.scene);
     this.scene.add(this.player.root);
     this.standY = this.player.body.position.y;
     this.gryphon = makeFigure('gryphon', 3.3);
@@ -1640,6 +1644,7 @@ export class View {
       v.shadow.position.set(x, 0.06, z);
       this.animateEnemy(v, e, x, z, dt);
       if (e.rival) this.drawRival(v, e, cur);
+      v.dead = e.state === 'dead' || e.state === 'lying'; v.fights = !v.dead && e.state !== 'idle' && e.state !== 'home' && e.state !== 'spawn';
       if (e.thrown) this.fling(v, e.thrown, e0.state === 'dead' ? lerp(e0.t, e.t, alpha) : 0, x, z);
       // (Far off, a mob's animation is stepped every second or fourth frame, with the time saved up, so the many more in
       // sight since the view went further cost little: at that size nobody sees the difference.)
@@ -1689,7 +1694,7 @@ export class View {
     this.sky.update(this.camera, this.time, this.sunDir.subVectors(this.sun.position, this.sun.target.position));
     outlineFor(this.camera, this.box.clientHeight);
     { const fog = this.scene.fog as THREE.Fog; HAZE.colour.value.copy(this.scene.background as THREE.Color); this.sky.foot.value.copy(HAZE.colour.value); HAZE.ends.value.set(fog.near, fog.far); }
-    this.cullAll();
+    this.cullAll(realDt);
     this.renderer.render(this.scene, this.camera);
     this.adapt(realDt);
   }
@@ -1704,7 +1709,7 @@ export class View {
   private *lampsIn(): Generator<Lamp> { yield* this.world.lamps(); yield* this.poolLamps; }
 
   /** Leave out what's off the screen: mobs, townsfolk and scenery (the ground's tiles and the grass by three.js itself). */
-  private cullAll() {
+  private cullAll(dt = 0) {
     this.eye.look(this.camera, this.sun.castShadow);
     for (const v of this.enemies.values()) {
       const was = v.fig.root.visible, on = this.eye.figure(v.fig.root, v.fig.reach * v.fig.body.userData.grown);
@@ -1712,7 +1717,32 @@ export class View {
     }
     for (const b of this.bodies) this.eye.figure(b.fig.root, b.fig.reach * b.fig.body.userData.grown);
     this.folk.cull(this.eye);
-    this.world.cull(this.eye);
+    this.seek(dt);
+  }
+
+  private shapes!: Shapes;
+  /** Nobody lost behind the scenery (behind.ts): what hides you, or whoever's fighting you, turns to glass, and anyone
+   *  still hidden shows as a shape. */
+  private seek(dt: number) {
+    const seen: Seen[] = [], who: [Seen[], THREE.Object3D, Side][] = [], me = this.form?.fig ?? this.player, at = me.root.position;
+    const look = (body: THREE.Object3D, p: THREE.Vector3, tall: number, clear: boolean, side: Side) => {
+      const y = p.y + heightAt(p.x, p.z), of = [0.25, 0.85].map(k => ({ x: p.x, y: y + tall * k, z: p.z, clear, hidden: false })); // (his shins and his head)
+      seen.push(...of); who.push([of, body, side]);
+    };
+    if (this.alt < 1) { // (not up on the gryphon)
+      look(me.body, at, 1.8, true, 'him');
+      if (this.steed?.fig.root.visible) who.push([seen.slice(0, 2), this.steed.fig.body, 'him']);
+      if (this.pet?.fig.root.visible) look(this.pet.fig.body, this.pet.fig.root.position, 1.2, false, 'friend');
+      for (const v of this.enemies.values()) {
+        if (!v.fig.root.visible || v.dead || v.seen !== undefined && v.seen < 1) continue;
+        const p = v.fig.root.position, near = Math.hypot(p.x - at.x, p.z - at.z) < BEHIND.reach;
+        look(v.fig.body, p, Math.min(4, v.fig.tall * (v.fig.body.userData.grown as number)), near && (v.fights || v === this.aimed), 'foe');
+      }
+    }
+    HOUSES.whole = zoneKind(this.worldSeed) === 'town';
+    this.world.cull(this.eye, seen, this.camera.position, dt);
+    this.shapes.show(SEE.shapes ? who.filter(([s]) => s.some(p => p.hidden)).map(([, b, side]) => [b, side]) : []);
+    this.shapes.size(this.camera, this.box.clientHeight);
   }
 
   /** Fallen and released, as WoW: your body lies where it fell (its death's last frame) and you're a pale see-through
@@ -2218,8 +2248,6 @@ export class View {
       const cx = this.camPos.x - fx * back * z, cz = this.camPos.z - fz * back * z;
       this.camera.position.set(cx + s.x, Math.max(gh + up * z, heightAt(cx, cz) + CAM_BEHIND.over) + s.y, cz + s.z); // (never in the hill behind him)
       this.camera.lookAt(this.camPos.x + fx * CAM_BEHIND.ahead, gh + CAM_BEHIND.lookY, this.camPos.z + fz * CAM_BEHIND.ahead);
-      // Fade what stands between the camera and him.
-      SEE.on.value = 1; SEE.ring.value = 0; SEE.near.value = 1; SEE.cam.value.copy(this.camera.position); SEE.player.value.set(px, heightAt(px, pz) + this.alt + 1.0, pz);
       return;
     }
     this.camYaw = Math.PI; // (looking north)
@@ -2228,7 +2256,6 @@ export class View {
     const gh = this.camH = this.camH + (heightAt(this.camPos.x, this.camPos.z) + this.alt - this.camH) * k;
     this.camera.position.set(this.camPos.x + s.x, gh + TOP.up * this.zoom + s.y, this.camPos.z + TOP.back * this.zoom + s.z);
     this.camera.lookAt(this.camPos.x + s.x * 0.5, gh, this.camPos.z + TOP.look);
-    SEE.near.value = 0; SEE.on.value = 1; SEE.ring.value = this.alt > 1 || zoneKind(this.worldSeed) === 'town' ? 0 : SEE_RING.ring; /* (not up on the gryphon, nor in Stormwind: no fights there, its roofs kept) */ SEE.cam.value.copy(this.camera.position); SEE.player.value.set(px, heightAt(px, pz) + this.alt + 1.0, pz); // (canopies and roofs between the camera and him fade, as in the behind view)
   }
 
   /** Turn events into feel: sound, buzz, sparks, flashes, shake, numbers. Returns hit-stop seconds wanted. */

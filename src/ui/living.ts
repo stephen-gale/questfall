@@ -80,11 +80,11 @@ const a8 = new THREE.Color();
 function alike(c: THREE.Color, hex: number) { a8.setHex(hex); return Math.abs(c.r - a8.r) + Math.abs(c.g - a8.g) + Math.abs(c.b - a8.b) < 0.05 + 0.4 * (a8.r + a8.g + a8.b); }
 
 const ROUGH: { value: THREE.Texture | null } = { value: null };
-const mats = new Map<string, THREE.MeshLambertMaterial>();
-/** What they're all drawn with but the flames (its shader needs `vSeeWorld`, the world position: `seeThrough`, world.ts). `own`: one apart, for what's cut away differently. */
-export function livingMaterial(own = ''): THREE.MeshLambertMaterial {
-  const had = mats.get(own); if (had) return had;
-  const mat = new THREE.MeshLambertMaterial({ name: 'living' }); mats.set(own, mat);
+let living: THREE.MeshLambertMaterial | null = null;
+/** What they're all drawn with but the flames (its shader needs `vSeeWorld`, the world position: `placed`, world.ts). */
+export function livingMaterial(): THREE.MeshLambertMaterial {
+  if (living) return living;
+  const mat = living = new THREE.MeshLambertMaterial({ name: 'living' });
   const [stone] = paintTiles(); void loadGround().then(() => { ROUGH.value = packOf('rock', 'cracked', 'grass'); });
   mat.onBeforeCompile = sh => {
     sh.uniforms.tWaves = { value: wavesTex() }; sh.uniforms.tStone = { value: stone }; sh.uniforms.uLiveT = U.time; sh.uniforms.tRough = ROUGH;

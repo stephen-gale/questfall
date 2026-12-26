@@ -44,7 +44,7 @@ export function splitDoorways(file: string, part: Part, burns: boolean): { rest:
 }
 
 let mat: THREE.MeshLambertMaterial | null = null;
-/** What they're all drawn with (its shader needs `vSeeWorld`, the world position: `seeThrough`, world.ts). */
+/** What they're all drawn with (its shader needs `vSeeWorld`, the world position: `placed`, world.ts). */
 export function doorwayMaterial(): THREE.MeshLambertMaterial {
   if (mat) return mat;
   mat = new THREE.MeshLambertMaterial({ name: 'doorway' });

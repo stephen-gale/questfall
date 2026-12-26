@@ -290,7 +290,7 @@ export const AIM = { width: 2.4, colour: 0xff2418 };
 /** An outline's material: a shell pushed out along the normals by a fixed width on screen (`w`), and drawn a little
  *  deeper (`back` m) so the figure itself always covers it but for the rim round its edge. (Both sides, set back,
  *  rather than back faces only: many mobs are double-sided with mixed winding, and their back faces would cover them.) */
-function shell(key: string, colour: number, w: { value: number }, back: number) {
+export function shell(key: string, colour: number, w: { value: number }, back: number) {
   const m = new THREE.MeshBasicMaterial({ color: colour, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh, r) => {
     THREE.Material.prototype.onBeforeCompile.call(m, sh, r); // (the hills: terrain.ts lift, put on every material's prototype after this module loads)
