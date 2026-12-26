@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { chargesLeft, newGame, newMove, setStyle, step } from './sim';
 import { addFx, mods, talentFx } from './talents';
 import { kitOf, ratingFor, type ClassId, type Item } from './loot';
-import { LEADER, PRESS, RESOURCES, TICK, bossHp, GCD, resourceOf, splashShare, CHARGE, type AbilityId } from './tuning';
+import { LEADER, PRESS, RESOURCES, TICK, bossHp, resourceOf, splashShare, CHARGE, type AbilityId } from './tuning';
 import { detour } from './nav';
 import { standable, zone, zoneSeed, type ZoneKind } from './world';
 import type { Enemy, GameEvent, Input, State } from './types';
@@ -32,7 +32,7 @@ const used = (ev: GameEvent[]) => ev.flatMap(e => e.type === 'ability' ? [e.id] 
 
 describe('presses', () => {
   it('one made during another move goes off as soon as that ends', () => {
-    const r = run(fight('knight', 60), GCD + 0.1, k => k === 0 ? 'mortalstrike' : k === 3 ? 'heroic' : null);
+    const r = run(fight('knight', 60), 0.8, k => k === 0 ? 'mortalstrike' : k === 3 ? 'heroic' : null);
     expect(used(r.events)).toEqual(['mortalstrike', 'heroic']);
   });
   it('is not kept for long: nothing goes off by itself well after', () => {
@@ -86,7 +86,7 @@ describe('pack leaders and bosses', () => {
       for (const c of zone(s.worldSeed).camps.filter(c => !c.boss && c.enemies.length).slice(0, 5)) { s.player.pos = { x: c.x + 9, z: c.z }; s = step(s, idle).state; } packs += s.enemies.length; n += s.enemies.filter(e => e.lead).length; } return n / packs; };
     expect(share(LEADER.level - 1)).toBe(0); expect(share(30)).toBeGreaterThan(0.01); expect(share(30, 'plains')).toBe(0);
   });
-  it('a boss is hardier the higher he stands', () => { expect(bossHp(10)).toBe(1); expect(bossHp(60)).toBeGreaterThan(2.5); });
+  it('a boss is hardier the higher he stands', () => { expect(bossHp(60) / bossHp(10)).toBeGreaterThan(2.5); });
   it('swings splash most while you have few skills', () => { expect(splashShare(1)).toBeGreaterThan(splashShare(20)); expect(splashShare(60)).toBe(splashShare(20)); });
 });
 

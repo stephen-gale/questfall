@@ -506,11 +506,13 @@ export const HAMMER = { speed: 24, recover: 0.35 };
 export const STEALTH = 0.5;
 export const NORMAL_SWING = 43;
 export const ABILITY_SCALE: Record<Style, number> = { shield: 1.3, two: 1.65, dual: 1.15 };
-/** The global cooldown, s after a move before another: WoW's own (Steve 2026-12-26, "Match wows global cooldown time"; 1.2 and 1.0 before it, none from
- *  2026-12-20 to 25), and its shorter one for Energy: the Rogue, and the Druid as a cat. A press while it runs is kept, PRESS. */
-export const GCD = 1.5, GCD_ENERGY = 1;
+/** The global cooldown, s after a move before another: none (Steve 2026-12-26, "Get rid of the global cooldown"; WoW's 1.5, 1 on Energy, till then, and 1.2 and
+ *  1.0 before). Set above 0 it's back, with its sweep on the buttons; mobs' and bosses' health (TOUGH, bossHp) is weighed for the moves made without it. */
+export const GCD = 0, GCD_ENERGY = 0;
 /** The moves outside it: they neither wait for it nor start it (the interrupts: Pummel, Scatter Shot and their twins), as WoW's. */
 export const OFF_GCD: string[] = ['pummel', 'scatter'];
+/** The number counting down on a button turns red for this many seconds at the end. */
+export const COOLDOWN_SOON = 3;
 /** The channelled spells, WoW's own (Steve 2026-12-25): standing still, one tick `every` s, each `each` times what the move
  *  does (a missile, or a pull of the beam). Walking stops one (not a drag already held as it's pressed, till its first
  *  tick), as does an interrupt, a heal, a shield or an escape; anything else pressed waits for its end. `beam`: held on
@@ -1462,8 +1464,8 @@ export const ARPG = { pack: [[1, 3], [20, 4]] as [number, number][], out: 2, cro
  *  ogre's: about 4 s to his 11). Each of a camp's two or three has `pair` or `three` of it. Dungeons' and raids', who come in
  *  packs, have `deep` of it, [how hard the dungeon is (Step.hard), share], its bosses `boss` of theirs, and whoever fights beside a boss `aid`: in a set the skills do
  *  most of the work, and there are fewer of them now. A quest's boss has his own (bossHp). */
-export const TOUGH = { at: [[1, 3], [5, 4], [30, 4], [40, 5], [50, 6.3], [60, 7.5]] as [number, number][], like: 150, close: 0.4, pair: 0.85, three: 0.7, aid: [[1, 0.27], [10, 0.13], [30, 0.066]] as [number, number][],
-  deep: [[1, 0.4], [10, 0.22], [30, 0.13], [80, 0.098]] as [number, number][], boss: [[1, 0.45], [10, 0.32], [30, 0.23], [70, 0.19]] as [number, number][] };
+export const TOUGH = { at: [[1, 3], [5, 4.6], [10, 4.9], [20, 5], [30, 5.8], [40, 7.6], [50, 8.8], [60, 10]] as [number, number][], like: 150, close: 0.4, pair: 0.85, three: 0.7, aid: [[1, 0.28], [10, 0.16], [30, 0.11]] as [number, number][],
+  deep: [[1, 0.42], [10, 0.28], [30, 0.21], [80, 0.19]] as [number, number][], boss: [[1, 0.5], [10, 0.4], [30, 0.36], [70, 0.34]] as [number, number][] };
 /** A table's value at `n`: straight between its rows, its ends' beyond them. */
 export const between = (at: [number, number][], n: number) => {
   const k = at.findIndex(([l]) => l >= n);
@@ -1490,8 +1492,8 @@ export const splashShare = (level: number) => ARPG.early + (ARPG.share - ARPG.ea
  *  `hp` times as hardy and worth `xp` times as much. Now and then he winds up one great blow (LEADER_MOVES, guardians.ts),
  *  a cast you can see: stun or interrupt him, take it on a shield, step out of the ring, or bear it. */
 export const LEADER = { level: 8, chance: 0.3, hp: 2.6, xp: 2, size: 1.14, first: 1.5 };
-/** A boss's health beside its base, growing past level 10 so he's a fight at every level. */
-export const bossHp = (level: number) => 1 + Math.max(0, level - 10) * 0.045;
+/** A boss's health beside its base, growing past level 10 so he's a fight at every level, and up to 1.3 times it for the moves made without a global cooldown. */
+export const bossHp = (level: number) => (1.1 + 0.02 * Math.min(10, level)) * (1 + Math.max(0, level - 10) * 0.045);
 export const OPENING = { hp: 0.5, damage: 0.35, blow: 3, coin: 10, zones: 1 };
 
 /** Which flight a zone's dragonspawn are of, as WoW's (their colours, and the bolt the casters throw); the green where it isn't said. */
@@ -1901,9 +1903,8 @@ export const JUNK_KINDS: { match: RegExp; mat: 'ore' | 'leather' | 'cloth' | 'he
 /** New players' one-off hints (Steve's kids, 2026-12-19): the big button pressed `mashes` times within `mashWithin` ms
  *  while it's cooling in a fight says auto attack does the hitting; the ghost stick shows till you've run `moved` s.
  *  The next thing to do is named once it's gone undone `wait` s (in a fight, `fight` s), `above` px over the frames
- *  (Steve 2026-12-24); a player with a character of level `veteran` when hints came in is past them all. `eager` presses
- *  within `eagerWithin` ms, each a second or later one in the same global cooldown, say how it works (Steve 2026-12-26). */
-export const HINT = { mashes: 3, mashWithin: 6000, eager: 3, eagerWithin: 6000, moved: 4, wait: 4, fight: 1, above: 14, veteran: 10, sight: 14 };
+ *  (Steve 2026-12-24); a player with a character of level `veteran` when hints came in is past them all. */
+export const HINT = { mashes: 3, mashWithin: 6000, moved: 4, wait: 4, fight: 1, above: 14, veteran: 10, sight: 14 };
 /** Two taps of the big button within this many ms: auto-run on or off, out of a fight (Steve 2026-12-19). */
 export const DOUBLE_TAP = 320;
 /** Auto-running with the big button the only stick (Steve 2026-12-20): a drag anywhere steers it and it keeps on; a quick
