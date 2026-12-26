@@ -71,6 +71,14 @@ export const BLOB_MAT = (() => {
   g.fillStyle = '#000'; g.fillRect(0, 0, 64, 64); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   return new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: new THREE.CanvasTexture(c), transparent: true, opacity: BLOB.on, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); // (pulled forward: from the high camera, 1.5 cm over the ground was lost in it)
 })();
+/** A flat disc of radius `r` (or a slice of one, `from` round by `arc`; or a rim, its middle cut out to `inner`), lying down and cut about a metre fine, so the
+ *  hills bend it to the ground: in one fan from its middle, a big one is sliced through by the slope it lies on (2026-12-26). */
+export function flatDisc(r: number, from = 0, arc = Math.PI * 2, inner = 0) {
+  const g = new THREE.RingGeometry(inner, r, Math.max(16, Math.ceil(r * arc / 0.7)), Math.max(1, Math.ceil((r - inner) / 0.8)), from, arc).rotateX(-Math.PI / 2);
+  g.computeBoundingSphere(); g.boundingSphere!.radius += 10; return g; // (the hills lift it in the shader)
+}
+/** How warnings and the like lie on the ground: clear of the paving, and pulled forward of the ground's own coarser squares. */
+export const ON_GROUND = { y: 0.09, mat: { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 } } as const;
 /** The blobs' shapes, one a size, shared (one each used to stay on the graphics chip after its mob had gone). */
 const blobs = new Map<number, THREE.CircleGeometry>();
 const blobGeo = (r: number) => { let g = blobs.get(r); if (!g) blobs.set(r, g = new THREE.CircleGeometry(r * 2, 24)); return g; };

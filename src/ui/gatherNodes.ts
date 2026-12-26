@@ -6,7 +6,7 @@ import { tierHere } from '../engine/professions';
 import { PROFESSIONS } from '../engine/tuning';
 import type { State } from '../engine/types';
 import { zoneKind } from '../engine/world';
-import { heightAt } from './terrain';
+import { blobMesh } from './gfx';
 import { propGroup } from './world';
 
 /** How near one is before it's drawn, how high its glitter climbs, and how long it takes to go (s). */
@@ -63,7 +63,7 @@ export class GatherNodes {
 
   private make(at: number, spot: GatherSpot, tier: number): One {
     const root = new THREE.Group(), body = new THREE.Group(), glints: THREE.Sprite[] = [], rings: THREE.Mesh[] = [], fish = spot.kind === 'fish';
-    root.position.set(spot.x, heightAt(spot.x, spot.z) + (fish ? 0.06 : -0.04), spot.z); root.add(body);
+    root.position.set(spot.x, fish ? 0.06 : -0.04, spot.z); root.add(body); if (!fish) root.add(blobMesh(0.45));
     body.rotation.y = Math.sin(spot.x * 12.9898 + spot.z * 78.233) * 0.6; body.position.y = fish ? LEAP : 0; body.scale.setScalar(SIZE[spot.kind]); // (its best side to the camera)
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: SHINE[spot.kind][tier - 1], transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false }));
     halo.position.y = fish ? 0.25 : 0.8; halo.scale.setScalar(fish ? 3 : 2.8); halo.renderOrder = 5; root.add(halo);

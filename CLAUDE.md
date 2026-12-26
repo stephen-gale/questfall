@@ -65,6 +65,8 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
 - **Light** (`src/ui/light.ts`): a pool of light round the player, cooler dimmer edges, patches of light, and lamps (`KINDS`: a new
   piece of scenery that burns or glows needs a row), worked out per vertex. A zone is in daylight unless its `LOOKS` entry (`gfx.ts`)
   says how much `night` it has; `bright` lifts zones whose ground is dark. Every lit material gets it through `effects()`.
+- **Whatever stands in the scene stands at y 0** (2026-12-26): every material lifts what it draws by the hill's height in its shader (`terrain.ts`), so `heightAt` is only for a point worked out for the screen or the camera, and for meshes with the hills baked in. A shader of its own starts from `LIFTED` (`glow.ts`);
+  what lies flat and is wider than 2 m is a `flatDisc` on `ON_GROUND` (`gfx.ts`). `grounded.test.ts` fails otherwise. Anything new the game sets down by itself, never from bare boxes in the code: a model, a `blobMesh` under it, and its place in `scripts/playtest/things.cjs`, which pictures them all on a hill and in a hollow, with the quest list, board and maps.
 - **Relief** (`src/ui/relief.ts`): the painted ground and scenery tiles are lit as if raised, once, as they're painted (no cost per frame). Mobs'
   highlights are `STANDOUT` in `gfx.ts`: kept short of white so pale fur and shell keep their shading.
 - **Glowing effects** (`src/ui/glow.ts`, used by `fx.ts`): sweeps, rings, scorched ground, burning ground, all premultiplied so a colour holds over

@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { Comets, Rubble, Smoke } from './burst';
 import { Beams, Marks } from './marks';
 import { heightAt } from './terrain';
-import { bubbleMat, burnMat, ringMat, scorchMat, sparkTexture, sweepMat, tint, veinMat } from './glow';
+import { bubbleMat, burnMat, LIFTED, ringMat, scorchMat, sparkTexture, sweepMat, tint, veinMat } from './glow';
+import { flatDisc, ON_GROUND } from './gfx';
 import { flashLight } from './light';
 
 interface Spark { pos: THREE.Vector3; vel: THREE.Vector3; life: number; max: number; colour: THREE.Color; float?: boolean; ember?: true }
@@ -174,7 +175,7 @@ export class Fx {
       const key = `column${swirl}`;
       const mat = this.mat(key, () => new THREE.ShaderMaterial({
         uniforms: { t: { value: 0 }, c: { value: new THREE.Color(colour) } },
-        vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        vertexShader: LIFTED,
         fragmentShader: `uniform float t; uniform vec3 c; varying vec2 vUv; void main() {
           float rise = smoothstep(0.0, 0.12, t);                         // shoots up fast
           float fade = 1.0 - smoothstep(0.45, 1.0, t);
@@ -203,8 +204,8 @@ export class Fx {
     // A warm glow on the ground round the warrior (a lit disc, not a real light: adding a light makes every material
     // recompile, which stalls the game).
     const { m: glowMat, key: gk } = this.basic(0xffc860, 0);
-    const disc = new THREE.Mesh(this.geo('disc4.5', () => new THREE.CircleGeometry(4.5, 40)), glowMat);
-    disc.rotation.x = -Math.PI / 2; disc.position.set(pos.x, 0.04, pos.z);
+    const disc = new THREE.Mesh(this.geo('disc4.5', () => flatDisc(4.5)), glowMat);
+    disc.position.set(pos.x, ON_GROUND.y, pos.z);
     this.scene.add(disc);
     const t0 = performance.now();
     const glow = () => {
@@ -231,7 +232,7 @@ export class Fx {
     const geo = this.geo('ding', () => { const g = new THREE.CylinderGeometry(1.1, 1.1, 7, 32, 1, true); g.translate(0, 3.5, 0); return g; });
     const mat = this.mat('ding', () => new THREE.ShaderMaterial({
       uniforms: { t: { value: 0 }, c: { value: new THREE.Color() } },
-      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      vertexShader: LIFTED,
       fragmentShader: 'uniform float t; uniform vec3 c; varying vec2 vUv; void main() { float a = (1.0 - vUv.y) * (1.0 - t) * (0.55 + 0.45 * sin(vUv.x * 40.0 + t * 20.0)); gl_FragColor = vec4(c * a, a); }',
       transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
     }));

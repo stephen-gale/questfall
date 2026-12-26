@@ -3,7 +3,7 @@
 // world (2 px a metre) and the window just shows the part round him each frame.
 import { FAR_LOOK } from './farLooks';
 import { CELL, WORLD, sceneKind, townsIn, type Zone, tarOf } from '../engine/world';
-import { inTown } from '../engine/town';
+import { footprint, type Town } from '../engine/town';
 import { outOfCapital } from '../engine/capitals';
 import { isCapital } from '../engine/maps';
 import { outOf } from '../engine/orgrimar';
@@ -20,7 +20,7 @@ export type Goal = Vec & { glyph?: string };
 
 const PX = 2; // map pixels a metre
 const SPAN = 126; // metres from the middle to the window's edge (zoomed out: most of the world at a glance)
-const FOREST = '#24361f', TOWN = '#b3a78c', WALL = '#4a4236', CANYON = { open: '#c98a5c', edge: '#4e2414', rock: '#7c3e24' };
+const FOREST = '#24361f', TOWN = '#b3a78c', WALL = '#4a4236', STREET = '#d2c4a0', ROOF = { shade: '#3c3026', city: '#4f7096', blue: '#5b7898', red: '#9a5440', green: '#6c8450', yellow: '#a88444' }, CANYON = { open: '#c98a5c', edge: '#4e2414', rock: '#7c3e24' };
 export const AREA: Record<string, { open: string; shut: string }> = {
   forest: { open: '#5e7a3c', shut: '#24361f' },
   cave: { open: '#77746c', shut: '#26241f' },
@@ -53,6 +53,29 @@ const FOG_CELL = 8;
 /** How far the window reaches in a zone with bounds (the city): it's small, so closer in. */
 const SPAN_SMALL = 50;
 
+/** A town from above, in metres on `g`: its ground, streets and lanes, the roofs of whatever's too big to walk through, and its walls, open at the gates (2026-12-26: it was one blank box). */
+function paintTown(g: CanvasRenderingContext2D, t: Town) {
+  const w = t.wide / 2, d = t.deep / 2, walled = t.pieces.some(p => p.kind.startsWith('t_wall')), city = t.wide > 60;
+  g.save(); g.lineCap = g.lineJoin = 'round';
+  g.fillStyle = TOWN; g.globalAlpha = walled ? 1 : 0.75; g.beginPath(); g.roundRect(t.x - w, t.z - d, t.wide, t.deep, walled ? 0 : 8); g.fill(); g.globalAlpha = 1; g.clip();
+  g.strokeStyle = STREET;
+  for (const [ways, wide] of [[t.lanes, 1.6], [t.streets, 3.4]] as const) { g.lineWidth = wide; g.beginPath(); for (const [a, b] of ways) { g.moveTo(a.x, a.z); g.lineTo(b.x, b.z); } g.stroke(); }
+  // (The buildings: the homes and the tavern by their own footprints, the rest by where they're solid; a dark edge under all, then the roofs.)
+  const homes = t.pieces.flatMap(p => { const f = footprint(p.kind); return f ? [{ p, f }] : []; }), inHome = (q: Vec) => homes.some(({ p, f }) => Math.hypot(q.x - p.x, q.z - p.z) < Math.max(...f));
+  const round = t.pieces.filter(p => p.r >= 1.15 && !/^lm_(kr_bed|roost)/.test(p.kind) && !inHome(p));
+  for (const [grow, colour] of [[0.45, ROOF.shade], [0, city ? ROOF.city : ROOF[t.colour]]] as const) {
+    g.fillStyle = colour;
+    for (const { p, f } of homes) { g.save(); g.translate(p.x, p.z); g.rotate(-p.rot); g.fillRect(-f[0] - grow, -f[1] - grow, (f[0] + grow) * 2, (f[1] + grow) * 2); g.restore(); }
+    for (const p of round) { g.beginPath(); g.arc(p.x, p.z, p.r + grow, 0, Math.PI * 2); g.fill(); }
+  }
+  if (walled) {
+    g.strokeStyle = WALL; g.lineWidth = 3; g.strokeRect(t.x - w, t.z - d, t.wide, t.deep);
+    g.strokeStyle = STREET; g.lineWidth = 3.2; g.lineCap = 'butt';
+    for (const { side, at } of t.gates) { const o = side === 'n' || side === 's'; g.beginPath(); g.moveTo(at.x - (o ? 2 : 0), at.z - (o ? 0 : 2)); g.lineTo(at.x + (o ? 2 : 0), at.z + (o ? 0 : 2)); g.stroke(); }
+  }
+  g.restore();
+}
+
 export class MiniMap {
   private map = document.createElement('canvas');
   private seed = -1;
@@ -64,7 +87,7 @@ export class MiniMap {
   /** Draw the world (once per world). */
   setWorld(seed: number, z: Zone) {
     if (seed === this.seed) return;
-    this.seed = seed;
+    this.seed = seed; this.towns = [];
     const W = WORLD.hw * 2, H = WORLD.hh * 2, m = this.map;
     m.width = W * PX; m.height = H * PX;
     const g = m.getContext('2d')!;
@@ -97,12 +120,11 @@ export class MiniMap {
     const scene = sceneKind(seed), capital = isCapital(scene) ? scene : null, ink = capital ? CAPITAL_LOOKS[capital].map : CANYON;
     if (t?.canyon) for (let x = -t.wide / 2 - 2; x < t.wide / 2 + 2; x += 0.5) for (let zz = -t.deep / 2 - 2; zz < t.deep / 2 + 2; zz += 0.5) { const [px, py] = at(t.x + x, t.z + zz), d = capital ? outOfCapital(capital, x, zz) : outOf(x, zz); g.fillStyle = d < 0 ? ink.open : d < 1 ? ink.edge : ink.rock; g.fillRect(px, py, PX / 2 + 0.5, PX / 2 + 0.5); }
     if (t?.canyon) return;
-    for (const t of townsIn(z)) for (let x = t.x - t.wide / 2 - 2; x < t.x + t.wide / 2 + 2; x += 1) for (let zz = t.z - t.deep / 2 - 2; zz < t.z + t.deep / 2 + 2; zz += 1) if (inTown(t, { x, z: zz })) { const [px, py] = at(x, zz); g.fillStyle = TOWN; g.fillRect(px, py, PX + 0.5, PX + 0.5); }
-    g.strokeStyle = WALL; g.lineWidth = 2;
-    for (const t of townsIn(z)) for (let x = t.x - t.wide / 2 - 2; x < t.x + t.wide / 2 + 2; x += 1) for (let zz = t.z - t.deep / 2 - 2; zz < t.z + t.deep / 2 + 2; zz += 1) {
-      if (inTown(t, { x, z: zz }) && !inTown(t, { x, z: zz }, -1)) { const [px, py] = at(x, zz); g.fillStyle = WALL; g.fillRect(px, py, PX, PX); }
-    }
+    this.towns = townsIn(z);
+    g.save(); g.scale(PX, PX); g.translate(WORLD.hw, WORLD.hh); for (const t of this.towns) paintTown(g, t); g.restore();
   }
+  /** The towns on it (not those cut into rock), drawn again at the screen's own sharpness on the full map. */
+  private towns: Town[] = [];
 
   /** How wide the window is on the page (px), kept as it changes: asked at each painting, it laid the page out again. */
   private wide = 0;
@@ -172,6 +194,7 @@ export class MiniMap {
     g.clearRect(0, 0, w, h);
     g.imageSmoothingEnabled = false;
     g.drawImage(m, sx, sy, sw, sh, ox, oy, sw * k, sh * k);
+    g.save(); g.translate(X(0), Y(0)); g.scale(PX * k, PX * k); for (const t of this.towns) paintTown(g, t); g.restore();
     // The places not yet found: under a soft grey fog, as WoW's unexplored map (the marks still show on it): a pixel to
     // every FOG_CELL metres, fogged where the nearest place isn't one you've found, scaled up soft.
     if (fog?.hidden.length) {

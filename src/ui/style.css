@@ -47,6 +47,7 @@ button { font-family: var(--body); }
 /* The quest tracker, right side under the mini map: each zone's name over its quests' objectives ("Goblin ears: 3/6",
    green once done), no quest names. Slim: a long label is cut short, its count never. Plain text on a soft dark shade. */
 #quests { position: fixed; right: 6px; top: calc(env(safe-area-inset-top) + 134px); /* (below the clock) */ max-width: 168px; /* (as wide as its longest line, up to this) */ display: grid; z-index: 2; }
+#quests, #qlist, #quests .qzone, #quests .zq { grid-template-columns: minmax(0, 1fr); } /* (never wider than the list: a long zone name pushed every count off the screen, 2026-12-26) */
 /* Each zone's name hides its quests when tapped (and brings them back): a 44 px target drawn as one slim line. */
 #quests .qzone { display: grid; gap: 4px; }
 #quests .zhead { display: flex; justify-content: flex-end; align-items: center; gap: 7px; min-height: 44px; margin: -10px 0 -10px; padding: 0 8px; border: 0; background: none; cursor: pointer; }
@@ -473,7 +474,7 @@ body.menu #place { display: none; }
 #worldmap { position: fixed; inset: 0; z-index: 30; background: #0b0a08f2; padding: calc(env(safe-area-inset-top) + 56px) 12px 24px; }
 #worldmap[hidden] { display: none; }
 #worldmap canvas { width: 100%; height: 100%; display: block; }
-#worldmap .ttl { position: absolute; top: calc(env(safe-area-inset-top) + 14px); left: 64px; right: 64px; text-align: center; font: 20px var(--title); color: #f2d48a; text-shadow: 0 2px 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#worldmap .ttl { position: absolute; top: calc(env(safe-area-inset-top) + 14px); left: 64px; right: 64px; text-align: center; font: 20px var(--title); color: #f2d48a; text-shadow: 0 2px 3px #000; text-wrap: balance; line-height: 1.1; }
 #worldmap { display: flex; flex-direction: column; }
 #worldmap canvas { flex: 1; min-height: 0; }
 /* World map (Back on the world map), and Close under it (Steve 2026-12-18), both full-width-ish for the thumb, in the game's button look. */

@@ -157,9 +157,8 @@ export class Folk {
     for (const c of list) {
       const key = `${c.look}@${c.at.x.toFixed(1)},${c.at.z.toFixed(1)}`;
       if (this.out.some(o => o.key === key && o.giver === c.giver)) continue;
-      const y = heightAt(c.at.x, c.at.z);
       const mark = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, depthTest: false }));
-      mark.scale.set(MARK.size, MARK.size * 1.5, 1); mark.renderOrder = 5; mark.position.set(c.at.x, y + MARK.y, c.at.z);
+      mark.scale.set(MARK.size, MARK.size * 1.5, 1); mark.renderOrder = 5; mark.position.set(c.at.x, MARK.y, c.at.z);
       mark.visible = !!c.mark; if (c.mark) { mark.material.map = markTexture(c.mark); markScale(mark, c.mark); }
       this.away.add(mark);
       const o = { giver: c.giver, key, fig: null as Figure | null, mark, at: { ...c.at }, yaw: 0 };
@@ -169,7 +168,7 @@ export class Folk {
         const race = FOLK_HEIGHT[c.look.split('_')[2] ?? ''];
         const fig = makeFigure(c.look as FolkKey, race ?? 1.75); raise(c.look, fig, c.giver / 3);
         for (const m of fig.materials) if (m.name === 'Skin') m.color.setRGB(...SKIN[(c.giver * 3 + 1) % SKIN.length]);
-        fig.root.position.set(c.at.x, y, c.at.z); fig.root.add(blobMesh(0.4));
+        fig.root.position.set(c.at.x, 0, c.at.z); fig.root.add(blobMesh(0.4));
         loop(fig, 'Idle', 0);
         o.fig = fig; this.away.add(fig.root);
       });
@@ -292,7 +291,7 @@ export class Folk {
     // (Only near the town: out of sight, they wait.)
     // (Those out in the zone: they turn to you as you come near, their marks bobbing.)
     for (const o of this.out) {
-      o.mark.position.y = heightAt(o.at.x, o.at.z) + MARK.y + Math.sin(now * MARK.speed + o.giver) * MARK.bob;
+      o.mark.position.y = MARK.y + Math.sin(now * MARK.speed + o.giver) * MARK.bob;
       if (!o.fig) continue;
       const dx = me.x - o.at.x, dz = me.z - o.at.z, d = Math.hypot(dx, dz);
       if (d > 70) continue;

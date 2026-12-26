@@ -110,6 +110,8 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
       expect(t.folk.filter(f => of(f) === own[0]).length).toBeGreaterThanOrEqual(t.folk.length / 3);
     }
     expect(t.folk.filter(f => !f.kind.startsWith('folk_ebon_') && !(`../../public/models/${f.kind}.glb` in FIGURES))).toEqual([]);
+    // (Its board, if it has one, clear of the flight master's wing, which floats over his head and so over whatever's just behind him on the screen; and never right against a building: 2026-12-26.)
+    if (t.board) { const b = t.board, f = t.flight.at; expect(Math.abs(b.x - f.x) >= 2.7 || b.z < f.z - 5 || b.z > f.z + 2).toBe(true); expect(Math.min(...t.pieces.filter(p => p.r > 1.5).map(p => Math.hypot(p.x - b.x, p.z - b.z) - p.r))).toBeGreaterThan(1.9); }
     expect(t.folk.filter(f => f.giver !== undefined)).toHaveLength(0); // (nor quests: the board's in the city)
     if (walledOf(k, side)) expect(t.pieces.some(p => p.kind.startsWith('t_wall'))).toBe(true); else expect(t.pieces.some(p => p.kind.startsWith('t_wall') || p.kind.startsWith('t_tower'))).toBe(false);
     // (Every landmark's road comes in at a gate (Steve 2026-12-19).)

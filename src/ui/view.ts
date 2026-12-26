@@ -34,7 +34,7 @@ import { Fx } from './fx';
 import { Meteors } from './meteors';
 import { SkillFx } from './skillFx';
 import { SkillLooks, thrownLook, type Thrown, type Spot } from './skillLooks';
-import { bubbleMat, tint } from './glow';
+import { bubbleMat, LIFTED, tint } from './glow';
 import { HAZE, flashLight, updateLight, type Lamp } from './light';
 import { DARK, darkOf } from './halls';
 import { seaMat, wetSheet } from './water';
@@ -50,7 +50,7 @@ import { heightOf, rareModel, KODO_COATS, attach, figureOf, flash, loop, freeFig
 import { SwordTrail } from './trail';
 import type { RaceId } from './races';
 import { Folk, type Contact, type GiverMark } from './folk';
-import { QuestThings } from './questThings';
+import { ownGlow, QuestThings } from './questThings';
 import { Chests } from './chests';
 import { GatherNodes } from './gatherNodes';
 import { tierHere } from '../engine/professions';
@@ -63,7 +63,7 @@ import { FAR_LOOK } from './farLooks';
 import { actOf, beastActOf, RECOIL, STORM, stormOf, type Act } from './skillMoves';
 import { blowOf, dipAt, gaitOf, goAt, moveOf, onBeat, turnsOf, type Gait } from './moves';
 import { Warmer } from './warm';
-import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, TABLET, U, applyLook, aimAt, applyTone, blobMesh, gradeColour, markMob, outline, outlineFor, quickShaders, showOutlines } from './gfx';
+import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, TABLET, U, applyLook, aimAt, applyTone, blobMesh, flatDisc, ON_GROUND, gradeColour, markMob, outline, outlineFor, quickShaders, showOutlines } from './gfx';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lerpAngle = (a: number, b: number, t: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
@@ -804,6 +804,8 @@ const TOP_FOV = TOP.fov;
 
 /** Every mob's dizzy stars and health bar share these shapes. */
 const STAR_GEO = new THREE.OctahedronGeometry(0.09), STAR_MAT = new THREE.MeshBasicMaterial({ color: 0xffe25a });
+/** What flies as a model of its own (makeShot). */
+const THROWN = ['lm_q_hammer', 'lm_q_rock', 'lm_q_spear'] as const;
 const BAR_GEO = new THREE.PlaneGeometry(0.8, 0.07), FILL_GEO = new THREE.PlaneGeometry(0.76, 0.04).translate(0.38, 0, 0);
 export class View {
   readonly renderer: THREE.WebGLRenderer;
@@ -945,6 +947,7 @@ export class View {
     this.folk.reset(zone(seed));
     this.rift = new Portal(this.scene);
     this.things = new QuestThings(this.scene, this.glowTex);
+    for (const k of THROWN) void propGroup(k).catch(() => {}); // (fetched now, so the first thrown isn't late)
     this.chests = new Chests(this.scene, this.glowTex);
     this.nodes = new GatherNodes(this.scene, this.glowTex);
     this.usable = new Usable(this.scene);
@@ -1337,7 +1340,7 @@ export class View {
     setTimeout(() => {
       if (this.worldSeed !== seed) return;
       letGo([...here, ...this.stocked.last, ...this.ahead ? mobModels(zone(this.ahead.seed)) : [], ...s.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), e.rare)[0])]);
-      letGoProps(new Set([...this.world.kinds, ...this.ahead?.world?.kinds ?? [], ...this.nodes.kinds]));
+      letGoProps(new Set([...this.world.kinds, ...this.ahead?.world?.kinds ?? [], ...this.nodes.kinds, ...THROWN]));
     }, 3000); // (once what's on the screen has settled)
   }
   private warmer!: Warmer;
@@ -1497,15 +1500,14 @@ export class View {
     const d = ENEMIES[e.type];
     // The strike zone: a faint wedge showing where the hit will land, filling up as the wind-up runs.
     const sector = (opacity: number) => {
-      const g = new THREE.CircleGeometry(d.reach + 0.45, 28, -d.arc / 2, d.arc);
-      g.rotateX(-Math.PI / 2); g.rotateY(-Math.PI / 2);
-      return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xff3020, transparent: true, opacity, depthWrite: false }));
+      const g = flatDisc(d.reach + 0.45, -d.arc / 2, d.arc).rotateY(-Math.PI / 2);
+      return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xff3020, opacity, ...ON_GROUND.mat }));
     };
     const zone = new THREE.Group();
     zone.add(sector(0.18));
     const zoneFill = sector(0.4);
     zone.add(zoneFill);
-    zone.position.y = 0.03; zone.visible = false;
+    zone.position.y = ON_GROUND.y; zone.visible = false;
     this.scene.add(zone);
     // Dizzy stars for stunned and staggered enemies.
     const stars = new THREE.Group();
@@ -1629,7 +1631,7 @@ export class View {
     for (const e of cur.enemies) {
       seen.add(e.id);
       const was = this.enemies.get(e.id), shape = shapeOf(e);
-      if (was && was.type !== shape && enemyReady(shape, coatOf(e))) { this.removeEnemy(was); this.enemies.delete(e.id); this.fx.ring(new THREE.Vector3(e.pos.x, heightAt(e.pos.x, e.pos.z) + 0.06, e.pos.z), 1.4, 0xff9a40, 0.4, 0.6, 0.3); } // (a rival Druid shifting)
+      if (was && was.type !== shape && enemyReady(shape, coatOf(e))) { this.removeEnemy(was); this.enemies.delete(e.id); this.fx.ring(new THREE.Vector3(e.pos.x, 0.06, e.pos.z), 1.4, 0xff9a40, 0.4, 0.6, 0.3); } // (a rival Druid shifting)
       const v = this.enemies.get(e.id) ?? (enemyReady(shape, coatOf(e), e.rare) ? this.addEnemy(e) : null);
       if (!v) continue; // (its model still on its way: drawn once it's in)
       const e0 = prev.enemies.find(x => x.id === e.id) ?? e;
@@ -1930,7 +1932,7 @@ export class View {
       this.scene.add(v.sparkle);
     }
     v.sparkle.visible = true;
-    v.sparkle.position.set(x, heightAt(x, z), z);
+    v.sparkle.position.set(x, 0, z);
     v.sparkle.children.forEach((s, k) => {
       const m = (s as THREE.Sprite).material as THREE.SpriteMaterial;
       if (k === 0) { m.color.setHex(best); m.opacity = 0.4 + Math.sin(this.time * 3.5) * 0.18; s.scale.setScalar(2.2 + Math.sin(this.time * 3.5) * 0.3); return; }
@@ -1948,14 +1950,13 @@ export class View {
     if (v.nova) v.nova.ring.visible = m?.kind === 'nova';
     if (m?.kind !== 'nova') return;
     if (v.nova?.move !== e.move) {
-      if (v.nova) this.scene.remove(v.nova.ring);
-      const disc = (opacity: number) => { const g = new THREE.CircleGeometry(m.radius, 40); g.rotateX(-Math.PI / 2); return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: MOVE_COLOURS[m.look], transparent: true, opacity, depthWrite: false })); };
+      if (v.nova) { this.scene.remove(v.nova.ring); for (const o of v.nova.ring.children) (o as THREE.Mesh).geometry.dispose(); }
+      const disc = (opacity: number, inner = 0) => new THREE.Mesh(flatDisc(m.radius, 0, Math.PI * 2, inner), new THREE.MeshBasicMaterial({ color: MOVE_COLOURS[m.look], opacity, ...ON_GROUND.mat }));
       const ring = new THREE.Group(), fill = disc(0.34);
-      ring.add(disc(0.2), fill); this.scene.add(ring);
-      const rim = new THREE.RingGeometry(m.radius - 0.1, m.radius, 48); rim.rotateX(-Math.PI / 2); ring.add(new THREE.Mesh(rim, new THREE.MeshBasicMaterial({ color: MOVE_COLOURS[m.look], transparent: true, opacity: 0.85, depthWrite: false }))); // (its edge, so you see where to stand)
+      ring.add(disc(0.2), fill, disc(0.85, m.radius - 0.1)); this.scene.add(ring); // (and its edge, so you see where to stand)
       v.nova = { ring, fill, move: e.move! };
     }
-    v.nova!.ring.position.set(x, 0.035, z);
+    v.nova!.ring.position.set(x, ON_GROUND.y, z);
     v.nova!.fill.scale.setScalar(Math.max(0.05, 1 - e.t / (e.windT ?? 1)));
   }
 
@@ -1967,7 +1968,7 @@ export class View {
     if (u < 1) { v.aloft = true; return; }
     if (!v.aloft) return;
     v.aloft = false;
-    this.fx.ring(new THREE.Vector3(x, heightAt(x, z) + 0.06, z), Math.min(0.85, ENEMIES[v.type].radius * 2), 0xb8a888, 0.35, 0.4, 0.3);
+    this.fx.ring(new THREE.Vector3(x, 0.06, z), Math.min(0.85, ENEMIES[v.type].radius * 2), 0xb8a888, 0.35, 0.4, 0.3);
     if (this.time - this.fellAt > 0.07) { this.fellAt = this.time; sfx.bodyFall(); } // (a pack landing together: not all at once)
   }
 
@@ -2032,7 +2033,7 @@ export class View {
         if (!m) f.body.rotation.x = e.state === 'windup' ? -lean * 0.7 * Math.min(1, Math.max(0, 1 - Math.max(0, e.t - 0.06) / Math.min(last, d.windup)) * 1.8) : lean * (e.state === 'strike' ? 1 : (e.t / d.recover) ** 2);
         else f.body.rotation.x = e.state === 'windup' ? -GREAT.back * Math.min(1, (1 - e.t / (e.windT ?? 1)) * 1.6) : GREAT.down * Math.max(0, e.state === 'strike' ? 1 : e.t / d.recover); // (leaning back into it, and down with it)
         if (e.state === 'windup') {
-          v.zone.position.set(x, 0.03, z);
+          v.zone.position.set(x, ON_GROUND.y, z);
           v.zone.rotation.y = e.facing;
           v.zoneFill.scale.setScalar(Math.max(0.05, 1 - e.t / d.windup));
         }
@@ -2296,7 +2297,7 @@ export class View {
         case 'petBite': sfx.cue('s_bite', 0.45); if (this.pet) this.pet.biteT = 0; break;
         case 'petHurt': if (this.pet) this.pet.flashT = 0.08; break;
         case 'petDown': this.fx.text(at(s.pet?.pos.x ?? p.pos.x, s.pet?.pos.z ?? p.pos.z, 1.4), 'Your pet has fallen', ''); if (s.pet) sfx.voice(PET_FAMILIES[s.pet.family].model, 'd'); break;
-        case 'globeTaken': { const w = new THREE.Vector3(e.pos.x, heightAt(e.pos.x, e.pos.z) + 0.5, e.pos.z); this.fx.ring(w.clone().setY(w.y - 0.4), 1.2, 0xff4050, 0.4, 0.25); this.fx.sparksAt(w, new THREE.Vector3(0, 1, 0), 12, 0xff8090); sfx.globe(); buzz(15); this.fx.text(new THREE.Vector3(this.player.root.position.x, 0, this.player.root.position.z), `+${e.heal}`, 'heal'); break; }
+        case 'globeTaken': { const w = new THREE.Vector3(e.pos.x, 0.5, e.pos.z); this.fx.ring(w.clone().setY(w.y - 0.4), 1.2, 0xff4050, 0.4, 0.25); this.fx.sparksAt(w, new THREE.Vector3(0, 1, 0), 12, 0xff8090); sfx.globe(); buzz(15); this.fx.text(new THREE.Vector3(this.player.root.position.x, 0, this.player.root.position.z), `+${e.heal}`, 'heal'); break; }
         case 'kill': { sfx.kill(); const k = s.enemies.find(x => x.id === e.id); if (k) sfx.voice(voiceOf(k), 'd'); break; }
         case 'grip': this.fx.smoke.puff(e.from.x, e.from.z, 0.5, 5, this.fx.rubble.dust(), { size: 0.7, alpha: 0.5 }); break;
         case 'charge': if (this.cls === 'knight') sfx.charge(); else sfx.cue(MOVE_SOUNDS[ownMove(this.cls, 'charge')] ?? 's_leap'); this.fx.smoke.puff(p.pos.x, p.pos.z, 0.5, 4, this.fx.rubble.dust(), { size: 0.8, alpha: 0.42 }); this.fx.ring(at(p.pos.x, p.pos.z), 0.9, 0xffffff, 0.25, 0.1, 0.5); break;
@@ -2399,7 +2400,7 @@ export class View {
         case 'mats': {
           // A vein, herb or pool picked as you pass: a burst in its colour, and what came of it over your head.
           if (e.from === 'quest' || e.from === 'mob') break;
-          const o = at(e.pos.x, e.pos.z, heightAt(e.pos.x, e.pos.z)), c = GatherNodes.shine(e.from, tierHere(zoneKind(s.worldSeed), s.level));
+          const o = at(e.pos.x, e.pos.z, 0), c = GatherNodes.shine(e.from, tierHere(zoneKind(s.worldSeed), s.level));
           sfx.gathered(e.from); buzz([12, 30, 18]);
           this.fx.ring(o.clone().setY(o.y + 0.06), e.from === 'fish' ? 2 : 1.4, c, 0.5, 0.22, 0.7);
           this.fx.sparksAt(o.clone().setY(o.y + 0.7), new THREE.Vector3(0, 1.8, 0), 18, c);
@@ -2407,7 +2408,7 @@ export class View {
         }
         case 'proc': {
           // A talent's (a move free, or ready, or saved from death) or an enchantment going off: fire off the blow, life drawn to you, or a gold light as the fury comes on.
-          const o = at(e.pos.x, e.pos.z, heightAt(e.pos.x, e.pos.z)), [c, r] = e.what === 'burn' ? [0xff8a30, 0.9] : e.what === 'drain' ? [0x60e070, 1.1] : e.what === 'free' ? [0x80c8ff, 1.2] : e.what === 'ready' ? [0xffd860, 1.2] : [0xffd860, 1.7];
+          const o = at(e.pos.x, e.pos.z, 0), [c, r] = e.what === 'burn' ? [0xff8a30, 0.9] : e.what === 'drain' ? [0x60e070, 1.1] : e.what === 'free' ? [0x80c8ff, 1.2] : e.what === 'ready' ? [0xffd860, 1.2] : [0xffd860, 1.7];
           this.fx.sparksAt(o.clone().setY(o.y + 1), new THREE.Vector3(0, 1.4, 0), e.what === 'rally' || e.what === 'saved' ? 22 : 10, c);
           this.fx.ring(o.clone().setY(o.y + 0.06), r, c, 0.4, 0.2, 0.6);
           if (e.what === 'rally' || e.what === 'saved') sfx.holy();
@@ -2450,7 +2451,7 @@ export class View {
         case 'looted': {
           // Loot (AoE): a rustle of the pouch, and a puff of gold off every body it came from.
           sfx.pickup(); buzz(12);
-          for (const id of e.ids) { const v = this.enemies.get(id); if (v) this.fx.sparksAt(v.fig.root.position.clone().setY(heightAt(v.fig.root.position.x, v.fig.root.position.z) + 0.3), new THREE.Vector3(0, 1.2, 0), 10, 0xffd860); }
+          for (const id of e.ids) { const v = this.enemies.get(id); if (v) this.fx.sparksAt(v.fig.root.position.clone().setY(0.3), new THREE.Vector3(0, 1.2, 0), 10, 0xffd860); }
           break;
         }
         case 'questItem': {
@@ -2597,6 +2598,13 @@ export class View {
   private makeFurious(o: THREE.Object3D) {
     o.userData.comet = { made: 'fire', size: ((o.userData.comet as Thrown | undefined)?.size ?? 0.5) * 1.5, colour: FURY_FIRE, core: 0xffe9b0, tail: 5 } satisfies Thrown; o.scale.multiplyScalar(1.6); o.userData.glow = FURY_FIRE;
   }
+  /** What's thrown that has a model of its own (scripts/blender/lm_quest.py), put into `into` at `size` (lit from within in `glow`); fetched at the start, so the first isn't late. */
+  private thrown(kind: typeof THROWN[number], into: THREE.Object3D, size: number, glow?: number, bright = 0) {
+    void propGroup(kind).then(m => { m.scale.setScalar(size); if (glow !== undefined) for (const mat of ownGlow(m, glow)) mat.emissiveIntensity = bright; into.add(m); }, () => { /* (no model: its glow alone) */ });
+  }
+  private halo(colour: number, size: number, opacity: number) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: colour, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false })); s.scale.setScalar(size); return s;
+  }
   private makeShot(sh: Shot): THREE.Object3D {
     if (sh.kind === 'spell') { // (a caster's: the wand's bolt, or a spell's own look: skillLooks.ts)
       const g = new THREE.Group(), look = thrownLook(this.cls, sh.ability && ownMove(this.cls, sh.ability)); g.userData.glow = look.colour; g.userData.comet = look;
@@ -2610,10 +2618,8 @@ export class View {
       return g;
     }
     if (sh.kind === 'hammer') { // (the Paladin's Hammer of Justice: a golden hammer of light, tumbling end over end)
-      const g = new THREE.Group(), spin = new THREE.Group(), gold = new THREE.MeshBasicMaterial({ color: 0xffe8a0 }); g.userData.glow = 0xffc040;
-      const haft = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.8, 6), gold); haft.position.y = -0.1; spin.add(haft);
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 0.24), gold); head.position.y = 0.3; spin.add(head);
-      spin.add(new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffc040, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false })));
+      const g = new THREE.Group(), spin = new THREE.Group(); g.userData.glow = 0xffc040;
+      this.thrown('lm_q_hammer', spin, 1.2, 0xffa820, 0.1); g.add(this.halo(0xffb030, 1.9, 0.3));
       g.add(spin);
       return g;
     }
@@ -2623,15 +2629,11 @@ export class View {
       return g;
     }
     if (sh.kind === 'spear') { // (a dryad spearmaiden's: a red shaft and a gold leaf blade, point first)
-      const g = new THREE.Group(), wood = new THREE.MeshLambertMaterial({ color: 0x8a2a1c }), gold = new THREE.MeshLambertMaterial({ color: 0xf0c050, emissive: 0x3a2a00 });
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.7, 6), wood); shaft.rotation.x = Math.PI / 2; g.add(shaft);
-      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.42, 4), gold); tip.rotation.x = Math.PI / 2; tip.position.z = 1.06; tip.scale.set(1, 1, 0.35); g.add(tip);
+      const g = new THREE.Group(), shaft = new THREE.Group(); shaft.rotation.x = Math.PI / 2; g.add(shaft); this.thrown('lm_q_spear', shaft, 1);
       return g;
     }
     if (sh.kind === 'rock') { // (a kobold rockcaller's: a lump of stone in a green glow)
-      const g = new THREE.Group();
-      g.add(new THREE.Mesh(new THREE.DodecahedronGeometry(0.3, 0), new THREE.MeshLambertMaterial({ color: 0x8a7458, flatShading: true })));
-      g.add(new THREE.Mesh(new THREE.SphereGeometry(0.48, 10, 8), new THREE.MeshBasicMaterial({ color: 0x70d040, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })));
+      const g = new THREE.Group(); this.thrown('lm_q_rock', g, 1.15); g.add(this.halo(0x70d040, 1.5, 0.5));
       return g;
     }
     const [colour, core] = sh.kind === 'waterbolt' ? [0x1a78e0, 0x8fe0ff] : sh.kind === 'hex' ? [0x40c020, 0xd0ff90] : sh.kind === 'shadow' ? [0x6a20d0, 0xe0b0ff] : sh.kind === 'moonfire' ? [0xd040c0, 0xfff0ff] : sh.kind === 'lightning' ? [0x7a6cff, 0xf0fcff] : [0xff7a20, 0xffe080]; // (seawater, a troll witch doctor's green hex, an orc doomcaller's violet shadow bolt, a harpy stormcaller's lightning, or fire)
@@ -2707,8 +2709,8 @@ export class View {
   }
 
   private pool(r: number, colour: number, opacity: number) {
-    const m = new THREE.Mesh(new THREE.CircleGeometry(r, 32), new THREE.MeshBasicMaterial({ map: this.glowTex, color: colour, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false }));
-    m.rotation.x = -Math.PI / 2; return m;
+    const m = new THREE.Mesh(flatDisc(r), new THREE.MeshBasicMaterial({ map: this.glowTex, color: colour, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false }));
+    return m;
   }
 
   /** The swamp's own bits: a soft glow round each glowing toadstool. */
@@ -2809,8 +2811,8 @@ export class View {
     const big = rarity === 'epic' ? 1.8 : 1; // (an epic's beam: wider and brighter, seen from right across the zone)
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * big, 0.3 * big, 9, 16, 1, true), new THREE.ShaderMaterial({
       uniforms: { c: { value: new THREE.Color(lc.beam) }, t: { value: 0 } },
-      vertexShader: 'varying float vY; void main() { vY = position.y / 9.0 + 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform vec3 c; uniform float t; varying float vY; void main() { float a = pow(clamp(1.0 - vY, 0.0, 1.0), 1.6) * (0.75 + 0.25 * sin(t * 4.0)); gl_FragColor = vec4(c * a, a); }',
+      vertexShader: LIFTED,
+      fragmentShader: 'uniform vec3 c; uniform float t; varying vec2 vUv; void main() { float a = pow(clamp(1.0 - vUv.y, 0.0, 1.0), 1.6) * (0.75 + 0.25 * sin(t * 4.0)); gl_FragColor = vec4(c * a, a); }',
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     }));
     beam.position.y = 4.5; beam.name = 'beam';
@@ -2884,14 +2886,14 @@ export class View {
       const orb = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 12), new THREE.MeshStandardMaterial({ color: 0xd8202a, emissive: 0xff2030, emissiveIntensity: 0.9, roughness: 0.3 }));
       orb.name = 'orb'; grp.add(orb);
       const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: 0xff3040, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.8 }));
-      halo.scale.setScalar(1.5); grp.add(halo);
-      grp.position.set(g.pos.x, heightAt(g.pos.x, g.pos.z), g.pos.z);
+      halo.scale.setScalar(1.5); grp.add(halo); grp.add(blobMesh(0.22));
+      grp.position.set(g.pos.x, 0, g.pos.z);
       this.scene.add(grp); this.globeMeshes.set(g.id, grp);
     }
     for (const [id, grp] of this.globeMeshes) {
       if (!live.has(id)) { this.scene.remove(grp); this.globeMeshes.delete(id); continue; }
       const y = 0.45 + Math.sin(this.time * 3 + id) * 0.08;
-      for (const c of grp.children) c.position.y = y;
+      for (const c of grp.children) if ((c as THREE.Mesh).material !== BLOB_MAT) c.position.y = y; // (its shadow stays down)
     }
   }
 
@@ -2911,8 +2913,8 @@ export class View {
     // The Hearthstone's cast: a blue light gathering round him, motes rising.
     if (this.hearthGlow > 0) {
       this.hearthGlow += dt;
-      if (Math.random() < dt * 14) { const a = Math.random() * 6.28, r = 0.4 + Math.random() * 0.5; this.fx.sparksAt(new THREE.Vector3(px + Math.sin(a) * r, 0.2 + heightAt(px, pz), pz + Math.cos(a) * r), new THREE.Vector3(0, 1.6, 0), 1, 0x8cc4ff); }
-      if (Math.random() < dt * 1.6) this.fx.ring(new THREE.Vector3(px, 0.05 + heightAt(px, pz), pz), 1.1, 0x7fb8ff, 0.6, 0.1, 0.5);
+      if (Math.random() < dt * 14) { const a = Math.random() * 6.28, r = 0.4 + Math.random() * 0.5; this.fx.sparksAt(new THREE.Vector3(px + Math.sin(a) * r, 0.2, pz + Math.cos(a) * r), new THREE.Vector3(0, 1.6, 0), 1, 0x8cc4ff); }
+      if (Math.random() < dt * 1.6) this.fx.ring(new THREE.Vector3(px, 0.05, pz), 1.1, 0x7fb8ff, 0.6, 0.1, 0.5);
     }
   }
 

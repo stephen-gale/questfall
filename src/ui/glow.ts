@@ -10,15 +10,17 @@ const raw = (hex: number) => new THREE.Color().setHex(hex, THREE.LinearSRGBColor
 export type GlowMat = THREE.ShaderMaterial & { uniforms: { c: { value: THREE.Color }; t: { value: number }; a: { value: number } } };
 export function tint(m: THREE.ShaderMaterial, colour: number) { (m.uniforms.c.value as THREE.Color).setHex(colour, THREE.LinearSRGBColorSpace); }
 
-const VERT = `#include <common>
+/** The plain vertex shader for anything drawn in the world by a shader of its own: with the standard chunk, so the hills lift it as they do all else (terrain.ts); written out by hand,
+ *  a beam or a pillar stood in the hill, or over the hollow. */
+export const LIFTED = `#include <common>
 varying vec2 vUv; void main() { vUv = uv; vec3 transformed = position;
 #include <project_vertex>
-}`; // (the standard chunk, so the hills lift it as they do all else: terrain.ts)
+}`;
 const NOISE = `float gH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float gN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(gH(i), gH(i + vec2(1.0, 0.0)), f.x), mix(gH(i + vec2(0.0, 1.0)), gH(i + vec2(1.0, 1.0)), f.x), f.y); }`;
 const make = (fragment: string, uniforms: Record<string, THREE.IUniform> = {}) => new THREE.ShaderMaterial({
   uniforms: { c: { value: raw(0xffffff) }, t: { value: 0 }, a: { value: 1 }, ...uniforms },
-  vertexShader: VERT, fragmentShader: `uniform vec3 c; uniform float t, a; varying vec2 vUv;\n${NOISE}\n${fragment}`,
+  vertexShader: LIFTED, fragmentShader: `uniform vec3 c; uniform float t, a; varying vec2 vUv;\n${NOISE}\n${fragment}`,
   transparent: true, depthWrite: false, side: THREE.DoubleSide,
   blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
 }) as GlowMat;

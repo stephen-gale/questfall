@@ -1993,7 +1993,7 @@ async function start() {
     boardMark.visible = hand || !!at && state.givers.some(g => g.status === 'offer' && g.where === hereKind(state));
     if (!at || !boardMark.visible) return;
     const tex = markTexture(hand ? '?' : '!'); if (boardMark.material.map !== tex) { boardMark.material.map = tex; markScale(boardMark, hand ? '?' : '!'); }
-    boardMark.position.set(at.x, heightAt(at.x, at.z) + BOARD_AT.mark + Math.sin(performance.now() / 1000 * MARK.speed) * MARK.bob, at.z);
+    boardMark.position.set(at.x, BOARD_AT.mark + Math.sin(performance.now() / 1000 * MARK.speed) * MARK.bob, at.z);
   };
   /** The board's card: the zone's three quests, to accept, or to hand in once they're all done. */
   /** What a quest pays for professions. */
