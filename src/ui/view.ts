@@ -1130,7 +1130,7 @@ export class View {
     this.debuffImg.set(id, img); img.src = ABILITY_ICON(id, this.weapon);
     return mat;
   }
-  private weapon: Weapon = 'sword';
+  private weapon?: Weapon;
   /** The debuffs follow their buttons: the icons for the weapon type in your main hand. */
   rendIcon(weapon: Weapon) {
     this.weapon = weapon;

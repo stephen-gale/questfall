@@ -224,7 +224,7 @@ const HEARTH_ICON = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGr
 
 
 // Fill the buttons with their icons, and put them in their places (src/ui/layout.ts).
-let iconWeapon: Weapon = 'sword';
+let iconWeapon: Weapon | undefined;
 /** Every ability's button glows in its own colour for a moment as it's used (PRESS_SHOW_MS), throwing out rings. */
 const PRESS_SHOW_MS = 450;
 const RING: Partial<Record<AbilityId, string>> = {
@@ -235,7 +235,7 @@ const RING: Partial<Record<AbilityId, string>> = {
 };
 for (const [id, [c]] of Object.entries(ARCHER_GLYPH) as [AbilityId, [string, string]][]) RING[id] ??= c; // (the newer classes': their glyph's colour)
 const pressedUntil: Partial<Record<AbilityId, number>> = {};
-function dressButtons(weapon: Weapon = 'sword') {
+function dressButtons(weapon?: Weapon) {
   for (const id of MY_IDS) {
     if (BIGS.includes(id) && id !== BIG) continue;
     const el = abilityBtn[id];
@@ -1970,7 +1970,7 @@ async function start() {
       <small class="hint">${profile.level < TALENT_LEVEL ? `First point at level ${TALENT_LEVEL}` : `${free} point${free === 1 ? '' : 's'} to spend${spend || !free ? '' : ` at the ${hall(profile.cls).name} in your city`}`}</small>
       <div class="scroll tree${d ? ' picked' : ''}" style="background-image: linear-gradient(#0b0a0c99, #0b0a0cbb), url(${asset(`vistas/${TREE_BACK[CLS]}.webp`)})">${[...new Set(TREE.map(x => x.tier))].map(tier => `<div class="tier${tierOpen(t, tier, CLS) ? '' : ' locked'}">${TREE.filter(x => x.tier === tier).map(x => {
         const n = t[x.id] ?? 0;
-        return `<button class="tal${n ? ' has' : ''}${n === x.max ? ' max' : ''}${x === d ? ' sel' : ''}${spend && canLearn(t, profile.level, x.id, CLS) ? ' can' : ''}" data-tal="${x.id}" aria-label="${x.name}">${talentIcon(CLS, x.id, 48)}<i>${n}/${x.max}</i></button>`;
+        return `<button class="tal${n ? ' has' : ''}${n === x.max ? ' max' : ''}${x === d ? ' sel' : ''}${spend && canLearn(t, profile.level, x.id, CLS) ? ' can' : ''}" data-tal="${x.id}" aria-label="${x.name}">${talentIcon(CLS, x.id, 48, mods(state).weapon)}<i>${n}/${x.max}</i></button>`;
       }).join('')}</div>`).join('')}</div>
       <div class="talfoot">${d ? `<div class="talinfo${had ? ' swap' : ' rise'}"><div><b>${d.name}</b><span>${d.text(Math.max(1, r))}</span>${r && r < d.max ? `<small>Next rank: ${d.text(r + 1)}</small>` : lock ? `<small class="lock">${lock}</small>` : ''}</div>${spend ? `<button id="learn" ${can ? '' : 'disabled'}>Learn</button>` : ''}</div>` : ''}
       ${spend ? `<div class="row"><button id="reset" class="alt half" ${spent(t) ? '' : 'disabled'}>Reset</button><button id="back" class="half">Back</button></div>` : '<button id="back">Back</button>'}</div>`, false, refresh);

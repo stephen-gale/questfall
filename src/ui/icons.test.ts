@@ -3,9 +3,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CLASS_TALENTS } from '../engine/talents';
-import type { ClassId } from '../engine/loot';
-import { ABILITIES, JUNK, PET_FAMILIES, type AbilityId, type PetFamily, type Weapon } from '../engine/tuning';
-import { ABILITY_ICON, petIcon } from './layout';
+import { CLASS_GEAR, type ClassId } from '../engine/loot';
+import { ABILITIES, CLASS_ABILITIES, JUNK, PET_FAMILIES, type AbilityId, type PetFamily, type Weapon } from '../engine/tuning';
+import { ABILITY_ICON, WITH_WEAPON, petIcon } from './layout';
 import { talentIcon } from './talentIcons';
 
 const files = (dir: string) => new Set(readdirSync(`public/${dir}`) as string[]);
@@ -14,7 +14,10 @@ const shown = (html: string) => /\/([^/]+\.webp)/.exec(html)![1];
 describe('painted icons', () => {
   it('abilities, whatever the weapon', () => {
     const have = files('abilities');
-    for (const id of Object.keys(ABILITIES) as AbilityId[]) for (const w of ['sword', 'axe', 'mace', 'spear', 'dagger'] as Weapon[]) expect(have, id).toContain(ABILITY_ICON(id, w).split('/').pop());
+    for (const id of Object.keys(ABILITIES) as AbilityId[]) for (const w of [undefined, 'sword', 'axe', 'mace', 'spear', 'dagger', 'fist'] as (Weapon | undefined)[]) expect(have, id).toContain(ABILITY_ICON(id, w).split('/').pop());
+  });
+  it('the weapon shown is the one held, for every kind its class fights with', () => {
+    for (const cls of ['knight', 'rogue', 'paladin'] as const) for (const id of CLASS_ABILITIES[cls]) if (WITH_WEAPON[id]) for (const w of CLASS_GEAR[cls].weapons) expect(ABILITY_ICON(id, w as Weapon)).toContain(`${id}_${w}.webp`);
   });
   it('talents', () => {
     const have = new Set([...files('abilities'), ...files('talents')]);
