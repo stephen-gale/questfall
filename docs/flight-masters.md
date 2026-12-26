@@ -23,8 +23,9 @@ roost: `ROOSTED` in `src/ui/folk.ts`; flown: `View.FLIERS` in `src/ui/view.ts`. 
 | `flyer_deathless` | Michael Garrett, Karos Razok | open brown vest, green breeches, purple garter, bone-spiked shoulder, pink goggles | silverpine, tirisfal | matches; stands straight, no broom |
 | `flyer_goblin` | Krexcil, Gryfe | dark leather | crater, netherstorm | matches |
 | `snowflyer_goblin` | Skizzle Slickslide, Arzo Safeflight | white fur | stormpeaks, wintergrasp | matches; no hat |
-| `flywoman_draenei` | Furgu, Munci | maroon top, white breeches | zangarmarsh, nagrand | matches |
+| `flywoman_draenei` | Furgu, Munci | maroon top, white breeches | zangarmarsh, nagrand, azuremyst, bloodmyst | matches |
 | `flyer_highelf` | Aludane Whitecloud | violet waistcoat, white sleeves | crystalsong | matches |
+| `flyer_bloodelf` | Skymistress Gloaming, Skymaster Sunwing | red top and breeches, one gold-edged shoulder, tan boots | eversong, ghostlands | matches |
 | `northflyer_human` | Tomas Riverwell, Rodney Wells | gold and blue | borean, dragonblight | matches |
 | `argent_human`, `argentwoman_orc` | Aedan Moran; Gurric | the Argent grey tabard | icecrown; zuldrak | matches; no plate shoulders |
 | the townswomen | Vana Grey; Pricilla Winterwind | a plain dress; a robe | grizzly; howlingfjord | existing townsfolk |
@@ -40,6 +41,7 @@ the nearest that suits.
 | hippogryph | the night elves', and wherever WoW's keeps them (felwood, zangarmarsh, nagrand) | a low, dark, curved cradle of hay on red posts; a low table with a blue candle, a bowl | Talonbranch Glade, Rut'theran Village | stag's head on violet, on a pale bent pole |
 | wyvern | the orcs' and tauren's | upright split logs bound in rope, hay on top; a barrow, a drum, straw | Wyvern, Wyvern Roost, Wind Rider Roost Thunder Bluff | wyvern on oxblood |
 | bat | the Forsaken's | a crooked post and beam with iron skulls, a spiked hoop, chains and rings, the bat hung asleep; a shovel, a bucket, dirty straw | The Sepulcher | bat on black: no picture found, so ours |
+| dragonhawk | the Blood Elves' (eversong, ghostlands) | a cream and ochre dais with a red cushion, gold horns curling up round it | Silvermoon's | phoenix on red |
 
 The banners are after WoW's own flight-point signs (Flight master gryphon, hippogryph, wyvern).
 

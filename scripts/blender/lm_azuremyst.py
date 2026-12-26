@@ -10,7 +10,7 @@ from lm_eversong import hutstilts, ROPEP
 import lm_elven as el
 ST = Stone('#8a98a0', '#7c8a94', '#98a6ac', '#b0bcc0', '#5e6c78', '#42505c'); MARB = Stone('#8ea092', '#7e9084', '#9cae9e', '#b2c2b0', '#5e7468', '#465a50')
 HW = P('#8f96a6', '#c6cad4', 0.6, 0.22, var='#80879a'); HG = P('#4c5468', '#747e94', 0.6, 0.25, var='#424a5e'); STR = P('#40303a', '#644c56', 0.62, 0.3, var='#36282f'); PANE = lit('#ff6c9c', '#d43c74', 0.4); PANEV = lit('#c060ff', '#8a30d8', 0.4); BRASS = P('#80602c', '#ac8844', 0.65, 0.25)
-SEAROCK = Paint('#485856', top='#74847c', dark=0.55, blotch=0.35, var='#3e4e50', smooth=True); FIR = Paint('#4a4048', top='#6c6068', dark=0.5, blotch=0.35, var='#3c343e'); FIRL = Paint('#2a3648', top='#50607a', dark=0.5, blotch=0.4, smooth=True); PINKL = Paint('#8c3868', top='#d874a4', dark=0.55, blotch=0.45, smooth=True); TWIGP = P('#5a4a5c', '#746076', 0.7, 0.3)
+SEAROCK = Paint('#485856', top='#74847c', dark=0.55, blotch=0.35, var='#3e4e50', smooth=True); FIR = Paint('#4a4048', top='#6c6068', dark=0.5, blotch=0.35, var='#3c343e'); FIRL = Paint('#2f3d42', top='#566a70', dark=0.5, blotch=0.4, smooth=True); PINKL = Paint('#8c3868', top='#d874a4', dark=0.55, blotch=0.45, smooth=True); TWIGP = P('#5a4a5c', '#746076', 0.7, 0.3)
 SEA = Paint('#4c9094', top='#64a8a8', dark=1.0, blotch=0); SAND = Paint('#8c7c68', top='#a89680', dark=0.85, blotch=0.3); LOGB = Paint('#6a4c34', top='#927050', dark=0.55, blotch=0.35, var='#583e2a'); LOGIN = P('#b48e58', '#cca870', 0.8, 0.25); WICK = P('#6e4c28', '#94703c', 0.62, 0.35); PLANKR = P('#a07858', '#c49c78', 0.68, 0.3)
 
 def patch(k, prof, a0, a1, paint, t=0.16, n=8, at=(0, 0, 0), squash=1.0):

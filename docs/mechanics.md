@@ -687,7 +687,7 @@ out as they next enter the world (`settle`), the rest is dropped.
   | Somebody's Cat | collect | 7 lynx collars | Eversong's and the Ghostlands' lynxes | 60% | 255 |
   | Other People's Post | collect | 8 Sunhawk missives | Bloodmyst's Sunhawks | 60% | 260 |
   | Uninvited | slay | slay 11 blood elves | Azuremyst's and Bloodmyst's blood elves | every kill | 200 |
-  | Here, Kitty | slay | slay 8 Amani lynxes | Amani lynxes | every kill | 195 |
+  | Here, Kitty | slay | slay 8 lynxes | Lynxes | every kill | 195 |
   | Bear Necessities | slay | slay 6 war bears | War bears | every kill | 200 |
   | Out With It | slay | slay 5 Doomfire Destroyers | Doomfire Destroyers | every kill | 205 |
   | Mind the Teeth | slay | slay 6 fleshbeasts | Fleshbeasts | every kill | 200 |
@@ -3192,6 +3192,7 @@ star marks it on the mini map and the full map; out of the mini map's window, it
 | imp | Fire Bolt, Friends! |
 | owlbeast | Moonfire, Falling Stars |
 | trollhexer, foresttrollhexer, sandtrollhexer | Hex Bolt, Healing Ward |
+| arcaneelemental | Arcane Bolt, Arcane Explosion |
 | nagacaster, valkyr, airelemental, taurencaster, centaurcaster, gnollmystic, nightelfdruid | Lightning Bolt, Whirling Gust |
 | earthcaller | Rock Shard, Earth Spike |
 | necromancer, duskdoomsayer, worgencaster, orccaster | Shadow Bolt, Curse of Agony |

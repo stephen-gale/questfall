@@ -4,7 +4,7 @@ Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. Dungeons
 and raids are played from the Meeting Stone (Steve, 2026-12-24): its boss waits in his own room, and ends it. An outdoor zone's is its boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
-**305 of 305 are in the game.** Every zone has its guardian.
+**309 of 309 are in the game.** Every zone has its guardian.
 
 Names stay as WoW's with a small change of spelling, except where the zone maps already use the name as it is (Hogger, Herod...).
 
@@ -104,6 +104,10 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Blade's Edge | Grulloc | Grulloc | stand-in body, its own to come | **In the game**: Bone Crunch, Hurl Boulder, Grow, Feed Me! |
 | Netherstorm | Dimensius the All-Devouring | Dimensius the All-Devouring | stand-in body, its own to come | **In the game**: Shadow Spiral, Shadow Vault, Feed on Them, Devour |
 | Shadowmoon Valley | Doomwalker | Doomwalker | stand-in body, its own to come | **In the game**: Overrun, Earthquake, Chain Lightning, Crush Armor |
+| Eversong Woods | Chieftain Zul'Marosh | Chieftain Zul'Marosh | the players' troll | **In the game**: Cleave, Frenzy, Call of the Amani |
+| Ghostlands | Dar'Khan Drathir | Dar'Khan Drathir | the players' Blood Elf | **In the game**: Shadow Bolt Volley, Shadow Nova, Raise Dead |
+| Azuremyst Isle | Warlord Sriss'tiz | Warlord Sriss'tiz | naga, recoloured and grown | **In the game**: Tidal Slam, Frenzy, Out of the Deep |
+| Bloodmyst Isle | Sironas | Sironas | the eredar body of Alythess, dressed after her picture | **In the game**: Immolate, Uppercut, Feeding on the Coil |
 | Stratholme Service Entrance | Baron Rivendare | Baron Rivendare | the players' human, in the saddle | **In the game**: Ride Down, Unholy Aura, Shadow Bolt, Raise Dead |
 | Hellfire Ramparts | Vazruden the Herald and Nazan | Vazruden the Herald | his mount Nazan, a body of its own | **In the game**: Fireball, Cone of Fire, Bellowing Roar, To the Ramparts |
 | The Blood Furnace | Keli'dan the Breaker | Keli'dan the Breaker | the players' orc | **In the game**: Shadow Bolt Volley, Burning Nova, Channelers |

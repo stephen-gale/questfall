@@ -99,6 +99,21 @@ scenery over its look (`src/engine/scenery.ts`).
 | [Netherstorm](zone-maps/netherstorm.jpg) | `netherstorm` | Netherstorm | 60 | Area 52 | canyons |
 | [Shadowmoon Valley](zone-maps/shadowmoon.jpg) | `shadowmoon` | Shadowmoon Valley | 60 | Wildhammer Stronghold | peaks |
 
+## The Blood Elves' and the Draenei's
+
+Steve, 2026-12-26: "Blood elf and Draenai seem to be missing. If they are, we need full census on the areas" (`WOW_SET=newlands`, `scripts/wow-maps/newlands/`; data in
+`src/engine/maps/newlands.ts`). Eversong and the Ghostlands are the Horde's alone, Azuremyst and Bloodmyst the Alliance's. Each has a second country of its own ground, trees and light
+(`Cave.patch`): the Dead Scar, Deathholme, Ammen Vale, Bloodmyst's clean south.
+
+| Zone | Code | WoW's | Level | Settlement | Look |
+|---|---|---|---|---|---|
+| [Eversong Woods](zone-maps/eversong.jpg) | `eversong` | Eversong Woods | 1 | Falconwing Square | plains |
+| [Ghostlands](zone-maps/ghostlands.jpg) | `ghostlands` | Ghostlands | 16 | Tranquillien | haunted |
+| [Azuremyst Isle](zone-maps/azuremyst.jpg) | `azuremyst` | Azuremyst Isle | 1 | Azure Watch | moonwood |
+| [Bloodmyst Isle](zone-maps/bloodmyst.jpg) | `bloodmyst` | Bloodmyst Isle | 16 | Blood Watch | moonwood |
+
+WoW's other zones that ours has not: the Isle of Quel'Danas (dailies and Sunwell Plateau, which is its own place here; Steve asked for it only if needed: it isn't) and Hrothgar's Landing.
+
 ## Dungeons
 
 Zones like the rest: quests are taken to them from the board and they're flown to. Corridors and large rooms, wide and

@@ -116,3 +116,14 @@ villages in Desolace, thorn dens for the Barrens' quilboar, harpy roosts, ogre c
 the Hinterlands, bandit camps in Alterac, the digs in the Badlands. The Overlook Cliffs and Ironstone Plateau are bare crags in their zone's
 stone (`crag`). No tree stands over a landmark or between it and the camera (`unhide` in world.ts). Three places with nothing of ours like them have no set piece
 (the Cleft, Thistleshrub Valley, Irontree Woods).
+
+## Eversong, the Ghostlands and the draenei's isles (2026-12-26)
+
+From 183 pictures of the four zones. Models of their own in `scripts/blender/lm_newlands.py` (trees, rocks, plants, wreckage), placed by `HOME_SCENERY`.
+
+| Zone | What WoW's has | Ours |
+|---|---|---|
+| Eversong Woods | great cream trunks under gold leaf, small red and rose trees, tan thumbs of rock, curled lamps, cobbled roads; the Dead Scar burnt through the middle | the same; green turf (at first it was all ochre), the Scar with spikes, bones and char |
+| Ghostlands | bone-pale dead trees hung with web, blue slate, teal weed, a dim blue-green night; the Scar and Deatholme brown | the same; its pools are real water |
+| Azuremyst Isle | slate-blue firs far over your head, rose trees, grey-green rock, tall teal weed, violet crystal and hull off the ship; Ammen Vale carpeted in magenta and blue flowers | the same, the vale a country of its own |
+| Bloodmyst Isle | the same firs, some crimson, some bare; maroon rock, gold weed, red crystal under a burning sky; clean in the south-east | the same |

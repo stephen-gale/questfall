@@ -14,7 +14,7 @@ const zones = (process.env.Z ?? '').trim().split(/[\s,]+/).filter((_, i) => i % 
   await p.goto(`http://127.0.0.1:${srv.address().port}/#autotest`); await p.waitForTimeout(1200);
   const start = async cls => {
     await p.goto(`http://127.0.0.1:${srv.address().port}/logo.webp`); // (off the game's own page, which saves the last class's world as it's left)
-    await p.evaluate(cls => { sessionStorage.setItem('laststand-home', '1'); localStorage.clear(); localStorage.setItem('laststand-character', JSON.stringify({ cls, level: 60, cap60: true, xp: 0, xpScale: 10, talents: {}, name: 'Test', worn: {}, bag: [], nextItem: 20, gold: 99999, welcomed: true, trainerCard: true, talentCard: true, hints: ['move', 'mash'] })); }, cls);
+    await p.evaluate(([cls, race]) => { sessionStorage.setItem('laststand-home', '1'); localStorage.clear(); localStorage.setItem('laststand-character', JSON.stringify({ cls, race, level: 60, cap60: true, xp: 0, xpScale: 10, talents: {}, name: 'Test', worn: {}, bag: [], nextItem: 20, gold: 99999, welcomed: true, trainerCard: true, talentCard: true, hints: ['move', 'mash'] })); }, [cls, process.env.SIDE === 'horde' ? 'orc' : 'human']);
     await p.goto(`http://127.0.0.1:${srv.address().port}/#autotest`); await p.waitForSelector('#go', { timeout: 90000 }); await p.waitForTimeout(700); await p.click('#go'); await p.waitForTimeout(3000);
   };
   const cls = CLS ? CLS.split(',') : null;

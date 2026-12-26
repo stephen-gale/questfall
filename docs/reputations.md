@@ -43,6 +43,9 @@ the titans' halls to the Explorers, the Culling to the Timekeepers. Zul'Aman is 
 | Sporeggar | Sporeggar | mushroom gills (#2c3a84, #5af0a8) | The Underbog | the same |
 | Lower City | Lower City | village (#7a1a3c, #e0bc84) | Terokkar Forest, Auchenai Crypts, Sethekk Halls, Shadow Labyrinth | the same |
 | The Consortium | The Consortium | gems (#3a1450, #f08af0) | Netherstorm, Mana-Tombs | the same |
+| Silvermoon City | Silvermoon City | eagle (#a81c1c, #f0b83c) | none: the Horde's own | Eversong Woods |
+| Tranquillien | Tranquillien | feather (#3a2a5e, #d8b85a) | none: the Horde's own | Ghostlands |
+| Exodar | Exodar | draenei ring (#4a2080, #c08a4c) | Azuremyst Isle, Bloodmyst Isle | the same |
 | Kurenai | Kurenai | linked rings (#6e7a3a, #5a1c3e) | Nagrand | none: the Alliance's own |
 | Ogri'la | Ogri'la | ogre (#1f3626, #c0a868) | Blade's Edge Mountains, Gruul's Lair | the same |
 | The Sha'tar | The Sha'tar | sun radiations (#5a2470, #ffd0f4) | The Mechanar, The Botanica, The Arcatraz, Tempest Keep | the same |
@@ -71,7 +74,7 @@ the titans' halls to the Explorers, the Culling to the Timekeepers. Zul'Aman is 
 
 - Those you must choose between in WoW (the Aldor or the Scryers, the Oracles or the Frenzyheart), as choosing shuts something off. The Oracles are in alone.
 - Those WoW earns by one long chore: Wintersaber Trainers, Ravenholdt, the Sha'tari Skyguard, the Kalu'ak.
-- Enemies' (the Bloodsail Buccaneers, the Syndicate), the Silver Covenant, and the Exodar and Silvermoon, whose lands aren't in the game.
+- Enemies' (the Bloodsail Buccaneers, the Syndicate), the Silver Covenant.
 - The four goblin towns are one company, and battlegrounds' factions are earned in the lands they're fought over.
 
 ## If it grows

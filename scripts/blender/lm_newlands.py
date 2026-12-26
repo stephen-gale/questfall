@@ -104,7 +104,7 @@ def fir(n, seed, h, r, w, leaf_, tiers, first=0.26):
         t = j / tiers; z = h * (first + (0.97 - first) * t); R = w * (1 - 0.86 * t) * (1 + 0.1 * (j % 2)); H = h * (1 - first) / tiers * 1.6
         k.lathe([(R, z - 0.5), (R * 0.66, z + H * 0.24), (0.05, z + H)], (0.12 * math.sin(j * 2.2), 0.12 * math.cos(j * 1.7), 0), 14, leaf_[j % len(leaf_)], wob=lambda i, q, v, z=z: (q * (1.16 if i % 2 else 0.78) * (1 + 0.1 * math.sin(i * 1.7 + z)), v - (0.45 if i % 2 and v < z else 0)), turn=j * 0.45)
     return k
-FIRM = leaf('#222f58', '#4c60a0', var='#1c284c')
+FIRM = leaf('#28364a', '#4c5f78', var='#22303f')
 def ft_azurefir_a(n): return fir(n, 740, 10.6, 0.52, 2.3, (FIRL, FIRM), 8, 0.27)
 def ft_azurefir_b(n): return fir(n, 741, 7.2, 0.36, 1.75, (FIRM, FIRL), 6, 0.2)
 def ft_azurepink(n): k = Quel(n, 742, ST); pinktree(k, 0, 0, 1.35); return k

@@ -155,6 +155,9 @@ export const RARE_MOVES: { of: EnemyType[]; moves: GuardianMove[] }[] = [
   { of: ['nagacaster', 'valkyr', 'airelemental', 'taurencaster', 'centaurcaster', 'gnollmystic', 'nightelfdruid'], moves: [
     { kind: 'bolt', name: 'Lightning Bolt', look: 'storm', every: 9, time: 1.7, hit: 1.2, shot: 'lightning', speed: 15 },
     { kind: 'nova', name: 'Whirling Gust', look: 'storm', every: 12, time: 1.5, radius: 4.5, hit: 1.4 }] },
+  { of: ['arcaneelemental'], moves: [
+    { kind: 'bolt', name: 'Arcane Bolt', look: 'frost', every: 9, time: 1.7, hit: 1.2, shot: 'shadow', speed: 14 },
+    { kind: 'nova', name: 'Arcane Explosion', look: 'storm', every: 12, time: 1.5, radius: 4.5, hit: 1.4 }] },
   { of: ['earthcaller'], moves: [
     { kind: 'bolt', name: 'Rock Shard', look: 'earth', every: 9, time: 1.7, hit: 1.2, shot: 'rock', speed: 12 },
     { kind: 'nova', name: 'Earth Spike', look: 'earth', every: 12, time: 1.5, radius: 4.5, hit: 1.4 }] },

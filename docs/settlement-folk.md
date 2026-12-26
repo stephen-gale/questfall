@@ -65,6 +65,10 @@ from humans by name. The counts are therefore close, not exact.
 | bladesedge | Sylvanaar | 12 night elf, 2 dwarf |
 | netherstorm | Area 52 | about 60 goblin |
 | shadowmoon | Wildhammer Stronghold | 41 dwarf |
+| eversong | Falconwing Square | all Blood Elf (from the zone's census, not a count by yards; so are the next three) |
+| ghostlands | Tranquillien | Blood Elf, a few Forsaken |
+| azuremyst | Azure Watch | all Draenei |
+| bloodmyst | Blood Watch | all Draenei |
 
 One person in a crowd is left out where a settlement of ours, eight to twelve people, would make them a tenth of the town.
 The gate guards are the people the town has most of; the flight master is WoW's own there (`docs/flight-masters.md`). A troll town's guards are orcs; night elf towns'
