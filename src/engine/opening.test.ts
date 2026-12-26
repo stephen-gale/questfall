@@ -1,13 +1,16 @@
 // A new character's first quest (OPENING), and packs that grow with your level (ARPG.pack).
 import { describe, expect, it } from 'vitest';
-import { packSize, questDef } from './sim';
+import { boardAt, homeOf, packSize, questDef } from './sim';
 import { mods } from './talents';
-import { ZONES, standable, zone } from './world';
+import { ZONES, standable, zone, zoneSeed } from './world';
+import { inTown } from './town';
+import { RACES } from '../ui/races';
+import { startsIn } from '../ui/profile';
 import { hasQuests } from './maps';
 import { questsFor } from './maps/pact';
-import { seedFor } from './sides';
+import { homeSide, seedFor } from './sides';
 import { CLASS_ABILITIES, MONEY, ZONE_LEVEL } from './tuning';
-import { byBoard, run, secs } from './testkit';
+import { byBoard, newGame, run, secs } from './testkit';
 
 describe('packs, and the opening (Steve 2026-12-23 and 25)', () => {
   it('out in the zones beasts and heavies stand alone, folk in twos and threes; in a dungeon packs grow with your level', () => {
@@ -23,6 +26,15 @@ describe('packs, and the opening (Steve 2026-12-23 and 25)', () => {
       expect(s.givers).toHaveLength(3);
       for (const g of s.givers) { const q = questDef(s, g.quest); expect(['slay', 'collect'], k).toContain(q.kind); expect(q.assault).toBeUndefined(); expect(g.where).toBe(k); }
     }
+  });
+  it('a new character of any race is set down in their own starting zone\'s settlement, its board stocked and the city a Hearthstone away', () => {
+    for (const race of RACES) {
+      const k = startsIn({ level: 1, race }), s = newGame(5, zoneSeed(seedFor(7, homeSide(race)), k), { cls: 'knight', trained: [], ranks: {}, lands: true }), z = zone(s.worldSeed), at = boardAt(s)!;
+      expect(ZONE_LEVEL[k as 'plains'], race).toBe(1); expect(z.kind).toBe(k); expect(s.questZone).toBe(k); expect(inTown(z.town!, s.player.pos), race).toBe(true);
+      expect(s.player.pos).toEqual(z.flight.land); expect(s.camps.some(c => c.swarm), race).toBe(true); expect(Math.hypot(at.x - s.player.pos.x, at.z - s.player.pos.z), race).toBeLessThan(40);
+      s.player.pos = { x: at.x, z: at.z + 2 }; const r = run(s, 30, { board: k }); expect(r.s.givers.filter(g => g.status === 'taken' && g.where === k), race).toHaveLength(3); expect(homeOf(r.s)).toBe('town');
+    }
+    expect(startsIn({ level: 2, race: 'orc' })).toBe('town'); expect(startsIn({ level: 55, asleep: true })).toBe('enclave');
   });
   it('the first camp of the first quest is an easy one, once, its last dropping the copper for a second move', () => {
     let r = run(start(3), 1, { board: 'plains' }); expect(r.s.givers.every(g => g.status === 'taken')).toBe(true);

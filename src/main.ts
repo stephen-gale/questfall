@@ -34,7 +34,7 @@ import { companionIcon } from './ui/companion';
 import { KIND_ORDER, FOR_SALE, classMount, isClassMount, ridingLevel, ridingPrice, MOUNT_IDS, RARE_MOUNT, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
 import { mountIcon } from './ui/mounts';
 import { armsAt, bossItem } from './engine/bossLoot';
-import { ownMounts, ownPets, addCompanion, openStacks, addMount, buyMount, buyRiding, canLearnRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
+import { ownMounts, ownPets, addCompanion, openStacks, addMount, buyMount, buyRiding, canLearnRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, startsIn, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon as iconOf, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
@@ -293,10 +293,10 @@ declare global { interface Window { __game?: () => State; __set?: (fn: (s: State
 
 /** A zone as the loading screen knows it: its picture's name and what it's called (a city's by which it is). */
 const placeOf = (k: ZoneKind, townSeed: number): [string, string] => k === 'town' ? [cityOf(townSeed), cityName(townSeed)] : [k, BIOME_LABEL[k]];
-/** Where a character will wake: the place they were last in, or the city they set out from (theirs by race) if they've not been anywhere. */
-const wakesIn = (run: RunSave | null, me: { townSeed?: number; race?: RaceId }): [string, string] => {
+/** Where a character will wake: the place they were last in, or where they set out from if they've not been anywhere. */
+const wakesIn = (run: RunSave | null, me: Pick<Profile, 'townSeed' | 'race' | 'level' | 'asleep'>): [string, string] => {
   const own = homeSide(me.race);
-  return run && sideOf(run.state.worldSeed) === own ? placeOf(zoneKind(run.state.worldSeed), run.state.townSeed) : placeOf('town', seedFor(me.townSeed ?? 0, own));
+  return run && sideOf(run.state.worldSeed) === own ? placeOf(zoneKind(run.state.worldSeed), run.state.townSeed) : placeOf(startsIn(me), seedFor(me.townSeed ?? 0, own));
 };
 
 async function start() {
@@ -313,7 +313,7 @@ async function start() {
   const heroes = [hero, ...characters().map(r => figureOf(r.cls, r.race))]; // (every character's, for the character select's dais)
   // Only what's needed to start is waited for: the heroes, and the mobs about him where he left off (and the Druid's
   // beasts, the pet); the rest of the zone's mobs come once he's in (View.stock).
-  const run = loadRun(), wakeAt = run && sideOf(run.state.worldSeed) === SIDE ? run.state.worldSeed : me.townSeed ? zoneSeed(seedFor(me.townSeed, homeSide(me.race)), 'town') : WORLD_SEED;
+  const run = loadRun(), wakeAt = run && sideOf(run.state.worldSeed) === SIDE ? run.state.worldSeed : me.townSeed ? zoneSeed(seedFor(me.townSeed, homeSide(me.race)), startsIn(me)) : WORLD_SEED;
   showLoading(...wakesIn(run, me), false);
   if (run) setFlight(zoneKind(wakeAt)); // (the coats his zone's mobs wear)
   const need = run ? run.state.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), e.rare)[0]) : [];
@@ -924,7 +924,7 @@ async function start() {
   const skillWay = () => { const t = performance.now(); if (t - skillAt > 250) { skillAt = t; skillWayNow = saying === 'board' ? wayToBoard(state) : wayToTrainer(state); } return skillWayNow; };
   const guide = (dt: number) => {
     const here = hereKind(state), town = here === 'town', p = state.player, taken = state.givers.filter(g => g.status === 'taken');
-    if (p.flight || !town) did('fly');
+    if (p.flight) did('fly'); // (a new character starts out in a zone: how to leave the city comes after their first visit to it)
     if (due === 'home' && town) did('home');
     if (due === 'train' && town && !firstSkill()) did('train');
     if (!town && taken.some(g => g.where === here && g.have > 0)) did('arrow');
@@ -1369,7 +1369,7 @@ async function start() {
     const mine = ++warming, on = (fn: () => void, ms = 60) => setTimeout(() => { if (mine === warming && document.body.classList.contains('menu') && !starting) try { fn(); } catch (err) { console.warn(err); } }, ms);
     if (warmed || laid) return;
     on(() => {
-      const r = fitRun(loadRun()), st = r?.state ?? newGame(seed, zoneSeed(townSeedOf(), 'town'), buildOf(profile));
+      const r = fitRun(loadRun()), st = r?.state ?? setOut();
       zone(st.worldSeed);
       on(() => {
         fitCamps(st); state = st; prev = st; view.reset(st); view.dress(shownWorn(profile), st.style); warmed = r; laid = true;
@@ -1386,25 +1386,26 @@ async function start() {
   /** The character's town: its seed, made the first time, on their own side (sides.ts). */
   const newTownSeed = () => (Math.floor(Math.random() * 1e9) % 1000000) + 1;
   const townSeedOf = () => { if (!profile.townSeed) { profile.townSeed = newTownSeed(); saveProfile(profile); } return seedFor(profile.townSeed, homeSide(profile.race)); };
-  /** Start Run: a loading card first (the town takes a moment to lay out), painted before the work begins. */
+  /** A character with no world yet, where they set out from. */
+  const setOut = () => { const k = startsIn(profile); return newGame(seed, zoneSeed(townSeedOf(), k), { ...buildOf(profile), ...(k === 'town' ? {} : { lands: true }) }); };
+  /** Start Run: a loading card first (the place takes a moment to lay out), painted before the work begins. */
   let starting = false;
   const startRun = () => {
     if (starting) return;
     starting = true; unlockAudio(); atHome(false);
-    // (Then the town's laid out and its scenery and folk load; its name comes once you're there.)
-    show(''); showLoading(...placeOf('town', townSeedOf()));
+    // (Then the place is laid out and its scenery and folk load; its name comes once you're there.)
+    show(''); showLoading(...placeOf(startsIn(profile), townSeedOf()));
     requestAnimationFrame(() => setTimeout(() => {
       seed = (Math.floor(Math.random() * 1e9) % 1000000) + 1;
-      zone(zoneSeed(townSeedOf(), 'town')); // (lays the town out)
+      zone(zoneSeed(townSeedOf(), startsIn(profile))); // (lays it out)
       requestAnimationFrame(() => setTimeout(() => { void beginRun().finally(() => { starting = false; }); }, 0));
     }, 0));
   };
   const beginRun = async () => {
     live = true; warmed = null; laid = false;
     statsBtn.classList.add('hidden');
-    // Every run sets out from the character's own town (the zones out in the wild are laid out afresh as you fly to them).
     runLost = 0; roadReady();
-    state = newGame(seed, zoneSeed(townSeedOf(), 'town'), buildOf(profile)); prev = state; knownBefore = null; view.reset(state); view.dress(shownWorn(profile), state.style); runTime = 0; // (a new character: in Goldshire, at its Marshal's: `intro`)
+    state = setOut(); prev = state; knownBefore = null; view.reset(state); view.dress(shownWorn(profile), state.style); runTime = 0;
     paused = true;
     await view.prepare(state); // (the town's scenery and folk, so nothing pops in)
     trackRunStart();
@@ -2583,7 +2584,7 @@ async function start() {
     const input = $('cname') as HTMLInputElement;
     $('croll').addEventListener('click', () => { input.value = randomName(cls, race, input.value); });
     $('back').addEventListener('click', () => raceScreen(cls));
-    $('cmake').addEventListener('click', () => { const first = untouched(); if (first) { session(ENTER_KEY, '1'); show(''); showLoading(...placeOf('town', seedFor(0, homeSide(race)))); } /* (their first: straight into the world) */ saveStats(); newCharacter(cls, cleanName(input.value) || randomName(cls, race), race); session(PICK_KEY, null); freezeStats(); location.reload(); });
+    $('cmake').addEventListener('click', () => { const first = untouched(); if (first) { session(ENTER_KEY, '1'); show(''); showLoading(...placeOf(cls === 'dreadknight' ? WAKING.zone : RACE_HOME[race], seedFor(0, homeSide(race)))); } /* (their first: straight into the world) */ saveStats(); newCharacter(cls, cleanName(input.value) || randomName(cls, race), race); session(PICK_KEY, null); freezeStats(); location.reload(); });
   };
   /** Change a name: a box over the screen, Save or Cancel. */
   const askName = (now: string, cls: ClassId, race: RaceId, done: (name: string) => void) => {

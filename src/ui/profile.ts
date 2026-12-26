@@ -7,7 +7,8 @@ import { armOf } from '../engine/bossLoot';
 import { MAX_LEVEL, validTalents, type Build, type Talents } from '../engine/talents';
 import type { Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
-import { shotOf, type RaceId } from './races';
+import { RACE_HOME, raceOf, shotOf, type RaceId } from './races';
+import type { ZoneKind } from '../engine/world';
 import type { Loadouts } from './loadout';
 import { COMPANION_WAS, type CompanionId } from '../engine/companions';
 import { asRareMounts, foundOf, settleFinds, sharedFinds, together, type Found } from './sharedPool';
@@ -209,6 +210,10 @@ export const bagNews = (p: Profile) => !!p.upgrade || !!p.fresh?.some(id => p.ba
 export const wornNews = (p: Profile) => !!p.fresh?.some(id => Object.values(p.worn).some(i => i?.id === id));
 
 export const worn = (p: Profile) => GEAR_SLOTS.map(s => p.worn[s]).filter((x): x is Item => !!x);
+
+/** Where a character with no world of their own yet sets out from: a new one in their race's starting zone, at its settlement (Steve
+ *  2026-12-26: "not their city"), a Death Knight where they wake; anyone further on, in their city. */
+export const startsIn = (p: Pick<Profile, 'level' | 'race' | 'asleep'>): ZoneKind => (p.asleep ? WAKING.zone : p.level === 1 ? RACE_HOME[raceOf(p)] : 'town');
 
 /** What the character takes into a run. */
 export const buildOf = (p: Profile): Build => ({ bounty: true, ...(p.asleep ? { risen: true } : {}), cls: p.cls, ...(p.cls === 'archer' ? { shot: shotOf(p) } : {}), level: p.level, xp: p.xp, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level, p.skills ?? []), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, ranks: p.ranks, rides: mounted(p), mount: p.mount, pets: [...(p.pets ?? [])], mounts: [...(p.mounts ?? [])], skills: [...(p.skills ?? [])], looks: [...(p.looks ?? [])], have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight'), ...(PROFESSIONS.on && p.works ? { works: structuredClone(p.works) } : {}) }); // (newGame keeps it to the abilities you can use)
