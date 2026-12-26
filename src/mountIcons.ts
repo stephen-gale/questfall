@@ -20,7 +20,7 @@ async function shoot(id: MountId, rider?: ModelKey, turn = 0.75, speed = 0, t = 
   root.rotation.y = turn; root.add(steed.fig.root); scene.add(root);
   strideMount(steed, speed); steed.fig.mixer.update(0.25); steed.fig.mixer.update(t);
   if (rider) { await request([rider]); const f = makeFigure(rider); root.add(f.root); f.root.updateMatrixWorld(true); loop(f, 'Sit_Chair_Pose', 0); f.mixer.update(0.1); f.root.add(steed.fig.root); sit(steed, f, f.root); }
-  root.updateMatrixWorld(true); blaze(steed, 3);
+  root.updateMatrixWorld(true); blaze(steed, 3); if (steed.blaze?.smoke) steed.blaze.points.visible = false; // (its puffs are smudges, held still)
   const box = new THREE.Box3().setFromObject(root, false), mid = box.getCenter(new THREE.Vector3());
   if (rider) { mid.set(0, 1.6, 0); root.traverse(o => { if (/sword|shield|knife|staff|wand|book/i.test(o.name)) o.visible = false; }); }
   const size = box.getSize(new THREE.Vector3()), r = rider ? zoom : Math.max(size.y, size.x * 0.88) * 0.85, d = r / Math.tan(THREE.MathUtils.degToRad(12));
