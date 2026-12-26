@@ -64,6 +64,10 @@ describe.each(ALL)("%s's %s", (side, c) => {
     for (const k of ['t_meeting_stone', 't_market_', 't_blacksmith_', 't_tavern_']) { const p = t.pieces.find(q => q.kind.startsWith(k))!; expect(p, k).toBeTruthy(); expect(there(k === 't_meeting_stone' ? p : doorOf(p), 3.6), k).toBe(true); }
     expect(there(t.flight.at, 2.5)).toBe(true); expect(there(t.flight.land!, 1)).toBe(true);
   });
+  it('lands you on open ground, nothing within 2.8 m but the flight master and his beast (Steve 2026-12-26)', () => {
+    const f = t.flight, l = f.land; expect(Math.hypot(l.x - f.at.x, l.z - f.at.z)).toBeLessThan(6.1);
+    expect(t.pieces.filter(p => p.r > 0 && Math.hypot(p.x - f.roost!.at.x, p.z - f.roost!.at.z) > 1.5 && Math.hypot(p.x - l.x, p.z - l.z) < p.r + 2.8).map(p => p.kind)).toEqual([]);
+  });
   it('keeps its people on open ground, and has a model for everything in it', () => {
     for (const f of t.folk) for (const p of [f.at, ...(f.walk ?? [])]) { expect(outOfCapital(c, p.x - t.x, p.z - t.z), `${f.kind} ${p.x},${p.z}`).toBeLessThan(0); expect(there(p, 1.2), `${f.kind} ${p.x},${p.z}`).toBe(true); }
     // (Nobody walks through a wall.)
