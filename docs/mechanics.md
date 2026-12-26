@@ -159,6 +159,8 @@ but show the zone's level and are hit as often as the rest. A difficulty setting
   Hillsbrad Foothills 23; Thousand Needles 24; Wetlands 27; Alterac Mountains 28; Arathi Highlands 29; Desolace 32; Dustwallow Marsh 34; Stranglethorn Vale 36; Swamp of Sorrows 37;
   Badlands 39; the Hinterlands 41; Feralas 42; Tanaris 44; Searing Gorge 45; Blasted Lands 47; Azshara 48; Un'Goro Crater 49; Felwood 50; Burning Steppes, Western Plaguelands 53;
   Winterspring 54; Plaguelands: The Scarlet Enclave 55 (Death Knights only); Deadwind Pass 57; Eastern Plaguelands, Silithus, Moonglade 58; all of Outland and Northrend 60. Each side has two white zones or more at every level (`opening.test.ts`).
+- **The flight master lists only Normal zones** until you tick more under **Filters** (Steve 2026-12-26): Impossible (skull), Difficult (red), Normal (white), Easy (green), Trivial (grey), after WoW's
+  quest difficulties; kept on the device. Highest level first; the zones you hold quests in are always listed, on top, and your side's cities at the foot.
 - **They stay low at 60** (Steve 2026-12-26, "old zones stay low"): there you quest in Outland, Northrend and the last few of the old world.
 - A zone ten levels or more above you gives no quests yet; you can still fly there. Outland and Northrend open at 60.
 - Mobs of levels 1–9 have 70% of the health and damage, the rest coming back a little each level to full at 15 (`EASY`), and below level 6 quests ask half as many, to learn on.
