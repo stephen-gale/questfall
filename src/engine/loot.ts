@@ -44,11 +44,12 @@ export const ONE_TYPES: WeaponType[] = ['sword', 'axe', 'mace', 'dagger', 'fist'
 export const TWO_TYPES: WeaponType[] = ['sword', 'axe', 'mace', 'spear', 'staff'];
 export const RANGED_TYPES: WeaponType[] = ['bow', 'crossbow', 'gun', 'staff', 'wand'];
 /** What a Hunter shoots with goes by race, as each starts out in WoW (Steve 2026-12-26: "just have it so they don't have proficiency for it so
- *  it doesn't drop"): which race has which, `shotOf` in src/ui/races.ts. Only their own kind ever drops for them. */
+ *  it doesn't drop"): which race has which, `shotOf` in src/ui/races.ts. Guns are for those who start with one, bows and crossbows for all
+ *  the rest ("Races that can have bows can also have crossbows, and vice versa"); the others' never drop for them. */
 export type ShotWith = 'bow' | 'crossbow' | 'gun';
 const SHOTS: readonly WeaponType[] = ['bow', 'crossbow', 'gun'];
-/** Whether a weapon of this type is made for someone who shoots with `shot`: any but the other two's. */
-export const suits = (weapon: WeaponType | undefined, shot: ShotWith = 'bow') => !weapon || !SHOTS.includes(weapon) || weapon === shot;
+/** Whether someone who starts out with `shot` can use a weapon of this type: a gun goes only with a gun, a bow or crossbow with either. */
+export const suits = (weapon: WeaponType | undefined, shot: ShotWith = 'bow') => !weapon || !SHOTS.includes(weapon) || (weapon === 'gun') === (shot === 'gun');
 
 // ── Classes ────────────────────────────────────────────────────────────────────────────────────────────────────────
 /** The three classes: the Knight (plate, Strength), the Archer (leather, Agility) and the Mage (cloth, Intellect). */

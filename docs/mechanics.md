@@ -1692,10 +1692,11 @@ and talents. She wears **leather** (60% of plate's armour) and fights only from 
 **no melee moves or weapons**. Her main attribute is **Agility** (below, Gear). Her rage is called **Focus** (the same
 bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her helm.
 
-- **What she shoots with goes by her race** (`shotOf`, `src/ui/races.ts`): **Dwarves and Tauren guns; Night Elves, Orcs, Trolls and
-  Blood Elves bows; Draenei crossbows**. She has no proficiency with the other two, so they never drop for her, from anything, and
-  her sets' weapon is of her kind (Beaststalker's Bow, Beaststalker's Rifle, Beaststalker's Crossbow). A Hunter from before this
-  finds her ordinary weapons turned to her race's kind, with the same level, quality and stats; a boss's own stays as it is until replaced.
+- **What she shoots with goes by her race** (`shotOf`, `src/ui/races.ts`): **Dwarves and Tauren guns; Night Elves, Orcs, Trolls,
+  Blood Elves and Draenei bows and crossbows**, each as likely to drop. She has no proficiency with the rest, so they never drop for her,
+  from anything. She starts with, and her sets' weapon is, the one WoW starts her race with: a gun for a Dwarf or Tauren, a crossbow for
+  a Draenei, a bow for the others (Beaststalker's Rifle, Crossbow or Bow). A Hunter from before this finds an ordinary weapon she can't
+  use turned to her race's own, with the same level, quality and stats; a boss's own stays as it is until replaced.
 - **Auto Shot** is her auto attack: an arrow at her target **anywhere within 16 m, close up too**, **moving or
   standing** (a casual game: no stopping to shoot), every 2 s × the weapon's speed, each for 47.8 × the same (the same
   damage a second as a one-handed swing). It starts by itself at an enemy fighting her anywhere in range (or one
