@@ -1920,8 +1920,8 @@ export const JUNK_KINDS: { match: RegExp; mat: 'ore' | 'leather' | 'cloth' | 'he
 
 /** New players' hints: how to move is said `first` s after the world shows, till you move; the next waits till `moved` s after that.
  *  The next thing to do is named once it's gone undone `wait` s (in a fight, `fight` s), `above` px over the frames
- *  (Steve 2026-12-24); a player with a character of level `veteran` when hints came in is past them all. */
-export const HINT = { first: 2, moved: 4, wait: 4, fight: 1, above: 14, veteran: 10, sight: 14 };
+ *  (Steve 2026-12-24); why a press did nothing is said for `told` s, once, below level `veteran`; a player with a character of that level when hints came in is past them all. */
+export const HINT = { first: 2, told: 4, moved: 4, wait: 4, fight: 1, above: 14, veteran: 10, sight: 14 };
 /** Whether what one character finds (companions, rare mounts, which rare elites are slain) is every character's, and achievements ask for every
  *  class. Off for now (Steve 2026-12-26: "Scrap shared achievements and collectables for now"): each has only its own. */
 export const SHARED = { on: false };

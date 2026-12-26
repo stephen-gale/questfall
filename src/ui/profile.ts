@@ -65,7 +65,7 @@ export interface Profile {
   trainerCard?: boolean; // the card saying abilities are learnt at the class's trainer has been shown (level 2)
   tree1?: boolean; // its talents are of its class's one tree (2026-12-26)
   talentCard?: boolean; // the card explaining talents has been shown (with the first talent point, at level 10)
-  hints?: string[]; // buildings used once, so no longer glowing ('wardrobe': the blacksmith, with a set look to show; 'tavern')
+  hints?: string[]; // buildings used once, so no longer glowing ('wardrobe': the blacksmith, with a set look to show; 'tavern'), and hints said once ('move', 'board', 'map', 'cool', 'short')
   stoneLast?: string; // the last dungeon or raid gone into there (Step.id): it opens on it
   stoneOpen?: number; // how much of the road was open when the Meeting Stone was last looked at: it glows for more
   questNudged?: boolean; // the reminder to take a quest has been shown (walking out of a settlement with none taken)

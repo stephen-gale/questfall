@@ -760,7 +760,7 @@ async function start() {
   /** A new character who hasn't opened their first bounty board, there to be opened: till they do, the flight master's off, his wing hidden
    *  (Steve 2026-12-26: "the gold wings may draw new players"). */
   const boardFirst = () => boardCalls(state) && !getStats().quests && !profile.hints?.includes('board') && !state.givers.some(g => g.status === 'taken' || g.status === 'done');
-  const usedBuilding = (id: 'wardrobe' | 'tavern' | 'map' | 'move' | 'board') => { if (!profile.hints?.includes(id)) { profile.hints = [...profile.hints ?? [], id]; saveProfile(profile); } };
+  const usedBuilding = (id: 'wardrobe' | 'tavern' | 'map' | 'move' | 'board' | 'cool' | 'short') => { if (!profile.hints?.includes(id)) { profile.hints = [...profile.hints ?? [], id]; saveProfile(profile); } };
   // What a building does when it's used (tapped, or the big button pressed beside it).
   const useTrainer = () => {
     // (Sent here by Goldshire's Marshal: the quest handed in first, then the trainer's screen.)
@@ -874,9 +874,20 @@ async function start() {
     if (!inRangeFor(state, id)) return tgt ? 'Out of range.' : 'You have no target.';
     return '';
   };
+  /** Said once to each new character, for `HINT.told` s, in the hint line: why a press did nothing, and what to do about it (Steve 2026-12-26). The big
+   *  button is always one of the class's builders (`bigsOf`), so it always brings some of whatever the class spends. */
+  let told: { words: string; left: number } | null = null;
+  const teach = (id: AbilityId, why: string) => {
+    const which = why.startsWith('Not enough') ? 'short' : id === BIG && why === 'Ability is not ready yet.' ? 'cool' : null;
+    if (!which || !tipsOn() || state.level >= HINT.veteran || profile.hints?.includes(which)) return false;
+    const cd = secs(mods(state).cooldown(BIG)), res = RES[barOf(CLS, state.style)];
+    usedBuilding(which); told = { left: HINT.told, words: which === 'cool' ? `${NAMES[BIG]} has ${/^(8|11|18)/.test(cd) ? 'an' : 'a'} ${cd} second cooldown` : `Not enough ${res}\nUse ${NAMES[BIG]} to generate` };
+    return true;
+  };
   /** Pressed too soon: the reason. */
   const notReady = (id: AbilityId) => {
     const why = whyNot(id);
+    if (why && teach(id, why)) return;
     const tip = why === 'Ability is not ready yet.' || why.startsWith('Not enough'); // (helper tips: off in Settings)
     if (why && !(tip && !tipsOn()) && !(id === BIG && (why === 'Out of range.' || why === 'You have no target.'))) showErr(why); // (the big button's a double tap for auto-run too: no red line for that)
   };
@@ -932,15 +943,16 @@ async function start() {
     due = quiet ? null : hintDue({ town, ghost: state.phase === 'ghost', moving: movedFor > 0, fighting: fighting(), bigReady: !whyNot(BIG),
       offers: boardCalls(state), handIn: bountiesReady(state), arrow: qArrowOn() && !state.rift?.on && !!trackWay && taken.some(g => g.where === here), skill: firstSkill(), gear: !!profile.upgrade, first, map, away, fresh, unmoved: ghosting() }, done);
     dueFor = due === was ? dueFor + dt : 0;
-    const say = due && dueFor >= (due === 'big' ? HINT.fight : due === 'move' ? HINT.first : due === 'board' && first || due === 'map' || fresh && (due === 'back' || due === 'handIn') ? 0 : HINT.wait) ? due : null;
-    const words = say ? HINT_SAYS[say]!() : '';
+    const say = !(told && !quiet) && due && dueFor >= (due === 'big' ? HINT.fight : due === 'move' ? HINT.first : due === 'board' && first || due === 'map' || fresh && (due === 'back' || due === 'handIn') ? 0 : HINT.wait) ? due : null;
+    if (told && !quiet && (told.left -= dt) <= 0) told = null;
+    const once = quiet ? null : told, words = once ? once.words : say ? HINT_SAYS[say]!() : '';
     // (Whatever a hint names lights up and pulses, as a rule: Steve 2026-12-26.)
     const stick = say === 'move' && moveMode() === 'drag';
-    document.body.classList.toggle('hintbig', stick || say === 'big' || (say === 'board' || say === 'handIn') && byBoard());
+    document.body.classList.toggle('hintbig', !!once || stick || say === 'big' || (say === 'board' || say === 'handIn') && byBoard());
     if (say === saying && words === said) return;
     saying = say; said = words;
     if (stick) placeGhost();
-    if (say) sayHint(words, HINT_MORE[say]?.()); else hintEl.classList.remove('on');
+    if (words) sayHint(words, say ? HINT_MORE[say]?.() : ''); else hintEl.classList.remove('on');
     document.body.classList.toggle('hinthome', say === 'home' || say === 'back'); document.body.classList.toggle('hintmap', say === 'map');
     document.body.classList.toggle('firstmove', stick); document.body.classList.toggle('hintpad', say === 'move' && !stick); document.body.classList.toggle('hintbag', say === 'gear');
     document.body.classList.toggle('hintarrow', say === 'arrow' || say === 'body' || say === 'train' || (say === 'board' || say === 'handIn') && !byBoard());
@@ -2472,7 +2484,7 @@ async function start() {
     on('sqarrow', () => localStorage.setItem(QARROW_KEY, qArrowOn() ? '0' : '1'));
     on('srifts', () => localStorage.setItem(RIFTS_KEY, riftsAny() ? '0' : '1'));
     on('stips', () => localStorage.setItem(TIPS_KEY, tipsOn() ? '0' : '1'));
-    on('shints', () => { done.clear(); keepHints(done); movedFor = 0; localStorage.setItem(TIPS_KEY, '1'); }); // (each shown again as it's next needed, helper tips back on for them)
+    on('shints', () => { done.clear(); keepHints(done); movedFor = 0; profile.hints = profile.hints?.filter(h => h !== 'cool' && h !== 'short'); saveProfile(profile); localStorage.setItem(TIPS_KEY, '1'); }); // (each shown again as it's next needed, helper tips back on for them)
     on('slefty', () => { localStorage.setItem(LEFTY_KEY, lefty() ? '0' : '1'); placeButtons(); });
     on('spad', () => { // (Drag → Joystick → Arrows; a tablet has no Drag)
       const m = moveMode(), next: MoveMode = m === 'drag' ? 'pad' : m === 'pad' ? 'arrows' : isTablet(innerWidth, innerHeight) ? 'pad' : 'drag';
