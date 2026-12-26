@@ -359,9 +359,9 @@ describe('zones', () => {
     expect(r.s.enemies.filter(e => e.camp === camp.id).every(e => e.state !== 'lying' && e.state !== 'spawn')).toBe(true);
   });
 
-  it('the flight master flies you to any zone (only from beside him); you land by its own, its camps asleep, its name comes up; the Hearthstone (or a flight) brings you home', () => {
+  it('the flight master flies you to any zone your side has quests in (only from beside him); you land by its own, its camps asleep, its name comes up; the Hearthstone (or a flight) brings you home', () => {
     const town = zoneSeed(5, 'town'), s = newGame(5, town, { level: 30 }); s.player.pos = { ...zone(s.worldSeed).flight.at, z: zone(s.worldSeed).flight.at.z + 12 };
-    expect(flights(s)).toHaveLength(ZONES.filter(hasQuests).length); // (every zone, at any level: Steve 2026-12-20; the dungeons are rifts: 2026-12-24)
+    expect(flights(s)).toHaveLength(ZONES.filter(k => hasQuests(k) && questsFor(k, 'alliance') && ZONE_LEVEL[k] < 60).length); // (whatever its level: you choose, Steve 2026-12-25; the dungeons are rifts: 2026-12-24)
     expect(land(s, 'jungle').s.worldSeed).toBe(town); // (too far from him)
     for (const k of ['jungle', 'haunted'] as const) {
       let r = flyTo(newGame(5, town, { level: 30 }), k);
@@ -382,7 +382,7 @@ describe('zones', () => {
   });
 
   it('a giver\'s quests are of the camps at your level (RAMP, Steve: "based on my current level")', () => {
-    const s0 = newGame(3, zoneSeed(3, 'town'));
+    const s0 = newGame(3, zoneSeed(3, 'town'), { bounty: false }); // (the first Questfall's: a board's are all of the zone's one level)
     // (At a zone's entry level: its easiest camps, every zone; the other continents' is the level cap, where every camp is yours.)
     for (const k of ZONES.filter(k => hasQuests(k) && questsFor(k, 'alliance') && ZONE_LEVEL[k] < 60)) {
       const sd = zoneSeed(s0.townSeed, k), qs = zoneQuests(s0, k, sd), s = structuredClone(s0);
@@ -398,11 +398,11 @@ describe('zones', () => {
   }, 30000);
 
   it('a quest names its zone: only kills there count, and away from it the guide leads to the flight master', () => {
-    const s = take(arena(['canyonwolf', 0, -1.2]), 'dustpelts', 0, 'badlands');
+    const s = take(arena(['canyonwolf', 0, -1.2]), 'dustpelts', 0, 'westfall');
     expect(objectives(s)).toEqual([zone(s.worldSeed).flight.at]);
     s.enemies[0].hp = 1;
     expect(run(s, secs(5), { strike: true }).s.givers[0].have).toBe(0); // (a canyon wolf in the forest doesn't count)
-    const r = flyTo(take(newGame(1, 7), 'dustpelts', 0, 'badlands'), 'badlands'), z = zone(r.s.worldSeed);
+    const r = flyTo(take(newGame(1, 7), 'dustpelts', 0, 'westfall'), 'westfall'), z = zone(r.s.worldSeed);
     expect(objectives(r.s).length).toBeGreaterThan(1); // (the canyons' wolf packs: fewer as more kinds share the canyons)
     for (const o of objectives(r.s)) expect(z.camps.some(c => c.x === o.x && c.z === o.z && c.enemies.includes('canyonwolf')) || r.s.enemies.some(e => e.type === 'canyonwolf' && e.pos.x === o.x && e.pos.z === o.z)).toBe(true); // (a pack by the landing may already be up and about)
   });

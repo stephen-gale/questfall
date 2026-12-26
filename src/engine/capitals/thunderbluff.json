@@ -82,6 +82,5 @@
   ],
   "flight": {"at": [7.6, 5.6], "face": -0.2, "land": [5.4, 8.8], "roost": {"at": [8, 9.4], "face": -0.4}, "beast": "wyvern", "flyer": "folk_flyer_tauren"},
   "start": [0, 22],
-  "board": [-7.4, 16],
   "gate": [0, 30]
 }

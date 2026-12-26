@@ -1,12 +1,13 @@
-import { Play, character, styleFor, zoneQuests, QUESTS, killQuest, boardAt, zone, GUARDIANS, ENEMIES, TICK, D } from './lib';
+import { Play, SIDE, character, styleFor, zoneQuests, QUESTS, killQuest, boardAt, zone, GUARDIANS, ENEMIES, TICK, D } from './lib';
 import { CLASSES, type ClassId } from '../../src/engine/loot';
 import { ZONES } from '../../src/engine/world';
 import { hasQuests } from '../../src/engine/maps';
+import { questsFor } from '../../src/engine/maps/pact';
 import { ZONE_LEVEL } from '../../src/engine/tuning';
 import { mobScale } from '../../src/engine/talents';
 import { appendFileSync } from 'fs';
 const E = process.env, [part, of] = (E.PART ?? '0/1').split('/').map(Number), out = E.OUT ?? '/tmp/play.jsonl';
-const CL = (E.CL ?? CLASSES.join()).split(',') as ClassId[], ZN = (E.Z ? E.Z.split(',') : ZONES as string[]).filter(k => hasQuests(k as any)); // (a dungeon is a rift: rift.ts)
+const CL = (E.CL ?? CLASSES.join()).split(',') as ClassId[], ZN = (E.Z ? E.Z.split(',') : ZONES as string[]).filter(k => hasQuests(k as any) && questsFor(k as any, SIDE)); // (a dungeon is a rift: rift.ts; nor where only the other side has a town)
 const todo = ZN.flatMap((k, zi) => CL.map(c => ({ c, k, zi, ci: CLASSES.indexOf(c) })));
 let n = 0;
 for (const { c, k, zi, ci } of todo) {
@@ -21,15 +22,14 @@ for (const { c, k, zi, ci } of todo) {
     row.offers = [fights.length, boss?.id];
     const asked = E.QUEST ? fights.filter(q => q.id.startsWith(E.QUEST!)) : fights, q = asked.length && E.ONLY !== 'boss' ? asked[(ci + zi) % asked.length] : undefined; // (QUEST: only those whose id starts so: `assault`)
     s.quests = 9; s.sets = 3; s.givers = [q, boss].filter(Boolean).map((x, at) => ({ quest: x!.id, have: 0, status: 'offer', at, where: k, step: 1 })) as any;
-    // Taken at the board, walked to the flight master by the arrow, flown.
-    const b = boardAt(s)!; const walk = (to: any, near: number, secs: number) => { for (let i = 0; i < secs / TICK && D(to, P!.s.player.pos) > near; i++) P!.toward(to, i); return D(to, P!.s.player.pos) <= near; };
-    if (!walk(b, 2.5, 60)) P.note('cannot reach the board');
-    // (takeBounty would redraw one zone's second quest, so they're taken by hand here.)
-    for (const g of P.s.givers) { const d = QUESTS.find(x => x.id === g.quest)!; void d; }
-    P.do({ board: 'town' }); P.s.givers = P.s.givers.map((g, i) => ({ ...g, quest: [q, boss].filter(Boolean)[i]!.id, status: 'taken' as const }));
+    // Walked to the flight master by the arrow, flown, and taken at the settlement's board (which would draw its own, so they're put in by hand).
+    const walk = (to: any, near: number, secs: number) => { for (let i = 0; i < secs / TICK && D(to, P!.s.player.pos) > near; i++) P!.toward(to, i); return D(to, P!.s.player.pos) <= near; };
+    const mine = P.s.givers; P.s.givers = [];
     if (!walk(zone(P.s.worldSeed).flight.at, 3, 90)) P.note('cannot reach the flight master');
     P.do({ fly: k }); for (let i = 0; i < 200 / TICK && P.s.player.flight; i++) P.do({});
     if (zone(P.s.worldSeed).kind !== k) { P.note('never landed'); throw new Error('never landed'); }
+    if (!boardAt(P.s) || !walk(boardAt(P.s)!, 2.5, 60)) P.note('cannot reach the board');
+    P.do({ board: k }); P.s.givers = mine.map(g => ({ ...g, status: 'taken' as const }));
     row.fly = Math.round(P.ticks * TICK);
     const idx = (id?: string) => P!.s.givers.findIndex(g => g.quest === id), st = (id?: string) => P!.s.givers[idx(id)]?.status;
     if (q) {
@@ -51,11 +51,15 @@ for (const { c, k, zi, ci } of todo) {
     }
     if (raid) { row.captains = []; for (const def of zone(P.s.worldSeed).camps.filter(x => x.boss)) { let down = false; const typ = def.enemies[0];
       row.captains.push(bossFight(typ, () => { const e = P!.s.enemies.find(x => x.type === typ && x.state !== 'dead'); return e ? e.pos : { x: def.x, z: def.z }; }, () => down ||= P!.notes.some(x => x.what === '=down ' + typ))); } }
-    // Home by the Hearthstone, and handed in at the board.
+    // Back to the board by the arrow, handed in, the next three up; then home by the Hearthstone.
     if (P.s.phase === 'fight') {
+      P.s.givers = P.s.givers.map(g => ({ ...g, status: 'done' as const, have: g.need ?? g.have }));
+      const sets = P.s.sets ?? 0, by = () => D(boardAt(P!.s)!, P!.s.player.pos) < 2.5 && !P!.foe();
+      if (!P.play(400, by)) P.note('cannot reach the board after');
+      P.do({ board: k }); P.wait(4); if ((P.s.sets ?? 0) <= sets) P.note('board did not take them in'); if (P.s.givers.filter(g => g.where === k).length !== 3) P.note('board not restocked', JSON.stringify(P.s.givers));
+      row.back = Math.round(P.ticks * TICK);
       for (let a = 0; a < 6 && zone(P.s.worldSeed).kind !== 'town'; a++) { P.play(30, () => !P!.foe()); P.do({ hearth: true }); for (let i = 0; i < 3 / TICK && zone(P.s.worldSeed).kind !== 'town'; i++) P.do({}); }
       if (zone(P.s.worldSeed).kind !== 'town') P.note('hearthstone never took');
-      else { P.s.givers = P.s.givers.map(g => ({ ...g, status: 'done' as const, have: g.need ?? g.have })); if (!walk(boardAt(P.s)!, 2.5, 60)) P.note('cannot reach the board after'); const sets = P.s.sets ?? 0, lv = P.s.level; P.do({ board: 'town' }); P.wait(4); if ((P.s.sets ?? 0) <= sets) P.note('board did not take them in'); if (P.s.givers.length !== 3 && P.s.level < 60 || !P.s.givers.length) if (P.s.givers.some(g => g.where !== 'town')) P.note('board not restocked', String(P.s.givers.length)); void lv; }
     }
   } catch (e: any) { row.error = String(e.stack ?? e).slice(0, 700); }
   if (P) Object.assign(row, { mins: +(P.ticks * TICK / 60).toFixed(1), deaths: P.deaths, kills: P.kills, notes: P.notes.filter(x => !x.what.startsWith('=')), killers: P.killers, casts: P.casts, refused: P.refused, end: P.s.level, ms: Date.now() - t0 });

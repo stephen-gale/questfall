@@ -108,6 +108,5 @@
   ],
   "flight": {"at": [-8.4, 32], "face": 0.3, "land": [-5, 33.4], "roost": {"at": [-11.6, 32], "face": 0.5}, "beast": "bat", "flyer": "folk_flyer_highelf"},
   "start": [0, 34],
-  "board": [7.4, 29.4],
   "gate": [0, 44]
 }

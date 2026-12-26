@@ -271,7 +271,7 @@ describe('the Warlock', () => {
     expect(stunned).toBeGreaterThan(PET.stun);
   });
   it('the Felhunter bites casters harder', () => {
-    const hit = (type: EnemyType) => { const s = warlock(30, [type, 0, -4]); s.petFamily = 'felhound'; s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.enemies[0].cd = 99; s.player.auto = true; s.player.target = 1;
+    const hit = (type: EnemyType) => { const s = warlock(30, [type, 0, -4]); s.petFamily = 'felhound'; s.fx = { ...s.fx, crit: -1 }; s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.enemies[0].cd = 99; s.player.auto = true; s.player.target = 1;
       const r = run(s, secs(6)); return Math.max(0, ...r.events.filter(e => e.type === 'hit' && e.kind === 'pet').map(e => (e as { damage: number }).damage)); };
     const caster = (Object.keys(ENEMIES) as EnemyType[]).find(t => ENEMIES[t].ranged && !isBoss(t))!;
     expect(hit(caster)).toBeGreaterThan(hit('brute') * 1.2);

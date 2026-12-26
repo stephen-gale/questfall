@@ -177,11 +177,11 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'heal', name: 'Healing Wave', look: 'water', every: 25, time: 2.6, below: 0.6, share: 0.06 },
     { kind: 'call', name: 'Hexed Trolls', look: 'venom', at: [0.7, 0.35], type: 'troll', n: 3 }] },
   // Dustwallow's Emberstrife: Flame Breath, Cleave.
-  emberstrife: { zone: 'dustwallow', name: 'Emberstrife', base: 'drake', escort: 'blackwhelp', def: { hp: 1350, damage: 29, radius: 1.27, reach: 3.5, windup: 1.5, speed: 2.6 }, moves: [
+  emberstrife: { zone: 'dustwallow', name: 'Emberstrife', base: 'drake', escort: 'blackwhelp', def: { hp: 1250, damage: 24, radius: 1.27, reach: 3.5, windup: 1.5, speed: 2.6 }, moves: [
     { kind: 'bolt', name: 'Flame Breath', look: 'fire', every: 9, time: 2, hit: 1.4, shot: 'fireball', speed: 11 },
     { kind: 'nova', name: 'Tail Sweep', look: 'earth', every: 13, time: 1.6, radius: 6, hit: 1 },
-    { kind: 'enrage', name: 'Enrage', look: 'blood', below: 0.25, hit: 1.25 },
-    { kind: 'call', name: 'Hatchlings', look: 'fire', at: [0.65, 0.35], type: 'blackwhelp', n: 3 }] },
+    { kind: 'enrage', name: 'Enrage', look: 'blood', below: 0.25, hit: 1.15 },
+    { kind: 'call', name: 'Hatchlings', look: 'fire', at: [0.5], type: 'blackwhelp', n: 2 }] },
   // Silithus's Deathclasp: Knock Away, Poison.
   deathclasp: { zone: 'silithus', name: 'Deathclasp', base: 'scorpid', escort: 'scorpid', def: { hp: 1400, damage: 28, radius: 0.73, reach: 2.1, windup: 1.15, speed: 3.4 }, moves: [
     { kind: 'nova', name: 'Knock Away', look: 'earth', every: 10, time: 1.4, radius: 5, hit: 1.2 },
@@ -369,11 +369,11 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'enrage', name: 'Supreme', look: 'blood', below: 0.25, hit: 1.35 },
     { kind: 'call', name: 'Hounds of the Scar', look: 'venom', at: [0.6], type: 'felhound', n: 2 }] },
   // Desolace's Lord Azrethoc: his Bellow, Shadow Torch, Enrage, the coven's imps.
-  azrethok: { zone: 'desolace', name: 'Lord Azrethoc', base: 'felguard', escort: 'imp', def: { hp: 1650, damage: 30, radius: 0.75, reach: 2.9, windup: 1.2, speed: 3.2, clipAttack: '1H_Melee_Attack_Chop' }, idle: 'Idle', moves: [
+  azrethok: { zone: 'desolace', name: 'Lord Azrethoc', base: 'felguard', escort: 'imp', def: { hp: 1350, damage: 22, radius: 0.75, reach: 2.9, windup: 1.2, speed: 3.2, clipAttack: '1H_Melee_Attack_Chop' }, idle: 'Idle', moves: [
     { kind: 'nova', name: 'Bellow', look: 'fire', every: 10, time: 1.6, radius: 5.5, hit: 1.2 },
     { kind: 'charge', name: 'Rush', look: 'earth', every: 13, time: 0.9, from: 5, hit: 1.2 },
-    { kind: 'enrage', name: 'Enrage', look: 'blood', below: 0.3, hit: 1.3 },
-    { kind: 'call', name: 'The Coven\'s Gift', look: 'fire', at: [0.7, 0.35], type: 'imp', n: 3 }] },
+    { kind: 'enrage', name: 'Enrage', look: 'blood', below: 0.3, hit: 1.15 },
+    { kind: 'call', name: 'The Coven\'s Gift', look: 'fire', at: [0.5], type: 'imp', n: 2 }] },
   // Gnomeregan's Mekgineer Thermaplugg: his walking bombs, Knock Away, the steam.
   thermaplugg: { zone: 'gnomeregan', name: 'Mekgineer Thermaplugg', base: 'shredder', escort: 'gnome', def: { hp: 1700, damage: 29, radius: 1.1, reach: 3, windup: 1.25, speed: 2.9, clipAttack: 'Unarmed_Melee_Attack_Punch_A' }, idle: 'Unarmed_Idle', moves: [
     { kind: 'nova', name: 'Steam Blast', look: 'fire', every: 11, time: 1.7, radius: 5.5, hit: 1.3 },

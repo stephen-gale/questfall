@@ -17,7 +17,7 @@ named here by file.
 | Dalaran | Dalaran | both | `dl` | The Violet Citadel, The Violet Hold, The Silver Enclave |
 
 **How they work.** Every capital is the `town` zone; which one is three bits of the town's seed (`CITIES`, `cityOf`, `withCity`, `src/engine/sides.ts`),
-so the board, the Meeting Stone, the trainers and the rest need nothing of their own. Never change the order of `CITIES`: it's in every save. The
+so the Meeting Stone, the trainers and the rest need nothing of their own. Never change the order of `CITIES`: it's in every save. The
 Hearthstone and the flight back from a zone go to the one last flown to.
 
 **How they're made.** `scripts/capitals/plans.py` holds each plan (where you can walk, what stands where, the walkers' ways) and writes

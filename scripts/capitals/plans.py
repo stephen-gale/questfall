@@ -29,7 +29,7 @@ CITIES = {
                *[['lm_if_brazier', x, z, S] for x, z in ((-9, 7.4), (9, 7.4), (-19, -3.4), (19, -3.4), (-13, 29), (14.6, 24.4), (-36.6, -14), (37, -15.4), (4.4, 21), (-4.4, 21), (-40, 5), (39.8, 8))],
                *[['lm_if_banner', x, z, S] for x, z in ((-24.2, 14.4), (23, 14.8), (35.2, 14.6), (22, -31), (34.8, -31), (-35, -31), (-22, -31))]],
         streets=way((-46, 26), (-27, 25.6), (0, 28), (28, 25), (41, 2), (42, -6), (30, -24), (0, -34), (-28, -25), (-44, -4), (-36, 18), (-27, 25.6)) + way((0, 28), (0, 3)) + way((-44, -4), (-14, -4)) + way((14, -4), (41, -3)),
-        flight=dict(at=[-7, 6], face=0.3, land=[-4, 8.6], roost=dict(at=[-10.2, 4.6], face=0.5), beast='gryphon', flyer='folk_flyer_dwarf'), start=[-27, 32.4], board=[-20, 27.4], gate=[-50, 27],
+        flight=dict(at=[-7, 6], face=0.3, land=[-4, 8.6], roost=dict(at=[-10.2, 4.6], face=0.5), beast='gryphon', flyer='folk_flyer_dwarf'), start=[-27, 32.4], gate=[-50, 27],
         people=dict(guard=['folk_guard_dwarf'], folk=['folk_man_dwarf', 'folk_woman_dwarf', 'folk_worker_dwarf', 'folk_goodwife_dwarf', 'folk_man_gnome', 'folk_lass_gnome', 'folk_woman_gnome', 'folk_man_human']), props=['t_barrel', 't_crate', 't_sack', 't_crate_b']),
     # Darnassus: terraces round the lake, the Temple of the Moon at its head.
     'darnassus': dict(code='da', wide=112, deep=88, style='darnassus', pools=[[0, 0, 28.2, 13.2, 1]], scatter=dict(kinds=[['mw_bush', 2.0], ['mw_grass', 1.6], ['mw_grass', 1.4], ['mw_flower', 2.8], ['mw_flower', 2.4], ['mw_mush', 2.2], ['f_grass_1_a', 1.5]], n=190, trees=[['un_oak_1~magenta', 1.5], ['un_oak_4~purple', 1.4], ['un_oak_3~magenta', 1.6]], m=14),
@@ -38,7 +38,7 @@ CITIES = {
                ['t_meeting_stone', 0, 25, S], ['t_meeting_ring', 0, 25, S], ['lm_da_gazebo', -18, -20.6, S], ['lm_da_gazebo', 18, -20.6, S], ['lm_da_statue', 13.4, 18.6, S], ['lm_da_statue', -11.6, 18.6, S],
                *[['lm_da_lamp', x, z, S] for x, z in ((-4.6, 15), (4.6, 15), (-4.6, -14.6), (4.6, -14.6), (-31, 0), (31, 0), (-10, 29.6), (10, 29.6), (30, 28.6), (-31, 28.6), (-29.4, -21), (29.4, -21))]],
         streets=way((-37, -18), (-37, 23), (0, 23), (37, 23), (37, -18), (0, -18), (-37, -18)) + way((0, 23), (0, -22)) + way((-37, 0), (37, 0)),
-        flight=dict(at=[14.6, 28.4], face=-0.3, land=[11.6, 26], roost=dict(at=[17.8, 28.4], face=-0.4), beast='hippogryph', flyer='folk_flyer_nightelf'), start=[0, 31], board=[7.4, 21], gate=[0, 34],
+        flight=dict(at=[14.6, 28.4], face=-0.3, land=[11.6, 26], roost=dict(at=[17.8, 28.4], face=-0.4), beast='hippogryph', flyer='folk_flyer_nightelf'), start=[0, 31], gate=[0, 34],
         people=dict(guard=['folk_rogue_nightelf'], folk=['folk_elder_nightelf', 'folk_woman_nightelf', 'folk_man_nightelf', 'folk_lady_nightelf', 'folk_lass_nightelf']), props=['t_barrel', 't_crate', 't_sack']),
     # The Exodar: the Seat of the Naaru in the middle of the wreck, its halls round it.
     'exodar': dict(code='ex', wide=104, deep=84, style='exodar',
@@ -47,7 +47,7 @@ CITIES = {
                ['t_meeting_stone', 0, 31, S], ['t_meeting_ring', 0, 31, S], ['lm_ex_hologram', -26, -13, S], *[['lm_ex_crystal', x, z, a] for x, z, a in ((-9.6, -9.4, 0), (9.6, -9.4, 1), (-13, 5.6, 2), (13, 5.6, 3), (22, -10.4, 1), (37, -12, 2), (-41.6, 14.6, 0), (41.6, 14.6, 1), (5.6, -26.6, 2))],
                *[['lm_ex_lamp', x, z, S] for x, z in ((-4.8, 16), (4.8, 16), (-20, -14.6), (18.6, -17), (-6, 24), (6, 24), (-31, 3), (31, 3), (-3.8, -17), (3.8, -17))]],
         streets=way((0, 31), (0, 6)) + way((-12, -5), (-28, -16)) + way((12, -5), (28, -16)) + way((-14, 25), (-35, 12), (-34, -10)) + way((14, 25), (35, 12), (34, -10)) + way((0, -9), (0, -26)),
-        flight=dict(at=[8.4, 34], face=-0.3, land=[5, 35.2], roost=dict(at=[11.6, 34.4], face=-0.4), beast='hippogryph', flyer='folk_flywoman_draenei'), start=[0, 37.4], board=[-7.4, 32], gate=[0, 41],
+        flight=dict(at=[8.4, 34], face=-0.3, land=[5, 35.2], roost=dict(at=[11.6, 34.4], face=-0.4), beast='hippogryph', flyer='folk_flywoman_draenei'), start=[0, 37.4], gate=[0, 41],
         people=dict(guard=['folk_guard_broken'], folk=['folk_man_draenei', 'folk_lady_draenei', 'folk_elder_draenei', 'folk_woman_draenei', 'folk_goodwife_draenei']), props=['lm_ex_crate']),
     # Silvermoon: the Walk of Elders up from the Shepherd's Gate to the Court of the Sun and Sunfury Spire.
     'silvermoon': dict(code='sm', wide=108, deep=92, style='silvermoon',
@@ -57,7 +57,7 @@ CITIES = {
                *[['lm_sm_planter', x, z, S] for x, z in ((-5.2, 13.6), (5.2, 13.6), (-9.6, -26.6), (9.6, -26.6), (-28, 30.6), (30, 31), (-17.6, -12), (17.6, -12), (43.6, -11), (-43.6, -11))],
                *[[f'lm_sm_tree_{k}', x, z, a] for k, x, z, a in (('a', -9.6, -17.6, 0), ('b', 9.6, -17.6, 1), ('b', -9, -6, 2), ('a', 9, -6, 3), ('a', -26.4, -24, 1), ('b', 26.4, -24, 2), ('a', -29.4, 14.4, 0), ('b', 26, 14.6, 1), ('a', 44, 30, 2), ('b', -42, 32, 1), ('a', -5.4, 18.6, 2), ('b', 5.4, 18.6, 0))]],
         streets=[],
-        flight=dict(at=[-8.4, 32], face=0.3, land=[-5, 33.4], roost=dict(at=[-11.6, 32], face=0.5), beast='bat', flyer='folk_flyer_highelf'), start=[0, 34], board=[7.4, 29.4], gate=[0, 44],
+        flight=dict(at=[-8.4, 32], face=0.3, land=[-5, 33.4], roost=dict(at=[-11.6, 32], face=0.5), beast='bat', flyer='folk_flyer_highelf'), start=[0, 34], gate=[0, 44],
         people=dict(guard=['folk_guard_highelf'], folk=['folk_man_highelf', 'folk_lady_highelf', 'folk_elder_highelf', 'folk_woman_highelf']), props=[], walks=[[(0, 34), (0, 2), (-6, -8), (-30, -15)], [(-36, 22), (-10, 23.4), (10, 23.4), (32, 23)], [(34, -14), (35, -6), (36, 12)], [(-35.6, -10), (-36, 12)], [(6, -7), (26, -15), (36, -14)]]),
     # Shattrath: the Terrace of Light, Aldor Rise to the west of it, the Scryers' Tier to the east, the Lower City below.
     'shattrath': dict(code='sh', wide=108, deep=88, style='shattrath', scatter=dict(kinds=[['f_grass_1_a~moor', 1.5], ['f_grass_2_a~moor', 1.5], ['f_grass_1_a', 1.5]], n=110, trees=[['un_oak_2~moss', 1.3]], m=3),
@@ -66,7 +66,7 @@ CITIES = {
                ['t_meeting_stone', 0, 25.6, S], ['t_meeting_ring', 0, 25.6, S], *[['lm_sh_crystal', x, z, a] for x, z, a in ((-14, 1.6, 0), (14, 1.6, 1), (-15.4, -17, 2), (15.4, -17, 0), (-31, -9.6, 1), (31, -9.6, 2), (-24, 33, 0), (-42.6, 26, 1), (43, 26, 2))],
                *[['lm_sh_lamp', x, z, S] for x, z in ((-5.6, 10.6), (5.6, 10.6), (-22, -8.4), (22, -8.4), (-10, 21.4), (10, 21.4), (-35, 5), (35, 5), (-30, -26), (30, -26))]],
         streets=way((0, 36), (0, 6)) + way((-37, 22), (-20, 27), (0, 26), (20, 27), (37, 22)) + way((-12, -8), (-34, -16), (-39, -6), (-37, 22)) + way((12, -8), (34, -16), (39, -6), (37, 22)) + way((-13, -8), (-9, 2), (0, 5), (9, 2), (13, -8)),
-        flight=dict(at=[9.6, 31.4], face=-0.3, land=[6.4, 33], roost=dict(at=[13, 31.6], face=-0.4), beast='gryphon', flyer='folk_flyer_highelf'), start=[0, 33], board=[-7.4, 25], gate=[0, 42],
+        flight=dict(at=[9.6, 31.4], face=-0.3, land=[6.4, 33], roost=dict(at=[13, 31.6], face=-0.4), beast='gryphon', flyer='folk_flyer_highelf'), start=[0, 33], gate=[0, 42],
         people=dict(guard=['folk_guard_broken', 'folk_guard_highelf'], folk=['folk_man_draenei', 'folk_lady_draenei', 'folk_man_highelf', 'folk_lady_highelf', 'folk_elder_draenei', 'folk_woman_highelf', 'folk_woman_draenei', 'folk_man_orc', 'folk_woman_human']), props=['t_crate', 't_barrel', 't_sack']),
     # Dalaran: a round city on a floating rock, the Violet Citadel at its head, Krasus' Landing out to the west.
     'dalaran': dict(code='dl', wide=118, deep=84, style='dalaran',
@@ -76,7 +76,7 @@ CITIES = {
                *[['lm_dl_planter', x, z, S] for x, z in ((-12.4, 0), (12.4, 0), (-6.4, -18), (6.4, -18), (12, 27.6), (-12.4, 27.6))],
                *[['lm_dl_tree', x, z, a] for x, z, a in ((-13, -8.6, 0.5), (13, -8.6, -0.5), (-13, 8.4, -0.4), (13, 8.4, 0.4), (-23, -11, 0.9), (23.6, 13.4, 0.2), (-25, 6, 1.571))]],
         streets=[],
-        flight=dict(at=[-47, 1.4], face=0.3, land=[-44, 4.2], roost=dict(at=[-50.4, 1], face=0.6), beast='gryphon', flyer='folk_flyer_human'), start=[0, 23], board=[7.4, 14.6], gate=[0, 34],
+        flight=dict(at=[-47, 1.4], face=0.3, land=[-44, 4.2], roost=dict(at=[-50.4, 1], face=0.6), beast='gryphon', flyer='folk_flyer_human'), start=[0, 23], gate=[0, 34],
         people=dict(guard=['folk_guard_human'], folk=['folk_lady_human', 'folk_elder_human', 'folk_mage_gnome', 'folk_man_highelf', 'folk_lady_highelf', 'folk_mage_nightelf', 'folk_man_human', 'folk_elder_highelf']), props=['t_crate', 't_barrel'], walks=[[(0, 24), (-9, 9), (-9, -9), (0, -20)], [(-44, 6), (-24, 3), (-10, 4)], [(9, 5), (22, 0), (21, 11), (9, 23)], [(-22, 26), (0, 28), (20, 28)]]),
     # Thunder Bluff: the great mesa with its totem tower, and the three rises on rope bridges.
     'thunderbluff': dict(code='tb', wide=116, deep=88, style='thunderbluff',
@@ -86,7 +86,7 @@ CITIES = {
                ['t_meeting_stone', 0, 14, S], ['t_meeting_ring', 0, 14, S]],
         scatter=dict(kinds=[['f_grass_1_a', 1.5], ['f_grass_2_a', 1.5], ['f_grass_1_a', 1.7], ['f_grass_2_a', 1.7], ['un_stump~brown', 1.5]], n=150, trees=[['un_pine_1~pine', 1.5], ['un_pine_3~pine', 1.4], ['un_pine_5~pine', 1.5]], m=16),
         streets=way((0, 26), (0, 6)) + way((-15, 9), (0, 8), (15, 9)) + way((-17.6, -6), (-12, 3), (0, 8), (12, 2), (18, -8)) + way((0, 14), (22, 14.4)) + way((-33.6, -16.4), (-41, -18)) + way((32.6, -17.4), (41, -19.6)) + way((33.4, 21), (41, 25)),
-        flight=dict(at=[7.6, 5.6], face=-0.2, land=[5.4, 8.8], roost=dict(at=[8, 9.4], face=-0.4), beast='wyvern', flyer='folk_flyer_tauren'), start=[0, 22], board=[-7.4, 16], gate=[0, 30],
+        flight=dict(at=[7.6, 5.6], face=-0.2, land=[5.4, 8.8], roost=dict(at=[8, 9.4], face=-0.4), beast='wyvern', flyer='folk_flyer_tauren'), start=[0, 22], gate=[0, 30],
         people=dict(guard=['folk_guard_tauren'], folk=['folk_man_tauren', 'folk_woman_tauren', 'folk_elder_tauren', 'folk_goodwife_tauren']), props=['t_crate', 't_sack', 't_barrel']),
     # The Undercity: the Trade Quarter ringed by its canal, four quarters off it, the Royal Quarter at the back.
     'undercity': dict(code='uc', wide=112, deep=98, style='undercity', pools=[[0, 0, 13.6, 13.6]],
@@ -95,7 +95,7 @@ CITIES = {
                ['t_meeting_stone', 0, 36, S], ['t_meeting_ring', 0, 36, S], *[['lm_uc_lamp', x, z, S] for x, z in ((-3.4, 16.6), (3.4, 16.6), (-3.4, -16.6), (3.4, -16.6), (-28, -14), (28, -14), (-28, 16.6), (28, 16.6), (-7.6, -36), (7.6, -36), (-4.6, 28), (4.6, 28), (-41.4, 3), (41.4, 3))],
                *[['lm_uc_skull', x, z, S] for x, z in ((-29, -28), (29, -28), (30, 30))]],
         streets=[],
-        flight=dict(at=[-8.4, 39.4], face=0.3, land=[-5.4, 41.6], roost=dict(at=[-10.6, 36.8], face=0.5), beast='bat', flyer='folk_flyer_deathless'), start=[0, 42], board=[7.6, 37.4], gate=[0, 45],
+        flight=dict(at=[-8.4, 39.4], face=0.3, land=[-5.4, 41.6], roost=dict(at=[-10.6, 36.8], face=0.5), beast='bat', flyer='folk_flyer_deathless'), start=[0, 42], gate=[0, 45],
         people=dict(guard=['folk_guard_deathless'], folk=['folk_man_deathless', 'folk_lady_deathless', 'folk_elder_deathless', 'folk_goodwife_deathless']), props=['t_crate', 't_barrel', 't_sack'], walks=[[(0, 31), (0, 21), (13, 14), (30, 22)], [(-13, 14), (-19, 0), (-13, -14), (0, -19), (0, -34)], [(13, -14), (30, -20)], [(-15, -13), (-30, -20), (-39, -12), (-39, 12)]]),
 }
 
@@ -142,11 +142,11 @@ def lay(city, c):
     for i, (x, z, q, k) in enumerate(taken):
         for x2, z2, q2, k2 in taken[:i]:
             if k != k2 and math.hypot(x - x2, z - z2) < q + q2 - 0.2 and not {k, k2} <= {'t_meeting_stone', 't_meeting_ring'}: problems.append(f'{k} in {k2} by {q + q2 - math.hypot(x - x2, z - z2):.1f}')
-    f = c['flight']; taken += [(*f['roost']['at'], 1.7, 'roost'), (*f['at'], 1.0, 'flyer'), (*c['board'], 1.6, 'board'), (*f['land'], 1.2, 'landing')]
-    for k, p in (('roost', f['roost']['at']), ('flyer', f['at']), ('landing', f['land']), ('board', c['board']), ('start', c['start'])):
+    f = c['flight']; taken += [(*f['roost']['at'], 1.7, 'roost'), (*f['at'], 1.0, 'flyer'), (*f['land'], 1.2, 'landing')]
+    for k, p in (('roost', f['roost']['at']), ('flyer', f['at']), ('landing', f['land']), ('start', c['start'])):
         if outside(c['open'], *p) > -0.6: problems.append(f'{k} off the ground')
         for x, z, q, kk in taken:
-            if kk not in ('roost', 'flyer', 'landing', 'board') and kk != k and math.hypot(p[0] - x, p[1] - z) < q + (1.4 if k == 'roost' else 0.5): problems.append(f'{k} in {kk}')
+            if kk not in ('roost', 'flyer', 'landing') and kk != k and math.hypot(p[0] - x, p[1] - z) < q + (1.4 if k == 'roost' else 0.5): problems.append(f'{k} in {kk}')
     def free(x, z, pad=0.55): return outside(c['open'], x, z) < -0.7 and all(math.hypot(x - a, z - b) > q + pad for a, b, q, _ in taken)
     folk, who = [], c['people']; n = 0
     def person():
@@ -212,7 +212,7 @@ def lay(city, c):
             else: problems.append(f'no way for a walker to {p}')
         f_[4] = [[round(x, 1), round(z, 1)] for x, z in way]
     was = os.path.join(OUT, city + '.json'); old = json.load(open(was)) if os.path.exists(was) else {}
-    out = dict(about=f'{city}: made by scripts/capitals/plans.py; change it there.', wide=c['wide'], deep=c['deep'], style=c['style'], open=c['open'], pools=c.get('pools', []), bridges=c.get('bridges', []), cliffs=old.get('cliffs', []), spots=c['spots'], bits=[b[:5] for b in bits] + old.get('trees', []), trees=old.get('trees', []), streets=c['streets'], folk=folk, **{k: c[k] for k in ('flight', 'start', 'board', 'gate')})
+    out = dict(about=f'{city}: made by scripts/capitals/plans.py; change it there.', wide=c['wide'], deep=c['deep'], style=c['style'], open=c['open'], pools=c.get('pools', []), bridges=c.get('bridges', []), cliffs=old.get('cliffs', []), spots=c['spots'], bits=[b[:5] for b in bits] + old.get('trees', []), trees=old.get('trees', []), streets=c['streets'], folk=folk, **{k: c[k] for k in ('flight', 'start', 'gate')})
     lines = ['  ' + json.dumps(k) + ': ' + ('[\n' + ',\n'.join('    ' + json.dumps(row) for row in v) + '\n  ]' if k in ('spots', 'folk') else json.dumps(v)) for k, v in out.items()]
     open(was, 'w').write('{\n' + ',\n'.join(lines) + '\n}\n'); print(city, f"{len(folk)} folk, {len(bits)} bits", '; '.join(sorted(set(problems))) or 'clear')
 

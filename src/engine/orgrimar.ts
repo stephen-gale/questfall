@@ -92,7 +92,7 @@ export const outOf = (x: number, z: number): number => outside(PLAN.open, x, z);
 /** Orgrimmar, laid out about `mid`. */
 export function layOrgrimar(mid: Vec, name: string): Town {
   const t = layOpen({
-    ...PLAN, rim: 'lm_org_cliff_', spots: SPOTS, bits: BITS, streets: STREETS, folk: FOLK, start: [0, 27], board: [7.4, 21.4], gate: [0, 38], shut: 35.5, // (the gate's pass shut at the foot of the gate)
+    ...PLAN, rim: 'lm_org_cliff_', spots: SPOTS, bits: BITS, streets: STREETS, folk: FOLK, start: [0, 27], gate: [0, 38], shut: 35.5, // (the gate's pass shut at the foot of the gate)
     // The wyvern master at the Sky Tower's foot, his wyvern on its roost beside him.
     flight: { at: [-17.6, 13.6], face: 0.35, land: [-14.6, 17.2], roost: { at: [-20.9, 13.2], face: 0.5 }, beast: 'wyvern', flyer: 'folk_flyer_orc' },
   }, k => BUILT[k], mid, name);

@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { newGame, step, trainerOf } from './sim';
 import { ARMOUR_SLOTS, kitOf } from './loot';
 import { risenGear, WAKING } from './risen';
-import { QUESTS } from './talents';
+import { con, QUESTS } from './talents';
+import { ZONE_LEVEL } from './tuning';
 import { questStory, RISEN_STORY } from './story';
 import type { State } from './types';
 import { zone, zoneKind, zoneSeed } from './world';
@@ -23,7 +24,7 @@ describe('the Death Knight wakes', () => {
     expect(s.givers).toMatchObject([{ quest: WAKING.quests[0], status: 'taken', where: WAKING.zone }]);
     for (const id of WAKING.quests) { const q = QUESTS.find(q => q.id === id)!; if (q.kind !== 'boss') expect(z.camps.some(c => c.enemies.some(e => q.from.includes(e))), id).toBe(true); }
   });
-  it('each quest done brings the next, then the trainer, then the board', () => {
+  it('each quest done brings the next, then the trainer, then the board there', () => {
     let s: State = start(), told = 0;
     for (const id of WAKING.quests) {
       expect(s.givers.map(g => g.quest)).toEqual([id]);
@@ -36,7 +37,9 @@ describe('the Death Knight wakes', () => {
     const home = newGame(7, zoneSeed(4242, 'town'), { bounty: true, cls: 'dreadknight', level: WAKING.level, xp: 0 });
     expect(trainerOf(home)!.kind).toMatch(/^t_barrow_/);
     home.givers = structuredClone(s.givers);
-    expect(step(home, { ...input, visit: 'trainer' }).state.givers).toHaveLength(3);
+    expect(step(home, { ...input, visit: 'trainer' }).state.givers).toEqual([]);
+    for (let n = 0; n < 31; n++) s = step(s, input).state;
+    expect(s.givers.filter(g => g.where === WAKING.zone && g.status === 'offer')).toHaveLength(3); expect(con(ZONE_LEVEL[WAKING.zone as 'deadwind'], WAKING.level)).toBe('white');
   });
   it('the hill has words of its own for them', () => {
     const c = { name: 'Osmere', cls: 'Death Knight', zone: '', settlement: '', city: 'Stormwind' };

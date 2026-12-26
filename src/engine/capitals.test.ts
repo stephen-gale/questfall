@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { capitalModel, CODE, HALLS, outOfCapital } from './capitals';
 import { CLASSES } from './loot';
-import { boardAt, capitals, newGame, step, trainerOf } from './sim';
+import { capitals, newGame, step, trainerOf } from './sim';
 import { CITIES, CITY_LABEL, cityless, cityOf, seedFor, sideOf, withCity, type Capital, type City } from './sides';
 import { doorOf } from './town';
 import type { Faction } from './sides';
@@ -55,11 +55,11 @@ describe('the flight master', () => {
 
 describe.each(ALL)("%s's %s", (side, c) => {
   const seed = zoneSeed(home(side, c), 'town'), t = zone(seed).town!, there = walked(seed);
-  it("has every class's hall, the board, the stone, the market, the smithy, the inn and the flight master, each to be walked to", () => {
+  it("has every class's hall, the stone, the market, the smithy, the inn and the flight master, each to be walked to", () => {
     expect(t.name).toBe(CITY_LABEL[c]);
     for (const cls of CLASSES) {
       const s = newGame(1, zoneSeed(home(side, c), 'town'), { level: 10, xp: 0, cls }), hall = trainerOf(s);
-      expect(hall?.kind.startsWith(HALLS[c][cls][0]), cls).toBe(true); expect(there(doorOf(hall!), 2.2), cls).toBe(true); expect(there(boardAt(s)!, 3.2)).toBe(true);
+      expect(hall?.kind.startsWith(HALLS[c][cls][0]), cls).toBe(true); expect(there(doorOf(hall!), 2.2), cls).toBe(true);
     }
     for (const k of ['t_meeting_stone', 't_market_', 't_blacksmith_', 't_tavern_']) { const p = t.pieces.find(q => q.kind.startsWith(k))!; expect(p, k).toBeTruthy(); expect(there(k === 't_meeting_stone' ? p : doorOf(p), 3.6), k).toBe(true); }
     expect(there(t.flight.at, 2.5)).toBe(true); expect(there(t.flight.land!, 1)).toBe(true);

@@ -18,52 +18,52 @@ So there are **40 zones and 26 dungeons**, each laid out from the WoW map it sta
   mob on a road, murlocs by water, enough of a quest's mobs in one place, its edge closed (no zone is walked out of: Steve 2026-12-24).
 
 A zone's **look** is whose ground, scenery, light and boss it has; zones sharing one are told apart by their own cast
-(`TONES` in `src/ui/gfx.ts`), layout, landmarks and mobs. The level is WoW's own (quests aren't held back by it).
+(`TONES` in `src/ui/gfx.ts`), layout, landmarks and mobs. The level is the zone's own, for all its mobs and quests (`ZONE_LEVEL`).
 
 ## Zones
 
 | Zone | Code | WoW's | Level | Settlement | Look |
 |---|---|---|---|---|---|
 | [Elwynn Forest](zone-maps/elwynn.jpg) | `plains` | Elwynn Forest | 1 | Goldshire | plains |
-| [Duskwood](zone-maps/duskwood.jpg) | `haunted` | Duskwood | 18 | Darkshire | haunted |
-| [Westfall](zone-maps/westfall.jpg) | `westfall` | Westfall | 10 | Sentinel Hill | plains |
-| [Redridge Mountains](zone-maps/redridge.jpg) | `redridge` | Redridge Mountains | 15 | Lakeshire | plains |
+| [Duskwood](zone-maps/duskwood.jpg) | `haunted` | Duskwood | 22 | Darkshire | haunted |
+| [Westfall](zone-maps/westfall.jpg) | `westfall` | Westfall | 13 | Sentinel Hill | plains |
+| [Redridge Mountains](zone-maps/redridge.jpg) | `redridge` | Redridge Mountains | 18 | Lakeshire | plains |
 | [Dun Morogh](zone-maps/dunmorogh.jpg) | `dunmorogh` | Dun Morogh | 1 | Kharanos | snow |
-| [Loch Modan](zone-maps/lochmodan.jpg) | `lochmodan` | Loch Modan | 10 | Thelsamar | hinterlands |
-| [Wetlands](zone-maps/wetlands.jpg) | `wetlands` | Wetlands | 20 | Menethil Harbor | swamp |
-| [Arathi Highlands](zone-maps/arathi.jpg) | `arathi` | Arathi Highlands | 30 | Refuge Pointe | hinterlands |
-| [Hillsbrad Foothills](zone-maps/hillsbrad.jpg) | `hillsbrad` | Hillsbrad Foothills | 20 | Southshore | hinterlands |
-| [Alterac Mountains](zone-maps/alterac.jpg) | `alterac` | Alterac Mountains | 30 | Chillwind Camp | snow |
-| [The Hinterlands](zone-maps/hinterlands.jpg) | `hinterlands` | The Hinterlands | 40 | Aerie Peak | hinterlands |
-| [Silverpine Forest](zone-maps/silverpine.jpg) | `silverpine` | Silverpine Forest | 10 | The Sepulcher | haunted |
+| [Loch Modan](zone-maps/lochmodan.jpg) | `lochmodan` | Loch Modan | 14 | Thelsamar | hinterlands |
+| [Wetlands](zone-maps/wetlands.jpg) | `wetlands` | Wetlands | 27 | Menethil Harbor | swamp |
+| [Arathi Highlands](zone-maps/arathi.jpg) | `arathi` | Arathi Highlands | 29 | Refuge Pointe | hinterlands |
+| [Hillsbrad Foothills](zone-maps/hillsbrad.jpg) | `hillsbrad` | Hillsbrad Foothills | 23 | Southshore | hinterlands |
+| [Alterac Mountains](zone-maps/alterac.jpg) | `alterac` | Alterac Mountains | 28 | Chillwind Camp | snow |
+| [The Hinterlands](zone-maps/hinterlands.jpg) | `hinterlands` | The Hinterlands | 41 | Aerie Peak | hinterlands |
+| [Silverpine Forest](zone-maps/silverpine.jpg) | `silverpine` | Silverpine Forest | 14 | The Sepulcher | haunted |
 | [Tirisfal Glades](zone-maps/tirisfal.jpg) | `tirisfal` | Tirisfal Glades | 1 | Brill | haunted |
-| [Western Plaguelands](zone-maps/wpl.jpg) | `plague` | Western Plaguelands | 51 | Chillwind Point | plague |
-| [Eastern Plaguelands](zone-maps/epl.jpg) | `epl` | Eastern Plaguelands | 53 | Light's Hope Chapel | plague |
-| [Badlands](zone-maps/badlands.jpg) | `badlands` | Badlands | 35 | Kargath | canyons |
-| [Searing Gorge](zone-maps/searinggorge.jpg) | `searinggorge` | Searing Gorge | 43 | Thorium Point | peaks |
-| [Burning Steppes](zone-maps/burningsteppes.jpg) | `peaks` | Burning Steppes | 50 | Morgan's Vigil | peaks |
-| [Swamp of Sorrows](zone-maps/swampofsorrows.jpg) | `swamp` | Swamp of Sorrows | 35 | Stonard | swamp |
-| [Blasted Lands](zone-maps/blastedlands.jpg) | `blastedlands` | Blasted Lands | 45 | Nethergarde Keep | canyons |
-| [Deadwind Pass](zone-maps/deadwind.jpg) | `deadwind` | Deadwind Pass | 55 | Deadman's Crossing | haunted |
-| [Stranglethorn Vale](zone-maps/stranglethorn.jpg) | `jungle` | Stranglethorn Vale | 30 | Booty Bay | jungle |
+| [Western Plaguelands](zone-maps/wpl.jpg) | `plague` | Western Plaguelands | 53 | Chillwind Point | plague |
+| [Eastern Plaguelands](zone-maps/epl.jpg) | `epl` | Eastern Plaguelands | 58 | Light's Hope Chapel | plague |
+| [Badlands](zone-maps/badlands.jpg) | `badlands` | Badlands | 39 | Kargath | canyons |
+| [Searing Gorge](zone-maps/searinggorge.jpg) | `searinggorge` | Searing Gorge | 45 | Thorium Point | peaks |
+| [Burning Steppes](zone-maps/burningsteppes.jpg) | `peaks` | Burning Steppes | 53 | Morgan's Vigil | peaks |
+| [Swamp of Sorrows](zone-maps/swampofsorrows.jpg) | `swamp` | Swamp of Sorrows | 37 | Stonard | swamp |
+| [Blasted Lands](zone-maps/blastedlands.jpg) | `blastedlands` | Blasted Lands | 47 | Nethergarde Keep | canyons |
+| [Deadwind Pass](zone-maps/deadwind.jpg) | `deadwind` | Deadwind Pass | 57 | Deadman's Crossing | haunted |
+| [Stranglethorn Vale](zone-maps/stranglethorn.jpg) | `jungle` | Stranglethorn Vale | 36 | Booty Bay | jungle |
 | [Teldrassil](zone-maps/teldrassil.jpg) | `teldrassil` | Teldrassil | 1 | Dolanaar | moonwood |
-| [Darkshore](zone-maps/darkshore.jpg) | `darkshore` | Darkshore | 10 | Auberdine | moonwood |
-| [Ashenvale](zone-maps/ashenvale.jpg) | `moonwood` | Ashenvale | 18 | Astranaar | moonwood |
-| [Stonetalon Mountains](zone-maps/stonetalon.jpg) | `canyons` | Stonetalon Mountains | 15 | Sun Rock Retreat | canyons |
-| [The Barrens](zone-maps/barrens.jpg) | `barrens` | The Barrens | 10 | The Crossroads | barrens |
+| [Darkshore](zone-maps/darkshore.jpg) | `darkshore` | Darkshore | 13 | Auberdine | moonwood |
+| [Ashenvale](zone-maps/ashenvale.jpg) | `moonwood` | Ashenvale | 19 | Astranaar | moonwood |
+| [Stonetalon Mountains](zone-maps/stonetalon.jpg) | `canyons` | Stonetalon Mountains | 18 | Sun Rock Retreat | canyons |
+| [The Barrens](zone-maps/barrens.jpg) | `barrens` | The Barrens | 14 | The Crossroads | barrens |
 | [Durotar](zone-maps/durotar.jpg) | `durotar` | Durotar | 1 | Razor Hill | canyons |
 | [Mulgore](zone-maps/mulgore.jpg) | `mulgore` | Mulgore | 1 | Bloodhoof Village | plains |
-| [Thousand Needles](zone-maps/thousandneedles.jpg) | `thousandneedles` | Thousand Needles | 25 | Freewind Post | canyons |
-| [Desolace](zone-maps/desolace.jpg) | `desolace` | Desolace | 30 | Nijel's Point | canyons |
-| [Feralas](zone-maps/feralas.jpg) | `forest` | Feralas | 40 | Camp Mojache | forest |
-| [Dustwallow Marsh](zone-maps/dustwallow.jpg) | `dustwallow` | Dustwallow Marsh | 35 | Theramore | swamp |
-| [Tanaris](zone-maps/tanaris.jpg) | `desert` | Tanaris | 40 | Gadgetzan | desert |
-| [Un'Goro Crater](zone-maps/ungoro.jpg) | `crater` | Un'Goro Crater | 48 | Marshal's Refuge | crater |
-| [Silithus](zone-maps/silithus.jpg) | `silithus` | Silithus | 55 | Cenarion Hold | desert |
-| [Azshara](zone-maps/azshara.jpg) | `cove` | Azshara | 45 | Talrendis Point | cove |
-| [Felwood](zone-maps/felwood.jpg) | `felwood` | Felwood | 48 | Emerald Sanctuary | felwood |
-| [Winterspring](zone-maps/winterspring.jpg) | `snow` | Winterspring | 53 | Everlook | snow |
-| [Moonglade](zone-maps/moonglade.jpg) | `moonglade` | Moonglade | 55 | Nighthaven | moonwood |
+| [Thousand Needles](zone-maps/thousandneedles.jpg) | `thousandneedles` | Thousand Needles | 24 | Freewind Post | canyons |
+| [Desolace](zone-maps/desolace.jpg) | `desolace` | Desolace | 32 | Nijel's Point | canyons |
+| [Feralas](zone-maps/feralas.jpg) | `forest` | Feralas | 42 | Camp Mojache | forest |
+| [Dustwallow Marsh](zone-maps/dustwallow.jpg) | `dustwallow` | Dustwallow Marsh | 34 | Theramore | swamp |
+| [Tanaris](zone-maps/tanaris.jpg) | `desert` | Tanaris | 44 | Gadgetzan | desert |
+| [Un'Goro Crater](zone-maps/ungoro.jpg) | `crater` | Un'Goro Crater | 49 | Marshal's Refuge | crater |
+| [Silithus](zone-maps/silithus.jpg) | `silithus` | Silithus | 58 | Cenarion Hold | desert |
+| [Azshara](zone-maps/azshara.jpg) | `cove` | Azshara | 48 | Talrendis Point | cove |
+| [Felwood](zone-maps/felwood.jpg) | `felwood` | Felwood | 50 | Emerald Sanctuary | felwood |
+| [Winterspring](zone-maps/winterspring.jpg) | `snow` | Winterspring | 54 | Everlook | snow |
+| [Moonglade](zone-maps/moonglade.jpg) | `moonglade` | Moonglade | 58 | Nighthaven | moonwood |
 
 ## Northrend
 

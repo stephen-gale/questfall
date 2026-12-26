@@ -17,7 +17,7 @@ export interface OpenCity {
   open: number[][]; // [ax, az, bx, bz, r]
   cliffs: number[][]; rim: string; // [n, x, z]: the pieces round it, `<rim><n>`
   spots: Spot[]; bits: Spot[]; streets: [number, number][][]; folk: Folk[];
-  start: [number, number]; board: [number, number]; gate: [number, number];
+  start: [number, number]; gate: [number, number];
   flight: { at: [number, number]; face: number; land: [number, number]; roost: { at: [number, number]; face: number }; beast: Beast; flyer: string };
   /** Past this z the ground's shut though it's drawn open (a pass on out of a gate). */
   shut?: number;
@@ -65,5 +65,5 @@ export function layOpen(c: OpenCity, built: (kind: string) => Built | undefined,
   const f = c.flight, flight: Town['flight'] = { at: at(...f.at), face: f.face, land: at(...f.land), roost: { at: at(...f.roost.at), face: f.roost.face }, beast: f.beast };
   pieces.push(...roostPieces(f.beast, flight.roost!.at, f.roost.face), { kind: `lm_flag_${f.beast}`, x: flight.at.x + 1.5, z: flight.at.z - 0.6, rot: 0, scale: 0.92, r: 0 });
   folk.push({ kind: f.flyer, at: flight.at, face: f.face, flight: true });
-  return { name, wide: c.wide, deep: c.deep, colour: 'red', x: mid.x, z: mid.z, gates: [{ side: 's', at: at(...c.gate) }], start: at(...c.start), streets, lanes, pieces, folk, givers: [], hearth, flight, board: at(...c.board), canyon: true };
+  return { name, wide: c.wide, deep: c.deep, colour: 'red', x: mid.x, z: mid.z, gates: [{ side: 's', at: at(...c.gate) }], start: at(...c.start), streets, lanes, pieces, folk, givers: [], hearth, flight, canyon: true };
 }

@@ -166,7 +166,7 @@
       "darkshore": {"print":"195c567e63","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "deadwind": {"print":"efff2a9929","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "desert": {"print":"1bc4262355","day":"2026-12-25","commit":"c20fe223","runs":10},
-      "desolace": {"print":"6a0e1139d3","day":"2026-12-25","commit":"f2a56ba5","runs":10,"found":"druid lost to azrethok"},
+      "desolace": {"print":"073249620e","day":"2026-12-26","commit":"5ffbf926","runs":10},
       "diremauleast": {"print":"f707acffd5","day":"2026-12-23","commit":"6056995","runs":9},
       "diremaulnorth": {"print":"1374105f2e","day":"2026-12-23","commit":"6056995","runs":9},
       "diremaulwest": {"print":"20f7cb750a","day":"2026-12-23","commit":"6056995","runs":9},
@@ -188,7 +188,7 @@
       "hallsofstone": {"print":"71ac7c6fa8","day":"2026-12-24","commit":"d81cfa1c","runs":3},
       "haunted": {"print":"f099630b42","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "hellfire": {"print":"5053310834","day":"2026-12-25","commit":"88f2f5d4","runs":10},
-      "hillsbrad": {"print":"6d6e68770b","day":"2026-12-25","commit":"f2a56ba5","runs":10},
+      "hillsbrad": {"print":"c383d383aa","day":"2026-12-26","commit":"5ffbf926","runs":10},
       "hinterlands": {"print":"e21c06db54","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "howlingfjord": {"print":"3dfb7a1f35","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "hyjalsummit": {"print":"fef8c28f95","day":"2026-12-24","commit":"c0009a54","runs":5},
@@ -248,7 +248,7 @@
       "utgardepinnacle": {"print":"8b785c5794","day":"2026-12-24","commit":"d81cfa1c","runs":3},
       "violethold": {"print":"129b43e443","day":"2026-12-24","commit":"d81cfa1c","runs":3},
       "wailingcaverns": {"print":"5a2e4e6c22","day":"2026-12-23","commit":"6056995","runs":9},
-      "westfall": {"print":"bb89d8be6e","day":"2026-12-25","commit":"f2a56ba5","runs":10},
+      "westfall": {"print":"ea4e942dbc","day":"2026-12-26","commit":"5ffbf926","runs":10},
       "wetlands": {"print":"b94f19d1d5","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "wintergrasp": {"print":"218d07bac5","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "zangarmarsh": {"print":"deaf49660a","day":"2026-12-25","commit":"f2a56ba5","runs":10},
@@ -517,5 +517,5 @@
       "warlock": {"print":"59a7cb06c2","day":"2026-12-25","commit":"6779d81b","runs":1}
     }
   },
-  "shared": {"play":{"print":"0229f8d7d2","day":"2026-12-25","commit":"c20fe223"},"screen":{"print":"b85dad14b5","day":"2026-12-25","commit":"6779d81b"}}
+  "shared": {"play":{"print":"c00fbf2b80","day":"2026-12-26","commit":"5ffbf926"},"screen":{"print":"b85dad14b5","day":"2026-12-25","commit":"6779d81b"}}
 }

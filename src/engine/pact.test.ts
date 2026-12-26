@@ -9,10 +9,13 @@ import { outOf } from './orgrimar';
 import { seedFor, sideOf } from './sides';
 import { sideHeld } from './garrison';
 import { slayLine } from './story';
-import { askedBy, boardAt, carryOver, newGame, objectives, questDef, stockBoard, tidyBounties, trainerOf, zoneQuests } from './sim';
+import { askedBy, boardAt, carryOver, flights, newGame, zoneLevelOf, objectives, questDef, stockBoard, tidyBounties, trainerOf, zoneQuests } from './sim';
+import { con } from './talents';
+import { run } from './testkit';
 import type { Enemy, State } from './types';
-import { doorOf, SETTLEMENT } from './town';
-import { standable, zone, ZONES, zoneSeed, type WildKind } from './world';
+import { route } from './nav';
+import { doorOf, inTown, SETTLEMENT } from './town';
+import { collide, standable, zone, ZONES, zoneSeed, type WildKind } from './world';
 
 const HOME = seedFor(1234, 'horde'), city = zone(zoneSeed(HOME, 'town')), at = (k: WildKind) => zone(zoneSeed(HOME, k));
 /** Everywhere he can walk to from where he lands (half-metre steps). */
@@ -29,8 +32,8 @@ function walked(z: typeof city, reach: number) {
 describe('Orgrimmar', () => {
   const t = city.town!, there = walked(city, 140);
   it('is where the Horde lives', () => { expect(sideOf(HOME)).toBe('horde'); expect(city.name).toBe('Orgrimmar'); expect(t.canyon).toBe(true); });
-  it("has every class's trainer, the board, the stone, the market, the smithy, the inn and the flight master, each to be walked to", () => {
-    for (const cls of CLASSES) { const s = newGame(1, zoneSeed(HOME, 'town'), { level: 10, xp: 0, cls }), hall = trainerOf(s); expect(hall, cls).toBeTruthy(); expect(there(doorOf(hall!), 2.2), cls).toBe(true); expect(there(boardAt(s)!, 3.2)).toBe(true); }
+  it("has every class's trainer, the stone, the market, the smithy, the inn and the flight master, each to be walked to", () => {
+    for (const cls of CLASSES) { const s = newGame(1, zoneSeed(HOME, 'town'), { level: 10, xp: 0, cls }), hall = trainerOf(s); expect(hall, cls).toBeTruthy(); expect(there(doorOf(hall!), 2.2), cls).toBe(true); }
     for (const k of ['t_meeting_stone', 't_market_', 't_blacksmith_', 't_tavern_']) { const p = t.pieces.find(q => q.kind.startsWith(k))!; expect(p, k).toBeTruthy(); expect(there(k === 't_meeting_stone' ? p : doorOf(p), 3.6), k).toBe(true); }
     expect(there(t.flight.at, 2.5)).toBe(true);
   });
@@ -89,10 +92,10 @@ describe("the Horde's towns", () => {
       for (const q of p) { const m = pactModel(q.kind) ?? (q.kind.startsWith('lm_pt_') ? q.kind : ''); if (m) expect(`../../public/models/props/${m}.glb` in models, m).toBe(true); }
     }
   });
-  it("gives quests in every zone but the Alliance's own country, and a new character's three in his", () => {
+  it("gives quests in every zone but the Alliance's own country, and a new character's in his", () => {
     const s = newGame(1, zoneSeed(HOME, 'town'), { level: 1, xp: 0, bounty: true });
     for (const k of ZONES) if (hasQuests(k)) { if (questsFor(k, 'horde')) expect(zoneQuests(s, k).length, k).toBeGreaterThanOrEqual(3); else expect(zoneQuests(s, k)).toEqual([]); }
-    for (let n = 0; n < 12; n++) { s.givers = []; s.seed = 100 + n; stockBoard(s); expect(new Set(s.givers.map(g => g.where))).toEqual(new Set(['durotar', 'mulgore', 'tirisfal'])); }
+    expect(ZONES.filter(k => questsFor(k, 'horde') && hasQuests(k) && con(zoneLevelOf(s, k), 1) === 'white').sort()).toEqual(['durotar', 'mulgore', 'tirisfal']);
   });
 });
 
@@ -102,24 +105,34 @@ it('sets a character moved to the other side down afresh', () => {
   expect(now.player.pos).toEqual(city.start);
 });
 
+// Steve 2026-12-25: "Each zones settlement will have a bounty board".
+it("has a quest board in every settlement, both sides': near where you land, with room to stand and read it, and a way to it", () => {
+  for (const side of ['alliance', 'horde'] as const) for (const k of ZONES) {
+    if (!hasQuests(k) || !questsFor(k, side)) continue;
+    const s = newGame(1, zoneSeed(seedFor(1234, side), k), { level: Math.max(1, zoneLevelOf(newGame(1, zoneSeed(1234, 'town'), { level: 1, xp: 0, bounty: true }), k)), xp: 0, bounty: true }), z = zone(s.worldSeed), at = boardAt(s)!, land = z.flight.land, why = `${side} ${k}`;
+    expect(at, why).toBeTruthy(); expect(inTown(z.town!, at), why).toBe(true); const far = Math.hypot(at.x - land.x, at.z - land.z); expect(far, why).toBeGreaterThan(2.3); expect(far, why).toBeLessThan(12);
+    const read = { x: at.x, z: at.z + 1.8 }, there = { ...read }; collide(s.worldSeed, there, 0.45); expect(Math.hypot(there.x - read.x, there.z - read.z), why).toBeLessThan(0.05);
+    expect(route(z, land, [read]), why).toBeTruthy();
+    tidyBounties(s); expect(s.givers.length, why).toBe(3); expect(s.givers.every(g => g.where === k), why).toBe(true);
+  }
+}, 30000);
+
 // Steve 2026-12-25: no quests, for either side, where only the other has a town.
 describe("a zone that's only the other side's", () => {
   const his = (side: 'alliance' | 'horde', level = 20) => newGame(1, zoneSeed(seedFor(1234, side), 'town'), { level, xp: 0, bounty: true });
-  it('gives no quests, and the board is still full at every level', () => {
-    for (const side of ['alliance', 'horde'] as const) for (let level = 1; level <= 60; level += level < 10 ? 1 : 7) for (let n = 0; n < 6; n++) {
-      const s = his(side, level); s.givers = []; s.seed = 100 + n; stockBoard(s);
-      expect(s.givers.length, `${side} ${level}`).toBe(3);
-      for (const g of s.givers) expect(questsFor(g.where, side), `${side} ${g.where}`).toBe(true);
+  it('gives no quests, has no board for them and no flight to it; at every level there are two zones or more that are white', () => {
+    for (const side of ['alliance', 'horde'] as const) for (let level = 1; level <= 60; level++) {
+      const s = his(side, level), to = flights(s).filter(k => k !== 'town');
+      for (const k of to) expect(questsFor(k, side), `${side} ${k}`).toBe(true);
+      expect(to.filter(k => con(zoneLevelOf(s, k), level) === 'white').length, `${side} ${level}`).toBeGreaterThanOrEqual(2);
     }
+    for (const [side, k] of [['alliance', 'durotar'], ['horde', 'westfall']] as const) { const s = newGame(1, zoneSeed(seedFor(1234, side), k), { level: 20, xp: 0, bounty: true }); expect(boardAt(s)).toBeNull(); expect(run(s, 40).s.givers).toEqual([]); }
     expect(ZONES.filter(k => hasQuests(k) && !questsFor(k, 'alliance')).sort()).toEqual(['badlands', 'barrens', 'durotar', 'mulgore', 'silverpine', 'tirisfal']);
   });
-  it('has its quests off the board of one who had them, given up or not begun; one done is still handed in', () => {
-    const quest = zoneQuests(newGame(1, zoneSeed(HOME, 'town'), { level: 20, xp: 0 }), 'durotar')[0].id, held = (status: 'offer' | 'taken' | 'done', where: 'durotar' | 'plains' | 'forest' = 'durotar') => ({ quest: where === 'durotar' ? quest : zoneQuests(his('alliance'), where).find(q => q.kind === 'slay' || q.kind === 'collect')!.id, have: status === 'done' ? 9 : 0, status, at: 0, where, step: 1 });
-    const both = (givers: State['givers']) => [true, false].map(update => { const old: State = { ...his('alliance'), givers }, s = update ? carryOver(his('alliance'), structuredClone(old)) : old; tidyBounties(s); return s.givers; });
-    for (const g of both([held('offer'), held('offer', 'plains'), held('offer', 'forest')])) { expect(g.map(x => x.where)).not.toContain('durotar'); expect(g).toHaveLength(3); }
-    for (const g of both([held('offer'), held('taken', 'plains'), held('done', 'forest')])) expect(g.map(x => x.where).sort()).toEqual(['forest', 'plains']);
-    for (const g of both([held('taken')])) { expect(g.map(x => x.where)).not.toContain('durotar'); expect(g.length).toBeGreaterThan(0); }
-    for (const g of both([held('done'), held('done', 'plains')])) expect(g.map(x => x.where)).toContain('durotar');
+  it('has its quests out of the log of one who had them', () => {
+    const quest = zoneQuests(newGame(1, zoneSeed(HOME, 'town'), { level: 20, xp: 0 }), 'durotar')[0].id, mine = zoneQuests(his('alliance'), 'westfall').find(q => q.kind === 'slay')!.id;
+    const s = his('alliance'); s.givers = [{ quest, have: 0, status: 'taken', at: 0, where: 'durotar', step: 1 }, { quest: mine, have: 0, status: 'taken', at: 0, where: 'westfall', step: 1 }];
+    tidyBounties(s); expect(s.givers.map(g => g.where)).toEqual(['westfall']);
   });
 });
 
@@ -138,6 +151,6 @@ describe("quests against the other side's towns (Steve 2026-12-25)", () => {
       const g = newGame(1, zoneSeed(seedFor(1234, side), 'town'), { level: 60, xp: 0 }), all = ZONES.flatMap(k => zoneQuests(g, k)).filter(q => q.assault);
       expect(new Set(all.map(q => q.assault)).size).toBe(side === 'horde' ? 6 : 5); for (const q of all) expect(sideHeld(q.assault!)).not.toBe(side);
     }
-    for (let n = 0; n < 40; n++) { const g = newGame(n, zoneSeed(HOME, 'town')); g.givers = []; stockBoard(g); expect(g.givers.some(x => x.quest.startsWith('assault'))).toBe(false); }
+    for (let n = 0; n < 40; n++) { const g = newGame(n, zoneSeed(HOME, 'durotar')); g.givers = []; stockBoard(g, 'durotar'); expect(g.givers).toHaveLength(3); expect(g.givers.some(x => x.quest.startsWith('assault'))).toBe(false); }
   });
 });
