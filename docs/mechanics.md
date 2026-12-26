@@ -166,7 +166,7 @@ but show the zone's level and are hit as often as the rest. A difficulty setting
 **The quest board** (Steve 2026-12-25: "Each zones settlement will have a bounty board, giving players 3 quests for that zone"; `boardSpot` in `town.ts`, `stockBoard`): one in every
 settlement your side has quests in, a few steps from where you land; none in the cities. It holds **three** quests, all of that zone, all to fight for, never two on the same mobs nor on those of the set before while
 there are others, any of the zone's as likely as another but a boss (`RAMP.boss`, 5 times, never two sets running) and a slay quest against the other side's posts (`RAMP.assault`, 3 times). Taken together, handed in together at the same board, for a set's own XP, coin and an item; then the next
-three are up. Quests half done stay in the log while you're elsewhere (`QUEST.log`), and the board there waits for them. A character from before the boards keeps what it had earned: what was done is paid
+three are up. Quests half done stay in the log while you're elsewhere, **nine at most, so three zones' sets** (`QUEST.log`; Steve 2026-12-26), those of the zone you're in at the top, and the board there waits for them. A character from before the boards keeps what it had earned: what was done is paid
 out as they next enter the world (`settle`), the rest is dropped.
 
 ## The world (no runs)
@@ -198,8 +198,8 @@ out as they next enter the world (`settle`), the rest is dropped.
   "Bonus: 1.5× quest XP" under it (zones with quests of yours on are edged too, "N of your quests"). **Its quests pay
   the XP in the table below; anywhere else two thirds of it** (`QUEST.bonus` 1.5 in `tuning.ts`; Steve: what quests
   gave before is now the bonus). Leaving a zone, its givers' offers go (a fresh lot next visit, none twice in a visit);
-  the bonus zone's stay where they were till it moves. **At most 6 quests on at once** (`QUEST.log`; taken or done and
-  not yet handed in): a giver tapped with the log full says "Your quest log is full (6)" in red. **Abandon Quest**: tap
+  the bonus zone's stay where they were till it moves. **At most 9 quests on at once** (`QUEST.log`; taken or done and
+  not yet handed in): a giver tapped with the log full says "Your quest log is full (9)" in red. **Abandon Quest**: tap
   a quest in the log to open its card, **Abandon Quest** at its foot, tap again to be sure; anywhere, any time; its
   count goes and its giver offers it again (a boss quest's boss, if up, sinks back). **Tap one** within **5 m** to see their quest (its name, what it asks, its reward): **Accept**
   takes it (its name and what it asks show in a banner); further off, "You are too far away!" in red. All three can be on at once (up to six from anywhere), and **every quest taken counts each kill** that it wants (two on goblins both go up). A taken quest's
