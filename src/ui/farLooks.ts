@@ -173,22 +173,22 @@ export const FAR_LOOK: Partial<Record<Scene, FarLook>> = {
   icecrowncitadel: { floor: ['#2c384c', '#4c6274'], road: '#5c7088', light: [0x28505c, 50, 116, 1.2, 0xdce8ff, 1.15, 0xc0d8ff],
     sky: { zenith: 0x04141c, cloud: 0x14404c, glow: 0x2c7c88, land: 0x0c1c24 }, water: [0xa0e0f0, 0x2c88a8, 0x0c3c54, 0x243c50, 1, 0.5, 0.7], map: { open: '#7088a8', shut: '#141c2c' } },
   // The Trial of the Crusader: warm boards and pale stone under braziers (the cavern below is lit blue by its own ice).
-  trialcrusader: { floor: ['#463628', '#6a5442'], road: '#7a6450', light: [0x4c443c, 50, 116, 1.15, 0xf2f2f6, 1.2, 0xf4ecdc],
+  trialcrusader: { floor: ['#342c26', '#544a40'], road: '#665a4c', light: [0x4c443c, 50, 116, 1.15, 0xf2f2f6, 1.2, 0xf4ecdc],
     sky: { zenith: 0x182034, cloud: 0x40506c, glow: 0x80a0c0, land: 0x1c1c24 }, water: [0xa0d8f0, 0x3c88b0, 0x183c5c, 0x2c4458, 1, 0.5, 0.7], map: { open: '#a08c70', shut: '#241e1c' } },
   // Ulduar: blue-grey stone and bright bronze under the storm peaks' cold light.
-  ulduar: { floor: ['#443a2c', '#766a58'], road: '#86785e', light: [0x504a44, 50, 116, 1.15, 0xeef4ff, 1.25, 0xe0ecff],
+  ulduar: { lawn: '#46602c', floor: ['#33393c', '#5e686c'], road: '#747a70', light: [0x484a54, 50, 116, 1.15, 0xeef4ff, 1.25, 0xe0ecff],
     sky: { zenith: 0x182034, cloud: 0x3c5068, glow: 0x78a0c8, land: 0x182028 }, water: [0x50d8b0, 0x1c7c68, 0x0c3c38, 0x243c3c, 1, 0.5, 0.7], map: { open: '#808c9c', shut: '#1c2430' } },
-  // The Obsidian Sanctum: brown-black rock, lit from under by lava.
-  obsidiansanctum: { floor: ['#3c2820', '#64463a'], road: '#6c564a', light: [0x5c3424, 50, 112, 1.1, 0xfff0e4, 1.15, 0xffd0a4],
+  // The Obsidian Sanctum: near-black rock with fire in its seams, a sea of lava round it.
+  obsidiansanctum: { floor: ['#1e1a1c', '#403a3c'], road: '#4c4446', light: [0x4a2a24, 50, 112, 1.1, 0xf8f0ee, 1.15, 0xffdcc0],
     sky: { zenith: 0x1c1014, cloud: 0x4c2820, glow: 0xb84820, land: 0x1c1212 }, water: [0xff6a20, 0xc83408, 0x64140c, 0x3c1c14, 1, 0.5, 0.7], map: { open: '#74584a', shut: '#241818' } },
-  // The Eye of Eternity: old stone and blue runes, adrift in a violet dark.
-  eyeofeternity: { floor: ['#364080', '#55629e'], road: '#5c6ca8', light: [0x28408c, 50, 116, 1.15, 0xeef0ff, 1.15, 0xd8d8ff],
+  // The Eye of Eternity: violet-grey stone and blue runes, adrift in a violet dark.
+  eyeofeternity: { floor: ['#3a3858', '#625f80'], road: '#6c6a90', light: [0x28408c, 50, 116, 1.15, 0xeef0ff, 1.15, 0xd8d8ff],
     sky: { zenith: 0x100c28, cloud: 0x4c3480, glow: 0x8068c8, land: 0x100c20 }, water: [0x6c7cd0, 0x34408c, 0x141840, 0x282848, 1, 0.5, 0.7], map: { open: '#8c8496', shut: '#1a1830' } },
   // The Vault of Archavon: green-grey stone, bronze and teal lamps.
-  archavon: { floor: ['#463c2a', '#746850'], road: '#8c8060', light: [0x54482e, 50, 116, 1.1, 0xf4f6ea, 1.15, 0xffe8c0],
+  archavon: { floor: ['#343a30', '#5c6250'], road: '#8c8060', light: [0x54482e, 50, 116, 1.1, 0xf4f6ea, 1.15, 0xffe8c0],
     sky: { zenith: 0x1c2824, cloud: 0x38483c, glow: 0x9c8850, land: 0x18201c }, water: [0x58c8b8, 0x287468, 0x123c38, 0x2c3c34, 1, 0.5, 0.7], map: { open: '#848c74', shut: '#222a24' } },
-  // The Ruby Sanctum: a green vale and red leaves under a rose-pink sky.
-  rubysanctum: { floor: ['#40562a', '#607a3c'], road: '#7a6448', light: [0x74605c, 54, 124, 1.1, 0xfff2ea, 1.2, 0xffdccc],
+  // The Ruby Sanctum: a dark green vale and red leaves under a rose-pink sky.
+  rubysanctum: { floor: ['#2c3a20', '#465830'], road: '#54402e', light: [0x74605c, 54, 124, 1.1, 0xfff2ea, 1.2, 0xffdccc],
     sky: { zenith: 0xb06cb0, cloud: 0xf0a8b8, glow: 0xffc8b8, land: 0x4c3c34 }, water: [0xb0c0cc, 0x7890a4, 0x445c70, 0x586048, 1, 0.5, 0.7], map: { open: '#74904c', shut: '#3a3028' } },
   // Zul'Aman: northern moss and pine needles, blue shade, torchlight.
   zulaman: { floor: ['#4c4226', '#70603a'], road: '#7a6c50', light: [0x5c5840, 48, 112, 1.1, 0xe8f0ec, 1.15, 0xffecd0],

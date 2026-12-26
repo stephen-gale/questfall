@@ -10,7 +10,7 @@ from dg_ulduar import SAS
 
 ST = P('#7c7264', top='#b0a48e', up=0.3, blotch=0.4, var='#686054'); STD = P('#4a4844', top='#767268', blotch=0.35); TIM = P('#5a3a20', top='#946638', blotch=0.4, dark=0.7); DKT = P('#2c241e', top='#463a30', blotch=0.4, var='#241e1a'); SNO = P('#b8c8d8', top='#f2f8ff', dark=0.75, soft=True, blotch=0.15)
 CLO = P('#5a6e90', top='#8a9cbc', soft=True, dark=0.75); CLK = P('#1c2230', top='#30384c', soft=True); ALB = P('#1c3a90', top='#3a66c8', soft=True, dark=0.7); HOR = P('#8a1410', top='#c83024', soft=True, dark=0.7); HOB = P('#221c1c', top='#443c3a', blotch=0.3); SLATE = P('#3c4452', top='#66707e', blotch=0.4)
-CI = P('#3a70a0', top='#8cd0f0', up=0.4, blotch=0.4, var='#2c5888'); CID = P('#1c3a60', top='#3c74a4', blotch=0.35); ICL = G('#98e0ff', 0.3, '#4c90c4'); EGG = P('#7a1c1c', top='#d05048', dark=0.65, blotch=0.35); NGO = P('#7a6a30', top='#c4b260', up=0.35, blotch=0.35, var='#5c6a48'); NGD = P('#2c5060', top='#4c8494', blotch=0.35); TEAL = G('#40e8d0', 0.5, '#1c8878')
+CI = P('#3a70a0', top='#8cd0f0', up=0.4, blotch=0.4, var='#2c5888'); CID = P('#1c3a60', top='#3c74a4', blotch=0.35); ICL = G('#98e0ff', 0.3, '#4c90c4'); EGG = P('#7a1c1c', top='#d05048', dark=0.65, blotch=0.35); NGO = P('#3a3218', top='#5e5228', up=0.35, blotch=0.35, var='#5c6a48'); NGD = P('#2c5060', top='#4c8494', blotch=0.35); TEAL = G('#40e8d0', 0.5, '#1c8878')
 GATE = G('#58e0f0', 0.45, '#2478a0'); PURP = G('#c060ff', 0.5, '#5a2890'); FELG = G('#80ff40', 0.5, '#3a8820'); LIT = G('#fff4cc', 0.6, '#d8c080'); DRK = G('#7a48d8', 0.55, '#301858'); EMB = G('#ff7a28', 0.6); NIGHT = P('#1c1830', top='#3a3460', blotch=0.3)
 
 def disc(k, x, y, z, r=0.3): k.cyl(r, r * 0.7, 0.1, (x, y, z), rot=(90, 0, 0), n=12, paint=GOLD)
