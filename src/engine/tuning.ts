@@ -210,7 +210,7 @@ export const PARRY = { stagger: 0.5 };
 // global cooldown (GCD); Heroic Strike and Cleave replace your next main-hand swing instead. Every style and weapon
 // deals the same auto-attack damage over time (a test checks); they differ in how it comes.
 export type Style = 'shield' | 'two' | 'dual';
-export type Weapon = 'sword' | 'axe' | 'mace' | 'spear' | 'dagger' | 'fist' | 'bow' | 'crossbow' | 'staff' | 'wand';
+export type Weapon = 'sword' | 'axe' | 'mace' | 'spear' | 'dagger' | 'fist' | 'bow' | 'crossbow' | 'gun' | 'staff' | 'wand';
 /** Auto attack by style: seconds between swings and damage per swing (level 1, a level-1 weapon). Dual wield swings
  *  both blades, the off hand for half (its timer half a swing behind). */
 export const AUTO: Record<Style, { speed: number; damage: number; off?: number }> = {
@@ -234,10 +234,11 @@ export const WEAPON_TYPES: Record<Weapon, { speed: number; crit: number; splash:
   spear: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 1.2 },
   dagger: { speed: 0.75, crit: 0.03, splash: 0, stagger: 0, reach: 0 }, // (quick, light stabs)
   fist: { speed: 0.9, crit: 0, splash: 0, stagger: 0, reach: 0, again: 0.05 },
-  // Ranged (the Archer's Auto Shot; `speed` as for swings: a crossbow's slower shots hit harder by as much)
+  // Ranged (the Archer's Auto Shot; `speed` as for swings: slower shots hit harder by as much, and no more than that, as a Hunter's race settles which they shoot)
   bow: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 0 },
-  crossbow: { speed: 1.35, crit: 0.03, splash: 0, stagger: 0, reach: 0 },
-  // The Mage's Shoot, the same way: a wand as a bow, a staff (slower, harder bolts) as a crossbow (and the Druid's, swung in both hands)
+  gun: { speed: 1.15, crit: 0, splash: 0, stagger: 0, reach: 0 },
+  crossbow: { speed: 1.35, crit: 0, splash: 0, stagger: 0, reach: 0 },
+  // The Mage's Shoot, the same way: a wand as a bow, a staff slower and harder (and the Druid's, swung in both hands)
   wand: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 0 },
   staff: { speed: 1.35, crit: 0.03, splash: 0, stagger: 0, reach: 0 },
 };
