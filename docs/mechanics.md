@@ -4142,13 +4142,13 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Syndicate Footpad | 95 | 8 | 0.8 s | 2 | The Hinterlands' outlaws, as Arathi's Syndicate (2026-12-17): layered blue-black leathers, tall cuffed boots, an orange mask, a dagger. |
 | Scarlet Crusader | 130 | 11 | 0.85 s | 4 | Western Plaguelands' zealot crusaders (the Scarlet Crusade), in their own area and at the Crimson Bastion: bare-faced and red-bearded, red plate over black mail, a long white tabard with a red flame, a sword and a round red shield. Hitting it interrupts it |
 | Scarlet Chaplain | 100 | 14 | 1 s | 4 | With the crusaders: a red robe, silver shoulders swept up to points, gold spectacles, a wand with a green stone; keeps about 9 m back and throws holy fire. Hitting it interrupts it |
-| Scarlet Fleet Defender | 135 | 12 | 0.85 s | 4 | The Scarlet Enclave's, by their ships at Light's Point: red coat and sailor's boots, sword and buckler |
-| Scarlet Infantryman | 140 | 11 | 0.85 s | 4 | New Avalon's soldiers: open helm, a white tabard with a red flame over red plate, sword and round shield. In twos and threes with the medics |
-| Scarlet Marksman | 100 | 13 | 1 s | 4 | With the fleet's defenders: a red hood and a crossbow, a bolt from about 9 m. Hitting them interrupts it |
-| Scarlet Medic | 95 | 13 | 1 s | 4 | With the infantry: a white and red robe, holy fire from about 8 m. Hitting them interrupts it |
-| Scarlet Miner | 115 | 11 | 0.95 s | 4 | At Havenshire Mine: a miner's hat with a lamp, bare arms, a pick |
-| Scarlet Peasant | 95 | 9 | 0.9 s | 3 | On Havenshire's farms and at its mill: shirt, braces and a pitchfork |
-| Scarlet Captain | 340 | 21 | 0.95 s | 8 | Rides alone, in red plate on a white charger in the Crusade's cloth |
+| Scarlet Fleet Defender | 135 | 12 | 0.85 s | 4 | The Scarlet Enclave's, by their ships at Light's Point: a red winged helm shut but for the eyes, bare arms, the flame tabard over mail, a sword |
+| Scarlet Infantryman | 140 | 11 | 0.85 s | 4 | New Avalon's soldiers: bareheaded and brown-bearded, dull red shoulders, the flame tabard, sword and shield. In twos and threes with the medics |
+| Scarlet Marksman | 100 | 13 | 1 s | 4 | With the fleet's defenders: a red cap and dark leathers under the tabard, a long rifle, a shot from about 9 m. Hitting them interrupts it |
+| Scarlet Medic | 95 | 13 | 1 s | 4 | With the infantry: a woman in a red hood and a long white tabard, a gilt staff, holy fire from about 8 m. Hitting them interrupts it |
+| Scarlet Miner | 115 | 11 | 0.95 s | 4 | At Havenshire Mine: bare to the waist, ginger-bearded, a yellow sack on the back, a pick |
+| Scarlet Peasant | 95 | 9 | 0.9 s | 3 | On Havenshire's farms and at its mill: bare to the waist, black goatee, breeches burst at the knee, an axe |
+| Scarlet Captain | 340 | 21 | 0.95 s | 8 | Rides alone, in red plate and a winged helm on a white-socked bay, with a barbed polearm |
 | Havenshire Stallion | 210 | 15 | 0.95 s | 4 | The stables' horses, alone in the open country: they mind their own business till hit |
 | Bloodsail Swashbuckler | 110 | 10 | 0.8 s | 3 | Azshara's pirates (the Bloodsail), in their own area and at Bloodsail Landing: a spotted crimson headscarf, an eye patch, a white shirt, crimson sash and breeches, a cutlass. Hitting it interrupts it |
 | Bloodsail Mage | 95 | 13 | 1 s | 3 | With the buccaneers, as WoW's Bloodsail Mages: long black hair, a black robe with a crimson panel and gold, crimson sleeves, a driftwood staff with a sea-green orb; throws bolts of brine from about 9 m. Hitting it interrupts it |
