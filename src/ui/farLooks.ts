@@ -120,7 +120,7 @@ export const FAR_LOOK: Partial<Record<Scene, FarLook>> = {
   stratholmedead: { floor: ['#241a18', '#4a3a34'], road: '#5a4840', light: [0x2c0e0a, 38, 88, 1.45, 0xe8ccc0, 1.8, 0xf0b898], map: { open: '#5c4038', shut: '#20100e' } },
   scarletgraveyard: { floor: ['#1c241a', '#3e4a2e'], road: '#746a80', light: [0x2c4034, 42, 94, 1.65, 0xcce4d0, 1.9, 0xe4ecd0], map: { open: '#4a5638', shut: '#1e261a' } },
   zulfarak: { floor: ['#a48a60', '#d6bc8c'], road: '#e0caa0', map: { open: '#dcc494', shut: '#8a6e48' } },
-  maraudon: { floor: ['#22362a', '#46683e'], road: '#7a6e58', light: [0x1c3c3c, 42, 94, 1.65, 0xcceadc, 1.9, 0xe4ecd0], water: [0x34b4ac, 0x0e5660, 0x60dccc, 0x46683e], map: { open: '#4e7444', shut: '#20342a' } },
+  maraudon: { floor: ['#22362a', '#46683e'], road: '#7a6e58', light: [0x1c3c3c, 42, 94, 1.65, 0xcceadc, 1.9, 0xe4ecd0], water: [0x2c948c, 0x0c4a54, 0x0a3434, 0x2e4a30, 0.8, 0.4, 0.8], map: { open: '#4e7444', shut: '#20342a' } },
   // Tanaris: pale cream sand under a clear, white-hot sky.
   desert: { floor: ['#a88458', '#dcc08c'], road: '#ecd8a8', light: [0xdcc49c, 54, 118, 1.35, 0xfff0d8, 2.8, 0xffeac4], map: { open: '#e2c890', shut: '#8e6e48' } },
   // Silithus: tan-brown dust in an orange haze.
@@ -150,7 +150,7 @@ export const FAR_LOOK: Partial<Record<Scene, FarLook>> = {
   blackmorass: { floor: ['#242414', '#4e4a28'], road: '#5c4a30', light: [0x3c4a34, 46, 100, 1.55, 0xe4ecd0, 2.4, 0xf4ecc0],
     sky: { zenith: 0x34442c, cloud: 0x74805c, glow: 0xb8c880, land: 0x28321e }, water: [0x4c7c50, 0x28482c, 0x0c1c0c, 0x242616, 0.9, 0.3, 0.8], map: { open: '#686c40', shut: '#23281a' } },
   // The Molten Core: black-violet rock in the red light of its own lava.
-  moltencore: { floor: ['#1e1418', '#4a3029'], road: '#6a4a40', light: [0x54200c, 44, 100, 1.25, 0xe8d8dc, 1.35, 0xffc8a8],
+  moltencore: { floor: ['#1a1610', '#42362a'], road: '#5e4c3a', light: [0x54200c, 44, 100, 1.25, 0xe8d8dc, 1.35, 0xffc8a8],
     sky: { zenith: 0x180608, cloud: 0x5a1c10, glow: 0xff6a28, land: 0x30100c }, map: { open: '#7a4a3c', shut: '#24100e' } },
   // Blackwing Lair: brown flags by red lamps, the dark blue above.
   blackwinglair: { floor: ['#30221a', '#6a503c'], road: '#76604e', light: [0x3a2214, 44, 98, 1.25, 0xe8e2e4, 1.4, 0xffd8b8],

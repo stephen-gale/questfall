@@ -46,7 +46,7 @@ def brd_seven(k):  # the Summoners' Tomb: seven stone coffins and the chest they
     for i in range(7): a = -0.35 + i * 0.64; m = k.mark(); k.box((1.2, 0.8, 2.6), (0, 0, 0), paint=DI, taper=0.85); k.box((0.8, 0.1, 1.9), (0, -0.42, 0.3), paint=DG); k.box((0.4, 0.14, 0.3), (0, -0.44, 1.75), paint=LAVA); k.group(m, (math.cos(a) * 4.6, 0.2 + math.sin(a) * 3.8, 0), (0, 0, math.degrees(a) - 90))
     [k.brazier(s * 2.6, -2.2, DG) for s in (-1, 1)]; k.lamp(0, 0, 9, '#ff7a30')
 @model
-def brd_mould(k):  # the Mould Foundry
+def brd_mould(k):  # the Mold Foundry
     k.box((3.4, 2.4, 5.0), (0, 2.6, 0), paint=DI, taper=0.75); k.box((1.6, 0.4, 1.4), (0, 1.35, 0.9), paint=LAVA2); k.box((2.2, 0.5, 0.35), (0, 1.3, 2.3), paint=DG); k.box((0.9, 3.0, 0.4), (0, -0.4, 0), paint=IRON); k.box((0.6, 3.0, 0.05), (0, -0.4, 0.4), paint=LAVA)
     for s in (-1, 1): m = k.mark(); k.box((2.0, 3.2, 0.5), paint=IRON); k.box((0.9, 1.3, 0.06), (0, 0, 0.5), paint=LAVA); k.box((0.5, 0.5, 0.06), (0, 0.95, 0.5), paint=LAVA); [k.box((0.36, 1.1, 0.06), (q * 0.72, 0.0, 0.5), paint=LAVA) for q in (-1, 1)]; [k.box((0.35, 0.9, 0.06), (q * 0.25, -1.1, 0.5), paint=LAVA) for q in (-1, 1)]; k.group(m, (s * 2.4, -0.8, 0)); k.cyl(0.6, 0.5, 6.2, (s * 2.6, 3.2, 0), n=8, paint=DD); k.pipe([(s * 2.6, 3.2, 3.6), (s * 1.0, 2.8, 4.2)], 0.24, DG)
     k.chain((-3.8, 1.2, 3.6), (3.8, 1.2, 3.6), IRON, 0.08, 0.3, 14); [k.box((0.3, 0.3, 3.8), (s * 4.0, 1.2, 0), paint=IRON) for s in (-1, 1)]; k.lamp(0, -1, 11, '#ff7a28')

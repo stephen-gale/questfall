@@ -125,7 +125,7 @@ attribute vec4 aLook; attribute vec3 aCore; varying vec2 vP; varying vec3 vC, vK
 
 /** `bolt`: lightning, jagged, forking and jumping; `drain`: strands of light winding back along it; `ray`: a straight shaft of light; `pillar`: light standing on the ground, thinning upwards. */
 export type BeamKind = 'bolt' | 'drain' | 'ray' | 'pillar';
-interface Beam { from: () => THREE.Vector3; to: () => THREE.Vector3; kind: number; colour: number; core: number; t: number; life: number; delay: number; width: number; seed: number }
+interface Beam { from: () => THREE.Vector3; to: () => THREE.Vector3; kind: number; colour: number; core: number; t: number; life: number; delay: number; width: number; seed: number; held?: () => boolean }
 export class Beams {
   private mesh: THREE.InstancedMesh; private look: THREE.InstancedBufferAttribute; private core: THREE.InstancedBufferAttribute; private mat: THREE.ShaderMaterial;
   private list: Beam[] = []; private m4 = new THREE.Matrix4(); private c = new THREE.Color();
@@ -152,9 +152,10 @@ void main() {
     this.mesh.count = 0; this.mesh.visible = false; this.mesh.frustumCulled = false; this.mesh.renderOrder = 8; scene.add(this.mesh);
   }
   /** One from one spot to another (asked each frame, so it follows who holds it), `width` m to each side. */
-  add(kind: BeamKind, from: () => THREE.Vector3, to: () => THREE.Vector3, colour: number, core = 0xffffff, life = 0.3, width = 0.55, delay = 0) {
+  /** (`held`: it stays at its brightest while that's so, a channelled spell's, then fades.) */
+  add(kind: BeamKind, from: () => THREE.Vector3, to: () => THREE.Vector3, colour: number, core = 0xffffff, life = 0.3, width = 0.55, delay = 0, held?: () => boolean) {
     if (this.list.length >= BEAMS) this.list.shift();
-    this.list.push({ from, to, kind: kind === 'bolt' ? 0 : kind === 'drain' ? 1 : kind === 'ray' ? 2 : 3, colour, core, t: 0, life, delay, width, seed: Math.random() * 20 });
+    this.list.push({ from, to, kind: kind === 'bolt' ? 0 : kind === 'drain' ? 1 : kind === 'ray' ? 2 : 3, colour, core, t: 0, life, delay, width, seed: Math.random() * 20, ...(held ? { held } : {}) });
   }
   update(dt: number) {
     if (!this.list.length) { this.mesh.visible = false; return; }
@@ -162,6 +163,7 @@ void main() {
     let n = 0;
     this.list = this.list.filter(o => {
       if ((o.delay -= dt) > 0) return true;
+      if (o.held && o.t + dt > o.life / 2) { if (o.held()) o.t = o.life / 2 - dt; else delete o.held; }
       if ((o.t += dt) >= o.life) return false;
       const a = o.from(); this.at.copy(a); this.along.copy(o.to()).sub(this.at); const long = Math.max(0.1, this.along.length());
       this.at.addScaledVector(this.along, 0.5); this.along.divideScalar(long); this.eye.copy(this.camera.position).sub(this.at).normalize(); this.side.crossVectors(this.along, this.eye).normalize(); this.eye.crossVectors(this.side, this.along);

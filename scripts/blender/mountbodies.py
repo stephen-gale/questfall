@@ -33,7 +33,7 @@ if FORM == 'ram':   # (the horse's neck shortened and let down: its clips turn e
     for b in ears: b.head += by; b.tail += by
     bpy.ops.object.mode_set(mode='OBJECT'); bpy.context.view_layer.update(); settle(('Neck1', 'Neck2', 'Neck3', 'Head'))
 mb, mbo = K.family(f'{FORM}_body', 0.035)
-hair, bits = Part(f'{FORM}_hair'), Part(f'{FORM}_bits')
+hair, bits, low = Part(f'{FORM}_hair'), Part(f'{FORM}_bits'), Part(f'{FORM}_low')
 H = B('Head')[0]
 
 if FORM == 'horse':
@@ -43,7 +43,9 @@ if FORM == 'horse':
     # Heavier all through than the zhevra: a draught horse's deep barrel, broad chest and rump.
     blob(mb, V((0, 1.12, 2.92)), 0.68, 1.05, 1.0, 0.92); blob(mb, V((0, 0.5, 2.74)), 0.68, 1.05, 1.15, 0.95); blob(mb, V((0, -0.2, 2.68)), 0.72, 1.02, 1.1, 1.0)
     blob(mb, V((0, -0.95, 2.72)), 0.74, 0.98, 0.95, 1.05); blob(mb, V((0, -1.1, 3.18)), 0.36, 0.9, 1.5, 0.8); blob(mb, V((0, -1.6, 2.5)), 0.47, 1.1, 0.9, 1.05)
-    tube(mb, (0, -1.4, 2.98), (0, -2.36, 4.08), 0.58, 0.34, 8, 0.74); blob(mb, V((0, -1.72, 3.68)), 0.36, 0.6, 1.0, 1.0)
+    NECK = [V((0, -1.3, 2.92)), V((0, -1.62, 3.42)), V((0, -1.95, 3.86)), V((0, -2.36, 4.1))]   # (arched: it rises steeply and bends over to the head)
+    for a, b, ra, rb in zip(NECK, NECK[1:], (0.62, 0.52, 0.42), (0.52, 0.42, 0.33)): tube(mb, a, b, ra, rb, 4, 0.72)
+    blob(mb, V((0, -1.5, 3.75)), 0.34, 0.6, 1.0, 1.1); blob(mb, V((0, -1.88, 4.14)), 0.28, 0.6, 1.2, 0.95)
     for s in (1, -1):
         blob(mb, V((0.36 * s, -1.18, 2.52)), 0.5, 0.74, 1.0, 1.35); tube(mb, (0.42 * s, -1.33, 2.1), (0.42 * s, -1.4, 1.3), 0.28, 0.18); blob(mb, V((0.42 * s, -1.42, 1.2)), 0.19)
         tube(mb, (0.42 * s, -1.4, 1.12), (0.42 * s, -1.34, 0.42), 0.155, 0.16); tube(mb, (0.42 * s, -1.36, 0.32), (0.42 * s, -1.44, 0.14), 0.19, 0.2, 3)
@@ -93,7 +95,7 @@ def feathers(z0, ln, r, n, spread, pid):
         for k in range(n):
             a = TAU * (k + 0.5 * R.random()) / n; d = V((math.cos(a), math.sin(a), 0)); h = skin.cast(V((x, y, z0)) + V((0, 0.05, 0)) + d * 0.6, -d, 0.8)
             p = h[0] if h else V((x, y, z0)) + d * 0.17
-            lock(hair, p - d * 0.07, -Z + d * 0.14, ln * R.uniform(0.85, 1.1), r, d * spread, pid, [(f'{leg}.{side}', 0.6), (foot, 0.4)] if foot in BONES else [(f'{leg}.{side}', 1.0)], nref=d)
+            lock(low, p - d * 0.07, -Z + d * 0.14, ln * R.uniform(0.85, 1.1), r, d * spread, pid, [(f'{leg}.{side}', 0.6), (foot, 0.4)] if foot in BONES else [(f'{leg}.{side}', 1.0)], nref=d)
 def tail(radii, n, pid, xs):
     TB = [f'Tail{i}' for i in range(1, 8)]; tp = [B(b)[0] for b in TB] + [B('Tail7')[1]]
     for x, rr in xs:
@@ -111,15 +113,17 @@ def face(ex, ef, eu, er, nf, nx):
         if h: ball(bits, h[0] - UP * 0.01, 0.055, NOSE, HW, (0.8, 1.4, 0.5), HQ, 8, 5)
 
 if FORM == 'horse':
-    CREST = [hp(-0.08, 0, 0.24), V((0, -2.05, 4.2)), V((0, -1.7, 3.95)), V((0, -1.36, 3.66)), V((0, -0.98, 3.48))]
+    CREST = [hp(-0.08, 0, 0.24), V((0, -2.05, 4.4)), V((0, -1.66, 4.2)), V((0, -1.32, 3.86)), V((0, -0.98, 3.48))]
     def crest(t): t *= len(CREST) - 1; i = min(int(t), len(CREST) - 2); return CREST[i].lerp(CREST[i + 1], t - i)
     for side, ln0, m in ((1, 1.05, 13), (-1, 0.62, 10)):          # the mane: long down its left, shorter down its right
         for k in range(m):
             t = k / (m - 1); p, n, w = skin.near(crest(t)); q = (crest(min(1, t + 0.03)) - crest(max(0, t - 0.03))).normalized(); out = q.cross(X); out = out if out.z > 0 else -out
             z = 0.6 + 0.4 * math.sin(math.pi * min(1, 0.1 + t)); lock(hair, p - out * 0.08 + X * 0.05 * side, out * 0.55 + X * side * 0.85 + q * R.uniform(-0.1, 0.25), ln0 * z * R.uniform(0.88, 1.12), 0.2 * z + 0.03, -Z * 0.95 + X * side * -0.1 + q * 0.12, HAIR, w, nref=X * side + out * 0.3, flat=0.42)
+    for k in range(13):   # and shaggy along the crest: tufts standing up out of it, blown back
+        t = k / 12; q = (crest(min(1, t + 0.03)) - crest(max(0, t - 0.03))).normalized(); out = q.cross(X); out = out if out.z > 0 else -out; p, n, w = skin.near(crest(t)); lock(hair, p - out * 0.1, out * 0.9 + q * 0.55 + X * R.uniform(-0.25, 0.25), 0.55 * R.uniform(0.8, 1.15), 0.15, q * 0.25 - Z * 0.12, HAIR, w, nref=X, flat=0.6)
     for x in (0.0, 0.09, -0.08): lock(hair, hp(-0.06, x, 0.24), HF * 0.75 + UP * 0.5 + X * x * 2, 0.55, 0.11, -UP * 0.55, HAIR, HW, nref=UP)
     tail([0.14, 0.17, 0.22, 0.27, 0.27, 0.22, 0.14], 7, HAIR, ((0.0, 1.0), (0.1, 0.72), (-0.1, 0.72)))
-    feathers(0.92, 0.8, 0.2, 11, 0.12, FEATHER)
+    feathers(1.0, 0.86, 0.13, 15, 0.14, FEATHER); feathers(0.62, 0.5, 0.12, 13, 0.16, FEATHER)
     for s in (1, -1): path(bits, curve(hp(-0.05, 0.15 * s, 0.2), X * s * 0.35 + Z * 0.95 + Y * 0.05, 0.42, V((0, 0, 0)), 6), [0.06, 0.1, 0.115, 0.1, 0.06, 0.0], HF, EAR, HW, flat=0.45, sides=8)
     face(0.1, 0.34, 0.06, 0.085, 1.12, 0.09)
 else:
@@ -157,7 +161,7 @@ else:
 for (x, y, _), foot, leg in FEET:
     w = [(foot, 1.0)] if foot in BONES else [(f'{leg}.{foot[-1]}', 1.0)]; c = V((x, y, 0))
     path(bits, [c + V((0, 0.03, 0.3)), c + V((0, 0, 0.15)), c + V((0, -0.05, 0))], list(HR), Y, HOOF, w, flat=1.1, sides=12)
-parts = [body, hair.build(), bits.build()]
+parts = [body, hair.build(), bits.build()] + ([low.build()] if low.verts else [])
 print('TRIS', [K.tris(o) for o in parts])
 
 # ---- Paint -----------------------------------------------------------------------------------------------------------
@@ -207,7 +211,8 @@ def paint(P):
     return np.clip(col * (0.52 + 0.48 * np.clip(ao, 0, 1)) * (0.94 + 0.1 * up), 0, 1)
 for k, P in COATS.items(): K.save_tex(paint(P), f'{OUT}/mount-{FORM}-{k}.png', 512)
 K.materials(f'mount_{FORM}', parts, f'{OUT}/mount-{FORM}-{list(COATS)[0]}.png', {'': (list(range(16)), 0, None)}); K.strip_attrs(parts); fell(parts[1], skin)
-o = K.join(parts if FORM != 'ram' else parts[:2], f'{FORM}_coat'); objs = [o]
+if FORM == 'horse': mane = parts.pop(1); mane.name = 'horse_fur_mane'   # (kept apart, so that armour's laid on the neck under it)
+o = K.join(parts if FORM != 'ram' else parts[:2], f'{FORM}_coat'); objs = [o] + ([mane] if FORM == 'horse' else [])
 if FORM == 'ram': parts[2].name = 'ram_fur_bits'; objs.append(parts[2])   # (its horns and face kept apart, so that no strap or plate is laid over them: mounts.py)
 rig['head'] = [*H, *HF, *UP, HS]
 rig.data.pose_position = 'POSE'; [K.bind(q) for q in objs]

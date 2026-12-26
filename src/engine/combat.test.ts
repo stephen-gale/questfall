@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { petOut, cycleTargets, mobAvoid, setStyle } from './sim';
 import { crushing, glancing, CLASS_TALENTS, RUN, dealtBy, mobScale, TALENTS, canLearn, pointsAt, talent, mods, abilityFigure, rankGain, talentFx, validTalents } from './talents';
 import { type ClassId, CLASSES, kitOf, ratingFor, stylesOf, type Item } from './loot';
-import { ARPG, ATTACKERS, CAST, spellOf, TWIN, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, ABILITY_SCALE, ABILITIES, ABILITY_IDS, AUTO, CHARGE, DEFENCE, ENEMIES, GCD, MOUNT_LEVEL, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, WEAPON_TYPES, DEMON_IDS, demonLevel, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
+import { ARPG, ATTACKERS, CAST, spellOf, TWIN, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, CHANNELS, ABILITY_SCALE, ABILITIES, ABILITY_IDS, AUTO, CHARGE, DEFENCE, ENEMIES, GCD, MOUNT_LEVEL, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, WEAPON_TYPES, DEMON_IDS, demonLevel, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
 import type { Enemy, GameEvent, State } from './types';
 import { lv, newGame, O, arena, run, secs, sure, at, press, defencePct } from './testkit';
 
@@ -584,7 +584,27 @@ describe('moves for packs (ARPG: Steve 2026-12-20, "do all, as long as classes s
     const shots = (cls: Cls, id: AbilityId) => run(ranged(cls, 20, ...big), 1, press(id)).events.filter(e => e.type === 'shot' && e.mine).length - run(ranged(cls, 20, ...big), 1).events.filter(e => e.type === 'shot' && e.mine).length;
     expect(shots('warlock', 'rainoffire')).toBe(7);
     expect(shots('priest', 'holynova')).toBe(7);
-    for (const [c, id] of [['archer', 'multishot'], ['mage', 'missiles'], ['shaman', 'chainlightning']] as const) expect(shots(c, id), id).toBe(ABILITIES.multishot.targets);
+    for (const [c, id] of [['archer', 'multishot'], ['shaman', 'chainlightning']] as const) expect(shots(c, id), id).toBe(ABILITIES.multishot.targets);
+  });
+  it('the channelled spells: a tick at a time while you stand, stopped by walking off, an interrupt or a heal, and by nothing else', () => {
+    const cast = (cls: Cls, id: AbilityId) => {
+      const s = ranged(cls, 30, ['brute', 0, -7]); for (const e of s.enemies) { e.hp = id === 'drainsoul' ? 9000 : 90000; e.maxHp = 90000; e.state = 'stunned'; e.t = 99; }
+      s.player.rapidT = 1; s.player.hp = Math.round(s.player.maxHp / 2); return run(s, 1, press(id)).s;
+    };
+    const ticks = (r: { events: GameEvent[] }) => r.events.filter(e => e.type === 'channel').length;
+    for (const [cls, id] of [['mage', 'missiles'], ['priest', 'mindflay'], ['warlock', 'drainlife'], ['warlock', 'drainsoul']] as const) {
+      const c = CHANNELS[id]!, s = cast(cls, id), all = secs(c.ticks * c.every + 0.1);
+      expect(s.player.action.kind, id).toBe('channel');
+      const done = run(s, all); expect(ticks(done), id).toBe(c.ticks); expect(done.s.player.action.kind, id).not.toBe('channel');
+      expect(done.s.enemies[0].hp, id).toBeLessThan(s.enemies[0].hp);
+      expect(ticks(run(s, all, k => ({ move: { x: k > secs(c.every + 0.1) ? 1 : 0, z: 0 } }))), `${id}, walking off`).toBe(1);
+    }
+    // Another move waits for its end; what saves you doesn't.
+    const drain = cast('warlock', 'drainlife'), c = CHANNELS.drainlife!, next = run(drain, secs(c.ticks * c.every + 0.2), k => ({ ability: k === 90 ? 'shadowbolt' as const : null }));
+    expect(ticks(next)).toBe(c.ticks); expect(next.events.some(e => e.type === 'ability' && e.id === 'shadowbolt')).toBe(true);
+    expect(run(drain, secs(c.ticks * c.every)).s.player.hp).toBeGreaterThan(drain.player.hp);
+    const flay = run(cast('priest', 'mindflay'), secs(1.4), k => ({ ability: k === 75 ? 'flashheal' as const : null }));
+    expect(ticks(flay)).toBe(1); expect(flay.s.enemies[0].slow).toBeGreaterThan(0);
   });
   it("Rain of Fire's fireballs come down on their targets one after another, none on one that's gone by then", () => {
     const cast = () => { const s = ranged('warlock', 20, ...pack.slice(0, 5)); for (const e of s.enemies) { e.hp = 9999; e.maxHp = 9999; e.cd = 99; } return run(s, 1, press('rainoffire')).s; };
