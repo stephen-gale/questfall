@@ -1445,8 +1445,8 @@ async function start() {
       return `<div class="dashrow" data-id="${r.id}" role="button" aria-label="${esc(nameOf(p))}" style="--cc:${CLASS_COLOUR[p.cls]}">
         <button class="dashface" aria-label="View ${esc(nameOf(p))}"><canvas></canvas><em>${p.level}</em></button>
         <div class="dashwho">${gameIcon(`cls_${p.cls}`, 'clsicon')}<b>${esc(nameOf(p))}</b>${money(purse(p.gold ?? 0))}</div>
-        <button class="dashcog" aria-label="Edit ${esc(nameOf(p))}">${SETTINGS_ICON}</button>
-        <div class="dashfigs">${fig('Points', n(l.points))}${fig('Sets', of([l.sets, l.setsAll]))}${fig('Dungeons', of(l.dungeons))}${fig('Played', hhmm(l.played))}</div></div>`;
+        <button class="dashedit" aria-label="Edit ${esc(nameOf(p))}">${gameIcon('edit')}</button>
+        <div class="dashfigs">${fig('Achievements', n(l.points))}${fig('Sets', of([l.sets, l.setsAll]))}${fig('Dungeons', of(l.dungeons))}${fig('Played', hhmm(l.played))}</div></div>`;
     };
     const a = accountLine(heroes, getAccountStats());
     show(`<div class="dash">
@@ -1466,7 +1466,7 @@ async function start() {
       faces!.add(el.querySelector('canvas')!, shownWorn(p), restStyle(p), figureOf(p.cls, raceOf(p)), p.cls);
       el.addEventListener('click', () => { if (r !== picked) { pick(r); sfx.select(); } });
       el.querySelector('.dashface')!.addEventListener('click', () => { sfx.select(); stageScreen(r); });
-      el.querySelector('.dashcog')!.addEventListener('click', e => { e.stopPropagation(); editCharacter(r, rows.length, reloadHome); });
+      el.querySelector('.dashedit')!.addEventListener('click', e => { e.stopPropagation(); editCharacter(r, rows.length, reloadHome); });
     });
     $('cnew').addEventListener('click', () => classScreen());
     $('hset').addEventListener('click', () => settingsScreen());

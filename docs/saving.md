@@ -72,7 +72,7 @@ repo, so progress survives a cleared browser and moves between devices, a run in
 The character being played lives in `warrior-character`, `warrior-stats` and `warrior-run`; the others wait in
 `warrior-roster`. Home is a dashboard: a row for each, by last played (the one in play first, then each by when it was put away, `left` in the roster; the test character always last), the one picked edged in gold (kept
 for the session in `questfall-pick`; Enter world as another sets `questfall-enter`, swaps them in, reloads and goes
-straight in). The run's save also holds `where` (the place it was left in), for the character's row; `laststand-place` holds the same place's id, name and picture, for the loading screen to show before the game's code is in. **+ New character** puts the current one away and starts a level-1; the **cog** on a row offers **Change name** and **Delete character**, which asks again first (the last character can't be deleted). Deleting the character
+straight in). The run's save also holds `where` (the place it was left in), for the character's row; `laststand-place` holds the same place's id, name and picture, for the loading screen to show before the game's code is in. **+ New character** puts the current one away and starts a level-1; the **pencil** on a row offers **Change name** and **Delete character**, which asks again first (the last character can't be deleted). Deleting the character
 in play brings in the oldest other, or a new level-1 if it was the only one. Each swap reloads the game. The roster is
 part of the GitHub save bundle.
 

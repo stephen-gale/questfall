@@ -71,7 +71,7 @@ export interface Profile {
   upgrade?: boolean; // an item better than what's worn has gone in the bag since the Character screen was last open (the dot)
   fresh?: number[]; // items put on by themselves (into an empty slot) since the Character screen was last open: a dot on each, and on the portrait
   style?: Style; // the fighting style last used (a run starts in it if its weapons are still worn)
-  name?: string; // the character's name (chosen when made; editable by the cog on the character select)
+  name?: string; // the character's name (chosen when made; editable by the pencil on the character select)
   title?: string; // the title worn: its achievement's id (titles.ts)
   recent?: Recent; // the zones flown to and quests taken lately, most recent first (quest offers lean away from them)
   pet?: PetFamily | null; // the Hunter's tamed beast (from level 10; tamed at the stable master by the archery range)

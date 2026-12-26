@@ -205,11 +205,11 @@ export function noteClass(cls: string, level: number) {
 }
 
 /** As the game opens, once every character's class is noted: the shared achievements that only characters since deleted had
- *  made good are the account's no more. (One whose goal has moved on since it was earned stays.) */
+ *  made good are the account's no more. (One that asks for all of something stays if its list has only grown since.) */
 export function dropUnearned() {
   const now = sharedFinds(), of = (a: Partial<Stats>, had: Found): Progress => ({ stats: account, account: { ...emptyStats(), ...a }, level: 1, worn: {}, pets: had.pets, mounts: had.mounts } as Progress);
   const before = of(was ?? account, was?.had ?? now), after = of(account, now);
-  for (const a of ACHIEVEMENTS) if (a.shared && account.earned[a.id] && a.have(before) >= a.goal && a.have(after) < a.goal) { delete account.earned[a.id]; dirty = true; }
+  for (const a of ACHIEVEMENTS) if (a.shared && account.earned[a.id] && a.have(after) < a.goal && (!a.parts || a.have(after) < a.have(before))) { delete account.earned[a.id]; dirty = true; }
   account.had = now;
 }
 

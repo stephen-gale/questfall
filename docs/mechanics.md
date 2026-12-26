@@ -180,7 +180,7 @@ out as they next enter the world (`settle`), the rest is dropped.
   the last played first, with their portrait and level, class icon, name in their class's colour (`CLASS_COLOUR` in
   `src/ui/classes.ts`), money (no copper past a gold, no silver past a hundred), achievement points, gear sets complete, how
   many of the Meeting Stone's dungeons and raids beaten, and time played. A set is complete once all eight of its armour pieces have been found (kept as transmog's
-  looks are, even once sold), of the 13 a class has. Tap a row to pick; its cog changes name or race, or deletes; **+ New
+  looks are, even once sold), of the 13 a class has. Tap a row to pick; its pencil changes name or race, or deletes; **+ New
   character** ends the list. Under them the **Account**: companions, mounts and rare elites (each kind once, whoever found or
   slew it), every character's achievement points together, gear sets of all nine classes' 117, and time played (deleted
   characters' too, and nothing else of theirs: the box that asks before deleting says what goes with them); and **Enter world**. Tapping a portrait shows that character on a dais (swipe to spin) with their pet and

@@ -1191,8 +1191,8 @@ button.ach.open .achparts { display: grid; }
 .dashwho .clsicon { flex: none; width: 22px; height: 22px; fill: var(--cc); }
 .dashwho > b { flex: 1; min-width: 0; font: 18px var(--title); color: var(--cc); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dashwho .money { flex: none; font-size: 13px; }
-#overlay button.dashcog { min-width: 0; min-height: 0; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; background: none; border: 0; box-shadow: none; color: var(--muted); }
-.dashcog svg { width: 20px; height: 20px; fill: currentColor; }
+#overlay button.dashedit { min-width: 0; min-height: 0; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; background: none; border: 0; box-shadow: none; color: var(--muted); }
+.dashedit svg { width: 20px; height: 20px; fill: currentColor; }
 .dashfigs { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 6px 8px; }
 .dashrow .dashfigs { grid-column: 2 / 4; padding-right: 12px; grid-template-columns: 1fr 1fr 1.2fr auto; }
 .dashrow .dashfigs span:last-child { min-width: 66px; }

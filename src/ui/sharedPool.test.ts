@@ -1,9 +1,12 @@
 // What every character shares (sharedPool.ts): the companions, and the mounts found.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { addCompanion, addMount, buyMount, buyRiding, loadProfile, ownMounts, ownPets, saveProfile } from './profile';
+import { addCompanion, addMount, buyMount, buyRiding, loadProfile, lookKey, ownMounts, ownPets, parseProfile, saveProfile } from './profile';
 import { applyBundle, localBundle, parseBundle } from './cloud';
-import { findsById } from './sharedPool';
-import { deleteCharacter, newCharacter, selectCharacter, activeId } from './roster';
+import { ARMOUR_SLOTS } from '../engine/loot';
+import { pointsOf } from './achievements';
+import { accountLine, parseStats } from './dashboard';
+import { findsById, sharedFinds } from './sharedPool';
+import { characters, deleteCharacter, newCharacter, selectCharacter, activeId } from './roster';
 
 const kept = new Map<string, string>();
 beforeEach(() => {
@@ -113,16 +116,20 @@ describe('finds from before each character kept its own', () => {
 describe('the account without a deleted character', () => {
   it('keeps their time played and nothing else', async () => {
     const st = (more: object) => JSON.stringify({ kills: {}, earned: {}, ...more });
-    kept.set('laststand-character', JSON.stringify({ cls: 'mage', level: 60, cap60: true, found: { pets: ['cobra'], mounts: [] } }));
+    kept.set('laststand-character', JSON.stringify({ cls: 'mage', level: 60, cap60: true, rides: false, mounts: [], found: { pets: ['cobra'], mounts: [] } }));
     kept.set('laststand-stats', st({ timePlayed: 100, enemiesDefeated: 5, rares: { Bushtail: 1 } }));
     const earned = { pets1: 1, pets5: 2, rares1: 3, 'class-mage': 4, 'class-rogue': 5, 'pets-all': 6 };
-    store('laststand-roster', { active: 'a', chars: { b: { character: JSON.stringify({ cls: 'rogue', level: 60, cap60: true, found: { pets: ['toothy', 'murky', 'crawdad', 'frosty'], mounts: [] } }), stats: st({ timePlayed: 50, enemiesDefeated: 7, rares: { Bushtail: 1, Fenros: 2 } }) } } });
+    store('laststand-roster', { active: 'a', chars: { b: { character: JSON.stringify({ cls: 'rogue', level: 60, cap60: true, found: { pets: ['toothy', 'murky', 'crawdad', 'frosty'], mounts: ['deathcharger'] }, looks: ARMOUR_SLOTS.map(sl => lookKey(sl, 0)) }), stats: st({ timePlayed: 50, enemiesDefeated: 7, rares: { Bushtail: 1, Fenros: 2 }, earned: { level10: 1, level60: 1 } }) } } });
     store('laststand-account', { timePlayed: 175, enemiesDefeated: 12, classes: { mage: 60, rogue: 60 }, rares: { Bushtail: 2, Fenros: 2 }, earned, had: { pets: ['cobra', 'toothy', 'murky', 'crawdad', 'frosty'], mounts: [] } });
     const open = async () => { vi.resetModules(); const s = await import('./stats'), r = await import('./roster'); for (const c of r.characters()) s.noteClass(c.cls, c.level); s.dropUnearned(); return { a: s.getAccountStats(), s }; };
-    const { a: all } = await open(); expect(all).toMatchObject({ timePlayed: 175, enemiesDefeated: 12, rares: { Bushtail: 2, Fenros: 2 }, earned });
+    const { a: all } = await open(); expect(all).toMatchObject({ timePlayed: 175, enemiesDefeated: 12, rares: { Bushtail: 2, Fenros: 2 }, earned }); // (every companion: there are more now than when it was earned)
     deleteCharacter('b');
     const { a, s } = await open(); expect(a).toMatchObject({ timePlayed: 175, enemiesDefeated: 5, classes: { mage: 60 } }); expect(a.rares).toEqual({ Bushtail: 1 });
-    expect(Object.keys(a.earned).sort()).toEqual(['class-mage', 'pets-all', 'pets1', 'rares1']); // (every companion: more than there were when it was earned)
-    s.trackTime(5); s.saveStats(); expect((await open()).a.timePlayed).toBe(180);
+    expect(Object.keys(a.earned).sort()).toEqual(['class-mage', 'pets1', 'rares1']);
+    s.trackTime(5); s.saveStats();
+    // Every figure of the Account panel, as if they'd never been, but for the time.
+    const line = (st: typeof a) => accountLine(characters().map(r => ({ profile: parseProfile(r.character, sharedFinds()), stats: parseStats(r.stats) })), st);
+    expect(line(a)).toMatchObject({ companions: [1, 45], mounts: [0, 69], rares: [1, expect.any(Number)], sets: [0, expect.any(Number)], points: pointsOf({ 'class-mage': 1, pets1: 1, rares1: 1 }), played: 180 });
+ expect((await open()).a.timePlayed).toBe(180);
   });
 });
