@@ -350,7 +350,7 @@ async function start() {
       ...(trainer() && freePoints() > 0 ? [{ x: trainer()!.x, z: trainer()!.z, kind: 'giver' as const, colour: '#ff9a2a', glyph: '+' }] : []),
       ...(stoneAt(state) ? [{ ...stoneAt(state)!, kind: 'giver' as const, colour: '#5cb8ff', glyph: '◆' }] : []), // (the Meeting Stone)
       ...(state.rift?.on && state.rift.home ? [{ ...state.rift.home, kind: 'giver' as const, colour: '#7fc4ff', glyph: '◆' }] : []), // (in one, done: the portal home)
-      { ...z.flight.at, kind: 'flight' as const, colour: knowsPath(state, hereKind(state)) ? '#ffd200' : FLIGHT_NEW[1] }, // (the flight master: green till you've learnt his flight path)
+      ...(boardFirst() ? [] : [{ ...z.flight.at, kind: 'flight' as const, colour: knowsPath(state, hereKind(state)) ? '#ffd200' : FLIGHT_NEW[1] }]), // (the flight master: green till you've learnt his flight path)
     ];
   };
   /** Where to go: the quest's objectives; a giver's shows their ! or ? (so it's clear it's them). */
@@ -732,6 +732,7 @@ async function start() {
     }
     const spot = view.giverAt(x, y), k = state.givers.findIndex((g, j) => giverHere(state, j) && !awayAt(g) && (g.at ?? j) === spot && g.status !== 'turned');
     if (spot === 'flight') {
+      if (boardFirst()) return true;
       const at = zone(state.worldSeed).flight.at, p = state.player.pos;
       if (Math.hypot(at.x - p.x, at.z - p.z) > HEARTH.talk) showErr('You are too far away!');
       else if (state.rift?.on) showErr('No flights from here');
@@ -762,7 +763,10 @@ async function start() {
     return true;
   };
   /** The tavern glows till it's been used once, the blacksmith from the first set look collected till it's been used with one (Steve 2026-12-23); kept with the character. */
-  const usedBuilding = (id: 'wardrobe' | 'tavern' | 'map') => { if (!profile.hints?.includes(id)) { profile.hints = [...profile.hints ?? [], id]; saveProfile(profile); } };
+  /** A new character who hasn't opened their first bounty board, there to be opened: till they do, the flight master's off, his wing hidden
+   *  (Steve 2026-12-26: "the gold wings may draw new players"). */
+  const boardFirst = () => boardCalls(state) && !getStats().quests && !profile.hints?.includes('board') && !state.givers.some(g => g.status === 'taken' || g.status === 'done');
+  const usedBuilding = (id: 'wardrobe' | 'tavern' | 'map' | 'move' | 'board') => { if (!profile.hints?.includes(id)) { profile.hints = [...profile.hints ?? [], id]; saveProfile(profile); } };
   // What a building does when it's used (tapped, or the big button pressed beside it).
   const useTrainer = () => {
     // (Sent here by Goldshire's Marshal: the quest handed in first, then the trainer's screen.)
@@ -783,7 +787,7 @@ async function start() {
     const off = (b: { x: number; z: number; r: number }) => Math.max(0, d(b) - (b.r || 2)); // (a building: how far from its walls)
     const bd = boardSpot(); if (bd && d(bd) <= BOUNTY.reach) near.push([d(bd), openBoard]);
     const st = stoneAt(state); if (st && d(st) <= RIFT.tap) near.push([d(st), openStone]);
-    const fl = zone(state.worldSeed).flight?.at; if (fl && !state.rift?.on && d(fl) <= HEARTH.talk) near.push([d(fl), openFlight]);
+    const fl = zone(state.worldSeed).flight?.at; if (fl && !boardFirst() && !state.rift?.on && d(fl) <= HEARTH.talk) near.push([d(fl), openFlight]);
     const inn = innNear(state); if (inn) near.push([off(inn), openInn]);
     for (const [b, use] of [[trainer(), useTrainer], [smithy(), useSmithy], [merchant(), useMarket]] as const)
       if (b && off(b) <= USE.reach) near.push([off(b), use]);
@@ -882,8 +886,9 @@ async function start() {
     const tip = why === 'Ability is not ready yet.' || why.startsWith('Not enough'); // (helper tips: off in Settings)
     if (why && !(tip && !tipsOn()) && !(id === BIG && (why === 'Out of range.' || why === 'You have no target.'))) showErr(why); // (the big button's a double tap for auto-run too: no red line for that)
   };
-  /** A new player's ghost stick (and the big button ringed), till they've run `HINT.moved` s. */
-  const ghosting = () => tipsOn() && !done.has('move'), ghostEl = $('ghost');
+  /** The ghost stick (and the big button ringed): every new character's first hint (Steve 2026-12-26: "It should be the movement controls"), till they've
+   *  run `HINT.moved` s, left the settlement or reached the board. */
+  const ghosting = () => tipsOn() && (!done.has('move') || !getStats().quests && !profile.hints?.includes('move')), ghostEl = $('ghost');
   /** Last Stand's ghost stick (Steve 2026-12-20): its ring over the big button, the knob nudging off it, how to move above
    *  the buttons, and a button to put them on the other side. */
   const placeGhost = () => {
@@ -924,17 +929,18 @@ async function start() {
     if (due === 'train' && town && !firstSkill()) did('train');
     if (!town && taken.some(g => g.where === here && g.have > 0)) did('arrow');
     const quiet = !tipsOn() || paused || learnOpen || !!p.flight || state.phase === 'dead' || (state.phase === 'ghost' && canRevive(state));
-    // (A character who's never taken a quest is sent to the board at once, however many characters came before: Steve 2026-12-26.)
-    const first = boardCalls(state) && !getStats().quests && !state.givers.some(g => g.status === 'taken' || g.status === 'done');
+    // (A character who's never opened a board is sent to the board once they've moved, however many characters came before: Steve 2026-12-26.)
+    const first = boardFirst();
     // (Then to the map for where they lead, till it's opened or they're under way.)
     const map = !town && !getStats().quests && taken.some(g => g.where === here) && !state.givers.some(g => g.have > 0 || g.status === 'done') && !profile.hints?.includes('map');
     // (One done: the Hearthstone back, then the board, till they've handed one in.)
     const fresh = !getStats().quests, square = zone(state.worldSeed).town, away = !square || !inTown(square, p.pos);
+    if (movedFor > 0 && ghosting() && (movedFor >= HINT.moved || fresh && (away || byBoard()))) { did('move'); usedBuilding('move'); }
     const was = due;
     due = quiet ? null : hintDue({ town, ghost: state.phase === 'ghost', stick: moveMode() === 'drag', fighting: fighting(), bigReady: !whyNot(BIG),
-      offers: boardCalls(state), handIn: bountiesReady(state), arrow: qArrowOn() && !state.rift?.on && !!trackWay && taken.some(g => g.where === here), skill: firstSkill(), gear: !!profile.upgrade, first, map, away, fresh }, done);
+      offers: boardCalls(state), handIn: bountiesReady(state), arrow: qArrowOn() && !state.rift?.on && !!trackWay && taken.some(g => g.where === here), skill: firstSkill(), gear: !!profile.upgrade, first, map, away, fresh, unmoved: ghosting() }, done);
     dueFor = due === was ? dueFor + dt : 0;
-    const say = due && dueFor >= (due === 'big' ? HINT.fight : due === 'board' && first || due === 'map' || fresh && (due === 'back' || due === 'handIn') ? 0 : HINT.wait) ? due : null;
+    const say = due && dueFor >= (due === 'big' ? HINT.fight : due === 'board' && first || due === 'map' || fresh && (due === 'move' || due === 'back' || due === 'handIn') ? 0 : HINT.wait) ? due : null;
     const words = say ? HINT_SAYS[say]!() : '';
     document.body.classList.toggle('hintbig', say === 'big' || (say === 'board' || say === 'handIn') && byBoard());
     if (say === saying && words === said) return;
@@ -2014,7 +2020,7 @@ async function start() {
   const paysMats = (g: Giver) => { const m = questMats(state, g); return m ? `<p class="pays">${matsLine(m)}</p>` : ''; };
   const repLine = (k: ZoneKind) => { const id = REPUTATION.on && repAt(k, sideOf(state.townSeed)); return id ? `<p class="where">${esc(REPS[id].name)}</p>` : ''; }; // (whose quests they are)
   const openBoard = () => {
-    paused = true;
+    paused = true; did('board'); usedBuilding('board');
     const here = hereKind(state), ready = bountiesReady(state), its = state.givers.filter(g => g.where === here && g.status !== 'turned'), offers = its.some(g => g.status === 'offer');
     const all = state.givers.filter(g => g.where === here).length;
     const row = (g: Giver) => { const q = questDef(state, g.quest); return `<div class="bounty"><h3>${esc(q.name)}</h3><p class="held${g.status === 'done' ? '' : ' open'}">${g.status === 'done' ? `Complete · ${giverXp(state, g).toLocaleString('en-GB')} XP · ${money(MONEY.quest(questLevelIn(state, here)))}` : g.status === 'offer' ? askLine(q, g) : goalLine(q, g.have, g)}</p>${paysMats(g)}</div>`; };
@@ -2931,7 +2937,7 @@ async function start() {
         while (acc >= TICK) {
           prev = state;
           const inp = toWorld(controls.read());
-          if (ghosting() && (inp.move.x || inp.move.z) && (movedFor += TICK) >= HINT.moved) did('move'); // (the ghost stick, till you've run a little)
+          if (ghosting() && (inp.move.x || inp.move.z) && movedFor < HINT.moved) movedFor += TICK; // (the ghost stick, till you've run a little: guide)
           inp.bagFull = profile.bag.length >= bagSize(profile); inp.bagRoom = Math.max(0, bagSize(profile) - profile.bag.length); inp.stacks = openStacks(profile); inp.noTrash = profile.leaveTrash; inp.raresGot = raresSlain(); // (gear looted past it stays in the body) // (a quest's reward then lands at your feet, and loot stays on the ground)
           if (pendingTrack !== undefined) { inp.track = pendingTrack; pendingTrack = undefined; }
           if (pendingAbandon !== null) { inp.abandon = pendingAbandon; pendingAbandon = null; }
@@ -2968,7 +2974,6 @@ async function start() {
             if (e.type === 'mats') { feed(matsLine(takeIn(stores, e.got))); if (e.from !== 'quest' && e.from !== 'mob') setTimeout(keepRun, 0); }
             if (e.type === 'pickup') feed(`<span class="${e.item.rarity ?? 'green'}">[${esc(e.item.name)}]</span>`);
             if (e.type === 'ability' && e.id === BIG) did('big');
-            if (e.type === 'bountiesTaken') did('board');
             if (e.type === 'ability') { pressedUntil[e.id] = performance.now() + PRESS_SHOW_MS; abilityBtn[e.id]?.classList.remove('fresh', 'rankup'); } // (used before its glow has faded: it goes at once)
             if (e.type === 'hurt') { document.body.classList.remove('hurt'); void document.body.offsetWidth; document.body.classList.add('hurt'); }
             if (e.type === 'levelUp') {
@@ -3105,7 +3110,7 @@ async function start() {
     const glyphOf = (g: Giver): GiverMark => isErrand(g.quest) ? null : g.status === 'offer' ? '!' : g.status === 'done' ? '?' : g.status === 'taken' ? 'grey?' : null;
     state.givers.forEach((g, k) => { if (giverHere(state, k) && !awayAt(g)) marks[g.at ?? k] = glyphOf(g); });
     view.giverMarks(marks);
-    view.flightNew(!knowsPath(state, hereKind(state))); // (a flight master with a path to teach you: his wing green, as WoW's)
+    view.flightNew(!knowsPath(state, hereKind(state)), boardFirst()); // (a flight master with a path to teach you: his wing green, as WoW's)
     // The buildings you can use here glow softly (your trainer; the merchant: only with something in your bag
     // to sell, or a bag you can buy now; the trainer only with something to train that you can afford, or a talent point
     // to spend; Steve, 2026-12-18).
@@ -3205,7 +3210,7 @@ async function start() {
       b.classList.toggle('pressed', (pressedUntil[id] ?? 0) > performance.now());
       b.style.setProperty('--q', RING[id] ?? '#f0c86a');
     }
-    const firstMove = ghosting() && !(saying === 'board' && byBoard()) && state.phase === 'fight' && !paused && !learnOpen;
+    const firstMove = ghosting() && state.phase === 'fight' && !paused && !learnOpen;
     document.body.classList.toggle('firstmove', firstMove);
     if (firstMove && controls.bigOnly) placeGhost(); // (Last Stand: over the big button)
     else if (firstMove) { const f = view.underFoot(); ghostEl.style.left = `${f.x - 60}px`; ghostEl.style.top = `${f.y + 8}px`; } // (just under him, Steve 2026-12-19)

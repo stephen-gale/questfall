@@ -1477,8 +1477,8 @@ block button, no parry window.
   up (ringed in gold), the Hearthstone back to town with a quest done (ringed), hand in at the board, the Hearthstone home with a first skill to learn (ringed), tap the
   trainer's building, tap your bag when something in it is better than what you wear, and as a ghost
   follow the arrow to your body. The board's and trainer's hints lead you there by the gold arrow first and only
-  say "tap" once you're near enough for a tap to work. **Every new character**, however many came before, is sent to the board as they enter the world,
-  at once ("Check the bounty board", the gold arrow pointing to it), till they first take a quest; by the board the big button is ringed in gold: "Press Primary to use
+  say "tap" once you're near enough for a tap to work. **Every new character**, however many came before, is shown how to move as they enter the world (the ghost stick, "Drag Primary to move"), then, once they've
+  run 4 s, left the settlement or reached the board, sent to the board ("Check the bounty board", the gold arrow pointing to it), till they open it; until then that settlement's flight master is off and his wing hidden, on the minimap too; by the board the big button is ringed in gold: "Press Primary to use
   the board". With its first quests taken it's told to "Check your map for quests", the minimap pulsing gold, till the map's
   opened or a quest is under way. Its first quest done, out of the settlement: "Quest done! Use your Hearthstone", the Hearthstone ringed in gold; back in it, "Hand in
   at the bounty board", the gold arrow to the board (Steve 2026-12-26).

@@ -1023,8 +1023,8 @@ export class View {
   usableBuildings(list: UsablePiece[]) { this.usable.set(list); }
   /** What each quest giver has over their head. */
   giverMarks(marks: GiverMark[]) { this.folk.setMarks(marks); }
-  /** The flight master's wing green (a flight path to learn) or gold. */
-  flightNew(fresh: boolean) { this.folk.setFlightNew(fresh); }
+  /** The flight master's wing green (a flight path to learn) or gold, or hidden. */
+  flightNew(fresh: boolean, hidden = false) { this.folk.setFlightNew(fresh, hidden); }
   /** Who's out in the zone with quests (by its landmarks), and their marks. */
   contacts(list: Contact[]) { this.folk.setContacts(list); }
   /** Someone out in the zone drawn near a point on the screen (their giver's index), if any. */
