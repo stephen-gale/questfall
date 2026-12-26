@@ -8,7 +8,7 @@ export interface FarLook {
   floor?: [rock: string, open: string]; road?: string;
   /** Its other country's (`Cave.patch`): the same, and its colour on the map. */
   patch?: { floor: [rock: string, open: string]; road: string; map: string };
-  /** A built hall's courts of grass (`Cave.soft`). */
+  /** A built hall's courts of grass, or bare earth (`Cave.soft`). */
   lawn?: string;
   /** As `View.LIGHT`'s rows. */
   light?: [fog: number, near: number, far: number, hemi: number, hemiColour: number, sun: number, sunColour: number];
@@ -234,7 +234,7 @@ export const FAR_LOOK: Partial<Record<Scene, FarLook>> = {
   pitofsaron: { floor: ['#1c2c2c', '#42605c'], road: '#4c5c58', light: [0x1c4448, 46, 102, 1.55, 0xc8e8e8, 2.0, 0xd8f0ec],
     sky: { zenith: 0x24384c, cloud: 0x6c8498, glow: 0xb0d8e8, land: 0x34485a }, water: [0x5c9cb4, 0x2c5c74, 0x103444, 0x4c5c68, 1, 0.4, 0.6], map: { open: '#8494a4', shut: '#28323e' } },
   // Ulduar's halls: the titans' cold steel-blue stone; Loken's the same under a yellow light.
-  hallsofstone: { floor: ['#262c38', '#545e6e'], road: '#6c7480', light: [0x1c3c34, 46, 102, 1.55, 0xf0ecd4, 2.0, 0xffe4b0],
+  hallsofstone: { lawn: '#5a4234', floor: ['#262c38', '#545e6e'], road: '#6c7480', light: [0x1c3c34, 46, 102, 1.55, 0xf0ecd4, 2.0, 0xffe4b0],
     sky: { zenith: 0x101828, cloud: 0x384c68, glow: 0x80c0ff, stars: true, land: 0x1c2636 }, map: { open: '#647084', shut: '#1e2430' } },
   hallsoflightning: { floor: ['#2a2a34', '#5c5c66'], road: '#74706c', light: [0x2c3c30, 46, 102, 1.55, 0xf4ecd0, 2.0, 0xffe0a0],
     sky: { zenith: 0x14141e, cloud: 0x484858, glow: 0xffe880, stars: true, land: 0x24242e }, map: { open: '#706e78', shut: '#22222c' } },
@@ -243,8 +243,8 @@ export const FAR_LOOK: Partial<Record<Scene, FarLook>> = {
     sky: { zenith: 0x1c1e18, cloud: 0x5c5c4a, glow: 0xffd090, land: 0x2a2a20 }, map: { open: '#706856', shut: '#24221a' } },
   gundrak: { floor: ['#222a22', '#4e5c4a'], road: '#6c705c', light: [0x302058, 44, 98, 1.6, 0xe4dcf8, 1.95, 0xf0dcf0],
     sky: { zenith: 0x14201a, cloud: 0x48604c, glow: 0xb0e0a0, land: 0x1e2c22 }, map: { open: '#5e705c', shut: '#1c261e' } },
-  // The Violet Hold: Dalaran's lilac stone.
-  violethold: { floor: ['#2a2638', '#5c566e'], road: '#7c748c', light: [0x2c1c44, 44, 98, 1.55, 0xf0e0e0, 1.95, 0xffdcc4],
+  // The Violet Hold: brown stone, its cells' windows violet.
+  violethold: { floor: ['#2c2420', '#64503e'], road: '#80684e', light: [0x2c1c44, 44, 98, 1.55, 0xf0e0e0, 1.95, 0xffdcc4],
     sky: { zenith: 0x181428, cloud: 0x504468, glow: 0xd0a0ff, stars: true, land: 0x262036 }, map: { open: '#6e6684', shut: '#201c2e' } },
   // The Trial of the Champion: the coliseum's sand under a clear winter sun.
   trialchampion: { floor: ['#6a5c48', '#b09c78'], road: '#c0ac88', light: [0x4c5c60, 50, 112, 1.5, 0xf0ece0, 2.0, 0xffe4bc],

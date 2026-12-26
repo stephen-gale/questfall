@@ -18,15 +18,15 @@ for code, kind, stone, joint, second, let, cloth, edge in (
     ('sth', 'flags', '#4c6474', '#22323e', inset, '#5e586e', '#463e5e', '#6e6684'), ('shl', 'flags', '#5a7064', '#25362f', inset, '#688074', '#46584e', '#7a9486'),
     ('mec', 'slabs', '#5a56ac', '#434090', lined, '#7c78c8', '#4a46a0', '#8e88d8'), ('bot', 'slabs', '#5650a4', '#403c88', lined, '#7a74c4', '#46409a', '#8a84d0'), ('arc', 'slabs', '#504c9c', '#3a3680', lined, '#7470bc', '#7a2458', '#a098d8'),
     ('mgt', 'slabs', '#c8b088', '#a08658', lined, '#a87c34', '#8a1e22', '#d8ac48'),
-    ('utk', 'flags', '#64503e', '#30241a', boards, '', '#5a2018', '#9a7430'), ('utp', 'flags', '#665648', '#32281e', boards, '', '#4a2458', '#9a7430'),
-    ('ocu', 'slabs', '#46549a', '#303a78', disc, '#3a86c0', '#3a86c0', '#8aa0d8'), ('ahk', 'slabs', '#50507e', '#2c2a52', lined, '#8a6a3a', '#3e3c68', '#8a6a3a'),
-    ('dtk', 'flags', '#665a4a', '#302822', same, '', '#5a4a3e', '#302822'), ('gdk', 'flags', '#645664', '#302834', same, '', '#52465a', '#302834'),
-    ('vlh', 'flags', '#46406c', '#1e1c34', lined, '#342e54', '#3c2468', '#b08a48'),
+    ('utk', 'flags', '#565054', '#2a262a', boards, '', '#5a2018', '#9a7430'), ('utp', 'flags', '#5a5262', '#2c2832', boards, '', '#4a2458', '#9a7430'),
+    ('ocu', 'slabs', '#4e6484', '#2e4058', disc, '#4a98c0', '#3a7ab0', '#8aa8c8'), ('ahk', 'slabs', '#50507e', '#2c2a52', lined, '#8a6a3a', '#3e3c68', '#8a6a3a'),
+    ('dtk', 'flags', '#5c5c60', '#2a2a30', same, '', '#5a4a3e', '#302822'), ('gdk', 'flags', '#605e6a', '#2e2c38', same, '', '#52465a', '#302834'),
+    ('vlh', 'flags', '#705a44', '#3a2c22', lined, '#54402e', '#4a2468', '#b08a48'),
     ('hos', 'slabs', '#766444', '#463a26', lined, '#8a6e42', '#8a6c3a', '#b8924c'), ('hol', 'slabs', '#5a5038', '#302a1c', lined, '#6a5a38', '#8e6c34', '#c89c4c'),
     ('fos', 'flags', '#42585a', '#1c2a2c', same, '', '#344a4c', '#1c2a2c'), ('hor', 'flags', '#40606c', '#1e323c', same, '', '#34525e', '#1e323c')):
     reg(code, floor=lambda k, a=(kind, stone, joint): k.floor(a[0], F(a[1]), F(a[2])), floor2=lambda k, a=(kind, stone, joint, let or stone), f=second: f(k, *a),
         floor3=lambda k, a=(kind, stone, joint, cloth, edge): (k.floor(a[0], F(a[1]), F(a[2])), k.floor('strip', F(a[3], 0.12), F(a[4]))))
-reg('toc', floor=lambda k: k.floor('planks', F('#6a4a30'), F('#5c4028')), floor2=lambda k: k.floor('planks', F('#5e4029'), F('#523822')), floor3=lambda k: k.floor('planks', F('#6a4a30'), F('#5c4028')))
+reg('toc', floor=lambda k: k.floor('planks', F('#54483e'), F('#463c36')), floor2=lambda k: k.floor('planks', F('#4a4038'), F('#3e3630')), floor3=lambda k: k.floor('planks', F('#54483e'), F('#463c36')))
 reg('pos', floor=lambda k: k.floor('plain', F('#3c5854', 0.2)))
 
 # ---- Hellfire: iron braziers; the furnace's red ones

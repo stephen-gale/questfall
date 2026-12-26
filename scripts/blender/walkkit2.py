@@ -97,7 +97,7 @@ def housefront(k, stone, wood, plaster, fire=True, w=4.6, h=3.6):
     if fire: blaze(k, w * 0.2, 0.5, 1.0, 0.45, 1.3, FIRE, FIRE2, 8); blaze(k, -w * 0.3, 0.6, h * 0.8, 0.3, 0.9, FIRE, FIRE2, 6); k.lamp(0.6, -0.4, 9, '#ff8a30')
 def beams(k, wood, fire=True):
     """Roof timbers come down and still burning."""
-    [k.box((k.u(2.6, 4.0), 0.26, 0.26), (k.u(-0.4, 0.4), k.u(-0.7, 0.7), 0.15 + i * 0.2), rot=(0, k.u(-14, 14), i * 47), paint=wood) for i in range(5)]; k.disc(1.7, (0, 0, 0.02), n=11, paint=BLACK); k.rubble(6, 0.6, 1.7, P('#2a2420', top='#4a423c'), (0.15, 0.3))
+    [k.box((k.u(2.6, 4.0), 0.26, 0.26), (k.u(-0.4, 0.4), k.u(-0.7, 0.7), 0.15 + i * 0.2), rot=(0, k.u(-14, 14), i * 47), paint=wood) for i in range(5)]; k.disc(1.7, (0, 0, 0.02), n=11, paint=P('#3a322c', top='#4c423a', blotch=0.5)); k.rubble(6, 0.6, 1.7, P('#2a2420', top='#4a423c'), (0.15, 0.3))
     if fire: blaze(k, 0.3, 0, 0.4, 0.5, 1.4, FIRE, FIRE2, 9); blaze(k, -0.9, 0.4, 0.3, 0.26, 0.7, FIRE, FIRE2, 5); k.lamp(0, -0.4, 9, '#ff8a30')
 def wagon(k, wood, cloth=None, over=False, load=None):
     m = k.mark(); k.box((2.8, 1.4, 0.16), (0, 0, 0.75), paint=wood); [k.box((2.8, 0.1, 0.5), (0, q * 0.68, 0.85), rot=(q * -8, 0, 0), paint=tone(wood, 1.1)) for q in (-1, 1)]; k.box((0.1, 1.4, 0.5), (1.38, 0, 0.85), paint=wood)

@@ -486,7 +486,7 @@ def eye_dial(k):  # the way back out of the Eye: a gate of carved blue stone lea
     k.lamp(0, -0.4, 10, '#50f0b0')
 def spiral_(k, x, y, z, s, p): k.tube([(x + math.cos(t * 0.8) * s * (1 - t / 13), y, z + math.sin(t * 0.8) * s * (1 - t / 13)) for t in range(12)], 0.045, p, n=4)
 # ---- the Violet Hold: midnight stone, round-headed cells with starlight held in them ----
-VS_ = P('#262a52', top='#484e84', blotch=0.35, var='#332a5c'); VSD = P('#161830', top='#2c3058', blotch=0.3); VGO = P('#5a4424', top='#947444', up=0.35)
+VS_ = P('#54402f', top='#8a6e52', blotch=0.35, var='#46342c'); VSD = P('#33261f', top='#5a4638', blotch=0.3); VGO = P('#5a4424', top='#947444', up=0.35)
 def cell_(k, x, y, w, h, glow, hot, rot=0, stars=True):
     m = k.mark(); k.box((w * 1.55, 0.9, h * 0.8), (0, 0.5, 0), paint=VS_); k.cyl(w * 0.775, w * 0.775, 0.9, (0, 0.95, h * 0.8), rot=(90, 0, 0), n=16, paint=VS_); k.box((w, 0.12, h * 0.68), (0, 0.02, 0.35), paint=glow); k.cyl(w * 0.5, w * 0.5, 0.12, (0, 0.13, h * 0.8), rot=(90, 0, 0), n=16, paint=glow)
     k.tube([(math.cos(a) * w * 0.6, -0.06, h * 0.8 + math.sin(a) * w * 0.6) for a in [i / 8 * math.pi for i in range(9)]], 0.17, VSD, n=5); [k.box((0.3, 0.3, h * 0.8), (s * w * 0.6, -0.02, 0), paint=VSD) for s in (-1, 1)]; k.box((w * 1.6, 0.6, 0.35), (0, -0.05, 0), paint=VSD); k.dia(0.3, 0, -0.3, h * 0.8 + w * 0.6, VGO, 0.12)
