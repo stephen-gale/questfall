@@ -8,7 +8,7 @@ import { companionDrop, type CompanionId } from './companions';
 import { clone } from './clone';
 import { rand } from './rng';
 import {
-  ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, OFF_GCD, TOUGH, tough, between, lives, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, gcdOf, OFF_GCD, TOUGH, tough, between, lives, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
@@ -1705,7 +1705,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       if (!t || !inReach(t, 0.5) || p.rage < cost) fail();
       else {
         attack(t);
-        pay(p, id, cost); p.gcd = GCD; if (!moving) p.facing = angleOf(sub(t.pos, p.pos));
+        pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style); if (!moving) p.facing = angleOf(sub(t.pos, p.pos));
         p.action = { kind: 'swing', hand: 'main', t: 0, target: t.id, hit: false, with: id, n: p.swings++ };
         ev.push({ type: 'ability', id }, { type: 'swing', step: p.swings, hand: 'main', with: id });
       }
@@ -1714,14 +1714,14 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       // Consecration: the ground he stands on burns what's on it, and heals him while he's there.
       const g = IDENTITY.ground;
       if (p.rage < cost || !s.enemies.some(e => targetable(e) && len(sub(e.pos, p.pos)) <= g.radius + ENEMIES[e.type].radius)) fail();
-      else { pay(p, id, cost); p.gcd = GCD; layGround(s, 'consecration', p.pos, g, mm.rank('rend')); ev.push({ type: 'ability', id }, { type: 'shock', pos: { ...p.pos }, radius: g.radius }); empower(s, 'consecration', null, p.pos, ev); }
+      else { pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style); layGround(s, 'consecration', p.pos, g, mm.rank('rend')); ev.push({ type: 'ability', id }, { type: 'shock', pos: { ...p.pos }, radius: g.radius }); empower(s, 'consecration', null, p.pos, ev); }
     }
     else if (id === 'charge' && s.cls === 'paladin') {
       // Hammer of Justice: Charge's numbers, thrown (no rush: Steve, paladins don't rush about): it lands a moment later.
       const t = tgt && len(sub(tgt.pos, p.pos)) <= CHARGE.range + ENEMIES[tgt.type].radius ? tgt : pickTarget(s, CHARGE.range, aim) ?? undefined;
       if (!ready(s, mm, id) || !t) fail();
       else {
-        p.chargeCd += mm.chargeCd; p.gcd = GCD; p.facing = angleOf(sub(t.pos, p.pos));
+        p.chargeCd += mm.chargeCd; p.gcd = gcdOf(s.cls, s.style); p.facing = angleOf(sub(t.pos, p.pos));
         p.action = { kind: 'recover', t: 0, dur: HAMMER.recover };
         addRage(s, mm.chargeGain);
         attack(t);
@@ -1734,7 +1734,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       const t = tgt && len(sub(tgt.pos, p.pos)) <= CHARGE.range + ENEMIES[tgt.type].radius ? tgt : pickTarget(s, CHARGE.range, aim) ?? undefined;
       if (!ready(s, mm, id) || !t) fail();
       else {
-        p.chargeCd += mm.chargeCd; p.gcd = GCD; p.facing = angleOf(sub(t.pos, p.pos));
+        p.chargeCd += mm.chargeCd; p.gcd = gcdOf(s.cls, s.style); p.facing = angleOf(sub(t.pos, p.pos));
         p.action = { kind: 'recover', t: 0, dur: GRIP.recover };
         addRage(s, mm.chargeGain);
         attack(t); aggroCamp(s, t.camp);
@@ -1750,14 +1750,14 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       else {
         const dir = norm(sub(t.pos, p.pos));
         p.action = { kind: 'charge', t: 0, target: t.id, dir, hit: false };
-        p.chargeCd += mm.chargeCd; p.gcd = GCD; p.facing = angleOf(dir);
+        p.chargeCd += mm.chargeCd; p.gcd = gcdOf(s.cls, s.style); p.facing = angleOf(dir);
         addRage(s, mm.chargeGain);
         attack(t);
         ev.push({ type: 'charge' }, { type: 'ability', id });
       }
     } else if (id === 'thunderclap') {
       if (p.rage < cost || !ready(s, mm, id)) fail();
-      else { pay(p, id, cost); p.gcd = GCD; p.clapCd += mm.cooldown(id); p.action = { kind: 'clap', t: 0, hit: false }; ev.push({ type: 'ability', id }); }
+      else { pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style); p.clapCd += mm.cooldown(id); p.action = { kind: 'clap', t: 0, hit: false }; ev.push({ type: 'ability', id }); }
     } else if (id === 'pummel') {
       // Pummel (Kick, Rebuke, Bash): your target's spell broken off, if it's casting one in your reach.
       const t = tgt && inReach(tgt, 0.5) && casting(tgt) ? tgt : undefined;
@@ -1771,7 +1771,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       if (!ok) fail();
       else {
         attack(t);
-        pay(p, id, cost); p.gcd = GCD;
+        pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style);
         if (id === 'overpower') p.overpowerT = 0;
         if (id === 'execute') p.sure = undefined;
         if (!moving) p.facing = angleOf(sub(t!.pos, p.pos));
@@ -1945,12 +1945,12 @@ function archerAbility(s: State, p: Player, id: AbilityId, tgt: Enemy | undefine
     if (!ready(s, mm, id)) { fail(); return; }
     if (SPRUNG.includes(s.cls ?? 'knight')) {
       if (!s.enemies.some(e => targetable(e) && len(sub(e.pos, p.pos)) <= ABILITIES.nova.radius + ENEMIES[e.type].radius)) { fail(); return; }
-      p.trapCd += mm.cooldown(id); pay(p, id, cost); p.gcd = GCD;
+      p.trapCd += mm.cooldown(id); pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style);
       ev.push({ type: 'ability', id });
       spring(s, p.pos, ABILITIES.nova.radius, ev);
       return;
     }
-    s.trap = { ...p.pos }; p.trapCd += mm.cooldown(id); pay(p, id, cost); p.gcd = GCD;
+    s.trap = { ...p.pos }; p.trapCd += mm.cooldown(id); pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style);
     ev.push({ type: 'ability', id });
     return;
   }
@@ -1965,7 +1965,7 @@ function archerAbility(s: State, p: Player, id: AbilityId, tgt: Enemy | undefine
   const t = tgt && inRange(tgt) ? tgt : pickTarget(s, RANGED.range, aim) ?? undefined;
   if (!t || (id === 'rapidfire' && p.rapidT <= 0) || (id === 'killshot' && !finishable(p, t))) { fail(); return; }
   attack(t);
-  pay(p, id, cost); p.gcd = GCD;
+  pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style);
   if (id === 'concussive') { p.chargeCd += mm.concCd; addRage(s, mm.concGain); } // (gives Focus, as Charge gives rage)
   if (id === 'rapidfire') p.rapidT = 0;
   if (id === 'killshot') p.sure = undefined;
@@ -2088,7 +2088,7 @@ function castSkill(s: State, p: Player, id: SkillId, tgt: Enemy | undefined, aim
   // (Nothing to mend, or a shield still whole: not wasted.)
   if (k.aim === 'self' && !k.damage && !k.next && ((k.heal && p.hp >= p.maxHp) || (k.guard && (p.shield ?? 0) >= Math.round(p.maxHp * k.guard * mm.guard)))) { fail(); return; }
   if (t) attack(t);
-  pay(p, id, cost); p.gcd = GCD;
+  pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style);
   if (builder) { p.chargeCd += mm.cooldown(id); addRage(s, (-k.rage + RANK.extra.gain * (mm.rankN(id) - 1)) * (1 + mm.skill(id).gain)); }
   else if (k.cooldown) (p.cds ??= {})[id] = (p.cds[id] ?? 0) + mm.cooldown(id);
   if (t && !moving) p.facing = angleOf(sub(t.pos, p.pos));

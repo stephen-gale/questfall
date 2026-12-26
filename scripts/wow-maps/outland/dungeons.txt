@@ -448,6 +448,11 @@ c 5 49,56 40,51 21,50
 o 13,50,8.6,8.6 bloodelfcaster|Grand Magister's Asylum|dg_mgt_throne
 boss 12,50
 + p 52,41 75,41 78,50 78,70 52,72 50,60
+, o 100,56,12,9.6
+, r 64,56,16,10
+= r 64,56,16,1.5
+= o 100,56,5.6,4.6
+= r 90,56,8,1.5
 @karazhan|Karazhan|The Tower's Gate|crypt|elven|Karazhan1|WoW's Karazhan
 f Karazhan1 0,136,.55,.55
 camp 57,14

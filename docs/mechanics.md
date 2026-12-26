@@ -1488,7 +1488,7 @@ block button, no parry window.
 | Dual wielding | 1.8 s | 29 main hand, 14.5 off hand | 24 |
 
 - Reach **1.7 m**; a swing's blow lands 0.16 s in.
-- **The global cooldown** (`GCD`, every class; Steve 2026-12-25): **1.0 s** after any move before the next (on trial from 2026-12-26; 1.2 s before). The interrupts (Pummel, Scatter Shot and their
+- **The global cooldown** (`GCD`, every class; Steve 2026-12-25): WoW's own, **1.5 s** after any move before the next, 1 s for those on Energy (the Rogue, and the Druid in Cat Form; `gcdOf`). The interrupts (Pummel, Scatter Shot and their
   twins) neither wait for it nor start it. The buttons go dark and clear clockwise behind a bright hand, then glint, one waiting its turn ringed in its colour.
 - **Your hit table** against an enemy's blow: **dodge** 5% + 0.1% per Agility; **parry** by style (shield 5%,
   two-handed 8%, dual wield 6%) + 0.05% per Strength (talents add); each at most **30%**. A parry staggers the attacker
@@ -1539,8 +1539,8 @@ rhythmic and intentional", and "hacking through wolves and bears just feels odd"
 - **Out in the zones** beasts, elementals, plants and dragons stand **alone** (`lives`), and so do the heavies; folk stand in **twos** (`ARPG.out`), and the little
   and the many (kobolds, murlocs, gnolls, goblins, imps, ghouls, bandits...) in **threes** (`ARPG.crowd`), each a little frailer (×0.85 and ×0.7).
 - **In dungeons and raids** (`ARPG.pack`) 3 to a pack, 4 from level 20, the heavies two; each has a share of that health, less the harder the dungeon (`TOUGH.deep`:
-  45% at first, 12% in Northrend's), a boss's escort and helpers less still (`TOUGH.aid`). A pack bigger than three hits softer each (`ARPG.ease`).
-- **Bosses:** a zone's as they were. A dungeon's or raid's has half its old health, a quarter in the later raids (`TOUGH.boss`), so with fewer moves a minute he lasts as long.
+  40% at first, 10% in Northrend's), a boss's escort and helpers less still (`TOUGH.aid`). A pack bigger than three hits softer each (`ARPG.ease`).
+- **Bosses:** a zone's as they were. A dungeon's or raid's has under half its old health, a fifth in the later raids (`TOUGH.boss`), so with fewer moves a minute he lasts as long.
 - **A kill is worth more**, there being fewer: XP (`ARPG.kill`), copper, junk, 8% of your health back (3% before), a health globe three times in ten, and three times the chance of a companion or rare mount.
 - **The first quest** (`OPENING`): a new character's first quests are all to slay or loot mobs that fight, in WoW's own starting zones (Elwynn Forest, Dun Morogh, Teldrassil,
   Tirisfal, Durotar, Mulgore: `ZONE_LEVEL` 1). Landing for the first finds its nearest camp an easy one: half its health, hitting for about a third (3 at most), each sure to have the
@@ -3507,7 +3507,7 @@ pulling too many mobs, or clear them out as they go"; until then a bar filled by
   - once you've been running for 1.2 s, whatever's after you runs **8/7 as fast as you** (WoW's 8 yards a second to your 7), strikes as it runs with 2.4 m more reach, and its shots lead you. Your auto attack doesn't hit what's behind you as you run.
   - you can't parry or block a blow from behind as you run (anywhere, not only in a dungeon), and it may **daze** you: half speed for 4 s. The chance is 20% from one of your level, 4% more for each level above you and less for each below, 40% at most; none before level 6, growing to the full by level 30 (about 7% at 10). A blow your shield soaks up whole never dazes.
   - past 12 on you at once, one more strikes at a time for every 3 and one more casts for every 4.
-  Standing and fighting, nothing of this changes. Bots that ran past everything to the boss fell 1 to 12 times where the same places cleared cost none or one, and were seldom quicker (`RUN=1` in `scripts/playtest/rift.ts`).
+  Standing and fighting, nothing of this changes. Bots that ran past everything to the boss fell 1 to 9 times (most dungeons cleared cost none), and seldom saved much time (`RUN=1` in `scripts/playtest/rift.ts`).
 - **A raid's bosses** wait in their rooms and can be left be (Steve, 2026-12-24: "Sub bosses should be optional"), each with 0.45× a guardian's health and blows and each leaving an epic of no set, as good as a piece of the set before (Steve, 2026-12-24: no token, "or it'd be too quickly and easy to farm the full set. However they should drop a non set epic"). Its last boss is its guardian (0.75× a dungeon's strength for his kind, being made harder).
 - **The boss** (`docs/guardians.md`) stands with his escort in his own room, where WoW has him (`bossRoom` in `packs.ts`), and waits there for you. He's down, and it's over: a blue portal opens for home. What's still on the ground comes home with you, as far as your bag has room.
 - **Loot** (Steve, 2026-12-24: "Dungeons 1-59, final boss drops an epic. Sub bosses drop a rare. Dungeons 60+, final boss drops a token and set piece, sub bosses drop a non set epic"), every time. The last boss of a place with a set leaves a piece of it, a token **and** a non-set piece (Steve, 22:12: "bosses should drop a set piece and a non set piece. So it could be a set helmet and a non piece sword"). Tier 0's places, below 60, go by the second rule too ("Basically anything with a set piece should drop from the final boss. Other bosses a standalone" epic). Where there's no set, any boss leaves a rare, or an epic 20% of the time (Steve, later that day: "Dungeons with no set: have bosses drop a rare with a chance of an epic"). Only raids have other bosses so far. The mobs' own drops are 15% likelier to be blue, and carry 15% more coin, a step (6% past 10).
