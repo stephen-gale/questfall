@@ -124,7 +124,7 @@ export function newPlayer(at: Vec): Player {
 }
 
 /** A new run: the character (its level, talents and gear from `build`) at the start of a zone laid out from
- *  `worldSeed` (the game starts you in your town, `zoneSeed(townSeed, 'town')`), every camp asleep. The town's seed is
+ *  `worldSeed` (a new character's race's starting zone, with `build.lands`; else your town, `zoneSeed(townSeed, 'town')`), every camp asleep. The town's seed is
  *  that seed's own part. */
 export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { level: 1, xp: 0 }): State {
   const cls = build.cls ?? build.kit?.cls ?? 'knight';
@@ -144,6 +144,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   if (build.intro && level === 1 && !build.xp && !knowsPath(s, s.questZone)) intro(s);
   if (s.bounty) { s.givers = []; tidyBounties(s); }
   if (build.risen) wake(s);
+  else if (build.lands) travel(s, hereKind(s), []);
   return s;
 }
 

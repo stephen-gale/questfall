@@ -18,3 +18,33 @@ Bodies `scripts/blender/race.py` (`draenei`, `bloodelf`; `highelf` is the blood 
 **Classes** as The Burning Crusade's: draenei Warrior, Paladin, Hunter, Priest, Shaman, Mage; blood elves Paladin, Hunter, Rogue, Priest, Mage,
 Warlock. Draenei are of the Alliance; blood elves are of the Horde, and start in Orgrimmar.
 **Heights:** draenei 2.25 m (women 2.1 to 2.15), blood elves 1.98 m (women 1.85 to 1.9), beside a human's 1.9.
+
+# Men and women of every race and class
+
+Built 2026-12-26 (Steve: "Create male and female of each class and race combo"). WoW's own pictures of both sexes of nine races were looked at, large (Warcraft Wiki's
+960 by 600 models); the Human's are only small portraits there, so `Human_Female`, Whitemane, a Stormwind Guard and Mograine stood in. The pictures: `Draenei_female`, `Draenei_female_hair`, `Human_Female`, `Lady_Katrana_Prestor`, `Marshal_McBride`, `Model_updates_-_blood_elf_female`, `Model_updates_-_blood_elf_female_1`, `Model_updates_-_blood_elf_male`, `Model_updates_-_blood_elf_male_1`, `Model_updates_-_draenei_female`, `Model_updates_-_draenei_female_1`, `Model_updates_-_draenei_male`, `Model_updates_-_draenei_male_1`, `Model_updates_-_dwarf_female_1`, `Model_updates_-_dwarf_male_1`, `Model_updates_-_gnome_female_1`, `Model_updates_-_gnome_male_1`, `Model_updates_-_night_elf_female`, `Model_updates_-_night_elf_female_1`, `Model_updates_-_night_elf_male_1`, `Model_updates_-_orc_female_1`, `Model_updates_-_orc_male_1`, `Model_updates_-_tauren_female`, `Model_updates_-_tauren_female_1`, `Model_updates_-_tauren_male_1`, `Model_updates_-_troll_female_1`, `Model_updates_-_troll_male_1`, `Model_updates_-_undead_female_1`, `Model_updates_-_undead_male_1`, `Night_Elf_Female`, `Sally_Whitemane`, `Scarlet_Commander_Mograine`, `Stormwind_City_Guard`, `Stormwind_Guard`, `Ui-charactercreate-races_bloodelf-male`, `Ui-charactercreate-races_draenei-female`, `Ui-charactercreate-races_dwarf-female`, `Ui-charactercreate-races_dwarf-male`, `Ui-charactercreate-races_gnome-female`, `Ui-charactercreate-races_gnome-male`, `Ui-charactercreate-races_human-female`, `Ui-charactercreate-races_human-male`, `Ui-charactercreate-races_nightelf-female`, `Ui-charactercreate-races_nightelf-male`, `Ui-charactercreate-races_tauren-female`, `Ui-charactercreate-races_tauren-male`, `Ui-charactercreate-races_troll-male`, `Ui-charactercreate-races_undead-female`, `Ui-charactercreate-races_undead-male`, `Whitemane`.
+
+| Class's figure | As KayKit made it | The other, on the same body |
+|---|---|---|
+| Warrior, Paladin, Death Knight (`knight`) | man | `knight[_race]_f` |
+| Hunter, Rogue, Druid (`rogue`) | woman | `rogue[_race]_m` |
+| Mage, Priest, Warlock, Shaman (`mage`) | woman | `mage[_race]_m`; `mage_f`, `mage_nightelf_f` and `mage_deathless_f` are its women in long hair |
+
+- The other sex keeps the body its class's armour is cut for, so every set fits it with no files of its own. Its head, hair, beard, tusks, horns and tail are its own (`take_head`,
+  `wear_head` in `scripts/blender/race.py`, by the names `Knight_F`, `Rogue_M`, `Mage_M`, `Mage_F`); its build is drawn on as it loads (`heroOf`, `BULK` in `src/ui/physique.ts`).
+- A man's hair on the Rogue's or Mage's body is laid flatter, to lie under the hoods and hats cut round theirs.
+- Who's drawn with what: `figureFor` (`src/ui/models.ts`). A character with no `sex` kept (made before the choice) is as their class's figure was.
+- Looked at against WoW's: all sixty, bare; and in armour, every tier of six classes on some races and the shared sets of the knight's, rogue's and mage's.
+
+| Race | What tells them apart | Ours |
+|---|---|---|
+| Human | Short hair and a heavy jaw; long hair, slighter | Matches |
+| Dwarf | A great beard; braids and no beard | Matches |
+| Night Elf | Broad, long brows; slim, long hair | Matches; the men have no beard |
+| Undead | Both gaunt; long hair on the women | Matches, kept gentle (Steve 2026-12-15) |
+| Orc | Massive arms, stooped, great tusks; upright, a ponytail, small tusks | Matches |
+| Troll | Long tusks and nose; short ones | Matches |
+| Gnome | Moustache; bunched hair | Matches |
+| Tauren | Vast shoulders, long horns; slighter, short horns, a braided mane | Matches |
+| Draenei | Crest and jaw feelers; horns, long hair | Matches |
+| Blood Elf | Broad; slim, hair before the shoulders | Build matches; both wear the race's long hair, where most of WoW's men tie theirs back |

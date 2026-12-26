@@ -5,8 +5,8 @@ const now = (n: Partial<Now>): Now => ({ town: false, ghost: false, stick: true,
 const moved = new Set<HintId>(['move']);
 
 describe('new players\' hints', () => {
-  it('leads a new character from the city to handing in, and to their trainer', () => {
-    expect(hintDue(now({ town: true }), moved)).toBe('fly');
+  it('leads a new character from the board to handing in, to their trainer in the city, and out again', () => {
+    expect(hintDue(now({ offers: true }), moved)).toBe('board'); expect(hintDue(now({ town: true }), new Set<HintId>([...moved, 'board', 'handIn', 'home', 'train']))).toBe('fly');
     const landed = new Set<HintId>([...moved, 'fly']);
     expect(hintDue(now({ offers: true }), landed)).toBe('board');
     expect(hintDue(now({ arrow: true }), landed)).toBe('arrow');

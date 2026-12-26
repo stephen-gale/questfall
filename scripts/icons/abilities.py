@@ -272,7 +272,7 @@ def counterspell():
 
 @icon
 def cheapshot():
-    p = Pic('#c89030', '#2c1806', seed=49, glow=(-.3, .3)); p.add(rays('#ffe090', (-.3, .3), 13, k=1.0)); p.lay(solid(fist(stuff('#5a3a2a', .35, 14), LEATHER, stuff('#c8a050', .9, 20, 'metal')), '#ffd080', zoom=.74, at=(.16, -.16), spin=30, tilt=(-14, -26)), halo='#ffb040', halok=.5)
+    p = Pic('#c89030', '#2c1806', seed=49, glow=(-.3, .3)); p.add(rays('#ffe090', (-.3, .3), 13, k=1.0)); p.lay(solid(fist(SKIN, stuff('#8a1c1c', .4, 14), glove=stuff('#5c3820', .5, 16)), '#ffd080', zoom=.86, at=(.12, -.1), spin=26, tilt=(-10, -20)), halo='#ffb040', halok=.5)
     for x, y, r in ((-.62, .42, .32), (-.2, .74, .26), (-.8, -.02, .2), (.28, .8, .18)): p.add(star('#ffec90', (x, y), r, 1.2))
     return p
 
