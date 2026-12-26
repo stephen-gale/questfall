@@ -1,6 +1,6 @@
 // docs/mechanics.md must keep up with the game: every talent and enemy listed, with the real numbers.
 import { describe, expect, it } from 'vitest';
-import { CLASS_TALENTS, TREE_NAMES, XP } from './talents';
+import { CLASS_TALENTS, XP } from './talents';
 import { CLASSES, CLASS_NAMES, BRACKETS, CLOTH_BRACKETS, MAIL_BRACKETS, MAGE_SUFFIXES, STAT_NAMES, SUFFIXES } from './loot';
 import { ABILITIES, DEFENCE, WEAPON_TYPES } from './tuning';
 import { ENEMIES, ENEMY_NAMES, type EnemyType } from './tuning';
@@ -15,7 +15,7 @@ describe('docs/mechanics.md', () => {
     for (const c of CLASSES) {
       const from = guide.indexOf(`### The ${CLASS_NAMES[c]}'s talents`), rows = guide.slice(from, guide.indexOf('\n#', from + 4));
       expect(from, c).toBeGreaterThan(0);
-      for (const t of CLASS_TALENTS[c]) expect(rows, `${c}: ${t.name}`).toContain(`| ${t.name} | ${TREE_NAMES[c][t.tree]} | ${t.tier + 1} | ${t.text(1)} | ${t.max} |`);
+      for (const t of CLASS_TALENTS[c]) expect(rows, `${c}: ${t.name}`).toContain(`| ${t.name} | ${t.tier + 1} | ${t.text(1)} | ${t.max} |`);
     }
   });
 

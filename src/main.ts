@@ -10,7 +10,7 @@ import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
-import { MAX_LEVEL, TALENT_LEVEL, abilityFigure, withRank, rankGain, con, type Con, type QuestDef, CLASS_TALENTS, TREE_NAMES, allFx, canLearn, defence, mods, pointsAt, spent, spentIn, mainTree, talentLock, tierOpen, xpToNext } from './engine/talents';
+import { MAX_LEVEL, TALENT_LEVEL, abilityFigure, withRank, rankGain, con, type Con, type QuestDef, CLASS_TALENTS, allFx, canLearn, defence, mods, pointsAt, spent, talentLock, tierOpen, xpToNext } from './engine/talents';
 import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
@@ -1945,7 +1945,7 @@ async function start() {
 
   // Talents: a point a level from TALENT_LEVEL, spent in any of the class's three trees, a tab each. Tap a talent to see it, then Learn.
   const TREE = CLASS_TALENTS[CLS]; // (this character's)
-  let treeOn: number | null = null, picked: string | null = null;
+  let picked: string | null = null;
   /** Talents are learnt (and reset) in the city, at the barracks (the Knight) or the archery range (the Archer): they take
    *  effect straight away. Nowhere else shows them. */
   let inRun = false;
@@ -1961,19 +1961,17 @@ async function start() {
     inRun = from !== 'home';
     const spend = from === 'trainer';
     statsBtn.classList.add('hidden');
-    const t = profile.talents, free = pointsAt(profile.level) - spent(t), on = treeOn ??= mainTree(t, CLS) ?? 0, mine = TREE.filter(x => x.tree === on);
-    const d = mine.find(x => x.id === picked) ?? mine[0], r = t[d.id] ?? 0, lock = talentLock(t, d.id, CLS), can = spend && canLearn(t, profile.level, d.id, CLS);
+    const t = profile.talents, free = pointsAt(profile.level) - spent(t);
+    const d = TREE.find(x => x.id === picked) ?? TREE[0], r = t[d.id] ?? 0, lock = talentLock(t, d.id, CLS), can = spend && canLearn(t, profile.level, d.id, CLS);
     picked = d.id;
     show(`<button id="talclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Talents</h1>
       <small class="hint">${profile.level < TALENT_LEVEL ? `First point at level ${TALENT_LEVEL}` : `${free} point${free === 1 ? '' : 's'} to spend${spend || !free ? '' : ` at the ${hall(profile.cls).name} in your city`}`}</small>
-      <div class="tabs treetabs">${TREE_NAMES[CLS].map((n, k) => `<button class="${k === on ? 'on' : 'alt'}" data-tree="${k}">${n}<small>${spentIn(t, k, CLS)}</small></button>`).join('')}</div>
-      <div class="tree" style="background-image: linear-gradient(#0b0a0c99, #0b0a0cbb), url(${asset(`vistas/${TREE_BACK[CLS][on]}.webp`)})">${[...new Set(mine.map(x => x.tier))].map(tier => `<div class="tier${tierOpen(t, on, tier, CLS) ? '' : ' locked'}">${mine.filter(x => x.tier === tier).map(x => {
+      <div class="tree" style="background-image: linear-gradient(#0b0a0c99, #0b0a0cbb), url(${asset(`vistas/${TREE_BACK[CLS]}.webp`)})">${[...new Set(TREE.map(x => x.tier))].map(tier => `<div class="tier${tierOpen(t, tier, CLS) ? '' : ' locked'}">${TREE.filter(x => x.tier === tier).map(x => {
         const n = t[x.id] ?? 0;
-        return `<button class="tal${n ? ' has' : ''}${n === x.max ? ' max' : ''}${x === d ? ' sel' : ''}${spend && canLearn(t, profile.level, x.id, CLS) ? ' can' : ''}" data-tal="${x.id}" aria-label="${x.name}">${talentIcon(CLS, x.id, 42)}<i>${n}/${x.max}</i></button>`;
+        return `<button class="tal${n ? ' has' : ''}${n === x.max ? ' max' : ''}${x === d ? ' sel' : ''}${spend && canLearn(t, profile.level, x.id, CLS) ? ' can' : ''}" data-tal="${x.id}" aria-label="${x.name}">${talentIcon(CLS, x.id, 48)}<i>${n}/${x.max}</i></button>`;
       }).join('')}</div>`).join('')}</div>
       <div class="talinfo${refresh ? ' swap' : ''}"><div><b>${d.name}</b><span>${d.text(Math.max(1, r))}</span>${r && r < d.max ? `<small>Next rank: ${d.text(r + 1)}</small>` : lock ? `<small class="lock">${lock}</small>` : ''}</div>${spend ? `<button id="learn" ${can ? '' : 'disabled'}>Learn</button>` : ''}</div>
       ${spend ? `<div class="row"><button id="reset" class="alt half" ${spent(t) ? '' : 'disabled'}>Reset</button><button id="back" class="half">Back</button></div>` : '<button id="back">Back</button>'}`, true, refresh);
-    overlay.querySelectorAll<HTMLElement>('[data-tree]').forEach(b => b.addEventListener('click', () => { treeOn = Number(b.dataset.tree); picked = null; talentScreen(from, true); }));
     overlay.querySelectorAll<HTMLElement>('[data-tal]').forEach(b => b.addEventListener('click', () => { picked = b.dataset.tal!; talentScreen(from, true); }));
     $('learn')?.addEventListener('click', () => {
       if (!canLearn(profile.talents, profile.level, d.id, CLS)) return;
