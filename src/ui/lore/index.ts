@@ -15,7 +15,7 @@ import { PLACE_LORE } from './places';
 export const PEOPLE: Record<string, string> = {
   kingsreach: 'Stormwind', ironforge: 'Ironforge', lordaeran: 'Lordaeron', dalaraan: 'Dalaran', gilneas: 'Gilneas', thedarkportal: 'the Dark Portal', blackrockmountain: 'Blackrock Mountain', strat: 'Stratholme',
   ulduarr: 'Ulduar', auchindounn: 'Auchindoun', draenorr: 'Draenor',
-  redmasks: 'Defias', ebonpact: 'Shadow Council', deathless: 'Forsaken', oxkin: 'Tauren', draenai: 'draenai',
+  redmasks: 'Defias', ebonpact: 'Shadow Council', deathless: 'Forsaken', oxkin: 'Tauren', draenai: 'Draenei',
   arthus: 'Arthas', uthar: 'Uther', medivhe: 'Medivh', guldann: 'Gul\'dan', nerzhull: 'Ner\'zhul', illidann: 'Illidan', kaelthos: 'Kael\'thas', thrall: 'Thrall', grom: 'Grom Hellscream', akama: 'Akama', sylvannas: 'Sylvanas', anveena: 'Anveena',
   sargaras: 'Sargeras', deathwyng: 'Deathwing', yseras: 'Ysera', malygos: 'Malygos', galakrond: 'Galakrond', grakkaron: 'Grakkarond', madrigosa: 'Madrigosa', cenarios: 'Cenarius', azhara: 'Queen Azshara',
   archimonde: 'Archimonde', kiljaeden: 'Kil\'jaeden', ragnarros: 'Ragnaros', hakkarr: 'Hakkar', gruull: 'Gruul', maulgarr: 'Maulgar', kargath: 'Kargath', blackhande: 'Blackhand', razorgorr: 'Razorgore', arugal: 'Arugal', vancleeve: 'VanCleef',

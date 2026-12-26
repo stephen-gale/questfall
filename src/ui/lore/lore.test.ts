@@ -6,6 +6,19 @@ import { ZONES } from '../../engine/world';
 import { REGIONS } from '../achievements';
 import { bossesIn, bossLore, fillNames, loreOpen, placeLore } from './index';
 
+import { MOUNTS, type MountDef } from '../../engine/mounts';
+import { RISEN_STORY, STORY } from '../../engine/story';
+import { QUESTS } from '../../engine/talents';
+
+/** Races and classes, but for "undead" and "hunter", which are ordinary words too. */
+const NOUNS = /(?<![{\w])(warriors?|mages?|rogues?|priest(ess)?(es|s)?|paladins?|warlocks?|druids?|shamans?|[Dd]eath knights?|[Dd]emon hunters?|humans?|dwarf|dwarves|el(f|ves)|elven|orcs?|orcish|trolls?|gnomes?|tauren|draenei|draenai|forsaken|deathless)\b/;
+describe('names of races and classes', () => {
+  it('have capitals wherever they are read (Steve 2026-12-26)', () => {
+    const said = [...ZONES.map(placeLore), ...GUARDIAN_IDS.map(bossLore), ...Object.values({ ...STORY, ...RISEN_STORY }).flat(), ...QUESTS.flatMap(q => [q.name, q.item, q.items]), ...Object.values(MOUNTS as Record<string, MountDef>).map(m => m.from?.who ?? '')];
+    expect(said.filter(t => typeof t === 'string' && NOUNS.test(t))).toEqual([]);
+  });
+});
+
 describe('the Lore Library', () => {
   it('fills in every name', () => {
     for (const text of [...ZONES.map(placeLore), ...GUARDIAN_IDS.map(bossLore)]) expect(text).not.toMatch(/[{}]|\b[Tt]he [Tt]he\b|undefined/);

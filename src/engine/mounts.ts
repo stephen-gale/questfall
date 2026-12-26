@@ -43,13 +43,13 @@ export const MOUNTS = {
   bluetank: F('tank', 'Blue Qiraji Battle Tank', true, 'silithids', SILITHIDS, { zones: ['silithus'] }), redtank: F('tank', 'Red Qiraji Battle Tank', true, 'silithids', SILITHIDS, { zones: ['silithus'] }),
   yellowtank: F('tank', 'Yellow Qiraji Battle Tank', true, 'silithids', SILITHIDS, { zones: ['silithus'] }), greentank: F('tank', 'Green Qiraji Battle Tank', true, 'silithids', SILITHIDS, { zones: ['silithus'] }),
   blacktank: F('tank', 'Black Qiraji Battle Tank', true, 'silithids', SILITHIDS, { zones: ['silithus'] }),
-  warsteed: F('horse', 'Black War Steed', true, 'Scarlet Crusade Crusaders', ['crusader']), warram: F('ram', 'Black War Ram', true, 'dwarves', DWARVES), wartiger: F('sabre', 'Black War Tiger', true, 'night elves', ['nightelf', 'nightelfdruid']),
-  battlestrider: F('strider', 'Black Battlestrider', true, 'leper gnomes', ['gnome', 'sparkwright', 'radguard']),
-  warwolf: F('wolf', 'Black War Wolf', true, 'orcs', ORCS), warraptor: F('raptor', 'Black War Raptor', true, 'trolls', ['troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'sandtroll', 'sandtrollhexer', 'icetroll', 'icetrollhexer']),
-  warkodo: F('kodo', 'Black War Kodo', true, 'tauren', ['tauren', 'taurencaster']), redwarhorse: F('bones', 'Red Skeletal Warhorse', true, 'the Forsaken', ['gravewarden', 'plaguebrewer', 'deathstalker']),
-  stormpike: F('ram', 'Stormpike Battle Charger', true, 'dwarves', DWARVES, { zones: ['dunmorogh'] }), frostwolf: F('wolf', 'Frostwolf Howler', true, 'orcs', ORCS, { zones: ['grizzly', 'wintergrasp'] }),
+  warsteed: F('horse', 'Black War Steed', true, 'Scarlet Crusade Crusaders', ['crusader']), warram: F('ram', 'Black War Ram', true, 'Dwarves', DWARVES), wartiger: F('sabre', 'Black War Tiger', true, 'Night Elves', ['nightelf', 'nightelfdruid']),
+  battlestrider: F('strider', 'Black Battlestrider', true, 'Leper Gnomes', ['gnome', 'sparkwright', 'radguard']),
+  warwolf: F('wolf', 'Black War Wolf', true, 'Orcs', ORCS), warraptor: F('raptor', 'Black War Raptor', true, 'Trolls', ['troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'sandtroll', 'sandtrollhexer', 'icetroll', 'icetrollhexer']),
+  warkodo: F('kodo', 'Black War Kodo', true, 'Tauren', ['tauren', 'taurencaster']), redwarhorse: F('bones', 'Red Skeletal Warhorse', true, 'the Forsaken', ['gravewarden', 'plaguebrewer', 'deathstalker']),
+  stormpike: F('ram', 'Stormpike Battle Charger', true, 'Dwarves', DWARVES, { zones: ['dunmorogh'] }), frostwolf: F('wolf', 'Frostwolf Howler', true, 'Orcs', ORCS, { zones: ['grizzly', 'wintergrasp'] }),
   warhorse: F('charger', 'Warhorse', false, 'Scarlet Crusade Crusaders', ['crusader']), charger: F('charger', 'Charger', true, 'Scarlet Crusade Inquisitors', ['inquisitor']),
-  felsteed: F('fel', 'Felsteed', false, 'Shadow Council warlocks', ['pactwarlock', 'pactenforcer']), dreadsteed: F('fel', 'Dreadsteed', true, 'dreadlords and felguards', ['dreadlord', 'felguard']),
+  felsteed: F('fel', 'Felsteed', false, 'Shadow Council Warlocks', ['pactwarlock', 'pactenforcer']), dreadsteed: F('fel', 'Dreadsteed', true, 'dreadlords and felguards', ['dreadlord', 'felguard']),
 } satisfies Record<string, MountDef>;
 export type MountId = keyof typeof MOUNTS;
 export const MOUNT_IDS = Object.keys(MOUNTS) as MountId[];

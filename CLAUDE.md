@@ -163,4 +163,5 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
 - What's saved where (browser keys, the world in progress, the GitHub `saves` branch): `docs/saving.md`. Bump `RUN_VERSION`
   in `src/ui/runSave.ts` when the engine's `State` changes shape.
 - Tooltips and all UI text: never say what's obvious or implied (Steve 2026-12-18: it "looks clearly AI generated"). A new rank's row says "+11 damage", not "+11 damage over Rank 2"; no labels restating what the layout already shows.
+- Races and classes are written with capitals wherever they're read, in the middle of a sentence too (Steve 2026-12-26: "Title case as they are nouns"): Night Elves, a Human Warlock (`lore.test.ts`).
 - Uses UK English.
