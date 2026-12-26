@@ -208,3 +208,21 @@ def also(*fs): return lambda p: [x for f in fs for x in f(p)]
 def moved(f, at=(0, 0, 0), k=1.0, **r):
     """A subject set elsewhere: turned (x, y, z in degrees), `k` times the size."""
     return lambda p: [(d * k, m) for d, m in f(rot(p - V(*at), **r) / k)]
+
+
+# The Hearthstone's whorl, on its face: (x, y, half its width) from the tail, round and into the middle.
+WHORL = [(-.62, -.2, .015), (-.3, -.36, .07), (.08, -.36, .115), (.4, -.16, .14), (.46, .16, .135), (.24, .38, .115), (-.08, .37, .095), (-.27, .17, .08), (-.2, -.04, .066), (.02, -.08, .045), (.14, .06, .012)]
+def hearthstone(m=stuff('#dcd4c6', .22, 12, 'stone', dark='#45434c', edge=1.0, amount=.8), glow=stuff('#1e90e8', 1.1, 26, 'ice', glow=.5, dark='#0a4a98', amount=1.5)):
+    """A thick river stone, worn round, a blue whorl let into its face."""
+    c = curve(WHORL, 44)
+    def parts(p):
+        x, y, z = p.T; r = np.sqrt((x / .98) ** 2 + (y / .72) ** 2); e = (r - 1) * .72 + (fbm(x * 1.7 + 3, y * 1.7 + z, 4, 3) - .5) * .1
+        w = np.stack([e + .2, np.abs(z + .02) - .27 + .2 + .05 * r * r], -1); d = length(np.maximum(w, 0)) + np.minimum(w.max(-1), 0) - .2
+        d = d + (fbm(x * 3.2, y * 3.2 + z * 4, 9, 3) - .5) * .05 * smooth(.75, 1.0, r)  # (chipped round its edge, its face worn smooth)
+        g = np.full(len(p), 9., np.float32)
+        for a, b in zip(c, c[1:]):
+            t = np.clip(((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2), 0, 1)
+            g = np.minimum(g, np.hypot(x - a[0] - t * (b[0] - a[0]), y - a[1] - t * (b[1] - a[1])) - a[2] - t * (b[2] - a[2]))
+        inlay = np.maximum(np.maximum(g, d + .035 - .5 * np.clip(-g, 0, .12)), -z) * .8  # (domed, sunk a little below the stone)
+        return [(cut(d, np.maximum(np.maximum(g - .022, -z), -d - .09), .015) * .8, m), (inlay, glow)]
+    return parts
