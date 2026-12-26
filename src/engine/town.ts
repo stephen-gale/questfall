@@ -676,7 +676,7 @@ function boardSpot(c: Vec, pieces: Piece[], streets: [Vec, Vec][], lanes: [Vec, 
       const p = { x, z }, d = off(p, c) + off(p, land) * 0.4 + (z > c.z ? 0.6 : 0), read = { x, z: z + BOARD.front };
       if (d >= score || off(p, land) < WAYS.land + 1.1 || segDist(p, land, c) < BOARD.r + 1 || streets.some(([s, e]) => segDist(p, s, e) < BOARD.r + 1.2) || lanes.some(([s, e]) => segDist(p, s, e) < BOARD.r + lane)) continue;
       if (stood.some(q => off(q, p) < q.r + BOARD.r + BOARD.wall || segDist(q, p, read) < q.r + 0.6 || (q.r > 1.2 && q.z > z && q.z - q.r - z < BOARD.over && Math.abs(q.x - x) < q.r + 0.8))) continue;
-      if (Math.abs(x - at.x) < BOARD.wing && z > at.z - 5 && z < at.z + 2) continue;
+      if (Math.abs(x - at.x) < BOARD.wing && z > at.z - 5.2 && z < at.z + 2.1) continue;
       if (walls.some(q => off(q, p) < q.r + BOARD.clear) || lanes.some(([q]) => off(q, p) < BOARD.door || (Math.abs(q.x - x) < BOARD.r + 1.1 && z > q.z && z - q.z < BOARD.porch))) continue;
       best = p; score = d;
     }
