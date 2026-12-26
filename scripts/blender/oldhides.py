@@ -6,8 +6,10 @@
 #   earthcaller     Razormane Geomancer: violet-grey, a black robe worked in gold, a smouldering stone
 #   ogre            Dustbelcher / Boulderfist Brute: tall, a great belly, one horn, banded bracers and loincloth, painted arms
 #   ogremage        Boulderfist Magus: two heads, the same folk
-#   rareogre        Foulbelly: a warlord, domed plates chained over breast and belly, fur at wrist and knee, a horned helm, an axe
-#   rareogrelord    Kovork, Omgorn: a lord, a breastplate and one great spiked shoulder (both only a rare's)
+#   rareogre        Foulbelly: a warlord, ringed steel plates chained over breast and belly, gilt points to his shoulders, a helm
+#                   with three thin horns, dark breeches and boots, fur at elbow, wrist and knee, a cleaver toothed behind
+#   rareogrelord    Kovork, Omgorn: a lord, a fitted breastplate, one great swept shoulder rimmed in bone, bone-bound bracers,
+#                   loincloth and greaves, bare feet, a hammer (both only a rare's; again 2026-12-26 beside large pictures)
 #   moonkin         Moonkin: a dark mantle hung with charms, long-feathered arms, a white belly, antlers. Coat: owlbeast
 #   moonkincaster   Moonkin Oracle: teal and blue, green charms, a light in each hand
 #   murloc          Murloc Forager: green, red hands, feet and spines, down on its knuckles, a spear
@@ -115,9 +117,10 @@ def quilboar_(name, caster, boss=None, coat=None):      # boss: what's built in 
     sk_ = ((52, 42, 66), (120, 104, 136), (182, 164, 190)) if caster else ((54, 52, 58), (112, 108, 112), (168, 162, 160)); mark = (232, 180, 60) if caster else (92, 128, 190)
     def paint(b):
         s0 = muscle(b, m, C3(b, sk_, 3.5), rgb(*sk_[0]), 0.5); s0 = mix(s0, rgb(*sk_[2]) * b.occ, ss(0.28, 0.12, b.ax) * ss(0.2, 0.6, b.front) * (b.z < CH.z) * 0.55); st = ss(0.012, 0.004, np.abs(((b.ax * 9) % 1 - 0.5) * 0.11)) * ss(HP.z + 0.13, HP.z + 0.18, b.z) * ss(SP.z + 0.24, SP.z + 0.16, b.z) * (b.front > 0.2) * (b.ax < 0.3); u = bh('upperarm.l'); an = np.arctan2(b.z - u.z, b.y - u.y); sh_ = ss(0.62, 0.72, 0.5 + 0.5 * np.sin(an * 5 + b.ax * 24)) * ss(u.x - 0.05, u.x, b.ax) * ss(u.x + 0.34, u.x + 0.28, b.ax) * (b.up > -0.2); body = mix(s0, rgb(*mark) * b.occ, np.clip(st + sh_, 0, 1) * 0.8)
-        body = np.where(b.z < HP.z + 0.08, C3(b, ((22, 14, 16), (58, 44, 44), (110, 90, 84))), body); body = mix(body, rgb(*sk_[0]) * b.occ, ss(bh('hand.l').x - 0.1, bh('hand.l').x + 0.1, b.ax) * 0.5); HC = m.HC; hd = facepaint(b, m, mix(s0, rgb(*sk_[2]) * b.occ, ss(HC.y - 0.1 * k, HC.y - 0.2 * k, b.y) * 0.5), rgb(*sk_[0]) * 0.7, rgb(*sk_[0])); wr = 0.5 + 0.5 * np.sin((b.z - b.y * 0.6) * 90); hd = mix(hd, rgb(*sk_[0]), wr * ss(HC.y - 0.1 * k, HC.y - 0.15 * k, b.y) * 0.3); hd = mix(hd, rgb(*sk_[0]) * 0.5, np.exp(-(((b.ax - 0.062 * k) / 0.045) ** 2 + ((b.z - HC.z - 0.036 * k) / 0.034) ** 2)) * (b.front > 0) * 0.8)
+        body = np.where(b.z < HP.z + 0.08, C3(b, ((22, 14, 16), (58, 44, 44), (110, 90, 84))), body); body = mix(body, rgb(*sk_[0]) * b.occ, ss(bh('hand.l').x - 0.1, bh('hand.l').x + 0.1, b.ax) * 0.5); HC = m.HC; hd = facepaint(b, m, mix(s0, rgb(*sk_[2]) * b.occ, ss(HC.y - 0.1 * k, HC.y - 0.2 * k, b.y) * 0.5), rgb(*sk_[0]) * 0.7, rgb(*sk_[0])); wr = 0.5 + 0.5 * np.sin((b.z - b.y * 0.6) * 90); hd = mix(hd, rgb(*sk_[0]), wr * ss(HC.y - 0.1 * k, HC.y - 0.15 * k, b.y) * 0.3); hd = mix(hd, rgb(*sk_[0]) * 0.5, np.exp(-(((b.ax - 0.062 * k) / 0.045) ** 2 + ((b.z - HC.z - 0.036 * k) / 0.034) ** 2)) * (b.front > 0) * 0.5)
         rb = C3(b, ((20, 16, 18), (54, 46, 46), (104, 92, 84)), 3.0); gd = rgb(236, 184, 66) * b.occ; a = np.arctan2(b.x, -b.y); em = ss(0.03, 0.018, np.abs(np.abs(b.z - HP.z + 0.32 - 0.13 * np.cos(a * 9)) - 0.02)) * (np.abs(a) < 0.55) * (b.z < HP.z - 0.1) * (b.z > HP.z - 0.55) + ss(0.016, 0.006, np.abs(((b.ax * 5) % 1 - 0.5) * 0.2 - 0.05 * np.sin(an * 4))) * (b.ax > 0.36) * (b.z > HP.z + 0.3); cl = mix(rb, gd, np.clip(em, 0, 1) * 0.9) if caster else C3(b, ((22, 14, 16), (58, 44, 44), (110, 90, 84)))
         return b.layer(body, ((LEGS, np.where(b.z > bt('upperleg.l').z, C3(b, ((22, 14, 16), (58, 44, 44), (110, 90, 84))), s0)), (HEAD, hd), (NOSE, C3(b, ((92, 56, 62), (156, 112, 112), (204, 164, 160)))), (FUR, mix(s0, rgb(*sk_[2]), 0.35)), (HAIR, mix(HR3(b, ((14, 14, 24), (44, 46, 66), (112, 116, 146))) if not caster else HR3(b, ((22, 10, 16), (66, 42, 54), (138, 106, 120))), rgb(8, 8, 14), ss(0.8, 1.0, b.g) * 0.5)), (CLAW, b.horn(rgb(14, 14, 24), rgb(44, 44, 62), rgb(112, 112, 136))), (TOOTH, IV(b)), (CLOTH, cl), (TEAL, mix(C3(b, ((30, 26, 22), (84, 76, 62), (146, 134, 108))), gd, ss(0.016, 0.006, np.abs(b.g - 0.7) * 0.1) * 0.8)), (CORD, C3(b, ((44, 46, 30), (104, 106, 76), (162, 160, 122)))), (LEATHER, C3(b, ((48, 34, 22), (112, 84, 56), (170, 136, 96)))), (METAL, MT(b, (94, 104, 130), (220, 228, 244))), (TRIM, MT(b, (130, 88, 20), (250, 206, 96)) if caster else MT(b, (70, 78, 100), (180, 190, 214))), (MOUTH, one_(b, 40, 14, 20)), (GLOW, mix(rgb(230, 90, 10), rgb(255, 220, 110), b.noise(9.0, 2, 3))), (EYE, one_(b, 255, 170, 60))))
+    if mail: paint = lambda b: mailed(b, m, sk, mail)
     m.paint(FORM, (lambda b: coat(b, paint(b))) if coat else paint, glow=[EYE] + ([GLOW] if caster else []), strength=0.55)
 @form
 def quilboar(): quilboar_('Quilboar', False)
@@ -139,16 +142,20 @@ def ogre_(name, sk, cloth, paint_, two, mail=None, boss=None, coat=None):
         for s in (1, -1):
             loc = K.hit(m.htree, hp(o + 0.05 * s, -3, 0.012), V((0, 1, 0)))[0]; loc and m.ball(loc + V((0, 0.004, 0)), tuple(q * k for q in (0.018, 0.01, 0.011)), EYE, 'head', rot((0, 1, 0), -0.3 * s), 1, 10, 6)
             tg(hp(o + 0.118 * s, 0.03, 0.0), (0.75 * s, 0.35, 0.5), 0.13 * k, 0.07 * k, HEAD, flat=0.4, rings=6, profile=lambda t: 0.8 + 0.6 * t - 1.3 * t ** 2.2); tg(hp(o + 0.06 * s, -0.155, -0.125), (0.12 * s, -0.25, 1), 0.1 * k, 0.034 * k, TOOTH, rings=4)
-        [tg(hp(o + 0.026 * j, -0.17, -0.12), (0, -0.2, 1), 0.04 * k, 0.026 * k, TOOTH, rings=3, sides=5) for j in (-1, 0, 1)]; tg(hp(o, -0.02, 0.165), (0, -0.12, 1), 0.17 * k, 0.05 * k, CLAW, rings=6, sides=8, profile=lambda t: 1 - 0.92 * t); ring(m.bits, hp(o, -0.02, 0.17), V((0, -0.12, 1)), 0.022 * k, 0.025 * k, 0.014 * k, HEAD, 'head', sides=11)
+        [tg(hp(o + 0.026 * j, -0.17, -0.12), (0, -0.2, 1), 0.04 * k, 0.026 * k, TOOTH, rings=3, sides=5) for j in (-1, 0, 1)]; mail == 'warlord' or tg(hp(o, -0.02, 0.165), (0, -0.12, 1), 0.17 * k, 0.05 * k, CLAW, rings=6, sides=8, profile=lambda t: 1 - 0.92 * t); mail == 'warlord' or ring(m.bits, hp(o, -0.02, 0.17), V((0, -0.12, 1)), 0.022 * k, 0.025 * k, 0.014 * k, HEAD, 'head', sides=11)
     # banded bracers from wrist to elbow, a cloth belt under the belly, a panel before and behind
     if mail: ogremail(m, mail)
-    for s, x in SIDES: m.cuff(f'lowerarm.{x}', 0.2, 0.92, 0.05, 0.05, CLOTH, th=0.035, sides=16); rings(m, f'lowerarm.{x}', (0.2, 0.92), 0.05, 0.09, 0.028, TRIM, 16); tg(bt(f'hand.{x}'), (0, 0, 1), 0.001, 0.001, CLAW, f'hand.{x}') if False else None
-    m.toeclaws(0.03, 0.05, 4, HAIR); N.girdle(m.bits, m.btree, HP.z - 0.02, 0.0, 0.13, 0.045, CLOTH, 'hips', far=1.4, n=30); [N.girdle(m.bits, m.btree, HP.z + dz, 0.01, 0.035, 0.045, TRIM, 'hips', far=1.4, n=30) for dz in (-0.04, 0.085)]
-    for sg in (1, -1):
-        f = K.hit(m.btree, V((0, -4 * sg, HP.z + 0.1)), V((0, sg, 0)))[0] or HP; N.panel(m.bits, [f + V((0, -sg * (0.07 - 0.02 * t), 0.06 - 0.78 * t)) for t in np.linspace(0, 1, 7)], 0.27, 0.025, TRIM, 'hips', taper=0.1); N.panel(m.bits, [f + V((0, -sg * (0.085 - 0.02 * t), 0.06 - 0.72 * t)) for t in np.linspace(0, 1, 7)], 0.18, 0.025, CLOTH, 'hips', taper=0.1)
+    if not mail:
+        for s, x in SIDES: m.cuff(f'lowerarm.{x}', 0.2, 0.92, 0.05, 0.05, CLOTH, th=0.035, sides=16); rings(m, f'lowerarm.{x}', (0.2, 0.92), 0.05, 0.09, 0.028, TRIM, 16); tg(bt(f'hand.{x}'), (0, 0, 1), 0.001, 0.001, CLAW, f'hand.{x}') if False else None
+        m.toeclaws(0.03, 0.05, 4, HAIR); N.girdle(m.bits, m.btree, HP.z - 0.02, 0.0, 0.13, 0.045, CLOTH, 'hips', far=1.4, n=30); [N.girdle(m.bits, m.btree, HP.z + dz, 0.01, 0.035, 0.045, TRIM, 'hips', far=1.4, n=30) for dz in (-0.04, 0.085)]
+        for sg in (1, -1):
+            f = K.hit(m.btree, V((0, -4 * sg, HP.z + 0.1)), V((0, sg, 0)))[0] or HP; N.panel(m.bits, [f + V((0, -sg * (0.07 - 0.02 * t), 0.06 - 0.78 * t)) for t in np.linspace(0, 1, 7)], 0.27, 0.025, TRIM, 'hips', taper=0.1); N.panel(m.bits, [f + V((0, -sg * (0.085 - 0.02 * t), 0.06 - 0.72 * t)) for t in np.linspace(0, 1, 7)], 0.18, 0.025, CLOTH, 'hips', taper=0.1)
     if boss: boss(m)
-    elif mail:
-        hl = m.staff(-0.3, 0.95, 0.044, CORD); m.blade(hl, [(-0.02, 0.12, 0.5), (-0.02, 0.42, 0.42), (-0.02, 0.36, 0.6), (-0.02, 0.44, 0.78), (-0.02, 0.38, 0.95), (-0.02, 0.1, 0.9)], METAL, th=0.045); tg(hl(-0.02, 0.7, 0), hl(-1, 0, 0) - hl(0, 0, 0), 0.24, 0.12, METAL, 'hand.r', rings=4)
+    elif mail == 'warlord':      # a cleaver: a broad notched blade before, long steel teeth and a gilt boss behind
+        hl = m.staff(-0.35, 0.98, 0.046, CORD); m.blade(hl, [(-0.04, 0.16, 0.42), (-0.06, 0.4, 0.36), (-0.06, 0.52, 0.5), (-0.06, 0.47, 0.66), (-0.06, 0.55, 0.82), (-0.06, 0.5, 1.0), (-0.04, 0.12, 0.96)], METAL, th=0.05); d = hl(-1, 0, 0) - hl(0, 0, 0); y = hl(0, 1, 0) - hl(0, 0, 0)
+        lathe(m, hl(0.03, 0.7, 0), d, [(0, 0.17), (0.12, 0.15), (0.2, 0.09), (0.2, 0)], TRIM, 'hand.r', 10); [tg(hl(-0.1, 0.7 + 0.14 * q, 0), d + y * 0.45 * q, 0.34 - 0.06 * abs(q), 0.075, METAL, 'hand.r', rings=4) for q in (-1.1, 0, 1.1)]
+    elif mail:                   # a hammer: a banded bone head on a wooden haft
+        hl = m.staff(-0.3, 0.72, 0.045, WOOD); d = hl(1, 0, 0) - hl(0, 0, 0); lathe(m, hl(-0.24, 0.74, 0), d, [(0, 0), (0.0, 0.12), (0.04, 0.17), (0.12, 0.17), (0.15, 0.12), (0.33, 0.12), (0.36, 0.17), (0.44, 0.17), (0.48, 0.12), (0.48, 0)], FUR, 'hand.r', 8); ring(m.bits, hl(0, 0.74, 0), d, 0.12, 0.1, 0.03, CORD, 'hand.r', sides=8)
     elif two:
         hl = m.staff(-0.75, 0.85, 0.042, CORD, wob=0.03); y = hl(0, 1, 0) - hl(0, 0, 0); m.ball(hl(0, 0.98, 0), (0.12, 0.12, 0.12), GLOW, 'hand.r', g=0.8, seg=12); [tg(hl(0, 0.78, 0), hl(0.8 * math.cos(a), 1, 0.8 * math.sin(a)) - hl(0, 0, 0), 0.36, 0.06, METAL, 'hand.r', bend=y, bendk=1.0) for a in (0, 1.57, 3.14, 4.71)]
         cord(m, [HD + V((0.3, 0.2, 0.02)), HD + V((0.36, -0.06, 0.0)), (m.front(0.22, CH.z) or CH) + V((0, -0.03, 0)), (m.front(-0.05, SP.z + 0.2) or CH) + V((0, -0.03, 0)), (m.front(-0.33, HP.z + 0.25) or SP) + V((0, -0.03, 0))], 0.05, TRIM, 'chest')
@@ -156,31 +163,86 @@ def ogre_(name, sk, cloth, paint_, two, mail=None, boss=None, coat=None):
         hl = m.staff(-0.3, 0.75, 0.046, CORD); d = hl(1, 0, 0) - hl(0, 0, 0); lathe(m, hl(-0.28, 0.76, 0), d, [(0, 0), (0.0, 0.17), (0.56, 0.17), (0.56, 0)], WOOD, 'hand.r', 12); [ring(m.bits, hl(q, 0.76, 0), d, 0.17, 0.07, 0.025, METAL, 'hand.r', sides=13) for q in (-0.2, 0.2)]
     def paint(b):
         s0 = C3(b, sk, 3.0); s0 = mix(muscle(b, m, s0, rgb(*sk[0]), 0.5), s0, ((b.ax < 0.42) & (b.z < CH.z)) * 1.0); s0 = mix(s0, rgb(*sk[2]) * b.occ, ss(0.3, 0.1, b.ax) * ss(0.1, 0.6, b.front) * 0.3); z = b.z; nv = ss(0.045, 0.02, np.hypot(b.x, z - SP.z - 0.02)) * (b.front > 0.3); cr = ss(0.03, 0.01, np.abs(z - CH.z + 0.1 - 0.5 * (b.ax - 0.16) ** 2)) * (b.ax < 0.36) * (b.front > 0.2); body = mix(s0, rgb(*sk[0]) * 0.8, np.clip(nv + cr, 0, 1) * 0.6)
-        body = np.where((z > CH.z - 0.18) & (b.ax < 0.42) & (z < HD.z - 0.02), MT(b, (30, 66, 96), (120, 172, 206)), body) if mail == 'lord' else body
-        u = bh('upperarm.l'); a = np.arctan2(z - u.z, b.y - u.y); w_ = ss(0.66, 0.74, 0.5 + 0.5 * np.sin(a * 2 + (b.ax - u.x) * 30)) * ss(u.x - 0.06, u.x, b.ax) * ss(u.x + 0.36, u.x + 0.3, b.ax) * (b.up > -0.4); body = mix(body, rgb(*paint_) * b.occ, w_ * 0.85); o = m.HC; hd = s0; fx = np.abs(b.x) if not two else np.abs(np.abs(b.x) - 0.19 * k); fz = b.z - o.z
+        u = bh('upperarm.l'); a = np.arctan2(z - u.z, b.y - u.y); w_ = ss(0.66, 0.74, 0.5 + 0.5 * np.sin(a * 2 + (b.ax - u.x) * 30)) * ss(u.x - 0.06, u.x, b.ax) * ss(u.x + 0.36, u.x + 0.3, b.ax) * (b.up > -0.4); body = mix(body, rgb(*paint_) * b.occ, w_ * 0.85 * (not mail)); o = m.HC; hd = s0; fx = np.abs(b.x) if not two else np.abs(np.abs(b.x) - 0.19 * k); fz = b.z - o.z
         hd = mix(hd, rgb(*sk[0]) * 0.6, np.exp(-(((fx - 0.05 * k) / 0.036) ** 2 + ((fz - 0.012 * k) / 0.026) ** 2)) * (b.front > 0) * 0.85); hd = mix(hd, rgb(*sk[0]) * 0.5, ss(0.03, 0.01, np.abs(fz + 0.1 * k)) * ss(0.09, 0.07, fx) * (b.front > 0.1) * 0.8); hd = mix(hd, rgb(*paint_) * b.occ, ss(0.012, 0.006, np.abs(fx - 0.05 * k - 0.1 * (0.02 - fz))) * (fz < -0.0) * (fz > -0.075 * k) * (b.front > 0) * 0.9)
         return b.layer(body, ((LEGS, mix(s0, rgb(*sk[0]) * b.occ, ss(0.35, 0.1, b.z) * 0.45)), (HEAD, hd), (CLOTH, C3(b, cloth, 3.0) if not mail else MT(b, (30, 66, 96), (120, 172, 206))), (LEATHER, C3(b, ((70, 14, 6), (150, 44, 26), (208, 100, 70)))), (FUR, HR3(b, ((96, 84, 64), (176, 160, 130), (232, 220, 194)))), (TRIM, C3(b, ((120, 104, 80), (214, 200, 170), (250, 242, 222)))), (WOOD, mix(C3(b, ((60, 34, 18), (134, 88, 52), (192, 142, 94))), rgb(50, 28, 16), ss(0.03, 0.01, np.abs(((b.y * 9 + b.z * 9) % 1) - 0.5) * 0.2) * 0.5)), (METAL, MT(b, (80, 82, 92), (204, 208, 218))), (CORD, C3(b, ((54, 34, 22), (118, 78, 50), (178, 132, 90)))), (CLAW, IV(b)), (TOOTH, IV(b)), (HAIR, C3(b, ((60, 44, 34), (126, 100, 78), (190, 164, 136)))), (GLOW, mix(rgb(250, 110, 20), rgb(255, 236, 150), b.g)), (EYE, one_(b, 255, 90, 40) if not two else one_(b, 255, 220, 110))))
+    if mail: paint = lambda b: mailed(b, m, sk, mail)
     m.paint(FORM, (lambda b: coat(b, paint(b))) if coat else paint, glow=[EYE] + ([GLOW] if two else []), strength=0.55)
-def ogremail(m, kind):      # a warlord's: domed plates chained over breasts and belly, fur at wrist and knee; a lord's: a breastplate, one great shoulder
+def pad(m, s, x, c, L, r0, flare, pid, rim, span=100, th=0.035, dip=0.0, lean=0.0):
+    """A shoulder's plate bent over the arm: from `c` (off the joint) it runs L out along it, r0 round it and widening by `flare`, its edge bound in `rim`."""
+    B = f'chest+upperarm.{x}'; u = bh(f'upperarm.{x}'); vs, fs, gs, rm = [], [], [], []; nu, nv = 6, 11
+    def at(i, j, o=0.0): t = i / (nu - 1); a = math.radians(span * (2 * j / (nv - 1) - 1)); r = r0 + flare * t ** 1.8 + o; return V((u.x + (c[0] + L * t) * s, u.y + c[1] + math.sin(a) * r * 1.05, u.z + c[2] - dip * t + lean * t + math.cos(a) * r))
+    for o in (0.0, -th):
+        for i in range(nu):
+            for j in range(nv): vs.append(at(i, j, o)); gs.append(0.35 + 0.5 * i / (nu - 1))
+    n = nu * nv
+    for i in range(nu - 1):
+        for j in range(nv - 1): q = (i * nv + j, i * nv + j + 1, (i + 1) * nv + j + 1, (i + 1) * nv + j); fs += [q, tuple(n + k for k in q[::-1])]
+    m.bits.add(vs, fs, pid, gs, B)
+    edge = [at(i, 0) for i in range(nu)] + [at(nu - 1, j) for j in range(1, nv)] + [at(i, nv - 1) for i in range(nu - 2, -1, -1)] + [at(0, j) for j in range(nv - 2, 0, -1)] + [at(0, 0)]; cord(m, edge, 0.032, rim, B)
+    return at
+def corselet(m, z0, z1, neck, out, pid, rim, n=36, rows=8):      # a breastplate and back beaten to the body, cut in a V at the neck, a ridge down the middle
+    W = []
+    for i in range(rows):
+        row = []
+        for k in range(n):
+            a = math.tau * k / n; top = z1 - neck * max(0, math.cos(a)) ** 6; z = z0 + (top - z0) * i / (rows - 1); q = V((math.sin(a), -math.cos(a), 0)); c = V((0, m.SP.lerp(m.HD, max(0, min(1, (z - m.SP.z) / (m.HD.z - m.SP.z)))).y, z)); loc = K.hit(m.btree, c + q * 0.62, -q)[0]; r_ = min((loc - c).length if loc else 0.4, 0.6)
+            row.append(c + q * (r_ + out + 0.05 * math.exp(-((abs(a if a < math.pi else a - math.tau) - 0.42) / 0.26) ** 2) * math.sin(math.pi * min(1, i / (rows - 1) * 1.15)) ** 2))
+        W.append(row)
+    vs = [p for r_ in W for p in r_]; fs = [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(rows - 1) for k in range(n)]; m.bits.add(vs, fs, pid, [0.3 + 0.5 * i / (rows - 1) for i in range(rows) for _ in range(n)], 'chest')
+    for i in (0, rows - 1): cord(m, W[i] + [W[i][0]], 0.03, rim, 'chest')
+def ogremail(m, kind):
     tg, HP, SP, CH, HD = unpack(m)
-    def disc(f, d, r): lathe(m, f - d * 0.05, d, [(0, r * 1.12), (0.07, r * 1.12), (0.08, r), (0.13, r * 0.72), (0.17, r * 0.3), (0.175, 0)], CLOTH, 'spine' if r > 0.2 else 'chest', 18); ring(m.bits, f + d * 0.0, d, r * 1.05, 0.05, 0.03, LEATHER, 'spine' if r > 0.2 else 'chest', sides=18)
+    def disc(f, d, r):       # a bowl of steel hammered in rings, a gilt rim about it
+        bone = 'spine' if r > 0.2 else 'chest'; lathe(m, f - d * 0.05, d, [(0, r * 1.02), (0.08, r), (0.12, r * 0.9), (0.118, r * 0.78), (0.15, r * 0.7), (0.148, r * 0.55), (0.18, r * 0.46), (0.176, r * 0.3), (0.2, r * 0.2), (0.205, 0)], METAL, bone, 22); ring(m.bits, f + d * 0.01, d, r * 1.0, 0.07, r * 0.16, TRIM, bone, sides=22, bulge=0.01)
     if kind == 'warlord':
-        P = [(m.front(0.21 * s, CH.z + 0.04) or CH, V((0.25 * s, -1, 0.1)).normalized()) for s in (1, -1)]; [disc(f, d, 0.14) for f, d in P]; g = m.front(0, HP.z + 0.42) or SP; disc(g, V((0, -1, 0.05)).normalized(), 0.27)
+        P = [(m.front(0.23 * s, CH.z + 0.02) or CH, V((0.3 * s, -1, 0.12)).normalized()) for s in (1, -1)]; [disc(f, d, 0.165) for f, d in P]; g = m.front(0, HP.z + 0.4) or SP; disc(g, V((0, -1, 0.05)).normalized(), 0.35)
         for s, (f, d) in zip((1, -1), P):
-            for a, b_ in ((f + V((0, -0.02, 0.15)), HD + V((0.2 * s, -0.04, 0.02))), (f + V((-0.02 * s, -0.05, -0.15)), g + V((0.12 * s, -0.03, 0.24)))): [ring(m.bits, a.lerp(b_, (i + 0.5) / 5), V((1, 0, 0)) if i % 2 else V((0, 1, 0)), 0.028, 0.02, 0.018, METAL, 'chest', sides=8) for i in range(5)]
+            for a, b_, n in ((f + d * 0.05 + V((0, 0, 0.14)), HD + V((0.24 * s, -0.12, 0.05)), 6), (f + d * 0.05 + V((-0.02 * s, 0, -0.14)), g + V((0.17 * s, -0.06, 0.27)), 4)):
+                for i in range(n): p = a.lerp(b_, (i + 0.5) / n); fr = m.front(p.x, p.z); p = V((p.x, min(p.y, fr.y - 0.03), p.z)) if fr else p; ax = V((1, 0, 0)) if i % 2 else V((0.2, 1, 0)); ring(m.bits, p, ax, 0.026, 0.024, 0.02, CORD, 'chest', sides=7)
         for s, x in SIDES:
-            m.shell(s, x, (0.05, 0, 0.05), (0.27, 0.3, 0.17), CLOTH, 0.35, 0.6); m.shell(s, x, (0.17, 0, -0.06), (0.25, 0.28, 0.13), LEATHER, 0.55, 0.5); u = bh(f'upperarm.{x}'); tg(u + V((0.24 * s, -0.05, 0.12)), (1 * s, -0.1, 0.35), 0.3, 0.12, CLAW, f'upperarm.{x}')
-            for t in (0.16, 0.92): c, d, r = m.on(f'lowerarm.{x}', t); N.tufts(m.hair, c, d, r + 0.02, 14, 0.2, 0.1, FUR, f'lowerarm.{x}', out=0.8)
-            m.cuff(f'lowerleg.{x}', 0.1, 0.95, 0.05, 0.05, LEATHER, th=0.035, sides=16); c, d, r = m.on(f'lowerleg.{x}', 0.12); N.tufts(m.hair, c, d, r + 0.03, 14, 0.22, 0.12, FUR, f'lowerleg.{x}', out=0.6); f = bh(f'foot.{x}'); m.ball((f.x, f.y - 0.14, 0.12), (0.22, 0.38, 0.15), LEATHER, f'toes.{x}', g=0.3)
-            tg(m.hp(0.1 * s, 0.0, 0.14), (1 * s, -0.1, 0.5), 0.3, 0.075, CLAW, bend=V((0, 0, 1)), bendk=1.0, rings=7)
-        m.ball(m.hp(0, 0.035, 0.09), (0.215, 0.235, 0.18), LEATHER, 'head', g=0.4, seg=16); ring(m.bits, m.hp(0, 0.01, 0.07), V((0, -0.3, 1)), 0.2, 0.07, 0.03, CLOTH, 'head', sides=18)
+            B = f'chest+upperarm.{x}'; u = bh(f'upperarm.{x}'); pad(m, s, x, (0.1, 0, 0.02), 0.34, 0.36, 0.05, TRIM, TRIM, 74, dip=0.06); pad(m, s, x, (-0.1, 0, 0.1), 0.34, 0.33, 0.03, CLOTH, TRIM, 80, dip=0.05)        # black over gilt, and the gilt drawn out to a point
+            tg(u + V((0.36 * s, -0.04, 0.3)), (1 * s, -0.12, 0.0), 0.46, 0.2, TRIM, B, flat=0.45, rings=5); m.ball(u + V((0.36 * s, -0.16, 0.38)), 0.045, FUR, B)
+            m.cuff(f'lowerarm.{x}', 0.12, 0.95, 0.045, 0.045, CLOTH, th=0.035, sides=16); rings(m, f'lowerarm.{x}', (0.42, 0.62), 0.05, 0.05, 0.03, TRIM, 16)
+            for t, L in ((0.02, 0.26), (0.72, 0.3)):
+                for q in (0.0,): c, d, r = m.on(f'lowerarm.{x}', t + q); N.tufts(m.hair, c, d, r + 0.03, 11, L, 0.14, FUR, f'lowerarm.{x}', out=0.35, jag=0.2, a0=q * 3)
+            rings(m, f'upperleg.{x}', (0.45,), 0.03, 0.06, 0.03, LEATHER, 16)
+            c, d, r = m.on(f'lowerleg.{x}', 0.05); loc = c + V((0, -r - 0.03, 0)); lathe(m, loc, V((0.1 * s, -1, 0.1)), [(0, 0.16), (0.05, 0.15), (0.09, 0.09), (0.1, 0)], METAL, f'lowerleg.{x}', 10); ring(m.bits, loc, V((0.1 * s, -1, 0.1)), 0.15, 0.05, 0.025, TRIM, f'lowerleg.{x}', sides=10)
+            for t in (0.12, 0.3): c, d, r = m.on(f'lowerleg.{x}', t); N.tufts(m.hair, c, d, r + 0.03, 11, 0.24, 0.14, FUR, f'lowerleg.{x}', out=0.35, jag=0.2, a0=t * 9)
+            tg(m.hp(0.115 * s, 0.0, 0.1), (1 * s, -0.15, 0.25), 0.3, 0.06, CLAW, bend=V((-0.35 * s, 0, 1)), bendk=1.5, rings=8, profile=lambda t: 1 - t ** 1.5); h = bh(f'hand.{x}')
+            m.ball(m.hp(0.135 * s, -0.01, -0.06), (0.045, 0.11, 0.16), LEATHER, 'head', g=0.4, seg=10)                                             # the helm's cheeks
+        tg(m.hp(0, -0.06, 0.17), (0, -0.25, 1), 0.36, 0.062, CLAW, rings=7, sides=8, profile=lambda t: 1 - t ** 1.3); m.ball(m.hp(0, 0.04, 0.085), (0.225, 0.25, 0.185), LEATHER, 'head', g=0.4, seg=18, rings=10); ring(m.bits, m.hp(0, 0.01, 0.062), V((0, -0.3, 1)), 0.215, 0.055, 0.03, TRIM, 'head', sides=20); cord(m, [m.hp(0, -0.15, 0.08), m.hp(0, -0.1, 0.17), m.hp(0, 0.04, 0.215), m.hp(0, 0.18, 0.13)], 0.035, TRIM, 'head')
+        N.girdle(m.bits, m.btree, HP.z + 0.02, 0.0, 0.16, 0.05, TRIM, 'hips', far=1.4, n=30); N.girdle(m.bits, m.btree, HP.z - 0.12, 0.0, 0.2, 0.045, CLOTH, 'hips', far=1.4, n=30)
     else:
-        N.girdle(m.bits, m.btree, CH.z - 0.2, 0.0, 0.06, 0.04, LEATHER, 'chest', far=0.75, n=30); f = m.front(0, CH.z + 0.02) or CH; [m.ball((m.front(0.17 * s, CH.z) or CH) + V((0, 0.05, 0.0)), (0.21, 0.1, 0.17), CLOTH, 'chest', g=0.7) for s in (1, -1)]; [ring(m.bits, f + V((0.13 * s, -0.06, 0.04)), V((0.3 * s, -1, 0.1)), 0.08, 0.03, 0.02, LEATHER, 'chest', sides=12) for s in (1, -1)]; [cord(m, [HD + V((0.24 * s, 0.24, 0.0)), HD + V((0.32 * s, -0.02, 0.02)), (m.front(0.26 * s, CH.z + 0.08) or CH) + V((0, -0.03, 0))], 0.07, LEATHER, 'chest') for s in (1, -1)]
-        for i, (ox, oz, q) in enumerate(((0.0, 0.1, 1.05), (0.14, 0.0, 0.95), (0.26, -0.12, 0.8))): m.shell(1, 'l', (ox, 0, oz), (0.27 * q, 0.34 * q, 0.15 * q), (CLOTH, LEATHER, CLOTH)[i], 0.35 + 0.15 * i, 0.6)
-        u = bh('upperarm.l'); [tg(u + V((0.0 + 0.15 * i, 0.14 * j, 0.32 - 0.1 * i)), (0.3 + 0.4 * i, 0.3 * j, 1), 0.34, 0.1, CLAW, 'upperarm.l') for i in range(3) for j in (-1, 1)]; m.shell(-1, 'r', (0.03, 0, 0.0), (0.24, 0.27, 0.15), LEATHER, 0.35, 0.5)
+        corselet(m, CH.z - 0.2, CH.z + 0.24, 0.12, 0.035, CLOTH, FUR)
+        for h, w in ((0.1, 0.36), (-0.02, 0.3), (-0.12, 0.24)): cord(m, [(m.front(w * q, CH.z + h + 0.05 * abs(q)) or CH) + V((0, -0.055, 0)) for q in (-1, -0.6, -0.25, 0, 0.25, 0.6, 1)], 0.03, CLOTH, 'chest')       # its beaten ridges
+        # The great shoulder: a plate swept up at its edge, bound in bone, two smaller beneath it, spikes along it. The other only a sleeve.
+        pad(m, 1, 'l', (0.16, 0, 0.0), 0.32, 0.32, 0.03, CLOTH, LEATHER, 80, dip=0.05); at = pad(m, 1, 'l', (-0.16, 0, 0.12), 0.52, 0.34, 0.2, METAL, FUR, 78, lean=0.12); u = bh('upperarm.l'); cord(m, [at(5, j, 0.01) for j in range(11)], 0.06, FUR, 'chest+upperarm.l'); cord(m, [at(2, j, 0.012) for j in range(11)], 0.03, LEATHER, 'chest+upperarm.l')
+        for i, j in ((4, 2), (4, 5), (4, 8), (2, 4), (2, 7)): p = at(i, j); tg(p - V((0, 0, 0.03)), (0.5 + 0.1 * i, 0.16 * (j - 5), 1), 0.3 if i > 2 else 0.22, 0.085, CLAW, 'chest+upperarm.l', rings=4)
+        pad(m, -1, 'r', (0.12, 0, 0.0), 0.3, 0.33, 0.03, CLOTH, LEATHER, 78, dip=0.06); pad(m, -1, 'r', (-0.1, 0, 0.06), 0.3, 0.33, 0.03, CLOTH, LEATHER, 80, dip=0.04)
         for s, x in SIDES:
-            c, d, r = m.on(f'lowerarm.{x}', 0.56); u_, v_ = K.frame(d); [tg(c + (u_ * math.cos(a) + v_ * math.sin(a)) * (r + 0.07), u_ * math.cos(a) + v_ * math.sin(a), 0.14, 0.09, CLAW, f'lowerarm.{x}', rings=3) for a in np.linspace(0, 6.28, 6)[:-1]]
-            m.cuff(f'lowerleg.{x}', 0.2, 0.85, 0.05, 0.07, LEATHER, th=0.035, sides=16); c, d, r = m.on(f'lowerleg.{x}', 0.18); ring(m.bits, c, d, r + 0.03, 0.12, 0.06, FUR, f'lowerleg.{x}', sides=15, bulge=0.03)
+            m.cuff(f'lowerarm.{x}', 0.1, 0.92, 0.035, 0.035, METAL, th=0.03, sides=18)
+            for t, o in ((0.1, 0.09), (0.92, 0.08)): c, d, r = m.on(f'lowerarm.{x}', t); ring(m.bits, c, d, r + 0.02, 0.1, o, FUR, f'lowerarm.{x}', sides=18, bulge=0.015)
+            c, d, r = m.on(f'lowerarm.{x}', 0.52); u_, v_ = K.frame(d); [tg(c + (u_ * math.cos(a) + v_ * math.sin(a)) * (r + 0.03), u_ * math.cos(a) + v_ * math.sin(a), 0.15, 0.055, CLAW, f'lowerarm.{x}', rings=3) for a in np.linspace(0, 6.28, 7)[:-1]]
+            lg = f'lowerleg.{x}'; (a, d, _), (b_, _, rb) = m.on(lg, 0.15), m.on(lg, 0.78); ra = rb = min(rb, 0.3); L = (b_ - a).length; lathe(m, a, b_ - a, [(0, ra), (0, ra + 0.08), (L * 0.35, ra + 0.03), (L * 0.75, rb + 0.03), (L, rb + 0.06), (L, rb)], CLOTH, lg, 18); ring(m.bits, a, d, ra + 0.05, 0.1, 0.07, FUR, lg, sides=18, bulge=0.02); ring(m.bits, b_, d, rb + 0.04, 0.07, 0.05, FUR, lg, sides=18, bulge=0.02); m.ball(a.lerp(b_, 0.5) + V((0, -ra - 0.05, 0)), (0.08, 0.04, 0.09), FUR, lg, g=0.6, seg=6, rings=5)
+        m.toeclaws(0.03, 0.05, 4, HAIR); N.girdle(m.bits, m.btree, HP.z + 0.04, 0.0, 0.07, 0.05, FUR, 'hips', far=1.4, n=30); N.girdle(m.bits, m.btree, HP.z - 0.05, 0.0, 0.14, 0.04, CLOTH, 'hips', far=1.4, n=30)
+        for sg in (1, -1):         # three tabs, the middle one long, edged in bone and pointed
+            for q, w, L in ((-0.25, 0.115, 0.38), (0.25, 0.115, 0.38), (0, 0.155, 0.62)):
+                f = K.hit(m.btree, V((q, -4 * sg, HP.z + 0.02)), V((0, sg, 0)))[0] or HP
+                for o, k_, pid in ((0.06, 1.0, FUR), (0.085, 0.74, CLOTH)): vs = [f + V((x_ * w * k_, -sg * (o + e), z_)) for e in (0, 0.02) for x_, z_ in ((-1, 0), (1, 0), (0.95, -L * k_), (0, -L * k_ - 0.09 * k_), (-0.95, -L * k_))]; m.bits.add(vs, [tuple(range(5)), tuple(range(9, 4, -1))] + [(a, (a + 1) % 5, 5 + (a + 1) % 5, 5 + a) for a in range(5)], pid, 0.6, 'hips')
+def mailed(b, m, sk, kind):
+    z = b.z; s0 = C3(b, sk, 3.0); body = mix(muscle(b, m, s0, rgb(*sk[0]), 0.5), s0, ((b.ax < 0.42) & (z < m.CH.z)) * 1.0); nv = ss(0.045, 0.02, np.hypot(b.x, z - m.SP.z - 0.02)) * (b.front > 0.3); body = mix(body, rgb(*sk[0]) * 0.8, nv * 0.6); cl = ((34, 34, 52), (64, 66, 96), (118, 122, 156)); DK = ((24, 24, 30), (50, 50, 62), (96, 96, 112))
+    if kind == 'warlord': gl = ss(bh('hand.l').x - 0.12, bh('hand.l').x - 0.02, b.ax); body = mix(body, C3(b, DK, 3.0), gl)               # gloves
+    FC = ((92, 48, 34), (182, 120, 92), (230, 178, 150)); hd = C3(b, FC, 3.0); o = m.HC; k = 1.5; fx, fz = np.abs(b.x), z - o.z; hd = mix(hd, rgb(60, 28, 20), np.exp(-(((fx - 0.05 * k) / 0.036) ** 2 + ((fz - 0.012 * k) / 0.026) ** 2)) * (b.front > 0) * 0.85); hd = mix(hd, rgb(60, 24, 20), ss(0.03, 0.01, np.abs(fz + 0.1 * k)) * ss(0.09, 0.07, fx) * (b.front > 0.1) * 0.8)
+    n = b.noise(6.0, 3, 5) if hasattr(b, 'noise') else 0.5; steel = MT(b, (50, 60, 74), (168, 186, 206)); steel = mix(steel, rgb(60, 72, 88), ss(0.5, 0.2, b.occ) * 0.6)
+    if kind == 'warlord':      # the belly's plate beaten in rings, the breasts' in bands
+        rr = np.hypot(b.x, z - m.HP.z - 0.4); band = np.where(z > m.HP.z + 0.4 + 0.36, np.sin((b.ax - 0.23) * 34), np.sin(rr * 52 + 1.2)); steel = mix(steel, rgb(30, 36, 48), ss(-0.1, 0.8, band) * (b.y < m.HP.y) * (z < m.CH.z + 0.25) * 0.75)
+    gold = mix(MT(b, (96, 64, 14), (226, 174, 66)), rgb(80, 54, 10), 0.3); lea = C3(b, ((44, 14, 10), (104, 36, 26), (166, 82, 62)))
+    legs = mix(s0, rgb(*sk[0]) * b.occ, ss(0.35, 0.1, z) * 0.45)
+    if kind == 'lord':      # the plate and its sleeves to the elbow, cut away about the neck; war paint down through the eyes
+        body = np.where((z > m.CH.z - 0.2) & (b.ax < bh('upperarm.l').x + 0.36) & ~((b.ax < 0.27 - 0.1 * (b.front > 0)) & (z > m.CH.z + 0.16)), C3(b, cl, 3.0), body); hd = mix(hd, rgb(170, 34, 20), ss(0.034, 0.02, np.abs(fx - 0.05 * k)) * ss(0.13, 0.1, np.abs(fz + 0.02)) * (b.front > 0) * 0.5)
+    else: legs = mix(C3(b, ((26, 22, 24), (58, 50, 52), (104, 94, 94)), 3.0), C3(b, DK, 3.0), ss(0.36, 0.32, z))          # breeches, and boots
+    return b.layer(body, ((LEGS, legs), (HEAD, hd), (CLOTH, C3(b, DK, 3.0) if kind == 'warlord' else mix(C3(b, cl, 4.0), rgb(24, 24, 40), ss(0.35, 0.65, n) * 0.35)), (LEATHER, lea), (FUR, HR3(b, ((96, 84, 64), (176, 160, 130), (232, 220, 194)))), (TRIM, gold), (WOOD, C3(b, ((60, 34, 18), (134, 88, 52), (192, 142, 94)))), (METAL, steel), (CORD, C3(b, ((52, 48, 46), (112, 106, 102), (176, 170, 164)))), (CLAW, IV(b)), (TOOTH, IV(b)), (HAIR, C3(b, ((60, 44, 34), (126, 100, 78), (190, 164, 136)))), (EYE, one_(b, 255, 90, 40))))
 TANO = ((104, 66, 28), (198, 146, 82), (240, 202, 144))
 @form
 def ogre(): ogre_('Ogre', TANO, ((14, 22, 84), (40, 62, 164), (96, 126, 224)), (36, 70, 170), False)
@@ -219,7 +281,7 @@ def moonkin_(name, C, caster, coats=None):
         if caster: m.ball(bt(f'hand.{x}') + V((0.1 * s, -0.02, -0.12)), 0.1, GLOW, f'hand.{x}', g=0.8, seg=12)
     m.claws(0.2, 0.05, n=3, spread=0.13, pid=SPINE); m.toeclaws(0.22, 0.06, 3, SPINE)
     def paint(b, C):
-        f = HR3(b, C['fur']); dk = HR3(b, C['dark']); pa = HR3(b, C['pale']); q = b.cells_(9.0) if hasattr(b, 'cells_') else 0; body = mix(f, dk, ss(CH.z - 0.1, CH.z + 0.02, b.z) * (b.ax < 0.5)); body = mix(body, pa, ss(0.36, 0.28, b.ax) * (b.front > 0.1) * (b.z < CH.z - 0.02) * 0.9); body = mix(body, rgb(*C['foot']) * b.occ, ss(bh('hand.l').x - 0.1, bh('hand.l').x + 0.05, b.ax) * 0.8); hd = mix(dk, pa, ss(-0.02, -0.09, (b.z - m.HC.z) / k) * 0.75); hd = mix(hd, rgb(10, 8, 12), np.exp(-(((b.ax - 0.058 * k) / 0.045) ** 2 + ((b.z - m.HC.z - 0.035 * k) / 0.035) ** 2)) * (b.front > 0) * 0.8)
+        f = HR3(b, C['fur']); dk = HR3(b, C['dark']); pa = HR3(b, C['pale']); q = b.cells_(9.0) if hasattr(b, 'cells_') else 0; body = mix(f, dk, ss(CH.z - 0.1, CH.z + 0.02, b.z) * (b.ax < 0.5)); body = mix(body, pa, ss(0.36, 0.28, b.ax) * (b.front > 0.1) * (b.z < CH.z - 0.02) * 0.9); body = mix(body, rgb(*C['foot']) * b.occ, ss(bh('hand.l').x - 0.1, bh('hand.l').x + 0.05, b.ax) * 0.8); hd = mix(dk, pa, ss(-0.02, -0.09, (b.z - m.HC.z) / k) * 0.75); hd = mix(hd, rgb(10, 8, 12), np.exp(-(((b.ax - 0.058 * k) / 0.045) ** 2 + ((b.z - m.HC.z - 0.035 * k) / 0.035) ** 2)) * (b.front > 0) * 0.5)
         wing = mix(mix(f, dk, 0.15), pa, ss(0.35, 0.85, b.g)); return b.layer(body, ((LEGS, mix(f, rgb(*C['foot']) * b.occ, ss(0.24, 0.12, b.z))), (HEAD, hd), (FUR, pa), (HIDE, mix(f, pa, ss(0.6, 1, b.g) * 0.35)), (BONE, mix(mix(pa, f, 0.28), rgb(*C['pale'][2]) * b.occ, ss(0.1, 0.95, b.g) * 0.8)), (COVER, mix(dk, rgb(*C['dark'][0]), ss(0.2, 0.0, b.g) * 0.5)), (QUILL_, wing), (CHARM, C3(b, C['charm'])), (NOSE, b.horn(*[rgb(*c) for c in C['beak']])), (CLAW, b.horn(*[rgb(*c) for c in C['antler']])), (SPINE, b.horn(rgb(30, 28, 34), rgb(82, 80, 92), rgb(168, 166, 176))), (MOUTH, one_(b, 90, 20, 26)), (GLOW, mix(rgb(120, 190, 255), rgb(240, 250, 255), b.g)), (EYE, one_(b, *C['eye']))))
     if coats: coated(m, paint, {'base': C, **coats}, 'base', glow=[EYE], strength=0.6)
     else: m.paint(FORM, lambda b: paint(b, C), glow=[EYE, GLOW], strength=0.6)

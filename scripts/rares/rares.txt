@@ -31,7 +31,7 @@ worgen | Marus | Marus | blue-grey fur, green waistcoat | fur=647c98 cloth=4c543
 minion>brute | The Unknown Soldier | The Unknown Soldier | blue and gold, old bone | plate=3c5490 bone=bcac84 cloth=b89438
 zombie>deathstalker | Watcher Eva | Watcher Eva | brown and black leathers, orange trim | cloth=4c3428 skin=988478 steel=a85020
 wolf=rarefox | Lightning Paw | Lightning Paw | grey-violet fox | fur=74789c dark=282830 light=a4a8c0
-zombie>treant=rarecarvedone | Carved One | Carved One | jack-o'-lantern on a stalk of vines, lit within | pumpkin=c06c1c vine=505c2c
+zombie>treant=rarecarvedone | Carved One | Carved One | a browned jack-o'-lantern alight within, on a thin twisted stalk, thorned withies for arms | pumpkin=8c4c18 vine=4c5024
 
 [westfall]
 murloc | Brack | Brack | silver-lilac skin, violet fins | skin=a89cb8 fin=503088
@@ -64,7 +64,7 @@ icetroll | Great Father Arctikus | Great Father Arctikus | cobalt skin, blue cre
 trogg | Hammerspine | Hammerspine | deep blue skin, white hair | skin=3c5878 stone=9cb4bc
 wolf | Timber | Timber | snow white, a blue shade | light=a8bccc dark=8ca4b8
 frostsaber>lioness | Ghostfang | Ghostfang | white, a blue back | fur=5c78b0 pale=e4e4ec
-radguard>gnometank=rareclockrabbit | Weaponized Rabbot | Weaponized Rabbot | clockwork rabbit, green shell, steel ears | shell=94a458 steel=747c80
+radguard>gnometank=rareclockrabbit | Weaponized Rabbot | Weaponized Rabbot | clockwork rabbit all of flat plates, yellow-green, green eyes, ears lined in steel, black steel feet | shell=66741c
 
 [lochmodan]
 trogg | Boss Galgosh | Boss Galgosh | mauve skin, red-violet face, white beard | skin=805468 stone=c8c0c0
@@ -96,11 +96,11 @@ gnoll>gnollbrute | Gazz the Loch-Hunter | Gazz the Loch-Hunter | orange fur, gre
 tarooze>bogbeast | Mirelow | Mirelow | turquoise moss, brown bark | body=28746c bark=6c4430
 ironguard | Rufus Darkshot | Rufus Darkshot | black clothes, black beard | plate=2c3038 gold=4c4c54 ember=5c3830
 murloc>tideseer | Two-Toes | Two-Toes | pale orange, purple crest, red hands | skin=b08858 fin=9c38b8 hand=b83028
-raptor=rareskelraptor | Sarltooth | Sarltooth | a raptor's skeleton, blue-white | bone=7488b8
+raptor | Sarltooth | Sarltooth | bright blue, darker bars, a flesh-pink belly | body=2470b4 stripe=1c2c70 belly=b88c78
 
 [arathi]
-ogre=rareogre | Foulbelly | Foulbelly | blue-grey skin, steel plate, red belt | skin=68707c cloth=54607c leather=742420
-ogre=rareogrelord | Kovork | Kovork | yellow-tan skin, dark brown leather | skin=b49c58 cloth=4c3424 leather=4c3424
+ogre=rareogre | Foulbelly | Foulbelly | tan-pink skin, a red and grey helm, dull steel plate rimmed in red | skin=c08058 face=9c5a48 helm=682418 gold=7c2418 steel=544c4c fur=786a60 dark=342c30
+ogre=rareogrelord | Kovork | Kovork | blue skin, maroon plate bound in bone | skin=2c6888 face=34788c cloth=541a28 plate=501c2c trim=3c1420 bone=c4b88c
 ogre | Molok the Crusher | Molok the Crusher | cream skin, a bloodied apron | skin=d0ac74 cloth=b84c34 leather=b08464
 ogre | Ruul Onestone | Ruul Onestone | dark brown skin, fire in both fists | skin=5c4430 cloth=2c1c14 leather=33231a
 kobold>rockcaller | Geomancer Flintdagger | Geomancer Flintdagger | navy robe, violet-pink snout | cloth=20244c fur=3c3c44 pink=b88498 ruff=302830
@@ -234,10 +234,10 @@ minion | Lord Darkscythe | Lord Darkscythe | pink-white bones | bone=cc9ca4
 necromancer | Deathspeaker Selendre | Deathspeaker Selendre | dark blue robe, violet fire | robe=2c5c98 pale=1c3c68
 zombie | Foreman Jerris | Foreman Jerris | red cloth, bone-white armour, bony arms | skin=b09c74 cloth=981c14
 zombie | Foreman Marcrid | Foreman Marcrid | orange-red skin and cloth, a crown of spikes | skin=a85c38 cloth=b03814
-necromancer>cavalier=rivendere | Baron Bloodbane | Baron Bloodbane | violet and black plate | plate=4c3c68 cloth=5c3880
+necromancer>cavalier=rivendere | Baron Bloodbane | Baron Bloodbane | mauve plate over midnight-blue cloth, tall ringed horns on the charger | plate=503c50 cloth=24244c
 plaguehound | Bleakheart | Bleakheart | cream, a dark red mane | hide=b0a07c spine=6c2c24
 crusader | Brigitte Abbendis | Brigitte Abbendis | red and white tabard, gold trim | red=a01c1c gold=d8a434
-necromancer>cavalier=rivendere | Duke Ragereaver | Duke Ragereaver | steel and blue | plate=808c9c cloth=30406c
+necromancer>cavalier=rivendere | Duke Ragereaver | Duke Ragereaver | grey-violet steel over blue cloth, tall ringed horns on the charger | plate=484858 cloth=20305c
 crusader>ironguard | Duggan Wildhammer | Duggan Wildhammer | red hair, brown leathers | plate=70442c gold=c0a48c ember=b03c18
 plaguehound>vulture | Fene-mal | Fene-mal | white and black | feather=c0b0a0 ruff=d8c8b8 head=c09c8c
 abomination>ogre | Hed'mush the Rotting | Hed'mush the Rotting | green skin | skin=3c8424 cloth=28743c leather=2c5024
@@ -269,7 +269,7 @@ canyonwolf>ravager | Kalixx | Kalixx | black-green body, red crest, olive claws 
 lioness>ravager | Needlefang | Needlefang | bright green, gold claws | shell=5c9c3c dark=2c3c24
 canyonwolf>warpstalker | Vorticus | Vorticus | dark brown, olive patches, red spines | hide=4c3024 fin=8c2418
 lioness>warpstalker | Zormus | Zormus | near-black violet, olive patches | hide=2c2844 fin=6c6c2c
-wargolem=rarerammachine | 7:XT | 7:XT | blue steel machine, tan plates | steel=3c5468 tan=54504a
+wargolem=rarerammachine | 7:XT | 7:XT | dark blue steel, pale plates: a peaked head with one yellow eye, a barrel on each shoulder, claws | steel=243850 tan=5c5c4c
 
 [searinggorge]
 wargolem | Faulty War Golem | Faulty War Golem | red stone, pink runes | stone=a83c24 rune=c4483c
@@ -290,7 +290,7 @@ golemling>zhevra=rarefelsteed | Shleipnarr | Shleipnarr | a felsteed: black-brow
 [peaks]
 worg | Deathmaw | Deathmaw | brown-tan, a dark back | fur=80603c pale=d0b080
 ogre>ogremage | Gorgon'och | Gorgon'och | two heads, yellow-tan skin, blue cloth | skin=c49848 cloth=24407c
-ogre=rareogre | Hahk'Zor | Hahk'Zor | tan skin, black and white plate | skin=b08c64 cloth=2c2c34 leather=302c30
+ogre=rareogre | Hahk'Zor | Hahk'Zor | pale green-white skin and a blue-grey face, blue steel plate rimmed in bronze | skin=a4b89c face=4c6c84 helm=6c4428 gold=80501c steel=546c8c dark=2c303c
 orc | Gruklash | Gruklash | brown skin, blood-red armour | skin=7c4c2c cloth=a41414 leather=54140c
 wargolem | Malfunctioning Reaver | Malfunctioning Reaver | bronze, lime runes | stone=745028 rune=6c8c20
 ironguard | Thauris Balgarr | Thauris Balgarr | rust red plate, red beard | plate=74201a ember=9c2814 gold=9c4c20
@@ -329,7 +329,7 @@ panther>gorilla=raremonkey | Gib the Banana-Hoarder | Gib the Banana-Hoarder | d
 scorpid | Clack the Reaver | Clack the Reaver | violet and black shell, red spots | shell=483c64 pale=d85030
 basilisk | Deatheye | Deatheye | black hide, blue crest, teal claws | hide=2c3438 crystal=2070b8 belly=2c9088
 boar | Grunter | Grunter | golden tan, black patches and bristles | hide=a47434 light=d8b064 bristle=2c1c14
-ogre=rareogre | Magronos the Unyielding | Magronos the Unyielding | violet-white skin, black and white plate | skin=a89cb8 cloth=34343c leather=342c2c
+ogre=rareogre | Magronos the Unyielding | Magronos the Unyielding | pale skin and a violet-blue face, violet steel plate rimmed in bronze | skin=a8aca4 face=4c5088 helm=6c4428 gold=80501c steel=585494 dark=302c3c
 ogre>ogremage | Mojo the Twisted | Mojo the Twisted | two heads, brick-red skin, blue cloth | skin=b04834 cloth=283c74
 hyena | Ravage | Ravage | violet-blue and black | fur=5c3080 dark=241c38
 vulture | Spiteflayer | Spiteflayer | golden brown, orange wingtips | feather=8c5c24 head=d89c3c ruff=d8a448
@@ -533,7 +533,7 @@ turtle>vulture=rareeagle | Heronis | Heronis | pale cream, brown-tipped | feathe
 
 [desert]
 ogre>ogremage | Cyclok the Mad | Cyclok the Mad | two heads, blue-grey skin, red clothes | skin=78828c cloth=982420
-ogre=rareogrelord | Omgorn the Lost | Omgorn the Lost | pale tan skin, brown and steel plate | skin=ccac84 cloth=5c5c6c leather=6c4830
+ogre=rareogrelord | Omgorn the Lost | Omgorn the Lost | tan skin, war paint, an ochre plate, one blue-grey shoulder | skin=a87848 face=b48860 cloth=583810 plate=444a62 trim=6c4428 bone=bcb0a0
 silithid>silithidreaver | Haarka the Ravenous | Haarka the Ravenous | black, turquoise bands | shell=1c9ca0 dark=14181c
 sandtroll>sandtrollhexer | Jin'Zallah the Sandbringer | Jin'Zallah the Sandbringer | grey-brown skin, olive and gold robe, red crest | skin=6c6050 cloth=a83418 robe=807024 leather=5c4018
 sandtroll | Warleader Krazzilak | Warleader Krazzilak | grey skin, brown leathers | skin=88807c cloth=6c4426
@@ -643,8 +643,8 @@ sandtrollhexer | Sandarr Dunereaver | Sandarr Dunereaver | tan-brown skin, rust-
 wargolem | Panzor the Invincible | Panzor the Invincible | tan-bronze, runes unlit | stone=84603c rune=9c7440
 ironguard>firebinder | Warder Stilgiss | Warder Stilgiss | navy and gold robe, a white beard | plate=24305c ember=c8c4bc gold=dc9828
 [lowerblackrock]
-ogre=rareogre | Spirestone Battle Lord | Spirestone Battle Lord | tan-white skin, black and steel plate | skin=b8a890 cloth=30343c leather=2c2828
-ogre=rareogre | Spirestone Butcher | Spirestone Butcher | grey-brown skin, dark steel plate | skin=8c8478 cloth=24282c leather=282420
+ogre=rareogre | Spirestone Battle Lord | Spirestone Battle Lord | pale green-white skin and a blue-green face, blue steel plate rimmed in gold | skin=88a894 face=3c6474 helm=684428 gold=886020 steel=405c88 fur=747860 dark=242c38
+ogre=rareogre | Spirestone Butcher | Spirestone Butcher | grey-white skin and a grey-blue face, dark steel plate rimmed in bronze | skin=8c9080 face=445c6c helm=583c24 gold=70481c steel=3c4c68 fur=686450 dark=20242c
 ogre>ogremage | Spirestone Lord Magus | Spirestone Lord Magus | two heads, yellow-tan skin, blue bracers and cloth | skin=c8a454 cloth=1c3884
 orc | Ghok Bashguud | Ghok Bashguud | dark brown skin, bright red plate | skin=54382c cloth=c42414 leather=941c10
 orc | Bannok Grimaxe | Bannok Grimaxe | grey skin, great red shoulders | skin=747068 cloth=b01818 leather=3c2c28
