@@ -18,6 +18,7 @@
 #
 #   pip install bpy   (Python 3.11; Blender 5.0 as a module)
 #   python scripts/blender/race.py <KayKit Adventurers dir> <out dir> <dwarf|nightelf|deathless|orc|troll|gnome|tauren|draenei|bloodelf|goblin|highelf> [Knight Rogue Rogue_Hooded Mage]
+#   (After a draenei man, once he is built into the game: node scripts/bald.mjs, which lays the back of his bare skull smooth.)
 #   python scripts/blender/race.py <KayKit Adventurers dir> <out dir> <human|dwarf|...> Knight_F Rogue_M Mage_M
 #
 # The second is the other sex of each figure (Steve 2026-12-26: "male and female of each class and race combo"): KayKit's Knight
