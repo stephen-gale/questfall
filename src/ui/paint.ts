@@ -185,7 +185,7 @@ export const leafy = (mat: THREE.Material) => /^(Dark)?Green$/.test(mat.name);
 
 export type Role = 'floor' | 'built' | 'hall' | 'rock' | 'plant' | 'plain' | 'auto';
 /** Dungeon pieces that are all or mostly leaves (a tree in a planter: its kerb is stone, which a plant's paint sees to). */
-const GROWN = /_(pine|pine_b|cypress|yew|shrub|sprouts|burnt|tree|trees|tree_b|tree_bit|redtree|goldtree|winetree|fern|hedge|garden|gardens|planter|vine|vines|roots?|rootarch|logs?|reeds|grass|moss|lily|bloom|flower|pods?|pods_bit|coral|shrooms?|mushrooms|shroomthrone|spores)$/;
+const GROWN = /_(pine|pine_b|cypress|yew|shrub|sprouts|burnt|tree|trees|tree_b|tree_bit|redtree|goldtree|winetree|fern|hedge|garden|gardens|planter|vine|vines|roots?|rootarch|logs?|reeds|grass|moss|lily|bloom|flower|pods?|pods_bit|coral|shrooms?|mushrooms|shroomthrone|spores|(big)?ferns?|willow(old)?|weed|kelp|stump|orchids?|waterlily|lilypond|lily_bit|pot(gold|red)|(apple|dead|burn|fell|flesh|rot|pod|lava|rose)tree|treecol|oak|topiary|leafy|bush|pinkbush|fierybrush|(blue|big|small|stump|teal)?caps|(big)?mush|planter_bit|skyplanter|flowers|(flower|lawn)bed|lawn|rotgarden|corn|bigvine|vinefall|grove|trunks?|root(knot|run|web|span)|greatroot|podstack|sporesred|bogmoss|(gold|red)great|(dark|green)pine|pine(down|pair)|palms|bamboo(clump)?)$/;
 /** Outland's and Northrend's own trees and undergrowth (`lm_ft_`, `lm_fd_`), but for their crystal, bones, ice and cracks. */
 const FAR_GROWN = /^lm_ft_(?!song_crystal)|^lm_fd_(bracken|frond|tundra|\w*(fern|torch|pike|log|shroom))/;
 export function paintRole(kind: string, file: string): Role {
@@ -197,7 +197,7 @@ export function paintRole(kind: string, file: string): Role {
     if (/^dg_[a-z]+_(floor|lair|inlay)/.test(kind)) return 'floor'; // (its stones are modelled, each its own size: slabs.ts)
     if (/^dg_[a-z]+_(wall|low)/.test(kind)) return 'hall';
     if (GROWN.test(kind)) return 'plant';
-    if (/_(rock_[abc]|rocks|stalag|rubble|rubble_bit|heaps|spikes|jags|diggings|mound)$|^dg_(rfc|wc|dm|mar)_(falls|landslide)/.test(kind)) return 'rock';
+    if (/_(rock_[abc]|rocks|stalag|rubble|rubble_bit|heaps|spikes|jags|diggings|mound|(moss|shell|fallen)?(rocks?|boulders?)|rockmoss|teeth|stones|(fel)?crater|dune)$|^dg_(rfc|wc|dm|mar)_(falls|landslide)/.test(kind)) return 'rock';
     return /_(ice|icewall|icicles|frosttomb)$/.test(kind) ? 'plain' : /_(col|thorn|bones|ribs|bones|web|cocoon|crystal|eggs|orange|purple)/.test(kind) ? 'plain' : 'built';
   }
   if (/^lm_f[td]_/.test(kind) && FAR_GROWN.test(kind)) return 'plant';
