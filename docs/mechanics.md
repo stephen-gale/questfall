@@ -1473,17 +1473,16 @@ block button, no parry window.
   button, whose double tap is auto-run's). **New players' hints** (Steve, 2026-12-24, after Diablo Immortal's; `src/ui/hints.ts`, `HINT` in
   `tuning.ts`): one line over the frames naming the next thing to do, only once it's gone undone 4 s (1 s in a fight),
   never pausing, gone when it's done: move (a **ghost stick** over the big button till he's run 4 s; a tablet's is a line),
-  tap the flight master to fly to a zone, tap its board to take quests, follow the gold arrow, press the big button when it lights
+  tap the board to take quests, follow the gold arrow, press the big button when it lights
   up (ringed in gold), the Hearthstone back to town with a quest done (ringed), hand in at the board, the Hearthstone home with a first skill to learn (ringed), tap the
   trainer's building, tap your bag when something in it is better than what you wear, and as a ghost
-  follow the arrow to your body. The board, flight master and trainer's hints lead you there by the gold arrow first and only
+  follow the arrow to your body. The board's and trainer's hints lead you there by the gold arrow first and only
   say "tap" once you're near enough for a tap to work. **Every new character**, however many came before, is sent to the board as they enter the world,
-  at once ("Check the bounty board for quests", the gold arrow pointing to it), till they first take a quest; by the board the big button is ringed in gold: "Use your Primary ability to perform actions at
-  buildings and points of interest". With its first quests taken it's told to "Check the map for the location of your quest objectives", the minimap pulsing gold, till the map's
-  opened or a quest is under way. Its first quest done, out of the settlement: "Use the Hearthstone to return to town to hand in your quest", the Hearthstone ringed in gold; back in it, "Hand completed
-  quests in to the bounty board to receive a reward", the gold arrow to the board (Steve 2026-12-26).
-  Two are said once, for 7 s: the big button pressed 3 times in 6 s while cooling in a fight ("Auto attack swings for you.
-  Use abilities as they light up."), and the first full fury ring.  What's been done counts for every character on the
+  at once ("Check the bounty board", the gold arrow pointing to it), till they first take a quest; by the board the big button is ringed in gold: "Press Primary to use
+  the board". With its first quests taken it's told to "Check your map for quests", the minimap pulsing gold, till the map's
+  opened or a quest is under way. Its first quest done, out of the settlement: "Quest done! Use your Hearthstone", the Hearthstone ringed in gold; back in it, "Hand in
+  at the bounty board", the gold arrow to the board (Steve 2026-12-26).
+  What's been done counts for every character on the
   device; one already at level 10 when hints came in is past them all. Settings → Gameplay: **Helper tips** off hides them,
   **Reset hints** brings them all back.
 - **Movement** (Settings → Gameplay → Movement, `questfall-joystick`): **Drag** (a phone's default), **Joystick** (the

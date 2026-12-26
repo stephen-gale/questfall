@@ -4,8 +4,8 @@
 // is kept for every character on the device, so a second character isn't told again (but where its first quests are, each is told as it enters the world: Steve 2026-12-26); Settings → Gameplay → Reset hints
 // forgets it all.
 
-/** Every step taught, in the order a new character meets them ('mash' and 'fury' say theirs once, when they come up). */
-export const HINTS = ['move', 'body', 'big', 'fly', 'board', 'map', 'back', 'handIn', 'home', 'train', 'gear', 'arrow', 'mash', 'fury'] as const;
+/** Every step taught, in the order a new character meets them. */
+export const HINTS = ['move', 'body', 'big', 'board', 'map', 'back', 'handIn', 'home', 'train', 'gear', 'arrow'] as const;
 export type HintId = typeof HINTS[number];
 
 /** How things stand: what decides which hint is due. */
@@ -40,7 +40,7 @@ export function hintDue(n: Now, done: ReadonlySet<HintId>): HintId | null {
       : n.first ? 'board' : n.map ? 'map' : n.fresh && turnIn ? turnIn
       : !done.has('move') ? (n.stick ? null : 'move')
         : gear ? 'gear'
-        : n.town ? (n.skill ? 'train' : 'fly')
+        : n.town ? (n.skill ? 'train' : null)
           : turnIn ? turnIn : n.offers && !done.has('board') ? 'board' : n.skill ? 'home' : n.arrow ? 'arrow' : null;
   return next && (next === turnIn || n.first && next === 'board' || n.map && next === 'map' || !done.has(next)) ? next : null;
 }

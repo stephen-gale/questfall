@@ -1898,11 +1898,10 @@ export const JUNK_KINDS: { match: RegExp; mat: 'ore' | 'leather' | 'cloth' | 'he
   { match: /./, mat: 'cloth' },
 ];
 
-/** New players' one-off hints (Steve's kids, 2026-12-19): the big button pressed `mashes` times within `mashWithin` ms
- *  while it's cooling in a fight says auto attack does the hitting; the ghost stick shows till you've run `moved` s.
+/** New players' hints: the ghost stick shows till you've run `moved` s.
  *  The next thing to do is named once it's gone undone `wait` s (in a fight, `fight` s), `above` px over the frames
  *  (Steve 2026-12-24); a player with a character of level `veteran` when hints came in is past them all. */
-export const HINT = { mashes: 3, mashWithin: 6000, moved: 4, wait: 4, fight: 1, above: 14, veteran: 10, sight: 14 };
+export const HINT = { moved: 4, wait: 4, fight: 1, above: 14, veteran: 10, sight: 14 };
 /** Whether what one character finds (companions, rare mounts, which rare elites are slain) is every character's, and achievements ask for every
  *  class. Off for now (Steve 2026-12-26: "Scrap shared achievements and collectables for now"): each has only its own. */
 export const SHARED = { on: false };

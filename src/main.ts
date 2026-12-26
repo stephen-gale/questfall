@@ -876,16 +876,11 @@ async function start() {
     if (!inRangeFor(state, id)) return tgt ? 'Out of range.' : 'You have no target.';
     return '';
   };
-  /** Pressed too soon: the reason, and (once ever, Steve's kids 2026-12-19) after a few presses of the big button
-   *  while it's cooling in a fight, a word that auto attack does the hitting. */
-  let mashes: number[] = [];
+  /** Pressed too soon: the reason. */
   const notReady = (id: AbilityId) => {
     const why = whyNot(id);
     const tip = why === 'Ability is not ready yet.' || why.startsWith('Not enough'); // (helper tips: off in Settings)
     if (why && !(tip && !tipsOn()) && !(id === BIG && (why === 'Out of range.' || why === 'You have no target.'))) showErr(why); // (the big button's a double tap for auto-run too: no red line for that)
-    if (id !== BIG || why !== 'Ability is not ready yet.' || done.has('mash') || !tipsOn()) return;
-    const t = performance.now(); mashes = [...mashes.filter(x => t - x < HINT.mashWithin), t];
-    if (mashes.length >= HINT.mashes && state.player.auto) { showHint('mash', 'Auto attack swings for you. Use abilities as they light up.'); mashes = []; }
   };
   /** A new player's ghost stick (and the big button ringed), till they've run `HINT.moved` s. */
   const ghosting = () => tipsOn() && !done.has('move'), ghostEl = $('ghost');
@@ -897,36 +892,34 @@ async function start() {
     Object.assign(ring.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
     const w = 230, x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
     say.style.left = `${x}px`; say.style.top = `${Math.max(60, r.top - GHOST_ABOVE)}px`;
-    ghostEl.querySelector('span')!.textContent = 'Hold the big button and drag to move';
+    ghostEl.querySelector('span')!.textContent = 'Drag Primary to move';
   };
   let movedFor = 0;
-  /** The hint line over the frames: one that's said once, gone after a while (`showHint`), or the next thing a new
+  /** The hint line over the frames: the next thing a new
    *  player hasn't done yet, there till they do it (`guide`, src/ui/hints.ts). */
   const hintEl = $('hint');
-  const sayHint = (text: string, how: 'show' | 'on') => {
+  const sayHint = (text: string) => {
     const f = $('face').getBoundingClientRect(); // (off the top as a ghost on a tablet: then where the last one was, or the stylesheet's place)
     hintEl.textContent = text; if (f.top > innerHeight / 3) hintEl.style.bottom = `${innerHeight - f.top + HINT.above}px`;
-    hintEl.classList.remove('show', 'on'); void hintEl.offsetWidth; hintEl.classList.add(how);
+    hintEl.classList.remove('on'); void hintEl.offsetWidth; hintEl.classList.add('on');
   };
-  const showHint = (key: HintId, text: string) => { did(key); sayHint(text, 'show'); };
-  hintEl.addEventListener('animationend', () => hintEl.classList.remove('show'));
   /** A step done, shown or not: its hint never comes up again, on any character (till Reset hints). */
   const did = (id: HintId) => { if (!done.has(id)) { done.add(id); keepHints(done); } };
   /** (Led there first: a tap from further off only says you're too far away.) */
   const near = (at: { x: number; z: number } | null | undefined, reach: number) => !!at && Math.hypot(at.x - state.player.pos.x, at.z - state.player.pos.z) <= reach;
   const byBoard = () => near(boardSpot(), BOUNTY.reach);
-  const lead = () => (qArrowOn() ? 'Follow the gold arrow to' : 'Go to');
+  /** One short instruction each, a line of about 30 letters (Steve 2026-12-26: "Use brevity"). */
   const HINT_SAYS: Partial<Record<HintId, () => string>> = {
-    move: () => (moveMode() === 'arrows' ? 'Use the arrows to move' : 'Use the joystick to move'), board: () => byBoard() ? 'Use your Primary ability to perform actions at buildings and points of interest' : 'Check the bounty board for quests', fly: () => near(zone(state.worldSeed).flight.at, HEARTH.talk) ? 'Tap the flight master to choose a zone' : `${lead()} the flight master`,
-    map: () => 'Check the map for the location of your quest objectives', arrow: () => 'Follow the gold arrow to your quest', big: () => `Press ${NAMES[BIG]} when it lights up`, home: () => 'Tap the Hearthstone to learn a new skill in the city',
-    back: () => 'Use the Hearthstone to return to town to hand in your quest', handIn: () => 'Hand completed quests in to the bounty board to receive a reward', train: () => near(trainer(), HINT.sight) ? `Tap the ${hall().name} to learn a new skill` : `${lead()} the ${hall().name}`, gear: () => 'Tap your bag: something in it is better than what you wear', body: () => 'Follow the arrow to your body' };
+    move: () => (moveMode() === 'arrows' ? 'Use the arrows to move' : 'Use the joystick to move'), big: () => 'Press Primary when lit',
+    board: () => byBoard() ? 'Press Primary to use the board' : 'Check the bounty board', map: () => 'Check your map for quests', arrow: () => 'Follow the gold arrow',
+    back: () => 'Quest done! Use your Hearthstone', handIn: () => 'Hand in at the bounty board', home: () => 'New skill! Use your Hearthstone',
+    train: () => near(trainer(), HINT.sight) ? `Tap the ${hall().name} to train` : `Go to the ${hall().name}`, gear: () => 'Equip better gear from your bag', body: () => 'Follow the arrow to your body' };
   /** The hint due and for how long (s), and the one on screen. */
   let due: HintId | null = null, dueFor = 0, saying: HintId | null = null, said = '';
   let skillAt = 0, skillWayNow: ReturnType<typeof wayToTrainer> = null;
   const skillWay = () => { const t = performance.now(); if (t - skillAt > 250) { skillAt = t; skillWayNow = saying === 'board' || saying === 'handIn' ? wayToBoard(state) : wayToTrainer(state); } return skillWayNow; };
   const guide = (dt: number) => {
     const here = hereKind(state), town = here === 'town', p = state.player, taken = state.givers.filter(g => g.status === 'taken');
-    if (p.flight) did('fly'); // (a new character starts out in a zone: how to leave the city comes after their first visit to it)
     if (due === 'home' && town) did('home');
     if (due === 'train' && town && !firstSkill()) did('train');
     if (!town && taken.some(g => g.where === here && g.have > 0)) did('arrow');
@@ -941,12 +934,12 @@ async function start() {
     due = quiet ? null : hintDue({ town, ghost: state.phase === 'ghost', stick: moveMode() === 'drag', fighting: fighting(), bigReady: !whyNot(BIG),
       offers: boardCalls(state), handIn: bountiesReady(state), arrow: qArrowOn() && !state.rift?.on && !!trackWay && taken.some(g => g.where === here), skill: firstSkill(), gear: !!profile.upgrade, first, map, away, fresh }, done);
     dueFor = due === was ? dueFor + dt : 0;
-    const say = due && dueFor >= (due === 'big' ? HINT.fight : due === 'board' && first || due === 'map' || fresh && (due === 'back' || due === 'handIn') ? 0 : HINT.wait) && !hintEl.classList.contains('show') ? due : null;
+    const say = due && dueFor >= (due === 'big' ? HINT.fight : due === 'board' && first || due === 'map' || fresh && (due === 'back' || due === 'handIn') ? 0 : HINT.wait) ? due : null;
     const words = say ? HINT_SAYS[say]!() : '';
     document.body.classList.toggle('hintbig', say === 'big' || (say === 'board' || say === 'handIn') && byBoard());
     if (say === saying && words === said) return;
     saying = say; said = words;
-    if (say) sayHint(words, 'on'); else hintEl.classList.remove('on');
+    if (say) sayHint(words); else hintEl.classList.remove('on');
     document.body.classList.toggle('hinthome', say === 'home' || say === 'back'); document.body.classList.toggle('hintmap', say === 'map');
   };
 
@@ -2969,7 +2962,6 @@ async function start() {
           if (fx.slowmo) slowmo = SLOWMO.time;
           for (const e of r.events) {
             if (e.type === 'die') died();
-            if (e.type === 'furyReady' && tipsOn() && !done.has('fury')) showHint('fury', `Auto attacks fill the ring on the big button. When it’s full, the next ${FURY.blows} do ${1 + FURY.bonus}× damage.`);
             if (e.type === 'interrupted') broken.set(e.id, state.tick);
             if (e.type === 'token' || e.type === 'traded') { profile.recent = structuredClone(state.recent); saveProfile(profile); if (e.type === 'token') feed(`<span class="epic">Tier ${TIER_NAMES[e.set]} token</span> ${e.n}`); setTimeout(keepRun, 0); }
             if (e.type === 'coin') { profile.gold = (profile.gold ?? 0) + e.amount; saveProfile(profile); feed(money(e.amount)); }

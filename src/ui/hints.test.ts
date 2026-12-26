@@ -5,9 +5,9 @@ const now = (n: Partial<Now>): Now => ({ town: false, ghost: false, stick: true,
 const moved = new Set<HintId>(['move']);
 
 describe('new players\' hints', () => {
-  it('leads a new character from the board to handing in, to their trainer in the city, and out again', () => {
-    expect(hintDue(now({ offers: true }), moved)).toBe('board'); expect(hintDue(now({ town: true }), new Set<HintId>([...moved, 'board', 'handIn', 'home', 'train']))).toBe('fly');
-    const landed = new Set<HintId>([...moved, 'fly']);
+  it('leads a new character from the board to handing in, and to their trainer in the city', () => {
+    expect(hintDue(now({ offers: true }), moved)).toBe('board'); expect(hintDue(now({ town: true }), new Set<HintId>([...moved, 'board', 'handIn', 'home', 'train']))).toBe(null);
+    const landed = moved;
     expect(hintDue(now({ offers: true }), landed)).toBe('board');
     expect(hintDue(now({ arrow: true }), landed)).toBe('arrow');
     expect(hintDue(now({ arrow: true, fighting: true, bigReady: true }), landed)).toBe('big');
@@ -19,7 +19,7 @@ describe('new players\' hints', () => {
   it('points out better gear in the bag once, never in a fight', () => {
     expect(hintDue(now({ town: true, gear: true }), moved)).toBe('gear');
     expect(hintDue(now({ fighting: true, gear: true }), moved)).toBe(null);
-    expect(hintDue(now({ town: true, gear: true }), new Set<HintId>(['move', 'gear']))).toBe('fly');
+    expect(hintDue(now({ town: true, gear: true }), new Set<HintId>(['move', 'gear']))).toBe(null);
   });
   it('sends every new character to the board first, whatever was done before, but not in a fight', () => {
     for (const done of [new Set<HintId>(), new Set(HINTS)]) expect(hintDue(now({ first: true, offers: true, stick: false }), done)).toBe('board');
