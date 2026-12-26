@@ -1,7 +1,7 @@
 // Fighting: auto attack, the hit table, abilities, rage, talents, styles, shots, spells and moves for packs.
 import { describe, expect, it } from 'vitest';
 import { petOut, cycleTargets, mobAvoid, setStyle } from './sim';
-import { crushing, glancing, CLASS_TALENTS, RUN, dealtBy, mobScale, TALENTS, canLearn, pointsAt, talent, mods, abilityFigure, rankGain, talentFx, validTalents } from './talents';
+import { crushing, glancing, RUN, dealtBy, mobScale, TALENTS, canLearn, pointsAt, talent, mods, abilityFigure, rankGain, talentFx, validTalents } from './talents';
 import { type ClassId, CLASSES, kitOf, ratingFor, stylesOf, type Item } from './loot';
 import { ARPG, ATTACKERS, CAST, spellOf, TWIN, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, CHANNELS, ABILITY_SCALE, ABILITIES, ABILITY_IDS, AUTO, CHARGE, DEFENCE, ENEMIES, GCD, MOUNT_LEVEL, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, WEAPON_TYPES, DEMON_IDS, demonLevel, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
 import type { Enemy, GameEvent, State } from './types';
@@ -234,7 +234,7 @@ describe('abilities', () => {
   });
 
   it('Cleave: a blow that hits several (more with Improved Cleave)', () => {
-    const make = (cleave = 0) => { const s = sure(at(ABILITIES.cleave.level, ['goblin', 0, -1.3], ['goblin', 1, -1], ['goblin', -1, -1], ['goblin', 0.6, -1.5], ['goblin', -0.6, -1.5], ['goblin', 0, -1.8])); s.enemies.forEach(e => { e.hp = 999; e.cd = 99; }); s.player.rage = 50; if (cleave) s.fx = { ...s.fx, ...talentFx({ cleave }) }; return s; };
+    const make = (improvedCleave = 0) => { const s = sure(at(ABILITIES.cleave.level, ['goblin', 0, -1.3], ['goblin', 1, -1], ['goblin', -1, -1], ['goblin', 0.6, -1.5], ['goblin', -0.6, -1.5], ['goblin', 0, -1.8])); s.enemies.forEach(e => { e.hp = 999; e.cd = 99; }); s.player.rage = 50; if (improvedCleave) s.fx = { ...s.fx, ...talentFx({ improvedCleave }) }; return s; };
     const hits = (s: State) => run(s, secs(0.5), k => ({ strike: k === 0, ability: k === 0 ? 'cleave' : null })).events.filter(e => e.type === 'hit' && e.kind === 'cleave').length;
     expect(hits(make())).toBe(ABILITIES.cleave.targets); expect(hits(make(1))).toBe(ABILITIES.cleave.targets + 1);
   });
@@ -334,43 +334,29 @@ describe('rage', () => {
     expect(run(k, secs(60)).s.player.rage).toBe(50);
   });
 
-  it('Battle Fury adds damage only at half rage or more', () => {
-    const s = arena(); s.fx = talentFx({ battleFury: 3 });
+  it('Death Wish adds damage only at half rage or more', () => {
+    const s = arena(); s.fx = talentFx({ deathWish: 1 });
     s.player.rage = 49; const low = mods(s).out;
-    s.player.rage = 50; expect(mods(s).out).toBeCloseTo(low * 1.15);
+    s.player.rage = 50; expect(mods(s).out).toBeCloseTo(low * 1.08);
   });
 });
 
 describe('talents', () => {
-  it('a point every level from 10, as WoW\'s (51 by 60); rows of three, each opening after 5 points per row above (so a row opens all at once)', () => {
-    expect(TALENTS.every(x => TALENTS.filter(y => y.tier === x.tier).length === 3)).toBe(true);
-    expect(TALENTS.every(x => !x.level)).toBe(true); // (nothing on a row waits for a level of its own)
+  it('a point every level from 10, as WoW\'s (51 by 60); a row opens all at once, after 5 points in its own tree for each row above it', () => {
     expect(pointsAt(9)).toBe(0); expect(pointsAt(10)).toBe(1); expect(pointsAt(11)).toBe(2); expect(pointsAt(60)).toBe(51);
     expect(canLearn({}, 9, 'cruelty')).toBe(false); // no point before level 10
     expect(canLearn({}, 10, 'cruelty')).toBe(true); // the first at level 10
-    expect(canLearn({ cruelty: 4 }, 20, 'flurry')).toBe(false); // row 2 needs 5 points above
-    expect(canLearn({ cruelty: 2, toughness: 3 }, 20, 'flurry')).toBe(true); // (any of the rows above count)
-    expect(canLearn({ cruelty: 2, toughness: 3 }, 14, 'flurry')).toBe(false); // (only five points by level 14)
-    expect(talent('cleave')!.max).toBe(3);
-    // Every class: with the points above spent on anything, the whole row can be learned (Steve 2026-12-23).
-    for (const [cls, tree] of Object.entries(CLASS_TALENTS) as [ClassId, typeof TALENTS][]) for (let tier = 0; tier < 6; tier++) for (const skip of [0, 1, 2]) {
-      const t: Record<string, number> = {}; let left = tier * 5;
-      for (const x of tree.filter(x => x.tier < tier).sort((a, b) => (a.col === skip ? 1 : 0) - (b.col === skip ? 1 : 0))) { const n = Math.min(left, x.max); if (n) t[x.id] = n; left -= n; }
-      expect(tree.filter(x => x.tier === tier && canLearn(t, 60, x.id, cls)).length, `${cls} row ${tier + 1}`).toBe(3);
-    }
+    expect(canLearn({ cruelty: 4 }, 20, 'unbridledWrath')).toBe(false); // row 2 needs 5 points above it
+    expect(canLearn({ cruelty: 2, boomingVoice: 3 }, 20, 'unbridledWrath')).toBe(true); // (in any of its tree's talents)
+    expect(canLearn({ cruelty: 2, deflection: 3 }, 20, 'unbridledWrath')).toBe(false); // (but not another tree's)
+    expect(canLearn({ cruelty: 2, boomingVoice: 3 }, 14, 'unbridledWrath')).toBe(false); // (only five points by level 14)
+    expect(talent('improvedCleave')!.max).toBe(3);
     expect(canLearn({ cruelty: 5 }, 40, 'cruelty')).toBe(false);
-    expect(validTalents({ cruelty: 2, whirlwind: 1 }, 24)).toEqual({ cruelty: 2 }); // (talents that went are given back)
+    expect(validTalents({ cruelty: 2, unbridledWrath: 1 }, 24)).toEqual({ cruelty: 2 }); // (what doesn't stand is given back)
   });
 
-  it('there are more ranks than points, so the tree is a choice', () => {
-    expect(TALENTS.reduce((a, t) => a + t.max, 0)).toBeGreaterThan(pointsAt(60));
-  });
-
-  it('talents do what they say', () => {
-    const fx = talentFx({ toughness: 5, cruelty: 3 });
-    expect(fx.hp).toBe(40); expect(fx.crit).toBeCloseTo(0.06);
-    const s = newGame(1, 7, { level: 28, xp: 0, talents: { toughness: 5 } });
-    expect(s.player.maxHp).toBe(100 + 40 + 53); // (level 28's Stamina)
+  it('there are more ranks than points, so the trees are a choice', () => {
+    expect(TALENTS.reduce((a, t) => a + t.max, 0)).toBeGreaterThan(pointsAt(60) * 2);
   });
 
   it('Shockwave: Charge stuns everything near where you land', () => {
@@ -382,7 +368,7 @@ describe('talents', () => {
   });
 
   it('Sweeping Strikes: Overpower hits everything around you', () => {
-    const s = sure(at(lv(14), ['minion', 0, -1.6], ['minion', 0, 1.6])); s.fx = { ...s.fx, ...talentFx({ sweep: 1 }) };
+    const s = sure(at(lv(14), ['minion', 0, -1.6], ['minion', 0, 1.6])); s.fx = { ...s.fx, ...talentFx({ sweepingStrikes: 1 }) };
     s.enemies.forEach(e => { e.hp = 999; e.cd = 99; });
     s.player.overpowerT = 1; s.player.rage = 50;
     const r = run(s, secs(0.5), press('overpower'));
@@ -391,7 +377,7 @@ describe('talents', () => {
 });
 
 describe('fighting styles and weapon types', () => {
-  const weapon = (kind: 'one' | 'two', w: 'sword' | 'axe' | 'mace' | 'spear', id = 1): Item => ({ id, kind, name: 'x', level: 1, weapon: w, damage: ratingFor(1), suffixes: [], stats: {} });
+  const weapon = (kind: 'one' | 'two', w: 'sword' | 'axe' | 'mace' | 'spear' | 'dagger' | 'fist' | 'staff', id = 1): Item => ({ id, kind, name: 'x', level: 1, weapon: w, damage: ratingFor(1), suffixes: [], stats: {} });
 
   it('two-handed and dual wield deal more and take more than weapon and shield', () => {
     const s = arena(); s.level = 18; s.kit = kitOf({ two: { id: 1, kind: 'two', name: 'x', level: 1, weapon: 'sword', damage: 10, suffixes: [], stats: {} }, off: { id: 2, kind: 'one', name: 'y', level: 1, weapon: 'sword', damage: 10, suffixes: [], stats: {} } });
@@ -406,7 +392,7 @@ describe('fighting styles and weapon types', () => {
 
   it('every style and weapon deals the same auto-attack damage over time', () => {
     const base = AUTO.shield.damage / AUTO.shield.speed;
-    for (const style of ['shield', 'two', 'dual'] as const) for (const w of ['sword', 'axe', 'mace', 'spear'] as const) {
+    for (const style of ['shield', 'two', 'dual'] as const) for (const w of ['sword', 'axe', 'mace', 'spear', 'dagger', 'fist', 'staff'] as const) {
       const a = AUTO[style], wt = WEAPON_TYPES[w];
       const dps = a.damage * wt.speed / (a.speed * wt.speed) + (a.off ? a.off / a.speed : 0);
       expect(dps / base, `${style} ${w}`).toBeGreaterThan(0.98); expect(dps / base, `${style} ${w}`).toBeLessThan(1.02);
@@ -429,6 +415,18 @@ describe('fighting styles and weapon types', () => {
     const s = at(18, ['brute', 0, -1.6]); s.kit = kitOf({ off: weapon('one', 'sword') }); setStyle(s, 'dual'); sure(s); s.enemies[0].hp = 99999; s.enemies[0].cd = 99;
     const r = run(s, secs(4), k => ({ strike: k === 0 }));
     expect(r.events.filter(e => e.type === 'swing' && e.hand === 'off').length).toBeGreaterThan(1);
+  });
+
+  it('a fist weapon\'s hand now and then strikes again at once', () => {
+    const again = (w: 'fist' | 'dagger') => { // (how many of 200 first swings another follows before the timer would let it)
+      let n = 0;
+      for (let k = 0; k < 200; k++) {
+        const s = at(18, ['brute', 0, -1.6]); s.kit = kitOf({ main: weapon('one', w) }); setStyle(s, 'shield'); sure(s); s.seed = k * 7919 + 1; s.enemies[0].hp = 99999; s.enemies[0].cd = 99;
+        if (run(s, secs(mods(s).swingTime * 0.8), i => ({ strike: i === 0 })).events.filter(e => e.type === 'swing').length > 1) n++;
+      }
+      return n / 200;
+    };
+    expect(again('dagger')).toBe(0); const f = again('fist'); expect(f).toBeGreaterThan(0.02); expect(f).toBeLessThan(0.09);
   });
 
   it('two-handed swings catch a second enemy in reach for half; a spear reaches further', () => {
@@ -591,8 +589,8 @@ describe('moves for packs (ARPG: Steve 2026-12-20, "do all, as long as classes s
     const drain = cast('warlock', 'drainlife'), c = CHANNELS.drainlife!, next = run(drain, secs(c.ticks * c.every + 0.2), k => ({ ability: k === 90 ? 'shadowbolt' as const : null }));
     expect(ticks(next)).toBe(c.ticks); expect(next.events.some(e => e.type === 'ability' && e.id === 'shadowbolt')).toBe(true);
     expect(run(drain, secs(c.ticks * c.every)).s.player.hp).toBeGreaterThan(drain.player.hp);
-    const flay = run(cast('priest', 'mindflay'), secs(1.4), k => ({ ability: k === 75 ? 'flashheal' as const : null }));
-    expect(ticks(flay)).toBe(1); expect(flay.s.enemies[0].slow).toBeGreaterThan(0);
+    const flay = run(cast('priest', 'mindflay'), secs(2.2), k => ({ ability: k === secs(GCD) + 1 ? 'flashheal' as const : null }));
+    expect(ticks(flay)).toBe(2); expect(flay.s.enemies[0].slow).toBeGreaterThan(0);
   });
   it("Rain of Fire's fireballs come down on their targets one after another, none on one that's gone by then", () => {
     const cast = () => { const s = ranged('warlock', 20, ...pack.slice(0, 5)); for (const e of s.enemies) { e.hp = 9999; e.maxHp = 9999; e.cd = 99; } return run(s, 1, press('rainoffire')).s; };

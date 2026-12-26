@@ -1,8 +1,8 @@
 // What each class does.
 import { describe, expect, it } from 'vitest';
 import { setStyle, step } from './sim';
-import { addFx, mods, talentFx, validTalents } from './talents';
-import { itemFx, kitOf, ratingFor, rollItem, stylesOf, usable, type Item } from './loot';
+import { mods, validTalents } from './talents';
+import { CLASSES, itemFx, kitOf, ratingFor, rollItem, stylesOf, usable, type Item } from './loot';
 import { zoneSeed } from './world';
 import { ABILITIES, CAMP, ENEMIES, STEALTH, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
 import type { State, GameEvent } from './types';
@@ -113,12 +113,9 @@ describe('the Archer', () => {
     expect(itemFx({ id: 1, kind: 'head', name: 'h', level: 1, suffixes: [], stats: { agi: 10 } }, 'knight').damage ?? 0).toBe(0);
   });
   it('her own talent tree; its talents work on her moves', () => {
-    expect(validTalents({ cruelty: 5, impArcane: 3 }, 28, 'archer')).toEqual({ impArcane: 3 }); // (the Knight's don't carry over)
-    const s = archer(9, ['brute', 0, -8], ['goblin', 1, -9], ['goblin', -1, -9], ['goblin', 0, -10], ['goblin', 2, -8], ['goblin', -2, -8], ['goblin', 1, -11], ['goblin', -1, -11]); s.player.rage = 100;
-    for (const e of s.enemies) { e.hp = 99999; e.state = 'stunned'; e.t = 99; }
-    s.talents = { impMultishot: 1 }; s.fx = addFx(talentFx(s.talents, 'archer'), s.gear);
-    const r = run(s, 1, press('multishot')); // (at once: an arrow each)
-    expect(r.events.filter(e => e.type === 'shot' && e.mine).length - run(s, 1).events.filter(e => e.type === 'shot' && e.mine).length).toBe(ABILITIES.multishot.targets + 1);
+    expect(validTalents({ cruelty: 5, efficiency: 3 }, 28, 'archer')).toEqual({ efficiency: 3 }); // (the Knight's don't carry over)
+    const s = archer(9); s.talents = { barrage: 3 };
+    expect(mods(s).rank('multishot') / mods(archer(9)).rank('multishot')).toBeCloseTo(1.21); expect(mods(s).rank('arcane')).toBeCloseTo(mods(archer(9)).rank('arcane'));
   });
   it('drops: all her own class\'s', () => {
     let seed = 3, own = 0;
@@ -414,14 +411,16 @@ describe('the Rogue', () => {
     s.enemies[0].hp = 15000;
     expect(run(s, secs(0.6), press('eviscerate')).events.some(x => x.type === 'hit' && x.kind === 'execute')).toBe(true);
   });
-  it('wears leather and fights with one-handed swords and maces only: one blade, or two from level 20', () => {
+  it('wears leather and fights with any one-handed weapon only: one blade, or two from level 20', () => {
     const leather = { id: 1, kind: 'head', name: 'h', level: lv(1), material: 'leather', suffixes: [], stats: {} } as Item;
     const plate = { id: 2, kind: 'head', name: 'h', level: lv(1), suffixes: [], stats: {} } as Item;
     const axe = { ...blade(3, 1), weapon: 'axe' } as Item, two = { ...blade(4, 1), kind: 'two' } as Item, shield = { id: 5, kind: 'shield', name: 's', level: lv(1), suffixes: [], stats: {} } as Item;
     expect([leather, blade(6, 1), blade(7, 1, 'mace')].map(i => usable('rogue', i))).toEqual([true, true, true]);
-    expect([plate, axe, two, shield].map(i => usable('rogue', i))).toEqual([false, false, false, false]);
-    const dagger = { ...blade(8, 1), weapon: 'dagger' } as Item;
-    expect([usable('rogue', dagger), usable('knight', dagger)]).toEqual([true, false]); // (daggers: hers alone)
+    expect([plate, two, shield].map(i => usable('rogue', i))).toEqual([false, false, false]);
+    const dagger = { ...blade(8, 1), weapon: 'dagger' } as Item, fist = { ...dagger, weapon: 'fist' } as Item;
+    const wields = (i: Item) => CLASSES.filter(c => usable(c, i)); // (WoW's proficiencies)
+    expect(wields(fist).sort()).toEqual(['druid', 'knight', 'rogue']); expect(wields(dagger).sort()).toEqual(['druid', 'knight', 'rogue']);
+    expect(wields(axe)).toContain('rogue'); expect(wields({ ...two, weapon: 'staff' })).toEqual(['druid']);
     const kit = kitOf({ main: blade(1, 10), off: blade(2, 10) }, 'rogue');
     expect(stylesOf(kit, 19)).toEqual(['shield']); expect(stylesOf(kit, 20)).toEqual(['shield', 'dual']); // (Steve: a reward at 20)
     expect(stylesOf(kitOf({ main: blade(1, 10), off: blade(2, 10) }, 'knight'), 20)).toEqual(['shield']); // (the Warrior's at 30)

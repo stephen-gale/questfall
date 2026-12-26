@@ -867,8 +867,8 @@ def barrowlegion():
 
 # ---- the Warrior's, one for each kind of weapon ----
 
-_HELD = {'sword': ('moonsteel_broadsword', 1.3, .04), 'axe': ('arced_war_axe', 1.42, .2), 'mace': ('blackrock_mace', 1.5, .24), 'spear': ('relentless_edge', 1.7, .42)}
-_GREAT = {'sword': ('icefall', 1.35, .06), 'axe': ('gorehowl', 1.55, .24), 'mace': ('volcanic_hammer', 1.6, .3), 'spear': ('vigil_maul', 1.75, .42)}
+_HELD = {'sword': ('moonsteel_broadsword', 1.3, .04), 'axe': ('arced_war_axe', 1.42, .2), 'mace': ('blackrock_mace', 1.5, .24), 'spear': ('relentless_edge', 1.7, .42), 'dagger': ('deadly_kris', 1.35, .06), 'fist': ('muggs_crosser', 1.14, .04)}
+_GREAT = {'sword': ('icefall', 1.35, .06), 'axe': ('gorehowl', 1.55, .24), 'mace': ('volcanic_hammer', 1.6, .3), 'spear': ('vigil_maul', 1.75, .42), 'dagger': ('deadly_kris', 1.45, .06), 'fist': ('hurd_smasher', 1.05, .04)}
 def _held(p, w, ang, great=False, rim='#ffe0b0', at=(0, 0), halo=None, k=1.0, flip=False):
     n, z, s = (_GREAT if great else _HELD)[w]; t = math.radians(ang); p.lay(model(n, z * k, (at[0] + math.sin(t) * s, at[1] - math.cos(t) * s), ang, flip, rim=rim, shine=.65, light=1.1), halo=halo, halok=.6)
 
@@ -885,5 +885,5 @@ def _thunderclap(w):
     p = Pic('#2868c8', '#041234', seed=186, glow=(0, -.4)); q = np.hypot(X, (Y + .6) / .34)
     for r, k in ((.45, 1.0), (.95, .9)): p.add(ramp(np.clip(1.15 - np.abs(q - r) * 6 + (fbm(X * 4, Y * 8, 3) - .5) * .7, 0, 1), *STORM) * k)
     _held(p, w, 18, rim='#a0d0ff', at=(-.02, .06), halo='#4090ff', k=.95); p.add(bolt((-.05, -.6), (-.95, .3), '#60a8ff', .035, 6, .5, 3)); p.add(bolt((.05, -.6), (.95, .25), '#60a8ff', .035, 9, .5, 3)); p.add(flare('#90c8ff', (0, -.62), .24, 1.1)); return p
-for _w in ('sword', 'axe', 'mace', 'spear'):
+for _w in ('sword', 'axe', 'mace', 'spear', 'dagger', 'fist'):
     for _n, _f in (('heroic', _heroic), ('charge', _charge), ('cleave', _cleave), ('rend', _rend), ('overpower', _overpower), ('execute', _execute), ('thunderclap', _thunderclap)): ICONS[f'{_n}_{_w}'] = (lambda f=_f, w=_w: f(w))

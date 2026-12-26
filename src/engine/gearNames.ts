@@ -66,6 +66,7 @@ export const BLUE_SUITS: Record<ArmourType, Suit[]> = {
 type Arm = readonly [look: string, name: string]; // (the model, public/models/props/gw_<look>.glb)
 type Rack = Partial<Record<WeaponType, readonly Arm[]>>;
 const SPEARS: Arm[] = [['worn_spear', 'Short Spear'], ['mire_spear', 'Muckdweller Spear'], ['minuteman_pike', 'Minuteman Pike'], ['nether_trident', 'Nether Trident'], ['irontree_spear', 'Irontree Spear'], ['huntmasters_halberd', 'Huntmaster\'s Halberd']];
+const STAVES: Arm[] = [['gnarled_staff', 'Gnarled Staff'], ['medicine_staff', 'Medicine Staff'], ['magician_staff', 'Magician Staff'], ['monks_staff', 'Monk\'s Staff'], ['solstice_staff', 'Solstice Staff'], ['magus_staff', 'Magus Long Staff']]; // (the casters', and the Druid's in both hands)
 /** The greens' weapons, by class of level: in one hand, in two, and those shot. */
 export const GREEN_ARMS: Record<'one' | 'two' | 'ranged', Rack> = {
   one: {
@@ -74,22 +75,25 @@ export const GREEN_ARMS: Record<'one' | 'two' | 'ranged', Rack> = {
     mace: [['worn_mace', 'Militia Hammer'], ['ringed_blackjack', 'Wicked Blackjack'], ['stout_hammer', 'Stout Battlehammer'], ['blackrock_mace', 'Blackrock Mace'], ['sequoia_hammer', 'Sequoia Hammer'], ['volcanic_hammer', 'Volcanic Hammer']],
     spear: SPEARS,
     dagger: [['worn_dagger', 'Militia Dagger'], ['webfang', 'Venom Web Fang'], ['hook_dagger', 'Hook Dagger'], ['battle_knife', 'Battle Knife'], ['cross_dagger', 'Cross Dagger'], ['deadly_kris', 'Deadly Kris']],
+    fist: [['brass_knuckles', 'Brass Knuckles'], ['heavy_knuckles', 'Heavy Iron Knuckles'], ['slicing_claw', 'Slicing Claw'], ['deadly_fist_blades', 'Deadly Fist Blades'], ['bone_shredder', 'White Bone Shredder'], ['jagged_bone_fist', 'Jagged Bone Fist']],
   },
   two: {
     sword: [['worn_greatsword', 'Tarnished Bastard Sword'], ['merc_sword', 'Merc Sword'], ['espadon', 'Espadon'], ['long_falx', 'Dacian Falx'], ['moonsteel_broadsword', 'Moonsteel Broadsword'], ['dark_zweihander', 'Zweihander']],
     axe: [['worn_battleaxe', 'Large Axe'], ['copper_battleaxe', 'Copper Battle Axe'], ['bearded_axe', 'Bearded Axe'], ['twin_battleaxe', 'Battle Axe'], ['midnight_axe', 'Midnight Axe'], ['silveredged_axe', 'Silver-Edged Axe']],
     mace: [['worn_club', 'Large Club'], ['gnoll_warclub', 'Heavy Gnoll War Club'], ['solid_maul', 'Solid Iron Maul'], ['barons_baton', 'Baron\'s Baton'], ['rock_pulverizer', 'Rock Pulverizer'], ['demon_smasher', 'Demon Smasher']],
     spear: SPEARS,
+    staff: STAVES,
   },
   ranged: {
     bow: [['ash_shortbow', 'Hornwood Recurve Bow'], ['foresters_bow', 'Farstrider\'s Forest Bow'], ['recruits_bow', 'Thalassian Recruit\'s Bow'], ['broad_recurve', 'Huntsman\'s Recurve Bow'], ['nightwatch_bow', 'Sentinel\'s Night Bow'], ['silver_ranger_bow', 'Silver Ranger\'s Shortbow']],
     crossbow: [['xbow_hunting', 'Light Crossbow'], ['xbow_hunting', 'Light Crossbow'], ['xbow_hunting', 'Light Crossbow'], ['xbow_vigil', 'Silver Crossbow'], ['xbow_loyalist', 'Gilneas Loyalist Boltshot'], ['xbow_rebel', 'Pyrewood Rebel Boltshot']],
-    staff: [['gnarled_staff', 'Gnarled Staff'], ['medicine_staff', 'Medicine Staff'], ['magician_staff', 'Magician Staff'], ['monks_staff', 'Monk\'s Staff'], ['solstice_staff', 'Solstice Staff'], ['magus_staff', 'Magus Long Staff']],
+    staff: STAVES,
     wand: [['starshard_wand', 'Lesser Magic Wand'], ['briar_wand', 'Shadow Wand'], ['opaque_wand', 'Opaque Wand'], ['dire_wand', 'Dire Wand'], ['greatermystic_wand', 'Greater Mystic Wand'], ['lunar_wand', 'Lunar Wand']],
   },
 };
 const rise = (a: Arm, b: Arm, c: Arm, d: Arm, e: Arm) => [a, a, b, c, d, e]; // (the first from level 1 to 20)
 const PIKES = rise(['tribal_spear', 'Headhunter\'s Spear'], ['gargoyles_bite', 'Gargoyle\'s Bite'], ['frostbarb_spear', 'Ice Barbed Spear'], ['diabolic_skiver', 'Diabolic Skiver'], ['needler', 'The Needler']);
+const FINE_STAVES = rise(['staff_westfall', 'Staff of Westfall'], ['crescent_staff', 'Crescent Staff'], ['duskwood_staff', 'Black Duskwood Staff'], ['soulkeeper', 'Soulkeeper'], ['hale_magefire', 'Staff of Hale Magefire']);
 /** And the blues': none a boss's own (bossLoot.ts), but the bows and crossbows, of which WoW's blues are nearly all his. */
 export const BLUE_ARMS: Record<'one' | 'two' | 'ranged', Rack> = {
   one: {
@@ -98,17 +102,19 @@ export const BLUE_ARMS: Record<'one' | 'two' | 'ranged', Rack> = {
     mace: rise(['barons_scepter', 'Baron\'s Scepter'], ['cold_forged', 'Cold Forged Hammer'], ['cruel_hand', 'The Cruel Hand of Timmy'], ['bludstone', 'Bludstone Hammer'], ['serenity', 'Serenity']),
     spear: PIKES,
     dagger: rise(['toxic_revenger', 'Toxic Revenger'], ['scarlet_kris', 'Scarlet Kris'], ['shadowmancer_claw', 'Claw of the Shadowmancer'], ['frightalon', 'Frightalon'], ['heartseeker', 'Heartseeker']),
+    fist: rise(['bone_knuckles', 'Bone Knuckles'], ['cell_keepers_claws', 'Cell Keeper\'s Claws'], ['muggs_crosser', 'Mugg\'s Crosser'], ['vilerend_slicer', 'Vilerend Slicer'], ['blood_talon', 'Blood Talon']),
   },
   two: {
     sword: rise(['archaic_defender', 'Archaic Defender'], ['silverwrought_champion', 'Truesilver Champion'], ['sandlash', 'Sul\'thraze the Lasher'], ['witchfury', 'Witchfury'], ['blade_hanna', 'Blade of Hanna']),
     axe: rise(['rockslicer', 'Rockslicer'], ['taskmaster_axe', 'Taskmaster Axe'], ['bonesplitter_greataxe', 'Whirlwind Axe'], ['headsmans_cleaver', 'Executioner\'s Cleaver'], ['runeglass_reaper', 'Arcanite Reaper']),
     mace: rise(['foe_reaper', 'Foe Reaper'], ['enchanted_battlehammer', 'Enchanted Battlehammer'], ['malowns_slam', 'Malown\'s Slam'], ['earthshaker_maul', 'Hammer of the Titans'], ['pulverizer', 'Dark Iron Pulverizer']),
     spear: PIKES,
+    staff: FINE_STAVES,
   },
   ranged: {
     bow: rise(['searing_bow', 'Bow of Searing Arrows'], ['venomspit_bow', 'Venomstrike'], ['baelog_bow', 'Baelog\'s Shortbow'], ['houndmaster_bow', 'Houndmaster\'s Bow'], ['bonewing_bow', 'Ancient Bone Bow']),
     crossbow: rise(['xbow_talon', 'Blackcrow'], ['xbow_talon', 'Blackcrow'], ['xbow_talon', 'Blackcrow'], ['stoneshatter', 'Stoneshatter'], ['xbow_carver', 'Bloodseeker']),
-    staff: rise(['staff_westfall', 'Staff of Westfall'], ['crescent_staff', 'Crescent Staff'], ['duskwood_staff', 'Black Duskwood Staff'], ['soulkeeper', 'Soulkeeper'], ['hale_magefire', 'Staff of Hale Magefire']),
+    staff: FINE_STAVES,
     wand: rise(['gravestone_rod', 'Gravestone Scepter'], ['gravestone_rod', 'Gravestone Scepter'], ['frostsnap_wand', 'Cold Snap'], ['banshee_finger', 'Banshee Finger'], ['wand_allistarj', 'Wand of Allistarj']),
   },
 };

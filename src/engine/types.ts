@@ -53,12 +53,15 @@ export interface Player {
   trapCd: number; // seconds till Frost Trap can be set again
   gcd: number; // seconds left of the global cooldown
   chargeCd: number; clapCd: number; invuln: number;
+  ran?: number; // seconds you've been running without a stop (HUNT)
+  dazeT?: number; // seconds left of being dazed (DAZE)
   overpowerT: number; // > 0: Overpower ready (a target dodged or parried); it keeps until used or nothing's fighting you
   rage: number; // kept for the whole run: it never drains
   mounted: boolean; runT: number; // on your mount; seconds run (moving, not fighting) toward mounting
   shield?: number; // Power Word: Shield (or Mana Shield, Divine Shield): what's left of it (taken before health; the Priest's full again between fights)
   cds?: Partial<Record<AbilityId, number>>; // the later skills' cooldowns (skills.ts): seconds left
   boost?: { id: SkillId; n: number; bonus: number }; // the next `n` auto attacks hit `bonus` harder (Skill.next): counted in blows, never by the clock
+  flurry?: number; enraged?: number; free?: true; sure?: true; saved?: true; // (talents: Effects.flurry's quick blows left, .enrage's hard ones, a move that costs nothing, a finisher that works on anyone, and .cheat used this fight)
   fury?: number; furyN?: number; // the fury (FURY): auto attacks landed towards it, and, once it's full, its blows left
   press?: { id: AbilityId; t: number; fight?: true }; // a button pressed while a move was still on its way (PRESS): it goes off as soon as it can
   hearthT: number; // > 0: casting the Hearthstone, seconds left (moving or using anything stops it; a hit sets it back)
@@ -87,6 +90,7 @@ export interface Enemy {
   sunderT: number; // Sunder Armor: seconds left of taking more damage
   markT?: number; // Hunter's Mark: the same, the Archer's
   dots?: { id: SkillId; n: number; t: number; dmg: number }[]; // the later skills' damage over time, each on its own beside `bleed`: ticks left, seconds to the next, a tick's damage
+  wound?: { n: number; t: number; dmg: number }; // what a crit left (Effects.wound): ticks left, seconds to the next, a tick's damage
   poison?: boolean; // its damage over time is Serpent Sting's (shown so), not Rend's
   wander?: Vec; // waiting at camp: where it's pacing to
   bolting?: boolean; // this wind-up is for its bolt (EnemyDef.bolt), not a blow
@@ -96,6 +100,7 @@ export interface Enemy {
   cds?: number[]; // seconds till he can use each of his moves again
   called?: number; // how many times he has called for help this fight
   raging?: boolean; // his enrage is on
+  via?: Vec; lostT?: number; // after you out of sight: the spot on your trail it's making for, and how long it's had none (HUNT)
   lockT?: number; // interrupted: s till it can cast again (it fights in melee meanwhile)
   named?: string; // a Wanted quest's outlaw (QuestDef.outlaw, WANTED): his own name; tougher, at his landmark with a guard
   torch?: true; // holds a lit torch (drawn in his off hand)
@@ -136,14 +141,16 @@ export interface RareRoll { tick: number; up?: { camp: number; name: string } }
 /** The zones flown to and quests taken lately, most recent first (kept with the character). */
 export interface Recent { honour?: number; /* Honourable Kills (rivals.ts), kept for good */ reps?: Partial<Record<RepId, number>>; /* points with each faction (reputation.ts), kept for good */ zones: ZoneKind[]; quests: QuestId[]; been?: ZoneKind[]; rifts?: string[]; /* the steps of the road you've beaten (Step.id) */ arms?: string[]; /* the bosses' own weapons and shields you've had (BossArm.look) */ tokens?: Record<string, number>; /* bosses' tokens not yet traded, by set (SetTier) */ road?: string; /* the furthest one open to a character from before the road ('' none) */ done?: Partial<Record<ZoneKind, number>>; paths?: ZoneKind[]; places?: Partial<Record<ZoneKind, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Goldshire, Elwynn Forest's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); places: each zone's places (`placesOf`) found, kept for good (once `explored`, by the chunks of the old maps) // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
 
-/** Your dungeon or raid (rifts.ts), kept till its boss is down or you start another: which step of the road, how full its bar
- *  (RIFT.need) and where you stepped out. `on`: you're in it (else it waits as you left it while you're in the city). */
+/** Your dungeon or raid (rifts.ts), kept till its boss is down or you start another: which step of the road and
+ *  where you stepped out. `on`: you're in it (else it waits as you left it while you're in the city). */
 export interface Rift {
-  id: string; /* Step.id */ zone: ZoneKind; fill: number; at: Vec; face: number;
+  id: string; /* Step.id */ zone: ZoneKind; at: Vec; face: number;
   on?: true;
   home?: Vec; // its boss down, the dungeon over: the portal back to the city
   fell?: true; // you've fallen in it
   rep?: number; // the reputation it's earned so far (REPUTATION), told once it's done
+  camps?: CampState[]; // while you're out of it: those of its camps you've killed any of, as you left them
+  met?: number[]; left?: number[]; // a raid's other bosses you've come up to, and those you then went on past (the arrow leaves them be)
   armed?: true; // (and you've been clear of that since, so stepping in is meant)
 }
 
@@ -188,6 +195,7 @@ export interface State {
   nodes?: { seed: number; list: QuestNode[] }; // the things for gather and use quests taken in the zone you're in (laid out afresh each visit: `seed` the layout's)
   recent: Recent; // the zones flown to and quests taken lately (kept with the character): offers lean away from them
   rift?: Rift;
+  trail?: Vec[]; // in a dungeon: the way you've come lately (HUNT), oldest first
   rival?: { m: number; who: Rival }; // the rival who'll come for you next, and metres till he does (RIVAL)
   boss: number | null; // the Chieftain's id while he's up (a Chieftain quest's kills are done)
   /** Items lying on the ground (walk over one to pick it up), and those picked up this run. */
@@ -239,7 +247,7 @@ export interface Input {
 
 export type GameEvent =
   | { type: 'mats'; got: Mats; from: 'quest' | 'mob' | 'ore' | 'herb' | 'fish'; pos: Vec; at?: number } // (professions: materials, straight to the store; `at`: which of the zone's spots)
-  | { type: 'proc'; what: 'burn' | 'drain' | 'rally'; id: number; pos: Vec } // (an enchantment going off)
+  | { type: 'proc'; what: 'burn' | 'drain' | 'rally' | 'free' | 'ready' | 'saved'; id: number; pos: Vec } // (an enchantment going off)
   | { type: 'swing'; step: number; hand: 'main' | 'off'; with: 'auto' | 'heroic' | 'cleave' }
   | { type: 'globe'; id: number; pos: Vec } | { type: 'globeTaken'; id: number; heal: number; pos: Vec } // (Last Stand: a health globe dropped, and picked up)
   | { type: 'bountiesDone'; zone: ZoneKind } | { type: 'bountiesTaken'; zone: ZoneKind } | { type: 'bountiesUp' } // (Last Stand: a zone's three bounties all done: the cache)
@@ -324,7 +332,7 @@ export type GameEvent =
   | { type: 'trap'; pos: Vec; radius: number } // the Archer's Frost Trap springs
   | { type: 'daze'; id: number; pos: Vec } // Concussive Shot slows its target
   | { type: 'riftIn'; id: string; zone: ZoneKind } // stepped into it (before its 'flew')
-  | { type: 'riftFull'; pos: Vec } // the bar full: the guardian comes, here
+  | { type: 'dazed' } // a blow from behind as you ran: slowed (DAZE)
   | { type: 'riftClear'; pos: Vec; id: string; zone: ZoneKind; clean?: true } // its boss down, the dungeon over: a portal home opens here (clean: you never fell in it)
   | { type: 'token'; set: SetTier; n: number; pos: Vec } // a boss's token of his set, straight to you (n: how many you have)
   | { type: 'traded'; set: SetTier } // tokens given for a piece (its 'pickup' with it)

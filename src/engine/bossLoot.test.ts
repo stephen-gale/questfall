@@ -7,7 +7,7 @@ import { mapOf } from './maps';
 import { ROAD, stepOf } from './rifts';
 import { idle, newGame, run } from './testkit';
 import { step, stoneAt } from './sim';
-import { RIFT, RIFT_LOOT } from './tuning';
+import { RIFT_LOOT } from './tuning';
 import { RACES_FOR } from '../ui/races';
 import type { WildKind } from './world';
 import { zoneSeed } from './world';
@@ -59,15 +59,20 @@ describe('bosses\' own weapons, shields and armour', () => {
         const item = bossItem(a, cls, 7, st);
         expect(usable(cls, item), `${cls}: ${a.name}`).toBe(true); expect(item.rarity).toBe(st.set ? 'epic' : 'blue');
         expect(isSetPiece(item)).toBe(false); expect(armOf(item)).toBe(a); expect(upgradeItem({ ...item })!.stats).toEqual(item.stats);
-        if (st.set && hasSet(cls, st.set)) { const mine = epicItem(cls, a.kind, 0, st.set), sum = (i: Item) => Object.values(i.stats).reduce((x, y) => x + y!, 0); if (mine && isSetPiece(mine)) expect(sum(item)).toBeLessThan(sum(mine)); }
+        if (st.set && hasSet(cls, st.set)) { const mine = epicItem(cls, item.kind, 0, st.set), sum = (i: Item) => Object.values(i.stats).reduce((x, y) => x + y!, 0); if (mine && isSetPiece(mine)) expect(sum(item)).toBeLessThan(sum(mine)); }
       }
     }
+  });
+  it('fist weapons go to those who punch, and a Druid\'s staff is a two-hander while a caster\'s stays ranged', () => {
+    const at = (n: string, cls: (typeof CLASSES)[number]) => { const a = BOSS_ARMS.find(x => x.name === n)!, st = ROAD.find(s => bossesOf(s.zone).some(b => a.from.includes(b)))!; return armsAt(bossesOf(st.zone), cls).includes(a) ? bossItem(a, cls, 7, st) : null; };
+    for (const c of ['knight', 'rogue', 'druid'] as const) expect(at('Bloodfist', c)).toMatchObject({ kind: 'one', weapon: 'fist' });
+    expect(at('Bloodfist', 'mage')).toBeNull(); expect(at('Hydrocane', 'druid')).toMatchObject({ kind: 'two', weapon: 'staff' }); expect(at('Hydrocane', 'mage')).toMatchObject({ kind: 'ranged', weapon: 'staff' });
   });
   it('comes from the boss you beat, about as often as RIFT_LOOT says', () => {
     const fell = (id: string, n: number) => {
       let own = 0; const boss = guardianIn(stepOf(id)!.zone)!, mine = armsFrom(boss, 'knight').map(a => a.name); expect(mine.length).toBeGreaterThan(0);
       let s0 = newGame(5, zoneSeed(7, 'town'), { level: 60 }); s0.player.pos = { ...stoneAt(s0)! }; s0.recent.road = ROAD[ROAD.length - 1].id; s0 = step(s0, { ...idle, rift: { id } }).state;
-      s0.rift!.fill = RIFT.need; s0 = run(s0, 1).s;
+      s0 = run(s0, 1).s;
       for (let k = 0; k < n; k++) {
         let s = structuredClone(s0); s.seed = k * 7919 + 1; const g = s.enemies.find(e => e.id === s.boss)!;
         s.enemies = [g]; g.state = 'chase'; g.t = 0; g.hp = 1; s.player.hp = s.player.maxHp = 1e6; s.player.pos = { x: g.pos.x + 1.6, z: g.pos.z };

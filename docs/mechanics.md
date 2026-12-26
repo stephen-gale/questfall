@@ -29,9 +29,9 @@ stats. Everything is saved in the browser (`warrior-character`).
   takes about the same number of hits at every level; the mobs keep their zone's levels (below), so you outgrow a zone as
   you level. A camp mob of your level takes about **twenty-four swings' worth** (enemy health is tripled for the WoW-style
   fight, Steve 2026-12-18: half again on the double it was; fewer with abilities).
-- **Talents**: **one point every level from level 10**, as WoW's (51 at level 60, of the 76 ranks in a tree), spent in a tree of six rows of
-  three (below); Reset is free. **They're learnt in your city**: tap the **barracks** (the Warrior), the **archery
-  range** (the Hunter) or the **Wizard's Sanctum** (the Mage: a pale mage tower with a spire in the city's roof colour and a glowing crystal, near the garrison (in place of a home, mill or smithy if no open ground is within 18 m of it), 19 m tall), from anywhere in the city, for the tree with Learn and Reset; they work straight away. With a point to spend
+- **Talents**: **one point every level from level 10**, as WoW's (51 at level 60), spent in any of the class's
+  three trees (below); Reset is free. **They're learnt in your city**: tap the **barracks** (the Warrior), the **archery
+  range** (the Hunter) or the **Wizard's Sanctum** (the Mage: a pale mage tower with a spire in the city's roof colour and a glowing crystal, near the garrison (in place of a home, mill or smithy if no open ground is within 18 m of it), 19 m tall), from anywhere in the city, for the trees with Learn and Reset; they work straight away. With a point to spend
   an orange **+** marks it on the maps, and the flight master's list marks the city
   "Talents" (the building no longer glows: Steve found it looked on fire). Talents aren't on the Character screen at all, and no red dot shows for a point to spend.
   With the first point a card explains talents (once per character, after the ding's other cards): what they do, and that
@@ -1488,7 +1488,7 @@ block button, no parry window.
 | Dual wielding | 1.8 s | 29 main hand, 14.5 off hand | 24 |
 
 - Reach **1.7 m**; a swing's blow lands 0.16 s in.
-- **The global cooldown** (`GCD`, every class; Steve 2026-12-25): **1.0 s** after any move before the next (on trial from 2026-12-26; 1.2 s before). The interrupts (Pummel, Scatter Shot and their
+- **The global cooldown** (`GCD`, every class; Steve 2026-12-25): WoW's own, **1.5 s** after any move before the next, 1 s for those on Energy (the Rogue, and the Druid in Cat Form; `gcdOf`). The interrupts (Pummel, Scatter Shot and their
   twins) neither wait for it nor start it. The buttons go dark and clear clockwise behind a bright hand, then glint, one waiting its turn ringed in its colour.
 - **Your hit table** against an enemy's blow: **dodge** 5% + 0.1% per Agility; **parry** by style (shield 5%,
   two-handed 8%, dual wield 6%) + 0.05% per Strength (talents add); each at most **30%**. A parry staggers the attacker
@@ -1771,7 +1771,7 @@ raise her damage raise its (crits too; a pet's crit never readies Rapid Fire).
 ## Rogue
 The fourth class (Change character → New character → Rogue), her own character as the others are, and **the Warrior's
 twin move for move**: the same rules and numbers under Classic WoW's rogue moves (`TWIN` in `src/engine/tuning.ts`), as
-the Mage is the Hunter's. She wears **leather** (as the Hunter), fights in melee with **daggers, swords and maces, one-handed
+the Mage is the Hunter's. She wears **leather** (as the Hunter), fights in melee with **daggers, fist weapons, swords, axes and maces, one-handed
 only** (she starts with a Worn Dagger) (no shield, no two-handers: one blade, or a blade in each hand from **level 20** (Steve 2026-12-21: a real reward at 20), ten levels before the
 Warrior), and her main attribute is **Agility** (as the Hunter's). Her rage is **Energy**: a yellow bar
 that comes back quickly by itself. Drawn as KayKit's Rogue (the Hunter's figure, a blade in her hand for the
@@ -1871,7 +1871,7 @@ the walls, `src/engine/town.ts`).
 
 ## Druid
 The eighth class, **the Warrior's twin move for move** under Classic WoW's feral druid moves (`TWIN`). **Leather**,
-**Agility**, one-handed **maces and daggers** or a two-handed **mace or spear**; no shield, no dual wield, never a
+**Agility**, one-handed **maces, daggers and fist weapons** or a two-handed **mace, spear or staff**; no shield, no dual wield, never a
 block (dodging instead, as the Rogue). **Her forms are her fighting styles**: **Bear Form** in weapon and shield's
 place (one weapon; from level 1; Rage, red) and **Cat Form** in two-handed's (a two-hander; from **level 20**;
 Energy, yellow), switched with the style button (a bear's head or a cat's) and drawn as the Gray Bear or the
@@ -1995,7 +1995,7 @@ sets of his own (Cloth and mail sets). Races: Dwarf, Draenei, Orc, Troll or Taur
   Once nothing is fighting him (or he's more than 20 m off) it's at his side again.
 
 ## Fighting styles and weapon types
-Three styles, by the weapons worn, and four weapon types. **Pick one on the Character screen** (home, or pause mid-run):
+Three styles, by the weapons worn, and WoW's melee weapon types. **Pick one on the Character screen** (home, or pause mid-run):
 the weapon slots under the doll run Main hand, Shield, Off hand, Two-hand, with **Equip** under the shield (weapon and
 shield, from level 1), the two-hander (two-handed, from level 20) and the off hand (dual wield, from level 30; the Rogue's from 20), once you
 have that style's weapons; the one in use says Equipped. There's no style button in the game view. The style's weapons' stats come with it; health keeps its share of the most. A run starts in the style last
@@ -2020,11 +2020,20 @@ against Battle and Berserker).
 | Axe | ×1.1 | A second enemy in reach takes half |
 | Mace | ×1.2 | 10% chance to stagger what it hits for 0.8 s, poise or not (not a boss) |
 | Spear | ×1 | 1.2 m more reach |
-| Dagger | ×0.75 | The Rogue's only: quicker, lighter stabs, +3% chance to crit |
+| Dagger | ×0.75 | Quicker, lighter stabs, +3% chance to crit |
+| Fist | ×0.9 | Punches: 5% chance that the same hand strikes again at once |
 | Bow | ×1 | The Hunter's Auto Shot (below) |
 | Crossbow | ×1.35 | The Hunter's: slower, harder shots, +3% chance to crit |
 | Wand | ×1 | The Mage's Shoot (as a bow) |
-| Staff | ×1.35 | The Mage's: slower, harder bolts, +3% chance to crit (as a crossbow) |
+| Staff | ×1.35 | The Mage's: slower, harder bolts, +3% chance to crit (as a crossbow). The Druid's: swung in both hands, the same |
+
+**Who fights with what** (Steve 2026-12-25: "Introduce all the melee weapon types on wow - such as fist weapons"; `CLASS_GEAR`), as WoW's classes:
+
+| Class | One-handed | Two-handed |
+|---|---|---|
+| Warrior | sword, axe, mace, dagger, fist weapon | sword, axe, mace, polearm |
+| Rogue | sword, axe, mace, dagger, fist weapon | none |
+| Druid | mace, dagger, fist weapon | mace, polearm, staff |
 
 A slower weapon's swings take longer by its speed and hit harder by as much.
 
@@ -2043,279 +2052,602 @@ Each class's bar works its own way (Steve 2026-12-23, `RESOURCES`), all **0–10
 - The big button gives 15 to every class. Nothing ever drains.
 
 ## Talents
-Each class has a tree of its own (Steve 2026-12-23, "Do all recommendations"; `src/engine/talentTrees.ts`), under Classic WoW's
-talent names, working on that class's own moves. They cost a point each, one a level from 10.
+Each class has **three trees**, WoW's own (Steve 2026-12-25: "Improve the talent trees. Copy wows if you need to";
+`src/engine/talentTrees.ts`): the names, places and ranks of Classic's, the Death Knight's Wrath's. Where Classic's talent is
+for something this game hasn't got, the same tree's from a later WoW stands there. They cost a point each, one a level from 10.
 
-- **Rows of three**, a column for each of the class's three WoW trees, its name over it. **Seven rows**; the last (one rank
-  each) changes what a skill does: it bursts, spreads, drags them in, or holds another charge.
-- A **row opens once 5 points per row above it** are spent in the rows above (any of their talents count), as WoW's: row 2
-  needs 5, row 4 needs 15, row 7 needs 30 (level 40). Nothing on a row waits for a level of its own, or on another talent:
-  the whole row opens together.
+- **Seven rows** a tree, two to four talents across. A **row opens once 5 points per row above it** are spent in the rows
+  above **in the same tree**, as WoW's: row 2 needs 5, row 7 needs 30, so the bottom of one tree can be had at level 40 and
+  51 points at 60 are one tree to the bottom and some way down another. Nothing waits for a level of its own, or on another
+  talent: a row opens all at once.
 - A talent that only does something with a skill you haven't learnt yet can still be bought.
-- What can't be had yet is greyed out. A save from before the trees changed keeps what still fits and gives the rest back
-  as points.
+- **The screen** has a tab a tree with the points in it; the chosen talent's words are under the tree with **Learn** beside
+  them, its next rank under those, or what it still needs in red. Green edge: can be learnt; gold: every rank had.
+- Characters from before 2026-12-25 have every point back to spend, once.
 - "Ready sooner" can't take a move's cooldown below 40%. A stun a talent gives doesn't hold a boss. What a talent adds to a
   skill is in units of a normal swing or shot at the skill's own rank, as the class sets' bonuses, and adds to theirs.
+- **Flurry** lasts 3 auto attacks, **Enrage** 8 of your hits: spent by fighting, never by time. **Deep Wounds** and its
+  like (Ignite) do their share of a crit again over 4 s; a fresh crit adds what was left. **Clearcasting** and its like make
+  the next ability free and wait till used. Whatever **readies** a move ends its cooldown (or makes a finisher usable on any
+  enemy, once). **Last Stand** and its like work once a fight. A channelled spell sets these off once, on its last tick.
+- A **specialization** counts only while that sort of weapon is held.
+
+The effect is a first rank's.
 
 ### The Warrior's talents
 
-| Talent | Row | Effect per rank | Max | Way |
+| Talent | Tree | Row | Effect | Ranks |
 |---|---|---|---|---|
-| Improved Heroic Strike | 1 | Heroic Strike deals 10% more | 3 | Arms |
-| Cruelty | 1 | +2% chance to crit | 5 | Fury |
-| Toughness | 1 | +8 max health | 5 | Protection |
-| Improved Rend | 2 | Rend deals 15% more | 3 | Arms |
-| Flurry | 2 | +4% attack speed | 5 | Fury |
-| Shield Specialization | 2 | +2% chance to block | 5 | Protection |
-| Improved Charge | 3 | Charge and Heroic Leap ready 8% sooner | 5 | Arms |
-| Improved Cleave | 3 | Cleave hits one more enemy | 3 | Fury |
-| Blood Craze | 3 | Heal 1 per hit | 5 | Protection |
-| Impale | 4 | Crits deal 20% more | 5 | Arms |
-| Unbridled Wrath | 4 | +10% Rage from fighting | 5 | Fury |
-| Shockwave | 4 | Charge stuns everything near where you land for 0.5 s | 3 | Protection |
-| Sweeping Strikes | 5 | Overpower hits everything around you, +10% damage | 3 | Arms |
-| Enrage | 5 | +5% damage while at half Rage or more | 3 | Fury |
-| Improved Thunder Clap | 5 | Thunder Clap deals 10% more and heals 3% of your health | 3 | Protection |
-| Weapon Mastery | 6 | +4% damage | 5 | Arms |
-| Improved Whirlwind | 6 | Whirlwind and Bladestorm deal 10% more | 3 | Fury |
-| Last Stand | 6 | +10 max health, +1% chance to block | 5 | Protection |
-| Sudden Death | 7 | Mortal Strike bursts over everything near your target | 1 | Arms |
-| Recklessness | 7 | Whirlwind holds one more charge | 1 | Fury |
-| Earthshaker | 7 | Heroic Leap drags enemies in as you land | 1 | Protection |
+| Improved Heroic Strike | Arms | 1 | Heroic Strike deals 3% more and costs 1 less Rage | 3 |
+| Deflection | Arms | 1 | +1% chance to parry | 5 |
+| Improved Rend | Arms | 1 | Rend deals 12% more | 3 |
+| Improved Charge | Arms | 2 | Charge gives 20% more Rage | 2 |
+| Tactical Mastery | Arms | 2 | Hold 5 more Rage | 5 |
+| Improved Thunder Clap | Arms | 2 | Thunder Clap deals 10% more and costs 1 less Rage | 3 |
+| Improved Overpower | Arms | 3 | Overpower has +25% chance to crit | 2 |
+| Anger Management | Arms | 3 | +10% Rage from everything | 1 |
+| Deep Wounds | Arms | 3 | Crits do 7% of their damage again over time | 3 |
+| Two-Handed Weapon Specialization | Arms | 4 | +2% damage with a two-handed weapon | 5 |
+| Impale | Arms | 4 | Crits deal 10% more | 2 |
+| Poleaxe Specialization | Arms | 5 | +1% chance to crit | 5 |
+| Sweeping Strikes | Arms | 5 | Overpower hits everything around you. Auto attacks hit 1 more enemy | 1 |
+| Mace Specialization | Arms | 5 | Auto attacks have a 1% chance to stun | 5 |
+| Sword Specialization | Arms | 5 | Auto attacks have a 1% chance to strike twice | 5 |
+| Blood Frenzy | Arms | 6 | +3% damage for each of your afflictions on an enemy | 2 |
+| Improved Mortal Strike | Arms | 6 | Mortal Strike deals 4% more and is ready 4% sooner | 5 |
+| Sudden Death | Arms | 7 | Auto attacks have a 12% chance to make Execute usable on any enemy | 1 |
+| Endless Rage | Arms | 7 | +25% Rage from everything | 1 |
+| Booming Voice | Fury | 1 | Thunder Clap deals 6% more | 5 |
+| Cruelty | Fury | 1 | +1% chance to crit | 5 |
+| Armored to the Teeth | Fury | 2 | +1% damage | 5 |
+| Unbridled Wrath | Fury | 2 | +6% Rage from everything | 5 |
+| Improved Cleave | Fury | 3 | Cleave hits 1 more enemy. Cleave deals 10% more | 3 |
+| Piercing Howl | Fury | 3 | Thunder Clap stuns for 1 s | 1 |
+| Blood Craze | Fury | 3 | Heal for 1% of the damage you deal | 3 |
+| Commanding Presence | Fury | 3 | +1% max health. +0.5% damage | 5 |
+| Dual Wield Specialization | Fury | 4 | +2% damage with a weapon in each hand | 5 |
+| Improved Execute | Fury | 4 | Execute deals 15% more | 2 |
+| Enrage | Fury | 4 | Being hit makes your next 8 hits do 4% more | 5 |
+| Precision | Fury | 5 | Enemies avoid 1% fewer of your attacks | 3 |
+| Death Wish | Fury | 5 | +8% damage with your Rage at least half full | 1 |
+| Improved Intercept | Fury | 5 | Charge and Heroic Leap are ready 10% sooner | 2 |
+| Improved Berserker Rage | Fury | 6 | Kills give 5 Rage | 2 |
+| Flurry | Fury | 6 | After a crit, your next 3 auto attacks come 6% faster | 5 |
+| Improved Whirlwind | Fury | 6 | Whirlwind is ready 10% sooner | 2 |
+| Bloodthirst | Fury | 7 | Heroic Strike deals 20% more and heals 3% of your health | 1 |
+| Rampage | Fury | 7 | Crits have a 10% chance to ready Whirlwind | 1 |
+| Shield Specialization | Protection | 1 | +1% chance to block. Avoiding or blocking an attack gives 1 Rage | 5 |
+| Anticipation | Protection | 1 | +1% chance to dodge | 5 |
+| Improved Bloodrage | Protection | 2 | Charge gives 25% more Rage | 2 |
+| Toughness | Protection | 2 | +2% armour | 5 |
+| Iron Will | Protection | 2 | 3% less damage taken under 35% health | 5 |
+| Last Stand | Protection | 3 | Once a fight, a killing blow leaves you at 30% health | 1 |
+| Improved Shield Block | Protection | 3 | +2% chance to block | 3 |
+| Improved Revenge | Protection | 3 | Avoiding or blocking an attack strikes back for 25% of an auto attack | 3 |
+| Defiance | Protection | 3 | +1% damage. Enemies avoid 0.5% fewer of your attacks | 5 |
+| Improved Sunder Armor | Protection | 4 | Heroic Strike deals 8% more and costs 1 less Rage | 3 |
+| Vitality | Protection | 4 | +2% max health. +1% damage | 3 |
+| Improved Defensive Stance | Protection | 4 | 2% less damage taken | 2 |
+| Focused Rage | Protection | 5 | Everything costs 1 less Rage | 2 |
+| Concussion Blow | Protection | 5 | Charge and Concussion Blow stun for 1 s longer | 1 |
+| Improved Shield Bash | Protection | 5 | Avoiding or blocking an attack gives 2 Rage | 2 |
+| One-Handed Weapon Specialization | Protection | 6 | +2% damage with a one-handed weapon | 5 |
+| Incite | Protection | 6 | Heroic Strike, Cleave and Thunder Clap have +5% chance to crit | 3 |
+| Shield Slam | Protection | 7 | Avoiding or blocking an attack has a 25% chance to ready Mortal Strike and Victory Rush | 1 |
+| Shockwave | Protection | 7 | Charge stuns everything near where you land for 1 s | 1 |
 
 ### The Hunter's talents
 
-| Talent | Row | Effect per rank | Max | Way |
+| Talent | Tree | Row | Effect | Ranks |
 |---|---|---|---|---|
-| Improved Arcane Shot | 1 | Arcane Shot deals 10% more | 3 | Marksmanship |
-| Unleashed Fury | 1 | Your pet deals 10% more | 5 | Beast Mastery |
-| Survivalist | 1 | +8 max health | 5 | Survival |
-| Lethal Shots | 2 | +2% chance to crit | 5 | Marksmanship |
-| Endurance Training | 2 | Your pet has 15% more health | 3 | Beast Mastery |
-| Improved Stings | 2 | Serpent Sting deals 15% more | 3 | Survival |
-| Improved Multi-Shot | 3 | Multi-Shot hits one more enemy | 3 | Marksmanship |
-| Serpent's Swiftness | 3 | +4% attack speed | 5 | Beast Mastery |
-| Entrapment | 3 | Frost Trap stuns what it catches for 0.5 s | 3 | Survival |
-| Mortal Shots | 4 | Crits deal 20% more | 5 | Marksmanship |
-| Focused Fire | 4 | Kill Command and Bestial Wrath ready 8% sooner | 3 | Beast Mastery |
-| Deterrence | 4 | +2% chance to dodge | 5 | Survival |
-| Barrage | 5 | Volley and Explosive Shot deal 10% more | 3 | Marksmanship |
-| Invigoration | 5 | Focus comes back 10% faster | 3 | Beast Mastery |
-| Trap Mastery | 5 | Frost Trap heals 5% of your health as it springs | 3 | Survival |
-| Ranged Weapon Specialization | 6 | +4% damage | 5 | Marksmanship |
-| Improved Kill Command | 6 | Kill Command deals 15% more | 3 | Beast Mastery |
-| Survival Instincts | 6 | +6% damage to slowed enemies | 5 | Survival |
-| Trueshot Aura | 7 | Aimed Shot holds one more charge | 1 | Marksmanship |
-| The Beast Within | 7 | Kill Command tears into everything near your target | 1 | Beast Mastery |
-| Noxious Stings | 7 | Serpent Sting takes hold of everything near your target | 1 | Survival |
+| Improved Aspect of the Hawk | Beast Mastery | 1 | +1% attack speed | 5 |
+| Endurance Training | Beast Mastery | 1 | Your pet has 5% more health. +1% max health | 5 |
+| Focused Fire | Beast Mastery | 2 | +1% damage | 2 |
+| Improved Aspect of the Monkey | Beast Mastery | 2 | +1% chance to dodge | 5 |
+| Thick Hide | Beast Mastery | 2 | +4% armour | 3 |
+| Pathfinding | Beast Mastery | 3 | +4% movement speed | 2 |
+| Bestial Swiftness | Beast Mastery | 3 | Your pet attacks 15% faster | 1 |
+| Unleashed Fury | Beast Mastery | 3 | Your pet deals 8% more | 5 |
+| Improved Mend Pet | Beast Mastery | 4 | Your pet heals you for 10% of its damage | 2 |
+| Ferocity | Beast Mastery | 4 | Your pet has a 5% chance to crit | 5 |
+| Spirit Bond | Beast Mastery | 5 | Kills heal 2% of your health | 2 |
+| Intimidation | Beast Mastery | 5 | Kill Command stuns for 2 s | 1 |
+| Bestial Discipline | Beast Mastery | 5 | Focus comes back 8% faster | 2 |
+| Frenzy | Beast Mastery | 6 | Your pet attacks 8% faster | 5 |
+| Serpent's Swiftness | Beast Mastery | 6 | +2% attack speed | 5 |
+| Bestial Wrath | Beast Mastery | 7 | Your pet deals 25% more. Bestial Wrath empowers 5 more pet attacks | 1 |
+| The Beast Within | Beast Mastery | 7 | Auto attacks have a 12% chance to ready Kill Command | 1 |
+| Improved Concussive Shot | Marksmanship | 1 | Concussive Shot gives 5% more Focus | 5 |
+| Efficiency | Marksmanship | 1 | Everything costs 0.4 less Focus | 5 |
+| Improved Hunter's Mark | Marksmanship | 2 | +1% damage | 5 |
+| Lethal Shots | Marksmanship | 2 | +1% chance to crit | 5 |
+| Aimed Shot | Marksmanship | 3 | Aimed Shot deals 20% more | 1 |
+| Improved Arcane Shot | Marksmanship | 3 | Arcane Shot deals 4% more | 5 |
+| Hawk Eye | Marksmanship | 3 | +2% auto attack damage | 3 |
+| Improved Serpent Sting | Marksmanship | 4 | Serpent Sting deals 6% more | 5 |
+| Mortal Shots | Marksmanship | 4 | Crits deal 5% more | 5 |
+| Scatter Shot | Marksmanship | 5 | Concussive Shot stuns for 1 s | 1 |
+| Barrage | Marksmanship | 5 | Multi-Shot and Volley deal 7% more | 3 |
+| Careful Aim | Marksmanship | 5 | Aimed Shot and Kill Shot have +6% chance to crit | 3 |
+| Ranged Weapon Specialization | Marksmanship | 6 | +1.5% damage | 5 |
+| Trueshot Aura | Marksmanship | 7 | +4% damage. Aimed Shot has one more charge | 1 |
+| Piercing Shots | Marksmanship | 7 | Crits do 25% of their damage again over time | 1 |
+| Monster Slaying | Survival | 1 | +1.5% damage | 3 |
+| Humanoid Slaying | Survival | 1 | Crits deal 3% more | 3 |
+| Deflection | Survival | 1 | 1% less damage taken | 5 |
+| Entrapment | Survival | 2 | Frost Trap stuns for 0.3 s | 5 |
+| Savage Strikes | Survival | 2 | Rapid Fire has +10% chance to crit | 2 |
+| Improved Wing Clip | Survival | 2 | +1.5% damage to slowed enemies | 5 |
+| Clever Traps | Survival | 3 | Frost Trap deals 50% more and is ready 15% sooner | 2 |
+| Survivalist | Survival | 3 | +2% max health | 5 |
+| Deterrence | Survival | 3 | +4% chance to dodge | 1 |
+| Trap Mastery | Survival | 4 | Frost Trap heals 3% of your health | 2 |
+| Surefooted | Survival | 4 | Enemies avoid 1% fewer of your attacks | 3 |
+| Improved Feign Death | Survival | 4 | 8% less damage taken under 35% health | 2 |
+| Killer Instinct | Survival | 5 | +1% chance to crit | 3 |
+| Counterattack | Survival | 5 | Avoiding or blocking an attack strikes back for 80% of an auto attack | 1 |
+| Expose Weakness | Survival | 5 | +2% damage | 3 |
+| Lightning Reflexes | Survival | 6 | +1% chance to dodge. +1.5% attack speed | 5 |
+| Wyvern Sting | Survival | 7 | +5% damage for each of your afflictions on an enemy. Disengage stuns for 2 s | 1 |
+| Lock and Load | Survival | 7 | Damage over time has a 12% chance to ready Explosive Shot | 1 |
 
 ### The Mage's talents
 
-| Talent | Row | Effect per rank | Max | Way |
+| Talent | Tree | Row | Effect | Ranks |
 |---|---|---|---|---|
-| Improved Fire Blast | 1 | Fire Blast deals 10% more | 3 | Fire |
-| Arcane Concentration | 1 | Spells cost 1 less Mana | 3 | Arcane |
-| Improved Frostbolt | 1 | Frostbolt and Blink ready 8% sooner | 5 | Frost |
-| Pyromaniac | 2 | Ignite deals 15% more | 3 | Fire |
-| Netherwind Presence | 2 | +4% attack speed | 5 | Arcane |
-| Frost Warding | 2 | +8 max health | 5 | Frost |
-| Critical Mass | 3 | +2% chance to crit | 5 | Fire |
-| Improved Arcane Missiles | 3 | Arcane Missiles deal 10% more | 3 | Arcane |
-| Frostbite | 3 | Frost Nova freezes what it catches for 0.5 s | 3 | Frost |
-| Burning Soul | 4 | Crits give back 2 Mana | 5 | Fire |
-| Arcane Meditation | 4 | Mana comes back 15% faster | 3 | Arcane |
-| Ice Shards | 4 | Crits deal 20% more | 5 | Frost |
-| Improved Flamestrike | 5 | Flamestrike and Meteor deal 10% more | 3 | Fire |
-| Arcane Instability | 5 | +3% damage | 5 | Arcane |
-| Arctic Reach | 5 | Cone of Cold and Blizzard deal 10% more | 3 | Frost |
-| Fire Power | 6 | Burns deal 8% more | 5 | Fire |
-| Arcane Shielding | 6 | +6% damage while a shield is on you | 3 | Arcane |
-| Shatter | 6 | +6% damage to chilled enemies | 5 | Frost |
-| Living Bomb | 7 | Ignite takes hold of everything near your target | 1 | Fire |
-| Arcane Power | 7 | Each kill takes 0.5 s off every cooldown | 1 | Arcane |
-| Frozen Core | 7 | Blizzard drags enemies in to its middle | 1 | Frost |
+| Arcane Subtlety | Arcane | 1 | Everything costs 0.5 less Mana | 2 |
+| Arcane Focus | Arcane | 1 | Enemies avoid 1% fewer of your attacks | 5 |
+| Improved Arcane Missiles | Arcane | 1 | Arcane Missiles deal 4% more | 5 |
+| Wand Specialization | Arcane | 2 | +8% auto attack damage | 2 |
+| Magic Absorption | Arcane | 2 | 1% less damage taken | 5 |
+| Arcane Concentration | Arcane | 2 | Auto attacks have a 2% chance to make your next ability free | 5 |
+| Magic Attunement | Arcane | 3 | Your shields hold 15% more | 2 |
+| Arcane Impact | Arcane | 3 | Fire Blast and Arcane Missiles have +4% chance to crit | 3 |
+| Arcane Fortitude | Arcane | 3 | +30% armour | 1 |
+| Improved Mana Shield | Arcane | 4 | Your shields hold 10% more. Mana Shield is ready 15% sooner | 2 |
+| Prismatic Cloak | Arcane | 4 | 2% less damage taken | 2 |
+| Arcane Meditation | Arcane | 4 | Mana comes back 6% faster | 3 |
+| Presence of Mind | Arcane | 5 | Auto attacks have a 10% chance to make Pyroblast usable on any enemy | 1 |
+| Arcane Mind | Arcane | 5 | Hold 4 more Mana. +1% damage | 5 |
+| Arcane Instability | Arcane | 6 | +1.5% damage. +1% chance to crit | 3 |
+| Netherwind Presence | Arcane | 6 | +2% attack speed | 3 |
+| Arcane Power | Arcane | 7 | +10% damage | 1 |
+| Missile Barrage | Arcane | 7 | Arcane Missiles deal 15% more and cost 10 less Mana | 1 |
+| World in Flames | Fire | 1 | Fire Blast, Pyroblast, Flamestrike and Meteor deal 4% more | 3 |
+| Impact | Fire | 1 | Auto attacks have a 1% chance to stun | 5 |
+| Ignite | Fire | 2 | Crits do 5% of their damage again over time | 5 |
+| Flame Throwing | Fire | 2 | +5% auto attack damage | 2 |
+| Improved Fire Blast | Fire | 2 | Fire Blast deals 5% more and costs 1 less Mana | 3 |
+| Incineration | Fire | 3 | Fire Blast has +6% chance to crit | 2 |
+| Molten Shields | Fire | 3 | Whatever hits you takes 25% of an auto attack | 2 |
+| Playing with Fire | Fire | 3 | +1% damage | 3 |
+| Burning Soul | Fire | 3 | Everything costs 0.5 less Mana | 2 |
+| Improved Scorch | Fire | 4 | Ignite deals 8% more | 3 |
+| Improved Fire Ward | Fire | 4 | 2% less damage taken | 2 |
+| Master of Elements | Fire | 4 | Crits give 2 Mana | 3 |
+| Critical Mass | Fire | 5 | +2% chance to crit | 3 |
+| Blast Wave | Fire | 5 | Fire Blast bursts on everything near your target | 1 |
+| Improved Flamestrike | Fire | 5 | Flamestrike deals 5% more and has +6% chance to crit | 3 |
+| Fire Power | Fire | 6 | +1.5% damage | 5 |
+| Combustion | Fire | 7 | Crits deal 20% more | 1 |
+| Hot Streak | Fire | 7 | Crits have a 20% chance to make Pyroblast usable on any enemy | 1 |
+| Frost Warding | Frost | 1 | +10% armour | 2 |
+| Improved Frostbolt | Frost | 1 | Frostbolt deals 6% more and gives 3% more Mana | 5 |
+| Elemental Precision | Frost | 1 | Enemies avoid 1% fewer of your attacks | 3 |
+| Ice Shards | Frost | 2 | Crits deal 4% more | 5 |
+| Frostbite | Frost | 2 | Frost Nova stuns for 0.5 s | 3 |
+| Improved Frost Nova | Frost | 2 | Frost Nova deals 30% more and is ready 15% sooner | 2 |
+| Permafrost | Frost | 2 | +2% damage to slowed enemies | 3 |
+| Piercing Ice | Frost | 3 | Ice Lance, Cone of Cold and Blizzard deal 5% more | 3 |
+| Cold Snap | Frost | 3 | Kills take 1.5 s off every cooldown | 1 |
+| Improved Cone of Cold | Frost | 3 | Cone of Cold deals 10% more | 3 |
+| Improved Blizzard | Frost | 4 | Blizzard deals 6% more and slows for 1 s | 3 |
+| Frost Channeling | Frost | 4 | Everything costs 0.7 less Mana | 3 |
+| Shatter | Frost | 4 | +3% chance to crit slowed enemies | 5 |
+| Ice Block | Frost | 5 | Once a fight, a killing blow leaves you at 30% health | 1 |
+| Frozen Core | Frost | 5 | 1.5% less damage taken | 3 |
+| Arctic Winds | Frost | 5 | +1% chance to dodge. +0.5% damage | 5 |
+| Winter's Chill | Frost | 6 | +1% chance to crit. +0.5% damage | 5 |
+| Ice Barrier | Frost | 7 | Your shields hold 50% more. +10% damage while a shield is on you | 1 |
+| Fingers of Frost | Frost | 7 | Frostbolt has a 35% chance to ready Ice Lance | 1 |
 
 ### The Rogue's talents
 
-| Talent | Row | Effect per rank | Max | Way |
+| Talent | Tree | Row | Effect | Ranks |
 |---|---|---|---|---|
-| Malice | 1 | +2% chance to crit | 5 | Assassination |
-| Improved Sinister Strike | 1 | Sinister Strike deals 10% more | 3 | Combat |
-| Elusiveness | 1 | +3% move speed | 5 | Subtlety |
-| Blood Spatter | 2 | Garrote and Rupture deal 10% more | 3 | Assassination |
-| Precision | 2 | +4% attack speed | 5 | Combat |
-| Lightning Reflexes | 2 | +2% chance to dodge | 5 | Subtlety |
-| Relentless Strikes | 3 | Kills give 5 Energy | 3 | Assassination |
-| Blade Twisting | 3 | Blade Flurry hits one more enemy | 3 | Combat |
-| Initiative | 3 | Cheap Shot and Shadowstep ready 8% sooner | 5 | Subtlety |
-| Lethality | 4 | Crits deal 20% more | 5 | Assassination |
-| Vigor | 4 | Hold 10 more Energy | 3 | Combat |
-| Opportunity | 4 | Ambush deals 15% more | 3 | Subtlety |
-| Vile Poisons | 5 | Envenom deals 10% more | 5 | Assassination |
-| Combat Potency | 5 | Energy comes back 10% faster | 5 | Combat |
-| Dirty Deeds | 5 | +8% damage to stunned enemies | 3 | Subtlety |
-| Serrated Blades | 6 | Bleeds heal you for 5% of their damage | 3 | Assassination |
-| Aggression | 6 | +4% damage | 5 | Combat |
-| Cheat Death | 6 | +10 max health, +1% chance to dodge | 5 | Subtlety |
-| Crimson Tempest | 7 | Rupture takes hold of everything near your target | 1 | Assassination |
-| Adrenaline Rush | 7 | Blade Flurry bursts with steel all round your target | 1 | Combat |
-| Shadow Dance | 7 | Shadowstep holds one more charge | 1 | Subtlety |
+| Improved Eviscerate | Assassination | 1 | Eviscerate deals 8% more | 3 |
+| Remorseless Attacks | Assassination | 1 | Kills give 5 Energy | 2 |
+| Malice | Assassination | 1 | +1% chance to crit | 5 |
+| Ruthlessness | Assassination | 2 | Crits give 1 Energy | 3 |
+| Murder | Assassination | 2 | +2% damage | 2 |
+| Blood Spatter | Assassination | 2 | Garrote and Rupture deal 10% more | 2 |
+| Relentless Strikes | Assassination | 3 | Energy comes back 10% faster | 1 |
+| Puncturing Wounds | Assassination | 3 | Sinister Strike and Ambush have +5% chance to crit | 3 |
+| Lethality | Assassination | 3 | Crits deal 4% more | 5 |
+| Vile Poisons | Assassination | 4 | +3% damage over time. Envenom deals 5% more | 5 |
+| Improved Poisons | Assassination | 4 | +0.8% damage for each of your afflictions on an enemy | 5 |
+| Cold Blood | Assassination | 5 | Ambush and Envenom have +20% chance to crit | 1 |
+| Improved Kidney Shot | Assassination | 5 | Cheap Shot and Gouge stun for 0.3 s longer | 3 |
+| Seal Fate | Assassination | 6 | Crits give 1 Energy. +0.5% chance to crit | 5 |
+| Find Weakness | Assassination | 6 | +2% damage | 3 |
+| Vigor | Assassination | 7 | Hold 20 more Energy. Energy comes back 15% faster | 1 |
+| Hunger For Blood | Assassination | 7 | +5% damage for each of your afflictions on an enemy | 1 |
+| Improved Sinister Strike | Combat | 1 | Sinister Strike deals 5% more and costs 2 less Energy | 2 |
+| Lightning Reflexes | Combat | 1 | +1% chance to dodge | 5 |
+| Deflection | Combat | 2 | +1% chance to parry | 5 |
+| Precision | Combat | 2 | Enemies avoid 1% fewer of your attacks | 5 |
+| Endurance | Combat | 3 | +3% max health | 2 |
+| Riposte | Combat | 3 | Avoiding or blocking an attack strikes back for 60% of an auto attack | 1 |
+| Improved Sprint | Combat | 3 | +4% movement speed | 2 |
+| Improved Gouge | Combat | 4 | Gouge deals 10% more and is ready 8% sooner | 3 |
+| Close Quarters Combat | Combat | 4 | +1% chance to crit | 5 |
+| Dual Wield Specialization | Combat | 4 | +2% damage with a weapon in each hand | 5 |
+| Mace Specialization | Combat | 5 | Auto attacks have a 1% chance to stun | 5 |
+| Blade Flurry | Combat | 5 | Auto attacks hit 1 more enemy. Blade Flurry deals 20% more | 1 |
+| Sword Specialization | Combat | 5 | Auto attacks have a 1% chance to strike twice | 5 |
+| Weapon Expertise | Combat | 6 | Enemies avoid 1% fewer of your attacks. +4% auto attack damage | 2 |
+| Aggression | Combat | 6 | Sinister Strike and Eviscerate deal 6% more | 3 |
+| Savage Combat | Combat | 6 | +2% damage | 2 |
+| Adrenaline Rush | Combat | 7 | Energy comes back 30% faster | 1 |
+| Prey on the Weak | Combat | 7 | Crits deal 10% more. +3% damage | 1 |
+| Master of Deception | Subtlety | 1 | 1% less damage taken | 5 |
+| Opportunity | Subtlety | 1 | Garrote and Ambush deal 5% more | 5 |
+| Sleight of Hand | Subtlety | 2 | +1% chance to dodge | 2 |
+| Elusiveness | Subtlety | 2 | Cheap Shot and Shadowstep are ready 10% sooner | 2 |
+| Camouflage | Subtlety | 2 | +2% movement speed | 5 |
+| Initiative | Subtlety | 3 | Cheap Shot gives 10% more Energy | 3 |
+| Ghostly Strike | Subtlety | 3 | +5% chance to dodge | 1 |
+| Improved Ambush | Subtlety | 3 | Ambush has +10% chance to crit | 3 |
+| Setup | Subtlety | 4 | Avoiding or blocking an attack gives 3 Energy | 3 |
+| Quick Recovery | Subtlety | 4 | Your healing does 10% more. Kills heal 1% of your health | 2 |
+| Serrated Blades | Subtlety | 4 | +6% damage over time. Enemies avoid 0.5% fewer of your attacks | 3 |
+| Heightened Senses | Subtlety | 5 | 2% less damage taken | 2 |
+| Preparation | Subtlety | 5 | Kills take 2 s off every cooldown | 1 |
+| Dirty Deeds | Subtlety | 5 | +8% damage to enemies under a third of their health | 2 |
+| Hemorrhage | Subtlety | 5 | +2% damage for each of your afflictions on an enemy. Sinister Strike deals 10% more | 1 |
+| Deadliness | Subtlety | 6 | +2% damage | 5 |
+| Premeditation | Subtlety | 7 | Cheap Shot has a 50% chance to ready Ambush | 1 |
+| Shadow Dance | Subtlety | 7 | +15% damage to stunned enemies. Ambush has one more charge | 1 |
 
 ### The Priest's talents
 
-| Talent | Row | Effect per rank | Max | Way |
+| Talent | Tree | Row | Effect | Ranks |
 |---|---|---|---|---|
-| Improved Shadow Word: Pain | 1 | Shadow Word: Pain deals 15% more | 3 | Shadow |
-| Holy Specialization | 1 | +2% chance to crit | 5 | Holy |
-| Power Word: Fortitude | 1 | +8 max health | 5 | Discipline |
-| Improved Mind Blast | 2 | Mind Blast deals 10% more | 3 | Shadow |
-| Divine Fury | 2 | Smite and Penance ready 8% sooner | 5 | Holy |
-| Improved Power Word: Shield | 2 | Power Word: Shield holds 15% more | 3 | Discipline |
-| Darkness | 3 | Shadow over time deals 8% more | 5 | Shadow |
-| Blessed Resilience | 3 | Holy Nova reaches 1 m further | 3 | Holy |
-| Mental Agility | 3 | Spells cost 1 less Mana | 3 | Discipline |
-| Shadow Power | 4 | Crits deal 20% more | 5 | Shadow |
-| Searing Light | 4 | Halo and Holy Nova deal 10% more | 3 | Holy |
-| Meditation | 4 | Mana comes back 15% faster | 3 | Discipline |
-| Vampiric Embrace | 5 | Shadow over time heals you for 5% of its damage | 3 | Shadow |
-| Spiritual Healing | 5 | Flash Heal and Penance heal 3% more of your health | 3 | Holy |
-| Enlightenment | 5 | +4% attack speed | 5 | Discipline |
-| Shadowform | 6 | +4% damage | 5 | Shadow |
-| Holy Reach | 6 | Halo readies 10% sooner | 3 | Holy |
-| Force of Will | 6 | +6% damage while a shield is on you | 3 | Discipline |
-| Misery | 7 | Devouring Plague takes hold of everything near your target | 1 | Shadow |
-| Holy Word: Sanctify | 7 | Penance leaves holy ground that burns them and heals you | 1 | Holy |
-| Rapture | 7 | Kills give 6 Mana | 1 | Discipline |
+| Unbreakable Will | Discipline | 1 | 1% less damage taken | 5 |
+| Wand Specialization | Discipline | 1 | +4% auto attack damage | 5 |
+| Twin Disciplines | Discipline | 2 | +1% damage | 5 |
+| Improved Power Word: Fortitude | Discipline | 2 | +4% max health | 2 |
+| Improved Power Word: Shield | Discipline | 2 | Your shields hold 15% more | 3 |
+| Martyrdom | Discipline | 2 | 5% less damage taken under 35% health | 2 |
+| Inner Focus | Discipline | 3 | Auto attacks have a 10% chance to make your next ability free | 1 |
+| Meditation | Discipline | 3 | Mana comes back 5% faster | 3 |
+| Improved Inner Fire | Discipline | 4 | +15% armour. +1% damage | 3 |
+| Mental Agility | Discipline | 4 | Everything costs 0.5 less Mana | 5 |
+| Mental Strength | Discipline | 5 | Hold 4 more Mana. +0.5% damage | 5 |
+| Divine Spirit | Discipline | 5 | +5% damage | 1 |
+| Force of Will | Discipline | 6 | +1% damage. +1% chance to crit | 5 |
+| Power Infusion | Discipline | 7 | +12% attack speed. Power Infusion empowers 5 more auto attacks | 1 |
+| Atonement | Discipline | 7 | Smite, Penance and Holy Fire deal 15% more and heal 2% of your health | 1 |
+| Healing Focus | Holy | 1 | Health comes back 15% faster out of combat | 2 |
+| Improved Renew | Holy | 1 | Kills heal 1% of your health | 3 |
+| Holy Specialization | Holy | 1 | Smite, Holy Nova, Holy Fire and Penance have +3% chance to crit | 5 |
+| Spell Warding | Holy | 2 | 1% less damage taken | 5 |
+| Divine Fury | Holy | 2 | Smite deals 5% more and gives 3% more Mana | 5 |
+| Holy Nova | Holy | 3 | Holy Nova heals 3% of your health | 1 |
+| Blessed Recovery | Holy | 3 | 4% less damage taken under 35% health | 3 |
+| Inspiration | Holy | 3 | +10% armour | 3 |
+| Holy Reach | Holy | 4 | Holy Nova costs 3 less Mana | 2 |
+| Improved Healing | Holy | 4 | Flash Heal is ready 10% sooner | 3 |
+| Searing Light | Holy | 4 | Smite, Holy Nova, Holy Fire and Penance deal 10% more | 2 |
+| Divine Providence | Holy | 5 | Your healing does 5% more | 2 |
+| Spirit of Redemption | Holy | 5 | Once a fight, a killing blow leaves you at 30% health | 1 |
+| Spiritual Guidance | Holy | 5 | +1.5% damage | 5 |
+| Spiritual Healing | Holy | 6 | Your healing does 4% more. +1% damage | 5 |
+| Lightwell | Holy | 7 | Holy Nova leaves holy ground that burns enemies and heals you | 1 |
+| Surge of Light | Holy | 7 | Crits deal 10% more. Crits have a 20% chance to ready Flash Heal | 1 |
+| Spirit Tap | Shadow | 1 | Kills give 3 Mana | 5 |
+| Blackout | Shadow | 1 | Auto attacks have a 1.5% chance to stun | 5 |
+| Shadow Affinity | Shadow | 2 | +1% damage | 3 |
+| Improved Shadow Word: Pain | Shadow | 2 | Shadow Word: Pain ticks once more | 2 |
+| Shadow Focus | Shadow | 2 | Enemies avoid 1% fewer of your attacks | 5 |
+| Improved Psychic Scream | Shadow | 3 | Psychic Scream is ready 15% sooner | 2 |
+| Improved Mind Blast | Shadow | 3 | Mind Blast deals 5% more | 5 |
+| Mind Flay | Shadow | 3 | Mind Flay deals 20% more | 1 |
+| Shadow Resilience | Shadow | 4 | 2% less damage taken | 2 |
+| Focused Mind | Shadow | 4 | Mind Blast and Mind Sear cost 1 less Mana | 3 |
+| Shadow Weaving | Shadow | 4 | +1% damage for each of your afflictions on an enemy | 5 |
+| Shadow Power | Shadow | 5 | Mind Blast and Shadow Word: Death have +5% chance to crit | 3 |
+| Vampiric Embrace | Shadow | 5 | Heal for 3% of the damage you deal | 1 |
+| Improved Vampiric Embrace | Shadow | 5 | Heal for 1.5% of the damage you deal | 2 |
+| Darkness | Shadow | 6 | +2% damage | 5 |
+| Shadowform | Shadow | 7 | +8% damage. 5% less damage taken | 1 |
+| Vampiric Touch | Shadow | 7 | Damage over time heals you for 15% of it. Damage over time has a 20% chance to crit | 1 |
 
 ### The Warlock's talents
 
-| Talent | Row | Effect per rank | Max | Way |
+| Talent | Tree | Row | Effect | Ranks |
 |---|---|---|---|---|
-| Improved Corruption | 1 | Corruption deals 15% more | 3 | Affliction |
-| Improved Shadow Bolt | 1 | Shadow Bolt deals 10% more | 3 | Destruction |
-| Demonic Embrace | 1 | +8 max health | 5 | Demonology |
-| Improved Curse of Agony | 2 | Curse of Agony deals 15% more | 3 | Affliction |
-| Devastation | 2 | +2% chance to crit | 5 | Destruction |
-| Unholy Power | 2 | Your demon deals 10% more | 5 | Demonology |
-| Siphon Life | 3 | Curses and burns heal you for 4% of their damage | 5 | Affliction |
-| Destructive Reach | 3 | Rain of Fire reaches 1 m further | 3 | Destruction |
-| Fel Vitality | 3 | Your demon has 15% more health | 3 | Demonology |
-| Shadow Mastery | 4 | Curses and burns deal 8% more | 5 | Affliction |
-| Ruin | 4 | Crits deal 20% more | 5 | Destruction |
-| Demonic Tactics | 4 | +4% attack speed | 5 | Demonology |
-| Soul Harvest | 5 | Kills give 4 Mana | 3 | Affliction |
-| Emberstorm | 5 | Immolate, Soul Fire and Inferno deal 10% more | 3 | Destruction |
-| Fel Concentration | 5 | Spells cost 1 less Mana | 3 | Demonology |
-| Eradication | 6 | +10% damage to enemies under a third of their health | 3 | Affliction |
-| Shadow and Flame | 6 | +4% damage | 5 | Destruction |
-| Demonic Pact | 6 | +10 max health, +1% chance to dodge | 5 | Demonology |
-| Pandemic | 7 | Curse of Agony takes hold of everything near your target | 1 | Affliction |
-| Havoc | 7 | Chaos Bolt bursts over everything near your target | 1 | Destruction |
-| Metamorphosis | 7 | Your demon deals half as much again | 1 | Demonology |
+| Suppression | Affliction | 1 | Enemies avoid 1% fewer of your attacks | 5 |
+| Improved Corruption | Affliction | 1 | Corruption deals 8% more | 5 |
+| Improved Curse of Weakness | Affliction | 2 | 2% less damage taken | 3 |
+| Improved Drain Soul | Affliction | 2 | Kills give 5 Mana | 2 |
+| Improved Life Tap | Affliction | 2 | Death Coil gives 10% more Mana | 2 |
+| Improved Drain Life | Affliction | 2 | Drain Life deals 5% more and heals 0.5% more of your health | 5 |
+| Improved Curse of Agony | Affliction | 3 | Curse of Agony deals 8% more | 3 |
+| Fel Concentration | Affliction | 3 | Everything costs 0.4 less Mana. 1% less damage taken | 5 |
+| Amplify Curse | Affliction | 3 | Curse of Agony ticks 2 more times | 1 |
+| Empowered Corruption | Affliction | 4 | Corruption and Seed of Corruption deal 6% more | 3 |
+| Nightfall | Affliction | 4 | Damage over time has a 6% chance to ready Chaos Bolt and Shadowburn | 2 |
+| Siphon Life | Affliction | 5 | Damage over time heals you for 20% of it | 1 |
+| Curse of Exhaustion | Affliction | 5 | Curse of Agony slows for 6 s | 1 |
+| Shadow Embrace | Affliction | 5 | +3% damage for each of your afflictions on an enemy | 5 |
+| Shadow Mastery | Affliction | 6 | +5% damage over time. +3% damage | 5 |
+| Dark Pact | Affliction | 7 | Mana comes back 20% faster. Kills heal 5% of your health | 1 |
+| Pandemic | Affliction | 7 | Damage over time has a 25% chance to crit | 1 |
+| Improved Healthstone | Demonology | 1 | Your healing does 10% more | 2 |
+| Improved Imp | Demonology | 1 | Your demon deals 5% more | 3 |
+| Demonic Embrace | Demonology | 1 | +2% max health | 5 |
+| Improved Health Funnel | Demonology | 2 | Your demon has 10% more health | 3 |
+| Improved Voidwalker | Demonology | 2 | Your demon deals 5% more | 3 |
+| Fel Intellect | Demonology | 2 | Hold 4 more Mana | 5 |
+| Improved Sayaad | Demonology | 3 | Your demon has a 6% chance to crit | 3 |
+| Fel Domination | Demonology | 3 | Your demon attacks 15% faster | 1 |
+| Fel Stamina | Demonology | 3 | +1% max health. Your demon has 3% more health | 5 |
+| Master Summoner | Demonology | 4 | Your demon heals you for 8% of its damage | 2 |
+| Unholy Power | Demonology | 4 | Your demon deals 6% more | 5 |
+| Demonic Resilience | Demonology | 5 | 1% less damage taken | 3 |
+| Demonic Sacrifice | Demonology | 5 | +6% damage | 1 |
+| Improved Firestone | Demonology | 5 | +6% auto attack damage | 2 |
+| Master Demonologist | Demonology | 6 | +2% damage. Your demon deals 5% more | 5 |
+| Demonic Tactics | Demonology | 6 | +1% chance to crit. Your demon has a 2% chance to crit | 5 |
+| Soul Link | Demonology | 7 | 10% less damage taken. +4% damage | 1 |
+| Metamorphosis | Demonology | 7 | +6% damage. +50% armour | 1 |
+| Improved Shadow Bolt | Destruction | 1 | Shadow Bolt has +2% chance to crit | 5 |
+| Cataclysm | Destruction | 1 | Everything costs 0.4 less Mana | 5 |
+| Bane | Destruction | 2 | Shadow Bolt, Immolate and Soul Fire deal 3% more | 5 |
+| Aftermath | Destruction | 2 | Auto attacks have a 1% chance to stun | 5 |
+| Improved Firebolt | Destruction | 3 | Your demon deals 5% more | 3 |
+| Devastation | Destruction | 3 | +1% chance to crit | 5 |
+| Shadowburn | Destruction | 3 | Shadowburn deals 20% more | 1 |
+| Intensity | Destruction | 4 | Rain of Fire and Seed of Corruption cost 2 less Mana | 2 |
+| Destructive Reach | Destruction | 4 | Rain of Fire reaches 1 m further | 2 |
+| Molten Skin | Destruction | 4 | 1% less damage taken | 3 |
+| Pyroclasm | Destruction | 5 | +2% damage | 2 |
+| Improved Immolate | Destruction | 5 | Immolate deals 6% more | 5 |
+| Ruin | Destruction | 5 | Crits deal 15% more | 1 |
+| Emberstorm | Destruction | 6 | +2% damage | 5 |
+| Conflagrate | Destruction | 7 | Immolate explodes on everything near your target | 1 |
+| Backlash | Destruction | 7 | +3% chance to crit. Crits have a 15% chance to ready Soul Fire | 1 |
 
 ### The Paladin's talents
 
-| Talent | Row | Effect per rank | Max | Way |
+| Talent | Tree | Row | Effect | Ranks |
 |---|---|---|---|---|
-| Improved Judgement | 1 | Judgement deals 10% more | 3 | Retribution |
-| Healing Light | 1 | Flash of Light heals 3% more of your health | 3 | Holy |
-| Toughness | 1 | +8 max health | 5 | Protection |
-| Conviction | 2 | +2% chance to crit | 5 | Retribution |
-| Improved Consecration | 2 | Consecration deals 15% more | 3 | Holy |
-| Redoubt | 2 | +2% chance to block | 5 | Protection |
-| Sanctified Seals | 3 | Seal of Command hits one more enemy | 3 | Retribution |
-| Illumination | 3 | Mana comes back 15% faster | 3 | Holy |
-| Guardian's Favor | 3 | Hammer of Justice and Crusader Strike ready 8% sooner | 5 | Protection |
-| Vengeance | 4 | Crits deal 20% more | 5 | Retribution |
-| Holy Power | 4 | Exorcism and Holy Wrath deal 10% more | 3 | Holy |
-| Hammer of the Righteous | 4 | Hammer of Justice stuns everything near where it strikes for 0.5 s | 3 | Protection |
-| Fanaticism | 5 | +4% attack speed | 5 | Retribution |
-| Divine Intellect | 5 | Hold 10 more Mana | 3 | Holy |
-| Holy Shield | 5 | Blocking burns the attacker for 4 | 3 | Protection |
-| Crusade | 6 | +4% damage | 5 | Retribution |
-| Sacred Cleansing | 6 | Divine Storm heals 1% more of your health | 3 | Holy |
-| Improved Devotion Aura | 6 | +10 max health, +1% chance to block | 5 | Protection |
-| Final Verdict | 7 | Crusader Strike bursts over everything near your target | 1 | Retribution |
-| Light's Hammer | 7 | Judgement leaves holy ground that burns them and heals you | 1 | Holy |
-| Bulwark of Order | 7 | Avenger's Shield holds one more charge | 1 | Protection |
+| Divine Strength | Holy | 1 | +1% damage | 5 |
+| Divine Intellect | Holy | 1 | Hold 4 more Mana | 5 |
+| Spiritual Focus | Holy | 2 | Flash of Light is ready 5% sooner | 5 |
+| Improved Seal of Righteousness | Holy | 2 | +3% auto attack damage | 5 |
+| Healing Light | Holy | 3 | Flash of Light heals 3% more of your health | 3 |
+| Consecration | Holy | 3 | Consecration ticks 2 more times | 1 |
+| Improved Lay on Hands | Holy | 3 | 8% less damage taken under 35% health | 2 |
+| Unyielding Faith | Holy | 3 | 1.5% less damage taken | 2 |
+| Illumination | Holy | 4 | Crits give 1 Mana | 5 |
+| Improved Blessing of Wisdom | Holy | 4 | Mana comes back 10% faster | 2 |
+| Divine Favor | Holy | 5 | Flash of Light has one more charge | 1 |
+| Lasting Judgement | Holy | 5 | Judgement deals 8% more | 3 |
+| Holy Power | Holy | 6 | +1.5% damage. Judgement, Holy Wrath, Exorcism and Hammer of Wrath have +3% chance to crit | 5 |
+| Holy Shock | Holy | 7 | Judgement deals 20% more and heals 3% of your health | 1 |
+| Infusion of Light | Holy | 7 | Crits have a 20% chance to ready Flash of Light and Exorcism | 1 |
+| Improved Devotion Aura | Protection | 1 | +2% armour | 5 |
+| Redoubt | Protection | 1 | +1.2% chance to block | 5 |
+| Precision | Protection | 2 | Enemies avoid 1% fewer of your attacks | 3 |
+| Guardian's Favor | Protection | 2 | Hammer of Justice is ready 8% sooner | 2 |
+| Toughness | Protection | 2 | +2% armour | 5 |
+| Blessing of Kings | Protection | 3 | +3% damage. +5% max health | 1 |
+| Improved Righteous Fury | Protection | 3 | 1.5% less damage taken | 3 |
+| Shield Specialization | Protection | 3 | Avoiding or blocking an attack gives 2 Mana | 3 |
+| Anticipation | Protection | 3 | +1% chance to dodge | 5 |
+| Improved Hammer of Justice | Protection | 4 | Hammer of Justice stuns for 0.4 s longer | 3 |
+| Improved Concentration Aura | Protection | 4 | Mana comes back 6% faster | 3 |
+| Ardent Defender | Protection | 4 | 4% less damage taken under 35% health | 5 |
+| Blessing of Sanctuary | Protection | 5 | 3% less damage taken. Whatever hits you takes 40% of an auto attack | 1 |
+| Reckoning | Protection | 5 | Avoiding or blocking an attack has a 12% chance to ready Reckoning | 5 |
+| One-Handed Weapon Specialization | Protection | 6 | +2% damage with a one-handed weapon | 5 |
+| Combat Expertise | Protection | 6 | +1% chance to crit. +2% max health | 3 |
+| Holy Shield | Protection | 7 | +8% chance to block. Avoiding or blocking an attack strikes back for 60% of an auto attack | 1 |
+| Hammer of the Righteous | Protection | 7 | Judgement bursts on everything near your target | 1 |
+| Improved Blessing of Might | Retribution | 1 | +1% damage | 5 |
+| Benediction | Retribution | 1 | Everything costs 0.4 less Mana | 5 |
+| Improved Judgement | Retribution | 2 | Judgement deals 5% more and costs 2 less Mana | 2 |
+| Improved Seal of the Crusader | Retribution | 2 | +1% chance to crit | 3 |
+| Deflection | Retribution | 2 | +1% chance to parry | 5 |
+| Vindication | Retribution | 3 | 1% less damage taken | 3 |
+| Conviction | Retribution | 3 | +1% chance to crit | 5 |
+| Seal of Command | Retribution | 3 | Seal of Command deals 25% more | 1 |
+| Pursuit of Justice | Retribution | 3 | +4% movement speed | 2 |
+| Eye for an Eye | Retribution | 4 | Whatever hits you takes 25% of an auto attack | 2 |
+| Crusade | Retribution | 4 | +2% damage | 3 |
+| Two-Handed Weapon Specialization | Retribution | 5 | +3% damage with a two-handed weapon | 3 |
+| Sanctity Aura | Retribution | 5 | +6% damage | 1 |
+| Sanctified Wrath | Retribution | 5 | Hammer of Wrath deals 10% more and has +15% chance to crit | 2 |
+| Vengeance | Retribution | 6 | Crits deal 5% more | 5 |
+| Repentance | Retribution | 7 | +10% damage to stunned enemies. Exorcism stuns for 3 s | 1 |
+| The Art of War | Retribution | 7 | Crits have a 15% chance to ready Divine Storm and Exorcism | 1 |
 
 ### The Shaman's talents
 
-| Talent | Row | Effect per rank | Max | Way |
+| Talent | Tree | Row | Effect | Ranks |
 |---|---|---|---|---|
-| Concussion | 1 | Lightning Bolt deals 10% more | 3 | Elemental |
-| Thundering Strikes | 1 | +2% chance to crit | 5 | Enhancement |
-| Ancestral Knowledge | 1 | +8 max health | 5 | Restoration |
-| Storm, Earth and Fire | 2 | Flame Shock deals 15% more | 3 | Elemental |
-| Improved Fire Totems | 2 | Searing Totem and Magma Totem deal 10% more | 5 | Enhancement |
-| Anticipation | 2 | +2% chance to dodge | 5 | Restoration |
-| Improved Chain Lightning | 3 | Chain Lightning hits one more enemy | 3 | Elemental |
-| Flurry | 3 | +4% attack speed | 5 | Enhancement |
-| Tidal Focus | 3 | Spells cost 1 less Mana | 3 | Restoration |
-| Elemental Fury | 4 | Crits deal 20% more | 5 | Elemental |
-| Reverberation | 4 | Frost Shock and Thunderstorm ready 8% sooner | 5 | Enhancement |
-| Earth's Grasp | 4 | Earthbind Totem stuns what it catches for 0.5 s | 3 | Restoration |
-| Call of Flame | 5 | Lava Burst deals 10% more | 3 | Elemental |
-| Elemental Weapons | 5 | Windfury readies 10% sooner | 3 | Enhancement |
-| Restorative Totems | 5 | Healing Stream Totem heals 1% more of your health each time | 3 | Restoration |
-| Call of Thunder | 6 | +4% damage | 5 | Elemental |
-| Unleashed Rage | 6 | +5% damage while at half Mana or more | 3 | Enhancement |
-| Nature's Guardian | 6 | +10 max health, +1% chance to dodge | 5 | Restoration |
-| Lightning Overload | 7 | Lightning Bolt arcs to everything near your target | 1 | Elemental |
-| Fire Nova | 7 | Magma Totem erupts as it is planted | 1 | Enhancement |
-| Mana Tide | 7 | Mana comes back half as fast again | 1 | Restoration |
+| Convection | Elemental | 1 | Everything costs 0.4 less Mana | 5 |
+| Concussion | Elemental | 1 | Lightning Bolt, Chain Lightning, Flame Shock and Earth Shock deal 2% more | 5 |
+| Earth's Grasp | Elemental | 2 | Earthbind Totem stuns for 0.7 s | 2 |
+| Elemental Warding | Elemental | 2 | 1.5% less damage taken | 3 |
+| Call of Flame | Elemental | 2 | Flame Shock and Magma Totem deal 8% more | 3 |
+| Elemental Focus | Elemental | 3 | Auto attacks have a 10% chance to make your next ability free | 1 |
+| Reverberation | Elemental | 3 | Frost Shock is ready 5% sooner | 5 |
+| Call of Thunder | Elemental | 3 | Lightning Bolt and Chain Lightning have +2% chance to crit | 5 |
+| Improved Fire Totems | Elemental | 4 | Searing Totem deals 12% more | 2 |
+| Eye of the Storm | Elemental | 4 | 5% less damage taken under 35% health | 3 |
+| Elemental Devastation | Elemental | 4 | +1% chance to crit | 3 |
+| Storm Reach | Elemental | 5 | Chain Lightning hits 1 more enemy | 2 |
+| Elemental Fury | Elemental | 5 | Crits deal 15% more | 1 |
+| Lightning Mastery | Elemental | 6 | +1% damage. Lightning Bolt deals 3% more and costs 0.5 less Mana | 5 |
+| Elemental Mastery | Elemental | 7 | +4% damage. Crits have a 12% chance to make Elemental Mastery usable on any enemy | 1 |
+| Lightning Overload | Elemental | 7 | Lightning Bolt arcs to everything near your target | 1 |
+| Ancestral Knowledge | Enhancement | 1 | Hold 4 more Mana | 5 |
+| Shield Specialization | Enhancement | 1 | +1% chance to block | 5 |
+| Guardian Totems | Enhancement | 2 | +8% armour | 2 |
+| Thundering Strikes | Enhancement | 2 | +1% chance to crit | 5 |
+| Improved Ghost Wolf | Enhancement | 2 | +5% movement speed | 2 |
+| Improved Lightning Shield | Enhancement | 2 | Whatever hits you takes 20% of an auto attack | 3 |
+| Enhancing Totems | Enhancement | 3 | +2% damage | 2 |
+| Spirit Weapons | Enhancement | 3 | +10% auto attack damage | 1 |
+| Anticipation | Enhancement | 3 | +1% chance to dodge | 5 |
+| Flurry | Enhancement | 4 | After a crit, your next 3 auto attacks come 6% faster | 5 |
+| Toughness | Enhancement | 4 | +2% armour | 5 |
+| Improved Weapon Totems | Enhancement | 5 | +6% auto attack damage | 2 |
+| Elemental Weapons | Enhancement | 5 | +4% auto attack damage. +5% damage over time | 3 |
+| Shamanistic Focus | Enhancement | 5 | Auto attacks have a 10% chance to make your next ability free | 1 |
+| Weapon Mastery | Enhancement | 6 | +1% damage. +3% auto attack damage | 5 |
+| Stormstrike | Enhancement | 7 | Auto attacks have a 15% chance to strike twice | 1 |
+| Maelstrom Weapon | Enhancement | 7 | Auto attacks have a 15% chance to ready Lava Burst | 1 |
+| Improved Healing Wave | Restoration | 1 | Your healing does 4% more | 5 |
+| Tidal Focus | Restoration | 1 | Everything costs 0.3 less Mana | 5 |
+| Improved Reincarnation | Restoration | 2 | Once a fight, a killing blow leaves you at 15% health | 2 |
+| Ancestral Healing | Restoration | 2 | +10% armour | 3 |
+| Totemic Focus | Restoration | 2 | Magma Totem, Healing Stream Totem and Earthbind Totem cost 1 less Mana | 5 |
+| Nature's Guidance | Restoration | 3 | Enemies avoid 1% fewer of your attacks. +1% chance to crit | 3 |
+| Healing Focus | Restoration | 3 | Health comes back 8% faster out of combat | 5 |
+| Totemic Mastery | Restoration | 3 | Magma Totem and Healing Stream Totem tick 2 more times | 1 |
+| Healing Grace | Restoration | 3 | 4% less damage taken under 35% health | 3 |
+| Restorative Totems | Restoration | 4 | Healing Stream Totem heals 0.4% more of your health | 5 |
+| Tidal Mastery | Restoration | 4 | +1% chance to crit | 5 |
+| Healing Way | Restoration | 5 | Your healing does 5% more | 3 |
+| Nature's Swiftness | Restoration | 5 | Auto attacks have a 10% chance to make your next ability free | 1 |
+| Blessing of the Eternals | Restoration | 5 | +2% damage | 2 |
+| Purification | Restoration | 6 | Your healing does 3% more. +2% damage | 5 |
+| Mana Tide Totem | Restoration | 7 | Mana comes back 25% faster | 1 |
+| Earth Shield | Restoration | 7 | 8% less damage taken. Heal for 3% of the damage you deal | 1 |
 
 ### The Druid's talents
 
-| Talent | Row | Effect per rank | Max | Way |
+| Talent | Tree | Row | Effect | Ranks |
 |---|---|---|---|---|
-| Savage Fury | 1 | Rake and Rip deal 10% more | 3 | Feral |
-| Ferocity | 1 | Claw deals 10% more | 3 | Guardian |
-| Feline Swiftness | 1 | +3% move speed | 5 | Restoration |
-| Sharpened Claws | 2 | +2% chance to crit | 5 | Feral |
-| Thick Hide | 2 | +8 max health | 5 | Guardian |
-| Feral Instinct | 2 | +2% chance to dodge | 5 | Restoration |
-| Blood Frenzy | 3 | Bleeds deal 8% more | 5 | Feral |
-| Feral Aggression | 3 | Swipe hits one more enemy | 3 | Guardian |
-| Feral Charge | 3 | Pounce and Wild Charge ready 8% sooner | 5 | Restoration |
-| Primal Fury | 4 | Crits give back 2 Rage or Energy | 5 | Feral |
-| Brutal Impact | 4 | Pounce stuns everything near where you land for 0.5 s | 3 | Guardian |
-| Predatory Strikes | 4 | Crits deal 20% more | 5 | Restoration |
-| Rend and Tear | 5 | Mangle deals 10% more | 3 | Feral |
-| Furor | 5 | Demoralizing Roar heals 5% of your health | 3 | Guardian |
-| Nature's Grace | 5 | +4% attack speed | 5 | Restoration |
-| Heart of the Wild | 6 | +4% damage | 5 | Feral |
-| Survival of the Fittest | 6 | +10 max health, +1% chance to dodge | 5 | Guardian |
-| Natural Reaction | 6 | Frenzied Regeneration heals 4% more of your health | 3 | Restoration |
-| Primal Wrath | 7 | Rip takes hold of everything near your target | 1 | Feral |
-| Pulverize | 7 | Swipe bursts over everything around you | 1 | Guardian |
-| Leader of the Pack | 7 | Mangle heals 3% of your health | 1 | Restoration |
+| Ferocity | Feral | 1 | Everything costs 0.5 less Rage or Energy | 5 |
+| Feral Aggression | Feral | 1 | Claw and Mangle deal 3% more | 5 |
+| Feral Instinct | Feral | 2 | Swipe deals 5% more | 5 |
+| Brutal Impact | Feral | 2 | Pounce stuns for 0.4 s longer | 2 |
+| Primal Fury | Feral | 2 | Crits give 2 Rage or Energy | 2 |
+| Feline Swiftness | Feral | 3 | +5% movement speed. +1% chance to dodge | 2 |
+| Feral Charge | Feral | 3 | Pounce gives 25% more Rage or Energy | 1 |
+| Sharpened Claws | Feral | 3 | +2% chance to crit | 3 |
+| Improved Shred | Feral | 4 | Shred deals 12% more | 2 |
+| Predatory Strikes | Feral | 4 | +1.5% damage | 3 |
+| Predatory Instincts | Feral | 4 | Crits deal 4% more | 3 |
+| Savage Fury | Feral | 5 | Rake, Rip and Mangle deal 8% more | 2 |
+| Primal Precision | Feral | 5 | Enemies avoid 1.5% fewer of your attacks | 2 |
+| Omen of Clarity | Feral | 5 | Auto attacks have a 10% chance to make your next ability free | 1 |
+| Heart of the Wild | Feral | 6 | +2% damage | 5 |
+| Leader of the Pack | Feral | 7 | +5% chance to crit. Heal for 2% of the damage you deal | 1 |
+| Primal Gore | Feral | 7 | Damage over time has a 30% chance to crit | 1 |
+| Thick Hide | Guardian | 1 | +3% armour | 5 |
+| Natural Reaction | Guardian | 1 | +1% chance to dodge. Avoiding or blocking an attack gives 2 Rage or Energy | 3 |
+| Survival of the Fittest | Guardian | 2 | +2% max health. +1% damage | 3 |
+| Infected Wounds | Guardian | 2 | Claw and Mangle slow for 2 s | 3 |
+| Feral Swiftness | Guardian | 2 | +2% chance to dodge | 2 |
+| Faerie Fire | Guardian | 3 | +4% damage | 1 |
+| Protector of the Pack | Guardian | 3 | 1.5% less damage taken | 3 |
+| Improved Mangle | Guardian | 3 | Mangle is ready 8% sooner and costs 1 less Rage or Energy | 3 |
+| Nurturing Instinct | Guardian | 4 | Your healing does 10% more | 2 |
+| King of the Jungle | Guardian | 4 | Being hit makes your next 8 hits do 5% more | 3 |
+| Natural Perfection | Guardian | 4 | 5% less damage taken under 35% health | 3 |
+| Survival Instincts | Guardian | 5 | Once a fight, a killing blow leaves you at 30% health | 1 |
+| Improved Thorns | Guardian | 5 | Whatever hits you takes 20% of an auto attack | 3 |
+| Rend and Tear | Guardian | 5 | +1.5% damage for each of your afflictions on an enemy | 3 |
+| Tooth and Claw | Guardian | 6 | +3% auto attack damage. +1% damage | 5 |
+| Savage Defense | Guardian | 7 | +6% chance to dodge. Avoiding or blocking an attack strikes back for 60% of an auto attack | 1 |
+| Pulverize | Guardian | 7 | Mangle bursts on everything near your target | 1 |
+| Improved Mark of the Wild | Restoration | 1 | +1% damage. +1% armour | 5 |
+| Furor | Restoration | 1 | Pounce gives 5% more Rage or Energy | 5 |
+| Improved Healing Touch | Restoration | 2 | Frenzied Regeneration is ready 4% sooner | 5 |
+| Naturalist | Restoration | 2 | +1% damage | 5 |
+| Improved Enrage | Restoration | 2 | +8% Rage or Energy from everything | 2 |
+| Reflection | Restoration | 3 | Rage or Energy comes back 5% faster | 3 |
+| Insect Swarm | Restoration | 3 | +10% damage over time | 1 |
+| Natural Shapeshifter | Restoration | 3 | Everything costs 0.7 less Rage or Energy | 3 |
+| Tranquil Spirit | Restoration | 4 | Hold 4 more Rage or Energy | 5 |
+| Improved Rejuvenation | Restoration | 4 | Kills heal 1% of your health. Health comes back 10% faster out of combat | 3 |
+| Nature's Swiftness | Restoration | 5 | Auto attacks have a 10% chance to make your next ability free | 1 |
+| Gift of Nature | Restoration | 5 | Your healing does 4% more | 5 |
+| Improved Tranquility | Restoration | 5 | 8% less damage taken under 35% health | 2 |
+| Improved Regrowth | Restoration | 6 | +1% chance to crit. Heal for 0.4% of the damage you deal | 5 |
+| Swiftmend | Restoration | 7 | Crits have a 12% chance to ready Frenzied Regeneration | 1 |
+| Tree of Life | Restoration | 7 | +8% max health. +5% damage. 4% less damage taken | 1 |
 
 ### The Death Knight's talents
 
-| Talent | Row | Effect per rank | Max | Way |
+| Talent | Tree | Row | Effect | Ranks |
 |---|---|---|---|---|
-| Veteran of the Third War | 1 | +8 max health | 5 | Blood |
-| Blood of the North | 1 | Frost Strike deals 10% more | 3 | Frost |
-| Virulence | 1 | Plague Strike deals 15% more | 3 | Unholy |
-| Improved Blood Presence | 2 | Heal 1 per hit | 5 | Blood |
-| Dark Conviction | 2 | +2% chance to crit | 5 | Frost |
-| Night of the Dead | 2 | Your ghoul deals 10% more | 5 | Unholy |
-| Bloody Strikes | 3 | Heart Strike hits one more enemy | 3 | Blood |
-| Icy Talons | 3 | +4% attack speed | 5 | Frost |
-| Unholy Command | 3 | Death Grip and Obliterate ready 8% sooner | 5 | Unholy |
-| Improved Death Strike | 4 | Death Strike heals 2% more of your health | 3 | Blood |
-| Guile of Gorefiend | 4 | Crits deal 20% more | 5 | Frost |
-| Chill of the Grave | 4 | +10% Runic Power from fighting | 5 | Unholy |
-| Anticipation | 5 | +2% chance to dodge | 5 | Blood |
-| Glacier Rot | 5 | Howling Blast and Hungering Cold deal 10% more | 3 | Frost |
-| Morbidity | 5 | Death and Decay and Death Coil deal 10% more | 3 | Unholy |
-| Toughness | 6 | +10 max health, +1% chance to dodge | 5 | Blood |
-| Nerves of Cold Steel | 6 | +4% damage | 5 | Frost |
-| Ravenous Dead | 6 | Your ghoul has 15% more health | 3 | Unholy |
-| Gorefiend's Grasp | 7 | Death Grip drags in everything near your target | 1 | Blood |
-| Rime | 7 | Howling Blast holds one more charge | 1 | Frost |
-| Outbreak | 7 | Plague Strike takes hold of everything near your target | 1 | Unholy |
+| Butchery | Blood | 1 | Kills give 6 Runic Power | 2 |
+| Subversion | Blood | 1 | Heart Strike and Death Strike have +4% chance to crit | 3 |
+| Blade Barrier | Blood | 1 | 1% less damage taken | 5 |
+| Bladed Armor | Blood | 2 | +1% damage | 5 |
+| Scent of Blood | Blood | 2 | Avoiding or blocking an attack gives 3 Runic Power | 3 |
+| Two-Handed Weapon Specialization | Blood | 2 | +3% damage with a two-handed weapon | 2 |
+| Rune Tap | Blood | 3 | Death Strike heals 5% more of your health | 1 |
+| Dark Conviction | Blood | 3 | +1% chance to crit | 5 |
+| Death Rune Mastery | Blood | 3 | Everything costs 0.7 less Runic Power | 3 |
+| Improved Rune Tap | Blood | 4 | Death Strike is ready 8% sooner | 3 |
+| Spell Deflection | Blood | 4 | +1% chance to parry | 3 |
+| Vendetta | Blood | 4 | Kills heal 2% of your health | 3 |
+| Bloody Strikes | Blood | 5 | Heart Strike deals 15% more | 3 |
+| Veteran of the Third War | Blood | 5 | +2% max health. Enemies avoid 1% fewer of your attacks | 3 |
+| Bloody Vengeance | Blood | 5 | Crits deal 5% more | 3 |
+| Abomination's Might | Blood | 6 | +2% damage | 2 |
+| Improved Death Strike | Blood | 6 | Death Strike deals 15% more and has +5% chance to crit | 2 |
+| Vampiric Blood | Blood | 6 | Your healing does 20% more | 1 |
+| Will of the Necropolis | Blood | 6 | 5% less damage taken under 35% health | 3 |
+| Dancing Rune Weapon | Blood | 7 | Auto attacks have a 15% chance to strike twice | 1 |
+| Blood Gorged | Blood | 7 | +5% damage. Heal for 3% of the damage you deal | 1 |
+| Improved Icy Touch | Frost | 1 | Frost Strike and Hungering Cold deal 5% more | 3 |
+| Runic Power Mastery | Frost | 1 | Hold 10 more Runic Power | 2 |
+| Toughness | Frost | 1 | +2% armour | 5 |
+| Black Ice | Frost | 2 | Frost Strike, Howling Blast, Plague Strike and Hungering Cold deal 5% more | 5 |
+| Nerves of Cold Steel | Frost | 2 | +2% damage with a weapon in each hand | 3 |
+| Icy Talons | Frost | 3 | +1.5% attack speed | 5 |
+| Lichborne | Frost | 3 | 15% less damage taken under 35% health | 1 |
+| Annihilation | Frost | 3 | Frost Strike and Obliterate have +4% chance to crit | 3 |
+| Killing Machine | Frost | 4 | Auto attacks have a 3% chance to make your next ability free | 5 |
+| Chill of the Grave | Frost | 4 | +8% Runic Power from everything | 2 |
+| Frigid Dreadplate | Frost | 5 | 1.5% less damage taken | 3 |
+| Glacier Rot | Frost | 5 | +5% damage to slowed enemies | 3 |
+| Deathchill | Frost | 5 | Frost Strike has +15% chance to crit | 1 |
+| Merciless Combat | Frost | 6 | +8% damage to enemies under a third of their health | 2 |
+| Rime | Frost | 6 | Obliterate has a 15% chance to ready Howling Blast | 3 |
+| Threat of Thassarian | Frost | 6 | +6% auto attack damage with a weapon in each hand | 3 |
+| Howling Blast | Frost | 7 | Howling Blast has one more charge | 1 |
+| Tundra Stalker | Frost | 7 | +15% damage to slowed enemies. +5% damage | 1 |
+| Vicious Strikes | Unholy | 1 | Crits deal 5% more | 2 |
+| Virulence | Unholy | 1 | Enemies avoid 1% fewer of your attacks | 3 |
+| Anticipation | Unholy | 1 | +1% chance to dodge | 5 |
+| Epidemic | Unholy | 2 | Plague Strike ticks once more | 2 |
+| Morbidity | Unholy | 2 | Death and Decay and Death Coil deal 8% more | 3 |
+| Unholy Command | Unholy | 2 | Death Grip is ready 10% sooner | 2 |
+| Ravenous Dead | Unholy | 2 | Your ghoul deals 8% more | 3 |
+| Outbreak | Unholy | 3 | Plague Strike deals 10% more | 3 |
+| Necrosis | Unholy | 3 | +3% auto attack damage | 5 |
+| On a Pale Horse | Unholy | 3 | +5% movement speed | 2 |
+| Blood-Caked Blade | Unholy | 4 | Auto attacks have a 2% chance to strike twice | 3 |
+| Night of the Dead | Unholy | 4 | Your ghoul has 20% more health. Your ghoul deals 5% more | 2 |
+| Unholy Blight | Unholy | 5 | Plague Strike’s disease takes hold of everything near your target | 1 |
+| Impurity | Unholy | 5 | +1% damage | 5 |
+| Dirge | Unholy | 5 | +8% Runic Power from everything | 2 |
+| Magic Suppression | Unholy | 5 | 1% less damage taken | 3 |
+| Desolation | Unholy | 6 | +1% damage | 5 |
+| Master of Ghouls | Unholy | 6 | Your ghoul deals 20% more | 1 |
+| Ghoul Frenzy | Unholy | 6 | Your ghoul attacks 25% faster | 1 |
+| Ebon Plaguebringer | Unholy | 7 | +4% damage for each of your afflictions on an enemy | 1 |
+| Sudden Doom | Unholy | 7 | Auto attacks have a 12% chance to ready Death Coil | 1 |
 
 ## Gear
 The Warrior wears **plate**, the Hunter **leather** and the Mage **cloth**. **Every drop is made for your class**
@@ -2325,10 +2657,10 @@ or in the bag, or picked up this run) in the class of the item dropping is **3×
 in before the next tier's (`LOOT.missing`, `haveOf`). **Helms and shoulders come later**, as WoW's (Steve 2026-12-18): none drop, nor are a quest's reward, before level **20** (`KIND_LEVEL`), so the first two sets are four armour pieces and the weapons. Below level **6**, a quest's rewards (all three on offer) are always pieces of the first
 class (Recruit's, Scout's, Linen) you don't yet hold, while any are missing (`LOOT.starterBelow`). The Character screen
 shows the set to collect under your level: your level's class and how many of the kinds that drop for you then you
-hold in it or better ("Iron set 5/8", green when full; `setProgress`). The Warrior's weapons are swords, axes, maces, polearms and
+hold in it or better ("Iron set 5/8", green when full; `setProgress`). The Warrior's weapons are swords, axes, maces, polearms, daggers, fist weapons and
 shields; the Hunter's bows, crossbows and quivers; the Mage's staves, wands and off-hand orbs. The Rogue shares the
-Hunter's leather and the Warrior's one-handed swords and maces, and has daggers of her own (a card names every class that can use it: "Warrior or
-Rogue only"); her drops are leather, daggers and one-handed blades. Leather's classes: Scout's, Forest Leather, Insignia, Glyphed, Heraldic, Wicked Leather, a new one every ten levels as plate's. Cloth's:
+Hunter's leather and the Warrior's one-handed weapons (a card names every class that can use it: "Warrior or
+Rogue only"); her drops are leather and one-handed weapons. Leather's classes: Scout's, Forest Leather, Insignia, Glyphed, Heraldic, Wicked Leather, a new one every ten levels as plate's. Cloth's:
 
 | Cloth class | Item levels |
 |---|---|
@@ -2904,8 +3236,8 @@ WoW's factions, and how well each thinks of you (Character, Reputation). The fac
 the code: `src/engine/reputation.ts`, `REPUTATION` in `tuning.ts`.
 
 - **Whose:** every zone, dungeon and raid (but Zul'Aman) is one of WoW's factions', 42 to a Alliance character. It's named under a quest on the board and on a dungeon's page at the Meeting Stone.
-- **Earning:** a quest handed in gives **500**. A dungeon's or raid's kills give **8** for each point they fill of its bar, and completing it **500**
-  more, told together at the end; so a dungeon is worth about three quests. Points are each character's own, never fall, and stop at 42,000.
+- **Earning:** a quest handed in gives **500**. A dungeon's or raid's kills give **8** a point (a whole pack 8 points whatever its size at your level, half that in a raid with several bosses, a rare elite 10, a passive beast 1, a boss 25), and completing it **500**
+  more, told together at the end; so a dungeon cleared on the way to its boss is worth three or four quests. Points are each character's own, never fall, and stop at 42,000.
 - **Standings**, WoW's own steps: Neutral from 0, Friendly 3,000, Honored 9,000, Revered 21,000, Exalted 42,000. They bring achievements
   and, Exalted, a title (Titles, below; Steve, 2026-12-24 and 25): no coin or items, and nothing to hand in or buy.
 - **Achievements:** Exalted with 1, 5, 10 and 20 factions; with every city, both Argent orders and both of Cenarius's (50 each); and one for each faction both sides know.
@@ -2936,6 +3268,7 @@ shields are models of their own (`EPIC_LOOK`); Tiers 2 to 10 share Tier 1's, WoW
 | Axe, green | Dwarven Hatchet | Scalping Tomahawk | Thun'grim's Axe | Blue Glittering Axe | Heavy Mithril Axe | Axe of the Ebon Drake |
 | Mace, green | Militia Hammer | Wicked Blackjack | Stout Battlehammer | Blackrock Mace | Sequoia Hammer | Volcanic Hammer |
 | Dagger, green | Militia Dagger | Venom Web Fang | Hook Dagger | Battle Knife | Cross Dagger | Deadly Kris |
+| Fist weapon, green | Brass Knuckles | Heavy Iron Knuckles | Slicing Claw | Deadly Fist Blades | White Bone Shredder | Jagged Bone Fist |
 | Greatsword, green | Tarnished Bastard Sword | Merc Sword | Espadon | Dacian Falx | Moonsteel Broadsword | Zweihander |
 | Greataxe, green | Large Axe | Copper Battle Axe | Bearded Axe | Battle Axe | Midnight Axe | Silver-Edged Axe |
 | Maul, green | Large Club | Heavy Gnoll War Club | Solid Iron Maul | Baron's Baton | Rock Pulverizer | Demon Smasher |
@@ -2954,6 +3287,7 @@ shields are models of their own (`EPIC_LOOK`); Tiers 2 to 10 share Tier 1's, WoW
 | Axe, blue | Grizzle's Skinner | the same | Wraith Scythe | Tooth of Eranikus | Annihilator | Dawn's Edge |
 | Mace, blue | Baron's Scepter | the same | Cold Forged Hammer | The Cruel Hand of Timmy | Bludstone Hammer | Serenity |
 | Dagger, blue | Toxic Revenger | the same | Scarlet Kris | Claw of the Shadowmancer | Frightalon | Heartseeker |
+| Fist weapon, blue | Bone Knuckles | the same | Cell Keeper's Claws | Mugg's Crosser | Vilerend Slicer | Blood Talon |
 | Greatsword, blue | Archaic Defender | the same | Truesilver Champion | Sul'thraze the Lasher | Witchfury | Blade of Hanna |
 | Greataxe, blue | Rockslicer | the same | Taskmaster Axe | Whirlwind Axe | Executioner's Cleaver | Arcanite Reaper |
 | Maul, blue | Foe Reaper | the same | Enchanted Battlehammer | Malown's Slam | Hammer of the Titans | Dark Iron Pulverizer |
@@ -3136,8 +3470,9 @@ having strayed from WoW's: a bird of prey's head and tall feathered wings; a sli
 **Every dungeon and raid is one step on a single road, in WoW's order, picked at the Meeting Stone** (Steve, 2026-12-24: "Scrap rifts and difficulty. They are
 chosen at the meeting stone. You can advance to the next dungeon when the previous one is beat once. They get harder in difficult to require gear from the
 previous dungeon to comfortably finish it"; before that, that day: "vanilla dungeons, vanilla raids, tbc dungeons, tbc raids, wotlk dungeons, wotlk raids. With
-each dungeon and raid also following wow sequencing"). There are no Nether Rifts any more, nor numbers to pick; each place has one difficulty. All are played the same: kill enough of its mobs and its boss
-comes ("You have to defeat enough of the mobs in the dungeon to summon the boss"). No quests in them. The road: `ORDER` and `ROAD` in
+each dungeon and raid also following wow sequencing"). There are no Nether Rifts any more, nor numbers to pick; each place has one difficulty. All are played the same: every boss stands where
+WoW has him from the start, and with the last one down it's done; what's between is yours to clear or run past (Steve, 2026-12-25: "Should we simply have bosses be where they should be, and like in open zones, players can speed run but risk
+pulling too many mobs, or clear them out as they go"; until then a bar filled by kills brought the boss out). No quests in them. The road: `ORDER` and `ROAD` in
 `src/engine/rifts.ts` (the code still says rift); how it runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.ts`; the portal home: `src/ui/portal.ts`.
 
 - **The Meeting Stone** stands alone in the middle of Stormwind's square, where the streets meet, on a round of brick with four waystones (`MEETING` in `town.ts`; the market is just off the square, by the landing), blue, not WoW's red (Steve: "Red looks nefarious"). It opens on the list of dungeons and raids (Steve, 2026-12-24), at the last you ran (at first, the furthest you've reached), each with the tier it leaves. It lists what's open to you with something left to do there; **Filters** has two ticks, both off at first, **Show unavailable** (those not open yet) and **Show completed**, which stay as set while the game's open. Tap one for what's left there, its set and tokens, its **Lore** (below, The Lore Library) and **Enter**; the arrows step along those listed. The one you're part way through has Continue in place of Enter, and Start again.
@@ -3166,14 +3501,20 @@ comes ("You have to defeat enough of the mobs in the dungeon to summon the boss"
 - **How hard** (`hard` in `ROAD`): each set's first place is made to be had in the whole of the set before, and the rest of its places are a little harder each. A step of `hard` to 5 has 1.25× the last's health and hits 1.4× as hard, each after 5 1.06× and 1.05×, each after 10 1.039× and 1.018×, each after 40 1.03× and 1.019×; a set is ten steps on from the last.
 - **The bosses are evened out** (`BOSS_EASE` in `src/engine/bossEase.ts`): their moves differ far more than their numbers, and each gates the next, so each place's last boss, his escort and whom he calls in have their health and blows multiplied by a number of the place's own, measured with every class (`scripts/playtest/guardian.ts`). A bot that never dodges beats them about three times in five at one try in the whole of the set before, and under half the time in the set before that.
 - **The classes against them** (`BOSS_CLASS`, only in that fight; Claude's pick, the numbers measured with that bot): the Mage deals 1.2× and takes 0.8×, the Warlock 1.1× and 0.9×, the Priest 0.8× and 1.4×; the rest as they are. (The Mage, Hunter and Shaman had more, 1.5× and 0.65× for the Mage, until 2026-12-25: with today's skills they never lost, and a boss lasted 20 seconds.)
-- **The bar** takes 100 to fill: a whole pack is worth 8 whatever its size at your level (so about thirteen packs), a rare elite 10, a passive beast 1. Along the way in to the last boss (within 12 m of it) at most **18** packs stand, or **24** in a raid with three bosses or more (`RIFT.packs`, `sparePacks`), so the bar is full about as you get to him wherever you are. No timer. You start at the way in (Steve, 2026-12-24: "so players are encouraged to make their way through the dungeons, not farm mobs at the start"). The golden arrow leads to the next boss: in a raid the nearest of those still standing while there's bar to fill; full, or none of them left, the last one's room, whether he's there yet or not. What you kill stays dead.
-- **A raid's bosses** wait in their rooms on the way and can be left be (Steve, 2026-12-24: "Sub bosses should be optional... Sub bosses count for a large number of mobs"), each worth 25 of the bar, as much as six packs in a raid with several (three in one with a couple), with 0.45× a guardian's health and blows and each leaves an epic of no set, as good as a piece of the set before (Steve, 2026-12-24: no token, "or it'd be too quickly and easy to farm the full set. However they should drop a non set epic"). In a raid with several, packs are worth 4 and rares 5, so there's more of it to see. Its last boss is its guardian (0.75× a dungeon's strength for his kind, being made harder).
-- **The boss** (`docs/guardians.md`) rises with his escort in his own room, where WoW has him (`bossRoom` in `rifts.ts`), as soon as the bar is full, and waits there for you. He's down, and it's over: a blue portal opens for home. What's still on the ground comes home with you, as far as your bag has room.
+- **The way in.** You start at the way in (Steve, 2026-12-24: "so players are encouraged to make their way through the dungeons, not farm mobs at the start") with the last boss's name at the top (a raid: how many of its bosses are down). Along the way to him (within 12 m of it) at most **18** packs stand, **24** in a raid with three bosses or more, and at most **45** on the round of all a raid's bosses (`RIFT.packs`, `sparePacks` in `packs.ts`); wherever 14 m of the way had none by it, one from off it stands there (`standInWay`), so none can be strolled into. None stand by the tents at the way in. The golden arrow leads to the next boss: in a raid the nearest still standing, but one you've come up to and gone on past, then the last. What you kill stays dead, and there's no timer.
+- **Running past them** (Steve, 2026-12-25: "Consider how / why people don't speed run in wow. There's the daze debuff that does most of the work to deter it"; `HUNT` and `DAZE` in `tuning.ts`, the numbers Claude's after [WoW's](https://warcraft.wiki.gg/wiki/Dazed)). In a dungeon or raid:
+  - its mobs notice you from **12 m** if nothing's between (7.5 m out in the zones), and never give up: they follow by the way you went, and only lose you after 6 s with no sight of you or your trail (or once you're back at the tents, or fallen). Bosses keep to their rooms.
+  - once you've been running for 1.2 s, whatever's after you runs **8/7 as fast as you** (WoW's 8 yards a second to your 7), strikes as it runs with 2.4 m more reach, and its shots lead you. Your auto attack doesn't hit what's behind you as you run.
+  - you can't parry or block a blow from behind as you run (anywhere, not only in a dungeon), and it may **daze** you: half speed for 4 s. The chance is 20% from one of your level, 4% more for each level above you and less for each below, 40% at most; none before level 6, growing to the full by level 30 (about 7% at 10). A blow your shield soaks up whole never dazes.
+  - past 12 on you at once, one more strikes at a time for every 3 and one more casts for every 4.
+  Standing and fighting, nothing of this changes. Bots that ran past everything to the boss fell 1 to 12 times where the same places cleared cost none or one, and were seldom quicker (`RUN=1` in `scripts/playtest/rift.ts`).
+- **A raid's bosses** wait in their rooms and can be left be (Steve, 2026-12-24: "Sub bosses should be optional"), each with 0.45× a guardian's health and blows and each leaving an epic of no set, as good as a piece of the set before (Steve, 2026-12-24: no token, "or it'd be too quickly and easy to farm the full set. However they should drop a non set epic"). Its last boss is its guardian (0.75× a dungeon's strength for his kind, being made harder).
+- **The boss** (`docs/guardians.md`) stands with his escort in his own room, where WoW has him (`bossRoom` in `packs.ts`), and waits there for you. He's down, and it's over: a blue portal opens for home. What's still on the ground comes home with you, as far as your bag has room.
 - **Loot** (Steve, 2026-12-24: "Dungeons 1-59, final boss drops an epic. Sub bosses drop a rare. Dungeons 60+, final boss drops a token and set piece, sub bosses drop a non set epic"), every time. The last boss of a place with a set leaves a piece of it, a token **and** a non-set piece (Steve, 22:12: "bosses should drop a set piece and a non set piece. So it could be a set helmet and a non piece sword"). Tier 0's places, below 60, go by the second rule too ("Basically anything with a set piece should drop from the final boss. Other bosses a standalone" epic). Where there's no set, any boss leaves a rare, or an epic 20% of the time (Steve, later that day: "Dungeons with no set: have bosses drop a rare with a chance of an epic"). Only raids have other bosses so far. The mobs' own drops are 15% likelier to be blue, and carry 15% more coin, a step (6% past 10).
 - **Set pieces and tokens** (Steve, 2026-12-24: "Have it so bosses drop a random piece for the set. They will also drop a token. Trade X tokens for a set piece. So always progressing"): the boss of any place with a set always leaves one piece of it, any of your class's, whether you've had it or not ("Even pieces that have been got can drop again, like in wow. Makes it that much sweeter the right piece drops"), and a **token** of that set, straight to your purse (`State.recent.tokens`, the character's own; they take no room). **Four tokens** buy the piece of that set you choose, at the Meeting Stone: Set pieces on the set's page, where the ones you've found are ticked. It goes into your bag, so it needs room there. A token buys only its own set.
-- **XP:** a dungeon's mobs give **0.8×** what they would outdoors (`RIFT.xp`; 0.4× until kills everywhere were halved the same day), its bosses all of theirs: about half a level by the time the bar is full, about a level for the whole place at 20, less as the levels grow longer past it. Questing levels you faster; a dungeon is for its gear (Steve, 2026-12-25: "Dungeons are a bit OP for xp. I've got a level and a half and the boss hasn't spawned yet"; the number is Claude's, measured with `scripts/playtest/rift.ts`).
-- **Leaving:** the Hearthstone. It waits as you left it, bar and all, and so it does if you close the game; or start another (one at a time). No flying or walking out.
-- **Falling:** you run back from the way in; the bar is kept, the boss is whole again.
+- **XP:** a dungeon's mobs give **0.8×** what they would outdoors (`RIFT.xp`; 0.4× until kills everywhere were halved the same day), its bosses all of theirs: about a level for clearing the way to the boss at 20, less as the levels grow longer past it. Questing levels you faster; a dungeon is for its gear (Steve, 2026-12-25: "Dungeons are a bit OP for xp. I've got a level and a half and the boss hasn't spawned yet"; the number is Claude's, measured with `scripts/playtest/rift.ts`).
+- **Leaving:** the Hearthstone. It waits as you left it, the dead still dead, and so it does if you close the game; or start another (one at a time). No flying or walking out.
+- **Falling:** you run back from the way in; the dead stay dead, the boss is whole again.
 
 ### Bosses' own loot
 
@@ -3183,6 +3524,7 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 - **How often** (`RIFT_LOOT`): three quarters of the non-set pieces bosses leave are one of their own (`own`), the rest any epic (or rare, where there's no set).
 - **How good** (`bossItem`): a rare (1.5× a green's points) in the levelling dungeons, five levels above the dungeon's, and at Tier 0; past that an epic, its points between the set before the place's and its own. 60% go to your class's main attribute, the rest to Stamina.
 - **At the Meeting Stone**: Bosses' loot on a place's page lists those your class can use, who leaves each, and ticks the ones you've had (`Recent.arms`). They don't count towards Completed.
+- **A Druid's staves**: the bosses' staves that were made for one in WoW (Hydrocane, Pillar of Ferocity and thirteen more: `both` in the tables) go to Druids as two-handers and to casters as ever.
 
 | Boss | Leaves |
 | --- | --- |
@@ -3191,7 +3533,7 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Edwin VanCleef (The Deadmines) | Cruel Barb (one-handed sword), Smite's Mighty Hammer (two-handed mace), Smite's Reaver (one-handed axe), Cookie's Tenderizer (one-handed mace), Emberstone Staff (staff), Buzzer Blade (dagger), Impaling Harpoon (spear) |
 | Archmage Arugal (Shadowfang Keep) | Butcher's Cleaver (one-handed axe), Meteor Shard (dagger), Odo's Ley Staff (staff), Arced War Axe (two-handed axe) |
 | Aku'mai (Blackfathom Deeps) | Strike of the Hydra (two-handed sword), Rod of the Sleepwalker (staff), Bite of Serra'kis (dagger), Fallenroot Longbow (bow) |
-| Bazil Thredd (The Stockade) | Prison Shank (dagger), Kam's Walking Stick (staff) |
+| Bazil Thredd (The Stockade) | Prison Shank (dagger), Kam's Walking Stick (staff), Iron Knuckles (fist weapon) |
 | Bloodmage Thalnos (Scarlet Monastery Graveyard) | Morbid Dawn (two-handed sword), Necrotic Wand (wand) |
 | Mekgineer Thermaplugg (Gnomeregan) | Thermaplugg's Left Arm (two-handed axe), Thermaplugg's Central Core (shield), Hydrocane (staff), Electrocutioner Leg (one-handed sword), Manual Crowd Pummeler (two-handed mace) |
 | Charlga Razorflank (Razorfen Kraul) | Corpsemaker (two-handed axe), Nightstalker Bow (bow), Heart of Agamaggan (shield), Swinetusk Shank (dagger), Death Prophet Spine (staff) |
@@ -3201,22 +3543,22 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Amnennar the Coldbringer (Razorfen Downs) | Coldrage Dagger (dagger), X'caliboar (two-handed sword), Plaguerot Sprig (wand) |
 | Archaedas (Uldaman) | Stoneslayer (two-handed sword), Galgann's Firehammer (one-handed mace), Baelog's Shortbow (bow), Olaf's All Purpose Shield (shield), Stone Keeper Spire (staff) |
 | Chief Ukorz Sandscalp (Zul'Farrak) | Jang'thraze the Protector (one-handed sword), Sang'thraze the Deflector (one-handed sword), The Hand of Antu'sul (one-handed mace), Zum'rah's Vexing Cane (staff), Gahz'rilla Fang (dagger) |
-| Princess Theradras (Maraudon) | Princess Theradras' Scepter (two-handed mace), Blade of Eternal Darkness (dagger), Inventor's Focal Sword (one-handed sword), Gatorbite Axe (two-handed axe), Noxious Shooter (wand) |
+| Princess Theradras (Maraudon) | Princess Theradras' Scepter (two-handed mace), Blade of Eternal Darkness (dagger), Inventor's Focal Sword (one-handed sword), Gatorbite Axe (two-handed axe), Noxious Shooter (wand), Claw of Celebras (fist weapon) |
 | Shade of Eranikus (The Temple of Atal'Hakkar) | Dragon's Call (one-handed sword), Spire of Hakkar (staff), Dire Nail (dagger), Smoldering Claw (spear) |
-| Emperor Dagran Thaurissan (Blackrock Depths) | Ironfoe (one-handed mace), Dreadforge Retaliator (two-handed axe), Houndmaster's Bow (bow), Kindling Stave (staff), Flarethorn (dagger) |
-| Overlord Wyrmthalak (Lower Blackrock Spire) | Blackcrow (crossbow), Fang of the Crystal Spider (dagger), Chillpike (spear), Bashguuder (one-handed mace), Trindlehaven Staff (staff), Relentless Scythe (two-handed sword) |
+| Emperor Dagran Thaurissan (Blackrock Depths) | Ironfoe (one-handed mace), Dreadforge Retaliator (two-handed axe), Houndmaster's Bow (bow), Kindling Stave (staff), Flarethorn (dagger), Bloodfist (fist weapon), Lefty's Brass Knuckle (fist weapon) |
+| Overlord Wyrmthalak (Lower Blackrock Spire) | Blackcrow (crossbow), Fang of the Crystal Spider (dagger), Chillpike (spear), Bashguuder (one-handed mace), Trindlehaven Staff (staff), Relentless Scythe (two-handed sword), Hurd Smasher (fist weapon) |
 | Alzzin the Wildshaper (Dire Maul East) | Fiendish Machete (one-handed sword), Satyr's Bow (bow), Lethtendris's Wand (wand) |
 | Prince Tortheldrin (Dire Maul West) | Stoneshatter (crossbow), Stoneflower Staff (staff), Petrified Bark Shield (shield), Blade of the New Moon (dagger) |
 | King Gordok (Dire Maul North) | Barbarous Blade (two-handed sword), Mana Channeling Wand (wand), Monstrous Glaive (spear), Treant's Bane (two-handed axe) |
 | General Drakkisath (Upper Blackrock Spire) | Dal'Rend's Sacred Charge (one-handed sword), Dal'Rend's Tribal Guardian (one-handed sword), Felstriker (dagger), Blackhand Doomsaw (spear), Draconian Deflector (shield), Blackblade of Shahram (two-handed sword) |
 | Darkmaster Gandling (Scholomance) | Headmaster's Charge (staff), Mirah's Song (one-handed sword), Ancient Bone Bow (bow), Witchblade (dagger), Barovian Family Sword (two-handed sword) |
-| Balnazzar (Stratholme Main Gate) | Skul's Ghastly Touch (wand), Demonshear (two-handed sword), Hammer of the Grand Crusader (two-handed mace), Gift of the Elven Magi (dagger) |
-| Baron Rivendare (Stratholme Service Entrance) | Runeblade of Baron Rivendare (two-handed sword), Skullforge Reaver (one-handed sword), Slavedriver's Cane (staff), Screeching Bow (bow), Husk of Nerub'enkan (shield), Bonescraper (dagger) |
+| Balnazzar (Stratholme Main Gate) | Skul's Ghastly Touch (wand), Demonshear (two-handed sword), Hammer of the Grand Crusader (two-handed mace), Gift of the Elven Magi (dagger), Willey's Back Scratcher (fist weapon) |
+| Baron Rivendare (Stratholme Service Entrance) | Runeblade of Baron Rivendare (two-handed sword), Skullforge Reaver (one-handed sword), Slavedriver's Cane (staff), Screeching Bow (bow), Husk of Nerub'enkan (shield), Bonescraper (dagger), Gargoyle Shredder Talons (fist weapon) |
 | Garr (Molten Core) | Drillborer Disk (shield), Aurastone Hammer (one-handed mace), Brutality Blade (one-handed sword), Gutgore Ripper (dagger) |
 | Gehennas, Lucifron (Molten Core) | Crimson Shocker (wand) |
 | Shazzrah, Lucifron, Gehennas (Molten Core) | Sorcerous Dagger (dagger) |
 | Baron Geddon, Golemagg the Incinerator (Molten Core) | Obsidian Edged Blade (two-handed sword) |
-| Magmadar (Molten Core) | Striker's Mark (bow), Earthshaker (two-handed mace) |
+| Magmadar (Molten Core) | Striker's Mark (bow), Earthshaker (two-handed mace), Eskhandar's Right Claw (fist weapon), Eskhandar's Left Claw (fist weapon) |
 | Golemagg the Incinerator (Molten Core) | Staff of Dominance (staff), Azuresong Mageblade (one-handed sword) |
 | Sulfuron Harbinger (Molten Core) | Shadowstrike (spear) |
 | Majordomo Executus (Molten Core) | Core Hound Tooth (dagger), Finkle's Lava Dredger (two-handed mace) |
@@ -3225,7 +3567,7 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Razorgore the Untamed (Blackwing Lair) | Spineshatter (one-handed mace), The Untamed Blade (two-handed sword) |
 | Vaelastrasz the Corrupt (Blackwing Lair) | Dragonfang Blade (dagger), Red Dragonscale Protector (shield) |
 | Broodlord Lashlayer (Blackwing Lair) | Heartstriker (bow), Maladath, Runed Blade of the Black Flight (one-handed sword) |
-| Firemaw, Ebonroc, Flamegor (Blackwing Lair) | Drake Talon Cleaver (two-handed axe), Shadow Wing Focus Staff (staff) |
+| Firemaw, Ebonroc, Flamegor (Blackwing Lair) | Drake Talon Cleaver (two-handed axe), Shadow Wing Focus Staff (staff), Claw of the Black Drake (fist weapon) |
 | Flamegor (Blackwing Lair) | Dragon's Touch (wand), Herald of Woe (two-handed mace) |
 | Chromaggus (Blackwing Lair) | Ashjre'thul, Crossbow of Smiting (crossbow), Chromatically Tempered Sword (one-handed sword), Claw of Chromaggus (dagger), Elementium Reinforced Bulwark (shield) |
 | Nefarian (Blackwing Lair) | Ashkandi, Greatsword of the Brotherhood (two-handed sword), Crul'shorukh, Edge of Chaos (one-handed axe), Lok'amir il Romathis (one-handed mace), Staff of the Shadow Flame (staff) |
@@ -3233,7 +3575,7 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | High Priestess Jeklik (Zul'Gurub) | Jeklik's Crusher (two-handed mace) |
 | Gahz'ranka (Zul'Gurub) | Nat Pagle's Fish Terminator (staff), Tigule's Harpoon (spear) |
 | Jin'do the Hexxer (Zul'Gurub) | Jin'do's Judgement (staff), Jin'do's Hexxer (one-handed mace) |
-| High Priestess Arlokk, High Priest Thekal (Zul'Gurub) | Zulian Slicer (one-handed sword) |
+| High Priestess Arlokk, High Priest Thekal (Zul'Gurub) | Zulian Slicer (one-handed sword), Thekal's Grasp (fist weapon), Arlokk's Grasp (fist weapon) |
 | Gri'lek (Zul'Gurub) | Gri'lek's Carver (two-handed axe) |
 | Hazza'rah (Zul'Gurub) | Thoughtblighter (wand) |
 | Renataki (Zul'Gurub) | Renataki's Soul Conduit (one-handed sword), Pitchfork of Madness (spear) |
@@ -3247,7 +3589,7 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Ossirian the Unscarred (Ruins of Ahn'Qiraj) | Crossbow of Imminent Doom (crossbow), Sand Polished Hammer (one-handed mace), Staff of the Ruins (staff) |
 | The Prophet Skeram (Temple of Ahn'Qiraj) | Hammer of Ji'zhi (two-handed mace), Staff of the Qiraji Prophets (staff) |
 | Lord Kri, Princess Yauj, Vem (Temple of Ahn'Qiraj) | Wand of Qiraji Nobility (wand) |
-| Battleguard Sartura, Fankriss the Unyielding (Temple of Ahn'Qiraj) | Ancient Qiraji Ripper (one-handed sword) |
+| Battleguard Sartura, Fankriss the Unyielding (Temple of Ahn'Qiraj) | Ancient Qiraji Ripper (one-handed sword), Silithid Claw (fist weapon) |
 | Fankriss the Unyielding (Temple of Ahn'Qiraj) | Barb of the Sand Reaver (spear) |
 | Viscidus (Temple of Ahn'Qiraj) | Sharpened Silithid Femur (one-handed sword) |
 | Princess Huhuran (Temple of Ahn'Qiraj) | Huhuran's Stinger (bow) |
@@ -3269,28 +3611,29 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Thane Korth'azz, Sir Zeliek (Naxxramas) | Maul of the Redeemed Crusader (two-handed mace) |
 | Noth the Plaguebringer, Heigan the Unclean (Naxxramas) | Hatchet of Sundered Bone (one-handed axe) |
 | Loatheb (Naxxramas) | Brimstone Staff (staff), The Eye of Nerub (spear) |
-| Sapphiron (Naxxramas) | The Face of Death (shield) |
+| Sapphiron (Naxxramas) | The Face of Death (shield), Claw of the Frost Wyrm (fist weapon) |
 | Kel'Thuzad (Naxxramas) | Gressil, Dawn of Ruin (one-handed sword), Kingsfall (dagger), Might of Menethil (two-handed mace), Nerubian Slavemaker (crossbow), Soulseeker (staff), Hammer of the Twisting Nether (one-handed mace), Doomfinger (wand), The Hungering Cold (one-handed sword) |
 | Vazruden the Herald (Hellfire Ramparts) | Hellreaver (spear), Feltooth Eviscerator (dagger), Blood Knight Defender (shield), Crystalfire Staff (staff) |
 | Keli'dan the Breaker (The Blood Furnace) | Warsong Howling Axe (two-handed axe), Adamantine Repeater (crossbow), The Willbreaker (one-handed sword), Diamond-Core Sledgemace (one-handed mace) |
 | Quagmirran (The Slave Pens) | Bleeding Hollow Warhammer (one-handed mace), Phosphorescent Blade (one-handed sword), Calming Spore Reed (wand), Coilfang Needler (crossbow) |
-| The Black Stalker (The Underbog) | The Stalker's Fangs (dagger), The Black Stalk (wand), Endbringer (two-handed sword), Stormshield of Renewal (shield) |
-| Nexus-Prince Shaffar (Mana-Tombs) | Ethereal Warp-Bow (bow), Grand Scepter of the Nexus-Kings (staff), Warp-Storm Warblade (one-handed sword), Twinblade of Mastery (dagger) |
-| Exarch Maladaar (Auchenai Crypts) | Ironstaff of Regeneration (staff), The Harvester of Souls (one-handed axe), Shaarde the Lesser (one-handed sword) |
+| The Black Stalker (The Underbog) | The Stalker's Fangs (dagger), The Black Stalk (wand), Endbringer (two-handed sword), Stormshield of Renewal (shield), Boggspine Knuckles (fist weapon) |
+| Nexus-Prince Shaffar (Mana-Tombs) | Ethereal Warp-Bow (bow), Grand Scepter of the Nexus-Kings (staff), Warp-Storm Warblade (one-handed sword), Twinblade of Mastery (dagger), Creepjacker (fist weapon) |
+| Exarch Maladaar (Auchenai Crypts) | Ironstaff of Regeneration (staff), The Harvester of Souls (one-handed axe), Shaarde the Lesser (one-handed sword), Claw of the Watcher (fist weapon) |
 | Epoch Hunter (Old Hillsbrad Foothills) | Time-Shifted Dagger (dagger), Reaver of the Infinites (two-handed axe), Bloodskull Destroyer (one-handed mace), Amani Venom-Axe (one-handed axe) |
 | Talon King Ikiss (Sethekk Halls) | Crow Wing Reaper (two-handed axe), Terokk's Nightmace (one-handed mace), Terokk's Shadowstaff (staff), Talon of Anzu (dagger) |
 | Murmur (Shadow Labyrinth) | Greatsword of Horrid Dreams (one-handed sword), Silvermoon Crest Shield (shield), Whispering Blade of Slaying (dagger), Wand of the Netherwing (wand) |
-| Warchief Kargath Bladefist (The Shattered Halls) | Nexus Torch (wand), Firemaul of Destruction (two-handed mace), Skyfire Hawk-Bow (bow), Runesong Dagger (dagger) |
+| Warchief Kargath Bladefist (The Shattered Halls) | Nexus Torch (wand), Firemaul of Destruction (two-handed mace), Skyfire Hawk-Bow (bow), Runesong Dagger (dagger), Demonblood Eviscerator (fist weapon) |
 | Warlord Kalithresh (The Steamvault) | Wrathtide Longbow (bow), Serpentcrest Life-Staff (staff) |
 | Aeonus (The Black Morass) | Bloodfire Greatstaff (staff), Latro's Shifting Sword (one-handed sword), Quantum Blade (two-handed sword), Melmorta's Twilight Longbow (bow) |
 | Pathaleon the Calculator (The Mechanar) | Edge of the Cosmos (one-handed sword), The Sun Eater (one-handed sword), Plasma Rat's Hyper-Scythe (spear), Stellaris (one-handed axe) |
-| Warp Splinter (The Botanica) | Warpstaff of Arcanum (staff), Greatsword of Forlorn Visions (two-handed sword), Warp Splinter's Thorn (dagger), Aegis of the Sunbird (shield) |
-| Harbinger Skyriss (The Arcatraz) | Hungering Spineripper (dagger), Nether Core's Control Rod (wand), Emberhawk Crossbow (crossbow), Warmaul of Infused Light (two-handed mace) |
+| Warp Splinter (The Botanica) | Warpstaff of Arcanum (staff), Greatsword of Forlorn Visions (two-handed sword), Warp Splinter's Thorn (dagger), Aegis of the Sunbird (shield), Stormreaver Warblades (fist weapon) |
+| Harbinger Skyriss (The Arcatraz) | Hungering Spineripper (dagger), Nether Core's Control Rod (wand), Emberhawk Crossbow (crossbow), Warmaul of Infused Light (two-handed mace), Reflex Blades (fist weapon) |
 | Kael'thas Sunstrider (Magisters' Terrace) | Sun-Forged Cleaver (one-handed axe), Jaded Crystal Dagger (dagger), Battle-Mace of the High Priestess (one-handed mace) |
 | Moroes (Karazhan) | Emerald Ripper (dagger) |
 | Attumen the Huntsman (Karazhan) | Steelhawk Crossbow (crossbow) |
 | Maiden of Virtue (Karazhan) | Shard of the Virtuous (one-handed mace) |
 | The Crone (Karazhan) | Blue Diamond Witchwand (wand), Legacy (two-handed axe) |
+| The Big Bad Wolf (Karazhan) | Big Bad Wolf's Paw (fist weapon) |
 | Romulo and Julianne (Karazhan) | Blade of the Unrequited (dagger), Despair (two-handed sword) |
 | Nightbane (Karazhan) | Dragonheart Flameshield (shield), Nightstaff of the Everliving (staff) |
 | The Curator (Karazhan) | Staff of Infinite Mysteries (staff) |
@@ -3307,7 +3650,7 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Fathom-Lord Karathress (Serpentshrine Cavern) | World Breaker (two-handed mace) |
 | Morogrim Tidewalker (Serpentshrine Cavern) | Luminescent Rod of the Naaru (wand) |
 | Lady Vashj (Serpentshrine Cavern) | Fang of Vashj (dagger), Lightfathom Scepter (one-handed mace), Serpent Spine Longbow (bow) |
-| Al'ar (Tempest Keep) | Netherbane (one-handed axe) |
+| Al'ar (Tempest Keep) | Netherbane (one-handed axe), Claw of the Phoenix (fist weapon), Talon of the Phoenix (fist weapon) |
 | High Astromancer Solarian (Tempest Keep) | Ethereum Life-Staff (staff), Heartrazor (dagger), Wand of the Forgotten Star (wand) |
 | Kael'thas Sunstrider (Tempest Keep) | Rod of the Sun King (one-handed mace), The Nexus Key (staff), Twinblade of the Phoenix (two-handed sword) |
 | Rage Winterchill (Hyjal Summit) | Tracker's Blade (dagger) |
@@ -3323,43 +3666,43 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Mother Shahraz (The Black Temple) | Blade of Savagery (one-handed sword) |
 | Illidan Stormrage (The Black Temple) | Black Bow of the Betrayer (bow), Bulwark of Azzinoth (shield), Crystal Spire of Karabor (one-handed mace), Shard of Azzinoth (dagger), Zhar'doom, Greatstaff of the Devourer (staff) |
 | Hex Lord Malacrass (Zul'Aman) | Heartless (one-handed sword) |
-| Zul'jin (Zul'Aman) | Ancient Amani Longbow (bow), Blade of Twisted Visions (one-handed sword), Cleaver of the Unforgiving (one-handed axe), Dark Blessing (one-handed mace), Jin'rohk, the Great Apocalypse (two-handed sword) |
+| Zul'jin (Zul'Aman) | Ancient Amani Longbow (bow), Blade of Twisted Visions (one-handed sword), Cleaver of the Unforgiving (one-handed axe), Dark Blessing (one-handed mace), Jin'rohk, the Great Apocalypse (two-handed sword), Rage (fist weapon) |
 | Kalecgos (Sunwell Plateau) | Dragonscale-Encrusted Longblade (one-handed sword), Fang of Kalecgos (dagger) |
 | Brutallus (Sunwell Plateau) | Reign of Misery (one-handed mace) |
 | Felmyst (Sunwell Plateau) | Grand Magister's Staff of Torrents (staff), Sword Breaker's Bulwark (shield) |
-| Grand Warlock Alythess, Lady Sacrolash (Sunwell Plateau) | Archon's Gavel (one-handed mace), Golden Bow of Quel'Thalas (bow), Shiv of Exsanguination (dagger) |
+| Grand Warlock Alythess, Lady Sacrolash (Sunwell Plateau) | Archon's Gavel (one-handed mace), Golden Bow of Quel'Thalas (bow), Shiv of Exsanguination (dagger), Grip of Mannoroth (fist weapon) |
 | M'uru, Entropius (Sunwell Plateau) | Aegis of Angelic Fortune (shield), Muramasa (one-handed sword) |
-| Kil'jaeden (Sunwell Plateau) | Apolyon, the Soul-Render (two-handed sword), Crux of the Apocalypse (dagger), Golden Staff of the Sin'dorei (staff), Hammer of Sanctification (one-handed mace), Sunflare (dagger) |
-| Ingvar the Plunderer (Utgarde Keep) | Ingvar's Monolithic Cleaver (two-handed axe), Enraged Feral Staff (staff), Wand of the San'layn (wand), Dagger of Betrayal (dagger) |
-| Keristrasza (The Nexus) | Glacier Sharpened Vileblade (dagger), War Mace of Unrequited Love (one-handed mace), Bulwark of the Noble Protector (shield) |
-| Anub'arak (Azjol-Nerub) | Rod of the Fallen Monarch (wand), Crypt Lord's Deft Blade (one-handed sword), Cobweb Machete (dagger), Life-Staff of the Web Lair (staff) |
+| Kil'jaeden (Sunwell Plateau) | Apolyon, the Soul-Render (two-handed sword), Crux of the Apocalypse (dagger), Golden Staff of the Sin'dorei (staff), Hammer of Sanctification (one-handed mace), Sunflare (dagger), Hand of the Deceiver (fist weapon) |
+| Ingvar the Plunderer (Utgarde Keep) | Ingvar's Monolithic Cleaver (two-handed axe), Enraged Feral Staff (staff), Wand of the San'layn (wand), Dagger of Betrayal (dagger), Arm Blade of Augelmir (fist weapon) |
+| Keristrasza (The Nexus) | Glacier Sharpened Vileblade (dagger), War Mace of Unrequited Love (one-handed mace), Bulwark of the Noble Protector (shield), Drakonid Arm Blade (fist weapon) |
+| Anub'arak (Azjol-Nerub) | Rod of the Fallen Monarch (wand), Crypt Lord's Deft Blade (one-handed sword), Cobweb Machete (dagger), Life-Staff of the Web Lair (staff), The Facebreaker (fist weapon), The Spinebreaker (fist weapon) |
 | Herald Volazj (Ahn'kahet) | Wand of Ahn'kahet (wand), Staff of Sinister Claws (staff), Titanium Compound Bow (bow), Amanitar Skullbow (crossbow) |
 | The Prophet Tharon'ja (Drak'Tharon Keep) | Tharon'ja's Aegis (shield), Mojo Masked Crusher (two-handed mace), Summoner's Stone Gavel (one-handed mace), Cursed Lich Blade (one-handed sword) |
 | Cyanigosa (The Violet Hold) | Jailer's Baton (staff), Saliva Corroded Pike (spear), Riot Shield (shield), The Key (one-handed axe) |
-| Gal'darah (Gundrak) | Witch Doctor's Wildstaff (staff), Wand of Sseratus (wand), Drakkari Hunting Bow (bow) |
+| Gal'darah (Gundrak) | Witch Doctor's Wildstaff (staff), Wand of Sseratus (wand), Drakkari Hunting Bow (bow), Fist of the Deity (fist weapon) |
 | Sjonnir The Ironshaper (Halls of Stone) | The Fleshshaper (dagger), Hammer of Grief (two-handed mace) |
 | Loken (Halls of Lightning) | Ancient Measuring Rod (wand), Colossal Skull-Clad Cleaver (two-handed axe), Lightning Giant Staff (staff) |
 | Ley-Guardian Eregos (The Oculus) | Lifeblade of Belgaristrasz (dagger), The Interrogator (one-handed sword), Cloudstrider's Waraxe (one-handed axe) |
-| Mal'Ganis (The Culling of Stratholme) | Leeka's Shield (shield), Dreadlord's Blade (two-handed sword), Royal Crest of Lordaeron (shield) |
+| Mal'Ganis (The Culling of Stratholme) | Leeka's Shield (shield), Dreadlord's Blade (two-handed sword), Royal Crest of Lordaeron (shield), Greed (fist weapon) |
 | King Ymiron (Utgarde Pinnacle) | Trophy Gatherer (bow) |
 | The Black Knight (Trial of the Champion) | Spectral Kris (dagger), Peacekeeper Blade (one-handed sword), Aledar's Battlestar (one-handed mace), Marrowstrike (spear) |
 | Devourer of Souls (The Forge of Souls) | Tower of the Mouldering Corpse (staff), Heartshiver (dagger), Seethe (one-handed sword), Lucky Old Sun (one-handed mace) |
 | Scourgelord Tyrannus (Pit of Saron) | Protector of Frigid Souls (shield), Engraved Gargoyle Femur (staff), Rimefang's Claw (one-handed sword), Surgeon's Needle (dagger) |
 | Marwyn (Halls of Reflection) | Splintered Door of the Citadel (shield), Orca-Hunter's Harpoon (spear), Falric's Wrist-Chopper (one-handed axe), Soulsplinter (wand) |
-| Sartharion (The Obsidian Sanctum) | Staff of Restraint (staff) |
+| Sartharion (The Obsidian Sanctum) | Staff of Restraint (staff), Crimson Steel (fist weapon) |
 | Malygos (The Eye of Eternity) | Barricade of Eternity (shield), Greatstaff of the Nexus (staff), Hailstorm (one-handed sword), Ice Spire Scepter (one-handed mace) |
-| Flame Leviathan (Ulduar) | Firesoul (one-handed sword), Ironsoul (two-handed mace), Petrified Ivy Sprig (wand) |
+| Flame Leviathan (Ulduar) | Firesoul (one-handed sword), Ironsoul (two-handed mace), Petrified Ivy Sprig (wand), Kinetic Ripper (fist weapon), Golden Saronite Dragon (fist weapon) |
 | Ignis the Furnace Master (Ulduar) | Relentless Edge (spear), Intensity (staff), Worldcarver (two-handed axe) |
 | Razorscale (Ulduar) | Razorscale Talon (one-handed sword) |
 | XT-002 Deconstructor (Ulduar) | Golem-Shard Sticker (dagger), Pulsing Spellshield (shield), Twisted Visage (staff) |
-| Runemaster Molgeim, Stormcaller Brundir, Steelbreaker (Ulduar) | Rune-Etched Nightblade (one-handed sword), Stormtip (dagger), Rapture (staff) |
+| Runemaster Molgeim, Stormcaller Brundir, Steelbreaker (Ulduar) | Rune-Etched Nightblade (one-handed sword), Stormtip (dagger), Rapture (staff), The Masticator (fist weapon) |
 | Algalon the Observer (Ulduar) | Bulwark of Algalon (shield), Constellus (one-handed mace), Dreambinder (staff) |
 | Kologarn (Ulduar) | Spire of Withering Dreams (staff) |
 | Auriaya (Ulduar) | Siren's Cry (bow), Stonerender (one-handed mace) |
 | Freya (Ulduar) | The Lifebinder (staff), Unraveling Reach (staff) |
 | Thorim (Ulduar) | Vulmir, the Northern Tempest (one-handed mace) |
 | Hodir (Ulduar) | Northern Barrier (shield), Staff of Endless Winter (staff) |
-| Mimiron (Ulduar) | Pulse Baton (one-handed mace) |
+| Mimiron (Ulduar) | Pulse Baton (one-handed mace), Insanity's Grip (fist weapon), Delirium's Touch (fist weapon) |
 | General Vezax (Ulduar) | Shadowbite (dagger), Lotrafen, Spear of the Damned (spear), Scepter of Lost Souls (wand) |
 | Yogg-Saron (Ulduar) | Abaddon (two-handed sword), Deliverance (crossbow), Devotion (staff), Earthshaper (two-handed mace), Touch of Madness (one-handed axe) |
 | Gormok the Impaler, Dreadscale, Acidmaw, Icehowl (Trial of the Crusader) | Blade of the Unbroken Covenant (one-handed sword), Hellion Glaive (spear) |
@@ -3371,14 +3714,14 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Lady Deathwhisper (Icecrown Citadel) | Zod's Repeating Longbow (bow), Heartpierce (dagger), Nibelung (staff) |
 | High Overlord Saurfang (Icecrown Citadel) | Neverending Winter (shield), Midnight Sun (dagger) |
 | Deathbringer Saurfang (Icecrown Citadel) | Ramaladni's Blade of Culling (two-handed axe), Bloodvenom Blade (one-handed sword), Mag'hari Chieftain's Staff (staff) |
-| Rotface (Icecrown Citadel) | Rib Spreader (dagger), Trauma (one-handed mace), Corpse-Impaling Spike (wand) |
-| Festergut (Icecrown Citadel) | Gutbuster (one-handed mace), Distant Land (staff) |
+| Rotface (Icecrown Citadel) | Rib Spreader (dagger), Trauma (one-handed mace), Corpse-Impaling Spike (wand), Abomination Knuckles (fist weapon) |
+| Festergut (Icecrown Citadel) | Gutbuster (one-handed mace), Distant Land (staff), Black Bruise (fist weapon) |
 | Professor Putricide (Icecrown Citadel) | Flesh-Carving Scalpel (dagger), Rigormortis (one-handed sword) |
-| Prince Valanar, Prince Taldaram, Prince Keleseth (Icecrown Citadel) | Hersir's Greatspear (spear), Soulbreaker (one-handed sword), Wand of Ruby Claret (wand) |
+| Prince Valanar, Prince Taldaram, Prince Keleseth (Icecrown Citadel) | Hersir's Greatspear (spear), Soulbreaker (one-handed sword), Wand of Ruby Claret (wand), Keleseth's Seducer (fist weapon) |
 | Sister Svalna (Icecrown Citadel) | Oxheart (two-handed mace), Nightmare Ender (wand), Sister Svalna's Aether Staff (staff) |
-| Sindragosa (Icecrown Citadel) | Lost Pavise of the Blue Flight (shield) |
+| Sindragosa (Icecrown Citadel) | Lost Pavise of the Blue Flight (shield), Splintershard (fist weapon) |
 | Blood-Queen Lana'thel (Icecrown Citadel) | Bloodsipper (dagger), Icecrown Glacial Wall (shield), Dying Light (staff) |
-| The Lich King (Icecrown Citadel) | Bloodsurge, Kel'Thuzad's Blade of Agony (one-handed sword), Fal'inrush, Defender of Quel'Thalas (crossbow), Glorenzelg, High-Blade of the Silver Hand (two-handed sword), Havoc's Call, Blade of Lordaeron Kings (one-handed axe), Oathbinder, Charge of the Ranger-General (spear), Royal Scepter of Terenas II (one-handed mace), Archus, Greatstaff of Antonidas (staff), Heaven's Fall, Kryss of a Thousand Lies (dagger) |
+| The Lich King (Icecrown Citadel) | Bloodsurge, Kel'Thuzad's Blade of Agony (one-handed sword), Fal'inrush, Defender of Quel'Thalas (crossbow), Glorenzelg, High-Blade of the Silver Hand (two-handed sword), Havoc's Call, Blade of Lordaeron Kings (one-handed axe), Oathbinder, Charge of the Ranger-General (spear), Royal Scepter of Terenas II (one-handed mace), Archus, Greatstaff of Antonidas (staff), Heaven's Fall, Kryss of a Thousand Lies (dagger), Pugius, Fist of Defiance (fist weapon) |
 
 ## The Lore Library
 Pause menu → **Lore Library** (Steve, 2026-12-24: "I want a Lore Library where it has info about each zone, dungeon, boss. Accessible from the pause menu"): every zone, dungeon and raid by region, in the order you come to them, each with its story and those of its bosses, with their pictures. Each opens as you unlock it ("Open as you unlock them, not beat"; `loreOpen`): a zone's once you've been there, a dungeon's or raid's, all its bosses included, once it's open at the Meeting Stone; the rest are listed with a lock and what opens them. Back is at the top of every page as well as the foot, held there with the title. The Meeting Stone's **Lore** button shows the same for the dungeon picked, once it's open.
