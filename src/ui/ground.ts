@@ -42,6 +42,7 @@ const mix = (main: Tile, second: Tile, much: number, road: Tile = 'dirt', more: 
 const MIX: Record<string, Mix> = {
   // Green country.
   plains: mix('grass', 'dirt', 0.22), hinterlands: mix('grass', 'litter', 0.25), forest: mix('grass', 'moss', 0.35), moonwood: mix('grass', 'moss', 0.4),
+  eversong: mix('grass', 'litter', 0.35, 'cobble'), ghostlands: mix('grass', 'moss', 0.4, 'cobble'), azuremyst: mix('grass', 'moss', 0.4), bloodmyst: mix('grass', 'dirt', 0.5),
   westfall: mix('grass', 'dirt', 0.35), redridge: mix('grass', 'dirt', 0.45), lochmodan: mix('grass', 'dirt', 0.3), hillsbrad: mix('grass', 'dirt', 0.2), arathi: mix('grass', 'rock', 0.25, 'gravel'),
   teldrassil: mix('grass', 'moss', 0.45), darkshore: mix('moss', 'rock', 0.4, 'gravel'), moonglade: mix('grass', 'moss', 0.4), mulgore: mix('grass', 'dirt', 0.2), nagrand: mix('grass', 'dirt', 0.2),
   howlingfjord: mix('grass', 'rock', 0.35, 'gravel'), barrens: mix('grass', 'cracked', 0.45), borean: mix('grass', 'gravel', 0.4, 'gravel'), cove: mix('grass', 'litter', 0.45, 'sand'), crystalsong: mix('ice', 'moss', 0.35, 'gravel'),

@@ -701,14 +701,14 @@ export class WorldView {
       s.fillStyle = FLOOR[dg.kind][0]; s.fillRect(0, 0, small.width, small.height);
       // (The zone's second country, `Cave.alt`, in its own colours: the plains' highlands a darker moorland green, the
       // canyons' Desolace grey dust.)
-      const ALT_FLOOR: Record<string, [string, string]> = { plains: ['#34442a', '#5e7438'], canyons: ['#3e3c3a', '#858076'] }, alt = dg.alt && ALT_FLOOR[dg.kind];
-      if (alt) { s.fillStyle = alt[0]; for (const k of dg.alt!) { if (dg.open.has(k)) continue; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); } }
+      const ALT_FLOOR: Record<string, [string, string]> = { plains: ['#34442a', '#5e7438'], canyons: ['#3e3c3a', '#858076'] }, other = dg.patch ?? dg.alt, alt = dg.patch ? own?.patch?.floor : dg.alt && ALT_FLOOR[dg.kind];
+      if (alt) { s.fillStyle = alt[0]; for (const k of other!) { if (dg.open.has(k)) continue; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); } }
       // (A blob round a cell, so the ground has no square corners.)
       const dot = (k: string, r: number) => { const [cx, cz] = k.split(',').map(Number); s.beginPath(); s.arc((cx - X0 + 0.5) * LO, (cz - Z0 + 0.5) * LO, LO * r, 0, Math.PI * 2); s.fill(); };
       {
         // (Open ground everywhere first, then the rock's floor as blobs under its heaps: the rocks give the shape.)
-        for (const k of dg.open) { s.fillStyle = alt && dg.alt!.has(k) ? alt[1] : FLOOR[dg.kind][1]; dot(k, 1.1); }
-        for (const k of dg.open) { s.fillStyle = alt && dg.alt!.has(k) ? alt[1] : FLOOR[dg.kind][1]; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
+        for (const k of dg.open) { s.fillStyle = alt && other!.has(k) ? alt[1] : FLOOR[dg.kind][1]; dot(k, 1.1); }
+        for (const k of dg.open) { s.fillStyle = alt && other!.has(k) ? alt[1] : FLOOR[dg.kind][1]; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
         // (The Barrens' red dirt: broad patches of rust-orange earth through the khaki grass, as WoW's.)
         if (dg.kind === 'barrens') {
           const h = (i: number, j: number) => { const v = Math.sin(i * 127.1 + j * 311.7 + seed * 0.013) * 43758.5453; return v - Math.floor(v); };
@@ -718,7 +718,7 @@ export class WorldView {
         }
         // (Roads: the zone's ground trodden paler, or darker where it's soft.)
         const ALT_ROAD: Record<string, string> = { plains: '#7e7c5a', canyons: '#a8a294' };
-        for (const k of dg.road ?? []) { s.fillStyle = alt && dg.alt!.has(k) ? ALT_ROAD[dg.kind] : road ?? '#a08a66'; dot(k, 0.85); }
+        for (const k of dg.road ?? []) { s.fillStyle = alt && other!.has(k) ? own?.patch?.road ?? ALT_ROAD[dg.kind] : road ?? '#a08a66'; dot(k, 0.85); }
       }
       const c = document.createElement('canvas'); c.width = W * PX; c.height = H * PX;
       const g = c.getContext('2d')!;

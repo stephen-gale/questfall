@@ -30,7 +30,7 @@ import { along, detour, route, townWay, wayRound } from './nav';
 import { GIVER_SPOTS, doorOf, inTown, overlook, trainerPiece } from './town';
 import { CITIES, cityOf, sideOf, withCity, type City } from './sides';
 import { BIOME_LABEL } from './names';
-import { FAR } from './maps/continents';
+import { isFar } from './maps/continents';
 import { armOf, armsFrom, bossItem } from './bossLoot';
 import { hasQuests, isRaid, isRift, lookOf, MAPS, WORLD_AT } from './maps';
 import { mapFor, questsFor } from './maps/pact';
@@ -302,7 +302,7 @@ export function fixCounts(s: State) {
 const wakeOf = (s: State) => s.wake ?? CAMP.wake, sleepOf = (s: State) => wakeOf(s) + CAMP.sleep - CAMP.wake;
 /** The bottom of the mobs' band just now: your level and the difficulty's. */
 /** The bottom of the mobs' band where you are: the zone's own levels (ZONE_LEVEL), whatever yours. */
-export const baseOf = (s: State) => mobBase(s.bounty && !(hereKind(s) in FAR) ? s.level + BOUNTY.scale : levelOf(hereKind(s)), s.difficulty); // (Last Stand: the mobs your level wherever you go, Steve 2026-12-20; another continent's always FAR_LEVEL, 2026-12-23)
+export const baseOf = (s: State) => mobBase(s.bounty && !isFar(hereKind(s)) ? s.level + BOUNTY.scale : levelOf(hereKind(s)), s.difficulty); // (Last Stand: the mobs your level wherever you go, Steve 2026-12-20; another continent's always FAR_LEVEL, 2026-12-23)
 /** The level of a quest handed in here: yours, within the zone's band. */
 export const questLevelOf = (s: State) => questLevel(baseOf(s), s.level);
 /** The level of a quest from zone `k` (the tracker's, by each quest's name). */
@@ -1344,8 +1344,8 @@ function toEdge(r: { x0: number; z0: number; x1: number; z1: number }, p: Vec, d
 }
 /** Whose country each capital's in (WORLD_AT), and how far off it there. */
 const CITY_AT: Record<City, [near: ZoneKind, x: number, z: number]> = {
-  kingsreach: ['town', 0, 0], ironforge: ['dunmorogh', 0.2, -0.3], darnassus: ['teldrassil', -0.3, 0], exodar: ['darkshore', -1.2, -0.4], orgrimar: ['durotar', 0, 0], thunderbluff: ['mulgore', 0, -0.2],
-  undercity: ['tirisfal', 0, 0.2], silvermoon: ['epl', 0.2, -1.4], shattrath: ['terokkar', -0.2, -0.3], dalaran: ['crystalsong', 0, 0.2],
+  kingsreach: ['town', 0, 0], ironforge: ['dunmorogh', 0.2, -0.3], darnassus: ['teldrassil', -0.3, 0], exodar: ['azuremyst', -0.2, 0], orgrimar: ['durotar', 0, 0], thunderbluff: ['mulgore', 0, -0.2],
+  undercity: ['tirisfal', 0, 0.2], silvermoon: ['eversong', 0, -0.2], shattrath: ['terokkar', -0.2, -0.3], dalaran: ['crystalsong', 0, 0.2],
 };
 /** Where a zone lies on the world map; the town, by which capital it is. */
 const mapAt = (k: ZoneKind, city: City): [number, number] => { if (k !== 'town') return WORLD_AT[k]; const [near, x, z] = CITY_AT[city], a = WORLD_AT[near]; return [a[0] + x, a[1] + z]; };

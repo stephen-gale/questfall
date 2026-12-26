@@ -152,6 +152,8 @@ export interface Cave {
   /** The zone's second country, by cell (Steve, 2026-12-14): the wild plains' highlands (Arathi, the Hinterlands), the
    *  red canyons' Desolace. Big soft patches over about two fifths of the ground: `altCountry`. */
   alt?: Set<string>;
+  /** The zone's other country, where its map marks one (`ZoneMap.alt`): the same lie of the land under its own ground, growth and scenery. */
+  patch?: Set<string>;
   /** A wooded zone's woods (`WOODED`; Steve, 2026-12-18: "the character should be able to run through the trees"): rock
    *  cells that are woods, not the rim round the zone or the highlands' crags, walked through as open ground. */
   woods?: Set<string>;
@@ -483,6 +485,10 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   const cave: Cave = { kind: look, zone: kind, name: map.name, box: L.box, start: yard, open: L.open, torches: [], water: L.water, lava: new Set([...L.lava, ...L.deep]), deep: L.deep, built: new Set(),
     road: L.road, places: L.places, chests: L.chests, ...(L.woods.size ? { woods: L.woods } : {}), ...(L.sea.length ? { sea: L.sea } : {}), ...(map.dungeon ? { dungeon: true, paved: L.paved, soft: L.soft } : {}), ...(map.hall ? { hall: map.hall } : {}) };
   if (map.grey) { const b = L.box; cave.alt = new Set(); for (let cx = b.cx0; cx <= b.cx1; cx++) for (let cz = b.cz0; cz <= b.cz1; cz++) cave.alt.add(`${cx},${cz}`); }
+  if (map.alt) {
+    cave.patch = new Set();
+    map.alt.split('|').forEach((row, y) => { let x = 0; for (const [, n, c] of row.matchAll(/(\d*)(\D)/g)) { const w = Number(n || 1); if (c === 'a') for (let i = 0; i < w; i++) cave.patch!.add(`${x + i - map.w / 2},${y - map.h / 2}`); x += w; } });
+  }
   // Torches against the rock now and then (a cave's, the swamp's toadstools, the haunted woods' wisps, the jungle's; more
   // of them down a dungeon's halls), none in the yard.
   if (map.dungeon || ['cave', 'swamp', 'haunted', 'jungle'].includes(look)) for (const k of [...L.open].sort()) {
@@ -1398,8 +1404,8 @@ const hash = (a: number, b: number, n: number) => Math.abs(Math.sin(a * 127.1 + 
 const SKIRT = 10;
 const skirt = (z: Zone, x: number, y: number) => (z.marks ?? []).reduce((most, m) => Math.max(most, 1 - Math.max(0, Math.hypot(x - m.x, y - m.z) - m.r) / SKIRT), 0);
 /** A far zone's own scenery for one cell (scenery.ts): crags where you can't go, its trees through any woods, and its growths and stones in the open. */
-function farProps(z: Zone, dg: Cave, S: HomeScenery, cx: number, cz: number, rnd: () => number): Prop[] {
-  const out: Prop[] = [], key = `${cx},${cz}`, has = (i: number, j: number) => dg.open.has(`${i},${j}`) || !!dg.woods?.has(`${i},${j}`);
+function farProps(z: Zone, dg: Cave, whole: HomeScenery, cx: number, cz: number, rnd: () => number): Prop[] {
+  const out: Prop[] = [], key = `${cx},${cz}`, S = whole.patch && dg.patch?.has(key) ? whole.patch : whole, has = (i: number, j: number) => dg.open.has(`${i},${j}`) || !!dg.woods?.has(`${i},${j}`);
   const x0 = cx * CELL, z0 = cz * CELL;
   const put = ([kind, scale]: [string, number], k: number, m: number, r = 0) => out.push({ kind, x: x0 + m + rnd() * (CELL - 2 * m), z: z0 + m + rnd() * (CELL - 2 * m), rot: rnd() * 6.28, scale: scale * k, r });
   if (dg.lava.has(key) || dg.built.has(key)) return out;

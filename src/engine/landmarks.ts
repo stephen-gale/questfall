@@ -32,6 +32,7 @@ type OwnMark = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine' | 'loo
   | 'nexus' | 'utgarde' | 'wyrmrest' | 'naxxramas' | 'ulduar' | 'icecrown' | 'drakaltar' | 'gundrak' | 'crystaltree' | 'greattree' | 'pillarglimmer' | 'pillarsun' | 'pillarmoss' | 'pillarsky' | 'lifeblood' | 'grizzlemaw' | 'scourgewall' | 'wrathgate' | 'gorlochut' | 'vrykulred' | 'vrykulblue' | 'titantemple' | 'makerhall' | 'makerengine' | 'wgtower' | 'siegeshop' | 'tuskarrcamp' | 'taunkacamp' | 'warsonghold' | 'niffelem' | 'wolvarcamp' | 'beastshrine' | 'azureshrine' | 'rubyshrine' | 'quelspire' | 'loglodge' | 'icebattle' // (Northrend's, 2026-12-23)
   | 'hellfirecitadel' | 'felorctower' | 'felorchold' | 'forgecamp' | 'fallenreaver' | 'voidrift' | 'felpool' | 'felthrone' | 'draeneitemple' | 'draeneiruin' | 'draeneitomb' | 'elftower' | 'maghar' | 'redcrystal' | 'floatkeep' | 'spikepost' | 'sporeggar' | 'greatshrooms' | 'deadshrooms' | 'spawnglen' | 'shroomcave' | 'coilfang' | 'coilpump' | 'nagatemple' | 'brokenhuts' | 'shattrath' | 'auchindoun' | 'arakkoavillage' | 'greatoaks' | 'terokkrest' | 'halaa' | 'oshugun' | 'elementthrone' | 'ogrehall' | 'gruullair' | 'bladespires' | 'apexis' | 'bloodring' | 'ringoftrials' | 'ancestors' | 'manakeep' | 'etherealcamp' | 'manaforge' | 'tempestkeep' | 'ecodome' | 'stormspire' | 'kirinvar' | 'minetent' | 'goblinfort' | 'gyrobridge' | 'blacktemple' | 'handofguldan' | 'felforge' | 'altardamnation' // (Outland's, 2026-12-23)
   | 'wakingbarrow' // (our own: where the Death Knight wakes, risen.ts)
+  | 'sunspire' | 'dathremar' | 'falthrien' | 'silvermoonruin' | 'bloodsanctum' | 'sunsail' | 'murlochuts' | 'saltheril' | 'elfvillage' | 'scorchedgrove' | 'runestone' | 'livingwood' | 'amanivillage' | 'farstriders' | 'duskwither' | 'livery' | 'elrendarbridge' | 'dawnstar' | 'windrunner' | 'scourgetomb' | 'andilien' | 'nightcamp' | 'deatholme' | 'thalassiangate' | 'amanigate' | 'amanitomb' | 'tribulations' | 'exodarhull' | 'odesyus' | 'furbolgvillage' | 'emberglade' | 'crashsite' | 'ammenfields' | 'owlkinden' | 'elfscouts' | 'geezle' | 'wrathscale' | 'tidecave' | 'silvermyst' | 'valaar' | 'podwreck' | 'kessel' | 'satyrhold' | 'warppiston' | 'vectorcoil' | 'cryocore' | 'amberweb' | 'wyrmscar' | 'bloodcurse' | 'lorethruin' | 'vindicators' // (the blood elves' and draenei's zones, 2026-12-26)
   | 'mill' | 'tower' | 'stones'; // (Feralas')
 /** What stands at a place: one of the landmarks below, or a dungeon's own set piece (dungeons.ts), known by its model. */
 export type MarkKind = OwnMark | `dg_${string}`;
@@ -71,6 +72,18 @@ export const MARK_NAMES: Record<OwnMark, string> = {
   elfpool: 'The Moonlit Pool', waterfall: 'The Waterfall', homestead: 'The Old Homestead', tunnelgate: 'The Tunnel Gate', cabin: 'The Mountain Cabin', trollruin: 'The Troll Ruin', overlook: 'The Overlook', crag: 'The Great Crag',
   hellfirecitadel: 'The Iron Citadel', felorctower: 'The Spiked Tower', felorchold: 'The Spiked Hold', forgecamp: 'The Forge Camp', fallenreaver: 'The Fallen Reaver', voidrift: 'The Torn Sky', felpool: 'The Fel Pools', felthrone: 'The Fel Throne', draeneitemple: 'The Shell Temple', draeneiruin: 'The Broken Shells', draeneitomb: 'The Bone Tomb', elftower: 'The Red Spire', maghar: 'The Clay Huts', redcrystal: 'The Fallen Crystal', floatkeep: 'The Sundered Keep', spikepost: 'The Tusked Post', sporeggar: 'The Mushroom Houses', greatshrooms: 'The Great Mushrooms', deadshrooms: 'The Withered Mushrooms', spawnglen: 'The Spore Glen', shroomcave: 'The Mushroom Cave', coilfang: 'The Great Pump', coilpump: 'The Naga Pump', nagatemple: 'The Coiled Shrines', brokenhuts: 'The Bark Huts', shattrath: 'The City of Light', auchindoun: 'The Shattered Tomb', arakkoavillage: 'The High Nests', greatoaks: 'The Dark Oaks', terokkrest: 'The Raven Circle', halaa: 'The High Village', oshugun: 'The Crystal Mountain', elementthrone: "The Elements' Throne", ogrehall: 'The Horned Halls', gruullair: "The Gronn's Mouth", bladespires: 'The Blade Rocks', apexis: 'The Apexis Crystals', bloodring: 'The Blood Ring', ringoftrials: 'The Trial Ring', ancestors: "The Ancestors' Stones", manakeep: "The Cult's Keep", etherealcamp: 'The Violet Post', manaforge: 'The Manaforge', tempestkeep: 'The Crystal Keep', ecodome: 'The Living Dome', stormspire: 'The Stormspire', kirinvar: 'The Drowned Tower', minetent: 'The Tented Mine', goblinfort: "The Tinkers' Fort", gyrobridge: 'The Plank Bridge', blacktemple: 'The Black Gate of Gold', handofguldan: 'The Fel Volcano', felforge: 'The Deathforge', altardamnation: 'The Altar of the Damned',
   nexus: 'The Floating Spire', utgarde: 'The Horned Keep', wyrmrest: "The Dragons' Tower", naxxramas: 'The Floating Necropolis', ulduar: "The Titans' City", icecrown: 'The Frozen Citadel', drakaltar: "The Animal God's Altar", gundrak: 'The Drakkari Citadel', crystaltree: 'The Crystal Tree', greattree: 'The Great Oak', pillarglimmer: 'The White Pillar', pillarsun: 'The Golden Pillar', pillarmoss: 'The Green Pillar', pillarsky: 'The Blue Pillar', lifeblood: 'The Red Pillar', grizzlemaw: 'The Fallen World Tree', scourgewall: 'The Black Gate', wrathgate: 'The Burning Gate', gorlochut: 'The Bough Huts', vrykulred: 'The Dragon-Prowed Hall', vrykulblue: 'The Frost-Roofed Hall', titantemple: "The Titans' Temple", makerhall: "The Makers' Hall", makerengine: "The Titans' Engine", wgtower: 'The Siege Tower', siegeshop: 'The Siege Workshop', tuskarrcamp: 'The Whalebone Huts', taunkacamp: 'The Winged Totems', warsonghold: 'The Iron Fortress', niffelem: "The Giants' Ice Gate", wolvarcamp: 'The Bone-Spiked Dens', beastshrine: 'The Log Beast', azureshrine: 'The Violet Hollow', rubyshrine: 'The Red-Gold Hollow', quelspire: "The High Elves' Spire", loglodge: "The Trappers' Lodge", icebattle: 'The Frozen Duel',
+  // The blood elves' and the draenei's zones'.
+  sunspire: "The Sunspire", dathremar: "Shrine of Dath'Remar", falthrien: "Falthrien Academy", silvermoonruin: "Ruins of Silvermoon", bloodsanctum: "Arcane Sanctum",
+  sunsail: "Sunsail Anchorage", murlochuts: "Murloc Huts", saltheril: "Saltheril's Haven", elfvillage: "Elven Village", scorchedgrove: "The Scorched Grove",
+  runestone: "Elven Runestone", livingwood: "The Living Wood", amanivillage: "Amani Village", farstriders: "Farstrider Lodge", duskwither: "Duskwither Spire",
+  livery: "Thuron's Livery", elrendarbridge: "Elrendar Crossing", dawnstar: "Dawnstar Spire", windrunner: "Windrunner Spire", scourgetomb: "Scourge Ziggurat",
+  andilien: "Andilien Estate", nightcamp: "Night Elf Camp", deatholme: "Deatholme", thalassiangate: "Thalassian Pass", amanigate: "Amani Pass",
+  amanitomb: "Amani Catacombs", tribulations: "Isle of Tribulations", exodarhull: "The Exodar", odesyus: "Odesyus' Landing", furbolgvillage: "Furbolg Village",
+  emberglade: "Emberglade", crashsite: "Crash Site", ammenfields: "Ammen Fields", owlkinden: "Owlbeast Den", elfscouts: "Shadow Ridge",
+  geezle: "Geezle's Camp", wrathscale: "Wrathscale Ruins", tidecave: "Tides' Hollow", silvermyst: "Silvermyst Isle", valaar: "Valaar's Berth",
+  podwreck: "Pod Wreckage", kessel: "Kessel's Crossing", satyrhold: "Satyr Ruins", warppiston: "The Warp Piston", vectorcoil: "The Vector Coil",
+  cryocore: "The Cryo-Core", amberweb: "Amberweb Pass", wyrmscar: "Wyrmscar Island", bloodcurse: "Bloodcurse Isle", lorethruin: "Ruins of Loreth'Aran",
+  vindicators: "Vindicator's Rest",
 };
 /** Each landmark's ground (m: kept clear of the zone's own scenery), how far behind its camp it stands, and the mobs
  *  whose camp it would rather stand behind (any camp will do if none of theirs has room). */
@@ -338,6 +351,58 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
   quelspire: { r: 7.5, back: 5.0, mobs: ['faerie'] }, // (Windrunner's Overlook, Sunreaver's Command)
   loglodge: { r: 10.5, back: 7.0, mobs: ['worgen', 'woodbandit'] }, // (Silverbrook, Solstice Village)
   icebattle: { r: 10, back: 7.0, mobs: ['frostgiant', 'protodrake'] }, // (Thunderfall)
+  // The blood elves' and the draenei's zones' (scripts/blender/lm_eversong.py, lm_ghostlands.py, lm_azuremyst.py, lm_bloodmyst.py).
+  sunspire: { r: 10, back: 7.0, mobs: ['bloodelf', 'wretched', 'manawyrm'] },
+  dathremar: { r: 7.5, back: 5.0, mobs: ['lynx', 'treant'] },
+  falthrien: { r: 9.5, back: 6.5, mobs: ['arcaneelemental', 'arcaneguard'] },
+  silvermoonruin: { r: 13, back: 9.0, mobs: ['wretched', 'ghoul'] },
+  bloodsanctum: { r: 9.5, back: 6.5, mobs: ['arcaneguard', 'manawyrm'] },
+  sunsail: { r: 12.5, back: 9.0, mobs: ['wretched'], wet: true },
+  murlochuts: { r: 8, back: 5.5, mobs: ['murloc'], wet: true },
+  saltheril: { r: 10, back: 7.0, mobs: ['dragonhawk', 'lynx'] },
+  elfvillage: { r: 11, back: 7.5, mobs: ['manawyrm', 'apparition'] },
+  scorchedgrove: { r: 10.5, back: 7.5, mobs: ['treant'] },
+  runestone: { r: 7.5, back: 5.0, mobs: ['lynx', 'arcaneguard', 'manawyrm'] },
+  livingwood: { r: 9.5, back: 6.5, mobs: ['treant'] },
+  amanivillage: { r: 9.5, back: 6.5, mobs: ['foresttroll', 'foresttrollaxe', 'foresttrollhexer'] },
+  farstriders: { r: 9.5, back: 6.5, mobs: ['lynx', 'dragonhawk'] },
+  duskwither: { r: 10, back: 7.0, mobs: ['manawyrm', 'arcaneelemental'] },
+  livery: { r: 8.5, back: 6.0, mobs: ['dragonhawk'] },
+  elrendarbridge: { r: 9.5, back: 6.5, mobs: ['lynx'], wet: true },
+  dawnstar: { r: 9, back: 6.5, mobs: ['arcaneguard'] },
+  windrunner: { r: 11.5, back: 8.0, mobs: ['ghoul', 'gargoyle'] },
+  scourgetomb: { r: 10.5, back: 7.5, mobs: ['nerubian', 'necromancer', 'ghoul'] },
+  andilien: { r: 9, back: 6.5, mobs: ['bat'] },
+  nightcamp: { r: 8.5, back: 6.0, mobs: ['nightelf'] },
+  deatholme: { r: 13, back: 9.0, mobs: ['necromancer', 'ghoul'] },
+  thalassiangate: { r: 12, back: 8.5, mobs: ['bat'] },
+  amanigate: { r: 12, back: 8.5, mobs: ['foresttroll'] },
+  amanitomb: { r: 9, back: 6.5, mobs: ['mossflayer'] },
+  tribulations: { r: 8, back: 5.5, mobs: ['turtle'] },
+  exodarhull: { r: 14, back: 10.0, mobs: ['stag'] },
+  odesyus: { r: 12, back: 8.5, mobs: ['crab'], wet: true },
+  furbolgvillage: { r: 10, back: 7.0, mobs: ['furbolg'] },
+  emberglade: { r: 8.5, back: 6.0, mobs: ['ravager'] },
+  crashsite: { r: 11.5, back: 8.0, mobs: ['proteanhorror'] },
+  ammenfields: { r: 9, back: 6.5, mobs: ['lasher'] },
+  owlkinden: { r: 9.5, back: 6.5, mobs: ['owlbeast'] },
+  elfscouts: { r: 10, back: 7.0, mobs: ['bloodelf'] },
+  geezle: { r: 8.5, back: 6.0, mobs: ['goblin'] },
+  wrathscale: { r: 10.5, back: 7.5, mobs: ['naga'], wet: true },
+  tidecave: { r: 9, back: 6.5, mobs: ['naga'] },
+  silvermyst: { r: 10.5, back: 7.5, mobs: ['panther'], wet: true },
+  valaar: { r: 10, back: 7.0, mobs: ['panther'] },
+  podwreck: { r: 8.5, back: 6.0, mobs: ['ravager', 'moth'] },
+  kessel: { r: 9.5, back: 6.5, mobs: ['ravager'] },
+  satyrhold: { r: 10, back: 7.0, mobs: ['satyr', 'satyrrogue'] },
+  warppiston: { r: 11.5, back: 8.0, mobs: ['voidwalker'] },
+  vectorcoil: { r: 12.5, back: 9.0, mobs: ['bloodelf'] },
+  cryocore: { r: 10, back: 7.0, mobs: ['bloodelfcaster'] },
+  amberweb: { r: 9.5, back: 6.5, mobs: ['spider'] },
+  wyrmscar: { r: 10.5, back: 7.5, mobs: ['whelp'] },
+  bloodcurse: { r: 10, back: 7.0, mobs: ['naga'], wet: true },
+  lorethruin: { r: 9.5, back: 6.5, mobs: ['bear'] },
+  vindicators: { r: 8.5, back: 6.0, mobs: ['lasher'] },
 };
 
 /** Whether it's a dungeon's own set piece, and how far (radians) it may turn from facing south: thrones, altars and
@@ -477,6 +542,13 @@ const DRESSED: Partial<Record<MarkKind, Record<string, string | string[]>>> = {
   scourgewall: { all: 'lm_saronite_wall' }, wrathgate: { all: 'lm_angrathar' }, scourgespire: { borean: 'lm_enkilah_wall' }, spidernest: { dragonblight: 'lm_nerubian_spires', stormpeaks: 'lm_nerubian_spires' }, icespire: { borean: 'lm_coldarra_arch', dragonblight: 'lm_crystal_vice' }, vrykulred: { all: 'lm_vrykul_skorn', icecrown: 'lm_vrykul_snow' }, vrykulblue: { all: 'lm_vrykul_snow' }, greatlift: { howlingfjord: 'lm_vrykul_lift' },
   titantemple: { all: 'lm_titan_colonnade' }, makerhall: { all: 'lm_maker_rotunda', wintergrasp: 'lm_winter_fortress' }, makerengine: { all: 'lm_engine_shaft' }, wgtower: { all: 'lm_winter_tower' }, siegeshop: { all: 'lm_goblin_works' }, tuskarrcamp: { all: 'lm_tuskarr_shore' }, taunkacamp: { all: 'lm_taunka_lodges' }, niffelem: { all: 'lm_niffelem_shards' }, icebattle: { all: 'lm_frozen_war' },
   quelspire: { all: ['lm_windrunner_spire', 'lm_sunreaver_spire'] }, gnomedrill: { borean: 'lm_pump_deck' }, gnomewreck: { borean: 'lm_fizzcrank_strip' }, arena: { zuldrak: 'lm_anguish_ring', icecrown: 'lm_argent_pavilion' }, colossi: { howlingfjord: 'lm_giant_stones', grizzly: 'lm_giant_stones' },
+  // The blood elves' and the draenei's zones' (lm_eversong.py, lm_ghostlands.py, lm_azuremyst.py, lm_bloodmyst.py): every place its own model.
+  sunspire: { all: 'lm_sunspire' }, dathremar: { all: 'lm_dathremar' }, falthrien: { all: 'lm_falthrien' }, silvermoonruin: { all: 'lm_silvermoonruin' }, sunsail: { all: 'lm_sunsail' }, saltheril: { all: 'lm_saltheril' }, scorchedgrove: { all: 'lm_scorchedgrove' }, livingwood: { all: 'lm_livingwood' }, duskwither: { all: 'lm_duskwither' }, livery: { all: 'lm_livery' }, elrendarbridge: { all: 'lm_elrendarbridge' }, dawnstar: { all: 'lm_dawnstar' }, windrunner: { all: 'lm_windrunner' }, andilien: { all: 'lm_andilien' }, deatholme: { all: 'lm_deatholme' }, thalassiangate: { all: 'lm_thalassiangate' }, amanigate: { all: 'lm_amanigate' }, amanitomb: { all: 'lm_amanitomb' }, tribulations: { all: 'lm_tribulations' }, exodarhull: { all: 'lm_exodarhull' }, odesyus: { all: 'lm_odesyus' }, emberglade: { all: 'lm_emberglade' }, crashsite: { all: 'lm_crashsite' }, ammenfields: { all: 'lm_ammenfields' }, elfscouts: { all: 'lm_elfscouts' }, geezle: { all: 'lm_geezle' }, tidecave: { all: 'lm_tidecave' }, silvermyst: { all: 'lm_silvermyst' }, valaar: { all: 'lm_valaar' }, kessel: { all: 'lm_kessel' }, warppiston: { all: 'lm_warppiston' }, vectorcoil: { all: 'lm_vectorcoil' }, cryocore: { all: 'lm_cryocore' }, amberweb: { all: 'lm_amberweb' }, wyrmscar: { all: 'lm_wyrmscar' }, bloodcurse: { all: 'lm_bloodcurse' }, lorethruin: { all: 'lm_lorethruin' }, vindicators: { all: 'lm_vindicators' },
+  bloodsanctum: { eversong: ['lm_bloodsanctum_north', 'lm_bloodsanctum_west', 'lm_bloodsanctum_east'], ghostlands: ['lm_bloodsanctum_moon', 'lm_bloodsanctum_sun'] }, elfvillage: { eversong: 'lm_fairbreeze', ghostlands: ['lm_goldenmist', 'lm_suncrown', 'lm_windrunnervillage'] },
+  runestone: { eversong: ['lm_runestone_shandor', 'lm_runestone_falithas'], ghostlands: ['lm_runestone_antelas', 'lm_runestone_anowyn'] }, amanivillage: { eversong: ['lm_zebwatha', 'lm_torwatha'], ghostlands: ['lm_zebnowa', 'lm_zebsora'] },
+  farstriders: { eversong: 'lm_farstriders', ghostlands: 'lm_farstriders_enclave' }, scourgetomb: { all: ['lm_scourgetomb_bleeding', 'lm_scourgetomb_howling'] }, nightcamp: { all: ['lm_nightcamp_andaroth', 'lm_nightcamp_shalandis'] },
+  murlochuts: { eversong: 'lm_murlochuts_golden', azuremyst: ['lm_murlochuts_silting', 'lm_murlochuts_fairbridge'], bloodmyst: 'lm_murlochuts_blacksilt' }, furbolgvillage: { azuremyst: ['lm_bristlelimb_village', 'lm_stillpine'], bloodmyst: 'lm_bristlelimb_enclave' },
+  owlkinden: { azuremyst: 'lm_owlkinden_nestlewood', bloodmyst: 'lm_owlkinden_ragefeather' }, wrathscale: { azuremyst: 'lm_wrathscale_point', bloodmyst: 'lm_wrathscale_lair' }, podwreck: { all: ['lm_podwreck_menagerie', 'lm_podwreck_cluster'] }, satyrhold: { all: ['lm_satyrhold_nazzivian', 'lm_satyrhold_axxarien'] },
 };
 DRESSED.burntvillage!.teldrassil = 'lm_elven_hall_violet'; DRESSED.lighthouse!.cove = 'lm_eldara_tower';
 /** How far a rebuilt landmark turns from the camera (radians): toward its camp, but never so far that its front is lost. */
@@ -567,6 +639,16 @@ const ROUND: Record<string, [string, number][]> = {
   lm_aggonar_bones: CRAG, lm_area_fifty: CRAG, lm_blade_thorns: CRAG, lm_bladespire_hold: CRAG, lm_broken_hamlet: MARSH, lm_coilfang_intake: MARSH, lm_crystal_spine: CRAG, lm_damned_altar: CRAG, lm_dark_temple: CRAG, lm_deathforge_rift: CRAG, lm_draenei_broken: CRAG, lm_ecodome_garden: CRAG, lm_ethereal_landing: CRAG, lm_falcon_tower: CRAG, lm_fallen_shard: CRAG, lm_fel_bastion: CRAG, lm_fel_pits: CRAG, lm_funggor_cave: MARSH, lm_gruul_maw: CRAG, lm_guldan_peak: CRAG, lm_gyro_span: CRAG, lm_hellfire_hold: CRAG, lm_kiljaeden_seat: CRAG, lm_kirinvar_tower: CRAG, lm_legion_forge: CRAG, lm_legion_hold: CRAG, lm_marsh_giants: MARSH, lm_mire_giants: MARSH, lm_naga_pump: MARSH, lm_naga_shrines: MARSH, lm_nether_forge: CRAG, lm_nether_mine: CRAG, lm_ogrila: CRAG, lm_reaver_wreck: CRAG, lm_shatter_keep: CRAG, lm_spawn_pods: MARSH, lm_sporeggar_huts: MARSH, lm_storm_spire: CRAG, lm_telredor: MARSH, lm_tempest_ship: CRAG, lm_twin_spire: MARSH, lm_void_ridge: CRAG, lm_zethgor: CRAG,
   lm_angrathar: SNOWY, lm_anguish_ring: SNOWY, lm_argent_pavilion: SNOWY, lm_bronze_hourglass: CRAG, lm_coldarra_arch: SNOWY, lm_crystal_vice: SNOWY, lm_engine_shaft: CRAG, lm_enkilah_wall: SNOWY, lm_fizzcrank_strip: CRAG, lm_frozen_war: SNOWY, lm_galakrond_bones: SNOWY, lm_giant_stones: CRAG, lm_glimmer_rock: JUNGLE, lm_goblin_works: SNOWY, lm_gorloc_leaves: JUNGLE, lm_grizzlemaw_stump: SNOWY, lm_gundrak_pagodas: SNOWY, lm_hollow_logs: SNOWY, lm_icecrown_crown: SNOWY, lm_lifeblood_cleft: JUNGLE, lm_loa_spire: SNOWY, lm_log_ring: SNOWY, lm_maker_rotunda: SNOWY, lm_moss_rock: JUNGLE, lm_naxx_pyramid: SNOWY, lm_nexus_column: CRAG, lm_nidavelir: SNOWY, lm_niffelem_shards: SNOWY, lm_obsidian_lake: CRAG, lm_pump_deck: CRAG, lm_saronite_wall: SNOWY, lm_shadow_vault: SNOWY, lm_sindragosa_pit: SNOWY, lm_sky_rock: JUNGLE, lm_sun_rock: JUNGLE, lm_taunka_lodges: SNOWY, lm_titan_colonnade: SNOWY, lm_tuskarr_shore: SNOWY, lm_ulduar_city: SNOWY, lm_utgarde_horns: SNOWY, lm_vrykul_snow: SNOWY, lm_warsong_keep: CRAG, lm_winter_fortress: SNOWY, lm_winter_tower: SNOWY, lm_wolvar_domes: SNOWY, lm_wyrmrest_tower: SNOWY,
 };
+const GOLDEN: [string, number][] = [['lm_fd_evergrass', 1.1], ['lm_frock_ever', 0.35]], EERIE: [string, number][] = [['lm_fd_ghostfern', 1.1], ['lm_frock_ghost', 0.35]], BURNT_EARTH: [string, number][] = [['hw_skull', HW], ['hw_bone_a', HW]];
+const MISTY: [string, number][] = [['lm_fd_azuregrass', 1.1], ['lm_fd_azurecrystal', 0.8]], BLOODY: [string, number][] = [['lm_fd_bloodgrass', 1.1], ['lm_fd_bloodcrystal', 0.8]];
+for (const [bits, looks] of [
+  [GOLDEN, 'sunspire dathremar falthrien silvermoonruin bloodsanctum_north bloodsanctum_west bloodsanctum_east sunsail saltheril fairbreeze runestone_shandor runestone_falithas livingwood farstriders duskwither livery zebwatha torwatha'],
+  [EERIE, 'elrendarbridge goldenmist suncrown windrunnervillage dawnstar farstriders_enclave bloodsanctum_moon bloodsanctum_sun windrunner andilien nightcamp_andaroth nightcamp_shalandis runestone_antelas runestone_anowyn thalassiangate amanigate amanitomb zebnowa zebsora tribulations'],
+  [BURNT_EARTH, 'scorchedgrove scourgetomb_bleeding scourgetomb_howling deatholme'],
+  [MISTY, 'exodarhull bristlelimb_village stillpine emberglade crashsite ammenfields owlkinden_nestlewood elfscouts geezle silvermyst valaar podwreck_menagerie podwreck_cluster kessel bristlelimb_enclave'],
+  [BLOODY, 'satyrhold_nazzivian satyrhold_axxarien warppiston vectorcoil cryocore amberweb wyrmscar bloodcurse owlkinden_ragefeather lorethruin vindicators wrathscale_lair'],
+  [CRAG, 'murlochuts_golden murlochuts_silting murlochuts_fairbridge murlochuts_blacksilt odesyus wrathscale_point tidecave'],
+] as [[string, number][], string][]) for (const k of looks.split(' ')) ROUND[`lm_${k}`] = bits;
 for (const k in SOLID) BUILT[k] = [SOLID[k], ROUND[k] ?? LEAFY];
 /** The landmarks that are one model and a little scenery round it: the model, where it's solid, and what grows or lies about. */
 const SIGHTS: Partial<Record<MarkKind, [string, Block[], [string, number][]]>> = {

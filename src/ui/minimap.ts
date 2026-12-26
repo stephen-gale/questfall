@@ -75,13 +75,13 @@ export class MiniMap {
     { const b = this.bounds, [bx, by] = at(b.x0, b.z0); g.fillStyle = FOREST; g.fillRect(bx, by, (b.x1 - b.x0) * PX, (b.z1 - b.z0) * PX); }
     // The areas: rock (or their own ground) with their open cells lighter, the swamp's water blue.
     for (const d of z.dungeons) {
-      const c = FAR_LOOK[d.zone]?.map ?? AREA[d.kind];
+      const c = FAR_LOOK[d.zone]?.map ?? AREA[d.kind], other = FAR_LOOK[d.zone]?.patch?.map;
       const [bx, by] = at(d.box.cx0 * CELL, d.box.cz0 * CELL);
       g.fillStyle = c.shut; g.fillRect(bx, by, (d.box.cx1 - d.box.cx0 + 1) * CELL * PX, (d.box.cz1 - d.box.cz0 + 1) * CELL * PX);
       for (const k of d.open) {
         const [cx, cz] = k.split(',').map(Number);
         const [px, py] = at(cx * CELL, cz * CELL);
-        g.fillStyle = d.water.has(k) ? (tarOf(d).has(k) ? '#141010' : d.kind === 'cove' ? '#8ccfc8' : '#4f8496') : c.open; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5);
+        g.fillStyle = d.water.has(k) ? (tarOf(d).has(k) ? '#141010' : d.kind === 'cove' ? '#8ccfc8' : '#4f8496') : other && d.patch?.has(k) ? other : c.open; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5);
       }
       // (Woods you can walk through: between the two.)
       g.fillStyle = c.open; g.globalAlpha = 0.4;

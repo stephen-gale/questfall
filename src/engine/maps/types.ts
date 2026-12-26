@@ -27,6 +27,8 @@ export interface ZoneMap {
   /** The other side's town, as a side finds it (`mapFor`, pact.ts): its middle and its name; and its smaller places, by the
    *  landmark each stands at, with whose they are (posts.ts). */
   rival?: { at: [number, number]; name: string }; posts?: { at: string; who: People[] }[];
+  /** Its other country (Eversong's Dead Scar, the Ammen Vale's shore), row by row as `rows` is: `a` where it lies. */
+  alt?: string;
   /** The ground, row by row from the north ('|' between), each run of cells its count (when over one) and its letter:
    *  `#` rock, `.` open, `w` woods, `=` road, `~` shallows, `%` a road through or over water, `v` deep water, `l` lava. */
   rows: string;

@@ -138,7 +138,7 @@ export const ZONE_LEVEL: Record<ZoneId, number> = {
   ragefire: 13, wailingcaverns: 17, cave: 17, shadowfang: 22, blackfathom: 24, stockade: 24, gnomeregan: 29, razorfenkraul: 29, scarletgraveyard: 28, scarletlibrary: 33, scarletarmoury: 35, scarletcathedral: 36,
   razorfendowns: 37, uldaman: 41, zulfarak: 44, maraudon: 46, sunkentemple: 50, blackrockdepths: 52, lowerblackrock: 55, upperblackrock: 57, diremauleast: 55, diremaulwest: 57, diremaulnorth: 57,
   crypt: 58, stratholmeliving: 58, stratholmedead: 58,
-  ...eachFar(() => FAR_LEVEL),
+  ...eachFar(() => FAR_LEVEL), eversong: 1, azuremyst: 1, ghostlands: 16, bloodmyst: 16,
 };
 
 

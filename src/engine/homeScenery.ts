@@ -14,6 +14,8 @@ export interface HomeScenery extends Scenery {
   fence?: [string, number]; post?: [string, number, number];
   /** What grows in its shallows' edges, and how often. */
   reeds?: Bit[]; reedy?: number;
+  /** What stands and grows in its other country (`Cave.patch`). */
+  patch?: HomeScenery;
 }
 const all = (kinds: string[], tint: string, scale: number): Bit[] => kinds.map((k, i) => [tint ? `${k}~${tint}` : k, scale * (1 + (i % 3) * 0.08)]);
 const PINES = ['un_pine_1', 'un_pine_3', 'un_pine_5', 'un_pine_2'], OAKS = ['un_oak_1', 'un_oak_3', 'un_oak_4'], SNOW_PINES = ['sn_pine_1', 'sn_pine_2', 'sn_pine_3', 'sn_pine_4', 'sn_pine_5'], WILLOWS = ['un_willow_1', 'un_willow_3', 'un_willow_4'], BARE = ['un_dead_1', 'un_dead_2'];
@@ -201,5 +203,51 @@ export const HOME_SCENERY: Partial<Record<string, HomeScenery>> = {
   snow: {
     rock: [['sn_rock_1', 4.6], ['sn_rock_2', 4.8], ['sn_rock_3', 4.4], ['sn_rock_4', 4.4]], wall: all(SNOW_PINES, 'violetsnow', 2.1), trees: all(SNOW_PINES, 'violetsnow', 2.3), solid: [...all(SNOW_PINES, 'violetsnow', 2.2), ['sn_rock_2', 2.2]], often: 0.1,
     dress: [['sn_bush_1', 1.2], ['sn_bush_2', 1.2], ['sn_rock_2', 0.9], ['sn_stump', 1.7], ['sn_log', 1.7]], dressing: 0.24,
+  },
+  // ---- the lands round Silvermoon, and the draenei's isles (models: scripts/blender/lm_newlands.py) ----
+  // Eversong: great cream trunks under gold, small red and rose trees, tan thumbs of rock, dark firs by the trolls' lake; curled lamps
+  // and bowed rails by every road. The Dead Scar: burnt spikes, bones, char.
+  eversong: {
+    heart: [['lm_ft_ever_a', 1.5], ['lm_ft_ever_a', 1.35], ['lm_ft_ever_b', 1.4], ['lm_frock_ever', 0.9]],
+    rock: [['lm_frock_ever', 1.7], ['lm_frock_ever', 1.45], ['lm_frock_ever', 1.95]], wall: [['lm_ft_ever_b', 1.3], ['lm_ft_everred', 1.4], ['lm_frock_ever', 1], ['lm_ft_ever_a', 1.2]], trees: [['lm_ft_ever_a', 1.45], ['lm_ft_ever_b', 1.4], ['lm_ft_everred', 1.4], ['lm_ft_ever_a', 1.6], ['lm_ft_everrose', 1.35], ['lm_ft_everfir', 1.2]],
+    solid: [['lm_ft_ever_a', 1.4], ['lm_ft_everred', 1.35], ['lm_ft_ever_b', 1.3], ['lm_ft_everrose', 1.25], ['lm_frock_everlow', 1.1], ['lm_ft_ever_a', 1.25]], often: 0.05, thick: 0.5,
+    dress: [['lm_fd_evergrass', 1], ['lm_fd_evergrass', 1.25], ['lm_fd_everbloom', 1], ['lm_fd_everpetals', 1.3], ['lm_fd_everpetals', 1], ['lm_frock_everlow', 0.35]], dressing: 0.44, fence: ['lm_everrail', 0.4], post: ['lm_everlamp', 1.25, 0.2],
+    patch: {
+      rock: [['lm_frock_scar', 1.7], ['lm_frock_scar', 1.4]], wall: [['lm_ft_scar', 1.3], ['lm_frock_scar', 1.1]], trees: [['lm_ft_scar', 1.4], ['lm_ft_scar', 1.2]], solid: [['lm_ft_scar', 1.3], ['lm_ft_scar', 1.1], ['lm_frock_scar', 0.8]], often: 0.045, thick: 0.35,
+      dress: [['lm_fd_scarbones', 1.1], ['lm_fd_scarspike', 1.2], ['lm_fd_scarspike', 0.9], ['hw_bone_a', 1.2], ['lm_frock_scar', 0.25]], dressing: 0.34,
+    },
+  },
+  // The Ghostlands: bone-pale dead trees hung with web, a few still black with leaf, blue slate, teal weed, wound-up grey stems.
+  ghostlands: {
+    heart: [['lm_ft_ghost_a', 1.3], ['lm_ft_ghost_c', 1.4], ['lm_frock_ghost', 0.9]],
+    rock: [['lm_frock_ghost', 1.7], ['lm_frock_ghost', 1.45], ['lm_frock_ghost', 1.95]], wall: [['lm_ft_ghost_a', 1.1], ['lm_ft_ghost_c', 1.3], ['lm_frock_ghost', 1]], trees: [['lm_ft_ghost_a', 1.35], ['lm_ft_ghost_b', 1.4], ['lm_ft_ghost_c', 1.5], ['lm_ft_ghost_a', 1.2]],
+    solid: [['lm_ft_ghost_a', 1.25], ['lm_ft_ghost_b', 1.3], ['lm_ft_ghost_c', 1.35], ['lm_frock_ghostlow', 1.1], ['lm_ft_ghost_a', 1.1]], often: 0.05, thick: 0.5,
+    dress: [['lm_fd_ghostfern', 1.1], ['lm_fd_ghostfern', 0.9], ['lm_fd_ghostbloom', 1], ['lm_fd_curlweed', 1.1], ['lm_fd_ghostcaps', 0.8], ['lm_frock_ghostlow', 0.35]], dressing: 0.42, fence: ['dw_fence_rail~deadwind', 0.22], post: ['lm_ghostlamp', 1.25, 0.18],
+    patch: {
+      rock: [['lm_frock_scar', 1.7], ['lm_frock_scar', 1.4]], wall: [['lm_ft_scar', 1.3], ['lm_frock_scar', 1.1]], trees: [['lm_ft_scar', 1.4], ['lm_ft_ghost_a', 1.1]], solid: [['lm_ft_scar', 1.3], ['lm_ft_scar', 1.1], ['lm_frock_scar', 0.8]], often: 0.045, thick: 0.35,
+      dress: [['lm_fd_scarbones', 1.1], ['lm_fd_scarspike', 1.2], ['lm_fd_ghostcaps', 1], ['hw_bone_a', 1.2], ['lm_frock_scar', 0.25]], dressing: 0.36,
+    },
+  },
+  // Azuremyst: towering blue firs, rose trees, smooth sea-blue rock, tall teal weed; violet crystal and hull off the ship. Ammen Vale is in flower.
+  azuremyst: {
+    heart: [['lm_ft_azurefir_a', 1.4], ['lm_ft_azurefir_a', 1.25], ['lm_ft_azurepink', 1.2], ['lm_frock_azure', 0.9]],
+    rock: [['lm_frock_azure', 1.7], ['lm_frock_azure', 1.45], ['lm_frock_azure', 2]], wall: [['lm_ft_azurefir_b', 1.3], ['lm_ft_azurefir_a', 1.1], ['lm_frock_azure', 1]], trees: [['lm_ft_azurefir_a', 1.35], ['lm_ft_azurefir_a', 1.5], ['lm_ft_azurefir_b', 1.4], ['lm_ft_azurepink', 1.2]],
+    solid: [['lm_ft_azurefir_a', 1.3], ['lm_ft_azurefir_b', 1.35], ['lm_ft_azurepink', 1.1], ['lm_ft_azurefir_a', 1.15], ['lm_frock_azurelow', 1.1]], often: 0.055, thick: 0.55,
+    dress: [['lm_fd_azuregrass', 1.1], ['lm_fd_azuregrass', 1.35], ['lm_fd_azuregrass', 0.9], ['lm_fd_azurecrystal', 0.6], ['lm_fd_azurescrap', 0.8], ['lm_frock_azurelow', 0.35], ['lm_fd_bracken~frond', 0.8]], dressing: 0.45,
+    patch: {
+      rock: [['lm_frock_azure', 1.7], ['lm_frock_azure', 1.45]], wall: [['lm_ft_azurepink', 1.2], ['lm_ft_azurefir_b', 1.2], ['lm_frock_azure', 0.9]], trees: [['lm_ft_azurepink', 1.25], ['lm_ft_azurefir_b', 1.3], ['lm_ft_azurefir_a', 1.2]], solid: [['lm_ft_azurepink', 1.15], ['lm_ft_azurefir_b', 1.25], ['lm_frock_azurelow', 1]], often: 0.05, thick: 0.5,
+      dress: [['lm_fd_ammenbloom', 1.1], ['lm_fd_ammenbloom', 0.9], ['lm_fd_azureorchid', 0.8], ['lm_fd_azurescrap', 1], ['lm_fd_azurecrystal', 0.5]], dressing: 0.46,
+    },
+  },
+  // Bloodmyst: the same firs, some gone crimson, some to bare spikes; maroon claws of rock, gold weed, red crystal. Its south-east corner is still as Azuremyst is.
+  bloodmyst: {
+    heart: [['lm_ft_azurefir_a', 1.35], ['lm_ft_bloodfir', 1.4], ['lm_ft_bloodbare', 1.3], ['lm_frock_blood', 0.9]],
+    rock: [['lm_frock_blood', 1.7], ['lm_frock_blood', 1.45], ['lm_frock_blood', 1.95]], wall: [['lm_ft_bloodfir', 1.2], ['lm_ft_azurefir_b', 1.3], ['lm_frock_blood', 1]], trees: [['lm_ft_azurefir_a', 1.35], ['lm_ft_bloodfir', 1.4], ['lm_ft_bloodbare', 1.3], ['lm_ft_azurefir_b', 1.4], ['lm_ft_bloodfir', 1.2]],
+    solid: [['lm_ft_azurefir_a', 1.25], ['lm_ft_bloodfir', 1.3], ['lm_ft_bloodbare', 1.2], ['lm_fd_bloodcrystal', 1.5], ['lm_frock_bloodlow', 1.1]], often: 0.05, thick: 0.5,
+    dress: [['lm_fd_bloodgrass', 1.1], ['lm_fd_bloodgrass', 1.3], ['lm_fd_bloodgrass', 0.9], ['lm_fd_bloodcrystal', 0.7], ['lm_fd_azurescrap', 0.9], ['lm_frock_bloodlow', 0.35]], dressing: 0.42,
+    patch: {
+      rock: [['lm_frock_azure', 1.7], ['lm_frock_azure', 1.45]], wall: [['lm_ft_azurefir_b', 1.3], ['lm_frock_azure', 1]], trees: [['lm_ft_azurefir_a', 1.35], ['lm_ft_azurefir_b', 1.4], ['lm_ft_azurepink', 1.2]], solid: [['lm_ft_azurefir_a', 1.25], ['lm_ft_azurepink', 1.1], ['lm_frock_azurelow', 1.1]], often: 0.055, thick: 0.55,
+      dress: [['lm_fd_azuregrass', 1.1], ['lm_fd_azuregrass', 1.3], ['lm_fd_ammenbloom', 0.9], ['lm_frock_azurelow', 0.35]], dressing: 0.44,
+    },
   },
 };
