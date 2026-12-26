@@ -2999,15 +2999,13 @@ Timed standing still in everything he does, each class with green gear: 5 to 20 
 none lost.
 
 ## Reputations
-**Out of the game for now** (Steve, 2026-12-26): nothing is earned or shown, and their achievements and titles are out with them. Points already earned are kept. `REPUTATION.on` brings it all back as below.
-
 WoW's factions, and how well each thinks of you (Character, Reputation). The factions, their crests and their places: `docs/reputations.md`;
 the code: `src/engine/reputation.ts`, `REPUTATION` in `tuning.ts`.
 
 - **Whose:** every zone, dungeon and raid (but Zul'Aman) is one of WoW's factions', 42 to a Alliance character. It's named on a zone's board and on a dungeon's page at the Meeting Stone.
 - **Earning:** a quest handed in gives **500**. A dungeon's or raid's kills give **8** a point (a whole pack 8 points whatever its size at your level, half that in a raid with several bosses, a rare elite 10, a passive beast 1, a boss 25), and completing it **500**
   more, told together at the end; so a dungeon cleared on the way to its boss is worth three or four quests. Points are each character's own, never fall, and stop at 42,000.
-- **Standings**, WoW's own steps: Neutral from 0, Friendly 3,000, Honored 9,000, Revered 21,000, Exalted 42,000. They bring achievements
+- **Standings**, WoW's own steps: Neutral from 0, Friendly 3,000, Honored 9,000, Revered 21,000, Exalted 42,000 (6, 18, 42 and 84 quests). They bring achievements
   and, Exalted, a title (Titles, below; Steve, 2026-12-24 and 25): no coin or items, and nothing to hand in or buy.
 - **Achievements:** Exalted with 1, 5, 10 and 20 factions; with every city, both Argent orders and both of Cenarius's (50 each); and one for each faction both sides know.
 
@@ -3519,7 +3517,7 @@ In each category those earned come first, then the rest, both in the same set or
 
 ## Titles
 Some achievements bring a **title** to wear with the name (Steve, 2026-12-24: "Add titles"). Pick one in Character → Collections → **Titles** (or tap the name on the Character screen, once one's earned); tap the one worn to take it off. It shows on the Character screen and on the character select's dais, never over the player's head (Steve, 2026-12-18). Defined in `src/ui/titles.ts`.
-A title does nothing but look good. Each is worn by the character who earned it. Achievements earned before titles came in have theirs already. While reputations are in the game (they're out for now), every faction brings one too, once Exalted with it (Steve, 2026-12-25: "And reputations"), read from the standing itself, as a faction only one side knows has no achievement. WoW's own title wherever it has one for much the same feat (its class orders', its raids', the Explorer, the Seeker, Loremaster, Jenkins), under our spelling of any name; the rest are ours.
+A title does nothing but look good. Each is worn by the character who earned it. Achievements earned before titles came in have theirs already. Every faction brings one too, once Exalted with it (Steve, 2026-12-25: "And reputations"), read from the standing itself, as a faction only one side knows has no achievement. WoW's own title wherever it has one for much the same feat (its class orders', its raids', the Explorer, the Seeker, Loremaster, Jenkins), under our spelling of any name; the rest are ours.
 
 | Title | Earned by |
 |---|---|
