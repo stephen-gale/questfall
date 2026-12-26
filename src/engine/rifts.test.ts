@@ -187,11 +187,11 @@ describe('the dungeons and raids', () => {
     expect(riftWorth('goblin', 1, true)).toBe(RIFT.rare); expect(riftWorth('stag', 1, false)).toBe(RIFT.passive);
     expect(riftWorth('goblin', 1, false, 'moltencore')).toBe(RIFT.pack * RIFT.raid); expect(riftWorth(guardianIn('gruulslair')!, 1, false, 'gruulslair')).toBe(RIFT.boss);
     let { state: s } = enter(atStone());
-    { const c = zone(s.worldSeed).camps.find(c => !c.boss)!; s.player.pos = { x: c.x + 3, z: c.z }; }
+    { const spare = sparePacks(zone(s.worldSeed)), c = zone(s.worldSeed).camps.find(c => !c.boss && !spare.has(c.id) && c.enemies.some(t => !PASSIVE.includes(t)))!; s.player.pos = { x: c.x + 3, z: c.z }; }
     s = run(s, 5).s;
-    const e = s.enemies.find(e => e.camp > 0 && !e.rare)!;
+    const e = s.enemies.find(e => e.camp > 0 && !e.rare && s.camps.some(c => c.id === e.camp))!;
     s.player.pos = { x: e.pos.x + 1, z: e.pos.z };
-    s = fell(s, 60 * 10, s => s.kills > 0).s;
+    s = fell(s, 60 * 10, s => s.camps.some(c => Object.keys(c.down ?? {}).length > 0)).s;
     const down = s.camps.flatMap(c => Object.values(c.down ?? {}));
     for (const d of down) expect(d).toBeGreaterThan(1e8);
     expect(down.length).toBeGreaterThan(0);

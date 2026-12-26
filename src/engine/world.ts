@@ -57,7 +57,8 @@ const FIRE_KIN = new Set<EnemyType>(['flamewaker', 'flamepriest', 'moltengiant',
 /** Whether a camp has a fire in its middle (a fire pit the view lights and the sound crackles round). */
 export const campFire = (c: CampDef) => !c.boss && !c.cave && c.area === undefined && c.enemies.some(t => FIRE_KIN.has(t));
 
-export interface CampDef { id: number; x: number; z: number; enemies: EnemyType[]; tier: number; boss?: boolean; side?: boolean; cave?: boolean; area?: number; lone?: boolean; held?: string } // lone: a quiet slot's few wanderers (LONE, not SPREAD.count); area: one of a mob area's lone wanderers (spreadCamps), its chunk; held: one of a garrison's (garrison.ts), and the place it holds
+/** (`was`: the area a dungeon's pack was in before it was stood on the way in: standInWay.) */
+export interface CampDef { id: number; x: number; z: number; enemies: EnemyType[]; tier: number; boss?: boolean; side?: boolean; cave?: boolean; area?: number; was?: number; lone?: boolean; held?: string } // lone: a quiet slot's few wanderers (LONE, not SPREAD.count); area: one of a mob area's lone wanderers (spreadCamps), its chunk; held: one of a garrison's (garrison.ts), and the place it holds
 
 
 /** A piece of scenery. `r` is its collision radius (0 = walk through). `kind` names a model in public/models/props. */

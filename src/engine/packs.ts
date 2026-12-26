@@ -7,7 +7,7 @@ import { route } from './nav';
 import { inTown } from './town';
 import { PASSIVE, PLAYER, RIFT } from './tuning';
 import type { Vec } from './types';
-import { standable, type CampDef, type Zone, type ZoneKind } from './world';
+import { BY_WATER, standable, type CampDef, type Zone, type ZoneKind } from './world';
 
 /** Where you step into a dungeon and which way you face. */
 export interface RiftSpot { at: Vec; face: number }
@@ -87,8 +87,8 @@ export function standInWay(z: Zone) {
     const p = way[k];
     run = z.camps.some(c => pack(c) && apart(c, p) < RIFT.beside) ? 0 : run + apart(p, way[k - 1]);
     if (run < RIFT.bare || apart(p, way[0]) < RIFT.clear + 3 || apart(p, room) < RIFT.clear || z.camps.some(c => c.boss && apart(c, p) < RIFT.clear) || byTents(z, p) || !roomy(z, p, 1.6)) continue;
-    const from = z.camps.filter(c => pack(c) && !moved.has(c) && !beside(way, c)).sort((a, b) => apart(a, p) - apart(b, p))[0];
+    const from = z.camps.filter(c => pack(c) && !moved.has(c) && !beside(way, c) && !c.enemies.some(e => BY_WATER.includes(e))).sort((a, b) => apart(a, p) - apart(b, p))[0];
     if (!from) return;
-    from.x = p.x; from.z = p.z; moved.add(from); run = 0;
+    from.x = p.x; from.z = p.z; from.was = from.area; delete from.area; moved.add(from); run = 0; // (no longer one of its area's)
   }
 }
