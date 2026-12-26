@@ -285,8 +285,8 @@ def counterspell():
 
 @icon
 def cheapshot():
-    p = Pic('#c89030', '#2c1806', seed=49, glow=(-.4, .4)); p.add(rays('#ffe090', (-.42, .42), 15, k=1.2)); p.lay(model('toxic_revenger', 2.0, (.5, -.5), 45, rim='#ffd080', shine=1.0), halo='#ffb040', halok=.6); p.add(flare('#fff0c0', (-.5, .5), .16, 1.0))
-    for x, y, r in ((-.5, .5, .5), (.12, .74, .26), (-.78, -.1, .22), (.46, .52, .17), (-.44, -.46, .16)): p.add(star('#ffec90', (x, y), r, 1.2))
+    p = Pic('#a86a1c', '#180c04', seed=49, glow=(.3, -.3)); p.add(rays('#ffb040', (-.6, .6), 13, k=.45)); p.lay(model('toxic_revenger', 1.62, (.42, -.42), 45, rim='#ffd890', rimk=1.6, shine=1.0), halo='#ff9020', halok=.45, shadow=.9); p.add(star('#ffffff', (-.68, .68), .34, 1.0))
+    for x, y, r in ((.06, .74, .26), (-.76, -.04, .22), (.52, .5, .17), (-.42, -.5, .16)): p.add(star('#ffec90', (x, y), r, 1.2))
     return p
 
 @icon
