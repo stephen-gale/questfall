@@ -7,7 +7,7 @@
  *  kin.test.ts holds each to its body's bones, and to the version of it that it was built from (kin.json): change a body, and
  *  the test names everyone to be built again (scripts/kin.mjs). */
 export const WEARS: Record<string, string[]> = {
-  knight: ['guardhuman', 'bowhuman', 'arugal', 'bandit', 'banditmage', 'buccaneer', 'caliph', 'crusader', 'cultzealot', 'doane', 'durnholde', 'footpad', 'herod', 'inquisitor', 'lichking', 'naxcult', 'nothh', 'phantomman', 'razuvius', 'romullo', 'shadearan', 'thredd', 'trialknight', 'vancleeve', 'woodbandit'],
+  knight: ['fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletminer', 'scarletpeasant', 'valroth', 'guardhuman', 'bowhuman', 'arugal', 'bandit', 'banditmage', 'buccaneer', 'caliph', 'crusader', 'cultzealot', 'doane', 'durnholde', 'footpad', 'herod', 'inquisitor', 'lichking', 'naxcult', 'nothh', 'phantomman', 'razuvius', 'romullo', 'shadearan', 'thredd', 'trialknight', 'vancleeve', 'woodbandit'],
   knight_bloodelf: ['guardhighelf', 'bloodelf', 'bloodknight', 'champpaladin', 'demonhunter', 'gathios', 'kaelthas', 'leotheras', 'pathaleon', 'sanguinar', 'tactician', 'telonicus', 'thaladred', 'valanar', 'veras', 'zerevor', 'darkhan'],
   knight_deathless: ['guarddeathless', 'gravewarden', 'deathknight', 'deathstalker', 'duskdoomsayer', 'gandling', 'heigann', 'helculer', 'marwyn', 'moroess', 'nathanos', 'plaguebrewer', 'putricide', 'teron'],
   knight_draenei: ['auchenai', 'maladaar'],
@@ -17,7 +17,7 @@ export const WEARS: Record<string, string[]> = {
   knight_orc: ['guardorc', 'shamanorc', 'blackhande', 'champwarlock', 'felorc', 'felorccaster', 'gathilzog', 'gorgrim', 'gurtogg', 'kargath', 'kelidan', 'nekrosk', 'orc', 'orccaster', 'overlord', 'pactenforcer', 'saurfang'],
   knight_tauren: ['guardtauren', 'shamantauren', 'naxxcaptain', 'champwarrior', 'tauren', 'taurencaster'],
   knight_troll: ['akilzon', 'zulmarosh', 'champrogue', 'drakkari', 'drakkarioracle', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'galdarah', 'halazzi', 'icetroll', 'icetrollhexer', 'janalai', 'jindoo', 'malacrass', 'mosscannibal', 'mossflayer', 'nalorakk', 'sandtroll', 'troll', 'trollaxe', 'trollhexer', 'ukorz', 'zuljin'],
-  mage: ['magus', 'argentpriest', 'cultadherent', 'faerlinna', 'julianne', 'necromancer', 'oldcrone', 'shadowmage', 'whitemane'],
+  mage: ['scarletmedic', 'magus', 'argentpriest', 'cultadherent', 'faerlinna', 'julianne', 'necromancer', 'oldcrone', 'shadowmage', 'whitemane'],
   mage_bloodelf: ['bowhighelf', 'bloodelfcaster', 'capernian', 'darkmage', 'malande', 'solarian'],
   mage_deathless: ['champpriest'],
   mage_draenei: ['auchenaipriest'],
@@ -30,7 +30,7 @@ export const WEARS: Record<string, string[]> = {
 };
 
 /** Those sat on a mount, on a rig of the beast's own: the player's figure in the saddle (herokit.py's `seated`). */
-export const RIDES: Record<string, string> = { zelliek: 'knight', rivendair: 'knight', rivendere: 'knight', attumenn: 'knight', korthaz: 'knight_dwarf', blaumeuxx: 'mage', mandokirr: 'knight_troll' };
+export const RIDES: Record<string, string> = { scarletcaptain: 'knight', zelliek: 'knight', rivendair: 'knight', rivendere: 'knight', attumenn: 'knight', korthaz: 'knight_dwarf', blaumeuxx: 'mage', mandokirr: 'knight_troll' };
 
 /** Everyone on the standard body of a kind that players can't be (scripts/blender/kinds.py builds the two-legged ones). */
 export const KIN: Record<string, string[]> = {

@@ -61,3 +61,9 @@ Lands) have no counterpart, as WoW's Horde has no town there: a plank longhouse,
 
 **Strays:** a town is 48 by 32 m, so each has six buildings or so where WoW's has up to a dozen, and stands on level ground (Freewind Post's mesa, Sun Rock's
 ledges and Warsong Hold's pit aren't copied).
+
+## Death's Breach
+
+The Scarlet Enclave's, for Death Knights of either side (Steve 2026-12-26), after `Death_s_Breach`, `Death_Knights_at_Deaths_Breach`, `Gothik_the_Harvester_Death_s_Breach_` and
+`Prince_Valanar_in_Death_Breach` (models `lm_pt_eb*`, `scripts/blender/lm_breach.py`): blue-black tents ribbed with bone, the stone dais with its tall green banner, the runeforge under a skull with a cold fire,
+braziers of blue flame, a bone wagon, racks of runeblades and a fence of spikes, on scorched red-brown earth.

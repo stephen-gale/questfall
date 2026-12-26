@@ -1,6 +1,6 @@
 // The whole fight, as pure functions: step(state, input) advances one fixed tick and returns the new state plus what
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
-import { WAKING } from './risen';
+import { barred, WAKING } from './risen';
 import { earn, repAt, repsFrom, type RepId } from './reputation';
 import { mountDrop, mountPace } from './mounts';
 import { outdoors } from './outdoors';
@@ -84,7 +84,7 @@ export const zoneOpen = (s: State, k: ZoneKind) => !zoneLock(s, k);
 /** Where the flight master will fly you: the city and every zone whose flight master you've found, whatever your level
  *  (Steve 2026-12-17: "players need to talk to flight masters first to unlock them"), but not where you are. As it's played now:
  *  every zone your side has quests in, from the start, but Outland and Northrend from 60. */
-export const flights = (s: State): ZoneKind[] => (['town', ...ZONES] as ZoneKind[]).filter(k => k !== hereKind(s) && (k === 'town' || hasQuests(k) && (s.bounty ? questsFor(k, sideOf(s.townSeed)) && !(k in FAR && s.level < levelOf(k)) : knowsPath(s, k))));
+export const flights = (s: State): ZoneKind[] => (['town', ...ZONES] as ZoneKind[]).filter(k => k !== hereKind(s) && !barred(k, s.cls) && (k === 'town' || hasQuests(k) && (s.bounty ? questsFor(k, sideOf(s.townSeed)) && !(k in FAR && s.level < levelOf(k)) : knowsPath(s, k))));
 /** Whether you've found a zone's flight master (the city's you know from the start). */
 export const knowsPath = (s: State, k: ZoneKind) => k === 'town' || !!s.bounty || !!s.recent.paths?.includes(k); // (Questfall's bounties: every flight path open from the start, Steve 2026-12-20)
 /** Where to head when there's nothing more to do here: the flight master. */
@@ -199,6 +199,8 @@ export function carryOver(fresh: State, old: Partial<State>): State {
   keep(() => { const t = old.track; if (t && Number.isInteger(t.k) && isQuest(t.quest)) s.track = { k: t.k, quest: t.quest }; });
   keep(() => { s.quests = num(old.quests, s.quests); s.kills = num(old.kills, s.kills); s.xpRun = num(old.xpRun, s.xpRun); if (old.killsBy && typeof old.killsBy === 'object') s.killsBy = { ...old.killsBy }; });
   keep(() => { if (typeof old.risen === 'number' && old.risen >= 0 && old.risen < WAKING.quests.length) s.risen = Math.floor(old.risen); });
+  // (Mid-way through the start they had before the Enclave, in Deadwind Pass: woken again, at Acherus.)
+  keep(() => { if (s.risen !== undefined && s.givers[0]?.quest !== WAKING.quests[s.risen]) wake(s); });
   keep(() => { if (old.sets) s.sets = num(old.sets, 0); if (old.opened) s.opened = true; });
   keep(() => {
     const r = old.rift;
@@ -250,7 +252,7 @@ function intro(s: State) {
   s.player.pos = p; s.player.facing = view ? view.face : angleOf(sub(at, p));
 }
 
-/** The Death Knight's start (risen.ts): at the door of the hill they were buried in, the first of their quests in hand. */
+/** The Death Knight's start (risen.ts): at the gates of Acherus, the first of their quests in hand. */
 function wake(s: State) {
   travel(s, WAKING.zone, []);
   const m = zone(s.worldSeed).marks?.find(o => o.kind === WAKING.mark);
@@ -258,7 +260,7 @@ function wake(s: State) {
     const p = { x: m.x + Math.sin(m.rot) * WAKING.door, z: m.z + Math.cos(m.rot) * WAKING.door };
     collide(s.worldSeed, p, PLAYER.radius); s.player.pos = p; s.player.facing = m.rot;
   }
-  s.risen = 0; risenQuest(s);
+  s.risen = 0; risenQuest(s); layOut(s);
 }
 /** The quest of the Death Knight's first that `risen` says, taken; past the last, the visit to the trainer. */
 function risenQuest(s: State) {

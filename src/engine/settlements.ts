@@ -31,6 +31,7 @@ export const SETTLE_PAINT = {
   shade: { roof: 0x8a7838, plaster: 0x98a4a8, stone: 0x707c84, wood: 0x5c5044 },
   azure: { roof: 0x34427c, plaster: 0xa8b4c4, stone: 0x7c8694, wood: 0x54444c },
   crimson: { roof: 0x34427c, plaster: 0xb0a4b0, stone: 0x746a74, wood: 0x54444c },
+  scourge: { roof: 0x2c3c50, plaster: 0x8c8494, stone: 0x565264, wood: 0x40343c },
   wood: { roof: 0x3e6430, plaster: 0xc8c49c, stone: 0x747c66, wood: 0x6a4e30 },
 } satisfies Record<string, Paint>;
 export type SettleStyle = keyof typeof SETTLE_PAINT;
@@ -61,6 +62,7 @@ const DRESS: Record<SettleStyle, Bit[]> = {
   shade: [['lm_ft_ghost_a', 0.8, 0.5, true], ['lm_ft_ghost_c', 0.8, 0.5, true], ['lm_fd_ghostfern', 1, 0], ['lm_fd_ghostbloom', 1, 0], ['lm_fd_ghostcaps', 1, 0]],
   azure: [['lm_ft_azurefir_a', 0.8, 0.5, true], ['lm_ft_azurepink', 0.8, 0.5, true], ['lm_fd_azureorchid', 1, 0], ['lm_fd_ammenbloom', 1, 0], ['lm_fd_azuregrass', 1, 0]],
   crimson: [['lm_ft_bloodfir', 0.8, 0.5, true], ['lm_ft_bloodbare', 0.8, 0.5, true], ['lm_fd_bloodgrass', 1, 0], ['lm_fd_curlweed', 1, 0]],
+  scourge: [['un_dead_2~brown', 1.5, 0.4, true], ['lm_ft_shroom_b~tan', 0.9, 0.4, true], ['lm_fd_havenweed', 1, 0], ['hw_bone_a', 1.2, 0], ['rock_e~scourge', 0.6, 0]],
   wood: [['fe_oak_2', 1.5, 0.5, true], ['fe_willow_1', 1.5, 0.5, true], ['fe_bush_a', F * 1.4, 0], ['fe_rock_b', F * 1.2, 0.5], ['sw_flower_3', 2.6, 0], ['un_log', 1.4, 0.5], ['mk_barrel', MK, 0.4]],
 };
 
@@ -82,7 +84,7 @@ export const SETTLES: Record<string, Settle> = {
   teldrassil: s('elven', 'blue', 'lumbermill'), darkshore: s('elven', 'green', 'church'), moonwood: s('elven', 'yellow', 'blacksmith'), moonglade: s('elven', 'green', 'church'), cove: s('elven', 'red', 'lumbermill'), felwood: s('jade', 'green', 'lumbermill'),
   forest: s('wood', 'red', 'lumbermill', 2), desert: s('sand', 'yellow', 'blacksmith'), silithus: s('sand', 'green', 'church'),
   // The lands round Silvermoon, and the draenei's isles.
-  eversong: s('sunlit', 'red'), ghostlands: s('shade', 'red'), azuremyst: s('azure', 'blue'), bloodmyst: s('crimson', 'blue'),
+  eversong: s('sunlit', 'red'), ghostlands: s('shade', 'red'), azuremyst: s('azure', 'blue'), bloodmyst: s('crimson', 'blue'), enclave: s('scourge', 'green'),
   // Northrend's.
   borean: s('harbour', 'blue', 'blacksmith'), howlingfjord: s('highland', 'blue', 'church'), dragonblight: s('snowy', 'blue', 'church'), grizzly: s('wood', 'blue', 'lumbermill', 2), zuldrak: s('dust', 'yellow', 'church', 3),
   sholazar: s('fern', 'green', 'lumbermill', 3, true), stormpeaks: s('ember', 'green', 'blacksmith', 2), icecrown: s('snowy', 'yellow', 'church', 3), crystalsong: s('elven', 'blue', 'church'), wintergrasp: s('snowy', 'red', 'blacksmith', 3, true),

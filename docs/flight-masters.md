@@ -24,6 +24,7 @@ roost: `ROOSTED` in `src/ui/folk.ts`; flown: `View.FLIERS` in `src/ui/view.ts`. 
 | `flyer_goblin` | Krexcil, Gryfe | dark leather | crater, netherstorm | matches |
 | `snowflyer_goblin` | Skizzle Slickslide, Arzo Safeflight | white fur | stormpeaks, wintergrasp | matches; no hat |
 | `flywoman_draenei` | Furgu, Munci | maroon top, white breeches | zangarmarsh, nagrand, azuremyst, bloodmyst | matches |
+| `folk_ebon_human` | Grimwing | a Death Knight's plate, by a skeletal Scourge Gryphon on its bone roost, a skull banner | enclave | matches |
 | `flyer_highelf` | Aludane Whitecloud | violet waistcoat, white sleeves | crystalsong | matches |
 | `flyer_bloodelf` | Skymistress Gloaming, Skymaster Sunwing | red top and breeches, one gold-edged shoulder, tan boots | eversong, ghostlands | matches |
 | `northflyer_human` | Tomas Riverwell, Rodney Wells | gold and blue | borean, dragonblight | matches |

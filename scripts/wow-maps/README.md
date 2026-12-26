@@ -41,5 +41,5 @@ waits and where the zone lies in the world. `types.json` and `markr.json` come f
 Sources: zone maps, warcraft.wiki.gg (`WorldMap-<Zone>_c60.jpg`); dungeon maps, the Atlas add-on; spawns, sub-zones and
 chests, pfQuest's and cmangos's Classic tables; Northrend's and Outland's maps are `WorldMap-<Zone>.jpg`, their spawns cmangos's wotlk-db.
 
-The Blood Elves' and Draenei's four zones are a set of their own too (`WOW_SET=newlands`, `newlands/`, `src/engine/maps/newlands.ts`): run `build2.py`, `draw.py` and `pack.py` with it. A place in the
-second country (`Cave.patch`: the Dead Scar, Ammen Vale) is drawn from the `scar` lines in `water.txt`.
+The Blood Elves' and Draenei's four zones and the Scarlet Enclave are a set of their own too (`WOW_SET=newlands`, `newlands/`, `src/engine/maps/newlands.ts`): run `build2.py`, `draw.py` and `pack.py` with it. A place in the
+second country (`Cave.patch`: the Dead Scar, Ammen Vale, Death's Breach) is drawn from the `scar` lines in `water.txt`.

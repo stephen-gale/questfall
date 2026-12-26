@@ -26,7 +26,7 @@ export type GuardianMove = { name: string; look: MoveLook } & (
 /** What a move is made of: how the UI colours it. */
 export type MoveLook = 'earth' | 'frost' | 'fire' | 'storm' | 'venom' | 'blood' | 'water';
 
-export type GuardianId = 'zulmarosh' | 'darkhan' | 'srisstiz' | 'sironas' | 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fozruk' | 'mosh' | 'vagash' | 'margol' | 'arikara' | 'arrachea' | 'brumeran' | 'oakenscowl' | 'besseleth' | 'murkdeep' | 'edana'
+export type GuardianId = 'valroth' | 'zulmarosh' | 'darkhan' | 'srisstiz' | 'sironas' | 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fozruk' | 'mosh' | 'vagash' | 'margol' | 'arikara' | 'arrachea' | 'brumeran' | 'oakenscowl' | 'besseleth' | 'murkdeep' | 'edana'
   | 'foereaper' | 'sooty' | 'maggoteye' | 'zaricotl' | 'volchan' | 'twinmage' | 'sharptalon' | 'zalazane' | 'emberstrife' | 'deathclasp' | 'azuregos' | 'banehollow' | 'mutanus' | 'eranikus' | 'alzzin' | 'balnazzar' | 'wyrmthalak' | 'somnus' | 'vancleeve' | 'herod' | 'arugal' | 'drakkisath' | 'thredd' | 'caliph' | 'nathanos' | 'doane' | 'whitemane' | 'gandling' | 'gathilzog' | 'nekrosk' | 'kromzer' | 'mugthul' | 'gordokk' | 'taragamon' | 'helculer' | 'thalnus' | 'ukorz' | 'charlgah' | 'thaurisson' | 'tortheldrim' | 'araj' | 'amnennar' | 'kazzek' | 'azrethok' | 'thermaplugg' | 'hexx' | 'omen' | 'akumei' | 'archaedus' | 'theradris' | 'rivendere'
   | 'crystalbark' | 'perobas' | 'thelzan' | 'ursoc' | 'drakuru' | 'krush' | 'timelost' | 'blackknight' | 'vyragosa' | 'archavon' // (Northrend's)
   | 'felreaver' | 'boglash' | 'terokk' | 'durn' | 'grulloc' | 'dimensius' | 'doomwalker' // (Outland's)
@@ -139,6 +139,12 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Uppercut', look: 'blood', every: 11, time: 1.2, radius: 3.4, hit: 1.4 },
     { kind: 'heal', name: 'Feeding on the Coil', look: 'venom', every: 25, time: 2.8, below: 0.5, share: 0.06 },
     { kind: 'call', name: 'Sunhawks, to Me', look: 'fire', at: [0.65, 0.35], type: 'bloodelf', n: 2 }] },
+  // The Scarlet Enclave's High Inquisitor Valroth: Scarlet Punishment, Renew, the prison's guard.
+  valroth: { zone: 'enclave', name: 'High Inquisitor Valroth', base: 'inquisitor', escort: 'crusader', def: { hp: 1200, damage: 25, radius: 0.73, reach: 2.4, windup: 1.1, speed: 3.2, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'bolt', name: 'Inquisitor\'s Penance', look: 'fire', every: 9, time: 1.9, hit: 1.4, shot: 'bolt', speed: 12 },
+    { kind: 'nova', name: 'Scarlet Punishment', look: 'blood', every: 12, time: 1.5, radius: 4.4, hit: 1.2 },
+    { kind: 'heal', name: 'Renew', look: 'fire', every: 24, time: 2.6, below: 0.5, share: 0.06 },
+    { kind: 'call', name: 'Bar the Doors', look: 'fire', at: [0.65, 0.35], type: 'crusader', n: 2 }] },
   // Teldrassil's Oakenscowl.
   oakenscowl: { zone: 'teldrassil', name: 'Oakenscowl', base: 'treant', escort: 'treant', def: { hp: 1200, damage: 25, radius: 0.67, reach: 2.1, windup: 1.35, speed: 2.4 }, moves: [
     { kind: 'nova', name: 'Grasping Roots', look: 'venom', every: 11, time: 1.6, radius: 5, hit: 1.1 },

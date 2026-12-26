@@ -61,6 +61,7 @@ const PLACES: Partial<Record<Scene, Partial<Scape>>> = {
   diremaulnorth: { bed: 'highlands', echo: false }, diremauleast: { bed: 'felwood', echo: false }, diremaulwest: { echo: false }, zulgurub: { music: 'crater' },
   ahnruins: { far: [FAR.stones] }, ahntemple: { bed: 'hive', music: 'cave', step: 'cave', far: [FAR.whisper, FAR.stones], echo: true }, karazhan: { bed: 'keep', music: 'keep', far: [FAR.whisper, FAR.chime] },
   eversong: { bed: 'highlands', music: 'elven', far: [FAR.chime] }, ghostlands: { bed: 'felwood', music: 'haunted', far: [FAR.whisper] }, azuremyst: { bed: 'moonwood', music: 'moonwood', far: [FAR.chime] }, bloodmyst: { bed: 'felwood', music: 'nether', far: [FAR.chime] },
+  enclave: { bed: 'plague', music: 'scarlet', far: [FAR.toll, FAR.whisper] },
   // Outland: its broken lands under the Nether, and what's built in them.
   hellfire: { bed: 'nether', music: 'nether' }, bladesedge: { bed: 'canyons', music: 'nether' }, netherstorm: { bed: 'nether', music: 'nether', far: [FAR.chime] }, shadowmoon: { music: 'nether' }, terokkar: { bed: 'felwood' },
   slavepens: { bed: 'sunk', music: 'sunk', far: [FAR.drip], echo: true }, underbog: { bed: 'sunk', far: [FAR.drip], echo: true }, steamvault: { far: [FAR.steam, FAR.drip] }, zulaman: { bed: 'jungle', music: 'jungle' },

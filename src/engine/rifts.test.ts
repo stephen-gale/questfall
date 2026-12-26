@@ -1,3 +1,4 @@
+import { barred } from './risen';
 import { BOSS_EASE } from './bossEase';
 import { armOf } from './bossLoot';
 import { describe, expect, it } from 'vitest';
@@ -134,7 +135,7 @@ describe('the dungeons and raids', () => {
   }, 60000);
   it('no dungeon or raid has a quest or a flight to it; every other zone has a flight, and quests where his side has a town', () => {
     const s = newGame(5, zoneSeed(7, 'town'), { level: 60 });
-    for (const k of ZONES) { expect(zoneQuests(s, k).length > 0, k).toBe(!isRift(k) && questsFor(k, 'alliance')); expect(flights(s).includes(k), k).toBe(!isRift(k) && questsFor(k, 'alliance')); expect(hasQuests(k), k).toBe(!isRift(k)); }
+    for (const k of ZONES.filter(k => !barred(k))) { expect(zoneQuests(s, k).length > 0, k).toBe(!isRift(k) && questsFor(k, 'alliance')); expect(flights(s).includes(k), k).toBe(!isRift(k) && questsFor(k, 'alliance')); expect(hasQuests(k), k).toBe(!isRift(k)); }
   });
 
   it('holds its zone\'s rare elites, standing where their camp wakes', () => {

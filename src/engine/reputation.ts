@@ -60,7 +60,7 @@ export const REPS = {
   argentcrusade: F('northrend', 'Argent Crusade', 'zuldrak', 'draktharon', 'gundrak', 'trialchampion', 'trialcrusader'),
   oracles: F('northrend', 'The Oracles', 'sholazar'),
   hodir: F('northrend', 'The Sons of Hodir', 'stormpeaks'),
-  ebonblade: F('northrend', 'Knights of the Ebon Blade', 'icecrown', 'azjolnerub', 'ahnkahet', 'forgeofsouls', 'pitofsaron', 'hallsofreflection'),
+  ebonblade: F('northrend', 'Knights of the Ebon Blade', 'enclave', 'icecrown', 'azjolnerub', 'ahnkahet', 'forgeofsouls', 'pitofsaron', 'hallsofreflection'),
   ashenverdict: F('northrend', 'The Ashen Verdict', 'icecrowncitadel'),
   // The Horde's own, for when it's played (sides.ts). Where a place is another's too, this is whose it is to them.
   darkspear: H('old', 'Darkspear Trolls', 'jungle', 'hinterlands', 'desolace'),

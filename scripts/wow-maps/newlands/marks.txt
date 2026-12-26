@@ -89,3 +89,22 @@ Vindicator's Rest|vindicators|30,51
 The Foul Pool|-|30,38
 Mystwood|-|50,74
 Bladewood|-|48,28
+@enclave|Plaguelands: The Scarlet Enclave|Death's Breach|plains
+Acherus: The Ebon Hold|acherus|49.5,31
+Havenshire Mine|havenmine|59,30
+Light's Point Tower|lighttower|63,34
+Light's Point|lightspoint|66,42.5
+Havenshire Lumber Mill|havenmill|52,47
+Havenshire Stables|havenstables|57,42
+Havenshire Farms|havenfarms|56.5,52
+Crypt of Remembrance|remembrancecrypt|54,58.4
+New Avalon|avalongate|59.3,59
+New Avalon Forge|avalonforge|62,60.5
+Scarlet Raven Tavern|scarlettavern|57,63
+Scarlet Hold|scarlethold|62.5,68
+New Avalon Town Hall|avalonhall|53,70.5
+New Avalon Orchard|avalonorchard|56,75
+Chapel of the Crimson Flame|crimsonchapel|52,81
+Scarlet Overlook|scarletoverlook|66,76
+King's Harbor|kingsharbor|65,84
+Havenshire|-|56,47

@@ -31,6 +31,8 @@ export const FAR_ORDER: FarId[] = [
   'obsidiansanctum', 'eyeofeternity', 'archavon', 'rubysanctum', 'ulduar', 'trialcrusader', 'icecrowncitadel',
   // The blood elves' and the draenei's (2026-12-26).
   'eversong', 'ghostlands', 'azuremyst', 'bloodmyst',
+  // Where Death Knights begin.
+  'enclave',
 ];
 /** Whether a zone is on another continent, or a raid: at the level cap, and nothing to do below it. */
 export const isFar = (k: string) => k in FAR && !(k in NEWLANDS);

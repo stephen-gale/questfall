@@ -23,7 +23,7 @@ import { scapeOf } from './ui/soundscape';
 import { BIOME_LABEL, settlementName } from './engine/names';
 import { markName } from './engine/landmarks';
 import { WAKING } from './engine/risen';
-import { HILL, contactOf, giverOf, inWordsOf, questStory, slayLine, wardenOf, type Person } from './engine/story';
+import { contactOf, giverOf, inWordsOf, questStory, riserOf, slayLine, wardenOf, type Person } from './engine/story';
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { GUARDIANS, guardianIn } from './engine/guardians';
@@ -961,7 +961,7 @@ async function start() {
     return m ? markName(m.kind).replace(/^The /, 'the ') : 'the place marked on your map';
   };
   /** Who a giver is (as they stand now: one of their settlement's three, or someone out at a landmark). */
-  const personOf = (g: Giver, k: number): Person => { const m = awayAt(g); return g.risen ? { ...HILL, look: '' } : g.where === 'town' ? wardenOf(side()) : m ? contactOf(g.where, m, side()) : giverOf(g.where as WildKind, g.at ?? k, side()); };
+  const personOf = (g: Giver, k: number): Person => { const m = awayAt(g); return g.risen ? { ...riserOf(g.quest), look: '' } : g.where === 'town' ? wardenOf(side()) : m ? contactOf(g.where, m, side()) : giverOf(g.where as WildKind, g.at ?? k, side()); };
   /** The zone a quest is about: its giver's (the city gate warden's letter: the zone it's for, the quests'). */
   const aboutZone = (g?: Giver): ZoneKind => !g ? state.questZone : g.quest === 'trainer' ? 'town' : g.where === 'town' ? state.questZone : g.where; // (the trainer's visit: the city)
   /** Where an errand goes: whoever's at its landmark (once taken), or "someone out in the zone" (on offer). */
@@ -1020,13 +1020,13 @@ async function start() {
   questCard.addEventListener('click', e => { if (performance.now() - cardAt < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
   let questArt: BuildingPortrait | null = null;
   const closeQuest = () => { questCard.hidden = true; questArt?.dispose(); questArt = null; paused = false; last = performance.now(); };
-  /** The hill's next words to its Death Knight (risen.ts), once nothing's fighting them and no screen's up. */
-  const hillSpeaks = () => { if (!state.givers[0]?.risen) return; if (paused || fighting() || state.phase !== 'fight') setTimeout(hillSpeaks, 700); else openQuest(0, false, true); };
+  /** The next words to a Death Knight (risen.ts), once nothing's fighting them and no screen's up. */
+  const nextOrder = () => { if (!state.givers[0]?.risen) return; if (paused || fighting() || state.phase !== 'fight') setTimeout(nextOrder, 700); else openQuest(0, false, true); };
   /** A quest's card: what it asks (and how far along, if taken) and its rewards, a choice of items shown from the start
    *  under "Reward options:", none picked (tap one to see it); handing it in, "Choose your reward:", tap the one you
    *  want first, WoW-style; by its giver, Accept or Complete Quest. */
   let pendingPick = 0;
-  const openQuest = (k: number, byGiver: boolean, told = false) => { // (told: the hill's next words to its Death Knight, brought up by themselves)
+  const openQuest = (k: number, byGiver: boolean, told = false) => { // (told: a Death Knight's next orders, brought up by themselves)
     const g = state.givers[k], q = questDef(state, g.quest), rewards = g.rewards ?? [];
     const act = byGiver && g.status === 'offer' ? 'Accept' : byGiver && g.status === 'done' ? 'Complete Quest' : '';
     const choose = act === 'Complete Quest' && rewards.length > 1;
@@ -2953,7 +2953,7 @@ async function start() {
               if (g?.status === 'offer' && !state.bounty) setTimeout(() => showBanner('More work', `${questDef(state, g.quest).name} · from the same giver`), 2200);
             }
             // (All three handed in: the quests have moved on; the flight master knows where.)
-            if (e.type === 'risen') setTimeout(hillSpeaks, 2600);
+            if (e.type === 'risen') setTimeout(nextOrder, 2600);
             if (e.type === 'bountiesTaken') { showBanner('Quests taken'); for (const g of state.givers) if (g.status === 'taken' && g.where === e.zone) unfold(g.where); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
             if (e.type === 'bountiesDone') { setTimeout(() => { showBanner('Quests complete', state.givers.some(g => g.status === 'offer') ? 'New ones on the board' : ''); document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding'); }, 1800); }
             if (e.type === 'questsMoved' && !state.bounty) setTimeout(() => showBanner(`A letter for ${settlementName(e.to, side()) ?? BIOME_LABEL[e.to]}`, `${BIOME_LABEL[e.to]} · take it there for +${e.xp} XP`), 2200);

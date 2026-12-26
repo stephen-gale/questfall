@@ -570,6 +570,9 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     apparition: 'Phantasmal Seeker', nightelf: 'Sentinel Infiltrator', nightelfdruid: 'Darnassian Druid', mossflayer: 'Mummified Headhunter',
     banshee: 'Wailer', necromancer: 'Deatholme Necromancer', minion: 'Dreadbone Sentinel', arcaneguard: 'Arcane Reaver', turtle: 'Plagued Snapper',
   },
+  enclave: {
+    crusader: 'Scarlet Crusader', inquisitor: 'Scarlet Preacher', warhound: 'Scarlet Hound',
+  },
   azuremyst: {
     crab: 'Skittering Crawler', lasher: 'Root Trapper', stag: 'Moongraze Stag', panther: 'Infected Nightstalker Runt', moth: 'Vale Moth',
     proteanhorror: 'Volatile Mutation', ravager: 'Ravager Specimen', murloc: 'Siltfin Murloc', tideseer: 'Siltfin Oracle', owlbeast: 'Mutated Owlkin',

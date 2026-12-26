@@ -10,6 +10,8 @@ import { SIGHT } from './world';
 import type { Vec } from '../engine/types';
 import { FOLK_HEIGHT, letGoFolk, loadFolk, loop, freeFigure, makeFigure, ready, request, type Figure, type FolkKey } from './models';
 import { heightAt } from './terrain';
+import { dress } from './gearLook';
+import { risenGear } from '../engine/risen';
 import type { Eye } from './cull';
 
 /** Someone out in the zone, by a landmark, with quests (a delivery's someone: State.givers' `out`/`dest`, story.ts). */
@@ -20,7 +22,7 @@ const FOLK = { walk: 1.2, pause: 2.5, look: 6 };
 /** The flight master's beast on its roost (scripts/blender/lm_flight.py): its model, how tall it stands, how high its feet
  *  are (in the trough's hay, on top of the logs) and how far forward of the roost's middle. A bat hangs by them. */
 const ROOSTED: Record<Beast, { height: number; up: number; on: number; hung?: boolean }> = {
-  gryphon: { height: 2.3, up: 0.5, on: 0 }, hippogryph: { height: 2.5, up: 0.4, on: 0 }, wyvern: { height: 2.2, up: 1.62, on: 0 }, bat: { height: 2.0, up: 3.0, on: 0.75, hung: true }, dragonhawk: { height: 2.2, up: 0.72, on: 0 },
+  gryphon: { height: 2.3, up: 0.5, on: 0 }, hippogryph: { height: 2.5, up: 0.4, on: 0 }, wyvern: { height: 2.2, up: 1.62, on: 0 }, bat: { height: 2.0, up: 3.0, on: 0.75, hung: true }, dragonhawk: { height: 2.2, up: 0.72, on: 0 }, scourgegryphon: { height: 2.7, up: 0.42, on: 0 },
 };
 /** The idles townsfolk may stand in besides their own (the races' figures have them: scripts/ual.mjs). */
 const IDLES = ['UAL_Idle', 'UAL_Idle_Talk'];
@@ -30,6 +32,9 @@ const SKIN: [number, number, number][] = [[0.88, 0.6, 0.42], [0.8, 0.5, 0.32], [
 /** Which way each bone of a sleeping bat's wing points (out, up, forward, as it would be the right way up): elbows out,
  *  wrists by its cheeks, the fingers drawn down round its body like a cloak. */
 const FOLDED: [string, number, number, number][] = [['wing1', 0.8, 0.1, -0.25], ['wing2', -0.12, 0.65, 0.6], ['finger0', -0.22, -1, 0.12], ['finger1', -0.12, -1, -0.05], ['finger2', 0, -1, -0.25], ['finger3', 0.1, -1, -0.45]];
+/** One of Death's Breach's put into the plate a Death Knight wakes in, most of them helmed, runeblade in hand. */
+const RAISED = risenGear();
+const raise = (kind: string, fig: Figure, h: number) => { if (/^folk_ebon_/.test(kind)) dress(fig, Math.floor(h * 773) % 3 ? RAISED : { ...RAISED, head: undefined }, 'two', 'dreadknight'); };
 /** A bat hung up to sleep: turned upside down by its feet, its wings folded round it. */
 function foldWings(fig: Figure): () => void {
   const held: { bone: THREE.Object3D; q: THREE.Quaternion }[] = [], base = new THREE.Quaternion(), now = new THREE.Quaternion(), up = new THREE.Quaternion(), turn = new THREE.Quaternion(), along = new THREE.Vector3(), to = new THREE.Vector3();
@@ -162,7 +167,7 @@ export class Folk {
       void loadFolk(import.meta.env.BASE_URL, [c.look as FolkKey]).then(() => {
         if (!this.out.includes(o) || !ready(c.look as FolkKey)) return;
         const race = FOLK_HEIGHT[c.look.split('_')[2] ?? ''];
-        const fig = makeFigure(c.look as FolkKey, race ?? 1.75);
+        const fig = makeFigure(c.look as FolkKey, race ?? 1.75); raise(c.look, fig, c.giver / 3);
         for (const m of fig.materials) if (m.name === 'Skin') m.color.setRGB(...SKIN[(c.giver * 3 + 1) % SKIN.length]);
         fig.root.position.set(c.at.x, y, c.at.z); fig.root.add(blobMesh(0.4));
         loop(fig, 'Idle', 0);
@@ -214,7 +219,7 @@ export class Folk {
       for (const f of town.folk) {
         if (!ready(f.kind as FolkKey)) continue; // (its file wouldn't come)
         const h = ((f.at.x * 7.3 + f.at.z * 3.1) % 1 + 1) % 1, race = FOLK_HEIGHT[f.kind.split('_')[2] ?? ''];
-        const fig = makeFigure(f.kind as FolkKey, f.kind === 'folk_guard_human' ? 1.9 : race ? race * (0.96 + h * 0.08) : 1.6 + h * 0.2);
+        const fig = makeFigure(f.kind as FolkKey, f.kind === 'folk_guard_human' ? 1.9 : race ? race * (0.96 + h * 0.08) : 1.6 + h * 0.2); raise(f.kind, fig, h);
         // (The models' skin is left near black, to be set: a range of skin tones.)
         const tone = SKIN[Math.floor(h * 997) % SKIN.length];
         for (const m of fig.materials) if (m.name === 'Skin') m.color.setRGB(tone[0], tone[1], tone[2]);

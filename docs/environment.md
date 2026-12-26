@@ -127,3 +127,4 @@ From 183 pictures of the four zones. Models of their own in `scripts/blender/lm_
 | Ghostlands | bone-pale dead trees hung with web, blue slate, teal weed, a dim blue-green night; the Scar and Deatholme brown | the same; its pools are real water |
 | Azuremyst Isle | slate-blue firs far over your head, rose trees, grey-green rock, tall teal weed, violet crystal and hull off the ship; Ammen Vale carpeted in magenta and blue flowers | the same, the vale a country of its own |
 | Bloodmyst Isle | the same firs, some crimson, some bare; maroon rock, gold weed, red crystal under a burning sky; clean in the south-east | the same |
+| Plaguelands: The Scarlet Enclave | tall dark spruces bare to half their height, round green trees, golden grass, hay and pumpkins, grey rock; the Breach: burnt pines, toadstools, bones | olive turf with gold through it, brown lanes; the Breach's red-brown scorched earth |

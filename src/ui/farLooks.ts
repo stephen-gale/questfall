@@ -301,6 +301,9 @@ export const FAR_LOOK: Partial<Record<Scene, FarLook>> = {
   // The Ghostlands: blue-green turf in teal night; Deathholme and the Scar brown murk.
   ghostlands: { floor: ['#26343c', '#3e625e'], road: '#707c8c', patch: { floor: ['#2a2018', '#4c3a28'], road: '#5c4a38', map: '#5a4634' }, light: [0x264858, 46, 102, 1.55, 0xb4d8e4, 1.75, 0xb8e4ec],
     sky: { zenith: 0x10283c, cloud: 0x3c7080, glow: 0x70c8c0, stars: true, moon: 0xd8f0f4, land: 0x20404c }, water: [0x3c8c94, 0x144050, 0x081c28, 0x34484c, 1, 0.4, 0.6], map: { open: '#4c7470', shut: '#1c2c38' } },
+  // The Scarlet Enclave: olive turf with gold through it in an autumn dusk, the farms' brown lanes; the Breach's scorched purple earth.
+  enclave: { floor: ['#3c4028', '#646834'], road: '#8a765c', patch: { floor: ['#30222c', '#523c46'], road: '#644a50', map: '#6c4c5c' }, light: [0xa8a080, 46, 104, 1.35, 0xf6ecd8, 2.3, 0xffdcac],
+    sky: { zenith: 0x5c5468, cloud: 0xe0b088, glow: 0xffc070, land: 0x8c6c44 }, water: [0x5c8c94, 0x28505c, 0x101c28, 0x7c6448, 1, 0.8, 0.5], map: { open: '#8c8c48', shut: '#40382c' } },
   // Azuremyst Isle: deep teal-green turf under a violet sky; Ammen Vale brighter.
   azuremyst: { floor: ['#2c4450', '#3c6c58'], road: '#5c6450', patch: { floor: ['#3c3460', '#6c3c70'], road: '#6c6860', map: '#94609c' }, light: [0x8878b4, 48, 108, 1.45, 0xe0dcfc, 2.1, 0xf4e4f8],
     sky: { zenith: 0x483c80, cloud: 0xb8a4d8, glow: 0xf0c0e8, land: 0x5c5490 }, water: [0x4ca8c4, 0x1c5c94, 0x0c2444, 0x4c6458, 1, 0.8, 0.45], map: { open: '#4c8470', shut: '#243c50' } },

@@ -158,7 +158,7 @@ but show the zone's level and are hit as often as the rest. A difficulty setting
 - **The levels**, close to WoW's own: Westfall, Darkshore 13; Loch Modan, Silverpine Forest, the Barrens 14; Stonetalon Mountains, Redridge Mountains 18; Ashenvale 19; Duskwood 22;
   Hillsbrad Foothills 23; Thousand Needles 24; Wetlands 27; Alterac Mountains 28; Arathi Highlands 29; Desolace 32; Dustwallow Marsh 34; Stranglethorn Vale 36; Swamp of Sorrows 37;
   Badlands 39; the Hinterlands 41; Feralas 42; Tanaris 44; Searing Gorge 45; Blasted Lands 47; Azshara 48; Un'Goro Crater 49; Felwood 50; Burning Steppes, Western Plaguelands 53;
-  Winterspring 54; Deadwind Pass 57; Eastern Plaguelands, Silithus, Moonglade 58; all of Outland and Northrend 60. Each side has two white zones or more at every level (`opening.test.ts`).
+  Winterspring 54; Plaguelands: The Scarlet Enclave 55 (Death Knights only); Deadwind Pass 57; Eastern Plaguelands, Silithus, Moonglade 58; all of Outland and Northrend 60. Each side has two white zones or more at every level (`opening.test.ts`).
 - **They stay low at 60** (Steve 2026-12-26, "old zones stay low"): there you quest in Outland, Northrend and the last few of the old world.
 - A zone ten levels or more above you gives no quests yet; you can still fly there. Outland and Northrend open at 60.
 - Mobs of levels 1–9 have 70% of the health and damage, the rest coming back a little each level to full at 15 (`EASY`), and below level 6 quests ask half as many, to learn on.
@@ -687,6 +687,9 @@ out as they next enter the world (`settle`), the rest is dropped.
   | Somebody's Cat | collect | 7 lynx collars | Eversong's and the Ghostlands' lynxes | 60% | 255 |
   | Other People's Post | collect | 8 Sunhawk missives | Bloodmyst's Sunhawks | 60% | 260 |
   | Uninvited | slay | slay 11 blood elves | Azuremyst's and Bloodmyst's blood elves | every kill | 200 |
+  | An End To All Things | slay | slay 11 Scarlet citizens | the Scarlet Enclave's peasants and miners | every kill | 200 |
+  | Grand Theft Palomino | collect | 5 Havenshire bridles | Havenshire Stallions | 80% | 240 |
+  | Ambush At The Overlook | slay | slay 10 Scarlet soldiers | the Scarlet Enclave's infantrymen, marksmen and captains | every kill | 200 |
   | Here, Kitty | slay | slay 8 lynxes | Lynxes | every kill | 195 |
   | Bear Necessities | slay | slay 6 war bears | War bears | every kill | 200 |
   | Out With It | slay | slay 5 Doomfire Destroyers | Doomfire Destroyers | every kill | 205 |
@@ -1954,10 +1957,11 @@ Races: Human, Dwarf, Draenei or Blood Elf. He learns his talents at the **church
 Melee, in plate, Strength: a two-hander, or a blade in each hand (one blade until level 20); never a shield, so no block. Open to every race.
 
 **Waking** (`src/engine/risen.ts`): made only once any character has reached level 55 (`canMake`, `roster.ts`), and starts there, with every ability and
-rank of that level trained, greens of it in every slot, a two-handed sword, 5 gold and every talent point to spend. They wake at **the Waking Barrow** in Deadwind Pass
-(a landmark of our own, beside Morgan's Plot) and have three quests of their own, one after another, told by the hill, each paid out there with an item at their feet:
-**Back to Sleep** (30 of the restless dead), **Grave Robbers** (9 stolen grave goods from the ogres) and the **Deadwind Ogre Mage**. Then a visit to their trainer at the
-**Ebon Hold**, a burial mound in Stormwind's north-east corner and in Orgrimmar's Valley of Wisdom, and after that any zone's board, as everybody (Deadwind Pass's own is white to them). Played by a bot: about four minutes, to level 58.
+rank of that level trained, greens of it in every slot, a two-handed sword, 5 gold and every talent point to spend. They wake under **Acherus: The Ebon Hold** in
+**Plaguelands: The Scarlet Enclave**, as WoW's do (Steve, 2026-12-26), and have four quests of their own, one after another, each paid out there with an item at their feet, the first three told by the Lich King:
+**Tonight We Dine In Havenshire** (gather 8 saronite arrows), **Massacre At Light's Point** (slay 10 Scarlet Fleet Defenders), **Noth's Special Brew** (7 crusader skulls, 70%, off the infantrymen, marksmen and
+captains) and **High Inquisitor Valroth**. Then a visit to their trainer at the **Ebon Hold**, a burial mound in Stormwind's north-east corner and in Orgrimmar's Valley of Wisdom, and after that any zone's board, as
+everybody (the Enclave's own, in Death's Breach, is white to them). Nobody else can fly to the Enclave, and nothing of it is asked of them: no achievement, no boss to have beaten (`barred`). Played by a bot: about eight minutes, to level 56, without falling.
 
 He works as the Warrior does move for move (`TWIN`), with four things of his own (`IDENTITY`, `RESOURCES`):
 
@@ -4138,6 +4142,14 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Syndicate Footpad | 95 | 8 | 0.8 s | 2 | The Hinterlands' outlaws, as Arathi's Syndicate (2026-12-17): layered blue-black leathers, tall cuffed boots, an orange mask, a dagger. |
 | Scarlet Crusader | 130 | 11 | 0.85 s | 4 | Western Plaguelands' zealot crusaders (the Scarlet Crusade), in their own area and at the Crimson Bastion: bare-faced and red-bearded, red plate over black mail, a long white tabard with a red flame, a sword and a round red shield. Hitting it interrupts it |
 | Scarlet Chaplain | 100 | 14 | 1 s | 4 | With the crusaders: a red robe, silver shoulders swept up to points, gold spectacles, a wand with a green stone; keeps about 9 m back and throws holy fire. Hitting it interrupts it |
+| Scarlet Fleet Defender | 135 | 12 | 0.85 s | 4 | The Scarlet Enclave's, by their ships at Light's Point: red coat and sailor's boots, sword and buckler |
+| Scarlet Infantryman | 140 | 11 | 0.85 s | 4 | New Avalon's soldiers: open helm, a white tabard with a red flame over red plate, sword and round shield. In twos and threes with the medics |
+| Scarlet Marksman | 100 | 13 | 1 s | 4 | With the fleet's defenders: a red hood and a crossbow, a bolt from about 9 m. Hitting them interrupts it |
+| Scarlet Medic | 95 | 13 | 1 s | 4 | With the infantry: a white and red robe, holy fire from about 8 m. Hitting them interrupts it |
+| Scarlet Miner | 115 | 11 | 0.95 s | 4 | At Havenshire Mine: a miner's hat with a lamp, bare arms, a pick |
+| Scarlet Peasant | 95 | 9 | 0.9 s | 3 | On Havenshire's farms and at its mill: shirt, braces and a pitchfork |
+| Scarlet Captain | 340 | 21 | 0.95 s | 8 | Rides alone, in red plate on a white charger in the Crusade's cloth |
+| Havenshire Stallion | 210 | 15 | 0.95 s | 4 | The stables' horses, alone in the open country: they mind their own business till hit |
 | Bloodsail Swashbuckler | 110 | 10 | 0.8 s | 3 | Azshara's pirates (the Bloodsail), in their own area and at Bloodsail Landing: a spotted crimson headscarf, an eye patch, a white shirt, crimson sash and breeches, a cutlass. Hitting it interrupts it |
 | Bloodsail Mage | 95 | 13 | 1 s | 3 | With the buccaneers, as WoW's Bloodsail Mages: long black hair, a black robe with a crimson panel and gold, crimson sleeves, a driftwood staff with a sea-green orb; throws bolts of brine from about 9 m. Hitting it interrupts it |
 | Defias Rogue Wizard | 90 | 13 | 1 s | 3 | The outlaws' renegade fire mages, with the cutthroats from the second tier on and at the mill: a black robe with a blue-grey cowl and panel, long pale hair, the red mask, a wooden stave; keep about 9 m back and throw fireballs. Hitting it interrupts it |
@@ -4527,6 +4539,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Dar'Khan Drathir | 1150 | 25 | 1.1 s | 60 | The Ghostlands' guardian: casts from 6 m. **Shadow Bolt Volley** (1.4× a blow, a 1.9 s cast, every 8 s); **Shadow Nova** (5 m all round, 1.1× a blow, 1.6 s to come, every 12 s); **Raise Dead** (3 get up at 70% and 35%). Blows can't be interrupted |
 | Warlord Sriss'tiz | 1150 | 23 | 1.2 s | 60 | Azuremyst Isle's guardian. **Tidal Slam** (4.6 m all round, 1.2× a blow, 1.5 s to come, every 10 s); **Frenzy** (below 30% health: blows 1.3×); **Out of the Deep** (2 come at 65% and 35%). Blows can't be interrupted |
 | Sironas | 1250 | 25 | 1.1 s | 60 | Bloodmyst Isle's guardian. **Immolate** (1.3× a blow, a 1.8 s cast, every 8 s); **Uppercut** (3.4 m all round, 1.4× a blow, 1.2 s to come, every 11 s); **Feeding on the Coil** (below 50% health, a 2.8 s cast for 6% of it back, every 25 s); **Sunhawks, to Me** (2 run in at 65% and 35%). Blows can't be interrupted |
+| High Inquisitor Valroth | 1200 | 25 | 1.1 s | 60 | The Scarlet Enclave's guardian. **Inquisitor's Penance** (a 1.9 s cast, 1.4×, every 9 s); **Scarlet Punishment** (4.4 m all round, 1.2× a blow, 1.5 s to come, every 12 s); **Renew** (below 50% health, a 2.6 s cast for 6% of it back, every 24 s); **Bar the Doors** (2 run in at 65%, 35% health). Hitting him interrupts his casts |
 | Oakenscowl | 1200 | 25 | 1.35 s | 60 | Teldrassil's guardian. **Grasping Roots** (5 m all round, 1.1× a blow, 1.6 s to come, every 11 s); **Regrowth** (below 60% health, a 2.6 s cast for 6% of it back, every 25 s); **Awaken** (2 run in at 65% health). Blows can't be interrupted |
 | Besseleth | 1200 | 25 | 1.05 s | 60 | Stonetalon Mountains's guardian. **Venom Sting** (a 1.8 s cast, 1.3×, every 8 s); **Hatch** (3 run in at 70%, 35% health). Blows can't be interrupted |
 | Murkdeep | 1150 | 23 | 0.95 s | 60 | Darkshore's guardian. **Tidal Slam** (4.5 m all round, 1.2× a blow, 1.4 s to come, every 10 s); **Mrglglgl!** (3 run in at 70%, 35% health). Blows can't be interrupted |

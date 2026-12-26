@@ -3,6 +3,7 @@ unzipped), each given to the zone whose country (zones.txt) it stands in, as map
 import os,pickle,re,sys
 from collections import defaultdict
 SET=os.environ['WOW_SET'];MAP={'northrend':'571','outland':'530','newlands':'530'}[SET]
+OWN={'enclave':'609'}   # (a zone on a map of its own)
 HERE=os.path.dirname(os.path.abspath(__file__))+'/'+SET+'/'
 W=os.environ.get('WOW_MAPS','/tmp/wk').rstrip('/')+'/'
 WANT={'creature_template','creature','gameobject','gameobject_template','creature_spawn_entry','spawn_group_entry','spawn_group_spawn'}
@@ -34,6 +35,7 @@ def inside(p,x,y):
 def where(r):
     x,y=float(r['position_x']),float(r['position_y'])
     for z,(i,(l,rr,t,b),P) in Z.items():
+        if r['map']!=OWN.get(z,MAP):continue
         px,py=(l-y)/(l-rr)*100,(t-x)/(t-b)*100
         if any(inside(p,px,py) for p in P):return px,py,i
 alt=defaultdict(list)
@@ -46,7 +48,7 @@ D=dict(ct={int(r['Entry']):dict(name=r['Name'],sub=r['SubName'],lo=int(r['MinLev
 D['obn']={k:v[1] for k,v in D['gt'].items()};D['unn']={k:v['name'] for k,v in D['ct'].items()}
 for t,o in(('creature','un'),('gameobject','ob')):
     for r in T[t]:
-        if r['map']!=MAP:continue
+        if r['map']!=MAP and r['map'] not in OWN.values():continue
         e=int(r['id']) or (alt.get(r['guid']) or [0])[0];w=where(r)
         if w:D[o].setdefault(e,dict(c=[],fac=None))['c'].append(w)
 pickle.dump(D,open(W+f'd_{SET}.pkl','wb'));print({k:len(v) for k,v in D.items()})

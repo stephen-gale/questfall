@@ -401,6 +401,14 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType
   naxxknight: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
   bonyconstruct: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.95 },
   unholyaxe: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
+  fleetdefender: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  scarletinfantry: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  scarletmarksman: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  scarletmedic: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  scarletminer: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  scarletpeasant: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  scarletcaptain: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.1 },
+  havenhorse: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.1 },
   cavalier: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.1 },
   witheredmistress: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.8 },
   gurubashi: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
@@ -1739,7 +1747,7 @@ export class View {
   private static FLIERS: Record<Beast, { height: number; y: number; z: number; clip: string; rate: number }> = {
     gryphon: { height: 3.3, y: 1.35, z: -0.05, clip: 'Run', rate: 0.55 }, hippogryph: { height: 3.5, y: 1.35, z: -0.05, clip: 'Run', rate: 0.55 },
     wyvern: { height: 3.3, y: 1.6, z: -0.05, clip: 'Run', rate: 0.55 }, bat: { height: 3.2, y: 1.35, z: -0.05, clip: 'Fly', rate: 0.8 },
-    dragonhawk: { height: 3.1, y: 1.4, z: -0.05, clip: 'Run', rate: 0.8 },
+    dragonhawk: { height: 3.1, y: 1.4, z: -0.05, clip: 'Run', rate: 0.8 }, scourgegryphon: { height: 3.6, y: 1.35, z: -0.05, clip: 'Run', rate: 0.55 },
   };
   /** The beast of the flight master you're flying from (after a reload in mid-air, the one you're bound for), swapped in
    *  once its model's here: the gryphon till then. */

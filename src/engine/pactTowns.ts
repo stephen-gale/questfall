@@ -2,7 +2,7 @@
 // settlements. Do a census and use visual references"): the orcs' stone inns and burrows, the tauren's tepees and hide tents, the
 // trolls' thatched halls, the Forsaken' slate-roofed houses, the clay halls of Outland and the iron holds of Northrend. The census,
 // town by town with the pictures: docs/horde-towns.md. The lands round Silvermoon and the draenei's isles
-// (2026-12-26) have theirs here too, the Alliance's among them. The models: scripts/blender/lm_pact.py, lm_pact2.py, lm_pact3.py and lm_newtowns.py (`lm_pt_<id>.glb`); a town's piece is
+// (2026-12-26) have theirs here too, the Alliance's among them. The models: scripts/blender/lm_pact.py, lm_pact2.py, lm_pact3.py and lm_newtowns.py, and Death's Breach lm_breach.py (`lm_pt_<id>.glb`); a town's piece is
 // `t_<home|market|wall|gate|watch|flag>_pt<id>`.
 import { PACT_SOLIDS } from './pactSolids';
 
@@ -27,7 +27,7 @@ export interface Kit {
 }
 /** What stands about the yards (scripts/blender/lm_pact3.py), and how wide each is solid (m). */
 export const YARD: Record<string, number> = { stores: 1.3, hidestores: 1.3, spit: 1.2, tanrack: 1.1, spears: 1, fishrack: 1.2, logpile: 1.2, bones: 0.8, headstones: 1,
-  fwlamp: 0.5, fwplanter: 0.8, fwbench: 1.2, fwtopiary: 0.6, trlamp: 0.5, trbarrels: 0.8, azgems: 0.8, azcrates: 1, azscrap: 0.9, aztorch: 0.4, blgems: 0.8, bltorch: 0.4 };
+  fwlamp: 0.5, fwplanter: 0.8, fwbench: 1.2, fwtopiary: 0.6, trlamp: 0.5, trbarrels: 0.8, azgems: 0.8, azcrates: 1, azscrap: 0.9, aztorch: 0.4, blgems: 0.8, bltorch: 0.4, ebrack: 1.1, ebribs: 2.2, ebtorch: 1, ebcage: 0.8 };
 const FIRE: Kit['heart'] = ['lm_org_bonfire', 1.4], PIT: Kit['heart'] = ['lm_firepit', 0.7];
 const pt = (id: string, r: number): [string, number] => [`lm_pt_${id}`, r];
 const ORC = { yard: ['stores', 'spit', 'spears', 'tanrack', 'logpile', 'bones', 'stores', 'spears'], stall: 'stall', heart: FIRE, flag: 'banner' }, STAKES = { wall: 'stakes', gate: 'gate' };
@@ -60,6 +60,8 @@ export const SHARED_KITS: Record<string, Kit> = {
   ghostlands: { yard: ['trlamp', 'trbarrels', 'headstones', 'trlamp', 'trbarrels', 'logpile'], stall: 'trstall', heart: pt('trheart', 2), flag: 'trbanner', wall: 'trrail', gate: 'trgate', halls: ['trinn', 'trtower'], homes: ['trhouse', 'trhouse2', 'trhouse', 'trhouse2'], about: [pt('trbarrels', 0.8)] },
   azuremyst: { ...HULL, yard: ['azgems', 'azcrates', 'aztorch', 'azscrap', 'azgems', 'azcrates'], halls: ['azinn', 'azhull'], homes: ['aztent', 'aztent2', 'aztent', 'aztent2'], about: [pt('azscrap', 0.9)] },
   bloodmyst: { yard: ['blgems', 'azcrates', 'bltorch', 'azscrap', 'blgems', 'azcrates'], stall: 'blstall', heart: pt('blcrystal', 1.7), flag: 'bltorch', halls: ['blpods', 'bltower'], homes: ['blpod', 'bltent', 'blpod', 'bltent'], about: [pt('azscrap', 0.9)] },
+  // Death's Breach, the Ebon Blade's, whichever side they were born to.
+  enclave: { yard: ['ebrack', 'ebtorch', 'ebcage', 'headstones', 'ebtorch', 'ebrack', 'bones'], stall: 'ebstall', heart: pt('ebfire', 2.2), flag: 'ebflag', halls: ['ebdais', 'ebforge'], homes: ['ebtent', 'ebtent2', 'ebtent', 'ebtent2'], about: [pt('ebribs', 2.2)] },
 };
 /** His own where the Alliance has another (maps/pact.ts). */
 export const PACT_KITS: Record<string, Kit> = {
@@ -90,7 +92,7 @@ export const PACT_KITS: Record<string, Kit> = {
 };
 
 /** The ones tall enough to hide what's behind them (over 6 m): only ever along the back of the town. */
-const TALL = new Set(['inn', 'warhall', 'tepee', 'zeptower', 'watch', 'brillhall', 'brillchapel', 'gothinn', 'gothtower', 'gothpost', 'ironhold', 'irontower', 'trolhall', 'trolwatch', 'cragden', 'campinn', 'campwatch', 'frostkeep', 'ogrewatch', 'fwinn', 'fwspire', 'trinn', 'trtower', 'bltower']);
+const TALL = new Set(['inn', 'warhall', 'tepee', 'zeptower', 'watch', 'brillhall', 'brillchapel', 'gothinn', 'gothtower', 'gothpost', 'ironhold', 'irontower', 'trolhall', 'trolwatch', 'cragden', 'campinn', 'campwatch', 'frostkeep', 'ogrewatch', 'fwinn', 'fwspire', 'trinn', 'trtower', 'bltower', 'ebdais']);
 export const isTall = (id: string) => TALL.has(id);
 const idOf = (kind: string) => /^(?:t_[a-z]+_pt|lm_pt_)(\w+)$/.exec(kind)?.[1] ?? '';
 /** The model of one of their pieces (ui/world.ts). */

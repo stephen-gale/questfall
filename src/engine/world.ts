@@ -53,7 +53,7 @@ export const SOUTH = WORLD.hh - 16;
 const FIRE_KIN = new Set<EnemyType>(['flamewaker', 'flamepriest', 'moltengiant', 'slaglord', 'flamerevenant', 'vrykul', 'drakkari', 'orc', 'orccaster', 'ogre', 'ogremage', 'hobgoblin', 'gnoll', 'gnollbrute', 'gnollmystic', 'quilboar', 'troll',
   'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'sandtroll', 'sandtrollhexer', 'bandit', 'banditmage', 'woodbandit', 'kobold', 'goblin',
   'goblincaster', 'tauren', 'taurencaster', 'trogg', 'troggcaster', 'mosscannibal', 'mossflayer', 'ironguard', 'firebinder', 'corsair', 'gunner',
-  'tribal', 'raider', 'duskzealot', 'duskdoomsayer', 'pactwarlock', 'pactenforcer', 'centaur', 'centaurbrute', 'centaurcaster', 'witchdoctor', 'icetroll', 'icetrollhexer', 'crusader', 'inquisitor', 'buccaneer', 'magus'] as EnemyType[]);
+  'tribal', 'raider', 'duskzealot', 'duskdoomsayer', 'pactwarlock', 'pactenforcer', 'centaur', 'centaurbrute', 'centaurcaster', 'witchdoctor', 'icetroll', 'icetrollhexer', 'crusader', 'inquisitor', 'fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletmedic', 'scarletminer', 'scarletpeasant', 'buccaneer', 'magus'] as EnemyType[]);
 /** Whether a camp has a fire in its middle (a fire pit the view lights and the sound crackles round). */
 export const campFire = (c: CampDef) => !c.boss && !c.cave && c.area === undefined && c.enemies.some(t => FIRE_KIN.has(t));
 
@@ -779,7 +779,7 @@ const propCache = new Map<string, Prop[]>(), mended = new Map<string, Prop[]>();
 const unhide = (z: Zone, cx: number, cz: number, l: Prop[]) => {
   const dg = z.dungeons[0], k = `${cx},${cz}`;
   if (!z.marks?.length || !dg || dg.dungeon || (!dg.open.has(k) && !dg.woods?.has(k))) return l;
-  return l.filter(p => { const tall = p.kind.startsWith('tall_'); return !(tall || TREE_KIND.test(p.kind)) || !z.marks!.some(m => Math.abs(p.x - m.x) < m.r + (tall ? 5 : 3) && p.z > m.z - m.r - 1 && p.z < m.z + m.r + (tall ? 20 : 10)); });
+  return l.filter(p => { const tall = p.kind.startsWith('tall_'); return !(tall || TREE_KIND.test(p.kind) || p.kind.startsWith('lm_ft_')) || !z.marks!.some(m => Math.abs(p.x - m.x) < m.r + (tall ? 5 : 3) && p.z > m.z - m.r - 1 && p.z < m.z + m.r + (tall ? 20 : 10)); });
 };
 /** A landmark's piece in its zone's own colours: bare crags in its stone, the marshes' mangroves dulled. */
 const markLook = (z: Zone, p: Prop): Prop => p.kind === 'lm_crag_b' ? { ...p, kind: `lm_crag_b~${z.kind === 'crater' ? 'ungoro' : 'hinter'}` }

@@ -280,6 +280,16 @@ const MODELS = {
   bandit: { src: mob('bandit'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   banditmage: { src: mob('banditmage'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   shadowmage: { src: mob('shadowmage'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // The Scarlet Enclave's (2026-12-26; scripts/blender/enclavefolk.py, enclavehorse.py).
+  fleetdefender: { src: mob('fleetdefender'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  scarletinfantry: { src: mob('scarletinfantry'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  scarletmarksman: { src: mob('scarletmarksman'), clips: ['Idle', 'Running_A', '2H_Ranged_Shoot', 'Hit_A', 'Death_A'] },
+  scarletmedic: { src: mob('scarletmedic'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  scarletminer: { src: mob('scarletminer'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  scarletpeasant: { src: mob('scarletpeasant'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  valroth: { src: mob('valroth'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  scarletcaptain: { src: mob('scarletcaptain'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  havenhorse: { src: mob('havenhorse'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   crusader: { src: mob('crusader'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   inquisitor: { src: mob('inquisitor'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   buccaneer: { src: mob('buccaneer'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
@@ -668,6 +678,7 @@ const MODELS = {
   // horned head with a gaping jaw, feathers, beads, wraps, sickle claws, stripes); violet for the red canyons, its
   // jungle palette (raptor-jungle) swapped in for the jungle's velociraptors (TINTS in src/ui/models.ts).
   // The gryphon (scripts/blender/gryphon.py): eagle before, lion behind, on a rig of its own with its own clips.
+  scourgegryphon: { src: mob('scourgegryphon'), clips: ['Idle', 'Run', 'Strike', 'Hit', 'Death'] }, // (the Death Knights' flight master's: never fought)
   gryphon: { src: mob('gryphon'), clips: ['Idle', 'Run', 'Strike', 'Hit', 'Death'] },
   // The desert's carrion birds (scripts/blender/vulture.py): a vulture on a rig of its own, hovering on huge wings, a bald
   // red head over a cream ruff, long banded legs; its roc palette (vulture-roc) swapped in for the rocs (TINTS).

@@ -108,6 +108,7 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Ghostlands | Dar'Khan Drathir | Dar'Khan Drathir | the players' Blood Elf | **In the game**: Shadow Bolt Volley, Shadow Nova, Raise Dead |
 | Azuremyst Isle | Warlord Sriss'tiz | Warlord Sriss'tiz | naga, recoloured and grown | **In the game**: Tidal Slam, Frenzy, Out of the Deep |
 | Bloodmyst Isle | Sironas | Sironas | the eredar body of Alythess, dressed after her picture | **In the game**: Immolate, Uppercut, Feeding on the Coil |
+| Plaguelands: The Scarlet Enclave | High Inquisitor Valroth | High Inquisitor Valroth | the players' human | **In the game**: Inquisitor's Penance, Scarlet Punishment, Renew, Bar the Doors |
 | Stratholme Service Entrance | Baron Rivendare | Baron Rivendare | the players' human, in the saddle | **In the game**: Ride Down, Unholy Aura, Shadow Bolt, Raise Dead |
 | Hellfire Ramparts | Vazruden the Herald and Nazan | Vazruden the Herald | his mount Nazan, a body of its own | **In the game**: Fireball, Cone of Fire, Bellowing Roar, To the Ramparts |
 | The Blood Furnace | Keli'dan the Breaker | Keli'dan the Breaker | the players' orc | **In the game**: Shadow Bolt Volley, Burning Nova, Channelers |

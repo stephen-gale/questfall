@@ -7,7 +7,7 @@ export type People = 'human' | 'dwarf' | 'gnome' | 'nightelf' | 'highelf' | 'dra
 
 export type Settler = People;
 /** A people and how many of every so many they are; whoever stands watch, where it isn't their own usual. */
-export type Share = [who: Settler, of: number, watch?: string];
+export type Share = [who: Settler, of: number, watch?: string, /** What every one of them wears, where it isn't a townsman's clothes. */ dress?: string];
 /** Each people's townsfolk (`folk_<outfit>_<people>`, scripts/blender/townsfolk.py). */
 const OUTFITS: Record<Settler, string[]> = {
   human: ['cook', 'elder', 'lady', 'worker', 'goodwife', 'man', 'woman', 'lass'],
@@ -45,6 +45,8 @@ export const PEOPLES: Record<string, Share[]> = {
   desolace: [['human', 9], ['nightelf', 2], ['dwarf', 1]], crater: [['human', 3], ['goblin', 3], ['dwarf', 2], ['gnome', 1]],
   jungle: [['goblin', 7], ['human', 1]], desert: [['goblin', 1]], snow: [['goblin', 1]],
   eversong: [['bloodelf', 1]], ghostlands: [['bloodelf', 5], ['deathless', 1]], azuremyst: [['draenei', 1]], bloodmyst: [['draenei', 1]],
+  // Death's Breach: the raised of every people, all in the Ebon Blade's plate (`folk_ebon_<people>`, src/ui/models.ts).
+  enclave: [['human', 3, 'folk_ebon_orc', 'ebon'], ['nightelf', 2, undefined, 'ebon'], ['orc', 2, undefined, 'ebon'], ['bloodelf', 1, undefined, 'ebon'], ['deathless', 1, undefined, 'ebon']],
   // Northrend's.
   borean: [['human', 12], ['dwarf', 2], ['gnome', 1]], howlingfjord: [['human', 10], ['nightelf', 1], ['dwarf', 1], ['gnome', 1]], dragonblight: [['human', 18], ['nightelf', 8], ['dwarf', 3], ['gnome', 3]],
   grizzly: [['human', 1]], zuldrak: [['human', 12], ['dwarf', 1], ['tauren', 1]], sholazar: [['dwarf', 16], ['human', 5], ['gnome', 2]], stormpeaks: [['goblin', 1]],
@@ -69,7 +71,7 @@ const CAMP_PEOPLES: Record<string, Share[]> = {
 export const peoplesOf = (k: string, side: Faction) => (side === 'horde' ? PACT_PEOPLES : CAMP_PEOPLES)[k] ?? PEOPLES[k];
 
 /** What a flight master keeps: its roost (`lm_roost_<beast>`) and his banner (`lm_flag_<beast>`) are its own. */
-export type Beast = 'gryphon' | 'hippogryph' | 'wyvern' | 'bat' | 'dragonhawk';
+export type Beast = 'gryphon' | 'hippogryph' | 'wyvern' | 'bat' | 'dragonhawk' | 'scourgegryphon';
 /** Each settlement's flight master and beast (Steve, 2026-12-24: "Review how the flight masters looks. Look at visual
  *  references"): its WoW town's own, whoever lives there, in the gear theirs wears. The pictures: docs/flight-masters.md. */
 export const FLIERS: Record<string, [figure: string, beast: Beast]> = {
@@ -78,7 +80,7 @@ export const FLIERS: Record<string, [figure: string, beast: Beast]> = {
     flyer_goblin: ['crater', 'netherstorm'], snowflyer_goblin: ['stormpeaks', 'wintergrasp'], flyer_highelf: ['crystalsong'], woman_nightelf: ['howlingfjord'], argentwoman_orc: ['zuldrak'] }),
   ...on('hippogryph', { flyer_nightelf: ['teldrassil', 'desolace', 'silithus', 'cove'], flywoman_nightelf: ['darkshore', 'moonwood', 'moonglade', 'snow'], redflyer_nightelf: ['bladesedge'], flywoman_draenei: ['zangarmarsh', 'nagrand', 'azuremyst', 'bloodmyst'], flyer_tauren: ['felwood'] }),
   ...on('wyvern', { flyer_orc: ['badlands', 'swamp', 'barrens', 'durotar'], flyer_tauren: ['canyons', 'mulgore'], flywoman_tauren: ['thousandneedles', 'forest'] }),
-  ...on('bat', { flyer_deathless: ['silverpine', 'tirisfal'] }), ...on('dragonhawk', { flyer_bloodelf: ['eversong', 'ghostlands'] }),
+  ...on('bat', { flyer_deathless: ['silverpine', 'tirisfal'] }), ...on('dragonhawk', { flyer_bloodelf: ['eversong', 'ghostlands'] }), ...on('scourgegryphon', { ebon_human: ['enclave'] }),
 };
 /** And the Horde's: its towns' own, and in the neutral towns the one who flies its side (WoW's have one for each). */
 const PACT_FLIERS: Record<string, [figure: string, beast: Beast]> = {
@@ -110,7 +112,7 @@ export function settlers(peoples: Share[]) {
       let best = 0;
       peoples.forEach(([, k], n) => { owed[n] += k / all; if (owed[n] > owed[best] + 1e-9) best = n; });
       owed[best]--;
-      const who = peoples[best][0], kinds = OUTFITS[who].map(o => `folk_${o}_${who}`), from = Math.floor(at * kinds.length);
+      const who = peoples[best][0], kinds = (peoples[best][3] ? [peoples[best][3]] : OUTFITS[who]).map(o => `folk_${o}_${who}`), from = Math.floor(at * kinds.length);
       const turned = kinds.map((_, n) => kinds[(from + n) % kinds.length]);
       return wear(turned.reduce((a, b) => ((worn.get(b) ?? 0) < (worn.get(a) ?? 0) ? b : a)));
     },

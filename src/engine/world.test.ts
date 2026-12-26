@@ -1,4 +1,5 @@
 // The world: the city, camps waking and coming back, falling, travel, and saving.
+import { barred } from './risen';
 import { describe, expect, it } from 'vitest';
 import { fitCamps, mixOf, questTier, freshQuest, zoneQuests, carryOver, objectives, flights } from './sim';
 import { questsFor } from './maps/pact';
@@ -361,7 +362,7 @@ describe('zones', () => {
 
   it('the flight master flies you to any zone your side has quests in (only from beside him); you land by its own, its camps asleep, its name comes up; the Hearthstone (or a flight) brings you home', () => {
     const town = zoneSeed(5, 'town'), s = newGame(5, town, { level: 30 }); s.player.pos = { ...zone(s.worldSeed).flight.at, z: zone(s.worldSeed).flight.at.z + 12 };
-    expect(flights(s)).toHaveLength(ZONES.filter(k => hasQuests(k) && questsFor(k, 'alliance') && ZONE_LEVEL[k] < 60).length); // (whatever its level: you choose, Steve 2026-12-25; the dungeons are rifts: 2026-12-24)
+    expect(flights(s)).toHaveLength(ZONES.filter(k => hasQuests(k) && !barred(k) && questsFor(k, 'alliance') && ZONE_LEVEL[k] < 60).length); // (whatever its level: you choose, Steve 2026-12-25; the dungeons are rifts: 2026-12-24)
     expect(land(s, 'jungle').s.worldSeed).toBe(town); // (too far from him)
     for (const k of ['jungle', 'haunted'] as const) {
       let r = flyTo(newGame(5, town, { level: 30 }), k);
@@ -384,7 +385,7 @@ describe('zones', () => {
   it('a giver\'s quests are of the camps at your level (RAMP, Steve: "based on my current level")', () => {
     const s0 = newGame(3, zoneSeed(3, 'town'), { bounty: false }); // (the first Questfall's: a board's are all of the zone's one level)
     // (At a zone's entry level: its easiest camps, every zone; the other continents' is the level cap, where every camp is yours.)
-    for (const k of ZONES.filter(k => hasQuests(k) && questsFor(k, 'alliance') && ZONE_LEVEL[k] < 60)) {
+    for (const k of ZONES.filter(k => hasQuests(k) && !barred(k) && questsFor(k, 'alliance') && ZONE_LEVEL[k] < 60)) {
       const sd = zoneSeed(s0.townSeed, k), qs = zoneQuests(s0, k, sd), s = structuredClone(s0);
       Object.assign(s, { questZone: k, zoneQuests: [], givers: [], quests: 5, level: ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] });
       for (let n = 0; n < 3; n++) { const id = freshQuest(s, k)!; s.zoneQuests!.push(id); expect(questTier(qs.find(q => q.id === id)!, sd), `${k} ${id}`).toBe(0); }

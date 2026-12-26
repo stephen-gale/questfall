@@ -27,9 +27,9 @@ export function softened(c: HTMLCanvasElement, px: number): THREE.Texture {
 }
 /** Each zone's roads: its ground trodden paler, or darker where it's soft. */
 export const ROAD: Record<string, string> = { forest: '#8a7450', cave: '#8a735a', swamp: '#6e6040', desert: '#dfbe84', snow: '#b8c0c8', peaks: '#655650', haunted: '#6e5e46', plains: '#a89462', jungle: '#6e6440', cove: '#ecdcac', canyons: '#d2a26c', moonwood: '#4f6a5e', crater: '#8a7448', hinterlands: '#8e8260', barrens: '#c4a676' };
-/** What the brown soil tile is tinted by to come out in the zone's own road colour. */
-export function soilTint(kind: string): THREE.Color {
-  const avg = new THREE.Color('#7a6044'), far = FAR_LOOK[kind as ZoneKind], road = new THREE.Color(far?.road ?? ROAD[kind] ?? '#8a7450');
+/** What the brown soil tile is tinted by to come out in the zone's own road colour (`other`: its other country's). */
+export function soilTint(kind: string, other = false): THREE.Color {
+  const avg = new THREE.Color('#7a6044'), far = FAR_LOOK[kind as ZoneKind], road = new THREE.Color((other ? far?.patch?.road : far?.road) ?? ROAD[kind] ?? '#8a7450');
   const most = far ? 4 : 1.6;
   return new THREE.Color(Math.min(most, road.r / avg.r), Math.min(most, road.g / avg.g), Math.min(most, road.b / avg.b)).multiplyScalar(far ? 0.5 : 1); // (a far zone's blue or violet needs more of the brown tile's blue)
 }

@@ -53,6 +53,7 @@ ZONE_ICONS = {
     'ghostlands':       ('#4a7a98', '#081420', '#c0e8f0', '#9cc4cc', 0.12, None),  # haunting
     'azuremyst':        ('#4a70d8', '#0a1030', '#c8e0ff', '#a878f0', 0.2, None),   # crystal-growth
     'bloodmyst':        ('#c02840', '#2a040c', '#ffb8c0', '#f05868', 0.2, None),   # meteor-impact
+    'enclave':          ('#7088a8', '#0c0a18', '#e0f0ff', '#70c8f0', 0.2, None),   # winged-sword
     'teldrassil':       ('#8a5ad8', '#160a30', '#e0c8ff', '#b890f0', 0.08, None),  # willow-tree
     'darkshore':        ('#4a7a9a', '#08141e', '#c0e0f0', '#d0d8e0', 0.08, None),  # lighthouse
     'durotar':          ('#e0702a', '#2c0e04', '#ffd0a0', '#c8c0b8', 0.08, None),  # crossed-axes

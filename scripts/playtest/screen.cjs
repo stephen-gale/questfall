@@ -27,7 +27,8 @@ const zones = (process.env.Z ?? '').trim().split(/[\s,]+/).filter((_, i) => i % 
     await p.screenshot({ path: `shots/cls-${k}.png` });
     fs.appendFileSync(out, JSON.stringify({ c: k, buttons: n, cast: await p.evaluate(() => [...__casts]), errs }) + '\n');
   }
-  else { await start('knight'); await p.evaluate(b => { window.__bossOf = b; }, JSON.parse(fs.readFileSync('/tmp/playtest/boss.json', 'utf8')));
+  else { await start(zones.includes('enclave') && zones.length === 1 ? 'dreadknight' : 'knight'); // (only a Death Knight may go to the Enclave: run it by itself)
+    await p.evaluate(b => { window.__bossOf = b; }, JSON.parse(fs.readFileSync('/tmp/playtest/boss.json', 'utf8')));
   for (const k of zones) {
     errs = []; const t0 = Date.now(); let kinds = 0, wait = 0; const heavy = { calls: 0, tris: 0 };
     try {

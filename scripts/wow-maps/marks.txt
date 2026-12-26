@@ -302,7 +302,6 @@ Morgan's Plot|graveyard|40,76
 The Master's Cellar|wraithstones|52,72
 Ariden's Camp|caravan|52,38
 Grosh'gok Compound|ogrecamp|61,69
-The Waking Barrow|wakingbarrow|35.3,74.3
 @teldrassil|Teldrassil|Dolanaar|moonwood
 Shadowglen|moontree|60,38
 Lake Al'Ameth|elfpool|50,71

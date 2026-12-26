@@ -61,7 +61,7 @@ the titans' halls to the Explorers, the Culling to the Timekeepers. Zul'Aman is 
 | Argent Crusade | Argent Crusade | sunbeams (#8a90a8, #fff0c8) | Zul'Drak, Drak'Tharon Keep, Gundrak, Trial of the Champion, Trial of the Crusader | the same |
 | The Oracles | The Oracles | frog (#2a5a5a, #d0f09a) | Sholazar Basin | the same |
 | The Sons of Hodir | The Sons of Hodir | ice golem (#2a5070, #e0f4ff) | The Storm Peaks | the same |
-| Knights of the Ebon Blade | Knights of the Ebon Blade | rune sword (#2a2230, #7a8aff) | Icecrown, Azjol-Nerub, Ahn'kahet, The Forge of Souls, Pit of Saron, Halls of Reflection | the same |
+| Knights of the Ebon Blade | Knights of the Ebon Blade | rune sword (#2a2230, #7a8aff) | Plaguelands: The Scarlet Enclave (Death Knights), Icecrown, Azjol-Nerub, Ahn'kahet, The Forge of Souls, Pit of Saron, Halls of Reflection | the same |
 | The Ashen Verdict | The Ashen Verdict | crossed swords (#22283a, #a8d8ff) | Icecrown Citadel | the same |
 | Darkspear Trolls | Darkspear Trolls | totem mask (#1c5250, #e8d8c0) | none: the Horde's own | Desolace, The Hinterlands, Stranglethorn Vale |
 | The Defilers | The Defilers | chewed skull (#5a6a10, #f0ffc8) | none: the Horde's own | Arathi Highlands |

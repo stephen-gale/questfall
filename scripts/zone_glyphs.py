@@ -24,6 +24,7 @@ ZONES = {
   'ghostlands': 'lorc/haunting',
   'azuremyst': 'lorc/crystal-growth',
   'bloodmyst': 'lorc/meteor-impact',
+  'enclave': 'lorc/winged-sword',
   'teldrassil': 'caro-asercion/willow-tree',
   'darkshore': 'delapouite/lighthouse',
   'durotar': 'lorc/crossed-axes',

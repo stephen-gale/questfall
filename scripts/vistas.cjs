@@ -14,7 +14,7 @@ for (const d of [OUT, path.join(ROOT, 'public/vistas')]) fs.mkdirSync(d, { recur
   const c = await b.newContext({ viewport: take ? { width: 560, height: 860 } : { width: 300, height: 460 }, deviceScaleFactor: take ? 1.5 : 1, serviceWorkers: 'block' });
   const p = await c.newPage(), at = `http://127.0.0.1:${srv.address().port}/`;
   await p.goto(at + 'logo.webp');
-  await p.evaluate(race => { localStorage.clear(); sessionStorage.setItem('laststand-home', '1'); localStorage.setItem('laststand-character', JSON.stringify({ cls: 'knight', race, level: 60, cap60: true, xp: 0, xpScale: 10, talents: {}, name: 'Test', worn: {}, bag: [], nextId: 1 })); }, process.env.SIDE === 'horde' ? 'orc' : 'human');
+  await p.evaluate(([race, cls]) => { localStorage.clear(); sessionStorage.setItem('laststand-home', '1'); localStorage.setItem('laststand-character', JSON.stringify({ cls, race, level: 60, cap60: true, xp: 0, xpScale: 10, talents: {}, name: 'Test', worn: {}, bag: [], nextId: 1 })); }, [process.env.SIDE === 'horde' ? 'orc' : 'human', keys.includes('enclave') ? 'dreadknight' : 'knight']); // (only a Death Knight may go there)
   await p.goto(at + '#autotest'); await p.waitForSelector('#go', { timeout: 60000 }); await p.click('#go'); await p.waitForTimeout(5000);
   await p.addStyleTag({ content: 'body > *:not(#game) { opacity: 0 !important; }' });
   await p.evaluate(() => { window.__cities = ['kingsreach', 'ironforge', 'darnassus', 'exodar', 'orgrimar', 'thunderbluff', 'undercity', 'silvermoon', 'shattrath', 'dalaran']; });

@@ -571,7 +571,7 @@ const DIRT = { street: 3, lane: 1.8, square: 4.2, px: 8, fade: 22 }; // (fade: h
 /** A settlement's dirt paths (Steve, 2026-12-17: "dirt paths between buildings, from the doors"): a sheet of packed
  *  earth over its ground, in the zone's road colour, where its streets, square and door paths are, out through each
  *  gate to meet the zone's road; the edges a little ragged, as feet wear them. */
-function dirtSheet(t: Town, kind: string, zoneRoads?: Set<string>): THREE.Mesh {
+function dirtSheet(t: Town, kind: string, zoneRoads?: Set<string>, other = false): THREE.Mesh {
   const W = t.wide + 16 + DIRT.fade * 2, H = t.deep + 16 + DIRT.fade * 2, x0 = t.x - W / 2, z0 = t.z - H / 2, P = DIRT.px;
   const c = document.createElement('canvas'); c.width = Math.round(W * P); c.height = Math.round(H * P);
   const g = c.getContext('2d')!;
@@ -612,7 +612,7 @@ function dirtSheet(t: Town, kind: string, zoneRoads?: Set<string>): THREE.Mesh {
   g.globalAlpha = 1;
   const mask = softened(c, 0.35 * P);
   const earth = soilTile().clone(); earth.repeat.set(W / 3, H / 3); earth.needsUpdate = true;
-  const tint = soilTint(kind); // (the desert's paths are sand and the snowfields' slush)
+  const tint = soilTint(kind, other); // (the desert's paths are sand and the snowfields' slush)
   const geo = new THREE.PlaneGeometry(W, H, Math.round(W / 2), Math.round(H / 2));
   geo.rotateX(-Math.PI / 2); geo.translate(t.x, 0, t.z);
   const gp = geo.getAttribute('position');
@@ -679,7 +679,7 @@ export class WorldView {
       const stones = capital ? CAPITAL_LOOKS[capital].street : tz.town.canyon ? CANYON_PAVE : undefined; if (stones !== 0) this.group.add(cobbleSheet(tz.town, stones));
     }
     // (A settlement's streets, square and door paths: dirt; a hall's camp stands on its tiles.)
-    else if (!tz.dungeons[0]?.hall) for (const t of townsIn(tz)) if (!laidAt(tz, t)) this.group.add(dirtSheet(t, tz.kind, tz.dungeons[0]?.road));
+    else if (!tz.dungeons[0]?.hall) for (const t of townsIn(tz)) if (!laidAt(tz, t)) this.group.add(dirtSheet(t, tz.kind, tz.dungeons[0]?.road, tz.dungeons[0]?.patch?.has(`${Math.floor(t.x / CELL)},${Math.floor(t.z / CELL)}`)));
     if (tz.dungeons[0] && !tz.dungeons[0].dungeon) for (const m of yield* footingSheets(seed)) this.group.add(m); // (worn ground under its landmarks)
     // Underground floors: rough dark stone in the cave, cold grey flagstones under the crypt's tiles; black rock
     // elsewhere, with soft edges.
@@ -736,7 +736,7 @@ export class WorldView {
         gridNormals(fgeo); }
       yield;
       const fmat = new THREE.MeshLambertMaterial({ map: tex });
-      grainFloor(fmat, dg.zone ?? dg.kind, dg.kind, FLOOR[dg.kind][1], road, [Wm, Hm]);
+      grainFloor(fmat, dg.zone ?? dg.kind, dg.kind, FLOOR[dg.kind][1], road, [Wm, Hm], alt?.[1]);
       // (over the forest's ground; the crypt's tiles are lifted over it, so they don't flicker against it)
       let floor = tiles(fgeo, W * 2, H * 2);
       // (A hall's stands over a drop: only the ground under its cells, and what goes down past them.)

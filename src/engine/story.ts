@@ -27,6 +27,7 @@ export const GIVERS: Partial<Record<WildKind, [Person, Person, Person]>> = {
   plague: [{ name: 'Commander Seraphine Vael', look: 'folk_lady_human' }, { name: 'Brother Matthias Grey', look: 'folk_elder_human' }, { name: 'Lightsworn Ingrid Stonehollow', look: 'folk_rogue_dwarf' }],
   hinterlands: [{ name: 'Gryphon Master Torvald Skyhammer', look: 'folk_knight_dwarf' }, { name: 'Huntress Kelda Fernbrook', look: 'folk_rogue_dwarf' }, { name: 'Ranger Thornwick Galeson', look: 'folk_man_human' }],
   barrens: [{ name: 'Outrider Jessa Dunmore', look: 'folk_woman_human' }, { name: 'Trader Gil Mortlock', look: 'folk_cook_human' }, { name: 'Sergeant Harlan Voss', look: 'folk_man_human' }],
+  enclave: [{ name: 'Salanar the Horseman', look: 'folk_ebon_human' }, { name: 'Orbaz Bloodbane', look: 'folk_ebon_orc' }, { name: 'Noth the Plaguebringer', look: 'folk_ebon_deathless' }],
   felwood: [{ name: 'Grovekeeper Elandor Fallowleaf', look: 'folk_elder_nightelf' }, { name: 'Warden Sylris Duskwhisper', look: 'folk_rogue_nightelf' }, { name: 'Herbalist Wynn Ashgrove', look: 'folk_elder_human' }],
 };
 
@@ -34,7 +35,7 @@ export const GIVERS: Partial<Record<WildKind, [Person, Person, Person]>> = {
 export const WARDEN: Person = { name: 'Gate Warden Hollis Brand', look: 'folk_guard_human' };
 
 /** A settlement's giver at a spot (one made up for a zone with none listed). */
-export const giverOf = (zone: WildKind, spot: number, side: Faction = 'alliance'): Person => (side === 'alliance' && GIVERS[zone]?.[spot % 3]) || contactOf(zone, `giver${spot}`, side);
+export const giverOf = (zone: WildKind, spot: number, side: Faction = 'alliance'): Person => ((side === 'alliance' || zone === 'enclave') && GIVERS[zone]?.[spot % 3]) || contactOf(zone, `giver${spot}`, side);
 
 const hash = (t: string) => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const OUT_TITLES = ['Scout', 'Ranger', 'Outrider', 'Sergeant', 'Forager', 'Watchman', 'Prospector', 'Pathfinder', 'Tracker', 'Surveyor'];
@@ -321,6 +322,7 @@ export const STORY: Partial<Record<QuestId, [string, string]>> = {
   guardian_darkhan: ['He opened the gates. That is all you need to know about Dar\'Khan Drathir. He let the dead into Quel\'Thalas and he sits in Deatholme now with what they paid him. Bring him down, {name}.', 'My sister\'s name is on the wall in Silvermoon. I will go and tell her.'],
   guardian_srisstiz: ['A naga warlord has made himself at home in the Tidal Caverns and counts everything the tide brings in as his. That was our ship, so it is our tide. Sriss\'tiz, he is called. Mind the hiss.', 'Then we may walk on our own beach. It is not much, but it is a beach.'],
   guardian_sironas: ['She was in the Vector Coil when it came down, and she has been feeding on it since. Sironas. She is eredar, {name}. She has our faces. Do not let her talk to you.', 'It is done? The whole island felt it. The birds have started up again.'],
+  guardian_valroth: ['High Inquisitor Valroth has one of ours in the prison and a great many questions. He is a patient man, {name}. End him while he still has some of his answers to go.', 'He prayed at the last? They do. It has never once been answered.'],
   guardian_vagash: ['A great wendigo, Vagash, comes down from the caves to take our rams, a whole one at a time. We\'ve lost good dwarves trying to stop him. See that he takes no more.', 'The rams will graze easy tonight. Have a warm seat by the fire, {name}, you\'ve earned it.'],
   guardian_margol: ['Hear that? That isn\'t thunder, it\'s Margol the Rager. Her horn splits rock and the sky answers her. We can\'t dig while she roams the gorge. Silence her.', 'Quiet at last. You can hear the picks again. Good work, {name}.'],
   guardian_arikara: ['A vengeful spirit in the shape of a serpent hunts the needles, all flame and lightning. They say Arikara was called up by a wrong that was never put right. It cannot be reasoned with. End it.', 'Then the debt is paid, and the sky is only sky again. Thank you.'],
@@ -382,8 +384,13 @@ export const STORY: Partial<Record<QuestId, [string, string]>> = {
   guardian_theradris: ['Theradras is a daughter of the Stonemother herself, and she buried the keeper she loved under those caverns and sat down on the grave. Nothing\'s grown right since. Move her, {name}, if a mountain can be moved.', 'There\'s green coming up already. I\'d nearly forgotten what it looked like.'],
   guardian_rivendere: ['Baron Rivendare had the finest stables in the city, and when he sold us all to the dead he took his favourite horse along. He still rides out from the slaughterhouse every night. Unhorse him, {name}.', 'And the horse? Ah. Well. It was a kindness, I suppose, by then.'],
   // A new character's: the Marshal sends them to their trainer; back in the city, the gate warden sends them on to Goldshire.
-  barrowdead: ['You were laid here with your sword on your chest, before there was a tower in this valley or a road to it. Tonight something woke the whole hill. The others got up with nothing behind their eyes. You got up with your name, {name}. Put them back.', 'Quiet again.'],
-  barrowgoods: ['The ogres did it. They broke the seal on your door and carried off everything that shone, and the dead got up to look for it. Take it back.', 'All of it, and one ring they never sold. It still fits.'],
+  // The Death Knight's first (risen.ts): the Lich King's orders, whom they serve until the Light's Hope.
+  havenarrows: ['Our gargoyles have rained saronite on Havenshire all night. Good metal, and it has only been used the once. Gather it, my knight. There are more of them to go round.', 'Cold, and hardly blunted.'],
+  lightspoint: ['Three ships lie off Light\'s Point, and the Crusade thinks they are its way home. Go down to the beach. No one boards.', 'The tide will do the rest.'],
+  crusaderskulls: ['Noth has a cauldron on and wants for only one thing. The Crusade carries it about under a helm. Fill his pot, my knight.', 'He says they stir themselves, once they\'re warm.'],
+  crusadecitizens: ['They dig, they saw, they bring in the harvest, and every loaf of it marches back here with a sword. An army is only a village that has been fed, {name}. Stop feeding it.', 'No lamps in Havenshire tonight.'],
+  havenbridles: ['The Crusade keeps the finest horses in the north, and my riders are walking. I need only the bridles. The horses, {name}, will come to me on their own once they\'re dead.', 'Fine leather. I shall have them saddled by midnight.'],
+  crusadesoldiers: ['Every man they lose, two more come up the road from New Avalon with the paint still wet on their shields. Meet them on the road, {name}.', 'Then tomorrow they\'ll send boys. It is always the same.'],
   letter: ['Back from your trainer, {name}? Good. Goldshire still needs every {class} it can get, and the Marshal will have more work for you. The gryphon master by the south wall will fly you there.', 'Back already, {name}! The Marshal will be glad to see you.'],
   trainer: ['Your trainer in {city} will teach you more, {name}. Go and see them.', ''],
   // Last Stand's errands in the city between bounties.
@@ -880,13 +887,13 @@ const WAIT: Record<QuestDef['kind'], string> = {
   gather: 'Not all of them yet? Keep looking, they\'re out there.', use: 'Not done yet? Off you go, {name}.', deliver: '', explore: 'Seen it yet? It\'s marked on your map.', wanted: 'Still breathing, is he? The bounty stands.',
 };
 
-/** What the hill says to its Death Knight, where another giver would speak otherwise (risen.ts). */
+/** What the Death Knight's own say, where another giver would speak otherwise (risen.ts). */
 export const RISEN_STORY: Partial<Record<QuestId, [string, string]>> = {
-  guardian_twinmage: ['There were words over your door. An ogre with two heads read them aloud, because one head dared the other. He\'s at the end of the valley, sounding out the second line. Don\'t let him finish it.', 'He\'d got as far as your name.'],
-  trainer: ['There\'s another hill like yours, under {city}. They built the walls round it and never asked who was inside. Your Hearthstone will take you. Go in, {name}. Somebody has kept a light burning.', ''],
+  guardian_valroth: ['One of my own lies in New Avalon\'s prison, and High Inquisitor Valroth is asking him about us. He has got as far as the hot irons. Go in, my knight. Leave nobody who heard the answers.', 'And now they fear you. Good.'],
+  trainer: ['He sent ten thousand of us against Light\'s Hope, to die there and be done with. We were never meant to come back. So we are nobody\'s now but our own, {name}. Take your Hearthstone to {city} and tell them so. There is a hall there with a light burning.', ''],
 };
-/** Who speaks to them: nobody they can see. */
-export const HILL = { name: 'The Waking Barrow' };
+/** Who speaks to them: a voice in the helm, and at the last Mograine. */
+export const riserOf = (id: QuestId) => ({ name: id === 'trainer' ? 'Highlord Darion Mograine' : 'The Lich King' });
 
 export interface StoryContext { held?: string; city?: string; name: string; cls: string; zone: string; settlement: string; to?: string; mark?: string }
 const fill = (t: string, c: StoryContext) => t.replace(/\{(\w+)\}/g, (all, k: string) => (k === 'class' ? c.cls : c[k as keyof StoryContext]) ?? all); // ({class}: the class's name)

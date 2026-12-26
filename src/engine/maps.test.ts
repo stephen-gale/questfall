@@ -109,7 +109,7 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
       expect(t.folk.filter(f => !f.flight && !own.includes(of(f)) && f.kind !== 'folk_guard_orc')).toEqual([]);
       expect(t.folk.filter(f => of(f) === own[0]).length).toBeGreaterThanOrEqual(t.folk.length / 3);
     }
-    expect(t.folk.filter(f => !(`../../public/models/${f.kind}.glb` in FIGURES))).toEqual([]);
+    expect(t.folk.filter(f => !f.kind.startsWith('folk_ebon_') && !(`../../public/models/${f.kind}.glb` in FIGURES))).toEqual([]);
     expect(t.folk.filter(f => f.giver !== undefined)).toHaveLength(0); // (nor quests: the board's in the city)
     if (walledOf(k, side)) expect(t.pieces.some(p => p.kind.startsWith('t_wall'))).toBe(true); else expect(t.pieces.some(p => p.kind.startsWith('t_wall') || p.kind.startsWith('t_tower'))).toBe(false);
     // (Every landmark's road comes in at a gate (Steve 2026-12-19).)

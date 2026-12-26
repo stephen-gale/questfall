@@ -1,23 +1,26 @@
-// The Death Knight's beginning (2026-12-24; our own, not WoW's): not a new recruit but a warrior of long ago, woken at
-// level 55 under a burial hill in Deadwind Pass. Three quests out there, one after another, then the trainer in the city;
-// from there on the board, as everybody else. The words: RISEN_STORY in story.ts. The hill: 'wakingbarrow' (landmarks.ts).
-import { ARMOUR_SLOTS, handsOf, rollItem, type GearSlot, type Item } from './loot';
+// The Death Knight's beginning: WoW's own (Steve 2026-12-26: "Do death knights start"), at the gates of Acherus in the Scarlet
+// Enclave, at level 55: four of its quests, one after another, on the Lich King's word, then Mograine sends them to the trainer in the
+// city; from there on the board, as everybody else. The words: RISEN_STORY in story.ts. Nobody else is flown there (`barred`).
+import { ARMOUR_SLOTS, handsOf, rollItem, type ClassId, type GearSlot, type Item } from './loot';
 import type { MarkKind } from './landmarks';
 import type { QuestId } from './talents';
 import type { WildKind } from './world';
 
 export const WAKING = {
   level: 55,
-  zone: 'deadwind' as WildKind,
-  mark: 'wakingbarrow' as MarkKind,
-  /** In front of the door, in metres from the hill's middle. */
-  door: 5.5,
-  quests: ['barrowdead', 'barrowgoods', 'guardian_twinmage'] as QuestId[],
+  zone: 'enclave' as WildKind,
+  mark: 'acherus' as MarkKind,
+  /** In front of the door, in metres from its middle. */
+  door: 12,
+  quests: ['havenarrows', 'lightspoint', 'crusaderskulls', 'guardian_valroth'] as QuestId[],
   /** In the purse from the start, in copper: something for the trainer. */
   gold: 50000,
 };
 
-/** What he was buried in: a green in every armour slot and a two-handed sword, all of his level. */
+/** Whether a zone is one a class never goes to: the Enclave, the Death Knights' alone. */
+export const barred = (k: string, cls: ClassId = 'knight') => k === WAKING.zone && cls !== 'dreadknight';
+
+/** What he was raised in: a green in every armour slot and a two-handed sword, all of his level. */
 export function risenGear(): Partial<Record<GearSlot, Item>> {
   const out: Partial<Record<GearSlot, Item>> = {};
   const want: GearSlot[] = [...ARMOUR_SLOTS, 'two'];

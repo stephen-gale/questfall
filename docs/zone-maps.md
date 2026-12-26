@@ -103,7 +103,7 @@ scenery over its look (`src/engine/scenery.ts`).
 
 Steve, 2026-12-26: "Blood elf and Draenai seem to be missing. If they are, we need full census on the areas" (`WOW_SET=newlands`, `scripts/wow-maps/newlands/`; data in
 `src/engine/maps/newlands.ts`). Eversong and the Ghostlands are the Horde's alone, Azuremyst and Bloodmyst the Alliance's. Each has a second country of its own ground, trees and light
-(`Cave.patch`): the Dead Scar, Deathholme, Ammen Vale, Bloodmyst's clean south.
+(`Cave.patch`): the Dead Scar, Deathholme, Ammen Vale, Bloodmyst's clean south. The Scarlet Enclave is the Death Knights' alone, of either side (`barred`, `risen.ts`), its Breach the second country.
 
 | Zone | Code | WoW's | Level | Settlement | Look |
 |---|---|---|---|---|---|
@@ -111,6 +111,7 @@ Steve, 2026-12-26: "Blood elf and Draenai seem to be missing. If they are, we ne
 | [Ghostlands](zone-maps/ghostlands.jpg) | `ghostlands` | Ghostlands | 16 | Tranquillien | haunted |
 | [Azuremyst Isle](zone-maps/azuremyst.jpg) | `azuremyst` | Azuremyst Isle | 1 | Azure Watch | moonwood |
 | [Bloodmyst Isle](zone-maps/bloodmyst.jpg) | `bloodmyst` | Bloodmyst Isle | 16 | Blood Watch | moonwood |
+| [Plaguelands: The Scarlet Enclave](zone-maps/enclave.jpg) | `enclave` | Plaguelands: The Scarlet Enclave | 55 | Death's Breach | plaguelands |
 
 WoW's other zones that ours has not: the Isle of Quel'Danas (dailies and Sunwell Plateau, which is its own place here; Steve asked for it only if needed: it isn't) and Hrothgar's Landing.
 

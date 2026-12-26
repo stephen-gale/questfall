@@ -15,6 +15,7 @@ import { ZONES, type ZoneKind } from '../engine/world';
 import { ROAD, stepOf, stepTier } from '../engine/rifts';
 import { MAPS, WORLD_AT, hasQuests, isRift, mapOf } from '../engine/maps';
 import { questsFor } from '../engine/maps/pact';
+import { barred } from '../engine/risen';
 import type { Faction } from '../engine/sides';
 import { FAR, type FarZone } from '../engine/maps/continents';
 import { BIOME_LABEL } from '../engine/names';
@@ -55,13 +56,13 @@ export const CATEGORIES: { id: CategoryId; name: string; icon: string }[] = [
 
 /** The mob families (every enemy that isn't a boss is in exactly one; checked by the tests). */
 export const FAMILIES: { id: string; name: string; plural: string; types: EnemyType[] }[] = [
-  { id: 'beasts', name: 'Beast Hunter', plural: 'beasts', types: ['lynx', 'warbear', 'fenray', 'underbat', 'warhound', 'ram', 'eagle', 'corehound', 'warboar', 'dragonhawk', 'ravager', 'helboar', 'clefthoof', 'talbuk', 'elekk', 'windroc', 'warpstalker', 'netherray', 'sporebat', 'marshstrider', 'rockflayer', 'hydra', 'mammoth', 'rhino', 'shoveltusk', 'jormungar', 'threshadon', 'scarab', 'wyvern', 'sailback', 'plaguehound', 'grub', 'grubdevourer', 'gorilla', 'silverback', 'hyena', 'chimaera', 'owl', 'kodo', 'thunderlizard', 'wolf', 'canyonwolf', 'silvermane', 'stag', 'zhevra', 'giraffe', 'firehound', 'borer', 'fox', 'bull', 'boar', 'plagueboar', 'plaguebear', 'strider', 'monkroose', 'birb', 'raptor', 'bear', 'panther', 'gryphon', 'tiger', 'lion', 'lioness', 'hippogryph', 'worg', 'scorpid', 'snake', 'serpent', 'crab', 'turtle', 'crocolisk', 'basilisk', 'vulture', 'roc', 'bat', 'nightwing', 'windserpent', 'sonofhakkar', 'skycoil', 'frostsaber'] },
+  { id: 'beasts', name: 'Beast Hunter', plural: 'beasts', types: ['havenhorse', 'lynx', 'warbear', 'fenray', 'underbat', 'warhound', 'ram', 'eagle', 'corehound', 'warboar', 'dragonhawk', 'ravager', 'helboar', 'clefthoof', 'talbuk', 'elekk', 'windroc', 'warpstalker', 'netherray', 'sporebat', 'marshstrider', 'rockflayer', 'hydra', 'mammoth', 'rhino', 'shoveltusk', 'jormungar', 'threshadon', 'scarab', 'wyvern', 'sailback', 'plaguehound', 'grub', 'grubdevourer', 'gorilla', 'silverback', 'hyena', 'chimaera', 'owl', 'kodo', 'thunderlizard', 'wolf', 'canyonwolf', 'silvermane', 'stag', 'zhevra', 'giraffe', 'firehound', 'borer', 'fox', 'bull', 'boar', 'plagueboar', 'plaguebear', 'strider', 'monkroose', 'birb', 'raptor', 'bear', 'panther', 'gryphon', 'tiger', 'lion', 'lioness', 'hippogryph', 'worg', 'scorpid', 'snake', 'serpent', 'crab', 'turtle', 'crocolisk', 'basilisk', 'vulture', 'roc', 'bat', 'nightwing', 'windserpent', 'sonofhakkar', 'skycoil', 'frostsaber'] },
   { id: 'vermin', name: 'Pest Control', plural: 'vermin', types: ['moth', 'sapphirewasp', 'rat', 'wasp', 'frog', 'armabee'] },
   { id: 'goblinoids', name: 'Goblin Bane', plural: 'goblins and kobolds', types: ['goblin', 'shredder', 'hobgoblin', 'goblincaster', 'guard', 'kobold', 'rockcaller'] },
   { id: 'outlaws', name: 'Peacekeeper', plural: 'bandits, raiders, tribesmen and centaurs', types: ['bandit', 'woodbandit', 'banditmage', 'raider', 'tribal', 'corsair', 'witch', 'orc', 'orccaster', 'centaur', 'centaurcaster', 'centaurbrute', 'footpad', 'shadowmage'] },
   { id: 'rivals', name: 'Duellist', plural: 'rival adventurers', types: [...RIVAL_TYPES] },
   { id: 'garrisons', name: 'Enemy at the Gates', plural: 'enemy guards', types: [...GARRISON_TYPES] },
-  { id: 'crusade', name: 'Oath Breaker', plural: 'crusaders', types: ['crusader', 'inquisitor'] },
+  { id: 'crusade', name: 'Oath Breaker', plural: 'crusaders', types: ['crusader', 'inquisitor', 'fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletmedic', 'scarletminer', 'scarletpeasant', 'scarletcaptain'] },
   { id: 'pirates', name: 'Scourge of the Seas', plural: 'pirates', types: ['buccaneer', 'magus'] },
   { id: 'tauren', name: 'Horn Breaker', plural: 'tauren', types: ['tauren', 'taurencaster'] },
   { id: 'quillbacks', name: 'Boar Breaker', plural: 'quillbacks', types: ['quilboar', 'earthcaller'] },
@@ -161,6 +162,8 @@ const THOUSANDS: Record<string, string> = { beasts: 'Apex Predator', undead: 'Gr
 /** Every achievement as a class has them: its own sets' only, and the harder dungeons called by their tier only if it has a set of it. */
 function build(cls: ClassId, side?: Faction): Achievement[] {
   const tiers = tiersOf(cls);
+  // (Without the zone only Death Knights go to.)
+  const inOrder = IN_ORDER.filter(z => !barred(z, cls)), regions = REGIONS.map(r => ({ ...r, zones: r.zones.filter(z => !barred(z, cls)) }));
   const a: Achievement[] = [];
   const add = (cat: CategoryId, id: string, name: string, line: string, goal: number, have: (p: Progress) => number, points?: number, shared?: true) => a.push({ id, cat, name, line, goal, have, ...(points ? { points } : {}), ...(shared ? { shared } : {}) });
   /** One for all of a list of things. */
@@ -185,9 +188,9 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   // (Flying to each zone went: Steve, 2026-12-15, quests in each zone instead.)
   const explored = (p: Progress, z: ZoneKind) => !!p.stats.explored?.[z];
   counts('exploration', 'discover', [[10, 'Wanderer'], [50, 'Pathfinder'], [200, 'Cartographer'], [500, 'Off the Map', 25]], n => `Discover ${n} places`, p => p.stats.discovered ?? 0);
-  for (const r of REGIONS) every('exploration', `explore-in-${r.id}`, `Explorer of ${r.of}`, `Explore every ${r.each}`, r.zones, label, explored, 25);
-  every('exploration', 'explore-all', 'Seasoned Explorer', 'Explore every zone', IN_ORDER, label, explored, 50);
-  for (const z of IN_ORDER) add('exploration', `explore-${z}`, `Explore ${label(z)}`, `Discover every place in ${label(z)}`, 1, p => explored(p, z) ? 1 : 0);
+  for (const r of regions) every('exploration', `explore-in-${r.id}`, `Explorer of ${r.of}`, `Explore every ${r.each}`, r.zones, label, explored, 25);
+  every('exploration', 'explore-all', 'Seasoned Explorer', 'Explore every zone', inOrder, label, explored, 50);
+  for (const z of inOrder) add('exploration', `explore-${z}`, `Explore ${label(z)}`, `Discover every place in ${label(z)}`, 1, p => explored(p, z) ? 1 : 0);
 
   // Quests: how many, the board cleared, and one in every zone.
   const helped = (p: Progress, z: ZoneKind) => !!p.stats.questZones[z];
@@ -195,8 +198,8 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   counts('quests', 'boards', [[10, 'Clean Slate'], [100, 'Board of Honour', 25]], n => `Hand in all three of the board\u2019s quests together ${n} times`, p => p.stats.boards ?? 0);
   // (Only where quests are given: never the dungeons, Steve 2026-12-24.)
   // (Nor where his side has none: `questsFor`.)
-  const asks = (z: ZoneKind) => hasQuests(z) && (!side || questsFor(z, side)), questing = IN_ORDER.filter(asks);
-  for (const r of REGIONS) if (r.zones.some(asks)) every('quests', `quests-in-${r.id}`, `Hero of ${r.of}`, `Hand in a quest for every ${r.each}`, r.zones.filter(asks), label, helped, 25);
+  const asks = (z: ZoneKind) => hasQuests(z) && (!side || questsFor(z, side)), questing = inOrder.filter(asks);
+  for (const r of regions) if (r.zones.some(asks)) every('quests', `quests-in-${r.id}`, `Hero of ${r.of}`, `Hand in a quest for every ${r.each}`, r.zones.filter(asks), label, helped, 25);
   every('quests', 'quests-zones', 'Known Everywhere', 'Hand in a quest for every zone', questing, label, helped, 50);
   // (Steve, 2026-12-15: so many quests in each zone, in place of flying to each.)
   for (const z of questing) add('quests', `zonequests-${z}`, `Friend of ${label(z)}`, `Hand in ${ZONE_QUESTS} quests in ${label(z)}`, ZONE_QUESTS, p => p.stats.questZones[z] ?? 0);
@@ -208,23 +211,23 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   // (A raid has several, each in his own room: MAPS[z].bosses.)
   // (Nor a zone's where his side has no quests: only its quest calls him out.)
   const bossesOf = (z: ZoneKind): EnemyType[] => side && !questsFor(z, side) ? [] : mapOf(z)?.bosses?.map(b => b[0]) ?? [guardianIn(z)!].filter(Boolean);
-  for (const r of REGIONS) { const raids = r.id === 'raids'; every('bosses', `bosses-in-${r.id}`, `Conqueror of ${r.of}`, `Defeat ${raids ? 'every' : 'the'} boss of every ${r.each}`, r.zones.flatMap(bossesOf), plain, slain, raids ? 100 : 25); }
-  const bosses = IN_ORDER.flatMap(bossesOf);
+  for (const r of regions) { const raids = r.id === 'raids'; every('bosses', `bosses-in-${r.id}`, `Conqueror of ${r.of}`, `Defeat ${raids ? 'every' : 'the'} boss of every ${r.each}`, r.zones.flatMap(bossesOf), plain, slain, raids ? 100 : 25); }
+  const bosses = inOrder.flatMap(bossesOf);
   // (A few share a name, as WoW's: those say which place's.)
   const names = bosses.map(plain), placed = (b: EnemyType) => names.filter(n => n === plain(b)).length > 1 ? `${plain(b)} (${label(GUARDIANS[b as GuardianId].zone as ZoneKind)})` : plain(b);
   every('bosses', 'bosses-all', 'Bane of Bosses', 'Defeat every boss', bosses, placed, slain, 50);
-  for (const z of IN_ORDER) {
+  for (const z of inOrder) {
     for (const b of bossesOf(z) as GuardianId[]) add('bosses', `boss-${b}`, `${plain(b)} Defeated`, `Defeat ${ENEMY_NAMES[b]} in ${label(GUARDIANS[b].zone as ZoneKind)}`, 1, p => slain(p, b) ? 1 : 0, mapOf(GUARDIANS[b].zone as ZoneKind)?.raid && !GUARDIANS[b].room ? 25 : 10);
     if (bossesOf(z).length > 1) every('bosses', `cleared-${z}`, `${label(z)} Cleared`, `Defeat every boss of ${label(z)}`, bossesOf(z), plain, slain, 25);
   }
 
   // Rare elites (every character's together): how many, a zone's, a continent's, every one.
   const beaten = (p: Progress, name: string) => !!(p.account ?? p.stats).rares?.[name];
-  const raresOf = (z: ZoneKind) => (ZONE_RARES[z] ?? []).map(r => r.name), named = IN_ORDER.flatMap(raresOf);
+  const raresOf = (z: ZoneKind) => (ZONE_RARES[z] ?? []).map(r => r.name), named = inOrder.flatMap(raresOf);
   counts('rares', 'rares', [[1, 'Rare Sight'], [10, 'Silver Lining'], [50, 'Trophy Hunter'], [100, 'Most Wanted', 25], [250, 'Rarely Seen Again', 25]], n => n === 1 ? 'Defeat a rare elite' : `Defeat ${n} different rare elites`, p => Object.keys((p.account ?? p.stats).rares ?? {}).length, true);
-  for (const r of REGIONS) { const names = r.zones.flatMap(raresOf); if (names.length > 1) every('rares', `rares-in-${r.id}`, `Hunter of ${r.of}`, `Defeat the rare elites of every ${r.each}`, names, n => n, beaten, 50, true); }
+  for (const r of regions) { const names = r.zones.flatMap(raresOf); if (names.length > 1) every('rares', `rares-in-${r.id}`, `Hunter of ${r.of}`, `Defeat the rare elites of every ${r.each}`, names, n => n, beaten, 50, true); }
   every('rares', 'rares-all', 'The Rarest of Them All', 'Defeat every rare elite', named, n => n, beaten, 100, true);
-  for (const z of IN_ORDER) { const names = raresOf(z); if (names.length > 1) every('rares', `rares-${z}`, `Rares of ${label(z)}`, `Defeat every rare elite of ${label(z)}`, names, n => n, beaten, undefined, true); }
+  for (const z of inOrder) { const names = raresOf(z); if (names.length > 1) every('rares', `rares-${z}`, `Rares of ${label(z)}`, `Defeat every rare elite of ${label(z)}`, names, n => n, beaten, undefined, true); }
 
   // Dungeons and raids: how far along the road, how many, then every place of each region without falling. (Completing each is
   // defeating its boss, counted there.)
@@ -233,8 +236,8 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   for (const n of [10, 20, 30, 40, 50, 60, 70, 80]) if (n < ROAD.length) add('rifts', `road${n}`, `${n} Down the Road`, `Complete ${n} different dungeons and raids at the Meeting Stone`, n, passed, n < 30 ? 10 : n < 60 ? 25 : 50);
   every('rifts', 'road-all', 'The End of the Road', `Complete every dungeon and raid at the Meeting Stone, ${hasSet(cls, 1) ? 'Tier 0.5' : 'the harder ones'} and all`, ROAD.map(st => st.id), id => label(stepOf(id)!.zone) + (id.endsWith('+') ? ` (${stepTier(stepOf(id)!, cls)})` : ''), (p, id) => id in (p.stats.riftZones ?? {}), 100);
   const unscathed = (p: Progress, z: ZoneKind) => z in (p.stats.cleanZones ?? {});
-  for (const r of REGIONS) if (r.zones.some(isRift)) every('rifts', `cleanrifts-in-${r.id}`, `Unscathed in ${r.of}`, `Complete every ${r.each} without falling`, r.zones.filter(isRift), label, unscathed, 50);
-  every('rifts', 'cleanrifts-all', 'Dungeon Master', 'Complete every dungeon and raid without falling', IN_ORDER.filter(isRift), label, unscathed, 100);
+  for (const r of regions) if (r.zones.some(isRift)) every('rifts', `cleanrifts-in-${r.id}`, `Unscathed in ${r.of}`, `Complete every ${r.each} without falling`, r.zones.filter(isRift), label, unscathed, 50);
+  every('rifts', 'cleanrifts-all', 'Dungeon Master', 'Complete every dungeon and raid without falling', inOrder.filter(isRift), label, unscathed, 100);
 
   // Slayer: enemies defeated, each family, and one of every kind.
   counts('slayer', 'kills', [[100, '100 Kills'], [1000, '1,000 Kills'], [5000, '5,000 Kills'], [10000, '10,000 Kills'], [50000, '50,000 Kills', 25], [100000, '100,000 Kills', 50]], n => `Defeat ${num(n)} enemies`, p => p.stats.enemiesDefeated);

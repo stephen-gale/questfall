@@ -92,7 +92,7 @@ const KIND: Record<string, [VoiceFamily, number]> = Object.fromEntries([
   ...F('orc', 'naxxcaptain', 0.8),
   ...F('man', 'naxxknight', 0.75),
   ...F('rock', 'unholyaxe', 1.1),
-  ...F('man', 'cavalier', 0.65),
+  ...F('man', 'cavalier', 0.65), ...F('man', 'fleetdefender scarletinfantry scarletmarksman scarletminer scarletpeasant', 1.0), ...F('man', 'scarletcaptain', 0.85), ...F('woman', 'scarletmedic', 1.0), ...F('horse', 'havenhorse', 0.95),
   ...F('ghost', 'witheredmistress', 0.9),
   ...F('troll', 'gurubashi', 0.8),
   ...F('troll', 'gurubashaxe', 0.9),

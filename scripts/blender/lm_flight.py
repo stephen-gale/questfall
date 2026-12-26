@@ -6,8 +6,10 @@
 #   lm_roost_wyvern      split logs stood on end in a tight ring, uneven, bound twice round with rope: the wyvern on top
 #   lm_roost_bat         a crooked post and beam with iron skulls on it, spiked hoops hung from it on chains for the bats
 #   lm_roost_dragonhawk  the blood elves': a cream and ochre dais with a red cushion on it, gold horns curling up round it
+#   lm_roost_scourgegryphon  the Death Knights': a mound of scorched purple earth, ribs and skulls, ringed with iron spikes
 #   lm_flag_<beast>      the banner beside the flight master: a gryphon on red, a stag's head on violet, a wyvern's wing
-#                        on oxblood, a bat on black, Silvermoon's phoenix on scarlet
+#                        on oxblood, a bat on black, Silvermoon's phoenix on scarlet, the Scourge's horned skull on
+#                        midnight blue
 #
 # What stands round each (barrels, straw, a drum, a shovel) is part of it. Each is at most about 1.5 m from its middle
 # where you can walk; its back is away from the way the beast faces.
@@ -218,6 +220,25 @@ def dragonhawk():
     k.export(OUT)
 
 
+def scourgegryphon():
+    k = Kit('lm_roost_scourgegryphon', seed=907)
+    SOIL, SKULL, SPIKE, COLD = Paint('#43303c', top='#65495a', dark=0.55, blotch=0.4, var='#362632'), Paint('#a89e78', top='#d6cca4', dark=0.6, blotch=0.25), Paint('#30333e', top='#565c6c', dark=0.6, edge=0.35), Paint('#58c0ff', glow=('#58c0ff', 1.0))
+    k.ball(1, (0, 0, 0.0), scale=(1.42, 1.42, 0.52), paint=SOIL, sub=3, jitter=0.07)
+    def skull(x, y, z, r, a):
+        c, s = math.cos(a), math.sin(a); at = lambda f, l, u: (x + c * f * r - s * l * r, y + s * f * r + c * l * r, z + u * r)
+        k.ball(r, (x, y, z), scale=(1, 0.95, 0.95), paint=SKULL, sub=2); k.ball(r * 0.6, at(0.62, 0, -0.62), paint=SKULL, sub=1)
+        for l in (-0.38, 0.38): k.ball(r * 0.25, at(0.86, l, 0.02), paint=VOID, sub=1)
+    for i in range(9): a = i / 9 * math.tau + 0.2; d = 1.12 + 0.16 * (i % 2); skull(math.cos(a) * d, math.sin(a) * d, 0.24 - 0.1 * (i % 2), 0.17 + 0.03 * (i % 3), a + 0.4 * (i % 3 - 1))
+    for sx in (-1, 1):  # (some great beast's ribs, up out of the earth on either side)
+        for i, y in enumerate((-0.6, 0.0, 0.6)):
+            h = 1.0 - 0.18 * abs(i - 1); k.tube([(sx * 1.2, y, 0.05), (sx * 1.5, y, 0.45), (sx * 1.46, y + 0.04, 0.85 * h), (sx * 1.18, y + 0.08, 1.12 * h)], [0.1, 0.09, 0.065, 0.0], paint=SKULL, n=6)
+    for a in (1.15, 2.0, 4.3, 5.1): c, s = math.cos(a), math.sin(a); k.tube([(c * 1.35, s * 1.35, 0), (c * 1.52, s * 1.52, 0.55), (c * 1.62, s * 1.62, 1.05)], [0.09, 0.07, 0.0], paint=SPIKE, n=5)
+    # A cold brazier of bones behind it, and a heap of what it's been fed.
+    k.cyl(0.13, 0.2, 0.5, (0.75, 1.75, 0), n=6, paint=SPIKE); k.cyl(0.2, 0.36, 0.2, (0.75, 1.75, 0.5), n=8, paint=SPIKE); k.ball(0.27, (0.75, 1.75, 0.72), scale=(1, 1, 0.5), paint=COLD, sub=1); k.tube([(0.75, 1.75, 0.7), (0.78, 1.73, 0.98), (0.73, 1.76, 1.25)], [0.17, 0.1, 0.0], paint=COLD, n=5)
+    for x, y, z, r in ((-0.6, 1.72, 0.17, 0.19), (-0.95, 1.8, 0.15, 0.17), (-0.76, 1.78, 0.42, 0.17)): skull(x, y, z, r, 1.4 + x)
+    k.export(OUT)
+
+
 GRYPHON_SIGN = [  # (a gryphon rearing: an eagle's hooked head and claws, a great wing raised, a lion's haunch and tail)
     (-0.5, 0.2), (-0.42, 0.33), (-0.28, 0.38), (-0.16, 0.32), (-0.1, 0.2), (-0.04, 0.12), (0.0, 0.34), (0.08, 0.52), (0.22, 0.64), (0.2, 0.52), (0.36, 0.56), (0.3, 0.43), (0.46, 0.42), (0.36, 0.31), (0.48, 0.24), (0.34, 0.18), (0.4, 0.07), (0.24, 0.05),
     (0.26, -0.08), (0.36, -0.12), (0.42, -0.02), (0.38, 0.0), (0.5, 0.08), (0.52, -0.06), (0.46, -0.18), (0.3, -0.24), (0.32, -0.36), (0.42, -0.5), (0.22, -0.5), (0.18, -0.34), (0.06, -0.26), (0.02, -0.38), (0.08, -0.5), (-0.12, -0.5),
@@ -236,6 +257,11 @@ BAT_SIGN = [  # (a bat hung by its feet, wings half spread)
 PHOENIX_SIGN = [  # (Silvermoon's phoenix: wings thrown up either side, a crested head, a long tail of flame)
     (0.0, 0.42), (0.06, 0.3), (0.05, 0.14), (0.16, 0.12), (0.28, 0.24), (0.32, 0.52), (0.4, 0.3), (0.5, 0.38), (0.48, 0.14), (0.38, -0.02), (0.24, -0.1), (0.12, -0.12), (0.12, -0.26), (0.24, -0.42), (0.1, -0.38), (0.0, -0.6),
     (-0.1, -0.38), (-0.24, -0.42), (-0.12, -0.26), (-0.12, -0.12), (-0.24, -0.1), (-0.38, -0.02), (-0.48, 0.14), (-0.5, 0.38), (-0.4, 0.3), (-0.32, 0.52), (-0.28, 0.24), (-0.16, 0.12), (-0.05, 0.14), (-0.12, 0.3)]
+
+
+SKULL_SIGN = [  # (the Scourge's: a horned skull, long-jawed)
+    (0.0, 0.3), (0.14, 0.27), (0.24, 0.18), (0.4, 0.26), (0.46, 0.46), (0.54, 0.24), (0.46, 0.06), (0.27, 0.0), (0.25, -0.12), (0.16, -0.2), (0.15, -0.38), (0.08, -0.3), (0.05, -0.46),
+    (-0.05, -0.46), (-0.08, -0.3), (-0.15, -0.38), (-0.16, -0.2), (-0.25, -0.12), (-0.27, 0.0), (-0.46, 0.06), (-0.54, 0.24), (-0.46, 0.46), (-0.4, 0.26), (-0.24, 0.18), (-0.14, 0.27)]
 
 
 def banner(name, cloth, trim, sign, mark, pole, shape):
@@ -268,6 +294,9 @@ def banner(name, cloth, trim, sign, mark, pole, shape):
         for i in (0, 16): bm.faces.new((a0[i], a1[i], b1[i], b0[i]) if i == 0 else (a0[i], b0[i], b1[i], a1[i]))
         k._add(bm, p, None)
     outline(k, sign, 0.045, SG, 0.86, (0, (top + bot) / 2 - 0.02))
+    if name == 'scourgegryphon':  # (its eyes)
+        for sy in (-1, 1):
+            for sx in (-1, 1): k.ball(0.075, (sx * 0.1, sy * 0.05, (top + bot) / 2 + 0.02), scale=(1.1, 0.3, 0.8), paint=VOID, sub=1)
     k.export(OUT)
 
 
@@ -276,9 +305,10 @@ FLAGS = {
     'hippogryph': ('#3a2068', '#c8a040', STAG_SIGN, '#e8c848', Paint('#a89c84', top='#c8bca4', dark=0.6, blotch=0.3), 'square'),
     'wyvern': ('#7a1a14', '#2c2422', WYVERN_SIGN, '#dcd6c6', LOG, 'tail'),
     'dragonhawk': ('#b01c1c', '#dca63c', PHOENIX_SIGN, '#f0c050', Paint('#a8742c', top='#d8a448', dark=0.65, blotch=0.25), 'point'),
+    'scourgegryphon': ('#1c2440', '#6a7488', SKULL_SIGN, '#c8d4e4', Paint('#30333e', top='#565c6c', dark=0.6, edge=0.35), 'torn'),
     'bat': ('#33284a', '#5c6470', BAT_SIGN, '#b8c4a8', GRIM, 'torn'),
 }
-for fn in (gryphon, hippogryph, wyvern, bat, dragonhawk):
+for fn in (gryphon, hippogryph, wyvern, bat, dragonhawk, scourgegryphon):
     if not ONLY or f'roost_{fn.__name__}' in ONLY: fn()
 for nm, a in FLAGS.items():
     if not ONLY or f'flag_{nm}' in ONLY: banner(nm, *a)

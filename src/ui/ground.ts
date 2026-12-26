@@ -42,7 +42,7 @@ const mix = (main: Tile, second: Tile, much: number, road: Tile = 'dirt', more: 
 const MIX: Record<string, Mix> = {
   // Green country.
   plains: mix('grass', 'dirt', 0.22), hinterlands: mix('grass', 'litter', 0.25), forest: mix('grass', 'moss', 0.35), moonwood: mix('grass', 'moss', 0.4),
-  eversong: mix('grass', 'litter', 0.35, 'cobble'), ghostlands: mix('grass', 'moss', 0.4, 'cobble'), azuremyst: mix('grass', 'moss', 0.4), bloodmyst: mix('grass', 'dirt', 0.5),
+  eversong: mix('grass', 'litter', 0.35, 'cobble'), ghostlands: mix('grass', 'moss', 0.4, 'cobble'), azuremyst: mix('grass', 'moss', 0.4), bloodmyst: mix('grass', 'dirt', 0.5), enclave: mix('grass', 'dirt', 0.4, 'dirt', { tone: '#7e7440' }),
   westfall: mix('grass', 'dirt', 0.35), redridge: mix('grass', 'dirt', 0.45), lochmodan: mix('grass', 'dirt', 0.3), hillsbrad: mix('grass', 'dirt', 0.2), arathi: mix('grass', 'rock', 0.25, 'gravel'),
   teldrassil: mix('grass', 'moss', 0.45), darkshore: mix('moss', 'rock', 0.4, 'gravel'), moonglade: mix('grass', 'moss', 0.4), mulgore: mix('grass', 'dirt', 0.2), nagrand: mix('grass', 'dirt', 0.2),
   howlingfjord: mix('grass', 'rock', 0.35, 'gravel'), barrens: mix('grass', 'cracked', 0.45), borean: mix('grass', 'gravel', 0.4, 'gravel'), cove: mix('grass', 'litter', 0.45, 'sand'), crystalsong: mix('ice', 'moss', 0.35, 'gravel'),
@@ -121,18 +121,18 @@ diffuseColor.rgb = toned(diffuseColor.rgb, 1.0, big, mid);
 /** The zones' floors (their own map keeps its colour): each zone's tiles over it (MIX), its second kind of ground in patches,
  *  and roads where the map shows its road colour (`road`) against its open ground's (`open`), their edges ragged with tufts.
  *  `size`: how far the map reaches (m). */
-export function grainFloor(mat: THREE.MeshLambertMaterial, zone: string, look: string, open: string, road: string | undefined, size: [number, number]) {
+export function grainFloor(mat: THREE.MeshLambertMaterial, zone: string, look: string, open: string, road: string | undefined, size: [number, number], other?: string) {
   const m = mixOf(zone, look), openC = new THREE.Color(open), roadC = new THREE.Color(road ?? open), roads = !!road && road !== open;
   // (The second ground's colour, as a change to the open's: no more than so much, so it's a patch and not a puddle of paint.)
   const second = m.tone ? new THREE.Color(m.tone) : openC.clone().lerp(roadC, 0.45), change = (a: number, b: number) => Math.max(0.5, Math.min(1.9, a / Math.max(b, 0.004)));
   const uPatch = { value: new THREE.Vector3(change(second.r, openC.r), change(second.g, openC.g), change(second.b, openC.b)) };
   mat.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, shared(m), { uOpen: { value: openC }, uRoad: { value: roadC }, uPatch, uMuch: { value: m.much }, uSize: { value: new THREE.Vector2(...size) } });
+    Object.assign(sh.uniforms, shared(m), { uOpen: { value: openC }, uRoad: { value: roadC }, uPatch, uOther: { value: new THREE.Color(other ?? open) }, uMuch: { value: m.much }, uSize: { value: new THREE.Vector2(...size) } });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec2 vFloor;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFloor = (modelMatrix * vec4(position, 1.0)).xz;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>\n${SHARED}uniform vec3 uOpen, uRoad, uPatch; uniform float uMuch; uniform vec2 uSize; varying vec2 vFloor;`)
+      .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>\n${SHARED}uniform vec3 uOpen, uRoad, uPatch, uOther; uniform float uMuch; uniform vec2 uSize; varying vec2 vFloor;`)
       .replace('#include <map_fragment>', `
 vec2 n2 = texture2D(tNoise, vFloor / 13.0).rg; float n = n2.x, mid = n2.y, big = texture2D(tNoise, vFloor / 53.0 + 0.3).r;
 // (The map looked at a step or two aside, this way and that, so its roads wander and their corners go.)
@@ -147,11 +147,13 @@ float on = t * (1.0 - smoothstep(0.35, 0.8, length(from - t * way) / sqrt(len)))
 float trod = smoothstep(0.38, 0.6, on + (n - 0.5) * 0.55 + (mid - 0.5) * 0.3 + (k.b - g) * 0.3);
 diffuseColor.rgb = max(diffuseColor.rgb + (trod - on) * way, vec3(0.0)) * (1.0 - 0.5 * trod * (1.0 - trod)); // (its edge sharp again, and a little sunk)
 spot *= 1.0 - trod; g = mix(g, k.b, trod);` : ''}
+${other ? `// (Not the zone's other country's: its patches are its own ground, a step darker.)
+{ vec3 way = uOther - uOpen; float there = clamp(dot(diffuseColor.rgb - uOpen, way) / max(dot(way, way), 0.000001), 0.0, 1.0); there = smoothstep(0.1, 0.4, there); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.8), spot * there); spot *= 1.0 - there; }` : ''}
 diffuseColor.rgb *= mix(vec3(1.0), uPatch, spot * 0.85) * worked(g, ${(m.depth ?? 1).toFixed(2)}) * (0.86 + n * 0.14 + big * 0.14);
 // (A step darker (bright ground most, already-dark ground hardly) and patchier than it was, as WoW's ground is, so the figures on it stand out: gfx.ts STANDOUT.)
 diffuseColor.rgb = toned(diffuseColor.rgb, ${look === 'snow' ? '0.45' : '1.0'}, big, mid);
 `);
     sh.fragmentShader = '#define GRADE_K 0.4\n' + sh.fragmentShader; effects(sh); // (the zone's grade and light, as on all that stands on it: gfx.ts)
   };
-  mat.customProgramCacheKey = () => `floor-${roads}-${look === 'snow'}-${m.depth ?? 1}`;
+  mat.customProgramCacheKey = () => `floor-${roads}-${!!other}-${look === 'snow'}-${m.depth ?? 1}`;
 }

@@ -69,6 +69,7 @@ from humans by name. The counts are therefore close, not exact.
 | ghostlands | Tranquillien | Blood Elf, a few Forsaken |
 | azuremyst | Azure Watch | all Draenei |
 | bloodmyst | Blood Watch | all Draenei |
+| enclave | Death's Breach | Knights of the Ebon Blade: human, night elf, orc, blood elf and Forsaken Death Knights, in the armour and with the runeblades players wake with |
 
 One person in a crowd is left out where a settlement of ours, eight to twelve people, would make them a tenth of the town.
 The gate guards are the people the town has most of; the flight master is WoW's own there (`docs/flight-masters.md`). A troll town's guards are orcs; night elf towns'

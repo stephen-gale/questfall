@@ -108,7 +108,7 @@ export const HOME_SCENERY: Partial<Record<string, HomeScenery>> = {
   // The Eastern Plaguelands: rust-red conifers, burnt-orange ground, great tan toadstools.
   epl: {
     rock: crags('scourge'), wall: [...all(PINES, 'rustpine', 2.3), ['lm_ft_shroom_a~tan', 1]], trees: [...all(PINES, 'rustpine', 1.8), ['lm_ft_shroom_b~tan', 1.2]], solid: [...all(PINES, 'rustpine', 1.8), ...all(PINES, 'rustpine', 1.6), ['lm_ft_shroom_a~tan', 1.2], ['lm_ft_shroom_b~tan', 1], ['un_dead_2~brown', 2.1]], often: 0.06, thick: 0.45,
-    dress: [...tuft('rust'), ['rock_e~scourge', 0.6], ['un_stump~brown', 1.6], ['lm_fd_shroom~tan', 0.8], ...BONES], dressing: 0.34, fence: ['lm_fence_broken', 0.28],
+    dress: [...tuft('rust'), ['lm_frock_havenlow', 0.35], ['un_stump~brown', 1.6], ['lm_fd_shroom~tan', 0.8], ...BONES], dressing: 0.34, fence: ['lm_fence_broken', 0.28],
   },
   // Badlands: red rock and orange boulders, dead trees with their arms up.
   badlands: {
@@ -226,6 +226,18 @@ export const HOME_SCENERY: Partial<Record<string, HomeScenery>> = {
     patch: {
       rock: [['lm_frock_scar', 1.7], ['lm_frock_scar', 1.4]], wall: [['lm_ft_scar', 1.3], ['lm_frock_scar', 1.1]], trees: [['lm_ft_scar', 1.4], ['lm_ft_ghost_a', 1.1]], solid: [['lm_ft_scar', 1.3], ['lm_ft_scar', 1.1], ['lm_frock_scar', 0.8]], often: 0.045, thick: 0.35,
       dress: [['lm_fd_scarbones', 1.1], ['lm_fd_scarspike', 1.2], ['lm_fd_ghostcaps', 1], ['hw_bone_a', 1.2], ['lm_frock_scar', 0.25]], dressing: 0.36,
+    },
+  },
+  // The Scarlet Enclave: tall dark spruces and round green trees over golden grass, grey rock, hay and pumpkins by the farms. The Breach: burnt pines and
+  // the plague's toadstools, bones, purple rock.
+  enclave: {
+    heart: [['lm_ft_haven_a', 1.35], ['lm_ft_haven_b', 1.3], ['lm_frock_haven', 0.9]],
+    rock: [['lm_frock_haven', 1.7], ['lm_frock_haven', 1.45], ['lm_frock_haven', 1.95]], wall: [['lm_ft_haven_b', 1.2], ['lm_ft_haven_a', 1.1], ['lm_frock_haven', 1]], trees: [['lm_ft_haven_a', 1.35], ['lm_ft_haven_b', 1.35], ['lm_ft_haven_c', 1.25], ['lm_ft_haven_a', 1.2]],
+    solid: [['lm_ft_haven_a', 1.25], ['lm_ft_haven_b', 1.25], ['lm_ft_haven_c', 1.2], ['lm_frock_havenlow', 1.1], ['lm_haybale', 1]], often: 0.045, thick: 0.5,
+    dress: [['lm_fd_havengrass', 1.1], ['lm_fd_havengrass', 1.3], ['lm_fd_havengrass', 0.9], ['lm_fd_havenweed', 1], ['lm_fd_havenbloom', 0.9], ['lm_frock_havenlow', 0.35], ['hw_pumpkin', 0.45]], dressing: 0.44, fence: ['dw_fence_rail', 0.32],
+    patch: {
+      rock: [['lm_frock_haven', 1.7], ['lm_frock_haven', 1.45], ['lm_frock_haven', 1.95]], wall: [...all(PINES, 'rustpine', 2.2), ['lm_ft_shroom_a~tan', 1]], trees: [...all(PINES, 'rustpine', 1.8), ['lm_ft_shroom_b~tan', 1.1]], solid: [...all(PINES, 'rustpine', 1.7), ['lm_ft_shroom_a~tan', 1.1], ['lm_ft_shroom_b~tan', 0.9], ['un_dead_2~brown', 2.1]], often: 0.05, thick: 0.4,
+      dress: [...tuft('rust'), ['lm_frock_havenlow', 0.35], ['un_stump~brown', 1.6], ['lm_fd_shroom~tan', 0.8], ...BONES], dressing: 0.34,
     },
   },
   // Azuremyst: towering blue firs, rose trees, smooth sea-blue rock, tall teal weed; violet crystal and hull off the ship. Ammen Vale is in flower.
