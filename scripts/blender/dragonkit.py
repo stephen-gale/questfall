@@ -300,7 +300,7 @@ def eyes(name, P, rig, mat, segs):
         g = ob.vertex_groups.new(name='head'); g.add(list(range(len(ob.data.vertices))), 1.0, 'REPLACE')
         for p in ob.data.polygons: p.use_smooth = True
         obs.append(ob)
-        if len(P['eye']) > 3:
+        if len(P['eye']) > 3 and P.get('pupil', True):      # (none in a skull's burning socket)
             # a slit pupil standing upright in the eye's face, so it reads as an eye, not a lamp
             bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=1)
             pu = bpy.context.active_object; pu.name = ob.name + '_Pupil'
@@ -515,10 +515,11 @@ def finish_material(name, col, res, out_dir):
     return mat
 
 def glow_material(name, colour, strength=2.0):
+    # (2026-12-26: the game's exposure washes a pale glow out to white, so a colour is given as it should look and deepened here)
     mat = bpy.data.materials.new(f'{name}_glow'); mat.use_nodes = True
-    b = mat.node_tree.nodes['Principled BSDF']
-    b.inputs['Base Color'].default_value = (*colour, 1)
-    b.inputs['Emission Color'].default_value = (*colour, 1); b.inputs['Emission Strength'].default_value = strength
+    b = mat.node_tree.nodes['Principled BSDF']; m = max(colour); deep = [(c / m) ** 2.2 for c in colour]
+    b.inputs['Base Color'].default_value = (*(c * 0.25 for c in deep), 1)
+    b.inputs['Emission Color'].default_value = (*deep, 1); b.inputs['Emission Strength'].default_value = 1.0
     return mat
 
 # ---------------------------------------------------------------- clips

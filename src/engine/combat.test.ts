@@ -1,7 +1,7 @@
 // Fighting: auto attack, the hit table, abilities, rage, talents, styles, shots, spells and moves for packs.
 import { describe, expect, it } from 'vitest';
 import { petOut, cycleTargets, mobAvoid, setStyle } from './sim';
-import { crushing, glancing, RUN, dealtBy, mobScale, TALENTS, canLearn, pointsAt, talent, mods, abilityFigure, rankGain, talentFx, validTalents } from './talents';
+import { crushing, glancing, RUN, dealtBy, mobScale, canLearn, pointsAt, talent, mods, abilityFigure, rankGain, talentFx, validTalents } from './talents';
 import { type ClassId, CLASSES, kitOf, ratingFor, stylesOf, type Item } from './loot';
 import { ARPG, ATTACKERS, CAST, spellOf, TWIN, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, CHANNELS, ABILITY_SCALE, ABILITIES, ABILITY_IDS, AUTO, CHARGE, DEFENCE, ENEMIES, GCD, MOUNT_LEVEL, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, WEAPON_TYPES, DEMON_IDS, demonLevel, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
 import type { Enemy, GameEvent, State } from './types';
@@ -334,29 +334,24 @@ describe('rage', () => {
     expect(run(k, secs(60)).s.player.rage).toBe(50);
   });
 
-  it('Death Wish adds damage only at half rage or more', () => {
-    const s = arena(); s.fx = talentFx({ deathWish: 1 });
+  it('damage at half rage counts only at half rage or more', () => {
+    const s = arena(); s.fx = { rageDamage: 0.08 };
     s.player.rage = 49; const low = mods(s).out;
     s.player.rage = 50; expect(mods(s).out).toBeCloseTo(low * 1.08);
   });
 });
 
 describe('talents', () => {
-  it('a point every level from 10, as WoW\'s (51 by 60); a row opens all at once, after 5 points in its own tree for each row above it', () => {
+  it('a point every level from 10, as WoW\'s (51 by 60); a row opens all at once, after 5 points above it for each row', () => {
     expect(pointsAt(9)).toBe(0); expect(pointsAt(10)).toBe(1); expect(pointsAt(11)).toBe(2); expect(pointsAt(60)).toBe(51);
     expect(canLearn({}, 9, 'cruelty')).toBe(false); // no point before level 10
     expect(canLearn({}, 10, 'cruelty')).toBe(true); // the first at level 10
     expect(canLearn({ cruelty: 4 }, 20, 'unbridledWrath')).toBe(false); // row 2 needs 5 points above it
-    expect(canLearn({ cruelty: 2, boomingVoice: 3 }, 20, 'unbridledWrath')).toBe(true); // (in any of its tree's talents)
-    expect(canLearn({ cruelty: 2, deflection: 3 }, 20, 'unbridledWrath')).toBe(false); // (but not another tree's)
-    expect(canLearn({ cruelty: 2, boomingVoice: 3 }, 14, 'unbridledWrath')).toBe(false); // (only five points by level 14)
+    expect(canLearn({ cruelty: 2, improvedHeroicStrike: 3 }, 20, 'unbridledWrath')).toBe(true); // (in any of the talents there)
+    expect(canLearn({ cruelty: 2, improvedHeroicStrike: 3 }, 14, 'unbridledWrath')).toBe(false); // (only five points by level 14)
     expect(talent('improvedCleave')!.max).toBe(3);
     expect(canLearn({ cruelty: 5 }, 40, 'cruelty')).toBe(false);
     expect(validTalents({ cruelty: 2, unbridledWrath: 1 }, 24)).toEqual({ cruelty: 2 }); // (what doesn't stand is given back)
-  });
-
-  it('there are more ranks than points, so the trees are a choice', () => {
-    expect(TALENTS.reduce((a, t) => a + t.max, 0)).toBeGreaterThan(pointsAt(60) * 2);
   });
 
   it('Shockwave: Charge stuns everything near where you land', () => {

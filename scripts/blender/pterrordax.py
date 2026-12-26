@@ -176,6 +176,30 @@ def crest_mesh():
     half = [0.022, 0.024, 0.022, 0.019, 0.016, 0.012, 0.009, 0.01, 0.013, 0.017, 0.02, 0.024, 0.024]
     return slab('crest', [(p.y, p.z) for p in pts], half)
 
+def frill_mesh():
+    """The frill (2026-12-26, WoW's own): a tent of skin hung from the crest's spine down to each cheek, spread like a
+    ruff behind the skull, its back edge scalloped."""
+    top = [(0.04, 0.07), (-0.04, 0.115), (-0.12, 0.15), (-0.21, 0.19), (-0.30, 0.215), (-0.39, 0.232)]
+    low = [(0.0, 0.05, -0.02), (-0.035, 0.085, -0.045), (-0.10, 0.135, -0.055), (-0.15, 0.115, 0.02), (-0.245, 0.10, 0.085), (-0.385, 0.012, 0.222)]
+    obs = []
+    for X in (1, -1):
+        verts, faces, n, m = [], [], len(top), 7
+        for w in (0.011, -0.011):
+            for (f0, u0), (f1, x1, u1) in zip(top, low):
+                for j in range(m):
+                    t = j / (m - 1); sag = math.sin(math.pi * t) * 0.018
+                    verts.append(tuple(hp(f0 + (f1 - f0) * t, X * (0.004 + x1 * t ** 0.8 + w), u0 + (u1 - u0) * t - sag)))
+        q = lambda s, i, j: s * n * m + i * m + j
+        for i in range(n - 1):
+            for j in range(m - 1):
+                faces += [(q(0, i, j), q(0, i + 1, j), q(0, i + 1, j + 1), q(0, i, j + 1)), (q(1, i, j), q(1, i, j + 1), q(1, i + 1, j + 1), q(1, i + 1, j))]
+        rim = [(i, 0) for i in range(n)] + [(n - 1, j) for j in range(1, m)] + [(i, m - 1) for i in range(n - 2, -1, -1)] + [(0, j) for j in range(m - 2, 0, -1)]
+        for a, b in zip(rim, rim[1:] + rim[:1]): faces.append((q(0, *a), q(1, *a), q(1, *b), q(0, *b)))
+        me = bpy.data.meshes.new('frill'); me.from_pydata(verts, [], faces)
+        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+        ob = bpy.data.objects.new('frill', me); bpy.context.scene.collection.objects.link(ob); obs.append(ob)
+    return obs
+
 def vane_mesh():
     """The tail's diamond vane, standing up at its tip."""
     T = V(P['tail'][3])
@@ -238,7 +262,7 @@ PALETTES = {
     # The pterrordax (Steve, 2026-12-15: one type, in orange): burnt-orange skin, rust stripes down the back, a cream
     # belly, a red crest with a dark rim, tan-orange wings darkening to brown at the trailing edge, green-gold eyes.
     'pterrordax': dict(skin=rgb(214, 118, 44), skin_l=rgb(248, 172, 82), skin_d=rgb(124, 56, 24), belly=rgb(240, 214, 156),
-                       stripe=rgb(126, 44, 22), crest=rgb(206, 58, 34), crest_d=rgb(104, 20, 16), mem=rgb(222, 150, 74),
+                       stripe=rgb(126, 44, 22), crest=rgb(214, 96, 42), crest_d=rgb(122, 34, 18), mem=rgb(222, 150, 74),
                        mem_l=rgb(248, 202, 126), mem_d=rgb(124, 62, 30), bone=rgb(196, 104, 40), bone_l=rgb(244, 164, 80),
                        eye=rgb(190, 236, 70)),
     # Variant a (the first build's, unwired): leaf green, a pale belly, a tan crest, tan wings.
@@ -415,7 +439,7 @@ tmp = bpy.data.materials.new('tmp')
 tris = lambda o: sum(len(p.vertices) - 2 for p in o.data.polygons)
 
 # 1. The skin: body, neck, head, beak and crest, all one surface
-body = join([body_mesh(), crest_mesh(), vane_mesh()], 'Pterrordax_Skin')
+body = join([body_mesh(), crest_mesh(), vane_mesh(), *frill_mesh()], 'Pterrordax_Skin')
 remesh(body, 0.0065, 3, 0.07)
 jaw, mouth = jaw_mesh()
 bpy.data.objects.remove(mouth)   # (the gape reads from the red jaw and roof; a tongue showed through as beads)
@@ -440,6 +464,7 @@ gn = body.vertex_groups['neck']
 for v in body.data.vertices:
     f, x, u = head_coords(v.co)
     w = min(1.0, max(0.0, (f + 0.04) / 0.06))           # the skull and beak
+    if f < 0.02 and abs(x) > 0.05 and u > -0.08: w = 1.0   # the frill
     if u > 0.03 and f < 0.02: w = max(w, min(1.0, (u - 0.03) / 0.04))   # the crest
     if w <= 0: continue
     for g in body.vertex_groups:
@@ -461,6 +486,10 @@ T3 = V(P['tail'][3])
 def body_par(co, n):
     co = V(co); n = V(n)
     f, x, u = head_coords(co)
+    if f < 0.02 and abs(x) > 0.02 and u > -0.075:   # the frill's skin: the crest's colour, its hem darker
+        e = float(np.interp(-f, [0.0, 0.035, 0.10, 0.15, 0.245, 0.385], [0.05, 0.085, 0.135, 0.115, 0.10, 0.012]))
+        k = min(1.0, max(0.0, (abs(x) - 0.55 * e) / (0.18 * e))) if f > -0.09 else 1.0
+        if k > 0: return (R_SKIN, 0.0, 0.0, 0.55 * k + 0.4 * k * min(1.0, max(0.0, (abs(x) - 0.82 * e) / (0.18 * e))))
     if f < 0.06:   # the crest blade: its colour rising up from the skull, its top edge and tip darker
         k = min(1.0, max(0.0, (u - max(0.085, 0.0 - 0.5 * f)) / 0.025))
         if k > 0:
@@ -530,8 +559,8 @@ for X in (1, -1):
     h = cast(hp(0.035, 0.042 * X, 0.025) + aim * 0.5, -aim)
     if h:
         c = h[0] - h[1] * 0.006
-        ball(R_EYE, c, 0.02, 'head', (1.0, 1.15, 0.85))
-        pc = c + h[1] * 0.014
+        ball(R_EYE, c, 0.024, 'head', (1.0, 1.15, 0.85))
+        pc = c + h[1] * 0.018
         ball(R_PUPIL, pc, 0.0095, 'head', (0.55, 0.45, 1.25))
         ball(R_SHINE, pc + (h[1] * 0.5 + UP * 0.6 - HF * 0.3).normalized() * 0.008, 0.0035, 'head')
 # hind claws: three hooked claws on each foot, curling under

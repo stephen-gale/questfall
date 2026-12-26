@@ -68,7 +68,7 @@ PALETTES = {
                  horn=rgb(236, 230, 210), horn_d=rgb(40, 50, 90), horn_l=rgb(255, 255, 240), tooth=rgb(250, 250, 240),
                  tooth_d=rgb(190, 190, 170), spike=rgb(150, 200, 255), spike_d=rgb(24, 40, 110), mouth=rgb(60, 14, 30)),
     # The nether drakes (Netherstorm's, Blade's Edge's and Shadowmoon's): teal shot with violet, a fan of tall horns.
-    'nether': dict(main=rgb(26, 118, 132), light=rgb(92, 206, 204), dark=rgb(34, 26, 82), belly=rgb(150, 232, 224),
+    'nether': dict(gold=rgb(44, 146, 156), gold_d=rgb(22, 52, 96), main=rgb(26, 118, 132), light=rgb(92, 206, 204), dark=rgb(34, 26, 82), belly=rgb(150, 232, 224),
                    belly_d=rgb(70, 110, 160), mem=rgb(118, 78, 190), mem_l=rgb(196, 150, 240), mem_d=rgb(40, 24, 96),
                    horn=rgb(150, 220, 226), horn_d=rgb(50, 34, 104), horn_l=rgb(230, 255, 250), tooth=rgb(236, 250, 250),
                    tooth_d=rgb(150, 180, 200), spike=rgb(140, 236, 240), spike_d=rgb(60, 36, 130), mouth=rgb(60, 20, 80)),
@@ -94,10 +94,12 @@ PALETTES['vyragosa'] = dict(PALETTES['blue'], main=rgb(24, 122, 142), light=rgb(
 import dragonshape as S
 OLD_P, OLD_F = P, F      # (frostwyrm.py's bones are strung on these)
 P, F, _A = S.drake()
-if VARIANT == 'nether':       # the crest: horns fanned up and back off the skull, tall blades down the neck and shoulders
-    F['horns'] = [((0.06, 0.07, 0.19), (-0.62, 0.12, 0.95), 0.085, (0.1, 0, 0.1)), ((0.0, 0.15, 0.14), (-0.85, 0.34, 0.62), 0.07, (0, 0, 0.1)), ((-0.02, 0.2, 0.04), (-0.8, 0.5, 0.2), 0.055, None),
-                  ((0.02, 0.21, -0.06), (-0.5, 0.42, -0.2), 0.045, None), ((0.85, 0.0, 0.12), (0.05, 0.0, 0.26), 0.045, None)]
-    F['spikes'] = [(0.2 + 0.034 * i, 0.16 + 0.3 * max(0, 1 - abs(i - 17) / 9), 0.075) for i in range(23)]; F['club'] = [(0.03, 0.4, 0.05, (-50, 0, 50, 180)), (0.09, 0.3, 0.045, (-75, -25, 25, 75))]
+if VARIANT == 'nether':       # (2026-12-26, beside WoW's: a sleek wedge of a head, one tall blade of horn off the back of the skull, ridged
+    F['horns'] = [((0.0, 0.24, -0.04), (-0.4, 0.33, 0.0), 0.05, None), ((0.04, 0.22, -0.16), (-0.26, 0.31, -0.24), 0.04, None)]      # plates down brow and nape, a forked fin of a tail)
+    F['head_r'] = [(-0.2, (0.28, 0.31)), (0.05, (0.3, 0.31)), (0.26, (0.29, 0.27)), (0.45, (0.22, 0.2)), (0.7, (0.17, 0.145)), (0.9, (0.12, 0.105)), (1.0, (0.075, 0.07)), (1.04, (0.04, 0.035))]
+    F['jaw_r'] = [(0, (0.2, 0.12)), (0.3, (0.18, 0.105)), (0.7, (0.12, 0.075)), (0.95, (0.07, 0.05)), (1.0, (0.035, 0.03))]
+    F['teeth'] = [(0.42, 0.045), (0.52, 0.06), (0.62, 0.05), (0.72, 0.07), (0.82, 0.05)]; F['head_lift'] = [(-0.2, 0.05), (0.3, 0.08), (0.8, 0.02), (1.1, -0.06)]
+    F['spikes'] = [(0.46 + 0.034 * i, 0.07, 0.06) for i in range(8)] + [(0.33, 0.3, 0.1), (0.37, 0.34, 0.1), (0.73, 0.4, 0.12)]; F['club'] = [(0.0, 0.01, 0.01, (0,))]
 if VARIANT == 'nazan':
     F['horns'] = [((-0.02, 0.2, 0.04), (-0.8, 0.5, 0.2), 0.055, None), ((0.02, 0.21, -0.06), (-0.5, 0.42, -0.2), 0.045, None)]
     F['spikes'] = [(0.2 + 0.034 * i, 0.1, 0.05) for i in range(9)]; F['club'] = [(0.02, 0.75, 0.09, (-60, 0, 60, 180))]
@@ -106,6 +108,17 @@ A = _A
 for c_ in PALETTES.values(): c_.setdefault('gold', c_['belly']); c_.setdefault('gold_d', c_['belly_d']); c_.setdefault('paw', c_['light'] * 0.5 + c_['belly'] * 0.5); c_.setdefault('cloth', c_['paw']); c_.setdefault('cloth_d', c_['dark']); [c_.setdefault(k, c_['horn']) for k in ('leather', 'wood', 'steel')]; [c_.setdefault(k, c_['horn_d']) for k in ('leather_d', 'wood_d', 'steel_d')]
 OLD_A = dict(size=1.0, wing_spread=0, wing_fold=0.12, wing_sweep=0, run_flap=30, jaw_open=35, bite_flare=15, death_drop=0.5)
 def drake_parts(P): return standard_parts(P, F) + [(S.folds(P, 5, (0.27, 0.2)), True, 0)] + ([(S.cone_club(P, F), False, 0)] if not F['club'] else [])
+
+def nether_parts(P):
+    """The horn, the lapped ridges and the tail's fin."""
+    from dragonkit import Part, cone, V, R_HORN, R_GOLD, R_MEMBRANE
+    one = Part('Crest'); hb = V(P['neck'][-1]); hd = V(P['head_dir']).normalized(); up = V(0, hd.z, -hd.y); at = lambda f, h: hb + hd * (P['head_len'] * f) + up * h
+    cone(one, at(-0.02, 0.22), at(-0.3, 1.02), 0.15, ['head'], region=R_HORN, sides=6, n=6, flat=0.45, up=tuple(hd), bend=(0, 0.1, 0))
+    for k, f in enumerate((0.42, 0.24, 0.06, -0.14)): cone(one, at(f + 0.16, 0.17 + 0.03 * k), at(f - 0.17, 0.33 + 0.045 * k), 0.13 + 0.02 * k, ['head'], region=R_GOLD, sides=5, n=3, flat=1.5, up=(0, 0, 1))
+    t0, t = V(P['tail'][-2]), V(P['tail'][-1])
+    for s, L in ((1, 1.0), (-1, 0.72)): cone(one, t0.lerp(t, 0.55), t + V(0, 0.62 * L, 0.72 * s * L), 0.2, ['tail_5'], region=R_MEMBRANE, sides=5, n=5, flat=0.25, up=(0, 0, 1), bend=(0, 0.1, -0.12 * s))
+    one.fixed = [{c[0]: 1.0} for c in one.cand]
+    return standard_parts(P, F) + [(S.folds(P, 5, (0.27, 0.2)), True, 0), (one, False, 0)]
 
 def nazan_parts(P):
     """Nazan's plate and his rider, on the drake's own parts."""
@@ -140,5 +153,5 @@ def nazan_parts(P):
 
 if __name__ == '__main__':
   name = 'Drake' if VARIANT == 'red' else f'Drake_{VARIANT}'
-  build(name, P, PALETTES[VARIANT], A, nazan_parts if VARIANT == 'nazan' else drake_parts, OUT, opts=dict(eye_glow=0.5, plates=34, belly_from=0.46, belly_to=0.98, belly_w=(0.54, 0.64), coats={k: PALETTES[k] for k in ('black', 'blue', 'infinite', 'twilight', 'saviana', 'emberstrife', 'vyragosa')} if VARIANT == 'red' else None),
+  build(name, P, PALETTES[VARIANT], A, {'nazan': nazan_parts, 'nether': nether_parts}.get(VARIANT, drake_parts), OUT, opts=dict(eye_glow=0.5, plates=34, belly_from=0.46, belly_to=0.98, belly_w=(0.54, 0.64), coats={k: PALETTES[k] for k in ('black', 'blue', 'infinite', 'twilight', 'saviana', 'emberstrife', 'vyragosa')} if VARIANT == 'red' else None),
         eye_colour=EYES[VARIANT])

@@ -496,16 +496,16 @@
       "zulgurub": {"print":"294666ecc7","day":"2026-12-25","commit":"25fc5e3c","runs":1}
     },
     "classPlay": {
-      "archer": {"print":"5b2ce4d04a","day":"2026-12-26","commit":"fda9a257","runs":8},
-      "dreadknight": {"print":"e7ce4c98b3","day":"2026-12-26","commit":"fda9a257","runs":8},
-      "druid": {"print":"50ec378b17","day":"2026-12-26","commit":"fda9a257","runs":8},
-      "knight": {"print":"28581bb5e1","day":"2026-12-26","commit":"fda9a257","runs":8},
-      "mage": {"print":"bdb25af48f","day":"2026-12-26","commit":"fda9a257","runs":8},
-      "paladin": {"print":"cd9937c16a","day":"2026-12-26","commit":"fda9a257","runs":8},
-      "priest": {"print":"16ef839ceb","day":"2026-12-26","commit":"fda9a257","runs":8},
-      "rogue": {"print":"93bb6852c3","day":"2026-12-26","commit":"fda9a257","runs":8},
-      "shaman": {"print":"a0047f62ae","day":"2026-12-26","commit":"fda9a257","runs":8},
-      "warlock": {"print":"53bd814dec","day":"2026-12-26","commit":"fda9a257","runs":8}
+      "archer": {"print":"7240d575ae","day":"2026-12-26","commit":"1a2abc21","runs":8},
+      "dreadknight": {"print":"30ccc36f63","day":"2026-12-26","commit":"1a2abc21","runs":8},
+      "druid": {"print":"fee5389f2d","day":"2026-12-26","commit":"1a2abc21","runs":8},
+      "knight": {"print":"4328ca8fe7","day":"2026-12-26","commit":"1a2abc21","runs":8},
+      "mage": {"print":"75c801b552","day":"2026-12-26","commit":"1a2abc21","runs":8},
+      "paladin": {"print":"2e74a22bce","day":"2026-12-26","commit":"1a2abc21","runs":8},
+      "priest": {"print":"c7596419d8","day":"2026-12-26","commit":"1a2abc21","runs":8},
+      "rogue": {"print":"f26c4e94ec","day":"2026-12-26","commit":"1a2abc21","runs":8},
+      "shaman": {"print":"c765978f12","day":"2026-12-26","commit":"1a2abc21","runs":8},
+      "warlock": {"print":"d3ca9e9758","day":"2026-12-26","commit":"1a2abc21","runs":8}
     },
     "rift": {
       "archer": {"print":"390ae9abeb","day":"2026-12-25","commit":"9db933ac","runs":19},

@@ -6,7 +6,7 @@ import { MAX_LEVEL, pace, ARPG, ABILITIES, CHANNELS, ABILITY_SCALE, AUTO, CHARGE
 import { mountPace } from './mounts';
 import { IDENTITY, skillOf, strikes } from './skills';
 import type { SetBonus } from './sets';
-import { CLASS_TALENTS, TREE_NAMES, TALENTS, ARCHER_TALENTS, MAGE_TALENTS, ROGUE_TALENTS, PRIEST_TALENTS, WARLOCK_TALENTS, PALADIN_TALENTS, SHAMAN_TALENTS, DRUID_TALENTS } from './talentTrees';
+import { CLASS_TALENTS, TALENTS, ARCHER_TALENTS, MAGE_TALENTS, ROGUE_TALENTS, PRIEST_TALENTS, WARLOCK_TALENTS, PALADIN_TALENTS, SHAMAN_TALENTS, DRUID_TALENTS } from './talentTrees';
 import { GUARDIANS, GUARDIAN_IDS, type GuardianId } from './guardians';
 import { GARRISON, GARRISON_TYPES, guardsWith, type Garrisoned, type GarrisonType } from './garrison';
 import { RIVAL_TYPES, type RivalType } from './rivals';
@@ -66,7 +66,7 @@ export interface Effects {
   guard?: number; // +fraction to what Power Word: Shield holds
   pet?: number; // +fraction pet, demon or totem damage
   petHp?: number; // and its health
-  // The three trees' own (Steve 2026-12-25: "Improve the talent trees. Copy wows if you need to"); all counted in blows, never by the clock
+  // WoW's own kinds (Steve 2026-12-25: "Improve the talent trees. Copy wows if you need to"); all counted in blows, never by the clock
   autos?: number; // +fraction auto attack damage
   catch?: number; // auto attacks catch this many more enemies in reach
   flurry?: number; // after a crit, your next FLURRY auto attacks come this much faster
@@ -105,7 +105,7 @@ export interface Talent {
   id: string; name: string; max: number;
   /** What it does with this many ranks in it, in words (talentText.ts), so the words always say what the numbers do. */
   text: (ranks: number) => string;
-  tree: number; tier: number; col: number; // which of its class's three trees, its row there (0 at the top) and its place along the row
+  tier: number; col: number; // its row in its class's tree (0 at the top) and its place along it
   fx: Effects; // per rank
   when?: 'two' | 'one' | 'dual'; // only with a two-handed weapon, with one-handed (and a shield, or one in each hand), or with one in each hand
   /** What it does to some of your moves, a rank: more damage, a shorter cooldown (fractions), more charges, and a share of
@@ -121,11 +121,10 @@ export interface Talent {
   bonus?: Omit<SetBonus, 'at' | 'line'>;
 }
 
-/** Each class's three trees (talentTrees.ts), WoW's own. A row opens once ROW_POINTS for each row above it are spent in
- *  its tree, so everything on a row opens at the same level (abilities are learned by level, not here); none needs
+/** Each class's tree (talentTrees.ts). A row opens once ROW_POINTS for each row above it are spent in the rows above, so everything on a row opens at the same level (abilities are learned by level, not here); none needs
  *  another (Steve 2026-12-23: "All talents on the same row should be available at the same time"). */
-export { CLASS_TALENTS, TREE_NAMES, TALENTS, ARCHER_TALENTS, MAGE_TALENTS, ROGUE_TALENTS, PRIEST_TALENTS, WARLOCK_TALENTS, PALADIN_TALENTS, SHAMAN_TALENTS, DRUID_TALENTS };
-/** Points spent in a tree to open each of its rows, per row above: 5, as WoW's, so the last opens with 30 (level 40). */
+export { CLASS_TALENTS, TALENTS, ARCHER_TALENTS, MAGE_TALENTS, ROGUE_TALENTS, PRIEST_TALENTS, WARLOCK_TALENTS, PALADIN_TALENTS, SHAMAN_TALENTS, DRUID_TALENTS };
+/** Points spent to open each of its rows, per row above: 5, as WoW's, so the last opens with 30 (level 40). */
 export const ROW_POINTS = 5;
 export type Talents = Record<string, number>;
 
@@ -133,25 +132,18 @@ export const talent = (id: string, cls: ClassId = 'knight') => CLASS_TALENTS[cls
 /** The level of the first talent point (Steve, 2026-12-16: level 2 came so quickly that going back to the city for it
  *  felt strange; WoW's come from 10 too). */
 export const TALENT_LEVEL = 10;
-/** A talent point every level from TALENT_LEVEL, as WoW's (Steve 2026-12-19): 51 at level 60, of the 76 ranks in a tree. */
+/** A talent point every level from TALENT_LEVEL, as WoW's (Steve 2026-12-19): 51 at level 60, of the 75 or so ranks in a tree. */
 export const pointsAt = (level: number) => level < TALENT_LEVEL ? 0 : level - TALENT_LEVEL + 1;
 export const spent = (t: Talents) => Object.values(t).reduce((a, b) => a + b, 0);
-/** Points spent in one of a class's trees (in its rows above `tier`, if given). */
-export const spentIn = (t: Talents, tree: number, cls: ClassId = 'knight', tier = Infinity) => CLASS_TALENTS[cls].filter(x => x.tree === tree && x.tier < tier).reduce((a, x) => a + (t[x.id] ?? 0), 0);
-/** The points a row needs spent in its tree. */
+/** The points a row needs spent in the rows above it. */
 export const rowGate = (tier: number): number => tier * ROW_POINTS;
-/** Whether a tree's row is open: enough points spent in the rows above it. */
-export const tierOpen = (t: Talents, tree: number, tier: number, cls: ClassId = 'knight') => spentIn(t, tree, cls, tier) >= rowGate(tier);
+/** Whether a row is open: enough points spent in the rows above it. */
+export const tierOpen = (t: Talents, tier: number, cls: ClassId = 'knight') => CLASS_TALENTS[cls].reduce((a, x) => a + (x.tier < tier ? t[x.id] ?? 0 : 0), 0) >= rowGate(tier);
 /** Why a talent can't be learned yet (or null if it can, points aside). */
 export function talentLock(t: Talents, id: string, cls: ClassId = 'knight'): string | null {
   const d = CLASS_TALENTS[cls].find(x => x.id === id);
   if (!d) return 'unknown';
-  return tierOpen(t, d.tree, d.tier, cls) ? null : `Needs ${rowGate(d.tier)} points in ${TREE_NAMES[cls][d.tree]}`;
-}
-/** The tree most of your points are in, if there is one: what you'd call yourself in WoW. */
-export function mainTree(t: Talents, cls: ClassId): number | null {
-  const n = [0, 1, 2].map(k => spentIn(t, k, cls)), most = Math.max(...n);
-  return most > 0 && n.filter(x => x === most).length === 1 ? n.indexOf(most) : null;
+  return tierOpen(t, d.tier, cls) ? null : `Needs ${rowGate(d.tier)} points in the rows above`;
 }
 /** Whether one more point can go into a talent. */
 export const canLearn = (t: Talents, level: number, id: string, cls: ClassId = 'knight') => {

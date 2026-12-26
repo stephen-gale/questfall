@@ -116,8 +116,8 @@ for y, z, r, sx, sy in ((-0.05, 1.1, 0.2, 1.0, 0.95), (-0.04, 1.26, 0.165, 1.05,
 for s in (1, -1):
     blob(mb, V(0.1 * s, -0.1, 1.59), 0.115, 1.1, 0.85, 0.9)
 # the neck, thick, arching forward to the head
-tube(mb, V(0, 0.02, 1.76), V(0, -0.02, 1.95), 0.135, 0.115, 4)
-blob(mb, V(0, -0.07, 2.05), 0.11)
+tube(mb, V(0, 0.03, 1.76), V(0, 0.02, 1.95), 0.15, 0.132, 4)
+blob(mb, V(0, -0.03, 2.03), 0.115)
 # the tail
 tp, _ = dk.resample([V(0, 1.0, 0.9)] + TAIL, 26)
 for i, p in enumerate(tp):
@@ -144,19 +144,22 @@ for s in (1, -1):
     tube(mb, k, f, 0.1, 0.085, 5)
     blob(mb, f + V(0, -0.05, -0.07), 0.095, 1.15, 1.15, 0.75)
     for dx in (-0.085, 0, 0.085): tube(mb, f + V(dx * 0.6, -0.1, -0.09), f + V(dx * 1.25, -0.23, -0.105), 0.05, 0.038, 4)
-# the head: a flat broad skull, heavy brows, a long square muzzle with raised nostrils
+# the head (2026-12-26, beside WoW's Red, Blue and Rage Talon dragonspawn): a crocodile's, low and long, the crown running on
+# into a thick neck, heavy brows over small eyes, a dip and then a nose turned up at the end, a deep pale jaw and throat under it
 hb, hbo = family('Head', 0.013)
 HZ0 = 2.1
-blob(hb, V(0, -0.1, HZ0 + 0.01), 0.14, 1.12, 1.1, 0.95)
+blob(hb, V(0, -0.07, HZ0 + 0.0), 0.142, 1.08, 1.15, 0.98)
+blob(hb, V(0, 0.05, HZ0 - 0.05), 0.125, 1.05, 1.1, 1.1)                                          # the back of the skull, down to the nape
 for s in (1, -1):
-    tube(hb, V(0.115 * s, -0.05, HZ0 + 0.075), V(0.075 * s, -0.27, HZ0 + 0.055), 0.05, 0.036, 5)   # brows
-    blob(hb, V(0.09 * s, -0.13, HZ0 - 0.05), 0.068)                                               # the jaw's hinge
-    blob(hb, V(0.045 * s, -0.475, HZ0 + 0.022), 0.04)                                             # nostrils
-for i in range(7):
-    t = i / 6; blob(hb, V(0, -0.2 - 0.27 * t, HZ0 - 0.0 - 0.025 * t), 0.108 - 0.026 * t, 1.12, 1.0, 0.82)
+    tube(hb, V(0.118 * s, -0.08, HZ0 + 0.082), V(0.07 * s, -0.285, HZ0 + 0.042), 0.05, 0.034, 5)   # brows
+    blob(hb, V(0.095 * s, -0.12, HZ0 - 0.05), 0.072)                                              # the jaw's hinge
+    blob(hb, V(0.043 * s, -0.515, HZ0 + 0.026), 0.037)                                            # nostrils
+for i in range(8):
+    t = i / 7; blob(hb, V(0, -0.18 - 0.33 * t, HZ0 + 0.004 - 0.075 * math.sin(math.pi * t * 0.62) + 0.045 * t * t), 0.106 - 0.04 * t, 1.12, 1.0, 0.74)
 jb, jbo = family('Jaw', 0.013)
-for i in range(7):
-    t = i / 6; blob(jb, V(0, -0.12 - 0.3 * t, HZ0 - 0.12 - 0.045 * t), 0.082 - 0.024 * t, 1.25, 1.0, 0.66)
+for i in range(8):
+    t = i / 7; blob(jb, V(0, -0.06 - 0.415 * t, HZ0 - 0.14 - 0.005 * t), 0.112 - 0.05 * t, 1.12, 1.0, 0.78)
+blob(jb, V(0, -0.01, HZ0 - 0.2), 0.115, 1.02, 1.0, 1.1); blob(jb, V(0, -0.02, HZ0 - 0.3), 0.105, 1.05, 0.9, 1.0)  # the throat
 mo, moo = family('Mouth', 0.014)
 for i in range(5):
     t = i / 4; blob(mo, V(0, -0.15 - 0.22 * t, HZ0 - 0.08 - 0.03 * t), 0.062 - 0.02 * t, 1.2, 1.0, 0.6)
@@ -265,21 +268,22 @@ for y in (-0.055, 0.0, 0.055):
     r = V(0.955, y * 1.35, AZ - 0.03); cone(cl, r, r + V(0.1, y * 0.4, -0.055), 0.024, ['hand.l'], sides=5, n=3, bend=(0, 0, 0.02))
 r = V(0.845, -0.135, AZ - 0.028); cone(cl, r, r + V(0.03, -0.09, -0.04), 0.022, ['hand.l'], sides=5, n=3)
 tt = part('Teeth', both=True)
-for y, L in ((-0.455, 0.06), (-0.385, 0.085), (-0.315, 0.055), (-0.25, 0.05)):
-    h = 0.078 + (0.49 + y) * 0.1
-    cone(tt, (h, y, HZ0 - 0.06), (h + 0.004, y - 0.006, HZ0 - 0.06 - L), 0.015, ['head'], region=dk.R_TOOTH, sides=4, n=3)
-for y in (-0.41, -0.345, -0.28):
-    cone(tt, (0.066 + (0.43 + y) * 0.1, y, HZ0 - 0.135), (0.07 + (0.43 + y) * 0.1, y, HZ0 - 0.07), 0.013, ['head'], region=dk.R_TOOTH, sides=4, n=3)
+for y, L in ((-0.47, 0.035), (-0.4, 0.045), (-0.33, 0.04), (-0.26, 0.035)):
+    h = 0.05 + (0.49 + y) * 0.17
+    cone(tt, (h, y, HZ0 - 0.075), (h + 0.004, y - 0.004, HZ0 - 0.085 - L), 0.012, ['head'], region=dk.R_TOOTH, sides=4, n=3)
+# the tusks: up out of the lower jaw's end, past the nose, a long pair and a shorter one behind
+for y, x_, L in ((-0.452, 0.064, 0.185), (-0.39, 0.078, 0.12)):
+    cone(tt, (x_, y, HZ0 - 0.12), (x_ + 0.036, y - 0.012, HZ0 - 0.12 + L), 0.022, ['head'], region=dk.R_TOOTH, sides=5, n=3)
 hn = part('Horns', both=True)
 if CAP:      # a thick pair standing up off the brow
     cone(hn, (0.09, -0.06, HZ0 + 0.08), (0.24, 0.0, HZ0 + 0.46), 0.08, ['head'], sides=7, n=6, bend=(0.05, 0, 0)); cone(hn, (0.0, -0.14, HZ0 + 0.1), (0.0, -0.1, HZ0 + 0.32), 0.035, ['head'], sides=5, n=3)
     cone(hn, (0.11, 0.02, HZ0 - 0.02), (0.26, 0.15, HZ0 - 0.04), 0.035, ['head'], sides=6, n=4)
 elif not KIN:  # (the caster's are under the hood)
-    cone(hn, (0.075, -0.01, HZ0 + 0.09), (0.17, 0.32, HZ0 + 0.25), 0.045, ['head'], sides=6, n=6, bend=(0.03, 0, -0.05))
-    cone(hn, (0.11, 0.0, HZ0 + 0.0), (0.25, 0.23, HZ0 + 0.03), 0.035, ['head'], sides=6, n=4, bend=(0.02, 0, -0.03))
-    cone(hn, (0.095, -0.03, HZ0 - 0.08), (0.18, 0.13, HZ0 - 0.14), 0.026, ['head'], sides=5, n=3)
-cone(hn, (0.085, -0.17, HZ0 + 0.085), (0.125, -0.06, HZ0 + 0.17), 0.028, ['head'], region=dk.R_SPIKE, sides=5, n=3)   # over the brow
-fh = part('NoseHorn'); cone(fh, (0, -0.42, HZ0 + 0.06), (0, -0.37, HZ0 + 0.18), 0.034, ['head'], sides=5, n=3)
+    cone(hn, (0.095, 0.0, HZ0 + 0.075), (0.17, 0.24, HZ0 + 0.13), 0.043, ['head'], sides=6, n=5, bend=(0.03, 0, -0.03))
+    cone(hn, (0.115, 0.0, HZ0 - 0.02), (0.2, 0.17, HZ0 - 0.02), 0.03, ['head'], sides=5, n=3, bend=(0.02, 0, -0.02))
+if not KIN:  # the crest: thin spines down the crown and nape, running on into the back's
+    for y_, z_, L in ((-0.1, 0.13, 0.07), (-0.02, 0.135, 0.1), (0.07, 0.1, 0.13), (0.14, 0.03, 0.14), (0.165, -0.07, 0.14)):
+        cone(sp, (0, y_, HZ0 + z_ - 0.02), (0, y_ + L * 0.95, HZ0 + z_ + L * 0.55), 0.028, ['head'], region=dk.R_SPIKE, sides=4, n=3, flat=0.4)
 
 # -- the belt or girdle: plates round the waist with a zigzag gold hem, for all three
 g = part('Girdle')
@@ -334,7 +338,7 @@ if KIN:
     ho = part('Hood')
     # u: from the rim (0) back over the crown, down the nape and out onto the shoulders (1); v: round it, cheek to cheek
     # each step: (how far back, the centre's height, half-width, half-height, how far the ring tips over onto its back)
-    ST = [(-0.235, HZ0 - 0.005, 0.165, 0.165, 0), (-0.13, HZ0 - 0.0, 0.18, 0.175, 8), (-0.02, HZ0 - 0.02, 0.182, 0.175, 28), (0.03, HZ0 - 0.1, 0.19, 0.17, 58), (0.03, HZ0 - 0.2, 0.22, 0.19, 78), (0.02, HZ0 - 0.29, 0.32, 0.25, 88), (0.02, HZ0 - 0.36, 0.38, 0.29, 90)]
+    ST = [(-0.235, HZ0 - 0.005, 0.165, 0.165, 0), (-0.13, HZ0 - 0.0, 0.205, 0.185, 8), (-0.02, HZ0 - 0.02, 0.215, 0.19, 28), (0.03, HZ0 - 0.1, 0.21, 0.17, 58), (0.03, HZ0 - 0.2, 0.22, 0.19, 78), (0.02, HZ0 - 0.29, 0.32, 0.25, 88), (0.02, HZ0 - 0.36, 0.38, 0.29, 90)]
     def fn(u, v):
         k = u * (len(ST) - 1); i = min(len(ST) - 2, int(k)); f = k - i; a_, b_ = ST[i], ST[i + 1]
         yb, zc, rx, rz, tip = (a_[n] + (b_[n] - a_[n]) * f for n in range(5))
@@ -358,7 +362,7 @@ if BANE:
     he = part('Helm')
     def fn(u, v):
         an = math.radians(-115 + 230 * v)
-        return V(math.sin(an) * (0.165 + 0.02 * u), -0.25 + 0.36 * u + 0.05 * (1 - math.cos(an)) * (1 - u), HZ0 + 0.01 + math.cos(an) * (0.16 + 0.035 * math.sin(math.pi * u * 0.6)))
+        return V(math.sin(an) * (0.19 + 0.02 * u), -0.25 + 0.36 * u + 0.05 * (1 - math.cos(an)) * (1 - u), HZ0 + 0.01 + math.cos(an) * (0.175 + 0.035 * math.sin(math.pi * u * 0.6)))
     sheet(he, fn, 4, 10, 0.025, PLATE, ['head'], HD)
     def fn(u, v):
         an = math.radians(-108 + 216 * v); r_ = 0.05 + 0.27 * u
@@ -466,8 +470,8 @@ for p, both in parts:
 def tris(o): return sum(len(p.vertices) - 2 for p in o.data.polygons)
 print('PARTS', {o.name: tris(o) for o in obs})
 mesh = dk.join(obs, f'{NAME}_Body'); mesh.parent = rig
-EX = cast((1, -0.225, HZ0 + 0.022), (-1, 0, 0), hbvh).x   # (on the head's own surface)
-P = dict(eye=((EX - 0.006, -0.225, HZ0 + 0.022), (0.028, 0.048, 0.032), 0.4, Matrix.Rotation(-0.3, 3, 'Z')))
+EY, EZ = -0.215, HZ0 + 0.016; EX = cast((1, EY, EZ), (-1, 0, 0), hbvh).x   # (on the head's own surface)
+P = dict(eye=((EX - 0.004, EY, EZ), (0.016, 0.034, 0.0145), 0.4, Matrix.Rotation(-0.36, 3, 'Z') @ Matrix.Rotation(math.radians(24), 3, 'X')))
 eye = dk.eyes(NAME, P, rig, dk.glow_material(NAME, (1.0, 0.85, 0.25), 1.0), segs); eye.parent = rig
 glows = [eye]
 if KIN:
@@ -538,9 +542,9 @@ def paint_skin(PAL):
     return mx(mx(c, rgb(190, 246, 244), ss(0.24, 0.05, np.abs(w1)) * lim), rgb(196, 236, 240), np.clip(ss(0.2, 0.09, z) * (~trunk) * (~tail) + arm * ss(0.74, 0.86, ax), 0, 1) * 0.9)
 def paint_face(PAL):
     c = mx(PAL['main'], PAL['light'], ss(-0.25, 0.3, -y - 0.3) * 0.5); c = mx(c, PAL['dark'], ss(0.5, 0.95, nz) * 0.6)
-    c = mx(c, PAL['mark'], ss(0.0, 0.03, -(np.abs(z - (HZ0 - 0.052)) - 0.012)) * ss(0.4, 0.8, np.abs(nx)) * (y < -0.22) * 0.55)      # the pale lip
-    e = np.sqrt((ax - EX) ** 2 + (y + 0.225) ** 2 + (z - HZ0 - 0.022) ** 2); c = mx(c, PAL['dark'] * 0.4, (1 - ss(0.04, 0.075, e)) * 0.9)
-    n_ = np.sqrt((ax - 0.05) ** 2 + (y + 0.512) ** 2 + (z - HZ0 - 0.03) ** 2); c = mx(c, PAL['mouth'] * 0.4, 1 - ss(0.012, 0.024, n_))
+    c = mx(c, PAL['mark'], ss(0.0, 0.03, -(np.abs(z - (HZ0 - 0.072)) - 0.012)) * ss(0.4, 0.8, np.abs(nx)) * (y < -0.22) * 0.55)      # the pale lip
+    e = np.sqrt((ax - EX) ** 2 + (y - EY) ** 2 + (z - EZ) ** 2); c = mx(c, PAL['dark'] * 0.4, (1 - ss(0.03, 0.068, e)) * 0.9)
+    n_ = np.sqrt((ax - 0.05) ** 2 + (y + 0.545) ** 2 + (z - HZ0 - 0.034) ** 2); c = mx(c, PAL['mouth'] * 0.4, 1 - ss(0.012, 0.024, n_))
     c = c * (0.93 + 0.1 * np.sin(y * 70) * np.sin(ax * 80))[..., None]
     return np.where((reg == dk.R_JAW)[..., None], mx(PAL['belly_d'], PAL['belly'], ss(-0.6, 0.4, -nz) * 0.8 + 0.2), mx(c, PAL['mouth'], ss(0.55, 0.8, -nz) * (y < -0.16)))
 light = 0.8 + 0.3 * np.clip(nz, -1, 1); occ = 0.45 + 0.55 * np.clip(aov, 0, 1) ** 1.1

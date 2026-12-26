@@ -10,7 +10,7 @@ import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
-import { MAX_LEVEL, TALENT_LEVEL, abilityFigure, withRank, rankGain, con, type QuestDef, CLASS_TALENTS, TREE_NAMES, allFx, canLearn, defence, mods, pointsAt, spent, spentIn, mainTree, talentLock, tierOpen, xpToNext } from './engine/talents';
+import { MAX_LEVEL, TALENT_LEVEL, abilityFigure, withRank, rankGain, con, type Con, type QuestDef, CLASS_TALENTS, allFx, canLearn, defence, mods, pointsAt, spent, talentLock, tierOpen, xpToNext } from './engine/talents';
 import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
@@ -245,8 +245,8 @@ dressButtons();
 // Sound starts on the first touch anywhere (browsers need one), so the menus have sound too.
 addEventListener('pointerdown', () => unlockAudio(), { once: true, capture: true });
 /** Left-handed (Settings → Gameplay, Last Stand): the cluster on the left, mirrored (its box is BUTTONS_W wide), the bag and Hearthstone on the right. */
-/** The quest board (where: boardAt in the engine): which way it faces, how near a tap counts (px), its ! `mark` high. */
-const BOARD_AT = { face: 0, tap: 46, mark: 3.8 };
+/** The quest board (where: boardAt in the engine): how near a tap counts (px), its ! `mark` high (m). */
+const BOARD_AT = { tap: 46, mark: 4.6 };
 /** How far above the big button a new character's move hint sits (px), clear of the ability buttons round it. */
 const GHOST_ABOVE = 180;
 /** How long a trainer's row is held for its tooltip (ms). */
@@ -988,30 +988,47 @@ async function start() {
   const zoneIcon = (k: ZoneKind) => k === 'town' ? `<i class="zi city">${gameIcon('faction_alliance')}</i>` : `<i class="zi"><img src="${asset(`zones/${k}.webp`)}" alt=""></i>`; // (painted a zone to each look: a zone without its own has its look's)
   /** A zone's level, in its colour for you, and `more` after it. */
   const levelLine = (k: ZoneKind, more = '') => { const l = zoneLevelOf(state, k); return `<span class="zl"><i class="con ${con(l, state.level)}">Level ${l}</i>${more && ` · ${more}`}</span>`; };
-  /** The flight master's list: your town, and every zone out in the wild (laid out afresh each time you fly there, so
-   *  only the town has a name here), those your quests need marked with the quest sword. */
+  /** The flight master's filters (Steve 2026-12-26), named after WoW's quest difficulties: the zones of a colour shown, only
+   *  Normal till you tick more; kept on this device. */
+  const HARDNESS: [Con, string][] = [['skull', 'Impossible'], ['red', 'Difficult'], ['white', 'Normal'], ['green', 'Easy'], ['grey', 'Trivial']];
+  const flyShown = new Set<Con>((() => { try { const v = JSON.parse(localStorage.getItem('laststand-flight-filter') ?? ''); return Array.isArray(v) ? v : ['white']; } catch { return ['white']; } })());
+  /** The flight master's list: every zone you can fly to, highest level first, and your side's cities; the zones you have
+   *  quests in on top, whatever the filters say. */
   const openFlight = () => {
     // (Where the quests are, marked and first; the city too, with talent points to spend there.)
     const need = new Set<ZoneKind>(state.bounty ? bountyZones(state) : [state.questZone, ...state.givers.filter(g => g.status === 'taken' || g.status === 'done').map(g => g.where)]); // (Last Stand: the zones of the bounties you hold, first)
     const qz = (k: ZoneKind) => !state.bounty && k === state.questZone;
     if (freePoints() > 0 || state.givers.some(g => isErrand(g.quest))) need.add('town');
     const cleared = (k: ZoneKind) => state.bounty && need.has(k) && k !== 'town' && state.givers.filter(g => g.where === k).every(g => g.status === 'done'); // (its quests done: edged green, below those still to do (Steve 2026-12-20))
-    // (Then by colour, Steve 2026-12-25: white, a red one's more dangerous but worth more, green, grey, and last what has no quests for you yet; the race's own starting zone first of its kind.)
-    const COLOURS = ['white', 'red', 'green', 'grey', 'skull'], of = (k: ZoneKind) => { const l = zoneLevelOf(state, k), c = COLOURS.indexOf(con(l, state.level)); return (zoneLock(state, k) ? 5 : c) * 1000 + (c === 2 || c === 3 ? 100 - l : l) - (k === RACE_HOME[raceOf(profile)] && l < TALENT_LEVEL ? 0.5 : 0); };
+    const level = (k: ZoneKind) => zoneLevelOf(state, k), home = RACE_HOME[raceOf(profile)];
     const doing = (k: ZoneKind) => { const l = state.givers.filter(g => g.where === k && g.status !== 'offer'); return !l.length ? '' : cleared(k) ? 'Quests complete' : l.length === 1 ? '1 quest' : `${l.length} quests`; };
     const rank = (k: ZoneKind) => (qz(k) ? 3 : cleared(k) ? 1 : need.has(k) ? 2 : 0); // (the quests' zone on top, a row to itself)
     paused = true;
-    questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
+    const rows = () =>
       // (One to a row, full width; those a taken quest needs, or the city with one to hand in, first and edged gold.)
-      + '<div class="zones">' + [...flights(state)].filter(k => k !== 'town').sort((a, b) => rank(b) - rank(a) || of(a) - of(b)).map(k => `<button class="zone${cleared(k) ? ' cleared' : need.has(k) ? ' need' : ''}${qz(k) ? ' quest' : ''}${zoneLock(state, k) ? ' low' : ''}" data-zone="${k}">${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b>${levelLine(k, doing(k))}${zoneLock(state, k) ? `<span class="unlock">Quests from level ${zoneLock(state, k)!.level}</span>` : ''}</span></button>`).join('')
+      [...flights(state)].filter(k => k !== 'town' && (rank(k) || flyShown.has(con(level(k), state.level))))
+        .sort((a, b) => rank(b) - rank(a) || level(b) - level(a) || Number(b === home) - Number(a === home)).map(k => `<button class="zone${cleared(k) ? ' cleared' : need.has(k) ? ' need' : ''}${qz(k) ? ' quest' : ''}${zoneLock(state, k) ? ' low' : ''}" data-zone="${k}">${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b>${levelLine(k, doing(k))}${zoneLock(state, k) ? `<span class="unlock">Quests from level ${zoneLock(state, k)!.level}</span>` : ''}</span></button>`).join('')
       // (Then your side's capitals, the one you left last first: Steve 2026-12-25.)
-      + capitals(state).sort((a, b) => Number(b === city()) - Number(a === city())).map(c => `<button class="zone${c === city() && need.has('town') ? ' need' : ''}" data-city="${c}">${cityIcon(c)}<span class="zt"><b>${CITY_LABEL[c]}</b>${c === city() && need.has('town') ? '<span>Talents</span>' : ''}</span></button>`).join('')
-      + '</div></div>'; // (no "New town": the city is one, hand-built, Steve 2026-12-16)
+      + capitals(state).sort((a, b) => Number(b === city()) - Number(a === city())).map(c => `<button class="zone${c === city() && need.has('town') ? ' need' : ''}" data-city="${c}">${cityIcon(c)}<span class="zt"><b>${CITY_LABEL[c]}</b>${c === city() && need.has('town') ? '<span>Talents</span>' : ''}</span></button>`).join('');
+    questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
+      + `<div class="sfilter"><button class="alt" aria-expanded="false">Filters <span class="caret">▾</span></button><div class="menu" hidden>${HARDNESS.map(([c, name]) => `<label><input type="checkbox" data-con="${c}" ${flyShown.has(c) ? 'checked' : ''}><span class="con ${c}">${name}</span></label>`).join('')}</div></div>`
+      + `<div class="zones">${rows()}</div></div>`; // (no "New town": the city is one, hand-built, Steve 2026-12-16)
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     questCard.querySelector('.decline')?.addEventListener('click', () => { sfx.pick(); closeQuest(); });
-    for (const b of questCard.querySelectorAll<HTMLElement>('[data-city]')) b.addEventListener('click', () => { pendingFly = 'town'; pendingCity = b.dataset.city as City; sfx.fly(); closeQuest(); });
-    for (const b of questCard.querySelectorAll<HTMLElement>('[data-zone]')) b.addEventListener('click', () => { pendingFly = b.dataset.zone as ZoneKind; sfx.fly(); closeQuest(); });
+    const list = questCard.querySelector<HTMLElement>('.zones')!, filters = questCard.querySelector('.sfilter button')!, menu = questCard.querySelector<HTMLElement>('.sfilter .menu')!;
+    const fold = (shut: boolean) => { menu.hidden = shut; filters.setAttribute('aria-expanded', `${!shut}`); };
+    filters.addEventListener('click', () => { sfx.pick(); fold(!menu.hidden); });
+    questCard.querySelector('.flight')!.addEventListener('click', e => { if (!menu.hidden && !(e.target as HTMLElement).closest('.sfilter')) { fold(true); e.stopPropagation(); } }, true); // (a tap outside only shuts it, never flies you off)
+    for (const i of menu.querySelectorAll<HTMLInputElement>('[data-con]')) i.addEventListener('change', () => {
+      flyShown[i.checked ? 'add' : 'delete'](i.dataset.con as Con); localStorage.setItem('laststand-flight-filter', JSON.stringify([...flyShown]));
+      sfx.pick(); list.innerHTML = rows(); list.scrollTop = 0;
+    });
+    list.addEventListener('click', e => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('.zone'); if (!b) return;
+      if (b.dataset.city) { pendingFly = 'town'; pendingCity = b.dataset.city as City; } else pendingFly = b.dataset.zone as ZoneKind;
+      sfx.fly(); closeQuest();
+    });
     sfx.talk();
   };
   // The tap that opens a card ends on its pointerup, and the browser's click comes just after, onto whatever button the
@@ -1928,7 +1945,7 @@ async function start() {
 
   // Talents: a point a level from TALENT_LEVEL, spent in any of the class's three trees, a tab each. Tap a talent to see it, then Learn.
   const TREE = CLASS_TALENTS[CLS]; // (this character's)
-  let treeOn: number | null = null, picked: string | null = null;
+  let picked: string | null = null;
   /** Talents are learnt (and reset) in the city, at the barracks (the Knight) or the archery range (the Archer): they take
    *  effect straight away. Nowhere else shows them. */
   let inRun = false;
@@ -1944,19 +1961,17 @@ async function start() {
     inRun = from !== 'home';
     const spend = from === 'trainer';
     statsBtn.classList.add('hidden');
-    const t = profile.talents, free = pointsAt(profile.level) - spent(t), on = treeOn ??= mainTree(t, CLS) ?? 0, mine = TREE.filter(x => x.tree === on);
-    const d = mine.find(x => x.id === picked) ?? mine[0], r = t[d.id] ?? 0, lock = talentLock(t, d.id, CLS), can = spend && canLearn(t, profile.level, d.id, CLS);
+    const t = profile.talents, free = pointsAt(profile.level) - spent(t);
+    const d = TREE.find(x => x.id === picked) ?? TREE[0], r = t[d.id] ?? 0, lock = talentLock(t, d.id, CLS), can = spend && canLearn(t, profile.level, d.id, CLS);
     picked = d.id;
     show(`<button id="talclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Talents</h1>
       <small class="hint">${profile.level < TALENT_LEVEL ? `First point at level ${TALENT_LEVEL}` : `${free} point${free === 1 ? '' : 's'} to spend${spend || !free ? '' : ` at the ${hall(profile.cls).name} in your city`}`}</small>
-      <div class="tabs treetabs">${TREE_NAMES[CLS].map((n, k) => `<button class="${k === on ? 'on' : 'alt'}" data-tree="${k}">${n}<small>${spentIn(t, k, CLS)}</small></button>`).join('')}</div>
-      <div class="tree" style="background-image: linear-gradient(#0b0a0c99, #0b0a0cbb), url(${asset(`vistas/${TREE_BACK[CLS][on]}.webp`)})">${[...new Set(mine.map(x => x.tier))].map(tier => `<div class="tier${tierOpen(t, on, tier, CLS) ? '' : ' locked'}">${mine.filter(x => x.tier === tier).map(x => {
+      <div class="tree" style="background-image: linear-gradient(#0b0a0c99, #0b0a0cbb), url(${asset(`vistas/${TREE_BACK[CLS]}.webp`)})">${[...new Set(TREE.map(x => x.tier))].map(tier => `<div class="tier${tierOpen(t, tier, CLS) ? '' : ' locked'}">${TREE.filter(x => x.tier === tier).map(x => {
         const n = t[x.id] ?? 0;
-        return `<button class="tal${n ? ' has' : ''}${n === x.max ? ' max' : ''}${x === d ? ' sel' : ''}${spend && canLearn(t, profile.level, x.id, CLS) ? ' can' : ''}" data-tal="${x.id}" aria-label="${x.name}">${talentIcon(CLS, x.id, 42)}<i>${n}/${x.max}</i></button>`;
+        return `<button class="tal${n ? ' has' : ''}${n === x.max ? ' max' : ''}${x === d ? ' sel' : ''}${spend && canLearn(t, profile.level, x.id, CLS) ? ' can' : ''}" data-tal="${x.id}" aria-label="${x.name}">${talentIcon(CLS, x.id, 48)}<i>${n}/${x.max}</i></button>`;
       }).join('')}</div>`).join('')}</div>
       <div class="talinfo${refresh ? ' swap' : ''}"><div><b>${d.name}</b><span>${d.text(Math.max(1, r))}</span>${r && r < d.max ? `<small>Next rank: ${d.text(r + 1)}</small>` : lock ? `<small class="lock">${lock}</small>` : ''}</div>${spend ? `<button id="learn" ${can ? '' : 'disabled'}>Learn</button>` : ''}</div>
       ${spend ? `<div class="row"><button id="reset" class="alt half" ${spent(t) ? '' : 'disabled'}>Reset</button><button id="back" class="half">Back</button></div>` : '<button id="back">Back</button>'}`, true, refresh);
-    overlay.querySelectorAll<HTMLElement>('[data-tree]').forEach(b => b.addEventListener('click', () => { treeOn = Number(b.dataset.tree); picked = null; talentScreen(from, true); }));
     overlay.querySelectorAll<HTMLElement>('[data-tal]').forEach(b => b.addEventListener('click', () => { picked = b.dataset.tal!; talentScreen(from, true); }));
     $('learn')?.addEventListener('click', () => {
       if (!canLearn(profile.talents, profile.level, d.id, CLS)) return;
@@ -1971,22 +1986,16 @@ async function start() {
   const tavern = () => zone(state.worldSeed).town?.pieces.find(q => q.kind.startsWith('t_tavern_')) ?? null;
   /** The quest board, in each zone's settlement by the flight master (Steve 2026-12-25): where it stands, if there's one for you here. */
   const boardSpot = () => boardAt(state);
-  /** The board, drawn: two posts, a plank under a little roof, notices pinned on it, and a gold ! over it while there's work. */
-  const boardMesh = (() => {
-    const g = new THREE.Group(), wood = new THREE.MeshStandardMaterial({ color: 0x7a5232, roughness: 0.9 }), dark = new THREE.MeshStandardMaterial({ color: 0x4a3020, roughness: 0.9 }), paper = new THREE.MeshStandardMaterial({ color: 0xe8dcb0, roughness: 1 });
-    const box = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number, rz = 0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.rotation.z = rz; b.castShadow = true; g.add(b); return b; };
-    box(0.16, 2.4, 0.16, dark, -1, 1.2, 0); box(0.16, 2.4, 0.16, dark, 1, 1.2, 0);
-    box(2.2, 1.3, 0.1, wood, 0, 1.55, 0.02);
-    box(1.3, 0.08, 0.6, dark, -0.55, 2.5, 0, 0.35); box(1.3, 0.08, 0.6, dark, 0.55, 2.5, 0, -0.35);
-    for (const [x, y, w, h, r] of [[-0.6, 1.7, 0.5, 0.6, 0.06], [0.05, 1.55, 0.45, 0.65, -0.05], [0.65, 1.72, 0.5, 0.55, 0.04], [-0.15, 1.2, 0.4, 0.3, 0.1]]) box(w, h, 0.02, paper, x, y, 0.09, r);
-    const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: markTexture('!'), depthWrite: false, transparent: true })); markScale(mark, '!'); mark.renderOrder = 5; mark.position.y = BOARD_AT.mark; mark.name = 'mark'; g.add(mark);
-    g.visible = false; view.scene.add(g); return g;
+  /** The gold ! over it while there's work, or ? once yours is done (the board itself stands with the town's scenery: `t_quest_board`). */
+  const boardMark = (() => {
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: markTexture('!'), depthWrite: false, transparent: true })); markScale(m, '!'); m.renderOrder = 5; m.visible = false; view.scene.add(m); return m;
   })();
   const placeBoard = () => {
-    const at = boardSpot(); boardMesh.visible = !!at;
-    if (!at) return;
-    boardMesh.position.set(at.x, heightAt(at.x, at.z), at.z); boardMesh.rotation.y = BOARD_AT.face;
-    const mark = boardMesh.getObjectByName('mark') as THREE.Sprite, hand = bountiesReady(state); mark.visible = hand || state.givers.some(g => g.status === 'offer' && g.where === hereKind(state)); const tex = markTexture(hand ? '?' : '!'); if (mark.material.map !== tex) { mark.material.map = tex; markScale(mark, hand ? '?' : '!'); } mark.position.y = BOARD_AT.mark + Math.sin(performance.now() / 1000 * MARK.speed) * MARK.bob;
+    const at = boardSpot(), hand = !!at && bountiesReady(state);
+    boardMark.visible = hand || !!at && state.givers.some(g => g.status === 'offer' && g.where === hereKind(state));
+    if (!at || !boardMark.visible) return;
+    const tex = markTexture(hand ? '?' : '!'); if (boardMark.material.map !== tex) { boardMark.material.map = tex; markScale(boardMark, hand ? '?' : '!'); }
+    boardMark.position.set(at.x, heightAt(at.x, at.z) + BOARD_AT.mark + Math.sin(performance.now() / 1000 * MARK.speed) * MARK.bob, at.z);
   };
   /** The board's card: the zone's three quests, to accept, or to hand in once they're all done. */
   /** What a quest pays for professions. */

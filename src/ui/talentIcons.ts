@@ -20,11 +20,9 @@ export function skillOf(cls: ClassId, talent: string): AbilityId | undefined {
   }
   return mine.get(talent);
 }
-/** The place behind each class's three trees (a loading picture, public/vistas): one in the tree's mood. */
-export const TREE_BACK: Record<ClassId, [string, string, string]> = {
-  knight: ['arathi', 'ragefire', 'ironforge'], archer: ['nagrand', 'redridge', 'jungle'], mage: ['dalaran', 'moltencore', 'icecrown'], rogue: ['alterac', 'cove', 'shadowfang'],
-  priest: ['scarletcathedral', 'exodar', 'shadowmoon'], warlock: ['plague', 'hellfire', 'searinggorge'], paladin: ['silvermoon', 'kingsreach', 'scarletarmoury'],
-  shaman: ['stormpeaks', 'durotar', 'zangarmarsh'], druid: ['sholazar', 'grizzly', 'moonglade'], dreadknight: ['naxxramas', 'icecrowncitadel', 'epl'],
+/** The place behind each class's tree (a loading picture, public/vistas). */
+export const TREE_BACK: Record<ClassId, string> = {
+  knight: 'arathi', archer: 'nagrand', mage: 'dalaran', rogue: 'alterac', priest: 'scarletcathedral', warlock: 'hellfire', paladin: 'kingsreach', shaman: 'stormpeaks', druid: 'moonglade', dreadknight: 'icecrowncitadel',
 };
 /** A square icon, `size` px. */
 export function talentIcon(cls: ClassId, talent: string, size = 56): string {

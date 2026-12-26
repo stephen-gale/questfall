@@ -23,16 +23,17 @@ F['trunk_r'] = [(i / 58, tuple(q * k for q in KNOT(i / 58, 0.055, 0.115))) for i
 F['trunk_n'] = 59; F['trunk_sides'] = 6
 F['head_r'] = [(-0.15, (0.13, 0.13)), (0.02, (0.24, 0.23)), (0.18, (0.27, 0.24)), (0.34, (0.21, 0.18)), (0.5, (0.15, 0.13)), (0.75, (0.14, 0.11)), (0.93, (0.13, 0.1)), (1.02, (0.05, 0.04))]
 F['jaw_r'] = [(0, (0.13, 0.08)), (0.3, (0.1, 0.05)), (0.7, (0.085, 0.045)), (0.95, (0.08, 0.05)), (1.0, (0.03, 0.02))]
-F['jaw_drop'] = 0.1; F['eye_r'] = (0.05, 0.075, 0.06); F['brow'] = 1.35
+P['pupil'] = False       # (2026-12-26, beside WoW's: a bare skull with fire in the sockets, no eyeballs)
+F['jaw_drop'] = 0.1; F['eye_r'] = (0.028, 0.06, 0.036); F['eye_tilt'] = 28; F['eye_front'] = 0.6; F['eye_in'] = 0.93; F['brow'] = 2.1
 F['teeth'] = [(0.4, 0.07), (0.49, 0.1), (0.58, 0.08), (0.67, 0.11), (0.76, 0.08), (0.85, 0.13), (0.94, 0.09)]
-F['horns'] = [((0.05, 0.14, 0.15), (-0.7, 0.42, 0.62), 0.09, (0, 0, 0.14)), ((0.0, 0.2, 0.04), (-0.6, 0.5, 0.1), 0.065, (0, 0, 0.06)), ((0.05, 0.2, -0.08), (-0.4, 0.42, -0.22), 0.05, None), ((0.3, 0.08, 0.2), (0.12, 0.12, 0.46), 0.045, None), ((0.85, 0.0, 0.08), (0.78, 0.0, 0.3), 0.045, None)]
+F['horns'] = [((0.05, 0.2, -0.1), (-0.3, 0.36, -0.3), 0.045, None), ((0.85, 0.0, 0.08), (0.78, 0.0, 0.24), 0.04, None)]      # (and the great ones, below)
 F['spikes'] = [(0.08 + 0.0345 * i, 0.13 + 0.2 * math.exp(-((i - 16) / 6) ** 2), 0.05) for i in range(26)]
 F['club'] = [(0.02, 0.3, 0.04, (-60, 0, 60)), (0.07, 0.24, 0.04, (-80, -30, 30, 80))]
 bone = lambda a, b: [(a * k, a * k) for k in b]
 F['back_r'] = bone(0.13, (1.35, 0.95, 0.85, 0.8, 0.5)); F['front_r'] = bone(0.12, (1.35, 0.95, 0.85, 0.8, 0.5))
 F['claw'] = 0.15; F['spar_r'] = (0.1, 0.06)
 PAL = dict(main=rgb(196, 198, 180), light=rgb(238, 234, 208), dark=rgb(128, 140, 140), belly=rgb(196, 198, 178), belly_d=rgb(96, 110, 114), mem=rgb(96, 112, 124), mem_l=rgb(150, 176, 186), mem_d=rgb(40, 52, 68),
-           horn=rgb(168, 160, 136), horn_d=rgb(92, 92, 88), horn_l=rgb(238, 230, 200), tooth=rgb(246, 240, 214), tooth_d=rgb(150, 150, 130), spike=rgb(196, 194, 172), spike_d=rgb(110, 122, 122), mouth=rgb(24, 40, 62))
+           horn=rgb(168, 160, 136), horn_d=rgb(92, 92, 88), horn_l=rgb(238, 230, 200), tooth=rgb(246, 240, 214), tooth_d=rgb(150, 150, 130), spike=rgb(196, 194, 172), spike_d=rgb(110, 122, 122), mouth=rgb(24, 40, 62), steel=rgb(120, 212, 226), steel_d=rgb(22, 92, 122), **{k: rgb(120, 212, 226) for k in ('gold', 'gold_d', 'cloth', 'cloth_d', 'leather', 'leather_d', 'wood', 'wood_d')})
 if QUEEN:
     F['horns'] = [((0.05, 0.13, 0.16), (-0.62, 0.34, 1.15), 0.13, (0, 0, -0.3)), ((0.0, 0.2, 0.06), (-0.72, 0.66, 0.42), 0.11, (0, 0, -0.16)), ((0.05, 0.2, -0.08), (-0.42, 0.5, -0.2), 0.07, None), ((0.3, 0.08, 0.2), (0.1, 0.14, 0.52), 0.055, None), ((0.85, 0.0, 0.08), (0.78, 0.0, 0.32), 0.05, None), ((0.3, 0.1, -0.12), (0.2, 0.16, -0.42), 0.045, None)]
     F['spikes'] = [(0.08 + 0.0345 * i, 0.2 + 0.26 * math.exp(-((i - 16) / 6) ** 2), 0.06) for i in range(26)]; F['club'] = [(0.02, 0.75, 0.07, (-50, 50)), (0.07, 0.5, 0.06, (-90, 0, 90))]
@@ -68,6 +69,13 @@ def parts(P):
             for q in (-0.9, -0.3, 0.3, 0.9): cone(rags, c + V(0.16 * q, 0, 0.1), c + V(0.42 * q, 0.42, 0.34 - 0.25 * abs(q)), 0.1, [f'neck_{i - 1}'], region=D.R_MEMBRANE, sides=4, n=3, flat=0.4)
     for k in range(9): u = k / 8; r0 = W[0].lerp(W[1], u * 2) if u < 0.5 else W[1].lerp(W[2], u * 2 - 1); cone(rags, r0, r0 + V(0.05, 0.55 * R.uniform(0.6, 1.2), -0.55), 0.14, ['wing1.L' if u < 0.5 else 'wing2.L'], region=D.R_MEMBRANE, sides=4, n=4, flat=0.14, up=(1, 0, 0), bend=V(0, 0, -0.08))
     for p in (bones, rags): p.fixed = [{c[0]: 1.0} if len(c) == 1 else None for c in p.cand]
+    if not QUEEN:       # one tall blade of bone standing off the back of the skull, and a ram's horn of ice curled round each cheek
+        hb = Vec(P['neck'][-1]); hd = Vec(P['head_dir']).normalized(); up = Vec((0, hd.z, -hd.y)); at = lambda f, x, h: hb + hd * (P['head_len'] * f) + V(x, 0, 0) + up * h; crown = Part('Crown', smooth=True)
+        cone(crown, at(0.1, 0, 0.16), at(-0.42, 0, 1.02), 0.13, ['head'], region=D.R_HORN, sides=7, n=6, flat=0.7, bend=(0, 0.04, 0.02))
+        for s in (1, -1):
+            ram, fr_ = resample([at(0.06, 0.14 * s, 0.14), at(-0.12, 0.31 * s, 0.25), at(-0.33, 0.4 * s, 0.14), at(-0.36, 0.45 * s, -0.12), at(-0.14, 0.48 * s, -0.27), at(0.1, 0.5 * s, -0.18), at(0.14, 0.51 * s, -0.02)], 15)
+            loft(crown, ram, [0.075 + 0.04 * math.sin(math.pi * min(1, f * 1.6)) if f < 0.5 else 0.11 * (1 - (f - 0.5) / 0.5) ** 0.8 + 0.004 for f in fr_], D.R_STEEL, ['head'], sides=9)
+        crown.fixed = [{'head': 1.0} for _ in crown.cand]; out.append((crown, False, 0))
     beard = Part('Beard')       # dried hide hanging off the throat
     for i in range(1, 5):
         c = Vec(P['neck'][i])

@@ -1,8 +1,7 @@
-// The talent trees (Steve 2026-12-25: "Improve the talent trees. Copy wows if you need to"): three for each class, each
-// one whole, every talent in words, and what the new kinds of talent do in a fight.
+// The talent trees (Steve 2026-12-26: "Just have 1 tree per class"): each one whole, every talent in words, and what the new kinds of talent do in a fight.
 import { describe, expect, it } from 'vitest';
 import { finishable, newGame, setStyle, step } from './sim';
-import { CLASS_TALENTS, TREE_NAMES, addFx, canLearn, mainTree, mods, spentIn, talentFx, talentLock } from './talents';
+import { CLASS_TALENTS, addFx, canLearn, mods, pointsAt, spent, talentFx, talentLock } from './talents';
 import { CLASSES, kitOf, ratingFor, type ClassId, type Item } from './loot';
 import { ABILITIES, ENRAGE, FLURRY, TICK, TWIN, type AbilityId } from './tuning';
 import { arena } from './testkit';
@@ -26,22 +25,23 @@ function run(s: State, seconds: number, press: (k: number) => AbilityId | null =
 const hits = (ev: GameEvent[]) => ev.filter(e => e.type === 'hit').length;
 
 describe('the trees', () => {
-  it('three for each class, seven rows each, with room for 31 points in any one', () => {
-    for (const cls of CLASSES) for (const tree of [0, 1, 2]) {
-      const all = CLASS_TALENTS[cls].filter(t => t.tree === tree), at = `${cls} ${TREE_NAMES[cls][tree]}`;
-      expect(new Set(all.map(t => t.name)).size, at).toBe(all.length);
+  it('one for each class, seven rows, the last had by level 40 and never room for everything', () => {
+    for (const cls of CLASSES) {
+      const all = CLASS_TALENTS[cls], ranks = all.reduce((a, t) => a + t.max, 0);
+      expect(new Set(all.map(t => t.id)).size, cls).toBe(all.length);
+      expect(ranks, cls).toBeGreaterThan(pointsAt(60) * 1.35);
       for (let tier = 0; tier < ROWS; tier++) {
-        const row = all.filter(t => t.tier === tier);
-        expect(row.length, `${at} row ${tier + 1}`).toBeGreaterThan(0); expect(row.length, `${at} row ${tier + 1}`).toBeLessThan(5); // (four across a phone)
-        expect(all.filter(t => t.tier < tier).reduce((a, t) => a + t.max, 0), `${at} row ${tier + 1}`).toBeGreaterThanOrEqual(tier * 5);
+        const row = all.filter(t => t.tier === tier), at = `${cls} row ${tier + 1}`;
+        expect(row.length, at).toBeGreaterThan(2); expect(row.length, at).toBeLessThan(5); // (four across a phone)
+        expect(all.filter(t => t.tier < tier).reduce((a, t) => a + t.max, 0), at).toBeGreaterThanOrEqual(tier * 5);
       }
-      // Straight down it from level 10: the last row by level 40.
       const have: Record<string, number> = {};
-      for (let level = 10; level <= 40; level++) { const next = [...all].reverse().find(t => canLearn(have, level, t.id, cls)); expect(next, `${at} level ${level}`).toBeTruthy(); have[next!.id] = (have[next!.id] ?? 0) + 1; }
-      expect(all.some(t => t.tier === 6 && have[t.id]), at).toBe(true);
-      expect(spentIn(have, tree, cls)).toBe(31); expect(mainTree(have, cls)).toBe(tree);
+      for (let level = 10; level <= 60; level++) {
+        const next = [...all].reverse().find(t => canLearn(have, level, t.id, cls)); expect(next, `${cls} level ${level}`).toBeTruthy(); have[next!.id] = (have[next!.id] ?? 0) + 1;
+        if (level === 40) expect(all.some(t => t.tier === 6 && have[t.id]), cls).toBe(true);
+      }
+      expect(spent(have)).toBe(51);
     }
-    for (const cls of CLASSES) expect(new Set(CLASS_TALENTS[cls].map(t => t.id)).size, cls).toBe(CLASS_TALENTS[cls].length);
   });
   it('every talent says what it does at every rank, and works only on moves of its own class', () => {
     for (const cls of CLASSES) for (const t of CLASS_TALENTS[cls]) {
@@ -53,7 +53,7 @@ describe('the trees', () => {
   });
   it('says why one can’t be had yet', () => {
     expect(talentLock({}, 'cruelty', 'knight')).toBeFalsy();
-    expect(talentLock({ cruelty: 3 }, 'flurry', 'knight')).toBe('Needs 25 points in Fury');
+    expect(talentLock({ cruelty: 3 }, 'flurry', 'knight')).toBe('Needs 25 points in the rows above');
   });
 });
 

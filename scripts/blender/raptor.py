@@ -6,14 +6,14 @@
 # What makes it a raptor of the old world rather than a museum velociraptor:
 # - level: the body barely tipped, the neck reaching forward, the head and tail in line, made the rig's
 #   rest pose (so every clip plays upright, the bird-like stance);
-# - a big boxy head of its own on the Head bone (the pack's small head cut away): a heavy brow, a long deep snout with
-#   a curved ivory horn on the nose and a pair of short spikes at the back of the skull, a row of teeth on each jaw,
-#   glowing teal eyes under the brow, and a lower jaw on a new Jaw bone that gapes in the bite, the idle, the hit and
+# - a big boxy head of its own on the Head bone (the pack's small head cut away): a heavy brow, a short deep snout with
+#   a small dark horn on its very tip, the crown running into the neck, a row of teeth on each jaw,
+#   yellow slit eyes under the brow, and a lower jaw on a new Jaw bone that gapes in the bite, the idle, the hit and
 #   the death;
 # - teal leaf-feathers at the elbows and up the backs of the shins, cream wraps round the wrists and ankles, a cord of
 #   turquoise and bone beads round the neck with a fang hanging from it, and a big sickle claw raised on each foot;
 # - painted: a bold body colour with a pale belly and throat and brush-edged stripes down the back, sides, tail and
-#   thighs, dark claws, ivory horn and teeth (masks baked in Cycles, the palettes painted on them in numpy).
+#   thighs, dark claws, ivory teeth (masks baked in Cycles, the palettes painted on them in numpy).
 #
 # One material on everything but the eyes (raptor_glow, emissive, untextured, so a TINTS swap leaves them be).
 #
@@ -114,12 +114,12 @@ def bulk(bones, k, k_end=None):
         u = max(0.0, min(1.0, (v.co - h).dot(d) / L2)); c = h + d * u
         kk = k if k_end is None else k + (k_end - k) * u
         v.co = c + (v.co - c) * kk
-bulk(('Neck',), 1.3); bulk(('Shoulders',), 1.18)
+bulk(('Neck',), 1.38, 0.5); bulk(('Shoulders',), 1.18)
 bulk(('BackUpLeg.L', 'BackUpLeg.R'), 1.18)
 bulk(('Tail1',), 1.12)
 headv = {v.index for v in me.vertices if dom(v) == 'Head'}
 bm = bmesh.new(); bm.from_mesh(me)
-bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(v.index in headv for v in f.verts)], context='FACES')
+bmesh.ops.delete(bm, geom=[f for f in bm.faces if any(v.index in headv for v in f.verts)], context='FACES')  # (the nape covers the cut)
 bm.to_mesh(me); bm.free()
 
 # ---- Parts: verts with a {bone: weight} each and a mask per vertex (part id, gradient, stripe-able) ----
@@ -235,7 +235,7 @@ def blob(c, r, pitch=0.0, yaw=0.0, roll=0.0):
     return o
 def fuse(name, blobs, keep_above, ratio):
     """The blobs fused (voxel remesh), cut along the mouth line (keep_above: the skull keeps what's above, the jaw
-    what's below; the cut filled flat), decimated, smooth-shaded."""
+    what's below; the cut filled flat; None: whole), decimated, smooth-shaded."""
     for o in bpy.data.objects: o.select_set(False)
     for o in blobs: o.select_set(True)
     bpy.context.view_layer.objects.active = blobs[0]
@@ -248,10 +248,11 @@ def fuse(name, blobs, keep_above, ratio):
     bm = bmesh.new(); bm.from_mesh(ob.data)
     off = 0.0 if keep_above else -0.03
     co = H0 + UP * ((mouth(0.0) + off) * HK); no = (UP - FWD * 0.035).normalized()
-    geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
-    r = bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no, clear_inner=keep_above, clear_outer=not keep_above)
-    edges = [e for e in r['geom_cut'] if isinstance(e, bmesh.types.BMEdge)]
-    if edges: bmesh.ops.holes_fill(bm, edges=edges, sides=0)
+    if keep_above is not None:
+        geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+        r = bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no, clear_inner=keep_above, clear_outer=not keep_above)
+        edges = [e for e in r['geom_cut'] if isinstance(e, bmesh.types.BMEdge)]
+        if edges: bmesh.ops.holes_fill(bm, edges=edges, sides=0)
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
     bm.to_mesh(ob.data); bm.free()
     dm = ob.modifiers.new('Decimate', 'DECIMATE'); dm.ratio = ratio
@@ -280,23 +281,26 @@ def skull_mask(co, n):
     if z < m + 0.012 and nz < -0.6: return (MOUTH, 0, 0)  # (the palate)
     ax = abs(x)
     shade = max(g2(s_, 0.48, 0.16, z - m, 0.44, 0.12) * g2(ax, 0.36, 0.14, 0, 0, 1) * 0.95,  # the eye socket, under the brow
-                g2(s_, 1.82, 0.08, z - m, 0.22, 0.08) * g2(ax, 0.12, 0.07, 0, 0, 1) * 0.9,   # nostrils
+                g2(s_, 1.27, 0.06, z - m, 0.26, 0.05) * g2(ax, 0.24, 0.07, 0, 0, 1) * 1.0,   # nostrils
                 g2(z - m, 0.025, 0.035, 0, 0, 1) * (0.8 if s_ > -0.3 else 0),                 # the lip line
                 g2(s_, -0.45, 0.12, z - m, 0.3, 0.25) * 0.4)                                  # the crease behind the jaw
-    st = max(0.0, min(1.0, (nz - 0.25) / 0.6)) * 0.7 * float(np.clip((0.75 - s_) / 0.5, 0, 1))
+    st = max(0.0, min(1.0, (nz + 0.05) / 0.6)) * 0.9 * float(np.clip((0.95 - s_) / 0.4, 0, 1))
     return (HSKIN, min(1.0, shade), st)
 def g2(a, a0, sa, b, b0, sb): return math.exp(-((a - a0) / sa) ** 2 - ((b - b0) / sb) ** 2)
 
 M0 = mouth(0.0)
-sk = [blob((0.05, 0, M0 + 0.40), (0.70, 0.50, 0.46)),                 # cranium
-      blob((0.95, 0, M0 + 0.20), (1.00, 0.32, 0.34), pitch=4),         # snout
-      blob((1.70, 0, M0 + 0.14), (0.32, 0.25, 0.24), pitch=10),        # snout tip, drooping
-      blob((1.05, 0, M0 + 0.44), (0.62, 0.13, 0.12), pitch=12),        # nasal ridge
-      blob((-0.38, 0, M0 + 0.52), (0.32, 0.30, 0.26)),                 # crest at the back of the skull
-      blob((0.16, 0, M0 + 0.16), (0.80, 0.52, 0.22))]                  # the upper jaw's sides
+# (2026-12-26, beside WoW's Highland, Mottled and Bloodfen raptors: a short deep wedge, the crown domed high and running
+# straight into the neck, the snout falling to a blunt nose with the horn right on its tip, the lips shut.)
+sk = [blob((-0.10, 0, M0 + 0.40), (0.70, 0.45, 0.44)),                # cranium, highest at the back
+      blob((-0.52, 0, M0 + 0.26), (0.40, 0.42, 0.44), pitch=-24),      # the back of the skull
+      blob((0.62, 0, M0 + 0.24), (0.84, 0.34, 0.36), pitch=12),        # snout
+      blob((1.16, 0, M0 + 0.14), (0.30, 0.25, 0.25), pitch=16),        # the blunt nose
+      blob((1.14, 0, M0 + 0.30), (0.20, 0.17, 0.13)),                  # the boss the horn stands on
+      blob((0.10, 0, M0 + 0.14), (0.74, 0.47, 0.22))]                  # the cheeks
 for sx in (1, -1):
-    sk += [blob((0.36, sx * 0.33, M0 + 0.64), (0.40, 0.12, 0.08), pitch=14, yaw=-sx * 8, roll=-sx * 22),  # brow ridge
-           blob((-0.16, sx * 0.36, M0 + 0.24), (0.40, 0.15, 0.24), pitch=-8)]                              # jaw muscle
+    sk += [blob((0.34, sx * 0.31, M0 + 0.565), (0.42, 0.13, 0.085), pitch=20, yaw=-sx * 12, roll=-sx * 22),  # brow ridge
+           blob((1.22, sx * 0.17, M0 + 0.24), (0.13, 0.08, 0.10)),                                          # nostrils
+           blob((-0.22, sx * 0.35, M0 + 0.22), (0.36, 0.15, 0.26), pitch=-8)]                               # jaw muscle
 skull_ob = finish(fuse('Raptor_Head', sk, True, 0.08), WH, skull_mask)
 SV = [hf(v.co) for v in skull_ob.data.vertices]
 def skull_x(s_, z_rel, ds=0.07, dz=0.07):
@@ -306,21 +310,19 @@ def skull_x(s_, z_rel, ds=0.07, dz=0.07):
 
 hd = Part('Raptor_HeadParts')
 for sx in (1, -1):
-    # The eye, set in under the brow.
-    e = hp(0.47, sx * (skull_x(0.47, 0.44) - 0.04), mouth(0.47) + 0.44)
-    ball(hd, e, (0.05, 0.12, 0.05), WH, (-1, 0, 0), rings=7, sides=12)
-    # A pair of short spikes at the back of the skull, swept back.
-    b0 = hp(-0.32, sx * 0.20, mouth(-0.32) + 0.70)
-    horn(hd, [b0, b0 - FWD * 0.22 + UP * 0.10 + SIDE * sx * 0.04, b0 - FWD * 0.42 + UP * 0.12 + SIDE * sx * 0.07], [0.10, 0.06, 0], WH, HORN, sides=10)
-# The nose horn: thick, curving up and back from the top of the snout.
-n0 = hp(1.30, 0, mouth(1.30) + 0.48)
-horn(hd, [n0 - UP * 0.10, n0 + UP * 0.22 + FWD * 0.03, n0 + UP * 0.44 - FWD * 0.06, n0 + UP * 0.60 - FWD * 0.22, n0 + UP * 0.66 - FWD * 0.36],
-     [0.2, 0.17, 0.12, 0.06, 0], WH, HORN, sides=12, squash=(1, 0.85))
+    # The eye, set in under the brow: long, tipped down to the nose, a slit down its middle.
+    ex = skull_x(0.46, 0.42); e = hp(0.46, sx * (ex - 0.045), mouth(0.46) + 0.42)
+    ball(hd, e, (0.06, 0.13, 0.066), WH, (-1, 0, 0), rings=7, sides=12)
+    ball(hd, e + SIDE * sx * 0.03 - UP * 0.004 + FWD * 0.012, (0.036, 0.026, 0.058), WH, (CLAW, 0, 0), rings=6, sides=8)
+# The nose horn: short, sharp and dark, standing on the very tip of the snout and hooking back.
+n0 = hp(1.17, 0, mouth(1.17) + 0.42)
+horn(hd, [n0 - UP * 0.10, n0 + UP * 0.14 + FWD * 0.02, n0 + UP * 0.32 - FWD * 0.03, n0 + UP * 0.50 - FWD * 0.13],
+     [0.15, 0.12, 0.07, 0], WH, HORN, sides=12, squash=(1.25, 0.7))
 # Upper teeth, down each side of the snout, the fourth and fifth from the front longest.
 for sx in (1, -1):
-    for i, s_ in enumerate(np.linspace(0.25, 1.70, 11)):
+    for i, s_ in enumerate(np.linspace(0.30, 1.22, 8)):
         zl = min([z for (a, x, z) in SV if abs(a - s_) < 0.06] or [mouth(s_)])  # (the skull's underside there)
-        t0 = hp(s_, sx * (skull_x(s_, zl - mouth(s_) + 0.03) - 0.05), zl + 0.03); L = 0.11 + 0.08 * (i in (6, 7))
+        t0 = hp(s_, sx * (skull_x(s_, zl - mouth(s_) + 0.03) - 0.06), zl + 0.03); L = 0.10 + 0.05 * (i in (5, 6))
         horn(hd, [t0, t0 - UP * L], [0.04, 0], WH, TOOTH, sides=6)
 hd_ob = hd.build(mat)
 for p in hd_ob.data.polygons:
@@ -339,27 +341,43 @@ def jaw_mask(co, n):
     if z > m - 0.045 and nz > 0.6: return (MOUTH, 0, 0)  # (the tongue's floor)
     belly = max(0.0, min(1.0, (-nz - 0.2) / 0.5))
     return (SKIN, belly, 0.0)
-jb = [blob((0.62, 0, M0 - 0.16), (1.16, 0.40, 0.22), pitch=4),       # the jaw
-      blob((1.48, 0, M0 - 0.16), (0.42, 0.23, 0.17), pitch=6),       # chin
-      blob((-0.22, 0, M0 - 0.16), (0.40, 0.42, 0.30))]               # the throat and the jaw's back
+jb = [blob((0.44, 0, M0 - 0.13), (0.90, 0.36, 0.27), pitch=2),       # the jaw
+      blob((1.06, 0, M0 - 0.13), (0.30, 0.23, 0.21)),                 # chin
+      blob((-0.34, 0, M0 - 0.14), (0.50, 0.42, 0.36), pitch=-16)]     # the throat and the jaw's back
 jw_ob = finish(fuse('Raptor_Jaw', jb, False, 0.09), WJ, jaw_mask)
 JV = [hf(v.co) for v in jw_ob.data.vertices]
 jw = Part('Raptor_JawTeeth')
 for sx in (1, -1):
-    for i, s_ in enumerate(np.linspace(0.35, 1.68, 10)):
+    for i, s_ in enumerate(np.linspace(0.40, 1.18, 7)):
         xs = [abs(x) for (a, x, z) in JV if abs(a - s_) < 0.07 and z > mouth(a) - 0.1]
-        t0 = hp(s_, sx * ((max(xs) if xs else 0.25) - 0.05), mouth(s_) - 0.03)
-        horn(jw, [t0, t0 + UP * 0.12], [0.036, 0], WJ, TOOTH, sides=6)
+        t0 = hp(s_, sx * ((max(xs) if xs else 0.25) - 0.09), mouth(s_) - 0.03)
+        horn(jw, [t0, t0 + UP * 0.10], [0.034, 0], WJ, TOOTH, sides=6)
 jt = jw.build(mat)
 for o in bpy.data.objects: o.select_set(False)
 jt.select_set(True); jw_ob.select_set(True); bpy.context.view_layer.objects.active = jw_ob
 bpy.ops.object.join()
 
+# ---- The nape: the crown's line carried down the back of a thick neck, turning with the head above and the neck below. ----
+NK = tail('Neck') - head('Neck'); NL = NK.length; NK.normalize()
+THROAT = (FWD - NK * FWD.dot(NK)).normalized()  # (out of the front of the neck)
+def nape_mask(co, n):
+    f = n.dot(THROAT); return (SKIN, max(0.0, min(1.0, (f - 0.05) / 0.4)), max(0.0, min(1.0, (0.35 - f) / 0.5)))
+nb = []; SB, SH = head('Shoulders'), tail('Shoulders'); path, NR = smooth_path([hp(-0.14, 0, M0 + 0.36), hp(-0.46, 0, M0 + 0.10), head('Neck').lerp(SH, 0.5) + UP * 0.18 - FWD * 0.10, SH.lerp(SB, 0.35) + UP * 0.16 - FWD * 0.08, SH.lerp(SB, 0.75) + UP * 0.02], [0.44, 0.47, 0.52, 0.54, 0.42], 11)
+for c, r in zip(path, NR):
+    q = (c - H0) / HK; nb.append(blob((q.dot(FWD), 0, q.dot(UP)), (r, r * 0.92, r)))
+nape_ob = finish(fuse('Raptor_Nape', nb, None, 0.05), WH, nape_mask)
+gs = {n: nape_ob.vertex_groups.get(n) or nape_ob.vertex_groups.new(name=n) for n in ('Head', 'Neck', 'Shoulders')}
+AX = (path[0] - path[-1]); AL = AX.length; AX.normalize()
+for v in nape_ob.data.vertices:
+    u = max(0.0, min(1.0, (path[0] - v.co).dot(AX) / AL)); f = lambda a, b: (lambda t: t * t * (3 - 2 * t))(max(0.0, min(1.0, (u - a) / (b - a))))
+    h_, s_ = 1 - f(0.12, 0.45), f(0.45, 0.8)
+    for n, w in (('Head', h_), ('Neck', max(0.0, 1 - h_ - s_)), ('Shoulders', s_)): gs[n].add([v.index], w, 'REPLACE')
+
 # ---- The trappings: beads round the neck, wraps at the wrists and ankles, feathers at the elbows and shins ----
 tr = Part('Raptor_Trappings')
 # The bead necklace: low round the neck, a cord with eleven beads (turquoise, turquoise, bone) and a fang at the front.
 c0 = along('Neck', 0.15); ax = (tail('Neck') - head('Neck')).normalized()
-R = radius_near(c0, ax, ('Neck', 'Shoulders'), 0.3) * 1.05 + 0.05
+R = radius_near(c0, ax, ('Neck', 'Shoulders'), 0.3) * 1.05 + 0.10
 _, a1, a2 = frame(ax)
 cord = [[c0 + (a1 * math.cos(2 * math.pi * k / 16) + a2 * math.sin(2 * math.pi * k / 16)) * R + ax * dz for k in range(16)] for dz in (-0.04, 0.04)]
 WN = {'Neck': 0.6, 'Shoulders': 0.4}
@@ -412,7 +430,7 @@ for p in me.polygons:
             at.data[li].color = (SKIN / 15, belly, st, 1)
 me.materials.clear(); me.materials.append(mat)
 
-parts = [body, hd_ob, jw_ob, tr_ob]
+parts = [body, hd_ob, jw_ob, nape_ob, tr_ob]
 for o in parts:
     for p in o.data.polygons: p.use_smooth = True
     o.data.set_sharp_from_angle(angle=math.radians(48))
@@ -498,7 +516,7 @@ PALETTES = {
     'mount-raptor-black': dict(skin=rgb(58, 54, 58), skin_d=rgb(26, 24, 30), belly=rgb(130, 122, 118), stripe=rgb(98, 34, 34)),
     'mount-raptor-moss': dict(skin=rgb(104, 146, 34), skin_d=rgb(54, 92, 24), belly=rgb(214, 210, 116), stripe=rgb(52, 74, 30)),
 }
-COMMON = dict(claw=rgb(54, 32, 52), claw_l=rgb(176, 160, 170), horn=rgb(236, 226, 196), horn_d=rgb(120, 104, 90),
+COMMON = dict(claw=rgb(54, 32, 52), claw_l=rgb(176, 160, 170), horn=rgb(74, 58, 72), horn_d=rgb(44, 32, 44),
               tooth=rgb(246, 240, 214), mouth=rgb(120, 22, 30), bead=rgb(40, 196, 190), bone=rgb(236, 226, 196),
               wrap=rgb(232, 222, 190), wrap_d=rgb(170, 150, 120), feather=rgb(30, 186, 170), feather_d=rgb(16, 96, 110), cord=rgb(70, 44, 30))
 rng = np.random.default_rng(3)
@@ -547,7 +565,7 @@ def save(col, path):
     Image.fromarray((np.flipud(col) * 255 + 0.5).astype(np.uint8)).resize((512, 512), Image.LANCZOS).quantize(96, dither=Image.Dither.NONE).convert('RGB').save(path)
 for k, P in PALETTES.items(): save(paint(P), f'{OUT}/{k}_texture.png')
 
-# ---- The game's materials: the atlas (matte), and the eyes' teal glow ----
+# ---- The game's materials: the atlas (matte), and the eyes' yellow glow ----
 nt.nodes.clear()
 bsdf = N('ShaderNodeBsdfPrincipled'); bsdf.inputs['Roughness'].default_value = 0.85
 bsdf.inputs['Specular IOR Level'].default_value = 0.2
@@ -555,8 +573,8 @@ it = N('ShaderNodeTexImage'); it.image = bpy.data.images.load(f'{OUT}/raptor_tex
 L(it.outputs['Color'], bsdf.inputs['Base Color'])
 L(bsdf.outputs[0], N('ShaderNodeOutputMaterial').inputs['Surface'])
 gn.nodes.clear()
-gb = gn.nodes.new('ShaderNodeBsdfPrincipled'); gb.inputs['Base Color'].default_value = (0.3, 1.0, 0.85, 1)
-gb.inputs['Emission Color'].default_value = (0.3, 1.0, 0.85, 1); gb.inputs['Emission Strength'].default_value = 0.8
+gb = gn.nodes.new('ShaderNodeBsdfPrincipled'); gb.inputs['Base Color'].default_value = (0.25, 0.196, 0.003, 1)
+gb.inputs['Emission Color'].default_value = (1.0, 0.783, 0.011, 1); gb.inputs['Emission Strength'].default_value = 1.0
 gn.links.new(gb.outputs[0], gn.nodes.new('ShaderNodeOutputMaterial').inputs['Surface'])
 for o in parts:
     o.data.color_attributes.remove(o.data.color_attributes['mask'])
@@ -572,11 +590,11 @@ def jaw_keys(act, keys):
         jaw.rotation_quaternion = Quaternion((1, 0, 0), math.radians(deg))  # (+X opens it)
         jaw.keyframe_insert('rotation_quaternion', frame=f)
 A = {a.name: a for a in bpy.data.actions}
-jaw_keys(A['Idle'], [(0, 4), (20, 12), (40, 4), (60, 4)])
-jaw_keys(A['Walk'], [(0, 6), (58, 6)])
-jaw_keys(A['Run'], [(0, 14), (6, 18), (13, 14)])
-jaw_keys(A['Jump'], [(0, 6), (10, 30), (27, 6)])
-jaw_keys(A['Bite'], [(0, 6), (6, 40), (10, 2), (14, 4), (20, 6)])  # (snapping shut as the lunge lands, 0.4 s in: tuning.ts)
+jaw_keys(A['Idle'], [(0, -5), (20, -1), (40, -5), (60, -5)])
+jaw_keys(A['Walk'], [(0, -5), (58, -5)])
+jaw_keys(A['Run'], [(0, -2), (6, 3), (13, -2)])
+jaw_keys(A['Jump'], [(0, -4), (10, 24), (27, -4)])
+jaw_keys(A['Bite'], [(0, -4), (6, 42), (10, -5), (14, -4), (20, -4)])  # (snapping shut as the lunge lands, 0.4 s in: tuning.ts)
 jaw_keys(A['Death'], [(0, 10), (8, 34), (31, 26)])
 hit = bpy.data.actions.new('Hit'); hit.use_fake_user = True
 rig.animation_data.action = hit
@@ -587,9 +605,9 @@ def pose_key(f, rots):
         pb = rig.pose.bones[n]; pb.rotation_mode = 'QUATERNION'
         pb.rotation_quaternion = Quaternion((1, 0, 0), math.radians(deg)); pb.keyframe_insert('rotation_quaternion', frame=f)
 rest = {'Torso': 0, 'Neck': 0, 'Head': 0, 'Jaw': 0, 'Tail1': 0, 'Tail2': 0}
-pose_key(0, {**rest, 'Jaw': 4})
+pose_key(0, {**rest, 'Jaw': -5})
 pose_key(3, {'Torso': 8, 'Neck': 14, 'Head': 10, 'Jaw': 34, 'Tail1': -8, 'Tail2': -6})
-pose_key(12, {**rest, 'Jaw': 4})
+pose_key(12, {**rest, 'Jaw': -5})
 rig.animation_data.action = A['Idle']
 if A['Idle'].slots: rig.animation_data.action_slot = A['Idle'].slots[0]
 
@@ -601,4 +619,4 @@ for o in bpy.data.objects: o.select_set(o == rig or o in parts)
 bpy.ops.export_scene.gltf(filepath=f'{OUT}/raptor.glb', export_format='GLB', use_selection=True, export_animation_mode='ACTIONS',
                           export_force_sampling=True, export_image_format='AUTO')
 tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in parts)
-print('RAPTOR parts', [(o.name, sum(len(p.vertices) - 2 for p in o.data.polygons)) for o in parts]); print('RAPTOR triangles', tris, 'bones', len(rig.data.bones), 'clips', sorted(a.name for a in bpy.data.actions))
+print('BONES', [(n, tuple(round(q, 2) for q in head(n)), tuple(round(q, 2) for q in tail(n))) for n in ('Body', 'Torso', 'Shoulders', 'Neck', 'Head') if n in B]); print('RAPTOR parts', [(o.name, sum(len(p.vertices) - 2 for p in o.data.polygons)) for o in parts]); print('RAPTOR triangles', tris, 'bones', len(rig.data.bones), 'clips', sorted(a.name for a in bpy.data.actions))
