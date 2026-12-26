@@ -7,10 +7,10 @@
 //
 // Scenery (the PROPS list) goes to public/models/props/: trees, rocks and camp bits from Medieval Hexagon, ruins from
 // Dungeon Remastered, and every tree, bush, rock and grass tuft from the Forest Nature Pack (as `f_<name>`; the raw zip
-// is on this repo's `models` branch).
+// is on `questfall-models` (private)).
 //
 // Raw Quaternius files live on the healer repo's `models` branch; the KayKit packs are on GitHub. The wolf comes from
-// Quaternius's Ultimate Animated Animals (CC0; the glTF folder is on this repo's `models` branch under
+// Quaternius's Ultimate Animated Animals (CC0; the glTF folder is on `questfall-models` (private) under
 // animals/): point the ANIMALS environment variable at it.
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
@@ -25,7 +25,7 @@ import { HOOFED, bareHooves } from './hoofed.mjs';
 const [RAW, ADV, SKEL, HEX, DUN, FOREST] = process.argv.slice(2, 8);
 const raw = n => `${RAW}/${n}`;
 const animal = n => `${process.env.ANIMALS ?? 'animals'}/glTF/${n}.gltf`;
-// Quaternius's Easy Animated Enemy Pack (CC0), on this repo's `models` branch as easy_enemy/ (FBX, plus glb converted
+// Quaternius's Easy Animated Enemy Pack (CC0), on `questfall-models` (private) as easy_enemy/ (FBX, plus glb converted
 // with FBX2glTF: npm i fbx2gltf, then FBX2glTF --binary --input X.fbx --output X): point EASY at easy_enemy/glb.
 const easy = n => `${process.env.EASY ?? 'easy_enemy/glb'}/${n}.glb`;
 // Quaternius's Nature Crops Pack (CC0), the models the swamp uses, on the `models` branch as nature_crops/ (converted
@@ -41,7 +41,7 @@ const town = n => `${process.env.TOWN ?? 'medieval_hexagon'}/gltf/buildings/${n}
 const nat = n => `${process.env.NATURE ?? 'ultimate_nature/glb'}/${n}.glb`;
 const nats = (key, n, count) => Object.fromEntries(Array.from({ length: count }, (_, k) => [`${key}_${k + 1}`, nat(`${n}_${k + 1}`)]));
 const crops = (key, n, count) => Object.fromEntries(Array.from({ length: count }, (_, k) => [`${key}_${k + 1}`, crop(`${n}_${k + 1}`)]));
-// KayKit Resource Bits (the zip is on this repo's `models` branch): point RESOURCE at the unzipped folder.
+// KayKit Resource Bits (the zip is on `questfall-models` (private)): point RESOURCE at the unzipped folder.
 // KayKit Halloween Bits and Fantasy Weapons Bits (zips on the `models` branch): HALLOWEEN and WEAPONS point at them.
 const hw = n => `${process.env.HALLOWEEN ?? 'halloween'}/KayKit_HalloweenBits_1.0_FREE/Assets/gltf/${n}.gltf`;
 const fw = n => `${process.env.WEAPONS ?? 'weapons'}/KayKit_FantasyWeaponsBits_1.0_FREE/Assets/gltf/${n}.gltf`;
@@ -52,7 +52,7 @@ const fw = n => `${process.env.WEAPONS ?? 'weapons'}/KayKit_FantasyWeaponsBits_1
 const adv2 = n => `${process.env.ADV2 ?? 'adventurers2'}/KayKit_Adventurers_2.0_FREE/Assets/gltf/${n}.gltf`;
 const qw = n => `${process.env.QWEAPONS ?? 'quaternius_weapons'}/glb/${n}.glb`;
 const res = n => `${process.env.RESOURCE ?? 'resource'}/KayKit_ResourceBits_1.0_FREE/Assets/gltf/${n}.gltf`;
-// Mobs built in Blender (scripts/blender/*.py), on this repo's `models` branch as mobs/<name>/<name>.glb, each with every
+// Mobs built in Blender (scripts/blender/*.py), on `questfall-models` (private) as mobs/<name>/<name>.glb, each with every
 // KayKit clip: point MOBS at mobs/.
 const mob = n => `${process.env.MOBS ?? 'mobs'}/${n}/${n}.glb`;
 // Quaternius's Animated Dinosaur Pack (CC0), on the `models` branch as dinosaurs/ (FBX, Blends, and glb converted with
@@ -61,7 +61,7 @@ const dino = n => `${process.env.DINOS ?? 'dinosaurs/glb'}/${n}.glb`;
 const DINO_COLOURS = { LightBrown: [0.55, 0.36, 0.18], Brown: [0.3, 0.15, 0.06], DarkBrown: [0.13, 0.06, 0.025], Black: [0.015, 0.015, 0.015], LightYellow: [0.72, 0.58, 0.3],
   Green: [0.12, 0.22, 0.06], LightGreen: [0.34, 0.48, 0.15], Red: [0.5, 0.06, 0.05], Purple: [0.22, 0.09, 0.24] };
 const DINO_OWN = { apatosaurus: { Material: [0.42, 0.44, 0.3], Brown: [0.2, 0.26, 0.12] } };
-// Quaternius's Pirate Kit (CC0), on this repo's `models` branch as pirate_kit/ (self-contained glTF): point PIRATE at it.
+// Quaternius's Pirate Kit (CC0), on `questfall-models` (private) as pirate_kit/ (self-contained glTF): point PIRATE at it.
 // The pirate cove's crew, the drowned, the tentacles and Captain Redbrine (each with the weapon the kit gives them), and
 // its scenery as `pk_*`.
 const pk = n => `${process.env.PIRATE ?? 'pirate_kit'}/glTF/${n}.gltf`;

@@ -27,7 +27,7 @@ A kind new to the rares needs its parts in `PARTS` (`coats.py`) and its moves in
 
 ## The forms kept aside
 48 bodies of our own invention were the rare elites for a day (`scripts/blender/rares.py`, `rarekit.py`). `rareogre` and `rarehyena` are bodies of rares above;
-the others are out of the game because they had no original, or strayed from it. Nothing is lost: the built models are on questfall-classic's `models` branch, in `mobs/rares/built/`.
+the others are out of the game because they had no original, or strayed from it. Nothing is lost: the built models are on `questfall-models` (private), in `mobs/rares/built/`.
 To bring one back as a rare's body: copy it to `public/models`, name it after `=` in `rares.txt`.
 
 | Form | Ordinary mob | Told apart by | Pictures |

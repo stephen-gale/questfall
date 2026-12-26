@@ -1,7 +1,8 @@
 import { defineConfig, type Plugin } from 'vite';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { gzipSync } from 'node:zlib';
 
 const BUILT_AT = new Date().toISOString();
 
@@ -33,6 +34,18 @@ function assetHashes(): Plugin {
   };
 }
 
+/** The built models gzipped in place, a third smaller (2026-12-26: the site was at 945 MB of GitHub Pages' 1 GB). They keep
+ *  their names; src/ui/gltf.ts unpacks them. public/'s own stay as they are. */
+const squeeze = (): Plugin => ({
+  name: 'squeeze', apply: 'build',
+  writeBundle({ dir }) {
+    for (const f of readdirSync(join(dir!, 'models'), { recursive: true }) as string[]) if (f.endsWith('.glb')) {
+      const p = join(dir!, 'models', f);
+      writeFileSync(p, gzipSync(readFileSync(p), { level: 9 }));
+    }
+  },
+});
+
 export default defineConfig({
   base: './',
   // three.js and the big tables that seldom change in files of their own, so a new version leaves them in the phone's cache.
@@ -44,5 +57,5 @@ export default defineConfig({
   ] } } } },
   define: { __BUILT_AT__: JSON.stringify(BUILT_AT) },
   // version.txt: this build's time, so a game left open in the background can tell a newer one has been deployed.
-  plugins: [assetHashes(), { name: 'version', apply: 'build', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.txt', source: BUILT_AT }); } }],
+  plugins: [assetHashes(), squeeze(), { name: 'version', apply: 'build', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.txt', source: BUILT_AT }); } }],
 });
