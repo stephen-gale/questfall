@@ -86,7 +86,7 @@ export const MAGE_TALENTS = tree([
   ['netherwind', 'Netherwind Presence', '+4% attack speed', 5, { haste: 0.04 }],
   ['frostWarding', 'Frost Warding', '+8 max health', 5, { hp: 8 }],
   ['criticalMass', 'Critical Mass', '+2% chance to crit', 5, { crit: 0.02 }],
-  ['impMissiles', 'Improved Arcane Missiles', 'Arcane Missiles hits one more enemy', 3, { multishot: 1 }],
+  ['impMissiles', 'Improved Arcane Missiles', 'Arcane Missiles deal 10% more', 3, on('missiles', { damage: 0.1 })],
   ['frostbite', 'Frostbite', 'Frost Nova freezes what it catches for 0.5 s', 3, { trapStun: 0.5 }],
   ['burningSoul', 'Burning Soul', 'Crits give back 2 Mana', 5, { critRage: 2 }],
   ['meditation', 'Arcane Meditation', 'Mana comes back 15% faster', 3, { regenRes: 0.15 }],

@@ -120,7 +120,7 @@ export const FAR_LOOK: Partial<Record<Scene, FarLook>> = {
   stratholmedead: { floor: ['#241a18', '#4a3a34'], road: '#5a4840', light: [0x2c0e0a, 38, 88, 1.45, 0xe8ccc0, 1.8, 0xf0b898], map: { open: '#5c4038', shut: '#20100e' } },
   scarletgraveyard: { floor: ['#1c241a', '#3e4a2e'], road: '#746a80', light: [0x2c4034, 42, 94, 1.65, 0xcce4d0, 1.9, 0xe4ecd0], map: { open: '#4a5638', shut: '#1e261a' } },
   zulfarak: { floor: ['#a48a60', '#d6bc8c'], road: '#e0caa0', map: { open: '#dcc494', shut: '#8a6e48' } },
-  maraudon: { floor: ['#22362a', '#46683e'], road: '#7a6e58', light: [0x1c3c3c, 42, 94, 1.65, 0xcceadc, 1.9, 0xe4ecd0], water: [0x34b4ac, 0x0e5660, 0x60dccc, 0x46683e], map: { open: '#4e7444', shut: '#20342a' } },
+  maraudon: { floor: ['#22362a', '#46683e'], road: '#7a6e58', light: [0x1c3c3c, 42, 94, 1.65, 0xcceadc, 1.9, 0xe4ecd0], water: [0x2c948c, 0x0c4a54, 0x0a3434, 0x2e4a30, 0.8, 0.4, 0.8], map: { open: '#4e7444', shut: '#20342a' } },
   // Tanaris: pale cream sand under a clear, white-hot sky.
   desert: { floor: ['#a88458', '#dcc08c'], road: '#ecd8a8', light: [0xdcc49c, 54, 118, 1.35, 0xfff0d8, 2.8, 0xffeac4], map: { open: '#e2c890', shut: '#8e6e48' } },
   // Silithus: tan-brown dust in an orange haze.
