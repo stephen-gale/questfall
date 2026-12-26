@@ -10,7 +10,7 @@ import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
-import { MAX_LEVEL, TALENT_LEVEL, abilityFigure, withRank, rankGain, con, type QuestDef, CLASS_TALENTS, TREE_NAMES, allFx, canLearn, defence, mods, pointsAt, spent, spentIn, mainTree, talentLock, tierOpen, xpToNext } from './engine/talents';
+import { MAX_LEVEL, TALENT_LEVEL, abilityFigure, withRank, rankGain, con, type Con, type QuestDef, CLASS_TALENTS, TREE_NAMES, allFx, canLearn, defence, mods, pointsAt, spent, spentIn, mainTree, talentLock, tierOpen, xpToNext } from './engine/talents';
 import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
@@ -988,30 +988,47 @@ async function start() {
   const zoneIcon = (k: ZoneKind) => k === 'town' ? `<i class="zi city">${gameIcon('faction_alliance')}</i>` : `<i class="zi"><img src="${asset(`zones/${k}.webp`)}" alt=""></i>`; // (painted a zone to each look: a zone without its own has its look's)
   /** A zone's level, in its colour for you, and `more` after it. */
   const levelLine = (k: ZoneKind, more = '') => { const l = zoneLevelOf(state, k); return `<span class="zl"><i class="con ${con(l, state.level)}">Level ${l}</i>${more && ` · ${more}`}</span>`; };
-  /** The flight master's list: your town, and every zone out in the wild (laid out afresh each time you fly there, so
-   *  only the town has a name here), those your quests need marked with the quest sword. */
+  /** The flight master's filters (Steve 2026-12-26), named after WoW's quest difficulties: the zones of a colour shown, only
+   *  Normal till you tick more; kept on this device. */
+  const HARDNESS: [Con, string][] = [['skull', 'Impossible'], ['red', 'Difficult'], ['white', 'Normal'], ['green', 'Easy'], ['grey', 'Trivial']];
+  const flyShown = new Set<Con>((() => { try { const v = JSON.parse(localStorage.getItem('laststand-flight-filter') ?? ''); return Array.isArray(v) ? v : ['white']; } catch { return ['white']; } })());
+  /** The flight master's list: every zone you can fly to, highest level first, and your side's cities; the zones you have
+   *  quests in on top, whatever the filters say. */
   const openFlight = () => {
     // (Where the quests are, marked and first; the city too, with talent points to spend there.)
     const need = new Set<ZoneKind>(state.bounty ? bountyZones(state) : [state.questZone, ...state.givers.filter(g => g.status === 'taken' || g.status === 'done').map(g => g.where)]); // (Last Stand: the zones of the bounties you hold, first)
     const qz = (k: ZoneKind) => !state.bounty && k === state.questZone;
     if (freePoints() > 0 || state.givers.some(g => isErrand(g.quest))) need.add('town');
     const cleared = (k: ZoneKind) => state.bounty && need.has(k) && k !== 'town' && state.givers.filter(g => g.where === k).every(g => g.status === 'done'); // (its quests done: edged green, below those still to do (Steve 2026-12-20))
-    // (Then by colour, Steve 2026-12-25: white, a red one's more dangerous but worth more, green, grey, and last what has no quests for you yet; the race's own starting zone first of its kind.)
-    const COLOURS = ['white', 'red', 'green', 'grey', 'skull'], of = (k: ZoneKind) => { const l = zoneLevelOf(state, k), c = COLOURS.indexOf(con(l, state.level)); return (zoneLock(state, k) ? 5 : c) * 1000 + (c === 2 || c === 3 ? 100 - l : l) - (k === RACE_HOME[raceOf(profile)] && l < TALENT_LEVEL ? 0.5 : 0); };
+    const level = (k: ZoneKind) => zoneLevelOf(state, k), home = RACE_HOME[raceOf(profile)];
     const doing = (k: ZoneKind) => { const l = state.givers.filter(g => g.where === k && g.status !== 'offer'); return !l.length ? '' : cleared(k) ? 'Quests complete' : l.length === 1 ? '1 quest' : `${l.length} quests`; };
     const rank = (k: ZoneKind) => (qz(k) ? 3 : cleared(k) ? 1 : need.has(k) ? 2 : 0); // (the quests' zone on top, a row to itself)
     paused = true;
-    questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
+    const rows = () =>
       // (One to a row, full width; those a taken quest needs, or the city with one to hand in, first and edged gold.)
-      + '<div class="zones">' + [...flights(state)].filter(k => k !== 'town').sort((a, b) => rank(b) - rank(a) || of(a) - of(b)).map(k => `<button class="zone${cleared(k) ? ' cleared' : need.has(k) ? ' need' : ''}${qz(k) ? ' quest' : ''}${zoneLock(state, k) ? ' low' : ''}" data-zone="${k}">${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b>${levelLine(k, doing(k))}${zoneLock(state, k) ? `<span class="unlock">Quests from level ${zoneLock(state, k)!.level}</span>` : ''}</span></button>`).join('')
+      [...flights(state)].filter(k => k !== 'town' && (rank(k) || flyShown.has(con(level(k), state.level))))
+        .sort((a, b) => rank(b) - rank(a) || level(b) - level(a) || Number(b === home) - Number(a === home)).map(k => `<button class="zone${cleared(k) ? ' cleared' : need.has(k) ? ' need' : ''}${qz(k) ? ' quest' : ''}${zoneLock(state, k) ? ' low' : ''}" data-zone="${k}">${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b>${levelLine(k, doing(k))}${zoneLock(state, k) ? `<span class="unlock">Quests from level ${zoneLock(state, k)!.level}</span>` : ''}</span></button>`).join('')
       // (Then your side's capitals, the one you left last first: Steve 2026-12-25.)
-      + capitals(state).sort((a, b) => Number(b === city()) - Number(a === city())).map(c => `<button class="zone${c === city() && need.has('town') ? ' need' : ''}" data-city="${c}">${cityIcon(c)}<span class="zt"><b>${CITY_LABEL[c]}</b>${c === city() && need.has('town') ? '<span>Talents</span>' : ''}</span></button>`).join('')
-      + '</div></div>'; // (no "New town": the city is one, hand-built, Steve 2026-12-16)
+      + capitals(state).sort((a, b) => Number(b === city()) - Number(a === city())).map(c => `<button class="zone${c === city() && need.has('town') ? ' need' : ''}" data-city="${c}">${cityIcon(c)}<span class="zt"><b>${CITY_LABEL[c]}</b>${c === city() && need.has('town') ? '<span>Talents</span>' : ''}</span></button>`).join('');
+    questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
+      + `<div class="sfilter"><button class="alt" aria-expanded="false">Filters <span class="caret">▾</span></button><div class="menu" hidden>${HARDNESS.map(([c, name]) => `<label><input type="checkbox" data-con="${c}" ${flyShown.has(c) ? 'checked' : ''}><span class="con ${c}">${name}</span></label>`).join('')}</div></div>`
+      + `<div class="zones">${rows()}</div></div>`; // (no "New town": the city is one, hand-built, Steve 2026-12-16)
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     questCard.querySelector('.decline')?.addEventListener('click', () => { sfx.pick(); closeQuest(); });
-    for (const b of questCard.querySelectorAll<HTMLElement>('[data-city]')) b.addEventListener('click', () => { pendingFly = 'town'; pendingCity = b.dataset.city as City; sfx.fly(); closeQuest(); });
-    for (const b of questCard.querySelectorAll<HTMLElement>('[data-zone]')) b.addEventListener('click', () => { pendingFly = b.dataset.zone as ZoneKind; sfx.fly(); closeQuest(); });
+    const list = questCard.querySelector<HTMLElement>('.zones')!, filters = questCard.querySelector('.sfilter button')!, menu = questCard.querySelector<HTMLElement>('.sfilter .menu')!;
+    const fold = (shut: boolean) => { menu.hidden = shut; filters.setAttribute('aria-expanded', `${!shut}`); };
+    filters.addEventListener('click', () => { sfx.pick(); fold(!menu.hidden); });
+    questCard.querySelector('.flight')!.addEventListener('click', e => { if (!menu.hidden && !(e.target as HTMLElement).closest('.sfilter')) { fold(true); e.stopPropagation(); } }, true); // (a tap outside only shuts it, never flies you off)
+    for (const i of menu.querySelectorAll<HTMLInputElement>('[data-con]')) i.addEventListener('change', () => {
+      flyShown[i.checked ? 'add' : 'delete'](i.dataset.con as Con); localStorage.setItem('laststand-flight-filter', JSON.stringify([...flyShown]));
+      sfx.pick(); list.innerHTML = rows(); list.scrollTop = 0;
+    });
+    list.addEventListener('click', e => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('.zone'); if (!b) return;
+      if (b.dataset.city) { pendingFly = 'town'; pendingCity = b.dataset.city as City; } else pendingFly = b.dataset.zone as ZoneKind;
+      sfx.fly(); closeQuest();
+    });
     sfx.talk();
   };
   // The tap that opens a card ends on its pointerup, and the browser's click comes just after, onto whatever button the

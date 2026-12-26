@@ -98,13 +98,13 @@ button { font-family: var(--body); }
 #questcard .card.stone .rewards { flex-wrap: wrap; gap: 6px; } #questcard .card.stone .rw { min-width: 0; width: 50px; height: 50px; padding: 0; } .card.stone .rwinfo { min-height: 96px; } #questcard .card.stone .foot { position: sticky; bottom: -1px; padding-top: 8px; background: #e6d3a3; } #questcard .card.stone .trade { display: block; margin: 0 auto; } #questcard .card.stone .trade:disabled { opacity: 1; filter: grayscale(.8) brightness(.75); }
 .card.rift .zone b { overflow: hidden; text-overflow: ellipsis; }
 .card.rift .zones { display: grid; gap: 6px; }
-/* The stone's filters, dropped down over the list, which keeps its height whatever's in it. */
-.card.stone .sfilter { position: relative; display: flex; justify-content: flex-end; margin: 8px 0; }
-#questcard .card.stone .sfilter button { width: auto; min-width: 116px; min-height: 44px; margin: 0; padding: 0 12px; font: 14px var(--title); color: var(--btn-text); background: var(--btn-alt); border: 0; border-radius: 5px; box-shadow: var(--btn-edge); text-shadow: var(--outline); }
+/* The stone's and the flight master's filters, dropped down over the list, which keeps its height whatever's in it. */
+.card:is(.stone, .flight) .sfilter { position: relative; display: flex; justify-content: flex-end; margin: 8px 0; }
+#questcard .card:is(.stone, .flight) .sfilter button { width: auto; min-width: 116px; min-height: 44px; margin: 0; padding: 0 12px; font: 14px var(--title); color: var(--btn-text); background: var(--btn-alt); border: 0; border-radius: 5px; box-shadow: var(--btn-edge); text-shadow: var(--outline); }
 .sfilter .caret { display: inline-block; transition: transform .15s; } .sfilter [aria-expanded="true"] .caret { transform: rotate(180deg); }
-.card.stone .sfilter .menu { position: absolute; top: 48px; right: 0; z-index: 3; min-width: 200px; padding: 4px 0; background: #f4e6c2; border: 1px solid #9a7a4a; border-radius: 5px; box-shadow: 0 6px 16px #0008; }
-.card.stone .sfilter label { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; font: 500 16px var(--body); color: #2e1c0a; cursor: pointer; }
-.card.stone .sfilter input { flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; accent-color: #1f4f8f; }
+.card:is(.stone, .flight) .sfilter .menu { position: absolute; top: 48px; right: 0; z-index: 3; min-width: 200px; padding: 4px 0; background: #f4e6c2; border: 1px solid #9a7a4a; border-radius: 5px; box-shadow: 0 6px 16px #0008; }
+.card:is(.stone, .flight) .sfilter label { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; font: 500 16px var(--body); color: #2e1c0a; cursor: pointer; }
+.card:is(.stone, .flight) .sfilter input { flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; accent-color: #1f4f8f; }
 .card.stone .list.road { height: 440px; flex: 0 1 auto; } .card.stone .list .none { margin: 40px 0; } .card.stone .list.road:has(.none) { height: 150px; }
 .card.stone .top { display: flex; justify-content: center; align-items: center; gap: 16px; } #questcard .card.stone .top .tolore { margin: 10px 0 0; } #questcard .card.stone .go { flex: none; min-height: 48px; }
 #questcard .card.stone .toarms { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 44px; margin: 8px 0 0; padding: 0 12px; font: 15px var(--title); color: var(--btn-text); background: var(--btn-alt); border: 0; border-radius: 5px; box-shadow: var(--btn-edge); text-shadow: var(--outline); } .card.stone .rwinfo .by { margin: 0 0 6px; font: 500 15px var(--body); color: #5a4426; }
@@ -338,8 +338,9 @@ body.firstmove:not(.menu):not(.tablet):not(.arrows) .btn.strike::after { content
 /* The breadcrumb in the quest log: the quests have moved, fly there. */
 #quests .q.crumb span { color: #e8c872; } #quests .q.crumb { cursor: default; }
 /* The flight master's list of zones: a row each (name, and what kind of place), those your quests need marked. */
-#questcard .card.flight { max-height: 86vh; overflow-y: auto; }
-#questcard .card.flight { width: min(340px, 92vw); }
+#questcard .card.flight { width: min(340px, 92vw); max-height: 86vh; display: flex; flex-direction: column; overflow: hidden; }
+#questcard .card.flight .zones { flex: 0 1 auto; min-height: 270px; align-content: flex-start; overflow-y: auto; margin: 0 -6px; padding: 0 6px; } /* (never shorter than the filters dropped over it) */
+#questcard .card.flight .sfilter .con { padding: 2px 10px; border-radius: 9px; background: #2a1c10; font-weight: 600; }
 #questcard .card.flight .none { margin: 10px 0 4px; font-size: 16px; color: #5a3e1c; }
 #questcard .card.inn .ok { display: block; width: 100%; margin: 10px 0 0; } /* (the innkeeper's choices, one to a row) */
 #questcard .zones { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }

@@ -28,6 +28,7 @@ repo, so progress survives a cleared browser and moves between devices, a run in
 | GitHub token (this device only, never uploaded) | `warrior-github-token` | `src/ui/github.ts` |
 | Sound on or off (this device only) | `warrior-muted` | `src/ui/audio.ts` |
 | The quest tracker's zones folded (tapping a zone's name; a new quest there unfolds it: a list of zone ids; this device only) | `laststand-quests-folded` | `src/main.ts` |
+| Which zones the flight master lists (his Filters: the colours ticked, `white` till changed; this device only) | `laststand-flight-filter` | `src/main.ts` |
 
 ## The run in progress
 
