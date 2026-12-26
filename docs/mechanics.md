@@ -1456,7 +1456,8 @@ block button, no parry window.
   follow the arrow to your body. The board, flight master and trainer's hints lead you there by the gold arrow first and only
   say "tap" once you're near enough for a tap to work.
   Two are said once, for 7 s: the big button pressed 3 times in 6 s while cooling in a fight ("Auto attack swings for you.
-  Use abilities as they light up."), and the first full fury ring. What's been done counts for every character on the
+  Use abilities as they light up."), and the first full fury ring. Pressing on through the global cooldown (3 presses in 6 s, each after
+  the first in the same cooldown) says how it works, once each time the game's opened. What's been done counts for every character on the
   device; one already at level 10 when hints came in is past them all. Settings → Gameplay: **Helper tips** off hides them,
   **Reset hints** brings them all back. The flight master, with no quest taken, says to take quests from the board first.
 - **Movement** (Settings → Gameplay → Movement, `questfall-joystick`): **Drag** (a phone's default), **Joystick** (the
@@ -1487,7 +1488,7 @@ block button, no parry window.
 | Dual wielding | 1.8 s | 29 main hand, 14.5 off hand | 24 |
 
 - Reach **1.7 m**; a swing's blow lands 0.16 s in.
-- **The global cooldown** (`GCD`, every class; Steve 2026-12-25): **1.2 s** after any move before the next. The interrupts (Pummel, Scatter Shot and their
+- **The global cooldown** (`GCD`, every class; Steve 2026-12-25): **1.0 s** after any move before the next (on trial from 2026-12-26; 1.2 s before). The interrupts (Pummel, Scatter Shot and their
   twins) neither wait for it nor start it. The buttons go dark and clear clockwise behind a bright hand, then glint, one waiting its turn ringed in its colour.
 - **Your hit table** against an enemy's blow: **dodge** 5% + 0.1% per Agility; **parry** by style (shield 5%,
   two-handed 8%, dual wield 6%) + 0.05% per Strength (talents add); each at most **30%**. A parry staggers the attacker

@@ -494,7 +494,7 @@ export const STEALTH = 0.5;
 export const NORMAL_SWING = 43;
 export const ABILITY_SCALE: Record<Style, number> = { shield: 1.3, two: 1.65, dual: 1.15 };
 /** The global cooldown: seconds after an instant ability before another. */
-export const GCD = 1.2; // (WoW's rhythm, Steve 2026-12-25; none, as Diablo's, from 2026-12-20. A press while it runs is kept, PRESS.)
+export const GCD = 1.0; // (1.2 at first, WoW's rhythm, Steve 2026-12-25; 1.0 on trial from 2026-12-26: "a clean 1.0s"; none, as Diablo's, from 2026-12-20. A press while it runs is kept, PRESS.)
 /** The moves outside it: they neither wait for it nor start it (the interrupts: Pummel, Scatter Shot and their twins), as WoW's. */
 export const OFF_GCD: string[] = ['pummel', 'scatter'];
 /** The channelled spells, WoW's own (Steve 2026-12-25): standing still, one tick `every` s, each `each` times what the move
@@ -1857,8 +1857,9 @@ export const JUNK_KINDS: { match: RegExp; mat: 'ore' | 'leather' | 'cloth' | 'he
 /** New players' one-off hints (Steve's kids, 2026-12-19): the big button pressed `mashes` times within `mashWithin` ms
  *  while it's cooling in a fight says auto attack does the hitting; the ghost stick shows till you've run `moved` s.
  *  The next thing to do is named once it's gone undone `wait` s (in a fight, `fight` s), `above` px over the frames
- *  (Steve 2026-12-24); a player with a character of level `veteran` when hints came in is past them all. */
-export const HINT = { mashes: 3, mashWithin: 6000, moved: 4, wait: 4, fight: 1, above: 14, veteran: 10, sight: 14 };
+ *  (Steve 2026-12-24); a player with a character of level `veteran` when hints came in is past them all. `eager` presses
+ *  within `eagerWithin` ms, each a second or later one in the same global cooldown, say how it works (Steve 2026-12-26). */
+export const HINT = { mashes: 3, mashWithin: 6000, eager: 3, eagerWithin: 6000, moved: 4, wait: 4, fight: 1, above: 14, veteran: 10, sight: 14 };
 /** Two taps of the big button within this many ms: auto-run on or off, out of a fight (Steve 2026-12-19). */
 export const DOUBLE_TAP = 320;
 /** Auto-running with the big button the only stick (Steve 2026-12-20): a drag anywhere steers it and it keeps on; a quick
