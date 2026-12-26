@@ -1131,7 +1131,7 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   scorpid: { hp: 230, radius: 0.55, speed: 3.6, windup: 0.95, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.6, damage: 15, arc: 1.3, poise: true, knockScale: 0.55, spawn: 0.6, hurt: 0.25, clipAttack: 'Scorpid_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   // Worgs (scripts/blender/worg.py, a new body on Quaternius's wolf rig): the haunted woods' Worg, as Classic
   // Silverpine's and Duskwood's worgs: a wolf grown huge and savage, a great black mane; quick, in packs, a lunging bite.
-  // The felhound (scripts/blender/felhound.py, a new body on Quaternius's wolf rig): a demon's hunting hound, as Classic
+  // The felhound (scripts/blender/oldhounds.py, a new body on Quaternius's wolf rig): a demon's hunting hound, as Classic
   // Felwood's and the Blasted Lands' felhounds: two tentacles, an eyeless jaw, bone horns; parked by Moonwood's fel
   // circle with the satyrs until Felwood is built. Tough and quick, a savage bite.
   // The plaguehound (scripts/blender/plaguehound.py, a new body on Quaternius's wolf rig): Classic's Eastern Plaguelands
@@ -1758,7 +1758,7 @@ export const PET_FAMILIES: Record<PetFamily, { name: string; model: EnemyType; f
   thrall: { name: 'Ghoul', model: 'ghoul', from: [], height: 1.7, radius: 0.45, hp: 0.9, damage: 0.9, speed: 1.2, taken: 1, trait: 'Risen to fight at his side', raised: true },
   voidwalker: { name: 'Voidwalker', model: 'voidwalker', from: [], height: 2.0, radius: 0.55, hp: 1.6, damage: 0.65, speed: 0.95, taken: 0.75, trait: 'The tank: takes less, and its threat draws everything near its target', demon: true, level: 10 },
   succubus: { name: 'Succubus', model: 'succubus', from: [], height: 1.9, radius: 0.45, hp: 0.85, damage: 1.35, speed: 1.1, taken: 1, trait: 'Lash of Pain hits hardest; her first lash on each foe seduces it, holding it still', demon: true, level: 20 },
-  felhound: { name: 'Felhunter', model: 'felhound', from: [], height: 2.2, radius: 0.5, hp: 1.15, damage: 1, speed: 1.2, taken: 1, trait: 'Spell Lock: its bites hit casters harder and always break their spells', demon: true, level: 30 },
+  felhound: { name: 'Felhunter', model: 'felhound', from: [], height: 2.35, radius: 0.5, hp: 1.15, damage: 1, speed: 1.2, taken: 1, trait: 'Spell Lock: its bites hit casters harder and always break their spells', demon: true, level: 30 },
 };
 /** The Hunter's beasts, tamed from mobs she has slain. */
 export const PET_IDS = (Object.keys(PET_FAMILIES) as PetFamily[]).filter(f => !PET_FAMILIES[f].demon && !PET_FAMILIES[f].totem && !PET_FAMILIES[f].raised);
