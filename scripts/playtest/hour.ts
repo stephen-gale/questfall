@@ -1,9 +1,8 @@
 import { Play, D, SIDE, boardAt, zone, TICK, QUESTS, tal } from './lib';
 import { con } from '../../src/engine/talents';
-import { RACE_HOME, type RaceId } from '../../src/ui/races';
+import { RACE_CITY, RACE_HOME, homeSeed, type RaceId } from '../../src/ui/races';
 import { newGame, bountiesReady, isErrand, setStyle, trainerOf, flights, zoneLevelOf } from '../../src/engine/sim';
 import { zoneSeed } from '../../src/engine/world';
-import { seedFor } from '../../src/engine/sides';
 import { CLASSES, starterGear, slotsFor, usable, type ClassId } from '../../src/engine/loot';
 import { ABILITIES, PROFESSIONS } from '../../src/engine/tuning';
 import { xpToNext } from '../../src/engine/talents';
@@ -14,7 +13,7 @@ if (process.env.CRAFTS) PROFESSIONS.on = true;
 const E = process.env, out = E.OUT ?? '/tmp/hour.jsonl', MAX = +(E.MAX ?? 60) * 60 / TICK, RACE = (E.RACE ?? (SIDE === 'horde' ? 'orc' : 'human')) as RaceId; // (RACE=: whose starting zone they wake in; SIDE= must be its side)
 for (const cls of (E.CL ?? CLASSES.join()).split(',') as ClassId[]) {
   const t00 = Date.now(), pr: any = { ...parseProfile(null), cls, trained: [], ranks: {}, gold: 0, skills: [], worn: { ...starterGear(cls) }, bag: [] };
-  const seed = +(E.SEED ?? 3), P = new Play(newGame(seed, zoneSeed(seedFor(seed, SIDE), RACE_HOME[RACE]), { ...buildOf(pr), level: 1, xp: 0, bounty: true, lands: true } as any));
+  const seed = +(E.SEED ?? 3), P = new Play(newGame(seed, zoneSeed(homeSeed(seed, RACE), RACE_HOME[RACE]), { ...buildOf(pr), level: 1, xp: 0, bounty: true, lands: true, city: RACE_CITY[RACE] } as any));
   const got = { hand: 0, kill: 0, find: 0 }, lv: any[] = [], sum = { ...got }; let killLv = 0; // (XP by where it's from, each level's: handed in at the board, kills, places found; killLv: kills' XP so far, in levels)
   const quests: any[] = [], train: string[] = [], dry: string[] = []; const T: any = {}, mats: Record<string, number> = {}; let mark: any = null, items: string[] = [];
   const now = () => +(P.ticks * TICK / 60).toFixed(1);

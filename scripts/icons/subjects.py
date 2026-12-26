@@ -1,4 +1,4 @@
-"""The things the painted icons show that the game has no model of: skulls, fists, hands, paws, jaws, arrows, boots, wings...
+"""The things the painted icons show that the game has no model of: skulls, hands, paws, jaws, arrows, boots, wings...
 Each is a function of points for `solid` (kit.py), about two across, facing you."""
 from kit import *
 
@@ -23,41 +23,6 @@ def skull(m=BONE, jaw=0.0, eyes=None):
                 e = rod(p, (x, a, z - .03), (x * 1.02, b, z), .05, .038); t = e if t is None else np.minimum(t, e)
         out = [(np.minimum(d, j), m), (t, FANG if m is BONE else m)]
         if g: out.append((np.minimum(ball(p, (-.25, .02, .4), .085), ball(p, (.25, .02, .4), .085)), g))
-        return out
-    return parts
-
-
-def fist(m=SKIN, cuff=None, guard=False, glove=None):
-    """A fist held up, its curled fingers towards you and the thumb folded across them, each a chain of joints as a hand's are (the bag's
-    gloves are made the same way: src/gearShots.ts); `guard`: a studded knuckleduster and a band at the wrist; `glove`: a fingerless glove, its
-    edge turned back on each finger, strapped at the wrist."""
-    F = []
-    for i, (x, y, L, r) in enumerate(((-.45, .4, .46, .168), (-.145, .47, .52, .172), (.16, .43, .49, .166), (.44, .31, .42, .148))):
-        u = (i - 1.5) * .035; F.append((r, [(x * .92, y - .1, -.32), (x, y + .02, .1), (x - u, y - .1, .36), (x - u * 2.4, y - L, .4), (x - u * 2.4, y - L - .06, .14)]))
-    def parts(p):
-        d = join(box(p, (0, .02, -.2), (.55, .4, .24), .2), ball(p, (-.3, -.42, .02), (.36, .34, .34)), .16); d = join(d, ball(p, (.3, -.4, -.02), (.32, .36, .3)), .16)  # (the hand, and the two pads of its heel)
-        f = None
-        for r, q in F:
-            a = join(rod(p, q[0], q[1], r * 1.02, r * 1.08), rod(p, q[1], q[2], r * 1.08, r * 1.04), .05); a = join(a, rod(p, q[2], q[3], r * 1.04, r * .9), .035); a = join(a, rod(p, q[3], q[4], r * .9, r * .8), .03)
-            f = a if f is None else np.minimum(f, a)
-        t = join(rod(p, (-.44, -.52, .0), (-.66, -.2, .3), .2, .175), rod(p, (-.66, -.2, .3), (-.34, -.06, .62), .175, .165), .06); t = join(t, rod(p, (-.34, -.06, .62), (.04, -.13, .66), .165, .125), .03)
-        w = cuff or m; arm = rod(p, (.02, -.5, -.1), (.04, -1.0, -.16), .36, .36)
-        if glove:
-            g = None
-            for r, q in F:
-                n = V(*q[3]) - V(*q[2]); c = V(*q[2]) + n * .3; n /= np.sqrt(n @ n); h = (p - c) @ n; e = np.maximum(join(rod(p, q[0], q[1], r * 1.1, r * 1.16), join(rod(p, q[1], q[2], r * 1.16, r * 1.12), rod(p, q[2], q[3], r * 1.12, r * 1.04), .03), .05), h)
-                e = np.minimum(e, np.maximum(rod(p, q[2], q[3], r * 1.24, r * 1.2), np.abs(h + .03) - .035)); g = e if g is None else np.minimum(g, e)
-            b = V(-.34, -.06, .62) - V(-.66, -.2, .3); c = V(-.66, -.2, .3) + b * .4; b /= np.sqrt(b @ b); h = (p - c) @ b; b0 = np.maximum(join(rod(p, (-.44, -.52, .0), (-.66, -.2, .3), .22, .2), rod(p, (-.66, -.2, .3), (-.34, -.06, .62), .2, .185), .06), h)
-            g = join(np.minimum(g, b0), join(d, arm, .16) - .02, .03)
-            strap = np.maximum(rod(p, (.02, -.5, -.1), (.04, -1.0, -.16), .45, .45), np.abs(p[:, 1] + .84 - p[:, 0] * .1) - .1)
-            return [(np.minimum(f, t), m), (g, glove), (strap, w), (rod(p, (.04, -.98, -.16), (.08, -1.9, -.26), .4, .5), glove), (box(p, (-.12, -.85, .34), (.12, .13, .06), .03), GOLD)]
-        out = [(np.minimum(join(join(d, arm, .16), f, .025), t), m), (rod(p, (.04, -.98, -.16), (.08, -1.9, -.26), .43, .54), w)]
-        if guard:
-            c = [(q[2][0] * .3 + q[3][0] * .7, q[2][1] * .85 + q[3][1] * .15 + .05, q[2][2] + r + .0) for r, q in F]; k = rod(p, (c[0][0] - .14, c[0][1] - .1, c[0][2] - .12), c[0], .06, .085)
-            for a, b in zip(c, c[1:]): k = join(k, rod(p, a, b, .085), .03)
-            k = join(k, rod(p, c[3], (c[3][0] + .13, c[3][1] - .08, c[3][2] - .14), .085, .06), .03)
-            for x, y, z in c: k = join(k, rod(p, (x, y, z), (x, y + .03, z + .13), .1, .045), .03)
-            out.append((k, guard)); out.append((hoop(rot(p - V(.04, -.98, -.16), x=90), (0, 0, 0), .42, .075), guard))
         return out
     return parts
 

@@ -69,7 +69,7 @@ import { fetchWorn } from './ui/tierSets';
 import { heroOf } from './ui/physique';
 import { figureFor, loadModels, request, requestAhead, type ModelKey } from './ui/models';
 import { randomName } from './ui/famousNames';
-import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_HOME, RACE_NAMES, SEX_NAMES, bornAs, factionOf, raceOf, racesFor, sexOf, shotOf, type Faction, type RaceId, type Sex } from './ui/races';
+import { FACTIONS, RACE_CITY, homeSeed, HORDE_OPEN, RACE_BLURB, RACE_HOME, RACE_NAMES, SEX_NAMES, bornAs, factionOf, raceOf, racesFor, sexOf, shotOf, type Faction, type RaceId, type Sex } from './ui/races';
 import { guardName, isGarrison } from './engine/garrison';
 import { rankName, rivalName, RIVALS, typeOfRival, type Rival } from './engine/rivals';
 import { View, shapeOf, LOOT_COLOURS, coatOf, enemyFigure, enemyModel, enemyReady, idleClip, mobModels, questMob, setFlight } from './ui/view';
@@ -557,7 +557,7 @@ async function start() {
     const where = homeTown(state).name;
     return `<div class="head"><div class="ic hs">${HEARTH_ICON}</div><div><h3>Hearthstone</h3><small>Item</small></div></div>`
       + `<div class="row"><span>${HEARTH.cast} sec cast</span><span>No cooldown</span></div>`
-      + (state.bounty ? `<p class="what">Returns you to ${esc(cityName(state.townSeed))}.</p>` : `<p class="what">Returns you to the inn at ${esc(where)}. Speak to the innkeeper at any tavern to change it.</p>`) + `<p class="num">Being hit sets the cast back ${HEARTH.pushback} sec.</p>`;
+      + (state.bounty ? `<p class="what">Returns you to ${homeOf(state) === 'town' ? esc(cityName(state.townSeed)) : `the quest board in ${esc(where)}`}.</p>` : `<p class="what">Returns you to the inn at ${esc(where)}. Speak to the innkeeper at any tavern to change it.</p>`) + `<p class="num">Being hit sets the cast back ${HEARTH.pushback} sec.</p>`;
   };
   const tipEl = $('tip');
   /** Show a tooltip above the button held (clear of the thumb), kept on screen. */
@@ -986,8 +986,8 @@ async function start() {
    *  Normal till you tick more; kept on this device. */
   const HARDNESS: [Con, string][] = [['skull', 'Impossible'], ['red', 'Difficult'], ['white', 'Normal'], ['green', 'Easy'], ['grey', 'Trivial']];
   const flyShown = new Set<Con>((() => { try { const v = JSON.parse(localStorage.getItem('laststand-flight-filter') ?? ''); return Array.isArray(v) ? v : ['white']; } catch { return ['white']; } })());
-  /** The flight master's list: every zone you can fly to, highest level first, and your side's cities; the zones you have
-   *  quests in on top, whatever the filters say. */
+  /** The flight master's list: every zone you can fly to, your race's capital on top, then the zones you have quests
+   *  in, whatever the filters say, and the rest highest level first. */
   const openFlight = () => {
     // (Where the quests are, marked and first; the city too, with talent points to spend there.)
     const need = new Set<ZoneKind>(state.bounty ? bountyZones(state) : [state.questZone, ...state.givers.filter(g => g.status === 'taken' || g.status === 'done').map(g => g.where)]); // (Last Stand: the zones of the bounties you hold, first)
@@ -998,12 +998,16 @@ async function start() {
     const doing = (k: ZoneKind) => { const l = state.givers.filter(g => g.where === k && g.status !== 'offer'); return !l.length ? '' : cleared(k) ? 'Quests complete' : l.length === 1 ? '1 quest' : `${l.length} quests`; };
     const rank = (k: ZoneKind) => (qz(k) ? 3 : cleared(k) ? 1 : need.has(k) ? 2 : 0); // (the quests' zone on top, a row to itself)
     paused = true;
+    const own = RACE_CITY[raceOf(profile)], cities = capitals(state).sort((a, b) => Number(b === own) - Number(a === own)), errandAt = need.has('town') && hereKind(state) !== 'town' ? cities[0] : null; let allCities = false;
+    const cityRow = (c: City) => `<button class="zone${c === errandAt ? ' need' : ''}" data-city="${c}">${cityIcon(c)}<span class="zt"><b>${CITY_LABEL[c]}</b>${c === errandAt ? '<span>Talents</span>' : ''}</span></button>`;
     const rows = () =>
+      // (Your race's own capital, and your side's others when they're asked for: Steve 2026-12-26.)
+      cities.filter(c => c === own).map(cityRow).join('')
+      + (cities.some(c => c !== own) ? `<button class="more" aria-expanded="${allCities}">All cities <span class="caret">▾</span></button>` : '')
+      + (allCities ? cities.filter(c => c !== own).map(cityRow).join('') : '')
       // (One to a row, full width; those a taken quest needs, or the city with one to hand in, first and edged gold.)
-      [...flights(state)].filter(k => k !== 'town' && (rank(k) || flyShown.has(con(level(k), state.level))))
-        .sort((a, b) => rank(b) - rank(a) || level(b) - level(a) || Number(b === home) - Number(a === home)).map(k => `<button class="zone${cleared(k) ? ' cleared' : need.has(k) ? ' need' : ''}${qz(k) ? ' quest' : ''}${zoneLock(state, k) ? ' low' : ''}" data-zone="${k}">${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b>${levelLine(k, doing(k))}${zoneLock(state, k) ? `<span class="unlock">Quests from level ${zoneLock(state, k)!.level}</span>` : ''}</span></button>`).join('')
-      // (Then your side's capitals, the one you left last first: Steve 2026-12-25.)
-      + capitals(state).sort((a, b) => Number(b === city()) - Number(a === city())).map(c => `<button class="zone${c === city() && need.has('town') ? ' need' : ''}" data-city="${c}">${cityIcon(c)}<span class="zt"><b>${CITY_LABEL[c]}</b>${c === city() && need.has('town') ? '<span>Talents</span>' : ''}</span></button>`).join('');
+      + [...flights(state)].filter(k => k !== 'town' && (rank(k) || flyShown.has(con(level(k), state.level))))
+        .sort((a, b) => rank(b) - rank(a) || level(b) - level(a) || Number(b === home) - Number(a === home)).map(k => `<button class="zone${cleared(k) ? ' cleared' : need.has(k) ? ' need' : ''}${qz(k) ? ' quest' : ''}${zoneLock(state, k) ? ' low' : ''}" data-zone="${k}">${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b>${levelLine(k, doing(k))}${zoneLock(state, k) ? `<span class="unlock">Quests from level ${zoneLock(state, k)!.level}</span>` : ''}</span></button>`).join('');
     questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
       + `<div class="sfilter"><button class="alt" aria-expanded="false">Filters <span class="caret">▾</span></button><div class="menu" hidden>${HARDNESS.map(([c, name]) => `<label><input type="checkbox" data-con="${c}" ${flyShown.has(c) ? 'checked' : ''}><span class="con ${c}">${name}</span></label>`).join('')}</div></div>`
       + `<div class="zones">${rows()}</div></div>`; // (no "New town": the city is one, hand-built, Steve 2026-12-16)
@@ -1019,6 +1023,7 @@ async function start() {
       sfx.pick(); list.innerHTML = rows(); list.scrollTop = 0;
     });
     list.addEventListener('click', e => {
+      if ((e.target as HTMLElement).closest('.more')) { allCities = !allCities; sfx.pick(); list.innerHTML = rows(); return; }
       const b = (e.target as HTMLElement).closest<HTMLElement>('.zone'); if (!b) return;
       if (b.dataset.city) { pendingFly = 'town'; pendingCity = b.dataset.city as City; } else pendingFly = b.dataset.zone as ZoneKind;
       sfx.fly(); closeQuest();
@@ -1318,7 +1323,7 @@ async function start() {
     if (!r || (!staleRun(r) && cityless(r.state.townSeed) === cityless(townSeedOf()))) return r; // (a race of the other side now: that side's world)
     try {
       const k = zoneKind(r.state.worldSeed), sd = typeof r.state.seed === 'number' ? r.state.seed : (Math.floor(Math.random() * 1e9) % 1000000) + 1;
-      const laid = (k: ZoneKind, old: Partial<State>) => carryOver(newGame(sd, zoneSeed(townSeedOf(), k), buildOf(profile)), old);
+      const laid = (k: ZoneKind, old: Partial<State>) => carryOver(newGame(sd, zoneSeed(townSeedOf(), k), { ...buildOf(profile), city: cityOf(townSeedOf()) }), old);
       let st = laid(k, r.state);
       if (isRift(k) && !st.rift?.on) st = laid('town', { ...r.state, phase: 'fight', player: { ...r.state.player, pos: { x: NaN, z: NaN } } }); // (in a dungeon with no rift to it any more: the city)
       return { ...r, v: RUN_VERSION, state: st, runTime: r.runTime || 0, runLost: r.runLost || 0 };
@@ -1386,9 +1391,9 @@ async function start() {
   let updateReady = false;
   /** The character's town: its seed, made the first time, on their own side (sides.ts). */
   const newTownSeed = () => (Math.floor(Math.random() * 1e9) % 1000000) + 1;
-  const townSeedOf = () => { if (!profile.townSeed) { profile.townSeed = newTownSeed(); saveProfile(profile); } return seedFor(profile.townSeed, homeSide(profile.race)); };
+  const townSeedOf = () => { if (!profile.townSeed) { profile.townSeed = homeSeed(newTownSeed(), raceOf(profile)); saveProfile(profile); } return seedFor(profile.townSeed, homeSide(profile.race)); };
   /** A character with no world yet, where they set out from. */
-  const setOut = () => { const k = startsIn(profile); return newGame(seed, zoneSeed(townSeedOf(), k), { ...buildOf(profile), ...(k === 'town' ? {} : { lands: true }) }); };
+  const setOut = () => { const k = startsIn(profile); return newGame(seed, zoneSeed(townSeedOf(), k), { ...buildOf(profile), city: cityOf(townSeedOf()), ...(k === 'town' ? {} : { lands: true }) }); };
   /** Start Run: a loading card first (the place takes a moment to lay out), painted before the work begins. */
   let starting = false;
   const startRun = () => {

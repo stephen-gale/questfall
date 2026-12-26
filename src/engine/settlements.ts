@@ -5,6 +5,7 @@
 
 import { PACT_KITS, SHARED_KITS, type Kit } from './pactTowns';
 import type { Faction } from './sides';
+import { CAMP_LIES, LIES, PACT_LIES, type Lie } from './townLies';
 
 /** Colours for a style's roofs (and awnings), plaster, stone and timber: the pack's own where left out. */
 export interface Paint { roof: number; plaster?: number; stone?: number; wood?: number }
@@ -68,7 +69,7 @@ const DRESS: Record<SettleStyle, Bit[]> = {
 
 /** A zone's settlement: its style, its banners' colour, the big building it's sure to have, how many hide tents stand
  *  among its houses, and whether its wall (WALLED, town.ts) is a palisade of stakes. */
-export interface Settle { style: SettleStyle; banner: 'blue' | 'red' | 'green' | 'yellow'; big?: 'church' | 'lumbermill' | 'windmill' | 'blacksmith'; tents?: number; stakes?: boolean; /** The Horde's own buildings, where it's a town of theirs (pactTowns.ts), in place of the pack's houses. */ kit?: Kit }
+export interface Settle { style: SettleStyle; banner: 'blue' | 'red' | 'green' | 'yellow'; big?: 'church' | 'lumbermill' | 'windmill' | 'blacksmith'; tents?: number; stakes?: boolean; /** Which side of it things stand on, as in WoW's (townLies.ts). */ lie?: Lie; /** The Horde's own buildings, where it's a town of theirs (pactTowns.ts), in place of the pack's houses. */ kit?: Kit }
 const s = (style: SettleStyle, banner: Settle['banner'], big?: Settle['big'], tents = 0, stakes = false): Settle => ({ style, banner, big, tents, stakes });
 /** Each settlement after its WoW town (a dungeon's camp after the country round its way in). */
 export const SETTLES: Record<string, Settle> = {
@@ -118,6 +119,7 @@ const CAMP_SETTLES: Record<string, Settle> = {
 };
 const DEATHLESS = new Set(['hillsbrad', 'plague', 'howlingfjord']);
 const PACT_SETTLES: Record<string, Settle> = Object.fromEntries(Object.entries(PACT_STYLE).map(([k, style]) => [k, { ...s(style, DEATHLESS.has(k) ? 'green' : 'red'), kit: PACT_KITS[k] }]));
+for (const [all, lies] of [[SETTLES, LIES], [PACT_SETTLES, PACT_LIES], [CAMP_SETTLES, CAMP_LIES]] as const) for (const [k, lie] of Object.entries(lies)) all[k].lie = lie;
 /** A zone's settlement, as a side finds it. */
 export const settleOf = (k: string, side: Faction): Settle | undefined => awayOf(k, side) ?? SETTLES[k];
 /** The same, only where a side's town isn't the zone's own. */

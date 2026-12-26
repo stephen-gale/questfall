@@ -1,15 +1,15 @@
 // A new character's first quest (OPENING), and packs that grow with your level (ARPG.pack).
 import { describe, expect, it } from 'vitest';
-import { boardAt, homeOf, packSize, questDef } from './sim';
+import { boardAt, hereKind, homeOf, packSize, questDef, trainerOf } from './sim';
 import { mods } from './talents';
 import { ZONES, standable, zone, zoneSeed } from './world';
 import { inTown } from './town';
-import { RACES } from '../ui/races';
+import { RACES, RACE_CITY, homeSeed } from '../ui/races';
 import { startsIn } from '../ui/profile';
 import { hasQuests } from './maps';
 import { questsFor } from './maps/pact';
-import { homeSide, seedFor } from './sides';
-import { CLASS_ABILITIES, MONEY, ZONE_LEVEL } from './tuning';
+import { cityOf, seedFor } from './sides';
+import { CLASS_ABILITIES, HEARTH, MONEY, ZONE_LEVEL } from './tuning';
 import { byBoard, newGame, run, secs } from './testkit';
 
 describe('packs, and the opening (Steve 2026-12-23 and 25)', () => {
@@ -29,10 +29,11 @@ describe('packs, and the opening (Steve 2026-12-23 and 25)', () => {
   });
   it('a new character of any race is set down in their own starting zone\'s settlement, its board stocked and the city a Hearthstone away', () => {
     for (const race of RACES) {
-      const k = startsIn({ level: 1, race }), s = newGame(5, zoneSeed(seedFor(7, homeSide(race)), k), { cls: 'knight', trained: [], ranks: {}, lands: true }), z = zone(s.worldSeed), at = boardAt(s)!;
+      const k = startsIn({ level: 1, race }), s = newGame(5, zoneSeed(homeSeed(7, race), k), { cls: 'knight', trained: [], ranks: {}, lands: true, city: RACE_CITY[race] }), z = zone(s.worldSeed), at = boardAt(s)!;
       expect(ZONE_LEVEL[k as 'plains'], race).toBe(1); expect(z.kind).toBe(k); expect(s.questZone).toBe(k); expect(inTown(z.town!, s.player.pos), race).toBe(true);
       expect(s.player.pos).toEqual(z.flight.land); expect(s.camps.some(c => c.swarm), race).toBe(true); expect(Math.hypot(at.x - s.player.pos.x, at.z - s.player.pos.z), race).toBeLessThan(40);
-      s.player.pos = { x: at.x, z: at.z + 2 }; const r = run(s, 30, { board: k }); expect(r.s.givers.filter(g => g.status === 'taken' && g.where === k), race).toHaveLength(3); expect(homeOf(r.s)).toBe('town');
+      s.player.pos = { x: at.x, z: at.z + 2 }; const r = run(s, 30, { board: k }); expect(r.s.givers.filter(g => g.status === 'taken' && g.where === k), race).toHaveLength(3); expect(homeOf(r.s)).toBe('town'); expect(cityOf(r.s.townSeed), race).toBe(RACE_CITY[race]);
+      const home = run(r.s, secs(HEARTH.cast + 1), { hearth: true }).s; expect(hereKind(home), race).toBe('town'); expect(trainerOf(home), race).toBeTruthy(); // (out of the settlement and into their own capital)
     }
     expect(startsIn({ level: 2, race: 'orc' })).toBe('town'); expect(startsIn({ level: 55, asleep: true })).toBe('enclave');
   });

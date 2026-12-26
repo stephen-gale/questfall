@@ -159,6 +159,7 @@ but show the zone's level and are hit as often as the rest. A difficulty setting
   Hillsbrad Foothills 23; Thousand Needles 24; Wetlands 27; Alterac Mountains 28; Arathi Highlands 29; Desolace 32; Dustwallow Marsh 34; Stranglethorn Vale 36; Swamp of Sorrows 37;
   Badlands 39; the Hinterlands 41; Feralas 42; Tanaris 44; Searing Gorge 45; Blasted Lands 47; Azshara 48; Un'Goro Crater 49; Felwood 50; Burning Steppes, Western Plaguelands 53;
   Winterspring 54; Plaguelands: The Scarlet Enclave 55 (Death Knights only); Deadwind Pass 57; Eastern Plaguelands, Silithus, Moonglade 58; all of Outland and Northrend 60. Each side has two white zones or more at every level (`opening.test.ts`).
+- **Your race's own capital is at the top of the flight master's list**, and **All cities** under it shows your side's others (Steve 2026-12-26).
 - **The flight master lists only Normal zones** until you tick more under **Filters** (Steve 2026-12-26): Impossible (skull), Difficult (red), Normal (white), Easy (green), Trivial (grey), after WoW's
   quest difficulties; kept on the device. Highest level first; the zones you hold quests in are always listed, on top, and your side's cities at the foot.
 - **They stay low at 60** (Steve 2026-12-26, "old zones stay low"): there you quest in Outland, Northrend and the last few of the old world.
@@ -166,7 +167,7 @@ but show the zone's level and are hit as often as the rest. A difficulty setting
 - Mobs of levels 1–9 have 70% of the health and damage, the rest coming back a little each level to full at 15 (`EASY`), and below level 6 quests ask half as many, to learn on.
 
 **The quest board** (Steve 2026-12-25: "Each zones settlement will have a bounty board, giving players 3 quests for that zone"; `boardSpot` in `town.ts`, `stockBoard`): one in every
-settlement your side has quests in, a few steps from where you land; none in the cities. It holds **three** quests, all of that zone, all to fight for, never two on the same mobs nor on those of the set before while
+settlement your side has quests in, by the middle of its green (Steve 2026-12-26); none in the cities. It holds **three** quests, all of that zone, all to fight for, never two on the same mobs nor on those of the set before while
 there are others, any of the zone's as likely as another but a boss (`RAMP.boss`, 5 times, never two sets running) and a slay quest against the other side's posts (`RAMP.assault`, 3 times). Taken together, handed in together at the same board, for a set's own XP, coin and an item; then the next
 three are up. Quests half done stay in the log while you're elsewhere, **nine at most, so three zones' sets** (`QUEST.log`; Steve 2026-12-26), those of the zone you're in at the top, and the board there waits for them. A character from before the boards keeps what it had earned: what was done is paid
 out as they next enter the world (`settle`), the rest is dropped.
@@ -834,16 +835,12 @@ out as they next enter the world (`settle`), the rest is dropped.
 - **A quest handed in** gives its XP (by its level, as below) and the **reward you picked** of its three, **straight into your
   bag** (two-handed weapons only from level 10, when you can use them). With the bag full it drops at your feet instead, and
   stays there ("Bag full" as you reach it) till you've made room and walk over it.
-- **The Hearthstone** (a round button bottom left, always shown, even inside the town it's set to; hidden only on the gryphon and as a ghost): a **5 s**
-  cast (he raises his hands in KayKit's `Spellcast_Long`, a blue light gathering round him), then you're **back at your
-  home inn**, by the tavern's door, wherever you were (a short fade while it comes in). **No cooldown.** Moving, attacking, an ability, tapping an
-  enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
-  turns auto attack off. A cast bar shows over his head, the inn's town under it.
-- **Your home inn** (Steve 2026-12-18): the city and **every settlement has a tavern**; tap it within `HEARTH.inn` (9 m) of
-  its middle and its **innkeeper** asks "Make this inn your home" (Welcome back, if it already is), and the Hearthstone
-  brings you there from then on ("<Town> is now your home"). Until you pick one it's **Goldshire's**, in Elwynn Forest
-  (`HOME`, `homeOf` in `sim.ts`). Kept with the character for good (`Recent.home`). Taverns are only for this (no selling
-  or training there), and a tavern **glows** like the other buildings you can use while it isn't your home.
+- **The Hearthstone** (a round button bottom left, always shown; hidden only on the gryphon and as a ghost): a **2.5 s**
+  cast (`HEARTH.cast`; he raises his hands in KayKit's `Spellcast_Long`, a blue light gathering round him), then you're, wherever you were (`homeOf`, `hearthSpot` in `sim.ts`):
+  - **before a quest board, while you hold quests** (Steve 2026-12-26): one whose quests are all done (the zone you're in first), else **the one you last took quests from**, finished or not;
+  - **else in your city**, by its flight master (always from a dungeon or raid, and from the settlement of a zone you hold quests in, so a second cast takes you on): your race's own capital, till you fly to another.
+  **No cooldown.** Moving, attacking, an ability, tapping an enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
+  turns auto attack off. A cast bar shows over his head, the town it's taking you to under it.
 - **Auto-run** (a round button beside the Hearthstone, its icon a painted boot in the colours of the boots he wears, `src/ui/gearIcons.ts`; Num Lock on a keyboard): tap it and he runs on
   the way the camera looks with no thumb on the screen, the button lit gold; **double-tapping the big button** (Charge)
   turns it on or off too, out of a fight (in one, two taps are two Charges; `DOUBLE_TAP` ms apart at most). While it's
@@ -966,13 +963,12 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   (`lookAhead` in `view.ts`).
 - **Where a new character starts** (Steve 2026-12-26): in their race's starting zone, as in WoW, set down in its settlement where a flight would land them, the quest board near
   (`RACE_HOME`, `startsIn` in `src/ui/profile.ts`; `Build.lands`): Humans in Elwynn Forest, Dwarves and Gnomes in Dun Morogh, Night Elves in Teldrassil, Draenei on Azuremyst Isle, Orcs and Trolls in Durotar, Tauren in Mulgore,
-  the Undead in Tirisfal Glades, Blood Elves in Eversong Woods. A Death Knight wakes in the Scarlet Enclave. The Hearthstone goes to the city from the start, which is how they first reach their trainer.
+  the Undead in Tirisfal Glades, Blood Elves in Eversong Woods. A Death Knight wakes in the Scarlet Enclave. The Hearthstone goes to their race's own capital from the start (`RACE_CITY`: Stormwind, Ironforge for Dwarves and Gnomes, Darnassus, the Exodar; Orgrimmar for Orcs and Trolls, Thunder Bluff, the Undercity, Silvermoon City), which is how they first reach their trainer; from then on, to the capital last flown to.
 - **The flight master**: one in your side's city (a gold **wing** over his head, a banner of
   his beast beside him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
   the city (with its name; from a city, your side's other capitals, five of them) and every zone out in the wild your side has quests in but the one you're in (by name, with its **level in its colour** under it (Steve 2026-12-25): the zones you hold quests in first, then the white ones, the red, the green and the grey, nearest your level first; those with no quests for you yet greyed at the foot, "Quests from level N"), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; each capital a view of itself), a zone you hold quests in (and the city, with a
   talent point to spend) edged and lit gold. Pick one and **his beast (gryphon, hippogryph, wyvern or bat) flies you there in real time** (Steve 2026-12-17: "have gryphons fly you there in real time, not just a loading screen"): up from beside him and out over the zone the way the other lies (`bearing`, from the zones' places on their continents), `FLIGHT.speed` (34 m/s), `FLIGHT.alt` (26 m) up, climbing and coming down over `FLIGHT.climb` (70 m); `FLIGHT.past` (30 m) out past the zone's edge, in the clouds (the mist, thinner in the air: 10 to 52 m), the zone you're bound for comes in under you without a break (the zones between are passed over in the clouds) and it flies on in over it and lands by its flight master (`fly`, `flyOn` and `inbound` in `sim.ts`; `Player.flight`, its leg 0 out, 1 in; events `takeoff`, `flew` with `shift`, `landed`). While you fly nothing about you stirs: no fights, no Hearthstone, nothing to steer (a flight across the map takes 10 to 20 s). You land beside its flight master, its camps asleep. Loot lying
   about comes with you; whatever was fighting you, and a boss, stay behind.
-- **The Hearthstone** brings you back to your home inn (Goldshire's till you set another at a tavern), by its door.
 - **Place names** (`src/engine/names.ts`, from the maps), the same every visit: each zone's, its settlement's and its
   landmarks' as close to WoW's own as a small change of spelling or word allows (Steve 2026-12-23, in place of the
   earlier rule against near-miss spellings). The table is in `docs/zone-maps.md`.

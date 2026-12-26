@@ -31,6 +31,12 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
 7. **One or two gates, where the roads to its farthest landmarks leave it** (`GATES`): on the side the way out really goes
    (2026-12-19). Each gate's road runs straight out a few cells before it may turn (`GATE_ROAD`) (`maps.test.ts`,
    "every wild zone has a small settlement").
+   **An open green in the middle** (Steve 2026-12-26: "Ensure when players fly to a zone they aren't surrounded by buildings or obstacles. It should
+   be a clear path around and out the town"; `GREEN`, `WAYS` in `src/engine/townLies.ts`): buildings, trees and solid props stand round it, room to walk
+   between any two. You land on it, nothing solid within 3 m but the flight master and his beast, no house between you and the camera, with a broad way to
+   the middle and out of every gate (`maps.test.ts`, "where you land is open ground").
+   **It lies loosely as its WoW town does** (Steve 2026-12-26): which side the flight master, the inn's house and the smithy or great building stand on is
+   its row in `LIES` (`PACT_LIES` for the Horde's own, `CAMP_LIES` for the Alliance's forts). A new zone needs one.
 8. Inside: a flight master and his gryphon, a market, at least four buildings. No quest
    givers and no inn: both are the city's alone (2026-12-20).
    Its look suits the zone (2026-12-23): a row in `SETTLES` (`src/engine/settlements.ts`) gives its paint, banners, big
@@ -103,8 +109,8 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
 29. Respawns are by time, not distance (2026-12-17).
 
 ### Quests
-30. **Every zone has a quest board in its settlement** (Steve 2026-12-25; `boardSpot` in `town.ts`), near the landing, where a side has quests there; three at a time, all for that zone, handed in there.
-    No dungeon or raid has quests (2026-12-24, `hasQuests`). A new zone needs open ground by its landing for the board and enough kinds of mob for sets that differ (`pact.test.ts` checks the board).
+30. **Every zone has a quest board in its settlement** (Steve 2026-12-25; `boardSpot` in `town.ts`), in the middle of the green or close to it (Steve 2026-12-26: "in the centre or near center of the town"), clear of the flight master's wing, at least 4 m from any building's walls and 5 m from any door, and never standing across a door on the screen (Steve 2026-12-26: "Ensure theres a minimum distance between the board and other buildings"; `BOARD`), where a side has quests there; three at a time, all for that zone, handed in there. **Camp fires and cooking spits stand clear** (Steve 2026-12-26: "Looks like a fire hazard being so close something else"): 3 m from any building, tent or fence, 4 m from a door, 2 m from anything else (`FIRE_GAP`, `fireSafe` in `town.ts`).
+    No dungeon or raid has quests (2026-12-24, `hasQuests`). A new zone needs enough kinds of mob for sets that differ (`pact.test.ts` checks the board).
 31. **At the zone's level**, whatever yours is (2026-12-25).
 32. **Only WoW's own kinds of objective**, and only fighting ones: slay, collect from bodies, Wanted, a boss at his lair.
 33. A quest's words must fit every zone it can turn up in (`src/engine/story.ts`): no naming one zone's country.
