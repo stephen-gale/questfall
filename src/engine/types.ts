@@ -184,6 +184,7 @@ export interface State {
   killsBy: Partial<Record<EnemyType, number>>; // this run's kills by type
   givers: Giver[]; // the quest givers whose quests matter: the quest zone's three, the zone you're in's three, and any whose quest you've taken (how many of its items or kills you have)
   globes?: { id: number; pos: Vec }[]; // Last Stand's health globes lying about (ARPG.globe)
+  took?: ZoneKind; // the zone whose board you last took quests at (the Hearthstone's way back)
   opened?: true; // the opening's swarm met (OPENING)
   risen?: number; // which of the Death Knight's first quests this is (WAKING.quests; past them, off to the trainer); gone once on the board
   sets?: number; // sets of three quests handed in at a board

@@ -159,6 +159,7 @@ but show the zone's level and are hit as often as the rest. A difficulty setting
   Hillsbrad Foothills 23; Thousand Needles 24; Wetlands 27; Alterac Mountains 28; Arathi Highlands 29; Desolace 32; Dustwallow Marsh 34; Stranglethorn Vale 36; Swamp of Sorrows 37;
   Badlands 39; the Hinterlands 41; Feralas 42; Tanaris 44; Searing Gorge 45; Blasted Lands 47; Azshara 48; Un'Goro Crater 49; Felwood 50; Burning Steppes, Western Plaguelands 53;
   Winterspring 54; Plaguelands: The Scarlet Enclave 55 (Death Knights only); Deadwind Pass 57; Eastern Plaguelands, Silithus, Moonglade 58; all of Outland and Northrend 60. Each side has two white zones or more at every level (`opening.test.ts`).
+- **Your race's own capital is at the top of the flight master's list**, and **All cities** under it shows your side's others (Steve 2026-12-26).
 - **The flight master lists only Normal zones** until you tick more under **Filters** (Steve 2026-12-26): Impossible (skull), Difficult (red), Normal (white), Easy (green), Trivial (grey), after WoW's
   quest difficulties; kept on the device. Highest level first; the zones you hold quests in are always listed, on top, and your side's cities at the foot.
 - **They stay low at 60** (Steve 2026-12-26, "old zones stay low"): there you quest in Outland, Northrend and the last few of the old world.
@@ -836,8 +837,8 @@ out as they next enter the world (`settle`), the rest is dropped.
   stays there ("Bag full" as you reach it) till you've made room and walk over it.
 - **The Hearthstone** (a round button bottom left, always shown; hidden only on the gryphon and as a ghost): a **2.5 s**
   cast (`HEARTH.cast`; he raises his hands in KayKit's `Spellcast_Long`, a blue light gathering round him), then you're, wherever you were (`homeOf`, `hearthSpot` in `sim.ts`):
-  - **before the quest board where your finished quests are handed in** (Steve 2026-12-26), if you hold a zone's quests, all of them done: the zone you're in first, then the first taken;
-  - **else in your city**, by its flight master (always from a dungeon or raid, and from beside that board, so a second cast takes you on): your race's own capital, till you fly to another.
+  - **before a quest board, while you hold quests** (Steve 2026-12-26): one whose quests are all done (the zone you're in first), else **the one you last took quests from**, finished or not;
+  - **else in your city**, by its flight master (always from a dungeon or raid, and from the settlement of a zone you hold quests in, so a second cast takes you on): your race's own capital, till you fly to another.
   **No cooldown.** Moving, attacking, an ability, tapping an enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
   turns auto attack off. A cast bar shows over his head, the town it's taking you to under it.
 - **Auto-run** (a round button beside the Hearthstone, its icon a painted boot in the colours of the boots he wears, `src/ui/gearIcons.ts`; Num Lock on a keyboard): tap it and he runs on

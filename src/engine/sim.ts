@@ -44,19 +44,21 @@ import { watchFacing, campMates, CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed
 /** The zone you're in, and your city. */
 export const hereKind = (s: State): ZoneKind => zoneKind(s.worldSeed);
 export const townOf = (s: State) => zone(zoneSeed(s.townSeed, 'town')).town!;
-/** The zone whose quests you hold, all done, and would hand in next: the one you're in first. None if you're at its board already, or in a dungeon
- *  (Steve 2026-12-26: from there it's your capital). */
-const handInZone = (s: State): ZoneKind | null => {
+/** The zone whose board the Hearthstone goes to: one whose quests are all done (the one you're in first), else the one you last
+ *  took quests at, finished or not (Steve 2026-12-26). None from a dungeon, nor from the settlement of a zone you hold quests in: on
+ *  from there it's your capital. */
+const hearthBoard = (s: State): ZoneKind | null => {
   if (!s.bounty || isRift(hereKind(s))) return null;
-  const here = hereKind(s), at = boardAt(s), l = bountyZones(s).filter(k => k !== 'town' && allDone(s, k));
-  if (l.includes(here)) return at && len(sub(at, s.player.pos)) <= BOUNTY.reach ? null : here;
-  return l[0] ?? null;
+  const here = hereKind(s), t = zone(s.worldSeed).town, l = bountyZones(s).filter(k => k !== 'town' && s.givers.some(g => g.where === k && !g.risen && g.status !== 'offer'));
+  if (l.includes(here) && t && inTown(t, s.player.pos)) return null;
+  const done = l.filter(k => allDone(s, k));
+  return done.includes(here) ? here : done[0] ?? (s.took && l.includes(s.took) ? s.took : l[l.length - 1]) ?? null;
 };
-/** Where the Hearthstone brings you: to the board your finished quests are handed in at (Steve 2026-12-26), else home, your city
+/** Where the Hearthstone brings you: to a board while you hold quests (`hearthBoard`), else home, your city
  *  (before bounties, Steve 2026-12-18: the inn you last made your home at a tavern, in the city or any
  *  settlement; Goldshire's, Elwynn Forest's settlement, until you do). */
 export const HOME: ZoneKind = 'plains';
-export const homeOf = (s: State): ZoneKind => handInZone(s) ?? s.recent.home ?? (s.bounty ? 'town' : HOME); // (Last Stand: Stormwind till you set another inn)
+export const homeOf = (s: State): ZoneKind => hearthBoard(s) ?? s.recent.home ?? (s.bounty ? 'town' : HOME); // (Last Stand: Stormwind till you set another inn)
 /** The spot it sets you down at: before that board, or by the city's flight master (Steve 2026-12-20). */
 export function hearthSpot(s: State): Vec {
   const k = homeOf(s), z = zone(zoneSeed(s.townSeed, k)), b = z.town?.board, land = { ...z.flight.land };
@@ -222,7 +224,7 @@ export function carryOver(fresh: State, old: Partial<State>): State {
   keep(() => { if (typeof old.risen === 'number' && old.risen >= 0 && old.risen < WAKING.quests.length) s.risen = Math.floor(old.risen); });
   // (Mid-way through the start they had before the Enclave, in Deadwind Pass: woken again, at Acherus.)
   keep(() => { if (s.risen !== undefined && s.givers[0]?.quest !== WAKING.quests[s.risen]) wake(s); });
-  keep(() => { if (old.sets) s.sets = num(old.sets, 0); if (old.opened) s.opened = true; });
+  keep(() => { if (old.sets) s.sets = num(old.sets, 0); if (old.opened) s.opened = true; if (old.took && (ZONES as string[]).includes(old.took)) s.took = old.took; });
   keep(() => {
     const r = old.rift;
     // (One from before the road, by a rift's number, is the step it's at.)
@@ -1474,7 +1476,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
     if (at && Math.hypot(at.x - s.player.pos.x, at.z - s.player.pos.z) <= BOUNTY.reach) {
       if (!offers.length) handInBounties(s, ev, input.bagFull);
       else if (s.givers.filter(g => g.status !== 'offer' && !isErrand(g.quest)).length + offers.length > QUEST.log) ev.push({ type: 'questLogFull' });
-      else { for (const g of offers) { takeQuest(s, g); remember(s.recent.quests, g.quest, FRESH.quests); } ev.push({ type: 'bountiesTaken', zone: k }); }
+      else { for (const g of offers) { takeQuest(s, g); remember(s.recent.quests, g.quest, FRESH.quests); } s.took = k; ev.push({ type: 'bountiesTaken', zone: k }); }
     }
   }
   if (input.visit && s.bounty && hereKind(s) === 'town') visited(s, input.visit);
