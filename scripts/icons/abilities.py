@@ -24,7 +24,15 @@ def whirlwind():
 
 @icon
 def victoryrush():
-    p = Pic('#e8921c', '#5a1c04', seed=6, glow=(-.1, .2)); p.add(rays('#ffd060', (-.1, .1), 16, k=1.2)); p.lay(model('worn_sword', 1.2, (-.18, .42), 24, rim='#ffe090', shine=.7), halo='#ffb030'); p.lay(solid(fist(SKIN, stuff('#a02018', .3, 12)), '#ffc060', zoom=.62, at=(.12, -.4), tilt=(0, -20), spin=24)); p.add(sparks('#ffe080', 20, 3)); return p
+    p = Pic('#e8921c', '#5a1c04', seed=6, glow=(-.1, .2)); p.add(rays('#ffd060', (0, .1), 16, k=1.3)); g = stuff('#e8b030', .9, 18, 'metal', dark='#5a3006')
+    def wreath(q):
+        d = None
+        for s in (-1, 1):
+            for i in range(9):
+                a = math.radians(-82 + i * 17); x, y = s * .72 * math.cos(a), .72 * math.sin(a); o = a + 1.95
+                for t, L in ((o, .3), (o - 1.0, .3)): u = V(s * math.cos(t), math.sin(t), .25); u /= np.sqrt(u @ u); h = q - V(x, y, 0); k = np.clip(h @ u, 0, L); e = length(h - k[:, None] * u) - .078 * np.sin(np.clip(k / L, 0, 1) * 2.7 + .4); d = e if d is None else np.minimum(d, e)
+        return [(d, g)]
+    p.lay(solid(wreath, '#fff0b0', zoom=1.0, at=(0, .0)), halo='#ffb030', halok=.6); p.lay(model('worn_sword', 1.3, (.04, -.06), 24, rim='#ffe090', shine=.8), halo='#ffb030', halok=.8); p.add(star('#ffffff', (-.36, .8), .34, 1.1)); p.add(sparks('#ffe080', 20, 3)); return p
 
 @icon
 def mortalstrike():
@@ -61,7 +69,8 @@ def bladestorm():
 
 @icon
 def pummel():
-    p = Pic('#e0641c', '#380e04', seed=12, glow=(-.2, .2)); p.add(rays('#ffc070', (-.2, .2), 15, k=1.3)); p.lay(solid(fist(LEATHER, DARKSTEEL, STEEL), '#ff9a50', zoom=.86, at=(.04, -.04), spin=22, tilt=(-12, -24)), halo='#ff7020', halok=.6); p.add(sparks('#ffd080', 22, 5, (-.3, .3), .9)); return p
+    p = Pic('#e0641c', '#380e04', seed=12, glow=(-.4, .4)); p.add(rays('#ffc070', (-.42, .42), 17, k=1.7)); p.add(flare('#ffd080', (-.5, .5), .42, 1.4)); p.lay(model('worn_sword', 2.1, (.98, -.98), 225, rim='#ffc080', shine=.9), halo='#ff7020', halok=.7)
+    p.add(star('#ffffff', (-.58, .58), .6, 1.0)); p.add(sparks('#ffd080', 28, 5, (-.42, .42), .9)); return p
 
 
 # ---- the Hunter ----
@@ -212,7 +221,11 @@ def coneofcold():
 
 @icon
 def manashield():
-    p = Pic('#4a48d8', '#0a0a38', seed=41); r = np.hypot(X, Y); h = np.minimum(np.abs(((X * 3.2 + noise(X * 2, Y * 2, 4) * .4) % 1) - .5), np.abs(((X * 1.6 + Y * 2.77) % 1) - .5)); p.lay(solid(fist(stuff('#8a70c8', .3, 12), stuff('#3a2a80', .3, 10)), '#a0c0ff', zoom=.46, at=(.02, -.24), spin=8, tilt=(-14, -16)))
+    p = Pic('#4a48d8', '#0a0a38', seed=41); r = np.hypot(X, Y); c = stuff('#5a80f0', 1.2, 40, 'ice', glow=.3, dark='#1a2080'); p.add(flare('#6080ff', (0, 0), .5, .8))
+    def gem(q):  # (three cut crystals)
+        cut_ = lambda x, k: (np.max([np.abs(q[:, 0] - x) * math.cos(a) + (q[:, 2] if a else 0) * math.sin(a) for a in (0, 1.05, -1.05)] + [np.abs((q[:, 0] - x) * math.cos(a) + q[:, 2] * math.sin(a)) for a in (0, 1.05, -1.05)], 0) / k + np.maximum(np.abs(q[:, 1]) / k - .75, 0) * .75 - .42) * k * .7
+        return [(np.minimum.reduce([cut_(0, .98), cut_(-.68, .46), cut_(.68, .46)]), c)]
+    p.lay(solid(gem, '#d0e0ff', zoom=.6, spin=-14, tilt=(6, 18)), halo='#80a0ff', halok=1.0)
     s = np.clip(1 - np.abs(r - .8) / .3, 0, 1) ** 1.6 * (r < .84) + np.exp(-((r - .82) / .028) ** 2); hex_ = _hex(X * 4.2, Y * 4.2); p.add(ramp(np.clip(s * (.75 + .5 * fbm(X * 3, Y * 3, 5)) + hex_ * .3 * (r < .8) * (.3 + r), 0, 1), *STORM) * 1.1); p.add(np.exp(-(((X + .38) / .2) ** 2 + ((Y - .48) / .1) ** 2))[..., None] * rgb('#e0ecff') * .9); return p
 
 def _hex(x, y):
@@ -272,8 +285,8 @@ def counterspell():
 
 @icon
 def cheapshot():
-    p = Pic('#c89030', '#2c1806', seed=49, glow=(-.3, .3)); p.add(rays('#ffe090', (-.3, .3), 13, k=1.0)); p.lay(solid(fist(SKIN, stuff('#8a1c1c', .4, 14), glove=stuff('#5c3820', .5, 16)), '#ffd080', zoom=.86, at=(.12, -.1), spin=26, tilt=(-10, -20)), halo='#ffb040', halok=.5)
-    for x, y, r in ((-.62, .42, .32), (-.2, .74, .26), (-.8, -.02, .2), (.28, .8, .18)): p.add(star('#ffec90', (x, y), r, 1.2))
+    p = Pic('#c89030', '#2c1806', seed=49, glow=(-.4, .4)); p.add(rays('#ffe090', (-.42, .42), 15, k=1.2)); p.lay(model('toxic_revenger', 2.0, (.5, -.5), 45, rim='#ffd080', shine=1.0), halo='#ffb040', halok=.6); p.add(flare('#fff0c0', (-.5, .5), .16, 1.0))
+    for x, y, r in ((-.5, .5, .5), (.12, .74, .26), (-.78, -.1, .22), (.46, .52, .17), (-.44, -.46, .16)): p.add(star('#ffec90', (x, y), r, 1.2))
     return p
 
 @icon
@@ -556,7 +569,9 @@ def chainlightning():
 
 @icon
 def flameshock():
-    p = Pic('#e05c10', '#320802', seed=107); p.add(fire(h=2.15, w=1.1, seed=11, k=.9, lick=1.2)); p.lay(solid(fist(stuff('#7a3a1c', .3, 12, dark='#2a0804')), '#ffb030', zoom=.72, at=(.04, -.12), spin=16, tilt=(-12, -22), rimk=2.6), halo='#ff7010', halok=1.0); f = fire(at=(0, -1.05), h=1.35, w=.9, seed=15, k=.8); p.add(f); p.add(sparks('#ffc050', 24, 3)); return p
+    p = Pic('#e05c10', '#320802', seed=107); p.add(rays('#ff9030', (0, 0), 14, k=1.0))
+    for i in range(9): p.add(fire(at=(0, 0), h=1.12 if i % 2 else 1.4, w=.3, seed=11 + i, ang=i * 40 + 18, k=.85, lick=.8))
+    p.add(flare('#ffb040', (0, 0), .34, 1.3)); p.add(star('#ffffff', (0, 0), .7, .9)); p.add(sparks('#ffd070', 30, 3)); return p
 
 @icon
 def stormstrike():
@@ -685,7 +700,7 @@ def crusaderstrike():
 
 @icon
 def divineshield():
-    p = Pic('#d8a858', '#3a200c', seed=134); r = np.hypot(X, Y); p.add(rays('#ffd870', (0, 0), 14, k=.8)); p.lay(solid(fist(SKIN, STEEL), '#ffe0a0', zoom=.5, at=(0, -.2), spin=8, tilt=(-14, -16)), halo='#ffc850', halok=.6); s = np.clip(1 - np.abs(r - .8) / .32, 0, 1) ** 1.5 * (r < .85) + np.exp(-((r - .84) / .03) ** 2); p.add(ramp(np.clip(s * (.8 + .4 * fbm(X * 3, Y * 3, 5)), 0, 1), *HOLY) * 1.1); p.add(rgb('#ffffff') * np.exp(-(((X + .38) / .2) ** 2 + ((Y - .5) / .1) ** 2))[..., None]); p.add(star('#ffffff', (.55, -.52), .3, .9)); return p
+    p = Pic('#d8a858', '#3a200c', seed=134); r = np.hypot(X, Y); p.add(rays('#ffd870', (0, 0), 18, k=.9)); p.lay(model('vigil_heater', .8, (0, -.02), -8, rim='#fff8d8', rimk=2.0, tint='#ffe8a0', tintk=.4, light=1.15, shine=.8), halo='#fff0b0', halok=.9); s = np.clip(1 - np.abs(r - .8) / .32, 0, 1) ** 1.5 * (r < .85) + np.exp(-((r - .84) / .03) ** 2); p.add(ramp(np.clip(s * (.8 + .4 * fbm(X * 3, Y * 3, 5)), 0, 1), *HOLY) * 1.1); p.add(rgb('#ffffff') * np.exp(-(((X + .38) / .2) ** 2 + ((Y - .5) / .1) ** 2))[..., None]); p.add(star('#ffffff', (.55, -.52), .3, .9)); return p
 
 @icon
 def avengingwrath():
@@ -693,7 +708,10 @@ def avengingwrath():
 
 @icon
 def rebuke():
-    p = Pic('#e09c20', '#44200a', seed=136); p.add(rays('#ffcc40', (0, .1), 16, k=1.6)); p.lay(solid(fist(SKIN, GOLD), '#ffe080', zoom=.84, at=(.0, -.02), spin=6, tilt=(-10, -20)), halo='#ffb820', halok=1.0); p.add(sparks('#fff0a0', 20, 3)); return p
+    p = Pic('#e09c20', '#44200a', seed=136); p.add(rays('#ffcc40', (0, 0), 16, k=1.3)); m = stuff('#6a30b0', .9, 24, 'ice', glow=.25, dark='#1c0838')
+    def half(k): return lambda q: [(np.maximum(ball(q, (0, 0, 0), .78), k * (q[:, 0] + .09 * np.sin(q[:, 1] * 11) + .04 * np.sin(q[:, 1] * 23 + 1)) + .02), m)]
+    for k in (1, -1): p.lay(solid(half(k), '#e0a0ff', zoom=.92, at=(-.17 * k, -.17 * k), spin=45, tilt=(0, 0)), halo='#a040ff', halok=.5)  # (a spell broken in two by the Light)
+    x, y = turn(X, Y, 45); b = np.exp(-(x / (.055 + .05 * noise(y * 3, x * 0, 3))) ** 2) + .5 * np.exp(-np.abs(x) / .12); p.add(rgb('#ffd860') * b[..., None] * 1.6); p.add(rgb('#ffffff') * np.exp(-(x / .035) ** 2)[..., None]); p.add(star('#ffffff', (-.62, .62), .5, 1.1)); p.add(sparks('#fff0a0', 26, 3, inner=.1)); return p
 
 
 # ---- the Druid ----
