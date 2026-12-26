@@ -5,10 +5,10 @@ import * as THREE from 'three';
 import { isCaster, type ClassId } from '../engine/loot';
 import type { RaceId } from './races';
 import type { GuardianId } from '../engine/guardians';
-import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import { modelLoader } from './gltf';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { tessellateScene } from './tessellate';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { figureHeights, paintFigure } from './paint';
 import { asset } from './asset';
 import { loadMoves, moveOf } from './moves';
@@ -271,7 +271,7 @@ function builtAs(k: ModelKey): Build | null {
 const build = (k: ModelKey, g: GLTF) => { const b = builtAs(k); if (b) shape(g.scene, g.animations, b); };
 
 /** Every model's GLB, loaded once (and its tinted copies made once their source and atlas are in). */
-const gltfLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const gltfLoader = modelLoader();
 /** A model outside the list, such as a class set's (tierSets.ts). */
 export const loadGltf = (path: string) => gltfLoader.loadAsync(asset(path));
 const loads = new Map<ModelKey, Promise<void>>();

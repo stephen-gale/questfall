@@ -14,8 +14,8 @@ import { inTown, SIDE_OUT, type Town } from '../engine/town';
 import { pactModel } from '../engine/pactTowns';
 import { repainted, SETTLE_PAINT, type Paint, type SettleStyle } from '../engine/settlements';
 import type { Vec } from '../engine/types';
-import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import { modelLoader } from './gltf';
 import { slabbed } from './slabs';
 import { paintGround, grainFloor } from './ground';
 import { COBBLES, cobbleTile, cobbleStones, soilTile } from './tiles';
@@ -42,7 +42,7 @@ const LOAD = () => 68 * SIGHT.k; // build chunks whose centre is this close (pas
 const UNLOAD = () => 88 * SIGHT.k; // drop chunks further than this
 const RECHECK = 8; // metres walked between looks at which chunks to build or drop
 
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const loader = modelLoader();
 const props = new Map<string, Promise<GLTF>>();
 export const loadProp = (kind: string) => {
   const file = aliasOf(kind)?.file ?? kind;
