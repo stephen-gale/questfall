@@ -856,11 +856,12 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
 .cell i.up { color: #3ee03a; } .cell i.down { color: #e04a3a; }
 
 /* Talents: one of the class's three trees at a time over a picture of a place in its mood, rows opening downwards. */
-/* The tree is taller than the page: it scrolls in its frame, the picked talent and the buttons staying under it (Steve 2026-12-26: "a longer tree"). */
+/* The tree is taller than the page: it scrolls in its frame, the buttons staying under it (Steve 2026-12-26: "a longer tree"). */
 #overlay.sheet > .tree { align-self: center; width: min(360px, 94vw); max-height: 616px; align-content: start; scroll-padding: 40px; box-sizing: border-box; gap: 28px; padding: 22px 0 28px; background: #14110f center / cover; border: 1px solid var(--edge); border-radius: 4px; }
 #overlay.sheet > .tree.up { box-shadow: inset 0 26px 18px -18px #000; } #overlay.sheet > .tree.down { box-shadow: inset 0 -34px 22px -18px #000; } #overlay.sheet > .tree.up.down { box-shadow: inset 0 26px 18px -18px #000, inset 0 -34px 22px -18px #000; } /* (more that way) */
 #overlay.sheet:has(> .tree) > .hint { align-self: center; margin: 10px 0; }
-.talfoot { flex: none; display: grid; justify-items: center; gap: 10px; padding: 10px 0 calc(env(safe-area-inset-bottom) + 14px); }
+#overlay.sheet > .tree.picked { padding-bottom: 142px; scroll-padding-bottom: 134px; }
+.talfoot { position: relative; flex: none; display: grid; justify-items: center; gap: 10px; padding: 10px 0 calc(env(safe-area-inset-bottom) + 14px); }
 .tier { position: relative; display: flex; gap: 32px; justify-content: center; }
 #overlay .tier.locked button.tal { filter: grayscale(1) brightness(.6); }
 #overlay button.tal { min-width: 0; min-height: 0; width: 54px; height: 54px; padding: 3px; position: relative; background: #121014; border: 1px solid var(--edge);
@@ -873,7 +874,10 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
 #overlay button.tal i { position: absolute; right: -6px; bottom: -6px; font: 700 12px/1 var(--body); font-style: normal; letter-spacing: 0; background: #0b0a0c;
   border: 1px solid var(--edge); border-radius: 2px; padding: 1px 4px; color: var(--text); }
 #overlay button.tal.max i { color: var(--gold); border-color: var(--gold); }
-.talinfo { display: flex; align-items: center; gap: 12px; width: min(360px, 94vw); min-height: 96px; } /* (room for the longest, so the tree doesn't jump) */
+/* The picked talent's words and Learn: a bar stuck across the foot of the tree, only while one is picked (Steve 2026-12-26: "Have learn as a sticky element when one is selected"). */
+.talinfo { position: absolute; bottom: 100%; z-index: 2; display: flex; align-items: center; gap: 12px; width: min(360px, 94vw); min-height: 84px; box-sizing: border-box; padding: 10px 12px;
+  background: #121014f5; border: 1px solid var(--edge); border-top-color: #c9a062; border-radius: 0 0 4px 4px; box-shadow: 0 -10px 18px #000a; }
+.talinfo.rise { animation: talrise .16s ease-out both; } @keyframes talrise { from { transform: translateY(24px); opacity: 0; } }
 .talinfo > div { flex: 1; display: grid; gap: 3px; text-align: left; font-size: 14px; line-height: 1.3; }
 .talinfo b { font: 700 16px var(--title); color: var(--gold); }
 .talinfo span { color: var(--text); }

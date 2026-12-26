@@ -1954,23 +1954,25 @@ async function start() {
     const spend = from === 'trainer';
     statsBtn.classList.add('hidden');
     const t = profile.talents, free = pointsAt(profile.level) - spent(t);
-    const d = TREE.find(x => x.id === picked) ?? TREE[0], r = t[d.id] ?? 0, lock = talentLock(t, d.id, CLS), can = spend && canLearn(t, profile.level, d.id, CLS);
-    picked = d.id;
+    const had = refresh && !!overlay.querySelector('.talinfo');
+    if (!refresh) picked = null;
+    const d = TREE.find(x => x.id === picked), r = d ? t[d.id] ?? 0 : 0, lock = d && talentLock(t, d.id, CLS), can = spend && !!d && canLearn(t, profile.level, d.id, CLS);
     show(`<button id="talclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Talents</h1>
       <small class="hint">${profile.level < TALENT_LEVEL ? `First point at level ${TALENT_LEVEL}` : `${free} point${free === 1 ? '' : 's'} to spend${spend || !free ? '' : ` at the ${hall(profile.cls).name} in your city`}`}</small>
-      <div class="scroll tree" style="background-image: linear-gradient(#0b0a0c99, #0b0a0cbb), url(${asset(`vistas/${TREE_BACK[CLS]}.webp`)})">${[...new Set(TREE.map(x => x.tier))].map(tier => `<div class="tier${tierOpen(t, tier, CLS) ? '' : ' locked'}">${TREE.filter(x => x.tier === tier).map(x => {
+      <div class="scroll tree${d ? ' picked' : ''}" style="background-image: linear-gradient(#0b0a0c99, #0b0a0cbb), url(${asset(`vistas/${TREE_BACK[CLS]}.webp`)})">${[...new Set(TREE.map(x => x.tier))].map(tier => `<div class="tier${tierOpen(t, tier, CLS) ? '' : ' locked'}">${TREE.filter(x => x.tier === tier).map(x => {
         const n = t[x.id] ?? 0;
         return `<button class="tal${n ? ' has' : ''}${n === x.max ? ' max' : ''}${x === d ? ' sel' : ''}${spend && canLearn(t, profile.level, x.id, CLS) ? ' can' : ''}" data-tal="${x.id}" aria-label="${x.name}">${talentIcon(CLS, x.id, 48)}<i>${n}/${x.max}</i></button>`;
       }).join('')}</div>`).join('')}</div>
-      <div class="talfoot"><div class="talinfo${refresh ? ' swap' : ''}"><div><b>${d.name}</b><span>${d.text(Math.max(1, r))}</span>${r && r < d.max ? `<small>Next rank: ${d.text(r + 1)}</small>` : lock ? `<small class="lock">${lock}</small>` : ''}</div>${spend ? `<button id="learn" ${can ? '' : 'disabled'}>Learn</button>` : ''}</div>
+      <div class="talfoot">${d ? `<div class="talinfo${had ? ' swap' : ' rise'}"><div><b>${d.name}</b><span>${d.text(Math.max(1, r))}</span>${r && r < d.max ? `<small>Next rank: ${d.text(r + 1)}</small>` : lock ? `<small class="lock">${lock}</small>` : ''}</div>${spend ? `<button id="learn" ${can ? '' : 'disabled'}>Learn</button>` : ''}</div>` : ''}
       ${spend ? `<div class="row"><button id="reset" class="alt half" ${spent(t) ? '' : 'disabled'}>Reset</button><button id="back" class="half">Back</button></div>` : '<button id="back">Back</button>'}</div>`, false, refresh);
     const box = overlay.querySelector<HTMLElement>('.tree')!, more = () => { box.classList.toggle('up', box.scrollTop > 2); box.classList.toggle('down', box.scrollTop < box.scrollHeight - box.clientHeight - 2); };
     // (what's picked is brought clear of the edges; opened to spend, it's at the lowest row with something to learn)
     [...box.querySelectorAll(refresh ? '.tal.sel' : '.tal.can')].pop()?.scrollIntoView({ block: 'nearest' });
     box.addEventListener('scroll', more, { passive: true }); more();
-    overlay.querySelectorAll<HTMLElement>('[data-tal]').forEach(b => b.addEventListener('click', () => { picked = b.dataset.tal!; talentScreen(from, true); }));
+    overlay.querySelectorAll<HTMLElement>('[data-tal]').forEach(b => b.addEventListener('click', () => { picked = picked === b.dataset.tal ? null : b.dataset.tal!; talentScreen(from, true); }));
+    box.addEventListener('click', e => { if (picked && !(e.target as HTMLElement).closest('[data-tal]')) { picked = null; talentScreen(from, true); } }); // (tapped again, or beside it: put away)
     $('learn')?.addEventListener('click', () => {
-      if (!canLearn(profile.talents, profile.level, d.id, CLS)) return;
+      if (!d || !canLearn(profile.talents, profile.level, d.id, CLS)) return;
       profile.talents[d.id] = (profile.talents[d.id] ?? 0) + 1; saveProfile(profile); applyTalents(); sfx.learn(); talentScreen(from, true);
     });
     $('reset')?.addEventListener('click', () => { profile.talents = {}; saveProfile(profile); applyTalents(); talentScreen(from, true); });
