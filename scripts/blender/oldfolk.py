@@ -30,13 +30,14 @@ def longhair(m, L, n=11): mane(m, L, 0.07, n=n, a0=1.05, cap=(0.125, 0.135, 0.12
 def brows(m, pid=HAIR, w=0.075): [m.tg(m.hp(0.018 * s, -0.158, 0.05), (1 * s, 0.12, 0.28), w, 0.018, pid, sides=5, rings=4) for s in (1, -1)]
 def ears(m): [m.ball(m.hp(0.135 * s, 0.01, 0.0), (0.02, 0.035, 0.05), HEAD, 'head') for s in (1, -1)]
 def mask(m, L=0.36, pid=CLOTH):      # the kerchief over nose and mouth, a flat cloth from ear to ear hanging to a point below the chin
-    hp = m.hp; R, C = 8, 13; vs, gs = [], []
+    # (its top edge lies under the eyes, which on a player's head are at -0.03 to 0.003, and rises only over the nose between them)
+    hp = m.hp; R, C = 8, 13; top = lambda a: -0.046 + 0.012 * math.exp(-((a / 0.12) ** 2)); vs, gs = [], []
     for o in (0.0, -0.014):
         for i in range(R):
             t = i / (R - 1); w = 1.5 * (1 - 0.93 * max(0, (t - 0.3) / 0.7) ** 1.2)
-            for j in range(C): u = 2 * j / (C - 1) - 1; a = u * w; r = (0.158 + 0.012 * math.sin(t * 7 + 3 * abs(u))) + o; ch = 0.035 * math.exp(-((a / 0.3) ** 2)) * (1 - abs(2 * t - 0.3)); vs.append(hp(math.sin(a) * r * 0.93, -math.cos(a) * (r * 1.08 + ch) + 0.0, 0.012 - L * t - 0.02 * abs(u) * (1 - t))); gs.append(1 - 0.5 * t)
+            for j in range(C): u = 2 * j / (C - 1) - 1; a = u * w; r = (0.158 + 0.012 * math.sin(t * 7 + 3 * abs(u))) + o; ch = 0.035 * math.exp(-((a / 0.3) ** 2)) * (1 - abs(2 * t - 0.3)); vs.append(hp(math.sin(a) * r * 0.93, -math.cos(a) * (r * 1.08 + ch) + 0.0, top(a) * (1 - t) + (0.012 - L) * t)); gs.append(1 - 0.5 * t)
     f = [(i * C + j, i * C + j + 1, (i + 1) * C + j + 1, (i + 1) * C + j) for i in range(R - 1) for j in range(C - 1)]; q = R * C; rim = [j for j in range(C)] + [i * C + C - 1 for i in range(1, R)] + [(R - 1) * C + j for j in range(C - 2, -1, -1)] + [i * C for i in range(R - 2, 0, -1)]
-    m.bits.add(vs, [x[::-1] for x in f] + [tuple(q + k for k in x) for x in f] + [(rim[k], rim[(k + 1) % len(rim)], q + rim[(k + 1) % len(rim)], q + rim[k]) for k in range(len(rim))], pid, gs, 'head'); ring(m.bits, hp(0, 0.03, -0.01), V((0, 0.05, 1)), 0.135, 0.05, 0.02, pid, 'head', sides=16)
+    m.bits.add(vs, [x[::-1] for x in f] + [tuple(q + k for k in x) for x in f] + [(rim[k], rim[(k + 1) % len(rim)], q + rim[(k + 1) % len(rim)], q + rim[k]) for k in range(len(rim))], pid, gs, 'head'); ring(m.bits, hp(0, 0.03, -0.07), V((0, 0.05, 1)), 0.135, 0.05, 0.02, pid, 'head', sides=16)
 def boots(m, pid, top, z=0.7, cuff=0.05, sole=LEATHER):      # to z of the shin, a cuff turned over at the top
     for s, x in SIDES:
         m.cuff(f'lowerleg.{x}', 1 - z, 1.02, 0.045, 0.028, pid, th=0.03, sides=13); m.cuff(f'lowerleg.{x}', 1 - z - 0.05, 1 - z + 0.13, 0.04 + cuff, 0.05, top, th=0.03, sides=13); f = bh(f'foot.{x}'); m.ball((f.x, f.y - 0.1, 0.075), (0.105, 0.225, 0.088), pid, f'toes.{x}', g=0.6); m.ball((f.x, f.y - 0.1, 0.02), (0.11, 0.232, 0.03), sole, f'toes.{x}', g=0.3)
