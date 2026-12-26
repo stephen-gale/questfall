@@ -16,6 +16,14 @@ export const NORTH_DRESS: Partial<Record<ZoneId, Dress>> = {
       [['The Frozen Tunnel', 'The Broken Tunnel', 'The Fallen Gallery'], { walls: 'a', by: [['bones', 0.2]] }],
       [["Tyr's Terrace", "Ingvar's Rest"], { second: 'edge', walls: 'bbc', by: [['lantern', 0.14], ['rack', 0.06]] }],
     ],
+    own: {
+      'The Keep Crossing': 'prow_bit*2 skullbanner!*2 irontower*2 crossbeams', 'The Furnace of Hate': 'smeltpot*2 anvilset*2 whetstone woodpile irontower*2 arms!',
+      'Dragonflayer Pens': 'drakebed*3 haystacks*2 ironcage chainpost*2 bonepile', "The Reavers' Hall": 'meadhall*2 kegs skullbanner!*2 oxroast medallion', 'The Frozen Tunnel': 'bonepile brokenstair chainpost irontower',
+      'The Broken Tunnel': 'brokenstair*2 bonepile runestone irontower', 'The Njorn Stair': 'crossbeams kegs meadhall skullbanner! irontower', 'The Upper Stair': 'medallion prow_bit*2 arms! irontower',
+      'The Fallen Gallery': 'coffin!*2 brokenstair runestone bonepile irontower', "Skarvald's Hall": 'meadhall*2 oxroast furbed! skullbanner!*2 medallion kegs hides!',
+      'The Worg Post': 'ironcage*2 bonepile hides! chainpost*2 woodpile', 'The Nidvar Stair': 'crossbeams runestone*2 arms! irontower', 'The Drake Walk': 'haystacks*2 drakebed*3 chainpost ironcage irontower',
+      "Tyr's Terrace": 'runestone*2 prow_bit*2 medallion irontower*2 skullbanner!', "Ingvar's Rest": 'coffin!*2 skullbanner!*2 irontower*3 medallion prow_bit*2',
+    },
   },
   utgardepinnacle: {
     code: 'utp', build: 'halls', flags: 'first', pillars: 5, bits: [],
@@ -27,17 +35,33 @@ export const NORTH_DRESS: Partial<Record<ZoneId, Dress>> = {
       [["The King's Hoard"], { set: [['gold', 3, 4, 1, 1, 'any']], second: 'all', walls: 'bbc', by: [['gold', 0.3]] }],
       [["Ymiron's Seat", "The Necromancers' Turn", 'The Grey Stair'], { walls: 'bbc', by: [['lantern', 0.12], ['gold', 0.05]] }],
     ],
+    own: {
+      'The Upper Landing': 'violettower*2 harpoon crates skullbanner! medallion', 'The Ruined Court': 'snowheap*3 fallenstone*2 deadvrykul prow*2 shiptomb',
+      'The Observance Hall': 'ritualdisc*2 violettower*2 runestone*2 skullbanner!*2 kingrug', 'The Lower Landing': 'crates*2 harpoon arms! irontower crossbeams', "The Hunters' Stair": 'trophywolf! harpoon crates arms! violettower',
+      'The Trophy Hall': 'trophyrhino*2 trophybear!*2 trophywolf!*2 trophyworm*2 violettower*2 meadhall harpoon', "The Eagle's Eye": 'snowheap*2 harpoon*3 fallenstone ravenpost*2 crates',
+      "The Necromancers' Turn": 'ritualdisc*2 violettower*2 deadvrykul runestone', 'The Grey Stair': 'fallenstone crossbeams irontower*2 skullbanner!*2 kingrug', "The King's Hoard": 'goldurns*4 crates*2 kingrug prow*2 arms!',
+      "The Raven's Watch": 'ravenpost*4 snowheap*2 shiptomb fallenstone violettower', "The Fanatics' Hall": 'meadhall*2 kegs skullbanner!*2 ritualdisc arms! violettower',
+      "Ymiron's Seat": 'shipburning*2 shiptomb*2 kingrug*2 violettower*3 skullbanner!*3 goldurns',
+    },
   },
   // ---- Coldarra ----
   nexus: {
     code: 'nex', build: 'rock', solid: ['rock_a', 'rock_b', 'rock_a', 'rock_c'], bits: [['shards', 0.035], ['drift', 0.03]],
     plain: { by: [['shards', 0.18], ['drift', 0.12]] },
     rooms: [
-      [['The Librarium', 'The Hall of Stasis', "Telestra's Circle"], { set: [['books', 4, 4, 1, 1], ['pedestal', 6, 6, 4, 4]], by: [['books', 0.3], ['pedestal', 0.06]] }],
-      [['The Lower Lens', 'The West Lens', 'The Magus Ring', 'The Broken Ring', 'The Axis of Alignment'], { by: [['pedestal', 0.16], ['shards', 0.12]] }],
+      [['The Librarium', 'The Hall of Stasis', "Telestra's Circle"], { set: [['books', 4, 4, 1, 1], ['pedestal', 6, 6, 4, 4]], by: [['books', 0.3], ['pedestal', 0.06]], second: 'edge', walls: 'aab', indoors: true }],
+      [['The Lower Lens', 'The West Lens', 'The Magus Ring', 'The Broken Ring', 'The Axis of Alignment'], { by: [['pedestal', 0.12], ['shards', 0.05]], second: 'edge', walls: 'abc', indoors: true }],
       [['The Rift', "The Anomaly's Nest", 'The Wyrmling Shelf'], { set: [['shards', 4, 4, 1, 2, 'any']], by: [['shards', 0.3]] }],
       [['The Singing Path', 'The Singing Grove', "The Keepers' Stand", "The Tenders' Dell", "Ormorok's Hollow"], { set: [['sprouts', 3, 3, 1, 1, 'any']], by: [['sprouts', 0.3], ['shards', 0.12]] }],
     ],
+    own: {
+      'The Lower Lens': 'runefloor clawcol*2 icecrag orbstand', 'The West Lens': 'runefloor clawcol*2 magetable orbstand banner', 'The Hall of Stasis': 'frozenguard*4 ringgyre*2 runefloor*2 orbstand*2 magetable banner*2',
+      "Telestra's Circle": 'runefloor*2 ringgyre orbstand*2 arcshelf! magetable clawcol', 'The Librarium': 'arcshelf!*4 magetable*2 ringgyre orbstand', 'The Magus Ring': 'runefloor clawcol*2 orbstand*2 magetable',
+      'The Broken Ring': 'brokenarch*2 clawcol orbstand riftmote', 'The Rift': 'riftmote*4 brokenarch*2 frostbed*2 icecrag', "The Anomaly's Nest": 'riftmote*3 brokenarch frostbed*2 clawcol',
+      'The Wyrmling Shelf': 'blueegg*4 icecrag*2 frostbed icebridge', 'The Singing Path': 'icetrees frostbed*2 greenrune sprucecrystals icetree', 'The Singing Grove': 'icetrees*3 icetree*3 greenrune*2 frostbed*3 sprucecrystals*2',
+      "The Keepers' Stand": 'icetree*3 greenrune frostbed*2 clawcol icecrag', "The Tenders' Dell": 'icetrees*2 frostbed*3 greenrune sprucecrystals*2', "Ormorok's Hollow": 'sprucecrystals*4 icecrag*3 icetree*2 frostbed*2 greenrune',
+      'The Axis of Alignment': 'runefloor*3 clawcol*4 icecrag*2 orbstand*2 ringgyre',
+    },
   },
   oculus: {
     code: 'ocu', build: 'halls', flags: true, pillars: 7, bits: [['crystals', 0.008]],
@@ -47,6 +71,13 @@ export const NORTH_DRESS: Partial<Record<ZoneId, Dress>> = {
       [['The West Ring', 'The East Ring', 'The Ring of Acceleration', 'The Construct Arc'], { second: 'edge', walls: 'aac', by: [['crystals', 0.14], ['fin', 0.06]] }],
       [["The Conjurers' Arc", "The Inquisitors' Walk"], { set: [['books', 5, 5, 1, 1]], walls: 'cb', by: [['books', 0.2]] }],
     ],
+    own: {
+      "The Whelps' Walk": 'blueegg*3 drakeperch icecrag runerail', 'The Ring of Variance': 'runefloor eyearch lightshaft clawcol*2 runerail', "The Inquisitors' Walk": 'arcshelf! drakecage*2 magetable orbstand',
+      'The Broken End': 'brokenarch*2 icecrag*2 eyearch', "The Interrogator's Floor": 'runefloor*2 drakecage*3 eyearch orbstand*2 clawcol*2 lensstand', 'The West Ring': 'lightshaft drakeperch*2 icecrag runerail*2 clawcol',
+      "The Conjurers' Arc": 'arcshelf!*2 magetable*2 ringgyre runefloor orbstand', 'The Ring of Acceleration': 'lightshaft eyearch runefloor ringgyre*2 clawcol*2', 'The Construct Arc': 'lensstand*2 ringgyre orbstand*2 brokenarch',
+      "The Cloudstrider's Ring": 'runefloor*2 lightshaft drakeperch*2 icecrag*2 clawcol*2 bluebanner*2', 'The East Ring': 'lightshaft drakeperch blueegg*2 runerail*2 icecrag',
+      'The Ring of Alignment': 'runefloor*2 eyearch*3 lightshaft*2 clawcol*4 lensstand orbstand*2',
+    },
   },
   // ---- Azjol-Nerub ----
   azjolnerub: {
@@ -57,6 +88,14 @@ export const NORTH_DRESS: Partial<Record<ZoneId, Dress>> = {
       [['The Web Door', "The Webspinners' Shelf", "Hadronox's Lair", 'The Lower Web'], { by: [['web', 0.34], ['eggs', 0.08]] }],
       [["The Gatewatcher's Bridge", 'The Shadow Steps', 'The Gilded Gate', "The Crypt Lord's Hall", "The Crushers' Landing"], { set: [['spire', 5, 5, 2, 2]], by: [['spire', 0.2], ['web', 0.06]] }],
     ],
+    own: {
+      'The Web Door': 'webwall*2 nerubdoor! webspan*2 husk', "The Gatewatcher's Bridge": 'nerubdoor! gildedslab*2 orbclaw*2 goldspires*2 lightthreads', 'The Shadow Steps': 'goldspires*2 lightthreads orbclaw jars',
+      "The Webspinners' Shelf": 'webwall*3 webspan*2 eggs3 husk', 'The Swarm Pools': 'spitpool*2 tealcaps*3 bigbell*2 lightthreads eggs3', 'The Brood Pit': 'eggs3*3 husk*2 spitpool webspan rubblebones',
+      "The Swarmers' Stair": 'lightthreads jars husk tealcaps goldspires', "The Crushers' Landing": 'gildedslab husk*2 rubblebones orbclaw nerubdoor!',
+      "Hadronox's Lair": 'webwall*4 webspan*4 husk*2 bigbell*2 spitpool*2 eggs3*2 nerubdoor!*2', 'The Lower Web': 'webspan*2 webwall*2 rubblebones waterfall! tealcaps',
+      'The Buried Way': 'waterfall! bigbell tealcaps*2 crystalblue lightthreads', 'The Gilded Gate': 'gildedslab*2 nerubdoor!*2 orbclaw*2 goldspires*2',
+      "The Crypt Lord's Hall": 'gildedslab*3 goldspires*4 orbclaw*3 nerubdoor!*2 jars*2 crystalblue*2', "The Brood Keepers' Bend": 'eggs3*2 lightthreads tealcaps*2 husk',
+    },
   },
   ahnkahet: {
     code: 'ahk', build: 'halls', flags: true, pillars: 5, bits: [['shrooms', 0.012]],
@@ -68,28 +107,52 @@ export const NORTH_DRESS: Partial<Record<ZoneId, Dress>> = {
       [["Amanitar's Hollow"], { set: [['shrooms', 3, 3, 1, 1, 'any']], walls: 'a', by: [['shrooms', 0.4]] }],
       [['The Whispering Door', "The Herald's Hall"], { set: [['tentacle', 4, 4, 1, 1, 'any']], second: 'edge', walls: 'ac', by: [['tentacle', 0.22]] }],
     ],
+    own: {
+      "The Crawlers' Stair": 'bronzerail lightthreads tealcaps husk', 'The Hall of the Conquered Kings': 'kingtomb!*3 ringfloor*2 orbclaw*2 bronzerail nerubdoor!', 'The Swarm Hall': 'eggs3*2 husk*2 orbclaw webwall bronzerail',
+      'The Watch Niche': 'orbclaw jars nerubdoor! webwall', "Nadox's Nursery": 'eggs3*4 orbclaw*2 webwall*2 ringfloor husk', "The Spinners' Turn": 'webwall*2 lightthreads jars husk',
+      'The Plundered Yard': 'kingtomb!*2 adventurer jars*2 scrollrack! bronzerail', 'The West Niche': 'jars*2 eggs3 nerubdoor! lightthreads', 'The Befouled Terrace': 'twilightpost*2 voidcircle*2 bronzerail*2 bloodorb scrollrack!',
+      'The Twilight Landing': 'twilightpost*2 bronzerail bloodorb scrollrack!', 'The Bound Way': 'bloodorb*2 voidcircle twilightpost bronzerail',
+      'The Desecrated Altar': 'voidcircle*2 bloodorb*2 twilightpost*2 ringfloor bronzerail', "Amanitar's Hollow": 'shimmercaps*5 tealcaps*4 lightthreads*3 bronzerail husk',
+      'The Whispering Door': 'tendrils*3 nerubdoor! bloodorb voidcircle', "The Herald's Hall": 'tendrils*4 voidcircle*3 bloodorb*2 bronzerail*2 ringfloor twilightpost*2',
+    },
   },
   // ---- the Drakkari's ----
   draktharon: {
     code: 'dtk', build: 'halls', flags: true, pillars: 5, bits: [['rubble', 0.012]],
-    plain: { walls: 'aabc', by: [['bowl', 0.1], ['urns', 0.08]] },
+    plain: { walls: 'aabc', by: [['hanglamp', 0.04], ['urns', 0.08], ['fallenblock', 0.04]] },
     rooms: [
-      [['The Hall of Departure', 'The Hall of Return', 'The Overlook', "The Riders' Balcony"], { set: [['totem', 6, 6, 3, 3]], walls: 'bba', by: [['bowl', 0.12], ['urns', 0.08]] }],
+      [['The Hall of Departure', 'The Hall of Return', 'The Overlook', "The Riders' Balcony"], { set: [['totem', 6, 6, 3, 3]], walls: 'bba', by: [['hanglamp', 0.03], ['urns', 0.08]] }],
       [['The Raptor Pens', 'The Aviary'], { set: [['fern', 3, 4, 1, 1, 'any']], walls: 'cca', by: [['fern', 0.26], ['bones', 0.12]] }],
-      [["The Warlord's Steps", "The Warlord's Terrace", 'The Temple of the Forgotten', 'The Fallen Hall', 'The Dead Guard'], { second: 'edge', walls: 'abc', by: [['bowl', 0.12], ['rubble', 0.08]] }],
+      [["The Warlord's Steps", "The Warlord's Terrace", 'The Temple of the Forgotten', 'The Fallen Hall', 'The Dead Guard'], { second: 'edge', walls: 'abc', by: [['fallenblock', 0.05], ['rubble', 0.1]] }],
       [['The Recluse Nest'], { walls: 'cca', by: [['web', 0.34], ['bones', 0.08]] }],
       [["The Prophet's Dais"], { second: 'edge', walls: 'b', by: [['totem', 0.12], ['urns', 0.1]] }],
     ],
+    own: {
+      'The Hall of Departure': 'mural!*2 firepost*2 trolldead spiralpad stonehead!', 'The Fallen Hall': 'fallenblock*3 trolldead*2 scourgespire webbedtroll', 'The Hall of Return': 'mural! spiralpad hanglamp*2 fallenblock drumpair',
+      "The Warlord's Steps": 'firepost*2 snakestat trolldead scourgespire', "The Warlord's Terrace": 'ritualpad*2 scourgespire*2 trolldead*2 stonehead! firepost*2',
+      'The Recluse Nest': 'webbedtroll*4 trolldead fallenblock*2 hanglamp', 'The Temple of the Forgotten': 'ritualpad*2 stonehead!*2 offering snakestat*2 spiralpad scourgespire',
+      'The Aviary': 'flyperch*4 raptornest*2 fallenblock hanglamp', 'The Raptor Pens': 'raptorpen*3 raptornest*3 trolldead hanglamp*2', "The Riders' Balcony": 'drumpair hut raptorpen firepost offering',
+      'The Overlook': 'snakestat*2 hanglamp firepost drumpair mural!', 'The Dead Guard': 'scourgespire*2 trolldead*2 fallenblock mural!',
+      "The Prophet's Dais": 'ritualpad*2 snakestat*2 stonehead!*2 firepost*2 scourgespire trolldead offering',
+    },
   },
   gundrak: {
     code: 'gdk', build: 'halls', flags: true, pillars: 5, bits: [['rubble', 0.012]],
-    plain: { walls: 'aabc', by: [['bowl', 0.12], ['urns', 0.08]] },
+    plain: { walls: 'aabc', by: [['urns', 0.08], ['palms', 0.05]] },
     rooms: [
-      [['The Den of Sseratus', 'The Viper Banks', 'The West Channel', 'The East Channel', 'The Tomb of the Ancients'], { walls: 'ca', by: [['fern', 0.12], ['bowl', 0.12]] }],
+      [['The Den of Sseratus', 'The Viper Banks', 'The West Channel', 'The East Channel', 'The Tomb of the Ancients'], { walls: 'ca', by: [['fern', 0.12], ['fallenblock', 0.05], ['palms', 0.05]] }],
       [["Eck's Pool", 'The Ruined Hall'], { set: [['rubble', 3, 3, 1, 1, 'any']], walls: 'cca', by: [['bones', 0.2], ['rubble', 0.14]] }],
       [['The East Post', 'The West Post', 'The South Landing', 'The West Bank'], { set: [['drums', 5, 5, 2, 2]], walls: 'ab', by: [['drums', 0.14], ['urns', 0.12]] }],
-      [['The Ritual Chamber of Akali', 'The Rhino Steps', "The Cave of Mam'toth"], { second: 'edge', walls: 'bba', by: [['bowl', 0.14], ['totem', 0.08]] }],
+      [['The Ritual Chamber of Akali', 'The Rhino Steps', "The Cave of Mam'toth"], { second: 'edge', walls: 'bba', by: [['totem', 0.08], ['fallenblock', 0.04]] }],
     ],
+    own: {
+      'The East Post': 'hut firepost drumpair offering totemtall', 'The Den of Sseratus': 'snakestat*3 snakebasket*3 mojopool spiralpad purplefire*2 palms*2', 'The Viper Banks': 'snakebasket*2 palms*3 rootspan snakestat hanglamp',
+      'The Tomb of the Ancients': 'mural!*2 stonehead!*2 spiralpad*2 purplefire*2 offering snakestat*2', 'The South Landing': 'hut drumpair hanglamp palms firepost', 'The West Bank': 'palms*3 rootspan snakebasket hanglamp',
+      "Eck's Pool": 'bonepile*3 strawmound rootspan*2 palms*2 fallenblock', 'The Ruined Hall': 'fallenblock*3 rootspan stonehead! bonepile spiralpad',
+      "The Cave of Mam'toth": 'mammothstat*2 strawmound*3 bonepile*2 purplefire*2 spiralpad', 'The West Post': 'totemtall hut offering firepost mojovat', 'The West Channel': 'hanglamp*2 palms*2 rootspan mural!',
+      'The East Channel': 'hanglamp*2 palms*2 snakestat fallenblock', 'The Rhino Steps': 'rhinostat*2 spiralpad firepost*2 drumpair',
+      'The Ritual Chamber of Akali': 'rhinostat*3 mojovat*2 spiralpad*2 purplefire*3 totemtall*2 stonehead!*2 strawmound',
+    },
   },
   // ---- the Violet Hold ----
   violethold: {
@@ -100,27 +163,50 @@ export const NORTH_DRESS: Partial<Record<ZoneId, Dress>> = {
       [['The Prison Floor'], { second: 'edge', walls: 'ccb', by: [['rack', 0.06]] }],
       [['The Fallen Arch', 'The West Tiers'], { walls: 'cca', by: [['rubble', 0.2]] }],
     ],
+    own: {
+      "The Guards' Post": 'guardbeds! warddesk keyboard! spearrack! kirinlamp violetbanner!', 'The Prison Floor': 'cellwindow!*4 celltall!*2 tiers*2 wardcrystal*3 blueportal*2 curverail*3 kirinlamp*2 violetbanner!*2',
+      'The West Tiers': 'tiers*2 curverail*2 cellwindow! debris', 'The Void Cell': 'manacled! wardcrystal debris', 'The Fallen Arch': 'brokenwall*2 debris*2 blueportal curverail', 'The Water Cell': 'wardcrystal*2 debris',
+      'The Arakkoa Cell': 'manacled! debris wardcrystal', 'The Hound Cell': 'celltall! wardcrystal debris',
+    },
   },
   // ---- Ulduar's halls ----
   hallsofstone: {
     code: 'hos', build: 'halls', flags: true, pillars: 5, bits: [['rubble', 0.008]],
     plain: { walls: 'aabc', by: [['stele', 0.07], ['gears', 0.05]] },
     rooms: [
-      [['The Crystalline Quarry', 'The Shardling Pit', "Krystallus's Hollow"], { set: [['crystals', 3, 4, 1, 1, 'any']], walls: 'a', by: [['crystals', 0.28], ['rubble', 0.14]] }],
+      [['The Crystalline Quarry', 'The Shardling Pit', "Krystallus's Hollow"], { set: [['crystals', 3, 4, 1, 1, 'any']], walls: 'a', by: [['crystals', 0.28], ['rubble', 0.14]], kin: 'quarry' }],
       [['The Round Hall', 'The Tribunal of Ages', 'The Hall of Repose', 'The Quiet Stair'], { second: 'edge', walls: 'cca', by: [['stele', 0.18]] }],
       [['The Outer Post', 'The Hall of the High Father', 'The Broken Way'], { set: [['anvil', 5, 5, 2, 2]], walls: 'aab', by: [['anvil', 0.12], ['gears', 0.08]] }],
-      [['The Construct Way', 'The Fork', "The Giants' Stair", 'The Forge of Wills'], { walls: 'bbc', by: [['coil', 0.14], ['gears', 0.12]] }],
+      [['The Construct Way', 'The Fork', "The Giants' Stair", 'The Forge of Wills'], { walls: 'bbc', by: [['coil', 0.05], ['gears', 0.08], ['golemparts', 0.05], ['tallsconce', 0.05]] }],
     ],
+    own: {
+      'The Outer Post': 'dwarfstores*2 titanwall tallsconce codex!', 'The Round Hall': 'stepdais bigurn*2 titandisc!*2 tallsconce*2 giantframe!',
+      'The Hall of the High Father': 'giantframe!*2 stoned*2 bigurn*2 titanwall tallsconce', 'The Crystalline Quarry': 'ambercrystal*4 orecart*2 scaffold picktools quarry_spikes*2 amberhang',
+      'The Shardling Pit': 'ambercrystal*5 quarry_rubble*3 quarry_spikes*2 amberhang*2 orecart', "Krystallus's Hollow": 'ambercrystal*5 quarry_rubble*3 stoned*3 quarry_spikes*2 amberhang',
+      'The Quiet Stair': 'tallsconce*2 maidenstat! titanwall codex!', 'The Hall of Repose': 'maidenstat!*2 stepdais titandisc! tallsconce*4 bigurn*2 titanwall*2', 'The Construct Way': 'golemparts*2 console! codex! tallsconce',
+      'The Fork': 'stepdais golemparts bigurn*2 giantframe! titanwall', 'The Broken Way': 'golemparts stoned dwarfstores titanwall tallsconce',
+      'The Tribunal of Ages': 'titandisc!*3 console!*2 codex!*2 stepdais tallsconce*2 dwarfstores', "The Giants' Stair": 'giantframe!*2 bigurn stoned forgevent',
+      'The Forge of Wills': 'forgevent*3 giantframe!*3 golemparts*2 bigurn*3 console!*2',
+    },
   },
   hallsoflightning: {
     code: 'hol', build: 'halls', flags: true, pillars: 5, bits: [['rubble', 0.015]],
-    plain: { walls: 'aabc', by: [['coil', 0.08], ['stele', 0.05]] },
+    plain: { walls: 'aabc', by: [['coil', 0.03], ['stele', 0.05], ['tallsconce', 0.05]] },
     rooms: [
-      [['The Entry Hall', 'The Hall of the Watchers', 'The Vanguard Hall', "The Tacticians' Post"], { walls: 'aac', by: [['stele', 0.16], ['coil', 0.08]] }],
-      [['The West Dial', 'The Unyielding Garrison', 'The South-West Dial', 'The South-East Dial', 'The East Dial'], { second: 'edge', walls: 'bca', by: [['coil', 0.18]] }],
+      [['The Entry Hall', 'The Hall of the Watchers', 'The Vanguard Hall', "The Tacticians' Post"], { walls: 'aac', by: [['stele', 0.1], ['tallsconce', 0.03], ['titanwall', 0.05]] }],
+      [['The West Dial', 'The Unyielding Garrison', 'The South-West Dial', 'The South-East Dial', 'The East Dial'], { second: 'edge', walls: 'bca', by: [['coil', 0.03], ['tallsconce', 0.03], ['dwarfstores', 0.05]] }],
       [['The Slag Pit', 'The Iron Crucible', "Volkhan's Forge", 'The Steam Works'], { set: [['gears', 4, 4, 1, 2, 'any']], second: 'spots', walls: 'bba', by: [['anvil', 0.16], ['gears', 0.16]] }],
       [['The Thundering Overlook', 'The Rune Hall', 'The Terrestrial Watchtower', "Loken's Stair"], { set: [['coil', 7, 7, 3, 3]], second: 'edge', walls: 'cca', by: [['stele', 0.14], ['crystals', 0.05]] }],
     ],
+    own: {
+      'The Entry Hall': 'giantframe!*2 bigurn*2 stormstat! titanwall', 'The West Dial': 'stepdais bigurn*2 titandisc! tallsconce', 'The Unyielding Garrison': 'stormstat!*2 stepdais dwarfstores sparkpylon*2 tallsconce*2',
+      "The Tacticians' Post": 'codex! console! dwarfstores tallsconce', 'The South-West Dial': 'stepdais sparkpylon*2 codex! bigurn', 'The South-East Dial': 'stepdais giantframe! tallsconce*2 brokengiant',
+      'The East Dial': 'stepdais bigurn*2 titandisc! sparkpylon', 'The Slag Pit': 'slagpot*2 lavatrough*3 ironanvil geartrain! steampipes!*2 golemparts', 'The Iron Crucible': 'lavatrough*2 slagpot ironanvil*2 steampipes!',
+      "Volkhan's Forge": 'ironanvil*3 slagpot*2 lavatrough*3 golemparts*2 geartrain! steampipes!', 'The Steam Works': 'steampipes!*3 geartrain!*2 console! slagpot',
+      'The Hall of the Watchers': 'giantframe!*4 stormstat!*2 bigurn*3 brokengiant titanwall*2', 'The Vanguard Hall': 'giantframe!*2 bigurn*2 dwarfstores titanwall tallsconce',
+      'The Thundering Overlook': 'sparkpylon*4 stormstat! titanwall*2 brokengiant', 'The Rune Hall': 'codex!*3 titandisc!*2 sparkpylon*2 tallsconce*2',
+      'The Terrestrial Watchtower': 'worldglobe*2 sparkpylon*4 stormstat!*3 titandisc!*2 bigurn*3', "Loken's Stair": 'worldglobe stormstat!*2 tallsconce*2 bigurn',
+    },
   },
   // ---- the Caverns of Time: the city before it burned (Stratholme's own streets) ----
   culling: {
@@ -131,27 +217,49 @@ export const NORTH_DRESS: Partial<Record<ZoneId, Dress>> = {
       [['The Burning Gate', 'The Gauntlet', 'The Slaughtered Square', 'The Scourge Gate'], { set: [['fire', 5, 5, 2, 2]], by: [['barricade', 0.14], ['rubble', 0.2]] }],
       [["Crusaders' Square", "King's Square", "Elders' Square", 'The Town Hall Steps'], { set: [['crates', 7, 7, 3, 3, 'any']], by: [['crates', 0.12], ['barricade', 0.05]] }],
     ],
+    own: {
+      "King's Square": 'yellowtree*3 flowerbed*3 stonebench*2 silverbanner*2 graincart lamppost*2', 'The Grain Yard': 'grainsacks*3 graincart*2 haywain*2 kegs signpost',
+      "Crusaders' Square": 'silverbanner*4 yellowtree*2 stonebench*2 saint flowerbed*2 lamppost*2', 'Market Row': 'fruitstall*3 clothstall*2 pumpkins*3 bunting*2 kegs grainsacks',
+      'Festival Lane': 'bunting*4 fruitstall*2 clothstall*2 pumpkins*2 kegs*2 supper', "Elders' Square": 'yellowtree*2 flowerbed*2 stonebench*3 lamppost*2 silverbanner bunting',
+      'The Town Hall Steps': 'supper*2 bookcases!*2 hearthfire! bluerug*2 silverbanner!*2 candelabra*2', 'The Burning Gate': 'housefront! wagondown beams*2 trunks signpost',
+      'The Gauntlet': 'wagondown*2 beams*2 housefront! haywain trunks*2', 'The Slaughtered Square': 'wagondown yellowtree flowerbed beams*2 fruitstall lamppost', 'The Scourge Gate': 'beams*2 wagondown trunks silverbanner lamppost',
+    },
   },
   // ---- the Argent Tournament ----
   trialchampion: {
     code: 'toc', build: 'halls', pillars: 0, bits: [],
     plain: { walls: 'aabc', by: [['barrels', 0.1], ['hay', 0.1]] },
     rooms: [
-      [['The Coliseum Floor'], { walls: 'bca', by: [['stands', 0.5], ['lance', 0.06]] }],
-      [['The North-West Lists', 'The South-West Lists', 'The South-East Lists', "The Confessors' Ring"], { by: [['stands', 0.4], ['dummy', 0.12]], walls: 'bca' }],
+      [['The Coliseum Floor'], { walls: 'bca', by: [['gallery', 0.3], ['stands', 0.2], ['lance', 0.06]] }],
+      [['The North-West Lists', 'The South-West Lists', 'The South-East Lists', "The Confessors' Ring"], { by: [['gallery', 0.22], ['stands', 0.16], ['dummy', 0.08]], walls: 'bca' }],
       [["The Champions' Gate", "The Highlord's Stand"], { walls: 'bbc', by: [['lance', 0.18]] }],
       [["The Monks' Hall", "The Squires' Hall"], { set: [['dummy', 4, 4, 1, 1]], walls: 'abc', by: [['lance', 0.2], ['hay', 0.14]] }],
     ],
+    own: {
+      "The Champions' Gate": 'bargate! shieldblue! shieldred! argentbanner*2 torchpost*2', 'The Coliseum Floor': 'gallery!*4 shieldblue!*2 shieldred!*2 sandring*3 bluebanner*3 redbanner*3 bargate! lancestand*2',
+      'The North-West Lists': 'gallery!*2 lancestand jumpbar*2 bluebanner*2 sandring', 'The South-West Lists': 'gallery! jumpbar*2 stable redbanner*2 saddles sandring',
+      "The Confessors' Ring": 'gallery!*2 argentbanner*3 shrinecandles! torchpost*2 sandring', 'The South-East Lists': 'gallery!*2 redbanner*2 jumpbar lancestand sandring',
+      "The Highlord's Stand": 'argentbanner*3 shieldblue! shieldred! torchpost*2 armourstand!', "The Monks' Hall": 'cots*2 shrinecandles! torchpost*2 squirebench argentbanner',
+      "The Squires' Hall": 'armourstand!*2 squirebench*2 cots lancestand saddles torchpost*2 stable',
+    },
   },
   // ---- Icecrown's frozen halls ----
   forgeofsouls: {
     code: 'fos', build: 'halls', flags: true, pillars: 6, bits: [['jags', 0.008]],
     plain: { walls: 'aabc', by: [['chain', 0.1], ['jags', 0.08]] },
     rooms: [
-      [['The Soul Grinder', "Bronjahm's Isle", "The Devourer's Door"], { second: 'edge', walls: 'bbc', by: [['souls', 0.2], ['chain', 0.08]] }],
+      [['The Soul Grinder', "Bronjahm's Isle", "The Devourer's Door"], { second: 'edge', walls: 'bbc', by: [['souls', 0.05], ['chain', 0.08], ['saronspike', 0.07], ['soulcage', 0.05]] }],
       [["The Watchmen's Bend", "The Reapers' Walk", 'The Lost Ledge'], { set: [['rack', 5, 5, 1, 2]], walls: 'aab', by: [['rack', 0.16], ['jags', 0.08]] }],
-      [["The Animators' Rise", "The Bonecasters' Isle", 'The Hanging Isle', "The Wardens' Walk"], { set: [['cage', 5, 5, 2, 2]], walls: 'aac', by: [['cage', 0.14], ['bones', 0.14]] }],
+      [["The Animators' Rise", "The Bonecasters' Isle", 'The Hanging Isle', "The Wardens' Walk"], { set: [['cage', 5, 5, 2, 2]], walls: 'aac', by: [['cage', 0.05], ['soulcage', 0.05], ['bones', 0.1], ['saronspike', 0.06]] }],
     ],
+    own: {
+      "The Watchmen's Bend": 'skullpillar!*2 soulfire*2 whitefence gargoyle grating', "The Reapers' Walk": 'grating soulstream saronspike*2 goldrail soulfire',
+      "The Animators' Rise": 'soulengine! grating soulcage*2 runeblades soulfire', 'The Sundered Bridge': 'goldrail*2 saronspike*2 chainpost',
+      'The Soul Grinder': 'soulengine!*3 soulstream*3 grating*2 soulcage*2 soulwellsmall soulfire*2', "The Bonecasters' Isle": 'bonepile*3 grating soulwellsmall soulfire runeblades',
+      'The Hanging Isle': 'hangcage*3 chainpost*2 grating saronspike', "Bronjahm's Isle": 'grating*3 soulwellsmall*2 soulstream*2 soulfire*3 goldrail*2 soulcage*2',
+      "The Wardens' Walk": 'soulcage*3 whitefence goldrail soulfire hangcage', 'The Lost Ledge': 'saronspike*2 runeblades soulstream bonepile',
+      "The Devourer's Door": 'grating*2 skullpillar!*3 soulstream*3 soulengine! soulfire*3 gargoyle*2',
+    },
   },
   pitofsaron: {
     code: 'pos', build: 'rock', solid: ['rock_a', 'rock_a', 'rock_b', 'rock_c'], bits: [['drift', 0.012], ['jags', 0.012]],
@@ -162,15 +270,30 @@ export const NORTH_DRESS: Partial<Record<ZoneId, Dress>> = {
       [["Krick's Hollow", 'The Ambush Ledge', 'The Dead Column'], { by: [['bones', 0.2], ['jags', 0.12]] }],
       [['The Icicle Tunnel', 'The Iceborn Shelf'], { by: [['ice', 0.34], ['drift', 0.14]] }],
     ],
+    own: {
+      "The Slavers' Gate": 'skullgate*2 skullpillar soulfire*2 iceteeth chainpost', 'The Slave Diggings': 'slavetent*3 slavefire*2 toolpile*2 saronboulder*2 orewagon scaffold',
+      "The Labourers' Cut": 'orepile*2 toolpile*2 winch scaffold orewagon shackled!', 'The Ore Heaps': 'orepile*4 saronboulder*3 orewagon*2 winch scaffold', 'The Crystal Rise': 'icespires*4 iceteeth*2 saronboulder toolpile',
+      "Garfrost's Forge": 'forgeblock*3 saronboulder*4 orepile*2 soulfire*2 icespires*2 frozendead', 'The Ambush Ledge': 'bonepile*2 gargoyle ropewalk saronspike frozendead',
+      "Krick's Hollow": 'plaguevat*4 bonepile*3 shackled!*2 saronboulder*2 saronspike*2', 'The Iceborn Shelf': 'icespires*3 frozendead*2 iceteeth*2 slavefire', 'The Dead Column': 'bonepile*3 skullgate frozendead gargoyle',
+      'The Icicle Tunnel': 'icespires*4 iceteeth*5 frozendead', "The Scourgelord's Ledge": 'skullgate*2 skullpillar*2 soulfire*3 saronspike*3 frozendead*2 gargoyle*2 bonepile*2',
+    },
   },
   hallsofreflection: {
     code: 'hor', build: 'halls', flags: true, pillars: 6, bits: [],
-    plain: { walls: 'aabc', by: [['souls', 0.08], ['jags', 0.08]] },
+    plain: { walls: 'aabc', by: [['bluecandles', 0.06], ['jags', 0.08], ['gargoyle', 0.02]] },
     rooms: [
-      [["Frostmourne's Hall", 'The South Niche', 'The North Niche'], { second: 'edge', walls: 'bbc', by: [['souls', 0.14], ['jags', 0.06]] }],
+      [["Frostmourne's Hall", 'The South Niche', 'The North Niche'], { second: 'edge', walls: 'bbc', by: [['bluecandles', 0.08], ['gargoyle', 0.04], ['jags', 0.06]] }],
       [['The Frostsworn Hall', 'The Hall of Portraits', 'The Frosted Gate'], { walls: 'cca', by: [['chain', 0.1], ['rack', 0.12]] }],
       [['The First Ice Wall', 'The Second Ice Wall', 'The Third Ice Wall', 'The Narrow Way', 'The Last Climb', 'The Broken Ledge'], { set: [['drift', 4, 4, 1, 2, 'any']], walls: 'a', by: [['ice', 0.24], ['drift', 0.12]] }],
     ],
+    own: {
+      "Frostmourne's Hall": 'tallwindow!*6 runedais*2 blackcrown*2 bluecandles*3 frozenknight*2 lichbanner!*2', 'The South Niche': 'tallwindow!*2 gargoyle bluecandles lichbanner',
+      'The North Niche': 'tallwindow!*2 gargoyle bluecandles lichbanner', 'The Frostsworn Hall': 'tallwindow!*3 blackarmour*2 soulfire*2 frozenknight*2 lichbanner!*2 spikerail',
+      'The Hall of Portraits': 'tallwindow!*3 lichbanner!*2 bluecandles*2 gargoyle*2 runedais', 'The Frosted Gate': 'skullpillar!*2 blackcrown soulfire*2 iceblocks chainpost',
+      'The First Ice Wall': 'icewallbroken*2 iceblocks*2 snowdrift saronspike', 'The Second Ice Wall': 'icewallbroken*2 iceblocks frozenknight saronspike', 'The Third Ice Wall': 'icewallbroken*2 iceblocks*2 snowdrift bonepile',
+      'The Narrow Way': 'saronspike*2 snowdrift*2 bonepile chainpost', 'The Last Climb': 'snowdrift*2 iceblocks saronspike*2 skullpillar bonepile',
+      'The Broken Ledge': 'wreckedship*2 snowdrift*3 iceblocks*2 saronspike*3 spikerail*2',
+    },
   },
   // ---- The raids ----
   obsidiansanctum: {

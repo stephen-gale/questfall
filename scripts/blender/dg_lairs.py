@@ -291,7 +291,7 @@ def nex_lair_keristrasza(k): blob(k, 11.6, F('#3c68a4', 0.2), jag=0.2, edge=F('#
 @model
 def ocu_lair_eregos(k): plate(k, [(3.0, F('#3c5c9c', 0.12)), (3.8, F('#8aa0cc', 0.1)), (8.8, (F('#54689c', 0.15), F('#4a5e90', 0.15))), (9.6, F('#8aa0cc', 0.1)), (11.6, F('#3c4c78', 0.15))], 30); [ring(k, r, 0.05, 0.15, G('#70c0ff', 0.35), n=36) for r in (3.4, 9.2)]
 @model
-def vlh_lair_cyanigosa(k): p = P('#2c4458', top='#5c8098', dark=0.8); plate(k, [(5.6, F('#34566a', 0.15)), (6.4, F('#24404f', 0.15)), (10.8, (F('#30505e', 0.2), F('#2a4654', 0.2)))], 28); [ring(k, r, 0.05, 0.2, p, n=34) for r in (5.6, 6.6, 10.8)]; seal(k, p)
+def vlh_lair_cyanigosa(k): p = P('#4a3a2e', top='#8a7056', dark=0.8); plate(k, [(5.6, F('#62503e', 0.15)), (6.4, F('#463628', 0.15)), (10.8, (F('#5a4838', 0.2), F('#4e3e30', 0.2)))], 28); [ring(k, r, 0.05, 0.2, p, n=34) for r in (5.6, 6.6, 10.8)]; seal(k, p)
 @model
 def hol_lair_loken(k): plate(k, [(3.2, F('#b08840', 0.15)), (4.0, F('#6a4c28', 0.15)), (9.4, (F('#9a7c50', 0.2), F('#8c7048', 0.2))), (11.2, F('#6a4c28', 0.15))], 28); [ring(k, r, 0.05, 0.18, SWG, n=36) for r in (3.6, 9.4, 11.2)]
 @model

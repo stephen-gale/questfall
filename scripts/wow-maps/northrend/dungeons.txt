@@ -286,6 +286,9 @@ c 5 70,52 64,52
 o 55,51,8,4.6 shardling|The Crystalline Quarry|dg_hos_quarry
 o 49,65,6.5,9 shardling|The Shardling Pit
 o 59,63,5.5,8 -|Krystallus's Hollow|dg_hos_crystals
+, o 55,51,8,4.6
+, o 49,65,6.5,9
+, o 59,63,5.5,8
 c 5 46,56 46,52
 c 5 75,58 75,74
 r 75,66,4,5 runeconstruct|The Quiet Stair

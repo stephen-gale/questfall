@@ -9,7 +9,7 @@
 // floors' meshes, baked) and from the GLSL below: the sine hills times a map of where they may rise (red) plus the
 // upland's lift (green), one texel a cell, both sampled the same way. Only the game's own renderer uses it (the portrait
 // and the character screen's figure have renderers of their own, and stay level).
-import { bossFloors, dressOf } from '../engine/dungeons';
+import { bossFloors, dressOf, dungeonFloor } from '../engine/dungeons';
 import * as THREE from 'three';
 import { CELL, WORLD, townsIn, type Zone } from '../engine/world';
 import { effects } from './gfx';
@@ -64,6 +64,7 @@ function hillMap(z: Zone) {
     for (const k of d.water) cell(k); for (const k of d.lava) cell(k); for (const k of d.built) cell(k); for (const k of d.paved ?? []) cell(k);
     for (const k of d.alt ?? []) { const [cx, cz] = k.split(',').map(Number), i = idx(cx, cz); if (i >= 0) up[i] = 1; }
     if (d.hall || ['houses', 'halls'].includes(dressOf(z.kind)?.build ?? '')) { flat.fill(1); hard.fill(1); } // (built halls: a level floor)
+    const D = dressOf(z.kind); if (D?.build === 'rock') for (const k of d.open) { const [cx, cz] = k.split(',').map(Number); if (dungeonFloor(z, d, D, cx, cz).length) cell(k); } // (and rooms laid and walled in a cave)
     // (The rim: a band just inside the zone's box, so the water's and sea's sheets meet level ground at their edges.)
     const b = d.box, rim = Math.ceil(HILLS.rim / CELL);
     for (let cx = b.cx0 - 4; cx <= b.cx1 + 4; cx++) for (let cz = b.cz0 - 4; cz <= b.cz1 + 4; cz++) {
