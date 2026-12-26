@@ -93,7 +93,9 @@ class DKit(Kit):
         L = [(math.cos(i / n * math.tau), math.sin(i / n * math.tau)) for i in range(n)]
         self.sheet([(x + c * q, y + s * q, z) for c, s in L for q in (r - t, r + t)], [(i * 2, i * 2 + 1, (i + 1) % n * 2 + 1, (i + 1) % n * 2) for i in range(n)], p)
     def sheet(self, V, F, p):
-        """A mesh of its own, from its corners and faces."""
+        """A mesh of its own, from its corners and faces. (Faces given again the other way round, to be seen from behind, are a second sheet.)"""
+        seen = set(); back = [f for f in F if frozenset(f) in seen or seen.add(frozenset(f))]
+        if back: self.sheet(V, back, p); F = [f for f in F if f not in back]
         bm = bmesh.new(); vs = [bm.verts.new(v) for v in V]
         for f in F: bm.faces.new([vs[i] for i in f])
         return self._add(bm, p)

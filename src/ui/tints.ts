@@ -30,7 +30,7 @@ export const TINTS: Record<string, Tint> = {
   frond: { mul: [0.6, 0.78, 0.55] }, basin: { mul: [0.72, 0.74, 0.62] },
   mire: { mul: [0.55, 0.42, 0.4] },
   reed: { mul: [1.5, 1.0, 0.45] },
-  shore: { leaf: [0.105, 0.135, 0.08], wood: [0.33, 0.31, 0.27] },
+  shore: { leaf: [0.105, 0.135, 0.08], wood: [0.2, 0.185, 0.16] },
   teal: { leaf: [0.026, 0.12, 0.1], wood: [0.1, 0.09, 0.1] },
   magenta: { leaf: [0.29, 0.06, 0.2], wood: [0.17, 0.12, 0.14] },
   purple: { leaf: [0.15, 0.07, 0.27], wood: [0.17, 0.12, 0.14] },
