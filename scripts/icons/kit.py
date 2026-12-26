@@ -432,9 +432,11 @@ def shards(spec, m=ICE, facets=6):
 # ---- the game's own models (scripts/icons/cast.py) ----
 
 _casts = {}
-def model(name, zoom=1.0, at=(0, 0), ang=0, flip=False, rim='#ffffff', rimk=1.1, tint=None, tintk=0.5, light=1.0, shine=0.35, edge=0.6, seed=1, sat=1.0, under='#5a70b0'):
-    """One of the game's models, turned `ang` degrees anticlockwise, `zoom`ed and moved to `at`, lit as `solid` lights. `tint` washes it in a colour."""
+AXES = {'arced_war_axe', 'gorehowl', 'havocs_call'}
+def model(name, zoom=1.0, at=(0, 0), ang=0, flip=False, rim='#ffffff', rimk=1.1, tint=None, tintk=0.5, light=1.0, shine=0.35, edge=0.6, seed=1, sat=1.0, under='#5a70b0', chop=True):
+    """One of the game's models, turned `ang` degrees anticlockwise, `zoom`ed and moved to `at`, lit as `solid` lights. An axe's edge faces down, into the chop (Steve 2026-12-26), whatever `flip` says, unless not `chop`. `tint` washes it in a colour."""
     import os
+    if chop and name in AXES: flip = ang % 360 < 180
     if name not in _casts:
         z = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'casts', name + '.npz')); a = z['albedo'].astype(np.float32) / 255
         _casts[name] = (np.concatenate([a[..., :3] ** 2.2, a[..., 3:]], -1), z['normal'].astype(np.float32) / 127, z['ao'].astype(np.float32) / 255)

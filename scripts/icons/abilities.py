@@ -815,7 +815,7 @@ def _concussionblow(w):
 
 def _bladestorm(w):
     p = Pic('#e0581c', '#340c04', seed=11); p.add(swirl(FIRE, arms=3, twist=1.8, R=1.45, k=.8, eye=.1)); z = {'sword': ('merc_sword', .82), 'fist': ('muggs_crosser', .5)}
-    for i in range(6): a = i * 60 + 12; _arm(p, w, a - 24, .76, z, k=.58, at=(math.sin(math.radians(-a)) * .52, math.cos(math.radians(-a)) * .52), rim='#ffb060', shine=.8, light=1.0, shadow=.7)
+    for i in range(6): a = i * 60 + 12; _arm(p, w, a - 24, .76, z, k=.58, at=(math.sin(math.radians(-a)) * .52, math.cos(math.radians(-a)) * .52), rim='#ffb060', shine=.8, light=1.0, shadow=.7, flip=w == 'axe', chop=False)
     p.add(flare('#ffb050', (0, 0), .22, 1.2)); return p
 
 def _pummel(w):  # (the other end of it, but for a fist weapon, which has none)
@@ -880,7 +880,7 @@ def _rimestrike(w): p = Pic('#2a78b8', '#04182c', seed=153); p.add(slash(FROST, 
 def _marrowcleave(w): p = Pic('#a01018', '#1c0206', seed=155); blood(p, splat(16, (0, 0), 135, 1.1, 70, 360)); p.lay(solid(heart(), '#ff8070', zoom=.86, at=(-.06, .02), spin=10, tilt=(0, 14)), halo='#ff1818', halok=.5); _dread(p, w, 45, .97, ('runed_soulblade', 1.35), rim='#ff7060', shine=.8, shadow=.8); drops(p, [(-.35, -.62, .11), (-.05, -.78, .09)]); return p
 def _blightstrike(w): p = Pic('#4a9a1c', '#0a2004', seed=156); p.add(smoke('#80d830', 5, k=.9)); p.add(slash(FEL, (.1, -.1), 1.05, 60, 235, .32, k=.85)); _dread(p, w, 45, 1.17, ('apolyon', 1.5), rim='#c0ff60', shine=.6, halo='#60d818', halok=.8); drops(p, [(-.6, -.12, .1), (-.3, -.42, .12)], '#60c010', '#f0ffb0'); return p
 def _grimanswer(w):
-    p = Pic('#1c8a98', '#041c22', seed=159); p.add(slash(FROST, (0, 0), .98, 20, 200, .24)); _dread(p, w, 45, 1.17, ('scalpel', 1.45), axe=('arced_war_axe', 1.6), rim='#80fff0', tint='#4a9aa0', tintk=.4, halo='#30e0e0', halok=1.1); q = _runes(45, {'sword': (.02, .02), 'axe': (.08, -.25)}.get(w, (.16, -.16))); p.add(rgb('#60fff0') * (q * 1.4 + blur(q, .03) * 1.2)[..., None]); return p
+    p = Pic('#1c8a98', '#041c22', seed=159); p.add(slash(FROST, (0, 0), .98, 20, 200, .24)); _dread(p, w, 45, 1.17, ('scalpel', 1.45), axe=('arced_war_axe', 1.6), rim='#80fff0', tint='#4a9aa0', tintk=.4, halo='#30e0e0', halok=1.1); q = _runes(45, {'sword': (.02, .02), 'axe': (.25, -.08)}.get(w, (.16, -.16))); p.add(rgb('#60fff0') * (q * 1.4 + blur(q, .03) * 1.2)[..., None]); return p
 def _gravehunger(w): p = Pic('#a01418', '#1c0206', seed=163); p.add(slash(BLOOD, (.05, 0), 1.02, 50, 235, .4)); _dread(p, w, 38, 1.1 if w == 'sword' else .93, ('runed_soulblade', 1.45), axe=('dark_edge', 1.5), rim='#ff5050', halo='#e01020', halok=.7); blood(p, splat(21, (-.25, .1) if w == 'axe' else (-.12, -.2), -100, .9 if w == 'axe' else .8, 60, 120) * .95); drops(p, [(-.62, -.4, .12), (-.3, -.62, .15), (.02, -.76, .09)]); return p
 def _runebreaker(w):
     p = Pic('#1c88a8', '#041a26', seed=167); p.add(rays('#70e0ff', (-.05, .1), 14, k=1.0))
