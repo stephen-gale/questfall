@@ -134,6 +134,12 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     expect(t.pieces.filter(p => /^t_(home|market|church|blacksmith|windmill|lumbermill|watch)/.test(p.kind) && Math.abs(p.x - land.x) < 3 && p.z > land.z && p.z - land.z < 7).map(p => p.kind)).toEqual([]); // (no house between you and the camera)
     expect(Math.abs(land.x - f.at.x) > 2.6 || land.z > f.at.z + 1.4).toBe(true); // (nor his wing over you)
     if (t.board) { expect(off(t.board, t)).toBeLessThan(6.5); expect(off(t.board, land)).toBeLessThan(12); } // (Steve 2026-12-26: "in the centre or near center of the town")
+    // (Clear of every building, and never across a door: Steve 2026-12-26, "almost blocking the door".)
+    if (t.board) {
+      const b = t.board;
+      expect(solid.filter(p => /^_wall|^t_(?!well)|tent/.test(p.kind) && off(p, b) < p.r + 4).map(p => p.kind)).toEqual([]);
+      expect(t.lanes.filter(([d]) => off(d, b) < 5 || (Math.abs(d.x - b.x) < 2.4 && b.z > d.z && b.z - d.z < 7.5))).toEqual([]);
+    }
     // (On foot from there over half-metre squares, `wide` clear either side of you.)
     const N = 48 * 2 + 9, M = 32 * 2 + 9, at = (i: number) => ({ x: t.x + (i % N - (N - 1) / 2) / 2, z: t.z + (Math.floor(i / N) - (M - 1) / 2) / 2 }), cell = (p: { x: number; z: number }) => Math.round((p.z - t.z) * 2 + (M - 1) / 2) * N + Math.round((p.x - t.x) * 2 + (N - 1) / 2);
     const walked = (wide: number) => {

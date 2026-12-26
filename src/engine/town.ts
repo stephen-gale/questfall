@@ -663,12 +663,13 @@ function arriveOn(c: Vec, way: Way, pieces: Piece[], streets: [Vec, Vec][], lane
 }
 
 /** A settlement's quest board (Steve 2026-12-26: "in the centre or near center of the town"): `r` the room it needs, `front` the clear ground before it for whoever reads
- *  it, and nothing tall within `over` m south of it, between it and the camera; `wall` more room beside a building; and `wing` clear to either side of the flight master, whose
+ *  it, and nothing tall within `over` m south of it, between it and the camera; `wall` more room beside a building, `clear` from any building's walls and `door` from any door, and
+ *  never before a door within `porch` m, where on the screen it would stand across it (Steve 2026-12-26: "almost blocking the door"); and `wing` clear to either side of the flight master, whose
  *  wing floats over his head and so, on the screen, over whatever stands just behind him (2026-12-26: it hid the notices in most settlements). */
-const BOARD = { r: 1.3, front: 2.2, over: 5, wall: 0.8, wing: 2.7 };
+const BOARD = { r: 1.3, front: 2.2, over: 5, wall: 0.8, clear: 4, door: 5, porch: 7.5, wing: 2.7 };
 /** Where it goes: as near the middle as can be, and better on your side of it, so you see it as you land; out of the streets and the way in from where you land. (No random numbers.) */
 function boardSpot(c: Vec, pieces: Piece[], streets: [Vec, Vec][], lanes: [Vec, Vec][], { at, nest, land }: ReturnType<typeof arriveOn>): Vec {
-  const off = (p: Vec, q: Vec) => Math.hypot(p.x - q.x, p.z - q.z), stood = [...pieces.filter(q => q.r > 0), { ...at, r: 0.8 }, { ...nest, r: ROOST.solid }];
+  const off = (p: Vec, q: Vec) => Math.hypot(p.x - q.x, p.z - q.z), stood = [...pieces.filter(q => q.r > 0), { ...at, r: 0.8 }, { ...nest, r: ROOST.solid }], walls = pieces.filter(q => q.r > 0 && /^_wall|^t_|tent/.test(q.kind));
   for (const lane of [0.4, -0.4, -9]) {
     let best: Vec | null = null, score = Infinity;
     for (let z = c.z - GREEN.n; z <= c.z + GREEN.s; z += 0.5) for (let x = c.x - GREEN.x; x <= c.x + GREEN.x; x += 0.5) {
@@ -676,6 +677,7 @@ function boardSpot(c: Vec, pieces: Piece[], streets: [Vec, Vec][], lanes: [Vec, 
       if (d >= score || off(p, land) < WAYS.land + 1.1 || segDist(p, land, c) < BOARD.r + 1 || streets.some(([s, e]) => segDist(p, s, e) < BOARD.r + 1.2) || lanes.some(([s, e]) => segDist(p, s, e) < BOARD.r + lane)) continue;
       if (stood.some(q => off(q, p) < q.r + BOARD.r + BOARD.wall || segDist(q, p, read) < q.r + 0.6 || (q.r > 1.2 && q.z > z && q.z - q.r - z < BOARD.over && Math.abs(q.x - x) < q.r + 0.8))) continue;
       if (Math.abs(x - at.x) < BOARD.wing && z > at.z - 5 && z < at.z + 2) continue;
+      if (walls.some(q => off(q, p) < q.r + BOARD.clear) || lanes.some(([q]) => off(q, p) < BOARD.door || (Math.abs(q.x - x) < BOARD.r + 1.1 && z > q.z && z - q.z < BOARD.porch))) continue;
       best = p; score = d;
     }
     if (best) return best;
