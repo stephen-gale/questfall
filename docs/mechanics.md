@@ -2094,7 +2094,7 @@ WoW builds one. They cost a point each, one a level from 10.
 - Small steady talents of several ranks come first, single points that change how you fight further down, and three great ones
   (the Mage four) along the bottom. Left to right they lean as the class's WoW trees do (Arms, Fury, Protection).
 - A talent that only does something with a skill you haven't learnt yet can still be bought.
-- **The screen** shows the whole tree at once; the chosen talent's words are under it with **Learn** beside them, its next rank under those, or what it still needs in red. Green edge: can be learnt; gold: every rank had.
+- **The screen** has the rows well apart down a tree that scrolls (Steve 2026-12-26: "Spread them out more down the page so it looks like a longer tree"), opened to spend at the lowest row with something to learn; the chosen talent's words stay under it with **Learn** beside them, its next rank under those, or what it still needs in red. Green edge: can be learnt; gold: every rank had.
 - Characters from before 2026-12-26 have every point back to spend, once.
 - "Ready sooner" can't take a move's cooldown below 40%. A stun a talent gives doesn't hold a boss. What a talent adds to a
   skill is in units of a normal swing or shot at the skill's own rank, as the class sets' bonuses, and adds to theirs.
