@@ -35,7 +35,7 @@ import { Meteors } from './meteors';
 import { SkillFx } from './skillFx';
 import { SkillLooks, thrownLook, type Thrown, type Spot } from './skillLooks';
 import { bubbleMat, tint } from './glow';
-import { HAZE, updateLight, type Lamp } from './light';
+import { HAZE, flashLight, updateLight, type Lamp } from './light';
 import { DARK, darkOf } from './halls';
 import { seaMat, wetSheet } from './water';
 import { shadeStrength } from './shade';
@@ -842,7 +842,7 @@ export class View {
   /** The last skill used (its class's own), and how long ago; how long a storm of blades has still to spin; whether hers is a bow. */
   private act: { id: AbilityId; t: number } | null = null;
   private storm = 0;
-  private bow = true;
+  private bow = true; private gun = false; // (what a Hunter shoots with: neither, a crossbow)
   private dead = false;
   /** How the hero fell (its own death or the Universal Animation Library's), so its corpse lies the same way; how many blows
    *  he's taken (his hit reactions take turns). */
@@ -1854,7 +1854,7 @@ export class View {
     // (It has done its work as it's pressed: all but at its blow already, and quickest at the start.)
     if (act && at < act.time) { const go = at / act.time, from = act.slow ? act.from : Math.max(act.from, act.impact - 0.08); perform(act, from + (act.to - from) * go, 1 - (1 - go) ** 2, true); return; }
     // The Hunter: standing with a target she holds her aim, and draws again after each arrow. On the run she looses all
-    // the same, and draws as she goes. (A crossbow: held to the shoulder, kicking at each bolt.)
+    // the same, and draws as she goes. (A crossbow or a gun: held to the shoulder, kicking at each shot.)
     const fights = p.auto && p.target !== null, shot = this.shotAt >= 0 ? this.shotAt : 9;
     if (s.cls === 'archer' && fights && (run < 0.6 || shot < 0.7)) {
       const kick = this.act && Math.abs(at - shot) < 0.05 ? RECOIL[this.act.id] ?? 0 : 0;
@@ -2207,7 +2207,7 @@ export class View {
   /** Turn events into feel: sound, buzz, sparks, flashes, shake, numbers. Returns hit-stop seconds wanted. */
   /** Show the weapon he has on in his hand. */
   /** What's worn, on the warrior, holding the weapons of the style he's fighting in. */
-  dress(worn: Partial<Record<GearSlot, Item>>, style: Style) { this.bow = worn.ranged?.weapon !== 'crossbow'; dress(this.player, worn, style, this.cls); }
+  dress(worn: Partial<Record<GearSlot, Item>>, style: Style) { const shoots = worn.ranged?.weapon; this.gun = this.cls === 'archer' && shoots === 'gun'; this.bow = shoots !== 'crossbow' && !this.gun; sfx.armed(this.gun); dress(this.player, worn, style, this.cls); }
   /** The weapon's trail (it still tracks the hand when another weapon is shown). */
   private trailOf(cls: ClassId) { return new SwordTrail(this.player.body.getObjectByName(figureOf(cls).startsWith('rogue') ? 'Knife' : figureOf(cls).startsWith('mage') ? '2H_Staff' : '1H_Sword')!); }
 
@@ -2273,7 +2273,7 @@ export class View {
         case 'kill': { sfx.kill(); const k = s.enemies.find(x => x.id === e.id); if (k) sfx.voice(voiceOf(k), 'd'); break; }
         case 'grip': this.fx.smoke.puff(e.from.x, e.from.z, 0.5, 5, this.fx.rubble.dust(), { size: 0.7, alpha: 0.5 }); break;
         case 'charge': if (this.cls === 'knight') sfx.charge(); else sfx.cue(MOVE_SOUNDS[ownMove(this.cls, 'charge')] ?? 's_leap'); this.fx.smoke.puff(p.pos.x, p.pos.z, 0.5, 4, this.fx.rubble.dust(), { size: 0.8, alpha: 0.42 }); this.fx.ring(at(p.pos.x, p.pos.z), 0.9, 0xffffff, 0.25, 0.1, 0.5); break;
-        case 'shot': if (e.mine && e.kind !== 'arrow' && e.kind !== 'spell' && e.kind !== 'hammer') break; sfx.cast(missileOf(e.kind, e.ability, this.cls)); break; // (a reflected shot makes no new sound)
+        case 'shot': if (e.mine && e.kind !== 'arrow' && e.kind !== 'spell' && e.kind !== 'hammer') break; sfx.cast(missileOf(e.kind, e.ability, this.cls)); if (this.gun && e.mine && e.kind === 'arrow') this.muzzle(p); break; // (a reflected shot makes no new sound)
         case 'shoot': this.shotAt = 0; break;
         case 'shotHit': sfx.land(missileOf(e.kind, e.ability, this.cls));
           if (e.ability && skillOf(e.ability)) break; // (its 'skill' shows it)
@@ -2541,7 +2541,7 @@ export class View {
       let o = this.shots.get(sh.id);
       if (!o) { o = this.makeShot(sh); if (sh.fury) this.makeFurious(o); this.shots.set(sh.id, o); this.scene.add(o); }
       const p0 = prev.shots.find(x => x.id === sh.id) ?? sh;
-      o.position.set(p0.pos.x + (sh.pos.x - p0.pos.x) * alpha, 1.1, p0.pos.z + (sh.pos.z - p0.pos.z) * alpha);
+      o.position.set(p0.pos.x + (sh.pos.x - p0.pos.x) * alpha, this.gun && sh.mine && sh.kind === 'arrow' ? 0.85 : 1.1, p0.pos.z + (sh.pos.z - p0.pos.z) * alpha);
       o.rotation.y = Math.atan2(sh.vel.x, sh.vel.z);
       if (sh.kind === 'axe' || sh.kind === 'hammer') o.children[0].rotation.x += dt * 16; // (a thrown axe tumbles end over end)
       else if (sh.kind !== 'spear') o.rotation.z += dt * 8; // (a thrown spear flies point first)
@@ -2553,6 +2553,19 @@ export class View {
     for (const [id, o] of this.shots) if (!seen.has(id)) { this.scene.remove(o); this.shots.delete(id); }
   }
 
+  /** A gun going off: fire at its mouth, sparks, and smoke that hangs where it was. */
+  private muzzle(p: { pos: { x: number; z: number }; facing: number }) {
+    const fx = Math.sin(p.facing), fz = Math.cos(p.facing), held = this.player.root.getObjectByName('wielded-ranged-xbow');
+    let x = p.pos.x + fx, y = 1, z = p.pos.z + fz;
+    if (held) { // (its mouth: the far end of the gun, the way he faces)
+      const box = GUN_BOX.setFromObject(held), long = (Math.abs(fx) * (box.max.x - box.min.x) + Math.abs(fz) * (box.max.z - box.min.z)) / 2;
+      x = (box.min.x + box.max.x) / 2 + fx * long; y = (box.min.y + box.max.y) / 2; z = (box.min.z + box.max.z) / 2 + fz * long;
+    }
+    this.fx.sparksAt(new THREE.Vector3(x, y, z), new THREE.Vector3(fx * 2.2, 0, fz * 2.2), 7, 0xffc050);
+    this.fx.comets.put(new THREE.Vector3(x + fx * 0.2, y, z + fz * 0.2), new THREE.Vector3(fx, 0, fz), 0.4, 0xff9a28, 0xfff4d0, 1.4, 'fire');
+    this.fx.smoke.puff(x + fx * 0.2, z + fz * 0.2, 0.16, 3, 0xd8d4cc, { size: 0.45, up: 0.9, alpha: 0.42 });
+    flashLight(x, z, 4.5, 0xffb040, 0.14);
+  }
   /** One of the fury's shots: bigger, in a ball of fire. */
   private makeFurious(o: THREE.Object3D) {
     o.userData.comet = { made: 'fire', size: ((o.userData.comet as Thrown | undefined)?.size ?? 0.5) * 1.5, colour: FURY_FIRE, core: 0xffe9b0, tail: 5 } satisfies Thrown; o.scale.multiplyScalar(1.6); o.userData.glow = FURY_FIRE;
@@ -2563,7 +2576,7 @@ export class View {
       return g;
     }
     if (sh.kind === 'bolt' || sh.kind === 'arrow') {
-      const g = new THREE.Group(), arrow = makeProp('arrow');
+      const g = new THREE.Group(), arrow = sh.mine && sh.kind === 'arrow' && this.gun ? new THREE.Mesh(BULLET, LEAD) : makeProp('arrow');
       arrow.scale.setScalar(1.6); arrow.rotation.x = Math.PI / 2; g.add(arrow);
       if (sh.mine && sh.kind === 'arrow') { const look = thrownLook('archer', sh.ability); g.userData.comet = look; if (sh.ability) g.userData.glow = look.colour; } // (its streak)
       if (sh.mine && sh.kind === 'bolt') g.add(new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd040, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false })));
@@ -2890,6 +2903,9 @@ export class View {
 }
 
 /** Whose slows are frost: what they slow is tinged blue. */
+/** What a gun fires. */
+const GUN_BOX = new THREE.Box3();
+const BULLET = new THREE.SphereGeometry(0.07, 8, 6), LEAD = new THREE.MeshBasicMaterial({ color: 0xffe0a0 });
 const CHILLS = new Set<ClassId>(['mage', 'shaman', 'archer']);
 /** The fury's fire. */
 const FURY_FIRE = 0xff7a1e;

@@ -2,6 +2,7 @@
 // and glyphs to make, the materials you have, and how far each profession has come. Tap a row for its other choices.
 import type { Item, ItemKind } from '../engine/loot';
 import { CLASS_GEAR, KIND_NAMES } from '../engine/loot';
+import { shotOf } from './races';
 import {
   GATHERED, MAT_KINDS, PLACES, PLACE_NAMES, PROFESSION_IDS, PROFESSION_NAMES, TIERS, TITLES, covers, epicCost, epicsFor, forge, forgeCost, gatherRank, glyphCost, glyphSlots, kindOf, lineCost, lineFx,
   lineLock, lineOf, linesFor, makeEpic, makeGlyph, makeLine, makerOf, mat, matName, nextTier, noWorks, pay, ranksOf, setGlyph, tierAt, tierOf, titleOf, transmute, type Cost, type Line, type MatId, type MatKind, type Mats, type Place, type Profession, type Tier, type Works,
@@ -151,7 +152,7 @@ export function professionsScreen(d: Desk, refresh = false) {
     addItem(p, it); sfx.epicDrop(); done(); again();
     d.tip(byId('overlay').querySelector<HTMLElement>('.tabs')!, d.itemCard(it));
   };
-  all('[data-forge]', el => { const k = el.dataset.forge as ItemKind; give(forge(p.cls, k, p.level, (Math.random() * 2 ** 31) | 0, 0), forgeCost(p.cls, k, p.level)); });
+  all('[data-forge]', el => { const k = el.dataset.forge as ItemKind; give(forge(p.cls, k, p.level, (Math.random() * 2 ** 31) | 0, 0, shotOf(p)), forgeCost(p.cls, k, p.level)); });
   all('[data-epic]', el => { const e = epicsFor(p.cls).find(x => x.id === el.dataset.epic)!; give(makeEpic(p.cls, e, 0), epicCost(p.cls, e)); });
   all('[data-look]', el => { d.tip(el, d.itemCard(makeEpic(p.cls, epicsFor(p.cls).find(x => x.id === el.dataset.look)!, 0))); sfx.pick(); });
   all('[data-glyph]', el => { if (buy(glyphCost(p.level))) { makeGlyph(w, el.dataset.glyph as AbilityId, p.level); sfx.learn(); done(); again(); } });
@@ -170,6 +171,6 @@ export function professionsScreen(d: Desk, refresh = false) {
 const samples = new Map<string, Item | null>();
 function kindSample(p: Profile, k: ItemKind) {
   const key = `${p.cls}:${k}:${p.level}`;
-  if (!samples.has(key)) samples.set(key, forge(p.cls, k, p.level, 7, 0));
+  if (!samples.has(key)) samples.set(key, forge(p.cls, k, p.level, 7, 0, shotOf(p)));
   return samples.get(key)!;
 }

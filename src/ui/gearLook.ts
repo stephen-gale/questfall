@@ -8,7 +8,7 @@
 import { figureHeights, keepPaint, paintFigure } from './paint';
 import { asset } from './asset';
 import * as THREE from 'three';
-import { ARMOUR_SLOTS, EPIC_SETS, armourType, bracketOf, isSetPiece, setOf as classSet, setTier, type ClassId, type GearSlot, type Item, type Style } from '../engine/loot';
+import { ARMOUR_SLOTS, EPIC_SETS, armourType, bracketOf, isSetPiece, setOf as classSet, setTier, type ClassId, type GearSlot, type Item, type Style, type WeaponType } from '../engine/loot';
 import { armOf } from '../engine/bossLoot';
 import type { Figure } from './models';
 import { propGroup } from './world';
@@ -147,6 +147,8 @@ const EPIC_LOOK: Record<string, string> = {
   Nightsting: 'nightsting', Thunderstring: 'thunderstring', Thornclaw: 'thornclaw', Moonbough: 'moonbough',
   Astralis: 'astralis', Lightbinder: 'lightbinder', Soulwick: 'soulwick', Stormroot: 'stormroot',
 };
+/** A Hunter's sets' weapon where their race shoots no bow. */
+const SET_SHOTS: Partial<Record<WeaponType, string>> = { crossbow: 'xbow_carver', gun: 'core_marksman' };
 /** The Death Knight's runeblades, in one hand and in two (scripts/blender/weapons_dread.py): his sets' swords, and the ordinary ones of his last class. */
 const RUNEBLADES = { set: ['ramskull_runeblade', 'ebon_greatsword'], plain: ['runed_soulsaber', 'runed_soulblade'] } as const;
 /** A rare (blue) or epic one of the last two classes is drawn bigger: the super-sized look is kept for the end game's. */
@@ -171,8 +173,9 @@ export function lookOf(it: Item): { key: string; scale: number } {
   const cls = classSet(it), tier = setTier(it) ?? 0, twin = cls && cls !== 'dreadknight' && tier > 2 ? EPIC_SETS[cls].pieces[it.kind]?.name : it.name; // (Tiers 2 to 10 share Tier 1's weapons, WoW's having none)
   const epic = isSetPiece(it) && twin ? cls === 'dreadknight' ? RUNEBLADES.set[it.kind === 'two' ? 1 : 0] : EPIC_LOOK[twin.split(/[ ,]/)[0]]
     : w === 'sword' && it.name.startsWith(SOULBLADE) ? RUNEBLADES.plain[it.kind === 'two' ? 1 : 0] : undefined;
+  if (it.weapon && SET_SHOTS[it.weapon] && isSetPiece(it)) return { key: `gw_${SET_SHOTS[it.weapon]}`, scale: b >= 4 ? RARE_SIZE : 1 };
   if (epic) return { key: `gw_${epic}`, scale: b >= 4 ? RARE_SIZE : 1 };
-  if (it.rarity === 'poor' && w === 'bow') return { key: 'gw_worn_bow', scale: 1 }; // (what a Hunter starts with)
+  if (it.rarity === 'poor' && (w === 'bow' || w === 'gun')) return { key: w === 'bow' ? 'gw_worn_bow' : 'gw_old_blunderbuss', scale: 1 }; // (what a Hunter starts with)
   const fine = fineOf(it), row = it.kind === 'shield' ? (fine ? BLUE_SHIELDS : GREEN_SHIELDS)[b] : undefined;
   const [look] = row?.find(([, name]) => it.name.startsWith(name)) ?? armFor(it.kind, b, w, fine, it.id);
   return { key: `gw_${look}`, scale: fine && b >= 4 ? RARE_SIZE : 1 };
@@ -221,8 +224,8 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
     if (hand.userData[name] !== want) return; // (changed again while it loaded)
     figureHeights(g); // (the painted grain: paint.ts)
     const holder = new THREE.Group(); holder.name = name;
-    // (A crossbow lies as KayKit's does, its way out along the hand its own: so it takes only her piece's turn and size.)
-    const placed = it.weapon === 'crossbow';
+    // (A crossbow, and a gun as it, lies as KayKit's does, its way out along the hand its own: so it takes only her piece's turn and size.)
+    const placed = it.weapon === 'crossbow' || it.weapon === 'gun';
     if (ref) { if (!placed) holder.position.copy(ref.position); holder.quaternion.copy(ref.quaternion); holder.scale.copy(ref.scale); }
     // (A shield sits where his round shield does, as KayKit's do: the sword's place isn't for it. Our own
     // axes and halberds have the blade out along +X, his along -X: turned half round so the edge faces down as his.)
@@ -237,6 +240,7 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
     }
     g.scale.multiplyScalar(scale * by.size);
     ours(g, it.rarity === 'epic' ? 0xb98cff : it.rarity === 'blue' ? 0x9cc8ff : undefined);
+    if (it.weapon === 'gun') g.traverse(o => { const m = (o as THREE.Mesh).material as THREE.MeshLambertMaterial | undefined; if (m?.color && /metal/.test(m.name)) m.color.multiplyScalar(0.34); }); // (its barrel lies face up to the sun, and would be white)
     holder.add(g);
     hand.add(holder);
   }).catch(() => { if (own && hand.userData[name] === want) own.visible = useOwn; });
@@ -440,7 +444,7 @@ function noseless(g: THREE.BufferGeometry): THREE.BufferGeometry {
 }
 /** The Archer: leather on the Rogue (only leather goes on; anything else is ignored), each piece its class's own set
  *  over the recoloured body (a headband, a cap or a hood for a helm), her bow (in
- *  her left hand) or crossbow (her right) always in hand, her quiver on her back. The Rogue (the class) is the same
+ *  her left hand), or crossbow or gun (her right) always in hand, her quiver on her back. The Rogue (the class) is the same
  *  figure with no bow: a blade in the right hand, and another in the left when dual wielding. */
 function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: Style = 'shield') {
   const d = prepare(f), tex = armourTextures('leather');
@@ -465,7 +469,7 @@ function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: St
   for (const o of [knife, offRef, cb1, cb2]) if (o) o.visible = false;
   const by = heldBy(raceSkin(f).race), right = knife?.parent ?? f.body.getObjectByName('handslotr'), left = offRef?.parent ?? f.body.getObjectByName('handslotl');
   const fw = knife ? new THREE.Matrix4().compose(knife.position, knife.quaternion, knife.scale).invert().multiply(new THREE.Matrix4().makeRotationY(Math.PI)) : new THREE.Matrix4().makeRotationY(Math.PI);
-  const r = worn.ranged?.kind === 'ranged' ? worn.ranged : undefined, bow = r?.weapon !== 'crossbow';
+  const r = worn.ranged?.kind === 'ranged' ? worn.ranged : undefined, bow = r?.weapon !== 'crossbow' && r?.weapon !== 'gun';
   const blades = !r; // (the Rogue's: no bow, so blades)
   hold(right, 'main', blades ? worn.main : undefined, knife, undefined, false, fw, by);
   hold(left, 'off', blades && style === 'dual' ? worn.off : undefined, offRef, undefined, false, fw, by);
