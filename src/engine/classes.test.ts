@@ -113,7 +113,7 @@ describe('the Archer', () => {
     expect(itemFx({ id: 1, kind: 'head', name: 'h', level: 1, suffixes: [], stats: { agi: 10 } }, 'knight').damage ?? 0).toBe(0);
   });
   it('her own talent tree; its talents work on her moves', () => {
-    expect(validTalents({ cruelty: 5, efficiency: 3 }, 28, 'archer')).toEqual({ efficiency: 3 }); // (the Knight's don't carry over)
+    expect(validTalents({ cruelty: 5, lethalShots: 3 }, 28, 'archer')).toEqual({ lethalShots: 3 }); // (the Knight's don't carry over)
     const s = archer(9); s.talents = { barrage: 3 };
     expect(mods(s).rank('multishot') / mods(archer(9)).rank('multishot')).toBeCloseTo(1.21); expect(mods(s).rank('arcane')).toBeCloseTo(mods(archer(9)).rank('arcane'));
   });

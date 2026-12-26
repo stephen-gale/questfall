@@ -850,18 +850,16 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
 .cell i.up { color: #3ee03a; } .cell i.down { color: #e04a3a; }
 
 /* Talents: one of the class's three trees at a time over a picture of a place in its mood, rows opening downwards. */
-.tabs.treetabs { grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(360px, 94vw); }
-#overlay .tabs.treetabs button { padding: 0 2px; font-size: 12px; letter-spacing: 0; white-space: nowrap; }
 .tree { display: grid; gap: 1px; width: min(360px, 94vw); box-sizing: border-box; padding: 7px 0 9px; background: #14110f center / cover; border: 1px solid var(--edge); border-radius: 4px; }
-.tier { position: relative; display: flex; gap: 34px; justify-content: center; padding: 2px 0; }
+.tier { position: relative; display: flex; gap: 32px; justify-content: center; padding: 2px 0; }
 #overlay .tier.locked button.tal { filter: grayscale(1) brightness(.6); }
-#overlay button.tal { min-width: 0; min-height: 0; width: 48px; height: 48px; padding: 3px; position: relative; background: #121014; border: 1px solid var(--edge);
+#overlay button.tal { min-width: 0; min-height: 0; width: 54px; height: 54px; padding: 3px; position: relative; background: #121014; border: 1px solid var(--edge);
   box-shadow: none; border-radius: 4px; filter: grayscale(.85) brightness(.8); }
 #overlay button.tal.has, #overlay button.tal.can { filter: none; }
 #overlay button.tal.can { border-color: #2eae2a; }
 #overlay button.tal.max { border-color: var(--gold); }
 #overlay button.tal.sel { outline: 2px solid var(--text); outline-offset: 2px; }
-#overlay button.tal .picon { width: 40px !important; height: 40px !important; }
+#overlay button.tal .picon { width: 46px !important; height: 46px !important; }
 #overlay button.tal i { position: absolute; right: -6px; bottom: -6px; font: 700 12px/1 var(--body); font-style: normal; letter-spacing: 0; background: #0b0a0c;
   border: 1px solid var(--edge); border-radius: 2px; padding: 1px 4px; color: var(--text); }
 #overlay button.tal.max i { color: var(--gold); border-color: var(--gold); }
