@@ -22,6 +22,8 @@
   "runed_soulblade": {"of": "gw_runed_soulblade", "from": [0, 0, 0], "span": 1.04},
   "havocs_call": {"of": "gw_havocs_call", "from": [0, 0, 0], "span": 1.04},
   "merc_sword": {"of": "gw_merc_sword", "from": [0, 0, 0], "span": 1.04},
+  "muggs_crosser": {"of": "gw_muggs_crosser", "from": [0, 0, 0], "span": 1.04},
+  "hurd_smasher": {"of": "gw_hurd_smasher", "from": [0, 0, 0], "span": 1.04},
   "arced_war_axe": {"of": "gw_arced_war_axe", "from": [0, 0, 0], "span": 1.04},
   "dark_edge": {"of": "gw_dark_edge", "from": [0, 0, 0], "span": 1.04},
   "vigil_maul": {"of": "gw_vigil_maul", "from": [0, 0, 0], "span": 1.04},

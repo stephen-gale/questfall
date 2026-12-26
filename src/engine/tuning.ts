@@ -210,7 +210,7 @@ export const PARRY = { stagger: 0.5 };
 // global cooldown (GCD); Heroic Strike and Cleave replace your next main-hand swing instead. Every style and weapon
 // deals the same auto-attack damage over time (a test checks); they differ in how it comes.
 export type Style = 'shield' | 'two' | 'dual';
-export type Weapon = 'sword' | 'axe' | 'mace' | 'spear' | 'dagger' | 'bow' | 'crossbow' | 'staff' | 'wand';
+export type Weapon = 'sword' | 'axe' | 'mace' | 'spear' | 'dagger' | 'fist' | 'bow' | 'crossbow' | 'staff' | 'wand';
 /** Auto attack by style: seconds between swings and damage per swing (level 1, a level-1 weapon). Dual wield swings
  *  both blades, the off hand for half (its timer half a swing behind). */
 export const AUTO: Record<Style, { speed: number; damage: number; off?: number }> = {
@@ -226,17 +226,18 @@ export const STYLE_RISK: Record<Style, { dealt: number; taken: number }> = { shi
 export const SWING = { windup: 0.16, recover: 0.26, reach: 1.7, knock: 2, hitstop: 0.05, splash: { shield: 0, two: 1, dual: 0 } as Record<Style, number> };
 /** Weapon types: `speed` (slower swings hit harder by as much: damage over time stays the same), and what each adds to
  *  auto attacks: a sword's crit chance, an axe's swing also striking another enemy in reach (half damage), a mace's
- *  chance to stagger (not a boss), a spear's reach. */
-export const WEAPON_TYPES: Record<Weapon, { speed: number; crit: number; splash: number; stagger: number; reach: number }> = {
+ *  chance to stagger (not a boss), a spear's reach, a fist weapon's chance that its hand strikes `again` at once. */
+export const WEAPON_TYPES: Record<Weapon, { speed: number; crit: number; splash: number; stagger: number; reach: number; again?: number }> = {
   sword: { speed: 1, crit: 0.05, splash: 0, stagger: 0, reach: 0 },
   axe: { speed: 1.1, crit: 0, splash: 1, stagger: 0, reach: 0 },
   mace: { speed: 1.2, crit: 0, splash: 0, stagger: 0.1, reach: 0 },
   spear: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 1.2 },
-  dagger: { speed: 0.75, crit: 0.03, splash: 0, stagger: 0, reach: 0 }, // (the Rogue's: quick, light stabs)
+  dagger: { speed: 0.75, crit: 0.03, splash: 0, stagger: 0, reach: 0 }, // (quick, light stabs)
+  fist: { speed: 0.9, crit: 0, splash: 0, stagger: 0, reach: 0, again: 0.05 },
   // Ranged (the Archer's Auto Shot; `speed` as for swings: a crossbow's slower shots hit harder by as much)
   bow: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 0 },
   crossbow: { speed: 1.35, crit: 0.03, splash: 0, stagger: 0, reach: 0 },
-  // The Mage's Shoot, the same way: a wand as a bow, a staff (slower, harder bolts) as a crossbow
+  // The Mage's Shoot, the same way: a wand as a bow, a staff (slower, harder bolts) as a crossbow (and the Druid's, swung in both hands)
   wand: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 0 },
   staff: { speed: 1.35, crit: 0.03, splash: 0, stagger: 0, reach: 0 },
 };
@@ -267,6 +268,11 @@ export const SWING_CLIPS: Record<Style, { main: Clip[]; off?: Clip; heroic: Clip
     off: { clip: 'Dualwield_Melee_Attack_Chop', from: 0.62, impact: 0.85, to: 1.15 },
     heroic: { clip: 'Dualwield_Melee_Attack_Stab', from: 0.15, impact: 0.38, to: 0.8 }, cleave: { clip: 'Dualwield_Melee_Attack_Slice', from: 0.2, impact: 0.55, to: 1.0 },
   },
+};
+/** A hand in a fist weapon punches, whatever the style: the right hand's blows, and the left's. */
+export const PUNCHES: { main: Clip[]; off: Clip } = {
+  main: [{ clip: 'Unarmed_Melee_Attack_Punch_A', from: 0.08, impact: 0.48, to: 1.1 }, { clip: 'Unarmed_Melee_Attack_Punch_B', from: 0.05, impact: 0.46, to: 1 }],
+  off: { clip: 'Dualwield_Melee_Attack_Chop', from: 0.62, impact: 0.85, to: 1.15 }, // (KayKit's punches are both the right hand's)
 };
 /** Abilities, learned by level. Damage is in units of a normal swing (43 at level 1 with a level-1 weapon; × the
  *  style's `ABILITY_SCALE`). Heroic Strike and Cleave go on your next main-hand swing (no rage from that swing); the

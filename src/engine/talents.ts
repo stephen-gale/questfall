@@ -897,6 +897,7 @@ export const mods = (s: State) => {
     swingTime: ARPG.swing * auto.speed * wt.speed / speed, swingDamage: auto.damage * wt.speed,
     offTime: auto.off ? ARPG.swing * auto.speed * WEAPON_TYPES[kit?.off ?? 'sword'].speed / speed : 0, offDamage: (auto.off ?? 0) * WEAPON_TYPES[kit?.off ?? 'sword'].speed,
     reach: SWING.reach + wt.reach + ARPG.reach, splash: Math.max(ARPG.splash, SWING.splash[style] + wt.splash) + f(s, 'catch'), swingCrit: wt.crit, swingStagger: wt.stagger,
+    again: { main: wt.again ?? 0, off: WEAPON_TYPES[kit?.off ?? 'sword'].again ?? 0 },
     /** An ability's damage unit: a normal swing, by style (two-handed abilities hit harder, dual wield's less). */
     unit: NORMAL_SWING * ABILITY_SCALE[style],
     /** A move's cooldown, s (0: none), and how many times it can be used before that matters (Skill.charges). */
