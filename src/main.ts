@@ -2549,7 +2549,7 @@ async function start() {
     const box = document.createElement('div'); box.className = 'confirm';
     const other: Sex = sexOf(r) === 'he' ? 'she' : 'he';
     const menu = () => {
-      box.innerHTML = `<div><h2>${esc(nameOf(r))}</h2><button id="ename" class="alt">Change name</button><button id="erace" class="alt">Change race</button><button id="esex" class="alt">Change to ${SEX_NAMES[other]}</button>${count > 1 ? '<button id="edel" class="danger">Delete character</button>' : ''}<button id="eno" class="alt">Cancel</button></div>`;
+      box.innerHTML = `<div><h2>${esc(nameOf(r))}</h2><button id="ename" class="alt">Change name</button><button id="erace" class="alt">Change race</button><button id="esex" class="alt">Change gender</button>${count > 1 ? '<button id="edel" class="danger">Delete character</button>' : ''}<button id="eno" class="alt">Cancel</button></div>`;
       box.querySelector('#eno')!.addEventListener('click', () => box.remove());
       box.querySelector('#ename')!.addEventListener('click', () => { box.remove(); askName(nameOf(r), r.cls, raceOf(r), sexOf(r), name => { if (r.active) { profile.name = name; saveProfile(profile); } else renameCharacter(r.id, name); title(true); }); });
       box.querySelector('#erace')!.addEventListener('click', () => { box.remove(); raceScreen(r.cls, r.race, race => {
@@ -2848,7 +2848,7 @@ async function start() {
     show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><h1>Paused</h1>
       <button id="plore" class="alt">Lore Library</button>
       <button id="pstats" class="alt">Settings</button>
-      <button id="quit" class="alt">Save and quit</button>
+      <button id="quit" class="alt">Main menu</button>
       <button id="resume">Close</button>`); // (Close at the foot, back to the game, as WoW's Return to Game; Steve 2026-12-17)
     $('mute').addEventListener('click', toggleMute);
     $('plore').addEventListener('click', () => loreScreen());
