@@ -1,10 +1,12 @@
-// What every character shares, since it's so rarely found: the companions (Steve 2026-12-23: "shared across characters due to
+// What each character has found itself, and, while sharing is on (SHARED in tuning.ts; off for now, Steve 2026-12-26: "Scrap shared
+// achievements and collectables for now"), what every character shares, since it's so rarely found: the companions (Steve 2026-12-23: "shared across characters due to
 // their low drop chance") and the mounts found (Steve 2026-12-24: "Mounts that are dropped should be shared across the
 // account"; those bought stay each character's). Each character keeps those it found itself (`found`), and what's shared is
 // all of theirs together, never a list of its own: so a character deleted takes its finds with it (Steve 2026-12-26), and
 // sharing could be turned off without anything lost. Which one is out or ridden is each character's own (`petOut`, `mount`).
 import { COMPANIONS, COMPANION_WAS, isCompanion, type CompanionId } from '../engine/companions';
 import type { ClassId } from '../engine/loot';
+import { SHARED } from '../engine/tuning';
 import { RARE_MOUNT, isClassMount, isMount, mountDef, mountNow, type MountId } from '../engine/mounts';
 
 export interface Found { pets: CompanionId[]; mounts: MountId[] }
@@ -79,8 +81,8 @@ export function settleFinds() {
 export function findsById(): Map<string, Found> {
   try { return new Map(everyone().map(k => [k.id, foundOf(k.raw)])); } catch { return new Map(); }
 }
-/** What every character shares: all they've found. */
-export const sharedFinds = (): Found => together(...findsById().values());
+/** What every character shares: all they've found; nothing while sharing is off. */
+export const sharedFinds = (): Found | undefined => !SHARED.on ? undefined : together(...findsById().values());
 /** Another copy of the same characters (GitHub's) has taken this one's place: what they'd found here is theirs still. */
 export function joinFinds(here: Map<string, Found>) {
   try { keep(new Map([...findsById()].flatMap(([id, f]) => here.has(id) ? [[id, together(f, here.get(id)!)] as const] : []))); } catch { /* storage unavailable */ }

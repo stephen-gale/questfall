@@ -10,7 +10,7 @@ import { isRival, RIVAL_TYPES } from '../engine/rivals';
 import { GUARDIANS, GUARDIAN_IDS, guardianIn, type GuardianId } from '../engine/guardians';
 import { EXALTED, REP_IDS, REP_MAX, pointsWith, repOf, standingWith, inWords, type RepId } from '../engine/reputation';
 import type { Recent } from '../engine/types';
-import { REPUTATION, RIVAL, BAG, BOSSES, ENEMY_NAMES, VARIANTS, ZONE_LEVEL, type EnemyType } from '../engine/tuning';
+import { SHARED, REPUTATION, RIVAL, BAG, BOSSES, ENEMY_NAMES, VARIANTS, ZONE_LEVEL, type EnemyType } from '../engine/tuning';
 import { ZONES, type ZoneKind } from '../engine/world';
 import { ROAD, stepOf, stepTier } from '../engine/rifts';
 import { MAPS, WORLD_AT, hasQuests, isRift, mapOf } from '../engine/maps';
@@ -183,9 +183,9 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   add('character', 'swiftrides', 'Full Gallop', 'Learn to ride a swift mount', 1, p => p.swiftRides ? 1 : 0);
   // (The highest any character has reached as it; but this one's own class must be its own doing, so a new character has none of these.)
   const classLevel = (p: Progress, c: string) => { if (c !== p.cls) return p.account?.classes?.[c] ?? 0; const l = Math.max(p.level, p.stats.bestLevel); return l > start ? l : 0; };
-  every('character', 'classes10', 'Jack of All Trades', 'Reach level 10 as every class', CLASSES, c => CLASS_NAMES[c], (p, c) => classLevel(p, c) >= 10, 25);
+  if (SHARED.on) every('character', 'classes10', 'Jack of All Trades', 'Reach level 10 as every class', CLASSES, c => CLASS_NAMES[c], (p, c) => classLevel(p, c) >= 10, 25);
   for (const c of CLASSES) { add('character', `class-${c}`, `Master ${CLASS_NAMES[c]}`, `Reach level ${MAX_LEVEL} as a ${CLASS_NAMES[c]}`, MAX_LEVEL, p => classLevel(p, c), 25); a[a.length - 1].cls = c; }
-  every('character', 'classes60', 'Master of All', `Reach level ${MAX_LEVEL} as every class`, CLASSES, c => CLASS_NAMES[c], (p, c) => classLevel(p, c) >= MAX_LEVEL, 100);
+  if (SHARED.on) every('character', 'classes60', 'Master of All', `Reach level ${MAX_LEVEL} as every class`, CLASSES, c => CLASS_NAMES[c], (p, c) => classLevel(p, c) >= MAX_LEVEL, 100);
 
   // Exploration: places discovered; each zone explored all over (kept for good, as WoW's map: Steve 2026-12-17), then a continent's, then every one.
   // (Flying to each zone went: Steve, 2026-12-15, quests in each zone instead.)
@@ -282,7 +282,7 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   counts('loot', 'blues', [[1, 'Something Blue'], [10, 'Rare Finds'], [50, 'Collector'], [250, 'Out of the Blue', 25]], n => n === 1 ? 'Pick up a rare (blue) item' : `Pick up ${n} rare (blue) items`, p => p.stats.blues);
   counts('loot', 'epics', [[1, 'Epic'], [10, 'Purple Patch'], [100, 'Purple Reign', 25]], n => n === 1 ? 'Pick up an epic item' : `Pick up ${n} epic items`, p => p.stats.epics ?? 0);
   counts('loot', 'chests', [[1, 'What\u2019s in the Box?'], [25, 'Lid Lifter'], [100, 'X Marks the Spot', 25]], n => n === 1 ? 'Open a treasure chest' : `Open ${n} treasure chests`, p => p.stats.chests ?? 0);
-  for (const [g, name, points] of [[1, 'Pocket Money', 10], [25, 'Deep Pockets', 10], [250, 'Gold Fever', 25]] as const) add('loot', `gold${g}`, name, `Earn ${g} gold from quests and fallen enemies`, g, p => Math.floor((p.stats.coin ?? 0) / GOLD), points);
+  for (const [g, name, points] of [[1, 'Pocket Money', 10], [25, 'Deep Pockets', 10], [250, 'Gold Fever', 25]] as const) add('loot', `gold${g}`, name, `Earn ${g} gold from fallen enemies`, g, p => Math.floor((p.stats.coin ?? 0) / GOLD), points);
   // Each bag bought from a merchant (Steve, 2026-12-18), one after another as BAG sells them.
   BAG.bags.forEach((b, i) => add('loot', `bag${i + 1}`, b.name, `Buy a ${b.name} from a merchant`, 1, p => (p.bags ?? 0) > i ? 1 : 0));
   const wears = (p: Progress, sl: GearSlot, ...of: Item['rarity'][]) => !!p.worn[sl] && of.includes(p.worn[sl]!.rarity);

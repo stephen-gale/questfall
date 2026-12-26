@@ -4,7 +4,8 @@
 import type { GameEvent, Recent, State } from '../engine/types';
 import { homeSide } from '../engine/sides';
 import { markSaved } from './cloud';
-import { newlyEarned, type Achievement, type Progress } from './achievements';
+import { SHARED } from '../engine/tuning';
+import { achievementsOf, newlyEarned, type Achievement, type Progress } from './achievements';
 import { ownMounts, type Profile } from './profile';
 
 export interface Stats {
@@ -190,13 +191,19 @@ export function track(events: GameEvent[], s: State) {
   }
 }
 
-/** What the achievements are read from. What's found is every character's to use (sharedPool.ts), but counts for one only
+/** What the achievements are read from. What's found, while it's every character's to use (sharedPool.ts), counts for one only
  *  once it has found one itself: a new character starts with none (Steve 2026-12-26). */
 export type Has = Pick<Progress, 'worn' | 'bags' | 'rides' | 'swiftRides' | 'looks' | 'pets' | 'mounts' | 'cls'> & Pick<Partial<Profile>, 'found'> & { recent?: Pick<Recent, 'reps'>; race?: string };
 export const progress = (level: number, p: Has, own = stats): Progress => ({ stats: own, account, level, worn: p.worn, bags: p.bags, rides: p.rides, swiftRides: p.swiftRides, looks: p.looks,
   pets: p.found?.pets.length ? p.pets : [], mounts: p.found?.mounts.length ? p.mounts : ownMounts(p as Profile), cls: p.cls, side: homeSide(p.race), reps: p.recent?.reps });
+/** What a character has earned, without those that others' finds earned it while they were shared (none is ever lost by its finder). */
+const itsOwn = (level: number, p: Has, own: Stats): Record<string, number> => {
+  if (SHARED.on) return own.earned;
+  const now = progress(level, p, own), lent = achievementsOf(p.cls).filter(a => /^(pets|mounts|found)/.test(a.id) && own.earned[a.id] && a.have(now) < a.goal);
+  return lent.length ? Object.fromEntries(Object.entries(own.earned).filter(([id]) => !lent.some(a => a.id === id))) : own.earned;
+};
 /** Every achievement a character has, those it has reached but not yet been given included (it's waiting in the roster). */
-export const earnedBy = (level: number, p: Has, own: Stats): Record<string, number> => ({ ...own.earned, ...Object.fromEntries(newlyEarned(progress(level, p, own)).map(a => [a.id, 1])) });
+export const earnedBy = (level: number, p: Has, own: Stats): Record<string, number> => ({ ...itsOwn(level, p, own), ...Object.fromEntries(newlyEarned(progress(level, p, own)).map(a => [a.id, 1])) });
 
 /** The highest level reached as a class, by any character. */
 export function noteClass(cls: string, level: number) {
@@ -208,6 +215,7 @@ export function noteClass(cls: string, level: number) {
  *  one that was shared till 2026-12-26 keeps the day it was earned. */
 export function checkAchievements(level: number, p: Has, opening = false): Achievement[] {
   if (p.cls) noteClass(p.cls, level);
+  if (opening) { const kept = itsOwn(level, p, stats); if (kept !== stats.earned) { stats.earned = kept; dirty = true; } }
   const fresh = newlyEarned(progress(level, p)), now = Date.now();
   for (const a of fresh) stats.earned[a.id] = (opening && account.earned[a.id]) || now;
   if (fresh.length) dirty = true;

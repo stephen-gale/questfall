@@ -1,6 +1,6 @@
 // Quests, levelling and the board (every zone's own quests: maps.test.ts).
 import { describe, expect, it } from 'vitest';
-import { hearthSpot, hereKind, homeOf, trainerOf, fixCounts, boardAt, boardCalls, zoneLock, carryOver, bountyZones, tracked, questWay, exploredIn, zoneQuests, objective, objectives, questDef, step } from './sim';
+import { tidyBounties, hearthSpot, hereKind, homeOf, trainerOf, fixCounts, boardAt, boardCalls, zoneLock, carryOver, bountyZones, tracked, questWay, exploredIn, zoneQuests, objective, objectives, questDef, step } from './sim';
 import { type QuestId, MOB, QUESTS, RUN, con, dealtBy, mobScale, takenFrom, xpFor, XP, mods, weaponFactor, xpToNext, killPay } from './talents';
 import { EPIC, EPIC_SETS, epicItem, epicsLeft, isSetPiece, setTier, OWN_RATING, kitOf, ratingFor, usable, type Item } from './loot';
 import { doorOf } from './town';
@@ -204,9 +204,9 @@ describe('a run', () => {
     }
     const s = newGame(3, seedOf('plains')); for (const [n, g] of s.givers.entries()) g.status = n ? 'done' : 'taken';
     s.player.pos = { x: s.player.pos.x + 200, z: s.player.pos.z }; expect(homeOf(s)).toBe('plains'); // (one still to do: back to it all the same)
-    // Two zones' quests held: the board last taken from, unless the other's are all done; from its settlement, the city.
-    const o = structuredClone(s); o.givers.push(...o.givers.map(g => ({ ...g, where: 'westfall' as const, status: 'taken' as const }))); o.took = 'plains'; expect(homeOf(o)).toBe('plains'); o.took = 'westfall'; expect(homeOf(o)).toBe('westfall');
-    for (const g of o.givers) if (g.where === 'plains') g.status = 'done'; expect(homeOf(o)).toBe('plains');
+    // Two zones' quests held: the board last taken from, unless one of the other's is done; from its settlement, the city.
+    const o = structuredClone(s); for (const g of o.givers) g.status = 'taken'; o.givers.push(...o.givers.map(g => ({ ...g, where: 'westfall' as const, status: 'taken' as const }))); o.took = 'plains'; expect(homeOf(o)).toBe('plains'); o.took = 'westfall'; expect(homeOf(o)).toBe('westfall');
+    for (const g of o.givers) if (g.where === 'plains') { g.status = 'done'; break; } expect(homeOf(o)).toBe('plains');
     const back = cast(s); expect(hereKind(back)).toBe('plains'); expect(hereKind(cast(back))).toBe('town');
     for (const g of s.givers) g.status = 'done';
     s.worldSeed = seedOf('westfall'); expect(homeOf(s)).toBe('plains'); s.worldSeed = seedOf('cave'); expect(homeOf(s)).toBe('town'); // (from a dungeon it's always the capital)
@@ -290,7 +290,7 @@ describe('a run', () => {
 });
 
 describe("a zone's quests (Steve 2026-12-25: a board in each settlement, three quests for that zone)", () => {
-  it('are taken and handed in together at its board, for one green or blue falling out of it; then three more', () => {
+  it('are taken together at its board and handed in there for XP, the last of them for one green or blue falling out of it; then three more', () => {
     const s0 = newGame(7, zoneSeed(7, 'town'), { level: 13 }); expect(s0.givers).toEqual([]); expect(boardAt(s0)).toBeNull(); // (none in the city)
     let s = byBoard(7, 'westfall', { level: 13 });
     expect(s.givers).toHaveLength(BOUNTY.board); expect(s.givers.every(g => g.where === 'westfall' && g.status === 'offer' && BOUNTY.kinds.includes(questDef(s, g.quest).kind))).toBe(true);
@@ -301,7 +301,13 @@ describe("a zone's quests (Steve 2026-12-25: a board in each settlement, three q
     // The active one is the nearest, till you pick another; one done, the next.
     s = run(s, 1).s; const first = tracked(s)!, other = (first + 1) % 3; s = run(s, 1, { track: other }).s; expect(tracked(s)).toBe(other); s = run(s, 20).s; expect(tracked(s)).toBe(other);
     s.givers[other].status = 'done'; s.givers[other].have = s.givers[other].need!; s = run(s, 1).s; expect(s.givers[tracked(s)!].status).toBe('taken');
-    expect(run(s, 1, { board: 'westfall' }).events.some(e => e.type === 'bountiesDone')).toBe(false); // (not till all three are)
+    // One handed in by itself: XP, no coin and no item, and the arrow still on the others; kept so when saved.
+    { const one = run(s, 1, { board: 'westfall' }), types = one.events.map(e => e.type); expect(types.filter(t => t === 'questDone')).toHaveLength(1); expect(types).not.toContain('bountiesDone'); expect(types).not.toContain('drop');
+      expect(one.events.find(e => e.type === 'questDone')).toMatchObject({ id: s.givers[other].quest, coin: 0 }); expect(one.s.xpRun).toBeGreaterThan(s.xpRun);
+      expect(one.s.givers.map(g => g.status === 'turned')).toEqual([0, 1, 2].map(k => k === other)); expect(one.s.givers[tracked(one.s)!].status).toBe('taken'); expect(boardCalls(one.s)).toBe(false);
+      const kept = structuredClone(one.s); tidyBounties(kept); expect(kept.givers).toHaveLength(3);
+      for (const g of kept.givers) if (g.status === 'taken') { g.status = 'done'; g.have = g.need!; }
+      const last = run(kept, 1, { board: 'westfall' }).events; expect(last.filter(e => e.type === 'questDone')).toHaveLength(2); expect(last.filter(e => e.type === 'drop')).toHaveLength(BOUNTY.cache); expect(last.some(e => e.type === 'bountiesDone')).toBe(true); }
     finish(s); s = run(s, 1).s; expect(Math.hypot(way(s).x - at.x, way(s).z - at.z)).toBeLessThan(2);
     const before = s.givers.map(g => g.quest), xp = s.xpRun; r = run(s, 1, { board: 'westfall' }); s = r.s;
     expect(r.events.filter(e => e.type === 'questDone')).toHaveLength(BOUNTY.board); expect(r.events.filter(e => e.type === 'bountiesDone')).toHaveLength(1); expect(s.xpRun).toBeGreaterThan(xp);

@@ -1,7 +1,7 @@
 import { barred } from '../engine/risen';
 import { describe, expect, it } from 'vitest';
 import { ACHIEVEMENTS, achievementsOf, pointsIn, BOSS_TYPES, CATEGORIES, FAMILIES, FOES, IN_ORDER, REGIONS, newlyEarned, progressOf, tally, type Progress } from './achievements';
-import { emptyStats, track, getAccountStats, getStats, checkAchievements, progress } from './stats';
+import { emptyStats, track, getAccountStats, getStats, checkAchievements, earnedBy, progress } from './stats';
 import { parseProfile } from './profile';
 import { newborn } from './roster';
 import { ENEMY_NAMES, type EnemyType } from '../engine/tuning';
@@ -113,6 +113,9 @@ describe('achievements', () => {
       expect(newlyEarned({ ...progress(p.level, p, emptyStats()), account }).map(a => a.id), cls).toEqual([]);
       expect(achievementsOf(cls).filter(a => a.cls).map(a => a.id)).toEqual([`class-${cls}`]);
     }
+    // What others' finds had earned while they were shared goes; what's its own stays.
+    const lent = earnedBy(60, { cls: 'mage', worn: {}, pets: ['cobra'], found: { pets: ['cobra'], mounts: [] } }, { ...emptyStats(), earned: { pets1: 5, pets5: 5, quests1: 5 } });
+    expect(lent.pets1).toBe(5); expect(lent.quests1).toBe(5); expect(lent.pets5).toBeUndefined(); expect(ACHIEVEMENTS.some(x => x.id === 'classes60')).toBe(false);
     const got = checkAchievements(12, { cls: 'mage', worn: {}, pets: ['murky', 'cobra'], found: { pets: ['murky'], mounts: [] } }).map(a => a.id);
     expect(got).toEqual(expect.arrayContaining(['pets1', 'level10']));
     expect(getStats().earned.pets1).toBeGreaterThan(0); expect(getAccountStats().earned.pets1).toBeUndefined(); expect(getAccountStats().classes).toEqual({ mage: 12 });

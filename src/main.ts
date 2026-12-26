@@ -14,7 +14,7 @@ import { MAX_LEVEL, TALENT_LEVEL, abilityFigure, withRank, rankGain, con, type C
 import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
-import { campsOf, capitals, questMats, wayToBoard, wayToTrainer, raresUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
+import { allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, raresUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, sceneKind, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { CITIES, CITY_LABEL, cityName, cityOf, cityless, homeSide, seedFor, sideOf, type City } from './engine/sides';
@@ -27,7 +27,7 @@ import { contactOf, giverOf, inWordsOf, questStory, riserOf, slayLine, wardenOf,
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { GUARDIANS, guardianIn } from './engine/guardians';
-import { PROFESSIONS, REPUTATION, RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { SHARED, PROFESSIONS, REPUTATION, RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { TREE_BACK, talentIcon } from './ui/talentIcons';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions';
 import { companionIcon } from './ui/companion';
@@ -79,7 +79,7 @@ import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, STANDOUT, U, applyLook, applyStan
 import { fetchRound, SEE } from './ui/world';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
 import { FLIGHT_NEW, MARK, markScale, markTexture, type GiverMark } from './ui/folk';
-import { GIVER_SPOTS } from './engine/town';
+import { GIVER_SPOTS, inTown } from './engine/town';
 import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type SyncResult } from './ui/cloud';
 import { checkToken, getToken, setToken } from './ui/github';
 import { RUN_VERSION, loadRun, saveRun, staleRun, type RunSave } from './ui/runSave';
@@ -919,11 +919,11 @@ async function start() {
   const HINT_SAYS: Partial<Record<HintId, () => string>> = {
     move: () => (moveMode() === 'arrows' ? 'Use the arrows to move' : 'Use the joystick to move'), board: () => byBoard() ? 'Use your Primary ability to perform actions at buildings and points of interest' : 'Check the bounty board for quests', fly: () => near(zone(state.worldSeed).flight.at, HEARTH.talk) ? 'Tap the flight master to choose a zone' : `${lead()} the flight master`,
     map: () => 'Check the map for the location of your quest objectives', arrow: () => 'Follow the gold arrow to your quest', big: () => `Press ${NAMES[BIG]} when it lights up`, home: () => 'Tap the Hearthstone to learn a new skill in the city',
-    handIn: () => near(boardSpot(), BOUNTY.reach) ? 'Tap the bounty board to hand in your quests' : `${lead()} the bounty board`, train: () => near(trainer(), HINT.sight) ? `Tap the ${hall().name} to learn a new skill` : `${lead()} the ${hall().name}`, gear: () => 'Tap your bag: something in it is better than what you wear', body: () => 'Follow the arrow to your body' };
+    back: () => 'Use the Hearthstone to return to town to hand in your quest', handIn: () => 'Hand completed quests in to the bounty board to receive a reward', train: () => near(trainer(), HINT.sight) ? `Tap the ${hall().name} to learn a new skill` : `${lead()} the ${hall().name}`, gear: () => 'Tap your bag: something in it is better than what you wear', body: () => 'Follow the arrow to your body' };
   /** The hint due and for how long (s), and the one on screen. */
   let due: HintId | null = null, dueFor = 0, saying: HintId | null = null, said = '';
   let skillAt = 0, skillWayNow: ReturnType<typeof wayToTrainer> = null;
-  const skillWay = () => { const t = performance.now(); if (t - skillAt > 250) { skillAt = t; skillWayNow = saying === 'board' ? wayToBoard(state) : wayToTrainer(state); } return skillWayNow; };
+  const skillWay = () => { const t = performance.now(); if (t - skillAt > 250) { skillAt = t; skillWayNow = saying === 'board' || saying === 'handIn' ? wayToBoard(state) : wayToTrainer(state); } return skillWayNow; };
   const guide = (dt: number) => {
     const here = hereKind(state), town = here === 'town', p = state.player, taken = state.givers.filter(g => g.status === 'taken');
     if (p.flight) did('fly'); // (a new character starts out in a zone: how to leave the city comes after their first visit to it)
@@ -935,17 +935,19 @@ async function start() {
     const first = boardCalls(state) && !getStats().quests && !state.givers.some(g => g.status === 'taken' || g.status === 'done');
     // (Then to the map for where they lead, till it's opened or they're under way.)
     const map = !town && !getStats().quests && taken.some(g => g.where === here) && !state.givers.some(g => g.have > 0 || g.status === 'done') && !profile.hints?.includes('map');
+    // (One done: the Hearthstone back, then the board, till they've handed one in.)
+    const fresh = !getStats().quests, square = zone(state.worldSeed).town, away = !square || !inTown(square, p.pos);
     const was = due;
     due = quiet ? null : hintDue({ town, ghost: state.phase === 'ghost', stick: moveMode() === 'drag', fighting: fighting(), bigReady: !whyNot(BIG),
-      offers: boardCalls(state), handIn: bountiesReady(state), arrow: qArrowOn() && !state.rift?.on && !!trackWay && taken.some(g => g.where === here), skill: firstSkill(), gear: !!profile.upgrade, first, map }, done);
+      offers: boardCalls(state), handIn: bountiesReady(state), arrow: qArrowOn() && !state.rift?.on && !!trackWay && taken.some(g => g.where === here), skill: firstSkill(), gear: !!profile.upgrade, first, map, away, fresh }, done);
     dueFor = due === was ? dueFor + dt : 0;
-    const say = due && dueFor >= (due === 'big' ? HINT.fight : due === 'board' && first || due === 'map' ? 0 : HINT.wait) && !hintEl.classList.contains('show') ? due : null;
+    const say = due && dueFor >= (due === 'big' ? HINT.fight : due === 'board' && first || due === 'map' || fresh && (due === 'back' || due === 'handIn') ? 0 : HINT.wait) && !hintEl.classList.contains('show') ? due : null;
     const words = say ? HINT_SAYS[say]!() : '';
-    document.body.classList.toggle('hintbig', say === 'big' || say === 'board' && byBoard());
+    document.body.classList.toggle('hintbig', say === 'big' || (say === 'board' || say === 'handIn') && byBoard());
     if (say === saying && words === said) return;
     saying = say; said = words;
     if (say) sayHint(words, 'on'); else hintEl.classList.remove('on');
-    document.body.classList.toggle('hinthome', say === 'home'); document.body.classList.toggle('hintmap', say === 'map');
+    document.body.classList.toggle('hinthome', say === 'home' || say === 'back'); document.body.classList.toggle('hintmap', say === 'map');
   };
 
   // Quests: three givers in town, each with a quest on offer (!); taken ones are listed on the right (a grey ? over the
@@ -999,9 +1001,9 @@ async function start() {
     const need = new Set<ZoneKind>(state.bounty ? bountyZones(state) : [state.questZone, ...state.givers.filter(g => g.status === 'taken' || g.status === 'done').map(g => g.where)]); // (Last Stand: the zones of the bounties you hold, first)
     const qz = (k: ZoneKind) => !state.bounty && k === state.questZone;
     if (freePoints() > 0 || state.givers.some(g => isErrand(g.quest))) need.add('town');
-    const cleared = (k: ZoneKind) => state.bounty && need.has(k) && k !== 'town' && state.givers.filter(g => g.where === k).every(g => g.status === 'done'); // (its quests done: edged green, below those still to do (Steve 2026-12-20))
+    const cleared = (k: ZoneKind) => state.bounty && need.has(k) && k !== 'town' && allDone(state, k); // (its quests done: edged green, below those still to do (Steve 2026-12-20))
     const level = (k: ZoneKind) => zoneLevelOf(state, k), home = RACE_HOME[raceOf(profile)];
-    const doing = (k: ZoneKind) => { const l = state.givers.filter(g => g.where === k && g.status !== 'offer'); return !l.length ? '' : cleared(k) ? 'Quests complete' : l.length === 1 ? '1 quest' : `${l.length} quests`; };
+    const doing = (k: ZoneKind) => { const l = state.givers.filter(g => g.where === k && (g.status === 'taken' || g.status === 'done')); return !l.length ? '' : cleared(k) ? 'Quests complete' : l.length === 1 ? '1 quest' : `${l.length} quests`; };
     const rank = (k: ZoneKind) => (qz(k) ? 3 : cleared(k) ? 1 : need.has(k) ? 2 : 0); // (the quests' zone on top, a row to itself)
     paused = true;
     const own = RACE_CITY[raceOf(profile)], cities = capitals(state).sort((a, b) => Number(b === own) - Number(a === own)), errandAt = need.has('town') && hereKind(state) !== 'town' ? cities[0] : null; let allCities = false;
@@ -1141,7 +1143,7 @@ async function start() {
       const up = had !== undefined && g.have > had && q.kind !== 'boss';
       if (up && g.status === 'done') countUntil.set(id, now + QUEST_TICK_MS + 500);
       // (Done: the objective at its full count, in green; with every bounty done, where to hand them in.)
-      const all = !!state.bounty && !isErrand(g.quest) && !g.risen && state.givers.filter(o => o.where === g.where).every(o => o.status === 'done') && !counting(id);
+      const all = !!state.bounty && !isErrand(g.quest) && !g.risen && allDone(state, g.where) && !counting(id);
       if (all && lines.has(g.where)) continue; // (a zone's three done: one line for them all)
       put(g.where, `<button class="q${g.status === 'done' ? ' done' : ''}${tracked(state) === k ? ' active' : ''}" data-giver="${k}"${up ? ` data-tick="${Math.min(had, q.need)}"` : ''}>${all ? '<span class="lb">Hand in at the board</span>' : track(q, g.have, g)}</button>`);
     }
@@ -1755,7 +1757,7 @@ async function start() {
   let colTab = 'looks';
   const collectionsScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     statsBtn.classList.add('hidden');
-    const all = collections(), c = all.find(x => x.id === colTab) ?? all[0], both = (c.id === 'companions' || c.id === 'mounts') && characters().length > 1;
+    const all = collections(), c = all.find(x => x.id === colTab) ?? all[0], both = (c.id === 'companions' || c.id === 'mounts') && SHARED.on && characters().length > 1;
     show(`<button id="colclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Collections</h1>
       ${all.length > 1 ? `<div class="tabs shoptabs${all.length > 3 ? ' four' : ''}" style="grid-template-columns: repeat(${all.length}, 1fr)">${all.map(x => `<button class="${x === c ? 'on' : 'alt'}" data-col="${x.id}">${x.name}<small>${x.have} / ${x.all}</small></button>`).join('')}</div>` : ''}
       ${both ? `<label class="ftick trash"><input type="checkbox" id="mineonly" ${mineOnly ? 'checked' : ''}><span>This character only</span></label>` : ''}
@@ -2014,16 +2016,17 @@ async function start() {
     const tex = markTexture(hand ? '?' : '!'); if (boardMark.material.map !== tex) { boardMark.material.map = tex; markScale(boardMark, hand ? '?' : '!'); }
     boardMark.position.set(at.x, BOARD_AT.mark + Math.sin(performance.now() / 1000 * MARK.speed) * MARK.bob, at.z);
   };
-  /** The board's card: the zone's three quests, to accept, or to hand in once they're all done. */
+  /** The board's card: the zone's three quests, to accept, those done to hand in, and how near the item is that comes with the third. */
   /** What a quest pays for professions. */
   const paysMats = (g: Giver) => { const m = questMats(state, g); return m ? `<p class="pays">${matsLine(m)}</p>` : ''; };
   const repLine = (k: ZoneKind) => { const id = REPUTATION.on && repAt(k, sideOf(state.townSeed)); return id ? `<p class="where">${esc(REPS[id].name)}</p>` : ''; }; // (whose quests they are)
   const openBoard = () => {
     paused = true;
     const here = hereKind(state), ready = bountiesReady(state), its = state.givers.filter(g => g.where === here && g.status !== 'turned'), offers = its.some(g => g.status === 'offer');
-    const row = (g: Giver) => { const q = questDef(state, g.quest); return `<div class="bounty"><h3>${esc(q.name)}</h3><p class="held${g.status === 'done' ? '' : ' open'}">${g.status === 'done' ? 'Complete' : g.status === 'offer' ? askLine(q, g) : goalLine(q, g.have, g)}</p>${paysMats(g)}</div>`; };
+    const all = state.givers.filter(g => g.where === here).length;
+    const row = (g: Giver) => { const q = questDef(state, g.quest); return `<div class="bounty"><h3>${esc(q.name)}</h3><p class="held${g.status === 'done' ? '' : ' open'}">${g.status === 'done' ? `Complete · ${giverXp(state, g).toLocaleString('en-GB')} XP` : g.status === 'offer' ? askLine(q, g) : goalLine(q, g.have, g)}</p>${paysMats(g)}</div>`; };
     questCard.innerHTML = `<div class="card quest board"><button class="x" aria-label="Close">×</button><h2>${esc(BIOME_LABEL[here])}</h2>${levelLine(here)}${repLine(here)}`
-      + (its.length ? its.map(row).join('') : `<p class="none">Quests from level ${zoneLock(state, here)?.level ?? state.level}</p>`) + (ready ? '<button class="ok take">Hand in</button>' : offers ? '<button class="ok take">Accept</button>' : '') + '</div>';
+      + (its.length ? its.map(row).join('') : `<p class="none">Quests from level ${zoneLock(state, here)?.level ?? state.level}</p>`) + (its.length ? `<p class="after">Item reward: ${all - its.length} / ${all} handed in</p>` : '') + (ready ? '<button class="ok take">Hand in</button>' : offers ? '<button class="ok take">Accept</button>' : '') + '</div>';
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     questCard.querySelector('.take')?.addEventListener('click', () => { pendingBoard = here; closeQuest(); });
@@ -2040,8 +2043,10 @@ async function start() {
   const TOKEN = '<svg class="token" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#8a5a14"/><circle cx="12" cy="12" r="9" fill="#f0c860"/><circle cx="12" cy="12" r="7" fill="#c98f2c"/><path d="M8.2 9.6a4.6 4.6 0 1 0 7.4 0c-.2 2.6-1.7 3.9-3.5 3.9s-2.6-1.2-2.3-2.7" fill="none" stroke="#fff0b8" stroke-width="1.7" stroke-linecap="round"/></svg>';
   /** Whether something's opened at the Meeting Stone since you last looked. */
   const stoneFresh = () => stepsOpen(state.level, state.recent) > (profile.stoneOpen ?? 0);
+  /** The rare elites slain: by this character, or by any while finds are shared. */
+  const raresSlain = () => (SHARED.on ? getAccountStats() : getStats()).rares;
   /** What's been done and found, for what's left in a dungeon. */
-  const foundNow = (): Found => ({ cls: profile.cls, recent: state.recent, kills: getStats().kills, rares: getAccountStats().rares, pets: profile.pets, mounts: profile.mounts, piece: gotPiece });
+  const foundNow = (): Found => ({ cls: profile.cls, recent: state.recent, kills: getStats().kills, rares: raresSlain(), pets: profile.pets, mounts: profile.mounts, piece: gotPiece });
   const LEFT_NAMES = { bosses: ['Boss', 'Bosses'], places: ['Place', 'Places'], rares: ['Rare elite', 'Rare elites'], pets: ['Companion', 'Companions'], mounts: ['Mount', 'Mounts'] };
   /** The Meeting Stone's filters (Steve 2026-12-24: "a filters button. In there are 2 checkboxes - show unavailable and show completed"): what's
    *  open to you with something left to do is always listed. Kept while the game's open. */
@@ -2934,7 +2939,7 @@ async function start() {
           prev = state;
           const inp = toWorld(controls.read());
           if (ghosting() && (inp.move.x || inp.move.z) && (movedFor += TICK) >= HINT.moved) did('move'); // (the ghost stick, till you've run a little)
-          inp.bagFull = profile.bag.length >= bagSize(profile); inp.bagRoom = Math.max(0, bagSize(profile) - profile.bag.length); inp.stacks = openStacks(profile); inp.noTrash = profile.leaveTrash; inp.raresGot = getAccountStats().rares; // (gear looted past it stays in the body) // (a quest's reward then lands at your feet, and loot stays on the ground)
+          inp.bagFull = profile.bag.length >= bagSize(profile); inp.bagRoom = Math.max(0, bagSize(profile) - profile.bag.length); inp.stacks = openStacks(profile); inp.noTrash = profile.leaveTrash; inp.raresGot = raresSlain(); // (gear looted past it stays in the body) // (a quest's reward then lands at your feet, and loot stays on the ground)
           if (pendingTrack !== undefined) { inp.track = pendingTrack; pendingTrack = undefined; }
           if (pendingAbandon !== null) { inp.abandon = pendingAbandon; pendingAbandon = null; }
           if (pendingTalk !== null) { inp.talk = pendingTalk; inp.pick = pendingPick; pendingTalk = null; pendingPick = 0; }
@@ -2996,11 +3001,12 @@ async function start() {
             if (e.type === 'petDown') showBanner('Your pet has fallen', 'It gets up once the fight is over');
             if (e.type === 'questDone' && e.id === 'trainer') setTimeout(() => { if (!paused) { paused = true; sfx.talk(); inRun = true; trainerScreen(); } }, 900); // (then straight on to training)
             if (e.type === 'questDone') {
-              did('handIn');
+              did('handIn'); did('back');
               profile.recent = structuredClone(state.recent); saveProfile(profile); // (the quests handed in per zone, kept with the character)
               setTimeout(() => { keepRun(); void pushNow(); }, 0); // (once this tick's state is in)
               if (e.coin) { profile.gold = (profile.gold ?? 0) + e.coin; saveProfile(profile); } // (its coins: MONEY.quest)
               if (!state.bounty) showBanner('Quest complete', `+${e.xp} XP${e.coin ? ` · ${money(e.coin)}` : ''}`);
+              else { const paid = r.events.filter(x => x.type === 'questDone'); if (paid[paid.length - 1] === e && !r.events.some(x => x.type === 'levelUp')) showBanner(paid.length > 1 ? `${paid.length} quests complete` : 'Quest complete', `+${paid.reduce((n, x) => n + (x.type === 'questDone' ? x.xp : 0), 0).toLocaleString('en-GB')} XP`); }
               // (A follow-up from them straight away: their ! is back.)
               const g = state.givers[e.giver];
               if (g?.status === 'offer' && !state.bounty) setTimeout(() => showBanner('More work', `${questDef(state, g.quest).name} · from the same giver`), 2200);
@@ -3254,7 +3260,7 @@ async function start() {
     const tk = `${tracked(state)}:${state.rift?.zone}:${!!state.rift?.home}:${gk}`;
     if (now - trackAt > 250 || trackKey !== tk) { trackWay = questWay(state); trackAt = now; trackKey = tk; }
     guide(realDt);
-    view.questArrow(!qArrowOn() ? null : saying === 'train' || saying === 'board' ? skillWay() : trackWay); // (unless switched off in Settings; a new character's way to the board, or to their first skill, while its hint is up)
+    view.questArrow(!qArrowOn() ? null : saying === 'train' || saying === 'board' || saying === 'handIn' ? skillWay() : trackWay); // (unless switched off in Settings; a new character's way to the board, or to their first skill, while its hint is up)
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

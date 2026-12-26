@@ -1827,7 +1827,7 @@ export const MONEY = {
   coinChance: 0.8, coin: (level: number) => Math.max(1, Math.round(pace(level) * 4.5)), coinSpread: 0.6,
   /** What gear sells for: a green at its item level; a grey (worn starter gear) `poor` of that; a blue and an epic more. */
   green: (level: number) => Math.round(5 + pace(level) * 6), poor: 0.25, blue: 2.5, epic: 4,
-  /** A quest handed in: coins on top of its XP, at the quests' level. */
+  /** (The first Questfall's:) a quest handed in: coins on top of its XP. The bounty board's give XP only (Steve 2026-12-26). */
   quest: (level: number) => Math.round(10 + pace(level) * 5),
   /** Training an ability at your class's trainer, by the level it's learnt at (those of level 1 come free), rounded to
    *  a clean price (Steve: "cleaner numbers"): 10 copper steps under a silver, 50 under 10 silver, then whole silver.
@@ -1903,6 +1903,9 @@ export const JUNK_KINDS: { match: RegExp; mat: 'ore' | 'leather' | 'cloth' | 'he
  *  The next thing to do is named once it's gone undone `wait` s (in a fight, `fight` s), `above` px over the frames
  *  (Steve 2026-12-24); a player with a character of level `veteran` when hints came in is past them all. */
 export const HINT = { mashes: 3, mashWithin: 6000, moved: 4, wait: 4, fight: 1, above: 14, veteran: 10, sight: 14 };
+/** Whether what one character finds (companions, rare mounts, which rare elites are slain) is every character's, and achievements ask for every
+ *  class. Off for now (Steve 2026-12-26: "Scrap shared achievements and collectables for now"): each has only its own. */
+export const SHARED = { on: false };
 /** Two taps of the big button within this many ms: auto-run on or off, out of a fight (Steve 2026-12-19). */
 export const DOUBLE_TAP = 320;
 /** Auto-running with the big button the only stick (Steve 2026-12-20): a drag anywhere steers it and it keeps on; a quick

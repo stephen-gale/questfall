@@ -5,7 +5,7 @@
 // forgets it all.
 
 /** Every step taught, in the order a new character meets them ('mash' and 'fury' say theirs once, when they come up). */
-export const HINTS = ['move', 'body', 'big', 'fly', 'board', 'map', 'handIn', 'home', 'train', 'gear', 'arrow', 'mash', 'fury'] as const;
+export const HINTS = ['move', 'body', 'big', 'fly', 'board', 'map', 'back', 'handIn', 'home', 'train', 'gear', 'arrow', 'mash', 'fury'] as const;
 export type HintId = typeof HINTS[number];
 
 /** How things stand: what decides which hint is due. */
@@ -15,8 +15,8 @@ export interface Now {
   stick: boolean;
   /** Something's fighting you; and whether the big button would land if pressed. */
   fighting: boolean; bigReady: boolean;
-  /** Quests on the board where you are to take, and all of them done, to hand in. */
-  offers: boolean; handIn: boolean;
+  /** Quests on the board where you are to take, and one done, to hand in there; and whether you're out of its settlement. */
+  offers: boolean; handIn: boolean; away: boolean;
   /** The quest arrow's showing, out where the quest is. */
   arrow: boolean;
   /** A new character's first skill is waiting at the trainer, and paid for. */
@@ -27,19 +27,22 @@ export interface Now {
   first: boolean;
   /** Its first quests are taken, and it hasn't looked at the map for them. */
   map: boolean;
+  /** It has never handed a quest in: how is said to every new character. */
+  fresh: boolean;
 }
 
 /** The hint due as things stand, if it hasn't been done yet. Only the first thing to do is ever named. */
 export function hintDue(n: Now, done: ReadonlySet<HintId>): HintId | null {
+  const turnIn = n.handIn && (n.fresh || !done.has('handIn')) ? (n.away ? 'back' : 'handIn') : null;
   const gear = n.gear && !done.has('gear'); // (between the rest, never in a fight)
   const next: HintId | null = n.ghost ? 'body'
     : n.fighting ? (n.bigReady ? 'big' : null)
-      : n.first ? 'board' : n.map ? 'map'
+      : n.first ? 'board' : n.map ? 'map' : n.fresh && turnIn ? turnIn
       : !done.has('move') ? (n.stick ? null : 'move')
         : gear ? 'gear'
         : n.town ? (n.skill ? 'train' : 'fly')
-          : n.handIn && !done.has('handIn') ? 'handIn' : n.offers && !done.has('board') ? 'board' : n.skill ? 'home' : n.arrow ? 'arrow' : null;
-  return next && (n.first && next === 'board' || n.map && next === 'map' || !done.has(next)) ? next : null;
+          : turnIn ? turnIn : n.offers && !done.has('board') ? 'board' : n.skill ? 'home' : n.arrow ? 'arrow' : null;
+  return next && (next === turnIn || n.first && next === 'board' || n.map && next === 'map' || !done.has(next)) ? next : null;
 }
 
 export const HINTS_KEY = 'laststand-hints';

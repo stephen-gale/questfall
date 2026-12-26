@@ -1,18 +1,34 @@
-// What every character shares (sharedPool.ts): the companions, and the mounts found.
+// What each character has found (sharedPool.ts), its own; and all of it shared, when that's on (SHARED).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { addCompanion, addMount, buyMount, buyRiding, loadProfile, lookKey, ownMounts, ownPets, parseProfile, saveProfile } from './profile';
 import { applyBundle, localBundle, parseBundle } from './cloud';
 import { ARMOUR_SLOTS } from '../engine/loot';
 import { accountLine, parseStats } from './dashboard';
-import { findsById, sharedFinds } from './sharedPool';
+import { findsById, foundOf } from './sharedPool';
+import { SHARED } from '../engine/tuning';
 import { characters, deleteCharacter, newCharacter, selectCharacter, activeId } from './roster';
 
 const kept = new Map<string, string>();
 beforeEach(() => {
-  kept.clear();
+  kept.clear(); SHARED.on = true;
   vi.stubGlobal('localStorage', { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k) });
 });
 const store = (k: string, v: unknown) => kept.set(k, JSON.stringify(v));
+
+describe('with nothing shared, as it is now', () => {
+  beforeEach(() => { SHARED.on = false; });
+  it('each character has only what it found, and can find what another has', () => {
+    newCharacter('knight', 'Ann'); const ann = activeId()!; addCompanion(loadProfile(), 'cobra'); addMount(loadProfile(), 'deathcharger');
+    newCharacter('mage', 'Bea'); const bea = loadProfile(); expect([bea.pets ?? [], bea.mounts ?? []]).toEqual([[], []]);
+    expect(addCompanion(bea, 'cobra')).toBe(true); addCompanion(bea, 'crawdad');
+    selectCharacter(ann); expect(loadProfile()).toMatchObject({ pets: ['cobra'], mounts: ['deathcharger'], petOut: 'cobra' });
+  });
+  it('one that had another\'s out or ridden loses it, but keeps what it bought', () => {
+    const c = { cls: 'mage', level: 60, cap60: true, rides: true, swiftRides: true, pets: ['cobra', 'toothy'], petOut: 'toothy', mounts: ['deathcharger', 'timberwolf'], mount: 'deathcharger', found: { pets: ['cobra'], mounts: [] } };
+    store('laststand-character', c); store('laststand-roster', { active: 'a', chars: { b: { character: JSON.stringify({ cls: 'knight', found: { pets: ['toothy'], mounts: ['deathcharger'] } }) } } });
+    const p = loadProfile(); expect(p).toMatchObject({ pets: ['cobra'], mounts: ['timberwolf'], mount: 'timberwolf' }); expect(p.petOut ?? null).toBeNull(); expect(foundOf(p).pets).toEqual(['cobra']);
+  });
+});
 
 describe('companions are shared', () => {
   it('those each character had before are joined, under today\'s names', () => {
@@ -126,7 +142,7 @@ describe('the account without a deleted character', () => {
     const { a, s } = await open(); expect(a).toMatchObject({ timePlayed: 175, enemiesDefeated: 5, classes: { mage: 60 } }); expect(a.rares).toEqual({ Bushtail: 1 });
     s.trackTime(5); s.saveStats();
     // Every count of the account's, as if they'd never been.
-    const line = (st: typeof a) => accountLine(characters().map(r => ({ profile: parseProfile(r.character, sharedFinds()), stats: parseStats(r.stats) })), st);
+    const line = (st: typeof a) => accountLine(characters().map(r => ({ profile: parseProfile(r.character), stats: parseStats(r.stats) })), st);
     expect(line(a)).toMatchObject({ companions: [1, 45], mounts: [0, 69], rares: [1, expect.any(Number)], sets: [0, expect.any(Number)] });
  expect((await open()).a.timePlayed).toBe(180);
   });

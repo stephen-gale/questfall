@@ -94,12 +94,12 @@ export interface Profile {
   skills?: string[]; // fighting styles, the quiver's (or orb's) slot and demons bought at the trainer (`skillsFor`; Steve 2026-12-21)
   loadouts?: Loadouts; // which skills are on the buttons (src/ui/loadout.ts; none: the first learnt)
   seenSkills?: AbilityId[]; // learnt with every button taken, and offered a place since
-  found?: Found; // the companions and rare mounts this character found itself (sharedPool.ts: every character has the use of them)
-  pets?: CompanionId[]; // the companions collected, by any character (here, as they were when this one was last played)
+  found?: Found; // the companions and rare mounts this character found itself (sharedPool.ts)
+  pets?: CompanionId[]; // the companions collected (by any character while they're shared, SHARED: here, as they were when this one was last played)
   petOut?: CompanionId | null; // the one following you
   rides?: boolean; // riding bought from the trainer (characters already at MOUNT_LEVEL before: theirs already)
   swiftRides?: boolean; // Journeyman Riding bought: swift mounts may be
-  mounts?: MountId[]; // the mounts it bought, and those any character found (src/engine/mounts.ts, sharedPool.ts)
+  mounts?: MountId[]; // the mounts it bought, and those found (by any character while they're shared; src/engine/mounts.ts, sharedPool.ts)
   mount?: MountId; // the one ridden
   works?: Works; // what professions have made for it (none while they're off: PROFESSIONS)
 }
@@ -345,7 +345,7 @@ const found = (p: Profile) => (p.found ??= { pets: [], mounts: [] });
 /** The companions and mounts that are this character's own doing: found, bought or taught. */
 export const ownPets = (p: Profile): CompanionId[] => found(p).pets;
 export const ownMounts = (p: Profile): MountId[] => (p.mounts ?? []).filter(id => !asRareMounts([id]).length || found(p).mounts.includes(id) || (p.rides && id === classMount(p.cls, false)) || (p.swiftRides && id === classMount(p.cls, true)));
-/** A companion found, every character's; out with you at once if none is. False if you had it. */
+/** A companion found; out with you at once if none is. False if you had it. */
 export function addCompanion(p: Profile, id: CompanionId): boolean {
   if (p.pets?.includes(id)) return false;
   p.pets = [...(p.pets ?? []), id]; found(p).pets.push(id); p.petOut ||= id; saveProfile(p);
@@ -368,7 +368,7 @@ export function buyRiding(p: Profile, swift = false): boolean {
 }
 /** Whether you've the riding a mount needs. */
 export const canRide = (p: Profile, id: MountId) => mountDef(id).swift ? !!p.rides && !!p.swiftRides : !!p.rides;
-/** A rare mount found, every character's; ridden from now on if you can and had none. False if you had it. */
+/** A rare mount found; ridden from now on if you can and had none. False if you had it. */
 export function addMount(p: Profile, id: MountId): boolean {
   if (p.mounts?.includes(id)) return false;
   p.mounts = [...(p.mounts ?? []), id]; found(p).mounts.push(id); if (canRide(p, id)) p.mount ??= id; saveProfile(p); return true;

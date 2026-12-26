@@ -168,8 +168,9 @@ but show the zone's level and are hit as often as the rest. A difficulty setting
 
 **The quest board** (Steve 2026-12-25: "Each zones settlement will have a bounty board, giving players 3 quests for that zone"; `boardSpot` in `town.ts`, `stockBoard`): one in every
 settlement your side has quests in, by the middle of its green (Steve 2026-12-26); none in the cities. It holds **three** quests, all of that zone, all to fight for, never two on the same mobs nor on those of the set before while
-there are others, any of the zone's as likely as another but a boss (`RAMP.boss`, 5 times, never two sets running) and a slay quest against the other side's posts (`RAMP.assault`, 3 times). Taken together, handed in together at the same board, for a set's own XP, coin and an item; then the next
-three are up. Quests half done stay in the log while you're elsewhere, **nine at most, so three zones' sets** (`QUEST.log`; Steve 2026-12-26), those of the zone you're in at the top, and the board there waits for them. A character from before the boards keeps what it had earned: what was done is paid
+there are others, any of the zone's as likely as another but a boss (`RAMP.boss`, 5 times, never two sets running) and a slay quest against the other side's posts (`RAMP.assault`, 3 times). Taken together, handed in at the same board
+**as they're done, one at a time if you like** (Steve 2026-12-26: "Allow players to turn in 1 quest at a time"): each gives **XP only**, no coin (its own, and a third of what the set used to pay at the end), and **with the third an item** drops
+out of the board; then the next three are up. Hand in takes every one that's done; the card says how many of the three are in. Quests half done stay in the log while you're elsewhere, **nine at most, so three zones' sets** (`QUEST.log`; Steve 2026-12-26), those of the zone you're in at the top, and the board there waits for them. A character from before the boards keeps what it had earned: what was done is paid
 out as they next enter the world (`settle`), the rest is dropped.
 
 ## The world (no runs)
@@ -834,7 +835,7 @@ out as they next enter the world (`settle`), the rest is dropped.
   stays there ("Bag full" as you reach it) till you've made room and walk over it.
 - **The Hearthstone** (a round button bottom left, always shown; hidden only on the gryphon and as a ghost): a **2.5 s**
   cast (`HEARTH.cast`; he raises his hands in KayKit's `Spellcast_Long`, a blue light gathering round him), then you're, wherever you were (`homeOf`, `hearthSpot` in `sim.ts`):
-  - **before a quest board, while you hold quests** (Steve 2026-12-26): one whose quests are all done (the zone you're in first), else **the one you last took quests from**, finished or not;
+  - **before a quest board, while you hold quests** (Steve 2026-12-26): the zone you're in if a quest of its is done, else one whose quests are all done, else any with one done, else **the one you last took quests from**, finished or not;
   - **else in your city**, by its flight master (always from a dungeon or raid, and from the settlement of a zone you hold quests in, so a second cast takes you on): your race's own capital, till you fly to another.
   **No cooldown.** Moving, attacking, an ability, tapping an enemy stops it ("Interrupted"); each hit you take sets it back 1 s. It takes you off the horse and
   turns auto attack off. A cast bar shows over his head, the town it's taking you to under it.
@@ -1473,13 +1474,14 @@ block button, no parry window.
   `tuning.ts`): one line over the frames naming the next thing to do, only once it's gone undone 4 s (1 s in a fight),
   never pausing, gone when it's done: move (a **ghost stick** over the big button till he's run 4 s; a tablet's is a line),
   tap the flight master to fly to a zone, tap its board to take quests, follow the gold arrow, press the big button when it lights
-  up (ringed in gold), hand in at the board, the Hearthstone home with a first skill to learn (ringed), tap the
+  up (ringed in gold), the Hearthstone back to town with a quest done (ringed), hand in at the board, the Hearthstone home with a first skill to learn (ringed), tap the
   trainer's building, tap your bag when something in it is better than what you wear, and as a ghost
   follow the arrow to your body. The board, flight master and trainer's hints lead you there by the gold arrow first and only
   say "tap" once you're near enough for a tap to work. **Every new character**, however many came before, is sent to the board as they enter the world,
   at once ("Check the bounty board for quests", the gold arrow pointing to it), till they first take a quest; by the board the big button is ringed in gold: "Use your Primary ability to perform actions at
   buildings and points of interest". With its first quests taken it's told to "Check the map for the location of your quest objectives", the minimap pulsing gold, till the map's
-  opened or a quest is under way (Steve 2026-12-26).
+  opened or a quest is under way. Its first quest done, out of the settlement: "Use the Hearthstone to return to town to hand in your quest", the Hearthstone ringed in gold; back in it, "Hand completed
+  quests in to the bounty board to receive a reward", the gold arrow to the board (Steve 2026-12-26).
   Two are said once, for 7 s: the big button pressed 3 times in 6 s while cooling in a fight ("Auto attack swings for you.
   Use abilities as they light up."), and the first full fury ring.  What's been done counts for every character on the
   device; one already at level 10 when hints came in is past them all. Settings → Gameplay: **Helper tips** off hides them,
@@ -3471,14 +3473,14 @@ Pause menu → **Lore Library** (Steve, 2026-12-24: "I want a Lore Library where
 The words are our own, on WoW's story: `src/ui/lore/places.ts` and `bosses.ts`. Names in them are written `{id}`, a zone's, a boss's or one of `PEOPLE`'s (`index.ts`), so they keep to the game's. A new zone or boss needs its words there (the types ask for them) and a boss his picture: `python3 -I scripts/companion_icons.py bosses <id>` into `public/bosses/`.
 
 ## Achievements
-Character → **Achievements**. Each is worth points (10 unless said; harder ones 25, 50 or 100), and an earned one is announced in the banner. Each is the character's own: a new one, of any class, starts with none (Steve 2026-12-26: "New characters shouldn't have any achievements"). Companions and rare mounts are still every character's to use, but count for one only once it has found one itself (then all of them do, as none drops twice); rare elites count for whoever slew them; the two for every class ask for this character's own level in its class and the others' in theirs. A Death Knight isn't asked for the levels they wake past, nor to learn to ride.
+Character → **Achievements**. Each is worth points (10 unless said; harder ones 25, 50 or 100), and an earned one is announced in the banner. Each is the character's own: a new one, of any class, starts with none (Steve 2026-12-26: "New characters shouldn't have any achievements"). Nothing another character has done or found counts, so the two for every class are out while sharing is off (`SHARED`, `tuning.ts`; Steve 2026-12-26: "Scrap shared achievements and collectables for now"). A Death Knight isn't asked for the levels they wake past, nor to learn to ride.
 Tapping one not yet earned shows how far along it is, and, where it asks for all of something (a continent's zones, a zone's rare elites, a set's pieces), each of them with what's left first. Progress comes from the lifetime stats (`src/ui/stats.ts`) and what the character has, so what was counted before an achievement came in counts towards it. Defined in `src/ui/achievements.ts`.
 The regions are the four continents' zones, the dungeons (Outland's and Northrend's apart) and the raids, all read from the zones there are: a new zone, dungeon or raid gets its explore, quest, boss and rare elite achievements by itself, and a region with nothing in it yet isn't shown. A raid is a zone whose map says `raid`. Old bosses and foes that are in no zone any more aren't asked for.
 In each category those earned come first, then the rest, both in the same set order (Steve 2026-12-24: "There should be a defined order that is followed"), the one you come to them in: the old world's zones and dungeons by level, its raids, then Outland's and Northrend's zones, dungeons and raids (`IN_ORDER`).
 
 | Category | Achievements |
 |---|---|
-| Character | Reach level 10, 20, 30, 40, 50 and 60; learn each riding; level 60 as your class; level 10, and 60, as every class |
+| Character | Reach level 10, 20, 30, 40, 50 and 60; learn each riding; level 60 as your class |
 | Exploration | Discover 10, 50, 200 and 500 places; explore each zone, every zone of each region, and all of them |
 | Quests | Hand in 1, 10, 25, 50, 100, 250, 500, 1,000 and 2,500; the board's three together 10 and 100 times; one for every zone of each region that gives them (dungeons and raids don't), and of all; 25 in each |
 | Bosses | Defeat each zone's boss (a raid's last is worth 25), every one of each raid (25), of each region (the raids' 100), and all; 10, 50, 250 and 1,000 bosses; the same one 10 times |
@@ -3505,7 +3507,6 @@ A title does nothing but look good. Each is worn by the character who earned it.
 | Archdruid *name* | Reach level 60 as a Druid |
 | Farseer *name* | Reach level 60 as a Shaman |
 | Deathlord *name* | Reach level 60 as a Death Knight |
-| *name* the Supreme | Reach level 60 as every class |
 | Pathfinder *name* | Discover 50 places |
 | *name* the Explorer | Explore every zone |
 | *name* the Dependable | Hand in all three of the board’s quests together 10 times |
@@ -3549,7 +3550,7 @@ A title does nothing but look good. Each is worn by the character who earned it.
 | Spellbreaker *name* | Interrupt 100 spells |
 | *name* the Furious | Fill the fury ring 250 times |
 | *name* the Hoarder | Pick up 2,500 items |
-| *name* the Wealthy | Earn 250 gold from quests and fallen enemies |
+| *name* the Wealthy | Earn 250 gold from fallen enemies |
 | *name* the Magnificent | Find every piece of every one of your class’s sets |
 | Zookeeper *name* | Find 30 companions |
 | Stable Master *name* | Own 25 mounts |
@@ -3766,7 +3767,7 @@ All vanilla's own, matched to them one by one (Steve 2026-12-23: a full census; 
 | Paladin | Warhorse, 3 silver, +60% | Charger, 6 silver 50 copper, +100% |
 | Warlock | Felsteed, 3 silver, +60% | Dreadsteed, 6 silver 50 copper, +100% |
 
-**Rare mounts** (Steve 2026-12-23: "Have the other rare mounts to be drops from their appropriate mobs at level 60"): vanilla's that no shop sold. From level 60 every kill of the enemy named has a **0.3%** chance of each of its mounts you haven't (`RARE_MOUNT`); Baron Rivendare's is **2%**. One is yours at once and for good, never found twice, shared by all your characters (those bought at the market aren't) till the one who found it is deleted, and can be ridden once you've the riding for its speed. Guardians' helpers and rivals drop none. Collections → Mounts lists them under Rare and says what each drops from.
+**Rare mounts** (Steve 2026-12-23: "Have the other rare mounts to be drops from their appropriate mobs at level 60"): vanilla's that no shop sold. From level 60 every kill of the enemy named has a **0.3%** chance of each of its mounts you haven't (`RARE_MOUNT`); Baron Rivendare's is **2%**. One is yours at once and for good, never found twice by the same character, that character's alone (shared by all till 2026-12-26: `SHARED`), and can be ridden once you've the riding for its speed. Guardians' helpers and rivals drop none. Collections → Mounts lists them under Rare and says what each drops from.
 
 | Mount | Speed | Drops from | Where |
 |---|---|---|---|
@@ -3794,7 +3795,7 @@ The speed is the mount's, so an ordinary one is still 60% once you can ride swif
 
 ## Companions
 
-Small creatures that follow you for show (`src/engine/companions.ts`): shared by all your characters till the one who found it is deleted (Steve 2026-12-26), each with its own one out at a time, summoned or dismissed under Collections → Companions, where those not found yet show only as dark silhouettes under a padlock (mounts too). With more than one character, a tick on both tabs, **This character only**, shows just what this one came by itself. Each tab has a section for those owned and one, shut at first, for those not, both kind by kind (mounts not owned under Ordinary, Swift and Rare). They don't fight, can't be hurt and give nothing. The first you get comes out by itself. (Not the Hunter's or Warlock's pet, which can be out beside one.)
+Small creatures that follow you for show (`src/engine/companions.ts`): each character's own (Steve 2026-12-26; shared by all before: `SHARED`), one out at a time, summoned or dismissed under Collections → Companions, where those not found yet show only as dark silhouettes under a padlock (mounts too). Each tab has a section for those owned and one, shut at first, for those not, both kind by kind (mounts not owned under Ordinary, Swift and Rare). They don't fight, can't be hurt and give nothing. The first you get comes out by itself. (Not the Hunter's or Warlock's pet, which can be out beside one.)
 
 All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (`docs/companions.md` has all 163 of theirs), and all are got the same way: 1 kill in 400 of its own mob leaves it, until you have it.
 

@@ -7,7 +7,7 @@
 import type { ClassId } from '../engine/loot';
 import { EXALTED, REP_IDS, REP_MAX, inWords, pointsWith, repOf, standingWith, type RepId } from '../engine/reputation';
 import type { Faction } from '../engine/sides';
-import { REPUTATION } from '../engine/tuning';
+import { REPUTATION, SHARED } from '../engine/tuning';
 import { achievementsOf, progressOf, type Progress } from './achievements';
 
 export interface Title { id: string; text: string; before?: true /* goes before the name ("Archmage"), not after it ("the Explorer") */; cls?: ClassId /* only this class's */; rep?: RepId /* earned by being Exalted with it, not by an achievement (a faction only one side knows has none) */ }
@@ -26,7 +26,7 @@ export const TITLES: Title[] = [
   // Character.
   order('knight', 'Battlelord'), order('archer', 'Huntmaster'), order('mage', 'Archmage'), order('rogue', 'Shadowblade'), order('priest', 'High Priest'),
   order('paladin', 'Highlord'), order('warlock', 'Netherlord'), order('druid', 'Archdruid'), order('shaman', 'Farseer'), order('dreadknight', 'Deathlord'),
-  after('classes60', 'the Supreme'),
+  ...(SHARED.on ? [after('classes60', 'the Supreme')] : []),
   // Exploration and quests.
   before('discover50', 'Pathfinder'), after('explore-all', 'the Explorer'),
   after('boards10', 'the Dependable'), after('quests1000', 'the Seeker'), before('quests-zones', 'Loremaster'),
