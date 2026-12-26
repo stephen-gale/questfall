@@ -11,8 +11,8 @@ export type HintId = typeof HINTS[number];
 /** How things stand: what decides which hint is due. */
 export interface Now {
   town: boolean; ghost: boolean;
-  /** Moved by dragging the big button: the ghost stick shows how, so no line does. */
-  stick: boolean;
+  /** They've started moving: no need to say how, or any longer (Steve 2026-12-26). */
+  moving: boolean;
   /** Something's fighting you; and whether the big button would land if pressed. */
   fighting: boolean; bigReady: boolean;
   /** Quests on the board where you are to take, and one done, to hand in there; and whether you're out of its settlement. */
@@ -39,7 +39,7 @@ export function hintDue(n: Now, done: ReadonlySet<HintId>): HintId | null {
   const gear = n.gear && !done.has('gear'); // (between the rest, never in a fight)
   const next: HintId | null = n.ghost ? 'body'
     : n.fighting ? (n.bigReady ? 'big' : null)
-      : n.unmoved ? (n.stick ? null : 'move') : n.first ? 'board' : n.map ? 'map' : n.fresh && turnIn ? turnIn
+      : n.unmoved ? (n.moving ? null : 'move') : n.first ? 'board' : n.map ? 'map' : n.fresh && turnIn ? turnIn
         : gear ? 'gear'
         : n.town ? (n.skill ? 'train' : null)
           : turnIn ? turnIn : n.offers && !done.has('board') ? 'board' : n.skill ? 'home' : n.arrow ? 'arrow' : null;

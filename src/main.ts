@@ -247,8 +247,6 @@ addEventListener('pointerdown', () => unlockAudio(), { once: true, capture: true
 /** Left-handed (Settings → Gameplay, Last Stand): the cluster on the left, mirrored (its box is BUTTONS_W wide), the bag and Hearthstone on the right. */
 /** The quest board (where: boardAt in the engine): how near a tap counts (px), its ! `mark` high (m). */
 const BOARD_AT = { tap: 46, mark: 4.6 };
-/** How far above the big button a new character's move hint sits (px), clear of the ability buttons round it. */
-const GHOST_ABOVE = 180;
 /** How long a trainer's row is held for its tooltip (ms). */
 const TRAIN_HOLD = 420;
 const LEFTY_KEY = 'laststand-lefty', BUTTONS_W = 300, lefty = () => localStorage.getItem(LEFTY_KEY) === '1';
@@ -883,26 +881,22 @@ async function start() {
     const tip = why === 'Ability is not ready yet.' || why.startsWith('Not enough'); // (helper tips: off in Settings)
     if (why && !(tip && !tipsOn()) && !(id === BIG && (why === 'Out of range.' || why === 'You have no target.'))) showErr(why); // (the big button's a double tap for auto-run too: no red line for that)
   };
-  /** The ghost stick (and the big button ringed): every new character's first hint (Steve 2026-12-26: "It should be the movement controls"), till they've
-   *  run `HINT.moved` s, left the settlement or reached the board. */
+  /** Every new character's first hint is how to move (Steve 2026-12-26: "It should be the movement controls"), gone at their first step; the next waits till `HINT.moved` s
+   *  after it, or they've left the settlement or reached the board. */
   const ghosting = () => tipsOn() && (!done.has('move') || !getStats().quests && !profile.hints?.includes('move')), ghostEl = $('ghost');
-  /** Last Stand's ghost stick (Steve 2026-12-20): its ring over the big button, the knob nudging off it, how to move above
-   *  the buttons, and a button to put them on the other side. */
+  /** The ghost stick (Steve 2026-12-20): a knob nudging off the big button, while the hint says to drag it. */
   const placeGhost = () => {
-    const b = document.querySelector<HTMLElement>('.btn.strike'); if (!b) return;
-    const r = b.getBoundingClientRect(), ring = ghostEl.querySelector<HTMLElement>('.ring')!, say = ghostEl.querySelector<HTMLElement>('.say')!;
-    Object.assign(ring.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
-    const w = 230, x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
-    say.style.left = `${x}px`; say.style.top = `${Math.max(60, r.top - GHOST_ABOVE)}px`;
-    ghostEl.querySelector('span')!.textContent = 'Drag Primary to move';
+    const r = document.querySelector('.btn.strike')?.getBoundingClientRect();
+    if (r) Object.assign(ghostEl.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
   };
+  /** How long since they first moved (s). */
   let movedFor = 0;
   /** The hint line over the frames: the next thing a new
    *  player hasn't done yet, there till they do it (`guide`, src/ui/hints.ts). */
   const hintEl = $('hint');
-  const sayHint = (text: string) => {
+  const sayHint = (text: string, more = '') => {
     const f = $('face').getBoundingClientRect(); // (off the top as a ghost on a tablet: then where the last one was, or the stylesheet's place)
-    hintEl.textContent = text; if (f.top > innerHeight / 3) hintEl.style.bottom = `${innerHeight - f.top + HINT.above}px`;
+    hintEl.textContent = text; if (more) hintEl.append(Object.assign(document.createElement('small'), { textContent: more })); if (f.top > innerHeight / 3) hintEl.style.bottom = `${innerHeight - f.top + HINT.above}px`;
     hintEl.classList.remove('on'); void hintEl.offsetWidth; hintEl.classList.add('on');
   };
   /** A step done, shown or not: its hint never comes up again, on any character (till Reset hints). */
@@ -912,10 +906,12 @@ async function start() {
   const byBoard = () => near(boardSpot(), BOUNTY.reach);
   /** One short instruction each, a line of about 30 letters (Steve 2026-12-26: "Use brevity"). */
   const HINT_SAYS: Partial<Record<HintId, () => string>> = {
-    move: () => (moveMode() === 'arrows' ? 'Use the arrows to move' : 'Use the joystick to move'), big: () => 'Press Primary when lit',
-    board: () => byBoard() ? 'Press Primary to use the board' : 'Check the bounty board', map: () => 'Check your map for quests', arrow: () => 'Follow the gold arrow',
-    back: () => 'Quest done! Use your Hearthstone', handIn: () => 'Hand in at the bounty board', home: () => 'New skill! Use your Hearthstone',
+    move: () => (moveMode() === 'arrows' ? 'Use the arrows to move' : moveMode() === 'drag' ? 'Drag Primary button to move' : 'Use the joystick to move'), big: () => 'Press Primary button when lit',
+    board: () => byBoard() ? 'Press Primary button to use the board' : 'Check the bounty board', map: () => 'Check your map for quests', arrow: () => 'Follow the gold arrow',
+    back: () => 'Quest complete!\nUse your Hearthstone to return to town', handIn: () => 'Hand in at the bounty board', home: () => 'New skill! Use your Hearthstone',
     train: () => near(trainer(), HINT.sight) ? `Tap the ${hall().name} to train` : `Go to the ${hall().name}`, gear: () => 'Equip better gear from your bag', body: () => 'Follow the arrow to your body' };
+  /** A smaller line under it. */
+  const HINT_MORE: Partial<Record<HintId, () => string>> = { move: () => moveMode() === 'drag' && !lefty() ? 'Enable Left hand mode in Settings' : '' };
   /** The hint due and for how long (s), and the one on screen. */
   let due: HintId | null = null, dueFor = 0, saying: HintId | null = null, said = '';
   let skillAt = 0, skillWayNow: ReturnType<typeof wayToTrainer> = null;
@@ -925,7 +921,7 @@ async function start() {
     if (due === 'home' && town) did('home');
     if (due === 'train' && town && !firstSkill()) did('train');
     if (!town && taken.some(g => g.where === here && g.have > 0)) did('arrow');
-    const quiet = !tipsOn() || paused || learnOpen || !!p.flight || state.phase === 'dead' || (state.phase === 'ghost' && canRevive(state));
+    const quiet = !tipsOn() || paused || loadingUp() || learnOpen || !!p.flight || state.phase === 'dead' || (state.phase === 'ghost' && canRevive(state));
     // (A character who's never opened a board is sent to the board once they've moved, however many characters came before: Steve 2026-12-26.)
     const first = boardFirst();
     // (Then to the map for where they lead, till it's opened or they're under way.)
@@ -934,16 +930,21 @@ async function start() {
     const fresh = !getStats().quests, square = zone(state.worldSeed).town, away = !square || !inTown(square, p.pos);
     if (movedFor > 0 && ghosting() && (movedFor >= HINT.moved || fresh && (away || byBoard()))) { did('move'); usedBuilding('move'); }
     const was = due;
-    due = quiet ? null : hintDue({ town, ghost: state.phase === 'ghost', stick: moveMode() === 'drag', fighting: fighting(), bigReady: !whyNot(BIG),
+    due = quiet ? null : hintDue({ town, ghost: state.phase === 'ghost', moving: movedFor > 0, fighting: fighting(), bigReady: !whyNot(BIG),
       offers: boardCalls(state), handIn: bountiesReady(state), arrow: qArrowOn() && !state.rift?.on && !!trackWay && taken.some(g => g.where === here), skill: firstSkill(), gear: !!profile.upgrade, first, map, away, fresh, unmoved: ghosting() }, done);
     dueFor = due === was ? dueFor + dt : 0;
-    const say = due && dueFor >= (due === 'big' ? HINT.fight : due === 'board' && first || due === 'map' || fresh && (due === 'move' || due === 'back' || due === 'handIn') ? 0 : HINT.wait) ? due : null;
+    const say = due && dueFor >= (due === 'big' ? HINT.fight : due === 'move' ? HINT.first : due === 'board' && first || due === 'map' || fresh && (due === 'back' || due === 'handIn') ? 0 : HINT.wait) ? due : null;
     const words = say ? HINT_SAYS[say]!() : '';
-    document.body.classList.toggle('hintbig', say === 'big' || (say === 'board' || say === 'handIn') && byBoard());
+    // (Whatever a hint names lights up and pulses, as a rule: Steve 2026-12-26.)
+    const stick = say === 'move' && moveMode() === 'drag';
+    document.body.classList.toggle('hintbig', stick || say === 'big' || (say === 'board' || say === 'handIn') && byBoard());
     if (say === saying && words === said) return;
     saying = say; said = words;
-    if (say) sayHint(words); else hintEl.classList.remove('on');
+    if (stick) placeGhost();
+    if (say) sayHint(words, HINT_MORE[say]?.()); else hintEl.classList.remove('on');
     document.body.classList.toggle('hinthome', say === 'home' || say === 'back'); document.body.classList.toggle('hintmap', say === 'map');
+    document.body.classList.toggle('firstmove', stick); document.body.classList.toggle('hintpad', say === 'move' && !stick); document.body.classList.toggle('hintbag', say === 'gear');
+    document.body.classList.toggle('hintarrow', say === 'arrow' || say === 'body' || say === 'train' || (say === 'board' || say === 'handIn') && !byBoard());
   };
 
   // Quests: three givers in town, each with a quest on offer (!); taken ones are listed on the right (a grey ? over the
@@ -2455,7 +2456,7 @@ async function start() {
     const again_ = () => settingsPage(page, from, true);
     const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
     const body: Record<SettingsPage, string> = {
-      game: `<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="stips" class="alt">Helper tips: ${tipsOn() ? 'On' : 'Off'}</button><button id="shints" class="alt"${tipsOn() && !done.size ? ' disabled' : ''}>${tipsOn() && !done.size ? 'Hints reset' : 'Reset hints'}</button><button id="slefty" class="alt">Buttons: ${lefty() ? 'Left-handed' : 'Right-handed'}</button><button id="srifts" class="alt">Dungeons: ${riftsAny() ? 'All open' : 'As you reach them'}</button>`,
+      game: `<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="stips" class="alt">Helper tips: ${tipsOn() ? 'On' : 'Off'}</button><button id="shints" class="alt"${tipsOn() && !done.size ? ' disabled' : ''}>${tipsOn() && !done.size ? 'Hints reset' : 'Reset hints'}</button><button id="slefty" class="alt">Left hand mode: ${lefty() ? 'On' : 'Off'}</button><button id="srifts" class="alt">Dungeons: ${riftsAny() ? 'All open' : 'As you reach them'}</button>`,
       camera: `${BEHIND_VIEW ? `<button id="scam" class="alt">View: ${cameraMode() === 'behind' ? 'Behind you' : 'From above'}</button>` : ''}<div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div>`,
       ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button>`,
       sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
@@ -2935,7 +2936,7 @@ async function start() {
         while (acc >= TICK) {
           prev = state;
           const inp = toWorld(controls.read());
-          if (ghosting() && (inp.move.x || inp.move.z) && movedFor < HINT.moved) movedFor += TICK; // (the ghost stick, till you've run a little: guide)
+          if (ghosting() && (movedFor > 0 || inp.move.x || inp.move.z) && movedFor < HINT.moved) movedFor += TICK; // (from their first step: guide)
           inp.bagFull = profile.bag.length >= bagSize(profile); inp.bagRoom = Math.max(0, bagSize(profile) - profile.bag.length); inp.stacks = openStacks(profile); inp.noTrash = profile.leaveTrash; inp.raresGot = raresSlain(); // (gear looted past it stays in the body) // (a quest's reward then lands at your feet, and loot stays on the ground)
           if (pendingTrack !== undefined) { inp.track = pendingTrack; pendingTrack = undefined; }
           if (pendingAbandon !== null) { inp.abandon = pendingAbandon; pendingAbandon = null; }
@@ -2966,6 +2967,8 @@ async function start() {
           if (fx.slowmo) slowmo = SLOWMO.time;
           for (const e of r.events) {
             if (e.type === 'die') died();
+            // (Under way with a quest, whatever its kill left: no need of the map's hint, Steve 2026-12-26.)
+            if (e.type === 'questItem' || e.type === 'questNode' || e.type === 'kill' && state.enemies.some(m => m.id === e.id && questMob(state, m))) usedBuilding('map');
             if (e.type === 'interrupted') broken.set(e.id, state.tick);
             if (e.type === 'token' || e.type === 'traded') { profile.recent = structuredClone(state.recent); saveProfile(profile); if (e.type === 'token') feed(`<span class="epic">Tier ${TIER_NAMES[e.set]} token</span> ${e.n}`); setTimeout(keepRun, 0); }
             if (e.type === 'coin') { profile.gold = (profile.gold ?? 0) + e.amount; saveProfile(profile); feed(money(e.amount)); }
@@ -3210,10 +3213,6 @@ async function start() {
       b.classList.toggle('pressed', (pressedUntil[id] ?? 0) > performance.now());
       b.style.setProperty('--q', RING[id] ?? '#f0c86a');
     }
-    const firstMove = ghosting() && state.phase === 'fight' && !paused && !learnOpen;
-    document.body.classList.toggle('firstmove', firstMove);
-    if (firstMove && controls.bigOnly) placeGhost(); // (Last Stand: over the big button)
-    else if (firstMove) { const f = view.underFoot(); ghostEl.style.left = `${f.x - 60}px`; ghostEl.style.top = `${f.y + 8}px`; } // (just under him, Steve 2026-12-19)
     document.body.classList.toggle('fighting', p.auto && !!tgt && state.phase === 'fight'); // (and a glow round the screen's edge)
     rageFill.style.width = `${p.rage / m0.rageMax * 100}%`;
     rageFill.parentElement!.classList.toggle('hidden', !m0.knows(MY_IDS[0])); // (no rage shown until he has something to spend it on)

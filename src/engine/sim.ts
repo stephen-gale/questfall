@@ -54,11 +54,14 @@ const hearthBoard = (s: State): ZoneKind | null => {
   const done = l.filter(k => anyDone(s, k));
   return done.includes(here) ? here : done.find(k => allDone(s, k)) ?? done[0] ?? (s.took && l.includes(s.took) ? s.took : l[l.length - 1]) ?? null;
 };
+/** A new character who's never taken a quest: the Hearthstone brings them to the board of the zone they start in, not to a city, where the flight master would be the first
+ *  thing they met (Steve 2026-12-26: his wings hidden till they've been to a board). */
+const firstBoard = (s: State): ZoneKind | null => { const k = boardZone(s); return k && ZONE_LEVEL[k as WildKind] === 1 && s.took === undefined && !s.givers.some(g => g.status !== 'offer') ? k : null; };
 /** Where the Hearthstone brings you: to a board while you hold quests (`hearthBoard`), else home, your city
  *  (before bounties, Steve 2026-12-18: the inn you last made your home at a tavern, in the city or any
  *  settlement; Goldshire's, Elwynn Forest's settlement, until you do). */
 export const HOME: ZoneKind = 'plains';
-export const homeOf = (s: State): ZoneKind => hearthBoard(s) ?? s.recent.home ?? (s.bounty ? 'town' : HOME); // (Last Stand: Stormwind till you set another inn)
+export const homeOf = (s: State): ZoneKind => hearthBoard(s) ?? firstBoard(s) ?? s.recent.home ?? (s.bounty ? 'town' : HOME); // (Last Stand: Stormwind till you set another inn)
 /** The spot it sets you down at: before that board, or by the city's flight master (Steve 2026-12-20). */
 export function hearthSpot(s: State): Vec {
   const k = homeOf(s), z = zone(zoneSeed(s.townSeed, k)), b = z.town?.board, land = { ...z.flight.land };
