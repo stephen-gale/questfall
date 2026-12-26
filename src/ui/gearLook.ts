@@ -269,7 +269,7 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
   wearSet(f, 'plate', set, worn);
   const helm = f.body.getObjectByName('Knight_Helmet'), cape = f.body.getObjectByName('Knight_Cape');
   if (helm) helm.visible = !!worn.head && set.head === undefined;
-  wearFace(f, 'plate', set.head, set.head === undefined && !!worn.head); // (his own helmet is a closed one)
+  wearFace(f, 'plate', set.head, set.head === undefined && !!worn.head, !!worn.chest); // (his own helmet is a closed one)
   if (!raceSkin(f).race && !heroOf(f.key)?.other) blackHair(f.body.getObjectByName('Knight_Head') as THREE.Mesh | undefined); // (a race's hair is painted its own colour)
   if (cape) cape.visible = !!worn.chest && set.chest !== 0 && set.chest !== 7 && set.chest !== 8 && !(set.chest === 5 && classOf(f, worn) === 'dreadknight'); // (the Tier 1 chests have capes of their own, and all the Death Knight's)
   // His own pieces mark where things go (three.js loads 'handslot.r' as 'handslotr'); the off-hand and two-handed
@@ -401,20 +401,49 @@ const COVERS: Record<'plate' | 'leather' | 'cloth', Covers> = {
   cloth: { hair: [1, 4, 7, 12, 14, 16, 17, 22, 23, 24, 25, 26, 27, 28], ears: [1, 4, 7, 8, 12, 14, 15, 16, 17, 22, 23, 24, 25, 26, 27, 28], nose: [3, 7, 24, 25, 27] },
 };
 /** Show a race's own features (scripts/blender/race.py) unless the helm of set `n` covers them (`closed`: a helm of no
- *  set that covers everything). Ears and nose are the gnomes': the elves' long ears stand out of a helm, as WoW's. */
-function wearFace(f: Figure, kind: 'plate' | 'leather' | 'cloth', n: number | undefined, closed = false) {
+ *  set that covers everything; `collar`: they wear a robe or breastplate, whose collar long hair is tucked into). Ears and nose are the gnomes': the elves' long ears stand out of a helm, as WoW's. */
+function wearFace(f: Figure, kind: 'plate' | 'leather' | 'cloth', n: number | undefined, closed = false, collar = false) {
   const own = f.body.userData.tierHelm as string | undefined; // (a helm of Tiers 2 to 3)
   const covered = (what: keyof Covers) => closed || (own !== undefined ? own.includes(what[0]) : n !== undefined && COVERS[kind][what].includes(n));
   const show = (name: string, on: boolean) => { const o = f.body.getObjectByName(name); if (o) o.visible = on; };
-  show('Race_Beard', !covered('hair')); show('Race_Hair', !covered('hair') && !(covered('ears') && raceSkin(f).race === 'bloodelf')); // (a blood elf's falls down the back: a helm that comes down over the ears has it inside)
+  const race = raceSkin(f).race;
+  // (A blood elf's hair falls down the back: a helm that comes down over the ears has it inside. A gnome man's is his moustache, under a mask.)
+  show('Race_Beard', !covered('hair')); show('Race_Hair', !covered('hair') && !(race === 'bloodelf' && covered('ears')) && !(race === 'gnome' && covered('nose') && !heroOf(f.key)?.woman));
+  if (race === 'bloodelf') f.body.getObjectByName('Race_Hair')?.traverse(o => {
+    const m = o as THREE.Mesh; if (!m.isMesh) return;
+    const loose = (m.userData.loose ??= m.geometry) as THREE.BufferGeometry;
+    m.geometry = collar ? tucked(loose) : loose;
+  });
   for (const s of ['L', 'R']) show(`Race_Brow_${s}`, !covered('hair') && !covered('ears') && !covered('nose')); // (the blood elves' long brows)
-  if (raceSkin(f).race !== 'gnome') return;
-  show('Race_Ear_L', !covered('ears')); show('Race_Ear_R', !covered('ears'));
+  show('Race_Crest', !covered('ears')); // (the plates on a draenei man's forehead: out over a mask, never through a helm)
+  if (race === 'gnome') { show('Race_Ear_L', !covered('ears')); show('Race_Ear_R', !covered('ears')); }
+  // (The knot of hair at the nape of KayKit's Mage came out through collars and hoods.)
+  f.body.getObjectByName('Mage_Head')?.traverse(o => {
+    const m = o as THREE.Mesh; if (!m.isMesh) return;
+    const knotted = (m.userData.knotted ??= m.geometry) as THREE.BufferGeometry;
+    m.geometry = collar || covered('ears') ? knotless(knotted) : knotted;
+  });
   const head = ['Knight_Head', 'Rogue_Head', 'Mage_Head'].map(k => f.body.getObjectByName(k) as THREE.Mesh | undefined).find(o => o?.isMesh);
   if (!head) return;
-  const whole = (head.userData.whole ??= head.geometry) as THREE.BufferGeometry;
-  head.geometry = covered('nose') ? noseless(whole) : whole;
+  const whole = (head.name === 'Mage_Head' ? head.geometry : head.userData.whole ??= head.geometry) as THREE.BufferGeometry;
+  head.geometry = race === 'gnome' && covered('nose') ? noseless(whole) : whole;
 }
+/** Long hair ending inside a collar, where its ends came out through the back of it: its lower part drawn up. Worked out once per head. */
+const tucks = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+function tucked(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  let out = tucks.get(g);
+  if (out) return out;
+  out = g.clone(); g.computeBoundingBox();
+  const pos = out.getAttribute('position'), { min, max } = g.boundingBox!, tall = max.y - min.y, neck = min.y + tall * TUCK.from;
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i), low = (min.y + tall * TUCK.bend - y) / (tall * TUCK.bend); // (0 where it begins to draw in to the neck .. 1 at its ends)
+    if (low > 0) pos.setZ(i, pos.getZ(i) * (1 - TUCK.in * Math.min(1, low * 2)));
+    if (y < neck) pos.setY(i, neck - (neck - y) * TUCK.keep);
+  }
+  tucks.set(g, out);
+  return out;
+}
+const TUCK = { from: 0.57, keep: 0.06, bend: 0.85, in: 0.55 };
 /** A head without its nose: the loose parts (its bridge, its underside) that reach furthest forward, well past the face. Worked out once per head (its points shared). */
 const noNose = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 function noseless(g: THREE.BufferGeometry): THREE.BufferGeometry {
@@ -440,6 +469,40 @@ function noseless(g: THREE.BufferGeometry): THREE.BufferGeometry {
   for (const [name, a] of Object.entries(g.attributes)) out.setAttribute(name, a);
   out.setIndex(kept);
   noNose.set(g, out);
+  return out;
+}
+/** The Mage's head without the knot of hair at its nape and its band (the pieces wholly behind the face), the gap they
+ *  leave closed from its own edge. Worked out once per head (its points shared). */
+const knots = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+function knotless(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const had = knots.get(g);
+  if (had) return had;
+  const pos = g.getAttribute('position'), idx = g.getIndex();
+  if (!idx) return g;
+  const up = Array.from({ length: pos.count }, (_, i) => i);
+  const part = (i: number) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+  for (let i = 0; i < idx.count; i += 3) for (const k of [1, 2]) up[part(idx.getX(i + k))] = part(idx.getX(i));
+  const fore = new Map<number, number>();
+  for (let i = 0; i < pos.count; i++) fore.set(part(i), Math.max(fore.get(part(i)) ?? -Infinity, pos.getZ(i)));
+  const place = (i: number) => [pos.getX(i), pos.getY(i), pos.getZ(i)].map(v => Math.round(v * 1e3)).join();
+  const kept: number[] = [], touched = new Set<string>(), edges = new Map<string, [number, number]>();
+  for (let i = 0; i < idx.count; i += 3) {
+    const t = [idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)];
+    if (fore.get(part(t[0]))! < 0) { for (const v of t) touched.add(place(v)); continue; }
+    kept.push(...t);
+    // (An edge met again the other way is inside; one met once is an edge of the gap.)
+    for (let k = 0; k < 3; k++) {
+      const from = t[k], to = t[(k + 1) % 3], back = `${place(to)}|${place(from)}`;
+      if (!edges.delete(back)) edges.set(`${place(from)}|${place(to)}`, [from, to]);
+    }
+  }
+  const gap = [...edges.values()].filter(([a, b]) => touched.has(place(a)) && touched.has(place(b)));
+  const crown = gap.flat().reduce((m, i) => m < 0 || pos.getY(i) > pos.getY(m) ? i : m, -1);
+  for (const [a, b] of gap) if (place(a) !== place(crown) && place(b) !== place(crown)) kept.push(b, a, crown);
+  const out = new THREE.BufferGeometry();
+  for (const [name, a] of Object.entries(g.attributes)) out.setAttribute(name, a);
+  out.setIndex(kept);
+  knots.set(g, out);
   return out;
 }
 /** The Archer: leather on the Rogue (only leather goes on; anything else is ignored), each piece its class's own set
@@ -492,7 +555,7 @@ function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   // Each cloth piece its class's own set (a set's helm in place of her own hat); no cape without a robe.
   const set = setOf(worn, 'cloth', classOf(f, worn));
   wearSet(f, 'cloth', set, worn);
-  wearFace(f, 'cloth', set.head);
+  wearFace(f, 'cloth', set.head, false, !!worn.chest);
   const hat = f.body.getObjectByName('Mage_Hat'), cape = f.body.getObjectByName('Mage_Cape');
   if (hat) hat.visible = false;
   if (cape) cape.visible = !!mine(worn.chest) && set.chest === undefined; // (each cloth or mail set's chest has a cape of its own)

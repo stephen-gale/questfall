@@ -494,7 +494,6 @@ def build(c, rig, mats):
             a = math.radians(-81 + 27 * k); L = 0.42 - 0.07 * abs(k - 3)
             blade_geo(p, PANEL if k % 2 else TRIM, (0.38 * math.sin(a), HY - 0.46 * math.cos(a), 1.9), V(0.55 * math.sin(a), -0.35 * math.cos(a), 1), V(math.cos(a), math.sin(a), 0), L, 0.13, t=0.04, bones=HEAD)
         done('head', p)
-        gem('head', (0.13, -0.462, 1.655), (0.04, 0.016, 0.02), HEAD, mirror=True)
         pads(3, 0.19, sw=PANEL2); skull('shoulders', S + V(0.075, -0.13, 0.0), 1.35, ua(), mirror=True)
         p = P('shoulders')
         for y, k in ((-0.02, 1.0), (0.1, 0.75)): tube(p, BONE, [S + V(0.06, y, 0.07), S + V(0.16, y + 0.03, 0.07 + 0.12 * k), S + V(0.2, y - 0.03, 0.07 + 0.25 * k), S + V(0.14, y - 0.12, 0.07 + 0.32 * k)], [0.045 * k, 0.038 * k, 0.025 * k, 0.0], ua(), sides=6)
