@@ -517,12 +517,12 @@ export function boardAt(s: State): Vec | null {
 export const newMove = (s: Pick<State, 'cls' | 'level' | 'trained'>) => s.level <= 6 && !!s.trained && CLASS_ABILITIES[s.cls ?? 'knight'].some(id => ABILITIES[id].level > 1 && ABILITIES[id].level <= s.level && !s.trained!.includes(id));
 /** The zone's quests that are done, handed in at its board (Steve 2026-12-26: "Allow players to turn in 1 quest at a time"; "Quests only give
  *  xp but after 3 it also drops an item"; then "Also give coins for quests"): their XP and coin, and with the last of the three ONE item falling out of the board onto the ground
- *  beside it, a green or (rarer) a blue, its light the colour of it; no rewards to pick. Then the next three. */
-function handInBounties(s: State, ev: GameEvent[], bagFull = false) {
+ *  beside it, a green or (rarer) a blue, its light the colour of it; no rewards to pick. Then the next three. (`only`: just that quest.) */
+function handInBounties(s: State, ev: GameEvent[], bagFull = false, only?: QuestId | null) {
   const at = boardAt(s);
   if (!at || !bountiesReady(s)) return;
   const k = hereKind(s);
-  s.givers.forEach((g, i) => { if (g.where === k && g.status === 'done') handIn(s, ev, i, 0); });
+  s.givers.forEach((g, i) => { if (g.where === k && g.status === 'done' && (!only || g.quest === only)) handIn(s, ev, i, 0); });
   if (s.givers.some(g => g.where === k && g.status !== 'turned')) return;
   for (let n = 0; n < BOUNTY.cache; n++) { dropItem(s, { x: at.x + BOUNTY.drop, z: at.z + 1 }, ev, BOUNTY.blue, false, false, undefined, true); Object.assign(s.loot[s.loot.length - 1], { lie: BOUNTY.lie, near: true }); } // (near: yours once its moment's up, wherever you've gone: the arrow leads off the other way)
   s.givers = s.givers.filter(g => g.where !== k);
@@ -1475,7 +1475,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (input.board && !p.flight) {
     const at = boardAt(s), k = hereKind(s), offers = s.givers.filter(g => g.where === k && g.status === 'offer');
     if (at && Math.hypot(at.x - s.player.pos.x, at.z - s.player.pos.z) <= BOUNTY.reach) {
-      if (bountiesReady(s) || !offers.length) handInBounties(s, ev, input.bagFull);
+      if (bountiesReady(s) || !offers.length) handInBounties(s, ev, input.bagFull, input.boardQuest);
       else if (s.givers.filter(g => (g.status === 'taken' || g.status === 'done') && !isErrand(g.quest)).length + offers.length > QUEST.log) ev.push({ type: 'questLogFull' });
       else { for (const g of offers) { takeQuest(s, g); remember(s.recent.quests, g.quest, FRESH.quests); } s.took = k; ev.push({ type: 'bountiesTaken', zone: k }); }
     }

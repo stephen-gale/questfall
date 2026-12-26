@@ -1470,6 +1470,8 @@ body.bigonly #ghost span { font-size: 17px; }
 .card.board .bounty ul { margin: 0 0 6px 18px; padding: 0; }
 .card.board .bounty .held { color: #9fd08a; margin: 2px 0 0; font-size: 14px; }
 .card.board .bounty .held.open { color: inherit; }
+.card.board .bounty { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; } .card.board .bounty > * { grid-column: 1; } /* (each quest's own Hand in beside it) */
+#questcard .card.board .hand { grid-column: 2; grid-row: 1 / span 3; align-self: center; width: auto; height: 44px; margin: 0; padding: 0 14px; font-size: 15px; }
 .card.board > .after { margin: 10px 0 0; border-top: 1px solid #ffffff22; padding-top: 10px; text-align: center; color: var(--gold); font-size: 14px; }
 .card.board > .take { display: block; margin: 12px auto 0; }
 .card.board .bounty .where { margin: 0 0 6px 36px; font-size: 14px; }

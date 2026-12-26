@@ -308,6 +308,10 @@ describe("a zone's quests (Steve 2026-12-25: a board in each settlement, three q
       const kept = structuredClone(one.s); tidyBounties(kept); expect(kept.givers).toHaveLength(3);
       for (const g of kept.givers) if (g.status === 'taken') { g.status = 'done'; g.have = g.need!; }
       const last = run(kept, 1, { board: 'westfall' }).events; expect(last.filter(e => e.type === 'questDone')).toHaveLength(2); expect(last.filter(e => e.type === 'drop')).toHaveLength(BOUNTY.cache); expect(last.some(e => e.type === 'bountiesDone')).toBe(true); }
+    // Its own Hand in button: that quest alone, though all three are done; nothing for one that isn't.
+    { const all = finish(structuredClone(s)), id = all.givers[1].quest, one = run(all, 1, { board: 'westfall', boardQuest: id });
+      expect(one.events.flatMap(e => e.type === 'questDone' ? [e.id] : [])).toEqual([id]); expect(one.s.givers.map(g => g.status)).toEqual(['done', 'turned', 'done']);
+      expect(run(s, 1, { board: 'westfall', boardQuest: s.givers[first].quest }).events.some(e => e.type === 'questDone')).toBe(false); }
     finish(s); s = run(s, 1).s; expect(Math.hypot(way(s).x - at.x, way(s).z - at.z)).toBeLessThan(2);
     const before = s.givers.map(g => g.quest), xp = s.xpRun; r = run(s, 1, { board: 'westfall' }); s = r.s;
     expect(r.events.filter(e => e.type === 'questDone')).toHaveLength(BOUNTY.board); expect(r.events.filter(e => e.type === 'bountiesDone')).toHaveLength(1); expect(s.xpRun).toBeGreaterThan(xp);

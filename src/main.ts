@@ -10,7 +10,7 @@ import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
-import { MAX_LEVEL, TALENT_LEVEL, abilityFigure, withRank, rankGain, con, type Con, type QuestDef, CLASS_TALENTS, allFx, canLearn, defence, mods, pointsAt, spent, talentLock, tierOpen, xpToNext } from './engine/talents';
+import { MAX_LEVEL, TALENT_LEVEL, abilityFigure, withRank, rankGain, con, type Con, type QuestDef, type QuestId, CLASS_TALENTS, allFx, canLearn, defence, mods, pointsAt, spent, talentLock, tierOpen, xpToNext } from './engine/talents';
 import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
@@ -979,7 +979,7 @@ async function start() {
   /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
   let riftHop: string | null = null; // (just stepped through a portal: what to call where it leads, till it's shown)
   let pendingRift: Input['rift'] = null, pendingTrade: Input['trade'] = null;
-  let pendingTrack: number | null | undefined, pendingTalk: number | null = null, pendingAbandon: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingCity: City | null = null, pendingTame: PetFamily | null = null, pendingRelease = false, pendingRevive = false, pendingLoot = false, pendingHome = false, pendingBoard: ZoneKind | null = null, pendingVisit: 'trainer' | 'market' | null = null;
+  let pendingTrack: number | null | undefined, pendingTalk: number | null = null, pendingAbandon: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingCity: City | null = null, pendingTame: PetFamily | null = null, pendingRelease = false, pendingRevive = false, pendingLoot = false, pendingHome = false, pendingBoard: ZoneKind | null = null, pendingBoardQuest: QuestId | null = null, pendingVisit: 'trainer' | 'market' | null = null;
   const whereLine = (k: ZoneKind) => k === 'town' ? cityName(state.townSeed) : BIOME_LABEL[k];
   /** Who gave you a quest you have on (in the log: the one you took it from, though an errand's out with someone else now). */
   const giverName = (g: Giver, k: number) => g.status === 'done' && g.dest ? giverOf(g.where as WildKind, g.at ?? k, side()).name : personOf(g, k).name;
@@ -2021,14 +2021,15 @@ async function start() {
   const repLine = (k: ZoneKind) => { const id = REPUTATION.on && repAt(k, sideOf(state.townSeed)); return id ? `<p class="where">${esc(REPS[id].name)}</p>` : ''; }; // (whose quests they are)
   const openBoard = () => {
     paused = true; did('board'); usedBuilding('board');
-    const here = hereKind(state), ready = bountiesReady(state), its = state.givers.filter(g => g.where === here && g.status !== 'turned'), offers = its.some(g => g.status === 'offer');
+    const here = hereKind(state), its = state.givers.filter(g => g.where === here && g.status !== 'turned'), offers = its.some(g => g.status === 'offer');
     const all = state.givers.filter(g => g.where === here).length;
-    const row = (g: Giver) => { const q = questDef(state, g.quest); return `<div class="bounty"><h3>${esc(q.name)}</h3><p class="held${g.status === 'done' ? '' : ' open'}">${g.status === 'done' ? `Complete · ${giverXp(state, g).toLocaleString('en-GB')} XP · ${money(MONEY.quest(questLevelIn(state, here)))}` : g.status === 'offer' ? askLine(q, g) : goalLine(q, g.have, g)}</p>${paysMats(g)}</div>`; };
+    const row = (g: Giver) => { const q = questDef(state, g.quest); return `<div class="bounty"><h3>${esc(q.name)}</h3><p class="held${g.status === 'done' ? '' : ' open'}">${g.status === 'done' ? `Complete · ${giverXp(state, g).toLocaleString('en-GB')} XP · ${money(MONEY.quest(questLevelIn(state, here)))}` : g.status === 'offer' ? askLine(q, g) : goalLine(q, g.have, g)}</p>${paysMats(g)}${g.status === 'offer' ? '' : `<button class="ok hand" data-quest="${g.quest}"${g.status === 'done' ? '' : ' disabled'}>Hand in</button>`}</div>`; };
     questCard.innerHTML = `<div class="card quest board"><button class="x" aria-label="Close">×</button><h2>${esc(BIOME_LABEL[here])}</h2>${levelLine(here)}${repLine(here)}`
-      + (its.length ? its.map(row).join('') : `<p class="none">Quests from level ${zoneLock(state, here)?.level ?? state.level}</p>`) + (its.length ? `<p class="after">Item reward: ${all - its.length} / ${all} handed in</p>` : '') + (ready ? '<button class="ok take">Hand in</button>' : offers ? '<button class="ok take">Accept</button>' : '') + '</div>';
+      + (its.length ? its.map(row).join('') : `<p class="none">Quests from level ${zoneLock(state, here)?.level ?? state.level}</p>`) + (its.length ? `<p class="after">Item reward: ${all - its.length} / ${all} handed in</p>` : '') + (offers ? '<button class="ok take">Accept</button>' : its.length ? `<button class="ok take"${allDone(state, here) ? '' : ' disabled'}>Hand all in</button>` : '') + '</div>';
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     questCard.querySelector('.take')?.addEventListener('click', () => { pendingBoard = here; closeQuest(); });
+    for (const b of questCard.querySelectorAll<HTMLElement>('.hand')) b.addEventListener('click', () => { pendingBoard = here; pendingBoardQuest = b.dataset.quest as QuestId; closeQuest(); });
     sfx.talk();
   };
   /** Whether a piece of a set of yours has been found (a weapon: whether you hold it, or better). */
@@ -2946,7 +2947,7 @@ async function start() {
           if (pendingHome) { inp.setHome = true; pendingHome = false; }
           if (pendingRift) { inp.rift = pendingRift; inp.riftAny = riftsAny(); pendingRift = null; }
           if (pendingTrade) { inp.trade = pendingTrade; pendingTrade = null; }
-          if (pendingBoard) { inp.board = pendingBoard; pendingBoard = null; }
+          if (pendingBoard) { inp.board = pendingBoard; inp.boardQuest = pendingBoardQuest; pendingBoard = pendingBoardQuest = null; }
           if (pendingVisit) { inp.visit = pendingVisit; pendingVisit = null; }
           if (pendingFly) { inp.fly = pendingFly; inp.city = pendingCity; pendingFly = pendingCity = null; }
           if (skipFlight && state.player.flight) state.player.flight.d = 1e9; else if (skipFlight && !inp.fly) skipFlight = false; // (#autotest's __fly: each leg done at once)
@@ -3004,6 +3005,8 @@ async function start() {
               if (e.coin) { profile.gold = (profile.gold ?? 0) + e.coin; saveProfile(profile); } // (its coins: MONEY.quest)
               if (!state.bounty) showBanner('Quest complete', `+${e.xp} XP${e.coin ? ` · ${money(e.coin)}` : ''}`);
               else { const paid = r.events.filter(x => x.type === 'questDone'); if (paid[paid.length - 1] === e && !r.events.some(x => x.type === 'levelUp')) showBanner(paid.length > 1 ? `${paid.length} quests complete` : 'Quest complete', `+${paid.reduce((n, x) => n + (x.type === 'questDone' ? x.xp : 0), 0).toLocaleString('en-GB')} XP · ${money(paid.reduce((n, x) => n + (x.type === 'questDone' ? x.coin ?? 0 : 0), 0))}`); }
+              // (One handed in by its own button, another done: the board's card again, for the next.)
+              if (inp.boardQuest && bountiesReady(state) && !r.events.some(x => x.type === 'levelUp')) setTimeout(() => { if (!paused && bountiesReady(state)) openBoard(); }, 0);
               // (A follow-up from them straight away: their ! is back.)
               const g = state.givers[e.giver];
               if (g?.status === 'offer' && !state.bounty) setTimeout(() => showBanner('More work', `${questDef(state, g.quest).name} · from the same giver`), 2200);
