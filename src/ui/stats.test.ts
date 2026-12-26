@@ -21,7 +21,7 @@ describe('account stats', () => {
     const was = st.streak ?? 0;
     track([kill, kill], s(1000)); track([kill], s(1060)); track([kill], s(1300));
     expect([st.atOnce, st.streak]).toEqual([3, was + 4]);
-    track([{ type: 'die', pos }, { type: 'riftClear', pos, zone: 'moltencore', id: 'moltencore' }, { type: 'riftClear', pos, zone: 'crypt', id: 'crypt+', clean: true }, { type: 'coin', amount: 40, pos }, { type: 'hit', id: 1, damage: 99.6, pos, heavy: false, hitstop: 0, kind: 'strike', crit: false }] as GameEvent[], s(1400));
+    track([{ type: 'die', pos }, { type: 'riftClear', pos, zone: 'moltencore', id: 'moltencore' }, { type: 'riftClear', pos, zone: 'crypt', id: 'crypt+', clean: true }, { type: 'coin', amount: 40, pos }, { type: 'hit', id: 1, damage: 199.6, level: 60, pos, heavy: false, hitstop: 0, kind: 'strike', crit: false }] as GameEvent[], s(1400));
     expect([st.streak, st.bestStreak, st.coin, st.bigHit]).toEqual([0, was + 4, 40, 100]);
     expect([st.riftZones, st.cleanZones]).toEqual([{ 'crypt+': 1, moltencore: 1 }, { 'crypt+': 1, crypt: 1 }]);
     expect(rollUp(rollUp(emptyStats(), st), { riftZones: { crypt: 0 } }).riftZones).toEqual({ 'crypt+': 1, moltencore: 1, crypt: 0 });

@@ -20,6 +20,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   animation, sound, haptics and screen effects. New mechanics = new event types plus how the UI shows them.
 - All randomness goes through the seeded generator in `src/engine/rng.ts`, kept in the state.
 - Textures: the models' flat colours get hand-painted detail in the shader (`src/ui/paint.ts`: scenery by what it's made of, figures and gear by their shape at rest; ground tiles in `src/ui/ground.ts`). Steve wants the flat KayKit look kept: no textured packs (Medieval Village, Stylized Nature, Modular Men were rolled back as clashing).
+- **Numbers on the screen are WoW's, the engine's aren't** (Steve 2026-12-26; `SHOWN` in `tuning.ts`): show any damage, healing or health through `shownHit` / `shownHealth` / `shownWeapon`, never raw; balance in the engine's own.
 - Every number that shapes the feel lives in `src/engine/tuning.ts`. Attack animations are scrubbed to the combat
   timings (`clipFrom` / `clipImpact` / `clipTo`), so changing a wind-up never desyncs the animation.
 - **How bodies move** (Steve 2026-12-24's review): a model's GLB holds a few clips; every other move a KayKit-rig figure makes comes from `public/models/moves.glb`

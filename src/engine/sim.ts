@@ -349,7 +349,7 @@ const oneLevel = (s: State) => !!s.bounty && !isRift(hereKind(s));
 /** A mob who fights as one of level `as`: that level, but out in the zones the zone's, with the rest of it his `lift`. */
 const ranked = (s: State, as: number): { level: number; lift?: number } => { const level = baseOf(s); return oneLevel(s) && as !== level ? { level, lift: as - level } : { level: as }; };
 /** The level a mob fights as. */
-const mightOf = (e: Enemy) => e.level + (e.lift ?? 0);
+export const mightOf = (e: Enemy) => e.level + (e.lift ?? 0);
 
 /** The level gear is rolled from (quest rewards, drops): two below the quest level, as when the mobs kept up with you. */
 const gearBase = (s: State) => Math.max(1, questLevelOf(s) - 2);
@@ -2730,7 +2730,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   e.hp -= damage;
   const k = knock * d.knockScale;
   e.knock = { x: e.knock.x + dir.x * k, z: e.knock.z + dir.z * k };
-  ev.push({ type: 'hit', id: e.id, damage, pos: { ...e.pos }, heavy: heavy || crit, hitstop: crit ? Math.max(hitstop, 0.07) : hitstop, kind, crit, ...(extra.fury ? { fury: true as const } : {}) });
+  ev.push({ type: 'hit', id: e.id, damage, level: mightOf(e), pos: { ...e.pos }, heavy: heavy || crit, hitstop: crit ? Math.max(hitstop, 0.07) : hitstop, kind, crit, ...(extra.fury ? { fury: true as const } : {}) });
   if (e.hp <= 0) {
     e.hp = 0; e.state = 'dead'; e.t = 0; e.token = false;
     e.knock = { x: e.knock.x * 1.6, z: e.knock.z * 1.6 };

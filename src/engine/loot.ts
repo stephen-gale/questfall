@@ -9,7 +9,7 @@ import { FAR_SETS, type FarSet } from './farSets';
 import { ACHERUS, GREEN_SUITS, plainName } from './gearNames';
 import { nowNamed } from './renames';
 import { rand } from './rng';
-import { MAX_LEVEL, MONEY, ROGUE_DUAL_LEVEL, STYLE_LEVEL, pace } from './tuning';
+import { shownWeapon, MAX_LEVEL, MONEY, ROGUE_DUAL_LEVEL, STYLE_LEVEL, pace } from './tuning';
 import type { Effects } from './talents';
 
 // ── Slots ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -591,8 +591,8 @@ export const stylesOf = (kit: Kit, level = 99, skills?: readonly string[]): Styl
 
 /** An item's attributes, for showing: "+5 Strength, +3 Stamina". */
 export const statLine = (it: Item) => (Object.entries(it.stats) as [Stat, number][]).map(([k, v]) => statText(k, v)).join(', ');
-/** Its base line: "48 Armour" or "Damage 14". */
-export const baseLine = (it: Item) => (it.damage ? `Damage ${it.damage}` : it.armour ? `${it.armour} Armour` : '');
+/** Its base line: "48 Armour" or "Damage 14" (as shown: SHOWN). */
+export const baseLine = (it: Item) => (it.damage ? `Damage ${shownWeapon(it.damage)}` : it.armour ? `${it.armour} Armour` : '');
 /** A rough worth, for comparing items in the same slot. */
 export const score = (it: Item) => Object.values(it.stats).reduce((a, b) => a + b, 0) + (it.armour ?? 0) / 3 + (it.damage ?? 0) / 2;
 
