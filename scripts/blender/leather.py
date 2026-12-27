@@ -143,12 +143,13 @@ HX, HY = 0.0, -0.03  # her head's centre (x, y)
 
 
 # ── The sets ──────────────────────────────────────────────────────────────────────────────────────────────────────
+FORM = {3: helm_form, 4: hood_form, 5: hood_form, 6: hood_form, 8: helm_form, 9: helm_form, 13: helm_form, 14: helm_form}  # (which sets' helms are bent to a head's shape, armourkit.py)
 def build(c, rig, mats):
     metal, matte = mats['metal'], mats['matte']
     glow = mats.get('glow')
     objs = {s: [] for s in SLOTS}
     def P(slot, m=None): return Part(f'Leather_{slot}_{len(objs[slot])}', m or matte)
-    def done(slot, part, mirror=False): lay(objs, slot, part, mirror)
+    def done(slot, part, mirror=False): lay(objs, slot, part, mirror, FORM.get(c) if slot == 'head' else None)
     def sh(slot, src, keep, off, sw, axis='z', m=None):
         objs[slot].append(shell(src, keep, off, sw, m or matte, f'Leather_{slot}_{len(objs[slot])}', axis=axis))
     torso = lambda lo, hi: (lambda q: lo <= q.z <= hi)

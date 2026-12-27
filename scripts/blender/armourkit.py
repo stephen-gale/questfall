@@ -1,7 +1,7 @@
 # Shared builders for the armour sets (plate.py: the Knight's plate; leather.py: the Archer's leather): loading a
 # character, the atlas's materials, shells of the body that keep its skin, and low-poly parts on one bone each, placed
 # against the rig's bone heads (fit), so a reshaped rig (a race's) carries them along.
-import bpy, bmesh, math, os, sys
+import bpy, bmesh, math, os, re, sys
 import numpy as np
 from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -216,6 +216,81 @@ def let_out(b, d):
     return V(d.x * (1 + (k[0] - 1) * 0.5 if b.startswith('upperarm') else 1), d.y * k[0], d.z * k[0])
 
 
+# ── Shape ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+# Helms and trunks are laid out as sheets round upright ovals, which on their own make a barrel (Steve 2026-12-27: "the tier 2 helm
+# looks too boxy"). These bend what's been laid out to a head's and a body's own shape, everything set on it carried along.
+def _line(pts, x):
+    if x <= pts[0][0]: return pts[0][1]
+    for (a, p), (b, q) in zip(pts, pts[1:]):
+        if x <= b: t = (x - a) / (b - a); return p + (q - p) * t * t * (3 - 2 * t)
+    return pts[-1][1]
+def _rise(a, b, x): t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t)
+HELM_SIDE = [(1.12, 0.76), (1.2, 0.72), (1.3, 0.79), (1.4, 0.87), (1.52, 0.925), (1.72, 0.95), (1.9, 0.93), (2.05, 0.88), (2.2, 0.8)]   # by height: how wide against the oval
+HELM_FRONT = [(1.12, 0.93), (1.25, 0.96), (1.4, 1.0), (1.7, 0.985), (1.9, 0.95), (2.1, 0.88)]
+HELM_BACK = [(1.12, 0.93), (1.2, 0.86), (1.32, 0.81), (1.45, 0.86), (1.6, 0.95), (1.75, 1.0), (1.9, 0.98), (2.1, 0.88)]
+def helm_form(v, jaw=1.0):
+    """A point of a helm: the crown an egg, the brow swept up from the nose to the temples, the jaw drawn in to the chin and rising to the
+    ears, the nape close under the swell of the skull. What stands off it (a horn, a wing) goes where its root goes, unbent."""
+    x, y = v.x - HELM_C[0], v.y - HELM_C[1]; n = math.hypot(x / 0.48, y / 0.54); k = 1.12 / n if n > 1.12 else 1.0
+    z = min(2.2, max(1.12, v.z)); X, Y = x * k, y * k; a = abs(math.degrees(math.atan2(x, -y)))
+    dx = X * (_line(HELM_SIDE, z) - 1); dy = Y * (_line(HELM_FRONT if Y < 0 else HELM_BACK, z) - 1)
+    low = 1 - _rise(1.2, 1.46, z); near = min(1.0, n * 2)
+    dz = 0.05 * _rise(1.86, 2.16, z) + jaw * low * near * (0.1 * math.exp(-((a - 78) / 36) ** 2) - 0.03 * math.exp(-(a / 24) ** 2))
+    dz += near * math.exp(-((z - 1.8) / 0.15) ** 2) * (0.045 * math.exp(-((a - 58) / 30) ** 2) - 0.025 * math.exp(-(a / 16) ** 2))
+    return V(v.x + dx, v.y + dy, v.z + dz)
+SKULL = {}
+def skull():
+    """How far the wearer's own head reaches, in the human's frame (as if fit() were undone): from the helm's axis by height and angle, and a
+    tree to look down on its crown with. What stands out further than the old ovals did (ears, tusks, a muzzle) isn't counted."""
+    if SKULL: return SKULL
+    from mathutils import Matrix
+    from mathutils.bvhtree import BVHTree
+    o = next((o for o in bpy.data.objects if o.type == 'MESH' and re.fullmatch(r'(Knight|Rogue|Mage)_Head', o.name)), None)
+    if not o: return None
+    s, fwd, up = FIT['helm']; turn = Matrix.Rotation(math.radians(-FIT['bend'].get('head', 0.0)), 3, 'X'); at = BONES['head']
+    vs = [REF['head'] + (turn @ (o.matrix_world @ v.co - at) - V(0, -fwd, up)) / s for v in o.data.vertices]
+    tree = BVHTree.FromPolygons(vs, [tuple(p.vertices) for p in o.data.polygons]); R = np.zeros((29, 48))
+    for i in range(29):
+        for j in range(48):
+            a = math.radians(j * 7.5); d = V(math.sin(a), -math.cos(a), 0); far = 1 / math.hypot(d.x / 0.455, d.y / 0.5); q = V(HELM_C[0], HELM_C[1], 1.08 + 0.04 * i); r = 1.5
+            while r > 0:
+                hit = tree.ray_cast(q + d * r, -d, r)[0]
+                if hit is None: r = 0; break
+                r = (hit - q).dot(d)
+                if r <= far: break
+                r -= 0.002
+            R[i, j] = max(0.0, r)
+    near = lambda A: np.maximum.reduce([np.roll(np.pad(A, ((1, 1), (0, 0)), 'edge'), k, 1)[1 + n:30 + n] for k in (-1, 0, 1) for n in (-1, 0, 1)])
+    SKULL.update(R=near(R), tree=tree); return SKULL
+def clear(was, now):
+    """`now`, a corner of a helm bent from where it `was`, let back out as far as the head inside it needs."""
+    S = skull()
+    if not S: return now
+    x, y = now.x - HELM_C[0], now.y - HELM_C[1]; r, r0 = math.hypot(x, y), math.hypot(was.x - HELM_C[0], was.y - HELM_C[1])
+    if 1.1 < now.z < 2.16 and r > 0.15 and r0 > r:
+        i, j = min(27.999, (now.z - 1.08) / 0.04), (math.degrees(math.atan2(x, -y)) % 360) / 7.5; a, b = int(i), int(j) % 48; u, v = i - a, j - int(j); R = S['R']
+        head = (R[a, b] * (1 - v) + R[a, (b + 1) % 48] * v) * (1 - u) + (R[a + 1, b] * (1 - v) + R[a + 1, (b + 1) % 48] * v) * u
+        need = min(r0 + 0.03, head + 0.012 + 0.5 * min(0.08, max(0.0, r0 - 0.39)))
+        if head and need > r: now = V(HELM_C[0] + x * need / r, HELM_C[1] + y * need / r, now.z)
+    if now.z > 1.85 and r < 0.4:
+        top = S['tree'].ray_cast(V(now.x, now.y, 3), V(0, 0, -1))[0]
+        if top is not None and 0 < top.z + 0.02 - now.z < 0.12: now = V(now.x, now.y, top.z + 0.02)
+    return now
+HOOD_SIDE = [(1.2, 1.0), (1.36, 0.94), (1.54, 0.93), (1.74, 0.925), (1.9, 0.9), (2.08, 0.82), (2.3, 0.8)]
+HOOD_FRONT = [(1.2, 1.0), (1.5, 0.98), (1.75, 0.97), (1.95, 0.93), (2.2, 0.86)]
+HOOD_BACK = [(1.2, 1.0), (1.38, 0.88), (1.54, 0.93), (1.76, 0.98), (1.95, 0.92), (2.2, 0.88)]
+def hood_form(v):
+    """A point of a hood: closer round the head and drawn in at the nape, its crown narrower and a little peaked. What stands off it goes unbent."""
+    x, y = v.x - HELM_C[0], v.y - HELM_C[1]; n = math.hypot(x / 0.47, y / (0.55 if y < 0 else 0.62)); k = 1.12 / n if n > 1.12 else 1.0
+    z = min(2.3, max(1.12, v.z)); Y = y * k
+    return V(v.x + x * k * (_line(HOOD_SIDE, z) - 1), v.y + Y * (_line(HOOD_FRONT if Y < 0 else HOOD_BACK, z) - 1), v.z + 0.04 * _rise(1.86, 2.12, z))
+TRUNK = [(0.36, 1.0), (0.5, 0.95), (0.64, 0.895), (0.74, 0.895), (0.86, 0.94), (0.97, 1.0)]
+def trunk_form(v):
+    """A point of what's worn round a Knight's middle: drawn in at the waist, so the chest is the broader."""
+    k = _line(TRUNK, v.z); r = math.hypot(v.x, v.y); far = 0.37 / r if r > 0.37 else 1.0
+    return V(v.x + v.x * far * (k - 1), v.y + v.y * far * (k - 1), v.z)
+
+
 def fit(part):
     from mathutils import Matrix
     s, fwd, up = FIT['helm']
@@ -247,7 +322,7 @@ def make_sets(name, src, out, classes, pal, paint_atlas, build, drop=(), atlas=(
     (`girth_ref`: the human's, where the parts weren't made on the Knight)."""
     os.makedirs(out, exist_ok=True)
     for c in classes:
-        rig = load(src)
+        rig = load(src); SKULL.clear()
         BONES.clear(); BONES.update({b.name: rig.matrix_world @ b.head_local for b in rig.data.bones})
         import json
         FIT.clear(); FIT.update({'bend': {}, 'helm': [1.0, 0.0, 0.0]}, **(json.loads(rig['fit']) if 'fit' in rig else {}))
@@ -305,8 +380,9 @@ def parted(part, slot):
     return out
 
 
-def lay(objs, slot, part, mirror=False):
-    """Fit a part and put it in its slot (parted)."""
+def lay(objs, slot, part, mirror=False, form=None):
+    """Fit a part and put it in its slot (parted). form: what bends it to shape first (helm_form, hood_form, trunk_form)."""
+    if form: part.verts = [form(v) if form is trunk_form else clear(v, form(v)) for v in part.verts]
     anchor = getattr(part, 'anchor', None)
     for to, p in parted(part, slot):
         if anchor: p.anchor = anchor

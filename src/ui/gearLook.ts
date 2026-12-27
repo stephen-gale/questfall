@@ -212,6 +212,14 @@ export function ours(g: THREE.Object3D, glint?: number) {
 /** Weapons put away by what they are rather than by how they're held. */
 const REST_AS: Partial<Record<string, string>> = { staff: 'staff', spear: 'spear', bow: 'bow', crossbow: 'crossbow', gun: 'gun', fist: 'fist' };
 
+/** How far up a two-handed sword is moved in the right hand: its hilt below where it was held, less what stays under the fist (the hand's own measure). */
+const POMMEL = 0.12;
+function hiltOf(holder: THREE.Object3D, up: THREE.Vector3) {
+  let low = 0; const p = new THREE.Vector3(); holder.updateMatrixWorld(true);
+  holder.traverse(o => { const P = (o as THREE.Mesh).isMesh ? (o as THREE.Mesh).geometry.attributes.position : null; if (P) for (let i = 0; i < P.count; i++) low = Math.min(low, p.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).dot(up)); });
+  return Math.max(0, -low - POMMEL);
+}
+
 /** Hang an item's model where the knight's own piece of that kind sits (`ref`: his sword, off-hand sword, two-handed
  *  sword or shield, keeping its place in the hand), replacing what was there; `own` is his own piece there, shown when
  *  the hand is otherwise empty and `useOwn` is set. The Fantasy Weapons models face the other way and sit at the hand
@@ -248,6 +256,9 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
     ours(g, it.rarity === 'epic' ? 0xb98cff : it.rarity === 'blue' ? 0x9cc8ff : undefined);
     if (it.weapon === 'gun') g.traverse(o => { const m = (o as THREE.Mesh).material as THREE.MeshLambertMaterial | undefined; if (m?.color && /metal/.test(m.name)) m.color.multiplyScalar(0.34); }); // (its barrel lies face up to the sun, and would be white)
     holder.add(g);
+    if (slotName === 'two' && it.weapon === 'sword') { // (held by the hilt in both hands: the right by the pommel, so the left has the room under the guard where it was: `Grip`, ik.ts)
+      const up = new THREE.Vector3(0, 1, 0).applyQuaternion(g.quaternion).applyQuaternion(holder.quaternion); holder.position.addScaledVector(up, holder.userData.hilt = hiltOf(holder, up));
+    }
     hand.add(holder);
   }).catch(() => { if (own && hand.userData[name] === want) own.visible = useOwn; });
 }
@@ -256,17 +267,19 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
 const CLOAKS: Record<number, readonly [cloth: number, dye: number]> = {
   1: [1, 0xffffff], 2: [2, 0xffffff], 3: [3, 0xffffff], 4: [4, 0xffffff], 9: [5, 0x8a68b0], 10: [5, 0x6e5a78], 11: [3, 0xffffff], 12: [5, 0x3c7478], 13: [5, 0x78808c],
 };
+/** What's under a class's own plate from Tier 1 on, seen only between collar and shoulders: darkened, where it was pale as skin. */
+const UNDER = 0x4c4650;
 /** Dress the knight (or the Archer) in what's worn, holding the weapons of `style`. */
 export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: Style, cls?: ClassId) {
   if (cls) f.body.userData.cls = cls;
   f.body.userData.wearing = { worn, style }; // (whose class sets to show: the Champion's class and the epics are each class's own)
   if (f.body.getObjectByName('Rogue_Body')) { dressArcher(f, worn, style); return; }
   if (f.body.getObjectByName('Mage_Body')) { dressMage(f, worn); return; }
-  const d = prepare(f), tex = armourTextures(), cloak = CLOAKS[setOf(worn, 'plate', classOf(f, worn)).chest ?? -1];
+  const d = prepare(f), tex = armourTextures(), on = setOf(worn, 'plate', classOf(f, worn)), cloak = CLOAKS[on.chest ?? -1];
   for (const [slot, m] of Object.entries(d.mats) as [GearSlot, THREE.MeshStandardMaterial][]) {
     const it = worn[slot], map = it ? tex[slot === 'chest' && cloak ? cloak[0] : bracketOf(it.level)] : null;
     if (m.map !== map) { m.map = map; m.needsUpdate = true; }
-    m.color.setHex(it && slot === 'chest' && cloak ? cloak[1] : 0xffffff);
+    m.color.setHex(!it ? 0xffffff : slot === 'chest' && cloak ? cloak[1] : (slot === 'chest' || slot === 'shoulders') && (on[slot] === 7 || on[slot] === 8) ? UNDER : 0xffffff);
     m.metalness = it ? m.userData.metal ?? m.metalness : 0; m.roughness = it ? m.userData.rough ?? m.roughness : 0.95;
   }
   plainly(f, d);
@@ -433,7 +446,16 @@ function wearFace(f: Figure, kind: 'plate' | 'leather' | 'cloth', n: number | un
   const head = ['Knight_Head', 'Rogue_Head', 'Mage_Head'].map(k => f.body.getObjectByName(k) as THREE.Mesh | undefined).find(o => o?.isMesh);
   if (!head) return;
   const whole = (head.name === 'Mage_Head' ? head.geometry : head.userData.whole ??= head.geometry) as THREE.BufferGeometry;
-  head.geometry = race === 'gnome' && covered('nose') ? noseless(whole) : whole;
+  head.geometry = !covered('nose') ? whole : race === 'gnome' ? noseless(whole) : race === 'tauren' ? flatFaced(whole) : whole;
+}
+/** A Tauren's head under a closed helm: the muzzle, and the ring in it, drawn back inside, where they came out at the jaw. Worked out once per head. */
+const flat = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+function flatFaced(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const had = flat.get(g); if (had) return had;
+  const out = g.clone(), pos = out.attributes.position; g.computeBoundingBox();
+  const { min, max } = g.boundingBox!, far = min.z + 0.6 * (max.z - min.z);
+  for (let i = 0; i < pos.count; i++) if (pos.getZ(i) > far) pos.setZ(i, far + 0.1 * (pos.getZ(i) - far));
+  flat.set(g, out); return out;
 }
 /** Long hair ending inside a collar, where its ends came out through the back of it: its lower part drawn up. Worked out once per head. */
 const tucks = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
