@@ -48,3 +48,15 @@ Built 2026-12-26 (Steve: "Create male and female of each class and race combo").
 | Tauren | Vast shoulders, long horns; slighter, short horns, a braided mane | Matches |
 | Draenei | Crest and jaw feelers; horns, long hair | Matches |
 | Blood Elf | Broad; slim, hair before the shoulders | Build matches; both wear the race's long hair, where most of WoW's men tie theirs back |
+
+# Faces and hair
+
+Built 2026-12-27 (Steve: "Improve face models. They need a lot more texture and definition", "We need to improve hair texture too").
+
+- A face is a grid of points and a painting of its own, for each race and sex: eye sockets, lids, irises, nostrils, lips, cheekbones, brows drawn hair by hair, the weather in the skin. Orcs', Trolls' and Tauren's are the whole head.
+- It's made from the head already there (`scripts/faces/faces.py`; what makes each race itself is its row in `looks.py`), so no model is rebuilt and every helm still fits. The file also lists the old face's points, which are taken out as the model loads (`wearMask`, `src/ui/faces.ts`).
+- The same faces go on every boss, mob and townsman of that race, in their own complexion (`complexion`), at a quarter of the triangles and joined into the body, so they cost no draw call (`meld`).
+- Goblins, the Broken, riders built in one piece, trolls with beasts' heads and anyone in a shut helm keep their own.
+- Hair (players only) is one tile of overlapping locks, run from the crown down, along each lock and round each braid's knot (`flow`), each lock its own shade and lit as if raised.
+- What it costs, by a software renderer: Stormwind's busiest spot 198 to 220 draw calls and 266,000 to 291,000 triangles; a camp in Westfall no different. 1.1 MB in all, fetched a race at a time.
+
