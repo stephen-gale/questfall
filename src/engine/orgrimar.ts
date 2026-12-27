@@ -41,17 +41,17 @@ export const orgDoor = (kind: string): number | undefined => BUILT[kind]?.door;
 const SPOTS: Spot[] = [
   // The Valley of Strength, inside the gate.
   ['lm_org_gate', 0, 37.1, S], ['lm_org_skytower', -10.5, 6.4, S], ['t_tavern_org', 10, 6.6, S], ['t_market_org', 20, 10, -0.5], ['t_home_b_org', -19, 21.6, 1.2], ['t_home_a_org', 14.5, 22.6, -1.2],
-  ['t_meeting_stone', 0, 16, S, MEETING.scale], ['t_meeting_ring', 0, 16, S, 1], ['lm_org_bonfire', -9.5, 22, S], ['lm_org_banner', -4.2, 27.6, S], ['lm_org_banner', 4.2, 27.6, S], ['lm_org_lantern', -5.6, 12, S], ['lm_org_lantern', 5.8, 11.4, S],
+  ['t_meeting_stone', 0, 16, S, MEETING.scale], ['t_meeting_ring', 0, 16, S, 1], ['lm_org_bonfire', -9.5, 22, S], ['lm_org_banner', -4.2, 27.6, S], ['lm_org_banner', 4.2, 27.6, S], ['lm_org_lantern', -5.6, 12, S], ['lm_org_lantern', 5.6, 12, S],
   // The way west, and the Valley of Spirits: the trolls' lodges round their pool.
   ['lm_org_tusks', -26, 19.2, 1.3], ['t_sanctum_org', -53.2, 15.6, S], ['t_church_org', -39.4, 14.6, S], ['lm_org_pool', -46, 26.6, S], ['lm_org_watch', -34.6, 28.4, -0.5], ['lm_totem', -57, 23.5, E], ['lm_org_sign', -33.5, 16.4, -0.3],
   // The Cleft of Shadow, and the way down to Ragefire.
   ['t_den_org', -5.6, -19.4, 0.15], ['t_hall_org', 7.2, -19.4, -0.15], ['lm_org_chasm', 7.6, -10.6, S], ['lm_org_coldfire', -8, -10.4, S], ['lm_org_coldfire', -2.4, -8.8, S], ['lm_org_coldfire', 2.6, -21.6, S],
   // The Drag: shops up the winding street.
-  ['t_home_c_org', 30, 6.8, S], ['t_home_a_org', 37.6, -0.6, E], ['t_home_b_org', 52, 6.8, W], ['t_blacksmith_org', 37.4, 21.4, 0.35], ['lm_org_lantern', 26.4, 11.4, S], ['lm_org_lantern', 42, 5.4, S], ['lm_org_sign', 49.4, 11, -0.6], ['lm_org_tusks', 44.8, -9, S],
+  ['t_home_c_org', 30, 6.8, S], ['t_home_a_org', 37.6, -0.6, E], ['t_home_b_org', 52, 6.8, W], ['t_blacksmith_org', 37.4, 21.4, 0.35], ['lm_org_lantern', 40.8, 15.4, S], ['lm_org_lantern', 36.1, 12.3, S], ['lm_org_sign', 49.4, 11, -0.6], ['lm_org_tusks', 44.8, -9, S],
   // The Valley of Honor.
   ['t_barracks_org', 42, -31.4, S], ['t_archery_org', 28.8, -27.4, 0.2], ['lm_org_ring', 53, -19.6, S], ['t_home_a_org', 55.6, -29.6, -0.4], ['lm_org_banner', 35.4, -26.4, S], ['lm_org_banner', 48.8, -27.4, S], ['lm_org_spikes', 33, -11.4, 0.2], ['lm_org_spikes', 54.4, -11.8, -0.6],
   // The Valley of Wisdom.
-  ['t_barrow_org', -55, -23, 0.3, 1.25], ['t_hold_org', -41, -28.8, S], ['t_grove_org', -26.4, -25, -0.1], ['lm_org_mannoroth', -31.4, -11.6, S], ['lm_org_bonfire', -48.6, -13.6, S], ['lm_org_bonfire', -34.5, -19.2, S], ['lm_org_banner', -47.8, -20.6, S], ['lm_org_watch', -57, -26, 0.5], ['lm_org_lantern', -20.6, -14.8, S],
+  ['t_barrow_org', -55, -23, 0.3, 1.25], ['t_hold_org', -41, -28.8, S], ['t_grove_org', -26.4, -25, -0.1], ['lm_org_mannoroth', -31.4, -11.6, S], ['lm_org_bonfire', -48.6, -13.6, S], ['lm_org_bonfire', -34.5, -19.2, S], ['lm_org_banner', -47.8, -20.6, S], ['lm_org_watch', -57, -26, 0.5], ['lm_org_lantern', -38.2, -19, S], ['lm_org_lantern', -37.8, -13.4, S],
 ];
 /** Small things about the place, nothing to bump into. */
 const BITS: Spot[] = [

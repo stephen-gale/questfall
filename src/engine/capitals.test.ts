@@ -47,6 +47,17 @@ describe('Stormwind\'s lamps', () => {
   });
 });
 
+describe('the other cities\' lamps', () => {
+  const at = SIDES.flatMap(side => CITIES[side].filter(c => c !== 'kingsreach').map(c => [side, c] as const));
+  it.each(at)('are never odd ones (%s, %s): across a street, either side of a door or of the city\'s middle', (side, c) => {
+    const t = zone(zoneSeed(home(side, c), 'town')).town!, lamps = t.pieces.filter(p => /_(lamp|brazier|lantern)$/.test(p.kind)), is = (q: { x: number; z: number }) => lamps.some(p => Math.hypot(p.x - q.x, p.z - q.z) < 0.2);
+    for (const p of lamps) {
+      const across = t.streets.some(([a, b]) => { const q = twin(p, a, b); return q && Math.hypot(q.x - p.x, q.z - p.z) > 4 && is(q); }), door = lamps.some(q => { const d = Math.hypot(q.x - p.x, q.z - p.z); return d > 4 && d < 7.2; });
+      expect(across || door || is({ x: 2 * t.x - p.x, z: p.z }), `${p.kind} ${(p.x - t.x).toFixed(1)}, ${(p.z - t.z).toFixed(1)}`).toBe(true);
+    }
+  });
+});
+
 describe('the trainers\' halls', () => {
   // (halls.json is what stands in Stormwind and Orgrimmar, so a hall made bigger there is made bigger everywhere.)
   it.each(SIDES)("are the %s's first city's own buildings, the same size and just as solid, wherever its halls stand (Steve 2026-12-27)", side => {

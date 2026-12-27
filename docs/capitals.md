@@ -90,3 +90,5 @@ make the rim again. How each looks (light, paving, rim, map): `src/ui/capitalLoo
 
 **Strays:** each is its best-known places close together, not its whole map. What WoW has indoors (the Undercity, the Exodar, Ironforge) is open to
 the camera from above, and halls are fronts: nothing is gone into, as in Stormwind. The Deeprun Tram and the portals are only for show.
+
+**Lamps stand in pairs** (Steve 2026-12-27): `pairs` in `plans.py` names places on a city's streets, and each gets two lamps, one straight across from the other, moved along together to where both have room; those in `spots` stand either side of the city's middle.
