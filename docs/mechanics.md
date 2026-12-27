@@ -158,6 +158,8 @@ but show the zone's level and are hit as often as the rest. A mob keeps the leve
 - **Your race's own capital is at the top of the flight master's list**, and **All cities** under it shows your side's others (Steve 2026-12-26).
 - **The flight master lists only Normal zones** until you tick more under **Filters** (Steve 2026-12-26): Impossible (skull), Difficult (red), Normal (white), Easy (green), Trivial (grey), after WoW's
   quest difficulties; kept on the device. Highest level first; the zones you hold quests in are always listed, on top, and your side's cities at the foot.
+- **How much of a zone is done** is at the end of its row on the flight master's list, in whole per cent (Steve 2026-12-27; `zoneTallies`, `src/ui/dungeonLeft.ts`). Tapped, it opens what's left under the row, as the Meeting Stone does for a dungeon: its boss, its places,
+  its rare elites, and every companion and rare mount its own mobs can leave (one got in another zone counts). The rest of the row still flies you there.
 - **They stay low at 60** (Steve 2026-12-26, "old zones stay low"): there you quest in Outland, Northrend and the last few of the old world.
 - A zone ten levels or more above you gives no quests yet; you can still fly there. Outland and Northrend open at 60.
 - Mobs of levels 1–9 have 70% of the health and damage, the rest coming back a little each level to full at 15 (`EASY`), and below level 6 quests ask half as many, to learn on.
@@ -884,6 +886,9 @@ out as they next enter the world (`settle`), the rest is dropped.
   is never fogged (as WoW's). Every place of a zone found: "[zone] explored" (and its achievement, "Explore [zone]").
   Not in the city.
 - At most **7** enemies swing at you at once (`ATTACKERS`), and in a dungeon or raid at most **2** cast or shoot (`SHOOTERS`), bosses aside; the rest wait their turn.
+- **A group fans out round you** (Steve 2026-12-27; `src/engine/fan.ts`, `FAN`): each goes to a place of its own as it comes, about 0.8 m of air between one and the next, as near as may be to the side it came from, so two
+  or three make a fan before you and six or seven a ring (closer together if there isn't the room). One still in another's way steps round before it strikes, for a second at most. A boss, and any in the middle of a blow or stunned, stays put and the others make room. Those waiting
+  their turn stand behind, and casters and archers spread out at their own distance. The same round your pet. One running you down in a dungeon comes straight at you.
 - No one blow takes more than **70%** of all your health (`PLAYER.most`).
 - Health comes back at **8 per second**, or **4% of it all** a second if that's more (`PLAYER.regenShare`), after **5 s** without being hurt.
 - Stats are kept behind the scenes (time played, enemies defeated and a count of each enemy type, greens found)
@@ -1556,8 +1561,7 @@ block button, no parry window.
   your own dodge, parry and block 0.2% less. A crushing blow can't come through a dodge, parry or block. A dodge or
   parry readies **Overpower** (once learned); a miss doesn't. Overpower, Charge and Thunder Clap can't be missed,
   dodged or parried. On top of the table, the level gap still scales the damage each way (×1.12 a level, `MOB.step`).
-- At most **three** melee enemies attack you at once; the rest circle at 2.8 m, waiting their turn. Ranged enemies
-  don't wait.
+- At most **7** melee enemies attack you at once, fanned out round you; the rest stand behind them, waiting their turn.
 - Every enemy attack has a wind-up shown by a red wedge on the ground where it will land, filling as it winds up.
 - Light enemies (goblins, skeletons, archers, skeleton mages) flinch out of their wind-up when hit. Brutes and the
   bosses have **poise**: they finish their swing whatever you do.
@@ -1569,7 +1573,7 @@ block button, no parry window.
   off ("Interrupted" in red on its cast bar); an interrupt also locks it out of its spells for **6 s**, and it fights in
   melee meanwhile.
 - **Nameplates** (Classic WoW's): your target's lit, the others within 24 m dimmed (at most 10, nearest first, stacked
-  clear of each other); each its name on a soft shade, health, level, the quest sword on a gold medal, its debuffs over it and its cast bar under it.
+  clear of each other); each its name on a soft shade, health, level, the quest sword on a gold medal, its debuffs over it and its cast bar under it. Each debuff's icon, there and in your target's frame, darkens round from the top as its time runs out (`debuffLeft`, `sim.ts`).
   With more than four up, only your target's, rares' and outlaws' keep their names (Steve 2026-12-23).
   Settings → Interface → Nameplates: All enemies (the default) or Target only.
 - **Crits** (from Cruelty and Agility) double a hit's damage (more with Impale).
@@ -4632,6 +4636,6 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
   about the same hits at every level. Camp mobs have three times the health they had; the Chieftain and his guards
   twice. Quests have their zone's level, and their XP goes by the same colours.
 
-- At most **three** enemies attack at once; the rest circle, waiting their turn.
+- At most **7** enemies attack at once, fanned out round you; the rest stand behind them, waiting their turn.
 - Every attack shows a red wedge on the ground where it will land.
 
