@@ -1,10 +1,10 @@
 // The capitals besides Stormwind and Orgrimmar (docs/capitals.md): each works like home, and flying between them changes nothing else.
 import { describe, expect, it } from 'vitest';
-import { capitalModel, CODE, HALLS, outOfCapital } from './capitals';
+import { capitalModel, CODE, hallAt, outOfCapital, TRAINERS } from './capitals';
 import { CLASSES } from './loot';
 import { capitals, newGame, step, trainerOf } from './sim';
 import { CITIES, CITY_LABEL, cityless, cityOf, seedFor, sideOf, withCity, type Capital, type City } from './sides';
-import { doorOf, offWalls } from './town';
+import { doorOf, offWalls, trainerPiece } from './town';
 import { USE } from './tuning';
 import type { Faction } from './sides';
 import { idle } from './testkit';
@@ -37,6 +37,19 @@ describe('a seed\'s capital', () => {
   it('is its side\'s first if it isn\'t its side\'s', () => { expect(cityOf(withCity(seedFor(1, 'horde'), 'ironforge'))).toBe('orgrimar'); });
 });
 
+describe('the trainers\' halls', () => {
+  // (halls.json is what stands in Stormwind and Orgrimmar, so a hall made bigger there is made bigger everywhere.)
+  it.each(SIDES)("are the %s's first city's own buildings, the same size and just as solid, in every other (Steve 2026-12-27)", side => {
+    const { pieces } = zone(zoneSeed(home(side, CITIES[side][0]), 'town')).town!, r2 = (v: number) => Math.round(v * 100) / 100 + 0;
+    for (const [k, h] of Object.entries(TRAINERS[side])) {
+      const i = pieces.findIndex(p => p.kind === h.kind), p = pieces[i], c = Math.cos(p?.rot), s = Math.sin(p?.rot), solid: number[][] = []; expect(p, k).toBeTruthy();
+      const add = (q: { x: number; z: number; r: number }) => { const x = q.x - p.x, z = q.z - p.z; solid.push([r2(x * c - z * s), r2(x * s + z * c), r2(q.r)]); };
+      if (p.r) add(p); for (let n = i + 1; pieces[n]?.kind === '_wall'; n++) add(pieces[n]);
+      const d = doorOf(p, 0); expect([p.scale, p.sy, Math.hypot(d.x - p.x, d.z - p.z)].map(v => v && r2(v)), k).toEqual([h.scale, h.sy, h.door].map(v => v && r2(v))); expect(solid, k).toEqual(h.solid);
+    }
+  });
+});
+
 describe('the flight master', () => {
   it('flies a side round all its capitals, and never to the other side\'s', () => {
     for (const side of SIDES) {
@@ -60,7 +73,8 @@ describe.each(ALL)("%s's %s", (side, c) => {
     expect(t.name).toBe(CITY_LABEL[c]);
     for (const cls of CLASSES) {
       const s = newGame(1, zoneSeed(home(side, c), 'town'), { level: 10, xp: 0, cls }), hall = trainerOf(s);
-      expect(hall?.kind.startsWith(HALLS[c][cls][0]), cls).toBe(true); expect(there(doorOf(hall!), 2.2), cls).toBe(true);
+      expect(hall?.kind.startsWith(trainerPiece(cls, side)), cls).toBe(true); expect(there(doorOf(hall!), 2.2), cls).toBe(true);
+      expect(TRAINERS[side], cls).toHaveProperty(/^t_([a-z]+)_/.exec(hall!.kind)![1], hallAt(hall!.kind)!.hall);
     }
     for (const k of ['t_meeting_stone', 't_market_', 't_blacksmith_', 't_tavern_']) { const p = t.pieces.find(q => q.kind.startsWith(k))!; expect(p, k).toBeTruthy(); expect(there(k === 't_meeting_stone' ? p : doorOf(p), 3.6), k).toBe(true); }
     expect(there(t.flight.at, 2.5)).toBe(true); expect(there(t.flight.land!, 1)).toBe(true);

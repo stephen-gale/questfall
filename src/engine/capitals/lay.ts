@@ -10,8 +10,8 @@ type Piece = Town['pieces'][number];
 /** Something standing in a city: its kind, where (metres about the middle, x east, z south), which way it faces, how big. */
 export type Spot = [kind: string, x: number, z: number, face: number, scale?: number];
 export type Folk = [kind: string, x: number, z: number, face: number, walk?: [number, number][]];
-/** What's solid of a building ([x, z toward its door, r], in its own frame), and how far from its middle its door is. */
-export interface Built { solid: [number, number, number][]; door?: number }
+/** What's solid of a building ([x, z toward its door, r], in its own frame), and how far from its middle its door is; `scale` and `sy`: how big it's drawn. */
+export interface Built { solid: [number, number, number][]; door?: number; scale?: number; sy?: number }
 export interface OpenCity {
   wide: number; deep: number;
   open: number[][]; // [ax, az, bx, bz, r]
@@ -47,7 +47,7 @@ export function layOpen(c: OpenCity, built: (kind: string) => Built | undefined,
   }
   for (const [kind, x, z, rot, scale = 1] of c.spots) {
     const p = at(x, z), own = built(kind), cos = Math.cos(rot), sin = Math.sin(rot);
-    pieces.push({ kind, ...p, rot, scale, r: kind === 't_meeting_stone' ? MEETING.solid : own || kind === 't_meeting_ring' ? 0 : 0.5 });
+    pieces.push({ kind, ...p, rot, scale: own?.scale ?? scale, ...(own?.sy && { sy: own.sy }), r: kind === 't_meeting_stone' ? MEETING.solid : own || kind === 't_meeting_ring' ? 0 : 0.5 });
     for (const [lx, lz, r] of own?.solid ?? []) pieces.push({ kind: '_wall', x: p.x + lx * cos + lz * sin, z: p.z - lx * sin + lz * cos, rot: 0, scale: 1, r });
     if (kind === 't_meeting_ring') for (const sx of [-1, 1]) for (const sz of [-1, 1]) pieces.push({ kind: '_wall', x: p.x + sx * MEETING.stones * Math.SQRT1_2, z: p.z + sz * MEETING.stones * Math.SQRT1_2, rot: 0, scale: 1, r: 0.4 });
     if (!own?.door) continue;

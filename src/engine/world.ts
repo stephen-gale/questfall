@@ -607,7 +607,7 @@ const CITY_SEED = 4242;
 function townZone(seed: number): Zone {
   const city = cityOf(seed);
   if (city === 'orgrimar') return openZone(layOrgrimar({ x: 0, z: 0 }, CITY_LABEL.orgrimar));
-  if (city !== 'kingsreach') return openZone(layCapital(city));
+  if (city !== 'kingsreach') return openZone(layCapital(city, sideOf(seed)));
   let s = CITY_SEED; // (one city for everyone, whatever its seed: Steve, 2026-12-16)
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const c = { x: CELL / 2, z: CELL * 4 };
