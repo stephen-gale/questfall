@@ -2,7 +2,7 @@
 // your back with its hilt over the shoulder, a staff or a polearm up it, a bow or a gun across it, a shield in the middle of it, and what's held in one hand at your hip.
 // Nothing changes hands: what hangs on a hand bone stays there, and is only drawn at its rest, so dressing (gearLook.ts) needn't know. Only yours.
 import * as THREE from 'three';
-import { reach } from './ik';
+import { reach, unstretched } from './ik';
 import type { Figure } from './models';
 
 /** `after`: how long after the last of a fight (s); `draw`, `away`: how long each takes (s); `rush`: how much quicker with a blow already on its way. */
@@ -100,8 +100,8 @@ export class Sheath {
         // The hand goes to its grip and takes it: half the time there, half back with it.
         const u = this.out, go = Math.sin(Math.PI * u), held = Math.max(0, Math.min(1, u * 2 - 0.8)), h = held * held * (3 - 2 * held);
         if (!busy && !reached && go > 0.02 && k.rest !== 'shield') {
-          reached = true; f.body.updateWorldMatrix(true, false); grip.setFromMatrixPosition(n).applyMatrix4(f.body.matrixWorld);
-          a.hand.getWorldPosition(p); p.lerp(grip, go); reach(a.upper, a.lower, a.hand, p);
+          reached = true; grip.setFromMatrixPosition(n);
+          unstretched(f.body, () => { a.hand.getWorldPosition(p); p.lerp(grip, go); reach(a.upper, a.lower, a.hand, p); });
         }
         within(a.slot, f.body, hand); m.copy(hand).invert().multiply(n).decompose(p, q, s);
         o.position.lerpVectors(p, k.p, h); o.quaternion.slerpQuaternions(q, k.q, h); o.scale.lerpVectors(s, k.s, h); o.userData.away = true;

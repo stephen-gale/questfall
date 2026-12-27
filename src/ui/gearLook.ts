@@ -198,6 +198,14 @@ export function ours(g: THREE.Object3D, glint?: number) {
 /** Weapons put away by what they are rather than by how they're held. */
 const REST_AS: Partial<Record<string, string>> = { staff: 'staff', spear: 'spear', bow: 'bow', crossbow: 'crossbow', gun: 'gun', fist: 'fist' };
 
+/** How far up a two-handed sword is moved in the right hand: its hilt below where it was held, less what stays under the fist (the hand's own measure). */
+const POMMEL = 0.12;
+function hiltOf(holder: THREE.Object3D, up: THREE.Vector3) {
+  let low = 0; const p = new THREE.Vector3(); holder.updateMatrixWorld(true);
+  holder.traverse(o => { const P = (o as THREE.Mesh).isMesh ? (o as THREE.Mesh).geometry.attributes.position : null; if (P) for (let i = 0; i < P.count; i++) low = Math.min(low, p.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).dot(up)); });
+  return Math.max(0, -low - POMMEL);
+}
+
 /** Hang an item's model where the knight's own piece of that kind sits (`ref`: his sword, off-hand sword, two-handed
  *  sword or shield, keeping its place in the hand), replacing what was there; `own` is his own piece there, shown when
  *  the hand is otherwise empty and `useOwn` is set. The Fantasy Weapons models face the other way and sit at the hand
@@ -234,6 +242,9 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
     ours(g, it.rarity === 'epic' ? 0xb98cff : it.rarity === 'blue' ? 0x9cc8ff : undefined);
     if (it.weapon === 'gun') g.traverse(o => { const m = (o as THREE.Mesh).material as THREE.MeshLambertMaterial | undefined; if (m?.color && /metal/.test(m.name)) m.color.multiplyScalar(0.34); }); // (its barrel lies face up to the sun, and would be white)
     holder.add(g);
+    if (slotName === 'two' && it.weapon === 'sword') { // (held by the hilt in both hands: the right by the pommel, so the left has the room under the guard where it was: `Grip`, ik.ts)
+      const up = new THREE.Vector3(0, 1, 0).applyQuaternion(g.quaternion).applyQuaternion(holder.quaternion); holder.position.addScaledVector(up, holder.userData.hilt = hiltOf(holder, up));
+    }
     hand.add(holder);
   }).catch(() => { if (own && hand.userData[name] === want) own.visible = useOwn; });
 }
