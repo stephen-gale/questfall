@@ -172,6 +172,14 @@ export class Fx {
     el.addEventListener('animationend', gone); setTimeout(gone, 3200); // (each lasts as long as its animation)
   }
 
+  /** The same at a set place on the screen, over whatever card is up: `y` px down, in the middle. */
+  textOver(y: number, label: string, cls: string) {
+    const el = document.createElement('div');
+    el.className = `pop over ${cls}`; el.textContent = label; el.style.top = `${y}px`;
+    document.body.appendChild(el);
+    el.addEventListener('animationend', () => el.remove()); setTimeout(() => el.remove(), 3200);
+  }
+
   private pops = new Set<{ el: HTMLElement; pos: THREE.Vector3; over?: THREE.Object3D }>();
   private place(p: { el: HTMLElement; pos: THREE.Vector3; over?: THREE.Object3D }) {
     const v = this.v3;
