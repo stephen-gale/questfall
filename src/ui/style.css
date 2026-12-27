@@ -200,7 +200,10 @@ body.menu #lootfeed, body.fallen #lootfeed { display: none; }
 #plates { position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none; }
 .plate { position: fixed; left: 0; top: 0; width: 92px; height: 8px; pointer-events: none; will-change: transform; }
 .plate[hidden] { display: none; }
-.plate .nm { position: absolute; left: 50%; bottom: 11px; transform: translateX(-50%); white-space: nowrap; font: 12px var(--title); color: #f2ead8; text-shadow: 0 1px 2px #000e, 0 0 5px #000a; }
+.plate .nm { position: absolute; left: 50%; bottom: 11px; transform: translateX(-50%); white-space: nowrap; font: 12px var(--title); color: #fff8e8; text-shadow: 0 1px 2px #000, 0 0 4px #000c; }
+/* A soft shade behind the name, gone at its edges, so it reads on snow and sand (Steve 2026-12-27). */
+.plate .nm::before { content: ''; position: absolute; inset: -3px -16px -2px; z-index: -1; background: linear-gradient(90deg, #0b090700, #0b0907c4 24% 76%, #0b090700);
+  -webkit-mask: linear-gradient(#0000, #000 35% 70%, #0000); mask: linear-gradient(#0000, #000 35% 70%, #0000); }
 .plate .pb { position: absolute; inset: 0; border-radius: 2px 0 0 2px; overflow: hidden; background: linear-gradient(#0a0908e0, #1c1814d8);
   box-shadow: inset 0 1px 2px #000a, 0 0 0 1px #d6b25a, 0 0 0 2px #6a4c18d0, 0 1px 4px #000a; }
 .plate .pb i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--sheen), linear-gradient(#e23a26, #b0200f 55%, #6e0e06); transition: width .15s ease-out; }
@@ -213,16 +216,20 @@ body.menu #lootfeed, body.fallen #lootfeed { display: none; }
 .plate.elite .lv::after, .plate.rare .lv::after { content: ''; position: absolute; right: -9px; top: -7px; width: 11px; height: 26px; background: linear-gradient(#ffe08a, #a87410); clip-path: polygon(0 0, 100% 30%, 70% 45%, 100% 70%, 0 100%, 20% 60%, 0 40%); z-index: -1; }
 .plate.rare .lv::after { background: linear-gradient(#ffffff, #8a96a8); }
 .plate.rare .pb, .plate.rare .lv { box-shadow: inset 0 1px 2px #000a, 0 0 0 1px #d8dee8, 0 0 0 2px #4a5260d0, 0 1px 4px #000a; }
-.plate .q { position: absolute; right: calc(100% + 4px); top: 50%; width: 16px; height: 16px; transform: translateY(-50%); filter: drop-shadow(0 1px 1px #000c) drop-shadow(0 0 3px #0009); }
+/* The quest's sword: dark on a gold medal (Steve 2026-12-27), smaller on the close-stacked plates that have no name. */
+.plate .q { position: absolute; right: calc(100% + 4px); top: 50%; width: 22px; height: 22px; padding: 3px; transform: translateY(-50%); }
+.plate .nm[hidden] ~ .q { width: 13px; height: 13px; padding: 1px; }
+.plate .q, #tgtquest { box-sizing: border-box; border-radius: 50%; background: radial-gradient(circle at 40% 28%, #ffe9a0, #e0aa38 60%, #a87418); box-shadow: 0 0 0 1px #6a4c18, 0 1px 5px #000c; }
+.plate .q path, #tgtquest path { fill: #2a1806; }
 /* A piece of loot's name over it on the ground, in its rarity's colour. */
 .lootname { position: fixed; left: 0; top: 0; z-index: 1; padding: 2px 7px 3px; border-radius: 3px; background: #0b0907c8; box-shadow: 0 1px 3px #0008; white-space: nowrap;
   font: 13px/15px var(--title); text-shadow: 0 1px 2px #000; pointer-events: none; will-change: transform; }
 .lootname.poor { color: #b4b4b4; } .lootname.green { color: #4ae04a; } .lootname.blue { color: #5aaeff; } .lootname.epic { color: #c070ff; }
 .plate .nm[hidden] { display: none; }
-.plate .q[hidden] { display: none; } .plate .q svg { width: 100%; height: 100%; display: block; overflow: visible; } .plate .q path { fill: #ffd24a; }
-.plate.tgt .nm { color: var(--gold); }
-/* Others than your target dimmed, as Classic dims the plates you haven't selected. */
-.plate:not(.tgt) { opacity: .72; }
+.plate .q[hidden] { display: none; } .plate .q svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.plate.tgt .nm { color: #ffdc84; }
+/* Others than your target dimmed, as Classic dims the plates you haven't selected: but not their names or the quest's sword. */
+.plate:not(.tgt) :is(.pb, .lv, .cb, .db) { opacity: .78; }
 /* Its debuffs in a row under the bar, or under the cast bar while it casts (Steve 2026-12-19). */
 .plate .db { position: absolute; left: 0; top: 11px; display: flex; gap: 2px; }
 .plate.casting .db { top: 25px; }
@@ -266,10 +273,9 @@ body.menu #castbar { display: none; }
   background: var(--dragon-elite) 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 2px 3px #000b); }
 #target.rare .pf::before { background-image: var(--dragon-rare); } #target.rare .pf b { border-color: #9aa0aa; } #target.elite:not(.rare) .pf b { border-color: #b08a30; }
 /* A mob you need for a quest: the gold quest sword over the portrait's top left, overlapping a little (Steve 2026-12-18). */
-#tgtquest { position: absolute; left: -8px; top: -8px; width: 24px; height: 24px; z-index: 2; pointer-events: none; }
+#tgtquest { position: absolute; left: -8px; top: -8px; width: 24px; height: 24px; padding: 3px; z-index: 2; pointer-events: none; }
 #tgtquest[hidden] { display: none; }
 #tgtquest svg { width: 100%; height: 100%; display: block; overflow: visible; }
-#tgtquest path { fill: #ffd24a; } #tgtquest { filter: drop-shadow(0 1px 1px #000c) drop-shadow(0 0 3px #0009); }
 #target .info { text-align: right; }
 #target .info > span.long { font-size: 10px; letter-spacing: 0; }
 #target .bar { position: relative; height: 14px; border-radius: 2px; background: var(--trough); border: 0; box-shadow: var(--bezel); overflow: hidden; }

@@ -1556,7 +1556,7 @@ block button, no parry window.
   off ("Interrupted" in red on its cast bar); an interrupt also locks it out of its spells for **6 s**, and it fights in
   melee meanwhile.
 - **Nameplates** (Classic WoW's): your target's lit, the others within 24 m dimmed (at most 10, nearest first, stacked
-  clear of each other); each its name, health, level, the quest sword, its debuffs over it and its cast bar under it.
+  clear of each other); each its name on a soft shade, health, level, the quest sword on a gold medal, its debuffs over it and its cast bar under it.
   With more than four up, only your target's, rares' and outlaws' keep their names (Steve 2026-12-23).
   Settings → Interface → Nameplates: All enemies (the default) or Target only.
 - **Crits** (from Cruelty and Agility) double a hit's damage (more with Impale).
@@ -3251,6 +3251,7 @@ pulling too many mobs, or clear them out as they go"; until then a bar filled by
 
 - **The Meeting Stone** stands alone in the middle of Stormwind's square, where the streets meet, on a round of brick with four waystones (`MEETING` in `town.ts`; the market is just off the square, by the landing), blue, not WoW's red (Steve: "Red looks nefarious"). It opens on the list of dungeons and raids (Steve, 2026-12-24), at the last you ran (at first, the furthest you've reached), each with the tier it leaves. It lists what's open to you with something left to do there; **Filters** has two ticks, both off at first, **Show unavailable** (those not open yet) and **Show completed**, which stay as set while the game's open. Tap one for what's left there, its set and tokens, its **Lore** (below, The Lore Library) and **Enter**; the arrows step along those listed. The one you're part way through has Continue in place of Enter, and Start again.
   **Completed** is nothing left to do there (Steve: "all set pieces have been found from it, all locations in it have been explored etc"; `src/ui/dungeonLeft.ts`): its boss beaten, and each of a raid's; every place explored; every rare elite that roams it defeated; every companion and mount that drops only there found; and every piece of the set it leaves, for your class, wherever it was found. A place that comes twice has its boss to beat each time. Rare elites, companions and mounts count from any of your characters.
+  Till the first dungeon opens (Ragefire Chasm, level 13) it does nothing: no card, no mark on the map (Steve, 2026-12-27; `stoneInUse`, `main.ts`).
   It **glows** when something has opened since you last looked (`stepsOpen`; "Meeting stones should glow when a new dungeon becomes available").
 - **A step opens** at its level, once the one before it has been beaten. A character from before the road keeps what was open to it: by its level every one of the old world's dungeons, and the places as hard as its best rift (`roadReached`). Settings → Gameplay → Dungeons opens them all, for trying them.
 
