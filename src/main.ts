@@ -826,7 +826,7 @@ async function start() {
     if (state.enemies.some(e => e.id === p.target && e.state !== 'dead')) return false; // (a target: the big button's own move)
     const near: [number, () => void][] = [], d = (q: { x: number; z: number }) => Math.hypot(q.x - p.pos.x, q.z - p.pos.z);
     const pieces = zone(state.worldSeed).town?.pieces ?? [], off = (b: typeof pieces[number]) => offWalls(pieces, b, p.pos);
-    const bd = boardSpot(); if (bd && d(bd) <= BOUNTY.reach) near.push([d(bd), openBoard]);
+    const bd = boardSpot(); if (bd && d(bd) <= BOUNTY.reach) near.push([d(bd), () => openBoard()]);
     const st = stoneInUse(); if (st && d(st) <= RIFT.tap) near.push([d(st), openStone]);
     const fl = zone(state.worldSeed).flight?.at; if (fl && !boardFirst() && !state.rift?.on && d(fl) <= HEARTH.talk) near.push([d(fl), openFlight]);
     for (const [b, use] of [[trainer(), useTrainer], [smithy(), useSmithy], [merchant(), useMarket]] as const)
@@ -2090,19 +2090,22 @@ async function start() {
   /** What a quest pays for professions. */
   const paysMats = (g: Giver) => { const m = questMats(state, g); return m ? `<p class="pays">${matsLine(m)}</p>` : ''; };
   const repLine = (k: ZoneKind) => { const id = REPUTATION.on && repAt(k, sideOf(state.townSeed)); return id ? `<p class="where">${esc(REPS[id].name)}</p>` : ''; }; // (whose quests they are)
-  const openBoard = () => {
+  /** (`again`: the card still up after one was handed in, now without it.) */
+  const openBoard = (again = false) => {
     paused = true; did('board'); usedBuilding('board');
     const here = hereKind(state), its = state.givers.filter(g => g.where === here && g.status !== 'turned'), offers = its.some(g => g.status === 'offer');
     const all = state.givers.filter(g => g.where === here).length;
     const row = (g: Giver) => { const q = questDef(state, g.quest); return `<div class="bounty"><h3>${esc(q.name)}</h3><p class="held${g.status === 'done' ? '' : ' open'}">${g.status === 'done' ? `Complete · ${giverXp(state, g).toLocaleString('en-GB')} XP · ${money(MONEY.quest(questLevelIn(state, here)))}` : g.status === 'offer' ? askLine(q, g) : goalLine(q, g.have, g)}</p>${paysMats(g)}${g.status === 'offer' ? '' : `<button class="ok hand" data-quest="${g.quest}"${g.status === 'done' ? '' : ' disabled'}>Hand in</button>`}</div>`; };
     questCard.innerHTML = `<div class="card quest board"><button class="x" aria-label="Close">×</button><h2>${esc(BIOME_LABEL[here])}</h2>${levelLine(here)}${repLine(here)}`
       + (its.length ? its.map(row).join('') : `<p class="none">Quests from level ${zoneLock(state, here)?.level ?? state.level}</p>`) + (its.length ? `<p class="after">Item reward: ${all - its.length} / ${all} handed in</p>` : '') + (offers ? '<button class="ok take">Accept</button>' : its.length ? `<button class="ok take"${allDone(state, here) ? '' : ' disabled'}>Hand all in</button>` : '') + '</div>';
-    questCard.hidden = false; cardAt = performance.now();
+    questCard.hidden = false; if (!again) cardAt = performance.now(); // (the next can be handed in straight away)
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     questCard.querySelector('.take')?.addEventListener('click', () => { pendingBoard = here; closeQuest(); });
-    for (const b of questCard.querySelectorAll<HTMLElement>('.hand')) b.addEventListener('click', () => { pendingBoard = here; pendingBoardQuest = b.dataset.quest as QuestId; closeQuest(); });
-    sfx.talk();
+    for (const b of questCard.querySelectorAll<HTMLElement>('.hand')) b.addEventListener('click', () => { pendingBoard = here; pendingBoardQuest = b.dataset.quest as QuestId; for (const o of questCard.querySelectorAll('button')) o.disabled = true; paused = false; last = performance.now(); }); // (the card stays up while the game takes it: `handedOne`)
+    if (!again) sfx.talk();
   };
+  /** One handed in by its own button: the card stays up for the rest of the set, done or not (Steve 2026-12-27), and goes with the last. */
+  const handedOne = (k: ZoneKind) => { if (state.phase === 'fight' && boardSpot() && hereKind(state) === k && state.givers.some(g => g.where === k && g.status === 'turned')) openBoard(true); else closeQuest(); };
   /** Whether a piece of a set of yours has been found (a weapon: whether you hold it, or better). */
   const gotPiece = (k: ItemKind, set: SetTier) => ARMOUR_KINDS.includes(k) ? !!state.looks?.includes(pieceKey(k, set)) : (state.have[k] ?? -1) >= EPIC.bracket[set];
   /** A class set of yours: its name, and how many of its pieces you've found. */
@@ -3015,6 +3018,7 @@ async function start() {
           const by = state.player.pos, was = prev.player.pos;
           straight = state.phase === 'fight' && (inp.move.x || inp.move.z) && !controls.autoMoving ? runOn(straight, inp.move, Math.hypot(by.x - was.x, by.z - was.z) > TICK ? TICK : 0, HINT.sway) : null;
           acc -= TICK;
+          if (inp.board && inp.boardQuest) { handedOne(inp.board); acc = 0; } // (nothing more goes on behind the card)
           view.impacts(prev, state);
           track(r.events, prev);
           if (r.events.length) achDue = true;
@@ -3064,8 +3068,6 @@ async function start() {
               if (e.coin) { profile.gold = (profile.gold ?? 0) + e.coin; saveProfile(profile); } // (its coins: MONEY.quest)
               if (!state.bounty) showBanner('Quest complete', `+${e.xp} XP${e.coin ? ` · ${money(e.coin)}` : ''}`);
               else { const paid = r.events.filter(x => x.type === 'questDone'); if (paid[paid.length - 1] === e && !r.events.some(x => x.type === 'levelUp')) showBanner(paid.length > 1 ? `${paid.length} quests complete` : 'Quest complete', `+${paid.reduce((n, x) => n + (x.type === 'questDone' ? x.xp : 0), 0).toLocaleString('en-GB')} XP · ${money(paid.reduce((n, x) => n + (x.type === 'questDone' ? x.coin ?? 0 : 0), 0))}`); }
-              // (One handed in by its own button, another done: the board's card again, for the next.)
-              if (inp.boardQuest && bountiesReady(state) && !r.events.some(x => x.type === 'levelUp')) setTimeout(() => { if (!paused && bountiesReady(state)) openBoard(); }, 0);
               // (A follow-up from them straight away: their ! is back.)
               const g = state.givers[e.giver];
               if (g?.status === 'offer' && !state.bounty) setTimeout(() => showBanner('More work', `${questDef(state, g.quest).name} · from the same giver`), 2200);
