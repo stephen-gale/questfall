@@ -60,7 +60,7 @@ import { gatherSpots } from './engine/gather';
 import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR, PROCS, procRow, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigsOf, hallOf, popsOf, slotSkillsOf } from './ui/classes';
 import { hintDue, keepHints, loadHints, runOn, type HintId, type Straight } from './ui/hints';
-import { SLOTS_HELD, loadoutOf, setFor, suggested, withSkill, type Loadout } from './ui/loadout';
+import { SLOTS_HELD, loadoutOf, setFor, withSkill, type Loadout } from './ui/loadout';
 import { LOCAL_NAMES } from './ui/localNames';
 import { IDENTITY, SKILLS, skillOf, type GroundDef, type Skill } from './engine/skills';
 import { setsWorn } from './ui/gearLook';
@@ -1057,11 +1057,11 @@ async function start() {
     if (state.givers.some(g => isErrand(g.quest))) need.add('town');
     const cleared = (k: ZoneKind) => state.bounty && need.has(k) && k !== 'town' && allDone(state, k); // (its quests done: edged green, below those still to do (Steve 2026-12-20))
     const level = (k: ZoneKind) => zoneLevelOf(state, k), home = RACE_HOME[raceOf(profile)];
-    const doing = (k: ZoneKind) => { const l = state.givers.filter(g => g.where === k && (g.status === 'taken' || g.status === 'done')); return !l.length ? '' : cleared(k) ? 'Quests complete' : l.length === 1 ? '1 quest' : `${l.length} quests`; };
+    const goal = '<span class="goal">Quest objective</span>'; // (under the name of wherever a quest you hold sends you, the city too: Steve 2026-12-27)
     const rank = (k: ZoneKind) => (qz(k) ? 3 : cleared(k) ? 1 : need.has(k) ? 2 : 0); // (the quests' zone on top, a row to itself)
     paused = true;
     const own = RACE_CITY[raceOf(profile)], cities = capitals(state).sort((a, b) => Number(b === own) - Number(a === own)), errandAt = need.has('town') && hereKind(state) !== 'town' ? cities[0] : null; let allCities = false;
-    const cityRow = (c: City) => `<button class="zone${c === errandAt ? ' need' : ''}" data-city="${c}">${cityIcon(c)}<span class="zt"><b>${CITY_LABEL[c]}</b></span></button>`;
+    const cityRow = (c: City) => `<button class="zone${c === errandAt ? ' need' : ''}" data-city="${c}">${cityIcon(c)}<span class="zt"><b>${CITY_LABEL[c]}</b>${c === errandAt ? goal : ''}</span></button>`;
     const rows = () =>
       // (Your race's own capital, and your side's others when they're asked for: Steve 2026-12-26.)
       cities.filter(c => c === own).map(cityRow).join('')
@@ -1069,7 +1069,7 @@ async function start() {
       + (allCities ? cities.filter(c => c !== own).map(cityRow).join('') : '')
       // (One to a row, full width; those a taken quest needs, or the city with one to hand in, first and edged gold.)
       + [...flights(state)].filter(k => k !== 'town' && (rank(k) || flyShown.has(con(level(k), state.level))))
-        .sort((a, b) => rank(b) - rank(a) || level(b) - level(a) || Number(b === home) - Number(a === home)).map(k => `<button class="zone${cleared(k) ? ' cleared' : need.has(k) ? ' need' : ''}${qz(k) ? ' quest' : ''}${zoneLock(state, k) ? ' low' : ''}" data-zone="${k}">${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b>${levelLine(k, doing(k))}${zoneLock(state, k) ? `<span class="unlock">Quests from level ${zoneLock(state, k)!.level}</span>` : ''}</span></button>`).join('');
+        .sort((a, b) => rank(b) - rank(a) || level(b) - level(a) || Number(b === home) - Number(a === home)).map(k => `<button class="zone${cleared(k) ? ' cleared' : need.has(k) ? ' need' : ''}${qz(k) ? ' quest' : ''}${zoneLock(state, k) ? ' low' : ''}" data-zone="${k}">${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b>${need.has(k) && !cleared(k) ? goal : ''}${levelLine(k, cleared(k) ? 'Quests complete' : '')}${zoneLock(state, k) ? `<span class="unlock">Quests from level ${zoneLock(state, k)!.level}</span>` : ''}</span></button>`).join('');
     questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
       + `<div class="sfilter"><button class="alt" aria-expanded="false">Filters <span class="caret">▾</span></button><div class="menu" hidden>${HARDNESS.map(([c, name]) => `<label><input type="checkbox" data-con="${c}" ${flyShown.has(c) ? 'checked' : ''}><span class="con ${c}">${name}</span></label>`).join('')}</div></div>`
       + `<div class="zones">${rows()}</div></div>`; // (no "New town": the city is one, hand-built, Steve 2026-12-16)
@@ -1651,7 +1651,7 @@ async function start() {
           <div><span>Damage taken</span><b>${armourCut < 0 ? '+' : '−'}${Math.abs(armourCut)}%</b></div></div>
       </div>
       <button id="invbtn" class="alt pdwide">Inventory</button>
-      ${from === 'pause' ? '<button id="skbtn" class="alt pdwide">Skill loadout</button>' : ''}
+      ${from === 'pause' && canArrange() ? '<button id="skbtn" class="alt pdwide">Skill loadout</button>' : ''}
       <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${tally(getStats().earned, undefined, profile.cls, mySide()).earned} / ${achievementsOf(profile.cls, mySide()).length}</small></button><button id="colbtn" class="alt">Collections <small>${collections().reduce((t, c) => t + c.have, 0)} / ${collections().reduce((t, c) => t + c.all, 0)}</small></button>${REPUTATION.on ? `<button id="repbtn" class="alt">Reputation <small>${repsOf(mySide()).filter(id => standingWith(recentNow(), id) === EXALTED).length} / ${repsOf(mySide()).length} Exalted</small></button>` : ''}${PROFESSIONS.on ? `<button id="profbtn" class="alt">Professions${readyCount(profile, stores) ? ` <small>${readyCount(profile, stores)} ready</small>` : ''}</button>` : ''}</div>
       <button id="back" class="pdwide">Back</button>`, true, refresh);
     $('invbtn').addEventListener('click', () => bagScreen(from, false, true));
@@ -2345,14 +2345,14 @@ async function start() {
     const tick = (k: keyof typeof trainFilter, label: string) => `<label class="ftick ${k}"><input type="checkbox" data-filt="${k}" ${f[k] ? 'checked' : ''}><span>${label}</span></label>`;
     show(`<button id="trclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${esc(hall(profile.cls).name.replace(/^\w/, c => c.toUpperCase()))}</h1>
       ${!fresh && (CLS === 'archer' || CLS === 'warlock') ? `<button id="stable" class="wide alt">${CLS === 'archer' ? 'Stable master' : 'Summon demon'}</button>` : ''}
-      ${fresh ? '' : `<button id="skills" class="wide alt">Skill loadout</button>
+      ${fresh ? '' : `${canArrange() ? '<button id="skills" class="wide alt">Skill loadout</button>' : ''}
       <button id="talents" class="wide ${freePoints() > 0 ? 'spend' : 'alt'}">Talents${freePoints() > 0 ? ` <small>${freePoints()} point${freePoints() === 1 ? '' : 's'} to spend</small>` : ''}</button>`}
       <div class="purse">${money(gold)}</div>
       <div class="tfilter${trainFilterOpen ? ' open' : ''}"><button id="tfilt" class="alt" aria-expanded="${trainFilterOpen}">Filters <span class="caret">▾</span></button>
         <div class="tfmenu">${tick('avail', 'Available')}${tick('unavail', 'Unavailable')}${tick('known', 'Already known')}</div></div>
       ${ready.length + buys.length + rides.length > 1 ? `<button id="trainall" class="wide" ${ready.some(r => gold >= trainPrice(r.id, r.rank)) || buys.some(k => gold >= skillPrice(k.level)) || rides.some(swift => gold >= ridingPrice(CLS, swift)) ? '' : 'disabled'}>Train all <small>${money(readyCost, gold)}</small></button>` : ''}
       ${shown.length ? shown.map(row).join('') : `<p class="hint">${f.avail && !f.unavail && !f.known ? 'Nothing new to learn just now.' : 'Nothing to show.'}</p>`}
-      ${fresh ? '<button id="skills" class="wide alt">Skill loadout</button>' : ''}<button id="back">Back</button>`, true, refresh);
+      ${fresh && canArrange() ? '<button id="skills" class="wide alt">Skill loadout</button>' : ''}<button id="back">Back</button>`, true, refresh);
     $('tfilt').addEventListener('click', () => { trainFilterOpen = !trainFilterOpen; trainerScreen(true); });
     overlay.querySelectorAll<HTMLInputElement>('[data-filt]').forEach(c => c.addEventListener('change', () => { trainFilter[c.dataset.filt as keyof typeof trainFilter] = c.checked; trainerScreen(true); }));
     const learnt = (id: AbilityId) => { const r = rankOf(profile, id); return rankLevels(id).length > 1 && r > 1 ? `Rank ${r}` : 'Learned'; };
@@ -2387,7 +2387,7 @@ async function start() {
       showBanner(n > 1 ? 'Training' : got.length ? NAMES[got[0]] : bought.length ? skillLook(bought[0]).name : mounts[0], n > 1 ? `${n} learned` : got.length ? learnt(got[0]) : 'Learned');
       saveProfile(profile); applyTraining(); sfx.learn(); trainerScreen(true);
     });
-    $('skills').addEventListener('click', () => skillsScreen('trainer'));
+    $('skills')?.addEventListener('click', () => skillsScreen('trainer'));
     $('stable')?.addEventListener('click', () => stableScreen());
     if (!fresh) $('talents').addEventListener('click', () => talentScreen('trainer'));
     $('trclose').addEventListener('click', () => $('back').click());
@@ -2396,6 +2396,8 @@ async function start() {
       overlay.classList.remove('on', 'page'); inRun = false; paused = false; last = performance.now(); setTimeout(keepRun, 0);
     });
   };
+  /** Whether the Skill loadout has a use yet: two skills for the slots, to change places (Steve 2026-12-27). */
+  const canArrange = () => slotSkillsOf(CLS).filter(knowsNow()).length >= 2;
   /** Learnt, but with every button taken, and not yet offered a place. */
   const unplaced = () => { const l = loadNow(), k = knowsNow(), seen = profile.seenSkills ?? []; return [...slotSkillsOf(CLS), ...BIGS].filter(id => k(id) && id !== l.big && !l.slots.includes(id) && !seen.includes(id)); };
   /** The skills on your buttons (Steve 2026-12-23): the big button and four slots at the top, everything you've learnt
@@ -2419,7 +2421,6 @@ async function start() {
     show(`<button id="skclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${CLS === 'druid' ? `${styleName('druid', state.style)} loadout` : 'Skill loadout'}</h1>
       <div class="skbar"><button class="skslot bigone${skillPick && BIGS.includes(skillPick) ? ' ask' : ''}" data-slot="-2" aria-label="${bigs.length ? NAMES[l.big] : 'Empty'}" ${busy ? 'disabled' : ''}>${bigs.length ? iconFor(l.big, m.weapon) : ''}</button>${[0, 1, 2, 3].map(slot).join('')}</div>
       <p class="hint">${busy ? 'Finish the fight first.' : skillPick ? BIGS.includes(skillPick) ? 'Tap the primary button to put it there.' : `Tap a slot for ${NAMES[skillPick]}.` : slotPick >= 0 ? 'Now tap a skill for it.' : 'Tap a skill, then a slot. Hold one to read about it.'}</p>
-      <button id="sksug" class="wide alt" ${busy ? 'disabled' : ''}>Use the suggested set</button>
       ${part('Primary', bigs)}
       ${part('Secondaries', list)}
       ${part('Procs', pops)}
@@ -2443,7 +2444,6 @@ async function start() {
         skillPick = skillPick === id ? null : id; slotPick = -1; skillsScreen(from, true);
       });
     });
-    $('sksug').addEventListener('click', () => keep(suggested(CLS, set, knows)));
     $('skclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => { if (from === 'trainer') trainerScreen(); else if (from === 'character') characterScreen('pause'); else { overlay.classList.remove('on', 'page'); inRun = false; paused = false; last = performance.now(); setTimeout(keepRun, 0); } });
   };
