@@ -344,7 +344,7 @@ async function start() {
       ...state.givers.flatMap((g, k) => awayAt(g) && giverHere(state, k) && g.status !== 'turned' ? [{ ...giverAt(state, k), kind: 'giver' as const, glyph: g.status === 'offer' ? '!' : '?', colour: g.status === 'taken' ? '#a8a8a8' : '#ffd200' }] : []),
       // (In the city, with a talent point to spend: the barracks or archery range, in orange, where they're learnt.)
       ...(trainer() && freePoints() > 0 ? [{ x: trainer()!.x, z: trainer()!.z, name: hall().name, kind: 'giver' as const, colour: '#ff9a2a', glyph: '+' }] : []),
-      ...(stoneAt(state) ? [{ ...stoneAt(state)!, name: 'Meeting Stone', kind: 'giver' as const, colour: '#5cb8ff', glyph: '◆' }] : []), // (the Meeting Stone)
+      ...(stoneInUse() ? [{ ...stoneInUse()!, name: 'Meeting Stone', kind: 'giver' as const, colour: '#5cb8ff', glyph: '◆' }] : []), // (the Meeting Stone)
       ...(state.rift?.on && state.rift.home ? [{ ...state.rift.home, kind: 'giver' as const, colour: '#7fc4ff', glyph: '◆' }] : []), // (in one, done: the portal home)
       ...(boardFirst() ? [] : [{ ...z.flight.at, name: 'Flight master', kind: 'flight' as const, colour: knowsPath(state, hereKind(state)) ? '#ffd200' : FLIGHT_NEW[1] }]), // (the flight master: green till you've learnt his flight path)
     ];
@@ -744,7 +744,7 @@ async function start() {
     if (bd) { const v = new THREE.Vector3(bd.x, heightAt(bd.x, bd.z) + 1.6, bd.z).project(view.camera), sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * innerHeight;
       if (Math.hypot(sx - x, sy - y) < BOARD_AT.tap) { if (Math.hypot(bd.x - state.player.pos.x, bd.z - state.player.pos.z) > BOUNTY.reach) showErr('You are too far away!'); else openBoard(); return true; } }
     // The Meeting Stone: the dungeons.
-    const st = stoneAt(state);
+    const st = stoneInUse();
     if (st && view.buildingAt(x, y, { ...st, r: 1.2 })) { if (Math.hypot(st.x - state.player.pos.x, st.z - state.player.pos.z) > RIFT.tap) showErr('You are too far away!'); else openStone(); return true; }
     // A body with quest items in it (sparkling): looted, with every such body near, if you're by one.
     if (view.corpseAt(x, y)) { if (canLoot(state)) pendingLoot = true; else showErr('You are too far away!'); return true; }
@@ -811,7 +811,7 @@ async function start() {
     const near: [number, () => void][] = [], d = (q: { x: number; z: number }) => Math.hypot(q.x - p.pos.x, q.z - p.pos.z);
     const pieces = zone(state.worldSeed).town?.pieces ?? [], off = (b: typeof pieces[number]) => offWalls(pieces, b, p.pos);
     const bd = boardSpot(); if (bd && d(bd) <= BOUNTY.reach) near.push([d(bd), openBoard]);
-    const st = stoneAt(state); if (st && d(st) <= RIFT.tap) near.push([d(st), openStone]);
+    const st = stoneInUse(); if (st && d(st) <= RIFT.tap) near.push([d(st), openStone]);
     const fl = zone(state.worldSeed).flight?.at; if (fl && !boardFirst() && !state.rift?.on && d(fl) <= HEARTH.talk) near.push([d(fl), openFlight]);
     for (const [b, use] of [[trainer(), useTrainer], [smithy(), useSmithy], [merchant(), useMarket]] as const)
       if (b && off(b) <= USE.reach) near.push([off(b), use]);
@@ -2093,6 +2093,9 @@ async function start() {
   };
   /** A boss's token: a gold coin with the stone's curl on it. */
   const TOKEN = '<svg class="token" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#8a5a14"/><circle cx="12" cy="12" r="9" fill="#f0c860"/><circle cx="12" cy="12" r="7" fill="#c98f2c"/><path d="M8.2 9.6a4.6 4.6 0 1 0 7.4 0c-.2 2.6-1.7 3.9-3.5 3.9s-2.6-1.2-2.3-2.7" fill="none" stroke="#fff0b8" stroke-width="1.7" stroke-linecap="round"/></svg>';
+  /** The Meeting Stone, once it has a dungeon open to you or yours to go on with: only scenery till then (Steve 2026-12-27: "Meeting
+   *  stone shouldn't do anything until the first dungeon is available"). */
+  const stoneInUse = () => riftsAny() || state.rift || stepsOpen(state.level, state.recent) ? stoneAt(state) : null;
   /** Whether something's opened at the Meeting Stone since you last looked. */
   const stoneFresh = () => stepsOpen(state.level, state.recent) > (profile.stoneOpen ?? 0);
   /** The rare elites slain: by this character, or by any while finds are shared. */
@@ -2149,7 +2152,7 @@ async function start() {
       list.hidden = one; list.classList.toggle('road', face === 'all'); list.scrollTop = 0; list.innerHTML = '';
       if (face === 'all') {
         const is = listed(), near = is.find(i => i >= at) ?? is[is.length - 1];
-        list.innerHTML = is.length ? `<div class="zones">${is.map(i => { const o = ROAD[i]; return `<button class="zone${open(o) ? '' : ' low'}" data-at="${i}">${zoneIcon(o.zone)}<span class="zt"><b>${esc(BIOME_LABEL[o.zone])}</b><span>${under(o)}${full.has(o.id) ? ' · Completed' : ''}</span></span></button>`; }).join('')}</div>` : `<p class="none">${ROAD.some(open) ? 'Nothing left to do.' : `${esc(BIOME_LABEL[ROAD[0].zone])} opens at level ${ROAD[0].level}`}</p>`;
+        list.innerHTML = is.length ? `<div class="zones">${is.map(i => { const o = ROAD[i]; return `<button class="zone${open(o) ? '' : ' low'}" data-at="${i}">${zoneIcon(o.zone)}<span class="zt"><b>${esc(BIOME_LABEL[o.zone])}</b><span>${under(o)}${full.has(o.id) ? ' · Completed' : ''}</span></span></button>`; }).join('')}</div>` : '<p class="none">Nothing left to do.</p>';
         for (const b of list.querySelectorAll<HTMLElement>('[data-at]')) b.addEventListener('click', () => { at = +b.dataset.at!; face = 'dungeon'; sfx.pick(); show(); });
         requestAnimationFrame(() => list.querySelector(`[data-at="${near}"]`)?.scrollIntoView({ block: 'center' }));
       } else if (face === 'lore') list.innerHTML = canRead(st.zone) ? loreOf(st.zone) : `<p class="loreshut"><i class="lock" aria-label="Locked"></i>${esc(stepLock(at))}</p>`;
