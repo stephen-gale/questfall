@@ -1556,7 +1556,7 @@ block button, no parry window.
   off ("Interrupted" in red on its cast bar); an interrupt also locks it out of its spells for **6 s**, and it fights in
   melee meanwhile.
 - **Nameplates** (Classic WoW's): your target's lit, the others within 24 m dimmed (at most 10, nearest first, stacked
-  clear of each other); each its name, health, level, the quest sword, its debuffs over it and its cast bar under it.
+  clear of each other); each its name on a soft shade, health, level, the quest sword on a gold medal, its debuffs over it and its cast bar under it.
   With more than four up, only your target's, rares' and outlaws' keep their names (Steve 2026-12-23).
   Settings → Interface → Nameplates: All enemies (the default) or Target only.
 - **Crits** (from Cruelty and Agility) double a hit's damage (more with Impale).

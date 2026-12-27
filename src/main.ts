@@ -138,7 +138,7 @@ const TOP_SIGHT = 0.9;
 const BEHIND = { sight: 1.2, wake: 80 };
 const FPS_KEY = 'laststand-fps', fpsEl = $('fps');
 /** Nameplates on every enemy nearby (the default) or only your target's (Settings → Interface → Nameplates). */
-const PLATES_KEY = 'laststand-plates', PLATES = { range: 24, most: 10, named: 4, broken: 1, wide: 112, above: 17, bare: 4, below: 7, cast: 22, debuffs: 18 }; // (named: with more plates than this up, only your target and the rares and outlaws keep their names, the rest stacked close as bare bars, so a big pack doesn't fill the screen (`bare`: its reach above); px: a plate's width with its level box, and how far its name reaches above the bar's middle and the bar (or the cast bar) below, and its row of debuffs under that)
+const PLATES_KEY = 'laststand-plates', PLATES = { range: 24, most: 10, named: 4, broken: 1, wide: 136, above: 17, bare: 4, below: 7, cast: 22, debuffs: 18 }; // (wide: a plate, its level and the quest's sword on its left; named: with more plates than this up, only your target and the rares and outlaws keep their names, the rest stacked close as bare bars, so a big pack doesn't fill the screen (`bare`: its reach above); px: a plate's width with its level box, and how far its name reaches above the bar's middle and the bar (or the cast bar) below, and its row of debuffs under that)
 /** A debuff's pop over the mob it takes (px and ms): its size, smaller when more than `crowd` go on at once, how far over
  *  the health bar, each `step` after the last, and no more than `most` at a time. */
 const DEBUFF_POP = { size: 46, small: 36, crowd: 4, up: 42, time: 850, step: 40, most: 14 };
@@ -2764,8 +2764,8 @@ async function start() {
   // Nameplates over enemies' heads, as Classic WoW's (Steve 2026-12-18: "the health plate of the enemies you're
   // targeting, just like WoW"; then, from a WoW clip, every enemy nearby, unless Settings → Interface → Nameplates says
   // target only): its name, a red health bar (yellow for those that leave you be) and its level in a box on the right,
-  // where its own little bar was; the quest sword on the left for one the quest wants; a
-  // caster's spell winding up in a cast bar under it; and its debuffs under that (Steve 2026-12-19). Your target's is lit (gold name, full strength), the others dimmed.
+  // where its own little bar was; the quest's sword on a medal on the left for one the quest wants; a
+  // caster's spell winding up in a cast bar under it; and its debuffs under that (Steve 2026-12-19). Your target's is lit (gold name, full strength), the others' bars dimmed.
   type Plate = { el: HTMLElement; nm: HTMLElement; fill: HTMLElement; lv: HTMLElement; q: HTMLElement; cb: HTMLElement; cbFill: HTMLElement; cbName: HTMLElement; db: HTMLElement; key: string; dbKey: string; cast: string };
   const platesEl = $('plates'), plates: Plate[] = [];
   const newPlate = (): Plate => {
