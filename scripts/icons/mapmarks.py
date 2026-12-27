@@ -42,5 +42,5 @@ class Cut:
 
 def _m(parts, **k): return lambda: Cut(parts, **k)
 ICONS = {f'map/{k}': f for k, f in dict(
-    slay=_m(blade, zoom=.86, at=(-.03, -.03), spin=45), loot=_m(sack, zoom=.92, at=(0, -.02), tilt=(-8, 0)), use=_m(cog, zoom=.98, spin=11, tilt=(-14, 18)), find=_m(glass, zoom=.86, at=(-.02, .02), spin=-42),
+    slay=_m(blade, zoom=.96, at=(.03, -.03), spin=45), loot=_m(sack, zoom=.92, at=(0, -.02), tilt=(-8, 0)), use=_m(cog, zoom=.98, spin=11, tilt=(-14, 18)), find=_m(glass, zoom=.94, at=(-.06, .04), spin=-42),
     boss=_m(skull(IVORY, eyes='#ff3a14'), zoom=1.05, at=(0, .0), tilt=(4, 0)), flight=_m(wing, zoom=.98, at=(0, -.12)), stone=_m(stone, zoom=.88, tilt=(0, 14)), learn=_m(book, zoom=.92, tilt=(-28, 0))).items()}
