@@ -58,7 +58,7 @@ export const SKILLS = table({
   bestialwrath: { name: 'Bestial Wrath', level: 44, rage: 25, aim: 'self', petNext: { n: 10, bonus: 1 }, cooldown: 20, line: 'Increases your pet\'s damage' },
   chimerashot: { name: 'Chimera Shot', level: 50, rage: 35, aim: 'target', damage: 6, renew: true, cooldown: 8, line: 'Deals heavy damage and refreshes your poisons on the target' },
   // The Mage's.
-  coneofcold: { name: 'Cone of Cold', level: 14, rage: 20, aim: 'self', radius: 5.5, damage: 1.1, slow: 6, cooldown: 5, line: 'Damages and slows all nearby enemies' },
+  coneofcold: { name: 'Cone of Cold', level: 14, rage: 15, aim: 'self', radius: 5.5, damage: 1.1, slow: 6, cooldown: 5, line: 'Damages and slows all nearby enemies' },
   manashield: { name: 'Mana Shield', level: 20, rage: 20, aim: 'self', guard: 0.2, cooldown: 12, line: 'Absorbs damage until broken' },
   blizzard: { fall: true, name: 'Blizzard', level: 28, rage: 25, aim: 'target', cooldown: 8, ground: { ticks: 7, every: 0.5, radius: 5, damage: 0.5, slow: 2 }, line: 'Damages and slows enemies around your target' },
   blink: { name: 'Blink', level: 36, rage: -GIVES, aim: 'target', move: 'back', damage: 1.4, cooldown: 5, charges: 2, line: 'Damages your target and teleports you away from it. Generates Mana' },

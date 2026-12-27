@@ -335,8 +335,8 @@ describe("a zone's quests (Steve 2026-12-25: a board in each settlement, three q
   });
   it('need you within ten levels of it: Outland and Northrend from 60', () => {
     const lock = (level: number, k: ZoneKind) => zoneLock(newGame(1, zoneSeed(7, 'town'), { level }), k)?.level;
-    expect([lock(3, 'westfall'), lock(4, 'westfall'), lock(60, 'plains'), lock(59, 'hellfire'), lock(60, 'hellfire')]).toEqual([4, undefined, undefined, 60, undefined]);
-    let s = byBoard(1, 'westfall', { level: 3 }); expect(s.givers).toEqual([]); s.level = 4; s = run(s, 31).s; expect(s.givers).toHaveLength(3); // (up as you reach it)
+    expect([lock(5, 'redridge'), lock(6, 'redridge'), lock(60, 'plains'), lock(59, 'hellfire'), lock(60, 'hellfire')]).toEqual([6, undefined, undefined, 60, undefined]);
+    let s = byBoard(1, 'redridge', { level: 5 }); expect(s.givers).toEqual([]); s.level = 6; s = run(s, 31).s; expect(s.givers).toHaveLength(3); // (up as you reach it)
   });
   it('of a save from when the board was in the city: those done are paid, the rest let go, once', () => {
     const old = (done: number): State => { const s = newGame(1, zoneSeed(7, 'town'), { level: 20 }); delete s.boards; s.givers = (['plains', 'forest', 'desert'] as const).map((where, n) => ({ quest: zoneQuests(s, where).find(q => q.kind === 'slay')!.id, have: 0, status: n < done ? 'done' : 'taken', at: 0, where, step: 1 })); return s; };
@@ -466,8 +466,8 @@ describe('levelling pace', () => {
 
 describe("a zone's level (Steve 2026-12-25: \"green or red for the whole zone\")", () => {
   const met = (k: ZoneKind, level: number) => { const s = newGame(1, zoneSeed(7, k), { level }), z = zone(s.worldSeed), out: Enemy[] = []; for (const c of z.camps.slice(0, 40)) { s.enemies = []; s.camps.find(x => x.id === c.id)!.status = 'dormant'; s.player.pos = { x: c.x, z: c.z + 10 }; out.push(...run(s, 2).s.enemies); } return out; };
-  it('is every mob\'s in it, whatever yours; a starting zone\'s rise with you to nine', () => {
-    for (const [k, me, level] of [['westfall', 5, 13], ['westfall', 60, 13], ['hellfire', 60, 60], ['plains', 1, 1], ['plains', 6, 6], ['plains', 30, 9]] as const) { const l = met(k, me); expect(l.length).toBeGreaterThan(5); expect(new Set(l.map(e => e.level)), `${k} ${me}`).toEqual(new Set([level])); }
+  it('is every mob\'s in it: yours, held inside the zone\'s range (Steve 2026-12-27: "level with you to a point")', () => {
+    for (const [k, me, level] of [['westfall', 5, 10], ['westfall', 14, 14], ['westfall', 60, 17], ['hellfire', 60, 60], ['plains', 1, 1], ['plains', 6, 6], ['plains', 30, 9]] as const) { const l = met(k, me); expect(l.length).toBeGreaterThan(5); expect(new Set(l.map(e => e.level)), `${k} ${me}`).toEqual(new Set([level])); }
   });
   it('is its boss\'s too, who fights as one three above it', () => {
     const s = newGame(1, zoneSeed(7, 'westfall'), { level: 13 }), q = zoneQuests(s, 'westfall').find(q => q.kind === 'boss')!, lair = zone(s.worldSeed).lairs.westfall!;

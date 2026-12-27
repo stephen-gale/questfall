@@ -198,7 +198,7 @@ export const rankPower = (id: AbilityId, rank: number) => {
 /** What a rank adds to the one before's damage, as a fraction (0.34: a third more); 0 for rank 1 or an unranked move. */
 export const rankGain = (id: AbilityId, rank: number) => rank < 2 || rankLevels(id).length < rank ? 0 : rankPower(id, rank) / rankPower(id, rank - 1) - 1;
 export const runScale = (n: number) => ({ hp: Math.pow(RUN.hp, n - 1), damage: Math.pow(RUN.damage, n - 1), xp: Math.pow(RUN.xp, n - 1) }); // (n steps of six levels, plus one)
-/** Mob levels, as in WoW. Every mob in a zone is of its one level (ZONE_LEVEL); a boss there fights as
+/** Mob levels, as in WoW. Every mob in a zone is of one level, yours held inside the zone's range (zoneLevelOf); a boss there fights as
  *  one 3 above it and his guards 2 (`Enemy.lift`), as do those in a dungeon, whose levels say so. A mob's health, damage and XP grow with its level (×1.5, ×1.35 and ×1.6 every
  *  six levels, the same as from one run level to the next), and the gap between its level and yours colours its level
  *  and changes the fight both ways, by `step` a level (each way capped):

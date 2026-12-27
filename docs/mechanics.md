@@ -20,12 +20,12 @@ stats. Everything is saved in the browser (`warrior-character`).
   **2.8 quests' XP at your level** (`LEVELLING` in tuning.ts: `2.8 × QUEST.xp × mobScale(level).xp`, rounded to 10), so
   every level to 20 takes the same, and past it **about 2% longer than the last, level 59 twice level 20** (`LEVELLING.longer`; Steve 2026-12-25): most of a set of three quests with its kills, or ~25 kills of your level alone at 10, ~35 at 20 and ~70 at 59
   (Steve 2026-12-20: XP felt too low at level 7, "have it feel the same as before 7"; this replaced the WoW version's
-  levels twice as long from level 6 and the curve growing steeper past level 22). The mobs' levels are their zone's: Zone levels, below.
+  levels twice as long from level 6 and the curve growing steeper past level 22). The mobs' levels are yours, inside their zone's range: Zone levels, below.
 - **The ding:** each level heals you fully and raises your attributes: **+3 Strength, +2 Stamina, +1 Agility, +1
   Spirit** (from 20 / 20 / 15 / 15 at level 1; only what's above the level-1 values counts, the same as gear's
   points). That's +3% damage, +4 max health, +0.4% crit and 3% faster health back per level, plus a **talent point** every level from level 10. No menu: the fight carries on.
 - **Level power:** with that Strength, your damage grows **×1.5 every six levels** (the same as enemies' health over six levels), so a fight with a mob of your own level
-  takes about the same number of hits at every level; the mobs keep their zone's levels (below), so you outgrow a zone as
+  takes about the same number of hits at every level; a zone's mobs rise with you only as far as its range (below), so you outgrow a zone as
   you level. A camp mob of your level takes about **twenty-four swings' worth** (enemy health is tripled for the WoW-style
   fight, Steve 2026-12-18: half again on the double it was; fewer with abilities).
 - **Talents**: **one point every level from level 10**, as WoW's (51 at level 60), spent in the class's
@@ -141,10 +141,10 @@ are WoW's own (Steve 2026-12-25). What the side changes:
 - Everything else (mobs, dungeons, gear, levels) is the same for both. The side is in the world's seed (`sideOf(state.townSeed)`).
 
 ## Zone levels
-**Every zone has one level of its own and keeps it** (Steve 2026-12-25: "not having zones level with you but have them at a fixed level. The player
-chooses where they want to level"; `ZONE_LEVEL`, `zoneLevelOf`): every mob in it, its quests and its boss are that level against yours, so the whole
-zone is one colour. Rare elites, heavies, outlaws, the boss and his guards are tougher than the rest (`lift`: by as much as one to three levels in health, blows and XP),
-but show the zone's level and are hit as often as the rest. A difficulty setting is no more: which zone you're in is the difficulty.
+**Every zone rises with you through a range of levels** (Steve 2026-12-27: "level with you to a point. E.g. Westfall could be 10-17"; `RANGE`, `zoneLevelOf`): every
+mob in it, its quests and its boss are your level, never below the range nor above it, so the whole zone is one colour: white all through its range, red below it, green
+then grey once you've outgrown it. Rare elites, heavies, outlaws, the boss and his guards are tougher than the rest (`lift`: by as much as one to three levels in health, blows and XP),
+but show the zone's level and are hit as often as the rest. A mob keeps the level it woke at; the next to wake has your new one. There's no difficulty setting: which zone you're in is the difficulty.
 
 | Colour | The zone's level | To fight | XP |
 |---|---|---|---|
@@ -153,11 +153,8 @@ but show the zone's level and are hit as often as the rest. A difficulty setting
 | White | within 2 | normal | full |
 | Red | 3–9 above | hard: more misses, harder blows | +15% a level over yours, up to ×2.2 (`MOB.xpRed`, `xpRedMax`) |
 
-- **The starting zones** (Elwynn Forest, Dun Morogh, Teldrassil, Durotar, Mulgore, Tirisfal Glades) rise with you from level 1 to **9** (`STARTER`), and stay there. They're listed as **Level 1–9** whatever level you are, still in their colour for you (Steve 2026-12-27).
-- **The levels**, close to WoW's own: Westfall, Darkshore 13; Loch Modan, Silverpine Forest, the Barrens 14; Stonetalon Mountains, Redridge Mountains 18; Ashenvale 19; Duskwood 22;
-  Hillsbrad Foothills 23; Thousand Needles 24; Wetlands 27; Alterac Mountains 28; Arathi Highlands 29; Desolace 32; Dustwallow Marsh 34; Stranglethorn Vale 36; Swamp of Sorrows 37;
-  Badlands 39; the Hinterlands 41; Feralas 42; Tanaris 44; Searing Gorge 45; Blasted Lands 47; Azshara 48; Un'Goro Crater 49; Felwood 50; Burning Steppes, Western Plaguelands 53;
-  Winterspring 54; Plaguelands: The Scarlet Enclave 55 (Death Knights only); Deadwind Pass 57; Eastern Plaguelands, Silithus, Moonglade 58; all of Outland and Northrend 60. Each side has two white zones or more at every level (`opening.test.ts`).
+- **The ranges**, WoW Classic's own stopping three levels short of its top (a zone stays white two levels past its last), but for those WoW runs to 60, which stop at 58: Elwynn Forest, Dun Morogh, Teldrassil, Tirisfal Glades, Durotar, Mulgore, Eversong Woods, Azuremyst Isle **1–9**; Westfall, Darkshore, Loch Modan, Silverpine Forest, Ghostlands, Bloodmyst Isle **10–17**; The Barrens **10–22**; Redridge Mountains **15–22**; Stonetalon Mountains **15–24**; Ashenvale, Duskwood **18–27**; Wetlands **20–27**; Hillsbrad Foothills **20–32**; Thousand Needles **25–32**; Alterac Mountains, Arathi Highlands, Desolace **30–37**; Stranglethorn Vale **30–42**; Dustwallow Marsh, Badlands, Swamp of Sorrows **35–42**; The Hinterlands, Feralas, Tanaris **40–47**; Searing Gorge **45–47**; Blasted Lands, Azshara **45–52**; Un'Goro Crater, Felwood **48–52**; Burning Steppes **50–55**; Western Plaguelands **51–55**; Eastern Plaguelands **53–58**; Winterspring, Deadwind Pass, Silithus, Moonglade, Plaguelands: The Scarlet Enclave **55–58**.
+  All of Outland and Northrend is 60. Each side has two white zones or more at every level (`pact.test.ts`). The range is what's shown, at the flight master, on the board and in the Lore Library (`levelWords`), in its colour for you.
 - **Your race's own capital is at the top of the flight master's list**, and **All cities** under it shows your side's others (Steve 2026-12-26).
 - **The flight master lists only Normal zones** until you tick more under **Filters** (Steve 2026-12-26): Impossible (skull), Difficult (red), Normal (white), Easy (green), Trivial (grey), after WoW's
   quest difficulties; kept on the device. Highest level first; the zones you hold quests in are always listed, on top, and your side's cities at the foot.
@@ -1573,7 +1570,7 @@ block button, no parry window.
 ## Pace and packs (every class)
 Steve 2026-12-25: "the game currently is way too fast-paced ... I would like us to return to a World of Warcraft style of play which feels more
 rhythmic and intentional", and "hacking through wolves and bears just feels odd". He chose WoW's pace and WoW's packs (`TOUGH`, `ARPG` in `tuning.ts`; the global cooldown that came with it went on 2026-12-26, and health went up for it):
-- **A mob lasts about 6 s** of your moves at every level: its health is multiplied by `TOUGH.at` (×3 at level 1, 4 to 4.6 from 5 to 20, 9.4 at 60),
+- **A mob lasts about 6 s** of your moves at every level: its health is multiplied by `TOUGH.at` (×3 at level 1, about 4 from 5 to 20, 9.4 at 60),
   and the kinds are drawn together about 150 health (`close`), so a wolf takes about 4 s and an ogre about 11. What they hit for hasn't changed.
 - **Out in the zones** beasts, elementals, plants and dragons stand **alone** (`lives`), and so do the heavies; folk stand in **twos** (`ARPG.out`), and the little
   and the many (kobolds, murlocs, gnolls, goblins, imps, ghouls, bandits...) in **threes** (`ARPG.crowd`), each a little frailer (×0.8 and ×0.62).
@@ -1797,7 +1794,7 @@ spent; nothing here may run down with time). Drawn as KayKit's Mage: her hat is 
 | Ice Lance | 12 | 0 | As Rapid Fire (WoW's Fingers of Frost): ready once she crits (it keeps till used, or till nothing is fighting her), a lance of ice, 1.6 units. 75% harder on a slowed enemy |
 | Pyroblast | 34 | 0 | As Kill Shot: a great ball of fire, only on a target under 20% health, 3 units |
 | Counterspell | 22 | 0 | As Scatter Shot: breaks off her target's spell, 6 s without casting |
-| Cone of Cold | 14 | 20 | 1.1 units to everything within 5.5 m; slowed 6 s. 5 s cooldown |
+| Cone of Cold | 14 | 15 | 1.1 units to everything within 5.5 m; slowed 6 s. 5 s cooldown |
 | Mana Shield | 20 | 20 | A shield of 20% of your health, till broken. 12 s cooldown |
 | Blizzard | 28 | 25 | On the ground: 7 ticks, 0.5 s apart, 0.5 units to everything within 5 m, slowed 2 s. 8 s cooldown |
 | Blink | 36 | +30 | 1.4 units; you spring back. 5 s cooldown, 2 charges |
@@ -4614,7 +4611,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Rival Shaman | 800 | 18 | 0.9 s | 16 | A rival adventurer (casts); his moves under Rival adventurers |
 | Rival Druid | 900 | 15 | 0.8 s | 16 | A rival adventurer (melee); his moves under Rival adventurers |
 
-- **Mob levels**, as in WoW: the zone's own, all of them (Zone levels); in a dungeon yours, a boss 3 above and his escort 2. Each level gives ×1.5 health, ×1.35 damage and ×1.6 XP every six levels. The level shows to the left of the
+- **Mob levels**, as in WoW: yours, held inside the zone's range (Zone levels); in a dungeon yours, a boss 3 above and his escort 2. Each level gives ×1.5 health, ×1.35 damage and ×1.6 XP every six levels. The level shows to the left of the
   health bar (always shown while it's up; a quest-yellow sword beside it marks the mobs the quest you're on asks for, or
   the boss while he's up), coloured by the gap to yours, and the gap changes the fight both ways by
   **12% a level** (your damage × 1.12^(you − it), its damage to you × 1.12^(it − you)):

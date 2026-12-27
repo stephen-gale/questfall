@@ -173,7 +173,7 @@
       "darkshore": {"print":"1daa73ef6b","day":"2026-12-27","commit":"edf6e86f6","runs":10},
       "deadwind": {"print":"efff2a9929","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "desert": {"print":"1bc4262355","day":"2026-12-25","commit":"c20fe223","runs":10},
-      "desolace": {"print":"886915fab3","day":"2026-12-27","commit":"2ca0a898","runs":10},
+      "desolace": {"print":"480467407b","day":"2026-12-27","commit":"a245736b","runs":10},
       "diremauleast": {"print":"f707acffd5","day":"2026-12-23","commit":"6056995","runs":9},
       "diremaulnorth": {"print":"1374105f2e","day":"2026-12-23","commit":"6056995","runs":9},
       "diremaulwest": {"print":"20f7cb750a","day":"2026-12-23","commit":"6056995","runs":9},
@@ -181,7 +181,7 @@
       "draktharon": {"print":"7d8255efb5","day":"2026-12-24","commit":"d81cfa1c","runs":3},
       "dunmorogh": {"print":"a1d7e070f8","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "durotar": {"print":"29a1ccbf60","day":"2026-12-25","commit":"f2a56ba5","runs":10},
-      "dustwallow": {"print":"fd2374c7f8","day":"2026-12-25","commit":"f2a56ba5","runs":10},
+      "dustwallow": {"print":"61d79e71a3","day":"2026-12-27","commit":"a245736b","runs":10},
       "enclave": {"print":"a8f7c8b607","day":"2026-12-26","commit":"c6606e81","runs":2},
       "epl": {"print":"3eda82e983","day":"2026-12-27","commit":"1c8c548c","runs":10},
       "eversong": {"print":"ba7b1be670","day":"2026-12-26","commit":"c1c826b1","runs":10},
@@ -258,7 +258,7 @@
       "utgardepinnacle": {"print":"8b785c5794","day":"2026-12-24","commit":"d81cfa1c","runs":3},
       "violethold": {"print":"129b43e443","day":"2026-12-24","commit":"d81cfa1c","runs":3},
       "wailingcaverns": {"print":"5a2e4e6c22","day":"2026-12-23","commit":"6056995","runs":9},
-      "westfall": {"print":"2f7f9ddbad","day":"2026-12-27","commit":"1c8c548c","runs":10},
+      "westfall": {"print":"68652ad757","day":"2026-12-27","commit":"a245736b","runs":10},
       "wetlands": {"print":"b94f19d1d5","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "wintergrasp": {"print":"218d07bac5","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "zangarmarsh": {"print":"deaf49660a","day":"2026-12-25","commit":"f2a56ba5","runs":10},
@@ -532,5 +532,5 @@
       "warlock": {"print":"59a7cb06c2","day":"2026-12-25","commit":"6779d81b","runs":1}
     }
   },
-  "shared": {"play":{"print":"1605c71ada","day":"2026-12-27","commit":"1c8c548c"},"screen":{"print":"4bd9bdbe5f","day":"2026-12-27","commit":"2ca0a898"}}
+  "shared": {"play":{"print":"fddc193cdb","day":"2026-12-27","commit":"a245736b"},"screen":{"print":"4bd9bdbe5f","day":"2026-12-27","commit":"2ca0a898"}}
 }

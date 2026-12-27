@@ -128,20 +128,27 @@ export const LEVELLING = { from: 10, quests: 2.8, kill: 0.5, ease: [5, 20] as co
  *  character or run saved before has its XP multiplied up on loading (profile.ts, runSave.ts). */
 export const XP_SCALE = 10;
 
-/** Each zone's level, which is every mob's in it, whatever yours (Steve 2026-12-25: "not having zones level with you but have
- *  them at a fixed level. The player chooses where they want to level"): WoW's own, moved so each side always has two or
- *  more that are white (`con`). The starting zones, level 1, rise with you as far as `STARTER`. A dungeon's is the level it
- *  opens at (rifts.ts). */
-export const STARTER = 9;
+/** The levels each old zone rises through with you (Steve 2026-12-27: "level with you to a point. E.g. Westfall could be
+ *  10-17"): every mob in it is your level, but never below the first nor above the second. WoW Classic's own ranges ("Zones
+ *  by level (Classic)", warcraft.wiki.gg), stopping three short of WoW's top, as a zone stays white two levels past its last; those
+ *  WoW runs to 60 stop at 58, still white at 60 (the rest stay low there: Steve 2026-12-26). */
+const RANGE = {
+  plains: [1, 9], dunmorogh: [1, 9], teldrassil: [1, 9], tirisfal: [1, 9], durotar: [1, 9], mulgore: [1, 9], eversong: [1, 9], azuremyst: [1, 9],
+  westfall: [10, 17], darkshore: [10, 17], lochmodan: [10, 17], silverpine: [10, 17], ghostlands: [10, 17], bloodmyst: [10, 17], barrens: [10, 22],
+  redridge: [15, 22], canyons: [15, 24], moonwood: [18, 27], haunted: [18, 27], wetlands: [20, 27], hillsbrad: [20, 32], thousandneedles: [25, 32],
+  alterac: [30, 37], arathi: [30, 37], desolace: [30, 37], jungle: [30, 42], dustwallow: [35, 42], badlands: [35, 42], swamp: [35, 42],
+  hinterlands: [40, 47], forest: [40, 47], desert: [40, 47], searinggorge: [45, 47], blastedlands: [45, 52], cove: [45, 52], crater: [48, 52], felwood: [48, 52],
+  peaks: [50, 55], plague: [51, 55], epl: [53, 58], snow: [55, 58], deadwind: [55, 58], silithus: [55, 58], moonglade: [55, 58], enclave: [55, 58],
+} satisfies Partial<Record<ZoneId, [number, number]>>;
+const lowest = Object.fromEntries(Object.entries(RANGE).map(([k, [from]]) => [k, from])) as Record<keyof typeof RANGE, number>;
+/** The highest level a zone rises to (`RANGE`); one that isn't here keeps its `ZONE_LEVEL`. */
+export const ZONE_TOP: Partial<Record<ZoneId, number>> = Object.fromEntries(Object.entries(RANGE).map(([k, [, to]]) => [k, to]));
+/** The level a zone starts at: the lowest of its range, or the one level of Outland's and Northrend's. A dungeon's is the level it opens at (rifts.ts). */
 export const ZONE_LEVEL: Record<ZoneId, number> = {
-  plains: 1, dunmorogh: 1, teldrassil: 1, tirisfal: 1, durotar: 1, mulgore: 1,
-  westfall: 13, darkshore: 13, lochmodan: 14, silverpine: 14, barrens: 14, canyons: 18, redridge: 18, moonwood: 19, haunted: 22, hillsbrad: 23, thousandneedles: 24, wetlands: 27, alterac: 28, arathi: 29,
-  desolace: 32, dustwallow: 34, jungle: 36, swamp: 37, badlands: 39, hinterlands: 41, forest: 42, desert: 44, searinggorge: 45, blastedlands: 47, cove: 48, crater: 49,
-  felwood: 50, peaks: 53, plague: 53, snow: 54, deadwind: 57, epl: 58, silithus: 58, moonglade: 58,
   ragefire: 13, wailingcaverns: 17, cave: 17, shadowfang: 22, blackfathom: 24, stockade: 24, gnomeregan: 29, razorfenkraul: 29, scarletgraveyard: 28, scarletlibrary: 33, scarletarmoury: 35, scarletcathedral: 36,
   razorfendowns: 37, uldaman: 41, zulfarak: 44, maraudon: 46, sunkentemple: 50, blackrockdepths: 52, lowerblackrock: 55, upperblackrock: 57, diremauleast: 55, diremaulwest: 57, diremaulnorth: 57,
   crypt: 58, stratholmeliving: 58, stratholmedead: 58,
-  ...eachFar(() => FAR_LEVEL), eversong: 1, azuremyst: 1, ghostlands: 16, bloodmyst: 16, enclave: 55,
+  ...eachFar(() => FAR_LEVEL), ...lowest,
 };
 
 
@@ -1456,7 +1463,7 @@ export const FIELD = { blow: [[1, 1.25], [10, 2.5]] as [number, number][], like:
  *  ogre's: about 4 s to his 11). Each of a camp's two or three has `pair` or `three` of it. Dungeons' and raids', who come in
  *  packs, have `deep` of it, [how hard the dungeon is (Step.hard), share], its bosses `boss` of theirs, and whoever fights beside a boss `aid`: in a set the skills do
  *  most of the work, and there are fewer of them now. A quest's boss has his own (bossHp). */
-export const TOUGH = { at: [[1, 3], [5, 4.6], [10, 4.3], [20, 4], [30, 4.7], [40, 6.4], [50, 8], [60, 9.4]] as [number, number][], like: 150, close: 0.4, pair: 0.8, three: 0.62, aid: [[1, 0.28], [10, 0.16], [30, 0.11]] as [number, number][],
+export const TOUGH = { at: [[1, 3], [5, 4.3], [10, 3.7], [20, 3.6], [30, 4.5], [40, 6.4], [50, 8], [60, 9.4]] as [number, number][], like: 150, close: 0.4, pair: 0.8, three: 0.62, aid: [[1, 0.28], [10, 0.16], [30, 0.11]] as [number, number][],
   deep: [[1, 0.42], [10, 0.28], [30, 0.21], [80, 0.19]] as [number, number][], boss: [[1, 0.5], [10, 0.4], [30, 0.36], [70, 0.34]] as [number, number][] };
 /** A table's value at `n`: straight between its rows, its ends' beyond them. */
 export const between = (at: [number, number][], n: number) => {
