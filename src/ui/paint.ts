@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { packOf } from './tiles';
 import { reliefOf } from './relief';
 import { SLABS, lainOn } from './slabs';
+import { FOOT_GLSL, GROUND_OF } from './footPaint';
 
 type Draw = (g: CanvasRenderingContext2D, S: number, r: () => number) => void;
 const S = 512;
@@ -224,10 +225,11 @@ export function paintHeights(list: { geometry: THREE.BufferGeometry; matrix: THR
 }
 
 /** Lay the painted detail into a scenery material (its shader must have `vSeeWorld`, the world position: world.ts). */
-export function paintDetail(mat: THREE.Material, role: Role, kind = '') {
+export function paintDetail(mat: THREE.Material, role: Role, kind = '', stands = false) {
   const [a, b] = textures();
   const before = mat.onBeforeCompile.bind(mat);
   mat.onBeforeCompile = (sh, r) => {
+    const feet = role !== 'floor'; if (feet) Object.assign(sh.uniforms, GROUND_OF, { uFootThis: { value: stands ? 1 : 0 } });
     sh.uniforms.tPaintA = { value: a }; sh.uniforms.tPaintB = { value: b };
     const floor = role === 'floor';
     if (floor) { sh.uniforms.tSlab = { value: packOf('stone', 'wood', 'metal') }; sh.uniforms.uLain = { value: lainOn(kind) }; }
@@ -235,7 +237,7 @@ export function paintDetail(mat: THREE.Material, role: Role, kind = '') {
       .replace('#include <common>', `#include <common>\nattribute float paintY;\nvarying float vPaintY;\n${floor ? SLABS.vertexHead : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvPaintY = paintY;\n${floor ? SLABS.vertex : ''}`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform sampler2D tPaintA, tPaintB;\nvarying float vPaintY;\n#define PAINT_${role.toUpperCase()} 1\n${leafy(mat) ? '#define LEAFY\n' : ''}${floor ? SLABS.head : ''}`)
+      .replace('#include <common>', `#include <common>\nuniform sampler2D tPaintA, tPaintB;\nvarying float vPaintY;\n${feet ? 'uniform vec3 uFootGround; uniform float uFootClimb, uFootThis;' : ''}\n#define PAINT_${role.toUpperCase()} 1\n${leafy(mat) ? '#define LEAFY\n' : ''}${floor ? SLABS.head : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
   {
     vec3 pw = vSeeWorld, wn = normalize(cross(dFdx(pw), dFdy(pw)));
@@ -305,6 +307,7 @@ export function paintDetail(mat: THREE.Material, role: Role, kind = '') {
     // (Darker towards the foot, a little cooler in the shade: hand-painted models carry their own light.)
     float up = smoothstep(0.0, 1.0, vPaintY);
     diffuseColor.rgb *= mix(mix(vec3(1.0), vec3(0.62, 0.64, 0.74), ${PAINT.shade.toFixed(2)}), vec3(1.0 + 0.08 * ${PAINT.shade.toFixed(2)}), up);
+    ${feet ? FOOT_GLSL : ''}
   }`);
     before(sh, r);
   };

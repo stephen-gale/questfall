@@ -7,8 +7,8 @@ import type { Prop } from '../engine/world';
 import { Pool } from './cull';
 
 type Shade = 'round' | 'leaf' | 'box';
-/** How dark each is, and which way (x, z, for each metre of height, up to `most` m) they fall: away from the sun, which is behind and to the left. */
-const SHADE = { dark: { round: 0.62, leaf: 0.42, box: 0.6 }, lean: [0.2, -0.12], most: 2.2 } as const;
+/** How dark each is (the dark right at the foot is feet.ts's), and which way (x, z, for each metre of height, up to `most` m) they fall: away from the sun, which is behind and to the left. */
+const SHADE = { dark: { round: 0.4, leaf: 0.42, box: 0.39 }, lean: [0.2, -0.12], most: 2.2 } as const;
 
 function paint(kind: Shade) {
   const S = 128, data = new Uint8Array(S * S * 4);

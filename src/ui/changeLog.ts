@@ -8,7 +8,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Helms and plate reshaped to fit, a new Battlegear of Wrath helm, and a grander level up',
     'Every zone levels with you through a range; mobs patrol, fan out round you and hit harder',
     'Townsfolk work and stand guard; a library and set trainers in every city',
-    'Weather: rain, thunder, sandstorms and blizzards; cloud shadows, and footprints in snow',
+    'Weather, cloud shadows and footprints; trees have roots, and things sit in the ground',
     'Only your Primary fills your bar, single-target moves hit one, and debuffs show time left',
     'New Rogue abilities; dodges show, weapons are put away; starting clothes redone',
     'Over 110 more landmarks and 50 remade; a painted zone map with how much you\'ve done',
