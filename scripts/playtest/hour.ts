@@ -56,8 +56,8 @@ for (const cls of (E.CL ?? CLASSES.join()).split(',') as ClassId[]) {
       }
       mode = 'quest'; const a = P.ticks, x = killLv, k = P.kills, d = P.deaths, id = g.quest, first = !pr.trained.length;
       const st = () => P.s.givers.find(x => x.quest === id)?.status, stop = () => st() !== 'taken' || (first && !!can() && !P.foe());
-      const def = QUESTS.find(q => q.id === id)!, from = def.from as string[]; P.s.track = { k: P.s.givers.indexOf(P.s.givers.find(x => x.quest === id)!), quest: id };
-      const ok = P.play(1200, stop, undefined, e => from.includes(e.type));
+      const def = QUESTS.find(q => q.id === id)!, from = def.from as string[]; P.only = id;
+      const ok = P.play(1200, stop, undefined, e => from.includes(e.type)); P.only = null;
       quests.push(`${id}@${g.where} ${def.kind} ${now()}m ${((P.ticks - a) * TICK / 60).toFixed(1)}min ${P.kills - k}k ${P.deaths - d}d ${(killLv - x).toFixed(2)}lv ${P.s.givers.find(x => x.quest === id)?.have ?? '-'}/${P.s.givers.find(x => x.quest === id)?.need ?? g.need}${st() === 'taken' ? ' (left)' : ''}`);
       if (!ok) { P.note('quest never done', id); P.s.givers = P.s.givers.filter(x => x.quest !== id); }
       if (first && can()) break;

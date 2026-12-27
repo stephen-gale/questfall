@@ -8,7 +8,7 @@ import { companionDrop, type CompanionId } from './companions';
 import { clone } from './clone';
 import { rand } from './rng';
 import {
-  PATROL, ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, gcdOf, OFF_GCD, TOUGH, FIELD, tough, between, lives, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  PATROL, ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, gcdOf, OFF_GCD, TOUGH, FIELD, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP, ZONE_TOP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
@@ -211,7 +211,6 @@ export function carryOver(fresh: State, old: Partial<State>): State {
   keep(() => { if (Array.isArray(old.zoneQuests)) s.zoneQuests = old.zoneQuests.filter(isQuest); });
   keep(() => { if (Array.isArray(old.hereQuests)) s.hereQuests = old.hereQuests.filter(isQuest); });
   keep(() => { if (old.crumb === null || isZone(old.crumb)) s.crumb = old.crumb; });
-  keep(() => { const t = old.track; if (t && Number.isInteger(t.k) && isQuest(t.quest)) s.track = { k: t.k, quest: t.quest }; });
   keep(() => { s.quests = num(old.quests, s.quests); s.kills = num(old.kills, s.kills); s.xpRun = num(old.xpRun, s.xpRun); if (old.killsBy && typeof old.killsBy === 'object') s.killsBy = { ...old.killsBy }; });
   keep(() => { if (typeof old.risen === 'number' && old.risen >= 0 && old.risen < WAKING.quests.length) s.risen = Math.floor(old.risen); });
   // (Mid-way through the start they had before the Enclave, in Deadwind Pass: woken again, at Acherus.)
@@ -1453,13 +1452,11 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (s.cls && BASE_OF[s.cls] !== s.cls) for (let k = n0; k < ev.length; k++) { const e = ev[k]; if (e.type === 'ability' || e.type === 'noRage') e.id = ownMove(s.cls, e.id); }
   if (input.tame) tame(s, input.tame, ev);
   updatePet(s, ev);
-  if (input.track !== undefined) { const g = input.track === null ? undefined : s.givers[input.track]; s.track = g ? { k: input.track!, quest: g.quest } : null; }
   if (input.abandon !== undefined && input.abandon !== null) abandon(s, input.abandon, ev);
   if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev, input.pick ?? 0, input.bagFull);
   if (input.fly) fly(s, input.fly, ev, input.city);
   if (input.trade) trade(s, input.trade, ev);
   if (input.rift && s.phase === 'fight') { enterRift(s, input.rift, !!input.riftAny, ev); if (s.rift?.on && hereKind(prev) === 'town') return { state: s, events: ev }; }
-  if (s.bounty) activeQuest(s);
   if (s.owed && s.phase === 'fight' && !p.flight) settle(s, ev);
   if (s.tick % 30 === 0) stockHere(s); // (a level gained may be all its quests waited for)
   if (input.board && !p.flight) {
@@ -1747,7 +1744,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
         addRage(s, mm.chargeGain);
         attack(t); aggroCamp(s, t.camp);
         ev.push({ type: 'ability', id }, { type: 'grip', from: { ...t.pos }, target: t.id });
-        chargeImpact(s, p, ev, { ...t.pos });
+        chargeImpact(s, p, t, ev, { ...t.pos });
         const away = sub(t.pos, p.pos), gap = len(away) - GRIP.stop - ENEMIES[t.type].radius;
         if (alive(t) && !isBoss(t.type) && gap > 0) { const v = norm(away); t.knock = { x: -v.x * gap * GRIP.pull, z: -v.z * gap * GRIP.pull }; }
       }
@@ -1816,7 +1813,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   if (archer && p.auto && tgt && !fleeing(s, tgt) && (p.action.kind === 'none' || p.action.kind === 'recover') && inRange(tgt) && p.shotT <= 0) {
     p.shotT = mm.shotTime;
     const furious = (p.furyN ?? 0) > 0;
-    fire(s, { kind: boltOf(s), mine: true, owner: 0, from: p.pos, dir: norm(sub(tgt.pos, p.pos)), speed: RANGED.arrow, damage: mm.shotDamage * mm.autos * (boosted(p) + (furious ? FURY.bonus : 0)), target: tgt.id }, ev);
+    fire(s, { kind: boltOf(s), mine: true, owner: 0, from: p.pos, dir: norm(sub(tgt.pos, p.pos)), speed: RANGED.arrow, damage: mm.shotDamage * mm.autos * (mm.knows('wandspec') ? 1 + ABILITIES.wandspec.bonus : 1) * (boosted(p) + (furious ? FURY.bonus : 0)), target: tgt.id }, ev);
     if (furious) { s.shots[s.shots.length - 1].fury = true; p.furyN!--; }
     ev.push({ type: 'shoot' });
     if (!moving) p.facing = angleOf(sub(tgt.pos, p.pos));
@@ -1843,7 +1840,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
     const contact = t2 && len(sub(t2.pos, p.pos)) <= PLAYER.radius + ENEMIES[t2.type].radius + 0.25;
     if (contact || act.t >= (t2 ? CHARGE.maxTime : CHARGE.noTargetDist / CHARGE.speed)) {
       if (act.skill) { if (t2) landSkill(s, act.skill, t2, { ...t2.pos }, ev); }
-      else if (t2 || contact) chargeImpact(s, p, ev);
+      else if (t2) chargeImpact(s, p, t2, ev);
       p.vel = { x: p.vel.x * 0.15, z: p.vel.z * 0.15 };
       p.action = { kind: 'recover', t: 0, dur: CHARGE.recover };
     }
@@ -2286,7 +2283,7 @@ function abilityArrow(s: State, sh: Shot, e: Enemy, ev: GameEvent[]) {
   if (avoided(s, e, ev)) return;
   if (id === 'sting') {
     const d = ABILITIES.sting;
-    spreadDot(s, e, 'sting', true, o => Math.max(1, Math.round(m.shotUnit * d.damage * m.rank('sting') * m.out * dealtBy(mightOf(o), s.level))));
+    layDot(s, e, 'sting', true, Math.max(1, Math.round(m.shotUnit * d.damage * m.rank('sting') * m.out * dealtBy(mightOf(e), s.level))));
     empower(s, ownMove(s.cls, 'sting'), e, e.pos, ev);
     return;
   }
@@ -2351,26 +2348,18 @@ function updateShots(s: State, ev: GameEvent[]) {
         if (gone || !targetable(e) || sh.hit.includes(e.id)) continue;
         if (len(sub(e.pos, sh.pos)) > ENEMIES[e.type].radius + SHOT.radius) continue;
         if (sh.kind === 'hammer') {
-          // Hammer of Justice: for its own target (it passes others by); lands as Charge does, round where it strikes.
+          // Hammer of Justice: for its own target (it passes others by); lands as Charge does.
           if (sh.target !== undefined && sh.target !== e.id && s.enemies.some(o => o.id === sh.target && targetable(o))) continue;
           gone = true; aggroCamp(s, e.camp);
           ev.push({ type: 'shotHit', kind: sh.kind, pos: { ...sh.pos } });
-          chargeImpact(s, p, ev, { ...e.pos });
+          chargeImpact(s, p, e, ev, { ...e.pos });
           continue;
         }
         if (sh.kind === 'arrow' || sh.kind === 'spell') {
           // The Archer's arrow: Auto Shot's like a swing (it can be dodged; it gives Focus), for its target, passing others by;
           // an ability's does what the ability does.
           if (sh.target !== undefined && sh.target !== e.id && s.enemies.some(o => o.id === sh.target && targetable(o))) continue;
-          // Piercing Shots: an Auto Shot arrow carries on through its first enemy into the next, for half.
-          const through = !sh.ability && !sh.through && m.knows('pierce');
-          gone = !through; sh.hit.push(e.id);
-          if (sh.through) {
-            ev.push(shotHit(sh));
-            damageEnemy(s, e, sh.damage * ABILITIES.pierce.share, norm(sh.vel), RANGED.knock, false, 'strike', 0, ev, { crit: m.shotCrit });
-            gone = true; continue;
-          }
-          if (through) { sh.through = true; sh.target = undefined; } // (and straight on)
+          gone = true; sh.hit.push(e.id);
           ev.push(shotHit(sh));
           if (sh.ability) { abilityArrow(s, sh, e, ev); continue; }
           if (!sh.fury && avoided(s, e, ev)) continue;
@@ -2378,12 +2367,7 @@ function updateShots(s: State, ev: GameEvent[]) {
           const fury = sh.fury ? { fury: true as const } : {};
           damageEnemy(s, e, sh.damage, norm(sh.vel), RANGED.knock * (sh.fury ? 2 : 1), !!sh.fury, 'strike', RANGED.hitstop * (sh.fury ? 1.8 : 1), ev, { crit: m.shotCrit, auto: true, ...fury });
           autoProcs(s, e, () => damageEnemy(s, e, sh.damage, norm(sh.vel), RANGED.knock, false, 'strike', 0, ev, { crit: m.shotCrit }), ev);
-          // For packs (ARPG.burst): it bursts on the nearest few round where it lands, as a swing splashes.
-          const b = ARPG.burst;
-          const others = s.enemies.filter(o => targetable(o) && o !== e && len(sub(o.pos, e.pos)) <= b.radius + ENEMIES[o.type].radius)
-            .sort((x, y) => len(sub(x.pos, e.pos)) - len(sub(y.pos, e.pos))).slice(0, b.targets);
-          for (const o of others) damageEnemy(s, o, sh.damage * splashShare(s.level), norm(sub(o.pos, e.pos)), 0, false, 'strike', 0, ev, fury); // (no knock: the pack stays together)
-          if (!sh.fury) stoke(p, 1 + others.length, ev);
+          if (!sh.fury) stoke(p, 1, ev);
           continue;
         }
         if (sh.owner === PET_SHOT) { // (the Imp's firebolt: its own target, a pet's blow, no taunt)
@@ -2479,43 +2463,24 @@ export function questSpots(s: State, k: number): Vec[] {
   return g?.status === 'taken' && g.where === hereKind(s) && !isErrand(g.quest) ? takenGoals(s, zone(s.worldSeed), g, false) : [];
 }
 
-/** The active quest (State.track) if it's still in the log: its giver's index. */
-export const tracked = (s: State): number | null => {
-  const t = s.track, g = t ? s.givers[t.k] : undefined;
-  return t && g && g.quest === t.quest && (g.status === 'taken' || g.status === 'done') ? t.k : null;
-};
-
-/** The active quest, kept to one that makes sense: in a zone, one of the quests you're on there (the nearest, till you
- *  pick another); in the city, an errand first; else the top of the log. Once a zone's three are done none is: the arrow
- *  leads to its board (questWay). */
-function activeQuest(s: State) {
-  const t = tracked(s), here = hereKind(s), on = s.givers.map((g, k) => ({ g, k })), pick = (x?: { g: Giver; k: number }) => { s.track = x ? { k: x.k, quest: x.g.quest } : null; };
-  const taken = on.filter(x => x.g.status === 'taken').sort((a, b) => levelOf(a.g.where) - levelOf(b.g.where)), mine = taken.filter(x => x.g.where === here), errand = here === 'town' ? on.find(x => isErrand(x.g.quest)) : undefined;
-  if (mine.length) {
-    if (mine.some(x => x.k === t)) return;
-    const z = zone(s.worldSeed), off = (g: Giver) => Math.min(...takenGoals(s, z, g, false).map(v => len(sub(v, s.player.pos))), Infinity);
-    pick(mine.map(x => ({ ...x, off: off(x.g) })).sort((a, b) => a.off - b.off)[0]);
+/** Where the golden arrow head may lead (Steve 2026-12-27: "just point you to the closest quest objective when in a zone"):
+ *  every objective of every quest you're on where you are, its boss if he's up; none left, whoever takes a done one in; none
+ *  of this zone's, the way to another's (the flight master). In the city, your errands there, else out. */
+function questGoals(s: State): Vec[] {
+  const z = zone(s.worldSeed), here = hereKind(s), held = s.givers.map((g, k) => ({ g, k })).filter(x => x.g.status === 'taken' || x.g.status === 'done');
+  if (here === 'town') {
+    const t = trainerOf(s), market = townOf(s).pieces.find(q => q.kind.startsWith('t_market_'));
+    const doors = held.filter(x => isErrand(x.g.quest)).flatMap(({ g }) => { const at = g.quest === 'market' ? market : t; return at ? [doorOf(at)] : []; });
+    return doors.length ? doors : s.bounty || held.length ? [onward(z)] : [];
   }
-  else if (errand) { if (t === null || !isErrand(s.givers[t].quest)) pick(errand); }
-  else if (t === null || s.givers[t].status === 'done' && !isErrand(s.givers[t].quest) && taken.length) pick(taken[0] ?? on.find(x => x.g.status === 'done' && !isErrand(x.g.quest)));
-}
-
-/** Where the active quest leads (Steve 2026-12-19: a golden arrow head to the nearest mob or objective): its mobs,
- *  boss or things in its own zone; done, back to whoever takes it in; in another zone, the way there (the flight
- *  master). */
-export function questGoals(s: State, k: number): Vec[] {
-  const g = s.givers[k];
-  if (!g || (g.status !== 'taken' && g.status !== 'done')) return [];
-  const z = zone(s.worldSeed), here = hereKind(s);
-  if (g.quest === 'trainer' || g.quest === 'talents') { const t = here === 'town' ? trainerOf(s) : null; return [t ? doorOf(t) : onward(z)]; }
-  if (g.quest === 'market') { const m = here === 'town' ? townOf(s).pieces.find(q => q.kind.startsWith('t_market_')) : null; return [m ? doorOf(m) : onward(z)]; }
-  if (s.bounty && g.status === 'done' && g.where === here) { const b = boardAt(s); return b ? [b] : []; } // (handed in at the zone's board)
-  if (g.where !== here) return [onward(z)];
-  if (g.status === 'done') return [giverAt(s, k)];
-  const q = questDef(s, g.quest), boss = q.kind === 'boss' && s.boss !== null ? s.enemies.find(e => e.id === s.boss && alive(e)) : undefined;
-  if (boss) return [{ ...boss.pos }];
-  const out = takenGoals(s, z, g, true);
-  return out.length ? out : [giverAt(s, k)];
+  const mine = held.filter(x => x.g.where === here), taken = mine.filter(x => x.g.status === 'taken');
+  if (taken.length) {
+    const boss = s.boss === null ? undefined : s.enemies.find(e => e.id === s.boss && alive(e));
+    const out = taken.flatMap(({ g }) => boss && questDef(s, g.quest).kind === 'boss' ? [{ ...boss.pos }] : takenGoals(s, z, g, true));
+    return out.length ? out : [giverAt(s, taken[0].k)];
+  }
+  if (mine.length) { const b = boardAt(s); return !s.bounty ? mine.map(x => giverAt(s, x.k)) : b ? [b] : []; } // (handed in at the zone's board)
+  return held.length ? [onward(z)] : [];
 }
 
 /** The way to the nearest of `targets`, along the paths: a point a little way along it (to point at) and the target. */
@@ -2532,14 +2497,12 @@ export const objective = (s: State) => wayTo(s, objectives(s));
 export const wayToTrainer = (s: State) => { const t = hereKind(s) === 'town' ? trainerOf(s) : null; return t && wayTo(s, [doorOf(t)]); };
 /** The way to the quest board where you are. */
 export const wayToBoard = (s: State) => { const b = boardAt(s); return b && wayTo(s, [{ x: b.x, z: b.z + 1.2 }]); };
-/** The way to the active quest's nearest objective (none while fallen: the way back to your body is the guide's). */
+/** The way the golden arrow head points: to the nearest quest objective, or a dungeon's next boss (none while fallen: the
+ *  way back to your body is the guide's). */
 export function questWay(s: State): { at: Vec; target: Vec } | null {
-  const k = tracked(s);
-  if (s.rift?.on) return s.phase === 'fight' ? wayTo(s, riftGoals(s)) : null;
   if (s.phase !== 'fight') return null;
-  if (boardCalls(s) && (k === null || !isErrand(s.givers[k].quest))) return wayToBoard(s);
-  if (s.bounty && k === null && hereKind(s) === 'town') return wayTo(s, [onward(zone(s.worldSeed))]); // (nothing on: off to a zone of your choosing)
-  return k === null ? null : wayTo(s, questGoals(s, k));
+  if (s.rift?.on) return wayTo(s, riftGoals(s));
+  return boardCalls(s) ? wayToBoard(s) : wayTo(s, questGoals(s));
 }
 
 /** The nearest enemy that can be hit. */
@@ -2615,13 +2578,13 @@ function autoHit(s: State, p: Player, e: Enemy, hand: 'main' | 'off', w: 'auto' 
   if (heroic && m.knows('sunder')) crack(e, 'sunder', ev); // (Sunder Armor: Heroic Strike sunders)
   damageEnemy(s, e, heroic ? (base * share + m.unit * ABILITIES.heroic.bonus * m.rank('heroic')) * setUp(s, e, 'heroic') : base * share, dir, big ? SWING.knock * 2 : SWING.knock, big, heroic ? 'heroic' : 'strike', big ? SWING.hitstop * 1.8 : SWING.hitstop, ev, { ...(fury ? { fury: true as const } : {}), ...(w === 'auto' ? { auto: true as const } : {}), crit: m.swingCrit + (heroic ? m.skill('heroic').crit : 0), stagger: m.swingStagger && rnd(s) < m.swingStagger ? 0.8 : 0, glance });
   if (w === 'auto') autoProcs(s, e, () => damageEnemy(s, e, base, dir, SWING.knock, false, 'strike', 0, ev, { crit: m.swingCrit }), ev);
-  // The swing catches others in reach (ARPG.splash).
+  // Sweeping Strikes and Blade Flurry, the talents: the swing catches others in reach.
   let caught = 1;
-  if (hand === 'main' && m.splash > 0) {
+  if (w === 'auto' && hand === 'main' && m.caught > 0) {
     const others = s.enemies.filter(o => targetable(o) && o !== e && len(sub(o.pos, p.pos)) <= m.reach + PLAYER.radius + ENEMIES[o.type].radius)
-      .sort((a, b) => len(sub(a.pos, p.pos)) - len(sub(b.pos, p.pos))).slice(0, m.splash);
+      .sort((a, b) => len(sub(a.pos, p.pos)) - len(sub(b.pos, p.pos))).slice(0, m.caught);
     caught += others.length;
-    for (const o of others) damageEnemy(s, o, base * splashShare(s.level), norm(sub(o.pos, p.pos)), SWING.knock, false, 'strike', 0, ev, fury ? { fury: true } : {});
+    for (const o of others) damageEnemy(s, o, base * SWING.caught, norm(sub(o.pos, p.pos)), SWING.knock, false, 'strike', 0, ev, fury ? { fury: true } : {});
   }
   if (w === 'auto' && !fury) stoke(p, caught, ev);
 }
@@ -2645,46 +2608,31 @@ function abilityHit(s: State, p: Player, e: Enemy, id: 'rend' | 'sunder' | 'over
   p.unseen = undefined;
   // Rend: a bleed, ticking every few seconds (a fresh one replaces it).
   const d = ownBleed(s.cls) ?? ABILITIES.rend;
-  spreadDot(s, e, 'rend', false, o => Math.max(1, Math.round(m.unit * d.damage * m.rank('rend') * m.out * dealtBy(mightOf(o), s.level)))); // (the first tick at once)
+  layDot(s, e, 'rend', false, Math.max(1, Math.round(m.unit * d.damage * m.rank('rend') * m.out * dealtBy(mightOf(e), s.level)))); // (the first tick at once)
   empower(s, ownMove(s.cls, 'rend'), e, e.pos, ev);
   aggroCamp(s, e.camp);
 }
 
-/** A DoT (Rend and its twins, Serpent Sting and its twins) on `e` and, for packs (ARPG.dot), on the nearest others round
- *  it, one more with each rank. A fresh one replaces the last. */
-function spreadDot(s: State, e: Enemy, id: 'rend' | 'sting', poison: boolean, dmg: (o: Enemy) => number) {
-  const d = ABILITIES[id], a = ARPG.dot, m = mods(s);
-  // The Rogue's Garrote is on the one enemy (IDENTITY.garrote).
-  if (s.cls === 'rogue') {
-    e.bleedDmg = Math.round(dmg(e) * m.bleeds);
-    e.bleed = IDENTITY.garrote.ticks + m.skill(id).ticks; e.bleedT = 0; e.poison = false;
-    return;
-  }
-  const others = s.enemies.filter(o => targetable(o) && o !== e && len(sub(o.pos, e.pos)) <= a.radius + ENEMIES[o.type].radius)
-    .sort((x, y) => len(sub(x.pos, e.pos)) - len(sub(y.pos, e.pos)));
-  for (const o of [e, ...others.slice(0, a.spread + m.rankN(id) - 1)]) {
-    o.bleed = d.ticks + m.skill(id).ticks; o.bleedT = 0; o.poison = poison; o.bleedDmg = Math.round(dmg(o) * m.bleeds);
-    if (o !== e) aggroCamp(s, o.camp);
-  }
+/** The level 4 DoT (Rend and its twins, Serpent Sting and its twins) laid on its one enemy (Steve 2026-12-27: what's
+ *  aimed at one stays on one). A fresh one replaces the last. */
+function layDot(s: State, e: Enemy, id: 'rend' | 'sting', poison: boolean, dmg: number) {
+  const m = mods(s), d = ownBleed(s.cls) ?? ABILITIES[id];
+  e.bleed = d.ticks + m.skill(id).ticks; e.bleedT = 0; e.poison = poison; e.bleedDmg = Math.round(dmg * m.bleeds);
 }
 
-function chargeImpact(s: State, p: Player, ev: GameEvent[], at: Vec = p.pos) {
+/** The Primary's blow landing on `e` (Charge and its twins), and Shockwave's stun round `at`. */
+function chargeImpact(s: State, p: Player, e: Enemy, ev: GameEvent[], at: Vec = p.pos) {
   empower(s, ownMove(s.cls, 'charge'), null, at, ev);
-  let first = true;
   const m = mods(s), shock = m.shock;
   // Shockwave: everything near where you land (or the hammer does) is stunned too.
   if (shock) {
     for (const e of s.enemies) if (targetable(e) && len(sub(e.pos, at)) < shock.radius) { e.state = 'stunned'; e.t = shock.stun; e.token = false; }
     ev.push({ type: 'shock', pos: { ...at }, radius: shock.radius });
   }
-  for (const e of s.enemies) {
-    if (!targetable(e)) continue;
-    const d = sub(e.pos, at), from = sub(e.pos, p.pos);
-    if (len(d) > CHARGE.splash + ENEMIES[e.type].radius) continue;
-    damageEnemy(s, e, m.chargeDamage * m.rank('charge'), norm(len(d) > 0.01 ? d : from), CHARGE.knock, true, 'charge', first ? CHARGE.hitstop : 0, ev, { crit: m.skill('charge').crit });
-    if (alive(e)) { e.state = 'stunned'; e.t = m.chargeStun; e.token = false; }
-    first = false;
-  }
+  if (!targetable(e)) return;
+  const d = sub(e.pos, at);
+  damageEnemy(s, e, m.chargeDamage * m.rank('charge'), norm(len(d) > 0.01 ? d : sub(e.pos, p.pos)), CHARGE.knock, true, 'charge', CHARGE.hitstop, ev, { crit: m.skill('charge').crit });
+  if (alive(e)) { e.state = 'stunned'; e.t = m.chargeStun; e.token = false; }
 }
 
 

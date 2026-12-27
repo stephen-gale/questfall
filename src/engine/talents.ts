@@ -891,7 +891,7 @@ export const mods = (s: State) => {
     /** Auto attack: seconds between main-hand (and off-hand) swings, their damage, reach, and the weapon's extras. */
     swingTime: ARPG.swing * auto.speed * wt.speed / speed, swingDamage: auto.damage * wt.speed,
     offTime: auto.off ? ARPG.swing * auto.speed * WEAPON_TYPES[kit?.off ?? 'sword'].speed / speed : 0, offDamage: (auto.off ?? 0) * WEAPON_TYPES[kit?.off ?? 'sword'].speed,
-    reach: SWING.reach + wt.reach + ARPG.reach, splash: Math.max(ARPG.splash, SWING.splash[style] + wt.splash) + f(s, 'catch'), swingCrit: wt.crit, swingStagger: wt.stagger,
+    reach: SWING.reach + wt.reach + ARPG.reach, caught: f(s, 'catch'), swingCrit: wt.crit, swingStagger: wt.stagger,
     again: { main: wt.again ?? 0, off: WEAPON_TYPES[kit?.off ?? 'sword'].again ?? 0 },
     /** An ability's damage unit: a normal swing, by style (two-handed abilities hit harder, dual wield's less). */
     unit: NORMAL_SWING * ABILITY_SCALE[style],

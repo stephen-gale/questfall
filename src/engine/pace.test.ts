@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { chargesLeft, newGame, newMove, setStyle, step } from './sim';
 import { addFx, mods, talentFx } from './talents';
 import { CLASSES, kitOf, ratingFor, type ClassId, type Item } from './loot';
-import { ABILITIES, CLASS_ABILITIES, LEADER, PRESS, TICK, bossHp, resourceOf, splashShare, CHARGE, type AbilityId } from './tuning';
+import { ABILITIES, CLASS_ABILITIES, LEADER, PRESS, TICK, bossHp, resourceOf, CHARGE, type AbilityId } from './tuning';
 import { GIVES } from './skills';
 import { detour } from './nav';
 import { standable, zone, zoneSeed, type ZoneKind } from './world';
@@ -88,7 +88,6 @@ describe('pack leaders and bosses', () => {
     expect(share(LEADER.level - 1)).toBe(0); expect(share(30)).toBeGreaterThan(0.01); expect(share(30, 'plains')).toBe(0);
   });
   it('a boss is hardier the higher he stands', () => { expect(bossHp(60) / bossHp(10)).toBeGreaterThan(2.5); });
-  it('swings splash most while you have few skills', () => { expect(splashShare(1)).toBeGreaterThan(splashShare(20)); expect(splashShare(60)).toBe(splashShare(20)); });
 });
 
 describe('the start', () => {

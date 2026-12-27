@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { chargesLeft, inRangeFor, newGame, setStyle, step } from './sim';
 import { abilityFigure, mods } from './talents';
 import { CLASSES, isRanged, kitOf, ratingFor, type ClassId, type Item, type Style } from './loot';
-import { ABILITIES, ENEMIES, TICK, ownMove, rankLevels, type AbilityId, type EnemyType } from './tuning';
+import { ABILITIES, CLASS_ABILITIES, ENEMIES, TICK, TWIN, ownMove, rankLevels, type AbilityId, type EnemyType } from './tuning';
 import { CLASS_SKILLS, IDENTITY, SKILL_FALL, SKILLS, skillOf, strikes, SYNERGY, type SkillId } from './skills';
 import { standable, zone } from './world';
 import type { Enemy, GameEvent, Input, State } from './types';
@@ -31,6 +31,28 @@ function run(s: State, seconds: number, ability: AbilityId | null = null) {
 const hits = (ev: GameEvent[]) => ev.filter((e): e is Extract<GameEvent, { type: 'hit' }> => e.type === 'hit');
 /** Where an enemy stands for each skill to reach it. */
 const spot = (cls: ClassId, id: SkillId): [number, number] => { const k = skillOf(id)!; return k.aim === 'self' ? [0, -2] : k.range && k.range > 5 ? [0, -7] : isRanged(cls) ? [0, -8] : [0, -1.6]; };
+
+describe('what hits one, and what hits a crowd (Steve 2026-12-27: "We need the aoe abilities to mean something")', () => {
+  /** The moves made for a crowd: all else is for the one enemy. */
+  const CROWD: Record<ClassId, readonly AbilityId[]> = {
+    knight: ['cleave', 'thunderclap', 'whirlwind', 'heroicleap', 'bladestorm'], archer: ['trap', 'multishot', 'explosiveshot', 'volley', 'disengage'],
+    mage: ['nova', 'coneofcold', 'blizzard', 'flamestrike', 'meteor'], rogue: ['bladeflurry', 'fanofknives', 'killingspree'], priest: ['holynova', 'psychicscream', 'mindsear', 'halo'],
+    warlock: ['rainoffire', 'howl', 'seedofcorruption', 'inferno'], paladin: ['consecration', 'sealcommand', 'holywrath', 'divinestorm', 'avengersshield'],
+    shaman: ['magmatotem', 'chainlightning', 'earthbind', 'thunderstorm', 'earthquake'], druid: ['swipe', 'roar', 'thrash', 'berserk'], dreadknight: ['marrowcleave', 'gravechill', 'defiledground', 'hoarblast', 'barrowlegion'],
+  };
+  /** How many of a crowd standing close about the target a move (none: auto attacks alone) hurts; the pet's bites aside. */
+  const caught = (cls: ClassId, id: AbilityId | null, style: Style = 'shield') => {
+    const z = isRanged(cls) && !CROWD[cls].includes(id!) ? -6 : -1.6, s = fight(cls, 60, [[0, z], [0.9, z], [-0.9, z], [0.6, z - 1], [-0.6, z - 1]], style), low = !!id && ['execute', 'killshot'].includes(TWIN[id] ?? id);
+    if (low) for (const e of s.enemies) e.hp = e.maxHp * 0.1;
+    s.player.overpowerT = s.player.rapidT = 9; if (id) s.player.swingT = s.player.offT = s.player.shotT = 99;
+    return new Set(hits(run(s, id ? 2.4 : 4, id).events).filter(h => h.kind !== 'pet').map(h => h.id)).size;
+  };
+  for (const cls of CLASSES) it(`${cls}: only the moves made for a crowd hit more than one, and one is learnt before level 20`, () => {
+    for (const id of [null, ...CLASS_ABILITIES[cls]]) if (id && CROWD[cls].includes(id)) expect(caught(cls, id), id).toBeGreaterThan(1); else expect(caught(cls, id), id ?? 'auto attacks').toBeLessThanOrEqual(1);
+    for (const st of ['two', 'dual'] as const) if (!isRanged(cls)) expect(caught(cls, null, st), st).toBe(1);
+    expect(CROWD[cls].some(id => ABILITIES[id].level < 20 && caught(cls, id) > 2)).toBe(true);
+  });
+});
 
 describe('the later skills', () => {
   it('seven a class (the Rogue eight), learnt at even levels to 50, one of them a builder for the big button, all told apart by level', () => {

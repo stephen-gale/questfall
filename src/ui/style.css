@@ -338,12 +338,6 @@ body.firstmove:not(.menu) #ghost { display: block; }
 #questcard .abandon { display: block; margin: 10px auto 0; min-height: 44px; padding: 0 16px; font: 16px var(--title); color: var(--btn-text); text-shadow: var(--outline);
   border: 1px solid #0000; border-radius: 5px; background: var(--btn-alt); box-shadow: var(--btn-edge), 0 3px 8px #0008; } /* (a full button: Steve 2026-12-19, faded it looked disabled) */
 #questcard .abandon.sure { color: #fff; background: linear-gradient(#8a2a18, #6a1e10 55%, #4a140a); }
-/* Make Active Quest: first of the options (Steve 2026-12-19), steel; the active one's to clear it. */
-#questcard .track { display: block; margin: 14px auto 10px; min-height: 44px; padding: 0 16px; font: 16px var(--title); color: var(--btn-text); text-shadow: var(--outline);
-  border: 1px solid #0000; border-radius: 5px; background: var(--btn-alt); box-shadow: var(--btn-edge), 0 3px 8px #0008; }
-/* The active quest in the log: a little gold arrow head before its name. */
-#quests .q.active .lb::before { content: ''; display: inline-block; width: 9px; height: 10px; margin-right: 5px; vertical-align: -1px; background: linear-gradient(#ffe08a, #d9a536);
-  clip-path: polygon(100% 50%, 0 0, 30% 50%, 0 100%); filter: drop-shadow(0 0 3px #ffb020); }
 /* The breadcrumb in the quest log: the quests have moved, fly there. */
 #quests .q.crumb span { color: #e8c872; } #quests .q.crumb { cursor: default; }
 /* The flight master's list of zones: a row each (name, and what kind of place), those your quests need marked. */
@@ -1035,7 +1029,7 @@ body:has(#overlay.on) :is(#pause, #gmute) { visibility: hidden; }
 #guide svg { position: absolute; width: 44px; height: 44px; left: -22px; top: -22px; fill: #ffd040; stroke: #3a2606; stroke-width: 2.5; stroke-linejoin: round;
   filter: drop-shadow(0 0 6px #ffb02088) drop-shadow(0 2px 2px #000a); }
 body.menu #guide { display: none; }
-/* The active quest's golden arrow head, round him (view.questArrow): soft glow, no outline. */
+/* The quests' golden arrow head, round him (view.questArrow): soft glow, no outline. */
 #qarrow { position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 3; }
 #qarrow[hidden], body.menu #qarrow { display: none; }
 #qarrow svg { position: absolute; width: 34px; height: 34px; left: -17px; top: -17px; filter: drop-shadow(0 0 5px #ffb020aa) drop-shadow(0 2px 3px #000b); }
@@ -1335,7 +1329,7 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 #questcard .card .ask { margin: 0 0 6px; text-align: left; font-size: 14px; }
 #questcard .card .ask + .where { text-align: left; margin: 0 0 10px; }
 #questcard .card.quest .prog, #questcard .card.quest h3 + .reward { text-align: left; font-size: 14px; }
-#questcard .card.log > :is(.track, .ok, .abandon) { display: block; width: 210px; margin: 10px auto 0; }
+#questcard .card.log > :is(.ok, .abandon) { display: block; width: 210px; margin: 10px auto 0; }
 /* Money: gold, silver and copper coins after each number (src/ui/money.ts) */
 .money { white-space: nowrap; }
 .money b { font-weight: 700; color: #fff; }

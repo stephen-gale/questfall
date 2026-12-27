@@ -1,5 +1,5 @@
 // The playtest bot: plays any class in any zone as a middling player would, following the game's own arrow.
-import { newGame, setStyle, step, inRangeFor, chargesLeft, questWay, boardAt, canRevive, tracked, bountiesReady, zoneQuests, casting, tidyBounties } from '../../src/engine/sim';
+import { newGame, setStyle, step, inRangeFor, chargesLeft, questWay, boardAt, canRevive, bountiesReady, zoneQuests, casting, tidyBounties } from '../../src/engine/sim';
 import { mods, talentLock, pointsAt, CLASS_TALENTS, QUESTS, killQuest } from '../../src/engine/talents';
 import { isRanged, kitOf, rollItem, slotsFor, usable, epicItem, hasSet, SETS, type ClassId } from '../../src/engine/loot';
 import { TICK, TWIN, ABILITIES, ENEMIES, isBoss, PASSIVE, type AbilityId } from '../../src/engine/tuning';
@@ -155,6 +155,8 @@ export class Play {
     if (Math.abs(hp - this.fightHp) < 0.5) { if (++this.fightT > 20 / TICK) { this.note('fight going nowhere', `${e.type} ${e.state} ${d.toFixed(1)} m, at ${e.pos.x.toFixed(1)},${e.pos.z.toFixed(1)} hp ${Math.round(e.hp)}/${e.maxHp}`); this.ignore.set(e.id, this.ticks + 3600); this.fightT = 0; } } else { this.fightT = 0; this.fightHp = hp; }
     this.still = 0; this.last = { ...this.s.player.pos };
   }
+  /** The one quest to follow the arrow for, others left be (none: whichever's nearest, as the game's). */
+  only: string | null = null;
   /** Follow the arrow (or `goal`), fighting what comes, until `done` or the time's up. */
   play(limit: number, done: () => boolean, goal?: () => Vec | null, want?: (e: any) => boolean): boolean {
     const end = this.ticks + limit / TICK; let k = 0, none = 0;
@@ -165,7 +167,7 @@ export class Play {
       if (e) { this.fight(e); k = 0; none = 0; continue; }
       if (p.hp < p.maxHp * +(process.env.REST ?? 0.6) && !p.flight) { this.do({ loot: true }); if (++none > 60 / TICK) { this.note('health never comes back', `${p.hp}/${p.maxHp}`); none = 0; p.hp = p.maxHp; } continue; }
       if (goal) { const g = goal(); if (!g) { this.do({}); if (++none > 30 / TICK) { this.note('nowhere to go'); return false; } continue; } none = 0; this.toward(g, k++, { loot: k % 30 === 0 }); continue; }
-      if (k++ % 12 === 0) this.way = questWay(this.s);
+      if (k++ % 12 === 0) this.way = questWay(this.only ? { ...this.s, givers: this.s.givers.filter(g => g.quest === this.only) } : this.s);
       if (!this.way) { this.do({}); if (++none > 30 / TICK) { this.note('the arrow leads nowhere'); return false; } continue; }
       none = 0;
       if (D(this.way.target, p.pos) < 1 || D(this.way.at, p.pos) < 0.6) { this.do({ loot: true }); this.mark++; if (this.mark % (20 / TICK) === 0) this.note('at the arrow with nothing there', JSON.stringify(this.way.target)); continue; }
@@ -174,4 +176,4 @@ export class Play {
     return done();
   }
 }
-export { D, zoneQuests, QUESTS, killQuest, boardAt, tracked, bountiesReady, tidyBounties, zone, zoneSeed, standable, GUARDIANS, ENEMIES, TICK };
+export { D, zoneQuests, QUESTS, killQuest, boardAt, bountiesReady, tidyBounties, zone, zoneSeed, standable, GUARDIANS, ENEMIES, TICK };

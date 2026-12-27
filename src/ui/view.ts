@@ -134,7 +134,7 @@ type LootColours = { beam: number; gem: number; head: number; trail: number };
  *  above which it may rise, and how many good checks in a row before it rises. */
 /** Where the guide arrow may sit: px in from the sides, below the top of the screen (the bars) and above its bottom
  *  (the buttons). */
-/** The active quest's arrow head round him on the screen: from his middle (m up from his feet), how far out (px), how
+/** The quest arrow head round him on the screen: from his middle (m up from his feet), how far out (px), how
  *  far it nudges on (px), and how close to the objective it shows (m: there, no need). */
 const QUEST_ARROW = { mid: 0.9, out: 72, nudge: 5, near: 5 };
 /** The dead left lying (Steve, 2026-12-23, as WoW): at most `most` (the oldest sinks away as another falls), none further
@@ -915,7 +915,7 @@ export class View {
   private meteors!: Meteors;
   private skillFx!: SkillFx; private looks!: SkillLooks; private channels = 0; // (how many channelled spells so far)
   private bang: THREE.Sprite;
-  /** The active quest's golden arrow head, round him on the side the way there leaves (questArrow). */
+  /** The quests' golden arrow head, round him on the side the way there leaves (questArrow). */
   private qArrow = document.getElementById('qarrow')!;
   private trail: SwordTrail;
   private time = 0;
@@ -1188,7 +1188,7 @@ export class View {
     el.style.transform = `translate(${ox + dx * (k + bob)}px, ${oy + dy * (k + bob)}px) rotate(${Math.atan2(dy, dx)}rad)`;
   }
 
-  /** The active quest's golden arrow head (Steve 2026-12-19): on the screen, round him on the side the way to its
+  /** The quests' golden arrow head (Steve 2026-12-19): on the screen, round him on the side the way to the
    *  nearest objective leaves (`way`: from questWay), pointing along it and nudging that way; gone when there's none,
    *  he's there, or he's flying. (Drawn in the world it showed only its edge, or hid behind him, as the camera swung.) */
   questArrow(way: { at: { x: number; z: number }; target: { x: number; z: number } } | null) {

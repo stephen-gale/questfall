@@ -14,7 +14,7 @@ import { MAX_LEVEL, TALENT_LEVEL, abilityFigure, withRank, rankGain, con, type C
 import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleIn, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
-import { mightOf, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, raresUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questSpots, questWay, tracked, questDef, step, townOf } from './engine/sim';
+import { mightOf, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, raresUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questSpots, questWay, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, sceneKind, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { CITIES, CITY_LABEL, cityName, cityOf, cityless, homeSide, seedFor, sideOf, type City } from './engine/sides';
@@ -120,7 +120,7 @@ const PAD_KEY = 'laststand-joystick';
 type MoveMode = 'drag' | 'pad' | 'arrows';
 const moveMode = (): MoveMode => (isTablet(innerWidth, innerHeight) ? 'pad' : 'drag'); // (Last Stand, Steve 2026-12-19: one-handed as Questfall: drag anywhere, or drag the big button, to move)
 const guideOn = () => localStorage.getItem(GUIDE_KEY) === '1';
-/** The active quest's arrow head round him (Settings, on unless switched off: Steve 2026-12-19). */
+/** The quest arrow head round him (Settings, on unless switched off: Steve 2026-12-19). */
 const QARROW_KEY = 'laststand-quest-arrow';
 const qArrowOn = () => localStorage.getItem(QARROW_KEY) !== '0';
 /** Helper tips (Steve 2026-12-20, Settings): the bag-full reminder and the red line for an ability short of its resource. */
@@ -411,7 +411,7 @@ async function start() {
     }).join('');
   };
   void mapIcons().then(() => { mapGoalsKey = ''; }); // (opened before they'd come: the list drawn again)
-  const pickOnMap = (k: number | null) => { mapPick = k; if (k !== null && state.givers[k].status === 'taken') pendingTrack = k; sfx.pick(); if (mapZone) showZoneMap(mapZone); }; // (it's the active quest from then on)
+  const pickOnMap = (k: number | null) => { mapPick = k; sfx.pick(); if (mapZone) showZoneMap(mapZone); };
   wmGoals.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-k]'); if (!b) return; wmSay.hidden = true; const k = Number(b.dataset.k); pickOnMap(mapPick === k ? null : k); });
   wmCanvas.addEventListener('click', e => {
     const at = wmCanvas.getBoundingClientRect(), found = zoneMap.at(e.clientX - at.left, e.clientY - at.top), ks = [...new Set(found.flatMap(f => f.k ?? []))], said = [...new Set(found.flatMap(f => f.mark?.name ?? []))];
@@ -444,41 +444,41 @@ async function start() {
   /** What a level brings that you didn't have: an ability, a fighting style or riding. */
   const LEARN_LINE: Record<string, string> = {
     ...Object.fromEntries(Object.entries(SKILLS).map(([id, k]) => [id, k.line])),
-    heroic: 'Strikes instantly for heavy damage', charge: 'Rushes to an enemy and stuns it. Generates Rage', cleave: 'Strikes two enemies',
-    rend: 'Makes your target and two enemies near it bleed. May ready Overpower', thunderclap: 'Damages and slows all nearby enemies', overpower: 'Deals heavy damage. Usable after a dodge or parry, or when Rend readies it',
-    arcane: 'Deals heavy damage instantly', concussive: 'Damages and slows your target. Generates Focus', multishot: 'Shoots your target and four enemies near it', sting: 'Poisons your target and two enemies near it',
-    mark: 'Arcane Shot increases the damage your target takes', rapidfire: 'Shoots your target. Usable after a critical strike', pierce: 'Auto Shot also strikes the enemy behind your target', pet: 'Summons a beast to fight for you. Tamed at the archery range', sunder: 'Heroic Strike increases the damage your target takes', killshot: 'Deals heavy damage. Usable on enemies under 20% health', trap: 'Places a trap that slows enemies\' attacks', quiver: 'Allows you to wear a quiver',
+    heroic: 'Strikes instantly for heavy damage', charge: 'Rushes to an enemy and stuns it. Generates Rage', cleave: 'Strikes up to four enemies',
+    rend: 'Makes your target bleed. May ready Overpower', thunderclap: 'Damages and slows all nearby enemies', overpower: 'Deals heavy damage. Usable after a dodge or parry, or when Rend readies it',
+    arcane: 'Deals heavy damage instantly', concussive: 'Damages and slows your target. Generates Focus', multishot: 'Shoots your target and four enemies near it', sting: 'Poisons your target',
+    mark: 'Arcane Shot increases the damage your target takes', rapidfire: 'Shoots your target. Usable after a critical strike', pet: 'Summons a beast to fight for you. Tamed at the archery range', sunder: 'Heroic Strike increases the damage your target takes', killshot: 'Deals heavy damage. Usable on enemies under 20% health', trap: 'Places a trap that slows enemies\' attacks', quiver: 'Allows you to wear a quiver',
     ...Object.fromEntries((['pummel', 'scatter', 'kick', 'rebuke', 'bash', 'counterspell', 'silence', 'spelllock', 'windshear', 'throttle'] as const).map(id => [id, 'Interrupts your target\'s spell'])),
     execute: 'Deals heavy damage. Usable on enemies under 20% health', two: 'Allows you to use two-handed weapons', dual: 'Allows you to use a weapon in each hand', riding: 'Allows you to ride a mount',
     // The Mage's
-    fireblast: 'Deals Fire damage instantly', frostbolt: 'Damages and slows your target. Generates Mana', missiles: 'Fires a stream of missiles at your target', ignite: 'Burns your target and two enemies near it',
-    weakness: 'Fire Blast increases all damage your target takes', wandspec: 'Shoot also strikes the enemy behind your target', nova: 'Slows the attacks of all nearby enemies', icelance: 'Deals Frost damage, increased against slowed enemies. Usable after a critical strike',
+    fireblast: 'Deals Fire damage instantly', frostbolt: 'Damages and slows your target. Generates Mana', missiles: 'Fires a stream of missiles at your target', ignite: 'Burns your target',
+    weakness: 'Fire Blast increases all damage your target takes', wandspec: 'Increases the damage of Shoot', nova: 'Slows the attacks of all nearby enemies', icelance: 'Deals Frost damage, increased against slowed enemies. Usable after a critical strike',
     pyroblast: 'Deals heavy Fire damage. Usable on enemies under 20% health', orb: 'Allows you to hold an orb in your off hand',
     // The Rogue's
-    cheapshot: 'Rushes to an enemy and stuns it. Generates Energy', sinister: 'Strikes instantly for heavy damage', bladeflurry: 'Strikes two enemies',
+    cheapshot: 'Rushes to an enemy and stuns it. Generates Energy', sinister: 'Strikes instantly for heavy damage', bladeflurry: 'Strikes up to four enemies',
     garrote: 'Makes your target bleed', expose: 'Sinister Strike increases the damage your target takes', riposte: 'Deals heavy damage. Usable after a dodge or parry',
     fanofknives: 'Damages and slows all nearby enemies', eviscerate: 'Deals heavy damage. Usable on enemies under 20% health', duals: 'Allows you to use a weapon in each hand',
     // The Priest's
-    smite: 'Damages and slows your target. Generates Mana', mindblast: 'Deals Shadow damage instantly, increased against enemies suffering Shadow Word: Pain', holynova: 'Damages your target and enemies near it', swpain: 'Deals Shadow damage over time to your target and two enemies near it',
+    smite: 'Damages and slows your target. Generates Mana', mindblast: 'Deals Shadow damage instantly, increased against enemies suffering Shadow Word: Pain', holynova: 'Damages your target and enemies near it', swpain: 'Deals Shadow damage over time to your target',
     weaving: 'Mind Blast increases all damage your target takes', pwshield: 'Shields you from damage. Restored between fights', psychicscream: 'Slows the attacks of all nearby enemies',
     mindflay: 'Damages and slows your target. Usable after a critical strike', holyfire: 'Deals heavy Holy damage. Usable on enemies under 20% health',
     // The Warlock's
-    deathcoil: 'Damages and slows your target. Generates Mana', shadowbolt: 'Deals Shadow damage instantly', rainoffire: 'Rains fire on your target and enemies near it', corruption: 'Corrupts your target and two enemies near it, dealing damage over time',
+    deathcoil: 'Damages and slows your target. Generates Mana', shadowbolt: 'Deals Shadow damage instantly', rainoffire: 'Rains fire on your target and enemies near it', corruption: 'Corrupts your target, dealing damage over time',
     shadowvuln: 'Shadow Bolt increases all damage your target takes', demon: 'Summons a demon to fight for you: Imp, Voidwalker (level 10), Succubus (20) or Felhunter (30). Chosen at the Slaughtered Lamb', howl: 'Slows the attacks of all nearby enemies',
     shadowburn: 'Deals Shadow damage. Usable after a critical strike', drainsoul: 'Drains the soul of your target. Usable on enemies under 20% health',
     // The Paladin's
-    hammerjustice: 'Throws a hammer that stuns an enemy. Generates Mana', judgement: 'Deals Holy damage instantly, increased against stunned enemies', sealcommand: 'Strikes two enemies', consecration: 'Burns enemies on the ground around you and heals you',
+    hammerjustice: 'Throws a hammer that stuns an enemy. Generates Mana', judgement: 'Deals Holy damage instantly, increased against stunned enemies', sealcommand: 'Strikes up to four enemies', consecration: 'Burns enemies on the ground around you and heals you',
     crusader: 'Judgement increases the damage your target takes', reckoning: 'Deals heavy damage. Usable after a dodge or parry', holywrath: 'Damages and slows all nearby enemies', hammerwrath: 'Deals heavy damage. Usable on enemies under 20% health',
     // The Death Knight's
-    gravegrip: 'Pulls an enemy to you and stuns it. Generates Runic Power', rimestrike: 'Deals Frost damage instantly', marrowcleave: 'Strikes two enemies', blightstrike: 'Infects your target and two enemies near it, dealing damage over time',
+    gravegrip: 'Pulls an enemy to you and stuns it. Generates Runic Power', rimestrike: 'Deals Frost damage instantly', marrowcleave: 'Strikes up to four enemies', blightstrike: 'Infects your target, dealing damage over time',
     gravechill: 'Damages and slows all nearby enemies', grimanswer: 'Deals heavy damage. Usable after a dodge or parry', reap: 'Deals heavy damage. Usable on enemies under 20% health',
     creepingrot: 'Frost Strike increases the damage your target takes', thrall: 'Summons a ghoul to fight for you',
     // The Shaman's
-    frostshock: 'Damages and slows your target. Generates Mana', lightningbolt: 'Deals Nature damage instantly', chainlightning: 'Strikes your target and enemies near it', flameshock: 'Burns your target and two enemies near it',
+    frostshock: 'Damages and slows your target. Generates Mana', lightningbolt: 'Deals Nature damage instantly', chainlightning: 'Strikes your target and enemies near it', flameshock: 'Burns your target',
     stormstrike: 'Lightning Bolt increases all damage your target takes', searing: 'Summons a totem that attacks your target', earthbind: 'Summons a totem that slows the attacks of nearby enemies',
     earthshock: 'Deals Nature damage. Usable after a critical strike', elemastery: 'Deals heavy damage and always crits. Usable on enemies under 20% health',
     // The Druid's
-    pounce: 'Leaps to an enemy and stuns it. Generates Rage or Energy', claw: 'Strikes instantly for heavy damage', swipe: 'Strikes two enemies', rake: 'Makes your target and two enemies near it bleed',
+    pounce: 'Leaps to an enemy and stuns it. Generates Rage or Energy', claw: 'Strikes instantly for heavy damage', swipe: 'Strikes up to four enemies, or six in Bear Form', rake: 'Makes your target bleed',
     faeriefire: 'Claw increases the damage your target takes', shred: 'Deals heavy damage. Usable after a dodge or parry', roar: 'Damages and slows all nearby enemies', bite: 'Deals heavy damage. Usable on enemies under 20% health',
     cat: 'Allows you to fight in Cat Form, using Energy',
   };
@@ -523,7 +523,7 @@ async function start() {
     const cd = m.cooldown(id), held = m.charges(id);
     const A = ABILITIES;
     const detail: Partial<Record<AbilityId, string>> = {
-      charge: id === 'hammerjustice' ? `Thrown at an enemy up to ${CHARGE.range} m away: a ${secs(m.chargeStun)} sec stun.` : `Rushes an enemy up to ${CHARGE.range} m away: a ${secs(m.chargeStun)} sec stun to all within ${CHARGE.splash} m, and starts your attacks.`,
+      charge: id === 'hammerjustice' ? `Thrown at an enemy up to ${CHARGE.range} m away: a ${secs(m.chargeStun)} sec stun.` : `Rushes an enemy up to ${CHARGE.range} m away: a ${secs(m.chargeStun)} sec stun, and starts your attacks.`,
       heroic: `An extra ${pc(A.heroic.bonus)} of ${unit}'s damage.`,
       cleave: `Hits ${m.cleaveTargets} enemies, each for an extra ${pc(A.cleave.bonus)} of ${unit}.`,
       rend: (d => `${d.ticks} hits over ${d.ticks * d.every} sec, each ${pc(d.damage)} of ${unit}.`)(ownBleed(CLS) ?? A.rend),
@@ -996,7 +996,7 @@ async function start() {
     if (movedFor > 0 && ghosting() && (movedFor >= HINT.moved || fresh && (away || byBoard()))) { did('move'); usedBuilding('move'); }
     const was = due;
     due = quiet ? null : hintDue({ town, ghost: state.phase === 'ghost', moving: movedFor > 0, fighting: fighting(), bigReady: !whyNot(BIG),
-      offers: boardCalls(state), handIn: bountiesReady(state), arrow: qArrowOn() && !state.rift?.on && !!trackWay && taken.some(g => g.where === here), skill: firstSkill(), gear: !!profile.upgrade, first, map, away, fresh, unmoved: ghosting() }, done);
+      offers: boardCalls(state), handIn: bountiesReady(state), arrow: qArrowOn() && !state.rift?.on && !!arrowWay && taken.some(g => g.where === here), skill: firstSkill(), gear: !!profile.upgrade, first, map, away, fresh, unmoved: ghosting() }, done);
     dueFor = due === was ? dueFor + dt : 0;
     const say = !(told && !quiet) && due && dueFor >= (due === 'big' ? HINT.fight : due === 'move' ? HINT.first : due === 'board' && first || due === 'map' || fresh && (due === 'back' || due === 'handIn') ? 0 : HINT.wait) ? due : null;
     if (told && !quiet && (told.left -= dt) <= 0) told = null;
@@ -1044,7 +1044,7 @@ async function start() {
   /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
   let riftHop: string | null = null; // (just stepped through a portal: what to call where it leads, till it's shown)
   let pendingRift: Input['rift'] = null, pendingTrade: Input['trade'] = null;
-  let pendingTrack: number | null | undefined, pendingTalk: number | null = null, pendingAbandon: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingCity: City | null = null, pendingTame: PetFamily | null = null, pendingRelease = false, pendingRevive = false, pendingLoot = false, pendingBoard: ZoneKind | null = null, pendingBoardQuest: QuestId | null = null, pendingVisit: 'trainer' | 'market' | null = null;
+  let pendingTalk: number | null = null, pendingAbandon: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingCity: City | null = null, pendingTame: PetFamily | null = null, pendingRelease = false, pendingRevive = false, pendingLoot = false, pendingBoard: ZoneKind | null = null, pendingBoardQuest: QuestId | null = null, pendingVisit: 'trainer' | 'market' | null = null;
   const whereLine = (k: ZoneKind) => k === 'town' ? cityName(state.townSeed) : BIOME_LABEL[k];
   /** Who gave you a quest you have on (in the log: the one you took it from, though an errand's out with someone else now). */
   const giverName = (g: Giver, k: number) => g.status === 'done' && g.dest ? giverOf(g.where as WildKind, g.at ?? k, side()).name : personOf(g, k).name;
@@ -1138,7 +1138,6 @@ async function start() {
       + `<h3>Rewards</h3>`
       + (rewards.length ? `<p class="rwlabel">${label}</p><div class="rewards">${tiles}</div><div class="rwinfo">${choose ? '<p class="hint">Tap the reward you want</p>' : ''}</div>` : '')
       + `<p class="reward">${rewards.length ? 'You will also receive' : 'You will receive'}: <b>${giverXp(state, g)} XP</b>${rewards.length || g.quest === 'letter' ? '' : ' and an item'}${g.where === state.questZone ? ` <span class="bonus">(${QUEST.bonus}× bonus zone)</span>` : ''}</p>${paysMats(g)}`
-      + (!byGiver && !told && (g.status === 'taken' || g.status === 'done') ? `<button class="track${tracked(state) === k ? ' on' : ''}">${tracked(state) === k ? 'Clear Active Quest' : 'Make Active Quest'}</button>` : '') // (at the top of the options: Steve 2026-12-19)
       + (act === 'Accept' ? `<div class="acts"><button class="ok">Accept</button><button class="decline">Decline</button></div>` : `<button class="ok"${choose ? ' disabled' : ''}>${act || 'OK'}</button>`)
       + (!byGiver && !g.risen && (g.status === 'taken' || g.status === 'done') ? '<button class="abandon">Abandon Quest</button>' : '') + '</div>';
     questCard.hidden = false; cardAt = performance.now();
@@ -1153,8 +1152,6 @@ async function start() {
     for (const b of questCard.querySelectorAll<HTMLElement>('[data-rw]')) b.addEventListener('click', () => { const j = Number(b.dataset.rw); sfx.pick(); if (choose) { show(j); picked = j; ok.disabled = false; questCard.querySelector('.card')?.classList.add('picked'); } else show(open === j ? -1 : j); });
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     ok.addEventListener('click', () => { if (act) { pendingTalk = k; pendingPick = Math.max(0, picked); } else sfx.pick(); closeQuest(); });
-    // Make Active Quest: the golden arrow head at his feet leads to it (again: no active quest).
-    questCard.querySelector('.track')?.addEventListener('click', () => { pendingTrack = tracked(state) === k ? null : k; sfx.pick(); closeQuest(); });
     // Abandon Quest (from the log, WoW's): asked once more, then given up; its giver offers it again.
     const ab = questCard.querySelector<HTMLButtonElement>('.abandon');
     ab?.addEventListener('click', () => {
@@ -1190,7 +1187,7 @@ async function start() {
     const list = state.givers.map((g, k) => ({ g, k })).filter(x => x.g.status === 'taken' || x.g.status === 'done');
     const now = performance.now();
     const counting = (id: string) => (countUntil.get(id) ?? 0) > now;
-    const key = list.map(x => `${x.k}:${x.g.quest}:${x.g.have}:${x.g.status}:${counting(`${x.k}:${x.g.quest}`)}`).join('|') + `|${state.crumb ?? ''}|${tracked(state)}|${hereKind(state)}`;
+    const key = list.map(x => `${x.k}:${x.g.quest}:${x.g.have}:${x.g.status}:${counting(`${x.k}:${x.g.quest}`)}`).join('|') + `|${state.crumb ?? ''}|${hereKind(state)}`;
     if (key === questsKey) return;
     questsKey = key;
     const ticks: [HTMLElement, number][] = [];
@@ -1211,7 +1208,7 @@ async function start() {
       // (Done: the objective at its full count, in green; with every bounty done, where to hand them in.)
       const all = !!state.bounty && !isErrand(g.quest) && !g.risen && allDone(state, g.where) && !counting(id);
       if (all && lines.has(g.where)) continue; // (a zone's three done: one line for them all)
-      put(g.where, `<button class="q${g.status === 'done' ? ' done' : ''}${tracked(state) === k ? ' active' : ''}" data-giver="${k}"${up ? ` data-tick="${Math.min(had, q.need)}"` : ''}>${all ? '<span class="lb">Hand in at the board</span>' : track(q, g.have, g)}</button>`);
+      put(g.where, `<button class="q${g.status === 'done' ? ' done' : ''}" data-giver="${k}"${up ? ` data-tick="${Math.min(had, q.need)}"` : ''}>${all ? '<span class="lb">Hand in at the board</span>' : track(q, g.have, g)}</button>`);
     }
     const zl = (k: ZoneKind) => ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] ?? 0;
     const doneIn = (k: ZoneKind) => list.filter(x => x.g.where === k).every(x => x.g.status === 'done') ? 1 : 0; // (Steve 2026-12-20: completed ones at the bottom)
@@ -2969,7 +2966,7 @@ async function start() {
   let last = performance.now();
   let skipFlight = false;
   let goal: ReturnType<typeof objective> = null, goalAt = 0, goalQuest = '';
-  let trackWay: ReturnType<typeof questWay> = null, trackAt = 0, trackKey = '';
+  let arrowWay: ReturnType<typeof questWay> = null, arrowAt = 0, arrowKey = '';
   // The frame-rate counter (Settings → Frame rate): frames a second over each half second, and the resolution the
   // adaptive scaling has settled on (a slow phone drops resolution before it drops frames).
   let fpsN = 0, fpsT = performance.now();
@@ -3002,7 +2999,6 @@ async function start() {
           const inp = toWorld(controls.read());
           if (ghosting() && (movedFor > 0 || inp.move.x || inp.move.z) && movedFor < HINT.moved) movedFor += TICK; // (from their first step: guide)
           inp.bagFull = profile.bag.length >= bagSize(profile); inp.bagRoom = Math.max(0, bagSize(profile) - profile.bag.length); inp.stacks = openStacks(profile); inp.noJunk = profile.leaveTrash; inp.raresGot = raresSlain(); // (gear looted past it stays in the body) // (a quest's reward then lands at your feet, and loot stays on the ground)
-          if (pendingTrack !== undefined) { inp.track = pendingTrack; pendingTrack = undefined; }
           if (pendingAbandon !== null) { inp.abandon = pendingAbandon; pendingAbandon = null; }
           if (pendingTalk !== null) { inp.talk = pendingTalk; inp.pick = pendingPick; pendingTalk = null; pendingPick = 0; }
           if (pendingHearth) { inp.hearth = true; pendingHearth = false; }
@@ -3318,11 +3314,11 @@ async function start() {
     const gk = `${state.worldSeed}:${state.givers.map(g => `${g.quest}:${g.status}`).join(',')}:${state.boss}:${state.phase}`;
     if (now - goalAt > 250 || goalQuest !== gk) { goal = objective(state); goalAt = now; goalQuest = gk; }
     view.pointTo(guideOn() || state.phase === 'ghost' || (state.level < GUIDE_UNTIL && !questsOn(state)) ? goal : null, state.phase === 'dead'); // (the waypoint arrow, if switched on in Settings; a ghost's always, to its corpse; a new character's below level 3 with no quest, to a giver)
-    // The active quest's golden arrow head at his feet, worked out as often (and at once when it changes).
-    const tk = `${tracked(state)}:${state.rift?.zone}:${!!state.rift?.home}:${gk}`;
-    if (now - trackAt > 250 || trackKey !== tk) { trackWay = questWay(state); trackAt = now; trackKey = tk; }
+    // The golden arrow head round him, to the nearest quest objective, worked out as often (and at once when the quests change).
+    const tk = `${state.rift?.zone}:${!!state.rift?.home}:${gk}`;
+    if (now - arrowAt > 250 || arrowKey !== tk) { arrowWay = questWay(state); arrowAt = now; arrowKey = tk; }
     guide(realDt);
-    view.questArrow(!qArrowOn() ? null : saying === 'train' || saying === 'board' || saying === 'handIn' ? skillWay() : trackWay); // (unless switched off in Settings; a new character's way to the board, or to their first skill, while its hint is up)
+    view.questArrow(!qArrowOn() ? null : saying === 'train' || saying === 'board' || saying === 'handIn' ? skillWay() : arrowWay); // (unless switched off in Settings; a new character's way to the board, or to their first skill, while its hint is up)
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
