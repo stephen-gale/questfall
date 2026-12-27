@@ -1,5 +1,5 @@
-// The zone's map (Steve 2026-12-26: "see how Questie does it"): the land painted as WoW's own maps are, its found places
-// named, and over it what Questie puts there: a small picture at each stand of a quest's mobs or things, by what you do
+// The zone's map (Steve 2026-12-26: "see how Questie does it"): the land painted as WoW's own maps are, its town
+// named (the rest as you tap them: Steve 2026-12-27, "All the names makes it look very busy"), and over it what Questie puts there: a small picture at each stand of a quest's mobs or things, by what you do
 // (a sword to slay, a bag to collect, a cog to use, a glass to find, a skull for a boss), a colour to each quest. Tapping one
 // says what it's for; picking a quest in the list under it fades the others.
 import { FAR_LOOK } from './farLooks';
@@ -128,17 +128,17 @@ export function pinOf(kind: MapIcon, colour: string, px: number) {
   const rim = g.createLinearGradient(14, 8, 50, 56); rim.addColorStop(0, '#fff8e2'); rim.addColorStop(0.45, colour); rim.addColorStop(1, shade(colour, 0.5));
   g.save(); soft(g, px * 0.09); disc(28, rim); g.restore();
   const face = g.createRadialGradient(26, 22, 3, 32, 32, 26); face.addColorStop(0, shade(colour, 0.62)); face.addColorStop(1, shade(colour, 0.24)); disc(24, face);
-  if (pic?.naturalWidth) { g.imageSmoothingQuality = 'high'; g.save(); soft(g, px * 0.06); g.drawImage(pic, 7, 6, 50, 50); g.restore(); pins.set(id, c); }
+  if (pic?.naturalWidth) { g.imageSmoothingQuality = 'high'; g.save(); soft(g, px * 0.06); g.drawImage(pic, 12.5, 11.5, 39, 39); /* (clear of the rim all round: Steve 2026-12-27) */ g.restore(); pins.set(id, c); }
   return c;
 }
 
-const PIN = 29, NAME = 12.5; // css px
+const PIN = 29, NAME = 14; // css px
 const boxes = (a: number[], b: number[]) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
 
 export class ZoneMap {
   private land: { seed: number; img: HTMLCanvasElement } | null = null;
   private under: { id: string; img: HTMLCanvasElement } | null = null;
-  private taken: number[][] = []; // (the names' boxes, for the pictures to keep off)
+  private taken: number[][] = []; // (the town's name, its box, for the pictures to keep off)
   /** What was last drawn, for a tap. */
   spots: Spot[] = [];
   constructor(private el: HTMLCanvasElement, private mini: MiniMap) { void mapIcons(); }
@@ -179,14 +179,12 @@ export class ZoneMap {
     }
     for (const o of goals) {
       if (o.glyph) { glyphMark(g, X(o.x), Y(o.z), 24, o.glyph); continue; }
-      // (A boss: above his room's name, if he's standing on it.)
-      const x = X(o.x), y = Y(o.z), name = this.taken.find(e => boxes([x - 8, y - 8, x + 8, y + 8], e));
-      put('boss', '#d8482e', x, name ? Math.max(PIN / 2, name[1] - PIN * 0.4) : y);
+      put('boss', '#d8482e', X(o.x), Y(o.z));
     }
     arrow(g, X(p.x), Y(p.z), 1.5, facing, 0);
   }
 
-  /** What stays put: the land, what's not been found, the towns and the names (drawn again only when one of them changes). */
+  /** What stays put: the land, what's not been found, the towns and the town's name (drawn again only when one of them changes). */
   private lay(seed: number, z: Zone, w: number, h: number, dpr: number, k: number, X: (x: number) => number, Y: (y: number) => number, fog: { all: Place[]; hidden: Place[] }) {
     const o = canvas(w, h), g = o.getContext('2d')!, d = z.dungeons[0], b = this.mini.bounds, box = [X(b.x0), Y(b.z0), (b.x1 - b.x0) * k, (b.z1 - b.z0) * k] as const;
     g.scale(dpr, dpr); g.imageSmoothingQuality = 'high';
@@ -198,21 +196,21 @@ export class ZoneMap {
     if (d && fog.hidden.length) g.drawImage(paintFog(d, fog.all, fog.hidden), ...box);
     this.taken = [];
     g.font = `${NAME}px Marcellus, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    fog.all.forEach((q, n) => {
-      if (fog.hidden.includes(q)) return;
-      // (On two lines if it's long; moved a little if it would lie over another.)
-      const words = q.name.split(' '), cut = words.length > 1 && q.name.length > 10 ? words.slice(1).reduce((a, _, i) => { const l = (m: number) => Math.max(words.slice(0, m).join(' ').length, words.slice(m).join(' ').length); return l(i + 1) < l(a) ? i + 1 : a; }, 1) : 0;
-      const lines = cut ? [words.slice(0, cut).join(' '), words.slice(cut).join(' ')] : [q.name], half = Math.max(...lines.map(l => g.measureText(l).width)) / 2 + 2, tall = lines.length * NAME * 0.55 + 1;
-      let at = [0, 0], cost = Infinity;
-      for (const dy of n ? [0, 12, -12, 24, -24] : [22, -22, 30]) for (const dx of [0, 14, -14, 28, -28]) {
-        const x = Math.max(half + 3, Math.min(w / dpr - half - 3, X(q.x) + dx)), y = Math.max(tall + 3, Math.min(h / dpr - tall - 3, Y(q.z) + dy)), c = this.taken.reduce((t, e) => t + boxes([x - half, y - tall, x + half, y + tall], e), 0) * 4 + Math.hypot(dx, dy);
-        if (c < cost) { cost = c; at = [x, y]; }
-      }
-      this.taken.push([at[0] - half, at[1] - tall, at[0] + half, at[1] + tall]);
-      g.save(); g.shadowColor = '#000'; g.shadowBlur = 4 * dpr; g.fillStyle = n ? '#f6ecd2' : '#f0cf80';
-      lines.forEach((l, i) => { for (let m = 0; m < 3; m++) g.fillText(l, at[0], at[1] + (i - (lines.length - 1) / 2) * NAME * 1.05); }); g.restore();
-    });
+    // (The town's name alone, under it; a dungeon's way in needs none.)
+    const q = d && !d.dungeon ? fog.all[0] : undefined;
+    if (q) {
+      const half = g.measureText(q.name).width / 2 + 2, tall = NAME * 0.6, x = Math.max(half + 3, Math.min(w / dpr - half - 3, X(q.x))), y = Y(q.z) + (Y(q.z) + 24 + tall > h / dpr ? -24 : 24);
+      this.taken.push([x - half, y - tall, x + half, y + tall]);
+      g.save(); g.shadowColor = '#000'; g.shadowBlur = 4 * dpr; g.fillStyle = '#f0cf80'; for (let m = 0; m < 3; m++) g.fillText(q.name, x, y); g.restore();
+    }
     return o;
+  }
+
+  /** The place under a tap, if it's been found (none in a city). */
+  placeUnder(x: number, y: number, fog: { all: Place[]; hidden: Place[] }): Place | null {
+    const b = this.mini.bounds, k = this.el.clientWidth / (b.x1 - b.x0), at = { x: b.x0 + x / k, z: b.z0 + y / k };
+    const near = fog.all.reduce<Place | null>((a, q) => !a || Math.hypot(q.x - at.x, q.z - at.z) < Math.hypot(a.x - at.x, a.z - at.z) ? q : a, null);
+    return near && !fog.hidden.includes(near) ? near : null;
   }
 
   /** What's under a tap there (px of the page from the canvas's corner), nearest first. */
