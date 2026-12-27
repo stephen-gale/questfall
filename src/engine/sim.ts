@@ -3164,10 +3164,10 @@ function guardianMoves(s: State, e: Enemy, gap: number, face: number, pet: boole
   e.cds ??= moves.map(m => e.lead ? LEADER.first : 'every' in m ? m.every * (m.kind === 'charge' ? 0 : 0.5) : 0); // (the first of each comes sooner than the rest; a charge opens the fight)
   moves.forEach((m, k) => {
     if (m.kind === 'enrage' && !e.raging && left < m.below) { e.raging = true; ev.push({ type: 'move', id: e.id, move: k, at: 'land', pos: { ...e.pos } }); }
-    if (m.kind === 'call' && (e.called ?? 0) < m.at.length && left <= m.at[e.called ?? 0]) {
-      e.called = (e.called ?? 0) + 1;
+    if (m.kind === 'call' && !e.called) {
+      e.called = true;
       ev.push({ type: 'move', id: e.id, move: k, at: 'land', pos: { ...e.pos } });
-      for (let i = 0; i < m.n; i++) callIn(s, e, m.type, face + Math.PI + (i - (m.n - 1) / 2) * 1.2, ev);
+      callIn(s, e, m.type, face + Math.PI, ev);
     }
   });
   if (e.cd > 0) return false;
@@ -3185,11 +3185,11 @@ function guardianMoves(s: State, e: Enemy, gap: number, face: number, pet: boole
 /** Open ground all the way from `a` to `b`. */
 const clearRun = (s: State, a: Vec, b: Vec) => { const z = zone(s.worldSeed), n = Math.ceil(len(sub(b, a))); for (let k = 1; k < n; k++) if (!standable(z, { x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n })) return false; return true; };
 
-/** One of a guardian's kind runs in to help him, from behind him, already after you. */
+/** A rival's pet or demon comes to his side, from behind him, already after you. */
 function callIn(s: State, e: Enemy, type: EnemyType, way: number, ev: GameEvent[]) {
-  const z = zone(s.worldSeed), d = ENEMIES[type], as = Math.max(1, mightOf(e) - 2), hp = Math.round(d.hp * mobScale(as).hp * tough(as, type) * between(TOUGH.aid, hardIn(s)) * HELPER * riftHp(s) * (bossFight(s, e) ? easeOf(s) : 1)), id = s.nextId++;
+  const z = zone(s.worldSeed), d = ENEMIES[type], as = Math.max(1, mightOf(e) - 2), hp = Math.round(d.hp * mobScale(as).hp * tough(as, type) * between(TOUGH.aid, hardIn(s)) * HELPER), id = s.nextId++;
   const at = [6, 4.5, 3, 1.5].map(r => ({ x: e.pos.x + Math.sin(way) * r, z: e.pos.z + Math.cos(way) * r })).find(p => fits(z, p, d.radius)) ?? { ...e.pos };
-  s.enemies.push({ id, type, ...ranked(s, as), camp: e.rival ? e.camp : 0, ...(e.rival ? { owner: e.id } : {}), home: { ...e.home }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: way + Math.PI, hp, maxHp: hp,
+  s.enemies.push({ id, type, ...ranked(s, as), camp: e.camp, owner: e.id, home: { ...e.home }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: way + Math.PI, hp, maxHp: hp,
     state: 'chase', t: 0, cd: 1, token: false, orbit: id % 2 ? 1 : -1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
   ev.push({ type: 'spawn', id });
 }
@@ -3219,10 +3219,10 @@ function rushing(s: State, e: Enemy, to: Vec, gap: number, ev: GameEvent[]): boo
   e.pos = { x: e.pos.x + d.x * step, z: e.pos.z + d.z * step }; e.facing = angleOf(to);
   return true;
 }
-/** The last boss's fight in a dungeon or raid, him, his escort and whom he calls in: how strong the place has them all (BOSS_EASE). */
+/** The last boss's fight in a dungeon or raid, him and his escort: how strong the place has them all (BOSS_EASE). */
 const bossFight = (s: State, e: Enemy) => !!s.rift?.on && e.camp === 0 && !e.rival;
 const HOME_BY = 3; // (m from its spot that's near enough, when it can't get nearer)
-const HELPER = 0.6; // (a called-in helper's health beside its kind's: they fall fast to skills that hit a crowd)
+const HELPER = 0.6; // (a rival's pet's health beside its kind's)
 const RUSH = 14; // (m/s of a guardian's charge)
 /** What a mob's blow is worth against you, before your armour. */
 const blowOf = (s: State, e: Enemy) => ENEMIES[e.type].damage * mobScale(mightOf(e)).damage * might(s, e) * takenFrom(mightOf(e), s.level) * riftHit(s) * (isBoss(e.type) ? raidEase(s, e.camp <= 0) : bossFight(s, e) ? easeOf(s) : 1) * (bossFight(s, e) ? BOSS_CLASS[s.cls ?? 'knight']?.taken ?? 1 : 1);

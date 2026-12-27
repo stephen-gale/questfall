@@ -163,14 +163,14 @@
       "blastedlands": {"print":"3c801c3290","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "bloodmyst": {"print":"9737929f6b","day":"2026-12-26","commit":"c1c826b1","runs":10},
       "borean": {"print":"8a53b55a5b","day":"2026-12-25","commit":"f2a56ba5","runs":10},
-      "canyons": {"print":"48b529e957","day":"2026-12-25","commit":"f2a56ba5","runs":10},
+      "canyons": {"print":"b13ddc78ba","day":"2026-12-27","commit":"edf6e86f6","runs":10},
       "cave": {"print":"605f249ab3","day":"2026-12-23","commit":"6056995","runs":9},
       "cove": {"print":"e17a3ca535","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "crater": {"print":"19cb074c46","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "crypt": {"print":"c0a6b123cf","day":"2026-12-23","commit":"6056995","runs":9},
       "crystalsong": {"print":"741ba23326","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "culling": {"print":"bd376b9775","day":"2026-12-24","commit":"d81cfa1c","runs":3},
-      "darkshore": {"print":"195c567e63","day":"2026-12-25","commit":"f2a56ba5","runs":10},
+      "darkshore": {"print":"1daa73ef6b","day":"2026-12-27","commit":"edf6e86f6","runs":10},
       "deadwind": {"print":"efff2a9929","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "desert": {"print":"1bc4262355","day":"2026-12-25","commit":"c20fe223","runs":10},
       "desolace": {"print":"073249620e","day":"2026-12-26","commit":"5ffbf926","runs":10},
@@ -532,5 +532,5 @@
       "warlock": {"print":"59a7cb06c2","day":"2026-12-25","commit":"6779d81b","runs":1}
     }
   },
-  "shared": {"play":{"print":"3e5764d912","day":"2026-12-26","commit":"c6606e81"},"screen":{"print":"e2c3a88047","day":"2026-12-26","commit":"c6606e81"}}
+  "shared": {"play":{"print":"8754006d4b","day":"2026-12-27","commit":"edf6e86f6"},"screen":{"print":"e2c3a88047","day":"2026-12-26","commit":"c6606e81"}}
 }
