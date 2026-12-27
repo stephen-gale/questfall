@@ -27,6 +27,16 @@ const SOFT = /_cap|mushroom|spore|toad|fung|egg|pod|cocoon|flower|bloom|lantern|
 /** Models whose glow (what's fire's colour or fel's of it) is lava or fel running: streams down a slope, runs in a floor, cracks with it under them. */
 const RUNS = /_cracks$|felcrack|hellcrack|lavarun|moltenrun|guldan_peak|deathforge_rift|legion_forge|fel_pits|obsidian_lake|nax_geysers|aggonar_bones|lm_if_forge|mc_vent|ember_altar/;
 const runny = (r: number, g: number, b: number) => { const m = Math.max(r, g, b); return m > 0.2 && b < m * 0.55 && Math.min(r, g, b) < m * 0.5; };
+/** What's made of nothing but light (Steve 2026-12-27: the Waygate "is light not solid beams", the Transitus Shield "a bubble not an opaque
+ *  structure"), by model: never modelled solid, but named here and drawn see-through. In the model's own space (m): `beam` a standing
+ *  column [x, foot, z, radius, height, colour, radius at its top], `shaft` the same but fading out into the sky, `bubble` a dome
+ *  [x, foot, z, radius, height, colour]. Whatever glows in a beam's place in an older model is taken out of it. */
+export const LIGHT: Record<string, ['beam' | 'shaft' | 'bubble', ...number[]][]> = {
+  lm_pl_waygate: [['beam', 0, 0.72, -0.8, 1.02, 4.72, 0xd8ecff]], lm_pl_transitus: [['bubble', 0, 0, -0.8, 4.6, 4.5, 0xb45cf0]],
+  lm_pl_surge: [['beam', 0, 0.3, -0.8, 0.62, 6.5, 0x7a6cff, 0.55]], lm_nether_forge: [['shaft', 0, 7, -2.6, 0.62, 8, 0xe060ff, 0.5]], lm_shattrath_city: [['shaft', 0, 8.6, -4, 0.72, 7, 0xe6f6ff, 0.6]],
+  lm_azure_rift: [['shaft', 0, 0.1, -0.6, 1, 10.5, 0x58adff, 0.6]], lm_nexus_column: [['shaft', 0, 3.2, -1.6, 1.1, 11, 0x5eb9ff, 0.7]],
+  dg_eye_surge: [['shaft', 0, 0.12, 0, 0.62, 6.4, 0x7396ff, 0.7]], dg_ocu_lightshaft: [['shaft', 0, 0.12, 0, 0.7, 6.4, 0x64c9ff, 0.75]],
+};
 
 /** Take what's alive out of one of a model's meshes: the rest of it (none left: null), what's drawn by `livingMaterial`, and
  *  its flames (`flameMaterial`). `glow`: how strongly the mesh burns (0: it doesn't, but for corners of no alpha). */
@@ -64,6 +74,7 @@ export function splitLiving(file: string, part: Part, glow: number, tint: THREE.
     const w = S.w?.find(d => v.every(p => Math.abs((p.x - d[0]) * d[3] + (p.z - d[2]) * d[4]) < d[7] + 0.05 && Math.abs((p.x - d[0]) * d[4] - (p.z - d[2]) * d[3]) < d[5] / 2 + 0.05 && Math.abs(p.y - d[1]) < d[6] / 2 + 0.05));
     if (w) { const face = Math.abs(e.x * w[3] + e.z * w[4]) > 0.6; put(at, v, k, KIND.pane, p => [(p.x - w[0]) * w[4] - (p.z - w[2]) * w[3], p.y - w[1], face ? w[5] / 2 : 0, w[6] / 2]); continue; }
     if (RUNS.test(file) && runny(col.getX(at[0]), col.getY(at[0]), col.getZ(at[0]))) { put(at, v, k, KIND.melt, () => [0, 0, 0, 0]); continue; }
+    if (LIGHT[file]?.some(([, x, y, z, r, h, , top]) => v.every(p => Math.hypot(p.x - x, p.z - z) < Math.max(r, top ?? r) * 1.2 && p.y > y - 0.25 && p.y < y + h + 0.1) && Math.max(...v.map(p => p.y)) > y + 0.25)) continue;
     rest.push({ at, v, k });
   }
   // Whatever else glows, by the piece (what touches): how high up it each corner is, and how big it is.
@@ -262,9 +273,30 @@ function flamesOf(fires: number[][]): THREE.BufferGeometry {
     tongue(x, y, z, r / h > 0.62 ? r * 0.7 : r, h, hex);
     if (r / h > 0.62) for (const [a, k] of [[0.5, 0.72], [2.7, 0.62], [4.5, 0.55]]) tongue(x + Math.cos(a) * r * 0.55, y, z + Math.sin(a) * r * 0.55, r * 0.45, h * k, hex); // (a broad fire: several tongues)
   }
-  for (const [name, a, w] of [['position', P, 3], ['aCorner', C, 2], ['aSize', S, 2], ['aTone', T, 3]] as const) g.setAttribute(name, new THREE.Float32BufferAttribute(a, w));
+  for (const [name, a, w] of [['position', P, 3], ['aCorner', C, 2], ['aSize', S, 2], ['aTone', T, 3], ['aLit', P.flatMap((_, i) => i % 3 ? [] : [0, 0, 0, 0]), 4]] as const) g.setAttribute(name, new THREE.Float32BufferAttribute(a, w));
   g.setIndex(I); g.boundingSphere = ball.getBoundingSphere(new THREE.Sphere());
   return g;
+}
+
+/** What of a model is only light, as the flames' material draws it (`aSize` 0: it stands where it is; `aLit`: which way it faces, and what it is: 1 a
+ *  beam, 2 a shaft, 3 the pool at a beam's end, 4 a bubble). */
+export function lightOf(file: string): THREE.BufferGeometry | null {
+  const rows = LIGHT[file]; if (!rows) return null;
+  const P: number[] = [], C: number[] = [], T: number[] = [], L: number[] = [], I: number[] = [], c = new THREE.Color();
+  const put = (x: number, y: number, z: number, u: number, v: number, nx: number, ny: number, nz: number, is: number) => { P.push(x, y, z); C.push(u, v); T.push(c.r, c.g, c.b); L.push(nx, ny, nz, is); };
+  const sheet = (across: number, up: number, at: (u: number, v: number) => void) => { // (a net of corners, joined in squares)
+    const from = P.length / 3; for (let j = 0; j <= up; j++) for (let i = 0; i <= across; i++) at(i / across, j / up);
+    for (let j = 0; j < up; j++) for (let i = 0; i < across; i++) { const a = from + j * (across + 1) + i, b = a + across + 1; I.push(a, b, a + 1, a + 1, b, b + 1); }
+  };
+  for (const [what, x, y, z, r, h, hex, top = r] of rows) {
+    c.setHex(hex, THREE.LinearSRGBColorSpace);
+    if (what === 'bubble') { sheet(40, 12, (u, v) => { const a = u * Math.PI * 2, e = v * Math.PI / 2, n = new THREE.Vector3(Math.cos(a) * Math.cos(e) / r, Math.sin(e) / h, Math.sin(a) * Math.cos(e) / r).normalize(); put(x + Math.cos(a) * Math.cos(e) * r, y + Math.sin(e) * h, z + Math.sin(a) * Math.cos(e) * r, u, v, n.x, n.y, n.z, 4); }); continue; }
+    sheet(28, 1, (u, v) => { const a = u * Math.PI * 2, R = r + (top - r) * v; put(x + Math.cos(a) * R, y + h * v, z + Math.sin(a) * R, u, v, Math.cos(a), 0, Math.sin(a), what === 'beam' ? 1 : 2); });
+    for (const [at, R] of what === 'beam' ? [[y + 0.05, r], [y + h - 0.05, top]] : [[y + 0.05, r]]) sheet(28, 1, (u, v) => { const a = u * Math.PI * 2; put(x + Math.cos(a) * R * v * 1.12, at, z + Math.sin(a) * R * v * 1.12, Math.cos(a) * v, Math.sin(a) * v, 0, 1, 0, 3); });
+  }
+  const g = new THREE.BufferGeometry();
+  for (const [name, a, w] of [['position', P, 3], ['aCorner', C, 2], ['aSize', P.flatMap((_, i) => i % 3 ? [] : [0, 0]), 2], ['aTone', T, 3], ['aLit', L, 4]] as const) g.setAttribute(name, new THREE.Float32BufferAttribute(a, w));
+  g.setIndex(I); return g;
 }
 
 let fire: THREE.ShaderMaterial | null = null;
@@ -274,23 +306,50 @@ export function flameMaterial(): THREE.ShaderMaterial {
     name: 'flames', uniforms: { uT: U.time }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
     blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     vertexShader: `#include <common>
-attribute vec2 aCorner, aSize; attribute vec3 aTone; varying vec2 vP; varying vec3 vC; varying float vS;
+attribute vec2 aCorner, aSize; attribute vec3 aTone; attribute vec4 aLit; varying vec2 vP; varying vec3 vC, vN, vV; varying float vS, vK;
 void main() {
-  vP = aCorner; vC = aTone; vec3 transformed = position; float grown = length(modelMatrix[0].xyz), from = modelMatrix[3].x * 0.137 + modelMatrix[3].z * 0.731;
+  vP = aCorner; vC = aTone; vec3 transformed = position; float grown = length(modelMatrix[0].xyz), from = modelMatrix[3].x * 0.137 + modelMatrix[3].z * 0.731; vec3 way = aLit.xyz; vK = aLit.w;
 #ifdef USE_INSTANCING
-  grown *= length(instanceMatrix[0].xyz); from += instanceMatrix[3].x * 0.137 + instanceMatrix[3].z * 0.731;
+  way = mat3(instanceMatrix) * way; grown *= length(instanceMatrix[0].xyz); from += instanceMatrix[3].x * 0.137 + instanceMatrix[3].z * 0.731;
 #endif
-  vS = fract(from + position.x * 0.37 + position.z * 0.53);
+  vS = fract(from + (aLit.w > 0.5 ? 0.0 : position.x * 0.37 + position.z * 0.53));
   #include <project_vertex>
+  vN = mat3(modelViewMatrix) * way; vV = -mvPosition.xyz;
   vec3 up = normalize(vec3(0.0, 1.0, 0.0) + 0.8 * viewMatrix[1].xyz);
   mvPosition.xyz += (vec3(aCorner.x * aSize.x, 0.0, 0.0) + up * aCorner.y * aSize.y) * grown;
-  gl_Position = projectionMatrix * mvPosition;
+  gl_Position = projectionMatrix * mvPosition; if (aLit.w > 0.5) return;
   mvPosition.z += aSize.x * 0.5 * grown; vec4 near = projectionMatrix * mvPosition; gl_Position.z = near.z / near.w * gl_Position.w; // (before the logs and the bowl it stands in)
 }`,
-    fragmentShader: `uniform float uT; varying vec2 vP; varying vec3 vC; varying float vS;
+    fragmentShader: `uniform float uT; varying vec2 vP; varying vec3 vC, vN, vV; varying float vS, vK;
 float fH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float fN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(fH(i), fH(i + vec2(1.0, 0.0)), f.x), mix(fH(i + vec2(0.0, 1.0)), fH(i + vec2(1.0, 1.0)), f.x), f.y); }
+// Light alone: threads of it rising round a column and dust in them, the pool it stands in, a bubble's thin bright skin.
+vec4 lightOnly() {
+  float t = uT + vS * 40.0, face = abs(dot(normalize(vN), normalize(vV))); vec3 pale = mix(vC, vec3(1.0), 0.6);
+  if (vK < 2.5) {
+    float s = 0.0, y = vP.y; vec2 round_ = vec2(cos(vP.x * 6.2832), sin(vP.x * 6.2832));
+    for (int i = 0; i < 3; i++) {
+      float n = 11.0 + 8.0 * float(i), q = vP.x * n + float(i) * 0.37, id = mod(floor(q), n), h = fH(vec2(id, float(i) + 3.0)), wide = 0.1 + 0.22 * fH(vec2(id, float(i) + 9.0));
+      float run = fN(vec2(id * 7.3, y * 5.0 - t * (0.5 + 0.9 * h)));
+      s += (1.0 - smoothstep(0.0, wide, abs(fract(q) - 0.5))) * (0.25 + 0.75 * h) * (0.35 + 0.9 * run) * (0.8 + 0.2 * sin(t * (1.0 + 2.0 * h) + id));
+    }
+    float mist = fN(round_ * 1.6 + vec2(t * 0.15, y * 4.0 - t * 0.45)), cell = floor(vP.x * 18.0), up = y * 9.0 - t * (0.35 + 0.5 * fH(vec2(cell, 1.0))), g = fH(vec2(cell, floor(up)));
+    float mote = step(0.72, g) * smoothstep(0.24, 0.0, length((vec2(fract(vP.x * 18.0), fract(up)) - 0.5) * vec2(1.0, 1.3)));
+    float ends = vK < 1.5 ? 1.0 + 0.6 * (smoothstep(0.14, 0.0, y) + smoothstep(0.9, 1.0, y)) : (1.0 - smoothstep(0.35, 1.0, y)) * (1.0 + 0.6 * smoothstep(0.14, 0.0, y));
+    float k = (0.06 + 0.13 * mist + 0.36 * s * smoothstep(0.0, 0.35, face) + 0.45 * mote) * ends;
+    return vec4(mix(vC, pale, clamp(s * 0.8 + mote, 0.0, 1.0)) * k, k * 0.3);
+  }
+  if (vK < 3.5) {
+    float r = length(vP), a = atan(vP.y, vP.x), swirl = 0.5 + 0.5 * sin(a * 3.0 + r * 9.0 - t * 1.6), k = (0.1 + 0.34 * swirl * fN(vP * 3.0 + t * 0.3) + 0.45 * smoothstep(0.2, 0.0, abs(r - 0.84))) * (1.0 - smoothstep(0.86, 1.0, r));
+    return vec4(mix(vC, pale, 0.5) * k, k * 0.35);
+  }
+  float rim = pow(1.0 - face, 2.6), a = vP.x * 6.2832; vec2 q = vec2(cos(a), sin(a)) * (1.0 - vP.y) * 3.0;
+  float film = fN(q * 1.3 + vec2(t * 0.09, -t * 0.06)), glint = smoothstep(0.7, 0.82, fN(vec2(a * 2.2 + film, vP.y * 9.0 - t * 0.05))) * smoothstep(0.1, 0.3, vP.y) * (gl_FrontFacing ? 1.0 : 0.4);
+  float foot = smoothstep(0.05, 0.0, vP.y), k = 0.1 + 0.1 * film + 0.75 * rim + 0.2 * glint + 0.35 * foot;
+  return vec4(mix(vC, pale, clamp(rim * 0.5 + glint * 0.6, 0.0, 1.0)) * k, min(0.12 + 0.35 * rim + 0.2 * foot, 0.6));
+}
 void main() {
+  if (vK > 0.5) { gl_FragColor = lightOnly(); return; }
   float t = uT + vS * 40.0, flick = 0.86 + 0.14 * sin(t * 9.0) * sin(t * 5.3), d = length(vP) / 1.6; if (d > 1.0) discard;
   vec3 c = vC * pow(1.0 - d, 2.4) * 0.45 * flick; float a = 0.0;
   if (abs(vP.x) < 0.85 && vP.y > -0.72) {
