@@ -12,7 +12,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, TALENT_LEVEL, abilityFigure, withRank, rankGain, con, type Con, type QuestDef, type QuestId, CLASS_TALENTS, allFx, canLearn, defence, mods, pointsAt, spent, talentLock, tierOpen, xpToNext } from './engine/talents';
 import { BONUSES, setCount } from './engine/sets';
-import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
+import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleIn, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
 import { mightOf, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, raresUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questSpots, questWay, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
@@ -57,7 +57,7 @@ import { matsLine, professionsScreen, readyCount } from './ui/professions';
 import { loadStore, takeIn } from './ui/materials';
 import { disenchant, type MatId, type Mats } from './engine/professions';
 import { gatherSpots } from './engine/gather';
-import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR, PROCS, procRow, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
+import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR, PROCS, procRow, SLOT_SIZE, STRIKE, REACH, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigsOf, hallOf, popsOf, slotSkillsOf } from './ui/classes';
 import { hintDue, keepHints, loadHints, runOn, type HintId, type Straight } from './ui/hints';
 import { SLOTS_HELD, loadoutOf, setFor, withSkill, type Loadout } from './ui/loadout';
@@ -1424,7 +1424,7 @@ async function start() {
     roadReady(); { const { road, rifts, tokens, arms } = profile.recent!; Object.assign(state.recent, { road, rifts: [...(rifts ?? [])], tokens: { ...tokens }, arms: [...(arms ?? [])] }); } // (the character's own, whatever the save)
     state.looks = [...(profile.looks ?? [])]; state.talents = { ...profile.talents }; state.rageAbility = profile.rageAbility ?? state.rageAbility;
     state.cls = profile.cls; state.trained = [...(profile.trained ?? [])]; state.ranks = { ...profile.ranks }; state.rides = mounted(profile); state.mount = profile.mount; state.pets = [...(profile.pets ?? [])]; state.mounts = [...(profile.mounts ?? [])]; state.player.shotT ??= 0;
-    state.skills = [...(profile.skills ?? [])]; state.kit = kitOf(profile.worn, profile.cls, profile.level, state.skills); if (!stylesOf(state.kit, state.level, state.skills).includes(state.style)) state.style = 'shield';
+    state.skills = [...(profile.skills ?? [])]; state.kit = kitOf(profile.worn, profile.cls, profile.level, state.skills); state.style = styleIn(state.kit, state.style, state.level, state.skills);
     if (PROFESSIONS.on) state.works = structuredClone(profile.works);
     state.gear = gearFxOf(state.kit, state.style); state.fx = allFx(state);
     const max = mods(state).maxHp; state.player.maxHp = max; state.player.hp = Math.min(max, state.player.hp);
@@ -1497,7 +1497,7 @@ async function start() {
   /** An item's name in its rarity's colour (green, or blue for the Chieftain's rares). */
   const green = (it: Item) => `<b class="${it.rarity ?? 'green'}">${it.name}</b>`;
   /** The style a character stands in (the one they last fought in, if their weapons still make it). */
-  const restStyle = (p: typeof profile): Style => { const k = kitOf(p.worn, p.cls, p.level, p.skills ?? []); return stylesOf(k, p.level, p.skills ?? []).includes(p.style ?? 'shield') ? p.style ?? 'shield' : 'shield'; };
+  const restStyle = (p: typeof profile): Style => { const k = kitOf(p.worn, p.cls, p.level, p.skills ?? []); return styleIn(k, p.style, p.level, p.skills ?? []); };
   /** The character picked on the character select (kept for the session; the one in play till another's tapped). */
   const PICK_KEY = 'laststand-pick', ENTER_KEY = 'laststand-enter';
   const session = (k: string, v?: string | null) => { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch { /* storage unavailable */ } return null; };
@@ -1606,7 +1606,7 @@ async function start() {
   const applyGear = (live = charFrom === 'pause') => {
     if (!live) return;
     state.kit = kitOf(profile.worn, profile.cls, profile.level, profile.skills ?? []);
-    if (!stylesOf(state.kit, state.level).includes(state.style)) state.style = 'shield';
+    state.style = styleIn(state.kit, state.style, state.level, profile.skills ?? []);
     state.gear = gearFxOf(state.kit, state.style);
     view.dress(shownWorn(profile), state.style);
     showAttack();
@@ -1637,7 +1637,7 @@ async function start() {
   const characterScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     charFrom = from;
     statsBtn.classList.add('hidden');
-    const b = buildOf(profile), style = from === 'pause' ? state.style : (stylesOf(b.kit!, profile.level, profile.skills ?? []).includes(profile.style ?? 'shield') ? profile.style ?? 'shield' : 'shield');
+    const b = buildOf(profile), style = from === 'pause' ? state.style : restStyle(profile);
     const s = { cls: profile.cls, fx: allFx({ cls: profile.cls, talents: from === 'pause' ? state.talents : b.talents ?? {}, gear: gearFxOf(b.kit!, style), works: b.works }), kit: b.kit, style, level: from === 'pause' ? state.level : b.level } as unknown as State, m = mods(s);
     // Gear's attributes, from what's worn (armour, and the weapons of the style in use).
     const tot: Record<Stat, number> = { str: 0, sta: 0, agi: 0, spi: 0, int: 0 };
@@ -1650,7 +1650,7 @@ async function start() {
       <div class="doll"><div class="col">${LEFT.map(sl => slot(sl)).join('')}</div>
         <div class="figure"><canvas class="knight" id="doll3d"></canvas>${nameBlock()}<b class="lvlline">Level ${s.level} ${RACE_NAMES[raceOf(profile)]} ${CLASS_NAMES[profile.cls]}</b>${honours() ? `<b class="lvlline honour">${honours()} Honourable Kill${honours() === 1 ? '' : 's'}</b>` : ''}${xpBar()}</div>
         <div class="col">${RIGHT.map(sl => slot(sl)).join('')}</div></div>
-      <div class="wslots">${WEAPON_ROW[profile.cls].filter(sl => (sl !== 'two' || profile.level >= STYLE_LEVEL.two && sk().includes('two')) && (sl !== 'off' || profile.level >= styleLevel(profile.cls, 'dual') && sk().includes('dual')) && (sl !== 'quiver' || profile.level >= QUIVER_LEVEL && sk().includes('quiver')) || profile.worn[sl]).map(sl => { const st = isRanged(profile.cls) ? undefined : (profile.cls === 'rogue' || profile.cls === 'druid') && sl === 'main' ? 'shield' : profile.cls === 'paladin' && sl === 'main' ? undefined : STYLE_OF[sl], can = !!st && stylesOf(s.kit, s.level, sk()).includes(st);
+      <div class="wslots">${WEAPON_ROW[profile.cls].filter(sl => (sl !== 'two' || profile.level >= STYLE_LEVEL.two && sk().includes('two')) && (sl !== 'off' || profile.level >= styleLevel(profile.cls, 'dual') && sk().includes('dual')) && (sl !== 'quiver' || profile.level >= QUIVER_LEVEL && sk().includes('quiver')) || profile.worn[sl]).map(sl => { const st = isRanged(profile.cls) || profile.cls === 'rogue' ? undefined : profile.cls === 'druid' && sl === 'main' ? 'shield' : profile.cls === 'paladin' && sl === 'main' ? undefined : STYLE_OF[sl], can = !!st && stylesOf(s.kit, s.level, sk()).includes(st);
         return `<div class="wstyle${STYLE_USES[profile.cls][style].includes(sl) ? ' on' : ''}"><small>${sl === 'quiver' ? CLASS_UI[profile.cls].quiver ?? SLOT_NAMES[sl] : profile.cls === 'druid' && (sl === 'main' || sl === 'two') ? styleName('druid', sl === 'main' ? 'shield' : 'two') : SLOT_NAMES[sl]}</small><div>${slot(sl, 52)}</div>${st ? `<button class="equip${st === style ? ' using' : ''}" data-style="${st}" ${can && st !== style ? '' : 'disabled'}>${st === style ? 'Equipped' : 'Equip'}</button>` : ''}</div>`; }).join('')}</div>
       <div class="pdstats">
         <div class="pdbox"><h3>Attributes</h3>${CLASS_STATS[profile.cls].map(k => { const v = Math.round(baseStat(k, s.level, profile.cls)) + tot[k]; return `<div><span>${STAT_NAMES[k]}</span><b${tot[k] ? ' class="up"' : ''}>${v}</b></div>`; }).join('')}
@@ -1972,7 +1972,7 @@ async function start() {
   const setLines = (it: Item) => {
     const cls = setOf(it), tier = setTier(it);
     if (!cls || tier === undefined) return '';
-    const mine = cls === profile.cls, n = mine ? setCount(kitOf(profile.worn, cls, profile.level, sk()), charFrom === 'pause' ? state.style : profile.style ?? 'shield', tier) : 0;
+    const mine = cls === profile.cls, n = mine ? setCount(kitOf(profile.worn, cls, profile.level, sk()), charFrom === 'pause' ? state.style : restStyle(profile), tier) : 0;
     return `<span class="setname">${esc(SETS[tier][cls].name)}${mine ? ` (${n})` : ''}</span>${BONUSES[tier][cls].map(b => `<span class="setbonus${n >= b.at ? ' on' : ''}">(${b.at}) ${b.line}</span>`).join('')}`;
   };
   /** An item's card; `price`: its sell price under it (as WoW's), in the bag and at the merchant. */
@@ -2389,9 +2389,9 @@ async function start() {
   const canArrange = () => slotSkillsOf(CLS).filter(knowsNow()).length >= 2;
   /** Learnt, but with every button taken, and not yet offered a place. */
   const unplaced = () => { const l = loadNow(), k = knowsNow(), seen = profile.seenSkills ?? []; return [...slotSkillsOf(CLS), ...BIGS].filter(id => k(id) && id !== l.big && !l.slots.includes(id) && !seen.includes(id)); };
-  /** The skills on your buttons (Steve 2026-12-23): the big button and four slots at the top, everything you've learnt
-   *  below (Steve 2026-12-25: only what's learnt). Tap a slot, then a skill for it (or the skill first); a builder goes on the big button. Free, any time you're
-   *  not fighting. */
+  /** The skills on your buttons (Steve 2026-12-23): the buttons at the top in the game's own arc (Steve 2026-12-27), everything you've
+   *  learnt below (Steve 2026-12-25: only what's learnt). Tap two on the arc to change them round, or one there and a skill for it (either first); a builder
+   *  goes on the big button. Free, any time you're not fighting. */
   let slotPick = -1, skillPick: AbilityId | null = null;
   const skillsScreen = (from: 'trainer' | 'character' | 'leave', refresh = false) => {
     statsBtn.classList.add('hidden');
@@ -2399,7 +2399,11 @@ async function start() {
     if (!refresh) { slotPick = -1; skillPick = fresh[fresh.length - 1] ?? null; }
     const busy = state.phase === 'fight' && state.enemies.some(e => e.state !== 'idle' && e.state !== 'home' && e.state !== 'dead' && e.state !== 'lying' && e.state !== 'spawn');
     const keep = (n: Loadout) => { profile.seenSkills = [...new Set([...(profile.seenSkills ?? []), l.big, ...l.slots])]; profile.loadouts = { ...profile.loadouts, [set]: { big: n.big, slots: n.slots } }; saveProfile(profile); fitLoadout(); sfx.equip(); slotPick = -1; skillPick = null; skillsScreen(from, true); };
-    const slot = (k: number) => { const id = k < 0 ? undefined : l.slots[k]; return `<button class="skslot${slotPick === k ? ' pick' : ''}${skillPick && !BIGS.includes(skillPick) ? ' ask' : ''}" data-slot="${k}" ${busy ? 'disabled' : ''} aria-label="${id ? NAMES[id] : 'Empty'}">${id ? iconFor(id, m.weapon) : ''}</button>`; };
+    // (Where the game has them, by `fan`: a box just big enough for the arc and the big button, their rims included, turned round for the left hand.)
+    const spots = fan(l.slots), held = [{ ...STRIKE, id: l.big, k: -2 }, ...l.slots.map((id, k) => ({ ...spots[id]!, size: SLOT_SIZE, id, k }))];
+    const low = (c: 'x' | 'y') => Math.min(...held.map(h => h[c] - REACH(h.size))), high = (c: 'x' | 'y') => Math.max(...held.map(h => h[c] + REACH(h.size)));
+    const asks = (k: number) => k !== slotPick && (k === -2 ? !!skillPick && BIGS.includes(skillPick) : slotPick >= 0 || !!skillPick && !BIGS.includes(skillPick));
+    const slot = ({ x, y, size, id, k }: typeof held[number]) => `<button class="skslot${slotPick === k ? ' pick' : ''}${asks(k) ? ' ask' : ''}" data-slot="${k}" style="width:${size}px;height:${size}px;left:${(lefty() ? high('x') - x : x - low('x')) - size / 2}px;top:${high('y') - y - size / 2}px" ${busy ? 'disabled' : ''} aria-label="${NAMES[id]}">${iconFor(id, m.weapon)}</button>`;
     const row = (id: AbilityId) => {
       const on = id === l.big || l.slots.includes(id);
       return `<button class="skrow${on ? ' on' : ''}${skillPick === id ? ' pick' : ''}" data-skill="${id}"><span class="bi">${iconFor(id, m.weapon)}</span><span class="bt"><b>${NAMES[id]}${stacksBadge(id)}</b><small>${LEARN_LINE[id]}</small></span></button>`;
@@ -2408,20 +2412,21 @@ async function start() {
     const bigs = BIGS.filter(knows), list = slotSkillsOf(CLS).filter(knows).sort(byLevel), pops = MY_POPS.filter(knows);
     const part = (name: string, ids: readonly AbilityId[]) => (ids.length ? `<h3 class="skhead">${name}</h3>${ids.map(row).join('')}` : '');
     show(`<button id="skclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${CLS === 'druid' ? `${styleName('druid', state.style)} loadout` : 'Skill loadout'}</h1>
-      <div class="skbar"><button class="skslot bigone${skillPick && BIGS.includes(skillPick) ? ' ask' : ''}" data-slot="-2" aria-label="${bigs.length ? NAMES[l.big] : 'Empty'}" ${busy ? 'disabled' : ''}>${bigs.length ? iconFor(l.big, m.weapon) : ''}</button>${[0, 1, 2, 3].map(slot).join('')}</div>
-      <p class="hint">${busy ? 'Finish the fight first.' : skillPick ? BIGS.includes(skillPick) ? 'Tap the primary button to put it there.' : `Tap a slot for ${NAMES[skillPick]}.` : slotPick >= 0 ? 'Now tap a skill for it.' : 'Tap a skill, then a slot. Hold one to read about it.'}</p>
+      <div class="skbar"><div class="skarc" style="width:${high('x') - low('x')}px;height:${high('y') - low('y')}px">${held.map(slot).join('')}</div>
+      <p class="hint">${busy ? 'Finish the fight first.' : skillPick ? BIGS.includes(skillPick) ? 'Tap the primary button to put it there.' : `Tap a slot for ${NAMES[skillPick]}.` : slotPick >= 0 ? `Swap ${NAMES[l.slots[slotPick]]} with which?` : 'Tap two to swap. Hold one to read about it.'}</p></div>
       ${part('Primary', bigs)}
       ${part('Secondaries', list)}
       ${part('Procs', pops)}
       <button id="back">Back</button>`, true, refresh);
     if (fresh.length) { profile.seenSkills = [...(profile.seenSkills ?? []), ...fresh]; saveProfile(profile); }
     const put = (id: AbilityId, k: number) => keep(withSkill(l, CLS, id, k));
-    overlay.querySelectorAll<HTMLElement>('[data-slot]').forEach(el => el.addEventListener('click', () => {
-      const k = +el.dataset.slot!;
+    overlay.querySelectorAll<HTMLElement>('[data-slot]').forEach(el => { const k = +el.dataset.slot!; let read = false; holdRow(el, () => { read = true; tip(el, `<div class="abtip">${abilityTip(k < 0 ? l.big : l.slots[k])}</div>`); }); el.addEventListener('click', () => {
+      if (read) { read = false; return; }
       if (k === -2) { if (skillPick && BIGS.includes(skillPick)) put(skillPick, 0); return; }
       if (skillPick && !BIGS.includes(skillPick)) { put(skillPick, k); return; }
+      if (slotPick >= 0 && slotPick !== k) { put(l.slots[slotPick], k); return; }
       skillPick = null; slotPick = slotPick === k ? -1 : k; skillsScreen(from, true);
-    }));
+    }); });
     overlay.querySelectorAll<HTMLElement>('[data-skill]').forEach(el => {
       const id = el.dataset.skill as AbilityId; let held = false;
       holdRow(el, () => { held = true; tip(el, `<div class="abtip">${abilityTip(id)}</div>`); });

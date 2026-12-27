@@ -1677,6 +1677,7 @@ passives take none.
   trainer, or the Character screen (`src/ui/loadout.ts`). Swapping is free, any time you aren't fighting. Each character keeps
   its own set, the Druid one for each form.
 - The Skill loadout button shows once two skills for the slots are learnt (level 4), when there's something to change round.
+- Its top shows the buttons in the game's own arc (Steve 2026-12-27): tap two of the Secondaries there to change them round, or one and then a skill from the list to replace it. The Primary keeps its place.
 - The Skills screen lists only what's learnt, under **Primary** (the big button's), **Secondaries** (the four slots') and **Procs** (the pop-ups).
 - **Damage** below is in units of a normal swing, as the core moves'. Whatever deals none has one rank; the rest get a rank every eight levels.
 - Nothing you ready runs out with time: "your next 12 auto attacks" are counted in blows.
@@ -2069,7 +2070,7 @@ sets of his own (Cloth and mail sets). Races: Dwarf, Draenei, Orc, Troll or Taur
 Three styles, by the weapons worn, and WoW's melee weapon types. **Pick one on the Character screen** (home, or pause mid-run):
 the weapon slots under the doll run Main hand, Shield, Off hand, Two-hand, with **Equip** under the shield (weapon and
 shield, from level 1), the two-hander (two-handed, from level 20) and the off hand (dual wield, from level 30; the Rogue's from 10), once you
-have that style's weapons; the one in use says Equipped. There's no style button in the game view. The style's weapons' stats come with it; health keeps its share of the most. A run starts in the style last
+have that style's weapons; the one in use says Equipped. The Rogue has no such buttons: she fights with whatever is in her hands, both as soon as there's a weapon in the off hand (Steve 2026-12-27). There's no style button in the game view. The style's weapons' stats come with it; health keeps its share of the most. A run starts in the style last
 used. Movement is the same in every style.
 
 **Every weapon deals the same auto-attack damage a second** at the same weapon rating, and every style's swings do
