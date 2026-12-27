@@ -59,7 +59,7 @@ import { disenchant, type MatId, type Mats } from './engine/professions';
 import { gatherSpots } from './engine/gather';
 import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR, PROCS, procRow, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigsOf, hallOf, popsOf, slotSkillsOf } from './ui/classes';
-import { hintDue, keepHints, loadHints, type HintId } from './ui/hints';
+import { hintDue, keepHints, loadHints, runOn, type HintId, type Straight } from './ui/hints';
 import { SLOTS_HELD, loadoutOf, setFor, suggested, withSkill, type Loadout } from './ui/loadout';
 import { LOCAL_NAMES } from './ui/localNames';
 import { IDENTITY, SKILLS, skillOf, type GroundDef, type Skill } from './engine/skills';
@@ -797,7 +797,7 @@ async function start() {
   /** A new character who hasn't opened their first bounty board, there to be opened: till they do, the flight master's off, his wing hidden
    *  (Steve 2026-12-26: "the gold wings may draw new players"). */
   const boardFirst = () => boardCalls(state) && !getStats().quests && !profile.hints?.includes('board') && !state.givers.some(g => g.status === 'taken' || g.status === 'done');
-  const usedBuilding = (id: 'wardrobe' | 'tavern' | 'map' | 'move' | 'board' | 'cool' | 'short') => { if (!profile.hints?.includes(id)) { profile.hints = [...profile.hints ?? [], id]; saveProfile(profile); } };
+  const usedBuilding = (id: 'wardrobe' | 'tavern' | 'map' | 'move' | 'board' | 'cool' | 'short' | 'run') => { if (!profile.hints?.includes(id)) { profile.hints = [...profile.hints ?? [], id]; saveProfile(profile); } };
   // What a building does when it's used (tapped, or the big button pressed beside it).
   const useTrainer = () => {
     // (Sent here by Goldshire's Marshal: the quest handed in first, then the trainer's screen.)
@@ -913,7 +913,13 @@ async function start() {
   };
   /** Said once to each new character, for `HINT.told` s, in the hint line: why a press did nothing, and what to do about it (Steve 2026-12-26). The big
    *  button is always one of the class's builders (`bigsOf`), so it always brings some of whatever the class spends. */
-  let told: { words: string; left: number } | null = null;
+  let told: { words: string; left: number; run?: boolean } | null = null;
+  /** Running one way by their own thumb, for how long: long enough, once a character, and they're told of auto-run (Steve 2026-12-27). */
+  let straight: Straight | null = null;
+  const teachRun = () => {
+    if (!straight || straight.time < HINT.straight || state.level >= HINT.veteran || profile.hints?.includes('run') || (said && saidFor < HINT.told)) return; // (another hint is left up long enough to read first)
+    usedBuilding('run'); told = { left: HINT.told, words: 'Double tap Primary button to auto run', run: true };
+  };
   const teach = (id: AbilityId, why: string) => {
     const which = why.startsWith('Not enough') ? 'short' : id === BIG && why === 'Ability is not ready yet.' ? 'cool' : null;
     if (!which || !tipsOn() || state.level >= HINT.veteran || profile.hints?.includes(which)) return false;
@@ -960,7 +966,7 @@ async function start() {
   /** A smaller line under it. */
   const HINT_MORE: Partial<Record<HintId, () => string>> = { move: () => moveMode() === 'drag' && !lefty() ? 'Enable Left hand mode in Settings' : '' };
   /** The hint due and for how long (s), and the one on screen. */
-  let due: HintId | null = null, dueFor = 0, saying: HintId | null = null, said = '';
+  let due: HintId | null = null, dueFor = 0, saying: HintId | null = null, said = '', saidFor = 0;
   let skillAt = 0, skillWayNow: ReturnType<typeof wayToTrainer> = null;
   const skillWay = () => { const t = performance.now(); if (t - skillAt > 250) { skillAt = t; skillWayNow = saying === 'board' || saying === 'handIn' ? wayToBoard(state) : wayToTrainer(state); } return skillWayNow; };
   const guide = (dt: number) => {
@@ -982,12 +988,13 @@ async function start() {
     dueFor = due === was ? dueFor + dt : 0;
     const say = !(told && !quiet) && due && dueFor >= (due === 'big' ? HINT.fight : due === 'move' ? HINT.first : due === 'board' && first || due === 'map' || fresh && (due === 'back' || due === 'handIn') ? 0 : HINT.wait) ? due : null;
     if (told && !quiet && (told.left -= dt) <= 0) told = null;
+    saidFor += dt; if (!quiet && !told && !fighting()) teachRun();
     const once = quiet ? null : told, words = once ? once.words : say ? HINT_SAYS[say]!() : '';
     // (Whatever a hint names lights up and pulses, as a rule: Steve 2026-12-26.)
     const stick = say === 'move' && moveMode() === 'drag';
     document.body.classList.toggle('hintbig', !!once || stick || say === 'big' || (say === 'board' || say === 'handIn') && byBoard());
     if (say === saying && words === said) return;
-    saying = say; said = words;
+    saying = say; said = words; saidFor = 0;
     if (stick) placeGhost();
     if (words) sayHint(words, say ? HINT_MORE[say]?.() : ''); else hintEl.classList.remove('on');
     document.body.classList.toggle('hinthome', say === 'home' || say === 'back'); document.body.classList.toggle('hintmap', say === 'map');
@@ -1267,12 +1274,12 @@ async function start() {
   if (location.hash.includes('autotest')) (window as unknown as { __gearCv: unknown }).__gearCv = { feet: autoRunCv, hands: useCv }; // (for checks)
   let autoRunSeed = state.worldSeed;
   // Double-tap the big button: auto-run on or off (Steve 2026-12-19), unless you're fighting (then it's Charge, twice).
-  controls.onDoubleBig = () => {
+  controls.mayDouble = () => {
     const p = state.player, fighting = p.auto && state.enemies.some(e => e.id === p.target && e.state !== 'dead');
-    if (fighting || state.phase !== 'fight' || paused) return false;
-    controls.setAutoRun(!controls.autoRun); return true;
+    return !fighting && state.phase === 'fight' && !paused;
   };
-  controls.onAutoRun = on => { autoRunBtn.classList.toggle('on', on); autoRunBtn.setAttribute('aria-pressed', String(on)); };
+  controls.onDoubleBig = () => controls.setAutoRun(!controls.autoRun);
+  controls.onAutoRun = on => { if (on) { usedBuilding('run'); if (told?.run) told = null; } autoRunBtn.classList.toggle('on', on); autoRunBtn.setAttribute('aria-pressed', String(on)); };
   autoRunBtn.addEventListener('pointerdown', e => e.preventDefault());
   holdTip(autoRunBtn, () => `<div class="head"><div class="ic bagic"><img src="${autoRunCv.toDataURL()}" alt=""></div><div><h3>Auto-run</h3><small>${controls.autoRun ? 'On' : 'Off'}</small></div></div>`
     + '<p class="what">Run on by yourself the way the camera faces. Swipe over your character to steer; tap again, or move yourself, to stop.</p>',
@@ -2521,7 +2528,7 @@ async function start() {
     on('sqarrow', () => localStorage.setItem(QARROW_KEY, qArrowOn() ? '0' : '1'));
     on('srifts', () => localStorage.setItem(RIFTS_KEY, riftsAny() ? '0' : '1'));
     on('stips', () => localStorage.setItem(TIPS_KEY, tipsOn() ? '0' : '1'));
-    on('shints', () => { done.clear(); keepHints(done); movedFor = 0; profile.hints = profile.hints?.filter(h => h !== 'cool' && h !== 'short'); saveProfile(profile); localStorage.setItem(TIPS_KEY, '1'); }); // (each shown again as it's next needed, helper tips back on for them)
+    on('shints', () => { done.clear(); keepHints(done); movedFor = 0; profile.hints = profile.hints?.filter(h => h !== 'cool' && h !== 'short' && h !== 'run'); saveProfile(profile); localStorage.setItem(TIPS_KEY, '1'); }); // (each shown again as it's next needed, helper tips back on for them)
     on('slefty', () => { localStorage.setItem(LEFTY_KEY, lefty() ? '0' : '1'); placeButtons(); });
     on('spad', () => { // (Drag → Joystick → Arrows; a tablet has no Drag)
       const m = moveMode(), next: MoveMode = m === 'drag' ? 'pad' : m === 'pad' ? 'arrows' : isTablet(innerWidth, innerHeight) ? 'pad' : 'drag';
@@ -3004,6 +3011,8 @@ async function start() {
           state.wake = cameraMode() === 'behind' ? BEHIND.wake : undefined;
           const r = step(state, inp);
           state = r.state;
+          const by = state.player.pos, was = prev.player.pos;
+          straight = state.phase === 'fight' && (inp.move.x || inp.move.z) && !controls.autoMoving ? runOn(straight, inp.move, Math.hypot(by.x - was.x, by.z - was.z) > TICK ? TICK : 0, HINT.sway) : null;
           acc -= TICK;
           view.impacts(prev, state);
           track(r.events, prev);

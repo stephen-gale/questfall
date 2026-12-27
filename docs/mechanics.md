@@ -841,7 +841,8 @@ out as they next enter the world (`settle`), the rest is dropped.
   turns auto attack off. A cast bar shows over his head, the town it's taking you to under it.
 - **Auto-run** (a round button beside the Hearthstone, its icon a painted boot in the colours of the boots he wears, `src/ui/gearIcons.ts`; Num Lock on a keyboard): tap it and he runs on
   the way the camera looks with no thumb on the screen, the button lit gold; **double-tapping the big button** (Charge)
-  turns it on or off too, out of a fight (in one, two taps are two Charges; `DOUBLE_TAP` ms apart at most). While it's
+  turns it on or off too, out of a fight (in one, two taps are two Charges), and is never a Charge, even by a mob (Steve 2026-12-27): out of a fight a
+  single tap waits `DOUBLE_TAP` ms (240) for a second before it's Charge. While it's
   on, **a swipe anywhere** turns the camera and so steers him, as WoW's mouse-turning (Steve 2026-12-19). Tap it again,
   drag the big button or the joystick, cast the Hearthstone, fall, fly or log out and it stops. Ghosts can auto-run back to their corpse.
 - **The big button uses a building** (Steve 2026-12-21): pressed with no live enemy targeted, within `USE.reach` m of
@@ -1484,6 +1485,8 @@ block button, no parry window.
   at the bounty board", the gold arrow to the board (Steve 2026-12-26).
   The first time a new character (below level 10) presses the big button while it cools: "Charge has a cooldown"; the first time any move is pressed without the
   resource for it: "Not enough Rage. Use Charge to generate" (the names and the resource their own), each for 4 s, the big button lit, in place of the red error (Steve 2026-12-26).
+  The first time one runs the same way for 5 s (give or take 30°) out of a fight: "Double tap Primary button to auto run", for 4 s or till they do, the big button lit; never to one
+  who has already used auto-run, and a hint already up is left 4 s first (Steve 2026-12-27).
   What's been done counts for every character on the
   device; one already at level 10 when hints came in is past them all. Settings → Gameplay: **Helper tips** off hides them,
   **Reset hints** brings them all back.

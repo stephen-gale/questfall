@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HINTS, hintDue, type HintId, type Now } from './hints';
+import { HINTS, hintDue, runOn, type HintId, type Now } from './hints';
 
 const now = (n: Partial<Now>): Now => ({ town: false, ghost: false, moving: false, fighting: false, bigReady: false, offers: false, handIn: false, arrow: false, skill: false, gear: false, first: false, map: false, away: false, fresh: false, unmoved: false, ...n });
 const moved = new Set<HintId>(['move']);
@@ -39,5 +39,16 @@ describe('new players\' hints', () => {
   it('says nothing once everything is done', () => {
     const all = new Set(HINTS);
     for (const n of [{ town: true, offers: true }, { town: true }, { handIn: true }, { handIn: true, away: true }, { ghost: true }, { fighting: true, bigReady: true }, { arrow: true }]) expect(hintDue(now(n), all)).toBe(null);
+  });
+
+  it('times a run one way: a wavering thumb carries on, a turn starts it afresh, a stop ends it', () => {
+    const dt = 1 / 60, sway = Math.PI / 6, go = (angle: number, ticks: number, run: ReturnType<typeof runOn> = null) => {
+      for (let i = 0; i < ticks; i++) run = runOn(run, { x: Math.sin(angle), z: Math.cos(angle) }, dt, sway);
+      return run;
+    };
+    const on = go(0, 300);
+    expect(on!.time).toBeCloseTo(5); expect(go(0.3, 60, on)!.time).toBeCloseTo(6);
+    expect(go(1.5, 60, on)!.time).toBeCloseTo(1); expect(runOn(on, { x: 0, z: 0 }, dt, sway)).toBe(null);
+    expect(runOn(on, { x: 0, z: 1 }, 0, sway)!.time).toBe(on!.time);
   });
 });
