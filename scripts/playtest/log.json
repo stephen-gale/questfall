@@ -503,7 +503,7 @@
       "mage": {"print":"75c801b552","day":"2026-12-26","commit":"1a2abc21","runs":8},
       "paladin": {"print":"2e74a22bce","day":"2026-12-26","commit":"1a2abc21","runs":8},
       "priest": {"print":"c7596419d8","day":"2026-12-26","commit":"1a2abc21","runs":8},
-      "rogue": {"print":"39fbd45bdc","day":"2026-12-27","commit":"d1fd5c4b2","runs":8},
+      "rogue": {"print":"f7a64cdaf7","day":"2026-12-27","commit":"5b0f6444a","runs":8},
       "shaman": {"print":"c765978f12","day":"2026-12-26","commit":"1a2abc21","runs":8},
       "warlock": {"print":"d3ca9e9758","day":"2026-12-26","commit":"1a2abc21","runs":8}
     },
