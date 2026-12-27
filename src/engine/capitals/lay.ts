@@ -33,7 +33,7 @@ export function outside(open: number[][], x: number, z: number): number {
   return best;
 }
 /** The rim's foot, solid: a band of posts just past the open ground, a body's width apart. */
-const RIM = { step: 1.2, from: 0.75, to: 2.3, r: 0.95 };
+export const RIM = { step: 1.2, from: 0.75, to: 2.3, r: 0.95 };
 /** How far in front of the inn's door the Hearthstone sets you down. */
 const HEARTH_OUT = 1.8;
 

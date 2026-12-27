@@ -52,6 +52,7 @@ other) is `docs/sound-libraries.tsv`; this page is the curated part.
 | Grunts and effort voices | `charge`, `hurt`, `die` | SoundBits Vox Hominis (2026/5); Pole Position The Grunts Library (2023/7) |
 | Loot drop, epic drop, pickup | `drop`, `pickup` | ESM Fantasy Game 2 (2026/2); InspectorJ RPG Orchestral Essentials (2023/2); Effectsworks Coinage (2018/3) |
 | Quest, level-up, holy chime, Hearthstone | `questDone`, `levelUp`, `holy`, `hearth` | ESM Fantasy Game 2; InspectorJ RPG Orchestral Essentials; CB Dreamcatcher; Prismo Singing Bowls (2019/5) |
+| The three dings (`src/ui/ding.ts`): a level, an achievement, a new standing | `u_levelUp`, `u_achieve`, `u_standing` | Each layered and tuned to one chord, landing 0.27 s in: Soundopolis timpani, Mechanical Wave Cinematic Feel horn and boom, InspectorJ RPG Orchestral Essentials organ, CB Dreamcatcher harp, a hand bell |
 | Enter world (a drum and a dragon's roar) | `enterWorld` | Soundopolis Percussion 01 timpani + Varazuvi Hollywood Dragons (2015/5); Mechanical Wave Cinematic Feel boom and horn (2024/2) |
 | Menus, equip, learn | UI | ESM Fantasy Game 2; CB Organic UI (2026/2); 344 Antique Books (2026/1) |
 
@@ -105,6 +106,7 @@ zone, dungeon or raid is heard at once by its look or halls; give it a row in `P
 first needed). Zones: forest, moonwood, haunted, swamp, jungle, crater, desert, snow, peaks, cove, canyons, fields,
 highlands, savanna, plague, felwood, nether. Dungeons: cave, crypt, scarlet, scourge, gaol, keep, blackrock, tinker,
 titan, elven, sunk, hive. And the camp fire (`amb_fire`), louder within 16 m of one (`FIRE_KIN`, `campFire` in world.ts).
+The weather's two, rain and gale, play over the zone's own (`src/ui/weather.ts`).
 Rebuild some with `build-sfx.py SRC CC0 desert snow`, or only the sprite with `nobeds`.
 
 **Levels are for a phone (2026-12-24).** A phone's speaker plays next to nothing below 300 Hz, so sounds levelled as a

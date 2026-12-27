@@ -29,7 +29,7 @@ it('every zone, dungeon and raid has its ambience, music and far-off sounds', ()
   }
 });
 it('no bed or piece of music goes unheard', () => {
-  const heard = new Set(places.flatMap(k => [`amb_${scapeOf(k).bed}`, ...Array.from({ length: TRACKS[scapeOf(k).music] }, (_, n) => `music_${scapeOf(k).music}${n ? `_${n + 1}` : ''}`)])).add('amb_fire');
+  const heard = new Set(places.flatMap(k => [`amb_${scapeOf(k).bed}`, ...Array.from({ length: TRACKS[scapeOf(k).music] }, (_, n) => `music_${scapeOf(k).music}${n ? `_${n + 1}` : ''}`)])).add('amb_fire').add('amb_rain').add('amb_gale'); // (the weather's: weather.ts)
   expect((readdirSync(url('')) as string[]).filter(f => /^(amb|music)_/.test(f) && !heard.has(f.replace('.ogg', '')))).toEqual([]);
 });
 it('nowhere under a roof has weather', () => {

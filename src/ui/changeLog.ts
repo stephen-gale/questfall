@@ -5,14 +5,14 @@ export interface LogDay { /** London's date, as 2026-12-27. */ day: string; line
 
 export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-27', lines: [
-    'Every zone levels with you through a range',
-    'Mobs patrol, and hit harder out in the zones',
-    'Resources come only from your Primary, and single-target abilities hit one enemy',
-    'New Rogue abilities: Slice and Dice, Vanish, Instant Poison; dodges and misses go by stats',
-    'A painted zone map with a picture for each quest',
-    'Grass parts, cloaks stream, water ripples, lava bubbles, beasts graze and birds take off',
-    'Helms and plate armour reshaped to fit the body, and a new Battlegear of Wrath helm',
-    'Over 110 more landmarks, and one trainer building for each class in every city',
+    'Helms and plate reshaped to fit, a new Battlegear of Wrath helm, and a grander level up',
+    'Every zone levels with you through a range; mobs patrol, fan out round you and hit harder',
+    'Townsfolk work, stand guard and talk; one trainer building for each class in every city',
+    'Weather: rain, thunder, sandstorms and blizzards; cloud shadows, and footprints in snow',
+    'Only your Primary fills your bar, single-target moves hit one, and debuffs show time left',
+    'New Rogue abilities; dodges and parries show on the body, and weapons are put away',
+    'Over 110 more landmarks, a painted zone map, and how much of each zone you\'ve done',
+    'Mobs left alone scratch, howl, sleep and talk; birds, fish, live lava and parting grass',
   ] },
   { day: '2026-12-26', lines: [
     'Eversong Woods, Ghostlands, Azuremyst Isle, Bloodmyst Isle and The Scarlet Enclave',

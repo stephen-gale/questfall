@@ -352,6 +352,11 @@ body.firstmove:not(.menu) #ghost { display: block; }
 #questcard .zone { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; width: 100%; min-height: 48px; margin: 6px 0 0; padding: 6px 8px; border-radius: 4px;
   background: #1b1612; border: 1px solid #6b5434; color: #f2ead8; font: 700 14px var(--body); text-align: center; }
 #questcard .zones .zone { width: 100%; margin: 0; } /* (one to a row, full width: Steve 2026-12-16) */
+/* (how much of a zone is done, at the end of its row, a button of its own beside the one that flies you there; open, what's left under it) */
+#questcard .zrow { display: grid; width: 100%; } #questcard .zrow .zone { grid-area: 1 / 1; padding-right: 84px; }
+#questcard .zrow .zleft { grid-area: 1 / 1; justify-self: end; width: 76px; min-height: 48px; margin: 0; padding: 0; font: 600 14px var(--body); color: #5a3e1c; background: none; border: 0; border-left: 1px solid #9a7a4a80; border-radius: 0; box-shadow: none; text-shadow: none; }
+#questcard .zrow .zleft.full { color: #2a6a18; } .zleft .caret { display: inline-block; } .zleft[aria-expanded="true"] .caret { transform: rotate(180deg); }
+#questcard .zrow .left { padding: 4px 12px 6px; } #questcard .zrow .left p { display: flex; justify-content: space-between; margin: 0; padding: 4px 0; font: 500 15px var(--body); text-align: left; } #questcard .zrow .left p.full { color: #6a5636; }
 #questcard .zones .more { width: 100%; min-height: 44px; margin: 0; padding: 0 12px; font: 14px var(--title); color: var(--btn-text); background: var(--btn-alt); border: 0; border-radius: 5px; box-shadow: var(--btn-edge); text-shadow: var(--outline); }
 .more .caret { display: inline-block; } .more[aria-expanded="true"] .caret { transform: rotate(180deg); }
 #questcard .zones .zone.quest { width: 100%; min-height: 56px; font-size: 1.1em; } /* (where the quests are: full width, on top) */
@@ -374,7 +379,7 @@ body.firstmove:not(.menu) #ghost { display: block; }
 #questcard .card .row .no { min-height: 44px; padding: 8px 16px; border-radius: 5px; background: var(--btn); border: 1px solid #0000; color: var(--btn-text); text-shadow: var(--outline); font: 16px var(--body);
   box-shadow: var(--btn-edge), 0 3px 8px #0008; }
 /* Health and rage above the warrior's head (the view moves it each frame to just over him). */
-/* The frames under him, as WoW's: his on the left (portrait, then name, health, rage and the swing timer), his
+/* The frames under him, as WoW's: his on the left (portrait, then name, health and rage), his
    target's mirrored on the right (name and health, then its portrait). The view places them under his feet. */
 #frames { position: fixed; left: var(--pad); right: var(--pad); top: 0; display: flex; align-items: flex-start; gap: 10px; pointer-events: none; z-index: 2; will-change: transform; }
 body.menu #frames { display: none; }
@@ -385,10 +390,6 @@ body.menu #frames { display: none; }
 #vitals .hp { height: 14px; }
 #vitals .hp span { font-size: 10px; }
 #vitals .rage { position: relative; height: 6px; }
-/* Auto attack's swing timer: a thin white line under the rage bar, filling to the next swing (only while attacking). */
-#vitals .swing { height: 2px; margin-top: 1px; background: #0008; visibility: hidden; }
-#vitals .swing.on { visibility: visible; }
-#vitals .swing i { display: block; height: 100%; width: 0; background: #f4f0e8; box-shadow: 0 0 3px #fff8; }
 /* Its sections: a dark line at each use of the rage ability (--step: the cost, as a share of the bar). */
 #vitals .rage::after { content: ''; position: absolute; inset: 0; pointer-events: none;
   background: repeating-linear-gradient(to right, transparent 0 calc(var(--step, 33.34%) - 1.5px), #0008 calc(var(--step, 33.34%) - 1.5px) var(--step, 33.34%)); }
@@ -680,6 +681,9 @@ body.ghost #fury, body.fallen #fury { display: none; }
 
 /* Floating numbers and words: smaller and crisper than before. */
 #pops { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; } /* (over the target's nameplate, as WoW's) */
+.say { position: absolute; left: 0; top: 0; max-width: 168px; width: max-content; padding: 6px 10px; font: 500 13px/1.3 var(--body); color: #fff; text-align: center; text-wrap: balance; background: #0c0a08c4; border: 1px solid #ffffff59; border-radius: 9px; text-shadow: 0 1px 1px #000; } /* (a townsman's line, as WoW's speech bubbles) */
+.say[hidden] { display: none; }
+.say::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 8px; height: 8px; margin-left: -5px; background: inherit; background: #0c0a08; border: solid #ffffff59; border-width: 0 1px 1px 0; transform: rotate(45deg); }
 .pop { position: absolute; transform: translate(-50%, -50%); font: 800 15px var(--body); color: #f4ecdc;
   text-shadow: 0 1px 0 #000, 0 0 4px #000, 0 0 8px #000a; animation: pop .8s cubic-bezier(.2, .7, .3, 1) forwards; white-space: nowrap; }
 .pop.big { font-size: 18px; color: #f0dca8; }
@@ -712,7 +716,7 @@ body.ghost #fury, body.fallen #fury { display: none; }
 .pop.miss { font: 600 14px var(--body, sans-serif); color: #d8d0c0; }
 .pop.xpgain { color: var(--gold); font-size: 16px; font-weight: 800; animation: xphold 2.2s cubic-bezier(.2, .7, .3, 1) forwards; } /* a kill's XP, gold like the XP bar: held long enough to read */
 .pop.xpquest { font: 700 22px var(--title); color: var(--gold); animation: xphold 2.8s cubic-bezier(.2, .7, .3, 1) forwards; } /* a quest's reward XP */
-.pop.repquest { font: 700 18px var(--title); color: #9fb4ff; --dx: 0px !important; animation: xphold 2.8s cubic-bezier(.2, .7, .3, 1) forwards; } /* and its reputation, in the loot feed's blue */
+.pop.repquest { font: 700 18px var(--title); color: #4fd05c; --dx: 0px !important; animation: xphold 2.8s cubic-bezier(.2, .7, .3, 1) forwards; } /* and its reputation, green as its ding is (Steve 2026-12-27) */
 .pop.over { position: fixed; left: 50%; z-index: 31; --dx: 0px; pointer-events: none; } /* (over a card that's up) */
 .pop.loot { color: #4ae04a; font-size: 14px; animation-duration: 1.6s; }
 .pop.coin { color: #f0b080; font-size: 14px; font-weight: 700; animation-duration: 1.6s; } /* copper looted */
@@ -916,24 +920,45 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
 .start .swords { width: 32px; height: 32px; fill: var(--btn-text); filter: drop-shadow(0 2px 1px #000a); }
 .homerow { margin-top: 30px; }
 
-/* The level-up: the banner bigger and brighter with a line under it, and a golden flash washing over the screen. */
+/* A banner with a line under it: bigger and brighter. */
 #banner.levelup { top: 15%; }
 #banner.levelup.show { animation: dingBanner 2.6s cubic-bezier(.2, .7, .3, 1) forwards; }
+/* The ding (ding.ts; Steve 2026-12-27): nothing till the light lands, .27 s in, then the level's number struck down on to the screen white-hot, rays
+   opening behind it. Over a quest board that's up, where most levels are gained. */
+#banner.ding { top: 9%; z-index: 32; } #banner.ding.show { animation: levelBanner 3.7s linear forwards; }
+#banner.ding::before { inset: -14px -6% -24px; background: radial-gradient(closest-side, #000000b8, #00000078 55%, transparent); }
+#banner .lv { font-size: min(30px, 7.6vw); letter-spacing: .3em; margin-right: -.3em; animation: levelWord .5s .34s cubic-bezier(.2, .7, .3, 1) both; }
+#banner .num { position: relative; display: block; font-size: min(104px, 27vw); line-height: 1; margin-bottom: -10px; letter-spacing: 0; animation: levelNum .42s .2s cubic-bezier(.3, .1, .3, 1) both; }
+#banner .num b { position: absolute; inset: 0; font-weight: inherit; color: #fffbe8; text-shadow: 0 0 16px #ffc850, 0 0 34px #ffa020; animation: levelHot 1s .28s ease-out both; }
+#banner .rays { position: absolute; left: 50%; top: 50%; width: 380px; height: 380px; margin: -190px; z-index: -1; border-radius: 50%; animation: levelRays 3.4s .27s ease-out both;
+  background: repeating-conic-gradient(#ffc04a00 0 4deg, #ffc04ae0 9deg, #ffc04a00 15deg 22.5deg); -webkit-mask: radial-gradient(closest-side, #000 20%, #0008 50%, #0000); mask: radial-gradient(closest-side, #000 20%, #0008 50%, #0000); }
+#banner.ding small { color: #fff4d8; font-weight: 600; text-shadow: 0 1px 2px #000, 0 0 6px #000, 0 0 12px #000; animation: levelWord .5s .75s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes levelBanner { 0%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-8px); } }
+@keyframes levelWord { from { opacity: 0; transform: translateY(10px); } }
+@keyframes levelNum { 0% { opacity: 0; transform: scale(3.4); } 30% { opacity: 1; } 48% { transform: scale(.88); } 72% { transform: scale(1.06); } 100% { transform: none; } }
+@keyframes levelHot { 0%, 15% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes levelRays { 0% { opacity: 0; transform: scale(.2); } 12% { opacity: 1; } 60% { opacity: .55; } 100% { opacity: 0; transform: scale(1.12) rotate(50deg); } }
+/* A new standing: the same, smaller and in green. */
+#banner.standing { top: 14%; } #banner.standing::before { inset: -6px 0 -14px; background: radial-gradient(closest-side, #000000b8, #00000070 55%, transparent); } #banner.standing.show { animation: standBanner 2.9s linear forwards; }
+#banner.standing .t { background-image: linear-gradient(#f2ffe8 0%, #a8e89a 42%, #4fae52 74%, #a4dc92 100%); animation: levelWord .45s .2s cubic-bezier(.2, .7, .3, 1) both; }
+#banner.standing .crest { animation: achEmb .5s .1s cubic-bezier(.2, 1.6, .4, 1) both; } #banner.standing small { font-weight: 700; text-shadow: 0 1px 2px #000, 0 0 5px #000, 0 0 10px #000; background-image: linear-gradient(90deg, transparent, #7fdc7faa, transparent); animation: levelWord .45s .4s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes standBanner { 0% { opacity: 0; } 6%, 86% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
 /* (the line under it: small widely spaced capitals, cream, under a fine gold rule fading out at both ends) */
 #banner small { display: block; margin: 8px auto 0; padding-top: 9px; width: 64%; font: 13px var(--body); letter-spacing: .3em; text-transform: uppercase; color: #f1e8d4;
   background: linear-gradient(90deg, transparent, #e8c872aa, transparent) top / 100% 1px no-repeat; text-shadow: 0 1px 2px #000d, 0 0 8px #000b; }
 @keyframes dingBanner { 0% { opacity: 0; transform: scale(1.6); filter: brightness(3); } 10% { opacity: 1; transform: scale(1); filter: brightness(1.6); }
   25% { filter: brightness(1); } 82% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
-body.ding::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 1;
-  background: radial-gradient(ellipse at 50% 45%, #ffd87055 0%, #ffb84022 40%, transparent 70%); animation: dingFlash 1.4s ease-out forwards; }
+body.ding::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 31;
+  background: radial-gradient(ellipse at 50% 45%, #ffd87055 0%, #ffb84022 40%, transparent 70%); animation: dingFlash 1.4s ease-out both; } body.landing::before { animation-delay: .2s; } /* (a level's, with its light) */
 @keyframes dingFlash { 0% { opacity: 0; } 8% { opacity: 1; } 100% { opacity: 0; } }
-/* An achievement earned (Steve, 2026-12-20): a gold trophy in a dark medallion over its name, held about five seconds. */
+/* An achievement earned (Steve, 2026-12-20): a trophy in a medallion over its name, held about five seconds; purple, as its ding is (2026-12-27). */
 #banner.ach { top: 12%; }
 #banner.ach.show { animation: achBanner 5s cubic-bezier(.2, .7, .3, 1) forwards; }
 #banner .emb { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 8px; border-radius: 50%;
-  background: radial-gradient(circle at 50% 38%, #4a3418, #1c1309 72%); border: 2px solid #e2bd68;
-  box-shadow: 0 0 0 3px #00000099, 0 0 18px #ffcf6a99, inset 0 0 12px #000c; animation: achEmb .7s cubic-bezier(.2, 1.6, .4, 1) both; }
-#banner .emb svg { width: 40px; height: 40px; fill: #f6d98c; filter: drop-shadow(0 1px 1px #000c) drop-shadow(0 0 6px #ffd27a88); }
+  background: radial-gradient(circle at 50% 38%, #54307c, #1c0f2c 72%); border: 2px solid #c79af4;
+  box-shadow: 0 0 0 3px #00000099, 0 0 20px #a45cffb0, inset 0 0 12px #000c; animation: achEmb .7s cubic-bezier(.2, 1.6, .4, 1) both; }
+#banner .emb svg { width: 40px; height: 40px; fill: #f0dcff; filter: drop-shadow(0 1px 1px #000c) drop-shadow(0 0 6px #b878ff99); }
+#banner.ach .t { background-image: linear-gradient(#fbf4ff 0%, #dcb8ff 42%, #a566e6 74%, #d3a8fb 100%); } #banner.ach .what { background-image: linear-gradient(90deg, transparent, #c08af0aa, transparent); }
 @keyframes achBanner { 0% { opacity: 0; transform: scale(1.4); filter: brightness(2.6); } 7% { opacity: 1; transform: scale(1); filter: brightness(1.5); }
   16% { filter: brightness(1); } 90% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
 /* (Steve, 2026-12-21: "Achievement earned" over the name, what it was for under it) */
@@ -1124,8 +1149,9 @@ body.menu #guide { display: none; }
 #target .debuffs { justify-content: flex-end; }
 .deb { position: relative; display: block; } /* (a debuff, and how many times over it's on) */
 .deb b { position: absolute; right: -2px; bottom: -3px; font: 700 13px/1 var(--num); color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
+.deb i { position: absolute; inset: 0; border-radius: 3px; background: conic-gradient(#0c0806c0 var(--gone, 0turn), #0000 0); } /* (how much of its time has gone, round from the top) */
 .plate .deb b { font-size: 12px; }
-.debuffs img { width: 20px; height: 20px; border-radius: 3px; box-shadow: 0 0 0 2px #a8261a; }
+.debuffs img { width: 20px; height: 20px; display: block; border-radius: 3px; box-shadow: 0 0 0 2px #a8261a; }
 /* The target's name in its level's colour (Steve): white within range, green below, red above (grey far below). A wild
    animal that leaves you be till attacked (foxes, stags, tallgrass striders): yellow, as WoW's neutral mobs. */
 #target .info > #tgtname.con.grey { color: #9d9d9d; } #target .info > #tgtname.con.green { color: #40c040; }
@@ -1423,7 +1449,7 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 .crest { flex: none; display: block; } #banner .crest { display: inline-block; }
 .repbar { position: relative; display: block; width: 100%; height: 18px; border: 1px solid var(--bronze, #7a5c34); border-radius: 2px; background: #0a090b; overflow: hidden; }
 .repbar i { position: absolute; inset: 0 auto 0 0; background-image: linear-gradient(#0000 20%, #0008); } .repbar em { position: absolute; inset: 0; display: grid; place-items: center; font: 600 12px/1 var(--body); color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; letter-spacing: 0; text-transform: none; }
-.repline { color: #9fb4ff; }
+.repline { color: #4fd05c; }
 .comptip:has(.repbar) ~ .what b { color: var(--gold, #ffd36b); font-weight: 600; margin-right: 4px; }
 .own { width: min(350px, 92vw); text-align: left; }
 .own > summary { border: 1px solid #4e4450; border-radius: 3px; background: linear-gradient(#1d1a1f, #121014); }

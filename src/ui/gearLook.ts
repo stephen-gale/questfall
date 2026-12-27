@@ -206,6 +206,9 @@ export function ours(g: THREE.Object3D, glint?: number) {
   });
 }
 
+/** Weapons put away by what they are rather than by how they're held. */
+const REST_AS: Partial<Record<string, string>> = { staff: 'staff', spear: 'spear', bow: 'bow', crossbow: 'crossbow', gun: 'gun', fist: 'fist' };
+
 /** Hang an item's model where the knight's own piece of that kind sits (`ref`: his sword, off-hand sword, two-handed
  *  sword or shield, keeping its place in the hand), replacing what was there; `own` is his own piece there, shown when
  *  the hand is otherwise empty and `useOwn` is set. The Fantasy Weapons models face the other way and sit at the hand
@@ -223,7 +226,7 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
   void propGroup(key).then(g => {
     if (hand.userData[name] !== want) return; // (changed again while it loaded)
     figureHeights(g); // (the painted grain: paint.ts)
-    const holder = new THREE.Group(); holder.name = name;
+    const holder = new THREE.Group(); holder.name = name; holder.userData.sort = (it.kind === 'two' || it.kind === 'ranged' || it.weapon === 'fist' ? REST_AS[it.weapon ?? ''] : undefined) ?? (it.kind === 'two' || it.kind === 'shield' ? it.kind : 'one'); // (where it's put away: sheath.ts)
     // (A crossbow, and a gun as it, lies as KayKit's does, its way out along the hand its own: so it takes only her piece's turn and size.)
     const placed = it.weapon === 'crossbow' || it.weapon === 'gun';
     if (ref) { if (!placed) holder.position.copy(ref.position); holder.quaternion.copy(ref.quaternion); holder.scale.copy(ref.scale); }

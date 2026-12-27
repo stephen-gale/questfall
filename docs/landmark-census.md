@@ -218,3 +218,14 @@ From models we had: Echo Ridge Mine (Elwynn Forest), Night Web's Hollow (Tirisfa
 Mausoleum (Dragonblight), Thandol Span's Wetlands end, Ruins of Kel'Theril (Winterspring), Ufrang's Hall and Ironwall Dam (Icecrown); and South Gate
 Outpost (Dun Morogh) and Drak'Sotra Fields (Zul'Drak), which had the wrong model. WoW's wiki gives no map spot for Balargarde Fortress, Ironwall Dam,
 the reliquaries or the crater, so those stand where its words put them.
+
+## The fourth look: every one against several pictures
+
+Steve, 2026-12-27: "I need you to get multiple images of each and review your output. I shouldn't need to spot check". So a new landmark
+is finished only when it has been pictured **in the game, in its own zone's light**, and set beside at least two pictures of WoW's (its wiki still,
+and frames of players' videos) and gone down line by line: outline, number of parts, round or square, what each part is made of, colours.
+What the renders in Blender hid and the game showed:
+
+- Rock, snow, bone and hides drawn as bricks or shingles, tan stone as planks: the shader was guessing from the colour. Now `matter.py` says.
+- Warm zones (Silithus, Grizzly Hills, Nagrand, the Barrens) turn brown to orange: paint for them must be greyer and darker than the picture.
+- Round towers where WoW's are square (Theramore), crystal where WoW has fire (Nozronn), a doorway buried in its own rock (Shaft Zeon).
