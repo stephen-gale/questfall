@@ -23,7 +23,7 @@ const uniforms = () => ({ c: { value: raw(0xffffff) }, k: { value: raw(0xffffff)
 const HEAD = `uniform vec3 c, k; uniform float T, L; varying vec2 vUv;\n${NOISE}\n`;
 
 /** The column: streaks rushing up it, brightest down its middle (so it's round, not a tube with edges), thinning to a thread as it goes. */
-const columnMat = () => new THREE.ShaderMaterial({ uniforms: { ...uniforms(), high: { value: 1 } }, ...OVER, side: THREE.FrontSide,
+const columnMat = () => new THREE.ShaderMaterial({ uniforms: { ...uniforms(), high: { value: 1 } }, ...OVER, side: THREE.FrontSide, depthTest: false, // (never masked by a post turned to glass before you)
   vertexShader: `#include <common>
 varying vec2 vUv; varying float vF; void main() { vUv = uv; vec3 transformed = position;
 #include <project_vertex>
@@ -50,7 +50,7 @@ void main() {
   gl_FragColor = vec4((c * (line * 0.9 + glow) + k * (line * (0.1 + hot * 0.8) + wash * wash * hot * 0.55)) * fade, min(0.92, line * 0.9 + glow * 0.5) * fade); }` });
 
 /** The motes: drawn in from all round, thrown up as it lands, some winding up round you, some bursting out, and drifting down as they go out. */
-const moteMat = () => new THREE.ShaderMaterial({ uniforms: { ...uniforms(), R: { value: 1 }, size: { value: 0.3 }, px: { value: 700 } }, ...OVER,
+const moteMat = () => new THREE.ShaderMaterial({ uniforms: { ...uniforms(), R: { value: 1 }, size: { value: 0.3 }, px: { value: 700 } }, ...OVER, depthTest: false,
   vertexShader: `#include <common>
 attribute vec4 seed; uniform float T, L, R, size, px; varying float vK, vH; void main() {
   float a = seed.x * 6.2832, r, y, s = 0.55 + seed.z * 0.75; vK = 1.0;
@@ -80,7 +80,7 @@ export class Dings {
     this.mats = [col, seal, mote]; this.column = new THREE.Mesh(tube, col); this.heart = new THREE.Mesh(tube, col);
     this.seal = new THREE.Mesh(flatDisc(DING.level.r), seal); this.motes = new THREE.Points(g, mote);
     this.column.rotation.y = this.heart.rotation.y = Math.PI; // (its seam at the back)
-    this.seal.renderOrder = 3; this.column.renderOrder = 5; this.heart.renderOrder = 5; this.motes.renderOrder = 6;
+    this.seal.renderOrder = 3; this.column.renderOrder = this.heart.renderOrder = 32; this.motes.renderOrder = 33; // (after glass, 30 and 31: cull.ts)
     for (const m of this.parts) { m.visible = false; m.frustumCulled = false; scene.add(m); }
   }
   private get parts() { return [this.column, this.heart, this.seal, this.motes]; }
