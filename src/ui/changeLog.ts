@@ -10,7 +10,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Weather: rain, thunder, sandstorms and blizzards; cloud shadows, and footprints in snow',
     'Resources come only from your Primary, and single-target abilities hit one enemy',
     'New Rogue abilities: Slice and Dice, Vanish, Instant Poison; dodges and misses go by stats',
-    'A painted zone map with a picture for each quest',
+    'A painted zone map with a picture for each quest; no more swing timer',
     'Grass parts, cloaks stream, beasts graze, birds take off, fish jump and lava bubbles',
     'Over 110 more landmarks, and one trainer building for each class in every city',
   ] },
