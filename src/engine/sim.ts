@@ -17,7 +17,7 @@ import {
 import { GUARDIANS, guardianIn, movesFor } from './guardians';
 import { ZONE_RARES, rareNamed, rareType, type ZoneRare } from './rares';
 import { rankAt, rankName, rollRival, typeOfRival } from './rivals';
-import { IDENTITY, SYNERGY, ownBleed, leaps, SKILL_FALL, SKILLS, skillOf, type GroundDef, type Skill, type SkillId } from './skills';
+import { IDENTITY, SYNERGY, ownBleed, SKILL_FALL, SKILLS, skillOf, type GroundDef, type Skill, type SkillId } from './skills';
 import type { CampState, RareRoll, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
 import { contactAt, destFor, layNodes } from './errands';
 import { markMobs, type MarkKind } from './landmarks';
@@ -2750,7 +2750,6 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     e.knock = { x: e.knock.x * 1.6, z: e.knock.z * 1.6 };
     if (heavy || crit) hurl(e, dir, kind);
     ev.push({ type: 'kill', id: e.id, pos: { ...e.pos } });
-    if (leaps(s.cls, s.style)) leapOn(s, e, ev);
     if (m.killHeal) mend(s, m.killHeal);
     if (m.killCd) { const p = s.player, cut = m.killCd; p.chargeCd = Math.max(0, p.chargeCd - cut); p.clapCd = Math.max(0, p.clapCd - cut); p.trapCd = Math.max(0, p.trapCd - cut); for (const k of Object.keys(p.cds ?? {}) as AbilityId[]) p.cds![k] = Math.max(0, p.cds![k]! - cut); }
     if (s.player.hp > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + s.player.maxHp * (isRift(hereKind(s)) ? ARPG.heal : FIELD.heal)); // (Last Stand: life back on every kill)
@@ -2828,17 +2827,6 @@ function bossFell(s: State, e: Enemy, ev: GameEvent[]) {
   ev.push({ type: 'bossDown', pos: { ...e.pos }, boss: e.type });
   const g = s.givers.find(g => g.status === 'taken' && g.where === hereKind(s) && questDef(s, g.quest).kind === 'boss');
   if (g && (!raidHere(s) || questDef(s, g.quest).from.includes(e.type))) { g.have = 1; questReady(s, g, ev); }
-}
-
-/** The Warlock's curses and burns leaving a dying enemy for the nearest one fighting him (IDENTITY.jump) that hasn't them. */
-function leapOn(s: State, e: Enemy, ev: GameEvent[]) {
-  const near = s.enemies.filter(o => o !== e && targetable(o) && hostile(o) && len(sub(o.pos, e.pos)) <= IDENTITY.jump).sort((a, b) => len(sub(a.pos, e.pos)) - len(sub(b.pos, e.pos)));
-  const went = new Set<Enemy>();
-  // (Afresh, every tick of it, on whichever hasn't got it: the Warlock's on more than one.)
-  const n = s.cls === 'warlock' ? IDENTITY.curses : 1;
-  if (e.bleed > 0) for (const o of near.filter(o => o.bleed <= 0).slice(0, n)) { o.bleed = ABILITIES.rend.ticks; o.bleedT = ABILITIES.rend.every; o.bleedDmg = e.bleedDmg; o.poison = e.poison; went.add(o); }
-  for (const d of e.dots ?? []) for (const o of near.filter(o => !o.dots?.some(x => x.id === d.id)).slice(0, n)) { festers(o, d.id, d.dmg); went.add(o); }
-  for (const o of went) ev.push({ type: 'jump', from: { ...e.pos }, to: { ...o.pos } });
 }
 
 /** Whether an enemy is casting a spell (CAST), for an interrupt to break off. */

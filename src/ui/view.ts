@@ -2391,7 +2391,7 @@ export class View {
           if (!skillOf(e.id)) this.looks.land(e.id, this.spot(e.pos));
           sfx.cue('land_shadow', 0.4, { rate: 0.9 + e.n * 0.06 });
           break;
-        case 'skill': case 'falling': case 'ground': case 'jump': case 'setBonus': this.skillFx.event(e, p.pos); break;
+        case 'skill': case 'falling': case 'ground': case 'setBonus': this.skillFx.event(e, p.pos); break;
         case 'ability':
           this.act = { id: ownMove(this.cls, e.id), t: 0 };
           if (CHANNELS[this.act.id]) this.looks.channel = ++this.channels;

@@ -149,16 +149,10 @@ describe('what sets the classes apart', () => {
   it('the Priest: her spells give health back', () => {
     const s = fight('priest', 20, [[0, -6]]); s.player.hp = 30; expect(run(s, 1, 'mindblast').s.player.hp).toBeGreaterThan(30);
   });
-  it('the Warlock: his curses leap from the dying to the living', () => {
-    let s = fight('warlock', 60, [[0, -6], [1, -9.5]]); s.enemies[1].pos.z -= 0; s = run(s, 0.6, 'curseofagony').s;
-    expect(s.enemies[1].dots ?? []).toHaveLength(0);
-    s.enemies[1].state = 'stunned'; const r = run(dying(s), 2.2);
-    expect(r.events.some(e => e.type === 'jump')).toBe(true); expect(r.s.enemies.find(e => e.id === 101)!.dots).toHaveLength(1);
-  });
-  it('the Rogue: Garrote ends with its target', () => {
-    let s = fight('rogue', 60, [[0, -1.6], [1, -4]]); s = run(s, 1.2, 'garrote').s; expect(s.enemies[0].bleed).toBeGreaterThan(0);
-    const r = run(dying(s), 2); expect(r.events.some(e => e.type === 'kill' && e.id === 100)).toBe(true);
-    expect(r.events.some(e => e.type === 'jump')).toBe(false); expect(r.s.enemies.find(e => e.id === 101)!.bleed).toBe(0);
+  for (const [cls, id, style] of [['rogue', 'garrote', 'shield'], ['warlock', 'curseofagony', 'shield'], ['druid', 'rip', 'two']] as const) it(`${cls}: damage over time ends with its target`, () => {
+    let s = fight(cls, 60, isRanged(cls) ? [[0, -6], [1, -9.5]] : [[0, -1.6], [1, -4]], style); s = run(s, 1.2, id).s; expect(s.enemies[0].bleed + (s.enemies[0].dots?.length ?? 0)).toBeGreaterThan(0);
+    const r = run(dying(s), 2.2), o = r.s.enemies.find(e => e.id === 101)!; expect(r.events.some(e => e.type === 'kill' && e.id === 100)).toBe(true);
+    expect(o.bleed).toBe(0); expect(o.dots ?? []).toHaveLength(0);
   });
   it('the Druid: Swipe takes in more as a bear, and her bleeds bite harder as a cat', () => {
     expect(mods(fight('druid', 60)).cleaveTargets).toBe(mods(fight('druid', 60, [[0, -1.6]], 'two')).cleaveTargets + IDENTITY.bear);
