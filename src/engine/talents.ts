@@ -5,7 +5,7 @@
 import type { City } from './sides';
 import { SHOWN, between, MAX_LEVEL, pace, ARPG, ABILITIES, CHANNELS, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, LEVEL_GAP, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, LOW, PASSIVES, TRAINED, TWIN, ownMove, rankLevels, RANK, LEVELLING, QUEST, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
 import { mountPace } from './mounts';
-import { IDENTITY, skillOf, strikes } from './skills';
+import { IDENTITY, ownBleed, skillOf, strikes } from './skills';
 import type { SetBonus } from './sets';
 import { CLASS_TALENTS, TALENTS, ARCHER_TALENTS, MAGE_TALENTS, ROGUE_TALENTS, PRIEST_TALENTS, WARLOCK_TALENTS, PALADIN_TALENTS, SHAMAN_TALENTS, DRUID_TALENTS } from './talentTrees';
 import { GUARDIANS, GUARDIAN_IDS, type GuardianId } from './guardians';
@@ -1006,7 +1006,7 @@ export const abilityFigure = (s: State, id: AbilityId, rank?: number): { amount:
     case 'charge': return { amount: hit(m.chargeDamage * r), each: true };
     case 'heroic': return { amount: hit(m.unit * A.heroic.bonus * r) };
     case 'cleave': return { amount: hit(m.unit * A.cleave.bonus * r), each: true };
-    case 'rend': return dot(m.unit * A.rend.damage * r, A.rend);
+    case 'rend': { const d = ownBleed(s.cls) ?? A.rend; return dot(m.unit * d.damage * r, d); }
     case 'overpower': return { amount: hit(m.unit * m.overpower * r) };
     case 'thunderclap': return { amount: hit(m.unit * A.thunderclap.damage * r), each: true };
     case 'execute': return { amount: hit(m.unit * A.execute.damage * r) };

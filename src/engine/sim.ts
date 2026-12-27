@@ -17,7 +17,7 @@ import {
 import { GUARDIANS, guardianIn, movesFor } from './guardians';
 import { ZONE_RARES, rareNamed, rareType, type ZoneRare } from './rares';
 import { rankAt, rankName, rollRival, typeOfRival } from './rivals';
-import { IDENTITY, leaps, SKILL_FALL, SKILLS, skillOf, type GroundDef, type Skill, type SkillId } from './skills';
+import { IDENTITY, ownBleed, leaps, SKILL_FALL, SKILLS, skillOf, type GroundDef, type Skill, type SkillId } from './skills';
 import type { CampState, RareRoll, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
 import { contactAt, destFor, layNodes } from './errands';
 import { markMobs, type MarkKind } from './landmarks';
@@ -2211,8 +2211,15 @@ function setBurst(s: State, b: Omit<SetBonus, 'at' | 'line'>, e: Enemy | null, a
   ev.push({ type: 'setBonus', id: b.skill, pos: { ...at }, radius: d.radius, colour: b.colour, ...(d.pull ? { pull: true as const } : {}) });
 }
 const SKILLS_DOT = (id: SkillId) => (SKILLS[id] as Skill).dot!;
-/** How many bleeds, poisons and burns of yours are on an enemy (a Rogue's Garrote as many as it's deep). */
-const dotsOn = (e: Enemy) => (e.bleed > 0 ? e.deep ?? 1 : 0) + (e.dots?.length ?? 0);
+/** Sunder Armor, Hunter's Mark and their twins, once more on an enemy: a stack deeper, its time begun again. */
+function crack(e: Enemy, id: 'sunder' | 'mark', ev: GameEvent[]) {
+  const d = ABILITIES[id], on = (id === 'mark' ? e.markT ?? 0 : e.sunderT) > 0;
+  e.stacks = on ? Math.min(d.stacks, (e.stacks ?? 1) + 1) : 1;
+  if (id === 'mark') e.markT = d.time; else e.sunderT = d.time;
+  ev.push({ type: 'sunder', id: e.id, pos: { ...e.pos }, n: e.stacks });
+}
+/** How many bleeds, poisons and burns of yours are on an enemy. */
+const dotsOn = (e: Enemy) => Number(e.bleed > 0) + (e.dots?.length ?? 0);
 /** A later skill's damage over time on an enemy, beside any other's; a fresh one replaces the last of its own. */
 function festers(e: Enemy, id: SkillId, dmg: number, n = SKILLS_DOT(id).ticks) {
   e.dots = [...(e.dots ?? []).filter(d => d.id !== id), { id, n, t: SKILLS_DOT(id).every, dmg }];
@@ -2287,7 +2294,7 @@ function abilityArrow(s: State, sh: Shot, e: Enemy, ev: GameEvent[]) {
     return;
   }
   if (id === 'concussive') { e.slow = Math.max(e.slow, m.concDaze); ev.push({ type: 'daze', id: e.id, pos: { ...e.pos } }); }
-  if (id === 'arcane' && m.knows('mark')) { e.markT = ABILITIES.mark.time; ev.push({ type: 'sunder', id: e.id, pos: { ...e.pos } }); } // (Hunter's Mark: Arcane Shot marks)
+  if (id === 'arcane' && m.knows('mark')) crack(e, 'mark', ev); // (Hunter's Mark: Arcane Shot marks)
   if (id !== 'multishot' && !sh.early) empower(s, ownMove(s.cls, id as AbilityId), e, e.pos, ev);
   if (id === 'arcane' || id === 'multishot') {
     // Her Auto Shot, made Arcane Shot or Multi-Shot: its damage carried on the arrow; it gives no Focus (as Heroic Strike's swing gives no rage).
@@ -2611,7 +2618,7 @@ function autoHit(s: State, p: Player, e: Enemy, hand: 'main' | 'off', w: 'auto' 
   const heroic = kind === 'heroic', big = heroic || fury;
   // A glancing blow (an auto-attack swing only): more often, and weaker, the higher the enemy is above you; never a crit.
   const gl = glancing(e.level - s.level), glance = !big && gl.chance > 0 && rnd(s) < gl.chance, share = glance ? gl.lo + rnd(s) * (gl.hi - gl.lo) : 1;
-  if (heroic && m.knows('sunder')) { e.sunderT = ABILITIES.sunder.time; ev.push({ type: 'sunder', id: e.id, pos: { ...e.pos } }); } // (Sunder Armor: Heroic Strike sunders)
+  if (heroic && m.knows('sunder')) crack(e, 'sunder', ev); // (Sunder Armor: Heroic Strike sunders)
   damageEnemy(s, e, base * share + (heroic ? m.unit * ABILITIES.heroic.bonus * m.rank('heroic') : 0), dir, big ? SWING.knock * 2 : SWING.knock, big, heroic ? 'heroic' : 'strike', big ? SWING.hitstop * 1.8 : SWING.hitstop, ev, { ...(fury ? { fury: true as const } : {}), ...(w === 'auto' ? { auto: true as const } : {}), crit: m.swingCrit + (heroic ? m.skill('heroic').crit : 0), stagger: m.swingStagger && rnd(s) < m.swingStagger ? 0.8 : 0, glance });
   if (w === 'auto') autoProcs(s, e, () => damageEnemy(s, e, base, dir, SWING.knock, false, 'strike', 0, ev, { crit: m.swingCrit }), ev);
   // The swing catches others in reach (ARPG.splash).
@@ -2640,10 +2647,10 @@ function abilityHit(s: State, p: Player, e: Enemy, id: 'rend' | 'sunder' | 'over
   if (avoided(s, e, ev)) return;
   if (id === 'execute') { damageEnemy(s, e, m.unit * ABILITIES.execute.damage * m.rank('execute'), dir, STRIKE.knock * 2, true, 'execute', STRIKE.hitstop * 1.6, ev, { crit: m.skill('execute').crit }); empower(s, ownMove(s.cls, 'execute'), e, e.pos, ev); if (!alive(e) && s.cls === 'knight') addRage(s, IDENTITY.execute); return; } // (a kill gives the Warrior rage back)
   // Sunder Armor: its armour cracked, it takes more from everything for a while (a fresh one starts it again).
-  if (id === 'sunder') { e.sunderT = ABILITIES.sunder.time; aggroCamp(s, e.camp); ev.push({ type: 'sunder', id: e.id, pos: { ...e.pos } }); return; }
+  if (id === 'sunder') { crack(e, 'sunder', ev); aggroCamp(s, e.camp); return; }
   p.unseen = undefined;
   // Rend: a bleed, ticking every few seconds (a fresh one replaces it).
-  const d = ABILITIES.rend;
+  const d = ownBleed(s.cls) ?? ABILITIES.rend;
   spreadDot(s, e, 'rend', false, o => Math.max(1, Math.round(m.unit * d.damage * m.rank('rend') * m.out * dealtBy(mightOf(o), s.level)))); // (the first tick at once)
   empower(s, ownMove(s.cls, 'rend'), e, e.pos, ev);
   aggroCamp(s, e.camp);
@@ -2653,12 +2660,10 @@ function abilityHit(s: State, p: Player, e: Enemy, id: 'rend' | 'sunder' | 'over
  *  it, one more with each rank. A fresh one replaces the last. */
 function spreadDot(s: State, e: Enemy, id: 'rend' | 'sting', poison: boolean, dmg: (o: Enemy) => number) {
   const d = ABILITIES[id], a = ARPG.dot, m = mods(s);
-  // The Rogue's Garrote deepens on the one enemy instead (IDENTITY.stacks).
+  // The Rogue's Garrote is on the one enemy (IDENTITY.garrote).
   if (s.cls === 'rogue') {
-    const one = Math.round(dmg(e) * m.bleeds);
-    e.deep = e.bleed > 0 ? Math.min(IDENTITY.stacks, (e.deep ?? 0) + 1) : 1;
-    e.bleedDmg = e.bleed > 0 && !e.poison ? Math.min(one * IDENTITY.stacks, e.bleedDmg + one) : one;
-    e.bleed = d.ticks + m.skill(id).ticks; e.bleedT = 0; e.poison = false;
+    e.bleedDmg = Math.round(dmg(e) * m.bleeds);
+    e.bleed = IDENTITY.garrote.ticks + m.skill(id).ticks; e.bleedT = 0; e.poison = false;
     return;
   }
   const others = s.enemies.filter(o => targetable(o) && o !== e && len(sub(o.pos, e.pos)) <= a.radius + ENEMIES[o.type].radius)
@@ -2737,8 +2742,8 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   if (crit && own && !extra.early && m.critRage) addRage(s, m.critRage);
   if (crit && own && m.flurry) s.player.flurry = FLURRY;
   if (kind === 'bleed' && !extra.ground && m.dotLeech && s.player.hp > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + Math.min(damage, e.hp) * m.dotLeech);
-  if (e.sunderT > 0) damage = Math.round(damage * (1 + ABILITIES.sunder.bonus));
-  if ((e.markT ?? 0) > 0) damage = Math.round(damage * (1 + ABILITIES.mark.bonus)); // (Hunter's Mark: the same, the Archer's) // (Sunder Armor: everything hits it harder)
+  if (e.sunderT > 0) damage = Math.round(damage * (1 + ABILITIES.sunder.bonus * (e.stacks ?? 1)));
+  if ((e.markT ?? 0) > 0) damage = Math.round(damage * (1 + ABILITIES.mark.bonus * (e.stacks ?? 1))); // (Hunter's Mark: the same, the Archer's) // (Sunder Armor: everything hits it harder)
   if (kind !== 'thorns' && kind !== 'bleed' && kind !== 'pet' && m.leech) s.player.hp = Math.min(s.player.maxHp, s.player.hp + m.leech);
   const mine = PROFESSIONS.on && kind !== 'thorns' && kind !== 'bleed' && kind !== 'pet';
   if (mine && m.rally && (s.rally ?? 0) < 0) damage = Math.round(damage * (1 + m.rally));
@@ -2844,7 +2849,7 @@ function leapOn(s: State, e: Enemy, ev: GameEvent[]) {
   const went = new Set<Enemy>();
   // (Afresh, every tick of it, on whichever hasn't got it: the Warlock's on more than one.)
   const n = s.cls === 'warlock' ? IDENTITY.curses : 1;
-  if (e.bleed > 0) for (const o of near.filter(o => o.bleed <= 0).slice(0, n)) { o.bleed = ABILITIES.rend.ticks; o.bleedT = ABILITIES.rend.every; o.bleedDmg = e.bleedDmg; o.poison = e.poison; went.add(o); }
+  if (e.bleed > 0) for (const o of near.filter(o => o.bleed <= 0).slice(0, n)) { o.bleed = (ownBleed(s.cls) ?? ABILITIES.rend).ticks; o.bleedT = ABILITIES.rend.every; o.bleedDmg = e.bleedDmg; o.poison = e.poison; went.add(o); }
   for (const d of e.dots ?? []) for (const o of near.filter(o => !o.dots?.some(x => x.id === d.id)).slice(0, n)) { festers(o, d.id, d.dmg); went.add(o); }
   for (const o of went) ev.push({ type: 'jump', from: { ...e.pos }, to: { ...o.pos } });
 }

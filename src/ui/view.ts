@@ -12,7 +12,7 @@ import { bothHands } from './ik';
 import { Portal } from './portal';
 import { heightAt, inTar, prepareTerrain, setTerrain, sunk, wetAt, withTerrain } from './terrain';
 import { askedBy, flightBearing, flightSeed, hearthSpot, homeOf, inbound, questDef, zoneRect } from '../engine/sim';
-import { shownHit, ARPG, CHANNELS, FLIGHT, TWIN, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
+import { ABILITIES, shownHit, ARPG, CHANNELS, FLIGHT, TWIN, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import { rareNamed } from '../engine/rares';
 import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesFor, type GuardianId, type GuardianMove, type MoveLook } from '../engine/guardians';
@@ -79,7 +79,7 @@ interface EnemyView {
   fig: Figure; type: EnemyType; shadow: THREE.Mesh; blaze?: Blaze; // blaze: the flames at its hooves (mounts.ts)
   zone: THREE.Group; zoneFill: THREE.Mesh;
   nova?: { ring: THREE.Group; fill: THREE.Mesh; move: number }; // a guardian's area move: the ground it will take, filling as it winds up
-  stars: THREE.Group; bar: THREE.Group; barFill: THREE.Mesh; lvl: THREE.Mesh; lvlKey: string; quest: THREE.Mesh; debuffs: THREE.Mesh[]; order: Debuff[]; had?: Map<Debuff, number>; // had: how much of each was left last frame, to see one go on
+  stars: THREE.Group; bar: THREE.Group; barFill: THREE.Mesh; lvl: THREE.Mesh; lvlKey: string; quest: THREE.Mesh; debuffs: THREE.Mesh[]; order: Debuff[]; stk?: number; had?: Map<Debuff, number>; // had: how much of each was left last frame, to see one go on
   // debuffs: the icons over the bar, `order` in the order they went on (at most DEBUFFS_SHOWN) // quest: the sword by its level (one of the quest's mobs)
   /** Animation time saved up while it's far off (its animation is stepped less often there). */
   animDt: number;
@@ -2358,8 +2358,8 @@ export class View {
         }
         case 'sunder': { // its armour cracks: a clank, a flash and the word over it
           const v = this.enemies.get(e.id);
-          sfx.blocked(); this.fx.text(at(e.pos.x, e.pos.z, 0.3), 'Sunder', 'parry'); this.fx.ring(at(e.pos.x, e.pos.z, -0.9), 1.2, 0x9ab0c8, 0.3, 0.14); buzz(8);
-          if (v) v.flashT = 0.06;
+          sfx.blocked(); if (v && e.n > (v.stk ?? 0) && e.n === ABILITIES.sunder.stacks) this.fx.text(at(e.pos.x, e.pos.z, 0.3), `${e.n} stacks`, 'parry'); this.fx.ring(at(e.pos.x, e.pos.z, -0.9), 1.2, 0x9ab0c8, 0.3, 0.14); buzz(8);
+          if (v) { v.flashT = 0.06; v.stk = e.n; }
           break;
         }
         case 'furyReady': { // the fury full: fire bursts up round him
