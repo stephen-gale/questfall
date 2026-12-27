@@ -247,8 +247,8 @@ def counterspell():
 
 @icon
 def garrote():
-    p = Pic('#981018', '#1c0206', seed=52); b = splat(6, (0, -.1), -70, 1.0, 60, 300, 1.8); blood(p, b); w = np.array(curve([(-.72, .55, 0), (-.35, -.25, 0), (.3, -.35, 0), (.72, .5, 0)], 40))[:, :2]; d, _ = _line(w); n = noise(turn(X, Y, 40)[0] * 26, 0 * X, 3); p.dim(smooth(.12, .02, d), .7); p.paint(ramp(np.clip(1 - d / .035, 0, 1) * (.5 + .7 * n), (0, '#50545c'), (.5, '#b8c0cc'), (1, '#ffffff')), smooth(.036, .022, d))
-    g = lambda q: [(rod(q, (0, -.32, 0), (0, .32, 0), .105), WOOD), (np.minimum(ball(q, (0, .34, 0), .13), ball(q, (0, -.34, 0), .13)), STEEL)]; p.lay(solid(also(moved(g, (-.72, .55, .1), z=30), moved(g, (.72, .5, .1), z=-28)), '#ff7060')); drops(p, [(-.12, -.52, .13), (.2, -.66, .1), (-.42, -.42, .08)]); return p
+    p = Pic('#4a62a8', '#080e24', seed=52); w = np.array(curve([(-.72, .55, 0), (-.35, -.25, 0), (.3, -.35, 0), (.72, .5, 0)], 40))[:, :2]; d, _ = _line(w); n = noise(turn(X, Y, 40)[0] * 26, 0 * X, 3); p.dim(smooth(.12, .02, d), .7); p.paint(ramp(np.clip(1 - d / .035, 0, 1) * (.5 + .7 * n), (0, '#50545c'), (.5, '#b8c0cc'), (1, '#ffffff')), smooth(.036, .022, d))
+    g = lambda q: [(rod(q, (0, -.32, 0), (0, .32, 0), .105), WOOD), (np.minimum(ball(q, (0, .34, 0), .13), ball(q, (0, -.34, 0), .13)), STEEL)]; p.lay(solid(also(moved(g, (-.72, .55, .1), z=30), moved(g, (.72, .5, .1), z=-28)), '#a0c0ff')); drops(p, [(-.12, -.52, .16), (.24, -.6, .11)]); return p
 
 @icon
 def fanofknives():

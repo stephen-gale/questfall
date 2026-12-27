@@ -112,9 +112,10 @@ export class SkillLooks {
     const on = new Set<Lasts>(); if (e.bleed > 0) { const l = FIRST_DOT[cls]; if (l) on.add(l); } for (const d of e.dots ?? []) { const l = LASTS[d.id]; if (l) on.add(l); }
     for (const l of on) {
       if (l === 'fire') { for (let i = 0; i < 2; i++) { const a = e.id * 1.7 + i * 3.1 + 0.6; this.fx.marks.put('flame', x + Math.sin(a) * 0.32 * k, (0.75 + i * 0.35) * k, z + Math.cos(a) * 0.32 * k, 0.5 * k, 0xff6a10, 0xffe8a0, 0.4, 0.85, 0, e.id * 3 + i * 5); } if (Math.random() < dt * 5) this.fx.embers(x, z, 0.4 * k, 1, 0xff8a30); continue; }
-      if (Math.random() > dt * (l === 'blood' ? 6 : 5)) continue;
+      if (Math.random() > dt * (l === 'gush' ? 14 : l === 'blood' ? 6 : 5)) continue;
       const a = rnd(0, 6.28), r = rnd(0.1, 0.45) * k, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r;
       if (l === 'blood') this.fx.marks.add('drop', px, rnd(0.8, 1.2) * k, pz, rnd(0.07, 0.12), 0xc01014, { core: 0xffa090, life: 0.5, vy: -1.9 });
+      else if (l === 'gush') this.fx.marks.add('drop', px, rnd(0.8, 1.3) * k, pz, rnd(0.13, 0.2), 0x90060c, { core: 0xff7060, life: 0.6, vy: -2.1 }); // (Rupture: thick and dark, beside Garrote's thin drip)
       else if (l === 'poison') this.fx.marks.add('drop', px, rnd(0.6, 1.3) * k, pz, rnd(0.09, 0.17), 0x70d828, { core: 0xf4ffd0, life: 0.8, vy: 0.9 });
       else this.fx.marks.add('void', px, rnd(0.7, 1.5) * k, pz, rnd(0.24, 0.38) * k, l === 'curse' ? 0xb040e0 : VIOLET, { core: 0xf0d8ff, life: 0.8, vy: 0.6, alpha: 0.85 });
     }
@@ -128,10 +129,10 @@ export class SkillLooks {
   }
 }
 
-type Lasts = 'fire' | 'blood' | 'poison' | 'shadow' | 'curse';
+type Lasts = 'fire' | 'blood' | 'gush' | 'poison' | 'shadow' | 'curse';
 /** What each class's first damage over time looks like on whom it's on (its twin of Rend or Serpent Sting). */
 const FIRST_DOT: Partial<Record<ClassId, Lasts>> = { knight: 'blood', rogue: 'blood', druid: 'blood', archer: 'poison', mage: 'fire', priest: 'shadow', warlock: 'poison', shaman: 'fire', dreadknight: 'poison' };
-const LASTS: Partial<Record<AbilityId, Lasts>> = { rupture: 'blood', rip: 'blood', thrash: 'blood', flamestrike: 'fire', immolate: 'fire', devouringplague: 'poison', curseofagony: 'curse', seedofcorruption: 'poison', plaguebolt: 'poison' };
+const LASTS: Partial<Record<AbilityId, Lasts>> = { rupture: 'gush', rip: 'blood', thrash: 'blood', flamestrike: 'fire', immolate: 'fire', devouringplague: 'poison', curseofagony: 'curse', seedofcorruption: 'poison', plaguebolt: 'poison' };
 /** What's round you while your next blows hit harder: its colour and its light. */
 const AURA: Partial<Record<AbilityId, [number, number]>> = { avengingwrath: [0xffa226, 0xfffbe0], sliceanddice: [0xf0b828, 0xffe890], powerinfusion: [0xffa226, 0xffe080], presence: [0xa048ff, 0xe0b0ff], windfury: [0x70c8ff, 0xf0fcff], savageroar: [0xff7818, 0xffd080] };
 
@@ -221,7 +222,7 @@ const LAND: Partial<Record<AbilityId, Land>> = {
   // ---- the Rogue's ----
   cheapshot: (l, o) => { l.star(o, 0xffe060, 1.2);  },
   sinister: (l, o) => { l.cut(o, STEEL, 1.3, -0.7, WHITE); l.star(o, 0xffd8c0, 0.7); l.blood(o, 0.8, 0.04); },
-  garrote: (l, o) => { l.cut(o, 0xd01c1c, 1.15, 0.05, 0xffd0c0); l.blood(o, 1.3, 0.04); },
+  garrote: (l, o) => { l.cut(o, 0xa8b8e0, 1.05, 0.05, WHITE); l.blood(o, 0.7, 0.04); },
   riposte: (l, o) => { l.cut(o, STEEL, 1.4, -0.6, WHITE); l.cut(o, 0xf0e0a0, 1.4, 0.8, WHITE, 0.07); l.star(o, 0xfff0c0, 1); },
   eviscerate: (l, o) => { l.cut(o, 0xe01c18, 1.7, -0.8, 0xffd8c8); l.cut(o, 0xe01c18, 1.7, 0.8, 0xffd8c8, 0.07); l.blood(o, 1.8, 0.06); l.star(o, 0xff4030, 1, WHITE, 0.05); },
   kick: (l, o) => { l.star(o, 0xffe0a0, 0.9); l.broken(o, 0xe8d080); },

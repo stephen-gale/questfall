@@ -60,7 +60,7 @@ export const SKILLS = table({
   presence: { name: 'Presence of Mind', level: 44, rage: 20, aim: 'self', next: { n: 10, bonus: 1 }, cooldown: 15, line: 'Your next bolts hit harder' },
   meteor: { fall: true, name: 'Meteor', level: 50, rage: 40, aim: 'target', radius: 5, damage: 5, stun: 1, cooldown: 15, line: 'A burning rock falls on your target' },
   // The Rogue's.
-  rupture: { name: 'Rupture', level: 8, rage: 15, aim: 'target', dot: { ticks: 4, every: 1, damage: 0.6 }, line: 'A deep wound, on top of any other' },
+  rupture: { name: 'Rupture', level: 8, rage: 20, aim: 'target', dot: { ticks: 4, every: 2, damage: 1.2 }, line: 'One long, heavy bleed' },
   ambush: { name: 'Ambush', level: 18, rage: 25, aim: 'target', damage: 2, fresh: 1.3, cooldown: 4, line: 'Far deadlier on an enemy not yet hurt' },
   envenom: { name: 'Envenom', level: 24, rage: 25, aim: 'target', damage: 1.8, perDot: 1.1, cooldown: 4, line: 'Hits harder for each bleed on your target' },
   gouge: { name: 'Gouge', level: 30, rage: 10, aim: 'target', damage: 1.5, stun: 4, cooldown: 10, line: 'Leaves your target helpless' },

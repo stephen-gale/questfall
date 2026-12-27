@@ -2195,9 +2195,11 @@ function setBurst(s: State, b: Omit<SetBonus, 'at' | 'line'>, e: Enemy | null, a
 const SKILLS_DOT = (id: SkillId) => (SKILLS[id] as Skill).dot!;
 /** How many bleeds, poisons and burns of yours are on an enemy. */
 const dotsOn = (e: Enemy) => (e.bleed > 0 ? 1 : 0) + (e.dots?.length ?? 0);
-/** A later skill's damage over time on an enemy, beside any other's; a fresh one replaces the last of its own. */
+/** A later skill's damage over time on an enemy, beside any other's; a fresh one replaces the last of its own (a slow
+ *  one's next tick comes no later for it, so pressing again too soon never costs damage). */
 function festers(e: Enemy, id: SkillId, dmg: number, n = SKILLS_DOT(id).ticks) {
-  e.dots = [...(e.dots ?? []).filter(d => d.id !== id), { id, n, t: SKILLS_DOT(id).every, dmg }];
+  const every = SKILLS_DOT(id).every, was = every > 1 ? e.dots?.find(d => d.id === id) : undefined;
+  e.dots = [...(e.dots ?? []).filter(d => d.id !== id), { id, n, t: was?.t ?? every, dmg }];
 }
 /** Health back, a share of your most. */
 function mend(s: State, share: number) { const p = s.player; if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * share * mods(s).healing); }

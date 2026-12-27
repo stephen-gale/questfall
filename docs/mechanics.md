@@ -1851,7 +1851,7 @@ bow); her hood is her helm. She learns her abilities and talents at the city's *
 | Fan of Knives | 40 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Eviscerate | 16 | 0 | As Execute: only on a target under 20% health, 3 units |
 | Kick | 12 | 0 | As Pummel: breaks off her target's spell, 6 s without casting |
-| Rupture | 8 | 15 | 4 ticks, 1 s apart, of 0.6 units. |
+| Rupture | 8 | 20 | 4 ticks, 2 s apart, of 1.2 units. Laid again too soon, its next tick comes no later |
 | Ambush | 18 | 25 | 2 units; 2.3 times that above 90% health. 4 s cooldown |
 | Envenom | 24 | 25 | 1.8 units; +1.1 units for each bleed, poison or burn of yours on it. 4 s cooldown |
 | Gouge | 30 | 10 | 1.5 units; stunned 4 s (not bosses). 10 s cooldown |

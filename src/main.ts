@@ -227,7 +227,7 @@ const RING: Partial<Record<AbilityId, string>> = {
   heroic: '#ff4a2a', charge: '#f0c86a', cleave: '#3ad06a', rend: '#e0302a', thunderclap: '#5aa8ff', overpower: '#f0c86a', execute: '#f0c86a',
   concussive: '#f0c86a', arcane: '#b478ff', multishot: '#3ad06a', sting: '#8ad040', trap: '#7fd8ff', rapidfire: '#ff9a3a', killshot: '#ff4a2a',
   fireblast: '#ff8a2a', frostbolt: '#7ad0ff', missiles: '#c890ff', ignite: '#ff5a1a', nova: '#a8ecff', icelance: '#9ae4ff', pyroblast: '#ff4a2a', // (the Mage's)
-  cheapshot: '#f0c86a', sinister: '#e8e8f0', bladeflurry: '#e0e070', garrote: '#e0302a', fanofknives: '#9ad8c0', riposte: '#f0e0a0', eviscerate: '#ff4a4a', // (the Rogue's)
+  cheapshot: '#f0c86a', sinister: '#e8e8f0', bladeflurry: '#e0e070', garrote: '#a8b8e0', fanofknives: '#9ad8c0', riposte: '#f0e0a0', eviscerate: '#ff4a4a', // (the Rogue's)
 };
 for (const [id, [c]] of Object.entries(ARCHER_GLYPH) as [AbilityId, [string, string]][]) RING[id] ??= c; // (the newer classes': their glyph's colour)
 const pressedUntil: Partial<Record<AbilityId, number>> = {};
@@ -451,7 +451,7 @@ async function start() {
     pyroblast: 'A great ball of fire to finish a target under 20% health', orb: 'Hold an orb in your off hand',
     // The Rogue's
     cheapshot: 'Rush an enemy and stun it', sinister: 'A heavy blow at once', bladeflurry: 'Your next swing hits two',
-    garrote: 'Your target bleeds, deeper each time', expose: 'Sinister Strike makes its target take more damage', riposte: 'After a dodge or parry: a heavy blow',
+    garrote: 'A quick bleed, deeper each time', expose: 'Sinister Strike makes its target take more damage', riposte: 'After a dodge or parry: a heavy blow',
     fanofknives: 'Hit and slow all around you', eviscerate: 'Finish a target under 20% health', duals: 'A blade in each hand',
     // The Priest's
     smite: 'Holy light that slows your target and gives Mana', mindblast: 'An instant blast of shadow', holynova: 'Holy light on everything round your target', swpain: 'Your target and two near it suffer',
