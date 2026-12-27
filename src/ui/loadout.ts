@@ -33,7 +33,8 @@ export function withSkill(l: Loadout, cls: ClassId, id: AbilityId, k: number): L
   return { ...l, slots };
 }
 
-/** A set that works well together for each class, best first: the first four known are used (Suggested). */
+/** A set that works well together for each class, best first: the first four known are used. Only the playtest bot and the
+ *  tests use these: the game no longer offers them (Steve 2026-12-27). */
 export const SUGGESTED: Record<ClassId, { big: AbilityId; slots: AbilityId[] }> = {
   knight: { big: 'heroicleap', slots: ['bladestorm', 'mortalstrike', 'whirlwind', 'cleave', 'heroic', 'rend', 'thunderclap'] },
   archer: { big: 'disengage', slots: ['chimerashot', 'killcommand', 'explosiveshot', 'multishot', 'aimedshot', 'sting', 'arcane', 'trap'] },
