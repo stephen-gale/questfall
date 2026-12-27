@@ -203,7 +203,7 @@
       "howlingfjord": {"print":"3dfb7a1f35","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "hyjalsummit": {"print":"fef8c28f95","day":"2026-12-24","commit":"c0009a54","runs":5},
       "icecrown": {"print":"617d044411","day":"2026-12-25","commit":"f2a56ba5","runs":10},
-      "jungle": {"print":"29f47e9d75","day":"2026-12-25","commit":"c20fe223","runs":10},
+      "jungle": {"print":"dc7bf2d0b2","day":"2026-12-27","commit":"6d5b15726","runs":10},
       "karazhan": {"print":"9fb16b50ad","day":"2026-12-24","commit":"8d93d1f3","runs":16},
       "lochmodan": {"print":"b99215b868","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "lowerblackrock": {"print":"cbeb39dbb9","day":"2026-12-23","commit":"6056995","runs":9},
@@ -532,5 +532,5 @@
       "warlock": {"print":"59a7cb06c2","day":"2026-12-25","commit":"6779d81b","runs":1}
     }
   },
-  "shared": {"play":{"print":"8754006d4b","day":"2026-12-27","commit":"edf6e86f6"},"screen":{"print":"e2c3a88047","day":"2026-12-26","commit":"c6606e81"}}
+  "shared": {"play":{"print":"039e5a3874","day":"2026-12-27","commit":"6d5b15726"},"screen":{"print":"e2c3a88047","day":"2026-12-26","commit":"c6606e81"}}
 }
