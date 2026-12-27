@@ -9,7 +9,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Mobs patrol, and hit harder out in the zones',
     'Resources come only from your Primary, and single-target abilities hit one enemy',
     'New Rogue abilities: Slice and Dice, Vanish and Instant Poison',
-    'Dodges and misses go by stats, not footwork',
+    'Dodges and parries go by stats and show on the body; weapons are put away after fights',
     'A painted zone map with a picture for each quest',
     'Grass parts, cloaks stream, banners blow, beasts graze, water ripples and lava bubbles',
     'Over 110 more landmarks, and one trainer building for each class in every city',

@@ -13,6 +13,8 @@ import * as THREE from 'three';
 import { ABILITY_ICON } from './layout';
 import { GAME_ICONS } from './gameIcons';
 import { bothHands } from './ik';
+import { Lean, Twist, give, giveWay, tip, type Give } from './poise';
+import { Sheath } from './sheath';
 import { Portal } from './portal';
 import { heightAt, inTar, prepareTerrain, setTerrain, sunk, wetAt, withTerrain } from './terrain';
 import { askedBy, flightBearing, flightSeed, hearthSpot, homeOf, inbound, questDef, zoneRect } from '../engine/sim';
@@ -80,6 +82,11 @@ function clipTime(t: number, windup: number, rest: number, from: number, impact:
   return lerp(impact, to, Math.min(1, (t - windup) / rest));
 }
 
+/** The clips you turn a blow aside with: which, from when (s), and how fast. */
+const GUARD = { block: ['Block_Hit', 0.02, 1.6], dodge: ['Dodge_Backward', 0.05, 0.75], parry: { shield: ['1H_Melee_Attack_Slice_Diagonal', 0.24, 1], two: ['2H_Melee_Attack_Slice', 0.22, 1], dual: ['Dualwield_Melee_Attack_Slice', 0.36, 1] } } satisfies Record<string, unknown> as { block: Guarded; dodge: Guarded; parry: Record<Style, Guarded> };
+type Guarded = [clip: string, from: number, rate: number];
+/** Turning on the spot, a mob steps round: how fast it must turn (rad a second), how long it goes on stepping after (s), and its walk's pace for each rad a second. */
+const PIVOT = { over: 0.8, on: 0.22, pace: 0.3, least: 0.6, most: 1.5 } as const;
 /** A blow's jolt: how far it leans (rad) and is shoved (m) by one of full weight, how fast that fades and rocks (a second). */
 const JOLT = { lean: 0.24, shove: 0.13, fade: 11, rock: 15 } as const;
 /** What each ground gives off under your feet (0: the ground's own dust); the rest, nothing. */
@@ -112,6 +119,8 @@ interface EnemyView {
   slot: string | null;
   /** Thrown, and not down yet. */
   aloft?: boolean;
+  /** A blow it's giving way to; which way it faced last, how fast it was turning (rad a second), and how much longer it steps round (s). */
+  gave?: Give; faced?: number; turning?: number; turned?: number;
   /** How far down in the water it stands (m), and whether its shadow's hidden for that. */
   id: number; sunk: number; shadeless?: boolean;
   /** The jolt of the last blow it took: which way, how hard, how long ago (s). */
@@ -1620,7 +1629,14 @@ export class View {
     } else this.lastStep = { x: px, z: pz, walked: 0 };
     this.ghostly(cur); this.playerShadow.visible = !this.ghosted && wet < SHADE_WET;
     this.lastDt = dt; this.animatePlayer(cur);
-    this.player.mixer.update(dt);
+    if (this.twist?.fig !== this.player) { this.twist = new Twist(this.player); this.sheath = new Sheath(this.player); }
+    this.twist.before(); this.player.mixer.update(dt); this.twist.after(this.aside(cur), dt);
+    { // (Weight, and blows given way to: on the beast's body in a form.)
+      const own = this.form?.fig.body ?? this.player.body, face = this.player.root.rotation.y, up = p1.mounted || p1.flight || cur.phase === 'dead';
+      if (up) { this.lean.rest(); this.gave = null; } else this.lean.step(p1.vel.x, p1.vel.z, dt);
+      if (!own.rotation.y) { tip(own, this.lean.x, this.lean.z, face); if (this.gave && !give(this.gave, own, this.player.root, face, 1, dt)) this.gave = null; } else this.gave = null;
+    }
+    if (!this.form && cur.phase === 'fight') this.sheath!.step(!p1.mounted && !p1.flight && p1.hearthT <= 0 && (p1.auto && p1.target !== null || p1.calm < 1), p1.action.kind !== 'none' || !!this.gave || this.shotAt >= 0 && this.shotAt < 0.6 || !!this.act && this.act.t < 0.5, dt);
     if (!this.cloaks.has(this.player)) { this.cloaks.add(this.player); ownCape(this.player); }
     blowCloak(this.player, px, pz, this.player.root.rotation.y, dt, cur.phase === 'dead');
     if (this.alt < 0.5 && !this.ghosted) { const go = dt > 0 ? 1 / dt : 0; tread(px, pz, p1.mounted ? 0.95 : 0.7, (px - this.trod.x) * go, (pz - this.trod.z) * go, dt); } this.trod = { x: px, z: pz };
@@ -1629,7 +1645,7 @@ export class View {
     if (this.act) this.act.t += dt;
     this.storm = Math.max(0, this.storm - dt);
     const tr = cur.trap; this.trapMesh.visible = !!tr; if (tr) { this.trapMesh.position.set(tr.x, 0.06, tr.z); this.trapMesh.rotation.y += dt * 0.6; }
-    if (cur.style === 'two' && !p1.mounted) bothHands(this.player.root); // (both hands on a two-handed weapon)
+    if (cur.style === 'two' && !p1.mounted && this.sheath!.drawn) bothHands(this.player.root); // (both hands on a two-handed weapon)
     this.folk.update(dt, { x: px, z: pz }, this.time);
     this.things.sync(cur, this.time);
     this.chests.sync(cur, this.time, dt);
@@ -1672,6 +1688,7 @@ export class View {
       if (e.thrown) this.fling(v, e.thrown, e0.state === 'dead' ? lerp(e0.t, e.t, alpha) : 0, x, z);
       this.wading(v, x, z, dt);
       if (v.jolt) this.joltOf(v, v.jolt, dt);
+      if (v.gave && (v.dead || !give(v.gave, v.fig.body, v.fig.root, v.fig.root.rotation.y, v.k, dt))) v.gave = undefined;
       { const t = v.trod ??= { x, z, going: 0 }; if (dt > 0) { // (the grass bends the way it goes: tread.ts)
         const gx = (x - t.x) / dt, gz = (z - t.z) / dt; t.going = Math.hypot(gx, gz); t.x = x; t.z = z;
         if (!v.dead && t.going > 0.4 && !ALOFT.has(v.type)) tread(x, z, Math.min(1.3, 0.35 * v.k + 0.2), gx, gz, dt);
@@ -1927,6 +1944,11 @@ export class View {
       perform(k, clipTime(a.t, w.windup, w.recover, k.from, k.impact, k.to), Math.min(1, a.t / (w.windup + w.recover)));
       return;
     }
+    // A blow turned aside: ducked from, met with the blade, or taken on the shield (his body's own part in it: poise.ts).
+    if (this.gave && a.kind === 'none' && !(act && at < act.time)) {
+      const g = this.gave, k = g.how === 'block' ? GUARD.block : g.how === 'dodge' ? GUARD.dodge : isRanged(s.cls ?? 'knight') ? null : GUARD.parry[s.style];
+      if (k) { play(k[0], k[1] + g.t * k[2], 0.06); return; }
+    }
     const leaps = this.act?.id === 'heroicleap' && at < 1.2;
     if (a.kind === 'charge') {
       if (leaps) { scrub(f, '1H_Melee_Attack_Jump_Chop', Math.min(0.62, 0.3 + a.t), 0.05); f.body.position.y += aloft(1.2); } // (off the ground, coming down on them)
@@ -1958,7 +1980,7 @@ export class View {
     const speed = Math.hypot(p.vel.x, p.vel.z);
     if (speed > 0.6) loop(f, 'Running_A', 0.12, legs);
     else if (f.current && /^(Hit_A|UAL_Hit_)/.test(f.current.getClip().name) && f.current.isRunning()) return;
-    else loop(f, s.style === 'two' ? '2H_Melee_Idle' : 'Idle', 0.18); // (two-handed: the weapon held ready)
+    else loop(f, s.style === 'two' && !(this.sheath && this.sheath.out < 0.5) ? '2H_Melee_Idle' : 'Idle', 0.18); // (two-handed: the weapon held ready, when it's out)
   }
 
   /** WoW's loot glitter: a few gold glints twinkling over a body while there are quest items in it. */
@@ -2039,6 +2061,16 @@ export class View {
     if (wet > 0.02 && v.fig.root.visible && !v.aloft && (v.seen ?? 1) === 1) this.fx.ripples.wade(v.id, x, z, Math.min(2.2, ENEMIES[v.type].radius * (v.fig.body.userData.grown as number)), wet * (v.dead ? 0.45 : 1), dt, inTar(x, z));
   }
 
+  private lean = new Lean(); private twist: Twist | null = null; private sheath: Sheath | null = null; private gave: Give | null = null; private gaves = 0;
+  /** Your chest towards who you're striking at, when your legs are going another way (rad); null: straight ahead. */
+  private aside(s: State): number | null {
+    const p = s.player, a = p.action, f = this.player;
+    if (!f.upper || p.mounted || p.flight || this.storm > 0 || a.kind === 'charge' || a.kind === 'dash' || f.body.rotation.y) return null;
+    const id = 'target' in a && typeof a.target === 'number' ? a.target : p.target, e = id === null ? undefined : s.enemies.find(x => x.id === id && x.state !== 'dead');
+    return e ? Math.atan2(e.pos.x - p.pos.x, e.pos.z - p.pos.z) - f.root.rotation.y : null;
+  }
+  /** Give way to a blow (poise.ts), to one side and the other by turns. */
+  private yields(id: number, how: Give['how'], s: State) { const e = s.enemies.find(x => x.id === id); if (e) this.gave = giveWay(how, e.pos, s.player.pos, this.gaves++ % 2 ? 1 : -1); }
   private cloaks = new WeakSet<Figure>(); private trod = { x: 0, z: 0 };
   /** Knocked back by a blow, over whatever it's doing (Steve, 2026-12-27: "Do all 7"): its body rocks away from it and back, and is shoved a hand's breadth. Only for show. */
   private joltOf(v: EnemyView, j: NonNullable<EnemyView['jolt']>, dt: number) {
@@ -2059,6 +2091,7 @@ export class View {
     const c = CLIPS[v.type], d = ENEMIES[e.type], f = v.fig;
     const moved = Math.hypot(x - v.lastPos.x, z - v.lastPos.y) / Math.max(dt, 1e-4);
     v.lastPos.set(x, z);
+    { const a = f.root.rotation.y, by = Math.abs(Math.atan2(Math.sin(a - (v.faced ?? a)), Math.cos(a - (v.faced ?? a)))) / Math.max(dt, 1e-4); v.faced = a; if (by > PIVOT.over && dt > 0) { v.turned = PIVOT.on; v.turning = Math.min(8, by); } else v.turned = Math.max(0, (v.turned ?? 0) - dt); }
     v.zone.visible = e.state === 'windup' && e.move === undefined;
     this.novaZone(v, e, x, z);
     v.stars.visible = e.state === 'stunned' || e.state === 'staggered';
@@ -2141,7 +2174,11 @@ export class View {
         f.root.scale.setScalar(1);
         // (Pacing about camp at a walk: the run slowed to match, not a sprint on the spot.)
         v.roarT += dt;
-        if (moved > 0.5) this.stride(v, moved, c);
+        if (v.gave?.how === 'parry' && moveOf(f, '1H_Melee_Attack_Slice_Diagonal')) { // (its own blade across yours, on the move or not)
+          const clip = d.clipAttack.startsWith('2H') ? '2H_Melee_Attack_Slice' : '1H_Melee_Attack_Slice_Diagonal', time = 0.24 + v.gave.t;
+          if (moved > 0.5) runAndScrub(f, c.run, c.runScale, clip, time, 0.06); else scrub(f, clip, time, 0.06);
+        } else if (moved > 0.5) this.stride(v, moved, c);
+        else if (v.turned && !ALOFT.has(v.type) && (v.gait?.walk || v.gait?.run) && d.speed > 0) { v.pace = 0; loop(f, walkOf(f, c), 0.12, Math.max(PIVOT.least, Math.min(PIVOT.most, (v.turning ?? 0) * PIVOT.pace))); }
         else if (v.roarT < ROAR && moveOf(f, 'Taunt')) scrub(f, 'Taunt', v.roarT / ROAR * moveOf(f, 'Taunt')!.getClip().duration, 0.12);
         else loop(f, v.idle, 0.2);
     }
@@ -2402,10 +2439,12 @@ export class View {
           const v = this.enemies.get(e.id);
           if (e.how === 'parry') sfx.blocked();
           this.fx.text(at(e.pos.x, e.pos.z, 0.3), e.how === 'dodge' ? 'Dodge' : e.how === 'parry' ? 'Parry' : e.how === 'resist' ? 'Resist' : 'Miss', 'miss');
-          if (v) v.flashT = 0.04;
+          // (It gives way: aside from a blow dodged, its own weapon knocking yours off, a flinch as one goes wide. A spell resisted only glints.)
+          if (v && e.how === 'resist') v.flashT = 0.04;
+          else if (v) { v.gave = giveWay(e.how as Give['how'], p.pos, e.pos, Math.random() < 0.5 ? 1 : -1); if (e.how === 'parry') this.fx.sparksAt(at((p.pos.x + e.pos.x) / 2, (p.pos.z + e.pos.z) / 2, 1.2), new THREE.Vector3(0, 1, 0), 8, 0xfff6c0); }
           break;
         }
-        case 'dodge': this.fx.text(at(p.pos.x, p.pos.z), 'Dodge', 'miss'); sfx.swing(1); break;
+        case 'dodge': this.yields(e.id, 'dodge', s); this.fx.text(at(p.pos.x, p.pos.z), 'Dodge', 'miss'); sfx.swing(1); break;
         case 'venom': { // a poisoned blade bites: green drops flung off it
           const v = this.enemies.get(e.id); if (!v) break;
           const o = v.fig.root.position; for (let k = 0; k < 3; k++) this.fx.marks.add('drop', o.x + (Math.random() - 0.5) * 0.7, 0.8 + Math.random() * 0.5, o.z + (Math.random() - 0.5) * 0.7, 0.1 + Math.random() * 0.07, 0x70d828, { core: 0xf4ffd0, life: 0.5, vy: 1.1 });
@@ -2600,9 +2639,9 @@ export class View {
           if (p.action.kind === 'none') once(this.player, hurtClip(this.player, 'Hit_A', this.hits++), 0.05, 1.5);
           break;
         case 'blocked': sfx.blocked(); buzz(12); this.fx.kick(0.15); this.fx.sparksAt(at(p.pos.x, p.pos.z, 1.1), new THREE.Vector3(0, 0, -1), 5, 0xc8d8ff);
-          once(this.player, 'Block_Hit', 0.04, 1.6); break;
+          this.yields(e.id, 'block', s); break;
         case 'parry':
-          sfx.parry(); buzz([15, 30, 25]);
+          sfx.parry(); buzz([15, 30, 25]); this.yields(e.id, 'parry', s);
           this.fx.ring(at(p.pos.x, p.pos.z), 1.2, 0xfff2a0, 0.45, 0.16);
           this.fx.ring(at(e.pos.x, e.pos.z), 0.9, 0xffd040, 0.5, 0.12);
           this.fx.sparksAt(at((p.pos.x + e.pos.x) / 2, (p.pos.z + e.pos.z) / 2, 1.2), new THREE.Vector3(0, 1, 0), 18, 0xfff6c0);
