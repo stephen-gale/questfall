@@ -72,7 +72,19 @@ ZB = P('#3c2c2c', '#64504a'); ZR = P('#5c1c24', '#a84440', var='#74302c', dark=0
 def ft_zulred(): k = go('lm_ft_zulred', 3041); pine(k, 8.4, 0.44, ZB, 7, ZR, 0.16, 0.1, 0.42, 7); k.export(OUT)
 def ft_zulfrost(): k = go('lm_ft_zulfrost', 3042); pine(k, 7.2, 0.4, ZB, 6, ZF, 0.16, 0, 0.42, 7); k.export(OUT)
 def frock_zul(): crags('lm_frock_zul', 3043, ZS, ((0, 0, 1.4, 0.5, 3.8, 0, 5), (1.3, 0.3, 0.95, 0.5, 2.3, 0, 16), (-1.2, 0.4, 1.0, 0.5, 2.8, 4, -10))).export(OUT)
-def fd_zulblock(): k = go('lm_fd_zulblock', 3044); [k.box(s, l, rot, paint=ZS, bevel=0.07, taper=0.94) for s, l, rot in (((1.3, 1.0, 0.8), (0, 0, -0.15), (4, 6, 12)), ((0.8, 0.8, 0.6), (1.1, 0.5, -0.15), (-8, 10, 40)))]; k.cyl(0.42, 0.42, 0.14, (0.0, -0.52, 0.22), rot=(90, 0, 12), n=8, paint=P('#5a7074', '#90b0b0')); k.box((1.36, 0.14, 0.12), (0, -0.46, 0.5), (4, 6, 12), paint=P('#6e4a2c', '#a87c48')); k.export(OUT)
+def fd_zulblock():
+    """A piece fallen from a Drakkari wall, after the stepped walls of Zul'Drak's pictures: a lump of weathered courses broken off at one
+    end, a carved band of stepped frets between two mouldings along its face, a snowed-over top, moss at the foot and rubble round it."""
+    k = go('lm_fd_zulblock', 3044); ST, SL_, CUT, MOSS = P('#5e6c6c', '#8a9a96', var='#4c5a5c', dark=0.5), P('#6e7c78', '#a0aea6', dark=0.55), P('#36444a', '#46565a'), P('#3e4e36', '#60704a')
+    m = k.mark()
+    for z, y, cs in ((0, 0.5, ((-0.62, 0.62), (0.05, 0.66), (0.72, 0.62))), (0.36, 0.42, ((-0.45, 0.7), (0.3, 0.72))), (0.72, 0.34, ((-0.5, 0.52), (0.02, 0.44)))):   # the courses, each set back and shorter than the one below
+        for x, w in cs: k.box((w, y * 2, 0.35), (x, 0, z - 0.1), rot=(0, x * 5, x * 4), paint=ST if (x * 10) % 2 < 1 else SL_, bevel=0.05, taper=0.96)
+    k.box((1.5, 0.1, 0.07), (-0.1, -0.5, 0.2), paint=SL_, bevel=0.02); k.box((1.36, 0.08, 0.26), (-0.1, -0.44, 0.27), paint=CUT); k.box((1.4, 0.1, 0.07), (-0.12, -0.48, 0.52), paint=SL_, bevel=0.02)
+    for i, x in enumerate((-0.66, -0.38, -0.1, 0.18, 0.46)): [k.box((w, 0.07, 0.075), (x, -0.49, 0.28 + 0.08 * (2 - j if i % 2 else j)), paint=SL_) for j, w in enumerate((0.27, 0.17, 0.07))]   # stepped triangles, one up, one down
+    [k.ball(r, (x, y, z), scale=(1.4, 1.1, 0.26), paint=SNOW, sub=2) for r, x, y, z in ((0.3, -0.5, 0.06, 0.98), (0.24, -0.02, 0.0, 0.95), (0.2, 0.46, 0.1, 0.6), (0.18, 0.92, 0.12, 0.24))]
+    k.group(m, rot=(3, 5, 14))
+    [k.box((s, s * 0.8, s * 0.7), (x, y, -0.05), rot=(r, 12, r * 3), paint=ST if r % 2 else SL_, bevel=0.05, taper=0.85) for x, y, s, r in ((1.35, -0.15, 0.42, 9), (1.15, 0.5, 0.3, 24), (0.75, -0.72, 0.24, 15), (-1.1, -0.5, 0.2, 32), (1.65, 0.25, 0.18, 41))]
+    [k.ball(r, (x, y, 0), scale=(1.3, 1, 0.4), paint=MOSS, sub=1) for r, x, y in ((0.26, -0.8, -0.45), (0.2, 0.35, -0.62), (0.18, 1.1, -0.35))]; k.export(OUT)
 def fd_zulvine(): k = go('lm_fd_zulvine', 3045); V_ = P('#4a3430', '#7c5c50'); [k.tube([(0, 0, 0), (cos(a) * 0.5, sin(a) * 0.5, 0.6 + i % 2 * 0.3), (cos(a) * 1.0, sin(a) * 1.0, 0.45), (cos(a + 0.4) * 1.2, sin(a + 0.4) * 1.2, 0.0)], [0.08, 0.06, 0.05, 0.01], V_, n=4) for i, a in enumerate((0.2, 1.4, 2.7, 3.9, 5.1))]; k.export(OUT)
 
 # ---- Sholazar Basin: buttressed jungle giants, stooping palms, ochre pillars of rock, red torch flowers ----
