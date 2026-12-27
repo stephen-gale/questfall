@@ -61,8 +61,8 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
     road"), and the town's dirt path blends into the zone road past the gate rather than stopping at the flags.
 12. **No ring of roads round a settlement** (2026-12-19).
 13. In wooded zones roads may cut through the woods, and those cells become open ground (2026-12-19).
-14. **Nothing on a road**: no pebbles, rocks or props (2026-12-19), no farm fields there or on the verge (2026-12-27), and no mob stands or wanders within `ROAD.clear` of
-    one (2026-12-17; `maps.test.ts`, "no mob stands on a road").
+14. **Nothing on a road**: no pebbles, rocks or props (2026-12-19), no farm fields there or on the verge (2026-12-27), and no mob stands, wanders or patrols within `ROAD.clear` of
+    one (2026-12-17; `maps.test.ts`, "no mob stands on a road"; `patrols.test.ts`).
 
 ### Ground and scenery
 15. **Open country, not a maze or corridors**; you shouldn't be able to tell it's built from a grid (2026-12-16).

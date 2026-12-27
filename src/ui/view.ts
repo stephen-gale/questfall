@@ -53,6 +53,7 @@ import { ownGlow, QuestThings } from './questThings';
 import { Chests } from './chests';
 import { GatherNodes } from './gatherNodes';
 import { tierHere } from '../engine/professions';
+import { REPS } from '../engine/reputation';
 import { Usable, type UsablePiece } from './usable';
 import { BEHIND, type Seen } from './behind';
 import { Eye } from './cull';
@@ -2295,6 +2296,14 @@ export class View {
     for (const [c, e] of busy) if (!this.called.has(c)) { this.called.add(c); sfx.voice(voiceOf(e), 'a'); }
   }
 
+  /** What a quest has paid, floating up a moment after it's handed in: over you or, the board's card still up, off its top edge (`above` it, px). */
+  private reward(pos: THREE.Vector3, label: string, cls: string, above: number) {
+    setTimeout(() => {
+      const card = document.querySelector('#questcard:not([hidden]) .card.board');
+      if (card) this.fx.textOver(card.getBoundingClientRect().top - above, label, cls); else this.fx.text(pos, label, cls);
+    }, 350);
+  }
+
   handle(events: GameEvent[], s: State): { hitstop: number; slowmo: boolean } {
     let hitstop = 0, slowmo = false;
     const at = (x: number, z: number, y = 1) => new THREE.Vector3(x, y, z);
@@ -2562,7 +2571,17 @@ export class View {
         // (Its own class names: a pop classed 'xp' picked up the XP bar's 3 px height and vanished.)
         // A kill's XP comes up a little below the other pops over the mob (a quest item, say); a quest's over you, higher,
         // a moment later, so the two don't land on each other.
-        case 'xp': if (e.quest) { const q = at(e.pos.x, e.pos.z, 1.6); setTimeout(() => this.fx.text(q, `+${e.amount} XP`, 'xpquest'), 350); } else this.fx.text(at(e.pos.x, e.pos.z, -0.5), `+${e.amount} XP`, 'xpgain'); break;
+        // (Several quests handed in at once are told as one, their reputation under their XP.)
+        case 'xp': if (!e.quest) { this.fx.text(at(e.pos.x, e.pos.z, -0.5), `+${e.amount} XP`, 'xpgain'); break; } {
+          const all = events.flatMap(x => x.type === 'xp' && x.quest ? [x] : []);
+          if (all[0] === e) this.reward(at(e.pos.x, e.pos.z, 1.6), `+${all.reduce((n, x) => n + x.amount, 0).toLocaleString('en-GB')} XP`, 'xpquest', 40);
+          break;
+        }
+        case 'rep': {
+          const all = events.flatMap(x => x.type === 'rep' && x.quest ? [x] : []);
+          if (all[0] === e) this.reward(at(p.pos.x, p.pos.z, 0.9), `+${all.reduce((n, x) => n + x.points, 0).toLocaleString('en-GB')} ${REPS[e.id].name}`, 'repquest', 12);
+          break;
+        }
         case 'companion': this.fx.ring(at(e.pos.x, e.pos.z, 0.1), 1.6, 0xffe08a, 0.5, 0.35); this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.7), new THREE.Vector3(0, 1, 0), 24, 0xffe9a8); this.companion.cheer(); break;
         case 'levelUp': sfx.ding(); buzz([30, 40, 30, 40, 80]); this.fx.levelUp(at(p.pos.x, p.pos.z, 0)); this.cheer = true; this.companion.cheer(); break;
         case 'dazed': sfx.cue('s_stun', 0.45); buzz([20, 30, 60]); this.fx.text(at(p.pos.x, p.pos.z, 0.5), 'Dazed', 'hurt'); break;

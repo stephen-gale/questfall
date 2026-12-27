@@ -98,6 +98,7 @@ export interface Enemy {
   wound?: { n: number; t: number; dmg: number }; // what a crit left (Effects.wound): ticks left, seconds to the next, a tick's damage
   poison?: boolean; // its damage over time is Serpent Sting's (shown so), not Rend's
   wander?: Vec; // waiting at camp: where it's pacing to
+  march?: true; // on patrol with its camp (patrols.ts): `home` is its place in the walk, moving on
   bolting?: boolean; // this wind-up is for its bolt (EnemyDef.bolt), not a blow
   castT?: number; // casting a spell (CAST): the whole cast, s (its wind-up's length this time); 0 or none when not
   move?: number; // a guardian's: which of his moves (GuardianMove) this wind-up, strike or recovery is; none for a blow
@@ -137,8 +138,9 @@ export interface Pet {
 
 export type Phase = 'fight' | 'dead' | 'ghost'; // (a run goes on, quest after quest, until you quit: fallen ('dead'), you release your spirit and run back to your corpse as a ghost, as WoW)
 
-/** A camp sleeps until you come near, wakes (its enemies rise), and once cleared comes back after a while. */
-export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number; rare?: { slot: number; name: string }; down?: Record<number, number>; swarm?: true } // swarm: a new character's first pack, big and easy (OPENING); rare: its rare elite, decided as it (re)appears so the maps can show it (the `slot`th of its enemies); down: its killed enemies by slot, and seconds till each comes back (CAMP.respawn, wherever you are)
+/** (walk: on patrol, how far round its beat it is, m: patrols.ts.)
+ *  A camp sleeps until you come near, wakes (its enemies rise), and once cleared comes back after a while. */
+export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number; rare?: { slot: number; name: string }; down?: Record<number, number>; swarm?: true; walk?: number } // swarm: a new character's first pack, big and easy (OPENING); rare: its rare elite, decided as it (re)appears so the maps can show it (the `slot`th of its enemies); down: its killed enemies by slot, and seconds till each comes back (CAMP.respawn, wherever you are)
 
 /** What was settled for a zone's rare elite, at which tick: the one standing and his camp, if there's one. */
 export interface RareRoll { tick: number; up?: { camp: number; name: string } }
@@ -313,7 +315,7 @@ export type GameEvent =
   | { type: 'questsMoved'; to: ZoneKind; xp: number } // (xp: the breadcrumb's, paid on reaching it)
   | { type: 'crumb'; to: ZoneKind; xp: number; name: string } // the breadcrumb's letter delivered: you've reached the settlement of the zone the quests moved to (name)
   | { type: 'rival'; id: number; who: Rival; level: number } // a rival adventurer comes for you
-  | { type: 'rep'; id: RepId; points: number } // reputation earned with a faction (reputation.ts), by a quest or a whole dungeon
+  | { type: 'rep'; id: RepId; points: number; quest?: true } // reputation earned with a faction (reputation.ts), by a quest or a whole dungeon
   | { type: 'standing'; id: RepId; standing: Standing } // a new standing with one
   | { type: 'honour'; kills: number; who: Rival; rank?: string } // an Honourable Kill (all told), and the rank it brought
   | { type: 'gloat'; who: Rival } // you fell to a rival

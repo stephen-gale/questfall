@@ -27,8 +27,14 @@ export function bossRoom(z: Zone): Vec {
   const last = guardianIn(z.kind), room = z.camps.find(c => c.boss && c.enemies[0] === last), l = room ?? z.lairs[z.kind] ?? z.flight.land;
   return { x: l.x, z: l.z };
 }
+/** (Looked up once a zone: it's a walk over the whole place.) */
+const spots = new WeakMap<Zone, RiftSpot>();
 /** Where you step into a dungeon: its way in, a little down the way to the boss, clear of the tents there and of its mobs. */
 export function riftSpot(z: Zone): RiftSpot {
+  let s = spots.get(z); if (!s) spots.set(z, s = findSpot(z));
+  return { at: { ...s.at }, face: s.face };
+}
+function findSpot(z: Zone): RiftSpot {
   const land = z.flight.land, way = route(z, land, [bossRoom(z)])?.way ?? [];
   const outside = (p: Vec) => !(z.town && inTown(z.town, p, RIFT.tents));
   const n = way.findIndex(p => outside(p) && roomy(z, p, PLAYER.radius + 0.6) && z.camps.every(c => apart(c, p) >= RIFT.clear));
@@ -91,4 +97,5 @@ export function standInWay(z: Zone) {
     if (!from) return;
     from.x = p.x; from.z = p.z; from.was = from.area; delete from.area; moved.add(from); run = 0; // (no longer one of its area's)
   }
+  spots.delete(z); // (its packs have moved since it was found)
 }

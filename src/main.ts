@@ -1040,7 +1040,7 @@ async function start() {
     return { tell: own(said.tell), wait: own(said.wait), done: own(said.done) };
   };
   // (The count is its own span, so the quest log can make it pop as it ticks up.)
-  const goalLine = (q: QuestDef, have: number, g?: Giver) => q.id === 'trainer' || q.id === 'talents' ? `Visit the ${hall().name}` : q.id === 'market' ? 'Visit the market' : q.kind === 'deliver' ? `Deliver to ${g?.dest ? contactOf(g.where, g.dest, side()).name : 'them'}` : q.kind === 'boss' ? `${q.item} slain: <i class="n">${have}</i>/1` : `${q.items}: <i class="n">${Math.min(have, q.need)}</i>/${q.need}`;
+  const goalLine = (q: QuestDef, have: number, g?: Giver) => q.id === 'trainer' || q.id === 'talents' ? `Visit ${hall().name}` : q.id === 'market' ? 'Visit market' : q.kind === 'deliver' ? `Deliver to ${g?.dest ? contactOf(g.where, g.dest, side()).name : 'them'}` : q.kind === 'boss' ? `${q.item} slain: <i class="n">${have}</i>/1` : `${q.items}: <i class="n">${Math.min(have, q.need)}</i>/${q.need}`;
   /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
   let riftHop: string | null = null; // (just stepped through a portal: what to call where it leads, till it's shown)
   let pendingRift: Input['rift'] = null, pendingTrade: Input['trade'] = null;
@@ -1198,7 +1198,6 @@ async function start() {
     // Only each quest's objective, under its zone's name: no quest names, levels or count (Steve 2026-12-21). The label
     // is cut short with an ellipsis, the count never.
     const track = (q: QuestDef, have: number, g: Giver) => {
-      if (isErrand(q.id)) { const at = goalLine(q, have, g).replace(/^Visit the /, ''); return `<span class="lb">${at[0].toUpperCase()}${at.slice(1)}</span>`; } // (just the place: "Visit the Wizard's Sanctum" was cut short)
       const line = goalLine(q, have, g), cut = line.lastIndexOf(': <i class="n">');
       return cut < 0 ? `<span class="lb">${line}</span>` : `<span class="lb">${line.slice(0, cut)}:</span><span class="ct">${line.slice(cut + 2)}</span>`;
     };

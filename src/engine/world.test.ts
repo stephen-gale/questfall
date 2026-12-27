@@ -1,4 +1,5 @@
 // The world: the city, camps waking and coming back, falling, travel, and saving.
+import { patrolOf } from './patrols';
 import { barred } from './risen';
 import { describe, expect, it } from 'vitest';
 import { fitCamps, mixOf, questTier, freshQuest, zoneQuests, carryOver, objectives, flights } from './sim';
@@ -141,7 +142,7 @@ describe('the world', () => {
 
   it('a camp wakes as you approach: its enemies rise and wait until you come close, then all of them come', () => {
     let s = sleep(newGame(1));
-    const id = zone(s.worldSeed).camps.find(x => x.enemies.every(e => !PASSIVE.includes(e)))!.id; // (one that comes for you)
+    const id = zone(s.worldSeed).camps.find(x => x.enemies.every(e => !PASSIVE.includes(e)) && !patrolOf(zone(s.worldSeed), s.worldSeed, x))!.id; // (one that comes for you, and keeps to its spot)
     s.camps[id - 1].status = 'dormant';
     const c = near(s, id, 20);
     let r = run(s, 1);

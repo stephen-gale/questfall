@@ -49,7 +49,7 @@ button { font-family: var(--body); }
 #hud { position: fixed; top: calc(env(safe-area-inset-top) + var(--pad)); left: 66px; right: 128px; /* (pause on the left, the mini map on the right) */ pointer-events: none; display: grid; gap: 7px; }
 /* The quest tracker, right side under the mini map: each zone's name over its quests' objectives ("Goblin ears: 3/6",
    green once done), no quest names. Slim: a long label is cut short, its count never. Plain text on a soft dark shade. */
-#quests { position: fixed; right: var(--pad); top: calc(env(safe-area-inset-top) + var(--pad) + 129px); /* (below the clock) */ max-width: 168px; /* (as wide as its longest line, up to this) */ display: grid; z-index: 2; }
+#quests { position: fixed; right: var(--pad); top: calc(env(safe-area-inset-top) + var(--pad) + 129px); /* (below the clock) */ max-width: 188px; /* (as wide as its longest line, up to this) */ display: grid; z-index: 2; }
 #quests, #qlist, #quests .qzone, #quests .zq { grid-template-columns: minmax(0, 1fr); } /* (never wider than the list: a long zone name pushed every count off the screen, 2026-12-26) */
 /* Each zone's name hides its quests when tapped (and brings them back): a 44 px target drawn as one slim line. */
 #quests .qzone { display: grid; gap: 4px; }
@@ -715,6 +715,8 @@ body.ghost #fury, body.fallen #fury { display: none; }
 .pop.miss { font: 600 14px var(--body, sans-serif); color: #d8d0c0; }
 .pop.xpgain { color: var(--gold); font-size: 16px; font-weight: 800; animation: xphold 2.2s cubic-bezier(.2, .7, .3, 1) forwards; } /* a kill's XP, gold like the XP bar: held long enough to read */
 .pop.xpquest { font: 700 22px var(--title); color: var(--gold); animation: xphold 2.8s cubic-bezier(.2, .7, .3, 1) forwards; } /* a quest's reward XP */
+.pop.repquest { font: 700 18px var(--title); color: #9fb4ff; --dx: 0px !important; animation: xphold 2.8s cubic-bezier(.2, .7, .3, 1) forwards; } /* and its reputation, in the loot feed's blue */
+.pop.over { position: fixed; left: 50%; z-index: 31; --dx: 0px; pointer-events: none; } /* (over a card that's up) */
 .pop.loot { color: #4ae04a; font-size: 14px; animation-duration: 1.6s; }
 .pop.coin { color: #f0b080; font-size: 14px; font-weight: 700; animation-duration: 1.6s; } /* copper looted */
 .pop.quest { font: 700 19px var(--title); color: #ffd23a; --dx: 0px !important; animation: xphold 2.6s cubic-bezier(.2, .7, .3, 1) forwards; } /* WoW's quest yellow, over your head */
