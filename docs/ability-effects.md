@@ -76,12 +76,12 @@ after a picture of WoW's own. The pictures are Blizzard's and aren't kept here: 
 | Sinister Strike | a steel cut and a little blood | Sinister Strike TCG.jpg |
 | Cheap Shot | a puff of shadow where the Rogue left, a yellow flash | none found: from its icon and how it is described |
 | Blade Flurry | two crossed steel sweeps, a crossed cut on each | Blade Flurry TCG.jpg |
-| Garrote | a thin red cut, blood; blood drips while it lasts | Garrote.jpg |
+| Garrote | a thin steel-blue cut, a little blood; blood drips while it lasts | Garrote.jpg |
 | Fan of Knives | fourteen knives flying out | Fan of Knives TCG.jpg |
 | Riposte | two crossed cuts, steel and pale gold | Divine Riposte TCG Card.png |
 | Eviscerate | two crossed red cuts and a lot of blood | Eviscerate TCG.jpg |
 | Kick | a flash; the spell's circle cracks | Blackout Kick.jpg |
-| Rupture | a dark cut and two gushes of blood | Rupture TCG.jpg |
+| Rupture | a dark cut and two gushes of blood, then thick dark drops while it lasts | Rupture TCG.jpg |
 | Ambush | shadow round the Rogue, a long violet cut | Ambush HS.jpg |
 | Envenom | two crossed green cuts, venom bubbling | Envenom TCG.jpg |
 | Gouge | a short steel cut, a yellow flash | Gouge TCG.jpg |

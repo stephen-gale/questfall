@@ -5,7 +5,7 @@
 // that again after changing it), what stands where, its streets and its people. Its models are `lm_<code>_*`
 // (scripts/blender/capital_<city>.py), the buildings the game asks for by name (`t_tavern_if`...) among them; what's solid of
 // each is measured into solids.ts. The census: docs/capitals.md.
-import { CITIES, CITY_LABEL, type Capital, type Faction } from '../sides';
+import { CITY_LABEL, hallsIn, type Capital, type Faction } from '../sides';
 import type { Town } from '../town';
 import { layOpen, outside, type Built, type OpenCity, type Spot } from './lay';
 import DALARAN from './dalaran.json';
@@ -25,8 +25,8 @@ const PLANS = { ironforge: IRONFORGE, darnassus: DARNASSUS, exodar: EXODAR, thun
 
 /** The model a capital's piece is drawn from: `t_tavern_if` is lm_if_tavern. */
 export const capitalModel = (kind: string): string => { const m = /^t_([a-z_]+)_(if|da|ex|tb|uc|sm|sh|dl)$/.exec(kind); return m ? `lm_${m[2]}_${m[1]}` : kind; };
-/** A trainer's hall, wherever it stands: Stormwind's own building in every Alliance city, Orgrimmar's in every Horde one, whichever's
- *  yours in Shattrath and Dalaran (Steve 2026-12-27: "Class trainers should have a single building for all cities", "the overall
+/** A trainer's hall, wherever it stands: Orgrimmar's own building in Thunder Bluff, Stormwind's in every other capital, for either
+ *  side (`hallsIn`; Steve 2026-12-27: "Class trainers should have a single building for all cities", "the overall
  *  shape and structure should be the same"). `kind` is the piece it is there (what it's drawn from, ui/world.ts, in its new city's
  *  colours); its size, door and what's solid of it are as at home (halls.json: capitals.test.ts holds them to that). */
 export interface Hall extends Built { kind: string; scale: number; sy?: number; door: number }
@@ -46,8 +46,7 @@ const builtOf = (kind: string): Built | undefined => {
 export const capitalDoor = (kind: string): number | undefined => builtOf(kind)?.door;
 /** How far a point (about the middle) is outside a capital's open ground: under 0 on it. `broad` leaves out its rope bridges. */
 export const outOfCapital = (c: Capital, x: number, z: number, broad = false): number => outside(broad ? PLANS[c].open.filter(o => o[4] > 2) : PLANS[c].open, x, z);
-export const layCapital = (c: Capital, whose: Faction): Town => {
-  const side = CITIES[whose].includes(c) ? whose : whose === 'horde' ? 'alliance' : 'horde';
-  const spots = PLANS[c].spots.map(([kind, ...at]): Spot => [kind.endsWith('_@') ? `${side === 'alliance' ? kind.replace('_hold_', '_totems_') : kind}`.replace('@', side[0] + CODE[c]) : kind, ...at]);
+export const layCapital = (c: Capital): Town => {
+  const spots = PLANS[c].spots.map(([kind, ...at]): Spot => [kind.replace('@', hallsIn(c)[0] + CODE[c]), ...at]);
   return layOpen({ ...PLANS[c], spots, rim: `lm_${CODE[c]}_rim_` }, builtOf, { x: 0, z: 0 }, CITY_LABEL[c]);
 };

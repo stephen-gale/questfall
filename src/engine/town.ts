@@ -6,7 +6,7 @@
 // open, and the flight master.
 import { FLIER, settlers, type Beast, type Share } from './peoples';
 import { capitalDoor } from './capitals';
-import { CITY_NAMES, type Faction } from './sides';
+import { CITY_NAMES, hallsIn, type City, type Faction } from './sides';
 import { MEETING } from './meeting';
 import { grid } from './posts';
 import { orgDoor } from './orgrimar';
@@ -35,11 +35,11 @@ export type Side = 'n' | 's' | 'e' | 'w';
 /** The gate warden (Steve 2026-12-18): just inside the grand north gate, `side` m east of the avenue and `in` m in: he
  *  sends a new character, back from their trainer, on to Goldshire. */
 export const HERALD = { side: 3.4, in: 5.5 };
-/** Each class's trainer: the start of its building's kind (the UI's CLASS_UI uses these too), the same building in every city of a
- *  side (Steve 2026-12-27; capitals/index.ts, TRAINERS): the Alliance's are Stormwind's, the Horde's Orgrimmar's (orgrimar.ts). */
+/** Each class's trainer: the start of its building's kind (the UI's CLASS_UI uses these too), the same building in every city
+ *  (Steve 2026-12-27; capitals/index.ts, TRAINERS): Stormwind's, but in Orgrimmar and Thunder Bluff, which have the Horde's own (orgrimar.ts). */
 const TRAINER_PIECE: Record<string, string> = { knight: 't_barracks_', archer: 't_archery_', mage: 't_sanctum', rogue: 't_tavern_', priest: 't_church_', warlock: 't_hall_', paladin: 't_church_', shaman: 't_totems_', druid: 't_grove_', dreadknight: 't_barrow_' };
 const HORDE_PIECE: Record<string, string> = { ...TRAINER_PIECE, paladin: 't_hold_', shaman: 't_hold_' };
-export const trainerPiece = (cls: string, side: Faction): string => (side === 'horde' ? HORDE_PIECE : TRAINER_PIECE)[cls] ?? 't_barracks_';
+export const trainerPiece = (cls: string, city: City): string => (hallsIn(city) === 'horde' ? HORDE_PIECE : TRAINER_PIECE)[cls] ?? 't_barracks_';
 export const GRAND = { scale: 1.12, tower: 6.05, towerR: 3.0, statues: 3, across: 5, first: 8, apart: 6.5 };
 export const SIDE_OUT: Record<Side, Vec> = { n: { x: 0, z: -1 }, s: { x: 0, z: 1 }, w: { x: -1, z: 0 }, e: { x: 1, z: 0 } };
 

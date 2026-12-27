@@ -13,7 +13,7 @@ export const ARCHER_GLYPH: Partial<Record<AbilityId, [string, string]>> = {
   fireblast: ['#ff8a2a', '#4a1404'], frostbolt: ['#7ad0ff', '#0a2448'], missiles: ['#c07aff', '#2a0a4a'], ignite: ['#ff5a1a', '#3a0a02'],
   weakness: ['#d070ff', '#2a0640'], wandspec: ['#b08aff', '#1e0e40'], nova: ['#a8ecff', '#0a3048'], icelance: ['#9ae4ff', '#06284a'], pyroblast: ['#ff4a2a', '#4a0602'],
   // The Rogue's: steel, poison green, blood red, gold
-  cheapshot: ['#f0c86a', '#3a2a08'], sinister: ['#d8d8e8', '#20222e'], bladeflurry: ['#e0e070', '#2e2e08'], garrote: ['#d83a3a', '#3a0606'],
+  cheapshot: ['#f0c86a', '#3a2a08'], sinister: ['#d8d8e8', '#20222e'], bladeflurry: ['#e0e070', '#2e2e08'], garrote: ['#a8b8e0', '#141a30'],
   expose: ['#c88a4a', '#2e1806'], riposte: ['#f0e0a0', '#2e2810'], fanofknives: ['#9ad8c0', '#0a2a22'], eviscerate: ['#ff4a4a', '#3a0808'],
   // The Priest's: holy gold and shadow violet
   mindblast: ['#b070ff', '#200a40'], mindflay: ['#8a5ad8', '#1a0a34'], holynova: ['#ffe070', '#3a2a06'], swpain: ['#9a4ae0', '#1a0630'],

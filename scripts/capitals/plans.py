@@ -5,9 +5,9 @@
 #   python scripts/capitals/plans.py [city ...]
 #
 # In metres about the middle, x east and z south. A strip of open ground is [ax, az, bx, bz, r], round-ended. A spot is a kind, where, and the
-# way its door faces (0 south, toward the camera; pi/2 east). `halls` are where the trainers' buildings stand: Stormwind's own in every
-# Alliance city, Orgrimmar's in every Horde one (Steve 2026-12-27: one building a class, the same shape everywhere), and in a city of both
-# sides whichever side's you are (`hold` there is the Alliance's Stormstone Circle); what each is and what's solid of it, halls.json.
+# way its door faces (0 south, toward the camera; pi/2 east). `halls` are where the trainers' buildings stand: Orgrimmar's own in
+# Thunder Bluff, Stormwind's in every other (Steve 2026-12-27: one building a class, the same shape everywhere); what each is and
+# what's solid of it, halls.json.
 # `flank` is the city's own that stands either side of their doors. The folk are set out by themselves: guards by each hall's door, people
 # talking in twos before the shops and in the squares, walkers along the streets, all clear of whatever's solid.
 import heapq, json, math, os, random, re, sys
@@ -57,18 +57,18 @@ CITIES = {
     # Silvermoon: the Walk of Elders up from the Shepherd's Gate to the Court of the Sun and Sunfury Spire.
     'silvermoon': dict(code='sm', wide=108, deep=92, style='silvermoon',
         open=[[-5, -15, 5, -15, 14.5], [0, -30, 0, -30, 11], [0, 38, 0, -4, 6.5], [-10, 27, 10, 27, 9.5], [-38, 24, -28, 22, 11.5], [28, 22, 38, 24, 11.5], [-28, 23, 28, 23, 4.4], [-38, -17, -32, -17, 11.5], [32, -17, 38, -17, 11.5], [-32, -15, 32, -15, 4.2], [-35, -8, -36, 14, 3.6], [35, -8, 36, 14, 3.6]],
-        halls=dict(barracks=[35.5, -23.5, 0], archery=[-39.5, -23.5, 0], sanctum=[9.5, -22.5, -0.15], tavern=[29.5, 16.5, -0.3], church=[-10.5, -23, 0.3], hall=[-28, -23.5, 0], hold=[-41, 20.5, 0.3], grove=[45.5, -17, -0.8], barrow=[12.5, 31, -1.2]), flank=['lm_sm_planter', 'lm_sm_crystal'],
-        spots=[['lm_sm_sanctum', 0, -34.6, S], ['lm_sm_fountain', 0, -14, S], ['t_market_sm', -27, 15.5, 0], ['t_blacksmith_sm', 44.5, 19, 0], ['t_home_a_sm', -24, 28.5, -0.8], ['t_home_b_sm', 21, 16.5, 0], ['t_home_a_sm', 24.5, -20.5, 0.5], ['t_home_b_sm', 46.5, 26.5, -0.5], ['lm_sm_gate', 0, 41.5, S], ['lm_sm_statue', -12.4, -23, 0.3], ['lm_sm_statue', 12.4, -23, -0.3],
+        halls=dict(barracks=[39.5, -21, -0.3], archery=[-37, -21.5, 0], sanctum=[11, -23.5, 0], tavern=[29.5, 15, 0], church=[-11.5, -23.5, 0], hall=[-25.5, -22, 0], totems=[-40.5, 17.5, 0], grove=[28, -23, 0.15], barrow=[15, 29, -0.8]), flank=['lm_sm_planter', 'lm_sm_crystal'],
+        spots=[['lm_sm_sanctum', 0, -34.6, S], ['lm_sm_fountain', 0, -14, S], ['t_market_sm', -27, 15.5, 0], ['t_blacksmith_sm', 44.5, 19, 0], ['t_home_a_sm', -22.5, 28, -0.8], ['t_home_b_sm', 21, 16.5, 0], ['t_home_b_sm', 37, 18.5, -0.3], ['lm_sm_gate', 0, 41.5, S], ['lm_sm_statue', -12.4, -23, 0.3], ['lm_sm_statue', 12.4, -23, -0.3],
                ['t_meeting_stone', 0, 27, S], ['t_meeting_ring', 0, 27, S], *[['lm_sm_crystal', x, z, S] for x, z in ((-5.4, 5), (5.4, 5), (-14.6, -7), (14.6, -7), (-25, -19), (25, -19), (24.6, 27), (-26, 28.4))],
                *[['lm_sm_planter', x, z, S] for x, z in ((-5.2, 13.6), (5.2, 13.6), (-9.6, -26.6), (9.6, -26.6), (-28, 30.6), (30, 31), (-17.6, -12), (17.6, -12), (43.6, -11), (-43.6, -11))],
-               *[[f'lm_sm_tree_{k}', x, z, a] for k, x, z, a in (('a', -9.6, -17.6, 0), ('b', 9.6, -17.6, 1), ('b', -9, -6, 2), ('a', 9, -6, 3), ('a', -26.4, -24, 1), ('b', 26.4, -24, 2), ('a', -29.4, 14.4, 0), ('b', 26, 14.6, 1), ('a', 44, 30, 2), ('b', -42, 32, 1), ('a', -5.4, 18.6, 2), ('b', 5.4, 18.6, 0))]],
+               *[[f'lm_sm_tree_{k}', x, z, a] for k, x, z, a in (('b', -9, -6, 2), ('a', 9, -6, 3), ('a', -26.4, -24, 1), ('b', 26.4, -24, 2), ('a', -29.4, 14.4, 0), ('b', 26, 14.6, 1), ('a', 44, 30, 2), ('b', -42, 32, 1), ('a', -5.4, 18.6, 2), ('b', 5.4, 18.6, 0))]],
         streets=[],
         flight=dict(at=[-8.4, 32], face=0.3, land=[-5, 33.4], roost=dict(at=[-11.6, 32], face=0.5), beast='bat', flyer='folk_flyer_highelf'), start=[0, 34], gate=[0, 44],
         people=dict(guard=['folk_guard_highelf'], folk=['folk_man_highelf', 'folk_lady_highelf', 'folk_elder_highelf', 'folk_woman_highelf']), props=[], walks=[[(0, 34), (0, 2), (-6, -8), (-30, -15)], [(-36, 22), (-10, 23.4), (10, 23.4), (32, 23)], [(34, -14), (35, -6), (36, 12)], [(-35.6, -10), (-36, 12)], [(6, -7), (26, -15), (36, -14)]]),
     # Shattrath: the Terrace of Light, Aldor Rise to the west of it, the Scryers' Tier to the east, the Lower City below.
     'shattrath': dict(code='sh', wide=108, deep=88, style='shattrath', scatter=dict(kinds=[['f_grass_1_a~moor', 1.5], ['f_grass_2_a~moor', 1.5], ['f_grass_1_a', 1.5]], n=110, trees=[['un_oak_2~moss', 1.3]], m=3),
         open=[[-4, -8, 4, -8, 17], [-40, -18, -34, -18, 12], [34, -18, 40, -18, 12], [-18, -10, -30, -16, 4], [18, -10, 30, -16, 4], [-26, 26, 26, 26, 10.5], [0, 6, 0, 24, 4.6], [-38, 22, -34, 22, 9], [34, 22, 38, 22, 9], [-39, -8, -38, 16, 4.2], [39, -8, 38, 16, 4.2], [0, 34, 0, 38, 5]],
-        halls=dict(barracks=[-36.5, -23.5, 0], archery=[-15.5, 22, -0.15], sanctum=[12.5, -16, -0.5], tavern=[41.5, 21.5, -0.5], church=[-11.5, -17.5, 0.3], hall=[27, -22, 0.15], hold=[41.5, -23, 0], grove=[-31, 18, 0], barrow=[27.5, 20.5, 0]), flank=['lm_sh_lamp'],
+        halls=dict(barracks=[-36.5, -23.5, 0], archery=[-15.5, 22, -0.15], sanctum=[12.5, -16, -0.5], tavern=[41.5, 21.5, -0.5], church=[-11.5, -17.5, 0.3], hall=[27, -22, 0.15], totems=[41.5, -23, 0], grove=[-31, 18, 0], barrow=[27.5, 20.5, 0]), flank=['lm_sh_lamp'],
         spots=[['lm_sh_terrace', 0, -9, S], ['t_market_sh', 16.5, 20.5, 0], ['t_blacksmith_sh', -42, 21, 0.15], ['t_home_a_sh', -48, -18.5, 0.3], ['lm_sh_tent', -8.4, 31.6, 0.4], ['lm_sh_tent', 22, 32.4, -0.4], ['lm_sh_gatepost', -6.4, 35.4, 0.2], ['lm_sh_gatepost', 6.4, 35.4, -0.2],
                ['t_meeting_stone', 0, 25.6, S], ['t_meeting_ring', 0, 25.6, S], *[['lm_sh_crystal', x, z, a] for x, z, a in ((-14, 1.6, 0), (14, 1.6, 1), (-15.4, -17, 2), (15.4, -17, 0), (-31, -9.6, 1), (31, -9.6, 2), (-24, 33, 0), (-42.6, 26, 1), (43, 26, 2))],
                *[['lm_sh_lamp', x, z, S] for x, z in ((-5.6, 10.6), (5.6, 10.6), (-22, -8.4), (22, -8.4), (-10, 21.4), (10, 21.4), (-35, 5), (35, 5), (-30, -26), (30, -26))]],
@@ -78,7 +78,7 @@ CITIES = {
     # Dalaran: a round city on a floating rock, the Violet Citadel at its head, Krasus' Landing out to the west.
     'dalaran': dict(code='dl', wide=118, deep=84, style='dalaran',
         open=[[-10, 0, 10, 0, 32], [0, -28, 0, -28, 10], [-46, 3, -44, 3, 10.5], [-42, 3, -34, 3, 4]],
-        halls=dict(barracks=[13, -11.5, 0], archery=[25, 20.5, -0.8], sanctum=[-30.5, 16.5, 0.8], tavern=[-21, -24, 0], church=[37, 1.5, -0.3], hall=[21.5, -26, 0], hold=[32, -13, -0.3], grove=[-32, -17, 0.3], barrow=[-37.5, -5, 0.3]), flank=['lm_dl_lamp', 'lm_dl_planter'],
+        halls=dict(barracks=[13, -11.5, 0], archery=[25, 20.5, -0.8], sanctum=[-30.5, 16.5, 0.8], tavern=[-21, -24, 0], church=[37, 1.5, -0.3], hall=[21.5, -26, 0], totems=[32, -13, -0.3], grove=[-32, -17, 0.3], barrow=[-37.5, -5, 0.3]), flank=['lm_dl_lamp', 'lm_dl_planter'],
         spots=[['lm_dl_sanctum', 0, -29, S], ['lm_dl_fountain', 0, 0, S], ['lm_dl_statue', 0, -15.6, S], ['t_market_dl', -14.6, 17.6, 0.12], ['t_blacksmith_dl', 27.6, 9, -0.5], ['t_home_a_dl', 14, 25, -1.57], ['lm_dl_tower', -10.4, -22, S], ['lm_dl_tower', 11.4, -23.6, S],
                ['t_meeting_stone', 0, 16.4, S], ['t_meeting_ring', 0, 16.4, S], *[['lm_dl_lamp', x, z, S] for x, z in ((-7, -7), (7, -7), (-7.4, 7), (7.4, 7), (-20, 4.6), (-20, -4), (20, 1), (-6, 25.6), (6, 25.6), (21, 26), (-21, 26), (-38.4, 8.6), (-39, -2.6))],
                *[['lm_dl_planter', x, z, S] for x, z in ((-12.4, 0), (12.4, 0), (-6.4, -18), (6.4, -18), (12, 27.6), (-12.4, 27.6))],
@@ -100,8 +100,8 @@ CITIES = {
     # The Undercity: the Trade Quarter ringed by its canal, four quarters off it, the Royal Quarter at the back.
     'undercity': dict(code='uc', wide=112, deep=98, style='undercity', pools=[[0, 0, 13.6, 13.6]],
         open=[[0, 0, 0, 0, 7.6], [0, -16, 0, 16, 2.2], [-16, 0, 16, 0, 2.2], *ring(0, 0, 19, 19, 5.4, 12), [-40, -22, -34, -22, 11.5], [34, -22, 40, -22, 11.5], [-40, 24, -34, 24, 11.5], [34, 24, 40, 24, 11.5], [-15, -12, -28, -19, 3.4], [15, -12, 28, -19, 3.4], [-15, 13, -28, 21, 3.4], [15, 13, 28, 21, 3.4], [0, -20, 0, -34, 3.2], [-3, -39, 3, -39, 8.5], [0, 22, 0, 40, 4.4], [-5, 38, 5, 38, 7], [-39, -14, -39, 16, 2.8], [39, -14, 39, 16, 2.8]],
-        halls=dict(barracks=[37.5, -28.5, 0], archery=[-32.5, -28.5, 0], sanctum=[-44, -26, 0], tavern=[45.5, 21, -0.15], church=[35, 30, 1.2], hall=[32, -16, 0.8], hold=[-42, 25, 0], grove=[33, 16.5, 0.3], barrow=[-33, 17.5, 0]), flank=['lm_uc_lamp', 'lm_uc_skull'],
-        spots=[['lm_uc_bank', 0, -0.6, S], ['lm_uc_throne', 0, -44, S], ['t_market_uc', 27, -24.5, 0.15], ['t_blacksmith_uc', 47.5, -24.5, -0.3], ['t_home_b_uc', 25.5, 25.5, 0.3], ['t_home_a_uc', -25.5, 26, -0.15], ['t_home_a_uc', 45, -15.5, -0.8], ['lm_uc_vats', -31, 30, 0.4],
+        halls=dict(barracks=[37.5, -26.5, 0], archery=[-33.5, -25.5, -0.15], sanctum=[-46, -26.5, 0.3], tavern=[45, 18, 0], church=[25.5, 25.5, 0.3], hall=[26.5, -25.5, 0.15], totems=[-44.5, 18.5, 0], grove=[32, 17, 0], barrow=[-33, 17, 0]), flank=['lm_uc_lamp', 'lm_uc_skull'],
+        spots=[['lm_uc_bank', 0, -0.6, S], ['lm_uc_throne', 0, -44, S], ['t_market_uc', 38.5, 28, 0], ['t_blacksmith_uc', 47, -20, -0.6], ['t_home_a_uc', -25.5, 26, -0.15], ['lm_uc_vats', -31, 30, 0.4],
                ['t_meeting_stone', 0, 36, S], ['t_meeting_ring', 0, 36, S], *[['lm_uc_lamp', x, z, S] for x, z in ((-3.4, 16.6), (3.4, 16.6), (-3.4, -16.6), (3.4, -16.6), (-28, -14), (28, -14), (-28, 16.6), (28, 16.6), (-7.6, -36), (7.6, -36), (-4.6, 28), (4.6, 28), (-41.4, 3), (41.4, 3))],
                *[['lm_uc_skull', x, z, S] for x, z in ((-29, -28), (29, -28), (30, 30))]],
         streets=[],
@@ -114,11 +114,7 @@ def solids():
     return {m[1]: json.loads(m[2]) for m in re.finditer(r'^  (\w+): (\[.*\]),$', t, re.M)}
 SOLID = solids()
 HALLS = json.load(open(os.path.join(OUT, 'halls.json')))
-NEUTRAL, HORDE = ('shattrath', 'dalaran'), ('thunderbluff', 'undercity', 'silvermoon')
-def hall_solids(city, hall):
-    """What's solid of a hall: in a city of both sides, of either side's."""
-    sides = ('alliance', 'horde') if city in NEUTRAL else ('horde',) if city in HORDE else ('alliance',)
-    return [q for s in sides for q in HALLS[s]['totems' if hall == 'hold' and s == 'alliance' else hall]['solid']]
+def hall_solids(city, hall): return HALLS['horde' if city == 'thunderbluff' else 'alliance'][hall]['solid']
 LOOSE = re.compile(r'lamp|brazier|crystal|planter|skull|_tree_?|statue|gazebo')  # (what gives way to a building)
 def model(kind): m = re.match(r'^t_([a-z_]+)_(if|da|ex|tb|uc|sm|sh|dl)$', kind); return f'lm_{m[2]}_{m[1]}' if m else kind
 def outside(open_, x, z):

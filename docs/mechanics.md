@@ -126,7 +126,7 @@ are WoW's own (Steve 2026-12-25). What the side changes:
   flight master, inn, market, smithy and a trainer for every class (Warrior at the Hall of the Brave, Paladin and Shaman at Grommash Hold, Hunter at the Hunter's Hall, Mage
   at the Darkbriar Lodge, Rogue at the Shadowswift Brotherhood, Priest at the Spirit Lodge, Warlock at the Darkfire Enclave, Druid at the Elders' Lodge, an oxkin tent).
 - **Its other capitals** (Steve 2026-12-25; `docs/capitals.md`): Ironforge, Darnassus and the Exodarr for the Alliance, Thunder Bluff, the Under City and
-  Silvermoon for the Horde, Shattrath and Dalaran for both. Each has all the first city has, a trainer for every class included (in the same building, by the same name, as in the first: Steve 2026-12-27), and its flight master flies to
+  Silvermoon for the Horde, Shattrath and Dalaran for both. Each has all the first city has, a trainer for every class included (in Stormwind's own building for them, by the same name, or Orgrimmar's in Thunder Bluff: Steve 2026-12-27), and its flight master flies to
   the others and to every zone. The one last flown to is the one the Hearthstone goes back to.
 - **Where you land:** in 34 zones the Horde has a town of its own (`PACT_TOWNS`, `src/engine/maps/pact.ts`: Hammerfall, Tarren Mill, Grom'gol
   Camp...), with its own people, houses (the orcs' stone inns and burrows, the oxkin's tents, the trolls' thatch, the Forsaken' slate: `docs/horde-towns.md`) and flying beast; the Alliance's is another place on the map. The other zones' towns serve both.
@@ -1855,7 +1855,7 @@ bow); her hood is her helm. She learns her abilities and talents at the city's *
 | Fan of Knives | 40 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Eviscerate | 16 | 0 | As Execute: only on a target under 20% health, 3 units |
 | Kick | 12 | 0 | As Pummel: breaks off her target's spell, 6 s without casting |
-| Rupture | 8 | 15 | 4 ticks, 1 s apart, of 0.6 units. |
+| Rupture | 8 | 20 | 4 ticks, 2 s apart, of 1.2 units. Laid again too soon, its next tick comes no later |
 | Ambush | 18 | 25 | 2 units; 2.3 times that above 90% health. 4 s cooldown |
 | Envenom | 24 | 25 | 1.8 units; +1.1 units for each bleed, poison or burn of yours on it. 4 s cooldown |
 | Gouge | 30 | 10 | 1.5 units; stunned 4 s (not bosses). 10 s cooldown |

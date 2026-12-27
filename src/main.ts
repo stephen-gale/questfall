@@ -150,8 +150,10 @@ const fpsOn = () => localStorage.getItem(FPS_KEY) === '1';
 if (location.hash.includes('autotest-professions')) PROFESSIONS.on = true;
 /** The class being played (fixed for the page: switching characters reloads). */
 const PLAYS = loadProfile(), CLS = PLAYS.cls;
-/** Whose side you're on, and where a class learns in its cities. */
-const SIDE = homeSide(PLAYS.race), side = () => SIDE, hall = (cls = CLS) => hallOf(cls, SIDE);
+/** Their town's seed: once a game's up, its own. */
+let townNow = (): number => seedFor(PLAYS.townSeed ?? 0, homeSide(PLAYS.race));
+/** Whose side you're on, and where a class learns in the city you're of. */
+const SIDE = homeSide(PLAYS.race), side = () => SIDE, hall = (cls = CLS) => hallOf(cls, cityOf(townNow()));
 /** Its moves, and its big button's: Charge, the Archer's Concussive Shot or the Mage's Frostbolt (on the same big button). */
 const MY_IDS: readonly AbilityId[] = CLASS_ABILITIES[CLS], BIGS: readonly AbilityId[] = bigsOf(CLS);
 /** The one on the big button now (its loadout's: src/ui/loadout.ts). */
@@ -227,7 +229,7 @@ const RING: Partial<Record<AbilityId, string>> = {
   heroic: '#ff4a2a', charge: '#f0c86a', cleave: '#3ad06a', rend: '#e0302a', thunderclap: '#5aa8ff', overpower: '#f0c86a', execute: '#f0c86a',
   concussive: '#f0c86a', arcane: '#b478ff', multishot: '#3ad06a', sting: '#8ad040', trap: '#7fd8ff', rapidfire: '#ff9a3a', killshot: '#ff4a2a',
   fireblast: '#ff8a2a', frostbolt: '#7ad0ff', missiles: '#c890ff', ignite: '#ff5a1a', nova: '#a8ecff', icelance: '#9ae4ff', pyroblast: '#ff4a2a', // (the Mage's)
-  cheapshot: '#f0c86a', sinister: '#e8e8f0', bladeflurry: '#e0e070', garrote: '#e0302a', fanofknives: '#9ad8c0', riposte: '#f0e0a0', eviscerate: '#ff4a4a', // (the Rogue's)
+  cheapshot: '#f0c86a', sinister: '#e8e8f0', bladeflurry: '#e0e070', garrote: '#a8b8e0', fanofknives: '#9ad8c0', riposte: '#f0e0a0', eviscerate: '#ff4a4a', // (the Rogue's)
 };
 for (const [id, [c]] of Object.entries(ARCHER_GLYPH) as [AbilityId, [string, string]][]) RING[id] ??= c; // (the newer classes': their glyph's colour)
 const pressedUntil: Partial<Record<AbilityId, number>> = {};
@@ -451,7 +453,7 @@ async function start() {
     pyroblast: 'A great ball of fire to finish a target under 20% health', orb: 'Hold an orb in your off hand',
     // The Rogue's
     cheapshot: 'Rush an enemy and stun it', sinister: 'A heavy blow at once', bladeflurry: 'Your next swing hits two',
-    garrote: 'Your target bleeds, deeper each time', expose: 'Sinister Strike makes its target take more damage', riposte: 'After a dodge or parry: a heavy blow',
+    garrote: 'A quick bleed, deeper each time', expose: 'Sinister Strike makes its target take more damage', riposte: 'After a dodge or parry: a heavy blow',
     fanofknives: 'Hit and slow all around you', eviscerate: 'Finish a target under 20% health', duals: 'A blade in each hand',
     // The Priest's
     smite: 'Holy light that slows your target and gives Mana', mindblast: 'An instant blast of shadow', holynova: 'Holy light on everything round your target', swpain: 'Your target and two near it suffer',
@@ -826,7 +828,7 @@ async function start() {
   addEventListener('resize', resize); resize();
 
   let seed = (Date.now() % 100000) + 1;
-  let state = newGame(seed), prev = state;
+  let state = newGame(seed), prev = state; townNow = () => state.townSeed;
   /** The XP bar's light, up as XP comes in and gone again (Steve 2026-12-27). */
   let xpLit: Animation | null = null;
   let acc = 0, hitstop = 0, slowmo = 0, paused = true;

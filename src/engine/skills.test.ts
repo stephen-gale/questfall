@@ -83,6 +83,12 @@ describe('the later skills', () => {
     const big = hits(run(s, 0.3, 'envenom').events).find(e => e.kind === 'heroic')!.damage, bare = fight('rogue', 60); bare.player.swingT = bare.player.offT = 9;
     expect(big).toBeGreaterThan(hits(run(bare, 0.3, 'envenom').events)[0].damage * 1.6);
   });
+  it('Rupture outlasts Garrote, and laid again too soon loses no tick', () => {
+    let s = run(fight('rogue', 60), 1.3, 'rupture').s; const t = s.enemies[0].dots![0].t;
+    s.player.rage = 100; s = run(s, 0.3, 'rupture').s;
+    expect(s.enemies[0].dots![0].t).toBeLessThan(t); expect(s.enemies[0].dots![0].n).toBe(SKILLS.rupture.dot.ticks);
+    expect(SKILLS.rupture.dot.ticks * SKILLS.rupture.dot.every).toBeGreaterThanOrEqual(ABILITIES.rend.ticks * ABILITIES.rend.every * 2);
+  });
   it('Slice and Dice is counted in blows, not by the clock', () => {
     let s = fight('rogue', 60, [[0, -40]]); s = run(s, 0.1, 'sliceanddice').s;
     expect(run(s, 30).s.player.boost?.n).toBe(SKILLS.sliceanddice.next.n);

@@ -42,6 +42,8 @@ export const CITY_LABEL: Record<City, string> = {
   kingsreach: 'Stormwind', ironforge: 'Ironforge', darnassus: 'Darnassus', exodar: 'The Exodar', orgrimar: 'Orgrimmar', thunderbluff: 'Thunder Bluff', undercity: 'Undercity', silvermoon: 'Silvermoon City',
   shattrath: 'Shattrath City', dalaran: 'Dalaran',
 };
+/** Whose trainers' halls a city has (Steve 2026-12-27: "For horde, use alliance except" Thunder Bluff and Orgrimmar): the Horde's own there, Stormwind's in every other, whoever's in it. */
+export const hallsIn = (city: City): Faction => (city === 'orgrimar' || city === 'thunderbluff' ? 'horde' : 'alliance');
 const CITY_BIT = 1 << 20, CITY_STEPS = 8;
 /** Which of its side's capitals a seed's town is. */
 export const cityOf = (seed: number): City => { const of = CITIES[sideOf(seed)]; return of[Math.floor(seed / CITY_BIT) % CITY_STEPS] ?? of[0]; };
