@@ -1042,17 +1042,17 @@ async function start() {
   /** The flight master's list: every zone you can fly to, your race's capital on top, then the zones you have quests
    *  in, whatever the filters say, and the rest highest level first. */
   const openFlight = () => {
-    // (Where the quests are, marked and first; the city too, with talent points to spend there.)
+    // (Where the quests are, marked and first; the city too, with a visit there on. Nothing about talents: Steve 2026-12-27.)
     const need = new Set<ZoneKind>(state.bounty ? bountyZones(state) : [state.questZone, ...state.givers.filter(g => g.status === 'taken' || g.status === 'done').map(g => g.where)]); // (Last Stand: the zones of the bounties you hold, first)
     const qz = (k: ZoneKind) => !state.bounty && k === state.questZone;
-    if (freePoints() > 0 || state.givers.some(g => isErrand(g.quest))) need.add('town');
+    if (state.givers.some(g => isErrand(g.quest))) need.add('town');
     const cleared = (k: ZoneKind) => state.bounty && need.has(k) && k !== 'town' && allDone(state, k); // (its quests done: edged green, below those still to do (Steve 2026-12-20))
     const level = (k: ZoneKind) => zoneLevelOf(state, k), home = RACE_HOME[raceOf(profile)];
     const doing = (k: ZoneKind) => { const l = state.givers.filter(g => g.where === k && (g.status === 'taken' || g.status === 'done')); return !l.length ? '' : cleared(k) ? 'Quests complete' : l.length === 1 ? '1 quest' : `${l.length} quests`; };
     const rank = (k: ZoneKind) => (qz(k) ? 3 : cleared(k) ? 1 : need.has(k) ? 2 : 0); // (the quests' zone on top, a row to itself)
     paused = true;
     const own = RACE_CITY[raceOf(profile)], cities = capitals(state).sort((a, b) => Number(b === own) - Number(a === own)), errandAt = need.has('town') && hereKind(state) !== 'town' ? cities[0] : null; let allCities = false;
-    const cityRow = (c: City) => `<button class="zone${c === errandAt ? ' need' : ''}" data-city="${c}">${cityIcon(c)}<span class="zt"><b>${CITY_LABEL[c]}</b>${c === errandAt ? '<span>Talents</span>' : ''}</span></button>`;
+    const cityRow = (c: City) => `<button class="zone${c === errandAt ? ' need' : ''}" data-city="${c}">${cityIcon(c)}<span class="zt"><b>${CITY_LABEL[c]}</b></span></button>`;
     const rows = () =>
       // (Your race's own capital, and your side's others when they're asked for: Steve 2026-12-26.)
       cities.filter(c => c === own).map(cityRow).join('')
