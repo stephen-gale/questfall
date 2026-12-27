@@ -289,7 +289,6 @@ export type GameEvent =
   | { type: 'falling'; id: SkillId; pos: Vec; radius: number } // one on its way down (SKILL_FALL)
   | { type: 'ground'; id: AbilityId; pos: Vec; radius: number } // a tick of burning ground, or a storm's
   | { type: 'setBonus'; id: AbilityId; pos: Vec; radius: number; colour: number; pull?: true } // the class set's part in a skill (sets.ts)
-  | { type: 'jump'; from: Vec; to: Vec } // the Warlock's curses leaping from the dead to the living
   | { type: 'swapStyle'; style: Style }
   | { type: 'overpower' }
   | { type: 'ability'; id: AbilityId } // an ability used (Heroic Strike and Cleave: queued)

@@ -97,7 +97,6 @@ export class SkillFx {
         for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, x = Math.sin(a) * e.radius * 0.8, z = Math.cos(a) * e.radius * 0.8; if (e.pull) { if (k % 2) this.fx.streak(new THREE.Vector3(e.pos.x + x, 0.8, e.pos.z + z), new THREE.Vector3(e.pos.x + x * 0.2, 0.8, e.pos.z + z * 0.2), e.colour); } else this.fx.sparksAt(v.set(e.pos.x + x, 0.4, e.pos.z + z), UP, 2, e.colour); }
         this.fx.embers(e.pos.x, e.pos.z, e.radius * 0.8, 10, e.colour); this.fx.kick(0.3); buzz(22);
         break;
-      case 'jump': sfx.cue('s_curse', 0.35); this.fx.streak(v.set(e.from.x, 1, e.from.z), new THREE.Vector3(e.to.x, 1, e.to.z), 0x90ff50); break;
       case 'skill': {
         const k = look(e.id), big = (k.damage ?? 0) >= 2 || e.id === 'heroicleap', sound = SKILL_SOUNDS[e.id].land;
         if (sound) sfx.cue(sound);
