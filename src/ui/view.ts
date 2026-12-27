@@ -69,6 +69,8 @@ import { actOf, beastActOf, RECOIL, STORM, stormOf, type Act } from './skillMove
 import { blowOf, dipAt, gaitOf, goAt, moveOf, onBeat, turnsOf, type Gait } from './moves';
 import { Warmer } from './warm';
 import { LavaLife } from './lava';
+import { Wildlife } from './wildlife';
+import { smokeAt } from './vapours';
 import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, TABLET, U, applyLook, aimAt, applyTone, blobMesh, flatDisc, ON_GROUND, gradeColour, markMob, outline, outlineFor, quickShaders, showOutlines } from './gfx';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -837,6 +839,7 @@ export class View {
   readonly scene = new THREE.Scene();
   readonly camera = new THREE.PerspectiveCamera(TOP_FOV, 1, 0.3, 140);
   readonly fx: Fx;
+  private wildlife: Wildlife; // birds, butterflies and fish
   world: WorldView;
   private folk: Folk;
   readonly rift: Portal;
@@ -983,6 +986,7 @@ export class View {
     // (level tags drawn before the game's font had loaded are redrawn once it has)
     void document.fonts?.ready.then(() => { this.tags.clear(); for (const v of this.enemies.values()) v.lvlKey = ''; });
     this.fx = new Fx(this.scene, this.camera, popLayer);
+    this.wildlife = new Wildlife(this.scene, this.fx.ripples);
     this.meteors = new Meteors(this.fx);
     this.looks = new SkillLooks(this.fx, () => this.player.root.position); this.skillFx = new SkillFx(this.scene, this.fx, this.looks, this.spot);
     this.warmer = new Warmer(this.renderer, this.scene, this.camera);
@@ -1017,6 +1021,7 @@ export class View {
 
   /** The zone's drifting particles (gfx.ts). */
   private ambient = new Ambient();
+  private tar = new LavaLife(this.scene, true); // the crater's tar's
   private lava = new LavaLife(this.scene); // the lava's bubbles and sparks
   /** Put the Graphics settings into effect (gfx.ts; Settings → Graphics). Anti-aliasing waits for the next launch. */
   applyGfx() {
@@ -1723,7 +1728,8 @@ export class View {
     const snap = 40 * SHADOW_REACH[GFX.shadowDist] / this.sun.shadow.mapSize.x, sx = Math.round(px / snap) * snap, sz = Math.round(pz / snap) * snap;
     this.sun.position.set(sx - 8, 26, sz + 6); // high, a little west: short midday shadows
     this.sun.target.position.set(sx, 0, sz - 4);
-    this.fx.update(realDt); this.fx.ripples.update(dt); this.lava.update(px, pz, dt); updateTread(px, pz, dt); stirTime(this.time);
+    this.fx.update(realDt); this.fx.ripples.update(dt); this.lava.update(px, pz, dt); this.tar.update(px, pz, dt);
+    this.wildlife.update(cur.worldSeed, lightOf(cur.worldSeed), px, pz, !!p1.mounted, () => cur.enemies.filter(e => e.hp > 0).map(e => e.pos), dt); updateTread(px, pz, dt); stirTime(this.time);
     this.updateCamera(px, pz, this.player.root.rotation.y, realDt);
     updateLight(px, pz, this.lampsIn(), this.lightsMoving(), realDt, this.time);
     U.time.value = GLEAM.value = this.time; this.ambient.update(px, pz, this.camera, this.renderer.domElement.height);
@@ -2799,7 +2805,7 @@ export class View {
    *  follows you so you can always see. */
   private buildCaveBits(s: State) {
     this.scene.remove(this.caveBits); this.caveBits.traverse(o => (o as THREE.Mesh).geometry?.dispose());
-    this.caveBits = new THREE.Group(); this.fires = []; this.fireGlow = []; this.poolLamps = []; this.lava.clear();
+    this.caveBits = new THREE.Group(); this.fires = []; this.fireGlow = []; this.poolLamps = []; this.lava.clear(); this.tar.clear();
     this.scene.add(this.caveBits);
     for (const c of zone(s.worldSeed).dungeons) this.buildDungeonBits(c);
     { const c = zone(s.worldSeed).dungeons[0]; this.fx.rubble.ground(c?.kind, c?.hall); } // (what a blow breaks up out of the ground here)
@@ -2809,6 +2815,7 @@ export class View {
       this.fires.push({ x: c.x, y: 0.62, z: c.z, size: 0.95, colour: 0xff9034, flame: true }); this.fireGlow.push({ x: c.x, z: c.z, r: 4.5, colour: 0xff9a40, k: 0.42 });
     }
     for (const m of fireMeshes(this.fires, this.fireGlow, this.glowTex)) this.caveBits.add(m);
+    { const smoke = smokeAt(zone(s.worldSeed).camps.filter(campFire)); if (smoke) this.caveBits.add(smoke); }
     this.lantern = this.pool(5.5, 0xffc890, 0.18); this.lantern.visible = this.under === 'cave' || this.under === 'crypt'; this.caveBits.add(this.lantern);
   }
 
@@ -2868,6 +2875,7 @@ export class View {
   /** The crater's tar pits (`tarOf`): black and glossy, a band of dark tarry mud round them. */
   private buildTar(pits: Set<string>) {
     this.caveBits.add(wetSheet('water', pits, pits, { shallow: 0x14100e, deep: 0x080606, glow: 0, bank: 0x140e0a, glint: 0.9, foam: 0, murk: 1, still: 0.25 }, 0.05, 2));
+    this.tar.lay(pits, 0x2e2622, 0x5c5048, 0);
   }
 
   private buildDungeonBits(c: Cave) {

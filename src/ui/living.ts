@@ -8,12 +8,13 @@ import * as THREE from 'three';
 import { U } from './gfx';
 import { paintTiles } from './paint';
 import { SURFACES } from './surfaces';
+import { SOLID_STEAM } from './vapours';
 import { loadGround, packOf } from './tiles';
 import { LAVA_SKIN, wavesTex } from './water';
 
 type Part = { geometry: THREE.BufferGeometry; matrix: THREE.Matrix4 };
 /** What a triangle is, as its corners carry it to the shader. */
-const KIND = { crystal: 0, water: 1, slime: 2, lava: 3, falls: 4, pane: 7, pit: 8, beyond: 9 } as const; // (falls: 4 water, 5 slime, 6 lava)
+const KIND = { crystal: 0, water: 1, slime: 2, lava: 3, falls: 4, pane: 7, pit: 8, beyond: 9, melt: 10 } as const; // (falls: 4 water, 5 slime, 6 lava)
 
 /** What lies past the walls of the cities under a roof, once one dark sheet: by their edges' models, its colour there and what it
  *  is now (0 the mountain's broken rock, 1 a ship's hull, 2 overgrown rock). */
@@ -23,11 +24,15 @@ const VESSEL = /vat|souls|tank|_lab|alembic|still|gears|thermaplugg|_maker|dream
 /** Soft things that glow: no cracks in them either. */
 const SOFT = /_cap|mushroom|spore|toad|fung|egg|pod|cocoon|flower|bloom|lantern|lamp|globe|orb|naaru/;
 
+/** Models whose glow (what's fire's colour or fel's of it) is lava or fel running: streams down a slope, runs in a floor, cracks with it under them. */
+const RUNS = /_cracks$|felcrack|hellcrack|lavarun|moltenrun|guldan_peak|deathforge_rift|legion_forge|fel_pits|obsidian_lake|nax_geysers|aggonar_bones|lm_if_forge|mc_vent|ember_altar/;
+const runny = (r: number, g: number, b: number) => { const m = Math.max(r, g, b); return m > 0.2 && b < m * 0.55 && Math.min(r, g, b) < m * 0.5; };
+
 /** Take what's alive out of one of a model's meshes: the rest of it (none left: null), what's drawn by `livingMaterial`, and
  *  its flames (`flameMaterial`). `glow`: how strongly the mesh burns (0: it doesn't, but for corners of no alpha). */
 export function splitLiving(file: string, part: Part, glow: number, tint: THREE.Color): { rest: THREE.BufferGeometry | null; living: THREE.BufferGeometry | null; flames: THREE.BufferGeometry | null } | null {
   const S = SURFACES[file] ?? {}, past = BEYOND[/^lm_(\w\w)_rim_/.exec(file)?.[1] ?? ''], pos = part.geometry.getAttribute('position'), nrm = part.geometry.getAttribute('normal'), col = part.geometry.getAttribute('color'), ix = part.geometry.index;
-  if (!col || !nrm || (!glow && col.itemSize < 4 && !S.l && !S.p && !past)) return null;
+  if (!col || !nrm || (!glow && col.itemSize < 4 && !S.l && !S.p && !past && !SOLID_STEAM[file])) return null;
   const n = ix ? ix.count : pos.count, turn = new THREE.Matrix3().getNormalMatrix(part.matrix), keep: number[] = [];
   const P: number[] = [], N: number[] = [], T: number[] = [], A: number[] = [], G: number[] = [], rest: { at: number[]; v: THREE.Vector3[]; k: number }[] = [], fires = new Set<number[]>();
   const e = new THREE.Vector3(), f = new THREE.Vector3(), m = new THREE.Vector3(), c = new THREE.Color();
@@ -40,6 +45,7 @@ export function splitLiving(file: string, part: Part, glow: number, tint: THREE.
     const at = [0, 1, 2].map(k => ix ? ix.getX(t + k) : t + k), v = at.map(i => new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(part.matrix));
     const k = glow || (col.itemSize === 4 && (col.getW(at[0]) + col.getW(at[1]) + col.getW(at[2])) / 3 < 0.5 ? 1 : 0);
     e.subVectors(v[1], v[0]); f.subVectors(v[2], v[0]); e.cross(f).normalize();
+    const steam = SOLID_STEAM[file]; if (steam && v.every(p => p.y > steam && Math.hypot(p.x, p.z) < 1.3) && Math.min(col.getX(at[0]), col.getY(at[0]), col.getZ(at[0])) > 0.35) continue; // (steam modelled as lumps: vapours.ts has it now)
     const level = e.y > 0.85, box = (d: number[]) => (p: THREE.Vector3) => [p.x - d[0], p.z - d[2], d[3], d[4]];
     if (!k) {
       if (past && level && v[0].y > 2 && alike(c.setRGB(col.getX(at[0]), col.getY(at[0]), col.getZ(at[0])), past[0])) { put(at, v, 0, KIND.beyond, () => [0, 0, 0, past[1]]); a8.setHex(past[2]).toArray(T, T.length - 12); a8.toArray(T, T.length - 8); a8.toArray(T, T.length - 4); continue; }
@@ -57,6 +63,7 @@ export function splitLiving(file: string, part: Part, glow: number, tint: THREE.
     if (s) { put(at, v, k, KIND.falls + s[6], p => [p.x * e.z - p.z * e.x, p.y, Math.max(s[3], s[5]), s[4]]); continue; }
     const w = S.w?.find(d => v.every(p => Math.abs((p.x - d[0]) * d[3] + (p.z - d[2]) * d[4]) < d[7] + 0.05 && Math.abs((p.x - d[0]) * d[4] - (p.z - d[2]) * d[3]) < d[5] / 2 + 0.05 && Math.abs(p.y - d[1]) < d[6] / 2 + 0.05));
     if (w) { const face = Math.abs(e.x * w[3] + e.z * w[4]) > 0.6; put(at, v, k, KIND.pane, p => [(p.x - w[0]) * w[4] - (p.z - w[2]) * w[3], p.y - w[1], face ? w[5] / 2 : 0, w[6] / 2]); continue; }
+    if (RUNS.test(file) && runny(col.getX(at[0]), col.getY(at[0]), col.getZ(at[0]))) { put(at, v, k, KIND.melt, () => [0, 0, 0, 0]); continue; }
     rest.push({ at, v, k });
   }
   // Whatever else glows, by the piece (what touches): how high up it each corner is, and how big it is.
@@ -66,7 +73,7 @@ export function splitLiving(file: string, part: Part, glow: number, tint: THREE.
   rest.forEach(({ v }, i) => { const r = find(first[i]), b = boxes.get(r) ?? boxes.set(r, new THREE.Box3()).get(r)!; for (const p of v) b.expandByPoint(p); });
   const size = new THREE.Vector3();
   rest.forEach(({ at, v, k }, i) => { const r = find(first[i]), b = boxes.get(r)!; b.getSize(size); const s = [size.x, size.y, size.z].sort((x, y) => y - x)[1], seed = (r * 0.618) % 1, y0 = b.min.y, h = Math.max(size.y, 0.01); put(at, v, k, KIND.crystal, p => [(p.y - y0) / h, s, seed, held]); });
-  if (!P.length && !fires.size) return null;
+  if (!P.length && !fires.size && keep.length === n) return null;
   let left: THREE.BufferGeometry | null = null, living: THREE.BufferGeometry | null = null;
   if (keep.length) { left = part.geometry.clone(); left.setIndex(keep); }
   if (P.length) {
@@ -103,8 +110,8 @@ const mat2 LIVE_TURN = mat2(0.8, -0.6, 0.6, 0.8);`)
       .replace('#include <color_fragment>', `{
     vec3 rd = normalize(vSeeWorld - cameraPosition), n = normalize(vLiveN), c = pow(max(vTone.rgb, vec3(0.0)), vec3(0.4545)); // (c: as it shows on the screen)
     float kind = floor(vTone.a + 0.5); selfLit = kind > 7.5 && kind < 8.5 ? 0.0 : vGlow; // (a pit's: how deep it is)
-    c = kind < 0.5 ? liveCrystal(c, n, rd) : kind < 1.5 ? liveWater(c) : kind < 2.5 ? liveSlime(c) : kind < 3.5 ? liveLava(c) : kind < 6.5 ? liveFalls(c, kind - 4.0) : kind < 7.5 ? livePane(c, n, rd) : kind < 8.5 ? livePit(c, rd, vGlow) : liveBeyond(c, vLive.w);
-    if (kind > 2.5 && kind < 3.5 || kind > 5.5 && kind < 6.5) selfLit = 1.0; else if (kind > 6.5 && kind < 7.5 || kind < 0.5) selfLit = max(selfLit, 0.8);
+    c = kind < 0.5 ? liveCrystal(c, n, rd) : kind < 1.5 ? liveWater(c) : kind < 2.5 ? liveSlime(c) : kind < 3.5 ? liveLava(c) : kind < 6.5 ? liveFalls(c, kind - 4.0) : kind < 7.5 ? livePane(c, n, rd) : kind < 8.5 ? livePit(c, rd, vGlow) : kind < 9.5 ? liveBeyond(c, vLive.w) : liveRun(c, n);
+    if (kind > 2.5 && kind < 3.5 || kind > 5.5 && kind < 6.5 || kind > 9.5) selfLit = 1.0; else if (kind > 6.5 && kind < 7.5 || kind < 0.5) selfLit = max(selfLit, 0.8);
     ownGlow = c; diffuseColor.rgb = pow(max(c, vec3(0.0)), vec3(2.2));
   }`)
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>
@@ -159,6 +166,14 @@ vec3 liveLava(vec3 c) {
   if (R > 0.02 && life < 1.0) o = mix(o, mix(c * vec3(0.42, 0.2, 0.2), hot, smoothstep(0.45, 1.0, d / R)), smoothstep(R, R - 0.03, d));
   else if (h > 0.4 && life < 1.25) { float k = (life - 1.0) * 4.0; o += hot * exp(-pow((d - 0.18 - 0.22 * k) / 0.05, 2.0)) * (1.0 - k); }
   return o;
+}
+// Lava or fel on the move: down a slope, along a floor, welling in a crack.
+vec3 liveRun(vec3 c, vec3 n) {
+  float t = uLiveT; vec3 w = vSeeWorld; bool steep = abs(n.y) < 0.75; vec2 side = normalize(vec2(-n.z, n.x) + 1e-4);
+  vec2 q = steep ? vec2(dot(w.xz, side) / 5.0, w.y / 9.0 + t * 0.045) : LIVE_TURN * w.xz / 7.0 + vec2(0.022, 0.012) * t;
+  float a = texture2D(tWaves, q).a, b = texture2D(tWaves, q * 2.3 + vec2(0.31, steep ? t * 0.03 : -t * 0.012)).a;
+  float heat = 0.5 + 1.5 * (a * 0.55 + b * 0.45 - 0.46) + 0.05 * sin(t * 1.6 + w.x * 0.7 + w.z * 0.5);
+  return lavaHeat(clamp(heat, 0.08, 1.05), mix(c, c * c, 0.35), livePale(c, 0.3) * vec3(1.05, 1.0, 0.8));
 }
 vec3 liveFalls(vec3 c, float what) {
   float thick = what > 0.5 ? 1.0 : 0.0, t = uLiveT * (thick > 0.5 ? 0.22 : 1.0), x = vLive.x, y = vSeeWorld.y;

@@ -2,6 +2,7 @@ import { stirred, stirring } from './stirring';
 import { baked } from './bake';
 import { asset } from './asset';
 import { doorwayMaterial, splitDoorways } from './doorway';
+import { vapourCards, vapourMaterial, vapoursOf } from './vapours';
 import { flameMaterial, livingMaterial, splitLiving } from './living';
 import { isGear, paintDetail, leafy, paintRole, paintHeights } from './paint';
 // The world on screen: a painted ground (grass, with the path and clearings worn to dirt) and scenery streamed in
@@ -315,6 +316,8 @@ function glowing(mat: THREE.Material) {
   };
 }
 const WHITE = new THREE.Color(1, 1, 1);
+/** What's drawn over all else, by its material: flames, steam and smoke. */
+const AIRY = /^(flames|vapour)$/;
 const partsCache = new Map<string, { geometry: THREE.BufferGeometry; material: THREE.Material; matrix: THREE.Matrix4; hides?: Hides; tall?: number; wide?: number }[]>();
 function parts(kind: string, g: GLTF) {
   let p = partsCache.get(kind);
@@ -365,9 +368,10 @@ function parts(kind: string, g: GLTF) {
     if (stirs) { stirring(material, stirs.mill); list.push({ geometry: stirs.geometry, material, matrix: new THREE.Matrix4() }); }
     else if (rest) list.push({ geometry: rest, material, matrix });
   });
+  { const cards = vapourCards(vapoursOf(aliasOf(kind)?.file ?? kind)); if (cards) list.push({ geometry: cards, material: vapourMaterial(), matrix: new THREE.Matrix4() }); } // (its steam, smoke and spray: vapours.ts)
   if (!isGear(kind)) paintHeights(list);
   const role = paintRole(bare(kind), aliasOf(kind)?.file ?? kind), k = aliasOf(kind)?.lift ? 1 + LIFT_AT * (LIFT_BY - 1) : 1;
-  for (const p of list) if (p.material.name !== 'flames') Object.assign(p, { hides: { built: role === 'built', slim: leafy(p.material) ? 0.8 : 1 }, tall: size[0] * k, wide: size[1] });
+  for (const p of list) if (!AIRY.test(p.material.name)) Object.assign(p, { hides: { built: role === 'built', slim: leafy(p.material) ? 0.8 : 1 }, tall: size[0] * k, wide: size[1] });
   partsCache.set(kind, list);
   return list;
 }
@@ -778,14 +782,14 @@ export class WorldView {
           // Only things taller than the knight's waist cast shadows (grass, bones, pebbles and tiles don't: the shadow
           // pass draws everything again, so small casters cost a lot for nothing you'd notice). Flat things receive them.
           if (!part.geometry.boundingBox) part.geometry.computeBoundingBox();
-          const tall = (part.geometry.boundingBox!.max.y - part.geometry.boundingBox!.min.y) * new THREE.Vector3().setFromMatrixScale(part.matrix).y * Math.max(...mine.map(p => p.scale * (p.sy ?? 1)));
+          const tall = AIRY.test(part.material.name) ? 0 : (part.geometry.boundingBox!.max.y - part.geometry.boundingBox!.min.y) * new THREE.Vector3().setFromMatrixScale(part.matrix).y * Math.max(...mine.map(p => p.scale * (p.sy ?? 1)));
           if (kind.startsWith('hall_') && kind.endsWith('floor_tile')) levelTile(part.geometry);
           const name = `${kind}|${i}`;
           let pool = this.pools.get(name);
           const most = (part.tall ?? 0) * Math.max(...mine.map(p => p.scale * (p.sy ?? 1))), hides = part.hides && most > BEHIND.head * 0.5 && !/floor|_inlay|^gn_/.test(kind) ? part.hides : null;
           if (!pool) this.pools.set(name, pool = new Pool(part.geometry, part.material, kind, this.group, { cast: false, receive: kind.endsWith('floor_tile') || /^dg_.*_floor/.test(kind) || kind.startsWith('rubble') || kind === 't_meeting_ring' }, hides));
           if (/^dg_.*_floor/.test(kind)) pool.order = -3.2; // (before the ground at -3, which is then never worked out under it)
-          if (part.material.name === 'flames') pool.order = 4;
+          if (AIRY.test(part.material.name)) pool.order = 4;
           pool.add(key, at, tall > SHADOW_HEIGHT && !kind.startsWith('f_grass') && !kind.endsWith('floor_tile'), mine.map(p => glassOf(p, part)));
         });
       }

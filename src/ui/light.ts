@@ -30,6 +30,8 @@ const L = {
   n: { value: 0 }, // how many are lit
 };
 let night = 0;
+/** How bright the place is, for what's lit by nothing else (steam and smoke: vapours.ts). */
+export const DAYLIGHT = { value: new THREE.Vector3(1, 1, 1) };
 /** The view from behind him (Settings → Camera) sees out to the horizon, where the high one sees 45 m: `on` 1 lets the haze
  *  have the last word far off (the dimness past the pool is under it, or far hills stood dark against a pale sky), and
  *  the pool reaches further with less dimness past it. `colour`, `ends`: the haze as it's drawn, for what isn't lit (halls.ts). */
@@ -46,6 +48,7 @@ export function setNight(n: number, bright = 1, dim: readonly number[] = [1, 1, 
   v(LIGHT.amb, L.amb.value).multiplyScalar(bright); L.amb.value.x *= dim[0]; L.amb.value.y *= dim[1]; L.amb.value.z *= dim[2]; v(LIGHT.key, L.key.value).multiplyScalar(bright);
   if (HAZE.on.value) L.amb.value.lerp(L.key.value, WIDE.lift);
   L.hero.value.z = f(LIGHT.reach) * (HAZE.on.value ? WIDE.reach : 1); L.hero.value.w = f(LIGHT.patch);
+  DAYLIGHT.value.copy(L.amb.value).lerp(L.key.value, 0.55).clampScalar(0, 1);
   L.tune.value.set(LIGHT.figure, LIGHT.grey, LIGHT.mist);
 }
 
