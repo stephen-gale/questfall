@@ -10,16 +10,16 @@ from lm_named3 import *
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 OUT, WANT = ARGS[0], ARGS[1:]
 MAUL = Stone('#8a7a84', '#7a6c78', '#988890', '#a6969c', '#645862', '#443a44'); MAULW = P('#6e3e2a', '#8e563c', 0.62, 0.35, var='#5a3020'); MAULR = P('#94241c', '#b03a2c', 0.75, 0.3); STEELB = P('#a8a4a8', '#cac6c8', 0.65, 0.25)
-BEARW = P('#7c5a3a', '#9a7650', 0.62, 0.35, var='#684a2e'); BEARD = P('#4e3826', '#664a34', 0.65, 0.3); BEARR = Roof('#7c7a70', '#6a685f', '#5a4632'); BEARS = Stone('#7e8078', '#6e7069', '#8c8e84', '#9a9c90', '#585a52', '#3a3c36')
-VORD = Paint('#7e6044', top='#a4845e', dark=0.5, blotch=0.4, var='#6a4e36'); VORDM = P('#4a6426', '#668434', 0.58, 0.45, var='#3c5420'); VORDIN = P('#3a2a1c', '#54402c', 0.6, 0.4, var='#6a2a20')
-SPEARW = P('#6a5844', '#88745a', 0.62, 0.4, var='#584836'); SPEARD = P('#42342a', '#5a483a', 0.65, 0.3); SPEARR = P('#7c2a24', '#983e34', 0.65, 0.35, var='#642019'); SPEARF = P('#5a4a4a', '#746262', 0.6, 0.3)
+BEARW = P('#5e4c40', '#786456', 0.62, 0.35, var='#4e3e34'); BEARD = P('#42362e', '#56483e', 0.65, 0.3); BEARR = Roof('#646662', '#54564f', '#463a34'); BEARS = Stone('#7e8078', '#6e7069', '#8c8e84', '#9a9c90', '#585a52', '#3a3c36')
+VORD = Paint('#645a52', top='#887c70', dark=0.5, blotch=0.4, var='#544a44'); VORDM = P('#4a6426', '#668434', 0.58, 0.45, var='#3c5420'); VORDIN = P('#3a2a1c', '#54402c', 0.6, 0.4, var='#6a2a20')
+SPEARW = P('#564c42', '#70645a', 0.62, 0.4, var='#483e36'); SPEARD = P('#3a322e', '#4e443e', 0.65, 0.3); SPEARR = P('#5c2a2a', '#743a38', 0.65, 0.4, var='#4a2020'); SPEARF = P('#5a4a4a', '#746262', 0.6, 0.3)
 IVTI = Stone('#66705e', '#586252', '#747e6a', '#848e78', '#485042', '#2e342a'); IVRK = Paint('#6a5c42', top='#6e7a3c', dark=0.5, blotch=0.4, var='#5a4e38'); PLANK = P('#8a6a48', '#a88660', 0.72, 0.35, var='#745638'); CANV = P('#c8b8a4', '#ded0be', 0.8, 0.15)
 SCARLET = Stone('#c0c4bc', '#b0b4ae', '#ced2c8', '#dcdfd4', '#8e938c', '#5e635e'); SCARB = P('#94201a', '#b43028', 0.8, 0.2)
 CRIMST = Stone('#d0ccc4', '#c0bcb6', '#dedad2', '#e8e4dc', '#9c9892', '#6c6864'); CRIMG = Paint('#8c2014', top='#b8402a', dark=0.85, glow=('#7a1c10', 0.12)); CRIMC = P('#8c1210', '#ac201a', 0.85, 0.15); CRIMGOLD = P('#c89430', '#e8b84c', 0.8, 0.15)
 KULST = Stone('#8a9a84', '#7a8a76', '#98a890', '#a8b69c', '#5e6e5c', '#3a463a'); KULSK = Paint('#a8b496', top='#c8d0b0', dark=0.5, blotch=0.3, var='#8e9a7e'); KULRK = Paint('#34465e', top='#5c7690', dark=0.5, blotch=0.35, var='#2c3a50')
 BRIDGE = Stone('#8a7480', '#7a6672', '#98828c', '#a8929a', '#5e4c58', '#3e323c'); BRGOLD = P('#a8743c', '#cc985a', 0.68, 0.3)
 ZIMST = Stone('#76847c', '#68766f', '#84928a', '#94a298', '#505c56', '#343e3a')
-NOZB = Paint('#d8cfb8', top='#f2ecd8', dark=0.55, blotch=0.25, var='#bcae92'); NOZF = Paint('#3c8cff', dark=1.0, glow=('#2468e8', 0.34)); NOZL = Paint('#c8e8ff', dark=1.0, glow=('#80b8f0', 0.36))
+NOZB = Paint('#b0a690', top='#ccc2aa', dark=0.55, blotch=0.25, var='#968c76'); NOZC = Paint('#6e6350', dark=0.8); NOZF = Paint('#3c8cff', dark=1.0, glow=('#2468e8', 0.34)); NOZL = Paint('#c8e8ff', dark=1.0, glow=('#80b8f0', 0.36))
 FLESHG = Paint('#5ac83c', dark=1.0, glow=('#38a020', 0.24)); FLESHP = Stone('#4c6068', '#40525a', '#586e76', '#66808a', '#34444c', '#202c32'); FLESHF = P('#8c4a48', '#a86460', 0.6, 0.35)
 
 def maultower():
@@ -187,11 +187,17 @@ def nozronn():
     """The Bones of Nozronn: a giant's skull as big as a house lying on its jaw, tusks curling out past it, broken horns, and blue fire
     in its eyes and over the crown; ribs breaking the ground behind."""
     k = Town('lm_pl_nozronn', 970, BEARS); m = k.mark()
-    k.ball(2.0, (0, 0.4, 2.2), scale=(1.15, 1.1, 0.95), paint=NOZB, sub=3, jitter=0.06); k.box((2.5, 1.6, 1.4), (0, -1.0, 0.5), paint=NOZB, taper=1.12, bevel=0.2); k.tube([(-1.7, -1.1, 2.9), (-0.8, -1.7, 3.05), (0, -1.6, 2.75), (0.8, -1.7, 3.05), (1.7, -1.1, 2.9)], 0.3, NOZB, n=7); k.prism([(-0.28, 1.35), (0.28, 1.35), (0, 2.05)], -1.95, -1.4, VOID)
+    k.ball(2.1, (0, 0.6, 2.05), scale=(1.12, 1.2, 0.86), paint=NOZB, sub=3, jitter=0.1); k.ball(1.5, (0, -0.75, 1.35), scale=(1.15, 0.85, 0.72), paint=NOZB, sub=3, jitter=0.08)   # the braincase, and the muzzle low before it
+    k.prism([(-0.3, 1.15), (0.3, 1.15), (0.1, 1.75), (-0.1, 1.75)], -2.06, -1.6, VOID); k.tube([(0, -2.02, 1.15), (0, -1.95, 1.8)], [0.07, 0.05], NOZB, n=5)
+    for x, y, z, w in ((-0.6, -1.0, 3.42, 0.9), (0.9, 0.3, 3.6, 0.7), (0.1, 1.2, 3.75, 1.0)): k.tube([(x - w / 2, y, z), (x - w / 6, y - 0.18, z + 0.02), (x + w / 5, y + 0.12, z + 0.03), (x + w / 2, y - 0.1, z)], 0.05, NOZC, n=4)   # cracks
     for s in (-1, 1):
-        k.ball(0.6, (s * 0.85, -1.4, 2.2), scale=(1, 0.5, 0.9), paint=VOID, sub=2); k.ball(0.34, (s * 0.85, -1.66, 2.2), scale=(1, 0.5, 0.8), paint=NOZF, sub=2); k.lathe([(0.2, 0), (0.24, 0.25), (0.02, 0.95)], (s * 0.85, -1.75, 2.3), 6, NOZF); [k.box((0.36, 0.4, 0.62), (s * (0.24 + 0.48 * i), -1.6 + 0.12 * i, 0.12), paint=NOZB, taper=1.1) for i in range(3)]
-        k.tube(spline([(s * 1.5, -0.8, 1.1), (s * 2.7, -1.3, 1.6), (s * 3.9, -2.0, 1.3), (s * 4.7, -2.8, 0.3)], 3), [0.6, 0.6, 0.56, 0.52, 0.47, 0.41, 0.34, 0.26, 0.16, 0.03], NOZB, n=8); k.tube([(s * 1.5, 0.4, 3.2), (s * 2.3, 0.5, 4.3), (s * (2.3 if s > 0 else 2.0), 0.4, 5.6 if s > 0 else 4.9)], [0.65, 0.55, 0.3], NOZB, n=7)
-    for x, y, z, h in ((-0.3, 0.4, 3.9, 1.5), (0.8, 0.1, 3.8, 1.9), (1.5, -0.3, 3.4, 1.2), (0.2, 1.2, 3.8, 1.1), (1.1, -1.7, 2.5, 1.0)): k.lathe([(h * 0.24, 0), (h * 0.32, h * 0.25), (h * 0.14, h * 0.65), (0.01, h)], (x, y, z), 7, NOZF); k.lathe([(h * 0.13, 0), (h * 0.17, h * 0.25), (0.01, h * 0.62)], (x - 0.06, y - 0.2, z + 0.05), 6, NOZL)
+        k.ball(0.62, (s * 0.92, -1.42, 2.2), scale=(1, 0.55, 0.86), paint=VOID, sub=2); k.ball(0.3, (s * 0.92, -1.76, 2.18), scale=(1, 0.6, 1), paint=NOZL, sub=2)
+        k.tube([(s * 0.92 + math.cos(t / 10 * math.tau) * 0.72, -1.5 - 0.12 * math.sin(t / 10 * math.tau) + 0.2 * abs(math.cos(t / 10 * math.tau)), 2.2 + math.sin(t / 10 * math.tau) * 0.62) for t in range(11)], [0.2, 0.24, 0.27, 0.27, 0.24, 0.19, 0.17, 0.16, 0.16, 0.18, 0.2], NOZB, n=6)   # the socket's rim, heavy over the eye
+        k.tube([(s * 1.45, -1.25, 1.75), (s * 1.95, -0.5, 1.6), (s * 2.1, 0.5, 1.9)], [0.3, 0.34, 0.26], NOZB, n=7)
+        [k.lathe([(0.2, 0), (0.23, 0.3), (0.15, 0.62), (0.05, 0.75)], (s * (0.22 + 0.42 * i), -1.92 + 0.2 * i * i * 0.6, 0.18 + 0.05 * i), 6, NOZB) for i in range(3)]
+        k.tube(spline([(s * 1.5, -0.8, 1.0), (s * 2.7, -1.3, 1.6), (s * 3.9, -2.0, 1.3), (s * 4.7, -2.8, 0.2)], 3), [0.6, 0.6, 0.56, 0.52, 0.47, 0.41, 0.34, 0.26, 0.16, 0.03], NOZB, n=9); k.tube([(s * 1.5, 0.4, 3.0), (s * 2.3, 0.5, 4.2), (s * (2.3 if s > 0 else 2.0), 0.4, 5.6 if s > 0 else 4.8)], [0.62, 0.55, 0.3], NOZB, n=9)
+    for x, y, z, r, h in ((0.92, -1.75, 2.35, 0.34, 1.3), (-0.92, -1.75, 2.35, 0.26, 0.8), (1.25, -0.3, 3.3, 0.5, 1.5), (0.5, 0.5, 3.75, 0.55, 1.9), (-0.4, 0.2, 3.75, 0.36, 1.1)):   # cold fire (its tongues made as every fire's are, for living.ts)
+        [k.lathe([(0.0, 0), (0.55 * r * q, 0.02), (r * q, 0.24 * h * q), (0.55 * r * q, 0.6 * h * q), (0.0, h * q)], (x + d * r, y + e * r, z), 7, NOZF) for d, e, q in ((0, 0, 1), (0.9, 0.2, 0.55), (-0.9, -0.3, 0.5))]
     k.group(m, rot=(0, 7, 14)); k.group(m, loc=(0, 0, -0.15))
     for i in range(4): y = 3.0 + 0.95 * i; h = 2.6 - 0.4 * i; [k.rib([(s * 0.4, y, 0.3), (s * 1.7, y + 0.1, h * 0.7), (s * 1.5, y + 0.2, h), (s * 0.7, y + 0.2, h * 1.12)], 0.26, NOZB) for s in (-1, 1)]
     for x, y, r in ((-2.8, -3.0, 0.4), (3.2, -3.4, 0.35), (-4.2, 1.0, 0.5)): k.rock(r, (x, y, 0), paint=NOZB)
