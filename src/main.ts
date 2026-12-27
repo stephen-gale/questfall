@@ -14,7 +14,7 @@ import { MAX_LEVEL, TALENT_LEVEL, abilityFigure, withRank, rankGain, con, type C
 import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleIn, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
-import { mightOf, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, raresUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questSpots, questWay, questDef, step, townOf } from './engine/sim';
+import { mightOf, debuffLeft, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, raresUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questSpots, questWay, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, sceneKind, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { CITIES, CITY_LABEL, cityName, cityOf, cityless, homeSide, seedFor, sideOf, type City } from './engine/sides';
@@ -48,7 +48,7 @@ import { bossesIn, bossLore, loreOpen, placeLore } from './ui/lore';
 import { sharedFinds } from './ui/sharedPool';
 import { hasTitle, titleBy, titleFor, titleShare, titlesFor, withTitle } from './ui/titles';
 import { ACHIEVEMENTS, achievementsOf, CATEGORIES, REGIONS, pointsIn, pointsOf, progressOf, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
-import { bossesAt, completed, tallies, type Found } from './ui/dungeonLeft';
+import { bossesAt, completed, doneOf, tallies, zoneTallies, type Found, type Tally } from './ui/dungeonLeft';
 import { ROAD, riftSpot, roadReached, stepOf, stepTier, stepOpen, stepsOpen, type Step } from './engine/rifts';
 import type { Input, Rift, State } from './engine/types';
 import { fetchPicture, hideLoading, keepPlace, loadBar, loadingUp, showLoading } from './ui/loading';
@@ -102,7 +102,7 @@ const buttonsEl = $('buttons'), frames = $('frames'), rageFill = $('ragefill'), 
 { const el = $('clock'), tick = () => { const d = new Date(); el.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }; tick(); setInterval(tick, 10000); }
 const questsEl = $('quests'), hearthBtn = $('hearth'), bagBtn = $('bagbtn'), autoRunBtn = $('autorun'), lootBtn = $('loot'), targetEl = $('target'), tgtFill = $('tgtfill'), tgtHp = $('tgthp'), tgtName = $('tgtname'), tgtLvl = $('tgtlvl'), castbar = $('castbar'), errEl = $('err'), questCard = $('questcard'), deathBox = $('deathbox');
 const bStyle = $('b-style'), bStrike = $('b-charge'), bPrev = $('b-tprev'), bNext = $('b-tnext'), tcycle = $('tcycle'); // (the big button: Charge)
-const furyEl = $('fury'), procs = $('procs'), swingBar = document.querySelector('#vitals .swing') as HTMLElement, swingFill = $('swingfill');
+const furyEl = $('fury'), procs = $('procs');
 /** The view: Diablo 3's, high and far back (the default), or behind him, WoW's third person (Steve's backlog, 2026-12-21);
  *  kept in the browser (Settings → Camera). (A new key: a browser may still hold the old setting's, from before the high view.) */
 const CAMERA_KEY = 'laststand-view';
@@ -180,6 +180,8 @@ let MY_ARC: readonly AbilityId[] = arcOf(CLS);
 const MY_POPS: readonly AbilityId[] = popsOf(CLS);
 /** A moment of slow motion (on a parry). */
 const SLOWMO = { time: 0.25, scale: 0.4 };
+/** How long a new level's ding is left clear of any card (ms). */
+const DING_SEEN = 2600;
 
 /** Menu icons (game-icons.net, credited). */
 const SETTINGS_ICON = gameIcon('settings');
@@ -890,6 +892,7 @@ async function start() {
     (window as unknown as { __trainer: unknown }).__trainer = () => { inRun = true; trainerScreen(); }; // (the class trainer's, likewise)
     window.__drop = () => { const p = state.player.pos, to = { x: p.x + 2, z: p.z - 3 }; state.loot.push({ id: 990, pos: to, item: { id: 990, kind: 'feet', name: 'Recruit\'s Sabatons of the Wolf', level: 3, armour: 4, suffixes: ['of the Wolf'], stats: { agi: 1, spi: 1 } } }); prev = state; view.launch(990, p.x - 2, p.z - 7, to.x, to.z); }; }
 
+  if (location.hash.includes('autotest')) (window as unknown as { __ding: unknown }).__ding = (kind: 'achieve' | 'standing') => { if (kind === 'achieve') achieved(achievementsOf(CLS, mySide())[0]); else newStanding(Object.keys(REPS)[0] as RepId, 2); }; // (the lesser dings, to look at)
   /** A line in the loot feed above the bag (#lootfeed): the last few kept, each fading by itself. */
   const feed = (html: string) => {
     const box = $('lootfeed'), el = document.createElement('div');
@@ -897,11 +900,14 @@ async function start() {
     el.addEventListener('animationend', () => el.remove());
     while (box.children.length > 4) box.firstElementChild!.remove();
   };
-  const showBanner = (text: string, sub = '', ach?: Achievement) => {
+  /** `ding`: a level's or a new standing's, its light and sound with it (ding.ts); a level's `text` is its number. */
+  const showBanner = (text: string, sub = '', ach?: Achievement, ding?: 'level' | 'standing') => {
     banner.innerHTML = ach
-      ? `<i class="emb">${gameIcon('trophy')}</i><small class="kind">Achievement earned · ${worth(ach)} points</small><span class="t">${ach.name}</span><span class="what">${ach.line}</span>${titleFor(ach.id, profile.cls) ? `<span class="wtitle">Title: ${titleFor(ach.id, profile.cls)!.text}</span>` : ''}`
+      ? `<i class="emb">${gameIcon('trophy')}</i><small class="kind">Achievement earned</small><span class="t">${ach.name}</span><span class="what">${ach.line}</span>${titleFor(ach.id, profile.cls) ? `<span class="wtitle">Title: ${titleFor(ach.id, profile.cls)!.text}</span>` : ''}`
+      : ding === 'level' ? `<i class="rays"></i><span class="t lv">Level</span><span class="num"><span class="t">${text}</span><b>${text}</b></span>${sub ? `<small>${sub}</small>` : ''}`
       : `<span class="t">${text}</span>${sub ? `<small>${sub}</small>` : ''}`;
-    banner.classList.toggle('levelup', !!sub && !ach); banner.classList.toggle('ach', !!ach);
+    banner.classList.toggle('levelup', !!sub && !ach && !ding); banner.classList.toggle('ach', !!ach);
+    banner.classList.toggle('ding', ding === 'level'); banner.classList.toggle('standing', ding === 'standing');
     banner.classList.remove('show'); void banner.offsetWidth; banner.classList.add('show');
   };
 
@@ -1077,6 +1083,10 @@ async function start() {
     const errand = (q: QuestId) => state.givers.some(g => g.quest === q), first = errand('trainer') && !profile.trained?.length;
     const learn = first || hereKind(state) === 'town' ? '' : learnLine(), cityLines = `${errandAt && (!learn || errand('market')) ? goal : ''}${learn && `<span class="learn">${learn}</span>`}`;
     const cityRow = (c: City) => `<button class="zone${c === errandAt ? ' need' : ''}" data-city="${c}">${cityIcon(c)}<span class="zt"><b>${CITY_LABEL[c]}</b>${c === cities[0] ? cityLines : ''}</span></button>`;
+    // (What's left to do and find in a zone, as the Meeting Stone has it for a dungeon: how much is done at the end of its row, tapped open for the rest. The row itself still flies you there.)
+    const found = foundNow(); let leftAt: ZoneKind | null = null;
+    const leftOf = (k: ZoneKind) => { const all = zoneTallies(k as WildKind, side(), found), done = doneOf(all), on = k === leftAt;
+      return `<button class="zleft${done === 100 ? ' full' : ''}" data-left="${k}" aria-expanded="${on}" aria-label="${done}% complete">${done}% <span class="caret">▾</span></button>${on ? `<div class="left">${leftLines(all)}</div>` : ''}`; };
     const rows = () =>
       // (Your race's own capital, and your side's others when they're asked for: Steve 2026-12-26.)
       cities.filter(c => c === own).map(cityRow).join('')
@@ -1084,7 +1094,7 @@ async function start() {
       + (allCities ? cities.filter(c => c !== own).map(cityRow).join('') : '')
       // (One to a row, full width; those a taken quest needs, or the city with one to hand in, first and edged gold.)
       + [...flights(state)].filter(k => k !== 'town' && (rank(k) || flyShown.has(con(level(k), state.level))))
-        .sort((a, b) => rank(b) - rank(a) || level(b) - level(a) || top(b) - top(a) || Number(b === home) - Number(a === home)).map(k => `<button class="zone${cleared(k) ? ' cleared' : need.has(k) ? ' need' : ''}${qz(k) ? ' quest' : ''}${zoneLock(state, k) ? ' low' : ''}" data-zone="${k}">${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b>${need.has(k) && !cleared(k) ? goal : ''}${levelLine(k, cleared(k) ? 'Quests complete' : '')}${zoneLock(state, k) ? `<span class="unlock">Quests from level ${zoneLock(state, k)!.level}</span>` : ''}</span></button>`).join('');
+        .sort((a, b) => rank(b) - rank(a) || level(b) - level(a) || top(b) - top(a) || Number(b === home) - Number(a === home)).map(k => `<div class="zrow"><button class="zone${cleared(k) ? ' cleared' : need.has(k) ? ' need' : ''}${qz(k) ? ' quest' : ''}${zoneLock(state, k) ? ' low' : ''}" data-zone="${k}">${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b>${need.has(k) && !cleared(k) ? goal : ''}${levelLine(k, cleared(k) ? 'Quests complete' : '')}${zoneLock(state, k) ? `<span class="unlock">Quests from level ${zoneLock(state, k)!.level}</span>` : ''}</span></button>${leftOf(k)}</div>`).join('');
     questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
       + `<div class="sfilter"><button class="alt" aria-expanded="false">Filters <span class="caret">▾</span></button><div class="menu" hidden>${HARDNESS.map(([c, name]) => `<label><input type="checkbox" data-con="${c}" ${flyShown.has(c) ? 'checked' : ''}><span class="con ${c}">${name}</span></label>`).join('')}</div></div>`
       + `<div class="zones">${rows()}</div></div>`; // (no "New town": the city is one, hand-built, Steve 2026-12-16)
@@ -1101,6 +1111,11 @@ async function start() {
     });
     list.addEventListener('click', e => {
       if ((e.target as HTMLElement).closest('.more')) { allCities = !allCities; sfx.pick(); list.innerHTML = rows(); return; }
+      const left = (e.target as HTMLElement).closest<HTMLElement>('.zleft');
+      if (left) {
+        const k = left.dataset.left as ZoneKind; leftAt = leftAt === k ? null : k; sfx.pick(); list.innerHTML = rows();
+        list.querySelector(`[data-left="${k}"]`)?.parentElement?.scrollIntoView({ block: 'nearest' }); return;
+      }
       const b = (e.target as HTMLElement).closest<HTMLElement>('.zone'); if (!b) return;
       if (b.dataset.city) { pendingFly = 'town'; pendingCity = b.dataset.city as City; } else pendingFly = b.dataset.zone as ZoneKind;
       sfx.fly(); closeQuest();
@@ -1866,11 +1881,19 @@ async function start() {
     $('repclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => characterScreen(from));
   };
-  /** New standings, one banner after another once whatever earned them has had its own. */
-  let standingsDue = 0;
+  /** New standings, one banner after another once whatever earned them has had its own, and never behind a card or a screen. */
+  let standingsDue = 0, standingUntil = 0, levelUntil = 0; // (till when one waiting, one showing, or a new level has the banner)
   const newStanding = (id: RepId, n: 0 | 1 | 2 | 3 | 4) => {
-    const at = Math.max(performance.now() + 4200, standingsDue, achUntil); standingsDue = at + 2600;
-    setTimeout(() => { showBanner(`${crest(id, 44)}<br>${esc(REPS[id].name)}`, `${standingName(n)}${n === EXALTED && repOf(id).side ? `<br>Title: ${titleFor(`exalted-${id}`, profile.cls)!.text}` : ''}`); sfx.learn(); }, at - performance.now());
+    const at = Math.max(performance.now() + 4200, standingsDue, achUntil, levelUntil); standingsDue = at + 3000;
+    const show = () => {
+      const now = performance.now(), wait = paused ? 400 : Math.max(standingUntil, achUntil, levelUntil) - now;
+      standingsDue = Math.max(standingsDue, now + Math.max(0, wait) + 3000);
+      if (wait > 0) { setTimeout(show, wait); return; }
+      standingUntil = now + 3000;
+      showBanner(`${crest(id, 44)}<br>${esc(REPS[id].name)}`, `${standingName(n)}${n === EXALTED && repOf(id).side ? `<br>Title: ${titleFor(`exalted-${id}`, profile.cls)!.text}` : ''}`, undefined, 'standing');
+      view.ding('standing');
+    };
+    setTimeout(show, at - performance.now());
   };
   const achievementScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     statsBtn.classList.add('hidden');
@@ -1937,11 +1960,11 @@ async function start() {
   const achQueue: Achievement[] = []; let achBusy = false, achUntil = 0; // (till when the one showing has the banner)
   const achieved = (a: Achievement) => { unseenAch.add(a.id); achQueue.push(a); if (!achBusy) nextAchieved(); };
   const nextAchieved = () => {
-    const wait = Math.max(standingsDue, chestDue) - performance.now(); // (new standings due, and what a chest held, have the banner first)
+    const wait = paused ? 400 : Math.max(standingsDue, chestDue, levelUntil) - performance.now(); // (never behind a card or a screen; a level, new standings due, and what a chest held, have the banner first)
     if (achQueue.length && wait > 0) { achBusy = true; setTimeout(nextAchieved, wait); return; }
     const a = achQueue.shift();
     if (!a) { achBusy = false; return; }
-    achBusy = true; achUntil = performance.now() + 5200; showBanner(a.name, '', a); sfx.achievement();
+    achBusy = true; achUntil = performance.now() + 5200; showBanner(a.name, '', a); view.ding('achieve');
     setTimeout(nextAchieved, 5200); // (Steve, 2026-12-20: held long enough to read, the trophy over it)
   };
   /** A tooltip over the Character screen, by the item tapped (above it if there's room, else below): tap outside to
@@ -2103,7 +2126,11 @@ async function start() {
     if (!again) sfx.talk();
   };
   /** One handed in by its own button: the card stays up while another's ready to hand in, else it goes (Steve 2026-12-27). */
-  const handedOne = (k: ZoneKind) => { if (state.phase === 'fight' && hereKind(state) === k && bountiesReady(state)) openBoard(true); else closeQuest(); };
+  const handedOne = (k: ZoneKind, levelled: boolean) => {
+    // (A level gained by it: the card out of the way while it's seen, then back if you're still there.)
+    if (levelled) { closeQuest(); setTimeout(() => { if (!paused && questCard.hidden && byBoard()) handedOne(k, false); }, DING_SEEN); return; }
+    if (state.phase === 'fight' && hereKind(state) === k && bountiesReady(state)) openBoard(true); else closeQuest();
+  };
   /** Whether a piece of a set of yours has been found (a weapon: whether you hold it, or better). */
   const gotPiece = (k: ItemKind, set: SetTier) => ARMOUR_KINDS.includes(k) ? !!state.looks?.includes(pieceKey(k, set)) : (state.have[k] ?? -1) >= EPIC.bracket[set];
   /** A class set of yours: its name, and how many of its pieces you've found. */
@@ -2123,6 +2150,8 @@ async function start() {
   /** What's been done and found, for what's left in a dungeon. */
   const foundNow = (): Found => ({ cls: profile.cls, recent: state.recent, kills: getStats().kills, rares: raresSlain(), pets: profile.pets, mounts: profile.mounts, piece: gotPiece });
   const LEFT_NAMES = { bosses: ['Boss', 'Bosses'], places: ['Place', 'Places'], rares: ['Rare elite', 'Rare elites'], pets: ['Companion', 'Companions'], mounts: ['Mount', 'Mounts'] };
+  /** What's left somewhere, a line a kind (a set has a line of its own). */
+  const leftLines = (all: Tally[]) => all.map(t => t.kind === 'set' ? '' : `<p${t.got >= t.of ? ' class="full"' : ''}>${LEFT_NAMES[t.kind][t.of === 1 ? 0 : 1]}<b>${t.got} / ${t.of}</b></p>`).join('');
   /** The Meeting Stone's filters (Steve 2026-12-24: "a filters button. In there are 2 checkboxes - show unavailable and show completed"): what's
    *  open to you with something left to do is always listed. Kept while the game's open. */
   const stoneFilter = { unavail: false, done: false };
@@ -2156,7 +2185,7 @@ async function start() {
       q('.art').hidden = !one; q('.tolore').hidden = !one || !canRead(st.zone); q('.art').classList.toggle('low', !ok);
       q('.art').innerHTML = `<span class="zone">${zoneIcon(st.zone)}</span>`;
       // What's left there (its set has a line of its own, below).
-      q('.left').innerHTML = tallies(st, found).map(t => t.kind === 'set' ? '' : `<p${t.got >= t.of ? ' class="full"' : ''}>${LEFT_NAMES[t.kind][t.of === 1 ? 0 : 1]}<b>${t.got} / ${t.of}</b></p>`).join('');
+      q('.left').innerHTML = leftLines(tallies(st, found));
       const rep = REPUTATION.on ? repAt(st.zone, sideOf(state.townSeed)) : null; if (rep) q('.left').innerHTML += `<p>${esc(REPS[rep].name)}<b>${STANDINGS[standingWith(state.recent, rep)]}</b></p>`;
       // Its bosses' own gear your class can use, on a face of their own (finds, not part of Completed: another place's may be better by then).
       const arms = armsAt(bossesAt(st.zone), profile.cls, shotOf(profile)), had = arms.filter(a => state.recent.arms?.includes(a.look));
@@ -2752,14 +2781,22 @@ async function start() {
     // Its debuffs under its health, as over its bar (Rend, Sunder Armor; the Archer's Serpent Sting, Hunter's Mark).
     const db = view.debuffsOf(e.id), dk = rowKey(e.id, db);
     if (dk !== tgtDebuffs) { tgtDebuffs = dk; $('tdebuffs').innerHTML = debuffRow(e.id, db); }
+    drawSpent($('tdebuffs'), e, db);
     tface.tick();
   };
   let tgtDebuffs = '';
   /** How many times over a debuff is on an enemy (Sunder Armor and its twins). */
   const deepOf = (id: number, base: string) => { const e = base === 'sunder' || base === 'mark' ? state.enemies.find(o => o.id === id) : undefined; return e?.stacks ?? 1; };
   /** A row of debuffs, each with its count once it's stacked; `rowKey` changes when the row does. */
-  const debuffRow = (id: number, db: readonly string[]) => db.map(d => { const n = deepOf(id, d); return `<span class="deb">${debuffIcon(d)}${n > 1 ? `<b>${n}</b>` : ''}</span>`; }).join('');
+  const debuffRow = (id: number, db: readonly string[]) => db.map(d => { const n = deepOf(id, d); return `<span class="deb">${debuffIcon(d)}<i></i>${n > 1 ? `<b>${n}</b>` : ''}</span>`; }).join('');
   const rowKey = (id: number, db: readonly string[]) => `${db.map(d => d + deepOf(id, d)).join()}|${mods(state).weapon}`;
+  /** How long each of a row's debuffs has left: its icon darkens round from the top as it runs out, as a cooldown does (Steve 2026-12-27).
+   *  In steps, and written only as one's reached, so a pack's cost nothing to draw. */
+  const SPENT = 24;
+  const drawSpent = (row: HTMLElement, e: State['enemies'][number], db: readonly string[]) => db.forEach((d, k) => {
+    const shade = row.children[k]?.children[1] as HTMLElement | undefined, gone = String(Math.round((1 - debuffLeft(state, e, d)) * SPENT));
+    if (shade && shade.dataset.gone !== gone) { shade.dataset.gone = gone; shade.style.setProperty('--gone', `${+gone / SPENT}turn`); }
+  });
   /** A debuff's icon: its move's. */
   const debuffIcon = (base: string) => `<img src="${ABILITY_ICON(ownMove(CLS, base as AbilityId) as AbilityId, mods(state).weapon)}" alt="">`;
   // A debuff going on (Steve 2026-12-23: "pop up bigger over the affected mob, and do a shake before shrinking and
@@ -2862,6 +2899,7 @@ async function start() {
       // Its debuffs under it (under its cast bar while it casts), your target's too.
       const db = view.debuffsOf(e.id).filter(d => !popping(e.id, d)), dk = rowKey(e.id, db); // (one still popping up over it joins them as it lands)
       if (dk !== pl.dbKey) { pl.dbKey = dk; pl.db.innerHTML = debuffRow(e.id, db); }
+      drawSpent(pl.db, e, db);
       // Its cast bar: the spell filling as it winds up; "Interrupted" in red when it's broken off.
       const spell = castName(e), cast = casting(e) ? 'on' : broken.has(e.id) ? 'off' : '';
       if (cast !== pl.cast) { pl.cast = cast; pl.cb.className = `cb ${cast}`; pl.el.classList.toggle('casting', !!cast); pl.cbName.textContent = cast === 'off' ? 'Interrupted' : spell ?? ''; }
@@ -3025,7 +3063,7 @@ async function start() {
           const by = state.player.pos, was = prev.player.pos;
           straight = state.phase === 'fight' && (inp.move.x || inp.move.z) && !controls.autoMoving ? runOn(straight, inp.move, Math.hypot(by.x - was.x, by.z - was.z) > TICK ? TICK : 0, HINT.sway) : null;
           acc -= TICK;
-          if (inp.board && inp.boardQuest) { handedOne(inp.board); acc = 0; } // (nothing more goes on behind the card)
+          if (inp.board && inp.boardQuest) { handedOne(inp.board, r.events.some(e => e.type === 'levelUp')); acc = 0; } // (nothing more goes on behind the card)
           view.impacts(prev, state);
           track(r.events, prev);
           if (r.events.length) achDue = true;
@@ -3048,11 +3086,11 @@ async function start() {
             if (e.type === 'ability') { pressedUntil[e.id] = performance.now() + PRESS_SHOW_MS; abilityBtn[e.id]?.classList.remove('fresh', 'rankup'); } // (used before its glow has faded: it goes at once)
             if (e.type === 'hurt') { document.body.classList.remove('hurt'); void document.body.offsetWidth; document.body.classList.add('hurt'); }
             if (e.type === 'levelUp') {
-              // The ding: a big banner, a golden flash over the screen and a moment of slow motion.
+              // The ding (ding.ts): its number struck as the light lands, a golden flash over the screen and a moment of slow motion.
               const point = pointsAt(e.level) > pointsAt(e.level - 1); // (a point every level from TALENT_LEVEL)
-              showBanner(`Level ${e.level}`, point ? 'Talent point gained' : firstSkill() ? `New skill at the ${hall().name}` : 'Level up!');
-              document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding');
-              slowmo = Math.max(slowmo, 0.5); profile.level = state.level; profile.xp = state.xp; saveProfile(profile);
+              showBanner(String(e.level), point ? 'Talent point gained' : firstSkill() ? `New skill at the ${hall().name}` : '', undefined, 'level'); levelUntil = performance.now() + 3800;
+              document.body.classList.remove('ding', 'landing'); void document.body.offsetWidth; document.body.classList.add('ding', 'landing');
+              slowmo = Math.max(slowmo, 0.75); profile.level = state.level; profile.xp = state.xp; saveProfile(profile);
               learnQueue.push(...learnedAt(e.level));
               if (!profile.talentCard && pointsAt(e.level) > 0) { const c = talentsCard(); if (c) learnQueue.push(c); } }
             if (e.type === 'chest') chestDue = performance.now() + 2700, showBanner('Treasure chest', e.item.rarity === 'blue' || e.item.rarity === 'epic' ? `<span class="${e.item.rarity}">${esc(e.item.name)}</span>` : `<span style="color:#3ee03a">${esc(e.item.name)}</span>`);
@@ -3082,10 +3120,10 @@ async function start() {
             // (All three handed in: the quests have moved on; the flight master knows where.)
             if (e.type === 'risen') setTimeout(nextOrder, 2600);
             if (e.type === 'bountiesTaken') { showBanner('Quests taken'); for (const g of state.givers) if (g.status === 'taken' && g.where === e.zone) unfold(g.where); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
-            if (e.type === 'bountiesDone') { setTimeout(() => { showBanner('Quests complete', state.givers.some(g => g.status === 'offer') ? 'New ones on the board' : ''); document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding'); }, 1800); }
+            if (e.type === 'bountiesDone') { setTimeout(() => { showBanner('Quests complete', state.givers.some(g => g.status === 'offer') ? 'New ones on the board' : ''); document.body.classList.remove('ding', 'landing'); void document.body.offsetWidth; document.body.classList.add('ding'); }, 1800); }
             if (e.type === 'questsMoved' && !state.bounty) setTimeout(() => showBanner(`A letter for ${settlementName(e.to, side()) ?? BIOME_LABEL[e.to]}`, `${BIOME_LABEL[e.to]} · take it there for +${e.xp} XP`), 2200);
             if (e.type === 'crumb') { setTimeout(() => showBanner(`Letter delivered: ${e.name}`, `+${e.xp} XP · ${QUEST.bonus}× quest XP in ${BIOME_LABEL[e.to]}`), 2600); setTimeout(keepRun, 0); }
-            if ((e.type === 'drop' || e.type === 'bodyDrop') && e.item.rarity === 'epic') { showBanner(`<span class="epic">${esc(e.item.name)}</span>`, 'Epic!'); document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding'); }
+            if ((e.type === 'drop' || e.type === 'bodyDrop') && e.item.rarity === 'epic') { showBanner(`<span class="epic">${esc(e.item.name)}</span>`, 'Epic!'); document.body.classList.remove('ding', 'landing'); void document.body.offsetWidth; document.body.classList.add('ding'); }
             if (e.type === 'flightPath') { showBanner(`${e.name} flight path discovered`); sfx.discover(); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
             if (e.type === 'discover') { showBanner(`Discovered: ${e.name}`, e.xp ? `+${e.xp} XP` : undefined); sfx.discover(); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
             if (e.type === 'explored') setTimeout(() => showBanner(`${BIOME_LABEL[e.zone]} explored`, 'Every place found'), 2200);
@@ -3128,7 +3166,7 @@ async function start() {
               const k = hereKind(state);
               if (e.left && !state.bounty && !profile.questNudged && k !== 'town' && !questsOn(state) && state.givers.some(g => g.status === 'offer' && g.where === k)) learnQueue.push(questNudge());
             }
-            if (learnQueue.length && !learnOpen && !learnSoon) { learnSoon = true; setTimeout(() => { learnSoon = false; showLearned(); }, 700); } // (after the ding's moment)
+            if (learnQueue.length && !learnOpen && !learnSoon) { learnSoon = true; setTimeout(() => { learnSoon = false; showLearned(); }, performance.now() < levelUntil ? DING_SEEN : 700); } // (after the ding's moment)
             if (e.type === 'noRage') { notReady(e.id); const b = abilityBtn[e.id]; b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); setTimeout(() => b.classList.remove('nope'), 300); } // (taken off after its shake: left on, it overrode the glow's pulse for good)
             if (e.type === 'bagFull') bagFullTip();
             if (e.type === 'pickup') {
@@ -3160,6 +3198,7 @@ async function start() {
     const scape = home ? null : scapeOf(sceneKind(state.worldSeed), state.place);
     setMusic(scape?.music ?? null, paused || state.phase !== 'fight');
     setAmbience(scape, state.place === 'town', home ? { fire: Infinity, church: Infinity } : nearSounds(), home ? false : paused || state.phase !== 'fight', home); // (on the home screens, only a fire crackling softly)
+    view.weather.sound(paused || state.phase !== 'fight', home);
     // HUD.
     const p = state.player, hp = Math.max(0, p.hp);
     hpFill.style.width = `${hp / p.maxHp * 100}%`; drawBite(hpBite, biteOf('you', hp / p.maxHp, performance.now() / 1000)); write(hpText, shownHealth(hp, p.maxHp, state.level, 'you').join(' / '));
@@ -3227,10 +3266,6 @@ async function start() {
     // The abilities: learned ones shown (by level), greyed without the rage or on the global cooldown, Charge's and
     // Thunder Clap's cooldowns sweeping round; Overpower and Execute only while they can be used; dim out of range.
     const m0 = mods(state), tgt = state.enemies.find(e => e.id === p.target && e.state !== 'dead');
-    // The swing timer under the rage bar: a thin white line filling to the next main-hand swing while auto attack is on a target.
-    const swinging = p.auto && !!tgt;
-    swingBar.classList.toggle('on', swinging);
-    if (swinging) swingFill.style.width = `${(1 - Math.min(1, isRanged(CLS) ? p.shotT / m0.shotTime : p.swingT / m0.swingTime)) * 100}%`; // (the Archer's: to her next Auto Shot)
     furyEl.classList.toggle('on', !!p.furyN); furyEl.style.setProperty('--f', String(p.furyN ? p.furyN / FURY.blows : (p.fury ?? 0) / FURY.hits));
     fitLoadout();
     placeArc([...MY_ARC], (CLS === 'knight' && !m0.knows('charge'))); // (the fan widens as you learn more; Heroic Strike big till Charge)

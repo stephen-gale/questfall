@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 
 /** A colour as it's drawn on the screen (these shaders write screen colours, not light). */
-const raw = (hex: number) => new THREE.Color().setHex(hex, THREE.LinearSRGBColorSpace);
+export const raw = (hex: number, out = new THREE.Color()) => out.setHex(hex, THREE.LinearSRGBColorSpace);
 export type GlowMat = THREE.ShaderMaterial & { uniforms: { c: { value: THREE.Color }; t: { value: number }; a: { value: number } } };
 export function tint(m: THREE.ShaderMaterial, colour: number) { (m.uniforms.c.value as THREE.Color).setHex(colour, THREE.LinearSRGBColorSpace); }
 
@@ -16,13 +16,13 @@ export const LIFTED = `#include <common>
 varying vec2 vUv; void main() { vUv = uv; vec3 transformed = position;
 #include <project_vertex>
 }`;
-const NOISE = `float gH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+export const NOISE = `float gH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float gN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(gH(i), gH(i + vec2(1.0, 0.0)), f.x), mix(gH(i + vec2(0.0, 1.0)), gH(i + vec2(1.0, 1.0)), f.x), f.y); }`;
+/** How they're all laid over what's behind: as much of it let through as each wants. */
+export const OVER = { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor } as const;
 const make = (fragment: string, uniforms: Record<string, THREE.IUniform> = {}) => new THREE.ShaderMaterial({
   uniforms: { c: { value: raw(0xffffff) }, t: { value: 0 }, a: { value: 1 }, ...uniforms },
-  vertexShader: LIFTED, fragmentShader: `uniform vec3 c; uniform float t, a; varying vec2 vUv;\n${NOISE}\n${fragment}`,
-  transparent: true, depthWrite: false, side: THREE.DoubleSide,
-  blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+  vertexShader: LIFTED, fragmentShader: `uniform vec3 c; uniform float t, a; varying vec2 vUv;\n${NOISE}\n${fragment}`, ...OVER,
 }) as GlowMat;
 
 /** A sweep: u along it, v across (1 the edge). It's drawn from one end to the other, then thins away towards the edge. */

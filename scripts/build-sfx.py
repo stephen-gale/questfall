@@ -144,7 +144,7 @@ S = lambda frag, **o: (frag, o)  # a source with options
 # ---------------------------------------------------------------------------------------------------------------
 # The cues. Library names in docs/sounds.md. Keys are the sample keys audio.ts plays.
 # How loud (level_of), by the start of the key or the key itself: a sword's hit is about -20.
-LEVEL = {'v': -16, 's': -20, 'a': -20, 'p_crit': -18, 'cast_fireBlast': -22, 'cast_pyroblast': -21, 'cast_ignite': -22, 'cast_throw': -23, 'land_hex': -21,
+LEVEL = {'u_levelUp': -12.5, 'u_achieve': -15, 'u_standing': -17.5, 'v': -16, 's': -20, 'a': -20, 'p_crit': -18, 'cast_fireBlast': -22, 'cast_pyroblast': -21, 'cast_ignite': -22, 'cast_throw': -23, 'land_hex': -21,
          **{f'u_{k}': -16 for k in ('chest', 'discover', 'found', 'rare', 'gather', 'victory', 'portal', 'takeoff')}}
 DD_IMPACTS = 'SWSH_SWING IMPACTS Quick Heavy'
 AXE = 'Long Two-Handed Axe Flesh Hit'
@@ -219,8 +219,25 @@ CUES = {
     'u_questItem': [S('Metallic Bell_ 22', len=0.9, fade=0.6)],
     'u_questAccept': [S('Antique Books Slow Page Turns 6', take=0, len=1.1, fade=0.4)],
     'u_questDone': [[S('coins sack throwing mono', len=1.2, fade=0.5), S('Metallic Bell_ 22', len=2.4, gain=-5, delay=0.08, fade=1.6)]],
-    'u_levelUp': [[S('80,TheGong', len=4.5, fade=2.5), S('heaven_synth_chord_phrase_002_01', at=0.3, len=4.2, gain=-3, fade=2.0),
-                   S('Tonal Bright 03', gain=-7, delay=0.12, len=2.4, fade=1.0)]],
+    # The three dings (Steve, 2026-12-27: "Make it truly exciting to see a ding"). All that's in one is tuned to one chord (`rate`), and what lands lands at
+    # DING.land s (src/ui/ding.ts), with the light. A level: a rush of air, then a kettledrum and a boom, horns and an organ opening in C major, a harp and hand bells running up over them.
+    'u_levelUp': [[S('W_a_P_Epic_Whoosh_8', hit=0.27, len=0.6, gain=-9, fade=0.3),
+                   S('Timpani_Hit_Fienup_001', rate=0.876, len=3.0, delay=0.27, fade=1.6), S('Cinematic Hit_MWSFX', hit=0.02, len=2.0, gain=-3, delay=0.26, fade=1.2),
+                   S('Magic_Spells_Impact_Creation20', len=1.2, delay=0.27, fade=0.6), S('Power Up Bright Positive', gain=-3, delay=0.27, fade=0.6), S('80,TheGong', rate=0.944, len=4.0, gain=-7, delay=0.27, fade=2.4),
+                   S('Cinematic Horn_MWSFX', at=0.22, rate=0.873, len=3.4, gain=-6, delay=0.25, fade=1.9),
+                   S('Discovery_01-03_Organ-A_WET', at=7.0, len=4.0, gain=-6, delay=0.25, swell=0.12, fade=1.6),
+                   S('Harp_Glissando_10b', at=0.18, rate=1.414, len=3.4, gain=-5, delay=0.29, fade=1.6),
+                   *[S('Metallic Bell_ 22', rate=r, len=2.2, gain=g, delay=0.34 + k * 0.1, fade=1.4) for k, (r, g) in enumerate([(0.846, -8), (1.066, -7), (1.268, -6), (1.692, -4)])],
+                   S('eternity_synth_chimes_texture_001', at=2.2, rate=0.794, len=2.6, gain=-9, delay=0.7, swell=0.5, fade=1.6)]],
+    # A new standing with a faction, the lesser one: a soft drum, two bells and the harp, in G.
+    'u_standing': [[S('W_a_P_Epic_Whoosh_8', hit=0.27, len=0.5, gain=-16, fade=0.25), S('Timpani_Hit_Fienup_001', rate=1.31, len=1.6, gain=-6, delay=0.27, fade=1.1), S('Magic_Spells_Impact_Creation20', rate=1.2, len=0.8, gain=-9, delay=0.27, fade=0.4),
+                    S('Harp_Glissando_10b', at=0.18, rate=1.059, len=2.4, gain=-2, delay=0.27, fade=1.5),
+                    *[S('Metallic Bell_ 22', rate=r, len=1.8, gain=g, delay=0.32 + k * 0.13, fade=1.2) for k, (r, g) in enumerate([(1.268, -10), (1.6, -8)])]]],
+    # An achievement: the harp and bells it had (he'd turned a horn down: "like a debuff"), now over a drum and the organ, in A flat.
+    'u_achieve': [[S('W_a_P_Epic_Whoosh_8', hit=0.27, len=0.6, gain=-12, fade=0.3), S('Timpani_Hit_Fienup_001', rate=0.695, len=2.6, gain=-2, delay=0.27, fade=1.6), S('Magic_Spells_Impact_Creation20', rate=0.9, len=1.0, gain=-4, delay=0.27, fade=0.6),
+                   S('Discovery_01-03_Organ-A_WET', len=2.0, gain=-5, delay=0.25, fade=0.9), S('Harp_Glissando_10b', at=0.18, rate=1.12, len=3.2, gain=-2, delay=0.27, fade=1.8),
+                   S('Tonal Bright 03', rate=0.794, len=2.2, gain=-12, delay=0.35, fade=1.0),
+                   *[S('Metallic Bell_ 22', rate=r, len=2.2, gain=g, delay=0.45 + k * 0.11, fade=1.4) for k, (r, g) in enumerate([(1.007, -9), (1.344, -8), (1.694, -7), (2.013, -6)])]]],
     'u_hearthCast': [S('Tonal Swell_01', len=5.3, fade=0.4)],
     'u_release': [S('afterlife_ambient_sfx_transition_001', at=0.3, len=4.2, fade=2.0)],
     'u_revive': [[S('Tonal Bright 03', len=2.4, fade=1.0), S('heaven_synth_chord_phrase_002_01', at=4.0, len=3.0, gain=-4, fade=1.6)]],
@@ -421,6 +438,9 @@ AMBIENCE = {
     'plague': [B('Eye Of The Storm', 5), B('amb_JD_drone_gates_ofmydian', 20, -8)],
     'felwood': [B('Wind,Ext,Breeze,Reeds', 10), B('Dark Loop Mystic Forest Tonal', 0, -7)],
     'nether': [B('Planetary Exterior Drone 06', 10), B('TonalWind_Atmo_FluteLikeRoughMids', 10, -5)],
+    # The weather, over whichever of those it is (src/ui/weather.ts).
+    'rain': [B('RAINVege_InsJ_Ambience_Rain_Moderate_02', 5), B('RainLoopHeavy', 0, -8)],
+    'gale': [B('Wind_Heavy_Fienup_001', 10), B('Wind,Ext,Whoosh,Whistle,Howl,Ringing', 40, -5)],
     # Dungeons and raids: indoors, so no weather.
     'cave': [B('cave_trickle_002', 0), B('Ocean_Cave_Resonant_Hole', 20, -10)],
     'crypt': [B('WINDInt_ChimneyWind05', 10), B('Evil Spell Ambience', 30, -8)],

@@ -285,7 +285,7 @@ export const sfx = {
   /** Level-up: our own fanfare in the spirit of WoW's: a deep boom, a swelling brass-and-choir major chord that
    *  opens up, a rising run of bells shimmering over it, all in a big reverb. About 3 s. */
   ding() {
-    if (has('u_levelUp')) { play('u_levelUp', 0.75, { vary: 0, wet: 0.35 }); return; } // (a gong, a soaring chord and a bright shimmer: recorded)
+    if (has('u_levelUp')) { play('u_levelUp', 1, { vary: 0, wet: 0.35 }); return; } // (a rush of air, then a drum, horns, an organ, a harp and bells: recorded. They land 0.27 s in, with the light: ding.ts)
     if (!ctx) return;
     const t0 = ctx.currentTime;
     // The boom underneath.
@@ -350,6 +350,8 @@ export const sfx = {
   /** Speaking to someone (a quest giver, the flight master, a trainer, the smith): a soft rustle of cloth and paper, as
    *  they turn to you (Steve, 2026-12-17: not the learning chime it was). */
   talk() { play('cloth', 0.35, { wet: 0, lp: 3000 }); play('book', 0.15, { delay: 0.06, wet: 0, lp: 2500, rate: 1.1 }); },
+  /** A smith's hammer on the anvil, an axe in the block, some way off (`near`, 0 to 1). */
+  work(what: 'anvil' | 'block', near: number) { const v = near * near; if (what === 'anvil') play('metal', 0.16 * v, { rate: 1.25, wet: 0.2, lp: 5000 }); else play('chop', 0.2 * v, { rate: 0.95, wet: 0.1, lp: 3500 }); },
   /** A quest handed in: coins and a bright little fanfare. */
   questDone() {
     if (has('u_questDone')) { play('u_questDone', 0.9, { vary: 0, wet: 0.2 }); return; } // (a sack of coins and a hand bell ringing out)
@@ -444,9 +446,12 @@ export const sfx = {
     burst('lowpass', 300, 60, 1.6, 0.9); tone('sawtooth', 82, 98, 1.4, 0.18); tone('sawtooth', 123, 147, 1.4, 0.1); },
   /** A camp cleared: an old horn blown (recorded). */
   clear() { if (has('u_clear')) { play('u_clear', 0.45, { vary: 0, wet: 0.3 }); return; } [523, 659, 784, 1047].forEach((f, k) => tone('triangle', f, f, 0.35, 0.18, k * 0.09)); },
+  /** A new standing with a faction: the ding's small sister, a drum, a harp and two bells. */
+  standing() { if (has('u_standing')) play('u_standing', 0.9, { vary: 0, wet: 0.25 }); else this.learn(); },
   /** An achievement earned (Steve, 2026-12-20: the horn it had sounded like a debuff): a harp's glissando rising into a
    *  bright enchanted shimmer, a hand bell ringing a major arpeggio up over it (all recorded; tones until they load). */
   achievement() {
+    if (has('u_achieve')) { play('u_achieve', 1, { vary: 0, wet: 0.3 }); return; } // (all of that over a drum and an organ: build-sfx.py)
     if (has('u_questReady') && has('u_questItem')) {
       play('u_questReady', 0.55, { vary: 0, wet: 0.3 });
       if (has('u_shrine')) play('u_shrine', 0.45, { vary: 0, wet: 0.35, delay: 0.12 });
@@ -529,13 +534,15 @@ const AMB_VOLUME = 0.28, FIRE_NEAR = 16; // (halved 2026-12-17: Steve, still too
  *  at `level` of its usual loudness, its highs rolled off above `lp` Hz (no buzzing insects or snapping fire up
  *  front), a fire's crackle no louder than `fire`. Elsewhere only the harshest highs go. */
 const CALM = { level: 0.6, lp: 2200, fire: 0.08 }, WILD_LP = 8000;
-const beds: Partial<Record<Bed | 'fire', Promise<AudioBuffer | null>>> = {};
-const bedOf = (key: Bed | 'fire') => beds[key] ??= fetch(asset(`sounds/amb_${key}.ogg`)).then(r => r.arrayBuffer()).then(decode).catch(() => null);
-type Loop = { key: Bed | 'fire'; gain: GainNode; src?: AudioBufferSourceNode; dead?: boolean };
+/** The weather's own beds (weather.ts). */
+type Sky = 'rain' | 'gale';
+const beds: Partial<Record<Bed | Sky | 'fire', Promise<AudioBuffer | null>>> = {};
+const bedOf = (key: Bed | Sky | 'fire') => beds[key] ??= fetch(asset(`sounds/amb_${key}.ogg`)).then(r => r.arrayBuffer()).then(decode).catch(() => null);
+type Loop = { key: Bed | Sky | 'fire'; gain: GainNode; src?: AudioBufferSourceNode; dead?: boolean };
 let ambGain: GainNode | null = null, ambLp: BiquadFilterNode | null = null, bed: Loop | null = null, fire: Loop | null = null, nextBells = 0;
 /** When each of the place's far-off sounds is next due. */
 let farOf: Scape['far'], farAt: number[] = [];
-function loop(key: Bed | 'fire', into: GainNode, fadeIn: number, level = 1): Loop {
+function loop(key: Bed | Sky | 'fire', into: GainNode, fadeIn: number, level = 1): Loop {
   const t = ctx!.currentTime, gain = ctx!.createGain(); gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(level, t + fadeIn); gain.connect(into);
   const l: Loop = { key, gain };
   void bedOf(key).then(buf => {
@@ -578,6 +585,18 @@ export function setAmbience(scape: Scape | null, town: boolean, near: { fire: nu
   if (farOf !== scape?.far) { farOf = scape?.far; farAt = (farOf ?? []).map(f => t + between(f.every)); }
   if (!town) farOf?.forEach((f, k) => { if (t > farAt[k]) { farAt[k] = t + between(f.every); play(f.cue, f.vol, { vary: 0.1, wet: 0.35 }); } });
 }
+
+/** The weather's sound, over the place's own: which (null: none) and how much of it (0 to 1), hushed as the ambience is. */
+let skyLoop: Loop | null = null;
+export function setWeatherSound(key: Sky | null, level: number, ducked = false) {
+  if (!ctx) return;
+  if (skyLoop && skyLoop.key !== key) { stop(skyLoop, 1.5); skyLoop = null; }
+  if (key && !skyLoop) skyLoop = loop(key, master, 0.1, 0);
+  skyLoop?.gain.gain.setTargetAtTime(level * SKY_VOLUME * (ducked ? 0.35 : 1), ctx.currentTime, 0.4);
+}
+const SKY_VOLUME = 0.26;
+/** Thunder, after its lightning. */
+export const thunder = (vol: number) => play('a_thunder', vol, { vary: 0.12, wet: 0.35 });
 
 /** Short buzzes on Android (ignored where unsupported). */
 export function buzz(pattern: number | number[]) {
