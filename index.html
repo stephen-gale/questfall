@@ -28,7 +28,10 @@
     @keyframes drift { from { transform: translateX(0) scale(1.02); } to { transform: translateX(-18.5%) scale(1.16); } }
     #loading::after { content: ''; position: absolute; inset: 0; background: radial-gradient(115% 78% at 50% 44%, transparent 42%, #000a 100%), linear-gradient(#0006, #0006); }
     #loading div { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: calc(18px + env(safe-area-inset-bottom)); text-align: left; }
-    #loading div.load { bottom: auto; top: 50%; left: 50%; right: auto; width: 200px; transform: translate(-50%, -50%); display: grid; gap: 12px; text-align: center; }
+    #loading div.load { bottom: auto; top: 50%; left: 50%; right: auto; box-sizing: border-box; width: min(100% - 24px, 480px); padding: 16px 24px 20px; transform: translate(-50%, -50%); display: grid; gap: 12px; justify-content: center; grid-template-columns: 200px; text-align: center;
+      /* (between two gold lines on a band that fades out at its ends, as the hints are, `#hint` in style.css: Steve 2026-12-27) */
+      background: linear-gradient(90deg, #e8c87200, #e8c872 35% 65%, #e8c87200) 50% 0 / 80% 1px no-repeat, linear-gradient(90deg, #e8c87200, #e8c872 35% 65%, #e8c87200) 50% 100% / 80% 1px no-repeat,
+        linear-gradient(90deg, #0000, #000000b8 25% 75%, #0000); }
     #loading em { font: 26px/1.2 'Marcellus', Georgia, serif; letter-spacing: .06em; color: #f3e3bd; text-shadow: 0 2px 6px #000; }
     #loading span { min-height: 18px; font: 13px/18px 'Marcellus', Georgia, serif; letter-spacing: .03em; color: #fff; opacity: .72; text-shadow: 0 1px 3px #000c; }
     #loading b { height: 5px; border-radius: 3px; overflow: hidden; background: #000a; box-shadow: 0 0 0 1px #fff2; }

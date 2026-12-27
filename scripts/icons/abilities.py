@@ -824,10 +824,9 @@ def _pummel(w):  # (the other end of it, but for a fist weapon, which has none)
     else: n, z = {'sword': ('worn_sword', 2.1), 'dagger': ('deadly_kris', 2.1), 'axe': ('arced_war_axe', 2.7), 'mace': ('blackrock_mace', 2.5), 'spear': ('vigil_maul', 2.9)}[w]; d = (.93 * z - .567) * .7071; k = {n_: a[n_] for n_ in ('rim', 'shine')}; p.lay(model(n, z, (d, -d), 225, **k), halo=a['halo'], halok=.7)
     p.add(star('#ffffff', (-.58, .58), .6, 1.0)); p.add(sparks('#ffd080', 28, 5, (-.42, .42), .9)); return p
 
-def _cheapshot(w):
-    p = Pic('#a86a1c', '#180c04', seed=49, glow=(.3, -.3)); p.add(rays('#ffb040', (-.6, .6), 13, k=.45)); _arm(p, w, 45, .91, {'dagger': ('toxic_revenger', 1.62), 'sword': ('silverwrought_champion', 1.62)}, k=1.05, rim='#ffd890', rimk=1.6, shine=1.0, light=1.0, halo='#ff9020', halok=.45, shadow=.9); p.add(star('#ffffff', (-.68, .68), .34, 1.0))
-    for x, y, r in ((.06, .74, .26), (-.76, -.04, .22), (.52, .5, .17), (-.42, -.5, .16)): p.add(star('#ffec90', (x, y), r, 1.2))
-    return p
+def _cheapshot(w):  # (one glint, on the edge of what's held: Steve 2026-12-27)
+    e = {'axe': (-.75, .13), 'mace': (-.5, .66), 'fist': (-.42, .76)}.get(w, (-.68, .68))
+    p = Pic('#a86a1c', '#180c04', seed=49, glow=(.3, -.3)); p.add(rays('#ffb040', e, 13, k=.45)); _arm(p, w, 45, .91, {'dagger': ('toxic_revenger', 1.62), 'sword': ('silverwrought_champion', 1.62)}, k=1.05, rim='#ffd890', rimk=1.6, shine=1.0, light=1.0, halo='#ff9020', halok=.45, shadow=.9); p.add(star('#ffffff', e, .34, 1.0)); return p
 
 def _sinister(w):
     p = Pic('#6a3aa8', '#10061e', seed=50); p.add(slash(SHADOW, (.05, -.05), 1.0, 60, 230, .34)); _arm(p, w, 45, 1.09, {'dagger': ('scalpel', 1.42), 'axe': ('havocs_call', 1.42)}, rim='#d0a0ff', tint='#a8a8c0', tintk=.5, light=1.0, halo='#8040e0', halok=.5); return p
