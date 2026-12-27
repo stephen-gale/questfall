@@ -1325,7 +1325,6 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], city?: City) {
     s.loot = s.loot.filter(l => { if (leftBehind(l.item) || !stow(l.item)) return false; take(s, l.item, ev, l.id); return false; });
   }
   else updateLoot(s, ev, true);
-  if (s.globes) s.globes = []; // (a zone's globes stay in it)
   // (Every wild zone is one fixed map, its map's ( Steve 2026-12-17): the seed only names it.)
   if (to === 'town' && city) s.townSeed = withCity(s.townSeed, city); // (that capital's their city from now on: its board, its stone, the Hearthstone's way home)
   s.worldSeed = zoneSeed(s.townSeed, to);
@@ -1489,11 +1488,6 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   updateRift(s, ev);
   if (hereKind(s) !== hereKind(prev) && s.rift?.on) return { state: s, events: ev }; // (stepped in: it starts next tick)
   if (s.bounty) for (const e of s.enemies) if (lootable(e)) emptyBody(s, e, ev); // (Questfall: nothing waits in a body, Steve 2026-12-20; bodies from older builds or a full bag included)
-  if (s.globes?.length && s.phase === 'fight') s.globes = s.globes.filter(g => {
-    if (Math.hypot(g.pos.x - p.pos.x, g.pos.z - p.pos.z) > ARPG.globeReach || p.hp <= 0) return true;
-    const heal = Math.round(p.maxHp * ARPG.globeHeal); p.hp = Math.min(p.maxHp, p.hp + heal);
-    ev.push({ type: 'globeTaken', id: g.id, heal, pos: { ...g.pos } }); return false;
-  });
   if (s.phase === 'fight') {
     updateLoot(s, ev, false, input.bagFull);
     const c = chestNear(s); if (c) openChest(s, c.at, ev, bagRoom); // (run over it and it opens, as items are picked up: Steve 2026-12-21)
@@ -2761,7 +2755,6 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     if (m.killHeal) mend(s, m.killHeal);
     if (m.killCd) { const p = s.player, cut = m.killCd; p.chargeCd = Math.max(0, p.chargeCd - cut); p.clapCd = Math.max(0, p.clapCd - cut); p.trapCd = Math.max(0, p.trapCd - cut); for (const k of Object.keys(p.cds ?? {}) as AbilityId[]) p.cds![k] = Math.max(0, p.cds![k]! - cut); }
     if (s.player.hp > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + s.player.maxHp * ARPG.heal); // (Last Stand: life back on every kill)
-    if (s.bounty && !PASSIVE.includes(e.type)) { let g: number; [g, s.seed] = rand(s.seed); const gl = (s.globes ??= []); if (g < ARPG.globe && gl.length < ARPG.globeMax) { const id = s.nextId++; gl.push({ id, pos: { ...e.pos } }); ev.push({ type: 'globe', id, pos: { ...e.pos } }); } } // (a health globe)
     // It comes back on its own spot a while later, wherever you are (CAMP.respawn).
     const camp = e.camp && e.slot !== undefined ? s.camps.find(o => o.id === e.camp) : undefined;
     if (camp && !s.enemies.some(o => o !== e && o.camp === e.camp && o.slot === e.slot && alive(o))) { let j: number; [j, s.seed] = rand(s.seed); (camp.down ??= {})[e.slot!] = s.rift?.on || isBoss(e.type) ? RIFT.gone : CAMP.respawn * (1 + (j * 2 - 1) * CAMP.jitter); } // (a pack's slot once the last of it falls)

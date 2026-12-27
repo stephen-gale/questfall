@@ -186,7 +186,6 @@ export interface State {
   pet?: Pet | null;
   killsBy: Partial<Record<EnemyType, number>>; // this run's kills by type
   givers: Giver[]; // the quest givers whose quests matter: the quest zone's three, the zone you're in's three, and any whose quest you've taken (how many of its items or kills you have)
-  globes?: { id: number; pos: Vec }[]; // Last Stand's health globes lying about (ARPG.globe)
   took?: ZoneKind; // the zone whose board you last took quests at (the Hearthstone's way back)
   opened?: true; // the opening's swarm met (OPENING)
   risen?: number; // which of the Death Knight's first quests this is (WAKING.quests; past them, off to the trainer); gone once on the board
@@ -257,7 +256,6 @@ export type GameEvent =
   | { type: 'mats'; got: Mats; from: 'quest' | 'mob' | 'ore' | 'herb' | 'fish'; pos: Vec; at?: number } // (professions: materials, straight to the store; `at`: which of the zone's spots)
   | { type: 'proc'; what: 'burn' | 'drain' | 'rally' | 'free' | 'ready' | 'saved'; id: number; pos: Vec } // (an enchantment going off)
   | { type: 'swing'; step: number; hand: 'main' | 'off'; with: 'auto' | 'heroic' | 'cleave' }
-  | { type: 'globe'; id: number; pos: Vec } | { type: 'globeTaken'; id: number; heal: number; pos: Vec } // (Last Stand: a health globe dropped, and picked up)
   | { type: 'bountiesDone'; zone: ZoneKind } | { type: 'bountiesTaken'; zone: ZoneKind } // (Last Stand: a zone's three bounties all done: the cache)
   | { type: 'bagFull' } // walked onto an item with no room for it in the bag (it stays on the ground)
   | { type: 'shoot' } // the Archer looses an arrow (Auto Shot)

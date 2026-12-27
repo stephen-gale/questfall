@@ -890,7 +890,6 @@ export class View {
   private ghosted: Map<THREE.Mesh, THREE.Material | THREE.Material[]> | null = null; // (a ghost: its own materials, kept to put back)
   private sun!: THREE.DirectionalLight;
   private beams = new Map<number, THREE.Group>(); // items on the ground
-  private globeMeshes = new Map<number, THREE.Group>(); // Last Stand's health globes lying about
   // Greens on their way down: a glowing comet arcing through the sky from where it dropped, trailing green light.
   private comets: { id: number; from: THREE.Vector3; to: THREE.Vector3; t: number; head: THREE.Sprite; c: LootColours }[] = [];
   private glows: { s: THREE.Sprite; life: number; max: number; size: number }[] = [];
@@ -2331,7 +2330,6 @@ export class View {
         case 'petBite': sfx.cue('s_bite', 0.45); if (this.pet) this.pet.biteT = 0; break;
         case 'petHurt': if (this.pet) this.pet.flashT = 0.08; break;
         case 'petDown': this.fx.text(at(s.pet?.pos.x ?? p.pos.x, s.pet?.pos.z ?? p.pos.z, 1.4), 'Your pet has fallen', ''); if (s.pet) sfx.voice(PET_FAMILIES[s.pet.family].model, 'd'); break;
-        case 'globeTaken': { const w = new THREE.Vector3(e.pos.x, 0.5, e.pos.z); this.fx.ring(w.clone().setY(w.y - 0.4), 1.2, 0xff4050, 0.4, 0.25); this.fx.sparksAt(w, new THREE.Vector3(0, 1, 0), 12, 0xff8090); sfx.globe(); buzz(15); this.fx.text(new THREE.Vector3(this.player.root.position.x, 0, this.player.root.position.z), `+${shownHit(e.heal, s.level, 'you')}`, 'heal'); break; }
         case 'kill': { sfx.kill(); const k = s.enemies.find(x => x.id === e.id); if (k) sfx.voice(voiceOf(k), 'd'); break; }
         case 'grip': this.fx.smoke.puff(e.from.x, e.from.z, 0.5, 5, this.fx.rubble.dust(), { size: 0.7, alpha: 0.5 }); break;
         case 'charge': if (this.cls === 'knight') sfx.charge(); else sfx.cue(MOVE_SOUNDS[ownMove(this.cls, 'charge')] ?? 's_leap'); this.fx.smoke.puff(p.pos.x, p.pos.z, 0.5, 4, this.fx.rubble.dust(), { size: 0.8, alpha: 0.42 }); this.fx.ring(at(p.pos.x, p.pos.z), 0.9, 0xffffff, 0.25, 0.1, 0.5); break;
@@ -2917,27 +2915,7 @@ export class View {
     this.glows = this.glows.filter(g => g.life > 0);
   }
 
-  /** Last Stand's health globes: a glowing red orb bobbing on the ground, gone once picked up. */
-  private drawGlobes(s: State) {
-    const live = new Set((s.globes ?? []).map(g => g.id));
-    for (const g of s.globes ?? []) if (!this.globeMeshes.has(g.id)) {
-      const grp = new THREE.Group();
-      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 12), new THREE.MeshStandardMaterial({ color: 0xd8202a, emissive: 0xff2030, emissiveIntensity: 0.9, roughness: 0.3 }));
-      orb.name = 'orb'; grp.add(orb);
-      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: 0xff3040, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.8 }));
-      halo.scale.setScalar(1.5); grp.add(halo); grp.add(blobMesh(0.22));
-      grp.position.set(g.pos.x, 0, g.pos.z);
-      this.scene.add(grp); this.globeMeshes.set(g.id, grp);
-    }
-    for (const [id, grp] of this.globeMeshes) {
-      if (!live.has(id)) { this.scene.remove(grp); this.globeMeshes.delete(id); continue; }
-      const y = 0.45 + Math.sin(this.time * 3 + id) * 0.08;
-      for (const c of grp.children) if ((c as THREE.Mesh).material !== BLOB_MAT) c.position.y = y; // (its shadow stays down)
-    }
-  }
-
   private drawLoot(s: State, dt: number) {
-    this.drawGlobes(s);
     this.flyComets(s, dt);
     for (const l of s.loot) if (!this.beams.has(l.id) && !this.comets.some(c => c.id === l.id)) this.addBeam(l.id, l.pos.x, l.pos.z, l.item.rarity);
     for (const [id, g] of this.beams) {

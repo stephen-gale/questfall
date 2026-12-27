@@ -1,5 +1,5 @@
 // Pictures of everything the game sets down by itself, on a hill and in a hollow, where a fault shows: node things.cjs <dist> <outdir> [zone]. CLS=, RACE=, LV= who looks (the
-// Scarlet Enclave: CLS=dreadknight LV=55). Chests, every kind of quest thing, health globes, loot's beam, a boss's warning circle, what's thrown; then the quest list, the board
+// Scarlet Enclave: CLS=dreadknight LV=55). Chests, every kind of quest thing, loot's beam, a boss's warning circle, what's thrown; then the quest list, the board
 // and the maps as the screen shows them. Prints whatever runs off the screen. (src/ui/grounded.test.ts holds the code to it; this is for the eye.)
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const [dist, out, zone = 'westfall'] = process.argv.slice(2), { CLS: cls = 'knight', RACE: race = 'human', LV: level = '60' } = process.env; fs.mkdirSync(out, { recursive: true });
@@ -45,7 +45,7 @@ const THINGS = ['holywater', 'proclamations', 'snares', 'felcauldrons', 'stolenc
     await look(`chest-${w}`, p, '__chest = p.at');
     for (const half of [0, 1]) await look(`things-${w}-${half + 1}`, p, '__nodes = arg.map((quest, i) => ({ id: 9000 + i + Math.floor(Math.random() * 900) * 20, quest, pos: { x: p.x - 3.3 + (i % 4) * 2.4, z: p.z - 3 + Math.floor(i / 4) * 3.6 } }))', THINGS.slice(half * 8, half * 8 + 8), [0.4, -1.2]);
     await look(`thrown-${w}`, p, `const v = __view; for (const o of window.__put ?? []) v.scene.remove(o); window.__put = ['hammer', 'rock', 'spear'].map((kind, i) => { const o = v.makeShot({ kind, mine: true }); o.position.set(p.x - 1.6 + i * 1.8, 1.1, p.z - 1); o.rotation.y = 1.1; v.scene.add(o); return o; });
-      __set(g => { g.globes = [{ id: 1, pos: { x: p.x - 2, z: p.z + 1.6 } }]; }); v.addBeam(990, p.x + 3.4, p.z - 1, 'blue');`);
+      v.addBeam(990, p.x + 3.4, p.z - 1, 'blue');`);
     await look(`warning-${w}`, p, `const v = __view, f = {}; for (const o of window.__put ?? []) v.scene.remove(o); v.novaZone(f, { type: 'krush', state: 'windup', move: 0, t: .35, windT: 1 }, p.x, p.z); for (let m = 1; !f.nova && m < 9; m++) v.novaZone(f, { type: 'krush', state: 'windup', move: m, t: .35, windT: 1 }, p.x, p.z);`, null, [1.5, 3]);
   }
   await b.close(); srv.close();

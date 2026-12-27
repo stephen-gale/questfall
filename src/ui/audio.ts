@@ -388,8 +388,6 @@ export const sfx = {
   holy() {
     if (has('u_shrine')) { play('u_shrine', 0.7, { vary: 0, wet: 0.3 }); return; }
     [523, 659, 784, 1047].forEach((f, k) => tone('sine', f, f, 0.6, 0.12, k * 0.07)); burst('bandpass', 800, 3000, 0.6, 0.2, 2); },
-  /** A health globe taken: a wet gulp and a breath of air, not coins. */
-  globe() { if (has('u_globe')) play('u_globe', 0.5, { wet: 0.05 }); else this.pickup(); },
   /** A chest: its lid thrown back. */
   chest() { if (has('u_chest')) play('u_chest', 0.55, { vary: 0.04, wet: 0.2 }); else play('wood', 0.6, { rate: 0.8 }); },
   /** Somewhere new found (a place, a flight path, a whole zone explored: `big`). */
