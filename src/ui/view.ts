@@ -13,7 +13,7 @@ import { dressOf } from '../engine/dungeons';
 import * as THREE from 'three';
 import { ABILITY_ICON } from './layout';
 import { GAME_ICONS } from './gameIcons';
-import { bothHands } from './ik';
+import { Grip } from './ik';
 import { Lean, Twist, give, giveWay, tip, type Give } from './poise';
 import { Sheath } from './sheath';
 import { Portal } from './portal';
@@ -88,6 +88,8 @@ function clipTime(t: number, windup: number, rest: number, from: number, impact:
   return lerp(impact, to, Math.min(1, (t - windup) / rest));
 }
 
+/** The clips in which a two-handed weapon is held in both hands (in the rest the left is busy: a punch, a throw, a shout). */
+const BOTH = /^(2H_Melee|Hit_|UAL_Hit|Dodge|Block)/;
 /** The clips you turn a blow aside with: which, from when (s), and how fast. */
 const GUARD = { block: ['Block_Hit', 0.02, 1.6], dodge: ['Dodge_Backward', 0.05, 0.75], parry: { shield: ['1H_Melee_Attack_Slice_Diagonal', 0.24, 1], two: ['2H_Melee_Attack_Slice', 0.22, 1], dual: ['Dualwield_Melee_Attack_Slice', 0.36, 1] } } satisfies Record<string, unknown> as { block: Guarded; dodge: Guarded; parry: Record<Style, Guarded> };
 type Guarded = [clip: string, from: number, rate: number];
@@ -1650,8 +1652,8 @@ export class View {
     } else this.lastStep = { x: px, z: pz, walked: 0 };
     this.ghostly(cur); this.playerShadow.visible = !this.ghosted && wet < SHADE_WET;
     this.lastDt = dt; this.animatePlayer(cur);
-    if (this.twist?.fig !== this.player) { this.twist = new Twist(this.player); this.sheath = new Sheath(this.player); }
-    this.twist.before(); this.player.mixer.update(dt); this.twist.after(this.aside(cur), dt);
+    if (this.twist?.fig !== this.player) { this.twist = new Twist(this.player); this.sheath = new Sheath(this.player); this.grip = new Grip(this.player.body); }
+    this.twist.before(); this.grip!.before(); this.player.mixer.update(dt); this.twist.after(this.aside(cur), dt);
     { // (Weight, and blows given way to: on the beast's body in a form.)
       const own = this.form?.fig.body ?? this.player.body, face = this.player.root.rotation.y, up = p1.mounted || p1.flight || cur.phase === 'dead';
       if (up) { this.lean.rest(); this.gave = null; } else this.lean.step(p1.vel.x, p1.vel.z, dt);
@@ -1666,7 +1668,7 @@ export class View {
     if (this.act) this.act.t += dt;
     this.storm = Math.max(0, this.storm - dt);
     const tr = cur.trap; this.trapMesh.visible = !!tr; if (tr) { this.trapMesh.position.set(tr.x, 0.06, tr.z); this.trapMesh.rotation.y += dt * 0.6; }
-    if (cur.style === 'two' && !p1.mounted && this.sheath!.drawn) bothHands(this.player.root); // (both hands on a two-handed weapon)
+    this.grip!.after(cur.style === 'two' && !this.form && !p1.mounted && cur.phase === 'fight' && this.sheath!.drawn && BOTH.test((this.player.upper ?? this.player.current)?.getClip().name ?? ''), dt);
     this.you.at.x = px; this.you.at.z = pz; this.you.mounted = !!p1.mounted; this.you.level = cur.level; this.you.quiet = cur.phase === 'fight' && !p1.flight && !p1.auto;
     this.folk.update(dt, this.you, this.time); this.folkDt = dt;
     this.things.sync(cur, this.time);
@@ -2005,9 +2007,11 @@ export class View {
     if (this.cheer && Math.hypot(p.vel.x, p.vel.z) < 0.2 && p.action.kind === 'none') { this.cheer = false; once(f, 'Cheer', 0.2); return; }
     if (f.current === f.actions.Cheer && f.actions.Cheer.isRunning() && Math.hypot(p.vel.x, p.vel.z) < 0.2) return;
     const speed = Math.hypot(p.vel.x, p.vel.z);
-    if (speed > 0.6) loop(f, 'Running_A', 0.12, legs);
+    const both = s.style === 'two' && !(this.sheath && this.sheath.out < 0.5);
+    if (speed > 0.6 && both) runAndScrub(f, 'Running_A', legs, '2H_Melee_Idle', this.time % (moveOf(f, '2H_Melee_Idle')?.getClip().duration ?? 1), 0.15); // (carried in both hands, his legs running under it)
+    else if (speed > 0.6) loop(f, 'Running_A', 0.12, legs);
     else if (f.current && /^(Hit_A|UAL_Hit_)/.test(f.current.getClip().name) && f.current.isRunning()) return;
-    else loop(f, s.style === 'two' && !(this.sheath && this.sheath.out < 0.5) ? '2H_Melee_Idle' : 'Idle', 0.18); // (two-handed: the weapon held ready, when it's out)
+    else loop(f, both ? '2H_Melee_Idle' : 'Idle', 0.18); // (two-handed: the weapon held ready, when it's out)
   }
 
   /** WoW's loot glitter: a few gold glints twinkling over a body while there are quest items in it. */
@@ -2114,7 +2118,7 @@ export class View {
     if (at && g.popped) this.fx.pop(at, g.popped.r, 0x90f040);
   }
 
-  private lean = new Lean(); private twist: Twist | null = null; private sheath: Sheath | null = null; private gave: Give | null = null; private gaves = 0;
+  private lean = new Lean(); private twist: Twist | null = null; private sheath: Sheath | null = null; private grip: Grip | null = null; private gave: Give | null = null; private gaves = 0;
   /** Your chest towards who you're striking at, when your legs are going another way (rad); null: straight ahead. */
   private aside(s: State): number | null {
     const p = s.player, a = p.action, f = this.player;
