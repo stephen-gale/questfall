@@ -76,7 +76,7 @@ async function sheet(out, kinds) {
 }
 
 /** A cone of fire: comes to a point, widest near its foot. */
-function flameOf(p) {
+function flameOf(p, lean = false) {
   const h = p.size[1], w = Math.max(p.size[0], p.size[2]); if (h < 0.18 || h / w < 0.75 || h / w > 7) return null;
   const pts = p.ts.flatMap(t => t.v), top = pts.filter(q => q[1] > p.hi[1] - h * 0.03), tx = top.map(q => q[0]), tz = top.map(q => q[2]);
   if (Math.max(...tx) - Math.min(...tx) > w * 0.12 || Math.max(...tz) - Math.min(...tz) > w * 0.12) return null;
@@ -85,8 +85,9 @@ function flameOf(p) {
   const foot = Math.max(...pts.filter(q => q[1] < p.lo[1] + h * 0.03).map(q => Math.hypot(q[0] - cx, q[2] - cz))) / best, [hue, s, v] = hsv(p.col); if (v < 0.4) return null;
   // The kits' own flame swells a fifth of the way up; a plain cone may be a crystal, so it has to be fire's colour or stand by a flame.
   const sure = where > 0.17 && where < 0.31 && foot > 0.42 && foot < 0.62, cone = where < 0.04 && foot > 0.85;
-  if (!sure && !cone) return null;
-  return { x: cx, y: p.lo[1], z: cz, r: w / 2, h, col: p.col, sure, warm: hue > 0.02 && hue < 0.16 && s > 0.25 };
+  const lick = lean && h > 0.3 && h / w > 1.3 && h / w < 4.6 && s > 0.12; // (a tongue that leans)
+  if (!sure && !cone && !lick) return null;
+  return { x: cx, y: p.lo[1], z: cz, r: w / 2, h, col: p.col, sure: sure || lick, warm: hue > 0.02 && hue < 0.16 && s > 0.25 };
 }
 
 const rows = [], count = { l: 0, w: 0, f: 0, p: 0, s: 0 };
@@ -94,7 +95,7 @@ for (const f of readdirSync(DIR).filter(f => /^(lm_|dg_)/.test(f) && !/_rim_/.te
   const kind = f.slice(0, -4), { glow, level } = await piecesOf(f), out = { l: [], w: [], f: [], p: [], s: [] }, flames = [], streams = [];
   for (const p of glow) {
     if (isPool(kind, p)) { out.l.push([p.mid[0], p.hi[1], p.mid[2], p.size[0] / 2, p.size[2] / 2, liquid(p.col)]); continue; }
-    const fl = rules.COLD_STONE.test(kind) ? null : flameOf(p); if (fl) { flames.push(fl); continue; }
+    const fl = rules.COLD_STONE.test(kind) ? null : flameOf(p, rules.BLAZE.test(kind)); if (fl) { flames.push(fl); continue; }
     if (Math.abs(p.n[1]) < 0.35) { // (a pane: thin through, whole across)
       const h = Math.hypot(p.n[0], p.n[2]), nx = p.n[0] / h, nz = p.n[2] / h; let u0 = 1e9, u1 = -1e9, d0 = 1e9, d1 = -1e9;
       for (const { v } of p.ts) for (const q of v) { const u = q[0] * nz - q[2] * nx, d = q[0] * nx + q[2] * nz; u0 = Math.min(u0, u); u1 = Math.max(u1, u); d0 = Math.min(d0, d); d1 = Math.max(d1, d); }
@@ -113,7 +114,7 @@ for (const f of readdirSync(DIR).filter(f => /^(lm_|dg_)/.test(f) && !/_rim_/.te
   if (rules.TAR.test(kind)) for (const p of level) if (hsv(p.col)[2] < 0.2 && Math.min(p.size[0], p.size[2]) > 2) out.l.push([p.mid[0], p.hi[1], p.mid[2], p.size[0] / 2, p.size[2] / 2, 1, hex(p.col)]);
   // What runs down into a pool, in its colour (or a pane's shape over one): falls.
   if (out.l.length) {
-    const wetNear = (x, z, c) => out.l.some(l => Math.hypot(Math.max(0, Math.abs(x - l[0]) - l[3]), Math.max(0, Math.abs(z - l[2]) - l[4])) < 1.6) && (hsv(c)[1] > 0.12);
+    const wetNear = (x, z, c) => out.l.some(l => Math.hypot(Math.max(0, Math.abs(x - l[0]) - l[3]), Math.max(0, Math.abs(z - l[2]) - l[4])) < 1.6) && (hsv(c)[1] > 0.12 || /waterfall/.test(kind));
     if (rules.WET.test(kind) || /slime|slag|vent|ooze|lair|arch|ragnaros|barracks|pits|peak|press|spores|vats|bloom/.test(kind)) {
       out.w = out.w.filter(w => { const c = w[8]; if (!wetNear(w[0], w[2], c)) return true; streams.push({ mid: [w[0], w[1], w[2]], size: [Math.abs(w[4]) * w[5] + Math.abs(w[3]) * w[7] * 2, w[6], Math.abs(w[3]) * w[5] + Math.abs(w[4]) * w[7] * 2], col: c }); return false; });
       for (const p of streams) if (wetNear(p.mid[0], p.mid[2], p.col)) out.s.push([...p.mid, p.size[0] / 2, p.size[1] / 2, p.size[2] / 2, liquid(p.col)]);

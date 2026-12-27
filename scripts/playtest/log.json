@@ -383,7 +383,7 @@
       "culling": {"print":"332a2d60fe","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "darkshore": {"print":"625316161a","day":"2026-12-25","commit":"6779d81b","runs":1},
       "deadwind": {"print":"a6bcc1ebbe","day":"2026-12-25","commit":"6779d81b","runs":1},
-      "desert": {"print":"0e0027f903","day":"2026-12-25","commit":"6779d81b","runs":1},
+      "desert": {"print":"1e88ffa0b3","day":"2026-12-27","commit":"81c0a16b","runs":1},
       "desolace": {"print":"ddf7149c8e","day":"2026-12-25","commit":"6779d81b","runs":1},
       "diremauleast": {"print":"df1cafc9b6","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "diremaulnorth": {"print":"80185722ed","day":"2026-12-25","commit":"25fc5e3c","runs":1},
@@ -440,7 +440,7 @@
       "peaks": {"print":"1861226fc8","day":"2026-12-25","commit":"6779d81b","runs":1},
       "pitofsaron": {"print":"4ac6d23663","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "plague": {"print":"6e2301ae4e","day":"2026-12-25","commit":"6779d81b","runs":1},
-      "plains": {"print":"e74a649e12","day":"2026-12-27","commit":"3cd8ce8c","runs":1},
+      "plains": {"print":"e74a649e12","day":"2026-12-27","commit":"81c0a16b","runs":1},
       "ragefire": {"print":"c718d04063","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "ramparts": {"print":"4b006a1431","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "razorfendowns": {"print":"78280fd529","day":"2026-12-25","commit":"25fc5e3c","runs":1},
@@ -462,7 +462,7 @@
       "silithus": {"print":"7abf0bece9","day":"2026-12-25","commit":"6779d81b","runs":1},
       "silverpine": {"print":"6c188f9909","day":"2026-12-25","commit":"6779d81b","runs":1},
       "slavepens": {"print":"97a9e83103","day":"2026-12-25","commit":"25fc5e3c","runs":1},
-      "snow": {"print":"a2d6613752","day":"2026-12-25","commit":"6779d81b","runs":1},
+      "snow": {"print":"1b4d717377","day":"2026-12-27","commit":"81c0a16b","runs":1},
       "steamvault": {"print":"63fd48fefe","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "stockade": {"print":"c539e035c0","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "stormpeaks": {"print":"88afa87b9c","day":"2026-12-25","commit":"6779d81b","runs":1},
@@ -532,5 +532,5 @@
       "warlock": {"print":"59a7cb06c2","day":"2026-12-25","commit":"6779d81b","runs":1}
     }
   },
-  "shared": {"play":{"print":"fddc193cdb","day":"2026-12-27","commit":"a245736b"},"screen":{"print":"759db10781","day":"2026-12-27","commit":"3cd8ce8c"}}
+  "shared": {"play":{"print":"fddc193cdb","day":"2026-12-27","commit":"a245736b"},"screen":{"print":"7ff2b46d0a","day":"2026-12-27","commit":"81c0a16b"}}
 }
