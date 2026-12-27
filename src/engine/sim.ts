@@ -10,7 +10,7 @@ import { rand } from './rng';
 import {
   ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, gcdOf, OFF_GCD, TOUGH, tough, between, lives, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
-  RAMP, STARTER,
+  RAMP, ZONE_TOP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
   BOSS_CLASS,
   PROFESSIONS, PROC_STUN, ENRAGE, FLURRY, WOUND } from './tuning';
@@ -324,8 +324,8 @@ export function fixCounts(s: State) {
 }
 /** How near a camp wakes, and how far off it goes back to sleep (m): further for a view that sees further (`State.wake`). */
 const wakeOf = (s: State) => s.wake ?? CAMP.wake, sleepOf = (s: State) => wakeOf(s) + CAMP.sleep - CAMP.wake;
-/** A zone's level just now: its own (ZONE_LEVEL), a starting zone's yours as far as STARTER. */
-export const zoneLevelOf = (s: State, k: ZoneKind) => s.bounty && levelOf(k) === 1 ? Math.min(STARTER, s.level) : levelOf(k);
+/** A zone's level just now: yours, held inside its range (ZONE_LEVEL to ZONE_TOP). */
+export const zoneLevelOf = (s: State, k: ZoneKind) => s.bounty ? Math.max(levelOf(k), Math.min(ZONE_TOP[k as WildKind] ?? 0, s.level)) : levelOf(k);
 /** The level of the mobs where you are: the zone's; in the city and the old world's dungeons yours, another continent's always FAR_LEVEL. */
 export const baseOf = (s: State) => { const k = hereKind(s); return s.bounty && !(k in FAR) && (k === 'town' || isRift(k)) ? s.level : zoneLevelOf(s, k); };
 /** The level of a quest handed in here: the zone's. (The first Questfall's: yours, within the zone's band.) */

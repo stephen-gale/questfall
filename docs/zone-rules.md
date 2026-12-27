@@ -22,7 +22,7 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
    (2026-12-25, replacing "as close as possible").
 3. **One fixed map** for everyone (`src/engine/maps/data.ts`), whatever the character's seed (2026-12-17), written by
    `scripts/wow-maps`, never by hand. About twice the ground the zones had before (2026-12-23).
-4. **One fixed level**, close to WoW's own (`ZONE_LEVEL`; Steve 2026-12-25), the same for every mob, quest and boss in it, so the whole zone is one colour to you.
+4. **A range of levels**, WoW's own stopping three short of its top (`RANGE`, `tuning.ts`; Steve 2026-12-27), which the zone rises through with you: every mob, quest and boss in it is your level, held inside the range, so the whole zone is one colour to you.
    Each side must have two white zones at every level (`opening.test.ts`).
 
 ### Settlement
@@ -104,14 +104,14 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
     packs (2026-12-16/18), never the other side of a wall from the rest (`SPREAD.round`, `maps.test.ts`). A third to a half of the map is quiet ground with only a few wildlife (2026-12-17).
 26. **Danger rises with distance from the settlement**: tier 0 beside it, up to 3 far out; the boss's lair far out
     (`maps.test.ts`).
-27. **Mobs are their zone's one level**, not yours (2026-12-25). Murlocs only by water (2026-12-17; `maps.test.ts`).
+27. **Mobs are your level, held inside their zone's range** (2026-12-27). Murlocs only by water (2026-12-17; `maps.test.ts`).
 28. **Enough of a quest's mob in one area** to finish it there, with a quarter to spare (2026-12-18; `maps.test.ts`).
 29. Respawns are by time, not distance (2026-12-17).
 
 ### Quests
 30. **Every zone has a quest board in its settlement** (Steve 2026-12-25; `boardSpot` in `town.ts`), in the middle of the green or close to it (Steve 2026-12-26: "in the centre or near center of the town"), clear of the flight master's wing, at least 4 m from any building's walls and 5 m from any door, and never standing across a door on the screen (Steve 2026-12-26: "Ensure theres a minimum distance between the board and other buildings"; `BOARD`), where a side has quests there; three at a time, all for that zone, handed in there. **Camp fires and cooking spits stand clear** (Steve 2026-12-26: "Looks like a fire hazard being so close something else"): 3 m from any building, tent or fence, 4 m from a door, 2 m from anything else (`FIRE_GAP`, `fireSafe` in `town.ts`).
     No dungeon or raid has quests (2026-12-24, `hasQuests`). A new zone needs enough kinds of mob for sets that differ (`pact.test.ts` checks the board).
-31. **At the zone's level**, whatever yours is (2026-12-25).
+31. **At the zone's level** just now (4, above).
 32. **Only WoW's own kinds of objective**, and only fighting ones: slay, collect from bodies, Wanted, a boss at his lair.
 33. A quest's words must fit every zone it can turn up in (`src/engine/story.ts`): no naming one zone's country.
 34. **No time pressure**: nothing earned runs out with time (`docs/design.md`).
