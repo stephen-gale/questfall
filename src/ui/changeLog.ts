@@ -10,7 +10,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Resources come only from your Primary, and single-target abilities hit one enemy',
     'New Rogue abilities: Slice and Dice, Vanish and Instant Poison',
     'Dodges and parries go by stats and show on the body; weapons are put away after fights',
-    'A painted zone map with a picture for each quest',
+    'A painted zone map with a picture for each quest; no more swing timer',
     'Grass parts, cloaks stream, beasts graze, birds take off, fish jump and lava bubbles',
     'Over 110 more landmarks, and one trainer building for each class in every city',
   ] },
