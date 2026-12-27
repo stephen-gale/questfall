@@ -70,6 +70,10 @@ import { actOf, beastActOf, RECOIL, STORM, stormOf, type Act } from './skillMove
 import { blowOf, dipAt, gaitOf, goAt, moveOf, onBeat, turnsOf, type Gait } from './moves';
 import { Warmer } from './warm';
 import { LavaLife } from './lava';
+import { Wildlife } from './wildlife';
+import { Weather } from './weather';
+import { BOOT, HOOF, PAW, Prints } from './prints';
+import { smokeAt } from './vapours';
 import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, TABLET, U, applyLook, aimAt, applyTone, blobMesh, flatDisc, ON_GROUND, gradeColour, markMob, outline, outlineFor, quickShaders, showOutlines } from './gfx';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -366,6 +370,8 @@ export function mobModels(z: Zone, from: Vec = z.start): ModelKey[] {
 /** How high over a guardian his bar floats: clear of his head, whatever his size. */
 const bossTop = (t: EnemyType, more = 0) => { const h = guardianOf(t) && heightOf(t as ModelKey); return h ? Math.max(2.2, h * 0.92) + more : undefined; };
 /** The clip an enemy stands about in. */
+/** The mobs that go on hooves. */
+const HOOFED = /stag|boar|kodo|horse|elekk|talbuk|zhevra|giraffe|ram|goat|clefthoof|caribou|elk|centaur|dryad|thunderlizard|rhino|mammoth|bull/;
 export const idleClip = (type: EnemyType) => CLIPS[type].idle;
 /** A zone's light (View.LIGHT, LOOKS): a wild zone its biome's, the city the forest's. */
 const lightOf = (seed: number): DungeonKind => { const z = zone(seed); if (z.kind !== 'town') return z.dungeons[0]?.kind ?? 'forest'; const l = lookOf(sceneKind(seed)); return l === 'town' ? 'forest' : l; };
@@ -840,6 +846,8 @@ export class View {
   readonly scene = new THREE.Scene();
   readonly camera = new THREE.PerspectiveCamera(TOP_FOV, 1, 0.3, 140);
   readonly fx: Fx;
+  private wildlife: Wildlife; // birds, butterflies and fish
+  readonly weather: Weather; private prints: Prints;
   world: WorldView;
   private folk: Folk;
   readonly rift: Portal;
@@ -986,6 +994,7 @@ export class View {
     // (level tags drawn before the game's font had loaded are redrawn once it has)
     void document.fonts?.ready.then(() => { this.tags.clear(); for (const v of this.enemies.values()) v.lvlKey = ''; });
     this.fx = new Fx(this.scene, this.camera, popLayer);
+    this.wildlife = new Wildlife(this.scene, this.fx.ripples); this.weather = new Weather(this.scene); this.prints = new Prints(this.scene);
     this.meteors = new Meteors(this.fx);
     this.looks = new SkillLooks(this.fx, () => this.player.root.position); this.skillFx = new SkillFx(this.scene, this.fx, this.looks, this.spot);
     this.warmer = new Warmer(this.renderer, this.scene, this.camera);
@@ -1020,6 +1029,7 @@ export class View {
 
   /** The zone's drifting particles (gfx.ts). */
   private ambient = new Ambient();
+  private tar = new LavaLife(this.scene, true); // the crater's tar's
   private lava = new LavaLife(this.scene); // the lava's bubbles and sparks
   /** Put the Graphics settings into effect (gfx.ts; Settings → Graphics). Anti-aliasing waits for the next launch. */
   applyGfx() {
@@ -1384,7 +1394,7 @@ export class View {
       this.folk.reset(zone(s.worldSeed));
     }
     for (const v of this.enemies.values()) this.removeEnemy(v);
-    this.enemies.clear(); this.fx.ripples.clear();
+    this.enemies.clear(); this.fx.ripples.clear(); this.prints.clear();
     for (const b of this.bodies) this.dropBody(b);
     this.bodies = [];
     this.cheer = false; this.dead = false; this.act = null; this.storm = 0;
@@ -1609,6 +1619,7 @@ export class View {
     this.sink = cur.phase === 'dead' ? this.sink + (down - this.sink) * Math.min(1, dt * 3) : down;
     this.player.root.position.set(px, this.alt - this.sink, pz);
     if (wet > 0.02) this.fx.ripples.wade('you', px, pz, p1.mounted ? 0.75 : 0.42, wet, dt, inTar(px, pz));
+    else if (this.alt < 0.1 && cur.phase === 'fight' && !this.ghosted) { const f = p1.mounted ? this.steed?.kind.foot ?? 'hoof' : ''; this.prints.walk('you', px, pz, f ? f === 'paw' ? PAW : HOOF : BOOT, f ? 0.42 : 0.36, f ? 0.55 : 0.3); }
     this.drawShield(p1.shield ?? 0, px, pz, realDt);
     this.player.root.rotation.y = lerpAngle(p0.facing, p1.facing, alpha);
     this.playerShadow.position.set(px, 0.06, pz);
@@ -1729,7 +1740,9 @@ export class View {
     const snap = 40 * SHADOW_REACH[GFX.shadowDist] / this.sun.shadow.mapSize.x, sx = Math.round(px / snap) * snap, sz = Math.round(pz / snap) * snap;
     this.sun.position.set(sx - 8, 26, sz + 6); // high, a little west: short midday shadows
     this.sun.target.position.set(sx, 0, sz - 4);
-    this.fx.update(realDt); this.fx.ripples.update(dt); this.lava.update(px, pz, dt); updateTread(px, pz, dt); stirTime(this.time);
+    this.fx.update(realDt); this.fx.ripples.update(dt); this.lava.update(px, pz, dt); this.tar.update(px, pz, dt);
+    this.weather.update(cur.worldSeed, lightOf(cur.worldSeed), px, pz, dt); this.prints.update(stepOf(zoneKind(cur.worldSeed), cur.place), dt);
+    this.wildlife.update(cur.worldSeed, lightOf(cur.worldSeed), px, pz, !!p1.mounted, () => cur.enemies.filter(e => e.hp > 0).map(e => e.pos), dt); updateTread(px, pz, dt); stirTime(this.time);
     this.updateCamera(px, pz, this.player.root.rotation.y, realDt);
     updateLight(px, pz, this.lampsIn(), this.lightsMoving(), realDt, this.time);
     U.time.value = GLEAM.value = this.time; this.ambient.update(px, pz, this.camera, this.renderer.domElement.height);
@@ -2043,6 +2056,7 @@ export class View {
     v.fig.root.position.y -= v.sunk;
     if (wet >= SHADE_WET) { v.shadow.visible = false; v.shadeless = true; } else if (v.shadeless) { v.shadeless = false; v.shadow.visible = !v.dead && (v.seen ?? 1) === 1; }
     if (wet > 0.02 && v.fig.root.visible && !v.aloft && (v.seen ?? 1) === 1) this.fx.ripples.wade(v.id, x, z, Math.min(2.2, ENEMIES[v.type].radius * (v.fig.body.userData.grown as number)), wet * (v.dead ? 0.45 : 1), dt, inTar(x, z));
+    else if (!v.dead && !v.aloft && v.fig.root.visible && !ALOFT.has(v.type)) { const grown = v.fig.body.userData.grown as number, r = ENEMIES[v.type].radius * grown, boots = !!v.fig.actions.Walking_A; this.prints.walk(v.id, x, z, boots ? BOOT : HOOFED.test(v.type) ? HOOF : PAW, boots ? 0.36 * grown : Math.min(0.9, 0.18 + r * 0.3), boots ? 0.3 * grown : Math.min(1.6, r * 0.9)); }
   }
 
   /** What it does while it's left alone, over its clip (habits.ts): a scratch, a howl, a word with the next one. */
@@ -2830,7 +2844,7 @@ export class View {
    *  follows you so you can always see. */
   private buildCaveBits(s: State) {
     this.scene.remove(this.caveBits); this.caveBits.traverse(o => (o as THREE.Mesh).geometry?.dispose());
-    this.caveBits = new THREE.Group(); this.fires = []; this.fireGlow = []; this.poolLamps = []; this.lava.clear();
+    this.caveBits = new THREE.Group(); this.fires = []; this.fireGlow = []; this.poolLamps = []; this.lava.clear(); this.tar.clear();
     this.scene.add(this.caveBits);
     for (const c of zone(s.worldSeed).dungeons) this.buildDungeonBits(c);
     { const c = zone(s.worldSeed).dungeons[0]; this.fx.rubble.ground(c?.kind, c?.hall); } // (what a blow breaks up out of the ground here)
@@ -2840,6 +2854,7 @@ export class View {
       this.fires.push({ x: c.x, y: 0.62, z: c.z, size: 0.95, colour: 0xff9034, flame: true }); this.fireGlow.push({ x: c.x, z: c.z, r: 4.5, colour: 0xff9a40, k: 0.42 });
     }
     for (const m of fireMeshes(this.fires, this.fireGlow, this.glowTex)) this.caveBits.add(m);
+    { const smoke = smokeAt(zone(s.worldSeed).camps.filter(campFire)); if (smoke) this.caveBits.add(smoke); }
     this.lantern = this.pool(5.5, 0xffc890, 0.18); this.lantern.visible = this.under === 'cave' || this.under === 'crypt'; this.caveBits.add(this.lantern);
   }
 
@@ -2899,6 +2914,7 @@ export class View {
   /** The crater's tar pits (`tarOf`): black and glossy, a band of dark tarry mud round them. */
   private buildTar(pits: Set<string>) {
     this.caveBits.add(wetSheet('water', pits, pits, { shallow: 0x14100e, deep: 0x080606, glow: 0, bank: 0x140e0a, glint: 0.9, foam: 0, murk: 1, still: 0.25 }, 0.05, 2));
+    this.tar.lay(pits, 0x2e2622, 0x5c5048, 0);
   }
 
   private buildDungeonBits(c: Cave) {

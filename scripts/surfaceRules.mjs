@@ -17,8 +17,10 @@ export const TAR = /^lm_tar_pit$/;
 /** Whose upright glowing sheets aren't panes of glass. */
 export const NOT_PANES = /crystal|shard|totem|spine|ogrila|column|naaru|rift|portal|torch|brazier|fire|stele|rune|axis|dg_aqt|dg_vlh|gilded|sanctum$|summon|banner/;
 /** Fires that aren't fire's colour and are modelled as plain cones. */
-export const COLD_FIRE = /coldfire|fel_circle|fel_pits|wraith_stones|org_den|org_lodge_mage|legion|demon_portal|brazier|torch|pyre|fangpit/;
+export const COLD_FIRE = /coldfire|fel_circle|fel_pits|wraith_stones|org_den|org_lodge_mage|legion|demon_portal|brazier|torch|pyre|fangpit|nozronn/;
 /** Glowing points that look like flames and are stone, ice or crystal. */
 export const COLD_STONE = /crystal|shard|torch_ice|icicle|_ice|spike|naaru|tempest_ship|saronit|ruby|titanbridge|waygate|mamcrater|netherwingmine/;
 /** Models that hold slime, lava or the like in something. */
 export const HELD = /slime|slag|vent|ooze|lair|lava|barracks|pits|vat|cauldron|bloom|forge|trough|noxxion|sludge|goo|blood|font|gutter|canal|irontree|fleshwerks|pl_reliquary/;
+/** Whose fires are leaning tongues, twisted as they go up: the kit's own shape for flames isn't there to know them by (the torches left out hold crystals). */
+export const BLAZE = /^dg_(?!(aqr|arc|bot|eye|mar|mec|nex|tk|vau)_torch)\w*(fire|pyre|burn|brush|embers|brazier|firebowls?|hearth|torch|forge)/;

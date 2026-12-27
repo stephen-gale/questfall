@@ -82,7 +82,8 @@ export class LavaLife {
   private domes: THREE.Mesh<THREE.InstancedBufferGeometry>; private flats: THREE.Mesh<THREE.InstancedBufferGeometry>;
   private bub: THREE.InstancedBufferAttribute; private at: THREE.InstancedBufferAttribute; private k: THREE.InstancedBufferAttribute;
 
-  constructor(scene: THREE.Scene) {
+  /** `tar`: a tar pit's instead, slow, dull and dark, with no sparks or light. */
+  constructor(scene: THREE.Scene, private tar = false) {
     const live = (n: number) => new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage) as THREE.InstancedBufferAttribute;
     const make = (from: THREE.BufferGeometry, vertexShader: string, fragmentShader: string, more: THREE.ShaderMaterialParameters) => {
       const g = new THREE.InstancedBufferGeometry(); g.setIndex(from.index); g.setAttribute('position', from.getAttribute('position')); g.instanceCount = 0;
@@ -115,11 +116,11 @@ export class LavaLife {
   private burst(b: Bubble) {
     const big = b.r >= LIFE.bigR[0], still = { vx: 0, vy: 0, vz: 0, t: 0 };
     this.card({ ...still, kind: RING, x: b.x, y: 0.1, z: b.z, size: b.r * 2.6, life: big ? 1.5 : 1.1, seed: b.seed });
-    for (let n = big ? 13 : 4 + Math.floor(Math.random() * 4); n--;) {
-      const a = Math.random() * 6.28, out = (0.5 + Math.random()) * (big ? 1.5 : 0.95), vy = (0.65 + Math.random() * 0.6) * (big ? 5.6 : 3.2);
+    for (let n = this.tar ? 2 : big ? 13 : 4 + Math.floor(Math.random() * 4); n--;) {
+      const a = Math.random() * 6.28, out = (0.5 + Math.random()) * (big ? 1.5 : 0.95), vy = (0.65 + Math.random() * 0.6) * (this.tar ? 2.2 : big ? 5.6 : 3.2);
       this.card({ kind: DROP, x: b.x + Math.cos(a) * b.r * 0.4, y: b.r * 0.5, z: b.z + Math.sin(a) * b.r * 0.4, vx: Math.cos(a) * out, vy, vz: Math.sin(a) * out, size: (0.12 + Math.random() * 0.14) * (big ? 1.5 : 1), t: 0, life: 2 * vy / LIFE.fall + 0.05, seed: Math.random() });
     }
-    flashLight(b.x, b.z, big ? 9 : 5, this.light, big ? 0.7 : 0.4);
+    if (!this.tar) flashLight(b.x, b.z, big ? 9 : 5, this.light, big ? 0.7 : 0.4);
   }
 
   private put(kind: number, x: number, y: number, z: number, size: number, t: number, seed: number) { this.at.setXYZW(this.n, x, y, z, size); this.k.setXYZW(this.n++, kind, t, seed, 0); }
@@ -129,10 +130,10 @@ export class LavaLife {
     const on = this.cells.size > 0 && GFX.particles; this.n = 0;
     if (on && dt > 0) {
       if ((this.next -= dt) < 0) {
-        this.next = LIFE.every; const r = between(Math.random() < LIFE.big ? LIFE.bigR : LIFE.r), p = this.bubbles.length < LIFE.bubbles ? this.spot(x, z, r + 0.9) : null;
-        if (p && !this.bubbles.some(b => Math.hypot(b.x - p.x, b.z - p.z) < b.r + r + 1.5)) this.bubbles.push({ ...p, r, t: 0, life: between(LIFE.swell) * (r > 1 ? 1.4 : 1), seed: Math.random() });
+        this.next = LIFE.every * (this.tar ? 2.5 : 1); const r = between(Math.random() < LIFE.big ? LIFE.bigR : LIFE.r), p = this.bubbles.length < LIFE.bubbles ? this.spot(x, z, r + 0.9) : null;
+        if (p && !this.bubbles.some(b => Math.hypot(b.x - p.x, b.z - p.z) < b.r + r + 1.5)) this.bubbles.push({ ...p, r, t: 0, life: between(LIFE.swell) * (r > 1 ? 1.4 : 1) * (this.tar ? 1.6 : 1), seed: Math.random() });
       }
-      if ((this.nextSpark -= dt) < 0) {
+      if (!this.tar && (this.nextSpark -= dt) < 0) {
         this.nextSpark = LIFE.sparkEvery; const p = this.cards.filter(c => c.kind === SPARK).length < LIFE.sparks ? this.spot(x, z, 0.4) : null;
         if (p) this.card({ kind: SPARK, ...p, y: 0.1, vx: 0.25 + Math.random() * 0.4, vy: 0.7 + Math.random() * 1.1, vz: (Math.random() - 0.5) * 0.5, size: 0.07 + Math.random() * 0.08, t: 0, life: 1.8 + Math.random() * 2, seed: Math.random() });
       }
