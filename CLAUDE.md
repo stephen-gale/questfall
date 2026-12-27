@@ -27,6 +27,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   (`scripts/moves.mjs`), fitted to its own stance by `moveOf` (`src/ui/moves.ts`). When each clip's blow lands is `BEATS` there, measured. How each kind walks, runs, lies dead and
   fights bare-handed is `src/ui/gaits.ts`, **written by** `GAITS=1 node scripts/clipAudit.mjs <ids>`: run it for a new or rebuilt mob, and look at its sheet (`OUT=`). What the player's body does for
   each skill: `src/ui/skillMoves.ts` (a new skill needs its row); `__cast(id)` under `#autotest` presses any skill.
+- **Dings** (Steve 2026-12-27): `src/ui/ding.ts`, one effect in three sizes (`DING`: a level gold, an achievement purple, a new standing green). The light, the drum, the buzz and the banner all land `DING.land` s in: move one, move all (`u_levelUp`, `build-sfx.py`; `#banner.ding`, `style.css`). `__ding('achieve' | 'standing')` under `#autotest`.
 - Feel first: hits need hit-stop, flash, sparks, sound, shake and a buzz; enemy attacks need a readable wind-up.
 - Steve plays on an Android phone in portrait, one-handed: design for 393 × 744 first, tap targets at least 44 px,
   every control reachable by one thumb: a Diablo Immortal-style cluster in the bottom-right corner (big Strike, ability
@@ -80,6 +81,8 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
 - **Footprints** (Steve 2026-12-27; `src/ui/prints.ts`): which ground takes them is `IN`; a new mob that goes on hooves needs its name in `HOOFED` (`view.ts`).
 - **What stirs** (Steve 2026-12-27: "Do all 7"): grass bends under whoever walks (`tread`, `src/ui/tread.ts`; a great blow calls `flatten`) and rolls in gusts; banners, flags and mills' sails are found by their shape as a model loads (`src/ui/stirring.ts`: a new banner is a
   thin sheet cut to a point or a notch, a new mill needs its hub in `MILLS`), capes likewise (`cloak.ts`; yours only); beasts' heads go down to graze or sniff and up to watch you (`grazing.ts`: a new beast goes in one of its lists); a blow's jolt is `JOLT`, heel dust `HEELS` (`view.ts`), the pale bite out of a health bar `bite.ts`.
+- **Idle habits** (Steve 2026-12-27): what mobs do left alone (scratch, howl, sit, talk, twitch) is `src/ui/habits.ts`: a new mob goes in the rows of `WHO` that suit it, a habit is a function posing bones by hand (`poser.ts`: hands put on its own skin, feet held), so no clips are fetched.
+  Look at any with `OUT=<dir> node scripts/habits.mjs yeti:scratchSide,wolf:howl`; `habits.mjs audit` puts every kind through all of its own. Who keeps still long enough to lie or sit down is the engine's `RESTS` (`tuning.ts`).
 - **Weight and give** (Steve 2026-12-27: "Do 1 to 5"; only for show, laid over any clip): leaning, giving way to a dodged, parried, blocked or missed blow, and the chest turned to a target on the run are `src/ui/poise.ts` (its clips: `GUARD`, `view.ts`), a mob's steps as it turns `PIVOT` (`view.ts`), and your weapons put away and drawn `src/ui/sheath.ts`: a new kind of weapon needs its row in `REST` there and `REST_AS` (`gearLook.ts`).
 - **Relief** (`src/ui/relief.ts`): the painted ground and scenery tiles are lit as if raised, once, as they're painted (no cost per frame). Mobs'
   highlights are `STANDOUT` in `gfx.ts`: kept short of white so pale fur and shell keep their shading.

@@ -24,6 +24,9 @@ stats. Everything is saved in the browser (`warrior-character`).
 - **The ding:** each level heals you fully and raises your attributes: **+3 Strength, +2 Stamina, +1 Agility, +1
   Spirit** (from 20 / 20 / 15 / 15 at level 1; only what's above the level-1 values counts, the same as gear's
   points). That's +3% damage, +4 max health, +0.4% crit and 3% faster health back per level, plus a **talent point** every level from level 10. No menu: the fight carries on.
+  What's seen and heard (Steve 2026-12-27; `src/ui/ding.ts`): light drawn in to your feet, then, as the drum lands, a gold column, a seal on the ground, waves going out, motes winding up round you, and the level's
+  number struck on to the screen. Every tenth level is larger, with wings of light. **An achievement** has a smaller one in purple, **a new standing** with a faction a smaller one still in green. One at a time, never
+  behind a card: a quest board you were handing in at comes back 2.6 s after a level.
 - **Level power:** with that Strength, your damage grows **×1.5 every six levels** (the same as enemies' health over six levels), so a fight with a mob of your own level
   takes about the same number of hits at every level; a zone's mobs rise with you only as far as its range (below), so you outgrow a zone as
   you level. A camp mob of your level takes about **twenty-four swings' worth** (enemy health is tripled for the WoW-style
@@ -1248,6 +1251,8 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   where they left off and walk on. Killed, they come back at their own spot. The quest arrow follows them; the map marks their spot.
   A beat keeps **7.5 m** from other mobs' spots, 18 m from a boss, 24 m from a dungeon's way in, 10 m from a settlement, and off the
   roads. Those that never patrol: the wild things that leave you be, bosses, a town's garrison, the dead lying in the ground, and a new character's first pack.
+- **Settling down** (Steve 2026-12-27; `RESTS` in `tuning.ts`). Left alone, wolves, big cats, hyenas, foxes, deer and the folk who keep camps now and then (about one stop in six) stay where they are
+  for **16 to 42 s** rather than pacing on: the beasts lie down, the folk sit, by the fire if there is one. They notice you as far off as ever. Everything else mobs do when idle is only for show (`src/ui/habits.ts`).
 
 ## The biomes' zones: the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains, the jungle, the pirate cove, the red canyons, Moonwood and the Plaguelands
 - **These are the looks** the zones and dungeons share (`docs/zone-maps.md` says which has which). What's said below of where

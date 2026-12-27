@@ -56,9 +56,13 @@ export async function getFile(token: string, path: string): Promise<{ text: stri
   const r = await gh(token, `/repos/${REPO}/contents/${path}?ref=${BRANCH}`, { cache: 'no-store' });
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(`GitHub ${r.status}`);
-  const j = (await r.json()) as { content: string; sha: string };
+  const j = (await r.json()) as { content: string; encoding?: string; sha: string };
   shas.set(path, j.sha);
-  return { text: unb64(j.content), sha: j.sha };
+  if (j.encoding !== 'none') return { text: unb64(j.content), sha: j.sha };
+  // (Over 1 MB GitHub leaves the words out, so they're asked for as they are.)
+  const raw = await gh(token, `/repos/${REPO}/git/blobs/${j.sha}`, { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } });
+  if (!raw.ok) throw new Error(`GitHub ${raw.status}`);
+  return { text: await raw.text(), sha: j.sha };
 }
 
 // Each file's version (sha) from our last read or write. GitHub's read can lag just after a write, so a fresh read may

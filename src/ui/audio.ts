@@ -285,7 +285,7 @@ export const sfx = {
   /** Level-up: our own fanfare in the spirit of WoW's: a deep boom, a swelling brass-and-choir major chord that
    *  opens up, a rising run of bells shimmering over it, all in a big reverb. About 3 s. */
   ding() {
-    if (has('u_levelUp')) { play('u_levelUp', 0.75, { vary: 0, wet: 0.35 }); return; } // (a gong, a soaring chord and a bright shimmer: recorded)
+    if (has('u_levelUp')) { play('u_levelUp', 1, { vary: 0, wet: 0.35 }); return; } // (a rush of air, then a drum, horns, an organ, a harp and bells: recorded. They land 0.27 s in, with the light: ding.ts)
     if (!ctx) return;
     const t0 = ctx.currentTime;
     // The boom underneath.
@@ -446,9 +446,12 @@ export const sfx = {
     burst('lowpass', 300, 60, 1.6, 0.9); tone('sawtooth', 82, 98, 1.4, 0.18); tone('sawtooth', 123, 147, 1.4, 0.1); },
   /** A camp cleared: an old horn blown (recorded). */
   clear() { if (has('u_clear')) { play('u_clear', 0.45, { vary: 0, wet: 0.3 }); return; } [523, 659, 784, 1047].forEach((f, k) => tone('triangle', f, f, 0.35, 0.18, k * 0.09)); },
+  /** A new standing with a faction: the ding's small sister, a drum, a harp and two bells. */
+  standing() { if (has('u_standing')) play('u_standing', 0.9, { vary: 0, wet: 0.25 }); else this.learn(); },
   /** An achievement earned (Steve, 2026-12-20: the horn it had sounded like a debuff): a harp's glissando rising into a
    *  bright enchanted shimmer, a hand bell ringing a major arpeggio up over it (all recorded; tones until they load). */
   achievement() {
+    if (has('u_achieve')) { play('u_achieve', 1, { vary: 0, wet: 0.3 }); return; } // (all of that over a drum and an organ: build-sfx.py)
     if (has('u_questReady') && has('u_questItem')) {
       play('u_questReady', 0.55, { vary: 0, wet: 0.3 });
       if (has('u_shrine')) play('u_shrine', 0.45, { vary: 0, wet: 0.35, delay: 0.12 });
