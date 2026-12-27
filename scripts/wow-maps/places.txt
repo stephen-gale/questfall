@@ -17,7 +17,8 @@
 #     later    came with a later expansion than Wrath of the Lich King
 #     nopic    no picture of it to build from
 #
-# A reason is judged from the wiki's page of the zone, not from a picture of each spot: if one looks wrong in WoW, it is worth a second look.
+# Reasons were judged from the wiki's page of the zone at first, and some two dozen were wrong: 462 were then held against WoW's own picture of the spot (2026-12-27).
+# Look at the picture before giving one. A long page is cut short when it's read: check a zone's list against its wiki category too.
 
 
 # plains
@@ -393,8 +394,8 @@ Harborage
 Misty Reed Post
 Misty Reed Strand
 Misty Valley
-Pool of Tears
-Temple of Atal'Hakkar = Pool of Tears
+Pool of Tears = Temple of Atal'Hakkar
+Temple of Atal'Hakkar
 Itharius's Cave
 Shifting Mire
 Sorrowmurk
@@ -433,7 +434,7 @@ Ruins of Zul'Kunda
 Ruins of Zul'Mamwe
 Savage Coast - land
 Venture Co. Base Camp
-Venture Co. Operations Center = Venture Co. Base Camp
+Venture Co. Operations Center
 Vile Reef - sea
 Yojamba Isle
 Zul'Gurub
@@ -527,8 +528,8 @@ Bloodvenom River - sea
 Deadwood Village
 Emerald Sanctuary
 Felpaw Village
-Irontree Woods - land
-Irontree Cavern - more
+Irontree Woods
+Irontree Cavern = Irontree Woods
 Jadefire Glen
 Jadefire Run
 Jaedenar
@@ -536,9 +537,10 @@ Morlos'Aran
 Ruins of Constellas
 Shatter Scar Vale
 Talonbranch Glade
-Timbermaw Hold = Felpaw Village
+Timbermaw Hold
 
 # moonwood
+Blackfathom Deeps
 Astranaar
 Bathran's Haunt
 Bough Shadow
@@ -715,7 +717,7 @@ Windfury Ridge
 Red Cloud Mesa
 Brambleblade Ravine = The Rolling Plains
 Camp Narache = Red Cloud Mesa
-Kodo Rock - land
+Kodo Rock
 
 # dustwallow
 Alcaz Island - isle
@@ -758,7 +760,7 @@ Ruins of Isildien
 Isle of Dread - isle
 Jademir Lake - sea
 Dream Bough
-Lariss Pavilion - more
+Lariss Pavilion
 Lower Wilds
 Thalanaar - next
 Oneiros
@@ -840,7 +842,7 @@ Hive'Regal
 Hive'Zora
 Ortell's Retreat
 Scarab Wall
-Scarab Dais = The Scarab Wall
+Scarab Dais
 Southwind Village
 Staghelm Point
 Swarming Pillar
@@ -903,6 +905,8 @@ Valley of Bones - land
 Void Ridge
 The Warp Fields
 Zeppelin Crash - small
+Honor Point - small
+Plain of Shards - land
 
 # zangarmarsh
 Ango'rosh Grounds
@@ -1037,7 +1041,7 @@ Bladespire Hold
 Bladespire Outpost - more
 Bloodmaul Camp - more
 Bloodmaul Outpost
-Northmaul Tower - more
+Northmaul Tower
 Southmaul Tower - more
 Bloodmaul Ravine - land
 Boulder'mok - more
@@ -1091,6 +1095,7 @@ Wyrmskull Tunnel - more
 
 # netherstorm
 Area 52
+Arklon Ruins
 Arklonis Ridge - land
 Camp of Boom - small
 Celestial Ridge
@@ -1129,6 +1134,12 @@ Tuluman's Landing
 Voidwind Plateau - land
 Manaforge Ultris
 The Vortex Fields - land
+Rusty Rocket Tavern = Area 52
+Midrealm Post = Eco-Dome Midrealm
+Chapel Yard = Kirin'Var Village
+The Violet Tower = Kirin'Var Village
+Wizard Row = Kirin'Var Village
+Access Shaft Zeon = Manaforge B'naar
 
 # shadowmoon
 The Altar of Damnation
@@ -1227,6 +1238,32 @@ Unu'pe - more
 Valiance Keep
 Warsong Hold
 Winterfin Village
+Sands of Nasam - land
+Steam Springs = The Geyser Fields
+Spire of Blood = Temple City of En'kilah
+Spire of Decay = Temple City of En'kilah
+Spire of Pain = Temple City of En'kilah
+Transborea - land
+The Stormbreaker - unseen
+The Wailing Ziggurat - more
+Warsong Farms Outpost - small
+Torp's Farm - small
+Warsong Granary - small
+Warsong Slaughterhouse - small
+Mightstone Quarry - more
+The Westrift - land
+Winterfin Retreat - more
+Saragosa's Landing = The Nexus
+Winterfin Caverns = Winterfin Village
+Bor's Anvil - sea
+Bor's Hammer - sea
+Kur Drakkar - sea
+Serpent's Maw - isle
+Coast of Idols - land
+Farshire Fields = Farshire
+Krom's Landing = Garrosh's Landing
+Magnamoth Caverns = Magmoth
+Transitus Stair = Amber Ledge
 
 # howlingfjord
 The Ancient Lift
@@ -1250,7 +1287,7 @@ Utgarde Catacombs = Utgarde Keep
 Valgarde
 Wyrmskull Village - more
 Ember Clutch
-Ember Spear Tower - more
+Ember Spear Tower
 Excavation Lift - more
 Explorers' League Outpost
 Falls of Ymiron - sea
@@ -1273,7 +1310,7 @@ Gjalerbron
 Winter's Terrace = Gjalerbron
 The Waking Halls = Gjalerbron
 Halgrind
-Ivald's Ruin - more
+Ivald's Ruin
 Lake Cauldros - sea
 Cauldros Isle
 Lydell's Ambush - small
@@ -1295,6 +1332,7 @@ West Spear Tower - more
 Westguard Keep
 Whisper Gulch - land
 Winter's Breath Lake - sea
+Westguard Inn = Westguard Keep
 
 # dragonblight
 Agmar's Hammer
@@ -1348,9 +1386,9 @@ Maw of Neltharion = Obsidian Dragonshrine
 Onslaught Base Camp = New Hearthglen
 Path of the Titans - land
 The Pit of Narjun = Azjol-Nerub
-Scarlet Point - more
+Scarlet Point = Scarlet Tower
 Frostmourne Cavern - unseen
-Scarlet Tower - more
+Scarlet Tower
 Snowfall Glade
 Stars' Rest
 Vengeance Pass - land
@@ -1382,7 +1420,7 @@ Drak'Tharon Keep
 Dun Argol
 Duskhowl Den - more
 Eastwind Shore - land
-Evergreen Trading Post - more
+Evergreen Trading Post
 Forest's Edge Post - more
 The Forgotten Overlook - small
 Granite Springs
@@ -1407,9 +1445,9 @@ Venture Bay
 Voldrune
 Voldrune Dwelling = Voldrune
 Vordrassil Pass - land
-Vordrassil's Heart = Grizzlemaw
-Vordrassil's Limb = Grizzlemaw
-Vordrassil's Tears = Grizzlemaw
+Vordrassil's Heart
+Vordrassil's Limb = Vordrassil's Heart
+Vordrassil's Tears = Vordrassil's Heart
 Westfall Brigade Encampment
 White Pine Trading Post - more
 Zeb'Halak
@@ -1449,7 +1487,7 @@ Rageclaw Den - more
 Rageclaw Lake - sea
 Reliquary of Agony = Zeramas
 Zeramas
-Zim'Abwa - more
+Zim'Abwa
 Zim'Rhuk - more
 Zim'Torga
 Zol'Heb - more
@@ -1458,7 +1496,7 @@ Zol'Maz Stronghold
 # sholazar
 Bittertide Lake - sea
 The Bonefields - land
-The Bones of Nozronn = Hardknuckle Clearing
+The Bones of Nozronn
 Death's Hand Encampment
 Dorian's Outpost
 Frenzyheart Hill
@@ -1543,8 +1581,8 @@ Temple of Storms
 Terrace of the Makers
 The Inventor's Library
 Mimir's Workshop - more
-Temple of Invention - more
-Temple of Order - more
+Temple of Invention
+Temple of Order
 Temple of Winter
 Thunderfall
 Uldis - more
@@ -1584,7 +1622,7 @@ Balargarde Fortress = Jotunheim
 Battlescar Spire = Jotunheim
 Death's Rise
 Halls of the Ancestors = Jotunheim
-Kul'galar Keep = Jotunheim
+Kul'galar Keep
 Njorndar Village = Jotunheim
 Savage Ledge = Ymirheim
 Ufrang's Hall = Jotunheim
@@ -1595,7 +1633,7 @@ Valhalas
 Malykriss: The Vile Hold - unseen
 Mord'rethar: The Death Gate
 Onslaught Harbor
-The Crimson Cathedral = Onslaught Harbor
+The Crimson Cathedral
 The Hidden Hollow - small
 The Pit of Fiends - more
 Quel'Delar's Rest - small
@@ -1631,10 +1669,10 @@ Violet Stand
 # wintergrasp
 The Broken Temple
 The Cauldron of Flames
-Central Bridge - small
+Central Bridge
 The Chilled Quagmire - land
 Eastern Bridge - small
-Eastspark Workshop = Eastpark Workshop
+Eastspark Workshop
 Flamewatch Tower
 The Forest of Shadows
 Glacial Falls
@@ -1642,7 +1680,7 @@ Shadowsight Tower
 The Steppe of Life
 The Sunken Ring
 Western Bridge - small
-Westspark Workshop = Westpark Workshop
+Westspark Workshop
 Winter's Edge Tower
 Wintergrasp Fortress
 
@@ -1678,6 +1716,8 @@ Elrendar Falls - sea
 Elrendar River - sea
 Lake Elrendar - sea
 The Living Wood
+Brightwing Estate - later
+Watha'nan Crypts - later
 
 # ghostlands
 Amani Mountains - land
@@ -1717,6 +1757,7 @@ Toryl Estate = Andilien Estate
 Thas'alah - small
 Elfgate - later
 Greenwood Pass - land
+Tower of the Damned = Deatholme
 
 # azuremyst
 Ammen Ford - land

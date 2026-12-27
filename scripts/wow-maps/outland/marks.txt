@@ -121,6 +121,7 @@ Bash'ir Landing|etherealcamp|52,15
 Razor Ridge|bladespires|68,64
 Veil Lashh|arakkoavillage|37,79
 Veil Ruuan|arakkoavillage|65,28
+Northmaul Tower|maultower|44,69
 @netherstorm|Netherstorm|Area 52|canyons
 The Stormspire|stormspire|45,34
 Cosmowrench|goblinfort|66,67

@@ -1,0 +1,344 @@
+# Landmarks drawn with a model several places share (a pond, a cave, a camp), not one of their own, by zone. src/engine/census.test.ts reads this.
+# Looked at beside WoW's picture of the place, 2026-12-27 (218 of them; open water, waterfalls and the like weren't): ten were wrong and have their own now.
+# To add one, look at WoW's picture first: a name that's there says nothing of whether it looks right (the Temple of Arkkoran was a heap of stones).
+# plains
+Northshire Valley
+Crystal Lake
+Hogger's Hollow
+# haunted
+Brightwood Grove
+The Darkened Bank
+The Hushed Bank
+# westfall
+The Dagger Hills
+The Dust Plains
+# redridge
+Lake Everstill
+Stonewatch Falls
+Redridge Canyons
+Lakeridge Highway
+# dunmorogh
+Coldridge Valley
+Gol'Bolar Quarry
+Brewnall Village
+Helm's Bed Lake
+Chill Breeze Valley
+Shimmer Ridge
+Amberstill Ranch
+South Gate Outpost
+# lochmodan
+Stonewrought Dam
+The Loch
+Stonesplinter Valley
+Valley of Kings
+Grizzlepaw Ridge
+# wetlands
+Saltspray Glen
+Sundown Marsh
+The Green Belt
+Ironbeard's Tomb
+Black Channel Marsh
+Mosshide Fen
+Thelgen Rock
+Bluegill Marsh
+# arathi
+Thandol Span
+# hillsbrad
+Darrow Hill
+Eastern Strand
+Western Strand
+# alterac
+Gavin's Naze
+Sofera's Naze
+Misty Shore
+The Headland
+Corrahn's Dagger
+Gallows' Corner
+# hinterlands
+The Overlook Cliffs
+Skulk Rock
+Shadra'Alor
+Plaguemist Ravine
+Valorwind Lake
+Aerie Peak
+# silverpine
+The Skittering Dark
+Beren's Peril
+The Decrepit Ferry
+The Dead Fields
+The Shining Strand
+North Tide's Hollow
+# tirisfal
+The Bulwark
+Whispering Gardens
+Brightwater Lake
+Stillwater Pond
+Nightmare Vale
+Venomweb Vale
+Ruins of Lordaeron
+The Zeppelin Tower
+# plague
+The Weeping Cave
+Thondroril River
+The Bulwark
+Uther's Tomb
+# epl
+The Undercroft
+Corin's Crossing
+Lake Mereldar
+Pestilent Scar
+The Infectis Scar
+Blackwood Lake
+Terrordale
+# badlands
+Apocryphan's Rest
+Lethlor Ravine
+Valley of Fangs
+The Dustbowl
+Mirage Flats
+# searinggorge
+The Cauldron
+Blackchar Cave
+Tanner Camp
+Dustfire Valley
+The Sea of Cinders
+The Iron Path
+# peaks
+Ruins of Thaurissan
+The Pillar of Ash
+Blackrock Mountain
+Altar of Storms
+Terror Wing Path
+Draco'dar
+The Slag Pit
+Slither Rock
+# swamp
+Misty Valley
+Misty Reed Strand
+The Harborage
+Itharius's Cave
+Sorrowmurk
+Splinterspear Junction
+The Shifting Mire
+# blastedlands
+The Dark Gate
+The Tainted Scar
+Rise of the Defiler
+Altar of Storms
+# deadwind
+The Master's Cellar
+# jungle
+Lake Nazferiti
+Rebel Camp
+Zuuldaia Ruins
+Crystalvein Mine
+Ruins of Jubuwal
+Mistvale Valley
+Venture Co. Base Camp
+Gurubashi Arena
+# teldrassil
+Lake Al'Ameth
+Wellspring Lake
+Pools of Arlithrien
+Darnassus
+# darkshore
+Grove of the Ancients
+The Long Wash
+Mist's Edge
+# moonwood
+The Shrine of Aessina
+Fire Scar Shrine
+The Howling Vale
+Mystral Lake
+Fallen Sky Lake
+Night Run
+Felfire Hill
+Warsong Lumber Camp
+# canyons
+Webwinder Path
+Windshear Crag
+Mirkfallon Lake
+Grimtotem Post
+Boulderslide Ravine
+Sishir Canyon
+Cragpool Lake
+# barrens
+Far Watch Post
+Boulder Lode Mine
+The Sludge Fen
+The Forgotten Pools
+Lushwater Oasis
+The Stagnant Oasis
+Field of Giants
+The Merchant Coast
+Grol'dom Farm
+# durotar
+Thunder Ridge
+Skull Rock
+Southfury River
+Burning Blade Coven
+The Zeppelin Tower
+# mulgore
+The Ravaged Caravan
+Red Rocks
+The Venture Co. Mine
+Winterhoof Water Well
+Thunderhorn Water Well
+Wildmane Water Well
+Palemane Rock
+The Golden Plains
+# thousandneedles
+Darkcloud Pinnacle
+Splithoof Crag
+The Great Lift
+Tahonda Ruins
+Whitereach Post
+# desolace
+Shadowprey Village
+Kodo Graveyard
+Mannoroc Coven
+Shadowbreak Ravine
+# forest
+Grimtotem Compound
+The Forgotten Coast
+The Twin Colossals
+Lower Wilds
+Woodpaw Hills
+# dustwallow
+The Quagmire
+Witch Hill
+The Den of Flame
+Wyrmbog
+Darkmist Cavern
+Onyxia's Lair
+# desert
+Noonshade Ruins
+Broken Pillar
+Caverns of Time
+Southbreak Shore
+Abyssal Sands
+Steamwheedle Port
+Sandsorrow Watch
+The Gaping Chasm
+Eastmoon Ruins
+Waterspring Field
+Valley of the Watchers
+Southmoon Ruins
+# crater
+Fire Plume Ridge
+Lakkari Tar Pits
+Terror Run
+The Marshlands
+Ironstone Plateau
+The Eastern Pylon
+The Western Pylon
+# silithus
+The Scarab Wall
+The Crystal Vale
+Bones of Grakkarond
+# cove
+Jagged Reef
+Southridge Beach
+Valormok
+Shadowsong Shrine
+Lake Mennar
+The Shattered Strand
+# felwood
+Bloodvenom Falls
+Shatter Scar Vale
+Jadefire Glen
+# snow
+Frostsaber Rock
+Darkwhisper Gorge
+Lake Kel'Theril
+Frostwhisper Gorge
+Mazthoril
+The Hidden Grove
+Moon Horror Den
+# moonglade
+Lake Elune'ara
+The Moon Bridge
+Glade of the Sleepers
+# borean
+Riplash Strand
+Coldrock Quarry
+Death's Stand
+Bor'gorok Outpost
+The Mammoth Plains
+Steeljaw's Caravan
+D.E.H.T.A. Encampments
+# howlingfjord
+Vengeance Landing
+Gjalerbron
+Ember Clutch
+Baelgun's Excavation Site
+Steel Gate
+Explorers' League Outpost
+Vibrant Glade
+Apothecary Camp
+# dragonblight
+The Carrion Fields
+The Forgotten Shore
+Light's Trust
+Indu'le Village
+Lake Indu'le
+# grizzly
+Drak'Tharon Keep
+Venture Bay
+Zeb'Halak
+Ursoc's Den
+# zuldrak
+Zim'Torga
+Ebon Watch
+Light's Breach
+Thrym's End
+Zol'Maz Stronghold
+Drak'Sotra Fields
+Drak'Tharon Overlook
+# sholazar
+River's Heart
+The Avalanche
+The Sapphire Hive
+Death's Hand Encampment
+The Lost Lands
+The Stormwright's Shelf
+Wildgrowth Mangal
+Swindlegrin's Dig
+Hardknuckle Clearing
+# stormpeaks
+Grom'arsh Crash-Site
+Snowdrift Plains
+Garm's Bane
+Frostfield Lake
+Sparksocket Minefield
+# icecrown
+The Bombardment
+Valley of Echoes
+The Weeping Quarry
+The Broken Front
+Death's Rise
+The Conflagration
+# crystalsong
+Forlorn Woods
+The Decrepit Flow
+The Twilight Rivulet
+# wintergrasp
+The Cauldron of Flames
+The Forest of Shadows
+Glacial Falls
+# hellfire
+The Dark Portal
+Expedition Armory
+# zangarmarsh
+The Hewn Bog
+# terokkar
+Refugee Caravan
+Carrion Hill
+# nagrand
+Southwind Cleft
+# bladesedge
+Toshley's Station
+Vim'gol's Circle
+Skald
+# netherstorm
+The Heap

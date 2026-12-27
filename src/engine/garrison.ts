@@ -63,9 +63,9 @@ export const placeTag = (name: string): string => {
 /** What one of a garrison is called, standing where it does. */
 export const guardName = (t: GarrisonType, place: string) => `${placeTag(place)} ${GARRISON[t].label}`;
 
-/** Garrisons: how far apart their packs stand (m), how near another camp may be, how many packs a town and a post have, how far
+/** Garrisons: how far apart their packs stand (m), how near another camp may be (`tight`: where there's no room else), how many packs a town and a post have, how far
  *  out from a landmark's foot they stand; the first `area` they're numbered from (clear of the map's own pockets). */
-export const HOLD = { gap: 12.5, camps: 11, town: 8, post: 4, ring: [3, 17], area: 1000 } as const;
+export const HOLD = { gap: 12.5, camps: 11, tight: 8, town: 8, post: 4, ring: [3, 17], area: 1000 } as const;
 
 /** A garrison's packs: `from` spots (tried in a random order), each people by its share, by turns hand to hand and from afar. */
 export function garrisonCamps(seed: number, spots: Vec[], most: number, peoples: [Garrisoned, number][], ok: (p: Vec) => boolean): { x: number; z: number; type: GarrisonType }[] {
