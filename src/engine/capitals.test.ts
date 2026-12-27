@@ -124,5 +124,5 @@ describe('the big button reaches every building it uses from its door, however w
   });
   it.each(SIDES.flatMap(side => PARTS.map(part => [side, part] as const)))("in the %s's settlements, part %i", (side, part) => {
     expect(ZONES.filter((_, i) => i % PARTS.length === part).flatMap(k => far(zoneSeed(home(side, CITIES[side][0]), k), `${side} ${k}`, ['t_market_']))).toEqual([]);
-  });
+  }, 15000); // (each lays out a dozen settlements)
 });

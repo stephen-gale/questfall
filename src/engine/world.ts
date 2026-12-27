@@ -13,8 +13,8 @@ import { holdTier } from './assaults';
 import { garrisonCamps, HOLD, sideHeld, type Garrisoned } from './garrison';
 import { settleOf } from './settlements';
 import { flierOf, peoplesOf, type Beast } from './peoples';
-import { layCapital } from './capitals';
-import { layOrgrimar } from './orgrimar';
+import { layCapital, outOfCapital } from './capitals';
+import { layOrgrimar, outOf } from './orgrimar';
 import { CITY_LABEL, cityOf, cityless, otherSide, sideOf, type Capital, type Faction } from './sides';
 import { enliven } from './townLife';
 import { GRAND, SETTLEMENT, SIDE_OUT, TOWN, inTown, layTown, walledOf, type Side, type Town } from './town';
@@ -630,7 +630,7 @@ function townZone(seed: number): Zone {
 
 /** A city cut from its own plan rather than walled (Orgrimmar's canyon, and every capital in capitals/), whatever stands round it there as far as the camera sees. */
 function openZone(town: Town, seed: number): Zone {
-  const M = 4; enliven(town, seed);
+  const M = 4, city = cityOf(seed); enliven(town, seed, city === 'orgrimar' ? outOf : city === 'kingsreach' ? undefined : (x, z) => outOfCapital(city, x, z));
   return { kind: 'town', name: town.name, start: { ...town.flight.land }, flight: town.flight, startIn: 'forest', town, townCells: cellsOf(town), bounds: { x0: town.x - town.wide / 2 - M, z0: town.z - town.deep / 2 - M, x1: town.x + town.wide / 2 + M, z1: town.z + town.deep / 2 + M },
     woods: [{ name: town.name }], woodOf: new Map(), lairs: {}, paths: town.streets.map(([a, b]) => [a, b]), camps: [], ruins: { x: 1e5, z: 1e5, r: 0 }, dungeons: [], chunks: Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill('forest')), ridges: [], siteCells: new Map() };
 }

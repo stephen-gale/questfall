@@ -19,10 +19,10 @@ function lives(t: Town, name: string) {
   const P = placesOf(t); expect(P.length, name).toBeGreaterThan(3);
   P.slice(0, 8).forEach((p, i) => {
     const to = P[(i * 5 + 3) % P.length].at, way = wayTo(t, p.at, to); expect(way, `${name}: ${i}`).toBeTruthy(); let a = p.at;
-    for (const b of way!) { const n = Math.ceil(off(a, b) * 2); for (let k = 1; k <= n; k++) { const at = { x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n }; for (const q of t.pieces) if (q.r > 0) expect(off(at, q), `${name}: ${i} past ${q.kind}`).toBeGreaterThan(q.r + 0.25); } a = b; }
+    for (const b of way!) { const n = Math.ceil(off(a, b) * 2); for (let k = 1; k <= n; k++) { const at = { x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n }, hit = t.pieces.find(q => q.r > 0 && off(at, q) < q.r + 0.25); if (hit) expect.fail(`${name}: ${i} through ${hit.kind}`); } a = b; }
   });
 }
 describe("a town's people", () => {
-  it.each(SIDES)("in the %s's cities, a crowd of them", side => { for (const c of CITIES[side]) { const t = zone(zoneSeed(withCity(seedFor(7, side), c), 'town')).town!; lives(t, c); expect(t.folk.length, c).toBeGreaterThan(44); expect(t.folk.length, c).toBeLessThan(70); } });
+  it.each(SIDES.flatMap(side => CITIES[side].map(c => [side, c] as const)))("in the %s's %s, a crowd of them", (side, c) => { const t = zone(zoneSeed(withCity(seedFor(7, side), c), 'town')).town!; lives(t, c); expect(t.folk.length, c).toBeGreaterThan(44); expect(t.folk.length, c).toBeLessThan(70); });
   it.each(SIDES)("in the %s's settlements", side => { ZONES.filter((k, i) => hasQuests(k) && i % 10 === (side === 'horde' ? 1 : 6)).forEach(k => lives(zone(zoneSeed(seedFor(7, side), k)).town!, k)); });
 });

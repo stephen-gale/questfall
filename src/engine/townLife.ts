@@ -3,7 +3,6 @@
 // someone. All of it only for show: nothing here is in anyone's way, and nothing in the game waits on it. This sets out who and where, once, as a town
 // is laid out (on numbers of its own, so nothing else moves); how they go about it is src/ui/folk.ts.
 import { rand } from './rng';
-import { RIM } from './capitals/lay';
 import { cityOf, type City } from './sides';
 import { doorOf, FIRE, FIRE_GAP, segDist, type Town } from './town';
 import type { Vec } from './types';
@@ -32,6 +31,8 @@ export const isGuard = (kind: string) => /^folk_(guard|ebon|knight|rogue)_/.test
 const STEP = 0.5;
 export interface Ground { x0: number; z0: number; w: number; h: number; free: Uint8Array; easy: Uint8Array }
 const grounds = new WeakMap<Town, Ground>();
+/** How far a point is past the edge of a city cut from its own plan (Orgrimmar, the capitals): `enliven` is told. */
+const edges = new WeakMap<Town, (x: number, z: number) => number>();
 export function groundOf(t: Town): Ground {
   let g = grounds.get(t); if (g) return g;
   const x0 = t.x - t.wide / 2 + 1, z0 = t.z - t.deep / 2 + 1, w = Math.floor((t.wide - 2) / STEP), h = Math.floor((t.deep - 2) / STEP), open = new Uint8Array(w * h).fill(1), free = new Uint8Array(w * h), easy = new Uint8Array(w * h);
@@ -40,10 +41,10 @@ export function groundOf(t: Town): Ground {
   };
   for (const p of t.pieces) {
     // (Round what's solid, and round what you may walk through but nobody would: barrels, stores, the flight master's flag.)
-    // (A canyon's or a capital's edge is a row of posts just past it: a little further in from those.)
-    const r = p.r > 0 ? p.r + LIFE.wall + (t.canyon && p.kind === '_wall' && p.r === RIM.r ? 0.35 : 0) : /^t_(barrel|crate|sack|bucket|lumber|wheelbarrow)|^lm_(firepit|tl_)/.test(p.kind) ? (/lumber|crates_long|wheelbarrow|firepit/.test(p.kind) ? 1.1 : 0.7) : 0;
+    const r = p.r > 0 ? p.r + LIFE.wall : /^t_(barrel|crate|sack|bucket|lumber|wheelbarrow)|^lm_(firepit|tl_)/.test(p.kind) ? (/lumber|crates_long|wheelbarrow|firepit/.test(p.kind) ? 1.1 : 0.7) : 0;
     if (r) near(p.x, p.z, r, (k, x, z) => { if (Math.hypot(x - p.x, z - p.z) < r) open[k] = 0; });
   }
+  const past = edges.get(t); if (past) for (let k = 0; k < w * h; k++) if (open[k] && past(x0 + (k % w) * STEP - t.x, z0 + Math.floor(k / w) * STEP - t.z) > -0.4) open[k] = 0;
   for (const [ways, wide] of [[t.streets, 1.8], [t.lanes, 1]] as const) for (const [a, b] of ways) {
     const L = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(L / wide);
     for (let k = 0; k <= n; k++) near(a.x + (b.x - a.x) * k / (n || 1), a.z + (b.z - a.z) * k / (n || 1), wide, i => { easy[i] = 1; });
@@ -111,8 +112,9 @@ export function placesOf(t: Town): Place[] {
   return out;
 }
 
-/** Sets a town's people about their day: `seed` its zone's. */
-export function enliven(t: Town, seed: number) {
+/** Sets a town's people about their day: `seed` its zone's, `past` how far a point is past the edge of a city that has one of its own. */
+export function enliven(t: Town, seed: number, past?: (x: number, z: number) => number) {
+  if (past) edges.set(t, past);
   const city = t.wide > 60, n = city ? LIFE.city : LIFE.settlement;
   let s = (Math.round(t.x * 31 + t.z * 17 + t.pieces.length * 7) ^ 0x51f7a3) >>> 0; const r = () => { let v: number; [v, s] = rand(s); return v; };
   // (A capital's plan has forty standing in pairs: most of them have something to do now.)
