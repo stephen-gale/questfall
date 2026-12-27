@@ -166,7 +166,7 @@
       "canyons": {"print":"b13ddc78ba","day":"2026-12-27","commit":"edf6e86f6","runs":10},
       "cave": {"print":"605f249ab3","day":"2026-12-23","commit":"6056995","runs":9},
       "cove": {"print":"e17a3ca535","day":"2026-12-25","commit":"f2a56ba5","runs":10},
-      "crater": {"print":"19cb074c46","day":"2026-12-25","commit":"f2a56ba5","runs":10},
+      "crater": {"print":"ed7db892fc","day":"2026-12-27","commit":"171054ad","runs":10},
       "crypt": {"print":"c0a6b123cf","day":"2026-12-23","commit":"6056995","runs":9},
       "crystalsong": {"print":"741ba23326","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "culling": {"print":"bd376b9775","day":"2026-12-24","commit":"d81cfa1c","runs":3},
@@ -222,11 +222,11 @@
       "peaks": {"print":"5660c61d02","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "pitofsaron": {"print":"4b3a75bb83","day":"2026-12-24","commit":"d81cfa1c","runs":3},
       "plague": {"print":"7a550dba1d","day":"2026-12-25","commit":"f2a56ba5","runs":10},
-      "plains": {"print":"684842519d","day":"2026-12-25","commit":"f2a56ba5","runs":10},
+      "plains": {"print":"6d93e4b100","day":"2026-12-27","commit":"171054ad","runs":10},
       "ragefire": {"print":"3cc3eaa53d","day":"2026-12-23","commit":"6056995","runs":9},
       "razorfendowns": {"print":"f6e878c85e","day":"2026-12-23","commit":"6056995","runs":9},
       "razorfenkraul": {"print":"a6da4f0fa4","day":"2026-12-23","commit":"6056995","runs":9},
-      "redridge": {"print":"a55a36a4e8","day":"2026-12-25","commit":"c20fe223","runs":10},
+      "redridge": {"print":"46d02faf02","day":"2026-12-27","commit":"171054ad","runs":10},
       "scarletarmoury": {"print":"c7be853dd1","day":"2026-12-23","commit":"6056995","runs":9},
       "scarletcathedral": {"print":"4e582c5860","day":"2026-12-23","commit":"6056995","runs":9},
       "scarletgraveyard": {"print":"a4ed291fc0","day":"2026-12-23","commit":"6056995","runs":9},
@@ -532,5 +532,5 @@
       "warlock": {"print":"59a7cb06c2","day":"2026-12-25","commit":"6779d81b","runs":1}
     }
   },
-  "shared": {"play":{"print":"ac4b4707dd","day":"2026-12-27","commit":"2ca0a898"},"screen":{"print":"4bd9bdbe5f","day":"2026-12-27","commit":"2ca0a898"}}
+  "shared": {"play":{"print":"df37da8473","day":"2026-12-27","commit":"171054ad"},"screen":{"print":"4bd9bdbe5f","day":"2026-12-27","commit":"2ca0a898"}}
 }

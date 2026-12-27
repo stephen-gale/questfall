@@ -1460,6 +1460,14 @@ export const ARPG = { pack: [[1, 3], [20, 4]] as [number, number][], out: 2, cro
    *  after the last, none later than `last`. */
   rain: { first: 0.4, step: 0.06, last: 0.8 } };
 
+/** Out in the zones (Steve 2026-12-27: "I never fear for my health ... I don't want a challenge but for it to feel a little more
+ *  purposeful"; he chose 2.5 times and less back a kill): an ordinary mob's blows and shots land `blow` × as hard, [its level, times],
+ *  straight between them (the starting zones ease in), a kind that hits harder than `like` less so, to the power `close` (a devilsaur's
+ *  took a third of your health already in two), and a kill gives back `heal` of your health where a dungeon's gives ARPG.heal.
+ *  A rare elite's or an outlaw's are as hard as the rest's, no harder; a boss and whoever fights beside him, and a mob's blows on your pet, are as they were.
+ *  `bear`: a Druid in Bear Form, with no shield to block with, takes this share of it (WoW's thick hide): below 20 she fell five times as often as a Warrior. */
+export const FIELD = { blow: [[1, 1.25], [10, 2.5]] as [number, number][], like: 16, close: 0.6, heal: 0.03, bear: 0.65 };
+
 /** How tough an ordinary mob is beside its health above (Steve 2026-12-25, "WoW pace and WoW packs"): [level, times], straight
  *  between them, so one lasts about 6 s of your moves at every level (yours grow faster than its health does from 40 on).
  *  The kinds are drawn together about `like`, their health's distance from it to the power `close` (a wolf had a tenth of an

@@ -62,7 +62,7 @@ import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigsOf, hallOf, popsOf, slotSkill
 import { hintDue, keepHints, loadHints, runOn, type HintId, type Straight } from './ui/hints';
 import { SLOTS_HELD, loadoutOf, setFor, withSkill, type Loadout } from './ui/loadout';
 import { LOCAL_NAMES } from './ui/localNames';
-import { IDENTITY, ownBleed, SKILLS, skillOf, type GroundDef, type Skill } from './engine/skills';
+import { IDENTITY, SYNERGY, ownBleed, SKILLS, skillOf, type GroundDef, type Skill } from './engine/skills';
 import { setsWorn } from './ui/gearLook';
 import { fetchWorn } from './ui/tierSets';
 import { heroOf } from './ui/physique';
@@ -445,21 +445,21 @@ async function start() {
   const LEARN_LINE: Record<string, string> = {
     ...Object.fromEntries(Object.entries(SKILLS).map(([id, k]) => [id, k.line])),
     heroic: 'Strikes instantly for heavy damage', charge: 'Rushes to an enemy and stuns it. Generates Rage', cleave: 'Strikes two enemies',
-    rend: 'Makes your target and two enemies near it bleed', thunderclap: 'Damages and slows all nearby enemies', overpower: 'Deals heavy damage. Usable after a dodge or parry',
+    rend: 'Makes your target and two enemies near it bleed. May ready Overpower', thunderclap: 'Damages and slows all nearby enemies', overpower: 'Deals heavy damage. Usable after a dodge or parry, or when Rend readies it',
     arcane: 'Deals heavy damage instantly', concussive: 'Damages and slows your target. Generates Focus', multishot: 'Shoots your target and four enemies near it', sting: 'Poisons your target and two enemies near it',
     mark: 'Arcane Shot increases the damage your target takes', rapidfire: 'Shoots your target. Usable after a critical strike', pierce: 'Auto Shot also strikes the enemy behind your target', pet: 'Summons a beast to fight for you. Tamed at the archery range', sunder: 'Heroic Strike increases the damage your target takes', killshot: 'Deals heavy damage. Usable on enemies under 20% health', trap: 'Places a trap that slows enemies\' attacks', quiver: 'Allows you to wear a quiver',
     ...Object.fromEntries((['pummel', 'scatter', 'kick', 'rebuke', 'bash', 'counterspell', 'silence', 'spelllock', 'windshear', 'throttle'] as const).map(id => [id, 'Interrupts your target\'s spell'])),
     execute: 'Deals heavy damage. Usable on enemies under 20% health', two: 'Allows you to use two-handed weapons', dual: 'Allows you to use a weapon in each hand', riding: 'Allows you to ride a mount',
     // The Mage's
     fireblast: 'Deals Fire damage instantly', frostbolt: 'Damages and slows your target. Generates Mana', missiles: 'Fires a stream of missiles at your target', ignite: 'Burns your target and two enemies near it',
-    weakness: 'Fire Blast increases all damage your target takes', wandspec: 'Shoot also strikes the enemy behind your target', nova: 'Slows the attacks of all nearby enemies', icelance: 'Deals Frost damage. Usable after a critical strike',
+    weakness: 'Fire Blast increases all damage your target takes', wandspec: 'Shoot also strikes the enemy behind your target', nova: 'Slows the attacks of all nearby enemies', icelance: 'Deals Frost damage, increased against slowed enemies. Usable after a critical strike',
     pyroblast: 'Deals heavy Fire damage. Usable on enemies under 20% health', orb: 'Allows you to hold an orb in your off hand',
     // The Rogue's
     cheapshot: 'Rushes to an enemy and stuns it. Generates Energy', sinister: 'Strikes instantly for heavy damage', bladeflurry: 'Strikes two enemies',
     garrote: 'Makes your target bleed', expose: 'Sinister Strike increases the damage your target takes', riposte: 'Deals heavy damage. Usable after a dodge or parry',
     fanofknives: 'Damages and slows all nearby enemies', eviscerate: 'Deals heavy damage. Usable on enemies under 20% health', duals: 'Allows you to use a weapon in each hand',
     // The Priest's
-    smite: 'Damages and slows your target. Generates Mana', mindblast: 'Deals Shadow damage instantly', holynova: 'Damages your target and enemies near it', swpain: 'Deals Shadow damage over time to your target and two enemies near it',
+    smite: 'Damages and slows your target. Generates Mana', mindblast: 'Deals Shadow damage instantly, increased against enemies suffering Shadow Word: Pain', holynova: 'Damages your target and enemies near it', swpain: 'Deals Shadow damage over time to your target and two enemies near it',
     weaving: 'Mind Blast increases all damage your target takes', pwshield: 'Shields you from damage. Restored between fights', psychicscream: 'Slows the attacks of all nearby enemies',
     mindflay: 'Damages and slows your target. Usable after a critical strike', holyfire: 'Deals heavy Holy damage. Usable on enemies under 20% health',
     // The Warlock's
@@ -467,7 +467,7 @@ async function start() {
     shadowvuln: 'Shadow Bolt increases all damage your target takes', demon: 'Summons a demon to fight for you: Imp, Voidwalker (level 10), Succubus (20) or Felhunter (30). Chosen at the Slaughtered Lamb', howl: 'Slows the attacks of all nearby enemies',
     shadowburn: 'Deals Shadow damage. Usable after a critical strike', drainsoul: 'Drains the soul of your target. Usable on enemies under 20% health',
     // The Paladin's
-    hammerjustice: 'Throws a hammer that stuns an enemy. Generates Mana', judgement: 'Deals Holy damage instantly', sealcommand: 'Strikes two enemies', consecration: 'Burns enemies on the ground around you and heals you',
+    hammerjustice: 'Throws a hammer that stuns an enemy. Generates Mana', judgement: 'Deals Holy damage instantly, increased against stunned enemies', sealcommand: 'Strikes two enemies', consecration: 'Burns enemies on the ground around you and heals you',
     crusader: 'Judgement increases the damage your target takes', reckoning: 'Deals heavy damage. Usable after a dodge or parry', holywrath: 'Damages and slows all nearby enemies', hammerwrath: 'Deals heavy damage. Usable on enemies under 20% health',
     // The Death Knight's
     gravegrip: 'Pulls an enemy to you and stuns it. Generates Runic Power', rimestrike: 'Deals Frost damage instantly', marrowcleave: 'Strikes two enemies', blightstrike: 'Infects your target and two enemies near it, dealing damage over time',
@@ -548,7 +548,12 @@ async function start() {
     return `<div class="head"><div class="ic">${iconFor(id, m.weapon)}</div><div><h3>${NAMES[id]}</h3><small>${MY_POPS.includes(id) ? 'Ability · pops up when usable' : 'Ability'}${ranked && rank ? ` · Rank ${rank}` : ''}</small></div>${stacksBadge(id)}</div>`
       + `<div class="row"><span>${costLine}</span><span>${range}</span></div>`
       + `<div class="row"><span>${held > 1 ? `${held} charges` : CHANNELS[id] ? `Channelled, ${secs(CHANNELS[id]!.ticks * CHANNELS[id]!.every)} sec` : 'Instant'}</span><span>${cd ? `${+cd.toFixed(1)} sec cooldown` : ''}</span></div>`
-      + `<p class="what">${LEARN_LINE[id] ?? ''}.</p>${(d => d ? `<p class="num">${d}</p>` : '')(CHANNELS[id] ? channelDetail(id, own, unit) : own ? skillDetail(own, unit) : id === 'consecration' ? groundText(IDENTITY.ground, unit) : id === markOf || buildsMark(id) && stacksOf(id) > 1 ? [detail[base], `${id === markOf ? 'Each stack' : `Adds a stack of ${NAMES[markOf]}`}: ${pc(ABILITIES.sunder.bonus)} more damage taken. Lasts ${ABILITIES.sunder.time} sec.`].filter(Boolean).join(' ') : detail[base])}${dmgLine(id, at?.rank)}${learned}`;
+      + `<p class="what">${LEARN_LINE[id] ?? ''}.</p>${(d => d || pairLine(id) ? `<p class="num">${[d, pairLine(id)].filter(Boolean).join(' ')}</p>` : '')(CHANNELS[id] ? channelDetail(id, own, unit) : own ? skillDetail(own, unit) : id === 'consecration' ? groundText(IDENTITY.ground, unit) : id === markOf || buildsMark(id) && stacksOf(id) > 1 ? [detail[base], `${id === markOf ? 'Each stack' : `Adds a stack of ${NAMES[markOf]}`}: ${pc(ABILITIES.sunder.bonus)} more damage taken. Lasts ${ABILITIES.sunder.time} sec.`].filter(Boolean).join(' ') : detail[base])}${dmgLine(id, at?.rank)}${learned}`;
+  };
+  /** What a move gains from another of its class's (SYNERGY, IDENTITY.taste), in numbers. */
+  const pairLine = (id: AbilityId) => {
+    const y = SYNERGY[CLS], base = TWIN[id] ?? id;
+    return y?.move === base ? `${pc(y.more)} more damage to ${y.on === 'slow' ? 'slowed enemies' : y.on === 'stun' ? 'stunned enemies' : `enemies with ${NAMES[ownMove(CLS, isRanged(CLS) ? 'sting' : 'rend') as AbilityId]}`}.` : CLS === 'knight' && id === 'rend' ? `Each hit has a ${pc(IDENTITY.taste)} chance to ready Overpower.` : '';
   };
   const channelDetail = (id: AbilityId, own: Skill | undefined, unit: string) => {
     const c = CHANNELS[id]!, m = mods(state), base = TWIN[id] ?? id, one = own ? own.damage! : base === 'multishot' ? ABILITIES.multishot.share : base === 'rapidfire' ? m.rapidfire : ABILITIES.killshot.damage;
