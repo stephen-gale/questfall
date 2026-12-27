@@ -421,6 +421,9 @@ AMBIENCE = {
     'plague': [B('Eye Of The Storm', 5), B('amb_JD_drone_gates_ofmydian', 20, -8)],
     'felwood': [B('Wind,Ext,Breeze,Reeds', 10), B('Dark Loop Mystic Forest Tonal', 0, -7)],
     'nether': [B('Planetary Exterior Drone 06', 10), B('TonalWind_Atmo_FluteLikeRoughMids', 10, -5)],
+    # The weather, over whichever of those it is (src/ui/weather.ts).
+    'rain': [B('RAINVege_InsJ_Ambience_Rain_Moderate_02', 5), B('RainLoopHeavy', 0, -8)],
+    'gale': [B('Wind_Heavy_Fienup_001', 10), B('Wind,Ext,Whoosh,Whistle,Howl,Ringing', 40, -5)],
     # Dungeons and raids: indoors, so no weather.
     'cave': [B('cave_trickle_002', 0), B('Ocean_Cave_Resonant_Hole', 20, -10)],
     'crypt': [B('WINDInt_ChimneyWind05', 10), B('Evil Spell Ambience', 30, -8)],
