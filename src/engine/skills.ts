@@ -23,6 +23,7 @@ export interface Skill {
   next?: { n: number; bonus: number }; // your next `n` auto attacks hit this much harder
   perDot?: number; // this much more damage for each bleed, poison or burn of yours on the target (a Garrote's each stack)
   quick?: { time: number; haste: number }; // auto attacks this much faster for `time` s (Steve 2026-12-27: by the clock, as WoW's)
+  poison?: { n: number; bonus: number }; // your next `n` auto attacks that land do this much more, kept till used; put on again, there are `n` again
   vanish?: number; // whatever's after you loses you for this long (s), or till you strike
   fresh?: number; // this much more damage on a target still above nine tenths of its health, or struck from Vanish
   renew?: true; // every damage over time of yours on the target starts again
@@ -64,6 +65,7 @@ export const SKILLS = table({
   // The Rogue's.
   sliceanddice: { name: 'Slice and Dice', level: 8, rage: 20, aim: 'self', quick: { time: 15, haste: 0.4 }, line: 'Increases attack speed' },
   ambush: { name: 'Ambush', level: 18, rage: 25, aim: 'target', damage: 2, fresh: 1.3, cooldown: 4, line: 'Deals greatly increased damage to unhurt enemies, or from Vanish' },
+  instantpoison: { name: 'Instant Poison', level: 20, rage: 20, aim: 'self', poison: { n: 100, bonus: 0.4 }, line: 'Coats your weapons in poison, increasing auto attack damage' },
   vanish: { name: 'Vanish', level: 22, rage: 0, aim: 'self', vanish: 6, cooldown: 20, line: 'Hides you from all enemies until you attack. Readies Ambush' },
   envenom: { name: 'Envenom', level: 24, rage: 25, aim: 'target', damage: 1.8, perDot: 0.75, cooldown: 4, line: 'Damages your target. Deals more for each stack of Garrote' },
   gouge: { name: 'Gouge', level: 30, rage: 10, aim: 'target', damage: 1.5, stun: 4, cooldown: 10, line: 'Damages and stuns your target' },
@@ -124,7 +126,7 @@ export const CLASS_SKILLS = {
   knight: ['whirlwind', 'victoryrush', 'mortalstrike', 'heroicleap', 'intimidatingshout', 'concussionblow', 'bladestorm'],
   archer: ['aimedshot', 'explosiveshot', 'killcommand', 'volley', 'disengage', 'bestialwrath', 'chimerashot'],
   mage: ['coneofcold', 'manashield', 'blizzard', 'blink', 'flamestrike', 'presence', 'meteor'],
-  rogue: ['sliceanddice', 'ambush', 'vanish', 'envenom', 'gouge', 'shadowstep', 'killingspree'],
+  rogue: ['sliceanddice', 'ambush', 'instantpoison', 'vanish', 'envenom', 'gouge', 'shadowstep', 'killingspree'],
   priest: ['devouringplague', 'flashheal', 'mindsear', 'swdeath', 'penance', 'powerinfusion', 'halo'],
   warlock: ['immolate', 'drainlife', 'curseofagony', 'seedofcorruption', 'chaosbolt', 'soulfire', 'inferno'],
   paladin: ['flashoflight', 'divinestorm', 'avengersshield', 'exorcism', 'crusaderstrike', 'divineshield', 'avengingwrath'],

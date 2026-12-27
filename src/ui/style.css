@@ -1506,7 +1506,7 @@ body.bigonly #autorun { display: none !important; } /* (auto-run by double-tappi
 #overlay button.skrow.on .bt b { color: #ffd76a; }
 .skhead { margin: 14px 0 2px; }
 /* Blows left of what a skill readied (Skill.next), on its button. */
-.btn[data-n]:not([data-n=""])::after { content: attr(data-n); position: absolute; right: 5px; bottom: 5px; z-index: 3; min-width: 20px; height: 20px; border-radius: 10px; display: grid; place-items: center; font: 700 14px/1 var(--body); color: #ffe08a; background: #0b0a0cee; border: 1px solid #c9a862; box-sizing: border-box; pointer-events: none; }
+.btn[data-n]:not([data-n=""])::after { content: attr(data-n); position: absolute; right: 5px; bottom: 5px; z-index: 3; min-width: 20px; padding: 0 2px; box-sizing: border-box; height: 20px; border-radius: 10px; display: grid; place-items: center; font: 700 14px/1 var(--body); color: #ffe08a; background: #0b0a0cee; border: 1px solid #c9a862; box-sizing: border-box; pointer-events: none; }
 .btn.strike[data-n]:not([data-n=""])::after { right: 10px; bottom: 10px; }
 #banner small .nw { white-space: nowrap; }
 

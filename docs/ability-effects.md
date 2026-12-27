@@ -81,6 +81,7 @@ after a picture of WoW's own. The pictures are Blizzard's and aren't kept here: 
 | Riposte | two crossed cuts, steel and pale gold | Divine Riposte TCG Card.png |
 | Eviscerate | two crossed red cuts and a lot of blood | Eviscerate TCG.jpg |
 | Kick | a flash; the spell's circle cracks | Blackout Kick.jpg |
+| Instant Poison | green bubbles as it's put on, green drops falling from the blades while it lasts and flung off each enemy struck | (no picture looked up) |
 | Vanish | a burst of grey smoke, and you're dark and see-through till you strike | (no picture looked up) |
 | Ambush | shadow round the Rogue, a long violet cut | Ambush HS.jpg |
 | Envenom | two crossed green cuts, venom bubbling | Envenom TCG.jpg |

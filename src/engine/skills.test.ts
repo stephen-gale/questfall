@@ -33,10 +33,10 @@ const hits = (ev: GameEvent[]) => ev.filter((e): e is Extract<GameEvent, { type:
 const spot = (cls: ClassId, id: SkillId): [number, number] => { const k = skillOf(id)!; return k.aim === 'self' ? [0, -2] : k.range && k.range > 5 ? [0, -7] : isRanged(cls) ? [0, -8] : [0, -1.6]; };
 
 describe('the later skills', () => {
-  it('seven a class, learnt at even levels to 50, one of them a builder for the big button, all told apart by level', () => {
+  it('seven a class (the Rogue eight), learnt at even levels to 50, one of them a builder for the big button, all told apart by level', () => {
     for (const cls of CLASSES) {
       const ids = CLASS_SKILLS[cls] as readonly SkillId[];
-      expect(ids).toHaveLength(7);
+      expect(ids).toHaveLength(cls === 'rogue' ? 8 : 7);
       expect(ids.filter(id => ABILITIES[id].rage < 0)).toHaveLength(1);
       expect(ids.map(id => ABILITIES[id].level)).toEqual([...ids.map(id => ABILITIES[id].level)].sort((a, b) => a - b));
       for (const id of ids) { expect(ABILITIES[id].level % 2, id).toBe(0); expect(ABILITIES[id].level).toBeLessThanOrEqual(50); expect(rankLevels(id).length > 1, id).toBe(strikes(SKILLS[id])); }
@@ -84,6 +84,13 @@ describe('the later skills', () => {
   it('Slice and Dice: auto attacks come faster, for its time and no longer', () => {
     const s = fight('rogue', 60), was = mods(s).swingTime, on = run(s, 0.1, 'sliceanddice').s, { time, haste } = SKILLS.sliceanddice.quick;
     expect(mods(on).swingTime).toBeCloseTo(was / (1 + haste)); expect(mods(run(on, time - 1).s).swingTime).toBeLessThan(was); expect(mods(run(on, time).s).swingTime).toBeCloseTo(was);
+  });
+  it('Instant Poison: auto attacks hit harder, one of its blows spent each time one lands, never by the clock', () => {
+    const calm = (s: State) => { s.player.swingT = s.player.offT = 0.3; s.enemies[0].hp = s.enemies[0].maxHp = 1e6; return s; }, { n } = SKILLS.instantpoison.poison;
+    const on = run(calm(fight('rogue', 60)), 0.1, 'instantpoison').s; expect(on.player.poison).toBe(n);
+    const r = run(calm(on), 6), landed = r.events.filter(e => e.type === 'venom').length;
+    expect(landed).toBeGreaterThan(3); expect(r.s.player.poison).toBe(n - landed);
+    const away = on; away.enemies = []; expect(run(away, 30).s.player.poison).toBe(n);
   });
   it('Vanish: what fights you loses you, no blow lands, and Ambush opens at full strength on a hurt enemy', () => {
     const s = fight('rogue', 60); s.enemies[0].state = 'windup'; s.enemies[0].t = 0.4; s.enemies[0].hp = s.enemies[0].maxHp * 0.5; s.player.cds = { ambush: 3 };

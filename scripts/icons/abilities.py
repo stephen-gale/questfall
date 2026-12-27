@@ -257,6 +257,14 @@ def vanish():
     p.lay(solid(bomb, '#c0c8ff', zoom=.88, at=(.18, -.12), spin=24), halo='#8088c8', halok=.7); p.add(smoke('#c8cce8', 11, (-.5, -.35), .75, k=.8)); p.add(flare('#ffd070', (-.04, .68), .16, 1.3)); p.add(star('#fff0c0', (-.04, .68), .3, .9)); return p
 
 @icon
+def instantpoison():
+    p = Pic('#3c7a18', '#081604', seed=71, glow=(.1, -.1)); p.add(smoke('#90e040', 9, (.2, .35), .9, k=.8))
+    def flask(q): return [(np.minimum(ball(q, (0, -.3, 0), .56), rod(q, (0, .1, 0), (0, .5, 0), .2, .17)), stuff('#5cc81c', 1.3, 40, 'none')), (rod(q, (0, .5, 0), (0, .58, 0), .25, .25), GOLD), (rod(q, (0, .56, 0), (0, .8, 0), .16, .19), WOOD)]
+    p.lay(solid(flask, '#e8ffb0', zoom=.9, at=(-.02, 0), spin=24), halo='#80f030', halok=.9)
+    for x, y, r in ((-.28, -.22, .1), (.02, -.4, .13), (.2, -.12, .07)): p.add(flare('#f0ffb0', (x, y), r * 1.6, 1.0))
+    p.add(star('#ffffff', (-.3, .02), .16, 1.0)); return p
+
+@icon
 def fanofknives():
     p = Pic('#8a4ab8', '#180830', seed=55, glow=(0, -.3)); p.add(slash(SHADOW, (0, -.6), 1.45, 10, 170, .5, k=.8))
     for a in (72, -72, 38, -38, 0): t = math.radians(a); p.lay(model('deadly_kris', .86, (-math.sin(t) * .62, -.62 + math.cos(t) * .82), a, rim='#e0b0ff', shine=.8), shadow=.75, halo='#a050ff', halok=.25)

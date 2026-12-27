@@ -564,6 +564,7 @@ async function start() {
     if (k.heal) out.push(`${pc(k.heal)} of your health back.`);
     if (k.guard) out.push(`Takes up to ${pc(k.guard)} of your health in damage. Lasts until broken.`);
     if (k.quick) out.push(`Auto attacks ${pc(k.quick.haste)} faster for ${secs(k.quick.time)} sec.`);
+    if (k.poison) out.push(`Your next ${k.poison.n} auto attacks deal ${pc(k.poison.bonus)} more damage. Lasts until used.`);
     if (k.vanish) out.push(`Lasts ${secs(k.vanish)} sec. Ambush is ready at once.`);
     if (k.next) out.push(`Your next ${k.next.n} auto attacks deal ${pc(k.next.bonus)} more damage. Lasts until used.`);
     if (k.petNext) out.push(`Your pet's next ${k.petNext.n} bites deal ${pc(k.petNext.bonus)} more damage.`);
@@ -3244,6 +3245,7 @@ async function start() {
       const full = m0.cooldown(id), left = chargesLeft(p, m0, id), most = m0.charges(id);
       const cd = left || !full ? 0 : cooling(p, id) / full - (most - 1); // (with a charge left it's ready)
       if (most > 1) b.dataset.n = String(left);
+      else if (sk?.poison) b.dataset.n = String(p.poison ?? ''); // (blows left of it)
       else if (sk?.quick) b.dataset.n = String(p.quick ? Math.ceil(p.quick.time) : ''); // (seconds left of it)
       else if (sk?.next || sk?.petNext) b.dataset.n = String((sk.next ? p.boost?.id === id ? p.boost.n : 0 : state.pet?.boost?.n) || ''); // (blows left of it)
       // (The global cooldown: a lighter sweep, the icon left bright, so a move with a cooldown of its own still to run stands out.)

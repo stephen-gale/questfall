@@ -134,7 +134,7 @@ export class Play {
         if ((b === 'pummel' || b === 'scatter') && !casting(tgt)) continue;
         if ((b === 'rend' || b === 'sting') && tgt.bleed > 1 && cls !== 'paladin') continue;
         if (tgt.dots?.some((q: any) => q.id === b) || (s.grounds ?? []).some(g => (g.id as string) === i && g.n > 1)) continue;
-        if (sk.heal && !sk.damage && p.hp > p.maxHp * 0.7 || sk.next && p.boost || sk.quick && p.quick || sk.vanish && p.hp > p.maxHp * 0.35) continue;
+        if (sk.heal && !sk.damage && p.hp > p.maxHp * 0.7 || sk.next && p.boost || sk.quick && p.quick || sk.poison && (p.poison ?? 0) > 10 || sk.vanish && p.hp > p.maxHp * 0.35) continue;
         ability = i; break;
       }
     }

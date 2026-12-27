@@ -39,7 +39,7 @@ export const SUGGESTED: Record<ClassId, { big: AbilityId; slots: AbilityId[] }> 
   knight: { big: 'heroicleap', slots: ['bladestorm', 'mortalstrike', 'whirlwind', 'cleave', 'heroic', 'rend', 'thunderclap'] },
   archer: { big: 'disengage', slots: ['chimerashot', 'killcommand', 'explosiveshot', 'multishot', 'aimedshot', 'sting', 'arcane', 'trap'] },
   mage: { big: 'blink', slots: ['meteor', 'flamestrike', 'blizzard', 'fireblast', 'missiles', 'coneofcold', 'ignite', 'nova'] },
-  rogue: { big: 'shadowstep', slots: ['killingspree', 'envenom', 'sliceanddice', 'bladeflurry', 'garrote', 'sinister'] },
+  rogue: { big: 'shadowstep', slots: ['killingspree', 'envenom', 'sliceanddice', 'instantpoison', 'garrote', 'bladeflurry', 'sinister'] },
   priest: { big: 'penance', slots: ['halo', 'mindsear', 'swdeath', 'devouringplague', 'holynova', 'mindblast', 'swpain'] },
   warlock: { big: 'chaosbolt', slots: ['inferno', 'seedofcorruption', 'curseofagony', 'immolate', 'rainoffire', 'corruption', 'shadowbolt', 'drainlife'] },
   paladin: { big: 'crusaderstrike', slots: ['avengingwrath', 'divinestorm', 'exorcism', 'avengersshield', 'sealcommand', 'consecration', 'judgement', 'flashoflight'] },

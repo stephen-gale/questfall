@@ -1857,6 +1857,7 @@ bow); her hood is her helm. She learns her abilities and talents at the city's *
 | Kick | 12 | 0 | As Pummel: breaks off her target's spell, 6 s without casting |
 | Slice and Dice | 8 | 20 | Her auto attacks come 40% faster for 15 s, by the clock as WoW's (Steve 2026-12-27); pressed again, it starts again |
 | Ambush | 18 | 25 | 2 units; 2.3 times that above 90% health, or from Vanish. 4 s cooldown |
+| Instant Poison | 20 | 20 | Coats her weapons (Steve 2026-12-27): her next 100 auto attacks that land do 40% more, all they catch included; the blows left are counted on its button. Kept from fight to fight till used, never by the clock; put on again there are 100 again |
 | Vanish | 22 | 0 | Everything after her loses her for 6 s or till she strikes, and stands where it is; shots in the air at her are lost. Ambush is ready at once and hits as on an unhurt enemy. If it runs out, those within half the usual distance (and any boss) find her again, the rest go home. 20 s cooldown |
 | Envenom | 24 | 25 | 1.8 units; +0.75 units for each time over her Garrote is on it. 4 s cooldown |
 | Gouge | 30 | 10 | 1.5 units; stunned 4 s (not bosses). 10 s cooldown |
