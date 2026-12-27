@@ -238,7 +238,6 @@ export interface Input {
   trade?: { set: SetTier; kind: ItemKind } | null; // RIFT_LOOT.price tokens of a set for the piece picked, at the Meeting Stone
   riftAny?: boolean; // (Settings: every dungeon open, for trying them)
   hearth?: boolean; // the Hearthstone used this tick: back to the inn it's set to, after its cast
-  setHome?: boolean; // a tavern's innkeeper asked (standing by the tavern): the Hearthstone set to this town's inn
   city?: City | null; // (with `fly: 'town'`: which of your side's capitals; the one you last left if it doesn't say)
   fly?: ZoneKind | null; // a zone picked from the flight master's list (standing by him): off you fly
   tame?: PetFamily | null; // a beast picked at the stable master (the Hunter, in the city): her pet from now on
@@ -309,7 +308,6 @@ export type GameEvent =
   | { type: 'questAbandon'; id: QuestId; giver: number } // a quest given up (its giver offers it again)
   | { type: 'hearth'; on: boolean } // the Hearthstone's cast begun (on) or stopped short
   | { type: 'hearthed'; from: Vec; to: Vec } // its cast done: back by the door of the inn it's set to (`homeOf`)
-  | { type: 'homeSet'; at: ZoneKind; name: string } // the Hearthstone set to this town's inn
   | { type: 'questsMoved'; to: ZoneKind; xp: number } // (xp: the breadcrumb's, paid on reaching it)
   | { type: 'crumb'; to: ZoneKind; xp: number; name: string } // the breadcrumb's letter delivered: you've reached the settlement of the zone the quests moved to (name)
   | { type: 'rival'; id: number; who: Rival; level: number } // a rival adventurer comes for you

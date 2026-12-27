@@ -8,7 +8,7 @@ import { companionDrop, type CompanionId } from './companions';
 import { clone } from './clone';
 import { rand } from './rng';
 import {
-  ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, gcdOf, OFF_GCD, TOUGH, tough, between, lives, HEARTH, USE, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, gcdOf, OFF_GCD, TOUGH, tough, between, lives, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP, STARTER,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
@@ -27,7 +27,7 @@ import { allFx, freed, readies, pointsAt, talentBonuses, TALENT_LEVEL, EASY, cru
 import { SET_PULL, setBonusesOf, type SetBonus } from './sets';
 import { holds, hasSet, BASE_OF, EPIC, LOOT, isCaster, epicItem, heldBracket, SETS, type ItemKind, pieceKey, setTier, type Item, type SetTier, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { along, detour, route, townWay, wayRound } from './nav';
-import { GIVER_SPOTS, doorOf, inTown, offWalls, overlook, trainerPiece } from './town';
+import { GIVER_SPOTS, doorOf, inTown, overlook, trainerPiece } from './town';
 import { CITIES, cityOf, sideOf, withCity, type City } from './sides';
 import { BIOME_LABEL } from './names';
 import { FAR } from './maps/continents';
@@ -61,7 +61,7 @@ const firstBoard = (s: State): ZoneKind | null => { const k = boardZone(s); retu
  *  (before bounties, Steve 2026-12-18: the inn you last made your home at a tavern, in the city or any
  *  settlement; Goldshire's, Elwynn Forest's settlement, until you do). */
 export const HOME: ZoneKind = 'plains';
-export const homeOf = (s: State): ZoneKind => hearthBoard(s) ?? firstBoard(s) ?? s.recent.home ?? (s.bounty ? 'town' : HOME); // (Last Stand: Stormwind till you set another inn)
+export const homeOf = (s: State): ZoneKind => hearthBoard(s) ?? firstBoard(s) ?? s.recent.home ?? (s.bounty ? 'town' : HOME); // (Last Stand: Stormwind, but for an old save's inn)
 /** The spot it sets you down at: before that board, or by the city's flight master (Steve 2026-12-20). */
 export function hearthSpot(s: State): Vec {
   const k = homeOf(s), z = zone(zoneSeed(s.townSeed, k)), b = z.town?.board, land = { ...z.flight.land };
@@ -75,18 +75,6 @@ export function hearthSpot(s: State): Vec {
 }
 /** The town it'll bring you to (its `hearth`: outside the tavern's door). */
 export const homeTown = (s: State) => zone(zoneSeed(s.townSeed, homeOf(s))).town!;
-/** The tavern here (the city's or a settlement's) if you're within reach of it, to make it your home. */
-export const innNear = (s: State) => {
-  const t = zone(s.worldSeed).town, tav = t?.pieces.find(q => q.kind.startsWith('t_tavern_'));
-  return tav && (Math.hypot(tav.x - s.player.pos.x, tav.z - s.player.pos.z) <= HEARTH.inn || offWalls(t!.pieces, tav, s.player.pos) <= USE.reach) ? tav : null;
-};
-/** The innkeeper asked: the Hearthstone set to this town's inn. */
-function setHome(s: State, ev: GameEvent[]) {
-  if (!innNear(s)) return;
-  const k = hereKind(s);
-  s.recent.home = k;
-  ev.push({ type: 'homeSet', at: k, name: zone(s.worldSeed).town!.name });
-}
 /** Where the flight master flies: the town, and every zone out in the wild (not the one you're in). */
 const levelOf = (k: ZoneKind) => ZONE_LEVEL[k as WildKind] ?? 1;
 /** Quests handed in in a zone by this character. */
@@ -1471,7 +1459,6 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (input.fly) fly(s, input.fly, ev, input.city);
   if (input.trade) trade(s, input.trade, ev);
   if (input.rift && s.phase === 'fight') { enterRift(s, input.rift, !!input.riftAny, ev); if (s.rift?.on && hereKind(prev) === 'town') return { state: s, events: ev }; }
-  if (input.setHome) setHome(s, ev);
   if (s.bounty) activeQuest(s);
   if (s.owed && s.phase === 'fight' && !p.flight) settle(s, ev);
   if (s.tick % 30 === 0) stockHere(s); // (a level gained may be all its quests waited for)

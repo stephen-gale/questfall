@@ -36,9 +36,9 @@ export type Side = 'n' | 's' | 'e' | 'w';
  *  sends a new character, back from their trainer, on to Goldshire. */
 export const HERALD = { side: 3.4, in: 5.5 };
 /** Each class's trainer in the city: the start of its building's kind (the UI's CLASS_UI uses these too). */
-export const TRAINER_PIECE: Record<string, string> = { knight: 't_barracks_', archer: 't_archery_', mage: 't_sanctum', rogue: 't_barracks_', priest: 't_church_', warlock: 't_hall_', paladin: 't_church_', shaman: 't_totems_', druid: 't_grove_', dreadknight: 't_barrow_' };
+export const TRAINER_PIECE: Record<string, string> = { knight: 't_barracks_', archer: 't_archery_', mage: 't_sanctum', rogue: 't_tavern_', priest: 't_church_', warlock: 't_hall_', paladin: 't_church_', shaman: 't_totems_', druid: 't_grove_', dreadknight: 't_barrow_' };
 /** Where a side's class learns: Orgrimmar's own halls (the Hall of the Brave, the Hunter's Hall, Grommash Hold...: orgrimar.ts). */
-const HORDE_PIECE: Record<string, string> = { ...TRAINER_PIECE, rogue: 't_den_', paladin: 't_hold_', shaman: 't_hold_' };
+const HORDE_PIECE: Record<string, string> = { ...TRAINER_PIECE, paladin: 't_hold_', shaman: 't_hold_' };
 export const trainerPiece = (cls: string, city: City): string => (city === 'orgrimar' ? HORDE_PIECE : city === 'kingsreach' ? TRAINER_PIECE : null)?.[cls] ?? (city === 'kingsreach' || city === 'orgrimar' ? 't_barracks_' : HALLS[city][cls as keyof typeof HALLS[typeof city]]?.[0] ?? 't_barracks_');
 export const GRAND = { scale: 1.12, tower: 6.05, towerR: 3.0, statues: 3, across: 5, first: 8, apart: 6.5 };
 export const SIDE_OUT: Record<Side, Vec> = { n: { x: 0, z: -1 }, s: { x: 0, z: 1 }, w: { x: -1, z: 0 }, e: { x: 1, z: 0 } };

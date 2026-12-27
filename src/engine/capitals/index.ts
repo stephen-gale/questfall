@@ -36,16 +36,17 @@ export const outOfCapital = (c: Capital, x: number, z: number, broad = false): n
 export const layCapital = (c: Capital): Town => layOpen({ ...PLANS[c], rim: `lm_${CODE[c]}_rim_` }, builtOf, { x: 0, z: 0 }, CITY_LABEL[c]);
 
 /** Where each class learns in each capital: the start of its building's kind, and what it's called. WoW's own halls, near
- *  enough by name, where it has one there; a class it never let in learns with those nearest its own trade. */
+ *  enough by name, where it has one there; a class it never let in learns with those nearest its own trade. The Rogue's is
+ *  each one's tavern (Steve 2026-12-27), by its WoW name where it has one. */
 type Halls = Record<ClassId, readonly [piece: string, name: string]>;
 const halls = (h: Record<string, [ClassId[], string]>): Halls => Object.fromEntries(Object.entries(h).flatMap(([piece, [who, name]]) => who.map(c => [c, [`t_${piece}_`, name]]))) as unknown as Halls;
 export const HALLS: Record<Capital, Halls> = {
-  ironforge: halls({ barracks: [['knight', 'archer', 'dreadknight'], 'Hall of Arms'], sanctum: [['mage', 'priest', 'paladin'], 'Hall of Mysteries'], den: [['rogue', 'warlock'], 'The Forlorn Cavern'], hold: [['druid', 'shaman'], 'Hall of Explorers'] }),
-  darnassus: halls({ barracks: [['knight', 'dreadknight'], "Warrior's Terrace"], church: [['priest', 'paladin', 'mage'], 'Temple of the Moon'], grove: [['druid', 'shaman', 'archer'], 'Cenarion Enclave'], den: [['rogue', 'warlock'], "Rogues' Den"] }),
-  exodar: halls({ barracks: [['knight', 'archer', 'rogue', 'dreadknight'], 'Ring of Arms'], church: [['paladin', 'priest'], 'The Vault of Lights'], sanctum: [['mage', 'warlock'], 'Hall of the Mystics'], totems: [['shaman', 'druid'], 'The Crystal Hall'] }),
-  thunderbluff: halls({ barracks: [['knight', 'archer', 'rogue', 'dreadknight'], "Hunter's Hall"], grove: [['druid'], 'Hall of Elders'], hold: [['shaman', 'paladin'], 'Hall of Spirits'], hall: [['priest', 'mage', 'warlock'], 'The Pools of Vision'] }),
-  undercity: halls({ barracks: [['knight', 'archer', 'dreadknight'], 'War Quarter'], sanctum: [['mage', 'warlock', 'priest', 'paladin'], 'Temple of the Damned'], den: [['rogue'], "Rogues' Quarter"], hall: [['druid', 'shaman'], 'The Apothecarium'] }),
-  silvermoon: halls({ barracks: [['knight', 'archer', 'druid', 'dreadknight'], "Farstrider Square"], sanctum: [['mage', 'priest'], 'Sunfury Spire'], church: [['paladin', 'shaman'], 'Blood Knight Headquarters'], den: [['rogue', 'warlock'], "Murder Row"] }),
-  shattrath: halls({ church: [['priest', 'paladin', 'shaman'], 'Shrine of Unending Light'], sanctum: [['mage', 'warlock', 'rogue'], "The Seer's Library"], barracks: [['knight', 'archer', 'druid', 'dreadknight'], 'Lower City'] }),
-  dalaran: halls({ sanctum: [['mage', 'priest', 'warlock'], 'The Violet Citadel'], barracks: [['knight', 'rogue', 'dreadknight'], 'The Violet Hold'], church: [['paladin', 'shaman', 'archer', 'druid'], 'The Silver Enclave'] }),
+  ironforge: halls({ barracks: [['knight', 'archer', 'dreadknight'], 'Hall of Arms'], sanctum: [['mage', 'priest', 'paladin'], 'Hall of Mysteries'], den: [['warlock'], 'The Forlorn Cavern'], hold: [['druid', 'shaman'], 'Hall of Explorers'], tavern: [['rogue'], 'Stonefire Tavern'] }),
+  darnassus: halls({ barracks: [['knight', 'dreadknight'], "Warrior's Terrace"], church: [['priest', 'paladin', 'mage'], 'Temple of the Moon'], grove: [['druid', 'shaman', 'archer'], 'Cenarion Enclave'], den: [['warlock'], "Rogues' Den"], tavern: [['rogue'], 'inn'] }),
+  exodar: halls({ barracks: [['knight', 'archer', 'dreadknight'], 'Ring of Arms'], church: [['paladin', 'priest'], 'The Vault of Lights'], sanctum: [['mage', 'warlock'], 'Hall of the Mystics'], totems: [['shaman', 'druid'], 'The Crystal Hall'], tavern: [['rogue'], 'inn'] }),
+  thunderbluff: halls({ barracks: [['knight', 'archer', 'dreadknight'], "Hunter's Hall"], grove: [['druid'], 'Hall of Elders'], hold: [['shaman', 'paladin'], 'Hall of Spirits'], hall: [['priest', 'mage', 'warlock'], 'The Pools of Vision'], tavern: [['rogue'], 'inn'] }),
+  undercity: halls({ barracks: [['knight', 'archer', 'dreadknight'], 'War Quarter'], sanctum: [['mage', 'warlock', 'priest', 'paladin'], 'Temple of the Damned'], hall: [['druid', 'shaman'], 'The Apothecarium'], tavern: [['rogue'], 'inn'] }),
+  silvermoon: halls({ barracks: [['knight', 'archer', 'druid', 'dreadknight'], "Farstrider Square"], sanctum: [['mage', 'priest'], 'Sunfury Spire'], church: [['paladin', 'shaman'], 'Blood Knight Headquarters'], den: [['warlock'], "Murder Row"], tavern: [['rogue'], "Wayfarer's Rest"] }),
+  shattrath: halls({ church: [['priest', 'paladin', 'shaman'], 'Shrine of Unending Light'], sanctum: [['mage', 'warlock'], "The Seer's Library"], barracks: [['knight', 'archer', 'druid', 'dreadknight'], 'Lower City'], tavern: [['rogue'], "World's End Tavern"] }),
+  dalaran: halls({ sanctum: [['mage', 'priest', 'warlock'], 'The Violet Citadel'], barracks: [['knight', 'dreadknight'], 'The Violet Hold'], church: [['paladin', 'shaman', 'archer', 'druid'], 'The Silver Enclave'], tavern: [['rogue'], 'Legerdemain Lounge'] }),
 };

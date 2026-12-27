@@ -14,7 +14,7 @@ import { MAX_LEVEL, TALENT_LEVEL, abilityFigure, withRank, rankGain, con, type C
 import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
-import { mightOf, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, raresUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questSpots, questWay, tracked, questDef, step, townOf } from './engine/sim';
+import { mightOf, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, raresUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questSpots, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, sceneKind, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { CITIES, CITY_LABEL, cityName, cityOf, cityless, homeSide, seedFor, sideOf, type City } from './engine/sides';
@@ -360,7 +360,7 @@ async function start() {
   /** Where the givers stand (their middle), and the mark they share on the maps. */
   const giversAt = () => { const gs = state.givers.map((_, k) => k).filter(k => giverHere(state, k) && !awayAt(state.givers[k])).map(k => giverAt(state, k)); return { x: gs.reduce((a, g) => a + g.x, 0) / gs.length, z: gs.reduce((a, g) => a + g.z, 0) / gs.length }; };
   /** The city's building where this class learns its talents (the Warrior's barracks, the Hunter's archery range, the
-   *  Mage's Wizard's Sanctum, the Rogue's barracks too), if you're in the city. */
+   *  Mage's Wizard's Sanctum, the Rogue's tavern), if you're in the city. */
   const trainer = () => {
     const z = zone(state.worldSeed);
     if (z.kind !== 'town' || !z.town) return null;
@@ -588,7 +588,7 @@ async function start() {
     const where = homeTown(state).name;
     return `<div class="head"><div class="ic">${HEARTH_ICON}</div><div><h3>Hearthstone</h3><small>Item</small></div></div>`
       + `<div class="row"><span>${HEARTH.cast} sec cast</span><span>No cooldown</span></div>`
-      + (state.bounty ? `<p class="what">Returns you to ${homeOf(state) === 'town' ? esc(cityName(state.townSeed)) : `the bounty board in ${esc(where)}`}.</p>` : `<p class="what">Returns you to the inn at ${esc(where)}. Speak to the innkeeper at any tavern to change it.</p>`) + `<p class="num">Being hit sets the cast back ${HEARTH.pushback} sec.</p>`;
+      + (state.bounty ? `<p class="what">Returns you to ${homeOf(state) === 'town' ? esc(cityName(state.townSeed)) : `the bounty board in ${esc(where)}`}.</p>` : `<p class="what">Returns you to the inn at ${esc(where)}.</p>`) + `<p class="num">Being hit sets the cast back ${HEARTH.pushback} sec.</p>`;
   };
   const tipEl = $('tip');
   /** Show a tooltip above the button held (clear of the thumb), kept on screen. */
@@ -771,19 +771,13 @@ async function start() {
       return true;
     }
     if (spot === null || k < 0) {
-      // A tavern (the city's or a settlement's): its innkeeper, to make it your home.
-      const inn = tavern();
-      if (spot === null && inn && view.buildingAt(x, y, inn)) {
-        if (!innNear(state)) showErr('You are too far away!'); else openInn();
-        return true;
-      }
       // The barracks (the Knight's) or the archery range (the Archer's), in the city: its talents.
       const t = trainer();
       if (spot === null && t && view.buildingAt(x, y, t)) { useTrainer(); return true; }
       // The blacksmith, in the city: the wardrobe (transmog).
       const sm = smithy();
       if (spot === null && sm && view.buildingAt(x, y, sm)) { useSmithy(); return true; }
-      // The merchant (the city's market, a settlement's market, tavern or smithy): sell what's in your bag.
+      // The merchant (the city's market, a settlement's): sell what's in your bag.
       const mk = merchant();
       if (spot === null && mk && view.buildingAt(x, y, mk)) { useMarket(); return true; }
       return false; // (a giver with nothing more to give)
@@ -793,11 +787,11 @@ async function start() {
     else openQuest(k, true);
     return true;
   };
-  /** The tavern glows till it's been used once, the blacksmith from the first set look collected till it's been used with one (Steve 2026-12-23); kept with the character. */
+  /** The blacksmith glows from the first set look collected till it's been used with one (Steve 2026-12-23); kept with the character. */
   /** A new character who hasn't opened their first bounty board, there to be opened: till they do, the flight master's off, his wing hidden
    *  (Steve 2026-12-26: "the gold wings may draw new players"). */
   const boardFirst = () => boardCalls(state) && !getStats().quests && !profile.hints?.includes('board') && !state.givers.some(g => g.status === 'taken' || g.status === 'done');
-  const usedBuilding = (id: 'wardrobe' | 'tavern' | 'map' | 'move' | 'board' | 'cool' | 'short' | 'run') => { if (!profile.hints?.includes(id)) { profile.hints = [...profile.hints ?? [], id]; saveProfile(profile); } };
+  const usedBuilding = (id: 'wardrobe' | 'map' | 'move' | 'board' | 'cool' | 'short' | 'run') => { if (!profile.hints?.includes(id)) { profile.hints = [...profile.hints ?? [], id]; saveProfile(profile); } };
   // What a building does when it's used (tapped, or the big button pressed beside it).
   const useTrainer = () => {
     // (Sent here by Goldshire's Marshal: the quest handed in first, then the trainer's screen.)
@@ -819,7 +813,6 @@ async function start() {
     const bd = boardSpot(); if (bd && d(bd) <= BOUNTY.reach) near.push([d(bd), openBoard]);
     const st = stoneAt(state); if (st && d(st) <= RIFT.tap) near.push([d(st), openStone]);
     const fl = zone(state.worldSeed).flight?.at; if (fl && !boardFirst() && !state.rift?.on && d(fl) <= HEARTH.talk) near.push([d(fl), openFlight]);
-    const inn = innNear(state); if (inn) near.push([off(inn), openInn]);
     for (const [b, use] of [[trainer(), useTrainer], [smithy(), useSmithy], [merchant(), useMarket]] as const)
       if (b && off(b) <= USE.reach) near.push([off(b), use]);
     if (!near.length) return false;
@@ -873,7 +866,6 @@ async function start() {
     (window as unknown as { __professions: unknown }).__professions = () => openProfessions('pause'); (window as unknown as { __mats: unknown }).__mats = (m: Mats) => takeIn(stores, m); (window as unknown as { __nodes: unknown }).__nodes = () => gatherSpots(state.worldSeed);
     (window as unknown as { __profile: unknown }).__profile = () => profile; // (to fill the bag, buy bags, for checks)
     (window as unknown as { __chests: unknown }).__chests = () => chestSpots(state.worldSeed); // (the zone's chest spots, for checks)
-    (window as unknown as { __inn: unknown }).__inn = () => openInn(); // (the innkeeper's card, without walking to the tavern)
     (window as unknown as { __stone: unknown }).__stone = () => { state.player.pos = { ...stoneAt(state)! }; state.player.pos.z += 2.5; openStone(); }; // (the Meeting Stone's card, stood by it)
     Object.assign(window, { __board: () => { const b = boardAt(state); if (b) state.player.pos = { x: b.x, z: b.z + 2.5 }; openBoard(); }, __flight: () => openFlight(), __smithy: () => useSmithy() }); // (the quest board's card, the flight master's and the wardrobe)
     (window as unknown as { __shop: unknown }).__shop = () => shopScreen(); // (the merchant's screen, without walking to the market)
@@ -1036,7 +1028,7 @@ async function start() {
   /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
   let riftHop: string | null = null; // (just stepped through a portal: what to call where it leads, till it's shown)
   let pendingRift: Input['rift'] = null, pendingTrade: Input['trade'] = null;
-  let pendingTrack: number | null | undefined, pendingTalk: number | null = null, pendingAbandon: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingCity: City | null = null, pendingTame: PetFamily | null = null, pendingRelease = false, pendingRevive = false, pendingLoot = false, pendingHome = false, pendingBoard: ZoneKind | null = null, pendingBoardQuest: QuestId | null = null, pendingVisit: 'trainer' | 'market' | null = null;
+  let pendingTrack: number | null | undefined, pendingTalk: number | null = null, pendingAbandon: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingCity: City | null = null, pendingTame: PetFamily | null = null, pendingRelease = false, pendingRevive = false, pendingLoot = false, pendingBoard: ZoneKind | null = null, pendingBoardQuest: QuestId | null = null, pendingVisit: 'trainer' | 'market' | null = null;
   const whereLine = (k: ZoneKind) => k === 'town' ? cityName(state.townSeed) : BIOME_LABEL[k];
   /** Who gave you a quest you have on (in the log: the one you took it from, though an errand's out with someone else now). */
   const giverName = (g: Giver, k: number) => g.status === 'done' && g.dest ? giverOf(g.where as WildKind, g.at ?? k, side()).name : personOf(g, k).name;
@@ -2062,8 +2054,6 @@ async function start() {
     // (Back to the Character screen it opens from; at the barracks, back to the game.)
     $('back').addEventListener('click', () => { if (from === 'trainer') trainerScreen(); else characterScreen(from); });
   };
-  /** The tavern here (the city's, or a settlement's: each has one), its innkeeper setting your Hearthstone. */
-  const tavern = () => zone(state.worldSeed).town?.pieces.find(q => q.kind.startsWith('t_tavern_')) ?? null;
   /** The quest board, in each zone's settlement by the flight master (Steve 2026-12-25): where it stands, if there's one for you here. */
   const boardSpot = () => boardAt(state);
   /** The gold ! over it while there's work, or ? once yours is done (the board itself stands with the town's scenery: `t_quest_board`). */
@@ -2203,32 +2193,8 @@ async function start() {
   };
   /** The portal home, in a dungeon once its boss is down. */
   const placeRift = () => { const r = state.rift; view.rift.set(r?.on && r.home ? r.home : null); };
-  /** The innkeeper (Steve 2026-12-18): make this inn your home, so the Hearthstone brings you here. (Taverns are only for
-   *  that: no selling or training there.) */
-  /** Quit: logging out, as WoW's, to the character select (the pause menu's, and the tavern's Change character). */
+  /** Quit: logging out, as WoW's, to the character select (the pause menu's). */
   const logOut = () => { inRun = false; charFrom = 'home'; keepRun(); absorb(profile, state); void pushNow(); live = false; atHome(true); title(); };
-  const openInn = () => {
-    const here = hereKind(state), name = zone(state.worldSeed).town!.name, home = homeOf(state) === here;
-    usedBuilding('tavern'); paused = true;
-    if (state.bounty) { // (Steve 2026-12-20: taverns only change character; the Hearthstone always brings you to the city's flight master)
-      questCard.innerHTML = `<div class="card quest inn"><button class="x" aria-label="Close">×</button><p class="kind">Innkeeper</p><h2>${esc(name)}</h2><button class="ok chars">Change character</button></div>`;
-      questCard.hidden = false; cardAt = performance.now();
-      questCard.querySelector('.x')!.addEventListener('click', closeQuest);
-      questCard.querySelector('.chars')!.addEventListener('click', () => { closeQuest(); logOut(); });
-      sfx.talk(); return;
-    }
-    questCard.innerHTML = `<div class="card quest inn"><button class="x" aria-label="Close">×</button><p class="kind">Innkeeper</p><h2>${esc(name)}</h2>`
-      + `<p class="story">${home ? 'Welcome back! This is your home. Your Hearthstone will bring you back here, wherever you roam.' : `Welcome, traveller! Shall I make this inn your home? Your Hearthstone will bring you back here instead of to ${esc(homeTown(state).name)}.`}</p>`
-      + (home ? '' : '<button class="ok home">Make this inn your home</button>')
-      + '<button class="ok alt chars">Change character</button>' // (Last Stand, Steve 2026-12-19: the tavern opens the character select)
-      + (home ? '<button class="ok bye">Farewell</button>' : '') + '</div>';
-    questCard.hidden = false; cardAt = performance.now();
-    questCard.querySelector('.x')!.addEventListener('click', closeQuest);
-    questCard.querySelector('.home')?.addEventListener('click', () => { pendingHome = true; closeQuest(); });
-    questCard.querySelector('.bye')?.addEventListener('click', closeQuest);
-    questCard.querySelector('.chars')?.addEventListener('click', () => { closeQuest(); logOut(); });
-    sfx.talk();
-  };
   /** The city's blacksmith (transmog), if you're in the city. */
   const smithy = () => { const z = zone(state.worldSeed); return z.kind === 'town' && z.town ? z.town.pieces.find(q => q.kind.startsWith('t_blacksmith_')) ?? null : null; };
   /** Where you can sell (Steve, 2026-12-17: items are sold at a shop, not from the menu): the market, the only place
@@ -3006,7 +2972,6 @@ async function start() {
           if (pendingAbandon !== null) { inp.abandon = pendingAbandon; pendingAbandon = null; }
           if (pendingTalk !== null) { inp.talk = pendingTalk; inp.pick = pendingPick; pendingTalk = null; pendingPick = 0; }
           if (pendingHearth) { inp.hearth = true; pendingHearth = false; }
-          if (pendingHome) { inp.setHome = true; pendingHome = false; }
           if (pendingRift) { inp.rift = pendingRift; inp.riftAny = riftsAny(); pendingRift = null; }
           if (pendingTrade) { inp.trade = pendingTrade; pendingTrade = null; }
           if (pendingBoard) { inp.board = pendingBoard; inp.boardQuest = pendingBoardQuest; pendingBoard = pendingBoardQuest = null; }
@@ -3116,7 +3081,6 @@ async function start() {
               acc = 0; setTimeout(() => { view.reset(state); void Promise.all([view.prepare(state), new Promise(r => setTimeout(r, 400))]).then(() => { reveal(); paused = false; last = performance.now(); setTimeout(keepRun, 0); setCardDue(); }); }, 250);
               break;
             }
-            if (e.type === 'homeSet') { showBanner(`${e.name} is now your home`); sfx.holy(); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
             if (e.type === 'hearthed') {
               // Home: its loading screen a moment while the town comes in round you.
               showLoading(...hereNow()); paused = true;
@@ -3184,9 +3148,9 @@ async function start() {
     // The buildings you can use here glow softly (your trainer; the merchant: only with something in your bag
     // to sell, or a bag you can buy now; the trainer only with something to train that you can afford, or a talent point
     // to spend; Steve, 2026-12-18).
-    // The tavern only till you've used it once; the blacksmith from your first set look till you've been to it (Steve 2026-12-23).
+    // The blacksmith from your first set look till you've been to it (Steve 2026-12-23).
     placeBoard(); placeRift();
-    view.usableBuildings([...new Set([trainWorthIt() ? trainer() : null, profile.looks?.length && !profile.hints?.includes('wardrobe') ? smithy() : null, shopWorthIt() ? merchant() : null, stoneFresh() ? stone() : null, profile.hints?.includes('tavern') ? null : tavern()])].filter(b => !!b));
+    view.usableBuildings([...new Set([trainWorthIt() ? trainer() : null, profile.looks?.length && !profile.hints?.includes('wardrobe') ? smithy() : null, shopWorthIt() ? merchant() : null, stoneFresh() ? stone() : null])].filter(b => !!b));
     // Those out in the zone by its landmarks (a delivery's someone, and the quests they give), their marks over them.
     view.contacts(state.givers.flatMap((g, k) => { const m = awayAt(g); return m && giverHere(state, k) ? [{ giver: k, at: giverAt(state, k), look: contactOf(g.where, m, side()).look, mark: glyphOf(g) }] : []; }));
     // The Hearthstone: out of town; its cast bar while casting.

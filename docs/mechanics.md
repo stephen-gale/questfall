@@ -30,7 +30,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   fight, Steve 2026-12-18: half again on the double it was; fewer with abilities).
 - **Talents**: **one point every level from level 10**, as WoW's (51 at level 60), spent in the class's
   tree (below); Reset is free. **They're learnt in your city**: tap the **barracks** (the Warrior), the **archery
-  range** (the Hunter) or the **Wizard's Sanctum** (the Mage: a pale mage tower with a spire in the city's roof colour and a glowing crystal, near the garrison (in place of a home, mill or smithy if no open ground is within 18 m of it), 19 m tall), from anywhere in the city, for the tree with Learn and Reset; they work straight away. With a point to spend
+  range** (the Hunter), the **Wizard's Sanctum** (the Mage: a pale mage tower with a spire in the city's roof colour and a glowing crystal, near the garrison (in place of a home, mill or smithy if no open ground is within 18 m of it), 19 m tall) or the **tavern** (the Rogue), from anywhere in the city, for the tree with Learn and Reset; they work straight away. With a point to spend
   an orange **+** marks it on the maps, and the flight master's list marks the city
   "Talents" (the building no longer glows: Steve found it looked on fire). Talents aren't on the Character screen at all, and no red dot shows for a point to spend.
   With the first point a card explains talents (once per character, after the ding's other cards): what they do, and that
@@ -846,7 +846,7 @@ out as they next enter the world (`settle`), the rest is dropped.
   on, **a swipe anywhere** turns the camera and so steers him, as WoW's mouse-turning (Steve 2026-12-19). Tap it again,
   drag the big button or the joystick, cast the Hearthstone, fall, fly or log out and it stops. Ghosts can auto-run back to their corpse.
 - **The big button uses a building** (Steve 2026-12-21): pressed with no live enemy targeted, within `USE.reach` m of
-  the walls or door (`offWalls`, `town.ts`) of your trainer's hall, the blacksmith or a market, by a tavern (`HEARTH.inn`), the flight master
+  the walls or door (`offWalls`, `town.ts`) of your trainer's hall, the blacksmith or a market, by the flight master
   (`HEARTH.talk`) or the quest board (`BOUNTY.reach`), it opens the nearest as tapping it would, instead of a Charge
   (`controls.onBigUse` in `main.ts`).
 - **Play goes on** until you quit (pause → **Quit**, straight to the character select with no summary; Change character
@@ -1834,7 +1834,7 @@ the Mage is the Hunter's. She wears **leather** (as the Hunter), fights in melee
 only** (she starts with a Worn Dagger) (no shield, no two-handers: one blade, or a blade in each hand from **level 20** (Steve 2026-12-21: a real reward at 20), ten levels before the
 Warrior), and her main attribute is **Agility** (as the Hunter's). Her rage is **Energy**: a yellow bar
 that comes back quickly by itself. Drawn as KayKit's Rogue (the Hunter's figure, a blade in her hand for the
-bow); her hood is her helm. She learns her abilities and talents at the **barracks** in the city, as the Warrior does (Steve 2026-12-18; it was the tavern).
+bow); her hood is her helm. She learns her abilities and talents at the city's **tavern** (Steve 2026-12-27; in every capital: `trainerPiece`, `HALLS`).
 
 - **Stealth:** out of a fight she's hard to see: a camp notices her only at **half** the usual distance (`STEALTH`), so
   she can pick her fights and open with Cheap Shot.

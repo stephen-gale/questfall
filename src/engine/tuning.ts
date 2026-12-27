@@ -15,8 +15,8 @@ export const AWAKEN = { range: 9.5, time: 1.5, stagger: 0.45 };
 /** Camp mobs waiting for you pace about their spot, as in WoW, so they look alive: a slow walk to a point up to `radius`
  *  m from home (where there's ground to stand on), then a pause of `wait` to `wait + waitMore` s, and again. */
 /** The Hearthstone: its cast (seconds; no cooldown), and how far a hit sets the cast back. Quest givers are spoken to
- *  from within `talk` m; a tavern's innkeeper (to set the Hearthstone there) from within `inn` m of the tavern's middle. */
-export const HEARTH = { cast: 2.5, pushback: 1, talk: 5, inn: 9 };
+ *  from within `talk` m. */
+export const HEARTH = { cast: 2.5, pushback: 1, talk: 5 };
 /** The big button pressed out of a fight uses a building within this many metres of its walls. */
 export const USE = { reach: 3 };
 /** Where a new character first stands in a settlement (`overlook` in town.ts): `pad` m in from the walls, `room` m clear

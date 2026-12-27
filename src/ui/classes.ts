@@ -41,7 +41,7 @@ export const CLASS_UI: Record<ClassId, ClassUi> = {
     uses: { shield: ['main', 'shield'], two: ['two'], dual: ['main', 'off'] }, proc: 'Overpower!', daze: 'Dazed' },
   archer: { trainer: { piece: 't_archery_', name: 'archery range' }, blurb: 'Ranged · bow and beast', bar: 'focus', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Quiver', proc: 'Rapid Fire!', daze: 'Dazed' },
   mage: { trainer: { piece: 't_sanctum', name: "Wizard's Sanctum" }, blurb: 'Ranged · fire and frost', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Fingers of Frost!', daze: 'Chilled', spell: 0x9ae4ff },
-  rogue: { trainer: { piece: 't_barracks_', name: 'barracks' }, blurb: 'Melee · quick blades', bar: 'energy', weapons: ['main', 'off'],
+  rogue: { trainer: { piece: 't_tavern_', name: 'tavern' }, blurb: 'Melee · quick blades', bar: 'energy', weapons: ['main', 'off'],
     uses: { shield: ['main'], two: [], dual: ['main', 'off'] }, proc: 'Riposte!', daze: 'Dazed' },
   priest: { trainer: { piece: 't_church_', name: 'church' }, blurb: 'Ranged · holy and shadow', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Surge of Light!', daze: 'Slowed', spell: 0xfff0b0 },
   warlock: { trainer: { piece: 't_hall_', name: 'The Slaughtered Lamb' }, blurb: 'Ranged · curses and a demon', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Shadow Trance!', daze: 'Cowering', spell: 0xb070ff },
@@ -62,7 +62,7 @@ export const barOf = (c: ClassId, style: Style) => (c === 'druid' && style === '
 
 /** The Horde's trainers' halls, in Orgrimmar (which building: trainerPiece, town.ts). */
 const PACT_HALLS: Record<ClassId, string> = {
-  knight: 'Hall of the Brave', archer: "Hunter's Hall", mage: 'Darkbriar Lodge', rogue: 'Shadowswift Brotherhood', priest: 'Spirit Lodge', warlock: 'Darkfire Enclave', paladin: 'Grommash Hold', shaman: 'Grommash Hold', druid: "Elders' Lodge", dreadknight: 'Ebon Hold',
+  knight: 'Hall of the Brave', archer: "Hunter's Hall", mage: 'Darkbriar Lodge', rogue: 'Broken Tusk', priest: 'Spirit Lodge', warlock: 'Darkfire Enclave', paladin: 'Grommash Hold', shaman: 'Grommash Hold', druid: "Elders' Lodge", dreadknight: 'Ebon Hold',
 };
 /** Where a class learns, in one of its side's capitals: the building's piece (what it starts with) and what it's called. */
 export const hallOf = (cls: ClassId, city: City) => (city === 'kingsreach' ? CLASS_UI[cls].trainer : { piece: trainerPiece(cls, city), name: city === 'orgrimar' ? PACT_HALLS[cls] : HALLS[city][cls][1] });
