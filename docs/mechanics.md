@@ -153,7 +153,7 @@ but show the zone's level and are hit as often as the rest. A difficulty setting
 | White | within 2 | normal | full |
 | Red | 3–9 above | hard: more misses, harder blows | +15% a level over yours, up to ×2.2 (`MOB.xpRed`, `xpRedMax`) |
 
-- **The starting zones** (Elwynn Forest, Dun Morogh, Teldrassil, Durotar, Mulgore, Tirisfal Glades) rise with you from level 1 to **9** (`STARTER`), and stay there.
+- **The starting zones** (Elwynn Forest, Dun Morogh, Teldrassil, Durotar, Mulgore, Tirisfal Glades) rise with you from level 1 to **9** (`STARTER`), and stay there. They're listed as **Level 1–9** whatever level you are, still in their colour for you (Steve 2026-12-27).
 - **The levels**, close to WoW's own: Westfall, Darkshore 13; Loch Modan, Silverpine Forest, the Barrens 14; Stonetalon Mountains, Redridge Mountains 18; Ashenvale 19; Duskwood 22;
   Hillsbrad Foothills 23; Thousand Needles 24; Wetlands 27; Alterac Mountains 28; Arathi Highlands 29; Desolace 32; Dustwallow Marsh 34; Stranglethorn Vale 36; Swamp of Sorrows 37;
   Badlands 39; the Hinterlands 41; Feralas 42; Tanaris 44; Searing Gorge 45; Blasted Lands 47; Azshara 48; Un'Goro Crater 49; Felwood 50; Burning Steppes, Western Plaguelands 53;
@@ -1849,7 +1849,7 @@ bow); her hood is her helm. She learns her abilities and talents at the city's *
 | Cheap Shot | 1 | +15 | As Charge: her big button, the Energy builder. Rushes an enemy up to 14 m away and stuns it 1.1 s. 4 s cooldown (2.4 at level 1) |
 | Sinister Strike | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units |
 | Blade Flurry | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.4 units |
-| Garrote | 4 | 10 | As Rend: her target bleeds, 4 ticks of 0.4 units, the first at once, then every second; laid again it deepens, up to 3 times over |
+| Garrote | 4 | 10 | As Rend: her target bleeds, 4 ticks of 0.4 units, the first at once, then every second; it stacks, up to 3 times (a badge on its tooltip, the count on the enemy's debuff icon), each new one starting the time afresh |
 | Expose Armor | 14 | 0 | A passive, as Sunder Armor: every Sinister Strike leaves its target taking 15% more from everything for 20 s |
 | Riposte | 26 | 0 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
 | Fan of Knives | 40 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
