@@ -17,7 +17,7 @@ import {
 import { GUARDIANS, guardianIn, movesFor } from './guardians';
 import { ZONE_RARES, rareNamed, rareType, type ZoneRare } from './rares';
 import { rankAt, rankName, rollRival, typeOfRival } from './rivals';
-import { IDENTITY, ownBleed, leaps, SKILL_FALL, SKILLS, skillOf, type GroundDef, type Skill, type SkillId } from './skills';
+import { IDENTITY, SYNERGY, ownBleed, leaps, SKILL_FALL, SKILLS, skillOf, type GroundDef, type Skill, type SkillId } from './skills';
 import type { CampState, RareRoll, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
 import { contactAt, destFor, layNodes } from './errands';
 import { markMobs, type MarkKind } from './landmarks';
@@ -2212,6 +2212,11 @@ function crack(e: Enemy, id: 'sunder' | 'mark', ev: GameEvent[]) {
   if (id === 'mark') e.markT = d.time; else e.sunderT = d.time;
   ev.push({ type: 'sunder', id: e.id, pos: { ...e.pos }, n: e.stacks });
 }
+/** How hard a core move hits an enemy, by what's on it (SYNERGY). */
+function setUp(s: State, e: Enemy, move: AbilityId): number {
+  const y = SYNERGY[s.cls ?? 'knight'];
+  return y?.move === move && (y.on === 'slow' ? e.slow > 0 : y.on === 'stun' ? e.state === 'stunned' : e.bleed > 0) ? 1 + y.more : 1;
+}
 /** How many bleeds, poisons and burns of yours are on an enemy. */
 const dotsOn = (e: Enemy) => Number(e.bleed > 0) + (e.dots?.length ?? 0);
 /** A later skill's damage over time on an enemy, beside any other's; a fresh one replaces the last of its own. */
@@ -2292,7 +2297,7 @@ function abilityArrow(s: State, sh: Shot, e: Enemy, ev: GameEvent[]) {
   if (id !== 'multishot' && !sh.early) empower(s, ownMove(s.cls, id as AbilityId), e, e.pos, ev);
   if (id === 'arcane' || id === 'multishot') {
     // Her Auto Shot, made Arcane Shot or Multi-Shot: its damage carried on the arrow; it gives no Focus (as Heroic Strike's swing gives no rage).
-    damageEnemy(s, e, sh.damage, dir, RANGED.knock * (id === 'arcane' ? 2 : 1), id === 'arcane', id === 'arcane' ? 'heroic' : 'strike', id === 'arcane' ? STRIKE.hitstop * 1.4 : sh.early ? 0 : RANGED.hitstop, ev, { crit: m.shotCrit + m.skill(id).crit, early: sh.early });
+    damageEnemy(s, e, sh.damage * setUp(s, e, id), dir, RANGED.knock * (id === 'arcane' ? 2 : 1), id === 'arcane', id === 'arcane' ? 'heroic' : 'strike', id === 'arcane' ? STRIKE.hitstop * 1.4 : sh.early ? 0 : RANGED.hitstop, ev, { crit: m.shotCrit + m.skill(id).crit, early: sh.early });
     return;
   }
   const dmg = (id === 'concussive' ? m.concDamage : id === 'rapidfire' ? m.rapidfire : ABILITIES.killshot.damage) * m.rank(id as AbilityId) * (sh.part ?? 1);
@@ -2303,7 +2308,7 @@ function abilityArrow(s: State, sh: Shot, e: Enemy, ev: GameEvent[]) {
     for (const o of s.enemies) if (targetable(o) && o !== e && len(sub(o.pos, e.pos)) <= BARRAGE + ENEMIES[o.type].radius) damageEnemy(s, o, m.shotUnit * dmg, norm(sub(o.pos, e.pos)), RANGED.knock, false, 'strike', 0, ev, { crit: m.shotCrit });
   }
   const big = id === 'killshot' && !sh.part; // (a channel's pull never throws it about)
-  damageEnemy(s, e, m.shotUnit * dmg, dir, sh.part ? 0 : RANGED.knock * (big ? 2 : 1), big, big ? 'heroic' : 'strike', big ? STRIKE.hitstop * 1.4 : sh.part ? 0 : RANGED.hitstop, ev, { crit: m.shotCrit + m.skill(id as AbilityId).crit, early: sh.early });
+  damageEnemy(s, e, m.shotUnit * dmg * setUp(s, e, id as AbilityId), dir, sh.part ? 0 : RANGED.knock * (big ? 2 : 1), big, big ? 'heroic' : 'strike', big ? STRIKE.hitstop * 1.4 : sh.part ? 0 : RANGED.hitstop, ev, { crit: m.shotCrit + m.skill(id as AbilityId).crit, early: sh.early });
 }
 
 /** A projectile landing (with its ability, if an ability's, so the view can give each its own sound). */
@@ -2613,7 +2618,7 @@ function autoHit(s: State, p: Player, e: Enemy, hand: 'main' | 'off', w: 'auto' 
   // A glancing blow (an auto-attack swing only): more often, and weaker, the higher the enemy is above you; never a crit.
   const gl = glancing(e.level - s.level), glance = !big && gl.chance > 0 && rnd(s) < gl.chance, share = glance ? gl.lo + rnd(s) * (gl.hi - gl.lo) : 1;
   if (heroic && m.knows('sunder')) crack(e, 'sunder', ev); // (Sunder Armor: Heroic Strike sunders)
-  damageEnemy(s, e, base * share + (heroic ? m.unit * ABILITIES.heroic.bonus * m.rank('heroic') : 0), dir, big ? SWING.knock * 2 : SWING.knock, big, heroic ? 'heroic' : 'strike', big ? SWING.hitstop * 1.8 : SWING.hitstop, ev, { ...(fury ? { fury: true as const } : {}), ...(w === 'auto' ? { auto: true as const } : {}), crit: m.swingCrit + (heroic ? m.skill('heroic').crit : 0), stagger: m.swingStagger && rnd(s) < m.swingStagger ? 0.8 : 0, glance });
+  damageEnemy(s, e, heroic ? (base * share + m.unit * ABILITIES.heroic.bonus * m.rank('heroic')) * setUp(s, e, 'heroic') : base * share, dir, big ? SWING.knock * 2 : SWING.knock, big, heroic ? 'heroic' : 'strike', big ? SWING.hitstop * 1.8 : SWING.hitstop, ev, { ...(fury ? { fury: true as const } : {}), ...(w === 'auto' ? { auto: true as const } : {}), crit: m.swingCrit + (heroic ? m.skill('heroic').crit : 0), stagger: m.swingStagger && rnd(s) < m.swingStagger ? 0.8 : 0, glance });
   if (w === 'auto') autoProcs(s, e, () => damageEnemy(s, e, base, dir, SWING.knock, false, 'strike', 0, ev, { crit: m.swingCrit }), ev);
   // The swing catches others in reach (ARPG.splash).
   let caught = 1;
@@ -3003,7 +3008,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
   if ((e.markT ?? 0) > 0) e.markT = Math.max(0, e.markT! - TICK);
   if (e.bleed > 0 && e.state !== 'dead') {
     e.bleedT -= TICK;
-    if (e.bleedT <= 0) { e.bleed--; e.bleedT = ABILITIES.rend.every; damageEnemy(s, e, e.bleedDmg, { x: 0, z: 0 }, 0, false, 'bleed', 0, ev); if (!alive(e)) return; }
+    if (e.bleedT <= 0) { e.bleed--; e.bleedT = ABILITIES.rend.every; damageEnemy(s, e, e.bleedDmg, { x: 0, z: 0 }, 0, false, 'bleed', 0, ev); if (s.cls === 'knight' && rnd(s) < IDENTITY.taste) readyUp(s, 'overpower', ev); if (!alive(e)) return; }
   }
   if (e.wound && e.state !== 'dead' && (e.wound.t -= TICK) <= 0) {
     const w = e.wound, dmg = Math.max(1, Math.round(w.dmg)); w.t = WOUND.every;
