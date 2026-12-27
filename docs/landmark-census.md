@@ -201,7 +201,7 @@ About 120 are there already in their whole's model or beside it. 31 weren't, and
 | Shadowmoon Valley | Slag Watch, Deathforge Tower | a square block tower, battlements jettied out, a stair up its side | `lm_pl_slagwatch` |
 | Shadowmoon Valley | Netherwing Mines | a flared mouth of boards and ribs in a dark hill, green crystals | `lm_pl_netherwingmine` |
 | Netherstorm | Access Shaft Zeon (by Manaforge Ultris) | a hatch in violet rock under a crimson awning | `lm_pl_shaftzeon` |
-| Borean Tundra | Transitus Shield | the violet dome over the red dragons' camp | `lm_pl_transitus` |
+| Borean Tundra | Transitus Shield | the violet bubble over the red dragons' camp, see-through and walked into | `lm_pl_transitus` |
 | Howling Fjord | Westguard Inn | a tall timbered inn, beams through its ridge, a shield on a boom | `lm_pl_westguardinn` |
 | Grizzly Hills | Voldrune Dwelling | a half-giant's drum of studded stone and a leaning plank room | `lm_pl_voldrune` |
 | Dragonblight | Fordragon Hold | a scaffolded stone tower, a stump of a second, a blue standard | `lm_pl_fordragon` |

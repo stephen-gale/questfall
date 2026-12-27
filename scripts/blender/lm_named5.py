@@ -134,16 +134,17 @@ def westguardinn():
     k.cart(-3.4, -0.6, 24); k.barrel(-2.3, F - 0.3, 0.36); k.bush(3.9, -1.6, 0.45); return k
 
 def transitus():
-    """The Transitus Shield: the red dragons' bubble of violet light over their camp in Coldarra: a great faceted dome, thin bright lines
-    running up it, round a ring of snowy rock, dark firs pressed about its foot."""
-    k = Town('lm_pl_transitus', 985, BALST); Y = 0.8; R = 4.4; n = 18; L = [(R, 0.0), (R * 0.985, 1.2), (R * 0.9, 2.4), (R * 0.74, 3.4), (R * 0.5, 4.15), (R * 0.24, 4.5), (0.02, 4.62)]
-    v = [(math.cos(i / n * math.tau + 0.17 * (j % 2)) * r, Y + math.sin(i / n * math.tau + 0.17 * (j % 2)) * r, z) for j, (r, z) in enumerate(L) for i in range(n)]
-    k.mesh(v, [[j * n + i, j * n + (i + 1) % n, j * n + n + (i + 1) % n, j * n + n + i] for j in range(len(L) - 1) for i in range(n)], SHIELD)
-    for a in range(0, 360, 45): t = math.radians(a + 10); k.tube([(math.cos(t + 0.06 * j) * (r + 0.02), Y + math.sin(t + 0.06 * j) * (r + 0.02), z) for j, (r, z) in enumerate(L)], 0.05, SHIELDL, n=4)
-    for q, z in ((R + 0.02, 0.1), (R * 0.9 + 0.03, 2.4)): k.tube([(math.cos(i / 24 * math.tau) * q, Y + math.sin(i / 24 * math.tau) * q, z) for i in range(25)], 0.06, SHIELDL, n=4)
-    for i in range(17): a = i / 17 * math.tau; s = 0.55 + 0.45 * ((i * 0.618) % 1); (math.sin(a) > -0.8) and k.rock(s, (math.cos(a) * (R + 0.45), Y + math.sin(a) * (R + 0.45), 0), paint=MAMR)
-    for x, y, h in ((-5.0, -1.6, 2.6), (5.1, -1.2, 2.9), (-5.6, 1.8, 3.2), (5.6, 2.4, 2.4), (4.0, -3.1, 1.9)): k.tube([(x, y, 0), (x, y, h * 0.5)], 0.13, BEARD, n=5); [(k.cyl(h * (0.32 - 0.075 * j), 0.05, h * 0.42, (x, y, h * (0.2 + 0.22 * j)), n=8, paint=P('#34443c', '#4a5c50', 0.55, 0.4)), k.cyl(h * (0.2 - 0.05 * j), 0.03, h * 0.28, (x, y, h * (0.35 + 0.22 * j)), n=8, paint=P('#dce6ee', '#ffffff', 0.85, 0.15))) for j in range(3)]
-    return k
+    """The Transitus Shield: the bubble over the red dragonflight's camp in Coldarra. The bubble is only light, so the game draws it (LIGHT,
+    src/ui/living.ts: 4.6 m round); here is what's under it, on the zone's own ground (firs, a boulder, the flight's red standard by a fire) and the
+    snowy rock about its foot, open at the front to walk in."""
+    k = Town('lm_pl_transitus', 985, BALST); Y = 0.8; R = 4.6
+    for i in range(20): a = i / 20 * math.tau; s = 0.5 + 0.45 * ((i * 0.618) % 1); (math.sin(a) > -0.72) and k.rock(s, (math.cos(a) * (R + 0.4), Y + math.sin(a) * (R + 0.4), 0), paint=MAMR)
+    GREEN, WHITE = P('#34443c', '#4a5c50', 0.55, 0.4), P('#dce6ee', '#ffffff', 0.85, 0.15)
+    for x, y, h in ((-5.9, -1.6, 2.6), (6.0, -1.2, 2.9), (-6.0, 2.4, 3.2), (6.1, 2.6, 2.4), (-2.6, 2.4, 2.4), (-1.2, 3.7, 2.8), (1.4, 3.6, 2.2), (3.0, 1.8, 1.9)):
+        k.tube([(x, y, 0), (x, y, h * 0.5)], 0.13, BEARD, n=5)
+        for j in range(3): k.cyl(h * (0.32 - 0.075 * j), 0.05, h * 0.42, (x, y, h * (0.2 + 0.22 * j)), n=8, paint=GREEN); k.cyl(h * (0.2 - 0.05 * j), 0.03, h * 0.28, (x, y, h * (0.35 + 0.22 * j)), n=8, paint=WHITE)
+    k.crag(-2.9, 0.2, 0.8, 1.0, MAMR); k.tube([(1.9, 0.6, 0), (1.9, 0.6, 2.9)], 0.08, BEARD, n=5); k.tube([(1.45, 0.55, 2.7), (2.35, 0.55, 2.7)], 0.06, BEARD, n=5); k.prism([(1.52, 2.68), (2.28, 2.68), (2.28, 1.4), (1.9, 1.1), (1.52, 1.4)], 0.5, 0.56, P('#8c1c20', '#b02c2c', 0.7, 0.25)); k.ball(0.17, (1.9, 0.47, 2.05), scale=(1, 0.4, 1.2), paint=CRIMGOLD, sub=2)
+    k.fire(0.2, 1.2, 0.55); k.crate(2.8, -0.2, 0.6, 20); k.crate(2.5, 0.5, 0.45, 50); k.barrel(-1.6, 1.0, 0.32); k.logs(-1.0, 0.1, 3, 1.1, 0.16, 30); return k
 
 def reliquary():
     """A reliquary of Zul'Drak: a round floor of carved stone standing in fire, four mossy ramps spreading from it, curved horns round its
@@ -173,14 +174,14 @@ def mamcrater():
 
 def waygate():
     """The Waygate of Sholazar Basin: two thick tapering pillars of red-brown titan stone on stepped feet, a broken block atop each, and
-    between two bronze rings a curtain of white light, a slab ramp up to it."""
+    between two bronze rings a column of white light, a slab ramp up to it."""
     k = Town('lm_pl_waygate', 988, WAYST); st = k.st; Y = 0.8
     k.cyl(2.3, 2.1, 0.5, (0, Y, 0), n=14, paint=st.tones[1]); k.ring(2.12, 0.45, 0.14, (0, Y), n=14); 
     for s in (-1, 1):
         x = s * 2.15; k.box((1.9, 1.9, 0.5), (x, Y, 0), paint=st.foot); k.box((1.6, 1.6, 0.5), (x, Y, 0.5), paint=st.tones[0]); k.box((1.35, 1.35, 0.4), (x, Y, 1.0), paint=st.trim); [k.box((1.15 - 0.045 * i, 1.15 - 0.045 * i, 0.62), (x - s * 0.02 * i, Y, 1.4 + 0.63 * i), rot=(0, 0, (i * 37 % 5) - 2), paint=st.tones[i % 3]) for i in range(6)]; k.box((1.3, 1.3, 0.3), (x - s * 0.1, Y, 5.15), paint=st.trim); k.ring(0.72, 4.2, 0.16, (x, Y), n=8, paint=BRGOLD)
         k.box((1.05, 1.2, 1.1), (x - s * 0.12, Y, 5.4), rot=(0, s * (18 if s < 0 else 8), 0), paint=st.tones[2], taper=0.8); k.box((0.62, 0.08, 0.5), (x - s * 0.12, Y - 0.64, 5.65), rot=(0, s * (18 if s < 0 else 8), 0), paint=st.foot); [k.box((0.7, 0.06, 0.12), (x, Y - 0.6, z), paint=st.foot) for z in (2.2, 3.3)]
-    for z in (0.55, 5.3): annulus(k, 0.95, 1.4, z, z + 0.24, (0, Y), BRGOLD)
-    for i in range(20): a = i / 20 * math.tau; k.box((0.1 if i % 2 else 0.2, 0.05, 4.6), (math.cos(a) * 1.1, Y + math.sin(a) * 1.1, 0.75), rot=(0, 0, math.degrees(a) + 90), paint=WAYL)
+    for z in (0.55, 5.3): annulus(k, 1.08, 1.5, z, z + 0.24, (0, Y), BRGOLD)
+    # (The light between them is only light: LIGHT, src/ui/living.ts.)
     k.mesh([(-0.95, Y - 1.9, 0.6), (0.95, Y - 1.9, 0.6), (1.1, Y - 4.0, 0.02), (-1.1, Y - 4.0, 0.02), (-0.95, Y - 1.9, 0), (0.95, Y - 1.9, 0)], [[3, 2, 1, 0], [0, 1, 5, 4], [1, 2, 5], [0, 4, 3]], st.tones[2]); [k.box((2.05, 0.1, 0.08), (0, Y - 2.1 - 0.36 * i, 0.55 - 0.1 * i), rot=(15, 0, 0), paint=st.foot) for i in range(5)]
     [k.rock(r, (x, y, 0), paint=st.tones[1]) for x, y, r in ((-3.6, -0.6, 0.5), (3.5, -0.9, 0.4), (3.2, 2.2, 0.6))]; k.bush(-2.4, -1.3, 0.45); k.bush(3.7, 0.6, 0.5); return k
 

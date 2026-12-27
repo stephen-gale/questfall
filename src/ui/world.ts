@@ -1,7 +1,7 @@
 import { baked } from './bake';
 import { asset } from './asset';
 import { doorwayMaterial, splitDoorways } from './doorway';
-import { flameMaterial, livingMaterial, splitLiving } from './living';
+import { LIGHT, flameMaterial, lightOf, livingMaterial, splitLiving } from './living';
 import { isGear, paintDetail, leafy, paintRole, paintHeights } from './paint';
 // The world on screen: a painted ground (grass, with the path and clearings worn to dirt) and scenery streamed in
 // chunks around the warrior, built when you come near and thrown away once you're well past. The trees, rocks and ruins
@@ -363,8 +363,10 @@ function parts(kind: string, g: GLTF) {
     if (rest) list.push({ geometry: rest, material, matrix });
   });
   if (!isGear(kind)) paintHeights(list);
+  const light = lightOf(aliasOf(kind)?.file ?? kind); if (light) list.push({ geometry: light, material: flameMaterial(), matrix: new THREE.Matrix4() }); // (what's only light: living.ts)
   const role = paintRole(bare(kind), aliasOf(kind)?.file ?? kind), k = aliasOf(kind)?.lift ? 1 + LIFT_AT * (LIFT_BY - 1) : 1;
-  for (const p of list) if (p.material.name !== 'flames') Object.assign(p, { hides: { built: role === 'built', slim: leafy(p.material) ? 0.8 : 1 }, tall: size[0] * k, wide: size[1] });
+  const walkIn = LIGHT[aliasOf(kind)?.file ?? kind]?.some(l => l[0] === 'bubble'); // (you stand inside it, on its own ground: it never turns to glass)
+  for (const p of list) if (p.material.name !== 'flames' && !walkIn) Object.assign(p, { hides: { built: role === 'built', slim: leafy(p.material) ? 0.8 : 1 }, tall: size[0] * k, wide: size[1] });
   partsCache.set(kind, list);
   return list;
 }
