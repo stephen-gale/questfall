@@ -106,6 +106,7 @@ zone, dungeon or raid is heard at once by its look or halls; give it a row in `P
 first needed). Zones: forest, moonwood, haunted, swamp, jungle, crater, desert, snow, peaks, cove, canyons, fields,
 highlands, savanna, plague, felwood, nether. Dungeons: cave, crypt, scarlet, scourge, gaol, keep, blackrock, tinker,
 titan, elven, sunk, hive. And the camp fire (`amb_fire`), louder within 16 m of one (`FIRE_KIN`, `campFire` in world.ts).
+The weather's two, rain and gale, play over the zone's own (`src/ui/weather.ts`).
 Rebuild some with `build-sfx.py SRC CC0 desert snow`, or only the sprite with `nobeds`.
 
 **Levels are for a phone (2026-12-24).** A phone's speaker plays next to nothing below 300 Hz, so sounds levelled as a

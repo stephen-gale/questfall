@@ -532,13 +532,15 @@ const AMB_VOLUME = 0.28, FIRE_NEAR = 16; // (halved 2026-12-17: Steve, still too
  *  at `level` of its usual loudness, its highs rolled off above `lp` Hz (no buzzing insects or snapping fire up
  *  front), a fire's crackle no louder than `fire`. Elsewhere only the harshest highs go. */
 const CALM = { level: 0.6, lp: 2200, fire: 0.08 }, WILD_LP = 8000;
-const beds: Partial<Record<Bed | 'fire', Promise<AudioBuffer | null>>> = {};
-const bedOf = (key: Bed | 'fire') => beds[key] ??= fetch(asset(`sounds/amb_${key}.ogg`)).then(r => r.arrayBuffer()).then(decode).catch(() => null);
-type Loop = { key: Bed | 'fire'; gain: GainNode; src?: AudioBufferSourceNode; dead?: boolean };
+/** The weather's own beds (weather.ts). */
+type Sky = 'rain' | 'gale';
+const beds: Partial<Record<Bed | Sky | 'fire', Promise<AudioBuffer | null>>> = {};
+const bedOf = (key: Bed | Sky | 'fire') => beds[key] ??= fetch(asset(`sounds/amb_${key}.ogg`)).then(r => r.arrayBuffer()).then(decode).catch(() => null);
+type Loop = { key: Bed | Sky | 'fire'; gain: GainNode; src?: AudioBufferSourceNode; dead?: boolean };
 let ambGain: GainNode | null = null, ambLp: BiquadFilterNode | null = null, bed: Loop | null = null, fire: Loop | null = null, nextBells = 0;
 /** When each of the place's far-off sounds is next due. */
 let farOf: Scape['far'], farAt: number[] = [];
-function loop(key: Bed | 'fire', into: GainNode, fadeIn: number, level = 1): Loop {
+function loop(key: Bed | Sky | 'fire', into: GainNode, fadeIn: number, level = 1): Loop {
   const t = ctx!.currentTime, gain = ctx!.createGain(); gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(level, t + fadeIn); gain.connect(into);
   const l: Loop = { key, gain };
   void bedOf(key).then(buf => {
@@ -581,6 +583,18 @@ export function setAmbience(scape: Scape | null, town: boolean, near: { fire: nu
   if (farOf !== scape?.far) { farOf = scape?.far; farAt = (farOf ?? []).map(f => t + between(f.every)); }
   if (!town) farOf?.forEach((f, k) => { if (t > farAt[k]) { farAt[k] = t + between(f.every); play(f.cue, f.vol, { vary: 0.1, wet: 0.35 }); } });
 }
+
+/** The weather's sound, over the place's own: which (null: none) and how much of it (0 to 1), hushed as the ambience is. */
+let skyLoop: Loop | null = null;
+export function setWeatherSound(key: Sky | null, level: number, ducked = false) {
+  if (!ctx) return;
+  if (skyLoop && skyLoop.key !== key) { stop(skyLoop, 1.5); skyLoop = null; }
+  if (key && !skyLoop) skyLoop = loop(key, master, 0.1, 0);
+  skyLoop?.gain.gain.setTargetAtTime(level * SKY_VOLUME * (ducked ? 0.35 : 1), ctx.currentTime, 0.4);
+}
+const SKY_VOLUME = 0.26;
+/** Thunder, after its lightning. */
+export const thunder = (vol: number) => play('a_thunder', vol, { vary: 0.12, wet: 0.35 });
 
 /** Short buzzes on Android (ignored where unsupported). */
 export function buzz(pattern: number | number[]) {

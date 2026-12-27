@@ -3178,6 +3178,7 @@ async function start() {
     const scape = home ? null : scapeOf(sceneKind(state.worldSeed), state.place);
     setMusic(scape?.music ?? null, paused || state.phase !== 'fight');
     setAmbience(scape, state.place === 'town', home ? { fire: Infinity, church: Infinity } : nearSounds(), home ? false : paused || state.phase !== 'fight', home); // (on the home screens, only a fire crackling softly)
+    view.weather.sound(paused || state.phase !== 'fight', home);
     // HUD.
     const p = state.player, hp = Math.max(0, p.hp);
     hpFill.style.width = `${hp / p.maxHp * 100}%`; drawBite(hpBite, biteOf('you', hp / p.maxHp, performance.now() / 1000)); write(hpText, shownHealth(hp, p.maxHp, state.level, 'you').join(' / '));
