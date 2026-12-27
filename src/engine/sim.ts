@@ -8,7 +8,7 @@ import { companionDrop, type CompanionId } from './companions';
 import { clone } from './clone';
 import { rand } from './rng';
 import {
-  PATROL, ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, gcdOf, OFF_GCD, TOUGH, FIELD, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  PATROL, ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, gcdOf, OFF_GCD, TOUGH, FIELD, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP, ZONE_TOP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
@@ -39,6 +39,7 @@ import { landingPlace, placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
 import { BLOW_EASE, BOSS_EASE } from './bossEase';
 import { riftBlow, riftHealth, riftLootTier, riftSpot, sparePacks, riftWorth, bossRoom, stepOf, stepOpen } from './rifts';
+import { fanOut, type Fanned } from './fan';
 import { patrolOf, placeOn, roundOf, type Patrol } from './patrols';
 import { watchFacing, campMates, CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, zoneTiers, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type WildKind, type ZoneKind, type CampDef, type Zone } from './world';
 
@@ -1471,7 +1472,8 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (s.phase === 'fight') scout(s, ev);
   if (s.risen !== undefined && s.phase === 'fight') riseOn(s, ev, input.bagFull);
   if (input.loot && s.phase === 'fight') loot(s, ev, input.bagRoom ?? (input.bagFull ? 0 : Infinity));
-  for (const e of s.enemies) updateEnemy(s, e, ev);
+  const places = fanned(s);
+  for (const e of s.enemies) updateEnemy(s, e, ev, places.get(e.id));
   updateShots(s, ev);
   updateHearth(s, hp0, ev);
   updateTrap(s, ev);
@@ -2917,7 +2919,7 @@ export const sheltered = (s: State) => { const t = zone(s.worldSeed).town; retur
 /** Gives up the fight and goes home (WoW's evade): healing as it goes, and whole again when it gets there. */
 function evade(e: Enemy) { e.via = undefined; e.lostT = undefined; e.called = undefined; e.raging = undefined; e.cds = undefined; e.move = undefined; e.state = 'home'; e.token = false; e.onPet = false; e.bolting = false; e.fought = undefined; }
 
-function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
+function updateEnemy(s: State, e: Enemy, ev: GameEvent[], place?: number) { // (place: its place in the fan round you, `fanned`)
   const d = ENEMIES[e.type], p = s.player;
   // Knockback slides and fades.
   e.pos = { x: e.pos.x + e.knock.x * TICK, z: e.pos.z + e.knock.z * TICK };
@@ -3041,7 +3043,8 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
         let mv: Vec = { x: 0, z: 0 };
         if (off > 1) mv = { x: to.x / dist, z: to.z / dist };
         else if (off < -2) mv = { x: -to.x / dist, z: -to.z / dist };
-        else mv = { x: -to.z / dist * e.orbit * 0.5, z: to.x / dist * e.orbit * 0.5 };
+        else if (place === undefined) mv = { x: -to.z / dist * e.orbit * 0.5, z: to.x / dist * e.orbit * 0.5 };
+        else { const round = wrap(place - face - Math.PI); if (Math.abs(round) * dist > 0.1) mv = { x: -to.z / dist * Math.sign(round) * 0.5, z: to.x / dist * Math.sign(round) * 0.5 }; } // (one of several: clear of the next, then it stands)
         const sp = (off > 1 && hunt || d.speed * pace) * TICK;
         e.pos = { x: e.pos.x + mv.x * sp, z: e.pos.z + mv.z * sp };
         e.facing = turnTo(e.facing, face, 8 * TICK);
@@ -3050,18 +3053,18 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
       }
       // A bolt (a thunder lizard's lightning): out of its reach but in range, it throws one as it comes.
       if (d.bolt && !pet && e.cd <= 0 && dist > d.reach + touch + 1 && dist < d.bolt.range) { e.state = 'windup'; e.t = d.windup; e.facing = face; e.bolting = true; ev.push({ type: 'windup', id: e.id }); break; }
-      let goal: Vec;
-      if (e.token) {
-        if (dist <= d.reach * 0.8 + touch - 0.4 + (hunt ? HUNT.leeway * 0.6 : 0) && e.cd <= 0) { e.state = 'windup'; e.t = d.windup; e.facing = face; e.bolting = false; ev.push({ type: 'windup', id: e.id }); break; }
-        goal = dist > d.reach * 0.7 + touch - 0.4 ? p.pos : e.pos;
-      } else {
-        // Wait your turn: hold a ring around the player, drifting round it.
-        const ang = Math.atan2(-to.x, -to.z) + e.orbit * 0.35;
-        goal = { x: p.pos.x + Math.sin(ang) * CIRCLE_DIST, z: p.pos.z + Math.cos(ang) * CIRCLE_DIST };
-      }
+      // To its own place round you (`fanned`), or straight at you with no others by, running you down, or its place in a wall. Waiting its turn, it stands behind the rest.
+      const hold = holdOf(e, touch), near = dist <= hold, mine = face + Math.PI, round = place === undefined || hunt ? 0 : Math.max(-FAN.most, Math.min(FAN.most, wrap(place - mine)));
+      // In reach it strikes; still in another's way it steps round first, but for FAN.wait s at most.
+      const reach = d.reach * 0.8 + touch - 0.4 + (hunt ? HUNT.leeway * 0.6 : 0);
+      if (dist > reach) e.cd = Math.max(e.cd, 0);
+      else if (e.token && e.cd <= 0 && (Math.abs(round) * dist < FAN.close || e.cd < -FAN.wait)) { e.state = 'windup'; e.t = d.windup; e.facing = face; e.bolting = false; ev.push({ type: 'windup', id: e.id }); break; }
+      const at = pet ? pet.pos : p.pos, spot = (a: number, r: number) => ({ x: at.x + Math.sin(a) * r, z: at.z + Math.cos(a) * r });
+      let goal = e.token ? (near ? e.pos : at) : spot(mine, hold);
+      if (round) { const to = spot(mine + round, e.token ? Math.max(hold * 0.85, Math.min(dist, hold - 0.05)) : hold), z = zone(s.worldSeed); if (standable(z, to) || !standable(z, e.pos)) goal = to; }
       const g = sub(goal, e.pos), gl = len(g);
-      const sp = hunt && dist > touch + 1 ? hunt : d.speed * pace * (e.token ? 1 : 0.55);
-      if (gl > 0.15) { const m = Math.min(sp * TICK, gl); e.pos = { x: e.pos.x + g.x / gl * m, z: e.pos.z + g.z / gl * m }; }
+      const sp = hunt && dist > touch + 1 ? hunt : d.speed * pace * (e.token ? (near ? FAN.pace : 1) : 0.55);
+      if (gl > (round ? 0.06 : 0.15)) { const m = Math.min(sp * TICK, gl); e.pos = { x: e.pos.x + g.x / gl * m, z: e.pos.z + g.z / gl * m }; }
       e.facing = turnTo(e.facing, face, 8 * TICK);
       break;
     }
@@ -3308,6 +3311,24 @@ function assignTokens(s: State) {
     .sort((a, b) => len(sub(a.pos, p.pos)) - len(sub(b.pos, p.pos)));
   for (const e of ready) e.token = keep.includes(e) || !!e.onPet;
   for (const e of rest.slice(0, Math.max(0, ATTACKERS + Math.floor(mobbed(s) / HUNT.attacker) - keep.length))) e.token = true;
+}
+
+/** How far off one stands to fight, middle to middle, `touch` being where they'd meet: a caster at its range, one waiting its turn behind the rest. */
+const holdOf = (e: Enemy, touch: number) => { const d = ENEMIES[e.type]; return d.ranged && !e.lockT ? d.ranged.range : e.token ? Math.max(touch, d.reach * 0.75 + touch - 0.4) : CIRCLE_DIST + d.radius * 2; };
+/** Each one's place round you, or round your pet if it's after that, where there's more than one (fan.ts): those at you, those waiting
+ *  their turn and those shooting each make a ring of their own. */
+function fanned(s: State): Map<number, number> {
+  const rings = new Map<string, Fanned[]>(), pet = petUp(s), all = new Map<number, number>();
+  if (s.phase !== 'fight') return all;
+  for (const e of s.enemies) {
+    if (!alive(e) || ['idle', 'home', 'spawn', 'lying'].includes(e.state)) continue;
+    const d = ENEMIES[e.type], on = e.onPet && pet, at = on ? pet.pos : s.player.pos, hold = holdOf(e, d.radius + (on ? PET_FAMILIES[pet.family].radius : PLAYER.radius));
+    if (len(sub(e.pos, at)) > hold + FAN.near) continue;
+    const ring = `${on ? 'pet' : 'you'} ${d.ranged && !e.lockT ? 'far' : e.token ? 'near' : 'wait'}`;
+    rings.set(ring, [...(rings.get(ring) ?? []), { id: e.id, pos: e.pos, radius: d.radius, hold, still: e.state !== 'chase' || isBoss(e.type) || !d.speed }]);
+  }
+  for (const [ring, g] of rings) if (g.length > 1) for (const [id, a] of fanOut(ring.startsWith('pet') ? pet!.pos : s.player.pos, g)) all.set(id, a);
+  return all;
 }
 
 /** Nobody overlaps: enemies push each other apart, and the player shoves them. */

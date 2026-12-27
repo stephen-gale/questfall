@@ -884,6 +884,9 @@ out as they next enter the world (`settle`), the rest is dropped.
   is never fogged (as WoW's). Every place of a zone found: "[zone] explored" (and its achievement, "Explore [zone]").
   Not in the city.
 - At most **7** enemies swing at you at once (`ATTACKERS`), and in a dungeon or raid at most **2** cast or shoot (`SHOOTERS`), bosses aside; the rest wait their turn.
+- **A group fans out round you** (Steve 2026-12-27; `src/engine/fan.ts`, `FAN`): each goes to a place of its own as it comes, about 0.8 m of air between one and the next, as near as may be to the side it came from, so two
+  or three make a fan before you and six or seven a ring (closer together if there isn't the room). One still in another's way steps round before it strikes, for a second at most. A boss, and any in the middle of a blow or stunned, stays put and the others make room. Those waiting
+  their turn stand behind, and casters and archers spread out at their own distance. The same round your pet. One running you down in a dungeon comes straight at you.
 - No one blow takes more than **70%** of all your health (`PLAYER.most`).
 - Health comes back at **8 per second**, or **4% of it all** a second if that's more (`PLAYER.regenShare`), after **5 s** without being hurt.
 - Stats are kept behind the scenes (time played, enemies defeated and a count of each enemy type, greens found)
@@ -1555,8 +1558,7 @@ block button, no parry window.
   your own dodge, parry and block 0.2% less. A crushing blow can't come through a dodge, parry or block. A dodge or
   parry readies **Overpower** (once learned); a miss doesn't. Overpower, Charge and Thunder Clap can't be missed,
   dodged or parried. On top of the table, the level gap still scales the damage each way (×1.12 a level, `MOB.step`).
-- At most **three** melee enemies attack you at once; the rest circle at 2.8 m, waiting their turn. Ranged enemies
-  don't wait.
+- At most **7** melee enemies attack you at once, fanned out round you; the rest stand behind them, waiting their turn.
 - Every enemy attack has a wind-up shown by a red wedge on the ground where it will land, filling as it winds up.
 - Light enemies (goblins, skeletons, archers, skeleton mages) flinch out of their wind-up when hit. Brutes and the
   bosses have **poise**: they finish their swing whatever you do.
@@ -4631,6 +4633,6 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
   about the same hits at every level. Camp mobs have three times the health they had; the Chieftain and his guards
   twice. Quests have their zone's level, and their XP goes by the same colours.
 
-- At most **three** enemies attack at once; the rest circle, waiting their turn.
+- At most **7** enemies attack at once, fanned out round you; the rest stand behind them, waiting their turn.
 - Every attack shows a red wedge on the ground where it will land.
 
