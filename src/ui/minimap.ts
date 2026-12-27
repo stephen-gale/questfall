@@ -9,12 +9,11 @@ import { isCapital } from '../engine/maps';
 import { outOf } from '../engine/orgrimar';
 import { CAPITAL_LOOKS } from './capitalLook';
 import type { Vec } from '../engine/types';
-import type { Place } from '../engine/explore';
 import { GAME_ICONS } from './gameIcons';
 import { markTexture } from './folk';
 
 /** Something else worth going to: loot lying about (its rarity's colour), a quest giver, a flight master or a rare elite. */
-export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'flight' | 'rare' | 'gather'; colour: string; glyph?: string }
+export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'flight' | 'rare' | 'gather'; colour: string; glyph?: string; name?: string } // (name: what a tap on the zone's map says)
 /** An objective: where to go (a quest giver's shows their ! or ? in place of the sword). */
 export type Goal = Vec & { glyph?: string };
 
@@ -45,11 +44,6 @@ export const AREA: Record<string, { open: string; shut: string }> = {
 /** A road's colour on ground of colour `hex`: a pale dusty track on dark ground, a darker trodden one on pale ground. */
 const roadOn = (hex: string) => { const n = parseInt(hex.slice(1), 16), l = 0.3 * (n >> 16) + 0.59 * (n >> 8 & 255) + 0.11 * (n & 255); return l > 150 ? '#8a6a40' : '#b89c68'; };
 
-/** The full map's fog: every place of the zone (explore.ts) and those not yet found (`Recent.places`). */
-export interface Fog { all: Place[]; hidden: Place[] }
-const FOG = '#5a5650f2'; // (grey, as WoW's unexplored map)
-const FOG_CELL = 8;
-
 /** How far the window reaches in a zone with bounds (the city): it's small, so closer in. */
 const SPAN_SMALL = 50;
 
@@ -79,7 +73,7 @@ function paintTown(g: CanvasRenderingContext2D, t: Town) {
 export class MiniMap {
   private map = document.createElement('canvas');
   private seed = -1;
-  private bounds: { x0: number; z0: number; x1: number; z1: number } = { x0: -WORLD.hw, z0: -WORLD.hh, x1: WORLD.hw, z1: WORLD.hh };
+  bounds: { x0: number; z0: number; x1: number; z1: number } = { x0: -WORLD.hw, z0: -WORLD.hh, x1: WORLD.hw, z1: WORLD.hh };
   private span = SPAN;
   private g: CanvasRenderingContext2D;
   constructor(private el: HTMLCanvasElement) { this.g = el.getContext('2d')!; new ResizeObserver(() => { this.wide = el.clientWidth; }).observe(el); }
@@ -87,7 +81,7 @@ export class MiniMap {
   /** Draw the world (once per world). */
   setWorld(seed: number, z: Zone) {
     if (seed === this.seed) return;
-    this.seed = seed; this.towns = [];
+    this.seed = seed; this.sites = [];
     const W = WORLD.hw * 2, H = WORLD.hh * 2, m = this.map;
     m.width = W * PX; m.height = H * PX;
     const g = m.getContext('2d')!;
@@ -120,11 +114,11 @@ export class MiniMap {
     const scene = sceneKind(seed), capital = isCapital(scene) ? scene : null, ink = capital ? CAPITAL_LOOKS[capital].map : CANYON;
     if (t?.canyon) for (let x = -t.wide / 2 - 2; x < t.wide / 2 + 2; x += 0.5) for (let zz = -t.deep / 2 - 2; zz < t.deep / 2 + 2; zz += 0.5) { const [px, py] = at(t.x + x, t.z + zz), d = capital ? outOfCapital(capital, x, zz) : outOf(x, zz); g.fillStyle = d < 0 ? ink.open : d < 1 ? ink.edge : ink.rock; g.fillRect(px, py, PX / 2 + 0.5, PX / 2 + 0.5); }
     if (t?.canyon) return;
-    this.towns = townsIn(z);
-    g.save(); g.scale(PX, PX); g.translate(WORLD.hw, WORLD.hh); for (const t of this.towns) paintTown(g, t); g.restore();
+    this.sites = townsIn(z);
+    g.save(); g.scale(PX, PX); g.translate(WORLD.hw, WORLD.hh); for (const t of this.sites) paintTown(g, t); g.restore();
   }
   /** The towns on it (not those cut into rock), drawn again at the screen's own sharpness on the full map. */
-  private towns: Town[] = [];
+  private sites: Town[] = [];
 
   /** How wide the window is on the page (px), kept as it changes: asked at each painting, it laid the page out again. */
   private wide = 0;
@@ -183,43 +177,16 @@ export class MiniMap {
     g.save(); soft(g, 4 * S / 100); g.fillStyle = '#f2d48a'; g.fillText('N', nx, ny); g.restore();
   }
 
-  /** The whole zone, north up, fitted to a canvas (the zone map), him the arrow (`p` null: a zone he isn't in). */
-  drawAll(el: HTMLCanvasElement, p: Vec | null, facing: number, goals: Goal[] = [], marks: Mark[] = [], fog?: Fog) {
-    const dpr = Math.min(devicePixelRatio, 2), w = Math.round(el.clientWidth * dpr), h = Math.round(el.clientHeight * dpr);
-    if (el.width !== w || el.height !== h) { el.width = w; el.height = h; }
-    // (Just the zone's bounds: all the grid, or the city's stretch.)
-    const g = el.getContext('2d')!, m = this.map, b = this.bounds, sx = (b.x0 + WORLD.hw) * PX, sy = (b.z0 + WORLD.hh) * PX, sw = (b.x1 - b.x0) * PX, sh = (b.z1 - b.z0) * PX;
-    const k = Math.min(w / sw, h / sh), ox = (w - sw * k) / 2, oy = (h - sh * k) / 2;
-    const X = (x: number) => ox + ((x + WORLD.hw) * PX - sx) * k, Y = (zz: number) => oy + ((zz + WORLD.hh) * PX - sy) * k;
-    g.clearRect(0, 0, w, h);
-    g.imageSmoothingEnabled = false;
-    g.drawImage(m, sx, sy, sw, sh, ox, oy, sw * k, sh * k);
-    g.save(); g.translate(X(0), Y(0)); g.scale(PX * k, PX * k); for (const t of this.towns) paintTown(g, t); g.restore();
-    // The places not yet found: under a soft grey fog, as WoW's unexplored map (the marks still show on it): a pixel to
-    // every FOG_CELL metres, fogged where the nearest place isn't one you've found, scaled up soft.
-    if (fog?.hidden.length) {
-      const fw = Math.ceil((b.x1 - b.x0) / FOG_CELL), fh = Math.ceil((b.z1 - b.z0) / FOG_CELL), f = document.createElement('canvas'); f.width = fw; f.height = fh;
-      const fg = f.getContext('2d')!; fg.fillStyle = FOG;
-      for (let i = 0; i < fw; i++) for (let j = 0; j < fh; j++) {
-        const x = b.x0 + (i + 0.5) * FOG_CELL, z = b.z0 + (j + 0.5) * FOG_CELL;
-        let best: Place | undefined, bd = Infinity;
-        for (const q of fog.all) { const d = (q.x - x) ** 2 + (q.z - z) ** 2; if (d < bd) { bd = d; best = q; } }
-        if (best && fog.hidden.includes(best)) fg.fillRect(i, j, 1, 1);
-      }
-      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(f, ox, oy, sw * k, sh * k); g.imageSmoothingEnabled = false;
-    }
-    g.strokeStyle = '#b08a4a'; g.lineWidth = 2 * dpr; g.strokeRect(ox, oy, sw * k, sh * k);
-    for (const m of marks) mark(g, X(m.x), Y(m.z), 13 * dpr, m);
-    for (const o of goals) if (o.glyph) glyphMark(g, X(o.x), Y(o.z), 26 * dpr, o.glyph); else questMark(g, X(o.x), Y(o.z), 18 * dpr);
-    if (p) arrow(g, X(p.x), Y(p.z), 1.6 * dpr, facing, 0); // (none on another zone's map)
-  }
+  /** For the zone's map (zoneMap.ts): the land as the mini map has it (a city's), and the towns at the screen's own sharpness. */
+  ground(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) { const b = this.bounds; g.drawImage(this.map, (b.x0 + WORLD.hw) * PX, (b.z0 + WORLD.hh) * PX, (b.x1 - b.x0) * PX, (b.z1 - b.z0) * PX, x, y, w, h); }
+  towns(g: CanvasRenderingContext2D, x: number, y: number, k: number) { g.save(); g.translate(x, y); g.scale(k, k); for (const t of this.sites) paintTown(g, t); g.restore(); }
 }
 
 /** A soft dark shadow under what's drawn next, lifting it off the map (Steve 2026-12-18: no black outlines). */
 export function soft(g: CanvasRenderingContext2D, blur: number) { g.shadowColor = '#000000d8'; g.shadowBlur = blur; g.shadowOffsetX = 0; g.shadowOffsetY = blur * 0.25; }
 
 /** Him on a map: a white arrow (u: its scale) pointing his way, on a map turned by `turn`. */
-function arrow(g: CanvasRenderingContext2D, x: number, y: number, u: number, facing: number, turn: number) {
+export function arrow(g: CanvasRenderingContext2D, x: number, y: number, u: number, facing: number, turn: number) {
   g.save(); g.translate(x, y); g.rotate(Math.atan2(Math.sin(facing), -Math.cos(facing)) + turn);
   g.beginPath(); g.moveTo(0, -9 * u); g.lineTo(6 * u, 6 * u); g.lineTo(0, 3 * u); g.lineTo(-6 * u, 6 * u); g.closePath();
   soft(g, 3 * u); g.fillStyle = '#ffffff'; g.fill();
@@ -235,7 +202,7 @@ function questMark(g: CanvasRenderingContext2D, x: number, y: number, size: numb
 }
 
 /** A quest giver's ! or ? (gold; grey for a quest of theirs not yet done); the trainer's +, the Meeting Stone's ◆. */
-function glyphMark(g: CanvasRenderingContext2D, x: number, y: number, size: number, glyph: string, colour = '#ffd200') {
+export function glyphMark(g: CanvasRenderingContext2D, x: number, y: number, size: number, glyph: string, colour = '#ffd200') {
   if (glyph === '!' || glyph === '?') { // (the same mark as over the board, dot and all, without its glow)
     const img = markTexture(glyph === '!' ? '!' : colour === '#ffd200' ? '?' : 'grey?').image as HTMLCanvasElement, w = size * 0.95, h = w * 1.5;
     g.drawImage(img, x - w / 2, y - h * 0.47, w, h); return;

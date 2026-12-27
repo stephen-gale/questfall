@@ -2461,6 +2461,12 @@ function takenGoals(s: State, z: Zone, g: Giver, mobs: boolean): Vec[] {
   ];
 }
 
+/** Where a quest you're on is done in the zone you're in, by its giver's index, for the zone's map: its camps, things or boss (none: it's done, or elsewhere). */
+export function questSpots(s: State, k: number): Vec[] {
+  const g = s.givers[k];
+  return g?.status === 'taken' && g.where === hereKind(s) && !isErrand(g.quest) ? takenGoals(s, zone(s.worldSeed), g, false) : [];
+}
+
 /** The active quest (State.track) if it's still in the log: its giver's index. */
 export const tracked = (s: State): number | null => {
   const t = s.track, g = t ? s.givers[t.k] : undefined;

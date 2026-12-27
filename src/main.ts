@@ -14,7 +14,7 @@ import { MAX_LEVEL, TALENT_LEVEL, abilityFigure, withRank, rankGain, con, type C
 import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
-import { mightOf, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, raresUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
+import { mightOf, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, raresUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questSpots, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, sceneKind, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { CITIES, CITY_LABEL, cityName, cityOf, cityless, homeSide, seedFor, sideOf, type City } from './engine/sides';
@@ -77,6 +77,7 @@ import { loadGround } from './ui/tiles';
 import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, STANDOUT, U, applyLook, applyStandout, saveGfx, type Gfx } from './ui/gfx';
 import { fetchRound } from './ui/world';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
+import { ZoneMap, pinOf, QUEST_COLOURS, type PinKind } from './ui/zoneMap';
 import { FLIGHT_NEW, MARK, markScale, markTexture, type GiverMark } from './ui/folk';
 import { GIVER_SPOTS, inTown } from './engine/town';
 import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type SyncResult } from './ui/cloud';
@@ -332,7 +333,7 @@ async function start() {
   const mapMarks = (): Mark[] => {
     const z = zone(state.worldSeed);
     return [
-      ...raresUp(state).map(r => ({ x: r.x, z: r.z, kind: 'rare' as const, colour: '#e6edf6' })), // (the rare elites: a silver star, Steve 2026-12-24)
+      ...raresUp(state).map(r => ({ x: r.x, z: r.z, kind: 'rare' as const, colour: '#e6edf6', name: r.name })), // (the rare elites: a silver star, Steve 2026-12-24)
       ...state.loot.filter(l => l.reward === undefined).map(l => ({ x: l.pos.x, z: l.pos.z, kind: 'loot' as const, colour: hex(LOOT_COLOURS[l.item.rarity ?? 'green'].beam) })),
       // Veins, herbs and schools of fish near enough to turn aside for, as WoW's tracking (professions).
       ...(PROFESSIONS.on ? gatherSpots(state.worldSeed).filter((o, n) => state.picked?.[zoneKind(state.worldSeed)]?.[n] === undefined && Math.hypot(o.x - state.player.pos.x, o.z - state.player.pos.z) < 60).map(o => ({ x: o.x, z: o.z, kind: 'gather' as const, colour: '#f0c040' })) : []),
@@ -345,7 +346,7 @@ async function start() {
       ...(trainer() && freePoints() > 0 ? [{ x: trainer()!.x, z: trainer()!.z, kind: 'giver' as const, colour: '#ff9a2a', glyph: '+' }] : []),
       ...(stoneAt(state) ? [{ ...stoneAt(state)!, kind: 'giver' as const, colour: '#5cb8ff', glyph: '◆' }] : []), // (the Meeting Stone)
       ...(state.rift?.on && state.rift.home ? [{ ...state.rift.home, kind: 'giver' as const, colour: '#7fc4ff', glyph: '◆' }] : []), // (in one, done: the portal home)
-      ...(boardFirst() ? [] : [{ ...z.flight.at, kind: 'flight' as const, colour: knowsPath(state, hereKind(state)) ? '#ffd200' : FLIGHT_NEW[1] }]), // (the flight master: green till you've learnt his flight path)
+      ...(boardFirst() ? [] : [{ ...z.flight.at, name: 'Flight master', kind: 'flight' as const, colour: knowsPath(state, hereKind(state)) ? '#ffd200' : FLIGHT_NEW[1] }]), // (the flight master: green till you've learnt his flight path)
     ];
   };
   /** Where to go: the quest's objectives; a giver's shows their ! or ? (so it's clear it's them). */
@@ -389,14 +390,47 @@ async function start() {
     const k = hereKind(state);
     if (k !== mapZone || now - mapDrawn >= 100) { mapDrawn = now; showZoneMap(k); }
   };
+  // Its quests (Steve 2026-12-26: "see how Questie does it"; zoneMap.ts): those you're on here, each its own colour, one picked or none.
+  const zoneMap = new ZoneMap(wmCanvas, minimap), wmView = worldmap.querySelector<HTMLElement>('.view')!, wmSay = worldmap.querySelector<HTMLElement>('.say')!, wmGoals = worldmap.querySelector<HTMLElement>('.goals')!;
+  let mapPick: number | null = null, mapGoalsKey = '';
+  const PIN_OF: Partial<Record<QuestDef['kind'], PinKind>> = { slay: 'slay', collect: 'loot', gather: 'loot', use: 'use', explore: 'find', wanted: 'boss', boss: 'boss' };
+  const mapQuests = () => state.givers.map((g, k) => ({ g, k })).filter(x => (x.g.status === 'taken' || x.g.status === 'done') && x.g.where === hereKind(state) && !isErrand(x.g.quest))
+    .map(({ g, k }, n) => ({ g, k, q: questDef(state, g.quest), kind: PIN_OF[questDef(state, g.quest).kind] ?? 'find', colour: QUEST_COLOURS[n % QUEST_COLOURS.length], spots: questSpots(state, k) }));
+  /** The map as wide as the screen allows and never so tall that the quests under it don't fit. */
+  const fitMap = () => { const shape = zoneMap.shape(), w = Math.min(innerWidth - 2 * EDGE.pad - 8, (innerHeight - 160 - mapQuests().length * 52) * shape); wmView.style.width = `${w}px`; wmView.style.aspectRatio = String(shape); };
+  const listGoals = (quests: ReturnType<typeof mapQuests>) => {
+    const key = `${mapPick}|${quests.map(x => `${x.k}:${x.g.quest}:${x.g.have}:${x.g.status}`).join()}`;
+    if (key === mapGoalsKey) return;
+    mapGoalsKey = key; fitMap();
+    wmGoals.innerHTML = quests.map(({ g, k, q, kind, colour }) => {
+      const line = goalLine(q, g.have, g), cut = line.lastIndexOf(': '), done = g.status === 'done';
+      return `<button data-k="${k}" class="${mapPick === k ? 'on' : ''}" style="--c:${colour}"><img src="${pinOf(kind, colour, 64).toDataURL()}" alt=""><span${done ? ' class="done"' : ''}>${line.slice(0, cut)}</span><b class="ct${done ? ' done' : ''}">${line.slice(cut + 2)}</b></button>`;
+    }).join('');
+  };
+  const pickOnMap = (k: number | null) => { mapPick = k; if (k !== null && state.givers[k].status === 'taken') pendingTrack = k; sfx.pick(); if (mapZone) showZoneMap(mapZone); }; // (it's the active quest from then on)
+  wmGoals.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-k]'); if (!b) return; wmSay.hidden = true; const k = Number(b.dataset.k); pickOnMap(mapPick === k ? null : k); });
+  wmCanvas.addEventListener('click', e => {
+    const at = wmCanvas.getBoundingClientRect(), found = zoneMap.at(e.clientX - at.left, e.clientY - at.top), ks = [...new Set(found.flatMap(f => f.k ?? []))], said = [...new Set(found.flatMap(f => f.mark?.name ?? []))];
+    const near = found.find(f => f.k !== undefined || f.mark?.name);
+    if (!near) { wmSay.hidden = true; if (mapPick !== null) pickOnMap(null); return; }
+    wmSay.innerHTML = [...said.map(n => `<p><b>${esc(n)}</b></p>`), ...ks.map(k => { const g = state.givers[k], q = questDef(state, g.quest); return `<p><b>${esc(q.name)}</b>${goalLine(q, g.have, g)}</p>`; })].join('');
+    wmSay.hidden = false;
+    // (Over the picture, or under it near the top; never past the map's sides.)
+    const w = wmSay.offsetWidth, h = wmSay.offsetHeight, up = near.y - h - 18 > 0;
+    wmSay.style.left = `${Math.max(2, Math.min(at.width - w - 2, near.x - w / 2))}px`; wmSay.style.top = `${up ? near.y - h - 18 : near.y + 18}px`;
+  });
   const showZoneMap = (k: ZoneKind) => {
+    if (k !== mapZone) { mapPick = null; wmSay.hidden = true; }
     mapZone = k;
     wmTitle.textContent = k === 'town' ? townOf(state).name : BIOME_LABEL[k];
-    minimap.drawAll(wmCanvas, state.player.pos, state.player.facing, mapGoals(), mapMarks(), fogOf());
+    const quests = mapQuests(), flight = zone(state.worldSeed).flight.at, same = (a: Goal, b: Goal) => a.x === b.x && a.z === b.z;
+    listGoals(quests);
+    // (The rest there is to go to: what the quests' own pictures and the flight master's wing don't show.)
+    zoneMap.draw(state.worldSeed, zone(state.worldSeed), state.player.pos, state.player.facing, mapGoals().filter(o => o.glyph || !same(o, flight) && !quests.some(q => q.spots.some(p => same(p, o)))), mapMarks(), quests, mapPick, fogOf());
   };
   $('minimap').addEventListener('click', () => {
     if (paused || state.phase !== 'fight' || !worldmap.hidden) return;
-    worldmap.hidden = false; mapZone = hereKind(state); if (state.givers.some(g => g.status === 'taken')) usedBuilding('map');
+    worldmap.hidden = false; mapZone = hereKind(state); mapPick = null; mapGoalsKey = ''; wmSay.hidden = true; if (state.givers.some(g => g.status === 'taken')) usedBuilding('map');
     showZoneMap(mapZone);
   });
   const closeMap = () => { worldmap.hidden = true; };
