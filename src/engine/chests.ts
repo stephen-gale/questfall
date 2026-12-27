@@ -7,7 +7,7 @@ import { rand } from './rng';
 import { CHEST } from './tuning';
 import { inTown } from './town';
 import type { Vec } from './types';
-import { CELL, nearRoad, obstaclesNear, townsIn, zone } from './world';
+import { CELL, cellProps, girthOf, nearRoad, obstaclesNear, townsIn, zone } from './world';
 
 const memo = new Map<number, Vec[]>(); // (by the zone's seed: its scenery, which they keep clear of, is the character's)
 
@@ -28,7 +28,11 @@ export function chestSpots(seed: number): Vec[] {
     if (lair && Math.hypot(lair.x - p.x, lair.z - p.z) < 16) return false;
     // (Room round it: nothing solid within reach, and every cell round it open, so it stands clear and can be walked up to.)
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (!cave.open.has(`${Math.floor(p.x / CELL) + i},${Math.floor(p.z / CELL) + j}`)) return false;
-    return obstaclesNear(seed, p.x, p.z).every(o => Math.hypot(o.x - p.x, o.z - p.z) > o.r + 1.6);
+    if (!obstaclesNear(seed, p.x, p.z).every(o => Math.hypot(o.x - p.x, o.z - p.z) > o.r + 1.6)) return false;
+    // (Nor in what you can walk through: a stump, a trunk, a big fern.)
+    const cx = Math.floor(p.x / CELL), cz = Math.floor(p.z / CELL);
+    for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (cellProps(seed, cx + i, cz + j).some(o => { const g = girthOf(o); return g > 0.25 && Math.hypot(o.x - p.x, o.z - p.z) < g + 0.9; })) return false;
+    return true;
   };
   // Each of the map's spots (WoW's own chests there), or the clear ground nearest it.
   let s = (seed ^ 0x2c1b3c6d) >>> 0;

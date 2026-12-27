@@ -1909,10 +1909,11 @@ async function start() {
   };
   /** An achievement earned mid-run: "Achievement earned", its name and what it was for in the banner (one after another if several come at once). */
   let achDue = false; // something's happened since they were last checked
+  let chestDue = 0; // (till when a chest just opened has the banner)
   const achQueue: Achievement[] = []; let achBusy = false, achUntil = 0; // (till when the one showing has the banner)
   const achieved = (a: Achievement) => { unseenAch.add(a.id); achQueue.push(a); if (!achBusy) nextAchieved(); };
   const nextAchieved = () => {
-    const wait = standingsDue - performance.now(); // (new standings due have the banner first)
+    const wait = Math.max(standingsDue, chestDue) - performance.now(); // (new standings due, and what a chest held, have the banner first)
     if (achQueue.length && wait > 0) { achBusy = true; setTimeout(nextAchieved, wait); return; }
     const a = achQueue.shift();
     if (!a) { achBusy = false; return; }
@@ -3033,7 +3034,7 @@ async function start() {
               slowmo = Math.max(slowmo, 0.5); profile.level = state.level; profile.xp = state.xp; saveProfile(profile);
               learnQueue.push(...learnedAt(e.level));
               if (!profile.talentCard && pointsAt(e.level) > 0) { const c = talentsCard(); if (c) learnQueue.push(c); } }
-            if (e.type === 'chest') showBanner('Treasure chest', e.item.rarity === 'blue' || e.item.rarity === 'epic' ? `<span class="${e.item.rarity}">${esc(e.item.name)}</span>` : `<span style="color:#3ee03a">${esc(e.item.name)}</span>`);
+            if (e.type === 'chest') chestDue = performance.now() + 2700, showBanner('Treasure chest', e.item.rarity === 'blue' || e.item.rarity === 'epic' ? `<span class="${e.item.rarity}">${esc(e.item.name)}</span>` : `<span style="color:#3ee03a">${esc(e.item.name)}</span>`);
             if (e.type === 'mountFound') { newMount(e.id); feed(`<span class="epic">[${esc(mountDef(e.id).name)}]</span>`); }
             if (e.type === 'companion') { newCompanion(e.id); feed(`<span class="blue">[${esc(COMPANIONS[e.id].name)}]</span>`); }
             if (e.type === 'rival') { showBanner(esc(rivalName(e.who)), `<span class="nw">Level ${e.level} ${rivalKind(e.who)}<br>${FACTIONS[factionOf(e.who.race)].name}</span>`); sfx.voice(`rival_${e.who.race}`, 'a'); }

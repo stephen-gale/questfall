@@ -10,7 +10,7 @@ import { zoneKind } from '../engine/world';
 import type { State } from '../engine/types';
 
 /** How big the chest is drawn (its widest, m), how long its lid takes to swing open and how long it stays before it's gone. */
-const SIZE = 1.15, OPEN = 0.5, STAY = 2.6, FADE = 0.8;
+const SIZE = 1.15, OPEN = 0.5, STAY = 10, FADE = 0.8;
 
 interface One { key: string; root: THREE.Group; glow: THREE.Sprite; glints: THREE.Sprite[]; lid: THREE.Object3D | null; opened: number | null }
 
@@ -38,6 +38,7 @@ export class Chests {
     }
     // Opened ones: the lid back, then a fade.
     this.going = this.going.filter(o => {
+      if (!o.key.startsWith(`${s.worldSeed}:`)) { this.group.remove(o.root); return false; } // (left behind in another zone)
       o.opened! += dt;
       const t = o.opened!;
       if (o.lid) o.lid.rotation.x = -1.9 * Math.min(1, t / OPEN) ** 0.6;
@@ -49,6 +50,9 @@ export class Chests {
       return false;
     });
   }
+
+  /** Where chests stand near a point, shut or open: nothing may hide one (`seek`, view.ts). */
+  near(p: THREE.Vector3, reach: number) { return [...(this.one ? [this.one] : []), ...this.going].map(o => o.root.position).filter(c => Math.hypot(c.x - p.x, c.z - p.z) < reach); }
 
   /** The chest just opened: off it goes to open and fade (the next, wherever it comes, is made fresh). Returns where it stood. */
   opened(colour: number): THREE.Vector3 | null {
@@ -87,7 +91,7 @@ export class Chests {
         g.add(pivot); pivot.updateMatrixWorld(true);
         pivot.attach(lid); o.lid = pivot;
       }
-    }).catch(() => { /* (no model: the glitter alone) */ });
+    }).catch(() => { setTimeout(() => { if (this.one === o) { this.group.remove(root); this.one = null; } }, 2000); }); // (not fetched: made again in a moment)
     return o;
   }
 

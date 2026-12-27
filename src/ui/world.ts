@@ -48,7 +48,7 @@ const props = new Map<string, Promise<GLTF>>();
 export const loadProp = (kind: string) => {
   const file = aliasOf(kind)?.file ?? kind;
   let p = props.get(file);
-  if (!p) { p = loader.loadAsync(asset(`models/props/${file}.glb`)); props.set(file, p); }
+  if (!p) { p = loader.loadAsync(asset(`models/props/${file}.glb`)); props.set(file, p); p.catch(() => props.delete(file)); } // (one that failed is asked for again next time)
   return p;
 };
 /** A kind of scenery fetched, and its shaders asked for, before any of it stands anywhere (warm.ts). */

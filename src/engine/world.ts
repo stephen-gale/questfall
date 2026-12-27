@@ -799,7 +799,7 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
  *  ground stops you all along its edge, but its rocks and trees stand where they fell: wherever that leaves a stretch of the edge with
  *  nothing near it, one more of the rocks round there, big enough to be what stops you. */
 const EDGE = { every: 1, near: 0.85, size: 1.25, least: 0.3 }; // (m: how often an edge is looked at, how far from it something must stand, how far out the rock put there does, and the least worth counting)
-const girthOf = (p: Prop) => (GIRTH[p.kind.split('~')[0]] ?? 0) * p.scale;
+export const girthOf = (p: Prop) => (GIRTH[p.kind.split('~')[0]] ?? 0) * p.scale;
 function edgeRocks(seed: number, cx: number, cz: number): Prop[] {
   const z = zone(seed), dg = z.dungeons[0], k = `${cx},${cz}`;
   if (!dg || dg.dungeon || !cellInBox(dg.box, cx, cz)) return [];

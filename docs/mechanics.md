@@ -3635,8 +3635,9 @@ A title does nothing but look good. Each is worn by the character who earned it.
 
 ## Treasure chests
 Every wild zone has 6 set spots where a treasure chest may stand (`chestSpots` in `src/engine/chests.ts`: open ground at the middle of a mob area, so it's guarded, kept off the roads, water, landmarks, the boss's lair, passes and the settlement, at least 45 m apart). At most one chest stands in a zone at a time (`State.chests`, kept with the character).
-- Coming to a zone for the first time, and each time its wait runs out: a 60% chance a chest appears at one of its spots (never the spot the last one stood at), else another wait.
-- It opens as you run over it (within 3.2 m), as items are picked up: one item, a green, or a blue 35% of the time (one in ten of those an epic), at your level, straight into your bag. With the bag full the item lands on the ground by it instead, there till you have room.
+- Coming to a zone for the first time, and each time its wait runs out: a 60% chance a chest appears at one of its spots (never the spot the last one stood at, nor one within 40 m of you: `away`), else another wait.
+- Nothing stands in it, stumps, trunks and big ferns included, and what stands between it and the camera turns to glass within 18 m of you (`BEHIND.chest`). Its model is kept from the start (`letGoProps`), never fetched as you come to it. Opened, it stays 10 s, and what it held has the banner before any achievement.
+- It opens as you run over it (within 2 m), as items are picked up: one item, a green, or a blue 35% of the time (one in ten of those an epic), at your level, straight into your bag. With the bag full the item lands on the ground by it instead, there till you have room.
 - Then the wait: 420 s, give or take 30%, counted wherever you are.
 All in `CHEST` (`src/engine/tuning.ts`).
 
