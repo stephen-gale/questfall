@@ -277,7 +277,7 @@ describe('a run', () => {
     const away = run({ ...r.s, player: { ...r.s.player, pos: { x: distant.x, z: distant.z } } }, 2); // (well away: the camp furthest from the lair)
     expect(away.s.boss).toBeNull(); expect(away.s.enemies.filter(e => e.camp === 0)).toHaveLength(0);
     const t = r.s; t.enemies = [{ ...boss, pos: { x: t.player.pos.x, z: t.player.pos.z - 1.6 }, state: 'chase', hp: 1 }]; t.fx = { ...t.fx, expertise: 1 }; // (sure to land: he's far above a new character)
-    r = run(t, secs(5), { strike: true });
+    r = run(t, secs(2.5), { strike: true });
     expect(r.events.some(e => e.type === 'bossDown')).toBe(true);
     expect(r.events.some(e => e.type === 'questReady')).toBe(true);
     expect(r.events.filter(e => (e.type === 'drop' || e.type === 'bodyDrop') && e.item.kind !== 'junk')).toHaveLength(0); // nothing of his own but junk: the quest's reward comes from the board

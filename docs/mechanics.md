@@ -821,7 +821,7 @@ out as they next enter the world (`settle`), the rest is dropped.
   | The desert | The Sand Reaver | two thornhulks | quick: short wind-ups and lighter hits, coming often |
   | The snowfields | The Rime Fiend | two yetis | the toughest: a wide, crushing blow |
   | Moonwood | The Night Warden | two Night Elf Sentinels | the sentinels' captain, a sentinel grown huge: a long, sweeping glaive slash (3.2 m, a broad arc) |
-  | The Hinterlands | The Vilebranch Warlord | two Vilebranch Headhunters | the forest trolls' warlord, a headhunter grown huge: a long, heavy spear thrust (3.4 m) that hits hard but turns slowly (a narrow arc): step aside and it misses |
+  | The Hinterlands | The Vilebranch Warlord | two Vilebranch Headhunters | the forest trolls' warlord, a headhunter grown huge: a long, heavy spear thrust (3.4 m) that hits hard |
   | Felwood | The Jadefire Lord | two Bleakheart Ravagers | the satyrs' lord, a ravager grown huge: both claws raked through a wide arc (3 m) |
 
   **Guardians** (Steve 2026-12-23; `src/engine/guardians.ts`, the whole list in `docs/guardians.md`): a zone with a guardian of
@@ -1521,6 +1521,11 @@ block button, no parry window.
 - Reach **1.7 m**; a swing's blow lands 0.16 s in.
 - **No global cooldown** (`GCD` 0; Steve 2026-12-26): only a move on its way to landing, its own cooldown and its cost hold the next. A button cooling goes dark and clears
   clockwise behind a bright hand, counting down in seconds, then glints; one waiting its turn is ringed in its colour.
+- **Where you step never decides a hit** (Steve 2026-12-27: "dodges and misses are not based on character movement but stats"). A blow
+  begun with you in reach keeps up with you and lands; a shot (yours or theirs) follows whom it's for, always at least 8 m/s faster than you
+  run; a boss's charge runs till it reaches you; and Charge, Dash and the like make no one untouchable. Only the hit tables below say whether
+  it's dodged, parried, blocked or missed. A mob left well behind (you leapt off, or it's slowed or rooted: over 1.5 m past its reach, `LEEWAY`
+  in `sim.ts`) makes no blow at all, and comes after you again. The rings on the ground round a boss are areas, as WoW's: outside one as it goes off, you're not hit.
 - **Your hit table** against an enemy's blow: **dodge** 5% + 0.1% per Agility; **parry** by style (shield 5%,
   two-handed 8%, dual wield 6%) + 0.05% per Strength (talents add); each at most **30%**. A parry staggers the attacker
   for 0.5 s. With a **shield**, **block** 10% + 1% per class of the shield (Recruit's 10% … Warleader's 15%; talents add),
@@ -1602,8 +1607,8 @@ rhythmic and intentional", and "hacking through wolves and bears just feels odd"
   gets 7% of full health back with every blow dodged, and takes half of whatever a blow does past 11% of it.
   The **Druid** has 20% more health in Bear Form, and in Cat Form gets 3.5% of full health back with every crit.
 - **Pack leaders** (Steve 2026-12-23, `LEADER`), in dungeons and raids only (Steve 2026-12-24): from level 8, three in ten whole packs of three or more come with a tougher one: ×2.6
-  health, ×2 XP, a little bigger, its frame an elite's. About every 9 s it winds up a **Crushing Blow** for 2.2 s, its cast bar up and a red
-  ring filling round it (3.4 m), for three times its blow. Stun or interrupt it, step out, or take it on a shield. The rest of the pack
+  health, ×2 XP, a little bigger, its frame an elite's. About every 9 s it winds up a **Crushing Blow** for 2.2 s, its cast bar up,
+  for three times its blow, at whoever it's fighting. Stun or interrupt it, or take it on a shield: stepping away doesn't help. The rest of the pack
   hit as they did.
 - **Bosses** have more health the higher you both stand (`bossHp`): ×1 at 10, ×3.25 at 60, so each is a fight.
 - Checked by timing every class with its suggested skills at 10, 24, 40 and 60: one mob 3 to 9 s (5 to 6 in the middle), two 5 to 14 s (about 10), a zone's boss 15 to 44 s (about 28), at about 50 presses
@@ -4580,7 +4585,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
 | The Night Warden | 1250 | 27 | 1.05 s | 60 | Moonwood's boss: the sentinels' captain, a sentinel drawn 3.8 m tall, a long sweeping glaive slash (3.2 m); two sentinels rise with her. Can't be interrupted |
 | The Tyrant King | 1450 | 34 | 1.45 s | 60 | Un'Goro Crater's boss: the oldest devilsaur in the crater, a Tyrant Devilsaur drawn 6.2 m tall, a slow sweeping bite (4 m); two velociraptors rise with him. Can't be interrupted |
-| The Vilebranch Warlord | 1300 | 30 | 1.15 s | 60 | The Hinterlands' boss: the forest trolls' warlord, a headhunter drawn 3.8 m tall, a long, heavy spear thrust (3.4 m) in a narrow arc: step aside and it misses; two headhunters rise with him. Can't be interrupted |
+| The Vilebranch Warlord | 1300 | 30 | 1.15 s | 60 | The Hinterlands' boss: the forest trolls' warlord, a headhunter drawn 3.8 m tall, a long, heavy spear thrust (3.4 m); two headhunters rise with him. Can't be interrupted |
 | The Jadefire Lord | 1300 | 28 | 1 s | 62 | Felwood's boss: the satyrs' lord, a Bleakheart Satyr drawn 3.8 m tall, both claws raked through a wide arc (3 m); two satyrs rise with him. Can't be interrupted |
 | The Storm Matriarch | 1150 | 24 | 1 s | 60 | The red canyons' boss: the harpies' queen, keeping her distance and hurling lightning; two harpy raiders rise with her. Can't be interrupted |
 | The Ember Wyrm | 1550 | 36 | 1.6 s | 60 | The dragon peaks' boss: the hardest hitter, a huge, wide bite. Can't be interrupted |

@@ -656,7 +656,7 @@ export const PASSIVE: EnemyType[] = ['havenhorse', 'ram', 'clefthoof', 'talbuk',
 export interface EnemyDef {
   hp: number; radius: number; speed: number;
   windup: number; active: number; recover: number; cooldown: number;
-  reach: number; damage: number; arc: number;
+  reach: number; damage: number; arc: number; // (arc: how wide its swing sweeps, for its description only: a blow lands whichever way you step)
   /** Heavy enemies shrug off normal hits mid-swing; only a parry or a charge stops them. */
   poise: boolean;
   knockScale: number;
@@ -1405,7 +1405,7 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   // The Night Warden (Moonwood's boss): the sentinels' captain, a sentinel grown huge with a great crescent glaive;
   // a long, sweeping slash, two sentinels rising with her.
   // The Hinterlands' boss: the forest trolls' warlord, a Vilebranch headhunter grown huge: a long, heavy spear thrust (3.4 m) that
-  // hits hard but turns slowly (a narrow arc): step aside and it misses.
+  // hits hard but turns slowly.
   warlord: { hp: 1300, radius: 0.85, speed: 3.4, windup: 1.15, active: 0.1, recover: 0.75, cooldown: 1.4, reach: 3.4, damage: 30, arc: 0.7, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: '2H_Melee_Attack_Stab', clipFrom: 0.15, clipImpact: 0.45, clipTo: 0.95 },
   nightwarden: { hp: 1250, radius: 0.85, speed: 3.6, windup: 1.05, active: 0.1, recover: 0.7, cooldown: 1.3, reach: 3.2, damage: 27, arc: 1.8, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: '1H_Melee_Attack_Slice_Diagonal', clipFrom: 0.1, clipImpact: 0.45, clipTo: 1.0 },
   // Felwood's boss (2026-12-16): the Jadefire Lord, the satyrs' lord, a Bleakheart Satyr drawn 3.8 m tall:
@@ -1508,7 +1508,7 @@ const CROWDS = /^(imp|kobold|murloc|gnoll|mirefin|gorloc|wretched|zombie|ghoul|m
 export const splashShare = (level: number) => ARPG.early + (ARPG.share - ARPG.early) * Math.max(0, Math.min(1, (level - 5) / 15));
 /** A pack's leader (Steve 2026-12-23; dungeons and raids only, 2026-12-24): from `level`, this share of whole packs of three or more is led by a tougher one,
  *  `hp` times as hardy and worth `xp` times as much. Now and then he winds up one great blow (LEADER_MOVES, guardians.ts),
- *  a cast you can see: stun or interrupt him, take it on a shield, step out of the ring, or bear it. */
+ *  a cast you can see: stun or interrupt him, take it on a shield, or bear it. */
 export const LEADER = { level: 8, chance: 0.3, hp: 2.6, xp: 2, size: 1.14, first: 1.5 };
 /** A boss's health beside its base, growing past level 10 so he's a fight at every level, and up to 1.3 times it for the moves made without a global cooldown. */
 export const bossHp = (level: number) => (1.1 + 0.02 * Math.min(10, level)) * (1 + Math.max(0, level - 10) * 0.045);
@@ -1660,7 +1660,7 @@ export const RIFT_LOOT = { price: 4, epic: 0.2, blue: 0.15, coin: 0.15, late: 0.
  *  its mobs run faster than you do (8 yards a second to your 7), those in a dungeon never give up, and a blow from behind as you
  *  run may daze you. So in a dungeon or raid, once you've been running for `after` s, whatever's after you runs `speed` × as fast as
  *  you, round corners by the way you went (your last `trail` spots, `step` m apart, those within `sight` m of it), swinging as it runs;
- *  one that can't find you for `lost` s gives up. As in WoW, a blow at someone running has `leeway` m more reach; its shots lead you; and they
+ *  one that can't find you for `lost` s gives up. As in WoW, a blow at someone running has `leeway` m more reach; and they
  *  `jostle` each other that much less. (Standing and fighting, nothing's different.) Past `crowd` at you at once, one more strikes at a time
  *  for every `attacker` and one more casts for every `shooter`: a dungeon's worth dragged to its boss isn't a queue. */
 export const HUNT = { after: 1.2, speed: 8 / 7, trail: 60, step: 2, sight: 24, lost: 6, leeway: 2.4, jostle: 0.2, crowd: 12, attacker: 3, shooter: 4 };
@@ -1764,7 +1764,7 @@ export const SLOWED = 0.55;
 export const ARMED: EnemyType[] = [...GARRISON_TYPES, 'fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletmedic', 'scarletminer', 'scarletpeasant', 'scarletcaptain', 'gronnpriest', 'lairbrute', 'hellwarder', 'hellchanneler', 'necroknight', 'naxxcaptain', 'naxxknight', 'cavalier', 'gurubashi', 'gurubashaxe', 'flamewaker', 'talonguard', 'talonwing', 'spectralfootman', 'phantommage', 'ghostlypriest', 'ymirjar', 'ymirjarseer', 'ironvrykul', 'argent', 'argentpriest', 'soulreaper', 'auchenai', 'auchenaipriest', 'durnholde', 'shivarra', 'doomguard', 'infinite', 'stormrevenant', 'stonerevenant', 'flamerevenant', 'waterrevenant', 'deathknight', 'felorc', 'bloodelf', 'demonhunter', 'arakkoa', 'ethereal', 'broken', 'ganarg', 'magnataur', 'wolvar', 'vrykul', 'vrykulmaiden', 'vargul', 'kvaldir', 'irondwarf', 'drakkari', 'rivalwarrior', 'rivalrogue', 'thelzan', 'drakuru', 'blackknight', 'archaedus', 'rivendere', 'hexx', 'taragamon', 'helculer', 'thalnus', 'ukorz', 'thaurisson', 'tortheldrim', 'gathilzog', 'nekrosk', 'kromzer', 'mugthul', 'gordokk', 'thredd', 'caliph', 'nathanos', 'doane', 'whitemane', 'gandling', 'vancleeve', 'herod', 'drakkisath', 'dragonspawn', 'scalebane', 'hogger', 'stitches', 'murkdeep', 'maggoteye', 'mutanus', 'wyrmthalak', 'icetroll', 'crusader', 'buccaneer', 'trogg', 'abomination', 'felguard', 'lostone', 'earthen', 'seagiant', 'duskzealot', 'pactenforcer', 'shredder', 'dryad', 'dryadthorn', 'satyrrogue', 'furbolg', 'deathstalker', 'gravewarden', 'nightelf', 'goblin', 'minion', 'brute', 'chieftain', 'guard', 'bandit', 'woodbandit', 'ogre', 'raider', 'hobgoblin', 'sandreaver', 'orc', 'mirefin', 'tribal', 'witchdoctor', 'corsair', 'finback', 'jawbrute', 'drowned', 'redgale', 'naga', 'kobold', 'drakonid', 'ironguard', 'murloc', 'gnoll', 'gnollbrute', 'centaur', 'centaurbrute', 'quilboar', 'tauren', 'troll', 'foresttroll', 'sandtroll', 'gnome', 'radguard', 'footpad', 'blackdrakonid', 'deadfurbolg'];
 
 /** Projectiles: how fast a reflected shot flies back, and how hard it hits. */
-export const SHOT = { reflectSpeed: 20, reflectDamage: 2.5, radius: 0.35, life: 3 };
+export const SHOT = { reflectSpeed: 20, reflectDamage: 2.5, radius: 0.35, life: 3, gain: 8 }; // (gain: m/s an enemy's shot has on you at the least, however you run, so it soon gets to you)
 /** The Archer's Auto Shot: at her target anywhere within `range` m (close up too), moving or standing (a casual game:
  *  no stopping to shoot). Every `speed` s (× the bow's or crossbow's speed), each arrow doing `damage` (× the same:
  *  damage over time as a one-handed swing's); arrows fly at `arrow` m/s. She loses a target past `lose` m. */

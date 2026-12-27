@@ -1820,7 +1820,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   if (archer && p.auto && tgt && !fleeing(s, tgt) && (p.action.kind === 'none' || p.action.kind === 'recover') && inRange(tgt) && p.shotT <= 0) {
     p.shotT = mm.shotTime;
     const furious = (p.furyN ?? 0) > 0;
-    fire(s, { kind: boltOf(s), mine: true, owner: 0, from: p.pos, dir: norm(sub(tgt.pos, p.pos)), speed: RANGED.arrow, damage: mm.shotDamage * mm.autos * (boosted(p) + (furious ? FURY.bonus : 0)) }, ev);
+    fire(s, { kind: boltOf(s), mine: true, owner: 0, from: p.pos, dir: norm(sub(tgt.pos, p.pos)), speed: RANGED.arrow, damage: mm.shotDamage * mm.autos * (boosted(p) + (furious ? FURY.bonus : 0)), target: tgt.id }, ev);
     if (furious) { s.shots[s.shots.length - 1].fury = true; p.furyN!--; }
     ev.push({ type: 'shoot' });
     if (!moving) p.facing = angleOf(sub(tgt.pos, p.pos));
@@ -1844,7 +1844,6 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
     if (t2) act.dir = norm(sub(t2.pos, p.pos));
     p.vel = { x: act.dir.x * CHARGE.speed, z: act.dir.z * CHARGE.speed };
     p.facing = angleOf(act.dir);
-    p.invuln = Math.max(p.invuln, 0.1);
     const contact = t2 && len(sub(t2.pos, p.pos)) <= PLAYER.radius + ENEMIES[t2.type].radius + 0.25;
     if (contact || act.t >= (t2 ? CHARGE.maxTime : CHARGE.noTargetDist / CHARGE.speed)) {
       if (act.skill) { if (t2) landSkill(s, act.skill, t2, { ...t2.pos }, ev); }
@@ -1853,7 +1852,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       p.action = { kind: 'recover', t: 0, dur: CHARGE.recover };
     }
   } else if (act.kind === 'dash') {
-    act.t += TICK; p.vel = { x: act.dir.x * DASH.speed, z: act.dir.z * DASH.speed }; p.invuln = Math.max(p.invuln, 0.1);
+    act.t += TICK; p.vel = { x: act.dir.x * DASH.speed, z: act.dir.z * DASH.speed };
     if (act.t >= act.dur) { p.action = { kind: 'none' }; p.vel = { x: 0, z: 0 }; }
   } else if (act.kind === 'ability') {
     const t2 = s.enemies.find(e => e.id === act.target && targetable(e));
@@ -2301,8 +2300,8 @@ function fire(s: State, o: { kind: Shot['kind']; mine: boolean; owner: number; f
   ev.push(o.ability ? { type: 'shot', id, kind: o.kind, mine: o.mine, ability: o.ability } : { type: 'shot', id, kind: o.kind, mine: o.mine });
 }
 
-/** Move every projectile; the player's hit enemies, enemies' hit the player, who can block them (holding Block) or
- *  send them back at the shooter (Block pressed just as one arrives). */
+/** Move every projectile, each after whom it's for: whether it lands is the hit table's to say, never where they've stepped
+ *  to (Steve 2026-12-27: as WoW). */
 function updateShots(s: State, ev: GameEvent[]) {
   const p = s.player, m = mods(s), keep: Shot[] = [];
   for (const sh of s.shots) {
@@ -2316,8 +2315,13 @@ function updateShots(s: State, ev: GameEvent[]) {
       if (e) abilityArrow(s, sh, e, ev);
       continue;
     }
+    const mark = sh.mine ? s.enemies.find(o => o.id === sh.target && targetable(o))?.pos : s.phase === 'fight' ? p.pos : undefined;
+    if (mark) {
+      const to = sub(mark, sh.pos), v = sh.mine ? len(sh.vel) : Math.max(len(sh.vel), Math.min(len(p.vel), PLAYER.speed * Math.max(1, m.move)) + SHOT.gain);
+      if (len(to) > 0.01) { const d = norm(to); sh.vel = { x: d.x * v, z: d.z * v }; }
+    }
     sh.pos = { x: sh.pos.x + sh.vel.x * TICK, z: sh.pos.z + sh.vel.z * TICK };
-    sh.life -= TICK;
+    if (sh.mine || !mark) sh.life -= TICK; // (one after you never falls short)
     let gone = sh.life <= 0;
     if (sh.mine) {
       for (const e of s.enemies) {
@@ -2332,8 +2336,8 @@ function updateShots(s: State, ev: GameEvent[]) {
           continue;
         }
         if (sh.kind === 'arrow' || sh.kind === 'spell') {
-          // The Archer's arrow: Auto Shot's like a swing (it can be dodged; it gives Focus), only the first enemy it meets;
-          // an ability's (for its own target, if it has one) does what the ability does.
+          // The Archer's arrow: Auto Shot's like a swing (it can be dodged; it gives Focus), for its target, passing others by;
+          // an ability's does what the ability does.
           if (sh.target !== undefined && sh.target !== e.id && s.enemies.some(o => o.id === sh.target && targetable(o))) continue;
           // Piercing Shots: an Auto Shot arrow carries on through its first enemy into the next, for half.
           const through = !sh.ability && !sh.through && m.knows('pierce');
@@ -2343,7 +2347,7 @@ function updateShots(s: State, ev: GameEvent[]) {
             damageEnemy(s, e, sh.damage * ABILITIES.pierce.share, norm(sh.vel), RANGED.knock, false, 'strike', 0, ev, { crit: m.shotCrit });
             gone = true; continue;
           }
-          if (through) sh.through = true;
+          if (through) { sh.through = true; sh.target = undefined; } // (and straight on)
           ev.push(shotHit(sh));
           if (sh.ability) { abilityArrow(s, sh, e, ev); continue; }
           if (!sh.fury && avoided(s, e, ev)) continue;
@@ -2372,7 +2376,6 @@ function updateShots(s: State, ev: GameEvent[]) {
         if (sh.pierce-- <= 0) gone = true;
       }
     } else if (!gone && len(sub(p.pos, sh.pos)) < PLAYER.radius + SHOT.radius && s.phase === 'fight') {
-      if (p.action.kind === 'charge' || p.invuln > 0) { keep.push(sh); continue; }
       gone = true;
       const shooter = s.enemies.find(e => e.id === sh.owner), def = defence(s, shooter?.level ?? s.level); // (armour against the shooter's level)
       const how = defend(s, false, (shooter?.level ?? s.level) - s.level);
@@ -3102,12 +3105,15 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
       break;
     }
     case 'windup':
-      // Tracks you for most of the wind-up, then commits: that's your moment to dodge or parry.
-      if (runOn(s, e, to, dist - touch) || e.t > d.windup * 0.35) e.facing = turnTo(e.facing, face, 6 * TICK);
-      if (e.t <= 0) { e.state = 'strike'; e.t = d.active; if (e.move !== undefined) landMove(s, e, ev); else enemyStrike(s, e, ev); }
+      // Begun in reach, it lands: it keeps up with you, and the hit table alone says whether you dodge it (Steve 2026-12-27).
+      runOn(s, e, to, dist - touch); e.facing = turnTo(e.facing, face, 6 * TICK);
+      if (e.t <= 0) {
+        if (strikes(e) && outOfReach(s, e, dist - touch)) { e.state = 'chase'; e.cd = 0; e.move = undefined; e.castT = 0; break; } // (left behind, slowed or held: no blow to make)
+        e.state = 'strike'; e.t = d.active; if (e.move !== undefined) landMove(s, e, ev); else enemyStrike(s, e, ev);
+      }
       break;
     case 'strike': if (e.move !== undefined && rushing(s, e, to, dist - touch, ev)) break; if (e.t <= 0) { e.state = 'recover'; e.t = d.recover; } break;
-    case 'recover': runOn(s, e, to, dist - touch); if (e.t <= 0) { e.state = 'chase'; let r: number; [r, s.seed] = rand(s.seed); e.cd = Math.max(0.3, d.cooldown - (e.castT ? e.castT - d.windup : 0)) + r * 0.5; e.castT = 0; e.move = undefined; } break; // (a spell's longer cast comes off its cooldown)
+    case 'recover': if (hunted(s, e)) runOn(s, e, to, dist - touch); if (e.t <= 0) { e.state = 'chase'; let r: number; [r, s.seed] = rand(s.seed); e.cd = Math.max(0.3, d.cooldown - (e.castT ? e.castT - d.windup : 0)) + r * 0.5; e.castT = 0; e.move = undefined; } break; // (a spell's longer cast comes off its cooldown)
   }
 }
 
@@ -3122,19 +3128,19 @@ const hunted = (s: State, e: Enemy) => (s.player.ran ?? 0) > HUNT.after && !e.on
   ? PLAYER.speed * Math.max(1, mods(s).move) * HUNT.speed * (e.slow > 0 ? SLOWED : 1) : 0;
 /** At your back and you're running from it: auto attack stops till you turn (WoW's, you hit what you face). */
 const fleeing = (s: State, e: Enemy) => hunted(s, e) > 0 && Math.abs(wrap(angleOf(sub(e.pos, s.player.pos)) - angleOf(s.player.vel))) > Math.PI / 2;
-/** Where to aim at you: where you are, or, running from it (HUNT), where you'll be when it gets there. */
-function ahead(s: State, e: Enemy, speed: number): Vec {
-  const p = s.player, t = hunted(s, e) ? len(sub(p.pos, e.pos)) / speed : 0;
-  return { x: p.pos.x + p.vel.x * t, z: p.pos.z + p.vel.z * t };
-}
+/** Winding up a blow of its own hand (not a shot, a spell or an area move). */
+const strikes = (e: Enemy) => e.move !== undefined ? movesFor(e)?.[e.move]?.kind === 'blow' : !e.bolting && !(ENEMIES[e.type].ranged && !e.lockT);
+/** Too far off for the blow it began, `gap` m from its edge to yours: only by a leap, or with it slowed or rooted. */
+const outOfReach = (s: State, e: Enemy, gap: number) => gap > ENEMIES[e.type].reach + (hunted(s, e) ? HUNT.leeway : LEEWAY);
 /** How many of a dungeon's mobs are at you beyond what you'd ever meet in a fair fight (HUNT.crowd). */
 const mobbed = (s: State) => isRift(hereKind(s)) ? Math.max(0, s.enemies.filter(e => alive(e) && !e.onPet && !['idle', 'home', 'spawn', 'lying'].includes(e.state)).length - HUNT.crowd) : 0;
-/** Mid-blow and you're running from it: it runs on at your heels. */
+/** Mid-blow and you're moving off: it keeps up, near enough to land it; if you're running from it (HUNT), at your very heels. */
 function runOn(s: State, e: Enemy, to: Vec, gap: number): boolean {
-  if (e.move !== undefined || e.castT || e.bolting || ENEMIES[e.type].ranged && !e.lockT) return false;
-  const v = hunted(s, e), l = len(to);
-  if (!v || l < 0.01) return false;
-  const m = Math.min(v * TICK, Math.max(0, gap - 0.2));
+  const d = ENEMIES[e.type], h = hunted(s, e), l = len(to);
+  if (!strikes(e) || !d.speed || l < 0.01) return false;
+  const v = h || Math.max(d.speed, PLAYER.speed * Math.max(1, mods(s).move)) * (e.slow > 0 ? SLOWED : 1);
+  const m = Math.min(v * TICK, Math.max(0, gap - (h ? 0.2 : Math.max(0.2, d.reach * 0.8 - 0.4))));
+  if (!m) return false;
   e.pos = { x: e.pos.x + to.x / l * m, z: e.pos.z + to.z / l * m };
   return true;
 }
@@ -3169,7 +3175,7 @@ function guardianMoves(s: State, e: Enemy, gap: number, face: number, pet: boole
     }
   });
   if (e.cd > 0) return false;
-  const k = moves.findIndex((m, k) => 'every' in m && e.cds![k] <= 0 && (m.kind === 'nova' ? gap < m.radius * 0.7 && !(e.lead && e.lockT)
+  const k = moves.findIndex((m, k) => 'every' in m && e.cds![k] <= 0 && (m.kind === 'blow' ? gap < m.reach && !e.lockT : m.kind === 'nova' ? gap < m.radius * 0.7
     : m.kind === 'charge' ? !pet && gap > m.from && gap < 16 && clearRun(s, e.pos, s.player.pos)
     : m.kind === 'bolt' ? !pet && !e.lockT && gap < 14 : !e.lockT && left < m.below));
   const m = moves[k];
@@ -3195,12 +3201,13 @@ function callIn(s: State, e: Enemy, type: EnemyType, way: number, ev: GameEvent[
 /** A guardian's move lands: the ring round him, the shot let go, the health back; or he's off on his charge. */
 function landMove(s: State, e: Enemy, ev: GameEvent[]) {
   const m = movesFor(e)![e.move!], p = s.player;
-  if (m.kind === 'charge') { e.t = 1.2; return; } // (its blow lands as he reaches you: `rushing`)
+  if (m.kind === 'charge') { e.t = RUSH_FOR; return; } // (its blow lands as he reaches you: `rushing`)
   ev.push({ type: 'enemySwing', id: e.id }, { type: 'move', id: e.id, move: e.move!, at: 'land', pos: { ...e.pos } });
   if (m.kind === 'heal') e.hp = Math.min(e.maxHp, e.hp + e.maxHp * m.share);
   if (m.kind === 'bolt') fire(s, { kind: m.shot, mine: false, owner: e.id, from: e.pos, dir: norm(sub(p.pos, e.pos)), speed: m.speed, damage: m.hit * blowOf(s, e) }, ev);
-  if (m.kind !== 'nova') return;
   const pet = petUp(s);
+  if (m.kind === 'blow') { if (pet && e.onPet) hurtPet(s, pet, e, m.hit, ev); else moveHits(s, e, m.hit, ev); }
+  if (m.kind !== 'nova') return;
   if (pet && len(sub(pet.pos, e.pos)) <= m.radius + PET_FAMILIES[pet.family].radius) hurtPet(s, pet, e, m.hit, ev);
   if (len(sub(p.pos, e.pos)) <= m.radius + PLAYER.radius) moveHits(s, e, m.hit, ev);
 }
@@ -3221,13 +3228,14 @@ function rushing(s: State, e: Enemy, to: Vec, gap: number, ev: GameEvent[]): boo
 const bossFight = (s: State, e: Enemy) => !!s.rift?.on && e.camp === 0 && !e.rival;
 const HOME_BY = 3; // (m from its spot that's near enough, when it can't get nearer)
 const HELPER = 0.6; // (a called-in helper's health beside its kind's: they fall fast to skills that hit a crowd)
-const RUSH = 14; // (m/s of a guardian's charge)
+const RUSH = 14, RUSH_FOR = 3; // (m/s of a guardian's charge, and the s he keeps it up: long enough to catch you at a run from as far as he starts)
+const LEEWAY = 1.5; // (m past its reach a blow already begun still lands)
 /** What a mob's blow is worth against you, before your armour. */
 const blowOf = (s: State, e: Enemy) => ENEMIES[e.type].damage * mobScale(mightOf(e)).damage * might(s, e) * takenFrom(mightOf(e), s.level) * riftHit(s) * (isBoss(e.type) ? raidEase(s, e.camp <= 0) : bossFight(s, e) ? easeOf(s) : 1) * (bossFight(s, e) ? BOSS_CLASS[s.cls ?? 'knight']?.taken ?? 1 : 1);
 /** A guardian's move on you, for `share` of his blow: dodged or blocked as a shot would be, never parried. */
 function moveHits(s: State, e: Enemy, share: number, ev: GameEvent[]) {
   const p = s.player, m = mods(s);
-  if (p.action.kind === 'charge' || p.invuln > 0 || p.hp <= 0) return;
+  if (p.invuln > 0 || p.hp <= 0) return;
   const how = defend(s, false, e.level - s.level);
   if (how) answered(s, undefined, ev);
   if (how === 'dodge') { ev.push({ type: 'dodge', id: e.id }); return; }
@@ -3255,20 +3263,16 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
   // At the Hunter's pet: its blow lands on the pet (no dodge, parry or block: her armour is its armour).
   const pet = e.onPet ? petUp(s) : null;
   if (pet && !shot) {
-    const f = PET_FAMILIES[pet.family], to = sub(pet.pos, e.pos);
-    if (len(to) > d.reach + f.radius || Math.abs(wrap(angleOf(to) - e.facing)) > d.arc / 2) return;
     hurtPet(s, pet, e, 1, ev);
     return;
   }
   if (shot) {
-    // Shoot where you are now (it's up to you to block, parry or step aside).
+    // (It follows you: updateShots.)
     e.bolting = false;
-    fire(s, { kind: e.type === 'wyrmkin' ? FLIGHT_BOLT[flightOf(zone(s.worldSeed).kind)] : shot.shot, mine: false, owner: e.id, from: e.pos, dir: norm(sub(ahead(s, e, shot.speed), e.pos)), speed: shot.speed, damage: blowOf(s, e) }, ev);
+    fire(s, { kind: e.type === 'wyrmkin' ? FLIGHT_BOLT[flightOf(zone(s.worldSeed).kind)] : shot.shot, mine: false, owner: e.id, from: e.pos, dir: norm(sub(p.pos, e.pos)), speed: shot.speed, damage: blowOf(s, e) }, ev);
     return;
   }
-  const to = sub(p.pos, e.pos), dist = len(to);
-  if (dist > d.reach + PLAYER.radius + (hunted(s, e) ? HUNT.leeway : 0) || Math.abs(wrap(angleOf(to) - e.facing)) > d.arc / 2) return;
-  if (p.action.kind === 'charge' || p.invuln > 0) return;
+  if (p.invuln > 0) return;
   const m = mods(s), hit = blowOf(s, e) * defence(s, e.level); // (harder from higher-level mobs; armour and damage reduction take some off)
   // Your hit table: dodge, parry, block (with a shield), or it lands. A parry knocks it off balance for a moment.
   const behind = len(p.vel) > 1.5 && Math.abs(wrap(angleOf(sub(e.pos, p.pos)) - p.facing)) > Math.PI / 2; // (running from it: WoW's, no parrying or blocking what's behind you)

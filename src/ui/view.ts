@@ -114,7 +114,7 @@ const CAST_LAST = 0.32, GREAT = { back: 0.13, down: 0.12 }, DAZED = 0.07, ROAR =
 /** A guardian's great move, by what it is and how he fights: thrown down on the ground all round him, cast, or his own blow. */
 function greatBlow(f: Figure, own: string, kind: GuardianMove['kind']): Clip | null {
   const spell = own === 'Spellcast_Shoot', clip = kind === 'heal' || (kind === 'nova' && spell) ? 'Spellcast_Raise' : kind === 'bolt' ? 'Spellcast_Shoot'
-    : kind === 'nova' ? own.startsWith('2H') ? '2H_Melee_Attack_Spin' : '1H_Melee_Attack_Jump_Chop' : null;
+    : kind === 'nova' || kind === 'blow' ? own.startsWith('2H') ? '2H_Melee_Attack_Spin' : '1H_Melee_Attack_Jump_Chop' : null;
   return clip && moveOf(f, clip) ? onBeat({ clip, from: 0, impact: 0, to: 0 }) : null;
 }
 /** The clip a figure walks in: its kind's, its own, or the shared one. */
@@ -2547,14 +2547,14 @@ export class View {
           const c = MOVE_COLOURS[m.look], here = at(k.pos.x, k.pos.z);
           if (e.at === 'start') {
             sfx.voice(voiceOf(k), 'x');
-            if (m.kind === 'nova' || m.kind === 'charge') this.fx.text(here, m.name, 'miss');
+            if (m.kind === 'nova' || m.kind === 'blow' || m.kind === 'charge') this.fx.text(here, m.name, 'miss');
             break;
           }
           if (m.kind === 'nova') {
             sfx.cue(NOVA_SOUNDS[m.look], 0.85, { wet: 0.2 }); buzz(45); this.fx.kick(0.5);
             this.fx.ring(at(k.pos.x, k.pos.z, 0), m.radius, c, 0.55, 0.4); this.fx.scorch(k.pos.x, k.pos.z, m.radius * 0.75, c); this.fx.rubble.ring(k.pos.x, k.pos.z, m.radius * 0.7, 1.1);
             if (m.look === 'storm') for (let n = 0; n < 6; n++) { const a = n / 6 * Math.PI * 2; this.fx.bolt(at(k.pos.x, k.pos.z, 2.6), at(k.pos.x + Math.sin(a) * m.radius * 0.8, k.pos.z + Math.cos(a) * m.radius * 0.8, 0.1)); }
-          } else if (m.kind === 'charge') { sfx.blast(); this.fx.kick(0.5); this.fx.ring(at(k.pos.x, k.pos.z, 0), 2.2, c, 0.35, 0.3); }
+          } else if (m.kind === 'charge' || m.kind === 'blow') { sfx.blast(); this.fx.kick(0.5); this.fx.ring(at(k.pos.x, k.pos.z, 0), 2.2, c, 0.35, 0.3); }
           else if (m.kind === 'heal') { sfx.cue('s_heal', 0.5); this.fx.ring(at(k.pos.x, k.pos.z, 0), 2, 0x80ff70, 0.6, 0.2); this.fx.embers(k.pos.x, k.pos.z, 1.6, 18, 0x80ff70); }
           else if (m.kind === 'call' || m.kind === 'enrage') { const v = this.enemies.get(k.id); if (v) v.roarT = 0; sfx.bossRises(); buzz([40, 40, 60]); this.fx.kick(0.4); this.fx.ring(at(k.pos.x, k.pos.z, 0), 3, c, 0.7, 0.3); this.fx.text(here, m.name, 'miss'); }
           break;

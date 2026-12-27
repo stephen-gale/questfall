@@ -18,6 +18,7 @@ import { isRival, rivalMoves, type Rival, type RivalType } from './rivals';
  *  - **enrage**: below `below` of his health, his blows are `hit` times as hard and come that much quicker. */
 export type GuardianMove = { name: string; look: MoveLook } & (
   | { kind: 'nova'; every: number; time: number; radius: number; hit: number }
+  | { kind: 'blow'; every: number; time: number; reach: number; hit: number } // (at whoever he's fighting: stepping away doesn't save you)
   | { kind: 'charge'; every: number; time: number; from: number; hit: number }
   | { kind: 'bolt'; every: number; time: number; hit: number; shot: NonNullable<EnemyDef['ranged']>['shot']; speed: number }
   | { kind: 'heal'; every: number; time: number; below: number; share: number }
@@ -1756,7 +1757,7 @@ export const GUARDIAN_IDS = Object.keys(GUARDIANS) as GuardianId[];
 export const guardianOf = (t: EnemyType): Guardian | undefined => GUARDIANS[t as GuardianId];
 /** A boss's signature moves (none for an ordinary mob). */
 /** A pack leader's one great blow (LEADER, tuning.ts). */
-export const LEADER_MOVES: GuardianMove[] = [{ kind: 'nova', name: 'Crushing Blow', look: 'blood', every: 9, time: 2.2, radius: 3.4, hit: 3 }];
+export const LEADER_MOVES: GuardianMove[] = [{ kind: 'blow', name: 'Crushing Blow', look: 'blood', every: 9, time: 2.2, reach: 2.4, hit: 3 }];
 /** An enemy's own signature moves, if it has any. */
 export const movesFor = (e: { type: EnemyType; lead?: true; rare?: string; rival?: Rival }): GuardianMove[] | undefined => (e.rare ? rareMoves(e.type) : undefined) ?? (e.lead ? LEADER_MOVES : e.rival && isRival(e.type) ? rivalMoves(e.type, e.rival.race) : movesOf(e.type));
 export const movesOf = (t: EnemyType): GuardianMove[] | undefined => guardianOf(t)?.moves ?? OLD_BOSSES[t];
