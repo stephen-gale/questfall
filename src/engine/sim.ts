@@ -211,7 +211,6 @@ export function carryOver(fresh: State, old: Partial<State>): State {
   keep(() => { if (Array.isArray(old.zoneQuests)) s.zoneQuests = old.zoneQuests.filter(isQuest); });
   keep(() => { if (Array.isArray(old.hereQuests)) s.hereQuests = old.hereQuests.filter(isQuest); });
   keep(() => { if (old.crumb === null || isZone(old.crumb)) s.crumb = old.crumb; });
-  keep(() => { const t = old.track; if (t && Number.isInteger(t.k) && isQuest(t.quest)) s.track = { k: t.k, quest: t.quest }; });
   keep(() => { s.quests = num(old.quests, s.quests); s.kills = num(old.kills, s.kills); s.xpRun = num(old.xpRun, s.xpRun); if (old.killsBy && typeof old.killsBy === 'object') s.killsBy = { ...old.killsBy }; });
   keep(() => { if (typeof old.risen === 'number' && old.risen >= 0 && old.risen < WAKING.quests.length) s.risen = Math.floor(old.risen); });
   // (Mid-way through the start they had before the Enclave, in Deadwind Pass: woken again, at Acherus.)
@@ -1453,13 +1452,11 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (s.cls && BASE_OF[s.cls] !== s.cls) for (let k = n0; k < ev.length; k++) { const e = ev[k]; if (e.type === 'ability' || e.type === 'noRage') e.id = ownMove(s.cls, e.id); }
   if (input.tame) tame(s, input.tame, ev);
   updatePet(s, ev);
-  if (input.track !== undefined) { const g = input.track === null ? undefined : s.givers[input.track]; s.track = g ? { k: input.track!, quest: g.quest } : null; }
   if (input.abandon !== undefined && input.abandon !== null) abandon(s, input.abandon, ev);
   if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev, input.pick ?? 0, input.bagFull);
   if (input.fly) fly(s, input.fly, ev, input.city);
   if (input.trade) trade(s, input.trade, ev);
   if (input.rift && s.phase === 'fight') { enterRift(s, input.rift, !!input.riftAny, ev); if (s.rift?.on && hereKind(prev) === 'town') return { state: s, events: ev }; }
-  if (s.bounty) activeQuest(s);
   if (s.owed && s.phase === 'fight' && !p.flight) settle(s, ev);
   if (s.tick % 30 === 0) stockHere(s); // (a level gained may be all its quests waited for)
   if (input.board && !p.flight) {
@@ -2479,43 +2476,24 @@ export function questSpots(s: State, k: number): Vec[] {
   return g?.status === 'taken' && g.where === hereKind(s) && !isErrand(g.quest) ? takenGoals(s, zone(s.worldSeed), g, false) : [];
 }
 
-/** The active quest (State.track) if it's still in the log: its giver's index. */
-export const tracked = (s: State): number | null => {
-  const t = s.track, g = t ? s.givers[t.k] : undefined;
-  return t && g && g.quest === t.quest && (g.status === 'taken' || g.status === 'done') ? t.k : null;
-};
-
-/** The active quest, kept to one that makes sense: in a zone, one of the quests you're on there (the nearest, till you
- *  pick another); in the city, an errand first; else the top of the log. Once a zone's three are done none is: the arrow
- *  leads to its board (questWay). */
-function activeQuest(s: State) {
-  const t = tracked(s), here = hereKind(s), on = s.givers.map((g, k) => ({ g, k })), pick = (x?: { g: Giver; k: number }) => { s.track = x ? { k: x.k, quest: x.g.quest } : null; };
-  const taken = on.filter(x => x.g.status === 'taken').sort((a, b) => levelOf(a.g.where) - levelOf(b.g.where)), mine = taken.filter(x => x.g.where === here), errand = here === 'town' ? on.find(x => isErrand(x.g.quest)) : undefined;
-  if (mine.length) {
-    if (mine.some(x => x.k === t)) return;
-    const z = zone(s.worldSeed), off = (g: Giver) => Math.min(...takenGoals(s, z, g, false).map(v => len(sub(v, s.player.pos))), Infinity);
-    pick(mine.map(x => ({ ...x, off: off(x.g) })).sort((a, b) => a.off - b.off)[0]);
+/** Where the golden arrow head may lead (Steve 2026-12-27: "just point you to the closest quest objective when in a zone"):
+ *  every objective of every quest you're on where you are, its boss if he's up; none left, whoever takes a done one in; none
+ *  of this zone's, the way to another's (the flight master). In the city, your errands there, else out. */
+function questGoals(s: State): Vec[] {
+  const z = zone(s.worldSeed), here = hereKind(s), held = s.givers.map((g, k) => ({ g, k })).filter(x => x.g.status === 'taken' || x.g.status === 'done');
+  if (here === 'town') {
+    const t = trainerOf(s), market = townOf(s).pieces.find(q => q.kind.startsWith('t_market_'));
+    const doors = held.filter(x => isErrand(x.g.quest)).flatMap(({ g }) => { const at = g.quest === 'market' ? market : t; return at ? [doorOf(at)] : []; });
+    return doors.length ? doors : s.bounty || held.length ? [onward(z)] : [];
   }
-  else if (errand) { if (t === null || !isErrand(s.givers[t].quest)) pick(errand); }
-  else if (t === null || s.givers[t].status === 'done' && !isErrand(s.givers[t].quest) && taken.length) pick(taken[0] ?? on.find(x => x.g.status === 'done' && !isErrand(x.g.quest)));
-}
-
-/** Where the active quest leads (Steve 2026-12-19: a golden arrow head to the nearest mob or objective): its mobs,
- *  boss or things in its own zone; done, back to whoever takes it in; in another zone, the way there (the flight
- *  master). */
-export function questGoals(s: State, k: number): Vec[] {
-  const g = s.givers[k];
-  if (!g || (g.status !== 'taken' && g.status !== 'done')) return [];
-  const z = zone(s.worldSeed), here = hereKind(s);
-  if (g.quest === 'trainer' || g.quest === 'talents') { const t = here === 'town' ? trainerOf(s) : null; return [t ? doorOf(t) : onward(z)]; }
-  if (g.quest === 'market') { const m = here === 'town' ? townOf(s).pieces.find(q => q.kind.startsWith('t_market_')) : null; return [m ? doorOf(m) : onward(z)]; }
-  if (s.bounty && g.status === 'done' && g.where === here) { const b = boardAt(s); return b ? [b] : []; } // (handed in at the zone's board)
-  if (g.where !== here) return [onward(z)];
-  if (g.status === 'done') return [giverAt(s, k)];
-  const q = questDef(s, g.quest), boss = q.kind === 'boss' && s.boss !== null ? s.enemies.find(e => e.id === s.boss && alive(e)) : undefined;
-  if (boss) return [{ ...boss.pos }];
-  const out = takenGoals(s, z, g, true);
-  return out.length ? out : [giverAt(s, k)];
+  const mine = held.filter(x => x.g.where === here), taken = mine.filter(x => x.g.status === 'taken');
+  if (taken.length) {
+    const boss = s.boss === null ? undefined : s.enemies.find(e => e.id === s.boss && alive(e));
+    const out = taken.flatMap(({ g }) => boss && questDef(s, g.quest).kind === 'boss' ? [{ ...boss.pos }] : takenGoals(s, z, g, true));
+    return out.length ? out : [giverAt(s, taken[0].k)];
+  }
+  if (mine.length) { const b = boardAt(s); return !s.bounty ? mine.map(x => giverAt(s, x.k)) : b ? [b] : []; } // (handed in at the zone's board)
+  return held.length ? [onward(z)] : [];
 }
 
 /** The way to the nearest of `targets`, along the paths: a point a little way along it (to point at) and the target. */
@@ -2532,14 +2510,12 @@ export const objective = (s: State) => wayTo(s, objectives(s));
 export const wayToTrainer = (s: State) => { const t = hereKind(s) === 'town' ? trainerOf(s) : null; return t && wayTo(s, [doorOf(t)]); };
 /** The way to the quest board where you are. */
 export const wayToBoard = (s: State) => { const b = boardAt(s); return b && wayTo(s, [{ x: b.x, z: b.z + 1.2 }]); };
-/** The way to the active quest's nearest objective (none while fallen: the way back to your body is the guide's). */
+/** The way the golden arrow head points: to the nearest quest objective, or a dungeon's next boss (none while fallen: the
+ *  way back to your body is the guide's). */
 export function questWay(s: State): { at: Vec; target: Vec } | null {
-  const k = tracked(s);
-  if (s.rift?.on) return s.phase === 'fight' ? wayTo(s, riftGoals(s)) : null;
   if (s.phase !== 'fight') return null;
-  if (boardCalls(s) && (k === null || !isErrand(s.givers[k].quest))) return wayToBoard(s);
-  if (s.bounty && k === null && hereKind(s) === 'town') return wayTo(s, [onward(zone(s.worldSeed))]); // (nothing on: off to a zone of your choosing)
-  return k === null ? null : wayTo(s, questGoals(s, k));
+  if (s.rift?.on) return wayTo(s, riftGoals(s));
+  return boardCalls(s) ? wayToBoard(s) : wayTo(s, questGoals(s));
 }
 
 /** The nearest enemy that can be hit. */

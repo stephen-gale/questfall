@@ -1,6 +1,6 @@
 // Quests, levelling and the board (every zone's own quests: maps.test.ts).
 import { describe, expect, it } from 'vitest';
-import { questLevelOf, tidyBounties, hearthSpot, hereKind, homeOf, trainerOf, fixCounts, boardAt, boardCalls, zoneLock, carryOver, bountyZones, tracked, questWay, exploredIn, zoneQuests, objective, objectives, questDef, step } from './sim';
+import { questLevelOf, tidyBounties, hearthSpot, hereKind, homeOf, trainerOf, fixCounts, boardAt, boardCalls, zoneLock, carryOver, bountyZones, questWay, questSpots, exploredIn, zoneQuests, objective, objectives, questDef, townOf } from './sim';
 import { type QuestId, MOB, QUESTS, RUN, con, dealtBy, mobScale, takenFrom, xpFor, XP, mods, weaponFactor, xpToNext, killPay } from './talents';
 import { EPIC, EPIC_SETS, epicItem, epicsLeft, isSetPiece, setTier, OWN_RATING, kitOf, ratingFor, usable, type Item } from './loot';
 import { doorOf } from './town';
@@ -11,7 +11,7 @@ import { landingPlace, placeAt, placesOf } from './explore';
 import { rareNamed, rareType } from './rares';
 import { MONEY, ARPG, BOUNTY, LEVELLING, pace, HEARTH, QUEST, ENEMIES } from './tuning';
 import type { Enemy, State } from './types';
-import { byBoard, finish, newGame, O, arena, run, secs, kill, killLoot, sure, take, there, home, flyTo, idle } from './testkit';
+import { byBoard, finish, newGame, O, arena, run, secs, kill, killLoot, sure, take, there, home, flyTo } from './testkit';
 
 describe('a run', () => {
 
@@ -298,13 +298,13 @@ describe("a zone's quests (Steve 2026-12-25: a board in each settlement, three q
     const f = structuredClone(s); f.player.pos = { x: at.x + BOUNTY.reach + 3, z: at.z }; expect(run(f, 1, { board: 'westfall' }).s.givers.every(g => g.status === 'offer')).toBe(true); // (only by it)
     let r = run(s, 1, { board: 'westfall' }); s = r.s;
     expect(r.events.some(e => e.type === 'bountiesTaken')).toBe(true); expect(s.givers.every(g => g.status === 'taken')).toBe(true); expect(bountyZones(s)).toEqual(['westfall']);
-    // The active one is the nearest, till you pick another; one done, the next.
-    s = run(s, 1).s; const first = tracked(s)!, other = (first + 1) % 3; s = run(s, 1, { track: other }).s; expect(tracked(s)).toBe(other); s = run(s, 20).s; expect(tracked(s)).toBe(other);
-    s.givers[other].status = 'done'; s.givers[other].have = s.givers[other].need!; s = run(s, 1).s; expect(s.givers[tracked(s)!].status).toBe('taken');
+    // The arrow leads to the nearest objective of the three; one done, to the nearest of the rest.
+    s = run(s, 1).s; const other = 1, first = 0, toOne = (s: State) => s.givers.some((_, k) => questSpots(s, k).some(v => Math.hypot(v.x - way(s).x, v.z - way(s).z) < 20)); expect(boardCalls(s)).toBe(false); expect(toOne(s)).toBe(true);
+    s.givers[other].status = 'done'; s.givers[other].have = s.givers[other].need!; s = run(s, 1).s; expect(toOne(s)).toBe(true);
     // One handed in by itself: XP and coin, no item, and the arrow still on the others; kept so when saved.
     { const one = run(s, 1, { board: 'westfall' }), types = one.events.map(e => e.type); expect(types.filter(t => t === 'questDone')).toHaveLength(1); expect(types).not.toContain('bountiesDone'); expect(types).not.toContain('drop');
       expect(one.events.find(e => e.type === 'questDone')).toMatchObject({ id: s.givers[other].quest, coin: MONEY.quest(questLevelOf(s)) }); expect(one.s.xpRun).toBeGreaterThan(s.xpRun);
-      expect(one.s.givers.map(g => g.status === 'turned')).toEqual([0, 1, 2].map(k => k === other)); expect(one.s.givers[tracked(one.s)!].status).toBe('taken'); expect(boardCalls(one.s)).toBe(false);
+      expect(one.s.givers.map(g => g.status === 'turned')).toEqual([0, 1, 2].map(k => k === other)); expect(boardCalls(one.s)).toBe(false); expect(toOne(one.s)).toBe(true);
       const kept = structuredClone(one.s); tidyBounties(kept); expect(kept.givers).toHaveLength(3);
       for (const g of kept.givers) if (g.status === 'taken') { g.status = 'done'; g.have = g.need!; }
       const last = run(kept, 1, { board: 'westfall' }).events; expect(last.filter(e => e.type === 'questDone')).toHaveLength(2); expect(last.filter(e => e.type === 'drop')).toHaveLength(BOUNTY.cache); expect(last.some(e => e.type === 'bountiesDone')).toBe(true); }
@@ -322,7 +322,7 @@ describe("a zone's quests (Steve 2026-12-25: a board in each settlement, three q
     expect(s.givers.filter(g => g.where === 'town').map(g => g.quest)).toEqual(['trainer']); expect(Math.hypot(way(s).x - at.x, way(s).z - at.z)).toBeLessThan(2);
     s = run(s, 1, { board: 'westfall' }).s; expect(s.givers.filter(g => g.status === 'taken')).toHaveLength(3); s.talents = {};
     s = run(finish(s), 1, { board: 'westfall', bagFull: true }).s; expect(s.givers.filter(g => g.where === 'town').map(g => g.quest)).toEqual(['trainer', 'talents', 'market']);
-    s = flyTo(s, 'town').s; s = run(s, 1).s; expect(objectives(s)).toEqual([doorOf(trainerOf(s)!)]); expect(s.givers[tracked(s)!].where).toBe('town');
+    s = flyTo(s, 'town').s; s = run(s, 1).s; expect(objectives(s)).toEqual([doorOf(trainerOf(s)!)]); { const doors = [trainerOf(s)!, townOf(s).pieces.find(p => p.kind.startsWith('t_market_'))!].map(doorOf); expect(doors.some(d => Math.hypot(way(s).x - d.x, way(s).z - d.z) < 1)).toBe(true); } // (the nearer of the two)
     s = run(s, 1, { visit: 'trainer' }).s; expect(s.givers.filter(g => g.where === 'town').map(g => g.quest)).toEqual(['market']);
     s = run(s, 1, { visit: 'market' }).s; expect(s.givers.some(g => g.where === 'town')).toBe(false);
   });
@@ -410,18 +410,20 @@ describe('levelling pace', () => {
     expect(objective(r.s)!.target).toEqual(r.s.enemies[0].pos); // (the screen hides it when it's in view)
   });
 
-  it('the active quest: the golden arrow head leads to its nearest mob, and from another zone the way there; the one for the zone you\'re in active by itself', () => {
+  it('the golden arrow head leads to the nearest objective of any quest you\'re on here, and with none here to the flight master', () => {
     const s = take(arena(['goblin', 0, -6], ['goblin', 0, 30]), 'ears');
+    for (const e of s.enemies) e.state = 'idle'; // (out where they can be fought)
+    const near = { ...s.enemies[0].pos };
     s.givers[1] = { ...s.givers[1], quest: 'chiefBoars', where: 'plains', status: 'taken' };
-    expect(questWay(s)).toBeNull(); // (none active yet)
-    let r = step(s, idle).state;
-    expect(r.track).toEqual({ k: 0, quest: 'ears' }); // (the zone you're in first)
-    for (const e of r.enemies) e.state = 'idle'; // (not walking home: out where they can be fought)
-    expect(questWay(r)!.target).toEqual(r.enemies[0].pos); // the nearest of its mobs
-    r.track = { k: 1, quest: 'chiefBoars' };
-    expect(questWay(r)!.target).toEqual(zone(r.worldSeed).flight.at); // (another zone's: the flight master)
-    r.givers[1] = { ...r.givers[1], quest: 'chiefWolves' };
-    expect(questWay(r)).toBeNull(); // a different quest in its place isn't the one made active
+    expect(questWay(s)!.target).toEqual(near); // (the zone you're in, not the other quest's)
+    // A second quest here with something nearer: that; found, back to the first's.
+    const g = structuredClone(s), q = QUESTS.find(q => q.kind === 'gather')!, at = { x: near.x, z: near.z + 3 };
+    g.givers[2] = { ...g.givers[2], quest: q.id, where: g.givers[0].where, status: 'taken' };
+    g.nodes = { seed: g.worldSeed, list: [{ id: 1, quest: q.id, pos: at, done: false }] } as unknown as State['nodes'];
+    expect(questWay(g)!.target).toEqual(at);
+    g.nodes!.list[0].done = true; expect(questWay(g)!.target).toEqual(near);
+    s.givers[0].status = 'turned';
+    expect(questWay(s)!.target).toEqual(zone(s.worldSeed).flight.at); // (another zone's: the flight master)
   });
 
   it('mob levels, as in WoW: the gap to yours colours its level and changes the fight both ways (and the XP)', () => {
