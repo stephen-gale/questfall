@@ -149,7 +149,7 @@ export const LINES: Line[] = [
   L('flaskint', 'alchemy', 'flask', ['herb', 'dust'], ['Elixir of Wisdom', 'Elixir of Firepower', 'Arcane Elixir', 'Flask of Supreme Power', 'Flask of Blinding Light', 'Flask of the Frost Wyrm'], { might: 0.03 }, ['caster']),
   L('titans', 'alchemy', 'flask', ['herb', 'ore'], ['Elixir of Minor Fortitude', 'Elixir of Fortitude', 'Elixir of Giants', 'Flask of the Titans', 'Flask of Fortification', 'Flask of Stoneblood'], { vigour: 0.05 }),
   L('feast', 'cooking', 'meal', ['fish', 'leather'], ['Brilliant Smallfish', 'Bristle Whisker Catfish', 'Mithril Head Trout', 'Baked Salmon', 'Fisherman\'s Feast', 'Fish Feast'], { vigour: 0.03 }),
-  L('nightfin', 'cooking', 'meal', ['fish', 'herb'], [0, 0, 0, 'Nightfin Soup', 'Golden Fish Sticks', 'Firecracker Salmon'], { haste: 0.03, regenRes: 0.05 }),
+  L('nightfin', 'cooking', 'meal', ['fish', 'herb'], [0, 0, 0, 'Nightfin Soup', 'Golden Fish Sticks', 'Firecracker Salmon'], { haste: 0.03, rageGain: 0.05 }),
   L('bandage', 'firstaid', 'bandage', ['cloth', 'herb'], ['Linen Bandage', 'Silk Bandage', 'Mageweave Bandage', 'Runecloth Bandage', 'Netherweave Bandage', 'Frostweave Bandage'], { regen: 0.6 }),
   // And what isn't for fighting.
   L('bag', 'tailoring', 'bags', ['cloth', 'leather'], ['Linen Bag', 'Small Silk Pack', 'Mageweave Bag', 'Runecloth Bag', 'Netherweave Bag', 'Frostweave Bag'], {}, undefined, 'bag'),

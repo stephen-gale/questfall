@@ -4,7 +4,7 @@ import { eachFar, FAR_LEVEL } from './maps/continents';
 import { GUARDIANS, GUARDIAN_IDS, guardianIn, type GuardianId } from './guardians';
 import { GARRISON, GARRISON_TYPES, guardsOf, type GarrisonType } from './garrison';
 import { RIVALS, RIVAL_TYPES, type RivalType } from './rivals';
-import { CLASS_SKILLS, SKILLS, skillOf, strikes, type SkillId } from './skills';
+import { CLASS_SKILLS, GIVES, SKILLS, skillOf, strikes, type SkillId } from './skills';
 
 export const TICK = 1 / 60;
 
@@ -383,7 +383,7 @@ export const TRAINED = (cls: keyof typeof CLASS_ABILITIES): AbilityId[] => [...C
 export const FLURRY = 3, ENRAGE = 8, WOUND = { ticks: 4, every: 1 }, PROC_STUN = 1.5, LOW = 0.35;
 export const ABILITIES = {
   heroic: { name: 'Heroic Strike', level: 2, rank2: 8, rage: 15, bonus: 0.9 }, // + this many swings' damage
-  charge: { name: 'Charge', level: 1, rage: -15 }, // gives rage (the resource builder, from level 1)
+  charge: { name: 'Charge', level: 1, rage: -GIVES }, // gives rage (the resource builder, from level 1)
   cleave: { name: 'Cleave', level: 8, rage: 20, bonus: 0.4, targets: 4, radius: 2.8 }, // the swing hits this many, each + bonus
   rend: { name: 'Rend', level: 4, rage: 10, ticks: 4, every: 1, damage: 0.4 }, // a bleed: each tick
   sunder: { name: 'Sunder Armor', level: 14, rage: 0, bonus: 0.04, stacks: 5, time: 20 }, // a passive: each Heroic Strike has its target take +bonus more damage, up to `stacks` times over, for `time` seconds from the last (Steve 2026-12-27: something to build up on bosses)
@@ -393,7 +393,7 @@ export const ABILITIES = {
   // The Archer's (Focus for rage): all ranged (no melee moves or weapons). Shots are instant (no stopping), at her target
   // anywhere in Auto Shot's range; each `damage` is in normal shots (an ability's unit).
   arcane: { name: 'Arcane Shot', level: 2, rank2: 8, rage: 15, bonus: 0.9 }, // on her next Auto Shot (as Heroic Strike): + this many units
-  concussive: { name: 'Concussive Shot', level: 1, rage: -15, damage: 0.3, daze: 4, cooldown: 4 }, // as Charge: gives Focus, a light shot slowing everything the target does for `daze` s
+  concussive: { name: 'Concussive Shot', level: 1, rage: -GIVES, damage: 0.9, daze: 4, cooldown: 4 }, // as Charge: gives Focus, a light shot slowing everything the target does for `daze` s
   multishot: { name: 'Multi-Shot', level: 16, rage: 20, share: 0.8, targets: 5, radius: 7 }, // on her next Auto Shot (as Cleave): an arrow each at her target and the nearest others round it, each `share` of the shot
   sting: { name: 'Serpent Sting', level: 4, rage: 10, ticks: 4, every: 1, damage: 0.4 }, // poison: each tick (as Rend)
   mark: { name: "Hunter's Mark", level: 14, rage: 0, bonus: 0.04, stacks: 5, time: 20 }, // a passive, as Sunder Armor, from Arcane Shot
@@ -405,7 +405,7 @@ export const ABILITIES = {
   // The Mage's (Mana for Focus; Classic WoW's mage spells): each works as its Archer twin (TWIN), with its numbers, all
   // instant (no cast bars, as every move in the game). Here for their names and levels.
   fireblast: { name: 'Fire Blast', level: 2, rage: 15 }, // as Arcane Shot: instant
-  frostbolt: { name: 'Frostbolt', level: 1, rage: -15 }, // as Concussive Shot: gives Mana, chills (slows) her target
+  frostbolt: { name: 'Frostbolt', level: 1, rage: -GIVES }, // as Concussive Shot: gives Mana, chills (slows) her target
   missiles: { name: 'Arcane Missiles', level: 10, rage: 20 }, // channelled at her target (CHANNELS); each a Multi-Shot arrow's worth
   ignite: { name: 'Ignite', level: 4, rage: 10 }, // as Serpent Sting: her target burns
   weakness: { name: 'Fire Vulnerability', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Fire Blast's target takes more from everything
@@ -415,7 +415,7 @@ export const ABILITIES = {
   pyroblast: { name: 'Pyroblast', level: 34, rage: 0 }, // as Kill Shot: a target under 20% health
   // The Rogue's (Energy for rage; Classic WoW's rogue moves): each works as its Warrior twin (TWIN), with its numbers.
   // Learned at their twins' levels (Steve: Garrote in Rend's place at 6, Eviscerate in Execute's at 18).
-  cheapshot: { name: 'Cheap Shot', level: 1, rage: -15 }, // as Charge: a dash from the shadows, a stun and Energy
+  cheapshot: { name: 'Cheap Shot', level: 1, rage: -GIVES }, // as Charge: a dash from the shadows, a stun and Energy
   sinister: { name: 'Sinister Strike', level: 2, rage: 15 }, // as Heroic Strike
   bladeflurry: { name: 'Blade Flurry', level: 6, rage: 20 }, // as Cleave
   eviscerate: { name: 'Eviscerate', level: 16, rage: 0 }, // as Execute: a target under 20% health
@@ -424,7 +424,7 @@ export const ABILITIES = {
   fanofknives: { name: 'Fan of Knives', level: 40, rage: 20 }, // as Thunder Clap: knives all round, slowing
   garrote: { name: 'Garrote', level: 4, rage: 10 }, // as Rend: her target bleeds
   // The Priest's (Mana; Classic WoW's priest spells), each as its Hunter twin.
-  smite: { name: 'Smite', level: 1, rage: -15 }, // as Concussive Shot: gives Mana, her target slowed (her first spell, holy: Steve 2026-12-19)
+  smite: { name: 'Smite', level: 1, rage: -GIVES }, // as Concussive Shot: gives Mana, her target slowed (her first spell, holy: Steve 2026-12-19)
   mindblast: { name: 'Mind Blast', level: 2, rage: 15 }, // as Arcane Shot
   holynova: { name: 'Holy Nova', level: 14, rage: 20 }, // as Multi-Shot: light bursts on her target and those beside it
   swpain: { name: 'Shadow Word: Pain', level: 4, rage: 10 }, // as Serpent Sting
@@ -434,7 +434,7 @@ export const ABILITIES = {
   mindflay: { name: 'Mind Flay', level: 22, rage: 0 }, // as Rapid Fire: after a crit
   holyfire: { name: 'Holy Fire', level: 34, rage: 0 }, // as Kill Shot
   // The Warlock's.
-  deathcoil: { name: 'Death Coil', level: 1, rage: -15 }, // as Concussive Shot: his target cowers (slowed)
+  deathcoil: { name: 'Death Coil', level: 1, rage: -GIVES }, // as Concussive Shot: his target cowers (slowed)
   shadowbolt: { name: 'Shadow Bolt', level: 2, rage: 15 }, // as Arcane Shot
   rainoffire: { name: 'Rain of Fire', level: 16, rage: 20 }, // as Multi-Shot (at its level: Summon Demon is his from 1)
   corruption: { name: 'Corruption', level: 4, rage: 10 }, // as Serpent Sting
@@ -444,7 +444,7 @@ export const ABILITIES = {
   shadowburn: { name: 'Shadowburn', level: 22, rage: 0 }, // as Rapid Fire: after a crit (Shadow Trance)
   drainsoul: { name: 'Drain Soul', level: 26, rage: 0 }, // as Kill Shot
   // The Paladin's (Mana; each as its Warrior twin).
-  hammerjustice: { name: 'Hammer of Justice', level: 1, rage: -15 }, // as Charge, thrown (no rush): a stun and Mana
+  hammerjustice: { name: 'Hammer of Justice', level: 1, rage: -GIVES }, // as Charge, thrown (no rush): a stun and Mana
   judgement: { name: 'Judgement', level: 2, rage: 15 }, // as Heroic Strike
   sealcommand: { name: 'Seal of Command', level: 6, rage: 20 }, // as Cleave
   consecration: { name: 'Consecration', level: 4, rage: 10 }, // as Rend: holy ground under his target
@@ -453,7 +453,7 @@ export const ABILITIES = {
   holywrath: { name: 'Holy Wrath', level: 26, rage: 20 }, // as Thunder Clap
   hammerwrath: { name: 'Hammer of Wrath', level: 34, rage: 0 }, // as Execute
   // The Shaman's (Mana; each as its Hunter twin).
-  frostshock: { name: 'Frost Shock', level: 1, rage: -15 }, // as Concussive Shot
+  frostshock: { name: 'Frost Shock', level: 1, rage: -GIVES }, // as Concussive Shot
   lightningbolt: { name: 'Lightning Bolt', level: 2, rage: 15 }, // as Arcane Shot
   chainlightning: { name: 'Chain Lightning', level: 16, rage: 20 }, // as Multi-Shot
   flameshock: { name: 'Flame Shock', level: 4, rage: 10 }, // as Serpent Sting
@@ -463,7 +463,7 @@ export const ABILITIES = {
   earthshock: { name: 'Earth Shock', level: 12, rage: 0 }, // as Rapid Fire
   elemastery: { name: 'Elemental Mastery', level: 34, rage: 0 }, // as Kill Shot
   // The Druid's (each as its Warrior twin; Rage in Bear Form, Energy in Cat Form).
-  pounce: { name: 'Pounce', level: 1, rage: -15 }, // as Charge
+  pounce: { name: 'Pounce', level: 1, rage: -GIVES }, // as Charge
   claw: { name: 'Claw', level: 2, rage: 15 }, // as Heroic Strike (Maul in Bear Form)
   swipe: { name: 'Swipe', level: 6, rage: 20 }, // as Cleave
   rake: { name: 'Rake', level: 4, rage: 10 }, // as Rend
@@ -472,7 +472,7 @@ export const ABILITIES = {
   roar: { name: 'Demoralizing Roar', level: 12, rage: 20 }, // as Thunder Clap
   bite: { name: 'Ferocious Bite', level: 22, rage: 0 }, // as Execute
   // The Death Knight's (Dread; each as its Warrior twin).
-  gravegrip: { name: 'Death Grip', level: 1, rage: -15 }, // as Charge, but the enemy comes to him
+  gravegrip: { name: 'Death Grip', level: 1, rage: -GIVES }, // as Charge, but the enemy comes to him
   rimestrike: { name: 'Frost Strike', level: 2, rage: 15 }, // as Heroic Strike
   marrowcleave: { name: 'Heart Strike', level: 8, rage: 20 }, // as Cleave
   blightstrike: { name: 'Plague Strike', level: 4, rage: 10 }, // as Rend: a disease
@@ -571,22 +571,12 @@ export const LEVEL_GAP = {
   avoidPer: 0.002,
 };
 
-/** Rage (Focus, Mana, Energy): 0–100. Your main-hand swings and Auto Shots give `swing` × the swing's seconds (the off
- *  hand half), every blow that lands on you (blocked too) `hit` and `taken` × the share of your health it took, and
- *  Charge gives its own; abilities spend it. It never drains (no time pressure: docs/design.md). (Steve 2026-12-21: it
- *  should go up after auto attacks and being hit: swing 3.2 → 5, `hit` new, so a pack's blows feed it.) */
-/** How each class's bar fills (Steve 2026-12-23, the review's "each class its own resource"). **Rage** comes only from
- *  fighting and keeps. **Energy** and **Focus** come back fast by themselves, **Mana** slowly in a fight and quickly out of
- *  one, so you go in full. `regen`: a second in a fight; `calm`: a second out of one; `fight`: the share of RAGE's gains
- *  from swings landed and blows taken. */
+/** Every class's bar (Rage, Runic Power, Energy, Focus, Mana) works the same way (Steve 2026-12-27: "generated only by the
+ *  Primary"): 0 to `max`, filled only by the move on the big button (GIVES a press, skills.ts; RANK.extra.gain more a rank), spent by
+ *  the rest. Nothing else puts any in, no swing, blow taken, kill, crit or time passing; talents may have the Primary give
+ *  more (Effects.rageGain). It never drains (docs/design.md). */
+export const RAGE = { max: 100 };
 export type Resource = 'dread' | 'rage' | 'focus' | 'mana' | 'energy';
-export const RESOURCES: Record<Resource, { regen: number; calm: number; fight: number }> = {
-  rage: { regen: 0, calm: 0, fight: 1 },
-  dread: { regen: 0, calm: 0, fight: 1.1 }, // (the Death Knight's: only from fighting, a little faster than Rage)
-  energy: { regen: 7, calm: 25, fight: 0.3 },
-  focus: { regen: 5, calm: 20, fight: 0.5 },
-  mana: { regen: 6, calm: 15, fight: 0.5 },
-};
 export const resourceOf = (cls: ClassKey | undefined, style: Style): Resource => cls === 'dreadknight' ? 'dread' : cls === 'rogue' || (cls === 'druid' && style === 'two') ? 'energy' : cls === 'archer' ? 'focus' : !cls || cls === 'knight' || cls === 'druid' ? 'rage' : 'mana';
 /** This character's global cooldown, s. */
 export const gcdOf = (cls: ClassKey | undefined, style: Style) => resourceOf(cls, style) === 'energy' ? GCD_ENERGY : GCD;
@@ -595,7 +585,6 @@ export const GRIP = { pull: 4.9, stop: 1.4, recover: 0.35 };
 /** A press made while a move is still on its way is kept this long, s, and goes off as soon as it can: `after` s past the
  *  blow before it landing. */
 export const PRESS = { keep: 0.6, after: 0.08 };
-export const RAGE = { max: 100, swing: 6.5, taken: 40, hit: 2 };
 
 /** Thunderclap, the rage ability: slam the ground, hitting and stunning everything around you (the Chieftain only
  *  takes the damage). */
@@ -1462,7 +1451,7 @@ export const ARPG = { pack: [[1, 3], [20, 4]] as [number, number][], out: 2, cro
  *  ogre's: about 4 s to his 11). Each of a camp's two or three has `pair` or `three` of it. Dungeons' and raids', who come in
  *  packs, have `deep` of it, [how hard the dungeon is (Step.hard), share], its bosses `boss` of theirs, and whoever fights beside a boss `aid`: in a set the skills do
  *  most of the work, and there are fewer of them now. A quest's boss has his own (bossHp). */
-export const TOUGH = { at: [[1, 3], [5, 4.6], [10, 4.9], [20, 5], [30, 5.8], [40, 7.6], [50, 8.8], [60, 10]] as [number, number][], like: 150, close: 0.4, pair: 0.85, three: 0.7, aid: [[1, 0.28], [10, 0.16], [30, 0.11]] as [number, number][],
+export const TOUGH = { at: [[1, 3], [5, 4.6], [10, 4.4], [20, 4.4], [30, 5.3], [40, 7.2], [50, 8.4], [60, 9.6]] as [number, number][], like: 150, close: 0.4, pair: 0.85, three: 0.7, aid: [[1, 0.28], [10, 0.16], [30, 0.11]] as [number, number][],
   deep: [[1, 0.42], [10, 0.28], [30, 0.21], [80, 0.19]] as [number, number][], boss: [[1, 0.5], [10, 0.4], [30, 0.36], [70, 0.34]] as [number, number][] };
 /** A table's value at `n`: straight between its rows, its ends' beyond them. */
 export const between = (at: [number, number][], n: number) => {
@@ -1511,7 +1500,7 @@ export const splashShare = (level: number) => ARPG.early + (ARPG.share - ARPG.ea
  *  a cast you can see: stun or interrupt him, take it on a shield, or bear it. */
 export const LEADER = { level: 8, chance: 0.3, hp: 2.6, xp: 2, size: 1.14, first: 1.5 };
 /** A boss's health beside its base, growing past level 10 so he's a fight at every level, and up to 1.3 times it for the moves made without a global cooldown. */
-export const bossHp = (level: number) => (1.1 + 0.02 * Math.min(10, level)) * (1 + Math.max(0, level - 10) * 0.045);
+export const bossHp = (level: number) => (0.92 + 0.006 * Math.min(10, level)) * (1 + Math.max(0, level - 10) * 0.055);
 export const OPENING = { hp: 0.5, damage: 0.35, blow: 3, coin: 10, zones: 1 };
 
 /** Which flight a zone's dragonspawn are of, as WoW's (their colours, and the bolt the casters throw); the green where it isn't said. */

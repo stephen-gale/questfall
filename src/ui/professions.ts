@@ -45,7 +45,7 @@ export function lineText(l: Line, tier: Tier, resource = 'Mana'): string {
   if (burn) return `${n1(P.burn)}% chance to burn for ${n1(burn)}% of the blow`;
   if (drain) return `${n1(P.drain)}% chance to heal ${n1(drain)}% of your health`;
   if (rally) return `Every ${P.rally.every} blows, heal ${n1(P.rally.heal)}% and hit ${n1(rally)}% harder for ${P.rally.blows}`;
-  const WORDS: Partial<Record<keyof Effects, string>> = { might: 'damage', vigour: 'health', plating: 'armour', crit: 'crit', critDamage: 'critical damage', haste: 'attack speed', move: 'run speed', regen: 'health regeneration', regenRes: `${resource} regeneration` };
+  const WORDS: Partial<Record<keyof Effects, string>> = { might: 'damage', vigour: 'health', plating: 'armour', crit: 'crit', critDamage: 'critical damage', haste: 'attack speed', move: 'run speed', regen: 'health regeneration', rageGain: `${resource} generated` };
   return (Object.entries(fx) as [keyof Effects, number][]).map(([k, v]) => `+${n1(v)}% ${WORDS[k] ?? k}`).join(', ');
 }
 /** Where a kind of material comes from besides quests. */

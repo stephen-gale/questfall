@@ -2,8 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { chargesLeft, newGame, newMove, setStyle, step } from './sim';
 import { addFx, mods, talentFx } from './talents';
-import { kitOf, ratingFor, type ClassId, type Item } from './loot';
-import { LEADER, PRESS, RESOURCES, TICK, bossHp, resourceOf, splashShare, CHARGE, type AbilityId } from './tuning';
+import { CLASSES, kitOf, ratingFor, type ClassId, type Item } from './loot';
+import { ABILITIES, CLASS_ABILITIES, LEADER, PRESS, TICK, bossHp, resourceOf, splashShare, CHARGE, type AbilityId } from './tuning';
+import { GIVES } from './skills';
 import { detour } from './nav';
 import { standable, zone, zoneSeed, type ZoneKind } from './world';
 import type { Enemy, GameEvent, Input, State } from './types';
@@ -57,9 +58,9 @@ describe('charges', () => {
 });
 
 describe('each class its own', () => {
-  it('Rage is built by fighting alone; Energy and Mana come back by themselves', () => {
-    const wait = (c: ClassId) => { const s = fight(c, 20, []); s.player.rage = 10; return run(s, 1).s.player.rage; };
-    expect(wait('knight')).toBe(10); expect(wait('rogue')).toBeGreaterThan(10 + RESOURCES.energy.regen * 0.9); expect(wait('mage')).toBeGreaterThan(10);
+  it('every class\'s bar is filled by its Primary alone, by as much', () => {
+    for (const c of CLASSES) for (const foes of [[], [[0, -1.6]]] as [number, number][][]) { const s = fight(c, 60, foes); s.player.rage = 10; expect(run(s, 6).s.player.rage, c).toBe(10); } // (out of a fight, and in one: auto attacks, crits and blows taken)
+    for (const c of CLASSES) { const s = fight(c, 20, [[0, -1.6]]); s.player.rage = 0; const big = (CLASS_ABILITIES[c] as readonly AbilityId[]).find(id => ABILITIES[id].rage < 0)!; expect(run(s, 1.5, k => k ? null : big).s.player.rage, c).toBeCloseTo(mods(s).chargeGain); expect(ABILITIES[big].rage).toBe(-GIVES); }
     expect(resourceOf('druid', 'shield')).toBe('rage'); expect(resourceOf('druid', 'two')).toBe('energy');
   });
   it('a talent’s bonus lands with its skill', () => {

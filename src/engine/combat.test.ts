@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { petOut, cycleTargets, mobAvoid, setStyle } from './sim';
 import { crushing, glancing, RUN, dealtBy, mobScale, canLearn, pointsAt, talent, mods, abilityFigure, rankGain, talentFx, validTalents } from './talents';
 import { type ClassId, CLASSES, kitOf, ratingFor, stylesOf, type Item } from './loot';
-import { ARPG, ATTACKERS, CAST, spellOf, TWIN, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, CHANNELS, ABILITY_SCALE, ABILITIES, ABILITY_IDS, AUTO, CHARGE, DEFENCE, ENEMIES, MOUNT_LEVEL, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, WEAPON_TYPES, DEMON_IDS, demonLevel, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
+import { ARPG, ATTACKERS, CAST, spellOf, TWIN, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, CHANNELS, ABILITY_SCALE, ABILITIES, ABILITY_IDS, AUTO, CHARGE, DEFENCE, ENEMIES, MOUNT_LEVEL, STYLE_LEVEL, SWING, THUNDERCLAP, WEAPON_TYPES, DEMON_IDS, demonLevel, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
 import type { Enemy, GameEvent, State } from './types';
 import { lv, newGame, O, arena, run, secs, sure, at, press, defencePct } from './testkit';
 
@@ -228,9 +228,6 @@ describe('abilities', () => {
     const far = sure(at(4, ['brute', 0, -9])); far.player.rage = 50;
     const f = run(far, 5, k => ({ ability: k === 0 ? 'heroic' : null }));
     expect(f.s.player.rage).toBe(50); expect(f.events.some(e => e.type === 'noRage')).toBe(true);
-    // A plain swing gives rage.
-    const p = sure(at(4, ['brute', 0, -1.6])); p.enemies[0].hp = 9999; p.enemies[0].cd = 99;
-    expect(run(p, secs(0.5), k => ({ strike: k === 0 })).s.player.rage).toBeCloseTo(RAGE.swing * AUTO.shield.speed * ARPG.swing);
   });
 
   it('Cleave: a blow that hits several (more with Improved Cleave)', () => {
@@ -322,13 +319,13 @@ describe('abilities', () => {
 });
 
 describe('rage', () => {
-  it('your swings give rage, and so does being hit; it never drains', () => {
+  it('neither your swings nor being hit give rage; it never drains', () => {
     const s = sure(at(4, ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.enemies[0].cd = 99;
-    expect(run(s, secs(0.4), k => ({ strike: k === 0 })).s.player.rage).toBeCloseTo(RAGE.swing * AUTO.shield.speed * ARPG.swing);
+    expect(run(s, secs(0.4), k => ({ strike: k === 0 })).s.player.rage).toBe(0);
     const h = at(4, ['goblin', 0, -1.2]); h.fx = { dodge: -1, parry: -1, block: -1 }; h.enemies[0].cd = 0; h.enemies[0].token = true; h.enemies[0].hp = 9999; // (a kill would heal him)
     const hr = run(h, secs(1.5));
     expect(hr.s.player.hp).toBeLessThan(100);
-    expect(hr.s.player.rage).toBeGreaterThanOrEqual(RAGE.taken * (100 - hr.s.player.hp) / 100 - 0.01); // (and he hits back, which gives more)
+    expect(hr.s.player.rage).toBe(0);
     const k = arena(); k.player.rage = 50;
     expect(run(k, secs(60)).s.player.rage).toBe(50);
   });

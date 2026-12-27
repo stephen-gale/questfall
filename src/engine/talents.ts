@@ -37,12 +37,11 @@ export interface Effects {
   cleave?: number; // per rank: Cleave hits one more enemy
   shock?: number; // per rank: Charge stuns everything near where you land for this many seconds
   sweep?: number; // 1: Overpower hits everything around you
-  rageGain?: number; // +fraction rage from everything
+  rageGain?: number; // +fraction to what the Primary puts in the bar
   rageCost?: number; // abilities cost this much less rage
   rageMax?: number; // more rage you can hold
   rageDamage?: number; // +fraction damage while you have at least half your rage
   rageHeal?: number; // Thunder Clap heals this fraction of max health
-  rampage?: number; // 1: Thunder Clap hitting three or more enemies gives some rage back
   armour?: number; // gear: armour (cuts hits, by the attacker's level)
   expertise?: number; // −chance for your blows to miss, or enemies to dodge or parry them
   // The Archer's (each the twin of a Knight's above; the Mage's talents use the same)
@@ -54,9 +53,6 @@ export interface Effects {
   barrage?: number; // 1: Rapid Fire hits everything near the target (Sweeping Strikes')
   trapHeal?: number; // Frost Trap springing heals this fraction of max health (Fervour's)
   // The class trees' own (talentTrees.ts)
-  regenRes?: number; // +fraction to how fast Energy, Focus or Mana comes back
-  critRage?: number; // resource back on a crit
-  killRage?: number; // and on a kill
   killCd?: number; // a kill takes this many seconds off every cooldown
   dots?: number; // +fraction damage over time
   dotLeech?: number; // the share of damage over time that heals you
@@ -83,7 +79,6 @@ export interface Effects {
   drink?: number; // this share of the damage you deal heals you
   killHeal?: number; // a kill gives back this share of your health
   counter?: number; // dodging, parrying or blocking a blow strikes back for this share of a normal swing
-  avoidRage?: number; // and puts this much in the bar
   spikes?: number; // a blow that lands on you hurts whoever dealt it, a share of a normal swing
   slowCrit?: number; // +chance to crit slowed enemies
   stunCrit?: number; // and stunned ones
@@ -909,7 +904,6 @@ export const mods = (s: State) => {
     charges: (id: AbilityId): number => (skillOf(TWIN[id] ?? id)?.charges ?? 1) + skillMod(s, ownMove(s.cls ?? 'knight', id)).charges,
     /** What your talents do to a move (Talent.mod), added up. */
     skill: (id: AbilityId) => skillMod(s, ownMove(s.cls ?? 'knight', id)),
-    regenRes: 1 + f(s, 'regenRes'),
     cost: (id: AbilityId) => ABILITIES[id].rage <= 0 ? 0 : s.player?.free && freed(id) ? 0 : Math.max(0, ABILITIES[id].rage - f(s, 'rageCost') - skillMod(s, ownMove(s.cls ?? 'knight', id)).cost),
     /** The share of an ability's damage its rank lets through (`id`: the Warrior's or Hunter's move it runs as). As WoW's,
      *  the rank carries the growth, not your level (Steve 2026-12-18: a rank you haven't trained should clearly fall
@@ -952,7 +946,7 @@ export const mods = (s: State) => {
     leech: f(s, 'leech'),
     cleaveTargets: ABILITIES.cleave.targets + f(s, 'cleave') + (s.cls === 'druid' && style === 'shield' ? IDENTITY.bear : 0),
     bleeds: (s.cls === 'druid' && style === 'two' ? 1 + IDENTITY.cat : 1) * (1 + f(s, 'dots')),
-    critRage: f(s, 'critRage'), killRage: f(s, 'killRage'), killCd: f(s, 'killCd'), dotLeech: f(s, 'dotLeech'), pet: 1 + f(s, 'pet'), petHp: 1 + f(s, 'petHp'), guard: 1 + f(s, 'guard'),
+    killCd: f(s, 'killCd'), dotLeech: f(s, 'dotLeech'), pet: 1 + f(s, 'pet'), petHp: 1 + f(s, 'petHp'), guard: 1 + f(s, 'guard'),
     slowDamage: f(s, 'slowDamage'), stunDamage: f(s, 'stunDamage'), lowDamage: f(s, 'lowDamage'), shieldDamage: f(s, 'shieldDamage'), // (her bleeds, as a cat)
     riding: s.level >= MOUNT_LEVEL && s.rides !== false, // (bought from the trainer: MONEY.riding)
     chargeCd: CHARGE.cooldown * (s.level === 1 ? CHARGE.first : 1) * (1 - Math.min(0.6, f(s, 'chargeCd'))), chargeDamage: CHARGE.damage * (1 + f(s, 'chargeDamage')),
@@ -964,7 +958,7 @@ export const mods = (s: State) => {
     blockReduce: DEFENCE.blockReduce,
     overpower: ABILITIES.overpower.damage * (1 + f(s, 'overpower')),
     autos: 1 + f(s, 'autos'), flurry: f(s, 'flurry'), enrage: f(s, 'enrage'), wound: f(s, 'wound'), clear: f(s, 'clear'), extra: f(s, 'extra'), stunChance: f(s, 'stunChance'),
-    cheat: f(s, 'cheat'), healing: 1 + f(s, 'healing'), drink: f(s, 'drink'), killHeal: f(s, 'killHeal'), counter: f(s, 'counter'), avoidRage: f(s, 'avoidRage'), spikes: f(s, 'spikes'),
+    cheat: f(s, 'cheat'), healing: 1 + f(s, 'healing'), drink: f(s, 'drink'), killHeal: f(s, 'killHeal'), counter: f(s, 'counter'), spikes: f(s, 'spikes'),
     slowCrit: f(s, 'slowCrit'), stunCrit: f(s, 'stunCrit'), dotCrit: f(s, 'dotCrit'), perDot: f(s, 'perDot'), petHaste: 1 + f(s, 'petHaste'), petCrit: f(s, 'petCrit'), petHeal: f(s, 'petHeal'),
     /** Gear's armour (against an attacker's level). */
     armour: f(s, 'armour') * (1 + f(s, 'plating')),
@@ -973,7 +967,7 @@ export const mods = (s: State) => {
     thorns: f(s, 'thorns'),
     rageGain: 1 + f(s, 'rageGain'),
     rageMax: RAGE.max + f(s, 'rageMax'), // how much rage you can hold
-    rageHeal: f(s, 'rageHeal'), rampage: f(s, 'rampage') > 0,
+    rageHeal: f(s, 'rageHeal'),
     regenAfter: Math.max(1.5, PLAYER.regenAfter - 2.4 * (f(s, 'regen') + lv(s, 'regen'))), regen: Math.max(PLAYER.regen, maxHp * PLAYER.regenShare) * (1 + f(s, 'regen') + lv(s, 'regen')),
   };
 };

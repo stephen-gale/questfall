@@ -29,7 +29,7 @@ const burst = (skill: AbilityId, colour: number, radius: number, damage: number)
 const spread = (skill: AbilityId, colour: number, radius = 6) => ({ bonus: { skill, colour, burst: { radius, spread: true as const } } });
 
 export const TALENTS = tree('knight', [
-  [['Improved Heroic Strike', 3, on('heroic', { cost: 1, damage: 0.03 })], ['Cruelty', 5, { crit: 0.01 }], ['Shield Specialization', 5, { block: 0.01, avoidRage: 1 }]],
+  [['Improved Heroic Strike', 3, on('heroic', { cost: 1, damage: 0.03 })], ['Cruelty', 5, { crit: 0.01 }], ['Shield Specialization', 5, { block: 0.012 }]],
   [['Improved Rend', 3, on('rend', { damage: 0.12 })], ['Unbridled Wrath', 5, { rageGain: 0.06 }], ['Toughness', 5, { plating: 0.02 }]],
   [['Deep Wounds', 3, { wound: 0.07 }], ['Improved Cleave', 3, { cleave: 1, ...on('cleave', { damage: 0.1 }) }], ['Last Stand', 1, { cheat: 0.3 }], ['Improved Revenge', 3, { counter: 0.25 }]],
   [['Impale', 2, { critDamage: 0.2 }], ['Sweeping Strikes', 1, { sweep: 1, catch: 1 }], ['Enrage', 5, { enrage: 0.04 }], ['Improved Thunder Clap', 3, on('thunderclap', { damage: 0.1, cost: 1 })]],
@@ -51,27 +51,27 @@ export const ARCHER_TALENTS = tree('archer', [
 export const MAGE_TALENTS = tree('mage', [
   [['Improved Arcane Missiles', 5, on('missiles', { damage: 0.04 })], ['Improved Fire Blast', 3, on('fireblast', { damage: 0.05, cost: 1 })], ['Improved Frostbolt', 5, on('frostbolt', { damage: 0.06, gain: 0.03 })]],
   [['Arcane Concentration', 5, { clear: 0.02 }], ['Ignite', 5, { wound: 0.05 }], ['Frostbite', 3, { trapStun: 0.5 }]],
-  [['Arcane Meditation', 3, { regenRes: 0.06 }], ['Critical Mass', 3, { crit: 0.02 }], ['Ice Shards', 5, { critDamage: 0.08 }]],
+  [['Arcane Meditation', 3, { rageGain: 0.04 }], ['Critical Mass', 3, { crit: 0.02 }], ['Ice Shards', 5, { critDamage: 0.08 }]],
   [['Presence of Mind', 1, ready('auto', 0.1, 'pyroblast')], ['Prismatic Cloak', 2, { wards: 0.02 }], ['Improved Scorch', 3, on('ignite', { damage: 0.08 })], ['Improved Frost Nova', 2, on('nova', { cooldown: 0.15, damage: 0.3 })]],
   [['Arcane Mind', 5, { rageMax: 4, damage: 0.01 }], ['Blast Wave', 1, burst('fireblast', FIRE, 4, 0.5), 'Fire Blast bursts on everything near your target'], ['Shatter', 5, { slowCrit: 0.03 }], ['Ice Block', 1, { cheat: 0.3 }]],
-  [['Netherwind Presence', 3, { haste: 0.02 }], ['Fire Power', 5, { might: 0.015 }], ['Master of Elements', 3, { critRage: 2 }], ['Piercing Ice', 3, on(['icelance', 'coneofcold', 'blizzard'], { damage: 0.05 })]],
+  [['Netherwind Presence', 3, { haste: 0.02 }], ['Fire Power', 5, { might: 0.015 }], ['Master of Elements', 3, { rageGain: 0.04 }], ['Piercing Ice', 3, on(['icelance', 'coneofcold', 'blizzard'], { damage: 0.05 })]],
   [['Arcane Power', 1, { damage: 0.1 }], ['Hot Streak', 1, ready('crit', 0.2, 'pyroblast')], ['Fingers of Frost', 1, ready(['frostbolt'], 0.35, 'icelance')], ['Ice Barrier', 1, { guard: 0.5, shieldDamage: 0.1 }]],
 ]);
 
 export const ROGUE_TALENTS = tree('rogue', [
   [['Malice', 5, { crit: 0.01 }], ['Improved Sinister Strike', 2, on('sinister', { cost: 2, damage: 0.05 })], ['Opportunity', 5, on(['garrote', 'ambush'], { damage: 0.05 })]],
   [['Improved Eviscerate', 3, on('eviscerate', { damage: 0.08 })], ['Lightning Reflexes', 5, { dodge: 0.01 }], ['Camouflage', 5, { move: 0.02 }]],
-  [['Lethality', 5, { critDamage: 0.08 }], ['Ruthlessness', 3, { critRage: 1 }], ['Riposte', 1, { counter: 0.6 }], ['Improved Ambush', 3, on('ambush', { crit: 0.1 })]],
+  [['Lethality', 5, { critDamage: 0.08 }], ['Ruthlessness', 3, { rageGain: 0.04 }], ['Riposte', 1, { counter: 0.6 }], ['Improved Ambush', 3, on('ambush', { crit: 0.1 })]],
   [['Vile Poisons', 5, { dots: 0.03, ...on('envenom', { damage: 0.05 }) }], ['Dual Wield Specialization', 5, { damage: 0.02, when: 'dual' }], ['Serrated Blades', 3, { dots: 0.06, expertise: 0.005 }]],
   [['Cold Blood', 1, on(['ambush', 'envenom'], { crit: 0.2 })], ['Blade Flurry', 1, { catch: 1, ...on('bladeflurry', { damage: 0.2 }) }], ['Sword Specialization', 5, { extra: 0.01 }], ['Dirty Deeds', 2, { lowDamage: 0.08 }]],
   [['Find Weakness', 3, { damage: 0.02 }], ['Aggression', 3, on(['sinister', 'eviscerate'], { damage: 0.06 })], ['Deadliness', 5, { might: 0.02 }], ['Preparation', 1, { killCd: 2 }]],
-  [['Hunger For Blood', 1, { perDot: 0.05 }], ['Adrenaline Rush', 1, { regenRes: 0.3 }], ['Shadow Dance', 1, { stunDamage: 0.15, ...on('ambush', { charges: 1 }) }]],
+  [['Hunger For Blood', 1, { perDot: 0.05 }], ['Adrenaline Rush', 1, { rageGain: 0.25 }], ['Shadow Dance', 1, { stunDamage: 0.15, ...on('ambush', { charges: 1 }) }]],
 ]);
 
 export const PRIEST_TALENTS = tree('priest', [
-  [['Twin Disciplines', 5, { damage: 0.01 }], ['Holy Specialization', 5, on(['smite', 'holynova', 'holyfire', 'penance'], { crit: 0.03 })], ['Spirit Tap', 5, { killRage: 3 }]],
+  [['Twin Disciplines', 5, { damage: 0.01 }], ['Holy Specialization', 5, on(['smite', 'holynova', 'holyfire', 'penance'], { crit: 0.03 })], ['Spirit Tap', 5, { rageGain: 0.03 }]],
   [['Improved Power Word: Shield', 3, { guard: 0.15 }], ['Divine Fury', 5, on('smite', { damage: 0.05, gain: 0.03 })], ['Improved Shadow Word: Pain', 2, on('swpain', { ticks: 1 })]],
-  [['Inner Focus', 1, { clear: 0.1 }], ['Meditation', 3, { regenRes: 0.05 }], ['Searing Light', 2, on(['smite', 'holynova', 'holyfire', 'penance'], { damage: 0.1 })], ['Improved Mind Blast', 5, on('mindblast', { damage: 0.05 })]],
+  [['Inner Focus', 1, { clear: 0.1 }], ['Meditation', 3, { rageGain: 0.04 }], ['Searing Light', 2, on(['smite', 'holynova', 'holyfire', 'penance'], { damage: 0.1 })], ['Improved Mind Blast', 5, on('mindblast', { damage: 0.05 })]],
   [['Mental Agility', 5, { rageCost: 0.5 }], ['Improved Healing', 3, on('flashheal', { cooldown: 0.1 })], ['Shadow Weaving', 5, { perDot: 0.01 }]],
   [['Inspiration', 3, { plating: 0.1 }], ['Spirit of Redemption', 1, { cheat: 0.3 }], ['Vampiric Embrace', 1, { drink: 0.03 }], ['Shadow Power', 3, on(['mindblast', 'swdeath'], { crit: 0.05 })]],
   [['Force of Will', 5, { damage: 0.01, crit: 0.01 }], ['Spiritual Healing', 5, { healing: 0.04, damage: 0.01 }], ['Darkness', 5, { might: 0.02 }]],
@@ -92,7 +92,7 @@ export const PALADIN_TALENTS = tree('paladin', [
   [['Divine Strength', 5, { damage: 0.01 }], ['Redoubt', 5, { block: 0.012 }], ['Benediction', 5, { rageCost: 0.4 }]],
   [['Healing Light', 3, on('flashoflight', { heal: 0.03 })], ['Toughness', 5, { plating: 0.02 }], ['Improved Judgement', 2, on('judgement', { cost: 2, damage: 0.05 })]],
   [['Consecration', 1, on('consecration', { ticks: 2 })], ['Improved Hammer of Justice', 3, on('hammerjustice', { stun: 0.4 })], ['Conviction', 5, { crit: 0.01 }], ['Seal of Command', 1, on('sealcommand', { damage: 0.25 })]],
-  [['Illumination', 5, { critRage: 1 }], ['Ardent Defender', 5, { lowTaken: 0.04 }], ['Crusade', 3, { damage: 0.02 }]],
+  [['Illumination', 5, { rageGain: 0.03 }], ['Ardent Defender', 5, { lowTaken: 0.04 }], ['Crusade', 3, { damage: 0.02 }]],
   [['Divine Favor', 1, on('flashoflight', { charges: 1 })], ['Reckoning', 5, ready('avoid', 0.12, 'reckoning')], ['One-Handed Weapon Specialization', 5, { damage: 0.02, when: 'one' }], ['Two-Handed Weapon Specialization', 3, { damage: 0.03, when: 'two' }]],
   [['Holy Power', 5, { damage: 0.015, ...on(['judgement', 'holywrath', 'exorcism', 'hammerwrath'], { crit: 0.03 }) }], ['Blessing of Sanctuary', 1, { wards: 0.03, spikes: 0.4 }], ['Vengeance', 5, { critDamage: 0.1 }]],
   [['Holy Shock', 1, on('judgement', { damage: 0.2, heal: 0.03 })], ['Holy Shield', 1, { block: 0.08, counter: 0.6 }], ['The Art of War', 1, ready('crit', 0.15, 'divinestorm', 'exorcism')]],
@@ -110,7 +110,7 @@ export const SHAMAN_TALENTS = tree('shaman', [
 
 export const DRUID_TALENTS = tree('druid', [
   [['Ferocity', 5, { rageCost: 0.5 }], ['Thick Hide', 5, { plating: 0.03 }], ['Furor', 5, on('pounce', { gain: 0.05 })]],
-  [['Feral Aggression', 5, on(['claw', 'mangle'], { damage: 0.03 })], ['Primal Fury', 2, { critRage: 2 }], ['Feral Instinct', 5, on('swipe', { damage: 0.05 })]],
+  [['Feral Aggression', 5, on(['claw', 'mangle'], { damage: 0.03 })], ['Primal Fury', 2, { rageGain: 0.06 }], ['Feral Instinct', 5, on('swipe', { damage: 0.05 })]],
   [['Sharpened Claws', 3, { crit: 0.02 }], ['Infected Wounds', 3, on(['claw', 'mangle'], { slow: 2 })], ['Improved Healing Touch', 5, on('frenziedregeneration', { cooldown: 0.04 })]],
   [['Improved Shred', 2, on('shred', { damage: 0.12 })], ['Savage Fury', 2, on(['rake', 'rip', 'mangle'], { damage: 0.08 })], ['King of the Jungle', 3, { enrage: 0.05 }], ['Omen of Clarity', 1, { clear: 0.1 }]],
   [['Predatory Instincts', 3, { critDamage: 0.08 }], ['Improved Mangle', 3, on('mangle', { cooldown: 0.08, cost: 1 })], ['Survival Instincts', 1, { cheat: 0.3 }], ['Gift of Nature', 5, { healing: 0.04 }]],

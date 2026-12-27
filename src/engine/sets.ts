@@ -234,7 +234,7 @@ export const QIRAJI_BONUSES: Record<ClassId, readonly SetBonus[]> = {
     { at: 5, skill: 'consecration', colour: 0xffe890, line: 'Consecration drags enemies in to you', burst: { radius: 8, damage: 0.6, pull: true } },
   ],
   shaman: [
-    { at: 3, skill: 'thunderstorm', colour: 0x80b0ff, line: 'Thunderstorm drags enemies in to you', burst: { radius: 8, damage: 0.7, pull: true } },
+    { at: 3, skill: 'thunderstorm', colour: 0x80b0ff, line: 'Thunderstorm drags enemies in to your target', burst: { radius: 8, damage: 0.7, pull: true } },
     { at: 5, skill: 'flameshock', colour: 0xff7a20, line: 'Flame Shock leaves the ground burning', ground: { ...FIRE, radius: 3, damage: 0.35 } },
   ],
   druid: [

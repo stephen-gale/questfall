@@ -6,7 +6,7 @@ import { zone, zoneSeed, ZONES, type ZoneKind } from '../../src/engine/world';
 import { hasQuests, isRift } from '../../src/engine/maps';
 import { ROAD } from '../../src/engine/rifts';
 import { GUARDIANS } from '../../src/engine/guardians';
-import { ABILITIES, CLASS_ABILITIES, ENEMIES, MAX_LEVEL, PASSIVES, RESOURCES, RIFT, ZONE_LEVEL } from '../../src/engine/tuning';
+import { ABILITIES, CLASS_ABILITIES, ENEMIES, MAX_LEVEL, PASSIVES, RIFT, ZONE_LEVEL } from '../../src/engine/tuning';
 import { IDENTITY } from '../../src/engine/skills';
 import { CLASSES, EPIC, SETS, type ClassId } from '../../src/engine/loot';
 import { CLASS_TALENTS, mobScale } from '../../src/engine/talents';
@@ -29,7 +29,7 @@ let any: ReturnType<typeof character>;
 const fights = (k: string) => hash(layout(k), mobs(k).map(m => [m, ENEMIES[m]]), guardians(k), zoneQuests(any ??= character('knight', 60, 'shield', 1), k as ZoneKind), mobScale(level(k)));
 /** What a zone shows: its layout, its mobs' and scenery's models. */
 const looks = (k: string) => { const z = wild(k), kinds = new Set([...z.townCells.values(), ...z.siteCells.values()].flat().map(p => p.kind)); return hash(layout(k), mobs(k).map(m => [m, file(`public/models/${m}.glb`)]), [...kinds].sort().map(p => [p, file(`public/models/props/${p}.glb`)])); };
-const kit = (c: string) => { const ids = [...CLASS_ABILITIES[c as ClassId], ...PASSIVES[c as ClassId]]; return hash(ids.map(i => [i, ABILITIES[i]]), CLASS_TALENTS[c as ClassId], RESOURCES, ...(['knight', 'paladin', 'rogue', 'druid'].includes(c) ? [IDENTITY.close] : [])); };
+const kit = (c: string) => { const ids = [...CLASS_ABILITIES[c as ClassId], ...PASSIVES[c as ClassId]]; return hash(ids.map(i => [i, ABILITIES[i]]), CLASS_TALENTS[c as ClassId], ...(['knight', 'paladin', 'rogue', 'druid'].includes(c) ? [IDENTITY.close] : [])); };
 
 /** Each check: what it's logged by, and its print. */
 export const CHECKS: Record<string, { by: 'zone' | 'class'; only?: (k: string) => boolean; print: (k: string) => string }> = {

@@ -66,7 +66,7 @@ describe('the class sets', () => {
     }
   });
   for (const tier of TIERS) for (const cls of CLASSES) for (const b of BONUSES[tier][cls]) it(`${cls} ${b.at}: ${b.line}`, () => {
-    const spots: [number, number][] = isRanged(cls) && !['halo', 'magmatotem', 'coneofcold', 'thunderstorm', 'nova', 'holynova'].includes(b.skill) ? [[0, -7], [2.5, -7], [-2.5, -7]] : [[0, -1.6], [2.5, -1.6], [-2.5, -1.6]];
+    const spots: [number, number][] = isRanged(cls) && !['halo', 'magmatotem', 'coneofcold', 'nova', 'holynova'].includes(b.skill) ? [[0, -7], [2.5, -7], [-2.5, -7]] : [[0, -1.6], [2.5, -1.6], [-2.5, -1.6]];
     const without = use(fight(cls, b.at - 1, spots, tier), b.skill), withIt = use(fight(cls, b.at, spots, tier), b.skill);
     const seen = (r: typeof withIt) => r.events.some(e => e.type === 'setBonus' && e.id === b.skill) || (!!b.ground && r.s.grounds?.some(g => g.id === b.skill));
     expect(withIt.events.some(e => e.type === 'ability' && e.id === b.skill)).toBe(true);

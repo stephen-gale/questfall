@@ -35,6 +35,8 @@ export interface Skill {
 }
 /** How long what falls from the sky takes to land, s. */
 export const SKILL_FALL = 0.4;
+/** What a Primary puts in the bar, at rank 1: the only thing that fills it (RAGE, tuning.ts). */
+export const GIVES = 30;
 const table = <T extends Record<string, Skill>>(t: T) => t;
 
 export const SKILLS = table({
@@ -42,7 +44,7 @@ export const SKILLS = table({
   whirlwind: { name: 'Whirlwind', level: 16, rage: 25, aim: 'self', cooldown: 8, ground: { ticks: 5, every: 0.4, radius: 4, damage: 0.5, follow: true }, line: 'Strikes all nearby enemies as you move' },
   victoryrush: { name: 'Victory Rush', level: 20, rage: 20, aim: 'target', damage: 1.6, heal: 0.12, cooldown: 6, line: 'Strikes your target and heals you' },
   mortalstrike: { name: 'Mortal Strike', level: 28, rage: 30, aim: 'target', damage: 5, cooldown: 6, line: 'Strikes your target for heavy damage' },
-  heroicleap: { name: 'Heroic Leap', level: 36, rage: -15, aim: 'target', range: 12, move: 'leap', radius: 4.5, damage: 1.2, stun: 0.6, cooldown: 5, charges: 2, line: 'Leaps to your target, damaging and stunning enemies where you land. Generates Rage' },
+  heroicleap: { name: 'Heroic Leap', level: 36, rage: -GIVES, aim: 'target', range: 12, move: 'leap', radius: 4.5, damage: 1.2, stun: 0.6, cooldown: 5, charges: 2, line: 'Leaps to your target, damaging and stunning enemies where you land. Generates Rage' },
   intimidatingshout: { name: 'Intimidating Shout', level: 40, rage: 15, aim: 'self', radius: 6, stun: 3, cooldown: 15, line: 'Stuns all nearby enemies with fear' },
   concussionblow: { name: 'Concussion Blow', level: 44, rage: 15, aim: 'target', damage: 3, stun: 4, cooldown: 12, line: 'Damages and stuns your target' },
   bladestorm: { name: 'Bladestorm', level: 50, rage: 40, aim: 'self', cooldown: 20, ground: { ticks: 8, every: 0.4, radius: 5, damage: 1, follow: true }, line: 'Strikes all nearby enemies repeatedly as you move' },
@@ -51,17 +53,17 @@ export const SKILLS = table({
   explosiveshot: { name: 'Explosive Shot', level: 24, rage: 25, aim: 'target', radius: 3.5, damage: 1.3, cooldown: 4, charges: 2, line: 'Damages your target and all enemies near it' },
   killcommand: { name: 'Kill Command', level: 28, rage: 20, aim: 'target', damage: 4, pet: true, cooldown: 6, charges: 2, line: 'Commands your pet to savage your target' },
   volley: { fall: true, name: 'Volley', level: 32, rage: 30, aim: 'target', cooldown: 8, ground: { ticks: 6, every: 0.5, radius: 5, damage: 0.6 }, line: 'Rains arrows on the area around your target' },
-  disengage: { name: 'Disengage', level: 36, rage: -15, aim: 'target', move: 'back', radius: 4, damage: 1, slow: 4, cooldown: 5, charges: 2, line: 'Leaps backwards, damaging and slowing enemies. Generates Focus' },
+  disengage: { name: 'Disengage', level: 36, rage: -GIVES, aim: 'target', move: 'back', radius: 4, damage: 1.4, slow: 4, cooldown: 5, charges: 2, line: 'Leaps backwards, damaging and slowing enemies. Generates Focus' },
   bestialwrath: { name: 'Bestial Wrath', level: 44, rage: 25, aim: 'self', petNext: { n: 10, bonus: 1 }, cooldown: 20, line: 'Increases your pet\'s damage' },
   chimerashot: { name: 'Chimera Shot', level: 50, rage: 35, aim: 'target', damage: 6, renew: true, cooldown: 8, line: 'Deals heavy damage and refreshes your poisons on the target' },
   // The Mage's.
   coneofcold: { name: 'Cone of Cold', level: 14, rage: 20, aim: 'self', radius: 5.5, damage: 1.1, slow: 6, cooldown: 5, line: 'Damages and slows all nearby enemies' },
   manashield: { name: 'Mana Shield', level: 20, rage: 20, aim: 'self', guard: 0.2, cooldown: 12, line: 'Absorbs damage until broken' },
-  blizzard: { fall: true, name: 'Blizzard', level: 28, rage: 30, aim: 'target', cooldown: 8, ground: { ticks: 7, every: 0.5, radius: 5, damage: 0.5, slow: 2 }, line: 'Damages and slows enemies around your target' },
-  blink: { name: 'Blink', level: 36, rage: -15, aim: 'target', move: 'back', damage: 0.8, cooldown: 5, charges: 2, line: 'Damages your target and teleports you away from it. Generates Mana' },
-  flamestrike: { fall: true, name: 'Flamestrike', level: 40, rage: 25, aim: 'target', radius: 4, damage: 1.6, dot: { ticks: 3, every: 1, damage: 0.2 }, cooldown: 6, charges: 2, line: 'Burns your target and all enemies near it, dealing further damage over time' },
+  blizzard: { fall: true, name: 'Blizzard', level: 28, rage: 25, aim: 'target', cooldown: 8, ground: { ticks: 7, every: 0.5, radius: 5, damage: 0.5, slow: 2 }, line: 'Damages and slows enemies around your target' },
+  blink: { name: 'Blink', level: 36, rage: -GIVES, aim: 'target', move: 'back', damage: 1.4, cooldown: 5, charges: 2, line: 'Damages your target and teleports you away from it. Generates Mana' },
+  flamestrike: { fall: true, name: 'Flamestrike', level: 40, rage: 20, aim: 'target', radius: 4, damage: 1.6, dot: { ticks: 3, every: 1, damage: 0.2 }, cooldown: 6, charges: 2, line: 'Burns your target and all enemies near it, dealing further damage over time' },
   presence: { name: 'Presence of Mind', level: 44, rage: 20, aim: 'self', next: { n: 10, bonus: 1 }, cooldown: 15, line: 'Increases the damage of your next auto attacks' },
-  meteor: { fall: true, name: 'Meteor', level: 50, rage: 40, aim: 'target', radius: 5, damage: 5, stun: 1, cooldown: 15, line: 'Damages and stuns your target and all enemies near it' },
+  meteor: { fall: true, name: 'Meteor', level: 50, rage: 35, aim: 'target', radius: 5, damage: 5, stun: 1, cooldown: 15, line: 'Damages and stuns your target and all enemies near it' },
   // The Rogue's.
   sliceanddice: { name: 'Slice and Dice', level: 8, rage: 20, aim: 'self', quick: { time: 15, haste: 0.4 }, line: 'Increases attack speed' },
   ambush: { name: 'Ambush', level: 18, rage: 25, aim: 'target', damage: 2, fresh: 1.3, cooldown: 4, line: 'Deals greatly increased damage to unhurt enemies, or from Vanish' },
@@ -69,14 +71,14 @@ export const SKILLS = table({
   vanish: { name: 'Vanish', level: 22, rage: 0, aim: 'self', vanish: 6, cooldown: 20, line: 'Hides you from all enemies until you attack. Readies Ambush' },
   envenom: { name: 'Envenom', level: 24, rage: 25, aim: 'target', damage: 1.8, perDot: 1.6, cooldown: 4, line: 'Damages your target. Deals more if it is bleeding from Garrote' },
   gouge: { name: 'Gouge', level: 30, rage: 10, aim: 'target', damage: 1.5, stun: 4, cooldown: 10, line: 'Damages and stuns your target' },
-  shadowstep: { name: 'Shadowstep', level: 36, rage: -15, aim: 'target', range: 12, move: 'step', damage: 1.4, stun: 0.6, cooldown: 5, charges: 2, line: 'Teleports you behind an enemy, damaging and stunning it. Generates Energy' },
+  shadowstep: { name: 'Shadowstep', level: 36, rage: -GIVES, aim: 'target', range: 12, move: 'step', damage: 1.4, stun: 0.6, cooldown: 5, charges: 2, line: 'Teleports you behind an enemy, damaging and stunning it. Generates Energy' },
   killingspree: { name: 'Killing Spree', level: 50, rage: 40, aim: 'target', range: 8, radius: 6, targets: 7, damage: 4.5, cooldown: 18, line: 'Strikes your target and all enemies near it for heavy damage' },
   // The Priest's.
   devouringplague: { name: 'Devouring Plague', level: 8, rage: 15, aim: 'target', dot: { ticks: 4, every: 1, damage: 0.5, leech: 0.4 }, line: 'Damages your target over time and heals you' },
   flashheal: { name: 'Flash Heal', level: 16, rage: 25, aim: 'self', heal: 0.22, cooldown: 8, line: 'Restores health' },
   swdeath: { name: 'Shadow Word: Death', level: 24, rage: 20, aim: 'target', damage: 3.2, cooldown: 6, charges: 2, line: 'Deals heavy Shadow damage to your target' },
   mindsear: { fall: true, name: 'Mind Sear', level: 22, rage: 25, aim: 'target', cooldown: 7, ground: { ticks: 6, every: 0.45, radius: 5, damage: 0.6 }, line: 'Deals Shadow damage to enemies around your target' },
-  penance: { name: 'Penance', level: 36, rage: -15, aim: 'target', damage: 1.2, heal: 0.04, cooldown: 5, charges: 2, line: 'Damages your target and heals you. Generates Mana' },
+  penance: { name: 'Penance', level: 36, rage: -GIVES, aim: 'target', damage: 1.6, heal: 0.04, cooldown: 5, charges: 2, line: 'Damages your target and heals you. Generates Mana' },
   powerinfusion: { name: 'Power Infusion', level: 44, rage: 20, aim: 'self', next: { n: 10, bonus: 1 }, cooldown: 15, line: 'Increases the damage of your next auto attacks' },
   halo: { name: 'Halo', level: 50, rage: 40, aim: 'self', radius: 8, damage: 3.8, heal: 0.15, cooldown: 15, line: 'Damages all nearby enemies and heals you' },
   // The Warlock's.
@@ -84,7 +86,7 @@ export const SKILLS = table({
   drainlife: { name: 'Drain Life', level: 10, rage: 20, aim: 'target', damage: 1.4, heal: 0.05, cooldown: 4, line: 'Drains health from your target and heals you' },
   curseofagony: { name: 'Curse of Agony', level: 20, rage: 15, aim: 'target', dot: { ticks: 6, every: 1, damage: 0.45 }, line: 'Damages your target over time' },
   seedofcorruption: { name: 'Seed of Corruption', level: 28, rage: 25, aim: 'target', radius: 4.5, damage: 1.1, dot: { ticks: 3, every: 1, damage: 0.2 }, cooldown: 5, charges: 2, line: 'Damages your target and all enemies near it, dealing further damage over time' },
-  chaosbolt: { name: 'Chaos Bolt', level: 36, rage: -15, aim: 'target', damage: 0.9, perDot: 0.4, cooldown: 5, line: 'Damages your target. Deals more for each of your afflictions on it. Generates Mana' },
+  chaosbolt: { name: 'Chaos Bolt', level: 36, rage: -GIVES, aim: 'target', damage: 1.4, perDot: 0.4, cooldown: 5, line: 'Damages your target. Deals more for each of your afflictions on it. Generates Mana' },
   soulfire: { name: 'Soul Fire', level: 42, rage: 35, aim: 'target', damage: 6, cooldown: 8, line: 'Deals heavy Fire damage to your target' },
   inferno: { fall: true, name: 'Inferno', level: 50, rage: 40, aim: 'target', radius: 5, damage: 3.2, stun: 1.5, cooldown: 18, ground: { ticks: 6, every: 0.6, radius: 5, damage: 0.4 }, line: 'Damages and stuns enemies around your target and burns the ground' },
   // The Shaman's.
@@ -92,7 +94,7 @@ export const SKILLS = table({
   healingstream: { name: 'Healing Stream Totem', level: 18, rage: 20, aim: 'self', cooldown: 12, ground: { ticks: 6, every: 1.5, radius: 6, heal: 0.04 }, line: 'Summons a totem that heals you while you are near it' },
   lavaburst: { name: 'Lava Burst', level: 28, rage: 30, aim: 'target', damage: 2.6, perDot: 1.6, cooldown: 6, charges: 2, line: 'Damages your target. Deals more if it is affected by Flame Shock' },
   windfury: { name: 'Windfury', level: 32, rage: 20, aim: 'self', next: { n: 10, bonus: 1 }, cooldown: 15, line: 'Increases the damage of your next auto attacks' },
-  thunderstorm: { name: 'Thunderstorm', level: 36, rage: -15, aim: 'self', radius: 5.5, damage: 1, slow: 4, cooldown: 5, line: 'Damages and slows all nearby enemies. Generates Mana' },
+  thunderstorm: { fall: true, name: 'Thunderstorm', level: 36, rage: -GIVES, aim: 'target', radius: 5.5, damage: 1.4, slow: 4, cooldown: 5, line: 'Damages and slows your target and all enemies near it. Generates Mana' },
   healingwave: { name: 'Healing Wave', level: 42, rage: 30, aim: 'self', heal: 0.28, cooldown: 10, line: 'Restores health' },
   earthquake: { fall: true, name: 'Earthquake', level: 50, rage: 40, aim: 'target', cooldown: 15, ground: { ticks: 8, every: 0.5, radius: 6, damage: 0.85, slow: 2 }, line: 'Damages and slows enemies around your target' },
   // The Paladin's.
@@ -100,7 +102,7 @@ export const SKILLS = table({
   divinestorm: { name: 'Divine Storm', level: 18, rage: 25, aim: 'self', radius: 4, damage: 1.3, heal: 0.08, cooldown: 6, charges: 2, line: 'Damages all nearby enemies and heals you' },
   avengersshield: { name: "Avenger's Shield", level: 28, rage: 25, aim: 'target', range: 12, radius: 6, targets: 4, damage: 1.8, stun: 1.5, guard: 0.15, cooldown: 8, line: 'Damages and stuns up to four enemies and shields you from damage' },
   exorcism: { name: 'Exorcism', level: 32, rage: 20, aim: 'target', range: 12, damage: 3.4, cooldown: 6, charges: 2, line: 'Deals heavy Holy damage from range' },
-  crusaderstrike: { name: 'Crusader Strike', level: 36, rage: -15, aim: 'target', damage: 1.6, heal: 0.05, cooldown: 4, line: 'Strikes your target and heals you. Generates Mana' },
+  crusaderstrike: { name: 'Crusader Strike', level: 36, rage: -GIVES, aim: 'target', damage: 2.6, heal: 0.05, cooldown: 4, line: 'Strikes your target and heals you. Generates Mana' },
   divineshield: { name: 'Divine Shield', level: 42, rage: 30, aim: 'self', guard: 0.3, cooldown: 18, line: 'Absorbs damage until broken' },
   avengingwrath: { name: 'Avenging Wrath', level: 50, rage: 30, aim: 'self', next: { n: 15, bonus: 1 }, heal: 0.3, cooldown: 18, line: 'Increases the damage of your next auto attacks and heals you' },
   // The Druid's.
@@ -108,7 +110,7 @@ export const SKILLS = table({
   rip: { name: 'Rip', level: 16, rage: 15, aim: 'target', dot: { ticks: 5, every: 1, damage: 0.55 }, line: 'Makes your target bleed. Can be used alongside Rake' },
   frenziedregeneration: { name: 'Frenzied Regeneration', level: 20, rage: 25, aim: 'self', heal: 0.22, cooldown: 8, line: 'Restores health' },
   thrash: { name: 'Thrash', level: 28, rage: 25, aim: 'self', radius: 4.5, damage: 1.2, dot: { ticks: 3, every: 1, damage: 0.3 }, cooldown: 6, line: 'Damages all nearby enemies and makes them bleed' },
-  wildcharge: { name: 'Wild Charge', level: 36, rage: -15, aim: 'target', range: 12, move: 'leap', damage: 1.3, slow: 5, cooldown: 5, charges: 2, line: 'Leaps to an enemy, damaging and slowing it. Generates Rage or Energy' },
+  wildcharge: { name: 'Wild Charge', level: 36, rage: -GIVES, aim: 'target', range: 12, move: 'leap', damage: 1.3, slow: 5, cooldown: 5, charges: 2, line: 'Leaps to an enemy, damaging and slowing it. Generates Rage or Energy' },
   savageroar: { name: 'Savage Roar', level: 44, rage: 20, aim: 'self', next: { n: 14, bonus: 0.8 }, cooldown: 12, line: 'Increases the damage of your next auto attacks' },
   berserk: { name: 'Berserk', level: 50, rage: 40, aim: 'self', cooldown: 20, ground: { ticks: 8, every: 0.4, radius: 5, damage: 1, follow: true }, line: 'Strikes all nearby enemies repeatedly as you move' },
   // The Death Knight's.
@@ -116,7 +118,7 @@ export const SKILLS = table({
   defiledground: { name: 'Death and Decay', level: 20, rage: 25, aim: 'target', range: 10, cooldown: 8, ground: { ticks: 7, every: 0.7, radius: 4.5, damage: 0.45, slow: 2 }, line: 'Damages and slows enemies around your target' },
   boneward: { name: 'Bone Shield', level: 24, rage: 20, aim: 'self', guard: 0.22, cooldown: 12, line: 'Absorbs damage until broken' },
   hoarblast: { name: 'Howling Blast', level: 28, rage: 25, aim: 'target', range: 10, radius: 5, damage: 1.5, slow: 5, cooldown: 6, charges: 2, line: 'Damages and slows your target and all enemies near it' },
-  runebreaker: { name: 'Obliterate', level: 36, rage: -15, aim: 'target', damage: 1.4, perDot: 0.4, cooldown: 5, charges: 2, line: 'Damages your target. Deals more for each of your diseases on it. Generates Runic Power' },
+  runebreaker: { name: 'Obliterate', level: 36, rage: -GIVES, aim: 'target', damage: 1.4, perDot: 0.4, cooldown: 5, charges: 2, line: 'Damages your target. Deals more for each of your diseases on it. Generates Runic Power' },
   plaguebolt: { name: 'Death Coil', level: 40, rage: 20, aim: 'target', range: 12, damage: 1.8, dot: { ticks: 4, every: 1, damage: 0.35 }, cooldown: 6, line: 'Damages your target from range, dealing further damage over time' },
   barrowlegion: { name: 'Army of the Dead', level: 50, rage: 40, aim: 'self', cooldown: 20, ground: { ticks: 8, every: 0.4, radius: 5, damage: 0.95, follow: true }, line: 'Summons the dead to strike nearby enemies as you move' },
 });
@@ -141,7 +143,7 @@ export const strikes = (k: Skill) => !!(k.damage || k.dot || k.ground?.damage);
 
 /** What sets the classes apart in how they fight (Steve 2026-12-23: "make the classes feel different"). */
 export const IDENTITY = {
-  execute: 25, // the Warrior: rage back when Execute kills
+  // (The Warrior: a kill with Execute readies the Primary, sim.ts.)
   chill: 0.1, // the Mage: more chance to crit whatever is slowed
   garrote: { ticks: 8, every: 1, damage: 0.5 }, // the Rogue: her bleed is on one enemy, long and heavy, rather than on those beside it too
   devotion: 0.05, // the Priest: this share of the damage of her own spells comes back as health

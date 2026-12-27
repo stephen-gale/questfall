@@ -8,7 +8,7 @@ import { companionDrop, type CompanionId } from './companions';
 import { clone } from './clone';
 import { rand } from './rng';
 import {
-  ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, gcdOf, OFF_GCD, TOUGH, tough, between, lives, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, gcdOf, OFF_GCD, TOUGH, tough, between, lives, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP, STARTER,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
@@ -1641,7 +1641,6 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   if (p.unseen && (p.unseen -= TICK) <= 0) found(s);
   p.swingT = Math.max(0, p.swingT - TICK); p.offT = Math.max(0, p.offT - TICK); p.shotT = Math.max(0, (p.shotT ?? 0) - TICK); p.trapCd = Math.max(0, (p.trapCd ?? 0) - TICK);
   if (p.cds) for (const k of Object.keys(p.cds) as AbilityId[]) if ((p.cds[k]! -= TICK) <= 0) delete p.cds[k];
-  { const R = RESOURCES[resourceOf(s.cls, s.style)], own = s.enemies.some(e => alive(e) && hostile(e)) ? R.regen : R.calm; if (own && p.rage < m.rageMax) addRage(s, own * m.regenRes * TICK); }
   p.gcd = Math.max(0, p.gcd - TICK); p.clapCd = Math.max(0, p.clapCd - TICK);
   const a = p.action;
   const busy = a.kind === 'charge' || a.kind === 'dash' || a.kind === 'clap' || a.kind === 'ability' || a.kind === 'channel';
@@ -1883,7 +1882,6 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       }
       empower(s, ownMove(s.cls, 'thunderclap'), null, p.pos, ev);
       if (mm.rageHeal) mend(s, mm.rageHeal);
-      if (mm.rampage && hits >= 3) p.rage = Math.min(mm.rageMax, p.rage + 15);
     }
     if (act.t >= c.windup + c.recover) p.action = { kind: 'none' };
   } else if (act.kind === 'channel') {
@@ -2053,7 +2051,6 @@ function wear(s: State, dmg: number, ev: GameEvent[]): number {
 /** A blow dodged, parried or blocked: some back in the bar, a move readied, and a blow in answer to one struck hand to hand. */
 function answered(s: State, e: Enemy | undefined, ev: GameEvent[]) {
   const m = mods(s);
-  if (m.avoidRage) addRage(s, m.avoidRage);
   mayReady(s, 'avoid', ev);
   if (m.counter && e && alive(e)) damageEnemy(s, e, m.unit * m.counter, norm(sub(e.pos, s.player.pos)), 1, false, 'thorns', 0, ev);
 }
@@ -2297,7 +2294,7 @@ function abilityArrow(s: State, sh: Shot, e: Enemy, ev: GameEvent[]) {
   if (id === 'arcane' && m.knows('mark')) crack(e, 'mark', ev); // (Hunter's Mark: Arcane Shot marks)
   if (id !== 'multishot' && !sh.early) empower(s, ownMove(s.cls, id as AbilityId), e, e.pos, ev);
   if (id === 'arcane' || id === 'multishot') {
-    // Her Auto Shot, made Arcane Shot or Multi-Shot: its damage carried on the arrow; it gives no Focus (as Heroic Strike's swing gives no rage).
+    // Her Auto Shot, made Arcane Shot or Multi-Shot: its damage carried on the arrow.
     damageEnemy(s, e, sh.damage, dir, RANGED.knock * (id === 'arcane' ? 2 : 1), id === 'arcane', id === 'arcane' ? 'heroic' : 'strike', id === 'arcane' ? STRIKE.hitstop * 1.4 : sh.early ? 0 : RANGED.hitstop, ev, { crit: m.shotCrit + m.skill(id).crit, early: sh.early });
     return;
   }
@@ -2377,7 +2374,6 @@ function updateShots(s: State, ev: GameEvent[]) {
           ev.push(shotHit(sh));
           if (sh.ability) { abilityArrow(s, sh, e, ev); continue; }
           if (!sh.fury && avoided(s, e, ev)) continue;
-          stir(s, RAGE.swing * m.shotTime * m.speed);
           if (sh.fury) ev.push({ type: 'furyBlow', pos: { ...e.pos }, left: p.furyN ?? 0 });
           const fury = sh.fury ? { fury: true as const } : {};
           damageEnemy(s, e, sh.damage, norm(sh.vel), RANGED.knock * (sh.fury ? 2 : 1), !!sh.fury, 'strike', RANGED.hitstop * (sh.fury ? 1.8 : 1), ev, { crit: m.shotCrit, auto: true, ...fury });
@@ -2411,12 +2407,10 @@ function updateShots(s: State, ev: GameEvent[]) {
       else if (how === 'block') {
         const dmg = borne(s, sh.damage * def * (1 - m.blockReduce) * m.taken);
         wear(s, dmg, ev); p.calm = 0; p.facing = angleOf({ x: -sh.vel.x, z: -sh.vel.z });
-        stir(s, RAGE.hit + RAGE.taken * dmg / p.maxHp);
         ev.push({ type: 'blocked', id: sh.owner, damage: dmg });
       } else {
         const dmg = borne(s, sh.damage * def * m.taken);
         wear(s, dmg, ev); p.invuln = PLAYER.hurtInvuln; p.calm = 0;
-        stir(s, RAGE.hit + RAGE.taken * dmg / p.maxHp);
         ev.push({ type: 'hurt', damage: dmg }, shotHit(sh));
       }
     }
@@ -2603,7 +2597,6 @@ function autoHit(s: State, p: Player, e: Enemy, hand: 'main' | 'off', w: 'auto' 
   const m = mods(s); let base = (w === 'auto' ? m.autos : 1) * (hand === 'main' ? m.swingDamage : m.offDamage) * (w === 'auto' ? (boosted(p) + (fury ? FURY.bonus : 0)) * (s.cls === 'paladin' && s.level >= IDENTITY.close.level ? 1 + IDENTITY.close.zeal : 1) : 1) * (s.cls === 'dreadknight' ? 1 + IDENTITY.sickly * dotsOn(e) : 1), venom = w === 'auto' && !!p.poison; const dir = norm(sub(e.pos, p.pos));
   // (Heroic Strike and Cleave were paid as they were used; their blows give no rage.)
   const kind = w;
-  if (w === 'auto') stir(s, RAGE.swing * (hand === 'main' ? m.swingTime : m.offTime * 0.5) * m.speed);
   if (w !== 'auto') empower(s, ownMove(s.cls, w), e, e.pos, ev);
   if (kind === 'cleave') {
     // Cleave: the target and the nearest others in reach, each the swing and a bit.
@@ -2645,7 +2638,7 @@ function abilityHit(s: State, p: Player, e: Enemy, id: 'rend' | 'sunder' | 'over
     return;
   }
   if (avoided(s, e, ev)) return;
-  if (id === 'execute') { damageEnemy(s, e, m.unit * ABILITIES.execute.damage * m.rank('execute'), dir, STRIKE.knock * 2, true, 'execute', STRIKE.hitstop * 1.6, ev, { crit: m.skill('execute').crit }); empower(s, ownMove(s.cls, 'execute'), e, e.pos, ev); if (!alive(e) && s.cls === 'knight') addRage(s, IDENTITY.execute); return; } // (a kill gives the Warrior rage back)
+  if (id === 'execute') { damageEnemy(s, e, m.unit * ABILITIES.execute.damage * m.rank('execute'), dir, STRIKE.knock * 2, true, 'execute', STRIKE.hitstop * 1.6, ev, { crit: m.skill('execute').crit }); empower(s, ownMove(s.cls, 'execute'), e, e.pos, ev); if (!alive(e) && s.cls === 'knight') s.player.chargeCd = 0; return; } // (a kill readies the Warrior's Primary)
   // Sunder Armor: its armour cracked, it takes more from everything for a while (a fresh one starts it again).
   if (id === 'sunder') { crack(e, 'sunder', ev); aggroCamp(s, e.camp); return; }
   p.unseen = undefined;
@@ -2694,12 +2687,8 @@ function chargeImpact(s: State, p: Player, ev: GameEvent[], at: Vec = p.pos) {
 }
 
 
-/** Add rage (Unbridled Wrath adds more), up to the most you can hold. */
-/** Rage (the Archer's Focus): none at all until there's something to spend it on (Heroic Strike or Arcane Shot, level
- *  2), so it starts from nothing then. */
-/** What fighting (a swing landed, a blow taken) puts in the bar: all of a Warrior's rage, little of the others', which
- *  fill by themselves (RESOURCES). */
-const stir = (s: State, amount: number) => addRage(s, amount * RESOURCES[resourceOf(s.cls, s.style)].fight);
+/** The Primary's gain put in the bar (Unbridled Wrath and its like add to it), up to the most you can hold: the only thing
+ *  that fills it (RAGE). None at all until there's something to spend it on (level 2), so it starts from nothing then. */
 function addRage(s: State, amount: number) {
   const m = mods(s);
   if (!m.knows(isRanged(s.cls) ? 'arcane' : 'heroic')) { s.player.rage = 0; return; }
@@ -2739,7 +2728,6 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   if (own) s.player.unseen = undefined;
   if (own && extra.auto && (s.player.flurry ?? 0) > 0) s.player.flurry!--;
   if (own && (s.player.enraged ?? 0) > 0) s.player.enraged!--;
-  if (crit && own && !extra.early && m.critRage) addRage(s, m.critRage);
   if (crit && own && m.flurry) s.player.flurry = FLURRY;
   if (kind === 'bleed' && !extra.ground && m.dotLeech && s.player.hp > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + Math.min(damage, e.hp) * m.dotLeech);
   if (e.sunderT > 0) damage = Math.round(damage * (1 + ABILITIES.sunder.bonus * (e.stacks ?? 1)));
@@ -2762,7 +2750,6 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     if (heavy || crit) hurl(e, dir, kind);
     ev.push({ type: 'kill', id: e.id, pos: { ...e.pos } });
     if (leaps(s.cls, s.style)) leapOn(s, e, ev);
-    if (m.killRage) addRage(s, m.killRage);
     if (m.killHeal) mend(s, m.killHeal);
     if (m.killCd) { const p = s.player, cut = m.killCd; p.chargeCd = Math.max(0, p.chargeCd - cut); p.clapCd = Math.max(0, p.clapCd - cut); p.trapCd = Math.max(0, p.trapCd - cut); for (const k of Object.keys(p.cds ?? {}) as AbilityId[]) p.cds![k] = Math.max(0, p.cds![k]! - cut); }
     if (s.player.hp > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + s.player.maxHp * ARPG.heal); // (Last Stand: life back on every kill)
@@ -3273,7 +3260,6 @@ function moveHits(s: State, e: Enemy, share: number, ev: GameEvent[]) {
   wear(s, dmg, ev); p.calm = 0;
   if (how !== 'block') p.invuln = PLAYER.hurtInvuln;
   const away = norm(sub(p.pos, e.pos)); p.vel = { x: p.vel.x + away.x * 5, z: p.vel.z + away.z * 5 };
-  stir(s, RAGE.hit + RAGE.taken * dmg / p.maxHp);
   ev.push(how === 'block' ? { type: 'blocked', id: e.id, damage: dmg } : { type: 'hurt', damage: dmg });
 }
 /** A mob's blow (`share` of it) on the Hunter's pet: her armour is its armour. */
@@ -3323,7 +3309,6 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
     if (m.thorns) damageEnemy(s, e, m.thorns, norm(sub(e.pos, p.pos)), 1, false, 'thorns', 0, ev);
     const away = norm(sub(p.pos, e.pos)), push = d.poise ? 4 : 1.5;
     p.vel = { x: p.vel.x + away.x * push, z: p.vel.z + away.z * push };
-    stir(s, RAGE.hit + RAGE.taken * dmg / p.maxHp);
     ev.push({ type: 'blocked', id: e.id, damage: dmg });
     return;
   }
@@ -3335,7 +3320,6 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
   if (behind && through > 0 && rnd(s) < dazeChance(s.level, e.level)) { p.dazeT = DAZE.time; ev.push({ type: 'dazed' }); } // (none if a shield took it all, as WoW)
   const away = norm(sub(p.pos, e.pos)), push = d.poise ? 6 : 2;
   p.vel = { x: p.vel.x + away.x * push, z: p.vel.z + away.z * push };
-  stir(s, RAGE.hit + RAGE.taken * dmg / p.maxHp);
   if (m.spikes && alive(e)) damageEnemy(s, e, m.unit * m.spikes, norm(sub(e.pos, p.pos)), 1, false, 'thorns', 0, ev);
   ev.push({ type: 'hurt', damage: dmg, ...(crush ? { crush: true as const } : {}) });
 }

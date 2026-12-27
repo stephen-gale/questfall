@@ -118,9 +118,9 @@ describe('the later skills', () => {
 
 describe('what sets the classes apart', () => {
   const dying = (s: State, k = 0) => { s.enemies[k].hp = 1; return s; };
-  it('the Warrior: a kill with Execute gives rage back', () => {
-    const s = dying(fight('knight', 60)); s.player.rage = 0; s.player.swingT = 9;
-    expect(run(s, 0.3, 'execute').s.player.rage).toBeGreaterThanOrEqual(IDENTITY.execute);
+  it('the Warrior: a kill with Execute readies Charge', () => {
+    const s = dying(fight('knight', 60)); s.player.rage = 0; s.player.swingT = 9; s.player.chargeCd = 9;
+    const r = run(s, 0.3, 'execute').s; expect(r.player.chargeCd).toBe(0); expect(r.player.rage).toBe(0);
   });
   it('the Rogue: Garrote is on one enemy, and laid again it only starts afresh', () => {
     let s = fight('rogue', 60, [[0, -1.6], [1, -1.6]]); const dmg: number[] = [];
