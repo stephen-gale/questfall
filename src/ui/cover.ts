@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { worn } from './footings';
 import { CELL, cellProps, dungeonAt, openness, townsIn, zone, type Zone } from '../engine/world';
 import { inTown } from '../engine/town';
+import { FEET } from './feet';
 import { COVER_DENSITY, GFX } from './gfx';
 import { TREAD_GLSL, treadUniforms } from './tread';
 
@@ -560,6 +561,15 @@ export function coverIn(seed: number, z: Zone, cx: number, cz: number): Placed[]
       if (solid.some(p => Math.hypot(p.x - x, p.z - zz) < p.r + 0.25)) continue;
       if (site && worn(z, x, zz)) continue;
       out.push({ kind, name, v, x, z: zz, rot: r() * 6.283, scale: SIZE * (1.1 + r() * 0.6), tint: 0.88 + r() * 0.24 });
+    }
+  }
+  if (FEET.tufts && !dressOf(z.kind)) { // (tufts and stones close round whatever stands here)
+    const low = names.filter(m => !/flower|glow|mush|leaf|leaves|litter/.test(m)).slice(0, 3); let q = 900;
+    const h = () => hash(seed, cx, cz, q++);
+    if (low.length) for (const p of solid) {
+      if (p.kind.startsWith('_') || p.r > 2.2 || p.r < 0.15 || /^(t_|lm_f|mk_)|field|wall|gate/.test(p.kind)) continue;
+      const many = Math.round(3 + p.r * 5);
+      for (let i = 0; i < many; i++) { const a = (i + h() * 0.9) / many * 6.283, d = p.r * (0.8 + h() * 0.35) + 0.06; const x = p.x + Math.cos(a) * d, zz = p.z + Math.sin(a) * d; if (dg && dg.road?.has(`${Math.floor(x / CELL)},${Math.floor(zz / CELL)}`)) continue; out.push({ kind, name: low[h() < 0.72 ? 0 : Math.floor(h() * low.length)], v: Math.floor(h() * VARIANTS), x, z: zz, rot: h() * 6.283, scale: SIZE * (0.8 + h() * 0.6), tint: 0.8 + h() * 0.22 }); }
     }
   }
   return out;
