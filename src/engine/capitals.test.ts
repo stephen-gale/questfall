@@ -4,7 +4,8 @@ import { capitalModel, CODE, HALLS, outOfCapital } from './capitals';
 import { CLASSES } from './loot';
 import { capitals, newGame, step, trainerOf } from './sim';
 import { CITIES, CITY_LABEL, cityless, cityOf, seedFor, sideOf, withCity, type Capital, type City } from './sides';
-import { doorOf } from './town';
+import { doorOf, offWalls } from './town';
+import { USE } from './tuning';
 import type { Faction } from './sides';
 import { idle } from './testkit';
 import { collide, runSeed, zone, ZONES, zoneKind, zoneSeed } from './world';
@@ -74,5 +75,20 @@ describe.each(ALL)("%s's %s", (side, c) => {
     for (const { walk = [] } of t.folk) walk.slice(1).forEach((b, i) => { const a = walk[i], n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) * 2); for (let k = 0; k <= n; k++) { const x = a.x + (b.x - a.x) * k / n, z = a.z + (b.z - a.z) * k / n; expect(clear(seed, x, z), `walks ${x},${z}`).toBe(true); } });
    
     for (const q of t.pieces) { const m = capitalModel(q.kind); if (m.startsWith(`lm_${CODE[c]}_`)) expect(`../../public/models/props/${m}.glb` in models, m).toBe(true); }
+  });
+});
+
+describe('the big button', () => {
+  it('reaches every building it uses from its door, however wide it is, in every city and settlement (Steve 2026-12-27)', () => {
+    const far: string[] = [];
+    const ask = (seed: number, name: string, kinds: string[]) => {
+      const t = zone(seed).town; if (!t) return;
+      for (const k of new Set(kinds)) { const q = t.pieces.find(p => p.kind.startsWith(k)); if (q && offWalls(t.pieces, q, doorOf(q, 1)) > USE.reach) far.push(`${name} ${q.kind} ${offWalls(t.pieces, q, doorOf(q, 1)).toFixed(1)}`); }
+    };
+    for (const side of SIDES) {
+      for (const c of CITIES[side]) { const seed = zoneSeed(home(side, c), 'town'); ask(seed, c, ['t_market_', 't_blacksmith_', 't_tavern_', ...CLASSES.map(cls => trainerOf(newGame(1, seed, { level: 10, xp: 0, cls }))!.kind)]); }
+      for (const k of ZONES) ask(zoneSeed(home(side, CITIES[side][0]), k), `${side} ${k}`, ['t_market_']);
+    }
+    expect(far).toEqual([]);
   });
 });

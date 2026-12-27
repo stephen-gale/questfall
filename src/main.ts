@@ -79,7 +79,7 @@ import { fetchRound } from './ui/world';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
 import { ZoneMap, mapIcons, pinOf, QUEST_COLOURS, type PinKind } from './ui/zoneMap';
 import { FLIGHT_NEW, MARK, markScale, markTexture, type GiverMark } from './ui/folk';
-import { GIVER_SPOTS, inTown } from './engine/town';
+import { GIVER_SPOTS, inTown, offWalls } from './engine/town';
 import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type SyncResult } from './ui/cloud';
 import { checkToken, getToken, setToken } from './ui/github';
 import { RUN_VERSION, loadRun, saveRun, staleRun, type RunSave } from './ui/runSave';
@@ -815,7 +815,7 @@ async function start() {
     const p = state.player;
     if (state.enemies.some(e => e.id === p.target && e.state !== 'dead')) return false; // (a target: the big button's own move)
     const near: [number, () => void][] = [], d = (q: { x: number; z: number }) => Math.hypot(q.x - p.pos.x, q.z - p.pos.z);
-    const off = (b: { x: number; z: number; r: number }) => Math.max(0, d(b) - (b.r || 2)); // (a building: how far from its walls)
+    const pieces = zone(state.worldSeed).town?.pieces ?? [], off = (b: typeof pieces[number]) => offWalls(pieces, b, p.pos);
     const bd = boardSpot(); if (bd && d(bd) <= BOUNTY.reach) near.push([d(bd), openBoard]);
     const st = stoneAt(state); if (st && d(st) <= RIFT.tap) near.push([d(st), openStone]);
     const fl = zone(state.worldSeed).flight?.at; if (fl && !boardFirst() && !state.rift?.on && d(fl) <= HEARTH.talk) near.push([d(fl), openFlight]);
@@ -836,6 +836,8 @@ async function start() {
 
   let seed = (Date.now() % 100000) + 1;
   let state = newGame(seed), prev = state; townNow = () => state.townSeed;
+  /** The XP bar's light, up as XP comes in and gone again (Steve 2026-12-27). */
+  let xpLit: Animation | null = null;
   let acc = 0, hitstop = 0, slowmo = 0, paused = true;
   /** The last boss slain, and a boss's name with its article ("The Chieftain", "The Lich"). */
   let lastBoss: EnemyType = 'chieftain';
@@ -3027,6 +3029,7 @@ async function start() {
           if (fx.slowmo) slowmo = SLOWMO.time;
           for (const e of r.events) {
             if (e.type === 'die') died();
+            if (e.type === 'xp') { xpLit?.cancel(); xpLit = xpFill.firstElementChild!.animate({ opacity: [0, 1, 1, 0], offset: [0, 0.1, 0.45, 1] }, 1400); }
             // (Under way with a quest, whatever its kill left: no need of the map's hint, Steve 2026-12-26.)
             if (e.type === 'questItem' || e.type === 'questNode' || e.type === 'kill' && state.enemies.some(m => m.id === e.id && questMob(state, m))) usedBuilding('map');
             if (e.type === 'interrupted') broken.set(e.id, state.tick);
@@ -3166,7 +3169,7 @@ async function start() {
     }
     write(lvl, String(state.level)); refreshFace(); write($('pname'), nameOf(profile));
     bagBtn.classList.toggle('dot', bagNews(profile)); $('face').classList.toggle('dot', wornNews(profile)); showBag(); // (something new in the bag: a dot on the bag; something gone on by itself: a dot on the portrait, Steve 2026-12-21)
-    xpFill.style.width = `${state.xp / xpToNext(state.level) * 100}%`; xpFill.style.display = state.xp > 0 ? '' : 'none'; // (no lit tip on an empty bar)
+    xpFill.style.width = `${state.xp / xpToNext(state.level) * 100}%`; xpFill.style.display = state.xp > 0 ? '' : 'none';
     // The quest log, and what each giver has over their head.
     drawQuests(); drawRares();
     const marks: GiverMark[] = Array(GIVER_SPOTS).fill(null);
