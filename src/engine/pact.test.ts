@@ -34,7 +34,7 @@ describe('Orgrimmar', () => {
   it('is where the Horde lives', () => { expect(sideOf(HOME)).toBe('horde'); expect(city.name).toBe('Orgrimmar'); expect(t.canyon).toBe(true); });
   it("has every class's trainer, the stone, the market, the smithy, the inn and the flight master, each to be walked to", () => {
     for (const cls of CLASSES) { const s = newGame(1, zoneSeed(HOME, 'town'), { level: 10, xp: 0, cls }), hall = trainerOf(s); expect(hall, cls).toBeTruthy(); expect(there(doorOf(hall!), 2.2), cls).toBe(true); }
-    for (const k of ['t_meeting_stone', 't_market_', 't_blacksmith_', 't_tavern_']) { const p = t.pieces.find(q => q.kind.startsWith(k))!; expect(p, k).toBeTruthy(); expect(there(k === 't_meeting_stone' ? p : doorOf(p), 3.6), k).toBe(true); }
+    for (const k of ['t_meeting_stone', 't_market_', 't_blacksmith_', 't_tavern_', 't_library_']) { const p = t.pieces.find(q => q.kind.startsWith(k))!; expect(p, k).toBeTruthy(); expect(there(k === 't_meeting_stone' ? p : doorOf(p), 3.6), k).toBe(true); }
     expect(there(t.flight.at, 2.5)).toBe(true);
   });
   it('keeps everyone and everything inside the canyon', () => {

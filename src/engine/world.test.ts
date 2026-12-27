@@ -62,7 +62,7 @@ describe('the world', () => {
       for (const k of ['barracks', 'archery']) { const b = t.pieces.find(p => p.kind.startsWith(`t_${k}_`)); expect(b, `${seed} ${k}`).toBeTruthy(); expect(b!.scale).toBeGreaterThan(4); }
       expect(t.pieces.filter(p => p.kind.startsWith('t_watch_')).length).toBeGreaterThanOrEqual(4);
       // A path from each building's door to a street.
-      const houses = t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall|lodge|totems|barrow)(_|$)/.test(p.kind));
+      const houses = t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall|lodge|totems|barrow|library)(_|$)/.test(p.kind));
       // The Wizard's Sanctum (the Mage's trainer) and the Slaughtered Lamb (the Warlock's), each clear of every other building.
       for (const k of ['t_sanctum_', 't_hall_', 't_grove_', 't_totems_', 't_barrow_']) {
         const sanc = t.pieces.filter(p => p.kind.startsWith(k));

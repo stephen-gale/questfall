@@ -103,7 +103,7 @@ export function placesOf(t: Town): Place[] {
   out = [];
   for (const q of t.pieces) {
     const facing = (p: Vec) => Math.atan2(q.x - p.x, q.z - p.z);
-    if (/^t_(home|tavern|church|sanctum|barracks)/.test(q.kind)) { const at = nearFree(t, doorOf(q, 1.1), 1.2); if (at) out.push({ at, face: q.rot + Math.PI, in: doorOf(q, -0.9) }); }
+    if (/^t_(home|tavern|church|sanctum|barracks|library)/.test(q.kind)) { const at = nearFree(t, doorOf(q, 1.1), 1.2); if (at) out.push({ at, face: q.rot + Math.PI, in: doorOf(q, -0.9) }); }
     else if (/^t_market/.test(q.kind)) for (const s of [-2.6, 0, 2.6]) { const d = doorOf(q, 0.9), at = nearFree(t, { x: d.x + Math.cos(q.rot) * s, z: d.z - Math.sin(q.rot) * s }, 1.4); if (at) out.push({ at, face: q.rot + Math.PI }); }
     else if (/^t_(well|blacksmith)|fountain|^lm_pt_(trheart|fwfount)/.test(q.kind)) { const at = nearFree(t, doorOf({ ...q, kind: '' }, (q.r || 3) - 2), 3); if (at) out.push({ at, face: facing(at) }); }
   }

@@ -17,7 +17,7 @@ const go = CITIES[SIDE], round = [...go.slice(1), go[0]];
       const city = cityOf(P.s.townSeed), t0 = P.ticks, t = zone(P.s.worldSeed).town!, piece = (k: string) => { const p = t.pieces.find(q => q.kind.startsWith(k))!, d = doorOf(p); return { x: d.x + Math.sin(p.rot) * 1.5, z: d.z + Math.cos(p.rot) * 1.5 }; }; // (in front of its door)
       const walk = (what: string, to: { x: number; z: number }, near: number) => { for (let k = 0; k < 90 / TICK && D(to, P.s.player.pos) > near; k++) P.toward(to, k); if (D(to, P.s.player.pos) > near) P.note(`${city}: cannot reach ${what}`); };
       walk('the stone', stoneAt(P.s)!, 5); walk('the trainer', doorOf(trainerOf(P.s)!), 2);
-      walk('the market', piece('t_market_'), 8); walk('the smithy', piece('t_blacksmith_'), 8); walk('the inn', piece('t_tavern_'), 8); walk('the flight master', zone(P.s.worldSeed).flight.at, 3);
+      walk('the market', piece('t_market_'), 8); walk('the smithy', piece('t_blacksmith_'), 8); walk('the inn', piece('t_tavern_'), 8); walk('the library', piece('t_library_'), 8); walk('the flight master', zone(P.s.worldSeed).flight.at, 3);
       secs[city] = Math.round((P.ticks - t0) * TICK);
       P.do({ fly: 'town', city: next }); for (let k = 0; k < 60 / TICK && P.s.player.flight; k++) P.do({});
       if (cityOf(P.s.townSeed) !== next) P.note(`never flew to ${next}`);
