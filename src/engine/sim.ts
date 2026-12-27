@@ -834,7 +834,7 @@ function repute(s: State, id: RepId, points: number, ev: GameEvent[]) {
 function quested(s: State, where: ZoneKind, ev: GameEvent[]) {
   const id = REPUTATION.on ? repAt(where, sideOf(s.townSeed)) : null;
   if (!id) return;
-  ev.push({ type: 'rep', id, points: REPUTATION.quest });
+  ev.push({ type: 'rep', id, points: REPUTATION.quest, quest: true });
   repute(s, id, REPUTATION.quest, ev);
 }
 /** A dungeon's kill: earned as it falls, told all together once the dungeon's done (`endRift`). */
