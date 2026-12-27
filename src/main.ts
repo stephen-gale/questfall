@@ -34,7 +34,7 @@ import { companionIcon } from './ui/companion';
 import { KIND_ORDER, FOR_SALE, classMount, isClassMount, ridingLevel, ridingPrice, MOUNT_IDS, RARE_MOUNT, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
 import { mountIcon } from './ui/mounts';
 import { armsAt, bossItem } from './engine/bossLoot';
-import { ownMounts, ownPets, addCompanion, openStacks, addMount, buyMount, buyRiding, canLearnRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, startsIn, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
+import { ownMounts, ownPets, addCompanion, openStacks, addMount, buyMount, buyRiding, canLearnRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, startsIn, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellJunk, junkOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon as iconOf, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
@@ -59,7 +59,7 @@ import { disenchant, type MatId, type Mats } from './engine/professions';
 import { gatherSpots } from './engine/gather';
 import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR, PROCS, procRow, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigsOf, hallOf, popsOf, slotSkillsOf } from './ui/classes';
-import { hintDue, keepHints, loadHints, type HintId } from './ui/hints';
+import { hintDue, keepHints, loadHints, runOn, type HintId, type Straight } from './ui/hints';
 import { SLOTS_HELD, loadoutOf, setFor, suggested, withSkill, type Loadout } from './ui/loadout';
 import { LOCAL_NAMES } from './ui/localNames';
 import { IDENTITY, SKILLS, skillOf, type GroundDef, type Skill } from './engine/skills';
@@ -120,7 +120,7 @@ const guideOn = () => localStorage.getItem(GUIDE_KEY) === '1';
 /** The active quest's arrow head round him (Settings, on unless switched off: Steve 2026-12-19). */
 const QARROW_KEY = 'laststand-quest-arrow';
 const qArrowOn = () => localStorage.getItem(QARROW_KEY) !== '0';
-/** Helper tips (Steve 2026-12-20, Settings): the bag-full reminder and the red lines for an ability not ready or short of its resource. */
+/** Helper tips (Steve 2026-12-20, Settings): the bag-full reminder and the red line for an ability short of its resource. */
 const TIPS_KEY = 'laststand-tips';
 const tipsOn = () => localStorage.getItem(TIPS_KEY) !== '0';
 /** Every dungeon and raid open, for trying them out (Settings → Gameplay). */
@@ -797,7 +797,7 @@ async function start() {
   /** A new character who hasn't opened their first bounty board, there to be opened: till they do, the flight master's off, his wing hidden
    *  (Steve 2026-12-26: "the gold wings may draw new players"). */
   const boardFirst = () => boardCalls(state) && !getStats().quests && !profile.hints?.includes('board') && !state.givers.some(g => g.status === 'taken' || g.status === 'done');
-  const usedBuilding = (id: 'wardrobe' | 'tavern' | 'map' | 'move' | 'board' | 'cool' | 'short') => { if (!profile.hints?.includes(id)) { profile.hints = [...profile.hints ?? [], id]; saveProfile(profile); } };
+  const usedBuilding = (id: 'wardrobe' | 'tavern' | 'map' | 'move' | 'board' | 'cool' | 'short' | 'run') => { if (!profile.hints?.includes(id)) { profile.hints = [...profile.hints ?? [], id]; saveProfile(profile); } };
   // What a building does when it's used (tapped, or the big button pressed beside it).
   const useTrainer = () => {
     // (Sent here by Goldshire's Marshal: the quest handed in first, then the trainer's screen.)
@@ -898,14 +898,16 @@ async function start() {
   const bagFullTip = () => { const n = performance.now(); if (!tipsOn() || n - bagTipAt < 60000) return; bagTipAt = n; showBanner('Bag full', 'Sell at the market'); };
   /** A red line at the top, as WoW's errors ("You are too far away!"), fading after a moment. */
   const showErr = (text: string) => { errEl.textContent = text; errEl.classList.remove('show'); void errEl.offsetWidth; errEl.classList.add('show'); };
-  /** Why a pressed ability didn't go, in WoW's words (red at the top, as `showErr`); nothing for a move that simply
+  /** A move still cooling: never said (Steve 2026-12-27), its button shows it. */
+  const COOLING = 'cooling';
+  /** Why a pressed ability didn't go, in WoW's words (red at the top, as `showErr`), or `COOLING`; nothing for a move that simply
    *  isn't up (Overpower without a dodge). */
   const whyNot = (id: AbilityId): string => {
     const p = state.player, m = mods(state), base = TWIN[id] ?? id, tgt = state.enemies.find(e => e.id === p.target && e.state !== 'dead');
     const sk = skillOf(id);
     if (sk?.pet || sk?.petNext) if (!state.pet || state.pet.state === 'down') return 'You have no pet.';
     if (sk?.aim === 'self' && !sk.damage && !sk.next && !(p.cds?.[id])) { if (sk.heal && p.hp >= p.maxHp) return 'You are at full health.'; if (sk.guard && (p.shield ?? 0) >= Math.round(p.maxHp * sk.guard)) return 'Your shield still holds.'; }
-    if (!chargesLeft(p, m, id)) return 'Ability is not ready yet.';
+    if (!chargesLeft(p, m, id)) return COOLING;
     if (p.rage < m.cost(id)) return `Not enough ${RES[barOf(CLS, state.style)].toLowerCase()}`;
     if (base === 'charge' && CLS !== 'paladin' && tgt && Math.hypot(tgt.pos.x - p.pos.x, tgt.pos.z - p.pos.z) < CHARGE.min) return 'Target too close.';
     if (!inRangeFor(state, id)) return tgt ? 'Out of range.' : 'You have no target.';
@@ -913,9 +915,15 @@ async function start() {
   };
   /** Said once to each new character, for `HINT.told` s, in the hint line: why a press did nothing, and what to do about it (Steve 2026-12-26). The big
    *  button is always one of the class's builders (`bigsOf`), so it always brings some of whatever the class spends. */
-  let told: { words: string; left: number } | null = null;
+  let told: { words: string; left: number; run?: boolean } | null = null;
+  /** Running one way by their own thumb, for how long: long enough, once a character, and they're told of auto-run (Steve 2026-12-27). */
+  let straight: Straight | null = null;
+  const teachRun = () => {
+    if (!straight || straight.time < HINT.straight || state.level >= HINT.veteran || profile.hints?.includes('run') || (said && saidFor < HINT.told)) return; // (another hint is left up long enough to read first)
+    usedBuilding('run'); told = { left: HINT.told, words: 'Double tap Primary button to auto run', run: true };
+  };
   const teach = (id: AbilityId, why: string) => {
-    const which = why.startsWith('Not enough') ? 'short' : id === BIG && why === 'Ability is not ready yet.' ? 'cool' : null;
+    const which = why.startsWith('Not enough') ? 'short' : id === BIG && why === COOLING ? 'cool' : null;
     if (!which || !tipsOn() || state.level >= HINT.veteran || profile.hints?.includes(which)) return false;
     const res = RES[barOf(CLS, state.style)];
     usedBuilding(which); told = { left: HINT.told, words: which === 'cool' ? `${NAMES[BIG]} has a cooldown` : `Not enough ${res}\nUse ${NAMES[BIG]} to generate` };
@@ -924,8 +932,8 @@ async function start() {
   /** Pressed too soon: the reason. */
   const notReady = (id: AbilityId) => {
     const why = whyNot(id);
-    if (why && teach(id, why)) return;
-    const tip = why === 'Ability is not ready yet.' || why.startsWith('Not enough'); // (helper tips: off in Settings)
+    if (why && teach(id, why) || why === COOLING) return;
+    const tip = why.startsWith('Not enough'); // (helper tips: off in Settings)
     if (why && !(tip && !tipsOn()) && !(id === BIG && (why === 'Out of range.' || why === 'You have no target.'))) showErr(why); // (the big button's a double tap for auto-run too: no red line for that)
   };
   /** Every new character's first hint is how to move (Steve 2026-12-26: "It should be the movement controls"), gone at their first step; the next waits till `HINT.moved` s
@@ -960,7 +968,7 @@ async function start() {
   /** A smaller line under it. */
   const HINT_MORE: Partial<Record<HintId, () => string>> = { move: () => moveMode() === 'drag' && !lefty() ? 'Enable Left hand mode in Settings' : '' };
   /** The hint due and for how long (s), and the one on screen. */
-  let due: HintId | null = null, dueFor = 0, saying: HintId | null = null, said = '';
+  let due: HintId | null = null, dueFor = 0, saying: HintId | null = null, said = '', saidFor = 0;
   let skillAt = 0, skillWayNow: ReturnType<typeof wayToTrainer> = null;
   const skillWay = () => { const t = performance.now(); if (t - skillAt > 250) { skillAt = t; skillWayNow = saying === 'board' || saying === 'handIn' ? wayToBoard(state) : wayToTrainer(state); } return skillWayNow; };
   const guide = (dt: number) => {
@@ -982,12 +990,13 @@ async function start() {
     dueFor = due === was ? dueFor + dt : 0;
     const say = !(told && !quiet) && due && dueFor >= (due === 'big' ? HINT.fight : due === 'move' ? HINT.first : due === 'board' && first || due === 'map' || fresh && (due === 'back' || due === 'handIn') ? 0 : HINT.wait) ? due : null;
     if (told && !quiet && (told.left -= dt) <= 0) told = null;
+    saidFor += dt; if (!quiet && !told && !fighting()) teachRun();
     const once = quiet ? null : told, words = once ? once.words : say ? HINT_SAYS[say]!() : '';
     // (Whatever a hint names lights up and pulses, as a rule: Steve 2026-12-26.)
     const stick = say === 'move' && moveMode() === 'drag';
     document.body.classList.toggle('hintbig', !!once || stick || say === 'big' || (say === 'board' || say === 'handIn') && byBoard());
     if (say === saying && words === said) return;
-    saying = say; said = words;
+    saying = say; said = words; saidFor = 0;
     if (stick) placeGhost();
     if (words) sayHint(words, say ? HINT_MORE[say]?.() : ''); else hintEl.classList.remove('on');
     document.body.classList.toggle('hinthome', say === 'home' || say === 'back'); document.body.classList.toggle('hintmap', say === 'map');
@@ -1267,12 +1276,12 @@ async function start() {
   if (location.hash.includes('autotest')) (window as unknown as { __gearCv: unknown }).__gearCv = { feet: autoRunCv, hands: useCv }; // (for checks)
   let autoRunSeed = state.worldSeed;
   // Double-tap the big button: auto-run on or off (Steve 2026-12-19), unless you're fighting (then it's Charge, twice).
-  controls.onDoubleBig = () => {
+  controls.mayDouble = () => {
     const p = state.player, fighting = p.auto && state.enemies.some(e => e.id === p.target && e.state !== 'dead');
-    if (fighting || state.phase !== 'fight' || paused) return false;
-    controls.setAutoRun(!controls.autoRun); return true;
+    return !fighting && state.phase === 'fight' && !paused;
   };
-  controls.onAutoRun = on => { autoRunBtn.classList.toggle('on', on); autoRunBtn.setAttribute('aria-pressed', String(on)); };
+  controls.onDoubleBig = () => controls.setAutoRun(!controls.autoRun);
+  controls.onAutoRun = on => { if (on) { usedBuilding('run'); if (told?.run) told = null; } autoRunBtn.classList.toggle('on', on); autoRunBtn.setAttribute('aria-pressed', String(on)); };
   autoRunBtn.addEventListener('pointerdown', e => e.preventDefault());
   holdTip(autoRunBtn, () => `<div class="head"><div class="ic bagic"><img src="${autoRunCv.toDataURL()}" alt=""></div><div><h3>Auto-run</h3><small>${controls.autoRun ? 'On' : 'Off'}</small></div></div>`
     + '<p class="what">Run on by yourself the way the camera faces. Swipe over your character to steer; tap again, or move yourself, to stop.</p>',
@@ -1676,22 +1685,22 @@ async function start() {
   // the bag you carry, painted, with its name and how full it is, your money, then its slots as a grid (empty ones dark),
   // each with a green up or red down arrow for a higher or lower item level than what's worn. Tap an item to compare it
   // and put it on (or discard it). Selling is done at a merchant (shopScreen).
-  const spare = () => trashOf(profile).filter(it => disenchant(it));
+  const spare = () => junkOf(profile).filter(it => disenchant(it));
   const bagScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     charFrom = from; if (profile.upgrade) did('gear');
     statsBtn.classList.add('hidden');
     const t = profile.bags ?? 0, name = t ? BAG.bags[t - 1].name : BAG.start;
     show(`<button id="bagclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Inventory</h1>
       <div class="baghead"><span class="bagpic">${bagImg(t)}</span><span><b>${name}</b><small>${profile.bag.length} / ${bagSize(profile)} slots</small></span><div class="purse">${money(profile.gold ?? 0)}</div></div>
-      <label class="ftick trash"><input type="checkbox" id="autotrash" ${profile.leaveTrash ? '' : 'checked'}><span>Auto loot trash</span></label>
+      <label class="ftick junk"><input type="checkbox" id="autojunk" ${profile.leaveTrash ? '' : 'checked'}><span>Auto loot junk</span></label>
       <div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
         return `<button class="cell${profile.fresh?.includes(it.id) ? ' dot' : ''}" data-item="${it.id}" aria-label="${it.name}">${itemIcon(it, 52)}${stackNo(it)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}${'<span class="cell empty"></span>'.repeat(Math.max(0, bagSize(profile) - profile.bag.length))}</div>
       ${PROFESSIONS.on ? `<button id="dustall" class="alt wide" ${spare().length ? '' : 'disabled'}>Disenchant spare gear${spare().length ? ` <small>${spare().length}</small>` : ''}</button>` : ''}
       ${nextBag(profile) ? `<small class="hint">Bigger bags are sold at the market.</small>` : ''}
       <button id="back">Back</button>`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-item]').forEach(el => el.addEventListener('click', () => itemTip(el, Number(el.dataset.item), () => bagScreen(from, true))));
-    $('autotrash').addEventListener('change', e => { profile.leaveTrash = !(e.target as HTMLInputElement).checked; saveProfile(profile); sfx.pick(); });
-    // Everything but the upgrades (as Sell trash) broken down at once.
+    $('autojunk').addEventListener('change', e => { profile.leaveTrash = !(e.target as HTMLInputElement).checked; saveProfile(profile); sfx.pick(); });
+    // Everything but the upgrades (as Sell junk) broken down at once.
     $('dustall')?.addEventListener('click', () => {
       const got: Mats = {};
       for (const it of spare()) { for (const [k, n] of Object.entries(disenchant(it)!) as [MatId, number][]) got[k] = (got[k] ?? 0) + n; discard(profile, it.id); }
@@ -1805,7 +1814,7 @@ async function start() {
     const all = collections(), c = all.find(x => x.id === colTab) ?? all[0], both = (c.id === 'companions' || c.id === 'mounts') && SHARED.on && characters().length > 1;
     show(`<button id="colclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Collections</h1>
       ${all.length > 1 ? `<div class="tabs shoptabs${all.length > 3 ? ' four' : ''}" style="grid-template-columns: repeat(${all.length}, 1fr)">${all.map(x => `<button class="${x === c ? 'on' : 'alt'}" data-col="${x.id}">${x.name}<small>${x.have} / ${x.all}</small></button>`).join('')}</div>` : ''}
-      ${both ? `<label class="ftick trash"><input type="checkbox" id="mineonly" ${mineOnly ? 'checked' : ''}><span>This character only</span></label>` : ''}
+      ${both ? `<label class="ftick junk"><input type="checkbox" id="mineonly" ${mineOnly ? 'checked' : ''}><span>This character only</span></label>` : ''}
       ${c.body()}
       <button id="back">Back</button>`, true, refresh);
     $('mineonly')?.addEventListener('change', e => { mineOnly = (e.target as HTMLInputElement).checked; sfx.pick(); collectionsScreen(from, true); });
@@ -2226,19 +2235,19 @@ async function start() {
     || (noMount() && (profile.gold ?? 0) >= MONEY.mount) || (!!profile.swiftRides && !profile.mounts?.some(id => mountDef(id).swift) && (profile.gold ?? 0) >= MONEY.swiftMount); };
   /** The merchant (Steve, 2026-12-18): your money, then its tabs, Sell (opened first: by far the more used; Mounts while you've riding and no mount), Bags and,
    *  once you've learnt riding, Mounts, with only those you've the riding for (Steve 2026-12-24).
-   *  Sell: your bag, tap an item to see it and what it fetches, then Sell; Sell trash (full width, no "Are you sure?",
+   *  Sell: your bag, tap an item to see it and what it fetches, then Sell; Sell junk (full width, no "Are you sure?",
    *  it shows what it all fetches: everything that isn't an upgrade). Buy: the next bag for sale (BAG), once your level's up to it. */
   let shopTab: 'sell' | 'buy' | 'mounts' = 'sell';
   const shopScreen = (refresh = false) => {
     statsBtn.classList.add('hidden');
     if (!refresh) shopTab = noMount() ? 'mounts' : 'sell';
-    const nb = nextBag(profile), trash = trashOf(profile), all = trash.reduce((t, it) => t + sellPrice(it), 0);
+    const nb = nextBag(profile), junk = junkOf(profile), all = junk.reduce((t, it) => t + sellPrice(it), 0);
     const tab = (k: typeof shopTab, n: string) => `<button class="${shopTab === k ? 'on' : 'alt'}" data-tab="${k}">${n}</button>`;
     const sellTab = `<h2>Inventory <small>${profile.bag.length} / ${bagSize(profile)}</small></h2>${profile.bag.length ? '<small class="hint">Tap an item to sell it.</small>' : ''}
       ${profile.bag.length ? `<div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
         return `<button class="cell" data-sell="${it.id}" aria-label="${esc(it.name)}">${itemIcon(it, 52)}${stackNo(it)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}</div>`
         : '<small class="hint">Your bag is empty.</small>'}
-      <button id="sellall" class="alt wide" ${trash.length ? '' : 'disabled'}>Sell trash${trash.length ? ` <small>${money(all)}</small>` : ''}</button>`;
+      <button id="sellall" class="alt wide" ${junk.length ? '' : 'disabled'}>Sell junk${junk.length ? ` <small>${money(all)}</small>` : ''}</button>`;
     const buyTab = `${nb ? `<div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${bagImg((profile.bags ?? 0) + 1)}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price, profile.gold ?? 0)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : '<small class="hint">You have every bag.</small>'}`;
     const forSale = FOR_SALE.filter(id => canRide(profile, id) && !profile.mounts?.includes(id));
     const mountsTab = `<div class="stall">${forSale.length ? mountGrids(forSale, swift => ` · ${money(swift ? MONEY.swiftMount : MONEY.mount, profile.gold ?? 0)} each`) : `<small class="hint">${profile.swiftRides ? 'You have every mount sold here.' : 'You have every mount you can ride.'}</small>`}</div>`;
@@ -2263,8 +2272,8 @@ async function start() {
       shopScreen(true);
     });
     wireMounts(() => shopScreen(true), true);
-    // Sell trash (Steve, 2026-12-20): everything but the upgrades goes, straight away (Steve, 2026-12-18: no "Are you sure?").
-    $('sellall')?.addEventListener('click', () => { if (sellTrash(profile)) sfx.sell(); shopScreen(true); });
+    // Sell junk (Steve, 2026-12-20): everything but the upgrades goes, straight away (Steve, 2026-12-18: no "Are you sure?").
+    $('sellall')?.addEventListener('click', () => { if (sellJunk(profile)) sfx.sell(); shopScreen(true); });
     $('shclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => { overlay.classList.remove('on', 'page'); paused = false; last = performance.now(); setTimeout(keepRun, 0); });
   };
@@ -2522,7 +2531,7 @@ async function start() {
     on('sqarrow', () => localStorage.setItem(QARROW_KEY, qArrowOn() ? '0' : '1'));
     on('srifts', () => localStorage.setItem(RIFTS_KEY, riftsAny() ? '0' : '1'));
     on('stips', () => localStorage.setItem(TIPS_KEY, tipsOn() ? '0' : '1'));
-    on('shints', () => { done.clear(); keepHints(done); movedFor = 0; profile.hints = profile.hints?.filter(h => h !== 'cool' && h !== 'short'); saveProfile(profile); localStorage.setItem(TIPS_KEY, '1'); }); // (each shown again as it's next needed, helper tips back on for them)
+    on('shints', () => { done.clear(); keepHints(done); movedFor = 0; profile.hints = profile.hints?.filter(h => h !== 'cool' && h !== 'short' && h !== 'run'); saveProfile(profile); localStorage.setItem(TIPS_KEY, '1'); }); // (each shown again as it's next needed, helper tips back on for them)
     on('slefty', () => { localStorage.setItem(LEFTY_KEY, lefty() ? '0' : '1'); placeButtons(); });
     on('spad', () => { // (Drag → Joystick → Arrows; a tablet has no Drag)
       const m = moveMode(), next: MoveMode = m === 'drag' ? 'pad' : m === 'pad' ? 'arrows' : isTablet(innerWidth, innerHeight) ? 'pad' : 'drag';
@@ -2986,7 +2995,7 @@ async function start() {
           prev = state;
           const inp = toWorld(controls.read());
           if (ghosting() && (movedFor > 0 || inp.move.x || inp.move.z) && movedFor < HINT.moved) movedFor += TICK; // (from their first step: guide)
-          inp.bagFull = profile.bag.length >= bagSize(profile); inp.bagRoom = Math.max(0, bagSize(profile) - profile.bag.length); inp.stacks = openStacks(profile); inp.noTrash = profile.leaveTrash; inp.raresGot = raresSlain(); // (gear looted past it stays in the body) // (a quest's reward then lands at your feet, and loot stays on the ground)
+          inp.bagFull = profile.bag.length >= bagSize(profile); inp.bagRoom = Math.max(0, bagSize(profile) - profile.bag.length); inp.stacks = openStacks(profile); inp.noJunk = profile.leaveTrash; inp.raresGot = raresSlain(); // (gear looted past it stays in the body) // (a quest's reward then lands at your feet, and loot stays on the ground)
           if (pendingTrack !== undefined) { inp.track = pendingTrack; pendingTrack = undefined; }
           if (pendingAbandon !== null) { inp.abandon = pendingAbandon; pendingAbandon = null; }
           if (pendingTalk !== null) { inp.talk = pendingTalk; inp.pick = pendingPick; pendingTalk = null; pendingPick = 0; }
@@ -3005,6 +3014,8 @@ async function start() {
           state.wake = cameraMode() === 'behind' ? BEHIND.wake : undefined;
           const r = step(state, inp);
           state = r.state;
+          const by = state.player.pos, was = prev.player.pos;
+          straight = state.phase === 'fight' && (inp.move.x || inp.move.z) && !controls.autoMoving ? runOn(straight, inp.move, Math.hypot(by.x - was.x, by.z - was.z) > TICK ? TICK : 0, HINT.sway) : null;
           acc -= TICK;
           view.impacts(prev, state);
           track(r.events, prev);

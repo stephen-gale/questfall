@@ -14,7 +14,7 @@ repo, so progress survives a cleared browser and moves between devices, a run in
 | Mini map: north up (default), or turns (Settings → Mini map) | `warrior-mapnorth` | `src/main.ts` |
 | The waypoint arrow, on or off (Settings → Waypoint arrow; off by default) | `warrior-guide` | `src/main.ts` |
 | The quest arrow round you, on or off (Settings → Quest arrow; on by default) | `questfall-quest-arrow` | `src/main.ts` |
-| Helper tips on or off: the bag-full reminder, the red lines for an ability not ready or short of its resource (Settings → Helper tips; on by default) | `laststand-tips` | `src/main.ts` |
+| Helper tips on or off: the bag-full reminder, the red line for an ability short of its resource (Settings → Helper tips; on by default) | `laststand-tips` | `src/main.ts` |
 | The new players' hints already done, for every character on this device (Settings → Reset hints empties it; not part of the GitHub save) | `laststand-hints` | `src/ui/hints.ts` |
 | Lifetime stats (the character's), which feed its achievements, and the achievements it has earned (`earned`: id → when) | `warrior-stats` | `src/ui/stats.ts` |
 | Account-wide stats: every character's rolled up afresh as the game opens (counts summed, bests kept), so a deleted character's go with them (Steve 2026-12-26). Its own are only the time played (deleted characters' too; at the foot of the character select) and when the achievements that were shared till 2026-12-26 were `earned`, read once to date each character's own; part of the GitHub save | `warrior-account` | `src/ui/stats.ts` |

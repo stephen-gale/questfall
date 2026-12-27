@@ -46,6 +46,17 @@ export function hintDue(n: Now, done: ReadonlySet<HintId>): HintId | null {
   return next && (next === turnIn || next === 'move' || n.first && next === 'board' || n.map && next === 'map' || !done.has(next)) ? next : null;
 }
 
+/** A run one way: which way it set off (a unit vector), and for how long (s). */
+export interface Straight { x: number; z: number; time: number }
+/** The run, pushed on the way `push` for `dt` s more (0: held up by something, so it waits): afresh if that's off the way it began, or over with no push.
+ *  By the push, not the ground covered: a wall slid along or a tree gone round is still the same run. */
+export function runOn(run: Straight | null, push: { x: number; z: number }, dt: number, sway: number): Straight | null {
+  const d = Math.hypot(push.x, push.z);
+  if (!d) return null;
+  const x = push.x / d, z = push.z / d;
+  return run && x * run.x + z * run.z >= Math.cos(sway) ? { ...run, time: run.time + dt } : { x, z, time: dt };
+}
+
 export const HINTS_KEY = 'laststand-hints';
 /** What's been done on this device. Till anything's kept there, a player with a character already past `veteran` has done it all, and
  *  one below it what that character was shown when each kept their own. */
