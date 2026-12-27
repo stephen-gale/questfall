@@ -1,6 +1,7 @@
 // How the later skills (engine/skills.ts) look and sound: what falls out of the sky, the ground they leave burning,
 // the totems, and the flash as each lands, each in its own colour (its button's, ARCHER_GLYPH). What falls is
 // drawn with the spells in flight (burst.ts) and each patch of ground is one disc, so a pack under a storm stays cheap.
+import { flatten } from './tread';
 import * as THREE from 'three';
 import { BONUSES } from '../engine/sets';
 import { SKILLS, SKILL_FALL, type Skill, type SkillId } from '../engine/skills';
@@ -101,6 +102,7 @@ export class SkillFx {
         const k = look(e.id), big = (k.damage ?? 0) >= 2 || e.id === 'heroicleap', sound = SKILL_SOUNDS[e.id].land;
         if (sound) sfx.cue(sound);
         this.looks.land(e.id, this.spot(e.pos), e.radius, e.to?.map(this.spot));
+        if (e.radius && !e.to) flatten(e.pos.x, e.pos.z, e.radius, big ? 1 : 0.6); // (the grass thrown flat: tread.ts)
         if (e.to || e.radius && !k.ground) { this.fx.kick(big ? 0.6 : 0.3); buzz(e.to ? 25 : big ? 40 : 22); } else if (big) { this.fx.kick(0.3); buzz(20); }
         if (k.next || k.petNext) buzz(15);
         break;

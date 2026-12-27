@@ -1,5 +1,9 @@
 import { baked } from './bake';
 import { dress } from './gearLook';
+import { blowCloak, ownCape } from './cloak';
+import { graze, grazes, grazing, ungraze, type Grazing } from './grazing';
+import { stirTime } from './stirring';
+import { flatten, tread, updateTread } from './tread';
 import { isRanged, isCaster, type ClassId, type GearSlot, type Item, type Style } from '../engine/loot';
 // Draws the game: interpolates positions between ticks, picks each model's animation from its state (attacks are
 // scrubbed frame-exactly to the combat timings), shows wind-up telegraphs, and turns events into hits you can feel.
@@ -28,7 +32,7 @@ import { QUESTS, con, killQuest, type Con, type QuestDef } from '../engine/talen
 import type { Rarity } from '../engine/loot';
 import type { Enemy, GameEvent, Shot, State, Vec } from '../engine/types';
 import { buzz, missileOf, sfx } from './audio';
-import { scapeOf, stepOf } from './soundscape';
+import { scapeOf, stepOf, type Ground } from './soundscape';
 import { MOVE_SOUNDS, SKILL_SOUNDS } from './skillSounds';
 import { Fx } from './fx';
 import { Meteors } from './meteors';
@@ -64,6 +68,7 @@ import { FAR_LOOK } from './farLooks';
 import { actOf, beastActOf, RECOIL, STORM, stormOf, type Act } from './skillMoves';
 import { blowOf, dipAt, gaitOf, goAt, moveOf, onBeat, turnsOf, type Gait } from './moves';
 import { Warmer } from './warm';
+import { LavaLife } from './lava';
 import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, TABLET, U, applyLook, aimAt, applyTone, blobMesh, flatDisc, ON_GROUND, gradeColour, markMob, outline, outlineFor, quickShaders, showOutlines } from './gfx';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -74,6 +79,11 @@ function clipTime(t: number, windup: number, rest: number, from: number, impact:
   if (t < windup) return lerp(from, impact, t / windup);
   return lerp(impact, to, Math.min(1, (t - windup) / rest));
 }
+
+/** A blow's jolt: how far it leans (rad) and is shoved (m) by one of full weight, how fast that fades and rocks (a second). */
+const JOLT = { lean: 0.24, shove: 0.13, fade: 11, rock: 15 } as const;
+/** What each ground gives off under your feet (0: the ground's own dust); the rest, nothing. */
+const HEELS: Partial<Record<Ground, number>> = { snow: 0xffffff, desert: 0, cove: 0, canyons: 0, barrens: 0, peaks: 0, crater: 0, plague: 0 };
 
 interface EnemyView {
   k: number; // how big it is for what lands on it (1: a man): skillLooks.ts
@@ -104,6 +114,12 @@ interface EnemyView {
   aloft?: boolean;
   /** How far down in the water it stands (m), and whether its shadow's hidden for that. */
   id: number; sunk: number; shadeless?: boolean;
+  /** The jolt of the last blow it took: which way, how hard, how long ago (s). */
+  jolt?: { x: number; z: number; k: number; t: number };
+  /** Its head, down to the grass or up watching you (grazing.ts); null if its neck won't. */
+  graze?: Grazing | null;
+  /** Where it was last frame, and how fast it's going (m/s). */
+  trod?: { x: number; z: number; going: number };
 }
 
 /** A body left lying (bodies.ts). */
@@ -1001,6 +1017,7 @@ export class View {
 
   /** The zone's drifting particles (gfx.ts). */
   private ambient = new Ambient();
+  private lava = new LavaLife(this.scene); // the lava's bubbles and sparks
   /** Put the Graphics settings into effect (gfx.ts; Settings → Graphics). Anti-aliasing waits for the next launch. */
   applyGfx() {
     const sun = this.sun, q = GFX.shadows === 'high' && this.lite ? 'low' : GFX.shadows;
@@ -1598,12 +1615,15 @@ export class View {
       if (d > 3) this.lastStep = { x: px, z: pz, walked: 0 }; // a teleport or a new run
       else if (p1.action.kind !== 'charge') {
         this.lastStep.walked += d; this.lastStep.x = px; this.lastStep.z = pz;
-        if (this.lastStep.walked > (p1.mounted ? 1.1 : 1.4) && cur.phase === 'fight') { this.lastStep.walked = 0; const k = zoneKind(cur.worldSeed), g = stepOf(k, cur.place); if (wet > 0.3) { sfx.wade(p1.mounted); if (!inTar(px, pz)) this.fx.drops(px, pz, p1.mounted ? 0.6 : 0.35, p1.mounted ? 7 : 4); } else if (p1.mounted) sfx.ridden(g, this.steed?.kind.foot ?? 'hoof'); else sfx.step(g, scapeOf(k, cur.place).echo); }
+        if (this.lastStep.walked > (p1.mounted ? 1.1 : 1.4) && cur.phase === 'fight') { this.lastStep.walked = 0; const k = zoneKind(cur.worldSeed), g = stepOf(k, cur.place); this.heelDust(g, px, pz, p1.mounted, wet); if (wet > 0.3) { sfx.wade(p1.mounted); if (!inTar(px, pz)) this.fx.drops(px, pz, p1.mounted ? 0.6 : 0.35, p1.mounted ? 7 : 4); } else if (p1.mounted) sfx.ridden(g, this.steed?.kind.foot ?? 'hoof'); else sfx.step(g, scapeOf(k, cur.place).echo); }
       } else { this.lastStep.x = px; this.lastStep.z = pz; }
     } else this.lastStep = { x: px, z: pz, walked: 0 };
     this.ghostly(cur); this.playerShadow.visible = !this.ghosted && wet < SHADE_WET;
     this.lastDt = dt; this.animatePlayer(cur);
     this.player.mixer.update(dt);
+    if (!this.cloaks.has(this.player)) { this.cloaks.add(this.player); ownCape(this.player); }
+    blowCloak(this.player, px, pz, this.player.root.rotation.y, dt, cur.phase === 'dead');
+    if (this.alt < 0.5 && !this.ghosted) { const go = dt > 0 ? 1 / dt : 0; tread(px, pz, p1.mounted ? 0.95 : 0.7, (px - this.trod.x) * go, (pz - this.trod.z) * go, dt); } this.trod = { x: px, z: pz };
     if (this.steed?.fig.root.visible) { this.steed.fig.mixer.update(dt); sit(this.steed, this.player, this.player.root); }
     if (this.shotAt >= 0) this.shotAt += dt;
     if (this.act) this.act.t += dt;
@@ -1651,12 +1671,23 @@ export class View {
       v.dead = e.state === 'dead' || e.state === 'lying'; v.fights = !v.dead && e.state !== 'idle' && e.state !== 'home' && e.state !== 'spawn';
       if (e.thrown) this.fling(v, e.thrown, e0.state === 'dead' ? lerp(e0.t, e.t, alpha) : 0, x, z);
       this.wading(v, x, z, dt);
+      if (v.jolt) this.joltOf(v, v.jolt, dt);
+      { const t = v.trod ??= { x, z, going: 0 }; if (dt > 0) { // (the grass bends the way it goes: tread.ts)
+        const gx = (x - t.x) / dt, gz = (z - t.z) / dt; t.going = Math.hypot(gx, gz); t.x = x; t.z = z;
+        if (!v.dead && t.going > 0.4 && !ALOFT.has(v.type)) tread(x, z, Math.min(1.3, 0.35 * v.k + 0.2), gx, gz, dt);
+      } }
       // (Far off, a mob's animation is stepped every second or fourth frame, with the time saved up, so the many more in
       // sight since the view went further cost little: at that size nobody sees the difference.)
       v.animDt += dt;
       const far = Math.hypot(x - this.camera.position.x, z - this.camera.position.z), every = far > 75 ? 4 : far > 45 ? 2 : 1;
       { const plain = this.cameraMode === 'behind' && far > (v.plain ? 40 : 44); if (plain !== !!v.plain) { v.plain = plain; if (plain) v.fig.root.traverse(o => { if (o.userData.outline) o.visible = false; }); else showOutlines(v.fig.root); } } // (an outline there is finer than a pixel, and as dear as the mob)
-      if (v.fig.root.visible && (this.frameN + e.id) % every === 0) { v.fig.mixer.update(v.animDt); v.animDt = 0; } // (off the screen, not at all: caught up as it comes on, below)
+      if (v.fig.root.visible && (this.frameN + e.id) % every === 0) {
+        if (v.graze === undefined) v.graze = grazes(v.type) && e.state === 'idle' && v.animDt > 0 ? grazing(v.fig, v.type, e.id) : undefined;
+        if (v.graze) ungraze(v.graze);
+        v.fig.mixer.update(v.animDt);
+        if (v.graze) { let you = Math.atan2(px - x, pz - z) - v.fig.root.rotation.y; you -= Math.round(you / (Math.PI * 2)) * Math.PI * 2; graze(v.graze, v.animDt, e.state === 'idle' && v.trod!.going < 0.3, cur.phase === 'fight' ? Math.hypot(px - x, pz - z) : 99, you); }
+        v.animDt = 0;
+      } // (off the screen, not at all: caught up as it comes on, below)
       if (v.blaze && v.fig.root.visible) blaze({ fig: v.fig, speed: e.state === 'dead' ? 0 : v.pace, blaze: v.blaze });
       v.flashT = Math.max(0, v.flashT - realDt);
       if (v.fig.root.visible) this.looks.wears(e, x, z, v.k, this.cls, realDt);
@@ -1692,7 +1723,7 @@ export class View {
     const snap = 40 * SHADOW_REACH[GFX.shadowDist] / this.sun.shadow.mapSize.x, sx = Math.round(px / snap) * snap, sz = Math.round(pz / snap) * snap;
     this.sun.position.set(sx - 8, 26, sz + 6); // high, a little west: short midday shadows
     this.sun.target.position.set(sx, 0, sz - 4);
-    this.fx.update(realDt); this.fx.ripples.update(dt);
+    this.fx.update(realDt); this.fx.ripples.update(dt); this.lava.update(px, pz, dt); updateTread(px, pz, dt); stirTime(this.time);
     this.updateCamera(px, pz, this.player.root.rotation.y, realDt);
     updateLight(px, pz, this.lampsIn(), this.lightsMoving(), realDt, this.time);
     U.time.value = GLEAM.value = this.time; this.ambient.update(px, pz, this.camera, this.renderer.domElement.height);
@@ -2008,6 +2039,22 @@ export class View {
     if (wet > 0.02 && v.fig.root.visible && !v.aloft && (v.seen ?? 1) === 1) this.fx.ripples.wade(v.id, x, z, Math.min(2.2, ENEMIES[v.type].radius * (v.fig.body.userData.grown as number)), wet * (v.dead ? 0.45 : 1), dt, inTar(x, z));
   }
 
+  private cloaks = new WeakSet<Figure>(); private trod = { x: 0, z: 0 };
+  /** Knocked back by a blow, over whatever it's doing (Steve, 2026-12-27: "Do all 7"): its body rocks away from it and back, and is shoved a hand's breadth. Only for show. */
+  private joltOf(v: EnemyView, j: NonNullable<EnemyView['jolt']>, dt: number) {
+    const e = Math.exp(-j.t * JOLT.fade) * Math.cos(j.t * JOLT.rock); j.t += dt;
+    if (j.t > 0.4 || v.dead) { v.jolt = undefined; return; }
+    const k = e * j.k * (v.last === 'hurt' ? 0.5 : 1) / Math.max(1, v.k) ** 1.3, a = v.fig.root.rotation.y, on = j.x * Math.sin(a) + j.z * Math.cos(a), side = j.x * Math.cos(a) - j.z * Math.sin(a);
+    v.fig.body.rotation.x += JOLT.lean * k * on; v.fig.body.rotation.z -= JOLT.lean * k * side;
+    v.fig.root.position.x += j.x * JOLT.shove * k; v.fig.root.position.z += j.z * JOLT.shove * k;
+  }
+  /** What your feet, or your mount's, kick up off dry ground: dust, sand, ash or snow. */
+  private heelDust(g: Ground, x: number, z: number, mounted: boolean, wet: number) {
+    const c = HEELS[g]; if (c === undefined || wet > 0.05) return;
+    const back = this.player.root.rotation.y, d = mounted ? 0.9 : 0.25;
+    this.fx.smoke.puff(x - Math.sin(back) * d, z - Math.cos(back) * d, mounted ? 0.3 : 0.12, mounted ? 2 : 1, c || this.fx.rubble.dust(), { size: mounted ? 0.62 : 0.42, up: mounted ? 0.5 : 0.35, out: 0.35, alpha: g === 'snow' ? 0.34 : 0.27, life: 0.6, y: 0.12 });
+  }
+
   private animateEnemy(v: EnemyView, e: Enemy, x: number, z: number, dt: number) {
     const c = CLIPS[v.type], d = ENEMIES[e.type], f = v.fig;
     const moved = Math.hypot(x - v.lastPos.x, z - v.lastPos.y) / Math.max(dt, 1e-4);
@@ -2314,6 +2361,7 @@ export class View {
         case 'hit': {
           const v = this.enemies.get(e.id);
           if (v) v.flashT = e.heavy ? 0.1 : 0.07;
+          if (v && e.kind !== 'bleed' && e.kind !== 'thorns') { const d = Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) || 1, k = (e.kind === 'pet' ? 0.35 : e.heavy ? 1 : e.kind === 'strike' ? 0.5 : 0.75) * (e.crit ? 1.4 : 1); v.jolt = { x: (e.pos.x - p.pos.x) / d, z: (e.pos.z - p.pos.z) / d, k: v.jolt && v.jolt.t < 0.05 ? Math.max(k, v.jolt.k) : k, t: 0 }; }
           if (e.kind === 'pet') {
             // Her pet's bite: smaller, softer than her own hits (no shake or buzz), its number in a pet's colour.
             const w = at(e.pos.x, e.pos.z, 1);
@@ -2518,7 +2566,7 @@ export class View {
         case 'thunderclap': {
           // The slam: a crack of thunder, a bright shockwave out to its full reach, dust and sparks, a big shake.
           if (this.cls === 'knight') sfx.thunderclap(); else sfx.cue(MOVE_SOUNDS[ownMove(this.cls, 'thunderclap')] ?? 's_blast', 0.85, { wet: 0.25 });
-          buzz([40, 30, 60]); this.fx.kick(0.85);
+          buzz([40, 30, 60]); this.fx.kick(0.85); flatten(e.pos.x, e.pos.z, e.radius); // (and the grass laid flat round him)
           const c = at(e.pos.x, e.pos.z, 0);
           if (this.looks.land(ownMove(this.cls, 'thunderclap'), { x: e.pos.x, z: e.pos.z, k: 1 }, e.radius)) break;
           this.fx.ring(c, e.radius, 0xbfe0ff, 0.5, 0.45);
@@ -2751,7 +2799,7 @@ export class View {
    *  follows you so you can always see. */
   private buildCaveBits(s: State) {
     this.scene.remove(this.caveBits); this.caveBits.traverse(o => (o as THREE.Mesh).geometry?.dispose());
-    this.caveBits = new THREE.Group(); this.fires = []; this.fireGlow = []; this.poolLamps = [];
+    this.caveBits = new THREE.Group(); this.fires = []; this.fireGlow = []; this.poolLamps = []; this.lava.clear();
     this.scene.add(this.caveBits);
     for (const c of zone(s.worldSeed).dungeons) this.buildDungeonBits(c);
     { const c = zone(s.worldSeed).dungeons[0]; this.fx.rubble.ground(c?.kind, c?.hall); } // (what a blow breaks up out of the ground here)
@@ -2810,7 +2858,8 @@ export class View {
     const molten = new Set([...c.lava].filter(k => !c.deep.has(k)));
     if (!molten.size) return;
     const fel = c.kind === 'felwood' || c.zone === 'shadowmoon'; // (and Shadowmoon's)
-    this.caveBits.add(wetSheet('lava', molten, new Set(), { shallow: fel ? 0x3ce018 : 0xff4a08, deep: fel ? 0xc0ff50 : 0xffb030, glow: 0, bank: fel ? 0x0a140a : 0x1a0e0c, glint: 0, foam: 0, murk: 1 }, 0.05, 2));
+    this.caveBits.add(wetSheet('lava', molten, new Set(), { shallow: fel ? 0x34d014 : 0xff4a08, deep: fel ? 0xc0ff50 : 0xffb838, glow: 0, bank: fel ? 0x0a140a : 0x1a0e0c, glint: 0, foam: 0, murk: 1 }, 0.05, 2));
+    this.lava.lay(molten, fel ? 0x34d014 : 0xff4a08, fel ? 0xc0ff50 : 0xffc040, fel ? 0x50ff30 : 0xff7a28);
     for (const cell of molten) { const [cx, cz] = cell.split(',').map(Number); if (cx % 3 || cz % 3) continue; this.poolLamps.push({ x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL, r: 11, colour: fel ? 0x50ff30 : 0xff6a28, kind: 'fire' }); }
   }
   /** The light the zone's lava throws. */

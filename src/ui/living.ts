@@ -9,7 +9,7 @@ import { U } from './gfx';
 import { paintTiles } from './paint';
 import { SURFACES } from './surfaces';
 import { loadGround, packOf } from './tiles';
-import { wavesTex } from './water';
+import { LAVA_SKIN, wavesTex } from './water';
 
 type Part = { geometry: THREE.BufferGeometry; matrix: THREE.Matrix4 };
 /** What a triangle is, as its corners carry it to the shader. */
@@ -128,7 +128,7 @@ const mat2 LIVE_TURN = mat2(0.8, -0.6, 0.6, 0.8);`)
 }
 
 /** Each kind's colour on the screen, from `c` its own. */
-const LIVE = `
+const LIVE = `${LAVA_SKIN}
 vec3 livePale(vec3 c, float k) { return mix(c, vec3(1.0), k); }
 // A pool's edge: how far in from it this is (m); round, or square (its z half given as less than 0).
 float liveShore() { vec2 h = abs(vLive.zw), p = vLive.xy; float round = (1.0 - length(p / h)) * min(h.x, h.y); return max(round, 0.0); }
@@ -163,12 +163,14 @@ vec3 liveSlime(vec3 c) {
 }
 vec3 liveMelt(float heat, vec3 c) { return mix(vec3(0.13, 0.07, 0.06), mix(c * vec3(0.95, 0.55, 0.45), livePale(c, 0.35) * vec3(1.05, 1.0, 0.75), smoothstep(0.45, 1.0, heat)), smoothstep(0.08, 0.5, heat)); }
 vec3 liveLava(vec3 c) {
-  vec2 p = vSeeWorld.xz; float t = uLiveT, e = liveShore(), s = clamp(min(vLive.z, vLive.w) / 4.0, 0.35, 1.0);
-  vec4 lo = texture2D(tWaves, p / 11.0 + t * 0.003); vec2 flow = vec2(0.012, 0.008) * t + (lo.rg - 0.5) * 0.25;
-  float big = texture2D(tWaves, p / (10.0 * s) + flow).b, small = texture2D(tWaves, LIVE_TURN * p / (4.5 * s) + flow * 1.7).b, hot = lo.a, open = 0.22 + 0.5 * smoothstep(0.35, 0.7, hot);
-  float heat = max(1.0 - smoothstep(open * 0.15, open * 1.2, big), (1.0 - smoothstep(0.0, 0.25, small)) * 0.42) * (0.88 + 0.12 * sin(t * 1.3 + lo.a * 14.0));
-  heat = max(heat, (1.0 - smoothstep(0.0, 0.28 * s + 0.06, e)) * 0.62);
-  return liveMelt(heat, c);
+  vec2 p = vSeeWorld.xz; float t = uLiveT, e = liveShore(), s = clamp(min(vLive.z, vLive.w) / 4.0, 0.3, 1.0); vec3 hot = livePale(c, 0.35) * vec3(1.05, 1.0, 0.75);
+  vec3 o = lavaSkin(p, t, s, 1.0 - smoothstep(0.0, 0.35 * s + 0.06, e), c * vec3(1.0, 0.72, 0.6), hot);
+  // (A bubble now and then: its skin swells up dark, glowing at the foot, and goes in a flash.)
+  vec2 q = p / (2.2 * s), cell = floor(q); float h = fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5), life = fract(t * (0.12 + 0.1 * h) + h * 7.0) * 2.5;
+  float R = 0.2 * sqrt(min(life, 1.0)) * step(0.4, h), d = length(fract(q) - vec2(0.3 + 0.4 * h, 0.3 + 0.4 * fract(h * 17.0)));
+  if (R > 0.02 && life < 1.0) o = mix(o, mix(c * vec3(0.42, 0.2, 0.2), hot, smoothstep(0.45, 1.0, d / R)), smoothstep(R, R - 0.03, d));
+  else if (h > 0.4 && life < 1.25) { float k = (life - 1.0) * 4.0; o += hot * exp(-pow((d - 0.18 - 0.22 * k) / 0.05, 2.0)) * (1.0 - k); }
+  return o;
 }
 vec3 liveFalls(vec3 c, float what) {
   float thick = what > 0.5 ? 1.0 : 0.0, t = uLiveT * (thick > 0.5 ? 0.22 : 1.0), x = vLive.x, y = vSeeWorld.y;

@@ -15,6 +15,7 @@ import { worn } from './footings';
 import { CELL, cellProps, dungeonAt, openness, townsIn, zone, type Zone } from '../engine/world';
 import { inTown } from '../engine/town';
 import { COVER_DENSITY, GFX } from './gfx';
+import { TREAD_GLSL, treadUniforms } from './tread';
 
 const CHUNK = 24, LOAD = 38, UNLOAD = 52, PER_FRAME = 2;
 /** Pieces drawn at this share of the sizes they're built at, sized to the hero (about 1.65 m, short in the leg) as WoW's
@@ -573,14 +574,21 @@ function coverMaterial() {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   const before = m.onBeforeCompile.bind(m);
   m.onBeforeCompile = (sh, r) => {
-    sh.uniforms.uTime = TIME;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aSG;\nvarying float vGlow;\nuniform float uTime;')
+    sh.uniforms.uTime = TIME; treadUniforms(sh);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute vec2 aSG;\nvarying float vGlow;\nuniform float uTime;\n${TREAD_GLSL}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
   vGlow = aSG.y;
   { float ph = uTime * 1.3 + position.x * 0.31 + position.z * 0.23;
     float gust = 0.6 + 0.4 * sin(uTime * 0.37 + position.x * 0.05);
     transformed.x += aSG.x * gust * (0.055 * sin(ph) + 0.02 * sin(ph * 2.7));
-    transformed.z += aSG.x * gust * 0.035 * cos(ph * 1.1); }`);
+    transformed.z += aSG.x * gust * 0.035 * cos(ph * 1.1);
+    if (aSG.x > 0.0) { // (a gust going over lays it down before it, paler; whoever goes through bends it away: tread.ts)
+      float roll = gustOf(position.xz); vec2 trod = treadOf(position.xz); float down = min(1.0, length(trod));
+      transformed.xz += aSG.x * (vec2(0.15, 0.07) * roll * (1.0 - down) + trod * 0.34); transformed.y *= 1.0 - 0.62 * down * min(1.0, aSG.x * 1.6) - 0.1 * roll * aSG.x;
+#ifdef USE_COLOR
+      vColor.rgb *= 1.0 + aSG.x * (0.42 * roll - 0.16 * down);
+#endif
+    } }`);
     // (Lit from either side alike: a blade's back is no darker than its front.)
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlow;')
       .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0;\nvec3 normal = normalize( vNormal );\nvec3 nonPerturbedNormal = normal;')
