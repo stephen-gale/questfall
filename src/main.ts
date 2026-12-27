@@ -1059,11 +1059,11 @@ async function start() {
     if (state.givers.some(g => isErrand(g.quest))) need.add('town');
     const cleared = (k: ZoneKind) => state.bounty && need.has(k) && k !== 'town' && allDone(state, k); // (its quests done: edged green, below those still to do (Steve 2026-12-20))
     const level = (k: ZoneKind) => zoneLevelOf(state, k), home = RACE_HOME[raceOf(profile)];
-    const doing = (k: ZoneKind) => { const l = state.givers.filter(g => g.where === k && (g.status === 'taken' || g.status === 'done')); return !l.length ? '' : cleared(k) ? 'Quests complete' : l.length === 1 ? '1 quest' : `${l.length} quests`; };
+    const goal = '<span class="goal">Quest objective</span>'; // (under the name of wherever a quest you hold sends you, the city too: Steve 2026-12-27)
     const rank = (k: ZoneKind) => (qz(k) ? 3 : cleared(k) ? 1 : need.has(k) ? 2 : 0); // (the quests' zone on top, a row to itself)
     paused = true;
     const own = RACE_CITY[raceOf(profile)], cities = capitals(state).sort((a, b) => Number(b === own) - Number(a === own)), errandAt = need.has('town') && hereKind(state) !== 'town' ? cities[0] : null; let allCities = false;
-    const cityRow = (c: City) => `<button class="zone${c === errandAt ? ' need' : ''}" data-city="${c}">${cityIcon(c)}<span class="zt"><b>${CITY_LABEL[c]}</b></span></button>`;
+    const cityRow = (c: City) => `<button class="zone${c === errandAt ? ' need' : ''}" data-city="${c}">${cityIcon(c)}<span class="zt"><b>${CITY_LABEL[c]}</b>${c === errandAt ? goal : ''}</span></button>`;
     const rows = () =>
       // (Your race's own capital, and your side's others when they're asked for: Steve 2026-12-26.)
       cities.filter(c => c === own).map(cityRow).join('')
@@ -1071,7 +1071,7 @@ async function start() {
       + (allCities ? cities.filter(c => c !== own).map(cityRow).join('') : '')
       // (One to a row, full width; those a taken quest needs, or the city with one to hand in, first and edged gold.)
       + [...flights(state)].filter(k => k !== 'town' && (rank(k) || flyShown.has(con(level(k), state.level))))
-        .sort((a, b) => rank(b) - rank(a) || level(b) - level(a) || Number(b === home) - Number(a === home)).map(k => `<button class="zone${cleared(k) ? ' cleared' : need.has(k) ? ' need' : ''}${qz(k) ? ' quest' : ''}${zoneLock(state, k) ? ' low' : ''}" data-zone="${k}">${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b>${levelLine(k, doing(k))}${zoneLock(state, k) ? `<span class="unlock">Quests from level ${zoneLock(state, k)!.level}</span>` : ''}</span></button>`).join('');
+        .sort((a, b) => rank(b) - rank(a) || level(b) - level(a) || Number(b === home) - Number(a === home)).map(k => `<button class="zone${cleared(k) ? ' cleared' : need.has(k) ? ' need' : ''}${qz(k) ? ' quest' : ''}${zoneLock(state, k) ? ' low' : ''}" data-zone="${k}">${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b>${need.has(k) && !cleared(k) ? goal : ''}${levelLine(k, cleared(k) ? 'Quests complete' : '')}${zoneLock(state, k) ? `<span class="unlock">Quests from level ${zoneLock(state, k)!.level}</span>` : ''}</span></button>`).join('');
     questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
       + `<div class="sfilter"><button class="alt" aria-expanded="false">Filters <span class="caret">▾</span></button><div class="menu" hidden>${HARDNESS.map(([c, name]) => `<label><input type="checkbox" data-con="${c}" ${flyShown.has(c) ? 'checked' : ''}><span class="con ${c}">${name}</span></label>`).join('')}</div></div>`
       + `<div class="zones">${rows()}</div></div>`; // (no "New town": the city is one, hand-built, Steve 2026-12-16)
