@@ -6,6 +6,7 @@
 #   k = Kit('lm_dragon_skeleton'); k.tube([...], [...], BONE); ...; k.export(out_dir)
 import bpy, bmesh, math, random, os
 from mathutils import Vector, Matrix, noise
+from matter import matters
 
 def rgb(h):
     """A colour from hex, in linear light (what Blender and glTF keep)."""
@@ -207,11 +208,11 @@ class Kit:
         bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
 
     def export(self, out_dir, fix_ground=False):
-        mats = {}
+        mats = {}; of = matters()
         def mat_for(paint):
-            key = ('glow', paint.glow) if paint.glow else ('body',)
+            key = ('glow', paint.glow) if paint.glow else ('body', of.get(id(paint), ''))
             if key in mats: return mats[key]
-            name = f'{self.name}_glow' if paint.glow and len([k for k in mats if k[0] == 'glow']) == 0 else (f'{self.name}_glow{len(mats)}' if paint.glow else self.name)
+            name = f'{self.name}_glow' if paint.glow and len([k for k in mats if k[0] == 'glow']) == 0 else (f'{self.name}_glow{len(mats)}' if paint.glow else self.name + ('~' + key[1] if key[1] else ''))
             m = bpy.data.materials.new(name); m.use_nodes = True
             nt = m.node_tree; bsdf = nt.nodes['Principled BSDF']
             ca = nt.nodes.new('ShaderNodeVertexColor'); ca.layer_name = 'Col'
