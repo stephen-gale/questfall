@@ -176,13 +176,12 @@ out as they next enter the world (`settle`), the rest is dropped.
 
 ## The townsfolk (only for show)
 
-Nothing here can be won, missed or got in the way of (Steve 2026-12-27; who and where `src/engine/townLife.ts`, how they go about it `src/ui/folkLife.ts`, what they say `src/ui/folkTalk.ts`).
+Nothing here can be won, missed or got in the way of (Steve 2026-12-27; who and where `src/engine/townLife.ts`, how they go about it `src/ui/folkLife.ts`).
 
 - **Work**, in every settlement and city: a smith at an anvil, a woodcutter at a block, someone sweeping their step (three in a city), stallholders before the market, people on benches and round the fire. Each works a while and rests a while; hammer and axe are heard within 13 m.
 - **Guards**: a pair at up to five of a city's great doors, two more pairs walking the streets; a settlement has one walking a beat besides those at its gates. A city has about fifty people in all.
 - **Walkers** (three in a settlement, ten in a city) go to a door and in at it for a while, to a stall, the well or the board, or for a word with someone, by the paths and round whatever's solid.
 - **You coming by** (within 6 m): each has their own way, a glance, a nod, a turn or nothing. They step aside for you, further when you're mounted, and round one another. A guard salutes anyone of level 40 or more, fist to heart, at most every 45 s. Never a wave or a cheer.
-- **Lines**: every 16 to 34 s, out of a fight, someone within 8 m says something about the zone or the city, or, for three lines, about the boss you've just beaten. Tapped within 8 m, they stop, turn and greet you as their people do.
 
 ## The world (no runs)
 - **There are no runs** (Steve 2026-12-17: "Remove the concept of a run"). Each character has one world that goes on
