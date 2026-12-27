@@ -441,43 +441,43 @@ async function start() {
   /** What a level brings that you didn't have: an ability, a fighting style or riding. */
   const LEARN_LINE: Record<string, string> = {
     ...Object.fromEntries(Object.entries(SKILLS).map(([id, k]) => [id, k.line])),
-    heroic: 'Your next swing hits harder', charge: 'Rush an enemy and stun it', cleave: 'Your next swing hits two',
-    rend: 'Your target and two near it bleed', thunderclap: 'Hit and slow all around you', overpower: 'After a dodge or parry: a heavy blow',
-    arcane: 'An instant, heavy shot', concussive: 'Slow your target and gain Focus', multishot: 'Shoot your target and four near it', sting: 'Your target and two near it are poisoned',
-    mark: 'Arcane Shot makes its target take more damage', rapidfire: 'After a crit: another quick shot', pierce: 'Auto Shot carries on into the next enemy', pet: 'A beast at your side: tame one at the archery range', sunder: 'Heroic Strike makes its target take more damage', killshot: 'Finish a target under 20% health', trap: 'A trap that slows enemies\' attacks', quiver: 'Wear a quiver',
-    ...Object.fromEntries((['pummel', 'scatter', 'kick', 'rebuke', 'bash', 'counterspell', 'silence', 'spelllock', 'windshear', 'throttle'] as const).map(id => [id, 'Break off your target\'s spell'])),
-    execute: 'Finish a target under 20% health', two: 'Two-handed weapons', dual: 'A weapon in each hand', riding: 'Run a moment to mount up',
+    heroic: 'Strikes instantly for heavy damage', charge: 'Rushes to an enemy and stuns it. Generates Rage', cleave: 'Strikes two enemies',
+    rend: 'Makes your target and two enemies near it bleed', thunderclap: 'Damages and slows all nearby enemies', overpower: 'Deals heavy damage. Usable after a dodge or parry',
+    arcane: 'Deals heavy damage instantly', concussive: 'Damages and slows your target. Generates Focus', multishot: 'Shoots your target and four enemies near it', sting: 'Poisons your target and two enemies near it',
+    mark: 'Arcane Shot increases the damage your target takes', rapidfire: 'Shoots your target. Usable after a critical strike', pierce: 'Auto Shot also strikes the enemy behind your target', pet: 'Summons a beast to fight for you. Tamed at the archery range', sunder: 'Heroic Strike increases the damage your target takes', killshot: 'Deals heavy damage. Usable on enemies under 20% health', trap: 'Places a trap that slows enemies\' attacks', quiver: 'Allows you to wear a quiver',
+    ...Object.fromEntries((['pummel', 'scatter', 'kick', 'rebuke', 'bash', 'counterspell', 'silence', 'spelllock', 'windshear', 'throttle'] as const).map(id => [id, 'Interrupts your target\'s spell'])),
+    execute: 'Deals heavy damage. Usable on enemies under 20% health', two: 'Allows you to use two-handed weapons', dual: 'Allows you to use a weapon in each hand', riding: 'Allows you to ride a mount',
     // The Mage's
-    fireblast: 'An instant blast of fire', frostbolt: 'Chill your target and gain Mana', missiles: 'Hold still and loose missile after missile at your target', ignite: 'Your target and two near it burn',
-    weakness: 'Fire Blast makes its target take more from everything', wandspec: 'Shoot carries on into the next enemy', nova: 'Chill everything around you', icelance: 'After a crit: a lance of ice',
-    pyroblast: 'A great ball of fire to finish a target under 20% health', orb: 'Hold an orb in your off hand',
+    fireblast: 'Deals Fire damage instantly', frostbolt: 'Damages and slows your target. Generates Mana', missiles: 'Fires a stream of missiles at your target', ignite: 'Burns your target and two enemies near it',
+    weakness: 'Fire Blast increases all damage your target takes', wandspec: 'Shoot also strikes the enemy behind your target', nova: 'Slows the attacks of all nearby enemies', icelance: 'Deals Frost damage. Usable after a critical strike',
+    pyroblast: 'Deals heavy Fire damage. Usable on enemies under 20% health', orb: 'Allows you to hold an orb in your off hand',
     // The Rogue's
-    cheapshot: 'Rush an enemy and stun it', sinister: 'A heavy blow at once', bladeflurry: 'Your next swing hits two',
-    garrote: 'A quick bleed, deeper each time', expose: 'Sinister Strike makes its target take more damage', riposte: 'After a dodge or parry: a heavy blow',
-    fanofknives: 'Hit and slow all around you', eviscerate: 'Finish a target under 20% health', duals: 'A blade in each hand',
+    cheapshot: 'Rushes to an enemy and stuns it. Generates Energy', sinister: 'Strikes instantly for heavy damage', bladeflurry: 'Strikes two enemies',
+    garrote: 'Makes your target bleed', expose: 'Sinister Strike increases the damage your target takes', riposte: 'Deals heavy damage. Usable after a dodge or parry',
+    fanofknives: 'Damages and slows all nearby enemies', eviscerate: 'Deals heavy damage. Usable on enemies under 20% health', duals: 'Allows you to use a weapon in each hand',
     // The Priest's
-    smite: 'Holy light that slows your target and gives Mana', mindblast: 'An instant blast of shadow', holynova: 'Holy light on everything round your target', swpain: 'Your target and two near it suffer',
-    weaving: 'Mind Blast makes its target take more from everything', pwshield: 'A shield that takes blows for you, whole again between fights', psychicscream: 'Slow everything around you',
-    mindflay: 'After a crit: hold still and flay your target\'s mind, slowing it', holyfire: 'Holy fire to finish a target under 20% health',
+    smite: 'Damages and slows your target. Generates Mana', mindblast: 'Deals Shadow damage instantly', holynova: 'Damages your target and enemies near it', swpain: 'Deals Shadow damage over time to your target and two enemies near it',
+    weaving: 'Mind Blast increases all damage your target takes', pwshield: 'Shields you from damage. Restored between fights', psychicscream: 'Slows the attacks of all nearby enemies',
+    mindflay: 'Damages and slows your target. Usable after a critical strike', holyfire: 'Deals heavy Holy damage. Usable on enemies under 20% health',
     // The Warlock's
-    deathcoil: 'Make your target cower and gain Mana', shadowbolt: 'An instant bolt of shadow', rainoffire: 'Fire on everything round your target', corruption: 'Your target and two near it are corrupted',
-    shadowvuln: 'Shadow Bolt makes its target take more from everything', demon: 'A demon at your side: the Imp first, then the Voidwalker (10), Succubus (20) and Felhunter (30); pick one at the Slaughtered Lamb', howl: 'Make everything around you cower',
-    shadowburn: 'After a crit: a burst of shadow', drainsoul: 'Hold still and drain the soul of a target under 20% health',
+    deathcoil: 'Damages and slows your target. Generates Mana', shadowbolt: 'Deals Shadow damage instantly', rainoffire: 'Rains fire on your target and enemies near it', corruption: 'Corrupts your target and two enemies near it, dealing damage over time',
+    shadowvuln: 'Shadow Bolt increases all damage your target takes', demon: 'Summons a demon to fight for you: Imp, Voidwalker (level 10), Succubus (20) or Felhunter (30). Chosen at the Slaughtered Lamb', howl: 'Slows the attacks of all nearby enemies',
+    shadowburn: 'Deals Shadow damage. Usable after a critical strike', drainsoul: 'Drains the soul of your target. Usable on enemies under 20% health',
     // The Paladin's
-    hammerjustice: 'Throw a hammer that stuns, and gain Mana', judgement: 'A holy blow at once', sealcommand: 'A holy sweep at two enemies', consecration: 'The ground you stand on burns them and heals you',
-    crusader: 'Judgement makes its target take more damage', reckoning: 'After a dodge or parry: a heavy blow', holywrath: 'Hit and slow all around you', hammerwrath: 'Finish a target under 20% health',
+    hammerjustice: 'Throws a hammer that stuns an enemy. Generates Mana', judgement: 'Deals Holy damage instantly', sealcommand: 'Strikes two enemies', consecration: 'Burns enemies on the ground around you and heals you',
+    crusader: 'Judgement increases the damage your target takes', reckoning: 'Deals heavy damage. Usable after a dodge or parry', holywrath: 'Damages and slows all nearby enemies', hammerwrath: 'Deals heavy damage. Usable on enemies under 20% health',
     // The Death Knight's
-    gravegrip: 'Drag an enemy to you and stun it', rimestrike: 'A cold, heavy blow at once', marrowcleave: 'Your next swing hits two', blightstrike: 'Your target and two near it sicken',
-    gravechill: 'Hit and slow all around you', grimanswer: 'After a dodge or parry: a heavy blow', reap: 'Finish a target under 20% health',
-    creepingrot: 'Frost Strike makes its target take more damage', thrall: 'A ghoul that fights beside you',
+    gravegrip: 'Pulls an enemy to you and stuns it. Generates Runic Power', rimestrike: 'Deals Frost damage instantly', marrowcleave: 'Strikes two enemies', blightstrike: 'Infects your target and two enemies near it, dealing damage over time',
+    gravechill: 'Damages and slows all nearby enemies', grimanswer: 'Deals heavy damage. Usable after a dodge or parry', reap: 'Deals heavy damage. Usable on enemies under 20% health',
+    creepingrot: 'Frost Strike increases the damage your target takes', thrall: 'Summons a ghoul to fight for you',
     // The Shaman's
-    frostshock: 'Freeze your target and gain Mana', lightningbolt: 'An instant bolt of lightning', chainlightning: 'Lightning leaps between enemies', flameshock: 'Your target and two near it burn',
-    stormstrike: 'Lightning Bolt makes its target take more from everything', searing: 'A totem that throws fire at your foes', earthbind: 'A totem that slows enemies near it',
-    earthshock: 'After a crit: a quick shock', elemastery: 'A sure crit to finish a target under 20% health',
+    frostshock: 'Damages and slows your target. Generates Mana', lightningbolt: 'Deals Nature damage instantly', chainlightning: 'Strikes your target and enemies near it', flameshock: 'Burns your target and two enemies near it',
+    stormstrike: 'Lightning Bolt increases all damage your target takes', searing: 'Summons a totem that attacks your target', earthbind: 'Summons a totem that slows the attacks of nearby enemies',
+    earthshock: 'Deals Nature damage. Usable after a critical strike', elemastery: 'Deals heavy damage and always crits. Usable on enemies under 20% health',
     // The Druid's
-    pounce: 'Leap at an enemy and stun it', claw: 'A heavy blow at once', swipe: 'Swipe at two enemies', rake: 'Your target and two near it bleed',
-    faeriefire: 'Claw makes its target take more damage', shred: 'After a dodge or parry: a heavy blow', roar: 'Hit and slow all around you', bite: 'Finish a target under 20% health',
-    cat: 'Fight as a great cat: harder blows, Energy',
+    pounce: 'Leaps to an enemy and stuns it. Generates Rage or Energy', claw: 'Strikes instantly for heavy damage', swipe: 'Strikes two enemies', rake: 'Makes your target and two enemies near it bleed',
+    faeriefire: 'Claw increases the damage your target takes', shred: 'Deals heavy damage. Usable after a dodge or parry', roar: 'Damages and slows all nearby enemies', bite: 'Deals heavy damage. Usable on enemies under 20% health',
+    cat: 'Allows you to fight in Cat Form, using Energy',
   };
   /** The styles, slot and demons bought at the trainer (Steve 2026-12-21). */
   const sk = () => profile.skills ?? [];
@@ -503,6 +503,9 @@ async function start() {
   const RES = { rage: 'Rage', focus: 'Focus', mana: 'Mana', energy: 'Energy', dread: 'Runic Power' } as const;
   const pc = (x: number) => `${Math.round(x * 100)}%`;
   const secs = (x: number) => `${+x.toFixed(1)}`;
+  /** How many times over a move builds up on one enemy (Steve 2026-12-27: a badge on its tooltip), 1 if it doesn't. */
+  const stacksOf = (id: AbilityId) => id === 'garrote' ? IDENTITY.stacks : 1;
+  const stacksBadge = (id: string) => (n => n > 1 ? `<span class="stacks">Stacks to ${n}</span>` : '')(stacksOf(id as AbilityId));
   /** `at`: the trainer's (the rank it would teach, none of the "train it" lines, and what that rank adds to the one before). */
   const abilityTip = (id: AbilityId, at?: { rank: number }) => {
     const a = ABILITIES[id], base = TWIN[id] ?? id, m = mods(withRank(state, id, at?.rank)), res = RES[barOf(CLS, state.style)];
@@ -537,10 +540,10 @@ async function start() {
     const rank = at?.rank ?? rankOf(profile, id), ranked = rankLevels(id).length > 1, nextAt = rankLevels(id)[rank];
     const learned = at ? rankUp(id, rank) : !m.knows(id) ? state.level >= a.level ? `<p class="need">Train it at the ${hall().name}</p>` : `<p class="need">Learned at level ${a.level}</p>`
       : nextAt !== undefined && nextAt <= state.level ? `<p class="need">Rank ${rank + 1} waiting at the ${hall().name}</p>` : '';
-    return `<div class="head"><div class="ic">${iconFor(id, m.weapon)}</div><div><h3>${NAMES[id]}</h3><small>${MY_POPS.includes(id) ? 'Ability · pops up when usable' : 'Ability'}${ranked && rank ? ` · Rank ${rank}` : ''}</small></div></div>`
+    return `<div class="head"><div class="ic">${iconFor(id, m.weapon)}</div><div><h3>${NAMES[id]}</h3><small>${MY_POPS.includes(id) ? 'Ability · pops up when usable' : 'Ability'}${ranked && rank ? ` · Rank ${rank}` : ''}</small></div>${stacksBadge(id)}</div>`
       + `<div class="row"><span>${costLine}</span><span>${range}</span></div>`
       + `<div class="row"><span>${held > 1 ? `${held} charges` : CHANNELS[id] ? `Channelled, ${secs(CHANNELS[id]!.ticks * CHANNELS[id]!.every)} sec` : 'Instant'}</span><span>${cd ? `${+cd.toFixed(1)} sec cooldown` : ''}</span></div>`
-      + `<p class="what">${LEARN_LINE[id] ?? ''}.</p>${(d => d ? `<p class="num">${d}</p>` : '')(CHANNELS[id] ? channelDetail(id, own, unit) : own ? skillDetail(own, unit) : id === 'consecration' ? groundText(IDENTITY.ground, unit) : id === 'garrote' ? `${detail.rend} Each fresh one deepens it, up to ${IDENTITY.stacks} times.` : detail[base])}${dmgLine(id, at?.rank)}${learned}`;
+      + `<p class="what">${LEARN_LINE[id] ?? ''}.</p>${(d => d ? `<p class="num">${d}</p>` : '')(CHANNELS[id] ? channelDetail(id, own, unit) : own ? skillDetail(own, unit) : id === 'consecration' ? groundText(IDENTITY.ground, unit) : id === 'garrote' ? `${detail.rend} Each stack adds the same damage again and refreshes the duration.` : detail[base])}${dmgLine(id, at?.rank)}${learned}`;
   };
   const channelDetail = (id: AbilityId, own: Skill | undefined, unit: string) => {
     const c = CHANNELS[id]!, m = mods(state), base = TWIN[id] ?? id, one = own ? own.damage! : base === 'multishot' ? ABILITIES.multishot.share : base === 'rapidfire' ? m.rapidfire : ABILITIES.killshot.damage;
@@ -550,18 +553,18 @@ async function start() {
   /** What a later skill does, in numbers, from its makings (skills.ts). */
   const skillDetail = (k: Skill, unit: string) => {
     const out: string[] = [], who = k.radius ? k.targets ? `up to ${k.targets} enemies within ${k.radius} m` : `everything within ${k.radius} m` : 'your target';
-    if (k.damage) out.push(`${pc(k.damage)} of ${unit}${k.radius ? ` to ${who}` : ''}${k.perDot ? `, and ${pc(k.perDot)} more for each ${CLS === 'rogue' ? 'Garrote deep it bleeds' : `of your ${CLS === 'druid' ? 'bleeds' : CLS === 'dreadknight' ? 'sicknesses' : 'burns and curses'} on it`}` : ''}${k.fresh ? `, ${secs(1 + k.fresh)} times that above ${pc(0.9)} health or from Vanish` : ''}.`);
+    if (k.damage) out.push(`${pc(k.damage)} of ${unit}${k.radius ? ` to ${who}` : ''}${k.perDot ? `, and ${pc(k.perDot)} more for each ${CLS === 'rogue' ? 'stack of Garrote on it' : `of your ${CLS === 'druid' ? 'bleeds' : CLS === 'dreadknight' ? 'sicknesses' : 'burns and curses'} on it`}` : ''}${k.fresh ? `, ${secs(1 + k.fresh)} times that above ${pc(0.9)} health or from Vanish` : ''}.`);
     if (k.dot) out.push(`${k.dot.ticks} hits over ${secs(k.dot.ticks * k.dot.every)} sec, each ${pc(k.dot.damage)} of ${unit}${k.dot.leech ? `, ${pc(k.dot.leech)} of it back as health` : ''}.`);
     if (k.ground) out.push(groundText(k.ground, unit));
     if (k.stun) out.push(`Stuns ${k.damage && k.radius ? 'them' : who} for ${secs(k.stun)} sec.`);
     if (k.slow) out.push(`Slows ${k.damage && k.radius ? 'them' : who} for ${secs(k.slow)} sec.`);
     if (k.heal) out.push(`${pc(k.heal)} of your health back.`);
-    if (k.guard) out.push(`Takes up to ${pc(k.guard)} of your health in damage. Stands till it's broken.`);
+    if (k.guard) out.push(`Takes up to ${pc(k.guard)} of your health in damage. Lasts until broken.`);
     if (k.quick) out.push(`Auto attacks ${pc(k.quick.haste)} faster for ${secs(k.quick.time)} sec.`);
     if (k.vanish) out.push(`Lasts ${secs(k.vanish)} sec. Ambush is ready at once.`);
-    if (k.next) out.push(`${k.next.n} auto attacks, each ${pc(k.next.bonus)} harder. They keep till used.`);
-    if (k.petNext) out.push(`Your pet's next ${k.petNext.n} bites hit ${pc(k.petNext.bonus)} harder.`);
-    if (k.renew) out.push('Your poisons on it start again.');
+    if (k.next) out.push(`Your next ${k.next.n} auto attacks deal ${pc(k.next.bonus)} more damage. Lasts until used.`);
+    if (k.petNext) out.push(`Your pet's next ${k.petNext.n} bites deal ${pc(k.petNext.bonus)} more damage.`);
+    if (k.renew) out.push('Refreshes your poisons on it.');
     return out.join(' ');
   };
   /** A rank's own figure, as WoW's tooltips (Steve 2026-12-18): "44 damage", "+44 damage" (on top of a swing or shot),
@@ -2316,7 +2319,7 @@ async function start() {
       const more = [a && b ? `+${b.amount - a.amount} damage` : `+${Math.round(rankGain(id, n) * 100)}% damage`, ...rankExtras(id, n)].join(', ');
       return `<span class="plus">${more}</span>${a && b ? ` <span class="nb">(${a.amount} → ${b.amount})</span>` : ''}`;
     };
-    const row = (r: Row) => `<div class="buyrow ${r.st}" data-row="${r.id}:${r.n}:${r.st}"><span class="bi">${r.icon}</span><span class="bt"><b>${r.name}</b><small>${r.rank ? `${r.rank} · ` : ''}${`Level ${r.level}`}${r.st === 'known' ? '' : ` · ${money(r.price, gold)}`}</small>${r.st === 'unavail' ? '' : `<small class="does">${does(r)}</small>`}</span>${
+    const row = (r: Row) => `<div class="buyrow ${r.st}" data-row="${r.id}:${r.n}:${r.st}"><span class="bi">${r.icon}</span><span class="bt"><b>${r.name}${stacksBadge(r.id)}</b><small>${r.rank ? `${r.rank} · ` : ''}${`Level ${r.level}`}${r.st === 'known' ? '' : ` · ${money(r.price, gold)}`}</small>${r.st === 'unavail' ? '' : `<small class="does">${does(r)}</small>`}</span>${
       r.st === 'known' ? '<i class="knownmark">Known</i>' : `<button data-train="${r.id}" ${r.st === 'avail' && gold >= r.price ? '' : 'disabled'}>Train</button>`}</div>`;
     const tick = (k: keyof typeof trainFilter, label: string) => `<label class="ftick ${k}"><input type="checkbox" data-filt="${k}" ${f[k] ? 'checked' : ''}><span>${label}</span></label>`;
     show(`<button id="trclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${esc(hall(profile.cls).name.replace(/^\w/, c => c.toUpperCase()))}</h1>
@@ -2389,7 +2392,7 @@ async function start() {
     const slot = (k: number) => { const id = k < 0 ? undefined : l.slots[k]; return `<button class="skslot${slotPick === k ? ' pick' : ''}${skillPick && !BIGS.includes(skillPick) ? ' ask' : ''}" data-slot="${k}" ${busy ? 'disabled' : ''} aria-label="${id ? NAMES[id] : 'Empty'}">${id ? iconFor(id, m.weapon) : ''}</button>`; };
     const row = (id: AbilityId) => {
       const on = id === l.big || l.slots.includes(id);
-      return `<button class="skrow${on ? ' on' : ''}${skillPick === id ? ' pick' : ''}" data-skill="${id}"><span class="bi">${iconFor(id, m.weapon)}</span><span class="bt"><b>${NAMES[id]}</b><small>${LEARN_LINE[id]}</small></span></button>`;
+      return `<button class="skrow${on ? ' on' : ''}${skillPick === id ? ' pick' : ''}" data-skill="${id}"><span class="bi">${iconFor(id, m.weapon)}</span><span class="bt"><b>${NAMES[id]}${stacksBadge(id)}</b><small>${LEARN_LINE[id]}</small></span></button>`;
     };
     const byLevel = (a: AbilityId, b: AbilityId) => ABILITIES[a].level - ABILITIES[b].level;
     const bigs = BIGS.filter(knows), list = slotSkillsOf(CLS).filter(knows).sort(byLevel), pops = MY_POPS.filter(knows);
@@ -2725,11 +2728,16 @@ async function start() {
     tgtFill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`;
     write(tgtHp, shownHealth(e.hp, e.maxHp, mightOf(e)).join(' / '));
     // Its debuffs under its health, as over its bar (Rend, Sunder Armor; the Archer's Serpent Sting, Hunter's Mark).
-    const db = view.debuffsOf(e.id), dk = `${db.join()}|${mods(state).weapon}`;
-    if (dk !== tgtDebuffs) { tgtDebuffs = dk; $('tdebuffs').innerHTML = db.map(debuffIcon).join(''); }
+    const db = view.debuffsOf(e.id), dk = rowKey(e.id, db);
+    if (dk !== tgtDebuffs) { tgtDebuffs = dk; $('tdebuffs').innerHTML = debuffRow(e.id, db); }
     tface.tick();
   };
   let tgtDebuffs = '';
+  /** How many times over a debuff is on an enemy (a Rogue's Garrote). */
+  const deepOf = (id: number, base: string) => { const e = base === 'rend' && CLS === 'rogue' ? state.enemies.find(o => o.id === id) : undefined; return e && e.bleed > 0 ? e.deep ?? 1 : 1; };
+  /** A row of debuffs, each with its count once it's stacked; `rowKey` changes when the row does. */
+  const debuffRow = (id: number, db: readonly string[]) => db.map(d => { const n = deepOf(id, d); return `<span class="deb">${debuffIcon(d)}${n > 1 ? `<b>${n}</b>` : ''}</span>`; }).join('');
+  const rowKey = (id: number, db: readonly string[]) => `${db.map(d => d + deepOf(id, d)).join()}|${mods(state).weapon}`;
   /** A debuff's icon: its move's. */
   const debuffIcon = (base: string) => `<img src="${ABILITY_ICON(ownMove(CLS, base as AbilityId) as AbilityId, mods(state).weapon)}" alt="">`;
   // A debuff going on (Steve 2026-12-23: "pop up bigger over the affected mob, and do a shake before shrinking and
@@ -2830,8 +2838,8 @@ async function start() {
       pl.q.hidden = !questMob(state, e);
       pl.fill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`;
       // Its debuffs under it (under its cast bar while it casts), your target's too.
-      const db = view.debuffsOf(e.id).filter(d => !popping(e.id, d)), dk = `${db.join()}|${mods(state).weapon}`; // (one still popping up over it joins them as it lands)
-      if (dk !== pl.dbKey) { pl.dbKey = dk; pl.db.innerHTML = db.map(debuffIcon).join(''); }
+      const db = view.debuffsOf(e.id).filter(d => !popping(e.id, d)), dk = rowKey(e.id, db); // (one still popping up over it joins them as it lands)
+      if (dk !== pl.dbKey) { pl.dbKey = dk; pl.db.innerHTML = debuffRow(e.id, db); }
       // Its cast bar: the spell filling as it winds up; "Interrupted" in red when it's broken off.
       const spell = castName(e), cast = casting(e) ? 'on' : broken.has(e.id) ? 'off' : '';
       if (cast !== pl.cast) { pl.cast = cast; pl.cb.className = `cb ${cast}`; pl.el.classList.toggle('casting', !!cast); pl.cbName.textContent = cast === 'off' ? 'Interrupted' : spell ?? ''; }
