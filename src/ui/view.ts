@@ -1752,18 +1752,19 @@ export class View {
       g.add(body); g.position.set(s.corpse!.x, -sunk(s.corpse!.x, s.corpse!.z, this.player.tall, true), s.corpse!.z); g.rotation.y = this.player.root.rotation.y;
       this.scene.add(g); this.corpse = g;
     } else if (!ghost && this.corpse) { this.scene.remove(this.corpse); this.corpse = null; }
-    if (ghost && !this.ghosted) {
+    const gone = !ghost && !!s.player.unseen; // (Vanish: the same, but dark)
+    if ((ghost || gone) && !this.ghosted) {
       const kept = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
       const pale = (m: THREE.Material) => {
         const c = m.clone() as THREE.MeshStandardMaterial;
         c.transparent = true; c.opacity = 0.45; c.depthWrite = false;
-        if (c.color) c.color.lerp(new THREE.Color(0xd8ecff), 0.6);
-        if (c.emissive) { c.emissive.setHex(0x6f9fd0); c.emissiveIntensity = 0.6; }
+        if (c.color) c.color.lerp(new THREE.Color(gone ? 0x2a2440 : 0xd8ecff), 0.6);
+        if (c.emissive && !gone) { c.emissive.setHex(0x6f9fd0); c.emissiveIntensity = 0.6; }
         return c;
       };
       this.player.root.traverse(o => { const m = o as THREE.Mesh; if (!m.isMesh || !m.material) return; kept.set(m, m.material); m.material = Array.isArray(m.material) ? m.material.map(pale) : pale(m.material); });
       this.ghosted = kept; this.playerShadow.visible = false;
-    } else if (!ghost && this.ghosted) {
+    } else if (!ghost && !gone && this.ghosted) {
       for (const [m, mat] of this.ghosted) { const old = m.material; for (const x of Array.isArray(old) ? old : [old]) x.dispose(); m.material = mat; }
       this.ghosted = null; this.playerShadow.visible = true;
     }

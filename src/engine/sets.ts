@@ -44,7 +44,7 @@ export const SET_BONUSES: Record<ClassId, readonly SetBonus[]> = {
   ],
   rogue: [
     { at: 2, skill: 'garrote', colour: 0xe03030, line: 'Garrote takes hold of everything near your target', burst: { radius: 5, spread: true } },
-    { at: 4, skill: 'rupture', colour: 0xe03030, line: 'Rupture leaves a pool of burning blood', ground: FIRE },
+    { at: 4, skill: 'bladeflurry', colour: 0xe03030, line: 'Blade Flurry leaves a pool of burning blood', ground: FIRE },
     { at: 6, skill: 'envenom', colour: 0x70d040, line: 'Envenom bursts over everything near your target', burst: { radius: 4, damage: 0.9 } },
   ],
   priest: [

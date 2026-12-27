@@ -61,6 +61,8 @@ export interface Player {
   shield?: number; // Power Word: Shield (or Mana Shield, Divine Shield): what's left of it (taken before health; the Priest's full again between fights)
   cds?: Partial<Record<AbilityId, number>>; // the later skills' cooldowns (skills.ts): seconds left
   boost?: { id: SkillId; n: number; bonus: number }; // the next `n` auto attacks hit `bonus` harder (Skill.next): counted in blows, never by the clock
+  quick?: { time: number; haste: number }; // Slice and Dice (Skill.quick): seconds left of it
+  unseen?: number; // Vanish: seconds left before you're found again
   flurry?: number; enraged?: number; free?: true; sure?: true; saved?: true; // (talents: Effects.flurry's quick blows left, .enrage's hard ones, a move that costs nothing, a finisher that works on anyone, and .cheat used this fight)
   fury?: number; furyN?: number; // the fury (FURY): auto attacks landed towards it, and, once it's full, its blows left
   press?: { id: AbilityId; t: number; fight?: true }; // a button pressed while a move was still on its way (PRESS): it goes off as soon as it can
@@ -87,7 +89,7 @@ export interface Enemy {
   state: EnemyState; t: number; cd: number; token: boolean;
   orbit: number; // which way it circles while waiting
   slow: number; // seconds left of being slowed (Thunder Clap: everything it does at a little over half speed)
-  bleed: number; bleedT: number; bleedDmg: number; // Rend: ticks left, seconds to the next, and each tick's damage
+  bleed: number; bleedT: number; bleedDmg: number; deep?: number; /* a Rogue's Garrote: how many times over */ // Rend: ticks left, seconds to the next, and each tick's damage
   sunderT: number; // Sunder Armor: seconds left of taking more damage
   markT?: number; // Hunter's Mark: the same, the Archer's
   dots?: { id: SkillId; n: number; t: number; dmg: number }[]; // the later skills' damage over time, each on its own beside `bleed`: ticks left, seconds to the next, a tick's damage

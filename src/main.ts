@@ -550,13 +550,15 @@ async function start() {
   /** What a later skill does, in numbers, from its makings (skills.ts). */
   const skillDetail = (k: Skill, unit: string) => {
     const out: string[] = [], who = k.radius ? k.targets ? `up to ${k.targets} enemies within ${k.radius} m` : `everything within ${k.radius} m` : 'your target';
-    if (k.damage) out.push(`${pc(k.damage)} of ${unit}${k.radius ? ` to ${who}` : ''}${k.perDot ? `, and ${pc(k.perDot)} more for each of your ${CLS === 'rogue' || CLS === 'druid' ? 'bleeds' : CLS === 'dreadknight' ? 'sicknesses' : 'burns and curses'} on it` : ''}${k.fresh ? `, ${secs(1 + k.fresh)} times that above ${pc(0.9)} health` : ''}.`);
+    if (k.damage) out.push(`${pc(k.damage)} of ${unit}${k.radius ? ` to ${who}` : ''}${k.perDot ? `, and ${pc(k.perDot)} more for each ${CLS === 'rogue' ? 'Garrote deep it bleeds' : `of your ${CLS === 'druid' ? 'bleeds' : CLS === 'dreadknight' ? 'sicknesses' : 'burns and curses'} on it`}` : ''}${k.fresh ? `, ${secs(1 + k.fresh)} times that above ${pc(0.9)} health or from Vanish` : ''}.`);
     if (k.dot) out.push(`${k.dot.ticks} hits over ${secs(k.dot.ticks * k.dot.every)} sec, each ${pc(k.dot.damage)} of ${unit}${k.dot.leech ? `, ${pc(k.dot.leech)} of it back as health` : ''}.`);
     if (k.ground) out.push(groundText(k.ground, unit));
     if (k.stun) out.push(`Stuns ${k.damage && k.radius ? 'them' : who} for ${secs(k.stun)} sec.`);
     if (k.slow) out.push(`Slows ${k.damage && k.radius ? 'them' : who} for ${secs(k.slow)} sec.`);
     if (k.heal) out.push(`${pc(k.heal)} of your health back.`);
     if (k.guard) out.push(`Takes up to ${pc(k.guard)} of your health in damage. Stands till it's broken.`);
+    if (k.quick) out.push(`Auto attacks ${pc(k.quick.haste)} faster for ${secs(k.quick.time)} sec.`);
+    if (k.vanish) out.push(`Lasts ${secs(k.vanish)} sec. Ambush is ready at once.`);
     if (k.next) out.push(`${k.next.n} auto attacks, each ${pc(k.next.bonus)} harder. They keep till used.`);
     if (k.petNext) out.push(`Your pet's next ${k.petNext.n} bites hit ${pc(k.petNext.bonus)} harder.`);
     if (k.renew) out.push('Your poisons on it start again.');
@@ -3231,6 +3233,7 @@ async function start() {
       const full = m0.cooldown(id), left = chargesLeft(p, m0, id), most = m0.charges(id);
       const cd = left || !full ? 0 : cooling(p, id) / full - (most - 1); // (with a charge left it's ready)
       if (most > 1) b.dataset.n = String(left);
+      else if (sk?.quick) b.dataset.n = String(p.quick ? Math.ceil(p.quick.time) : ''); // (seconds left of it)
       else if (sk?.next || sk?.petNext) b.dataset.n = String((sk.next ? p.boost?.id === id ? p.boost.n : 0 : state.pet?.boost?.n) || ''); // (blows left of it)
       // (The global cooldown: a lighter sweep, the icon left bright, so a move with a cooldown of its own still to run stands out.)
       const gcd = OFF_GCD.includes(base) || !pause ? 0 : p.gcd / pause, own = cd > 0 && cd * full > gcd * pause;

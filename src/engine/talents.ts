@@ -882,7 +882,7 @@ export const levelPower = (level: number, cls: ClassId = 'knight') => Math.pow(R
 export const freed = (id: AbilityId) => ABILITIES[id].rage > 0 && !['pummel', 'scatter'].includes(TWIN[id] ?? id);
 export const mods = (s: State) => {
   const style: Style = s.style ?? 'shield', close = s.level >= IDENTITY.close.level ? s.cls ?? 'knight' : undefined, kit = s.kit?.styles?.[style], weapon = kit?.weapon ?? 'sword', wt = WEAPON_TYPES[weapon];
-  const speed = (1 + f(s, 'haste')) * ((s.player?.flurry ?? 0) > 0 ? 1 + f(s, 'flurry') : 1), auto = AUTO[style];
+  const speed = (1 + f(s, 'haste')) * ((s.player?.flurry ?? 0) > 0 ? 1 + f(s, 'flurry') : 1) * (1 + (s.player?.quick?.haste ?? 0)), auto = AUTO[style];
   const maxHp = Math.round((PLAYER.hp + f(s, 'hp') + lv(s, 'hp')) * (1 + f(s, 'vigour')) * (close === 'druid' && style === 'shield' ? 1 + IDENTITY.close.hide : 1));
   return {
     style, weapon, off: kit?.off,

@@ -126,7 +126,8 @@ export function loadProfile(): Profile {
  *  shares of the others' (`shared`; none: only its own). */
 export function parseProfile(json: string | null, shared?: Found): Profile {
   try {
-    const stored = JSON.parse(json ?? '{}') as Partial<Profile>, cls: ClassId = CLASSES.includes(stored.cls as ClassId) ? stored.cls as ClassId : 'knight';
+    // (Slice and Dice took Rupture's place, 2026-12-27: whoever had trained it, or had it on a button, has that.)
+    const stored = JSON.parse((json ?? '{}').replaceAll('"rupture"', '"sliceanddice"')) as Partial<Profile>, cls: ClassId = CLASSES.includes(stored.cls as ClassId) ? stored.cls as ClassId : 'knight';
     const p = { ...fresh(cls, shotOf(stored)), ...stored, cls } as Profile; // (a new character is stored as just its class: roster.ts)
     // The level cap went from 30 to 60 (Steve 2026-12-17, WoW's zone levels): a character from before keeps its strength,
     // its level and its gear's moved onto the new scale (30 is 60), its XP into the new level from nothing.
@@ -141,6 +142,7 @@ export function parseProfile(json: string | null, shared?: Found): Profile {
     p.talents = validTalents(p.talents, p.level, p.cls);
     // Money (2026-12-17): characters from before keep every ability their level had given them, and riding if they had it.
     p.trained ??= (CLASS_ABILITIES[p.cls] as AbilityId[]).filter(id => ABILITIES[id].level <= p.level);
+    p.trained = [...new Set(p.trained)];
     const early = p.rides === undefined || !p.mounts; p.rides ??= p.level >= MOUNT_LEVEL; // (`early`: from before mounts were chosen)
     // Mounts (2026-12-23): whoever could ride before has the Brown Horse.
     if (p.mount) p.mount = mountNow(p.mount) as MountId;

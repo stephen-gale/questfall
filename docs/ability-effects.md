@@ -81,12 +81,12 @@ after a picture of WoW's own. The pictures are Blizzard's and aren't kept here: 
 | Riposte | two crossed cuts, steel and pale gold | Divine Riposte TCG Card.png |
 | Eviscerate | two crossed red cuts and a lot of blood | Eviscerate TCG.jpg |
 | Kick | a flash; the spell's circle cracks | Blackout Kick.jpg |
-| Rupture | a dark cut and two gushes of blood, then thick dark drops while it lasts | Rupture TCG.jpg |
+| Vanish | a burst of grey smoke, and you're dark and see-through till you strike | (no picture looked up) |
 | Ambush | shadow round the Rogue, a long violet cut | Ambush HS.jpg |
 | Envenom | two crossed green cuts, venom bubbling | Envenom TCG.jpg |
 | Gouge | a short steel cut, a yellow flash | Gouge TCG.jpg |
 | Shadowstep | shadow opening at both ends, a violet cut | Shadowstep Signature HS.jpg |
-| Slice and Dice | gold cuts, gold arcs round the Rogue till the last blow | Slice and Dice TCG.jpg |
+| Slice and Dice | gold cuts, gold arcs round the Rogue while it lasts | Slice and Dice TCG.jpg |
 | Killing Spree | crossed cuts and blood on each, one after another | Killing Spree TCG.jpg |
 
 ## Priest

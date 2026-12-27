@@ -41,7 +41,7 @@ export const ARCHER_GLYPH: Partial<Record<AbilityId, [string, string]>> = {
   whirlwind: ['#e8d8b0', '#2e2b23'], victoryrush: ['#ff9040', '#331c0c'], mortalstrike: ['#ff3a2a', '#330b08'], heroicleap: ['#ffb050', '#332310'], intimidatingshout: ['#d0a060', '#292013'], concussionblow: ['#ffe080', '#332c19'], bladestorm: ['#ff6030', '#331309'],
   aimedshot: ['#ffe070', '#332c16'], explosiveshot: ['#ff8030', '#331909'], killcommand: ['#ff5030', '#331009'], volley: ['#d8c070', '#2b2616'], disengage: ['#70d8ff', '#162b33'], bestialwrath: ['#ff4030', '#330c09'], chimerashot: ['#90e040', '#1c2c0c'],
   coneofcold: ['#90dcff', '#1c2c33'], manashield: ['#a070ff', '#201633'], blizzard: ['#70c8ff', '#162833'], blink: ['#c080ff', '#261933'], flamestrike: ['#ff7020', '#331606'], presence: ['#d090ff', '#291c33'], meteor: ['#ff5a18', '#331204'],
-  rupture: ['#e02a2a', '#2c0808'], ambush: ['#a080e0', '#20192c'], envenom: ['#80d030', '#192909'], gouge: ['#e0b060', '#2c2313'], shadowstep: ['#8050d0', '#191029'], sliceanddice: ['#f0d850', '#302b10'], killingspree: ['#ff4040', '#330c0c'],
+  vanish: ['#8a90b8', '#141624'], ambush: ['#a080e0', '#20192c'], envenom: ['#80d030', '#192909'], gouge: ['#e0b060', '#2c2313'], shadowstep: ['#8050d0', '#191029'], sliceanddice: ['#f0d850', '#302b10'], killingspree: ['#ff4040', '#330c0c'],
   devouringplague: ['#8a50d0', '#1b1029'], flashheal: ['#fff0a0', '#333020'], swdeath: ['#b040f0', '#230c30'], mindsear: ['#9050e8', '#1c102e'], penance: ['#ffe890', '#332e1c'], powerinfusion: ['#f0c0ff', '#302633'], halo: ['#ffe070', '#332c16'],
   immolate: ['#ff6a20', '#331506'], drainlife: ['#70e050', '#162c10'], curseofagony: ['#b050e0', '#23102c'], seedofcorruption: ['#90d040', '#1c290c'], chaosbolt: ['#60f040', '#13300c'], soulfire: ['#ff5020', '#331006'], inferno: ['#60e030', '#132c09'],
   magmatotem: ['#ff7a20', '#331806'], healingstream: ['#50c8f0', '#102830'], lavaburst: ['#ff5a10', '#331203'], windfury: ['#a0e0ff', '#202c33'], thunderstorm: ['#80b0ff', '#192333'], healingwave: ['#60e0a0', '#132c20'], earthquake: ['#c89050', '#281c10'],
@@ -54,7 +54,7 @@ const ANY: readonly Weapon[] = ['sword', 'axe', 'mace', 'spear', 'dagger', 'fist
  *  hammer of Light too. All painted by `scripts/icons/paint.py`. */
 export const WITH_WEAPON: Partial<Record<AbilityId, readonly Weapon[]>> = {
   charge: ANY, heroic: ANY, cleave: ANY, rend: ANY, thunderclap: ANY, overpower: ANY, execute: ANY, whirlwind: ANY, victoryrush: ANY, mortalstrike: ANY, concussionblow: ANY, bladestorm: ANY, pummel: ANY,
-  cheapshot: ROGUES, sinister: ROGUES, bladeflurry: ROGUES, expose: ROGUES, riposte: ROGUES, eviscerate: ROGUES, rupture: ROGUES, envenom: ROGUES, sliceanddice: ROGUES, killingspree: ROGUES,
+  cheapshot: ROGUES, sinister: ROGUES, bladeflurry: ROGUES, expose: ROGUES, riposte: ROGUES, eviscerate: ROGUES, envenom: ROGUES, sliceanddice: ROGUES, killingspree: ROGUES,
   sealcommand: KNIGHTS, reckoning: KNIGHTS, divinestorm: KNIGHTS, crusaderstrike: KNIGHTS,
   rimestrike: KNIGHTS, marrowcleave: KNIGHTS, blightstrike: KNIGHTS, grimanswer: KNIGHTS, gravehunger: KNIGHTS, runebreaker: KNIGHTS,
 };

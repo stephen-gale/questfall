@@ -76,24 +76,26 @@ describe('the later skills', () => {
     const a = run(s, SKILL_FALL - 0.1, 'meteor'); expect(hits(a.events)).toHaveLength(0); expect(a.events.some(e => e.type === 'falling')).toBe(true);
     expect(hits(run(a.s, 0.2).events)).toHaveLength(1);
   });
-  it('bleeds and burns lie side by side on one enemy, and Envenom bites harder for each', () => {
-    let s = fight('rogue', 60); s = run(s, 1.3, 'garrote').s; s.player.rage = 100; s = run(s, 1.3, 'rupture').s;
-    expect(s.enemies[0].bleed).toBeGreaterThan(0); expect(s.enemies[0].dots).toHaveLength(1);
-    s.player.rage = 100; s.player.swingT = s.player.offT = 9;
-    const big = hits(run(s, 0.3, 'envenom').events).find(e => e.kind === 'heroic')!.damage, bare = fight('rogue', 60); bare.player.swingT = bare.player.offT = 9;
-    expect(big).toBeGreaterThan(hits(run(bare, 0.3, 'envenom').events)[0].damage * 1.6);
+  it('Envenom bites harder the deeper Garrote is', () => {
+    const bite = (deep: number) => { let s = fight('rogue', 60); for (let k = 0; k < deep; k++) { s.player.rage = 100; s = run(s, 0.6, 'garrote').s; }
+      s.player.rage = 100; s.player.swingT = s.player.offT = 9; return hits(run(s, 0.3, 'envenom').events).find(e => e.kind === 'heroic')!.damage; };
+    const n = [0, 1, 3].map(bite); expect(n[1]).toBeGreaterThan(n[0] * 1.2); expect(n[2]).toBeGreaterThan(n[1] * 1.4);
   });
-  it('Rupture outlasts Garrote, and laid again too soon loses no tick', () => {
-    let s = run(fight('rogue', 60), 1.3, 'rupture').s; const t = s.enemies[0].dots![0].t;
-    s.player.rage = 100; s = run(s, 0.3, 'rupture').s;
-    expect(s.enemies[0].dots![0].t).toBeLessThan(t); expect(s.enemies[0].dots![0].n).toBe(SKILLS.rupture.dot.ticks);
-    expect(SKILLS.rupture.dot.ticks * SKILLS.rupture.dot.every).toBeGreaterThanOrEqual(ABILITIES.rend.ticks * ABILITIES.rend.every * 2);
+  it('Slice and Dice: auto attacks come faster, for its time and no longer', () => {
+    const s = fight('rogue', 60), was = mods(s).swingTime, on = run(s, 0.1, 'sliceanddice').s, { time, haste } = SKILLS.sliceanddice.quick;
+    expect(mods(on).swingTime).toBeCloseTo(was / (1 + haste)); expect(mods(run(on, time - 1).s).swingTime).toBeLessThan(was); expect(mods(run(on, time).s).swingTime).toBeCloseTo(was);
   });
-  it('Slice and Dice is counted in blows, not by the clock', () => {
-    let s = fight('rogue', 60, [[0, -40]]); s = run(s, 0.1, 'sliceanddice').s;
-    expect(run(s, 30).s.player.boost?.n).toBe(SKILLS.sliceanddice.next.n);
-    let n = fight('rogue', 60); n = run(n, 0.1, 'sliceanddice').s;
-    expect(run(n, 3).s.player.boost!.n).toBeLessThan(SKILLS.sliceanddice.next.n);
+  it('Vanish: what fights you loses you, no blow lands, and Ambush opens at full strength on a hurt enemy', () => {
+    const s = fight('rogue', 60); s.enemies[0].state = 'windup'; s.enemies[0].t = 0.4; s.enemies[0].hp = s.enemies[0].maxHp * 0.5; s.player.cds = { ambush: 3 };
+    const v = run(s, 0.2, 'vanish').s, hp = v.player.hp; expect(v.player.unseen).toBeGreaterThan(0); expect(v.enemies[0].state).toBe('chase');
+    const still = run(v, 4); expect(hits(still.events)).toHaveLength(0); expect(still.s.player.hp).toBeGreaterThanOrEqual(hp);
+    still.s.player.rage = 100; const open = run(still.s, 0.4, 'ambush'), big = hits(open.events)[0].damage; expect(open.s.player.unseen).toBeUndefined();
+    const plain = fight('rogue', 60); plain.enemies[0].hp = plain.enemies[0].maxHp * 0.5; plain.player.swingT = plain.player.offT = 9;
+    expect(big).toBeGreaterThan(hits(run(plain, 0.4, 'ambush').events)[0].damage * 1.5);
+  });
+  it('Vanish wearing off: one far away gives up', () => {
+    const v = run(fight('rogue', 60), 0.1, 'vanish').s; v.enemies[0].camp = 1; v.player.pos = { x: v.player.pos.x, z: v.player.pos.z + 12 };
+    expect(run(v, SKILLS.vanish.vanish).s.enemies[0].state).not.toBe('chase');
   });
   it('Blink springs away from the target; Shadowstep comes up behind it; Heroic Leap closes in', () => {
     const d = (s: State) => Math.hypot(s.enemies[0].pos.x - s.player.pos.x, s.enemies[0].pos.z - s.player.pos.z);

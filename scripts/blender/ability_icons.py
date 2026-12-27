@@ -755,7 +755,7 @@ for row in [
     ('disengage', '#70d8ff', '#c8f0ff', _swirl), ('bestialwrath', '#ff4030', '#8a5a3a', _burst), ('chimerashot', '#90e040', '#a0c860', _drops),
     ('coneofcold', '#90dcff', '#d0f0ff', _frost), ('manashield', '#a070ff', '#c8a8ff', _halo), ('blizzard', '#70c8ff', '#e8f8ff', _frost), ('blink', '#c080ff', '#e8d0ff', _swirl),
     ('flamestrike', '#ff7020', '#ffb040', _fire), ('presence', '#d090ff', '#e8b8f0', _rings), ('meteor', '#ff5a18', '#ffa040', _burst),
-    ('rupture', '#e02a2a', '#ff5050', _drops), ('ambush', '#a080e0', '#c8c0e0', _motes), ('envenom', '#80d030', '#90c850', _drops), ('gouge', '#e0b060', STEEL, _burst),
+    ('ambush', '#a080e0', '#c8c0e0', _motes), ('envenom', '#80d030', '#90c850', _drops), ('gouge', '#e0b060', STEEL, _burst),
     ('shadowstep', '#8050d0', '#b090f0', _swirl), ('sliceanddice', '#f0d850', STEEL, _slash), ('killingspree', '#ff4040', STEEL, _slash, _drops),
     ('devouringplague', '#8a50d0', '#a0c060', _drops), ('flashheal', '#fff0a0', '#ffe890', _burst), ('swdeath', '#b040f0', '#d8c0f0', _rings), ('mindsear', '#9050e8', '#d8a0e8', _burst),
     ('penance', '#ffe890', GOLD, _burst), ('powerinfusion', '#f0c0ff', '#fff0ff', _motes), ('halo', '#ffe070', '#fff0b0', _halo),

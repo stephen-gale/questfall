@@ -251,6 +251,12 @@ def garrote():
     g = lambda q: [(rod(q, (0, -.32, 0), (0, .32, 0), .105), WOOD), (np.minimum(ball(q, (0, .34, 0), .13), ball(q, (0, -.34, 0), .13)), STEEL)]; p.lay(solid(also(moved(g, (-.72, .55, .1), z=30), moved(g, (.72, .5, .1), z=-28)), '#a0c0ff')); drops(p, [(-.12, -.52, .16), (.24, -.6, .11)]); return p
 
 @icon
+def vanish():
+    p = Pic('#565a80', '#0a0b16', seed=57, glow=(-.1, .2)); p.add(smoke('#a8acd8', 6, (-.15, .35), 1.0, k=1.3))
+    def bomb(q): return [(ball(q, (0, -.25, 0), .58), stuff('#3a3a4c', .9, 22, 'metal')), (rod(q, (0, .28, 0), (0, .46, 0), .2, .18), GOLD), (horn(q, [(0, .45, 0), (.05, .7, 0), (.24, .86, 0)], .06, .04, 8), WOOD)]
+    p.lay(solid(bomb, '#c0c8ff', zoom=.88, at=(.18, -.12), spin=24), halo='#8088c8', halok=.7); p.add(smoke('#c8cce8', 11, (-.5, -.35), .75, k=.8)); p.add(flare('#ffd070', (-.04, .68), .16, 1.3)); p.add(star('#fff0c0', (-.04, .68), .3, .9)); return p
+
+@icon
 def fanofknives():
     p = Pic('#8a4ab8', '#180830', seed=55, glow=(0, -.3)); p.add(slash(SHADOW, (0, -.6), 1.45, 10, 170, .5, k=.8))
     for a in (72, -72, 38, -38, 0): t = math.radians(a); p.lay(model('deadly_kris', .86, (-math.sin(t) * .62, -.62 + math.cos(t) * .82), a, rim='#e0b0ff', shine=.8), shadow=.75, halo='#a050ff', halok=.25)
@@ -847,9 +853,6 @@ def _riposte(w):
 def _eviscerate(w):
     p = Pic('#b81414', '#240306', seed=56); blood(p, splat(8, (.1, -.1), 135, 1.1, 70, 150)); p.add(slash(BLOOD, (.1, .1), 1.0, 110, 285, .36)); _arm(p, w, 30, 1.13, {'dagger': ('gutgore_ripper', 1.45), 'sword': ('merc_sword', 1.4)}, rim='#ff7060', shine=.8, light=1.0, halo='#ff2010', halok=.4); return p
 
-def _rupture(w):
-    p = Pic('#7a1016', '#160204', seed=57); _arm(p, w, 28, 1.09, {'dagger': ('claw_chromaggus', 1.55), 'sword': ('viskag', 1.45)}, rim='#ff5040', tint='#b0a8b0', tintk=.7 if w == 'dagger' else .3, shine=.8, light=1.0, halo='#c01010', halok=.4); blood(p, splat(14, *(((-.05, .1), 150, 1.15) if w == 'dagger' else ((.02, -.22), 190, .85)), 110, 110)); drops(p, [(-.4, -.45, .15), (-.7, -.15, .1), (-.08, -.72, .1)]); return p
-
 def _envenom(w):
     p = Pic('#3a9a20', '#0a2406', seed=59); p.add(smoke('#80e030', 8, k=.9)); l = _arm(p, w, 45, 1.13, {'dagger': ('toxic_revenger', 1.45)}, rim='#c0ff70', shine=.8, light=1.0, halo='#50c818'); _venom(p, l, 9); drops(p, [(-.35, -.08, .15), (-.62, .22, .1), (-.02, -.42, .12), (-.3, -.62, .09)], '#4cc010', '#e8ffb0'); return p
 
@@ -887,7 +890,7 @@ def _runebreaker(w):
     p.add(star('#e0fcff', (0, .02), .8, 1.3)); p.add(flare('#60e0ff', (0, .02), .24, 1.2)); p.add(sparks('#a0f0ff', 24, 4, inner=.1)); return p
 
 for _ws, _fs in ((('sword', 'axe', 'mace', 'spear', 'dagger', 'fist'), (_whirlwind, _victoryrush, _mortalstrike, _concussionblow, _bladestorm, _pummel)),
-                 (('dagger', 'sword', 'axe', 'mace', 'fist'), (_cheapshot, _sinister, _bladeflurry, _expose, _riposte, _eviscerate, _rupture, _envenom, _sliceanddice, _killingspree)),
+                 (('dagger', 'sword', 'axe', 'mace', 'fist'), (_cheapshot, _sinister, _bladeflurry, _expose, _riposte, _eviscerate, _envenom, _sliceanddice, _killingspree)),
                  (('sword', 'axe', 'mace', 'spear'), (_sealcommand, _reckoning, _divinestorm, _crusaderstrike, _rimestrike, _marrowcleave, _blightstrike, _grimanswer, _gravehunger, _runebreaker))):
     for _f in _fs:
         for _w in _ws: ICONS[f'{_f.__name__[1:]}_{_w}'] = (lambda f=_f, w=_w: f(w))

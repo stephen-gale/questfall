@@ -1651,7 +1651,7 @@ Steve 2026-12-23 (`PRESS`): no press is lost.
 ## The fury (every class)
 Steve 2026-12-23, from the Diablo Immortal review (`FURY` in `tuning.ts`). Auto attacks (swings, Auto Shots, wand
 bolts) fill it: each that lands adds 1 for every enemy it catches, 3 at most, and 18 fill it, so about six swings in a
-pack or 18 on a lone mob. Full, your next **3 auto attacks hit for triple** (+200%, added to Slice and Dice's and its
+pack or 18 on a lone mob. Full, your next **3 auto attacks hit for triple** (+200%, added to its
 like's), splash and burst included, and can't miss, be dodged or parried, or glance.
 - Nothing about it runs on time: part filled or part spent, it keeps between fights, zones and visits. A blow of a
   fury's shot that meets nothing isn't spent.
@@ -1855,12 +1855,12 @@ bow); her hood is her helm. She learns her abilities and talents at the city's *
 | Fan of Knives | 40 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Eviscerate | 16 | 0 | As Execute: only on a target under 20% health, 3 units |
 | Kick | 12 | 0 | As Pummel: breaks off her target's spell, 6 s without casting |
-| Rupture | 8 | 20 | 4 ticks, 2 s apart, of 1.2 units. Laid again too soon, its next tick comes no later |
-| Ambush | 18 | 25 | 2 units; 2.3 times that above 90% health. 4 s cooldown |
-| Envenom | 24 | 25 | 1.8 units; +1.1 units for each bleed, poison or burn of yours on it. 4 s cooldown |
+| Slice and Dice | 8 | 20 | Her auto attacks come 40% faster for 15 s, by the clock as WoW's (Steve 2026-12-27); pressed again, it starts again |
+| Ambush | 18 | 25 | 2 units; 2.3 times that above 90% health, or from Vanish. 4 s cooldown |
+| Vanish | 22 | 0 | Everything after her loses her for 6 s or till she strikes, and stands where it is; shots in the air at her are lost. Ambush is ready at once and hits as on an unhurt enemy. If it runs out, those within half the usual distance (and any boss) find her again, the rest go home. 20 s cooldown |
+| Envenom | 24 | 25 | 1.8 units; +0.75 units for each time over her Garrote is on it. 4 s cooldown |
 | Gouge | 30 | 10 | 1.5 units; stunned 4 s (not bosses). 10 s cooldown |
 | Shadowstep | 36 | +15 | 1.4 units; stunned 0.6 s (not bosses); you appear behind it. Range 12 m. 5 s cooldown, 2 charges |
-| Slice and Dice | 44 | 20 | Your next 14 auto attacks hit 80% harder. 12 s cooldown |
 | Killing Spree | 50 | 40 | 4.5 units to up to 7 enemies within 6 m of the target. Range 8 m. 18 s cooldown |
 
 ## Priest
@@ -2610,7 +2610,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Warrior | Battlegear of Might | Rend takes hold of everything near your target | Mortal Strike splits the ground, and it burns | Whirlwind drags enemies in to you |
 | Hunter | Giantstalker Armor | Serpent Sting leaves a pool of venom | Aimed Shot splinters into everything near your target | Explosive Shot goes off twice |
 | Mage | Arcanist Regalia | Ignite takes hold of everything near your target | Blizzard drags enemies in to its middle | Flamestrike strikes twice |
-| Rogue | Nightslayer Armor | Garrote takes hold of everything near your target | Rupture leaves a pool of burning blood | Envenom bursts over everything near your target |
+| Rogue | Nightslayer Armor | Garrote takes hold of everything near your target | Blade Flurry leaves a pool of burning blood | Envenom bursts over everything near your target |
 | Priest | Vestments of Prophecy | Shadow Word: Pain takes hold of everything near your target | Devouring Plague fouls the ground | Halo rings out twice |
 | Warlock | Felheart Raiment | Immolate explodes on everything near your target | Curse of Agony takes hold of everything near your target | Seed of Corruption bursts twice |
 | Paladin | Lawbringer Armor | Consecration erupts as it is laid | Avenger's Shield leaves the ground burning | Divine Storm drags enemies in to you |
@@ -2666,7 +2666,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Warrior | Warbringer Battlegear | Heroic Strike bursts over everything near your target | Mortal Strike heals you | Thunder Clap drags enemies in to you |
 | Hunter | Demon Stalker Armor | Arcane Shot strikes twice | Serpent Sting takes hold of everything near your target | Chimera Shot drags enemies in to your target |
 | Mage | Aldor Regalia | Fire Blast heals you | Cone of Cold erupts all round you | Flamestrike heals you |
-| Rogue | Netherblade | Sinister Strike strikes twice | Rupture bursts over everything near your target | Envenom strikes twice |
+| Rogue | Netherblade | Sinister Strike strikes twice | Blade Flurry erupts all round you | Envenom strikes twice |
 | Priest | Incarnate Regalia | Mind Blast heals you | Shadow Word: Death drags enemies in to your target | Halo erupts all round you |
 | Warlock | Voidheart Raiment | Shadow Bolt strikes twice | Corruption bursts over everything near your target | Inferno heals you |
 | Paladin | Justicar Battlegear | Judgement strikes twice | Exorcism bursts over everything near your target | Divine Storm erupts all round you |
@@ -2708,7 +2708,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Warrior | Valorous Dreadnaught Battlegear | Heroic Strike leaves the ground burning | Rend leaves a pool of burning blood | Bladestorm heals you |
 | Hunter | Valorous Cryptstalker Battlegear | Disengage heals you | Arcane Shot heals you | Explosive Shot drags enemies in to its middle and leaves the ground burning |
 | Mage | Valorous Frostfire Garb | Ignite leaves the ground burning | Cone of Cold heals you | Blizzard heals you |
-| Rogue | Valorous Bonescythe Battlegear | Rupture heals you | Garrote leaves a pool of burning blood | Blade Flurry strikes twice |
+| Rogue | Valorous Bonescythe Battlegear | Sinister Strike heals you | Garrote leaves a pool of burning blood | Blade Flurry strikes twice |
 | Priest | Valorous Garb of Faith | Shadow Word: Pain heals you | Devouring Plague heals you | Mind Sear strikes twice |
 | Warlock | Valorous Plagueheart Garb | Corruption heals you | Curse of Agony fouls the ground | Chaos Bolt strikes twice |
 | Paladin | Valorous Redemption Battlegear | Crusader Strike strikes twice | Seal of Command heals you | Divine Storm leaves the ground burning |
@@ -2738,7 +2738,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Warrior | Wrynn's Battlegear | Rend heals you | Whirlwind drags enemies in to you and strikes twice | Heroic Leap bursts over everything where you land and leaves the ground burning |
 | Hunter | Windrunner's Battlegear | Arcane Shot strikes twice and leaves the ground burning | Serpent Sting heals you | Aimed Shot drags enemies in to your target and strikes twice |
 | Mage | Khadgar's Regalia | Fire Blast strikes twice and leaves the ground burning | Cone of Cold drags enemies in to you and strikes twice | Meteor drags enemies in to its middle and leaves the ground molten |
-| Rogue | VanCleef's Battlegear | Rupture takes hold of everything near your target | Shadowstep heals you | Blade Flurry drags enemies in to you and strikes twice |
+| Rogue | VanCleef's Battlegear | Envenom bursts over everything near your target | Shadowstep heals you | Blade Flurry drags enemies in to you and strikes twice |
 | Priest | Velen's Regalia | Shadow Word: Pain takes hold of everything near your target and heals you | Devouring Plague bursts over everything near your target and fouls the ground | Penance drags enemies in to your target and strikes twice |
 | Warlock | Kel'Thuzad's Regalia | Corruption takes hold of everything near your target and heals you | Chaos Bolt drags enemies in to your target | Seed of Corruption drags enemies in to its middle and strikes twice |
 | Paladin | Turalyon's Battlegear | Crusader Strike drags enemies in to your target | Exorcism drags enemies in to your target | Avenging Wrath heals you |
