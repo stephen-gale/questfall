@@ -34,7 +34,7 @@ import { companionIcon } from './ui/companion';
 import { KIND_ORDER, FOR_SALE, classMount, isClassMount, ridingLevel, ridingPrice, MOUNT_IDS, RARE_MOUNT, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
 import { mountIcon } from './ui/mounts';
 import { armsAt, bossItem } from './engine/bossLoot';
-import { ownMounts, ownPets, addCompanion, openStacks, addMount, buyMount, buyRiding, canLearnRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, startsIn, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellJunk, junkOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
+import { ownMounts, ownPets, addCompanion, openStacks, addMount, buyMount, buyRiding, canLearnRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, canTrain, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, startsIn, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellJunk, junkOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon as iconOf, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
@@ -1043,7 +1043,7 @@ async function start() {
   /** The flight master's list: every zone you can fly to, your race's capital on top, then the zones you have quests
    *  in, whatever the filters say, and the rest highest level first. */
   const openFlight = () => {
-    // (Where the quests are, marked and first; the city too, with a visit there on. Nothing about talents: Steve 2026-12-27.)
+    // (Where the quests are, marked and first; the city too, with a visit there on. What's to be learnt at your trainer is under your capital: Steve 2026-12-27.)
     const need = new Set<ZoneKind>(state.bounty ? bountyZones(state) : [state.questZone, ...state.givers.filter(g => g.status === 'taken' || g.status === 'done').map(g => g.where)]); // (Last Stand: the zones of the bounties you hold, first)
     const qz = (k: ZoneKind) => !state.bounty && k === state.questZone;
     if (state.givers.some(g => isErrand(g.quest))) need.add('town');
@@ -1053,7 +1053,10 @@ async function start() {
     const rank = (k: ZoneKind) => (qz(k) ? 3 : cleared(k) ? 1 : need.has(k) ? 2 : 0); // (the quests' zone on top, a row to itself)
     paused = true;
     const own = RACE_CITY[raceOf(profile)], cities = capitals(state).sort((a, b) => Number(b === own) - Number(a === own)), errandAt = need.has('town') && hereKind(state) !== 'town' ? cities[0] : null; let allCities = false;
-    const cityRow = (c: City) => `<button class="zone${c === errandAt ? ' need' : ''}" data-city="${c}">${cityIcon(c)}<span class="zt"><b>${CITY_LABEL[c]}</b>${c === errandAt ? goal : ''}</span></button>`;
+    // (A new character's first visit to their trainer is only a quest; after it, what's to be learnt there is said in its place, and a visit to the market beside it.)
+    const errand = (q: QuestId) => state.givers.some(g => g.quest === q), first = errand('trainer') && !profile.trained?.length;
+    const learn = first || hereKind(state) === 'town' ? '' : learnLine(), cityLines = `${errandAt && (!learn || errand('market')) ? goal : ''}${learn && `<span class="learn">${learn}</span>`}`;
+    const cityRow = (c: City) => `<button class="zone${c === errandAt ? ' need' : ''}" data-city="${c}">${cityIcon(c)}<span class="zt"><b>${CITY_LABEL[c]}</b>${c === cities[0] ? cityLines : ''}</span></button>`;
     const rows = () =>
       // (Your race's own capital, and your side's others when they're asked for: Steve 2026-12-26.)
       cities.filter(c => c === own).map(cityRow).join('')
@@ -2261,11 +2264,11 @@ async function start() {
   /** One of a new character's first skills (to level 6) is waiting, and there's the money for it: the Hearthstone glows till it's bought (Steve
    *  2026-12-23: a third move within minutes). */
   const firstSkill = () => !!state.bounty && newMove(state) && toTrain({ ...profile, level: state.level }).some(id => !profile.trained?.includes(id) && trainPrice(id) <= (profile.gold ?? 0));
-  const trainWorthIt = () => {
-    const gold = profile.gold ?? 0;
-    if (pointsAt(profile.level) - spent(profile.talents) > 0) return true;
-    if ([false, true].some(swift => canLearnRiding(profile, swift) && gold >= ridingPrice(CLS, swift))) return true;
-    return trainable(profile).some(r => gold >= trainPrice(r.id, r.rank)) || skillsToBuy(profile).some(k => gold >= skillPrice(k.level));
+  const trainWorthIt = () => freePoints() > 0 || canTrain(profile);
+  /** What your trainer has for you, as the flight master's list says it under your capital (Steve 2026-12-27); nothing, ''. */
+  const learnLine = () => {
+    const moves = canTrain(profile), points = freePoints() > 0;
+    return moves && points ? 'Abilities and talent points available' : moves ? 'Abilities available' : points ? 'Talent points available' : '';
   };
   /** Press and hold `el` (TRAIN_HOLD ms, hardly moving): `fn`. */
   const holdRow = (el: HTMLElement, fn: (e: PointerEvent) => void) => {
