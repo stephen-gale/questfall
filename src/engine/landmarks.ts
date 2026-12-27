@@ -34,6 +34,8 @@ type OwnMark = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine' | 'loo
   | 'acherus' | 'havenmine' | 'havenmill' | 'havenstables' | 'havenfarms' | 'lighttower' | 'lightspoint' | 'remembrancecrypt' | 'avalongate' | 'avalonforge' | 'avalonhall' | 'scarlettavern' | 'scarlethold' | 'avalonorchard' | 'crimsonchapel' | 'scarletoverlook' | 'kingsharbor' // (the Scarlet Enclave's)
   | 'sunspire' | 'dathremar' | 'falthrien' | 'silvermoonruin' | 'bloodsanctum' | 'sunsail' | 'murlochuts' | 'saltheril' | 'elfvillage' | 'scorchedgrove' | 'runestone' | 'livingwood' | 'amanivillage' | 'farstriders' | 'duskwither' | 'livery' | 'elrendarbridge' | 'dawnstar' | 'windrunner' | 'scourgetomb' | 'andilien' | 'nightcamp' | 'deatholme' | 'thalassiangate' | 'amanigate' | 'amanitomb' | 'tribulations' | 'exodarhull' | 'odesyus' | 'furbolgvillage' | 'emberglade' | 'crashsite' | 'ammenfields' | 'owlkinden' | 'elfscouts' | 'geezle' | 'wrathscale' | 'tidecave' | 'silvermyst' | 'valaar' | 'podwreck' | 'kessel' | 'satyrhold' | 'warppiston' | 'vectorcoil' | 'cryocore' | 'amberweb' | 'wyrmscar' | 'bloodcurse' | 'lorethruin' | 'vindicators' // (the blood elves' and draenei's zones, 2026-12-26)
   | 'garrison' | 'stormgate' | 'vineyard' | 'ruintower' | 'anvilmar' | 'steelgrill' | 'dunalgaz' | 'algazstation' | 'grimbatol' | 'faolsrest' | 'basilica' | 'janeiro' | 'silverwing' | 'thalassian' | 'arcanepinnacle' | 'baeldunkeep' | 'ratchet' | 'frayisland' | 'greatgate' | 'mudsprocket' | 'swarmpillar' | 'valorsrest' | 'pathofglory' | 'atamal' | 'oronok' | 'surgeneedle' | 'templeoflife' | 'cathedral' // (the places WoW names that had none: docs/landmark-census.md, 2026-12-27)
+  | 'arkkoran' | 'atalhakkar' | 'blackfathom' | 'internment' | 'farstriderlodge' | 'dragonmawgate' | 'southwind' | 'irontree' | 'kodorock' | 'lariss' | 'scarabdais' | 'timbermaw' | 'ventureco' | 'stratgate' | 'ravencrest' | 'maultower' | 'bearpost' | 'vordheart' | 'speartower' | 'ivald' | 'scarlettower' | 'crimsoncathedral' | 'kulgalar' | 'titanbridge' | 'zimidol' | 'nozronn' | 'fleshwerks' // (what the second look found: 2026-12-27)
+  | 'forlorn' | 'arathor' | 'swampmanor' | 'fordragon' | 'westguardinn' | 'transitus' | 'reliquary' | 'mamcrater' | 'waygate' | 'halfshell' | 'balargarde' | 'battlescar' | 'voldrune' | 'slagwatch' | 'netherwingmine' | 'shaftzeon' | 'ancestorhall' | 'fangpit' // (what the third look found: 2026-12-27)
   | 'mill' | 'tower' | 'stones'; // (Feralas')
 /** What stands at a place: one of the landmarks below, or a dungeon's own set piece (dungeons.ts), known by its model. */
 export type MarkKind = OwnMark | `dg_${string}`;
@@ -74,6 +76,8 @@ export const MARK_NAMES: Record<OwnMark, string> = {
   hellfirecitadel: 'The Iron Citadel', felorctower: 'The Spiked Tower', felorchold: 'The Spiked Hold', forgecamp: 'The Forge Camp', fallenreaver: 'The Fallen Reaver', voidrift: 'The Torn Sky', felpool: 'The Fel Pools', felthrone: 'The Fel Throne', draeneitemple: 'The Shell Temple', draeneiruin: 'The Broken Shells', draeneitomb: 'The Bone Tomb', elftower: 'The Red Spire', maghar: 'The Clay Huts', redcrystal: 'The Fallen Crystal', floatkeep: 'The Sundered Keep', spikepost: 'The Tusked Post', sporeggar: 'The Mushroom Houses', greatshrooms: 'The Great Mushrooms', deadshrooms: 'The Withered Mushrooms', spawnglen: 'The Spore Glen', shroomcave: 'The Mushroom Cave', coilfang: 'The Great Pump', coilpump: 'The Naga Pump', nagatemple: 'The Coiled Shrines', brokenhuts: 'The Bark Huts', shattrath: 'The City of Light', auchindoun: 'The Shattered Tomb', arakkoavillage: 'The High Nests', greatoaks: 'The Dark Oaks', terokkrest: 'The Raven Circle', halaa: 'The High Village', oshugun: 'The Crystal Mountain', elementthrone: "The Elements' Throne", ogrehall: 'The Horned Halls', gruullair: "The Gronn's Mouth", bladespires: 'The Blade Rocks', apexis: 'The Apexis Crystals', bloodring: 'The Blood Ring', ringoftrials: 'The Trial Ring', ancestors: "The Ancestors' Stones", manakeep: "The Cult's Keep", etherealcamp: 'The Violet Post', manaforge: 'The Manaforge', tempestkeep: 'The Crystal Keep', ecodome: 'The Living Dome', stormspire: 'The Stormspire', kirinvar: 'The Drowned Tower', minetent: 'The Tented Mine', goblinfort: "The Tinkers' Fort", gyrobridge: 'The Plank Bridge', blacktemple: 'The Black Gate of Gold', handofguldan: 'The Fel Volcano', felforge: 'The Deathforge', altardamnation: 'The Altar of the Damned',
   nexus: 'The Floating Spire', utgarde: 'The Horned Keep', wyrmrest: "The Dragons' Tower", naxxramas: 'The Floating Necropolis', ulduar: "The Titans' City", icecrown: 'The Frozen Citadel', drakaltar: "The Animal God's Altar", gundrak: 'The Drakkari Citadel', crystaltree: 'The Crystal Tree', greattree: 'The Great Oak', pillarglimmer: 'The White Pillar', pillarsun: 'The Golden Pillar', pillarmoss: 'The Green Pillar', pillarsky: 'The Blue Pillar', lifeblood: 'The Red Pillar', grizzlemaw: 'The Fallen World Tree', scourgewall: 'The Black Gate', wrathgate: 'The Burning Gate', gorlochut: 'The Bough Huts', vrykulred: 'The Dragon-Prowed Hall', vrykulblue: 'The Frost-Roofed Hall', titantemple: "The Titans' Temple", makerhall: "The Makers' Hall", makerengine: "The Titans' Engine", wgtower: 'The Siege Tower', siegeshop: 'The Siege Workshop', tuskarrcamp: 'The Whalebone Huts', taunkacamp: 'The Winged Totems', warsonghold: 'The Iron Fortress', niffelem: "The Giants' Ice Gate", wolvarcamp: 'The Bone-Spiked Dens', beastshrine: 'The Log Beast', azureshrine: 'The Violet Hollow', rubyshrine: 'The Red-Gold Hollow', quelspire: "The High Elves' Spire", loglodge: "The Trappers' Lodge", icebattle: 'The Frozen Duel',
   // The places WoW names that had none (docs/landmark-census.md).
+  forlorn: 'Forlorn Rowe', arathor: 'The Tower of Arathor', swampmanor: 'Swamplight Manor', fordragon: 'Fordragon Hold', westguardinn: 'The Westguard Inn', transitus: 'The Transitus Shield', reliquary: 'The Reliquary', mamcrater: "Mam'toth Crater", waygate: 'The Waygate', halfshell: 'The Half Shell', balargarde: 'Balargarde Fortress', battlescar: 'Battlescar Spire', voldrune: 'The Voldrune Dwelling', slagwatch: 'The Fel Tower', netherwingmine: 'The Netherwing Mines', shaftzeon: 'Access Shaft Zeon', ancestorhall: 'The Halls of the Ancestors', fangpit: 'The Pit of the Fang',
+  arkkoran: 'The Temple of Arkkoran', atalhakkar: "The Temple of Atal'Hakkar", blackfathom: 'The Blackfathom Deeps', internment: 'The Internment Camp', farstriderlodge: 'The Farstrider Lodge', dragonmawgate: 'The Dragonmaw Gates', southwind: 'The Fallen Village', irontree: 'The Ironwood Ancients', kodorock: 'Kodo Rock', lariss: 'The Elven Pavilion', scarabdais: 'The Scarab Dais', timbermaw: 'Timbermaw Hold', ventureco: 'The Operations Center', stratgate: 'Stratholme', ravencrest: 'The Ravencrest Monument', maultower: 'The Ogre Tower', bearpost: 'The Trading Post', vordheart: 'The Fallen Limb', speartower: 'The Spear Tower', ivald: 'The Titan Ruin', scarlettower: 'The Scarlet Tower', crimsoncathedral: 'The Crimson Cathedral', kulgalar: 'The Skull Keep', titanbridge: "The Titans' Bridge", zimidol: "The Loa's Idol", nozronn: "The Giant's Skull", fleshwerks: 'The Fleshwerks',
   garrison: 'The Old Garrison', stormgate: 'The Gate of Stormwind', vineyard: 'The Vineyards', ruintower: 'The Ruined Watchtower', anvilmar: 'Anvilmar', steelgrill: "Steelgrill's Depot", dunalgaz: 'Dun Algaz', algazstation: 'Algaz Station', grimbatol: 'Grim Batol', faolsrest: "Faol's Rest", basilica: 'The Scarlet Basilica', janeiro: "Janeiro's Point", silverwing: 'The Silverwing Outpost', thalassian: 'The Thalassian Camp', arcanepinnacle: 'The Arcane Pinnacle', baeldunkeep: "Bael'dun Keep", ratchet: 'Ratchet', frayisland: 'Fray Island', greatgate: 'The Great Gate', mudsprocket: 'Mudsprocket', swarmpillar: 'The Swarming Pillar', valorsrest: "Valor's Rest", pathofglory: 'The Path of Glory', atamal: "Ata'mal Terrace", oronok: "Oronok's Farm", surgeneedle: 'The Surge Needle', templeoflife: 'The Temple of Life', cathedral: 'The Cathedral of Darkness',
   // The blood elves' and the draenei's zones'.
   acherus: "Acherus: The Ebon Hold", havenmine: "Havenshire Mine", havenmill: "Havenshire Lumber Mill", havenstables: "Havenshire Stables", havenfarms: "Havenshire Farms", lighttower: "Light's Point Tower", lightspoint: "Light's Point", remembrancecrypt: "Crypt of Remembrance", avalongate: "New Avalon", avalonforge: "New Avalon Forge", avalonhall: "New Avalon Town Hall", scarlettavern: "Scarlet Raven Tavern", scarlethold: "Scarlet Hold", avalonorchard: "New Avalon Orchard", crimsonchapel: "Chapel of the Crimson Flame", scarletoverlook: "Scarlet Overlook", kingsharbor: "King's Harbor",
@@ -452,6 +456,53 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
   surgeneedle: { r: 8, back: 6, mobs: [] },
   templeoflife: { r: 9, back: 6, mobs: [] },
   cathedral: { r: 11, back: 7.5, mobs: [] },
+  // What the second look found (lm_named3.py, lm_named4.py).
+  arkkoran: { r: 11, back: 7.5, mobs: ['murloc', 'tideseer', 'mirefin'] },
+  atalhakkar: { r: 10, back: 6, mobs: ['murloc', 'tideseer', 'mirefin'], wet: true },
+  blackfathom: { r: 9, back: 6, mobs: ['naga', 'satyr'], wet: true },
+  internment: { r: 10, back: 7, mobs: ['bandit'] },
+  farstriderlodge: { r: 10, back: 7.5, mobs: [] },
+  dragonmawgate: { r: 11, back: 6, mobs: ['whelp', 'drake'] },
+  southwind: { r: 9, back: 6, mobs: [] },
+  irontree: { r: 10, back: 7, mobs: [] },
+  kodorock: { r: 7, back: 4.5, mobs: [] },
+  lariss: { r: 9.5, back: 6.5, mobs: [] },
+  scarabdais: { r: 9, back: 6, mobs: [] },
+  timbermaw: { r: 10, back: 7.5, mobs: ['furbolg', 'furbolgshaman', 'deadfurbolg'] },
+  ventureco: { r: 9, back: 6, mobs: ['goblin', 'goblincaster', 'shredder', 'hobgoblin'] },
+  stratgate: { r: 10, back: 7, mobs: ['ghoul', 'zombie', 'banshee'] },
+  ravencrest: { r: 10, back: 6.5, mobs: ['naga', 'satyr'] },
+  maultower: { r: 8.5, back: 5.5, mobs: [] },
+  bearpost: { r: 9, back: 6, mobs: [] },
+  vordheart: { r: 9.5, back: 7.5, mobs: [] },
+  speartower: { r: 8, back: 5.5, mobs: [] },
+  ivald: { r: 10, back: 7, mobs: [] },
+  scarlettower: { r: 9.5, back: 6.5, mobs: [] },
+  crimsoncathedral: { r: 11, back: 8, mobs: [] },
+  kulgalar: { r: 11, back: 8.5, mobs: [] },
+  titanbridge: { r: 10, back: 6, mobs: [] },
+  zimidol: { r: 9, back: 6, mobs: [] },
+  nozronn: { r: 9, back: 7, mobs: [] },
+  fleshwerks: { r: 9.5, back: 7, mobs: ['ironguard', 'firebinder', 'golem', 'golemling'] },
+  // What the third look found, parts of bigger places (lm_named5.py).
+  forlorn: { r: 9.5, back: 6.5, mobs: ['skelmage', 'brute', 'minion', 'archer'] },
+  arathor: { r: 9.5, back: 6.5, mobs: [] },
+  swampmanor: { r: 9.5, back: 6.5, mobs: [] },
+  fordragon: { r: 9.5, back: 6, mobs: [] },
+  westguardinn: { r: 9, back: 6, mobs: [] },
+  transitus: { r: 10.5, back: 7.5, mobs: [] },
+  reliquary: { r: 10.5, back: 7, mobs: [] },
+  mamcrater: { r: 10.5, back: 7.5, mobs: [] },
+  waygate: { r: 8.5, back: 5.5, mobs: [] },
+  halfshell: { r: 11, back: 7.5, mobs: [] },
+  balargarde: { r: 11, back: 8, mobs: [] },
+  battlescar: { r: 10, back: 7, mobs: [] },
+  voldrune: { r: 9.5, back: 6.5, mobs: [] },
+  slagwatch: { r: 9, back: 6, mobs: [] },
+  netherwingmine: { r: 10, back: 7, mobs: [] },
+  shaftzeon: { r: 9.5, back: 6.5, mobs: [] },
+  ancestorhall: { r: 10, back: 7, mobs: [] },
+  fangpit: { r: 10.5, back: 7.5, mobs: [] },
 };
 
 /** Whether it's a dungeon's own set piece, and how far (radians) it may turn from facing south: thrones, altars and
@@ -541,14 +592,14 @@ export const markName = (k: MarkKind): string => MARK_NAMES[k as OwnMark] ?? Obj
  *  scripts/blender/lm_human.py. */
 const DRESSED: Partial<Record<MarkKind, Record<string, string | string[]>>> = {
   tower: { all: 'lm_watchtower' },
-  watchpost: { redridge: 'lm_watchtower', epl: 'lm_watchtower', blastedlands: 'lm_watchtower', dustwallow: 'lm_watchtower', howlingfjord: 'lm_watchtower', grizzly: 'lm_watchtower' },
+  watchpost: { dunmorogh: 'lm_coldridge_gate', redridge: 'lm_watchtower', epl: 'lm_watchtower', blastedlands: 'lm_watchtower', dustwallow: 'lm_watchtower', howlingfjord: 'lm_watchtower', grizzly: 'lm_watchtower', icecrown: 'lm_argent_pavilion' },
   magetower: { all: 'lm_azora', redridge: 'lm_ilgalar' }, cursedtower: { darkshore: 'lm_ilgalar' },
   lakekeep: { all: 'lm_stonewatch' }, seafort: { all: 'lm_tiragarde', howlingfjord: 'lm_stonewatch' }, islekeep: { all: 'lm_fenris_keep' },
   highkeep: { all: 'lm_stromgarde' }, ruinkeep: { hillsbrad: 'lm_stromgarde' }, crusade: { all: 'lm_hearthglen' },
-  minehead: { plains: 'lm_mine_house', haunted: 'lm_mine_house_brown', westfall: 'lm_mine_house', hillsbrad: 'lm_mine_house_brown', silverpine: 'lm_mine_house_brown', lochmodan: 'lm_mine_house_brown' },
+  minehead: { plains: 'lm_mine_house', haunted: 'lm_mine_house_brown', westfall: 'lm_mine_house', hillsbrad: 'lm_mine_house_brown', silverpine: 'lm_mine_house_brown', lochmodan: 'lm_mine_house_brown', tirisfal: 'lm_mine_house_brown', howlingfjord: 'lm_mine_house', dragonblight: 'lm_mine_house' },
   lighthouse: { westfall: 'lm_westfall_light' }, violetdome: { alterac: 'lm_dalaran_dome', crystalsong: 'lm_dalaran_dome' },
   mill: { plains: 'lm_sawmill', redridge: 'lm_sawmill_red', hillsbrad: 'lm_pyrewood' }, loggingcamp: { plague: 'lm_sawmill_brown', grizzly: 'lm_sawmill_brown', epl: 'lm_sawmill_brown' },
-  farmstead: { plains: 'lm_pumpkin_farm', westfall: ['lm_thatch_farm', 'lm_old_farm'], arathi: 'lm_red_farm', hillsbrad: 'lm_red_farm', borean: 'lm_red_farm', tirisfal: 'lm_grey_farm', plague: 'lm_grey_farm' },
+  farmstead: { plains: 'lm_pumpkin_farm', westfall: ['lm_thatch_farm', 'lm_old_farm'], arathi: 'lm_red_farm', hillsbrad: 'lm_red_farm', borean: 'lm_red_farm', tirisfal: 'lm_grey_farm', plague: 'lm_grey_farm', zuldrak: 'lm_loa_spire' },
   homestead: { westfall: 'lm_old_farm', dustwallow: 'lm_grey_farm', haunted: 'lm_grey_farm', arathi: 'lm_red_farm' },
   barn: { all: 'lm_grey_farm', westfall: 'lm_old_farm', arathi: 'lm_red_farm', dunmorogh: '' },
   burntvillage: { westfall: 'lm_moonbrook', alterac: 'lm_pyrewood', silverpine: 'lm_pyrewood', epl: 'lm_pyrewood' }, towngate: { plague: 'lm_pyrewood' },
@@ -558,7 +609,7 @@ const DRESSED: Partial<Record<MarkKind, Record<string, string | string[]>>> = {
   sentineltower: { all: 'lm_sentinel_post', epl: 'lm_quel_lodge', hinterlands: 'lm_quel_lodge', dustwallow: 'lm_watchtower' },
   elflodge: { all: 'lm_elven_hall' }, barrow: { all: 'lm_barrow_den', thousandneedles: '', howlingfjord: '' }, dreamgate: { all: 'lm_dream_portal' },
   starfallruins: { all: 'lm_marble_ruins', darkshore: ['lm_marble_ruins', 'lm_fallen_columns'], felwood: 'lm_fallen_columns', desolace: 'lm_fallen_columns' },
-  searuins: { all: 'lm_fallen_columns', cove: 'lm_eldarath_temple', moonwood: 'lm_marble_ruins' }, greatruin: { forest: 'lm_dire_gate' }, glaive: { all: 'lm_masters_glaive' },
+  searuins: { all: 'lm_fallen_columns', cove: 'lm_eldarath_temple', moonwood: 'lm_marble_ruins' }, greatruin: { grizzly: 'lm_loa_spire', forest: 'lm_dire_gate' }, glaive: { all: 'lm_masters_glaive' },
   furbolgden: { all: 'lm_furbolg_logs' },
   // The trolls', orcs', ogres' and tauren's (lm_horde.py), the dwarves' and gnomes' (lm_dwarven.py).
   trollaltar: { all: 'lm_altar_zul', desert: 'lm_altar_sand' }, trollterrace: { all: 'lm_troll_terrace' }, ziggurat: { all: 'lm_troll_faces', grizzly: '' }, zulgurub: { all: 'lm_zulgurub_gate' },
@@ -566,10 +617,10 @@ const DRESSED: Partial<Record<MarkKind, Record<string, string | string[]>>> = {
   warcamp: { all: 'lm_orc_camp', wetlands: 'lm_tusk_camp', barrens: 'lm_tusk_camp', blastedlands: 'lm_ogre_mound', dustwallow: 'lm_ogre_mound' }, orchold: { all: 'lm_orc_stronghold', zuldrak: '' }, blackrock: { all: 'lm_blackrock_keep' },
   zeppelin: { jungle: 'lm_gromgol' }, ogrecamp: { all: 'lm_ogre_mound' }, hidehut: { desolace: 'lm_tusk_hut' }, taurencamp: { all: 'lm_taurajo' }, centaurcamp: { all: 'lm_centaur_yurts' },
   dwarfgate: { all: 'lm_dun_garok', badlands: 'lm_angor_fortress', searinggorge: 'lm_angor_fortress' }, forge: { badlands: 'lm_angor_fortress', grizzly: 'lm_dun_garok', stormpeaks: 'lm_nidavelir' },
-  tunnelgate: { dunmorogh: 'lm_coldridge_gate', stormpeaks: 'lm_dun_snow' }, gnomeregan: { all: 'lm_gnome_tower' }, cabin: { dunmorogh: ['', 'lm_dwarf_lodge'] },
+  tunnelgate: { dunmorogh: 'lm_coldridge_gate', lochmodan: 'lm_coldridge_gate', stormpeaks: 'lm_dun_snow' }, gnomeregan: { all: 'lm_gnome_tower' }, cabin: { dunmorogh: ['', 'lm_dwarf_lodge'] },
   // The haunted and ruined (lm_fallen.py).
   windmill: { all: 'lm_agamand_mill', westfall: 'lm_jansen_mill' }, manor: { all: 'lm_mistmantle', tirisfal: 'lm_coldhearth' }, mausoleum: { haunted: 'lm_tranquil_chapel' }, graveyard: { haunted: 'lm_raven_cemetery', tirisfal: 'lm_deathknell', plague: 'lm_raven_cemetery', deadwind: 'lm_raven_cemetery' },
-  burntinn: { all: 'lm_shady_rest', haunted: 'lm_raven_hill' }, orchard: { all: 'lm_rotten_farm' }, magetown: { all: 'lm_ambermill' }, snowruins: { all: 'lm_alterac_ruins' }, darkkeep: { all: 'lm_shadowfang' }, darkspire: { deadwind: 'lm_karazhan' },
+  burntinn: { all: 'lm_shady_rest', haunted: 'lm_raven_hill' }, orchard: { all: 'lm_rotten_farm' }, magetown: { all: 'lm_ambermill' }, snowruins: { all: 'lm_alterac_ruins' }, darkkeep: { all: 'lm_shadowfang' }, darkspire: { dragonblight: 'lm_pt_gothtower', deadwind: 'lm_karazhan' },
   greymane: { all: 'lm_greymane_gate' }, longwall: { arathi: 'lm_thoradin_wall' }, necropolis: { all: 'lm_necropolis_float', epl: 'lm_plague_arch' }, stonecircle: { all: 'lm_binding_circle' },
   digsite: { all: 'lm_whelgar_dig', lochmodan: 'lm_ironband_dig', darkshore: 'lm_ironband_dig', dunmorogh: '', borean: '', howlingfjord: '', sholazar: '', icecrown: '' },
   // The wild places and camps (lm_wild.py, lm_wild2.py).
@@ -604,8 +655,14 @@ const DRESSED: Partial<Record<MarkKind, Record<string, string | string[]>>> = {
   owlkinden: { azuremyst: 'lm_owlkinden_nestlewood', bloodmyst: 'lm_owlkinden_ragefeather' }, wrathscale: { azuremyst: 'lm_wrathscale_point', bloodmyst: 'lm_wrathscale_lair' }, podwreck: { all: ['lm_podwreck_menagerie', 'lm_podwreck_cluster'] }, satyrhold: { all: ['lm_satyrhold_nazzivian', 'lm_satyrhold_axxarien'] },
   // The places WoW names that had none (lm_named.py, lm_named2.py).
   garrison: { all: 'lm_pl_garrison' }, stormgate: { all: 'lm_pl_stormgate' }, vineyard: { all: 'lm_pl_vineyard' }, ruintower: { all: 'lm_pl_beggars', epl: 'lm_pl_plaguetower' }, anvilmar: { all: 'lm_pl_anvilmar' }, steelgrill: { all: 'lm_pl_steelgrill' }, dunalgaz: { all: 'lm_pl_dunalgaz' }, algazstation: { all: 'lm_pl_algaz' }, grimbatol: { all: 'lm_pl_grimbatol' }, faolsrest: { all: 'lm_pl_faolsrest' }, basilica: { all: 'lm_pl_basilica' }, janeiro: { all: 'lm_pl_janeiro' }, silverwing: { all: 'lm_pl_silverwing' }, thalassian: { all: 'lm_pl_thalassian' }, arcanepinnacle: { all: 'lm_pl_arcane' }, baeldunkeep: { all: 'lm_pl_baeldun' }, ratchet: { all: 'lm_pl_ratchet' }, frayisland: { all: 'lm_pl_fray' }, greatgate: { all: 'lm_pl_greatgate' }, mudsprocket: { all: 'lm_pl_mudsprocket' }, swarmpillar: { all: 'lm_pl_swarm' }, valorsrest: { all: 'lm_pl_valorsrest' }, pathofglory: { all: 'lm_pl_glory' }, atamal: { all: 'lm_pl_atamal' }, oronok: { all: 'lm_pl_oronok' }, surgeneedle: { all: 'lm_pl_surge' }, templeoflife: { all: 'lm_pl_templelife' }, cathedral: { all: 'lm_pl_cathedral' },
+  // What the second look found (lm_named3.py, lm_named4.py).
+  arkkoran: { all: 'lm_pl_arkkoran' }, atalhakkar: { all: 'lm_pl_hakkar' }, blackfathom: { all: 'lm_pl_blackfathom' }, internment: { all: 'lm_pl_internment' }, farstriderlodge: { all: 'lm_pl_farstrider' }, dragonmawgate: { all: 'lm_pl_dragonmaw' }, southwind: { all: 'lm_pl_southwind' }, irontree: { all: 'lm_pl_irontree' }, kodorock: { all: 'lm_pl_kodorock' }, lariss: { all: 'lm_pl_lariss' }, scarabdais: { all: 'lm_pl_scarabdais' }, timbermaw: { all: 'lm_pl_timbermaw' }, ventureco: { all: 'lm_pl_ventureco' }, stratgate: { all: 'lm_pl_stratholme' }, ravencrest: { all: 'lm_pl_ravencrest' }, maultower: { all: 'lm_pl_maultower' }, bearpost: { all: 'lm_pl_bearpost' }, vordheart: { all: 'lm_pl_vordheart' }, speartower: { all: 'lm_pl_speartower' }, ivald: { all: 'lm_pl_ivald' }, scarlettower: { all: 'lm_pl_scarlettower' }, crimsoncathedral: { all: 'lm_pl_crimson' }, kulgalar: { all: 'lm_pl_kulgalar' }, titanbridge: { all: 'lm_pl_titanbridge' }, zimidol: { all: 'lm_pl_idolhead' }, nozronn: { all: 'lm_pl_nozronn' }, fleshwerks: { all: 'lm_pl_fleshwerks' }, chapel: { howlingfjord: 'lm_pt_gothinn' },
+  // What the third look found, parts of bigger places (lm_named5.py).
+  forlorn: { all: 'lm_pl_forlorn' }, arathor: { all: 'lm_pl_arathor' }, swampmanor: { all: 'lm_pl_swampmanor' }, fordragon: { all: 'lm_pl_fordragon' }, westguardinn: { all: 'lm_pl_westguardinn' }, transitus: { all: 'lm_pl_transitus' }, reliquary: { all: 'lm_pl_reliquary' }, mamcrater: { all: 'lm_pl_mamcrater' }, waygate: { all: 'lm_pl_waygate' }, halfshell: { all: 'lm_pl_halfshell' }, balargarde: { all: 'lm_pl_balargarde' }, battlescar: { all: 'lm_pl_battlescar' }, voldrune: { all: 'lm_pl_voldrune' }, slagwatch: { all: 'lm_pl_slagwatch' }, netherwingmine: { all: 'lm_pl_netherwingmine' }, shaftzeon: { all: 'lm_pl_shaftzeon' }, ancestorhall: { all: 'lm_pl_ancestors' }, fangpit: { all: 'lm_pl_fangpit' },
 };
 DRESSED.burntvillage!.teldrassil = 'lm_elven_hall_violet'; DRESSED.lighthouse!.cove = 'lm_eldara_tower';
+/** Which model of its own a landmark has in a zone, if any (`nth`: of its kind there; a kind with several takes them in turn). */
+export const lookOf = (kind: MarkKind, zone: string, nth = 0): string | undefined => { const own = DRESSED[kind]?.[zone] ?? DRESSED[kind]?.all; return (Array.isArray(own) ? own[nth % own.length] : own) || undefined; };
 /** How far a rebuilt landmark turns from the camera (radians): toward its camp, but never so far that its front is lost. */
 const FRONT_TURN = 0.6;
 /** A zone's landmarks, each where its map puts it, facing its camp: their pieces and their
@@ -616,7 +673,7 @@ export function placeMarksAt(seed: number, anchors: { kind: MarkKind; x: number;
   const key = (cx: number, cz: number) => `${cx},${cz}`;
   const seen: Partial<Record<MarkKind, number>> = {};
   return anchors.map(a => {
-    const dress = DRESSED[a.kind], own = dress?.[zone] ?? dress?.all, nth = seen[a.kind] ?? 0, look = Array.isArray(own) ? own[nth % own.length] : own;
+    const nth = seen[a.kind] ?? 0, look = lookOf(a.kind, zone, nth);
     seen[a.kind] = nth + 1;
     const R = markRadius(a.kind), m: Mark = { kind: a.kind, x: a.x, z: a.z, r: R, rot: square ? (isSet(a.kind) ? 0 : Math.round(a.rot / (Math.PI / 2)) * Math.PI / 2) : isSet(a.kind) ? Math.max(-SET_TURN, Math.min(SET_TURN, a.rot)) : turned(a.kind) ?? (look ? Math.max(-FRONT_TURN, Math.min(FRONT_TURN, a.rot)) : a.rot), ...(look ? { look } : {}) };
     for (const p of markProps(m, r)) { const k = key(Math.floor(p.x / CELL), Math.floor(p.z / CELL)); cells.set(k, [...(cells.get(k) ?? []), p]); }
@@ -694,6 +751,8 @@ const ROUND: Record<string, [string, number][]> = {
   lm_aggonar_bones: CRAG, lm_area_fifty: CRAG, lm_blade_thorns: CRAG, lm_bladespire_hold: CRAG, lm_broken_hamlet: MARSH, lm_coilfang_intake: MARSH, lm_crystal_spine: CRAG, lm_damned_altar: CRAG, lm_dark_temple: CRAG, lm_deathforge_rift: CRAG, lm_draenei_broken: CRAG, lm_ecodome_garden: CRAG, lm_ethereal_landing: CRAG, lm_falcon_tower: CRAG, lm_fallen_shard: CRAG, lm_fel_bastion: CRAG, lm_fel_pits: CRAG, lm_funggor_cave: MARSH, lm_gruul_maw: CRAG, lm_guldan_peak: CRAG, lm_gyro_span: CRAG, lm_hellfire_hold: CRAG, lm_kiljaeden_seat: CRAG, lm_kirinvar_tower: CRAG, lm_legion_forge: CRAG, lm_legion_hold: CRAG, lm_marsh_giants: MARSH, lm_mire_giants: MARSH, lm_naga_pump: MARSH, lm_naga_shrines: MARSH, lm_nether_forge: CRAG, lm_nether_mine: CRAG, lm_ogrila: CRAG, lm_reaver_wreck: CRAG, lm_shatter_keep: CRAG, lm_spawn_pods: MARSH, lm_sporeggar_huts: MARSH, lm_storm_spire: CRAG, lm_telredor: MARSH, lm_tempest_ship: CRAG, lm_twin_spire: MARSH, lm_void_ridge: CRAG, lm_zethgor: CRAG,
   lm_angrathar: SNOWY, lm_anguish_ring: SNOWY, lm_argent_pavilion: SNOWY, lm_bronze_hourglass: CRAG, lm_coldarra_arch: SNOWY, lm_crystal_vice: SNOWY, lm_engine_shaft: CRAG, lm_enkilah_wall: SNOWY, lm_fizzcrank_strip: CRAG, lm_frozen_war: SNOWY, lm_galakrond_bones: SNOWY, lm_giant_stones: CRAG, lm_glimmer_rock: JUNGLE, lm_goblin_works: SNOWY, lm_gorloc_leaves: JUNGLE, lm_grizzlemaw_stump: SNOWY, lm_gundrak_pagodas: SNOWY, lm_hollow_logs: SNOWY, lm_icecrown_crown: SNOWY, lm_lifeblood_cleft: JUNGLE, lm_loa_spire: SNOWY, lm_log_ring: SNOWY, lm_maker_rotunda: SNOWY, lm_moss_rock: JUNGLE, lm_naxx_pyramid: SNOWY, lm_nexus_column: CRAG, lm_nidavelir: SNOWY, lm_niffelem_shards: SNOWY, lm_obsidian_lake: CRAG, lm_pump_deck: CRAG, lm_saronite_wall: SNOWY, lm_shadow_vault: SNOWY, lm_sindragosa_pit: SNOWY, lm_sky_rock: JUNGLE, lm_sun_rock: JUNGLE, lm_taunka_lodges: SNOWY, lm_titan_colonnade: SNOWY, lm_tuskarr_shore: SNOWY, lm_ulduar_city: SNOWY, lm_utgarde_horns: SNOWY, lm_vrykul_snow: SNOWY, lm_warsong_keep: CRAG, lm_winter_fortress: SNOWY, lm_winter_tower: SNOWY, lm_wolvar_domes: SNOWY, lm_wyrmrest_tower: SNOWY,
   lm_pl_beggars: BARE, lm_pl_plaguetower: BARE, lm_pl_faolsrest: BARE, lm_pl_basilica: BARE, lm_pl_anvilmar: SNOWY, lm_pl_steelgrill: SNOWY, lm_pl_templelife: SNOWY, lm_pl_cathedral: SNOWY, lm_pl_surge: SNOWY, lm_pl_janeiro: JUNGLE, lm_pl_baeldun: DRY, lm_pl_ratchet: DRY, lm_pl_fray: DRY, lm_pl_greatgate: DRY, lm_pl_swarm: DRY, lm_pl_valorsrest: DRY, lm_pl_glory: CRAG, lm_pl_atamal: CRAG, lm_pl_oronok: CRAG, lm_pl_grimbatol: CRAG, lm_pl_dunalgaz: CRAG, lm_pl_arcane: CRAG, lm_pl_mudsprocket: MARSH, lm_pl_silverwing: ELVEN,
+  lm_pl_arkkoran: ELVEN, lm_pl_hakkar: MARSH, lm_pl_blackfathom: ELVEN, lm_pl_internment: SNOWY, lm_pl_farstrider: CRAG, lm_pl_dragonmaw: CRAG, lm_pl_southwind: DRY, lm_pl_irontree: MARSH, lm_pl_kodorock: CRAG, lm_pl_lariss: ELVEN, lm_pl_scarabdais: DRY, lm_pl_timbermaw: CRAG, lm_pl_ventureco: JUNGLE, lm_pl_stratholme: BARE, lm_pl_ravencrest: ELVEN, lm_pl_maultower: CRAG, lm_pl_bearpost: CRAG, lm_pl_vordheart: CRAG, lm_pl_speartower: CRAG, lm_pl_ivald: CRAG, lm_pl_scarlettower: SNOWY, lm_pl_crimson: SNOWY, lm_pl_kulgalar: SNOWY, lm_pl_titanbridge: SNOWY, lm_pl_idolhead: SNOWY, lm_pl_nozronn: JUNGLE, lm_pl_fleshwerks: SNOWY, lm_pt_gothinn: CRAG, lm_pt_gothtower: SNOWY,
+  lm_pl_forlorn: BARE, lm_pl_arathor: CRAG, lm_pl_swampmanor: MARSH, lm_pl_fordragon: SNOWY, lm_pl_westguardinn: CRAG, lm_pl_transitus: SNOWY, lm_pl_reliquary: SNOWY, lm_pl_mamcrater: SNOWY, lm_pl_waygate: JUNGLE, lm_pl_halfshell: SNOWY, lm_pl_balargarde: SNOWY, lm_pl_battlescar: SNOWY, lm_pl_voldrune: CRAG, lm_pl_slagwatch: BARE, lm_pl_netherwingmine: BARE, lm_pl_shaftzeon: BARE, lm_pl_ancestors: SNOWY, lm_pl_fangpit: SNOWY,
 };
 const GOLDEN: [string, number][] = [['lm_fd_evergrass', 1.1], ['lm_frock_ever', 0.35]], EERIE: [string, number][] = [['lm_fd_ghostfern', 1.1], ['lm_frock_ghost', 0.35]], BURNT_EARTH: [string, number][] = [['hw_skull', HW], ['hw_bone_a', HW]];
 const SCARLET: [string, number][] = [['lm_fd_havengrass', 1.1], ['lm_frock_havenlow', 0.35]];

@@ -121,6 +121,7 @@ Bash'ir Landing|etherealcamp|52,15
 Razor Ridge|bladespires|68,64
 Veil Lashh|arakkoavillage|37,79
 Veil Ruuan|arakkoavillage|65,28
+Northmaul Tower|maultower|44,69
 @netherstorm|Netherstorm|Area 52|canyons
 The Stormspire|stormspire|45,34
 Cosmowrench|goblinfort|66,67
@@ -148,6 +149,7 @@ Sunfury Hold|elftower|56,79
 The Heap|slagpit|30,60
 Gyro-Plank Bridge|gyrobridge|21,56
 Tuluman's Landing|etherealcamp|34,38
+Access Shaft Zeon|shaftzeon|61,42
 @shadowmoon|Shadowmoon Valley|Wildhammer Stronghold|peaks
 The Black Temple|blacktemple|72,43
 Shadowmoon Village|spikepost|30,28
@@ -171,3 +173,6 @@ The Fel Pits|felpool|51,29
 Invasion Point: Cataclysm|forgecamp|25,28
 Ata'mal Terrace|atamal|70,34
 Oronok's Farm|oronok|54,25
+Slag Watch|slagwatch|40,35
+Deathforge Tower|slagwatch|41,42
+Netherwing Mines|netherwingmine|64,87

@@ -43,6 +43,7 @@ import { EXALTED, REPS, STANDINGS, repAt, repOf, repsOf, standingWith, type RepI
 import { BuildingPortrait, Face, Faces, Portrait, TargetFace } from './ui/portrait';
 import { GearIcons } from './ui/gearIcons';
 import { checkAchievements, freezeStats, getAccountStats, getStats, noteClass, progress, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
+import { CHANGE_LOG, dayName } from './ui/changeLog';
 import { bossesIn, bossLore, loreOpen, placeLore } from './ui/lore';
 import { sharedFinds } from './ui/sharedPool';
 import { hasTitle, titleBy, titleFor, titleShare, titlesFor, withTitle } from './ui/titles';
@@ -2500,10 +2501,11 @@ async function start() {
   const settingsScreen = (from: 'home' | 'pause' = 'home') => {
     statsBtn.classList.add('hidden');
     const PAGES: [string, string][] = [['game', 'Gameplay'], ['camera', 'Camera'], ['ui', 'Interface'], ['sound', 'Sound']];
-    show(`${topBar('Settings')}<div class="scroll">${PAGES.map(([k, n]) => `<button class="alt" data-page="${k}">${n}</button>`).join('')}<button id="sgfx" class="alt">Graphics</button><button id="sgit" class="alt">Cloud save</button><button id="scredits" class="alt">Credits</button><button id="supdate" class="alt">Load latest version</button><button id="back">Back</button><div class="build">Questfall · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div></div>`);
+    show(`${topBar('Settings')}<div class="scroll">${PAGES.map(([k, n]) => `<button class="alt" data-page="${k}">${n}</button>`).join('')}<button id="sgfx" class="alt">Graphics</button><button id="sgit" class="alt">Cloud save</button><button id="slog" class="alt">Change log</button><button id="scredits" class="alt">Credits</button><button id="supdate" class="alt">Load latest version</button><button id="back">Back</button><div class="build">Questfall · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div></div>`);
     for (const el of overlay.querySelectorAll<HTMLElement>('[data-page]')) el.addEventListener('click', () => settingsPage(el.dataset.page as SettingsPage, from));
     $('sgit').addEventListener('click', () => githubScreen(from));
     $('sgfx').addEventListener('click', () => graphicsScreen(from));
+    $('slog').addEventListener('click', () => changeLogScreen(from));
     $('scredits').addEventListener('click', () => creditsScreen(from));
     $('supdate').addEventListener('click', () => void loadLatest());
     wireBack(() => (from === 'pause' ? pauseMenu() : title()));
@@ -2559,6 +2561,10 @@ async function start() {
     wireBack(() => settingsScreen(from));
   };
   /** Credits: everyone whose work is in the game. */
+  const changeLogScreen = (from: 'home' | 'pause') => {
+    show(`${topBar('Change log')}<div class="scroll"><div class="changelog">${CHANGE_LOG.map(d => `<h2>${dayName(d.day)}</h2><ul>${d.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`).join('')}</div><button id="back">Back</button></div>`);
+    wireBack(() => settingsScreen(from));
+  };
   const creditsScreen = (from: 'home' | 'pause') => {
     const who = (title: string, lines: string[]) => `<div class="credit"><h2>${title}</h2>${lines.map(l => `<p>${l}</p>`).join('')}</div>`;
     show(`${topBar('Credits')}<div class="scroll">

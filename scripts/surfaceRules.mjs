@@ -17,8 +17,8 @@ export const TAR = /^lm_tar_pit$/;
 /** Whose upright glowing sheets aren't panes of glass. */
 export const NOT_PANES = /crystal|shard|totem|spine|ogrila|column|naaru|rift|portal|torch|brazier|fire|stele|rune|axis|dg_aqt|dg_vlh|gilded|sanctum$|summon|banner/;
 /** Fires that aren't fire's colour and are modelled as plain cones. */
-export const COLD_FIRE = /coldfire|fel_circle|fel_pits|wraith_stones|org_den|org_lodge_mage|legion|demon_portal|brazier|torch|pyre/;
+export const COLD_FIRE = /coldfire|fel_circle|fel_pits|wraith_stones|org_den|org_lodge_mage|legion|demon_portal|brazier|torch|pyre|fangpit/;
 /** Glowing points that look like flames and are stone, ice or crystal. */
-export const COLD_STONE = /crystal|shard|torch_ice|icicle|_ice|spike|naaru|tempest_ship|saronit|ruby/;
+export const COLD_STONE = /crystal|shard|torch_ice|icicle|_ice|spike|naaru|tempest_ship|saronit|ruby|titanbridge|transitus|waygate|mamcrater|netherwingmine/;
 /** Models that hold slime, lava or the like in something. */
-export const HELD = /slime|slag|vent|ooze|lair|lava|barracks|pits|vat|cauldron|bloom|forge|trough|noxxion|sludge|goo|blood|font|gutter|canal/;
+export const HELD = /slime|slag|vent|ooze|lair|lava|barracks|pits|vat|cauldron|bloom|forge|trough|noxxion|sludge|goo|blood|font|gutter|canal|irontree|fleshwerks|pl_reliquary/;
