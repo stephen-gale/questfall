@@ -3,6 +3,7 @@ grey loot and the Hearthstone. A shape is drawn in the colours of what it's abou
 import abilities
 from abilities import *
 from abilities import _marks, _totem
+from kit import _line, _zig
 
 #        ground, its dark, light, rim, halo
 P = {
@@ -160,7 +161,12 @@ JUNKS = dict(fang=_junk(_fang), hide=_junk(_hide), claw=_junk(_claw1, z=.88, at=
 # ---- the Hearthstone (its button, main.ts) ----
 
 def _hearthstone():
-    p = Pic('#1c4470', '#0a1626', seed=71); p.add(rays('#50a0f0', (0, 0), 14, k=.45)); s = solid(hearthstone(), '#a0d4ff', zoom=.79, at=(0, .01), spin=30, tilt=(-24, 18), keyk=1.12); p.lay(s, halo='#3080d0', halok=.28, wide=.14)
+    p = Pic('#1c4470', '#0a1626', seed=71); p.add(rays('#50a0f0', (0, 0), 14, k=.45)); s = solid(hearthstone(), '#a0d4ff', zoom=.79, at=(0, .01), spin=30, tilt=(-24, 18), keyk=1.0)
+    dull = s.col[..., 2] < s.col[..., 0] * 1.3; n = fbm(X * 5, Y * 5, 5)  # (the stone and not the whorl: mottled, darker away from the light, cracked in from its edge)
+    k = (1 - .55 * smooth(-.2, .7, (X - Y) * .6 + (n - .5) * .5)) * (.68 + .6 * smooth(.3, .7, n)) * (1 - .35 * smooth(.6, .72, fbm(X * 16, Y * 16, 8, 3)))
+    for a, b, w, i in (((-.62, .16), (-.3, -.06), .02, 3), ((-.3, -.5), (-.2, -.24), .02, 5), ((.62, .42), (.42, .24), .02, 9), ((-.2, .47), (-.1, .36), .016, 4)):
+        d, t = _line(_zig(a, b, .5, np.random.default_rng(i), 3), (1, .15)); k = k * (1 - .8 * np.clip(1.3 - d / (w * t), 0, 1)) * (1 + .5 * np.clip(1.2 - np.roll(d, (-3, -3), (0, 1)) / (w * t), 0, 1))
+    s.col *= np.where(dull, k, 1)[..., None]; p.lay(s, halo='#3080d0', halok=.28, wide=.14)
     lit = np.clip(s.col[..., 2] - s.col[..., 0] * 1.5 - .12, 0, 1); p.add(rgb('#40b0ff') * (blur(lit, .05) * .55)[..., None]); p.add(star('#c0ecff', (.23, .04), .22, .8)); return p
 
 
