@@ -167,7 +167,7 @@ const DOOR = { s: 0, n: Math.PI, e: Math.PI / 2, w: -Math.PI / 2 } as const;
  *  gate in the middle of the north wall (Steve 2026-12-17), the street along the garrison's front, a lane down each side
  *  and a street along the south. */
 const CITY_STREETS: [[number, number], [number, number]][] = [
-  [[-4, 4], [-4, -23]], [[-32, -7], [31, -7]], [[-9, 0.5], [1, 0.5]], [[-9, 3], [1, 3]], [[-9, 5.5], [1, 5.5]], [[-9, 8], [1, 8]], // (the square: the Meeting Stone in the middle)
+  [[-4, 4], [-4, -23]], [[-32, -7], [31, -7]], [[-9, 0.25], [1, 0.25]], [[-9, 2.75], [1, 2.75]], [[-9, 5.25], [1, 5.25]], [[-9, 7.75], [1, 7.75]], // (the square: the Meeting Stone in the middle)
   [[-20, -7], [-20, 15]], [[16, -7], [16, 15]], [[-33, 15], [33, 15]],
   [[-33, 4], [-9, 4]], [[1, 4], [33, 4]], // (the street across, either side of the square: its gates walled up, Steve 2026-12-18)
 ];
@@ -561,6 +561,8 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     if (clear(p, 0.6, 2.5)) fat = p;
   }
   fat ??= { x: start.x + 3, z: start.z };
+  // (The city's: at the foot of the avenue, in line with the Meeting Stone, his gryphon at his side: Steve 2026-12-27.)
+  if (city && nest) { nest = { x: c.x + nest.x - fat.x, z: nest.z }; fat = { x: c.x, z: fat.z }; }
   // (He and his gryphon face the nearest street, their backs to the houses (Steve, 2026-12-18): or, where a house or wall
   // stands between, the nearest way round to it that's clear for a few steps.)
   const outward = (p: Vec) => {
@@ -577,7 +579,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   // (The city's: a step further out if need be, for open ground all round you and his wing not over you: Steve 2026-12-26.)
   const open = city ? [3.6, 4.4, 5.2, 6].flatMap(out => Array.from({ length: 24 }, (_, k) => fface + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * Math.PI / 12).map(a => ({ x: fat!.x + Math.sin(a) * out, z: fat!.z + Math.cos(a) * out })))
     .find(p => pieces.every(q => q.r <= 0 || Math.hypot(q.x - p.x, q.z - p.z) > q.r + WAYS.land) && (!nest || Math.hypot(nest.x - p.x, nest.z - p.z) > ROOST.r + WAYS.land) && (Math.abs(p.x - fat!.x) >= BOARD.wing || p.z > fat!.z + 1.4 || p.z < fat!.z - 5)) : undefined;
-  const land = arrival?.land ?? open ?? [side, -side].map(d => stand(d * LANDING.turn)).find(p => pieces.every(q => segDist({ x: q.x, z: q.z }, fat!, p) > q.r + LANDING.clear) && (!nest || Math.hypot(nest.x - p.x, nest.z - p.z) > ROOST.r + LANDING.clear)) ?? stand(0);
+  const land = arrival?.land ?? (city ? { x: c.x, z: open?.z ?? fat.z - 5.2 } : open) ?? [side, -side].map(d => stand(d * LANDING.turn)).find(p => pieces.every(q => segDist({ x: q.x, z: q.z }, fat!, p) > q.r + LANDING.clear) && (!nest || Math.hypot(nest.x - p.x, nest.z - p.z) > ROOST.r + LANDING.clear)) ?? stand(0);
   const flight = { at: fat, face: fface, land, roost, beast };
   if (!arrival) placed.push({ ...fat, rr: 1.4 });
   if (roost) {
@@ -589,7 +591,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   pieces.push({ kind: `lm_flag_${beast}`, x: fat.x + (roost && roost.at.x > fat.x ? -1.5 : 1.5), z: fat.z - 0.4, rot: 0, scale: 0.92, r: 0 });
   folk.push({ kind: flier, at: fat, face: fface, flight: true });
   // (The city's: a path from his feet up over the south street to the Meeting Stone, Steve 2026-12-27. Laid once he has his place, so it moves nobody.)
-  if (city) { const foot = cityAt(mid, -4, 15); streets.push([c, foot], [foot, { x: fat.x, z: fat.z - 1 }]); }
+  if (city) streets.push([c, { x: c.x, z: fat.z - 1 }]);
   let gs = (Math.round(c.x * 7919 + c.z * 104729) >>> 0) || 1;
   const gr = () => { let v: number; [v, gs] = rand(gs); return v; };
   const givers: Vec[] = [], standing = folk.filter(f => !f.walk).map(f => f.at);

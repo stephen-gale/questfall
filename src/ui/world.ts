@@ -418,7 +418,7 @@ function groundTexture(seed: number): THREE.Texture {
 /** How wide the city's paving is (m): its streets and the paths to its doors; the mask's pixels a metre; how soft its
  *  edge is (m: the stones give out one by one across it, not along a ruled line); the worn earth's reach past them. */
 const CANYON_PAVE = 0xc49a80; // (Orgrimmar's flags: pale tan)
-const PAVE = { street: 3.6, lane: 1.6, px: 8, edge: 0.45, wander: 0.7 };
+const PAVE = { street: 3.6, lane: 1.6, px: 8, edge: 0.45, wander: 0.35, round: 5 }; // (wander: little enough that a street looks one width all along, Steve 2026-12-27; round: how much of the Meeting Stone's own paving is left clear of cobbles, m)
 /** The city's cobbles (Steve, 2026-12-21: the paving cut off "abruptly to the grass so looks like a cheap DS game"): a
  *  sheet over the walls' ground, its stones the cobble tile repeated every few metres, a soft mask where the streets, the
  *  square and the door paths are, wandering a little along their edges. Where the mask thins, the stones drop out one
@@ -447,6 +447,8 @@ function cobbleSheet(t: Town, tint?: number): THREE.Group {
   // (Never a bite out of the middle of a street: drawn again, narrower, on top.)
   g.fillStyle = '#fff';
   for (const [a, b, w] of lines) { g.lineWidth = Math.max(0.4, w - 1.4) * P; g.beginPath(); g.moveTo(...at(a)); g.lineTo(...at(b)); g.stroke(); }
+  // (None under the Meeting Stone's round of paving: the two lay so close that the cobbles showed through it from afar.)
+  const ring = t.pieces.find(p => p.kind === 't_meeting_ring'); if (ring) { g.fillStyle = '#000'; dab(ring, PAVE.round); }
   const mask = softened(c, PAVE.edge * P);
   const geo = new THREE.PlaneGeometry(W, H, Math.round(W / 2), Math.round(H / 2));
   geo.rotateX(-Math.PI / 2); geo.translate(t.x, 0, t.z);
