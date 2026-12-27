@@ -28,6 +28,7 @@ import { foesOf, isRival, RIVALS, RIVAL_RACES, RIVAL_TYPES, type Rival, type Riv
 import { rivalGear } from './rivalGear';
 import { LEADER, flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, PUNCHES, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
 import { lookOf } from '../engine/maps';
+import { cityOf } from '../engine/sides';
 import { CELL, campFire, cellProps, tarOf, sceneKind, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type Zone } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
 import type { Beast } from '../engine/peoples';
@@ -990,7 +991,7 @@ export class View {
     this.world = new WorldView(this.scene, seed);
     this.worldSeed = seed;
     this.folk = new Folk(this.scene);
-    this.folk.reset(zone(seed));
+    this.folk.reset(zone(seed), cityOf(seed));
     this.rift = new Portal(this.scene);
     this.things = new QuestThings(this.scene, this.glowTex);
     for (const k of THROWN) void propGroup(k).catch(() => {}); // (fetched now, so the first thrown isn't late)
@@ -1081,6 +1082,12 @@ export class View {
   nodeAt(x: number, y: number) { const c = this.box; return this.things.nodeAt(x, y, this.camera, c.clientWidth, c.clientHeight); }
   /** Whether the treasure chest is drawn near a point on the screen, for tapping it. */
   chestAt(x: number, y: number) { const c = this.box; return this.chests.at(x, y, this.camera, c.clientWidth, c.clientHeight); }
+  /** What the townsfolk know of you (folkLife.ts). */
+  private readonly you = { at: { x: 0, z: 0 }, mounted: false, level: 1, quiet: true }; private folkDt = 0;
+  /** Someone of the town at a point on the screen: they greet you. */
+  greetAt(x: number, y: number, far: number) { const c = this.box; return this.folk.greetAt(x, y, this.camera, c.clientWidth, c.clientHeight, this.you.at, far); }
+  /** The boss you've just beaten: the talk of the next town. */
+  news(slain: string) { this.folk.news(slain); }
   /** The quest giver drawn nearest a point on the screen, if any. */
   giverAt(x: number, y: number) { const c = this.box; return this.folk.giverAt(x, y, this.camera, c.clientWidth, c.clientHeight); }
 
@@ -1400,7 +1407,7 @@ export class View {
       else this.ahead?.world?.dispose();
       this.ahead = null;
       this.worldSeed = s.worldSeed;
-      this.folk.reset(zone(s.worldSeed));
+      this.folk.reset(zone(s.worldSeed), cityOf(s.worldSeed));
     }
     for (const v of this.enemies.values()) this.removeEnemy(v);
     this.enemies.clear(); this.fx.ripples.clear(); this.prints.clear();
@@ -1626,7 +1633,7 @@ export class View {
     // (Wading: down in the water, deeper in the middle; all but afloat once he's fallen.)
     const wet = this.alt < 0.5 ? wetAt(px, pz) : 0, down = wet ? sunk(px, pz, this.player.tall + (p1.mounted ? 0.8 : 0), cur.phase === 'dead') : 0;
     this.sink = cur.phase === 'dead' ? this.sink + (down - this.sink) * Math.min(1, dt * 3) : down;
-    this.player.root.position.set(px, this.alt - this.sink, pz);
+    this.player.root.position.set(px, this.alt - this.sink + this.fx.dings.lift, pz);
     if (wet > 0.02) this.fx.ripples.wade('you', px, pz, p1.mounted ? 0.75 : 0.42, wet, dt, inTar(px, pz));
     else if (this.alt < 0.1 && cur.phase === 'fight' && !this.ghosted) { const f = p1.mounted ? this.steed?.kind.foot ?? 'hoof' : ''; this.prints.walk('you', px, pz, f ? f === 'paw' ? PAW : HOOF : BOOT, f ? 0.42 : 0.36, f ? 0.55 : 0.3); }
     this.drawShield(p1.shield ?? 0, px, pz, realDt);
@@ -1660,7 +1667,8 @@ export class View {
     this.storm = Math.max(0, this.storm - dt);
     const tr = cur.trap; this.trapMesh.visible = !!tr; if (tr) { this.trapMesh.position.set(tr.x, 0.06, tr.z); this.trapMesh.rotation.y += dt * 0.6; }
     if (cur.style === 'two' && !p1.mounted && this.sheath!.drawn) bothHands(this.player.root); // (both hands on a two-handed weapon)
-    this.folk.update(dt, { x: px, z: pz }, this.time);
+    this.you.at.x = px; this.you.at.z = pz; this.you.mounted = !!p1.mounted; this.you.level = cur.level; this.you.quiet = cur.phase === 'fight' && !p1.flight && !p1.auto;
+    this.folk.update(dt, this.you, this.time); this.folkDt = dt;
     this.things.sync(cur, this.time);
     this.chests.sync(cur, this.time, dt);
     this.nodes.sync(cur, this.time, dt);
@@ -1677,7 +1685,7 @@ export class View {
     if (cur.player.furyN && cur.phase === 'fight' && Math.random() < realDt * 9) this.fx.embers(px, pz, 0.6, 2, FURY_FIRE); // (the fury burning)
     this.drawShots(prev, cur, alpha, realDt);
     this.playerFlash = Math.max(0, this.playerFlash - realDt);
-    flash(this.player, this.playerFlash > 0 ? 0.9 : 0, 0xff2020);
+    { const d = this.fx.dings, red = this.playerFlash > 0; flash(this.player, red ? 0.9 : d.shine, red ? 0xff2020 : d.colour); } // (hurt, red; a ding's light on them)
 
     this.looks.begin(); this.looks.aura(cur, px, pz, realDt);
     this.drawPet(prev, cur, alpha, dt, realDt);
@@ -1757,7 +1765,7 @@ export class View {
     const snap = 40 * SHADOW_REACH[GFX.shadowDist] / this.sun.shadow.mapSize.x, sx = Math.round(px / snap) * snap, sz = Math.round(pz / snap) * snap;
     this.sun.position.set(sx - 8, 26, sz + 6); // high, a little west: short midday shadows
     this.sun.target.position.set(sx, 0, sz - 4);
-    this.fx.update(realDt); this.fx.ripples.update(dt); this.lava.update(px, pz, dt); this.tar.update(px, pz, dt);
+    this.fx.dings.update(this.renderer.domElement.height, Math.max(0, 1 - Math.hypot(p1.vel.x, p1.vel.z) / 2)); this.fx.update(realDt); this.fx.ripples.update(dt); this.lava.update(px, pz, dt); this.tar.update(px, pz, dt);
     this.weather.update(cur.worldSeed, lightOf(cur.worldSeed), px, pz, dt); this.prints.update(stepOf(zoneKind(cur.worldSeed), cur.place), dt);
     this.wildlife.update(cur.worldSeed, lightOf(cur.worldSeed), px, pz, !!p1.mounted, () => cur.enemies.filter(e => e.hp > 0).map(e => e.pos), dt); updateTread(px, pz, dt); stirTime(this.time);
     this.updateCamera(px, pz, this.player.root.rotation.y, realDt);
@@ -1788,7 +1796,7 @@ export class View {
       if (on && !was && v.animDt > 0) { v.fig.mixer.update(v.animDt); v.animDt = 0; }
     }
     for (const b of this.bodies) this.eye.figure(b.fig.root, b.fig.reach * b.fig.body.userData.grown);
-    this.folk.cull(this.eye);
+    this.folk.cull(this.eye); this.folk.speak(this.folkDt, this.camera, this.box.clientWidth, this.box.clientHeight, this.you);
     this.seek(dt);
   }
 
@@ -2391,7 +2399,8 @@ export class View {
     if (this.camera.fov !== TOP_FOV) { this.camera.fov = TOP_FOV; this.camera.updateProjectionMatrix(); }
     // About 50° down and far back, so characters are small on screen as in Diablo Immortal.
     const gh = this.camH = this.camH + (heightAt(this.camPos.x, this.camPos.z) + this.alt - this.camH) * k;
-    this.camera.position.set(this.camPos.x + s.x, gh + TOP.up * this.zoom + s.y, this.camPos.z + TOP.back * this.zoom + s.z);
+    const zoom = this.zoom * (1 - 0.09 * this.fx.dings.punch); // (in a little as a level lands)
+    this.camera.position.set(this.camPos.x + s.x, gh + TOP.up * zoom + s.y, this.camPos.z + TOP.back * zoom + s.z);
     this.camera.lookAt(this.camPos.x + s.x * 0.5, gh, this.camPos.z + TOP.look);
   }
 
@@ -2433,10 +2442,17 @@ export class View {
     }, 350);
   }
 
+  private where = () => this.player.root.position;
+  /** The lesser dings: an achievement, a new standing with a faction (each as its banner comes up, main.ts). */
+  ding(kind: 'achieve' | 'standing') {
+    if (kind === 'achieve') { sfx.achievement(); buzz([15, 255, 60, 40, 80]); } else { sfx.standing(); buzz([10, 260, 50]); }
+    this.fx.dings.play(kind, this.where); this.companion.cheer();
+  }
+
   handle(events: GameEvent[], s: State): { hitstop: number; slowmo: boolean } {
     let hitstop = 0, slowmo = false;
     const at = (x: number, z: number, y = 1) => new THREE.Vector3(x, y, z);
-    const p = s.player;
+    const p = s.player, under = events.some(e => e.type === 'levelUp') ? 1.6 : 0; // (what a quest paid, m lower: clear of a new level's banner)
     for (const e of events) {
       switch (e.type) {
         case 'swing': sfx.swing(e.with === 'auto' ? (e.hand === 'off' ? 1 : 0) : 2); break;
@@ -2623,7 +2639,7 @@ export class View {
           buzz(14);
           break;
         }
-        case 'questDone': sfx.questDone(); buzz([20, 30, 40]); this.fx.ding(at(p.pos.x, p.pos.z, 0)); this.companion.cheer(); break;
+        case 'questDone': sfx.questDone(); buzz([20, 30, 40]); if (!events.some(x => x.type === 'levelUp')) this.fx.ding(at(p.pos.x, p.pos.z, 0)); this.companion.cheer(); break; // (a level gained by it has a light of its own)
         case 'hearth': sfx.hearth(e.on); this.hearthGlow = e.on ? 0.001 : 0; break;
         case 'hearthed': sfx.hearthed(); buzz([20, 40, 20]); this.hearthGlow = 0; this.fx.ding(at(e.to.x, e.to.z, 0), 0x7fb8ff); this.fx.ring(at(e.to.x, e.to.z, 0.05), 2.2, 0x7fb8ff, 0.7, 0.3); break;
         case 'looted': {
@@ -2706,16 +2722,16 @@ export class View {
         // (Several quests handed in at once are told as one, their reputation under their XP.)
         case 'xp': if (!e.quest) { this.fx.text(at(e.pos.x, e.pos.z, -0.5), `+${e.amount} XP`, 'xpgain'); break; } {
           const all = events.flatMap(x => x.type === 'xp' && x.quest ? [x] : []);
-          if (all[0] === e) this.reward(at(e.pos.x, e.pos.z, 1.6), `+${all.reduce((n, x) => n + x.amount, 0).toLocaleString('en-GB')} XP`, 'xpquest', 40);
+          if (all[0] === e) this.reward(at(e.pos.x, e.pos.z, 1.6 - under), `+${all.reduce((n, x) => n + x.amount, 0).toLocaleString('en-GB')} XP`, 'xpquest', 40);
           break;
         }
         case 'rep': {
           const all = events.flatMap(x => x.type === 'rep' && x.quest ? [x] : []);
-          if (all[0] === e) this.reward(at(p.pos.x, p.pos.z, 0.9), `+${all.reduce((n, x) => n + x.points, 0).toLocaleString('en-GB')} ${REPS[e.id].name}`, 'repquest', 12);
+          if (all[0] === e) this.reward(at(p.pos.x, p.pos.z, 0.9 - under), `+${all.reduce((n, x) => n + x.points, 0).toLocaleString('en-GB')} ${REPS[e.id].name}`, 'repquest', 12);
           break;
         }
         case 'companion': this.fx.ring(at(e.pos.x, e.pos.z, 0.1), 1.6, 0xffe08a, 0.5, 0.35); this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.7), new THREE.Vector3(0, 1, 0), 24, 0xffe9a8); this.companion.cheer(); break;
-        case 'levelUp': sfx.ding(); buzz([30, 40, 30, 40, 80]); this.fx.levelUp(at(p.pos.x, p.pos.z, 0)); this.cheer = true; this.companion.cheer(); break;
+        case 'levelUp': sfx.ding(); buzz([10, 60, 15, 50, 25, 110, 110, 50, 50, 50, 160]); this.fx.dings.play('level', this.where, e.level % 10 === 0); this.cheer = true; this.companion.cheer(); break; // (the buzz building, then landing with the light)
         case 'dazed': sfx.cue('s_stun', 0.45); buzz([20, 30, 60]); this.fx.text(at(p.pos.x, p.pos.z, 0.5), 'Dazed', 'hurt'); break;
         case 'riftClear': this.rift.opening = true; setTimeout(() => sfx.portal(), 1800); /* (after the boss's horns) */ this.fx.ring(at(e.pos.x, e.pos.z), 4, 0x60b0ff, 1, 0.35); this.fx.embers(e.pos.x, e.pos.z, 2.4, 24, 0x60b0ff); break;
         case 'bossRises': sfx.bossRises(); buzz([80, 60, 120]); this.fx.kick(0.6); this.fx.ring(at(e.pos.x, e.pos.z), 3, 0x8a2aff, 1, 0.3); break;

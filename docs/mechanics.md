@@ -24,6 +24,9 @@ stats. Everything is saved in the browser (`warrior-character`).
 - **The ding:** each level heals you fully and raises your attributes: **+3 Strength, +2 Stamina, +1 Agility, +1
   Spirit** (from 20 / 20 / 15 / 15 at level 1; only what's above the level-1 values counts, the same as gear's
   points). That's +3% damage, +4 max health, +0.4% crit and 3% faster health back per level, plus a **talent point** every level from level 10. No menu: the fight carries on.
+  What's seen and heard (Steve 2026-12-27; `src/ui/ding.ts`): light drawn in to your feet, then, as the drum lands, a gold column, a seal on the ground, waves going out, motes winding up round you, and the level's
+  number struck on to the screen. Every tenth level is larger, with wings of light. **An achievement** has a smaller one in purple, **a new standing** with a faction a smaller one still in green. One at a time, never
+  behind a card: a quest board you were handing in at comes back 2.6 s after a level.
 - **Level power:** with that Strength, your damage grows **×1.5 every six levels** (the same as enemies' health over six levels), so a fight with a mob of your own level
   takes about the same number of hits at every level; a zone's mobs rise with you only as far as its range (below), so you outgrow a zone as
   you level. A camp mob of your level takes about **twenty-four swings' worth** (enemy health is tripled for the WoW-style
@@ -170,6 +173,16 @@ there are others, any of the zone's as likely as another but a boss (`RAMP.boss`
 **as they're done, one at a time if you like** (Steve 2026-12-26: "Allow players to turn in 1 quest at a time"): each gives **XP** (its own, and a third of what the set used to pay at the end) **and coin** (`MONEY.quest`; Steve 2026-12-26: "Also give coins for quests"), and **with the third an item** drops
 out of the board; then the next three are up. Each quest on the card has its own **Hand in**, dim till it's done, and at the bottom **Hand all in**, dim till every one left is (Steve 2026-12-26); after one the card stays up while another is ready to hand in, else it closes (Steve 2026-12-27); the card says how many of the three are in. Quests half done stay in the log while you're elsewhere, **nine at most, so three zones' sets** (`QUEST.log`; Steve 2026-12-26), those of the zone you're in at the top, and the board there waits for them. A character from before the boards keeps what it had earned: what was done is paid
 out as they next enter the world (`settle`), the rest is dropped.
+
+## The townsfolk (only for show)
+
+Nothing here can be won, missed or got in the way of (Steve 2026-12-27; who and where `src/engine/townLife.ts`, how they go about it `src/ui/folkLife.ts`, what they say `src/ui/folkTalk.ts`).
+
+- **Work**, in every settlement and city: a smith at an anvil, a woodcutter at a block, someone sweeping their step (three in a city), stallholders before the market, people on benches and round the fire. Each works a while and rests a while; hammer and axe are heard within 13 m.
+- **Guards**: a pair at up to five of a city's great doors, two more pairs walking the streets; a settlement has one walking a beat besides those at its gates. A city has about fifty people in all.
+- **Walkers** (three in a settlement, ten in a city) go to a door and in at it for a while, to a stall, the well or the board, or for a word with someone, by the paths and round whatever's solid.
+- **You coming by** (within 6 m): each has their own way, a glance, a nod, a turn or nothing. They step aside for you, further when you're mounted, and round one another. A guard salutes anyone of level 40 or more, fist to heart, at most every 45 s. Never a wave or a cheer.
+- **Lines**: every 16 to 34 s, out of a fight, someone within 8 m says something about the zone or the city, or, for three lines, about the boss you've just beaten. Tapped within 8 m, they stop, turn and greet you as their people do.
 
 ## The world (no runs)
 - **There are no runs** (Steve 2026-12-17: "Remove the concept of a run"). Each character has one world that goes on

@@ -83,12 +83,13 @@ describe('the world', () => {
       // (The old south, east and west gates walled up, Steve 2026-12-18: no gates, banners, guards or streets by those walls.)
       const byWall = (p: { x: number; z: number }, d: number) => t.z + t.deep / 2 - p.z < d || Math.abs(p.x - t.x) > t.wide / 2 - d;
       expect(t.pieces.filter(p => (p.kind.startsWith('t_flag_') && byWall(p, 4)) || p.kind.startsWith('t_gate')), `${seed}`).toHaveLength(0);
-      expect(t.folk.filter(f => f.kind === 'folk_guard_human' && f.giver === undefined)).toHaveLength(0);
+      expect(t.folk.filter(f => f.kind === 'folk_guard_human' && !f.walk && byWall(f.at, 4))).toHaveLength(0);
       expect(t.streets.some(([a, b]) => byWall(a, 4) || byWall(b, 4)), `${seed}`).toBe(false);
       // (One quest giver, the gate warden just inside the grand north gate; the rest are out in the settlements.)
       const north = t.gates.find(g => g.side === 'n')!;
       expect(t.givers).toHaveLength(1); expect(t.givers[0].z - north.at.z).toBeGreaterThan(3); expect(Math.hypot(t.givers[0].x - north.at.x, t.givers[0].z - north.at.z)).toBeLessThan(10);
-      expect(t.folk.filter(f => f.giver !== undefined || f.kind === 'folk_guard_human')).toHaveLength(0); // (the warden's gone: the board gives every quest)
+      expect(t.folk.filter(f => f.giver !== undefined)).toHaveLength(0); // (the warden's gone: the board gives every quest)
+      expect(t.folk.filter(f => f.job === 'guard').length).toBeGreaterThanOrEqual(10); // (Steve 2026-12-27: its guards, at the great doors and walking the streets)
       // Its zone is just the walls and the forest round them (on the maps; no scenery past what you'd see).
       const z = zone(zoneSeed(seed, 'town'));
       expect(z.bounds!.x1 - z.bounds!.x0).toBeLessThan(156); expect(inTown(t, { x: (z.bounds!.x0 + z.bounds!.x1) / 2, z: (z.bounds!.z0 + z.bounds!.z1) / 2 })).toBe(true);

@@ -27,6 +27,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   (`scripts/moves.mjs`), fitted to its own stance by `moveOf` (`src/ui/moves.ts`). When each clip's blow lands is `BEATS` there, measured. How each kind walks, runs, lies dead and
   fights bare-handed is `src/ui/gaits.ts`, **written by** `GAITS=1 node scripts/clipAudit.mjs <ids>`: run it for a new or rebuilt mob, and look at its sheet (`OUT=`). What the player's body does for
   each skill: `src/ui/skillMoves.ts` (a new skill needs its row); `__cast(id)` under `#autotest` presses any skill.
+- **Dings** (Steve 2026-12-27): `src/ui/ding.ts`, one effect in three sizes (`DING`: a level gold, an achievement purple, a new standing green). The light, the drum, the buzz and the banner all land `DING.land` s in: move one, move all (`u_levelUp`, `build-sfx.py`; `#banner.ding`, `style.css`). `__ding('achieve' | 'standing')` under `#autotest`.
 - Feel first: hits need hit-stop, flash, sparks, sound, shake and a buzz; enemy attacks need a readable wind-up.
 - Steve plays on an Android phone in portrait, one-handed: design for 393 × 744 first, tap targets at least 44 px,
   every control reachable by one thumb: a Diablo Immortal-style cluster in the bottom-right corner (big Strike, ability
@@ -156,6 +157,8 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   figures in the Death Knight's armour (`raise`, `src/ui/folk.ts`), with no files of their own. Landmarks `lm_enclave.py`, what grows there and Death's Breach `lm_breach.py`, mobs `enclavefolk.py`, `enclavehorse.py`, the Scourge Gryphon `scourgegryphon.py`.
 - **Settlements** differ by zone in colours and dressing only (`src/engine/settlements.ts`), on the same houses (Steve 2026-12-23), but for the Horde's (Steve 2026-12-25): each of its own people's buildings, after its WoW town's pictures (`src/engine/pactTowns.ts`, models `lm_pact.py`, `lm_pact2.py`, `lm_pact3.py`; census `docs/horde-towns.md`).
   Their people are their WoW town's own (Steve 2026-12-24): `PEOPLES` in `src/engine/peoples.ts`, the counts in `docs/settlement-folk.md`.
+- **What townsfolk do** (Steve 2026-12-27; only for show, `docs/mechanics.md`, The townsfolk): who has which job and where is `enliven` (`src/engine/townLife.ts`, after a town is laid out, on its own random numbers, so it moves nothing), how they move and react `src/ui/folkLife.ts`,
+  what they say `src/ui/folkTalk.ts`: a new zone or city needs its lines there, true for either side (`folkTalk.test.ts`). What they work at is `lm_tl_*` (`lm_townlife.py`), never solid. Never waving or cheering.
 - **Stormwind's street furniture** (Steve 2026-12-25): `lm_kr_*` (`scripts/blender/lm_kingsreach.py`), set out by `cityDress` in `src/engine/town.ts`, which finds the room itself: a building added to `CITY_PLAN` needs nothing more.
 - **Dungeon scenery** (Steve 2026-12-23): each dungeon has its own walls, floors, furniture and set pieces, `dg_<code>_*`: modelled in `scripts/blender/dg_*.py`
   (`dungeonkit.py <out> [prefix ...]`), made into the game's by `node scripts/dungeons.mjs <out> [prefix]` (one mesh a piece, what glows marked in its corners' alpha), and set out room by room by `DRESS` in
