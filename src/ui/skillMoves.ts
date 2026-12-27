@@ -28,7 +28,7 @@ const MOVES: Partial<Record<AbilityId, Move>> = {
   thunderclap: s => (s === 'two' ? CHOP.two : leap), pummel: s => (s === 'shield' ? bash : punch),
   victoryrush: s => SLASH[s], mortalstrike: s => CHOP[s], intimidatingshout: shout, concussionblow: s => (s === 'shield' ? bash : CHOP[s]),
   // The Rogue.
-  fanofknives: s => whirl(s), kick, vanish: flourish, ambush: s => STAB[s], envenom: s => CHOP[s], gouge: s => (s === 'dual' ? STAB.shield : STAB[s]),
+  fanofknives: s => whirl(s), kick, vanish: flourish, instantpoison: flourish, ambush: s => STAB[s], envenom: s => CHOP[s], gouge: s => (s === 'dual' ? STAB.shield : STAB[s]),
   shadowstep: s => STAB[s], sliceanddice: flourish, killingspree: s => whirl(s),
   // The Paladin.
   hammerjustice: hurl, consecration: { ...CHOP.shield, time: 0.55, from: 0.4 }, holywrath: burst, rebuke: s => (s === 'shield' ? bash : punch), flashoflight: raise, divinestorm: s => whirl(s),

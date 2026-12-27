@@ -2351,6 +2351,11 @@ export class View {
           break;
         }
         case 'dodge': this.fx.text(at(p.pos.x, p.pos.z), 'Dodge', 'miss'); sfx.swing(1); break;
+        case 'venom': { // a poisoned blade bites: green drops flung off it
+          const v = this.enemies.get(e.id); if (!v) break;
+          const o = v.fig.root.position; for (let k = 0; k < 3; k++) this.fx.marks.add('drop', o.x + (Math.random() - 0.5) * 0.7, 0.8 + Math.random() * 0.5, o.z + (Math.random() - 0.5) * 0.7, 0.1 + Math.random() * 0.07, 0x70d828, { core: 0xf4ffd0, life: 0.5, vy: 1.1 });
+          break;
+        }
         case 'sunder': { // its armour cracks: a clank, a flash and the word over it
           const v = this.enemies.get(e.id);
           sfx.blocked(); this.fx.text(at(e.pos.x, e.pos.z, 0.3), 'Sunder', 'parry'); this.fx.ring(at(e.pos.x, e.pos.z, -0.9), 1.2, 0x9ab0c8, 0.3, 0.14); buzz(8);

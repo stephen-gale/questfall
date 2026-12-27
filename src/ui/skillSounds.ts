@@ -16,7 +16,7 @@ export const SKILL_SOUNDS: Record<SkillId, Sound> = {
   chimerashot: { shot: 'killShot', land: 's_poison' },
   coneofcold: { land: 's_freeze' }, manashield: { land: 's_ward' }, blizzard: { cast: 'cast_frostbolt', tick: 'land_iceLance' }, blink: { shot: 'missiles', cast: 's_blink' }, flamestrike: { cast: 'cast_fireBlast', land: 'land_fireBlast' },
   presence: { cast: 's_blink' }, meteor: { cast: 'cast_pyroblast', land: 's_meteor' },
-  vanish: { cast: 's_step' }, ambush: { cast: 's_step', land: 'p_crit' }, envenom: { land: 's_poison' }, gouge: { land: 's_stun' }, shadowstep: { cast: 's_step' }, sliceanddice: { cast: 's_steel' }, killingspree: { cast: 's_step', land: 's_fan' },
+  vanish: { cast: 's_step' }, instantpoison: { cast: 's_poison' }, ambush: { cast: 's_step', land: 'p_crit' }, envenom: { land: 's_poison' }, gouge: { land: 's_stun' }, shadowstep: { cast: 's_step' }, sliceanddice: { cast: 's_steel' }, killingspree: { cast: 's_step', land: 's_fan' },
   devouringplague: { shot: 'curse' }, flashheal: { land: 's_heal' }, swdeath: { shot: 'curse', land: 'p_crit' }, mindsear: { cast: 's_drain', tick: 'land_shadow' }, penance: { shot: 'holy' }, powerinfusion: { cast: 's_wings' }, halo: { land: 's_light' },
   immolate: { shot: 'ignite' }, drainlife: { cast: 's_drain' }, curseofagony: { shot: 'curse' }, seedofcorruption: { shot: 'shadow' }, chaosbolt: { shot: 'pyroblast' }, soulfire: { shot: 'pyroblast' }, inferno: { cast: 's_curse', land: 's_meteor' },
   magmatotem: { cast: 's_totem', tick: 'land_ignite' }, healingstream: { cast: 's_totem', tick: 's_healWater' }, lavaburst: { shot: 'pyroblast' }, windfury: { cast: 's_charge' }, thunderstorm: { land: 's_storm' }, healingwave: { land: 's_healWater' },

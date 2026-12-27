@@ -2111,6 +2111,7 @@ function castSkill(s: State, p: Player, id: SkillId, tgt: Enemy | undefined, aim
     if (!t || !near(t, reach) || (k.pet && !petUp(s))) { fail(); return; }
   } else if (k.radius && !k.heal && !s.enemies.some(e => near(e, k.radius!))) { fail(); return; }
   if (k.petNext && !petUp(s)) { fail(); return; }
+  if (k.poison && p.poison === k.poison.n) { fail(); return; } // (none of it used yet)
   // (Nothing to mend, or a shield still whole: not wasted.)
   if (k.aim === 'self' && !k.damage && !k.next && ((k.heal && p.hp >= p.maxHp) || (k.guard && (p.shield ?? 0) >= Math.round(p.maxHp * k.guard * mm.guard)))) { fail(); return; }
   if (t) attack(t);
@@ -2166,6 +2167,7 @@ function landSkill(s: State, id: SkillId, e: Enemy | null, at: Vec, ev: GameEven
   if (heal && hit.length + Number(!k.damage && !k.dot) > 0) mend(s, heal * part);
   if (k.guard) { p.shield = Math.max(p.shield ?? 0, Math.round(p.maxHp * k.guard * m.guard)); ev.push({ type: 'shieldUp' }); }
   if (k.quick) p.quick = { ...k.quick };
+  if (k.poison) p.poison = k.poison.n;
   if (k.vanish) vanish(s, k.vanish);
   if (k.next) p.boost = { id, ...k.next, n: k.next.n + x9.next };
   if (k.petNext && s.pet) s.pet.boost = { ...k.petNext, n: k.petNext.n + x9.next };
@@ -2591,7 +2593,7 @@ function avoided(s: State, e: Enemy, ev: GameEvent[]): boolean {
 /** An auto-attack swing landing (or Heroic Strike's or Cleave's in its place). */
 function autoHit(s: State, p: Player, e: Enemy, hand: 'main' | 'off', w: 'auto' | 'heroic' | 'cleave', ev: GameEvent[]) {
   const fury = w === 'auto' && (p.furyN ?? 0) > 0;
-  const m = mods(s), base = (w === 'auto' ? m.autos : 1) * (hand === 'main' ? m.swingDamage : m.offDamage) * (w === 'auto' ? (boosted(p) + (fury ? FURY.bonus : 0)) * (s.cls === 'paladin' && s.level >= IDENTITY.close.level ? 1 + IDENTITY.close.zeal : 1) : 1) * (s.cls === 'dreadknight' ? 1 + IDENTITY.sickly * dotsOn(e) : 1), dir = norm(sub(e.pos, p.pos));
+  const m = mods(s); let base = (w === 'auto' ? m.autos : 1) * (hand === 'main' ? m.swingDamage : m.offDamage) * (w === 'auto' ? (boosted(p) + (fury ? FURY.bonus : 0)) * (s.cls === 'paladin' && s.level >= IDENTITY.close.level ? 1 + IDENTITY.close.zeal : 1) : 1) * (s.cls === 'dreadknight' ? 1 + IDENTITY.sickly * dotsOn(e) : 1), venom = w === 'auto' && !!p.poison; const dir = norm(sub(e.pos, p.pos));
   // (Heroic Strike and Cleave were paid as they were used; their blows give no rage.)
   const kind = w;
   if (w === 'auto') stir(s, RAGE.swing * (hand === 'main' ? m.swingTime : m.offTime * 0.5) * m.speed);
@@ -2605,6 +2607,7 @@ function autoHit(s: State, p: Player, e: Enemy, hand: 'main' | 'off', w: 'auto' 
   }
   if (!fury && avoided(s, e, ev)) return;
   if (fury) { p.furyN!--; ev.push({ type: 'furyBlow', pos: { ...e.pos }, left: p.furyN! }); }
+  if (venom) { base *= 1 + SKILLS.instantpoison.poison.bonus; if (--p.poison! <= 0) p.poison = undefined; ev.push({ type: 'venom', id: e.id }); }
   const heroic = kind === 'heroic', big = heroic || fury;
   // A glancing blow (an auto-attack swing only): more often, and weaker, the higher the enemy is above you; never a crit.
   const gl = glancing(e.level - s.level), glance = !big && gl.chance > 0 && rnd(s) < gl.chance, share = glance ? gl.lo + rnd(s) * (gl.hi - gl.lo) : 1;

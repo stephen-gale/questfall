@@ -122,6 +122,7 @@ export class SkillLooks {
   /** What's readied on you, till its last blow. */
   aura(s: State, x: number, z: number, dt: number) {
     const q = s.player.quick; if (q && s.phase === 'fight') { this.fx.marks.put('gust', x, 0.35, z, 1.35, 0xf0b828, 0xffe890, 0.4, 0.95, 0, 2, true); if (Math.random() < dt * 6) this.fx.embers(x, z, 0.7, 1, 0xf0b828); }
+    if (s.player.poison && s.phase === 'fight' && Math.random() < dt * 5) this.fx.marks.add('drop', x + rnd(-0.55, 0.55), rnd(0.6, 1), z + rnd(-0.3, 0.3), rnd(0.06, 0.11), 0x70d828, { core: 0xf4ffd0, life: 0.5, vy: -1.4 }); // (dripping off the blades)
     const b = s.player.boost, a = b && AURA[b.id]; if (!a || s.phase !== 'fight') return;
     if (b.id === 'avengingwrath') for (const side of [-1, 1]) this.fx.marks.put('wing', x + side * 1.05, 2, z - 0.12, 1.3, 0xffa226, 0xfff4c8, 0.5, 0.95, side * 0.38, 0, false, side);
     else this.fx.marks.put('gust', x, 0.35, z, 1.35, a[0], a[1], 0.4, 0.95, 0, 2, true);
@@ -228,6 +229,7 @@ const LAND: Partial<Record<AbilityId, Land>> = {
   kick: (l, o) => { l.star(o, 0xffe0a0, 0.9); l.broken(o, 0xe8d080); },
   vanish: (l) => { const m = { ...l.me(), k: 1 }; l.puff(m, 0x4a4468, 0xc8c0e8, 1.6); l.fx.smoke.puff(m.x, m.z, 0.9, 10, 0x55506a, { size: 1.3, out: 1.5, alpha: 0.6 }); },
   ambush: (l, o) => { l.puff(l.me(), 0x6a40c0, 0xd0b0ff, 1.1); l.cut(o, 0xa080f0, 1.8, -1.1, WHITE); l.star(o, 0xc0a0ff, 1.2); l.blood(o, 1.3, 0.05); },
+  instantpoison: (l) => { const m = { ...l.me(), k: 1 }; l.ready(0x70d828); l.bubbles(m, 14, 0x70d820); l.puff(m, 0x3a8a18, 0xd0ff90, 0.9); },
   envenom: (l, o) => { l.cut(o, 0x70d828, 1.5, -0.6, 0xf4ffd0); l.cut(o, 0x70d828, 1.5, 0.7, 0xf4ffd0, 0.06); l.bubbles(o, 12, 0x70d820); },
   gouge: (l, o) => { l.cut(o, STEEL, 1, -0.2, WHITE); l.star(o, 0xffa226, 1.2); },
   shadowstep: (l, o) => { l.puff(l.me(), 0x6a30c8, 0xd8b0ff, 1.2); l.cut(o, 0x9060f0, 1.6, -0.8, WHITE); l.star(o, 0xb080ff, 1); },
