@@ -1670,6 +1670,7 @@ passives take none.
   trainer, or the Character screen (`src/ui/loadout.ts`). Swapping is free, any time you aren't fighting. Each character keeps
   its own set, the Druid one for each form.
 - The Skill loadout button shows once two skills for the slots are learnt (level 4), when there's something to change round.
+- Its top shows the buttons in the game's own arc (Steve 2026-12-27): tap two of the Secondaries there to change them round, or one and then a skill from the list to replace it. The Primary keeps its place.
 - The Skills screen lists only what's learnt, under **Primary** (the big button's), **Secondaries** (the four slots') and **Procs** (the pop-ups).
 - **Damage** below is in units of a normal swing, as the core moves'. Whatever deals none has one rank; the rest get a rank every eight levels.
 - Nothing you ready runs out with time: "your next 12 auto attacks" are counted in blows.
