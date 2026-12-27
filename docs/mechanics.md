@@ -2066,7 +2066,7 @@ sets of his own (Cloth and mail sets). Races: Dwarf, Draenei, Orc, Troll or Taur
 Three styles, by the weapons worn, and WoW's melee weapon types. **Pick one on the Character screen** (home, or pause mid-run):
 the weapon slots under the doll run Main hand, Shield, Off hand, Two-hand, with **Equip** under the shield (weapon and
 shield, from level 1), the two-hander (two-handed, from level 20) and the off hand (dual wield, from level 30; the Rogue's from 10), once you
-have that style's weapons; the one in use says Equipped. There's no style button in the game view. The style's weapons' stats come with it; health keeps its share of the most. A run starts in the style last
+have that style's weapons; the one in use says Equipped. The Rogue has no such buttons: she fights with whatever is in her hands, both as soon as there's a weapon in the off hand (Steve 2026-12-27). There's no style button in the game view. The style's weapons' stats come with it; health keeps its share of the most. A run starts in the style last
 used. Movement is the same in every style.
 
 **Every weapon deals the same auto-attack damage a second** at the same weapon rating, and every style's swings do

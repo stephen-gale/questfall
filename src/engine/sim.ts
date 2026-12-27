@@ -25,7 +25,7 @@ import { gatherSpots } from './gather';
 import { leavings, mat, tierHere, type Mats } from './professions';
 import { allFx, freed, readies, pointsAt, talentBonuses, TALENT_LEVEL, EASY, crushing, glancing, hitTable, outgrownXp, MOB, MAX_LEVEL, QUESTS, XP, killPay, killQuest, type QuestDef, type QuestId, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, validTalents, xpToNext, type Build } from './talents';
 import { SET_PULL, setBonusesOf, type SetBonus } from './sets';
-import { holds, hasSet, BASE_OF, EPIC, LOOT, isCaster, epicItem, heldBracket, SETS, type ItemKind, pieceKey, setTier, type Item, type SetTier, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
+import { holds, hasSet, BASE_OF, EPIC, LOOT, isCaster, epicItem, heldBracket, SETS, type ItemKind, pieceKey, setTier, type Item, type SetTier, gearFxOf, isRanged, kitOf, rollItem, styleIn, stylesOf, usable } from './loot';
 import { along, detour, route, townWay, wayRound } from './nav';
 import { GIVER_SPOTS, doorOf, inTown, overlook, trainerPiece } from './town';
 import { CITIES, cityOf, sideOf, withCity, type City } from './sides';
@@ -142,7 +142,7 @@ export function newPlayer(at: Vec): Player {
  *  that seed's own part. */
 export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { level: 1, xp: 0 }): State {
   const cls = build.cls ?? build.kit?.cls ?? 'knight';
-  const level = Math.max(1, Math.min(MAX_LEVEL, build.level)), z = zone(worldSeed), kit = build.kit ?? kitOf({}, cls), style = build.style && stylesOf(kit, level, build.skills).includes(build.style) ? build.style : 'shield', gear = gearFxOf(kit, style);
+  const level = Math.max(1, Math.min(MAX_LEVEL, build.level)), z = zone(worldSeed), kit = build.kit ?? kitOf({}, cls), style = styleIn(kit, build.style, level, build.skills), gear = gearFxOf(kit, style);
   const talents = validTalents(build.talents, level, cls);
   const s: State = { tick: 0, seed, worldSeed, townSeed: build.city ? withCity(runSeed(worldSeed), build.city) : runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
     camps: freshCamps(z),

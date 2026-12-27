@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { setStyle, step } from './sim';
 import { mods, validTalents } from './talents';
-import { CLASSES, itemFx, kitOf, ratingFor, rollItem, stylesOf, usable, type Item } from './loot';
+import { CLASSES, itemFx, kitOf, ratingFor, rollItem, styleIn, stylesOf, usable, type Item } from './loot';
 import { zoneSeed } from './world';
 import { ABILITIES, CAMP, ENEMIES, STEALTH, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
 import type { State, GameEvent } from './types';
@@ -423,7 +423,8 @@ describe('the Rogue', () => {
     expect(wields(fist).sort()).toEqual(['druid', 'knight', 'rogue']); expect(wields(dagger).sort()).toEqual(['druid', 'knight', 'rogue']);
     expect(wields(axe)).toContain('rogue'); expect(wields({ ...two, weapon: 'staff' })).toEqual(['druid']);
     const kit = kitOf({ main: blade(1, 10), off: blade(2, 10) }, 'rogue');
-    expect(stylesOf(kit, 9)).toEqual(['shield']); expect(stylesOf(kit, 10)).toEqual(['shield', 'dual']); // (Steve 2026-12-27: as WoW's)
+    expect(stylesOf(kit, 9)).toEqual(['shield']); expect(stylesOf(kit, 10)).toEqual(['dual']); // (Steve 2026-12-27: as WoW's; both blades worn, both used, nothing to pick)
+    expect([styleIn(kit, 'shield', 10), styleIn(kit, undefined, 10, []), styleIn(kitOf({ main: blade(1, 10) }, 'rogue'), 'dual', 10)]).toEqual(['dual', 'shield', 'shield']);
     expect(stylesOf(kitOf({ main: blade(1, 10), off: blade(2, 10) }, 'knight'), 20)).toEqual(['shield']); // (the Warrior's at 30)
     expect(kit.styles.shield!.block).toBe(0); // (no shield, no block)
     expect(itemFx({ id: 1, kind: 'head', name: 'h', level: lv(1), suffixes: [], stats: { agi: 10 } }, 'rogue').damage).toBeCloseTo(0.1);

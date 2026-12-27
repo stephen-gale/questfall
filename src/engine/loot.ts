@@ -586,8 +586,17 @@ export function kitOf(worn: Partial<Record<GearSlot, Item>>, cls: ClassId = 'kni
 }
 /** The effects of what's worn in a style. */
 export const gearFxOf = (kit: Kit, style: Style): Effects => sum([kit.armour, kit.styles[style]?.fx ?? kit.styles.shield!.fx]);
-/** The styles you can switch between, in order (sword and shield always; the others from `styleLevel`). */
-export const stylesOf = (kit: Kit, level = 99, skills?: readonly string[]): Style[] => STYLES.filter(s => kit.styles[s] && level >= styleLevel(kit.cls, s) && (s === 'shield' || holds(skills, s)));
+/** The styles you can switch between, in order (sword and shield always; the others from `styleLevel`). The Rogue has nothing
+ *  to pick: she fights with whatever is in her hands, both blades once there's one in the off hand (Steve 2026-12-27). */
+export const stylesOf = (kit: Kit, level = 99, skills?: readonly string[]): Style[] => {
+  const all = STYLES.filter(s => kit.styles[s] && level >= styleLevel(kit.cls, s) && (s === 'shield' || holds(skills, s)));
+  return kit.cls === 'rogue' && all.includes('dual') ? ['dual'] : all;
+};
+/** The style fought in: the one wanted if it can be, else the first there is. */
+export const styleIn = (kit: Kit, want: Style | undefined, level?: number, skills?: readonly string[]): Style => {
+  const all = stylesOf(kit, level, skills);
+  return want && all.includes(want) ? want : all[0];
+};
 
 /** An item's attributes, for showing: "+5 Strength, +3 Stamina". */
 export const statLine = (it: Item) => (Object.entries(it.stats) as [Stat, number][]).map(([k, v]) => statText(k, v)).join(', ');
