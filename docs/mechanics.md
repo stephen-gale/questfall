@@ -1233,6 +1233,8 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   where they left off and walk on. Killed, they come back at their own spot. The quest arrow follows them; the map marks their spot.
   A beat keeps **7.5 m** from other mobs' spots, 18 m from a boss, 24 m from a dungeon's way in, 10 m from a settlement, and off the
   roads. Those that never patrol: the wild things that leave you be, bosses, a town's garrison, the dead lying in the ground, and a new character's first pack.
+- **Settling down** (Steve 2026-12-27; `RESTS` in `tuning.ts`). Left alone, wolves, big cats, hyenas, foxes, deer and the folk who keep camps now and then (about one stop in six) stay where they are
+  for **16 to 42 s** rather than pacing on: the beasts lie down, the folk sit, by the fire if there is one. They notice you as far off as ever. Everything else mobs do when idle is only for show (`src/ui/habits.ts`).
 
 ## The biomes' zones: the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains, the jungle, the pirate cove, the red canyons, Moonwood and the Plaguelands
 - **These are the looks** the zones and dungeons share (`docs/zone-maps.md` says which has which). What's said below of where

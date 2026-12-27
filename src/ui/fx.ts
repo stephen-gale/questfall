@@ -149,6 +149,11 @@ export class Fx {
     flashLight(x, z, 3 + radius * 1.8, colour, 0.6);
   }
 
+  /** A bubble gone pop: drops flung out from it, and a breath of what was in it. */
+  pop(pos: THREE.Vector3, r: number, colour: number) {
+    for (let k = 0; k < 14; k++) { const d = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.35, Math.random() - 0.5).normalize(), life = 0.25 + Math.random() * 0.25; this.spark(this.v3.copy(pos).addScaledVector(d, r), d.clone().multiplyScalar(1.6 + Math.random() * 1.6), life, life, colour, true); }
+    this.smoke.puff(pos.x, pos.z, r * 0.4, 3, colour, { size: 0.5 + r, up: 0.7, out: 0.4, alpha: 0.3, y: pos.y });
+  }
   /** Embers rising slowly off the ground within `radius` m, drifting and winking out. */
   embers(x: number, z: number, radius: number, n: number, colour: number) {
     for (let k = 0; k < n; k++) {

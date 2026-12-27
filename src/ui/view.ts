@@ -2,6 +2,7 @@ import { baked } from './bake';
 import { dress } from './gearLook';
 import { blowCloak, ownCape } from './cloak';
 import { graze, grazes, grazing, ungraze, type Grazing } from './grazing';
+import { busy, clipFor, gasOf, pose, unpose, WAYS, waysOf, type Round, type Ways as Habits } from './habits';
 import { stirTime } from './stirring';
 import { flatten, tread, updateTread } from './tread';
 import { isRanged, isCaster, type ClassId, type GearSlot, type Item, type Style } from '../engine/loot';
@@ -118,6 +119,8 @@ interface EnemyView {
   jolt?: { x: number; z: number; k: number; t: number };
   /** Its head, down to the grass or up watching you (grazing.ts); null if its neck won't. */
   graze?: Grazing | null;
+  /** What it does when it's left alone, now and then (habits.ts); null if it has no ways of its own. */
+  ways?: Habits | null; still?: boolean;
   /** Where it was last frame, and how fast it's going (m/s). */
   trod?: { x: number; z: number; going: number };
 }
@@ -1653,6 +1656,7 @@ export class View {
     this.drawPet(prev, cur, alpha, dt, realDt);
     this.companion.update(this.companionOut, cur, px, pz, dt);
     this.rivalAhead(cur);
+    if (this.gasMesh?.visible && !this.enemies.get(this.gasBy)?.ways?.now) this.gasMesh.visible = false; // (its giant gone, or set upon)
     const seen = new Set<number>(), wanted = questWanted(cur);
     setFlight(zone(cur.worldSeed).kind);
     for (const e of cur.enemies) {
@@ -1683,9 +1687,11 @@ export class View {
       { const plain = this.cameraMode === 'behind' && far > (v.plain ? 40 : 44); if (plain !== !!v.plain) { v.plain = plain; if (plain) v.fig.root.traverse(o => { if (o.userData.outline) o.visible = false; }); else showOutlines(v.fig.root); } } // (an outline there is finer than a pixel, and as dear as the mob)
       if (v.fig.root.visible && (this.frameN + e.id) % every === 0) {
         if (v.graze === undefined) v.graze = grazes(v.type) && e.state === 'idle' && v.animDt > 0 ? grazing(v.fig, v.type, e.id) : undefined;
+        if (v.ways) unpose(v.ways);
         if (v.graze) ungraze(v.graze);
         v.fig.mixer.update(v.animDt);
-        if (v.graze) { let you = Math.atan2(px - x, pz - z) - v.fig.root.rotation.y; you -= Math.round(you / (Math.PI * 2)) * Math.PI * 2; graze(v.graze, v.animDt, e.state === 'idle' && v.trod!.going < 0.3, cur.phase === 'fight' ? Math.hypot(px - x, pz - z) : 99, you); }
+        if (v.graze) { let you = Math.atan2(px - x, pz - z) - v.fig.root.rotation.y; you -= Math.round(you / (Math.PI * 2)) * Math.PI * 2; graze(v.graze, v.animDt, e.state === 'idle' && v.trod!.going < 0.3 && !busy(v.ways), cur.phase === 'fight' ? Math.hypot(px - x, pz - z) : 99, you); }
+        this.habit(v, e, cur, x, z, px, pz);
         v.animDt = 0;
       } // (off the screen, not at all: caught up as it comes on, below)
       if (v.blaze && v.fig.root.visible) blaze({ fig: v.fig, speed: e.state === 'dead' ? 0 : v.pace, blaze: v.blaze });
@@ -2039,6 +2045,31 @@ export class View {
     if (wet > 0.02 && v.fig.root.visible && !v.aloft && (v.seen ?? 1) === 1) this.fx.ripples.wade(v.id, x, z, Math.min(2.2, ENEMIES[v.type].radius * (v.fig.body.userData.grown as number)), wet * (v.dead ? 0.45 : 1), dt, inTar(x, z));
   }
 
+  /** What it does while it's left alone, over its clip (habits.ts): a scratch, a howl, a word with the next one. */
+  private habit(v: EnemyView, e: Enemy, cur: State, x: number, z: number, px: number, pz: number) {
+    if (v.ways === undefined) v.ways = e.rival ? null : waysOf(v.type, e.id); if (!v.ways) return;
+    v.still = e.state === 'idle' && cur.phase === 'fight' && v.trod!.going < 0.3 && !e.thrown && v.roarT > ROAR;
+    if (!v.still && !v.ways.now) { v.ways.still = 0; return; }
+    const r = this.round; r.calm = v.still; r.wet = v.sunk > 0.03; r.away = Math.hypot(px - x, pz - z); r.keeps = isBoss(e.type) || e.march || !e.camp ? null : e.wander ? 0 : Math.max(0, e.t); r.fire = null; this.asking = { e, cur };
+    if (v.still && !v.ways.now && v.ways.wait < 0.1) for (const c of zone(cur.worldSeed).camps) if (campFire(c)) { const dx = c.x - x, dz = c.z - z; if (Math.hypot(dx, dz) < WAYS.fire) { r.fire = Math.atan2(dx, dz); break; } }
+    const f = v.fig, turn = pose(v.ways, f, v.animDt, f.root.rotation.y, r); f.root.rotation.y += turn;
+    const g = gasOf(v.ways, f.tall * (f.body.userData.grown as number), v.animDt); if (g) this.gas(v, g);
+  }
+  private asking!: { e: Enemy; cur: State };
+  private round: Round = { calm: false, wet: false, away: 0, keeps: null, fire: null, other: () => {
+    const { e, cur } = this.asking; for (const o of cur.enemies) { // (another of its camp, standing near with nothing to do)
+      if (o.id === e.id || o.camp !== e.camp || o.state !== 'idle' || o.wander || o.march) continue; const w = this.enemies.get(o.id), dx = o.pos.x - e.pos.x, dz = o.pos.z - e.pos.z;
+      if (w?.ways && w.still && !w.ways.now && o.t > 5 && Math.hypot(dx, dz) < WAYS.beside) return { ways: w.ways, f: w.fig, way: Math.atan2(dx, dz), back: Math.atan2(-dx, -dz) };
+    } return null; } };
+  /** A sea giant's bubble: green, and gone with a pop. */
+  private gasMesh: THREE.Mesh | null = null; private gasBy = -1;
+  private gas(v: EnemyView, g: NonNullable<ReturnType<typeof gasOf>>) {
+    const m = this.gasMesh ??= new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), bubbleMat()), b = g.at ?? g.popped; if (!m.parent) { this.scene.add(m); tint(m.material as THREE.ShaderMaterial, 0x70e030); (m.material as THREE.ShaderMaterial).uniforms.a.value = 1; }
+    const a = v.fig.root.rotation.y, at = b && new THREE.Vector3(v.fig.root.position.x + b.x * Math.cos(a) + b.z * Math.sin(a), b.y, v.fig.root.position.z - b.x * Math.sin(a) + b.z * Math.cos(a));
+    if (m.visible && this.gasBy !== v.id) return; m.visible = !!g.at; this.gasBy = g.at ? v.id : -1; if (at && g.at) { m.position.copy(at); m.scale.setScalar(g.at.r); (m.material as THREE.ShaderMaterial).uniforms.t.value = this.time; }
+    if (at && g.popped) this.fx.pop(at, g.popped.r, 0x90f040);
+  }
+
   private cloaks = new WeakSet<Figure>(); private trod = { x: 0, z: 0 };
   /** Knocked back by a blow, over whatever it's doing (Steve, 2026-12-27: "Do all 7"): its body rocks away from it and back, and is shoved a hand's breadth. Only for show. */
   private joltOf(v: EnemyView, j: NonNullable<EnemyView['jolt']>, dt: number) {
@@ -2143,7 +2174,7 @@ export class View {
         v.roarT += dt;
         if (moved > 0.5) this.stride(v, moved, c);
         else if (v.roarT < ROAR && moveOf(f, 'Taunt')) scrub(f, 'Taunt', v.roarT / ROAR * moveOf(f, 'Taunt')!.getClip().duration, 0.12);
-        else loop(f, v.idle, 0.2);
+        else loop(f, clipFor(v.ways) ?? v.idle, 0.2);
     }
     if (e.state !== 'dead') { const run = f.current === f.actions[c.run] ? f.current : null, up = run && v.gait?.dips ? dipAt(v.gait, run.time / run.getClip().duration) * f.tall : 0; v.lift += (up - v.lift) * Math.min(1, dt * 14); }
     f.body.position.y = v.footing + v.lift;
