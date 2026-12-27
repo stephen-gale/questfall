@@ -800,6 +800,7 @@ async function start() {
       // The merchant (the city's market, a settlement's): sell what's in your bag.
       const mk = merchant();
       if (spot === null && mk && view.buildingAt(x, y, mk)) { useMarket(); return true; }
+      if (spot === null && view.greetAt(x, y, HEARTH.talk * 1.6)) { sfx.talk(); return true; }
       return false; // (a giver with nothing more to give)
     }
     const at = giverAt(state, k), p = state.player.pos;
@@ -3178,7 +3179,7 @@ async function start() {
               if (where === 'worn') applyGear(true); // an empty slot: on it goes, working at once
             }
             if (e.type === 'swapStyle') { profile.style = e.style; saveProfile(profile); view.dress(shownWorn(profile), e.style); }
-            if (e.type === 'bossDown') lastBoss = e.boss;
+            if (e.type === 'bossDown') { lastBoss = e.boss; view.news(bossName(e.boss)); }
             if (e.type === 'riftIn') riftHop = e.id.endsWith('+') ? stepTier(stepOf(e.id)!, profile.cls)! : 'Dungeon';
             if (e.type === 'riftHome') riftHop = '';
             if (e.type === 'riftClear') { profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(() => showBanner(`${esc(BIOME_LABEL[e.zone])} complete`), 1600); setTimeout(keepRun, 0); }

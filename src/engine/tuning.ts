@@ -1669,12 +1669,17 @@ export const HUNT = { after: 1.2, speed: 8 / 7, trail: 60, step: 2, sight: 24, l
  *  you (less a level under), `most` at the most; growing from nothing to that by level `full`, and never below level `from`. */
 export const DAZE = { chance: 0.2, per: 0.04, most: 0.4, full: 30, from: 6, slow: 0.5, time: 4 };
 
-/** At most this many enemies swing at you at once; the rest circle, waiting their turn. */
+/** At most this many enemies swing at you at once; the rest stand behind, waiting their turn. */
 export const ATTACKERS = 7;
 /** And in a dungeon or raid at most this many cast or shoot at you at once (bosses aside); the rest wait their turn. (A whole
  *  pack of casters, seven or eight in one volley, killed anyone in cloth outright in the later raids: the bot playtest, 2026-12-25.) */
 export const SHOOTERS = 2;
+/** How far off those waiting their turn stand, and as much more as they're wide: behind the ones at you, not among them. */
 export const CIRCLE_DIST = 2.8;
+/** A group fans out round you (fan.ts): `gap` m of air between one and the next, side-stepping at `pace` × its speed, never more
+ *  than `most` rad round at a time (so it goes round you, not through you); those within `near` m of their place make room for each other.
+ *  One more than `close` m from its place gets there before it strikes, for `wait` s at most. */
+export const FAN = { gap: 0.8, pace: 0.7, most: 1.2, near: 8, passes: 24, close: 0.45, wait: 1 };
 
 /** What each enemy is called on screen and in docs/mechanics.md. */
 /** Enemy casters' spells, the WoW way (Steve 2026-12-18 chose it): a spell winds up `time` × the caster's wind-up (the

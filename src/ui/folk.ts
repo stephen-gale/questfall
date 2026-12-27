@@ -1,6 +1,5 @@
-// The townsfolk, only for show: guards by the gate, people at their doors and by the square, a few walking the streets;
-// humans, dwarves, gnomes and Night Elves (the Alliance's). Those standing about turn to look at you as you pass
-// (no cheering or waving: Steve, 2026-12-16).
+// The townsfolk, only for show, drawn: each settlement's own people (peoples.ts), at what they do (folkLife.ts) and what they say (folkTalk.ts), the
+// flight master and his beast, and the marks over quest givers' heads.
 import * as THREE from 'three';
 import { blobMesh } from './gfx';
 import type { Town } from '../engine/town';
@@ -11,21 +10,23 @@ import type { Vec } from '../engine/types';
 import { FOLK_HEIGHT, letGoFolk, loadFolk, loop, freeFigure, makeFigure, ready, request, type Figure, type FolkKey } from './models';
 import { heightAt } from './terrain';
 import { dress } from './gearLook';
+import { after, before, LIFE, live, pairUp, settle, type One, type You } from './folkLife';
+import { greeting, lineFor } from './folkTalk';
+import { loadMoves } from './moves';
+import { sfx } from './audio';
+import { isGuard } from '../engine/townLife';
+import type { City } from '../engine/sides';
 import { risenGear } from '../engine/risen';
 import type { Eye } from './cull';
 
 /** Someone out in the zone, by a landmark, with quests (a delivery's someone: State.givers' `out`/`dest`, story.ts). */
 export interface Contact { giver: number; at: Vec; look: string; mark: GiverMark }
 
-/** How they move: walking pace, a pause at each end of a walk, how near you come before they look round. */
-const FOLK = { walk: 1.2, pause: 2.5, look: 6 };
 /** The flight master's beast on its roost (scripts/blender/lm_flight.py): its model, how tall it stands, how high its feet
  *  are (in the trough's hay, on top of the logs) and how far forward of the roost's middle. A bat hangs by them. */
 const ROOSTED: Record<Beast, { height: number; up: number; on: number; hung?: boolean }> = {
   gryphon: { height: 2.3, up: 0.5, on: 0 }, hippogryph: { height: 2.5, up: 0.4, on: 0 }, wyvern: { height: 2.2, up: 1.62, on: 0 }, bat: { height: 2.0, up: 3.0, on: 0.75, hung: true }, dragonhawk: { height: 2.2, up: 0.72, on: 0 }, scourgegryphon: { height: 2.7, up: 0.42, on: 0 },
 };
-/** The idles townsfolk may stand in besides their own (the races' figures have them: scripts/ual.mjs). */
-const IDLES = ['UAL_Idle', 'UAL_Idle_Talk'];
 /** Skin tones (linear colour), pale to dark. */
 const SKIN: [number, number, number][] = [[0.88, 0.6, 0.42], [0.8, 0.5, 0.32], [0.7, 0.42, 0.25], [0.52, 0.28, 0.15], [0.34, 0.17, 0.08], [0.2, 0.09, 0.04]];
 
@@ -53,7 +54,8 @@ function foldWings(fig: Figure): () => void {
   return () => { for (const h of held) h.bone.quaternion.copy(h.q); };
 }
 
-interface One { giver?: number; flight?: boolean; fig: Figure; at: Vec; face: number; walk?: Vec[]; leg: number; dir: 1 | -1; wait: number; yaw: number; stride: string; idle: string; animDt?: number }
+/** Lines over their heads: how near one is to be heard (m), how long between them (s), how long each stays (s, and more by the letter), how high over them (m). */
+const SAY = { near: 8, every: [16, 34], stay: 2.2, letter: 0.055, up: 0.42 } as const;
 
 /** What floats over a quest giver, as in WoW: a gold ! (a quest to take), a gold ? (one to hand in), a grey ? (yours,
  *  not done yet), or nothing. */
@@ -193,9 +195,9 @@ export class Folk {
   /** Resolves once the current town's folk are standing in it. */
   get loaded() { return this.ready; }
 
-  reset(z: Zone) {
+  reset(z: Zone, city?: City) {
     const town: { x: number; z: number; folk: Town['folk'] } = z.town ?? { x: z.flight.at.x, z: z.flight.at.z, folk: [{ kind: FLIER[0], at: z.flight.at, face: z.flight.face, flight: true }] };
-    this.town = town; this.reach = z.town ? Math.hypot(z.town.wide, z.town.deep) / 2 : 0;
+    this.town = town; this.whole = z.town ?? null; this.place = { zone: z.kind, city: z.kind === 'town' ? city : undefined }; this.hush(); this.reach = z.town ? Math.hypot(z.town.wide, z.town.deep) / 2 : 0;
     for (const o of this.list) { this.group.remove(o.fig.root); freeFigure(o.fig.root); }
     for (const m of this.marks) this.group.remove(m);
     for (const w of this.group.children.filter(o => o.name === 'flight')) { this.group.remove(w); freeFigure(w); } // (the flight master's wing)
@@ -205,18 +207,20 @@ export class Folk {
     // roost the town's own piece): idling, its feet in the hay or on the logs, or hung from them. Not one of the folk: it
     // doesn't turn to look at you or walk.
     const roost = z.flight.roost, beast = z.flight.beast ?? 'gryphon';
-    if (roost) void request([beast]).then(() => {
-      if (this.town !== town) return;
+    const turn = this.turn; if (roost) void request([beast]).then(() => {
+      if (this.turn !== turn + 1) return;
       const fig = makeFigure(beast, ROOSTED[beast].height), r = ROOSTED[beast];
       fig.root.position.set(roost.at.x + Math.sin(roost.face) * r.on, r.up, roost.at.z + Math.cos(roost.face) * r.on); fig.root.rotation.y = roost.face;
       loop(fig, 'Idle', 0); fig.mixer.update(Math.random() * 2);
       this.hung = r.hung ? foldWings(fig) : null;
       this.group.add(fig.root); this.mount = fig;
     });
-    this.ready = loadFolk(import.meta.env.BASE_URL, [...town.folk.map(f => f.kind as FolkKey), 'folk_guard_human', 'folk_man_human']).then(() => {
-      if (this.town !== town) return; // (another run started meanwhile)
+    const now = ++this.turn;
+    this.ready = Promise.all([loadMoves(), loadFolk(import.meta.env.BASE_URL, [...town.folk.map(f => f.kind as FolkKey), 'folk_guard_human', 'folk_man_human'])]).then(() => {
+      if (this.turn !== now) return; // (another town meanwhile, or this one asked for twice: once they're in, that's all of them)
       letGoFolk([...town.folk.map(f => f.kind as FolkKey), 'folk_guard_human', 'folk_man_human']); // (the last settlement's)
-      for (const f of town.folk) {
+      const by: One[] = [];
+      for (const [k, f] of town.folk.entries()) {
         if (!ready(f.kind as FolkKey)) continue; // (its file wouldn't come)
         const h = ((f.at.x * 7.3 + f.at.z * 3.1) % 1 + 1) % 1, race = FOLK_HEIGHT[f.kind.split('_')[2] ?? ''];
         const fig = makeFigure(f.kind as FolkKey, f.kind === 'folk_guard_human' ? 1.9 : race ? race * (0.96 + h * 0.08) : 1.6 + h * 0.2); raise(f.kind, fig, h);
@@ -226,12 +230,8 @@ export class Folk {
         fig.root.position.set(f.at.x, 0, f.at.z); fig.root.rotation.y = f.face;
         fig.root.add(blobMesh(0.4)); // (a soft shadow under them: gfx.ts)
         this.group.add(fig.root);
-        const stride = 'Walking_A';
-        // (The races' townsfolk stand about in KayKit's idle, or the Universal Animation Library's, or talk: scripts/ual.mjs.)
-        const idles = ['Idle', ...IDLES.filter(c => fig.actions[c])], idle = idles[Math.floor(h * 31) % idles.length];
-        loop(fig, f.walk ? stride : idle, 0);
-        fig.mixer.update(Math.random() * 2); // (not all in step)
-        this.list.push({ fig, at: { ...f.at }, face: f.face, walk: f.walk, leg: 0, dir: 1, wait: 0, yaw: f.face, stride, idle, giver: f.giver, flight: f.flight });
+        const o = by[k] = settle(fig, f, k); if (f.with !== undefined) o.lead = by[f.with];
+        this.list.push(o);
         if (f.flight) {
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: markTexture('wing'), transparent: true, depthWrite: false, depthTest: false }));
           sp.scale.set(MARK.size * 1.3, MARK.size * 1.95, 1); sp.renderOrder = 5; sp.position.set(f.at.x, MARK.y, f.at.z); sp.name = 'flight';
@@ -243,6 +243,7 @@ export class Folk {
           this.marks[f.giver] = sp; this.group.add(sp);
         }
       }
+      pairUp(this.list);
       this.setMarks(this.want); this.setFlightNew(this.flightNew);
     });
   }
@@ -285,11 +286,58 @@ export class Folk {
   cull(eye: Eye) {
     for (const o of this.out) if (o.fig) eye.figure(o.fig.root, o.fig.reach);
     if (!this.group.visible) return;
-    for (const o of this.list) eye.figure(o.fig.root, o.fig.reach);
+    for (const o of this.list) if (o.inside) o.fig.root.visible = false; else eye.figure(o.fig.root, o.fig.reach);
     if (this.mount) eye.figure(this.mount.root, this.mount.reach);
   }
 
-  update(dt: number, me: Vec, now: number) {
+  /** The townsman or woman drawn nearest a point on the screen: they stop, turn to you and greet you. False: nobody there, or too far off to speak to. */
+  greetAt(x: number, y: number, camera: THREE.Camera, w: number, h: number, me: Vec, far: number): boolean {
+    let best: One | null = null, bd = 34;
+    if (this.group.visible) for (const o of this.list) {
+      if (o.flight || o.giver !== undefined || !o.fig.root.visible || Math.hypot(o.at.x - me.x, o.at.z - me.z) > far) continue;
+      const p = this.over(o, o.fig.tall * 0.55, camera, w, h), d = Math.hypot(p.x - x, (p.y - y) * 0.8); if (d < bd) { bd = d; best = o; }
+    }
+    if (!best) return false;
+    best.greet = 3.2; this.say(best, greeting(best.kind, this.said++));
+    return true;
+  }
+  /** Whoever you've just beaten: the talk of the town for a few lines. */
+  news(slain: string) { this.slain = { name: slain, left: 3 }; this.next = Math.min(this.next, 3); }
+  private turn = 0; // (which asking this is)
+  private slain: { name: string; left: number } | null = null;
+  private whole: Town | null = null;
+  private place: { zone: string; city?: City } = { zone: '' };
+  private bubble: HTMLElement | null = null;
+  private speaker: { o: One; left: number } | null = null;
+  private next = 6;
+  private said = Math.floor(Math.random() * 40);
+  private readonly pt = new THREE.Vector3();
+  /** Where a point `up` m over someone is on the screen. */
+  private over(o: One, up: number, camera: THREE.Camera, w: number, h: number) { const x = o.at.x + o.off.x, z = o.at.z + o.off.z, p = this.pt.set(x, heightAt(x, z) + up, z).project(camera); p.x = (p.x + 1) / 2 * w; p.y = (1 - p.y) / 2 * h; return p; }
+  private hush() { this.speaker = null; if (this.bubble) this.bubble.hidden = true; }
+  private say(o: One, text: string) {
+    if (!this.bubble) { this.bubble = document.createElement('div'); this.bubble.className = 'say'; document.getElementById('pops')?.append(this.bubble); }
+    this.bubble.textContent = text; this.bubble.hidden = false; this.speaker = { o, left: SAY.stay + text.length * SAY.letter };
+  }
+  /** The line being said, kept over whoever says it; and now and then another, from someone near you. */
+  speak(dt: number, camera: THREE.Camera, w: number, h: number, you: You) {
+    const s = this.speaker;
+    if (s) {
+      s.left -= dt; const gone = s.left <= 0 || !s.o.fig.root.visible || !this.group.visible || Math.hypot(s.o.at.x - you.at.x, s.o.at.z - you.at.z) > SAY.near * 1.6;
+      if (gone) { this.hush(); return; }
+      const p = this.over(s.o, (s.o.job === 'sit' ? s.o.fig.tall * 0.8 : s.o.fig.tall) + SAY.up, camera, w, h); this.bubble!.style.transform = `translate(${Math.max(84, Math.min(w - 84, p.x)).toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -100%)`;
+      return;
+    }
+    if (!this.group.visible || !you.quiet || (this.next -= dt) > 0) return;
+    const near = this.list.filter(o => !o.flight && o.giver === undefined && !o.inside && o.fig.root.visible && Math.hypot(o.at.x - you.at.x, o.at.z - you.at.z) < SAY.near), o = near[Math.floor(Math.random() * near.length)];
+    if (!o) { this.next = 2; return; }
+    this.next = SAY.every[0] + Math.random() * (SAY.every[1] - SAY.every[0]);
+    const news = this.slain; if (news && --news.left <= 0) this.slain = null;
+    this.say(o, lineFor(this.place, isGuard(o.kind), this.said++, news?.name));
+  }
+
+  update(dt: number, you: You, now: number) {
+    const me = you.at;
     // (Only near the town: out of sight, they wait.)
     // (Those out in the zone: they turn to you as you come near, their marks bobbing.)
     for (const o of this.out) {
@@ -297,7 +345,7 @@ export class Folk {
       if (!o.fig) continue;
       const dx = me.x - o.at.x, dz = me.z - o.at.z, d = Math.hypot(dx, dz);
       if (d > 70) continue;
-      if (d < FOLK.look * 1.5) { let diff = Math.atan2(dx, dz) - o.yaw; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); o.yaw += diff * Math.min(1, dt * 6); }
+      if (d < LIFE.look * 1.5) { let diff = Math.atan2(dx, dz) - o.yaw; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); o.yaw += diff * Math.min(1, dt * 6); }
       o.fig.root.rotation.y = o.yaw; if (o.fig.root.visible) o.fig.mixer.update(dt);
     }
     this.group.visible = !!this.town && Math.hypot(me.x - this.town.x, me.z - this.town.z) < 60 * SIGHT.k + this.reach;
@@ -305,35 +353,13 @@ export class Folk {
     this.marks.forEach((sp, k) => { if (sp) sp.position.y = MARK.y + Math.sin(now * MARK.speed + k) * MARK.bob; });
     this.frameN++;
     for (const [k, o] of this.list.entries()) {
-      const dx = me.x - o.at.x, dz = me.z - o.at.z, d = Math.hypot(dx, dz);
-      let want = o.face;
-      if (o.walk && o.wait <= 0) {
-        // Walking: on to the next point; a pause there, then on (and back again at the end).
-        const to = o.walk[o.leg + o.dir] ?? o.walk[o.leg];
-        const tx = to.x - o.at.x, tz = to.z - o.at.z, td = Math.hypot(tx, tz);
-        if (td < 0.1) {
-          o.leg += o.dir;
-          if (o.leg + o.dir < 0 || o.leg + o.dir >= o.walk.length) { o.dir = o.dir === 1 ? -1 : 1; o.wait = FOLK.pause; loop(o.fig, o.idle); }
-        } else {
-          const step = Math.min(td, FOLK.walk * dt);
-          o.at.x += tx / td * step; o.at.z += tz / td * step;
-          want = o.face = Math.atan2(tx, tz);
-          loop(o.fig, o.stride);
-        }
-      } else {
-        o.wait -= dt;
-        if (o.walk && o.wait <= 0) loop(o.fig, o.stride);
-        // Standing: look at you as you pass.
-        if (d < FOLK.look) want = Math.atan2(dx, dz);
-      }
-      // Turn smoothly toward where they want to face.
-      let diff = want - o.yaw; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-      o.yaw += diff * Math.min(1, dt * 6);
-      o.fig.root.position.set(o.at.x, 0, o.at.z); o.fig.root.rotation.y = o.yaw;
+      const d = Math.hypot(me.x - o.at.x, me.z - o.at.z);
+      live(o, dt, this.whole, this.list, you, now, (what, near) => sfx.work(what, near));
+      o.fig.root.position.set(o.at.x + o.off.x, 0, o.at.z + o.off.z); o.fig.root.rotation.y = o.yaw;
       // (Far from you, their animation is stepped every second or fourth frame with the time saved up, as the mobs':
       // a city full of them cost a slower tablet much of its frame.)
       const every = d > 60 ? 4 : d > 35 ? 2 : 1; o.animDt = (o.animDt ?? 0) + dt;
-      if (o.fig.root.visible && (this.frameN + k) % every === 0) { o.fig.mixer.update(o.animDt); o.animDt = 0; }
+      if (o.fig.root.visible && (this.frameN + k) % every === 0) { before(o); o.fig.mixer.update(o.animDt); after(o); o.animDt = 0; }
     }
     if (this.mount?.root.visible) { this.mount.mixer.update(dt * (this.hung ? 0.25 : 1)); this.hung?.(); }
   }

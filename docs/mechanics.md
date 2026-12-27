@@ -174,6 +174,16 @@ there are others, any of the zone's as likely as another but a boss (`RAMP.boss`
 out of the board; then the next three are up. Each quest on the card has its own **Hand in**, dim till it's done, and at the bottom **Hand all in**, dim till every one left is (Steve 2026-12-26); after one the card stays up while another is ready to hand in, else it closes (Steve 2026-12-27); the card says how many of the three are in. Quests half done stay in the log while you're elsewhere, **nine at most, so three zones' sets** (`QUEST.log`; Steve 2026-12-26), those of the zone you're in at the top, and the board there waits for them. A character from before the boards keeps what it had earned: what was done is paid
 out as they next enter the world (`settle`), the rest is dropped.
 
+## The townsfolk (only for show)
+
+Nothing here can be won, missed or got in the way of (Steve 2026-12-27; who and where `src/engine/townLife.ts`, how they go about it `src/ui/folkLife.ts`, what they say `src/ui/folkTalk.ts`).
+
+- **Work**, in every settlement and city: a smith at an anvil, a woodcutter at a block, someone sweeping their step (three in a city), stallholders before the market, people on benches and round the fire. Each works a while and rests a while; hammer and axe are heard within 13 m.
+- **Guards**: a pair at up to five of a city's great doors, two more pairs walking the streets; a settlement has one walking a beat besides those at its gates. A city has about fifty people in all.
+- **Walkers** (three in a settlement, ten in a city) go to a door and in at it for a while, to a stall, the well or the board, or for a word with someone, by the paths and round whatever's solid.
+- **You coming by** (within 6 m): each has their own way, a glance, a nod, a turn or nothing. They step aside for you, further when you're mounted, and round one another. A guard salutes anyone of level 40 or more, fist to heart, at most every 45 s. Never a wave or a cheer.
+- **Lines**: every 16 to 34 s, out of a fight, someone within 8 m says something about the zone or the city, or, for three lines, about the boss you've just beaten. Tapped within 8 m, they stop, turn and greet you as their people do.
+
 ## The world (no runs)
 - **There are no runs** (Steve 2026-12-17: "Remove the concept of a run"). Each character has one world that goes on
   for good, as WoW's: where they are, their quests, the zones they've opened. Nothing ends it; **Save and quit** (pause menu:
@@ -889,6 +899,9 @@ out as they next enter the world (`settle`), the rest is dropped.
   is never fogged (as WoW's). Every place of a zone found: "[zone] explored" (and its achievement, "Explore [zone]").
   Not in the city.
 - At most **7** enemies swing at you at once (`ATTACKERS`), and in a dungeon or raid at most **2** cast or shoot (`SHOOTERS`), bosses aside; the rest wait their turn.
+- **A group fans out round you** (Steve 2026-12-27; `src/engine/fan.ts`, `FAN`): each goes to a place of its own as it comes, about 0.8 m of air between one and the next, as near as may be to the side it came from, so two
+  or three make a fan before you and six or seven a ring (closer together if there isn't the room). One still in another's way steps round before it strikes, for a second at most. A boss, and any in the middle of a blow or stunned, stays put and the others make room. Those waiting
+  their turn stand behind, and casters and archers spread out at their own distance. The same round your pet. One running you down in a dungeon comes straight at you.
 - No one blow takes more than **70%** of all your health (`PLAYER.most`).
 - Health comes back at **8 per second**, or **4% of it all** a second if that's more (`PLAYER.regenShare`), after **5 s** without being hurt.
 - Stats are kept behind the scenes (time played, enemies defeated and a count of each enemy type, greens found)
@@ -1559,8 +1572,7 @@ block button, no parry window.
   your own dodge, parry and block 0.2% less. A crushing blow can't come through a dodge, parry or block. A dodge or
   parry readies **Overpower** (once learned); a miss doesn't. Overpower, Charge and Thunder Clap can't be missed,
   dodged or parried. On top of the table, the level gap still scales the damage each way (×1.12 a level, `MOB.step`).
-- At most **three** melee enemies attack you at once; the rest circle at 2.8 m, waiting their turn. Ranged enemies
-  don't wait.
+- At most **7** melee enemies attack you at once, fanned out round you; the rest stand behind them, waiting their turn.
 - Every enemy attack has a wind-up shown by a red wedge on the ground where it will land, filling as it winds up.
 - Light enemies (goblins, skeletons, archers, skeleton mages) flinch out of their wind-up when hit. Brutes and the
   bosses have **poise**: they finish their swing whatever you do.
@@ -4635,6 +4647,6 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
   about the same hits at every level. Camp mobs have three times the health they had; the Chieftain and his guards
   twice. Quests have their zone's level, and their XP goes by the same colours.
 
-- At most **three** enemies attack at once; the rest circle, waiting their turn.
+- At most **7** enemies attack at once, fanned out round you; the rest stand behind them, waiting their turn.
 - Every attack shows a red wedge on the ground where it will land.
 

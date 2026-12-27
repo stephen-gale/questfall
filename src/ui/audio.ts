@@ -350,6 +350,8 @@ export const sfx = {
   /** Speaking to someone (a quest giver, the flight master, a trainer, the smith): a soft rustle of cloth and paper, as
    *  they turn to you (Steve, 2026-12-17: not the learning chime it was). */
   talk() { play('cloth', 0.35, { wet: 0, lp: 3000 }); play('book', 0.15, { delay: 0.06, wet: 0, lp: 2500, rate: 1.1 }); },
+  /** A smith's hammer on the anvil, an axe in the block, some way off (`near`, 0 to 1). */
+  work(what: 'anvil' | 'block', near: number) { const v = near * near; if (what === 'anvil') play('metal', 0.16 * v, { rate: 1.25, wet: 0.2, lp: 5000 }); else play('chop', 0.2 * v, { rate: 0.95, wet: 0.1, lp: 3500 }); },
   /** A quest handed in: coins and a bright little fanfare. */
   questDone() {
     if (has('u_questDone')) { play('u_questDone', 0.9, { vary: 0, wet: 0.2 }); return; } // (a sack of coins and a hand bell ringing out)

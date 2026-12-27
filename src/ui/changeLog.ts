@@ -6,13 +6,13 @@ export interface LogDay { /** London's date, as 2026-12-27. */ day: string; line
 export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-27', lines: [
     'A grander level up, with lesser dings for achievements (purple) and new standings (green)',
-    'Every zone levels with you through a range; mobs patrol, and hit harder out there',
+    'Every zone levels with you through a range; mobs patrol, fan out round you and hit harder',
+    'Townsfolk work, stand guard and talk; one trainer building for each class in every city',
     'Weather: rain, thunder, sandstorms and blizzards; cloud shadows, and footprints in snow',
     'Only your Primary fills your bar, single-target moves hit one, and debuffs show time left',
     'New Rogue abilities; dodges and parries show on the body, and weapons are put away',
-    'A painted zone map, and how much of each zone you\'ve done; no more swing timer',
+    'Over 110 more landmarks, a painted zone map, and how much of each zone you\'ve done',
     'Grass parts, cloaks stream, beasts graze, birds take off, fish jump and lava bubbles',
-    'Over 110 more landmarks, and one trainer building for each class in every city',
   ] },
   { day: '2026-12-26', lines: [
     'Eversong Woods, Ghostlands, Azuremyst Isle, Bloodmyst Isle and The Scarlet Enclave',
