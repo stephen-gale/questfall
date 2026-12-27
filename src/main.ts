@@ -150,8 +150,10 @@ const fpsOn = () => localStorage.getItem(FPS_KEY) === '1';
 if (location.hash.includes('autotest-professions')) PROFESSIONS.on = true;
 /** The class being played (fixed for the page: switching characters reloads). */
 const PLAYS = loadProfile(), CLS = PLAYS.cls;
-/** Whose side you're on, and where a class learns in its cities. */
-const SIDE = homeSide(PLAYS.race), side = () => SIDE, hall = (cls = CLS) => hallOf(cls, SIDE);
+/** Their town's seed: once a game's up, its own. */
+let townNow = (): number => seedFor(PLAYS.townSeed ?? 0, homeSide(PLAYS.race));
+/** Whose side you're on, and where a class learns in the city you're of. */
+const SIDE = homeSide(PLAYS.race), side = () => SIDE, hall = (cls = CLS) => hallOf(cls, cityOf(townNow()));
 /** Its moves, and its big button's: Charge, the Archer's Concussive Shot or the Mage's Frostbolt (on the same big button). */
 const MY_IDS: readonly AbilityId[] = CLASS_ABILITIES[CLS], BIGS: readonly AbilityId[] = bigsOf(CLS);
 /** The one on the big button now (its loadout's: src/ui/loadout.ts). */
@@ -826,7 +828,7 @@ async function start() {
   addEventListener('resize', resize); resize();
 
   let seed = (Date.now() % 100000) + 1;
-  let state = newGame(seed), prev = state;
+  let state = newGame(seed), prev = state; townNow = () => state.townSeed;
   /** The XP bar's light, up as XP comes in and gone again (Steve 2026-12-27). */
   let xpLit: Animation | null = null;
   let acc = 0, hitstop = 0, slowmo = 0, paused = true;

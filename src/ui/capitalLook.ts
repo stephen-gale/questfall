@@ -38,8 +38,8 @@ export const HALL_LOOKS: Record<Capital, { tint: [number, number, number]; paint
   darnassus: { tint: [0.88, 0.88, 1.2], paint: { roof: 0x5c4694, plaster: 0xccc8e0, stone: 0x9a9cb8, wood: 0x5e4658 } },
   exodar: { tint: [1.02, 0.82, 1.22], paint: { roof: 0x8a48b0, plaster: 0xc8b8dc, stone: 0x8a7ca8, wood: 0x5c4468 } },
   thunderbluff: { tint: [1.25, 1.02, 0.74], paint: { roof: 0xb08450 } },
-  undercity: { tint: [0.62, 0.64, 0.68], paint: { roof: 0x4e5e4a } },
-  silvermoon: { tint: [1.38, 0.98, 0.8], paint: { roof: 0xb03028 } },
+  undercity: { tint: [0.74, 0.8, 0.8], paint: { roof: 0x4a5a44, plaster: 0x98988c, stone: 0x666c74, wood: 0x463c3a } },
+  silvermoon: { tint: [1.3, 1.0, 0.84], paint: { roof: 0xb03028, plaster: 0xeadcc0, stone: 0xc0ac8c, wood: 0xa8742c } },
   shattrath: { tint: [1.14, 1.06, 0.88], paint: { roof: 0xc08a3c, plaster: 0xe4d8b8, stone: 0xb0a488, wood: 0x7c5c3c } },
   dalaran: { tint: [1.08, 0.88, 1.14], paint: { roof: 0x6c3c94, plaster: 0xe2d4dc, stone: 0xa494ac, wood: 0x664858 } },
 };

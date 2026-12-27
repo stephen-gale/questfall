@@ -126,7 +126,7 @@ are WoW's own (Steve 2026-12-25). What the side changes:
   flight master, inn, market, smithy and a trainer for every class (Warrior at the Hall of the Brave, Paladin and Shaman at Grommash Hold, Hunter at the Hunter's Hall, Mage
   at the Darkbriar Lodge, Rogue at the Shadowswift Brotherhood, Priest at the Spirit Lodge, Warlock at the Darkfire Enclave, Druid at the Elders' Lodge, an oxkin tent).
 - **Its other capitals** (Steve 2026-12-25; `docs/capitals.md`): Ironforge, Darnassus and the Exodarr for the Alliance, Thunder Bluff, the Under City and
-  Silvermoon for the Horde, Shattrath and Dalaran for both. Each has all the first city has, a trainer for every class included (in the same building, by the same name, as in the first: Steve 2026-12-27), and its flight master flies to
+  Silvermoon for the Horde, Shattrath and Dalaran for both. Each has all the first city has, a trainer for every class included (in Stormwind's own building for them, by the same name, or Orgrimmar's in Thunder Bluff: Steve 2026-12-27), and its flight master flies to
   the others and to every zone. The one last flown to is the one the Hearthstone goes back to.
 - **Where you land:** in 34 zones the Horde has a town of its own (`PACT_TOWNS`, `src/engine/maps/pact.ts`: Hammerfall, Tarren Mill, Grom'gol
   Camp...), with its own people, houses (the orcs' stone inns and burrows, the oxkin's tents, the trolls' thatch, the Forsaken' slate: `docs/horde-towns.md`) and flying beast; the Alliance's is another place on the map. The other zones' towns serve both.

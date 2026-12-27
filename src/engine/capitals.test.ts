@@ -39,7 +39,7 @@ describe('a seed\'s capital', () => {
 
 describe('the trainers\' halls', () => {
   // (halls.json is what stands in Stormwind and Orgrimmar, so a hall made bigger there is made bigger everywhere.)
-  it.each(SIDES)("are the %s's first city's own buildings, the same size and just as solid, in every other (Steve 2026-12-27)", side => {
+  it.each(SIDES)("are the %s's first city's own buildings, the same size and just as solid, wherever its halls stand (Steve 2026-12-27)", side => {
     const { pieces } = zone(zoneSeed(home(side, CITIES[side][0]), 'town')).town!, r2 = (v: number) => Math.round(v * 100) / 100 + 0;
     for (const [k, h] of Object.entries(TRAINERS[side])) {
       const i = pieces.findIndex(p => p.kind === h.kind), p = pieces[i], c = Math.cos(p?.rot), s = Math.sin(p?.rot), solid: number[][] = []; expect(p, k).toBeTruthy();
@@ -73,8 +73,8 @@ describe.each(ALL)("%s's %s", (side, c) => {
     expect(t.name).toBe(CITY_LABEL[c]);
     for (const cls of CLASSES) {
       const s = newGame(1, zoneSeed(home(side, c), 'town'), { level: 10, xp: 0, cls }), hall = trainerOf(s);
-      expect(hall?.kind.startsWith(trainerPiece(cls, side)), cls).toBe(true); expect(there(doorOf(hall!), 2.2), cls).toBe(true);
-      expect(TRAINERS[side], cls).toHaveProperty(/^t_([a-z]+)_/.exec(hall!.kind)![1], hallAt(hall!.kind)!.hall);
+      expect(hall?.kind.startsWith(trainerPiece(cls, c)), cls).toBe(true); expect(there(doorOf(hall!), 2.2), cls).toBe(true);
+      expect(TRAINERS[c === 'thunderbluff' ? 'horde' : 'alliance'], cls).toHaveProperty(/^t_([a-z]+)_/.exec(hall!.kind)![1], hallAt(hall!.kind)!.hall);
     }
     for (const k of ['t_meeting_stone', 't_market_', 't_blacksmith_', 't_tavern_']) { const p = t.pieces.find(q => q.kind.startsWith(k))!; expect(p, k).toBeTruthy(); expect(there(k === 't_meeting_stone' ? p : doorOf(p), 3.6), k).toBe(true); }
     expect(there(t.flight.at, 2.5)).toBe(true); expect(there(t.flight.land!, 1)).toBe(true);

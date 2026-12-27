@@ -154,7 +154,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   `dg_yonder_raids.py` (read last, so they win); the dark's own colour `dim` (`TONES`, `gfx.ts`), mist and window light `OWN` (`halls.ts`: `moon: 0` where there are no windows).
 - **Capitals** (Steve 2026-12-25; `docs/capitals.md`): eight besides Stormwind and Orgrimmar, each side flying between its own. All are the `town` zone, which one kept in the town's seed (`cityOf`,
   `sides.ts`; never reorder `CITIES`), so ask `cityOf(state.townSeed)`, never take it that a town is Stormwind. Plans: `scripts/capitals/plans.py` (never edit `src/engine/capitals/*.json`); models `capital_*.py`.
-  **Each class's trainer is one building in every city of a side** (Steve 2026-12-27; Stormwind's or Orgrimmar's, `src/engine/capitals/halls.json`, places `halls` in `plans.py`, colours `HALL_LOOKS`): never give a city a trainer's hall of its own, or change one in Stormwind or Orgrimmar alone.
+  **Each class's trainer is one building in every city** (Steve 2026-12-27; Stormwind's, but Orgrimmar's own there and in Thunder Bluff: `hallsIn`, `sides.ts`; `src/engine/capitals/halls.json`, places `halls` in `plans.py`, colours `HALL_LOOKS`): never give a city a trainer's hall of its own, or change one in Stormwind or Orgrimmar alone.
   A city's paving (`src/ui/capitalLook.ts`): `stain` is what its patches and the foot of its walls are dirtied with, `spill` a glow lying beside its canals.
   Something new every city needs goes in all ten: `capitals.test.ts` and `pact.test.ts`.
 - **Bosses' rooms** (raids', and dungeons' last bosses'; Steve 2026-12-24): each from a picture of the real one, never made up: the census `docs/boss-rooms.md`, the floors
