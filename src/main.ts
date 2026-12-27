@@ -2100,8 +2100,8 @@ async function start() {
     for (const b of questCard.querySelectorAll<HTMLElement>('.hand')) b.addEventListener('click', () => { pendingBoard = here; pendingBoardQuest = b.dataset.quest as QuestId; for (const o of questCard.querySelectorAll('button')) o.disabled = true; paused = false; last = performance.now(); }); // (the card stays up while the game takes it: `handedOne`)
     if (!again) sfx.talk();
   };
-  /** One handed in by its own button: the card stays up for the rest of the set, done or not (Steve 2026-12-27), and goes with the last. */
-  const handedOne = (k: ZoneKind) => { if (state.phase === 'fight' && boardSpot() && hereKind(state) === k && state.givers.some(g => g.where === k && g.status === 'turned')) openBoard(true); else closeQuest(); };
+  /** One handed in by its own button: the card stays up while another's ready to hand in, else it goes (Steve 2026-12-27). */
+  const handedOne = (k: ZoneKind) => { if (state.phase === 'fight' && hereKind(state) === k && bountiesReady(state)) openBoard(true); else closeQuest(); };
   /** Whether a piece of a set of yours has been found (a weapon: whether you hold it, or better). */
   const gotPiece = (k: ItemKind, set: SetTier) => ARMOUR_KINDS.includes(k) ? !!state.looks?.includes(pieceKey(k, set)) : (state.have[k] ?? -1) >= EPIC.bracket[set];
   /** A class set of yours: its name, and how many of its pieces you've found. */
