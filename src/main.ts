@@ -62,7 +62,7 @@ import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigsOf, hallOf, popsOf, slotSkill
 import { hintDue, keepHints, loadHints, runOn, type HintId, type Straight } from './ui/hints';
 import { SLOTS_HELD, loadoutOf, setFor, withSkill, type Loadout } from './ui/loadout';
 import { LOCAL_NAMES } from './ui/localNames';
-import { IDENTITY, SKILLS, skillOf, type GroundDef, type Skill } from './engine/skills';
+import { IDENTITY, ownBleed, SKILLS, skillOf, type GroundDef, type Skill } from './engine/skills';
 import { setsWorn } from './ui/gearLook';
 import { fetchWorn } from './ui/tierSets';
 import { heroOf } from './ui/physique';
@@ -506,8 +506,10 @@ async function start() {
   const RES = { rage: 'Rage', focus: 'Focus', mana: 'Mana', energy: 'Energy', dread: 'Runic Power' } as const;
   const pc = (x: number) => `${Math.round(x * 100)}%`;
   const secs = (x: number) => `${+x.toFixed(1)}`;
-  /** How many times over a move builds up on one enemy (Steve 2026-12-27: a badge on its tooltip), 1 if it doesn't. */
-  const stacksOf = (id: AbilityId) => id === 'garrote' ? IDENTITY.stacks : 1;
+  /** How many times over what a move leaves on an enemy builds up (Steve 2026-12-27: a badge on its tooltip), 1 if it doesn't: each class's Sunder Armor or Hunter's Mark, and the move that lays it once that's learnt. */
+  const markOf = CLS && (PASSIVES[CLS] as readonly AbilityId[]).find(id => ['sunder', 'mark'].includes(TWIN[id] ?? id))!;
+  const buildsMark = (id: AbilityId) => ['heroic', 'arcane'].includes(TWIN[id] ?? id);
+  const stacksOf = (id: AbilityId) => id === markOf || buildsMark(id) && mods(state).knows(TWIN[markOf] ?? markOf) ? ABILITIES.sunder.stacks : 1;
   const stacksBadge = (id: string) => (n => n > 1 ? `<span class="stacks">Stacks to ${n}</span>` : '')(stacksOf(id as AbilityId));
   /** `at`: the trainer's (the rank it would teach, none of the "train it" lines, and what that rank adds to the one before). */
   const abilityTip = (id: AbilityId, at?: { rank: number }) => {
@@ -524,7 +526,7 @@ async function start() {
       charge: id === 'hammerjustice' ? `Thrown at an enemy up to ${CHARGE.range} m away: a ${secs(m.chargeStun)} sec stun.` : `Rushes an enemy up to ${CHARGE.range} m away: a ${secs(m.chargeStun)} sec stun to all within ${CHARGE.splash} m, and starts your attacks.`,
       heroic: `An extra ${pc(A.heroic.bonus)} of ${unit}'s damage.`,
       cleave: `Hits ${m.cleaveTargets} enemies, each for an extra ${pc(A.cleave.bonus)} of ${unit}.`,
-      rend: `${A.rend.ticks} hits over ${A.rend.ticks * A.rend.every} sec, each ${pc(A.rend.damage)} of ${unit}.`,
+      rend: (d => `${d.ticks} hits over ${d.ticks * d.every} sec, each ${pc(d.damage)} of ${unit}.`)(ownBleed(CLS) ?? A.rend),
       overpower: `${pc(m.overpower)} of ${unit}, with ${pc(A.overpower.crit)} more chance to crit. Only after your target dodges or parries.`,
       thunderclap: `${pc(A.thunderclap.damage)} of ${unit} to everything within ${A.thunderclap.radius} m, their attacks slowed for ${secs(m.clapSlow)} sec.`,
       execute: `${pc(A.execute.damage)} of ${unit}. Only on a target under ${pc(A.execute.below)} health.`,
@@ -546,7 +548,7 @@ async function start() {
     return `<div class="head"><div class="ic">${iconFor(id, m.weapon)}</div><div><h3>${NAMES[id]}</h3><small>${MY_POPS.includes(id) ? 'Ability · pops up when usable' : 'Ability'}${ranked && rank ? ` · Rank ${rank}` : ''}</small></div>${stacksBadge(id)}</div>`
       + `<div class="row"><span>${costLine}</span><span>${range}</span></div>`
       + `<div class="row"><span>${held > 1 ? `${held} charges` : CHANNELS[id] ? `Channelled, ${secs(CHANNELS[id]!.ticks * CHANNELS[id]!.every)} sec` : 'Instant'}</span><span>${cd ? `${+cd.toFixed(1)} sec cooldown` : ''}</span></div>`
-      + `<p class="what">${LEARN_LINE[id] ?? ''}.</p>${(d => d ? `<p class="num">${d}</p>` : '')(CHANNELS[id] ? channelDetail(id, own, unit) : own ? skillDetail(own, unit) : id === 'consecration' ? groundText(IDENTITY.ground, unit) : id === 'garrote' ? `${detail.rend} Each stack adds the same damage again and refreshes the duration.` : detail[base])}${dmgLine(id, at?.rank)}${learned}`;
+      + `<p class="what">${LEARN_LINE[id] ?? ''}.</p>${(d => d ? `<p class="num">${d}</p>` : '')(CHANNELS[id] ? channelDetail(id, own, unit) : own ? skillDetail(own, unit) : id === 'consecration' ? groundText(IDENTITY.ground, unit) : id === markOf || buildsMark(id) && stacksOf(id) > 1 ? [detail[base], `${id === markOf ? 'Each stack' : `Adds a stack of ${NAMES[markOf]}`}: ${pc(ABILITIES.sunder.bonus)} more damage taken. Lasts ${ABILITIES.sunder.time} sec.`].filter(Boolean).join(' ') : detail[base])}${dmgLine(id, at?.rank)}${learned}`;
   };
   const channelDetail = (id: AbilityId, own: Skill | undefined, unit: string) => {
     const c = CHANNELS[id]!, m = mods(state), base = TWIN[id] ?? id, one = own ? own.damage! : base === 'multishot' ? ABILITIES.multishot.share : base === 'rapidfire' ? m.rapidfire : ABILITIES.killshot.damage;
@@ -556,7 +558,7 @@ async function start() {
   /** What a later skill does, in numbers, from its makings (skills.ts). */
   const skillDetail = (k: Skill, unit: string) => {
     const out: string[] = [], who = k.radius ? k.targets ? `up to ${k.targets} enemies within ${k.radius} m` : `everything within ${k.radius} m` : 'your target';
-    if (k.damage) out.push(`${pc(k.damage)} of ${unit}${k.radius ? ` to ${who}` : ''}${k.perDot ? `, and ${pc(k.perDot)} more for each ${CLS === 'rogue' ? 'stack of Garrote on it' : `of your ${CLS === 'druid' ? 'bleeds' : CLS === 'dreadknight' ? 'sicknesses' : 'burns and curses'} on it`}` : ''}${k.fresh ? `, ${secs(1 + k.fresh)} times that above ${pc(0.9)} health or from Vanish` : ''}.`);
+    if (k.damage) out.push(`${pc(k.damage)} of ${unit}${k.radius ? ` to ${who}` : ''}${k.perDot ? `, and ${pc(k.perDot)} more ${CLS === 'rogue' ? 'if Garrote is on it' : `for each of your ${CLS === 'druid' ? 'bleeds' : CLS === 'dreadknight' ? 'sicknesses' : 'burns and curses'} on it`}` : ''}${k.fresh ? `, ${secs(1 + k.fresh)} times that above ${pc(0.9)} health or from Vanish` : ''}.`);
     if (k.dot) out.push(`${k.dot.ticks} hits over ${secs(k.dot.ticks * k.dot.every)} sec, each ${pc(k.dot.damage)} of ${unit}${k.dot.leech ? `, ${pc(k.dot.leech)} of it back as health` : ''}.`);
     if (k.ground) out.push(groundText(k.ground, unit));
     if (k.stun) out.push(`Stuns ${k.damage && k.radius ? 'them' : who} for ${secs(k.stun)} sec.`);
@@ -2737,8 +2739,8 @@ async function start() {
     tface.tick();
   };
   let tgtDebuffs = '';
-  /** How many times over a debuff is on an enemy (a Rogue's Garrote). */
-  const deepOf = (id: number, base: string) => { const e = base === 'rend' && CLS === 'rogue' ? state.enemies.find(o => o.id === id) : undefined; return e && e.bleed > 0 ? e.deep ?? 1 : 1; };
+  /** How many times over a debuff is on an enemy (Sunder Armor and its twins). */
+  const deepOf = (id: number, base: string) => { const e = base === 'sunder' || base === 'mark' ? state.enemies.find(o => o.id === id) : undefined; return e?.stacks ?? 1; };
   /** A row of debuffs, each with its count once it's stacked; `rowKey` changes when the row does. */
   const debuffRow = (id: number, db: readonly string[]) => db.map(d => { const n = deepOf(id, d); return `<span class="deb">${debuffIcon(d)}${n > 1 ? `<b>${n}</b>` : ''}</span>`; }).join('');
   const rowKey = (id: number, db: readonly string[]) => `${db.map(d => d + deepOf(id, d)).join()}|${mods(state).weapon}`;

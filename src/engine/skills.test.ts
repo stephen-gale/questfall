@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { chargesLeft, inRangeFor, newGame, setStyle, step } from './sim';
 import { abilityFigure, mods } from './talents';
 import { CLASSES, isRanged, kitOf, ratingFor, type ClassId, type Item, type Style } from './loot';
-import { ABILITIES, ENEMIES, TICK, rankLevels, type AbilityId, type EnemyType } from './tuning';
+import { ABILITIES, ENEMIES, TICK, ownMove, rankLevels, type AbilityId, type EnemyType } from './tuning';
 import { CLASS_SKILLS, IDENTITY, SKILL_FALL, SKILLS, skillOf, strikes, type SkillId } from './skills';
 import { standable, zone } from './world';
 import type { Enemy, GameEvent, Input, State } from './types';
@@ -76,10 +76,10 @@ describe('the later skills', () => {
     const a = run(s, SKILL_FALL - 0.1, 'meteor'); expect(hits(a.events)).toHaveLength(0); expect(a.events.some(e => e.type === 'falling')).toBe(true);
     expect(hits(run(a.s, 0.2).events)).toHaveLength(1);
   });
-  it('Envenom bites harder the deeper Garrote is', () => {
-    const bite = (deep: number) => { let s = fight('rogue', 60); for (let k = 0; k < deep; k++) { s.player.rage = 100; s = run(s, 0.6, 'garrote').s; }
+  it('Envenom bites harder where Garrote bleeds, however often it was laid', () => {
+    const bite = (laid: number) => { let s = fight('rogue', 60); for (let k = 0; k < laid; k++) { s.player.rage = 100; s = run(s, 0.6, 'garrote').s; }
       s.player.rage = 100; s.player.swingT = s.player.offT = 9; return hits(run(s, 0.3, 'envenom').events).find(e => e.kind === 'heroic')!.damage; };
-    const n = [0, 1, 3].map(bite); expect(n[1]).toBeGreaterThan(n[0] * 1.2); expect(n[2]).toBeGreaterThan(n[1] * 1.4);
+    const n = [0, 1, 3].map(bite); expect(n[1]).toBeGreaterThan(n[0] * 1.4); expect(n[2]).toBe(n[1]);
   });
   it('Slice and Dice: auto attacks come faster, for its time and no longer', () => {
     const s = fight('rogue', 60), was = mods(s).swingTime, on = run(s, 0.1, 'sliceanddice').s, { time, haste } = SKILLS.sliceanddice.quick;
@@ -122,10 +122,18 @@ describe('what sets the classes apart', () => {
     const s = dying(fight('knight', 60)); s.player.rage = 0; s.player.swingT = 9;
     expect(run(s, 0.3, 'execute').s.player.rage).toBeGreaterThanOrEqual(IDENTITY.execute);
   });
-  it('the Rogue: Garrote deepens on one enemy, up to three times over', () => {
+  it('the Rogue: Garrote is on one enemy, and laid again it only starts afresh', () => {
     let s = fight('rogue', 60, [[0, -1.6], [1, -1.6]]); const dmg: number[] = [];
-    for (let k = 0; k < 4; k++) { s.player.rage = 100; s = run(s, 1.3, 'garrote').s; dmg.push(s.enemies[0].bleedDmg); }
-    expect(dmg[1]).toBe(dmg[0] * 2); expect(dmg[3]).toBe(dmg[0] * IDENTITY.stacks); expect(s.enemies[1].bleed).toBe(0);
+    for (let k = 0; k < 2; k++) { s.player.rage = 100; s = run(s, 1.3, 'garrote').s; dmg.push(s.enemies[0].bleedDmg); }
+    expect(dmg[1]).toBe(dmg[0]); expect(s.enemies[1].bleed).toBe(0);
+  });
+  for (const cls of CLASSES) it(`${cls}: the main attack stacks its mark on an enemy, up to ${ABILITIES.sunder.stacks}, and it all goes together`, () => {
+    let s = fight(cls, 60, [[0, isRanged(cls) ? -8 : -1.6]]); s.enemies[0].hp = s.enemies[0].maxHp = 1e7; const from = { ...s.enemies[0].pos }, still = (s: State) => { s.enemies[0].pos = { ...from }; s.enemies[0].knock = { x: 0, z: 0 }; }; // (knocked back, it's set where it stood)
+    const id = ownMove(cls, isRanged(cls) ? 'arcane' : 'heroic'), on: number[] = [];
+    for (let k = 0; k < 40 && (on.at(-1) ?? 0) < ABILITIES.sunder.stacks; k++) { s.player.rage = 100; still(s); s.enemies[0].hp = s.enemies[0].maxHp; s.player.hp = s.player.maxHp; const r = run(s, 1.5, id); s = r.s; for (const e of r.events) if (e.type === 'sunder') on.push(e.n); }
+    expect(on).toEqual([1, 2, 3, 4, 5]);
+    s.enemies[0].sunderT = Math.min(s.enemies[0].sunderT, 0.01); s.enemies[0].markT = Math.min(s.enemies[0].markT ?? 0, 0.01); s = run(s, 0.1).s; s.player.rage = 100; s.enemies[0].hp = s.enemies[0].maxHp;
+    let next: number | undefined; for (let k = 0; k < 10 && !next; k++) { s.player.rage = 100; still(s); const r = run(s, 1.5, id); s = r.s; next = r.events.find(e => e.type === 'sunder')?.n; } expect(next).toBe(1);
   });
   it('the Priest: her spells give health back', () => {
     const s = fight('priest', 20, [[0, -6]]); s.player.hp = 30; expect(run(s, 1, 'mindblast').s.player.hp).toBeGreaterThan(30);

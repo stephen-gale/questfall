@@ -21,7 +21,7 @@ export interface Skill {
   heal?: number; // a share of your most health
   guard?: number; // a shield of this share of your most health, till it's broken
   next?: { n: number; bonus: number }; // your next `n` auto attacks hit this much harder
-  perDot?: number; // this much more damage for each bleed, poison or burn of yours on the target (a Garrote's each stack)
+  perDot?: number; // this much more damage for each bleed, poison or burn of yours on the target
   quick?: { time: number; haste: number }; // auto attacks this much faster for `time` s (Steve 2026-12-27: by the clock, as WoW's)
   poison?: { n: number; bonus: number }; // your next `n` auto attacks that land do this much more, kept till used; put on again, there are `n` again
   vanish?: number; // whatever's after you loses you for this long (s), or till you strike
@@ -67,7 +67,7 @@ export const SKILLS = table({
   ambush: { name: 'Ambush', level: 18, rage: 25, aim: 'target', damage: 2, fresh: 1.3, cooldown: 4, line: 'Deals greatly increased damage to unhurt enemies, or from Vanish' },
   instantpoison: { name: 'Instant Poison', level: 20, rage: 20, aim: 'self', poison: { n: 100, bonus: 0.4 }, line: 'Coats your weapons in poison, increasing auto attack damage' },
   vanish: { name: 'Vanish', level: 22, rage: 0, aim: 'self', vanish: 6, cooldown: 20, line: 'Hides you from all enemies until you attack. Readies Ambush' },
-  envenom: { name: 'Envenom', level: 24, rage: 25, aim: 'target', damage: 1.8, perDot: 0.75, cooldown: 4, line: 'Damages your target. Deals more for each stack of Garrote' },
+  envenom: { name: 'Envenom', level: 24, rage: 25, aim: 'target', damage: 1.8, perDot: 1.6, cooldown: 4, line: 'Damages your target. Deals more if it is bleeding from Garrote' },
   gouge: { name: 'Gouge', level: 30, rage: 10, aim: 'target', damage: 1.5, stun: 4, cooldown: 10, line: 'Damages and stuns your target' },
   shadowstep: { name: 'Shadowstep', level: 36, rage: -15, aim: 'target', range: 12, move: 'step', damage: 1.4, stun: 0.6, cooldown: 5, charges: 2, line: 'Teleports you behind an enemy, damaging and stunning it. Generates Energy' },
   killingspree: { name: 'Killing Spree', level: 50, rage: 40, aim: 'target', range: 8, radius: 6, targets: 7, damage: 4.5, cooldown: 18, line: 'Strikes your target and all enemies near it for heavy damage' },
@@ -143,7 +143,7 @@ export const strikes = (k: Skill) => !!(k.damage || k.dot || k.ground?.damage);
 export const IDENTITY = {
   execute: 25, // the Warrior: rage back when Execute kills
   chill: 0.1, // the Mage: more chance to crit whatever is slowed
-  stacks: 3, // the Rogue: Garrote deepens on one enemy, up to this many times over, rather than taking in those beside it
+  garrote: { ticks: 8, every: 1, damage: 0.5 }, // the Rogue: her bleed is on one enemy, long and heavy, rather than on those beside it too
   devotion: 0.05, // the Priest: this share of the damage of her own spells comes back as health
   jump: 7, // the Warlock, the Rogue and the Druid as a cat: their curses and bleeds leap from a dying enemy to the nearest within this many metres
   curses: 2, // and the Warlock's to this many
@@ -160,5 +160,7 @@ export const IDENTITY = {
   /** The Paladin's Consecration: the ground he stands on, burning what's on it and healing him while he's there. */
   ground: { ticks: 4, every: 1.5, radius: 4, damage: 0.28, heal: 0.01 } as GroundDef,
 } as const;
+/** A class's level 4 bleed or poison, if it isn't Rend's or Serpent Sting's numbers. */
+export const ownBleed = (cls: string | undefined) => cls === 'rogue' ? IDENTITY.garrote : undefined;
 /** Who lives by damage over time: theirs outlives whom it kills (IDENTITY.jump). */
 export const leaps = (cls: string | undefined, style: string) => cls === 'warlock' || cls === 'rogue' || (cls === 'druid' && style === 'two');

@@ -422,7 +422,7 @@ describe('the Rogue', () => {
     expect(wields(fist).sort()).toEqual(['druid', 'knight', 'rogue']); expect(wields(dagger).sort()).toEqual(['druid', 'knight', 'rogue']);
     expect(wields(axe)).toContain('rogue'); expect(wields({ ...two, weapon: 'staff' })).toEqual(['druid']);
     const kit = kitOf({ main: blade(1, 10), off: blade(2, 10) }, 'rogue');
-    expect(stylesOf(kit, 19)).toEqual(['shield']); expect(stylesOf(kit, 20)).toEqual(['shield', 'dual']); // (Steve: a reward at 20)
+    expect(stylesOf(kit, 9)).toEqual(['shield']); expect(stylesOf(kit, 10)).toEqual(['shield', 'dual']); // (Steve 2026-12-27: as WoW's)
     expect(stylesOf(kitOf({ main: blade(1, 10), off: blade(2, 10) }, 'knight'), 20)).toEqual(['shield']); // (the Warrior's at 30)
     expect(kit.styles.shield!.block).toBe(0); // (no shield, no block)
     expect(itemFx({ id: 1, kind: 'head', name: 'h', level: lv(1), suffixes: [], stats: { agi: 10 } }, 'rogue').damage).toBeCloseTo(0.1);

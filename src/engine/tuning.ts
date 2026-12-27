@@ -386,7 +386,7 @@ export const ABILITIES = {
   charge: { name: 'Charge', level: 1, rage: -15 }, // gives rage (the resource builder, from level 1)
   cleave: { name: 'Cleave', level: 8, rage: 20, bonus: 0.4, targets: 4, radius: 2.8 }, // the swing hits this many, each + bonus
   rend: { name: 'Rend', level: 4, rage: 10, ticks: 4, every: 1, damage: 0.4 }, // a bleed: each tick
-  sunder: { name: 'Sunder Armor', level: 14, rage: 0, bonus: 0.15, time: 20 }, // a passive: Heroic Strike's target takes +bonus damage for `time` seconds
+  sunder: { name: 'Sunder Armor', level: 14, rage: 0, bonus: 0.04, stacks: 5, time: 20 }, // a passive: each Heroic Strike has its target take +bonus more damage, up to `stacks` times over, for `time` seconds from the last (Steve 2026-12-27: something to build up on bosses)
   overpower: { name: 'Overpower', level: 12, rage: 0, damage: 1.6, crit: 0.25 }, // after a target dodges or parries
   thunderclap: { name: 'Thunder Clap', level: 6, rage: 20, cooldown: 4, radius: 5, damage: 0.9, slow: 10 }, // slow: seconds of slowed attacks
   execute: { name: 'Execute', level: 34, rage: 0, below: 0.2, damage: 3 }, // a target under 20% health
@@ -396,7 +396,7 @@ export const ABILITIES = {
   concussive: { name: 'Concussive Shot', level: 1, rage: -15, damage: 0.3, daze: 4, cooldown: 4 }, // as Charge: gives Focus, a light shot slowing everything the target does for `daze` s
   multishot: { name: 'Multi-Shot', level: 16, rage: 20, share: 0.8, targets: 5, radius: 7 }, // on her next Auto Shot (as Cleave): an arrow each at her target and the nearest others round it, each `share` of the shot
   sting: { name: 'Serpent Sting', level: 4, rage: 10, ticks: 4, every: 1, damage: 0.4 }, // poison: each tick (as Rend)
-  mark: { name: "Hunter's Mark", level: 14, rage: 0, bonus: 0.15, time: 20 }, // a passive, as Sunder Armor: Arcane Shot's target takes +bonus for `time` s
+  mark: { name: "Hunter's Mark", level: 14, rage: 0, bonus: 0.04, stacks: 5, time: 20 }, // a passive, as Sunder Armor, from Arcane Shot
   pet: { name: 'Tame Beast', level: 10, rage: 0 }, // a passive: her pet (PET), tamed at the stable master in the city
   pierce: { name: 'Piercing Shots', level: 18, rage: 0, share: 0.5 }, // (the Mage's Wand Specialization works as it) a passive (as two-handed's splash): Auto Shot's arrow carries on into the next enemy for `share`
   trap: { name: 'Frost Trap', level: 6, rage: 15, trigger: 2.2, radius: 5, slow: 10, cooldown: 4 }, // set at her feet: the first enemy to come within `trigger` m springs it, slowing the attacks of all within `radius` m for `slow` s (as Thunder Clap)
@@ -531,8 +531,8 @@ export const ABILITY_CLIPS: Record<'rend' | 'sunder' | 'overpower' | 'execute', 
 };
 /** Styles open by level (two-handed and dual wield specialisations), and the horse. */
 export const STYLE_LEVEL: Record<Style, number> = { shield: 1, two: 20, dual: 30 }; // (two-handed at 20: Steve 2026-12-21)
-/** The Rogue's dual wield (Steve 2026-12-21: a real reward at level 20). */
-export const ROGUE_DUAL_LEVEL = 20;
+/** The Rogue's dual wield, at WoW's own level (Steve 2026-12-27; 20 before, now Instant Poison's). */
+export const ROGUE_DUAL_LEVEL = 10;
 export const MOUNT_LEVEL = 40; // (WoW's)
 /** Journeyman Riding, for the swift mounts (Steve's backlog: "Level 60 epic mount"). */
 export const SWIFT_LEVEL = 60;

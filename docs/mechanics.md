@@ -1592,8 +1592,8 @@ rhythmic and intentional", and "hacking through wolves and bears just feels odd"
   Hunter's pet still deals a third of what her Auto Shot did before that.
 - **DoTs spread:** the level 4 DoT (Rend, Garrote, Rake, Serpent Sting, Ignite, Shadow Word: Pain, Corruption, Flame
   Shock) also takes hold on the 2 nearest others within 6 m of the target, one more with each rank past the first.
-  **Consecration** burns the ground at the Paladin's feet instead, healing him while he stands on it; **Garrote** stacks
-  on its one target.
+  **Consecration** burns the ground at the Paladin's feet instead, healing him while he stands on it; **Garrote** is on
+  its one target, longer and heavier.
 - **Areas:** Rain of Fire and Holy Nova hit everything within 5 m of the target (Destructive Reach and Improved
   Holy Nova: 1 m further a rank); Multi-Shot and Chain Lightning hit 5.
 - **Control spells hurt:** Frost Trap, Frost Nova, Psychic Scream, Howl of Terror and Earthbind Totem deal half a shot
@@ -1677,7 +1677,7 @@ passives take none.
   - Warrior: a kill with Execute gives back 25 Rage.
   - Hunter: the pet hits a marked target 30% harder.
   - Mage: 10% more chance to crit on anything chilled.
-  - Rogue: Garrote stacks up to 3 times.
+  - Rogue: Garrote is on one enemy, 8 s of 0.5 units each.
   - Priest: 5% of the damage done heals.
   - Warlock: when a cursed enemy dies, its damage over time leaps to the two nearest within 7 m (the Rogue's and Cat Form's bleeds: one).
   - Druid: in Bear Form, Swipe hits 2 more; in Cat Form, bleeds do 25% more.
@@ -1697,7 +1697,7 @@ in units of a normal swing (43 at level 1): ×1.3 with a shield, ×1.65 two-hand
 | Charge | 1 | +15 | His first move, the rage builder: costs none, gives 15 (from level 2, when there's Heroic Strike to spend it on). Rushes an enemy up to 14 m away (however close) at 24 m/s (invulnerable), 30 damage and a 1.1 s stun to everything within 1.6 m of the impact; starts auto attack. 4 s cooldown (2.4 at level 1) |
 | Cleave | 8 | 20 | A blow of its own at once (a green trail and a wide green sweep): a main-hand swing at four enemies within 2.8 m for +0.4 units more; it gives no rage |
 | Rend | 4 | 10 | A bleed on your target (Rend's icon as a debuff over its health bar while it lasts): 4 ticks of 0.4 units, the first at once, then every second |
-| Sunder Armor | 14 | 0 | A passive (no button): every Heroic Strike cracks its target's armour: it takes 15% more from everything for 20 s (its icon a debuff over its health bar; a fresh one starts it again) |
+| Sunder Armor | 14 | 0 | A passive (no button): every Heroic Strike cracks its target's armour: it takes 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh (its icon a debuff over its health bar, with the number of stacks on it) |
 | Overpower | 12 | 0 | Ready once your target dodges or parries (it keeps till used, or till nothing is fighting you): 1.6 units, +25% chance to crit |
 | Thunder Clap | 6 | 20 | 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Execute | 34 | 0 | Only on a target under 20% health: 3 units |
@@ -1715,7 +1715,7 @@ in units of a normal swing (43 at level 1): ×1.3 with a shield, ×1.65 two-hand
 - **Five buttons and the pop-ups**: see Skill loadout. Sunder Armor and Hunter's Mark come with Heroic Strike and Arcane Shot.
 - **Debuffs** (Rend, Sunder Armor) show as their icons in a row over the enemy's health bar, in the order they went
   on.
-- **Fighting styles** are learned too (bought at the trainer): **two-handed at level 20**, **dual wield at level 30** (the Rogue's at 20). **The horse** at level 40.
+- **Fighting styles** are learned too (bought at the trainer): **two-handed at level 20**, **dual wield at level 30** (the Rogue's at 10). **The horse** at level 40.
 - **No on-next-attack moves**: every ability goes off at once, paid when used. Its button is lit
   only with the rage (or Focus) for it **and an enemy in range** (in reach for the Warrior's blows, Thunder Clap's radius,
   Charge's range, bow range for the Hunter's shots; Frost Trap any time), dim otherwise; used, it glows and throws out a
@@ -1747,7 +1747,7 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
 | Concussive Shot | 1 | +15 | As Charge: costs none, gives 15 Focus (from level 2). 0.3 units, and the target does everything at 55% speed for 4 s ("Dazed"). 4 s cooldown (2.4 at level 1) |
 | Multi-Shot | 16 | 20 | As Cleave: at once, an arrow each at her target and the 4 nearest others within 7 m of it, each 80% of the shot; no Focus |
 | Serpent Sting | 4 | 10 | Poison on her target (its icon as a debuff): 4 ticks of 0.4 units, the first at once, then every second |
-| Hunter's Mark | 14 | 0 | A passive (no button), as Sunder Armor: every Arcane Shot marks its target: it takes 15% more from everything for 20 s (its icon a debuff) |
+| Hunter's Mark | 14 | 0 | A passive (no button), as Sunder Armor: every Arcane Shot marks its target: it takes 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh (its icon a debuff) |
 | Tame Beast | 10 | 0 | A passive (no button; in Piercing Shots' old place): her pet, tamed at the stable master in the city (below, The Hunter's pet) |
 | Piercing Shots | 18 | 0 | No longer hers (the pet took its place); kept as what the Mage's Wand Specialization does: each shot carries on through its target into the next enemy it meets, for half |
 | Frost Trap | 6 | 15 | Set at her feet (one at a time); the first enemy within 2.2 m springs it: everything within 5 m attacks (and does everything) at 55% speed for 10 s. 4 s cooldown |
@@ -1787,7 +1787,7 @@ time). Drawn as KayKit's Mage: her hat is her helm, her robe her chest piece.
 | Frostbolt | 1 | +15 | As Concussive Shot: costs none, gives 15 Mana (from level 2). 0.3 units, and the target is **chilled**: everything it does at 55% speed for 4 s. 4 s cooldown (2.4 at level 1) |
 | Arcane Missiles | 10 | 20 | **Channelled**, 2.25 s: five violet missiles at her target, one every 0.45 s, each 152% of a shot |
 | Ignite | 4 | 10 | As Serpent Sting: her target burns (its icon as a debuff), 4 ticks of 0.4 units, the first at once, then every second |
-| Fire Vulnerability | 14 | 0 | A passive, as Hunter's Mark: every Fire Blast leaves its target taking 15% more from everything (her spells and bolts alike) for 20 s |
+| Fire Vulnerability | 14 | 0 | A passive, as Hunter's Mark: every Fire Blast leaves its target taking 4% more from everything (her spells and bolts alike) for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Wand Specialization | 26 | 0 | A passive, as Piercing Shots was: each Shoot bolt carries on through its target into the next enemy it meets, for half |
 | Frost Nova | 6 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
 | Ice Lance | 12 | 0 | As Rapid Fire (WoW's Fingers of Frost): ready once she crits (it keeps till used, or till nothing is fighting her), a lance of ice, 1.6 units |
@@ -1849,8 +1849,8 @@ bow); her hood is her helm. She learns her abilities and talents at the city's *
 | Cheap Shot | 1 | +15 | As Charge: her big button, the Energy builder. Rushes an enemy up to 14 m away and stuns it 1.1 s. 4 s cooldown (2.4 at level 1) |
 | Sinister Strike | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units |
 | Blade Flurry | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.4 units |
-| Garrote | 4 | 10 | As Rend: her target bleeds, 4 ticks of 0.4 units, the first at once, then every second; it stacks, up to 3 times (a badge on its tooltip, the count on the enemy's debuff icon), each new one starting the time afresh |
-| Expose Armor | 14 | 0 | A passive, as Sunder Armor: every Sinister Strike leaves its target taking 15% more from everything for 20 s |
+| Garrote | 4 | 10 | As Rend: her target bleeds, 8 ticks of 0.5 units, the first at once, then every second, on the one target; laid again it starts afresh |
+| Expose Armor | 14 | 0 | A passive, as Sunder Armor: every Sinister Strike leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Riposte | 26 | 0 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
 | Fan of Knives | 40 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Eviscerate | 16 | 0 | As Execute: only on a target under 20% health, 3 units |
@@ -1859,7 +1859,7 @@ bow); her hood is her helm. She learns her abilities and talents at the city's *
 | Ambush | 18 | 25 | 2 units; 2.3 times that above 90% health, or from Vanish. 4 s cooldown |
 | Instant Poison | 20 | 20 | Coats her weapons (Steve 2026-12-27): her next 100 auto attacks that land do 40% more, all they catch included; the blows left are counted on its button. Kept from fight to fight till used, never by the clock; put on again there are 100 again |
 | Vanish | 22 | 0 | Everything after her loses her for 6 s or till she strikes, and stands where it is; shots in the air at her are lost. Ambush is ready at once and hits as on an unhurt enemy. If it runs out, those within half the usual distance (and any boss) find her again, the rest go home. 20 s cooldown |
-| Envenom | 24 | 25 | 1.8 units; +0.75 units for each time over her Garrote is on it. 4 s cooldown |
+| Envenom | 24 | 25 | 1.8 units; +1.6 units if her Garrote is on it. 4 s cooldown |
 | Gouge | 30 | 10 | 1.5 units; stunned 4 s (not bosses). 10 s cooldown |
 | Shadowstep | 36 | +15 | 1.4 units; stunned 0.6 s (not bosses); you appear behind it. Range 12 m. 5 s cooldown, 2 charges |
 | Killing Spree | 50 | 40 | 4.5 units to up to 7 enemies within 6 m of the target. Range 8 m. 18 s cooldown |
@@ -1877,7 +1877,7 @@ Troll once there is one). She learns her talents at the **church** in the city (
 | Mind Blast | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units |
 | Holy Nova | 14 | 20 | As Multi-Shot: light on her target and everything within 5 m of it, each 80% of a shot |
 | Shadow Word: Pain | 4 | 10 | As Serpent Sting: 4 ticks of 0.4 units, the first at once, then every second |
-| Shadow Weaving | 14 | 0 | A passive, as Hunter's Mark: every Mind Blast leaves its target taking 15% more from everything for 20 s |
+| Shadow Weaving | 14 | 0 | A passive, as Hunter's Mark: every Mind Blast leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Power Word: Shield | 6 | 0 | A passive, in Tame Beast's place: a golden shield worth **10% of her max health**, full again whenever nothing is fighting her, kept till blows break it (it takes them before her health). No timer |
 | Mind Flay | 22 | 0 | As Rapid Fire, ready once she crits (it goes when nothing is fighting her), but **channelled**, 2.1 s: three pulls 0.7 s apart, each 1.68 units and slowing for 3 s |
 | Psychic Scream | 18 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
@@ -1904,7 +1904,7 @@ the walls, `src/engine/town.ts`).
 | Shadow Bolt | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units |
 | Rain of Fire | 16 | 20 | As Multi-Shot: fire on his target and everything within 5 m of it, each 80% of a shot. A fireball comes down out of the sky on each, the target's 0.4 s after the cast and the others' one after another, all by 0.8 s (`ARPG.rain`) |
 | Corruption | 4 | 10 | As Serpent Sting: 4 ticks of 0.4 units, the first at once, then every second |
-| Shadow Vulnerability | 14 | 0 | A passive, as Hunter's Mark: every Shadow Bolt leaves its target taking 15% more from everything for 20 s |
+| Shadow Vulnerability | 14 | 0 | A passive, as Hunter's Mark: every Shadow Bolt leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Summon Demon | 1 | 0 | A passive, as Tame Beast: his demon at his side, the Imp from the start and the others as he levels (below) |
 | Shadowburn | 22 | 0 | As Rapid Fire (WoW's Shadow Trance): ready once he crits (it goes when nothing is fighting him), 1.6 units |
 | Howl of Terror | 34 | 15 | As Frost Trap, sprung at once round him (only with an enemy within 5 m): everything within 5 m cowers at 55% speed for 10 s. 4 s cooldown |
@@ -1948,7 +1948,7 @@ Night Elf (and the cattle-folk once there are some). She learns her talents at t
 | Claw | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units |
 | Swipe | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.4 units |
 | Rake | 4 | 10 | As Rend: her target bleeds, 4 ticks of 0.4 units, the first at once, then every second |
-| Faerie Fire | 14 | 0 | A passive, as Sunder Armor: every Claw leaves its target taking 15% more from everything for 20 s |
+| Faerie Fire | 14 | 0 | A passive, as Sunder Armor: every Claw leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Shred | 26 | 0 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
 | Demoralizing Roar | 12 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Ferocious Bite | 22 | 0 | As Execute: only on a target under 20% health, 3 units |
@@ -1977,7 +1977,7 @@ Races: Human, Dwarf, Draenei or Blood Elf. He learns his talents at the **church
 | Judgement | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units |
 | Seal of Command | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.4 units |
 | Consecration | 4 | 10 | Holy fire on the ground at his feet: 4 ticks of 0.28 units, 1.5 s apart, to everything within 4 m, each healing 1% of his health while he stands on it |
-| Judgement of the Crusader | 14 | 0 | A passive, as Sunder Armor: every Judgement leaves its target taking 15% more from everything for 20 s |
+| Judgement of the Crusader | 14 | 0 | A passive, as Sunder Armor: every Judgement leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Reckoning | 12 | 0 | As Overpower: ready once his target dodges or parries (it goes when nothing is fighting him), 1.6 units, +25% chance to crit |
 | Holy Wrath | 26 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Hammer of Wrath | 34 | 0 | As Execute: only on a target under 20% health, 3 units |
@@ -2016,7 +2016,7 @@ He works as the Warrior does move for move (`TWIN`), with four things of his own
 | Heart Strike | 8 | 20 | As Cleave |
 | Raise Dead | 10 | 0 | A passive: a ghoul (`thrall` in `PET_FAMILIES`) at his side, 0.9× a pet's health and damage, up again after each fight |
 | Rune Strike | 12 | 0 | As Overpower: after his target dodges or parries |
-| Ebon Plague | 14 | 0 | A passive, as Sunder Armor: Frost Strike's target takes 15% more |
+| Ebon Plague | 14 | 0 | A passive, as Sunder Armor: every Frost Strike leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Death Strike | 16 | 25 | 1.7 units, 0.4 more for each sickness of his on the target; heals 10% of his health. 5 s cooldown |
 | Death and Decay | 20 | 25 | Within 10 m: 0.45 units within 4.5 m, 7 times over 4.9 s, slowing. 8 s cooldown |
 | Bone Shield | 24 | 20 | A shield of 22% of his health, till broken. 12 s cooldown |
@@ -2041,7 +2041,7 @@ sets of his own (Cloth and mail sets). Races: Dwarf, Draenei, Orc, Troll or Taur
 | Lightning Bolt | 2 | 15 | As Arcane Shot: the shot +0.9 units |
 | Chain Lightning | 16 | 20 | As Multi-Shot: his target and the nearest others round it (5 in all), each 80% of a shot |
 | Flame Shock | 4 | 10 | As Serpent Sting: 4 ticks of 0.4 units, the first at once, then every second |
-| Stormstrike | 14 | 0 | A passive, as Hunter's Mark: every Lightning Bolt leaves its target taking 15% more from everything for 20 s |
+| Stormstrike | 14 | 0 | A passive, as Hunter's Mark: every Lightning Bolt leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Searing Totem | 10 | 0 | A passive, in Tame Beast's place: a totem planted where he fights (below) |
 | Earth Shock | 12 | 0 | As Rapid Fire: ready once he crits (it goes when nothing is fighting him), 1.6 units |
 | Earthbind Totem | 22 | 15 | As Frost Trap: set at his feet, it springs on the first enemy within 5 m: everything within 5 m at 55% speed for 10 s |
@@ -2062,7 +2062,7 @@ sets of his own (Cloth and mail sets). Races: Dwarf, Draenei, Orc, Troll or Taur
 ## Fighting styles and weapon types
 Three styles, by the weapons worn, and WoW's melee weapon types. **Pick one on the Character screen** (home, or pause mid-run):
 the weapon slots under the doll run Main hand, Shield, Off hand, Two-hand, with **Equip** under the shield (weapon and
-shield, from level 1), the two-hander (two-handed, from level 20) and the off hand (dual wield, from level 30; the Rogue's from 20), once you
+shield, from level 1), the two-hander (two-handed, from level 20) and the off hand (dual wield, from level 30; the Rogue's from 10), once you
 have that style's weapons; the one in use says Equipped. There's no style button in the game view. The style's weapons' stats come with it; health keeps its share of the most. A run starts in the style last
 used. Movement is the same in every style.
 

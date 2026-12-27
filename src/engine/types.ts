@@ -90,8 +90,9 @@ export interface Enemy {
   state: EnemyState; t: number; cd: number; token: boolean;
   orbit: number; // which way it circles while waiting
   slow: number; // seconds left of being slowed (Thunder Clap: everything it does at a little over half speed)
-  bleed: number; bleedT: number; bleedDmg: number; deep?: number; /* a Rogue's Garrote: how many times over */ // Rend: ticks left, seconds to the next, and each tick's damage
+  bleed: number; bleedT: number; bleedDmg: number; // Rend: ticks left, seconds to the next, and each tick's damage
   sunderT: number; // Sunder Armor: seconds left of taking more damage
+  stacks?: number; // how many times over it (or Hunter's Mark) is on
   markT?: number; // Hunter's Mark: the same, the Archer's
   dots?: { id: SkillId; n: number; t: number; dmg: number }[]; // the later skills' damage over time, each on its own beside `bleed`: ticks left, seconds to the next, a tick's damage
   wound?: { n: number; t: number; dmg: number }; // what a crit left (Effects.wound): ticks left, seconds to the next, a tick's damage
@@ -280,7 +281,7 @@ export type GameEvent =
   | { type: 'parry'; id: number; pos: Vec } // you parried an enemy's blow
   | { type: 'dodge'; id: number } // you dodged an enemy's blow (or shot)
   | { type: 'venom'; id: number } // a poisoned auto attack landed (Instant Poison)
-  | { type: 'sunder'; id: number; pos: Vec } // Sunder Armor cracked an enemy's armour
+  | { type: 'sunder'; id: number; pos: Vec; n: number } // Sunder Armor cracked an enemy's armour
   | { type: 'overpowerReady' }
   | { type: 'furyReady' } | { type: 'furyBlow'; pos: Vec; left: number } // the fury full, and each of its blows landing (left: still to come)
   | { type: 'channel'; id: AbilityId; target: number; pos: Vec; n: number } // a channel's tick (CHANNELS), on whom
