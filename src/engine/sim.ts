@@ -3726,7 +3726,9 @@ function updateChests(s: State) {
   if (c.at >= 0 || c.t > 0) return;
   const r = chestRolls(s);
   if (r() >= CHEST.chance) { c.t = chestWait(r); return; }
-  const free = spots.map((_, n) => n).filter(n => n !== c.last || spots.length === 1);
+  // (Never where you'd be standing on it, or see it come from nowhere.)
+  const p = s.player.pos, free = spots.map((_, n) => n).filter(n => (n !== c.last || spots.length === 1) && Math.hypot(spots[n].x - p.x, spots[n].z - p.z) >= CHEST.away);
+  if (!free.length) { c.t = chestWait(r); return; }
   c.at = free[Math.min(free.length - 1, Math.floor(r() * free.length))];
 }
 

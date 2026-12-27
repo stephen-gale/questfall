@@ -168,9 +168,9 @@ export const CORPSE = { reach: 4.5, aoe: 14, fade: 4 };
  *  later, fanned out by up to `fan` rad, then skidding on with `skid` of its speed. */
 export const THROW = { dist: 3.4, high: 1.2, air: 0.5, least: 0.25, most: 1.6, fan: 0.35, skid: 0.35 };
 /** Treasure chests (Steve, 2026-12-18): each wild zone has `spots` set places one may stand (chests.ts). Once one's
- *  opened (Loot within `reach`, or tap it), after `cooldown` s (give or take `jitter` of it, wherever you are) there's
+ *  opened (run within `reach` of it), after `cooldown` s (give or take `jitter` of it, wherever you are) there's
  *  `chance` of a fresh one at another of its spots, else another wait. In it one item: a green, or a blue by `blue`. */
-export const CHEST = { spots: 6, reach: 3.2, cooldown: 420, jitter: 0.3, chance: 0.6, blue: 0.35, gap: 45 };
+export const CHEST = { spots: 6, reach: 2, away: 40, cooldown: 420, jitter: 0.3, chance: 0.6, blue: 0.35, gap: 45 }; // (reach: right by it, so it's seen to open; away: it never appears nearer you than this)
 
 export const PLAYER = {
   radius: 0.45,

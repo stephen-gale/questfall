@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { chestSpots } from './chests';
 import { chestNear, hereKind, newGame, step } from './sim';
 import { CHEST, TICK } from './tuning';
+import { CELL, cellProps, girthOf } from './world';
 import type { GameEvent, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -46,5 +47,17 @@ describe('treasure chests', () => {
     for (let n = 0; n < 40 && s.chests![k]!.at < 0; n++) { s.chests![k]!.t = 0; s = run(s, 1).s; }
     expect(s.chests![k]!.at).toBeGreaterThanOrEqual(0);
     expect(s.chests![k]!.at).not.toBe(at);
+  });
+
+  it('never appears where you are, nor in anything (Steve 2026-12-27: one opened unseen in Eastvale)', () => {
+    const s = newGame(1), k = hereKind(s), spots = chestSpots(s.worldSeed);
+    for (const [here, p] of spots.entries()) for (let n = 0; n < 12; n++) {
+      s.player.pos = { ...p }; s.tick = n * 97 + here; s.chests = { [k]: { at: -1, last: -1, t: 0 } };
+      expect(run(s, 1).s.chests![k]!.at).not.toBe(here);
+    }
+    for (const p of spots) {
+      const cx = Math.floor(p.x / CELL), cz = Math.floor(p.z / CELL);
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const o of cellProps(s.worldSeed, cx + i, cz + j)) if (girthOf(o) > 0.25) expect(Math.hypot(o.x - p.x, o.z - p.z), o.kind).toBeGreaterThan(girthOf(o) + 0.6);
+    }
   });
 });

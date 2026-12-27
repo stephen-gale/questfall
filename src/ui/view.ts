@@ -950,6 +950,7 @@ export class View {
     this.rift = new Portal(this.scene);
     this.things = new QuestThings(this.scene, this.glowTex);
     for (const k of THROWN) void propGroup(k).catch(() => {}); // (fetched now, so the first thrown isn't late)
+    void propGroup('chest').catch(() => {}); // (and kept: fetched as it was come upon, a chest was a glow with nothing in it, opened before it was there)
     this.chests = new Chests(this.scene, this.glowTex);
     this.nodes = new GatherNodes(this.scene, this.glowTex);
     this.usable = new Usable(this.scene);
@@ -1334,7 +1335,7 @@ export class View {
     setTimeout(() => {
       if (this.worldSeed !== seed) return;
       letGo([...here, ...this.stocked.last, ...this.ahead ? mobModels(zone(this.ahead.seed)) : [], ...s.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), e.rare)[0])]);
-      letGoProps(new Set([...this.world.kinds, ...this.ahead?.world?.kinds ?? [], ...this.nodes.kinds, ...THROWN]));
+      letGoProps(new Set([...this.world.kinds, ...this.ahead?.world?.kinds ?? [], ...this.nodes.kinds, ...THROWN, 'chest']));
     }, 3000); // (once what's on the screen has settled)
   }
   private warmer!: Warmer;
@@ -1711,12 +1712,13 @@ export class View {
     this.seek(dt);
   }
 
-  /** Nobody lost behind the scenery: what hides you, or a mob by you, turns to glass (behind.ts). */
+  /** Nobody lost behind the scenery: what hides you, a mob by you or a treasure chest turns to glass (behind.ts). */
   private seek(dt: number) {
     const seen: Seen[] = [], at = (this.form?.fig ?? this.player).root.position;
     const look = (p: THREE.Vector3, tall: number) => { const y = p.y + heightAt(p.x, p.z); for (const k of [0.15, 0.5, 0.9]) seen.push({ x: p.x, y: y + tall * k, z: p.z }); }; // (his shins, chest and head)
     if (this.alt < 1) { // (not up on the gryphon)
       look(at, 1.8);
+      for (const c of this.chests.near(at, BEHIND.chest)) look(c, 0.9);
       for (const v of this.enemies.values()) {
         if (!v.fig.root.visible || v.dead || v.seen !== undefined && v.seen < 1) continue; // (nor a Rogue who's all but unseen)
         const p = v.fig.root.position;
