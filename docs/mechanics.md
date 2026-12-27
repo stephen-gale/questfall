@@ -1673,6 +1673,7 @@ passives take none.
 - The Skills screen lists only what's learnt, under **Primary** (the big button's), **Secondaries** (the four slots') and **Procs** (the pop-ups).
 - **Damage** below is in units of a normal swing, as the core moves'. Whatever deals none has one rank; the rest get a rank every eight levels.
 - Nothing you ready runs out with time: "your next 12 auto attacks" are counted in blows.
+- **Every class has a pair that works together** (Steve 2026-12-27; `SYNERGY`, `Skill.perDot`, `fresh`, `renew`): Rend and Overpower, Serpent Sting and Chimera Shot, a chill and Ice Lance, Garrote and Envenom (Vanish and Ambush), Shadow Word: Pain and Mind Blast, curses and Chaos Bolt, Hammer of Justice and Judgement, Flame Shock and Lava Burst, bleeds and Mangle, sicknesses and Obliterate.
 - **What makes each class its own** (`IDENTITY`), always on:
   - Warrior: a kill with Execute gives back 25 Rage.
   - Hunter: the pet hits a marked target 30% harder.
@@ -1696,7 +1697,7 @@ in units of a normal swing (43 at level 1): ×1.3 with a shield, ×1.65 two-hand
 | Heroic Strike | 2 | 15 | A blow of its own at once (the trail burns red, with red slashes down): a main-hand swing for +0.9 units more, at a target in reach; it gives no rage.; the swing timer carries on |
 | Charge | 1 | +15 | His first move, the rage builder: costs none, gives 15 (from level 2, when there's Heroic Strike to spend it on). Rushes an enemy up to 14 m away (however close) at 24 m/s (invulnerable), 30 damage and a 1.1 s stun to everything within 1.6 m of the impact; starts auto attack. 4 s cooldown (2.4 at level 1) |
 | Cleave | 8 | 20 | A blow of its own at once (a green trail and a wide green sweep): a main-hand swing at four enemies within 2.8 m for +0.4 units more; it gives no rage |
-| Rend | 4 | 10 | A bleed on your target (Rend's icon as a debuff over its health bar while it lasts): 4 ticks of 0.4 units, the first at once, then every second |
+| Rend | 4 | 10 | A bleed on your target (Rend's icon as a debuff over its health bar while it lasts): 4 ticks of 0.4 units, the first at once, then every second. Each tick has a 15% chance to ready Overpower (WoW's Taste for Blood) |
 | Sunder Armor | 14 | 0 | A passive (no button): every Heroic Strike cracks its target's armour: it takes 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh (its icon a debuff over its health bar, with the number of stacks on it) |
 | Overpower | 12 | 0 | Ready once your target dodges or parries (it keeps till used, or till nothing is fighting you): 1.6 units, +25% chance to crit |
 | Thunder Clap | 6 | 20 | 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
@@ -1790,7 +1791,7 @@ time). Drawn as KayKit's Mage: her hat is her helm, her robe her chest piece.
 | Fire Vulnerability | 14 | 0 | A passive, as Hunter's Mark: every Fire Blast leaves its target taking 4% more from everything (her spells and bolts alike) for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Wand Specialization | 26 | 0 | A passive, as Piercing Shots was: each Shoot bolt carries on through its target into the next enemy it meets, for half |
 | Frost Nova | 6 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
-| Ice Lance | 12 | 0 | As Rapid Fire (WoW's Fingers of Frost): ready once she crits (it keeps till used, or till nothing is fighting her), a lance of ice, 1.6 units |
+| Ice Lance | 12 | 0 | As Rapid Fire (WoW's Fingers of Frost): ready once she crits (it keeps till used, or till nothing is fighting her), a lance of ice, 1.6 units. 75% harder on a slowed enemy |
 | Pyroblast | 34 | 0 | As Kill Shot: a great ball of fire, only on a target under 20% health, 3 units |
 | Counterspell | 22 | 0 | As Scatter Shot: breaks off her target's spell, 6 s without casting |
 | Cone of Cold | 14 | 20 | 1.1 units to everything within 5.5 m; slowed 6 s. 5 s cooldown |
@@ -1874,7 +1875,7 @@ Troll once there is one). She learns her talents at the **church** in the city (
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
 | Smite | 1 | +15 | Her big button and first spell, holy (Steve 2026-12-19: a holy caster, not a Warlock's twin), as Concussive Shot: gives Mana, 0.3 units, and its target **slowed** to 55% for 4 s. 4 s cooldown (2.4 at level 1) |
-| Mind Blast | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units |
+| Mind Blast | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. 40% harder on an enemy with Shadow Word: Pain |
 | Holy Nova | 14 | 20 | As Multi-Shot: light on her target and everything within 5 m of it, each 80% of a shot |
 | Shadow Word: Pain | 4 | 10 | As Serpent Sting: 4 ticks of 0.4 units, the first at once, then every second |
 | Shadow Weaving | 14 | 0 | A passive, as Hunter's Mark: every Mind Blast leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
@@ -1974,7 +1975,7 @@ Races: Human, Dwarf, Draenei or Blood Elf. He learns his talents at the **church
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
 | Hammer of Justice | 1 | +15 | His big button, the Mana builder: thrown up to 14 m, 30 damage and a 1.1 s stun round where it strikes. 4 s cooldown (2.4 at level 1) |
-| Judgement | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units |
+| Judgement | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. 75% harder on a stunned enemy |
 | Seal of Command | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.4 units |
 | Consecration | 4 | 10 | Holy fire on the ground at his feet: 4 ticks of 0.28 units, 1.5 s apart, to everything within 4 m, each healing 1% of his health while he stands on it |
 | Judgement of the Crusader | 14 | 0 | A passive, as Sunder Armor: every Judgement leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
