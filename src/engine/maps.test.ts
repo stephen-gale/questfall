@@ -251,6 +251,12 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     const cut = (area: number) => m.pockets[area][3].every(([hx, hy]) => !d.open.has(`${hx + d.box.cx0},${hy + d.box.cz0}`));
     for (const c of z.camps) if (c.area !== undefined && !c.held && !c.boss && !cut(c.area) && !(m.look === 'cove' && ['tentacle', 'naga', 'waterelemental'].includes(m.pockets[c.area][0]))) expect(rounds[c.area].some(h => (h.far.get(key(c)) ?? Infinity) <= Math.hypot(h.x - c.x, h.z - c.z) * SPREAD.round + 2 * CELL), `${c.enemies[0]} ${Math.round(c.x)},${Math.round(c.z)}`).toBe(true);
   });
+  test('no farm field on a road or the verge it spills over (Steve, 2026-12-27)', () => {
+    for (const [c, props] of z.siteCells) if (props.some(p => p.kind.startsWith('lm_field_'))) {
+      const [x, y] = c.split(',').map(Number);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) expect(d.road!.has(`${x + dx},${y + dy}`), c).toBe(false);
+    }
+  });
   test('its mobs: off the roads and out of the settlement, murlocs by water, enough for its quests', () => {
     for (const c of z.camps) expect(d.road!.has(key(c)), `${c.enemies[0]} ${Math.round(c.x)},${Math.round(c.z)}`).toBe(false);
     for (const c of z.camps) if (BY_WATER.includes(c.enemies[0])) { const [x, y] = key(c).split(',').map(Number); let wet = false; for (let dx = -6; dx <= 6; dx++) for (let dy = -6; dy <= 6; dy++) if (d.water.has(`${x + dx},${y + dy}`) || d.deep.has(`${x + dx},${y + dy}`)) wet = true; expect(wet, c.enemies[0]).toBe(true); }
