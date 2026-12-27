@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Item } from '../engine/loot';
-import { addItem, against, bagSize, openStacks, sell, compare, equip, hasLook, learnLook, lookKey, parseProfile, shownWorn, worth, type Profile } from './profile';
+import { addItem, against, bagSize, canTrain, openStacks, sell, compare, equip, hasLook, learnLook, lookKey, parseProfile, shownWorn, worth, type Profile } from './profile';
 import { ARMOUR_OF, ARMOUR_SLOTS, CLASSES, epicItem, handsOf, levelScale, setTier, styleLevel } from '../engine/loot';
 import { BAG, STYLE_LEVEL } from '../engine/tuning';
 import { zone, zoneSeed } from '../engine/world';
@@ -134,5 +134,14 @@ describe('a character saved while the opening moves came sooner (2026-12-23)', (
     const p = parseProfile(JSON.stringify({ cls: 'mage', cap60: true, dots4: true, level: 21, xp: 0, trained: ['ignite'], ranks: { ignite: 4 } }));
     expect(p.trained).toContain('fireblast'); expect(p.ranks).toEqual({ ignite: 3 }); // (third at 20)
     expect(parseProfile(JSON.stringify(p)).ranks).toEqual({ ignite: 3 });
+  });
+});
+
+describe('whether the trainer has anything for you', () => {
+  it("asks for the level and the money, and stops once it's all bought", () => {
+    const p = (o: object) => parseProfile(JSON.stringify({ cls: 'knight', cap60: true, xp: 0, ...o }));
+    expect(canTrain(p({ level: 1, gold: 99999 }))).toBe(false);
+    expect(canTrain(p({ level: 8, gold: 0 }))).toBe(false);
+    expect(canTrain(p({ level: 8, gold: 99999 }))).toBe(true);
   });
 });
