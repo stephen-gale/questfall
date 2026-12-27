@@ -8,7 +8,7 @@ import type { GuardianId } from '../engine/guardians';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { modelLoader } from './gltf';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { wearMask } from './faces';
+import { complexion, wearMask } from './faces';
 import { tessellateScene } from './tessellate';
 import { figureHeights, paintFigure } from './paint';
 import { asset } from './asset';
@@ -269,16 +269,20 @@ export const PROPORTIONS = { head: 0.65, tall: 1.06, slim: 0.9 };
 
 /** The build (physique.ts) of whoever stands on a player's body: a hero, a boss or a townsman. */
 const BODY = new Map(Object.entries(WEARS).flatMap(([body, l]) => l.map(k => [k, body] as const)));
+/** (a townswoman, by her dress) */
+const WOMAN = /^rogue|^mage|wife|woman|lady|lass/;
 function builtAs(k: ModelKey): Build | null {
   const [, dress, people] = /^folk_([a-z]+)_([a-z]+)$/.exec(k) ?? [];
-  if (dress) return k === 'folk_guard_broken' ? null : buildOf(people, /^rogue|^mage|wife|woman|lady|lass/.test(dress));
+  if (dress) return k === 'folk_guard_broken' ? null : buildOf(people, WOMAN.test(dress));
   const h = heroOf(BODY.get(k) ?? k);
   return h && buildOf(h.race, h.woman, h.other);
 }
 /** Whose face it has (faces.ts): its people's. */
 const faced = (k: ModelKey, g: GLTF) => {
-  const h = heroOf(BODY.get(k) ?? k);
-  return h ? wearMask(g.scene, h.race, h.woman) : Promise.resolve();
+  const [, dress, people] = /^folk_([a-z]+)_([a-z]+)$/.exec(k) ?? [];
+  if (dress) return dress === 'ebon' ? wearMask(g.scene, people) : wearMask(g.scene, people, WOMAN.test(dress), true);
+  const body = BODY.get(k), h = heroOf(body ?? k);
+  return h ? wearMask(g.scene, h.race, h.woman, !!body) : Promise.resolve();
 };
 const build = (k: ModelKey, g: GLTF) => { const b = builtAs(k); if (b) shape(g.scene, g.animations, b); };
 
@@ -301,6 +305,7 @@ function loadOne(k: ModelKey): Promise<void> {
       if (!m.isMesh || (t.only && m.name !== t.only && m.parent?.name !== t.only)) return;
       const swap = (x: THREE.Material) => {
         const c = (x as THREE.MeshStandardMaterial).clone(), map = c.map;
+        if (c.userData.face) { complexion(c, tex); if (t.ghost) c.name += '_ghost'; return c; } // (the face keeps its painting: only the skin's shade goes by the coat)
         if (map && !/_(kit|mane)$/.test(c.name)) { const tx = tex.clone(); tx.flipY = map.flipY; tx.colorSpace = map.colorSpace; tx.wrapS = map.wrapS; tx.wrapT = map.wrapT; tx.channel = map.channel; tx.offset.copy(map.offset); tx.repeat.copy(map.repeat); tx.rotation = map.rotation; tx.needsUpdate = true; if (c.emissiveMap?.source === map.source) c.emissiveMap = tx; c.map = tx; } // (its glow off the same atlas)
         else if (t.mane !== undefined && /_mane$/.test(c.name)) c.color.set(t.mane);
         if (t.ghost) c.name += '_ghost';

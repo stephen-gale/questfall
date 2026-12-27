@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { packOf } from './tiles';
 import { reliefOf } from './relief';
-import { EYESHINE, HAIR } from './faces';
+import { FACE, HAIR, type FaceLook } from './faces';
 import { SLABS, lainOn } from './slabs';
 
 type Draw = (g: CanvasRenderingContext2D, S: number, r: () => number) => void;
@@ -380,6 +380,7 @@ export function paintFigure(mat: THREE.Material, gear = false) {
   const before = mat.onBeforeCompile.bind(mat), key = mat.customProgramCacheKey.bind(mat);
   mat.onBeforeCompile = (sh, r) => {
     sh.uniforms.tPaintB = { value: b };
+    if (face) Object.assign(sh.uniforms, FACE.uniforms(mat.userData.face as FaceLook));
     if (glint) { sh.uniforms.uGlint = { value: new THREE.Color(mat.userData.glint as number) }; sh.uniforms.uGlintT = GLEAM; }
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float paintY;\nattribute vec3 paintP;\nvarying float vFigY;\nvarying vec3 vFigP, vFigN;')
@@ -398,8 +399,8 @@ export function paintFigure(mat: THREE.Material, gear = false) {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${HAIR.vertexHead}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${HAIR.vertex}`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${HAIR.head}`).replace('vec3 an = abs(vFigN);', `${HAIR.body}\n    vec3 an = abs(vFigN);`);
     }
-    if (face) sh.fragmentShader = sh.fragmentShader.replace('vec3 an = abs(vFigN);', 'eyeshine = diffuseColor.a; diffuseColor.a = opacity;\n    vec3 an = abs(vFigN);').replace('#include <common>', '#include <common>\nfloat eyeshine = 1.0;')
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n  ${EYESHINE}`);
+    if (face) sh.fragmentShader = sh.fragmentShader.replace('vec3 an = abs(vFigN);', `${FACE.body}\n    vec3 an = abs(vFigN);`).replace('#include <common>', `#include <common>\n${FACE.head}`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n  ${FACE.glow}`);
     if (metal) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${POLISH}`).replace('#include <common>', '#include <common>\nvec3 polish = vec3(0.0);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += polish;');
     if (glint) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uGlint; uniform float uGlintT; vec3 totalGlint = vec3(0.0);')

@@ -6,8 +6,8 @@
 #
 #   python3 scripts/faces/faces.py <questfall-models>/mobs [human_m dwarf_f ...]
 #
-# Writes public/models/faces/<race>_<m|f>.bin (the mask: its points, normals and places on the painting) and .webp (the
-# painting; its alpha says what glows). All in the head bone's own space: x to the figure's left, y up, z out of the face.
+# Writes public/models/faces/<race>_<m|f>.bin (the mask: its points and normals, and what it takes the place of) and .webp (the
+# painting; its alpha says where the eyes are). All in the head bone's own space: x to the figure's left, y up, z out of the face.
 import os, re, sys, json, struct
 import numpy as np
 from PIL import Image
@@ -34,31 +34,59 @@ def read(j, b, i):
     return np.frombuffer(b, t, a['count'] * c, v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(a['count'], c)
 
 
-def old_head(path, own=False):
-    """(`own`: the head and its jaw, of a race with a head of its own; the rest of it is told by its place.) The triangles of the head's skin and of its hair (each n x 3 x 3, in the head bone's space), without the eyes, brows, nose and ears."""
+def head_of(path):
+    """Every triangle of a figure's head (n x 3 x 3, in the head bone's space), which square of the atlas each is painted from, and which loose part it is of."""
     j, b = gltf(path); tris, cells = [], []
     for nd in j['nodes']:
-        if 'mesh' not in nd or not re.fullmatch(r'(Knight|Rogue|Mage)_Head', nd['name']): continue
+        if 'mesh' not in nd or not re.fullmatch(r'(Knight|Rogue|Mage)_Head(_Hooded)?', nd['name']): continue
         sk = j['skins'][nd['skin']]; k = next(i for i, x in enumerate(sk['joints']) if j['nodes'][x]['name'] == 'head')
         H = read(j, b, sk['inverseBindMatrices'])[k].reshape(4, 4).T
         for p in j['meshes'][nd['mesh']]['primitives']:
             P = read(j, b, p['attributes']['POSITION']).astype(float); uv = read(j, b, p['attributes']['TEXCOORD_0']); I = read(j, b, p['indices']).reshape(-1, 3)
             Q = (P @ H[:3, :3].T) + H[:3, 3]; c = uv[I].mean(1)
             tris.append(Q[I]); cells.append((c[:, 1] * 4).astype(int) * 8 + (c[:, 0] * 8).astype(int))
-    T = np.concatenate(tris); C = np.concatenate(cells)
-    key, up = {}, []
+    T = np.concatenate(tris); C = np.concatenate(cells); key = {}
     ids = np.array([[key.setdefault(tuple(np.round(p * 2e3).astype(int)), len(key)) for p in t] for t in T]); up = list(range(len(key)))
     def f(i):
         while up[i] != i: up[i] = up[up[i]]; i = up[i]
         return i
     for a, q, r in ids: up[f(q)] = f(a); up[f(r)] = f(a)
-    L = np.array([f(t[0]) for t in ids]); main = np.bincount(L).argmax()
+    return T, C, np.array([f(t[0]) for t in ids])
+
+
+def old_head(path, own=False):
+    """What the face is cast from: the head's skin and its hair, without the eyes, brows, nose and ears (`own`: the head and its jaw)."""
+    T, C, L = head_of(path); main = np.bincount(L).argmax()
     if own:
         keep = C == 24
         for q in np.unique(L):
             P = T[L == q].reshape(-1, 3); keep |= (L == q) & np.isin(C, (0, 27)) & (P[:, 1].min() < 0.03) & (P[:, 2].min() > -0.1) & (abs(P[:, 0].mean()) < 0.05)   # (the jaw)
         return T[keep], T[:0]
     return T[(L == main) & (C == 0)], T[(L == main) & (C != 0)]
+
+
+ROUND, UNDER, OVER = 1.8, -1.15, 0.72       # how much of the old skin the mask covers (rad: round, down and up from the middle of the head)
+
+
+def replaced(mobs, race, sex, own, size):
+    """The points of all the mask takes the place of, on every figure of this race and sex: the old eyes, brows and nose, and the
+    skin under it (an `own` head's: all but its tusks, ears, horns and hair). A model's triangle with all its corners here comes off (src/ui/faces.ts)."""
+    r = '' if race == 'human' else f'_{race}'; out = []
+    figs = [f'knight{r}', f'rogue{r}_m', f'mage{r}_m'] if sex == 'm' else [f'knight{r}_f', f'rogue{r}', f'mage{r}', f'mage{r}_f', f'rogue_hooded{r}']
+    for fig in figs:
+        if not os.path.exists(f'{mobs}/{fig}/{fig}.glb'): continue
+        T, C, L = head_of(f'{mobs}/{fig}/{fig}.glb'); Q = T / size
+        for q in np.unique(L):
+            I = np.flatnonzero(L == q); P = Q[I].reshape(-1, 3); lo, hi = P.min(0), P.max(0); x, y, z = abs(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2
+            if own:
+                cell = np.bincount(C[I]).argmax()
+                if cell in (24, 31) or cell in (0, 27, 28, 29) and lo[2] > -0.13 and x * size < 0.25 and y * size < 0.5 and not (cell == 29 and x > 0.15): out.append(T[I])
+                elif race == 'tauren' and sex == 'f' and cell == 1 and lo[2] * size > 0.17 and x * size < 0.24: out.append(T[I])     # (two locks that hung over her eyes)
+            elif hi[0] - lo[0] < 0.3 and z > 0.18 and x < 0.3 and 0.1 < y < 0.5: out.append(T[I])
+            elif hi[0] - lo[0] > 0.4:
+                D = Q[I] - np.array([0, 0.27, 0.03]); el = np.arctan2(D[..., 1], np.hypot(D[..., 0], D[..., 2])); ok = (abs(np.arctan2(D[..., 0], D[..., 2])) < ROUND) & (el > UNDER) & (el < OVER)
+                out.append(T[I][(C[I] == 0) & ok.all(1)])
+    return np.unique(np.round(np.concatenate(out).reshape(-1, 3) * 2 ** 14 / 16).astype(int), axis=0) * 16
 
 
 def cast(o, D, T):
@@ -176,7 +204,7 @@ def noise(s, k=1.0):
 
 
 def paint(L, z, m, X, Y, side):
-    """The front sheet's colours (sRGB, 0..1), and what glows. `side`: how squarely each point faces the front."""
+    """The front sheet's colours (sRGB, 0..1), and where the eyes are. `side`: how squarely each point faces the front."""
     a = abs(X); g = L.get; ey = L['eye'][1]; px = SPAN / N
     dark, mid, lite = (rgb(c) for c in L['skin'])
     # Light from above the brow, laid in as a painter does: the forms' own shading, their hollows and their ridges.
@@ -211,9 +239,9 @@ def paint(L, z, m, X, Y, side):
     dn = np.exp(-((Y - yl) / 0.0026) ** 2) * ss(1.05, 0.8, abs(q)) * (0.3 + 0.35 * ss(-0.2, 0.9, q))
     # The eye itself: the white, shaded under the lid; the iris, its dark rim and lit foot; the pupil; a glint.
     ir, (gx, gy) = L['iris'], (0.0, -0.001); rad = np.hypot(m['ax'] - gx + 0.003, (Y - L['eye'][1] - gy)); shade = ss(0.0, 0.018, yu - Y); c1, c2 = rgb(L['eye_c'][0]), rgb(L['eye_c'][1])
-    glow = np.zeros_like(X)
+    glow = m['open'] * 1.0                                                 # (where the eyes are: the game says whether they shine)
     if L['glow']:
-        e = mix(c1, c2, ss(ir * 1.7, ir * 0.3, rad)); e = mix(e, np.ones(3), ss(ir * 0.95, 0.0, rad) * 0.75); e = e * (0.72 + 0.28 * shade)[..., None]; glow = m['open'] * 1.0
+        e = mix(c1, c2, ss(ir * 1.7, ir * 0.3, rad)); e = mix(e, np.ones(3), ss(ir * 0.95, 0.0, rad) * 0.75); e = e * (0.72 + 0.28 * shade)[..., None]
         halo = np.exp(-np.maximum(np.maximum(Y - yu, yl - Y), 0) / 0.011) * np.exp(-np.maximum(abs(q) - 0.9, 0) / 0.16) * (1 - m['open']); c = mix(c, c * 0.6 + c1 * 0.55, halo * 0.6); 
     else:
         e = mix(rgb(g('white', ('#8d8078', '#efe8dc'))[0]), rgb(g('white', ('#8d8078', '#efe8dc'))[1]), 0.25 + 0.75 * shade * (0.55 + 0.45 * ss(1.05, 0.55, abs(q)))); e = mix(e, rgb('#c98476'), ss(0.86, 1.0, -q) * 0.7)
@@ -304,9 +332,11 @@ def make(key, mobs):
     img = mix(plain, img, ss(0.0, 0.7, fr)); img = mix(img, dark * 0.6, ss(0.012, -0.02, B[..., 1]) * 0.6)
     img = np.clip(img, 0, 1); os.makedirs(OUT, exist_ok=True)
     Image.fromarray(np.concatenate([(img * 255), (255 - gl * 200)[..., None]], -1).round().astype('u1'), 'RGBA').save(f'{OUT}/{key}.webp', quality=88, method=6, exact=True)
-    gu, gv = np.meshgrid(np.linspace(0, 1, w), np.linspace(0, 1, h))
-    head = np.array([len(P), len(tri) * 3], 'u4'); open(f'{OUT}/{key}.bin', 'wb').write(head.tobytes() + P.astype('f4').tobytes() + n.astype('f4').tobytes() + np.stack([gu, gv], -1).reshape(-1, 2).astype('f4').tobytes() + tri.astype('u2').tobytes())
-    print(key, len(P), 'points', len(tri), 'triangles', os.path.getsize(f'{OUT}/{key}.webp') // 1024, 'KB painting')
+    # The file: how many rows and columns and how many of the old points, then each point's place (2^14 to a unit), the
+    # old points', and each point's normal. (What joins the points and where they are on the painting go by row and column.)
+    bare = replaced(mobs, race, sex, own, size); q14 = lambda p: np.round(p * 2 ** 14).astype('i2').tobytes()
+    open(f'{OUT}/{key}.bin', 'wb').write(np.array([h, w, len(bare)], 'u4').tobytes() + q14(P) + bare.astype('i2').tobytes() + np.round(n * 127).astype('i1').tobytes())
+    print(key, len(P), 'points', len(tri), 'triangles', len(bare), 'old points', os.path.getsize(f'{OUT}/{key}.webp') // 1024, 'KB painting')
     if os.environ.get('SHEET'): Image.fromarray((np.clip(c, 0, 1) * 255).astype('u1')[::-1]).save(f"{os.environ['SHEET']}/{key}.png")
 
 
