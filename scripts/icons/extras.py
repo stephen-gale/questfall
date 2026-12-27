@@ -128,7 +128,12 @@ _J = lambda c, s=.3, g='brush', **k: stuff(c, s, 14, g, **k)
 def _fang(q): return [(horn(q, [(.34, .82, 0), (.42, .2, .1), (.12, -.4, .16), (-.4, -.86, .1)], .27, .01, 10, power=.8), _J('#d8ccac', .7, 'bone', dark='#5a4a30')), (ball(q, (.33, .84, 0), (.3, .17, .28)), _J('#8a4a40', .5))]
 def _hide(q):
     x, y, z = q.T; a = np.arctan2(y, x); R = .66 + .1 * np.cos(a * 4 + .8) + .09 * np.sin(a * 7) + .06 * np.sin(a * 13 + 1); d = np.maximum((np.hypot(x, y * .86) - R) * .6, np.abs(z - .12 * np.sin(x * 4 + y * 2) - .06 * np.sin(y * 7)) - .06); return [(d * .7, _J('#8a6038', .1, 'fur', dark='#2a180c'))]
-def _claw3(q): return [(np.minimum.reduce([horn(q, [(x, -.7, 0), (x - .1, -.1, .3), (x - .34, .4, .2), (x - .5, .78, -.05)], .17, .008, 9, power=.8) for x in (-.24, .2, .64)]), _J('#4a4238', .8, 'bone', dark='#14100c')), (join(ball(q, (.2, -.78, 0), (.68, .2, .24)), ball(q, (.2, -.9, 0), (.4, .2, .24)), .1), _J('#7a5236', .1, 'fur'))]
+def _claw1(q):  # (one hooked claw, deep at its root and flat-sided, cracked across, torn off with the end of its toe)
+    f = q * V(1, 1, 1.3); d = horn(f, [(.5, .16, 0), (.32, -.22, .04), (-.16, -.46, .06), (-.62, -.22, .03), (-.86, .3, 0)], .46, .004, 44, k=.001, power=1.05) * .76
+    def rent(pts, r): return np.minimum.reduce([rod(q * V(1, 1, .12), V(*u, 0), V(*v, 0), r, r) for u, v in zip(pts, pts[1:])])
+    crack = np.minimum(rent([(-.2, -1.0), (-.06, -.72), (-.17, -.56), (.0, -.36), (-.09, -.2)], .03), rent([(-.17, -.56), (-.34, -.48), (-.4, -.34)], .018)); crack = np.maximum(crack, np.maximum(d - .012, .05 - q[:, 2]))
+    toe = join(ball(q, (.52, .5, -.02), (.42, .3, .4)), ball(q, (.74, .78, -.08), (.36, .32, .36)), .2); toe = join(toe, ball(q, (.24, .3, .04), (.24, .19, .36)), .12) - .05 * fbm(q[:, 0] * 7, q[:, 1] * 7, 4)
+    return [(d, _J('#6e6254', 1.1, dark='#1a1512', edge=.9)), (crack, _J('#0c0907', 0, dark='#050403', edge=0)), (toe * .8, _J('#6e4a2c', .08, 'fur', dark='#24140a'))]
 def _feather(q): x, y, z = q.T; w = .3 * np.clip(1 - ((y - .1) / .84) ** 2, 0, 1) ** .55; n = .03 * np.sin((y + np.abs(x) * 1.2) * 34); d = np.maximum((np.abs(x) - w - n) * .6, np.abs(z - .1 * (1 - (x / .3) ** 2) + n * .4) - .035); return [(d * .6, _J('#b8b0a4', .2, dark='#4a443c')), (horn(q, [(0, -1.05, .12), (0, 0, .15), (0, .8, .12)], .045, .012, 8), _J('#e0d8c4', .4))]
 def _shell(q):
     x, y, z = q.T; a = np.arctan2(x, y + .75); R = np.hypot(x, y + .75); d = ball(q, (0, -.02, -.2), (.86, .8, .48)) - .035 * np.cos(a * 22) * smooth(.2, .8, R); return [(np.maximum(d, -(y + .72)) * .7, _J('#b89880', .5, dark='#4a2c22')), (join(ball(q, (0, -.7, .05), (.2, .15, .16)), box(q, (0, -.74, 0), (.28, .07, .1), .05), .05), _J('#8a6a58', .4))]
@@ -149,7 +154,7 @@ def _shroom(q):
     def one(x, y, k): cap = np.maximum(ball(q, (x, y, 0), (.52 * k, .42 * k, .48 * k)), -(q[:, 1] - y + .06 * k)); return cap, horn(q, [(x, y, 0), (x + .03, y - .4 * k, .02), (x - .02, y - .95 * k, 0)], .13 * k, .19 * k, 5)
     a, b, c = one(-.12, .28, 1.0), one(.5, -.2, .6), one(-.62, -.34, .45); return [(np.minimum.reduce([a[0], b[0], c[0]]), _J('#8a5a48', .5, dark='#341c14')), (np.minimum.reduce([a[1], b[1], c[1]]), _J('#c8bca0', .2, dark='#5a4c38'))]
 def _bones(q): return also(moved(bone(_J('#c8bca0', .4, 'bone', dark='#4a3c2a'), .62, .1), (0, 0, .1), z=48), moved(bone(_J('#b8ac90', .4, 'bone', dark='#4a3c2a'), .62, .1), (0, 0, -.12), z=-48))(q)
-JUNKS = dict(fang=_junk(_fang), hide=_junk(_hide), claw=_junk(_claw3), bone=_junk(_bones), feather=_junk(_feather, spin=40), shell=_junk(_shell), chitin=_junk(_chitin, spin=30), cloth=_junk(_cloth, spin=12), trinket=_junk(_trinket), shard=_junk(_shard), slime=_junk(_slime), leaf=_junk(leaf(_J('#6a7048', .2, dark='#22260f')), spin=36), gear=_junk(_gear, tilt=(-16, 24)),
+JUNKS = dict(fang=_junk(_fang), hide=_junk(_hide), claw=_junk(_claw1, z=.88, at=(-.02, -.05)), bone=_junk(_bones), feather=_junk(_feather, spin=40), shell=_junk(_shell), chitin=_junk(_chitin, spin=30), cloth=_junk(_cloth, spin=12), trinket=_junk(_trinket), shard=_junk(_shard), slime=_junk(_slime), leaf=_junk(leaf(_J('#6a7048', .2, dark='#22260f')), spin=36), gear=_junk(_gear, tilt=(-16, 24)),
     horn=_junk(_horns), scale=_junk(_scale, spin=20), vial=_junk(_vial, spin=16), mushroom=_junk(_shroom))
 
 # ---- the Hearthstone (its button, main.ts) ----

@@ -436,7 +436,8 @@ const CELL = 4; // (world.ts's: scenery cells, in metres)
  *  turned one way; plots thin out toward the farmland's fraying edge (a patch here and there, then none) so it fades
  *  into the plains. Broken fences along some of the fields' edges, hay, barrels, crates and sacks about them and on the
  *  fallow ground. Flat props, no collision; field cells join `clear`, so the zone's own scenery and ground cover leave
- *  them be (the fallow cells keep the farmland's own: `WILD_FARM`, `plains_farm` cover). A random stream of its own. */
+ *  them be (the fallow cells keep the farmland's own: `WILD_FARM`, `plains_farm` cover). None of it on the roads or
+ *  their verges. A random stream of its own. */
 const PLOT = 5, PLOT_Z = 4;
 const FIELDS: [string, number][] = [['lm_field_wheat', 0.45], ['lm_field_furrow', 0.2], ['lm_field_cabbage', 0.15], ['lm_field_pumpkin', 0.2]];
 export function farmFields(seed: number, cave: Cave, avoid: Vec[], cells: Map<string, Prop[]>, clear: Set<string>): void {
@@ -463,6 +464,8 @@ export function farmFields(seed: number, cave: Cave, avoid: Vec[], cells: Map<st
     const [cx, cz] = k.split(',').map(Number), x = (cx + 0.5) * CELL, z = (cz + 0.5) * CELL;
     if (!cave.open.has(k) || cave.water.has(k) || cave.lava.has(k) || cave.built.has(k) || clear.has(k) || cells.has(k)) continue;
     if (avoid.some(a => Math.hypot(a.x - x, a.z - z) < 6)) continue;
+    // (Nothing on a road or the verge beside it, which the road as drawn spills over: Steve, 2026-12-27, "there's fields on the main path".)
+    if ([-1, 0, 1].some(i => [-1, 0, 1].some(j => cave.road?.has(key(cx + i, cz + j))))) continue;
     const p = plotOf(cx, cz);
     // (No field right up against the farmland's edge: a cell of its own grass first, so the fields never stop dead at the plains.)
     const rim = [-1, 0, 1].some(i => [-1, 0, 1].some(j => !farm.cells.has(key(cx + i, cz + j))));
