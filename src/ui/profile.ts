@@ -67,6 +67,7 @@ export interface Profile {
   talentCard?: boolean; // the card explaining talents has been shown (with the first talent point, at level 10)
   hints?: string[]; // buildings used once, so no longer glowing ('wardrobe': the blacksmith, with a set look to show), and hints said once ('move', 'board', 'map', 'cool', 'short', 'run')
   stoneLast?: string; // the last dungeon or raid gone into there (Step.id): it opens on it
+  loreSeen?: string[]; // what could be read when the Lore Library was last looked in: it lights up for more
   stoneOpen?: number; // how much of the road was open when the Meeting Stone was last looked at: it glows for more
   questNudged?: boolean; // the reminder to take a quest has been shown (walking out of a settlement with none taken)
   setCard?: boolean; // the card explaining set bonuses and transmog has been shown (with the first piece of a class set)

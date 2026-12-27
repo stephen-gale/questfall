@@ -796,7 +796,8 @@ body.menu #overlay { background: radial-gradient(ellipse at 50% 28%, #1e1c22 0%,
   background: #0b0a0c; border-bottom: 1px solid #c9a06233; box-shadow: 0 8px 12px -8px #000; }
 #overlay.page > button.corner { z-index: 3; }
 /* Screens with a title held at the top and their options scrolling under it (Settings, Graphics). */
-#overlay.sheet { background: #0b0a0cf6; display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: calc(env(safe-area-inset-top) + 20px) 0 0; }
+#overlay.sheet { background: #0b0a0cf6; flex-direction: column; align-items: stretch; gap: 0; padding: calc(env(safe-area-inset-top) + 20px) 0 0; }
+#overlay.sheet.on { display: flex; }
 #overlay.sheet > h1 { flex: none; padding: 0 20px 12px; border-bottom: 1px solid #c9a06233; box-shadow: 0 8px 12px -8px #000; position: relative; z-index: 1; }
 #overlay.sheet > .scroll { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; display: grid; justify-items: center; align-content: start; gap: 14px; padding: 16px 20px calc(env(safe-area-inset-bottom) + 24px); }
 /* On the home screens the fight's HUD and buttons step aside. */
@@ -1539,6 +1540,7 @@ body.bigonly #autorun { display: none !important; } /* (auto-run by double-tappi
 #overlay button.loreplace { min-width: 0; width: 100%; min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 5px 12px 5px 6px; text-align: left; background: #0f0d10; border: 1px solid #2e2830; box-shadow: none; }
 .loreplace b { flex: 1; font: 400 16px var(--title); color: var(--text); } .loreplace span { font: 400 14px var(--body); color: var(--muted); }
 #overlay.sheet > h1.barh { padding: 0 64px 12px; } #overlay.sheet > button.corner { z-index: 3; }
+#overlay button.loreplace.glow { border-color: #e2bd68; animation: rwglow 1.8s ease-in-out infinite alternate; } .loreplace.glow b { color: var(--gold); }
 #overlay .loreplace.shut { opacity: 1; cursor: default; } .loreplace.shut .zi { filter: grayscale(1) brightness(.55); } .loreplace.shut b { color: var(--muted); } .loreplace small { display: block; font: 400 13px var(--body); }
 i.lock { flex: none; width: 24px; height: 24px; background: url('./img/lock.svg') center / contain no-repeat; opacity: .8; } .loreshut { display: grid; justify-items: center; gap: 8px; margin: 24px 0; font: 400 16px var(--body); } .loreshut .lock { width: 44px; height: 44px; }
 #overlay .zi { flex: none; width: 40px; height: 40px; border-radius: 5px; overflow: hidden; border: 1px solid #6b5434; background: #0c0a08; } #overlay .zi img { width: 100%; height: 100%; display: block; }

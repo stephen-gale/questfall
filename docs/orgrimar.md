@@ -14,6 +14,7 @@ sunk in the middle.
 | Ours (`lm_org_*`) | Pictures | What it shows | Verdict |
 |---|---|---|---|
 | `skytower` (the bank, the flight master on it) | `Valley_of_Strength`, `Orgrimmar_Valley_of_Strength`, `Durotar_zeppelintower` | red roofs stacked up, ringed with tusks | matches |
+| `library` (the Lore Library) | none: WoW's city has no library | a round hut of boulders and daub, an open book between tusks over its door | ours alone, 2026-12-27 |
 | `inn` | `Bank_of_Orgrimmar` | clay and timber walls leaning out over a ring of boulders, a low red roof | rebuilt 2026-12-25: its roof hid the walls |
 | `auction` | `Orgrimmar_Auction_House` | the same, wider, signs either side of an open front | rebuilt 2026-12-25, the same |
 | `hut_a`, `hut_c` | `Orgrimmar_General_Store`, `To_Tame_a_Land_Orgrimmar_streets` | walls that lean out as they rise, a lit storey over a lashed log, a low roof hardly past them | rebuilt 2026-12-25: its roof was too wide |

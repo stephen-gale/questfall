@@ -1,5 +1,5 @@
 // The Lore Library (Steve 2026-12-24: "a Lore Library where it has info about each zone, dungeon, boss"): what each place and boss
-// is, read from the pause menu and at the Meeting Stone. The words are in places.ts and bosses.ts; the names in them are written
+// is, read at the library in every capital and at the Meeting Stone. The words are in places.ts and bosses.ts; the names in them are written
 // `{id}`, a zone's, a boss's or one of PEOPLE's, so one that's renamed in the game is renamed here too.
 import { ROAD, stepOpen } from '../../engine/rifts';
 import type { Recent } from '../../engine/types';

@@ -127,7 +127,8 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   ...Object.fromEntries([1, 3, 5].map((k, n) => [`gy_yew_${n + 1}`, { file: `un_pine_${k}`, colour: { Green: [0.05, 0.13, 0.1], Wood: [0.1, 0.08, 0.07] } as Record<string, [number, number, number]>, squash: [0.7, 1.35, 0.7] as [number, number, number] }])),
   gy_mausoleum: { file: 'hw_crypt', mul: [0.62, 0.74, 0.86] },
   // Orgrimmar's halls (scripts/blender/lm_orgrimar.py), under the pieces' names the game knows them by.
-  ...Object.fromEntries(Object.entries({ home_a: 'hut_a', home_b: 'hut_b', home_c: 'hut_c', home_d: 'tauren', home_e: 'lodge_spirit', tavern: 'inn', market: 'auction', blacksmith: 'smithy', barracks: 'brave', archery: 'hunters', hold: 'grommash', grove: 'tauren', sanctum: 'lodge_mage', church: 'lodge_spirit', den: 'den', hall: 'enclave' }).map(([k, f]) => [`t_${k}_org`, { file: `lm_org_${f}` }])),
+  ...Object.fromEntries(Object.entries({ home_a: 'hut_a', home_b: 'hut_b', home_c: 'hut_c', home_d: 'tauren', home_e: 'lodge_spirit', tavern: 'inn', market: 'auction', blacksmith: 'smithy', barracks: 'brave', archery: 'hunters', hold: 'grommash', grove: 'tauren', sanctum: 'lodge_mage', church: 'lodge_spirit', den: 'den', hall: 'enclave', library: 'library' }).map(([k, f]) => [`t_${k}_org`, { file: `lm_org_${f}` }])),
+  t_library_blue: { file: 'lm_library' }, // (the Lore Library: scripts/blender/library.py)
   t_grove_oak: { file: 'lm_tree_shrine' }, // (the Druid's Tree Shrine: scripts/blender/tree_shrine.py)
   t_totems_stone: { file: 'lm_totem_circle' }, // (the Shaman's Stormstone Circle: scripts/blender/totem_circle.py)
   t_barrow_mound: { file: 'lm_barrow_hall' }, // (the Death Knight's Ebon Hold: scripts/blender/barrow_hall.py)

@@ -18,6 +18,9 @@ named here by file.
 
 **The trainers' halls are the same everywhere** (Steve 2026-12-27: "Class trainers should have a single building for all cities for consistency so players can recognise it", "Alliance and horde can be different", "the overall shape and structure should be the same"): Stormwind's nine in every city but two, for either side, and Orgrimmar's nine in Thunder Bluff as at home (`hallsIn`, `sides.ts`; Steve the same day: "For horde, use alliance except" Thunder Bluff and Orgrimmar), the same size and by the same name. Which they are and what's solid of each: `src/engine/capitals/halls.json` (`TRAINERS`; `capitals.test.ts` fails if one changes in Stormwind or Orgrimmar and not there). Where they stand: `halls` in `plans.py`. What suits them to a city is only its colours (`HALL_LOOKS`, `src/ui/capitalLook.ts`) and what stands by their doors (`flank`, `plans.py`). The halls the cities had of their own before (`lm_<code>_barracks` and the like, in the census below) aren't used now, but for the Temple of the Moon, Sunfury Spire and the Violet Citadel, which still stand as sights.
 
+**The Lore Library is one building too** (Steve 2026-12-27; `library` in `halls.json`, models `scripts/blender/library.py`): Stormwind's, a pale hall under a glazed cupola with an open book over its door, in every
+city but two; Orgrimmar's, a round hut with the book between tusks, there and in Thunder Bluff. Its place in each is `library` in the plan's `halls`.
+
 **How they work.** Every capital is the `town` zone; which one is three bits of the town's seed (`CITIES`, `cityOf`, `withCity`, `src/engine/sides.ts`),
 so the Meeting Stone, the trainers and the rest need nothing of their own. Never change the order of `CITIES`: it's in every save. The
 Hearthstone and the flight back from a zone go to the one last flown to.

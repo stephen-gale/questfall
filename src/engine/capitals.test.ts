@@ -97,7 +97,7 @@ describe.each(ALL)("%s's %s", (side, c) => {
       expect(hall?.kind.startsWith(trainerPiece(cls, c)), cls).toBe(true); expect(there(doorOf(hall!), 2.2), cls).toBe(true);
       expect(TRAINERS[c === 'thunderbluff' ? 'horde' : 'alliance'], cls).toHaveProperty(/^t_([a-z]+)_/.exec(hall!.kind)![1], hallAt(hall!.kind)!.hall);
     }
-    for (const k of ['t_meeting_stone', 't_market_', 't_blacksmith_', 't_tavern_']) { const p = t.pieces.find(q => q.kind.startsWith(k))!; expect(p, k).toBeTruthy(); expect(there(k === 't_meeting_stone' ? p : doorOf(p), 3.6), k).toBe(true); }
+    for (const k of ['t_meeting_stone', 't_market_', 't_blacksmith_', 't_tavern_', 't_library_']) { const p = t.pieces.find(q => q.kind.startsWith(k))!; expect(p, k).toBeTruthy(); expect(there(k === 't_meeting_stone' ? p : doorOf(p), 3.6), k).toBe(true); }
     expect(there(t.flight.at, 2.5)).toBe(true); expect(there(t.flight.land!, 1)).toBe(true);
   });
   it('lands you on open ground, nothing within 2.8 m but the flight master and his beast (Steve 2026-12-26)', () => {
@@ -120,7 +120,7 @@ describe('the big button reaches every building it uses from its door, however w
     return [...new Set(kinds)].flatMap(k => { const q = t.pieces.find(p => p.kind.startsWith(k)), off = q ? offWalls(t.pieces, q, doorOf(q, 1)) : 0; return off > USE.reach ? [`${name} ${q!.kind} ${off.toFixed(1)}`] : []; });
   };
   it.each(SIDES)("in the %s's cities", side => {
-    expect(CITIES[side].flatMap(c => { const seed = zoneSeed(home(side, c), 'town'); return far(seed, c, ['t_market_', 't_blacksmith_', 't_tavern_', ...CLASSES.map(cls => trainerOf(newGame(1, seed, { level: 10, xp: 0, cls }))!.kind)]); })).toEqual([]);
+    expect(CITIES[side].flatMap(c => { const seed = zoneSeed(home(side, c), 'town'); return far(seed, c, ['t_market_', 't_blacksmith_', 't_tavern_', 't_library_', ...CLASSES.map(cls => trainerOf(newGame(1, seed, { level: 10, xp: 0, cls }))!.kind)]); })).toEqual([]);
   });
   it.each(SIDES.flatMap(side => PARTS.map(part => [side, part] as const)))("in the %s's settlements, part %i", (side, part) => {
     expect(ZONES.filter((_, i) => i % PARTS.length === part).flatMap(k => far(zoneSeed(home(side, CITIES[side][0]), k), `${side} ${k}`, ['t_market_']))).toEqual([]);
