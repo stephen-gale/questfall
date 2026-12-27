@@ -1937,6 +1937,8 @@ export const AUTORUN = { flickMs: 220, flickPx: 70 };
  *  fast (rad/s, WoW's 180°/s), and backing off goes at this share of his run (WoW: 4.5 of 7 yd/s). */
 export const ARROWS = { turn: Math.PI, back: 0.65 };
 
+/** The XP bar's light as XP comes in: held this long, then fading this long, in ms (Steve 2026-12-27: "by the time I look down it's gone"). */
+export const XP_LIT = { hold: 3000, fade: 3000 };
 /** "Auto saving" under the place name by the minimap: how long it shows after a save, in ms (the save itself is
  *  instant; this long so it's seen). */
 export const SAVING = { shown: 1800 };

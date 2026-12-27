@@ -27,7 +27,7 @@ import { contactOf, giverOf, inWordsOf, questStory, riserOf, slayLine, wardenOf,
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { GUARDIANS, guardianIn } from './engine/guardians';
-import { shownHealth, shownWeapon, SHARED, PROFESSIONS, REPUTATION, RIVAL, RIFT, ZONE_TOP, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { shownHealth, shownWeapon, XP_LIT, SHARED, PROFESSIONS, REPUTATION, RIVAL, RIFT, ZONE_TOP, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { TREE_BACK, talentIcon } from './ui/talentIcons';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions';
 import { companionIcon } from './ui/companion';
@@ -3029,7 +3029,7 @@ async function start() {
           if (fx.slowmo) slowmo = SLOWMO.time;
           for (const e of r.events) {
             if (e.type === 'die') died();
-            if (e.type === 'xp') { xpLit?.cancel(); xpLit = xpFill.firstElementChild!.animate({ opacity: [0, 1, 1, 0], offset: [0, 0.1, 0.45, 1] }, 1400); }
+            if (e.type === 'xp') { xpLit?.cancel(); xpLit = xpFill.firstElementChild!.animate({ opacity: [1, 1, 0], offset: [0, XP_LIT.hold / (XP_LIT.hold + XP_LIT.fade), 1] }, XP_LIT.hold + XP_LIT.fade); }
             // (Under way with a quest, whatever its kill left: no need of the map's hint, Steve 2026-12-26.)
             if (e.type === 'questItem' || e.type === 'questNode' || e.type === 'kill' && state.enemies.some(m => m.id === e.id && questMob(state, m))) usedBuilding('map');
             if (e.type === 'interrupted') broken.set(e.id, state.tick);
