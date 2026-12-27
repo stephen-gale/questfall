@@ -11,7 +11,7 @@ export const CHANGE_LOG: LogDay[] = [
     'New Rogue abilities: Slice and Dice, Vanish and Instant Poison',
     'Dodges and misses go by stats, not footwork',
     'A painted zone map with a picture for each quest',
-    'You wade through water, with ripples and a wake, and lava glows, bubbles and spits',
+    'Grass parts, cloaks stream, banners blow, beasts graze, water ripples and lava bubbles',
     'Over 110 more landmarks, and one trainer building for each class in every city',
   ] },
   { day: '2026-12-26', lines: [

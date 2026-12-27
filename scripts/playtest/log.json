@@ -355,7 +355,7 @@
       "ahnruins": {"print":"410a7f3373","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "ahntemple": {"print":"3fef70614b","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "alterac": {"print":"f56f4916bb","day":"2026-12-25","commit":"6779d81b","runs":1},
-      "arathi": {"print":"c047877982","day":"2026-12-25","commit":"6779d81b","runs":1},
+      "arathi": {"print":"99300b5fa6","day":"2026-12-27","commit":"3cd8ce8c","runs":1},
       "arcatraz": {"print":"cb200a7870","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "archavon": {"print":"26b9ec9429","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "auchenai": {"print":"0a974330d6","day":"2026-12-25","commit":"25fc5e3c","runs":1},
@@ -428,7 +428,7 @@
       "moltencore": {"print":"32c58eca83","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "moonglade": {"print":"e6131cbe23","day":"2026-12-25","commit":"6779d81b","runs":1},
       "moonwood": {"print":"01dee3bf30","day":"2026-12-25","commit":"6779d81b","runs":1},
-      "mulgore": {"print":"9f4682f086","day":"2026-12-25","commit":"6779d81b","runs":1},
+      "mulgore": {"print":"dce2b1bc04","day":"2026-12-27","commit":"3cd8ce8c","runs":1},
       "nagrand": {"print":"db7d8c610f","day":"2026-12-25","commit":"6779d81b","runs":1},
       "naxxramas": {"print":"051d88c36a","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "netherstorm": {"print":"e3d2aae25c","day":"2026-12-25","commit":"6779d81b","runs":1},
@@ -440,7 +440,7 @@
       "peaks": {"print":"1861226fc8","day":"2026-12-25","commit":"6779d81b","runs":1},
       "pitofsaron": {"print":"4ac6d23663","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "plague": {"print":"6e2301ae4e","day":"2026-12-25","commit":"6779d81b","runs":1},
-      "plains": {"print":"10067d55af","day":"2026-12-25","commit":"6779d81b","runs":1},
+      "plains": {"print":"e74a649e12","day":"2026-12-27","commit":"3cd8ce8c","runs":1},
       "ragefire": {"print":"c718d04063","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "ramparts": {"print":"4b006a1431","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "razorfendowns": {"print":"78280fd529","day":"2026-12-25","commit":"25fc5e3c","runs":1},
@@ -486,7 +486,7 @@
       "utgardepinnacle": {"print":"381dc624a4","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "violethold": {"print":"dbfaaec69a","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "wailingcaverns": {"print":"e919d45fac","day":"2026-12-25","commit":"25fc5e3c","runs":1},
-      "westfall": {"print":"90eb791c5c","day":"2026-12-27","commit":"2ca0a898","runs":1},
+      "westfall": {"print":"eb54843464","day":"2026-12-27","commit":"3cd8ce8c","runs":1},
       "wetlands": {"print":"3ecbf39c15","day":"2026-12-25","commit":"6779d81b","runs":1},
       "wintergrasp": {"print":"903b909e04","day":"2026-12-25","commit":"6779d81b","runs":1},
       "zangarmarsh": {"print":"6a4eee1b5c","day":"2026-12-25","commit":"6779d81b","runs":1},
@@ -522,7 +522,7 @@
     "buttons": {
       "archer": {"print":"75c0c6cc8d","day":"2026-12-25","commit":"6779d81b","runs":1},
       "dreadknight": {"print":"3c1ee93fec","day":"2026-12-25","commit":"ba8a52df","runs":1},
-      "druid": {"print":"09993707b2","day":"2026-12-25","commit":"6779d81b","runs":1},
+      "druid": {"print":"c8306199cb","day":"2026-12-27","commit":"3cd8ce8c","runs":1},
       "knight": {"print":"b9b50a173a","day":"2026-12-27","commit":"1c8c548c","runs":1},
       "mage": {"print":"c52e25475d","day":"2026-12-27","commit":"1c8c548c","runs":1},
       "paladin": {"print":"f7e4fa220f","day":"2026-12-25","commit":"6779d81b","runs":1},
@@ -532,5 +532,5 @@
       "warlock": {"print":"59a7cb06c2","day":"2026-12-25","commit":"6779d81b","runs":1}
     }
   },
-  "shared": {"play":{"print":"fddc193cdb","day":"2026-12-27","commit":"a245736b"},"screen":{"print":"4bd9bdbe5f","day":"2026-12-27","commit":"2ca0a898"}}
+  "shared": {"play":{"print":"fddc193cdb","day":"2026-12-27","commit":"a245736b"},"screen":{"print":"759db10781","day":"2026-12-27","commit":"3cd8ce8c"}}
 }
