@@ -38,12 +38,12 @@ describe('the fury', () => {
     for (const h of huge) expect(h.damage / plain).toBeCloseTo(1 + FURY.bonus, 0);
     const c = until(b.s, ev => mine(ev).length > 0); expect(mine(c.events)[0].fury).toBeUndefined();
   });
-  it('a pack fills it sooner, and its blows catch the pack too', () => {
+  it('a pack fills it no sooner, and its blows are for the one enemy', () => {
     const pack = () => [foe(100, 0, -1.6), foe(101, 0.7, -1.5), foe(102, -0.7, -1.5), foe(103, 1, -1.2)];
     for (const cls of ['knight', 'mage'] as const) {
       const a = until(fight(cls, pack()), ev => ev.some(e => e.type === 'furyReady'));
-      expect(mine(a.events).filter(h => h.hitstop > 0), cls).toHaveLength(FURY.hits / FURY.most);
-      expect(mine(until(a.s, ev => ev.some(e => e.type === 'furyBlow')).events).filter(h => h.fury).length, cls).toBe(4);
+      expect(mine(a.events), cls).toHaveLength(FURY.hits);
+      expect(mine(until(a.s, ev => ev.some(e => e.type === 'furyBlow')).events).filter(h => h.fury).length, cls).toBe(1);
     }
   });
   it('never runs out with time, and is kept over an update', () => {

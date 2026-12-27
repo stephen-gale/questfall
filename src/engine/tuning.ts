@@ -206,7 +206,6 @@ export const CHARGE = {
   maxTime: 0.5,
   damage: 30,
   stun: 1.1,
-  splash: 1.6, // radius around the impact
   knock: 5,
   hitstop: 0.08,
   recover: 0.2,
@@ -229,28 +228,28 @@ export const AUTO: Record<Style, { speed: number; damage: number; off?: number }
   dual: { speed: 1.8, damage: 29, off: 14.5 },
 };
 /** A swing's animation: the hit lands after `windup`; he can't move until `recover` is over. `reach` is added to both
- *  radii. Two-handed swings also hit `splash` more enemies in reach for half. */
+ *  radii. `caught`: the share of a swing that others take, with a talent that has it catch them. */
 /** The styles' trade: two-handed and dual wield deal more (everything: swings and abilities) and take more than
  *  weapon and shield, which keeps its block and the best parry (as WoW's Defensive against Battle and Berserker). */
 export const STYLE_RISK: Record<Style, { dealt: number; taken: number }> = { shield: { dealt: 1, taken: 1 }, two: { dealt: 1.15, taken: 1.15 }, dual: { dealt: 1.15, taken: 1.15 } };
-export const SWING = { windup: 0.16, recover: 0.26, reach: 1.7, knock: 2, hitstop: 0.05, splash: { shield: 0, two: 1, dual: 0 } as Record<Style, number> };
+export const SWING = { windup: 0.16, recover: 0.26, reach: 1.7, knock: 2, hitstop: 0.05, caught: 0.5 };
 /** Weapon types: `speed` (slower swings hit harder by as much: damage over time stays the same), and what each adds to
- *  auto attacks: a sword's crit chance, an axe's swing also striking another enemy in reach (half damage), a mace's
+ *  auto attacks: a sword's and an axe's crit chance, a mace's
  *  chance to stagger (not a boss), a spear's reach, a fist weapon's chance that its hand strikes `again` at once. */
-export const WEAPON_TYPES: Record<Weapon, { speed: number; crit: number; splash: number; stagger: number; reach: number; again?: number }> = {
-  sword: { speed: 1, crit: 0.05, splash: 0, stagger: 0, reach: 0 },
-  axe: { speed: 1.1, crit: 0, splash: 1, stagger: 0, reach: 0 },
-  mace: { speed: 1.2, crit: 0, splash: 0, stagger: 0.1, reach: 0 },
-  spear: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 1.2 },
-  dagger: { speed: 0.75, crit: 0.03, splash: 0, stagger: 0, reach: 0 }, // (quick, light stabs)
-  fist: { speed: 0.9, crit: 0, splash: 0, stagger: 0, reach: 0, again: 0.05 },
+export const WEAPON_TYPES: Record<Weapon, { speed: number; crit: number; stagger: number; reach: number; again?: number }> = {
+  sword: { speed: 1, crit: 0.05, stagger: 0, reach: 0 },
+  axe: { speed: 1.1, crit: 0.05, stagger: 0, reach: 0 },
+  mace: { speed: 1.2, crit: 0, stagger: 0.1, reach: 0 },
+  spear: { speed: 1, crit: 0, stagger: 0, reach: 1.2 },
+  dagger: { speed: 0.75, crit: 0.03, stagger: 0, reach: 0 }, // (quick, light stabs)
+  fist: { speed: 0.9, crit: 0, stagger: 0, reach: 0, again: 0.05 },
   // Ranged (the Archer's Auto Shot; `speed` as for swings: slower shots hit harder by as much, and no more than that, as a Hunter's race settles which they shoot)
-  bow: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 0 },
-  gun: { speed: 1.15, crit: 0, splash: 0, stagger: 0, reach: 0 },
-  crossbow: { speed: 1.35, crit: 0, splash: 0, stagger: 0, reach: 0 },
+  bow: { speed: 1, crit: 0, stagger: 0, reach: 0 },
+  gun: { speed: 1.15, crit: 0, stagger: 0, reach: 0 },
+  crossbow: { speed: 1.35, crit: 0, stagger: 0, reach: 0 },
   // The Mage's Shoot, the same way: a wand as a bow, a staff slower and harder (and the Druid's, swung in both hands)
-  wand: { speed: 1, crit: 0, splash: 0, stagger: 0, reach: 0 },
-  staff: { speed: 1.35, crit: 0.03, splash: 0, stagger: 0, reach: 0 },
+  wand: { speed: 1, crit: 0, stagger: 0, reach: 0 },
+  staff: { speed: 1.35, crit: 0.03, stagger: 0, reach: 0 },
 };
 /** The swings' animations by style (they take turns; the off hand has its own), and Heroic Strike's and Cleave's. */
 export interface Clip { clip: string; from: number; impact: number; to: number }
@@ -405,7 +404,7 @@ export const ABILITIES = {
   sting: { name: 'Serpent Sting', level: 4, rage: 10, ticks: 4, every: 1, damage: 0.4 }, // poison: each tick (as Rend)
   mark: { name: "Hunter's Mark", level: 14, rage: 0, bonus: 0.04, stacks: 5, time: 20 }, // a passive, as Sunder Armor, from Arcane Shot
   pet: { name: 'Tame Beast', level: 10, rage: 0 }, // a passive: her pet (PET), tamed at the stable master in the city
-  pierce: { name: 'Piercing Shots', level: 18, rage: 0, share: 0.5 }, // (the Mage's Wand Specialization works as it) a passive (as two-handed's splash): Auto Shot's arrow carries on into the next enemy for `share`
+  pierce: { name: 'Wand Specialization', level: 18, rage: 0 }, // (what the Mage's stands in for)
   trap: { name: 'Frost Trap', level: 6, rage: 15, trigger: 2.2, radius: 5, slow: 10, cooldown: 4 }, // set at her feet: the first enemy to come within `trigger` m springs it, slowing the attacks of all within `radius` m for `slow` s (as Thunder Clap)
   rapidfire: { name: 'Rapid Fire', level: 12, rage: 0, damage: 1.6, barrage: 3.5 }, // after she crits: another instant shot (barrage: the Barrage talent's reach round the target, m)
   killshot: { name: 'Kill Shot', level: 26, rage: 0, below: 0.2, damage: 3 }, // a target under 20% health (as Execute)
@@ -416,7 +415,7 @@ export const ABILITIES = {
   missiles: { name: 'Arcane Missiles', level: 10, rage: 20 }, // channelled at her target (CHANNELS); each a Multi-Shot arrow's worth
   ignite: { name: 'Ignite', level: 4, rage: 10 }, // as Serpent Sting: her target burns
   weakness: { name: 'Fire Vulnerability', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Fire Blast's target takes more from everything
-  wandspec: { name: 'Wand Specialization', level: 26, rage: 0 }, // a passive, as Piercing Shots: Shoot's bolts carry on
+  wandspec: { name: 'Wand Specialization', level: 26, rage: 0, bonus: 0.25 }, // a passive: Shoot deals this much more (WoW's)
   nova: { name: 'Frost Nova', level: 6, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round her
   icelance: { name: 'Ice Lance', level: 12, rage: 0 }, // as Rapid Fire: after a crit (WoW's Fingers of Frost)
   pyroblast: { name: 'Pyroblast', level: 34, rage: 0 }, // as Kill Shot: a target under 20% health
@@ -1433,18 +1432,14 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = { ...MOBS, ...Object.fromEnt
 /** Last Stand's action pace (Steve 2026-12-19: Diablo 3's loop, all about slaying): each camp's slot is a pack of
  *  `pack` ([from your level, how many]: they grow as you do, Steve 2026-12-23, "power you can see"; the heavies, who can't be
  *  interrupted, stay at the first; each of a bigger pack's blows (first ÷ its size) to the power `ease` as hard); mobs have `hp` of their health and deal `damage` of their damage, and each gives `xp` of its XP (there are
- *  `pack` times as many); swings come `swing` times as often and every one cuts through up to `splash` others in reach
- *  (`reach` further) for `share` of it; each kill gives back `heal` of your health; `gcd` is the global cooldown; a body by you gives up what's in it `loot` s
+ *  `pack` times as many); swings come `swing` times as often
+ *  and `reach` m further, on their one target (Steve 2026-12-27: "We need the aoe abilities to mean something"); each kill gives back `heal` of your health; `gcd` is the global cooldown; a body by you gives up what's in it `loot` s
  *  after it falls (no Loot button). */
-export const ARPG = { pack: [[1, 3], [20, 4]] as [number, number][], out: 2, crowd: 3, ease: 0.5, hp: 0.45, damage: 0.55, xp: 4, kill: 11, boss: 2.5, swing: 0.6, splash: 6, share: 0.35, early: 0.6, reach: 0.6, heal: 0.08, loot: 0.5, lie: 2.3, // (lie: s from a green or better leaving a mob till it can be picked up: 1.25 in the air, the rest on the ground, its light seen (Steve 2026-12-20) and its name read)
-  /** Moves for packs (Steve 2026-12-20, "do all, as long as classes stay balanced and consistent"). `dot`: every class's
-   *  level-4 DoT (Rend and its twins) also takes hold on the `spread` nearest others within `radius` m of the target, one
-   *  more with each rank past the first; Consecration instead burns everything within `ground` m of where it's laid.
-   *  `area`: Rain of Fire and Holy Nova hit everything within this many m of the target, `areaTalent` m more a rank of
-   *  their Improved talents (the other Multi-Shot twins: ABILITIES.multishot.targets). `burst`: an Auto Shot or wand bolt also hits the `targets` nearest others within
-   *  `radius` m of where it lands for `share` (ranged's answer to the swings' `splash`). `control`: Frost Trap, Frost
+export const ARPG = { pack: [[1, 3], [20, 4]] as [number, number][], out: 2, crowd: 3, ease: 0.5, hp: 0.45, damage: 0.55, xp: 4, kill: 11, boss: 2.5, swing: 0.6, reach: 0.6, heal: 0.08, loot: 0.5, lie: 2.3, // (lie: s from a green or better leaving a mob till it can be picked up: 1.25 in the air, the rest on the ground, its light seen (Steve 2026-12-20) and its name read)
+  /** Moves for packs (Steve 2026-12-20, "do all, as long as classes stay balanced and consistent"). `area`: Rain of Fire and Holy Nova hit everything within this many m of the target, `areaTalent` m more a rank of
+   *  their Improved talents (the other Multi-Shot twins: ABILITIES.multishot.targets). `control`: Frost Trap, Frost
    *  Nova, Psychic Scream, Howl of Terror and Earthbind Totem deal this many shots' damage to all they catch. */
-  dot: { spread: 2, radius: 6, ground: 4 }, area: 5, areaTalent: 1, burst: { targets: 6, radius: 3 }, control: 0.5,
+  area: 5, areaTalent: 1, control: 0.5,
   /** Rain of Fire's fireballs (Steve 2026-12-23): the target's lands `first` s after the cast, each further enemy's `step` s
    *  after the last, none later than `last`. */
   rain: { first: 0.4, step: 0.06, last: 0.8 } };
@@ -1455,7 +1450,7 @@ export const ARPG = { pack: [[1, 3], [20, 4]] as [number, number][], out: 2, cro
  *  took a third of your health already in two), and a kill gives back `heal` of your health where a dungeon's gives ARPG.heal.
  *  A rare elite's or an outlaw's are as hard as the rest's, no harder; a boss and whoever fights beside him, and a mob's blows on your pet, are as they were.
  *  `bear`: a Druid in Bear Form, with no shield to block with, takes this share of it (WoW's thick hide): below 20 she fell five times as often as a Warrior. */
-export const FIELD = { blow: [[1, 1.25], [10, 2.5]] as [number, number][], like: 16, close: 0.6, heal: 0.03, bear: 0.65 };
+export const FIELD = { blow: [[1, 1.25], [10, 2.5]] as [number, number][], like: 16, close: 0.6, heal: 0.03, bear: 0.55 };
 
 /** How tough an ordinary mob is beside its health above (Steve 2026-12-25, "WoW pace and WoW packs"): [level, times], straight
  *  between them, so one lasts about 6 s of your moves at every level (yours grow faster than its health does from 40 on).
@@ -1463,8 +1458,8 @@ export const FIELD = { blow: [[1, 1.25], [10, 2.5]] as [number, number][], like:
  *  ogre's: about 4 s to his 11). Each of a camp's two or three has `pair` or `three` of it. Dungeons' and raids', who come in
  *  packs, have `deep` of it, [how hard the dungeon is (Step.hard), share], its bosses `boss` of theirs, and whoever fights beside a boss `aid`: in a set the skills do
  *  most of the work, and there are fewer of them now. A quest's boss has his own (bossHp). */
-export const TOUGH = { at: [[1, 3], [5, 4.3], [10, 3.7], [20, 3.6], [30, 4.5], [40, 6.4], [50, 8], [60, 9.4]] as [number, number][], like: 150, close: 0.4, pair: 0.8, three: 0.62, aid: [[1, 0.28], [10, 0.16], [30, 0.11]] as [number, number][],
-  deep: [[1, 0.42], [10, 0.28], [30, 0.21], [80, 0.19]] as [number, number][], boss: [[1, 0.5], [10, 0.4], [30, 0.36], [70, 0.34]] as [number, number][] };
+export const TOUGH = { at: [[1, 3], [5, 4.3], [10, 3.7], [20, 3.6], [30, 4.5], [40, 6.4], [50, 8], [60, 9.4]] as [number, number][], like: 150, close: 0.4, pair: 0.72, three: 0.5, aid: [[1, 0.28], [10, 0.16], [30, 0.11]] as [number, number][],
+  deep: [[1, 0.34], [10, 0.22], [30, 0.17], [80, 0.155]] as [number, number][], boss: [[1, 0.5], [10, 0.4], [30, 0.36], [70, 0.34]] as [number, number][] };
 /** A table's value at `n`: straight between its rows, its ends' beyond them. */
 export const between = (at: [number, number][], n: number) => {
   const k = at.findIndex(([l]) => l >= n);
@@ -1506,7 +1501,6 @@ const CROWDS = /^(imp|kobold|murloc|gnoll|mirefin|gorloc|wretched|zombie|ghoul|m
  *  for their second move (`coin`, MONEY.train at level 2). (A swarm of ten until Steve chose WoW's packs, 2026-12-25.) */
 /** What an auto attack does to the others it catches, as a share of the blow: a good deal at first, with few skills to
  *  use, less by level 20, when hitting a crowd is what your skills are for (Steve 2026-12-23). */
-export const splashShare = (level: number) => ARPG.early + (ARPG.share - ARPG.early) * Math.max(0, Math.min(1, (level - 5) / 15));
 /** A pack's leader (Steve 2026-12-23; dungeons and raids only, 2026-12-24): from `level`, this share of whole packs of three or more is led by a tougher one,
  *  `hp` times as hardy and worth `xp` times as much. Now and then he winds up one great blow (LEADER_MOVES, guardians.ts),
  *  a cast you can see: stun or interrupt him, take it on a shield, or bear it. */
