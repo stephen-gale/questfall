@@ -120,7 +120,7 @@ const guideOn = () => localStorage.getItem(GUIDE_KEY) === '1';
 /** The active quest's arrow head round him (Settings, on unless switched off: Steve 2026-12-19). */
 const QARROW_KEY = 'laststand-quest-arrow';
 const qArrowOn = () => localStorage.getItem(QARROW_KEY) !== '0';
-/** Helper tips (Steve 2026-12-20, Settings): the bag-full reminder and the red lines for an ability not ready or short of its resource. */
+/** Helper tips (Steve 2026-12-20, Settings): the bag-full reminder and the red line for an ability short of its resource. */
 const TIPS_KEY = 'laststand-tips';
 const tipsOn = () => localStorage.getItem(TIPS_KEY) !== '0';
 /** Every dungeon and raid open, for trying them out (Settings → Gameplay). */
@@ -898,14 +898,16 @@ async function start() {
   const bagFullTip = () => { const n = performance.now(); if (!tipsOn() || n - bagTipAt < 60000) return; bagTipAt = n; showBanner('Bag full', 'Sell at the market'); };
   /** A red line at the top, as WoW's errors ("You are too far away!"), fading after a moment. */
   const showErr = (text: string) => { errEl.textContent = text; errEl.classList.remove('show'); void errEl.offsetWidth; errEl.classList.add('show'); };
-  /** Why a pressed ability didn't go, in WoW's words (red at the top, as `showErr`); nothing for a move that simply
+  /** A move still cooling: never said (Steve 2026-12-27), its button shows it. */
+  const COOLING = 'cooling';
+  /** Why a pressed ability didn't go, in WoW's words (red at the top, as `showErr`), or `COOLING`; nothing for a move that simply
    *  isn't up (Overpower without a dodge). */
   const whyNot = (id: AbilityId): string => {
     const p = state.player, m = mods(state), base = TWIN[id] ?? id, tgt = state.enemies.find(e => e.id === p.target && e.state !== 'dead');
     const sk = skillOf(id);
     if (sk?.pet || sk?.petNext) if (!state.pet || state.pet.state === 'down') return 'You have no pet.';
     if (sk?.aim === 'self' && !sk.damage && !sk.next && !(p.cds?.[id])) { if (sk.heal && p.hp >= p.maxHp) return 'You are at full health.'; if (sk.guard && (p.shield ?? 0) >= Math.round(p.maxHp * sk.guard)) return 'Your shield still holds.'; }
-    if (!chargesLeft(p, m, id)) return 'Ability is not ready yet.';
+    if (!chargesLeft(p, m, id)) return COOLING;
     if (p.rage < m.cost(id)) return `Not enough ${RES[barOf(CLS, state.style)].toLowerCase()}`;
     if (base === 'charge' && CLS !== 'paladin' && tgt && Math.hypot(tgt.pos.x - p.pos.x, tgt.pos.z - p.pos.z) < CHARGE.min) return 'Target too close.';
     if (!inRangeFor(state, id)) return tgt ? 'Out of range.' : 'You have no target.';
@@ -915,7 +917,7 @@ async function start() {
    *  button is always one of the class's builders (`bigsOf`), so it always brings some of whatever the class spends. */
   let told: { words: string; left: number } | null = null;
   const teach = (id: AbilityId, why: string) => {
-    const which = why.startsWith('Not enough') ? 'short' : id === BIG && why === 'Ability is not ready yet.' ? 'cool' : null;
+    const which = why.startsWith('Not enough') ? 'short' : id === BIG && why === COOLING ? 'cool' : null;
     if (!which || !tipsOn() || state.level >= HINT.veteran || profile.hints?.includes(which)) return false;
     const res = RES[barOf(CLS, state.style)];
     usedBuilding(which); told = { left: HINT.told, words: which === 'cool' ? `${NAMES[BIG]} has a cooldown` : `Not enough ${res}\nUse ${NAMES[BIG]} to generate` };
@@ -924,8 +926,8 @@ async function start() {
   /** Pressed too soon: the reason. */
   const notReady = (id: AbilityId) => {
     const why = whyNot(id);
-    if (why && teach(id, why)) return;
-    const tip = why === 'Ability is not ready yet.' || why.startsWith('Not enough'); // (helper tips: off in Settings)
+    if (why && teach(id, why) || why === COOLING) return;
+    const tip = why.startsWith('Not enough'); // (helper tips: off in Settings)
     if (why && !(tip && !tipsOn()) && !(id === BIG && (why === 'Out of range.' || why === 'You have no target.'))) showErr(why); // (the big button's a double tap for auto-run too: no red line for that)
   };
   /** Every new character's first hint is how to move (Steve 2026-12-26: "It should be the movement controls"), gone at their first step; the next waits till `HINT.moved` s

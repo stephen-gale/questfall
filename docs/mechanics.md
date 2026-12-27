@@ -1468,9 +1468,9 @@ block button, no parry window.
   to your next swing. **Tap an enemy** to make it your target (auto attack turns on at it). A red
   glow breathes round the screen's edge while it's on, and a small disc with his weapon pulses on his portrait's lower
   right (as WoW's Attack button flashing).
-- **Pressed too soon** (as WoW's red errors at the top): "Ability is not ready yet." (cooling), "Not enough rage"
+- **Pressed too soon** (as WoW's red errors at the top): "Not enough rage"
   (energy, mana, focus), "Target too close." (Charge), "Out of range." or "You have no target." (not for the big
-  button, whose double tap is auto-run's). **New players' hints** (Steve, 2026-12-24, after Diablo Immortal's; `src/ui/hints.ts`, `HINT` in
+  button, whose double tap is auto-run's); nothing for a move still cooling, its button shows it (Steve 2026-12-27). **New players' hints** (Steve, 2026-12-24, after Diablo Immortal's; `src/ui/hints.ts`, `HINT` in
   `tuning.ts`): one line over the frames naming the next thing to do, only once it's gone undone 4 s (1 s in a fight),
   never pausing, always in the same place, gone when it's done, and whatever it names lit gold and pulsing: move (with a **ghost stick** over the big button, till he moves),
   tap the board to take quests, follow the gold arrow, press the big button when it lights

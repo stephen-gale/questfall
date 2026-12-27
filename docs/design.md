@@ -1123,3 +1123,4 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 | 2026-12-27 | **The quest list and the achievement pop-up stay as they are** (Steve: "No change to quest and achievement pop up") | A panel and plain lettering were offered |
 | 2026-12-27 | **The loading screen's word and bar on the hints' gradient** (Steve: "add a gradient behind the Loading and progress bar. Similar to the new hints ui") | The same dark band fading out at both ends, between the same two gold lines (`#loading div.load`, `index.html`) |
 | 2026-12-27 | **Only the town is named on the zone's map** (Steve: "All the names makes it look very busy") | Tapping anywhere you've been says what that place is called |
+| 2026-12-27 | **No red line for an ability still cooling** (Steve: "Remove ability is not ready yet text") | "Not enough rage", "Out of range." and the rest stay, as does a new character's one-off "Charge has a cooldown" |
