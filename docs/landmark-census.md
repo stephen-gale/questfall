@@ -1,0 +1,67 @@
+# Landmark census: what WoW has in each zone, and what of it we have
+
+Steve, 2026-12-27: "Sentinel hill is missing its iconic watch tower. Review how this slipped through and figure out a way to identify other missing
+landmarks, then build them".
+
+**How it slipped through.** Every landmark census before this one started from our own list of places (`scripts/wow-maps/marks.txt`), and that list
+gives a zone's settlement only in its heading. So the places *between* the towns were counted and the towns never were. The Horde's towns were
+reviewed from pictures on 2026-12-25 (`docs/horde-towns.md`); the Alliance's and the neutral ones kept the shared houses and a generic great
+building, which at Sentinel Hill was a windmill. And checking the game against our own list could only ever find what the list already knew of.
+
+**How gaps are found now.** The other way round: from WoW's list to ours. Each zone's Subregions list on Warcraft Wiki (warcraft.wiki.gg) was read for
+all 61 zones and is kept in `scripts/wow-maps/places.txt`; every place on it is a landmark of ours, the town, or has its reason for not being.
+`src/engine/census.test.ts` fails when a place on it is none of these, and when a town has neither its own building (`OWN`, `settlements.ts`) nor the
+reason WoW's has none (`PLAIN`). A new zone needs both.
+
+## Each town's own building
+
+Built 2026-12-27 (`scripts/blender/lm_towns.py`, `lm_towns2.py`), each from the picture named (Warcraft Wiki's; Blizzard's, so not kept here), and
+checked against it side by side and in the game. The Horde's towns: `docs/horde-towns.md`.
+
+| Zone | Town | What it's known by | Ours | Picture |
+|---|---|---|---|---|
+| Elwynn Forest | Goldshire | the Lion's Pride Inn: blue sagging roof, brick chimney, hanging sign | `lm_pt_lionspride` | `Lion's_Pride_Inn, Goldshire` |
+| Westfall | Sentinel Hill | Sentinel Tower: round pale stone, black slits under a flaring crown | `lm_pt_senttower` | `Sentinel_Tower, Sentinel_Hill` |
+| Redridge Mountains | Lakeshire | the town hall: red roofs, timbered clock tower | `lm_pt_lakehall` | `Lakeshire_Town_Hall, Lakeshire` |
+| Duskwood | Darkshire | the town hall: the same, grey and slate, its windows lit | `lm_pt_darkhall` | `Darkshire_Town_Hall, Darkshire` |
+| Hillsbrad Foothills | Southshore | the town hall: brown roofs, open belfry | `lm_pt_southhall` | `Southshore_Town_Hall, Southshore` |
+| Dun Morogh | Kharanos | the distillery: a stone slab under snow, a keg on the roof | `lm_pt_thunderbrew` | `Thunderbrew_Distillery, Kharanos` |
+| Loch Modan | Thelsamar | the Stoutlager Inn: the same slab, grass on its drum | `lm_pt_stoutlager` | `Stoutlager_Inn, Thelsamar` |
+| Wetlands | Menethil Harbor | the keep: two round towers under teal caps | `lm_pt_menethilkeep` | `Menethil_Keep, Menethil_Harbor` |
+| Dustwallow Marsh | Theramore Isle | Foothold Citadel: the same keep, blue | `lm_pt_foothold` | `Foothold_Citadel, Theramore` |
+| Blasted Lands | Nethergarde Keep | the keep: violet stone walls, a tower with a red cap | `lm_pt_nethergarde` | `Nethergarde, Nethergarde2` |
+| Eastern Plaguelands | Light's Hope Chapel | the chapel: a steep tiled roof, a tall narrow belfry, sandbags | `lm_pt_lhchapel` | `Light's_Hope_Chapel` |
+| Searing Gorge | Thorium Point | the Brotherhood's iron-banded watchtower | `lm_pt_thoriumtower` | `Thorium_Point` |
+| Burning Steppes | Morgan's Vigil | the ruined tower the camp is pitched under | `lm_pt_morganruin` | `Morgan's_Vigil` |
+| Stranglethorn Vale | Booty Bay | plank houses on stilts, a crow's-nest tower | `lm_pt_bootybay` | `Booty_Bay` |
+| Tanaris | Gadgetzan | a plated dome with a spanner on it | `lm_pt_gadgetzan` | `Gadgetzan` |
+| Winterspring | Everlook | the same dome in snow, a mallet on it | `lm_pt_everlook` | `Everlook` |
+| Teldrassil | Dolanaar | a tree-tower inn, two tiers of violet roof | `lm_pt_dolanaar` | `Dolanaar` |
+| Darkshore | Auberdine | the long inn under a blue saddle roof with curling horns | `lm_pt_auberdine` | `Auberdine` |
+| Ashenvale | Astranaar | the inn behind the moon gate | `lm_pt_astranaar` | `Astranaar` |
+| Moonglade | Nighthaven | the great hall, green roofed | `lm_pt_nighthaven` | `Nighthaven` |
+| Felwood | Emerald Sanctuary | a hide tepee beside a green-roofed lodge | `lm_pt_sanctuary` | `Emerald_Sanctuary` |
+| Desolace | Nijel's Point | the pale round tower among broken columns | `lm_pt_nijeltower` | `Nijel's_Point` |
+| Silithus | Cenarion Hold | the square plank keep with horned eaves | `lm_pt_cenhold` | `Cenarion_Hold` |
+| Zangarmarsh | Cenarion Refuge | the same keep in blue | `lm_pt_cenrefuge` | `Cenarion_Refuge` |
+| Feralas | Feathermoon Stronghold | a tree tower, green roofed | `lm_pt_feathermoon` | `Feathermoon_Stronghold` |
+| Stonetalon Mountains | Stonetalon Peak | a ring of white columns | `lm_pt_stonecolonnade` | `Stonetalon_Peak` |
+| Thousand Needles | Thalanaar | a small violet pagoda | `lm_pt_thalanaar` | `Thalanaar` |
+| Hellfire Peninsula | Honor Hold | the round keep under a jagged red roof | `lm_pt_honorhold` | `Honor_Hold` |
+| Terokkar Forest | Allerian Stronghold | a white tower with a gold wing curling up it | `lm_pt_allerian` | `Allerian, Allerian2` |
+| Nagrand | Telaar | a brown draenei hull split round a crystal | `lm_pt_telaar` | `Telaar` |
+| Blade's Edge Mountains | Sylvanaar | a tree tower, teal roofed | `lm_pt_sylvanaar` | `Sylvanaar` |
+| Netherstorm | Area 52 | the rocket on its pad | `lm_pt_rocket` | `Area_52` |
+| Shadowmoon Valley | Wildhammer Stronghold | the green gates in a dwarven wall | `lm_pt_wildhammer` | `Wildhammer_Stronghold, Wildhammer_Keep` |
+| Borean Tundra | Valiance Keep | a round timbered tower house with a lookout | `lm_pt_northkeep` | `Valiance_Keep` |
+| Howling Fjord | Valgarde | the same | `lm_pt_northkeep` | none of its own; Valiance_Keep shows the same buildings |
+| Dragonblight | Wintergarde Keep | the same under snow | `lm_pt_northkeepsnow` | none of its own; Valiance_Keep |
+| Grizzly Hills | Amberpine Lodge | the lodge and its flaring timber tower | `lm_pt_amberpine` | `Amberpine_Lodge` |
+| Zul'Drak | The Argent Stand | a troll ziggurat with a brazier on top | `lm_pt_argentstand` | `The_Argent_Stand` |
+| The Storm Peaks | K3 | a goblin dome with a green bottle on it | `lm_pt_kthree` | `K3` |
+| Icecrown | The Argent Vanguard | the green-timbered gate towers | `lm_pt_argentgate` | `Argent_Vanguard` |
+| Crystalsong Forest | Dalaran | the Violet Citadel's spires | `lm_pt_violetcitadel` | `Violet_Citadel, Dalaran_Northrend` |
+
+To add one: build it, `node scripts/landmarks.mjs <dir>`, its row in `pactSolids.ts` (`scripts/blender/solid.py`), in `TALL` (`pactTowns.ts`) if it's over
+6 m, its light in `PACT_LAMPS` (`src/ui/light.ts`), then `OWN`; then `doorways.mjs` and `surfaces.mjs`. It stands facing the camera, along the back of the
+town on its WoW side, with no house in front of it while there's room elsewhere (`known`, `layTown`).

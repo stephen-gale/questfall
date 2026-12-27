@@ -69,11 +69,11 @@ const DRESS: Record<SettleStyle, Bit[]> = {
 
 /** A zone's settlement: its style, its banners' colour, the big building it's sure to have, how many hide tents stand
  *  among its houses, and whether its wall (WALLED, town.ts) is a palisade of stakes. */
-export interface Settle { style: SettleStyle; banner: 'blue' | 'red' | 'green' | 'yellow'; big?: 'church' | 'lumbermill' | 'windmill' | 'blacksmith'; tents?: number; stakes?: boolean; /** Which side of it things stand on, as in WoW's (townLies.ts). */ lie?: Lie; /** The Horde's own buildings, where it's a town of theirs (pactTowns.ts), in place of the pack's houses. */ kit?: Kit }
+export interface Settle { style: SettleStyle; banner: 'blue' | 'red' | 'green' | 'yellow'; big?: 'church' | 'lumbermill' | 'windmill' | 'blacksmith'; tents?: number; stakes?: boolean; /** Which side of it things stand on, as in WoW's (townLies.ts). */ lie?: Lie; /** The building WoW's town is known by (`OWN`, below). */ own?: string; /** The Horde's own buildings, where it's a town of theirs (pactTowns.ts), in place of the pack's houses. */ kit?: Kit }
 const s = (style: SettleStyle, banner: Settle['banner'], big?: Settle['big'], tents = 0, stakes = false): Settle => ({ style, banner, big, tents, stakes });
 /** Each settlement after its WoW town (a dungeon's camp after the country round its way in). */
 export const SETTLES: Record<string, Settle> = {
-  plains: s('farm', 'blue', 'blacksmith'), westfall: s('straw', 'red', 'windmill'), redridge: s('lake', 'blue', 'church'), mulgore: s('hide', 'red', 'windmill', 3),
+  plains: s('farm', 'blue', 'blacksmith'), westfall: s('straw', 'red', 'church'), redridge: s('lake', 'blue', 'church'), mulgore: s('hide', 'red', 'windmill', 3),
   haunted: s('gloom', 'blue', 'church'), silverpine: s('gloom', 'green', 'church'), tirisfal: s('gloom', 'yellow', 'windmill'), deadwind: s('gloom', 'red', 'church'),
   dunmorogh: s('snowy', 'blue', 'blacksmith'), alterac: s('snowy', 'red', 'lumbermill'), snow: s('snowy', 'yellow', 'blacksmith'),
   lochmodan: s('highland', 'blue', 'blacksmith'), arathi: s('highland', 'red', 'church'), hillsbrad: s('lake', 'yellow', 'church'), hinterlands: s('highland', 'yellow', 'lumbermill'),
@@ -90,7 +90,7 @@ export const SETTLES: Record<string, Settle> = {
   borean: s('harbour', 'blue', 'blacksmith'), howlingfjord: s('highland', 'blue', 'church'), dragonblight: s('snowy', 'blue', 'church'), grizzly: s('wood', 'blue', 'lumbermill', 2), zuldrak: s('dust', 'yellow', 'church', 3),
   sholazar: s('fern', 'green', 'lumbermill', 3, true), stormpeaks: s('ember', 'green', 'blacksmith', 2), icecrown: s('snowy', 'yellow', 'church', 3), crystalsong: s('elven', 'blue', 'church'), wintergrasp: s('snowy', 'red', 'blacksmith', 3, true),
   // Outland's.
-  hellfire: s('ember', 'blue', 'blacksmith'), zangarmarsh: s('marsh', 'green', 'lumbermill', 2), terokkar: s('wood', 'blue', 'lumbermill', 2), nagrand: s('dust', 'blue', 'windmill', 2), bladesedge: s('elven', 'blue', 'lumbermill', 2), netherstorm: s('sand', 'red', 'blacksmith', 2), shadowmoon: s('highland', 'yellow', 'blacksmith', 2),
+  hellfire: s('ember', 'blue', 'blacksmith'), zangarmarsh: s('marsh', 'green', 'lumbermill', 2), terokkar: s('wood', 'blue', 'lumbermill', 2), nagrand: s('dust', 'blue', 'church', 2), bladesedge: s('elven', 'blue', 'lumbermill', 2), netherstorm: s('sand', 'red', 'blacksmith', 2), shadowmoon: s('highland', 'yellow', 'blacksmith', 2),
   // The dungeons' camps.
   ramparts: s('ember', 'blue'), bloodfurnace: s('ember', 'green'), shatteredhalls: s('ember', 'red'), slavepens: s('marsh', 'blue'), underbog: s('marsh', 'yellow'), steamvault: s('marsh', 'red'),
   manatombs: s('gloom', 'blue'), auchenai: s('gloom', 'red'), sethekk: s('gloom', 'yellow'), shadowlab: s('gloom', 'green'), oldhillsbrad: s('lake', 'yellow'), blackmorass: s('marsh', 'green'),
@@ -105,6 +105,25 @@ export const SETTLES: Record<string, Settle> = {
   crypt: s('blight', 'green'), stratholmeliving: s('blight', 'red'), stratholmedead: s('blight', 'yellow'),
 };
 for (const [k, kit] of Object.entries(SHARED_KITS)) SETTLES[k].kit = kit;
+/** The building each town is known by in WoW (Steve 2026-12-27: "Sentinel hill is missing its iconic watch tower"), standing among the houses
+ *  every town shares: `lm_pt_<id>`, scripts/blender/lm_towns.py and lm_towns2.py. The pictures, and the places WoW gave none: docs/landmark-census.md. */
+export const OWN: Record<string, string> = {
+  plains: 'lionspride', westfall: 'senttower', redridge: 'lakehall', haunted: 'darkhall', hillsbrad: 'southhall', dunmorogh: 'thunderbrew', lochmodan: 'stoutlager', wetlands: 'menethilkeep', dustwallow: 'foothold', blastedlands: 'nethergarde',
+  epl: 'lhchapel', searinggorge: 'thoriumtower', peaks: 'morganruin', jungle: 'bootybay', desert: 'gadgetzan', snow: 'everlook',
+  teldrassil: 'dolanaar', darkshore: 'auberdine', moonwood: 'astranaar', moonglade: 'nighthaven', felwood: 'sanctuary', desolace: 'nijeltower', silithus: 'cenhold',
+  hellfire: 'honorhold', zangarmarsh: 'cenrefuge', terokkar: 'allerian', nagrand: 'telaar', bladesedge: 'sylvanaar', netherstorm: 'rocket', shadowmoon: 'wildhammer',
+  borean: 'northkeep', howlingfjord: 'northkeep', dragonblight: 'northkeepsnow', grizzly: 'amberpine', zuldrak: 'argentstand', stormpeaks: 'kthree', icecrown: 'argentgate', crystalsong: 'violetcitadel',
+};
+/** The same of the Alliance's towns in the Horde's country. */
+export const CAMP_OWN: Record<string, string> = { canyons: 'stonecolonnade', thousandneedles: 'thalanaar', forest: 'feathermoon' };
+/** The towns WoW gave no such building, and what stands there. */
+export const PLAIN: Record<string, string> = {
+  arathi: 'Refuge Pointe: tents by a broken wall', alterac: "Chillwind Point: the Argent Dawn's tents", plague: "Chillwind Camp: the Argent Dawn's tents", hinterlands: "Aerie Peak: the gryphon, a landmark of the zone's own", crater: "Marshal's Refuge: tents by a cave",
+  cove: 'Talrendis Point: a few tents and lamps', deadwind: 'no town in WoW', sholazar: "Nesingwary Base Camp: hunters' tents", wintergrasp: 'Valiance Landing: a camp',
+  // (The Alliance's in the Horde's country: scouts by a landmark that's there already, and the draenei's Harborage, a camp of tents.)
+  durotar: 'scouts by Tiragarde Keep', barrens: 'scouts by Northwatch Hold', mulgore: "scouts by Bael'dun", badlands: "scouts by Hammertoe's Digsite", swamp: 'The Harborage: tents', silverpine: 'scouts by Ambermill', tirisfal: 'scouts in a vale',
+  eversong: 'scouts at the pass', ghostlands: "scouts by An'daroth",
+};
 /** The Horde's own towns (maps/pact.ts), dressed in the style of the country round them. */
 const PACT_STYLE: Record<string, SettleStyle> = {
   hillsbrad: 'gloom', plague: 'blight', howlingfjord: 'gloom', arathi: 'clay', alterac: 'snowy', hinterlands: 'palm', peaks: 'ember', moonwood: 'wood', desolace: 'palm',
@@ -119,6 +138,7 @@ const CAMP_SETTLES: Record<string, Settle> = {
 };
 const DEATHLESS = new Set(['hillsbrad', 'plague', 'howlingfjord']);
 const PACT_SETTLES: Record<string, Settle> = Object.fromEntries(Object.entries(PACT_STYLE).map(([k, style]) => [k, { ...s(style, DEATHLESS.has(k) ? 'green' : 'red'), kit: PACT_KITS[k] }]));
+for (const [all, own] of [[SETTLES, OWN], [CAMP_SETTLES, CAMP_OWN]] as const) for (const [k, id] of Object.entries(own)) all[k].own = id;
 for (const [all, lies] of [[SETTLES, LIES], [PACT_SETTLES, PACT_LIES], [CAMP_SETTLES, CAMP_LIES]] as const) for (const [k, lie] of Object.entries(lies)) all[k].lie = lie;
 /** A zone's settlement, as a side finds it. */
 export const settleOf = (k: string, side: Faction): Settle | undefined => awayOf(k, side) ?? SETTLES[k];

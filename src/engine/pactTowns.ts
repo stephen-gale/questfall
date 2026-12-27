@@ -92,7 +92,9 @@ export const PACT_KITS: Record<string, Kit> = {
 };
 
 /** The ones tall enough to hide what's behind them (over 6 m): only ever along the back of the town. */
-const TALL = new Set(['inn', 'warhall', 'tepee', 'zeptower', 'watch', 'brillhall', 'brillchapel', 'gothinn', 'gothtower', 'gothpost', 'ironhold', 'irontower', 'trolhall', 'trolwatch', 'cragden', 'campinn', 'campwatch', 'frostkeep', 'ogrewatch', 'fwinn', 'fwspire', 'trinn', 'trtower', 'bltower', 'ebdais']);
+const TALL = new Set(['inn', 'warhall', 'tepee', 'zeptower', 'watch', 'brillhall', 'brillchapel', 'gothinn', 'gothtower', 'gothpost', 'ironhold', 'irontower', 'trolhall', 'trolwatch', 'cragden', 'campinn', 'campwatch', 'frostkeep', 'ogrewatch', 'fwinn', 'fwspire', 'trinn', 'trtower', 'bltower', 'ebdais',
+  'senttower', 'lakehall', 'darkhall', 'southhall', 'menethilkeep', 'foothold', 'nethergarde', 'lhchapel', 'thoriumtower', 'morganruin', 'bootybay', 'dolanaar', 'auberdine', 'nighthaven', 'astranaar', 'sanctuary', 'nijeltower', 'cenhold', 'cenrefuge', 'feathermoon', 'sylvanaar', 'thalanaar',
+  'gadgetzan', 'everlook', 'kthree', 'rocket', 'honorhold', 'allerian', 'telaar', 'northkeep', 'northkeepsnow', 'amberpine', 'argentstand', 'violetcitadel']);
 export const isTall = (id: string) => TALL.has(id);
 const idOf = (kind: string) => /^(?:t_[a-z]+_pt|lm_pt_)(\w+)$/.exec(kind)?.[1] ?? '';
 /** The model of one of their pieces (ui/world.ts). */
@@ -101,7 +103,9 @@ export const pactModel = (kind: string) => (/^t_[a-z]+_pt\w+$/.test(kind) ? `lm_
 export const pactSolids = (kind: string) => PACT_SOLIDS[idOf(kind)] ?? [];
 export const pactDoor = (kind: string): number | undefined => {
   const s = PACT_SOLIDS[idOf(kind)];
-  return s && Math.max(...s.filter(([x]) => Math.abs(x) < 1.2).map(([, z, r]) => z + r));
+  if (!s) return undefined;
+  const mid = s.filter(([x]) => Math.abs(x) < 1.2); // (or, with its door to one side, whatever reaches the middle)
+  return Math.max(...(mid.length ? mid : s.filter(([x, , r]) => Math.abs(x) < r)).map(([, z, r]) => z + r));
 };
 /** How much room one takes (m, from its middle). */
 export const pactRoom = (id: string) => Math.max(...PACT_SOLIDS[id].map(([x, z, r]) => Math.max(Math.abs(x), Math.abs(z)) + r));

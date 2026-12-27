@@ -346,6 +346,8 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   // A settlement's middle is open (GREEN), its buildings round it, each a body's walk and more from the next.
   const village = kind === 'settlement', lie = settle?.lie;
   const onGreen = (p: Vec, rr: number) => village && Math.hypot(Math.max(0, Math.abs(p.x - c.x) - GREEN.x), Math.max(0, c.z - GREEN.n - p.z, p.z - c.z - GREEN.s)) < rr;
+  // (Where the building the town's known by stands, once it does: nothing goes between it and the camera while there's room elsewhere.)
+  let known: { x: number; z: number; rr: number } | undefined;
   /** Of so many tries, the spot for a building nearest the side it's wanted on, or with the most room about it. */
   const site = (rr: number, way: Way | undefined, tries: number, ok: (p: Vec) => boolean): Vec | null => {
     const want = way && { x: c.x + WAY[way].x * (GREEN.x + rr), z: c.z + WAY[way].z * (GREEN.n + rr) };
@@ -354,6 +356,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       let best: Vec | null = null, score = Infinity;
       for (let k = 0; k < tries; k++) {
         const p = { x: x0 + r() * wide, z: z0 + r() * deep };
+        if (known && apart > 0.8 && p.z > known.z && p.z - known.z < known.rr + rr + 7 && Math.abs(p.x - known.x) < known.rr + rr - 0.5) continue;
         if (onGreen(p, rr - over) || !ok(p) || !room(p, rr) || placed.some(q => Math.hypot(q.x - p.x, q.z - p.z) < q.rr + rr + apart)) continue;
         const sc = want ? Math.hypot(p.x - want.x, p.z - want.z) : -Math.min(6, ...placed.map(q => Math.hypot(q.x - p.x, q.z - p.z) - q.rr - rr));
         if (sc < score) { best = p; score = sc; }
@@ -412,11 +415,11 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     return false;
   };
   // One of the Horde's own buildings (pactTowns.ts): square to the walls, facing its street, but never its back to the camera;
-  // a tall one only along the back of the town.
-  const raise = (kind: string, id: string, way?: Way, back = isTall(id)) => {
+  // a tall one only along the back of the town. `front`: its face to the camera wherever it stands.
+  const raise = (kind: string, id: string, way?: Way, back = isTall(id), front = false) => {
     const rr = pactRoom(id), p = site(rr, way, 600, q => !back || q.z <= c.z - 2);
     if (!p) return false;
-    const turn = Math.round(Math.atan2(c.x - p.x, c.z - p.z) / (Math.PI / 2)), rot = Math.abs(turn) === 2 ? (p.x < c.x ? Math.PI / 2 : -Math.PI / 2) : turn * Math.PI / 2, cos = Math.cos(rot), sin = Math.sin(rot);
+    const turn = Math.round(Math.atan2(c.x - p.x, c.z - p.z) / (Math.PI / 2)), rot = front ? 0 : Math.abs(turn) === 2 ? (p.x < c.x ? Math.PI / 2 : -Math.PI / 2) : turn * Math.PI / 2, cos = Math.cos(rot), sin = Math.sin(rot);
     placed.push({ ...p, rr });
     pieces.push({ kind, ...p, rot, scale: 1, r: 0 });
     for (const [x, z, rs] of pactSolids(kind)) pieces.push({ kind: '_wall', x: p.x + x * cos + z * sin, z: p.z - x * sin + z * cos, rot: 0, scale: 1, r: rs });
@@ -454,9 +457,12 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     for (const [kind, rr] of kit.about ?? []) { const p = site(rr, undefined, 300, () => true); if (p) { placed.push({ ...p, rr }); pieces.push({ kind, ...p, rot: 0, scale: 1, r: rr }); } }
   } else if (village) {
     // (The market, the only place to sell (Steve 2026-12-18), the inn's house and the great building on their own sides, then the other homes. No tavern: the city's is the only one, Steve 2026-12-20.)
+    // (First the building WoW's town is known by, settlements.ts: along the back if there's room, else wherever there is.)
+    const own = settle?.own;
+    if (own) { const kind = `t_home_pt${own}`; if (!raise(kind, own, lie?.hall, true, true)) raise(kind, own, lie?.hall, false, true); known = placed.at(-1); }
     const great = settle?.big ?? pick(['church', 'lumbermill', 'windmill', 'blacksmith']);
     const taken = [lie?.inn, lie?.hall, lie?.fly].flatMap(w => (w ? [WAY[w]] : [])), spare = (['e', 'w'] as const).map(w => [w, taken.reduce((n, t) => n + t.x * WAY[w].x, 0)] as const).sort((a, b) => a[1] - b[1])[0][0];
-    put('market', null, 0, 1, spare); put('home_b', null, 0, 1, lie?.inn); put(great, null, 0, 1, lie?.hall); // (the market, the biggest, first, on the side with least)
+    put('market', null, 0, 1, spare); put('home_b', null, 0, 1, lie?.inn); put(great, null, 0, 1, own ? undefined : lie?.hall); // (the market, the biggest, first, on the side with least)
     for (const k of ['home_a', 'home_b', 'home_a', 'home_b', 'home_a', ...Array<string>(settle?.tents ?? 0).fill('hide')]) put(k, null, 0, 1);
   }
   // A path from each building's door to the nearest street (it faces it), so every door is reached by one.
