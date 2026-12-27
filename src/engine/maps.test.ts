@@ -15,6 +15,7 @@ import { chestSpots } from './chests';
 import { DG_MODEL } from './dungeonModels';
 import { DRESS, madeOf } from './dungeons';
 import { placesOf } from './explore';
+import { markProps } from './landmarks';
 import { BIOME_LABEL, settlementName } from './names';
 import { route } from './nav';
 import { ZONE_RARES } from './rares';
@@ -71,6 +72,7 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     const kinds = m.marks.map(x => x[1]).filter(Boolean);
     expect(kinds.length).toBeGreaterThanOrEqual(3);
     expect(z.marks!.map(x => x.kind).sort()).toEqual([...kinds].sort());
+    expect(z.marks!.filter(x => !markProps(x, () => 0.5).some(p => p.kind !== '_block')).map(x => x.kind), 'named, and nothing stands there').toEqual([]); // (Winterfin's huts, 2026-12-27)
   });
   if (ZONE_RARES[k]) test('every rare elite of its has a camp of its kind to stand in (Steve, 2026-12-23)', () => {
     expect(ZONE_RARES[k].filter(r => !z.camps.some(c => !c.boss && c.enemies.includes(r.of))).map(r => r.name)).toEqual([]);

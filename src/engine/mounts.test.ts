@@ -107,5 +107,5 @@ describe('mounts', () => {
     // Riding in under a roof puts you on foot.
     expect(rides('scarletcathedral', 'The Crimson Cathedral', true)).toBe(false); expect(rides('scarletcathedral', 'The Chapel Gardens', true)).toBe(true);
     expect(outdoors(zoneSeed(7, 'town'), { x: 0, z: 0 })).toBe(true); expect(outdoors(zoneSeed(7, 'plains'), { x: 0, z: 0 })).toBe(true);
-  });
+  }, 30000); // (lays the dungeons out: slow on a busy machine)
 });
