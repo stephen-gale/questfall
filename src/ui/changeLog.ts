@@ -5,6 +5,7 @@ export interface LogDay { /** London's date, as 2026-12-27. */ day: string; line
 
 export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-27', lines: [
+    'A grander level up, with lesser dings for achievements (purple) and new standings (green)',
     'Every zone levels with you through a range',
     'Mobs patrol, and hit harder out in the zones',
     'Resources come only from your Primary, and single-target abilities hit one enemy',
