@@ -2959,7 +2959,7 @@ async function start() {
     show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><h1>Paused</h1>
       <button id="plore" class="alt">Lore Library</button>
       <button id="pstats" class="alt">Settings</button>
-      <button id="quit" class="alt">Main menu</button>
+      <button id="quit" class="alt">Log out</button>
       <button id="resume">Close</button>`); // (Close at the foot, back to the game, as WoW's Return to Game; Steve 2026-12-17)
     $('mute').addEventListener('click', toggleMute);
     $('plore').addEventListener('click', () => loreScreen());
