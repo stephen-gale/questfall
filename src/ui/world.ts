@@ -23,7 +23,7 @@ import { CoverView } from './cover';
 import { FAR_LOOK } from './farLooks';
 import { TINTS } from './tints';
 import { effects, windOf, windy } from './gfx';
-import { heightAt } from './terrain';
+import { floorAt, heightAt } from './terrain';
 import { BEHIND, type Glass, type Seen } from './behind';
 import { Pool, newPools, tiles, type Eye, type Hides } from './cull';
 import { capitalModel, hallAt } from '../engine/capitals';
@@ -589,7 +589,7 @@ export class WorldView {
     yield;
     geo.rotateX(-Math.PI / 2);
     const gp = geo.getAttribute('position');
-    for (let k = 0; k < gp.count; k++) gp.setY(k, heightAt(gp.getX(k), gp.getZ(k)));
+    for (let k = 0; k < gp.count; k++) gp.setY(k, floorAt(gp.getX(k), gp.getZ(k)));
     gridNormals(geo);
     // (In tiles, those off the screen left out; and none where an area's floor covers it whole, or the ground there was
     // painted twice over: well inside the floor's box, clear of its edges. None at all round built halls: halls.ts.)
@@ -657,7 +657,7 @@ export class WorldView {
       yield;
       fgeo.rotateX(-Math.PI / 2);
       { const fp = fgeo.getAttribute('position'), uv = fgeo.getAttribute('uv'), ox = (X0 + W / 2) * CELL, oz = (Z0 + H / 2) * CELL;
-        for (let k = 0; k < fp.count; k++) { fp.setY(k, heightAt(fp.getX(k) + ox, fp.getZ(k) + oz)); uv.setXY(k, 0.5 + fp.getX(k) / Wm, 0.5 - fp.getZ(k) / Hm); }
+        for (let k = 0; k < fp.count; k++) { fp.setY(k, floorAt(fp.getX(k) + ox, fp.getZ(k) + oz)); uv.setXY(k, 0.5 + fp.getX(k) / Wm, 0.5 - fp.getZ(k) / Hm); }
         gridNormals(fgeo); }
       yield;
       const fmat = new THREE.MeshLambertMaterial({ map: tex });

@@ -29,8 +29,6 @@ const L = {
   col: { value: Array.from({ length: LAMPS }, () => new THREE.Vector3()) },
   n: { value: 0 }, // how many are lit
 };
-/** Where you are and the pool's reach, as the shaders have it (water.ts: rings round you). */
-export const HERO = L.hero;
 let night = 0;
 /** The view from behind him (Settings → Camera) sees out to the horizon, where the high one sees 45 m: `on` 1 lets the haze
  *  have the last word far off (the dimness past the pool is under it, or far hills stood dark against a pale sky), and

@@ -1,6 +1,7 @@
 // Screen effects: sparks, slash arcs, ground rings, floating damage numbers and camera shake.
 import * as THREE from 'three';
 import { Comets, Rubble, Smoke } from './burst';
+import { Ripples } from './ripples';
 import { Beams, Marks } from './marks';
 import { heightAt } from './terrain';
 import { bubbleMat, burnMat, LIFTED, ringMat, scorchMat, sparkTexture, sweepMat, tint, veinMat } from './glow';
@@ -34,6 +35,8 @@ export class Fx {
   readonly smoke: Smoke; readonly rubble: Rubble; readonly comets: Comets;
   /** The shapes moves strike with, and what runs from one to another: marks.ts. */
   readonly marks: Marks; readonly beams: Beams;
+  /** What the water does round whoever's in it. */
+  readonly ripples: Ripples;
   shake = new THREE.Vector3();
   private m4 = new THREE.Matrix4(); private v3 = new THREE.Vector3(); private s3 = new THREE.Vector3(); private c3 = new THREE.Color();
   private up = new THREE.Vector3(0, 1, 0); private along = new THREE.Vector3(); private side = new THREE.Vector3(); private eye = new THREE.Vector3();
@@ -44,14 +47,14 @@ export class Fx {
     this.sparkMesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX_SPARKS * 3), 3);
     this.sparkMesh.count = 0; this.sparkMesh.frustumCulled = false;
     this.scene.add(this.sparkMesh);
-    this.smoke = new Smoke(scene, camera); this.rubble = new Rubble(scene, this.smoke); this.comets = new Comets(scene, camera); this.marks = new Marks(scene, camera); this.beams = new Beams(scene, camera);
+    this.smoke = new Smoke(scene, camera); this.rubble = new Rubble(scene, this.smoke); this.comets = new Comets(scene, camera); this.marks = new Marks(scene, camera); this.beams = new Beams(scene, camera); this.ripples = new Ripples(scene);
   }
 
   /** Compile the effects' shaders up front (while loading), so the first hit or Thunderclap doesn't stall to do it. */
   warm(renderer: THREE.WebGLRenderer) {
     const tmp: { mesh: THREE.Mesh; m: THREE.Material; key: string }[] = [THREE.FrontSide, THREE.DoubleSide].map(side => { const { m, key } = this.basic(0xffffff, 0, side); const mesh = new THREE.Mesh(this.geo('warm', () => new THREE.PlaneGeometry(0.01, 0.01)), m); mesh.position.y = -50; this.scene.add(mesh); return { mesh, m, key }; });
     for (const [key, make] of [['sweep', sweepMat], ['ringGlow', ringMat], ['scorch', scorchMat], ['burn', burnMat], ['vein', veinMat], ['bubble', bubbleMat]] as const) { const m = this.mat(key, make), mesh = new THREE.Mesh(this.geo('warm', () => new THREE.PlaneGeometry(0.01, 0.01)), m); mesh.position.y = -50; this.scene.add(mesh); tmp.push({ mesh, m, key }); }
-    const once = [this.smoke, this.rubble, this.comets, this.marks, this.beams].map(o => (o as unknown as { mesh: THREE.InstancedMesh }).mesh); for (const m of once) m.visible = true;
+    const once = [this.smoke, this.rubble, this.comets, this.marks, this.beams, this.ripples].map(o => (o as unknown as { mesh: THREE.InstancedMesh }).mesh); for (const m of once) m.visible = true;
     renderer.compile(this.scene, this.camera);
     for (const m of once) m.visible = false;
     for (const { mesh, m, key } of tmp) { this.scene.remove(mesh); this.done(key, m); }
@@ -83,6 +86,19 @@ export class Fx {
       const v = new THREE.Vector3(dir.x + (Math.random() - 0.5) * 1.6, 0.4 + Math.random() * 1.2, dir.z + (Math.random() - 0.5) * 1.6).normalize().multiplyScalar(4 + Math.random() * 5);
       const life = 0.18 + Math.random() * 0.18;
       this.spark(pos, v, life, life, colour);
+    }
+  }
+
+  /** Something going into the water: rings on it, and drops flung up. */
+  splash(x: number, z: number, size: number, tar = false) {
+    this.ripples.ring(x, z, size * 2.6, 1, tar); this.ripples.ring(x, z, size * 1.5, 0.8, tar);
+    if (!tar) this.drops(x, z, size * 0.5, Math.round(6 + size * 8), 1.5);
+  }
+  /** Drops of water thrown up within `r` m, falling back. */
+  drops(x: number, z: number, r: number, n: number, k = 1) {
+    for (let j = 0; j < n; j++) {
+      const a = Math.random() * 6.283, d = r * (0.6 + Math.random() * 0.5), out = 0.5 + Math.random() * 0.9, life = 0.22 + Math.random() * 0.2;
+      this.spark(new THREE.Vector3(x + Math.sin(a) * d, 0.12, z + Math.cos(a) * d), new THREE.Vector3(Math.sin(a) * out, (1.1 + Math.random() * 1.5) * k, Math.cos(a) * out), life, life, 0x5f8890, false, true);
     }
   }
 
