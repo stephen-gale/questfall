@@ -11,7 +11,7 @@ from lm_wild import *
 
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 OUT, WANT = ARGS[0], ARGS[1:]
-OCHRE = Stone('#805a34', '#6e4c2c', '#8e663e', '#9c744a', '#543a24', '#3a2818'); INLAY = P('#54506c', '#666280', 0.8, 0.2, var='#484460'); RAGRED = P('#8a2418', '#a83424', 0.75, 0.25)
+OCHRE = Stone('#805a34', '#6e4c2c', '#8e663e', '#9c744a', '#543a24', '#3a2818'); HIDEHULL = [P('#6c543c', '#8a7050', 0.55, 0.4, var='#5c4632'), P('#5e4a36', '#7a624a', 0.55, 0.4, var='#503e2c'), P('#786046', '#967c5c', 0.55, 0.4, var='#665038')]; TELST = Stone('#6e5a46', '#604e3e', '#7a6650', '#8a745c', '#4a3c30', '#322820'); HIDELIP = P('#94795a', '#b09472', 0.62, 0.3, var='#80674a'); HIDECUT = P('#3a2c20', '#4a3a2c', 0.8, 0.2); INLAY = P('#54506c', '#666280', 0.8, 0.2, var='#484460'); RAGRED = P('#8a2418', '#a83424', 0.75, 0.25)
 TURQ = Paint('#2c9c98', top='#64d0c4', dark=0.8, glow=('#1c8c8c', 0.2)); PAVE = P('#8a6a4a', '#a0805c', 0.75, 0.3, var='#765838'); VIOLETS = P('#6a5a98', '#8876b4', 0.7, 0.2, var='#5a4c86'); GILD = P('#a88444', '#c8a45c', 0.75, 0.15)
 TOMB = Stone('#444a54', '#3a4048', '#50565e', '#5e666e', '#2e343c', '#22262c'); TOMBF = P('#6a6e72', '#82868a', 0.75, 0.3, var='#5a5e64'); BLUEFIRE = Paint('#3a7ae8', dark=1.0, glow=('#2a62e0', 0.35)); BLUEF2 = Paint('#a8d4ff', dark=1.0, glow=('#6aa8f0', 0.35))
 PALEBONE = Stone('#9a958a', '#868278', '#aaa598', '#b8b2a4', '#6a6660', '#4c4844'); SLATEV = P('#4c4c5a', '#60606e', 0.75, 0.25)
@@ -82,9 +82,15 @@ class Out(Wild):
     def crystal(self, at, way, L, r, paint=TURQ): at, way = Vector(at), Vector(way).normalized(); self.tube([at, at + way * L * 0.72, at + way * L], [r * 0.8, r, 0.02], paint, n=5)
     def egghut(self, x, y, r=1.7, turn=0, gems=3):
         """A draenei's house in the wild: a hull of overlapping brown plates like half a shell, turquoise crystal bursting out at the crown."""
-        st = self.st; m = self.mark(); h = r * 1.45; self.lathe([(r * 1.02, -0.1), (r * 1.08, h * 0.25), (r * 0.94, h * 0.55), (r * 0.62, h * 0.82), (r * 0.2, h * 0.96)], (0, 0, 0), 8, st.tones[1])
+        st = self.st; m = self.mark(); h = r * 1.45; self.lathe([(r * 1.02, -0.1), (r * 1.08, h * 0.25), (r * 0.94, h * 0.55), (r * 0.62, h * 0.82), (r * 0.2, h * 0.96)], (0, 0, 0), 8, HIDEHULL[1])
         for i in range(5):
-            a = math.radians(-90 + 36 + 72 * i); c, s = math.cos(a), math.sin(a); self.fin([(c * r * 1.14, s * r * 1.14, -0.1), (c * r * 1.2, s * r * 1.2, h * 0.32), (c * r * 0.95, s * r * 0.95, h * 0.72), (c * r * 0.36, s * r * 0.36, h * (1.04 + 0.05 * (i % 2)))], [r * 0.95, r * 1.1, r * 0.8, r * 0.22], [0.3, 0.3, 0.26, 0.14], st.tones[i % 3], side=(-s, c, 0))
+            a = math.radians(-90 + 36 + 72 * i); c, s = math.cos(a), math.sin(a); self.fin([(c * r * 1.14, s * r * 1.14, -0.1), (c * r * 1.2, s * r * 1.2, h * 0.32), (c * r * 0.95, s * r * 0.95, h * 0.72), (c * r * 0.36, s * r * 0.36, h * (1.04 + 0.05 * (i % 2)))], [r * 0.95, r * 1.1, r * 0.8, r * 0.22], [0.3, 0.3, 0.26, 0.14], HIDEHULL[i % 3], side=(-s, c, 0))
+            # (Each plate carved as WoW's are: a pale worn lip down both edges, and bands cut across it, dark under light.)
+            mid = spline([(c * r * 1.14, s * r * 1.14, -0.1), (c * r * 1.2, s * r * 1.2, h * 0.32), (c * r * 0.95, s * r * 0.95, h * 0.72), (c * r * 0.36, s * r * 0.36, h * (1.04 + 0.05 * (i % 2)))], 6); M = len(mid) - 1
+            up = lambda t, w, o: tuple(Vector(mid[round(t * M)]) + Vector((c * o - s * w, s * o + c * w, o * t)))
+            W = lambda t: r * (0.475 + 0.09 * math.sin(min(1, t * 1.5) * math.pi) - 0.35 * t ** 3)
+            for e in (-1, 1): self.tube([up(t, e * W(t) * 0.97, 0.14) for t in (0.05, 0.22, 0.4, 0.6, 0.78, 0.95)], [r * 0.07, r * 0.07, r * 0.065, r * 0.06, r * 0.05, r * 0.03], HIDELIP, n=5)
+            for t in (0.28, 0.5, 0.72): [self.tube([up(t + g + d, x * W(t) * 0.95, 0.15) for x, g in ((-1, 0.11), (-0.5, 0.0), (0, -0.05), (0.5, 0.0), (1, 0.11))], r * q, p, n=4) for d, q, p in ((0.055, 0.05, HIDELIP), (0, 0.045, HIDECUT))]
         self.prism([(-r * 0.36, 0), (r * 0.36, 0), (r * 0.42, h * 0.36), (0, h * 0.56), (-r * 0.42, h * 0.36)], -r * 1.2, -r * 0.6, VOID)
         for s in (-1, 1): self.fin([(s * r * 0.52, -r * 1.2, 0), (s * r * 0.54, -r * 1.24, h * 0.36), (0, -r * 1.16, h * 0.64)], [0.3, 0.32, 0.2], [0.4, 0.4, 0.3], st.trim)
         for i in range(gems): a = 0.6 + i * 2.2; self.crystal((math.cos(a) * r * 0.25, math.sin(a) * r * 0.25, h * 0.78), (math.cos(a) * 0.45, math.sin(a) * 0.35, 1), r * (0.95 - 0.13 * i), r * 0.17)
@@ -176,7 +182,7 @@ def twinspire():
 def telhamat():
     """The Temple of Telhamat: a long carved wall with a great stair through it, the shell houses with crystal at their crowns, a second
     wall and stair above, the spire at the head of it all."""
-    k = Out('lm_telhamat', 163, OCHRE)
+    k = Out('lm_telhamat', 163, TELST)
     for s in (-1, 1): k.dwall(s * 4.5, -3.4, 4.4, 2.1, 0, posts=(1, 1)); k.dwall(s * 3.5, 1.9, 2.9, 1.5, 0, posts=(1, 1)); k.egghut(s * 4.9, -0.5, 1.5, -s * 24); k.dwall(s * 7.4, -1.6, 2.6, 1.9, s * 80, posts=(0, 1) if s > 0 else (1, 0))
     k.box((11.4, 5.0, 1.0), (0, 4.4, 0), paint=k.st.foot); k.box((11.0, 4.6, 0.06), (0, 4.4, 1.0), paint=PAVE); k.path([(0, -5.4), (0, -2.0), (0, 0.4)], 2.8); k.stair(0, 1.9, 2.8, 5, 0.2, 0.36)
     for s in (-1, 1): m = k.mark(); k.dwall(0, 0, 3.6, 1.0, 0, posts=(1.5, 1.5)); k.group(m, loc=(s * 3.7, 2.2, 0.9))
@@ -421,8 +427,11 @@ def spawnglen():
     k = Out('lm_spawn_pods', 177)
     def pod(x, y, h, r, lean=0.0):
         if h > r: k.tube([(x - lean, y, -0.1), (x - lean * 0.4, y, h * 0.4), (x, y, h - r * 0.6)], [r * 0.34, r * 0.13, r * 0.2], PODNET, n=7); [k.tube([(x - lean, y, 0.25), (x - lean + math.cos(a) * r * 0.6, y + math.sin(a) * r * 0.6, -0.05)], [r * 0.14, 0.03], PODNET, n=5) for a in (0.5, 2.6, 4.6)]
-        z = max(h, r * 0.75); k.ball(r, (x, y, z), scale=(1, 1, 0.98), paint=PODNET, sub=2, jitter=r * 0.04); g = math.pi * (3 - math.sqrt(5)); N = 11 if r > 1 else 9
-        for i in range(N): c = 1 - 2 * (i + 0.5) / N; q = math.sqrt(1 - c * c); d = Vector((math.cos(i * g + x) * q, math.sin(i * g + x) * q, c)); s = r * (0.36 if i % 3 else 0.46); k.ball(s, Vector((x, y, z)) + d * r * (0.72 if i % 3 else 0.68), paint=BLISTER, sub=2 if r > 1.2 else 1)
+        z = max(h, r * 0.75); k.ball(r * 0.97, (x, y, z), paint=BLISTER, sub=2 if r > 0.95 else 1); f = (1 + math.sqrt(5)) / 2; ico = [Vector(v).normalized() for v in ((-1, f, 0), (1, f, 0), (-1, -f, 0), (1, -f, 0), (0, -1, f), (0, 1, f), (0, -1, -f), (0, 1, -f), (f, 0, -1), (f, 0, 1), (-f, 0, -1), (-f, 0, 1))]; C = Vector((x, y, z))
+        tri = [(a, b, c) for a in range(12) for b in range(a) for c in range(b) if all((ico[p] - ico[q]).length < 1.1 for p, q in ((a, b), (b, c), (a, c)))]; mid = [((ico[a] + ico[b] + ico[c]) / 3).normalized() for a, b, c in tri]
+        for i, p in enumerate(mid):  # (the net: a ball's twelve five-sided windows)
+            for j in range(i):
+                if len(set(tri[i]) & set(tri[j])) == 2: q = mid[j]; k.tube([C + p * r * 0.98, C + (p + q).normalized() * r * 1.0, C + q * r * 0.98], [r * 0.16, r * 0.1, r * 0.16], PODNET, n=3)
     for x, y, h, r, l in ((-3.8, 2.2, 3.9, 1.5, 0.3), (3.4, 2.8, 4.6, 1.6, -0.3), (0.2, 4.8, 3.4, 1.3, 0.2), (-5.4, -1.2, 1.4, 1.35, 0.2), (5.6, -0.8, 2.4, 1.15, -0.2), (-1.4, -1.0, 1.9, 0.9, 0.1), (2.0, -2.2, 1.3, 0.75, 0), (-3.2, -3.8, 0.3, 0.7, 0), (4.4, -4.0, 0.3, 0.6, 0), (0.4, -4.4, 0.2, 0.5, 0), (-6.2, 4.6, 2.4, 1.0, 0.1), (6.2, 4.6, 1.8, 1.0, 0)): pod(x, y, h, r, l)
     return k
 

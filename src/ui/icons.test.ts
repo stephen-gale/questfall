@@ -8,11 +8,19 @@ import { ABILITIES, CLASS_ABILITIES, JUNK, PET_FAMILIES, type AbilityId, type Pe
 import { ABILITY_ICON, WITH_WEAPON, petIcon } from './layout';
 import { talentIcon } from './talentIcons';
 import { REP_IDS } from '../engine/reputation';
+import { ICON_AUTHORS } from './gameIcons';
+import { CREST_AUTHORS } from './reputation';
 
 const files = (dir: string) => new Set(readdirSync(`public/${dir}`) as string[]);
 const shown = (html: string) => /\/([^/]+\.webp)/.exec(html)![1];
 
 describe('painted icons', () => {
+  it('whoever drew the symbols we use is credited, and nobody else (Steve 2026-12-27)', () => {
+    const by = (file: string, re: RegExp) => [...new Set([...(readFileSync(`scripts/${file}`, 'utf8') as string).matchAll(re)].map(m => m[1]))].sort();
+    const used = /'\w+': '([\w-]+)\/[\w-]+'/g;
+    expect([...new Set([...by('icons.py', used), ...by('zone_glyphs.py', used)])].sort()).toEqual(ICON_AUTHORS);
+    expect(by('crests.py', /(?:L|pair)\('([\w-]+)\/[\w-]+'/g)).toEqual(CREST_AUTHORS);
+  });
   it('abilities, whatever the weapon', () => {
     const have = files('abilities');
     for (const id of Object.keys(ABILITIES) as AbilityId[]) for (const w of [undefined, 'sword', 'axe', 'mace', 'spear', 'dagger', 'fist'] as (Weapon | undefined)[]) expect(have, id).toContain(ABILITY_ICON(id, w).split('/').pop());

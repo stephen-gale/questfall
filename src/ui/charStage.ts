@@ -5,6 +5,7 @@
 // movements: leaves sway, water ripples, lamps flicker and mist goes by, told where by the picture's map (<race>-map.webp).
 // Picking another character swaps the figure (a short fade), and the picture if their race's differs. Swipe to spin them.
 // The game isn't drawing while the home screen is up, so a renderer of its own costs little; thrown away when it goes.
+import { Grip } from './ik';
 import * as THREE from 'three';
 import { asset } from './asset';
 import { dress } from './gearLook';
@@ -65,7 +66,7 @@ const AIR = {
 
 /** How the stage is seen (m, radians, seconds). `eye`, `wide` and `up` are the camera the pictures were filmed with (CAM in
  *  scripts/dais/kit.py): how high it stands and how far back, and what of the plane the character stands on they hold. */
-const STAGE = { eye: [1.55, 8.2], wide: [-2.45, 2.45], up: [-1.7, 4.4], show: 2.52, tall: 2.9, foot: 0.3, pet: [-0.62, -0.75] as const, companion: [0.66, 0.1] as const, turn: 0.42, turnTwo: -0.35, perPx: 0.014, slow: 0.04, fade: 0.28 };
+const STAGE = { eye: [1.55, 8.2], wide: [-2.45, 2.45], up: [-1.7, 4.4], show: 2.52, tall: 2.9, foot: 0.3, pet: [-0.62, -0.75] as const, companion: [0.66, 0.1] as const, turn: 0.42, turnTwo: -0.6, perPx: 0.014, slow: 0.04, fade: 0.28 };
 
 const at = (race: RaceId, map = '') => asset(`dais/${race}${map}.webp`);
 /** Fetch a race's picture ahead of its being looked at. */
@@ -288,6 +289,7 @@ export class CharStage {
     });
   }
 
+  private readonly grips = new WeakMap<Figure, Grip>(); // (a two-handed weapon in both hands)
   private tick = () => {
     const now = performance.now(), dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
     if (!this.dragging && Math.abs(this.spin) > 0.01) { this.turn += this.spin * dt; this.spin *= Math.pow(STAGE.slow, dt); }
@@ -297,7 +299,7 @@ export class CharStage {
       if (this.fig) this.setOpacity(this.fig, k);
       if (this.old) { this.setOpacity(this.old, 1 - k); if (k >= 1) { this.scene.remove(this.old.root); this.pets.delete(this.old); this.companions.delete(this.old); this.old = null; } }
     }
-    for (const f of [this.fig, this.old]) if (f) { f.root.rotation.y = this.turn; f.mixer.update(dt); this.pets.get(f)?.mixer.update(dt); const c = this.companions.get(f); c?.fig.mixer.update(dt); c?.after(); }
+    for (const f of [this.fig, this.old]) if (f) { f.root.rotation.y = this.turn; const g = this.grips.get(f) ?? new Grip(f.body); this.grips.set(f, g); g.before(); f.mixer.update(dt); g.after(f.current?.getClip().name === '2H_Melee_Idle', dt); this.pets.get(f)?.mixer.update(dt); const c = this.companions.get(f); c?.fig.mixer.update(dt); c?.after(); }
     U.time.value = now / 1000;
     if (this.seen > 0 && this.seen < 1) { this.seen = Math.min(1, this.seen + dt / 0.35); this.back.uniforms.uShown.value = this.seen; }
     for (const t of this.torches) t.light.intensity = 2.6 * (0.85 + Math.sin(now / 90 + t.phase) * 0.08 + Math.sin(now / 37 + t.phase * 3) * 0.06);

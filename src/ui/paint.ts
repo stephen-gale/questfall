@@ -292,7 +292,9 @@ export function paintDetail(mat: THREE.Material, role: Role, kind = '', stands =
     if (of < 0.95) {
       vec2 at = ay > 0.8 ? tp : sp; diffuseColor.a = opacity;
       if (of < 0.65) { bool moss = leaf && sat > 0.3; d = moss ? texture2D(tPaintA, at / 2.4).a : texture2D(tPaintB, at / 3.0).r; amt = !moss && lum > 0.62 ? 0.4 : 0.85; }
-      else if (of < 0.75) { d = texture2D(tPaintB, uv / 2.0).b; amt = 0.6; }
+      else if (of < 0.75) { // (hide, hull, bone, cloth: brushed streaks and wear laid over the wash, softer on what's pale. Steve 2026-12-27, Telaar's dome: flat once it lost its false planks)
+        float pale = smoothstep(0.62, 0.85, lum); d = 0.5 + (texture2D(tPaintB, uv / 1.3).b - 0.5) * 0.8 + (texture2D(tPaintB, uv / 1.7).g - 0.5) * 0.9 + (texture2D(tPaintB, sp / 1.6).a - 0.44) * mix(0.62, 0.12, pale); amt = mix(1.0, 0.7, pale);
+      }
       else if (of < 0.85) { d = texture2D(tPaintA, ay < 0.8 ? sp / vec2(2.1, 2.0) : tp / 2.1).r; amt = ay < 0.8 ? 0.85 : 0.6; }
       else { d = texture2D(tPaintA, at / 1.2).g; amt = 0.75; }
     }
