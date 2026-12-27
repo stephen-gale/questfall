@@ -356,6 +356,12 @@ export function addCompanion(p: Profile, id: CompanionId): boolean {
 export const mounted = (p: Profile) => !!p.rides && !!p.mount;
 /** Whether your level's up to a riding you haven't (Journeyman's only after Apprentice's). */
 export const canLearnRiding = (p: Profile, swift = false) => p.level >= ridingLevel(swift) && (swift ? !!p.rides && !p.swiftRides : !p.rides);
+/** Whether the trainer has an ability, a rank of one or riding that your level's up to and you can afford. */
+export const canTrain = (p: Profile) => {
+  const gold = p.gold ?? 0;
+  return [false, true].some(swift => canLearnRiding(p, swift) && gold >= ridingPrice(p.cls, swift))
+    || trainable(p).some(r => gold >= trainPrice(r.id, r.rank)) || skillsToBuy(p).some(k => gold >= skillPrice(k.level));
+};
 /** Riding, learnt from the trainer: Apprentice's, then Journeyman's, for the swift mounts. The mounts themselves are the market's (Steve 2026-12-23, as WoW),
  *  but a Paladin's and a Warlock's own come with it (`classMount`), ridden from now on. */
 export function buyRiding(p: Profile, swift = false): boolean {

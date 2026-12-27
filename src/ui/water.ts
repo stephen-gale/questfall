@@ -1,7 +1,7 @@
 // Water, lava and tar (Steve, 2026-12-23: keep raising the graphics while the frame rate holds). They were sheets of one
 // flat colour, up to three deep over a zone's whole box; now each is one sheet, only where it's wet, drawn by one shader:
 // ripples crossing two ways, light caught on them, a web of light in the shallows, the water darkening away from the
-// shore, foam running in and out along it, wet ground round it, and rings round you as you wade. Lava is plates of dark
+// shore, foam running in and out along it, wet ground round it (what it does round whoever wades: ripples.ts). Lava is plates of dark
 // crust drifting on a glowing melt; tar is black water that hardly moves.
 //
 // Where the shore runs comes from a soft field over the cells, cut to a line in the shader, with a little noise: a line
@@ -9,7 +9,6 @@
 import * as THREE from 'three';
 import { CELL } from '../engine/world';
 import { U, effects } from './gfx';
-import { HERO } from './light';
 
 /** Ripples' slopes (red, green), a web of cells' edges (blue: 0 on an edge) and soft noise (alpha), 256 px, repeating. */
 let waves: THREE.DataTexture | null = null;
@@ -94,7 +93,7 @@ function blocked(near: Set<string>) {
 export interface WaterLook { shallow: number; deep: number; glow: number; bank: number; glint: number; foam: number; murk: number; still?: number }
 
 const HEAD = `varying vec2 vWet; uniform sampler2D tWaves, tField; uniform vec4 uField; uniform float uWetT; float selfLit = 0.0; vec3 wetGlow = vec3(0.0);
-uniform vec3 uShallow, uDeep, uBank; uniform vec4 uWetK; uniform vec4 uHeroAt; uniform float uStill;
+uniform vec3 uShallow, uDeep, uBank; uniform vec4 uWetK; uniform float uStill;
 const mat2 TURN = mat2(0.8, -0.6, 0.6, 0.8);`;
 
 const WATER = `{
@@ -110,8 +109,6 @@ const WATER = `{
   vec4 lo = texture2D(tWaves, p / 23.0);
   vec3 a = texture2D(tWaves, p / 7.3 + vec2(0.021, 0.013) * t).rgb, b = texture2D(tWaves, TURN * p / 4.4 - vec2(0.016, -0.023) * t).rgb;
   vec2 n = (a.xy + b.xy - 1.0);
-  // (Rings going out from you as you wade.)
-  float hd = distance(p, uHeroAt.xy); n += (p - uHeroAt.xy) / max(hd, 0.1) * sin(hd * 7.0 - uWetT * 7.0) * exp(-hd * 1.1) * 0.55 * smoothstep(0.1, 0.4, hd);
   vec3 c = mix(uShallow, uDeep, clamp(max(deep, wide * 0.55), 0.0, 1.0)) * (0.78 + 0.44 * lo.a);
   float web = 1.0 - smoothstep(0.0, 0.36, min(a.z, b.z + 0.1)); // (two webs crossing, from the reads already made)
   c *= 1.0 + (n.x * 0.5 - n.y * 0.75) + web * web * 0.5 * (1.0 - deep * 0.75);
@@ -154,7 +151,7 @@ function sheetMat(kind: 'water' | 'lava' | 'sea', look: WaterLook, f?: ReturnTyp
   const m = new THREE.MeshLambertMaterial({ transparent: !solid, depthWrite: solid, emissive: kind === 'lava' ? 0 : look.glow });
   m.onBeforeCompile = (sh, r) => {
     Object.assign(sh.uniforms, {
-      tWaves: { value: wavesTex() }, tField: { value: f?.tex ?? null }, uField: { value: f?.box ?? new THREE.Vector4(0, 0, 1, 1) }, uWetT: U.time, uHeroAt: HERO,
+      tWaves: { value: wavesTex() }, tField: { value: f?.tex ?? null }, uField: { value: f?.box ?? new THREE.Vector4(0, 0, 1, 1) }, uWetT: U.time,
       uShallow: { value: new THREE.Color(look.shallow) }, uDeep: { value: new THREE.Color(look.deep) }, uBank: { value: new THREE.Color(look.bank) },
       uWetK: { value: new THREE.Vector4(look.glint, look.foam, look.murk, 0) }, uStill: { value: look.still ?? 1 },
     });

@@ -258,6 +258,11 @@ export const sfx = {
     play(a, va, { vary: 0.1, wet: echo ? 0.2 : 0.04, lp: ground === 'town' ? 1800 : 0 }); // (the city's cobbles a soft scuff, not a clack: Steve)
     if (b) play(b, vb!, { vary: 0.12, wet: 0.03 });
   },
+  /** A step in water: a wet slosh and the drops after it (`big`: hooves, or something falling in). */
+  wade(big = false) {
+    play('step_mud', big ? 0.34 : 0.22, { rate: big ? 1.05 : 1.35, vary: 0.14, wet: 0.08 });
+    burst('bandpass', 1500, 520, big ? 0.3 : 0.2, big ? 0.07 : 0.04, 0.8);
+  },
   /** Hooves: a clop on the ground, with the ground's own footstep under it. */
   hoof(ground: Ground) { play('hoof', ground === 'town' ? 0.12 : 0.25, { vary: 0.08, wet: 0.05, lp: ground === 'town' ? 2400 : 0 }); const [a, va] = STEPS[ground]; play(a, va * 0.5, { rate: 0.75, vary: 0.1 }); },
   /** Your mount's feet: hooves, a beast's soft tread, or a mechanostrider's iron. */

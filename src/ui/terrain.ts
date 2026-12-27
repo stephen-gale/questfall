@@ -11,14 +11,17 @@
 // and the character screen's figure have renderers of their own, and stay level).
 import { bossFloors, dressOf, dungeonFloor } from '../engine/dungeons';
 import * as THREE from 'three';
-import { CELL, WORLD, townsIn, type Zone } from '../engine/world';
+import { CELL, WORLD, tarOf, townsIn, type Zone } from '../engine/world';
 import { effects } from './gfx';
 
 /** How high the hills go (m), how quickly they ease down to the flat places (m), how high the uplands stand (m) and
  *  how wide their slopes are (cells), and the flat band round a wild zone's rim (m). */
 const HILLS = { height: 3.6, fade: 12, upland: 4.5, slope: 3, rim: 8 };
 
-interface Terrain { seed: number; key: string; phase: number[]; x0: number; z0: number; nx: number; nz: number; hill: Float32Array; lift: Float32Array; tex: THREE.DataTexture }
+/** The beds of the waters you wade: how far down they lie under the water's top (m), and how much of anyone's height it may cover, standing and lying dead (a share of it). */
+export const WADE = { deep: 0.62, most: 0.34, lying: 0.12 };
+
+interface Terrain { seed: number; key: string; phase: number[]; x0: number; z0: number; nx: number; nz: number; hill: Float32Array; lift: Float32Array; bed: Float32Array; tar: Set<string>; tex: THREE.DataTexture }
 let T: Terrain | null = null;
 let main: THREE.WebGLRenderer | null = null;
 /** The hills' map and the sine hills' phases, shared by every lifted shader (their values swapped for each world: the
@@ -47,10 +50,25 @@ function hillsOf(t: Terrain, x: number, z: number) {
   return HILLS.height * waves(t.phase, x, z) * sample(t, t.hill, x, z) + HILLS.upland * sample(t, t.lift, x, z);
 }
 
+/** How far down in the water a point is (0 dry or at the shore, 1 in the shallows' middle). Only the ground's own meshes dip by it (`floorAt`) and whoever's wading stands down in it
+ *  (`sunk`): the water, what's built by it and what lies on it stay where they were. */
+export function wetAt(x: number, z: number): number {
+  if (!T) return 0;
+  const u = Math.max(0, Math.min(1, sample(T, T.bed, x, z) * 2 - 1)); // (nothing till it's past the edge of the wet cells, where the shore is drawn)
+  return u * u * (3 - 2 * u);
+}
+/** The ground's height, its beds under water too: for the meshes of the ground itself. */
+export const floorAt = (x: number, z: number) => heightAt(x, z) - WADE.deep * wetAt(x, z);
+/** How far down (m) someone `tall` m high stands in the water there; `lying`: dead, all but afloat. */
+export const sunk = (x: number, z: number, tall: number, lying = false) => { const w = wetAt(x, z); return w && w * Math.min(WADE.deep, tall * (lying ? WADE.lying : WADE.most)); };
+/** Whether what's wet there is tar. */
+export const inTar = (x: number, z: number) => !!T?.tar.has(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`);
+
 /** Where the hills may rise (0 flat .. 1) and the uplands' lift (0 .. 1), a texel a cell over the whole world. */
 function hillMap(z: Zone) {
   const x0 = -WORLD.hw - 4 * CELL, z0 = -WORLD.hh - 4 * CELL, nx = Math.ceil(WORLD.hw * 2 / CELL) + 8, nz = Math.ceil(WORLD.hh * 2 / CELL) + 8, N = nx * nz;
-  const flat = new Uint8Array(N), hard = new Uint8Array(N), up = new Float32Array(N); // flat: no hills; hard: no upland either
+  const flat = new Uint8Array(N), hard = new Uint8Array(N), up = new Float32Array(N), bed = new Float32Array(N); // flat: no hills; hard: no upland either; bed: under water
+  const tar = new Set<string>();
   const idx = (cx: number, cz: number) => { const i = cx - Math.floor(x0 / CELL), j = cz - Math.floor(z0 / CELL); return i < 0 || j < 0 || i >= nx || j >= nz ? -1 : j * nx + i; };
   const disc = (x: number, zz: number, r: number, both: boolean) => {
     for (let cx = Math.floor((x - r) / CELL); cx <= Math.floor((x + r) / CELL); cx++) for (let cz = Math.floor((zz - r) / CELL); cz <= Math.floor((zz + r) / CELL); cz++) {
@@ -61,6 +79,8 @@ function hillMap(z: Zone) {
   const cell = (key: string, both = true) => { const [cx, cz] = key.split(',').map(Number), k = idx(cx, cz); if (k >= 0) { flat[k] = 1; if (both) hard[k] = 1; } };
   for (const t of townsIn(z)) for (let x = t.x - t.wide / 2 - 3; x <= t.x + t.wide / 2 + 3; x += CELL / 2) for (let zz = t.z - t.deep / 2 - 3; zz <= t.z + t.deep / 2 + 3; zz += CELL / 2) disc(x, zz, 0, true);
   for (const d of z.dungeons) {
+    for (const k of [...d.water, ...d.deep]) { const [cx, cz] = k.split(',').map(Number), i = idx(cx, cz); if (i >= 0 && !d.built.has(k) && !d.paved?.has(k)) bed[i] = 1; }
+    for (const k of tarOf(d)) tar.add(k);
     for (const k of d.water) cell(k); for (const k of d.lava) cell(k); for (const k of d.built) cell(k); for (const k of d.paved ?? []) cell(k);
     for (const k of d.alt ?? []) { const [cx, cz] = k.split(',').map(Number), i = idx(cx, cz); if (i >= 0) up[i] = 1; }
     if (d.hall || ['houses', 'halls'].includes(dressOf(z.kind)?.build ?? '')) { flat.fill(1); hard.fill(1); } // (built halls: a level floor)
@@ -75,6 +95,10 @@ function hillMap(z: Zone) {
   for (const m of z.marks ?? []) disc(m.x, m.z, m.r + 2, false);
   for (const c of bossFloors(z)) disc(c.x, c.z, 14, false); // (a boss's own floor)
   if (z.dungeons.length && z.ruins.r) disc(z.ruins.x, z.ruins.z, z.ruins.r + 2, false);
+  // (No bed under a landmark: a bridge or a jetty is walked on, not waded under.)
+  for (const m of z.marks ?? []) for (let cx = Math.floor((m.x - m.r) / CELL); cx <= (m.x + m.r) / CELL; cx++) for (let cz = Math.floor((m.z - m.r) / CELL); cz <= (m.z + m.r) / CELL; cz++) {
+    const k = idx(cx, cz); if (k >= 0 && Math.hypot((cx + 0.5) * CELL - m.x, (cz + 0.5) * CELL - m.z) < m.r) bed[k] = 0;
+  }
   // Distance (m) to the nearest flat cell (a chamfer pass each way), eased to 0..1 over the fade.
   const dist = (src: Uint8Array) => {
     const d = new Float32Array(N).fill(1e9);
@@ -103,7 +127,7 @@ function hillMap(z: Zone) {
   for (let k = 0; k < N; k++) { hill[k] = data[k * 4] / 255; lift[k] = data[k * 4 + 1] / 255; }
   const tex = new THREE.DataTexture(data, nx, nz, THREE.RGBAFormat);
   tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false; tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.needsUpdate = true;
-  return { x0, z0, nx, nz, hill, lift, tex };
+  return { x0, z0, nx, nz, hill, lift, bed, tar, tex };
 }
 
 const glsl = (t: Terrain) => {
