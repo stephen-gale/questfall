@@ -6,7 +6,7 @@ import { zoneSeed } from '../../src/engine/world';
 import { CLASSES, starterGear, slotsFor, usable, type ClassId } from '../../src/engine/loot';
 import { ABILITIES, PROFESSIONS } from '../../src/engine/tuning';
 import { xpToNext } from '../../src/engine/talents';
-import { parseProfile, buildOf, addItem, compare, equip, toTrain, trainPrice, trainNext, sellTrash } from '../../src/ui/profile';
+import { parseProfile, buildOf, addItem, compare, equip, toTrain, trainPrice, trainNext, sellJunk } from '../../src/ui/profile';
 import { appendFileSync } from 'fs';
 // A new character's first hour, as a newcomer plays it: a white zone (COL=green or red for another), its board, quests by the arrow, the board, home when there's something to train, again. CL= classes, MAX= minutes, SEED=, OUT=. CRAFTS=1: with professions on, counting the materials that come in.
 if (process.env.CRAFTS) PROFESSIONS.on = true;
@@ -39,7 +39,7 @@ for (const cls of (E.CL ?? CLASSES.join()).split(',') as ClassId[]) {
   try { while (true) {
     mode = 'town';
     const tr: any = trainerOf(P.s), can = () => toTrain(pr).find(id => trainPrice(id) <= pr.gold);
-    if (pr.bag.length) sellTrash(pr);
+    if (pr.bag.length) sellJunk(pr);
     if (tr && (can() || P.s.givers.some(g => g.quest === 'trainer'))) { walk({ x: tr.x, z: tr.z + 7 }, 4); P.do({ visit: 'trainer' }); P.wait(3); for (let w; (w = can());) { pr.gold -= trainPrice(w); trainNext(pr, w); if (!pr.trained.includes(w)) pr.trained.push(w); sync(); train.push(`${ABILITIES[w].name} L${P.s.level} ${now()}m`); } }
     if (P.s.givers.some(g => g.quest === 'talents')) P.do({ visit: 'trainer' }); if (P.s.givers.some(g => g.quest === 'market')) P.do({ visit: 'market' } as any);
     if (P.s.givers.some(g => isErrand(g.quest))) P.note('errand never done', JSON.stringify(P.s.givers));
