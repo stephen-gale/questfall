@@ -8,7 +8,7 @@ import { companionDrop, type CompanionId } from './companions';
 import { clone } from './clone';
 import { rand } from './rng';
 import {
-  ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, gcdOf, OFF_GCD, TOUGH, tough, between, lives, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, gcdOf, OFF_GCD, TOUGH, tough, between, lives, HEARTH, USE, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP, STARTER,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
@@ -27,7 +27,7 @@ import { allFx, freed, readies, pointsAt, talentBonuses, TALENT_LEVEL, EASY, cru
 import { SET_PULL, setBonusesOf, type SetBonus } from './sets';
 import { holds, hasSet, BASE_OF, EPIC, LOOT, isCaster, epicItem, heldBracket, SETS, type ItemKind, pieceKey, setTier, type Item, type SetTier, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { along, detour, route, townWay, wayRound } from './nav';
-import { GIVER_SPOTS, doorOf, inTown, overlook, trainerPiece } from './town';
+import { GIVER_SPOTS, doorOf, inTown, offWalls, overlook, trainerPiece } from './town';
 import { CITIES, cityOf, sideOf, withCity, type City } from './sides';
 import { BIOME_LABEL } from './names';
 import { FAR } from './maps/continents';
@@ -78,7 +78,7 @@ export const homeTown = (s: State) => zone(zoneSeed(s.townSeed, homeOf(s))).town
 /** The tavern here (the city's or a settlement's) if you're within reach of it, to make it your home. */
 export const innNear = (s: State) => {
   const t = zone(s.worldSeed).town, tav = t?.pieces.find(q => q.kind.startsWith('t_tavern_'));
-  return tav && Math.hypot(tav.x - s.player.pos.x, tav.z - s.player.pos.z) <= HEARTH.inn ? tav : null;
+  return tav && (Math.hypot(tav.x - s.player.pos.x, tav.z - s.player.pos.z) <= HEARTH.inn || offWalls(t!.pieces, tav, s.player.pos) <= USE.reach) ? tav : null;
 };
 /** The innkeeper asked: the Hearthstone set to this town's inn. */
 function setHome(s: State, ev: GameEvent[]) {

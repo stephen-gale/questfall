@@ -60,7 +60,7 @@ import { gatherSpots } from './engine/gather';
 import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR, PROCS, procRow, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigsOf, hallOf, popsOf, slotSkillsOf } from './ui/classes';
 import { hintDue, keepHints, loadHints, runOn, type HintId, type Straight } from './ui/hints';
-import { SLOTS_HELD, loadoutOf, setFor, suggested, withSkill, type Loadout } from './ui/loadout';
+import { SLOTS_HELD, loadoutOf, setFor, withSkill, type Loadout } from './ui/loadout';
 import { LOCAL_NAMES } from './ui/localNames';
 import { IDENTITY, SKILLS, skillOf, type GroundDef, type Skill } from './engine/skills';
 import { setsWorn } from './ui/gearLook';
@@ -79,7 +79,7 @@ import { fetchRound } from './ui/world';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
 import { ZoneMap, mapIcons, pinOf, QUEST_COLOURS, type PinKind } from './ui/zoneMap';
 import { FLIGHT_NEW, MARK, markScale, markTexture, type GiverMark } from './ui/folk';
-import { GIVER_SPOTS, inTown } from './engine/town';
+import { GIVER_SPOTS, inTown, offWalls } from './engine/town';
 import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type SyncResult } from './ui/cloud';
 import { checkToken, getToken, setToken } from './ui/github';
 import { RUN_VERSION, loadRun, saveRun, staleRun, type RunSave } from './ui/runSave';
@@ -815,7 +815,7 @@ async function start() {
     const p = state.player;
     if (state.enemies.some(e => e.id === p.target && e.state !== 'dead')) return false; // (a target: the big button's own move)
     const near: [number, () => void][] = [], d = (q: { x: number; z: number }) => Math.hypot(q.x - p.pos.x, q.z - p.pos.z);
-    const off = (b: { x: number; z: number; r: number }) => Math.max(0, d(b) - (b.r || 2)); // (a building: how far from its walls)
+    const pieces = zone(state.worldSeed).town?.pieces ?? [], off = (b: typeof pieces[number]) => offWalls(pieces, b, p.pos);
     const bd = boardSpot(); if (bd && d(bd) <= BOUNTY.reach) near.push([d(bd), openBoard]);
     const st = stoneAt(state); if (st && d(st) <= RIFT.tap) near.push([d(st), openStone]);
     const fl = zone(state.worldSeed).flight?.at; if (fl && !boardFirst() && !state.rift?.on && d(fl) <= HEARTH.talk) near.push([d(fl), openFlight]);
@@ -836,6 +836,8 @@ async function start() {
 
   let seed = (Date.now() % 100000) + 1;
   let state = newGame(seed), prev = state; townNow = () => state.townSeed;
+  /** The XP bar's light, up as XP comes in and gone again (Steve 2026-12-27). */
+  let xpLit: Animation | null = null;
   let acc = 0, hitstop = 0, slowmo = 0, paused = true;
   /** The last boss slain, and a boss's name with its article ("The Chieftain", "The Lich"). */
   let lastBoss: EnemyType = 'chieftain';
@@ -1650,9 +1652,11 @@ async function start() {
           <div><span>Crit</span><b>${Math.round(m.crit * 100)}%</b></div><div><span>Dodge</span><b>${(m.dodge * 100).toFixed(1)}%</b></div>${m.parry ? `<div><span>Parry</span><b>${(m.parry * 100).toFixed(1)}%</b></div>` : ''}${m.blockChance ? `<div><span>Block</span><b>${(m.blockChance * 100).toFixed(0)}%</b></div>` : ''}
           <div><span>Damage taken</span><b>${armourCut < 0 ? '+' : '−'}${Math.abs(armourCut)}%</b></div></div>
       </div>
-      ${from === 'pause' ? '<button id="skbtn" class="alt">Skill loadout</button>' : ''}
+      <button id="invbtn" class="alt pdwide">Inventory</button>
+      ${from === 'pause' && canArrange() ? '<button id="skbtn" class="alt pdwide">Skill loadout</button>' : ''}
       <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${tally(getStats().earned, undefined, profile.cls, mySide()).earned} / ${achievementsOf(profile.cls, mySide()).length}</small></button><button id="colbtn" class="alt">Collections <small>${collections().reduce((t, c) => t + c.have, 0)} / ${collections().reduce((t, c) => t + c.all, 0)}</small></button>${REPUTATION.on ? `<button id="repbtn" class="alt">Reputation <small>${repsOf(mySide()).filter(id => standingWith(recentNow(), id) === EXALTED).length} / ${repsOf(mySide()).length} Exalted</small></button>` : ''}${PROFESSIONS.on ? `<button id="profbtn" class="alt">Professions${readyCount(profile, stores) ? ` <small>${readyCount(profile, stores)} ready</small>` : ''}</button>` : ''}</div>
-      <button id="back">Back</button>`, true, refresh);
+      <button id="back" class="pdwide">Back</button>`, true, refresh);
+    $('invbtn').addEventListener('click', () => bagScreen(from, false, true));
     $('skbtn')?.addEventListener('click', () => skillsScreen('character'));
     $('achbtn').addEventListener('click', () => achievementScreen(from));
     $('colbtn').addEventListener('click', () => collectionsScreen(from));
@@ -1686,7 +1690,9 @@ async function start() {
   // each with a green up or red down arrow for a higher or lower item level than what's worn. Tap an item to compare it
   // and put it on (or discard it). Selling is done at a merchant (shopScreen).
   const spare = () => junkOf(profile).filter(it => disenchant(it));
-  const bagScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
+  let bagFromChar = false; // (opened from the Character screen: Back goes there)
+  const bagScreen = (from: 'home' | 'pause' = charFrom, refresh = false, fromChar = false) => {
+    if (!refresh) bagFromChar = fromChar;
     charFrom = from; if (profile.upgrade) did('gear');
     statsBtn.classList.add('hidden');
     const t = profile.bags ?? 0, name = t ? BAG.bags[t - 1].name : BAG.start;
@@ -1710,7 +1716,7 @@ async function start() {
     $('back').addEventListener('click', () => {
       // Leaving the bag: whatever was new in it has been seen, so the dot goes.
       if (bagNews(profile)) { profile.upgrade = false; profile.fresh = profile.fresh?.filter(id => !profile.bag.some(i => i.id === id)); saveProfile(profile); }
-      if (from === 'pause') resumeGame(); else title();
+      if (bagFromChar) characterScreen(from); else if (from === 'pause') resumeGame(); else title();
     });
   };
   // Achievements (Character → Achievements, under the inventory): the character's own, by category, each category with how
@@ -2341,14 +2347,14 @@ async function start() {
     const tick = (k: keyof typeof trainFilter, label: string) => `<label class="ftick ${k}"><input type="checkbox" data-filt="${k}" ${f[k] ? 'checked' : ''}><span>${label}</span></label>`;
     show(`<button id="trclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${esc(hall(profile.cls).name.replace(/^\w/, c => c.toUpperCase()))}</h1>
       ${!fresh && (CLS === 'archer' || CLS === 'warlock') ? `<button id="stable" class="wide alt">${CLS === 'archer' ? 'Stable master' : 'Summon demon'}</button>` : ''}
-      ${fresh ? '' : `<button id="skills" class="wide alt">Skill loadout</button>
+      ${fresh ? '' : `${canArrange() ? '<button id="skills" class="wide alt">Skill loadout</button>' : ''}
       <button id="talents" class="wide ${freePoints() > 0 ? 'spend' : 'alt'}">Talents${freePoints() > 0 ? ` <small>${freePoints()} point${freePoints() === 1 ? '' : 's'} to spend</small>` : ''}</button>`}
       <div class="purse">${money(gold)}</div>
       <div class="tfilter${trainFilterOpen ? ' open' : ''}"><button id="tfilt" class="alt" aria-expanded="${trainFilterOpen}">Filters <span class="caret">▾</span></button>
         <div class="tfmenu">${tick('avail', 'Available')}${tick('unavail', 'Unavailable')}${tick('known', 'Already known')}</div></div>
       ${ready.length + buys.length + rides.length > 1 ? `<button id="trainall" class="wide" ${ready.some(r => gold >= trainPrice(r.id, r.rank)) || buys.some(k => gold >= skillPrice(k.level)) || rides.some(swift => gold >= ridingPrice(CLS, swift)) ? '' : 'disabled'}>Train all <small>${money(readyCost, gold)}</small></button>` : ''}
       ${shown.length ? shown.map(row).join('') : `<p class="hint">${f.avail && !f.unavail && !f.known ? 'Nothing new to learn just now.' : 'Nothing to show.'}</p>`}
-      ${fresh ? '<button id="skills" class="wide alt">Skill loadout</button>' : ''}<button id="back">Back</button>`, true, refresh);
+      ${fresh && canArrange() ? '<button id="skills" class="wide alt">Skill loadout</button>' : ''}<button id="back">Back</button>`, true, refresh);
     $('tfilt').addEventListener('click', () => { trainFilterOpen = !trainFilterOpen; trainerScreen(true); });
     overlay.querySelectorAll<HTMLInputElement>('[data-filt]').forEach(c => c.addEventListener('change', () => { trainFilter[c.dataset.filt as keyof typeof trainFilter] = c.checked; trainerScreen(true); }));
     const learnt = (id: AbilityId) => { const r = rankOf(profile, id); return rankLevels(id).length > 1 && r > 1 ? `Rank ${r}` : 'Learned'; };
@@ -2383,7 +2389,7 @@ async function start() {
       showBanner(n > 1 ? 'Training' : got.length ? NAMES[got[0]] : bought.length ? skillLook(bought[0]).name : mounts[0], n > 1 ? `${n} learned` : got.length ? learnt(got[0]) : 'Learned');
       saveProfile(profile); applyTraining(); sfx.learn(); trainerScreen(true);
     });
-    $('skills').addEventListener('click', () => skillsScreen('trainer'));
+    $('skills')?.addEventListener('click', () => skillsScreen('trainer'));
     $('stable')?.addEventListener('click', () => stableScreen());
     if (!fresh) $('talents').addEventListener('click', () => talentScreen('trainer'));
     $('trclose').addEventListener('click', () => $('back').click());
@@ -2392,6 +2398,8 @@ async function start() {
       overlay.classList.remove('on', 'page'); inRun = false; paused = false; last = performance.now(); setTimeout(keepRun, 0);
     });
   };
+  /** Whether the Skill loadout has a use yet: two skills for the slots, to change places (Steve 2026-12-27). */
+  const canArrange = () => slotSkillsOf(CLS).filter(knowsNow()).length >= 2;
   /** Learnt, but with every button taken, and not yet offered a place. */
   const unplaced = () => { const l = loadNow(), k = knowsNow(), seen = profile.seenSkills ?? []; return [...slotSkillsOf(CLS), ...BIGS].filter(id => k(id) && id !== l.big && !l.slots.includes(id) && !seen.includes(id)); };
   /** The skills on your buttons (Steve 2026-12-23): the big button and four slots at the top, everything you've learnt
@@ -2415,7 +2423,6 @@ async function start() {
     show(`<button id="skclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${CLS === 'druid' ? `${styleName('druid', state.style)} loadout` : 'Skill loadout'}</h1>
       <div class="skbar"><button class="skslot bigone${skillPick && BIGS.includes(skillPick) ? ' ask' : ''}" data-slot="-2" aria-label="${bigs.length ? NAMES[l.big] : 'Empty'}" ${busy ? 'disabled' : ''}>${bigs.length ? iconFor(l.big, m.weapon) : ''}</button>${[0, 1, 2, 3].map(slot).join('')}</div>
       <p class="hint">${busy ? 'Finish the fight first.' : skillPick ? BIGS.includes(skillPick) ? 'Tap the primary button to put it there.' : `Tap a slot for ${NAMES[skillPick]}.` : slotPick >= 0 ? 'Now tap a skill for it.' : 'Tap a skill, then a slot. Hold one to read about it.'}</p>
-      <button id="sksug" class="wide alt" ${busy ? 'disabled' : ''}>Use the suggested set</button>
       ${part('Primary', bigs)}
       ${part('Secondaries', list)}
       ${part('Procs', pops)}
@@ -2439,7 +2446,6 @@ async function start() {
         skillPick = skillPick === id ? null : id; slotPick = -1; skillsScreen(from, true);
       });
     });
-    $('sksug').addEventListener('click', () => keep(suggested(CLS, set, knows)));
     $('skclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => { if (from === 'trainer') trainerScreen(); else if (from === 'character') characterScreen('pause'); else { overlay.classList.remove('on', 'page'); inRun = false; paused = false; last = performance.now(); setTimeout(keepRun, 0); } });
   };
@@ -3027,6 +3033,7 @@ async function start() {
           if (fx.slowmo) slowmo = SLOWMO.time;
           for (const e of r.events) {
             if (e.type === 'die') died();
+            if (e.type === 'xp') { xpLit?.cancel(); xpLit = xpFill.firstElementChild!.animate({ opacity: [0, 1, 1, 0], offset: [0, 0.1, 0.45, 1] }, 1400); }
             // (Under way with a quest, whatever its kill left: no need of the map's hint, Steve 2026-12-26.)
             if (e.type === 'questItem' || e.type === 'questNode' || e.type === 'kill' && state.enemies.some(m => m.id === e.id && questMob(state, m))) usedBuilding('map');
             if (e.type === 'interrupted') broken.set(e.id, state.tick);
@@ -3166,7 +3173,7 @@ async function start() {
     }
     write(lvl, String(state.level)); refreshFace(); write($('pname'), nameOf(profile));
     bagBtn.classList.toggle('dot', bagNews(profile)); $('face').classList.toggle('dot', wornNews(profile)); showBag(); // (something new in the bag: a dot on the bag; something gone on by itself: a dot on the portrait, Steve 2026-12-21)
-    xpFill.style.width = `${state.xp / xpToNext(state.level) * 100}%`; xpFill.style.display = state.xp > 0 ? '' : 'none'; // (no lit tip on an empty bar)
+    xpFill.style.width = `${state.xp / xpToNext(state.level) * 100}%`; xpFill.style.display = state.xp > 0 ? '' : 'none';
     // The quest log, and what each giver has over their head.
     drawQuests(); drawRares();
     const marks: GiverMark[] = Array(GIVER_SPOTS).fill(null);

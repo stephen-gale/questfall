@@ -395,10 +395,11 @@ body.menu #frames { display: none; }
    bottom edge. */
 #xpbar { position: fixed; left: 0; right: 0; bottom: 0; height: calc(env(safe-area-inset-bottom) + var(--floor)); pointer-events: none; }
 #xpbar .xp { position: absolute; left: calc(var(--pad) + 1px); right: calc(var(--pad) + 1px); bottom: calc(env(safe-area-inset-bottom) + var(--pad) + 1px); height: 8px; /* (thick enough to see filling) */ border-radius: 2px; background: #000d; border: 0; box-shadow: var(--bezel); overflow: visible; }
-/* WoW's XP bar: purple, cut into twenty bubbles, its tip lit (Steve 2026-12-26). */
+/* WoW's XP bar: purple, cut into twenty bubbles, lit from end to tip for a moment as XP comes in (Steve 2026-12-27; `xpLit`, main.ts). */
 #xpbar .xp::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 calc(5% - 1px), #000c calc(5% - 1px) 5%); }
 #xpbar .xp i { position: relative; min-width: 3px; border-radius: 2px; background: var(--bar-xp); }
-#xpbar .xp i::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 3px; border-radius: 1px; background: #fbeaff; box-shadow: 0 0 5px 1px #e9b8ff, 0 0 12px 3px #c070f0b0; }
+#xpbar .xp i b { position: absolute; inset: 0; opacity: 0; border-radius: 2px; background: linear-gradient(#f3cdff, #c877ec 55%, #9a45c4); box-shadow: 0 0 6px 1px #c070f0c0; }
+#xpbar .xp i b::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 3px; border-radius: 1px; background: #fbeaff; box-shadow: 0 0 5px 1px #e9b8ff, 0 0 12px 3px #c070f0b0; }
 /* His portrait, bottom left above the XP bar: his head in a round steel frame, the level badge on its lower left. */
 #face { position: relative; flex: none; width: 52px; height: 52px; margin-left: 4px; z-index: 1; /* (its rim level with the plate's edge) */ padding: 0; border-radius: 50%; pointer-events: auto;
   background: radial-gradient(circle at 50% 35%, #3a3028, #0e0b0c 75%); border: 0; box-shadow: var(--frame), 0 3px 8px #000c; }
@@ -1385,9 +1386,8 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 .pdbox span { color: #e8c872; }
 .pdbox b { color: #fff; font-weight: 400; }
 .pdbox b.up { color: #3ee03a; }
-#overlay #skbtn { width: min(350px, 92vw); }
-.pdbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(350px, 92vw); }
-#overlay .pdbtns button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+#overlay .pdwide { width: min(350px, 92vw); }
+.pdbtns { display: grid; gap: 14px; width: min(350px, 92vw); }
 #overlay .pdbtns button { min-width: 0; display: grid; place-items: center; line-height: 1.1; }
 .colitem { display: inline-grid; place-items: center; }
 .colitem.missing { filter: grayscale(1) brightness(.35); }

@@ -846,7 +846,7 @@ out as they next enter the world (`settle`), the rest is dropped.
   on, **a swipe anywhere** turns the camera and so steers him, as WoW's mouse-turning (Steve 2026-12-19). Tap it again,
   drag the big button or the joystick, cast the Hearthstone, fall, fly or log out and it stops. Ghosts can auto-run back to their corpse.
 - **The big button uses a building** (Steve 2026-12-21): pressed with no live enemy targeted, within `USE.reach` m of
-  the walls of your trainer's hall, the blacksmith or a market, by a tavern (`HEARTH.inn`), the flight master
+  the walls or door (`offWalls`, `town.ts`) of your trainer's hall, the blacksmith or a market, by a tavern (`HEARTH.inn`), the flight master
   (`HEARTH.talk`) or the quest board (`BOUNTY.reach`), it opens the nearest as tapping it would, instead of a Charge
   (`controls.onBigUse` in `main.ts`).
 - **Play goes on** until you quit (pause → **Quit**, straight to the character select with no summary; Change character
@@ -1665,6 +1665,7 @@ passives take none.
 - A newly bought skill goes on an empty slot by itself. With every slot full, the choice is on the Skills screen: from the
   trainer, or the Character screen (`src/ui/loadout.ts`). Swapping is free, any time you aren't fighting. Each character keeps
   its own set, the Druid one for each form.
+- The Skill loadout button shows once two skills for the slots are learnt (level 4), when there's something to change round.
 - The Skills screen lists only what's learnt, under **Primary** (the big button's), **Secondaries** (the four slots') and **Procs** (the pop-ups).
 - **Damage** below is in units of a normal swing, as the core moves'. Whatever deals none has one rank; the rest get a rank every eight levels.
 - Nothing you ready runs out with time: "your next 12 auto attacks" are counted in blows.

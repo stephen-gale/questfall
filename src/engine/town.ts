@@ -121,6 +121,14 @@ const POSTS: Record<string, [number, number, number][]> = {
   grove: [[0, -1, 2.9], [-3.9, -1.2, 0.7], [3.9, -1.2, 0.7]],
   totems: [[0, -1.4, 3], [-3.4, 0.4, 1.1], [3.7, 0.4, 1.1]],
 };
+/** How far `p` is from a building: from its walls (the circle it's solid by, or the posts set down straight after it) or its door, whichever is nearer. */
+export function offWalls(pieces: readonly Piece[], b: Piece, p: Vec): number {
+  const from = (q: Piece) => Math.max(0, Math.hypot(q.x - p.x, q.z - p.z) - q.r);
+  if (b.r) return from(b);
+  const door = doorOf(b, 0); let near = Math.hypot(door.x - p.x, door.z - p.z);
+  for (let n = pieces.indexOf(b) + 1; n > 0 && pieces[n]?.kind === '_wall'; n++) near = Math.min(near, from(pieces[n]));
+  return near;
+}
 /** The Wizard's Sanctum's size, drawn (its model is built 24 m tall; Steve found that huge beside the rest, then two thirds small beside the barracks). */
 const SANCTUM_SCALE = 0.8;
 /** The Slaughtered Lamb's (the Halloween pack's crypt, dark): just bigger than a house (Steve, 2026-12-16), about 4.5 by 6 m and 6 m tall. */
