@@ -1,14 +1,16 @@
-// What's left to do in a dungeon or raid of the Meeting Stone's, and whether it's completed (Steve 2026-12-24: "Completed is
+// What's left to do in a zone (the flight master's list), and in a dungeon or raid of the Meeting Stone's, and whether it's completed (Steve 2026-12-24: "Completed is
 // when there's nothing left to do e.g. all set pieces have been found from it, all locations in it have been explored etc").
 // Counted: its bosses, its places, the rare elites that roam it, the companions and mounts that drop only there, and the pieces of the set its last
 // boss leaves (found anywhere: several places leave the same set).
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from '../engine/companions';
 import { GUARDIANS, guardianIn, type GuardianId } from '../engine/guardians';
 import { SETS, type ClassId, type ItemKind, type SetTier } from '../engine/loot';
-import { mapOf } from '../engine/maps';
+import { MAPS, mapOf } from '../engine/maps';
+import { mapFor } from '../engine/maps/pact';
 import { MOUNT_IDS, mountDef } from '../engine/mounts';
 import { ZONE_RARES } from '../engine/rares';
 import type { Step } from '../engine/rifts';
+import type { Faction } from '../engine/sides';
 import type { Recent } from '../engine/types';
 import type { WildKind } from '../engine/world';
 
@@ -42,3 +44,19 @@ export function tallies(st: Step, f: Found): Tally[] {
 }
 /** Nothing left to do there. */
 export const completed = (st: Step, f: Found) => tallies(st, f).every(t => t.got >= t.of);
+
+/** Each thing to do or find in a zone (Steve 2026-12-27, after the addon All The Things): its boss, its places as your side
+ *  finds them, its rare elites, and every companion and rare mount its own mobs can leave, those got elsewhere counted too. */
+export function zoneTallies(k: WildKind, side: Faction, f: Omit<Found, 'piece'>): Tally[] {
+  const boss = guardianIn(k), out: Tally[] = [], mobs = new Set<string>(MAPS[k].pockets.map(p => p[0]));
+  const add = <T>(kind: LeftKind, all: readonly T[], got: (x: T) => boolean) => { if (all.length) out.push({ kind, got: all.filter(got).length, of: all.length }); };
+  const here = (d: { zones?: string[]; types: string[] }) => d.zones ? d.zones.includes(k) : d.types.some(t => mobs.has(t) || t === boss);
+  add('bosses', boss ? [boss] : [], b => !!f.kills[b]);
+  add('places', [-1, ...mapFor(k, side).marks.keys()].map(i => i + 1), i => !!f.recent.places?.[k]?.includes(i));
+  add('rares', ZONE_RARES[k] ?? [], r => !!f.rares?.[r.name]);
+  add('pets', COMPANION_IDS.filter(id => here(COMPANIONS[id])), id => !!f.pets?.includes(id));
+  add('mounts', MOUNT_IDS.filter(id => { const from = mountDef(id).from; return !!from && here(from); }), id => !!f.mounts?.includes(id));
+  return out;
+}
+/** How much of it all is done, in whole per cent: 100 only when nothing's left. */
+export const doneOf = (all: readonly Tally[]) => { const of = all.reduce((n, t) => n + t.of, 0); return of ? Math.floor(all.reduce((n, t) => n + t.got, 0) / of * 100) : 100; };
