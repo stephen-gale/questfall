@@ -10,13 +10,13 @@ from lm_named2 import *
 
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 OUT, WANT = ARGS[0], ARGS[1:]
-ARKK = Stone('#a8b09c', '#98a28e', '#b6bca8', '#c4c8b4', '#7c8672', '#525c4a'); ARKMOSS = P('#5a7a3c', '#7a9a50', 0.65, 0.4, var='#4c6a34')
+ARKK = Stone('#94a694', '#849684', '#a2b4a0', '#b2c2ac', '#6a806c', '#465848'); ARKMOSS = P('#5a7a3c', '#7a9a50', 0.65, 0.4, var='#4c6a34')
 HAKK = Stone('#4f4d30', '#434329', '#595739', '#636140', '#363622', '#212115'); HAKMOSS = P('#4c5a24', '#66762e', 0.55, 0.45, var='#3e4a1e')
 FATHOM = Stone('#55545c', '#4a4950', '#605f68', '#6e6c74', '#3c3b42', '#242428')
 SHEDW = P('#968e80', '#b0a898', 0.74, 0.35, var='#847c6e'); SHEDR = Roof('#8a6844', '#76583a', '#5a4230'); STAKEW = P('#8c7656', '#b89c74', 0.65, 0.35, var='#766248')
 FARST = Stone('#8a9890', '#7c8a84', '#98a69c', '#a8b4a8', '#66746e', '#46524e'); FARP = Roof('#7a4c98', '#683f86', '#c89a3c'); FARGOLD = P('#c8963a', '#e6b858', 0.72, 0.25); FARV = P('#6a3c88', '#8650a4', 0.75, 0.25); FARWALL = P('#c8ac74', '#dcc48c', 0.85, 0.2)
 DMAW = Stone('#8c7a62', '#7c6c56', '#9a886e', '#a8967c', '#665844', '#443a2e'); DMAWP = P('#5c4a34', '#7a6448', 0.6, 0.4, var='#4c3c2a'); DMAWI = P('#5a6470', '#7c8894', 0.65, 0.3)
-SOUTHW = Stone('#a89a9c', '#988a8e', '#b6a8a6', '#c2b4b0', '#7c6e74', '#544a50'); SOUTHP = Roof('#5a4048', '#4a343c', '#7a5a50'); SOUTHV = P('#6a4a50', '#86626a', 0.7, 0.3)
+SOUTHW = Stone('#9490a8', '#848098', '#a29eb4', '#b2acbc', '#6e6880', '#4c485a'); SOUTHP = Roof('#50485a', '#423a4c', '#6e6270'); SOUTHV = P('#5c4c5a', '#786672', 0.7, 0.3)
 IRONT = Paint('#8a6a4c', top='#b89a70', dark=0.5, blotch=0.45, var='#6e5238'); IRONSLIME = Paint('#3ce82c', dark=1.0, glow=('#28b81c', 0.26)); IRONSOIL = P('#4a4430', '#625a3e', 0.6, 0.35)
 KODOR = Paint('#3c4468', top='#59628a', dark=0.55, blotch=0.35, var='#343b5c'); KODOG = P('#22283e', '#2c3450', 0.8, 0.2)
 LARIS = Stone('#a4b0a0', '#94a292', '#b2bcac', '#c0c8b8', '#7a8878', '#525e52'); LARISM = P('#567a44', '#74985a', 0.62, 0.4)

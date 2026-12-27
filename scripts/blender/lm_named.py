@@ -13,7 +13,7 @@ from lm_dwarven import LIT as DLIT
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 OUT, WANT = ARGS[0], ARGS[1:]
 WESTST = Stone('#8a909c', '#7c828e', '#989eaa', '#a6acb4', '#666c78', '#464a54'); VINEL = P('#3e5a1e', '#587a2c', 0.6, 0.4, var='#6a6a24'); GRAPE = P('#6a3040', '#8a4458', 0.7, 0.3)
-DUSKST = Stone('#646e80', '#586274', '#707a8a', '#7e8896', '#4a5464', '#323a46'); SPOREV = P('#4e5a3c', '#6a7650', 0.6, 0.4); SCOURGET = Stone('#6e6e58', '#626250', '#7a7a62', '#88886e', '#525240', '#36362a')
+DUSKST = Stone('#646e80', '#586274', '#707a8a', '#7e8896', '#4a5464', '#323a46'); SPOREV = P('#4e5a3c', '#6a7650', 0.6, 0.4); SCOURGET = Stone('#747468', '#68685e', '#808074', '#8e8e82', '#56564c', '#3a3a32')
 SNOWST = Stone('#868c94', '#787e88', '#949aa0', '#a6aaae', '#606670', '#444a52'); SNOWRK = Paint('#646a74', top='#8a909a', dark=0.5, blotch=0.4); OXIDE = P('#8a7434', '#a89048', 0.78, 0.25, var='#786428'); ARC_B = Paint('#7a9cf8', dark=1.0, glow=('#5070f0', 0.32))
 ALGST = Stone('#9a9284', '#8a8276', '#a8a092', '#b0a898', '#6c665c', '#4a463e'); ALGRK = Paint('#5c5e54', top='#767c5c', dark=0.55, blotch=0.4, var='#50564a'); BUNKER = Stone('#a09070', '#908264', '#ae9e7c', '#b8aa88', '#746850', '#524a3a')
 GRIMST = Stone('#4a525c', '#404852', '#565e68', '#646c74', '#343c46', '#222830'); GRIMRK = Paint('#626e7c', top='#8690a0', dark=0.55, blotch=0.35, var='#566270'); BLOODG = P('#7a5a34', '#94703e', 0.7, 0.3); PORTV = Paint('#7a5ad0', dark=1.0, glow=('#5a38c0', 0.26))
@@ -62,7 +62,7 @@ def stormgate():
 def vineyard():
     """The Maclure Vineyards: a tapering slatted silo under a wide wooden hat, the family's plank cottage with a blue roof, and long rows
     of vines on posts bound with straw."""
-    k = Town('lm_pl_vineyard', 903, FIELD); X, Y = 0.6, 2.4; k.lathe([(1.35, 0), (1.5, 0.8), (1.42, 2.4), (1.12, 4.3)], (X, Y, 0), 14, PLASTER); [k.ring(r, z, 0.17, (X, Y), n=14, paint=TIMBER) for r, z in ((1.44, 0.1), (1.54, 1.3), (1.44, 2.5), (1.27, 3.6))]
+    k = Town('lm_pl_vineyard', 903, FIELD); X, Y = 0.6, 2.4; k.lathe([(1.35, 0), (1.5, 0.8), (1.42, 2.4), (1.12, 4.3)], (X, Y, 0), 14, SILO); [k.ring(r, z, 0.17, (X, Y), n=14, paint=TIMBER) for r, z in ((1.44, 0.1), (1.54, 1.3), (1.44, 2.5), (1.27, 3.6))]
     for i in range(10): a = i / 10 * math.tau; k.tube([(X + math.cos(a) * r, Y + math.sin(a) * r, z) for r, z in ((1.42, 0), (1.55, 0.8), (1.48, 2.4), (1.17, 4.3))], 0.09, TIMBER, n=4)
     k.cyl(1.35, 1.25, 0.2, (X, Y, 4.3), n=14, paint=OLDWOOD); k.cyl(0.6, 0.5, 0.5, (X, Y, 4.5), n=10, paint=TIMBER); k.cyl(1.0, 0.85, 0.2, (X, Y, 4.95), n=12, paint=OLDWOOD)
     m = k.mark(); k.cottage(3.6, 2.8, 1.9, BLUE_R, OLDWOOD); k.group(m, rot=(0, 0, 14)); k.group(m, loc=(-3.4, 2.0, 0))
@@ -71,7 +71,7 @@ def vineyard():
         for i in range(12): x = -3.8 + i * 0.74; k.ball(0.5, (x, y, 0.62), scale=(1.0, 0.62, k.r.uniform(0.9, 1.25)), paint=VINEL, sub=2, jitter=0.12); (i % 3 == r % 3) and k.ball(0.14, (x + 0.2, y - 0.36, 0.6), scale=(0.9, 0.9, 1.3), paint=GRAPE, sub=1)
         for i in range(5): x = -4.0 + i * 2.15; k.cyl(0.09, 0.08, 1.6, (x, y, 0), n=5, paint=TIMBER_D); k.cyl(0.17, 0.2, 0.4, (x, y, 1.12), n=7, paint=STRAWB)
     k.barrel(2.9, 1.2, 0.42); k.barrel(3.6, 1.5, 0.42); k.crate(3.3, 2.4, 0.7, 12); return k
-STRAWB = P('#8a4a30', '#a8623e', 0.7, 0.3)
+SILO = P('#8c8474', '#a09886', 0.75, 0.25, var='#7a7264'); STRAWB = P('#8a4a30', '#a8623e', 0.7, 0.3)
 
 def ruintower(name, st, seed, moss=None, spores=False):
     """Beggar's Haunt and Plaguewood Tower: a stout old watchtower, its head broken to one tall jag, a stone face over the door, a slope of

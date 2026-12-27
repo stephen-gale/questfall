@@ -1450,7 +1450,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   grass stays within about 40 m). Mobs show from 90 m (camps wake there); those over 45 m from the camera animate every
   second frame, over 75 m every fourth, to keep the cost down. Settings → Frame rate shows frames a second and the adaptive resolution top middle (`warrior-fps`).
 
-- **His frame** (beside and under him, on the left, 112 px wide and inset from the edge, as WoW's player frame: his portrait, with his name, health, rage and swing timer stacked under it; his target's frame mirrored on the right, both aligned at the top). His portrait: his head as he's dressed (live: idling, blinking, now and then rolling his neck), the level on the frame's lower left, a red dot
+- **His frame** (beside and under him, on the left, 112 px wide and inset from the edge, as WoW's player frame: his portrait, with his name, health and rage stacked under it; his target's frame mirrored on the right, both aligned at the top). His portrait: his head as he's dressed (live: idling, blinking, now and then rolling his neck), the level on the frame's lower left, a red dot
   on its upper right when there's an upgrade in the inventory or a piece of gear has gone on by itself (picked up into
   an empty slot; that slot wears a red dot too on the Character screen); leaving the Character screen clears them; tap
   it for the Character screen (the game waits).
@@ -1483,8 +1483,7 @@ block button, no parry window.
 - **Auto attack** has no button: it starts by itself when an enemy fighting you comes within reach, when one attacks
   you (even an archer), or when you use an ability; a ring marks your target. You swing on the weapon's timer **while
   the target is in reach**; you never walk to it yourself. When it dies, auto attack turns to the nearest enemy
-  fighting you (within 4.5 m), or stops. A red arrow bobs slowly over your target, and a thin red line outlines it (Steve 2026-12-23). A thin white line under the rage bar fills up
-  to your next swing. **Tap an enemy** to make it your target (auto attack turns on at it). A red
+  fighting you (within 4.5 m), or stops. A red arrow bobs slowly over your target, and a thin red line outlines it (Steve 2026-12-23). **Tap an enemy** to make it your target (auto attack turns on at it). A red
   glow breathes round the screen's edge while it's on, and a small disc with his weapon pulses on his portrait's lower
   right (as WoW's Attack button flashing).
 - **Pressed too soon** (as WoW's red errors at the top): "Not enough rage"
