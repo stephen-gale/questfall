@@ -18,6 +18,7 @@ export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'flight' 
 export type Goal = Vec & { glyph?: string };
 
 const PX = 2; // map pixels a metre
+const CLOCK = 0.83; // how far down the window the clock starts (#clock in style.css), from its middle (0) to its edge (1)
 const SPAN = 126; // metres from the middle to the window's edge (zoomed out: most of the world at a glance)
 const FOREST = '#24361f', TOWN = '#b3a78c', WALL = '#4a4236', STREET = '#d2c4a0', ROOF = { shade: '#3c3026', city: '#4f7096', blue: '#5b7898', red: '#9a5440', green: '#6c8450', yellow: '#a88444' }, CANYON = { open: '#c98a5c', edge: '#4e2414', rock: '#7c3e24' };
 export const AREA: Record<string, { open: string; shut: string }> = {
@@ -142,33 +143,32 @@ export class MiniMap {
     // The quest's objectives: the gold sword (as by the quest's mobs' health bars), the three nearest only (the full map
     // has them all); if none is in the window, the nearest sits right on its edge with a pointer beyond it, the way to go.
     const c = Math.cos(turn), sn = Math.sin(turn), rim = r - 9 * S / 100;
-    // The nearest rare elite, if none is in the window: its star on the edge, the way to go (under the quest's mark, if they're the same way).
+    // The nearest rare elite, if none is in the window: its star at the edge with a silver pointer beyond it, as an objective's (under the quest's mark, if they're the same way).
+    // (Edges are the round window's, or the clock's top where it lies over the foot of it: `edgeAt`.)
     const rares = marks.filter(m => m.kind === 'rare').map(m => ({ m, d: Math.hypot(m.x - p.x, m.z - p.z) })).sort((a, b) => a.d - b.d);
-    if (rares.length && rares[0].d * PX * k >= rim) {
-      const { m, d } = rares[0], dx = (m.x - p.x) / d, dz = (m.z - p.z) / d, e = r - 9 * S / 100;
-      mark(g, r + (dx * c - dz * sn) * e, r + (dx * sn + dz * c) * e, 10 * S / 100, m);
+    const afar = rares.length ? (({ m, d }) => { const dx = (m.x - p.x) / d, dz = (m.z - p.z) / d; return { m, d, ux: dx * c - dz * sn, uy: dx * sn + dz * c }; })(rares[0]) : undefined;
+    const away = afar && afar.d * PX * k >= edgeAt(r, afar.uy) - 9 * S / 100 ? afar : undefined;
+    if (away) {
+      const { m, ux, uy } = away, e = edgeAt(r, uy) - 19 * S / 100; // (further in than a sword: the star's wider)
+      mark(g, r + ux * e, r + uy * e, 10 * S / 100, m);
+      pointer(g, S, ux, uy, m.colour);
     }
     // Loot to pick up, givers and the like, where they're in the window.
     for (const m of marks) {
+      if (m === away?.m) continue;
       const dx = m.x - p.x, dz = m.z - p.z, x = (dx * c - dz * sn) * PX * k, y = (dx * sn + dz * c) * PX * k;
       if (Math.hypot(x, y) < rim) mark(g, r + x, r + y, 10 * S / 100, m);
     }
     const near = goals.map(o => ({ o, d: Math.hypot(o.x - p.x, o.z - p.z) })).sort((a, b) => a.d - b.d).slice(0, 3);
-    const inside = near.filter(n => n.d * PX * k < rim);
+    const inside = near.filter(n => n.d * PX * k < edgeAt(r, ((n.o.x - p.x) * sn + (n.o.z - p.z) * c) / (n.d || 1)) - 9 * S / 100);
     for (const { o } of inside.length ? inside : near.slice(0, 1)) {
       const dx = o.x - p.x, dz = o.z - p.z;
       let x = (dx * c - dz * sn) * PX * k, y = (dx * sn + dz * c) * PX * k;
-      const d = Math.hypot(x, y);
-      const far = d > rim;
-      if (far) { const e = r - 15 * S / 100; x *= e / d; y *= e / d; }
+      const d = Math.hypot(x, y), edge = edgeAt(r, y / (d || 1));
+      const far = d > edge - 9 * S / 100;
+      if (far) { const e = edge - 15 * S / 100; x *= e / d; y *= e / d; }
       if (o.glyph) glyphMark(g, r + x, r + y, 19 * S / 100, o.glyph); else questMark(g, r + x, r + y, 14 * S / 100);
-      if (far) {
-        // Out of the window: at its edge, with a gold pointer out to the rim, so it reads as far off that way, not near.
-        const ux = x / Math.hypot(x, y), uy = y / Math.hypot(x, y), w = 5 * S / 100;
-        const tx = r + ux * (r - 3 * S / 100), ty = r + uy * (r - 3 * S / 100), bx = tx - ux * 7 * S / 100, by = ty - uy * 7 * S / 100;
-        g.beginPath(); g.moveTo(tx, ty); g.lineTo(bx - uy * w, by + ux * w); g.lineTo(bx + uy * w, by - ux * w); g.closePath();
-        soft(g, 4 * S / 100); g.fillStyle = '#ffd24a'; g.fill(); g.shadowColor = 'transparent';
-      }
+      if (far) pointer(g, S, x / Math.hypot(x, y), y / Math.hypot(x, y), '#ffd24a');
     }
     arrow(g, r, r, S / 100, facing, turn);
     // N on the rim, wherever north is.
@@ -184,6 +184,16 @@ export class MiniMap {
 
 /** A soft dark shadow under what's drawn next, lifting it off the map (Steve 2026-12-18: no black outlines). */
 export function soft(g: CanvasRenderingContext2D, blur: number) { g.shadowColor = '#000000d8'; g.shadowBlur = blur; g.shadowOffsetX = 0; g.shadowOffsetY = blur * 0.25; }
+
+/** How far the window `r` in radius can be seen the way `uy` (1: straight down): to its rim, or the top of the clock over its foot. */
+const edgeAt = (r: number, uy: number) => uy > CLOCK ? r * CLOCK / uy : r;
+
+/** Beyond a mark at the window's edge (the window `S` across), a pointer out to the rim along ux, uy, so it reads as far off that way, not near. */
+function pointer(g: CanvasRenderingContext2D, S: number, ux: number, uy: number, colour: string) {
+  const r = S / 2, w = 5 * S / 100, e = edgeAt(r, uy) - 3 * S / 100, tx = r + ux * e, ty = r + uy * e, bx = tx - ux * 7 * S / 100, by = ty - uy * 7 * S / 100;
+  g.save(); g.beginPath(); g.moveTo(tx, ty); g.lineTo(bx - uy * w, by + ux * w); g.lineTo(bx + uy * w, by - ux * w); g.closePath();
+  soft(g, 4 * S / 100); g.fillStyle = colour; g.fill(); g.restore();
+}
 
 /** Him on a map: a white arrow (u: its scale) pointing his way, on a map turned by `turn`. */
 export function arrow(g: CanvasRenderingContext2D, x: number, y: number, u: number, facing: number, turn: number) {

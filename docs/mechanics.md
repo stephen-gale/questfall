@@ -2892,7 +2892,7 @@ settled 20 minutes after.
 A rare is **1 level** above the rest, with **3×** the health and **1.35×** the blows, a third bigger than its kind, with a **silver** winged
 frame on its portrait (as WoW's rares; bosses' are gold), and moves between its blows as a guardian has, by its kind. The rare alive in the zone
 is named down the left edge of the screen, for as long as it's there (Steve, 2026-12-24). A silver
-star marks it on the mini map and the full map; out of the mini map's window, its star sits on the edge (Steve, 2026-12-24). It **always drops a blue** (one in ten an epic instead).
+star marks it on the mini map and the full map; out of the mini map's window, the nearest's star sits at its edge with a silver pointer out to the rim, as an objective's (Steve, 2026-12-24 and 27). It **always drops a blue** (one in ten an epic instead).
 
 | Kind | Moves |
 |---|---|
