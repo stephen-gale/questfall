@@ -35,15 +35,52 @@ export function reach(upper: THREE.Object3D, lower: THREE.Object3D, hand: THREE.
   if (axis.lengthSq() > 0.5) turnWorld(upper, q.setFromAxisAngle(axis, angle(ac, at)));
 }
 
-/** The knight's left hand onto his two-handed weapon's handle: `grip` along the handle from his right hand, in units
- *  of his forearm's length (towards the pommel). */
-export function bothHands(root: THREE.Object3D, grip = 0.55) {
-  const ul = root.getObjectByName('upperarm.l'), ll = root.getObjectByName('lowerarm.l'), hl = root.getObjectByName('hand.l');
-  const hr = root.getObjectByName('handslot.r'), held = root.getObjectByName('wielded-two') ?? root.getObjectByName('2H_Sword');
-  if (!ul || !ll || !hl || !hr || !held) return;
-  root.updateMatrixWorld(true);
-  const fore = ll.getWorldPosition(v()).distanceTo(hl.getWorldPosition(v()));
-  const along = v().set(0, 1, 0).applyQuaternion(held.getWorldQuaternion(new THREE.Quaternion())).normalize(); // (the handle runs along the weapon's Y)
-  const target = hr.getWorldPosition(v()).addScaledVector(along, -grip * fore);
-  reach(ul, ll, hl, target);
+/** Do something to a body's bones as it was made: the body stood at nought, unturned, and without its own stretch, which isn't even, so a bone's turn in the
+ *  world can't be read true through it (an arm went astray by which way they faced). "World" is then the body's own space. */
+export function unstretched(body: THREE.Object3D, act: () => void) {
+  const { parent, matrixAutoUpdate } = body;
+  body.parent = null; body.matrixAutoUpdate = false; body.matrix.identity(); body.updateWorldMatrix(false, true, true); // (told to: a matrix set by hand isn't noticed)
+  try { act(); } finally { body.parent = parent; body.matrixAutoUpdate = matrixAutoUpdate; body.updateMatrix(); body.updateWorldMatrix(true, true, true); }
+}
+
+/** Two hands on one weapon. `least`, `most`: how far ahead of his right hand his left takes a haft, in forearms' lengths (between them, wherever the clip has it);
+ *  `under`: how far up a sword's hilt; `near`: the closest they come, where his arm's too short for more; `ease`: how fast it takes hold and lets go (1/s). A sword is taken by its hilt: the right hand by the pommel, the left under the guard (`hold`, gearLook.ts). */
+const GRIP = { least: 0.8, most: 2, under: 0.8, near: 0.45, ease: 14 } as const;
+const HR = v(), HL = v(), P = v(), Y = v(), S = v(), turn = new THREE.Quaternion(), mine = v(), aim = v();
+
+/** The left hand on a two-handed weapon, whatever the clip does with it. `before` the body's posed, `after` it is. */
+export class Grip {
+  private k = 0; private readonly held: THREE.Quaternion[] = []; private on = false;
+  private readonly arm: THREE.Object3D[]; private readonly right: THREE.Object3D | undefined; private readonly slot: THREE.Object3D | undefined;
+  constructor(private readonly body: THREE.Object3D) {
+    const b = (name: string) => body.getObjectByName(name);
+    this.arm = ['upperarml', 'lowerarml', 'handl'].map(b).filter(o => !!o); this.right = b('handslotr'); this.slot = b('handslotl');
+  }
+  /** The clip's own pose given back (a held one isn't written again by the mixer). */
+  before() { if (this.on) this.arm.forEach((o, i) => o.quaternion.copy(this.held[i])); this.on = false; }
+  /** `on`: whether both hands are wanted on it now. */
+  after(on: boolean, dt: number) {
+    const { right, slot, arm: [upper, lower, hand] } = this, w = right?.getObjectByName('wielded-two')?.children[0]; // (the thing itself, its grip at its own nought and its length up its Y)
+    this.k += ((on && w ? 1 : 0) - this.k) * (1 - Math.exp(-dt * GRIP.ease));
+    if (this.k < 0.01 || !w || !right || !slot || !hand) return;
+    this.on = true; unstretched(this.body, () => this.take(upper, lower, hand, right, slot, w));
+  }
+  private take(upper: THREE.Object3D, lower: THREE.Object3D, hand: THREE.Object3D, right: THREE.Object3D, slot: THREE.Object3D, w: THREE.Object3D) {
+    this.arm.forEach((o, i) => (this.held[i] ??= new THREE.Quaternion()).copy(o.quaternion));
+    upper.updateWorldMatrix(true, true); w.updateWorldMatrix(true, false);
+    right.getWorldPosition(HR); slot.getWorldPosition(HL); w.getWorldPosition(P); Y.set(0, 1, 0).transformDirection(w.matrixWorld);
+    const fore = lower.getWorldPosition(A).distanceTo(hand.getWorldPosition(B)), from = HR.sub(P).dot(Y), hilt = w.parent!.userData.hilt as number | undefined;
+    let to = from + (hilt !== undefined ? hilt * GRIP.under * right.getWorldScale(S).y : THREE.MathUtils.clamp(HL.clone().sub(P).dot(Y) - from, GRIP.least * fore, GRIP.most * fore));
+    // (no further along it than his arm goes)
+    upper.getWorldPosition(A); const long = 0.98 * (A.distanceTo(lower.getWorldPosition(B)) + B.distanceTo(slot.getWorldPosition(C))), foot = A.sub(P).dot(Y), wide = A.lengthSq() - foot * foot;
+    if (wide < long * long) to = Math.max(from + GRIP.near * fore, Math.min(to, foot + Math.sqrt(long * long - wide)));
+    P.addScaledVector(Y, to); HL.lerp(P, this.k);
+    aim.copy(HL);
+    for (let i = 0; i < 3; i++) { // (the fist turned to close round it, then brought to it, which turns it a little again; what it's short by is made up the next time)
+      mine.set(0, 1, 0).transformDirection(slot.matrixWorld); if (mine.dot(Y) < 0) mine.negate();
+      turn.setFromUnitVectors(mine, Y); q.identity().slerp(turn, this.k); turnWorld(hand, q.clone());
+      reach(upper, lower, slot, aim);
+      aim.add(HL).sub(slot.getWorldPosition(S));
+    }
+  }
 }
