@@ -697,7 +697,7 @@ function pickWeighted(w: number[], r: number) {
 const remember = <T>(l: T[], x: T, max: number) => { const k = l.indexOf(x); if (k >= 0) l.splice(k, 1); l.unshift(x); l.length = Math.min(l.length, max); };
 
 /** Your class's trainer's building in the city (trainerPiece). */
-export const trainerOf = (s: State) => townOf(s).pieces.find(q => q.kind.startsWith(trainerPiece(s.cls, cityOf(s.townSeed)))) ?? null;
+export const trainerOf = (s: State) => townOf(s).pieces.find(q => q.kind.startsWith(trainerPiece(s.cls, sideOf(s.townSeed)))) ?? null;
 
 /** Where a quest giver stands: in their zone's settlement (only there, so only while you're in that zone). */
 export const giverAt = (s: State, k: number): Vec => { const g = s.givers[k], m = g && awayAt(g); return m ? contactAt(s.worldSeed, m) : zone(s.worldSeed).town?.givers[g?.at ?? k] ?? zone(s.worldSeed).flight.at; };

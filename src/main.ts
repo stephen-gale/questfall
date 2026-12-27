@@ -150,10 +150,8 @@ const fpsOn = () => localStorage.getItem(FPS_KEY) === '1';
 if (location.hash.includes('autotest-professions')) PROFESSIONS.on = true;
 /** The class being played (fixed for the page: switching characters reloads). */
 const PLAYS = loadProfile(), CLS = PLAYS.cls;
-/** Whose side you're on, and where a class learns in its city. */
-/** (Their town's seed: once a game's up, its own.) */
-let townNow = (): number => seedFor(PLAYS.townSeed ?? 0, homeSide(PLAYS.race));
-const SIDE = homeSide(PLAYS.race), side = () => SIDE, city = (): City => cityOf(townNow()), hall = (cls = CLS) => hallOf(cls, city());
+/** Whose side you're on, and where a class learns in its cities. */
+const SIDE = homeSide(PLAYS.race), side = () => SIDE, hall = (cls = CLS) => hallOf(cls, SIDE);
 /** Its moves, and its big button's: Charge, the Archer's Concussive Shot or the Mage's Frostbolt (on the same big button). */
 const MY_IDS: readonly AbilityId[] = CLASS_ABILITIES[CLS], BIGS: readonly AbilityId[] = bigsOf(CLS);
 /** The one on the big button now (its loadout's: src/ui/loadout.ts). */
@@ -828,7 +826,7 @@ async function start() {
   addEventListener('resize', resize); resize();
 
   let seed = (Date.now() % 100000) + 1;
-  let state = newGame(seed), prev = state; townNow = () => state.townSeed;
+  let state = newGame(seed), prev = state;
   /** The XP bar's light, up as XP comes in and gone again (Steve 2026-12-27). */
   let xpLit: Animation | null = null;
   let acc = 0, hitstop = 0, slowmo = 0, paused = true;
@@ -842,7 +840,7 @@ async function start() {
     if (soundSpots?.seed !== state.worldSeed) {
       const z = zone(state.worldSeed);
       soundSpots = { seed: state.worldSeed, fires: z.camps.filter(campFire).map(c => ({ x: c.x, z: c.z })),
-        churches: [...z.townCells.values()].flat().filter(q => q.kind.startsWith('t_church') && !q.kind.endsWith('_org')).map(q => ({ x: q.x, z: q.z })) };
+        churches: [...z.townCells.values()].flat().filter(q => /^t_church_(?!org|h)/.test(q.kind)).map(q => ({ x: q.x, z: q.z })) };
     }
     const p = state.player.pos, d = (q: { x: number; z: number }) => Math.hypot(q.x - p.x, q.z - p.z);
     let fire = Infinity, church = Infinity;
