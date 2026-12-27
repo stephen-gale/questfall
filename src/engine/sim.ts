@@ -8,7 +8,7 @@ import { companionDrop, type CompanionId } from './companions';
 import { clone } from './clone';
 import { rand } from './rng';
 import {
-  ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, gcdOf, OFF_GCD, TOUGH, FIELD, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  PATROL, ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, gcdOf, OFF_GCD, TOUGH, FIELD, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP, ZONE_TOP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
@@ -39,6 +39,7 @@ import { landingPlace, placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
 import { BLOW_EASE, BOSS_EASE } from './bossEase';
 import { riftBlow, riftHealth, riftLootTier, riftSpot, sparePacks, riftWorth, bossRoom, stepOf, stepOpen } from './rifts';
+import { patrolOf, placeOn, roundOf, type Patrol } from './patrols';
 import { watchFacing, campMates, CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, zoneTiers, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type WildKind, type ZoneKind, type CampDef, type Zone } from './world';
 
 /** The zone you're in, and your city. */
@@ -834,7 +835,7 @@ function repute(s: State, id: RepId, points: number, ev: GameEvent[]) {
 function quested(s: State, where: ZoneKind, ev: GameEvent[]) {
   const id = REPUTATION.on ? repAt(where, sideOf(s.townSeed)) : null;
   if (!id) return;
-  ev.push({ type: 'rep', id, points: REPUTATION.quest });
+  ev.push({ type: 'rep', id, points: REPUTATION.quest, quest: true });
   repute(s, id, REPUTATION.quest, ev);
 }
 /** A dungeon's kill: earned as it falls, told all together once the dungeon's done (`endRift`). */
@@ -2454,7 +2455,8 @@ function takenGoals(s: State, z: Zone, g: Giver, mobs: boolean): Vec[] {
   if (q.kind === 'gather' || q.kind === 'use' || q.kind === 'explore') return s.nodes?.seed === s.worldSeed ? s.nodes.list.filter(n => n.quest === q.id && !n.done).map(n => ({ ...n.pos })) : [];
   return [
     ...(mobs ? s.enemies.filter(e => alive(e) && e.state !== 'home' && askedBy(s, q, e)).map(e => e.pos) : []),
-    ...s.camps.filter(c => c.status !== 'cleared').map(c => z.camps.find(x => x.id === c.id)!).filter(d => (q.assault ? d.held === q.held : d.enemies.some(e => q.from.includes(e)))).map(d => ({ x: d.x, z: d.z })),
+    // (A patrol where it's got to, for the arrow; on the map, the spot it walks about.)
+    ...s.camps.filter(c => c.status !== 'cleared').map(c => ({ c, d: z.camps.find(x => x.id === c.id)! })).filter(({ d }) => (q.assault ? d.held === q.held : d.enemies.some(e => q.from.includes(e)))).map(({ c, d }) => { const at = mobs ? campAt(s, z, c, d) : d; return { x: at.x, z: at.z }; }),
   ];
 }
 
@@ -3004,6 +3006,14 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
       if (e.rival) { hunt(s, e, to, dist, face, pace, ev); break; }
       // Waiting at camp until you come close, pacing about its spot (a boss waits still in his lair).
       if (s.phase === 'fight' && !safe && !p.unseen && !PASSIVE.includes(e.type) && notices(s, e, dist)) { aggroCamp(s, e.camp, false); e.wander = undefined; break; } // (wild things that leave you be don't)
+      if (e.march) { // (on patrol: to its place in the walk, which moves on: `march`)
+        const g = sub(e.home, e.pos), gl = len(g);
+        if (gl < 0.02) break;
+        const m = Math.min(PATROL.speed * PATROL.catch * pace * TICK, gl);
+        e.pos = { x: e.pos.x + g.x / gl * m, z: e.pos.z + g.z / gl * m };
+        e.facing = turnTo(e.facing, angleOf(g), 5 * TICK);
+        break;
+      }
       if (e.camp === 0 || isBoss(e.type) || d.rooted) break; // (a tentacle stays where it reaches up)
       if (e.wander) {
         const g = sub(e.wander, e.pos), gl = len(g);
@@ -3417,10 +3427,10 @@ function oneRare(s: State) {
 /** The rare elites alive in the zone you're in, and where (himself, or his camp till it wakes): not those of a camp still
  *  on its way back. */
 export function raresUp(s: State): { name: string; x: number; z: number }[] {
-  const defs = campsOf(zone(s.worldSeed));
+  const z = zone(s.worldSeed), defs = campsOf(z);
   return s.camps.flatMap(c => {
     if (!c.rare || c.status === 'cleared' || c.down?.[c.rare.slot] !== undefined) return [];
-    const at = s.enemies.find(e => e.camp === c.id && e.rare && alive(e))?.pos ?? defs.get(c.id);
+    const at = s.enemies.find(e => e.camp === c.id && e.rare && alive(e))?.pos ?? (defs.has(c.id) ? campAt(s, z, c, defs.get(c.id)!) : undefined);
     return at ? [{ name: c.rare.name, x: at.x, z: at.z }] : [];
   });
 }
@@ -3509,6 +3519,32 @@ function spawnOne(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent
   }
   if (rising) ev.push({ type: 'spawn', id: e.id });
 }
+/** The beat a camp walks, if it's one that patrols: not the opening's swarm, nor the dead that lie in the ground. */
+function beatOf(s: State, z: Zone, c: CampState, def: CampDef) {
+  if (c.swarm || c.status === 'cleared' || RISEN.includes(def.enemies[0]) && liesHere(z, def)) return null;
+  return patrolOf(z, s.worldSeed, def, !!c.rare);
+}
+/** Where a camp is now: its spot, or as far as its patrol has got. */
+function campAt(s: State, z: Zone, c: CampState, def: CampDef): Vec {
+  const p = c.walk === undefined ? null : beatOf(s, z, c, def);
+  return p ? placeOn(p, c.walk!) : def;
+}
+/** Whether the dead lie in the ground here till you come close (the graveyard's; its spirits and the living drift about). */
+function liesHere(z: Zone, def: CampDef) { const ground = def.cave ? dungeonAt(z, def)?.kind : undefined; return ground === 'crypt' || ground === 'haunted' || ground === 'plague'; }
+/** A patrol moves on: each one's `home` is his place in the walk, so whoever is drawn off goes back to it. While any of them
+ *  fights or is on his way back they wait, and slow for one fallen behind. `there`: all simply in their places (it has just woken). */
+function march(c: CampState, p: Patrol, mine: Enemy[], there = false) {
+  if (!there) {
+    if (!mine.every(e => e.state === 'idle')) return;
+    const behind = mine.some(e => len(sub(e.home, e.pos)) > PATROL.lag);
+    c.walk = (c.walk! + p.speed * TICK * (behind ? 0.25 : 1)) % roundOf(p);
+  }
+  mine.forEach((e, k) => {
+    const { face, ...at } = placeOn(p, c.walk!, k, mine.length);
+    e.march = true; e.wander = undefined; e.home = at;
+    if (there) { e.pos = { ...at }; e.facing = face; }
+  });
+}
 function updateCamps(s: State, ev: GameEvent[]) {
   const z = zone(s.worldSeed), p = s.player, defs = campsOf(z), living = new Map<number, Enemy[]>();
   updateRare(s, z);
@@ -3517,9 +3553,12 @@ function updateCamps(s: State, ev: GameEvent[]) {
     const def = defs.get(c.id);
     if (!def) continue; // (not this zone's: fitCamps puts that right on loading)
     if (s.rift?.on && def.boss && def.enemies[0] === guardianIn(z.kind)) continue; // (a raid's last boss is the dungeon's own: updateRift)
-    const dist = Math.hypot(p.pos.x - def.x, p.pos.z - def.z);
+    // (On patrol: where it has got to. Only looked into once you're near enough for it to matter.)
+    const beat = Math.hypot(p.pos.x - def.x, p.pos.z - def.z) < sleepOf(s) + PATROL.arm.out + 5 ? beatOf(s, z, c, def) : null;
+    if (beat) c.walk ??= roundOf(beat) * ((Math.imul(c.id, 0x9e3779b1) >>> 0) / 2 ** 32); // (not all setting out together)
+    const at = beat ? placeOn(beat, c.walk!) : def, here = beat ? { ...def, x: at.x, z: at.z } : def, dist = Math.hypot(p.pos.x - at.x, p.pos.z - at.z);
     const mine = living.get(c.id) ?? [];
-    const ground = def.cave ? dungeonAt(z, def)?.kind : undefined, lying = ground === 'crypt' || ground === 'haunted' || ground === 'plague'; // the graveyard's dead lie in the ground till you come close (its spirits and the living drift about)
+    const lying = liesHere(z, def);
     // The killed come back one by one as their time is up, wherever you are (Steve, 2026-12-17: by time, not distance):
     // in sight they rise where they stood (their bodies gone); out of sight the camp simply has them again.
     const back: number[] = [];
@@ -3527,11 +3566,12 @@ function updateCamps(s: State, ev: GameEvent[]) {
     if (c.down) for (const k of Object.keys(c.down)) { if ((c.down[+k] = Math.max(0, c.down[+k] - TICK)) <= 0 && !s.enemies.some(e => e.camp === c.id && e.slot === +k && lootable(e))) { delete c.down[+k]; back.push(+k); } }
     if (back.length) {
       s.enemies = s.enemies.filter(e => !(e.camp === c.id && e.state === 'dead' && e.slot !== undefined && back.includes(e.slot)));
-      if (c.status !== 'dormant' && dist < wakeOf(s) && s.phase === 'fight') { for (const k of back) spawnSlot(s, c, def, k, ev, false, true); c.status = 'awake'; continue; }
+      if (c.status !== 'dormant' && dist < wakeOf(s) && s.phase === 'fight') { for (const k of back) spawnSlot(s, c, here, k, ev, false, true); c.status = 'awake'; continue; }
       if (c.status === 'cleared') c.status = 'dormant';
     }
     if (c.status === 'dormant' && dist < wakeOf(s) && s.phase === 'fight') {
-      def.enemies.forEach((_, k) => { if (c.down?.[k] === undefined) spawnSlot(s, c, def, k, ev, lying); });
+      def.enemies.forEach((_, k) => { if (c.down?.[k] === undefined) spawnSlot(s, c, here, k, ev, lying); });
+      if (beat) march(c, beat, s.enemies.filter(e => e.camp === c.id && alive(e)), true);
       // (No spawning in: the camp wakes out of sight, so they're simply standing there when you come into view.)
       c.status = 'awake';
       ev.push({ type: 'campWoke', id: c.id });
@@ -3541,7 +3581,7 @@ function updateCamps(s: State, ev: GameEvent[]) {
         c.down ??= {};
         def.enemies.forEach((t, k) => { c.down![k] ??= s.rift?.on || isBoss(t) ? RIFT.gone : CAMP.respawn; });
         c.status = 'cleared'; c.timer = Math.max(...Object.values(c.down));
-        delete c.rare;
+        delete c.rare; if (beat) c.walk = beat.post; // (back at its own spot)
         // (A lone wanderer's area cheers once all of it is down.)
         const area = def.area, whole = area === undefined || s.camps.every(o => o.status === 'cleared' || defs.get(o.id)!.area !== area);
         if (whole) ev.push({ type: 'campCleared', id: c.id, boss: !!def.boss });
@@ -3557,6 +3597,8 @@ function updateCamps(s: State, ev: GameEvent[]) {
         s.enemies = s.enemies.filter(e => e.camp !== c.id || lootable(e)); // (bodies with quest items in them stay for you)
         c.status = 'dormant';
       }
+      else if (beat) march(c, beat, mine);
+      else for (const e of mine) if (e.march) delete e.march; // (its rare gone, the rest stay where they are)
     } else if (c.status === 'cleared') {
       c.timer -= TICK;
       if (c.timer <= 0 && !Object.keys(c.down ?? {}).length) c.status = 'dormant';

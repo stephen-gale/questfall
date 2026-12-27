@@ -1226,6 +1226,14 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   comes too, and any within 5 m of it). Each comes back by itself 45 s after it falls, once you're 52 m off. A lone one
   drops a green **0.3 ×** as often as a camp did; the cheer (and the achievement's
   camp cleared) is for clearing a whole area. Lone wanderers get no tents or campfire.
+- **Patrols** (Steve 2026-12-27: "Have mobs patrol like in wow"; `src/engine/patrols.ts`, `PATROL` in `tuning.ts`). Most mobs keep about
+  their spot; some walk a beat: **30%** of folk out in the zones, **15%** of beasts that live alone, **30%** of a dungeon's or raid's packs, and
+  every rare elite with room for one. (About one camp in six of a zone, one in four of a dungeon, once those with no room are left out.) A beat is up to **48 m** end to end (**36 m** in a
+  dungeon, never under 16), bending as the ground does; they walk it at WoW's walking pace (**2.2 m/s**; you run 6.2), two abreast,
+  stand **3 s** at each end and come back. Set upon, or coming upon you, the whole patrol fights; given up on you, they go back to
+  where they left off and walk on. Killed, they come back at their own spot. The quest arrow follows them; the map marks their spot.
+  A beat keeps **7.5 m** from other mobs' spots, 18 m from a boss, 24 m from a dungeon's way in, 10 m from a settlement, and off the
+  roads. Those that never patrol: the wild things that leave you be, bosses, a town's garrison, the dead lying in the ground, and a new character's first pack.
 
 ## The biomes' zones: the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains, the jungle, the pirate cove, the red canyons, Moonwood and the Plaguelands
 - **These are the looks** the zones and dungeons share (`docs/zone-maps.md` says which has which). What's said below of where
@@ -1666,6 +1674,7 @@ passives take none.
   trainer, or the Character screen (`src/ui/loadout.ts`). Swapping is free, any time you aren't fighting. Each character keeps
   its own set, the Druid one for each form.
 - The Skill loadout button shows once two skills for the slots are learnt (level 4), when there's something to change round.
+- Its top shows the buttons in the game's own arc (Steve 2026-12-27): tap two of the Secondaries there to change them round, or one and then a skill from the list to replace it. The Primary keeps its place.
 - The Skills screen lists only what's learnt, under **Primary** (the big button's), **Secondaries** (the four slots') and **Procs** (the pop-ups).
 - **Damage** below is in units of a normal swing, as the core moves'. Whatever deals none has one rank; the rest get a rank every eight levels.
 - Nothing you ready runs out with time: "your next 12 auto attacks" are counted in blows.
@@ -1745,6 +1754,7 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
 | Serpent Sting | 4 | 10 | Poison on her target (its icon as a debuff): 4 ticks of 0.4 units, the first at once, then every second |
 | Hunter's Mark | 14 | 0 | A passive (no button), as Sunder Armor: every Arcane Shot marks its target: it takes 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh (its icon a debuff) |
 | Tame Beast | 10 | 0 | A passive (no button; in Piercing Shots' old place): her pet, tamed at the stable master in the city (below, The Hunter's pet) |
+| Piercing Shots | 18 | 0 | No longer hers (the pet took its place), and does nothing now: only the Mage's Wand Specialization stands where it was |
 | Frost Trap | 6 | 15 | Set at her feet (one at a time); the first enemy within 2.2 m springs it: everything within 5 m attacks (and does everything) at 55% speed for 10 s. 4 s cooldown |
 | Rapid Fire | 12 | 0 | Ready once she crits (it keeps till used, or till nothing is fighting her): another instant shot, 1.6 units |
 | Kill Shot | 26 | 0 | Only on a target under 20% health: 3 units |
@@ -3007,6 +3017,7 @@ the code: `src/engine/reputation.ts`, `REPUTATION` in `tuning.ts`.
 - **Whose:** every zone, dungeon and raid (but Zul'Aman) is one of WoW's factions', 42 to a Alliance character. It's named on a zone's board and on a dungeon's page at the Meeting Stone.
 - **Earning:** a quest handed in gives **500**. A dungeon's or raid's kills give **8** a point (a whole pack 8 points whatever its size at your level, half that in a raid with several bosses, a rare elite 10, a passive beast 1, a boss 25), and completing it **500**
   more, told together at the end; so a dungeon cleared on the way to its boss is worth three or four quests. Points are each character's own, never fall, and stop at 42,000.
+  A quest's floats up under its XP ("+500 Stormwind"), several handed in at once added together; the board's card still up, both rise off its top edge.
 - **Standings**, WoW's own steps: Neutral from 0, Friendly 3,000, Honored 9,000, Revered 21,000, Exalted 42,000 (6, 18, 42 and 84 quests). They bring achievements
   and, Exalted, a title (Titles, below; Steve, 2026-12-24 and 25): no coin or items, and nothing to hand in or buy.
 - **Achievements:** Exalted with 1, 5, 10 and 20 factions; with every city, both Argent orders and both of Cenarius's (50 each); and one for each faction both sides know.

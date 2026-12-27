@@ -151,6 +151,7 @@ describe('the Mage', () => {
   it('the same damage as the Archer, move for move', () => {
     const dealt = (cls: 'archer' | 'mage', id: AbilityId) => {
       const s = mage(18, ['brute', 0, -8]); s.cls = cls; s.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: 'w', level: 18, weapon: cls === 'mage' ? 'wand' : 'bow', damage: ratingFor(18), suffixes: [], stats: {} } }, cls);
+      s.trained = [id]; // (without Wand Specialization, hers alone)
       s.player.rage = 100; s.enemies[0].hp = 99999; s.enemies[0].maxHp = 99999; s.enemies[0].state = 'stunned'; s.enemies[0].t = 99; s.fx = { expertise: 1, crit: -1 };
       return run(s, secs(2), press(id)).events.filter(e => e.type === 'hit').reduce((a, e) => a + (e as { damage: number }).damage, 0);
     };
