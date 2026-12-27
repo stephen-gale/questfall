@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { packOf } from './tiles';
 import { reliefOf } from './relief';
+import { EYESHINE, HAIR } from './faces';
 import { SLABS, lainOn } from './slabs';
 
 type Draw = (g: CanvasRenderingContext2D, S: number, r: () => number) => void;
@@ -375,7 +376,7 @@ export function paintFigure(mat: THREE.Material, gear = false) {
   mat.userData.fig = gear ? 'gear' : true; painted.add(mat);
   // (Gear: a lighter grain, and only a little darker at the grip than at the tip.)
   const grain = gear ? [0.22, 0.16] : [0.4, 0.3], foot = gear ? 'vec3(0.86, 0.87, 0.92)' : 'vec3(0.6, 0.62, 0.74)', top = gear ? '1.04' : '1.1';
-  const metal = isMetal(mat), glint = gear && mat.userData.glint !== undefined;
+  const hair = !!mat.userData.hair, face = !!mat.userData.face, metal = isMetal(mat), glint = gear && mat.userData.glint !== undefined;
   const before = mat.onBeforeCompile.bind(mat), key = mat.customProgramCacheKey.bind(mat);
   mat.onBeforeCompile = (sh, r) => {
     sh.uniforms.tPaintB = { value: b };
@@ -393,12 +394,18 @@ export function paintFigure(mat: THREE.Material, gear = false) {
     diffuseColor.rgb *= 1.0 + (fm - 0.5) * ${grain[0]} + (fg - 0.5) * ${grain[1]};
     diffuseColor.rgb *= mix(${foot}, vec3(${top}), smoothstep(0.0, 0.9, vFigY));
   }`);
+    if (hair) {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${HAIR.vertexHead}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${HAIR.vertex}`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${HAIR.head}`).replace('vec3 an = abs(vFigN);', `${HAIR.body}\n    vec3 an = abs(vFigN);`);
+    }
+    if (face) sh.fragmentShader = sh.fragmentShader.replace('vec3 an = abs(vFigN);', 'eyeshine = diffuseColor.a; diffuseColor.a = opacity;\n    vec3 an = abs(vFigN);').replace('#include <common>', '#include <common>\nfloat eyeshine = 1.0;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n  ${EYESHINE}`);
     if (metal) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${POLISH}`).replace('#include <common>', '#include <common>\nvec3 polish = vec3(0.0);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += polish;');
     if (glint) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uGlint; uniform float uGlintT; vec3 totalGlint = vec3(0.0);')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>${GLINT}\n  totalEmissiveRadiance += totalGlint;`);
     before(sh, r);
   };
-  mat.customProgramCacheKey = () => key() + (gear ? '-gear' : '-fig') + (metal ? '-metal' : '') + (glint ? '-glint' : '');
+  mat.customProgramCacheKey = () => key() + (gear ? '-gear' : '-fig') + (metal ? '-metal' : '') + (hair ? '-hair' : '') + (face ? '-face' : '') + (glint ? '-glint' : '');
   mat.needsUpdate = true;
 }

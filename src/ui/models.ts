@@ -8,6 +8,7 @@ import type { GuardianId } from '../engine/guardians';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { modelLoader } from './gltf';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+import { wearMask } from './faces';
 import { tessellateScene } from './tessellate';
 import { figureHeights, paintFigure } from './paint';
 import { asset } from './asset';
@@ -251,7 +252,8 @@ export function loadFolk(_base: string, keys: FolkKey[]): Promise<void> {
     let p = folkLoads.get(k);
     if (!p) {
       const ebon = /^folk_ebon_(\w+)$/.exec(k)?.[1];
-      p = gltfLoader.loadAsync(asset(`models/${ebon ? ebon === 'human' ? 'knight' : `knight_${ebon}` : k}.glb`)).then(g => {
+      p = gltfLoader.loadAsync(asset(`models/${ebon ? ebon === 'human' ? 'knight' : `knight_${ebon}` : k}.glb`)).then(async g => {
+        await faced(k, g);
         for (const clip of g.animations) clip.tracks = clip.tracks.filter(tr => !/^head\.scale$/i.test(tr.name)); // (as the heroes')
         figureHeights(g.scene); if (!ebon) joinParts(g.scene); build(k, g);
         loaded.set(k, kept(g));
@@ -273,6 +275,11 @@ function builtAs(k: ModelKey): Build | null {
   const h = heroOf(BODY.get(k) ?? k);
   return h && buildOf(h.race, h.woman, h.other);
 }
+/** Whose face it has (faces.ts): its people's. */
+const faced = (k: ModelKey, g: GLTF) => {
+  const h = heroOf(BODY.get(k) ?? k);
+  return h ? wearMask(g.scene, h.race, h.woman) : Promise.resolve();
+};
 const build = (k: ModelKey, g: GLTF) => { const b = builtAs(k); if (b) shape(g.scene, g.animations, b); };
 
 /** Every model's GLB, loaded once (and its tinted copies made once their source and atlas are in). */
@@ -302,7 +309,8 @@ function loadOne(k: ModelKey): Promise<void> {
       m.material = Array.isArray(m.material) ? m.material.map(swap) : swap(m.material);
     });
     loaded.set(k, { ...src, scene: scene as THREE.Group });
-  }) : gltfLoader.loadAsync(asset(`models/${k}.glb`)).then(g => {
+  }) : gltfLoader.loadAsync(asset(`models/${k}.glb`)).then(async g => {
+    await faced(k, g);
     // The head's size is ours to set (PROPORTIONS), so drop the clips' scale keys for the head bone.
     for (const clip of g.animations) clip.tracks = clip.tracks.filter(tr => !/^head\.scale$/i.test(tr.name));
     // (The mounts' tack, both sides' in the model: mounts.ts.)
