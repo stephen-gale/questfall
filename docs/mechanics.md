@@ -1462,6 +1462,10 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
 ## Combat
 WoW-style, protection warrior: **auto attack** plus instant abilities with their own cooldowns. Nothing is timed: no
 block button, no parry window.
+- **What a fight costs** (Steve 2026-12-27: "I never fear for my health"; `FIELD` in `tuning.ts`): out in the zones an ordinary mob's blows and
+  shots land **2.5×** as hard as the Hit column below works out to (1.25× at level 1, easing up to it by level 10; a kind that hits for over 16, less so;
+  a Druid in Bear Form takes 65% of that), so one takes about 12% of your health, up to a fifth or so in cloth. A rare elite's or an outlaw's land as hard as the rest's.
+  Bosses and their helpers, dungeons, raids and blows on your pet are as they were. A kill gives back **3%** of your health in a zone, **8%** in a dungeon or raid (`ARPG.heal`).
 - **Auto attack** has no button: it starts by itself when an enemy fighting you comes within reach, when one attacks
   you (even an archer), or when you use an ability; a ring marks your target. You swing on the weapon's timer **while
   the target is in reach**; you never walk to it yourself. When it dies, auto attack turns to the nearest enemy

@@ -8,7 +8,7 @@ import { companionDrop, type CompanionId } from './companions';
 import { clone } from './clone';
 import { rand } from './rng';
 import {
-  ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, gcdOf, OFF_GCD, TOUGH, tough, between, lives, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, gcdOf, OFF_GCD, TOUGH, FIELD, tough, between, lives, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP, STARTER,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
@@ -2759,7 +2759,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     if (m.killRage) addRage(s, m.killRage);
     if (m.killHeal) mend(s, m.killHeal);
     if (m.killCd) { const p = s.player, cut = m.killCd; p.chargeCd = Math.max(0, p.chargeCd - cut); p.clapCd = Math.max(0, p.clapCd - cut); p.trapCd = Math.max(0, p.trapCd - cut); for (const k of Object.keys(p.cds ?? {}) as AbilityId[]) p.cds![k] = Math.max(0, p.cds![k]! - cut); }
-    if (s.player.hp > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + s.player.maxHp * ARPG.heal); // (Last Stand: life back on every kill)
+    if (s.player.hp > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + s.player.maxHp * (isRift(hereKind(s)) ? ARPG.heal : FIELD.heal)); // (Last Stand: life back on every kill)
     // It comes back on its own spot a while later, wherever you are (CAMP.respawn).
     const camp = e.camp && e.slot !== undefined ? s.camps.find(o => o.id === e.camp) : undefined;
     if (camp && !s.enemies.some(o => o !== e && o.camp === e.camp && o.slot === e.slot && alive(o))) { let j: number; [j, s.seed] = rand(s.seed); (camp.down ??= {})[e.slot!] = s.rift?.on || isBoss(e.type) ? RIFT.gone : CAMP.respawn * (1 + (j * 2 - 1) * CAMP.jitter); } // (a pack's slot once the last of it falls)
@@ -3253,8 +3253,14 @@ const HOME_BY = 3; // (m from its spot that's near enough, when it can't get nea
 const HELPER = 0.6; // (a called-in helper's health beside its kind's)
 const RUSH = 14, RUSH_FOR = 3; // (m/s of a guardian's charge, and the s he keeps it up: long enough to catch you at a run from as far as he starts)
 const LEEWAY = 1.5; // (m past its reach a blow already begun still lands)
+/** How much harder an ordinary mob out in the zones hits you (FIELD): never a boss, his helpers or a rival. */
+const fieldBlow = (s: State, e: Enemy) => {
+  if (isRift(hereKind(s)) || isBoss(e.type) || e.camp === 0 || e.rival) return 1;
+  const own = e.rare ? RARE.damage : e.named ? WANTED.damage : 1; // (theirs is in `might` already)
+  return Math.max(1, between(FIELD.blow, mightOf(e)) * Math.min(1, FIELD.like / ENEMIES[e.type].damage) ** FIELD.close * (s.cls === 'druid' && s.style === 'shield' ? FIELD.bear : 1) / own);
+};
 /** What a mob's blow is worth against you, before your armour. */
-const blowOf = (s: State, e: Enemy) => ENEMIES[e.type].damage * mobScale(mightOf(e)).damage * might(s, e) * takenFrom(mightOf(e), s.level) * riftHit(s) * (isBoss(e.type) ? raidEase(s, e.camp <= 0) : bossFight(s, e) ? easeOf(s) : 1) * (bossFight(s, e) ? (BOSS_CLASS[s.cls ?? 'knight']?.taken ?? 1) * (BLOW_EASE[s.rift!.id] ?? 1) : 1);
+const blowOf = (s: State, e: Enemy) => fieldBlow(s, e) * ENEMIES[e.type].damage * mobScale(mightOf(e)).damage * might(s, e) * takenFrom(mightOf(e), s.level) * riftHit(s) * (isBoss(e.type) ? raidEase(s, e.camp <= 0) : bossFight(s, e) ? easeOf(s) : 1) * (bossFight(s, e) ? (BOSS_CLASS[s.cls ?? 'knight']?.taken ?? 1) * (BLOW_EASE[s.rift!.id] ?? 1) : 1);
 /** A guardian's move on you, for `share` of his blow: dodged or blocked as a shot would be, never parried. */
 function moveHits(s: State, e: Enemy, share: number, ev: GameEvent[]) {
   const p = s.player, m = mods(s);
@@ -3271,7 +3277,7 @@ function moveHits(s: State, e: Enemy, share: number, ev: GameEvent[]) {
 }
 /** A mob's blow (`share` of it) on the Hunter's pet: her armour is its armour. */
 function hurtPet(s: State, pet: Pet, e: Enemy, share: number, ev: GameEvent[]) {
-  const dmg = Math.max(1, Math.round(blowOf(s, e) * share * defence(s, e.level) * PET_FAMILIES[pet.family].taken));
+  const dmg = Math.max(1, Math.round(blowOf(s, e) / fieldBlow(s, e) * share * defence(s, e.level) * PET_FAMILIES[pet.family].taken));
   pet.hp -= dmg; pet.calm = 0;
   ev.push({ type: 'petHurt', damage: dmg, by: e.id });
   if (pet.hp <= 0) petDown(s, pet, ev);

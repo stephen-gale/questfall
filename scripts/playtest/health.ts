@@ -1,13 +1,13 @@
 import { Play, character, styleFor, D, TICK } from './lib';
 import { CLASSES, type ClassId } from '../../src/engine/loot';
-import { ZONE_LEVEL, PASSIVE, isBoss, ARPG, PLAYER } from '../../src/engine/tuning';
+import { ZONE_LEVEL, PASSIVE, isBoss, ARPG, FIELD, PLAYER } from '../../src/engine/tuning';
 import { mods } from '../../src/engine/talents';
 import { appendFileSync } from 'fs';
 // What questing costs in health: each class goes from camp to camp in a zone of its level, and every fight is written down: who was in it, the lowest your
 // health fell, what was lost and won back, and how long till you were whole again. CL=, Z=, SEED=, MINS= of play a class and zone; REST= the share of health they rest to
-// (0: a careless one, who never stops); PRESS= ticks between presses (15, or 60 for a player's pace). To try a change: MD= × mobs' damage, GLOBE=, HEAL= (a kill's), AFTER=, SHARE= (health coming back). TAG= names the run.
+// (0: a careless one, who never stops); PRESS= ticks between presses (15, or 60 for a player's pace). To try a change: MD= × mobs' damage, HEAL= (a kill's), AFTER=, SHARE= (health coming back). TAG= names the run.
 const E = process.env, [part, of] = (E.PART ?? '0/1').split('/').map(Number), out = E.OUT ?? '/tmp/health.jsonl', A = ARPG as any, PL = PLAYER as any;
-if (E.MD) A.damage *= +E.MD; if (E.GLOBE) A.globe = +E.GLOBE; if (E.HEAL) A.heal = +E.HEAL; if (E.AFTER) PL.regenAfter = +E.AFTER; if (E.SHARE) { PL.regenShare = +E.SHARE; PL.regen = +E.SHARE * 100; }
+if (E.MD) A.damage *= +E.MD; if (E.HEAL) FIELD.heal = +E.HEAL; if (E.AFTER) PL.regenAfter = +E.AFTER; if (E.SHARE) { PL.regenShare = +E.SHARE; PL.regen = +E.SHARE * 100; }
 const ZN = (E.Z ?? 'westfall,redridge,desolace,crater,icecrown').split(','), CL = (E.CL ?? CLASSES.join()).split(',') as ClassId[]; let n = 0;
 for (const seed of (E.SEED ?? '1').split(',').map(Number)) for (const [zi, k] of ZN.entries()) for (const [ci, c] of CL.entries()) {
   if (n++ % of !== part) continue;

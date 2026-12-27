@@ -6,7 +6,7 @@ import { baseName, CLASSES, LOOT, SUFFIXES, armourFor, bracketOf, itemFx, kitOf,
 import { zone, zoneSeed } from './world';
 import { riftSpot } from './rifts';
 import type { Input } from './types';
-import { ARPG, JUNK, MONEY, ENEMIES, SPREAD, WANDER, type EnemyType } from './tuning';
+import { FIELD, ARPG, JUNK, MONEY, ENEMIES, SPREAD, WANDER, type EnemyType } from './tuning';
 import { newGame, C3, CI, O, arena, run, secs, kill, take, there } from './testkit';
 
 describe('gear', () => {
@@ -87,7 +87,7 @@ describe('gear', () => {
     s.fx = { ...s.fx, dodge: -1, parry: -1, block: -1 };
     const e = s.enemies[0]; e.state = 'windup'; e.t = 0.05;
     const before = s.player.hp, hurt = before - run(s, 10).s.player.hp;
-    const gd = ENEMIES.brute.damage * mobScale(1).damage;
+    const gd = ENEMIES.brute.damage * mobScale(1).damage * FIELD.blow[0][1];
     expect(hurt).toBeLessThan(gd * 0.8); expect(hurt).toBeGreaterThan(gd * 0.5);
   });
 

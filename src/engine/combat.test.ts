@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { petOut, cycleTargets, mobAvoid, setStyle } from './sim';
 import { crushing, glancing, RUN, dealtBy, mobScale, canLearn, pointsAt, talent, mods, abilityFigure, rankGain, talentFx, validTalents } from './talents';
 import { type ClassId, CLASSES, kitOf, ratingFor, stylesOf, type Item } from './loot';
-import { ARPG, ATTACKERS, CAST, spellOf, TWIN, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, CHANNELS, ABILITY_SCALE, ABILITIES, ABILITY_IDS, AUTO, CHARGE, DEFENCE, ENEMIES, MOUNT_LEVEL, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, WEAPON_TYPES, DEMON_IDS, demonLevel, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
+import { ARPG, FIELD, ATTACKERS, CAST, spellOf, TWIN, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, CHANNELS, ABILITY_SCALE, ABILITIES, ABILITY_IDS, AUTO, CHARGE, DEFENCE, ENEMIES, MOUNT_LEVEL, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, WEAPON_TYPES, DEMON_IDS, demonLevel, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
 import type { Enemy, GameEvent, State } from './types';
 import { lv, newGame, O, arena, run, secs, sure, at, press, defencePct } from './testkit';
 
@@ -94,6 +94,12 @@ describe('combat', () => {
     expect(s.enemies[0].state).toBe('windup');
   });
 
+  it('an ordinary mob out in the zones hits as hard as FIELD says, a boss as he did; a kill there gives back less (Steve 2026-12-27)', () => {
+    const took = (type: EnemyType, level: number) => { const s = at(1, [type, 0, -1.2]); s.level = level; s.fx = { ...s.fx, dodge: -1, parry: -1, block: -1, crit: 0 }; s.player.hp = s.player.maxHp = 1e6;
+      const e = s.enemies[0]; e.level = level; e.hp = e.maxHp = 1e9; e.cd = 0; e.token = true; return (run(s, secs(3)).events.find(x => x.type === 'hurt') as { damage: number }).damage / (ENEMIES[e.type].damage * mobScale(level).damage); };
+    const mob = took('goblin', 20), chief = took('chieftain', 20); expect(mob / chief).toBeGreaterThan(2); expect(mob / chief).toBeLessThan(3);
+    expect(FIELD.heal).toBeLessThan(ARPG.heal); expect(FIELD.blow[0][1]).toBeLessThan(FIELD.blow[1][1]);
+  });
   it('only so many enemies attack at once (ATTACKERS); the rest wait their turn', () => {
     const s = arena(...[0, 1, -1, 2, -2, 3, -3, 4, -4].map(x => ['goblin', x, -3] as [EnemyType, number, number]));
     let r = run(s, 1).s, most = 0;
@@ -141,7 +147,7 @@ describe('the hit table', () => {
     const d = share({ dodge: 2 }, 'dodge'); expect(d.length / 80).toBeGreaterThan(0.15); expect(d.length / 80).toBeLessThan(0.45); expect(d.every(r => r.s.player.hp === 100)).toBe(true);
     const p = share({ parry: 2 }, 'parry'); expect(p.length / 80).toBeGreaterThan(0.15); expect(p.every(r => r.s.player.hp === 100)).toBe(true);
     const b = share({ block: 2 }, 'blocked'); expect(b.length / 80).toBeGreaterThan(0.3); expect(b.length / 80).toBeLessThan(0.7);
-    const gob = ENEMIES.goblin.damage * mobScale(1).damage; // (a level-1 goblin: Run I's gentler)
+    const gob = ENEMIES.goblin.damage * mobScale(1).damage * FIELD.blow[0][1]; // (a level-1 goblin: Run I's gentler)
     expect(100 - b[0].s.player.hp).toBe(Math.round(gob * defencePct(b[0].s) * (1 - DEFENCE.blockReduce)));
     const full = hit({}, 1); expect(100 - full.s.player.hp).toBe(Math.round(gob * defencePct(full.s)));
     // Only a shield blocks.
