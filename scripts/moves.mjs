@@ -17,6 +17,10 @@ const TAKE = [
   [`${rig}/Rig_Medium_CombatMelee.glb`, { Melee_1H_Attack_Jump_Chop: '1H_Melee_Attack_Jump_Chop' }],
   [`${rig}/Rig_Medium_CombatRanged.glb`, { Ranged_Magic_Summon: 'Summon', Ranged_Bow_Aiming_Idle: 'Bow_Aim', Ranged_Bow_Draw: 'Bow_Draw', Ranged_Bow_Release: 'Bow_Release' }],
   [`${rig}/Rig_Medium_Special.glb`, { Skeletons_Taunt: 'Taunt' }],
+  // (The townsfolk's work and rest: src/ui/folkLife.ts.)
+  [`${rig}/Rig_Medium_Tools.glb`, ['Hammering', 'Chopping', 'Working_C', 'Holding_A']],
+  [`${rig}/Rig_Medium_Simulation.glb`, ['Sit_Chair_Idle']],
+  [`${rig}/Rig_Medium_General.glb`, ['Interact']],
 ];
 const BONE = /^(root|hips|spine|chest|head|(upperarm|lowerarm|wrist|hand|handslot|upperleg|lowerleg|foot|toes)\.[lr])$/;
 

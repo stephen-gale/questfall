@@ -156,6 +156,10 @@ export const ZONE_LEVEL: Record<ZoneId, number> = {
  *  road cell a disc `r` × the 4 m cell across, round its middle). Only one chasing you, or going home after, crosses one. */
 export const ROAD = { r: 0.85, clear: 1.5 };
 export const WANDER = { radius: 7, near: 0.35, speed: 1.1, wait: 2.5, waitMore: 5 }; // (each walk goes to a spot `near`..1 × radius from home)
+/** Those that settle now and then when left alone (Steve, 2026-12-27: "All"): one stay in so many (`share`) they keep where they are for `least` to `least + more` s, lying down or sat by the fire (what it looks like is habits.ts's). */
+export const RESTS = { share: 0.16, least: 16, more: 26, who: new Set<EnemyType>(['wolf', 'worg', 'canyonwolf', 'silvermane', 'fox', 'hyena', 'lion', 'lioness', 'tiger', 'panther', 'lynx', 'frostsaber', 'stag', 'talbuk', 'ram', 'zhevra',
+  'bandit', 'woodbandit', 'footpad', 'banditmage', 'orc', 'orccaster', 'felorc', 'troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'sandtroll', 'icetroll', 'drakkari', 'tauren', 'taurencaster', 'gnoll', 'gnollbrute', 'gnollmystic', 'goblin', 'goblincaster', 'hobgoblin', 'quilboar',
+  'vrykul', 'ironguard', 'firebinder', 'irondwarf', 'crusader', 'buccaneer', 'fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletminer', 'scarletpeasant', 'argent', 'durnholde', 'broken', 'gnome', 'wolvar']) };
 /** Patrols (Steve 2026-12-27: "Have mobs patrol like in wow"; patrols.ts): this `share` of the camps walk a beat, folk out in the zones, beasts
  *  that live `alone`, and a dungeon's or raid's packs (`deep`); a rare elite always does. Out `arm` m each way from their spot in legs of `leg` m, each
  *  bending up to half of `bend` rad either way, `least` m from end to end or they stay put. At WoW's walk (2.5 yards a second to your 7), standing `stop` s at each end; one
@@ -1669,12 +1673,17 @@ export const HUNT = { after: 1.2, speed: 8 / 7, trail: 60, step: 2, sight: 24, l
  *  you (less a level under), `most` at the most; growing from nothing to that by level `full`, and never below level `from`. */
 export const DAZE = { chance: 0.2, per: 0.04, most: 0.4, full: 30, from: 6, slow: 0.5, time: 4 };
 
-/** At most this many enemies swing at you at once; the rest circle, waiting their turn. */
+/** At most this many enemies swing at you at once; the rest stand behind, waiting their turn. */
 export const ATTACKERS = 7;
 /** And in a dungeon or raid at most this many cast or shoot at you at once (bosses aside); the rest wait their turn. (A whole
  *  pack of casters, seven or eight in one volley, killed anyone in cloth outright in the later raids: the bot playtest, 2026-12-25.) */
 export const SHOOTERS = 2;
+/** How far off those waiting their turn stand, and as much more as they're wide: behind the ones at you, not among them. */
 export const CIRCLE_DIST = 2.8;
+/** A group fans out round you (fan.ts): `gap` m of air between one and the next, side-stepping at `pace` × its speed, never more
+ *  than `most` rad round at a time (so it goes round you, not through you); those within `near` m of their place make room for each other.
+ *  One more than `close` m from its place gets there before it strikes, for `wait` s at most. */
+export const FAN = { gap: 0.8, pace: 0.7, most: 1.2, near: 8, passes: 24, close: 0.45, wait: 1 };
 
 /** What each enemy is called on screen and in docs/mechanics.md. */
 /** Enemy casters' spells, the WoW way (Steve 2026-12-18 chose it): a spell winds up `time` × the caster's wind-up (the

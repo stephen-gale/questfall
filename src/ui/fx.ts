@@ -5,8 +5,8 @@ import { Ripples } from './ripples';
 import { Beams, Marks } from './marks';
 import { heightAt } from './terrain';
 import { bubbleMat, burnMat, LIFTED, ringMat, scorchMat, sparkTexture, sweepMat, tint, veinMat } from './glow';
-import { flatDisc, ON_GROUND } from './gfx';
 import { flashLight } from './light';
+import { Dings, DING, type DingKind } from './ding';
 
 interface Spark { pos: THREE.Vector3; vel: THREE.Vector3; life: number; max: number; colour: THREE.Color; float?: boolean; ember?: true }
 interface Fade { mesh: THREE.Mesh; life: number; max: number; grow: number; opacity: number; spin?: number; key: string; keepGeo: boolean; still?: true }
@@ -37,26 +37,29 @@ export class Fx {
   readonly marks: Marks; readonly beams: Beams;
   /** What the water does round whoever's in it. */
   readonly ripples: Ripples;
+  /** A level, an achievement, a new standing: ding.ts. */
+  readonly dings: Dings;
   shake = new THREE.Vector3();
   private m4 = new THREE.Matrix4(); private v3 = new THREE.Vector3(); private s3 = new THREE.Vector3(); private c3 = new THREE.Color();
   private up = new THREE.Vector3(0, 1, 0); private along = new THREE.Vector3(); private side = new THREE.Vector3(); private eye = new THREE.Vector3();
 
-  constructor(private scene: THREE.Scene, private camera: THREE.Camera, private layer: HTMLElement) {
+  constructor(private scene: THREE.Scene, private camera: THREE.PerspectiveCamera, private layer: HTMLElement) {
     this.sparkMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.34, 1.05),
       new THREE.MeshBasicMaterial({ map: sparkTexture(), side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }), MAX_SPARKS);
     this.sparkMesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX_SPARKS * 3), 3);
     this.sparkMesh.count = 0; this.sparkMesh.frustumCulled = false;
     this.scene.add(this.sparkMesh);
     this.smoke = new Smoke(scene, camera); this.rubble = new Rubble(scene, this.smoke); this.comets = new Comets(scene, camera); this.marks = new Marks(scene, camera); this.beams = new Beams(scene, camera); this.ripples = new Ripples(scene);
+    this.dings = new Dings(scene, camera, (x, z, kind) => this.dingLands(x, z, kind));
   }
 
   /** Compile the effects' shaders up front (while loading), so the first hit or Thunderclap doesn't stall to do it. */
   warm(renderer: THREE.WebGLRenderer) {
     const tmp: { mesh: THREE.Mesh; m: THREE.Material; key: string }[] = [THREE.FrontSide, THREE.DoubleSide].map(side => { const { m, key } = this.basic(0xffffff, 0, side); const mesh = new THREE.Mesh(this.geo('warm', () => new THREE.PlaneGeometry(0.01, 0.01)), m); mesh.position.y = -50; this.scene.add(mesh); return { mesh, m, key }; });
     for (const [key, make] of [['sweep', sweepMat], ['ringGlow', ringMat], ['scorch', scorchMat], ['burn', burnMat], ['vein', veinMat], ['bubble', bubbleMat]] as const) { const m = this.mat(key, make), mesh = new THREE.Mesh(this.geo('warm', () => new THREE.PlaneGeometry(0.01, 0.01)), m); mesh.position.y = -50; this.scene.add(mesh); tmp.push({ mesh, m, key }); }
-    const once = [this.smoke, this.rubble, this.comets, this.marks, this.beams, this.ripples].map(o => (o as unknown as { mesh: THREE.InstancedMesh }).mesh); for (const m of once) m.visible = true;
+    const once = [this.smoke, this.rubble, this.comets, this.marks, this.beams, this.ripples].map(o => (o as unknown as { mesh: THREE.InstancedMesh }).mesh); for (const m of once) m.visible = true; this.dings.warm(true);
     renderer.compile(this.scene, this.camera);
-    for (const m of once) m.visible = false;
+    for (const m of once) m.visible = false; this.dings.warm(false);
     for (const { mesh, m, key } of tmp) { this.scene.remove(mesh); this.done(key, m); }
   }
 
@@ -149,6 +152,11 @@ export class Fx {
     flashLight(x, z, 3 + radius * 1.8, colour, 0.6);
   }
 
+  /** A bubble gone pop: drops flung out from it, and a breath of what was in it. */
+  pop(pos: THREE.Vector3, r: number, colour: number) {
+    for (let k = 0; k < 14; k++) { const d = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.35, Math.random() - 0.5).normalize(), life = 0.25 + Math.random() * 0.25; this.spark(this.v3.copy(pos).addScaledVector(d, r), d.clone().multiplyScalar(1.6 + Math.random() * 1.6), life, life, colour, true); }
+    this.smoke.puff(pos.x, pos.z, r * 0.4, 3, colour, { size: 0.5 + r, up: 0.7, out: 0.4, alpha: 0.3, y: pos.y });
+  }
   /** Embers rising slowly off the ground within `radius` m, drifting and winking out. */
   embers(x: number, z: number, radius: number, n: number, colour: number) {
     for (let k = 0; k < n; k++) {
@@ -190,68 +198,13 @@ export class Fx {
     p.el.style.visibility = v.z > 1 ? 'hidden' : ''; // (behind the camera)
   }
 
-  /** The level-up "ding": a golden pillar of light round the warrior, a burst ring and sparks drifting up. */
-  /** The level-up: a towering column of golden light bursting up from the ground, a second brighter core inside it,
-   *  sparks spiralling up round you, three shockwave rings, and a flash of warm light over everything near. */
-  levelUp(pos: THREE.Vector3) {
-    const column = (radius: number, height: number, life: number, colour: number, swirl: number) => {
-      const geo = this.geo(`col${radius}|${height}`, () => { const g = new THREE.CylinderGeometry(radius, radius * 1.15, height, 40, 1, true); g.translate(0, height / 2, 0); return g; });
-      const key = `column${swirl}`;
-      const mat = this.mat(key, () => new THREE.ShaderMaterial({
-        uniforms: { t: { value: 0 }, c: { value: new THREE.Color(colour) } },
-        vertexShader: LIFTED,
-        fragmentShader: `uniform float t; uniform vec3 c; varying vec2 vUv; void main() {
-          float rise = smoothstep(0.0, 0.12, t);                         // shoots up fast
-          float fade = 1.0 - smoothstep(0.45, 1.0, t);
-          float bands = 0.6 + 0.4 * sin(vUv.x * ${swirl.toFixed(1)} + vUv.y * 8.0 - t * 26.0);
-          float a = pow(clamp(1.0 - vUv.y, 0.0, 1.0), 1.3) * step(vUv.y, rise) * fade * bands;
-          gl_FragColor = vec4(c * a * 1.6, a); }`,
-        transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
-      }));
-      mat.uniforms.t.value = 0; (mat.uniforms.c.value as THREE.Color).setHex(colour);
-      const m = new THREE.Mesh(geo, mat);
-      m.position.set(pos.x, 0, pos.z);
-      this.scene.add(m);
-      const start = performance.now();
-      const tick = () => {
-        const t = (performance.now() - start) / (life * 1000);
-        mat.uniforms.t.value = t;
-        m.rotation.y += 0.04;
-        m.scale.set(1 + t * 0.35, 1, 1 + t * 0.35);
-        if (t < 1) requestAnimationFrame(tick); else { this.scene.remove(m); this.done(key, mat); }
-      };
-      requestAnimationFrame(tick);
-    };
-    flashLight(pos.x, pos.z, 13, 0xffc850, 1.8);
-    column(1.3, 16, 2.2, 0xffc850, 30);
-    column(0.6, 18, 1.8, 0xfff4d0, 18);
-    // A warm glow on the ground round the warrior (a lit disc, not a real light: adding a light makes every material
-    // recompile, which stalls the game).
-    const { m: glowMat, key: gk } = this.basic(0xffc860, 0);
-    const disc = new THREE.Mesh(this.geo('disc4.5', () => flatDisc(4.5)), glowMat);
-    disc.position.set(pos.x, ON_GROUND.y, pos.z);
-    this.scene.add(disc);
-    const t0 = performance.now();
-    const glow = () => {
-      const t = (performance.now() - t0) / 1600;
-      glowMat.opacity = 0.55 * Math.max(0, t < 0.08 ? t / 0.08 : 1 - (t - 0.08) / 0.92);
-      if (t < 1) requestAnimationFrame(glow); else { this.scene.remove(disc); this.done(gk, glowMat); }
-    };
-    requestAnimationFrame(glow);
-    // Three shockwave rings, one after another.
-    this.ring(pos, 3.2, 0xffd060, 0.7, 0.35);
-    setTimeout(() => this.ring(pos, 2.4, 0xfff2b0, 0.6, 0.25), 120);
-    setTimeout(() => this.ring(pos, 4.2, 0xffb840, 0.9, 0.3), 260);
-    // Sparks spiralling up round you.
-    for (let k = 0; k < 60; k++) {
-      const a = (k / 60) * Math.PI * 6, r = 0.7 + (k % 5) * 0.15;
-      const at = new THREE.Vector3(pos.x + Math.sin(a) * r, 0.1 + (k / 60) * 1.2, pos.z + Math.cos(a) * r);
-      const v = new THREE.Vector3(Math.cos(a) * 1.6, 4 + (k % 7) * 0.7, -Math.sin(a) * 1.6);
-      this.spark(at, v, 1.2 + (k % 4) * 0.25, 2, k % 3 ? 0xffd870 : 0xfff6d8, true);
-    }
-    this.kick(0.6);
+  /** A ding's light landing (ding.ts): the light of it on all round, and the shake. */
+  private dingLands(x: number, z: number, kind: DingKind) {
+    const d = DING[kind]; flashLight(x, z, d.glow * 5.5, d.colour, kind === 'level' ? 1.9 : 1.1);
+    if (d.kick) this.kick(d.kick);
   }
 
+  /** A pillar of light, a ring and sparks going up: a quest handed in, somewhere arrived at. */
   ding(pos: THREE.Vector3, colour = 0xffd060) {
     const geo = this.geo('ding', () => { const g = new THREE.CylinderGeometry(1.1, 1.1, 7, 32, 1, true); g.translate(0, 3.5, 0); return g; });
     const mat = this.mat('ding', () => new THREE.ShaderMaterial({
