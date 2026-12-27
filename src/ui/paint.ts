@@ -380,6 +380,7 @@ export function paintFigure(mat: THREE.Material, gear = false) {
   const before = mat.onBeforeCompile.bind(mat), key = mat.customProgramCacheKey.bind(mat);
   mat.onBeforeCompile = (sh, r) => {
     sh.uniforms.tPaintB = { value: b };
+    if (hair) Object.assign(sh.uniforms, HAIR.uniforms());
     if (face) Object.assign(sh.uniforms, FACE.uniforms(mat.userData.face as FaceLook));
     if (glint) { sh.uniforms.uGlint = { value: new THREE.Color(mat.userData.glint as number) }; sh.uniforms.uGlintT = GLEAM; }
     sh.vertexShader = sh.vertexShader
@@ -397,16 +398,23 @@ export function paintFigure(mat: THREE.Material, gear = false) {
   }`);
     if (hair) {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${HAIR.vertexHead}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${HAIR.vertex}`);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${HAIR.head}`).replace('vec3 an = abs(vFigN);', `${HAIR.body}\n    vec3 an = abs(vFigN);`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${HAIR.head}`).replace('vec3 an = abs(vFigN);', `${HAIR.body}\n    vec3 an = abs(vFigN);`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${HAIR.relief}`);
     }
-    if (face) sh.fragmentShader = sh.fragmentShader.replace('vec3 an = abs(vFigN);', `${FACE.body}\n    vec3 an = abs(vFigN);`).replace('#include <common>', `#include <common>\n${FACE.head}`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n  ${FACE.glow}`);
+    if (face) {
+      const inBody = (mat.userData.face as FaceLook).inBody;
+      sh.fragmentShader = sh.fragmentShader.replace('vec3 an = abs(vFigN);', `${inBody ? `if (isFace > 0.5) { ${FACE.body} }` : FACE.body}\n    vec3 an = abs(vFigN);`).replace('#include <common>', `#include <common>\n${FACE.head}`)
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n  ${FACE.glow}`);
+      if (inBody) {
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${FACE.vertexIn}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${FACE.vertexAt}`);
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${FACE.headIn}`).replace('#include <map_fragment>', `#include <map_fragment>${FACE.mapIn}`);
+      }
+    }
     if (metal) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${POLISH}`).replace('#include <common>', '#include <common>\nvec3 polish = vec3(0.0);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += polish;');
     if (glint) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uGlint; uniform float uGlintT; vec3 totalGlint = vec3(0.0);')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>${GLINT}\n  totalEmissiveRadiance += totalGlint;`);
     before(sh, r);
   };
-  mat.customProgramCacheKey = () => key() + (gear ? '-gear' : '-fig') + (metal ? '-metal' : '') + (hair ? '-hair' : '') + (face ? '-face' : '') + (glint ? '-glint' : '');
+  mat.customProgramCacheKey = () => key() + (gear ? '-gear' : '-fig') + (metal ? '-metal' : '') + (hair ? '-hair' : '') + (face ? (mat.userData.face as FaceLook).inBody ? '-facein' : '-face' : '') + (glint ? '-glint' : '');
   mat.needsUpdate = true;
 }

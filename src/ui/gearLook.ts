@@ -72,8 +72,8 @@ function splitGeometry(g: THREE.BufferGeometry, along: 'x' | 'y', cut: number) {
   g.userData.split = true;
 }
 
-/** His hair is black, not the model's blond: the head's own material gets a copy of its texture with the hair's
- *  triangles (those on the atlas's blond hair swatch) painted near-black. Done once per head; only shows with no helm. */
+/** His hair is black, not the model's blond: the head's own material gets a copy of its texture with the atlas's
+ *  blond hair swatch painted near-black. Done once per head; only shows with no helm. */
 const hairTex = new Map<THREE.Texture, THREE.Texture>();
 function blackHair(head: THREE.Mesh | undefined) {
   if (!head?.isMesh || head.userData.blackHair) return;
@@ -84,18 +84,7 @@ function blackHair(head: THREE.Mesh | undefined) {
   if (!tex) {
     const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
     const g = c.getContext('2d')!; g.drawImage(img, 0, 0);
-    const uv = head.geometry.getAttribute('uv'), idx = head.geometry.getIndex();
-    const tri = (k: number) => (idx ? idx.getX(k) : k);
-    const at = (i: number) => [uv.getX(i) * c.width, (src.flipY ? 1 - uv.getY(i) : uv.getY(i)) * c.height];
-    g.fillStyle = '#17120f';
-    const n = idx ? idx.count : uv.count;
-    for (let k = 0; k < n; k += 3) {
-      const p = [at(tri(k)), at(tri(k + 1)), at(tri(k + 2))], cx = (p[0][0] + p[1][0] + p[2][0]) / 3, cy = (p[0][1] + p[1][1] + p[2][1]) / 3;
-      if (cx >= c.width / 8 && cx < c.width / 4 && cy < c.height / 8) { // (the atlas's hair swatch: second along the top row; the skin is the first)
-        g.beginPath(); g.moveTo(p[0][0], p[0][1]); g.lineTo(p[1][0], p[1][1]); g.lineTo(p[2][0], p[2][1]); g.closePath(); g.fill();
-        g.fillRect(cx - 1, cy - 1, 2, 2);
-      }
-    }
+    g.fillStyle = '#17120f'; g.fillRect(c.width / 8, 0, c.width / 8, c.height / 4); // (the atlas's hair swatch: second along the top row; the skin is the first)
     tex = new THREE.CanvasTexture(c); tex.flipY = src.flipY; tex.colorSpace = src.colorSpace; tex.magFilter = src.magFilter; tex.minFilter = src.minFilter;
     hairTex.set(src, tex);
   }

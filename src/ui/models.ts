@@ -8,7 +8,7 @@ import type { GuardianId } from '../engine/guardians';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { modelLoader } from './gltf';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { complexion, wearMask } from './faces';
+import { complexion, meld, wearMask } from './faces';
 import { tessellateScene } from './tessellate';
 import { figureHeights, paintFigure } from './paint';
 import { asset } from './asset';
@@ -255,7 +255,7 @@ export function loadFolk(_base: string, keys: FolkKey[]): Promise<void> {
       p = gltfLoader.loadAsync(asset(`models/${ebon ? ebon === 'human' ? 'knight' : `knight_${ebon}` : k}.glb`)).then(async g => {
         await faced(k, g);
         for (const clip of g.animations) clip.tracks = clip.tracks.filter(tr => !/^head\.scale$/i.test(tr.name)); // (as the heroes')
-        figureHeights(g.scene); if (!ebon) joinParts(g.scene); build(k, g);
+        figureHeights(g.scene); if (!ebon) { joinParts(g.scene); meld(g.scene); } build(k, g);
         loaded.set(k, kept(g));
       }).catch(() => { folkLoads.delete(k); });
       folkLoads.set(k, p);
@@ -305,7 +305,7 @@ function loadOne(k: ModelKey): Promise<void> {
       if (!m.isMesh || (t.only && m.name !== t.only && m.parent?.name !== t.only)) return;
       const swap = (x: THREE.Material) => {
         const c = (x as THREE.MeshStandardMaterial).clone(), map = c.map;
-        if (c.userData.face) { complexion(c, tex); if (t.ghost) c.name += '_ghost'; return c; } // (the face keeps its painting: only the skin's shade goes by the coat)
+        if (c.userData.face) { complexion(c, tex); if (c.name === 'face') { if (t.ghost) c.name += '_ghost'; return c; } } // (the face keeps its painting: only the skin's shade goes by the coat)
         if (map && !/_(kit|mane)$/.test(c.name)) { const tx = tex.clone(); tx.flipY = map.flipY; tx.colorSpace = map.colorSpace; tx.wrapS = map.wrapS; tx.wrapT = map.wrapT; tx.channel = map.channel; tx.offset.copy(map.offset); tx.repeat.copy(map.repeat); tx.rotation = map.rotation; tx.needsUpdate = true; if (c.emissiveMap?.source === map.source) c.emissiveMap = tx; c.map = tx; } // (its glow off the same atlas)
         else if (t.mane !== undefined && /_mane$/.test(c.name)) c.color.set(t.mane);
         if (t.ghost) c.name += '_ghost';
@@ -321,7 +321,7 @@ function loadOne(k: ModelKey): Promise<void> {
     // (The mounts' tack, both sides' in the model: mounts.ts.)
     g.scene.traverse(o => { if (/^tack_/.test(o.name)) o.visible = false; });
     figureHeights(g.scene); // (for the painted grain and shading: paint.ts)
-    if (!HERO.test(k) && !/^mount/.test(k)) joinParts(g.scene); // (a hero's parts are put on and off, and a mount's tack)
+    if (!HERO.test(k) && !/^mount/.test(k)) { joinParts(g.scene); meld(g.scene); } // (a hero's parts are put on and off, and a mount's tack)
     build(k, g);
     loaded.set(k, kept(g));
   });

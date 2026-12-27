@@ -8,7 +8,7 @@ const still = () => {};
 
 /** What turns `b`'s points into `a`'s, if the two move as one (the same bones), else null. (Each part of a model packs its
  *  points into a box of its own, undone in its bones' own matrices: so every bone must differ by the same one.) */
-function between(a: THREE.SkinnedMesh, b: THREE.SkinnedMesh): THREE.Matrix4 | null {
+export function between(a: THREE.SkinnedMesh, b: THREE.SkinnedMesh): THREE.Matrix4 | null {
   const p = a.skeleton, q = b.skeleton;
   if (a.bindMode !== b.bindMode || !a.bindMatrix.equals(b.bindMatrix) || p.bones.length !== q.bones.length || p.bones.some((o, k) => o !== q.bones[k])) return null;
   const by = p.boneInverses[0].clone().invert().multiply(q.boneInverses[0]), m = new THREE.Matrix4();
@@ -20,7 +20,7 @@ function between(a: THREE.SkinnedMesh, b: THREE.SkinnedMesh): THREE.Matrix4 | nu
   return by;
 }
 /** A part's geometry unpacked (plain numbers, an array to each attribute), its points moved by `by`. */
-function plain(g: THREE.BufferGeometry, by: THREE.Matrix4) {
+export function plain(g: THREE.BufferGeometry, by: THREE.Matrix4) {
   const out = new THREE.BufferGeometry();
   for (const name of Object.keys(g.attributes).sort()) {
     const from = g.getAttribute(name), n = from.itemSize, data = name === 'skinIndex' ? new Uint16Array(from.count * n) : new Float32Array(from.count * n);
