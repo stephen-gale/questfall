@@ -68,7 +68,7 @@ town on its WoW side, with no house in front of it while there's room elsewhere 
 
 ## The places between the towns
 
-WoW's lists name 1,639 places in 61 open zones. Built 2026-12-27: 29 models of their own (`scripts/blender/lm_named.py`, `lm_named2.py`; `lm_pl_*`), each checked
+WoW's lists name 1,679 places in 61 open zones (1,639 when first read). Built 2026-12-27: 29 models of their own (`scripts/blender/lm_named.py`, `lm_named2.py`; `lm_pl_*`), each checked
 beside the picture named and in the game.
 
 | Zone | Place | What it's known by | Ours | Picture |
@@ -136,3 +136,52 @@ are the first to add when a zone has room; most have 20 landmarks or more alread
 To add one: its line in `marks.txt` (`outland/` and `northrend/` have their own) with WoW's own map %, `python3 scripts/wow-maps/marks.py` (it finds the nearest
 open ground clear of the towns and the rest, and says how far that is), `plans.py`, then its line in `places.txt`. A new model also needs its kind in
 `landmarks.ts` (`OwnMark`, `MARK_NAMES`, `MARK`, `DRESSED`), its solids (`landmarkSolids.ts`) and its light (`KINDS`, `light.ts`).
+
+## The second look
+
+Steve, 2026-12-27: "check any other gaps for your landmark reviews. What else could have slipped through your criterion?" What the first criterion (a
+name on WoW's list is ours, or has a reason) couldn't see, and what was done:
+
+1. **Reasons given without looking.** They came from the wiki's words. 462 places left out were held against WoW's picture: some two dozen were
+   buildings worth having.
+2. **Ours in name only.** A place counted once a landmark bore its name, whatever stood there. 218 drawn with a shared model were held against
+   their pictures; ten were wrong. `scripts/wow-maps/borrowed.txt` lists those that remain, and a new one fails the test until it's looked at.
+3. **Ways into dungeons.** WoW's lists of a zone's places leave most out. Each dungeon and raid must now have its way in standing in its zone (`DOORS`).
+4. **Lists cut short.** Long wiki pages lost their ends when read: 40 more names, Borean Tundra's most of all.
+5. **Not caught yet:** "part of" another place (188 names) isn't checked piece by piece; a town needs only its one best-known building; statues,
+   ships and docks WoW gives no name aren't on any list; the Isle of Quel'Danas and Hrothgar's Landing aren't zones of ours.
+
+Built after it (`scripts/blender/lm_named3.py`, `lm_named4.py`; each beside its picture and in the game):
+
+| Zone | Place | What it is | Ours |
+|---|---|---|---|
+| Azshara | Temple of Arkkoran | a domed marble temple, twin gables, a long stair (was a heap of stones) | `lm_pl_arkkoran` |
+| Azshara | Ravencrest Monument | the fallen statue: its feet on a plinth, the head beside | `lm_pl_ravencrest` |
+| Swamp of Sorrows | Temple of Atal'Hakkar | the sunken temple's top: a stepped terrace under a bowed stone crown (was a ruin in a pool) | `lm_pl_hakkar` |
+| Ashenvale | Blackfathom Deeps | the three-tiered open shrine over the way in (had nothing) | `lm_pl_blackfathom` |
+| Alterac Mountains | Lordamere Internment Camp | a stockade of long barracks and watchtowers | `lm_pl_internment` |
+| Loch Modan | The Farstrider Lodge | the elven lodge under a sweeping violet roof | `lm_pl_farstrider` |
+| Wetlands | Dragonmaw Gates | the great timber gate in its stone wall | `lm_pl_dragonmaw` |
+| Silithus | Southwind Village | broken night elf towers and a torn pavilion | `lm_pl_southwind` |
+| Silithus | The Scarab Dais | the gong on its dark stair | `lm_pl_scarabdais` |
+| Felwood | Irontree Woods | ironwood ancients round a pool of green slime | `lm_pl_irontree` |
+| Felwood, Winterspring, Azshara | Timbermaw Hold, Timbermaw Post | a tunnel through a bear's jaws, carved posts | `lm_pl_timbermaw` |
+| Mulgore | Kodo Rock | one blue-black standing stone with its signs | `lm_pl_kodorock` |
+| Feralas | Lariss Pavilion | a ring of marble columns on a drum | `lm_pl_lariss` |
+| Stranglethorn Vale | Venture Co. Operations Center | the goblins' office on stilts, gears and pipes | `lm_pl_ventureco` |
+| Eastern Plaguelands | Stratholme | the burning gate and the fountain before it | `lm_pl_stratholme` |
+| Blade's Edge Mountains | Northmaul Tower | the ogres' hide-hung tower | `lm_pl_maultower` |
+| Grizzly Hills | Evergreen Trading Post | a log blockhouse | `lm_pl_bearpost` |
+| Grizzly Hills | Vordrassil's Heart | the great hollow limb, fallen | `lm_pl_vordheart` |
+| Howling Fjord | Ember Spear Tower | the vrykul watchtower, red shingles | `lm_pl_speartower` |
+| Howling Fjord | Ivald's Ruin | a titan pillar in its scaffolds | `lm_pl_ivald` |
+| Dragonblight | Scarlet Tower | a white round tower in its ring wall | `lm_pl_scarlettower` |
+| Icecrown | The Crimson Cathedral | a white cathedral, red windows, a round stair | `lm_pl_crimson` |
+| Icecrown | Kul'galar Keep | the skull-faced keep in the peaks | `lm_pl_kulgalar` |
+| Icecrown | The Fleshwerks | the vat on its legs (was a slag pit) | `lm_pl_fleshwerks` |
+| Wintergrasp | Central Bridge | the titans' bridge, three gates along it | `lm_pl_titanbridge` |
+| Zul'Drak | Zim'Abwa | a loa's idol between torches | `lm_pl_idolhead` |
+| Sholazar Basin | The Bones of Nozronn | a giant's skull grown through with crystals | `lm_pl_nozronn` |
+
+From models we had: the Temples of Invention and of Order (Storm Peaks), Crusaders' Pinnacle (Icecrown), North Gate Pass (Loch Modan), New Agamand
+(Howling Fjord), Venomspite (Dragonblight), Drakil'jin Ruins (Grizzly Hills).

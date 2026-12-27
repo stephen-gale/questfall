@@ -45,6 +45,8 @@ Scalawag Point|piratelanding|35,79
 Vibrant Glade|moontree|54,18
 Apothecary Camp|witchhut|26,24
 Cauldros Isle|necropolis|59,79
+Ember Spear Tower|speartower|44.4,57.7
+Ivald's Ruin|ivald|78.6,45.4
 @dragonblight|Dragonblight|Wintergarde Keep|snow
 Wyrmrest Temple|wyrmrest|60,54
 Galakrond's Rest|dragon|56,35
@@ -71,6 +73,7 @@ Indu'le Village|sunken|40,63
 Lake Indu'le|frozenlake|44,69
 Snowfall Glade|wolvarcamp|46,60
 Surge Needle|surgeneedle|26,65
+Scarlet Tower|scarlettower|70,23
 @grizzly|Grizzly Hills|Amberpine Lodge|forest
 Drak'Tharon Keep|ziggurat|18,27
 Conquest Hold|warcamp|21,65
@@ -93,6 +96,8 @@ Rage Fang Shrine|beastshrine|37,66
 Redwood Trading Post|loglodge|55,46
 Ruuna's Camp|caravan|44,48
 Boulder Hills|colossi|71,38
+Evergreen Trading Post|bearpost|16.7,66.2
+Vordrassil's Heart|vordheart|38.5,52.5
 @zuldrak|Zul'Drak|The Argent Stand|snow
 Gundrak|gundrak|81,18
 Voltarus|necropolis|28,46
@@ -112,6 +117,7 @@ Zol'Maz Stronghold|orchold|66,36
 Drak'Sotra Fields|farmstead|42,77
 Drak'Tharon Overlook|overlook|27,83
 Heb'Valok|trollcamp|35,52
+Zim'Abwa|zimidol|37,73
 @sholazar|Sholazar Basin|Nesingwary Base Camp|jungle
 River's Heart|waterfall|46,66
 The Glimmering Pillar|pillarglimmer|50,36
@@ -136,6 +142,7 @@ Wildgrowth Mangal|mangrove|42,56
 Swindlegrin's Dig|digsite|35,47
 Dorian's Outpost|huntcamp|42,28
 Hardknuckle Clearing|beastbones|65,74
+The Bones of Nozronn|nozronn|58,48
 @stormpeaks|The Storm Peaks|K-3|snow
 Ulduar|ulduar|44,16
 Temple of Storms|titantemple|34,58
@@ -160,6 +167,8 @@ Frostfield Lake|elfpool|70,60
 Sparksocket Minefield|slagpit|37,83
 The Inventor's Library|makerhall|38,43
 Temple of Life|templeoflife|64,60
+Temple of Invention|titantemple|45,45
+Temple of Order|titantemple|60,50
 @icecrown|Icecrown|The Argent Vanguard|snow
 Icecrown Citadel|icecrown|54,86
 Argent Tournament Grounds|arena|73,21
@@ -170,7 +179,7 @@ Mord'rethar: The Death Gate|scourgewall|68,60
 Ymirheim|vrykulred|56,56
 Jotunheim|vrykulred|28,40
 Onslaught Harbor|crusade|9,41
-The Fleshwerks|slagpit|33,66
+The Fleshwerks|fleshwerks|33,66
 Sindragosa's Fall|dragon|73,40
 Valhalas|vrykulblue|36,24
 The Bombardment|infernalcrater|64,45
@@ -182,6 +191,8 @@ The Broken Front|longwall|68,66
 Death's Rise|cursedtower|19,49
 The Conflagration|cauldron|42,54
 Cathedral of Darkness|cathedral|43,78
+The Crimson Cathedral|crimsoncathedral|8,46
+Kul'galar Keep|kulgalar|27,33
 @crystalsong|Crystalsong Forest|Dalaran|moonwood
 The Violet Stand|violetdome|14.5,44
 Forlorn Woods|ruins|46,42
@@ -199,8 +210,8 @@ Wintergrasp Fortress|makerhall|50,16
 The Sunken Ring|siegeshop|65,40
 The Broken Temple|titantemple|50,51
 The Cauldron of Flames|fireplume|82,71
-Westpark Workshop|siegeshop|28,60
-Eastpark Workshop|siegeshop|75,56
+Westspark Workshop|siegeshop|28,60
+Eastspark Workshop|siegeshop|75,56
 Shadowsight Tower|wgtower|40,69
 Winter's Edge Tower|wgtower|58,64
 Flamewatch Tower|wgtower|66,56
@@ -208,3 +219,4 @@ The Forest of Shadows|shrooms|24,66
 Warsong Camp|warsonghold|22,45
 The Steppe of Life|moonwell|74,42
 Glacial Falls|frozenlake|30,27
+Central Bridge|titanbridge|50,33

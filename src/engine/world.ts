@@ -562,9 +562,12 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     rival = settled(() => { let v: number; [v, s3] = rand(s3); return v; }, L.rival.yard, [L.rival.gate], otherSide(side));
     rival.name = map.rival!.name; rival.folk = []; rival.pieces = rival.pieces.filter(p => !/^lm_(roost|flag)_|_board$/.test(p.kind)); delete rival.board; // (no one there to talk to, nor to fly you, nor work for you)
   }
-  const hold = (place: string, spots: Vec[], most: number, who: [Garrisoned, number][], ok: (p: Vec) => boolean) => {
+  const hold = (place: string, spots: Vec[], most: number, who: [Garrisoned, number][], ok: (p: Vec, camps?: number) => boolean) => {
     const area = HOLD.area + held++, tier = holdTier(map, place);
-    for (const g of garrisonCamps(seed + area, spots, most, who, ok)) spread.push({ id: spread.length + 1, x: g.x, z: g.z, enemies: [g.type], tier, area, cave: true, held: place });
+    // (Hemmed in by the wilds' own camps, they stand nearer to them.)
+    let packs = garrisonCamps(seed + area, spots, most, who, ok);
+    if (packs.length < 2) packs = garrisonCamps(seed + area, spots, most, who, p => ok(p, HOLD.tight));
+    for (const g of packs) spread.push({ id: spread.length + 1, x: g.x, z: g.z, enemies: [g.type], tier, area, cave: true, held: place });
   };
   let held = 0;
   if (rival) {
@@ -576,10 +579,10 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   for (const post of map.posts ?? []) {
     const m = L.places.find(p => p.name === post.at)!, r0 = marks.reduce((b, o) => (Math.hypot(o.x - m.x, o.z - m.z) < 1 ? Math.max(b, o.r) : b), 4), spots: Vec[] = [];
     for (let x = -r0 - HOLD.ring[1]; x <= r0 + HOLD.ring[1]; x += 2) for (let z = -r0 - HOLD.ring[1]; z <= r0 + HOLD.ring[1]; z += 2) { const d = Math.hypot(x, z); if (d > r0 + HOLD.ring[0] && d < r0 + HOLD.ring[1]) spots.push({ x: m.x + x, z: m.z + z }); }
-    hold(post.at, spots, HOLD.post, post.who.map((p, n) => [p as Garrisoned, post.who.length - n]), p => {
+    hold(post.at, spots, HOLD.post, post.who.map((p, n) => [p as Garrisoned, post.who.length - n]), (p, camps = HOLD.camps) => {
       const k = key(p);
       return cave.open.has(k) && !cave.water.has(k) && !cave.lava.has(k) && !cave.built.has(k) && !nearRoad(cave.road, p) && !siteClear.has(k) && !nearYard(yard, p) && !(rival && inTown(rival, p, 8))
-        && wild.every(c => !within(c.x - p.x, c.z - p.z, HOLD.camps)) && onFoot(m, p) <= Math.hypot(m.x - p.x, m.z - p.z) * SPREAD.round + 2 * CELL && Math.hypot(lair.x - p.x, lair.z - p.z) > SPREAD.lair;
+        && wild.every(c => !within(c.x - p.x, c.z - p.z, camps)) && onFoot(m, p) <= Math.hypot(m.x - p.x, m.z - p.z) * SPREAD.round + 2 * CELL && Math.hypot(lair.x - p.x, lair.z - p.z) > SPREAD.lair;
     });
   }
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(look));
