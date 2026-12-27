@@ -77,7 +77,7 @@ import { loadGround } from './ui/tiles';
 import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, STANDOUT, U, applyLook, applyStandout, saveGfx, type Gfx } from './ui/gfx';
 import { fetchRound } from './ui/world';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
-import { ZoneMap, pinOf, QUEST_COLOURS, type PinKind } from './ui/zoneMap';
+import { ZoneMap, mapIcons, pinOf, QUEST_COLOURS, type PinKind } from './ui/zoneMap';
 import { FLIGHT_NEW, MARK, markScale, markTexture, type GiverMark } from './ui/folk';
 import { GIVER_SPOTS, inTown } from './engine/town';
 import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type SyncResult } from './ui/cloud';
@@ -343,8 +343,8 @@ async function start() {
       // Someone out by a landmark with a quest for you, or yours to hand in: their own mark.
       ...state.givers.flatMap((g, k) => awayAt(g) && giverHere(state, k) && g.status !== 'turned' ? [{ ...giverAt(state, k), kind: 'giver' as const, glyph: g.status === 'offer' ? '!' : '?', colour: g.status === 'taken' ? '#a8a8a8' : '#ffd200' }] : []),
       // (In the city, with a talent point to spend: the barracks or archery range, in orange, where they're learnt.)
-      ...(trainer() && freePoints() > 0 ? [{ x: trainer()!.x, z: trainer()!.z, kind: 'giver' as const, colour: '#ff9a2a', glyph: '+' }] : []),
-      ...(stoneAt(state) ? [{ ...stoneAt(state)!, kind: 'giver' as const, colour: '#5cb8ff', glyph: '◆' }] : []), // (the Meeting Stone)
+      ...(trainer() && freePoints() > 0 ? [{ x: trainer()!.x, z: trainer()!.z, name: hall().name, kind: 'giver' as const, colour: '#ff9a2a', glyph: '+' }] : []),
+      ...(stoneAt(state) ? [{ ...stoneAt(state)!, name: 'Meeting Stone', kind: 'giver' as const, colour: '#5cb8ff', glyph: '◆' }] : []), // (the Meeting Stone)
       ...(state.rift?.on && state.rift.home ? [{ ...state.rift.home, kind: 'giver' as const, colour: '#7fc4ff', glyph: '◆' }] : []), // (in one, done: the portal home)
       ...(boardFirst() ? [] : [{ ...z.flight.at, name: 'Flight master', kind: 'flight' as const, colour: knowsPath(state, hereKind(state)) ? '#ffd200' : FLIGHT_NEW[1] }]), // (the flight master: green till you've learnt his flight path)
     ];
@@ -407,6 +407,7 @@ async function start() {
       return `<button data-k="${k}" class="${mapPick === k ? 'on' : ''}" style="--c:${colour}"><img src="${pinOf(kind, colour, 64).toDataURL()}" alt=""><span${done ? ' class="done"' : ''}>${line.slice(0, cut)}</span><b class="ct${done ? ' done' : ''}">${line.slice(cut + 2)}</b></button>`;
     }).join('');
   };
+  void mapIcons().then(() => { mapGoalsKey = ''; }); // (opened before they'd come: the list drawn again)
   const pickOnMap = (k: number | null) => { mapPick = k; if (k !== null && state.givers[k].status === 'taken') pendingTrack = k; sfx.pick(); if (mapZone) showZoneMap(mapZone); }; // (it's the active quest from then on)
   wmGoals.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-k]'); if (!b) return; wmSay.hidden = true; const k = Number(b.dataset.k); pickOnMap(mapPick === k ? null : k); });
   wmCanvas.addEventListener('click', e => {

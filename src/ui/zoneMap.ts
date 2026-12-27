@@ -4,6 +4,7 @@
 // says what it's for; picking a quest in the list under it fades the others.
 import { FAR_LOOK } from './farLooks';
 import { AREA, glyphMark, mark, arrow, soft, type Goal, type Mark, type MiniMap } from './minimap';
+import { asset } from './asset';
 import { stands } from './stands';
 import { CELL, tarOf, type Cave, type DungeonKind, type Zone } from '../engine/world';
 import type { Place } from '../engine/explore';
@@ -109,51 +110,29 @@ function paintFog(d: Cave, all: Place[], hidden: Place[]) {
   return o;
 }
 
-/** A quest's picture, `px` across, on a soft light of its colour (painted once a size and colour). */
+/** The painted pictures (public/map/, scripts/icons/mapmarks.py), asked for as the map's first made. */
+export const MAP_ICONS = ['slay', 'loot', 'use', 'find', 'boss', 'flight', 'stone', 'learn'] as const;
+export type MapIcon = (typeof MAP_ICONS)[number];
+const pictures = new Map<MapIcon, HTMLImageElement>();
+/** Once they're all here (the list under the map keeps copies of its medals). */
+let ready: Promise<unknown> | null = null;
+export const mapIcons = () => ready ??= Promise.all(MAP_ICONS.map(k => { const i = new Image(); i.src = asset(`map/${k}.webp`); pictures.set(k, i); return i.decode().catch(() => { /* offline and never fetched: its medal shows bare */ }); }));
+
+/** A picture on a medal of its quest's colour in a bright rim, lit from the upper left, `px` across (painted once a size and colour). */
 const pins = new Map<string, HTMLCanvasElement>();
-export function pinOf(kind: PinKind, colour: string, px: number) {
-  const id = `${kind}${colour}${px}`; let c = pins.get(id);
-  if (c) return c;
-  c = canvas(px, px); pins.set(id, c);
-  const g = c.getContext('2d')!; g.scale(px / 32, px / 32);
-  const glow = g.createRadialGradient(16, 16, 5, 16, 16, 16); glow.addColorStop(0, colour); glow.addColorStop(0.45, `${colour}d0`); glow.addColorStop(1, `${colour}00`);
-  g.fillStyle = glow; g.fillRect(0, 0, 32, 32);
-  const metal = (a: string, b: string, y0 = 4, y1 = 28) => { const m = g.createLinearGradient(6, y0, 26, y1); m.addColorStop(0, a); m.addColorStop(1, b); return m; };
-  const poly = (fill: string | CanvasGradient, ...p: [number, number][]) => { g.fillStyle = fill; g.beginPath(); for (const [x, y] of p) g.lineTo(x, y); g.closePath(); g.fill(); };
-  g.lineCap = g.lineJoin = 'round';
-  // (Its shape's shadow first, whole, so the parts over it lie clean.)
-  const paint = () => {
-    if (kind === 'slay') {
-      poly('#f4f8ff', [26.5, 5], [20.5, 7], [10, 18.5], [12, 20.2]); poly('#8296b4', [26.5, 5], [25, 11.5], [13.8, 22], [12, 20.2]);
-      g.strokeStyle = metal('#ffe08a', '#a8701c'); g.lineWidth = 3; g.beginPath(); g.moveTo(8.2, 16.6); g.lineTo(15.6, 23.8); g.stroke();
-      g.strokeStyle = '#6e3a1c'; g.beginPath(); g.moveTo(11, 21); g.lineTo(7.6, 24.4); g.stroke();
-      g.fillStyle = '#ffd76a'; g.beginPath(); g.arc(6.6, 25.4, 2.1, 0, 7); g.fill();
-    } else if (kind === 'loot') {
-      const b = g.createRadialGradient(13, 16, 1, 16, 19, 10); b.addColorStop(0, '#d39a5e'); b.addColorStop(1, '#6b3d1c');
-      g.fillStyle = b; g.beginPath(); g.moveTo(13, 11.5); g.bezierCurveTo(4, 17, 5, 27.5, 16, 27.5); g.bezierCurveTo(27, 27.5, 28, 17, 19, 11.5); g.closePath(); g.fill();
-      poly('#a8703e', [11, 5.5], [14, 7], [16, 5], [18.4, 7], [21, 5.5], [19.4, 11], [12.6, 11]);
-      g.strokeStyle = '#f0cf72'; g.lineWidth = 2; g.beginPath(); g.moveTo(12.2, 11.2); g.lineTo(19.8, 11.2); g.stroke();
-    } else if (kind === 'use') {
-      g.fillStyle = metal('#ffdf90', '#8a5a1e'); g.beginPath();
-      for (let i = 0; i < 32; i++) { const a = i / 32 * Math.PI * 2, r = i % 4 < 2 ? 11 : 8; g.lineTo(16 + Math.cos(a) * r, 16 + Math.sin(a) * r); }
-      g.arc(16, 16, 3.4, 0, Math.PI * 2, true); g.fill('evenodd');
-    } else if (kind === 'find') {
-      g.strokeStyle = '#8a5426'; g.lineWidth = 4; g.beginPath(); g.moveTo(12, 20); g.lineTo(6.5, 25.5); g.stroke();
-      g.fillStyle = metal('#e8f6ff', '#6fa4c4', 6, 20); g.beginPath(); g.arc(18.5, 13, 7, 0, 7); g.fill();
-      g.strokeStyle = metal('#ffe39a', '#a06c22'); g.lineWidth = 2.6; g.beginPath(); g.arc(18.5, 13, 7.4, 0, 7); g.stroke();
-    } else {
-      g.fillStyle = metal('#fffaf0', '#b3a78e'); g.beginPath(); g.arc(16, 13.5, 8.6, 0, 7); g.fill(); g.beginPath(); g.roundRect(11.2, 18, 9.6, 8, 2.5); g.fill();
-      g.fillStyle = '#4a1512'; for (const x of [12.4, 19.6]) { g.beginPath(); g.ellipse(x, 14, 2.5, 2.9, 0, 0, 7); g.fill(); }
-      poly('#4a1512', [16, 16.6], [17.4, 19.4], [14.6, 19.4]); g.fillRect(13.4, 22, 1, 4); g.fillRect(15.5, 22, 1, 4); g.fillRect(17.6, 22, 1, 4);
-    }
-  };
-  const flat = canvas(px, px), f = flat.getContext('2d')!, over = c.getContext('2d')!; const back = over.getImageData(0, 0, px, px); over.save(); over.setTransform(1, 0, 0, 1, 0, 0); over.clearRect(0, 0, px, px); over.restore();
-  paint(); f.drawImage(c, 0, 0); over.putImageData(back, 0, 0);
-  over.save(); over.setTransform(1, 0, 0, 1, 0, 0); soft(over, px * 0.12); over.drawImage(flat, 0, 0); over.restore();
+export function pinOf(kind: MapIcon, colour: string, px: number) {
+  const id = `${kind}${colour}${px}`, held = pins.get(id);
+  if (held) return held;
+  const c = canvas(px, px), g = c.getContext('2d')!, pic = pictures.get(kind); g.scale(px / 64, px / 64);
+  const disc = (r: number, fill: string | CanvasGradient) => { g.fillStyle = fill; g.beginPath(); g.arc(32, 31, r, 0, Math.PI * 2); g.fill(); };
+  const rim = g.createLinearGradient(14, 8, 50, 56); rim.addColorStop(0, '#fff8e2'); rim.addColorStop(0.45, colour); rim.addColorStop(1, shade(colour, 0.5));
+  g.save(); soft(g, px * 0.09); disc(28, rim); g.restore();
+  const face = g.createRadialGradient(26, 22, 3, 32, 32, 26); face.addColorStop(0, shade(colour, 0.62)); face.addColorStop(1, shade(colour, 0.24)); disc(24, face);
+  if (pic?.naturalWidth) { g.imageSmoothingQuality = 'high'; g.save(); soft(g, px * 0.06); g.drawImage(pic, 7, 6, 50, 50); g.restore(); pins.set(id, c); }
   return c;
 }
 
-const PIN = 25, NAME = 12.5; // css px
+const PIN = 29, NAME = 12.5; // css px
 const boxes = (a: number[], b: number[]) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
 
 export class ZoneMap {
@@ -162,7 +141,7 @@ export class ZoneMap {
   private taken: number[][] = []; // (the names' boxes, for the pictures to keep off)
   /** What was last drawn, for a tap. */
   spots: Spot[] = [];
-  constructor(private el: HTMLCanvasElement, private mini: MiniMap) {}
+  constructor(private el: HTMLCanvasElement, private mini: MiniMap) { void mapIcons(); }
 
   /** Its shape, wide to high. */
   shape() { const b = this.mini.bounds; return (b.x1 - b.x0) / (b.z1 - b.z0); }
@@ -192,12 +171,17 @@ export class ZoneMap {
       g.globalAlpha = pick === null || pick === q.k ? 1 : 0.3; g.drawImage(pinOf(q.kind, q.colour, Math.round(PIN * dpr)), x - PIN / 2, y - PIN / 2, PIN, PIN); g.globalAlpha = 1;
       this.spots.push({ x, y, k: q.k });
     }
-    for (const m of marks) { const x = X(m.x), y = Y(m.z); mark(g, x, y, 13, m); this.spots.push({ x, y, mark: m }); }
+    const put = (kind: MapIcon, colour: string, x: number, y: number) => g.drawImage(pinOf(kind, colour, Math.round(PIN * dpr)), x - PIN / 2, y - PIN / 2, PIN, PIN);
+    for (const m of marks) {
+      const x = X(m.x), y = Y(m.z), kind = m.kind === 'flight' ? 'flight' : m.glyph === '◆' ? 'stone' : m.glyph === '+' ? 'learn' : null;
+      if (kind) put(kind, kind === 'flight' && m.colour === '#ffd200' ? '#b9a88a' : m.colour, x, y); else mark(g, x, y, 13, m);
+      this.spots.push({ x, y, mark: m });
+    }
     for (const o of goals) {
       if (o.glyph) { glyphMark(g, X(o.x), Y(o.z), 24, o.glyph); continue; }
       // (A boss: above his room's name, if he's standing on it.)
       const x = X(o.x), y = Y(o.z), name = this.taken.find(e => boxes([x - 8, y - 8, x + 8, y + 8], e));
-      g.drawImage(pinOf('boss', QUEST_COLOURS[0], Math.round(PIN * dpr)), x - PIN / 2, (name ? Math.max(PIN / 2, name[1] - PIN * 0.4) : y) - PIN / 2, PIN, PIN);
+      put('boss', '#d8482e', x, name ? Math.max(PIN / 2, name[1] - PIN * 0.4) : y);
     }
     arrow(g, X(p.x), Y(p.z), 1.5, facing, 0);
   }

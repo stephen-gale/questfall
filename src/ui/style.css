@@ -495,7 +495,7 @@ body.menu #place { display: none; }
 #worldmap .goals { display: grid; gap: 6px; margin: 14px 0; flex: 0 1 auto; min-height: 0; overflow-y: auto; }
 #worldmap .goals button { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 14px 0 9px; border: 0; border-radius: 5px; font: 17px var(--title); color: var(--text); text-align: left; background: #ffffff0c; box-shadow: inset 0 0 0 1px #ffffff1c; }
 #worldmap .goals button.on { box-shadow: inset 0 0 0 1.5px var(--c); background: #ffffff16; }
-#worldmap .goals img { width: 32px; height: 32px; } #worldmap .goals span { flex: 1; } #worldmap .goals .done { color: #7fd67a; }
+#worldmap .goals img { width: 36px; height: 36px; } #worldmap .goals span { flex: 1; } #worldmap .goals .done { color: #7fd67a; }
 #worldmap .close { flex: none; align-self: center; width: min(240px, 70vw); min-height: 48px; margin-top: auto; font: 17px var(--title); color: var(--btn-text); text-shadow: var(--outline);
   background: var(--btn); border: 1px solid #0000; border-radius: 5px; box-shadow: var(--btn-edge), 0 3px 8px #000a; }
 #worldmap .x { position: absolute; top: calc(env(safe-area-inset-top) + 6px); right: 8px; width: 44px; height: 44px; font-size: 30px; line-height: 1; color: #c9b48a; background: none; border: 0; }
