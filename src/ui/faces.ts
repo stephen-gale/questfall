@@ -8,7 +8,9 @@ import { asset } from './asset';
 
 interface Mask { points: Float32Array; normals: Float32Array; uv: Float32Array; index: Uint16Array; paint: THREE.Texture; size: number }
 /** The faces there are, and how big each race's head is beside a human's (`size`, scripts/faces/looks.py). */
-const SIZE: Record<string, number> = { human: 1, dwarf: 1, nightelf: 1, draenei: 1, deathless: 1, bloodelf: 1, highelf: 1, gnome: 1.25 };
+const SIZE: Record<string, number> = { human: 1, dwarf: 1, nightelf: 1, draenei: 1, deathless: 1, bloodelf: 1, highelf: 1, gnome: 1.25, orc: 0.74, troll: 0.76, tauren: 0.93 };
+/** Races with heads of their own: theirs is a whole head, in place of the old one's skin, brows, nose, jaw and eyes. */
+const OWN = new Set(['orc', 'troll', 'tauren']);
 const masks = new Map<string, Promise<Mask | null>>();
 
 function fetchMask(race: string, woman: boolean): Promise<Mask | null> {
@@ -38,7 +40,7 @@ export async function wearMask(scene: THREE.Object3D, race: string | undefined, 
   const host = heads.reduce((a, b) => (b.geometry.getAttribute('position').count > a.geometry.getAttribute('position').count ? b : a));
   const bone = host.skeleton.bones.findIndex(b => b.name === 'head'); if (bone < 0) return;
   const toHead = host.skeleton.boneInverses[bone].clone().multiply(host.bindMatrix), back = toHead.clone().invert();
-  bareOf(heads, toHead, mask.size);
+  bareOf(heads, toHead, mask.size, OWN.has(race ?? ''), race === 'tauren' && woman);
   const locks: THREE.SkinnedMesh[] = []; scene.traverse(o => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh && /^Race_(Beard|Hair|Brow)/.test(m.name)) locks.push(m); });
   strands([...heads, ...locks], toHead, mask.size);
   const g = new THREE.BufferGeometry(), pos = mask.points.slice(), nor = mask.normals.slice(), n = pos.length / 3;
@@ -52,7 +54,7 @@ export async function wearMask(scene: THREE.Object3D, race: string | undefined, 
 }
 
 /** The old head's flat face taken off: its eyes, brows and nose (loose parts at the front), and the skin the mask covers. */
-function bareOf(heads: THREE.Mesh[], toHead: THREE.Matrix4, size: number) {
+function bareOf(heads: THREE.Mesh[], toHead: THREE.Matrix4, size: number, own: boolean, fringe: boolean) {
   const v = new THREE.Vector3();
   // Points at one place are one point; the triangles join them into the head's loose parts, across its materials.
   const places = new Map<string, number>(), up: number[] = [], at: Vec[] = [], ids = heads.map(m => {
@@ -72,9 +74,16 @@ function bareOf(heads: THREE.Mesh[], toHead: THREE.Matrix4, size: number) {
     // (skin is the atlas's first square; its place on it as the loader left it, packed or not)
     const skin = (i: number) => { q.set(uv.getX(i), uv.getY(i)); if (map?.matrixAutoUpdate) map.updateMatrix(); if (map) q.applyMatrix3(map.matrix); return q; };
     for (let i = 0; i < x.count; i += 3) {
-      const t = [0, 1, 2].map(k => x.getX(i + k)), r = part(ids[h][t[0]]); if (loose(r)) continue;
+      const t = [0, 1, 2].map(k => x.getX(i + k)), r = part(ids[h][t[0]]); if (!own && loose(r)) continue;
       let cu = 0, cv = 0; for (const k of t) { const w = skin(k); cu += w.x / 3; cv += w.y / 3; }
       const b = box.get(r)!;
+      if (own) {
+        // (the head itself and its eyes; and, by their place, its brows, nose, jaw and gums: not the ears, out to the sides, or the neck behind)
+        const cell = Math.floor(cv * 4) * 8 + Math.floor(cu * 8); b.getCenter(c);
+        if (cell === 24 || cell === 31 || ([0, 27, 28, 29].includes(cell) && b.min.z > -0.13 && Math.abs(c.x) < 0.25 / size && c.y * size < 0.5 && !(cell === 29 && Math.abs(c.x) > 0.15))) continue;
+        if (fringe && cell === 1 && b.min.z * size > 0.17 && Math.abs(c.x) * size < 0.24) continue; // (the Tauren women's locks that hung over their eyes)
+        keep.push(...t); continue;
+      }
       if (cu < 0.125 && cv < 0.25 && b.max.x - b.min.x > 0.4 && t.every(k => under(ids[h][k]))) continue;
       keep.push(...t);
     }

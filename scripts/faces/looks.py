@@ -2,7 +2,7 @@
 # eyes about 0.35 up. `base_m` and `base_f`, then the race's own over them, then the race's man's or woman's.
 import numpy as np
 
-LOOKS = {'all': [f'{r}_{s}' for r in ('human', 'dwarf', 'nightelf', 'gnome', 'draenei', 'deathless', 'bloodelf', 'highelf') for s in 'mf']}
+LOOKS = {'all': [f'{r}_{s}' for r in ('human', 'dwarf', 'nightelf', 'gnome', 'draenei', 'deathless', 'bloodelf', 'highelf', 'orc', 'troll', 'tauren') for s in 'mf']}
 
 LOOKS['base_m'] = dict(
     eye=(0.137, 0.335), open=(0.062, 0.026), low=0.75, tilt=0.06, ball=0.07, sit=0.022, iris=0.0245, crease=0.011, lash=1.25, lash_c='#1c1210',
@@ -34,6 +34,32 @@ LOOKS['deathless'] = dict(skin=('#5c5a72', '#b6b4c2', '#dcdae4'), hair=('#301e3a
 LOOKS['deathless_m'] = dict(lines=0.6, fold=0.004, fold_ink=0.28, nose_w=1.1)
 LOOKS['deathless_f'] = dict(lip_c='#7a4c74', hollow=0.014)
 
+LOOKS['gnome'] = dict(size=1.25, skin=('#a85c4c', '#eeb8a0', '#ffdcc8'), hair=('#7c2456', '#e070aa'), eye_c=('#74c4a8', '#24604e'), rosy=1.0, blush='#e0584c', nose=1.25, nose_w=1.7, nose_y=0.205, brow=0.018,
+                      open=(0.066, 0.035), iris=0.03, chin=0.026, cheek=0.03, jaw=0.0)
+LOOKS['gnome_m'] = dict(hollow=-0.008, lines=0.5, eyebrow=(0.045, 0.235, 0.026, 0.032, -0.004), tuft=0.022, smile=0.006)
+LOOKS['gnome_f'] = dict(nose=0.85, nose_w=1.25, freckles=1.0, eyebrow=(0.06, 0.21, 0.012, 0.03, 0.012), eyebrow_y=0.088, open=(0.07, 0.041), iris=0.034, tilt=0.05, smile=0.012, cheek=0.014, hollow=-0.012, mouth_w=0.074, lip_c='#d0605c', depth=0.26, light=0.4)
+LOOKS['draenei'] = dict(skin=('#3f4f9c', '#8c9ee0', '#c2ccf8'), hair=('#1e1c36', '#5a5682'), eye_c=('#7cc8ff', '#f0faff'), glow=True, blush='#6a62c0', lip_c='#5c5ca4', shadow=0.45, shadow_c='#34408c', cheek=0.03)
+LOOKS['draenei_m'] = dict(nose=1.0, nose_w=1.3, jaw=0.028, chin=0.034, brow=0.042, lines=0.35)
+LOOKS['draenei_f'] = dict(nose_w=0.86, lip_c='#7a5cae', tilt=0.16)
+LOOKS['bloodelf'] = dict(skin=('#a05c44', '#efbf9e', '#ffe0c4'), hair=('#94682a', '#f0cc74'), eye_c=('#6cf05c', '#e8ffd8'), glow=True, tilt=0.16)
+LOOKS['bloodelf_m'] = dict(nose=0.86, nose_w=1.05, brow=0.028, lines=0, jaw=0.012, eyebrow=(0.045, 0.255, 0.0145, 0.028, -0.014), rosy=0.35, mouth_w=0.078)
+LOOKS['bloodelf_f'] = dict(nose_w=0.8, nose=0.56, cheek=0.02, lip_c='#c04a48', open=(0.067, 0.033))
+for k in ('', '_m', '_f'): LOOKS['highelf' + k] = dict(LOOKS['bloodelf' + k])   # (the Blood Elf with blue eyes)
+LOOKS['highelf']['eye_c'] = ('#74b8ff', '#ecf6ff')
+
+# Heads of their own (`own`: `rise` and `size` bring one into a human's measurements).
+LOOKS['orc'] = dict(own=True, size=0.74, rise=-0.085, melt=7.0, skin=('#33521f', '#7fa84c', '#c2e07e'), hair=('#14100e', '#3c332c'), eye_c=('#ffb43c', '#a83c10'), white=('#8a7a50', '#f0dfa8'), blush='#8a6a34', rosy=0.3, lip_c='#4e5a30',
+                    eye=(0.135, 0.485), nose_y=0.335, mouth_y=0.205, mouth_w=0.12, weather=0.6, lash_c='#10160a')
+LOOKS['orc_m'] = dict(brow=0.085, brow_y=0.045, socket=0.045, cheek=0.045, nose=0.95, nose_w=2.35, hump=-0.012, chin=0.05, jaw=0.04, cleft=0.012, lines=1.4, fold=0.012, fold_ink=0.5, lips=(0.016, 0.036), full=0.024, mouth_w=0.15, smile=-0.03, open=(0.056, 0.021), tilt=0.28, eyebrow=(0.035, 0.24, 0.013, 0.02, -0.03), eyebrow_y=0.05, shadow=0.6, shadow_c='#1e3414', depth=0.95, light=0.12)
+LOOKS['orc_f'] = dict(nose=0.72, nose_w=1.6, brow=0.04, brow_y=0.06, socket=0.026, cheek=0.034, lips=(0.021, 0.028), lip_c='#5c3f34', mouth_w=0.1, smile=-0.008, tilt=0.26, open=(0.064, 0.029), fold=0.004, fold_ink=0.25, eyebrow=(0.045, 0.23, 0.012, 0.028, -0.02), shadow=0.6, shadow_c='#2a3c18', depth=0.6, light=0.18)
+LOOKS['troll'] = dict(own=True, size=0.76, wide=0.82, rise=-0.05, melt=6.0, skin=('#245a7c', '#5aa4bc', '#a6e2ee'), hair=('#7c0e14', '#e23a30'), eye_c=('#ffc23c', '#a8480c'), white=('#8a7a50', '#f0dfa8'), blush='#4a78a8', rosy=0.4, lip_c='#3c6c94',
+                      eye=(0.14, 0.52), nose_y=0.27, mouth_y=0.155, mouth_w=0.115, weather=0.5, lash_c='#0a1a26')
+LOOKS['troll_m'] = dict(brow=0.075, brow_y=0.05, socket=0.045, cheek=0.045, nose=2.0, nose_w=1.9, hump=0.03, chin=0.05, lines=1.2, fold=0.011, fold_ink=0.5, lips=(0.016, 0.028), full=0.016, smile=0.008, open=(0.062, 0.023), tilt=0.24, eyebrow=(0.045, 0.25, 0.012, 0.018, -0.026), eyebrow_y=0.05, hollow=0.02, shadow=0.6, shadow_c='#14405c', depth=0.95, light=0.12)
+LOOKS['troll_f'] = dict(brow=0.036, brow_y=0.06, socket=0.026, nose=1.45, nose_w=1.3, hump=0.012, cheek=0.034, lips=(0.02, 0.026), mouth_w=0.095, smile=0.012, tilt=0.22, eyebrow=(0.05, 0.24, 0.011, 0.028, -0.016), shadow=0.6, shadow_c='#1c4a6c', fold=0.004, fold_ink=0.25, depth=0.6, light=0.18)
+LOOKS['tauren'] = dict(own=True, size=0.93, rise=-0.14, melt=5.0, swell=((0.47, 0.03, 0.34, 0.25, 0.33),), facing=(0.12, 0.4), skin=('#4a2412', '#9a5830', '#d49a62'), hair=('#1c100a', '#4a3020'), eye_c=('#ffc83c', '#8a4a10'), white=('#6a5238', '#e8d8b0'),
+                       blush='#a8583a', rosy=0.0, lip_c='#4c3636', fur='#dcc096', pad=(0.17, 0.095), pad_c='#4a3c42', nose_y=0.235, mouth_y=0.085, mouth_w=0.15, eye=(0.188, 0.5), lash_c='#160c08', weather=0.4, stubble=0)
+LOOKS['tauren_m'] = dict(brow=0.075, brow_y=0.05, socket=0.03, cheek=0.02, hollow=0.0, chin=0.02, jaw=0.0, cleft=0.0, lines=0.0, fold=0.0, fold_ink=0.0, lips=(0.012, 0.026), full=0.014, smile=0.012, open=(0.06, 0.025), tilt=0.22, eyebrow=(0.09, 0.31, 0.022, 0.03, -0.03), eyebrow_y=0.055, tuft=0.02, shadow=0.6, shadow_c='#2c140a', depth=0.8, light=0.15)
+LOOKS['tauren_f'] = dict(brow=0.04, brow_y=0.06, socket=0.026, cheek=0.015, chin=0.02, lips=(0.012, 0.024), mouth_w=0.13, smile=0.014, pad=(0.145, 0.085), open=(0.066, 0.032), tilt=0.16, eyebrow=(0.09, 0.28, 0.014, 0.034, -0.012), eyebrow_y=0.07, shadow=0.6, shadow_c='#341a0c', depth=0.6, light=0.2)
 
 def tattoo(c, a, Y, ey, k):
     """The Night Elf women's markings: a leaf-shaped stroke down through each eye, dark violet."""
