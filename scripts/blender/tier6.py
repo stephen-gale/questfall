@@ -88,7 +88,7 @@ def gronnstalker(k, w):
         for q in (-1, 1):
             great_horn(p, w.horn, (0.4 * q, hy - 0.12, 1.92), (1 * q, -0.1, 0.15), 0.5, 0.085, HEAD, curl=(-0.3 * q, -0.3, 1.0), sides=8, n=7, bands=((0.1, w.gold, 1.2, 0.08),))
             plaque(p, w.red, w.rim, [(-0.07, 0.1), (0.07, 0.1), (0.06, -0.12), (0.0, -0.24), (-0.05, -0.12)], (0.375 * q, hy - 0.29, 1.6), (0.66 * -q, -0.75, 0), UP, HEAD, thick=0.035, rim_w=0.018)
-        tuft_ring(p, w.fur, (0, hy, 1.24), UP, FRONT, 0.37, 0.43, 0.2, 13, HEAD, a0=-62, a1=62, flare=0.25)
+    with k.on('head', 'matte') as p: p.loose = True; tuft_ring(p, w.fur, (0, hy, 1.24), UP, FRONT, 0.37, 0.43, 0.2, 13, HEAD, a0=-62, a1=62, flare=0.25)
     k.gem('head', w.eye_g, (0, hy - 0.535, 1.955), (0.05, 0.02, 0.055), HEAD)
     k.lames(3, 0.2, w.red, w.rim, sleeve=w.under); C = k.cap(w.red, w.rim, 0.32, h=0.72)
     with k.on('shoulders', 'matte', True, True) as p:

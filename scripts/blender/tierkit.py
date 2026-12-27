@@ -6,7 +6,7 @@ import numpy as np
 from contextlib import contextmanager
 from gnollkit import Part, V, tube, ball, blade_geo, ss
 from armourkit import *
-from platekit import Form, Sheet, chest_form, sheet, worn, edged, engraved, rolled, value, tone
+from platekit import Form, Sheet, chest_form, face_helm, patch, ribbon, sheet, worn, edged, engraved, rolled, value, tone
 from leatherkit import *
 from tier1kit import *
 
@@ -29,7 +29,7 @@ class Swatches:
 class Kit:
     def __init__(self, who, rig, mats, sw):
         self.who, self.rig, self.mats, self.w = who, rig, mats, sw
-        self.objs = {s: [] for s in SLOTS}
+        self.objs = {s: [] for s in SLOTS}; self.head, self.helmed, self.hooded = [], False, False  # (a helm's parts, shaped and laid together once all are made: `finish`)
         self.hc = (0.0, -0.04) if who == 'Knight' else (0.0, -0.03)
 
     # ── Parts ──
@@ -40,7 +40,13 @@ class Kit:
         p = Part(f'Tier_{slot}_{len(self.objs[slot])}', self.mats[m])
         if stand: p.anchor = 'upperarm.l'
         yield p
-        lay(self.objs, slot, p, mirror)
+        if slot == 'head': self.head.append((p, mirror)); return
+        lay(self.objs, slot, p, mirror, trunk_form if self.who == 'Knight' and slot in ('chest', 'waist') and not stand else None)
+    def finish(self):
+        """The helm's parts bent to a head's shape if it is a helm or a hood (not a band, or a mantle), and laid."""
+        form = helm_form if self.helmed else hood_form if self.hooded else None
+        for p, mirror in self.head: lay(self.objs, 'head', p, mirror, None if getattr(p, 'loose', False) else form)
+        self.head = []
     def shell(self, slot, src, keep, off, sw, axis='z', m='matte'):
         self.objs[slot].append(shell(src, keep, off, sw, self.mats[m], f'Tier_{slot}_{len(self.objs[slot])}', axis=axis))
     def body(self, sw, off=0.02, lo=0.36, hi=1.27, m='matte', pouch=None):
@@ -67,20 +73,24 @@ class Kit:
 
     # ── The head ──
     def skullcap(self, p, sw, rx=0.43, ry=0.475, top=2.16, rim=None, keel=0.0, low=1.8, a=180, k=1.0):
-        s = self.HD(rx, ry, [(top - 0.05, 0.34 * k), (top - 0.12, 0.68 * k), (top - 0.22, 0.9), (low, 1.0)], -a, a, keel=keel); sheet(p, sw, HEAD, s, ns=18, cap=top, rim=rim, rim_w=0.025); return s
+        self.helmed = True; s = self.HD(rx, ry, [(top - 0.012, 0.17 * k), (top - 0.045, 0.37 * k), (top - 0.105, 0.63 * k), (top - 0.19, 0.84), (top - 0.27, 0.94), (low, 1.0)], -a, a, keel=keel); sheet(p, sw, HEAD, s, ns=18, cap=top, rim=rim, rim_w=0.025); return s
     def sides(self, p, sw, a=76, rim=None, rows=((1.86, 0.98), (1.65, 1.03), (1.42, 1.04), (1.22, 1.15)), rx=0.44, ry=0.46, **k):
         """The back and sides of a helm, open in front from a degrees either side."""
-        s = self.HD(rx, ry, list(rows), a, 360 - a); sheet(p, sw, HEAD, s, ns=14, rim=rim, rim_w=0.03, **k); return s
-    def inside(self, sw, a=98, rows=((1.88, 1.0), (1.6, 1.03), (1.2, 0.86)), ry=0.485, rx=0.42):
+        self.helmed = True; rows = [(rows[0][0], rows[0][1] * 0.93, *rows[0][2:]), *rows[1:]]; full = rows[:1]
+        for r, q in zip(rows, rows[1:]):
+            if r[0] - q[0] > 0.14 and len(r) == len(q): full.append(tuple((u + v) / 2 for u, v in zip(r, q)))   # a corner between, so it bends round the head and not across it
+            full.append(q)
+        s = self.HD(rx, ry, full, a, 360 - a); sheet(p, sw, HEAD, s, ns=14, rim=rim, rim_w=0.03, **k); return s
+    def inside(self, sw, a=98, rows=((1.88, 1.0), (1.74, 1.02), (1.6, 1.03), (1.46, 0.99), (1.33, 0.93), (1.2, 0.86)), ry=0.485, rx=0.42):
         with self.on('head') as p: sheet(p, sw, HEAD, self.HD(rx, ry, list(rows), -a, a), ns=8)
     def hood(self, sw, hem, top=2.06, tip=(0, 0.2), wide=1.0, deep=0.0, a=1.0, r=0.024):
         """A deep hood open round the face (a: how wide, 1 as the shared one), its edge rolled, drawn back to `tip`."""
-        b = 0.6 if self.who == 'Mage' else 0.46
+        b = 0.6 if self.who == 'Mage' else 0.46; self.hooded = True
         with self.on('head') as p:
             cowl(p, sw, hem, self.hc, [(1.2, 0.38 * wide, 0.37, max(0.44, b), 30 * a), (1.36, 0.43 * wide, 0.45 + deep * 0.6, b, 40 * a), (1.54, 0.45 * wide, 0.5 + deep, max(0.46, b - 0.1), 42 * a), (1.72, 0.45 * wide, 0.52 + deep, 0.45, 35 * a),
                                  (1.86, 0.415 * wide, 0.53 + deep, 0.42, 20 * a), (1.95, 0.35, 0.48 + deep * 0.6, 0.36, 0), (top - 0.03, 0.2, 0.26, 0.24, 0)], HEAD, cap=top + 0.03, tip=tip, r=r)
     def mantle(self, sw, rim, a=24, rows=((1.32, 0.94), (1.2, 1.05), (1.06, 1.22)), slot='head'):
-        with self.on(slot) as p: sheet(p, sw, HEAD, self.HD(0.41, 0.42, list(rows), a, 360 - a), ns=16, rim=rim, rim_w=0.022)
+        with self.on(slot) as p: p.loose = True; sheet(p, sw, HEAD, self.HD(0.41, 0.42, list(rows), a, 360 - a), ns=16, rim=rim, rim_w=0.022)
     def curtain(self, sw, rim, a=74, rows=((1.8, 1.0), (1.55, 1.03), (1.35, 1.05), (1.16, 1.18))):
         with self.on('head') as p: sheet(p, sw, HEAD, Sheet((*self.hc, 0), UP, BACK, 0.42, 0.43, [(z, s, max(0.0, min(0.14, (1.62 - z) * 0.5)) if self.who == 'Mage' else 0.0) for z, s in rows], a - 180, 180 - a, kw=75), ns=13, rim=rim, rim_w=0.022)
     def band(self, sw, rim, z=1.77, h=0.045, m='metal', a=180, keel=0.015):

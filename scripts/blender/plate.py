@@ -172,12 +172,13 @@ ART = {
 
 
 # ── The sets ──────────────────────────────────────────────────────────────────────────────────────────────────────
+FORM = {i: helm_form for i in range(1, 14)}  # (which sets' helms are bent to a head's shape, armourkit.py)
 def build(c, rig, mats):
     metal, matte = mats['metal'], mats['matte']
     glow = mats.get('glow')
     objs = {s: [] for s in SLOTS}
     def P(slot, m=None): return Part(f'Plate_{slot}_{len(objs[slot])}', m or metal)
-    def done(slot, part, mirror=False): lay(objs, slot, part, mirror)
+    def done(slot, part, mirror=False): lay(objs, slot, part, mirror, FORM.get(c) if slot == 'head' else None)
     def sh(slot, src, keep, off, sw, m, axis='z'):
         objs[slot].append(shell(src, keep, off, sw, m, f'Plate_{slot}_{len(objs[slot])}', axis=axis))
     def both(slot, keep, off, sw, m, arms=False):
@@ -421,7 +422,7 @@ def build(c, rig, mats):
     elif c == 4:
         faced(SHEET, RIM, eyes='hood', slit=0, chin=0.06, w=0.042)  # a hood of plate coming to a peak over a copper mask, one dark slit down it
         p = P('head', matte)
-        MK = SH(0.44, 0.505, [(1.97, 0.89), (1.8, 1.0), (1.6, 1.02), (1.4, 1.0), (1.22, 0.92)], -48, 48, keel=0.05, kw=40)
+        MK = SH(0.44, 0.505, [(1.94, 0.86), (1.8, 0.985), (1.6, 1.02), (1.4, 1.0), (1.22, 0.92)], -48, 48, keel=0.05, kw=40)
         for s_ in (-1, 1):
             MQ = SH(0.44, 0.505, [r[:2] for r in MK.rows], *sorted((s_ * 3.2, s_ * 48)), keel=0.05, kw=40); sheet(p, CLOTH2, HEAD, MQ, ns=6, thick=0.02)
         done('head', p)
