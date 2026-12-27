@@ -5,6 +5,8 @@
 // Each reads its progress from the lifetime stats (src/ui/stats.ts) or the character, so what was counted before one came in
 // counts towards it. The lists of zones, dungeons, raids, bosses, rare elites and foes are made from the game's own data: a
 // new zone has its achievements by being there.
+// Each asks for real progress (Steve 2026-12-27, having them held against WoW's: "Make all the cuts"): no first of a count, no
+// single zone boss or lesser raid boss, no hundred of one family. A new one should take hours, or be one of WoW's own.
 import { GARRISON, GARRISON_TYPES, isGarrison, sideHeld } from '../engine/garrison';
 import { isRival, RIVAL_TYPES } from '../engine/rivals';
 import { GUARDIANS, GUARDIAN_IDS, guardianIn, type GuardianId } from '../engine/guardians';
@@ -55,67 +57,67 @@ export const CATEGORIES: { id: CategoryId; name: string; icon: string }[] = [
 ];
 
 /** The mob families (every enemy that isn't a boss is in exactly one; checked by the tests). */
-export const FAMILIES: { id: string; name: string; plural: string; types: EnemyType[] }[] = [
-  { id: 'beasts', name: 'Beast Hunter', plural: 'beasts', types: ['havenhorse', 'lynx', 'warbear', 'fenray', 'underbat', 'warhound', 'ram', 'eagle', 'corehound', 'warboar', 'dragonhawk', 'ravager', 'helboar', 'clefthoof', 'talbuk', 'elekk', 'windroc', 'warpstalker', 'netherray', 'sporebat', 'marshstrider', 'rockflayer', 'hydra', 'mammoth', 'rhino', 'shoveltusk', 'jormungar', 'threshadon', 'scarab', 'wyvern', 'sailback', 'plaguehound', 'grub', 'grubdevourer', 'gorilla', 'silverback', 'hyena', 'chimaera', 'owl', 'kodo', 'thunderlizard', 'wolf', 'canyonwolf', 'silvermane', 'stag', 'zhevra', 'giraffe', 'firehound', 'borer', 'fox', 'bull', 'boar', 'plagueboar', 'plaguebear', 'strider', 'monkroose', 'birb', 'raptor', 'bear', 'panther', 'gryphon', 'tiger', 'lion', 'lioness', 'hippogryph', 'worg', 'scorpid', 'snake', 'serpent', 'crab', 'turtle', 'crocolisk', 'basilisk', 'vulture', 'roc', 'bat', 'nightwing', 'windserpent', 'sonofhakkar', 'skycoil', 'frostsaber'] },
-  { id: 'vermin', name: 'Pest Control', plural: 'vermin', types: ['moth', 'sapphirewasp', 'rat', 'wasp', 'frog', 'armabee'] },
-  { id: 'goblinoids', name: 'Goblin Bane', plural: 'goblins and kobolds', types: ['goblin', 'shredder', 'hobgoblin', 'goblincaster', 'guard', 'kobold', 'rockcaller'] },
-  { id: 'outlaws', name: 'Peacekeeper', plural: 'bandits, raiders, tribesmen and centaurs', types: ['bandit', 'woodbandit', 'banditmage', 'raider', 'tribal', 'corsair', 'witch', 'orc', 'orccaster', 'centaur', 'centaurcaster', 'centaurbrute', 'footpad', 'shadowmage'] },
-  { id: 'rivals', name: 'Duellist', plural: 'rival adventurers', types: [...RIVAL_TYPES] },
-  { id: 'garrisons', name: 'Enemy at the Gates', plural: 'enemy guards', types: [...GARRISON_TYPES] },
-  { id: 'crusade', name: 'Oath Breaker', plural: 'crusaders', types: ['crusader', 'inquisitor', 'fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletmedic', 'scarletminer', 'scarletpeasant', 'scarletcaptain'] },
-  { id: 'pirates', name: 'Scourge of the Seas', plural: 'pirates', types: ['buccaneer', 'magus'] },
-  { id: 'tauren', name: 'Horn Breaker', plural: 'Tauren', types: ['tauren', 'taurencaster'] },
-  { id: 'quillbacks', name: 'Boar Breaker', plural: 'quillbacks', types: ['quilboar', 'earthcaller'] },
-  { id: 'undead', name: 'Gravewarden', plural: 'undead', types: ['deathknight', 'geist', 'valkyr', 'zombie', 'ghoul', 'cryptfiend', 'abomination', 'abomspewer', 'gargoyle', 'banshee', 'apparition', 'minion', 'brute', 'archer', 'skelmage', 'ghost', 'wraith', 'drowned', 'gunner'] },
-  { id: 'monsters', name: 'Monster Slayer', plural: 'ogres, yetis, harpies and other monsters', types: ['magnataur', 'ogre', 'ogremage', 'yeti', 'prickling', 'thornhulk', 'mushnub', 'mushbrute', 'harpy', 'harpycaster'] },
-  { id: 'elementals', name: 'Stone and Slime', plural: 'elementals, golems, giants, oozes, tar beasts and moss flayers', types: ['frostwarder', 'slaglord', 'moltengiant', 'shardling', 'runeconstruct', 'irongiant', 'centrifuge', 'ironvrykul', 'tempestgolem', 'boglurker', 'stormrevenant', 'stonerevenant', 'flamerevenant', 'waterrevenant', 'anubisath', 'fungalgiant', 'colossus', 'frostgiant', 'iceelemental', 'bogbeast', 'tarbeast', 'golemling', 'golem', 'wargolem', 'gnometank', 'gnomestrider', 'gnomebot', 'earthen', 'seagiant', 'arcaneelemental', 'airelemental', 'waterelemental', 'rockelemental', 'giant', 'snowling', 'ooze', 'tarooze', 'spikeooze', 'fencreeper', 'jadeooze'] },
-  { id: 'sea', name: 'Tidebreaker', plural: 'naga, gorlocs and creatures of the sea', types: ['bogstrok', 'gorloc', 'naga', 'nagacaster', 'mirefin', 'murloc', 'tideseer', 'finback', 'jawbrute', 'tentacle', 'makrura', 'makrurabrute'] },
-  { id: 'dragonkin', name: 'Dragonslayer', plural: 'dragonkin', types: ['talonguard', 'talonwing', 'infinite', 'infinitecaster', 'frostwyrm', 'manawyrm', 'netherdrake', 'protodrake', 'dragonspawn', 'wyrmkin', 'scalebane', 'faerie', 'whelp', 'drake', 'drakonid', 'drakonidcaster', 'blackwhelp', 'blackdrake', 'blackdrakonid', 'blackflamecaller'] },
-  { id: 'moonkin', name: 'Owlbane', plural: 'moonkin', types: ['moonkin', 'moonkincaster', 'owlbeast'] },
-  { id: 'duskhammer', name: 'Doom Delayed', plural: 'Twilight\'s Hammer cultists', types: ['duskzealot', 'duskdoomsayer'] },
-  { id: 'ebonpact', name: 'Pactbreaker', plural: 'Shadow Council cultists', types: ['pactwarlock', 'pactenforcer'] },
-  { id: 'satyrs', name: 'Horns of the Bleakheart', plural: 'satyrs', types: ['satyr', 'satyrcaster', 'satyrrogue'] },
-  { id: 'demons', name: 'Demonbane', plural: 'demons of the Legion', types: ['shivarra', 'doomguard', 'deathwatcher', 'proteanhorror', 'eredar', 'ganarg', 'moarg', 'terrorfiend', 'voidwraith', 'demonhunter', 'dreadlord', 'infernal', 'voidwalker', 'succubus', 'felguard', 'felhound', 'imp'] },
-  { id: 'worgen', name: 'Wolfsbane', plural: 'worgen', types: ['worgen', 'worgencaster'] },
-  { id: 'furbolgs', name: 'Bear Baiter', plural: 'furbolgs', types: ['furbolg', 'furbolgshaman', 'deadfurbolg'] },
-  { id: 'sandhive', name: 'Swarm Breaker', plural: 'Silithid silithids', types: ['silithidcolossus', 'silithid', 'silithidreaver', 'silithidwasp'] },
-  { id: 'spiders', name: 'Web Breaker', plural: 'spiders and nerubians', types: ['nerubian', 'spider', 'spiderlurker', 'tarantula'] },
-  { id: 'treants', name: 'Timber!', plural: 'treants', types: ['frayer', 'treant', 'treantcaster', 'lasher'] },
-  { id: 'dryads', name: 'Glade Breaker', plural: 'dryads', types: ['dryad', 'dryadthorn'] },
-  { id: 'nightelves', name: 'Moonfall', plural: 'Night Elves', types: ['nightelf', 'nightelfdruid'] },
-  { id: 'deathless', name: 'Rest at Last', plural: 'Forsaken', types: ['gravewarden', 'plaguebrewer', 'deathstalker'] },
-  { id: 'cult', name: 'Cult Breaker', plural: 'Cult of the Damned necromancers', types: ['necromancer'] },
-  { id: 'gnomes', name: 'Cog Breaker', plural: 'Leper Gnomes', types: ['gnome', 'sparkwright', 'radguard'] },
-  { id: 'troggs', name: 'Trogg Smasher', plural: 'troggs', types: ['trogg', 'lostone', 'troggcaster'] },
-  { id: 'gnolls', name: 'Pack Breaker', plural: 'gnolls and wolvar', types: ['wolvar', 'gnoll', 'gnollmystic', 'gnollbrute'] },
-  { id: 'dwarves', name: 'Forge Breaker', plural: 'Dark Iron Dwarves', types: ['irondwarf', 'ironrunner', 'ironguard', 'firebinder'] },
-  { id: 'trolls', name: 'Troll Hunter', plural: 'Trolls', types: ['diretroll', 'drakkari', 'drakkarioracle', 'troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'sandtroll', 'sandtrollhexer', 'icetroll', 'icetrollhexer', 'mossflayer', 'mosscannibal'] },
-  { id: 'vrykul', name: 'Giants\' Bane', plural: 'vrykul, risen and drowned ones too', types: ['vrykul', 'vrykulmaiden', 'vrykulseer', 'vargul', 'kvaldir'] },
-  { id: 'felorcs', name: 'Blood Curse', plural: 'Fel Orcs', types: ['felorc', 'felorccaster'] },
-  { id: 'bloodelves', name: 'Sunset', plural: 'Blood Elves', types: ['wretched', 'bloodelf', 'bloodelfcaster'] },
-  { id: 'arakkoa', name: 'Pecking Order', plural: 'arakkoa', types: ['arakkoa', 'arakkoamage'] },
-  { id: 'ethereals', name: 'Unwrapped', plural: 'ethereals', types: ['ethereal', 'etherealcaster'] },
-  { id: 'brokenfolk', name: 'Mended', plural: 'Broken', types: ['broken', 'brokenseer'] },
-  { id: 'auchenai', name: 'Rest in Pieces', plural: 'Auchenai', types: ['auchenai', 'auchenaipriest'] },
-  { id: 'durnhold', name: 'Prison Break', plural: 'Durnholde guards', types: ['durnholde'] },
-  { id: 'azjol', name: 'Bug Hunt', plural: 'crushers and faceless things', types: ['crusher', 'faceless'] },
-  { id: 'ymirhar', name: 'Dead Again', plural: 'Ymirjar', types: ['ymirjar', 'ymirjarseer'] },
-  { id: 'argents', name: 'Good Sport', plural: 'Argent champions', types: ['argent', 'argentpriest'] },
-  { id: 'soulguard', name: 'Reaper Man', plural: 'soulguards and flesh giants', types: ['spectralfootman', 'phantommage', 'ghostlypriest', 'soulreaper', 'fleshgiant'] },
-  { id: 'moltenguard', name: 'House Fire', plural: 'Flamewakers', types: ['flamewaker', 'flamepriest'] },
-  { id: 'gurubashi', name: 'Blood Drive', plural: 'Gurubashi', types: ['gurubashi', 'gurubashaxe', 'hakkaripriest', 'gurubashberserker', 'witheredmistress'] },
-  { id: 'qiraji', name: 'Bug Report', plural: 'Qiraji', types: ['qirajiwarrior', 'swarmguard', 'mindslayer', 'obsidian', 'eyetentacle', 'clawtentacle'] },
-  { id: 'naxxramas', name: 'Dead Reckoning', plural: 'dead and cultists of Naxxramas', types: ['naxcult', 'patchgolem', 'livingmonstrosity', 'necroknight', 'naxxcaptain', 'naxxknight', 'bonyconstruct', 'unholyaxe', 'cavalier'] },
-  { id: 'karazahn', name: 'House Guest', plural: 'guests and guardians of Karazhan', types: ['phantomguest', 'spectralpatron', 'operaplayer', 'spectralcharger', 'phasehound', 'arcaneguard', 'homunculus', 'fleshbeast'] },
-  { id: 'blacktemple', name: 'Shell Company', plural: 'Temple beasts', types: ['dragonturtle'] },
-  { id: 'sunwellwatch', name: 'Lights Out', plural: 'Sunwell guards', types: ['doomfire', 'reaverguard'] },
-  { id: 'eternity', name: 'Eye Strain', plural: 'Mages and sparks of the Eye', types: ['nexuslord', 'eternityscion', 'powerspark'] },
-  { id: 'citadel', name: 'Cold Reception', plural: 'dead, cultists and San\'layn of the Icecrown Citadel', types: ['thedamned', 'throneservant', 'cultzealot', 'cultadherent', 'plaguegnome', 'pusthorror', 'bloodknight', 'darkmage', 'tactician', 'bonewhelp'] },
-  { id: 'tournament', name: 'Tournament Ladder', plural: 'snobolds and champions of the coliseum', types: ['snobold', 'champwarrior', 'champwarlock', 'champpaladin', 'champrogue', 'champpriest'] },
-  { id: 'ulduar', name: 'Maker\'s Marks', plural: 'keepers, machines, stars and tentacles of Ulduar', types: ['titankeeper', 'compactbot', 'mechagnome', 'arachnobot', 'bomberbot', 'crushtentacle', 'constellation', 'leafent'] },
-  { id: 'magtheridonn', name: 'Prison Visitor', plural: 'servants of Gruul and Magtheridon', types: ['gronnpriest', 'lairbrute', 'hellwarder', 'hellchanneler'] },
-  { id: 'golems', name: 'Scrap Dealer', plural: 'harvest golems', types: ['harvestgolem', 'harvestwatcher'] },
-  { id: 'dinosaurs', name: 'Extinction Event', plural: 'dinosaurs', types: ['ruinsdweller', 'velociraptor', 'trex', 'pterrordax', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'] },
+export const FAMILIES: { id: string; plural: string; types: EnemyType[] }[] = [
+  { id: 'beasts', plural: 'beasts', types: ['havenhorse', 'lynx', 'warbear', 'fenray', 'underbat', 'warhound', 'ram', 'eagle', 'corehound', 'warboar', 'dragonhawk', 'ravager', 'helboar', 'clefthoof', 'talbuk', 'elekk', 'windroc', 'warpstalker', 'netherray', 'sporebat', 'marshstrider', 'rockflayer', 'hydra', 'mammoth', 'rhino', 'shoveltusk', 'jormungar', 'threshadon', 'scarab', 'wyvern', 'sailback', 'plaguehound', 'grub', 'grubdevourer', 'gorilla', 'silverback', 'hyena', 'chimaera', 'owl', 'kodo', 'thunderlizard', 'wolf', 'canyonwolf', 'silvermane', 'stag', 'zhevra', 'giraffe', 'firehound', 'borer', 'fox', 'bull', 'boar', 'plagueboar', 'plaguebear', 'strider', 'monkroose', 'birb', 'raptor', 'bear', 'panther', 'gryphon', 'tiger', 'lion', 'lioness', 'hippogryph', 'worg', 'scorpid', 'snake', 'serpent', 'crab', 'turtle', 'crocolisk', 'basilisk', 'vulture', 'roc', 'bat', 'nightwing', 'windserpent', 'sonofhakkar', 'skycoil', 'frostsaber'] },
+  { id: 'vermin', plural: 'vermin', types: ['moth', 'sapphirewasp', 'rat', 'wasp', 'frog', 'armabee'] },
+  { id: 'goblinoids', plural: 'goblins and kobolds', types: ['goblin', 'shredder', 'hobgoblin', 'goblincaster', 'guard', 'kobold', 'rockcaller'] },
+  { id: 'outlaws', plural: 'bandits, raiders, tribesmen and centaurs', types: ['bandit', 'woodbandit', 'banditmage', 'raider', 'tribal', 'corsair', 'witch', 'orc', 'orccaster', 'centaur', 'centaurcaster', 'centaurbrute', 'footpad', 'shadowmage'] },
+  { id: 'rivals', plural: 'rival adventurers', types: [...RIVAL_TYPES] },
+  { id: 'garrisons', plural: 'enemy guards', types: [...GARRISON_TYPES] },
+  { id: 'crusade', plural: 'crusaders', types: ['crusader', 'inquisitor', 'fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletmedic', 'scarletminer', 'scarletpeasant', 'scarletcaptain'] },
+  { id: 'pirates', plural: 'pirates', types: ['buccaneer', 'magus'] },
+  { id: 'tauren', plural: 'Tauren', types: ['tauren', 'taurencaster'] },
+  { id: 'quillbacks', plural: 'quillbacks', types: ['quilboar', 'earthcaller'] },
+  { id: 'undead', plural: 'undead', types: ['deathknight', 'geist', 'valkyr', 'zombie', 'ghoul', 'cryptfiend', 'abomination', 'abomspewer', 'gargoyle', 'banshee', 'apparition', 'minion', 'brute', 'archer', 'skelmage', 'ghost', 'wraith', 'drowned', 'gunner'] },
+  { id: 'monsters', plural: 'ogres, yetis, harpies and other monsters', types: ['magnataur', 'ogre', 'ogremage', 'yeti', 'prickling', 'thornhulk', 'mushnub', 'mushbrute', 'harpy', 'harpycaster'] },
+  { id: 'elementals', plural: 'elementals, golems, giants, oozes, tar beasts and moss flayers', types: ['frostwarder', 'slaglord', 'moltengiant', 'shardling', 'runeconstruct', 'irongiant', 'centrifuge', 'ironvrykul', 'tempestgolem', 'boglurker', 'stormrevenant', 'stonerevenant', 'flamerevenant', 'waterrevenant', 'anubisath', 'fungalgiant', 'colossus', 'frostgiant', 'iceelemental', 'bogbeast', 'tarbeast', 'golemling', 'golem', 'wargolem', 'gnometank', 'gnomestrider', 'gnomebot', 'earthen', 'seagiant', 'arcaneelemental', 'airelemental', 'waterelemental', 'rockelemental', 'giant', 'snowling', 'ooze', 'tarooze', 'spikeooze', 'fencreeper', 'jadeooze'] },
+  { id: 'sea', plural: 'naga, gorlocs and creatures of the sea', types: ['bogstrok', 'gorloc', 'naga', 'nagacaster', 'mirefin', 'murloc', 'tideseer', 'finback', 'jawbrute', 'tentacle', 'makrura', 'makrurabrute'] },
+  { id: 'dragonkin', plural: 'dragonkin', types: ['talonguard', 'talonwing', 'infinite', 'infinitecaster', 'frostwyrm', 'manawyrm', 'netherdrake', 'protodrake', 'dragonspawn', 'wyrmkin', 'scalebane', 'faerie', 'whelp', 'drake', 'drakonid', 'drakonidcaster', 'blackwhelp', 'blackdrake', 'blackdrakonid', 'blackflamecaller'] },
+  { id: 'moonkin', plural: 'moonkin', types: ['moonkin', 'moonkincaster', 'owlbeast'] },
+  { id: 'duskhammer', plural: 'Twilight\'s Hammer cultists', types: ['duskzealot', 'duskdoomsayer'] },
+  { id: 'ebonpact', plural: 'Shadow Council cultists', types: ['pactwarlock', 'pactenforcer'] },
+  { id: 'satyrs', plural: 'satyrs', types: ['satyr', 'satyrcaster', 'satyrrogue'] },
+  { id: 'demons', plural: 'demons of the Legion', types: ['shivarra', 'doomguard', 'deathwatcher', 'proteanhorror', 'eredar', 'ganarg', 'moarg', 'terrorfiend', 'voidwraith', 'demonhunter', 'dreadlord', 'infernal', 'voidwalker', 'succubus', 'felguard', 'felhound', 'imp'] },
+  { id: 'worgen', plural: 'worgen', types: ['worgen', 'worgencaster'] },
+  { id: 'furbolgs', plural: 'furbolgs', types: ['furbolg', 'furbolgshaman', 'deadfurbolg'] },
+  { id: 'sandhive', plural: 'Silithid silithids', types: ['silithidcolossus', 'silithid', 'silithidreaver', 'silithidwasp'] },
+  { id: 'spiders', plural: 'spiders and nerubians', types: ['nerubian', 'spider', 'spiderlurker', 'tarantula'] },
+  { id: 'treants', plural: 'treants', types: ['frayer', 'treant', 'treantcaster', 'lasher'] },
+  { id: 'dryads', plural: 'dryads', types: ['dryad', 'dryadthorn'] },
+  { id: 'nightelves', plural: 'Night Elves', types: ['nightelf', 'nightelfdruid'] },
+  { id: 'deathless', plural: 'Forsaken', types: ['gravewarden', 'plaguebrewer', 'deathstalker'] },
+  { id: 'cult', plural: 'Cult of the Damned necromancers', types: ['necromancer'] },
+  { id: 'gnomes', plural: 'Leper Gnomes', types: ['gnome', 'sparkwright', 'radguard'] },
+  { id: 'troggs', plural: 'troggs', types: ['trogg', 'lostone', 'troggcaster'] },
+  { id: 'gnolls', plural: 'gnolls and wolvar', types: ['wolvar', 'gnoll', 'gnollmystic', 'gnollbrute'] },
+  { id: 'dwarves', plural: 'Dark Iron Dwarves', types: ['irondwarf', 'ironrunner', 'ironguard', 'firebinder'] },
+  { id: 'trolls', plural: 'Trolls', types: ['diretroll', 'drakkari', 'drakkarioracle', 'troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'sandtroll', 'sandtrollhexer', 'icetroll', 'icetrollhexer', 'mossflayer', 'mosscannibal'] },
+  { id: 'vrykul', plural: 'vrykul, risen and drowned ones too', types: ['vrykul', 'vrykulmaiden', 'vrykulseer', 'vargul', 'kvaldir'] },
+  { id: 'felorcs', plural: 'Fel Orcs', types: ['felorc', 'felorccaster'] },
+  { id: 'bloodelves', plural: 'Blood Elves', types: ['wretched', 'bloodelf', 'bloodelfcaster'] },
+  { id: 'arakkoa', plural: 'arakkoa', types: ['arakkoa', 'arakkoamage'] },
+  { id: 'ethereals', plural: 'ethereals', types: ['ethereal', 'etherealcaster'] },
+  { id: 'brokenfolk', plural: 'Broken', types: ['broken', 'brokenseer'] },
+  { id: 'auchenai', plural: 'Auchenai', types: ['auchenai', 'auchenaipriest'] },
+  { id: 'durnhold', plural: 'Durnholde guards', types: ['durnholde'] },
+  { id: 'azjol', plural: 'crushers and faceless things', types: ['crusher', 'faceless'] },
+  { id: 'ymirhar', plural: 'Ymirjar', types: ['ymirjar', 'ymirjarseer'] },
+  { id: 'argents', plural: 'Argent champions', types: ['argent', 'argentpriest'] },
+  { id: 'soulguard', plural: 'soulguards and flesh giants', types: ['spectralfootman', 'phantommage', 'ghostlypriest', 'soulreaper', 'fleshgiant'] },
+  { id: 'moltenguard', plural: 'Flamewakers', types: ['flamewaker', 'flamepriest'] },
+  { id: 'gurubashi', plural: 'Gurubashi', types: ['gurubashi', 'gurubashaxe', 'hakkaripriest', 'gurubashberserker', 'witheredmistress'] },
+  { id: 'qiraji', plural: 'Qiraji', types: ['qirajiwarrior', 'swarmguard', 'mindslayer', 'obsidian', 'eyetentacle', 'clawtentacle'] },
+  { id: 'naxxramas', plural: 'dead and cultists of Naxxramas', types: ['naxcult', 'patchgolem', 'livingmonstrosity', 'necroknight', 'naxxcaptain', 'naxxknight', 'bonyconstruct', 'unholyaxe', 'cavalier'] },
+  { id: 'karazahn', plural: 'guests and guardians of Karazhan', types: ['phantomguest', 'spectralpatron', 'operaplayer', 'spectralcharger', 'phasehound', 'arcaneguard', 'homunculus', 'fleshbeast'] },
+  { id: 'blacktemple', plural: 'Temple beasts', types: ['dragonturtle'] },
+  { id: 'sunwellwatch', plural: 'Sunwell guards', types: ['doomfire', 'reaverguard'] },
+  { id: 'eternity', plural: 'Mages and sparks of the Eye', types: ['nexuslord', 'eternityscion', 'powerspark'] },
+  { id: 'citadel', plural: 'dead, cultists and San\'layn of the Icecrown Citadel', types: ['thedamned', 'throneservant', 'cultzealot', 'cultadherent', 'plaguegnome', 'pusthorror', 'bloodknight', 'darkmage', 'tactician', 'bonewhelp'] },
+  { id: 'tournament', plural: 'snobolds and champions of the coliseum', types: ['snobold', 'champwarrior', 'champwarlock', 'champpaladin', 'champrogue', 'champpriest'] },
+  { id: 'ulduar', plural: 'keepers, machines, stars and tentacles of Ulduar', types: ['titankeeper', 'compactbot', 'mechagnome', 'arachnobot', 'bomberbot', 'crushtentacle', 'constellation', 'leafent'] },
+  { id: 'magtheridonn', plural: 'servants of Gruul and Magtheridon', types: ['gronnpriest', 'lairbrute', 'hellwarder', 'hellchanneler'] },
+  { id: 'golems', plural: 'harvest golems', types: ['harvestgolem', 'harvestwatcher'] },
+  { id: 'dinosaurs', plural: 'dinosaurs', types: ['ruinsdweller', 'velociraptor', 'trex', 'pterrordax', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'] },
 ];
 export const BOSS_TYPES = [...new Set<EnemyType>([...GUARDIAN_IDS, ...Object.values(BOSSES).map(b => b.boss)])];
 /** Every kind of foe that isn't a boss. */
@@ -178,7 +180,7 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   // Character: levels, riding, and every class.
   // (A Death Knight wakes past most of them, and riding.)
   const start = cls === 'dreadknight' ? WAKING.level : 0;
-  for (const l of [10, 20, 30, 40, 50, MAX_LEVEL]) if (l > start) add('character', `level${l}`, l === MAX_LEVEL ? 'Champion' : `Level ${l}`, `Reach level ${l}`, l, p => Math.max(p.level, p.stats.bestLevel), l === MAX_LEVEL ? 25 : 10);
+  for (const l of [10, 20, 30, 40, 50]) if (l > start) add('character', `level${l}`, `Level ${l}`, `Reach level ${l}`, l, p => Math.max(p.level, p.stats.bestLevel)); // (60 is the class's own, below)
   if (!start) add('character', 'rides', 'In the Saddle', 'Learn to ride', 1, p => p.rides ? 1 : 0);
   add('character', 'swiftrides', 'Full Gallop', 'Learn to ride a swift mount', 1, p => p.swiftRides ? 1 : 0);
   // (The highest any character has reached as it; but this one's own class must be its own doing, so a new character has none of these.)
@@ -190,14 +192,16 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   // Exploration: places discovered; each zone explored all over (kept for good, as WoW's map: Steve 2026-12-17), then a continent's, then every one.
   // (Flying to each zone went: Steve, 2026-12-15, quests in each zone instead.)
   const explored = (p: Progress, z: ZoneKind) => !!p.stats.explored?.[z];
-  counts('exploration', 'discover', [[10, 'Wanderer'], [50, 'Pathfinder'], [200, 'Cartographer'], [500, 'Off the Map', 25]], n => `Discover ${n} places`, p => p.stats.discovered ?? 0);
-  for (const r of regions) every('exploration', `explore-in-${r.id}`, `Explorer of ${r.of}`, `Explore every ${r.each}`, r.zones, label, explored, 25);
-  every('exploration', 'explore-all', 'Seasoned Explorer', 'Explore every zone', inOrder, label, explored, 50);
-  for (const z of inOrder) add('exploration', `explore-${z}`, `Explore ${label(z)}`, `Discover every place in ${label(z)}`, 1, p => explored(p, z) ? 1 : 0);
+  counts('exploration', 'discover', [[50, 'Pathfinder'], [200, 'Cartographer'], [500, 'Off the Map', 25]], n => `Discover ${n} places`, p => p.stats.discovered ?? 0);
+  // (Zones alone: a dungeon is completed, not explored.)
+  const wild = (z: ZoneKind) => !isRift(z);
+  for (const r of regions) if (r.zones.some(wild)) every('exploration', `explore-in-${r.id}`, `Explorer of ${r.of}`, `Explore every ${r.each}`, r.zones.filter(wild), label, explored, 25);
+  every('exploration', 'explore-all', 'Seasoned Explorer', 'Explore every zone', inOrder.filter(wild), label, explored, 50);
+  for (const z of inOrder.filter(wild)) add('exploration', `explore-${z}`, `Explore ${label(z)}`, `Discover every place in ${label(z)}`, 1, p => explored(p, z) ? 1 : 0);
 
   // Quests: how many, the board cleared, and one in every zone.
   const helped = (p: Progress, z: ZoneKind) => !!p.stats.questZones[z];
-  counts('quests', 'quests', [[1, 'Odd Jobs'], [10, '10 Quests'], [25, '25 Quests'], [50, '50 Quests'], [100, '100 Quests'], [250, '250 Quests'], [500, '500 Quests', 25], [1000, '1,000 Quests', 25], [2500, '2,500 Quests', 50]], n => n === 1 ? 'Hand in a quest' : `Hand in ${num(n)} quests`, p => p.stats.quests);
+  counts('quests', 'quests', [[50, '50 Quests'], [100, '100 Quests'], [250, '250 Quests'], [500, '500 Quests', 25], [1000, '1,000 Quests', 25], [2500, '2,500 Quests', 50]], n => `Hand in ${num(n)} quests`, p => p.stats.quests);
   counts('quests', 'boards', [[10, 'Clean Slate'], [100, 'Board of Honour', 25]], n => `Hand in all three of the board\u2019s quests together ${n} times`, p => p.stats.boards ?? 0);
   // (Only where quests are given: never the dungeons, Steve 2026-12-24.)
   // (Nor where his side has none: `questsFor`.)
@@ -207,10 +211,9 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   // (Steve, 2026-12-15: so many quests in each zone, in place of flying to each.)
   for (const z of questing) add('quests', `zonequests-${z}`, `Friend of ${label(z)}`, `Hand in ${ZONE_QUESTS} quests in ${label(z)}`, ZONE_QUESTS, p => p.stats.questZones[z] ?? 0);
 
-  // Bosses: how many, a continent's, every one, then each.
+  // Bosses: how many, a continent's, every one, then each dungeon's and raid's last (and Algalon, as WoW's), and each raid cleared.
   const slain = (p: Progress, b: EnemyType) => !!p.stats.kills[b];
-  counts('bosses', 'bosses', [[10, 'Boss Hunter'], [50, 'Boss Breaker'], [250, 'Boss Crusher', 25], [1000, 'No One Left to Rule', 50]], n => `Defeat ${num(n)} bosses`, p => p.stats.bossesSlain);
-  add('bosses', 'nemesis', 'We Meet Again', 'Defeat the same boss 10 times', 10, p => Math.max(0, ...GUARDIAN_IDS.map(b => p.stats.kills[b] ?? 0)));
+  counts('bosses', 'bosses', [[50, 'Boss Breaker'], [250, 'Boss Crusher', 25], [1000, 'No One Left to Rule', 50]], n => `Defeat ${num(n)} bosses`, p => p.stats.bossesSlain);
   // (A raid has several, each in his own room: MAPS[z].bosses.)
   // (Nor a zone's where his side has no quests: only its quest calls him out.)
   const bossesOf = (z: ZoneKind): EnemyType[] => side && !questsFor(z, side) ? [] : mapOf(z)?.bosses?.map(b => b[0]) ?? [guardianIn(z)!].filter(Boolean);
@@ -220,7 +223,7 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   const names = bosses.map(plain), placed = (b: EnemyType) => names.filter(n => n === plain(b)).length > 1 ? `${plain(b)} (${label(GUARDIANS[b as GuardianId].zone as ZoneKind)})` : plain(b);
   every('bosses', 'bosses-all', 'Bane of Bosses', 'Defeat every boss', bosses, placed, slain, 50);
   for (const z of inOrder) {
-    for (const b of bossesOf(z) as GuardianId[]) add('bosses', `boss-${b}`, `${plain(b)} Defeated`, `Defeat ${ENEMY_NAMES[b]} in ${label(GUARDIANS[b].zone as ZoneKind)}`, 1, p => slain(p, b) ? 1 : 0, mapOf(GUARDIANS[b].zone as ZoneKind)?.raid && !GUARDIANS[b].room ? 25 : 10);
+    for (const b of bossesOf(z) as GuardianId[]) if (isRift(z) && (!GUARDIANS[b].room || b === 'algalon')) add('bosses', `boss-${b}`, `${plain(b)} Defeated`, `Defeat ${ENEMY_NAMES[b]} in ${label(GUARDIANS[b].zone as ZoneKind)}`, 1, p => slain(p, b) ? 1 : 0, mapOf(GUARDIANS[b].zone as ZoneKind)?.raid && !GUARDIANS[b].room ? 25 : 10);
     if (bossesOf(z).length > 1) every('bosses', `cleared-${z}`, `${label(z)} Cleared`, `Defeat every boss of ${label(z)}`, bossesOf(z), plain, slain, 25);
   }
 
@@ -234,7 +237,7 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
 
   // Dungeons and raids: how far along the road, how many, then every place of each region without falling. (Completing each is
   // defeating its boss, counted there.)
-  counts('rifts', 'dungeons', [[1, 'Gather Your Party'], [10, 'Dungeon Delver'], [50, 'Dungeon Crawler'], [200, 'Set in Stone', 25], [500, 'Part of the Furniture', 50]], n => n === 1 ? 'Complete a dungeon' : `Complete ${n} dungeons and raids`, p => p.stats.dungeons ?? 0);
+  counts('rifts', 'dungeons', [[50, 'Dungeon Crawler'], [200, 'Set in Stone', 25], [500, 'Part of the Furniture', 50]], n => `Complete ${n} dungeons and raids`, p => p.stats.dungeons ?? 0);
   const passed = (p: Progress) => ROAD.filter(st => st.id in (p.stats.riftZones ?? {})).length;
   for (const n of [10, 20, 30, 40, 50, 60, 70, 80]) if (n < ROAD.length) add('rifts', `road${n}`, `${n} Down the Road`, `Complete ${n} different dungeons and raids at the Meeting Stone`, n, passed, n < 30 ? 10 : n < 60 ? 25 : 50);
   every('rifts', 'road-all', 'The End of the Road', `Complete every dungeon and raid at the Meeting Stone, ${hasSet(cls, 1) ? 'Tier 0.5' : 'the harder ones'} and all`, ROAD.map(st => st.id), id => label(stepOf(id)!.zone) + (id.endsWith('+') ? ` (${stepTier(stepOf(id)!, cls)})` : ''), (p, id) => id in (p.stats.riftZones ?? {}), 100);
@@ -243,27 +246,24 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   every('rifts', 'cleanrifts-all', 'Dungeon Master', 'Complete every dungeon and raid without falling', inOrder.filter(isRift), label, unscathed, 100);
 
   // Slayer: enemies defeated, each family, and one of every kind.
-  counts('slayer', 'kills', [[100, '100 Kills'], [1000, '1,000 Kills'], [5000, '5,000 Kills'], [10000, '10,000 Kills'], [50000, '50,000 Kills', 25], [100000, '100,000 Kills', 50]], n => `Defeat ${num(n)} enemies`, p => p.stats.enemiesDefeated);
+  counts('slayer', 'kills', [[10000, '10,000 Kills'], [50000, '50,000 Kills', 25], [100000, '100,000 Kills', 50]], n => `Defeat ${num(n)} enemies`, p => p.stats.enemiesDefeated);
   const families = FAMILIES.filter(f => f.types.some(t => FOES_MET.includes(t))).sort((a, b) => +!!THOUSANDS[b.id] - +!!THOUSANDS[a.id]); // (the big ones first)
   every('slayer', 'families-all', 'Enemy of Everyone', 'Defeat 100 of every family of foe', families, f => f.plural[0].toUpperCase() + f.plural.slice(1), (p, f) => kills(p, f.types) >= 100, 50);
   every('slayer', 'bestiary', 'Bestiary', 'Defeat one of every kind of foe', FOES_MET.filter(t => !side || !isGarrison(t) || sideHeld(GARRISON[t].people) !== side), // (his own side's guards are no foes of his)
     t => ENEMY_NAMES[t], (p, t) => !!p.stats.kills[t], 50);
-  for (const f of families) {
-    add('slayer', `family-${f.id}`, f.name, `Defeat 100 ${f.plural}`, 100, p => kills(p, f.types));
-    if (THOUSANDS[f.id]) add('slayer', `thousand-${f.id}`, THOUSANDS[f.id], `Defeat 1,000 ${f.plural}`, 1000, p => kills(p, f.types), 25);
-  }
+  for (const f of families) if (THOUSANDS[f.id]) add('slayer', `thousand-${f.id}`, THOUSANDS[f.id], `Defeat 1,000 ${f.plural}`, 1000, p => kills(p, f.types), 25);
 
   // Combat (the total damage first: earned long before the crits and dodges, Steve 2026-12-21).
-  counts('combat', 'damage', [[100000, 'Heavy Hitter'], [1000000, 'Million'], [100000000, 'Hundred Million', 25], [1000000000, 'Billion', 50], [10000000000, 'Ten Billion', 50]], n => `Deal ${num(n)} damage`, p => p.stats.damageDealt);
-  // (Each keeps the id it had before damage was shown as WoW's, half as much at 60: SHOWN.)
-  for (const [id, n, name, points] of [[100, 100, 'That Hurt'], [1000, 1000, 'Four Figures'], [10000, 5000, 'Bone Breaker'], [40000, 20000, 'One Punch', 25], [150000, 75000, 'Overkill', 50]] as [number, number, string, number?][]) add('combat', `bighit${id}`, name, `Deal ${num(n)} damage in one hit`, n, p => p.stats.bigHit ?? 0, points);
-  counts('combat', 'atonce', [[5, 'Five at Once'], [10, 'Massacre'], [15, 'Clean Sweep', 25]], n => `Defeat ${n} enemies within two seconds`, p => p.stats.atOnce ?? 0);
-  counts('combat', 'streak', [[250, 'Still Standing'], [1000, 'Hard to Kill', 25], [5000, 'Living Legend', 50]], n => `Defeat ${num(n)} enemies in a row without falling`, p => p.stats.bestStreak ?? 0);
-  counts('combat', 'crits', [[100, 'Sharp Eye'], [1000, 'Deadly'], [25000, 'Surgical', 25]], n => `Land ${num(n)} critical hits`, p => p.stats.crits);
-  counts('combat', 'dodges', [[100, 'Light on Your Feet'], [1000, 'Untouchable']], n => `Dodge ${num(n)} blows`, p => p.stats.dodges);
-  counts('combat', 'interrupts', [[10, 'Not So Fast'], [100, 'Spellbreaker']], n => `Interrupt ${n} spells`, p => p.stats.interrupts ?? 0);
-  counts('combat', 'fury', [[10, 'Seeing Red'], [250, 'Pure Fury']], n => `Fill the fury ring ${n} times`, p => p.stats.furies ?? 0);
-  counts('combat', 'camps', [[10, 'Camp Breaker'], [100, 'Warpath'], [500, 'Scourge of the Wilds'], [2500, 'Scorched Earth', 25]], n => `Clear ${num(n)} camps`, p => p.stats.campsCleared);
+  counts('combat', 'damage', [[1000000000, 'Billion', 50], [10000000000, 'Ten Billion', 50]], n => `Deal ${num(n)} damage`, p => p.stats.damageDealt);
+  // (It keeps the id it had before damage was shown as WoW's, half as much at 60: SHOWN.)
+  add('combat', 'bighit150000', 'Overkill', 'Deal 75,000 damage in one hit', 75000, p => p.stats.bigHit ?? 0, 50);
+  counts('combat', 'atonce', [[15, 'Clean Sweep', 25]], n => `Defeat ${n} enemies within two seconds`, p => p.stats.atOnce ?? 0);
+  counts('combat', 'streak', [[1000, 'Hard to Kill', 25], [5000, 'Living Legend', 50]], n => `Defeat ${num(n)} enemies in a row without falling`, p => p.stats.bestStreak ?? 0);
+  counts('combat', 'crits', [[25000, 'Surgical', 25]], n => `Land ${num(n)} critical hits`, p => p.stats.crits);
+  counts('combat', 'dodges', [[1000, 'Untouchable']], n => `Dodge ${num(n)} blows`, p => p.stats.dodges);
+  counts('combat', 'interrupts', [[100, 'Spellbreaker']], n => `Interrupt ${n} spells`, p => p.stats.interrupts ?? 0);
+  add('combat', 'fury250', 'Pure Fury', 'Fill the fury ring 2,500 times', 2500, p => p.stats.furies ?? 0); // (250 till 2026-12-27: three hours' play)
+  counts('combat', 'camps', [[2500, 'Scorched Earth', 25]], n => `Clear ${num(n)} camps`, p => p.stats.campsCleared);
   if (RIVAL.on) for (const n of [1, 10, 50]) add('combat', `honour${n}`, n === 1 ? 'An Honourable Kill' : `${n} Honourable Kills`, `Defeat ${n === 1 ? 'a rival adventurer' : `${n} rival adventurers`}`, n, p => kills(p, RIVAL_TYPES));
 
   // Reputations, while they're in the game (REPUTATION.on): how many Exalted, then each. Only those both sides know: the rest are one side's.
@@ -279,13 +279,13 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   }
 
   // Loot.
-  counts('loot', 'items', [[10, 'Magpie'], [100, 'Hoarder'], [500, 'Treasure Hunter'], [2500, 'Dragon\u2019s Hoard', 25]], n => `Pick up ${num(n)} items`, p => p.stats.itemsFound);
-  counts('loot', 'blues', [[1, 'Something Blue'], [10, 'Rare Finds'], [50, 'Collector'], [250, 'Out of the Blue', 25]], n => n === 1 ? 'Pick up a rare (blue) item' : `Pick up ${n} rare (blue) items`, p => p.stats.blues);
-  counts('loot', 'epics', [[1, 'Epic'], [10, 'Purple Patch'], [100, 'Purple Reign', 25]], n => n === 1 ? 'Pick up an epic item' : `Pick up ${n} epic items`, p => p.stats.epics ?? 0);
-  counts('loot', 'chests', [[1, 'What\u2019s in the Box?'], [25, 'Lid Lifter'], [100, 'X Marks the Spot', 25]], n => n === 1 ? 'Open a treasure chest' : `Open ${n} treasure chests`, p => p.stats.chests ?? 0);
-  for (const [g, name, points] of [[1, 'Pocket Money', 10], [25, 'Deep Pockets', 10], [250, 'Gold Fever', 25]] as const) add('loot', `gold${g}`, name, `Earn ${g} gold from quests and fallen enemies`, g, p => Math.floor((p.stats.coin ?? 0) / GOLD), points);
-  // Each bag bought from a merchant (Steve, 2026-12-18), one after another as BAG sells them.
-  BAG.bags.forEach((b, i) => add('loot', `bag${i + 1}`, b.name, `Buy a ${b.name} from a merchant`, 1, p => (p.bags ?? 0) > i ? 1 : 0));
+  counts('loot', 'items', [[2500, 'Dragon\u2019s Hoard', 25]], n => `Pick up ${num(n)} items`, p => p.stats.itemsFound);
+  counts('loot', 'blues', [[250, 'Out of the Blue', 25]], n => `Pick up ${n} rare (blue) items`, p => p.stats.blues);
+  counts('loot', 'epics', [[100, 'Purple Reign', 25]], n => `Pick up ${n} epic items`, p => p.stats.epics ?? 0);
+  counts('loot', 'chests', [[25, 'Lid Lifter'], [100, 'X Marks the Spot', 25]], n => `Open ${n} treasure chests`, p => p.stats.chests ?? 0);
+  for (const [g, name, points] of [[25, 'Deep Pockets', 10], [250, 'Gold Fever', 25]] as const) add('loot', `gold${g}`, name, `Earn ${g} gold from quests and fallen enemies`, g, p => Math.floor((p.stats.coin ?? 0) / GOLD), points);
+  // The bags, once all are bought (one each till 2026-12-27; it keeps the last one's id).
+  add('loot', 'bag4', 'Bags of Room', 'Buy every bag a merchant sells', BAG.bags.length, p => p.bags ?? 0);
   const wears = (p: Progress, sl: GearSlot, ...of: Item['rarity'][]) => !!p.worn[sl] && of.includes(p.worn[sl]!.rarity);
   every('loot', 'blue-set', 'Dressed in Blue', 'Wear rare (blue) or better armour in every armour slot', ARMOUR_SLOTS, sl => SLOT_NAMES[sl], (p, sl) => wears(p, sl, 'blue', 'epic'));
   every('loot', 'epic-set', 'Dressed to Kill', 'Wear epic armour in every armour slot', ARMOUR_SLOTS, sl => SLOT_NAMES[sl], (p, sl) => wears(p, sl, 'epic'), 25);
@@ -302,7 +302,7 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   counts('collections', 'pets', [[1, 'Loyal Friend'], [5, 'Little Pack'], [15, 'Menagerie', 25], [30, 'Pied Piper', 50]], n => n === 1 ? 'Find a companion' : `Find ${n} companions`, p => p.pets?.length ?? 0);
   every('collections', 'pets-all', 'One of Everything', 'Find every companion', COMPANION_IDS, id => COMPANIONS[id].name, (p, id) => !!p.pets?.includes(id), 100);
   const has = (p: Progress, id: MountId) => !!p.mounts?.includes(id), found = MOUNT_IDS.filter(id => mountDef(id).from), sold = MOUNT_IDS.filter(id => !mountDef(id).from);
-  counts('collections', 'mounts', [[1, 'Four Legs Good'], [10, 'Stable Hand'], [25, 'Stable Master', 25]], n => n === 1 ? 'Own a mount' : `Own ${n} mounts`, p => p.mounts?.length ?? 0);
+  counts('collections', 'mounts', [[10, 'Stable Hand'], [25, 'Stable Master', 25]], n => `Own ${n} mounts`, p => p.mounts?.length ?? 0);
   every('collections', 'mount-kinds', 'Horses for Courses', 'Own one of every kind of mount the market sells', KIND_ORDER.filter(k => sold.some(id => mountDef(id).kind === k)), k => KIND_NAMES[k] ?? k, (p, k) => sold.some(id => mountDef(id).kind === k && has(p, id)), 25);
   every('collections', 'mounts-sold', 'Bought the Lot', 'Own every mount the market sells', sold, id => mountDef(id).name, has, 50);
   counts('collections', 'found', [[1, 'Never for Sale', 25], [5, 'Spoils of the Hunt', 50]], n => n === 1 ? 'Find a rare mount' : `Find ${n} rare mounts`, p => p.mounts?.filter(id => found.includes(id) && !isClassMount(p.cls, id)).length ?? 0);

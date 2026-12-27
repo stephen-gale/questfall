@@ -8,7 +8,7 @@ import { ENEMY_NAMES, type EnemyType } from '../engine/tuning';
 import { ZONES } from '../engine/world';
 import { MAPS, hasQuests, isRift } from '../engine/maps';
 import { ROAD } from '../engine/rifts';
-import { GUARDIANS, GUARDIAN_IDS } from '../engine/guardians';
+import { GUARDIANS, GUARDIAN_IDS, guardianIn } from '../engine/guardians';
 import { ZONE_RARES } from '../engine/rares';
 import { ARMOUR_SLOTS, CLASSES, SETS, epicItem, type Item } from '../engine/loot';
 import { COMPANION_IDS } from '../engine/companions';
@@ -31,22 +31,22 @@ describe('achievements', () => {
   });
   it('a fresh character has none', () => expect(newlyEarned(at())).toEqual([]));
   it('read progress from what the stats already counted (and cap it at the goal)', () => {
-    const p = at({ enemiesDefeated: 150, kills: { wolf: 60, fox: 50, hogger: 1 }, bossesSlain: 1 }, 24);
+    const p = at({ enemiesDefeated: 10500, kills: { wolf: 600, fox: 500, taragamon: 1 }, bossesSlain: 1 }, 24);
     const ids = newlyEarned(p).map(a => a.id);
-    expect(ids).toEqual(expect.arrayContaining(['kills100', 'family-beasts', 'boss-hogger', 'level10', 'level20']));
-    expect(ids).not.toContain('kills1000');
+    expect(ids).toEqual(expect.arrayContaining(['kills10000', 'thousand-beasts', 'boss-taragamon', 'level10', 'level20']));
+    expect(ids).not.toContain('kills50000');
     expect(ids).not.toContain('level30');
-    const k = ACHIEVEMENTS.find(a => a.id === 'kills1000')!;
-    expect(progressOf(k, p)).toBe(150);
-    expect(progressOf(ACHIEVEMENTS.find(a => a.id === 'kills100')!, p)).toBe(100);
+    const k = ACHIEVEMENTS.find(a => a.id === 'kills50000')!;
+    expect(progressOf(k, p)).toBe(10500);
+    expect(progressOf(ACHIEVEMENTS.find(a => a.id === 'kills10000')!, p)).toBe(10000);
   });
   it('count the zones flown to and the quests handed in for each', () => {
     const half = Object.fromEntries(ZONES.filter(hasQuests).slice(0, 5).map(z => [z, 1]));
-    const p = at({ zones: half, questZones: half, quests: 5 });
+    const p = at({ zones: half, questZones: half, quests: 50 });
     expect(ACHIEVEMENTS.some(a => a.id === 'zones-all' || a.id.startsWith('zone-'))).toBe(false); // (flying to each zone went, for quests in each)
     expect(progressOf(ACHIEVEMENTS.find(a => a.id === 'quests-zones')!, p)).toBe(5);
     expect(progressOf(ACHIEVEMENTS.find(a => a.id === `zonequests-${ZONES[0]}`)!, p)).toBe(1);
-    expect(newlyEarned(p).map(a => a.id)).toEqual(expect.arrayContaining(['quests1']));
+    expect(newlyEarned(p).map(a => a.id)).toEqual(expect.arrayContaining(['quests50']));
   });
   it('count rare armour worn in every slot', () => {
     const blue = { id: 1, kind: 'head', name: 'x', level: 5, rarity: 'blue', suffixes: [], stats: {} } as const;
@@ -54,20 +54,21 @@ describe('achievements', () => {
     expect(progressOf(ACHIEVEMENTS.find(a => a.id === 'blue-set')!, p)).toBe(5);
   });
   it('tally what is earned per category', () => {
-    const t = tally({ level10: 1, level20: 1, quests1: 1 }, 'character');
+    const t = tally({ level10: 1, level20: 1, quests50: 1 }, 'character');
     expect(t.earned).toBe(2);
     expect(t.total).toBe(ACHIEVEMENTS.filter(a => a.cat === 'character').length);
-    expect(tally({ level10: 1, quests1: 1 }).earned).toBe(2);
+    expect(tally({ level10: 1, quests50: 1 }).earned).toBe(2);
   });
   it('are earned from the game events, once each', () => {
     const s = { enemies: [], givers: [{ quest: 'bones', have: 0, status: 'done', where: 'cave' }] } as unknown as State;
     const ev: GameEvent[] = [{ type: 'flew', to: 'cave', name: 'Deepdelve' }, { type: 'discover', name: 'The Mine Head', xp: 5, pos: { x: 0, z: 0 } }, { type: 'questDone', id: 'bones', xp: 10, giver: 0 }, { type: 'pickup', id: 1, item: { id: 1, kind: 'head', name: 'x', level: 1, rarity: 'blue', suffixes: [], stats: {} } }];
     track(ev, s);
     const st = getStats();
+    expect(checkAchievements(1, { worn: {} })).toEqual([]); // (nothing for a first quest or a first rare item)
     expect([st.zones.cave, st.quests, st.questZones.cave, st.blues, st.discovered]).toEqual([1, 1, 1, 1, 1]);
-    const got = checkAchievements(1, { worn: {} }).map(a => a.id);
-    expect(got).toEqual(expect.arrayContaining(['quests1', 'blues1']));
-    expect(st.earned.quests1).toBeGreaterThan(0);
+    for (let i = 1; i < 50; i++) track([ev[2]], s);
+    expect(checkAchievements(1, { worn: {} }).map(a => a.id)).toEqual(['quests50']);
+    expect(st.earned.quests50).toBeGreaterThan(0);
     expect(checkAchievements(1, { worn: {} })).toEqual([]);
   });
   it('have every zone, dungeon and raid in one region, and ask only for bosses that are in one', () => {
@@ -88,10 +89,16 @@ describe('achievements', () => {
     expect(ACHIEVEMENTS.filter(a => !got.has(a)).map(a => a.id)).toEqual([]);
     for (const a of ACHIEVEMENTS) if (a.parts) expect([a.id, a.parts(p).length, new Set(a.parts(p).map(x => x.name)).size]).toEqual([a.id, a.goal, a.goal]);
   });
+  it('ask for real progress, not small steps (Steve 2026-12-27: "Make all the cuts")', () => {
+    // (A first evening's play: what four bots had done by level 27 to 43, and a boss of each zone they were in.)
+    const p = at({ enemiesDefeated: 1000, kills: { wolf: 500, zombie: 300, goblin: 200, hogger: 1, foereaper: 1, stitches: 1, fozruk: 1 }, bossesSlain: 6, quests: 45, crits: 1200, dodges: 98, itemsFound: 430, blues: 8, epics: 2, coin: 23000, damageDealt: 1.1e6, bigHit: 750, atOnce: 5, bestStreak: 240, interrupts: 58, furies: 280, campsCleared: 8, discovered: 45, chests: 1, dungeons: 1 }, 27);
+    expect(newlyEarned({ ...p, bags: 2, rides: true }).map(a => a.id)).toEqual(['level10', 'level20', 'rides']);
+    for (const z of ZONES) expect(ACHIEVEMENTS.some(a => a.id === `explore-${z}`), z).toBe(!isRift(z) && !barred(z, 'knight'));
+  });
   it('ask the Death Knight only for the four tiers he has', () => {
     const his = achievementsOf('dreadknight'), sets = his.filter(a => /^set\d/.test(a.id));
     // (Nine fewer sets, the five levels he wakes past, and the other nine classes'.)
-    expect(sets.map(a => a.name)).toEqual(['Tier 7', 'Tier 8', 'Tier 9', 'Tier 10']); expect(his.filter(a => !/enclave|valroth/.test(a.id)).length).toBe(ACHIEVEMENTS.length - 9 - 6 - 9); // (sets, what he wakes past, the other classes' levels)
+    expect(sets.map(a => a.name)).toEqual(['Tier 7', 'Tier 8', 'Tier 9', 'Tier 10']); expect(his.filter(a => !/enclave|valroth/.test(a.id)).length).toBe(ACHIEVEMENTS.length - 9 - 6 - 9); // (sets, what they wake past, the other classes' levels)
     expect(his.find(a => a.id === 'sets-all')!.goal).toBe(4); expect(tally({}, undefined, 'dreadknight').total).toBe(his.length); expect(pointsIn('dreadknight')).toBeLessThan(pointsIn('knight'));
     for (const a of his) expect(`${a.name} ${a.line} ${a.parts?.({ stats: emptyStats(), level: 60, worn: {}, cls: 'dreadknight' }).map(x => x.name).join() ?? ''}`, a.id).not.toMatch(/Tier [0-6]\b/);
     const p: Progress = { stats: emptyStats(), level: 60, worn: {}, cls: 'dreadknight', looks: [9, 10, 11, 12].flatMap(t => ARMOUR_SLOTS.map(sl => `${sl}:t${t}`)) };
@@ -99,11 +106,11 @@ describe('achievements', () => {
   });
   it('count a dungeon, and how far along the road', () => {
     const z = ZONES.find(z => isRift(z) && !MAPS[z].raid)!, p = at({ cleanZones: { [z]: 1 }, riftZones: { [z]: 1, [ROAD[30].id]: 1 }, dungeons: 1 });
-    expect(['cleanrifts-in-dungeons', 'cleanrifts-all', 'dungeons1', 'road10'].map(id => progressOf(ACHIEVEMENTS.find(a => a.id === id)!, p))).toEqual([1, 1, 1, 2]);
+    expect(['cleanrifts-in-dungeons', 'cleanrifts-all', 'dungeons50', 'road10'].map(id => progressOf(ACHIEVEMENTS.find(a => a.id === id)!, p))).toEqual([1, 1, 1, 2]);
   });
   it('come in the order you meet them: by level, then the raids, Outland and Northrend', () => {
     expect([...IN_ORDER].sort()).toEqual([...ZONES].sort());
-    const at = (z: string) => ACHIEVEMENTS.findIndex(a => a.id === `explore-${z}`), order = ['plains', 'westfall', 'ragefire', 'shadowfang', 'desert', 'stratholmedead', 'moltencore', 'naxxramas', 'ramparts', 'karazhan', 'sunwell', 'utgardekeep', 'ulduar'].map(at);
+    const at = (z: string) => ACHIEVEMENTS.findIndex(a => a.id === `boss-${z}`), order = ['ragefire', 'shadowfang', 'stratholmedead', 'moltencore', 'naxxramas', 'ramparts', 'karazhan', 'sunwell', 'utgardekeep', 'ulduar'].map(z => at(guardianIn(z as (typeof ZONES)[number])!));
     expect(order).not.toContain(-1); expect(order).toEqual([...order].sort((a, b) => a - b));
   });
   it('are each character\'s own: none for a new one of any class, whatever others have done or found', () => {
