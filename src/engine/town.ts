@@ -580,6 +580,8 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   // (The banner square to the camera whichever way he faces, on the side away from the roost, clear of him and of the wing over him.)
   pieces.push({ kind: `lm_flag_${beast}`, x: fat.x + (roost && roost.at.x > fat.x ? -1.5 : 1.5), z: fat.z - 0.4, rot: 0, scale: 0.92, r: 0 });
   folk.push({ kind: flier, at: fat, face: fface, flight: true });
+  // (The city's: a path from his feet up over the south street to the Meeting Stone, Steve 2026-12-27. Laid once he has his place, so it moves nobody.)
+  if (city) { const foot = cityAt(mid, -4, 15); streets.push([c, foot], [foot, { x: fat.x, z: fat.z - 1 }]); }
   let gs = (Math.round(c.x * 7919 + c.z * 104729) >>> 0) || 1;
   const gr = () => { let v: number; [v, gs] = rand(gs); return v; };
   const givers: Vec[] = [], standing = folk.filter(f => !f.walk).map(f => f.at);
