@@ -8,7 +8,7 @@ import { zoneSeed } from '../../src/engine/world';
 import { CLASSES, SETS, setTier, setOf, hasSet, type ClassId } from '../../src/engine/loot';
 import { RIFT_LOOT } from '../../src/engine/tuning';
 import { ROAD } from '../../src/engine/rifts';
-import { parseProfile, buildOf, compare, equip, worth, addItem, sellTrash } from '../../src/ui/profile';
+import { parseProfile, buildOf, compare, equip, worth, addItem, sellJunk } from '../../src/ui/profile';
 import { appendFileSync } from 'fs';
 const E = process.env, out = E.OUT ?? '/tmp/career.jsonl', MAX = +(E.MAX ?? 3000) * 1000, ORDERED = ROAD.filter(st => st.set !== null);
 void character;
@@ -28,7 +28,7 @@ for (const cls of (E.CL ?? CLASSES.join()).split(',') as ClassId[]) {
     // What came, on if it's better; the rest sold; tokens for the missing piece worth most.
     pr.recent = P.s.recent; let up = 0;
     const wear = () => { for (let again = true; again;) { again = false; for (const it of pr.bag) if (!kinds.includes(it.kind) && compare(pr, it) === 'up') { equip(pr, it.id); up++; again = true; break; } } };
-    for (const it of got as any[]) { if (kinds.includes(it.kind)) continue; if (addItem(pr, it) === 'lost') P.note('no room in the bag'); wear(); } sellTrash(pr); pr.bag = pr.bag.filter((i: any) => compare(pr, i) === 'up');
+    for (const it of got as any[]) { if (kinds.includes(it.kind)) continue; if (addItem(pr, it) === 'lost') P.note('no room in the bag'); wear(); } sellJunk(pr); pr.bag = pr.bag.filter((i: any) => compare(pr, i) === 'up');
     const bought: string[] = [];
     for (let set = 12; set >= 0; set--) while ((pr.recent.tokens?.[set] ?? 0) >= RIFT_LOOT.price && hasSet(cls, set as 0)) {
       const want = Object.keys(SETS[set][cls].pieces).filter(k => !kinds.includes(k) && !Object.values(pr.worn).some((w: any) => w && w.kind === k && setOf(w) === cls && setTier(w)! >= set)); if (!want.length) break;

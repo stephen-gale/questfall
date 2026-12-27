@@ -62,7 +62,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   settlement's market, the only place to sell (Steve 2026-12-18: every settlement has a market and a tavern, both
   given every chance to fit), for the **Merchant**: your money, then two tabs (Steve 2026-12-18), **Sell** (open first, the one used most) and
   **Buy** (the next **bag** for sale). Sell: the inventory grid; tap an item to see it and its sell price and **Sell** it,
-  or **Sell trash** (full width, showing what it all fetches) to sell everything that isn't an upgrade at once: greys,
+  or **Sell junk** (full width, showing what it all fetches) to sell everything that isn't an upgrade at once: greys,
   what you can't use and anything no better than what's worn; the ▲ upgrades stay (Steve 2026-12-20; no "Are you
   sure?", Steve 2026-12-18).
 - **Money** (Steve, 2026-12-17; `MONEY`, `BAG` and `JUNK` in `src/engine/tuning.ts`), in copper, shown as WoW's gold,
@@ -75,7 +75,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   Cracked Chitin, undead Bone Fragments, elementals a Dull Shard, oozes Murky Residue, people a Torn Cloth Scrap...),
   worth `(2 + 3 × pace(level)) × 0.4 ÷ its chance` copper ±30% (a boss's or rare's `(2 + 3 × pace(level)) × 4`). It can't be worn: it's kept until sold (or discarded).
   The same greys **stack**, up to **64** a slot (`BAG.stack`), sold or discarded a stack at a time; one with a stack to go on is picked up even with the bag full.
-  **Auto loot trash** (a tick in the inventory, on to start, each character's own): off, greys are left behind (Steve 2026-12-24).
+  **Auto loot junk** (a tick in the inventory, on to start, each character's own): off, greys are left behind (Steve 2026-12-24).
 - **Loose copper** (Steve, 2026-12-18, from a WoW levelling clip): the folk who carry money (`COIN_FOLK`: people of every
   kind, not beasts, spirits or the mindless dead) have an **80%** chance of `1.5 × pace(level)` copper ±60% in their
   body (a boss or rare elite always, ×4), looted with the rest: all the bodies' coins at once, floating up over you
@@ -2840,7 +2840,7 @@ brick red and orange for the Shaman (Five Thunders):
 - **Where from:** Tier 0: every blue that drops for you from level 50 (mobs in zones about your level, rare elites, chests, bounty caches, dungeons' blues) is a piece you
   don't hold, then an armour piece you've never found, however good what you wear (Steve 2026-12-24: "ensure players can go back and collect all sets"), till you've had the whole set; then blues are any again (`EPIC.from`, `rollItem`). Quests' own rewards stay green. The rest: the bosses at the Meeting Stone from Tier 0.5 on only (Dungeons and raids, below).
 - **Never twice:** a piece you hold (worn, in the bag or picked up this run, or lying on the ground) is out of its set's pool,
-  and a higher tier's keeps the lower ones' of its kind out too (`epicsLeft`, `heldBracket`), but for armour never found, which every tier's bosses still leave (`State.looks`). Sold, it goes back in. **Sell trash** keeps your class's set pieces till you've one of a higher set in its place.
+  and a higher tier's keeps the lower ones' of its kind out too (`epicsLeft`, `heldBracket`), but for armour never found, which every tier's bosses still leave (`State.looks`). Sold, it goes back in. **Sell junk** keeps your class's set pieces till you've one of a higher set in its place.
 - It goes into the body like any other item, the body glittering purple, with a
   banner ("[name] · Epic!"), the golden flash and a sound of its own (`sfx.epicDrop`); its name floats up in purple as you loot it.
 

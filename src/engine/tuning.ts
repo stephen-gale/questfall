@@ -1885,7 +1885,7 @@ export const BAG = {
     { name: 'Silk Haversack', slots: 8, price: 40000, level: 42 },
   ],
 };
-/** Grey junk (vendor trash), by what dropped it: the first rule whose pattern matches the mob's type id; each piece a name
+/** Grey junk, by what dropped it: the first rule whose pattern matches the mob's type id; each piece a name
  *  and its icon (src/ui/gameIcons.ts, `j_*`). The last rule catches everyone else (people: bandits, cultists, pirates). */
 export const JUNK: { match: RegExp; items: [string, string][] }[] = [
   { match: /gnometank|gnomestrider|gnomebot|shredder|harvest|sparkwright|radguard|gunner/, items: [['Bent Gear', 'j_gear'], ['Rusty Bolts', 'j_gear']] },

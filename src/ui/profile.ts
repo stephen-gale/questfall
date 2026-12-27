@@ -82,7 +82,7 @@ export interface Profile {
   townSeed?: number; // their town's seed (kept from run to run till "Go to new town"; none yet: one's made at the first run)
   city?: string; // their city's name (learnt on setting out from it): where the character select says they are with no run to go back to
   gold?: number; // money, in copper (MONEY): from selling at merchants and from quests
-  leaveTrash?: boolean; // Auto loot trash turned off (the inventory's tick): greys are left behind
+  leaveTrash?: boolean; // Auto loot junk turned off (the inventory's tick): greys are left behind (the key keeps its old word, for the saves that have it)
   bags?: number; // how many of BAG.bags have been bought (each adds its slots)
   xpScale?: number; // the XP_SCALE its XP was saved at (none: 1, before XP was shown ten times bigger, 2026-12-20)
   dots4?: boolean; // saved in the hour the opening moves came sooner (2026-12-23): put right on loading
@@ -321,12 +321,12 @@ export function sell(p: Profile, id: number): number {
   saveProfile(p);
   return c;
 }
-/** Trash (Steve, 2026-12-20): everything in the bag that isn't an upgrade (greys, what you can't use, no better than what's worn), but never a piece of
+/** Junk (Steve, 2026-12-20): everything in the bag that isn't an upgrade (greys, what you can't use, no better than what's worn), but never a piece of
  *  your class's sets while you've none of a higher one in its place: enough of them change your skills. */
-export const trashOf = (p: Profile) => p.bag.filter(it => compare(p, it) !== 'up' && !(setOf(it) === p.cls && ![...p.bag, ...Object.values(p.worn)].some(x => x && x.kind === it.kind && setOf(x) === p.cls && setTier(x)! > setTier(it)!)));
-/** Sell trash: sell everything in the bag but the upgrades. Returns what it all fetched. */
-export function sellTrash(p: Profile): number {
-  const junk = trashOf(p), c = junk.reduce((t, it) => t + sellPrice(it), 0);
+export const junkOf = (p: Profile) => p.bag.filter(it => compare(p, it) !== 'up' && !(setOf(it) === p.cls && ![...p.bag, ...Object.values(p.worn)].some(x => x && x.kind === it.kind && setOf(x) === p.cls && setTier(x)! > setTier(it)!)));
+/** Sell junk: sell everything in the bag but the upgrades. Returns what it all fetched. */
+export function sellJunk(p: Profile): number {
+  const junk = junkOf(p), c = junk.reduce((t, it) => t + sellPrice(it), 0);
   if (!junk.length) return 0;
   p.bag = p.bag.filter(it => !junk.includes(it)); p.gold = (p.gold ?? 0) + c;
   saveProfile(p);

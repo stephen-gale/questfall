@@ -126,7 +126,7 @@ describe('gear', () => {
     expect(moved).toBe(true);
     expect(far).toBeLessThanOrEqual((C3.area !== undefined ? SPREAD.wander : WANDER.radius) + 0.6); // (a little give: bodies push each other apart; a lone wanderer goes further)
   });
-  it('greys: fewer in a dungeon; one with a stack to go on needs no room; none with Auto loot trash off', () => {
+  it('greys: fewer in a dungeon; one with a stack to go on needs no room; none with Auto loot junk off', () => {
     const greys = (inp: Partial<Input>, dungeon = false) => {
       let n = 0;
       for (let seed = 1; seed <= 200; seed++) {
@@ -135,7 +135,7 @@ describe('gear', () => {
         s.enemies[0].hp = 1; s.fx = { ...s.fx, expertise: 1 };
         const r = run(s, 90, { strike: true, ...inp });
         n += r.events.filter(e => e.type === 'pickup' && e.item.kind === 'junk').length;
-        if (inp.noTrash) expect(r.s.loot.some(l => l.item.kind === 'junk')).toBe(false);
+        if (inp.noJunk) expect(r.s.loot.some(l => l.item.kind === 'junk')).toBe(false);
       }
       return n;
     };
@@ -144,7 +144,7 @@ describe('gear', () => {
     const inside = greys({}, true); expect(inside).toBeGreaterThan(0); expect(inside).toBeLessThan(out);
     expect(greys({ bagRoom: 0, bagFull: true })).toBe(0);
     expect(greys({ bagRoom: 0, bagFull: true, stacks: names })).toBe(out);
-    expect(greys({ noTrash: true })).toBe(0);
+    expect(greys({ noJunk: true })).toBe(0);
   }, 30000); // (a thousand kills: slow on a slow machine)
   it('some kills give grey junk, straight into the bag, named for what it was, worth more the higher the mob; a boss always does', () => {
     let junk = 0;

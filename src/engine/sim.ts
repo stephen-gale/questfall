@@ -658,12 +658,12 @@ function rollCoin(s: State, e: Enemy, ev: GameEvent[]) {
 
 /** Room left in your bag this tick (from Input.bagRoom; set by step, used up by what goes straight in). */
 let bagRoom = Infinity;
-/** The greys with room in a stack, and whether greys are left behind, this tick (Input.stacks, noTrash). */
-let stacks: string[] = [], noTrash = false;
+/** The greys with room in a stack, and whether greys are left behind, this tick (Input.stacks, noJunk). */
+let stacks: string[] = [], noJunk = false;
 /** The rare elites slain by any of the player's characters, by name (Input.raresGot). */
 let raresGot: Record<string, number> = {};
 const stacksUp = (item: Item) => item.kind === 'junk' && stacks.includes(item.name);
-const leftBehind = (item: Item) => noTrash && item.kind === 'junk';
+const leftBehind = (item: Item) => noJunk && item.kind === 'junk';
 /** Make room in the bag for an item, if there is any (a grey with a stack to go on needs none). */
 function stow(item: Item) {
   if (stacksUp(item)) return true;
@@ -1450,7 +1450,7 @@ export function inRangeFor(s: State, want: AbilityId): boolean {
 export function step(prev: State, input: Input): { state: State; events: GameEvent[] } {
   const s: State = clone(prev);
   const ev: GameEvent[] = [];
-  bagRoom = input.bagRoom ?? (input.bagFull ? 0 : Infinity); stacks = input.stacks ?? []; noTrash = !!input.noTrash; raresGot = input.raresGot ?? {};
+  bagRoom = input.bagRoom ?? (input.bagFull ? 0 : Infinity); stacks = input.stacks ?? []; noJunk = !!input.noJunk; raresGot = input.raresGot ?? {};
   s.tick++;
   updateChests(s);
   if (PROFESSIONS.on) { if (!s.player.flight) gather(s, ev); regrow(s); }
