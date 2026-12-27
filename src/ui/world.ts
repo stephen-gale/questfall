@@ -11,7 +11,8 @@ import { isGear, paintDetail, leafy, paintRole, paintHeights } from './paint';
 import * as THREE from 'three';
 import { cutFloor, hallBits } from './halls';
 import { shadePool, shadesOf } from './shade';
-import { FEET, GROUND_OF, feetPool, feetSheets, rooted } from './feet';
+import { drawFeet, feetPool, feetSheets, rooted } from './feet';
+import { GROUND_OF } from './footPaint';
 import { lampOf, type Lamp } from './light';
 import { inTown, SIDE_OUT, type Town } from '../engine/town';
 import { pactModel } from '../engine/pactTowns';
@@ -30,7 +31,7 @@ import { floorAt, heightAt } from './terrain';
 import { BEHIND, type Glass, type Seen } from './behind';
 import { Pool, newPools, tiles, type Eye, type Hides } from './cull';
 import { capitalModel, hallAt } from '../engine/capitals';
-import { footingSheets } from './footings';
+import { AFLOAT, footingSheets } from './footings';
 import { ROAD, gridNormals, soilTint, softened } from './sheets';
 import { isCapital, type HallStyle } from '../engine/maps';
 import { CAPITAL_LOOKS, capitalFloor, HALL_LOOKS } from './capitalLook';
@@ -192,9 +193,10 @@ function placed(mat: THREE.Material) {
   mat.onBeforeCompile = (sh, r) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeeWorld; varying float vFoot;\n#ifdef GLASS\nattribute float aLeft; varying float vLeft;\n#endif')
       .replace('#include <project_vertex>', `#include <project_vertex>
-  vFoot = transformed.y;
   #ifdef USE_INSTANCING
-    vFoot = (instanceMatrix * vec4(transformed, 1.0)).y;
+    vFoot = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).y; // (how far up from the ground, before the hills)
+  #else
+    vFoot = (modelMatrix * vec4(transformed, 1.0)).y;
   #endif
   #ifdef GLASS
     vLeft = aLeft;
@@ -351,7 +353,7 @@ function parts(kind: string, g: GLTF) {
     material = matt(material);
     // (Painted detail over the flat colours: paint.ts. Its own material per kind, as built and grown things differ.)
     const role = paintRole(bare(kind), al?.file ?? kind), painted = !isGear(bare(kind));
-    if (painted) { material = material.clone(); paintDetail(material, role, bare(kind), top * (al?.squash?.[1] ?? 1) > 0.25 && !/grass|tuft|field|furrow|circle|ring|floor/.test(kind)); }
+    if (painted) { material = material.clone(); paintDetail(material, role, bare(kind), top * (al?.squash?.[1] ?? 1) > 0.25 && !/grass|tuft|field|furrow|circle|_ring|floor|_inlay|_lair_/.test(kind) && !AFLOAT.test(kind)); }
     const dungeon = kind.startsWith('dg_');
     if (dungeon) glowing(material);
     placed(material);
@@ -374,8 +376,8 @@ function parts(kind: string, g: GLTF) {
     else if (rest) list.push({ geometry: rest, material, matrix });
   });
   { const cards = vapourCards(vapoursOf(aliasOf(kind)?.file ?? kind)); if (cards) list.push({ geometry: cards, material: vapourMaterial(), matrix: new THREE.Matrix4() }); } // (its steam, smoke and spray: vapours.ts)
-  if (FEET.roots && /tree|oak|pine|palm|birch|willow|acacia|orchard|dead_|yew/.test(kind) && !/shrine|stump|log|^dg_|t_grove/.test(kind) && paintRole(bare(kind), aliasOf(kind)?.file ?? kind) === 'plant')
-    for (const p of list) if (!leafy(p.material)) { const g = rooted(p, kind.length); if (g) p.geometry = g; }
+  if (/tree|oak|pine|palm|birch|willow|acacia|orchard|dead_|yew/.test(kind) && !/shrine|stump|log|^dg_|t_grove/.test(kind) && paintRole(bare(kind), aliasOf(kind)?.file ?? kind) === 'plant')
+    for (const p of list) if (!leafy(p.material)) { const g = rooted(p, kind.length); if (g) p.geometry = g; } // (feet.ts)
   if (!isGear(kind)) paintHeights(list);
   const light = lightOf(aliasOf(kind)?.file ?? kind); if (light) list.push({ geometry: light, material: flameMaterial(), matrix: new THREE.Matrix4() }); // (what's only light: living.ts)
   const role = paintRole(bare(kind), aliasOf(kind)?.file ?? kind), k = aliasOf(kind)?.lift ? 1 + LIFT_AT * (LIFT_BY - 1) : 1;
@@ -720,10 +722,11 @@ export class WorldView {
   }
   /** Just before drawing: only the scenery in view. */
   cull(eye: Eye, seen: Seen[] = [], cam = eye.at, dt = 0) {
+    drawFeet();
     if (this.groundSet !== this.seed) {
       this.groundSet = this.seed; const z = zone(this.seed), dg = z.dungeons[0], kind = dg?.zone ?? 'forest', own = FAR_LOOK[kind], paved = z.kind === 'town' || !!dg?.hall || !!dressOf(z.kind);
       const open = own?.floor?.[1] ?? FLOORS[dg?.kind ?? 'forest']?.[1] ?? '#4a5a3a';
-      GROUND_OF.uFootGround.value.set(open).multiplyScalar(0.5); GROUND_OF.uFootEarth.value.copy(soilTint(kind)).multiplyScalar(0.36); GROUND_OF.uFootOn.value.set(paved ? 0 : 1, paved ? 0 : 1);
+      GROUND_OF.uFootGround.value.set(open).multiplyScalar(0.5); GROUND_OF.uFootClimb.value = paved ? 0 : 1;
     }
     for (const p of this.pools.values()) p.cull(eye);
     const turned = this.turned; for (const g of turned) g.to = 1;
@@ -770,7 +773,7 @@ export class WorldView {
     const mine = [...this.chunks.entries()].filter(([k]) => { const [cx, cz] = k.split(':').map(Number); return Math.hypot((cx + 0.5) * CHUNK - x, (cz + 0.5) * CHUNK - z) < near; }).map(([, c]) => c);
     return new Promise(res => {
       const t0 = performance.now();
-      const check = () => (mine.every(c => c.ready) || performance.now() - t0 > 6000 ? res() : setTimeout(check, 40));
+      const check = () => (mine.every(c => c.ready) || performance.now() - t0 > 6000 ? (drawFeet(true), res()) : setTimeout(check, 40));
       check();
     });
   }
@@ -814,8 +817,9 @@ export class WorldView {
         if (!pool) this.pools.set(`shade|${name}`, pool = shadePool(name, this.group));
         pool.add(key, at, false);
       }
-      if (FEET.contact || FEET.earth) {
-        const at = feetSheets(loaded.map(([kind, g]) => ({ kind, parts: parts(kind, g).filter(p => !AIRY.test(p.material.name)), props: list.filter(p => p.kind === kind) })), level || !!dressOf(zoneKind(this.seed)));
+      // (And the dark edge where each meets the ground: feet.ts.)
+      {
+        const at = feetSheets(zone(this.seed), loaded.map(([kind, g]) => ({ kind, parts: parts(kind, g).filter(p => !AIRY.test(p.material.name)), props: list.filter(p => p.kind === kind) })), level || !!dressOf(zoneKind(this.seed)));
         if (at.at.length) { let pool = this.pools.get('feet|'); if (!pool) this.pools.set('feet|', pool = feetPool(this.group)); pool.add(key, at.at, false, at.of.map(p => glass.get(p) ?? { a: 1, to: 1, tall: 0, wide: 0 })); }
       }
       chunk.ready = true;

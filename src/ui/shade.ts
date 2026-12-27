@@ -5,11 +5,10 @@
 import * as THREE from 'three';
 import type { Prop } from '../engine/world';
 import { Pool } from './cull';
-import { FEET } from './feet';
 
 type Shade = 'round' | 'leaf' | 'box';
-/** How dark each is, and which way (x, z, for each metre of height, up to `most` m) they fall: away from the sun, which is behind and to the left. */
-const SHADE = { dark: { round: 0.62, leaf: 0.42, box: 0.6 }, lean: [0.2, -0.12], most: 2.2 } as const;
+/** How dark each is (the dark right at the foot is feet.ts's), and which way (x, z, for each metre of height, up to `most` m) they fall: away from the sun, which is behind and to the left. */
+const SHADE = { dark: { round: 0.4, leaf: 0.42, box: 0.39 }, lean: [0.2, -0.12], most: 2.2 } as const;
 
 function paint(kind: Shade) {
   const S = 128, data = new Uint8Array(S * S * 4);
@@ -32,9 +31,9 @@ function paint(kind: Shade) {
 }
 const mats = new Map<Shade, THREE.MeshBasicMaterial>();
 let strength = 1;
-const matOf = (k: Shade) => { let m = mats.get(k); if (!m) mats.set(k, m = new THREE.MeshBasicMaterial({ color: 0x050810, alphaMap: paint(k), transparent: true, opacity: SHADE.dark[k] * strength * (FEET.contact && k !== 'leaf' ? 0.65 : 1), depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); return m; };
+const matOf = (k: Shade) => { let m = mats.get(k); if (!m) mats.set(k, m = new THREE.MeshBasicMaterial({ color: 0x050810, alphaMap: paint(k), transparent: true, opacity: SHADE.dark[k] * strength, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); return m; };
 /** How strong they are (less with the sun's own shadows on). */
-export function shadeStrength(k: number) { strength = k; for (const [name, m] of mats) m.opacity = SHADE.dark[name] * k * (FEET.contact && name !== 'leaf' ? 0.65 : 1); }
+export function shadeStrength(k: number) { strength = k; for (const [name, m] of mats) m.opacity = SHADE.dark[name] * k; }
 
 const flat = new THREE.PlaneGeometry(2, 2, 3, 3).rotateX(-Math.PI / 2); // (cut up small, to lie on the hills)
 export function shadePool(kind: string, group: THREE.Group) { const p = new Pool(flat, matOf(kind as Shade), 'shade', group, { cast: false, receive: false }); p.order = 0; return p; }
