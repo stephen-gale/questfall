@@ -14,7 +14,7 @@ import type { Effects } from './talents';
 
 // ── Slots ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 /** What an item is: an armour piece, a one-handed weapon (main or off hand), a shield or a two-handed weapon. */
-export type ItemKind = 'head' | 'shoulders' | 'chest' | 'wrists' | 'hands' | 'waist' | 'legs' | 'feet' | 'one' | 'shield' | 'two' | 'ranged' | 'quiver' | 'orb' | 'junk'; // (orb: the Mage's off-hand, worn in the quiver's slot; junk: grey vendor trash, worn nowhere)
+export type ItemKind = 'head' | 'shoulders' | 'chest' | 'wrists' | 'hands' | 'waist' | 'legs' | 'feet' | 'one' | 'shield' | 'two' | 'ranged' | 'quiver' | 'orb' | 'junk'; // (orb: the Mage's off-hand, worn in the quiver's slot; junk: grey vendor junk, worn nowhere)
 /** Where it's worn: the eight armour slots (in WoW's order), and the weapon slots of the three fighting styles (sword and shield: main
  *  hand + shield; two-handed; dual wield: main hand + off hand). */
 export type GearSlot = 'head' | 'shoulders' | 'chest' | 'wrists' | 'hands' | 'waist' | 'legs' | 'feet' | 'main' | 'off' | 'shield' | 'two' | 'ranged' | 'quiver';

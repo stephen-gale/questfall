@@ -62,7 +62,7 @@ export class Controls {
   get lookingNow() { return this.looking; }
   private looking = false; private lookX = 0;
   // Strike's wheel: 'pending' until the thumb either lifts (a tap), stays put (a held combo) or drags (walking).
-  private wheel: { id: number; x: number; y: number; t: number; mode: 'pending' | 'tip' | 'again' | 'move' } | null = null;
+  private wheel: { id: number; x: number; y: number; t: number; mode: 'pending' | 'tip' | 'again' | 'move'; second: boolean } | null = null;
   /** Holding a button: its timer till the tooltip shows, and whether it has. */
   private holdTimer = 0; private tipShown = false;
   /** Whether you're in a fight (buttons act as they're touched, and repeat held), and whether a move could go now. */
@@ -76,11 +76,14 @@ export class Controls {
   private keys = new Set<string>();
   /** Auto-run: on, he runs the way the camera looks with no thumb on the screen (main.ts steers it by the camera). */
   autoRun = false;
-  /** The big button tapped twice: true if it was taken (auto-run toggled), so the second tap isn't also a Charge. */
-  onDoubleBig: () => boolean = () => false;
+  /** The big button tapped twice, out of a fight: auto-run on or off. */
+  onDoubleBig: () => void = () => {};
+  /** Whether a second tap would be auto-run's, so the first waits for it (not mid-fight). */
+  mayDouble: () => boolean = () => false;
   /** The big button tapped: true if it was taken (a building, the board or the flight master by you used), so it isn't also a Charge. */
   onBigUse: () => boolean = () => false;
-  private lastBigTap = 0;
+  /** A tap of the big button waiting to see if there's a second: when its wait is up (0: none). */
+  private bigTapDue = 0;
   /** Called as auto-run turns on or off (main.ts lights its button). */
   onAutoRun: (on: boolean) => void = () => {};
   /** Turn auto-run on or off. */
@@ -209,15 +212,16 @@ export class Controls {
       e.preventDefault(); this.onFirstTouch();
       el.setPointerCapture(e.pointerId);
       el.classList.add('down');
-      this.wheel = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), mode: 'pending' };
+      this.wheel = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), mode: 'pending', second: this.bigTapDue > 0 };
+      this.bigTapDue = 0;
       const w = this.wheel;
-      this.startHold('big', el, () => { if (this.wheel !== w || w.mode !== 'pending') return false; w.mode = this.fighting() ? 'again' : 'tip'; return w.mode === 'tip'; });
+      this.startHold('big', el, () => { if (this.wheel !== w || w.mode !== 'pending') return false; w.mode = this.fighting() ? 'again' : 'tip'; if (w.second) this.ability = this.big; return w.mode === 'tip'; });
     });
     el.addEventListener('pointermove', e => {
       const w = this.wheel;
       if (!w || e.pointerId !== w.id) return;
       const dx = e.clientX - w.x, dy = e.clientY - w.y, d = Math.hypot(dx, dy);
-      if (w.mode !== 'move' && d > 14) { w.mode = 'move'; this.endHold(); this.held.strike = false; el.classList.add('steer'); if (!this.bigOnly) this.setAutoRun(false); }
+      if (w.mode !== 'move' && d > 14) { w.mode = 'move'; if (w.second) this.ability = this.big; /* (the tap before was one by itself) */ this.endHold(); this.held.strike = false; el.classList.add('steer'); if (!this.bigOnly) this.setAutoRun(false); }
       if (w.mode !== 'move') return;
       const m = 1; // (once it's steering, full speed: a nudge is a run)
       this.wheelMove = { x: dx / (d || 1) * m, z: dy / (d || 1) * m };
@@ -231,12 +235,13 @@ export class Controls {
       if (!w || e.pointerId !== w.id) return;
       this.endHold();
       if (w.mode === 'move' && this.bigOnly && this.autoRun) this.flick(e.clientX - w.x, e.clientY - w.y, w.t);
-      if (w.mode === 'pending' && this.onBigUse()) { this.lastBigTap = 0; }
-      else if (w.mode === 'pending') {
-        this.ability = this.big; // a tap (not a drag, nor held for its tooltip): Charge (the Archer: Concussive Shot)
-        // A second tap soon after (Steve 2026-12-19): auto-run on or off, if main.ts allows it (not mid-fight).
-        const t = performance.now();
-        if (t - this.lastBigTap < DOUBLE_TAP) { this.lastBigTap = 0; if (this.onDoubleBig()) this.ability = null; } else this.lastBigTap = t;
+      // A tap (not a drag, nor held for its tooltip): Charge (the Archer: Concussive Shot), or out of a fight, with a second soon after, only
+      // auto-run on or off (Steve 2026-12-27: a double tap "should not initiate it, even if near a mob").
+      if (w.mode === 'pending') {
+        if (w.second && this.mayDouble()) this.onDoubleBig();
+        else if (this.onBigUse()) { /* (a building, not a Charge) */ }
+        else if (!w.second && this.mayDouble()) this.bigTapDue = performance.now() + DOUBLE_TAP;
+        else this.ability = this.big;
       }
       this.wheel = null; this.held.strike = false; this.wheelMove = { x: 0, z: 0 };
       el.classList.remove('down', 'steer'); for (const v of ['--tx', '--ty', '--wa', '--wm']) el.style.removeProperty(v);
@@ -332,7 +337,7 @@ export class Controls {
   /** Let go of everything: the stick, a drag on Strike, held buttons and keys (the window lost focus, or the app went
    *  to the background, so no lift or key-up will come). */
   private releaseAll() {
-    this.keys.clear(); this.held.strike = false; this.release(); this.setAutoRun(false);
+    this.keys.clear(); this.held.strike = false; this.bigTapDue = 0; this.release(); this.setAutoRun(false);
     this.wheel = null; this.holding = null; this.wheelMove = { x: 0, z: 0 }; this.endHold(); this.releasePad(); this.arrowTouch.clear(); this.lightArrows();
     document.querySelectorAll('#buttons .down, #buttons .steer').forEach(el => el.classList.remove('down', 'steer'));
   }
@@ -353,6 +358,7 @@ export class Controls {
     // Auto-run, with no push of your own: straight up the screen, the way the camera looks.
     this.autoMoving = this.autoRun && x === 0 && z === 0;
     if (this.autoMoving) z = -1;
+    if (this.bigTapDue && performance.now() >= this.bigTapDue) { this.bigTapDue = 0; this.ability ??= this.big; }
     const held = this.holding && performance.now() - this.holding.from >= HOLD_MS ? this.holding.id : null; // (a tap a little long casts once: Steve 2026-12-26)
     const again = held ?? (this.wheel?.mode === 'again' ? this.big : null);
     if (!this.ability && again && this.canGo(again)) this.ability = again; // (held: again as soon as it's ready)

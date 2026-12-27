@@ -62,7 +62,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   settlement's market, the only place to sell (Steve 2026-12-18: every settlement has a market and a tavern, both
   given every chance to fit), for the **Merchant**: your money, then two tabs (Steve 2026-12-18), **Sell** (open first, the one used most) and
   **Buy** (the next **bag** for sale). Sell: the inventory grid; tap an item to see it and its sell price and **Sell** it,
-  or **Sell trash** (full width, showing what it all fetches) to sell everything that isn't an upgrade at once: greys,
+  or **Sell junk** (full width, showing what it all fetches) to sell everything that isn't an upgrade at once: greys,
   what you can't use and anything no better than what's worn; the ▲ upgrades stay (Steve 2026-12-20; no "Are you
   sure?", Steve 2026-12-18).
 - **Money** (Steve, 2026-12-17; `MONEY`, `BAG` and `JUNK` in `src/engine/tuning.ts`), in copper, shown as WoW's gold,
@@ -75,7 +75,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   Cracked Chitin, undead Bone Fragments, elementals a Dull Shard, oozes Murky Residue, people a Torn Cloth Scrap...),
   worth `(2 + 3 × pace(level)) × 0.4 ÷ its chance` copper ±30% (a boss's or rare's `(2 + 3 × pace(level)) × 4`). It can't be worn: it's kept until sold (or discarded).
   The same greys **stack**, up to **64** a slot (`BAG.stack`), sold or discarded a stack at a time; one with a stack to go on is picked up even with the bag full.
-  **Auto loot trash** (a tick in the inventory, on to start, each character's own): off, greys are left behind (Steve 2026-12-24).
+  **Auto loot junk** (a tick in the inventory, on to start, each character's own): off, greys are left behind (Steve 2026-12-24).
 - **Loose copper** (Steve, 2026-12-18, from a WoW levelling clip): the folk who carry money (`COIN_FOLK`: people of every
   kind, not beasts, spirits or the mindless dead) have an **80%** chance of `1.5 × pace(level)` copper ±60% in their
   body (a boss or rare elite always, ×4), looted with the rest: all the bodies' coins at once, floating up over you
@@ -841,7 +841,8 @@ out as they next enter the world (`settle`), the rest is dropped.
   turns auto attack off. A cast bar shows over his head, the town it's taking you to under it.
 - **Auto-run** (a round button beside the Hearthstone, its icon a painted boot in the colours of the boots he wears, `src/ui/gearIcons.ts`; Num Lock on a keyboard): tap it and he runs on
   the way the camera looks with no thumb on the screen, the button lit gold; **double-tapping the big button** (Charge)
-  turns it on or off too, out of a fight (in one, two taps are two Charges; `DOUBLE_TAP` ms apart at most). While it's
+  turns it on or off too, out of a fight (in one, two taps are two Charges), and is never a Charge, even by a mob (Steve 2026-12-27): out of a fight a
+  single tap waits `DOUBLE_TAP` ms (240) for a second before it's Charge. While it's
   on, **a swipe anywhere** turns the camera and so steers him, as WoW's mouse-turning (Steve 2026-12-19). Tap it again,
   drag the big button or the joystick, cast the Hearthstone, fall, fly or log out and it stops. Ghosts can auto-run back to their corpse.
 - **The big button uses a building** (Steve 2026-12-21): pressed with no live enemy targeted, within `USE.reach` m of
@@ -1468,9 +1469,9 @@ block button, no parry window.
   to your next swing. **Tap an enemy** to make it your target (auto attack turns on at it). A red
   glow breathes round the screen's edge while it's on, and a small disc with his weapon pulses on his portrait's lower
   right (as WoW's Attack button flashing).
-- **Pressed too soon** (as WoW's red errors at the top): "Ability is not ready yet." (cooling), "Not enough rage"
+- **Pressed too soon** (as WoW's red errors at the top): "Not enough rage"
   (energy, mana, focus), "Target too close." (Charge), "Out of range." or "You have no target." (not for the big
-  button, whose double tap is auto-run's). **New players' hints** (Steve, 2026-12-24, after Diablo Immortal's; `src/ui/hints.ts`, `HINT` in
+  button, whose double tap is auto-run's); nothing for a move still cooling, its button shows it (Steve 2026-12-27). **New players' hints** (Steve, 2026-12-24, after Diablo Immortal's; `src/ui/hints.ts`, `HINT` in
   `tuning.ts`): one line over the frames naming the next thing to do, only once it's gone undone 4 s (1 s in a fight),
   never pausing, always in the same place, gone when it's done, and whatever it names lit gold and pulsing: move (with a **ghost stick** over the big button, till he moves),
   tap the board to take quests, follow the gold arrow, press the big button when it lights
@@ -1484,6 +1485,8 @@ block button, no parry window.
   at the bounty board", the gold arrow to the board (Steve 2026-12-26).
   The first time a new character (below level 10) presses the big button while it cools: "Charge has a cooldown"; the first time any move is pressed without the
   resource for it: "Not enough Rage. Use Charge to generate" (the names and the resource their own), each for 4 s, the big button lit, in place of the red error (Steve 2026-12-26).
+  The first time one runs the same way for 5 s (give or take 30°) out of a fight: "Double tap Primary button to auto run", for 4 s or till they do, the big button lit; never to one
+  who has already used auto-run, and a hint already up is left 4 s first (Steve 2026-12-27).
   What's been done counts for every character on the
   device; one already at level 10 when hints came in is past them all. Settings → Gameplay: **Helper tips** off hides them,
   **Reset hints** brings them all back.
@@ -2840,7 +2843,7 @@ brick red and orange for the Shaman (Five Thunders):
 - **Where from:** Tier 0: every blue that drops for you from level 50 (mobs in zones about your level, rare elites, chests, bounty caches, dungeons' blues) is a piece you
   don't hold, then an armour piece you've never found, however good what you wear (Steve 2026-12-24: "ensure players can go back and collect all sets"), till you've had the whole set; then blues are any again (`EPIC.from`, `rollItem`). Quests' own rewards stay green. The rest: the bosses at the Meeting Stone from Tier 0.5 on only (Dungeons and raids, below).
 - **Never twice:** a piece you hold (worn, in the bag or picked up this run, or lying on the ground) is out of its set's pool,
-  and a higher tier's keeps the lower ones' of its kind out too (`epicsLeft`, `heldBracket`), but for armour never found, which every tier's bosses still leave (`State.looks`). Sold, it goes back in. **Sell trash** keeps your class's set pieces till you've one of a higher set in its place.
+  and a higher tier's keeps the lower ones' of its kind out too (`epicsLeft`, `heldBracket`), but for armour never found, which every tier's bosses still leave (`State.looks`). Sold, it goes back in. **Sell junk** keeps your class's set pieces till you've one of a higher set in its place.
 - It goes into the body like any other item, the body glittering purple, with a
   banner ("[name] · Epic!"), the golden flash and a sound of its own (`sfx.epicDrop`); its name floats up in purple as you loot it.
 
