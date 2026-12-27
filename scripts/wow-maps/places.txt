@@ -43,7 +43,7 @@ Stormwind Gate
 Thunder Falls - sea
 Tower of Azora
 Northshire Valley
-Echo Ridge Mine = Northshire Valley
+Echo Ridge Mine
 Northshire Abbey = Northshire Valley
 Northshire Vineyards = Northshire Valley
 
@@ -78,7 +78,7 @@ Manor Mistmantle
 Raven Hill
 Raven Hill Cemetery = Raven Hill Graveyard
 Dawning Wood Catacombs = Raven Hill Graveyard
-Forlorn Rowe = Raven Hill Graveyard
+Forlorn Rowe
 Roland's Doom
 Rotting Orchard
 Tranquil Gardens Cemetery = Tranquil Gardens Graveyard
@@ -169,7 +169,7 @@ Mosshide Fen
 Raptor Ridge
 Saltspray Glen
 Sundown Marsh
-Thandol Span = Dun Modr
+Thandol Span
 Thelgen Rock
 Whelgar's Excavation Site
 
@@ -189,7 +189,7 @@ Hammerfall
 Northfold Manor
 Refuge Pointe
 Stromgarde Keep
-Tower of Arathor = Stromgarde Keep
+Tower of Arathor
 Thandol Span
 Thoradin's Wall
 Witherbark Village
@@ -270,7 +270,7 @@ Solliden Farmstead
 Stillwater Pond
 Venomweb Vale
 Deathknell
-Night Web's Hollow = Deathknell
+Night Web's Hollow
 Zeppelin Landing = The Zeppelin Tower
 
 # plague
@@ -510,7 +510,7 @@ Frostsaber Rock
 Frostwhisper Gorge
 Ice Thistle Hills
 Lake Kel'Theril
-Ruins of Kel'Theril = Lake Kel'Theril
+Ruins of Kel'Theril
 Mazthoril
 Owl Wing Thicket
 Starfall Village
@@ -741,7 +741,7 @@ Sentry Point
 Shady Rest Inn
 Theramore Isle = Theramore
 Witch Hill
-Swamplight Manor = Witch Hill
+Swamplight Manor
 Wyrmbog
 Onyxia's Lair
 
@@ -1139,7 +1139,7 @@ Midrealm Post = Eco-Dome Midrealm
 Chapel Yard = Kirin'Var Village
 The Violet Tower = Kirin'Var Village
 Wizard Row = Kirin'Var Village
-Access Shaft Zeon = Manaforge B'naar
+Access Shaft Zeon
 
 # shadowmoon
 The Altar of Damnation
@@ -1152,8 +1152,8 @@ Coilskar Cistern
 Coilskar Point
 Crimson Watch - small
 The Deathforge
-Deathforge Tower = The Deathforge
-Slag Watch = The Deathforge
+Deathforge Tower
+Slag Watch
 Dragonmaw Fortress
 Dragonmaw Skyway - land
 Eclipse Point
@@ -1168,7 +1168,7 @@ Magma Fields - land
 Netherwing Fields
 Netherwing Ledge
 Dragonmaw Base Camp = Dragonmaw Fortress
-Netherwing Mines = Netherwing Ledge
+Netherwing Mines
 Netherwing Pass - land
 Oronok's Farm
 The Path of Conquest - land
@@ -1232,7 +1232,7 @@ Steeljaw's Caravan
 Talramas
 Taunka'le Village
 Temple City of En'kilah
-Transitus Shield = Coldarra
+Transitus Shield
 Coldarra
 Unu'pe - more
 Valiance Keep
@@ -1293,7 +1293,7 @@ Explorers' League Outpost
 Falls of Ymiron - sea
 Frostblade Peak - land
 Fort Wildervar
-Wildervar Mine = Fort Wildervar
+Wildervar Mine
 The Frozen Glade - more
 Garvan's Reef - sea
 Scalawag Point
@@ -1332,19 +1332,19 @@ West Spear Tower - more
 Westguard Keep
 Whisper Gulch - land
 Winter's Breath Lake - sea
-Westguard Inn = Westguard Keep
+Westguard Inn
 
 # dragonblight
 Agmar's Hammer
 Angrathar the Wrathgate
 The Court of Skulls = Angrathar the Wrathgate
-Fordragon Hold = Angrathar the Wrathgate
+Fordragon Hold
 Kor'kron Vanguard = Angrathar the Wrathgate
 The Briny Pinnacle - land
 The Carrion Fields
 Naxxramas
 Thorson's Post - small
-Wintergarde Mausoleum = Wintergarde Keep
+Wintergarde Mausoleum
 Coldwind Heights - land
 Coldwind Pass - land
 Crusader's Landing - land
@@ -1377,7 +1377,7 @@ Kili'ua's Atoll - land
 Light's Trust
 Lothalor Woodlands - land
 Moa'ki Harbor
-The Half Shell = Moa'ki Harbor
+The Half Shell
 Moonrest Gardens
 Surge Needle
 New Hearthglen
@@ -1396,7 +1396,7 @@ Venomspite
 Westwind Refugee Camp - small
 Wintergarde Keep
 Wintergarde Crypt = Wintergarde Keep
-Wintergarde Mine = Wintergarde Keep
+Wintergarde Mine
 
 # grizzly
 Amberpine Lodge
@@ -1443,7 +1443,7 @@ Thor Modan
 Ursoc's Den
 Venture Bay
 Voldrune
-Voldrune Dwelling = Voldrune
+Voldrune Dwelling
 Vordrassil Pass - land
 Vordrassil's Heart
 Vordrassil's Limb = Vordrassil's Heart
@@ -1456,7 +1456,7 @@ Zim'bo's Hideout - small
 # zuldrak
 Altar of Har'koa
 Altar of Mam'toth
-Mam'toth Crater = Altar of Mam'toth
+Mam'toth Crater
 Altar of Quetz'lun
 Altar of Rhunok
 Altar of Sseratus
@@ -1465,7 +1465,7 @@ Dubra'Jin - more
 The Dead Fields - land
 Crusader Forward Camp - small
 Dargath's Demise = Voltarus
-Reliquary of Pain = Voltarus
+Reliquary of Pain
 Thrym's End
 Voltarus
 Drak'Agal - more
@@ -1485,7 +1485,7 @@ Pools of Jin'Alai - more
 Pools of Zha'Jin - more
 Rageclaw Den - more
 Rageclaw Lake - sea
-Reliquary of Agony = Zeramas
+Reliquary of Agony
 Zeramas
 Zim'Abwa
 Zim'Rhuk - more
@@ -1529,7 +1529,7 @@ Sparktouched Haven
 Spearborn Encampment - more
 The Stormwright's Shelf
 The Suntouched Pillar
-Waygate = The Makers' Perch
+Waygate
 Wildgrowth Mangal
 Rainspeaker Canopy
 
@@ -1539,7 +1539,7 @@ Bor's Fall - land
 Brann's Base-Camp - small
 The Broodmother's Nest - small
 Brunnhildar Village
-The Pit of the Fang = Brunnhildar Village
+The Pit of the Fang
 Camp Tunka'lo
 Dragonspine Peaks - land
 Dun Niffelem
@@ -1615,17 +1615,17 @@ Sanctum of Reanimation = The Fleshwerks
 Icecrown Citadel
 Naz'anak: The Forgotten Depths - unseen
 Icecrown Glacier - land
-Ironwall Dam = Icecrown Citadel
+Ironwall Dam
 Ironwall Rampart = Corp'rethar: The Horror Gate
 Jotunheim
-Balargarde Fortress = Jotunheim
-Battlescar Spire = Jotunheim
+Balargarde Fortress
+Battlescar Spire
 Death's Rise
-Halls of the Ancestors = Jotunheim
+Halls of the Ancestors
 Kul'galar Keep
 Njorndar Village = Jotunheim
 Savage Ledge = Ymirheim
-Ufrang's Hall = Jotunheim
+Ufrang's Hall
 The Underhalls = Jotunheim
 The Circle of Suffering = Cathedral of Darkness
 Hall of Horrors = Cathedral of Darkness

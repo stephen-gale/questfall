@@ -15,6 +15,7 @@ Westbrook Garrison|garrison|24.5,74.5
 Stormwind Gate|stormgate|32.5,50
 The Maclure Vineyards|vineyard|43,88
 The Stonefield Farm|farmstead|34.5,84
+Echo Ridge Mine|minehead|48,29
 @westfall|Westfall|Sentinel Hill|plains
 Moonbrook|burntvillage|44,68
 Saldean's Farm|farmstead|55,31
@@ -44,6 +45,7 @@ Manor Mistmantle|manor|Manor Mistmantle
 The Hushed Bank|spidernest|11,40
 Beggar's Haunt|ruintower|87,35
 Roland's Doom|minehead|73,74
+Forlorn Rowe|forlorn|17,33
 @redridge|Redridge Mountains|Lakeshire|plains
 Lake Everstill|boatlanding|30,60
 Stonewatch Keep|lakekeep|62,55
@@ -105,6 +107,7 @@ Thelgen Rock|spidernest|Thelgen Rock
 Bluegill Marsh|stilthut|Bluegill Marsh
 Dun Algaz|dunalgaz|54,70
 Grim Batol|grimbatol|75,75
+Thandol Span|thandol|51,8
 @arathi|Arathi Highlands|Refuge Pointe|hinterlands
 Northfold Manor|farmstead|Northfold Manor
 Go'Shek Farm|barn|Go'Shek Farm
@@ -121,6 +124,7 @@ Circle of Outer Binding|stonecircle|52,51
 Thoradin's Wall|longwall|20,36
 Boulder'gor|ogrecamp|Boulder'gor
 Thandol Span|thandol|45,85
+Tower of Arathor|arathor|19,64
 @hillsbrad|Hillsbrad Foothills|Southshore|hinterlands
 Darrow Hill|huntcamp|Darrow Hill
 Tarren Mill|mill|62,22
@@ -180,6 +184,7 @@ Venomweb Vale|webnest|Venomweb Vale
 Ruins of Lordaeron|lordaeron|62,68
 Faol's Rest|faolsrest|77,60
 The Zeppelin Tower|zeppelin|60.5,58.8
+Night Web's Hollow|minehead|26,59
 @wpl|Western Plaguelands|Chillwind Point|plague
 Hearthglen|crusade|45,17
 Northridge Lumber Camp|loggingcamp|Northridge Lumber Camp
@@ -374,6 +379,7 @@ Winterfall Village|furbolgden|67,37
 Timbermaw Post|timbermaw|39,43
 The Hidden Grove|wolfden|63,18
 Moon Horror Den|beastbones|57,30
+Ruins of Kel'Theril|starfallruins|54,42
 @felwood|Felwood|Emerald Sanctuary|felwood
 Morlos'Aran|corruptwell|56,86
 Ruins of Constellas|starfallruins|39,68
@@ -531,6 +537,7 @@ Sentry Point|sentineltower|60,41
 Onyxia's Lair|dragoncave|52,84
 Mudsprocket|mudsprocket|42,73
 Tabetha's Farm|homestead|46,57
+Swamplight Manor|swampmanor|55,26
 @feralas|Feralas|Camp Mojache|forest
 Grimtotem Compound|greattotem|68,40
 The Writhing Deep|hive|73,61

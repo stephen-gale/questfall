@@ -12,7 +12,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Dodges and misses go by stats, not footwork',
     'A painted zone map with a picture for each quest',
     'You wade through water, with ripples and a wake',
-    'Over 90 more landmarks, and one trainer building for each class in every city',
+    'Over 110 more landmarks, and one trainer building for each class in every city',
   ] },
   { day: '2026-12-26', lines: [
     'Eversong Woods, Ghostlands, Azuremyst Isle, Bloodmyst Isle and The Scarlet Enclave',

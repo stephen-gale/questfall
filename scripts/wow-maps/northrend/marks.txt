@@ -22,6 +22,7 @@ Steeljaw's Caravan|caravan|50,24
 D.E.H.T.A. Encampments|huntcamp|57,44
 Naxxanar|necropolis|87,22
 Winterfin Village|murlochuts|43,14
+Transitus Shield|transitus|33,34
 @howlingfjord|Howling Fjord|Valgarde|hinterlands
 Utgarde Keep|utgarde|57,45
 Westguard Keep|seafort|30,43
@@ -47,6 +48,8 @@ Apothecary Camp|witchhut|26,24
 Cauldros Isle|necropolis|59,79
 Ember Spear Tower|speartower|44.4,57.7
 Ivald's Ruin|ivald|78.6,45.4
+Westguard Inn|westguardinn|31,41
+Wildervar Mine|minehead|60,14
 @dragonblight|Dragonblight|Wintergarde Keep|snow
 Wyrmrest Temple|wyrmrest|60,54
 Galakrond's Rest|dragon|56,35
@@ -74,6 +77,10 @@ Lake Indu'le|frozenlake|44,69
 Snowfall Glade|wolvarcamp|46,60
 Surge Needle|surgeneedle|26,65
 Scarlet Tower|scarlettower|70,23
+Fordragon Hold|fordragon|39.6,25.8
+The Half Shell|halfshell|48,75
+Wintergarde Mine|minehead|80.4,45.5
+Wintergarde Mausoleum|mausoleum|85.6,49.8
 @grizzly|Grizzly Hills|Amberpine Lodge|forest
 Drak'Tharon Keep|ziggurat|18,27
 Conquest Hold|warcamp|21,65
@@ -98,6 +105,7 @@ Ruuna's Camp|caravan|44,48
 Boulder Hills|colossi|71,38
 Evergreen Trading Post|bearpost|16.7,66.2
 Vordrassil's Heart|vordheart|38.5,52.5
+Voldrune Dwelling|voldrune|29,73
 @zuldrak|Zul'Drak|The Argent Stand|snow
 Gundrak|gundrak|81,18
 Voltarus|necropolis|28,46
@@ -118,6 +126,9 @@ Drak'Sotra Fields|farmstead|42,77
 Drak'Tharon Overlook|overlook|27,83
 Heb'Valok|trollcamp|35,52
 Zim'Abwa|zimidol|37,73
+Reliquary of Pain|reliquary|28,48
+Reliquary of Agony|reliquary|21,77
+Mam'toth Crater|mamcrater|75,42
 @sholazar|Sholazar Basin|Nesingwary Base Camp|jungle
 River's Heart|waterfall|46,66
 The Glimmering Pillar|pillarglimmer|50,36
@@ -143,6 +154,7 @@ Swindlegrin's Dig|digsite|35,47
 Dorian's Outpost|huntcamp|42,28
 Hardknuckle Clearing|beastbones|65,74
 The Bones of Nozronn|nozronn|58,48
+Waygate|waygate|40,83
 @stormpeaks|The Storm Peaks|K-3|snow
 Ulduar|ulduar|44,16
 Temple of Storms|titantemple|34,58
@@ -169,6 +181,7 @@ The Inventor's Library|makerhall|38,43
 Temple of Life|templeoflife|64,60
 Temple of Invention|titantemple|45,45
 Temple of Order|titantemple|60,50
+The Pit of the Fang|fangpit|49,71
 @icecrown|Icecrown|The Argent Vanguard|snow
 Icecrown Citadel|icecrown|54,86
 Argent Tournament Grounds|arena|73,21
@@ -193,6 +206,11 @@ The Conflagration|cauldron|42,54
 Cathedral of Darkness|cathedral|43,78
 The Crimson Cathedral|crimsoncathedral|8,46
 Kul'galar Keep|kulgalar|27,33
+Balargarde Fortress|balargarde|12,39
+Battlescar Spire|battlescar|28.7,52.4
+Halls of the Ancestors|ancestorhall|27.8,47.2
+Ufrang's Hall|kulgalar|40.2,23.9
+Ironwall Dam|scourgewall|74,69
 @crystalsong|Crystalsong Forest|Dalaran|moonwood
 The Violet Stand|violetdome|14.5,44
 Forlorn Woods|ruins|46,42

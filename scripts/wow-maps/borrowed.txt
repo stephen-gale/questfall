@@ -25,7 +25,6 @@ Helm's Bed Lake
 Chill Breeze Valley
 Shimmer Ridge
 Amberstill Ranch
-South Gate Outpost
 # lochmodan
 Stonewrought Dam
 The Loch
@@ -33,6 +32,7 @@ Stonesplinter Valley
 Valley of Kings
 Grizzlepaw Ridge
 # wetlands
+Thandol Span
 Saltspray Glen
 Sundown Marsh
 The Green Belt
@@ -277,6 +277,7 @@ Explorers' League Outpost
 Vibrant Glade
 Apothecary Camp
 # dragonblight
+Wintergarde Mausoleum
 The Carrion Fields
 The Forgotten Shore
 Light's Trust
@@ -293,7 +294,6 @@ Ebon Watch
 Light's Breach
 Thrym's End
 Zol'Maz Stronghold
-Drak'Sotra Fields
 Drak'Tharon Overlook
 # sholazar
 River's Heart
