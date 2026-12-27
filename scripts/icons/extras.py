@@ -155,8 +155,8 @@ JUNKS = dict(fang=_junk(_fang), hide=_junk(_hide), claw=_junk(_claw3), bone=_jun
 # ---- the Hearthstone (its button, main.ts) ----
 
 def _hearthstone():
-    p = Pic('#1c4470', '#0a1626', seed=71); p.add(rays('#50a0f0', (0, 0), 14, k=.45)); s = solid(hearthstone(), '#a0d4ff', zoom=.95, at=(-.01, .03), spin=30, tilt=(-24, 18), keyk=1.12); p.lay(s, halo='#3080d0', halok=.28, wide=.14)
-    lit = np.clip(s.col[..., 2] - s.col[..., 0] * 1.5 - .12, 0, 1); p.add(rgb('#40b0ff') * (blur(lit, .05) * .55)[..., None]); p.add(star('#c0ecff', (.42, .12), .3, .8)); return p
+    p = Pic('#1c4470', '#0a1626', seed=71); p.add(rays('#50a0f0', (0, 0), 14, k=.45)); s = solid(hearthstone(), '#a0d4ff', zoom=.79, at=(0, .01), spin=30, tilt=(-24, 18), keyk=1.12); p.lay(s, halo='#3080d0', halok=.28, wide=.14)
+    lit = np.clip(s.col[..., 2] - s.col[..., 0] * 1.5 - .12, 0, 1); p.add(rgb('#40b0ff') * (blur(lit, .05) * .55)[..., None]); p.add(star('#c0ecff', (.35, .09), .25, .8)); return p
 
 
 def _row(i, f):
