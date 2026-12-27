@@ -155,6 +155,11 @@ describe('what sets the classes apart', () => {
     s.enemies[1].state = 'stunned'; const r = run(dying(s), 2.2);
     expect(r.events.some(e => e.type === 'jump')).toBe(true); expect(r.s.enemies.find(e => e.id === 101)!.dots).toHaveLength(1);
   });
+  it('the Rogue: Garrote ends with its target', () => {
+    let s = fight('rogue', 60, [[0, -1.6], [1, -4]]); s = run(s, 1.2, 'garrote').s; expect(s.enemies[0].bleed).toBeGreaterThan(0);
+    const r = run(dying(s), 2); expect(r.events.some(e => e.type === 'kill' && e.id === 100)).toBe(true);
+    expect(r.events.some(e => e.type === 'jump')).toBe(false); expect(r.s.enemies.find(e => e.id === 101)!.bleed).toBe(0);
+  });
   it('the Druid: Swipe takes in more as a bear, and her bleeds bite harder as a cat', () => {
     expect(mods(fight('druid', 60)).cleaveTargets).toBe(mods(fight('druid', 60, [[0, -1.6]], 'two')).cleaveTargets + IDENTITY.bear);
     expect(mods(fight('druid', 60, [[0, -1.6]], 'two')).bleeds).toBeCloseTo(1 + IDENTITY.cat);

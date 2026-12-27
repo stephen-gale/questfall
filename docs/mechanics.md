@@ -1599,8 +1599,8 @@ rhythmic and intentional", and "hacking through wolves and bears just feels odd"
   Holy Nova: 1 m further a rank); Multi-Shot and Chain Lightning hit 5.
 - **Control spells hurt:** Frost Trap, Frost Nova, Psychic Scream, Howl of Terror and Earthbind Totem deal half a shot
   to everything they catch.
-- **Damage over time leaps** (Steve 2026-12-23): the Rogue's, the Warlock's and the Druid's in Cat Form outlive
-  whom they kill: they take hold afresh on the nearest other within 7 m, the Warlock's on two. All tick every second.
+- **Damage over time leaps** (Steve 2026-12-23): the Warlock's and the Druid's in Cat Form outlive
+  whom they kill: they take hold afresh on the nearest other within 7 m, the Warlock's on two. The Rogue's Garrote ends with its target (Steve 2026-12-27). All tick every second.
 - **Up close** (2026-12-23, `IDENTITY.close`): from level 10, the classes who must stand in a boss's reach hold up there,
   each in its own way. The **Warrior** takes 10% less, and less still the more he's hurt (45% less at half health, 80% with
   none left). The **Paladin** takes 38% less, and his auto attacks hit twice as hard. The **Rogue** has 27% more chance to dodge,
@@ -1681,7 +1681,7 @@ passives take none.
   - Mage: 10% more chance to crit on anything chilled.
   - Rogue: Garrote is on one enemy, 8 s of 0.5 units each.
   - Priest: 5% of the damage done heals.
-  - Warlock: when a cursed enemy dies, its damage over time leaps to the two nearest within 7 m (the Rogue's and Cat Form's bleeds: one).
+  - Warlock: when a cursed enemy dies, its damage over time leaps to the two nearest within 7 m (Cat Form's bleeds: one).
   - Druid: in Bear Form, Swipe hits 2 more; in Cat Form, bleeds do 25% more.
   - Paladin: Consecration burns on the ground at the Paladin's feet.
   - Shaman: the totems, each a patch of ground to fight on.

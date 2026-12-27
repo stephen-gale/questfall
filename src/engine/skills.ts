@@ -149,7 +149,7 @@ export const IDENTITY = {
   garrote: { ticks: 8, every: 1, damage: 0.5 }, // the Rogue: her bleed is on one enemy, long and heavy, rather than on those beside it too
   taste: 0.15, // the Warrior: each tick of his Rend may ready Overpower (WoW's Taste for Blood)
   devotion: 0.05, // the Priest: this share of the damage of her own spells comes back as health
-  jump: 7, // the Warlock, the Rogue and the Druid as a cat: their curses and bleeds leap from a dying enemy to the nearest within this many metres
+  jump: 7, // the Warlock and the Druid as a cat: their curses and bleeds leap from a dying enemy to the nearest within this many metres
   curses: 2, // and the Warlock's to this many
   marked: 0.3, // the Hunter: her pet bites that much harder at what she has marked
   bear: 2, // the Druid as a bear: Swipe takes in this many more
@@ -174,4 +174,4 @@ export const SYNERGY: Partial<Record<string, { move: AbilityId; on: 'slow' | 'st
   paladin: { move: 'heroic', on: 'stun', more: 0.75 }, // Judgement, on whoever Hammer of Justice holds
 };
 /** Who lives by damage over time: theirs outlives whom it kills (IDENTITY.jump). */
-export const leaps = (cls: string | undefined, style: string) => cls === 'warlock' || cls === 'rogue' || (cls === 'druid' && style === 'two');
+export const leaps = (cls: string | undefined, style: string) => cls === 'warlock' || (cls === 'druid' && style === 'two');
