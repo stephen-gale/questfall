@@ -39,7 +39,7 @@ LOOKS['gnome'] = dict(size=1.25, skin=('#a85c4c', '#eeb8a0', '#ffdcc8'), hair=('
 LOOKS['gnome_m'] = dict(hollow=-0.008, lines=0.5, eyebrow=(0.045, 0.235, 0.026, 0.032, -0.004), tuft=0.022, smile=0.006)
 LOOKS['gnome_f'] = dict(nose=0.85, nose_w=1.25, freckles=1.0, eyebrow=(0.06, 0.21, 0.012, 0.03, 0.012), eyebrow_y=0.088, open=(0.07, 0.041), iris=0.034, tilt=0.05, smile=0.012, cheek=0.014, hollow=-0.012, mouth_w=0.074, lip_c='#d0605c', depth=0.26, light=0.4)
 LOOKS['draenei'] = dict(skin=('#3f4f9c', '#8c9ee0', '#c2ccf8'), hair=('#1e1c36', '#5a5682'), eye_c=('#7cc8ff', '#f0faff'), glow=True, blush='#6a62c0', lip_c='#5c5ca4', shadow=0.45, shadow_c='#34408c', cheek=0.03)
-LOOKS['draenei_m'] = dict(nose=1.0, nose_w=1.3, jaw=0.028, chin=0.034, brow=0.042, lines=0.35)
+LOOKS['draenei_m'] = dict(nose=0.66, nose_w=1.3, jaw=0.028, chin=0.034, brow=0.042, lines=0.35)
 LOOKS['draenei_f'] = dict(nose_w=0.86, lip_c='#7a5cae', tilt=0.16)
 LOOKS['bloodelf'] = dict(skin=('#a05c44', '#efbf9e', '#ffe0c4'), hair=('#94682a', '#f0cc74'), eye_c=('#6cf05c', '#e8ffd8'), glow=True, tilt=0.16)
 LOOKS['bloodelf_m'] = dict(nose=0.86, nose_w=1.05, brow=0.028, lines=0, jaw=0.012, eyebrow=(0.045, 0.255, 0.0145, 0.028, -0.014), rosy=0.35, mouth_w=0.078)
