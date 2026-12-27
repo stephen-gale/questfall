@@ -165,7 +165,7 @@ function flow(l: number[], at: THREE.Vector3[], run: Float32Array) {
   const box = new THREE.Box3(); for (const i of l) box.expandByPoint(at[i]);
   const s = box.getSize(new THREE.Vector3());
   if (s.x > 0.5 && box.max.y > 0.55) { // (what covers the head: out from the crown, then down)
-    for (const i of l) { const { x, y, z } = at[i], out = Math.hypot(x, z + 0.05), over = Math.atan2(out, Math.max(0, y - 0.32)); run.set([x, z + 0.05, (over * 0.4 + Math.max(0, 0.32 - y)) * 1.0, 2], i * 4); }
+    for (const i of l) { const { x, y, z } = at[i], out = Math.hypot(x, z + 0.05), over = Math.atan2(out, Math.max(0, y - 0.32)); run.set([x, z + 0.05, (over * 0.4 + Math.max(0, 0.32 - y)) + 0.55, 2], i * 4); }
     return;
   }
   // A lock, a braid's knot, a beard: along its longest way (a knot's is askew, this way and that down the braid), round the line down its middle.
