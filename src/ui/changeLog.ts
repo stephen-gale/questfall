@@ -5,13 +5,13 @@ export interface LogDay { /** London's date, as 2026-12-27. */ day: string; line
 
 export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-27', lines: [
-    'Every zone levels with you through a range; mobs patrol, and hit harder out there',
+    'Every zone levels with you through a range; mobs patrol, fan out round you and hit harder',
     'Townsfolk work, stand guard and talk; one trainer building for each class in every city',
     'Weather: rain, thunder, sandstorms and blizzards; cloud shadows, and footprints in snow',
-    'Resources come only from your Primary, and single-target abilities hit one enemy',
+    'Only your Primary fills your bar, single-target moves hit one, and debuffs show time left',
     'New Rogue abilities: Slice and Dice, Vanish and Instant Poison',
     'Dodges and parries go by stats and show on the body; weapons are put away after fights',
-    'Over 110 more landmarks; a painted zone map with quest pictures; no more swing timer',
+    'Over 110 more landmarks, a painted zone map, and how much of each zone you\'ve done',
     'Grass parts, cloaks stream, beasts graze, birds take off, fish jump and lava bubbles',
   ] },
   { day: '2026-12-26', lines: [

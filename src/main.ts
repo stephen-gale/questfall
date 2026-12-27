@@ -14,7 +14,7 @@ import { MAX_LEVEL, TALENT_LEVEL, abilityFigure, withRank, rankGain, con, type C
 import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleIn, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
-import { mightOf, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, raresUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questSpots, questWay, questDef, step, townOf } from './engine/sim';
+import { mightOf, debuffLeft, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, raresUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questSpots, questWay, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, sceneKind, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { CITIES, CITY_LABEL, cityName, cityOf, cityless, homeSide, seedFor, sideOf, type City } from './engine/sides';
@@ -48,7 +48,7 @@ import { bossesIn, bossLore, loreOpen, placeLore } from './ui/lore';
 import { sharedFinds } from './ui/sharedPool';
 import { hasTitle, titleBy, titleFor, titleShare, titlesFor, withTitle } from './ui/titles';
 import { ACHIEVEMENTS, achievementsOf, CATEGORIES, REGIONS, pointsIn, pointsOf, progressOf, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
-import { bossesAt, completed, tallies, type Found } from './ui/dungeonLeft';
+import { bossesAt, completed, doneOf, tallies, zoneTallies, type Found, type Tally } from './ui/dungeonLeft';
 import { ROAD, riftSpot, roadReached, stepOf, stepTier, stepOpen, stepsOpen, type Step } from './engine/rifts';
 import type { Input, Rift, State } from './engine/types';
 import { fetchPicture, hideLoading, keepPlace, loadBar, loadingUp, showLoading } from './ui/loading';
@@ -1078,6 +1078,10 @@ async function start() {
     const errand = (q: QuestId) => state.givers.some(g => g.quest === q), first = errand('trainer') && !profile.trained?.length;
     const learn = first || hereKind(state) === 'town' ? '' : learnLine(), cityLines = `${errandAt && (!learn || errand('market')) ? goal : ''}${learn && `<span class="learn">${learn}</span>`}`;
     const cityRow = (c: City) => `<button class="zone${c === errandAt ? ' need' : ''}" data-city="${c}">${cityIcon(c)}<span class="zt"><b>${CITY_LABEL[c]}</b>${c === cities[0] ? cityLines : ''}</span></button>`;
+    // (What's left to do and find in a zone, as the Meeting Stone has it for a dungeon: how much is done at the end of its row, tapped open for the rest. The row itself still flies you there.)
+    const found = foundNow(); let leftAt: ZoneKind | null = null;
+    const leftOf = (k: ZoneKind) => { const all = zoneTallies(k as WildKind, side(), found), done = doneOf(all), on = k === leftAt;
+      return `<button class="zleft${done === 100 ? ' full' : ''}" data-left="${k}" aria-expanded="${on}" aria-label="${done}% complete">${done}% <span class="caret">▾</span></button>${on ? `<div class="left">${leftLines(all)}</div>` : ''}`; };
     const rows = () =>
       // (Your race's own capital, and your side's others when they're asked for: Steve 2026-12-26.)
       cities.filter(c => c === own).map(cityRow).join('')
@@ -1085,7 +1089,7 @@ async function start() {
       + (allCities ? cities.filter(c => c !== own).map(cityRow).join('') : '')
       // (One to a row, full width; those a taken quest needs, or the city with one to hand in, first and edged gold.)
       + [...flights(state)].filter(k => k !== 'town' && (rank(k) || flyShown.has(con(level(k), state.level))))
-        .sort((a, b) => rank(b) - rank(a) || level(b) - level(a) || top(b) - top(a) || Number(b === home) - Number(a === home)).map(k => `<button class="zone${cleared(k) ? ' cleared' : need.has(k) ? ' need' : ''}${qz(k) ? ' quest' : ''}${zoneLock(state, k) ? ' low' : ''}" data-zone="${k}">${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b>${need.has(k) && !cleared(k) ? goal : ''}${levelLine(k, cleared(k) ? 'Quests complete' : '')}${zoneLock(state, k) ? `<span class="unlock">Quests from level ${zoneLock(state, k)!.level}</span>` : ''}</span></button>`).join('');
+        .sort((a, b) => rank(b) - rank(a) || level(b) - level(a) || top(b) - top(a) || Number(b === home) - Number(a === home)).map(k => `<div class="zrow"><button class="zone${cleared(k) ? ' cleared' : need.has(k) ? ' need' : ''}${qz(k) ? ' quest' : ''}${zoneLock(state, k) ? ' low' : ''}" data-zone="${k}">${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b>${need.has(k) && !cleared(k) ? goal : ''}${levelLine(k, cleared(k) ? 'Quests complete' : '')}${zoneLock(state, k) ? `<span class="unlock">Quests from level ${zoneLock(state, k)!.level}</span>` : ''}</span></button>${leftOf(k)}</div>`).join('');
     questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
       + `<div class="sfilter"><button class="alt" aria-expanded="false">Filters <span class="caret">▾</span></button><div class="menu" hidden>${HARDNESS.map(([c, name]) => `<label><input type="checkbox" data-con="${c}" ${flyShown.has(c) ? 'checked' : ''}><span class="con ${c}">${name}</span></label>`).join('')}</div></div>`
       + `<div class="zones">${rows()}</div></div>`; // (no "New town": the city is one, hand-built, Steve 2026-12-16)
@@ -1102,6 +1106,11 @@ async function start() {
     });
     list.addEventListener('click', e => {
       if ((e.target as HTMLElement).closest('.more')) { allCities = !allCities; sfx.pick(); list.innerHTML = rows(); return; }
+      const left = (e.target as HTMLElement).closest<HTMLElement>('.zleft');
+      if (left) {
+        const k = left.dataset.left as ZoneKind; leftAt = leftAt === k ? null : k; sfx.pick(); list.innerHTML = rows();
+        list.querySelector(`[data-left="${k}"]`)?.parentElement?.scrollIntoView({ block: 'nearest' }); return;
+      }
       const b = (e.target as HTMLElement).closest<HTMLElement>('.zone'); if (!b) return;
       if (b.dataset.city) { pendingFly = 'town'; pendingCity = b.dataset.city as City; } else pendingFly = b.dataset.zone as ZoneKind;
       sfx.fly(); closeQuest();
@@ -2124,6 +2133,8 @@ async function start() {
   /** What's been done and found, for what's left in a dungeon. */
   const foundNow = (): Found => ({ cls: profile.cls, recent: state.recent, kills: getStats().kills, rares: raresSlain(), pets: profile.pets, mounts: profile.mounts, piece: gotPiece });
   const LEFT_NAMES = { bosses: ['Boss', 'Bosses'], places: ['Place', 'Places'], rares: ['Rare elite', 'Rare elites'], pets: ['Companion', 'Companions'], mounts: ['Mount', 'Mounts'] };
+  /** What's left somewhere, a line a kind (a set has a line of its own). */
+  const leftLines = (all: Tally[]) => all.map(t => t.kind === 'set' ? '' : `<p${t.got >= t.of ? ' class="full"' : ''}>${LEFT_NAMES[t.kind][t.of === 1 ? 0 : 1]}<b>${t.got} / ${t.of}</b></p>`).join('');
   /** The Meeting Stone's filters (Steve 2026-12-24: "a filters button. In there are 2 checkboxes - show unavailable and show completed"): what's
    *  open to you with something left to do is always listed. Kept while the game's open. */
   const stoneFilter = { unavail: false, done: false };
@@ -2157,7 +2168,7 @@ async function start() {
       q('.art').hidden = !one; q('.tolore').hidden = !one || !canRead(st.zone); q('.art').classList.toggle('low', !ok);
       q('.art').innerHTML = `<span class="zone">${zoneIcon(st.zone)}</span>`;
       // What's left there (its set has a line of its own, below).
-      q('.left').innerHTML = tallies(st, found).map(t => t.kind === 'set' ? '' : `<p${t.got >= t.of ? ' class="full"' : ''}>${LEFT_NAMES[t.kind][t.of === 1 ? 0 : 1]}<b>${t.got} / ${t.of}</b></p>`).join('');
+      q('.left').innerHTML = leftLines(tallies(st, found));
       const rep = REPUTATION.on ? repAt(st.zone, sideOf(state.townSeed)) : null; if (rep) q('.left').innerHTML += `<p>${esc(REPS[rep].name)}<b>${STANDINGS[standingWith(state.recent, rep)]}</b></p>`;
       // Its bosses' own gear your class can use, on a face of their own (finds, not part of Completed: another place's may be better by then).
       const arms = armsAt(bossesAt(st.zone), profile.cls, shotOf(profile)), had = arms.filter(a => state.recent.arms?.includes(a.look));
@@ -2753,14 +2764,22 @@ async function start() {
     // Its debuffs under its health, as over its bar (Rend, Sunder Armor; the Archer's Serpent Sting, Hunter's Mark).
     const db = view.debuffsOf(e.id), dk = rowKey(e.id, db);
     if (dk !== tgtDebuffs) { tgtDebuffs = dk; $('tdebuffs').innerHTML = debuffRow(e.id, db); }
+    drawSpent($('tdebuffs'), e, db);
     tface.tick();
   };
   let tgtDebuffs = '';
   /** How many times over a debuff is on an enemy (Sunder Armor and its twins). */
   const deepOf = (id: number, base: string) => { const e = base === 'sunder' || base === 'mark' ? state.enemies.find(o => o.id === id) : undefined; return e?.stacks ?? 1; };
   /** A row of debuffs, each with its count once it's stacked; `rowKey` changes when the row does. */
-  const debuffRow = (id: number, db: readonly string[]) => db.map(d => { const n = deepOf(id, d); return `<span class="deb">${debuffIcon(d)}${n > 1 ? `<b>${n}</b>` : ''}</span>`; }).join('');
+  const debuffRow = (id: number, db: readonly string[]) => db.map(d => { const n = deepOf(id, d); return `<span class="deb">${debuffIcon(d)}<i></i>${n > 1 ? `<b>${n}</b>` : ''}</span>`; }).join('');
   const rowKey = (id: number, db: readonly string[]) => `${db.map(d => d + deepOf(id, d)).join()}|${mods(state).weapon}`;
+  /** How long each of a row's debuffs has left: its icon darkens round from the top as it runs out, as a cooldown does (Steve 2026-12-27).
+   *  In steps, and written only as one's reached, so a pack's cost nothing to draw. */
+  const SPENT = 24;
+  const drawSpent = (row: HTMLElement, e: State['enemies'][number], db: readonly string[]) => db.forEach((d, k) => {
+    const shade = row.children[k]?.children[1] as HTMLElement | undefined, gone = String(Math.round((1 - debuffLeft(state, e, d)) * SPENT));
+    if (shade && shade.dataset.gone !== gone) { shade.dataset.gone = gone; shade.style.setProperty('--gone', `${+gone / SPENT}turn`); }
+  });
   /** A debuff's icon: its move's. */
   const debuffIcon = (base: string) => `<img src="${ABILITY_ICON(ownMove(CLS, base as AbilityId) as AbilityId, mods(state).weapon)}" alt="">`;
   // A debuff going on (Steve 2026-12-23: "pop up bigger over the affected mob, and do a shake before shrinking and
@@ -2863,6 +2882,7 @@ async function start() {
       // Its debuffs under it (under its cast bar while it casts), your target's too.
       const db = view.debuffsOf(e.id).filter(d => !popping(e.id, d)), dk = rowKey(e.id, db); // (one still popping up over it joins them as it lands)
       if (dk !== pl.dbKey) { pl.dbKey = dk; pl.db.innerHTML = debuffRow(e.id, db); }
+      drawSpent(pl.db, e, db);
       // Its cast bar: the spell filling as it winds up; "Interrupted" in red when it's broken off.
       const spell = castName(e), cast = casting(e) ? 'on' : broken.has(e.id) ? 'off' : '';
       if (cast !== pl.cast) { pl.cast = cast; pl.cb.className = `cb ${cast}`; pl.el.classList.toggle('casting', !!cast); pl.cbName.textContent = cast === 'off' ? 'Interrupted' : spell ?? ''; }
