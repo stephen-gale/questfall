@@ -171,6 +171,8 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   `stephen-gale/questfall-sound-src`, never in this public repo. A new mob gets its voice family there.
 - What's saved where (browser keys, the world in progress, the GitHub `saves` branch): `docs/saving.md`. Bump `RUN_VERSION`
   in `src/ui/runSave.ts` when the engine's `State` changes shape.
+- **Change log** (Steve 2026-12-27; Settings → Change log): `src/ui/changeLog.ts`, a day a row, newest first. Shipping something a player would notice adds or widens a bullet under that day (London's date): a simple overview, at most eight a day,
+  so fold small things into what's there; no fixes too small to notice, no tests or docs.
 - Tooltips and all UI text: never say what's obvious or implied (Steve 2026-12-18: it "looks clearly AI generated"). A new rank's row says "+11 damage", not "+11 damage over Rank 2"; no labels restating what the layout already shows.
 - Races and classes are written with capitals wherever they're read, in the middle of a sentence too (Steve 2026-12-26: "Title case as they are nouns"): Night Elves, a Human Warlock (`lore.test.ts`).
 - Uses UK English.

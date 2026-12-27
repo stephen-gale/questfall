@@ -1525,6 +1525,11 @@ i.lock { flex: none; width: 24px; height: 24px; background: url('./img/lock.svg'
 #questcard .card.stone .loreboss h3 { margin: 0 0 4px; font-size: 19px; color: #14386e; text-align: left; } #questcard .card.stone :is(.lore, .loreboss p) { margin: 0; text-align: left; }
 #questcard .card.stone .tolore { display: block; width: auto; min-width: 116px; min-height: 44px; margin: 10px auto 0; padding: 0 12px; font: 14px var(--title); color: var(--btn-text); background: var(--btn-alt); border: 0; border-radius: 5px; box-shadow: var(--btn-edge); text-shadow: var(--outline); }
 
+/* Settings' change log: a day's heading, its bullets under it. */
+.changelog { width: min(353px, 100%); text-align: left; }
+#overlay .changelog h2 { margin: 24px 0 8px; font: 400 19px/1.2 var(--title); color: var(--gold); text-align: left; } #overlay .changelog h2:first-child { margin-top: 0; }
+.changelog ul { margin: 0; padding: 0 0 0 18px; display: grid; gap: 6px; } .changelog li { font: 400 16px/1.4 var(--body); color: var(--text); } .changelog li::marker { color: var(--muted); }
+
 /* Professions: a row for each thing to make, its cost as small pictures, red where you're short. */
 .craft { display: block; object-fit: contain; border-radius: 3px; }
 .cost { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 13px; color: #e8dcc0; }
