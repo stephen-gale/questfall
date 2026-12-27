@@ -4,7 +4,7 @@ import { chargesLeft, inRangeFor, newGame, setStyle, step } from './sim';
 import { abilityFigure, mods } from './talents';
 import { CLASSES, isRanged, kitOf, ratingFor, type ClassId, type Item, type Style } from './loot';
 import { ABILITIES, ENEMIES, TICK, ownMove, rankLevels, type AbilityId, type EnemyType } from './tuning';
-import { CLASS_SKILLS, IDENTITY, SKILL_FALL, SKILLS, skillOf, strikes, type SkillId } from './skills';
+import { CLASS_SKILLS, IDENTITY, SKILL_FALL, SKILLS, skillOf, strikes, SYNERGY, type SkillId } from './skills';
 import { standable, zone } from './world';
 import type { Enemy, GameEvent, Input, State } from './types';
 
@@ -126,6 +126,17 @@ describe('what sets the classes apart', () => {
     let s = fight('rogue', 60, [[0, -1.6], [1, -1.6]]); const dmg: number[] = [];
     for (let k = 0; k < 2; k++) { s.player.rage = 100; s = run(s, 1.3, 'garrote').s; dmg.push(s.enemies[0].bleedDmg); }
     expect(dmg[1]).toBe(dmg[0]); expect(s.enemies[1].bleed).toBe(0);
+  });
+  for (const [cls, y] of Object.entries(SYNERGY)) it(`${cls}: ${ownMove(cls as ClassId, y!.move)} hits harder on an enemy set up for it`, () => {
+    const blow = (on: boolean) => { const s = fight(cls as ClassId, 60, [[0, isRanged(cls as ClassId) ? -6 : -1.6]]), e = s.enemies[0]; e.hp = e.maxHp = 1e7; s.player.swingT = s.player.offT = s.player.shotT = 9; s.player.rapidT = 1; s.player.rage = 100;
+      e.state = 'recover'; e.t = 9; if (on) { if (y!.on === 'slow') e.slow = 9; else if (y!.on === 'stun') e.state = 'stunned'; else { e.bleed = 9; e.bleedT = 9; e.bleedDmg = 1; } }
+      return hits(run(s, 1, ownMove(cls as ClassId, y!.move)).events).find(h => h.kind !== 'bleed' && !h.crit)?.damage; };
+    const plain = blow(false), set = blow(true); if (plain && set) expect(set / plain).toBeCloseTo(1 + y!.more, 1); else expect([plain, set]).not.toEqual([undefined, undefined]);
+  });
+  it('the Warrior: Rend readies Overpower now and then', () => {
+    let s = fight('knight', 60), n = 0; s.enemies[0].hp = s.enemies[0].maxHp = 1e7;
+    for (let k = 0; k < 12; k++) { s.player.rage = 100; s.player.swingT = s.player.offT = 9; s.player.overpowerT = 0; s.player.hp = s.player.maxHp; s.enemies[0].state = 'stunned'; s.enemies[0].t = 9; const r = run(s, 4, 'rend'); s = r.s; n += r.events.filter(e => e.type === 'proc' && e.what === 'ready').length; }
+    expect(n).toBeGreaterThan(0); expect(n).toBeLessThan(24);
   });
   for (const cls of CLASSES) it(`${cls}: the main attack stacks its mark on an enemy, up to ${ABILITIES.sunder.stacks}, and it all goes together`, () => {
     let s = fight(cls, 60, [[0, isRanged(cls) ? -8 : -1.6]]); s.enemies[0].hp = s.enemies[0].maxHp = 1e7; const from = { ...s.enemies[0].pos }, still = (s: State) => { s.enemies[0].pos = { ...from }; s.enemies[0].knock = { x: 0, z: 0 }; }; // (knocked back, it's set where it stood)

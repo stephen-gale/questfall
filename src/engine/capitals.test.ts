@@ -4,7 +4,7 @@ import { capitalModel, CODE, hallAt, outOfCapital, TRAINERS } from './capitals';
 import { CLASSES } from './loot';
 import { capitals, newGame, step, trainerOf } from './sim';
 import { CITIES, CITY_LABEL, cityless, cityOf, seedFor, sideOf, withCity, type Capital, type City } from './sides';
-import { doorOf, offWalls, trainerPiece } from './town';
+import { doorOf, offWalls, segDist, trainerPiece, twin } from './town';
 import { USE } from './tuning';
 import type { Faction } from './sides';
 import { idle } from './testkit';
@@ -35,6 +35,27 @@ describe('a seed\'s capital', () => {
     expect(zone(zoneSeed(home('horde', 'silvermoon'), 'durotar')).camps).toEqual(zone(zoneSeed(seedFor(1234, 'horde'), 'durotar')).camps);
   });
   it('is its side\'s first if it isn\'t its side\'s', () => { expect(cityOf(withCity(seedFor(1, 'horde'), 'ironforge'))).toBe('orgrimar'); });
+});
+
+describe('Stormwind\'s lamps', () => {
+  it('stand in pairs, one straight across the street from the other (Steve 2026-12-27)', () => {
+    const t = zone(zoneSeed(home('alliance', 'kingsreach'), 'town')).town!, lamps = t.pieces.filter(p => p.kind === 'lm_kr_lamp'), is = (q: { x: number; z: number }) => lamps.some(p => Math.hypot(p.x - q.x, p.z - q.z) < 0.1);
+    expect(lamps.length).toBeGreaterThan(24);
+    // (But across the square's own rows, where it would stand in the square.)
+    const paved = (q: { x: number; z: number }) => t.streets.some(([a, b]) => segDist(q, a, b) < 1.9);
+    for (const p of lamps) { const over = t.streets.flatMap(([a, b]) => twin(p, a, b) ?? []); expect(over.length).toBeGreaterThan(0); for (const q of over) expect(is(q) || paved(q), `${p.x - t.x}, ${p.z - t.z}`).toBe(true); expect(over.some(is)).toBe(true); }
+  });
+});
+
+describe('the other cities\' lamps', () => {
+  const at = SIDES.flatMap(side => CITIES[side].filter(c => c !== 'kingsreach').map(c => [side, c] as const));
+  it.each(at)('are never odd ones (%s, %s): across a street, either side of a door or of the city\'s middle', (side, c) => {
+    const t = zone(zoneSeed(home(side, c), 'town')).town!, lamps = t.pieces.filter(p => /_(lamp|brazier|lantern)$/.test(p.kind)), is = (q: { x: number; z: number }) => lamps.some(p => Math.hypot(p.x - q.x, p.z - q.z) < 0.2);
+    for (const p of lamps) {
+      const across = t.streets.some(([a, b]) => { const q = twin(p, a, b); return q && Math.hypot(q.x - p.x, q.z - p.z) > 4 && is(q); }), door = lamps.some(q => { const d = Math.hypot(q.x - p.x, q.z - p.z); return d > 4 && d < 7.2; });
+      expect(across || door || is({ x: 2 * t.x - p.x, z: p.z }), `${p.kind} ${(p.x - t.x).toFixed(1)}, ${(p.z - t.z).toFixed(1)}`).toBe(true);
+    }
+  });
 });
 
 describe('the trainers\' halls', () => {

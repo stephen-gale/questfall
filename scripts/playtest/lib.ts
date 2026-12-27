@@ -124,7 +124,7 @@ export class Play {
     const s = this.s, p = s.player, m = mods(s), cls = s.cls, base = (i: AbilityId) => (TWIN[i] ?? i) as AbilityId, tgt = s.enemies.find(x => x.id === p.target) ?? e, d = D(e.pos, p.pos);
     let ability: AbilityId | null = null;
     if (this.heldT > 0) this.heldT--;
-    if (this.ticks % 15 === 0) {
+    if (this.ticks % +(process.env.PRESS ?? 15) === 0) {
       const lo = suggested(cls, setFor(cls, s.style), id => m.knows(base(id))), pops = popsOf(cls);
       for (const i of [...pops, lo.big, ...lo.slots]) {
         const b = base(i), sk = (ABILITIES as any)[i];
@@ -163,7 +163,7 @@ export class Play {
       if (this.s.phase !== 'fight') { if (this.deaths > 25) { this.note('gave up: too many deaths'); return false; } if (!this.rise()) return false; continue; }
       const p = this.s.player, e = this.foe(want);
       if (e) { this.fight(e); k = 0; none = 0; continue; }
-      if (p.hp < p.maxHp * 0.6 && !p.flight) { this.do({ loot: true }); if (++none > 60 / TICK) { this.note('health never comes back', `${p.hp}/${p.maxHp}`); none = 0; p.hp = p.maxHp; } continue; }
+      if (p.hp < p.maxHp * +(process.env.REST ?? 0.6) && !p.flight) { this.do({ loot: true }); if (++none > 60 / TICK) { this.note('health never comes back', `${p.hp}/${p.maxHp}`); none = 0; p.hp = p.maxHp; } continue; }
       if (goal) { const g = goal(); if (!g) { this.do({}); if (++none > 30 / TICK) { this.note('nowhere to go'); return false; } continue; } none = 0; this.toward(g, k++, { loot: k % 30 === 0 }); continue; }
       if (k++ % 12 === 0) this.way = questWay(this.s);
       if (!this.way) { this.do({}); if (++none > 30 / TICK) { this.note('the arrow leads nowhere'); return false; } continue; }

@@ -1428,11 +1428,8 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = { ...MOBS, ...Object.fromEnt
  *  interrupted, stay at the first; each of a bigger pack's blows (first ÷ its size) to the power `ease` as hard); mobs have `hp` of their health and deal `damage` of their damage, and each gives `xp` of its XP (there are
  *  `pack` times as many); swings come `swing` times as often and every one cuts through up to `splash` others in reach
  *  (`reach` further) for `share` of it; each kill gives back `heal` of your health; `gcd` is the global cooldown; a body by you gives up what's in it `loot` s
- *  after it falls (no Loot button). A kill drops a health globe by `globe` (at most `globeMax` lying about); walked within
- *  `globeReach` it heals `globeHeal` of your health. */
+ *  after it falls (no Loot button). */
 export const ARPG = { pack: [[1, 3], [20, 4]] as [number, number][], out: 2, crowd: 3, ease: 0.5, hp: 0.45, damage: 0.55, xp: 4, kill: 11, boss: 2.5, swing: 0.6, splash: 6, share: 0.35, early: 0.6, reach: 0.6, heal: 0.08, loot: 0.5, lie: 2.3, // (lie: s from a green or better leaving a mob till it can be picked up: 1.25 in the air, the rest on the ground, its light seen (Steve 2026-12-20) and its name read)
- 
-  globe: 0.3, globeHeal: 0.2, globeReach: 1.8, globeMax: 12,
   /** Moves for packs (Steve 2026-12-20, "do all, as long as classes stay balanced and consistent"). `dot`: every class's
    *  level-4 DoT (Rend and its twins) also takes hold on the `spread` nearest others within `radius` m of the target, one
    *  more with each rank past the first; Consecration instead burns everything within `ground` m of where it's laid.
@@ -1445,13 +1442,21 @@ export const ARPG = { pack: [[1, 3], [20, 4]] as [number, number][], out: 2, cro
    *  after the last, none later than `last`. */
   rain: { first: 0.4, step: 0.06, last: 0.8 } };
 
+/** Out in the zones (Steve 2026-12-27: "I never fear for my health ... I don't want a challenge but for it to feel a little more
+ *  purposeful"; he chose 2.5 times and less back a kill): an ordinary mob's blows and shots land `blow` × as hard, [its level, times],
+ *  straight between them (the starting zones ease in), a kind that hits harder than `like` less so, to the power `close` (a devilsaur's
+ *  took a third of your health already in two), and a kill gives back `heal` of your health where a dungeon's gives ARPG.heal.
+ *  A rare elite's or an outlaw's are as hard as the rest's, no harder; a boss and whoever fights beside him, and a mob's blows on your pet, are as they were.
+ *  `bear`: a Druid in Bear Form, with no shield to block with, takes this share of it (WoW's thick hide): below 20 she fell five times as often as a Warrior. */
+export const FIELD = { blow: [[1, 1.25], [10, 2.5]] as [number, number][], like: 16, close: 0.6, heal: 0.03, bear: 0.65 };
+
 /** How tough an ordinary mob is beside its health above (Steve 2026-12-25, "WoW pace and WoW packs"): [level, times], straight
  *  between them, so one lasts about 6 s of your moves at every level (yours grow faster than its health does from 40 on).
  *  The kinds are drawn together about `like`, their health's distance from it to the power `close` (a wolf had a tenth of an
  *  ogre's: about 4 s to his 11). Each of a camp's two or three has `pair` or `three` of it. Dungeons' and raids', who come in
  *  packs, have `deep` of it, [how hard the dungeon is (Step.hard), share], its bosses `boss` of theirs, and whoever fights beside a boss `aid`: in a set the skills do
  *  most of the work, and there are fewer of them now. A quest's boss has his own (bossHp). */
-export const TOUGH = { at: [[1, 3], [5, 4.6], [10, 4.4], [20, 4.4], [30, 5.3], [40, 7.2], [50, 8.4], [60, 9.6]] as [number, number][], like: 150, close: 0.4, pair: 0.85, three: 0.7, aid: [[1, 0.28], [10, 0.16], [30, 0.11]] as [number, number][],
+export const TOUGH = { at: [[1, 3], [5, 4.6], [10, 4.3], [20, 4], [30, 4.7], [40, 6.4], [50, 8], [60, 9.4]] as [number, number][], like: 150, close: 0.4, pair: 0.8, three: 0.62, aid: [[1, 0.28], [10, 0.16], [30, 0.11]] as [number, number][],
   deep: [[1, 0.42], [10, 0.28], [30, 0.21], [80, 0.19]] as [number, number][], boss: [[1, 0.5], [10, 0.4], [30, 0.36], [70, 0.34]] as [number, number][] };
 /** A table's value at `n`: straight between its rows, its ends' beyond them. */
 export const between = (at: [number, number][], n: number) => {
@@ -1500,7 +1505,7 @@ export const splashShare = (level: number) => ARPG.early + (ARPG.share - ARPG.ea
  *  a cast you can see: stun or interrupt him, take it on a shield, or bear it. */
 export const LEADER = { level: 8, chance: 0.3, hp: 2.6, xp: 2, size: 1.14, first: 1.5 };
 /** A boss's health beside its base, growing past level 10 so he's a fight at every level, and up to 1.3 times it for the moves made without a global cooldown. */
-export const bossHp = (level: number) => (0.92 + 0.006 * Math.min(10, level)) * (1 + Math.max(0, level - 10) * 0.055);
+export const bossHp = (level: number) => between([[1, 0.93], [10, 1], [20, 1.2], [40, 2.3], [60, 3.6]], level);
 export const OPENING = { hp: 0.5, damage: 0.35, blow: 3, coin: 10, zones: 1 };
 
 /** Which flight a zone's dragonspawn are of, as WoW's (their colours, and the bolt the casters throw); the green where it isn't said. */

@@ -1006,7 +1006,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   and a boss with no row has the hall's plain floor. In every built hall or street the set pieces stand square to the floor too (`placeMarksAt`, `square`). Like the rest of a zone's scenery it's walked through. A hall with no
   `DRESS` row is built from the dungeon pack in its style's colours (`HALL_DRESS`, `world.ts`).
 - **From the flight master to the Meeting Stone** (Steve 2026-12-27): a paved path in every city whose ground isn't paved all over.
-- **The city's streets** (Steve 2026-12-25; Stormwind's pictures: `scripts/blender/lm_kingsreach.py`): blue-capped lamps every 6.5 m, either side in turn, kerbed flower beds between them, apple trees and pines in
+- **The city's streets** (Steve 2026-12-25; Stormwind's pictures: `scripts/blender/lm_kingsreach.py`): blue-capped lamps in pairs straight across the street from each other (Steve 2026-12-27), at the corners where streets meet and every 7.5 m or so between, kerbed flower beds between them, apple trees and pines in
   stone planters 7.5 m apart over the lawns, a three-tiered fountain by the square and two ale wagons, wherever there's room clear of the paths, doors and people (`cityDress`, `CITY_DRESS` in `town.ts`).
 - **The city's gate**: a gatehouse of twin blue-roofed towers (`lm_city_gate`, `scripts/blender/city_gate.py`, drawn ×`GRAND.scale`
   1.12 over the wall's gate section and its neighbours) in the middle of the north wall at the head of the main avenue
@@ -1462,6 +1462,10 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
 ## Combat
 WoW-style, protection warrior: **auto attack** plus instant abilities with their own cooldowns. Nothing is timed: no
 block button, no parry window.
+- **What a fight costs** (Steve 2026-12-27: "I never fear for my health"; `FIELD` in `tuning.ts`): out in the zones an ordinary mob's blows and
+  shots land **2.5×** as hard as the Hit column below works out to (1.25× at level 1, easing up to it by level 10; a kind that hits for over 16, less so;
+  a Druid in Bear Form takes 65% of that), so one takes about 12% of your health, up to a fifth or so in cloth. A rare elite's or an outlaw's land as hard as the rest's.
+  Bosses and their helpers, dungeons, raids and blows on your pet are as they were. A kill gives back **3%** of your health in a zone, **8%** in a dungeon or raid (`ARPG.heal`).
 - **Auto attack** has no button: it starts by itself when an enemy fighting you comes within reach, when one attacks
   you (even an archer), or when you use an ability; a ring marks your target. You swing on the weapon's timer **while
   the target is in reach**; you never walk to it yourself. When it dies, auto attack turns to the nearest enemy
@@ -1569,14 +1573,14 @@ block button, no parry window.
 ## Pace and packs (every class)
 Steve 2026-12-25: "the game currently is way too fast-paced ... I would like us to return to a World of Warcraft style of play which feels more
 rhythmic and intentional", and "hacking through wolves and bears just feels odd". He chose WoW's pace and WoW's packs (`TOUGH`, `ARPG` in `tuning.ts`; the global cooldown that came with it went on 2026-12-26, and health went up for it):
-- **A mob lasts about 6 s** of your moves at every level: its health is multiplied by `TOUGH.at` (×3 at level 1, about 4.5 from 5 to 20, 9.6 at 60),
+- **A mob lasts about 6 s** of your moves at every level: its health is multiplied by `TOUGH.at` (×3 at level 1, 4 to 4.6 from 5 to 20, 9.4 at 60),
   and the kinds are drawn together about 150 health (`close`), so a wolf takes about 4 s and an ogre about 11. What they hit for hasn't changed.
 - **Out in the zones** beasts, elementals, plants and dragons stand **alone** (`lives`), and so do the heavies; folk stand in **twos** (`ARPG.out`), and the little
-  and the many (kobolds, murlocs, gnolls, goblins, imps, ghouls, bandits...) in **threes** (`ARPG.crowd`), each a little frailer (×0.85 and ×0.7).
+  and the many (kobolds, murlocs, gnolls, goblins, imps, ghouls, bandits...) in **threes** (`ARPG.crowd`), each a little frailer (×0.8 and ×0.62).
 - **In dungeons and raids** (`ARPG.pack`) 3 to a pack, 4 from level 20, the heavies two; each has a share of that health, less the harder the dungeon (`TOUGH.deep`:
   42% at first, 19% in Northrend's), a boss's escort and helpers less still (`TOUGH.aid`). A pack bigger than three hits softer each (`ARPG.ease`).
 - **Bosses:** a zone's about 25 s (`bossHp`). A dungeon's or raid's has half its old health at first, a third in the later raids (`TOUGH.boss`).
-- **A kill is worth more**, there being fewer: XP (`ARPG.kill`), copper, junk, 8% of your health back (3% before), a health globe three times in ten, and three times the chance of a companion or rare mount.
+- **A kill is worth more**, there being fewer: XP (`ARPG.kill`), copper, junk, 8% of your health back (3% before), and three times the chance of a companion or rare mount.
 - **The first quest** (`OPENING`): a new character's first quests are all to slay or loot mobs that fight, in WoW's own starting zones (Elwynn Forest, Dun Morogh, Teldrassil,
   Tirisfal, Durotar, Mulgore: `ZONE_LEVEL` 1). Landing for the first finds its nearest camp an easy one: half its health, hitting for about a third (3 at most), each sure to have the
   quest's item, and 10c on the last, enough to train the second move. Once per character. (A swarm of ten until 2026-12-25.)
@@ -1609,7 +1613,7 @@ rhythmic and intentional", and "hacking through wolves and bears just feels odd"
   health, ×2 XP, a little bigger, its frame an elite's. About every 9 s it winds up a **Crushing Blow** for 2.2 s, its cast bar up,
   for three times its blow, at whoever it's fighting. Stun or interrupt it, or take it on a shield: stepping away doesn't help. The rest of the pack
   hit as they did.
-- **Bosses** have more health the higher you both stand (`bossHp`): ×1 at 10, ×3.75 at 60, so each is a fight.
+- **Bosses** have more health the higher you both stand (`bossHp`): ×1 at 10, ×3.6 at 60, so each is a fight.
 - Checked by timing every class with its suggested skills at 10, 24, 40 and 60: one mob 3 to 9 s (5 to 6 in the middle), two 5 to 14 s (about 10), a zone's boss 15 to 44 s (about 28), at about 50 presses
   a minute (70 to 145 before). One mob costs next to no health, two about a tenth.
 
@@ -1673,6 +1677,7 @@ passives take none.
 - The Skills screen lists only what's learnt, under **Primary** (the big button's), **Secondaries** (the four slots') and **Procs** (the pop-ups).
 - **Damage** below is in units of a normal swing, as the core moves'. Whatever deals none has one rank; the rest get a rank every eight levels.
 - Nothing you ready runs out with time: "your next 12 auto attacks" are counted in blows.
+- **Every class has a pair that works together** (Steve 2026-12-27; `SYNERGY`, `Skill.perDot`, `fresh`, `renew`): Rend and Overpower, Serpent Sting and Chimera Shot, a chill and Ice Lance, Garrote and Envenom (Vanish and Ambush), Shadow Word: Pain and Mind Blast, curses and Chaos Bolt, Hammer of Justice and Judgement, Flame Shock and Lava Burst, bleeds and Mangle, sicknesses and Obliterate.
 - **What makes each class its own** (`IDENTITY`), always on:
   - Warrior: a kill with Execute readies the Primary.
   - Hunter: the pet hits a marked target 30% harder.
@@ -1696,7 +1701,7 @@ in units of a normal swing (43 at level 1): ×1.3 with a shield, ×1.65 two-hand
 | Heroic Strike | 2 | 15 | A blow of its own at once (the trail burns red, with red slashes down): a main-hand swing for +0.9 units more, at a target in reach; it gives no rage.; the swing timer carries on |
 | Charge | 1 | +30 | His first move, the rage builder: costs none, gives 30 (from level 2, when there's Heroic Strike to spend it on). Rushes an enemy up to 14 m away (however close) at 24 m/s (invulnerable), 30 damage and a 1.1 s stun to everything within 1.6 m of the impact; starts auto attack. 4 s cooldown (2.4 at level 1) |
 | Cleave | 8 | 20 | A blow of its own at once (a green trail and a wide green sweep): a main-hand swing at four enemies within 2.8 m for +0.4 units more; it gives no rage |
-| Rend | 4 | 10 | A bleed on your target (Rend's icon as a debuff over its health bar while it lasts): 4 ticks of 0.4 units, the first at once, then every second |
+| Rend | 4 | 10 | A bleed on your target (Rend's icon as a debuff over its health bar while it lasts): 4 ticks of 0.4 units, the first at once, then every second. Each tick has a 15% chance to ready Overpower (WoW's Taste for Blood) |
 | Sunder Armor | 14 | 0 | A passive (no button): every Heroic Strike cracks its target's armour: it takes 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh (its icon a debuff over its health bar, with the number of stacks on it) |
 | Overpower | 12 | 0 | Ready once your target dodges or parries (it keeps till used, or till nothing is fighting you): 1.6 units, +25% chance to crit |
 | Thunder Clap | 6 | 20 | 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
@@ -1789,7 +1794,7 @@ spent; nothing here may run down with time). Drawn as KayKit's Mage: her hat is 
 | Fire Vulnerability | 14 | 0 | A passive, as Hunter's Mark: every Fire Blast leaves its target taking 4% more from everything (her spells and bolts alike) for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Wand Specialization | 26 | 0 | A passive, as Piercing Shots was: each Shoot bolt carries on through its target into the next enemy it meets, for half |
 | Frost Nova | 6 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
-| Ice Lance | 12 | 0 | As Rapid Fire (WoW's Fingers of Frost): ready once she crits (it keeps till used, or till nothing is fighting her), a lance of ice, 1.6 units |
+| Ice Lance | 12 | 0 | As Rapid Fire (WoW's Fingers of Frost): ready once she crits (it keeps till used, or till nothing is fighting her), a lance of ice, 1.6 units. 75% harder on a slowed enemy |
 | Pyroblast | 34 | 0 | As Kill Shot: a great ball of fire, only on a target under 20% health, 3 units |
 | Counterspell | 22 | 0 | As Scatter Shot: breaks off her target's spell, 6 s without casting |
 | Cone of Cold | 14 | 20 | 1.1 units to everything within 5.5 m; slowed 6 s. 5 s cooldown |
@@ -1873,7 +1878,7 @@ Troll once there is one). She learns her talents at the **church** in the city (
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
 | Smite | 1 | +30 | Her big button and first spell, holy (Steve 2026-12-19: a holy caster, not a Warlock's twin), as Concussive Shot: gives Mana, 0.9 units, and its target **slowed** to 55% for 4 s. 4 s cooldown (2.4 at level 1) |
-| Mind Blast | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units |
+| Mind Blast | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. 40% harder on an enemy with Shadow Word: Pain |
 | Holy Nova | 14 | 20 | As Multi-Shot: light on her target and everything within 5 m of it, each 80% of a shot |
 | Shadow Word: Pain | 4 | 10 | As Serpent Sting: 4 ticks of 0.4 units, the first at once, then every second |
 | Shadow Weaving | 14 | 0 | A passive, as Hunter's Mark: every Mind Blast leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
@@ -1973,7 +1978,7 @@ Races: Human, Dwarf, Draenei or Blood Elf. He learns his talents at the **church
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
 | Hammer of Justice | 1 | +30 | His big button, the Mana builder: thrown up to 14 m, 30 damage and a 1.1 s stun round where it strikes. 4 s cooldown (2.4 at level 1) |
-| Judgement | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units |
+| Judgement | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. 75% harder on a stunned enemy |
 | Seal of Command | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.4 units |
 | Consecration | 4 | 10 | Holy fire on the ground at his feet: 4 ticks of 0.28 units, 1.5 s apart, to everything within 4 m, each healing 1% of his health while he stands on it |
 | Judgement of the Crusader | 14 | 0 | A passive, as Sunder Armor: every Judgement leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |

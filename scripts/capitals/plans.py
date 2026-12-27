@@ -30,7 +30,8 @@ CITIES = {
         spots=[['lm_if_forge', 0, -9, S], ['lm_if_anvil', 0, -1.4, S], ['lm_if_throne', 12.4, -13, -0.35], ['t_blacksmith_if', -12.5, -14, 0], ['lm_if_statue', 0, 28, S],
                ['t_meeting_stone', -27, 25.6, S], ['t_meeting_ring', -27, 25.6, S], ['t_market_if', -29.5, 15.5, 0], ['t_home_a_if', -18, -23.5, -0.3],
                ['t_home_b_if', 48.5, -1.5, 0], ['lm_if_tram', 47, -9, -0.3], ['lm_if_tinker', 37, -10.6, 0.15], ['lm_if_pool', -28, -20.6, S],
-               *[['lm_if_brazier', x, z, S] for x, z in ((-9, 7.4), (9, 7.4), (-19, -3.4), (19, -3.4), (-13, 29), (14.6, 24.4), (-36.6, -14), (37, -15.4), (4.4, 21), (-4.4, 21), (-40, 5), (39.8, 8))]],
+               *[['lm_if_brazier', x, z, S] for x, z in ((-9, 7.4), (9, 7.4), (4.4, 21), (-4.4, 21))]],
+        pairs=('lm_if_brazier', [(-19, -4), (19, -4), (-13, 27), (14, 27), (36, -15), (-40, 5), (39, 6)]),
         streets=way((-46, 26), (-27, 25.6), (0, 28), (28, 25), (41, 2), (42, -6), (30, -24), (0, -34), (-28, -25), (-44, -4), (-36, 18), (-27, 25.6)) + way((0, 28), (0, 3)) + way((-44, -4), (-14, -4)) + way((14, -4), (41, -3)),
         flight=dict(at=[-7, 6], face=0.3, land=[-2.5, 7.6], roost=dict(at=[-10.2, 4.6], face=0.5), beast='gryphon', flyer='folk_flyer_dwarf'), start=[-27, 32.4], gate=[-50, 27],
         people=dict(guard=['folk_guard_dwarf'], folk=['folk_man_dwarf', 'folk_woman_dwarf', 'folk_worker_dwarf', 'folk_goodwife_dwarf', 'folk_man_gnome', 'folk_lass_gnome', 'folk_woman_gnome', 'folk_man_human']), props=['t_barrel', 't_crate', 't_sack', 't_crate_b']),
@@ -40,7 +41,8 @@ CITIES = {
         halls=dict(barracks=[34, -31.5, 0], archery=[-28.5, 19, -0.3], sanctum=[10.5, 17.5, -0.15], tavern=[-17.4, 17.5, 0], church=[-9.2, 17, 0], hall=[-42.5, -18.5, 0.3], totems=[-38, -33, 0], grove=[-27.5, -33.5, 0], barrow=[-16, -22.5, 0]), flank=['lm_da_lamp'],
         spots=[['lm_da_church', 0, -30, S], ['lm_da_banktree', 0, -3, S], ['t_blacksmith_da', 19.5, -24, 0], ['t_home_a_da', 42.5, -19, -0.5], ['t_market_da', 24, 17.5, 0], ['t_home_b_da', -42, 7.5, 0.8], ['t_home_a_da', 42.5, 18.5, -0.3], ['t_home_b_da', -42, 16, 0.8],
                ['t_meeting_stone', 0, 25, S], ['t_meeting_ring', 0, 25, S], ['lm_da_gazebo', -18, -20.6, S], ['lm_da_gazebo', 18, -20.6, S], ['lm_da_statue', 13.4, 18.6, S], ['lm_da_statue', -11.6, 18.6, S],
-               *[['lm_da_lamp', x, z, S] for x, z in ((-4.6, 15), (4.6, 15), (-4.6, -14.6), (4.6, -14.6), (-31, 0), (31, 0), (-10, 29.6), (10, 29.6), (30, 28.6), (-31, 28.6), (-29.4, -21), (29.4, -21))]],
+               *[['lm_da_lamp', x, z, S] for x, z in ((-4.6, 15), (4.6, 15), (-4.6, -14.6), (4.6, -14.6), (-10, 29.6), (10, 29.6), (30, 28.6), (-30, 28.6))]],
+        pairs=('lm_da_lamp', [(-23, -18), (24, -18)]),
         streets=way((-37, -18), (-37, 23), (0, 23), (37, 23), (37, -18), (0, -18), (-37, -18)) + way((0, 23), (0, -22)) + way((-37, 0), (37, 0)) + way((14, 27.4), (9, 23)),
         flight=dict(at=[14.6, 28.4], face=-0.3, land=[11.6, 26], roost=dict(at=[17.8, 28.4], face=-0.4), beast='hippogryph', flyer='folk_flyer_nightelf'), start=[0, 31], gate=[0, 34],
         people=dict(guard=['folk_rogue_nightelf'], folk=['folk_elder_nightelf', 'folk_woman_nightelf', 'folk_man_nightelf', 'folk_lady_nightelf', 'folk_lass_nightelf']), props=['t_barrel', 't_crate', 't_sack']),
@@ -50,7 +52,8 @@ CITIES = {
         halls=dict(barracks=[-31, -25.5, 0], archery=[29, -25, 0], sanctum=[41, 6.5, 0], tavern=[-20.5, 28.5, 0.4], church=[-19.5, -25.5, 0], hall=[29, 5.5, 0], totems=[41, -22.5, -0.3], grove=[-41, 7, 0.15], barrow=[-29, 6.5, 0]), flank=['lm_ex_lamp', 'lm_ex_crystal'],
         spots=[['lm_ex_naaru', 0, -2, S], ['lm_ex_arch', 0, -32, S], ['t_market_ex', 12, 20.5, 0.15], ['t_blacksmith_ex', 21.5, 28, -0.3], ['t_home_b_ex', -41.5, -17, 0.8],
                ['t_meeting_stone', 0, 31, S], ['t_meeting_ring', 0, 31, S], ['lm_ex_hologram', -26, -13, S], *[['lm_ex_crystal', x, z, a] for x, z, a in ((-9.6, -9.4, 0), (9.6, -9.4, 1), (-13, 5.6, 2), (13, 5.6, 3), (22, -10.4, 1), (37, -12, 2), (-41.6, 14.6, 0), (41.6, 14.6, 1), (5.6, -26.6, 2))],
-               *[['lm_ex_lamp', x, z, S] for x, z in ((-4.8, 16), (4.8, 16), (-20, -14.6), (18.6, -17), (-6, 24), (6, 24), (-31, 3), (31, 3), (-3.8, -17), (3.8, -17))]],
+               *[['lm_ex_lamp', x, z, S] for x, z in ((-4.8, 16), (4.8, 16), (-6, 24), (6, 24), (-3.8, -17), (3.8, -17))]],
+        pairs=('lm_ex_lamp', [(-19, -10), (19, -10), (-34.5, 2), (34.5, 2)]),
         streets=way((0, 31), (0, 6)) + way((-12, -5), (-28, -16)) + way((12, -5), (28, -16)) + way((-14, 25), (-35, 12), (-34, -10)) + way((14, 25), (35, 12), (34, -10)) + way((0, -9), (0, -26)),
         flight=dict(at=[8.4, 34], face=-0.3, land=[6.2, 37.2], roost=dict(at=[11.6, 34.4], face=-0.4), beast='hippogryph', flyer='folk_flywoman_draenei'), start=[0, 37.4], gate=[0, 41],
         people=dict(guard=['folk_guard_broken'], folk=['folk_man_draenei', 'folk_lady_draenei', 'folk_elder_draenei', 'folk_woman_draenei', 'folk_goodwife_draenei']), props=['lm_ex_crate']),
@@ -71,7 +74,8 @@ CITIES = {
         halls=dict(barracks=[-36.5, -23.5, 0], archery=[-15.5, 22, -0.15], sanctum=[12.5, -16, -0.5], tavern=[41.5, 21.5, -0.5], church=[-11.5, -17.5, 0.3], hall=[27, -22, 0.15], totems=[41.5, -23, 0], grove=[-31, 18, 0], barrow=[27.5, 20.5, 0]), flank=['lm_sh_lamp'],
         spots=[['lm_sh_terrace', 0, -9, S], ['t_market_sh', 16.5, 20.5, 0], ['t_blacksmith_sh', -42, 21, 0.15], ['t_home_a_sh', -48, -18.5, 0.3], ['lm_sh_tent', -8.4, 31.6, 0.4], ['lm_sh_tent', 22, 32.4, -0.4], ['lm_sh_gatepost', -6.4, 35.4, 0.2], ['lm_sh_gatepost', 6.4, 35.4, -0.2],
                ['t_meeting_stone', 0, 25.6, S], ['t_meeting_ring', 0, 25.6, S], *[['lm_sh_crystal', x, z, a] for x, z, a in ((-14, 1.6, 0), (14, 1.6, 1), (-15.4, -17, 2), (15.4, -17, 0), (-31, -9.6, 1), (31, -9.6, 2), (-24, 33, 0), (-42.6, 26, 1), (43, 26, 2))],
-               *[['lm_sh_lamp', x, z, S] for x, z in ((-5.6, 10.6), (5.6, 10.6), (-22, -8.4), (22, -8.4), (-10, 21.4), (10, 21.4), (-35, 5), (35, 5), (-30, -26), (30, -26))]],
+               *[['lm_sh_lamp', x, z, S] for x, z in ((-5.6, 10.6), (5.6, 10.6), (-10, 21.4), (10, 21.4))]],
+        pairs=('lm_sh_lamp', [(-23, -12), (23, -12), (-38, 5), (38, 5)]),
         streets=way((0, 36), (0, 6)) + way((-37, 22), (-20, 27), (0, 26), (20, 27), (37, 22)) + way((-12, -8), (-34, -16), (-39, -6), (-37, 22)) + way((12, -8), (34, -16), (39, -6), (37, 22)) + way((-13, -8), (-9, 2), (0, 5), (9, 2), (13, -8)) + way((9, 30.6), (0, 27.4)),
         flight=dict(at=[9.6, 31.4], face=-0.3, land=[6.6, 30.6], roost=dict(at=[13, 31.6], face=-0.4), beast='gryphon', flyer='folk_flyer_highelf'), start=[0, 33], gate=[0, 42],
         people=dict(guard=['folk_guard_broken', 'folk_guard_highelf'], folk=['folk_man_draenei', 'folk_lady_draenei', 'folk_man_highelf', 'folk_lady_highelf', 'folk_elder_draenei', 'folk_woman_highelf', 'folk_woman_draenei', 'folk_man_orc', 'folk_woman_human']), props=['t_crate', 't_barrel', 't_sack']),
@@ -80,7 +84,7 @@ CITIES = {
         open=[[-10, 0, 10, 0, 32], [0, -28, 0, -28, 10], [-46, 3, -44, 3, 10.5], [-42, 3, -34, 3, 4]],
         halls=dict(barracks=[13, -11.5, 0], archery=[25, 20.5, -0.8], sanctum=[-30.5, 16.5, 0.8], tavern=[-21, -24, 0], church=[37, 1.5, -0.3], hall=[21.5, -26, 0], totems=[32, -13, -0.3], grove=[-32, -17, 0.3], barrow=[-37.5, -5, 0.3]), flank=['lm_dl_lamp', 'lm_dl_planter'],
         spots=[['lm_dl_sanctum', 0, -29, S], ['lm_dl_fountain', 0, 0, S], ['lm_dl_statue', 0, -15.6, S], ['t_market_dl', -14.6, 17.6, 0.12], ['t_blacksmith_dl', 27.6, 9, -0.5], ['t_home_a_dl', 14, 25, -1.57], ['lm_dl_tower', -10.4, -22, S], ['lm_dl_tower', 11.4, -23.6, S],
-               ['t_meeting_stone', 0, 16.4, S], ['t_meeting_ring', 0, 16.4, S], *[['lm_dl_lamp', x, z, S] for x, z in ((-7, -7), (7, -7), (-7.4, 7), (7.4, 7), (-20, 4.6), (-20, -4), (20, 1), (-6, 25.6), (6, 25.6), (21, 26), (-21, 26), (-38.4, 8.6), (-39, -2.6))],
+               ['t_meeting_stone', 0, 16.4, S], ['t_meeting_ring', 0, 16.4, S], *[['lm_dl_lamp', x, z, S] for x, z in ((-7.4, 7), (7.4, 7), (-20, 3), (-20, -3), (-6, 25.6), (6, 25.6), (21, 26), (-21, 26))],
                *[['lm_dl_planter', x, z, S] for x, z in ((-12.4, 0), (12.4, 0), (-6.4, -18), (6.4, -18), (12, 27.6), (-12.4, 27.6))],
                *[['lm_dl_tree', x, z, a] for x, z, a in ((-13, -8.6, 0.5), (13, -8.6, -0.5), (-13, 8.4, -0.4), (13, 8.4, 0.4), (-23, -11, 0.9), (23.6, 13.4, 0.2), (-25, 6, 1.571))]],
         streets=[],
@@ -169,6 +173,18 @@ def lay(city, c):
     def person():
         nonlocal n; n += 1; return who['folk'][(n * 7 + n // len(who['folk'])) % len(who['folk'])]
     halls = [s for s in stand if s[0].startswith('t_') and 'meeting' not in s[0]]
+    # (Its street lamps, a pair at each place asked for: one straight across the street from the other, moved along together to where both have room.)
+    lamp, spots = c.get('pairs', (None, []))
+    on = lambda p, a, b: min(math.dist(p, (a[0] + (b[0] - a[0]) * t / 40, a[1] + (b[1] - a[1]) * t / 40)) for t in range(41))
+    def nearest(p, s): (ax, az), (bx, bz) = s; t = max(0, min(1, ((p[0] - ax) * (bx - ax) + (p[1] - az) * (bz - az)) / math.dist(*s) ** 2)); return (ax + (bx - ax) * t, az + (bz - az) * t)
+    paths = [((x, z), min((nearest((x + 4 * math.sin(a), z + 4 * math.cos(a)), s) for s in c['streets']), key=lambda q: math.dist(q, (x, z)))) for _, x, z, a, *_ in halls] if spots else []  # (to their doors)
+    for x, z in spots:
+        s = min(c['streets'], key=lambda s: math.dist(nearest((x, z), s), (x, z))); (px, pz), L = nearest((x, z), s), math.dist(*s); ux, uz = (s[1][0] - s[0][0]) / L, (s[1][1] - s[0][1]) / L
+        clear = lambda p: free(*p, 0.8) and all(on(p, *s) > 2.4 for s in c['streets']) and all(on(p, *w) > 1.6 for w in paths)
+        for k in range(17):
+            d = (k + 1) // 2 * 0.5 * (-1) ** k; two = [(round(px + ux * d - uz * w, 2), round(pz + uz * d + ux * w, 2)) for w in (-2.8, 2.8)]
+            if all(map(clear, two)): stand += [[lamp, *p, 0] for p in two]; taken += [(*p, 0.6, lamp) for p in two]; break
+        else: problems.append(f'no room for lamps by {x}, {z}')
     # (Either side of each trainer's door, the city's own lamps, banners, planters.)
     for kind, x, z, a in built:
         own = own_of(kind); front = max(lz + q for lx, lz, q in own if abs(lx) < q + 0.6); co, si = math.cos(a), math.sin(a); wide = 2.3

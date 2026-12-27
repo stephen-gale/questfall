@@ -8,7 +8,7 @@ import { companionDrop, type CompanionId } from './companions';
 import { clone } from './clone';
 import { rand } from './rng';
 import {
-  ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, gcdOf, OFF_GCD, TOUGH, tough, between, lives, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, gcdOf, OFF_GCD, TOUGH, FIELD, tough, between, lives, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP, STARTER,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
@@ -17,7 +17,7 @@ import {
 import { GUARDIANS, guardianIn, movesFor } from './guardians';
 import { ZONE_RARES, rareNamed, rareType, type ZoneRare } from './rares';
 import { rankAt, rankName, rollRival, typeOfRival } from './rivals';
-import { IDENTITY, ownBleed, leaps, SKILL_FALL, SKILLS, skillOf, type GroundDef, type Skill, type SkillId } from './skills';
+import { IDENTITY, SYNERGY, ownBleed, leaps, SKILL_FALL, SKILLS, skillOf, type GroundDef, type Skill, type SkillId } from './skills';
 import type { CampState, RareRoll, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
 import { contactAt, destFor, layNodes } from './errands';
 import { markMobs, type MarkKind } from './landmarks';
@@ -1325,7 +1325,6 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], city?: City) {
     s.loot = s.loot.filter(l => { if (leftBehind(l.item) || !stow(l.item)) return false; take(s, l.item, ev, l.id); return false; });
   }
   else updateLoot(s, ev, true);
-  if (s.globes) s.globes = []; // (a zone's globes stay in it)
   // (Every wild zone is one fixed map, its map's ( Steve 2026-12-17): the seed only names it.)
   if (to === 'town' && city) s.townSeed = withCity(s.townSeed, city); // (that capital's their city from now on: its board, its stone, the Hearthstone's way home)
   s.worldSeed = zoneSeed(s.townSeed, to);
@@ -1489,11 +1488,6 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   updateRift(s, ev);
   if (hereKind(s) !== hereKind(prev) && s.rift?.on) return { state: s, events: ev }; // (stepped in: it starts next tick)
   if (s.bounty) for (const e of s.enemies) if (lootable(e)) emptyBody(s, e, ev); // (Questfall: nothing waits in a body, Steve 2026-12-20; bodies from older builds or a full bag included)
-  if (s.globes?.length && s.phase === 'fight') s.globes = s.globes.filter(g => {
-    if (Math.hypot(g.pos.x - p.pos.x, g.pos.z - p.pos.z) > ARPG.globeReach || p.hp <= 0) return true;
-    const heal = Math.round(p.maxHp * ARPG.globeHeal); p.hp = Math.min(p.maxHp, p.hp + heal);
-    ev.push({ type: 'globeTaken', id: g.id, heal, pos: { ...g.pos } }); return false;
-  });
   if (s.phase === 'fight') {
     updateLoot(s, ev, false, input.bagFull);
     const c = chestNear(s); if (c) openChest(s, c.at, ev, bagRoom); // (run over it and it opens, as items are picked up: Steve 2026-12-21)
@@ -2215,6 +2209,11 @@ function crack(e: Enemy, id: 'sunder' | 'mark', ev: GameEvent[]) {
   if (id === 'mark') e.markT = d.time; else e.sunderT = d.time;
   ev.push({ type: 'sunder', id: e.id, pos: { ...e.pos }, n: e.stacks });
 }
+/** How hard a core move hits an enemy, by what's on it (SYNERGY). */
+function setUp(s: State, e: Enemy, move: AbilityId): number {
+  const y = SYNERGY[s.cls ?? 'knight'];
+  return y?.move === move && (y.on === 'slow' ? e.slow > 0 : y.on === 'stun' ? e.state === 'stunned' : e.bleed > 0) ? 1 + y.more : 1;
+}
 /** How many bleeds, poisons and burns of yours are on an enemy. */
 const dotsOn = (e: Enemy) => Number(e.bleed > 0) + (e.dots?.length ?? 0);
 /** A later skill's damage over time on an enemy, beside any other's; a fresh one replaces the last of its own. */
@@ -2295,7 +2294,7 @@ function abilityArrow(s: State, sh: Shot, e: Enemy, ev: GameEvent[]) {
   if (id !== 'multishot' && !sh.early) empower(s, ownMove(s.cls, id as AbilityId), e, e.pos, ev);
   if (id === 'arcane' || id === 'multishot') {
     // Her Auto Shot, made Arcane Shot or Multi-Shot: its damage carried on the arrow.
-    damageEnemy(s, e, sh.damage, dir, RANGED.knock * (id === 'arcane' ? 2 : 1), id === 'arcane', id === 'arcane' ? 'heroic' : 'strike', id === 'arcane' ? STRIKE.hitstop * 1.4 : sh.early ? 0 : RANGED.hitstop, ev, { crit: m.shotCrit + m.skill(id).crit, early: sh.early });
+    damageEnemy(s, e, sh.damage * setUp(s, e, id), dir, RANGED.knock * (id === 'arcane' ? 2 : 1), id === 'arcane', id === 'arcane' ? 'heroic' : 'strike', id === 'arcane' ? STRIKE.hitstop * 1.4 : sh.early ? 0 : RANGED.hitstop, ev, { crit: m.shotCrit + m.skill(id).crit, early: sh.early });
     return;
   }
   const dmg = (id === 'concussive' ? m.concDamage : id === 'rapidfire' ? m.rapidfire : ABILITIES.killshot.damage) * m.rank(id as AbilityId) * (sh.part ?? 1);
@@ -2306,7 +2305,7 @@ function abilityArrow(s: State, sh: Shot, e: Enemy, ev: GameEvent[]) {
     for (const o of s.enemies) if (targetable(o) && o !== e && len(sub(o.pos, e.pos)) <= BARRAGE + ENEMIES[o.type].radius) damageEnemy(s, o, m.shotUnit * dmg, norm(sub(o.pos, e.pos)), RANGED.knock, false, 'strike', 0, ev, { crit: m.shotCrit });
   }
   const big = id === 'killshot' && !sh.part; // (a channel's pull never throws it about)
-  damageEnemy(s, e, m.shotUnit * dmg, dir, sh.part ? 0 : RANGED.knock * (big ? 2 : 1), big, big ? 'heroic' : 'strike', big ? STRIKE.hitstop * 1.4 : sh.part ? 0 : RANGED.hitstop, ev, { crit: m.shotCrit + m.skill(id as AbilityId).crit, early: sh.early });
+  damageEnemy(s, e, m.shotUnit * dmg * setUp(s, e, id as AbilityId), dir, sh.part ? 0 : RANGED.knock * (big ? 2 : 1), big, big ? 'heroic' : 'strike', big ? STRIKE.hitstop * 1.4 : sh.part ? 0 : RANGED.hitstop, ev, { crit: m.shotCrit + m.skill(id as AbilityId).crit, early: sh.early });
 }
 
 /** A projectile landing (with its ability, if an ability's, so the view can give each its own sound). */
@@ -2612,7 +2611,7 @@ function autoHit(s: State, p: Player, e: Enemy, hand: 'main' | 'off', w: 'auto' 
   // A glancing blow (an auto-attack swing only): more often, and weaker, the higher the enemy is above you; never a crit.
   const gl = glancing(e.level - s.level), glance = !big && gl.chance > 0 && rnd(s) < gl.chance, share = glance ? gl.lo + rnd(s) * (gl.hi - gl.lo) : 1;
   if (heroic && m.knows('sunder')) crack(e, 'sunder', ev); // (Sunder Armor: Heroic Strike sunders)
-  damageEnemy(s, e, base * share + (heroic ? m.unit * ABILITIES.heroic.bonus * m.rank('heroic') : 0), dir, big ? SWING.knock * 2 : SWING.knock, big, heroic ? 'heroic' : 'strike', big ? SWING.hitstop * 1.8 : SWING.hitstop, ev, { ...(fury ? { fury: true as const } : {}), ...(w === 'auto' ? { auto: true as const } : {}), crit: m.swingCrit + (heroic ? m.skill('heroic').crit : 0), stagger: m.swingStagger && rnd(s) < m.swingStagger ? 0.8 : 0, glance });
+  damageEnemy(s, e, heroic ? (base * share + m.unit * ABILITIES.heroic.bonus * m.rank('heroic')) * setUp(s, e, 'heroic') : base * share, dir, big ? SWING.knock * 2 : SWING.knock, big, heroic ? 'heroic' : 'strike', big ? SWING.hitstop * 1.8 : SWING.hitstop, ev, { ...(fury ? { fury: true as const } : {}), ...(w === 'auto' ? { auto: true as const } : {}), crit: m.swingCrit + (heroic ? m.skill('heroic').crit : 0), stagger: m.swingStagger && rnd(s) < m.swingStagger ? 0.8 : 0, glance });
   if (w === 'auto') autoProcs(s, e, () => damageEnemy(s, e, base, dir, SWING.knock, false, 'strike', 0, ev, { crit: m.swingCrit }), ev);
   // The swing catches others in reach (ARPG.splash).
   let caught = 1;
@@ -2752,8 +2751,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     if (leaps(s.cls, s.style)) leapOn(s, e, ev);
     if (m.killHeal) mend(s, m.killHeal);
     if (m.killCd) { const p = s.player, cut = m.killCd; p.chargeCd = Math.max(0, p.chargeCd - cut); p.clapCd = Math.max(0, p.clapCd - cut); p.trapCd = Math.max(0, p.trapCd - cut); for (const k of Object.keys(p.cds ?? {}) as AbilityId[]) p.cds![k] = Math.max(0, p.cds![k]! - cut); }
-    if (s.player.hp > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + s.player.maxHp * ARPG.heal); // (Last Stand: life back on every kill)
-    if (s.bounty && !PASSIVE.includes(e.type)) { let g: number; [g, s.seed] = rand(s.seed); const gl = (s.globes ??= []); if (g < ARPG.globe && gl.length < ARPG.globeMax) { const id = s.nextId++; gl.push({ id, pos: { ...e.pos } }); ev.push({ type: 'globe', id, pos: { ...e.pos } }); } } // (a health globe)
+    if (s.player.hp > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + s.player.maxHp * (isRift(hereKind(s)) ? ARPG.heal : FIELD.heal)); // (Last Stand: life back on every kill)
     // It comes back on its own spot a while later, wherever you are (CAMP.respawn).
     const camp = e.camp && e.slot !== undefined ? s.camps.find(o => o.id === e.camp) : undefined;
     if (camp && !s.enemies.some(o => o !== e && o.camp === e.camp && o.slot === e.slot && alive(o))) { let j: number; [j, s.seed] = rand(s.seed); (camp.down ??= {})[e.slot!] = s.rift?.on || isBoss(e.type) ? RIFT.gone : CAMP.respawn * (1 + (j * 2 - 1) * CAMP.jitter); } // (a pack's slot once the last of it falls)
@@ -2997,7 +2995,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
   if ((e.markT ?? 0) > 0) e.markT = Math.max(0, e.markT! - TICK);
   if (e.bleed > 0 && e.state !== 'dead') {
     e.bleedT -= TICK;
-    if (e.bleedT <= 0) { e.bleed--; e.bleedT = ABILITIES.rend.every; damageEnemy(s, e, e.bleedDmg, { x: 0, z: 0 }, 0, false, 'bleed', 0, ev); if (!alive(e)) return; }
+    if (e.bleedT <= 0) { e.bleed--; e.bleedT = ABILITIES.rend.every; damageEnemy(s, e, e.bleedDmg, { x: 0, z: 0 }, 0, false, 'bleed', 0, ev); if (s.cls === 'knight' && rnd(s) < IDENTITY.taste) readyUp(s, 'overpower', ev); if (!alive(e)) return; }
   }
   if (e.wound && e.state !== 'dead' && (e.wound.t -= TICK) <= 0) {
     const w = e.wound, dmg = Math.max(1, Math.round(w.dmg)); w.t = WOUND.every;
@@ -3247,8 +3245,14 @@ const HOME_BY = 3; // (m from its spot that's near enough, when it can't get nea
 const HELPER = 0.6; // (a called-in helper's health beside its kind's)
 const RUSH = 14, RUSH_FOR = 3; // (m/s of a guardian's charge, and the s he keeps it up: long enough to catch you at a run from as far as he starts)
 const LEEWAY = 1.5; // (m past its reach a blow already begun still lands)
+/** How much harder an ordinary mob out in the zones hits you (FIELD): never a boss, his helpers or a rival. */
+const fieldBlow = (s: State, e: Enemy) => {
+  if (isRift(hereKind(s)) || isBoss(e.type) || e.camp === 0 || e.rival) return 1;
+  const own = e.rare ? RARE.damage : e.named ? WANTED.damage : 1; // (theirs is in `might` already)
+  return Math.max(1, between(FIELD.blow, mightOf(e)) * Math.min(1, FIELD.like / ENEMIES[e.type].damage) ** FIELD.close * (s.cls === 'druid' && s.style === 'shield' ? FIELD.bear : 1) / own);
+};
 /** What a mob's blow is worth against you, before your armour. */
-const blowOf = (s: State, e: Enemy) => ENEMIES[e.type].damage * mobScale(mightOf(e)).damage * might(s, e) * takenFrom(mightOf(e), s.level) * riftHit(s) * (isBoss(e.type) ? raidEase(s, e.camp <= 0) : bossFight(s, e) ? easeOf(s) : 1) * (bossFight(s, e) ? (BOSS_CLASS[s.cls ?? 'knight']?.taken ?? 1) * (BLOW_EASE[s.rift!.id] ?? 1) : 1);
+const blowOf = (s: State, e: Enemy) => fieldBlow(s, e) * ENEMIES[e.type].damage * mobScale(mightOf(e)).damage * might(s, e) * takenFrom(mightOf(e), s.level) * riftHit(s) * (isBoss(e.type) ? raidEase(s, e.camp <= 0) : bossFight(s, e) ? easeOf(s) : 1) * (bossFight(s, e) ? (BOSS_CLASS[s.cls ?? 'knight']?.taken ?? 1) * (BLOW_EASE[s.rift!.id] ?? 1) : 1);
 /** A guardian's move on you, for `share` of his blow: dodged or blocked as a shot would be, never parried. */
 function moveHits(s: State, e: Enemy, share: number, ev: GameEvent[]) {
   const p = s.player, m = mods(s);
@@ -3264,7 +3268,7 @@ function moveHits(s: State, e: Enemy, share: number, ev: GameEvent[]) {
 }
 /** A mob's blow (`share` of it) on the Hunter's pet: her armour is its armour. */
 function hurtPet(s: State, pet: Pet, e: Enemy, share: number, ev: GameEvent[]) {
-  const dmg = Math.max(1, Math.round(blowOf(s, e) * share * defence(s, e.level) * PET_FAMILIES[pet.family].taken));
+  const dmg = Math.max(1, Math.round(blowOf(s, e) / fieldBlow(s, e) * share * defence(s, e.level) * PET_FAMILIES[pet.family].taken));
   pet.hp -= dmg; pet.calm = 0;
   ev.push({ type: 'petHurt', damage: dmg, by: e.id });
   if (pet.hp <= 0) petDown(s, pet, ev);

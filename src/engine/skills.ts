@@ -3,6 +3,7 @@
 // tuning.ts); these are made of parts, any mix of them, all worked by `castSkill` and `landSkill` in sim.ts. Damage is in
 // units of a normal swing or shot, as every ability's. Nothing here lasts by the clock on you: what readies your next
 // blows is counted in blows, and a shield stands till it's broken (docs/design.md: no time pressure).
+import type { AbilityId } from './tuning';
 
 /** A patch of ground (or a storm round you, `follow`) hitting everything on it every so often. */
 export interface GroundDef { ticks: number; every: number; radius: number; damage?: number; heal?: number; slow?: number; follow?: true }
@@ -146,6 +147,7 @@ export const IDENTITY = {
   // (The Warrior: a kill with Execute readies the Primary, sim.ts.)
   chill: 0.1, // the Mage: more chance to crit whatever is slowed
   garrote: { ticks: 8, every: 1, damage: 0.5 }, // the Rogue: her bleed is on one enemy, long and heavy, rather than on those beside it too
+  taste: 0.15, // the Warrior: each tick of his Rend may ready Overpower (WoW's Taste for Blood)
   devotion: 0.05, // the Priest: this share of the damage of her own spells comes back as health
   jump: 7, // the Warlock, the Rogue and the Druid as a cat: their curses and bleeds leap from a dying enemy to the nearest within this many metres
   curses: 2, // and the Warlock's to this many
@@ -164,5 +166,12 @@ export const IDENTITY = {
 } as const;
 /** A class's level 4 bleed or poison, if it isn't Rend's or Serpent Sting's numbers. */
 export const ownBleed = (cls: string | undefined) => cls === 'rogue' ? IDENTITY.garrote : undefined;
+/** A core move that hits this much harder (`more`) on an enemy another of the class's has set up (Steve 2026-12-27: "2 abilities with synergy"):
+ *  slowed, stunned, or with the level 4 damage over time on it. (The later skills': Skill.perDot, .fresh; the Warrior's: IDENTITY.taste.) */
+export const SYNERGY: Partial<Record<string, { move: AbilityId; on: 'slow' | 'stun' | 'dot'; more: number }>> = {
+  mage: { move: 'rapidfire', on: 'slow', more: 0.75 }, // Ice Lance, on whatever's chilled
+  priest: { move: 'arcane', on: 'dot', more: 0.4 }, // Mind Blast, over Shadow Word: Pain
+  paladin: { move: 'heroic', on: 'stun', more: 0.75 }, // Judgement, on whoever Hammer of Justice holds
+};
 /** Who lives by damage over time: theirs outlives whom it kills (IDENTITY.jump). */
 export const leaps = (cls: string | undefined, style: string) => cls === 'warlock' || cls === 'rogue' || (cls === 'druid' && style === 'two');

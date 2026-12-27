@@ -19,6 +19,7 @@ the log with the change:
 | `rift` | a changed class, or its sets, in a spread of dungeons and raids | `rift.mjs`; `CL=` that class, `Z=` a few steps |
 | `dungeon` | a whole dungeon or raid: the way in, its bosses, home | `rift.mjs`; `Z=` steps of the road by id (`ROAD` in `rifts.ts`: `crypt`, `crypt+`), or `stone` (levelling and Tier 0), `half` (Tier 0.5), `raids`, `far` (Outland's and Northrend's dungeons) or `all`, each by one class, in turn, in the set the places before leave (`LESS=1`: the one before that); `N=1`; `RUN=1` runs past everything to the boss, which should cost falls and save little time |
 | (not logged) | one boss, one life, the same for every class: wins, time, damage dealt and taken by kind; for balance (`BOSS_EASE`) | `guardian.mjs`; `CL=`, `Z=` steps or `all`, `N=`, `STYLE=`, `ONE=1` a style a round, `SUB=1` a raid's other bosses instead, `LESS=1` a set further back |
+| (not logged) | what questing costs in health: camp to camp in a zone, every fight's lowest health, blows landed, falls; to weigh mobs' damage (`MD=`) and healing (`HEAL=` a kill's) before changing them | `health.mjs`; `CL=`, `Z=`, `MINS=`, `PRESS=60` a press a second, `REST=0` for a careless player |
 | (not logged) | a new character's first hour as a newcomer: flight, board, quests by the arrow, board, home, trainer; levels by the minute, zones, quests, gear, deaths | `hour.mjs`; `CL=`, `COL=green\|red` (the zones picked), `SEED=`, `MAX=` minutes |
 | (not logged) | the whole road from level 60 in only what it gives: worn as it comes, tokens traded, a place farmed when the next is too hard; runs, minutes and falls a place | `career.mjs`; `CL=`, `SEED=`, `FROM=` a step, `HOW=blue`, `MAX=` seconds a class |
 | (not logged) | every class round its side's capitals by the arrow: stone, trainer, market, smithy, inn, flight master, and on | `capitals.mjs`; `CL=` |
@@ -28,7 +29,7 @@ the log with the change:
 
 - `PART=0/4` to `3/4` splits any of them; `OUT=` is the results file. The browser ones play `dist/` (`npx vite build` first, and `playtest:build`).
 - `cast.cjs <dist> <out> <class,..> [ability,..|all] [scale] [zone]` takes five pictures of each ability as it goes off, to see how it looks (`docs/ability-effects.md`).
-- `things.cjs <dist> <out> [zone]` pictures everything the game sets down by itself on a hill and in a hollow (chests, quest things, globes, beams, what's thrown, a boss's warning circle), then the quest list, the board and the maps, and prints whatever runs off the screen. Run it after changing any of them, or the screen's lists.
+- `things.cjs <dist> <out> [zone]` pictures everything the game sets down by itself on a hill and in a hollow (chests, quest things, beams, what's thrown, a boss's warning circle), then the quest list, the board and the maps, and prints whatever runs off the screen. Run it after changing any of them, or the screen's lists.
 - `memory.cjs` prints what the page holds as it goes from zone to zone: it should level off.
 - "Shared code changed" means `sim.ts` or the view changed, which no zone or class owns: test what the change touches, or three zones with every class.
 - `SIDE=horde` plays any of them as a Horde character, from Orgrimmar; `CITY=silvermoon` from another of their side's capitals.

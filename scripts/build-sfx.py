@@ -145,7 +145,7 @@ S = lambda frag, **o: (frag, o)  # a source with options
 # The cues. Library names in docs/sounds.md. Keys are the sample keys audio.ts plays.
 # How loud (level_of), by the start of the key or the key itself: a sword's hit is about -20.
 LEVEL = {'v': -16, 's': -20, 'a': -20, 'p_crit': -18, 'cast_fireBlast': -22, 'cast_pyroblast': -21, 'cast_ignite': -22, 'cast_throw': -23, 'land_hex': -21,
-         **{f'u_{k}': -16 for k in ('globe', 'chest', 'discover', 'found', 'rare', 'gather', 'victory', 'portal', 'takeoff')}}
+         **{f'u_{k}': -16 for k in ('chest', 'discover', 'found', 'rare', 'gather', 'victory', 'portal', 'takeoff')}}
 DD_IMPACTS = 'SWSH_SWING IMPACTS Quick Heavy'
 AXE = 'Long Two-Handed Axe Flesh Hit'
 SHIELD = 'Metal Shield Block Hits'
@@ -276,7 +276,6 @@ CUES = {
     's_shieldThrow': [[S('large metal knife ring - 8', len=1.0, fade=0.5), S('Swing 3 Large 03', gain=-3)]],
     's_bite': [S('Dinosaur Eating Meat 01', hit=0.04, len=0.4, hp=120, fade=0.15), S('GORESplt_Gore Designed', hit=0.03, len=0.35, rate=1.2, fade=0.15)],
     # The world's events.
-    'u_globe': [[S('LIQMvmt_Liquid Movement Plop Slosh Single 07', hit=0.04, len=0.6), S('Magic_Spells_CastLong_Air_Charm02', hit=0.2, len=0.9, rate=1.2, gain=-8, fade=0.5)]],
     'u_chest': [[S('CST_Chest_Ancient_Close2', hit=0.05, len=1.2, rate=1.15, hp=120), S('DOORGate_Wooden Metal Hinge Creaks', take=0, len=1.0, gain=-7, delay=0.15, fade=0.4)]],
     'u_discover': [S('Discovery_01-03_Organ-A_WET', len=4.2, fade=2.4)],
     'u_found': [[S('eternity_synth_chimes_texture_001', at=0.4, len=2.6, gain=-4, swell=0.1, fade=1.5), S('Harp_Glissando_10b', at=0.18, len=2.2, rate=1.12, fade=1.2)]],

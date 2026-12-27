@@ -206,7 +206,7 @@ const CITY_PLAN: [string, number, number, keyof typeof DOOR][] = [
 /** A CITY_PLAN spot (plan metres) in the game, about the walls' middle `mid`: x mirrored, stretched about the square. */
 const cityAt = (mid: Vec, dx: number, dz: number): Vec => ({ x: mid.x - (-4 + (dx + 4) * CITY_STRETCH.x), z: mid.z + 4 + (dz - 4) * CITY_STRETCH.z });
 
-const segDist = (p: Vec, a: Vec, b: Vec) => {
+export const segDist = (p: Vec, a: Vec, b: Vec) => {
   const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz, t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / l2)) : 0;
   return Math.hypot(p.x - (a.x + dx * t), p.z - (a.z + dz * t));
 };
@@ -715,8 +715,40 @@ function boardSpot(c: Vec, pieces: Piece[], streets: [Vec, Vec][], lanes: [Vec, 
 
 /** Stormwind's street furniture (Steve, 2026-12-25), each from pictures of Stormwind (scripts/blender/lm_kingsreach.py): how much room it takes, and how much of that is solid. */
 const DRESS_ROOM = { lamp: [0.45, 0.35], bed: [1.9, 0], planter: [1.75, 1.15], pine: [1.6, 1.05], wagon: [1.9, 1.2], fountain: [3.2, 2.8] } as const;
-/** How it's set out (m): the lamps' distance apart along a street (either side in turn), how far off its middle they and the beds stand, and how far apart the trees are. */
-const CITY_DRESS = { lamps: 6.5, lampOff: 2.65, bedOff: 3.5, trees: 7.5, square: 9.5 };
+/** How it's set out (m): the lamps' distance apart along a street (about), the least there may be between any two, how far one may be moved along to clear a door, how far off its middle they and the beds stand, and how far apart the beds and the trees are. */
+const CITY_DRESS = { lamps: 7.5, lampGap: 5, nudge: 2.5, beds: 6.5, lampOff: 2.65, bedOff: 3.5, trees: 7.5, square: 9.5 };
+/** Where Stormwind's lamps stand: always in pairs, one straight across the street from the other (Steve 2026-12-27: "The lampposts need to be
+ *  symmetrical to the paths"), at the corners where streets meet and evenly between. One near a corner stands beside both streets, so it has its
+ *  twin across each; where any of them has no room (a door, a tree), they all move along together, or none stands there. */
+export function lampSpots(streets: [Vec, Vec][], square: [Vec, Vec][], ok: (p: Vec) => boolean): Vec[] {
+  const { lampOff: off, lampGap, lamps, nudge } = CITY_DRESS, out: Vec[] = [], apart = (p: Vec, q: Vec) => Math.hypot(p.x - q.x, p.z - q.z);
+  const set = (...all: Vec[]): boolean => {
+    for (const q of all) for (const [s, e] of streets) { const t = twin(q, s, e); if (t && all.every(o => apart(o, t) > 0.1)) all.push(t); }
+    const more = all.filter(q => out.every(o => apart(o, q) > 0.1));
+    if (!more.every((q, k) => ok(q) && [...out, ...more.slice(0, k)].every(o => apart(o, q) >= lampGap))) return false;
+    out.push(...more); return true;
+  };
+  for (const [s, e] of streets) {
+    const L = apart(s, e), u = { x: (e.x - s.x) / L, z: (e.z - s.z) / L }, along = (p: Vec) => (p.x - s.x) * u.x + (p.z - s.z) * u.z;
+    const edge = (d: number): Vec => ({ x: s.x + u.x * d - u.z * off, z: s.z + u.z * d + u.x * off }), inside = (d: number) => d > 0 && d < L;
+    // (Its corners: either end, and where others cross it or run into it, the square's rows as one. Both sides of a corner move off it alike.)
+    const corners: [number, number][] = [];
+    for (const d of [0, L, ...[...streets, ...square].filter(([a, b]) => Math.abs((b.x - a.x) * u.x + (b.z - a.z) * u.z) < 0.1 && segDist({ x: s.x + u.x * along(a), z: s.z + u.z * along(a) }, a, b) < 0.1).map(([a]) => along(a))].sort((a, b) => a - b)) {
+      const last = corners.at(-1); if (last && d - last[1] < off * 2) last[1] = d; else corners.push([d, d]);
+    }
+    for (const [from, to] of corners) for (let k = 0; k <= nudge; k += 0.5) if (set(...[from - off - k, to + off + k].filter(inside).map(edge))) break;
+    corners.slice(1).forEach(([to], k) => {
+      const from = corners[k][1] + off, gap = to - off - from, n = Math.round(gap / lamps);
+      for (let i = 1; i < n; i++) for (let j = 0; j <= nudge * 4; j++) if (set(edge(from + gap * i / n + (j % 2 ? 1 : -1) * Math.ceil(j / 2) * 0.5))) break;
+    });
+  }
+  return out;
+}
+/** Straight across a street from something standing at its edge, if it's beside it. */
+export function twin(p: Vec, s: Vec, e: Vec): Vec | null {
+  const L = Math.hypot(e.x - s.x, e.z - s.z), u = { x: (e.x - s.x) / L, z: (e.z - s.z) / L }, d = (p.x - s.x) * u.x + (p.z - s.z) * u.z, side = (p.z - s.z) * u.x - (p.x - s.x) * u.z;
+  return d > 0 && d < L && Math.abs(side) < CITY_DRESS.lampOff + 0.5 ? { x: p.x + 2 * side * u.z, z: p.z - 2 * side * u.x } : null;
+}
 /** The city's lamps along its streets, kerbed beds between them, a fountain by the square, ale wagons by the tavern, the smithy and the mill, and trees in planters over its lawns: wherever there's room, clear
  *  of the paths, the doors and whoever stands about. (No random numbers: the rest of the city as it was.) */
 function cityDress(b: { x0: number; x1: number; z0: number; z1: number }, pieces: Piece[], streets: [Vec, Vec][], lanes: [Vec, Vec][], ways: [Vec, Vec][], folk: Vec[], square: Vec): Piece[] {
@@ -731,13 +763,19 @@ function cityDress(b: { x0: number; x1: number; z0: number; z1: number }, pieces
   const near = (to: Vec, kind: keyof typeof DRESS_ROOM, far: number) => grid(0.75).filter(p => Math.hypot(p.x - to.x, p.z - to.z) < far && ok(p, DRESS_ROOM[kind][0])).sort((p, q) => Math.hypot(p.x - to.x, p.z - to.z) - Math.hypot(q.x - to.x, q.z - to.z))[0];
   const f = near(square, 'fountain', 40); if (f) put('fountain', f);
   for (const k of ['t_tavern', 't_lumbermill', 't_blacksmith']) { const q = pieces.find(p => p.kind.startsWith(k)), at = q && near(q, 'wagon', 12); if (at) put('wagon', at, k === 't_tavern' ? 0.3 : Math.PI - 0.3); }
-  for (const what of ['lamp', 'bed'] as const) for (const [s, e] of streets) {
-    const L = Math.hypot(e.x - s.x, e.z - s.z), u = { x: (e.x - s.x) / (L || 1), z: (e.z - s.z) / (L || 1) }, off = what === 'lamp' ? CITY_DRESS.lampOff : CITY_DRESS.bedOff;
-    for (let n = 0, d = what === 'lamp' ? 2 : 2 + CITY_DRESS.lamps / 2; d < L - 1; d += CITY_DRESS.lamps, n++) for (const side of what === 'lamp' ? [n % 2 ? 1 : -1] : [-1, 1]) {
+  // (The square is several streets side by side, their ends in line: no lamp's twin stands across one of those.)
+  const rows = streets.filter(([s, e]) => streets.some(([a, b]) => a !== s && Math.abs(a.z - s.z) < 3.5 && a.x === s.x && b.x === e.x && s.z === e.z));
+  const before = taken.shift()!; // (the lamps may line the open ground)
+  for (const p of lampSpots(streets.filter(q => !rows.includes(q)), rows, p => ok(p, 0.45, 0.35))) put('lamp', p);
+  taken.push(before);
+  for (const [s, e] of streets) {
+    const L = Math.hypot(e.x - s.x, e.z - s.z), u = { x: (e.x - s.x) / (L || 1), z: (e.z - s.z) / (L || 1) }, off = CITY_DRESS.bedOff;
+    for (let d = 2 + CITY_DRESS.beds / 2; d < L - 1; d += CITY_DRESS.beds) for (const side of [-1, 1]) {
       const p = { x: s.x + u.x * d - u.z * off * side, z: s.z + u.z * d + u.x * off * side };
-      if (what === 'lamp' ? !ok(p, 0.45, 0.35) || out.some(q => q.kind === 'lm_kr_lamp' && Math.hypot(q.x - p.x, q.z - p.z) < 5) : !bedFits(p, u, ok) || out.some(q => q.kind === 'lm_kr_bed' && Math.hypot(q.x - p.x, q.z - p.z) < 4.8)) continue;
-      put(what, p, what === 'lamp' ? 0 : Math.atan2(-u.z, u.x));
-      if (what === 'bed') { taken.pop(); for (const t of [-1.4, 0, 1.4]) taken.push({ x: p.x + u.x * t, z: p.z + u.z * t, r: 0.85 }); for (const t of [-1.45, 0, 1.45]) out.push({ kind: '_wall', x: p.x + u.x * t, z: p.z + u.z * t, rot: 0, scale: 1, r: 0.75 }); }
+      if (!bedFits(p, u, ok) || out.some(q => q.kind === 'lm_kr_bed' && Math.hypot(q.x - p.x, q.z - p.z) < 4.8)) continue;
+      put('bed', p, Math.atan2(-u.z, u.x)); taken.pop();
+      for (const t of [-1.4, 0, 1.4]) taken.push({ x: p.x + u.x * t, z: p.z + u.z * t, r: 0.85 });
+      for (const t of [-1.45, 0, 1.45]) out.push({ kind: '_wall', x: p.x + u.x * t, z: p.z + u.z * t, rot: 0, scale: 1, r: 0.75 });
     }
   }
   let n = 0;
