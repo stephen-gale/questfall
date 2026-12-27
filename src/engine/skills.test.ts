@@ -1,6 +1,6 @@
 // The later skills (skills.ts): every one learnt, paid for and doing what it's made of, and what sets the classes apart.
 import { describe, expect, it } from 'vitest';
-import { chargesLeft, inRangeFor, newGame, setStyle, step } from './sim';
+import { chargesLeft, debuffLeft, inRangeFor, newGame, setStyle, step } from './sim';
 import { abilityFigure, mods } from './talents';
 import { CLASSES, isRanged, kitOf, ratingFor, type ClassId, type Item, type Style } from './loot';
 import { ABILITIES, CLASS_ABILITIES, ENEMIES, TICK, TWIN, ownMove, rankLevels, type AbilityId, type EnemyType } from './tuning';
@@ -198,5 +198,22 @@ describe('what sets the classes apart', () => {
   it('nothing burning is left behind on changing zones, and nobody of theirs is hurt out of reach', () => {
     const s = fight('shaman', 60, [[0, -2], [0, -9]]); const r = run(s, 0.3, 'magmatotem');
     expect(new Set(hits(r.events).filter(e => e.kind === 'bleed').map(e => e.id))).toEqual(new Set([100])); expect(ENEMIES.goblin.radius).toBeLessThan(2);
+  });
+});
+
+describe("how much of a debuff's time is left (its icon darkens by it)", () => {
+  it('runs from whole to nothing, never back up, for every one there is, and is whole again when laid afresh', () => {
+    const cases: [ClassId, string, Style?][] = [['knight', 'rend'], ['archer', 'sting'], ['rogue', 'rend'], ['warlock', 'curseofagony'], ['warlock', 'immolate'], ['priest', 'devouringplague']];
+    for (const [cls, id, style] of cases) {
+      let s = fight(cls, 60, [[0, -1.6]], style); const cast = (s: State) => run(s, 0.6, id as AbilityId).s;
+      for (let k = 0; k < 6 && !debuffLeft(s, s.enemies[0], id); k++) { s.player.rage = 100; s = cast(s); }
+      let was = debuffLeft(s, s.enemies[0], id); expect(was, `${cls} ${id}`).toBeGreaterThan(0.6);
+      for (let k = 0; k < 60 * 20 && was > 0; k++) { s = run(s, TICK).s; const now = debuffLeft(s, s.enemies[0], id); expect(now, `${cls} ${id}`).toBeLessThanOrEqual(was + 1e-9); was = now; }
+      expect(was, `${cls} ${id}`).toBe(0);
+    }
+  });
+  it("a mark's is by its own time", () => {
+    const s = fight('knight', 60), e = s.enemies[0]; e.sunderT = ABILITIES.sunder.time / 2; e.markT = ABILITIES.mark.time;
+    expect(debuffLeft(s, e, 'sunder')).toBe(0.5); expect(debuffLeft(s, e, 'mark')).toBe(1); expect(debuffLeft(s, e, 'rip')).toBe(0);
   });
 });

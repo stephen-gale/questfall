@@ -65,6 +65,7 @@ repo, so progress survives a cleared browser and moves between devices, a run in
 - **Loading**: when the game opens it loads GitHub's copy if that has been saved more times than this device's (the
   save counter, not the clock, decides), then restarts once. **Load from GitHub** (tap twice) replaces this device's
   save. Linking a token when GitHub already has a newer save offers that save rather than overwriting it.
+- A save over 1 MB comes without its contents from GitHub's ordinary read, so `getFile` asks for those as a raw blob.
 - The service worker never caches GitHub (it only handles the game's own files).
 
 ## Characters

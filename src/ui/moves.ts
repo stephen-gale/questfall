@@ -17,7 +17,8 @@ const first = (c: THREE.AnimationClip, track: string) => c.tracks.find(t => t.na
 function fitOf(f: Figure): Fit | null {
   let fit = fits.get(f.key);
   if (fit !== undefined) return fit;
-  const own = f.actions.Hit_A?.getClip(), ref = shared!.get('Hit_A')!;
+  // (A townsman has no Hit_A: his Idle's the shared one in his own stance, as the rest's Hit_A is.)
+  const by0 = f.actions.Hit_A ? 'Hit_A' : 'Idle', own = f.actions[by0]?.getClip(), ref = shared!.get(by0)!;
   fit = null;
   if (own && first(own, 'chest.quaternion')) {
     const by = new Map<string, THREE.Quaternion>(), hips = new THREE.Vector3(), tall = (f.body.userData.hips as number | undefined) ?? 1; // (longer legs than the shared ones': physique.ts)

@@ -1,8 +1,11 @@
 // What's left to do in a dungeon or raid, and when it's completed (dungeonLeft.ts).
 import { describe, expect, it } from 'vitest';
-import { completed, tallies, type Found } from './dungeonLeft';
+import { completed, doneOf, tallies, zoneTallies, type Found } from './dungeonLeft';
 import { ROAD, stepOf } from '../engine/rifts';
-import { mapOf } from '../engine/maps';
+import { hasQuests, mapOf } from '../engine/maps';
+import { mapFor } from '../engine/maps/pact';
+import { GUARDIANS } from '../engine/guardians';
+import { ZONES } from '../engine/world';
 import { ZONE_RARES } from '../engine/rares';
 import { COMPANION_IDS } from '../engine/companions';
 import { MOUNT_IDS } from '../engine/mounts';
@@ -33,5 +36,22 @@ describe("what's left in a dungeon", () => {
     expect(completed(mc, { ...all(), kills: {} })).toBe(false);
     const once = all(); once.recent.rifts = ['crypt'];
     expect(completed(stepOf('crypt')!, once)).toBe(true); expect(completed(stepOf('crypt+')!, once)).toBe(false);
+  });
+});
+
+describe("what's left in a zone", () => {
+  const wild = ZONES.filter(hasQuests), of = (k: (typeof wild)[number]) => Object.fromEntries(zoneTallies(k, 'alliance', none()).map(t => [t.kind, t.of]));
+  it('every one can be completed, by either side, and starts at nothing', () => {
+    for (const k of wild) for (const side of ['alliance', 'horde'] as const) {
+      const f = { ...all(), kills: Object.fromEntries(Object.keys(GUARDIANS).map(g => [g, 1])), recent: { places: { [k]: [...Array(mapFor(k, side).marks.length + 1).keys()] } } };
+      expect(doneOf(zoneTallies(k, side, none())), k).toBe(0); expect(doneOf(zoneTallies(k, side, f)), k).toBe(100);
+    }
+  });
+  it('counts whatever its own mobs can leave, there alone or not', () => {
+    expect(of('wetlands').pets).toBeGreaterThanOrEqual(2); // (the Crimson Whelpling and the Razormaw Hatchling)
+    expect(of('teldrassil').pets).toBeGreaterThanOrEqual(2);
+  });
+  it('is never 100% with one thing missing', () => {
+    expect(doneOf([{ kind: 'places', got: 299, of: 300 }])).toBe(99);
   });
 });

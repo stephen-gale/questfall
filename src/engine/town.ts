@@ -11,6 +11,7 @@ import { MEETING } from './meeting';
 import { grid } from './posts';
 import { orgDoor } from './orgrimar';
 import { YARD, isTall, pactDoor, pactRoom, pactSolids } from './pactTowns';
+import type { Job } from './townLife';
 import type { Vec } from './types';
 import { rand } from './rng';
 import { OVERLOOK } from './tuning';
@@ -62,7 +63,7 @@ export interface Town {
   pieces: Piece[]; // walls, towers, buildings and clutter; kinds starting `_` are invisible (the walls' collision)
   /** The townsfolk (only for show: nothing in the game touches them): where each stands and faces, and for those who
    *  walk the streets, the points they walk between, back and forth. */
-  folk: { kind: string; at: Vec; face: number; walk?: Vec[]; giver?: number; flight?: boolean }[];
+  folk: { kind: string; at: Vec; face: number; walk?: Vec[]; giver?: number; flight?: boolean; job?: Job; talk?: boolean; with?: number }[]; // (what they do all day: townLife.ts; `talk`: in a knot of people talking; `with`: beside whom they walk)
   /** Where the quest givers stand (among the folk, `giver` their index): three in a settlement, the gate warden in the city. */
   givers: Vec[];
   /** Where the Hearthstone brings you: outside the tavern's door. */

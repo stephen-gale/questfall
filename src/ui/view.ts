@@ -2,6 +2,7 @@ import { baked } from './bake';
 import { dress } from './gearLook';
 import { blowCloak, ownCape } from './cloak';
 import { graze, grazes, grazing, ungraze, type Grazing } from './grazing';
+import { busy, clipFor, gasOf, pose, unpose, WAYS, waysOf, type Round, type Ways as Habits } from './habits';
 import { stirTime } from './stirring';
 import { flatten, tread, updateTread } from './tread';
 import { isRanged, isCaster, type ClassId, type GearSlot, type Item, type Style } from '../engine/loot';
@@ -27,6 +28,7 @@ import { foesOf, isRival, RIVALS, RIVAL_RACES, RIVAL_TYPES, type Rival, type Riv
 import { rivalGear } from './rivalGear';
 import { LEADER, flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, PUNCHES, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
 import { lookOf } from '../engine/maps';
+import { cityOf } from '../engine/sides';
 import { CELL, campFire, cellProps, tarOf, sceneKind, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type Zone } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
 import type { Beast } from '../engine/peoples';
@@ -131,6 +133,8 @@ interface EnemyView {
   jolt?: { x: number; z: number; k: number; t: number };
   /** Its head, down to the grass or up watching you (grazing.ts); null if its neck won't. */
   graze?: Grazing | null;
+  /** What it does when it's left alone, now and then (habits.ts); null if it has no ways of its own. */
+  ways?: Habits | null; still?: boolean;
   /** Where it was last frame, and how fast it's going (m/s). */
   trod?: { x: number; z: number; going: number };
 }
@@ -987,7 +991,7 @@ export class View {
     this.world = new WorldView(this.scene, seed);
     this.worldSeed = seed;
     this.folk = new Folk(this.scene);
-    this.folk.reset(zone(seed));
+    this.folk.reset(zone(seed), cityOf(seed));
     this.rift = new Portal(this.scene);
     this.things = new QuestThings(this.scene, this.glowTex);
     for (const k of THROWN) void propGroup(k).catch(() => {}); // (fetched now, so the first thrown isn't late)
@@ -1078,6 +1082,12 @@ export class View {
   nodeAt(x: number, y: number) { const c = this.box; return this.things.nodeAt(x, y, this.camera, c.clientWidth, c.clientHeight); }
   /** Whether the treasure chest is drawn near a point on the screen, for tapping it. */
   chestAt(x: number, y: number) { const c = this.box; return this.chests.at(x, y, this.camera, c.clientWidth, c.clientHeight); }
+  /** What the townsfolk know of you (folkLife.ts). */
+  private readonly you = { at: { x: 0, z: 0 }, mounted: false, level: 1, quiet: true }; private folkDt = 0;
+  /** Someone of the town at a point on the screen: they greet you. */
+  greetAt(x: number, y: number, far: number) { const c = this.box; return this.folk.greetAt(x, y, this.camera, c.clientWidth, c.clientHeight, this.you.at, far); }
+  /** The boss you've just beaten: the talk of the next town. */
+  news(slain: string) { this.folk.news(slain); }
   /** The quest giver drawn nearest a point on the screen, if any. */
   giverAt(x: number, y: number) { const c = this.box; return this.folk.giverAt(x, y, this.camera, c.clientWidth, c.clientHeight); }
 
@@ -1397,7 +1407,7 @@ export class View {
       else this.ahead?.world?.dispose();
       this.ahead = null;
       this.worldSeed = s.worldSeed;
-      this.folk.reset(zone(s.worldSeed));
+      this.folk.reset(zone(s.worldSeed), cityOf(s.worldSeed));
     }
     for (const v of this.enemies.values()) this.removeEnemy(v);
     this.enemies.clear(); this.fx.ripples.clear(); this.prints.clear();
@@ -1623,7 +1633,7 @@ export class View {
     // (Wading: down in the water, deeper in the middle; all but afloat once he's fallen.)
     const wet = this.alt < 0.5 ? wetAt(px, pz) : 0, down = wet ? sunk(px, pz, this.player.tall + (p1.mounted ? 0.8 : 0), cur.phase === 'dead') : 0;
     this.sink = cur.phase === 'dead' ? this.sink + (down - this.sink) * Math.min(1, dt * 3) : down;
-    this.player.root.position.set(px, this.alt - this.sink, pz);
+    this.player.root.position.set(px, this.alt - this.sink + this.fx.dings.lift, pz);
     if (wet > 0.02) this.fx.ripples.wade('you', px, pz, p1.mounted ? 0.75 : 0.42, wet, dt, inTar(px, pz));
     else if (this.alt < 0.1 && cur.phase === 'fight' && !this.ghosted) { const f = p1.mounted ? this.steed?.kind.foot ?? 'hoof' : ''; this.prints.walk('you', px, pz, f ? f === 'paw' ? PAW : HOOF : BOOT, f ? 0.42 : 0.36, f ? 0.55 : 0.3); }
     this.drawShield(p1.shield ?? 0, px, pz, realDt);
@@ -1657,7 +1667,8 @@ export class View {
     this.storm = Math.max(0, this.storm - dt);
     const tr = cur.trap; this.trapMesh.visible = !!tr; if (tr) { this.trapMesh.position.set(tr.x, 0.06, tr.z); this.trapMesh.rotation.y += dt * 0.6; }
     if (cur.style === 'two' && !p1.mounted && this.sheath!.drawn) bothHands(this.player.root); // (both hands on a two-handed weapon)
-    this.folk.update(dt, { x: px, z: pz }, this.time);
+    this.you.at.x = px; this.you.at.z = pz; this.you.mounted = !!p1.mounted; this.you.level = cur.level; this.you.quiet = cur.phase === 'fight' && !p1.flight && !p1.auto;
+    this.folk.update(dt, this.you, this.time); this.folkDt = dt;
     this.things.sync(cur, this.time);
     this.chests.sync(cur, this.time, dt);
     this.nodes.sync(cur, this.time, dt);
@@ -1674,12 +1685,13 @@ export class View {
     if (cur.player.furyN && cur.phase === 'fight' && Math.random() < realDt * 9) this.fx.embers(px, pz, 0.6, 2, FURY_FIRE); // (the fury burning)
     this.drawShots(prev, cur, alpha, realDt);
     this.playerFlash = Math.max(0, this.playerFlash - realDt);
-    flash(this.player, this.playerFlash > 0 ? 0.9 : 0, 0xff2020);
+    { const d = this.fx.dings, red = this.playerFlash > 0; flash(this.player, red ? 0.9 : d.shine, red ? 0xff2020 : d.colour); } // (hurt, red; a ding's light on them)
 
     this.looks.begin(); this.looks.aura(cur, px, pz, realDt);
     this.drawPet(prev, cur, alpha, dt, realDt);
     this.companion.update(this.companionOut, cur, px, pz, dt);
     this.rivalAhead(cur);
+    if (this.gasMesh?.visible && !this.enemies.get(this.gasBy)?.ways?.now) this.gasMesh.visible = false; // (its giant gone, or set upon)
     const seen = new Set<number>(), wanted = questWanted(cur);
     setFlight(zone(cur.worldSeed).kind);
     for (const e of cur.enemies) {
@@ -1711,9 +1723,11 @@ export class View {
       { const plain = this.cameraMode === 'behind' && far > (v.plain ? 40 : 44); if (plain !== !!v.plain) { v.plain = plain; if (plain) v.fig.root.traverse(o => { if (o.userData.outline) o.visible = false; }); else showOutlines(v.fig.root); } } // (an outline there is finer than a pixel, and as dear as the mob)
       if (v.fig.root.visible && (this.frameN + e.id) % every === 0) {
         if (v.graze === undefined) v.graze = grazes(v.type) && e.state === 'idle' && v.animDt > 0 ? grazing(v.fig, v.type, e.id) : undefined;
+        if (v.ways) unpose(v.ways);
         if (v.graze) ungraze(v.graze);
         v.fig.mixer.update(v.animDt);
-        if (v.graze) { let you = Math.atan2(px - x, pz - z) - v.fig.root.rotation.y; you -= Math.round(you / (Math.PI * 2)) * Math.PI * 2; graze(v.graze, v.animDt, e.state === 'idle' && v.trod!.going < 0.3, cur.phase === 'fight' ? Math.hypot(px - x, pz - z) : 99, you); }
+        if (v.graze) { let you = Math.atan2(px - x, pz - z) - v.fig.root.rotation.y; you -= Math.round(you / (Math.PI * 2)) * Math.PI * 2; graze(v.graze, v.animDt, e.state === 'idle' && v.trod!.going < 0.3 && !busy(v.ways), cur.phase === 'fight' ? Math.hypot(px - x, pz - z) : 99, you); }
+        this.habit(v, e, cur, x, z, px, pz);
         v.animDt = 0;
       } // (off the screen, not at all: caught up as it comes on, below)
       if (v.blaze && v.fig.root.visible) blaze({ fig: v.fig, speed: e.state === 'dead' ? 0 : v.pace, blaze: v.blaze });
@@ -1751,7 +1765,7 @@ export class View {
     const snap = 40 * SHADOW_REACH[GFX.shadowDist] / this.sun.shadow.mapSize.x, sx = Math.round(px / snap) * snap, sz = Math.round(pz / snap) * snap;
     this.sun.position.set(sx - 8, 26, sz + 6); // high, a little west: short midday shadows
     this.sun.target.position.set(sx, 0, sz - 4);
-    this.fx.update(realDt); this.fx.ripples.update(dt); this.lava.update(px, pz, dt); this.tar.update(px, pz, dt);
+    this.fx.dings.update(this.renderer.domElement.height, Math.max(0, 1 - Math.hypot(p1.vel.x, p1.vel.z) / 2)); this.fx.update(realDt); this.fx.ripples.update(dt); this.lava.update(px, pz, dt); this.tar.update(px, pz, dt);
     this.weather.update(cur.worldSeed, lightOf(cur.worldSeed), px, pz, dt); this.prints.update(stepOf(zoneKind(cur.worldSeed), cur.place), dt);
     this.wildlife.update(cur.worldSeed, lightOf(cur.worldSeed), px, pz, !!p1.mounted, () => cur.enemies.filter(e => e.hp > 0).map(e => e.pos), dt); updateTread(px, pz, dt); stirTime(this.time);
     this.updateCamera(px, pz, this.player.root.rotation.y, realDt);
@@ -1782,7 +1796,7 @@ export class View {
       if (on && !was && v.animDt > 0) { v.fig.mixer.update(v.animDt); v.animDt = 0; }
     }
     for (const b of this.bodies) this.eye.figure(b.fig.root, b.fig.reach * b.fig.body.userData.grown);
-    this.folk.cull(this.eye);
+    this.folk.cull(this.eye); this.folk.speak(this.folkDt, this.camera, this.box.clientWidth, this.box.clientHeight, this.you);
     this.seek(dt);
   }
 
@@ -2075,6 +2089,31 @@ export class View {
     else if (!v.dead && !v.aloft && v.fig.root.visible && !ALOFT.has(v.type)) { const grown = v.fig.body.userData.grown as number, r = ENEMIES[v.type].radius * grown, boots = !!v.fig.actions.Walking_A; this.prints.walk(v.id, x, z, boots ? BOOT : HOOFED.test(v.type) ? HOOF : PAW, boots ? 0.36 * grown : Math.min(0.9, 0.18 + r * 0.3), boots ? 0.3 * grown : Math.min(1.6, r * 0.9)); }
   }
 
+  /** What it does while it's left alone, over its clip (habits.ts): a scratch, a howl, a word with the next one. */
+  private habit(v: EnemyView, e: Enemy, cur: State, x: number, z: number, px: number, pz: number) {
+    if (v.ways === undefined) v.ways = e.rival ? null : waysOf(v.type, e.id); if (!v.ways) return;
+    v.still = e.state === 'idle' && cur.phase === 'fight' && v.trod!.going < 0.3 && !e.thrown && v.roarT > ROAR;
+    if (!v.still && !v.ways.now) { v.ways.still = 0; return; }
+    const r = this.round; r.calm = v.still; r.wet = v.sunk > 0.03; r.away = Math.hypot(px - x, pz - z); r.keeps = isBoss(e.type) || e.march || !e.camp ? null : e.wander ? 0 : Math.max(0, e.t); r.fire = null; this.asking = { e, cur };
+    if (v.still && !v.ways.now && v.ways.wait < 0.1) for (const c of zone(cur.worldSeed).camps) if (campFire(c)) { const dx = c.x - x, dz = c.z - z; if (Math.hypot(dx, dz) < WAYS.fire) { r.fire = Math.atan2(dx, dz); break; } }
+    const f = v.fig, turn = pose(v.ways, f, v.animDt, f.root.rotation.y, r); f.root.rotation.y += turn;
+    const g = gasOf(v.ways, f.tall * (f.body.userData.grown as number), v.animDt); if (g) this.gas(v, g);
+  }
+  private asking!: { e: Enemy; cur: State };
+  private round: Round = { calm: false, wet: false, away: 0, keeps: null, fire: null, other: () => {
+    const { e, cur } = this.asking; for (const o of cur.enemies) { // (another of its camp, standing near with nothing to do)
+      if (o.id === e.id || o.camp !== e.camp || o.state !== 'idle' || o.wander || o.march) continue; const w = this.enemies.get(o.id), dx = o.pos.x - e.pos.x, dz = o.pos.z - e.pos.z;
+      if (w?.ways && w.still && !w.ways.now && o.t > 5 && Math.hypot(dx, dz) < WAYS.beside) return { ways: w.ways, f: w.fig, way: Math.atan2(dx, dz), back: Math.atan2(-dx, -dz) };
+    } return null; } };
+  /** A sea giant's bubble: green, and gone with a pop. */
+  private gasMesh: THREE.Mesh | null = null; private gasBy = -1;
+  private gas(v: EnemyView, g: NonNullable<ReturnType<typeof gasOf>>) {
+    const m = this.gasMesh ??= new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), bubbleMat()), b = g.at ?? g.popped; if (!m.parent) { this.scene.add(m); tint(m.material as THREE.ShaderMaterial, 0x70e030); (m.material as THREE.ShaderMaterial).uniforms.a.value = 1; }
+    const a = v.fig.root.rotation.y, at = b && new THREE.Vector3(v.fig.root.position.x + b.x * Math.cos(a) + b.z * Math.sin(a), b.y, v.fig.root.position.z - b.x * Math.sin(a) + b.z * Math.cos(a));
+    if (m.visible && this.gasBy !== v.id) return; m.visible = !!g.at; this.gasBy = g.at ? v.id : -1; if (at && g.at) { m.position.copy(at); m.scale.setScalar(g.at.r); (m.material as THREE.ShaderMaterial).uniforms.t.value = this.time; }
+    if (at && g.popped) this.fx.pop(at, g.popped.r, 0x90f040);
+  }
+
   private lean = new Lean(); private twist: Twist | null = null; private sheath: Sheath | null = null; private gave: Give | null = null; private gaves = 0;
   /** Your chest towards who you're striking at, when your legs are going another way (rad); null: straight ahead. */
   private aside(s: State): number | null {
@@ -2194,7 +2233,7 @@ export class View {
         } else if (moved > 0.5) this.stride(v, moved, c);
         else if (v.turned && !ALOFT.has(v.type) && (v.gait?.walk || v.gait?.run) && d.speed > 0) { v.pace = 0; loop(f, walkOf(f, c), 0.12, Math.max(PIVOT.least, Math.min(PIVOT.most, (v.turning ?? 0) * PIVOT.pace))); }
         else if (v.roarT < ROAR && moveOf(f, 'Taunt')) scrub(f, 'Taunt', v.roarT / ROAR * moveOf(f, 'Taunt')!.getClip().duration, 0.12);
-        else loop(f, v.idle, 0.2);
+        else loop(f, clipFor(v.ways) ?? v.idle, 0.2);
     }
     if (e.state !== 'dead') { const run = f.current === f.actions[c.run] ? f.current : null, up = run && v.gait?.dips ? dipAt(v.gait, run.time / run.getClip().duration) * f.tall : 0; v.lift += (up - v.lift) * Math.min(1, dt * 14); }
     f.body.position.y = v.footing + v.lift;
@@ -2360,7 +2399,8 @@ export class View {
     if (this.camera.fov !== TOP_FOV) { this.camera.fov = TOP_FOV; this.camera.updateProjectionMatrix(); }
     // About 50° down and far back, so characters are small on screen as in Diablo Immortal.
     const gh = this.camH = this.camH + (heightAt(this.camPos.x, this.camPos.z) + this.alt - this.camH) * k;
-    this.camera.position.set(this.camPos.x + s.x, gh + TOP.up * this.zoom + s.y, this.camPos.z + TOP.back * this.zoom + s.z);
+    const zoom = this.zoom * (1 - 0.09 * this.fx.dings.punch); // (in a little as a level lands)
+    this.camera.position.set(this.camPos.x + s.x, gh + TOP.up * zoom + s.y, this.camPos.z + TOP.back * zoom + s.z);
     this.camera.lookAt(this.camPos.x + s.x * 0.5, gh, this.camPos.z + TOP.look);
   }
 
@@ -2402,10 +2442,17 @@ export class View {
     }, 350);
   }
 
+  private where = () => this.player.root.position;
+  /** The lesser dings: an achievement, a new standing with a faction (each as its banner comes up, main.ts). */
+  ding(kind: 'achieve' | 'standing') {
+    if (kind === 'achieve') { sfx.achievement(); buzz([15, 255, 60, 40, 80]); } else { sfx.standing(); buzz([10, 260, 50]); }
+    this.fx.dings.play(kind, this.where); this.companion.cheer();
+  }
+
   handle(events: GameEvent[], s: State): { hitstop: number; slowmo: boolean } {
     let hitstop = 0, slowmo = false;
     const at = (x: number, z: number, y = 1) => new THREE.Vector3(x, y, z);
-    const p = s.player;
+    const p = s.player, under = events.some(e => e.type === 'levelUp') ? 1.6 : 0; // (what a quest paid, m lower: clear of a new level's banner)
     for (const e of events) {
       switch (e.type) {
         case 'swing': sfx.swing(e.with === 'auto' ? (e.hand === 'off' ? 1 : 0) : 2); break;
@@ -2592,7 +2639,7 @@ export class View {
           buzz(14);
           break;
         }
-        case 'questDone': sfx.questDone(); buzz([20, 30, 40]); this.fx.ding(at(p.pos.x, p.pos.z, 0)); this.companion.cheer(); break;
+        case 'questDone': sfx.questDone(); buzz([20, 30, 40]); if (!events.some(x => x.type === 'levelUp')) this.fx.ding(at(p.pos.x, p.pos.z, 0)); this.companion.cheer(); break; // (a level gained by it has a light of its own)
         case 'hearth': sfx.hearth(e.on); this.hearthGlow = e.on ? 0.001 : 0; break;
         case 'hearthed': sfx.hearthed(); buzz([20, 40, 20]); this.hearthGlow = 0; this.fx.ding(at(e.to.x, e.to.z, 0), 0x7fb8ff); this.fx.ring(at(e.to.x, e.to.z, 0.05), 2.2, 0x7fb8ff, 0.7, 0.3); break;
         case 'looted': {
@@ -2675,16 +2722,16 @@ export class View {
         // (Several quests handed in at once are told as one, their reputation under their XP.)
         case 'xp': if (!e.quest) { this.fx.text(at(e.pos.x, e.pos.z, -0.5), `+${e.amount} XP`, 'xpgain'); break; } {
           const all = events.flatMap(x => x.type === 'xp' && x.quest ? [x] : []);
-          if (all[0] === e) this.reward(at(e.pos.x, e.pos.z, 1.6), `+${all.reduce((n, x) => n + x.amount, 0).toLocaleString('en-GB')} XP`, 'xpquest', 40);
+          if (all[0] === e) this.reward(at(e.pos.x, e.pos.z, 1.6 - under), `+${all.reduce((n, x) => n + x.amount, 0).toLocaleString('en-GB')} XP`, 'xpquest', 40);
           break;
         }
         case 'rep': {
           const all = events.flatMap(x => x.type === 'rep' && x.quest ? [x] : []);
-          if (all[0] === e) this.reward(at(p.pos.x, p.pos.z, 0.9), `+${all.reduce((n, x) => n + x.points, 0).toLocaleString('en-GB')} ${REPS[e.id].name}`, 'repquest', 12);
+          if (all[0] === e) this.reward(at(p.pos.x, p.pos.z, 0.9 - under), `+${all.reduce((n, x) => n + x.points, 0).toLocaleString('en-GB')} ${REPS[e.id].name}`, 'repquest', 12);
           break;
         }
         case 'companion': this.fx.ring(at(e.pos.x, e.pos.z, 0.1), 1.6, 0xffe08a, 0.5, 0.35); this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.7), new THREE.Vector3(0, 1, 0), 24, 0xffe9a8); this.companion.cheer(); break;
-        case 'levelUp': sfx.ding(); buzz([30, 40, 30, 40, 80]); this.fx.levelUp(at(p.pos.x, p.pos.z, 0)); this.cheer = true; this.companion.cheer(); break;
+        case 'levelUp': sfx.ding(); buzz([10, 60, 15, 50, 25, 110, 110, 50, 50, 50, 160]); this.fx.dings.play('level', this.where, e.level % 10 === 0); this.cheer = true; this.companion.cheer(); break; // (the buzz building, then landing with the light)
         case 'dazed': sfx.cue('s_stun', 0.45); buzz([20, 30, 60]); this.fx.text(at(p.pos.x, p.pos.z, 0.5), 'Dazed', 'hurt'); break;
         case 'riftClear': this.rift.opening = true; setTimeout(() => sfx.portal(), 1800); /* (after the boss's horns) */ this.fx.ring(at(e.pos.x, e.pos.z), 4, 0x60b0ff, 1, 0.35); this.fx.embers(e.pos.x, e.pos.z, 2.4, 24, 0x60b0ff); break;
         case 'bossRises': sfx.bossRises(); buzz([80, 60, 120]); this.fx.kick(0.6); this.fx.ring(at(e.pos.x, e.pos.z), 3, 0x8a2aff, 1, 0.3); break;
