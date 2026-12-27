@@ -24,9 +24,9 @@ stats. Everything is saved in the browser (`warrior-character`).
 - **The ding:** each level heals you fully and raises your attributes: **+3 Strength, +2 Stamina, +1 Agility, +1
   Spirit** (from 20 / 20 / 15 / 15 at level 1; only what's above the level-1 values counts, the same as gear's
   points). That's +3% damage, +4 max health, +0.4% crit and 3% faster health back per level, plus a **talent point** every level from level 10. No menu: the fight carries on.
-  What's seen and heard (Steve 2026-12-27; `src/ui/ding.ts`): light drawn in to your feet, then, as the drum lands, a gold column, a seal on the ground, waves going out, motes winding up round you, and the level's
-  number struck on to the screen. Every tenth level is larger, with wings of light. **An achievement** has a smaller one in purple, **a new standing** with a faction a smaller one still in green. One at a time, never
-  behind a card: a quest board you were handing in at comes back 2.6 s after a level.
+  What's seen and heard (Steve 2026-12-27; `src/ui/ding.ts`): WoW's pillar of light. Light gathers at your feet, then, as the drum lands, a curtain of gold streaks goes up round you, white hot at the foot, with one thin
+  beam shooting up out of it and two ribbons of light winding up round that, and the level's number is struck on to the screen. **An achievement** has the same pillar smaller in purple, **a new standing** with a faction
+  smaller still in green. One at a time, never behind a card: a quest board you were handing in at comes back 2.6 s after a level.
 - **Level power:** with that Strength, your damage grows **×1.5 every six levels** (the same as enemies' health over six levels), so a fight with a mob of your own level
   takes about the same number of hits at every level; a zone's mobs rise with you only as far as its range (below), so you outgrow a zone as
   you level. A camp mob of your level takes about **twenty-four swings' worth** (enemy health is tripled for the WoW-style

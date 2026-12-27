@@ -904,7 +904,7 @@ async function start() {
   /** `ding`: a level's or a new standing's, its light and sound with it (ding.ts); a level's `text` is its number. */
   const showBanner = (text: string, sub = '', ach?: Achievement, ding?: 'level' | 'standing') => {
     banner.innerHTML = ach
-      ? `<i class="emb">${gameIcon('trophy')}</i><small class="kind">Achievement earned · ${worth(ach)} points</small><span class="t">${ach.name}</span><span class="what">${ach.line}</span>${titleFor(ach.id, profile.cls) ? `<span class="wtitle">Title: ${titleFor(ach.id, profile.cls)!.text}</span>` : ''}`
+      ? `<i class="emb">${gameIcon('trophy')}</i><small class="kind">Achievement earned</small><span class="t">${ach.name}</span><span class="what">${ach.line}</span>${titleFor(ach.id, profile.cls) ? `<span class="wtitle">Title: ${titleFor(ach.id, profile.cls)!.text}</span>` : ''}`
       : ding === 'level' ? `<i class="rays"></i><span class="t lv">Level</span><span class="num"><span class="t">${text}</span><b>${text}</b></span>${sub ? `<small>${sub}</small>` : ''}`
       : `<span class="t">${text}</span>${sub ? `<small>${sub}</small>` : ''}`;
     banner.classList.toggle('levelup', !!sub && !ach && !ding); banner.classList.toggle('ach', !!ach);

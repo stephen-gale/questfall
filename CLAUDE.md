@@ -27,7 +27,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   (`scripts/moves.mjs`), fitted to its own stance by `moveOf` (`src/ui/moves.ts`). When each clip's blow lands is `BEATS` there, measured. How each kind walks, runs, lies dead and
   fights bare-handed is `src/ui/gaits.ts`, **written by** `GAITS=1 node scripts/clipAudit.mjs <ids>`: run it for a new or rebuilt mob, and look at its sheet (`OUT=`). What the player's body does for
   each skill: `src/ui/skillMoves.ts` (a new skill needs its row); `__cast(id)` under `#autotest` presses any skill.
-- **Dings** (Steve 2026-12-27): `src/ui/ding.ts`, one effect in three sizes (`DING`: a level gold, an achievement purple, a new standing green). The light, the drum, the buzz and the banner all land `DING.land` s in: move one, move all (`u_levelUp`, `build-sfx.py`; `#banner.ding`, `style.css`). `__ding('achieve' | 'standing')` under `#autotest`.
+- **Dings** (Steve 2026-12-27): `src/ui/ding.ts`, WoW's pillar of light in three sizes, nothing more (Steve: no runes, wings or rings; `DING`: a level gold, an achievement purple, a new standing green). The light, the drum, the buzz and the banner all land `DING.land` s in: move one, move all (`u_levelUp`, `build-sfx.py`; `#banner.ding`, `style.css`). `__ding('achieve' | 'standing')` under `#autotest`.
 - Feel first: hits need hit-stop, flash, sparks, sound, shake and a buzz; enemy attacks need a readable wind-up.
 - Steve plays on an Android phone in portrait, one-handed: design for 393 × 744 first, tap targets at least 44 px,
   every control reachable by one thumb: a Diablo Immortal-style cluster in the bottom-right corner (big Strike, ability
