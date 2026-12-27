@@ -27,7 +27,7 @@ import { contactOf, giverOf, inWordsOf, questStory, riserOf, slayLine, wardenOf,
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { GUARDIANS, guardianIn } from './engine/guardians';
-import { shownHealth, shownWeapon, SHARED, PROFESSIONS, REPUTATION, RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { shownHealth, shownWeapon, SHARED, PROFESSIONS, REPUTATION, RIVAL, RIFT, STARTER, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { TREE_BACK, talentIcon } from './ui/talentIcons';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions';
 import { companionIcon } from './ui/companion';
@@ -86,6 +86,9 @@ import { RUN_VERSION, loadRun, saveRun, staleRun, type RunSave } from './ui/runS
 import { heroLine, hhmm, losses, parseStats, purse } from './ui/dashboard';
 import { CharStage, RACE_SCENE, stageAhead } from './ui/charStage';
 import { activeId, canMake, characters, changeRace, changeSex, deleteCharacter, dropTestCharacter, isStale, newborn, newCharacter, newcomer, renameCharacter, selectCharacter, untouched } from './ui/roster';
+
+/** A zone's level in words: a starting zone's, which rises with you, as its whole range, so it reads the same whatever level you are (Steve 2026-12-27). */
+const levelWords = (k: ZoneKind) => { const l = ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]; return `Level ${l === 1 ? `1–${STARTER}` : l}`; };
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 /** An element's words, set only when they change: set every frame, even to the same, they have the whole page laid out again. */
@@ -1043,7 +1046,7 @@ async function start() {
   const cityIcon = (c: City) => `<i class="zi"><img src="${asset(`zones/${c}.webp`)}" alt=""></i>`;
   const zoneIcon = (k: ZoneKind) => k === 'town' ? `<i class="zi city">${gameIcon('faction_alliance')}</i>` : `<i class="zi"><img src="${asset(`zones/${k}.webp`)}" alt=""></i>`; // (painted a zone to each look: a zone without its own has its look's)
   /** A zone's level, in its colour for you, and `more` after it. */
-  const levelLine = (k: ZoneKind, more = '') => { const l = zoneLevelOf(state, k); return `<span class="zl"><i class="con ${con(l, state.level)}">Level ${l}</i>${more && ` · ${more}`}</span>`; };
+  const levelLine = (k: ZoneKind, more = '') => { const l = zoneLevelOf(state, k); return `<span class="zl"><i class="con ${con(l, state.level)}">${levelWords(k)}</i>${more && ` · ${more}`}</span>`; };
   /** The flight master's filters (Steve 2026-12-26), named after WoW's quest difficulties: the zones of a colour shown, only
    *  Normal till you tick more; kept on this device. */
   const HARDNESS: [Con, string][] = [['skull', 'Impossible'], ['red', 'Difficult'], ['white', 'Normal'], ['green', 'Easy'], ['grey', 'Trivial']];
@@ -1911,7 +1914,7 @@ async function start() {
   const loreScreen = (at?: WildKind) => {
     statsBtn.classList.add('hidden');
     show(`${topBar('Lore Library')}<div class="scroll">${REGIONS.map(r => `<details class="achcat lorecat" data-region="${r.id}"${openLore.has(r.id) ? ' open' : ''}><summary><b>${esc(r.of.replace(/^the /, ''))}</b><span>${(r.zones as WildKind[]).filter(canRead).length} / ${r.zones.length}</span></summary>
-      <div class="achlist">${(r.zones as WildKind[]).map(k => canRead(k) ? `<button class="loreplace" data-lore="${k}">${zoneIcon(k)}<b>${esc(BIOME_LABEL[k])}</b><span>Level ${ZONE_LEVEL[k]}</span></button>`
+      <div class="achlist">${(r.zones as WildKind[]).map(k => canRead(k) ? `<button class="loreplace" data-lore="${k}">${zoneIcon(k)}<b>${esc(BIOME_LABEL[k])}</b><span>${levelWords(k)}</span></button>`
         : `<button class="loreplace shut" disabled>${zoneIcon(k)}<b>${esc(BIOME_LABEL[k])}<small>${esc(loreLock(k))}</small></b><i class="lock" aria-label="Locked"></i></button>`).join('')}</div></details>`).join('')}
       <button id="back">Back</button></div>`);
     overlay.querySelectorAll<HTMLDetailsElement>('.lorecat').forEach(d => d.addEventListener('toggle', () => { if (d.open) openLore.add(d.dataset.region!); else openLore.delete(d.dataset.region!); }));
