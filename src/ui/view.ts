@@ -2726,7 +2726,7 @@ export class View {
           break;
         }
         case 'companion': this.fx.ring(at(e.pos.x, e.pos.z, 0.1), 1.6, 0xffe08a, 0.5, 0.35); this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.7), new THREE.Vector3(0, 1, 0), 24, 0xffe9a8); this.companion.cheer(); break;
-        case 'levelUp': sfx.ding(); buzz([10, 60, 15, 50, 25, 110, 110, 50, 50, 50, 160]); this.fx.dings.play('level', this.where, e.level % 10 === 0); this.cheer = true; this.companion.cheer(); break; // (the buzz building, then landing with the light)
+        case 'levelUp': sfx.ding(); buzz([10, 60, 15, 50, 25, 110, 110, 50, 50, 50, 160]); this.fx.dings.play('level', this.where); this.cheer = true; this.companion.cheer(); break; // (the buzz building, then landing with the light)
         case 'dazed': sfx.cue('s_stun', 0.45); buzz([20, 30, 60]); this.fx.text(at(p.pos.x, p.pos.z, 0.5), 'Dazed', 'hurt'); break;
         case 'riftClear': this.rift.opening = true; setTimeout(() => sfx.portal(), 1800); /* (after the boss's horns) */ this.fx.ring(at(e.pos.x, e.pos.z), 4, 0x60b0ff, 1, 0.35); this.fx.embers(e.pos.x, e.pos.z, 2.4, 24, 0x60b0ff); break;
         case 'bossRises': sfx.bossRises(); buzz([80, 60, 120]); this.fx.kick(0.6); this.fx.ring(at(e.pos.x, e.pos.z), 3, 0x8a2aff, 1, 0.3); break;
