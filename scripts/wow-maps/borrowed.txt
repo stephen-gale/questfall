@@ -6,7 +6,6 @@ Northshire Valley
 Crystal Lake
 Hogger's Hollow
 # haunted
-Brightwood Grove
 The Darkened Bank
 The Hushed Bank
 # westfall
@@ -18,13 +17,8 @@ Stonewatch Falls
 Redridge Canyons
 Lakeridge Highway
 # dunmorogh
-Coldridge Valley
-Gol'Bolar Quarry
 Brewnall Village
-Helm's Bed Lake
 Chill Breeze Valley
-Shimmer Ridge
-Amberstill Ranch
 # lochmodan
 Stonewrought Dam
 The Loch
@@ -33,11 +27,6 @@ Valley of Kings
 Grizzlepaw Ridge
 # wetlands
 Thandol Span
-Saltspray Glen
-Sundown Marsh
-The Green Belt
-Ironbeard's Tomb
-Black Channel Marsh
 Mosshide Fen
 Thelgen Rock
 Bluegill Marsh
@@ -60,7 +49,6 @@ Skulk Rock
 Shadra'Alor
 Plaguemist Ravine
 Valorwind Lake
-Aerie Peak
 # silverpine
 The Skittering Dark
 Beren's Peril
@@ -69,10 +57,8 @@ The Dead Fields
 The Shining Strand
 North Tide's Hollow
 # tirisfal
-The Bulwark
 Whispering Gardens
 Brightwater Lake
-Stillwater Pond
 Nightmare Vale
 Venomweb Vale
 Ruins of Lordaeron
@@ -80,16 +66,13 @@ The Zeppelin Tower
 # plague
 The Weeping Cave
 Thondroril River
-The Bulwark
 Uther's Tomb
 # epl
 The Undercroft
-Corin's Crossing
 Lake Mereldar
 Pestilent Scar
 The Infectis Scar
 Blackwood Lake
-Terrordale
 # badlands
 Apocryphan's Rest
 Lethlor Ravine
@@ -131,13 +114,11 @@ The Master's Cellar
 Lake Nazferiti
 Rebel Camp
 Zuuldaia Ruins
-Crystalvein Mine
 Ruins of Jubuwal
 Mistvale Valley
 Venture Co. Base Camp
 Gurubashi Arena
 # teldrassil
-Lake Al'Ameth
 Wellspring Lake
 Pools of Arlithrien
 Darnassus
@@ -149,7 +130,6 @@ Mist's Edge
 The Shrine of Aessina
 Fire Scar Shrine
 The Howling Vale
-Mystral Lake
 Fallen Sky Lake
 Night Run
 Felfire Hill
@@ -157,8 +137,6 @@ Warsong Lumber Camp
 # canyons
 Webwinder Path
 Windshear Crag
-Mirkfallon Lake
-Grimtotem Post
 Boulderslide Ravine
 Sishir Canyon
 Cragpool Lake
@@ -166,12 +144,9 @@ Cragpool Lake
 Far Watch Post
 Boulder Lode Mine
 The Sludge Fen
-The Forgotten Pools
 Lushwater Oasis
-The Stagnant Oasis
 Field of Giants
 The Merchant Coast
-Grol'dom Farm
 # durotar
 Thunder Ridge
 Skull Rock
@@ -189,7 +164,6 @@ Palemane Rock
 The Golden Plains
 # thousandneedles
 Darkcloud Pinnacle
-Splithoof Crag
 The Great Lift
 Tahonda Ruins
 Whitereach Post
@@ -219,7 +193,6 @@ Southbreak Shore
 Abyssal Sands
 Steamwheedle Port
 Sandsorrow Watch
-The Gaping Chasm
 Eastmoon Ruins
 Waterspring Field
 Valley of the Watchers
@@ -228,7 +201,6 @@ Southmoon Ruins
 Fire Plume Ridge
 Lakkari Tar Pits
 Terror Run
-The Marshlands
 Ironstone Plateau
 The Eastern Pylon
 The Western Pylon
@@ -248,7 +220,6 @@ Bloodvenom Falls
 Shatter Scar Vale
 Jadefire Glen
 # snow
-Frostsaber Rock
 Darkwhisper Gorge
 Lake Kel'Theril
 Frostwhisper Gorge
@@ -256,13 +227,11 @@ Mazthoril
 The Hidden Grove
 Moon Horror Den
 # moonglade
-Lake Elune'ara
 The Moon Bridge
 Glade of the Sleepers
 # borean
 Riplash Strand
 Coldrock Quarry
-Death's Stand
 Bor'gorok Outpost
 The Mammoth Plains
 Steeljaw's Caravan
@@ -272,7 +241,6 @@ Vengeance Landing
 Gjalerbron
 Ember Clutch
 Baelgun's Excavation Site
-Steel Gate
 Explorers' League Outpost
 Vibrant Glade
 Apothecary Camp
@@ -284,16 +252,12 @@ Light's Trust
 Indu'le Village
 Lake Indu'le
 # grizzly
-Drak'Tharon Keep
 Venture Bay
-Zeb'Halak
 Ursoc's Den
 # zuldrak
 Zim'Torga
 Ebon Watch
-Light's Breach
 Thrym's End
-Zol'Maz Stronghold
 Drak'Tharon Overlook
 # sholazar
 River's Heart
@@ -315,9 +279,6 @@ Sparksocket Minefield
 The Bombardment
 Valley of Echoes
 The Weeping Quarry
-The Broken Front
-Death's Rise
-The Conflagration
 # crystalsong
 Forlorn Woods
 The Decrepit Flow
@@ -328,7 +289,6 @@ The Forest of Shadows
 Glacial Falls
 # hellfire
 The Dark Portal
-Expedition Armory
 # zangarmarsh
 The Hewn Bog
 # terokkar
