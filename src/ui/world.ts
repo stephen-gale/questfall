@@ -1,3 +1,4 @@
+import { stirred, stirring } from './stirring';
 import { baked } from './bake';
 import { asset } from './asset';
 import { doorwayMaterial, splitDoorways } from './doorway';
@@ -360,7 +361,9 @@ function parts(kind: string, g: GLTF) {
     if (live?.living) { const lit = livingMaterial(); placed(lit); lit.customProgramCacheKey = () => 'see-living'; list.push({ geometry: live.living, material: lit, matrix: new THREE.Matrix4() }); }
     if (live?.flames) list.push({ geometry: live.flames, material: flameMaterial(), matrix: new THREE.Matrix4() });
     const rest = live ? live.rest : doors?.rest ?? own;
-    if (rest) list.push({ geometry: rest, material, matrix });
+    const stirs = rest && !al?.lift ? stirred(al?.file ?? kind, rest, matrix) : null; // (its banners, flags and sails: stirring.ts)
+    if (stirs) { stirring(material, stirs.mill); list.push({ geometry: stirs.geometry, material, matrix: new THREE.Matrix4() }); }
+    else if (rest) list.push({ geometry: rest, material, matrix });
   });
   if (!isGear(kind)) paintHeights(list);
   const role = paintRole(bare(kind), aliasOf(kind)?.file ?? kind), k = aliasOf(kind)?.lift ? 1 + LIFT_AT * (LIFT_BY - 1) : 1;

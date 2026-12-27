@@ -17,6 +17,7 @@ import * as THREE from 'three';
 import type { DungeonKind, Scene } from '../engine/world';
 import { lookOf } from '../engine/maps';
 import { HAZE, HAZE_GLSL, lightUp, setNight } from './light';
+import { TREAD_GLSL, treadUniforms } from './tread';
 
 // ---- the settings ----
 
@@ -437,12 +438,12 @@ export function windOf(file: string): number {
  *  bends as one). */
 export function windy(mat: THREE.Material, k: number) {
   const before = mat.onBeforeCompile.bind(mat);
-  const kU = { value: k };
+  const kU = { value: k }, low = k > 0.02; // (low: what you can push through)
   mat.onBeforeCompile = (sh, r) => {
     before(sh, r);
     if (!sh.vertexShader.includes('tWorld.y += terrainH(tWorld.xz);')) return;
-    sh.uniforms.uWindT = U.time; sh.uniforms.uWindK = kU;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWindT;\nuniform float uWindK;')
+    sh.uniforms.uWindT = U.time; sh.uniforms.uWindK = kU; if (low) treadUniforms(sh);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nuniform float uWindT;\nuniform float uWindK;\n${low ? TREAD_GLSL : ''}`)
       .replace('tWorld.y += terrainH(tWorld.xz);', `{
 #ifdef USE_INSTANCING
   vec3 wRoot = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
@@ -454,12 +455,13 @@ export function windy(mat: THREE.Material, k: number) {
   float wGust = 0.65 + 0.35 * sin(uWindT * 0.31 + wRoot.x * 0.02 + wRoot.z * 0.015);
   float wFl = 0.25 * sin(uWindT * 3.7 + tWorld.x * 1.9 + tWorld.y * 1.3 + tWorld.z * 1.7);
   tWorld.x += wB * wGust * (0.8 * sin(wP) + 0.35 + wFl);
-  tWorld.z += wB * wGust * (0.5 * cos(wP * 0.83) + 0.15 + wFl * 0.6);
+  tWorld.z += wB * wGust * (0.5 * cos(wP * 0.83) + 0.15 + wFl * 0.6);${low ? `
+  vec2 wTrod = treadOf(tWorld.xz); float wUp = min(1.0, wH * 1.1); tWorld.xz += wUp * (wTrod * 0.42 + vec2(0.13, 0.06) * gustOf(wRoot.xz)); tWorld.y -= wH * 0.35 * min(1.0, length(wTrod));` : ''}
 }
 tWorld.y += terrainH(tWorld.xz);`);
   };
   const key = mat.customProgramCacheKey.bind(mat);
-  mat.customProgramCacheKey = () => key() + 'wind';
+  mat.customProgramCacheKey = () => key() + (low ? 'windlow' : 'wind');
   mat.needsUpdate = true;
 }
 

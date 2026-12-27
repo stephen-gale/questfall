@@ -64,6 +64,7 @@ import { SLOTS_HELD, loadoutOf, setFor, withSkill, type Loadout } from './ui/loa
 import { LOCAL_NAMES } from './ui/localNames';
 import { IDENTITY, SYNERGY, ownBleed, SKILLS, skillOf, type GroundDef, type Skill } from './engine/skills';
 import { setsWorn } from './ui/gearLook';
+import { biteOf, drawBite } from './ui/bite';
 import { fetchWorn } from './ui/tierSets';
 import { heroOf } from './ui/physique';
 import { figureFor, loadModels, request, requestAhead, type ModelKey } from './ui/models';
@@ -95,7 +96,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const write = (el: HTMLElement, to: string) => { if (el.textContent !== to) el.textContent = to; };
 const canvas = $<HTMLCanvasElement>('game');
 const overlay = $('overlay'), banner = $('banner');
-const buttonsEl = $('buttons'), frames = $('frames'), rageFill = $('ragefill'), hpFill = $('hpfill'), hpText = $('hptext'), lvl = $('lvl'), xpFill = $('xpfill');
+const buttonsEl = $('buttons'), frames = $('frames'), rageFill = $('ragefill'), hpFill = $('hpfill'), hpBite = $('hpbite'), tgtBite = $('tgtbite'), hpText = $('hptext'), lvl = $('lvl'), xpFill = $('xpfill');
 /** The time of day under the minimap (the phone's own clock), each minute. */
 { const el = $('clock'), tick = () => { const d = new Date(); el.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }; tick(); setInterval(tick, 10000); }
 const questsEl = $('quests'), hearthBtn = $('hearth'), bagBtn = $('bagbtn'), autoRunBtn = $('autorun'), lootBtn = $('loot'), targetEl = $('target'), tgtFill = $('tgtfill'), tgtHp = $('tgthp'), tgtName = $('tgtname'), tgtLvl = $('tgtlvl'), castbar = $('castbar'), errEl = $('err'), questCard = $('questcard'), deathBox = $('deathbox');
@@ -2740,7 +2741,7 @@ async function start() {
     const c = con(e.level, state.level);
     write(tgtLvl, c === 'skull' ? '??' : String(e.level)); tgtLvl.className = `con ${c}`;
     tgtName.className = `${PASSIVE.includes(e.type) ? 'neutral' : e.rival ? 'rival' : `con ${c}`}${foeName(e).length > 13 ? ' long' : ''}`; // (its name in its level's colour, as the level: white in range, green below, red above; yellow for those that leave you be, as WoW's; a rival's always red)
-    tgtFill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`;
+    tgtFill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`; drawBite(tgtBite, biteOf(`${e.id} target`, Math.max(0, e.hp / e.maxHp), performance.now() / 1000));
     write(tgtHp, shownHealth(e.hp, e.maxHp, mightOf(e)).join(' / '));
     // Its debuffs under its health, as over its bar (Rend, Sunder Armor; the Archer's Serpent Sting, Hunter's Mark).
     const db = view.debuffsOf(e.id), dk = rowKey(e.id, db);
@@ -2797,15 +2798,15 @@ async function start() {
   // target only): its name, a red health bar (yellow for those that leave you be) and its level in a box on the right,
   // where its own little bar was; the quest's sword on a medal on the left for one the quest wants; a
   // caster's spell winding up in a cast bar under it; and its debuffs under that (Steve 2026-12-19). Your target's is lit (gold name, full strength), the others' bars dimmed.
-  type Plate = { el: HTMLElement; nm: HTMLElement; fill: HTMLElement; lv: HTMLElement; q: HTMLElement; cb: HTMLElement; cbFill: HTMLElement; cbName: HTMLElement; db: HTMLElement; key: string; dbKey: string; cast: string };
+  type Plate = { el: HTMLElement; nm: HTMLElement; fill: HTMLElement; bite: HTMLElement; lv: HTMLElement; q: HTMLElement; cb: HTMLElement; cbFill: HTMLElement; cbName: HTMLElement; db: HTMLElement; key: string; dbKey: string; cast: string };
   const platesEl = $('plates'), plates: Plate[] = [];
   const newPlate = (): Plate => {
     const el = document.createElement('div');
     el.className = 'plate';
-    el.innerHTML = `<span class="db"></span><span class="nm"></span><div class="pb"><i></i></div><b class="lv"></b><i class="q">${gameIcon('strike')}</i><div class="cb"><i></i><span></span></div>`;
+    el.innerHTML = `<span class="db"></span><span class="nm"></span><div class="pb"><u class="bite"></u><i></i></div><b class="lv"></b><i class="q">${gameIcon('strike')}</i><div class="cb"><i></i><span></span></div>`;
     platesEl.append(el);
     const q = <T extends HTMLElement>(sel: string) => el.querySelector<T>(sel)!;
-    return { el, nm: q('.nm'), fill: q('.pb i'), lv: q('.lv'), q: q('.q'), cb: q('.cb'), cbFill: q('.cb i'), cbName: q('.cb span'), db: q('.db'), key: '', dbKey: '', cast: '' };
+    return { el, nm: q('.nm'), fill: q('.pb i'), bite: q('.pb .bite'), lv: q('.lv'), q: q('.q'), cb: q('.cb'), cbFill: q('.cb i'), cbName: q('.cb span'), db: q('.db'), key: '', dbKey: '', cast: '' };
   };
   /** Casters whose spell was broken off (the 'interrupted' event), and when (the tick): their cast bar shows
    *  "Interrupted" a moment (PLATES.broken s of game time). */
@@ -2851,7 +2852,7 @@ async function start() {
       }
       pl.nm.hidden = bare(e);
       pl.q.hidden = !questMob(state, e);
-      pl.fill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`;
+      pl.fill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`; drawBite(pl.bite, biteOf(`${e.id}`, Math.max(0, e.hp / e.maxHp), performance.now() / 1000)); // (what a blow took, pale a moment: bite.ts)
       // Its debuffs under it (under its cast bar while it casts), your target's too.
       const db = view.debuffsOf(e.id).filter(d => !popping(e.id, d)), dk = rowKey(e.id, db); // (one still popping up over it joins them as it lands)
       if (dk !== pl.dbKey) { pl.dbKey = dk; pl.db.innerHTML = debuffRow(e.id, db); }
@@ -3155,7 +3156,7 @@ async function start() {
     setAmbience(scape, state.place === 'town', home ? { fire: Infinity, church: Infinity } : nearSounds(), home ? false : paused || state.phase !== 'fight', home); // (on the home screens, only a fire crackling softly)
     // HUD.
     const p = state.player, hp = Math.max(0, p.hp);
-    hpFill.style.width = `${hp / p.maxHp * 100}%`; write(hpText, shownHealth(hp, p.maxHp, state.level, 'you').join(' / '));
+    hpFill.style.width = `${hp / p.maxHp * 100}%`; drawBite(hpBite, biteOf('you', hp / p.maxHp, performance.now() / 1000)); write(hpText, shownHealth(hp, p.maxHp, state.level, 'you').join(' / '));
     hpFill.parentElement!.classList.toggle('low', hp < p.maxHp * 0.3);
     // The Hunter's pet: its family's icon and its health under hers (greyed while it's fallen).
     const pet = state.pet, pf = $('petframe');

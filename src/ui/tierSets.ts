@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { asset } from './asset';
 import { loadGltf, type Figure } from './models';
 import { figureHeights, paintFigure } from './paint';
+import { cloaked } from './cloak';
 import { buildOf, heroOf, skin } from './physique';
 import { tessellateScene } from './tessellate';
 import { ARMOUR_SLOTS, type ClassId, type GearSlot, type SetTier } from '../engine/loot';
@@ -99,6 +100,7 @@ function bind(f: Figure, piece: THREE.Object3D | undefined, shaven = false): THR
     s.name = piece.name; s.castShadow = true; s.frustumCulled = false;
     f.body.add(s);
     s.bind(new THREE.Skeleton(m.skeleton.bones.map(b => bones.get(b.name)!), m.skeleton.boneInverses), m.bindMatrix);
+    if (/chest$/.test(piece.name)) cloaked(f.body, s); // (its cape blows about: cloak.ts)
     out.push(s);
   });
   return out;
