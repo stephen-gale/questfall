@@ -1482,7 +1482,7 @@ block button, no parry window.
   the board". With its first quests taken it's told to "Check your map for quests", the minimap pulsing gold, till the map's
   opened or a quest is under way (a mob slain that one asks for is enough). Its first quest done, out of the settlement: "Quest complete! Use your Hearthstone to return to town", the Hearthstone ringed in gold; back in it, "Hand in
   at the bounty board", the gold arrow to the board (Steve 2026-12-26).
-  The first time a new character (below level 10) presses the big button while it cools: "Charge has a 5 second cooldown"; the first time any move is pressed without the
+  The first time a new character (below level 10) presses the big button while it cools: "Charge has a cooldown"; the first time any move is pressed without the
   resource for it: "Not enough Rage. Use Charge to generate" (the names and the resource their own), each for 4 s, the big button lit, in place of the red error (Steve 2026-12-26).
   What's been done counts for every character on the
   device; one already at level 10 when hints came in is past them all. Settings → Gameplay: **Helper tips** off hides them,

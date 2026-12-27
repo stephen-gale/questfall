@@ -915,8 +915,8 @@ async function start() {
   const teach = (id: AbilityId, why: string) => {
     const which = why.startsWith('Not enough') ? 'short' : id === BIG && why === 'Ability is not ready yet.' ? 'cool' : null;
     if (!which || !tipsOn() || state.level >= HINT.veteran || profile.hints?.includes(which)) return false;
-    const cd = secs(mods(state).cooldown(BIG)), res = RES[barOf(CLS, state.style)];
-    usedBuilding(which); told = { left: HINT.told, words: which === 'cool' ? `${NAMES[BIG]} has ${/^(8|11|18)/.test(cd) ? 'an' : 'a'} ${cd} second cooldown` : `Not enough ${res}\nUse ${NAMES[BIG]} to generate` };
+    const res = RES[barOf(CLS, state.style)];
+    usedBuilding(which); told = { left: HINT.told, words: which === 'cool' ? `${NAMES[BIG]} has a cooldown` : `Not enough ${res}\nUse ${NAMES[BIG]} to generate` };
     return true;
   };
   /** Pressed too soon: the reason. */
