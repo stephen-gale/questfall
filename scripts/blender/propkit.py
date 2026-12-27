@@ -26,7 +26,7 @@ class Paint:
 class Kit:
     def __init__(self, name, seed=1):
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        self.name, self.r, self.parts = name, random.Random(seed), []
+        self.name, self.r, self.parts = name, random.Random(seed), []; self.lumps = set()  # (parts that are balls, rocks and tubes: matter.py)
         self.lo_z, self.hi_z = 0.0, 1.0
 
     # ---- primitives (each returns a bmesh in world space, painted at export) ----
@@ -72,6 +72,7 @@ class Kit:
         for v in bm.verts: v.co = Vector((v.co.x * scale[0], v.co.y * scale[1], v.co.z * scale[2]))
         self._place(bm, loc, rot)
         if jitter: self._jitter(bm, jitter)
+        self.lumps.add(id(bm))
         return self._add(bm, paint, foot)
 
     def rock(self, r, loc=(0, 0, 0), scale=(1, 1, 0.7), paint=None, rough=0.28, sink=0.25, sub=1):
@@ -84,6 +85,7 @@ class Kit:
             v.co = Vector((v.co.x * scale[0] * d, v.co.y * scale[1] * d, v.co.z * scale[2] * d))
         loc = Vector(loc)
         self._place(bm, (loc.x, loc.y, loc.z + r * scale[2] * (0.5 - sink)), (self.r.random() * 40 - 20, self.r.random() * 40 - 20, self.r.random() * 360))
+        self.lumps.add(id(bm))
         return self._add(bm, paint, None)
 
     def tube(self, pts, radii, paint=None, n=7, cap=True, flat=None, twist=0.0, spin=0.0):
@@ -113,6 +115,7 @@ class Kit:
             if radii[0] > 1e-4: bm.faces.new(list(reversed(rows[0])))
             if radii[-1] > 1e-4: bm.faces.new(rows[-1])
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        self.lumps.add(id(bm))
         return self._add(bm, paint, None)
 
     def plane(self, size, loc=(0, 0, 0), rot=(0, 0, 0), paint=None, sub=0, sag=0.0, jitter=0.0):
@@ -161,6 +164,7 @@ class Kit:
             bmesh.ops.transform(c, matrix=Matrix.Scale(-1, 4, (1, 0, 0)), verts=c.verts[:])
             bmesh.ops.reverse_faces(c, faces=c.faces[:])
             self.parts.append((c, paint, foot))
+            if id(bm) in self.lumps: self.lumps.add(id(c))
 
     # ---- painting and export ----
     def _paint(self, obj, paint, z0, z1):
@@ -209,8 +213,8 @@ class Kit:
 
     def export(self, out_dir, fix_ground=False):
         mats = {}; of = matters()
-        def mat_for(paint):
-            key = ('glow', paint.glow) if paint.glow else ('body', of.get(id(paint), ''))
+        def mat_for(paint, lump=False):
+            key = ('glow', paint.glow) if paint.glow else ('body', of(paint, lump))
             if key in mats: return mats[key]
             name = f'{self.name}_glow' if paint.glow and len([k for k in mats if k[0] == 'glow']) == 0 else (f'{self.name}_glow{len(mats)}' if paint.glow else self.name + ('~' + key[1] if key[1] else ''))
             m = bpy.data.materials.new(name); m.use_nodes = True
@@ -228,14 +232,14 @@ class Kit:
         for i, (bm, paint, foot) in enumerate(self.parts):
             paint = paint or Paint('#888888')
             if not paint.glow and not paint.smooth and paint.refine: self._refine(bm, getattr(self, 'fine', 0.6))
-            me = bpy.data.meshes.new(f'p{i}'); bm.to_mesh(me); bm.free()
+            lump = id(bm) in self.lumps; me = bpy.data.meshes.new(f'p{i}'); bm.to_mesh(me); bm.free()
             for p in me.polygons: p.use_smooth = paint.smooth
             o = bpy.data.objects.new(f'p{i}', me); bpy.context.scene.collection.objects.link(o)
             # (Each part's own gradient runs over its own height, but never lighter than the whole piece's top.)
             pz = [v.co.z for v in me.vertices]
             lo, hi = min(pz), max(pz)
             self._paint(o, paint, min(lo, z0 + (hi - lo) * 0.0), max(hi, lo + 0.5))
-            me.materials.append(mat_for(paint))
+            me.materials.append(mat_for(paint, lump))
             objs.append(o)
         bpy.ops.object.select_all(action='DESELECT')
         for o in objs: o.select_set(True)

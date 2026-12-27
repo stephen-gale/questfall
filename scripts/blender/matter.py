@@ -3,7 +3,7 @@
 # A paint made with `Paint(...)` is a natural thing's (rock, earth, snow), a `Stone`'s is laid blocks; those made with `P(...)`
 # are told by name here, plain (plaster, cloth, hide, bone, metal) unless listed. Greens and what isn't found keep the guess.
 # The export names each one's material `<model>~<matter>`; scripts/landmarks.mjs puts it in the corners' alpha; paint.ts draws it.
-import sys
+import re, sys
 
 WOOD = set('''ANCD ANCW APFRAME BARKB BEARD BEARW BOGW DMAWP DOCKW FANGD FANGW FORDW GATET GATEW GLOOMW GWOOD HALFW HWOOD INNW LOGD LOGEND LOGW MAULW
 MAWWOOD MUDW NCAP NTIMB NWOOD OLDWOOD PLANK RATWOOD ROWET ROWEW RUSTW SHEDW SLATS SMOKE SPEARD SPEARF SPEARW STAKEW STRATW SWWOOD THATCHN TIMBER
@@ -15,15 +15,37 @@ BARK = set('VORD GREYBARK PALEBARK WTRUNK IRONT PILLB'.split())  # (trunks big e
 SMOOTH = set('SHELL'.split())  # (`Stone`s that aren't laid in blocks: the Draenei's domes)
 
 
+# The older scripts name their paints by what they are, and use `Paint(...)` for all of it: read from the name. Short names (`W`, `ST`) say
+# nothing, so they keep the guess, unless the part is a lump or a tube of rock.
+WOODY = re.compile(r'WOOD|^LOG(?!_END)|PLANK|BARK|TRUNK|TIMBER|POLE|STAKE|TWIG|STICK|DECK|^HULL|^POST|BEAM|FENCE_W|MASK|TIKI|TOTEM|ROOT|^PALM$|THORN(?!ROCK)|BRIAR|HUSK|NEST|^CTREE|WEATHER|DEADSN|HFROCK')
+CLOTHY = re.compile(r'BONE(?!ST)|HIDE|CANVAS|CLOTH|SNOW|DRIFT|^ICE(?!RO)|FROST|GOLD|BRASS|BRONZE|COPPER|IRON|STEEL|METAL|ROPE|SAIL|TENT|BANNER|FLAG|LEATHER|FUR|TUSK|IVORY|CREAM|PLASTER'
+                    r'|EGG|WAX|WEB|CORAL|^HORN|PUMPKIN|GILT|FEATHER|PELT|CHITIN|CARAP|APPLE|SHROOM|FUNGUS|^CAP|STEM|GILL|POD|BALLOON|SHIELD|PAINT|LEAD|TRED|^RED$|^BLUE$|GLAIVE|BLADE|CROCK|SACK|WHALE|SCALE|HAY|STRAW|CHAIN|SHADOW')
+STONY = re.compile(r'STONE|SANDST|^MOON|^KEEP|^TIER|JADE|TITAN|^ELF|MARB|CRYPT|WALL|TROLL|BRICK|^PILL|KNEP|DWARF|GREYR|^SCAR|RUNEST')
+ROCKY = re.compile(r'ROCK|CRAG|BASALT|^MESA|^ASH|^SAND$|EARTH|DIRT|MUD|SOIL|SHORE|CRUST|OBSID|SALT|MINERAL|HILL|TAR')
+GREENS = re.compile(r'MOSS|LEAF|IVY|VINE|GRASS|BUSH|HEDGE|PINE|FROND|WEED|TURF|CROWN|FIR$|CYP|WHEAT|REED|ROOF|TILE|THATCH|SHINGLE')
+
+
 def matters():
-    """Each paint in the landmarks' scripts (by id) and what it's of."""
-    out = {}
+    """What a paint makes a part of: asked as (paint, whether the part's a lump or a tube); '' where only its colour can say."""
+    new, out = 'human' in sys.modules, {}  # (scripts on human.py's kit tell stone from rock by its type)
     for mod in list(sys.modules.values()):
-        for name, v in list(getattr(mod, '__dict__', {}).items()):
+        for name, v in [(n, q) for n, o in list(getattr(mod, '__dict__', {}).items()) for q in (o if isinstance(o, (list, tuple)) else (o,))]:
             kind = type(v).__name__
             if kind == 'Paint':
-                if name in GUESS or v.glow: continue
-                out[id(v)] = 'wood' if name in WOOD | BARK else 'stone' if name in STONE else 'rock' if v.refine else 'plain'
+                if id(v) in out or name in GUESS or v.glow: continue
+                a = b = None  # (as a block, as a lump)
+                if name in WOOD | BARK: a = 'wood'
+                elif name in STONE: a = 'stone'
+                elif GREENS.search(name): continue
+                elif WOODY.search(name): a = 'wood'
+                elif CLOTHY.search(name): a = 'plain'
+                elif ROCKY.search(name): a = 'rock'
+                elif STONY.search(name): a, b = 'rock' if new and v.refine else 'stone', 'rock'
+                elif len(name) <= 2 and not v.refine: continue
+                elif v.refine: a, b = 'rock' if new else '', 'rock'
+                else: a = 'plain'
+                out[id(v)] = (a, b or a)
             elif kind == 'Stone':
-                for p in (*v.tones, v.trim, v.foot, v.joint): out[id(p)] = 'plain' if name in SMOOTH else 'stone'
-    return out
+                for p in (*v.tones, v.trim, v.foot, v.joint): out[id(p)] = ('plain',) * 2 if name in SMOOTH else ('stone',) * 2
+    red = lambda p: not p.refine and not p.glow and p.base[0] > 3 * p.base[1]  # (hide and cloth painted on the spot: never roof tiles)
+    return lambda paint, lump: out[id(paint)][lump] if id(paint) in out else 'plain' if red(paint) else ''
