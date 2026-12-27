@@ -2834,7 +2834,7 @@ function leapOn(s: State, e: Enemy, ev: GameEvent[]) {
   const went = new Set<Enemy>();
   // (Afresh, every tick of it, on whichever hasn't got it: the Warlock's on more than one.)
   const n = s.cls === 'warlock' ? IDENTITY.curses : 1;
-  if (e.bleed > 0) for (const o of near.filter(o => o.bleed <= 0).slice(0, n)) { o.bleed = (ownBleed(s.cls) ?? ABILITIES.rend).ticks; o.bleedT = ABILITIES.rend.every; o.bleedDmg = e.bleedDmg; o.poison = e.poison; went.add(o); }
+  if (e.bleed > 0) for (const o of near.filter(o => o.bleed <= 0).slice(0, n)) { o.bleed = ABILITIES.rend.ticks; o.bleedT = ABILITIES.rend.every; o.bleedDmg = e.bleedDmg; o.poison = e.poison; went.add(o); }
   for (const d of e.dots ?? []) for (const o of near.filter(o => !o.dots?.some(x => x.id === d.id)).slice(0, n)) { festers(o, d.id, d.dmg); went.add(o); }
   for (const o of went) ev.push({ type: 'jump', from: { ...e.pos }, to: { ...o.pos } });
 }
