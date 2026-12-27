@@ -23,10 +23,12 @@ def sunspire(n):
     for x, y in ((-4.6, -4.6), (4.6, -4.6), (-3.6, -7.2), (3.6, -7.2)): k.pylon(x, y, 0.95, 90 if x < 0 else -90)
     [k.clipped(x, y, i % 3, 0.8) for i, (x, y) in enumerate(((-4.6, 1.2), (4.9, 1.8), (-5.4, 3.0), (5.2, 3.8), (-2.6, -1.9), (2.6, -1.9)))]; k.crook(-2.3, -5.6, 1, 0); k.crook(2.3, -5.6, 1, 180); return k
 
+STONEDR = P('#8c7c6a', '#a69480', 0.66, 0.25, var='#7e6e5e'); STONEDD = P('#5e5246', '#766858', 0.7, 0.25)
+
 def dathremar(n):
     """The Shrine of Dath'Remar: a stone shaft in a crown of carved leaves, its hooded head set with red glass, on a wide paved round; a
     small plaque before it."""
-    k = Quel(n, 302, ST); S = P('#8c7c6a', '#a69480', 0.66, 0.25, var='#7e6e5e'); D = P('#5e5246', '#766858', 0.7, 0.25); C = (0, 0.6)
+    k = Quel(n, 302, ST); S, D = STONEDR, STONEDD; C = (0, 0.6)
     k.lathe([(6.0, 0), (5.9, 0.34), (5.6, 0.42)], (0, 0, 0), 14, S); k.basin([(5.2, 0.4), (5.2, 0.46), (4.9, 0.46), (4.9, 0.4)], (0, 0, 0), 28, D); k.basin([(2.9, 0.4), (2.9, 0.46), (2.7, 0.46), (2.7, 0.4)], (0, 0, 0), 24, D)
     for i in range(6):
         a = i / 6 * math.tau; m = k.mark(); k.tube(spline([(2.9, 0, 0.44), (3.5, 0.6, 0.44), (4.3, 0.5, 0.44), (4.4, -0.2, 0.44), (3.8, -0.4, 0.44)], 3), 0.075, D, n=4, flat=(1, 0.5)); k.group(m, rot=(0, 0, math.degrees(a))); k.disc(0.24, (math.cos(a + 0.5) * 3.9, math.sin(a + 0.5) * 3.9, 0.47), n=8, paint=GLASS)

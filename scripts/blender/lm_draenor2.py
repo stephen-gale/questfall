@@ -231,10 +231,10 @@ def aggonar():
 
 def felpits():
     """The Fel Pits: a field of burning green slag broken by islands of black crust, falls of it down the crags behind."""
-    k = Legion('lm_fel_pits', 209); k.flowpool(0, -0.4, 6.6, 4.7, 3)
+    k = Legion('lm_fel_pits', 209); HOT = Paint('#a4f820', dark=1.0, blotch=0.3, glow=('#6cc810', 0.4)); k.flowpool(0, -0.4, 6.6, 4.7, 3, HOT)
     for x, y, a, b in ((-3.0, -1.6, 1.5, 0.7), (2.6, -2.8, 1.7, 0.7), (0.4, 0.8, 1.6, 0.7), (4.2, 0.6, 1.0, 0.6), (-4.4, 1.6, 0.9, 0.5), (-0.6, -3.6, 0.9, 0.45)): k.flowpool(x, y, a, b, x * 2, SCORCH, SCORCH, 0.12); k.rock(0.4, (x + 0.2, y + 0.1, 0.1), paint=SCORCH)
     for x, y, r, h in ((-5.6, 5.2, 2.0, 4.6), (-2.0, 5.8, 1.9, 3.4), (2.2, 5.9, 2.2, 5.2), (5.8, 4.8, 2.0, 4.0), (7.4, 1.4, 1.1, 1.9), (-7.4, 1.0, 1.1, 1.8)): k.crag(x, y, r, h, SHADEROCK)
-    for x, z, y0 in ((-3.8, 3.4, 4.3), (0.2, 3.0, 4.5), (4.1, 3.4, 4.0)): k.fin([(x, y0 + 0.7, z), (x + 0.1, y0 - 0.2, z * 0.8), (x - 0.1, y0 - 0.5, z * 0.35), (x, y0 - 1.0, 0.1)], [0.4, 0.6, 0.7, 1.1], [0.2] * 4, FELPOOL)
+    for x, z, y0 in ((-3.8, 3.4, 4.3), (0.2, 3.0, 4.5), (4.1, 3.4, 4.0)): k.fin([(x, y0 + 0.7, z), (x + 0.1, y0 - 0.2, z * 0.8), (x - 0.1, y0 - 0.5, z * 0.35), (x, y0 - 1.0, 0.1)], [0.4, 0.6, 0.7, 1.1], [0.2] * 4, HOT)
     [k.cyl(0.3 * s, 0, 1.5 * s, (x, y, 0.1), n=6, paint=FELFIRE) for x, y, s in ((-1.6, -0.6, 0.8), (4.8, -1.2, 0.9), (1.4, 2.4, 0.7), (-5.0, -0.4, 0.7), (1.0, -1.6, 0.5))]; return k
 
 def reaver():
@@ -268,6 +268,7 @@ def damnation():
     """The Altar of Damnation: a broken paved way between tall cracked blocks of blue-grey stone to an altar and a ring of violet runes,
     stone mourners to each side, violet fires on tall irons, stone benches set in rows before it."""
     k = Legion('lm_damned_altar', 212, GREYSTONE); st = k.st; G = P('#74765a', '#8e906e', 0.65, 0.3, var='#64664c')
+    RUNEV = Paint('#7c6cff', dark=1.0, glow=('#4c38e0', 0.45)); [k.basin([(r + 0.09, 0.05), (r + 0.09, 0.1), (r - 0.09, 0.1), (r - 0.09, 0.05)], (0, 1.6, 0), 36, RUNEV) for r in (2.75, 3.35)]; [k.box((0.12, 0.5, 0.05), (math.cos(a) * 3.05, 1.6 + math.sin(a) * 3.05, 0.05), rot=(0, 0, math.degrees(a) + 60 * (i % 3 - 1)), paint=RUNEV) for i, a in enumerate(j / 18 * math.tau for j in range(18))]
     k.runering(0, 2.4, 2.1, VFIRE, 8); k.lathe([(0.7, 0), (0.5, 0.5), (0.9, 0.9), (0.75, 1.0)], (0, 2.4, 0), 8, PANF); [k.fin([(math.cos(a) * 0.7, 2.4 + math.sin(a) * 0.7, 0.8), (math.cos(a) * 1.0, 2.4 + math.sin(a) * 1.0, 1.3), (math.cos(a) * 0.7, 2.4 + math.sin(a) * 0.7, 1.9)], [0.4, 0.3, 0.03], [0.12, 0.1, 0.03], PANF, side=(-math.sin(a), math.cos(a), 0)) for a in (i / 7 * math.tau for i in range(7))]; k.cyl(0.42, 0, 1.3, (0, 2.4, 0.9), n=7, paint=FIRE)
     k.box((3.4, 2.2, 0.12), (0, -0.6, 0), paint=G); k.box((2.2, 1.0, 0.8), (0, -0.4, 0.1), paint=G); k.box((2.5, 1.25, 0.2), (0, -0.4, 0.86), paint=st.trim); k.box((1.3, 0.5, 0.2), (0, -0.4, 1.06), paint=BONEP); k.ball(0.17, (-0.8, -0.4, 1.2), paint=BONEP, sub=1)
     def block(x, y, w, h, t, l=0): m = k.mark(); k.box((w, w * 0.85, h * 0.92), (0, 0, -0.2), paint=st.tones[int(abs(x) * 3) % 3], taper=0.93, jitter=0.05); k.cyl(w * 0.66, 0.05, 0.36, (0, 0, h * 0.92 - 0.22), rot=(0, 0, 45), n=4, paint=st.trim); [k.box((0.05, 0.05, h * 0.5), (q * w * 0.2, -w * 0.43, h * 0.3), rot=(0, 24 * q, 0), paint=st.joint) for q in (-1, 1)]; k.group(m, rot=(l, 0, t)); k.group(m, loc=(x, y, 0))

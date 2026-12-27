@@ -28,8 +28,10 @@ GREENS = re.compile(r'MOSS|LEAF|IVY|VINE|GRASS|BUSH|HEDGE|PINE|FROND|WEED|TURF|C
 def matters():
     """What a paint makes a part of: asked as (paint, whether the part's a lump or a tube); '' where only its colour can say."""
     new, out = 'human' in sys.modules, {}  # (scripts on human.py's kit tell stone from rock by its type)
-    for mod in list(sys.modules.values()):
-        for name, v in [(n, q) for n, o in list(getattr(mod, '__dict__', {}).items()) for q in (o if isinstance(o, (list, tuple)) else (o,))]:
+    f, held = sys._getframe(1), []  # (the older scripts export from inside the function that built it: its own paints too)
+    while f: held.append(f.f_locals); f = f.f_back
+    for own in [getattr(mod, '__dict__', {}) for mod in list(sys.modules.values())] + held:
+        for name, v in [(n, q) for n, o in list(own.items()) for q in (o if isinstance(o, (list, tuple)) else (o,))]:
             kind = type(v).__name__
             if kind == 'Paint':
                 if id(v) in out or name in GUESS or v.glow: continue
@@ -41,6 +43,8 @@ def matters():
                 elif CLOTHY.search(name): a = 'plain'
                 elif ROCKY.search(name): a = 'rock'
                 elif STONY.search(name): a, b = 'rock' if new and v.refine else 'stone', 'rock'
+                elif name in ('S', 'SD') and v.refine: a, b = 'stone', 'rock'
+                elif name in ('R', 'RK'): a = 'rock'
                 elif len(name) <= 2 and not v.refine: continue
                 elif v.refine: a, b = 'rock' if new else '', 'rock'
                 else: a = 'plain'

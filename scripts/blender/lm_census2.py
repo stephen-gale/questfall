@@ -258,7 +258,7 @@ def dragon_cave():
     rock round it scorched and slagged, huge claw scores by the mouth, bones and a broken shield strewn before it, a
     torn red banner on a pole."""
     k = Kit('lm_dragon_cave', seed=810)
-    RK = Paint('#3a3a34', top='#56564c', dark=0.5, blotch=0.4, var='#2a3a2a', freq=0.6, refine=False)
+    ROCKK = RK = Paint('#40362e', top='#62544a', dark=0.5, blotch=0.4, var='#34281f', freq=0.6, refine=False)
     for i in range(11):
         a = math.radians(-20 + i * 22)
         x, y = math.cos(a) * 5.0, 2.5 + math.sin(a) * 3.5

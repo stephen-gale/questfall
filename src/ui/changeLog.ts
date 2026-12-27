@@ -11,7 +11,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Weather: rain, thunder, sandstorms and blizzards; cloud shadows, and footprints in snow',
     'Only your Primary fills your bar, single-target moves hit one, and debuffs show time left',
     'New Rogue abilities; dodges and parries show on the body, and weapons are put away',
-    'Over 110 more landmarks, a painted zone map, and how much of each zone you\'ve done',
+    'Over 110 more landmarks and 50 older ones remade, a painted zone map, and how much of each zone you\'ve done',
     'Mobs left alone scratch, howl, sleep and talk; birds, fish, live lava and parting grass',
   ] },
   { day: '2026-12-26', lines: [

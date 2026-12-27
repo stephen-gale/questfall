@@ -16,7 +16,7 @@ import { gridNormals, soilTint, softened } from './sheets';
  *  edge's softness (m); how far past the landmark's own ground a sheet reaches (m). */
 const FOOT = { earth: 1.25, stone: 0.55, path: 1.5, px: 6, edge: 0.5, past: 2.5 };
 /** Which stand in or over water, or are a pool or a pit of their own: no earth. */
-const AFLOAT = /pool|lake|watering|jetty|boat|dock|wreck$|ship|sunken|stilt|mangrove|ooze_pit|tar_pit|float|naga|moon_bridge|thandol|dam$|geyser|waterfall|shark|slag_pit|void_rift/;
+const AFLOAT = /pool|lake|fentree|stillwater|oasis|helmsbed|watering|jetty|boat|dock|wreck$|ship|sunken|stilt|mangrove|ooze_pit|tar_pit|float|naga|moon_bridge|thandol|dam$|geyser|waterfall|shark|slag_pit|void_rift/;
 /** Built of stone, so with old paving round their feet. */
 const PAVED = /tower|azora|ilgalar|keep|abbey|chapel|cemetery|mausoleum|monastery|lordaeron|hearthglen|shadowfang|karazhan|stromgarde|alterac_ruins|remembrance|gate|wall|dalaran|temple|ruin|altar|terrace|dun_garok|marble|columns|isildien|statue|kings|watchers|obelisk|shrine|fortress|citadel|light$|town_gate|portal|tomb|library|spire|hall/;
 /** Where the ground is burnt black. */

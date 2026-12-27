@@ -229,3 +229,22 @@ What the renders in Blender hid and the game showed:
 - Rock, snow, bone and hides drawn as bricks or shingles, tan stone as planks: the shader was guessing from the colour. Now `matter.py` says.
 - Warm zones (Silithus, Grizzly Hills, Nagrand, the Barrens) turn brown to orange: paint for them must be greyer and darker than the picture.
 - Round towers where WoW's are square (Theramore), crystal where WoW has fire (Nozronn), a doorway buried in its own rock (Shaft Zeon).
+
+## The fifth look: the older landmarks
+
+The 431 looks the first landmarks have between them (a model in a zone) were given the same pictures and the same look. About 55 fell short:
+
+- 25 stood on a shared model that their WoW picture plainly isn't, and have their own now (`lm_older.py`; which goes where, `OLDER` in `landmarks.ts`):
+  Helm's Bed Lake, Gol'Bolar Quarry and Amberstill Ranch, the Wetlands' marshes, Ironbeard's Tomb, Talramas, Death's Stand, Crystalvein Mine,
+  the Bulwark, Brightwood Grove, Lake Al'Ameth, Stillwater Pond, the Broken Front, Death's Rise, the Conflagration, the Forgotten Pools, Grol'dom
+  Farm, the Expedition Armory, Frostsaber Rock, Corin's Crossing, Terrordale, Light's Breach and Aerie Peak among them.
+- A dozen took a closer model that we had: Zeb'Halak, Drak'Tharon Keep, Zol'Maz, Plaguewood, Satyrnaar, Splithoof Crag, the Gaping Chasm...
+- The rest were reshaped or recoloured: the Ghostlands' ziggurats, Dalaran's and the Eco-Dome's bubbles (light now, with something inside), the
+  Fel Pits, the Cryo-Core, the Vector Coil, the Shrine of Dath'Remar, the Dead Mire, Lethlor Ravine.
+- Rock, bone and hide are painted as themselves on every older model.
+- Three kinds could be seen only from behind (a waterfall that was all cliff): `BACKED` in `landmarks.ts` turns them to the camera.
+
+Traps: a flat paint in place of a wrong one loses detail (Steve, of Telaar: "before looks like the textures are higher detail and quality?"), so set
+the old picture beside the new one too; a pool painted too grey is drawn as cloth, not water (`surfaces.mjs` asks for some colour in it).
+
+Not pictured: the Scarlet Enclave's, which only a Death Knight reaches.
