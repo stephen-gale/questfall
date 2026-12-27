@@ -386,7 +386,7 @@ export const ABILITIES = {
   charge: { name: 'Charge', level: 1, rage: -15 }, // gives rage (the resource builder, from level 1)
   cleave: { name: 'Cleave', level: 8, rage: 20, bonus: 0.4, targets: 4, radius: 2.8 }, // the swing hits this many, each + bonus
   rend: { name: 'Rend', level: 4, rage: 10, ticks: 4, every: 1, damage: 0.4 }, // a bleed: each tick
-  sunder: { name: 'Sunder Armor', level: 14, rage: 0, bonus: 0.15, time: 20 }, // a passive: Heroic Strike's target takes +bonus damage for `time` seconds
+  sunder: { name: 'Sunder Armor', level: 14, rage: 0, bonus: 0.04, stacks: 5, time: 20 }, // a passive: each Heroic Strike has its target take +bonus more damage, up to `stacks` times over, for `time` seconds from the last (Steve 2026-12-27: something to build up on bosses)
   overpower: { name: 'Overpower', level: 12, rage: 0, damage: 1.6, crit: 0.25 }, // after a target dodges or parries
   thunderclap: { name: 'Thunder Clap', level: 6, rage: 20, cooldown: 4, radius: 5, damage: 0.9, slow: 10 }, // slow: seconds of slowed attacks
   execute: { name: 'Execute', level: 34, rage: 0, below: 0.2, damage: 3 }, // a target under 20% health
@@ -396,7 +396,7 @@ export const ABILITIES = {
   concussive: { name: 'Concussive Shot', level: 1, rage: -15, damage: 0.3, daze: 4, cooldown: 4 }, // as Charge: gives Focus, a light shot slowing everything the target does for `daze` s
   multishot: { name: 'Multi-Shot', level: 16, rage: 20, share: 0.8, targets: 5, radius: 7 }, // on her next Auto Shot (as Cleave): an arrow each at her target and the nearest others round it, each `share` of the shot
   sting: { name: 'Serpent Sting', level: 4, rage: 10, ticks: 4, every: 1, damage: 0.4 }, // poison: each tick (as Rend)
-  mark: { name: "Hunter's Mark", level: 14, rage: 0, bonus: 0.15, time: 20 }, // a passive, as Sunder Armor: Arcane Shot's target takes +bonus for `time` s
+  mark: { name: "Hunter's Mark", level: 14, rage: 0, bonus: 0.04, stacks: 5, time: 20 }, // a passive, as Sunder Armor, from Arcane Shot
   pet: { name: 'Tame Beast', level: 10, rage: 0 }, // a passive: her pet (PET), tamed at the stable master in the city
   pierce: { name: 'Piercing Shots', level: 18, rage: 0, share: 0.5 }, // (the Mage's Wand Specialization works as it) a passive (as two-handed's splash): Auto Shot's arrow carries on into the next enemy for `share`
   trap: { name: 'Frost Trap', level: 6, rage: 15, trigger: 2.2, radius: 5, slow: 10, cooldown: 4 }, // set at her feet: the first enemy to come within `trigger` m springs it, slowing the attacks of all within `radius` m for `slow` s (as Thunder Clap)
@@ -531,8 +531,8 @@ export const ABILITY_CLIPS: Record<'rend' | 'sunder' | 'overpower' | 'execute', 
 };
 /** Styles open by level (two-handed and dual wield specialisations), and the horse. */
 export const STYLE_LEVEL: Record<Style, number> = { shield: 1, two: 20, dual: 30 }; // (two-handed at 20: Steve 2026-12-21)
-/** The Rogue's dual wield (Steve 2026-12-21: a real reward at level 20). */
-export const ROGUE_DUAL_LEVEL = 20;
+/** The Rogue's dual wield, at WoW's own level (Steve 2026-12-27; 20 before, now Instant Poison's). */
+export const ROGUE_DUAL_LEVEL = 10;
 export const MOUNT_LEVEL = 40; // (WoW's)
 /** Journeyman Riding, for the swift mounts (Steve's backlog: "Level 60 epic mount"). */
 export const SWIFT_LEVEL = 60;
@@ -1439,11 +1439,8 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = { ...MOBS, ...Object.fromEnt
  *  interrupted, stay at the first; each of a bigger pack's blows (first ÷ its size) to the power `ease` as hard); mobs have `hp` of their health and deal `damage` of their damage, and each gives `xp` of its XP (there are
  *  `pack` times as many); swings come `swing` times as often and every one cuts through up to `splash` others in reach
  *  (`reach` further) for `share` of it; each kill gives back `heal` of your health; `gcd` is the global cooldown; a body by you gives up what's in it `loot` s
- *  after it falls (no Loot button). A kill drops a health globe by `globe` (at most `globeMax` lying about); walked within
- *  `globeReach` it heals `globeHeal` of your health. */
+ *  after it falls (no Loot button). */
 export const ARPG = { pack: [[1, 3], [20, 4]] as [number, number][], out: 2, crowd: 3, ease: 0.5, hp: 0.45, damage: 0.55, xp: 4, kill: 11, boss: 2.5, swing: 0.6, splash: 6, share: 0.35, early: 0.6, reach: 0.6, heal: 0.08, loot: 0.5, lie: 2.3, // (lie: s from a green or better leaving a mob till it can be picked up: 1.25 in the air, the rest on the ground, its light seen (Steve 2026-12-20) and its name read)
- 
-  globe: 0.3, globeHeal: 0.2, globeReach: 1.8, globeMax: 12,
   /** Moves for packs (Steve 2026-12-20, "do all, as long as classes stay balanced and consistent"). `dot`: every class's
    *  level-4 DoT (Rend and its twins) also takes hold on the `spread` nearest others within `radius` m of the target, one
    *  more with each rank past the first; Consecration instead burns everything within `ground` m of where it's laid.

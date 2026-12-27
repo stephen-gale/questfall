@@ -90,8 +90,9 @@ export interface Enemy {
   state: EnemyState; t: number; cd: number; token: boolean;
   orbit: number; // which way it circles while waiting
   slow: number; // seconds left of being slowed (Thunder Clap: everything it does at a little over half speed)
-  bleed: number; bleedT: number; bleedDmg: number; deep?: number; /* a Rogue's Garrote: how many times over */ // Rend: ticks left, seconds to the next, and each tick's damage
+  bleed: number; bleedT: number; bleedDmg: number; // Rend: ticks left, seconds to the next, and each tick's damage
   sunderT: number; // Sunder Armor: seconds left of taking more damage
+  stacks?: number; // how many times over it (or Hunter's Mark) is on
   markT?: number; // Hunter's Mark: the same, the Archer's
   dots?: { id: SkillId; n: number; t: number; dmg: number }[]; // the later skills' damage over time, each on its own beside `bleed`: ticks left, seconds to the next, a tick's damage
   wound?: { n: number; t: number; dmg: number }; // what a crit left (Effects.wound): ticks left, seconds to the next, a tick's damage
@@ -186,7 +187,6 @@ export interface State {
   pet?: Pet | null;
   killsBy: Partial<Record<EnemyType, number>>; // this run's kills by type
   givers: Giver[]; // the quest givers whose quests matter: the quest zone's three, the zone you're in's three, and any whose quest you've taken (how many of its items or kills you have)
-  globes?: { id: number; pos: Vec }[]; // Last Stand's health globes lying about (ARPG.globe)
   took?: ZoneKind; // the zone whose board you last took quests at (the Hearthstone's way back)
   opened?: true; // the opening's swarm met (OPENING)
   risen?: number; // which of the Death Knight's first quests this is (WAKING.quests; past them, off to the trainer); gone once on the board
@@ -257,7 +257,6 @@ export type GameEvent =
   | { type: 'mats'; got: Mats; from: 'quest' | 'mob' | 'ore' | 'herb' | 'fish'; pos: Vec; at?: number } // (professions: materials, straight to the store; `at`: which of the zone's spots)
   | { type: 'proc'; what: 'burn' | 'drain' | 'rally' | 'free' | 'ready' | 'saved'; id: number; pos: Vec } // (an enchantment going off)
   | { type: 'swing'; step: number; hand: 'main' | 'off'; with: 'auto' | 'heroic' | 'cleave' }
-  | { type: 'globe'; id: number; pos: Vec } | { type: 'globeTaken'; id: number; heal: number; pos: Vec } // (Last Stand: a health globe dropped, and picked up)
   | { type: 'bountiesDone'; zone: ZoneKind } | { type: 'bountiesTaken'; zone: ZoneKind } // (Last Stand: a zone's three bounties all done: the cache)
   | { type: 'bagFull' } // walked onto an item with no room for it in the bag (it stays on the ground)
   | { type: 'shoot' } // the Archer looses an arrow (Auto Shot)
@@ -282,7 +281,7 @@ export type GameEvent =
   | { type: 'parry'; id: number; pos: Vec } // you parried an enemy's blow
   | { type: 'dodge'; id: number } // you dodged an enemy's blow (or shot)
   | { type: 'venom'; id: number } // a poisoned auto attack landed (Instant Poison)
-  | { type: 'sunder'; id: number; pos: Vec } // Sunder Armor cracked an enemy's armour
+  | { type: 'sunder'; id: number; pos: Vec; n: number } // Sunder Armor cracked an enemy's armour
   | { type: 'overpowerReady' }
   | { type: 'furyReady' } | { type: 'furyBlow'; pos: Vec; left: number } // the fury full, and each of its blows landing (left: still to come)
   | { type: 'channel'; id: AbilityId; target: number; pos: Vec; n: number } // a channel's tick (CHANNELS), on whom

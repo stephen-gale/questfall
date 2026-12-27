@@ -20,7 +20,7 @@ other) is `docs/sound-libraries.tsv`; this page is the curated part.
 - **Abilities** (2026-12-24): `src/ui/skillSounds.ts` says what each plays as it's cast, lands and ticks: `SKILL_SOUNDS`
   every later skill, `MOVE_SOUNDS` the first eight of each class by its own name for them. The cues are `s_*`
   (`sfx.cue(key, volume)`). A new skill needs its row there. The world's events (a place found, a boss down, a rare elite
-  about, a chest, a health globe, a companion, the gryphon) have `u_*` cues and an `sfx` function each.
+  about, a chest, a companion, the gryphon) have `u_*` cues and an `sfx` function each.
 - **Sonniss #GameAudioGDC** (chosen 2026-12-15): professional libraries, free, royalty-free in games, no credit
   needed (licence: sonniss.com/gdc-bundle-license). They may NOT be handed on as loose sound files, so the sources live
   only in the private repo `stephen-gale/questfall-sound-src` (Ogg, the zips' folder layout, `listing.tsv`), never in
