@@ -45,6 +45,7 @@ export async function wearMask(scene: THREE.Object3D, race = 'human', woman = fa
   // (a hero's or townsman's head is a mesh of its own, and his hood another; a boss is all one)
   const own = skins.filter(m => named(m) || named(m.parent)), heads = own.length ? own : skins, [mask] = heads.length ? await Promise.all([fetchMask(race, woman), own.length && !far ? hairReady() : null]) : [null];
   if (!mask) return;
+  if (!woman && LOWER[race]) for (const m of own.length ? skins.filter(m => LOWER[race]![0].test(m.name)) : skins) lower(m, LOWER[race]![1], LOWER[race]![2], kind.size, !own.length);
   if (own.length && !far) strands([...own.filter(m => !/Hooded/.test(m.name + m.parent?.name)), ...skins.filter(m => /^Race_(Beard|Hair|Brow)/.test(m.name))], kind.size);
   // A face for each head (the bare one and the hooded one), whatever materials it's in.
   for (const host of new Set(heads.map(m => (named(m.parent) ? m.parent! : own.length ? m : scene)))) {
@@ -75,6 +76,25 @@ function maskOf(mask: Mask, on: THREE.SkinnedMesh, far: boolean): THREE.SkinnedM
   const face = new THREE.SkinnedMesh(g, mat); face.name = 'Face'; face.userData.on = on.material; face.bind(on.skeleton, on.bindMatrix); return face;
 }
 const headOf = (m: THREE.SkinnedMesh) => m.skeleton.bones.findIndex(b => b.name === 'head');
+/** Moustaches (and the dwarves' beards under them) were hung for the old, longer noses: how far down and back they go to sit under these, in a human head's measure. */
+const LOWER: Partial<Record<string, [RegExp, number, number]>> = { gnome: [/^Race_Hair/, 0.07, 0.045], dwarf: [/^Race_Beard/, 0.055, 0.03] };
+function lower(m: THREE.SkinnedMesh, down: number, back: number, size: number, find: boolean) {
+  if (headOf(m) < 0) return;
+  const by = toHead(m), home = by.clone().invert(), p = m.geometry.getAttribute('position'), at = Array.from({ length: p.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(by).divideScalar(size));
+  let move = at.map((_, i) => i);
+  if (find) { // (a mob is all one mesh: his moustache is its two loose parts that start under the nose and run out to the cheeks)
+    move = []; const box = new THREE.Box3();
+    for (const l of partsOf(at, m.geometry.getIndex()!)) {
+      box.makeEmpty(); for (const i of l) box.expandByPoint(at[i]);
+      const { min, max } = box, wide = Math.max(max.x, -min.x), over = Math.min(max.x, -min.x);
+      if (min.z > 0.35 && max.y > 0.25 && max.y < 0.34 && wide > 0.23 && wide < 0.38 && over > -0.02 && over < 0.03) move.push(...l);
+    }
+  }
+  if (!move.length) return;
+  const moved = new Float32Array(p.count * 3), g = m.geometry = m.geometry.clone(); for (let i = 0; i < p.count; i++) moved.set([p.getX(i), p.getY(i), p.getZ(i)], i * 3);
+  for (const i of move) { const v = at[i]; v.y -= down; v.z -= back; v.multiplyScalar(size).applyMatrix4(home).toArray(moved, i * 3); }
+  g.setAttribute('position', new THREE.BufferAttribute(moved, 3));
+}
 const toHead = (m: THREE.SkinnedMesh) => m.skeleton.boneInverses[headOf(m)].clone().multiply(m.bindMatrix);
 
 /** A townsman's or mob's face joined to his body, so he's drawn in as few goes as before he had one: its points say where they are on the
@@ -141,6 +161,14 @@ export function complexion(mat: THREE.Material, map: THREE.Texture | null) {
  *  differs from his race's; `eyes`: the colour his shine, if not his race's. */
 export interface FaceLook { of: string; inBody?: boolean; shine: boolean; skin: string; at: number[]; by?: number[]; eyes?: number[] }
 
+/** A mesh's loose parts, each the points in it: points at one place are one, and triangles join them. */
+function partsOf(at: THREE.Vector3[], x: THREE.BufferAttribute): Iterable<number[]> {
+  const places = new Map<string, number>(), up: number[] = [], id = at.map(q => { const k = `${Math.round(q.x * 800)},${Math.round(q.y * 800)},${Math.round(q.z * 800)}`; let n = places.get(k); if (n === undefined) { places.set(k, n = up.length); up.push(n); } return n; });
+  const part = (i: number) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+  for (let i = 0; i < x.count; i += 3) for (const k of [1, 2]) up[part(id[x.getX(i + k)])] = part(id[x.getX(i)]);
+  const parts = new Map<number, number[]>(); id.forEach((n, i) => { const r = part(n); if (!parts.has(r)) parts.set(r, []); parts.get(r)!.push(i); });
+  return parts.values();
+}
 /** Which way the hair runs, for each point of a hero's head, beard and braids: how far it is out from the middle of its lock (or of
  *  the head, for what covers it), how far down, and how many times the tile (scripts/faces/hair.py) goes round (`HAIR`). */
 function strands(heads: THREE.SkinnedMesh[], size: number) {
@@ -148,13 +176,9 @@ function strands(heads: THREE.SkinnedMesh[], size: number) {
   for (const m of heads) {
     if (headOf(m) < 0) continue;
     const g = m.geometry = m.geometry.clone(), p = g.getAttribute('position'), x = g.getIndex()!, by = toHead(m), from = m.material as THREE.Material, at = Array.from({ length: p.count }, (_, i) => v.fromBufferAttribute(p, i).applyMatrix4(by).divideScalar(size).clone());
-    // Its loose parts: points at one place are one, and triangles join them.
-    const places = new Map<string, number>(), up: number[] = [], id = at.map(q => { const k = `${Math.round(q.x * 800)},${Math.round(q.y * 800)},${Math.round(q.z * 800)}`; let n = places.get(k); if (n === undefined) { places.set(k, n = up.length); up.push(n); } return n; });
-    const part = (i: number) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
-    for (let i = 0; i < x.count; i += 3) for (const k of [1, 2]) up[part(id[x.getX(i + k)])] = part(id[x.getX(i)]);
-    const parts = new Map<number, number[]>(); id.forEach((n, i) => { const r = part(n); if (!parts.has(r)) parts.set(r, []); parts.get(r)!.push(i); });
+    const parts = partsOf(at, x);
     const run = new Float32Array(p.count * 4);
-    for (const l of parts.values()) flow(l, at, run);
+    for (const l of parts) flow(l, at, run);
     g.setAttribute('hairAt', new THREE.BufferAttribute(run, 4));
     if (!copies.has(from)) { const c = from.clone(); c.userData.hair = true; copies.set(from, c); } // (its own: the body's is painted from the same atlas)
     m.material = copies.get(from)!;

@@ -137,15 +137,15 @@ def sculpt(L, base, X, Y):
     z -= 0.006 * bump(a, Y, 0.275, ey + 0.03, 0.04, 0.06)                      # (the temple)
     # The mouth: the swell of the teeth, the groove under the lower lip.
     my, mw = L['mouth_y'], L['mouth_w']
-    z += 0.02 * bump(X, Y, 0, my + 0.005, 0.1, 0.055) - 0.011 * bump(X, Y, 0, my - 0.052, 0.06, 0.012)
-    lip = my + line(a / mw, [(0, -0.002), (0.18, 0.001), (0.5, -0.001), (0.85, g('smile', 0.0)), (1, g('smile', 0) * 1.2)]) # (the line between the lips)
+    z += 0.013 * bump(X, Y, 0, my + 0.005, 0.12, 0.055) - 0.006 * bump(X, Y, 0, my - 0.05, 0.07, 0.014)
+    lip = my + line(a / mw, [(0, -0.001), (0.18, 0.0005), (0.5, g('smile', 0) * 0.22), (0.85, g('smile', 0) * 0.8), (1, g('smile', 0) * 1.2)]) # (the line between the lips)
     w = np.clip(1 - (a / mw) ** 2.2, 0, 1)
     up = L['lips'][0] * w ** 0.75 * (1 - 0.22 * np.exp(-(X / 0.012) ** 2)); lo = L['lips'][1] * w ** 0.7
     tu, tl = (Y - lip) / np.maximum(up, 1e-4), (lip - Y) / np.maximum(lo, 1e-4); inside = a < mw
     U = inside * (tu >= 0) * (tu < 1); D = inside * (tl > 0) * (tl < 1)
     z += L['full'] * (U * np.sin(np.pi * np.clip(tu, 0, 1) ** 0.8) * 0.75 + D * np.sin(np.pi * np.clip(tl, 0, 1) ** 0.75)) * w ** 0.5
     seam = np.exp(-((Y - lip) / 0.0045) ** 2) * ss(mw * 1.1, mw * 0.85, a); z -= 0.012 * seam
-    z -= 0.007 * bump(a, Y, mw * 1.04, my + g('smile', 0) * 1.2, 0.014, 0.016)    # (the corners)
+    z -= 0.004 * bump(a, Y, mw * 1.04, my + g('smile', 0) * 1.2, 0.014, 0.016)    # (the corners)
     z -= 0.004 * np.exp(-(X / 0.008) ** 2) * ss(my + 0.012, my + 0.025, Y) * ss(0.2, 0.185, Y)
     m['lips'] = np.clip(blur((U + D).astype(float), 1.6) * 1.15, 0, 1); m['seam'] = seam; m['lower'] = blur(D.astype(float), 2)
     # The nose: a bridge widening to its tip, the wings either side, the nostrils under.
