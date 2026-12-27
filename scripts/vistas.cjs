@@ -37,7 +37,7 @@ for (const d of [OUT, path.join(ROOT, 'public/vistas')]) fs.mkdirSync(d, { recur
     const [i = 0, turn = 0, off = 0, up = await p.evaluate(() => __zone().town || __zone().flight?.at && !__zone().dungeons?.[0] ? 5 : 2)] = PICK[k] ?? [], tries = take ? [i] : [...Array(Math.min(n, 8)).keys()], files = [];
     for (const t of tries) {
       await p.evaluate(([t, turn, off, up]) => {
-        const q = __at[t], a = q.a + turn * Math.PI / 180, d = q.d + off, v = __view, S = __gfx.SEE;
+        const q = __at[t], a = q.a + turn * Math.PI / 180, d = q.d + off, v = __view;
         __set(s => { s.player.facing = a; s.player.hp = s.player.maxHp = 1e6; s.enemies = []; s.camps = []; s.loot = []; });
         __tp(q.x - Math.sin(a) * d, q.z - Math.cos(a) * d);
         v.setCamera('behind'); v.setSight(1.4); v.pitch = 0.16; v.up = up * Math.PI / 180; v.hold = true; v.camYaw = v.heading = a;
@@ -47,7 +47,6 @@ for (const d of [OUT, path.join(ROOT, 'public/vistas')]) fs.mkdirSync(d, { recur
         v.renderer.render = (s, c) => {
           if (s !== v.scene) return draw(s, c);
           v.player.root.visible = false; if (v.playerShadow) v.playerShadow.visible = false;
-          S.on.value = 0; S.near.value = 0; S.ring.value = 0;
           v.usable.group.visible = false; // (no building lit up as one you can use: Steve, "Don't show buildings glowing")
           // (Down by the ground, a longer lens, looking a little up: what's there stands tall against the sky.)
           const a = v.camYaw; c.position.y -= 1; c.fov = 44; c.updateProjectionMatrix();

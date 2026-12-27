@@ -2,7 +2,7 @@
 // flat colour, up to three deep over a zone's whole box; now each is one sheet, only where it's wet, drawn by one shader:
 // ripples crossing two ways, light caught on them, a web of light in the shallows, the water darkening away from the
 // shore, foam running in and out along it, wet ground round it (what it does round whoever wades: ripples.ts). Lava is plates of dark
-// crust drifting on a glowing melt; tar is black water that hardly moves.
+// crust drifting on a glowing melt (what bubbles and spits out of it: lava.ts); tar is black water that hardly moves.
 //
 // Where the shore runs comes from a soft field over the cells, cut to a line in the shader, with a little noise: a line
 // that stays crisp and wanders, however few pixels the field has (as a mask with its edge drawn in, it showed as steps).
@@ -127,24 +127,46 @@ const WATER = `{
   diffuseColor = vec4(mix(uBank, c, wet), max(bank * 0.72, over));
 }`;
 
+/** Lava's skin, for a zone's (here) and a model's pools (living.ts): plates of rough dark crust drifting together on the melt, lit from under along their lips, wide
+ *  open where it runs hottest; the melt itself churns from red through orange to a near-white heart. In the screen's own colours. `s`: how big its plates are
+ *  (1: about 3 m); `rim`: 0 to 1, how near its shore, where it's kept molten. */
+export const LAVA_SKIN = `
+vec3 lavaHeat(float h, vec3 melt, vec3 hot) {
+  vec3 c = mix(melt * melt * 0.42, melt, smoothstep(0.12, 0.5, h)); c = mix(c, hot, smoothstep(0.5, 0.82, h));
+  return mix(c, mix(hot, vec3(1.0), 0.72), smoothstep(0.84, 1.06, h));
+}
+vec3 lavaSkin(vec2 p, float t, float s, float rim, vec3 melt, vec3 hot) {
+  p /= s; t /= s;
+  vec4 lo = texture2D(tWaves, p / 37.0 + t * 0.0012), mid = texture2D(tWaves, p / 15.0 - vec2(0.004, -0.003) * t);
+  vec2 bend = vec2(lo.a, mid.a) - 0.5, q = p + bend * 5.0 + vec2(0.13, 0.08) * t; // (all of the crust goes one way, bending as it goes)
+  vec4 big = texture2D(tWaves, q / 24.0), fine = texture2D(tWaves, mat2(0.8, -0.6, 0.6, 0.8) * (q - bend * 4.2) / 7.0);
+  float churn = texture2D(tWaves, p / 6.0 + bend * 0.9 + vec2(-0.021, 0.016) * t).a;
+  float ripe = clamp(smoothstep(0.46, 0.6, lo.a * 0.6 + mid.a * 0.4) + rim * 0.7, 0.0, 1.0), open = mix(0.05, 0.95, ripe);
+  float gap = min(big.b, fine.b * 0.8 + 0.42 - 0.3 * ripe) + (fine.a - 0.5) * 0.3, // (the great plates, broken up small where it's hot)
+     lip = gap - open * 0.62, bare = 1.0 - smoothstep(-0.02, 0.05, lip);
+  float beat = 0.93 + 0.07 * sin(t * 1.1 + lo.a * 23.0);
+  // The melt: hottest down the middle of a channel, darker skin forming and folding under on it.
+  float heat = (0.42 + 0.22 * smoothstep(0.0, -0.4, lip) + 1.15 * (churn - 0.47) + 0.08 * ripe) * beat;
+  // The crust: rough, its lips caught by the light from under, red-hot next to the melt, crazed where it's thin.
+  float up = (fine.g - 0.5) * 0.9 - (fine.r - 0.5) * 0.5, warm = exp(-max(lip, 0.0) * mix(13.0, 6.0, ripe));
+  vec3 rock = (vec3(0.15, 0.115, 0.112) + melt * 0.035) * (0.65 + 0.7 * fine.a) * (1.0 + up * 1.5) * (0.75 + 0.5 * smoothstep(0.0, 0.3, lip));
+  float craze = (1.0 - smoothstep(0.02, 0.2, fine.b)) * (0.12 + 0.55 * ripe) * smoothstep(0.75, 0.2, lip);
+  vec3 crust = rock + melt * vec3(0.85, 0.6, 0.6) * (warm * 0.7 + craze * 0.75) * beat * (1.0 + up * 0.6);
+  return mix(crust, lavaHeat(clamp(heat, 0.0, 1.1), melt, hot), bare);
+}
+`;
 const LAVA = `{
   vec2 p = vWet; float t = uWetT;
-  vec4 fd = texture2D(tField, (p - uField.xy) / uField.zw), lo = texture2D(tWaves, p / 19.0 + t * 0.002);
-  float n0 = texture2D(tWaves, p / 7.0).a - 0.5, f = fd.r + n0 * 0.34 * (1.0 - abs(fd.r * 2.0 - 1.0));
+  vec4 fd = texture2D(tField, (p - uField.xy) / uField.zw);
+  float n0 = texture2D(tWaves, p / 7.0).a - 0.5, f = fd.r + n0 * 0.34 * (1.0 - abs(fd.r * 2.0 - 1.0)) + 0.012 * sin(t * 0.9 + n0 * 30.0); // (it heaves a little against its bank)
   if (f < 0.022) discard;
-  float wet = smoothstep(0.47, 0.52, f);
-  // Plates of crust drifting on the melt, a finer crazing on each; hotter where the noise says, and away from the shore.
-  vec2 flow = vec2(0.010, 0.006) * t + (lo.rg - 0.5) * 0.22;
-  float big = texture2D(tWaves, p / 21.0 + flow).b, small = texture2D(tWaves, TURN * p / 8.0 + flow * 1.7).b;
-  float hot = lo.a * 0.75 + 0.25 * texture2D(tWaves, p / 11.0 - flow).a, open = 0.1 + 0.42 * smoothstep(0.48, 0.74, hot);
-  float melt = 1.0 - smoothstep(open * 0.1, open * 1.15, big), craze = (1.0 - smoothstep(0.0, 0.22, small)) * 0.26;
-  float pulse = 0.88 + 0.12 * sin(t * 1.3 + lo.a * 14.0);
-  float heat = clamp(max(melt, craze * (0.4 + hot)) * pulse, 0.0, 1.0);
-  float edge = (1.0 - smoothstep(0.52, 0.66, f)) * wet; heat = max(heat * (1.0 - edge * 0.5), edge * 0.55);
-  vec3 c = uShallow * pow(heat, 1.6) * 1.3 + uDeep * smoothstep(0.62, 1.0, heat) * 0.55 + uBank * (1.0 + (texture2D(tWaves, p / 2.7).a - 0.5));
-  float halo = smoothstep(0.02, 0.5, f) * (1.0 - wet);
-  wetGlow = mix(uShallow * 0.5 * halo, c, wet); selfLit = mix(0.6, 1.0, wet);
-  diffuseColor = vec4(0.0, 0.0, 0.0, max(wet, halo * 0.75 + smoothstep(0.3, 0.5, f) * 0.25));
+  float wet = smoothstep(0.49, 0.515, f), rim = (1.0 - smoothstep(0.5, 0.74, f));
+  vec3 melt = pow(uShallow, vec3(0.4545)), c = lavaSkin(p, t, 1.0, rim, melt, pow(uDeep, vec3(0.4545)));
+  // Its bank: black and baked, glowing where it touches, the glow breathing out over the ground.
+  float halo = smoothstep(0.02, 0.5, f) * (1.0 - wet), touch = smoothstep(0.4, 0.5, f) * (1.0 - wet);
+  vec3 lit = uShallow * (halo * halo * 0.4 + touch * touch * 0.6) * (0.9 + 0.1 * sin(t * 1.3 + p.x * 0.4 + p.y * 0.3));
+  wetGlow = mix(lit, pow(max(c, vec3(0.0)), vec3(2.2)), wet); selfLit = mix(0.6, 1.0, wet);
+  diffuseColor = vec4(0.0, 0.0, 0.0, max(wet, halo * 0.55 + smoothstep(0.3, 0.5, f) * 0.35));
 }`;
 
 function sheetMat(kind: 'water' | 'lava' | 'sea', look: WaterLook, f?: ReturnType<typeof field>, solid = kind === 'sea') {
@@ -157,7 +179,7 @@ function sheetMat(kind: 'water' | 'lava' | 'sea', look: WaterLook, f?: ReturnTyp
     });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vWet;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWet = (modelMatrix * vec4(position, 1.0)).xz;');
     sh.fragmentShader = `${kind === 'sea' ? '#define OPEN_SEA\n' : ''}#define SELF_LIT\n` + sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${HEAD}`)
+      .replace('#include <common>', `#include <common>\n${HEAD}${kind === 'lava' ? LAVA_SKIN : ''}`)
       .replace('#include <map_fragment>', kind === 'lava' ? LAVA : WATER)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += wetGlow;');
     effects(sh);

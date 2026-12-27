@@ -64,6 +64,7 @@ import { FAR_LOOK } from './farLooks';
 import { actOf, beastActOf, RECOIL, STORM, stormOf, type Act } from './skillMoves';
 import { blowOf, dipAt, gaitOf, goAt, moveOf, onBeat, turnsOf, type Gait } from './moves';
 import { Warmer } from './warm';
+import { LavaLife } from './lava';
 import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, TABLET, U, applyLook, aimAt, applyTone, blobMesh, flatDisc, ON_GROUND, gradeColour, markMob, outline, outlineFor, quickShaders, showOutlines } from './gfx';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -1001,6 +1002,7 @@ export class View {
 
   /** The zone's drifting particles (gfx.ts). */
   private ambient = new Ambient();
+  private lava = new LavaLife(this.scene); // the lava's bubbles and sparks
   /** Put the Graphics settings into effect (gfx.ts; Settings → Graphics). Anti-aliasing waits for the next launch. */
   applyGfx() {
     const sun = this.sun, q = GFX.shadows === 'high' && this.lite ? 'low' : GFX.shadows;
@@ -1692,7 +1694,7 @@ export class View {
     const snap = 40 * SHADOW_REACH[GFX.shadowDist] / this.sun.shadow.mapSize.x, sx = Math.round(px / snap) * snap, sz = Math.round(pz / snap) * snap;
     this.sun.position.set(sx - 8, 26, sz + 6); // high, a little west: short midday shadows
     this.sun.target.position.set(sx, 0, sz - 4);
-    this.fx.update(realDt); this.fx.ripples.update(dt);
+    this.fx.update(realDt); this.fx.ripples.update(dt); this.lava.update(px, pz, dt);
     this.updateCamera(px, pz, this.player.root.rotation.y, realDt);
     updateLight(px, pz, this.lampsIn(), this.lightsMoving(), realDt, this.time);
     U.time.value = GLEAM.value = this.time; this.ambient.update(px, pz, this.camera, this.renderer.domElement.height);
@@ -2751,7 +2753,7 @@ export class View {
    *  follows you so you can always see. */
   private buildCaveBits(s: State) {
     this.scene.remove(this.caveBits); this.caveBits.traverse(o => (o as THREE.Mesh).geometry?.dispose());
-    this.caveBits = new THREE.Group(); this.fires = []; this.fireGlow = []; this.poolLamps = [];
+    this.caveBits = new THREE.Group(); this.fires = []; this.fireGlow = []; this.poolLamps = []; this.lava.clear();
     this.scene.add(this.caveBits);
     for (const c of zone(s.worldSeed).dungeons) this.buildDungeonBits(c);
     { const c = zone(s.worldSeed).dungeons[0]; this.fx.rubble.ground(c?.kind, c?.hall); } // (what a blow breaks up out of the ground here)
@@ -2810,7 +2812,8 @@ export class View {
     const molten = new Set([...c.lava].filter(k => !c.deep.has(k)));
     if (!molten.size) return;
     const fel = c.kind === 'felwood' || c.zone === 'shadowmoon'; // (and Shadowmoon's)
-    this.caveBits.add(wetSheet('lava', molten, new Set(), { shallow: fel ? 0x3ce018 : 0xff4a08, deep: fel ? 0xc0ff50 : 0xffb030, glow: 0, bank: fel ? 0x0a140a : 0x1a0e0c, glint: 0, foam: 0, murk: 1 }, 0.05, 2));
+    this.caveBits.add(wetSheet('lava', molten, new Set(), { shallow: fel ? 0x34d014 : 0xff4a08, deep: fel ? 0xc0ff50 : 0xffb838, glow: 0, bank: fel ? 0x0a140a : 0x1a0e0c, glint: 0, foam: 0, murk: 1 }, 0.05, 2));
+    this.lava.lay(molten, fel ? 0x34d014 : 0xff4a08, fel ? 0xc0ff50 : 0xffc040, fel ? 0x50ff30 : 0xff7a28);
     for (const cell of molten) { const [cx, cz] = cell.split(',').map(Number); if (cx % 3 || cz % 3) continue; this.poolLamps.push({ x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL, r: 11, colour: fel ? 0x50ff30 : 0xff6a28, kind: 'fire' }); }
   }
   /** The light the zone's lava throws. */
