@@ -444,41 +444,41 @@ async function start() {
   /** What a level brings that you didn't have: an ability, a fighting style or riding. */
   const LEARN_LINE: Record<string, string> = {
     ...Object.fromEntries(Object.entries(SKILLS).map(([id, k]) => [id, k.line])),
-    heroic: 'Strikes instantly for heavy damage', charge: 'Rushes to an enemy and stuns it. Generates Rage', cleave: 'Strikes two enemies',
-    rend: 'Makes your target and two enemies near it bleed. May ready Overpower', thunderclap: 'Damages and slows all nearby enemies', overpower: 'Deals heavy damage. Usable after a dodge or parry, or when Rend readies it',
-    arcane: 'Deals heavy damage instantly', concussive: 'Damages and slows your target. Generates Focus', multishot: 'Shoots your target and four enemies near it', sting: 'Poisons your target and two enemies near it',
-    mark: 'Arcane Shot increases the damage your target takes', rapidfire: 'Shoots your target. Usable after a critical strike', pierce: 'Auto Shot also strikes the enemy behind your target', pet: 'Summons a beast to fight for you. Tamed at the archery range', sunder: 'Heroic Strike increases the damage your target takes', killshot: 'Deals heavy damage. Usable on enemies under 20% health', trap: 'Places a trap that slows enemies\' attacks', quiver: 'Allows you to wear a quiver',
+    heroic: 'Strikes instantly for heavy damage', charge: 'Rushes to an enemy and stuns it. Generates Rage', cleave: 'Strikes up to four enemies',
+    rend: 'Makes your target bleed. May ready Overpower', thunderclap: 'Damages and slows all nearby enemies', overpower: 'Deals heavy damage. Usable after a dodge or parry, or when Rend readies it',
+    arcane: 'Deals heavy damage instantly', concussive: 'Damages and slows your target. Generates Focus', multishot: 'Shoots your target and four enemies near it', sting: 'Poisons your target',
+    mark: 'Arcane Shot increases the damage your target takes', rapidfire: 'Shoots your target. Usable after a critical strike', pet: 'Summons a beast to fight for you. Tamed at the archery range', sunder: 'Heroic Strike increases the damage your target takes', killshot: 'Deals heavy damage. Usable on enemies under 20% health', trap: 'Places a trap that slows enemies\' attacks', quiver: 'Allows you to wear a quiver',
     ...Object.fromEntries((['pummel', 'scatter', 'kick', 'rebuke', 'bash', 'counterspell', 'silence', 'spelllock', 'windshear', 'throttle'] as const).map(id => [id, 'Interrupts your target\'s spell'])),
     execute: 'Deals heavy damage. Usable on enemies under 20% health', two: 'Allows you to use two-handed weapons', dual: 'Allows you to use a weapon in each hand', riding: 'Allows you to ride a mount',
     // The Mage's
-    fireblast: 'Deals Fire damage instantly', frostbolt: 'Damages and slows your target. Generates Mana', missiles: 'Fires a stream of missiles at your target', ignite: 'Burns your target and two enemies near it',
-    weakness: 'Fire Blast increases all damage your target takes', wandspec: 'Shoot also strikes the enemy behind your target', nova: 'Slows the attacks of all nearby enemies', icelance: 'Deals Frost damage, increased against slowed enemies. Usable after a critical strike',
+    fireblast: 'Deals Fire damage instantly', frostbolt: 'Damages and slows your target. Generates Mana', missiles: 'Fires a stream of missiles at your target', ignite: 'Burns your target',
+    weakness: 'Fire Blast increases all damage your target takes', wandspec: 'Increases the damage of Shoot', nova: 'Slows the attacks of all nearby enemies', icelance: 'Deals Frost damage, increased against slowed enemies. Usable after a critical strike',
     pyroblast: 'Deals heavy Fire damage. Usable on enemies under 20% health', orb: 'Allows you to hold an orb in your off hand',
     // The Rogue's
-    cheapshot: 'Rushes to an enemy and stuns it. Generates Energy', sinister: 'Strikes instantly for heavy damage', bladeflurry: 'Strikes two enemies',
+    cheapshot: 'Rushes to an enemy and stuns it. Generates Energy', sinister: 'Strikes instantly for heavy damage', bladeflurry: 'Strikes up to four enemies',
     garrote: 'Makes your target bleed', expose: 'Sinister Strike increases the damage your target takes', riposte: 'Deals heavy damage. Usable after a dodge or parry',
     fanofknives: 'Damages and slows all nearby enemies', eviscerate: 'Deals heavy damage. Usable on enemies under 20% health', duals: 'Allows you to use a weapon in each hand',
     // The Priest's
-    smite: 'Damages and slows your target. Generates Mana', mindblast: 'Deals Shadow damage instantly, increased against enemies suffering Shadow Word: Pain', holynova: 'Damages your target and enemies near it', swpain: 'Deals Shadow damage over time to your target and two enemies near it',
+    smite: 'Damages and slows your target. Generates Mana', mindblast: 'Deals Shadow damage instantly, increased against enemies suffering Shadow Word: Pain', holynova: 'Damages your target and enemies near it', swpain: 'Deals Shadow damage over time to your target',
     weaving: 'Mind Blast increases all damage your target takes', pwshield: 'Shields you from damage. Restored between fights', psychicscream: 'Slows the attacks of all nearby enemies',
     mindflay: 'Damages and slows your target. Usable after a critical strike', holyfire: 'Deals heavy Holy damage. Usable on enemies under 20% health',
     // The Warlock's
-    deathcoil: 'Damages and slows your target. Generates Mana', shadowbolt: 'Deals Shadow damage instantly', rainoffire: 'Rains fire on your target and enemies near it', corruption: 'Corrupts your target and two enemies near it, dealing damage over time',
+    deathcoil: 'Damages and slows your target. Generates Mana', shadowbolt: 'Deals Shadow damage instantly', rainoffire: 'Rains fire on your target and enemies near it', corruption: 'Corrupts your target, dealing damage over time',
     shadowvuln: 'Shadow Bolt increases all damage your target takes', demon: 'Summons a demon to fight for you: Imp, Voidwalker (level 10), Succubus (20) or Felhunter (30). Chosen at the Slaughtered Lamb', howl: 'Slows the attacks of all nearby enemies',
     shadowburn: 'Deals Shadow damage. Usable after a critical strike', drainsoul: 'Drains the soul of your target. Usable on enemies under 20% health',
     // The Paladin's
-    hammerjustice: 'Throws a hammer that stuns an enemy. Generates Mana', judgement: 'Deals Holy damage instantly, increased against stunned enemies', sealcommand: 'Strikes two enemies', consecration: 'Burns enemies on the ground around you and heals you',
+    hammerjustice: 'Throws a hammer that stuns an enemy. Generates Mana', judgement: 'Deals Holy damage instantly, increased against stunned enemies', sealcommand: 'Strikes up to four enemies', consecration: 'Burns enemies on the ground around you and heals you',
     crusader: 'Judgement increases the damage your target takes', reckoning: 'Deals heavy damage. Usable after a dodge or parry', holywrath: 'Damages and slows all nearby enemies', hammerwrath: 'Deals heavy damage. Usable on enemies under 20% health',
     // The Death Knight's
-    gravegrip: 'Pulls an enemy to you and stuns it. Generates Runic Power', rimestrike: 'Deals Frost damage instantly', marrowcleave: 'Strikes two enemies', blightstrike: 'Infects your target and two enemies near it, dealing damage over time',
+    gravegrip: 'Pulls an enemy to you and stuns it. Generates Runic Power', rimestrike: 'Deals Frost damage instantly', marrowcleave: 'Strikes up to four enemies', blightstrike: 'Infects your target, dealing damage over time',
     gravechill: 'Damages and slows all nearby enemies', grimanswer: 'Deals heavy damage. Usable after a dodge or parry', reap: 'Deals heavy damage. Usable on enemies under 20% health',
     creepingrot: 'Frost Strike increases the damage your target takes', thrall: 'Summons a ghoul to fight for you',
     // The Shaman's
-    frostshock: 'Damages and slows your target. Generates Mana', lightningbolt: 'Deals Nature damage instantly', chainlightning: 'Strikes your target and enemies near it', flameshock: 'Burns your target and two enemies near it',
+    frostshock: 'Damages and slows your target. Generates Mana', lightningbolt: 'Deals Nature damage instantly', chainlightning: 'Strikes your target and enemies near it', flameshock: 'Burns your target',
     stormstrike: 'Lightning Bolt increases all damage your target takes', searing: 'Summons a totem that attacks your target', earthbind: 'Summons a totem that slows the attacks of nearby enemies',
     earthshock: 'Deals Nature damage. Usable after a critical strike', elemastery: 'Deals heavy damage and always crits. Usable on enemies under 20% health',
     // The Druid's
-    pounce: 'Leaps to an enemy and stuns it. Generates Rage or Energy', claw: 'Strikes instantly for heavy damage', swipe: 'Strikes two enemies', rake: 'Makes your target and two enemies near it bleed',
+    pounce: 'Leaps to an enemy and stuns it. Generates Rage or Energy', claw: 'Strikes instantly for heavy damage', swipe: 'Strikes up to four enemies, or six in Bear Form', rake: 'Makes your target bleed',
     faeriefire: 'Claw increases the damage your target takes', shred: 'Deals heavy damage. Usable after a dodge or parry', roar: 'Damages and slows all nearby enemies', bite: 'Deals heavy damage. Usable on enemies under 20% health',
     cat: 'Allows you to fight in Cat Form, using Energy',
   };
@@ -523,7 +523,7 @@ async function start() {
     const cd = m.cooldown(id), held = m.charges(id);
     const A = ABILITIES;
     const detail: Partial<Record<AbilityId, string>> = {
-      charge: id === 'hammerjustice' ? `Thrown at an enemy up to ${CHARGE.range} m away: a ${secs(m.chargeStun)} sec stun.` : `Rushes an enemy up to ${CHARGE.range} m away: a ${secs(m.chargeStun)} sec stun to all within ${CHARGE.splash} m, and starts your attacks.`,
+      charge: id === 'hammerjustice' ? `Thrown at an enemy up to ${CHARGE.range} m away: a ${secs(m.chargeStun)} sec stun.` : `Rushes an enemy up to ${CHARGE.range} m away: a ${secs(m.chargeStun)} sec stun, and starts your attacks.`,
       heroic: `An extra ${pc(A.heroic.bonus)} of ${unit}'s damage.`,
       cleave: `Hits ${m.cleaveTargets} enemies, each for an extra ${pc(A.cleave.bonus)} of ${unit}.`,
       rend: (d => `${d.ticks} hits over ${d.ticks * d.every} sec, each ${pc(d.damage)} of ${unit}.`)(ownBleed(CLS) ?? A.rend),

@@ -310,11 +310,11 @@ describe('abilities', () => {
     expect(r.events.some(e => e.type === 'hit' && e.kind === 'execute')).toBe(true);
   });
 
-  it('Charge rushes an enemy (however close), stuns everyone near the impact, gives rage and goes on cooldown', () => {
+  it('Charge rushes an enemy (however close), stuns it alone, gives rage and goes on cooldown', () => {
     const s = sure(at(4, ['minion', 0, -6], ['minion', 1, -6.6], ['minion', 4, 6])); s.enemies.forEach(e => { e.hp = 999; e.cd = 99; });
     const { s: after, events } = run(s, secs(0.6), press('charge'));
-    expect(events.filter(x => x.type === 'hit' && x.kind === 'charge')).toHaveLength(2);
-    expect(after.enemies.filter(e => e.state === 'stunned')).toHaveLength(2);
+    expect(events.filter(x => x.type === 'hit' && x.kind === 'charge')).toHaveLength(1);
+    expect(after.enemies.filter(e => e.state === 'stunned')).toHaveLength(1);
     expect(after.player.pos.z).toBeLessThan(O.z - 4.5);
     expect(after.player.rage).toBeGreaterThanOrEqual(ABILITIES.heroic.rage); // (costs none, gives enough for a Heroic Strike)
     expect(after.player.chargeCd).toBeGreaterThan(CHARGE.cooldown - 1);
@@ -426,9 +426,7 @@ describe('fighting styles and weapon types', () => {
     expect(again('dagger')).toBe(0); const f = again('fist'); expect(f).toBeGreaterThan(0.02); expect(f).toBeLessThan(0.09);
   });
 
-  it('two-handed swings catch a second enemy in reach for half; a spear reaches further', () => {
-    const s = at(10, ['goblin', 0, -1.3], ['goblin', 0.9, -1.1]); s.kit = kitOf({ two: weapon('two', 'sword') }); setStyle(s, 'two'); sure(s); s.enemies.forEach(e => { e.hp = 999; e.cd = 99; }); // (sure after the style: it sets the effects afresh)
-    expect(run(s, secs(0.4), k => ({ strike: k === 0 })).events.filter(e => e.type === 'hit')).toHaveLength(2);
+  it('a spear reaches further', () => {
     expect(mods((() => { const t = at(10); t.kit = kitOf({ two: weapon('two', 'spear') }); setStyle(t, 'two'); return t; })()).reach).toBeGreaterThan(mods(arena()).reach);
   });
 });
@@ -545,15 +543,6 @@ describe('moves for packs (ARPG: Steve 2026-12-20, "do all, as long as classes s
     s.player.rage = 100; return s;
   };
   const pack: [EnemyType, number, number][] = [['brute', 0, -8], ['goblin', 1, -8.5], ['goblin', -1, -8.5], ['goblin', 0, -9.5], ['goblin', 1.5, -9.5], ['goblin', 0, -20]];
-  const bleeding = (s: State) => s.enemies.filter(e => e.bleed > 0).map(e => e.id);
-
-  it('the level-4 DoTs take hold on the nearest two round the target too, one more a rank', () => {
-    const r = run(ranged('warlock', 8, ...pack), secs(0.8), press('corruption'));
-    expect(bleeding(r.s)).toHaveLength(1 + ARPG.dot.spread);
-    const k = sure(at(8, ['brute', 0, -1.6], ['goblin', 1, -2], ['goblin', -1, -2], ['goblin', 0, -3], ['goblin', 1.5, -3]));
-    k.enemies.forEach(e => { e.hp = 9999; e.maxHp = 9999; e.cd = 99; }); k.player.rage = 50; k.ranks = { rend: 2 };
-    expect(bleeding(run(k, secs(1), press('rend')).s)).toHaveLength(1 + ARPG.dot.spread + 1);
-  });
   it('Consecration burns everything on the ground he stands on, and heals him there', () => {
     const k = sure(at(8, ['brute', 0, -1.6], ['goblin', 1, -2], ['goblin', -1, -2], ['goblin', 0, -3], ['goblin', 1.5, -3], ['goblin', 0, -12]));
     k.cls = 'paladin'; k.enemies.forEach(e => { e.hp = 9999; e.maxHp = 9999; e.cd = 99; }); k.player.rage = 50;
@@ -599,15 +588,6 @@ describe('moves for packs (ARPG: Steve 2026-12-20, "do all, as long as classes s
     expect(lands(s)).toHaveLength(5);
     const k = cast(), last = k.shots.filter(sh => sh.fall !== undefined).at(-1)!, r = (k.enemies = k.enemies.filter(e => e.id !== last.target), run(k, secs(ARPG.rain.last + 0.1)));
     expect(r.s.shots.some(sh => sh.fall !== undefined)).toBe(false);
-  });
-  it('an Auto Shot or wand bolt bursts on the nearest few round where it lands', () => {
-    for (const cls of ['archer', 'mage'] as const) {
-      const s = at(6, ...pack.slice(0, 5), ['goblin', -1.5, -9.5], ['goblin', 2, -8], ['goblin', -2, -8], ['goblin', 0, -7]); s.cls = cls; s.fx = { ...s.fx, expertise: 1, crit: -1 }; for (const e of s.enemies) { e.hp = 99999; e.maxHp = 99999; e.cd = 99; }
-      const r = run(s, secs(3)), first = r.events.findIndex(e => e.type === 'shotHit');
-      const next = r.events.findIndex((e, k) => k > first && (e.type === 'shotHit' || e.type === 'petBite'));
-      const hit = new Set(r.events.slice(first, next < 0 ? undefined : next).filter(e => e.type === 'hit' && e.kind === 'strike').map(e => (e as { id: number }).id));
-      expect(hit.size, cls).toBe(1 + ARPG.burst.targets);
-    }
   });
   it('a ranged mob on the very spot you stand on leaves everyone somewhere (no divide by nothing)', () => {
     const r = run(arena(['necromancer', 0, 0]), 10).s;

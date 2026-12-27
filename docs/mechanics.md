@@ -1468,7 +1468,7 @@ WoW-style, protection warrior: **auto attack** plus instant abilities with their
 block button, no parry window.
 - **What a fight costs** (Steve 2026-12-27: "I never fear for my health"; `FIELD` in `tuning.ts`): out in the zones an ordinary mob's blows and
   shots land **2.5×** as hard as the Hit column below works out to (1.25× at level 1, easing up to it by level 10; a kind that hits for over 16, less so;
-  a Druid in Bear Form takes 65% of that), so one takes about 12% of your health, up to a fifth or so in cloth. A rare elite's or an outlaw's land as hard as the rest's.
+  a Druid in Bear Form takes 55% of that), so one takes about 12% of your health, up to a fifth or so in cloth. A rare elite's or an outlaw's land as hard as the rest's.
   Bosses and their helpers, dungeons, raids and blows on your pet are as they were. A kill gives back **3%** of your health in a zone, **8%** in a dungeon or raid (`ARPG.heal`).
 - **Auto attack** has no button: it starts by itself when an enemy fighting you comes within reach, when one attacks
   you (even an archer), or when you use an ability; a ring marks your target. You swing on the weapon's timer **while
@@ -1580,9 +1580,9 @@ rhythmic and intentional", and "hacking through wolves and bears just feels odd"
 - **A mob lasts about 6 s** of your moves at every level: its health is multiplied by `TOUGH.at` (×3 at level 1, about 4 from 5 to 20, 9.4 at 60),
   and the kinds are drawn together about 150 health (`close`), so a wolf takes about 4 s and an ogre about 11. What they hit for hasn't changed.
 - **Out in the zones** beasts, elementals, plants and dragons stand **alone** (`lives`), and so do the heavies; folk stand in **twos** (`ARPG.out`), and the little
-  and the many (kobolds, murlocs, gnolls, goblins, imps, ghouls, bandits...) in **threes** (`ARPG.crowd`), each a little frailer (×0.8 and ×0.62).
+  and the many (kobolds, murlocs, gnolls, goblins, imps, ghouls, bandits...) in **threes** (`ARPG.crowd`), each a little frailer (×0.72 and ×0.5; 0.8 and 0.62 till 2026-12-27, when auto attacks stopped splashing).
 - **In dungeons and raids** (`ARPG.pack`) 3 to a pack, 4 from level 20, the heavies two; each has a share of that health, less the harder the dungeon (`TOUGH.deep`:
-  42% at first, 19% in Northrend's), a boss's escort and helpers less still (`TOUGH.aid`). A pack bigger than three hits softer each (`ARPG.ease`).
+  34% at first, 15.5% in Northrend's), a boss's escort and helpers less still (`TOUGH.aid`). A pack bigger than three hits softer each (`ARPG.ease`).
 - **Bosses:** a zone's about 25 s (`bossHp`). A dungeon's or raid's has half its old health at first, a third in the later raids (`TOUGH.boss`).
 - **A kill is worth more**, there being fewer: XP (`ARPG.kill`), copper, junk, 8% of your health back (3% before), and three times the chance of a companion or rare mount.
 - **The first quest** (`OPENING`): a new character's first quests are all to slay or loot mobs that fight, in WoW's own starting zones (Elwynn Forest, Dun Morogh, Teldrassil,
@@ -1593,15 +1593,12 @@ rhythmic and intentional", and "hacking through wolves and bears just feels odd"
   tuskers and earthcallers, headhunters, axe throwers and witch doctors, ...), or, one pack in three, all as the first
   (`PACK_MIX.same`). A mixed pack holds another kind at least. Heavies (ironhoofs, maulers, silverbacks, shellbacks,
   grown mushnubs, skeleton warriors) only head a pack, where their camp puts them. One coming back alone is any of them.
-- **Swings splash:** every melee swing also hits the 6 nearest others in reach, for 60% to level 5, easing to 35% from level 20
-  (`splashShare`; Steve 2026-12-23: a crowd is what your skills are for).
-- **Shots burst:** every Auto Shot and wand bolt also hits the 6 nearest others within 3 m of where it lands for the same share
-  (no knock-back, so the pack stays together), and shots come as quickly as swings (0.6× their WoW timer). The
-  Hunter's pet still deals a third of what her Auto Shot did before that.
-- **DoTs spread:** the level 4 DoT (Rend, Garrote, Rake, Serpent Sting, Ignite, Shadow Word: Pain, Corruption, Flame
-  Shock) also takes hold on the 2 nearest others within 6 m of the target, one more with each rank past the first.
-  **Consecration** burns the ground at the Paladin's feet instead, healing him while he stands on it; **Garrote** is on
-  its one target, longer and heavier.
+- **What's aimed at one hits one** (Steve 2026-12-27: "We need the aoe abilities to mean something. If many abilities work against more than one then it detracts their value"):
+  auto attacks, shots and wand bolts, the Primary (Charge and its twins), Heroic Strike's twins and the level 4 damage over time (Rend, Rake, Serpent Sting, Ignite,
+  Shadow Word: Pain, Corruption, Flame Shock, Plague Strike) are for their one target. Only moves made for a crowd catch more (`skills.test.ts` holds every move to it), and
+  every class learns one before level 20. A talent or a set bonus may spread one, and says so: Sweeping Strikes and Blade Flurry, the talents, have auto attacks strike one more for half.
+  Shots come as quickly as swings (0.6× their WoW timer). The Hunter's pet deals a third of what her Auto Shot did before that. **Consecration** burns the ground at the
+  Paladin's feet, healing him while he stands on it; **Garrote** is longer and heavier than the rest.
 - **Areas:** Rain of Fire and Holy Nova hit everything within 5 m of the target (Destructive Reach and Improved
   Holy Nova: 1 m further a rank); Multi-Shot and Chain Lightning hit 5.
 - **Control spells hurt:** Frost Trap, Frost Nova, Psychic Scream, Howl of Terror and Earthbind Totem deal half a shot
@@ -1657,9 +1654,8 @@ Steve 2026-12-23 (`PRESS`): no press is lost.
 
 ## The fury (every class)
 Steve 2026-12-23, from the Diablo Immortal review (`FURY` in `tuning.ts`). Auto attacks (swings, Auto Shots, wand
-bolts) fill it: each that lands adds 1 for every enemy it catches, 3 at most, and 18 fill it, so about six swings in a
-pack or 18 on a lone mob. Full, your next **3 auto attacks hit for triple** (+200%, added to its
-like's), splash and burst included, and can't miss, be dodged or parried, or glance.
+bolts) fill it: each that lands adds 1 (2 where a talent has it catch another), and 18 fill it. Full, your next **3 auto attacks hit for triple** (+200%, added to its
+like's), and can't miss, be dodged or parried, or glance.
 - Nothing about it runs on time: part filled or part spent, it keeps between fights, zones and visits. A blow of a
   fury's shot that meets nothing isn't spent.
 - Shown as a ring round the big button that fills, then burns in three parts, one going with each blow.
@@ -1702,7 +1698,7 @@ in units of a normal swing (43 at level 1): ×1.3 with a shield, ×1.65 two-hand
 | Ability | Level | Rage | Effect |
 |---|---|---|---|
 | Heroic Strike | 2 | 15 | A blow of its own at once (the trail burns red, with red slashes down): a main-hand swing for +0.9 units more, at a target in reach; it gives no rage.; the swing timer carries on |
-| Charge | 1 | +30 | His first move, the rage builder: costs none, gives 30 (from level 2, when there's Heroic Strike to spend it on). Rushes an enemy up to 14 m away (however close) at 24 m/s (invulnerable), 30 damage and a 1.1 s stun to everything within 1.6 m of the impact; starts auto attack. 4 s cooldown (2.4 at level 1) |
+| Charge | 1 | +30 | His first move, the rage builder: costs none, gives 30 (from level 2, when there's Heroic Strike to spend it on). Rushes an enemy up to 14 m away (however close) at 24 m/s (invulnerable), 30 damage and a 1.1 s stun; starts auto attack. 4 s cooldown (2.4 at level 1) |
 | Cleave | 8 | 20 | A blow of its own at once (a green trail and a wide green sweep): a main-hand swing at four enemies within 2.8 m for +0.4 units more; it gives no rage |
 | Rend | 4 | 10 | A bleed on your target (Rend's icon as a debuff over its health bar while it lasts): 4 ticks of 0.4 units, the first at once, then every second. Each tick has a 15% chance to ready Overpower (WoW's Taste for Blood) |
 | Sunder Armor | 14 | 0 | A passive (no button): every Heroic Strike cracks its target's armour: it takes 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh (its icon a debuff over its health bar, with the number of stacks on it) |
@@ -1757,7 +1753,7 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
 | Serpent Sting | 4 | 10 | Poison on her target (its icon as a debuff): 4 ticks of 0.4 units, the first at once, then every second |
 | Hunter's Mark | 14 | 0 | A passive (no button), as Sunder Armor: every Arcane Shot marks its target: it takes 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh (its icon a debuff) |
 | Tame Beast | 10 | 0 | A passive (no button; in Piercing Shots' old place): her pet, tamed at the stable master in the city (below, The Hunter's pet) |
-| Piercing Shots | 18 | 0 | No longer hers (the pet took its place); kept as what the Mage's Wand Specialization does: each shot carries on through its target into the next enemy it meets, for half |
+| Piercing Shots | 18 | 0 | No longer hers (the pet took its place), and does nothing now: only the Mage's Wand Specialization stands where it was |
 | Frost Trap | 6 | 15 | Set at her feet (one at a time); the first enemy within 2.2 m springs it: everything within 5 m attacks (and does everything) at 55% speed for 10 s. 4 s cooldown |
 | Rapid Fire | 12 | 0 | Ready once she crits (it keeps till used, or till nothing is fighting her): another instant shot, 1.6 units |
 | Kill Shot | 26 | 0 | Only on a target under 20% health: 3 units |
@@ -1795,7 +1791,7 @@ spent; nothing here may run down with time). Drawn as KayKit's Mage: her hat is 
 | Arcane Missiles | 10 | 20 | **Channelled**, 2.25 s: five violet missiles at her target, one every 0.45 s, each 152% of a shot |
 | Ignite | 4 | 10 | As Serpent Sting: her target burns (its icon as a debuff), 4 ticks of 0.4 units, the first at once, then every second |
 | Fire Vulnerability | 14 | 0 | A passive, as Hunter's Mark: every Fire Blast leaves its target taking 4% more from everything (her spells and bolts alike) for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
-| Wand Specialization | 26 | 0 | A passive, as Piercing Shots was: each Shoot bolt carries on through its target into the next enemy it meets, for half |
+| Wand Specialization | 26 | 0 | A passive, as WoW's: Shoot deals 25% more |
 | Frost Nova | 6 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
 | Ice Lance | 12 | 0 | As Rapid Fire (WoW's Fingers of Frost): ready once she crits (it keeps till used, or till nothing is fighting her), a lance of ice, 1.6 units. 75% harder on a slowed enemy |
 | Pyroblast | 34 | 0 | As Kill Shot: a great ball of fire, only on a target under 20% health, 3 units |
@@ -1951,7 +1947,7 @@ Night Elf (and the cattle-folk once there are some). She learns her talents at t
 
 | Ability | Level | Rage | Effect |
 |---|---|---|---|
-| Pounce | 1 | +30 | Her big button, as Charge: rushes an enemy up to 14 m away, 30 damage and a 1.1 s stun round where she lands. 4 s cooldown (2.4 at level 1) |
+| Pounce | 1 | +30 | Her big button, as Charge: rushes an enemy up to 14 m away, 30 damage and a 1.1 s stun. 4 s cooldown (2.4 at level 1) |
 | Claw | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units |
 | Swipe | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.4 units |
 | Rake | 4 | 10 | As Rend: her target bleeds, 4 ticks of 0.4 units, the first at once, then every second |
@@ -1975,12 +1971,11 @@ rage is **Mana** (a blue bar filled only by his Primary). Drawn as the Warrior's
 Races: Human, Dwarf, Draenei or Blood Elf. He learns his talents at the **church** in the city.
 
 - **Hammer of Justice is thrown** (Steve: "paladins don't rush around"): Charge's damage, stun and Mana, but he stays
-  where he is and a golden hammer flies to the target at 24 m/s (close up too); it lands as Charge does, everything
-  within 1.6 m of where it strikes stunned 1.1 s. He takes 0.35 s to throw it.
+  where he is and a golden hammer flies to the target at 24 m/s (close up too); it lands as Charge does, the target stunned 1.1 s. He takes 0.35 s to throw it.
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
-| Hammer of Justice | 1 | +30 | His big button, the Mana builder: thrown up to 14 m, 30 damage and a 1.1 s stun round where it strikes. 4 s cooldown (2.4 at level 1) |
+| Hammer of Justice | 1 | +30 | His big button, the Mana builder: thrown up to 14 m, 30 damage and a 1.1 s stun. 4 s cooldown (2.4 at level 1) |
 | Judgement | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. 75% harder on a stunned enemy |
 | Seal of Command | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.4 units |
 | Consecration | 4 | 10 | Holy fire on the ground at his feet: 4 ticks of 0.28 units, 1.5 s apart, to everything within 4 m, each healing 1% of his health while he stands on it |
@@ -2089,7 +2084,7 @@ against Battle and Berserker).
 | Weapon | Speed | Its swings |
 |---|---|---|
 | Sword | ×1 | +5% chance to crit |
-| Axe | ×1.1 | A second enemy in reach takes half |
+| Axe | ×1.1 | +5% chance to crit |
 | Mace | ×1.2 | 10% chance to stagger what it hits for 0.8 s, poise or not (not a boss) |
 | Spear | ×1 | 1.2 m more reach |
 | Dagger | ×0.75 | Quicker, lighter stabs, +3% chance to crit |
