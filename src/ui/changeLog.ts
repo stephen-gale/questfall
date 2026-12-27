@@ -10,8 +10,8 @@ export const CHANGE_LOG: LogDay[] = [
     'Resources come only from your Primary, and single-target abilities hit one enemy',
     'New Rogue abilities: Slice and Dice, Vanish, Instant Poison; dodges and misses go by stats',
     'A painted zone map with a picture for each quest',
-    'Grass parts, cloaks stream, banners blow, beasts graze, water ripples and lava bubbles',
-    'Birds that take off, butterflies, jumping fish, smoking chimneys and steaming vents',
+    'Grass parts, cloaks stream, water ripples, lava bubbles, beasts graze and birds take off',
+    'Helms and plate armour reshaped to fit the body, and a new Battlegear of Wrath helm',
     'Over 110 more landmarks, and one trainer building for each class in every city',
   ] },
   { day: '2026-12-26', lines: [

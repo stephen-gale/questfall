@@ -35,7 +35,7 @@ from tier1kit import *
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 SRC, OUT = args[0], args[1]
-SETS = 27
+SETS = 29
 CLASSES = [int(a) for a in args[2:]] or list(range(SETS))
 
 # ── The sets' palettes ────────────────────────────────────────────────────────────────────────────────────────────
@@ -149,12 +149,13 @@ HX, HY = 0.0, -0.03  # her head's centre (x, y)
 
 
 # ── The sets ──────────────────────────────────────────────────────────────────────────────────────────────────────
+FORM = {1: hood_form, 4: hood_form, 7: hood_form, 8: helm_form, 12: helm_form, 14: hood_form, 15: helm_form, 16: helm_form, 17: helm_form, **{i: helm_form for i in range(23, 29)}}  # (which sets' helms are bent to a head's shape, armourkit.py)
 def build(c, rig, mats):
     metal, matte = mats['metal'], mats['matte']
     glow = mats.get('glow')
     objs = {s: [] for s in SLOTS}
     def P(slot, m=None): return Part(f'Cloth_{slot}_{len(objs[slot])}', m or matte)
-    def done(slot, part, mirror=False): lay(objs, slot, part, mirror)
+    def done(slot, part, mirror=False): lay(objs, slot, part, mirror, FORM.get(c) if slot == 'head' else None)
     def sh(slot, src, keep, off, sw, axis='z', m=None):
         objs[slot].append(shell(src, keep, off, sw, m or matte, f'Cloth_{slot}_{len(objs[slot])}', axis=axis))
     torso = lambda lo, hi: (lambda q: lo <= q.z <= hi)

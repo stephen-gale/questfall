@@ -188,13 +188,14 @@ def face_helm(new, new_dark, done, SH, HEAD, dark, sw, border, back=None, eyes='
     the middle to the chin, a raised `border` all round the opening and another along the plate's lower edge.
     `new`, `new_dark`: fresh parts (metal, and matt for the dark inside); SH: a Sheet round the head; g: drawn in by so much."""
     p = new()
-    sheet(p, back or sw, HEAD, SH(0.44 - g, 0.49 - g, [(2.14, 0.32), (2.06, 0.67), (1.96, 0.89), (1.9, 0.95)], 0, 360), ns=18, cap=2.18)
-    sheet(p, back or sw, HEAD, SH(0.44 - g, 0.47 - g, [(1.93, 0.95), (1.8, 1.01), (1.55, 1.03), (1.36, 1.05), (1.235, 1.06)], 84, 276), ns=12, rim=border, rim_w=0.03)
-    M = SH(0.455 - g, 0.52 - g, [(1.98, 0.87), (1.9, 0.98), (1.78, 1.05), (1.6, 1.07, 0.02), (1.42, 1.06, 0.015), (1.3, 1.05, -0.02), (1.1, 1.05, -0.09)], -98, 98, keel=keel, kw=52)
+    sheet(p, back or sw, HEAD, SH(0.44 - g, 0.49 - g, [(2.14, 0.32), (2.06, 0.67), (1.96, 0.89), (1.85, 1.0)], 0, 360), ns=18, cap=2.18)
+    sheet(p, back or sw, HEAD, SH(0.44 - g, 0.47 - g, [(1.93, 0.88), (1.8, 0.995), (1.55, 1.03), (1.36, 1.05), (1.235, 1.06)], 84, 276), ns=12, rim=border, rim_w=0.03)
+    M = SH(0.455 - g, 0.52 - g, [(1.98, 0.81), (1.9, 0.98), (1.78, 1.05), (1.6, 1.07, 0.02), (1.42, 1.06, 0.015), (1.3, 1.05, -0.02), (1.1, 1.05, -0.09)], -98, 98, keel=keel, kw=52)
     at = lambda a, z, out=0.0: M.at(a, *M.row_at(z), out)
     # the opening, its right half: along the brow, round the eye's corner, back to the nose and down the slit
     E = dict(slant=[(0, 1.775), (14, 1.8), (36, 1.865), (56, 1.885), (61, 1.83), (52, 1.755), (32, 1.7), (15, 1.672), (slit, 1.62), (slit, 1.46), (slit, 1.31), (0, 1.285)],
              wide=[(0, 1.79), (14, 1.81), (36, 1.86), (58, 1.875), (64, 1.82), (56, 1.72), (34, 1.66), (15, 1.64), (slit, 1.6), (slit, 1.46), (slit, 1.31), (0, 1.285)],
+             tee=[(0, 1.762), (20, 1.772), (46, 1.785), (51, 1.75), (45, 1.712), (28, 1.7), (9.5, 1.692), (8, 1.6), (6.5, 1.5), (5, 1.43), (0, 1.39)],
              hood=[(0, 1.93), (11, 1.88), (25, 1.78), (35, 1.64), (30, 1.48), (18, 1.34), (0, 1.25)])[eyes]
     wide_ = max(range(len(E)), key=lambda i: E[i][0]); foot = lambda a: 1.265 - chin * max(0.0, 1 - abs(a) / 48)
     def edge(P_, mid):  # the stretch of the opening's edge over an angle
@@ -217,7 +218,7 @@ def face_helm(new, new_dark, done, SH, HEAD, dark, sw, border, back=None, eyes='
     ribbon(p, border, M, E + [(-a, z) for a, z in E[-2:0:-1]], w, h, HEAD, closed=True, D=0.0088)
     ribbon(p, border, M, [(a, foot(a)) for a in (-98, -74, -48, -24, 0, 24, 48, 74, 98)], w, h, HEAD, D=0.0088)
     done(p)
-    p = new_dark(); sheet(p, dark, HEAD, SH(0.42 - g, 0.485 - g, [(1.96, 0.9), (1.8, 1.0), (1.6, 1.02), (1.2, 0.86)], -98, 98), ns=10); done(p)
+    p = new_dark(); sheet(p, dark, HEAD, SH(0.42 - g, 0.485 - g, [(1.96, 0.9), (1.8, 1.0), (1.6, 1.02), (1.42, 1.03), (1.2, 0.9)], -98, 98), ns=10); done(p)
 
 
 # ── Paint ─────────────────────────────────────────────────────────────────────────────────────────────────────────

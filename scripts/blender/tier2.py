@@ -14,20 +14,28 @@ _v, _vl, _g, _s, _br = 0x40357c, 0x8a80cc, 0xc08e3c, 0xc9ccd6, 0x7c5a38
       breast=framed(edge_line(worn(_v, 6), _g, ((0.3, 0.02), (0.62, 0.02))), _g, 0.05, 0.012), skull=bone(0xd8d0b0), brass=worn(0xa88046, 8), under=worn(0x2c2552, 9), green_g=bright(0x6aff30), cape=cape_cloth(woven(0x332a62, 10, folds=3), _g, mark_skull), lame=edge_line(worn(_v, 11), _g, ((0.16, 0.035), (0.5, 0.02))))
 def wrath(k, w):
     hx, hy = k.hc
+    def new(m='metal'): p = Part(f'Tier_head_{len(k.head)}', k.mats[m]); k.head.append((p, False)); return p
+    k.helmed = True; H = lambda *a, **q: k.HD(*a, **q)
+    # the helm: closed over the face but for a T bound in gold, its light behind it
+    face_helm(new, lambda: new('matte'), lambda p: None, H, HEAD, w.dark, w.plate, w.gold, back=w.plate, eyes='tee', slit=8, keel=0.09, chin=0.04, w=0.04, h=0.03)
+    J = H(0.475, 0.545, [(1.72, 1.03, 0.0), (1.5, 1.05, 0.03), (1.34, 1.03, 0.05), (1.2, 0.98, 0.04), (1.06, 0.88, 0.02)], -110, 110, keel=0.1, kw=55)
+    with k.on('head', 'metal') as p:  # the jaw: a guard of its own over the plate, rising in points either side of the slot, higher towards the ears
+        E = [(0, 1.34, 1.13), (7, 1.39, 1.135), (17, 1.565, 1.145), (27, 1.4, 1.155), (43, 1.635, 1.17), (56, 1.44, 1.19), (76, 1.7, 1.2), (92, 1.5, 1.21), (104, 1.46, 1.21)]
+        patch(p, w.pale, J, [(-a, t, b) for a, t, b in E[:0:-1]] + E, HEAD, nz=5, step=8, thick=0.03)
+        for q in (-1, 1):  # (a tusk of bone at the corner of the jaw, a smaller before it)
+            great_horn(p, w.skull, J.at(58 * q, *J.row_at(1.3)), (0.8 * q, -0.75, 0.35), 0.2, 0.045, HEAD, curl=(0, 0, 0.9), sides=6, n=4)
+            great_horn(p, w.skull, J.at(30 * q, *J.row_at(1.24)), (0.35 * q, -1, 0.15), 0.12, 0.034, HEAD, curl=(0, 0, 0.9), sides=6, n=3)
+    M = H(0.455, 0.52, [(2.0, 0.8), (1.92, 0.95), (1.78, 1.05), (1.6, 1.07, 0.02), (1.42, 1.06, 0.015), (1.2, 1.05, -0.02)], -180, 180, keel=0.09, kw=52)
     with k.on('head', 'metal') as p:
-        k.skullcap(p, w.plate, keel=0.02)
-        k.sides(p, w.plate, a=74, rim=w.rim)
-        sheet(p, w.gold, HEAD, k.HD(0.452, 0.51, [(1.95, 0.9), (1.85, 1.02, 0.02), (1.775, 1.05, 0.03)], -80, 80, keel=0.05, kw=50), ns=12, rim=w.rim, top_rim=True, rim_w=0.02)
-        for q in (-1, 1):  # (the cheeks, either side of the slot, rising in points beside the eyes)
-            F = k.HD(0.455, 0.515, [(1.68, 1.02, 0.02), (1.5, 1.06, 0.05), (1.36, 1.0, 0.05), (1.2, 0.84, 0.02)], *sorted((q * 6, q * 92)), keel=0.07, kw=60)
-            sheet(p, w.pale, HEAD, F, ns=8, rim=w.pale, rim_w=0.02); jags(p, w.pale, F, 1.67, [(q * 34, 0.13), (q * 62, 0.17), (q * 86, 0.12)], 0.1, 0.17, HEAD, t=0.03)
-        J = k.HD(0.44, 0.52, [(1.38, 1.0, 0.05), (1.28, 0.94, 0.04), (1.18, 0.82, 0.02)], -60, 60, keel=0.05); sheet(p, w.pale, HEAD, J, ns=8); jags(p, w.pale, J, 1.2, [(-30, 0.12), (0, 0.18), (30, 0.12)], 0.1, 0.16, HEAD, d=(-1, 0.25), t=0.03)
-        cres = [(-0.2, -0.06), (-0.27, 0.12), (-0.33, 0.42), (-0.19, 0.27), (-0.03, 0.22), (0.13, 0.33), (0.31, 0.74), (0.35, 0.36), (0.31, 0.08), (0.2, -0.1)]  # the crest: an axe's crescent, its back tip the taller
-        plaque(p, w.steel, w.steel, cres, (0, hy + 0.02, 2.05), BACK, UP, HEAD, thick=0.085, rim_w=0.045, rim_h=-0.02)
-        plaque(p, w.gold, w.rim, [(-0.19, -0.05), (-0.22, 0.12), (-0.12, 0.13), (0.0, 0.11), (0.13, 0.17), (0.27, 0.36), (0.27, 0.1), (0.19, -0.08)], (0, hy + 0.02, 2.05), BACK, UP, HEAD, thick=0.115, rim_w=0.02)
-    k.inside(w.dark)
+        for q in (-1, 1):
+            ribbon(p, w.gold, M, [(0, 1.875), (q * 22, 1.862), (q * 50, 1.88), (q * 78, 1.9), (q * 96, 1.8), (q * 100, 1.6), (q * 100, 1.36)], 0.05, 0.026, HEAD, side=0, base=0.006)   # gold over the brow and down behind the cheek
+            plaque(p, w.gold, w.rim, [(-0.05, -0.09), (0.05, -0.09), (0.075, 0.02), (0.02, 0.17), (-0.03, 0.12), (-0.075, 0.02)], (0.465 * q, hy + 0.05, 1.86), (0, 1, 0), (0.12 * -q, 0, 1), HEAD, thick=0.04, rim_w=0.016)
+        # the crest: an axe's crescent along the crown, springing from the brow, its front tip much the taller, held in a gold ridge
+        cres = [(-0.44, -0.16), (-0.505, 0.02), (-0.53, 0.3), (-0.49, 0.62), (-0.36, 1.02), (-0.3, 0.68), (-0.18, 0.42), (-0.02, 0.29), (0.14, 0.3), (0.27, 0.41), (0.42, 0.66), (0.445, 0.38), (0.42, 0.12), (0.34, -0.12)]
+        plaque(p, w.steel, w.steel, cres, (0, hy + 0.02, 2.06), BACK, UP, HEAD, thick=0.075, rim_w=0.05, rim_h=-0.02)
+        plaque(p, w.gold, w.rim, [(-0.455, -0.2), (-0.475, 0.0), (-0.455, 0.22), (-0.375, 0.6), (-0.33, 0.36), (-0.21, 0.19), (-0.03, 0.13), (0.16, 0.13), (0.29, 0.2), (0.385, 0.4), (0.385, 0.12), (0.4, -0.1), (0.42, -0.24), (0.3, -0.2)], (0, hy + 0.02, 2.06), BACK, UP, HEAD, thick=0.115, rim_w=0.022)
     with k.on('head', 'glow') as p:
-        sheet(p, w.green_g, HEAD, k.HD(0.43, 0.502, [(1.765, 1.0, 0.0), (1.69, 1.0, 0.0)], -46, 46), ns=8, thick=0.004); sheet(p, w.green_g, HEAD, k.HD(0.43, 0.505, [(1.7, 1.0), (1.42, 1.02)], -4, 4), ns=2, thick=0.004)
+        sheet(p, w.green_g, HEAD, k.HD(0.435, 0.505, [(1.85, 1.0, 0.05), (1.69, 1.0, 0.05)], -56, 56, kw=52), ns=10, thick=0.004); sheet(p, w.green_g, HEAD, k.HD(0.435, 0.51, [(1.7, 1.0, 0.05), (1.37, 1.0, 0.05)], -9, 9, kw=52), ns=2, thick=0.004)
     k.lames(3, 0.2, w.lame, w.rim, m='metal')
     C = k.cap(w.lame, w.rim, 0.235, m='metal')
     with k.on('shoulders', 'metal', True, True) as p:  # the crescent: a broad axe's blade standing off the shoulder's edge
