@@ -37,7 +37,7 @@ import { mapFor, questsFor } from './maps/pact';
 import { assaultAt, assaultIn } from './assaults';
 import { landingPlace, placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
-import { BOSS_EASE } from './bossEase';
+import { BLOW_EASE, BOSS_EASE } from './bossEase';
 import { riftBlow, riftHealth, riftLootTier, riftSpot, sparePacks, riftWorth, bossRoom, stepOf, stepOpen } from './rifts';
 import { watchFacing, campMates, CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, zoneTiers, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type WildKind, type ZoneKind, type CampDef, type Zone } from './world';
 
@@ -2377,6 +2377,7 @@ function updateShots(s: State, ev: GameEvent[]) {
       }
     } else if (!gone && len(sub(p.pos, sh.pos)) < PLAYER.radius + SHOT.radius && s.phase === 'fight') {
       gone = true;
+      if (p.invuln > 0) { ev.push(shotHit(sh)); continue; } // (one with another that's just hurt you, as a crowd's blows: hurtInvuln)
       const shooter = s.enemies.find(e => e.id === sh.owner), def = defence(s, shooter?.level ?? s.level); // (armour against the shooter's level)
       const how = defend(s, false, (shooter?.level ?? s.level) - s.level);
       if (how) answered(s, undefined, ev);
@@ -3231,7 +3232,7 @@ const HELPER = 0.6; // (a rival's pet's health beside its kind's)
 const RUSH = 14, RUSH_FOR = 3; // (m/s of a guardian's charge, and the s he keeps it up: long enough to catch you at a run from as far as he starts)
 const LEEWAY = 1.5; // (m past its reach a blow already begun still lands)
 /** What a mob's blow is worth against you, before your armour. */
-const blowOf = (s: State, e: Enemy) => ENEMIES[e.type].damage * mobScale(mightOf(e)).damage * might(s, e) * takenFrom(mightOf(e), s.level) * riftHit(s) * (isBoss(e.type) ? raidEase(s, e.camp <= 0) : bossFight(s, e) ? easeOf(s) : 1) * (bossFight(s, e) ? BOSS_CLASS[s.cls ?? 'knight']?.taken ?? 1 : 1);
+const blowOf = (s: State, e: Enemy) => ENEMIES[e.type].damage * mobScale(mightOf(e)).damage * might(s, e) * takenFrom(mightOf(e), s.level) * riftHit(s) * (isBoss(e.type) ? raidEase(s, e.camp <= 0) : bossFight(s, e) ? easeOf(s) : 1) * (bossFight(s, e) ? (BOSS_CLASS[s.cls ?? 'knight']?.taken ?? 1) * (BLOW_EASE[s.rift!.id] ?? 1) : 1);
 /** A guardian's move on you, for `share` of his blow: dodged or blocked as a shot would be, never parried. */
 function moveHits(s: State, e: Enemy, share: number, ev: GameEvent[]) {
   const p = s.player, m = mods(s);
@@ -3269,7 +3270,7 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
   if (shot) {
     // (It follows you: updateShots.)
     e.bolting = false;
-    fire(s, { kind: e.type === 'wyrmkin' ? FLIGHT_BOLT[flightOf(zone(s.worldSeed).kind)] : shot.shot, mine: false, owner: e.id, from: e.pos, dir: norm(sub(p.pos, e.pos)), speed: shot.speed, damage: blowOf(s, e) }, ev);
+    fire(s, { kind: e.type === 'wyrmkin' ? FLIGHT_BOLT[flightOf(zone(s.worldSeed).kind)] : shot.shot, mine: false, owner: e.id, from: e.pos, dir: norm(sub(p.pos, e.pos)), speed: shot.speed, damage: blowOf(s, e) * (isRift(hereKind(s)) && !isBoss(e.type) ? SHOT.deep : 1) }, ev);
     return;
   }
   if (p.invuln > 0) return;

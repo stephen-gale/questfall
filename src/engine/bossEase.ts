@@ -13,3 +13,13 @@ export const BOSS_EASE: Record<string, number> = {
   hallsofstone: 0.57, hallsoflightning: 0.68, oculus: 0.57, culling: 0.55, utgardepinnacle: 0.53, trialchampion: 0.6, forgeofsouls: 0.67, pitofsaron: 0.55,
   hallsofreflection: 0.6, 'naxxramas+': 0.49, obsidiansanctum: 0.46, eyeofeternity: 0.45, archavon: 0.51, ulduar: 0.7, trialcrusader: 0.52, icecrowncitadel: 0.63,
 };
+
+/** And his blows alone, and his escort's, where they'd hit harder than they were measured at once a blow begun always lands (Steve 2026-12-27): a wide
+ *  boss had swung and missed someone standing still. Each is what makes the damage taken in his fight what it was, over every class. */
+export const BLOW_EASE: Record<string, number> = {
+  'blackrockdepths+': 0.61, 'lowerblackrock+': 0.59, 'diremaulwest+': 0.78, 'diremaulnorth+': 0.74, 'upperblackrock+': 0.83, 'stratholmeliving+': 0.84, 'stratholmedead+': 0.74, moltencore: 0.73, onyxiaslair: 0.79,
+  blackwinglair: 0.42, ahnruins: 0.8, ahntemple: 0.73, naxxramas: 0.86, ramparts: 0.76, bloodfurnace: 0.8, underbog: 0.68, oldhillsbrad: 0.78, shadowlab: 0.47,
+  steamvault: 0.83, blackmorass: 0.85, mechanar: 0.67, botanica: 0.81, arcatraz: 0.7, karazhan: 0.8, gruulslair: 0.55, magtheridonslair: 0.6, serpentshrine: 0.59,
+  tempestkeep: 0.81, hyjalsummit: 0.79, azjolnerub: 0.67, ahnkahet: 0.62, draktharon: 0.54, violethold: 0.8, gundrak: 0.83, hallsoflightning: 0.63, utgardepinnacle: 0.63,
+  pitofsaron: 0.81, hallsofreflection: 0.79, obsidiansanctum: 0.66, eyeofeternity: 0.7, trialcrusader: 0.53, rubysanctum: 0.82,
+};

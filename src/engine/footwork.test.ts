@@ -45,8 +45,8 @@ describe('stepping aside saves nobody', () => {
   it('standing or running, you dodge just as often', () => {
     const share = (move: (k: number) => Vec) => {
       let s = arena(['brute', 0, -9]), n = 0, dodged = 0; s.enemies[0].state = 'stunned'; s.enemies[0].t = 999; s.player.hp = s.player.maxHp = 1e7; s.fx = { ...s.fx, ...BARE, dodge: 0.2 };
-      for (let k = 0; k < 2400; k++) {
-        const p = s.player.pos; if (k % 8 === 0) s.shots.push({ id: 5000 + k, kind: 'bolt', mine: false, owner: 1, pos: { x: p.x, z: p.z - 2 }, vel: { x: 0, z: 12 }, damage: 5, life: 3, pierce: 0, hit: [] });
+      for (let k = 0; k < 7200; k++) {
+        const p = s.player.pos; if (k % 24 === 0) s.shots.push({ id: 5000 + k, kind: 'bolt', mine: false, owner: 1, pos: { x: p.x, z: p.z - 2 }, vel: { x: 0, z: 12 }, damage: 5, life: 3, pierce: 0, hit: [] });
         const r = step(s, { ...idle, move: move(k) }); s = r.state; s.player.hp = s.player.maxHp; for (const e of r.events) if (OUTCOME.includes(e.type)) { n++; if (e.type === 'dodge') dodged++; }
       }
       expect(n).toBeGreaterThan(290); return dodged / n; // (every one of the 300 settled)
