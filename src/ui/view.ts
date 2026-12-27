@@ -10,7 +10,7 @@ import { ABILITY_ICON } from './layout';
 import { GAME_ICONS } from './gameIcons';
 import { bothHands } from './ik';
 import { Portal } from './portal';
-import { heightAt, prepareTerrain, setTerrain, withTerrain } from './terrain';
+import { heightAt, inTar, prepareTerrain, setTerrain, sunk, wetAt, withTerrain } from './terrain';
 import { askedBy, flightBearing, flightSeed, hearthSpot, homeOf, inbound, questDef, zoneRect } from '../engine/sim';
 import { shownHit, ARPG, CHANNELS, FLIGHT, TWIN, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
@@ -101,6 +101,8 @@ interface EnemyView {
   slot: string | null;
   /** Thrown, and not down yet. */
   aloft?: boolean;
+  /** How far down in the water it stands (m), and whether its shadow's hidden for that. */
+  id: number; sunk: number; shadeless?: boolean;
 }
 
 /** A body left lying (bodies.ts). */
@@ -806,6 +808,10 @@ const TOP_FOV = TOP.fov;
 
 /** Every mob's dizzy stars and health bar share these shapes. */
 const STAR_GEO = new THREE.OctahedronGeometry(0.09), STAR_MAT = new THREE.MeshBasicMaterial({ color: 0xffe25a });
+/** Who keeps off the ground, so over water too, not down in it: on the wing, or a spirit adrift. */
+const ALOFT = new Set<EnemyType>(['armabee', 'bat', 'underbat', 'nightwing', 'owl', 'vulture', 'roc', 'windroc', 'eagle', 'faerie', 'pterrordax', 'chimaera', 'windserpent', 'skycoil', 'dragonhawk', 'wasp', 'silithidwasp', 'sapphirewasp', 'netherray', 'fenray', 'netherdrake', 'sporebat', 'moth', 'manawyrm', 'powerspark', 'harpy', 'harpycaster', 'ghost', 'wraith', 'banshee', 'apparition', 'valkyr', 'airelemental', 'stormrevenant']);
+/** Past this much of the way into the water, no shadow lies on it. */
+const SHADE_WET = 0.04;
 /** What flies as a model of its own (makeShot). */
 const THROWN = ['lm_q_hammer', 'lm_q_rock', 'lm_q_spear'] as const;
 const BAR_GEO = new THREE.PlaneGeometry(0.8, 0.07), FILL_GEO = new THREE.PlaneGeometry(0.76, 0.04).translate(0.38, 0, 0);
@@ -902,6 +908,8 @@ export class View {
   private caveBits = new THREE.Group(); // torch flames and their glow, the cave mouths, the lantern
   private fires: Fire[] = []; private fireGlow: GroundGlow[] = []; // (fires.ts)
   private lantern!: THREE.Mesh;
+  /** How far down in the water he stands (m). */
+  private sink = 0;
   private lastStep: { x: number; z: number; walked: number } | null = null; // footsteps: where he last was and how far he's walked since
   private shots = new Map<number, THREE.Object3D>();
   private meteors!: Meteors;
@@ -1356,7 +1364,7 @@ export class View {
       this.folk.reset(zone(s.worldSeed));
     }
     for (const v of this.enemies.values()) this.removeEnemy(v);
-    this.enemies.clear();
+    this.enemies.clear(); this.fx.ripples.clear();
     for (const b of this.bodies) this.dropBody(b);
     this.bodies = [];
     this.cheer = false; this.dead = false; this.act = null; this.storm = 0;
@@ -1453,7 +1461,7 @@ export class View {
     flash(fig, 0);
     fig.mixer.update(10); // (to the end of its fall, if that was off the screen)
     if (v.gait) fig.body.position.y = v.footing + v.gait[v.death === 'UAL_Death' ? 'lie2' : 'lie'] * fig.tall;
-    p.y = 0; fig.root.rotation.x = 0; fig.root.visible = true;
+    p.y = ALOFT.has(v.type) ? 0 : -sunk(p.x, p.z, fig.tall * (fig.body.userData.grown as number), true); fig.root.rotation.x = 0; fig.root.visible = true;
     rest(fig.root);
     this.bodies.push({ fig, slot: v.slot, sinking: false, blaze: v.blaze });
   }
@@ -1542,7 +1550,7 @@ export class View {
     if (slot) for (const b of this.bodies) if (b.slot === slot) b.sinking = true; // (it's back: its old body goes)
     fig.root.rotation.order = 'YXZ'; // (so a thrown one leans back whichever way it faces)
     const [mk, mh] = enemyModel(shape, coatOf(e), e.rare), k = Math.min(2.6, Math.max(0.7, (mh ?? heightOf(mk) ?? 1.9) * (fig.body.userData.grown as number) / 1.9));
-    const v: EnemyView = { k, slot, fig, type: shape, shadow: this.blob(d.radius * 1.3), zone, zoneFill, stars, bar, barFill, flashT: 0, animDt: 0, last: '', lastPos: new THREE.Vector2(e.pos.x, e.pos.z), deadT: 0, spawnT: 0, lain: false, lvl, lvlKey: '', quest, debuffs, order: [],
+    const v: EnemyView = { id: e.id, sunk: 0, k, slot, fig, type: shape, shadow: this.blob(d.radius * 1.3), zone, zoneFill, stars, bar, barFill, flashT: 0, animDt: 0, last: '', lastPos: new THREE.Vector2(e.pos.x, e.pos.z), deadT: 0, spawnT: 0, lain: false, lvl, lvlKey: '', quest, debuffs, order: [],
       // (Half of each kind stand about in the library's idle and half in their own, and half fall its way: by id, so a
       // mob keeps its ways while in sight.)
       idle: CLIPS[shape].idle === 'Idle' && e.id % 2 ? has(fig, 'UAL_Idle', 'Idle') : CLIPS[shape].idle,
@@ -1576,7 +1584,11 @@ export class View {
       const goal = f ? FLIGHT.alt * smooth(f.leg === 0 ? f.d / FLIGHT.climb : Math.hypot(f.end.x - f.from.x, f.end.z - f.from.z) / FLIGHT.climb - f.d / FLIGHT.climb) : 0;
       this.alt += (goal - this.alt) * (1 - Math.exp(-realDt * 6)); if (!f && this.alt < 0.02) this.alt = 0; }
     this.drawCave(px, pz, realDt);
-    this.player.root.position.set(px, this.alt, pz);
+    // (Wading: down in the water, deeper in the middle; all but afloat once he's fallen.)
+    const wet = this.alt < 0.5 ? wetAt(px, pz) : 0, down = wet ? sunk(px, pz, this.player.tall + (p1.mounted ? 0.8 : 0), cur.phase === 'dead') : 0;
+    this.sink = cur.phase === 'dead' ? this.sink + (down - this.sink) * Math.min(1, dt * 3) : down;
+    this.player.root.position.set(px, this.alt - this.sink, pz);
+    if (wet > 0.02) this.fx.ripples.wade('you', px, pz, p1.mounted ? 0.75 : 0.42, wet, dt, inTar(px, pz));
     this.drawShield(p1.shield ?? 0, px, pz, realDt);
     this.player.root.rotation.y = lerpAngle(p0.facing, p1.facing, alpha);
     this.playerShadow.position.set(px, 0.06, pz);
@@ -1586,10 +1598,10 @@ export class View {
       if (d > 3) this.lastStep = { x: px, z: pz, walked: 0 }; // a teleport or a new run
       else if (p1.action.kind !== 'charge') {
         this.lastStep.walked += d; this.lastStep.x = px; this.lastStep.z = pz;
-        if (this.lastStep.walked > (p1.mounted ? 1.1 : 1.4) && cur.phase === 'fight') { this.lastStep.walked = 0; const k = zoneKind(cur.worldSeed), g = stepOf(k, cur.place); if (p1.mounted) sfx.ridden(g, this.steed?.kind.foot ?? 'hoof'); else sfx.step(g, scapeOf(k, cur.place).echo); }
+        if (this.lastStep.walked > (p1.mounted ? 1.1 : 1.4) && cur.phase === 'fight') { this.lastStep.walked = 0; const k = zoneKind(cur.worldSeed), g = stepOf(k, cur.place); if (wet > 0.3) { sfx.wade(p1.mounted); if (!inTar(px, pz)) this.fx.drops(px, pz, p1.mounted ? 0.6 : 0.35, p1.mounted ? 7 : 4); } else if (p1.mounted) sfx.ridden(g, this.steed?.kind.foot ?? 'hoof'); else sfx.step(g, scapeOf(k, cur.place).echo); }
       } else { this.lastStep.x = px; this.lastStep.z = pz; }
     } else this.lastStep = { x: px, z: pz, walked: 0 };
-    this.ghostly(cur);
+    this.ghostly(cur); this.playerShadow.visible = !this.ghosted && wet < SHADE_WET;
     this.lastDt = dt; this.animatePlayer(cur);
     this.player.mixer.update(dt);
     if (this.steed?.fig.root.visible) { this.steed.fig.mixer.update(dt); sit(this.steed, this.player, this.player.root); }
@@ -1638,6 +1650,7 @@ export class View {
       if (e.rival) this.drawRival(v, e, cur);
       v.dead = e.state === 'dead' || e.state === 'lying'; v.fights = !v.dead && e.state !== 'idle' && e.state !== 'home' && e.state !== 'spawn';
       if (e.thrown) this.fling(v, e.thrown, e0.state === 'dead' ? lerp(e0.t, e.t, alpha) : 0, x, z);
+      this.wading(v, x, z, dt);
       // (Far off, a mob's animation is stepped every second or fourth frame, with the time saved up, so the many more in
       // sight since the view went further cost little: at that size nobody sees the difference.)
       v.animDt += dt;
@@ -1679,7 +1692,7 @@ export class View {
     const snap = 40 * SHADOW_REACH[GFX.shadowDist] / this.sun.shadow.mapSize.x, sx = Math.round(px / snap) * snap, sz = Math.round(pz / snap) * snap;
     this.sun.position.set(sx - 8, 26, sz + 6); // high, a little west: short midday shadows
     this.sun.target.position.set(sx, 0, sz - 4);
-    this.fx.update(realDt);
+    this.fx.update(realDt); this.fx.ripples.update(dt);
     this.updateCamera(px, pz, this.player.root.rotation.y, realDt);
     updateLight(px, pz, this.lampsIn(), this.lightsMoving(), realDt, this.time);
     U.time.value = GLEAM.value = this.time; this.ambient.update(px, pz, this.camera, this.renderer.domElement.height);
@@ -1736,7 +1749,7 @@ export class View {
       const f = this.form?.fig ?? this.player, src = f.body, clip = f.actions[this.form ? CLIPS[this.form.model as 'bear' | 'tiger'].death : this.fall]?.getClip();
       const body = cloneSkinned(src), g = new THREE.Group();
       if (clip) { const mx = new THREE.AnimationMixer(body), a = mx.clipAction(clip); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; a.play(); mx.setTime(clip.duration - 0.01); }
-      g.add(body); g.position.set(s.corpse!.x, 0, s.corpse!.z); g.rotation.y = this.player.root.rotation.y;
+      g.add(body); g.position.set(s.corpse!.x, -sunk(s.corpse!.x, s.corpse!.z, this.player.tall, true), s.corpse!.z); g.rotation.y = this.player.root.rotation.y;
       this.scene.add(g); this.corpse = g;
     } else if (!ghost && this.corpse) { this.scene.remove(this.corpse); this.corpse = null; }
     if (ghost && !this.ghosted) {
@@ -1980,8 +1993,18 @@ export class View {
     if (u < 1) { v.aloft = true; return; }
     if (!v.aloft) return;
     v.aloft = false;
-    this.fx.ring(new THREE.Vector3(x, 0.06, z), Math.min(0.85, ENEMIES[v.type].radius * 2), 0xb8a888, 0.35, 0.4, 0.3);
-    if (this.time - this.fellAt > 0.07) { this.fellAt = this.time; sfx.bodyFall(); } // (a pack landing together: not all at once)
+    const wet = wetAt(x, z) > 0.3;
+    if (wet) this.fx.splash(x, z, Math.min(1.6, ENEMIES[v.type].radius * 2), inTar(x, z)); else this.fx.ring(new THREE.Vector3(x, 0.06, z), Math.min(0.85, ENEMIES[v.type].radius * 2), 0xb8a888, 0.35, 0.4, 0.3);
+    if (this.time - this.fellAt > 0.07) { this.fellAt = this.time; if (wet) sfx.wade(true); else sfx.bodyFall(); } // (a pack landing together: not all at once)
+  }
+
+  /** A mob in the water: down in it by its size, ringed with ripples; dead, all but afloat. */
+  private wading(v: EnemyView, x: number, z: number, dt: number) {
+    const wet = ALOFT.has(v.type) ? 0 : wetAt(x, z), to = wet && sunk(x, z, v.fig.tall * (v.fig.body.userData.grown as number), v.dead);
+    v.sunk = v.dead ? v.sunk + (to - v.sunk) * Math.min(1, dt * 3) : to;
+    v.fig.root.position.y -= v.sunk;
+    if (wet >= SHADE_WET) { v.shadow.visible = false; v.shadeless = true; } else if (v.shadeless) { v.shadeless = false; v.shadow.visible = !v.dead && (v.seen ?? 1) === 1; }
+    if (wet > 0.02 && v.fig.root.visible && !v.aloft && (v.seen ?? 1) === 1) this.fx.ripples.wade(v.id, x, z, Math.min(2.2, ENEMIES[v.type].radius * (v.fig.body.userData.grown as number)), wet * (v.dead ? 0.45 : 1), dt, inTar(x, z));
   }
 
   private animateEnemy(v: EnemyView, e: Enemy, x: number, z: number, dt: number) {
@@ -2136,8 +2159,9 @@ export class View {
     }
     const v = this.pet, f = v.fig, p0 = prev.pet ?? pt, jump = Math.hypot(pt.pos.x - p0.pos.x, pt.pos.z - p0.pos.z) > 8;
     const x = jump ? pt.pos.x : lerp(p0.pos.x, pt.pos.x, alpha), z = jump ? pt.pos.z : lerp(p0.pos.z, pt.pos.z, alpha);
-    f.root.position.set(x, 0, z); f.root.rotation.y = lerpAngle(p0.facing, pt.facing, alpha);
-    v.shadow.position.set(x, 0.06, z);
+    const wet = wetAt(x, z); if (wet > 0.02) this.fx.ripples.wade('pet', x, z, Math.min(1, fam.radius), wet, dt, inTar(x, z));
+    f.root.position.set(x, -sunk(x, z, f.tall, pt.state === 'down'), z); f.root.rotation.y = lerpAngle(p0.facing, pt.facing, alpha);
+    v.shadow.position.set(x, 0.06, z); v.shadow.visible = wet < SHADE_WET;
     const moved = Math.hypot(x - v.lastPos.x, z - v.lastPos.y) / Math.max(dt, 1e-4);
     v.lastPos.set(x, z);
     const c = CLIPS[fam.model];

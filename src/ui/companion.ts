@@ -7,6 +7,7 @@ import { obstaclesNear, standable, zone } from '../engine/world';
 import type { State } from '../engine/types';
 import { loop, freeFigure, makeFigure, ready, request, type Figure, type ModelKey } from './models';
 import { asset } from './asset';
+import { sunk, wetAt } from './terrain';
 
 /** How a companion is drawn: whose model, how tall (m), its clips for standing and going, how quick its feet go at a
  *  trot; `head`: how much bigger its head is than the grown one's (young things have big heads); `up`: a flier's height off
@@ -135,7 +136,8 @@ export class Companion {
     if (this.going > 0.4) loop(o.fig, L.run, 0.15, L.pace * Math.max(0.55, Math.min(1.5, this.going / 6))); else loop(o.fig, L.idle, 0.2);
     this.hopT += dt;
     const hop = this.hopT < HOP.n * HOP.t ? Math.abs(Math.sin(this.hopT / HOP.t * Math.PI)) * HOP.high : 0;
-    o.fig.root.position.set(this.pos.x, (L.up ?? 0) + hop, this.pos.y); o.fig.root.rotation.y = this.face;
+    const wet = L.up ? 0 : wetAt(this.pos.x, this.pos.y); o.shadow.visible = wet < 0.04; // (one on the wing keeps over the water)
+    o.fig.root.position.set(this.pos.x, (L.up ?? 0) + hop - (wet && sunk(this.pos.x, this.pos.y, L.tall)), this.pos.y); o.fig.root.rotation.y = this.face;
     o.shadow.position.set(this.pos.x, 0.06, this.pos.y);
     o.fig.mixer.update(dt); o.after();
   }
