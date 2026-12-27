@@ -49,7 +49,7 @@ button { font-family: var(--body); }
 #hud { position: fixed; top: calc(env(safe-area-inset-top) + var(--pad)); left: 66px; right: 128px; /* (pause on the left, the mini map on the right) */ pointer-events: none; display: grid; gap: 7px; }
 /* The quest tracker, right side under the mini map: each zone's name over its quests' objectives ("Goblin ears: 3/6",
    green once done), no quest names. Slim: a long label is cut short, its count never. Plain text on a soft dark shade. */
-#quests { position: fixed; right: var(--pad); top: calc(env(safe-area-inset-top) + var(--pad) + 129px); /* (below the clock) */ max-width: 168px; /* (as wide as its longest line, up to this) */ display: grid; z-index: 2; }
+#quests { position: fixed; right: var(--pad); top: calc(env(safe-area-inset-top) + var(--pad) + 129px); /* (below the clock) */ max-width: 188px; /* (as wide as its longest line, up to this) */ display: grid; z-index: 2; }
 #quests, #qlist, #quests .qzone, #quests .zq { grid-template-columns: minmax(0, 1fr); } /* (never wider than the list: a long zone name pushed every count off the screen, 2026-12-26) */
 /* Each zone's name hides its quests when tapped (and brings them back): a 44 px target drawn as one slim line. */
 #quests .qzone { display: grid; gap: 4px; }
