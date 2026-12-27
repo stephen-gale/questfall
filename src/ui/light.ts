@@ -28,8 +28,24 @@ const L = {
   at: { value: Array.from({ length: LAMPS }, () => new THREE.Vector3(0, 0, 1)) }, // x, z, reach
   col: { value: Array.from({ length: LAMPS }, () => new THREE.Vector3()) },
   n: { value: 0 }, // how many are lit
+  cloud: { value: new THREE.Vector3() }, // the clouds' shadows: how far they've drifted (of the map), how dark
 };
 let night = 0;
+/** The light with nothing in the sky, and what the weather does to it: `k` of the way to `tint`, and lightning on top. */
+const clear = { amb: new THREE.Vector3(), key: new THREE.Vector3() }, sky = { k: 0, tint: [1, 1, 1] as readonly number[], flash: 0 };
+function putLight() {
+  const f = (i: number) => (1 + (sky.tint[i] - 1) * sky.k) * (1 + sky.flash);
+  L.amb.value.set(clear.amb.x * f(0), clear.amb.y * f(1), clear.amb.z * f(2)); L.key.value.set(clear.key.x * f(0), clear.key.y * f(1), clear.key.z * f(2));
+  DAYLIGHT.value.copy(L.amb.value).lerp(L.key.value, 0.55).clampScalar(0, 1);
+}
+/** The weather's light (weather.ts), and the clouds' shadows going over: `x`, `y` how far they've drifted, `shade` how dark they are by day. */
+export function setSky(k: number, tint: readonly number[], flash: number, x: number, y: number, shade: number) {
+  L.cloud.value.set(x, y, shade * (1 - night * 0.6));
+  if (k === sky.k && flash === sky.flash && tint === sky.tint) return;
+  sky.k = k; sky.tint = tint; sky.flash = flash; putLight();
+}
+/** How bright the place is, for what's lit by nothing else (steam and smoke: vapours.ts). */
+export const DAYLIGHT = { value: new THREE.Vector3(1, 1, 1) };
 /** The view from behind him (Settings → Camera) sees out to the horizon, where the high one sees 45 m: `on` 1 lets the haze
  *  have the last word far off (the dimness past the pool is under it, or far hills stood dark against a pale sky), and
  *  the pool reaches further with less dimness past it. `colour`, `ends`: the haze as it's drawn, for what isn't lit (halls.ts). */
@@ -46,6 +62,7 @@ export function setNight(n: number, bright = 1, dim: readonly number[] = [1, 1, 
   v(LIGHT.amb, L.amb.value).multiplyScalar(bright); L.amb.value.x *= dim[0]; L.amb.value.y *= dim[1]; L.amb.value.z *= dim[2]; v(LIGHT.key, L.key.value).multiplyScalar(bright);
   if (HAZE.on.value) L.amb.value.lerp(L.key.value, WIDE.lift);
   L.hero.value.z = f(LIGHT.reach) * (HAZE.on.value ? WIDE.reach : 1); L.hero.value.w = f(LIGHT.patch);
+  clear.amb.copy(L.amb.value); clear.key.copy(L.key.value); putLight();
   L.tune.value.set(LIGHT.figure, LIGHT.grey, LIGHT.mist);
 }
 
@@ -63,7 +80,7 @@ const MAP = { value: (() => {
 })() };
 
 const VERT = `varying vec4 vLit; varying vec3 vLampGlow;
-uniform vec4 uHero; uniform vec3 uAmb; uniform vec3 uKey; uniform vec3 uLightTune; uniform vec3 uLampAt[${LAMPS}]; uniform vec3 uLampCol[${LAMPS}]; uniform int uLampN; uniform sampler2D uLightMap;
+uniform vec4 uHero; uniform vec3 uAmb; uniform vec3 uKey; uniform vec3 uLightTune; uniform vec3 uLampAt[${LAMPS}]; uniform vec3 uLampCol[${LAMPS}]; uniform int uLampN; uniform sampler2D uLightMap; uniform vec3 uCloud;
 void lightAt(vec2 p) {
   vec4 lightN = texture2D(uLightMap, p / 220.0);
   float pool = 1.0 - smoothstep(uHero.z * 0.35, uHero.z, distance(p, uHero.xy));
@@ -75,6 +92,7 @@ void lightAt(vec2 p) {
   vLit.a = mix(uLightTune.y, 1.0, k);
 #endif
   vLit.rgb = mix(uAmb, uKey, k) * (1.0 - mist);
+  if (uCloud.z > 0.0) vLit.rgb *= 1.0 - uCloud.z * smoothstep(0.46, 0.64, texture2D(uLightMap, p / 520.0 + uCloud.xy).g) * vec3(1.0, 0.94, 0.8); // (a cloud's shadow, a little blue)
   vLampGlow = uAmb * vec3(0.55, 0.6, 0.7) * mist;
   for (int i = 0; i < ${LAMPS}; i++) {
     if (i >= uLampN) break;
@@ -86,7 +104,7 @@ void lightAt(vec2 p) {
 export function lightUp(sh: { vertexShader: string; fragmentShader: string; uniforms?: Record<string, THREE.IUniform> }) {
   const u = sh.uniforms;
   if (!u || !sh.vertexShader.includes('#include <project_vertex>') || !sh.fragmentShader.includes('#include <lights_fragment_begin>')) return;
-  u.uHero = L.hero; u.uAmb = L.amb; u.uKey = L.key; u.uLightTune = L.tune; u.uLampAt = L.at; u.uLampCol = L.col; u.uLampN = L.n; u.uLightMap = MAP; u.uHazeOn = HAZE.on;
+  u.uHero = L.hero; u.uAmb = L.amb; u.uKey = L.key; u.uLightTune = L.tune; u.uLampAt = L.at; u.uLampCol = L.col; u.uLampN = L.n; u.uLightMap = MAP; u.uCloud = L.cloud; u.uHazeOn = HAZE.on;
   sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${VERT}`).replace('#include <project_vertex>', `#include <project_vertex>
 { vec4 lightP = vec4(transformed, 1.0);
 #ifdef USE_INSTANCING
