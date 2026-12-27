@@ -75,6 +75,7 @@ import { guardName, isGarrison } from './engine/garrison';
 import { rankName, rivalName, RIVALS, typeOfRival, type Rival } from './engine/rivals';
 import { View, shapeOf, LOOT_COLOURS, coatOf, enemyFigure, enemyModel, enemyReady, idleClip, mobModels, questMob, setFlight } from './ui/view';
 import { LIGHT, setNight } from './ui/light';
+import { loadClothes } from './ui/clothes';
 import { loadGround } from './ui/tiles';
 import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, STANDOUT, U, applyLook, applyStandout, saveGfx, type Gfx } from './ui/gfx';
 import { fetchRound } from './ui/world';
@@ -323,13 +324,13 @@ async function start() {
   const need = run ? run.state.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), e.rare)[0]) : [];
   if (me.cls === 'druid') need.push('bear', 'tiger');
   if (run?.state.pet) need.push(PET_FAMILIES[run.state.pet.family].model as ModelKey);
-  void loadGround(); // (the ground's tiles come alongside: waited for below)
+  void loadGround(); void loadClothes(); // (the ground's tiles and the plain clothes' cloth come alongside: waited for below)
   if (run) fetchRound(run.state.worldSeed, run.state.player.pos.x, run.state.player.pos.z);
   await loadModels(import.meta.env.BASE_URL, (d, t) => loadBar(0.12 + 0.55 * d / t, 0.5), [...new Set(heroes)], need); // (the heroes' races' models, if not Human's)
 
   { const on = setsWorn(shownWorn(me), me.cls), race = raceOf(me); await fetchWorn(on.shared, on.tiers, race === 'human' ? undefined : race, !!heroOf(hero)?.other); } // (what he has on: any other character's comes in as the home screen shows them)
   if (run) requestAhead(mobModels(zone(wakeAt)));
-  await loadGround();
+  await loadGround(); await loadClothes();
   const view = new View(canvas, $('pops'), wakeAt, me.cls, hero); // (the zone he'll wake in, so it's built only once)
   const minimap = new MiniMap($('minimap') as HTMLCanvasElement), subzone = $('subzone');
   /** "Auto saving" under the place name, for SAVING.shown ms after each save that's shown (a save itself is instant). */
@@ -2597,11 +2598,11 @@ async function start() {
   const creditsScreen = (from: 'home' | 'pause') => {
     const who = (title: string, lines: string[]) => `<div class="credit"><h2>${title}</h2>${lines.map(l => `<p>${l}</p>`).join('')}</div>`;
     show(`${topBar('Credits')}<div class="scroll">
-      ${who('Models', ['KayKit by Kay Lousberg: Adventurers, Skeletons, Dungeon, Medieval Hexagon, Forest Nature, Resource Bits, Halloween Bits, Fantasy Weapons Bits (CC0)', 'Quaternius: goblin, Ultimate Animated Animals, Ultimate Animated Character Pack, Ultimate Monsters, Fantasy Props MegaKit, Ultimate Nature Pack, Easy Animated Enemy Pack, Nature Crops Pack, Animated Dinosaurs (CC0)'])}
+      ${who('Models', ['KayKit by Kay Lousberg: Adventurers, Skeletons, Character Animations, Dungeon Remastered, Medieval Hexagon, Forest Nature, Resource Bits, Halloween Bits (CC0)', 'Quaternius: Ultimate Animated Animals, Easy Animated Enemy Pack, Animated Dinosaurs, Universal Animation Library, Pirate Kit, Ultimate Nature Pack, Nature Crops Pack, Fantasy Props MegaKit (CC0)'])}
       ${who('Sound', ['Kenney: Impact Sounds, RPG Audio', 'MedicineStorm: Medieval Weapon Sounds', 'StarNinjas, Almitory, EZduzziteh, qubodup, TinyWorlds, IgnasD, HaelDB, untamedpixels (OpenGameArt, CC0)'])}
       ${who('Music', ['Tsorthan Grove: Shades of a Forest, Moonlit Lullaby for the Lost, Moonlit Clouds, The Forest of No Memory, Lanterns in the Hollowed Forest, Pale Season, Mevalian Winter, Kingdom of Icereach, Sleep & Snow, Shores of Imagination, The Winged Forest, Somber Temple, Temple of Harmony, Crystal Caverns, Eyes in the Shadows, Dark Ambient Drone, Dark Ambient Drone #2, Wastelands, Endless Void, The Chamber of Celestial Peace, Iridescent Deep, Eyes of the Ocean', 'Umplix: Ambience of a Fallen Age, Haunted Memories, Cathedral, Ancient Temple, The Seeing Pool, Dark Castle', 'congusbongus: Cathedral in the Forest, Ancient Caverns', 'SpringySpringo: Ambient/Loading Screen Music Pack', 'Spring Spring: Spring\'s Pastorales, Within the Abandoned Castle', 'The Oracle: Mists in the Elven Lands, Tell us Green Man', 'Wolfgang_: At Home (Orchestral)', 'Holizna: Quiet Village', 'Sen: A Dreamy Forest', '1khaled_khalil1: Among Mountains', 'Eldritch Grim: Lost in the Desert, Hidden Temple', 'NBJDLukasAbsolute: Merchants and Sea Salt', 'A_Thor: Mysterious Winds', 'TAD: Unexplored (Orchestra)', 'SkyleTheFrench: Forbidden Space', 'Synth-thetic: Beyond the Frozen Veil', 'HaelDB: Lost in the Meadows, Evil Temple Ambiance', 'christislord: Chant', 'qubodup: Dark Shrine', 'yd: Factory Ambiance', 'isaiah658: Village Ruins', 'Indieteur: The Plague', 'vitalezzz: The Ancient Legend (OpenGameArt, CC0)'])}
-      ${who('Icons', [`game-icons.net by ${[...new Set([...ICON_AUTHORS, ...CREST_AUTHORS])].sort().map(a => a[0].toUpperCase() + a.slice(1)).join(', ')} (CC BY 3.0)`])}
-      ${who('Fonts', ['Marcellus by Astigmatic, Metamorphous by Sorkin Type, Spectral by Production Type, Alegreya Sans by Huerta Tipográfica (SIL Open Font License)'])}
+      ${who('Icons', [`game-icons.net by ${[...new Set([...ICON_AUTHORS, ...CREST_AUTHORS])].sort().map(a => a.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ')).join(', ')}, adapted (CC BY 3.0)`])}
+      ${who('Fonts', ['Marcellus by Astigmatic, Metamorphous by Sorkin Type, Cinzel by Natanael Gama, Spectral by Production Type, Alegreya Sans by Huerta Tipográfica (SIL Open Font License)'])}
       <button id="back">Back</button></div>`);
     wireBack(() => settingsScreen(from));
   };
@@ -2959,7 +2960,7 @@ async function start() {
     show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><h1>Paused</h1>
       <button id="plore" class="alt">Lore Library</button>
       <button id="pstats" class="alt">Settings</button>
-      <button id="quit" class="alt">Main menu</button>
+      <button id="quit" class="alt">Log out</button>
       <button id="resume">Close</button>`); // (Close at the foot, back to the game, as WoW's Return to Game; Steve 2026-12-17)
     $('mute').addEventListener('click', toggleMute);
     $('plore').addEventListener('click', () => loreScreen());

@@ -30,7 +30,7 @@ const runny = (r: number, g: number, b: number) => { const m = Math.max(r, g, b)
 /** What's made of nothing but light (Steve 2026-12-27: the Waygate "is light not solid beams", the Transitus Shield "a bubble not an opaque
  *  structure"), by model: never modelled solid, but named here and drawn see-through. In the model's own space (m): `beam` a standing
  *  column [x, foot, z, radius, height, colour, radius at its top], `shaft` the same but fading out into the sky, `bubble` a dome
- *  [x, foot, z, radius, height, colour]. Whatever glows in a beam's place in an older model is taken out of it. */
+ *  [x, foot, z, radius, height, colour, how strong if not 1]. Whatever glows in a beam's place in an older model is taken out of it. */
 export const LIGHT: Record<string, ['beam' | 'shaft' | 'bubble', ...number[]][]> = {
   lm_pl_waygate: [['beam', 0, 0.72, -0.8, 1.02, 4.72, 0xd8ecff]], lm_pl_transitus: [['bubble', 0, 0, -0.8, 4.6, 4.5, 0xb45cf0]],
   lm_dalaran_dome: [['bubble', 0, 0, -1.6, 6.6, 6.4, 0x8c5cff, 1.6]], lm_ecodome_garden: [['bubble', 0, 0.7, -2, 6.15, 5.7, 0xd868e8]],

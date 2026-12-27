@@ -1,7 +1,7 @@
 # Builds src/ui/gameIcons.ts from game-icons.net (CC BY 3.0: credited in the game's Credits). Each entry is the icon's
 # glyph path (the black background square is dropped), drawn on a 512 × 512 view box.
 #   python3 scripts/icons.py <path to a clone of github.com/game-icons/icons>
-import re, subprocess, sys, json
+import json, os, re, subprocess, sys
 REPO = sys.argv[1]
 ICONS = {
   # Abilities
@@ -79,6 +79,8 @@ for key, path in ICONS.items():
     if key in DRIPPING: out[key] = dripping(out[key])
     if key.startswith('zone_'): out[key] = absolute(out[key])
     authors.add(path.split('/')[0])
+# (and whoever drew the symbols the newer zones' painted icons are made from)
+authors |= set(re.findall(r"'\w+': '([\w-]+)/", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'zone_glyphs.py')).read()))
 lines = ['// Icons from game-icons.net (CC BY 3.0), by ' + ', '.join(sorted(authors)) + '. Built by scripts/icons.py; credited in the game.',
          '// Each is a glyph path on a 512 × 512 view box, drawn in whatever colour the button wants.',
          f'export const ICON_AUTHORS = {json.dumps(sorted(authors))};',
