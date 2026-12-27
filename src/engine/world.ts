@@ -16,6 +16,7 @@ import { flierOf, peoplesOf, type Beast } from './peoples';
 import { layCapital } from './capitals';
 import { layOrgrimar } from './orgrimar';
 import { CITY_LABEL, cityOf, cityless, otherSide, sideOf, type Capital, type Faction } from './sides';
+import { enliven } from './townLife';
 import { GRAND, SETTLEMENT, SIDE_OUT, TOWN, inTown, layTown, walledOf, type Side, type Town } from './town';
 import { giverOf } from './story';
 import { QUESTS, killQuest } from './talents';
@@ -556,6 +557,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     const stand = [...town.folk.filter(f => !f.walk).map(f => f.at), town.flight.at, town.flight.land, town.start, ...(town.flight.roost ? [town.flight.roost.at] : [])];
     town.pieces = arrivalPieces(town, own, (x, z, rr) => stand.every(q => Math.hypot(q.x - x, q.z - z) > rr + 1.6) && town.streets.every(([a, b]) => segDist({ x, z }, a, b) > rr + 1.2));
   }
+  if (!map.dungeon) enliven(town, seed);
   // The other side's town and posts, and those who hold them (garrison.ts; on numbers of their own, so they move nothing else).
   let rival: Town | undefined, s3 = (seed ^ 0x3d20adea) >>> 0;
   if (L.rival) {
@@ -609,14 +611,15 @@ export const CITY_OUT = 26;
 const CITY_SEED = 4242;
 function townZone(seed: number): Zone {
   const city = cityOf(seed);
-  if (city === 'orgrimar') return openZone(layOrgrimar({ x: 0, z: 0 }, CITY_LABEL.orgrimar));
-  if (city !== 'kingsreach') return openZone(layCapital(city));
+  if (city === 'orgrimar') return openZone(layOrgrimar({ x: 0, z: 0 }, CITY_LABEL.orgrimar), seed);
+  if (city !== 'kingsreach') return openZone(layCapital(city), seed);
   let s = CITY_SEED; // (one city for everyone, whatever its seed: Steve, 2026-12-16)
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const c = { x: CELL / 2, z: CELL * 4 };
   // (The grand north gate in the middle of the north wall, at the head of the main avenue (Steve 2026-12-17: "centre
   // top, not top left"), shut since no zone is walked out of (Steve 2026-12-24).)
   const town = layTown(r, c, [...(['s', 'e', 'w'] as Side[]).map(side => ({ side, toward: c })), { side: 'n' as Side, toward: { x: c.x + 4, z: c.z } }], TOWN.wide, TOWN.deep, 'city');
+  enliven(town, seed);
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill('forest'));
   const g0 = town.gates.find(g => g.side === 'n')!, out = SIDE_OUT[g0.side];
   const avenue: [Vec, Vec] = [{ x: g0.at.x - out.x * 6, z: g0.at.z - out.z * 6 }, { x: g0.at.x + out.x * CITY_OUT, z: g0.at.z + out.z * CITY_OUT }];
@@ -626,8 +629,8 @@ function townZone(seed: number): Zone {
 }
 
 /** A city cut from its own plan rather than walled (Orgrimmar's canyon, and every capital in capitals/), whatever stands round it there as far as the camera sees. */
-function openZone(town: Town): Zone {
-  const M = 4;
+function openZone(town: Town, seed: number): Zone {
+  const M = 4; enliven(town, seed);
   return { kind: 'town', name: town.name, start: { ...town.flight.land }, flight: town.flight, startIn: 'forest', town, townCells: cellsOf(town), bounds: { x0: town.x - town.wide / 2 - M, z0: town.z - town.deep / 2 - M, x1: town.x + town.wide / 2 + M, z1: town.z + town.deep / 2 + M },
     woods: [{ name: town.name }], woodOf: new Map(), lairs: {}, paths: town.streets.map(([a, b]) => [a, b]), camps: [], ruins: { x: 1e5, z: 1e5, r: 0 }, dungeons: [], chunks: Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill('forest')), ridges: [], siteCells: new Map() };
 }

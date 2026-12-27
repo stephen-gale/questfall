@@ -25,6 +25,7 @@ import { foesOf, isRival, RIVALS, RIVAL_RACES, RIVAL_TYPES, type Rival, type Riv
 import { rivalGear } from './rivalGear';
 import { LEADER, flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, PUNCHES, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
 import { lookOf } from '../engine/maps';
+import { cityOf } from '../engine/sides';
 import { CELL, campFire, cellProps, tarOf, sceneKind, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type Zone } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
 import type { Beast } from '../engine/peoples';
@@ -970,7 +971,7 @@ export class View {
     this.world = new WorldView(this.scene, seed);
     this.worldSeed = seed;
     this.folk = new Folk(this.scene);
-    this.folk.reset(zone(seed));
+    this.folk.reset(zone(seed), cityOf(seed));
     this.rift = new Portal(this.scene);
     this.things = new QuestThings(this.scene, this.glowTex);
     for (const k of THROWN) void propGroup(k).catch(() => {}); // (fetched now, so the first thrown isn't late)
@@ -1059,6 +1060,12 @@ export class View {
   nodeAt(x: number, y: number) { const c = this.box; return this.things.nodeAt(x, y, this.camera, c.clientWidth, c.clientHeight); }
   /** Whether the treasure chest is drawn near a point on the screen, for tapping it. */
   chestAt(x: number, y: number) { const c = this.box; return this.chests.at(x, y, this.camera, c.clientWidth, c.clientHeight); }
+  /** What the townsfolk know of you (folkLife.ts). */
+  private readonly you = { at: { x: 0, z: 0 }, mounted: false, level: 1, quiet: true }; private folkDt = 0;
+  /** Someone of the town at a point on the screen: they greet you. */
+  greetAt(x: number, y: number, far: number) { const c = this.box; return this.folk.greetAt(x, y, this.camera, c.clientWidth, c.clientHeight, this.you.at, far); }
+  /** The boss you've just beaten: the talk of the next town. */
+  news(slain: string) { this.folk.news(slain); }
   /** The quest giver drawn nearest a point on the screen, if any. */
   giverAt(x: number, y: number) { const c = this.box; return this.folk.giverAt(x, y, this.camera, c.clientWidth, c.clientHeight); }
 
@@ -1378,7 +1385,7 @@ export class View {
       else this.ahead?.world?.dispose();
       this.ahead = null;
       this.worldSeed = s.worldSeed;
-      this.folk.reset(zone(s.worldSeed));
+      this.folk.reset(zone(s.worldSeed), cityOf(s.worldSeed));
     }
     for (const v of this.enemies.values()) this.removeEnemy(v);
     this.enemies.clear(); this.fx.ripples.clear();
@@ -1630,7 +1637,8 @@ export class View {
     this.storm = Math.max(0, this.storm - dt);
     const tr = cur.trap; this.trapMesh.visible = !!tr; if (tr) { this.trapMesh.position.set(tr.x, 0.06, tr.z); this.trapMesh.rotation.y += dt * 0.6; }
     if (cur.style === 'two' && !p1.mounted) bothHands(this.player.root); // (both hands on a two-handed weapon)
-    this.folk.update(dt, { x: px, z: pz }, this.time);
+    this.you.at.x = px; this.you.at.z = pz; this.you.mounted = !!p1.mounted; this.you.level = cur.level; this.you.quiet = cur.phase === 'fight' && !p1.flight && !p1.auto;
+    this.folk.update(dt, this.you, this.time); this.folkDt = dt;
     this.things.sync(cur, this.time);
     this.chests.sync(cur, this.time, dt);
     this.nodes.sync(cur, this.time, dt);
@@ -1752,7 +1760,7 @@ export class View {
       if (on && !was && v.animDt > 0) { v.fig.mixer.update(v.animDt); v.animDt = 0; }
     }
     for (const b of this.bodies) this.eye.figure(b.fig.root, b.fig.reach * b.fig.body.userData.grown);
-    this.folk.cull(this.eye);
+    this.folk.cull(this.eye); this.folk.speak(this.folkDt, this.camera, this.box.clientWidth, this.box.clientHeight, this.you);
     this.seek(dt);
   }
 
