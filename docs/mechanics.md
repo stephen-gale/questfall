@@ -158,6 +158,8 @@ but show the zone's level and are hit as often as the rest. A mob keeps the leve
 - **Your race's own capital is at the top of the flight master's list**, and **All cities** under it shows your side's others (Steve 2026-12-26).
 - **The flight master lists only Normal zones** until you tick more under **Filters** (Steve 2026-12-26): Impossible (skull), Difficult (red), Normal (white), Easy (green), Trivial (grey), after WoW's
   quest difficulties; kept on the device. Highest level first; the zones you hold quests in are always listed, on top, and your side's cities at the foot.
+- **How much of a zone is done** is at the end of its row on the flight master's list, in whole per cent (Steve 2026-12-27; `zoneTallies`, `src/ui/dungeonLeft.ts`). Tapped, it opens what's left under the row, as the Meeting Stone does for a dungeon: its boss, its places,
+  its rare elites, and every companion and rare mount its own mobs can leave (one got in another zone counts). The rest of the row still flies you there.
 - **They stay low at 60** (Steve 2026-12-26, "old zones stay low"): there you quest in Outland, Northrend and the last few of the old world.
 - A zone ten levels or more above you gives no quests yet; you can still fly there. Outland and Northrend open at 60.
 - Mobs of levels 1–9 have 70% of the health and damage, the rest coming back a little each level to full at 15 (`EASY`), and below level 6 quests ask half as many, to learn on.
@@ -1569,7 +1571,7 @@ block button, no parry window.
   off ("Interrupted" in red on its cast bar); an interrupt also locks it out of its spells for **6 s**, and it fights in
   melee meanwhile.
 - **Nameplates** (Classic WoW's): your target's lit, the others within 24 m dimmed (at most 10, nearest first, stacked
-  clear of each other); each its name on a soft shade, health, level, the quest sword on a gold medal, its debuffs over it and its cast bar under it.
+  clear of each other); each its name on a soft shade, health, level, the quest sword on a gold medal, its debuffs over it and its cast bar under it. Each debuff's icon, there and in your target's frame, darkens round from the top as its time runs out (`debuffLeft`, `sim.ts`).
   With more than four up, only your target's, rares' and outlaws' keep their names (Steve 2026-12-23).
   Settings → Interface → Nameplates: All enemies (the default) or Target only.
 - **Crits** (from Cruelty and Agility) double a hit's damage (more with Impale).

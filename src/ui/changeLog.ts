@@ -7,10 +7,10 @@ export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-27', lines: [
     'Every zone levels with you through a range; mobs patrol, fan out round you and hit harder',
     'Weather: rain, thunder, sandstorms and blizzards; cloud shadows, and footprints in snow',
-    'Resources come only from your Primary, and single-target abilities hit one enemy',
+    'Only your Primary fills your bar, single-target moves hit one, and debuffs show time left',
     'New Rogue abilities: Slice and Dice, Vanish and Instant Poison',
     'Dodges and parries go by stats and show on the body; weapons are put away after fights',
-    'A painted zone map with a picture for each quest; no more swing timer',
+    'A painted zone map, and how much of each zone you\'ve done; no more swing timer',
     'Grass parts, cloaks stream, beasts graze, birds take off, fish jump and lava bubbles',
     'Over 110 more landmarks, and one trainer building for each class in every city',
   ] },

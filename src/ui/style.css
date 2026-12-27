@@ -352,6 +352,11 @@ body.firstmove:not(.menu) #ghost { display: block; }
 #questcard .zone { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; width: 100%; min-height: 48px; margin: 6px 0 0; padding: 6px 8px; border-radius: 4px;
   background: #1b1612; border: 1px solid #6b5434; color: #f2ead8; font: 700 14px var(--body); text-align: center; }
 #questcard .zones .zone { width: 100%; margin: 0; } /* (one to a row, full width: Steve 2026-12-16) */
+/* (how much of a zone is done, at the end of its row, a button of its own beside the one that flies you there; open, what's left under it) */
+#questcard .zrow { display: grid; width: 100%; } #questcard .zrow .zone { grid-area: 1 / 1; padding-right: 84px; }
+#questcard .zrow .zleft { grid-area: 1 / 1; justify-self: end; width: 76px; min-height: 48px; margin: 0; padding: 0; font: 600 14px var(--body); color: #5a3e1c; background: none; border: 0; border-left: 1px solid #9a7a4a80; border-radius: 0; box-shadow: none; text-shadow: none; }
+#questcard .zrow .zleft.full { color: #2a6a18; } .zleft .caret { display: inline-block; } .zleft[aria-expanded="true"] .caret { transform: rotate(180deg); }
+#questcard .zrow .left { padding: 4px 12px 6px; } #questcard .zrow .left p { display: flex; justify-content: space-between; margin: 0; padding: 4px 0; font: 500 15px var(--body); text-align: left; } #questcard .zrow .left p.full { color: #6a5636; }
 #questcard .zones .more { width: 100%; min-height: 44px; margin: 0; padding: 0 12px; font: 14px var(--title); color: var(--btn-text); background: var(--btn-alt); border: 0; border-radius: 5px; box-shadow: var(--btn-edge); text-shadow: var(--outline); }
 .more .caret { display: inline-block; } .more[aria-expanded="true"] .caret { transform: rotate(180deg); }
 #questcard .zones .zone.quest { width: 100%; min-height: 56px; font-size: 1.1em; } /* (where the quests are: full width, on top) */
@@ -1120,8 +1125,9 @@ body.menu #guide { display: none; }
 #target .debuffs { justify-content: flex-end; }
 .deb { position: relative; display: block; } /* (a debuff, and how many times over it's on) */
 .deb b { position: absolute; right: -2px; bottom: -3px; font: 700 13px/1 var(--num); color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
+.deb i { position: absolute; inset: 0; border-radius: 3px; background: conic-gradient(#0c0806c0 var(--gone, 0turn), #0000 0); } /* (how much of its time has gone, round from the top) */
 .plate .deb b { font-size: 12px; }
-.debuffs img { width: 20px; height: 20px; border-radius: 3px; box-shadow: 0 0 0 2px #a8261a; }
+.debuffs img { width: 20px; height: 20px; display: block; border-radius: 3px; box-shadow: 0 0 0 2px #a8261a; }
 /* The target's name in its level's colour (Steve): white within range, green below, red above (grey far below). A wild
    animal that leaves you be till attacked (foxes, stags, tallgrass striders): yellow, as WoW's neutral mobs. */
 #target .info > #tgtname.con.grey { color: #9d9d9d; } #target .info > #tgtname.con.green { color: #40c040; }
