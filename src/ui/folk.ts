@@ -1,4 +1,4 @@
-// The townsfolk, only for show, drawn: each settlement's own people (peoples.ts), at what they do (folkLife.ts) and what they say (folkTalk.ts), the
+// The townsfolk, only for show, drawn: each settlement's own people (peoples.ts), at what they do (folkLife.ts), the
 // flight master and his beast, and the marks over quest givers' heads.
 import * as THREE from 'three';
 import { blobMesh } from './gfx';
@@ -11,11 +11,8 @@ import { FOLK_HEIGHT, letGoFolk, loadFolk, loop, freeFigure, makeFigure, ready, 
 import { heightAt } from './terrain';
 import { dress } from './gearLook';
 import { after, before, LIFE, live, pairUp, settle, type One, type You } from './folkLife';
-import { greeting, lineFor } from './folkTalk';
 import { loadMoves } from './moves';
 import { sfx } from './audio';
-import { isGuard } from '../engine/townLife';
-import type { City } from '../engine/sides';
 import { risenGear } from '../engine/risen';
 import type { Eye } from './cull';
 
@@ -53,9 +50,6 @@ function foldWings(fig: Figure): () => void {
   fig.body.rotation.z = Math.PI;
   return () => { for (const h of held) h.bone.quaternion.copy(h.q); };
 }
-
-/** Lines over their heads: how near one is to be heard (m), how long between them (s), how long each stays (s, and more by the letter), how high over them (m). */
-const SAY = { near: 8, every: [16, 34], stay: 2.2, letter: 0.055, up: 0.42 } as const;
 
 /** What floats over a quest giver, as in WoW: a gold ! (a quest to take), a gold ? (one to hand in), a grey ? (yours,
  *  not done yet), or nothing. */
@@ -195,9 +189,9 @@ export class Folk {
   /** Resolves once the current town's folk are standing in it. */
   get loaded() { return this.ready; }
 
-  reset(z: Zone, city?: City) {
+  reset(z: Zone) {
     const town: { x: number; z: number; folk: Town['folk'] } = z.town ?? { x: z.flight.at.x, z: z.flight.at.z, folk: [{ kind: FLIER[0], at: z.flight.at, face: z.flight.face, flight: true }] };
-    this.town = town; this.whole = z.town ?? null; this.place = { zone: z.kind, city: z.kind === 'town' ? city : undefined }; this.hush(); this.reach = z.town ? Math.hypot(z.town.wide, z.town.deep) / 2 : 0;
+    this.town = town; this.whole = z.town ?? null; this.reach = z.town ? Math.hypot(z.town.wide, z.town.deep) / 2 : 0;
     for (const o of this.list) { this.group.remove(o.fig.root); freeFigure(o.fig.root); }
     for (const m of this.marks) this.group.remove(m);
     for (const w of this.group.children.filter(o => o.name === 'flight')) { this.group.remove(w); freeFigure(w); } // (the flight master's wing)
@@ -290,51 +284,8 @@ export class Folk {
     if (this.mount) eye.figure(this.mount.root, this.mount.reach);
   }
 
-  /** The townsman or woman drawn nearest a point on the screen: they stop, turn to you and greet you. False: nobody there, or too far off to speak to. */
-  greetAt(x: number, y: number, camera: THREE.Camera, w: number, h: number, me: Vec, far: number): boolean {
-    let best: One | null = null, bd = 34;
-    if (this.group.visible) for (const o of this.list) {
-      if (o.flight || o.giver !== undefined || !o.fig.root.visible || Math.hypot(o.at.x - me.x, o.at.z - me.z) > far) continue;
-      const p = this.over(o, o.fig.tall * 0.55, camera, w, h), d = Math.hypot(p.x - x, (p.y - y) * 0.8); if (d < bd) { bd = d; best = o; }
-    }
-    if (!best) return false;
-    best.greet = 3.2; this.say(best, greeting(best.kind, this.said++));
-    return true;
-  }
-  /** Whoever you've just beaten: the talk of the town for a few lines. */
-  news(slain: string) { this.slain = { name: slain, left: 3 }; this.next = Math.min(this.next, 3); }
   private turn = 0; // (which asking this is)
-  private slain: { name: string; left: number } | null = null;
   private whole: Town | null = null;
-  private place: { zone: string; city?: City } = { zone: '' };
-  private bubble: HTMLElement | null = null;
-  private speaker: { o: One; left: number } | null = null;
-  private next = 6;
-  private said = Math.floor(Math.random() * 40);
-  private readonly pt = new THREE.Vector3();
-  /** Where a point `up` m over someone is on the screen. */
-  private over(o: One, up: number, camera: THREE.Camera, w: number, h: number) { const x = o.at.x + o.off.x, z = o.at.z + o.off.z, p = this.pt.set(x, heightAt(x, z) + up, z).project(camera); p.x = (p.x + 1) / 2 * w; p.y = (1 - p.y) / 2 * h; return p; }
-  private hush() { this.speaker = null; if (this.bubble) this.bubble.hidden = true; }
-  private say(o: One, text: string) {
-    if (!this.bubble) { this.bubble = document.createElement('div'); this.bubble.className = 'say'; document.getElementById('pops')?.append(this.bubble); }
-    this.bubble.textContent = text; this.bubble.hidden = false; this.speaker = { o, left: SAY.stay + text.length * SAY.letter };
-  }
-  /** The line being said, kept over whoever says it; and now and then another, from someone near you. */
-  speak(dt: number, camera: THREE.Camera, w: number, h: number, you: You) {
-    const s = this.speaker;
-    if (s) {
-      s.left -= dt; const gone = s.left <= 0 || !s.o.fig.root.visible || !this.group.visible || Math.hypot(s.o.at.x - you.at.x, s.o.at.z - you.at.z) > SAY.near * 1.6;
-      if (gone) { this.hush(); return; }
-      const p = this.over(s.o, (s.o.job === 'sit' ? s.o.fig.tall * 0.8 : s.o.fig.tall) + SAY.up, camera, w, h); this.bubble!.style.transform = `translate(${Math.max(84, Math.min(w - 84, p.x)).toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -100%)`;
-      return;
-    }
-    if (!this.group.visible || !you.quiet || (this.next -= dt) > 0) return;
-    const near = this.list.filter(o => !o.flight && o.giver === undefined && !o.inside && o.fig.root.visible && Math.hypot(o.at.x - you.at.x, o.at.z - you.at.z) < SAY.near), o = near[Math.floor(Math.random() * near.length)];
-    if (!o) { this.next = 2; return; }
-    this.next = SAY.every[0] + Math.random() * (SAY.every[1] - SAY.every[0]);
-    const news = this.slain; if (news && --news.left <= 0) this.slain = null;
-    this.say(o, lineFor(this.place, isGuard(o.kind), this.said++, news?.name));
-  }
 
   update(dt: number, you: You, now: number) {
     const me = you.at;

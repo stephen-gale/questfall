@@ -800,7 +800,6 @@ async function start() {
       // The merchant (the city's market, a settlement's): sell what's in your bag.
       const mk = merchant();
       if (spot === null && mk && view.buildingAt(x, y, mk)) { useMarket(); return true; }
-      if (spot === null && view.greetAt(x, y, HEARTH.talk * 1.6)) { sfx.talk(); return true; }
       return false; // (a giver with nothing more to give)
     }
     const at = giverAt(state, k), p = state.player.pos;
@@ -904,7 +903,7 @@ async function start() {
   /** `ding`: a level's or a new standing's, its light and sound with it (ding.ts); a level's `text` is its number. */
   const showBanner = (text: string, sub = '', ach?: Achievement, ding?: 'level' | 'standing') => {
     banner.innerHTML = ach
-      ? `<i class="emb">${gameIcon('trophy')}</i><small class="kind">Achievement earned · ${worth(ach)} points</small><span class="t">${ach.name}</span><span class="what">${ach.line}</span>${titleFor(ach.id, profile.cls) ? `<span class="wtitle">Title: ${titleFor(ach.id, profile.cls)!.text}</span>` : ''}`
+      ? `<i class="emb">${gameIcon('trophy')}</i><small class="kind">Achievement earned</small><span class="t">${ach.name}</span><span class="what">${ach.line}</span>${titleFor(ach.id, profile.cls) ? `<span class="wtitle">Title: ${titleFor(ach.id, profile.cls)!.text}</span>` : ''}`
       : ding === 'level' ? `<i class="rays"></i><span class="t lv">Level</span><span class="num"><span class="t">${text}</span><b>${text}</b></span>${sub ? `<small>${sub}</small>` : ''}`
       : `<span class="t">${text}</span>${sub ? `<small>${sub}</small>` : ''}`;
     banner.classList.toggle('levelup', !!sub && !ach && !ding); banner.classList.toggle('ach', !!ach);
@@ -3179,7 +3178,7 @@ async function start() {
               if (where === 'worn') applyGear(true); // an empty slot: on it goes, working at once
             }
             if (e.type === 'swapStyle') { profile.style = e.style; saveProfile(profile); view.dress(shownWorn(profile), e.style); }
-            if (e.type === 'bossDown') { lastBoss = e.boss; view.news(bossName(e.boss)); }
+            if (e.type === 'bossDown') lastBoss = e.boss;
             if (e.type === 'riftIn') riftHop = e.id.endsWith('+') ? stepTier(stepOf(e.id)!, profile.cls)! : 'Dungeon';
             if (e.type === 'riftHome') riftHop = '';
             if (e.type === 'riftClear') { profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(() => showBanner(`${esc(BIOME_LABEL[e.zone])} complete`), 1600); setTimeout(keepRun, 0); }

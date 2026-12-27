@@ -21,7 +21,7 @@ const WORK: Partial<Record<Job, { move: string; at: [number, number]; rest: stri
 };
 
 /** You, as they see you. */
-export interface You { at: Vec; mounted: boolean; level: number; quiet: boolean }
+export interface You { at: Vec; mounted: boolean; level: number }
 interface Nod { head: THREE.Object3D; held: THREE.Quaternion; chain: THREE.Object3D[]; on: boolean; yaw: number; pitch: number }
 interface Arm { bones: THREE.Object3D[]; held: THREE.Quaternion[]; on: boolean }
 
@@ -34,7 +34,7 @@ export interface One {
   /** How far aside they've stepped. */
   off: Vec;
   busy: boolean; clock: number; beatAt: number;
-  way: 'glance' | 'nod' | 'turn' | 'none'; noticed: number; near: boolean; salute: number; saluted: number; greet: number; free: number;
+  way: 'glance' | 'nod' | 'turn' | 'none'; noticed: number; near: boolean; salute: number; saluted: number;
   nod: Nod | null; arm: Arm | null;
 }
 
@@ -69,7 +69,7 @@ export function settle(fig: Figure, f: Town['folk'][number], k: number): One {
   const o: One = {
     giver: f.giver, flight: f.flight, fig, kind: f.kind, at: { ...f.at }, face: f.face, yaw: f.face, idle: f.talk ? 'Idle' : idles[Math.floor(h * 31) % idles.length], job: f.job, dir: 1, walks: !!f.walk, talk: !!f.talk, seed: 1 + Math.floor((h * 9973 + k * 131) % 9999) * 7,
     route: [], wait: 0, inside: false, off: { x: 0, z: 0 }, busy: false, clock: 0, beatAt: 0, way: f.job === 'sit' || f.job === 'guard' || f.walk ? (n < 0.6 ? 'glance' : n < 0.85 ? 'nod' : 'none') : n < 0.38 ? 'glance' : n < 0.6 ? 'nod' : n < 0.8 ? 'turn' : 'none',
-    noticed: -1, near: false, salute: -1, saluted: 0, greet: 0, free: 0, nod: nodOf(fig), arm: isGuard(f.kind) ? armOf(fig) : null,
+    noticed: -1, near: false, salute: -1, saluted: 0, nod: nodOf(fig), arm: isGuard(f.kind) ? armOf(fig) : null,
   };
   if (f.walk && f.job === 'guard' && f.walk.length > 1) { o.beat = f.walk; o.route = f.walk.slice(1); }
   const work = f.job && WORK[f.job], hand = bone(fig, 'handslot.r');
@@ -103,7 +103,6 @@ function errand(o: One, t: Town, list: One[]) {
 /** Step them on by `dt`. `sound`: a blow of someone's work heard, how near (0 to 1). Returns whether their animation need be stepped at all. */
 export function live(o: One, dt: number, t: Town | null, list: One[], you: You, now: number, sound: (what: 'anvil' | 'block', near: number) => void) {
   const dx = you.at.x - o.at.x, dz = you.at.z - o.at.z, d = Math.hypot(dx, dz); let want = o.face, moving = false;
-  o.greet = Math.max(0, o.greet - dt);
   if (o.lead) {
     // The second of a pair on patrol keeps by the first's side; behind, where there's no room.
     const l = o.lead, s = { x: l.at.x - Math.cos(l.yaw) * 1.05, z: l.at.z + Math.sin(l.yaw) * 1.05 }, to = t && !isFree(t, s.x, s.z) ? { x: l.at.x - Math.sin(l.yaw) * 1.3, z: l.at.z - Math.cos(l.yaw) * 1.3 } : s;
@@ -111,8 +110,7 @@ export function live(o: One, dt: number, t: Town | null, list: One[], you: You, 
     if (moving && g > 0.001) { o.at.x += (to.x - o.at.x) / g * step; o.at.z += (to.z - o.at.z) / g * step; }
     want = g > 0.6 ? Math.atan2(to.x - o.at.x, to.z - o.at.z) : l.yaw;
   } else if (o.walks && t) {
-    if (o.greet > 0 && !o.going) want = Math.atan2(dx, dz); // (spoken to: they stop)
-    else if (o.wait > 0) {
+    if (o.wait > 0) {
       o.wait -= dt; want = o.bound?.face ?? o.face;
       if (o.bound?.friend) want = Math.atan2(o.bound.friend.at.x - o.at.x, o.bound.friend.at.z - o.at.z);
       if (o.wait <= 0) { if (o.inside) { o.inside = false; o.going = 'out'; o.route = [o.bound!.at]; } else if (o.beat) { o.dir = o.dir === 1 ? -1 : 1; o.route = o.dir === 1 ? o.beat.slice(1) : [...o.beat].reverse().slice(1); } else o.bound = undefined; }
@@ -139,7 +137,7 @@ export function live(o: One, dt: number, t: Town | null, list: One[], you: You, 
   // Work, and a rest from it; talk, one and then the other.
   const work = o.job && !o.walks ? WORK[o.job] : undefined;
   if (work) {
-    if (o.greet > 0 || (o.job === 'stall' && d < 4)) { if (o.busy) o.busy = false; o.clock = Math.max(o.clock, 1.5); want = o.greet > 0 || o.job === 'stall' ? Math.atan2(dx, dz) : want; }
+    if (o.job === 'stall' && d < 4) { if (o.busy) o.busy = false; o.clock = Math.max(o.clock, 1.5); want = Math.atan2(dx, dz); }
     else o.clock -= dt;
     if (o.clock <= 0) { o.busy = !o.busy; o.clock = among(o, o.busy ? work.at : work.off); o.beatAt = 0; }
     loop(o.fig, o.busy ? work.move : work.rest, 0.3);
@@ -166,9 +164,9 @@ export function live(o: One, dt: number, t: Town | null, list: One[], you: You, 
   if (d < LIFE.look && !o.near) { o.near = true; o.noticed = 0; if (o.arm && you.level >= LIFE.salute && now > o.saluted) { o.salute = -0.35; o.saluted = now + LIFE.saluted; } }
   else if (d > LIFE.forget) { o.near = false; o.noticed = -1; }
   if (o.noticed >= 0) o.noticed += dt;
-  const free = !o.busy || !work, bearing = turnTo(o.yaw, Math.atan2(dx, dz)), looking = o.near && free && !o.talk && (o.greet > 0 || (o.way !== 'none' && o.noticed < (o.way === 'glance' ? 2.2 : 3.2)) || o.salute >= 0);
-  if (!moving && (o.greet > 0 || ((o.way === 'turn' || o.flight || o.giver !== undefined) && d < LIFE.look && free && !o.talk && !o.walks && o.job !== 'sit')) && o.job !== 'sit') want = Math.atan2(dx, dz);
-  o.yaw += turnTo(o.yaw, want) * Math.min(1, dt * (o.way === 'turn' || o.greet > 0 || moving ? 5 : 3.5));
+  const free = !o.busy || !work, bearing = turnTo(o.yaw, Math.atan2(dx, dz)), looking = o.near && free && !o.talk && ((o.way !== 'none' && o.noticed < (o.way === 'glance' ? 2.2 : 3.2)) || o.salute >= 0);
+  if (!moving && (o.way === 'turn' || o.flight || o.giver !== undefined) && d < LIFE.look && free && !o.talk && !o.walks && o.job !== 'sit') want = Math.atan2(dx, dz);
+  o.yaw += turnTo(o.yaw, want) * Math.min(1, dt * (o.way === 'turn' || moving ? 5 : 3.5));
   if (o.nod) {
     const see = looking && Math.abs(bearing) < 1.9, yaw = see ? Math.max(-1.05, Math.min(1.05, bearing)) : 0, k = 1 - Math.exp(-dt * 5);
     const bow = see && o.way === 'nod' && o.noticed > 0.7 && o.noticed < 1.5 ? 0.34 * Math.sin((o.noticed - 0.7) / 0.8 * Math.PI) : 0;
