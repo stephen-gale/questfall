@@ -26,11 +26,11 @@ import { effects, windOf, windy } from './gfx';
 import { heightAt } from './terrain';
 import { BEHIND, type Glass, type Seen } from './behind';
 import { Pool, newPools, tiles, type Eye, type Hides } from './cull';
-import { capitalModel } from '../engine/capitals';
+import { capitalModel, hallAt } from '../engine/capitals';
 import { footingSheets } from './footings';
 import { ROAD, gridNormals, soilTint, softened } from './sheets';
 import { isCapital, type HallStyle } from '../engine/maps';
-import { CAPITAL_LOOKS, capitalFloor } from './capitalLook';
+import { CAPITAL_LOOKS, capitalFloor, HALL_LOOKS } from './capitalLook';
 import { dressOf, laidAt } from '../engine/dungeons';
 import { CELL, WORLD, cellProps, openness, sceneKind, townsIn, zone, zoneKind, type Prop } from '../engine/world';
 
@@ -226,14 +226,14 @@ function swapMap(name: string, like: THREE.Texture | null) {
  *  one colour shaded from light down to dark. Each block a style recolours keeps its own shading. Where they are, in
  *  sixteenths of the picture: x, y, across, down. */
 const BLOCKS: Record<keyof Paint, [number, number, number, number]> = { roof: [0, 12, 2, 4], plaster: [2, 0, 2, 4], stone: [4, 0, 2, 4], wood: [12, 0, 2, 4] };
-const palettes = new Map<SettleStyle, THREE.Texture>();
-function repaint(style: SettleStyle, like: THREE.Texture): THREE.Texture {
+const palettes = new Map<SettleStyle | Paint, THREE.Texture>();
+function repaint(style: SettleStyle | Paint, like: THREE.Texture): THREE.Texture {
   let t = palettes.get(style);
   if (t) return t;
   const img = like.image as HTMLImageElement | ImageBitmap, c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
   const g = c.getContext('2d', { willReadFrequently: true })!, k = img.width / 16;
   g.drawImage(img, 0, 0);
-  for (const [part, hex] of Object.entries(SETTLE_PAINT[style]) as [keyof Paint, number][]) {
+  for (const [part, hex] of Object.entries(typeof style === 'string' ? SETTLE_PAINT[style] : style) as [keyof Paint, number][]) {
     const [bx, by, bw, bh] = BLOCKS[part], px = g.getImageData(bx * k, by * k, bw * k, bh * k), d = px.data, to = [hex >> 16, (hex >> 8) & 255, hex & 255];
     const lum = (i: number) => d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
     let mean = 0; for (let i = 0; i < d.length; i += 4) mean += lum(i) / (d.length / 4);
@@ -262,9 +262,14 @@ const TALL = 'tall_', LIFT_AT = 0.3, LIFT_BY = 2.3;
 /** The kind a grown tree was before it grew. */
 const bare = (kind: string) => (kind.startsWith(TALL) ? kind.slice(TALL.length) : kind);
 /** A kind's alias (a grown tree: its own kind's, with its trunk lifted; `<kind>~<tint>`: in a zone's own colour, tints.ts). */
-function aliasOf(kind: string): ((typeof ALIAS)[string] & { lift?: boolean; style?: SettleStyle }) | undefined {
+function aliasOf(kind: string): ((typeof ALIAS)[string] & { lift?: boolean; style?: SettleStyle | Paint }) | undefined {
   const own = repainted(kind);
   if (own) return own;
+  const hall = hallAt(kind);
+  if (hall) { // (a trainer's hall: Stormwind's or Orgrimmar's own, in the city it stands in's colours)
+    const base = ALIAS[hall.hall.kind] ?? { file: hall.hall.kind }, look = HALL_LOOKS[hall.city];
+    return base.file.startsWith('t_') && !base.file.startsWith('t_sanctum') ? { ...base, style: look.paint } : { ...base, mul: look.tint.map((c, i) => c * (base.mul?.[i] ?? 1)) as [number, number, number] };
+  }
   const pact = pactModel(kind);
   if (pact) return { file: pact };
   const cut = kind.indexOf('~');

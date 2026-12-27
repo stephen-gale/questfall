@@ -7,14 +7,16 @@ named here by file.
 
 | City | WoW's | Whose | Code | Trainers' halls |
 |---|---|---|---|---|
-| Ironforge | Ironforge | the Alliance | `if` | Hall of Arms, Hall of Mysteries, The Forlorn Cavern, Hall of Explorers |
-| Darnassus | Darnassus | the Alliance | `da` | Warrior's Terrace, Temple of the Moon, Cenarion Enclave, Rogues' Den |
-| The Exodar | the Exodar | the Alliance | `ex` | Ring of Arms, The Vault of Lights, Hall of the Mystics, The Crystal Hall |
-| Thunder Bluff | Thunder Bluff | the Horde | `tb` | Hunter's Hall, Hall of Elders, Hall of Spirits, The Pools of Vision |
-| Undercity | the Undercity | the Horde | `uc` | War Quarter, Temple of the Damned, Rogues' Quarter, The Apothecarium |
-| Silvermoon | Silvermoon | the Horde | `sm` | Farstrider Square, Sunfury Spire, Blood Knight Headquarters, Murder Row |
-| Shattrath | Shattrath | both | `sh` | Shrine of Unending Light, The Seer's Library, Lower City |
-| Dalaran | Dalaran | both | `dl` | The Violet Citadel, The Violet Hold, The Silver Enclave |
+| Ironforge | Ironforge | the Alliance | `if` | Stormwind's |
+| Darnassus | Darnassus | the Alliance | `da` | Stormwind's |
+| The Exodar | the Exodar | the Alliance | `ex` | Stormwind's |
+| Thunder Bluff | Thunder Bluff | the Horde | `tb` | Orgrimmar's |
+| Undercity | the Undercity | the Horde | `uc` | Orgrimmar's |
+| Silvermoon | Silvermoon | the Horde | `sm` | Orgrimmar's |
+| Shattrath | Shattrath | both | `sh` | your own side's |
+| Dalaran | Dalaran | both | `dl` | your own side's |
+
+**The trainers' halls are the same everywhere** (Steve 2026-12-27: "Class trainers should have a single building for all cities for consistency so players can recognise it", "Alliance and horde can be different", "the overall shape and structure should be the same"): Stormwind's nine in every Alliance city, Orgrimmar's nine in every Horde one, whichever are yours in Shattrath and Dalaran, the same size and by the same name. Which they are and what's solid of each: `src/engine/capitals/halls.json` (`TRAINERS`; `capitals.test.ts` fails if one changes in Stormwind or Orgrimmar and not there). Where they stand: `halls` in `plans.py`. What suits them to a city is only its colours (`HALL_LOOKS`, `src/ui/capitalLook.ts`) and what stands by their doors (`flank`, `plans.py`). The halls the cities had of their own before (`lm_<code>_barracks` and the like, in the census below) aren't used now, but for the Temple of the Moon, Sunfury Spire and the Violet Citadel, which still stand as sights.
 
 **How they work.** Every capital is the `town` zone; which one is three bits of the town's seed (`CITIES`, `cityOf`, `withCity`, `src/engine/sides.ts`),
 so the Meeting Stone, the trainers and the rest need nothing of their own. Never change the order of `CITIES`: it's in every save. The

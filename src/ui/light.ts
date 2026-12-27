@@ -172,7 +172,7 @@ export function lampOf(p: { kind: string; x: number; z: number; rot: number; sca
   // (A dungeon's piece: its brightest light only, so a room keeps to a few.)
   if (own) { const [x, z, r, colour] = own.reduce((a, b) => (b[2] > a[2] ? b : a)), c = Math.cos(p.rot), s = Math.sin(p.rot); return { x: p.x + (x * c + z * s) * p.scale, z: p.z + (z * c - x * s) * p.scale, r, colour, kind: 'fire' }; }
   if (k) return { x: p.x, z: p.z, ...k, ...(zone === 'haunted' && p.kind === 'hw_post_lantern' ? { colour: 0xb8a0ff } : {}) }; // (the haunted woods' lanterns burn violet)
-  if (p.kind === 't_den_org' || p.kind === 't_hall_org') return { x: p.x + Math.sin(p.rot) * 3, z: p.z + Math.cos(p.rot) * 3, ...lamp(9, 0x9a60ff) };
+  if (/^t_(den_org|hall_(org|h))/.test(p.kind)) return { x: p.x + Math.sin(p.rot) * 3, z: p.z + Math.cos(p.rot) * 3, ...lamp(9, 0x9a60ff) };
   if (/^t_(home|tavern|church|market|blacksmith|barracks|hall|sanctum|lodge)/.test(p.kind)) return { x: p.x + Math.sin(p.rot) * 3, z: p.z + Math.cos(p.rot) * 3, ...lamp(6.5, WARM, 'window') };
   return null;
 }

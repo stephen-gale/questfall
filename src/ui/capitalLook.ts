@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { outOfCapital } from '../engine/capitals';
 import type { Capital } from '../engine/sides';
+import type { Paint } from '../engine/settlements';
 import type { Town } from '../engine/town';
 import { effects } from './gfx';
 import { flagTile, type Paving } from './tiles';
@@ -29,6 +30,18 @@ export const CAPITAL_LOOKS: Record<Capital, CapitalLook> = {
   silvermoon: { paved: ['marble', 0xccb8a0], stain: 0xb48a62, street: 0, map: { open: '#dcc094', edge: '#b03028', rock: '#6a4430' } },
   shattrath: { street: 0x8c867a, map: { open: '#a89a74', edge: '#4e6a54', rock: '#3c5244' } },
   dalaran: { paved: ['slabs', 0xac7e8a], stain: 0x9c8ca6, street: 0, drop: 34, map: { open: '#b49cac', edge: '#7a58a8', rock: '#8c96b4' } },
+};
+/** The colours the trainers' halls are drawn in where they stand in each (Steve 2026-12-27: the same buildings everywhere, "decorated
+ *  to make them look in keeping with the city"): the town pack's repainted (`paint`), the rest tinted. */
+export const HALL_LOOKS: Record<Capital, { tint: [number, number, number]; paint: Paint }> = {
+  ironforge: { tint: [1.12, 0.94, 0.78], paint: { roof: 0xa85e2a, plaster: 0xbca88e, stone: 0x857468, wood: 0x5e4434 } },
+  darnassus: { tint: [0.88, 0.88, 1.2], paint: { roof: 0x5c4694, plaster: 0xccc8e0, stone: 0x9a9cb8, wood: 0x5e4658 } },
+  exodar: { tint: [1.02, 0.82, 1.22], paint: { roof: 0x8a48b0, plaster: 0xc8b8dc, stone: 0x8a7ca8, wood: 0x5c4468 } },
+  thunderbluff: { tint: [1.25, 1.02, 0.74], paint: { roof: 0xb08450 } },
+  undercity: { tint: [0.62, 0.64, 0.68], paint: { roof: 0x4e5e4a } },
+  silvermoon: { tint: [1.38, 0.98, 0.8], paint: { roof: 0xb03028 } },
+  shattrath: { tint: [1.14, 1.06, 0.88], paint: { roof: 0xc08a3c, plaster: 0xe4d8b8, stone: 0xb0a488, wood: 0x7c5c3c } },
+  dalaran: { tint: [1.08, 0.88, 1.14], paint: { roof: 0x6c3c94, plaster: 0xe2d4dc, stone: 0xa494ac, wood: 0x664858 } },
 };
 /** How far the paving runs in under the rim (m); over a drop, only to the kerb. */
 const UNDER = { rim: 1.2, drop: 0.25 }, CELL = 1, REPEAT = 4;

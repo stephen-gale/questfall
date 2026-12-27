@@ -2,8 +2,7 @@
 // learns its talents in the city, its bar's colour, its weapon slots and how they make its styles, and the words its
 // procs and slows show. The engine's side is in src/engine/loot.ts (BASE_OF, CLASS_GEAR) and tuning.ts (TWIN).
 import { ABILITIES, CLASS_ABILITIES, type AbilityId } from '../engine/tuning';
-import { HALLS } from '../engine/capitals';
-import type { City } from '../engine/sides';
+import type { Faction } from '../engine/sides';
 import { trainerPiece } from '../engine/town';
 import type { ClassId, GearSlot, Style } from '../engine/loot';
 
@@ -60,9 +59,9 @@ export const CLASS_COLOUR: Record<ClassId, string> = {
 };
 export const barOf = (c: ClassId, style: Style) => (c === 'druid' && style === 'two' ? 'energy' : CLASS_UI[c].bar);
 
-/** The Horde's trainers' halls, in Orgrimmar (which building: trainerPiece, town.ts). */
+/** The Horde's trainers' halls, in every city of its (which building: trainerPiece, town.ts). */
 const PACT_HALLS: Record<ClassId, string> = {
   knight: 'Hall of the Brave', archer: "Hunter's Hall", mage: 'Darkbriar Lodge', rogue: 'Broken Tusk', priest: 'Spirit Lodge', warlock: 'Darkfire Enclave', paladin: 'Grommash Hold', shaman: 'Grommash Hold', druid: "Elders' Lodge", dreadknight: 'Ebon Hold',
 };
-/** Where a class learns, in one of its side's capitals: the building's piece (what it starts with) and what it's called. */
-export const hallOf = (cls: ClassId, city: City) => (city === 'kingsreach' ? CLASS_UI[cls].trainer : { piece: trainerPiece(cls, city), name: city === 'orgrimar' ? PACT_HALLS[cls] : HALLS[city][cls][1] });
+/** Where a class learns, in any of its side's cities: the building's piece (what it starts with) and what it's called. */
+export const hallOf = (cls: ClassId, side: Faction) => ({ piece: trainerPiece(cls, side), name: side === 'horde' ? PACT_HALLS[cls] : CLASS_UI[cls].trainer.name });

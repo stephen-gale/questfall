@@ -5,13 +5,13 @@
 // that again after changing it), what stands where, its streets and its people. Its models are `lm_<code>_*`
 // (scripts/blender/capital_<city>.py), the buildings the game asks for by name (`t_tavern_if`...) among them; what's solid of
 // each is measured into solids.ts. The census: docs/capitals.md.
-import type { ClassId } from '../loot';
-import { CITY_LABEL, type Capital } from '../sides';
+import { CITIES, CITY_LABEL, type Capital, type Faction } from '../sides';
 import type { Town } from '../town';
-import { layOpen, outside, type Built, type OpenCity } from './lay';
+import { layOpen, outside, type Built, type OpenCity, type Spot } from './lay';
 import DALARAN from './dalaran.json';
 import DARNASSUS from './darnassus.json';
 import EXODAR from './exodar.json';
+import HALLS from './halls.json';
 import IRONFORGE from './ironforge.json';
 import SHATTRATH from './shattrath.json';
 import SILVERMOON from './silvermoon.json';
@@ -25,7 +25,20 @@ const PLANS = { ironforge: IRONFORGE, darnassus: DARNASSUS, exodar: EXODAR, thun
 
 /** The model a capital's piece is drawn from: `t_tavern_if` is lm_if_tavern. */
 export const capitalModel = (kind: string): string => { const m = /^t_([a-z_]+)_(if|da|ex|tb|uc|sm|sh|dl)$/.exec(kind); return m ? `lm_${m[2]}_${m[1]}` : kind; };
+/** A trainer's hall, wherever it stands: Stormwind's own building in every Alliance city, Orgrimmar's in every Horde one, whichever's
+ *  yours in Shattrath and Dalaran (Steve 2026-12-27: "Class trainers should have a single building for all cities", "the overall
+ *  shape and structure should be the same"). `kind` is the piece it is there (what it's drawn from, ui/world.ts, in its new city's
+ *  colours); its size, door and what's solid of it are as at home (halls.json: capitals.test.ts holds them to that). */
+export interface Hall extends Built { kind: string; scale: number; sy?: number; door: number }
+export const TRAINERS = HALLS as unknown as Record<Faction, Record<string, Hall>>;
+const HALL = /^t_([a-z]+)_([ah])(if|da|ex|tb|uc|sm|sh|dl)$/;
+/** The hall a capital's piece is, and which capital's: `t_barracks_aif` is Stormwind's barracks, in Ironforge. */
+export const hallAt = (kind: string): { hall: Hall; city: Capital } | undefined => {
+  const m = HALL.exec(kind), hall = m && TRAINERS[m[2] === 'h' ? 'horde' : 'alliance'][m[1]];
+  return hall ? { hall, city: (Object.keys(CODE) as Capital[]).find(c => CODE[c] === m![3])! } : undefined;
+};
 const builtOf = (kind: string): Built | undefined => {
+  const hall = hallAt(kind)?.hall; if (hall) return hall;
   const solid = SOLIDS[capitalModel(kind)]; if (!solid) return undefined;
   return kind.startsWith('t_') ? { solid, door: Math.max(0, ...solid.filter(s => Math.abs(s[0]) < s[2] + 0.6).map(s => s[1] + s[2])) + 0.3 } : { solid };
 };
@@ -33,20 +46,8 @@ const builtOf = (kind: string): Built | undefined => {
 export const capitalDoor = (kind: string): number | undefined => builtOf(kind)?.door;
 /** How far a point (about the middle) is outside a capital's open ground: under 0 on it. `broad` leaves out its rope bridges. */
 export const outOfCapital = (c: Capital, x: number, z: number, broad = false): number => outside(broad ? PLANS[c].open.filter(o => o[4] > 2) : PLANS[c].open, x, z);
-export const layCapital = (c: Capital): Town => layOpen({ ...PLANS[c], rim: `lm_${CODE[c]}_rim_` }, builtOf, { x: 0, z: 0 }, CITY_LABEL[c]);
-
-/** Where each class learns in each capital: the start of its building's kind, and what it's called. WoW's own halls, near
- *  enough by name, where it has one there; a class it never let in learns with those nearest its own trade. The Rogue's is
- *  each one's tavern (Steve 2026-12-27), by its WoW name where it has one. */
-type Halls = Record<ClassId, readonly [piece: string, name: string]>;
-const halls = (h: Record<string, [ClassId[], string]>): Halls => Object.fromEntries(Object.entries(h).flatMap(([piece, [who, name]]) => who.map(c => [c, [`t_${piece}_`, name]]))) as unknown as Halls;
-export const HALLS: Record<Capital, Halls> = {
-  ironforge: halls({ barracks: [['knight', 'archer', 'dreadknight'], 'Hall of Arms'], sanctum: [['mage', 'priest', 'paladin'], 'Hall of Mysteries'], den: [['warlock'], 'The Forlorn Cavern'], hold: [['druid', 'shaman'], 'Hall of Explorers'], tavern: [['rogue'], 'Stonefire Tavern'] }),
-  darnassus: halls({ barracks: [['knight', 'dreadknight'], "Warrior's Terrace"], church: [['priest', 'paladin', 'mage'], 'Temple of the Moon'], grove: [['druid', 'shaman', 'archer'], 'Cenarion Enclave'], den: [['warlock'], "Rogues' Den"], tavern: [['rogue'], 'inn'] }),
-  exodar: halls({ barracks: [['knight', 'archer', 'dreadknight'], 'Ring of Arms'], church: [['paladin', 'priest'], 'The Vault of Lights'], sanctum: [['mage', 'warlock'], 'Hall of the Mystics'], totems: [['shaman', 'druid'], 'The Crystal Hall'], tavern: [['rogue'], 'inn'] }),
-  thunderbluff: halls({ barracks: [['knight', 'archer', 'dreadknight'], "Hunter's Hall"], grove: [['druid'], 'Hall of Elders'], hold: [['shaman', 'paladin'], 'Hall of Spirits'], hall: [['priest', 'mage', 'warlock'], 'The Pools of Vision'], tavern: [['rogue'], 'inn'] }),
-  undercity: halls({ barracks: [['knight', 'archer', 'dreadknight'], 'War Quarter'], sanctum: [['mage', 'warlock', 'priest', 'paladin'], 'Temple of the Damned'], hall: [['druid', 'shaman'], 'The Apothecarium'], tavern: [['rogue'], 'inn'] }),
-  silvermoon: halls({ barracks: [['knight', 'archer', 'druid', 'dreadknight'], "Farstrider Square"], sanctum: [['mage', 'priest'], 'Sunfury Spire'], church: [['paladin', 'shaman'], 'Blood Knight Headquarters'], den: [['warlock'], "Murder Row"], tavern: [['rogue'], "Wayfarer's Rest"] }),
-  shattrath: halls({ church: [['priest', 'paladin', 'shaman'], 'Shrine of Unending Light'], sanctum: [['mage', 'warlock'], "The Seer's Library"], barracks: [['knight', 'archer', 'druid', 'dreadknight'], 'Lower City'], tavern: [['rogue'], "World's End Tavern"] }),
-  dalaran: halls({ sanctum: [['mage', 'priest', 'warlock'], 'The Violet Citadel'], barracks: [['knight', 'dreadknight'], 'The Violet Hold'], church: [['paladin', 'shaman', 'archer', 'druid'], 'The Silver Enclave'], tavern: [['rogue'], 'Legerdemain Lounge'] }),
+export const layCapital = (c: Capital, whose: Faction): Town => {
+  const side = CITIES[whose].includes(c) ? whose : whose === 'horde' ? 'alliance' : 'horde';
+  const spots = PLANS[c].spots.map(([kind, ...at]): Spot => [kind.endsWith('_@') ? `${side === 'alliance' ? kind.replace('_hold_', '_totems_') : kind}`.replace('@', side[0] + CODE[c]) : kind, ...at]);
+  return layOpen({ ...PLANS[c], spots, rim: `lm_${CODE[c]}_rim_` }, builtOf, { x: 0, z: 0 }, CITY_LABEL[c]);
 };
