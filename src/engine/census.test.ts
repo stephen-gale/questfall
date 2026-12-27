@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
-import { isRift } from './maps';
 import { CAMP_OWN, OWN, PLAIN, settleOf } from './settlements';
 import { pactModel } from './pactTowns';
+import PLACES from '../../scripts/wow-maps/places.txt?raw';
+import { isRift, MAPS } from './maps';
 import { seedFor } from './sides';
 import { zone, ZONES, zoneSeed } from './world';
 
@@ -22,3 +23,17 @@ it('and it stands there, whoever finds it', () => {
     expect(t.pieces.filter(p => pactModel(p.kind) === `lm_pt_${own}`).length, `${k} ${own}`).toBe(1);
   }
 }, 60000);
+// From WoW's own list of each zone's places to ours, so what we never thought of is found too.
+it('every place WoW names in a zone is a landmark of ours, its town, part of one, or has its reason', () => {
+  const key = (n: string) => n.toLowerCase().replace(/^the /, '').replace(/[^a-z0-9]/g, '');
+  const WHY = new Set([...PLACES.matchAll(/^# {5}(\w+) {2,}/gm)].map(m => m[1])), lost: string[] = [], seen = new Set<string>();
+  let k = '' as (typeof ZONES)[number], ours = new Set<string>();
+  for (const line of PLACES.split('\n').slice(PLACES.split('\n').findIndex(l => !l.startsWith('#')))) {
+    if (!line) continue;
+    if (line.startsWith('# ')) { k = line.slice(2) as typeof k; seen.add(k); ours = new Set([MAPS[k].sett ?? '', ...MAPS[k].marks.filter(m => m[1]).map(m => m[0])].map(key)); continue; }
+    const [, name, sign, rest] = /^(.+?)(?: ([=-]) (.+))?$/.exec(line)!;
+    if (sign === '-' ? !WHY.has(rest) : !ours.has(key(rest ?? name))) lost.push(`${k}: ${line}`);
+  }
+  expect(lost, 'build it and add it to marks.txt, or say why not in places.txt').toEqual([]);
+  expect(ZONES.filter(z => !isRift(z) && !seen.has(z) && z !== 'enclave'), "a zone whose places aren't written down").toEqual([]);
+});

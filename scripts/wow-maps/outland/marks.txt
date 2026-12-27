@@ -22,6 +22,8 @@ Spinebreaker Post|spikepost|61,81
 Broken Hill|felorctower|47,38
 The Overlook|felorctower|55,54
 Thrallmar|orchold|55,37
+The Path of Glory|pathofglory|66,50
+Cenarion Post|redcrystal|16,52
 @zangarmarsh|Zangarmarsh|Cenarion Refuge|swamp
 Telredor|draeneitemple|68,49
 Zabra'jin|trollcamp|32,50
@@ -145,6 +147,7 @@ Trelleum Mine|minetent|28,77
 Sunfury Hold|elftower|56,79
 The Heap|slagpit|30,60
 Gyro-Plank Bridge|gyrobridge|21,56
+Tuluman's Landing|etherealcamp|34,38
 @shadowmoon|Shadowmoon Valley|Wildhammer Stronghold|peaks
 The Black Temple|blacktemple|72,43
 Shadowmoon Village|spikepost|30,28
@@ -166,3 +169,5 @@ Ruins of Karabor|draeneiruin|69,51
 The Altar of Damnation|altardamnation|42,45
 The Fel Pits|felpool|51,29
 Invasion Point: Cataclysm|forgecamp|25,28
+Ata'mal Terrace|atamal|70,34
+Oronok's Farm|oronok|54,25

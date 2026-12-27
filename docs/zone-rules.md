@@ -84,6 +84,8 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
 
 ### Landmarks
 19. **At least 3 landmarks** (the map's `marks`; `maps.test.ts`), each reached by a road, under its WoW name (2026-12-23).
+    **Every place WoW names is accounted for** (2026-12-27, after Sentinel Hill's tower was missed): on `scripts/wow-maps/places.txt`, from WoW's list to ours, as a
+    landmark, the town, a part of one, or a reason (`census.test.ts`). And every town has the building it's known by (`OWN`, `settlements.ts`). `docs/landmark-census.md`.
 20. Landmarks sit where their WoW counterparts sit relative to the town, as closely as the grid allows
     (2026-12-19).
 

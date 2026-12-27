@@ -1,17 +1,19 @@
-"""The outdoor zones' landmarks brought in step with marks.txt, in src/engine/maps/data.ts as it stands (no $WOW_MAPS needed):
+"""The outdoor zones' landmarks brought in step with each set's marks.txt, in src/engine/maps/ as it stands (no $WOW_MAPS needed):
 what each place is changes where it is; a place new to marks.txt (its spot given in map %) goes where the zone's others say
-that % falls; one gone from marks.txt goes. Moving a place still takes the whole build (README.md).
+that % falls, or the nearest open ground clear of the towns (both sides'), the lair and the other landmarks; one gone from marks.txt goes. Moving a place still takes the whole build (README.md).
 A place whose spot is mostly water (a lake named at its middle) moves to the nearest shore.
     python3 scripts/wow-maps/marks.py"""
 import json,re,os
 import numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__))+'/'
-DATA=HERE+'../../src/engine/maps/data.ts'
+MAPS=HERE+'../../src/engine/maps/'
+SETS=[('marks.txt','data.ts'),('outland/marks.txt','outland.ts'),('northrend/marks.txt','northrend.ts')]  # (the Blood Elves' and Draenei's keep their own spots: pack.py)
+NEAR={'town':13,'lair':8,'mark':8}  # cells (4 m) a landmark keeps from each
 src=open(HERE+'pack.py').read()
 ID=eval(re.search(r'^ID=(dict\(.*\))$',src,re.M).group(1))
-def places():
+def places(table):
     Z={};z=None
-    for l in open(HERE+'marks.txt'):
+    for l in open(HERE+table):
         l=l.rstrip('\n')
         if not l:continue
         if l[0]=='@':z=Z.setdefault(l[1:].split('|')[0],[]);continue
@@ -34,27 +36,47 @@ def ashore(o,g,away):
     best=min(((i-x0)**2+(j-y0)**2,i,j) for j in range(4,H-4) for i in range(4,W-4)
         if g[j][i] not in '~vl' and '#' not in near(i,j,3) and wet(i,j)<=.1 and all((i-x)**2+(j-y)**2>=r*r for x,y,r in away))
     return [o[0],o[1],best[1]+.5,best[2]+.5]
-out=open(DATA).read()
-for key,want in places().items():
-    zid=ID.get(key,key)
-    at=re.search(r"^  '?%s'?: \{$"%re.escape(zid),out,re.M)
-    if not at:print('no zone',key);continue
-    m=re.compile(r'^    marks: (.*),$',re.M).search(out,at.end());old=json.loads(m.group(1));have={o[0]:o for o in old}
-    new=[];line=None
-    for n,k,xy in want:
-        if n in have:
-            o=have[n]
-            if o[1]!=k:print(key,n,o[1] or '-','->',k or '-')
-            new.append([n,k,o[2],o[3]]);continue
-        if not xy:print('NEEDS A SPOT',key,n);continue
-        if not line:line=fit([(*p,*have[q][2:]) for q,_,p in want if p and q in have])
-        (a,b),(c,d)=line;o=[n,k,round(float(a*xy[0]+b),1),round(float(c*xy[1]+d),1)];new.append(o);print(key,'new',o)
-    for n in have:
-        if n not in [w[0] for w in want]:print(key,'gone',n)
-    zone=out[at.end():out.index('\n  },',at.end())];spot=lambda f:json.loads(re.search(r'^    %s: (\[[\d.,]+\])'%f,zone,re.M).group(1))
-    g=[''.join(c*int(n or 1) for n,c in re.findall(r'(\d*)(\D)',r)) for r in re.search(r'^    rows: "([^"]*)"',zone,re.M).group(1).split('|')]
-    for i,o in enumerate(new):
-        s=ashore(o,g,[(*spot('settle'),13),(*spot('lair'),8)]+[(q[2],q[3],8) for q in new if q is not o])
-        if s is not o:print(key,'ashore',o,'->',s[2:]);new[i]=s
-    if new!=old:out=out[:m.start(1)]+json.dumps(new,ensure_ascii=False,separators=(',',':'))+out[m.end(1):]
-open(DATA,'w').write(out)
+def room(o,g,away):
+    """the nearest open, dry ground to where a new landmark falls, clear of the zone's edge and of `away`, and open before it, the way you see it from"""
+    H,W=len(g),len(g[0]);x0,y0=o[2],o[3]
+    def ok(i,j):
+        c=[g[b][a] for b in range(j-3,j+4) for a in range(i-3,i+4)]
+        return g[j][i] not in '#~vl' and sum(q=='#' for q in c)<=10 and sum(q in '~v' for q in c)<=5 and not any(g[b][a] in '#~v' for b in range(j+1,j+6) for a in range(i-1,i+2) if b<H) and all((i+.5-x)**2+(j+.5-y)**2>=r*r for x,y,r in away)
+    best=min((((i+.5-x0)**2+(j+.5-y0)**2,i,j) for j in range(5,H-5) for i in range(5,W-5) if ok(i,j)),default=None)
+    return best and [o[0],o[1],best[1]+.5,best[2]+.5]
+def rivals():
+    """where the other side's towns stand (pact.ts): a place's name, or cells"""
+    s=open(MAPS+'pact.ts').read();T={}
+    for z,a in re.findall(r"(\w+): \{ at: ('[^']+'|\"[^\"]+\"|\[[\d, ]+\])",s):T.setdefault(z,[]).append(json.loads(a) if a[0]=='[' else a[1:-1])
+    return T
+RIVALS=rivals()
+def step(table,data):
+  DATA=MAPS+data;out=open(DATA).read()
+  for key,want in places(table).items():
+      zid=ID.get(key,key)
+      at=re.search(r"^  '?%s'?: \{$"%re.escape(zid),out,re.M)
+      if not at:print('no zone',key);continue
+      m=re.compile(r'^    marks: (.*),$',re.M).search(out,at.end());old=json.loads(m.group(1));have={o[0]:o for o in old}
+      new=[];line=None;fresh=set()
+      for n,k,xy in want:
+          if n in have:
+              o=have[n]
+              if o[1]!=k:print(key,n,o[1] or '-','->',k or '-')
+              new.append([n,k,o[2],o[3]]);continue
+          if not xy:print('NEEDS A SPOT',key,n);continue
+          if not line:line=fit([(*p,*have[q][2:]) for q,_,p in want if p and q in have])
+          (a,b),(c,d)=line;o=[n,k,round(float(a*xy[0]+b),1),round(float(c*xy[1]+d),1)];new.append(o);fresh.add(n)
+      for n in have:
+          if n not in [w[0] for w in want]:print(key,'gone',n)
+      zone=out[at.end():out.index('\n  },',at.end())];spot=lambda f:json.loads(re.search(r'^    %s: (\[[\d.,]+\])'%f,zone,re.M).group(1))
+      g=[''.join(c*int(n or 1) for n,c in re.findall(r'(\d*)(\D)',r)) for r in re.search(r'^    rows: "([^"]*)"',zone,re.M).group(1).split('|')]
+      towns=[(*spot('settle'),NEAR['town'])]+[(*(a if isinstance(a,list) else next(q[2:] for q in new if q[0]==a)),NEAR['town']) for a in RIVALS.get(zid,[])]
+      for i,o in enumerate(new):
+          away=towns+[(*spot('lair'),NEAR['lair'])]+[(q[2],q[3],NEAR['mark']) for q in new if q is not o and q[1] and not (q[0] in fresh and new.index(q)>i)]
+          if o[0] in fresh and o[1]:
+            new[i]=room(o,g,away) or o;print(key,'new',new[i],'(%.0f cells from its map %%)'%(((new[i][2]-o[2])**2+(new[i][3]-o[3])**2)**.5) if new[i] is not o else 'NO ROOM');continue
+          s=ashore(o,g,[a for a in away if tuple(a[:2])!=(o[2],o[3])])
+          if s is not o:print(key,'ashore',o,'->',s[2:]);new[i]=s
+      if new!=old:out=out[:m.start(1)]+json.dumps(new,ensure_ascii=False,separators=(',',':'))+out[m.end(1):]
+  open(DATA,'w').write(out)
+for t in SETS:step(*t)

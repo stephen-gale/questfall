@@ -65,3 +65,74 @@ checked against it side by side and in the game. The Horde's towns: `docs/horde-
 To add one: build it, `node scripts/landmarks.mjs <dir>`, its row in `pactSolids.ts` (`scripts/blender/solid.py`), in `TALL` (`pactTowns.ts`) if it's over
 6 m, its light in `PACT_LAMPS` (`src/ui/light.ts`), then `OWN`; then `doorways.mjs` and `surfaces.mjs`. It stands facing the camera, along the back of the
 town on its WoW side, with no house in front of it while there's room elsewhere (`known`, `layTown`).
+
+## The places between the towns
+
+WoW's lists name 1,639 places in 61 open zones. Built 2026-12-27: 29 models of their own (`scripts/blender/lm_named.py`, `lm_named2.py`; `lm_pl_*`), each checked
+beside the picture named and in the game.
+
+| Zone | Place | What it's known by | Ours | Picture |
+|---|---|---|---|---|
+| Elwynn Forest | Westbrook Garrison | a stone hall between two square blue-roofed towers | `lm_pl_garrison` | `Westbrook_Garrison` |
+| Elwynn Forest | Stormwind Gate | white walls, blue cone roofs, a paved bridge | `lm_pl_stormgate` | Stormwind_aerial_view (from the air only: no closer picture) |
+| Elwynn Forest | The Maclure Vineyards | rows of vines, a blue-roofed house, a great barrel | `lm_pl_vineyard` | `The_Maclure_Vineyards` |
+| Duskwood | Beggar's Haunt | a round broken tower on a stepped stone foot | `lm_pl_beggars` | `Beggar's_Haunt` |
+| Eastern Plaguelands | Plaguewood Tower | the same tower among mushrooms, red flags | `lm_pl_plaguetower` | `Plaguewood_Tower` |
+| Eastern Plaguelands | Scarlet Basilica | a pale cathedral front, tall blue windows | `lm_pl_basilica` | `The_Scarlet_Basilica` |
+| Dun Morogh | Anvilmar | a dwarven hall set in the snowy rock | `lm_pl_anvilmar` | `Anvilmar` |
+| Dun Morogh | Steelgrill's Depot | a stone garage and the siege engine outside | `lm_pl_steelgrill` | `Steelgrill's_Depot` |
+| Loch Modan | Algaz Station | the round bunker with grass on its roof | `lm_pl_algaz` | `Algaz_Station` |
+| Wetlands | Dun Algaz | the gate through the mountain, red dwarven shields | `lm_pl_dunalgaz` | `Dun_Algaz` |
+| Wetlands | Grim Batol | dark towers and a barred gate in the rock | `lm_pl_grimbatol` | `Grim_Batol` |
+| Tirisfal Glades | Faol's Rest | a violet stone tomb and its statue | `lm_pl_faolsrest` | `Faol's_Rest` |
+| Stranglethorn Vale | Janeiro's Point | the goblin statue with its arms spread | `lm_pl_janeiro` | `Janeiro's_Point` |
+| Ashenvale | Silverwing Outpost | a violet temple on a stepped foot | `lm_pl_silverwing` | `Silverwing_Outpost` |
+| Azshara | Thalassian Base Camp | a pale tent, red banners, dug-up ruins | `lm_pl_thalassian` | `Thalassian_Base_Camp` |
+| Azshara | Arcane Pinnacle | a crag with a winding stair and an orb in a ring | `lm_pl_arcane` | `Arcane_Pinnacle` |
+| The Barrens | Bael'dun Keep | the dwarves' bunker with lit slits | `lm_pl_baeldun` | `Bael'dun_Keep` |
+| The Barrens | Ratchet | round goblin huts by the quay (was only a jetty) | `lm_pl_ratchet` | `Ratchet` |
+| The Barrens | Fray Island | the fighting ring and its hulk | `lm_pl_fray` | `Fray_Island` |
+| Mulgore | The Great Gate | the timber gate with its totems | `lm_pl_greatgate` | `The_Great_Gate` |
+| Dustwallow Marsh | Mudsprocket | goblin huts and pipes in the mud | `lm_pl_mudsprocket` | `Mudsprocket1` |
+| Silithus | The Swarming Pillar | the hive's horned spire | `lm_pl_swarm` | `The_Swarming_Pillar` |
+| Silithus | Valor's Rest | a moon gate, a hide canopy, a camp | `lm_pl_valorsrest` | `Valor's_Rest` |
+| Hellfire Peninsula | The Path of Glory | the road of bones between iron spikes | `lm_pl_glory` | `The_Path_of_Glory, Path_of_Glory` |
+| Shadowmoon Valley | Ata'mal Terrace | the draenei terrace and its green crystals | `lm_pl_atamal` | `Ata'mal_Terrace` |
+| Shadowmoon Valley | Oronok's Farm | an orc hut over its tuber field | `lm_pl_oronok` | `Oronok's_Farm` |
+| Dragonblight | Surge Needle | a dark spike pouring violet light into the ground | `lm_pl_surge` | `Surge_Needle` |
+| The Storm Peaks | Temple of Life | the titans' ruined green temple | `lm_pl_templelife` | `Temple_of_Life` |
+| Icecrown | Cathedral of Darkness | a ring of black saronite spires | `lm_pl_cathedral` | `Cathedral_of_Darkness` |
+
+And these from models we had, whose WoW buildings are the same as ones built before:
+
+| Zone | Place | Picture |
+|---|---|---|
+| Elwynn Forest | The Stonefield Farm | The_Stonefield_Farm |
+| Duskwood | Roland's Doom | Roland's_Doom |
+| Redridge Mountains | Rethban Caverns | Rethban_Caverns |
+| Tirisfal Glades | The Zeppelin Tower | the tower at Grom'gol |
+| Eastern Plaguelands | Browman Mill | Browman_Mill |
+| The Hinterlands | Zun'watha | Zun'watha |
+| Badlands | Dustbelch Grotto | Dustbelch_Grotto |
+| Burning Steppes | Slither Rock | Slither_Rock |
+| Swamp of Sorrows | Misty Reed Post | Misty_Reed_Post |
+| Stranglethorn Vale | Yojamba Isle, Nek'mani Wellspring | Yojamba_Isle, Nek'mani_Wellspring |
+| Teldrassil | Rut'theran Village | Rut'theran_Village |
+| Ashenvale | Silverwind Refuge, Bathran's Haunt, Forest Song | Silverwind_Refuge, Bathran's_Haunt, Forest_Song |
+| Ashenvale | Zoram'gar Outpost | none of its own: the Horde's camp as at Misty_Reed_Post |
+| Durotar | Echo Isles, The Zeppelin Tower | Echo_Isles; the tower at Grom'gol |
+| Desolace | Ghost Walker Post | Ghost_Walker_Post |
+| Dustwallow Marsh | Tabetha's Farm | Tabetha's_Farm |
+| Un'Goro Crater | Fungal Rock, The Shaper's Terrace | Fungal_Rock, The_Shaper's_Terrace |
+| Hellfire Peninsula | Cenarion Post | Cenarion_Post |
+| Netherstorm | Tuluman's Landing | Tuluman's_Landing |
+| Borean Tundra | Naxxanar, Winterfin Village | Naxxanar; the murlocs' huts as in Azuremyst |
+
+Islands that lie off our land stand on the nearest shore: Janeiro's Point, Yojamba Isle, Rut'theran Village, the Echo Isles and Fray Island.
+
+**What is still not there** is in `places.txt`, each with its reason. The ones marked `more` (another troll ruin in a zone with six, another trading post)
+are the first to add when a zone has room; most have 20 landmarks or more already.
+
+To add one: its line in `marks.txt` (`outland/` and `northrend/` have their own) with WoW's own map %, `python3 scripts/wow-maps/marks.py` (it finds the nearest
+open ground clear of the towns and the rest, and says how far that is), `plans.py`, then its line in `places.txt`. A new model also needs its kind in
+`landmarks.ts` (`OwnMark`, `MARK_NAMES`, `MARK`, `DRESSED`), its solids (`landmarkSolids.ts`) and its light (`KINDS`, `light.ts`).

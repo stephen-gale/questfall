@@ -1,0 +1,1782 @@
+# Every place WoW names in each open zone, and what of it stands in ours (docs/landmark-census.md).
+# From WoW's list to ours, never the other way: a census that began from our own list is how Sentinel Hill's tower was missed (Steve 2026-12-27).
+# Source: each zone's Subregions list on Warcraft Wiki. src/engine/census.test.ts reads this.
+#
+#   Name           a landmark of ours by that name (marks.txt), or the zone's town
+#   Name = Ours    part of one of ours, or the same under the name we had
+#   Name - reason  has nothing of ours, and why:
+#
+#     sea      only water: a lake, a river, a reef, sunken ships
+#     land     only ground: a valley, a shore, a road, a wood, with nothing built there
+#     more     another of what the zone has several of already (a troll ruin among six): the first to add if a zone has room
+#     small    a tent or two, a cart, a footbridge, a lone fire
+#     isle     on an island or cliff that isn't in our map
+#     unseen   up in the air, underground or phased: not to be seen from where you walk
+#     rival    the other side's town: it stands there with its own people's buildings (pact.ts)
+#     next     in the next zone's list, where it stands
+#     later    came with a later expansion than Wrath of the Lich King
+#     nopic    no picture of it to build from
+#
+# A reason is judged from the wiki's page of the zone, not from a picture of each spot: if one looks wrong in WoW, it is worth a second look.
+
+
+# plains
+Brackwell Pumpkin Patch = Brackwell Pumpkin Fields
+Crystal Lake
+Eastvale Logging Camp
+Fargodeep Mine
+Forest's Edge - land
+Hogger Hill = Hogger's Hollow
+Westbrook Garrison
+Goldshire
+Jasperlode Mine
+Jerod's Landing
+The Maclure Vineyards
+Mirror Lake - sea
+Mirror Lake Orchard = The Maclure Vineyards
+Ridgepoint Tower
+Stone Cairn Lake
+Heroes' Vigil = Stone Cairn Lake
+The Stonefield Farm
+Stormwind Gate
+Thunder Falls - sea
+Tower of Azora
+Northshire Valley
+Echo Ridge Mine = Northshire Valley
+Northshire Abbey = Northshire Valley
+Northshire Vineyards = Northshire Valley
+
+# westfall
+Alexston Farmstead
+Dagger Hills
+Dead Acre
+Demont's Place = Demont's Homestead
+Dust Plains
+Klaven's Tower - later
+Furlbrow's Pumpkin Patch = Furlbrow's Pumpkin Farm
+Gold Coast Quarry
+Jangolode Mine
+Jansen Stead
+Longshore - land
+Westfall Lighthouse
+Molsen Farm
+Moonbrook
+Raging Chasm - later
+Saldean's Farm
+Sentinel Hill
+Stendel's Pond - sea
+
+# haunted
+Addle's Stead
+Beggar's Haunt
+Brightwood Grove
+Darkened Bank
+Darkshire
+Hushed Bank
+Manor Mistmantle
+Raven Hill
+Raven Hill Cemetery = Raven Hill Graveyard
+Dawning Wood Catacombs = Raven Hill Graveyard
+Forlorn Rowe = Raven Hill Graveyard
+Roland's Doom
+Rotting Orchard
+Tranquil Gardens Cemetery = Tranquil Gardens Graveyard
+Twilight Grove
+Vul'Gol Ogre Mound
+Yorgen Farmstead
+
+# redridge
+Alther's Mill
+Galardell Valley
+Lake Everstill
+Everstill Bridge - nopic
+Lakeridge Highway
+Lakeshire
+Redridge Canyons
+Render's Camp
+Render's Rock = Render's Valley
+Render's Valley
+Rethban Caverns
+Stonewatch Keep
+Stonewatch Tower = Stonewatch Keep
+Stonewatch Falls
+Three Corners
+Tower Watch - later
+Tower of Ilgalar
+Camp Everstill - later
+Keeshan's Post - later
+Shalewind Canyon - later
+Yowler's Den - later
+
+# dunmorogh
+Amberstill Ranch
+Gates of Ironforge
+Gol'Bolar Quarry
+Grizzled Den
+Helm's Bed Lake
+Ironforge Airfield - unseen
+Kharanos
+Misty Pine Refuge
+North Gate Pass = North Gate Outpost
+North Gate Outpost
+South Gate Pass = South Gate Outpost
+South Gate Outpost
+Shimmer Ridge
+Steelgrill's Depot
+Tundrid Hills
+Coldridge Valley
+Anvilmar
+Coldridge Pass
+Chill Breeze Valley
+Brewnall Village
+Frostmane Hold
+Gnomeregan
+Iceflow Lake - sea
+New Tinkertown - later
+
+# lochmodan
+Algaz Station
+Dun Algaz = Algaz Station
+Farstrider Lodge
+Grizzlepaw Ridge
+Ironband's Excavation Site = Ironband's Excavation
+The Loch
+Mo'grosh Stronghold
+North Gate Pass
+South Gate Pass = Valley of Kings
+South Gate Outpost = Valley of Kings
+Silver Stream Mine
+Stonesplinter Valley
+Stonewrought Dam
+Thelsamar
+Valley of Kings
+
+# wetlands
+Angerfang Encampment = Angerfang Camp
+Black Channel Marsh
+Bluegill Marsh
+Direforge Hill
+Dun Algaz
+Dun Modr
+Dragonmaw Gates
+Green Belt
+Grim Batol
+Ironbeard's Tomb
+Lost Fleet - sea
+Menethil Harbor
+Mosshide Fen
+Raptor Ridge
+Saltspray Glen
+Sundown Marsh
+Thandol Span = Dun Modr
+Thelgen Rock
+Whelgar's Excavation Site
+
+# arathi
+Boulder'gor
+Boulderfist Hall
+Boulderfist Outpost = Boulder'gor
+Circle of East Binding
+Circle of Inner Binding
+Circle of Outer Binding
+Circle of West Binding
+Dabyrie's Farmstead
+Drywhisker Gorge - more
+Faldir's Cove = Faldir's Bay
+Go'Shek Farm
+Hammerfall
+Northfold Manor
+Refuge Pointe
+Stromgarde Keep
+Tower of Arathor = Stromgarde Keep
+Thandol Span
+Thoradin's Wall
+Witherbark Village
+
+# hillsbrad
+Azurelode Mine
+Darrow Hill
+Dun Garok
+Durnholde Keep
+Eastern Strand
+Western Strand
+Nethander Stead
+Purgation Isle - isle
+Southshore
+Hillsbrad Fields
+Southpoint Tower
+Tarren Mill
+
+# alterac
+Lordamere Internment Camp
+Chillwind Point = Chillwind Camp
+Corrahn's Dagger
+Crushridge Hold
+Dalaran
+Dandred's Fold
+Gallows' Corner
+Gavin's Naze
+Growless Cave
+The Headland
+Lordamere Lake - sea
+Misty Shore
+Ravenholdt Manor - nopic
+Ruins of Alterac
+Slaughter Hollow = Crushridge Hold
+Sofera's Naze
+Strahnbrad
+The Uplands
+
+# silverpine
+Ambermill
+Pyrewood Village
+Shadowfang Keep
+Beren's Peril
+Decrepit Ferry
+Deep Elem Mine
+Malden's Orchard
+Dead Field = The Dead Fields
+Greymane Wall
+Ivar Patch - more
+Lordamere Lake - sea
+Dawning Isles = Fenris Isle
+Fenris Isle
+North Tide's Run = North Tide's Hollow
+North Tide's Hollow
+Skittering Dark
+Olsen's Farthing
+The Sepulcher
+Shining Strand
+Valgan's Field - more
+
+# tirisfal
+Agamand Mills
+Balnir Farmstead
+Brightwater Lake
+Gunther's Retreat - isle
+Brill
+Bulwark
+Cold Hearth Manor
+Crusader Outpost
+Faol's Rest
+Garren's Haunt
+Nightmare Vale
+Ruins of Lordaeron
+Scarlet Monastery = Whispering Gardens
+Whispering Gardens
+Scarlet Watch Post
+Solliden Farmstead
+Stillwater Pond
+Venomweb Vale
+Deathknell
+Night Web's Hollow = Deathknell
+Zeppelin Landing = The Zeppelin Tower
+
+# plague
+Ruins of Andorhal
+Bulwark
+Chillwind Camp = Chillwind Point
+Dalson's Tears
+Darrowmere Lake
+Caer Darrow = Darrowmere Lake
+Felstone Field
+Gahrron's Withering
+Hearthglen
+Northridge Lumber Camp
+Sorrow Hill
+Uther's Tomb
+Thondroril River
+Weeping Cave
+Writhing Haunt
+
+# epl
+Blackwood Lake
+Browman Mill
+Corin's Crossing
+Crown Guard Tower
+Darrowshire
+Eastwall Tower
+Fungal Vale
+Infectis Scar
+Lake Mereldar
+Light's Hope Chapel
+Light's Shield Tower - later
+Marris Stead
+Northdale
+Northpass Tower
+Noxious Glade
+Pestilent Scar
+Plaguewood
+Plaguewood Tower
+Terrordale
+Quel'Lithien Lodge
+Stratholme
+Terrorweb Tunnel = The Undercroft
+Thondroril River - sea
+Tyr's Hand
+Scarlet Basilica
+Undercroft
+Zul'Mashar
+Mazra'Alor - more
+
+# hinterlands
+Aerie Peak
+Agol'watha
+Altar of Zul
+Bogen's Ledge - more
+Creeping Ruin
+Hiri'watha
+Jintha'Alor
+Overlook Cliffs
+Plaguemist Ravine
+Quel'Danil Lodge
+Revantusk Village - rival
+Seradane
+Shaol'watha
+Shadra'Alor
+Shindigger's Camp - small
+Skulk Rock
+Valorwind Lake
+Zun'watha
+
+# badlands
+Agmond's End
+Angor Fortress
+Apocryphan's Rest
+Camp Boff
+Camp Cagg
+Camp Kosh
+Camp Wurg - more
+Dustbelch Grotto
+Dustbowl
+Dustwind Gulch
+Hammertoe's Digsite
+Lethlor Ravine
+Maker's Terrace
+Mirage Flats
+Kargath
+Valley of Fangs
+
+# searinggorge
+Blackchar Cave
+Blackrock Mountain = The Iron Path
+Cauldron
+Slag Pit = The Cauldron
+Dustfire Valley
+Firewatch Ridge
+Grimesilt Dig Site
+Pyrox Flats - land
+Sea of Cinders
+Stonewrought Pass
+Tanner Camp
+Thorium Point
+
+# peaks
+Altar of Storms
+Blackrock Mountain
+Blackrock Pass
+Blackrock Stronghold
+Pillar of Ash
+Draco'dar
+Dreadmaul Rock
+Flame Crest - rival
+Morgan's Vigil
+Ruins of Thaurissan
+Slither Rock
+Terror Wing Path
+Skull Warren = Blackrock Stronghold
+Whelping Downs = Slither Rock
+
+# swamp
+Fallow Sanctuary
+Harborage
+Misty Reed Post
+Misty Reed Strand
+Misty Valley
+Pool of Tears
+Temple of Atal'Hakkar = Pool of Tears
+Itharius's Cave
+Shifting Mire
+Sorrowmurk
+Splinterspear Junction
+Stagalbog
+Stagalbog Cave = Stagalbog
+Stonard
+
+# blastedlands
+Altar of Storms
+Dark Portal = The Dark Gate
+Dreadmaul Hold
+Dreadmaul Post
+Garrison Armory
+Nethergarde Keep
+Rise of the Defiler
+Serpent's Coil
+Tainted Scar
+
+# jungle
+Bal'lal Ruins
+Balia'mah Ruins
+Kal'ai Ruins
+Mizjah Ruins
+Tkashi Ruins - more
+Ziata'jai Ruins
+Zuuldaia Ruins
+Grom'gol Base Camp
+Kurzen's Compound
+The Stockpile = Kurzen's Compound
+Lake Nazferiti
+Mosh'Ogg Ogre Mound
+Nesingwary's Expedition
+Rebel Camp
+Ruins of Zul'Kunda
+Ruins of Zul'Mamwe
+Savage Coast - land
+Venture Co. Base Camp
+Venture Co. Operations Center = Venture Co. Base Camp
+Vile Reef - sea
+Yojamba Isle
+Zul'Gurub
+Bloodsail Compound
+Booty Bay
+Crystal Shore - land
+Crystalvein Mine
+Gurubashi Arena
+Jaguero Isle - isle
+Janeiro's Point
+Mistvale Valley
+Nek'mani Wellspring
+Ruins of Aboraz
+Ruins of Jubuwal
+Wild Shore
+
+# deadwind
+Ariden's Camp
+Deadman's Crossing
+Karazhan
+Master's Cellar
+Morgan's Plot
+Sleeping Gorge - land
+The Vice
+Grosh'gok Compound
+
+# teldrassil
+Ban'ethil Hollow
+The Cleft - rival
+Darnassus
+Dolanaar
+Fel Rock
+Gnarlpine Hold
+Lake Al'Ameth
+Oracle Glade
+Pools of Arlithrien
+Rut'theran Village
+Starbreeze Village
+Wellspring Lake
+Shadowglen
+Aldrassil = Shadowglen
+Shadowthread Cave = Shadowglen
+
+# darkshore
+Ameth'Aran
+Auberdine
+Bashal'Aran
+Cliffspring Falls = Cliffspring River
+Cliffspring River
+Long Wash
+Mist's Edge
+Ruins of Mathystra
+Tower of Althalaxx
+Remtravel's Excavation
+Blackwood Den
+Grove of the Ancients
+Master's Glaive
+Twilight Vale - land
+Twilight Shore - land
+
+# moonglade
+Lake Elune'ara
+Nighthaven
+Shrine of Remulos
+Stormrage Barrow Dens
+
+# snow
+Darkwhisper Gorge
+Dun Mandarr - more
+Everlook
+Frostfire Hot Springs
+Frostsaber Rock
+Frostwhisper Gorge
+Ice Thistle Hills
+Lake Kel'Theril
+Ruins of Kel'Theril = Lake Kel'Theril
+Mazthoril
+Owl Wing Thicket
+Starfall Village
+Ban'Thallow Barrow Den = The Hidden Grove
+The Hidden Grove
+Timbermaw Post
+Timbermaw Hold = Timbermaw Post
+Winterfall Village
+Moon Horror Den
+
+# felwood
+Bloodvenom Falls
+Bloodvenom Post - rival
+Bloodvenom River - sea
+Deadwood Village
+Emerald Sanctuary
+Felpaw Village
+Irontree Woods - land
+Irontree Cavern - more
+Jadefire Glen
+Jadefire Run
+Jaedenar
+Morlos'Aran
+Ruins of Constellas
+Shatter Scar Vale
+Talonbranch Glade
+Timbermaw Hold = Felpaw Village
+
+# moonwood
+Astranaar
+Bathran's Haunt
+Bough Shadow
+Demon Fall Canyon - land
+Demon Fall Ridge - land
+Dor'Danil Barrow Den
+Fallen Sky Lake
+Felfire Hill
+Fire Scar Shrine
+Forest Song
+Greenpaw Village - more
+Howling Vale
+Lake Falathim - sea
+Maestra's Post
+Mystral Lake
+Night Run
+Nightsong Woods - land
+Raynewood Retreat
+Iris Lake
+Ruins of Ordil'Aran - more
+Ruins of Stardust
+Satyrnaar
+Shady Nook - land
+Shrine of Aessina
+Silverwind Refuge
+Silverwing Grove = Silverwing Outpost
+Silverwing Outpost
+Splintertree Post - rival
+Talondeep Path - more
+Thistlefur Village
+Warsong Lumber Camp
+Warsong Labor Camp = Warsong Lumber Camp
+Xavian - more
+Zoram Strand
+Zoram'gar Outpost
+
+# cove
+Arcane Pinnacle
+Bay of Storms - sea
+Hetaera's Clutch = The Shattered Strand
+Scalebeard's Cave - isle
+Bitter Reaches
+Timbermaw Hold
+Thalassian Base Camp
+Forlorn Ridge
+Haldarr Encampment
+Jagged Reef
+Lake Mennar
+Legash Encampment
+Ravencrest Monument
+Ruined Reaches - land
+Rethress Sanctum - isle
+Ruins of Eldarath
+Temple of Zin-Malor = Ruins of Eldarath
+Shattered Strand
+Temple of Arkkoran
+Southridge Beach
+Talrendis Point
+Shadowsong Shrine
+Tower of Eldara
+Ursolan
+Valormok
+
+# durotar
+Skull Rock
+Darkspear Strand - land
+Sen'jin Village
+Kolkar Crag
+Orgrimmar
+Razor Hill
+Razormane Grounds
+Razorwind Canyon - land
+Drygulch Ravine
+Dustwind Cave = Drygulch Ravine
+Scuttle Coast - land
+Tiragarde Keep
+Southfury River
+Thunder Ridge
+Valley of Trials
+Burning Blade Coven
+Echo Isles
+Zeppelin Towers = The Zeppelin Tower
+
+# canyons
+Boulderslide Ravine
+Charred Vale
+Greatwood Vale - land
+Camp Aparaje
+Grimtotem Post
+Malaka'jin
+Mirkfallon Lake
+Sishir Canyon
+Stonetalon Peak
+Talon Den = Stonetalon Peak
+Sun Rock Retreat
+Webwinder Path
+Windshear Crag
+Cragpool Lake
+Blackwolf River - sea
+Talondeep Path - more
+
+# desolace
+Ghost Walker Post
+Kormek's Hut
+Ethel Rethor
+Gelkis Village
+Kolkar Village
+Magram Village
+Kodo Graveyard
+Mannoroc Coven
+Nijel's Point
+Ranazjar Isle - isle
+Sar'theris Strand - land
+Sargeron
+Scrabblescrew's Camp - small
+Shadowbreak Ravine
+Shadowprey Village
+Tethris Aran
+Thunder Axe Fortress
+Valley of Spears
+Maraudon
+Broken Spear Village = Kolkar Village
+
+# barrens
+Agama'gor
+Bael Modan
+Bael'dun Keep
+Blackthorn Ridge
+Boulder Lode Mine
+Bramblescar
+Camp Taurajo
+The Crossroads
+Dreadmist Peak
+Dry Hills
+Far Watch Post
+Field of Giants
+Forgotten Pools
+Fray Island
+Gold Road - land
+Grol'dom Farm
+Honor's Stand
+Lushwater Oasis
+Merchant Coast
+Mor'shan Rampart
+Northwatch Hold
+Raptor Grounds
+Ratchet
+Razorfen Downs
+Razorfen Kraul
+Sludge Fen
+Southern Gold Road - land
+Stagnant Oasis
+Thorn Hill
+Tidus Stair - small
+Wailing Caverns = Lushwater Oasis
+Great Gate - next
+
+# mulgore
+Bael'dun Digsite
+Bloodhoof Village
+Golden Plains
+Great Gate
+Palemane Rock
+Ravaged Caravan
+Red Rocks
+Rolling Plains
+Stonebull Lake - sea
+Thunder Bluff
+Thunderhorn Water Well
+Wildmane Water Well
+Winterhoof Water Well
+Venture Co. Mine
+Windfury Ridge
+Red Cloud Mesa
+Brambleblade Ravine = The Rolling Plains
+Camp Narache = Red Cloud Mesa
+Kodo Rock - land
+
+# dustwallow
+Alcaz Island - isle
+Bluefen - land
+Brackenwall Village
+Darkmist Cavern
+Dragonmurk = Wyrmbog
+Den of Flame
+Stonemaul Ruins
+Dreadmurk Shore - land
+Nat's Landing - small
+Tidefury Cove - sea
+Lost Point
+Mudsprocket
+North Point Tower
+Quagmire
+Beezil's Wreck
+Direhorn Post - later
+Tabetha's Farm
+Sentry Point
+Shady Rest Inn
+Theramore Isle = Theramore
+Witch Hill
+Swamplight Manor = Witch Hill
+Wyrmbog
+Onyxia's Lair
+
+# forest
+Camp Ataya - later
+Camp Mojache
+Dire Maul
+Forgotten Coast
+Feathermoon Stronghold - rival
+Gordunni Outpost
+Grimtotem Compound
+High Wilderness - land
+Feral Scar Vale
+Frayfeather Highlands
+Ruins of Isildien
+Isle of Dread - isle
+Jademir Lake - sea
+Dream Bough
+Lariss Pavilion - more
+Lower Wilds
+Thalanaar - next
+Oneiros
+Rage Scar Hold = Feral Scar Vale
+Ruins of Ravenwind
+Sardor Isle - isle
+Ruins of Solarsal - isle
+Twin Colossals
+Verdantis River - sea
+Wildwind Lake - sea
+Woodpaw Hills
+Writhing Deep
+
+# thousandneedles
+Camp E'thok
+Darkcloud Pinnacle
+Freewind Post
+Great Lift
+Highperch
+Ironstone Camp - small
+Screeching Canyon
+Roguefeather Den
+Shimmering Flats
+Weazel's Crater - land
+Mirage Raceway = The Shimmering Flats
+Rustmaul Dig Site - small
+Tahonda Ruins
+Splithoof Crag
+Splithoof Hold = Splithoof Crag
+Weathered Nook - small
+Windbreak Canyon
+Whitereach Post
+
+# desert
+Abyssal Sands
+Broken Pillar
+Caverns of Time
+Dunemaul Compound
+Eastmoon Ruins
+Gadgetzan
+The Gaping Chasm
+Land's End Beach - land
+Lost Rigger Cove
+Noonshade Ruins
+The Noxious Lair
+Sandsorrow Watch
+Southbreak Shore
+Southmoon Ruins
+Steamwheedle Port
+Thistleshrub Valley - land
+Uldum = Valley of the Watchers
+Valley of the Watchers
+Waterspring Field
+Wavestrider Beach - land
+Zalashji's Den = Lost Rigger Cove
+Zul'Farrak
+
+# crater
+Fire Plume Ridge
+Fungal Rock
+Golakka Hot Springs
+Ironstone Plateau
+Lakkari Tar Pits
+Marshal's Refuge
+The Marshlands
+The Shaper's Terrace
+Slithering Scar
+Terror Run
+Screaming Reaches - land
+Roiling Gardens - land
+
+# silithus
+Bones of Grakkarond
+Bronzebeard Encampment
+Cenarion Hold
+Crystal Vale
+Hive'Ashi
+Hive'Regal
+Hive'Zora
+Ortell's Retreat
+Scarab Wall
+Scarab Dais = The Scarab Wall
+Southwind Village
+Staghelm Point
+Swarming Pillar
+Twilight Base Camp
+Twilight Outpost = Twilight Base Camp
+Twilight Post = Twilight Base Camp
+Twilight's Run - more
+Valor's Rest
+
+# hellfire
+The Abyssal Shelf = Forge Camp: Mageddon
+Broken Hill
+Cenarion Post
+Dustquill Ravine - land
+East Supply Caravan - small
+Expedition Armory
+Falcon Watch
+Fallen Sky Ridge
+Felspark Ravine - land
+Forge Camp: Mageddon
+Forge Camp: Rage
+Gor'gaz Outpost = The Legion Front
+The Great Fissure - land
+Haal'eshi Gorge = Den of Haal'esh
+Den of Haal'esh
+Hellfire Basin - land
+Hellfire Citadel
+Honor Hold
+Honor Hold Mine - small
+Invasion Point: Annihilator = The Legion Front
+The Legion Front
+Mag'har Grounds - land
+Mag'har Post
+Northern Rampart = Hellfire Citadel
+The Overlook
+The Path of Anguish = The Path of Glory
+The Path of Glory
+Pools of Aggonar
+Razorthorn Trail - land
+Reaver's Fall = Expedition Point
+Sha'naari Wastes - land
+Ruins of Sha'naar
+Shatter Point
+Southern Rampart = Hellfire Citadel
+Spinebreaker Mountains - land
+Expedition Point
+Spinebreaker Pass - land
+Spinebreaker Post
+Zeth'Gor
+The Stadium = Hellfire Citadel
+The Stair of Destiny = The Dark Portal
+Stonewall Canyon - land
+Supply Caravan - small
+Temple of Telhamat
+Thornfang Hill - land
+Thrallmar
+Thrallmar Mine - small
+Throne of Kil'jaeden
+Valley of Bones - land
+Void Ridge
+The Warp Fields
+Zeppelin Crash - small
+
+# zangarmarsh
+Ango'rosh Grounds
+Ango'rosh Stronghold
+Bloodscale Enclave
+Bloodscale Grounds
+Boha'mu Ruins - more
+Cenarion Refuge
+Firefly Tavern = Telredor
+Cenarion Watchpost - small
+Coilfang Reservoir
+Daggerfen Village
+Darkcrest Enclave = Darkcrest Shore
+Darkcrest Shore
+The Dead Mire
+Feralfen Village
+Funggor Cavern
+Hewn Bog
+The Lagoon
+Marshlight Lake
+Orebor Harborage
+Portal Clearing - small
+Quagg Ridge
+Serpent Lake = Coilfang Reservoir
+The Spawning Glen
+Sporeggar
+Sporewind Lake - sea
+Swamprat Post
+Telredor
+Twin Spire Ruins
+Umbrafen Lake - sea
+Umbrafen Village
+Zabra'jin
+
+# terokkar
+Allerian Post - small
+Allerian Stronghold
+Auchindoun
+Ring of Observance
+The Barrier Hills - land
+Bleeding Hollow Ruins
+Bonechewer Ruins
+The Bone Wastes - land
+Auchenai Grounds - land
+Carrion Hill
+Derelict Caravan - more
+Refugee Caravan
+Sha'tari Base Camp - small
+Shadow Tomb
+Tomb of Lights
+Writhing Mound - more
+Cenarion Thicket
+Firewing Point
+Grangol'var Village
+Lake Ere'Noru - sea
+Lake Jorune - sea
+Netherweb Ridge - more
+Raastok Glade
+Razorthorn Rise - land
+Razorthorn Shelf
+Shattrath City = Shattrath
+Silmyr Lake - sea
+Skethyl Mountains - land
+Blackwind Landing = Skettis
+Blackwind Valley - land
+Skettis
+Blackwind Lake
+Lower Veil Shil'ak = Skettis
+Upper Veil Shil'ak = Skettis
+Veil Ala'rak = Skettis
+Veil Harr'ik = Skettis
+Terokk's Rest
+Stonebreaker Camp - small
+Stonebreaker Hold
+Sorrow Wing Point - small
+Tuurem
+Veil Lithic - more
+Veil Reskk - more
+Veil Rhaze
+Veil Shalas
+Veil Shienor
+Veil Skith
+Wayne's Refuge - small
+
+# nagrand
+Aeris Landing
+Abandoned Armory - small
+Ancestral Grounds
+Arena Floor = The Ring of Trials
+The Barrier Hills - land
+Burning Blade Ruins
+Clan Watch
+Elemental Plateau - unseen
+Forge Camp: Fear
+Forge Camp: Hate
+Garadar
+Halaa
+Halaani Basin - land
+The High Path - land
+Kil'sorrow Fortress
+Lake Sunspring - sea
+Laughing Skull Courtyard = Laughing Skull Ruins
+Laughing Skull Ruins
+The Low Path - land
+Mag'hari Procession = Ancestral Grounds
+Nesingwary Safari
+Northwind Cleft - more
+Oshu'gun
+The Ring of Blood
+The Ring of Trials
+Skysong Lake - sea
+Southwind Cleft
+Spirit Fields
+Sunspring Post
+Telaar
+Telaari Basin - land
+Throne of the Elements
+The Twilight Ridge
+Warmaul Hill
+Windyreed Pass
+Windyreed Village
+Zangar Ridge
+
+# bladesedge
+Bash'ir Landing
+Blackwing Coven - more
+Blade Tooth Canyon - land
+Bladed Gulch
+Blades' Run - land
+Bladespire Grounds - land
+Bladespire Hold
+Bladespire Outpost - more
+Bloodmaul Camp - more
+Bloodmaul Outpost
+Northmaul Tower - more
+Southmaul Tower - more
+Bloodmaul Ravine - land
+Boulder'mok - more
+Broken Wilds - land
+Churning Gulch - land
+Circle of Blood
+Crystal Spine
+Cursed Hollow - land
+Daggermaw Canyon - land
+Death's Door
+Draenethyst Mine - more
+Dragons' End - more
+Dragonspine Ridge - land
+Evergrove
+Felstorm Point - more
+Forge Camp: Anger
+Forge Camp: Terror
+Forge Camp: Wrath
+Furywing's Perch - unseen
+Grishnath
+Gruul's Lair
+Insidion's Perch - unseen
+Jagged Ridge - land
+The Living Grove - land
+Mok'Nathal Village
+Obsidia's Perch - unseen
+Ogri'la
+Raven's Wood
+Razaan's Landing - more
+Razor Ridge
+Rivendark's Perch - unseen
+Ruuan Weald - land
+Scalewing Shelf - land
+Shartuul's Transporter - unseen
+Singing Ridge - land
+Skald
+Skyguard Outpost - unseen
+Soulgrinder's Barrow - more
+Sylvanaar
+Thunderlord Stronghold
+Toshley's Station
+Trogma's Claim - unseen
+Veil Lashh
+Veil Ruuan
+Veil Vekh - more
+Vekhaar Stand
+Vim'gol's Circle
+Vortex Summit - land
+Wyrmskull Bridge - more
+Wyrmskull Tunnel - more
+
+# netherstorm
+Area 52
+Arklonis Ridge - land
+Camp of Boom - small
+Celestial Ridge
+Cosmowrench
+The Crumbling Waste - land
+Eco-Dome Farfield
+Eco-Dome Midrealm
+Eco-Dome Skyperch - more
+Eco-Dome Sutheron
+Ethereum Staging Grounds
+Forge Base: Gehenna
+Forge Base: Oblivion
+Gyro-Plank Bridge
+The Heap
+Invasion Point: Destroyer - more
+Invasion Point: Overlord - more
+Kirin'Var Village
+Manaforge Ara
+Manaforge B'naar
+Manaforge Coruu
+Manaforge Duro
+Netherstone - land
+Protectorate Watch Post
+The Proving Grounds = Area 52
+Ruins of Enkaat
+Ruins of Farahlon
+The Scrap Field - small
+Socrethar's Seat
+The Stormspire
+Sunfury Hold
+Tempest Keep
+The Tempest Rift - land
+Town Square = Kirin'Var Village
+Trelleum Mine
+Tuluman's Landing
+Voidwind Plateau - land
+Manaforge Ultris
+The Vortex Fields - land
+
+# shadowmoon
+The Altar of Damnation
+Altar of Sha'tar
+The Altar of Shadows = Altar of Sha'tar
+Black Temple
+Ata'mal Terrace
+Ruins of Karabor
+Coilskar Cistern
+Coilskar Point
+Crimson Watch - small
+The Deathforge
+Deathforge Tower = The Deathforge
+Slag Watch = The Deathforge
+Dragonmaw Fortress
+Dragonmaw Skyway - land
+Eclipse Point
+Eclipsion Fields - land
+The Fel Pits
+The Fetid Pool - sea
+The Hand of Gul'dan
+Illidari Point
+Invasion Point: Cataclysm
+Legion Hold
+Magma Fields - land
+Netherwing Fields
+Netherwing Ledge
+Dragonmaw Base Camp = Dragonmaw Fortress
+Netherwing Mines = Netherwing Ledge
+Netherwing Pass - land
+Oronok's Farm
+The Path of Conquest - land
+Ruins of Baa'ri
+Sanctum of the Stars
+The Scalding Pools - sea
+Shadowmoon Village
+Shattered Plains - land
+Sketh'lon Base Camp - more
+Sketh'lon Wreckage - more
+Warden's Cage
+Wildhammer Stronghold
+
+# borean
+The Abandoned Reach - land
+Amber Ledge
+Beryl Point - small
+Blistering Pool - sea
+Bloodspore Plains - land
+Bor'gorok Outpost
+The Borean Wall = Warsong Hold
+Charred Rise - land
+Coast of Echoes - land
+Coldrock Quarry
+D.E.H.T.A. Encampment = D.E.H.T.A. Encampments
+Death's Stand
+The Dens of Dying = Temple City of En'kilah
+Den of Dying = Temple City of En'kilah
+Echo Cove - sea
+Farshire
+Farshire Lighthouse - more
+Farshire Mine - more
+Festering Pools - sea
+Fizzcrank Airstrip
+The Flood Plains - land
+Frozen Reach - land
+Gammoth = Magmoth
+Garrosh's Landing
+Warsong Jetty = Garrosh's Landing
+The Geyser Fields
+Fizzcrank Pumping Station
+Mid Point Station - more
+North Point Station - more
+South Point Station - more
+West Point Station - more
+Glimmer Bay - sea
+Kaskala
+Kaw's Roost - small
+Lake Kum'uya - sea
+Magmoth
+Nasam's Talon - land
+Naxxanar
+Njord's Breath Bay - sea
+Pal'ea - more
+Plains of Nasam - land
+Riplash Ruins = Riplash Strand
+Riplash Strand
+Shrine of Scales = Riplash Strand
+Ruins of Eldra'nath - small
+Steeljaw's Caravan
+Talramas
+Taunka'le Village
+Temple City of En'kilah
+Transitus Shield = Coldarra
+Coldarra
+Unu'pe - more
+Valiance Keep
+Warsong Hold
+Winterfin Village
+
+# howlingfjord
+The Ancient Lift
+Apothecary Camp
+Baelgun's Excavation Site
+Baleheim
+Balejar Watch - small
+Bleeding Vale - land
+The Dark Defiance - sea
+Derelict Strand - land
+The Oblivion - sea
+Vengeance Landing
+Vengeance Lift = Vengeance Landing
+The Windrunner - sea
+The Broken Bluffs - land
+Caldemere Lake - sea
+Chillmere Coast - land
+Daggercap Bay - sea
+Utgarde Keep
+Utgarde Catacombs = Utgarde Keep
+Valgarde
+Wyrmskull Village - more
+Ember Clutch
+Ember Spear Tower - more
+Excavation Lift - more
+Explorers' League Outpost
+Falls of Ymiron - sea
+Frostblade Peak - land
+Fort Wildervar
+Wildervar Mine = Fort Wildervar
+The Frozen Glade - more
+Garvan's Reef - sea
+Scalawag Point
+The Isle of Spears = Kamagua
+Iskaal = Kamagua
+Kamagua
+Shattered Straits - sea
+Twin Shores - land
+Ghostblade Post - small
+Giants' Run
+Gjalerhorn - more
+Camp Winterhoof
+Gjalerbron
+Winter's Terrace = Gjalerbron
+The Waking Halls = Gjalerbron
+Halgrind
+Ivald's Ruin - more
+Lake Cauldros - sea
+Cauldros Isle
+Lydell's Ambush - small
+Midwall Lift - more
+New Agamand
+Nifflevar
+North Spear Tower - more
+Rivenwood - land
+Shield Hill = Valgarde
+Skorn
+Sorlof's Strand - land
+Westwind Lift - more
+Steel Gate
+Stonewall Lift - more
+Thorvald's Camp - small
+The Twisted Glade - more
+The Vibrant Glade
+West Spear Tower - more
+Westguard Keep
+Whisper Gulch - land
+Winter's Breath Lake - sea
+
+# dragonblight
+Agmar's Hammer
+Angrathar the Wrathgate
+The Court of Skulls = Angrathar the Wrathgate
+Fordragon Hold = Angrathar the Wrathgate
+Kor'kron Vanguard = Angrathar the Wrathgate
+The Briny Pinnacle - land
+The Carrion Fields
+Naxxramas
+Thorson's Post - small
+Wintergarde Mausoleum = Wintergarde Keep
+Coldwind Heights - land
+Coldwind Pass - land
+Crusader's Landing - land
+The Crystal Vice
+Ice Heart Cavern - more
+Dawn's Reach - land
+The Dragon Wastes - land
+7th Legion Front - more
+Azure Dragonshrine
+Bronze Dragonshrine
+Dragon's Fall - land
+Emerald Dragonshrine
+Galakrond's Rest
+The Mirror of Dawn - sea
+Nozzlerust Post - small
+Ruby Dragonshrine
+The Wicked Coil - land
+Wyrmrest Temple
+Dragonspine Tributary - land
+Drak'Mar Lake - sea
+Eldritch Heights - land
+The Forgotten Shore
+Glittering Strand - land
+Icemist Village
+Indu'le Village
+Lake Indu'le
+Jintha'kalar - more
+Jintha'kalar Passage - land
+Kili'ua's Atoll - land
+Light's Trust
+Lothalor Woodlands - land
+Moa'ki Harbor
+The Half Shell = Moa'ki Harbor
+Moonrest Gardens
+Surge Needle
+New Hearthglen
+Obsidian Dragonshrine
+Maw of Neltharion = Obsidian Dragonshrine
+Onslaught Base Camp = New Hearthglen
+Path of the Titans - land
+The Pit of Narjun = Azjol-Nerub
+Scarlet Point - more
+Frostmourne Cavern - unseen
+Scarlet Tower - more
+Snowfall Glade
+Stars' Rest
+Vengeance Pass - land
+Venomspite
+Westwind Refugee Camp - small
+Wintergarde Keep
+Wintergarde Crypt = Wintergarde Keep
+Wintergarde Mine = Wintergarde Keep
+
+# grizzly
+Amberpine Lodge
+Arriga Footbridge - small
+Ashwood Lake - sea
+Ashwood Post - more
+Aspen Grove Post - more
+Blackriver Logging Camp - more
+Bloodmoon Isle - land
+Shadowfang Tower - isle
+Blue Sky Logging Grounds
+Bonesnap's Camp - small
+Boulder Hills
+The Broken Bluffs - land
+Camp Oneqwah
+Conquest Hold
+The Conquest Pit = Conquest Hold
+Drak'atal Passage - land
+Drakil'jin Ruins
+Drak'Tharon Keep
+Dun Argol
+Duskhowl Den - more
+Eastwind Shore - land
+Evergreen Trading Post - more
+Forest's Edge Post - more
+The Forgotten Overlook - small
+Granite Springs
+Grizzlemaw
+Harkor's Camp - small
+Heart's Blood Shrine
+Heartwood Trading Post - more
+Hollowstone Mine - more
+Prospector's Point - small
+The Path of Iron - land
+Rage Fang Shrine
+Redwood Trading Post
+Ruins of Drak'Zin - more
+Ruins of Tethys - more
+Ruuna's Camp
+Silverbrook Hills - land
+Silverbrook
+Solstice Village
+Thor Modan
+Ursoc's Den
+Venture Bay
+Voldrune
+Voldrune Dwelling = Voldrune
+Vordrassil Pass - land
+Vordrassil's Heart = Grizzlemaw
+Vordrassil's Limb = Grizzlemaw
+Vordrassil's Tears = Grizzlemaw
+Westfall Brigade Encampment
+White Pine Trading Post - more
+Zeb'Halak
+Zim'bo's Hideout - small
+
+# zuldrak
+Altar of Har'koa
+Altar of Mam'toth
+Mam'toth Crater = Altar of Mam'toth
+Altar of Quetz'lun
+Altar of Rhunok
+Altar of Sseratus
+The Argent Stand
+Dubra'Jin - more
+The Dead Fields - land
+Crusader Forward Camp - small
+Dargath's Demise = Voltarus
+Reliquary of Pain = Voltarus
+Thrym's End
+Voltarus
+Drak'Agal - more
+Amphitheater of Anguish
+Drak'Mabwa - more
+Drak'Sotra = Drak'Sotra Fields
+Drak'Sotra Fields
+Drak'Tharon Keep = Drak'Tharon Overlook
+Ebon Watch
+Frigid Breach - land
+Gundrak
+Heb'Drakkar - more
+Heb'Valok
+Kolramas
+Light's Breach
+Pools of Jin'Alai - more
+Pools of Zha'Jin - more
+Rageclaw Den - more
+Rageclaw Lake - sea
+Reliquary of Agony = Zeramas
+Zeramas
+Zim'Abwa - more
+Zim'Rhuk - more
+Zim'Torga
+Zol'Heb - more
+Zol'Maz Stronghold
+
+# sholazar
+Bittertide Lake - sea
+The Bonefields - land
+The Bones of Nozronn = Hardknuckle Clearing
+Death's Hand Encampment
+Dorian's Outpost
+Frenzyheart Hill
+Frenzyheart River - sea
+The Glimmering Pillar
+Hardknuckle Clearing
+Kartak's Hold
+The Lost Lands
+The Avalanche
+The Blight Line - land
+The Lifeblood Pillar
+The Sundered Shard - land
+Mosswalker Village - more
+Rainspeaker Rapids - sea
+The Lost Passage - land
+The Makers' Overlook
+The Makers' Perch
+Mistwhisper Refuge
+The Mosslight Pillar
+The Path of the Lifewarden = The Lifeblood Pillar
+Nesingwary Base Camp
+Swindlegrin's Dig
+River's Heart
+Lakeside Landing - small
+Sapphire Hive
+The Savage Thicket
+The Seabreach Flow - sea
+The Skyreach Pillar
+Sparktouched Haven
+Spearborn Encampment - more
+The Stormwright's Shelf
+The Suntouched Pillar
+Waygate = The Makers' Perch
+Wildgrowth Mangal
+Rainspeaker Canopy
+
+# stormpeaks
+Bor's Breath - sea
+Bor's Fall - land
+Brann's Base-Camp - small
+The Broodmother's Nest - small
+Brunnhildar Village
+The Pit of the Fang = Brunnhildar Village
+Camp Tunka'lo
+Dragonspine Peaks - land
+Dun Niffelem
+Fjorn's Anvil - small
+The Foot Steppes - land
+Abandoned Camp - small
+Engine of the Makers
+The Frigid Tomb - more
+Frosthowl Cavern - more
+Gimorak's Den - more
+The Forlorn Mine - more
+Frostfield Lake
+Frostgrip's Hollow - more
+Frosthold
+The Frozen Mine - more
+Grom'arsh Crash-Site
+The Howling Hollow - more
+Nidavelir
+Plain of Echoes - land
+Frostfloe Deep - more
+Temple of Life
+Rohemdal Pass - land
+Sifreldar Village
+Snowblind Hills - land
+Crystalweb Cavern
+Garm = Garm's Bane
+Garm's Bane
+Garm's Rise = Garm's Bane
+K3
+Ricket's Folly = K-3
+Sparksocket Minefield
+Torseg's Rest - small
+Snowblind Terrace - land
+Snowdrift Plains
+Bouldercrag's Refuge
+Narvir's Cradle - small
+Stormcrest - land
+Temple of Storms
+Terrace of the Makers
+The Inventor's Library
+Mimir's Workshop - more
+Temple of Invention - more
+Temple of Order - more
+Temple of Winter
+Thunderfall
+Uldis - more
+Ulduar
+Temple of Wisdom
+Valkyrion
+The Blighted Pool - sea
+Valley of Ancient Winters - land
+Hibernal Cavern - more
+Loken's Bargain - unseen
+
+# icecrown
+Aldur'thar: The Desolation Gate
+Argent Tournament Grounds
+Blackwatch - small
+The Bombardment
+The Breach = The Broken Front
+The Broken Front
+Cathedral of Darkness
+Corp'rethar: The Horror Gate
+The Conflagration
+Rise of Suffering - more
+The Court of Bones = Icecrown Citadel
+The Crimson Dawn - small
+Crusaders' Pinnacle
+Deathspeaker's Watch - more
+First Legion Forward Camp - small
+The Fleshwerks
+Sanctum of Reanimation = The Fleshwerks
+Icecrown Citadel
+Naz'anak: The Forgotten Depths - unseen
+Icecrown Glacier - land
+Ironwall Dam = Icecrown Citadel
+Ironwall Rampart = Corp'rethar: The Horror Gate
+Jotunheim
+Balargarde Fortress = Jotunheim
+Battlescar Spire = Jotunheim
+Death's Rise
+Halls of the Ancestors = Jotunheim
+Kul'galar Keep = Jotunheim
+Njorndar Village = Jotunheim
+Savage Ledge = Ymirheim
+Ufrang's Hall = Jotunheim
+The Underhalls = Jotunheim
+The Circle of Suffering = Cathedral of Darkness
+Hall of Horrors = Cathedral of Darkness
+Valhalas
+Malykriss: The Vile Hold - unseen
+Mord'rethar: The Death Gate
+Onslaught Harbor
+The Crimson Cathedral = Onslaught Harbor
+The Hidden Hollow - small
+The Pit of Fiends - more
+Quel'Delar's Rest - small
+Scourgeholme
+The Shadow Vault
+Silent Vigil - more
+Sindragosa's Fall
+The Silver Blade - small
+Valley of Echoes
+The Argent Vanguard
+Valley of Fallen Heroes - land
+Valley of Lost Hope - land
+Weeping Quarry
+Ymirheim
+Saronite Mines = Ymirheim
+Orgrim's Hammer - unseen
+The Skybreaker - unseen
+
+# crystalsong
+The Azure Front
+Dalaran
+The Decrepit Flow
+Forlorn Woods
+The Great Tree
+The Mirror of Twilight - sea
+The Twilight Rivulet
+The Unbound Thicket
+Ruins of Shandaral
+Sunreaver's Command
+Windrunner's Overlook
+Violet Stand
+
+# wintergrasp
+The Broken Temple
+The Cauldron of Flames
+Central Bridge - small
+The Chilled Quagmire - land
+Eastern Bridge - small
+Eastspark Workshop = Eastpark Workshop
+Flamewatch Tower
+The Forest of Shadows
+Glacial Falls
+Shadowsight Tower
+The Steppe of Life
+The Sunken Ring
+Western Bridge - small
+Westspark Workshop = Westpark Workshop
+Winter's Edge Tower
+Wintergrasp Fortress
+
+# eversong
+Sunstrider Isle = The Sunspire
+Silvermoon City - next
+Falconwing Square
+Fairbreeze Village
+Farstrider Retreat
+Duskwither Grounds = Duskwither Spire
+Duskwither Spire
+Azurebreeze Coast - land
+West Sanctum
+North Sanctum
+East Sanctum
+Sunsail Anchorage
+Golden Strand
+Goldenbough Pass - land
+Goldenmist Village - next
+Saltheril's Haven
+The Scorched Grove
+The Dead Scar - land
+Runestone Falithas
+Runestone Shan'dor
+Satheril's Haven = Saltheril's Haven
+Stillwhisper Pond - sea
+Thuron's Livery
+Tor'Watha
+Tranquil Shore - land
+Zeb'Watha
+Ruins of Silvermoon
+Elrendar Falls - sea
+Elrendar River - sea
+Lake Elrendar - sea
+The Living Wood
+
+# ghostlands
+Amani Mountains - land
+Amani Pass
+Andilien Estate
+An'daroth
+An'owyn
+An'telas
+Bleeding Ziggurat
+Dawnstar Spire
+The Dead Scar - land
+Deatholme
+Elrendar River - sea
+Elrendar Crossing
+Farstrider Enclave
+Goldenmist Village
+Hatchet Hills - land
+Howling Ziggurat
+Lake Elrendar - sea
+Isle of Tribulations
+Sanctum of the Moon
+Sanctum of the Sun
+Shalandis Isle
+Suncrown Village
+Sungraze Peak - land
+Amani Catacombs
+Thalassian Pass
+Thalassian Range - land
+Tranquillien
+Underlight Mines - more
+Windrunner Spire
+Windrunner Village
+Zeb'Nowa
+Zeb'Sora
+Zeb'Tela - more
+Toryl Estate = Andilien Estate
+Thas'alah - small
+Elfgate - later
+Greenwood Pass - land
+
+# azuremyst
+Ammen Ford - land
+Azure Watch
+Bristlelimb Village
+Emberglade
+The Exodar
+Fairbridge Strand
+Geezle's Camp
+Menagerie Wreckage
+Moongraze Woods - land
+Odesyus' Landing
+Pod Cluster
+Pod Wreckage = Pod Cluster
+Silting Shore
+Silvermyst Isle
+Moonwing Den = Stillpine Hold
+Stillpine Hold
+Tides' Hollow
+Traitor's Cove = Silvermyst Isle
+Valaar's Berth
+Wildwind Path - land
+Wildwind Peak - land
+Wrathscale Point
+Ammen Vale = Crash Site
+Ammen Fields
+Crash Site
+Nestlewood Hills
+Nestlewood Thicket = Nestlewood Hills
+The Sacred Grove - land
+Shadow Ridge
+Silverline Lake - sea
+
+# bloodmyst
+Amberweb Pass
+Axxarien
+Beryl Coast - land
+Blacksilt Shore
+Bladewood - land
+Blood Watch
+Bloodcurse Isle
+The Bloodcursed Reef - sea
+The Bloodwash - land
+Bristlelimb Enclave
+The Crimson Reach - land
+The Cryo-Core
+The Foul Pool - sea
+The Hidden Reef - sea
+Kessel's Crossing
+The Lost Fold - land
+Middenvale - more
+Mystwood - land
+Nazzivian
+Ragefeather Ridge
+Ruins of Loreth'Aran
+Talon Stand - small
+Tel'athion's Camp - small
+The Vector Coil
+Veridian Point - more
+Vindicator's Rest
+The Warp Piston
+Wrathscale Lair
+Wyrmscar Island

@@ -20,6 +20,8 @@ Bor'gorok Outpost|watchpost|49.5,10
 The Mammoth Plains|beastbones|58,33
 Steeljaw's Caravan|caravan|50,24
 D.E.H.T.A. Encampments|huntcamp|57,44
+Naxxanar|necropolis|87,22
+Winterfin Village|murlochuts|43,14
 @howlingfjord|Howling Fjord|Valgarde|hinterlands
 Utgarde Keep|utgarde|57,45
 Westguard Keep|seafort|30,43
@@ -68,6 +70,7 @@ Light's Trust|watchpost|84,27
 Indu'le Village|sunken|40,63
 Lake Indu'le|frozenlake|44,69
 Snowfall Glade|wolvarcamp|46,60
+Surge Needle|surgeneedle|26,65
 @grizzly|Grizzly Hills|Amberpine Lodge|forest
 Drak'Tharon Keep|ziggurat|18,27
 Conquest Hold|warcamp|21,65
@@ -156,6 +159,7 @@ Thunderfall|icebattle|72,49
 Frostfield Lake|elfpool|70,60
 Sparksocket Minefield|slagpit|37,83
 The Inventor's Library|makerhall|38,43
+Temple of Life|templeoflife|64,60
 @icecrown|Icecrown|The Argent Vanguard|snow
 Icecrown Citadel|icecrown|54,86
 Argent Tournament Grounds|arena|73,21
@@ -177,6 +181,7 @@ The Weeping Quarry|digsite|38,38
 The Broken Front|longwall|68,66
 Death's Rise|cursedtower|19,49
 The Conflagration|cauldron|42,54
+Cathedral of Darkness|cathedral|43,78
 @crystalsong|Crystalsong Forest|Dalaran|moonwood
 The Violet Stand|violetdome|14.5,44
 Forlorn Woods|ruins|46,42
