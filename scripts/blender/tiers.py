@@ -39,7 +39,7 @@ def paint(pal):
 
 
 def build(name, rig, mats):
-    pal, fn = SETS[name]; k = Kit(who, rig, mats, pal['sw']); fn(k, pal['sw'])
+    pal, fn = SETS[name]; k = Kit(who, rig, mats, pal['sw']); fn(k, pal['sw']); k.finish()
     return armourkit.join_slots(k.objs, 'Tier')
 
 

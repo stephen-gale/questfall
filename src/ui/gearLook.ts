@@ -3,10 +3,11 @@
 // class's own set over that (a helm, pauldrons, chest, gloves, leggings and boots per class, built by
 // scripts/blender/plate.py into his model as plate<N>_<slot>; the Archer's leather likewise, leather.py), and the weapons of the
 // style he's fighting in (a model per class and weapon type, tinted to the class's metal). Empty armour slots show
-// him unarmoured: bare-headed, a brown cloth shirt (no cape), brown cloth trousers, bare hands and sandals; empty
+// him unarmoured: bare-headed, a wool shirt (no cape), wool trousers, bare hands and leather boots (clothes.ts); empty
 // hands show the knight's own sword and round shield.
 import { figureHeights, keepPaint, paintFigure } from './paint';
 import { asset } from './asset';
+import { clothe, cutClothes } from './clothes';
 import * as THREE from 'three';
 import { ARMOUR_SLOTS, EPIC_SETS, armourType, bracketOf, isSetPiece, setOf as classSet, setTier, type ClassId, type GearSlot, type Item, type Style, type WeaponType } from '../engine/loot';
 import { armOf } from '../engine/bossLoot';
@@ -54,13 +55,13 @@ function splitGeometry(g: THREE.BufferGeometry, along: 'x' | 'y', cut: number) {
   if (g.userData.split) return;
   const pos = g.getAttribute('position'), idx = g.getIndex();
   if (!idx) return;
-  g.computeBoundingBox();
-  const bb = g.boundingBox!, a = along === 'x' ? 0 : 1;
-  const lo = a ? bb.min.y : Math.min(Math.abs(bb.min.x), Math.abs(bb.max.x)), hi = a ? bb.max.y : Math.max(Math.abs(bb.min.x), Math.abs(bb.max.x));
+  // (Measured in the figure at rest where it can be: a packed model's own points run from -1 to 1 whichever way, so an arm had no near end.)
+  const rest = g.getAttribute('paintP') ?? pos, a = along === 'x' ? 0 : 1, at = (v: number) => a ? rest.getY(v) : Math.abs(rest.getX(v));
+  let lo = Infinity, hi = -Infinity; for (let v = 0; v < rest.count; v++) { const d = at(v); lo = Math.min(lo, d); hi = Math.max(hi, d); }
   const first: number[] = [], second: number[] = [];
   for (let i = 0; i < idx.count; i += 3) {
     let c = 0;
-    for (let k = 0; k < 3; k++) { const v = idx.getX(i + k); c += a ? pos.getY(v) : Math.abs(pos.getX(v)); }
+    for (let k = 0; k < 3; k++) { c += at(idx.getX(i + k)); }
     const t = (c / 3 - lo) / (hi - lo || 1);
     // arms: near the shoulder first; legs: near the hip (high up) first
     ((a ? 1 - t : t) < cut ? first : second).push(idx.getX(i), idx.getX(i + 1), idx.getX(i + 2));
@@ -102,9 +103,8 @@ function blackHair(head: THREE.Mesh | undefined) {
   const m = mat.clone(); m.map = tex; keepPaint(m); head.material = m;
 }
 
-/** Unarmoured, slot by slot: a brown cloth shirt (its sleeves on the upper arms), brown trousers, bare hands,
- *  leather sandals. (The helmet is simply hidden.) */
-const BARE: Partial<Record<GearSlot, number>> = { chest: 0x7a5232, shoulders: 0x7a5232, legs: 0x5a3e26, hands: 0xd9a983, feet: 0x8a6440, head: 0xffffff };
+/** A Human's hands, bare. (A slot with no armour in it shows the plain clothes underneath: clothes.ts. The helmet is simply hidden.) */
+const BARE_SKIN = 0xd9a983;
 
 /** A race's model carries its skin's colour (and its race) on its rig (glTF extras, scripts/blender/race.py): bare
  *  hands in that colour; Human's carry none. */
@@ -116,28 +116,31 @@ function raceSkin(f: Figure): { race?: string; skin?: number } {
   }
   return f.body.userData.raceSkin as { race?: string; skin?: number };
 }
-const bare = (f: Figure, slot: GearSlot) => (slot === 'hands' ? raceSkin(f).skin : undefined) ?? BARE[slot] ?? 0xffffff;
 
 interface Dressing { mats: Partial<Record<GearSlot, THREE.MeshStandardMaterial>>; own: THREE.Texture | null }
 /** Give each slot its own material on the knight (once per figure). */
 function prepare(f: Figure): Dressing {
   if (f.body.userData.dressing) return f.body.userData.dressing as Dressing;
   const d: Dressing = { mats: {}, own: null };
-  const mat = (slot: GearSlot, from: THREE.MeshStandardMaterial) => {
+  const mat = (slot: GearSlot, from: THREE.MeshStandardMaterial, part?: string) => {
     if (!d.mats[slot]) { const m = from.clone(); keepPaint(m); m.userData.metal = m.metalness; m.userData.rough = m.roughness; d.mats[slot] = m; f.materials.push(m); d.own ??= from.map; }
+    if (part) clothe(d.mats[slot]!, part, raceSkin(f).skin ?? BARE_SKIN);
     return d.mats[slot]!;
   };
   f.body.traverse(o => {
     const m = o as THREE.SkinnedMesh, part = PART[o.name];
     if (!m.isMesh || !part) return;
     const base = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.MeshStandardMaterial;
-    if (typeof part === 'string') { m.material = mat(part, base); return; }
+    if (typeof part === 'string') { m.material = mat(part, base, /_Body$/.test(o.name) ? o.name : undefined); return; }
     splitGeometry(m.geometry, part[0] === 'shoulders' ? 'x' : 'y', part[2]);
-    m.material = [mat(part[0], base), mat(part[1], base)];
+    const of = o.name.replace(/Left|Right/, ''); m.material = [mat(part[0], base, of), mat(part[1], base, of)];
   });
   f.body.userData.dressing = d;
   return d;
 }
+
+/** His plain clothes cut out, if he's a slot with nothing in it to show them. */
+const plainly = (f: Figure, d: Dressing) => { if (Object.entries(d.mats).some(([slot, m]) => slot !== 'head' && !m.map)) cutClothes(f.body); };
 
 // ── Weapons ──────────────────────────────────────────────────────────────────────────────────────────────────────
 // (which model each green and blue is: src/engine/gearNames.ts; all our own, scripts/blender/weapons.py, docs/mechanics.md, Weapon looks)
@@ -264,19 +267,22 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
 const CLOAKS: Record<number, readonly [cloth: number, dye: number]> = {
   1: [1, 0xffffff], 2: [2, 0xffffff], 3: [3, 0xffffff], 4: [4, 0xffffff], 9: [5, 0x8a68b0], 10: [5, 0x6e5a78], 11: [3, 0xffffff], 12: [5, 0x3c7478], 13: [5, 0x78808c],
 };
+/** What's under a class's own plate from Tier 1 on, seen only between collar and shoulders: darkened, where it was pale as skin. */
+const UNDER = 0x4c4650;
 /** Dress the knight (or the Archer) in what's worn, holding the weapons of `style`. */
 export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: Style, cls?: ClassId) {
   if (cls) f.body.userData.cls = cls;
   f.body.userData.wearing = { worn, style }; // (whose class sets to show: the Champion's class and the epics are each class's own)
   if (f.body.getObjectByName('Rogue_Body')) { dressArcher(f, worn, style); return; }
   if (f.body.getObjectByName('Mage_Body')) { dressMage(f, worn); return; }
-  const d = prepare(f), tex = armourTextures(), cloak = CLOAKS[setOf(worn, 'plate', classOf(f, worn)).chest ?? -1];
+  const d = prepare(f), tex = armourTextures(), on = setOf(worn, 'plate', classOf(f, worn)), cloak = CLOAKS[on.chest ?? -1];
   for (const [slot, m] of Object.entries(d.mats) as [GearSlot, THREE.MeshStandardMaterial][]) {
     const it = worn[slot], map = it ? tex[slot === 'chest' && cloak ? cloak[0] : bracketOf(it.level)] : null;
     if (m.map !== map) { m.map = map; m.needsUpdate = true; }
-    m.color.setHex(it ? slot === 'chest' && cloak ? cloak[1] : 0xffffff : bare(f, slot));
+    m.color.setHex(!it ? 0xffffff : slot === 'chest' && cloak ? cloak[1] : (slot === 'chest' || slot === 'shoulders') && (on[slot] === 7 || on[slot] === 8) ? UNDER : 0xffffff);
     m.metalness = it ? m.userData.metal ?? m.metalness : 0; m.roughness = it ? m.userData.rough ?? m.roughness : 0.95;
   }
+  plainly(f, d);
   // Each plate piece shows its class's own set (leather or cloth on him shows only as the colours). No helm: his head
   // shows (a set's helm takes the place of his own helmet). No chest piece, or the Recruit's padded gambeson: no cape.
   const set = setOf(worn, 'plate', classOf(f, worn));
@@ -440,7 +446,16 @@ function wearFace(f: Figure, kind: 'plate' | 'leather' | 'cloth', n: number | un
   const head = ['Knight_Head', 'Rogue_Head', 'Mage_Head'].map(k => f.body.getObjectByName(k) as THREE.Mesh | undefined).find(o => o?.isMesh);
   if (!head) return;
   const whole = (head.name === 'Mage_Head' ? head.geometry : head.userData.whole ??= head.geometry) as THREE.BufferGeometry;
-  head.geometry = race === 'gnome' && covered('nose') ? noseless(whole) : whole;
+  head.geometry = !covered('nose') ? whole : race === 'gnome' ? noseless(whole) : race === 'tauren' ? flatFaced(whole) : whole;
+}
+/** A Tauren's head under a closed helm: the muzzle, and the ring in it, drawn back inside, where they came out at the jaw. Worked out once per head. */
+const flat = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+function flatFaced(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const had = flat.get(g); if (had) return had;
+  const out = g.clone(), pos = out.attributes.position; g.computeBoundingBox();
+  const { min, max } = g.boundingBox!, far = min.z + 0.6 * (max.z - min.z);
+  for (let i = 0; i < pos.count; i++) if (pos.getZ(i) > far) pos.setZ(i, far + 0.1 * (pos.getZ(i) - far));
+  flat.set(g, out); return out;
 }
 /** Long hair ending inside a collar, where its ends came out through the back of it: its lower part drawn up. Worked out once per head. */
 const tucks = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
@@ -529,9 +544,10 @@ function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: St
   for (const [slot, m] of Object.entries(d.mats) as [GearSlot, THREE.MeshStandardMaterial][]) {
     const it = mine(worn[slot]), map = it ? tex[bracketOf(it.level)] : null;
     if (m.map !== map) { m.map = map; m.needsUpdate = true; }
-    m.color.setHex(it ? 0xffffff : bare(f, slot));
+    m.color.setHex(0xffffff);
     m.metalness = 0; m.roughness = it ? m.userData.rough ?? m.roughness : 0.95;
   }
+  plainly(f, d);
   // Her helm is her set's (her own hood stays off). No chest piece: no cape.
   const set = setOf(worn, 'leather', classOf(f, worn));
   wearSet(f, 'leather', set, worn);
@@ -563,9 +579,10 @@ function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   for (const [slot, m] of Object.entries(d.mats) as [GearSlot, THREE.MeshStandardMaterial][]) {
     const it = mine(worn[slot]), map = it ? tex[bracketOf(it.level)] : null, mail = it?.material === 'mail';
     if (m.map !== map) { m.map = map; m.needsUpdate = true; }
-    m.color.setHex(it ? (mail ? 0xa8b4c0 : 0xffffff) : bare(f, slot));
+    m.color.setHex(mail ? 0xa8b4c0 : 0xffffff);
     m.metalness = mail ? 0.35 : 0; m.roughness = it ? (mail ? 0.55 : m.userData.rough ?? m.roughness) : 0.95;
   }
+  plainly(f, d);
   // Each cloth piece its class's own set (a set's helm in place of her own hat); no cape without a robe.
   const set = setOf(worn, 'cloth', classOf(f, worn));
   wearSet(f, 'cloth', set, worn);
