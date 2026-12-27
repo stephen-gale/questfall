@@ -399,7 +399,7 @@ async function start() {
   /** The map as wide as the screen allows and never so tall that the quests under it don't fit. */
   const fitMap = () => { const shape = zoneMap.shape(), w = Math.min(innerWidth - 2 * EDGE.pad - 8, (innerHeight - 160 - mapQuests().length * 52) * shape); wmView.style.width = `${w}px`; wmView.style.aspectRatio = String(shape); };
   const listGoals = (quests: ReturnType<typeof mapQuests>) => {
-    const key = `${mapPick}|${quests.map(x => `${x.k}:${x.g.quest}:${x.g.have}:${x.g.status}`).join()}`;
+    const key = `${mapPick}|${zoneMap.shape()}|${quests.map(x => `${x.k}:${x.g.quest}:${x.g.have}:${x.g.status}`).join()}`;
     if (key === mapGoalsKey) return;
     mapGoalsKey = key; fitMap();
     wmGoals.innerHTML = quests.map(({ g, k, q, kind, colour }) => {
@@ -412,8 +412,9 @@ async function start() {
   wmGoals.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-k]'); if (!b) return; wmSay.hidden = true; const k = Number(b.dataset.k); pickOnMap(mapPick === k ? null : k); });
   wmCanvas.addEventListener('click', e => {
     const at = wmCanvas.getBoundingClientRect(), found = zoneMap.at(e.clientX - at.left, e.clientY - at.top), ks = [...new Set(found.flatMap(f => f.k ?? []))], said = [...new Set(found.flatMap(f => f.mark?.name ?? []))];
-    const near = found.find(f => f.k !== undefined || f.mark?.name);
-    if (!near) { wmSay.hidden = true; if (mapPick !== null) pickOnMap(null); return; }
+    const x = e.clientX - at.left, y = e.clientY - at.top, near = found.find(f => f.k !== undefined || f.mark?.name) ?? { x, y };
+    // (On open land: the place it is.)
+    if (!ks.length && !said.length) { const place = zoneMap.placeUnder(x, y, fogOf()); if (!place) { wmSay.hidden = true; return; } said.push(place.name); }
     wmSay.innerHTML = [...said.map(n => `<p><b>${esc(n)}</b></p>`), ...ks.map(k => { const g = state.givers[k], q = questDef(state, g.quest); return `<p><b>${esc(q.name)}</b>${goalLine(q, g.have, g)}</p>`; })].join('');
     wmSay.hidden = false;
     // (Over the picture, or under it near the top; never past the map's sides.)
