@@ -10,7 +10,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Townsfolk work and stand guard; one trainer building for each class in every city',
     'Weather: rain, thunder, sandstorms and blizzards; cloud shadows, and footprints in snow',
     'Only your Primary fills your bar, single-target moves hit one, and debuffs show time left',
-    'New Rogue abilities; dodges and parries show on the body, and weapons are put away',
+    'New Rogue abilities; dodges show, weapons are put away; starting clothes redone',
     'Over 110 more landmarks, a painted zone map, and how much of each zone you\'ve done',
     'Mobs left alone scratch, howl, sleep and talk; birds, fish, live lava and parting grass',
   ] },

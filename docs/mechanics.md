@@ -116,7 +116,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   tooltip for that rank, with "vs Rank N" as the bag's gear comparison and a Train button. The ability's tooltip shows its rank and "Rank N waiting at the …" when one is. Characters from
   before ranks have every rank of what they'd trained that their level allows.
 - **A new character** starts with a poor (grey) **Worn Shortsword** and **Battered Buckler** on and nothing else.
-  Unarmoured, he shows no helm, a brown cloth shirt (no cape), brown cloth trousers, bare hands and sandals.
+  Unarmoured, he shows no helm, a mended brown wool shirt (no cape) with a leather belt, dark wool trousers, bare hands and leather boots (`src/ui/clothes.ts`; every class and race, slot by slot).
 - Greens go into the inventory **the moment you pick them up**: on if their slot is empty (working at once; armour,
   shields and two-handed weapons only: a one-handed weapon always goes into the inventory, so you choose main hand or
   off hand), otherwise into the inventory; with it full they're lost ("Bag full"; the summary says how many).
