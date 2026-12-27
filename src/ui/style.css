@@ -1334,7 +1334,7 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 .money .cc { background: radial-gradient(circle at 35% 30%, #ffd2b0, #c0703a 55%, #6a3412); }
 .purse { display: flex; justify-content: center; align-items: center; gap: .5em; margin: .2em 0 .5em; font-size: 1.05em; }
 .money, .nb { white-space: nowrap; }
-#overlay .ftick.trash { max-width: 360px; }
+#overlay .ftick.junk { max-width: 360px; }
 .sellp { color: #c8b896; }
 .buyrow { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin: 6px auto; width: 100%; max-width: 360px; box-sizing: border-box; border: 1px solid var(--edge); border-radius: 4px; background: #0008; text-align: left; }
 .buyrow .bi { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--edge); border-radius: 3px; background: radial-gradient(circle at 40% 30%, #2a2426, #0e0b0c); }

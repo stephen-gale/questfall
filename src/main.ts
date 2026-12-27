@@ -34,7 +34,7 @@ import { companionIcon } from './ui/companion';
 import { KIND_ORDER, FOR_SALE, classMount, isClassMount, ridingLevel, ridingPrice, MOUNT_IDS, RARE_MOUNT, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
 import { mountIcon } from './ui/mounts';
 import { armsAt, bossItem } from './engine/bossLoot';
-import { ownMounts, ownPets, addCompanion, openStacks, addMount, buyMount, buyRiding, canLearnRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, startsIn, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
+import { ownMounts, ownPets, addCompanion, openStacks, addMount, buyMount, buyRiding, canLearnRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, startsIn, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellJunk, junkOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon as iconOf, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
@@ -1683,22 +1683,22 @@ async function start() {
   // the bag you carry, painted, with its name and how full it is, your money, then its slots as a grid (empty ones dark),
   // each with a green up or red down arrow for a higher or lower item level than what's worn. Tap an item to compare it
   // and put it on (or discard it). Selling is done at a merchant (shopScreen).
-  const spare = () => trashOf(profile).filter(it => disenchant(it));
+  const spare = () => junkOf(profile).filter(it => disenchant(it));
   const bagScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     charFrom = from; if (profile.upgrade) did('gear');
     statsBtn.classList.add('hidden');
     const t = profile.bags ?? 0, name = t ? BAG.bags[t - 1].name : BAG.start;
     show(`<button id="bagclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Inventory</h1>
       <div class="baghead"><span class="bagpic">${bagImg(t)}</span><span><b>${name}</b><small>${profile.bag.length} / ${bagSize(profile)} slots</small></span><div class="purse">${money(profile.gold ?? 0)}</div></div>
-      <label class="ftick trash"><input type="checkbox" id="autotrash" ${profile.leaveTrash ? '' : 'checked'}><span>Auto loot trash</span></label>
+      <label class="ftick junk"><input type="checkbox" id="autojunk" ${profile.leaveTrash ? '' : 'checked'}><span>Auto loot junk</span></label>
       <div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
         return `<button class="cell${profile.fresh?.includes(it.id) ? ' dot' : ''}" data-item="${it.id}" aria-label="${it.name}">${itemIcon(it, 52)}${stackNo(it)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}${'<span class="cell empty"></span>'.repeat(Math.max(0, bagSize(profile) - profile.bag.length))}</div>
       ${PROFESSIONS.on ? `<button id="dustall" class="alt wide" ${spare().length ? '' : 'disabled'}>Disenchant spare gear${spare().length ? ` <small>${spare().length}</small>` : ''}</button>` : ''}
       ${nextBag(profile) ? `<small class="hint">Bigger bags are sold at the market.</small>` : ''}
       <button id="back">Back</button>`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-item]').forEach(el => el.addEventListener('click', () => itemTip(el, Number(el.dataset.item), () => bagScreen(from, true))));
-    $('autotrash').addEventListener('change', e => { profile.leaveTrash = !(e.target as HTMLInputElement).checked; saveProfile(profile); sfx.pick(); });
-    // Everything but the upgrades (as Sell trash) broken down at once.
+    $('autojunk').addEventListener('change', e => { profile.leaveTrash = !(e.target as HTMLInputElement).checked; saveProfile(profile); sfx.pick(); });
+    // Everything but the upgrades (as Sell junk) broken down at once.
     $('dustall')?.addEventListener('click', () => {
       const got: Mats = {};
       for (const it of spare()) { for (const [k, n] of Object.entries(disenchant(it)!) as [MatId, number][]) got[k] = (got[k] ?? 0) + n; discard(profile, it.id); }
@@ -1812,7 +1812,7 @@ async function start() {
     const all = collections(), c = all.find(x => x.id === colTab) ?? all[0], both = (c.id === 'companions' || c.id === 'mounts') && SHARED.on && characters().length > 1;
     show(`<button id="colclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Collections</h1>
       ${all.length > 1 ? `<div class="tabs shoptabs${all.length > 3 ? ' four' : ''}" style="grid-template-columns: repeat(${all.length}, 1fr)">${all.map(x => `<button class="${x === c ? 'on' : 'alt'}" data-col="${x.id}">${x.name}<small>${x.have} / ${x.all}</small></button>`).join('')}</div>` : ''}
-      ${both ? `<label class="ftick trash"><input type="checkbox" id="mineonly" ${mineOnly ? 'checked' : ''}><span>This character only</span></label>` : ''}
+      ${both ? `<label class="ftick junk"><input type="checkbox" id="mineonly" ${mineOnly ? 'checked' : ''}><span>This character only</span></label>` : ''}
       ${c.body()}
       <button id="back">Back</button>`, true, refresh);
     $('mineonly')?.addEventListener('change', e => { mineOnly = (e.target as HTMLInputElement).checked; sfx.pick(); collectionsScreen(from, true); });
@@ -2232,19 +2232,19 @@ async function start() {
     || (noMount() && (profile.gold ?? 0) >= MONEY.mount) || (!!profile.swiftRides && !profile.mounts?.some(id => mountDef(id).swift) && (profile.gold ?? 0) >= MONEY.swiftMount); };
   /** The merchant (Steve, 2026-12-18): your money, then its tabs, Sell (opened first: by far the more used; Mounts while you've riding and no mount), Bags and,
    *  once you've learnt riding, Mounts, with only those you've the riding for (Steve 2026-12-24).
-   *  Sell: your bag, tap an item to see it and what it fetches, then Sell; Sell trash (full width, no "Are you sure?",
+   *  Sell: your bag, tap an item to see it and what it fetches, then Sell; Sell junk (full width, no "Are you sure?",
    *  it shows what it all fetches: everything that isn't an upgrade). Buy: the next bag for sale (BAG), once your level's up to it. */
   let shopTab: 'sell' | 'buy' | 'mounts' = 'sell';
   const shopScreen = (refresh = false) => {
     statsBtn.classList.add('hidden');
     if (!refresh) shopTab = noMount() ? 'mounts' : 'sell';
-    const nb = nextBag(profile), trash = trashOf(profile), all = trash.reduce((t, it) => t + sellPrice(it), 0);
+    const nb = nextBag(profile), junk = junkOf(profile), all = junk.reduce((t, it) => t + sellPrice(it), 0);
     const tab = (k: typeof shopTab, n: string) => `<button class="${shopTab === k ? 'on' : 'alt'}" data-tab="${k}">${n}</button>`;
     const sellTab = `<h2>Inventory <small>${profile.bag.length} / ${bagSize(profile)}</small></h2>${profile.bag.length ? '<small class="hint">Tap an item to sell it.</small>' : ''}
       ${profile.bag.length ? `<div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
         return `<button class="cell" data-sell="${it.id}" aria-label="${esc(it.name)}">${itemIcon(it, 52)}${stackNo(it)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}</div>`
         : '<small class="hint">Your bag is empty.</small>'}
-      <button id="sellall" class="alt wide" ${trash.length ? '' : 'disabled'}>Sell trash${trash.length ? ` <small>${money(all)}</small>` : ''}</button>`;
+      <button id="sellall" class="alt wide" ${junk.length ? '' : 'disabled'}>Sell junk${junk.length ? ` <small>${money(all)}</small>` : ''}</button>`;
     const buyTab = `${nb ? `<div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${bagImg((profile.bags ?? 0) + 1)}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price, profile.gold ?? 0)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : '<small class="hint">You have every bag.</small>'}`;
     const forSale = FOR_SALE.filter(id => canRide(profile, id) && !profile.mounts?.includes(id));
     const mountsTab = `<div class="stall">${forSale.length ? mountGrids(forSale, swift => ` · ${money(swift ? MONEY.swiftMount : MONEY.mount, profile.gold ?? 0)} each`) : `<small class="hint">${profile.swiftRides ? 'You have every mount sold here.' : 'You have every mount you can ride.'}</small>`}</div>`;
@@ -2269,8 +2269,8 @@ async function start() {
       shopScreen(true);
     });
     wireMounts(() => shopScreen(true), true);
-    // Sell trash (Steve, 2026-12-20): everything but the upgrades goes, straight away (Steve, 2026-12-18: no "Are you sure?").
-    $('sellall')?.addEventListener('click', () => { if (sellTrash(profile)) sfx.sell(); shopScreen(true); });
+    // Sell junk (Steve, 2026-12-20): everything but the upgrades goes, straight away (Steve, 2026-12-18: no "Are you sure?").
+    $('sellall')?.addEventListener('click', () => { if (sellJunk(profile)) sfx.sell(); shopScreen(true); });
     $('shclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => { overlay.classList.remove('on', 'page'); paused = false; last = performance.now(); setTimeout(keepRun, 0); });
   };
@@ -2992,7 +2992,7 @@ async function start() {
           prev = state;
           const inp = toWorld(controls.read());
           if (ghosting() && (movedFor > 0 || inp.move.x || inp.move.z) && movedFor < HINT.moved) movedFor += TICK; // (from their first step: guide)
-          inp.bagFull = profile.bag.length >= bagSize(profile); inp.bagRoom = Math.max(0, bagSize(profile) - profile.bag.length); inp.stacks = openStacks(profile); inp.noTrash = profile.leaveTrash; inp.raresGot = raresSlain(); // (gear looted past it stays in the body) // (a quest's reward then lands at your feet, and loot stays on the ground)
+          inp.bagFull = profile.bag.length >= bagSize(profile); inp.bagRoom = Math.max(0, bagSize(profile) - profile.bag.length); inp.stacks = openStacks(profile); inp.noJunk = profile.leaveTrash; inp.raresGot = raresSlain(); // (gear looted past it stays in the body) // (a quest's reward then lands at your feet, and loot stays on the ground)
           if (pendingTrack !== undefined) { inp.track = pendingTrack; pendingTrack = undefined; }
           if (pendingAbandon !== null) { inp.abandon = pendingAbandon; pendingAbandon = null; }
           if (pendingTalk !== null) { inp.talk = pendingTalk; inp.pick = pendingPick; pendingTalk = null; pendingPick = 0; }

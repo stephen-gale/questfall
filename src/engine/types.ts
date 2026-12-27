@@ -247,7 +247,7 @@ export interface Input {
   bagRoom?: number; // how many items your bag has room for (gear looted from bodies past it stays in them)
   stacks?: string[]; // the greys (by name) with a stack in your bag that isn't full: another needs no room
   raresGot?: Record<string, number>; // the rare elites slain, by any of the player's characters: the others turn up first
-  noTrash?: boolean; // Auto loot trash off: greys are left behind
+  noJunk?: boolean; // Auto loot junk off: greys are left behind
   loot?: boolean; // Loot pressed (or a body tapped): by a body with quest items in it, every such body near gives them up (CORPSE); else a quest's thing within reach is picked up or used (NODE)
 }
 
