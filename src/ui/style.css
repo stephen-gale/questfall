@@ -354,15 +354,15 @@ body.firstmove:not(.menu) #ghost { display: block; }
 #questcard .zones .zone { width: 100%; margin: 0; } /* (one to a row, full width: Steve 2026-12-16) */
 /* (how much of a zone is done, at the end of its row, a button of its own beside the one that flies you there; open, what's left under it) */
 #questcard .zrow { display: grid; width: 100%; } #questcard .zrow .zone { grid-area: 1 / 1; padding-right: 84px; }
-#questcard .zrow .zleft { grid-area: 1 / 1; justify-self: end; width: 76px; min-height: 48px; margin: 0; padding: 0; font: 600 14px var(--body); color: #5a3e1c; background: none; border: 0; border-left: 1px solid #9a7a4a80; border-radius: 0; box-shadow: none; text-shadow: none; }
+#questcard .zrow .zleft { grid-area: 1 / 1; justify-self: end; width: 76px; min-height: 48px; margin: 0; padding: 0 9px; text-align: right; font: 500 14px var(--body); color: #86683c; /* (a lighter ink than the names, so it sits back: Steve 2026-12-27) */ background: none; border: 0; border-radius: 0; box-shadow: none; text-shadow: none; }
 #questcard .zrow .zleft.full { color: #2a6a18; } .zleft .caret { display: inline-block; } .zleft[aria-expanded="true"] .caret { transform: rotate(180deg); }
-#questcard .zrow .left { padding: 4px 12px 6px; } #questcard .zrow .left p { display: flex; justify-content: space-between; margin: 0; padding: 4px 0; font: 500 15px var(--body); text-align: left; } #questcard .zrow .left p.full { color: #6a5636; }
+#questcard .zrow .left { padding: 4px 9px 6px; } #questcard .zrow .left p { display: flex; justify-content: space-between; margin: 0; padding: 4px 0; font: 500 15px var(--body); text-align: left; } #questcard .zrow .left p.full { color: #6a5636; }
 #questcard .zones .more { width: 100%; min-height: 44px; margin: 0; padding: 0 12px; font: 14px var(--title); color: var(--btn-text); background: var(--btn-alt); border: 0; border-radius: 5px; box-shadow: var(--btn-edge); text-shadow: var(--outline); }
 .more .caret { display: inline-block; } .more[aria-expanded="true"] .caret { transform: rotate(180deg); }
 #questcard .zones .zone.quest { width: 100%; min-height: 56px; font-size: 1.1em; } /* (where the quests are: full width, on top) */
 #questcard .zone.need { border: 2px solid #e8c872; background: linear-gradient(#3a2c12, #1b1612); box-shadow: 0 0 8px #e8c87266; }
 /* Each zone: its painted icon on the left, its name beside it (what's there under the name), left-aligned (Steve 2026-12-16). */
-#questcard .zones .zone { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 5px 12px 5px 6px; text-align: left; }
+#questcard .zones .zone { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 8px; text-align: left; } /* (the same all round: Steve 2026-12-27) */
 #questcard .zone .zi { flex: none; width: 40px; height: 40px; border-radius: 5px; overflow: hidden; border: 1px solid #6b5434; background: #0c0a08; display: flex; align-items: center; justify-content: center; }
 #questcard .zone .zi img { width: 100%; height: 100%; display: block; }
 #questcard .zone .zi.city .gi { width: 28px; height: 28px; fill: #e8c870; }
@@ -681,9 +681,6 @@ body.ghost #fury, body.fallen #fury { display: none; }
 
 /* Floating numbers and words: smaller and crisper than before. */
 #pops { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; } /* (over the target's nameplate, as WoW's) */
-.say { position: absolute; left: 0; top: 0; max-width: 168px; width: max-content; padding: 6px 10px; font: 500 13px/1.3 var(--body); color: #fff; text-align: center; text-wrap: balance; background: #0c0a08c4; border: 1px solid #ffffff59; border-radius: 9px; text-shadow: 0 1px 1px #000; } /* (a townsman's line, as WoW's speech bubbles) */
-.say[hidden] { display: none; }
-.say::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 8px; height: 8px; margin-left: -5px; background: inherit; background: #0c0a08; border: solid #ffffff59; border-width: 0 1px 1px 0; transform: rotate(45deg); }
 .pop { position: absolute; transform: translate(-50%, -50%); font: 800 15px var(--body); color: #f4ecdc;
   text-shadow: 0 1px 0 #000, 0 0 4px #000, 0 0 8px #000a; animation: pop .8s cubic-bezier(.2, .7, .3, 1) forwards; white-space: nowrap; }
 .pop.big { font-size: 18px; color: #f0dca8; }

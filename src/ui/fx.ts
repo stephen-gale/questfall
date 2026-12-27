@@ -50,7 +50,7 @@ export class Fx {
     this.sparkMesh.count = 0; this.sparkMesh.frustumCulled = false;
     this.scene.add(this.sparkMesh);
     this.smoke = new Smoke(scene, camera); this.rubble = new Rubble(scene, this.smoke); this.comets = new Comets(scene, camera); this.marks = new Marks(scene, camera); this.beams = new Beams(scene, camera); this.ripples = new Ripples(scene);
-    this.dings = new Dings(scene, camera, this.marks, (x, z, kind, k) => this.dingLands(x, z, kind, k));
+    this.dings = new Dings(scene, camera, (x, z, kind) => this.dingLands(x, z, kind));
   }
 
   /** Compile the effects' shaders up front (while loading), so the first hit or Thunderclap doesn't stall to do it. */
@@ -198,12 +198,9 @@ export class Fx {
     p.el.style.visibility = v.z > 1 ? 'hidden' : ''; // (behind the camera)
   }
 
-  /** A ding's light landing (ding.ts): waves going out along the ground, the light of it on all round, and the shake. */
-  private dingLands(x: number, z: number, kind: DingKind, k: number) {
-    const d = DING[kind], at = new THREE.Vector3(x, 0, z), r = d.r * k;
-    this.ring(at, r * 0.8, d.colour, 0.7, 0.4); flashLight(x, z, r * 3.6, d.colour, kind === 'level' ? 1.9 : 1.1);
-    setTimeout(() => this.ring(at, r * 0.5, d.core, 0.5, 0.2), 90);
-    if (kind === 'level') { setTimeout(() => this.ring(at, r * 1.3, d.colour, 1, 0.45), 200); this.smoke.puff(x, z, r * 0.45, 8, 0xe8d8b0, { size: 1.1, up: 0.6, out: 2.6, alpha: 0.3, life: 1 }); }
+  /** A ding's light landing (ding.ts): the light of it on all round, and the shake. */
+  private dingLands(x: number, z: number, kind: DingKind) {
+    const d = DING[kind]; flashLight(x, z, d.glow * 5.5, d.colour, kind === 'level' ? 1.9 : 1.1);
     if (d.kick) this.kick(d.kick);
   }
 
