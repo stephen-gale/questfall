@@ -251,6 +251,11 @@ export function paintDetail(mat: THREE.Material, role: Role, kind = '') {
     bool wood = c.r > c.g && c.g >= c.b * 0.92 && sat > 0.2 && lum < 0.62 && hue > 0.12 && hue < 0.8;
     bool leaf = c.g > c.r * 1.02 && c.g > c.b * 1.05 && sat > 0.14;
     bool stone = sat < 0.16 && lum > 0.08;
+    // (A landmark's part that says what it's of, in its corners' alpha: MATTER, scripts/landmarks.mjs. Never guessed from its colour.)
+    float of = 1.0;
+#if defined(USE_COLOR_ALPHA) && !defined(PAINT_FLOOR) && !defined(PAINT_HALL)
+    of = vColor.a > 0.55 ? vColor.a : 1.0;
+#endif
 #ifdef PAINT_FLOOR
     ${floor ? SLABS.body : ''}
     else { d = texture2D(tPaintB, sp / 3.0).r; amt = 0.85; }
@@ -259,7 +264,7 @@ export function paintDetail(mat: THREE.Material, role: Role, kind = '') {
     else { d = texture2D(tPaintA, tp.yx / 3.4).r; amt = 1.0; }
 #elif defined(PAINT_BUILT)
     // (New-sawn orange timber weathered to a brown that sits with the stone, and given its grain: Steve, 2026-12-23.)
-    if (c.r > 0.55 && sat > 0.42 && hue > 0.14 && hue < 0.72 && c.g > c.b) { diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))) * vec3(1.25, 0.95, 0.68), diffuseColor.rgb, 0.42) * 0.8; wood = true; }
+    if (of > 0.85 && c.r > 0.55 && sat > 0.42 && hue > 0.14 && hue < 0.72 && c.g > c.b) { diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))) * vec3(1.25, 0.95, 0.68), diffuseColor.rgb, 0.42) * 0.8; wood = true; }
     if (ay > 0.2 && ay < 0.97 && sat > 0.18 && !leaf) { d = texture2D(tPaintA, sp / 0.9).b; amt = 0.85; } // roofs
     else if (wood) { d = texture2D(tPaintA, (ay > 0.8 ? tp : sp) / 1.2).g; amt = 0.75; }
     else if (stone && ay < 0.8) { d = texture2D(tPaintA, sp / vec2(2.1, 2.0)).r; amt = 0.85; }
@@ -282,6 +287,13 @@ export function paintDetail(mat: THREE.Material, role: Role, kind = '') {
     else if (wood) { d = texture2D(tPaintB, sp / 1.0).a; amt = 0.85; }
     else { d = texture2D(tPaintB, (ay > 0.8 ? tp : sp) / 3.0).r; amt = stone ? 0.8 : 0.5; }
 #endif
+    if (of < 0.95) {
+      vec2 at = ay > 0.8 ? tp : sp; diffuseColor.a = opacity;
+      if (of < 0.65) { bool moss = leaf && sat > 0.3; d = moss ? texture2D(tPaintA, at / 2.4).a : texture2D(tPaintB, at / 3.0).r; amt = !moss && lum > 0.62 ? 0.4 : 0.85; }
+      else if (of < 0.75) { d = texture2D(tPaintB, uv / 2.0).b; amt = 0.6; }
+      else if (of < 0.85) { d = texture2D(tPaintA, ay < 0.8 ? sp / vec2(2.1, 2.0) : tp / 2.1).r; amt = ay < 0.8 ? 0.85 : 0.6; }
+      else { d = texture2D(tPaintA, at / 1.2).g; amt = 0.75; }
+    }
 #ifdef PAINT_FLOOR
     float m = vBroad; // (in place of the mottle below, and worked out at the corners)
 #else

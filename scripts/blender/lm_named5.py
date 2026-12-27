@@ -10,23 +10,23 @@ from lm_named3 import annulus
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 OUT, WANT = ARGS[0], ARGS[1:]
 ROWEW = P('#5c5a56', '#767470', 0.6, 0.45, var='#4a4846'); ROWET = P('#443c36', '#5a5048', 0.62, 0.35, var='#38322e'); ROWER = Roof('#4c4a48', '#3e3c3c', '#34302e'); ROWEST = Stone('#7a7c80', '#6c6e72', '#888a8e', '#96989c', '#54565a', '#34363a')
-ARATH = Stone('#7c8084', '#6e7276', '#8a8e92', '#9a9ea0', '#565a5e', '#363a3e'); ARATHR = Roof('#4e5e4c', '#425040', '#38423a'); RUST = P('#8a4a28', '#a8643a', 0.6, 0.45, var='#6e3a20')
+ARATH = Stone('#7c8084', '#6e7276', '#8a8e92', '#9a9ea0', '#565a5e', '#363a3e'); ARATHR = Roof('#545e54', '#474f48', '#3a403c'); RUST = P('#8a4a28', '#a8643a', 0.6, 0.45, var='#6e3a20')
 BOGW = P('#6a543c', '#88704e', 0.6, 0.4, var='#584632'); BOGR = Roof('#6e6a48', '#5e5a3e', '#4c4230'); YELLW = P('#a8883c', '#c8a654', 0.65, 0.3, var='#94762f')
 FORDW = P('#5e4c3a', '#7a644c', 0.62, 0.35, var='#4e3e30'); FORDR = Roof('#56646a', '#48545a', '#3c3a36'); FORDB = P('#24407c', '#34569c', 0.75, 0.25)
 INNR = Roof('#4a5668', '#5c6474', '#4e3a2a'); INNW = P('#5a4230', '#76583e', 0.62, 0.35, var='#4a3628'); INNP = P('#c4b490', '#d8caa8', 0.78, 0.2); INNST = Stone('#a89c84', '#988c76', '#b8ac92', '#c4b89e', '#7a705e', '#4c463a')
 SHIELD = Paint('#7a4cb4', top='#b888dc', dark=0.85, glow=('#5c34a0', 0.18)); SHIELDL = Paint('#c49cec', dark=1.0, glow=('#8c60d0', 0.25))
-RELST = Stone('#5e583c', '#524c34', '#6a6446', '#7a7252', '#403a2a', '#28241a'); RELM = P('#5c6638', '#748048', 0.6, 0.45, var='#4c542e'); RELH = P('#8a7850', '#b09c70', 0.6, 0.35, var='#6e5e40'); LAVA = Paint('#ff7a1c', dark=1.0, glow=('#e85c10', 0.4))
+RELST = Stone('#5e583c', '#524c34', '#6a6446', '#7a7252', '#403a2a', '#28241a'); RELM = P('#5c6638', '#748048', 0.6, 0.45, var='#4c542e'); RELD = P('#4e4834', '#686044', 0.6, 0.4, var='#403a2a'); RELR = P('#8a6a4a', '#a88460', 0.65, 0.3); RELMD = P('#2e3a22', '#3c4a2c'); RELM2 = P('#6c7c4c', '#88985c', 0.6, 0.4, var='#5a6a40'); RELMD2 = P('#4a5a38', '#5e7046', 0.6, 0.4); RELF = Paint('#1e6a5c', top='#3c9c88', dark=0.8, glow=('#124c40', 0.2)); RELHL = P('#a8966c', '#ccb88c', 0.65, 0.3, var='#8c7a56'); RELH = P('#8a7850', '#b09c70', 0.6, 0.35, var='#6e5e40'); LAVA = Paint('#ff7a1c', dark=1.0, glow=('#e85c10', 0.4))
 MAMR = Paint('#5e6874', top='#c4d0d8', dark=0.5, blotch=0.3, var='#505a66'); MAMG = Paint('#28e0f0', dark=1.0, glow=('#10b8d0', 0.4)); MAMD = P('#3a434e', '#4c5662', 0.6, 0.35)
-WAYST = Stone('#644b3c', '#594135', '#705646', '#7b6250', '#483329', '#2c201b'); WAYL = Paint('#e8f4ff', dark=1.0, glow=('#a8c8e8', 0.4))
-SHELLG = Paint('#445424', top='#627430', dark=0.42, blotch=0.5, var='#343e1c'); SHELLD = Paint('#34502c', top='#4c6c3a', dark=0.5, blotch=0.4); HALFW = P('#a08c6c', '#c0ac88', 0.68, 0.3, var='#8a7658'); HALFR = P('#34506c', '#4a6a88', 0.65, 0.3); LANTY = Paint('#ffd080', dark=1.0, glow=('#d89838', 0.4))
+WAYB = P('#6a5638', '#8a7048', 0.7, 0.3); WAYST = Stone('#6c5850', '#604e48', '#786258', '#847062', '#4c3c38', '#2c2220'); WAYL = Paint('#e8f4ff', dark=1.0, glow=('#a8c8e8', 0.4))
+SHELLY = P('#7c7c34', '#98944a', 0.6, 0.4, var='#5e6a2c'); SHELLG = Paint('#445424', top='#627430', dark=0.42, blotch=0.5, var='#343e1c'); SHELLD = Paint('#34502c', top='#4c6c3a', dark=0.5, blotch=0.4); HALFW = P('#a08c6c', '#c0ac88', 0.68, 0.3, var='#8a7658'); HALFR = P('#34506c', '#4a6a88', 0.65, 0.3); LANTY = Paint('#ffd080', dark=1.0, glow=('#d89838', 0.4))
 BALST = Stone('#50606a', '#46545e', '#5c6e78', '#70828c', '#38444c', '#20282e'); BALG = Paint('#ffb050', dark=1.0, glow=('#d07820', 0.36))
 SCARF = Paint('#4a7a70', top='#74a090', dark=0.5, blotch=0.3, var='#4c766c'); SCARRK = Paint('#3a4e68', top='#6c88a4', dark=0.5, blotch=0.35)
-VOLST = Paint('#5c4c46', top='#7a6860', dark=0.5, blotch=0.35, var='#4c3e3a'); VOLW = P('#6e4a2b', '#86603b', 0.62, 0.35, var='#5c3c23'); VOLD = P('#40302a', '#56423a', 0.65, 0.3); VOLR = P('#471f1b', '#592c25', 0.62, 0.4, var='#3a1916')
+VOLST = Paint('#5c4c46', top='#7a6860', dark=0.5, blotch=0.35, var='#4c3e3a'); VOLW = P('#5c4838', '#746050', 0.62, 0.35, var='#4c3a2e'); VOLD = P('#40302a', '#56423a', 0.65, 0.3); VOLR = P('#34241f', '#463430', 0.62, 0.5, var='#2a1c19')
 SLAGST = Stone('#4b6049', '#42553f', '#546a52', '#5c745c', '#334232', '#1f281d')
 NWOOD = P('#845924', '#9b6e32', 0.7, 0.3, var='#734c1e'); NCAP = P('#906e3e', '#a18151', 0.7, 0.25); NHILL = Paint('#3c4438', top='#566250', dark=0.5, blotch=0.35); NCRY = Paint('#5cc89c', top='#c8f0e0', dark=0.7, glow=('#2c8c68', 0.16)); NINE = P('#caa458', '#e0be74', 0.7, 0.25)
-ZEONR = P('#691021', '#841e2f', 0.65, 0.3, var='#570e1d'); ZEONG = P('#8c601f', '#a6782e', 0.7, 0.25); ZEONK = Paint('#4c3c8c', top='#7060b8', dark=0.5, blotch=0.35, var='#40327a'); ZEONF = P('#a88cb0', '#c4a8c8', 0.75, 0.25)
+ZEONR = P('#691021', '#841e2f', 0.65, 0.3, var='#570e1d'); ZEONG = P('#8c601f', '#a6782e', 0.7, 0.25); ZEONK = Paint('#4c3c8c', top='#7060b8', dark=0.5, blotch=0.35, var='#40327a'); ZEONF = Paint('#6a5878', top='#84709a', dark=0.7, blotch=0.35)
 ANCW = P('#4c5a4c', '#647464', 0.6, 0.4, var='#3e4a3e'); ANCD = P('#343e38', '#48544c', 0.62, 0.35); ANCRK = Paint('#34485c', top='#7c98ac', dark=0.5, blotch=0.35)
-FANGW = P('#5c4438', '#785c4c', 0.62, 0.38, var='#4c382e'); FANGD = P('#3e2e28', '#544038', 0.65, 0.3); FANGFL = P('#6a6260', '#8c8684', 0.75, 0.35, var='#565050'); COLDF = Paint('#50b0ff', dark=1.0, glow=('#2880e0', 0.4))
+FANGW = P('#5c4438', '#785c4c', 0.62, 0.38, var='#4c382e'); FANGD = P('#3e2e28', '#544038', 0.65, 0.3); FANGFL = Paint('#85807a', top='#a09c98', dark=0.8); COLDF = Paint('#50b0ff', dark=1.0, glow=('#2880e0', 0.4))
 
 def gabled(k, half, z, rise, y0, y1, tiles, at=(0, 0), turn=0, rows=5, over=0.35, sag=0.1, ends=None):
     m = k.mark(); k.pitched(half, z, rise, y0, y1, tiles, rows=rows, over=over, sag=sag, ends=ends)
@@ -147,17 +147,41 @@ def transitus():
     k.fire(0.2, 1.2, 0.55); k.crate(2.8, -0.2, 0.6, 20); k.crate(2.5, 0.5, 0.45, 50); k.barrel(-1.6, 1.0, 0.32); k.logs(-1.0, 0.1, 3, 1.1, 0.16, 30); return k
 
 def reliquary():
-    """A reliquary of Zul'Drak: a round floor of carved stone standing in fire, four mossy ramps spreading from it, curved horns round its
-    rim and a little brazier spire in the middle."""
-    k = Town('lm_pl_reliquary', 986, RELST); st = k.st; Y = 0.4; R = 2.9
-    sheet(k, [(math.cos(i / 30 * math.tau) * (5.8 + 0.6 * math.sin(i * 1.9)), Y + math.sin(i / 30 * math.tau) * (5.0 + 0.5 * math.sin(i * 2.7))) for i in range(30)], 0.22, LAVA)
-    k.cyl(R + 0.25, R + 0.05, 0.9, (0, Y, 0), n=20, paint=st.foot); k.ring(R + 0.12, 0.8, 0.3, (0, Y), n=20); k.cyl(R - 0.15, R - 0.15, 0.1, (0, Y, 1.05), n=20, paint=st.tones[0]); [annulus(k, q, q + 0.18, 1.15, 1.2, (0, Y), RELM) for q in (0.9, 1.7, 2.35)]
-    for a in (-90, 0, 90, 180):
-        m = k.mark(); k.mesh([(-1.0, -R + 0.1, 1.1), (1.0, -R + 0.1, 1.1), (1.45, -R - 2.5, 0.1), (-1.45, -R - 2.5, 0.1), (-1.0, -R + 0.1, 0), (1.0, -R + 0.1, 0), (1.45, -R - 2.5, 0), (-1.45, -R - 2.5, 0)], [[3, 2, 1, 0], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]], RELM)
-        for i in range(4): [k.box((0.62 + 0.1 * i, 0.5, 0.12), (x * (0.68 + 0.09 * i), -R - 0.28 - 0.58 * i, 0.94 - 0.24 * i), rot=(22, 0, 0), paint=st.tones[(i + x) % 3]) for x in (-1, 0, 1)]
-        [k.tube([(s * 1.05, -R + 0.05, 1.2), (s * 1.5, -R - 2.55, 0.18)], 0.2, st.trim, n=5) for s in (-1, 1)]; k.group(m, rot=(0, 0, a + 90)); k.group(m, loc=(0, Y, 0))
-    for i in range(8): a = i / 8 * math.tau + math.pi / 8; c, s = math.cos(a), math.sin(a); k.box((0.6, 0.7, 0.55), (c * 2.35, Y + s * 2.35, 1.1), rot=(0, 0, math.degrees(a)), paint=st.trim, taper=0.8); k.tube(spline([(c * 2.4, Y + s * 2.4, 1.55), (c * 2.9, Y + s * 2.9, 2.1), (c * 2.75, Y + s * 2.75, 2.9), (c * 2.4, Y + s * 2.4, 3.3)], 3), [0.24, 0.23, 0.21, 0.18, 0.15, 0.12, 0.1, 0.07, 0.04, 0.02], RELH, n=6)
-    k.lathe([(0.75, 0), (0.6, 0.35), (0.3, 0.6), (0.28, 1.1), (0.52, 1.4), (0.42, 1.55)], (0, Y, 1.15), 8, st.tones[2]); m = k.mark(); k.fire(0, 0, 0.6, False); k.group(m, loc=(0, Y, 2.55)); return k
+    """A reliquary of Zul'Drak, from both its pictures drawn large: a wide low disc of carved stone in a pool of fire, its lip overhanging
+    a band of knotwork; four ramps of mossy cobbles between stone kerbs, coursed masonry under their sides; on the disc a raised inner
+    ring where eight skulls face a small green font, each with its spine running out along a carved plinth to a horn rearing at the end."""
+    k = Town('lm_pl_reliquary', 986, RELST); st = k.st; Y = 0.4; R = 3.3; H = 1.0; n = 16; pol = lambda a, r, z: (math.cos(a) * r, Y + math.sin(a) * r, z)
+    sheet(k, [(math.cos(i / 30 * math.tau) * (6.0 + 0.6 * math.sin(i * 1.9)), Y + math.sin(i / 30 * math.tau) * (5.3 + 0.5 * math.sin(i * 2.7))) for i in range(30)], 0.22, LAVA)
+    k.cyl(R - 0.25, R - 0.2, H - 0.25, (0, Y, 0), n=n, paint=RELD); [k.tube([pol(a + t * 0.05, R - 0.17 + 0.03 * (t % 2), 0.42 + 0.13 * math.sin(t * 1.6 + f)) for t in range(0, 9, 2)], 0.045, st.trim, n=4) for a in [q / 16 * math.tau for q in range(16)] for f in (0, math.pi)]
+    k.cyl(R + 0.08, R + 0.02, 0.3, (0, Y, H - 0.3), n=n, paint=st.trim); k.cyl(R - 0.22, R - 0.22, 0.05, (0, Y, H), n=n, paint=st.tones[1])
+    annulus(k, R - 0.42, R - 0.26, H + 0.02, H + 0.1, (0, Y), RELR); annulus(k, 2.3, 2.42, H + 0.02, H + 0.1, (0, Y), RELR)
+    for q in range(24):   # the ring of paving between them, each slab its own shade, with a bone laid on every third
+        a0, a1 = (q + 0.05) / 24 * math.tau, (q + 0.95) / 24 * math.tau; k.mesh([pol(a0, 2.45, H + 0.09), pol(a1, 2.45, H + 0.09), pol(a1, R - 0.45, H + 0.09), pol(a0, R - 0.45, H + 0.09), pol(a0, 2.45, H), pol(a1, 2.45, H), pol(a1, R - 0.45, H), pol(a0, R - 0.45, H)], [[3, 2, 1, 0], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]], (RELD, st.foot, RELD, st.tones[1])[q % 4])
+        if q % 3 == 1: am = (a0 + a1) / 2; k.tube([pol(am - 0.1, 2.66, H + 0.13), pol(am, 2.72, H + 0.15), pol(am + 0.1, 2.66, H + 0.13)], [0.03, 0.06, 0.03], RELH, n=4)
+    k.cyl(2.28, 2.2, 0.16, (0, Y, H), n=n, paint=RELM)
+    for r0, r1, m in ((1.55, 2.12, 18), (0.95, 1.5, 12)):
+        for q in range(m): a0, a1 = (q + 0.06) / m * math.tau, (q + 0.94) / m * math.tau; k.mesh([pol(a0, r0, H + 0.23), pol(a1, r0, H + 0.23), pol(a1, r1, H + 0.23), pol(a0, r1, H + 0.23), pol(a0, r0, H + 0.1), pol(a1, r0, H + 0.1), pol(a1, r1, H + 0.1), pol(a0, r1, H + 0.1)], [[3, 2, 1, 0], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]], (st.tones[0], RELD, st.tones[1])[(q * 5 + m) % 3])
+    k.cyl(0.78, 0.7, 0.42, (0, Y, H + 0.1), n=12, paint=st.trim); k.cyl(0.52, 0.52, 0.05, (0, Y, H + 0.5), n=12, paint=RELF)
+    for e, a in enumerate((-90, 0, 90, 180)):
+        L = 2.7; z = lambda y: H * (1 - (y / L) ** 1.0) + 0.04; m = k.mark(); y0 = -R + 0.12
+        k.mesh([(-0.95, y0, H - 0.04), (0.95, y0, H - 0.04), (1.12, y0 - L, 0.04), (-1.12, y0 - L, 0.04), (-0.95, y0, 0), (0.95, y0, 0), (1.12, y0 - L, 0), (-1.12, y0 - L, 0)], [[3, 2, 1, 0], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]], RELMD)
+        for r in range(6):   # cobbles, no two alike
+            for c in range(4 if r % 2 else 5):
+                t = (r + 0.5) / 6 * L; w = 0.95 + 0.17 * t / L; x = ((c + 0.5) / (4 if r % 2 else 5) * 2 - 1) * (w - 0.06); q = (r * 7 + c * 3 + e * 5) * 0.618 % 1; rx = 0.25 + 0.06 * q if r % 2 else 0.2 + 0.05 * q; ry = 0.25 + 0.05 * (1 - q); x = max(-w + rx + 0.02, min(w - rx - 0.02, x + 0.07 * math.sin(q * 20)))
+                P6 = [(x + math.cos(j / 7 * math.tau + q * 3) * rx * (1 + 0.16 * math.sin(j * 2.3 + q * 9)), t + math.sin(j / 7 * math.tau + q * 3) * ry * (1 + 0.14 * math.cos(j * 1.9 + q * 7))) for j in range(7)]
+                k.mesh([(X, y0 - T, z(T) - 0.05) for X, T in P6] + [(x + (X - x) * 0.82, y0 - t - (T - t) * 0.82, z(t + (T - t) * 0.82) + 0.045) for X, T in P6], [list(range(7, 14))[::-1]] + [[j, j + 7, (j + 1) % 7 + 7, (j + 1) % 7] for j in range(7)], (RELM, RELM2, RELM, RELMD2)[int(q * 4)])
+        for s in (-1, 1):
+            k.tube([(s * 1.05, y0 + 0.1, H + 0.06), (s * 1.25, y0 - L - 0.12, 0.1)], 0.17, st.trim, n=4)
+            for i, (t, zz, w) in enumerate(((0.35, 0.08, 0.6), (1.0, 0.08, 0.62), (1.65, 0.08, 0.5), (0.3, 0.38, 0.5), (0.9, 0.38, 0.5))): k.box((0.14, w, 0.25), (s * (1.0 + 0.07 * t), y0 - t, zz), rot=(0, 0, s * 4), paint=st.tones[(i + e) % 3])
+        k.group(m, rot=(0, 0, a + 90)); k.group(m, loc=(0, Y, 0))
+    for i in range(8):
+        a = i / 8 * math.tau + math.pi / 8; tall = i % 2 == 0; m = k.mark(); T = H + 0.2   # built along +x, its skull towards the font
+        k.box((0.56, 0.5, 0.5), (1.92, 0, T), paint=st.foot, taper=1.12); [k.box((0.62, 0.56, 0.07), (1.92, 0, T + zz), paint=st.trim) for zz in (0, 0.46)]; k.ball(0.13, (2.2, 0, T + 0.27), scale=(0.5, 1, 1), paint=RELH, sub=1); k.box((0.9, 0.2, 0.16), (1.35, 0, T), rot=(0, -8, 0), paint=st.trim)
+        k.tube(spline([(1.0, 0, T + 0.42), (1.4, 0, T + 0.4), (1.85, 0, T + 0.62), (2.25, 0, T + 0.74), (2.52, 0, T + 1.0), (2.56, 0, T + 1.35), (2.68, 0, T + 1.65)] + ([(2.95, 0, T + 1.9), (3.25, 0, T + 1.74)] if tall else [(2.8, 0, T + 1.86)]), 2), [0.12, 0.12, 0.13, 0.15, 0.18, 0.19, 0.19, 0.18, 0.17, 0.15, 0.13, 0.11, 0.09, 0.07, 0.05, 0.03, 0.02][:17 if tall else 15], RELH, n=7)
+        [k.ring(r_, z_, 0.09, (x_, 0), n=7, paint=RELH) for r_, x_, z_ in ((0.21, 2.53, T + 1.05), (0.17, 2.57, T + 1.34))]; [k.ball(0.15, (x_, 0, z_), scale=(0.6, 1.1, 1.1), paint=RELH, sub=1) for x_, z_ in ((1.2, T + 0.44), (1.45, T + 0.46), (1.7, T + 0.58))]
+        k.ball(0.33, (0.98, 0, T + 0.62), scale=(1.05, 0.92, 0.95), paint=RELHL, sub=2); k.box((0.26, 0.36, 0.26), (0.8, 0, T + 0.24), paint=RELHL, taper=1.15); [k.ball(0.095, (0.69, s * 0.13, T + 0.62), scale=(0.7, 1, 1), paint=VOID, sub=1) for s in (-1, 1)]; k.box((0.05, 0.09, 0.1), (0.66, 0, T + 0.43), paint=VOID); k.box((0.04, 0.28, 0.035), (0.665, 0, T + 0.33), paint=VOID)
+        k.group(m, rot=(0, 0, math.degrees(a))); k.group(m, loc=(0, Y, 0))
+    return k
 
 def mamcrater():
     """Mam'toth Crater: where the mammoth loa burst his altar: a bowl of blown-up snowy rock, its floor cracked into plates over bright
@@ -178,9 +202,13 @@ def waygate():
     k = Town('lm_pl_waygate', 988, WAYST); st = k.st; Y = 0.8
     k.cyl(2.3, 2.1, 0.5, (0, Y, 0), n=14, paint=st.tones[1]); k.ring(2.12, 0.45, 0.14, (0, Y), n=14); 
     for s in (-1, 1):
-        x = s * 2.15; k.box((1.9, 1.9, 0.5), (x, Y, 0), paint=st.foot); k.box((1.6, 1.6, 0.5), (x, Y, 0.5), paint=st.tones[0]); k.box((1.35, 1.35, 0.4), (x, Y, 1.0), paint=st.trim); [k.box((1.15 - 0.045 * i, 1.15 - 0.045 * i, 0.62), (x - s * 0.02 * i, Y, 1.4 + 0.63 * i), rot=(0, 0, (i * 37 % 5) - 2), paint=st.tones[i % 3]) for i in range(6)]; k.box((1.3, 1.3, 0.3), (x - s * 0.1, Y, 5.15), paint=st.trim); k.ring(0.72, 4.2, 0.16, (x, Y), n=8, paint=BRGOLD)
-        k.box((1.05, 1.2, 1.1), (x - s * 0.12, Y, 5.4), rot=(0, s * (18 if s < 0 else 8), 0), paint=st.tones[2], taper=0.8); k.box((0.62, 0.08, 0.5), (x - s * 0.12, Y - 0.64, 5.65), rot=(0, s * (18 if s < 0 else 8), 0), paint=st.foot); [k.box((0.7, 0.06, 0.12), (x, Y - 0.6, z), paint=st.foot) for z in (2.2, 3.3)]
-    for z in (0.55, 5.3): annulus(k, 1.08, 1.5, z, z + 0.24, (0, Y), BRGOLD)
+        x = s * 2.15; [k.box((w, w, h), (x, Y, z), paint=q) for w, h, z, q in ((2.0, 0.45, 0, st.foot), (1.74, 0.42, 0.45, st.tones[0]), (1.5, 0.4, 0.87, st.tones[1]), (1.3, 0.22, 1.27, st.trim))]
+        n = 20; L = [(1.45, 0.62), (1.8, 0.57), (3.2, 0.54), (4.35, 0.47)]   # a fluted shaft, swelling to its foot
+        k.mesh([(x + math.cos(i / n * math.tau) * r * (1 if i % 2 else 0.86), Y + math.sin(i / n * math.tau) * r * (1 if i % 2 else 0.86), z) for z, r in L for i in range(n)], [[j * n + i, j * n + (i + 1) % n, j * n + n + (i + 1) % n, j * n + n + i] for j in range(len(L) - 1) for i in range(n)] + [list(range((len(L) - 1) * n, len(L) * n)), list(range(n))[::-1]], st.tones[0])
+        [k.ring(r, z, 0.13, (x, Y), n=14, paint=st.trim) for r, z in ((0.68, 1.45), (0.53, 4.0), (0.58, 4.3))]; k.cyl(0.52, 0.86, 0.42, (x, Y, 4.42), n=12, paint=st.tones[1]); k.box((1.7, 1.7, 0.24), (x, Y, 4.84), paint=st.trim); k.box((1.45, 1.45, 0.2), (x, Y, 5.08), paint=st.foot)
+        t = (0, 24, 12) if s < 0 else (0, -7, -5); m = k.mark(); k.box((1.15, 1.2, 1.0), (0, 0, 0), paint=st.tones[2], taper=0.92); [k.box((0.5, 0.06, 0.1), (dx, -0.62, zz), paint=st.foot) for dx, zz in ((-0.1, 0.25), (0.1, 0.47), (-0.1, 0.69))]; k.group(m, rot=t); k.group(m, loc=(x, Y, 5.25 if s > 0 else 5.4))
+    [k.tube([(q * 2.15 + dx, Y - 0.56, z), (q * 2.15 + dx * 1.3, Y - 0.72, z - 0.35), (q * 2.15 + dx * 0.8, Y - 0.62, z - 0.8)], [0.05, 0.08, 0.02], MOSSF, n=4) for q in (-1, 1) for dx, z in ((-0.4, 5.0), (0.2, 4.95), (0.5, 1.9))]
+    annulus(k, 1.08, 1.5, 0.55, 0.79, (0, Y), WAYB); annulus(k, 1.12, 1.62, 5.28, 5.58, (0, Y), st.tones[1]); annulus(k, 1.06, 1.16, 5.24, 5.62, (0, Y), WAYB)
     # (The light between them is only light: LIGHT, src/ui/living.ts.)
     k.mesh([(-0.95, Y - 1.9, 0.6), (0.95, Y - 1.9, 0.6), (1.1, Y - 4.0, 0.02), (-1.1, Y - 4.0, 0.02), (-0.95, Y - 1.9, 0), (0.95, Y - 1.9, 0)], [[3, 2, 1, 0], [0, 1, 5, 4], [1, 2, 5], [0, 4, 3]], st.tones[2]); [k.box((2.05, 0.1, 0.08), (0, Y - 2.1 - 0.36 * i, 0.55 - 0.1 * i), rot=(15, 0, 0), paint=st.foot) for i in range(5)]
     [k.rock(r, (x, y, 0), paint=st.tones[1]) for x, y, r in ((-3.6, -0.6, 0.5), (3.5, -0.9, 0.4), (3.2, 2.2, 0.6))]; k.bush(-2.4, -1.3, 0.45); k.bush(3.7, 0.6, 0.5); return k
@@ -191,6 +219,7 @@ def halfshell():
     k = Town('lm_pl_halfshell', 989, BEARS); Y = 0.8; n = 22
     L = [(3.6, 0.0), (4.3, 0.55), (4.75, 1.0), (4.35, 1.3), (3.8, 1.55), (3.2, 1.72)]; v = [(math.cos(i / n * math.tau) * r * 1.12 * (1 + (0.035 if i % 2 else -0.02) * (j < 4)), Y + math.sin(i / n * math.tau) * r * 0.86 * (1 + (0.035 if i % 2 else -0.02) * (j < 4)), z) for j, (r, z) in enumerate(L) for i in range(n)]
     k.mesh(v, [[j * n + i, j * n + (i + 1) % n, j * n + n + (i + 1) % n, j * n + n + i] for j in range(len(L) - 1) for i in range(n)] + [list(range((len(L) - 1) * n, len(L) * n)), list(range(n))[::-1]], SHELLG)
+    [k.tube([(math.cos(a) * r * 1.12, Y + math.sin(a) * r * 0.86, z + 0.03) for r, z in ((4.72, 0.95), (4.4, 1.3), (3.85, 1.55), (3.3, 1.72))], [0.1, 0.17, 0.13, 0.05], SHELLY, n=4) for a in [(i + 0.5 * (i % 3)) / 26 * math.tau for i in range(26)]]
     k.ball(1.0, (-5.6, Y - 0.9, 0.65), scale=(1.35, 0.95, 0.75), paint=SHELLD, sub=2); k.ball(0.62, (-6.6, Y - 1.1, 0.5), scale=(1.1, 0.95, 0.7), paint=SHELLD, sub=2); [k.ball(0.13, (-6.2, Y - 1.05 + s * 0.72, 0.95), paint=VOID, sub=1) for s in (-1, 1)]; [k.fin([(x, y, 0.55), (x + dx * 0.6, y + dy * 0.6, 0.3), (x + dx, y + dy, 0.08)], [1.5, 1.3, 0.3], [0.4, 0.28, 0.08], SHELLD, side=(1, 0.2, 0)) for x, y, dx, dy in ((-2.9, Y - 3.2, -0.9, -2.0), (3.2, Y - 3.0, 1.0, -1.8), (-2.8, Y + 3.2, -0.8, 1.8), (3.2, Y + 3.0, 1.2, 1.7))]
     k.cyl(3.05, 3.05, 0.16, (0, Y, 1.7), n=16, paint=HALFW)
     for i in range(13): a = math.radians(-28 + 236 * i / 12); c, s = math.cos(a), math.sin(a); k.box((0.95, 0.16, 1.75), (c * 2.75, Y + s * 2.3, 1.8), rot=(0, 0, math.degrees(a) + 90), paint=HALFW if i % 2 else BEARW)
@@ -287,10 +316,10 @@ def shaftzeon():
     """Access Shaft Zeon: the ethereals' way down by Manaforge B'naar: a dark hatch in a bank of violet rock, a stone floor, and a great
     crimson awning billowing over it on gilded poles, a broken cart outside."""
     k = Town('lm_pl_shaftzeon', 995, BALST); Y = 1.6
-    for x, y, r, h in ((0, Y + 1.8, 2.8, 3.4), (2.6, Y + 1.1, 2.0, 3.0), (-2.6, Y + 1.3, 2.0, 2.6), (3.9, Y + 0.1, 1.3, 1.6), (-3.9, Y + 0.3, 1.2, 1.3)): k.crag(x, y, r, h, ZEONK)
+    for x, y, r, h in ((0, Y + 3.0, 2.8, 3.8), (2.6, Y + 1.5, 2.0, 3.0), (-2.6, Y + 1.6, 2.0, 2.8), (3.9, Y + 0.1, 1.3, 1.6), (-3.9, Y + 0.3, 1.2, 1.3)): k.crag(x, y, r, h, ZEONK)
     k.cyl(2.9, 2.8, 0.16, (0, Y - 1.5, 0), n=16, paint=ZEONF); F = Y - 0.4; k.box((3.0, 1.2, 2.7), (0, F + 0.5, 0.1), paint=IRON); [k.box((0.36, 0.14, 2.4), (-1.25 + i * 0.5, F - 0.14, 0.15), paint=P('#4a4858', '#605e70', 0.6, 0.3)) for i in range(6)]; k.box((1.3, 0.2, 2.0), (0, F - 0.16, 0.15), paint=VOID); [k.box((0.2, 0.3, 2.2), (s * 0.74, F - 0.2, 0.1), paint=ZEONG) for s in (-1, 1)]; k.box((1.7, 0.3, 0.2), (0, F - 0.2, 2.2), paint=ZEONG); k.ball(0.16, (0, F - 0.4, 2.55), paint=MAMG, sub=2)
     # (The awning: a sail of cloth, high at the back, bellying up in the middle.)
-    nx, ny = 8, 6; top = lambda u, v: (-2.5 + 5.0 * u, F + 0.2 - 3.7 * v, 3.1 + 0.55 * u + 1.15 * math.sin(u * math.pi) ** 0.7 * math.sin(0.35 + v * 2.3) - 0.25 * v); pts = [top(i / nx, j / ny) for j in range(ny + 1) for i in range(nx + 1)]; M = len(pts); q = [[j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i] for j in range(ny) for i in range(nx)]
+    nx, ny = 8, 6; top = lambda u, v: (-2.5 + 5.0 * u, F + 0.2 - 3.7 * v, 3.7 + 0.55 * u + 1.0 * math.sin(u * math.pi) ** 0.7 * math.sin(0.35 + v * 2.3) - 0.25 * v); pts = [top(i / nx, j / ny) for j in range(ny + 1) for i in range(nx + 1)]; M = len(pts); q = [[j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i] for j in range(ny) for i in range(nx)]
     k.mesh(pts, [f[::-1] for f in q], ZEONR); k.mesh([(x, y, z - 0.07) for x, y, z in pts], q, P('#5c1020', '#74182c', 0.7, 0.25))
     e = [top(i / nx, 1) for i in range(nx + 1)]; k.tube(e, 0.09, ZEONG, n=5); [k.fin([(e[i][0] + 0.31, e[i][1], e[i][2] - 0.02), (e[i][0] + 0.31, e[i][1] - 0.02, e[i][2] - 0.4 - 0.12 * (i % 2))], [0.6, 0.2], [0.07, 0.04], ZEONR) for i in range(nx)]; [k.tube([top(s, j / ny) for j in range(ny + 1)], 0.09, ZEONG, n=5) for s in (0, 1)]
     for u, v in ((0.02, 0.97), (0.98, 0.97), (0.02, 0.15), (0.98, 0.15), (0.36, 0.99)): x, y, z = top(u, v); k.tube([(x, y, 0), (x, y, z + (0.05 if u == 0.36 else 0.45))], 0.12, ZEONG, n=6); k.box((0.36, 0.36, 0.22), (x, y, z - 0.35), paint=ZEONG); k.box((0.4, 0.4, 0.2), (x, y, 0), paint=ZEONG)
