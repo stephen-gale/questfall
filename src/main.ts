@@ -1650,9 +1650,11 @@ async function start() {
           <div><span>Crit</span><b>${Math.round(m.crit * 100)}%</b></div><div><span>Dodge</span><b>${(m.dodge * 100).toFixed(1)}%</b></div>${m.parry ? `<div><span>Parry</span><b>${(m.parry * 100).toFixed(1)}%</b></div>` : ''}${m.blockChance ? `<div><span>Block</span><b>${(m.blockChance * 100).toFixed(0)}%</b></div>` : ''}
           <div><span>Damage taken</span><b>${armourCut < 0 ? '+' : '−'}${Math.abs(armourCut)}%</b></div></div>
       </div>
-      ${from === 'pause' ? '<button id="skbtn" class="alt">Skill loadout</button>' : ''}
+      <button id="invbtn" class="alt pdwide">Inventory</button>
+      ${from === 'pause' ? '<button id="skbtn" class="alt pdwide">Skill loadout</button>' : ''}
       <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${tally(getStats().earned, undefined, profile.cls, mySide()).earned} / ${achievementsOf(profile.cls, mySide()).length}</small></button><button id="colbtn" class="alt">Collections <small>${collections().reduce((t, c) => t + c.have, 0)} / ${collections().reduce((t, c) => t + c.all, 0)}</small></button>${REPUTATION.on ? `<button id="repbtn" class="alt">Reputation <small>${repsOf(mySide()).filter(id => standingWith(recentNow(), id) === EXALTED).length} / ${repsOf(mySide()).length} Exalted</small></button>` : ''}${PROFESSIONS.on ? `<button id="profbtn" class="alt">Professions${readyCount(profile, stores) ? ` <small>${readyCount(profile, stores)} ready</small>` : ''}</button>` : ''}</div>
-      <button id="back">Back</button>`, true, refresh);
+      <button id="back" class="pdwide">Back</button>`, true, refresh);
+    $('invbtn').addEventListener('click', () => bagScreen(from, false, true));
     $('skbtn')?.addEventListener('click', () => skillsScreen('character'));
     $('achbtn').addEventListener('click', () => achievementScreen(from));
     $('colbtn').addEventListener('click', () => collectionsScreen(from));
@@ -1686,7 +1688,9 @@ async function start() {
   // each with a green up or red down arrow for a higher or lower item level than what's worn. Tap an item to compare it
   // and put it on (or discard it). Selling is done at a merchant (shopScreen).
   const spare = () => junkOf(profile).filter(it => disenchant(it));
-  const bagScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
+  let bagFromChar = false; // (opened from the Character screen: Back goes there)
+  const bagScreen = (from: 'home' | 'pause' = charFrom, refresh = false, fromChar = false) => {
+    if (!refresh) bagFromChar = fromChar;
     charFrom = from; if (profile.upgrade) did('gear');
     statsBtn.classList.add('hidden');
     const t = profile.bags ?? 0, name = t ? BAG.bags[t - 1].name : BAG.start;
@@ -1710,7 +1714,7 @@ async function start() {
     $('back').addEventListener('click', () => {
       // Leaving the bag: whatever was new in it has been seen, so the dot goes.
       if (bagNews(profile)) { profile.upgrade = false; profile.fresh = profile.fresh?.filter(id => !profile.bag.some(i => i.id === id)); saveProfile(profile); }
-      if (from === 'pause') resumeGame(); else title();
+      if (bagFromChar) characterScreen(from); else if (from === 'pause') resumeGame(); else title();
     });
   };
   // Achievements (Character → Achievements, under the inventory): the character's own, by category, each category with how

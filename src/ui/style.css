@@ -1385,9 +1385,8 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 .pdbox span { color: #e8c872; }
 .pdbox b { color: #fff; font-weight: 400; }
 .pdbox b.up { color: #3ee03a; }
-#overlay #skbtn { width: min(350px, 92vw); }
-.pdbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(350px, 92vw); }
-#overlay .pdbtns button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+#overlay .pdwide { width: min(350px, 92vw); }
+.pdbtns { display: grid; gap: 14px; width: min(350px, 92vw); }
 #overlay .pdbtns button { min-width: 0; display: grid; place-items: center; line-height: 1.1; }
 .colitem { display: inline-grid; place-items: center; }
 .colitem.missing { filter: grayscale(1) brightness(.35); }
