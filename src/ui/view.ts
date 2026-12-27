@@ -93,7 +93,7 @@ interface EnemyView {
   seen?: number; // (a rival Rogue's: how solid he's drawn)
   idle: string; death: string; blows: number; hits: number; atk: Clip | null;
   /** How it covers the ground (moves.ts), how fast it's been going (m/s, smoothed), how far its body's lifted (m), and how
-   *  long since it roared (its pack called, its rage up). */
+   *  long since it roared (its rage up). */
   gait: Gait | null; pace: number; lift: number; footing: number; roarT: number;
   /** Gold glints twinkling over its body while there are quest items in it to loot (made the first time). */
   sparkle?: THREE.Group;
@@ -329,12 +329,12 @@ export function enemyReady(type: EnemyType, coat = 0, rare?: string): boolean {
   void requestMob(k);
   return false;
 }
-/** Every model a zone's mobs are drawn with, in the coats they wear there: its camps', and its guardian's with his escort
- *  and whom he calls in, the camps nearest `from` first. (Its rares are fetched as they come near.) */
+/** Every model a zone's mobs are drawn with, in the coats they wear there: its camps', and its guardian's with his escort,
+ *  the camps nearest `from` first. (Its rares are fetched as they come near.) */
 export function mobModels(z: Zone, from: Vec = z.start): ModelKey[] {
   const far = (c: Vec) => Math.hypot(c.x - from.x, c.z - from.z);
   const types = new Set([...z.camps].sort((a, b) => far(a) - far(b)).flatMap(c => c.enemies));
-  for (const id of GUARDIAN_IDS) if (GUARDIANS[id].zone === z.kind) for (const t of [id, GUARDIANS[id].escort, ...GUARDIANS[id].moves.flatMap(m => m.kind === 'call' ? [m.type] : [])] as EnemyType[]) types.add(t);
+  for (const id of GUARDIAN_IDS) if (GUARDIANS[id].zone === z.kind) for (const t of [id, GUARDIANS[id].escort] as EnemyType[]) types.add(t);
   return [...types].filter(t => !isRival(t)).flatMap(t => {
     if (t === 'kodo') return KODO_COATS;
     const coats = DRAGONSPAWN.has(t) ? COLOURS.indexOf(flightOf(z.kind)) : ZONE_COATS[t]?.in[z.kind] ?? 0;

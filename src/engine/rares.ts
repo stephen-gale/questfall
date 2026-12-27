@@ -28,7 +28,6 @@ export const RARE_MOVES: { of: EnemyType[]; moves: GuardianMove[] }[] = [
     { kind: 'heal', name: 'Withdraw', look: 'water', every: 24, time: 3, below: 0.5, share: 0.08 },
     { kind: 'nova', name: 'Shell Slam', look: 'earth', every: 12, time: 1.5, radius: 4, hit: 1.4 }] },
   ...(['spiderlurker', 'spider', 'tarantula'] as const).map(type => ({ of: [type] as EnemyType[], moves: [
-    { kind: 'call', name: 'Hatch', look: 'venom', at: [0.65, 0.3], type, n: 2 },
     { kind: 'bolt', name: 'Venom Spit', look: 'venom', every: 10, time: 1.8, hit: 1.2, shot: 'hex', speed: 11 }] as GuardianMove[] })),
   { of: ['raptor', 'velociraptor'], moves: [
     { kind: 'charge', name: 'Pounce', look: 'blood', every: 12, time: 0.7, from: 5, hit: 1.1 },
@@ -67,11 +66,9 @@ export const RARE_MOVES: { of: EnemyType[]; moves: GuardianMove[] }[] = [
     { kind: 'charge', name: 'Swoop', look: 'storm', every: 11, time: 0.8, from: 5, hit: 1.2 },
     { kind: 'nova', name: 'Wing Buffet', look: 'storm', every: 13, time: 1.4, radius: 4.5, hit: 1.3 }] },
   { of: ['murloc', 'tideseer'], moves: [
-    { kind: 'call', name: 'Aaaaaughibbrgubugbugrguburgle!', look: 'water', at: [0.5], type: 'murloc', n: 2 },
     { kind: 'nova', name: 'Tidal Sweep', look: 'water', every: 11, time: 1.4, radius: 4.2, hit: 1.4 }] },
   { of: ['kobold', 'rockcaller'], moves: [
-    { kind: 'nova', name: 'Hot Wax', look: 'fire', every: 11, time: 1.5, radius: 4, hit: 1.4 },
-    { kind: 'call', name: 'Get back to work!', look: 'fire', at: [0.5], type: 'kobold', n: 2 }] },
+    { kind: 'nova', name: 'Hot Wax', look: 'fire', every: 11, time: 1.5, radius: 4, hit: 1.4 }] },
   { of: ['trogg'], moves: [
     { kind: 'nova', name: 'Boulder Slam', look: 'earth', every: 10, time: 1.6, radius: 4.2, hit: 1.6 }] },
   { of: ['zombie', 'vargul'], moves: [
@@ -90,14 +87,12 @@ export const RARE_MOVES: { of: EnemyType[]; moves: GuardianMove[] }[] = [
     { kind: 'bolt', name: 'Fel Fire', look: 'venom', every: 9, time: 1.7, hit: 1.2, shot: 'fireball', speed: 12 },
     { kind: 'nova', name: 'Cruel Laughter', look: 'venom', every: 13, time: 1.5, radius: 4.5, hit: 1.4 }] },
   { of: ['furbolg', 'deadfurbolg'], moves: [
-    { kind: 'nova', name: 'War Stomp', look: 'earth', every: 11, time: 1.5, radius: 4.5, hit: 1.4 },
-    { kind: 'call', name: 'To me, my tribe!', look: 'earth', at: [0.5], type: 'furbolg', n: 2 }] },
+    { kind: 'nova', name: 'War Stomp', look: 'earth', every: 11, time: 1.5, radius: 4.5, hit: 1.4 }] },
   { of: ['naga'], moves: [
     { kind: 'bolt', name: 'Forked Lightning', look: 'storm', every: 9, time: 1.7, hit: 1.2, shot: 'lightning', speed: 15 },
     { kind: 'nova', name: 'Riptide', look: 'water', every: 12, time: 1.5, radius: 4.8, hit: 1.4 }] },
   { of: ['harpy'], moves: [
-    { kind: 'charge', name: 'Swoop', look: 'blood', every: 11, time: 0.8, from: 5, hit: 1.2 },
-    { kind: 'call', name: 'Sisters!', look: 'storm', at: [0.55], type: 'harpy', n: 2 }] },
+    { kind: 'charge', name: 'Swoop', look: 'blood', every: 11, time: 0.8, from: 5, hit: 1.2 }] },
   { of: ['ghoul'], moves: [
     { kind: 'charge', name: 'Frenzied Leap', look: 'blood', every: 11, time: 0.7, from: 5, hit: 1.2 },
     { kind: 'enrage', name: 'Ravenous', look: 'blood', below: 0.4, hit: 1.3 }] },
@@ -105,10 +100,8 @@ export const RARE_MOVES: { of: EnemyType[]; moves: GuardianMove[] }[] = [
     { kind: 'nova', name: 'Mighty Smash', look: 'earth', every: 11, time: 1.7, radius: 4.8, hit: 1.6 },
     { kind: 'enrage', name: 'Me Mad Now', look: 'blood', below: 0.35, hit: 1.25 }] },
   { of: ['worg'], moves: [
-    { kind: 'charge', name: 'Savage Pounce', look: 'blood', every: 11, time: 0.7, from: 5, hit: 1.2 },
-    { kind: 'call', name: 'Howl of the Pack', look: 'blood', at: [0.5], type: 'worg', n: 2 }] },
+    { kind: 'charge', name: 'Savage Pounce', look: 'blood', every: 11, time: 0.7, from: 5, hit: 1.2 }] },
   { of: ['silithid', 'silithidreaver', 'silithidwasp', 'silithidcolossus'], moves: [
-    { kind: 'call', name: 'Hatch', look: 'venom', at: [0.65, 0.3], type: 'silithid', n: 2 },
     { kind: 'bolt', name: 'Acid Spit', look: 'venom', every: 10, time: 1.8, hit: 1.2, shot: 'hex', speed: 11 }] },
   { of: ['goblin'], moves: [
     { kind: 'charge', name: 'Rocket Boost', look: 'fire', every: 11, time: 0.8, from: 5, hit: 1.2 },
@@ -117,8 +110,7 @@ export const RARE_MOVES: { of: EnemyType[]; moves: GuardianMove[] }[] = [
     { kind: 'charge', name: 'Trample', look: 'earth', every: 11, time: 0.9, from: 5, hit: 1.3 },
     { kind: 'nova', name: 'Great Cleave', look: 'blood', every: 12, time: 1.4, radius: 4.5, hit: 1.4 }] },
   { of: ['gnoll', 'gnollbrute'], moves: [
-    { kind: 'nova', name: 'Rending Sweep', look: 'blood', every: 11, time: 1.4, radius: 4.2, hit: 1.4 },
-    { kind: 'call', name: 'Pack, to me!', look: 'blood', at: [0.5], type: 'gnoll', n: 2 }] },
+    { kind: 'nova', name: 'Rending Sweep', look: 'blood', every: 11, time: 1.4, radius: 4.2, hit: 1.4 }] },
   { of: ['quilboar'], moves: [
     { kind: 'charge', name: 'Tusk Rush', look: 'earth', every: 12, time: 0.9, from: 5, hit: 1.2 },
     { kind: 'nova', name: 'Bursting Quills', look: 'blood', every: 12, time: 1.5, radius: 4.5, hit: 1.4 }] },
@@ -144,8 +136,7 @@ export const RARE_MOVES: { of: EnemyType[]; moves: GuardianMove[] }[] = [
     { kind: 'nova', name: 'Shearing Claw', look: 'water', every: 11, time: 1.4, radius: 4.2, hit: 1.5 },
     { kind: 'heal', name: 'Hardened Shells', look: 'water', every: 25, time: 3, below: 0.5, share: 0.08 }] },
   { of: ['imp'], moves: [
-    { kind: 'bolt', name: 'Fire Bolt', look: 'storm', every: 7, time: 1.6, hit: 1.2, shot: 'fireball', speed: 14 },
-    { kind: 'call', name: 'Friends!', look: 'fire', at: [0.6, 0.3], type: 'imp', n: 2 }] },
+    { kind: 'bolt', name: 'Fire Bolt', look: 'storm', every: 7, time: 1.6, hit: 1.2, shot: 'fireball', speed: 14 }] },
   { of: ['owlbeast'], moves: [
     { kind: 'bolt', name: 'Moonfire', look: 'frost', every: 9, time: 1.7, hit: 1.2, shot: 'moonfire', speed: 14 },
     { kind: 'nova', name: 'Falling Stars', look: 'storm', every: 13, time: 1.7, radius: 5, hit: 1.4 }] },

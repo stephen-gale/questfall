@@ -51,8 +51,8 @@ describe('the guardians', () => {
   // (a test each: one over all of them took a minute, right on its limit)
   it.each(GUARDIAN_IDS)('%s uses all his moves in a fight, and none stops him fighting', g => {
     const ms = GUARDIANS[g].moves, seen = new Set<number>(); let blows = 0, s = face(g, ms.some(m => m.kind === 'charge') ? 10 : 3);
-    for (const left of [1, 0.68, 0.3, 0.2]) { if (seen.size === ms.length && blows > 10) break; s.enemies[0].hp = s.enemies[0].maxHp * left; const r = watch(s, 24); s = r.s; for (const e of r.ev) { if (e.type === 'move' && e.at === 'land') seen.add(e.move); if (e.type === 'hurt') blows++; } }
-    expect([...seen].sort(), g).toEqual(ms.map((_, k) => k)); expect(blows, g).toBeGreaterThan(10);
+    for (const left of [1, 0.68, 0.3, 0.2]) { if (seen.size === ms.length && blows >= 10) break; s.enemies[0].hp = s.enemies[0].maxHp * left; const r = watch(s, 24); s = r.s; for (const e of r.ev) { if (e.type === 'move' && e.at === 'land') seen.add(e.move); if (e.type === 'hurt') blows++; } }
+    expect([...seen].sort(), g).toEqual(ms.map((_, k) => k)); expect(blows, g).toBeGreaterThanOrEqual(10); // (his own, with nobody called in to add to them)
   });
 
   it.each(RARE_MOVES.map(m => [m.of[0], m.moves] as const))('a rare elite %s uses all its moves; its ordinary kin have none', (type, moves) => {
@@ -80,7 +80,7 @@ describe('the guardians', () => {
   });
 
   it('Hogger eats below half health: the cast has a name to interrupt, and gives his health back if it isn\'t', () => {
-    const start = face('hogger', 2, { cds: ready('hogger', 'heal') }); start.enemies[0].hp = start.enemies[0].maxHp * 0.34; start.enemies[0].called = 2;
+    const start = face('hogger', 2, { cds: ready('hogger', 'heal') }); start.enemies[0].hp = start.enemies[0].maxHp * 0.34;
     const cast = watch(start, 1); const e = cast.s.enemies[0];
     expect(casting(e)).toBe(true); expect(castName(e)).toBe('Eating');
     expect(watch(cast.s, 4).s.enemies[0].hp).toBeGreaterThan(start.enemies[0].hp);
@@ -88,9 +88,10 @@ describe('the guardians', () => {
     expect(cut.ev.some(x => x.type === 'interrupted')).toBe(true); expect(cut.s.enemies[0].hp).toBeLessThanOrEqual(e.hp);
   });
 
-  it('calls his pack in once at each mark, and none the more for waiting', () => {
-    const s = face('hogger', 2, { cds: [99, 99, 99, 99] }); s.enemies[0].hp *= 0.6;
-    const r = watch(s, 6);
-    expect(r.s.enemies.filter(e => e.type === 'gnoll')).toHaveLength(3);
+  it('no boss or rare elite brings mobs in as he fights (Steve 2026-12-27: "That\'s diablo not wow like")', () => {
+    for (const g of GUARDIAN_IDS) expect(GUARDIANS[g].moves.some(m => m.kind === 'call'), g).toBe(false);
+    for (const m of RARE_MOVES) expect(m.moves.some(m => m.kind === 'call'), m.of[0]).toBe(false);
+    let s = face('hogger', 2);
+    for (const left of [0.9, 0.6, 0.3, 0.1]) { s.enemies[0].hp = s.enemies[0].maxHp * left; s = watch(s, 6).s; expect(s.enemies).toHaveLength(1); }
   });
 });

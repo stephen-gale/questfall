@@ -1,4 +1,4 @@
-/** How strong each dungeon's boss, his escort and whom he calls in are made (health and blows alike) so that all are about as hard as one another for someone in the whole
+/** How strong each dungeon's boss and his escort are made (health and blows alike) so that all are about as hard as one another for someone in the whole
  *  of the set before: their moves differ far more than their numbers, and each one gates the next (Steve 2026-12-24: "harder in
  *  difficult to require gear from the previous dungeon to comfortably finish it"). Measured, by every class: scripts/playtest/guardian.ts
  *  (`Z=all ONE=1`); a place without a row is 1. Outland's first few are easier than that: you come to them with a piece or two of Tier 3,
