@@ -8,7 +8,7 @@ export const CHANGE_LOG: LogDay[] = [
     'A grander level up, with lesser dings for achievements (purple) and new standings (green)',
     'Every zone levels with you through a range; mobs patrol, fan out round you and hit harder',
     'Townsfolk work and stand guard; one trainer building for each class in every city',
-    'Weather: rain, thunder, sandstorms and blizzards; cloud shadows, and footprints in snow',
+    'Weather, cloud shadows and footprints; trees have roots, and things sit in the ground',
     'Only your Primary fills your bar, single-target moves hit one, and debuffs show time left',
     'New Rogue abilities; dodges and parries show on the body, and weapons are put away',
     'Over 110 more landmarks, a painted zone map, and how much of each zone you\'ve done',
