@@ -211,7 +211,7 @@ def moved(f, at=(0, 0, 0), k=1.0, **r):
 
 
 # The Hearthstone's whorl, on its face: (x, y, half its width) from the tail, round and into the middle.
-WHORL = [(-.62, -.2, .015), (-.3, -.36, .07), (.08, -.36, .115), (.4, -.16, .14), (.46, .16, .135), (.24, .38, .115), (-.08, .37, .095), (-.27, .17, .08), (-.2, -.04, .066), (.02, -.08, .045), (.14, .06, .012)]
+WHORL = [(-.556, -.18, .012), (-.3, -.308, .058), (.004, -.308, .096), (.26, -.148, .116), (.308, .108, .112), (.132, .284, .096), (-.124, .276, .079), (-.276, .116, .067), (-.22, -.052, .055), (-.044, -.084, .037), (.052, .028, .01)]
 def hearthstone(m=stuff('#dcd4c6', .22, 12, 'stone', dark='#45434c', edge=1.0, amount=.8), glow=stuff('#1e90e8', 1.1, 26, 'ice', glow=.5, dark='#0a4a98', amount=1.5)):
     """A thick river stone, worn round, a blue whorl let into its face."""
     c = curve(WHORL, 44)
