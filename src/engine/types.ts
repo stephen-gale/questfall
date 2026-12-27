@@ -101,7 +101,7 @@ export interface Enemy {
   move?: number; // a guardian's: which of his moves (GuardianMove) this wind-up, strike or recovery is; none for a blow
   windT?: number; // the move's whole wind-up, s
   cds?: number[]; // seconds till he can use each of his moves again
-  called?: true; // a rival whose pet or demon has come to his side this fight
+  called?: number; // how many times he has called for help this fight
   raging?: boolean; // his enrage is on
   via?: Vec; lostT?: number; // after you out of sight: the spot on your trail it's making for, and how long it's had none (HUNT)
   lockT?: number; // interrupted: s till it can cast again (it fights in melee meanwhile)

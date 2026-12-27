@@ -5,7 +5,7 @@ import { castName, casting, newGame, step, zoneQuests } from './sim';
 import { questsFor } from './maps/pact';
 import { seedFor } from './sides';
 import { ENEMIES, TICK, bossIn, isBoss, type EnemyType } from './tuning';
-import { RARE_MOVES } from './rares';
+import { RARE_CALLS, RARE_MOVES, rareNamed, rareType } from './rares';
 import { QUESTS } from './talents';
 import { isRift, MAPS } from './maps';
 import { placesOf } from './explore';
@@ -88,10 +88,26 @@ describe('the guardians', () => {
     expect(cut.ev.some(x => x.type === 'interrupted')).toBe(true); expect(cut.s.enemies[0].hp).toBeLessThanOrEqual(e.hp);
   });
 
-  it('no boss or rare elite brings mobs in as he fights (Steve 2026-12-27: "That\'s diablo not wow like")', () => {
-    for (const g of GUARDIAN_IDS) expect(GUARDIANS[g].moves.some(m => m.kind === 'call'), g).toBe(false);
+  // Whoever summons, hatches or is joined by help in his own fight in WoW, by the wiki's page on each (Steve 2026-12-27: "it shouldn't be a general rule that they all do").
+  const CALLERS = `hogger bangalash zalazane banehollow alzzin wyrmthalak vancleeve gandling helculer araj amnennar thermaplugg archaedus rivendere
+    blackknight dimensius vazruden kargath blackstalker shaffar maladaar pathaleon warpsplinter skyriss kaelthas ymiron eregos anubarak
+    volazj sjonnir trialknight devourer ragnarros razorgorr nefarion onyxea venoxis jeklikk marlii thekall arlokk hazzarah jindoo
+    hakkarr rajax moamm buruu ayamis skeramm fankris viscidius veknilosh veklorr ourro cthunn anubrekhan maexna
+    nothh lothebb gothikk grobulus glutt kelthuzadd curattor shadearan illhooff nightbayne malchezzar olmm hydross lurkerbelow
+    morogrim vashj alar solarian kaelthass anetheron azgalor shadeakama teron reliquary illidan janalai halazzi felmyst
+    muru kiljaeden tenebron malygos zarithrian ignis xt molgeim auriaya freya mimiron algalon yoggsaron gormok
+    jaraxxus anubarakk deathwhisper overlord saurfang rotface putricide svalna lichking`.split(/\s+/);
+  it('only those who call help in WoW do, once at each mark; the rest fight alone', () => {
+    expect(GUARDIAN_IDS.filter(g => GUARDIANS[g].moves.some(m => m.kind === 'call')).sort()).toEqual([...CALLERS].sort());
     for (const m of RARE_MOVES) expect(m.moves.some(m => m.kind === 'call'), m.of[0]).toBe(false);
-    let s = face('hogger', 2);
-    for (const left of [0.9, 0.6, 0.3, 0.1]) { s.enemies[0].hp = s.enemies[0].maxHp * left; s = watch(s, 6).s; expect(s.enemies).toHaveLength(1); }
+    for (const [g, n] of [['alzzin', 4], ['herod', 0]] as const) {
+      const s = face(g, 2, { cds: [99, 99, 99, 99] }); s.enemies[0].hp *= 0.48;
+      expect(watch(s, 6).s.enemies.length - 1, g).toBe(n);
+    }
+  });
+  it.each(Object.entries(RARE_CALLS))('%s calls its help, by name', (name, call) => {
+    if (call.kind !== 'call') throw 0;
+    const s = face(rareType(rareNamed(name)!), 2, { rare: name }); s.enemies[0].hp *= call.at[0] - 0.01;
+    expect(watch(s, 2).s.enemies.filter(e => e.id !== 1).map(e => e.type)).toEqual([call.type]);
   });
 });

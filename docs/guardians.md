@@ -12,7 +12,7 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 
 | Zone | WoW's | Ours | Body | Status |
 |---|---|---|---|---|
-| Elwynn Forest | Hogger | Hogger | a body of his own | **In the game**: Rushing Charge, Head Crack, Eating |
+| Elwynn Forest | Hogger | Hogger | a body of his own | **In the game**: Rushing Charge, Head Crack, Eating, Summon Minions |
 | Duskwood | Stitches | Stitches | abomination, recoloured and grown | **In the game**: Aura of Rot, Frenzy |
 | Westfall | Foe Reaper 4000 | Foe Reaper 4000 | harvest golem, recoloured and grown | **In the game**: Reaping Whirl, Overdrive |
 | Redridge Mountains | Gath'Ilzogg | Gath'Ilzogg | the players' orc | **In the game**: Shield Rush, Sundering Blow |
@@ -20,12 +20,12 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Loch Modan | Ol' Sooty | Ol' Sooty | bear, recoloured and grown | **In the game**: Rushing Charge, Sundering Swipe |
 | Wetlands | Chieftain Nek'rosh | Chieftain Nek'rosh | the players' orc | **In the game**: Long Cut, Battle Shout |
 | Arathi Highlands | Fozruk | Fozruk | giant, recoloured and grown | **In the game**: Ground Tremor, Trample |
-| Hillsbrad Foothills | Helcular | Helcular | the players' Forsaken | **In the game**: Shadow Bolt, The Rod's Gift |
+| Hillsbrad Foothills | Helcular | Helcular | the players' Forsaken | **In the game**: Shadow Bolt, The Rod's Gift, Raise Dead |
 | Alterac Mountains | Mug'thol | Mug'thol | a body of his own | **In the game**: Ground Slam, Crown of Will |
 | The Hinterlands | Vile Priestess Hexx | Vile Priestess Hexx | the players' troll | **In the game**: Shadow Word: Pain, Greater Heal |
 | Silverpine Forest | Son of Arugal | Son of Arugal | worgen, recoloured and grown | **In the game**: Arugal's Gift, Pounce, Bloodlust |
 | Tirisfal Glades | Maggot Eye | Maggot Eye | gnoll, recoloured and grown | **In the game**: Curse of Thule, Life Harvest |
-| Western Plaguelands | Araj the Summoner | Araj the Summoner | a body of his own | **In the game**: Frostbolt, Frost Nova |
+| Western Plaguelands | Araj the Summoner | Araj the Summoner | a body of his own | **In the game**: Frostbolt, Frost Nova, Summon Berserkers |
 | Eastern Plaguelands | Nathanos Blightcaller | Nathanos Blightcaller | the players' Forsaken | **In the game**: Thrown Axe, Blight |
 | Badlands | Zaricotl | Zaricotl | roc, recoloured and grown | **In the game**: Swoop, Wing Buffet |
 | Searing Gorge | Margol the Rager | Margol the Rager | thunderlizard, recoloured and grown | **In the game**: Chained Bolt, Thunderclap, Rage |
@@ -33,13 +33,13 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Swamp of Sorrows | Somnus | Somnus | dragon, recoloured and grown | **In the game**: Acid Breath, Wing Flap |
 | Blasted Lands | Lord Kazzak | Lord Kazzak | a body of his own | **In the game**: Shadow Volley, Void Bolt, Capture Soul, Supreme |
 | Deadwind Pass | Deadwind Ogre Mage | Deadwind Ogre Mage | two-headed ogre, recoloured and grown | **In the game**: Arcane Blast, Bloodlust |
-| Stranglethorn Vale | King Bangalash | King Bangalash | tiger, recoloured and grown | **In the game**: Leaping Rush, Mangle |
+| Stranglethorn Vale | King Bangalash | King Bangalash | tiger, recoloured and grown | **In the game**: Leaping Rush, Mangle, Call of the Pride |
 | Teldrassil | Oakenscowl | Oakenscowl | treant, recoloured and grown | **In the game**: Grasping Roots, Regrowth |
 | Darkshore | Murkdeep | Murkdeep | murloc, recoloured and grown | **In the game**: Tidal Slam, Sunder Armor |
 | Ashenvale | Sharptalon | Sharptalon | hippogryph, recoloured and grown | **In the game**: Swoop, Pierce Armor |
 | Stonetalon Mountains | Besseleth | Besseleth | spider, recoloured and grown | **In the game**: Venom Sting, Web |
 | The Barrens | Warlord Krom'zar | Warlord Krom'zar | a body of his own | **In the game**: Lance Charge, Trample, Battle Shout |
-| Durotar | Zalazane | Zalazane | troll witch doctor, recoloured and grown | **In the game**: Shrink, Healing Wave |
+| Durotar | Zalazane | Zalazane | troll witch doctor, recoloured and grown | **In the game**: Shrink, Healing Wave, Raise Dead |
 | Mulgore | Arra'chea | Arra'chea | kodo, recoloured and grown | **In the game**: Rushing Charge, Thunderclap |
 | Thousand Needles | Arikara | Arikara | windserpent, recoloured and grown | **In the game**: Lightning Bolt, Enrage |
 | Desolace | Lord Azrethoc | Lord Azrethoc | a body of his own | **In the game**: Bellow, Rush, Enrage |
@@ -49,7 +49,7 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Un'Goro Crater | King Mosh | King Mosh | trex, recoloured and grown | **In the game**: Terrifying Roar, Trample, Enrage |
 | Silithus | Deathclasp | Deathclasp | scorpid, recoloured and grown | **In the game**: Knock Away, Poison |
 | Azshara | Azuregos | Azuregos | dragon, recoloured and grown | **In the game**: Manastorm, Frost Breath, Enrage |
-| Felwood | Lord Banehollow | Lord Banehollow | dreadlord, recoloured and grown | **In the game**: Carrion Swarm, Shadow Shock |
+| Felwood | Lord Banehollow | Lord Banehollow | dreadlord, recoloured and grown | **In the game**: Carrion Swarm, Shadow Shock, Summon Empowered Felhunter |
 | Winterspring | Brumeran | Brumeran | chimaera, recoloured and grown | **In the game**: Lightning Breath, Wing Buffet, Enrage |
 | Moonglade | Omen | Omen | a body of his own | **In the game**: Starfall, Pounce, Both Heads |
 
@@ -64,7 +64,7 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Zul'Drak | Overlord Drakuru | Overlord Drakuru | mossflayer, recoloured and grown | **In the game**: Shadow Bolt, Blight Crystal, Drakkari!, Overlord |
 | Sholazar Basin | King Krush | King Krush | trex, recoloured and grown | **In the game**: Rushing Charge, Tail Sweep, Ferocity |
 | The Storm Peaks | Time-Lost Proto-Drake | Time-Lost Proto-Drake | protodrake, recoloured and grown | **In the game**: Time Shift, Time Lapse, Turn Back |
-| Icecrown | The Black Knight | The Black Knight | gravewarden, recoloured and grown | **In the game**: Obliterate, Death Grip, Death and Decay |
+| Icecrown | The Black Knight | The Black Knight | gravewarden, recoloured and grown | **In the game**: Obliterate, Death Grip, Death and Decay, Army of the Dead |
 | Crystalsong Forest | Vyragosa | Vyragosa | drake, recoloured and grown | **In the game**: Frost Breath, Frost Cleave, Enrage |
 | Wintergrasp | Archavon the Stone Watcher | Archavon the Stone Watcher | giant, recoloured and grown | **In the game**: Stomp, Rock Shards, Crushing Leap, Berserk |
 
@@ -74,72 +74,72 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 |---|---|---|---|---|
 | Ragefire Chasm | Taragaman the Hungerer | Taragaman the Hungerer | a body of his own | **In the game**: Fire Nova, Uppercut |
 | Wailing Caverns | Mutanus the Devourer | Mutanus the Devourer | murloc, recoloured and grown | **In the game**: Thundercrack, Terrify, Devour |
-| The Deadmines | Edwin VanCleef | Edwin VanCleef | the players' human | **In the game**: Whirling Cutlasses, Lunge, Cornered |
+| The Deadmines | Edwin VanCleef | Edwin VanCleef | the players' human | **In the game**: Whirling Cutlasses, Lunge, Cornered, VanCleef's Allies |
 | Shadowfang Keep | Archmage Arugal | Archmage Arugal | the players' human | **In the game**: Void Bolt, Thundershock |
 | Blackfathom Deeps | Aku'mai | Aku'mai | a body of his own | **In the game**: Poison Cloud, Venom Spit, Frenzied Rage |
 | The Stockade | Bazil Thredd | Bazil Thredd | the players' human | **In the game**: Smoke Bomb, Battle Shout |
-| Gnomeregan | Mekgineer Thermaplugg | Mekgineer Thermaplugg | a body of his own | **In the game**: Steam Blast, Knock Away, Rocket |
+| Gnomeregan | Mekgineer Thermaplugg | Mekgineer Thermaplugg | a body of his own | **In the game**: Steam Blast, Knock Away, Rocket, Activate Bomb |
 | Razorfen Kraul | Charlga Razorflank | Charlga Razorflank | a body of his own | **In the game**: Chain Bolt, Renew, Bramble Burst |
 | Scarlet Monastery Graveyard | Bloodmage Thalnos | Bloodmage Thalnos | a body of his own | **In the game**: Flame Spike, Shadow Bolt |
 | Scarlet Monastery Library | Arcanist Doan | Arcanist Doan | the players' human | **In the game**: Arcane Explosion, Detonation |
 | Scarlet Monastery Armory | Herod | Herod | the players' human | **In the game**: Rushing Charge, Whirlwind, Frenzy |
 | Scarlet Monastery Cathedral | High Inquisitor Whitemane | High Inquisitor Whitemane | the players' human | **In the game**: Holy Smite, Heal |
-| Razorfen Downs | Amnennar the Coldbringer | Amnennar the Coldbringer | a body of his own | **In the game**: Frostbolt, Frost Nova |
-| Uldaman | Archaedas | Archaedas | a body of his own | **In the game**: Ground Tremor, Hammer Rush |
+| Razorfen Downs | Amnennar the Coldbringer | Amnennar the Coldbringer | a body of his own | **In the game**: Frostbolt, Frost Nova, Summon Frost Spectres |
+| Uldaman | Archaedas | Archaedas | a body of his own | **In the game**: Ground Tremor, Hammer Rush, Awaken Earthen Guardian |
 | Zul'Farrak | Chief Ukorz Sandscalp | Chief Ukorz Sandscalp | the players' troll | **In the game**: Wide Slash, Leap, Frenzy |
 | Maraudon | Princess Theradras | Princess Theradras | a body of his own | **In the game**: Dust Field, Boulder |
 | The Temple of Atal'Hakkar | Shade of Eranikus | Shade of Eranikus | dragon, recoloured and grown | **In the game**: War Stomp, Acid Breath, Thrash |
 | Blackrock Depths | Emperor Dagran Thaurissan | Emperor Dagran Thaurissan | the players' dwarf | **In the game**: Hand of Thaurissan, Hammerfall, Avatar of Flame |
-| Lower Blackrock Spire | Overlord Wyrmthalak | Overlord Wyrmthalak | armoured dragonspawn, recoloured and grown | **In the game**: Sweeping Slam, Frenzy |
+| Lower Blackrock Spire | Overlord Wyrmthalak | Overlord Wyrmthalak | armoured dragonspawn, recoloured and grown | **In the game**: Sweeping Slam, Frenzy, The Overlord's Defense |
 | Upper Blackrock Spire | General Drakkisath | General Drakkisath | a body of his own | **In the game**: Flamestrike, Conflagration, Rage |
-| Dire Maul East | Alzzin the Wildshaper | Alzzin the Wildshaper | satyr, recoloured and grown | **In the game**: Knock Away, Wither, Wild Regeneration |
+| Dire Maul East | Alzzin the Wildshaper | Alzzin the Wildshaper | satyr, recoloured and grown | **In the game**: Knock Away, Wither, Wild Regeneration, Come, Minions! |
 | Dire Maul West | Prince Tortheldrin | Prince Tortheldrin | the players' Night Elf | **In the game**: Whirlwind, Arcane Blast, Thrash |
 | Dire Maul North | King Gordok | King Gordok | a body of his own | **In the game**: Berserker Charge, War Stomp, Mortal Strike |
-| Scholomance | Darkmaster Gandling | Darkmaster Gandling | the players' Forsaken | **In the game**: Shadow Bolt, Harsh Lesson |
+| Scholomance | Darkmaster Gandling | Darkmaster Gandling | the players' Forsaken | **In the game**: Shadow Bolt, Harsh Lesson, Rise! |
 | Stratholme Main Gate | Balnazzar | Balnazzar | dreadlord, recoloured and grown | **In the game**: Mind Blast, Psychic Scream, Fury of the Legion |
 | Hellfire Peninsula | Fel Reaver | Fel Reaver | stand-in body, its own to come | **In the game**: War Stomp, Belching Smog, Ground Tremor |
 | Zangarmarsh | Boglash | Boglash | stand-in body, its own to come | **In the game**: Chain Lightning, Static Field, Trample |
 | Terokkar Forest | Terokk | Terokk | stand-in body, its own to come | **In the game**: Shadow Bolt Volley, Cleave, Chosen One, Divine Shield |
 | Nagrand | Durn the Hungerer | Durn the Hungerer | stand-in body, its own to come | **In the game**: War Stomp, Charge, Decrepit Hunger |
 | Blade's Edge | Grulloc | Grulloc | stand-in body, its own to come | **In the game**: Bone Crunch, Hurl Boulder, Grow |
-| Netherstorm | Dimensius the All-Devouring | Dimensius the All-Devouring | stand-in body, its own to come | **In the game**: Shadow Spiral, Shadow Vault, Devour |
+| Netherstorm | Dimensius the All-Devouring | Dimensius the All-Devouring | stand-in body, its own to come | **In the game**: Shadow Spiral, Shadow Vault, Devour, Spawn of Dimensius |
 | Shadowmoon Valley | Doomwalker | Doomwalker | stand-in body, its own to come | **In the game**: Overrun, Earthquake, Chain Lightning, Crush Armor |
 | Eversong Woods | Chieftain Zul'Marosh | Chieftain Zul'Marosh | the players' troll | **In the game**: Cleave, Frenzy |
 | Ghostlands | Dar'Khan Drathir | Dar'Khan Drathir | the players' Blood Elf | **In the game**: Shadow Bolt Volley, Shadow Nova |
 | Azuremyst Isle | Warlord Sriss'tiz | Warlord Sriss'tiz | naga, recoloured and grown | **In the game**: Tidal Slam, Frenzy |
 | Bloodmyst Isle | Sironas | Sironas | the eredar body of Alythess, dressed after her picture | **In the game**: Immolate, Uppercut, Feeding on the Coil |
 | Plaguelands: The Scarlet Enclave | High Inquisitor Valroth | High Inquisitor Valroth | the players' human | **In the game**: Inquisitor's Penance, Scarlet Punishment, Renew |
-| Stratholme Service Entrance | Baron Rivendare | Baron Rivendare | the players' human, in the saddle | **In the game**: Ride Down, Unholy Aura, Shadow Bolt |
-| Hellfire Ramparts | Vazruden the Herald and Nazan | Vazruden the Herald | his mount Nazan, a body of its own | **In the game**: Fireball, Cone of Fire, Bellowing Roar |
+| Stratholme Service Entrance | Baron Rivendare | Baron Rivendare | the players' human, in the saddle | **In the game**: Ride Down, Unholy Aura, Shadow Bolt, Raise Dead |
+| Hellfire Ramparts | Vazruden the Herald and Nazan | Vazruden the Herald | his mount Nazan, a body of its own | **In the game**: Fireball, Cone of Fire, Bellowing Roar, Nazan |
 | The Blood Furnace | Keli'dan the Breaker | Keli'dan the Breaker | the players' orc | **In the game**: Shadow Bolt Volley, Burning Nova |
-| The Shattered Halls | Warchief Kargath Bladefist | Warchief Kargath Bladefist | the players' orc | **In the game**: Blade Dance, Bladefist, Bloodlust |
+| The Shattered Halls | Warchief Kargath Bladefist | Warchief Kargath Bladefist | the players' orc | **In the game**: Blade Dance, Bladefist, Bloodlust, Shattered Hand Assassins |
 | The Slave Pens | Quagmirran | Quagmirran | the marsh giant, recoloured and grown | **In the game**: Acid Spray, Uppercut, Poison Volley |
-| The Underbog | The Black Stalker | The Black Stalker | the spore strider, recoloured and grown | **In the game**: Chain Lightning, Static Charge |
+| The Underbog | The Black Stalker | The Black Stalker | the spore strider, recoloured and grown | **In the game**: Chain Lightning, Static Charge, Spore Striders |
 | The Steamvault | Warlord Kalithresh | Warlord Kalithresh | a body of his own | **In the game**: Head Crack, Impale, Warlord's Rage |
-| Mana-Tombs | Nexus-Prince Shaffar | Nexus-Prince Shaffar | a body of his own | **In the game**: Frostbolt, Frost Nova |
-| Auchenai Crypts | Exarch Maladaar | Exarch Maladaar | a body of his own | **In the game**: Ribbon of Souls, Soul Scream, Stolen Soul |
+| Mana-Tombs | Nexus-Prince Shaffar | Nexus-Prince Shaffar | a body of his own | **In the game**: Frostbolt, Frost Nova, Ethereal Beacon |
+| Auchenai Crypts | Exarch Maladaar | Exarch Maladaar | a body of his own | **In the game**: Ribbon of Souls, Soul Scream, Stolen Soul, Summon Avatar |
 | Sethekk Halls | Talon King Ikiss | Talon King Ikiss | a body of his own | **In the game**: Arcane Explosion, Arcane Volley |
 | Shadow Labyrinth | Murmur | Murmur | a body of his own | **In the game**: Sonic Boom, Murmur's Touch, Resonance |
 | Old Hillsbrad Foothills | Epoch Hunter | Epoch Hunter | the drake, in the Infinite coat | **In the game**: Sand Breath, Wing Buffet |
 | The Black Morass | Aeonus | Aeonus | the dragon, in the Infinite coat | **In the game**: Sand Breath, Cleave, Time Stop |
-| The Mechanar | Pathaleon the Calculator | Pathaleon the Calculator | a body of his own | **In the game**: Arcane Torrent, Mana Tap, Arcane Bolt |
-| The Botanica | Warp Splinter | Warp Splinter | a body of his own | **In the game**: War Stomp, Arcane Volley, Drink the Saplings |
-| The Arcatraz | Harbinger Skyriss | Harbinger Skyriss | a body of his own | **In the game**: Mind Rend, Fear |
-| Magisters' Terrace | Kael'thas Sunstrider | Kael'thas Sunstrider | a body of his own | **In the game**: Pyroblast, Flame Strike, Gravity Lapse |
+| The Mechanar | Pathaleon the Calculator | Pathaleon the Calculator | a body of his own | **In the game**: Arcane Torrent, Mana Tap, Arcane Bolt, Summon Nether Wraiths |
+| The Botanica | Warp Splinter | Warp Splinter | a body of his own | **In the game**: War Stomp, Arcane Volley, Drink the Saplings, Summon Saplings |
+| The Arcatraz | Harbinger Skyriss | Harbinger Skyriss | a body of his own | **In the game**: Mind Rend, Fear, Harbinger's Illusion |
+| Magisters' Terrace | Kael'thas Sunstrider | Kael'thas Sunstrider | a body of his own | **In the game**: Pyroblast, Flame Strike, Gravity Lapse, Summon Phoenix |
 | Utgarde Keep | Ingvar the Plunderer | Ingvar the Plunderer | a body of his own | **In the game**: Smash, Staggering Roar, Annhylde's Call |
-| Utgarde Pinnacle | King Ymiron | King Ymiron | a body of his own | **In the game**: Dark Slash, Bane, Spirit Strike |
+| Utgarde Pinnacle | King Ymiron | King Ymiron | a body of his own | **In the game**: Dark Slash, Bane, Spirit Strike, Summon Avenging Spirits |
 | The Nexus | Keristrasza | Keristrasza | a body of her own | **In the game**: Crystalfire Breath, Intense Cold, Crystallize |
-| The Oculus | Ley-Guardian Eregos | Ley-Guardian Eregos | a body of his own | **In the game**: Arcane Volley, Planar Shift, Enraged Assault |
-| Azjol-Nerub | Anub'arak | Anub'arak | a body of his own | **In the game**: Pound, Impaling Spines, Leeching Swarm |
-| Ahn'kahet | Herald Volazj | Herald Volazj | the Forgotten One's, in violet | **In the game**: Mind Flay, Shadow Bolt Volley, Shiver |
+| The Oculus | Ley-Guardian Eregos | Ley-Guardian Eregos | a body of his own | **In the game**: Arcane Volley, Planar Shift, Enraged Assault, Ley-Whelps |
+| Azjol-Nerub | Anub'arak | Anub'arak | a body of his own | **In the game**: Pound, Impaling Spines, Leeching Swarm, Carrion Beetles |
+| Ahn'kahet | Herald Volazj | Herald Volazj | the Forgotten One's, in violet | **In the game**: Mind Flay, Shadow Bolt Volley, Shiver, Insanity |
 | Drak'Tharon Keep | The Prophet Tharon'ja | The Prophet Tharon'ja | a body of his own | **In the game**: Lightning Breath, Curse of Life, Poison Cloud |
 | The Violet Hold | Cyanigosa | Cyanigosa | a body of her own | **In the game**: Blizzard Breath, Arcane Vacuum, Tail Sweep |
 | Gundrak | Gal'darah | Gal'darah | the players' troll | **In the game**: Stampede, Whirling Slash, Rhino's Blood |
-| Halls of Stone | Sjonnir The Ironshaper | Sjonnir The Ironshaper | the players' dwarf | **In the game**: Lightning Ring, Chain Lightning |
+| Halls of Stone | Sjonnir The Ironshaper | Sjonnir The Ironshaper | the players' dwarf | **In the game**: Lightning Ring, Chain Lightning, Forged Iron |
 | Halls of Lightning | Loken | Loken | a body of his own | **In the game**: Lightning Nova, Arc Lightning, Pulsing Shockwave |
 | The Culling of Stratholme | Mal'Ganis | Mal'Ganis | a body of his own | **In the game**: Mind Blast, Carrion Swarm, Sleep, Vampiric Touch |
-| Trial of the Champion | The Black Knight | The Black Knight | the players' human | **In the game**: Icy Touch, Death's Respite, No Flesh Left |
-| The Forge of Souls | Devourer of Souls | Devourer of Souls | a body of his own | **In the game**: Phantom Blast, Wailing Souls, Well of Souls |
+| Trial of the Champion | The Black Knight | The Black Knight | the players' human | **In the game**: Icy Touch, Death's Respite, No Flesh Left, Army of the Dead |
+| The Forge of Souls | Devourer of Souls | Devourer of Souls | a body of his own | **In the game**: Phantom Blast, Wailing Souls, Well of Souls, Unleashed Souls |
 | Pit of Saron | Scourgelord Tyrannus | Scourgelord Tyrannus | a body of his own | **In the game**: Forceful Smash, Icy Blast, Unholy Power |
 | Halls of Reflection | Marwyn | Marwyn | the players' Forsaken | **In the game**: Obliterate, Well of Corruption, Shared Suffering |
 
@@ -158,66 +158,66 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | Molten Core | Sulfuron Harbinger | Sulfuron Harbinger | flamewaker in his own coat, grown | **In the game**: Flame Spear, Demoralizing Shout, Dark Mending |
 | Molten Core | Golemagg the Incinerator | Golemagg the Incinerator | moulten giant, grown | **In the game**: Pyroblast, Earthquake |
 | Molten Core | Majordomo Executus | Majordomo Executus | flamewaker in his own coat, grown | **In the game**: Aegis of the Firelord, Blast Wave |
-| Molten Core | Ragnaros | Ragnaros | a body of his own | **In the game**: Wrath of Ragnaros, Magma Blast, Elemental Fire |
-| Blackwing Lair | Razorgore the Untamed | Razorgore the Untamed | dragonspawn (talonwing), recoloured and grown | **In the game**: War Stomp, Fireball Volley |
+| Molten Core | Ragnaros | Ragnaros | a body of his own | **In the game**: Wrath of Ragnaros, Magma Blast, Elemental Fire, Sons of Flame |
+| Blackwing Lair | Razorgore the Untamed | Razorgore the Untamed | dragonspawn (talonwing), recoloured and grown | **In the game**: War Stomp, Fireball Volley, The Hatchery Guard |
 | Blackwing Lair | Vaelastrasz the Corrupt | Vaelastrasz the Corrupt | a body of his own | **In the game**: Flame Breath, Burning Adrenaline, Tail Sweep |
 | Blackwing Lair | Broodlord Lashlayer | Broodlord Lashlayer | drakonid (talonguard), recoloured and grown | **In the game**: Blast Wave, Mortal Strike, Knock Away |
 | Blackwing Lair | Firemaw | Firemaw | drake, recoloured and grown | **In the game**: Shadow Flame, Flame Buffet, Wing Buffet |
 | Blackwing Lair | Ebonroc | Ebonroc | drake, recoloured and grown | **In the game**: Shadow Flame, Shadow of Ebonroc, Wing Buffet |
 | Blackwing Lair | Flamegor | Flamegor | drake, recoloured and grown | **In the game**: Shadow Flame, Fire Nova, Frenzy |
 | Blackwing Lair | Chromaggus | Chromaggus | a body of his own | **In the game**: Incinerate, Frost Burn, Corrosive Acid, Frenzy |
-| Blackwing Lair | Nefarian | Nefarian | a body of his own | **In the game**: Shadow Flame, Bellowing Roar, Veil of Shadow |
-| Onyxia's Lair | Onyxia | Onyxia | a body of her own | **In the game**: Deep Breath, Wing Buffet, Bellowing Roar |
-| Zul'Gurub | High Priest Venoxis | High Priest Venoxis | troll priest's robes in a coat of their own, grown | **In the game**: Holy Nova, Venom Spit, Serpent Form |
-| Zul'Gurub | High Priestess Jeklik | High Priestess Jeklik | terrorfiend, recoloured: the bat she turns into | **In the game**: Sonic Burst, Swoop, Great Heal |
-| Zul'Gurub | High Priestess Mar'li | High Priestess Mar'li | troll priest's robes in a coat of their own, grown | **In the game**: Poison Volley, Enveloping Webs |
-| Zul'Gurub | High Priest Thekal | High Priest Thekal | troll priest's robes in a coat of their own, grown | **In the game**: Mortal Cleave, Tiger's Pounce, Tiger Form |
-| Zul'Gurub | High Priestess Arlokk | High Priestess Arlokk | the players' troll | **In the game**: Whirlwind, Ravage |
+| Blackwing Lair | Nefarian | Nefarian | a body of his own | **In the game**: Shadow Flame, Bellowing Roar, Veil of Shadow, The Bone Constructs |
+| Onyxia's Lair | Onyxia | Onyxia | a body of her own | **In the game**: Deep Breath, Wing Buffet, Bellowing Roar, Onyxian Whelps |
+| Zul'Gurub | High Priest Venoxis | High Priest Venoxis | troll priest's robes in a coat of their own, grown | **In the game**: Holy Nova, Venom Spit, Serpent Form, Summon Parasitic Serpent |
+| Zul'Gurub | High Priestess Jeklik | High Priestess Jeklik | terrorfiend, recoloured: the bat she turns into | **In the game**: Sonic Burst, Swoop, Great Heal, Bloodseeker Bats |
+| Zul'Gurub | High Priestess Mar'li | High Priestess Mar'li | troll priest's robes in a coat of their own, grown | **In the game**: Poison Volley, Enveloping Webs, Hatch Eggs |
+| Zul'Gurub | High Priest Thekal | High Priest Thekal | troll priest's robes in a coat of their own, grown | **In the game**: Mortal Cleave, Tiger's Pounce, Tiger Form, Zulian Tigers |
+| Zul'Gurub | High Priestess Arlokk | High Priestess Arlokk | the players' troll | **In the game**: Whirlwind, Ravage, Zulian Prowlers |
 | Zul'Gurub | Bloodlord Mandokir | Bloodlord Mandokir | the players' troll, in the saddle | **In the game**: Charge, Threatening Gaze, Overpower |
 | Zul'Gurub | Gri'lek | Gri'lek | dire troll, recoloured and grown | **In the game**: Avatar, Ground Tremor, Entangling Roots |
-| Zul'Gurub | Hazza'rah | Hazza'rah | troll priest's robes in a coat of their own, grown | **In the game**: Chain Burn, Sleep |
+| Zul'Gurub | Hazza'rah | Hazza'rah | troll priest's robes in a coat of their own, grown | **In the game**: Chain Burn, Sleep, Nightmare Illusions |
 | Zul'Gurub | Renataki | Renataki | drakkari troll's body in his own coat, grown | **In the game**: Ambush, Thousand Blades, Frenzy |
 | Zul'Gurub | Gahz'ranka | Gahz'ranka | the hydra Akumei, recoloured | **In the game**: Frost Breath, Massive Geyser, Slam |
-| Zul'Gurub | Jin'do the Hexxer | Jin'do the Hexxer | the players' troll | **In the game**: Hex, Delusions of Jin'do, Powerful Healing Ward |
-| Zul'Gurub | Hakkar | Hakkar | a body of his own | **In the game**: Blood Siphon, Corrupted Blood, Cause Insanity |
+| Zul'Gurub | Jin'do the Hexxer | Jin'do the Hexxer | the players' troll | **In the game**: Hex, Delusions of Jin'do, Powerful Healing Ward, Shades of Jin'do |
+| Zul'Gurub | Hakkar | Hakkar | a body of his own | **In the game**: Blood Siphon, Corrupted Blood, Cause Insanity, Sons of Hakkar |
 | Ruins of Ahn'Qiraj | Kurinnaxx | Kurinnaxx | a body of his own | **In the game**: Sand Trap, Mortal Wound, Frenzy |
-| Ruins of Ahn'Qiraj | General Rajaxx | General Rajaxx | qiraji warrior in his own coat, grown | **In the game**: Thundercrash, Backhand |
-| Ruins of Ahn'Qiraj | Moam | Moam | obsidian destroyer in his own coat, grown | **In the game**: Arcane Eruption, Trample |
-| Ruins of Ahn'Qiraj | Buru the Gorger | Buru the Gorger | a body of his own | **In the game**: Gathering Speed, Creeping Plague |
-| Ruins of Ahn'Qiraj | Ayamiss the Hunter | Ayamiss the Hunter | a body of his own | **In the game**: Stinger Spray, Poison Cloud |
+| Ruins of Ahn'Qiraj | General Rajaxx | General Rajaxx | qiraji warrior in his own coat, grown | **In the game**: Thundercrash, Backhand, Wave upon Wave |
+| Ruins of Ahn'Qiraj | Moam | Moam | obsidian destroyer in his own coat, grown | **In the game**: Arcane Eruption, Trample, Mana Fiends |
+| Ruins of Ahn'Qiraj | Buru the Gorger | Buru the Gorger | a body of his own | **In the game**: Gathering Speed, Creeping Plague, Hatchlings |
+| Ruins of Ahn'Qiraj | Ayamiss the Hunter | Ayamiss the Hunter | a body of his own | **In the game**: Stinger Spray, Poison Cloud, Larvae |
 | Ruins of Ahn'Qiraj | Ossirian the Unscarred | Ossirian the Unscarred | anubisath, recoloured and grown | **In the game**: War Stomp, Curse of Tongues, Strength of Ossirian |
-| Temple of Ahn'Qiraj | The Prophet Skeram | The Prophet Skeram | qiraji mindslayer in his own coat, grown | **In the game**: Arcane Explosion, Earth Shock |
+| Temple of Ahn'Qiraj | The Prophet Skeram | The Prophet Skeram | qiraji mindslayer in his own coat, grown | **In the game**: Arcane Explosion, Earth Shock, Split Images |
 | Temple of Ahn'Qiraj | Lord Kri | Lord Kri | the horned beetle, in orange | **In the game**: Toxic Volley, Cleave, Toxic Vapors |
 | Temple of Ahn'Qiraj | Princess Yauj | Princess Yauj | the horned beetle, in blue | **In the game**: Fear, Great Heal |
 | Temple of Ahn'Qiraj | Vem | Vem | the horned beetle, in red | **In the game**: Berserker Charge, Knockdown, Vengeance |
 | Temple of Ahn'Qiraj | Battleguard Sartura | Battleguard Sartura | qiraji swarmguard in her own coat, grown | **In the game**: Whirlwind, Sundering Cleave |
-| Temple of Ahn'Qiraj | Fankriss the Unyielding | Fankriss the Unyielding | Kurinnaxx's body in his own coat | **In the game**: Mortal Wound, Entangle |
-| Temple of Ahn'Qiraj | Viscidus | Viscidus | ooze, recoloured and grown | **In the game**: Poison Bolt Volley, Toxic Slime |
+| Temple of Ahn'Qiraj | Fankriss the Unyielding | Fankriss the Unyielding | Kurinnaxx's body in his own coat | **In the game**: Mortal Wound, Entangle, Spawn of Fankriss |
+| Temple of Ahn'Qiraj | Viscidus | Viscidus | ooze, recoloured and grown | **In the game**: Poison Bolt Volley, Toxic Slime, Globs of Viscidus |
 | Temple of Ahn'Qiraj | Princess Huhuran | Princess Huhuran | Ayamiss's body in her own coat | **In the game**: Wyvern Sting, Acid Spit, Berserk |
-| Temple of Ahn'Qiraj | Emperor Vek'nilash | Emperor Vek'nilash | a body of his own | **In the game**: Unbalancing Strike, Uppercut, Heal Brother |
-| Temple of Ahn'Qiraj | Emperor Vek'lor | Emperor Vek'lor | a body of his own | **In the game**: Shadow Bolt, Blizzard, Arcane Burst |
-| Temple of Ahn'Qiraj | Ouro | Ouro | a body of his own | **In the game**: Sand Blast, Sweep, Boulder |
-| Temple of Ahn'Qiraj | C'Thun | C'Thun | a body of his own | **In the game**: Eye Beam, Dark Glare, Giant Claw |
-| Naxxramas | Anub'Rekhan | Anub'Rekhan | Anub'arak's body in blue and salmon | **In the game**: Impale, Locust Swarm |
+| Temple of Ahn'Qiraj | Emperor Vek'nilash | Emperor Vek'nilash | a body of his own | **In the game**: Unbalancing Strike, Uppercut, Heal Brother, Mutate Bug |
+| Temple of Ahn'Qiraj | Emperor Vek'lor | Emperor Vek'lor | a body of his own | **In the game**: Shadow Bolt, Blizzard, Arcane Burst, Explode Bug |
+| Temple of Ahn'Qiraj | Ouro | Ouro | a body of his own | **In the game**: Sand Blast, Sweep, Boulder, Dirt Mounds |
+| Temple of Ahn'Qiraj | C'Thun | C'Thun | a body of his own | **In the game**: Eye Beam, Dark Glare, Giant Claw, Eye Tentacles |
+| Naxxramas | Anub'Rekhan | Anub'Rekhan | Anub'arak's body in blue and salmon | **In the game**: Impale, Locust Swarm, Crypt Guards |
 | Naxxramas | Grand Widow Faerlina | Grand Widow Faerlina | the players' human | **In the game**: Poison Bolt Volley, Rain of Fire, Frenzy |
-| Naxxramas | Maexxna | Maexxna | a body of her own | **In the game**: Web Spray, Necrotic Poison, Enrage |
-| Naxxramas | Noth the Plaguebringer | Noth the Plaguebringer | the players' human | **In the game**: Curse of the Plaguebringer, Cripple, My Soldiers! |
+| Naxxramas | Maexxna | Maexxna | a body of her own | **In the game**: Web Spray, Necrotic Poison, Enrage, Spiderlings |
+| Naxxramas | Noth the Plaguebringer | Noth the Plaguebringer | the players' human | **In the game**: Curse of the Plaguebringer, Cripple, My Soldiers!, Rise, My Soldiers! |
 | Naxxramas | Heigan the Unclean | Heigan the Unclean | the players' Forsaken | **In the game**: Eruption, Decrepit Fever, Spell Disruption |
-| Naxxramas | Loatheb | Loatheb | the bog lurker's body in straw and tan, grown | **In the game**: Necrotic Aura, Inevitable Doom |
+| Naxxramas | Loatheb | Loatheb | the bog lurker's body in straw and tan, grown | **In the game**: Necrotic Aura, Inevitable Doom, Spores |
 | Naxxramas | Instructor Razuvious | Instructor Razuvious | the players' human | **In the game**: Disrupting Shout, Unbalancing Strike, Jagged Knife |
-| Naxxramas | Gothik the Harvester | Gothik the Harvester | Heigan's body in blue and black | **In the game**: Shadow Bolt, Harvest Soul |
+| Naxxramas | Gothik the Harvester | Gothik the Harvester | Heigan's body in blue and black | **In the game**: Shadow Bolt, Harvest Soul, The Unrelenting |
 | Naxxramas | Thane Korth'azz | Thane Korth'azz | the players' dwarf, in the saddle | **In the game**: Meteor, Trample, Mark of Korth'azz |
 | Naxxramas | Lady Blaumeux | Lady Blaumeux | the players' human, in the saddle | **In the game**: Void Zone, Shadow Bolt, Mark of Blaumeux |
 | Naxxramas | Sir Zeliek | Sir Zeliek | the players' human, in the saddle | **In the game**: Holy Wrath, Holy Bolt, Mark of Zeliek |
 | Naxxramas | Baron Rivendare | Baron Rivendare | the players' human, in the saddle | **In the game**: Unholy Shadow, Deathcharge, Mark of Rivendare, Unholy Aura |
 | Naxxramas | Patchwerk | Patchwerk | a body of his own | **In the game**: Hateful Strike, Frenzy |
-| Naxxramas | Grobbulus | Grobbulus | a body of his own | **In the game**: Poison Cloud, Slime Spray, Mutating Injection |
-| Naxxramas | Gluth | Gluth | a body of his own | **In the game**: Decimate, Mortal Wound, Zombie Chow, Enrage |
+| Naxxramas | Grobbulus | Grobbulus | a body of his own | **In the game**: Poison Cloud, Slime Spray, Mutating Injection, Fallout Slimes |
+| Naxxramas | Gluth | Gluth | a body of his own | **In the game**: Decimate, Mortal Wound, Zombie Chow, Enrage, Dinner |
 | Naxxramas | Stalagg | Stalagg | Feugen's body, bloodier | **In the game**: Power Surge, War Stomp |
 | Naxxramas | Feugen | Feugen | a body of his own | **In the game**: Static Field, War Stomp |
 | Naxxramas | Thaddius | Thaddius | a body of his own | **In the game**: Polarity Shift, Chain Lightning, Berserk |
 | Naxxramas | Sapphiron | Sapphiron | the frost wyrm in deep blue | **In the game**: Frost Breath, Blizzard, Life Drain, Icebolt |
-| Naxxramas | Kel'Thuzad | Kel'Thuzad | a body of his own | **In the game**: Frostbolt, Shadow Fissure, Frost Blast |
+| Naxxramas | Kel'Thuzad | Kel'Thuzad | a body of his own | **In the game**: Frostbolt, Shadow Fissure, Frost Blast, Soldiers of the Frozen Wastes |
 | Karazhan | Hyakiss the Lurker | Hyakiss the Lurker | the spider's body in new colours | **In the game**: Hyakiss's Web, Acidic Fangs |
 | Karazhan | Shadikith the Glider | Shadikith the Glider | the bat's body in new colours | **In the game**: Sonic Burst, Dive, Wing Buffet |
 | Karazhan | Rokad the Ravage | Rokad the Ravager | the firehound's body in new colours | **In the game**: Ravage, Pounce |
@@ -227,118 +227,118 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | Karazhan | The Big Bad Wolf | The Big Bad Wolf | the worgen's body in new colours | **In the game**: Run Away, Little One, Terrifying Howl, Wide Swipe |
 | Karazhan | The Crone | The Crone | the players' human | **In the game**: Chain Lightning, Cyclone |
 | Karazhan | Romulo and Julianne | Romulo and Julianne | the players' human | **In the game**: Backward Lunge, Poisoned Thrust, Daring |
-| Karazhan | The Curator | The Curator | the Arcane Protector's body in new colours | **In the game**: Hateful Bolt, Arcane Infusion, Evocation |
-| Karazhan | Shade of Aran | Shade of Aran | the players' human | **In the game**: Flame Wreath, Arcane Explosion, Frostbolt, Circular Blizzard |
-| Karazhan | Terestian Illhoof | Terestian Illhoof | a body of his own | **In the game**: Shadow Bolt, Sacrifice |
+| Karazhan | The Curator | The Curator | the Arcane Protector's body in new colours | **In the game**: Hateful Bolt, Arcane Infusion, Evocation, Astral Flares |
+| Karazhan | Shade of Aran | Shade of Aran | the players' human | **In the game**: Flame Wreath, Arcane Explosion, Frostbolt, Circular Blizzard, Conjured Elementals |
+| Karazhan | Terestian Illhoof | Terestian Illhoof | a body of his own | **In the game**: Shadow Bolt, Sacrifice, Kil'rek and Friends |
 | Karazhan | Netherspite | Netherspite | the netherdrake's body in new colours | **In the game**: Netherbreath, Void Zone, Nether Burn, Nether Infusion |
 | Karazhan | Warchief Blackhand | Warchief Blackhand | the players' orc | **In the game**: Vicious Strike, Weapon Deflection |
-| Karazhan | Nightbane | Nightbane | the frostwyrm's body in new colours | **In the game**: Charred Earth, Bellowing Roar, Smoking Blast |
-| Karazhan | Prince Malchezaar | Prince Malchezaar | a body of his own | **In the game**: Enfeeble, Shadow Nova, Gorehowl |
+| Karazhan | Nightbane | Nightbane | the frostwyrm's body in new colours | **In the game**: Charred Earth, Bellowing Roar, Smoking Blast, Rain of Bones |
+| Karazhan | Prince Malchezaar | Prince Malchezaar | a body of his own | **In the game**: Enfeeble, Shadow Nova, Gorehowl, All Realities |
 | Gruul's Lair | Krosh Firehand | Krosh Firehand | the twinmage's body in new colours | **In the game**: Greater Fireball, Blast Wave |
-| Gruul's Lair | Olm the Summoner | Olm the Summoner | the twinmage's body in new colours | **In the game**: Death Coil, Dark Decay |
+| Gruul's Lair | Olm the Summoner | Olm the Summoner | the twinmage's body in new colours | **In the game**: Death Coil, Dark Decay, Wild Fel Stalker |
 | Gruul's Lair | Kiggler the Crazed | Kiggler the Crazed | the twinmage's body in new colours | **In the game**: Lightning Bolt, Greater Polymorph, Arcane Explosion |
 | Gruul's Lair | Blindeye the Seer | Blindeye the Seer | the twinmage's body in new colours | **In the game**: Prayer of Healing, Greater Power Word: Shield |
 | Gruul's Lair | High King Maulgar | High King Maulgar | a body of his own | **In the game**: Arcing Smash, Whirlwind, Flurry, Berserker Charge |
 | Gruul's Lair | Gruul the Dragonkiller | Gruul the Dragonkiller | the gronn's body in new colours | **In the game**: Shatter, Cave In, Hurtful Strike, Growth |
 | Magtheridon's Lair | Magtheridon | Magtheridon | a body of his own | **In the game**: Blast Nova, Quake, Cleave, The Walls Tremble |
-| Serpentshrine Cavern | Hydross the Unstable | Hydross the Unstable | the water elemental's body in new colours | **In the game**: Water Tomb, Vile Sludge, Mark of Corruption |
-| Serpentshrine Cavern | The Lurker Below | The Lurker Below | a body of its own | **In the game**: Spout, Whirl, Geyser |
+| Serpentshrine Cavern | Hydross the Unstable | Hydross the Unstable | the water elemental's body in new colours | **In the game**: Water Tomb, Vile Sludge, Mark of Corruption, Spawn of Hydross |
+| Serpentshrine Cavern | The Lurker Below | The Lurker Below | a body of its own | **In the game**: Spout, Whirl, Geyser, Coilfang Ambushers |
 | Serpentshrine Cavern | Leotheras the Blind | Leotheras the Blind | a body of his own | **In the game**: Whirlwind, Chaos Blast, Insidious Whisper, The Demon Within |
 | Serpentshrine Cavern | Fathom-Lord Karathress | Fathom-Lord Karathress | Kalithresh's body, reworked | **In the game**: Cataclysmic Bolt, Sear Nova, Blessing of the Tides |
-| Serpentshrine Cavern | Morogrim Tidewalker | Morogrim Tidewalker | the sea giant's body in new colours | **In the game**: Tidal Wave, Watery Grave, Earthquake |
-| Serpentshrine Cavern | Lady Vashj | Lady Vashj | a body of her own | **In the game**: Shock Blast, Entangle, Forked Lightning, Static Charge |
-| Tempest Keep | Al'ar | Al'ar | a body of his own | **In the game**: Flame Quills, Flame Patch, Dive Bomb, Rebirth |
+| Serpentshrine Cavern | Morogrim Tidewalker | Morogrim Tidewalker | the sea giant's body in new colours | **In the game**: Tidal Wave, Watery Grave, Earthquake, Tidewalkers |
+| Serpentshrine Cavern | Lady Vashj | Lady Vashj | a body of her own | **In the game**: Shock Blast, Entangle, Forked Lightning, Static Charge, To Me, My Children |
+| Tempest Keep | Al'ar | Al'ar | a body of his own | **In the game**: Flame Quills, Flame Patch, Dive Bomb, Rebirth, Embers |
 | Tempest Keep | Void Reaver | Void Reaver | the Fel Reaver's body in new colours | **In the game**: Pounding, Arcane Orb, Knock Away |
-| Tempest Keep | High Astromancer Solarian | High Astromancer Solarian | a body of her own | **In the game**: Wrath of the Astromancer, Blinding Light, Arcane Missiles |
+| Tempest Keep | High Astromancer Solarian | High Astromancer Solarian | a body of her own | **In the game**: Wrath of the Astromancer, Blinding Light, Arcane Missiles, Solarium Agents |
 | Tempest Keep | Thaladred the Darkener | Thaladred the Darkener | a body of his own | **In the game**: Psychic Blow, Rend, Fixed Gaze |
 | Tempest Keep | Lord Sanguinar | Lord Sanguinar | a body of his own | **In the game**: Bellowing Roar, Crimson Hammer, Blood for Blood |
 | Tempest Keep | Grand Astromancer Capernian | Grand Astromancer Capernian | a body of her own | **In the game**: Conflagration, Arcane Burst |
 | Tempest Keep | Master Engineer Telonicus | Master Engineer Telonicus | a body of his own | **In the game**: Bomb, Remote Toy, Shrapnel |
-| Tempest Keep | Kael'thas Sunstrider | Kael'thas Sunstrider | Kael'thas's body in new colours | **In the game**: Pyroblast, Flamestrike, Gravity Lapse, Power Beyond |
+| Tempest Keep | Kael'thas Sunstrider | Kael'thas Sunstrider | Kael'thas's body in new colours | **In the game**: Pyroblast, Flamestrike, Gravity Lapse, Power Beyond, Phoenix |
 | Hyjal Summit | Rage Winterchill | Rage Winterchill | Amnennar's body in new colours | **In the game**: Death & Decay, Frost Nova, Icebolt |
-| Hyjal Summit | Anetheron | Anetheron | the dreadlord's body in new colours | **In the game**: Carrion Swarm, Sleep, Vampiric Aura |
+| Hyjal Summit | Anetheron | Anetheron | the dreadlord's body in new colours | **In the game**: Carrion Swarm, Sleep, Vampiric Aura, Towering Infernal |
 | Hyjal Summit | Kaz'rogal | Kaz'rogal | Kazzak's body with a great sword | **In the game**: Malevolent Cleave, War Stomp, Mark of Kaz'rogal |
-| Hyjal Summit | Azgalor | Azgalor | Magtheridon's body in new colours | **In the game**: Rain of Fire, Howl of Azgalor, Cleave |
+| Hyjal Summit | Azgalor | Azgalor | Magtheridon's body in new colours | **In the game**: Rain of Fire, Howl of Azgalor, Cleave, Doom |
 | Hyjal Summit | Archimonde | Archimonde | a body of his own | **In the game**: Finger of Death, Air Burst, Doomfire, Fear |
 | The Black Temple | High Warlord Naj'entus | High Warlord Naj'entus | a body of his own | **In the game**: Impaling Spine, Needle Spine, Tidal Burst |
 | The Black Temple | Supremus | Supremus | a body of its own | **In the game**: Hateful Strike, Molten Flame, Fixated, Volcano |
-| The Black Temple | Shade of Akama | Shade of Akama | Akama's body, in shadow | **In the game**: Shadow Cleave, Broken Bonds |
-| The Black Temple | Teron Gorefiend | Teron Gorefiend | the players' Forsaken | **In the game**: Crushing Shadows, Incinerate, Shadow of Death |
+| The Black Temple | Shade of Akama | Shade of Akama | Akama's body, in shadow | **In the game**: Shadow Cleave, Broken Bonds, Ashtongue Defenders |
+| The Black Temple | Teron Gorefiend | Teron Gorefiend | the players' Forsaken | **In the game**: Crushing Shadows, Incinerate, Shadow of Death, Shadowy Constructs |
 | The Black Temple | Gurtogg Bloodboil | Gurtogg Bloodboil | the players' orc | **In the game**: Bloodboil, Arcing Smash, Fel Rage |
-| The Black Temple | Reliquary of Souls | Reliquary of Souls | a body of its own | **In the game**: Aura of Suffering, Deaden, Soul Scream |
+| The Black Temple | Reliquary of Souls | Reliquary of Souls | a body of its own | **In the game**: Aura of Suffering, Deaden, Soul Scream, Enslaved Souls |
 | The Black Temple | Mother Shahraz | Mother Shahraz | the shivarra's body in new colours | **In the game**: Saber Lash, Fatal Attraction, Sinful Beam, Frenzy |
 | The Black Temple | Gathios the Shatterer | Gathios the Shatterer | a body of his own | **In the game**: Consecration, Hammer of Justice |
 | The Black Temple | High Nethermancer Zerevor | High Nethermancer Zerevor | a body of his own | **In the game**: Flamestrike, Blizzard |
 | The Black Temple | Lady Malande | Lady Malande | a body of her own | **In the game**: Empowered Smite, Circle of Healing |
 | The Black Temple | Veras Darkshadow | Veras Darkshadow | a body of his own | **In the game**: Deadly Poison, Vanish |
-| The Black Temple | Illidan Stormrage | Illidan Stormrage | a body of his own | **In the game**: Shear, Flame Crash, Eye Blast, The Demon Within |
+| The Black Temple | Illidan Stormrage | Illidan Stormrage | a body of his own | **In the game**: Shear, Flame Crash, Eye Blast, The Demon Within, Flames of Azzinoth |
 | Zul'Aman | Akil'zon | Akil'zon | the players' troll | **In the game**: Gust of Wind, Call Lightning, Electrical Storm |
 | Zul'Aman | Nalorakk | Nalorakk | the players' troll | **In the game**: Surge, Brutal Swipe, Shape of the Bear |
-| Zul'Aman | Jan'alai | Jan'alai | the players' troll | **In the game**: Flame Breath, Fire Bombs |
-| Zul'Aman | Halazzi | Halazzi | the players' troll | **In the game**: Saber Lash, Earth Shock |
+| Zul'Aman | Jan'alai | Jan'alai | the players' troll | **In the game**: Flame Breath, Fire Bombs, Hatch All Eggs |
+| Zul'Aman | Halazzi | Halazzi | the players' troll | **In the game**: Saber Lash, Earth Shock, Spirit of the Lynx |
 | Zul'Aman | Hex Lord Malacrass | Hex Lord Malacrass | the players' troll | **In the game**: Spirit Bolts, Siphon Soul, Drain Power |
 | Zul'Aman | Zul'jin | Zul'jin | the players' troll | **In the game**: Whirlwind, Creeping Paralysis, Lightning Storm, Shape of the Dragonhawk |
 | Sunwell Plateau | Kalecgos | Kalecgos | a body of his own | **In the game**: Frost Breath, Arcane Buffet, Tail Lash |
 | Sunwell Plateau | Sathrovarr the Corruptor | Sathrovarr the Corruptor | a body of his own | **In the game**: Curse of Boundless Agony, Shadow Bolt, Corrupting Strike |
 | Sunwell Plateau | Brutallus | Brutallus | a body of his own | **In the game**: Meteor Slash, Burn, Stomp |
-| Sunwell Plateau | Felmyst | Felmyst | the frostwyrm's body in new colours | **In the game**: Gas Nova, Fog of Corruption |
+| Sunwell Plateau | Felmyst | Felmyst | the frostwyrm's body in new colours | **In the game**: Gas Nova, Fog of Corruption, Unyielding Dead |
 | Sunwell Plateau | Grand Warlock Alythess | Grand Warlock Alythess | a body of her own | **In the game**: Conflagration, Blaze |
 | Sunwell Plateau | Lady Sacrolash | Lady Sacrolash | her sister's body in violet | **In the game**: Shadow Nova, Confounding Blow |
-| Sunwell Plateau | M'uru | M'uru | a body of its own | **In the game**: Negative Energy, Darkness |
+| Sunwell Plateau | M'uru | M'uru | a body of its own | **In the game**: Negative Energy, Darkness, Void Sentinels |
 | Sunwell Plateau | Entropius | Entropius | a body of its own | **In the game**: Singularity, Negative Energy, Collapse |
-| Sunwell Plateau | Kil'jaeden | Kil'jaeden | a body of his own | **In the game**: Legion Lightning, Fire Bloom, Darkness of a Thousand Souls |
-| The Obsidian Sanctum | Tenebron | Tenebron | the drake's body in twilight colours | **In the game**: Shadow Breath, Shadow Fissure |
+| Sunwell Plateau | Kil'jaeden | Kil'jaeden | a body of his own | **In the game**: Legion Lightning, Fire Bloom, Darkness of a Thousand Souls, Summon Shield Orb |
+| The Obsidian Sanctum | Tenebron | Tenebron | the drake's body in twilight colours | **In the game**: Shadow Breath, Shadow Fissure, Hatch the Clutch |
 | The Obsidian Sanctum | Shadron | Shadron | the drake's body in twilight colours | **In the game**: Shadow Breath, Gift of Twilight, Shadow Fissure |
 | The Obsidian Sanctum | Vesperon | Vesperon | the drake's body in twilight colours | **In the game**: Twilight Torment, Shadow Breath, Shadow Fissure |
 | The Obsidian Sanctum | Sartharion | Sartharion | a body of his own | **In the game**: Flame Breath, Flame Tsunami, Tail Lash, Berserk |
-| The Eye of Eternity | Malygos | Malygos | a body of his own | **In the game**: Arcane Breath, Vortex, Surge of Power |
+| The Eye of Eternity | Malygos | Malygos | a body of his own | **In the game**: Arcane Breath, Vortex, Surge of Power, Power Sparks |
 | Vault of Archavon | Koralon the Flame Watcher | Koralon the Flame Watcher | a body of his own | **In the game**: Burning Fury, Meteor Fists, Flaming Cinder |
 | Vault of Archavon | Emalon the Storm Watcher | Emalon the Storm Watcher | a body of his own | **In the game**: Lightning Nova, Chain Lightning |
 | Vault of Archavon | Toravon the Ice Watcher | Toravon the Ice Watcher | a body of his own | **In the game**: Whiteout, Freezing Ground, Frozen Mallet |
 | Vault of Archavon | Archavon the Stone Watcher | Archavon the Stone Watcher | a body of his own | **In the game**: Crushing Leap, Stomp, Rock Shards, Berserk |
 | The Ruby Sanctum | Saviana Ragefire | Saviana Ragefire | the drake's body in her own colours | **In the game**: Flame Breath, Conflagration, Enrage |
 | The Ruby Sanctum | Baltharus the Warborn | Baltharus the Warborn | a body of his own | **In the game**: Blade Tempest, Repelling Wave, Cleave |
-| The Ruby Sanctum | General Zarithrian | General Zarithrian | General Drakkisath's body, as in WoW, under a banner of flames | **In the game**: Cleave Armor, Intimidating Roar |
+| The Ruby Sanctum | General Zarithrian | General Zarithrian | General Drakkisath's body, as in WoW, under a banner of flames | **In the game**: Cleave Armor, Intimidating Roar, Onyx Flamecallers |
 | The Ruby Sanctum | Halion | Halion | a body of his own | **In the game**: Dark Breath, Meteor Strike, Twilight Cutter, Tail Lash |
 | Ulduar | Flame Leviathan | Flame Leviathan | a body of his own | **In the game**: Flame Vents, Battering Ram, Missile Barrage |
-| Ulduar | Ignis the Furnace Master | Ignis the Furnace Master | Koralon's body, as in WoW, in black iron | **In the game**: Flame Jets, Scorch |
+| Ulduar | Ignis the Furnace Master | Ignis the Furnace Master | Koralon's body, as in WoW, in black iron | **In the game**: Flame Jets, Scorch, Activate Constructs |
 | Ulduar | Razorscale | Razorscale | the proto-drake's body in slate violet | **In the game**: Flame Breath, Devouring Flame, Wing Buffet |
-| Ulduar | XT-002 Deconstructor | XT-002 Deconstructor | a body of his own | **In the game**: Tympanic Tantrum, Gravity Bomb |
+| Ulduar | XT-002 Deconstructor | XT-002 Deconstructor | a body of his own | **In the game**: Tympanic Tantrum, Gravity Bomb, New Toys |
 | Ulduar | Steelbreaker | Steelbreaker | Emalon's body, as in WoW, in blue iron | **In the game**: High Voltage, Fusion Punch, Static Disruption |
-| Ulduar | Runemaster Molgeim | Runemaster Molgeim | the iron vrykul's body | **In the game**: Rune of Death, Shield of Runes |
+| Ulduar | Runemaster Molgeim | Runemaster Molgeim | the iron vrykul's body | **In the game**: Rune of Death, Shield of Runes, Rune of Summoning |
 | Ulduar | Stormcaller Brundir | Stormcaller Brundir | the iron dwarf's body | **In the game**: Overload, Chain Lightning, Lightning Whirl |
 | Ulduar | Kologarn | Kologarn | a body of his own | **In the game**: Shockwave, Focused Eyebeam, Stone Rubble |
-| Ulduar | Auriaya | Auriaya | a body of his own | **In the game**: Terrifying Screech, Sonic Screech |
+| Ulduar | Auriaya | Auriaya | a body of his own | **In the game**: Terrifying Screech, Sonic Screech, Guardian Swarm |
 | Ulduar | Hodir | Hodir | a body of his own | **In the game**: Flash Freeze, Icicle, Frozen Blows |
 | Ulduar | Thorim | Thorim | a body of his own | **In the game**: Chain Lightning, Unbalancing Strike, Lightning Charge |
-| Ulduar | Freya | Freya | a body of his own | **In the game**: Sunbeam, Nature's Fury |
-| Ulduar | Mimiron | Mimiron | a body of his own | **In the game**: Shock Blast, Plasma Blast, Laser Barrage |
+| Ulduar | Freya | Freya | a body of his own | **In the game**: Sunbeam, Nature's Fury, Allies of Nature |
+| Ulduar | Mimiron | Mimiron | a body of his own | **In the game**: Shock Blast, Plasma Blast, Laser Barrage, Assault Bots |
 | Ulduar | General Vezax | General Vezax | a body of his own | **In the game**: Shadow Crash, Surge of Darkness, Searing Flames |
-| Ulduar | Algalon the Observer | Algalon the Observer | a body of his own | **In the game**: Big Bang, Cosmic Smash, Quantum Strike |
-| Ulduar | Yogg-Saron | Yogg-Saron | a body of his own | **In the game**: Lunatic Gaze, Death Ray, Deafening Roar |
-| Trial of the Crusader | Gormok the Impaler | Gormok the Impaler | the magnataur's body, his own tusks, coat and weapon | **In the game**: Impale, Staggering Stomp |
+| Ulduar | Algalon the Observer | Algalon the Observer | a body of his own | **In the game**: Big Bang, Cosmic Smash, Quantum Strike, Living Constellations |
+| Ulduar | Yogg-Saron | Yogg-Saron | a body of his own | **In the game**: Lunatic Gaze, Death Ray, Deafening Roar, Crusher Tentacles |
+| Trial of the Crusader | Gormok the Impaler | Gormok the Impaler | the magnataur's body, his own tusks, coat and weapon | **In the game**: Impale, Staggering Stomp, Rising Anger |
 | Trial of the Crusader | Dreadscale | Dreadscale | the jormungar's body, as in WoW | **In the game**: Molten Spew, Fire Spit, Burning Bile |
 | Trial of the Crusader | Acidmaw | Acidmaw | the jormungar's body, as in WoW | **In the game**: Acidic Spew, Acid Spit, Paralytic Toxin |
 | Trial of the Crusader | Icehowl | Icehowl | a body of his own | **In the game**: Furious Charge, Massive Crash, Arctic Breath |
-| Trial of the Crusader | Lord Jaraxxus | Lord Jaraxxus | a body of his own | **In the game**: Fel Fireball, Legion Flame, Fel Lightning |
+| Trial of the Crusader | Lord Jaraxxus | Lord Jaraxxus | a body of his own | **In the game**: Fel Fireball, Legion Flame, Fel Lightning, Infernal Eruption |
 | Trial of the Crusader | Gorgrim Shadowcleave | Gorgrim Shadowcleave | the players' orc | **In the game**: Death Grip, Icebound Strike, Death Coil |
 | Trial of the Crusader | Fjola Lightbane | Fjola Lightbane | a body of his own | **In the game**: Light Vortex, Surge of Light, Twin Spike |
 | Trial of the Crusader | Eydis Darkbane | Eydis Darkbane | her sister's body in the dark, her own sword | **In the game**: Dark Vortex, Surge of Darkness, Twin Spike |
-| Trial of the Crusader | Anub'arak | Anub'arak | Anub'arak's body, as in WoW, in a paler shell | **In the game**: Impale, Leeching Swarm, Freezing Slash |
+| Trial of the Crusader | Anub'arak | Anub'arak | Anub'arak's body, as in WoW, in a paler shell | **In the game**: Impale, Leeching Swarm, Freezing Slash, Nerubian Burrowers |
 | Icecrown Citadel | Lord Marrowgar | Lord Marrowgar | a body of his own | **In the game**: Bone Storm, Coldflame |
-| Icecrown Citadel | Lady Deathwhisper | Lady Deathwhisper | a body of her own | **In the game**: Shadow Bolt, Death and Decay, Frostbolt Volley |
-| Icecrown Citadel | High Overlord Saurfang | High Overlord Saurfang | the players' orc | **In the game**: Cleaving Rush, Rocket Artillery, Battle Fury |
-| Icecrown Citadel | Deathbringer Saurfang | Deathbringer Saurfang | the players' orc | **In the game**: Blood Nova, Boiling Blood, Rune of Blood |
+| Icecrown Citadel | Lady Deathwhisper | Lady Deathwhisper | a body of her own | **In the game**: Shadow Bolt, Death and Decay, Frostbolt Volley, Rise Up, Servants |
+| Icecrown Citadel | High Overlord Saurfang | High Overlord Saurfang | the players' orc | **In the game**: Cleaving Rush, Rocket Artillery, Battle Fury, Reavers, Attack! |
+| Icecrown Citadel | Deathbringer Saurfang | Deathbringer Saurfang | the players' orc | **In the game**: Blood Nova, Boiling Blood, Rune of Blood, Call Blood Beasts |
 | Icecrown Citadel | Festergut | Festergut | a body of his own | **In the game**: Pungent Blight, Gaseous Blight, Vile Gas |
-| Icecrown Citadel | Rotface | Rotface | Festergut's body in his own colours, as in WoW | **In the game**: Slime Spray, Mutated Infection, Ooze Flood |
-| Icecrown Citadel | Professor Putricide | Professor Putricide | the players' Forsaken | **In the game**: Malleable Goo, Choking Gas Bomb, Slime Puddle |
+| Icecrown Citadel | Rotface | Rotface | Festergut's body in his own colours, as in WoW | **In the game**: Slime Spray, Mutated Infection, Ooze Flood, Sticky Oozes |
+| Icecrown Citadel | Professor Putricide | Professor Putricide | the players' Forsaken | **In the game**: Malleable Goo, Choking Gas Bomb, Slime Puddle, Unstable Experiment |
 | Icecrown Citadel | Prince Valanar | Prince Valanar | the Blood Prince's body | **In the game**: Kinetic Bomb, Empowered Shock Vortex, Invocation of Blood |
 | Icecrown Citadel | Prince Keleseth | Prince Keleseth | the Blood Prince's body, in his own colours | **In the game**: Shadow Lance, Shadow Resonance, Dark Nucleus |
 | Icecrown Citadel | Prince Taldaram | Prince Taldaram | the Blood Prince's body, in his own colours | **In the game**: Conjure Flame, Glittering Sparks, Vampire's Step |
 | Icecrown Citadel | Blood-Queen Lana'thel | Blood-Queen Lana'thel | a body of her own | **In the game**: Bloodbolt Whirl, Twilight Bloodbolt, Swarming Shadows, Vampiric Bite |
-| Icecrown Citadel | Sister Svalna | Sister Svalna | the val'kyr's body, in her own colours | **In the game**: Impaling Spear, Caress of Death, Champions |
+| Icecrown Citadel | Sister Svalna | Sister Svalna | the val'kyr's body, in her own colours | **In the game**: Impaling Spear, Caress of Death, Champions, Revive Champion |
 | Icecrown Citadel | Sindragosa | Sindragosa | a body of her own | **In the game**: Frost Breath, Blistering Cold, Ice Tomb |
-| Icecrown Citadel | The Lich King | The Lich King | the players' human | **In the game**: Remorseless Winter, Soul Reaper, Defile |
+| Icecrown Citadel | The Lich King | The Lich King | the players' human | **In the game**: Remorseless Winter, Soul Reaper, Defile, Summon Val'kyr |
 <!--raids-->
 
 ## Adding one
@@ -346,7 +346,7 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 1. His pictures first: Classic in-game images of that one character (warcraft.wiki.gg), listed below. Never commit them.
 2. His body: a coat in `scripts/guardian_tints.py` (and a `TINTS` row in `src/ui/models.ts`), or a build of his own as
    `scripts/blender/hogger.py`; his height in `HEIGHT`.
-3. His row in `GUARDIANS`, with moves from his WoW abilities (never one that brings mobs in: Steve 2026-12-27); his giver's words in `src/engine/story.ts`; his row in
+3. His row in `GUARDIANS`, with moves from his WoW abilities (one that calls mobs in only if he summons in WoW: Steve 2026-12-27); his giver's words in `src/engine/story.ts`; his row in
    `docs/mechanics.md`. His quest, name, voice, clips and achievement follow from the row.
 
 ## Pictures each was made from

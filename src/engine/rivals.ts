@@ -28,7 +28,7 @@ export const RIVALS: Record<RivalType, RivalClass> = {
       { kind: 'enrage', name: 'Recklessness', look: 'blood', below: 0.3, hit: 1.3 }] },
   rivalhunter: { cls: 'archer', label: 'Hunter', races: ['orc', 'troll', 'tauren'], jokes: 'Arrowdynamic Pullsalot Petnamedbob Multishotz Bowsmith Trapezoid',
     def: { ...CASTER, hp: 760, damage: 16, windup: 0.8, clipAttack: '2H_Ranged_Shoot', clipFrom: 0.1, clipImpact: 0.4, clipTo: 1.0, ranged: { shot: 'bolt', speed: 15, range: 5.5 } }, pets: { orc: 'wolf', troll: 'raptor', tauren: 'hyena', dwarf: 'bear', nightelf: 'frostsaber' }, moves: [
-      { kind: 'call', name: 'Call Pet', look: 'earth', type: 'wolf' },
+      { kind: 'call', name: 'Call Pet', look: 'earth', at: [1], type: 'wolf', n: 1 },
       { kind: 'bolt', name: 'Aimed Shot', look: 'earth', every: 11, time: 2.2, hit: 2, shot: 'bolt', speed: 18 },
       { kind: 'nova', name: 'Explosive Trap', look: 'fire', every: 13, time: 1.4, radius: 3.6, hit: 1.4 }] },
   rivalrogue: { cls: 'rogue', label: 'Rogue', races: ['orc', 'troll', 'deathless'], jokes: 'Stabbity Backstabbeth Sneakattak Pickpockett Vanishedlol Shivers',
@@ -47,7 +47,7 @@ export const RIVALS: Record<RivalType, RivalClass> = {
       { kind: 'bolt', name: 'Mind Blast', look: 'venom', every: 10, time: 2, hit: 1.7, shot: 'shadow', speed: 12 }] },
   rivalwarlock: { cls: 'warlock', label: 'Warlock', races: ['orc', 'deathless'], jokes: 'Dotdotboom Fearfull Soulshardz Lifetapper Doomcookie Cursedalot',
     def: { ...CASTER, hp: 780, damage: 18, windup: 0.95, ranged: { shot: 'shadow', speed: 10, range: 5.2 } }, pets: { orc: 'voidwalker', deathless: 'imp', human: 'voidwalker', gnome: 'imp' }, moves: [
-      { kind: 'call', name: 'Summon Demon', look: 'venom', type: 'imp' },
+      { kind: 'call', name: 'Summon Demon', look: 'venom', at: [1], type: 'imp', n: 1 },
       { kind: 'heal', name: 'Drain Life', look: 'venom', every: 14, time: 2.4, below: 0.5, share: 0.1 },
       { kind: 'bolt', name: 'Soul Fire', look: 'fire', every: 13, time: 2.6, hit: 2, shot: 'fireball', speed: 11 }] },
   rivalshaman: { cls: 'shaman', label: 'Shaman', races: ['orc', 'troll', 'tauren'], jokes: 'Totemtastic Zaptism Shockolate Wattson Ankhhh Thunderpantz',

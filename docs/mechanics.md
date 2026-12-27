@@ -827,7 +827,7 @@ out as they next enter the world (`settle`), the rest is dropped.
   its own has him in its lair in place of the boss above, for a quest of his own there. He's a boss like them, with **signature
   moves** between his blows (the older bosses none): an **area** move (a coloured circle round him fills as it comes; one hit, never parried), a
   **charge** when you're far off, a **cast** or a **heal** (a named cast bar: an interrupt or a stun breaks it off; your blows
-  don't push it back), and an **enrage** near the end. No boss or rare elite brings mobs in during the fight (Steve 2026-12-27): whoever is with him stands there from the start. Going home, he forgets the
+  don't push it back), and an **enrage** near the end. Those who summon, hatch or are joined by help in their own fight in WoW **call** it in as their health falls (with 60% of its kind's health); the rest never do (Steve 2026-12-27: not "a general rule that they all do"). Going home, he forgets the
   lot. Each one's numbers are in his row of the enemies' table.
 - **A quest handed in** gives its XP (by its level, as below) and the **reward you picked** of its three, **straight into your
   bag** (two-handed weapons only from level 10, when you can use them). With the bag full it drops at your feet instead, and
@@ -1574,7 +1574,7 @@ rhythmic and intentional", and "hacking through wolves and bears just feels odd"
 - **Out in the zones** beasts, elementals, plants and dragons stand **alone** (`lives`), and so do the heavies; folk stand in **twos** (`ARPG.out`), and the little
   and the many (kobolds, murlocs, gnolls, goblins, imps, ghouls, bandits...) in **threes** (`ARPG.crowd`), each a little frailer (×0.85 and ×0.7).
 - **In dungeons and raids** (`ARPG.pack`) 3 to a pack, 4 from level 20, the heavies two; each has a share of that health, less the harder the dungeon (`TOUGH.deep`:
-  42% at first, 19% in Northrend's), a boss's escort less still (`TOUGH.aid`). A pack bigger than three hits softer each (`ARPG.ease`).
+  42% at first, 19% in Northrend's), a boss's escort and helpers less still (`TOUGH.aid`). A pack bigger than three hits softer each (`ARPG.ease`).
 - **Bosses:** a zone's about 25 s (`bossHp`). A dungeon's or raid's has half its old health at first, a third in the later raids (`TOUGH.boss`).
 - **A kill is worth more**, there being fewer: XP (`ARPG.kill`), copper, junk, 8% of your health back (3% before), a health globe three times in ten, and three times the chance of a companion or rare mount.
 - **The first quest** (`OPENING`): a new character's first quests are all to slay or loot mobs that fight, in WoW's own starting zones (Elwynn Forest, Dun Morogh, Teldrassil,
@@ -2968,6 +2968,8 @@ star marks it on the mini map and the full map; out of the mini map's window, it
 | treant, treantcaster | Thorn Volley, Entangling Roots |
 | faerie, manawyrm | Arcane Bolt, Mana Flare |
 
+Four rares call help too, as in WoW (`RARE_CALLS`), one at each mark: Terrorspark (**Summon Flamekin Rager**, 60% health), Silithid Harvester (**Summon Harvester Swarm**, 60%), Clutchmother Zavas (**Spawn Egg**, 80%, 55%, 30%) and Crystal Fang (**Summon Spire Spiderling**, 60%, 30%).
+
 ## Rival adventurers
 **Out of the game for now** (Steve, 2026-12-23): `RIVAL.on` in `tuning.ts` is false, which also hides the ranks and their
 achievements. Honourable Kills already earned are kept for if they return. As built:
@@ -3278,7 +3280,7 @@ pulling too many mobs, or clear them out as they go"; until then a bar filled by
 
   A raid not in the game yet isn't on the road till it is, and a set waits till each before it has a place: the Ruby Sanctum for Ulduar, the Trial and the Citadel.
 - **How hard** (`hard` in `ROAD`): each set's first place is made to be had in the whole of the set before, and the rest of its places are a little harder each. A step of `hard` to 5 has 1.25× the last's health and hits 1.4× as hard, each after 5 1.06× and 1.05×, each after 10 1.039× and 1.018×, each after 40 1.03× and 1.019×; a set is ten steps on from the last.
-- **The bosses are evened out** (`BOSS_EASE` in `src/engine/bossEase.ts`): their moves differ far more than their numbers, and each gates the next, so each place's last boss and his escort have their health and blows multiplied by a number of the place's own, measured with every class (`scripts/playtest/guardian.ts`). A bot that never dodges beats them about three times in five at one try in the whole of the set before, and under half the time in the set before that.
+- **The bosses are evened out** (`BOSS_EASE` in `src/engine/bossEase.ts`): their moves differ far more than their numbers, and each gates the next, so each place's last boss, his escort and whom he calls in have their health and blows multiplied by a number of the place's own, measured with every class (`scripts/playtest/guardian.ts`). A bot that never dodges beats them about three times in five at one try in the whole of the set before, and under half the time in the set before that.
 - **Their blows** (`BLOW_EASE`, 2026-12-27): once a blow begun always lands, a wide boss who used to swing past you hit harder than he was measured at, so 42 places' last bosses' blows (his escort's too) are 0.42 to 0.86× what they'd be, which makes the damage taken what it was. Ordinary mobs' shots in dungeons and raids do 0.7× (`SHOT.deep`).
 - **The classes against them** (`BOSS_CLASS`, only in that fight; Claude's pick, the numbers measured with that bot): the Mage deals 1.2× and takes 0.8×, the Warlock 1.1× and 0.9×, the Priest 0.8× and 1.4×; the rest as they are. (The Mage, Hunter and Shaman had more, 1.5× and 0.65× for the Mage, until 2026-12-25: with today's skills they never lost, and a boss lasted 20 seconds.)
 - **The way in.** You start at the way in (Steve, 2026-12-24: "so players are encouraged to make their way through the dungeons, not farm mobs at the start") with the last boss's name at the top (a raid: how many of its bosses are down). Along the way to him (within 12 m of it) at most **18** packs stand, **24** in a raid with three bosses or more, and at most **45** on the round of all a raid's bosses (`RIFT.packs`, `sparePacks` in `packs.ts`); wherever 14 m of the way had none by it, one from off it stands there (`standInWay`), so none can be strolled into. None stand by the tents at the way in. The golden arrow leads to the next boss: in a raid the nearest still standing, but one you've come up to and gone on past, then the last. What you kill stays dead, and there's no timer.
@@ -4272,9 +4274,9 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Shore Crawler | 190 | 13 | 0.9 s | 3 | The pirate cove's crabs, in twos and threes on the sand: a wide tan shell with a row of points along its edge, long pale legs, eyestalks, one big pincer and one small that snap down together (a 1.6 m reach). Passive: they leave you be until you hit one (then its camp comes). Can't be interrupted |
 | Daggerspine Shorehunter | 150 | 12 | 0.95 s | 3 | The pirate cove's: serpent-folk on coiled tails, in twos to fours out in the shallows, a long trident thrust (1.9 m). Hitting it interrupts it |
 | Sea Tentacle | 300 | 18 | 1.15 s | 4 | The pirate cove's: rooted in the shallows (never moves, can't be pushed or knocked back; you go to it), a long, sweeping slap (3.4 m). Sinks back under when it dies. Can't be interrupted |
-| Hogger | 1100 | 24 | 1.1 s | 60 | Elwynn Forest's guardian. **Rushing Charge** (from 5 m or further, 1.2×, every 12 s); **Head Crack** (4 m all round, 1.4× a blow, 1.4 s to come, every 11 s); **Eating** (below 50% health, a 3 s cast for 6% of it back, every 25 s). Blows can't be interrupted |
+| Hogger | 1100 | 24 | 1.1 s | 60 | Elwynn Forest's guardian. **Rushing Charge** (from 5 m or further, 1.2×, every 12 s); **Head Crack** (4 m all round, 1.4× a blow, 1.4 s to come, every 11 s); **Eating** (below 50% health, a 3 s cast for 6% of it back, every 25 s); **Summon Minions** (3 run in at 70%, 35% health). Blows can't be interrupted |
 | Stitches | 1450 | 30 | 1.35 s | 60 | Duskwood's guardian. **Aura of Rot** (5 m all round, 1× a blow, 1.6 s to come, every 9 s); **Frenzy** (below 30% health: 1.3× as hard and as fast). Blows can't be interrupted |
-| King Bangalash | 1150 | 24 | 0.85 s | 60 | Stranglethorn Vale's guardian. **Leaping Rush** (from 4.5 m or further, 1.3×, every 9 s); **Mangle** (3.4 m all round, 1.5× a blow, 1.2 s to come, every 10 s). Blows can't be interrupted |
+| King Bangalash | 1150 | 24 | 0.85 s | 60 | Stranglethorn Vale's guardian. **Leaping Rush** (from 4.5 m or further, 1.3×, every 9 s); **Mangle** (3.4 m all round, 1.5× a blow, 1.2 s to come, every 10 s); **Call of the Pride** (2 run in at 35% health). Blows can't be interrupted |
 | Son of Arugal | 1200 | 26 | 0.95 s | 60 | Silverpine Forest's guardian. **Arugal's Gift** (a 2 s cast, 1.4×, every 11 s); **Pounce** (from 5 m or further, 1.1×, every 12 s); **Bloodlust** (below 30% health: 1.3× as hard and as fast). Blows can't be interrupted |
 | Fozruk | 1550 | 33 | 1.5 s | 60 | Arathi Highlands's guardian. **Ground Tremor** (6 m all round, 1.2× a blow, 1.8 s to come, every 10 s); **Trample** (4 m all round, 1× a blow, 1.2 s to come, every 14 s). Blows can't be interrupted |
 | King Mosh | 1350 | 31 | 1.45 s | 60 | Un'Goro Crater's guardian. **Terrifying Roar** (6.5 m all round, 0.9× a blow, 1.7 s to come, every 13 s); **Trample** (4.5 m all round, 1.2× a blow, 1.3 s to come, every 11 s); **Enrage** (below 25% health: 1.25× as hard and as fast). Blows can't be interrupted |
@@ -4299,18 +4301,18 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Volchan | 1550 | 33 | 1.5 s | 60 | Burning Steppes's guardian. **Fire Nova** (5 m all round, 1.1× a blow, 1.6 s to come, every 9 s); **Flamecrack** (6.5 m all round, 1.2× a blow, 1.9 s to come, every 15 s). Blows can't be interrupted |
 | Deadwind Ogre Mage | 1200 | 25 | 1.3 s | 60 | Deadwind Pass's guardian. **Arcane Blast** (a 2 s cast, 1.5×, every 10 s); **Bloodlust** (below 35% health: 1.3× as hard and as fast). Blows can't be interrupted |
 | Sharptalon | 1250 | 26 | 1 s | 60 | Ashenvale's guardian. **Swoop** (from 5 m or further, 1.2×, every 10 s); **Pierce Armor** (4 m all round, 1.3× a blow, 1.3 s to come, every 11 s). Blows can't be interrupted |
-| Zalazane | 1100 | 22 | 1.1 s | 60 | Durotar's guardian. **Shrink** (a 1.8 s cast, 1.3×, every 10 s); **Healing Wave** (below 60% health, a 2.6 s cast for 6% of it back, every 25 s). Blows can't be interrupted |
+| Zalazane | 1100 | 22 | 1.1 s | 60 | Durotar's guardian. **Shrink** (a 1.8 s cast, 1.3×, every 10 s); **Healing Wave** (below 60% health, a 2.6 s cast for 6% of it back, every 25 s); **Raise Dead** (2 run in at 95% health). Blows can't be interrupted |
 | Deathclasp | 1400 | 28 | 1.15 s | 60 | Silithus's guardian. **Knock Away** (5 m all round, 1.2× a blow, 1.4 s to come, every 10 s); **Poison** (a 1.8 s cast, 1.2×, every 9 s). Blows can't be interrupted |
-| Lord Banehollow | 1350 | 28 | 1.1 s | 60 | Felwood's guardian. **Carrion Swarm** (5.5 m all round, 1.1× a blow, 1.6 s to come, every 11 s); **Shadow Shock** (a 1.8 s cast, 1.3×, every 9 s). Blows can't be interrupted |
+| Lord Banehollow | 1350 | 28 | 1.1 s | 60 | Felwood's guardian. **Carrion Swarm** (5.5 m all round, 1.1× a blow, 1.6 s to come, every 11 s); **Shadow Shock** (a 1.8 s cast, 1.3×, every 9 s); **Summon Empowered Felhunter** (1 run in at 70%, 35% health). Blows can't be interrupted |
 | Mutanus the Devourer | 1350 | 27 | 1.1 s | 60 | Wailing Caverns's guardian. **Thundercrack** (5 m all round, 1.2× a blow, 1.5 s to come, every 10 s); **Terrify** (6 m all round, 0.9× a blow, 1.7 s to come, every 15 s); **Devour** (below 30% health: 1.3× as hard and as fast). Blows can't be interrupted |
 | Balnazzar | 1450 | 30 | 1.15 s | 60 | Stratholme Main Gate's guardian. **Mind Blast** (a 1.8 s cast, 1.4×, every 8 s); **Psychic Scream** (6 m all round, 0.9× a blow, 1.6 s to come, every 13 s); **Fury of the Legion** (below 25% health: 1.3× as hard and as fast). Blows can't be interrupted |
 | Emberstrife | 1250 | 24 | 1.5 s | 60 | Dustwallow Marsh's guardian. **Flame Breath** (a 2 s cast, 1.4×, every 9 s); **Tail Sweep** (6 m all round, 1× a blow, 1.6 s to come, every 13 s); **Enrage** (below 25% health: 1.15× as hard and as fast). Blows can't be interrupted |
 | Azuregos | 1350 | 29 | 1.5 s | 60 | Azshara's guardian. **Manastorm** (6.5 m all round, 1.1× a blow, 1.8 s to come, every 12 s); **Frost Breath** (a 2 s cast, 1.4×, every 9 s); **Enrage** (below 25% health: 1.25× as hard and as fast). Blows can't be interrupted |
 | Shade of Eranikus | 1350 | 29 | 1.5 s | 60 | The Temple of Atal'Hakkar's guardian. **War Stomp** (6 m all round, 1× a blow, 1.7 s to come, every 12 s); **Acid Breath** (a 2 s cast, 1.4×, every 9 s); **Thrash** (below 30% health: 1.3× as hard and as fast). Blows can't be interrupted |
-| Alzzin the Wildshaper | 1300 | 24 | 1 s | 60 | Dire Maul East's guardian. **Knock Away** (4.5 m all round, 1.2× a blow, 1.3 s to come, every 11 s); **Wither** (a 1.8 s cast, 1.3×, every 10 s); **Wild Regeneration** (below 50% health, a 2.6 s cast for 6% of it back, every 25 s). Blows can't be interrupted |
-| Overlord Wyrmthalak | 1350 | 28 | 1.25 s | 60 | Lower Blackrock Spire's guardian. **Sweeping Slam** (5 m all round, 1.3× a blow, 1.5 s to come, every 10 s); **Frenzy** (below 30% health: 1.3× as hard and as fast). Blows can't be interrupted |
+| Alzzin the Wildshaper | 1300 | 24 | 1 s | 60 | Dire Maul East's guardian. **Knock Away** (4.5 m all round, 1.2× a blow, 1.3 s to come, every 11 s); **Wither** (a 1.8 s cast, 1.3×, every 10 s); **Wild Regeneration** (below 50% health, a 2.6 s cast for 6% of it back, every 25 s); **Come, Minions!** (4 run in at 50% health). Blows can't be interrupted |
+| Overlord Wyrmthalak | 1350 | 28 | 1.25 s | 60 | Lower Blackrock Spire's guardian. **Sweeping Slam** (5 m all round, 1.3× a blow, 1.5 s to come, every 10 s); **Frenzy** (below 30% health: 1.3× as hard and as fast); **The Overlord's Defense** (2 run in at 50% health). Blows can't be interrupted |
 | Somnus | 1350 | 29 | 1.5 s | 60 | Swamp of Sorrows's guardian. **Acid Breath** (a 2 s cast, 1.4×, every 9 s); **Wing Flap** (6 m all round, 1× a blow, 1.6 s to come, every 12 s). Blows can't be interrupted |
-| Edwin VanCleef | 1350 | 23 | 0.85 s | 60 | The Deadmines's guardian. **Whirling Cutlasses** (4 m all round, 1.3× a blow, 1.3 s to come, every 10 s); **Lunge** (from 4.5 m or further, 1.2×, every 12 s); **Cornered** (below 30% health: 1.25× as hard and as fast). Blows can't be interrupted |
+| Edwin VanCleef | 1350 | 23 | 0.85 s | 60 | The Deadmines's guardian. **Whirling Cutlasses** (4 m all round, 1.3× a blow, 1.3 s to come, every 10 s); **Lunge** (from 4.5 m or further, 1.2×, every 12 s); **Cornered** (below 30% health: 1.25× as hard and as fast); **VanCleef's Allies** (2 run in at 50% health). Blows can't be interrupted |
 | Herod | 1350 | 29 | 1.2 s | 60 | Scarlet Monastery Armory's guardian. **Rushing Charge** (from 5 m or further, 1.2×, every 12 s); **Whirlwind** (5 m all round, 1.4× a blow, 1.6 s to come, every 11 s); **Frenzy** (below 30% health: 1.3× as hard and as fast). Blows can't be interrupted |
 | Archmage Arugal | 1100 | 23 | 1.1 s | 60 | Shadowfang Keep's guardian. **Void Bolt** (a 2 s cast, 1.5×, every 9 s); **Thundershock** (5 m all round, 1.1× a blow, 1.5 s to come, every 12 s). Blows can't be interrupted |
 | General Drakkisath | 1450 | 29 | 1.2 s | 60 | Upper Blackrock Spire's guardian. **Flamestrike** (6 m all round, 1.2× a blow, 1.7 s to come, every 11 s); **Conflagration** (a 2 s cast, 1.4×, every 10 s); **Rage** (below 30% health: 1.3× as hard and as fast). Blows can't be interrupted |
@@ -4319,28 +4321,28 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Nathanos Blightcaller | 1400 | 28 | 0.95 s | 60 | Eastern Plaguelands's guardian. **Thrown Axe** (a 1.6 s cast, 1.4×, every 9 s); **Blight** (5 m all round, 1.2× a blow, 1.6 s to come, every 12 s). Blows can't be interrupted |
 | Arcanist Doan | 1100 | 23 | 1.1 s | 60 | Scarlet Monastery Library's guardian. **Arcane Explosion** (4 m all round, 1× a blow, 1.3 s to come, every 9 s); **Detonation** (7 m all round, 1.8× a blow, 2.6 s to come, every 17 s). Blows can't be interrupted |
 | High Inquisitor Whitemane | 1150 | 23 | 1.1 s | 60 | Scarlet Monastery Cathedral's guardian. **Holy Smite** (a 2 s cast, 1.5×, every 9 s); **Heal** (below 60% health, a 2.8 s cast for 6% of it back, every 22 s). Blows can't be interrupted |
-| Darkmaster Gandling | 1200 | 25 | 1.1 s | 60 | Scholomance's guardian. **Shadow Bolt** (a 2 s cast, 1.5×, every 9 s); **Harsh Lesson** (5 m all round, 1.2× a blow, 1.6 s to come, every 12 s). Blows can't be interrupted |
+| Darkmaster Gandling | 1200 | 25 | 1.1 s | 60 | Scholomance's guardian. **Shadow Bolt** (a 2 s cast, 1.5×, every 9 s); **Harsh Lesson** (5 m all round, 1.2× a blow, 1.6 s to come, every 12 s); **Rise!** (3 run in at 70%, 35% health). Blows can't be interrupted |
 | Gath'Ilzogg | 1400 | 26 | 1.05 s | 60 | Redridge Mountains's guardian. **Shield Rush** (from 5 m or further, 1.2×, every 12 s); **Sundering Blow** (4 m all round, 1.3× a blow, 1.4 s to come, every 10 s). Blows can't be interrupted |
 | Chieftain Nek'rosh | 1400 | 29 | 1.2 s | 60 | Wetlands's guardian. **Long Cut** (5.5 m all round, 1.3× a blow, 1.6 s to come, every 10 s); **Battle Shout** (below 35% health: 1.3× as hard and as fast). Blows can't be interrupted |
 | Warlord Krom'zar | 1350 | 28 | 1.05 s | 60 | The Barrens's guardian. **Lance Charge** (from 6 m or further, 1.3×, every 10 s); **Trample** (4.5 m all round, 1.1× a blow, 1.4 s to come, every 12 s); **Battle Shout** (below 30% health: 1.25× as hard and as fast). Blows can't be interrupted |
 | Mug'thol | 1550 | 32 | 1.35 s | 60 | Alterac Mountains's guardian. **Ground Slam** (5.5 m all round, 1.3× a blow, 1.7 s to come, every 11 s); **Crown of Will** (a 2 s cast, 1.3×, every 13 s). Blows can't be interrupted |
 | King Gordok | 1550 | 34 | 1.4 s | 60 | Dire Maul North's guardian. **Berserker Charge** (from 5.5 m or further, 1.2×, every 13 s); **War Stomp** (6 m all round, 1.2× a blow, 1.7 s to come, every 11 s); **Mortal Strike** (below 30% health: 1.3× as hard and as fast). Blows can't be interrupted |
 | Taragaman the Hungerer | 1250 | 25 | 1.25 s | 60 | Ragefire Chasm's guardian. **Fire Nova** (5.5 m all round, 1.3× a blow, 1.6 s to come, every 10 s); **Uppercut** (from 5 m or further, 1.2×, every 13 s). Blows can't be interrupted |
-| Helcular | 1150 | 24 | 1.1 s | 60 | Hillsbrad Foothills's guardian. **Shadow Bolt** (a 2 s cast, 1.5×, every 9 s); **The Rod's Gift** (below 50% health, a 2.8 s cast for 6% of it back, every 24 s). Blows can't be interrupted |
+| Helcular | 1150 | 24 | 1.1 s | 60 | Hillsbrad Foothills's guardian. **Shadow Bolt** (a 2 s cast, 1.5×, every 9 s); **The Rod's Gift** (below 50% health, a 2.8 s cast for 6% of it back, every 24 s); **Raise Dead** (3 run in at 70%, 35% health). Blows can't be interrupted |
 | Bloodmage Thalnos | 1100 | 23 | 1.1 s | 60 | Scarlet Monastery Graveyard's guardian. **Flame Spike** (5 m all round, 1.3× a blow, 1.7 s to come, every 11 s); **Shadow Bolt** (a 2 s cast, 1.5×, every 9 s). Blows can't be interrupted |
 | Chief Ukorz Sandscalp | 1400 | 29 | 1.15 s | 60 | Zul'Farrak's guardian. **Wide Slash** (5 m all round, 1.3× a blow, 1.5 s to come, every 10 s); **Leap** (from 5 m or further, 1.1×, every 12 s); **Frenzy** (below 30% health: 1.3× as hard and as fast). Blows can't be interrupted |
 | Charlga Razorflank | 1150 | 24 | 1.1 s | 60 | Razorfen Kraul's guardian. **Chain Bolt** (a 2 s cast, 1.5×, every 9 s); **Renew** (below 60% health, a 2.8 s cast for 6% of it back, every 24 s); **Bramble Burst** (5 m all round, 1.1× a blow, 1.7 s to come, every 13 s). Blows can't be interrupted |
 | Emperor Dagran Thaurissan | 1500 | 31 | 1.2 s | 60 | Blackrock Depths's guardian. **Hand of Thaurissan** (a 2 s cast, 1.4×, every 9 s); **Hammerfall** (5.5 m all round, 1.3× a blow, 1.7 s to come, every 12 s); **Avatar of Flame** (below 35% health: 1.3× as hard and as fast). Blows can't be interrupted |
 | Prince Tortheldrin | 1400 | 30 | 0.9 s | 60 | Dire Maul West's guardian. **Whirlwind** (5 m all round, 1.4× a blow, 1.5 s to come, every 10 s); **Arcane Blast** (a 2 s cast, 1.4×, every 11 s); **Thrash** (below 30% health: 1.25× as hard and as fast). Blows can't be interrupted |
-| Araj the Summoner | 1250 | 26 | 1.1 s | 60 | Western Plaguelands's guardian. **Frostbolt** (a 2 s cast, 1.5×, every 9 s); **Frost Nova** (5.5 m all round, 1.2× a blow, 1.7 s to come, every 12 s). Blows can't be interrupted |
-| Amnennar the Coldbringer | 1150 | 25 | 1.1 s | 60 | Razorfen Downs's guardian. **Frostbolt** (a 1.9 s cast, 1.5×, every 8 s); **Frost Nova** (6 m all round, 1.3× a blow, 1.6 s to come, every 11 s). Blows can't be interrupted |
+| Araj the Summoner | 1250 | 26 | 1.1 s | 60 | Western Plaguelands's guardian. **Frostbolt** (a 2 s cast, 1.5×, every 9 s); **Frost Nova** (5.5 m all round, 1.2× a blow, 1.7 s to come, every 12 s); **Summon Berserkers** (2 run in at 75%, 50%, 25% health). Blows can't be interrupted |
+| Amnennar the Coldbringer | 1150 | 25 | 1.1 s | 60 | Razorfen Downs's guardian. **Frostbolt** (a 1.9 s cast, 1.5×, every 8 s); **Frost Nova** (6 m all round, 1.3× a blow, 1.6 s to come, every 11 s); **Summon Frost Spectres** (3 run in at 75%, 50%, 25% health). Blows can't be interrupted |
 | Lord Kazzak | 1550 | 33 | 1.25 s | 60 | Blasted Lands's guardian. **Shadow Volley** (6 m all round, 1.3× a blow, 1.7 s to come, every 10 s); **Void Bolt** (a 2 s cast, 1.4×, every 12 s); **Capture Soul** (below 50% health, a 2.8 s cast for 5% of it back, every 26 s); **Supreme** (below 25% health: 1.35× as hard and as fast). Blows can't be interrupted |
 | Lord Azrethoc | 1350 | 22 | 1.2 s | 60 | Desolace's guardian. **Bellow** (5.5 m all round, 1.2× a blow, 1.6 s to come, every 10 s); **Rush** (from 5 m or further, 1.2×, every 13 s); **Enrage** (below 30% health: 1.15× as hard and as fast). Blows can't be interrupted |
-| Mekgineer Thermaplugg | 1700 | 29 | 1.25 s | 60 | Gnomeregan's guardian. **Steam Blast** (5.5 m all round, 1.3× a blow, 1.7 s to come, every 11 s); **Knock Away** (from 5 m or further, 1.2×, every 13 s); **Rocket** (a 2 s cast, 1.4×, every 12 s). Blows can't be interrupted |
+| Mekgineer Thermaplugg | 1700 | 29 | 1.25 s | 60 | Gnomeregan's guardian. **Steam Blast** (5.5 m all round, 1.3× a blow, 1.7 s to come, every 11 s); **Knock Away** (from 5 m or further, 1.2×, every 13 s); **Rocket** (a 2 s cast, 1.4×, every 12 s); **Activate Bomb** (2 run in at 75%, 50%, 25% health). Blows can't be interrupted |
 | Vile Priestess Hexx | 1100 | 24 | 1.1 s | 60 | The Hinterlands's guardian. **Shadow Word: Pain** (a 2 s cast, 1.5×, every 9 s); **Greater Heal** (below 60% health, a 2.8 s cast for 6% of it back, every 24 s). Blows can't be interrupted |
 | Omen | 1550 | 30 | 1.1 s | 60 | Moonglade's guardian. **Starfall** (6 m all round, 1.3× a blow, 1.7 s to come, every 11 s); **Pounce** (from 5 m or further, 1.2×, every 12 s); **Both Heads** (below 30% health: 1.3× as hard and as fast). Blows can't be interrupted |
 | Aku'mai | 1500 | 29 | 1.3 s | 60 | Blackfathom Deeps's guardian. **Poison Cloud** (6 m all round, 1.2× a blow, 1.7 s to come, every 10 s); **Venom Spit** (a 2 s cast, 1.3×, every 12 s); **Frenzied Rage** (below 35% health: 1.3× as hard and as fast). Blows can't be interrupted |
-| Archaedas | 1550 | 32 | 1.4 s | 60 | Uldaman's guardian. **Ground Tremor** (6 m all round, 1.3× a blow, 1.7 s to come, every 10 s); **Hammer Rush** (from 5 m or further, 1.2×, every 14 s). Blows can't be interrupted |
+| Archaedas | 1550 | 32 | 1.4 s | 60 | Uldaman's guardian. **Ground Tremor** (6 m all round, 1.3× a blow, 1.7 s to come, every 10 s); **Hammer Rush** (from 5 m or further, 1.2×, every 14 s); **Awaken Earthen Guardian** (2 run in at 66%, 33% health). Blows can't be interrupted |
 | Old Crystalbark | 1550 | 31 | 1.4 s | 60 | Borean Tundra's guardian. **Uncontrollable Energy** (6 m all round, 1.3× a blow, 1.8 s to come, every 10 s); **Crystal Sap** (below 50% health, a 3 s cast for 6% of it back, every 25 s). Blows can't be interrupted |
 | Perobas the Bloodthirster | 1400 | 29 | 0.95 s | 60 | Howling Fjord's guardian. **Pounce** (from 5 m or further, 1.2×, every 10 s); **Bloodthirst** (below 55% health, a 2.6 s cast for 6% of it back, every 24 s); **Enrage** (below 30%, 1.3× a blow and quicker). Blows can't be interrupted |
 | Thel'zan the Duskbringer | 1450 | 30 | 1.1 s | 60 | Dragonblight's guardian. **Frostbolt** (a 1.8 s cast, 1.4×, every 8 s); **Frost Nova** (5.5 m all round, 1.1× a blow, 1.6 s to come, every 12 s). Blows can't be interrupted |
@@ -4348,147 +4350,147 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Overlord Drakuru | 1500 | 31 | 1.1 s | 60 | Zul'Drak's guardian. **Shadow Bolt** (a 1.8 s cast, 1.4×, every 9 s); **Blight Crystal** (5.5 m all round, 1.2× a blow, 1.6 s to come, every 12 s); **Overlord** (below 25%, 1.3× a blow and quicker). Blows can't be interrupted |
 | King Krush | 1650 | 34 | 1.4 s | 60 | Sholazar Basin's guardian. **Rushing Charge** (from 6 m or further, 1.3×, every 11 s); **Tail Sweep** (5 m all round, 1.2× a blow, 1.4 s to come, every 10 s); **Ferocity** (below 30%, 1.3× a blow and quicker). Blows can't be interrupted |
 | Time-Lost Proto-Drake | 1550 | 32 | 1.2 s | 60 | The Storm Peaks's guardian. **Time Shift** (a 1.8 s cast, 1.4×, every 8 s); **Time Lapse** (6 m all round, 1.2× a blow, 1.6 s to come, every 12 s); **Turn Back** (below 45% health, a 3 s cast for 7% of it back, every 28 s). Blows can't be interrupted |
-| The Black Knight | 1650 | 34 | 1.15 s | 60 | Icecrown's guardian. **Obliterate** (4.2 m all round, 1.4× a blow, 1.4 s to come, every 9 s); **Death Grip** (from 5 m or further, 1.1×, every 12 s); **Death and Decay** (6.5 m all round, 1.1× a blow, 1.9 s to come, every 16 s). Blows can't be interrupted |
+| The Black Knight | 1650 | 34 | 1.15 s | 60 | Icecrown's guardian. **Obliterate** (4.2 m all round, 1.4× a blow, 1.4 s to come, every 9 s); **Death Grip** (from 5 m or further, 1.1×, every 12 s); **Death and Decay** (6.5 m all round, 1.1× a blow, 1.9 s to come, every 16 s); **Army of the Dead** (4 run in at 50% health). Blows can't be interrupted |
 | Vyragosa | 1500 | 31 | 1.2 s | 60 | Crystalsong Forest's guardian. **Frost Breath** (a 1.8 s cast, 1.4×, every 8 s); **Frost Cleave** (5 m all round, 1.2× a blow, 1.4 s to come, every 11 s); **Enrage** (below 30%, 1.25× a blow and quicker). Blows can't be interrupted |
 | Archavon the Warder | 1850 | 36 | 1.55 s | 60 | Wintergrasp's guardian. **Stomp** (6.5 m all round, 1.3× a blow, 1.8 s to come, every 10 s); **Rock Shards** (a 1.8 s cast, 1.3×, every 8 s); **Crushing Leap** (from 6 m or further, 1.2×, every 14 s); **Berserk** (below 25%, 1.3× a blow and quicker). Blows can't be interrupted |
 | Princess Theradras | 1550 | 31 | 1.35 s | 60 | Maraudon's guardian. **Dust Field** (6 m all round, 1.3× a blow, 1.7 s to come, every 10 s); **Boulder** (a 2 s cast, 1.5×, every 11 s). Blows can't be interrupted |
-| Baron Rivendare | 1600 | 33 | 1.15 s | 60 | Stratholme Service Entrance's guardian. **Ride Down** (from 5 m or further, 1.3×, every 11 s); **Unholy Aura** (5.5 m all round, 1.2× a blow, 1.6 s to come, every 12 s); **Shadow Bolt** (a 2 s cast, 1.4×, every 13 s). Blows can't be interrupted |
+| Baron Rivendare | 1600 | 33 | 1.15 s | 60 | Stratholme Service Entrance's guardian. **Ride Down** (from 5 m or further, 1.3×, every 11 s); **Unholy Aura** (5.5 m all round, 1.2× a blow, 1.6 s to come, every 12 s); **Shadow Bolt** (a 2 s cast, 1.4×, every 13 s); **Raise Dead** (4 run in at 65%, 35% health). Blows can't be interrupted |
 | Fel Reaver | 1850 | 36 | 1.55 s | 60 | Hellfire Peninsula's guardian: **War Stomp**, **Belching Smog**, **Ground Tremor**. Blows can't be interrupted |
 | Boglash | 1550 | 31 | 1.2 s | 60 | Zangarmarsh's guardian: **Chain Lightning**, **Static Field**, **Trample**. Blows can't be interrupted |
 | Terokk | 1600 | 33 | 1.05 s | 60 | Terokkar Forest's guardian: **Shadow Bolt Volley**, **Cleave**, **Chosen One**, **Divine Shield**. Blows can't be interrupted |
 | Durn the Hungerer | 1850 | 36 | 1.5 s | 60 | Nagrand's guardian: **War Stomp**, **Charge**, **Decrepit Hunger**. Blows can't be interrupted |
 | Grulloc | 1800 | 35 | 1.45 s | 60 | Blade's Edge's guardian: **Bone Crunch**, **Hurl Boulder**, **Grow**. Blows can't be interrupted |
-| Dimensius the All-Devouring | 1700 | 34 | 1.35 s | 60 | Netherstorm's guardian: **Shadow Spiral**, **Shadow Vault**, **Devour**. Blows can't be interrupted |
+| Dimensius the All-Devouring | 1700 | 34 | 1.35 s | 60 | Netherstorm's guardian: **Shadow Spiral**, **Shadow Vault**, **Devour**, **Spawn of Dimensius** (4 run in at 75%, 40% health). Blows can't be interrupted |
 | Doomwalker | 1950 | 37 | 1.6 s | 60 | Shadowmoon Valley's guardian: **Overrun**, **Earthquake**, **Chain Lightning**, **Crush Armor**. Blows can't be interrupted |
-| Vazruden the Herald | 1650 | 33 | 1.25 s | 60 | Hellfire Ramparts's guardian: **Fireball**, **Cone of Fire**, **Bellowing Roar**. Blows can't be interrupted |
+| Vazruden the Herald | 1650 | 33 | 1.25 s | 60 | Hellfire Ramparts's guardian: **Fireball**, **Cone of Fire**, **Bellowing Roar**, **Nazan** (1 run in at 40% health). Blows can't be interrupted |
 | Keli'dan the Breaker | 1450 | 29 | 1.1 s | 60 | The Blood Furnace's guardian: **Shadow Bolt Volley**, **Burning Nova**. Blows can't be interrupted |
-| Warchief Kargath Bladefist | 1700 | 34 | 1.05 s | 60 | The Shattered Halls's guardian: **Blade Dance**, **Bladefist**, **Bloodlust**. Blows can't be interrupted |
+| Warchief Kargath Bladefist | 1700 | 34 | 1.05 s | 60 | The Shattered Halls's guardian: **Blade Dance**, **Bladefist**, **Bloodlust**, **Shattered Hand Assassins** (2 run in at 90%, 60%, 30% health). Blows can't be interrupted |
 | Quagmirran | 1650 | 33 | 1.4 s | 60 | The Slave Pens's guardian: **Acid Spray**, **Uppercut**, **Poison Volley**. Blows can't be interrupted |
-| The Black Stalker | 1500 | 30 | 1.15 s | 60 | The Underbog's guardian: **Chain Lightning**, **Static Charge**. Blows can't be interrupted |
+| The Black Stalker | 1500 | 30 | 1.15 s | 60 | The Underbog's guardian: **Chain Lightning**, **Static Charge**, **Spore Striders** (3 run in at 65%, 35% health). Blows can't be interrupted |
 | Warlord Kalithresh | 1650 | 33 | 1.15 s | 60 | The Steamvault's guardian: **Head Crack**, **Impale**, **Warlord's Rage**. Blows can't be interrupted |
-| Nexus-Prince Shaffar | 1450 | 29 | 1.1 s | 60 | Mana-Tombs's guardian: **Frostbolt**, **Frost Nova**. Blows can't be interrupted |
-| Exarch Maladaar | 1550 | 30 | 1.15 s | 60 | Auchenai Crypts's guardian: **Ribbon of Souls**, **Soul Scream**, **Stolen Soul**. Blows can't be interrupted |
+| Nexus-Prince Shaffar | 1450 | 29 | 1.1 s | 60 | Mana-Tombs's guardian: **Frostbolt**, **Frost Nova**, **Ethereal Beacon** (2 run in at 75%, 50%, 25% health). Blows can't be interrupted |
+| Exarch Maladaar | 1550 | 30 | 1.15 s | 60 | Auchenai Crypts's guardian: **Ribbon of Souls**, **Soul Scream**, **Stolen Soul**, **Summon Avatar** (1 run in at 25% health). Blows can't be interrupted |
 | Talon King Ikiss | 1450 | 29 | 1.1 s | 60 | Sethekk Halls's guardian: **Arcane Explosion**, **Arcane Volley**. Blows can't be interrupted |
 | Murmur | 1900 | 36 | 1.5 s | 60 | Shadow Labyrinth's guardian: **Sonic Boom**, **Murmur's Touch**, **Resonance**. Blows can't be interrupted |
 | Epoch Hunter | 1550 | 31 | 1.2 s | 60 | Old Hillsbrad Foothills's guardian: **Sand Breath**, **Wing Buffet**. Blows can't be interrupted |
 | Aeonus | 1750 | 34 | 1.4 s | 60 | The Black Morass's guardian: **Sand Breath**, **Cleave**, **Time Stop**. Blows can't be interrupted |
-| Pathaleon the Calculator | 1450 | 29 | 1.05 s | 60 | The Mechanar's guardian: **Arcane Torrent**, **Mana Tap**, **Arcane Bolt**. Blows can't be interrupted |
-| Warp Splinter | 1700 | 34 | 1.45 s | 60 | The Botanica's guardian: **War Stomp**, **Arcane Volley**, **Drink the Saplings**. Blows can't be interrupted |
-| Harbinger Skyriss | 1650 | 32 | 1.2 s | 60 | The Arcatraz's guardian: **Mind Rend**, **Fear**. Blows can't be interrupted |
-| Kael'thas Sunstrider | 1700 | 33 | 1.05 s | 60 | Magisters' Terrace's guardian: **Pyroblast**, **Flame Strike**, **Gravity Lapse**, **Sunblade Guard**. Blows can't be interrupted |
+| Pathaleon the Calculator | 1450 | 29 | 1.05 s | 60 | The Mechanar's guardian: **Arcane Torrent**, **Mana Tap**, **Arcane Bolt**, **Summon Nether Wraiths** (3 run in at 70%, 35% health). Blows can't be interrupted |
+| Warp Splinter | 1700 | 34 | 1.45 s | 60 | The Botanica's guardian: **War Stomp**, **Arcane Volley**, **Drink the Saplings**, **Summon Saplings** (3 run in at 70%, 40% health). Blows can't be interrupted |
+| Harbinger Skyriss | 1650 | 32 | 1.2 s | 60 | The Arcatraz's guardian: **Mind Rend**, **Fear**, **Harbinger's Illusion** (1 run in at 66%, 33% health). Blows can't be interrupted |
+| Kael'thas Sunstrider | 1700 | 33 | 1.05 s | 60 | Magisters' Terrace's guardian: **Pyroblast**, **Flame Strike**, **Gravity Lapse**, **Sunblade Guard**, **Summon Phoenix** (1 run in at 90%, 50% health). Blows can't be interrupted |
 | Ingvar the Plunderer | 1700 | 34 | 1.15 s | 60 | Utgarde Keep's guardian: **Smash**, **Staggering Roar**, **Annhylde's Call**. Blows can't be interrupted |
-| King Ymiron | 1850 | 35 | 1.15 s | 60 | Utgarde Pinnacle's guardian: **Dark Slash**, **Bane**, **Spirit Strike**. Blows can't be interrupted |
+| King Ymiron | 1850 | 35 | 1.15 s | 60 | Utgarde Pinnacle's guardian: **Dark Slash**, **Bane**, **Spirit Strike**, **Summon Avenging Spirits** (4 run in at 33% health). Blows can't be interrupted |
 | Keristrasza | 1650 | 33 | 1.4 s | 60 | The Nexus's guardian: **Crystalfire Breath**, **Intense Cold**, **Crystallize**. Blows can't be interrupted |
-| Ley-Guardian Eregos | 1700 | 33 | 1.4 s | 60 | The Oculus's guardian: **Arcane Volley**, **Planar Shift**, **Enraged Assault**. Blows can't be interrupted |
-| Anub'arak | 1800 | 35 | 1.35 s | 60 | Azjol-Nerub's guardian: **Pound**, **Impaling Spines**, **Leeching Swarm**, **Carrion Beetles**. Blows can't be interrupted |
-| Herald Volazj | 1650 | 31 | 1.3 s | 60 | Ahn'kahet's guardian: **Mind Flay**, **Shadow Bolt Volley**, **Shiver**. Blows can't be interrupted |
+| Ley-Guardian Eregos | 1700 | 33 | 1.4 s | 60 | The Oculus's guardian: **Arcane Volley**, **Planar Shift**, **Enraged Assault**, **Ley-Whelps** (3 run in at 70%, 35% health). Blows can't be interrupted |
+| Anub'arak | 1800 | 35 | 1.35 s | 60 | Azjol-Nerub's guardian: **Pound**, **Impaling Spines**, **Leeching Swarm**, **Carrion Beetles**, **Carrion Beetles** (4 run in at 75%, 50%, 25% health). Blows can't be interrupted |
+| Herald Volazj | 1650 | 31 | 1.3 s | 60 | Ahn'kahet's guardian: **Mind Flay**, **Shadow Bolt Volley**, **Shiver**, **Insanity** (1 run in at 66%, 33% health). Blows can't be interrupted |
 | The Prophet Tharon'ja | 1600 | 32 | 1.15 s | 60 | Drak'Tharon Keep's guardian: **Lightning Breath**, **Curse of Life**, **Poison Cloud**. Blows can't be interrupted |
 | Cyanigosa | 1700 | 33 | 1.35 s | 60 | The Violet Hold's guardian: **Blizzard Breath**, **Arcane Vacuum**, **Tail Sweep**. Blows can't be interrupted |
 | Gal'darah | 1650 | 33 | 1.05 s | 60 | Gundrak's guardian: **Stampede**, **Whirling Slash**, **Rhino's Blood**. Blows can't be interrupted |
-| Sjonnir The Ironshaper | 1650 | 32 | 1.1 s | 60 | Halls of Stone's guardian: **Lightning Ring**, **Chain Lightning**. Blows can't be interrupted |
+| Sjonnir The Ironshaper | 1650 | 32 | 1.1 s | 60 | Halls of Stone's guardian: **Lightning Ring**, **Chain Lightning**, **Forged Iron** (3 run in at 75%, 50%, 25% health). Blows can't be interrupted |
 | Loken | 1850 | 35 | 1.35 s | 60 | Halls of Lightning's guardian: **Lightning Nova**, **Arc Lightning**, **Pulsing Shockwave**. Blows can't be interrupted |
 | Mal'Ganis | 1700 | 33 | 1.1 s | 60 | The Culling of Stratholme's guardian: **Mind Blast**, **Carrion Swarm**, **Sleep**, **Vampiric Touch**. Blows can't be interrupted |
-| The Black Knight | 1600 | 32 | 1.05 s | 60 | Trial of the Champion's guardian: **Icy Touch**, **Death's Respite**, **No Flesh Left**. Blows can't be interrupted |
-| Devourer of Souls | 1650 | 32 | 1.25 s | 60 | The Forge of Souls's guardian: **Phantom Blast**, **Wailing Souls**, **Well of Souls**. Blows can't be interrupted |
+| The Black Knight | 1600 | 32 | 1.05 s | 60 | Trial of the Champion's guardian: **Icy Touch**, **Death's Respite**, **No Flesh Left**, **Army of the Dead** (4 run in at 66% health). Blows can't be interrupted |
+| Devourer of Souls | 1650 | 32 | 1.25 s | 60 | The Forge of Souls's guardian: **Phantom Blast**, **Wailing Souls**, **Well of Souls**, **Unleashed Souls** (3 run in at 70%, 35% health). Blows can't be interrupted |
 | Scourgelord Tyrannus | 1700 | 34 | 1.1 s | 60 | Pit of Saron's guardian: **Forceful Smash**, **Icy Blast**, **Unholy Power**. Blows can't be interrupted |
 | Marwyn | 1600 | 32 | 1.05 s | 60 | Halls of Reflection's guardian: **Obliterate**, **Well of Corruption**, **Shared Suffering**. Blows can't be interrupted |
 | Lord Marrowgar | 3000 | 45 | 1.25 s | 60 | One of Icecrown Citadel's bosses: **Bone Storm**, **Coldflame**. Blows can't be interrupted |
-| Lady Deathwhisper | 2850 | 44 | 1.15 s | 60 | One of Icecrown Citadel's bosses: **Shadow Bolt**, **Death and Decay**, **Frostbolt Volley**. Blows can't be interrupted |
-| High Overlord Saurfang | 2900 | 45 | 1.05 s | 60 | One of Icecrown Citadel's bosses: **Cleaving Rush**, **Rocket Artillery**, **Battle Fury**. Blows can't be interrupted |
-| Deathbringer Saurfang | 3050 | 46 | 1.1 s | 60 | One of Icecrown Citadel's bosses: **Blood Nova**, **Boiling Blood**, **Rune of Blood**. Blows can't be interrupted |
+| Lady Deathwhisper | 2850 | 44 | 1.15 s | 60 | One of Icecrown Citadel's bosses: **Shadow Bolt**, **Death and Decay**, **Frostbolt Volley**, **Rise Up, Servants** (2 run in at 70%, 35% health). Blows can't be interrupted |
+| High Overlord Saurfang | 2900 | 45 | 1.05 s | 60 | One of Icecrown Citadel's bosses: **Cleaving Rush**, **Rocket Artillery**, **Battle Fury**, **Reavers, Attack!** (2 run in at 70%, 35% health). Blows can't be interrupted |
+| Deathbringer Saurfang | 3050 | 46 | 1.1 s | 60 | One of Icecrown Citadel's bosses: **Blood Nova**, **Boiling Blood**, **Rune of Blood**, **Call Blood Beasts** (2 run in at 80%, 55%, 30% health). Blows can't be interrupted |
 | Festergut | 3050 | 45 | 1.25 s | 60 | One of Icecrown Citadel's bosses: **Pungent Blight**, **Gaseous Blight**, **Vile Gas**. Blows can't be interrupted |
-| Rotface | 3050 | 45 | 1.25 s | 60 | One of Icecrown Citadel's bosses: **Slime Spray**, **Mutated Infection**, **Ooze Flood**. Blows can't be interrupted |
-| Professor Putricide | 3150 | 46 | 1.1 s | 60 | One of Icecrown Citadel's bosses: **Malleable Goo**, **Choking Gas Bomb**, **Slime Puddle**. Blows can't be interrupted |
+| Rotface | 3050 | 45 | 1.25 s | 60 | One of Icecrown Citadel's bosses: **Slime Spray**, **Mutated Infection**, **Ooze Flood**, **Sticky Oozes** (2 run in at 70%, 35% health). Blows can't be interrupted |
+| Professor Putricide | 3150 | 46 | 1.1 s | 60 | One of Icecrown Citadel's bosses: **Malleable Goo**, **Choking Gas Bomb**, **Slime Puddle**, **Unstable Experiment** (2 run in at 80%, 55%, 30% health). Blows can't be interrupted |
 | Prince Valanar | 2750 | 43 | 1.05 s | 60 | One of Icecrown Citadel's bosses: **Kinetic Bomb**, **Empowered Shock Vortex**, **Invocation of Blood**. Blows can't be interrupted |
 | Prince Keleseth | 2650 | 43 | 1.05 s | 60 | One of Icecrown Citadel's bosses: **Shadow Lance**, **Shadow Resonance**, **Dark Nucleus**. Blows can't be interrupted |
 | Prince Taldaram | 2700 | 43 | 1.05 s | 60 | One of Icecrown Citadel's bosses: **Conjure Flame**, **Glittering Sparks**, **Vampire's Step**. Blows can't be interrupted |
 | Blood-Queen Lana'thel | 3200 | 46 | 1.1 s | 60 | One of Icecrown Citadel's bosses: **Bloodbolt Whirl**, **Twilight Bloodbolt**, **Swarming Shadows**, **Vampiric Bite**. Blows can't be interrupted |
-| Sister Svalna | 2750 | 43 | 1.1 s | 60 | One of Icecrown Citadel's bosses: **Impaling Spear**, **Caress of Death**. Blows can't be interrupted |
+| Sister Svalna | 2750 | 43 | 1.1 s | 60 | One of Icecrown Citadel's bosses: **Impaling Spear**, **Caress of Death**, **Revive Champion** (2 run in at 95% health). Blows can't be interrupted |
 | Sindragosa | 3500 | 47 | 1.3 s | 60 | One of Icecrown Citadel's bosses: **Frost Breath**, **Blistering Cold**, **Ice Tomb**. Blows can't be interrupted |
-| The Lich King | 4200 | 48 | 1.15 s | 60 | Icecrown Citadel's guardian: **Remorseless Winter**, **Soul Reaper**, **Defile**. Blows can't be interrupted |
-| Gormok the Impaler | 2750 | 43 | 1.2 s | 60 | One of Trial of the Crusader's bosses: **Impale**, **Staggering Stomp**. Blows can't be interrupted |
+| The Lich King | 4200 | 48 | 1.15 s | 60 | Icecrown Citadel's guardian: **Remorseless Winter**, **Soul Reaper**, **Defile**, **Summon Val'kyr** (1 run in at 75%, 50%, 25% health). Blows can't be interrupted |
+| Gormok the Impaler | 2750 | 43 | 1.2 s | 60 | One of Trial of the Crusader's bosses: **Impale**, **Staggering Stomp**, **Rising Anger** (2 run in at 75%, 50%, 25% health). Blows can't be interrupted |
 | Dreadscale | 2550 | 42 | 1.1 s | 60 | One of Trial of the Crusader's bosses: **Molten Spew**, **Fire Spit**, **Burning Bile**. Blows can't be interrupted |
 | Acidmaw | 2550 | 42 | 1.1 s | 60 | One of Trial of the Crusader's bosses: **Acidic Spew**, **Acid Spit**, **Paralytic Toxin**. Blows can't be interrupted |
 | Icehowl | 3000 | 45 | 1.3 s | 60 | One of Trial of the Crusader's bosses: **Furious Charge**, **Massive Crash**, **Arctic Breath**. Blows can't be interrupted |
-| Lord Jaraxxus | 3050 | 46 | 1.2 s | 60 | One of Trial of the Crusader's bosses: **Fel Fireball**, **Legion Flame**, **Fel Lightning**. Blows can't be interrupted |
+| Lord Jaraxxus | 3050 | 46 | 1.2 s | 60 | One of Trial of the Crusader's bosses: **Fel Fireball**, **Legion Flame**, **Fel Lightning**, **Infernal Eruption** (1 run in at 70%, 35% health). Blows can't be interrupted |
 | Gorgrim Shadowcleave | 2700 | 45 | 1 s | 60 | One of Trial of the Crusader's bosses: **Death Grip**, **Icebound Strike**, **Death Coil**. Blows can't be interrupted |
 | Fjola Lightbane | 2700 | 43 | 1.05 s | 60 | One of Trial of the Crusader's bosses: **Light Vortex**, **Surge of Light**, **Twin Spike**. Blows can't be interrupted |
 | Eydis Darkbane | 2700 | 43 | 1.05 s | 60 | One of Trial of the Crusader's bosses: **Dark Vortex**, **Surge of Darkness**, **Twin Spike**. Blows can't be interrupted |
-| Anub'arak | 3700 | 46 | 1.25 s | 60 | Trial of the Crusader's guardian: **Impale**, **Leeching Swarm**, **Freezing Slash**. Blows can't be interrupted |
+| Anub'arak | 3700 | 46 | 1.25 s | 60 | Trial of the Crusader's guardian: **Impale**, **Leeching Swarm**, **Freezing Slash**, **Nerubian Burrowers** (2 run in at 80%, 55%, 30% health). Blows can't be interrupted |
 | Flame Leviathan | 2700 | 42 | 1.2 s | 60 | One of Ulduar's bosses: **Flame Vents**, **Battering Ram**, **Missile Barrage**. Blows can't be interrupted |
-| Ignis the Furnace Master | 2750 | 43 | 1.3 s | 60 | One of Ulduar's bosses: **Flame Jets**, **Scorch**. Blows can't be interrupted |
+| Ignis the Furnace Master | 2750 | 43 | 1.3 s | 60 | One of Ulduar's bosses: **Flame Jets**, **Scorch**, **Activate Constructs** (2 run in at 75%, 50%, 25% health). Blows can't be interrupted |
 | Razorscale | 2700 | 43 | 1.15 s | 60 | One of Ulduar's bosses: **Flame Breath**, **Devouring Flame**, **Wing Buffet**. Blows can't be interrupted |
-| XT-002 Deconstructor | 2850 | 44 | 1.35 s | 60 | One of Ulduar's bosses: **Tympanic Tantrum**, **Gravity Bomb**. Blows can't be interrupted |
+| XT-002 Deconstructor | 2850 | 44 | 1.35 s | 60 | One of Ulduar's bosses: **Tympanic Tantrum**, **Gravity Bomb**, **New Toys** (3 run in at 75%, 50%, 25% health). Blows can't be interrupted |
 | Steelbreaker | 2600 | 43 | 1.25 s | 60 | One of Ulduar's bosses: **High Voltage**, **Fusion Punch**, **Static Disruption**. Blows can't be interrupted |
-| Runemaster Molgeim | 2450 | 41 | 1.1 s | 60 | One of Ulduar's bosses: **Rune of Death**, **Shield of Runes**. Blows can't be interrupted |
+| Runemaster Molgeim | 2450 | 41 | 1.1 s | 60 | One of Ulduar's bosses: **Rune of Death**, **Shield of Runes**, **Rune of Summoning** (3 run in at 70%, 40% health). Blows can't be interrupted |
 | Stormcaller Brundir | 2350 | 40 | 1.05 s | 60 | One of Ulduar's bosses: **Overload**, **Chain Lightning**, **Lightning Whirl**. Blows can't be interrupted |
 | Kologarn | 2900 | 45 | 1.4 s | 60 | One of Ulduar's bosses: **Shockwave**, **Focused Eyebeam**, **Stone Rubble**. Blows can't be interrupted |
-| Auriaya | 2700 | 42 | 1.05 s | 60 | One of Ulduar's bosses: **Terrifying Screech**, **Sonic Screech**. Blows can't be interrupted |
+| Auriaya | 2700 | 42 | 1.05 s | 60 | One of Ulduar's bosses: **Terrifying Screech**, **Sonic Screech**, **Guardian Swarm** (3 run in at 80%, 50%, 25% health). Blows can't be interrupted |
 | Hodir | 2850 | 44 | 1.35 s | 60 | One of Ulduar's bosses: **Flash Freeze**, **Icicle**, **Frozen Blows**. Blows can't be interrupted |
 | Thorim | 2900 | 45 | 1.2 s | 60 | One of Ulduar's bosses: **Chain Lightning**, **Unbalancing Strike**, **Lightning Charge**. Blows can't be interrupted |
-| Freya | 2800 | 42 | 1.1 s | 60 | One of Ulduar's bosses: **Sunbeam**, **Nature's Fury**. Blows can't be interrupted |
-| Mimiron | 3000 | 45 | 1.25 s | 60 | One of Ulduar's bosses: **Shock Blast**, **Plasma Blast**, **Laser Barrage**. Blows can't be interrupted |
+| Freya | 2800 | 42 | 1.1 s | 60 | One of Ulduar's bosses: **Sunbeam**, **Nature's Fury**, **Allies of Nature** (3 run in at 80%, 60%, 40%, 20% health). Blows can't be interrupted |
+| Mimiron | 3000 | 45 | 1.25 s | 60 | One of Ulduar's bosses: **Shock Blast**, **Plasma Blast**, **Laser Barrage**, **Assault Bots** (3 run in at 70%, 45%, 20% health). Blows can't be interrupted |
 | General Vezax | 3050 | 46 | 1.25 s | 60 | One of Ulduar's bosses: **Shadow Crash**, **Surge of Darkness**, **Searing Flames**. Blows can't be interrupted |
-| Algalon the Observer | 3500 | 46 | 1.2 s | 60 | One of Ulduar's bosses: **Big Bang**, **Cosmic Smash**, **Quantum Strike**. Blows can't be interrupted |
-| Yogg-Saron | 3950 | 46 | 1.4 s | 60 | Ulduar's guardian: **Lunatic Gaze**, **Death Ray**, **Deafening Roar**. Blows can't be interrupted |
-| Tenebron | 2350 | 40 | 1.2 s | 60 | One of The Obsidian Sanctum's bosses: **Shadow Breath**, **Shadow Fissure**. Blows can't be interrupted |
+| Algalon the Observer | 3500 | 46 | 1.2 s | 60 | One of Ulduar's bosses: **Big Bang**, **Cosmic Smash**, **Quantum Strike**, **Living Constellations** (2 run in at 75%, 50%, 25% health). Blows can't be interrupted |
+| Yogg-Saron | 3950 | 46 | 1.4 s | 60 | Ulduar's guardian: **Lunatic Gaze**, **Death Ray**, **Deafening Roar**, **Crusher Tentacles** (1 run in at 80%, 55%, 30% health). Blows can't be interrupted |
+| Tenebron | 2350 | 40 | 1.2 s | 60 | One of The Obsidian Sanctum's bosses: **Shadow Breath**, **Shadow Fissure**, **Hatch the Clutch** (3 run in at 75%, 50%, 25% health). Blows can't be interrupted |
 | Shadron | 2400 | 41 | 1.2 s | 60 | One of The Obsidian Sanctum's bosses: **Shadow Breath**, **Gift of Twilight**, **Shadow Fissure**. Blows can't be interrupted |
 | Vesperon | 2450 | 42 | 1.15 s | 60 | One of The Obsidian Sanctum's bosses: **Twilight Torment**, **Shadow Breath**, **Shadow Fissure**. Blows can't be interrupted |
 | Sartharion | 3500 | 46 | 1.3 s | 60 | The Obsidian Sanctum's guardian: **Flame Breath**, **Flame Tsunami**, **Tail Lash**, **Berserk**. Blows can't be interrupted |
-| Malygos | 3800 | 46 | 1.3 s | 60 | The Eye of Eternity's guardian: **Arcane Breath**, **Vortex**, **Surge of Power**. Blows can't be interrupted |
+| Malygos | 3800 | 46 | 1.3 s | 60 | The Eye of Eternity's guardian: **Arcane Breath**, **Vortex**, **Surge of Power**, **Power Sparks** (3 run in at 80%, 55%, 30% health). Blows can't be interrupted |
 | Koralon the Flame Watcher | 2800 | 44 | 1.25 s | 60 | One of Vault of Archavon's bosses: **Burning Fury**, **Meteor Fists**, **Flaming Cinder**. Blows can't be interrupted |
 | Emalon the Storm Watcher | 2750 | 43 | 1.25 s | 60 | One of Vault of Archavon's bosses: **Lightning Nova**, **Chain Lightning**. Blows can't be interrupted |
 | Toravon the Ice Watcher | 2850 | 44 | 1.3 s | 60 | One of Vault of Archavon's bosses: **Whiteout**, **Freezing Ground**, **Frozen Mallet**. Blows can't be interrupted |
 | Archavon the Stone Watcher | 3500 | 46 | 1.35 s | 60 | Vault of Archavon's guardian: **Crushing Leap**, **Stomp**, **Rock Shards**, **Berserk**. Blows can't be interrupted |
 | Saviana Ragefire | 2550 | 43 | 1.15 s | 60 | One of The Ruby Sanctum's bosses: **Flame Breath**, **Conflagration**, **Enrage**. Blows can't be interrupted |
 | Baltharus the Warborn | 2600 | 44 | 1.05 s | 60 | One of The Ruby Sanctum's bosses: **Blade Tempest**, **Repelling Wave**, **Cleave**. Blows can't be interrupted |
-| General Zarithrian | 2650 | 44 | 1.15 s | 60 | One of The Ruby Sanctum's bosses: **Cleave Armor**, **Intimidating Roar**. Blows can't be interrupted |
+| General Zarithrian | 2650 | 44 | 1.15 s | 60 | One of The Ruby Sanctum's bosses: **Cleave Armor**, **Intimidating Roar**, **Onyx Flamecallers** (2 run in at 75%, 50%, 25% health). Blows can't be interrupted |
 | Halion | 3850 | 47 | 1.3 s | 60 | The Ruby Sanctum's guardian: **Dark Breath**, **Meteor Strike**, **Twilight Cutter**, **Tail Lash**. Blows can't be interrupted |
 | Akil'zon | 2300 | 39 | 1.1 s | 60 | One of Zul'Aman's bosses: **Gust of Wind**, **Call Lightning**, **Electrical Storm**. Blows can't be interrupted |
 | Nalorakk | 2500 | 42 | 1.15 s | 60 | One of Zul'Aman's bosses: **Surge**, **Brutal Swipe**, **Shape of the Bear**. Blows can't be interrupted |
-| Jan'alai | 2450 | 40 | 1.1 s | 60 | One of Zul'Aman's bosses: **Flame Breath**, **Fire Bombs**. Blows can't be interrupted |
-| Halazzi | 2500 | 42 | 1 s | 60 | One of Zul'Aman's bosses: **Saber Lash**, **Earth Shock**. Blows can't be interrupted |
+| Jan'alai | 2450 | 40 | 1.1 s | 60 | One of Zul'Aman's bosses: **Flame Breath**, **Fire Bombs**, **Hatch All Eggs** (3 run in at 80%, 35% health). Blows can't be interrupted |
+| Halazzi | 2500 | 42 | 1 s | 60 | One of Zul'Aman's bosses: **Saber Lash**, **Earth Shock**, **Spirit of the Lynx** (2 run in at 70%, 40% health). Blows can't be interrupted |
 | Hex Lord Malacrass | 2600 | 41 | 1.1 s | 60 | One of Zul'Aman's bosses: **Spirit Bolts**, **Siphon Soul**, **Drain Power**. Blows can't be interrupted |
 | Zul'jin | 3300 | 45 | 1.05 s | 60 | Zul'Aman's guardian: **Whirlwind**, **Creeping Paralysis**, **Lightning Storm**, **Shape of the Dragonhawk**. Blows can't be interrupted |
 | Kalecgos | 2700 | 42 | 1.3 s | 60 | One of Sunwell Plateau's bosses: **Frost Breath**, **Arcane Buffet**, **Tail Lash**. Blows can't be interrupted |
 | Sathrovarr the Corruptor | 2550 | 42 | 1.1 s | 60 | One of Sunwell Plateau's bosses: **Curse of Boundless Agony**, **Shadow Bolt**, **Corrupting Strike**. Blows can't be interrupted |
 | Brutallus | 2900 | 46 | 1.25 s | 60 | One of Sunwell Plateau's bosses: **Meteor Slash**, **Burn**, **Stomp**. Blows can't be interrupted |
-| Felmyst | 2850 | 43 | 1.3 s | 60 | One of Sunwell Plateau's bosses: **Gas Nova**, **Fog of Corruption**. Blows can't be interrupted |
+| Felmyst | 2850 | 43 | 1.3 s | 60 | One of Sunwell Plateau's bosses: **Gas Nova**, **Fog of Corruption**, **Unyielding Dead** (4 run in at 75%, 50%, 25% health). Blows can't be interrupted |
 | Grand Warlock Alythess | 2100 | 41 | 1.05 s | 60 | One of Sunwell Plateau's bosses: **Conflagration**, **Blaze**. Blows can't be interrupted |
 | Lady Sacrolash | 2100 | 42 | 0.95 s | 60 | One of Sunwell Plateau's bosses: **Shadow Nova**, **Confounding Blow**. Blows can't be interrupted |
-| M'uru | 2600 | 42 | 1.25 s | 60 | One of Sunwell Plateau's bosses: **Negative Energy**, **Darkness**. Blows can't be interrupted |
+| M'uru | 2600 | 42 | 1.25 s | 60 | One of Sunwell Plateau's bosses: **Negative Energy**, **Darkness**, **Void Sentinels** (2 run in at 75%, 50%, 25% health). Blows can't be interrupted |
 | Entropius | 2600 | 44 | 1.15 s | 60 | One of Sunwell Plateau's bosses: **Singularity**, **Negative Energy**, **Collapse**. Blows can't be interrupted |
-| Kil'jaeden | 3900 | 47 | 1.25 s | 60 | Sunwell Plateau's guardian: **Legion Lightning**, **Fire Bloom**, **Darkness of a Thousand Souls**. Blows can't be interrupted |
+| Kil'jaeden | 3900 | 47 | 1.25 s | 60 | Sunwell Plateau's guardian: **Legion Lightning**, **Fire Bloom**, **Darkness of a Thousand Souls**, **Summon Shield Orb** (2 run in at 85%, 55%, 25% health). Blows can't be interrupted |
 | High Warlord Naj'entus | 2450 | 41 | 1.15 s | 60 | One of The Black Temple's bosses: **Impaling Spine**, **Needle Spine**, **Tidal Burst**. Blows can't be interrupted |
 | Supremus | 2700 | 43 | 1.3 s | 60 | One of The Black Temple's bosses: **Hateful Strike**, **Molten Flame**, **Fixated**, **Volcano**. Blows can't be interrupted |
-| Shade of Akama | 2400 | 40 | 1 s | 60 | One of The Black Temple's bosses: **Shadow Cleave**, **Broken Bonds**. Blows can't be interrupted |
-| Teron Gorefiend | 2550 | 42 | 1.1 s | 60 | One of The Black Temple's bosses: **Crushing Shadows**, **Incinerate**, **Shadow of Death**. Blows can't be interrupted |
+| Shade of Akama | 2400 | 40 | 1 s | 60 | One of The Black Temple's bosses: **Shadow Cleave**, **Broken Bonds**, **Ashtongue Defenders** (2 run in at 75%, 50%, 25% health). Blows can't be interrupted |
+| Teron Gorefiend | 2550 | 42 | 1.1 s | 60 | One of The Black Temple's bosses: **Crushing Shadows**, **Incinerate**, **Shadow of Death**, **Shadowy Constructs** (3 run in at 70%, 40% health). Blows can't be interrupted |
 | Gurtogg Bloodboil | 2700 | 44 | 1.25 s | 60 | One of The Black Temple's bosses: **Bloodboil**, **Arcing Smash**, **Fel Rage**. Blows can't be interrupted |
-| Reliquary of Souls | 2650 | 42 | 1.2 s | 60 | One of The Black Temple's bosses: **Aura of Suffering**, **Deaden**, **Soul Scream**. Blows can't be interrupted |
+| Reliquary of Souls | 2650 | 42 | 1.2 s | 60 | One of The Black Temple's bosses: **Aura of Suffering**, **Deaden**, **Soul Scream**, **Enslaved Souls** (3 run in at 75%, 50%, 25% health). Blows can't be interrupted |
 | Mother Shahraz | 2600 | 43 | 1.05 s | 60 | One of The Black Temple's bosses: **Saber Lash**, **Fatal Attraction**, **Sinful Beam**, **Frenzy**. Blows can't be interrupted |
 | Gathios the Shatterer | 1800 | 40 | 1.05 s | 60 | One of The Black Temple's bosses: **Consecration**, **Hammer of Justice**. Blows can't be interrupted |
 | High Nethermancer Zerevor | 1600 | 39 | 1.05 s | 60 | One of The Black Temple's bosses: **Flamestrike**, **Blizzard**. Blows can't be interrupted |
 | Lady Malande | 1600 | 38 | 1.05 s | 60 | One of The Black Temple's bosses: **Empowered Smite**, **Circle of Healing**. Blows can't be interrupted |
 | Veras Darkshadow | 1700 | 40 | 0.9 s | 60 | One of The Black Temple's bosses: **Deadly Poison**, **Vanish**. Blows can't be interrupted |
-| Illidan Stormrage | 3600 | 46 | 1.05 s | 60 | The Black Temple's guardian: **Shear**, **Flame Crash**, **Eye Blast**, **The Demon Within**. Blows can't be interrupted |
-| Hydross the Unstable | 2300 | 39 | 1.15 s | 60 | One of Serpentshrine Cavern's bosses: **Water Tomb**, **Vile Sludge**, **Mark of Corruption**. Blows can't be interrupted |
-| The Lurker Below | 2450 | 40 | 1.3 s | 60 | One of Serpentshrine Cavern's bosses: **Spout**, **Whirl**, **Geyser**. Blows can't be interrupted |
+| Illidan Stormrage | 3600 | 46 | 1.05 s | 60 | The Black Temple's guardian: **Shear**, **Flame Crash**, **Eye Blast**, **The Demon Within**, **Flames of Azzinoth** (2 run in at 65% health). Blows can't be interrupted |
+| Hydross the Unstable | 2300 | 39 | 1.15 s | 60 | One of Serpentshrine Cavern's bosses: **Water Tomb**, **Vile Sludge**, **Mark of Corruption**, **Spawn of Hydross** (2 run in at 75%, 50%, 25% health). Blows can't be interrupted |
+| The Lurker Below | 2450 | 40 | 1.3 s | 60 | One of Serpentshrine Cavern's bosses: **Spout**, **Whirl**, **Geyser**, **Coilfang Ambushers** (3 run in at 70%, 35% health). Blows can't be interrupted |
 | Leotheras the Blind | 2400 | 41 | 0.95 s | 60 | One of Serpentshrine Cavern's bosses: **Whirlwind**, **Chaos Blast**, **Insidious Whisper**, **The Demon Within**. Blows can't be interrupted |
 | Fathom-Lord Karathress | 2400 | 40 | 1.15 s | 60 | One of Serpentshrine Cavern's bosses: **Cataclysmic Bolt**, **Sear Nova**, **Blessing of the Tides**. Blows can't be interrupted |
-| Morogrim Tidewalker | 2600 | 42 | 1.3 s | 60 | One of Serpentshrine Cavern's bosses: **Tidal Wave**, **Watery Grave**, **Earthquake**. Blows can't be interrupted |
-| Lady Vashj | 3200 | 43 | 1.15 s | 60 | Serpentshrine Cavern's guardian: **Shock Blast**, **Entangle**, **Forked Lightning**, **Static Charge**. Blows can't be interrupted |
-| Al'ar | 2500 | 40 | 1.1 s | 60 | One of Tempest Keep's bosses: **Flame Quills**, **Flame Patch**, **Dive Bomb**, **Rebirth**. Blows can't be interrupted |
+| Morogrim Tidewalker | 2600 | 42 | 1.3 s | 60 | One of Serpentshrine Cavern's bosses: **Tidal Wave**, **Watery Grave**, **Earthquake**, **Tidewalkers** (4 run in at 80%, 55%, 30% health). Blows can't be interrupted |
+| Lady Vashj | 3200 | 43 | 1.15 s | 60 | Serpentshrine Cavern's guardian: **Shock Blast**, **Entangle**, **Forked Lightning**, **Static Charge**, **To Me, My Children** (2 run in at 75%, 55%, 35% health). Blows can't be interrupted |
+| Al'ar | 2500 | 40 | 1.1 s | 60 | One of Tempest Keep's bosses: **Flame Quills**, **Flame Patch**, **Dive Bomb**, **Rebirth**, **Embers** (2 run in at 70%, 40% health). Blows can't be interrupted |
 | Void Reaver | 2650 | 42 | 1.4 s | 60 | One of Tempest Keep's bosses: **Pounding**, **Arcane Orb**, **Knock Away**. Blows can't be interrupted |
-| High Astromancer Solarian | 2300 | 39 | 1.1 s | 60 | One of Tempest Keep's bosses: **Wrath of the Astromancer**, **Blinding Light**, **Arcane Missiles**. Blows can't be interrupted |
+| High Astromancer Solarian | 2300 | 39 | 1.1 s | 60 | One of Tempest Keep's bosses: **Wrath of the Astromancer**, **Blinding Light**, **Arcane Missiles**, **Solarium Agents** (3 run in at 75%, 45% health). Blows can't be interrupted |
 | Thaladred the Darkener | 1700 | 40 | 1.1 s | 60 | One of Tempest Keep's bosses: **Psychic Blow**, **Rend**, **Fixed Gaze**. Blows can't be interrupted |
 | Lord Sanguinar | 1700 | 39 | 1 s | 60 | One of Tempest Keep's bosses: **Bellowing Roar**, **Crimson Hammer**, **Blood for Blood**. Blows can't be interrupted |
 | Grand Astromancer Capernian | 1550 | 38 | 1.05 s | 60 | One of Tempest Keep's bosses: **Conflagration**, **Arcane Burst**. Blows can't be interrupted |
 | Master Engineer Telonicus | 1750 | 39 | 1.05 s | 60 | One of Tempest Keep's bosses: **Bomb**, **Remote Toy**, **Shrapnel**. Blows can't be interrupted |
-| Kael'thas Sunstrider | 3300 | 43 | 1.1 s | 60 | Tempest Keep's guardian: **Pyroblast**, **Flamestrike**, **Gravity Lapse**, **Power Beyond**. Blows can't be interrupted |
+| Kael'thas Sunstrider | 3300 | 43 | 1.1 s | 60 | Tempest Keep's guardian: **Pyroblast**, **Flamestrike**, **Gravity Lapse**, **Power Beyond**, **Phoenix** (1 run in at 80%, 60%, 40% health). Blows can't be interrupted |
 | Rage Winterchill | 2350 | 39 | 1.15 s | 60 | One of Hyjal Summit's bosses: **Death & Decay**, **Frost Nova**, **Icebolt**. Blows can't be interrupted |
-| Anetheron | 2450 | 41 | 1.1 s | 60 | One of Hyjal Summit's bosses: **Carrion Swarm**, **Sleep**, **Vampiric Aura**. Blows can't be interrupted |
+| Anetheron | 2450 | 41 | 1.1 s | 60 | One of Hyjal Summit's bosses: **Carrion Swarm**, **Sleep**, **Vampiric Aura**, **Towering Infernal** (1 run in at 75%, 50%, 25% health). Blows can't be interrupted |
 | Kaz'rogal | 2550 | 43 | 1.2 s | 60 | One of Hyjal Summit's bosses: **Malevolent Cleave**, **War Stomp**, **Mark of Kaz'rogal**. Blows can't be interrupted |
-| Azgalor | 2700 | 43 | 1.3 s | 60 | One of Hyjal Summit's bosses: **Rain of Fire**, **Howl of Azgalor**, **Cleave**. Blows can't be interrupted |
+| Azgalor | 2700 | 43 | 1.3 s | 60 | One of Hyjal Summit's bosses: **Rain of Fire**, **Howl of Azgalor**, **Cleave**, **Doom** (1 run in at 70%, 40% health). Blows can't be interrupted |
 | Archimonde | 3400 | 45 | 1.35 s | 60 | Hyjal Summit's guardian: **Finger of Death**, **Air Burst**, **Doomfire**, **Fear**. Blows can't be interrupted |
 | Hyakiss the Lurker | 1500 | 33 | 1 s | 60 | One of Karazhan's bosses: **Hyakiss's Web**, **Acidic Fangs**. Blows can't be interrupted |
 | Shadikith the Glider | 1500 | 33 | 0.95 s | 60 | One of Karazhan's bosses: **Sonic Burst**, **Dive**, **Wing Buffet**. Blows can't be interrupted |
@@ -4499,70 +4501,70 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | The Big Bad Wolf | 2050 | 39 | 1 s | 60 | One of Karazhan's bosses: **Run Away, Little One**, **Terrifying Howl**, **Wide Swipe**. Blows can't be interrupted |
 | The Crone | 1950 | 36 | 1.1 s | 60 | One of Karazhan's bosses: **Chain Lightning**, **Cyclone**. Blows can't be interrupted |
 | Romulo and Julianne | 1950 | 37 | 0.95 s | 60 | One of Karazhan's bosses: **Backward Lunge**, **Poisoned Thrust**, **Daring**. Blows can't be interrupted |
-| The Curator | 2350 | 39 | 1.25 s | 60 | One of Karazhan's bosses: **Hateful Bolt**, **Arcane Infusion**, **Evocation**. Blows can't be interrupted |
-| Shade of Aran | 2050 | 36 | 1.1 s | 60 | One of Karazhan's bosses: **Flame Wreath**, **Arcane Explosion**, **Frostbolt**, **Circular Blizzard**. Blows can't be interrupted |
-| Terestian Illhoof | 2050 | 37 | 1.1 s | 60 | One of Karazhan's bosses: **Shadow Bolt**, **Sacrifice**. Blows can't be interrupted |
+| The Curator | 2350 | 39 | 1.25 s | 60 | One of Karazhan's bosses: **Hateful Bolt**, **Arcane Infusion**, **Evocation**, **Astral Flares** (2 run in at 85%, 65%, 45%, 25% health). Blows can't be interrupted |
+| Shade of Aran | 2050 | 36 | 1.1 s | 60 | One of Karazhan's bosses: **Flame Wreath**, **Arcane Explosion**, **Frostbolt**, **Circular Blizzard**, **Conjured Elementals** (2 run in at 40% health). Blows can't be interrupted |
+| Terestian Illhoof | 2050 | 37 | 1.1 s | 60 | One of Karazhan's bosses: **Shadow Bolt**, **Sacrifice**, **Kil'rek and Friends** (3 run in at 85%, 60%, 35% health). Blows can't be interrupted |
 | Netherspite | 2350 | 39 | 1.25 s | 60 | One of Karazhan's bosses: **Netherbreath**, **Void Zone**, **Nether Burn**, **Nether Infusion**. Blows can't be interrupted |
 | Warchief Blackhand | 2200 | 41 | 1.1 s | 60 | One of Karazhan's bosses: **Vicious Strike**, **Weapon Deflection**. Blows can't be interrupted |
-| Nightbane | 2500 | 41 | 1.3 s | 60 | One of Karazhan's bosses: **Charred Earth**, **Bellowing Roar**, **Smoking Blast**. Blows can't be interrupted |
-| Prince Malchezaar | 2900 | 42 | 1.2 s | 60 | Karazhan's guardian: **Enfeeble**, **Shadow Nova**, **Gorehowl**. Blows can't be interrupted |
+| Nightbane | 2500 | 41 | 1.3 s | 60 | One of Karazhan's bosses: **Charred Earth**, **Bellowing Roar**, **Smoking Blast**, **Rain of Bones** (3 run in at 75%, 50%, 25% health). Blows can't be interrupted |
+| Prince Malchezaar | 2900 | 42 | 1.2 s | 60 | Karazhan's guardian: **Enfeeble**, **Shadow Nova**, **Gorehowl**, **All Realities** (1 run in at 85%, 65%, 45%, 25% health). Blows can't be interrupted |
 | Krosh Firehand | 1750 | 36 | 1.15 s | 60 | One of Gruul's Lair's bosses: **Greater Fireball**, **Blast Wave**. Blows can't be interrupted |
-| Olm the Summoner | 1700 | 35 | 1.15 s | 60 | One of Gruul's Lair's bosses: **Death Coil**, **Dark Decay**. Blows can't be interrupted |
+| Olm the Summoner | 1700 | 35 | 1.15 s | 60 | One of Gruul's Lair's bosses: **Death Coil**, **Dark Decay**, **Wild Fel Stalker** (1 run in at 75%, 40% health). Blows can't be interrupted |
 | Kiggler the Crazed | 1650 | 35 | 1.1 s | 60 | One of Gruul's Lair's bosses: **Lightning Bolt**, **Greater Polymorph**, **Arcane Explosion**. Blows can't be interrupted |
 | Blindeye the Seer | 1650 | 34 | 1.15 s | 60 | One of Gruul's Lair's bosses: **Prayer of Healing**, **Greater Power Word: Shield**. Blows can't be interrupted |
 | High King Maulgar | 2300 | 42 | 1.2 s | 60 | One of Gruul's Lair's bosses: **Arcing Smash**, **Whirlwind**, **Flurry**, **Berserker Charge**. Blows can't be interrupted |
 | Gruul the Dragonkiller | 3000 | 43 | 1.35 s | 60 | Gruul's Lair's guardian: **Shatter**, **Cave In**, **Hurtful Strike**, **Growth**. Blows can't be interrupted |
 | Magtheridon | 3100 | 43 | 1.35 s | 60 | Magtheridon's Lair's guardian: **Blast Nova**, **Quake**, **Cleave**, **The Walls Tremble**. Blows can't be interrupted |
-| Anub'Rekhan | 2150 | 38 | 1.15 s | 60 | One of Naxxramas's bosses: **Impale**, **Locust Swarm**. Blows can't be interrupted |
+| Anub'Rekhan | 2150 | 38 | 1.15 s | 60 | One of Naxxramas's bosses: **Impale**, **Locust Swarm**, **Crypt Guards** (1 run in at 75%, 40% health). Blows can't be interrupted |
 | Grand Widow Faerlina | 1950 | 36 | 1 s | 60 | One of Naxxramas's bosses: **Poison Bolt Volley**, **Rain of Fire**, **Frenzy**. Blows can't be interrupted |
-| Maexxna | 2150 | 38 | 1.1 s | 60 | One of Naxxramas's bosses: **Web Spray**, **Necrotic Poison**, **Enrage**. Blows can't be interrupted |
-| Noth the Plaguebringer | 1950 | 35 | 1.1 s | 60 | One of Naxxramas's bosses: **Curse of the Plaguebringer**, **Cripple**. Blows can't be interrupted |
+| Maexxna | 2150 | 38 | 1.1 s | 60 | One of Naxxramas's bosses: **Web Spray**, **Necrotic Poison**, **Enrage**, **Spiderlings** (2 run in at 80%, 60%, 40%, 20% health). Blows can't be interrupted |
+| Noth the Plaguebringer | 1950 | 35 | 1.1 s | 60 | One of Naxxramas's bosses: **Curse of the Plaguebringer**, **Cripple**, **Rise, My Soldiers!** (4 run in at 80%, 55%, 30% health). Blows can't be interrupted |
 | Heigan the Unclean | 1950 | 36 | 1.1 s | 60 | One of Naxxramas's bosses: **Eruption**, **Decrepit Fever**, **Spell Disruption**. Blows can't be interrupted |
-| Loatheb | 2350 | 39 | 1.3 s | 60 | One of Naxxramas's bosses: **Necrotic Aura**, **Inevitable Doom**. Blows can't be interrupted |
+| Loatheb | 2350 | 39 | 1.3 s | 60 | One of Naxxramas's bosses: **Necrotic Aura**, **Inevitable Doom**, **Spores** (1 run in at 80%, 60%, 40%, 20% health). Blows can't be interrupted |
 | Instructor Razuvious | 2100 | 42 | 1.15 s | 60 | One of Naxxramas's bosses: **Disrupting Shout**, **Unbalancing Strike**, **Jagged Knife**. Blows can't be interrupted |
-| Gothik the Harvester | 1950 | 36 | 1.1 s | 60 | One of Naxxramas's bosses: **Shadow Bolt**, **Harvest Soul**. Blows can't be interrupted |
+| Gothik the Harvester | 1950 | 36 | 1.1 s | 60 | One of Naxxramas's bosses: **Shadow Bolt**, **Harvest Soul**, **The Unrelenting** (2 run in at 85%, 65%, 45%, 25% health). Blows can't be interrupted |
 | Thane Korth'azz | 1950 | 38 | 1.1 s | 60 | One of Naxxramas's bosses: **Meteor**, **Trample**, **Mark of Korth'azz**. Blows can't be interrupted |
 | Lady Blaumeux | 1850 | 36 | 1.1 s | 60 | One of Naxxramas's bosses: **Void Zone**, **Shadow Bolt**, **Mark of Blaumeux**. Blows can't be interrupted |
 | Sir Zeliek | 1850 | 36 | 1.1 s | 60 | One of Naxxramas's bosses: **Holy Wrath**, **Holy Bolt**, **Mark of Zeliek**. Blows can't be interrupted |
 | Baron Rivendare | 2150 | 40 | 1.05 s | 60 | One of Naxxramas's bosses: **Unholy Shadow**, **Deathcharge**, **Mark of Rivendare**, **Unholy Aura**. Blows can't be interrupted |
 | Patchwerk | 2700 | 44 | 1.2 s | 60 | One of Naxxramas's bosses: **Hateful Strike**, **Frenzy**. Blows can't be interrupted |
-| Grobbulus | 2300 | 39 | 1.25 s | 60 | One of Naxxramas's bosses: **Poison Cloud**, **Slime Spray**, **Mutating Injection**. Blows can't be interrupted |
-| Gluth | 2250 | 40 | 1.15 s | 60 | One of Naxxramas's bosses: **Decimate**, **Mortal Wound**, **Zombie Chow**, **Enrage**. Blows can't be interrupted |
+| Grobbulus | 2300 | 39 | 1.25 s | 60 | One of Naxxramas's bosses: **Poison Cloud**, **Slime Spray**, **Mutating Injection**, **Fallout Slimes** (2 run in at 75%, 50%, 25% health). Blows can't be interrupted |
+| Gluth | 2250 | 40 | 1.15 s | 60 | One of Naxxramas's bosses: **Decimate**, **Mortal Wound**, **Zombie Chow**, **Enrage**, **Dinner** (4 run in at 80%, 50% health). Blows can't be interrupted |
 | Stalagg | 1850 | 39 | 1.1 s | 60 | One of Naxxramas's bosses: **Power Surge**, **War Stomp**. Blows can't be interrupted |
 | Feugen | 1850 | 38 | 1.1 s | 60 | One of Naxxramas's bosses: **Static Field**, **War Stomp**. Blows can't be interrupted |
 | Thaddius | 2700 | 42 | 1.35 s | 60 | One of Naxxramas's bosses: **Polarity Shift**, **Chain Lightning**, **Berserk**. Blows can't be interrupted |
 | Sapphiron | 2900 | 42 | 1.35 s | 60 | One of Naxxramas's bosses: **Frost Breath**, **Blizzard**, **Life Drain**, **Icebolt**. Blows can't be interrupted |
-| Kel'Thuzad | 3100 | 42 | 1.3 s | 60 | Naxxramas's guardian: **Frostbolt**, **Shadow Fissure**, **Frost Blast**. Blows can't be interrupted |
-| High Priest Venoxis | 1800 | 33 | 1.1 s | 60 | One of Zul'Gurub's bosses: **Holy Nova**, **Venom Spit**, **Serpent Form**. Blows can't be interrupted |
-| High Priestess Jeklik | 1750 | 33 | 1.05 s | 60 | One of Zul'Gurub's bosses: **Sonic Burst**, **Swoop**, **Great Heal**. Blows can't be interrupted |
-| High Priestess Mar'li | 1750 | 33 | 1.1 s | 60 | One of Zul'Gurub's bosses: **Poison Volley**, **Enveloping Webs**. Blows can't be interrupted |
-| High Priest Thekal | 1900 | 35 | 1.05 s | 60 | One of Zul'Gurub's bosses: **Mortal Cleave**, **Tiger's Pounce**, **Tiger Form**. Blows can't be interrupted |
-| High Priestess Arlokk | 1850 | 35 | 0.95 s | 60 | One of Zul'Gurub's bosses: **Whirlwind**, **Ravage**. Blows can't be interrupted |
+| Kel'Thuzad | 3100 | 42 | 1.3 s | 60 | Naxxramas's guardian: **Frostbolt**, **Shadow Fissure**, **Frost Blast**, **Soldiers of the Frozen Wastes** (4 run in at 85%, 60%, 35% health). Blows can't be interrupted |
+| High Priest Venoxis | 1800 | 33 | 1.1 s | 60 | One of Zul'Gurub's bosses: **Holy Nova**, **Venom Spit**, **Serpent Form**, **Summon Parasitic Serpent** (2 run in at 25% health). Blows can't be interrupted |
+| High Priestess Jeklik | 1750 | 33 | 1.05 s | 60 | One of Zul'Gurub's bosses: **Sonic Burst**, **Swoop**, **Great Heal**, **Bloodseeker Bats** (4 run in at 75%, 50%, 25% health). Blows can't be interrupted |
+| High Priestess Mar'li | 1750 | 33 | 1.1 s | 60 | One of Zul'Gurub's bosses: **Poison Volley**, **Enveloping Webs**, **Hatch Eggs** (3 run in at 80%, 55%, 30% health). Blows can't be interrupted |
+| High Priest Thekal | 1900 | 35 | 1.05 s | 60 | One of Zul'Gurub's bosses: **Mortal Cleave**, **Tiger's Pounce**, **Tiger Form**, **Zulian Tigers** (2 run in at 60%, 30% health). Blows can't be interrupted |
+| High Priestess Arlokk | 1850 | 35 | 0.95 s | 60 | One of Zul'Gurub's bosses: **Whirlwind**, **Ravage**, **Zulian Prowlers** (2 run in at 80%, 60%, 40%, 20% health). Blows can't be interrupted |
 | Bloodlord Mandokir | 2000 | 36 | 1.1 s | 60 | One of Zul'Gurub's bosses: **Charge**, **Threatening Gaze**, **Overpower**. Blows can't be interrupted |
 | Gri'lek | 1850 | 36 | 1.25 s | 60 | One of Zul'Gurub's bosses: **Avatar**, **Ground Tremor**, **Entangling Roots**. Blows can't be interrupted |
-| Hazza'rah | 1700 | 33 | 1.1 s | 60 | One of Zul'Gurub's bosses: **Chain Burn**, **Sleep**. Blows can't be interrupted |
+| Hazza'rah | 1700 | 33 | 1.1 s | 60 | One of Zul'Gurub's bosses: **Chain Burn**, **Sleep**, **Nightmare Illusions** (3 run in at 75%, 45%, 20% health). Blows can't be interrupted |
 | Renataki | 1700 | 36 | 0.9 s | 60 | One of Zul'Gurub's bosses: **Ambush**, **Thousand Blades**, **Frenzy**. Blows can't be interrupted |
 | Gahz'ranka | 2000 | 35 | 1.25 s | 60 | One of Zul'Gurub's bosses: **Frost Breath**, **Massive Geyser**, **Slam**. Blows can't be interrupted |
-| Jin'do the Hexxer | 1900 | 34 | 1.1 s | 60 | One of Zul'Gurub's bosses: **Hex**, **Delusions of Jin'do**, **Powerful Healing Ward**. Blows can't be interrupted |
-| Hakkar | 2800 | 40 | 1.35 s | 60 | Zul'Gurub's guardian: **Blood Siphon**, **Corrupted Blood**, **Cause Insanity**. Blows can't be interrupted |
+| Jin'do the Hexxer | 1900 | 34 | 1.1 s | 60 | One of Zul'Gurub's bosses: **Hex**, **Delusions of Jin'do**, **Powerful Healing Ward**, **Shades of Jin'do** (3 run in at 70%, 40% health). Blows can't be interrupted |
+| Hakkar | 2800 | 40 | 1.35 s | 60 | Zul'Gurub's guardian: **Blood Siphon**, **Corrupted Blood**, **Cause Insanity**, **Sons of Hakkar** (3 run in at 66%, 33% health). Blows can't be interrupted |
 | Kurinnaxx | 1950 | 35 | 1.1 s | 60 | One of Ruins of Ahn'Qiraj's bosses: **Sand Trap**, **Mortal Wound**, **Frenzy**. Blows can't be interrupted |
-| General Rajaxx | 2050 | 36 | 1.15 s | 60 | One of Ruins of Ahn'Qiraj's bosses: **Thundercrash**, **Backhand**. Blows can't be interrupted |
-| Moam | 2100 | 36 | 1.3 s | 60 | One of Ruins of Ahn'Qiraj's bosses: **Arcane Eruption**, **Trample**. Blows can't be interrupted |
-| Buru the Gorger | 1950 | 36 | 1.2 s | 60 | One of Ruins of Ahn'Qiraj's bosses: **Gathering Speed**, **Creeping Plague**. Blows can't be interrupted |
-| Ayamiss the Hunter | 1850 | 34 | 1 s | 60 | One of Ruins of Ahn'Qiraj's bosses: **Stinger Spray**, **Poison Cloud**. Blows can't be interrupted |
+| General Rajaxx | 2050 | 36 | 1.15 s | 60 | One of Ruins of Ahn'Qiraj's bosses: **Thundercrash**, **Backhand**, **Wave upon Wave** (2 run in at 85%, 65%, 45%, 25% health). Blows can't be interrupted |
+| Moam | 2100 | 36 | 1.3 s | 60 | One of Ruins of Ahn'Qiraj's bosses: **Arcane Eruption**, **Trample**, **Mana Fiends** (3 run in at 60%, 30% health). Blows can't be interrupted |
+| Buru the Gorger | 1950 | 36 | 1.2 s | 60 | One of Ruins of Ahn'Qiraj's bosses: **Gathering Speed**, **Creeping Plague**, **Hatchlings** (1 run in at 75%, 50%, 25% health). Blows can't be interrupted |
+| Ayamiss the Hunter | 1850 | 34 | 1 s | 60 | One of Ruins of Ahn'Qiraj's bosses: **Stinger Spray**, **Poison Cloud**, **Larvae** (4 run in at 70%, 40% health). Blows can't be interrupted |
 | Ossirian the Unscarred | 2700 | 41 | 1.35 s | 60 | Ruins of Ahn'Qiraj's guardian: **War Stomp**, **Curse of Tongues**, **Strength of Ossirian**. Blows can't be interrupted |
-| The Prophet Skeram | 1650 | 28 | 1.1 s | 60 | One of Temple of Ahn'Qiraj's bosses: **Arcane Explosion**, **Earth Shock**. Blows can't be interrupted |
+| The Prophet Skeram | 1650 | 28 | 1.1 s | 60 | One of Temple of Ahn'Qiraj's bosses: **Arcane Explosion**, **Earth Shock**, **Split Images** (2 run in at 75%, 50%, 25% health). Blows can't be interrupted |
 | Lord Kri | 1750 | 34 | 1.1 s | 60 | One of Temple of Ahn'Qiraj's bosses: **Toxic Volley**, **Cleave**, **Toxic Vapors**. Blows can't be interrupted |
 | Princess Yauj | 1700 | 33 | 1.1 s | 60 | One of Temple of Ahn'Qiraj's bosses: **Fear**, **Great Heal**. Blows can't be interrupted |
 | Vem | 1850 | 37 | 1.15 s | 60 | One of Temple of Ahn'Qiraj's bosses: **Berserker Charge**, **Knockdown**, **Vengeance**. Blows can't be interrupted |
 | Battleguard Sartura | 1900 | 36 | 0.95 s | 60 | One of Temple of Ahn'Qiraj's bosses: **Whirlwind**, **Sundering Cleave**. Blows can't be interrupted |
-| Fankriss the Unyielding | 2000 | 37 | 1.1 s | 60 | One of Temple of Ahn'Qiraj's bosses: **Mortal Wound**, **Entangle**. Blows can't be interrupted |
-| Viscidus | 2000 | 34 | 1.3 s | 60 | One of Temple of Ahn'Qiraj's bosses: **Poison Bolt Volley**, **Toxic Slime**. Blows can't be interrupted |
+| Fankriss the Unyielding | 2000 | 37 | 1.1 s | 60 | One of Temple of Ahn'Qiraj's bosses: **Mortal Wound**, **Entangle**, **Spawn of Fankriss** (1 run in at 80%, 60%, 40%, 20% health). Blows can't be interrupted |
+| Viscidus | 2000 | 34 | 1.3 s | 60 | One of Temple of Ahn'Qiraj's bosses: **Poison Bolt Volley**, **Toxic Slime**, **Globs of Viscidus** (3 run in at 70%, 40%, 15% health). Blows can't be interrupted |
 | Princess Huhuran | 1950 | 35 | 1 s | 60 | One of Temple of Ahn'Qiraj's bosses: **Wyvern Sting**, **Acid Spit**, **Berserk**. Blows can't be interrupted |
-| Emperor Vek'nilash | 2150 | 38 | 1.15 s | 60 | One of Temple of Ahn'Qiraj's bosses: **Unbalancing Strike**, **Uppercut**, **Heal Brother**. Blows can't be interrupted |
-| Emperor Vek'lor | 2050 | 35 | 1.1 s | 60 | One of Temple of Ahn'Qiraj's bosses: **Shadow Bolt**, **Blizzard**, **Arcane Burst**. Blows can't be interrupted |
-| Ouro | 2200 | 38 | 1.3 s | 60 | One of Temple of Ahn'Qiraj's bosses: **Sand Blast**, **Sweep**, **Boulder**. Blows can't be interrupted |
-| C'Thun | 3000 | 41 | 1.4 s | 60 | Temple of Ahn'Qiraj's guardian: **Eye Beam**, **Dark Glare**, **Giant Claw**. Blows can't be interrupted |
+| Emperor Vek'nilash | 2150 | 38 | 1.15 s | 60 | One of Temple of Ahn'Qiraj's bosses: **Unbalancing Strike**, **Uppercut**, **Heal Brother**, **Mutate Bug** (3 run in at 60%, 30% health). Blows can't be interrupted |
+| Emperor Vek'lor | 2050 | 35 | 1.1 s | 60 | One of Temple of Ahn'Qiraj's bosses: **Shadow Bolt**, **Blizzard**, **Arcane Burst**, **Explode Bug** (4 run in at 60%, 30% health). Blows can't be interrupted |
+| Ouro | 2200 | 38 | 1.3 s | 60 | One of Temple of Ahn'Qiraj's bosses: **Sand Blast**, **Sweep**, **Boulder**, **Dirt Mounds** (5 run in at 60%, 20% health). Blows can't be interrupted |
+| C'Thun | 3000 | 41 | 1.4 s | 60 | Temple of Ahn'Qiraj's guardian: **Eye Beam**, **Dark Glare**, **Giant Claw**, **Eye Tentacles** (3 run in at 80%, 50%, 20% health). Blows can't be interrupted |
 | Lucifron | 1750 | 33 | 1.15 s | 60 | One of Molten Core's bosses: **Impending Doom**, **Shadow Shock**. Blows can't be interrupted |
 | Magmadar | 2000 | 35 | 1.15 s | 60 | One of Molten Core's bosses: **Lava Breath**, **Panic**, **Frenzy**. Blows can't be interrupted |
 | Gehennas | 1750 | 33 | 1.15 s | 60 | One of Molten Core's bosses: **Rain of Fire**, **Shadow Bolt**. Blows can't be interrupted |
@@ -4572,16 +4574,16 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Sulfuron Harbinger | 1800 | 33 | 1.1 s | 60 | One of Molten Core's bosses: **Flame Spear**, **Demoralizing Shout**, **Dark Mending**. Blows can't be interrupted |
 | Golemagg the Incinerator | 2100 | 36 | 1.35 s | 60 | One of Molten Core's bosses: **Pyroblast**, **Earthquake**. Blows can't be interrupted |
 | Majordomo Executus | 1950 | 34 | 1.1 s | 60 | One of Molten Core's bosses: **Aegis of the Firelord**, **Blast Wave**. Blows can't be interrupted |
-| Ragnaros | 2800 | 40 | 1.4 s | 60 | Molten Core's guardian: **Wrath of Ragnaros**, **Magma Blast**, **Elemental Fire**. Blows can't be interrupted |
-| Razorgore the Untamed | 1900 | 34 | 1.15 s | 60 | One of Blackwing Lair's bosses: **War Stomp**, **Fireball Volley**. Blows can't be interrupted |
+| Ragnaros | 2800 | 40 | 1.4 s | 60 | Molten Core's guardian: **Wrath of Ragnaros**, **Magma Blast**, **Elemental Fire**, **Sons of Flame** (4 run in at 66%, 33% health). Blows can't be interrupted |
+| Razorgore the Untamed | 1900 | 34 | 1.15 s | 60 | One of Blackwing Lair's bosses: **War Stomp**, **Fireball Volley**, **The Hatchery Guard** (3 run in at 70%, 35% health). Blows can't be interrupted |
 | Vaelastrasz the Corrupt | 2100 | 35 | 1.35 s | 60 | One of Blackwing Lair's bosses: **Flame Breath**, **Burning Adrenaline**, **Tail Sweep**. Blows can't be interrupted |
 | Broodlord Lashlayer | 1950 | 36 | 1.1 s | 60 | One of Blackwing Lair's bosses: **Blast Wave**, **Mortal Strike**, **Knock Away**. Blows can't be interrupted |
 | Firemaw | 1800 | 33 | 1.25 s | 60 | One of Blackwing Lair's bosses: **Shadow Flame**, **Flame Buffet**, **Wing Buffet**. Blows can't be interrupted |
 | Ebonroc | 1800 | 33 | 1.25 s | 60 | One of Blackwing Lair's bosses: **Shadow Flame**, **Shadow of Ebonroc**, **Wing Buffet**. Blows can't be interrupted |
 | Flamegor | 1850 | 34 | 1.2 s | 60 | One of Blackwing Lair's bosses: **Shadow Flame**, **Fire Nova**, **Frenzy**. Blows can't be interrupted |
 | Chromaggus | 2200 | 36 | 1.15 s | 60 | One of Blackwing Lair's bosses: **Incinerate**, **Frost Burn**, **Corrosive Acid**, **Frenzy**. Blows can't be interrupted |
-| Nefarian | 2800 | 40 | 1.35 s | 60 | Blackwing Lair's guardian: **Shadow Flame**, **Bellowing Roar**, **Veil of Shadow**. Blows can't be interrupted |
-| Onyxia | 2700 | 39 | 1.35 s | 60 | Onyxia's Lair's guardian: **Deep Breath**, **Wing Buffet**, **Bellowing Roar**. Blows can't be interrupted |
+| Nefarian | 2800 | 40 | 1.35 s | 60 | Blackwing Lair's guardian: **Shadow Flame**, **Bellowing Roar**, **Veil of Shadow**, **The Bone Constructs** (4 run in at 20% health). Blows can't be interrupted |
+| Onyxia | 2700 | 39 | 1.35 s | 60 | Onyxia's Lair's guardian: **Deep Breath**, **Wing Buffet**, **Bellowing Roar**, **Onyxian Whelps** (6 run in at 65%, 40% health). Blows can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
 | The Night Warden | 1250 | 27 | 1.05 s | 60 | Moonwood's boss: the sentinels' captain, a sentinel drawn 3.8 m tall, a long sweeping glaive slash (3.2 m); two sentinels rise with her. Can't be interrupted |
 | The Tyrant King | 1450 | 34 | 1.45 s | 60 | Un'Goro Crater's boss: the oldest devilsaur in the crater, a Tyrant Devilsaur drawn 6.2 m tall, a slow sweeping bite (4 m); two velociraptors rise with him. Can't be interrupted |

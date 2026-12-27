@@ -220,4 +220,12 @@ export const RARE_MOVES: { of: EnemyType[]; moves: GuardianMove[] }[] = [
     { kind: 'nova', name: 'Mana Flare', look: 'storm', every: 12, time: 1.5, radius: 4.5, hit: 1.4 }] },
 ];
 const MOVES = new Map(RARE_MOVES.flatMap(m => m.of.map(t => [t, m.moves] as const)));
-export const rareMoves = (t: EnemyType): GuardianMove[] | undefined => MOVES.get(t);
+/** The few rares that call help in WoW, by name, with what they call (Steve 2026-12-27: only those that should). */
+export const RARE_CALLS: Record<string, GuardianMove> = {
+  'Terrorspark': { kind: 'call', name: 'Summon Flamekin Rager', look: 'fire', at: [0.6], type: 'golemling', n: 1 },
+  'Silithid Harvester': { kind: 'call', name: 'Summon Harvester Swarm', look: 'venom', at: [0.6], type: 'silithidwasp', n: 1 },
+  'Clutchmother Zavas': { kind: 'call', name: 'Spawn Egg', look: 'venom', at: [0.8, 0.55, 0.3], type: 'grub', n: 1 },
+  'Crystal Fang': { kind: 'call', name: 'Summon Spire Spiderling', look: 'venom', at: [0.6, 0.3], type: 'spider', n: 1 },
+};
+const CALLERS = new Map(Object.entries(RARE_CALLS).map(([name, call]) => [name, [...(MOVES.get(rareType(NAMED.get(name)!)) ?? []), call]]));
+export const rareMoves = (t: EnemyType, name?: string): GuardianMove[] | undefined => (name && CALLERS.get(name)) || MOVES.get(t);
