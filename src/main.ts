@@ -291,7 +291,7 @@ function placeArc(known: AbilityId[], heroicBig = false) {
     const k = `flip|${known.join()}|${innerWidth}`; if (k === arcKey) return; arcKey = k;
     const f = flipNow(); fanTop = f.top - CLUSTER_AT.bottom; put(bStrike, f.inBox(f.big));
     [['A', f.big, FLIP_PAD.big], ...['B', 'X', 'Y', 'R1'].map((key, i) => [key, f.slots[i], FLIP_PAD.slot]), ['R2', f.pops[0], FLIP_PAD.pop]].forEach(([key, spot, size], i) => {
-      const id = `pk${i}`, el = document.getElementById(id) ?? (key === 'R2' ? procs : $('buttons')).appendChild(Object.assign(document.createElement('i'), { id, className: 'padkey', textContent: key as string })), p = f.inBox(spot as { x: number; y: number });
+      const id = `pk${i}`, el = document.getElementById(id) ?? procs.appendChild(Object.assign(document.createElement('i'), { id, className: 'padkey', textContent: key as string })), p = f.inBox(spot as { x: number; y: number });
       put(el, { x: p.x, y: p.y + (size as number) / 2 * f.k }); el.hidden = key === 'R2' || i > known.length; // (R2's while there's a pop-up: `placeLoot`)
     });
     popsKey = '';
