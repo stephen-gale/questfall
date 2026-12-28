@@ -181,6 +181,7 @@ Nothing here can be won, missed or got in the way of (Steve 2026-12-27; who and 
 - **Work**, in every settlement and city: a smith at an anvil, a woodcutter at a block, someone sweeping their step (three in a city), stallholders before the market, people on benches and round the fire. Each works a while and rests a while; hammer and axe are heard within 13 m.
 - **Guards**: a pair at up to five of a city's great doors, two more pairs walking the streets; a settlement has one walking a beat besides those at its gates. A city has about fifty people in all.
 - **Walkers** (three in a settlement, ten in a city) go to a door and in at it for a while, to a stall, the well or the board, or for a word with someone, by the paths and round whatever's solid.
+- **In the rain** (Steve 2026-12-28) whoever has nothing to do, on their feet or on a bench, jogs in at the nearest door over the first 7 s, and comes back to their place some 2 to 18 s after it stops. Whoever's working stays out: the trades above, guards, quest givers and the flight master. Come to a town already in the rain and they're in. It never rains in Stormwind. Not for snow or sand.
 - **You coming by** (within 6 m): each has their own way, a glance, a nod, a turn or nothing. They step aside for you, further when you're mounted, and round one another. A guard salutes anyone of level 40 or more, fist to heart, at most every 45 s. Never a wave or a cheer.
 
 ## The world (no runs)

@@ -5,6 +5,7 @@ export interface LogDay { /** London's date, as 2026-12-27. */ day: string; line
 
 export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-28', lines: [
+    'No rain in Stormwind; elsewhere, townsfolk with nothing to do go in out of the rain',
     'Ragefire Chasm is now Horde only, The Stockade Alliance only, and so are city reputations',
     'Capes fold and ripple as you run',
     'Dungeons show their whole map, and exploring them no longer counts towards completing one',

@@ -10,8 +10,9 @@ import { moveOf } from './moves';
 import { propGroup } from './world';
 
 /** Walking pace (m/s); how near you are when they notice (m), and how far you go before they'd notice again; how far they step aside, for you and for your mount; from what level a
- *  guard salutes, and how long till the next (s); how high a seat is (m); how far off a blow of work is heard (m). */
-export const LIFE = { walk: 1.2, look: 6, forget: 10, aside: 0.75, mounted: 1.25, salute: 40, saluted: 45, seat: 0.46, heard: 13 } as const;
+ *  guard salutes, and how long till the next (s); how high a seat is (m); how far off a blow of work is heard (m);
+ *  how fast they go in out of the rain (m/s), how long till the last of them makes a move, and how long after it they come out (s). */
+export const LIFE = { walk: 1.2, look: 6, forget: 10, aside: 0.75, mounted: 1.25, salute: 40, saluted: 45, seat: 0.46, heard: 13, hurry: 2.2, notice: 7, linger: [2, 18] } as const;
 /** Each job's move, how long at it and how long at rest (s), what they do meanwhile, and what's in their hand. */
 const WORK: Partial<Record<Job, { move: string; at: [number, number]; rest: string; off: [number, number]; tool?: string; blow?: 'anvil' | 'block' }>> = {
   smith: { move: 'Hammering', at: [6, 11], rest: 'Idle', off: [3, 6], tool: 'lm_tl_hammer', blow: 'anvil' },
@@ -21,7 +22,7 @@ const WORK: Partial<Record<Job, { move: string; at: [number, number]; rest: stri
 };
 
 /** You, as they see you. */
-export interface You { at: Vec; mounted: boolean; level: number }
+export interface You { at: Vec; mounted: boolean; level: number; /** Raining on you all. */ rain: boolean }
 interface Nod { head: THREE.Object3D; held: THREE.Quaternion; chain: THREE.Object3D[]; on: boolean; yaw: number; pitch: number }
 interface Arm { bones: THREE.Object3D[]; held: THREE.Quaternion[]; on: boolean }
 
@@ -36,6 +37,10 @@ export interface One {
   busy: boolean; clock: number; beatAt: number;
   way: 'glance' | 'nod' | 'turn' | 'none'; noticed: number; near: boolean; salute: number; saluted: number;
   nod: Nod | null; arm: Arm | null;
+  /** How far they were lifted on to their seat. */
+  raised: number;
+  /** In out of the rain: how long till they make a move (s), whether they're off yet, and what they were at, if they weren't walking about. */
+  dry?: { wait: number; off: boolean; was?: { at: Vec; face: number; job?: Job; talk: boolean } };
 }
 
 const some = (o: One) => { o.seed = (o.seed * 16807) % 2147483647; return o.seed / 2147483647; }, among = (o: One, [a, b]: readonly [number, number]) => a + (b - a) * some(o);
@@ -69,7 +74,7 @@ export function settle(fig: Figure, f: Town['folk'][number], k: number): One {
   const o: One = {
     giver: f.giver, flight: f.flight, fig, kind: f.kind, at: { ...f.at }, face: f.face, yaw: f.face, idle: f.talk ? 'Idle' : idles[Math.floor(h * 31) % idles.length], job: f.job, dir: 1, walks: !!f.walk, talk: !!f.talk, seed: 1 + Math.floor((h * 9973 + k * 131) % 9999) * 7,
     route: [], wait: 0, inside: false, off: { x: 0, z: 0 }, busy: false, clock: 0, beatAt: 0, way: f.job === 'sit' || f.job === 'guard' || f.walk ? (n < 0.6 ? 'glance' : n < 0.85 ? 'nod' : 'none') : n < 0.38 ? 'glance' : n < 0.6 ? 'nod' : n < 0.8 ? 'turn' : 'none',
-    noticed: -1, near: false, salute: -1, saluted: 0, nod: nodOf(fig), arm: isGuard(f.kind) ? armOf(fig) : null,
+    noticed: -1, near: false, salute: -1, saluted: 0, nod: nodOf(fig), arm: isGuard(f.kind) ? armOf(fig) : null, raised: 0,
   };
   if (f.walk && f.job === 'guard' && f.walk.length > 1) { o.beat = f.walk; o.route = f.walk.slice(1); }
   const work = f.job && WORK[f.job], hand = bone(fig, 'handslot.r');
@@ -77,7 +82,7 @@ export function settle(fig: Figure, f: Town['folk'][number], k: number): One {
   if (f.walk && !f.job && /_(goodwife|woman|lass|cook|worker)_/.test(f.kind) && k % 3 === 0 && hand) void propGroup('lm_tl_basket').then(g => hand.add(g)).catch(() => {});
   loop(fig, f.walk ? 'Walking_A' : f.job === 'sit' ? 'Sit_Chair_Idle' : o.idle, 0);
   fig.mixer.update(some(o) * 2); // (not all in step)
-  if (f.job === 'sit') { const hips = bone(fig, 'hips'); if (hips) { fig.root.updateMatrixWorld(true); fig.body.position.y += LIFE.seat + 0.1 * fig.tall / 1.8 - (v.setFromMatrixPosition(hips.matrixWorld).y - fig.root.position.y); } }
+  if (f.job === 'sit') { const hips = bone(fig, 'hips'); if (hips) { fig.root.updateMatrixWorld(true); fig.body.position.y += o.raised = LIFE.seat + 0.1 * fig.tall / 1.8 - (v.setFromMatrixPosition(hips.matrixWorld).y - fig.root.position.y); } }
   return o;
 }
 /** Those who stand face to face are talking. */
@@ -100,9 +105,47 @@ function errand(o: One, t: Town, list: One[]) {
   o.wait = 3; loop(o.fig, o.idle);
 }
 
+/** Whether they've nothing to keep them out in the rain (Steve 2026-12-28: "only have the people working out"): whoever has work, a watch to keep, quests or a gryphon stays. */
+export const isIdle = (o: { flight?: boolean; giver?: number; job?: Job }) => !o.flight && o.giver === undefined && (!o.job || o.job === 'sit');
+/** Up from their seat, or from their talk, to walk; and back to it. */
+function rise(o: One) { o.dry!.was = { at: { ...o.at }, face: o.face, job: o.job, talk: o.talk }; o.fig.body.position.y -= o.raised; o.job = undefined; o.talk = o.busy = false; o.walks = true; o.wait = 0; }
+function resume(o: One) {
+  const was = o.dry!.was!; o.dry = undefined; o.at = { ...was.at }; o.face = was.face; o.job = was.job; o.talk = was.talk; o.fig.body.position.y += o.raised; o.walks = o.inside = false; o.route = []; o.bound = o.going = undefined; o.wait = 0;
+  loop(o.fig, o.job === 'sit' ? 'Sit_Chair_Idle' : o.idle, 0.3);
+}
+/** The way to the nearest door. */
+function inside(o: One, t: Town) {
+  for (const p of placesOf(t).filter(p => p.in).sort((a, b) => gap(a.at, o.at) - gap(b.at, o.at)).slice(0, 3)) { const route = wayTo(t, o.at, p.at); if (route) { o.route = route; o.bound = p; o.wait = 0; return true; } }
+  return false;
+}
+/** The rain coming on and going off, for one with nothing to do in it: in at the nearest door, and out again to what they were at. */
+function shelter(o: One, dt: number, t: Town, rain: boolean) {
+  if (rain) {
+    o.dry ??= { wait: some(o) * LIFE.notice, off: false };
+    if (o.inside) { o.dry.off = true; o.wait = among(o, LIFE.linger); return; } // (and stay in till it's over)
+    if (o.going || (o.dry.off && o.bound?.in) || (o.dry.wait -= dt) > 0) return;
+    if (!o.walks) rise(o);
+    if (inside(o, t)) o.dry.off = true; else o.dry.wait = 5;
+  } else if (o.dry && !o.inside && !o.going) {
+    // (Out again, or never in: back to their place.)
+    const was = o.dry.was; if (!was) { o.dry = undefined; return; }
+    if (o.bound?.at !== was.at) { o.wait = 0; o.route = [...(wayTo(t, o.at, was.at) ?? []), was.at]; o.bound = { at: was.at, face: was.face }; }
+    else if (!o.route.length) resume(o);
+  }
+}
+/** As you come to a town: those who'd be in are in, and those who'd be out are out. */
+export function atOnce(o: One, t: Town | null, rain: boolean) {
+  if (!t || !isIdle(o)) return;
+  if (!rain) { if (o.dry?.was) resume(o); return; }
+  if (o.inside) return;
+  o.dry ??= { wait: 0, off: false }; if (!o.walks) rise(o);
+  if (!o.going && !inside(o, t)) return;
+  o.dry.off = true; o.going = undefined; o.route = []; o.inside = true; o.at = { ...(o.bound!.in ?? o.bound!.at) }; o.wait = among(o, LIFE.linger);
+}
+
 /** Step them on by `dt`. `sound`: a blow of someone's work heard, how near (0 to 1). Returns whether their animation need be stepped at all. */
 export function live(o: One, dt: number, t: Town | null, list: One[], you: You, now: number, sound: (what: 'anvil' | 'block', near: number) => void) {
-  const dx = you.at.x - o.at.x, dz = you.at.z - o.at.z, d = Math.hypot(dx, dz); let want = o.face, moving = false;
+  const dx = you.at.x - o.at.x, dz = you.at.z - o.at.z, d = Math.hypot(dx, dz); let want = o.face, moving = false; if (t && (you.rain || o.dry) && isIdle(o)) shelter(o, dt, t, you.rain); const pace = you.rain && o.dry?.off ? LIFE.hurry : LIFE.walk;
   if (o.lead) {
     // The second of a pair on patrol keeps by the first's side; behind, where there's no room.
     const l = o.lead, s = { x: l.at.x - Math.cos(l.yaw) * 1.05, z: l.at.z + Math.sin(l.yaw) * 1.05 }, to = t && !isFree(t, s.x, s.z) ? { x: l.at.x - Math.sin(l.yaw) * 1.3, z: l.at.z - Math.cos(l.yaw) * 1.3 } : s;
@@ -129,10 +172,11 @@ export function live(o: One, dt: number, t: Town | null, list: One[], you: You, 
           else { o.face = o.bound?.face ?? o.face; o.wait = among(o, o.beat ? [3, 7] : o.bound?.friend ? [7, 13] : [4, 9]); }
         }
         moving = o.wait <= 0;
-      } else { const step = Math.min(g, LIFE.walk * dt); o.at.x += (to.x - o.at.x) / g * step; o.at.z += (to.z - o.at.z) / g * step; want = o.face = Math.atan2(to.x - o.at.x, to.z - o.at.z); moving = true; }
+      } else { const step = Math.min(g, pace * dt); o.at.x += (to.x - o.at.x) / g * step; o.at.z += (to.z - o.at.z) / g * step; want = o.face = Math.atan2(to.x - o.at.x, to.z - o.at.z); moving = true; }
     }
   }
-  if (o.walks) loop(o.fig, moving ? 'Walking_A' : o.bound?.friend && o.fig.actions.UAL_Idle_Talk && o.wait > 0 && Math.floor(o.wait / 3.2) % 2 ? 'UAL_Idle_Talk' : 'Idle', 0.25);
+  if (o.walks && moving && pace > LIFE.walk) loop(o.fig, 'Jogging', 0.25, LIFE.hurry / (1.04 * o.fig.tall)); // (its own pace for their height: gaits.ts)
+  else if (o.walks) loop(o.fig, moving ? 'Walking_A' : o.bound?.friend && o.fig.actions.UAL_Idle_Talk && o.wait > 0 && Math.floor(o.wait / 3.2) % 2 ? 'UAL_Idle_Talk' : 'Idle', 0.25);
 
   // Work, and a rest from it; talk, one and then the other.
   const work = o.job && !o.walks ? WORK[o.job] : undefined;
