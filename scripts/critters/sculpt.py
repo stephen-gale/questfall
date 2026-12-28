@@ -20,10 +20,15 @@ class Animal:
             l.append(dict(part=s.at(part[:-1]+('L' if x>0 else 'R')) if part[-1]=='*' else s.at(part),slot=slot,x=x,**f))
     def ell(s,part,slot,c,r,tilt=0,both=False):s._add(s.soft,part,slot,dict(c=V(*c),r=V(*r),tilt=tilt,both=both))
     def cap(s,part,slot,a,b,ra,rb,both=False):s._add(s.soft,part,slot,dict(a=V(*a),b=V(*b),ra=ra,rb=rb,both=both))
-    def tube(s,part,slot,pts,r,n=6,flat=1,up=(0,0,1),both=False,tip=None):
-        """`r` a radius a point, across; `flat` how thick it is for its width, `up` the way its thin side faces; `tip`: the last points' slot"""
-        s._add(s.hard,part,slot,dict(pts=[V(*p) for p in pts],r=r,n=n,flat=flat,up=V(*up),both=both,tip=tip))
-    def eye(s,part,c,r,slot=5,both=True):s.tube(part,slot,[(c[0],c[1],c[2]-r*.9),(c[0],c[1],c[2]-r*.4),(c[0],c[1],c[2]+r*.4),(c[0],c[1],c[2]+r*.9)],[r*.3,r*.95,r*.95,r*.3],6,both=both)
+    def tube(s,part,slot,pts,r,n=6,flat=1,up=(0,0,1),both=False,tip=None,rings=None):
+        """`r` a radius a point, across; `flat` how thick it is for its width, `up` the way its thin side faces; `tip`: the last points' slot; `rings`: every other point's"""
+        s._add(s.hard,part,slot,dict(pts=[V(*p) for p in pts],r=r,n=n,flat=flat,up=V(*up),both=both,tip=tip,rings=rings))
+    def eye(s,part,c,r,slot=5,both=True,out=(1,.15,.45),pupil=0,slit=1):
+        """a ball looking `out`; `pupil` how wide, for its size (0: all one colour, with a glint), `slit` how narrow"""
+        c=V(*c);o=V(*out);o/=np.linalg.norm(o);s.tube(part,slot,[c-o*r*.8,c,c+o*r*.6,c+o*r*.9],[r*.6,r,r*.8,r*.42],8,both=both,up=(0,1,0))
+        if pupil:s.tube(part,6,[c+o*r*.6,c+o*r*.97],[r*pupil,r*pupil*.85],6,slit,(0,0,1) if slit==1 else (1,0,0),both=both)
+        else:
+            g=c+o*r*.75+V(0,r*.38,r*.2);s.tube(part,7,[g-o*r*.1,g+o*r*.2],[r*.24,r*.16],4,both=both,up=(0,1,0))
     def paint(s,f):s.paints.append(f)
     def field(s,P,each=False):
         D=[]
@@ -43,11 +48,11 @@ class Animal:
         g=max((hi-lo).max()/84,.004);lo-=3*g+s.melt;n=np.ceil((hi+s.melt+3*g-lo)/g).astype(int)
         X=np.stack(np.meshgrid(*[lo[i]+g*np.arange(n[i]) for i in range(3)],indexing='ij'),-1)
         F=np.concatenate([s.field(X[i:i+12]) for i in range(0,n[0],12)]);v,f,_,_=marching_cubes(F,0);v=v*g+lo
-        hard=sum(2*(len(q['pts'])-1)*q['n'] for q in s.hard);v,f=simplify(v.astype(np.float32),f.astype(np.int32),target_count=max(80,s.tris-hard),agg=4);v=v.astype(float)
+        hard=sum(2*len(q['pts'])*q['n'] for q in s.hard);v,f=simplify(v.astype(np.float32),f.astype(np.int32),target_count=max(80,s.tris-hard),agg=4);v=v.astype(float)
         e=g*.8;N=np.stack([s.field(v+np.eye(3)[i]*e)-s.field(v-np.eye(3)[i]*e) for i in range(3)],-1);N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9
         a,b,c=v[f[:,0]],v[f[:,1]],v[f[:,2]]
         if (np.cross(b-a,c-a)*N[f[:,0]]).sum()<0:f=f[:,::-1]
-        D=s.field(v,True);W=np.exp(-(D-D.min(0))/(s.melt*.55));slot=np.zeros((6,len(v)));part=np.zeros((len(s.parts),len(v)))
+        D=s.field(v,True);W=np.exp(-(D-D.min(0))/(s.melt*.55));slot=np.zeros((8,len(v)));part=np.zeros((len(s.parts),len(v)))
         for q,w in zip(s.soft,W):slot[q['slot']]+=w
         for q,w in zip(s.soft,np.exp(-(D-D.min(0))/(s.melt*1.3))):part[q['part']]+=w
         best=part.argmax(0);par=np.array([p['parent'] for p in s.parts])[best];i=np.arange(len(v));w=np.where(best==0,1,part[best,i]/(part[best,i]+part[par,i]*(best!=par)+1e-9))
@@ -76,11 +81,16 @@ class Animal:
             if l<.05:a=np.cross(t,(1,0,.01));l=np.linalg.norm(a)
             a/=l;b=np.cross(a,t);r=q['r'][i]
             for k in range(n):
-                c,d=np.cos(k/n*2*np.pi),np.sin(k/n*2*np.pi);v.append(p+a*c*r+b*d*r*q['flat']);m=a*c*q['flat']+b*d;N.append(m/np.linalg.norm(m));sl.append(q['tip'] if q['tip'] is not None and i>=len(P)-1 else q['slot'])
+                c,d=np.cos(k/n*2*np.pi),np.sin(k/n*2*np.pi);v.append(p+a*c*r+b*d*r*q['flat']);m=a*c*q['flat']+b*d;N.append(m/np.linalg.norm(m));sl.append(q['tip'] if q['tip'] is not None and i>=len(P)-1 else q['rings'] if q['rings'] is not None and i%2 else q['slot'])
         for i in range(len(P)-1):
             for k in range(n):
                 a,b=i*n+k,i*n+(k+1)%n;f+=[(a,b,a+n),(b,b+n,a+n)]
         v,N,f=np.array(v),np.array(N),np.array(f)
         if (np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])*N[f[:,0]]).sum()<0:f=f[:,::-1]
-        z=np.zeros((6,len(v)));z[sl,np.arange(len(v))]=1;return v,N,f,z,np.full(len(v),q['part']),np.ones(len(v)),np.zeros(len(v))
+        # (its ends closed, where they're wide enough to see into)
+        for i,j in((0,1),(len(P)-1,len(P)-2)):
+            if q['r'][i]>.003:
+                t=P[i]-P[j];t/=np.linalg.norm(t)+1e-9;k=len(v);ring=v[i*n:i*n+n];v=np.concatenate([v,ring,[P[i]+t*q['r'][i]*.25*min(1,q['flat']*2)]]);N=np.concatenate([N,np.tile(t,(n+1,1))]);sl=sl+[sl[i*n]]*(n+1)
+                c=np.array([(k+m,k+(m+1)%n,k+n) for m in range(n)]);c=c[:,::-1] if np.dot(np.cross(v[c[0][1]]-v[c[0][0]],v[c[0][2]]-v[c[0][0]]),t)<0 else c;f=np.concatenate([f,c])
+        z=np.zeros((8,len(v)));z[sl,np.arange(len(v))]=1;return v,N,f,z,np.full(len(v),q['part']),np.ones(len(v)),np.zeros(len(v))
 under=lambda to=1,at=-.25,k=3:lambda v,N,s,D:[(to,(at-N[:,1])*k*s[0])]
