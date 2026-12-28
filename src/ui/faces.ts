@@ -46,7 +46,11 @@ export async function wearMask(scene: THREE.Object3D, race = 'human', woman = fa
   const own = skins.filter(m => named(m) || named(m.parent)), heads = own.length ? own : skins, [mask] = heads.length ? await Promise.all([fetchMask(race, woman), own.length && !far ? hairReady() : null]) : [null];
   if (!mask) return;
   if (!woman && LOWER[race]) for (const m of own.length ? skins.filter(m => LOWER[race]![0].test(m.name)) : skins) lower(m, LOWER[race]![1], LOWER[race]![2], kind.size, !own.length);
-  if (race === 'gnome') for (const m of skins) if (/^Race_Ear/.test(m.name)) roundEar(m, kind.size);
+  if (race === 'gnome') for (const m of skins) if (/^Race_Ear/.test(m.name)) roundEar(m, kind.size, woman ? 0.065 : 0);
+  if (race === 'gnome' && woman) for (const m of skins) if (/^Race_Hair/.test(m.name)) clearOfEars(m, kind.size);
+  if (ELF_EAR[race]) for (const m of skins) if (/^Race_Ear/.test(m.name)) elfEar(m, ELF_EAR[race]!);
+  if (ELF_EAR[race]) for (const m of heads) oneEar(m);
+  if (race === 'dwarf' && !woman) for (const m of own.length ? skins.filter(m => /^Race_Beard/.test(m.name)) : skins) whiskers(m, mask, !!own.length);
   // (a Draenei man's plates are his own skin, as WoW's, where the model's were bone)
   if (race === 'draenei') for (const m of skins) if (/^Race_Crest/.test(m.name)) { const g = m.geometry = m.geometry.clone(), at = g.getAttribute('uv'), uv = new Float32Array(at.count * 2); for (let i = 0; i < at.count; i++) { uv[i * 2] = ((at.getX(i) * 8) % 1) / 8; uv[i * 2 + 1] = 0.02 + ((at.getY(i) * 4) % 1) * 0.12; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
   if (race === 'draenei' && !woman) for (const m of skins) if (/^Race_Beard/.test(m.name)) m.geometry = tendrils(m);
@@ -148,6 +152,8 @@ function mend(m: THREE.SkinnedMesh, race: string, size: number) {
   for (const name of Object.keys(base.attributes)) if (all.some(a => !a.getAttribute(name))) for (const a of all) a.deleteAttribute(name);
   const whole = mergeGeometries(all); if (whole) m.geometry = whole;
 }
+/** How much broader a Troll's face is than it was modelled (`broad`, scripts/faces/looks.py). */
+const BROAD = 1.3;
 /** A Troll's tusks and teeth, moved up with his mouth: his face is drawn up under his eyes (`short`, scripts/faces/looks.py), where the model's muzzle was a
  *  third again as long (Steve 2026-12-28: "Troll faces seem too long"). */
 function drawnUp(m: THREE.SkinnedMesh, size: number) {
@@ -156,7 +162,7 @@ function drawnUp(m: THREE.SkinnedMesh, size: number) {
   for (const l of partsOf(at, g.getIndex()!)) { box.makeEmpty(); for (const i of l) box.expandByPoint(at[i]); if (box.min.x > -0.36 && box.max.x < 0.36 && box.min.z > 0.29 && box.max.z < 0.7 && box.min.y > 0.02 && box.max.y < 0.56 && box.min.y < 0.2) move.push(...l); }
   if (!move.length) return;
   const moved = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) moved.set([p.getX(i), p.getY(i), p.getZ(i)], i * 3);
-  for (const i of move) { const v = at[i]; if (v.y < 0.52) v.y = 0.52 - (0.52 - v.y) * 0.74; v.y -= 0.05 / size; v.multiplyScalar(size).applyMatrix4(home).toArray(moved, i * 3); }
+  for (const i of move) { const v = at[i]; if (v.y < 0.52) v.y = 0.52 - (0.52 - v.y) * 0.74; v.x *= BROAD; v.y -= 0.05 / size; v.multiplyScalar(size).applyMatrix4(home).toArray(moved, i * 3); }
   m.geometry = g.clone(); m.geometry.setAttribute('position', new THREE.BufferAttribute(moved, 3));
 }
 /** A tube along a curve, for `onHead`: how thick it is at `t`, and where on the atlas it's coloured from. */
@@ -197,23 +203,89 @@ function noseRing(m: THREE.SkinnedMesh, mask: Mask, size: number, own: boolean) 
   const to = { pos: [] as number[], uv: [] as number[], index: [] as number[] }, R = 0.118, line = new THREE.CatmullRomCurve3(Array.from({ length: 24 }, (_, i) => { const a = (0.75 + (i / 23) * 1.5) * Math.PI, y = -0.062 + R * Math.sin(a); return new THREE.Vector3(R * Math.cos(a), y0 + y * 0.94, z0 - 0.035 - y * 0.34); }));
   const uv = g.getAttribute('uv'), had = ring.filter(i => Math.abs(uv.getX(i) - uv.getX(ring[0])) < 0.03 && Math.abs(uv.getY(i) - uv.getY(ring[0])) < 0.2).sort((a, b) => uv.getY(a) - uv.getY(b)), gold: typeof GOLD = own ? GOLD : (_, k) => { const i = had[Math.round(Math.abs(1 - 2 * k) * (had.length - 1))]; return [uv.getX(i), uv.getY(i)]; };
   tube(line, () => 0.02, gold, to, 36, 10, 0, 1, new THREE.Vector3(0, 0.34, 0.94)); // (a round ring, its top inside the nose, leaning out a little at the bottom)
-  const rest = g.clone(); rest.setIndex(keep); const a = plain(rest, new THREE.Matrix4()), b = plain(onHead(m, size, to.pos, to.uv, to.index), new THREE.Matrix4());
-  for (const name of Object.keys(b.attributes)) if (!a.getAttribute(name)) b.deleteAttribute(name);
-  for (const [name, had] of Object.entries(a.attributes)) if (!b.getAttribute(name)) { const n = b.getAttribute('position').count, k = had.itemSize, all = new Float32Array(n * k); for (let i = 0; i < all.length; i++) all[i] = had.getComponent(ring[0], i % k); b.setAttribute(name, new THREE.BufferAttribute(all, k)); } // (as the old ring had it)
-  const whole = mergeGeometries([a, b]); if (whole) m.geometry = whole;
+  const rest = g.clone(); rest.setIndex(keep); join(m, rest, onHead(m, size, to.pos, to.uv, to.index), ring[0]);
 }
 /** A Gnome's ears are WoW's: big, round and cupped, pink within, where the model's were an elf's points. */
-function roundEar(m: THREE.SkinnedMesh, size: number) {
+function roundEar(m: THREE.SkinnedMesh, size: number, clear: number /* (out past a woman's hair) */) {
   if (headOf(m) < 0) return;
   const side = /_L/.test(m.name) ? 1 : -1, pos: number[] = [], uv: number[] = [], index: number[] = [], S = 20;
   // Rings from the middle of the cup out over its rolled rim and round to the back: how far out, how far forward, how light.
   const rings = [[0, -0.02, 0.965], [0.3, -0.025, 0.955], [0.55, -0.012, 0.935], [0.72, 0.008, 0.9], [0.84, 0.034, 0.87], [0.95, 0.036, 0.85], [1, 0.012, 0.86], [0.93, -0.022, 0.88], [0.6, -0.052, 0.9], [0, -0.06, 0.93]];
   for (const [r, z, v] of rings) for (let k = 0; k <= S; k++) {
     const t = (k / S) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), out = 0.13 + 0.155 * r * c * (1 + 0.16 * s), up = 0.035 + 0.185 * r * s + 0.04 * r * c;
-    pos.push(side * (0.335 + out * 0.86 + z * 0.5), 0.31 + up, 0.03 - out * 0.45 + z * 0.9); uv.push(0.44, v);
+    pos.push(side * (0.335 + clear + out * 0.86 + z * 0.5), 0.31 + up, 0.03 - out * 0.45 + z * 0.9); uv.push(0.44, v);
   }
   for (let r = 0; r < rings.length - 1; r++) for (let k = 0; k < S; k++) { const a = r * (S + 1) + k, b = a + 1, c = a + S + 1, d = c + 1; if (side > 0) index.push(a, c, b, b, c, d); else index.push(a, b, c, b, d, c); }
   m.geometry = onHead(m, size, pos, uv, index);
+}
+/** A Gnome woman's pigtails hang behind her ears, where they came down through them (Steve 2026-12-28). */
+function clearOfEars(m: THREE.SkinnedMesh, size: number) {
+  if (headOf(m) < 0) return;
+  const g = m.geometry = m.geometry.clone(), p = g.getAttribute('position'), by = toHead(m), home = by.clone().invert(), at = Array.from({ length: p.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(by).divideScalar(size)), moved = new Float32Array(p.count * 3);
+  for (const l of partsOf(at, g.getIndex()!)) { const top = Math.max(...l.map(i => at[i].y)), foot = Math.min(...l.map(i => at[i].y)); if (top - foot > 0.3) for (const i of l) { const f = Math.min(1, (top - at[i].y) / 0.34); at[i].z -= 0.3 * f * f * (3 - 2 * f); } } // (the tails; the knots and rings they hang from stay)
+  at.forEach((v, i) => v.multiplyScalar(size).applyMatrix4(home).toArray(moved, i * 3));
+  g.setAttribute('position', new THREE.BufferAttribute(moved, 3));
+}
+/** How a long ear runs, in a human head's measure: a point on its way, its tip, and half its width. */
+const ELF_EAR: Partial<Record<string, [THREE.Vector3Tuple, THREE.Vector3Tuple, number]>> = { nightelf: [[0.56, 0.45, -0.12], [0.92, 0.79, -0.4], 0.1], bloodelf: [[0.46, 0.5, -0.08], [0.69, 1.02, -0.3], 0.088], highelf: [[0.46, 0.5, -0.08], [0.69, 1.02, -0.3], 0.088], draenei: [[0.5, 0.36, -0.09], [0.69, 0.53, -0.28], 0.09] };
+/** A long ear that grows from where an ear is, lobe and all, cupped and thick at the root, where the model's was a flat blade that stopped
+ *  short of the head (Steve 2026-12-28: "2 sets of ears"). */
+function elfEar(m: THREE.SkinnedMesh, [way, tip, half]: [THREE.Vector3Tuple, THREE.Vector3Tuple, number]) {
+  if (headOf(m) < 0) return;
+  const side = /_L/.test(m.name) ? 1 : -1, pos: number[] = [], uv: number[] = [], index: number[] = [], N = 18, S = 14;
+  const line = new THREE.CatmullRomCurve3([[0.27, 0.262, 0.015], [0.365, 0.3, -0.01], way, tip].map(p => new THREE.Vector3(...(p as THREE.Vector3Tuple)))), out = new THREE.Vector3(), up = new THREE.Vector3(), q = new THREE.Vector3();
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, p = line.getPoint(t), d = line.getTangent(t); out.set(0.45, 0, 1).addScaledVector(d, -(d.x * 0.45 + d.z)).normalize(); up.crossVectors(out, d).normalize(); // (which way it's open: forward and a little out)
+    const w = half * (0.72 + 0.28 * Math.sin(Math.min(1, t / 0.3) * Math.PI / 2)) * (1 - t ** 1.7) + 0.002, cup = 0.5 * w * Math.sin(Math.PI * Math.min(1, 0.15 + t));
+    for (let k = 0; k <= S; k++) {
+      const a = (k / S) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), front = s > 0, in_ = 1 - c * c;
+      q.copy(p).addScaledVector(up, c * w).addScaledVector(out, front ? 0.016 * (1 - t) - cup * in_ + 0.2 * w * (1 - in_) : 0.2 * w * (1 - in_) - (0.016 * (1 - t) + cup + 0.012 * (1 - t)) * in_);
+      pos.push(side * q.x, q.y, q.z); uv.push(0.44, front ? 0.86 + 0.095 * in_ : 0.86 + 0.03 * in_);
+    }
+  }
+  for (let i = 0; i < N; i++) for (let k = 0; k < S; k++) { const a = i * (S + 1) + k, b = a + 1, c = a + S + 1, d = c + 1; if (side > 0) index.push(a, b, c, b, d, c); else index.push(a, c, b, b, c, d); }
+  m.geometry = onHead(m, 1, pos, uv, index);
+}
+/** KayKit's own round ears taken off a head that has long ones. */
+function oneEar(m: THREE.SkinnedMesh) {
+  if (headOf(m) < 0) return;
+  const g = m.geometry, p = g.getAttribute('position'), x = g.getIndex()!, by = toHead(m), at = Array.from({ length: p.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(by)), box = new THREE.Box3(), off = new Set<number>();
+  for (const l of partsOf(at, x)) { box.makeEmpty(); for (const i of l) box.expandByPoint(at[i]); const { min, max } = box, far = Math.min(Math.abs(min.x), Math.abs(max.x)), out = Math.max(Math.abs(min.x), Math.abs(max.x)); if (min.x * max.x > 0 && far > 0.22 && far < 0.32 && out > 0.31 && out < 0.42 && min.y > 0.13 && min.y < 0.22 && max.y > 0.29 && max.y < 0.4 && min.z > -0.08 && max.z < 0.07) for (const i of l) off.add(i); }
+  if (!off.size) return;
+  const keep: number[] = []; for (let i = 0; i < x.count; i += 3) if (!off.has(x.getX(i))) keep.push(x.getX(i), x.getX(i + 1), x.getX(i + 2));
+  m.geometry = g.clone(); m.geometry.setIndex(keep);
+}
+/** A Dwarf's beard grows out of his cheeks: locks of all lengths from his sideburns and cheeks down over its top edge, which was cut off
+ *  straight (Steve 2026-12-28). */
+function whiskers(m: THREE.SkinnedMesh, mask: Mask, own: boolean) {
+  if (headOf(m) < 0) return;
+  const g = m.geometry, p = g.getAttribute('position'), uv0 = g.getAttribute('uv'), by = toHead(m), at = Array.from({ length: p.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(by));
+  const beard = [...partsOf(at, g.getIndex()!)].sort((a, b) => b.length - a.length).find(l => l.some(i => at[i].y < -0.5) && l.some(i => at[i].y > 0.15) && l.every(i => at[i].z > 0.08 && at[i].y < 0.4 && Math.abs(at[i].x) < 0.6)); if (!beard) return;
+  const top = Math.max(...beard.map(i => at[i].y)), rim = beard.filter(i => at[i].y > top - 0.012), mid = new THREE.Vector3(); for (const i of rim) mid.addScaledVector(at[i], 1 / rim.length); mid.x = 0;
+  const edge = (a: number) => { let best = 9, e = at[rim[0]]; for (const i of rim) { const d = Math.abs(Math.atan2(Math.abs(at[i].x), (at[i].z - mid.z) * 3) - a); if (d < best) { best = d; e = at[i]; } } return new THREE.Vector3(Math.abs(e.x), e.y, e.z); };
+  const cheek = (a: number, y: number, off: number) => { let best = 9, k = 0; for (let i = 0; i < mask.points.length; i += 3) { const d = (Math.atan2(mask.points[i], mask.points[i + 2]) - a) ** 2 * 0.1 + (mask.points[i + 1] - y) ** 2; if (d < best) { best = d; k = i; } } return new THREE.Vector3(mask.points[k] + mask.normals[k] * off, y, mask.points[k + 2] + mask.normals[k + 2] * off); };
+  const to = { pos: [] as number[], uv: [] as number[], index: [] as number[] }, u = uv0.getX(beard[0]), v = uv0.getY(rim[0]), wild = (n: number) => { const f = Math.sin(n * 127.1) * 43758.5; return f - Math.floor(f); };
+  const COUNT = own ? 26 : 16, N = own ? 9 : 6, S = own ? 7 : 4, stout = own ? 1 : 1.5;
+  for (const side of [1, -1]) for (let n = 0; n < COUNT; n++) {
+    // (from beside the moustache, 0, round to the sideburn before the ear, 1)
+    const f = (n + 0.5) / COUNT, r1 = wild(n + side * 40), r2 = wild(n * 3 + 7 + side), a = 0.42 + 0.98 * f, over = edge(0.55 + 2.0 * f), burn = Math.max(0, f - 0.62) / 0.38;
+    const root = cheek(a, 0.232 + 0.045 * r1 + 0.03 * Math.sin(f * 9) + 0.17 * burn, 0.002), next = cheek(a * 0.98, root.y - 0.055 - 0.05 * burn, 0.016), out = new THREE.Vector3(over.x, 0, (over.z - mid.z) * 2).normalize();
+    const lip = over.clone().addScaledVector(out, 0.012 + 0.012 * r2), low = lip.clone().add(new THREE.Vector3(0.004, -0.11 - 0.05 * r1, 0.03)), end = low.clone().addScaledVector(out, -0.05).add(new THREE.Vector3(0, -0.1, 0.02));
+    const line = new THREE.CatmullRomCurve3([root, next, lip, low, end]), first = to.pos.length / 3, w = (0.026 + 0.016 * r2) * stout, flat = new THREE.Vector3(), face = new THREE.Vector3();
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, c = line.getPoint(t), d = line.getTangent(t); face.copy(out).addScaledVector(d, -d.dot(out)).normalize(); flat.crossVectors(d, face).normalize(); const wide = w * Math.min(1, 0.06 + t * 2.6) ** 0.8 * (t > 0.7 ? 1 - ((t - 0.7) / 0.3) ** 2 * 0.8 : 1);
+      for (let k = 0; k <= S; k++) { const b = (k / S) * Math.PI * 2; const q = c.clone().addScaledVector(flat, Math.cos(b) * wide).addScaledVector(face, Math.sin(b) * wide * 0.5); to.pos.push(side * q.x, q.y, q.z); to.uv.push(u, v); }
+    }
+    for (let i = 0; i < N; i++) for (let k = 0; k < S; k++) { const a0 = first + i * (S + 1) + k, b = a0 + 1, c = a0 + S + 1, d = c + 1; if (side > 0) to.index.push(a0, c, b, b, c, d); else to.index.push(a0, b, c, b, d, c); }
+  }
+  join(m, g, onHead(m, 1, to.pos, to.uv, to.index), rim[0]);
+}
+/** Something made put into a mesh with what's kept of it (`rest`), its colours and the like as the point `like` has them. */
+function join(m: THREE.SkinnedMesh, rest: THREE.BufferGeometry, made: THREE.BufferGeometry, like: number) {
+  const a = plain(rest, new THREE.Matrix4()), b = plain(made, new THREE.Matrix4());
+  for (const name of Object.keys(b.attributes)) if (!a.getAttribute(name)) b.deleteAttribute(name);
+  for (const [name, had] of Object.entries(a.attributes)) if (!b.getAttribute(name)) { const n = b.getAttribute('position').count, k = had.itemSize, all = new Float32Array(n * k); for (let i = 0; i < all.length; i++) all[i] = had.getComponent(like, i % k); b.setAttribute(name, new THREE.BufferAttribute(all, k)); }
+  const whole = mergeGeometries([a, b]); if (whole) m.geometry = whole;
 }
 /** The elves' long brows, from over the nose along the face's own brow and out past the temple: a Night Elf's level, their ends turned
  *  up; a Blood Elf's finer and rising. (Under a helm they're tucked away: gearLook.ts.) */

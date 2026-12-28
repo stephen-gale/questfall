@@ -331,7 +331,8 @@ def make(key, mobs):
         for q in range(w - 1):
             a0, b0, c0, d0 = r * w + q, r * w + q + 1, (r + 1) * w + q, (r + 1) * w + q + 1
             tri += [(a0, c0, b0), (b0, c0, d0)] if np.linalg.norm(P[r, q + 1] - P[r + 1, q]) < np.linalg.norm(P[r, q] - P[r + 1, q + 1]) else [(a0, c0, d0), (a0, d0, b0)]
-    tri = np.array(tri); P = P.reshape(-1, 3) * S + O; n = np.zeros_like(P); f = np.cross(P[tri[:, 1]] - P[tri[:, 0]], P[tri[:, 2]] - P[tri[:, 0]])
+    tri = np.array(tri); P = P.reshape(-1, 3); P[:, 0] *= 1 + (L.get('broad', 1) - 1) * ss(0.92, 0.6, P[:, 1])   # (broader than it was modelled, less so toward the crown: `BROAD` in faces.ts moves the tusks out with it)
+    P = P * S + O; n = np.zeros_like(P); f = np.cross(P[tri[:, 1]] - P[tri[:, 0]], P[tri[:, 2]] - P[tri[:, 0]])
     for k in range(3): np.add.at(n, tri[:, k], f)
     if own: n = n.reshape(h, w, 3); n[:, 0] = n[:, -1] = n[:, 0] + n[:, -1]; n[0] = [0, 1, 0]; n = n.reshape(-1, 3)   # (it meets itself at the back and on the crown)
     n /= np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]

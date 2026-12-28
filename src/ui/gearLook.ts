@@ -435,7 +435,7 @@ function wearFace(f: Figure, kind: 'plate' | 'leather' | 'cloth', n: number | un
   const head = ['Knight_Head', 'Rogue_Head', 'Mage_Head'].map(k => f.body.getObjectByName(k) as THREE.Mesh | undefined).find(o => o?.isMesh);
   if (!head) return;
   const whole = (head.name === 'Mage_Head' ? head.geometry : head.userData.whole ??= head.geometry) as THREE.BufferGeometry;
-  head.geometry = !covered('nose') ? whole : race === 'gnome' ? noseless(whole) : race === 'tauren' ? flatFaced(whole) : whole;
+  head.geometry = !covered('nose') ? whole : race === 'gnome' ? noseless(whole) : race === 'tauren' ? flatFaced(whole) : race === 'troll' && kind === 'plate' ? tusksIn(whole) : whole;
   if (race === 'dwarf' && covered('ears') && head.name !== 'Mage_Head') head.geometry = flattened(whole); // (his thick hair came through a hood's side)
 }
 
@@ -462,6 +462,14 @@ function flatFaced(g: THREE.BufferGeometry): THREE.BufferGeometry {
   const { min, max } = g.boundingBox!, far = min.z + 0.6 * (max.z - min.z);
   for (let i = 0; i < pos.count; i++) if (pos.getZ(i) > far) pos.setZ(i, far + 0.1 * (pos.getZ(i) - far));
   flat.set(g, out); return out;
+}
+/** A Troll's head in a closed plate helm: his tusks drawn in to the jaw, where their tips came out through its cheeks (over a cloth or leather mask they stand out). Worked out once per head. */
+const sheathed = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+function tusksIn(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const had = sheathed.get(g); if (had) return had;
+  const out = g.clone(), pos = out.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < pos.count; i++) if (Math.floor(uv.getX(i) * 8) === 6 && Math.floor(uv.getY(i) * 4) === 3) pos.setXYZ(i, pos.getX(i) * 0.6, pos.getY(i), pos.getZ(i) * 0.85); // (the atlas's horn)
+  sheathed.set(g, out); return out;
 }
 /** Long hair ending inside a collar, where its ends came out through the back of it: its lower part drawn up. Worked out once per head. */
 const tucks = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
