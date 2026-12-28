@@ -9,6 +9,7 @@ import { FAR, FAR_LEVEL, FAR_ORDER, isFar } from './maps/continents';
 import { assaultAt, assaultIn } from './assaults';
 import { GARRISON, HOLD, isGarrison, type GarrisonType } from './garrison';
 import { mapFor, questsFor } from './maps/pact';
+import { metBy } from './guardians';
 import { flierOf, peoplesOf } from './peoples';
 import { seedFor, type Faction } from './sides';
 import { SETTLES } from './settlements';
@@ -200,7 +201,7 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     const r = run(s, 2).s;
     if (m.bosses) { // (a raid's bosses are always in, each in his own room, the last in the lair)
       expect(new Set(m.bosses.map(b => b[0])).size).toBe(m.bosses.length); expect(m.bosses.map(b => b[0])).toContain(who.boss);
-      expect(z.camps.filter(c => c.boss).map(c => c.enemies[0]).sort()).toEqual(m.bosses.map(b => b[0]).sort());
+      expect(z.camps.filter(c => c.boss).map(c => c.enemies[0]).sort()).toEqual(m.bosses.map(b => b[0]).filter(b => metBy(b, side)).sort()); // (some fight for one side, and only the other meets them)
       fitCamps(s); expect(run(s, 40).s.enemies.some(e => e.type === who.boss)).toBe(true); return;
     }
     expect(r.enemies.find(e => e.id === r.boss)!.type).toBe(who.boss);
