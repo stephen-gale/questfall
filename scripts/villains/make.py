@@ -119,7 +119,7 @@ def write():
 def source(r, of):
     """The body whose atlas a villain's coat is painted from."""
     if r['model']:
-        return r['model'] if r['model'] in coats.PARTS or not r['model'].startswith('rare') else r['model'].removeprefix('rare')
+        return r['model']
     return r['kind'] if r['kind'] in coats.OWN else of.get(r['kind'], r['kind'])
 
 
@@ -135,6 +135,7 @@ if __name__ == '__main__':
             slug, body = coats.slug(r['name']), source(r, of)
             if only and slug not in only:
                 continue
-            wrong = set(r['colours']) - set(coats.PARTS.get(body, {})) - {'mane', 'spots'}
+            painted = body if body in coats.PARTS else body.removeprefix('rare')  # (whose parts)
+            wrong = set(r['colours']) - set(coats.PARTS.get(painted, {})) - {'mane', 'spots'}
             assert not wrong, (r['name'], body, wrong)
-            coats.coat(folder / f'{body}.webp', body, r['colours']).save(coats.OUT / f'r-{slug}.webp', quality=72, method=6)
+            coats.coat(folder / f'{body}.webp', painted, r['colours']).save(coats.OUT / f'r-{slug}.webp', quality=72, method=6)

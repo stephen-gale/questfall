@@ -25,7 +25,7 @@ describe('the rare elites', () => {
       expect((ZONES as readonly string[]).includes(z), z).toBe(true);
       expect(ENEMIES[t], r.name).toBeDefined(); expect(isBoss(t), r.name).toBe(false); expect(rareMoves(t)?.length, `${r.name}: ${t}`).toBeGreaterThan(0);
       expect(rareNamed(r.name)).toBe(r);
-      expect(existsSync(new URL(`../../public/models/r-${r.name.toLowerCase().replace(/[^a-z]/g, '')}.webp`, import.meta.url)), r.name).toBe(true);
+      expect(existsSync(new URL(`../../public/models/r-${r.name.toLowerCase().replace(/[^a-z0-9]/g, '')}.webp`, import.meta.url)), r.name).toBe(true);
       expect(guide).toContain(`| ${z} | ${r.name} |`);
     }
   });
