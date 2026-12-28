@@ -7,11 +7,11 @@ export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-28', lines: [
     'Stormwind rebuilt after WoW\'s: its canals, nine districts, Cathedral and Keep; floors blend where they meet',
     'Detailed new faces and hair for every race, rippling capes, and ability icons like WoW\'s',
-    'Over 800 more mob camps where WoW has them, dungeons too; Redridge\'s orcs; patrols stroll',
-    'Over 80 bridges, dungeons too, 28 docks with ships, lifts, signposts and graveyards',
-    'Every boss WoW has in the first 17 dungeons, from Mr. Smite to the Avatar of Hakkar',
-    'Ragefire Chasm is now Horde only, The Stockade Alliance only, and so are city reputations',
-    'Loading screens show each place\'s best-known sight and dungeons their whole map',
+    'Over 800 more mob camps where WoW has them, dungeons too; rare elites stay till slain',
+    'Over 80 bridges, 28 docks, lifts, signposts, graveyards; a ? on the maps for hand-ins',
+    'Every boss WoW has in the first 20 dungeons; a zone\'s last rare elites and boss turn up',
+    '24 new mounts to buy: Packhorns, Palemanes, Ribbonwings and Prismbacks',
+    'Ragefire Chasm is Horde only, The Stockade Alliance only; new loading screens',
     'Blows given and taken fill your bar; crowd moves hit harder, classes are evened out',
   ] },
   { day: '2026-12-27', lines: [

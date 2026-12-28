@@ -115,3 +115,49 @@ morphaz The Chamber of the Dreamers +0,-4
 hazzas The Chamber of the Dreamers +0,4
 hakkaravatar The Hall of Serpents
 last eranikus
+@blackrockdepths
+gerstahn The Detention Block
+gorosh The Ring of Law +-5,-3
+grizzle The Ring of Law +0,-4
+eviscerator The Ring of Law +5,-3
+okthor The Ring of Law +-5,3
+anubshiah The Ring of Law +0,4
+hedrum The Ring of Law +5,3
+loregrain The Shrine of Thaurissan
+incendius The Black Anvil
+stilgiss The Vault
+roccor The Dark Iron Highway +-4,2
+grebmar The Dark Iron Highway +4,-2
+angerforge The Domicile
+fineous Fineous's Works
+phalanx The Grim Guzzler +3,-3
+ribbly The Grim Guzzler +-3,-3
+plugger The Grim Guzzler +-3,2
+hurley The Grim Guzzler +3,2
+doomrel The Summoners' Tomb
+argelmach The Mold Foundry
+baelgar The Lava Causeway
+flamelash The Molten Bridge
+magmus The Lyceum +7,0
+last thaurisson
+- The rest of the Seven: Anger'rel, Dope'rel, Gloom'rel, Hate'rel, Seeth'rel and Vile'rel rise one after another in one fight, which Doom'rel ends
+- Princess Moira Bronzebeard: she heals the Emperor in his own fight, and the Alliance is there to save her
+- Verek and Watchman Doomgrip: a hound and a guard in the Vault, not bosses of their own
+@lowerblackrock
+omokk The Lower Stores
+voshgajin Hearthsinger's Court
+voone War Master's Hall
+smolderweb Mother Smolderweb's Nest
+urok Urok's Doom
+zigris Quartermaster's Hold
+halycon Halycon's Kennels
+gizrul Gizrul's Den
+last wyrmthalak
+@upperblackrock
+emberseer Emberseer's Altar
+solakar The Rookery
+goraluk Goraluk's Forge
+rend The Blackrock Stadium +0,-4
+gyth The Blackrock Stadium +0,3
+thebeast The Beast's Lair
+last drakkisath

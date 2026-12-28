@@ -11,12 +11,12 @@ from mountkit import *
 CLOTH, TRIM, LEATHER, METAL, DARK, GEM, FLEECE = range(7)
 R = random.Random(11)
 
-def solid(part, name, blobs, pid, w, g=0.5, voxel=0.035, ratio=0.07, res=0.04, smooth=4):
+def solid(part, name, blobs, pid, w, g=0.5, voxel=0.035, ratio=0.07, res=0.04, smooth=4, floor=None):
     """Metaballs run into one smooth skin of one colour. blobs: (centre, r, sx, sy, sz[, turn]); w: weights, or f(p); g: a number or f(p)."""
     mb, o = K.family(name, res)
     for c, r, *sq in blobs: blob(mb, V(c), r, *sq)
     bpy.context.view_layer.update(); o = K.to_mesh(o, name, voxel, ratio, smooth); me = o.data
-    vs = [v.co.copy() for v in me.vertices]; call = lambda f, p: f(p) if callable(f) else f
+    vs = [v.co.copy() if floor is None or v.co.z > floor else V((v.co.x, v.co.y, floor)) for v in me.vertices]; call = lambda f, p: f(p) if callable(f) else f
     part.add(vs, [tuple(p.vertices) for p in me.polygons], pid, [call(g, p) for p in vs], [call(w, p) for p in vs]); bpy.data.objects.remove(o)
 def near_bones(names, power=4, keep=3):
     segs = [(n, *K.seg(n)) for n in names]
@@ -29,7 +29,8 @@ def ridged(part, pts, r, pid, w, rings, lo=0.35, hi=0.95, sides=9):
     n = len(pts); f = lambda i: r * (1 - i / (n - 1)) ** 0.7
     for i in range(n - 1): pale = i % 2 == 0 or i > n - 5; path(part, [pts[i], pts[i].lerp(pts[i + 1], 0.5), pts[i + 1]], [f(i) * (1.05 if pale else 0.88), f(i) * (1.14 if pale else 0.86), f(i + 1) * (1.05 if pale else 0.88) if i < n - 2 else 0.0], X, pid if pale else DARK, w, sides=sides, g0=hi if pale else 0.45, g1=hi if pale else 0.45)
 
-def bones(rig):
+def bones(rig, horned=True):
+    """horned: the rare ones' ringed horns and lank mane; without, the Forsaken's own: a bare brow and a mane of cold fire."""
     P = Part('coat'); H = K.seg('Head')[0]; HF = V((0, -0.62, -0.78)).normalized(); UP = HF.cross(X); UP = UP if UP.z > 0 else -UP; HS = 1.3; HW = [('Head', 1.0)]
     hp = lambda f, x, u: H + (HF * f + X * x + UP * u) * HS; HQ = Y.rotation_difference(HF)
     trunk = ['Back', 'Torso', 'Torso2', 'Torso3', 'Neck1', 'Neck2', 'Neck3', 'FrontUpperLeg.L', 'FrontUpperLeg.R', 'BackLeg.L', 'BackLeg.R', 'BackUpperLeg.L', 'BackUpperLeg.R']
@@ -57,8 +58,10 @@ def bones(rig):
         for i in range(8): p = hp(0.46 + 0.07 * i, (0.115 - 0.005 * i) * s, -0.085); path(P, [p, p - UP * 0.09], [0.026, 0.016], X, FLEECE, HW, sides=5, g0=0.95, g1=0.6)
         ln = [V((0.16 * s, -0.02, 0)), V((0.3 * s, 0.06, 0.55)), V((0.5 * s, 0.24, 1.05)), V((0.6 * s, 0.32, 1.5)), V((0.5 * s, 0.24, 1.95))]; b0 = hp(-0.04, 0, 0.2); n = 23   # (the horns: up, out and back, in again at the tips)
         def bz(t): t *= 4; k = min(int(t), 3); u = t - k; g = lambda j: ln[clamp(j, 0, 4)]; a, b, c, d = g(k - 1), g(k), g(k + 1), g(k + 2); return b0 + 0.5 * ((2 * b) + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3)
-        ridged(P, [bz(i / (n - 1)) for i in range(n)], 0.135, FLEECE, HW, 11, 0.42, 1.0)
-    for t0, k in ((0.12, 4), (0.55, 3), (0.86, 3)):  # what's left of a mane: lank hanks hanging from the bare bones, gaps between
+        if horned: ridged(P, [bz(i / (n - 1)) for i in range(n)], 0.135, FLEECE, HW, 11, 0.42, 1.0)
+    if not horned:
+        for i in range(13): c = V((0, -2.36, 4.38)).lerp(V((0, -1.05, 3.4)), i / 12); path(P, curve(c, Z * 0.8 + Y * 0.75, 0.62 + 0.28 * R.random(), Y * 0.22 + X * R.uniform(-0.12, 0.12), 6), [0.05, 0.1, 0.09, 0.06, 0.03, 0.0], X, GEM, nb(c), flat=0.45, sides=6, g0=0.95, g1=0.4)
+    for t0, k in ((0.12, 4), (0.55, 3), (0.86, 3)) if horned else ():  # what's left of a mane: lank hanks hanging from the bare bones, gaps between
         for i in range(k):
             for s in (1, -1): c = V((0, -2.3, 4.32)).lerp(V((0, -1.1, 3.45)), t0 + 0.055 * i); lock(P, c + X * s * 0.05, X * s * 0.55 - Z * 0.35, 1.0 + 0.35 * R.random(), 0.12, -Z * 0.75 - X * s * 0.32, DARK, nb(c), nref=X, flat=0.35)
         t = i / 10; c = V((0, -2.3, 4.36)).lerp(V((0, -1.1, 3.42)), t); s = 1 if i % 2 else -1; lock(P, c + V((0, 0, 0.0)), Z * 0.5 + X * s * 0.7 + Y * 0.3, 0.75 + 0.3 * R.random(), 0.12, -Z * 0.8 + X * s * -0.1, DARK, nb(c), nref=X, flat=0.35)
@@ -131,3 +134,72 @@ def tank(rig):
                 path(P, [b + (b - c) * 0.35 + Z * 0.12, b, b.lerp(c, 0.5) + Z * 0.02, c, c.lerp(tip, 0.5), tip], [0.0, 0.1, 0.15, 0.135, 0.09, 0.0], side, LEATHER, [w2, w2, w2, [(w2[0][0], 0.5), (w3[0][0], 0.5)], w3, w3], flat=0.5, sides=8, g0=0.9, g1=0.8)
                 path(P, curve(b, Z + (b - a).normalized() * 0.7, 0.34, V((0, 0, 0)), 3), [0.1, 0.06, 0.0], side, CLOTH, w2, sides=6, g0=0.6, g1=1.0)
     return P, (H, F, U_, 1.0)
+
+# ---- Two of our own (2026-12-28), each coat only a row of colours: HIDE is the strip's last column ----
+HIDE = 7
+def heron(rig):
+    """The Blood Elves' riding bird, on the strider's rig: a slim wader, a long neck in an S, a straight bill, ribbons for a
+    crest, wings folded to a point and a train of eyed feathers held clear of the ground."""
+    P = Part('coat'); R = random.Random(5); HW = [('Head', 1.0)]; H = V((0, -0.93, 1.98)); HF, UP = V((0, -0.99, -0.12)).normalized(), V((0, -0.12, 0.99)); HS = 0.36
+    trunk = near_bones(['Hips', 'Torso', 'Shoulders', 'Back', 'Tail1']); neck = near_bones(['Shoulders', 'Neck', 'Head'])
+    solid(P, 'body', [((0, 0.12, 1.12), 0.2, 1.0, 1.35, 0.95), ((0, -0.18, 1.12), 0.27, 1.0, 1.3, 1.0), ((0, -0.48, 1.18), 0.25, 0.95, 1.1, 1.05), ((0, -0.68, 1.28), 0.17, 0.95, 1.0, 1.1)] + [((0.17 * s, -0.02, 0.98), 0.14, 0.8, 1.1, 1.2) for s in (1, -1)], HIDE, trunk, lambda p: 0.5 + 0.3 * sm((p.z - 0.95) / 0.4), voxel=0.018, ratio=0.09, res=0.02)
+    S = [V(q) for q in ((0, -0.7, 1.3), (0, -0.84, 1.42), (0, -0.89, 1.56), (0, -0.84, 1.7), (0, -0.82, 1.83), (0, -0.89, 1.94), (0, -0.96, 1.98))]
+    path(P, S, [0.15, 0.115, 0.09, 0.075, 0.068, 0.07, 0.05], X, HIDE, [neck(p) for p in S], sides=12, g0=0.62, g1=0.9)
+    for i in range(11): a = (i - 5) * 24; d = V((math.sin(math.radians(a)), -math.cos(math.radians(a)), 0)); lock(P, V((0, -0.76, 1.4)) + d * 0.1, -Z * 0.9 + d * 0.5, 0.3, 0.045, -d * 0.1, FLEECE, neck(V((0, -0.76, 1.36))), nref=d)      # (a ruff at the neck's foot)
+    ball(P, H + HF * 0.02, 0.088, HIDE, HW, (0.85, 1.3, 0.95), None, 12, 8, 0.85)
+    path(P, [H + HF * t - Z * z for t, z in ((0.08, 0.0), (0.18, 0.005), (0.32, 0.02), (0.46, 0.045))], [0.045, 0.034, 0.02, 0.0], UP, TRIM, HW, flat=0.8, sides=8, g0=0.75, g1=0.95)
+    for s in (1, -1):
+        c = H + HF * 0.05 + X * 0.066 * s + UP * 0.02; ball(P, c, 0.03, DARK, HW, (0.5, 1.2, 1), None, 8, 6, 0.1); ball(P, c + X * 0.008 * s, 0.018, GEM, HW, g=0.95, seg=8, rings=5)
+        for k in range(4):      # the crest: ribbons off the nape, streaming back
+            p = H - HF * 0.05 + UP * 0.05 + X * 0.02 * s; path(P, curve(p, -HF * 1.0 + UP * (0.75 - 0.24 * k) + X * s * (0.1 + 0.1 * k), 0.42 + 0.05 * k, -UP * 0.24, 8), [0.012, 0.018, 0.017, 0.016, 0.018, 0.026, 0.024, 0.0], X, CLOTH if k % 2 else FLEECE, HW, flat=0.4, sides=5, g0=0.6, g1=0.95)
+        for row, (n, l, z, pid) in enumerate(((7, 0.62, 1.12, CLOTH), (6, 0.46, 1.2, HIDE), (5, 0.3, 1.27, FLEECE))):     # the folded wing, three rows of feathers
+            for k in range(n): q = k / (n - 1); b = V((s * (0.27 - 0.012 * row), -0.55 + 0.32 * q, z + 0.07 - 0.17 * q)); path(P, curve(b, Y + Z * (0.16 - 0.2 * q) + X * s * 0.05, l * (1 - 0.25 * q), -X * s * 0.1, 5), [0.03, 0.055, 0.055, 0.04, 0.0], X, pid, [('Torso', 0.7), ('Hips', 0.3)], flat=0.3, sides=6, g0=0.5, g1=0.9)
+        n = 'L' if s > 0 else 'R'; UL, LL, FW = [(f'BackUpLeg.{n}', 1.0)], [(f'BackLowLeg.{n}', 1.0)], [(f'BackFoot.{n}', 1.0)]
+        path(P, [V((0.18 * s, -0.04, 1.0)), V((0.195 * s, 0.03, 0.8)), V((0.2 * s, 0.1, 0.62)), V((0.2 * s, 0.14, 0.5))], [0.13, 0.115, 0.07, 0.04], X, HIDE, UL, sides=10, g0=0.7, g1=0.5)
+        path(P, [V((0.2 * s, 0.14, 0.52)), V((0.2 * s, 0.14, 0.48)), V((0.2 * s, 0.11, 0.26)), V((0.2 * s, 0.08, 0.04))], [0.036, 0.045, 0.027, 0.036], X, TRIM, LL, sides=8, g0=0.8, g1=0.6)
+        for a in (-32, 0, 32, 180): d = V((math.sin(math.radians(a)), -math.cos(math.radians(a)), 0)); path(P, [V((0.2 * s, 0.08, 0.05)), V((0.2 * s, 0.08, 0.035)) + d * 0.13, V((0.2 * s, 0.08, 0.015)) + d * (0.27 if a != 180 else 0.16)], [0.034, 0.026, 0.0], Z, TRIM, FW, sides=6, g0=0.7, g1=0.9)
+    tail = near_bones(['Tail1', 'Tail2', 'Tail3'])
+    for row, (n, l, z) in enumerate(((9, 1.25, 1.2), (8, 0.95, 1.24), (5, 0.6, 1.27))):      # the train: each feather a quill and an eye
+        for k in range(n):
+            a = (k / (n - 1) * 2 - 1) * (0.42 - 0.06 * row); q = curve(V((0.12 * a, 0.22, z)), Y + X * a + Z * (0.34 - 0.12 * abs(a)), l, -Z * 0.36, 7); path(P, q, [0.02, 0.026, 0.028, 0.03, 0.045, 0.062, 0.0], Z, HIDE if (k + row) % 2 else CLOTH, [tail(p) for p in q], flat=0.3, sides=6, g0=0.45, g1=0.85)
+            t = (q[5] - q[4]).normalized(); e = q[5]; w = tail(e); ball(P, e + Z * 0.012, 0.05, TRIM, w, (0.75, 1.1, 0.35), None, 8, 5, 0.85); ball(P, e + Z * 0.022, 0.028, GEM, w, (0.8, 1.1, 0.4), None, 7, 5, 0.8)
+    return P, (H, HF, UP, HS)
+
+def crystalback(rig):
+    """The Draenei's, on the bull's rig: an elephant with ears like sails, short capped tusks and crystals grown along its spine."""
+    P = Part('coat'); R = random.Random(9); HW = [('Head', 1.0)]; H = V((0, -2.75, 3.75)); HF = V((0, -0.93, -0.36)).normalized(); UP = X.cross(HF); UP = UP if UP.z > 0 else -UP; HS = 1.25
+    trunk = near_bones(['Back', 'Torso', 'Torso2', 'Torso3', 'Neck1', 'Neck2'])
+    B_ = [((0, 1.75, 3.0), 1.0, 1.0, 1.0, 1.0), ((0, 0.8, 3.0), 1.12, 1.0, 1.15, 0.95), ((0, -0.3, 3.05), 1.15, 1.0, 1.15, 0.98), ((0, -1.3, 3.15), 1.08, 1.0, 1.0, 1.05), ((0, -2.0, 3.45), 0.78, 0.95, 1.0, 1.0)]
+    LG = [('FrontUpperLeg', 'FrontLowerLeg', 'FF', 0.64, ((-1.7, 2.7), (-1.88, 2.0), (-1.98, 1.25), (-1.93, 0.6), (-1.95, 0.12))), ('BackUpperLeg', 'BackLowerLeg', 'FFB', 0.62, ((1.7, 2.7), (1.95, 2.0), (2.28, 1.35), (2.32, 0.65), (2.28, 0.12)))]
+    for s in (1, -1):
+        for _, _, _, x, ys in LG:
+            q = [V((x * s, y, z)) for y, z in ys]
+            for (a, ra), (b, rb) in zip(zip(q, (0.72, 0.6, 0.46, 0.42, 0.5)), list(zip(q, (0.72, 0.6, 0.46, 0.42, 0.5)))[1:]): B_ += rope(a, b, ra, rb, 4)
+    legs = near_bones([f'{b}.{n}' for b in ('FrontUpperLeg', 'FrontLowerLeg', 'BackUpperLeg', 'BackLowerLeg') for n in 'LR'], 6, 2)
+    def hold(p):      # (the trunk's bones above, each leg's own below, run together at the shoulder and the haunch)
+        k = sm((2.7 - p.z) / 0.9) * sm(abs(p.x) / 0.35); return [(n, w * (1 - k)) for n, w in trunk(p) if k < 1] + [(n, w * k) for n, w in legs(p) if k > 0 and n.endswith('.L' if p.x > 0 else '.R')]
+    solid(P, 'body', B_, HIDE, hold, lambda p: 0.36 + 0.42 * sm((p.z - 0.6) / 3.3), voxel=0.07, ratio=0.16, res=0.08, floor=0.0)
+    for s, n in ((1, 'L'), (-1, 'R')):
+        for _, _, f, xs, ys in LG:
+            q = [V((xs * s, ys[-1][0], 0))]
+            for t in (-38, 0, 38): d = V((math.sin(math.radians(t)), -math.cos(math.radians(t)), 0)); ball(P, q[0] + d * 0.5 + Z * 0.13, 0.15, FLEECE, [(f'{f}.{n}', 1.0)], (1, 0.8, 1.0), None, 8, 6, 0.85)
+    solid(P, 'head', [(H + HF * 0.1, 0.72, 0.95, 1.0, 1.0), (H + HF * 0.1 + UP * 0.38, 0.5, 1.15, 0.9, 0.8), (H + HF * 0.62 - UP * 0.12, 0.5, 0.9, 1.0, 0.95), (H + HF * 0.45 - UP * 0.5, 0.33, 1.0, 1.1, 0.8)], HIDE, HW, lambda p: 0.5 + 0.3 * sm((p.z - 3.2) / 1.0), voxel=0.05, ratio=0.12, res=0.06)
+    tr = [H + HF * 0.85 - UP * 0.1, H + HF * 1.2 - UP * 0.35, H + V((0, -1.35, -1.25)), H + V((0, -1.32, -1.85)), H + V((0, -1.2, -2.35)), H + V((0, -1.3, -2.72)), H + V((0, -1.58, -2.8)), H + V((0, -1.75, -2.62))]; T = []
+    for a, b in zip(tr, tr[1:]): T += [a, a.lerp(b, 0.5)]
+    T.append(tr[-1]); path(P, T, [(0.36 - 0.022 * i) * (1.05 if i % 2 else 0.97) for i in range(len(T))], X, HIDE, HW, sides=12, g0=0.7, g1=0.5)
+    for s in (1, -1):
+        q = [H + X * s * (0.36 + 0.1 * t) + HF * (0.62 + 0.75 * t) - UP * (0.45 + 0.35 * t - 0.75 * t * t) for t in (0, 0.25, 0.5, 0.75, 1.0)]; path(P, q, [0.15, 0.15, 0.13, 0.1, 0.05], X, FLEECE, HW, sides=9, g0=0.6, g1=0.9); d = (q[4] - q[3]).normalized(); K.lathe(P, q[3], d, [(0, 0.1), (0, 0.135), (0.1, 0.13), (0.26, 0.09), (0.36, 0.001)], TRIM, HW, sides=10, g=lambda j, k: (0.3, 0.9, 0.6, 0.85, 1.0)[j])
+        c = H + HF * 0.52 + X * s * 0.5 + UP * 0.12; ball(P, c, 0.1, DARK, HW, (0.6, 1.2, 1.0), None, 9, 6, 0.1); ball(P, c + X * s * 0.035, 0.06, GEM, HW, (0.7, 1, 1), None, 8, 5, 0.95)
+        root = H + X * s * 0.55 + UP * 0.2 - HF * 0.05; vs, gs, fs = [], [], []; n = 13      # the ear: a scalloped sail, thick at its root, ribbed
+        for f_ in (1, -1):
+            for i in range(5):
+                for j in range(n): a = math.radians(105 - 215 * j / (n - 1)); r = i / 4 * (1.2 + 0.12 * math.cos(j * math.pi)) * (1.0 if j < 7 else 1.0 - 0.05 * (j - 6)); vs.append(root + X * s * (0.1 + math.cos(a) * r * 0.72) + UP * math.sin(a) * r - HF * (0.05 + 0.35 * i / 4 + 0.05 * math.cos(j * math.pi) * i / 4 - f_ * (0.07 - 0.012 * i))); gs.append(0.72 - 0.12 * (j % 2) + 0.04 * i if f_ > 0 else 0.45)
+        m = 5 * n; fs = [(i * n + j, i * n + j + 1, i * n + n + j + 1, i * n + n + j) for i in range(4) for j in range(n - 1)]; fs = fs + [tuple(m + k for k in f[::-1]) for f in fs] + [(4 * n + j + 1, 4 * n + j, m + 4 * n + j, m + 4 * n + j + 1) for j in range(n - 1)]; fs = fs if s < 0 else [f[::-1] for f in fs]
+        P.add(vs, fs, HIDE, gs, HW)
+    for i in range(11):      # the crystals: tallest over the rump and the withers, small under the saddle (left clear for the rider)
+        y = -2.1 + 0.42 * i
+        if -1.35 < y < 0.75: continue
+        for s in (0, 1, -1):
+            p = V((0.3 * s, y + 0.12 * abs(s), 4.12 - 0.16 * abs(s) - 0.1 * max(0, y - 0.9))); d = (Z + Y * 0.35 + X * s * 0.7).normalized(); l = (0.72 if not s else 0.45) * (0.8 + 0.4 * R.random()); path(P, [p - d * 0.25, p + d * l * 0.1, p + d * l * 0.7, p + d * l], [0.13, 0.17, 0.12, 0.0], X if s == 0 else Y, GEM, trunk(p), sides=6, g0=0.45, g1=1.0)
+    tb = [K.seg(f'Tail{i}')[0] for i in range(1, 7)]; path(P, tb, [0.14, 0.11, 0.085, 0.07, 0.06, 0.05], X, HIDE, [[(f'Tail{i}', 1.0)] for i in range(1, 7)], sides=8, g0=0.5, g1=0.5); ball(P, tb[-1] - Z * 0.12, 0.13, DARK, [('Tail6', 1.0)], (0.8, 0.8, 1.7), None, 8, 6, 0.5)
+    return P, (H, HF, UP, HS)

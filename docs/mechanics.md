@@ -169,7 +169,7 @@ but show the zone's level and are hit as often as the rest. A mob keeps the leve
 
 **The quest board** (Steve 2026-12-25: "Each zones settlement will have a bounty board, giving players 3 quests for that zone"; `boardSpot` in `town.ts`, `stockBoard`): one in every
 settlement your side has quests in, by the middle of its green (Steve 2026-12-26); none in the cities. It holds **three** quests, all of that zone, all to fight for, never two on the same mobs nor on those of the set before while
-there are others, any of the zone's as likely as another but a boss (`RAMP.boss`, 5 times, never two sets running) and a slay quest against the other side's posts (`RAMP.assault`, 3 times). Taken together, handed in at the same board
+there are others, any of the zone's as likely as another but a boss (`RAMP.boss`, 5 times, never two sets running) and a slay quest against the other side's posts (`RAMP.assault`, 3 times). **With every place in the zone found and its boss never slain, his quest is always in the next three** (Steve 2026-12-28; `bossNext`), or takes a place among three nobody has taken yet; rare elites left don't hold him back. Taken together, handed in at the same board
 **as they're done, one at a time if you like** (Steve 2026-12-26: "Allow players to turn in 1 quest at a time"): each gives **XP** (its own, and a third of what the set used to pay at the end) **and coin** (`MONEY.quest`; Steve 2026-12-26: "Also give coins for quests"), and **with the third an item** drops
 out of the board; then the next three are up. Each quest on the card has its own **Hand in**, dim till it's done, and at the bottom **Hand all in**, dim till every one left is (Steve 2026-12-26); after one the card stays up while another is ready to hand in, else it closes (Steve 2026-12-27); the card says how many of the three are in. Quests half done stay in the log while you're elsewhere, **nine at most, so three zones' sets** (`QUEST.log`; Steve 2026-12-26), those of the zone you're in at the top, and the board there waits for them. A character from before the boards keeps what it had earned: what was done is paid
 out as they next enter the world (`settle`), the rest is dropped.
@@ -1479,7 +1479,8 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   marked on the mini map (the three nearest; if none is in view, the nearest right at its edge with a gold pointer out to the rim, the way to go) and the full map (all) with the gold sword the quest's mobs have by
   their health bars. The givers always show on them as **one mark** (they stand close together), big and chunky: a gold ? if a quest's done,
   else a gold ! if there's one you can take, else a grey ? (taken, not yet done). Over their heads the marks are big and
-  chunky too, bobbing gently.
+  chunky too, bobbing gently. With any of the zone's quests to hand in, its **bounty board** has the gold **?** on both maps, as over the board itself
+  (Steve 2026-12-28); past the mini map's window it sits at its edge with a gold pointer out to the rim, whatever else is marked.
 - **The mini map** (top-right corner, round): north up (Settings → Mini map turns it with the view instead, up the way the camera
   looks, `warrior-mapnorth` `0`), an N on its rim, the warrior a white arrow in the middle pointing his way, 126 m
   each way. Tap it for **the zone map**, the whole zone north up with him on it, titled with its name and level (the game waits; × closes): the forest's paths and clearings, the rock ridges, the town and the areas (their open ground lighter, the
@@ -2913,8 +2914,10 @@ Steve, 2026-12-15, and 2026-12-23 ("There needs to be some logic behind it"): ev
 the zone it's from, in its picture's colours, its name a letter or a word off WoW's (all of them: `docs/rares.md`; `ZONE_RARES` in
 `src/engine/rareList.ts`). A zone whose original has none has none. A zone has **one at most**, about **one visit in three** (`RARE.up`; Steve, 2026-12-24), standing in for one of its kind in one of its camps (or of another's, where its own don't camp in the zone), never at a boss's lair;
 dungeons and raids the same. It's one **none of your characters has slain** while the zone has any left, then any of them (`updateRare` in `sim.ts`).
-Whether there's one, and who, holds for **20 minutes** of play (`RARE.hold`), so leaving and coming back changes nothing; then it's settled anew, at once if you're there. One standing where you are stays till slain, and the next is
-settled 20 minutes after.
+**One that's up stays till you slay it** (Steve, 2026-12-28), wherever you go, however long you're gone, and through a reload or an update (`rareStill`, `carryOver`). With none up, that holds for **20 minutes** of play (`RARE.hold`), so leaving and coming
+back changes nothing; then it's settled anew, at once if you're there. After one is slain the next is settled 20 minutes on.
+**With only rare elites left to do, there's always one** (Steve, 2026-12-28; `raresOwed`): the boss slain (in a dungeon or raid, every boss) and every place found, one you've never slain is up each time you come, till you've had them all; then it's one visit
+in three again. Companions, mounts and sets are for farming: they don't hold this back, and their chances never change.
 
 A rare is **1 level** above the rest, with **3×** the health and **1.35×** the blows, a third bigger than its kind, with a **silver** winged
 frame on its portrait (as WoW's rares; bosses' are gold), and moves between its blows as a guardian has, by its kind. The rare alive in the zone
@@ -3389,12 +3392,18 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Hazzas (The Temple of Atal'Hakkar) | Smoldering Claw (spear) |
 | Avatar of Hakkar (The Temple of Atal'Hakkar) | Spire of Hakkar (staff) |
 | Shade of Eranikus (The Temple of Atal'Hakkar) | Dragon's Call (one-handed sword), Dire Nail (dagger) |
-| Emperor Dagran Thaurissan (Blackrock Depths) | Ironfoe (one-handed mace), Dreadforge Retaliator (two-handed axe), Houndmaster's Bow (bow), Kindling Stave (staff), Flarethorn (dagger), Bloodfist (fist weapon), Lefty's Brass Knuckle (fist weapon), Houndmaster's Rifle (gun) |
-| Overlord Wyrmthalak (Lower Blackrock Spire) | Blackcrow (crossbow), Fang of the Crystal Spider (dagger), Chillpike (spear), Bashguuder (one-handed mace), Trindlehaven Staff (staff), Relentless Scythe (two-handed sword), Hurd Smasher (fist weapon), Burstshot Harquebus (gun) |
+| Houndmaster Grebmar (Blackrock Depths) | Houndmaster's Bow (bow), Houndmaster's Rifle (gun) |
+| Gorosh the Dervish (Blackrock Depths) | Flarethorn (dagger) |
+| Pyromancer Loregrain (Blackrock Depths) | Kindling Stave (staff) |
+| Phalanx (Blackrock Depths) | Bloodfist (fist weapon) |
+| Emperor Dagran Thaurissan (Blackrock Depths) | Ironfoe (one-handed mace), Dreadforge Retaliator (two-handed axe), Lefty's Brass Knuckle (fist weapon) |
+| Shadow Hunter Vosh'gajin (Lower Blackrock Spire) | Blackcrow (crossbow) |
+| Overlord Wyrmthalak (Lower Blackrock Spire) | Fang of the Crystal Spider (dagger), Chillpike (spear), Bashguuder (one-handed mace), Trindlehaven Staff (staff), Relentless Scythe (two-handed sword), Hurd Smasher (fist weapon), Burstshot Harquebus (gun) |
 | Alzzin the Wildshaper (Dire Maul East) | Fiendish Machete (one-handed sword), Satyr's Bow (bow), Lethtendris's Wand (wand) |
 | Prince Tortheldrin (Dire Maul West) | Stoneshatter (crossbow), Stoneflower Staff (staff), Petrified Bark Shield (shield), Blade of the New Moon (dagger), Xorothian Firestick (gun) |
 | King Gordok (Dire Maul North) | Barbarous Blade (two-handed sword), Mana Channeling Wand (wand), Monstrous Glaive (spear), Treant's Bane (two-handed axe) |
-| General Drakkisath (Upper Blackrock Spire) | Dal'Rend's Sacred Charge (one-handed sword), Dal'Rend's Tribal Guardian (one-handed sword), Felstriker (dagger), Blackhand Doomsaw (spear), Draconian Deflector (shield), Blackblade of Shahram (two-handed sword) |
+| Warchief Rend Blackhand (Upper Blackrock Spire) | Dal'Rend's Sacred Charge (one-handed sword), Dal'Rend's Tribal Guardian (one-handed sword), Felstriker (dagger), Blackhand Doomsaw (spear) |
+| General Drakkisath (Upper Blackrock Spire) | Draconian Deflector (shield), Blackblade of Shahram (two-handed sword) |
 | Darkmaster Gandling (Scholomance) | Headmaster's Charge (staff), Mirah's Song (one-handed sword), Ancient Bone Bow (bow), Witchblade (dagger), Barovian Family Sword (two-handed sword) |
 | Balnazzar (Stratholme Main Gate) | Skul's Ghastly Touch (wand), Demonshear (two-handed sword), Hammer of the Grand Crusader (two-handed mace), Gift of the Elven Magi (dagger), Willey's Back Scratcher (fist weapon), Willey's Portable Howitzer (gun) |
 | Baron Rivendare (Stratholme Service Entrance) | Runeblade of Baron Rivendare (two-handed sword), Skullforge Reaver (one-handed sword), Slavedriver's Cane (staff), Screeching Bow (bow), Husk of Nerub'enkan (shield), Bonescraper (dagger), Gargoyle Shredder Talons (fist weapon) |
@@ -3834,12 +3843,12 @@ What each makes, its best (tier 6) and its name at each tier; the lower tiers ar
 
 ## Mounts
 
-69 of them (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`): 46 sold, in six kinds, and 23 rare ones found (below). Those sold are each bought once on the **Mounts** tab at any market and kept for good. The market shows only mounts you have the riding for: no Mounts tab before Apprentice Riding, no swift ones before Journeyman. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Any class or race may ride any of them.
+93 of them (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`): 70 sold, in ten kinds, and 23 rare ones found (below). Those sold are each bought once on the **Mounts** tab at any market and kept for good. The market shows only mounts you have the riding for: no Mounts tab before Apprentice Riding, no swift ones before Journeyman. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Any class or race may ride any of them.
 
 | | Needs | A mount costs | Speed |
 |---|---|---|---|
-| **Ordinary** (28) | Apprentice Riding: level 40, 2 gold | 50 silver | +60% |
-| **Swift** (18) | Journeyman Riding: level 60, 8 gold | 2 gold | +100% |
+| **Ordinary** (40) | Apprentice Riding: level 40, 2 gold | 50 silver | +60% |
+| **Swift** (30) | Journeyman Riding: level 60, 8 gold | 2 gold | +100% |
 
 | Kind | Ordinary | Swift |
 |---|---|---|
@@ -3849,8 +3858,12 @@ What each makes, its best (tier 6) and its name at each tier; the lower tiers ar
 | Mechanostrider | Red, Blue, Green, Unpainted | Green, White, Yellow |
 | Wolf | Timber, Dire, Brown, Black, Arctic | Timber, Brown, Grey |
 | Raptor | Violet, Emerald, Mottled Red, Turquoise | Blue, Olive, Orange |
+| Packhorn (the Tauren's) | Dun, Slate, Umber | Sunrise, Raincloud, Nightfall |
+| Palemane (the Forsaken's) | Coldfire, Marshlight, Ember | Mourning, Vigil, Requiem |
+| Ribbonwing (the Blood Elves') | Rose, Azure, Ink | Dawn, Jade, Pearl |
+| Prismback (the Draenei's) | Gray, Sand, Moss | Skylit, Roselit, Goldlit |
 
-All vanilla's own, matched to them one by one (Steve 2026-12-23: a full census; the table and briefs are `mobs/mount_*/reference-brief.md` on the `models` branch). The swift ones stand a little taller, each kind in armour of its own:
+The first six kinds are vanilla's own, matched to them one by one (Steve 2026-12-23: a full census; the table and briefs are `mobs/mount_*/reference-brief.md` on the `models` branch). The swift ones stand a little taller, each kind in armour of its own:
 
 | Kind | Ordinary | Swift |
 |---|---|---|
@@ -3860,6 +3873,12 @@ All vanilla's own, matched to them one by one (Steve 2026-12-23: a full census; 
 | Mechanostrider | A bare seat on a boxy, bolted hull | Long curved fins and four great exhausts |
 | Wolf | A red seat on a pelt, no bridle | An iron mask, tusks, a spiked collar, bound shins |
 | Raptor | A leather saddle, reins in a loop | A hide mask with a fan of feathers, plates down to the tail, thigh guards |
+| Packhorn | A woven blanket with zigzags, a bedroll and panniers | Beaten suns on shoulder, haunch and brow, and a sunburst of feathers behind the saddle |
+| Palemane | A mourning cloth and one lantern on a crook, its mane cold fire | A hooded shroud, iron railings round the saddle and four lanterns |
+| Ribbonwing | A light saddle on a pointed cloth | Gilt crescents, a scaled neck, pennants streaming off a hoop |
+| Prismback | A deep fringed cloth and a jewelled brow band | Crystal-set shields and two banners on poles |
+
+The last four (2026-12-28) are our own: beasts, tack and names made up for Questfall, not copied from WoW's mounts. All but the Packhorn are painted in the tack's own strip (`hide`), so another coat is only a row of colours.
 
 **The Paladin's and the Warlock's own** (Steve 2026-12-24, as WoW): their trainer teaches riding and a mount together, for what any ability of that level costs (`MONEY.train`), Train all included. They may still buy any mount the riding is good for. Taught ones are the character's own, not shared, and don't count as rare mounts found; whoever had already paid for the riding has the mount. Every other class still finds these four as rare drops (below).
 
@@ -4722,6 +4741,43 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Morphaz | 1200 | 25 | 1.15 s | 60 | One of The Temple of Atal'Hakkar's bosses: **Acid Breath**, **Wing Flap**. Blows can't be interrupted |
 | Hazzas | 1200 | 25 | 1.15 s | 60 | One of The Temple of Atal'Hakkar's bosses: **Acid Breath**, **Wing Flap**. Blows can't be interrupted |
 | Avatar of Hakkar | 1200 | 25 | 1.15 s | 60 | One of The Temple of Atal'Hakkar's bosses: **Cause Insanity**, **Lash**, **Curse of Tongues**. Blows can't be interrupted |
+| High Interrogator Gerstahn | 850 | 19 | 1.05 s | 60 | One of Blackrock Depths's bosses: **Shadow Word: Pain**, **Psychic Scream**, **Mana Burn**. Blows can't be interrupted |
+| Lord Roccor | 1150 | 25 | 1.2 s | 60 | One of Blackrock Depths's bosses: **Ground Tremor**, **Flame Shock**, **Earth Shock**. Blows can't be interrupted |
+| Houndmaster Grebmar | 1150 | 24 | 1.1 s | 60 | One of Blackrock Depths's bosses: **Demoralizing Shout**, **Pummel**, **Bloodlust**. Blows can't be interrupted |
+| Gorosh the Dervish | 1150 | 24 | 1.1 s | 60 | One of Blackrock Depths's bosses: **Whirlwind**, **Mortal Strike**, **Bloodlust**. Blows can't be interrupted |
+| Grizzle | 1250 | 28 | 1.4 s | 60 | One of Blackrock Depths's bosses: **Ground Tremor**, **Cleave**, **Frenzy**. Blows can't be interrupted |
+| Eviscerator | 1050 | 23 | 0.9 s | 60 | One of Blackrock Depths's bosses: **Vicious Rend**, **Shadow Bolt**. Blows can't be interrupted |
+| Ok'thor the Breaker | 1150 | 25 | 1.2 s | 60 | One of Blackrock Depths's bosses: **Arcane Explosion**, **Arcane Bolt**. Blows can't be interrupted |
+| Anub'shiah | 1300 | 26 | 1.1 s | 60 | One of Blackrock Depths's bosses: **Shadow Bolt**, **Enveloping Web**, **Curse of Weakness**. Blows can't be interrupted |
+| Hedrum the Creeper | 1000 | 22 | 0.8 s | 60 | One of Blackrock Depths's bosses: **Baneful Poison**, **Web Explosion**. Blows can't be interrupted |
+| Pyromancer Loregrain | 850 | 19 | 1.05 s | 60 | One of Blackrock Depths's bosses: **Molten Blast**, **Flame Shock**. Blows can't be interrupted |
+| Lord Incendius | 1150 | 22 | 1.05 s | 60 | One of Blackrock Depths's bosses: **Fire Storm**, **Fiery Burst**, **Mighty Blow**. Blows can't be interrupted |
+| Warder Stilgiss | 850 | 19 | 1.05 s | 60 | One of Blackrock Depths's bosses: **Frostbolt**, **Frost Nova**. Blows can't be interrupted |
+| Fineous Darkvire | 1150 | 24 | 1.1 s | 60 | One of Blackrock Depths's bosses: **Holy Strike**, **Kick**, **Holy Light**. Blows can't be interrupted |
+| Bael'Gar | 1250 | 28 | 1.4 s | 60 | One of Blackrock Depths's bosses: **Magma Splash**, **Summon Spawn of Bael'Gar**, **Slam**. Blows can't be interrupted |
+| General Angerforge | 1150 | 24 | 1.1 s | 60 | One of Blackrock Depths's bosses: **Sundering Strike**, **Hamstring**, **Call for Help**, **Enrage**. Blows can't be interrupted |
+| Golem Lord Argelmach | 850 | 19 | 1.05 s | 60 | One of Blackrock Depths's bosses: **Chain Lightning**, **Lightning Shield**, **Shock**. Blows can't be interrupted |
+| Hurley Blackbreath | 1150 | 24 | 1.1 s | 60 | One of Blackrock Depths's bosses: **Flame Breath**, **Strike**, **Drunken Rage**. Blows can't be interrupted |
+| Phalanx | 1250 | 28 | 1.4 s | 60 | One of Blackrock Depths's bosses: **Thunderclap**, **Mighty Blow**, **Fireball Volley**. Blows can't be interrupted |
+| Ribbly Screwspigot | 850 | 19 | 0.85 s | 60 | One of Blackrock Depths's bosses: **Gouge**, **Hamstring**. Blows can't be interrupted |
+| Plugger Spazzring | 850 | 19 | 0.85 s | 60 | One of Blackrock Depths's bosses: **Shadow Bolt**, **Immolate**, **Curse of Tongues**. Blows can't be interrupted |
+| Ambassador Flamelash | 1150 | 25 | 1.2 s | 60 | One of Blackrock Depths's bosses: **Fire Blast**, **Burning Spirits**. Blows can't be interrupted |
+| Doom'rel | 850 | 19 | 1.05 s | 60 | One of Blackrock Depths's bosses: **Shadow Bolt Volley**, **Immolate**, **Curse of Weakness**. Blows can't be interrupted |
+| Magmus | 1250 | 28 | 1.4 s | 60 | One of Blackrock Depths's bosses: **War Stomp**, **Fiery Burst**. Blows can't be interrupted |
+| Highlord Omokk | 1250 | 28 | 1.4 s | 60 | One of Lower Blackrock Spire's bosses: **War Stomp**, **Knock Away**, **Enrage**. Blows can't be interrupted |
+| Shadow Hunter Vosh'gajin | 950 | 21 | 0.95 s | 60 | One of Lower Blackrock Spire's bosses: **Hex**, **Cleave**, **Curse of Blood**. Blows can't be interrupted |
+| War Master Voone | 1150 | 24 | 1.1 s | 60 | One of Lower Blackrock Spire's bosses: **Throw Axe**, **Mortal Strike**, **Cleave**, **Snap Kick**. Blows can't be interrupted |
+| Mother Smolderweb | 1150 | 24 | 1 s | 60 | One of Lower Blackrock Spire's bosses: **Crystallize**, **Mother's Milk**, **Summon Spire Spiderling**. Blows can't be interrupted |
+| Urok Doomhowl | 1250 | 28 | 1.4 s | 60 | One of Lower Blackrock Spire's bosses: **Intimidating Roar**, **Rend**, **Strike**. Blows can't be interrupted |
+| Quartermaster Zigris | 1150 | 24 | 1.1 s | 60 | One of Lower Blackrock Spire's bosses: **Shoot**, **Stun Bomb**, **Drink Healing Potion**. Blows can't be interrupted |
+| Halycon | 1000 | 22 | 0.8 s | 60 | One of Lower Blackrock Spire's bosses: **Rend**, **Thrash**. Blows can't be interrupted |
+| Gizrul the Slavener | 1000 | 22 | 0.8 s | 60 | One of Lower Blackrock Spire's bosses: **Fatal Bite**, **Infected Bite**, **Enrage**. Blows can't be interrupted |
+| Pyroguard Emberseer | 1150 | 22 | 1.05 s | 60 | One of Upper Blackrock Spire's bosses: **Fire Nova**, **Pyroblast**, **Flame Buffet**. Blows can't be interrupted |
+| Solakar Flamewreath | 1300 | 26 | 1.1 s | 60 | One of Upper Blackrock Spire's bosses: **War Stomp**, **Hatch Eggs**, **Strike**. Blows can't be interrupted |
+| Goraluk Anvilcrack | 1150 | 24 | 1.1 s | 60 | One of Upper Blackrock Spire's bosses: **Backhand**, **Head Crack**, **Strike**. Blows can't be interrupted |
+| Warchief Rend Blackhand | 1150 | 24 | 1.1 s | 60 | One of Upper Blackrock Spire's bosses: **Whirlwind**, **Mortal Strike**, **Cleave**, **Enrage**. Blows can't be interrupted |
+| Gyth | 1200 | 25 | 1.15 s | 60 | One of Upper Blackrock Spire's bosses: **Corrosive Acid**, **Freeze**, **Flame Breath**. Blows can't be interrupted |
+| The Beast | 1300 | 26 | 1.1 s | 60 | One of Upper Blackrock Spire's bosses: **Flamebreak**, **Berserker Charge**, **Fireball**, **Terrifying Roar**. Blows can't be interrupted |
 | Nefarian | 2800 | 40 | 1.35 s | 60 | Blackwing Lair's guardian: **Shadow Flame**, **Bellowing Roar**, **Veil of Shadow**, **The Bone Constructs** (4 run in at 20% health). Blows can't be interrupted |
 | Onyxia | 2700 | 39 | 1.35 s | 60 | Onyxia's Lair's guardian: **Deep Breath**, **Wing Buffet**, **Bellowing Roar**, **Onyxian Whelps** (6 run in at 65%, 40% health). Blows can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |

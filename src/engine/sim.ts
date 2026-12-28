@@ -32,7 +32,7 @@ import { CITIES, cityOf, closedTo, sideOf, withCity, type City } from './sides';
 import { BIOME_LABEL } from './names';
 import { FAR } from './maps/continents';
 import { armOf, armsFrom, bossItem } from './bossLoot';
-import { hasQuests, isRaid, isRift, lookOf, MAPS, WORLD_AT } from './maps';
+import { hasQuests, isRaid, mapOf, isRift, lookOf, MAPS, WORLD_AT } from './maps';
 import { mapFor, questsFor } from './maps/pact';
 import { assaultAt, assaultIn } from './assaults';
 import { landingPlace, placeAt, placesOf } from './explore';
@@ -229,6 +229,13 @@ export function carryOver(fresh: State, old: Partial<State>): State {
   keep(() => { if (Array.isArray(old.found)) s.found = [...old.found]; });
   keep(() => { if (PROFESSIONS.on && old.picked && typeof old.picked === 'object') s.picked = Object.fromEntries(Object.entries(old.picked).filter(([k]) => isZone(k))); });
   keep(() => { if (old.chests && typeof old.chests === 'object') s.chests = Object.fromEntries(Object.entries(old.chests).filter(([k]) => isZone(k))); });
+  // (Its rare elites as they were: one who was up still is, and the rest settled no sooner. Its ticks start again.)
+  keep(() => {
+    if (!old.rares || typeof old.rares !== 'object') return;
+    for (const c of s.camps) delete c.rare;
+    s.rares = Object.fromEntries(Object.entries(old.rares).filter(([k, r]) => isZone(k) && r).map(([k, r]) => [k, { ...r, tick: s.tick - Math.max(0, num(old.tick, 0) - num(r.tick, 0)) }]));
+    rareStill(s, z);
+  });
   keep(() => { if (old.place === null || typeof old.place === 'string') s.place = old.place; });
   keep(() => { if (old.pet && s.pet && old.pet.family === s.pet.family) s.pet.hp = Math.max(1, Math.min(s.pet.maxHp, num(old.pet.hp, s.pet.hp))); });
   keep(() => {
@@ -460,7 +467,21 @@ const boardZone = (s: State): ZoneKind | null => { const k = hereKind(s); return
 /** Three quests up on the board of the zone you're in, if it's bare, you hold none of its and it has any for your level. */
 function stockHere(s: State) {
   const k = boardZone(s);
-  if (k && s.risen === undefined && !s.givers.some(g => g.where === k && g.status !== 'turned') && zoneOpen(s, k)) { s.givers = s.givers.filter(g => g.where !== k); stockBoard(s, k); if (opening(s)) swarm(s); }
+  if (!k || s.risen !== undefined) return;
+  // (Its three up but none taken, and its boss now all there is to do: he's put up in place of the last.)
+  const up = s.givers.filter(g => g.where === k), boss = up.length && up.every(g => g.status === 'offer') ? bossNext(s, k) : null;
+  if (boss && zoneOpen(s, k)) { usedIn(s, k).push(boss); up[up.length - 1].quest = boss; }
+  if (!up.some(g => g.status !== 'turned') && zoneOpen(s, k)) { s.givers = s.givers.filter(g => g.where !== k); stockBoard(s, k); if (opening(s)) swarm(s); }
+}
+/** Every place in the zone you're in found (a dungeon has none to find). */
+const allFound = (s: State, z: Zone) => isRift(z.kind) || placesOf(z).every((_, i) => exploredIn(s, z.kind).includes(i));
+/** The boss quest of the zone you're in, if it's next on the board whatever the dice (Steve 2026-12-28: "if that quest hasn't come up and
+ *  the player has everything else, have that quest come up next"): him never slain, every place found. Neither the rare elites (who wait
+ *  for him in turn: raresOwed) nor companions and mounts, which are for farming, hold him back. */
+function bossNext(s: State, k: ZoneKind): QuestId | null {
+  if (!slain || !s.bounty || k !== hereKind(s) || s.quests < GIVER_SPOTS || !allFound(s, zone(s.worldSeed))) return null;
+  const q = zoneQuests(s, k).find(q => q.kind === 'boss');
+  return q && !slain[q.from[0]] && !s.givers.some(g => g.quest === q.id) ? q.id : null;
 }
 /** A zone's board filled (Steve 2026-12-25: "Each zones settlement will have a bounty board, giving players 3 quests for that
  *  zone"): BOUNTY.board quests to fight for (BOUNTY.kinds), never two on the same mobs, nor on those of the set before
@@ -468,6 +489,8 @@ function stockHere(s: State) {
 export function stockBoard(s: State, k: ZoneKind) {
   const seed = zoneSeed(s.townSeed, k), first = opening(s), used = usedIn(s, k), passed: QuestId[] = [], def = (id: QuestId) => QUESTS.find(q => q.id === id)!;
   const fits = (q: QuestDef, strict: boolean) => BOUNTY.kinds.includes(q.kind) && (!first || killQuest(q) && !q.assault && (!strict || q.from.every(t => grows(t))));
+  const boss = bossNext(s, k);
+  if (boss) { used.push(boss); s.givers.push({ quest: boss, have: 0, status: 'offer', at: 0, where: k, step: 1 }); }
   const lately = new Set(s.recent.quests.slice(0, BOUNTY.board).flatMap(id => def(id)?.from ?? []));
   for (let tries = 0; tries < BOUNTY.tries; tries++) {
     const up = s.givers.filter(g => g.where === k && g.status !== 'turned');
@@ -483,6 +506,7 @@ export function stockBoard(s: State, k: ZoneKind) {
 /** The quests of a save as they should be: errands in the city, and up to three fighting ones a zone that has any for
  *  your side (Steve 2026-12-25); the board where you are filled if it's bare. */
 export function tidyBounties(s: State) {
+  slain = undefined; // (whoever's world this is, their kills come with the first step)
   const n = new Map<ZoneKind, number>(), side = sideOf(s.townSeed);
   if (s.sets) s.trainerAt ??= s.level; // (a save from before it was kept: counted from now)
   s.givers = s.givers.filter(g => {
@@ -652,6 +676,8 @@ let bagRoom = Infinity;
 let stacks: string[] = [], noJunk = false;
 /** The rare elites slain by any of the player's characters, by name (Input.raresGot). */
 let raresGot: Record<string, number> = {};
+/** What the character has slain, by kind (Input.slain); not known till the first step. */
+let slain: Record<string, number> | undefined;
 const stacksUp = (item: Item) => item.kind === 'junk' && stacks.includes(item.name);
 const leftBehind = (item: Item) => noJunk && item.kind === 'junk';
 /** Make room in the bag for an item, if there is any (a grey with a stack to go on needs none). */
@@ -1107,7 +1133,7 @@ function stepIn(s: State, ev: GameEvent[]) {
   travel(s, r.zone, ev);
   s.player.pos = { ...r.at }; s.player.facing = r.face; // (at its way in)
   for (const was of r.camps ?? []) { const k = s.camps.findIndex(c => c.id === was.id); if (k >= 0) s.camps[k] = was; } // (what you killed stays dead)
-  delete r.camps;
+  delete r.camps; oneRare(s);
   if (s.pet) { s.pet.pos = followSpot(s.player); s.pet.target = null; }
 }
 /** In from the city, by the Meeting Stone: on with yours where you left it, or the one picked, if it's open to you. */
@@ -1335,7 +1361,7 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], city?: City) {
   delete s.trail;
   if (to !== 'town') remember(s.recent.zones, to, FRESH.zones);
   const z = zone(s.worldSeed), p = s.player;
-  s.camps = freshCamps(z); rareStill(s, z); updateRare(s, z);
+  s.camps = freshCamps(z); updateRare(s, z, true);
   s.enemies = []; s.shots = []; s.boss = null; s.trap = null; s.grounds = undefined; s.place = null;
   if (s.bounty && s.lying?.at === to) { s.loot = s.lying.loot; delete s.lying; } // (back for what you left)
   p.pos = { ...z.flight.land }; p.facing = landFacing(z);
@@ -1440,7 +1466,7 @@ export function inRangeFor(s: State, want: AbilityId): boolean {
 export function step(prev: State, input: Input): { state: State; events: GameEvent[] } {
   const s: State = clone(prev);
   const ev: GameEvent[] = [];
-  bagRoom = input.bagRoom ?? (input.bagFull ? 0 : Infinity); stacks = input.stacks ?? []; noJunk = !!input.noJunk; raresGot = input.raresGot ?? {};
+  bagRoom = input.bagRoom ?? (input.bagFull ? 0 : Infinity); stacks = input.stacks ?? []; noJunk = !!input.noJunk; raresGot = input.raresGot ?? {}; slain = input.slain;
   s.tick++;
   updateChests(s);
   if (PROFESSIONS.on) { if (!s.player.flight) gather(s, ev); regrow(s); }
@@ -2738,7 +2764,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     if (e.rare) { // (a rare elite: always a blue, or the odd epic; and gone from the maps)
       intoBody(s, e, rollDrop(s, 1), ev);
       const c = s.camps.find(o => o.id === e.camp); if (c) delete c.rare;
-      (s.rares ??= {})[hereKind(s)] = { tick: s.tick }; // (not another at once)
+      (s.rares ??= {})[hereKind(s)] = { tick: s.tick, got: true }; // (not another at once)
     }
     if (e.rival) honour(s, e, ev);
     if (!e.owner) { rollJunk(s, e, ev); rollCoin(s, e, ev); }
@@ -3164,7 +3190,7 @@ function guardianMoves(s: State, e: Enemy, gap: number, face: number, pet: boole
     if (m.kind === 'call' && (e.called ?? 0) < m.at.length && left <= m.at[e.called ?? 0]) {
       e.called = (e.called ?? 0) + 1;
       ev.push({ type: 'move', id: e.id, move: k, at: 'land', pos: { ...e.pos } });
-      for (let i = 0; i < m.n; i++) callIn(s, e, m.type, face + Math.PI + (i - (m.n - 1) / 2) * 1.2, ev);
+      for (let i = 0; i < m.n; i++) callIn(s, e, m.type, face + Math.PI + (i - (m.n - 1) / 2) * 1.2, ev, m.as);
     }
   });
   if (e.cd > 0) return false;
@@ -3183,10 +3209,10 @@ function guardianMoves(s: State, e: Enemy, gap: number, face: number, pet: boole
 const clearRun = (s: State, a: Vec, b: Vec) => { const z = zone(s.worldSeed), n = Math.ceil(len(sub(b, a))); for (let k = 1; k < n; k++) if (!standable(z, { x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n })) return false; return true; };
 
 /** One of those a boss, a rare elite or a rival calls to his side runs in from behind him, already after you. */
-function callIn(s: State, e: Enemy, type: EnemyType, way: number, ev: GameEvent[]) {
+function callIn(s: State, e: Enemy, type: EnemyType, way: number, ev: GameEvent[], as_?: string) {
   const z = zone(s.worldSeed), d = ENEMIES[type], as = Math.max(1, mightOf(e) - 2), hp = Math.round(d.hp * mobScale(as).hp * tough(as, type) * between(TOUGH.aid, hardIn(s)) * HELPER * riftHp(s) * (bossFight(s, e) ? easeOf(s) : 1)), id = s.nextId++;
   const at = [6, 4.5, 3, 1.5].map(r => ({ x: e.pos.x + Math.sin(way) * r, z: e.pos.z + Math.cos(way) * r })).find(p => fits(z, p, d.radius)) ?? { ...e.pos };
-  s.enemies.push({ id, type, ...ranked(s, as), camp: e.rival ? e.camp : 0, ...(e.rival ? { owner: e.id } : {}), home: { ...e.home }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: way + Math.PI, hp, maxHp: hp,
+  s.enemies.push({ id, type, ...(as_ ? { as: as_ } : {}), ...ranked(s, as), camp: e.rival ? e.camp : 0, ...(e.rival ? { owner: e.id } : {}), home: { ...e.home }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: way + Math.PI, hp, maxHp: hp,
     state: 'chase', t: 0, cd: 1, token: false, orbit: id % 2 ? 1 : -1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
   ev.push({ type: 'spawn', id });
 }
@@ -3414,32 +3440,50 @@ function rareDice(seed: number, gen: number) {
   return { up, who, where };
 }
 const standsIn = (c: CampDef, rare: ZoneRare): CampState['rare'] => ({ slot: c.enemies.indexOf(rare.of), name: rare.name });
+/** Which of a rare's camps he can stand in now: asleep, and his own place in it not one just killed. */
+const freeFor = (s: State, { rare, camps }: { rare: ZoneRare; camps: CampDef[] }) => { const by = new Map(s.camps.map(c => [c.id, c])); return camps.flatMap(def => {
+  const c = by.get(def.id);
+  return c?.status === 'dormant' && !c.swarm && c.down?.[def.enemies.indexOf(rare.of)] === undefined ? [{ def, c }] : [];
+}); };
 /** A zone's rare elite (Steve 2026-12-24: "Have max 1 per zone at once"; "only generate ones that haven't been got before"):
- *  whether there's one, and who, settled as you come and kept for RARE.hold however often you leave and come back; then
- *  settled again, at once if you're there, though one standing where you are stays till he's slain. */
-function updateRare(s: State, z: Zone) {
+ *  whether there's one, and who, settled as you come. One who's up stays till he's slain, however long that is and wherever you go
+ *  (Steve 2026-12-28); with none, it's settled again after RARE.hold, at once if you're there. With nothing else left to do
+ *  there (`raresOwed`) there's always one, each time you come (`came`). */
+function updateRare(s: State, z: Zone, came = false) {
   const all = raresOf(z), last = s.rares?.[z.kind];
-  if (!all.length || s.camps.some(c => c.rare) || rareHeld(s, last)) return;
+  if (!all.length || s.camps.some(c => c.rare) || rareStill(s, z)) return;
+  const held = rareHeld(s, last);
+  if (held && !came && last!.got) return; // (one slain this visit)
+  const owed = raresOwed(s, z, all);
+  if (held && !owed) return;
   const now: RareRoll = { tick: s.tick }, { up, who, where } = rareDice(s.worldSeed ^ s.seed, s.tick);
-  (s.rares ??= {})[z.kind] = now;
-  if (up >= RARE.up) return;
+  if (!owed) { (s.rares ??= {})[z.kind] = now; if (up >= RARE.up) return; }
   // (One not yet slain by any of the player's characters, while there is one; in a camp asleep and whole.)
-  const left = all.filter(r => !raresGot[r.rare.name]), by = new Map(s.camps.map(c => [c.id, c]));
-  const pool = (left.length ? left : all).map(({ rare, camps }) => ({ rare, free: camps.flatMap(def => {
-    const c = by.get(def.id);
-    return c?.status === 'dormant' && !c.swarm && c.down?.[def.enemies.indexOf(rare.of)] === undefined ? [{ def, c }] : [];
-  }) })).filter(r => r.free.length);
+  const left = all.filter(r => !raresGot[r.rare.name]);
+  const pool = (left.length ? left : all).map(r => ({ rare: r.rare, free: freeFor(s, r) })).filter(r => r.free.length);
   if (!pool.length) return;
   const { rare, free } = pool[Math.floor(who * pool.length)];
   const { def, c } = free[Math.floor(where * free.length)];
   c.rare = standsIn(def, rare); now.up = { camp: def.id, name: rare.name };
+  (s.rares ??= {})[z.kind] = now;
 }
-/** Whether what was settled for a zone's rare elite still holds. */
+/** Whether rare elites are all that's left to do in a zone or dungeon (Steve 2026-12-28: "have 1 remaining one spawn with 100% chance each
+ *  visit"): some never slain, its bosses all slain and its places found. Companions, mounts and sets are for farming, so never counted. */
+function raresOwed(s: State, z: Zone, all: { rare: ZoneRare }[]) {
+  if (!slain || all.every(r => raresGot[r.rare.name]) || !allFound(s, z)) return false;
+  const bosses: readonly string[] = isRift(z.kind) ? mapOf(z.kind)?.bosses?.map(b => b[0]) ?? [guardianIn(z.kind)!] : zoneQuests(s, z.kind).filter(q => q.kind === 'boss').map(q => q.from[0]);
+  return bosses.every(b => slain![b]);
+}
+/** Whether what was settled for a zone with no rare elite up still holds. */
 const rareHeld = (s: State, r?: RareRoll) => !!r && s.tick >= r.tick && s.tick - r.tick < RARE.hold / TICK;
-/** Back within RARE.hold in a zone whose rare elite you left standing: he's still there. */
+/** The zone's rare elite you left standing put back (Steve 2026-12-28: "Ensure if a rare elite spawns it remains there until the player
+ *  slays it"): in his own camp, or another of his if that's gone or cleared. Whether there's one still to be slain. */
 function rareStill(s: State, z: Zone) {
-  const last = s.rares?.[z.kind], up = rareHeld(s, last) ? last!.up : undefined, r = up && raresOf(z).find(r => r.rare.name === up.name), def = up && r?.camps.find(c => c.id === up.camp), c = def && s.camps.find(c => c.id === def.id);
-  if (r && def && c) c.rare = standsIn(def, r.rare);
+  const up = s.rares?.[z.kind]?.up, r = up && raresOf(z).find(r => r.rare.name === up.name);
+  if (!r) return false;
+  const free = freeFor(s, r), at = free.find(f => f.def.id === up.camp) ?? free[0];
+  if (at) { at.c.rare = standsIn(at.def, r.rare); up.camp = at.def.id; }
+  return true;
 }
 /** A world saved when a zone could hold several: only the first is left. */
 function oneRare(s: State) {
