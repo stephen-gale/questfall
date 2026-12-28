@@ -62,7 +62,7 @@ import { loadStore, takeIn } from './ui/materials';
 import { disenchant, type MatId, type Mats } from './engine/professions';
 import { gatherSpots } from './engine/gather';
 import { FlipPad, type Pad } from './ui/flipPad';
-import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR, PROCS, CORNER, CLUSTER_AT, procSpots, SLOT_SIZE, STRIKE, REACH, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, FLIP, FLIP_ROW, flipCover, flipRow, setCovered, screenH, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
+import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR, PROCS, CORNER, CLUSTER_AT, procSpots, SLOT_SIZE, STRIKE, REACH, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, FLIP, FLIP_PAD, flipCover, flipSpots, setCovered, screenH, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigsOf, hallOf, popsOf, slotSkillsOf } from './ui/classes';
 import { hintDue, keepHints, loadHints, runOn, type HintId, type Straight } from './ui/hints';
 import { SLOTS_HELD, loadoutOf, setFor, withSkill, type Loadout } from './ui/loadout';
@@ -283,17 +283,18 @@ const freshQueue = new Map<AbilityId, 'fresh' | 'rankup'>(); // (a new move pops
 let fanTop = STRIKE.y + STRIKE.size / 2 + 5;
 /** The top of the joystick's (or arrow keys') arc of buttons, px over the screen's bottom; 0 with neither. */
 let arcTop = 0;
-/** FlipPad mode: the row over the pad, in the cluster's own px. */
-const rowNow = () => { const f = flipRow(innerWidth), left = innerWidth - CLUSTER_AT.right - BUTTONS_W, inBox = (p: { x: number; y: number }) => ({ x: p.x - left, y: p.y - CLUSTER_AT.bottom }); return { ...f, inBox }; };
+/** FlipPad mode: the moves' places over the pad, in the cluster's own px. */
+const flipNow = () => { const f = flipSpots(innerWidth), left = innerWidth - CLUSTER_AT.right - BUTTONS_W, inBox = (p: { x: number; y: number }) => ({ x: p.x - left, y: p.y - CLUSTER_AT.bottom }); return { ...f, inBox }; };
 const put = (el: HTMLElement, p: { x: number; y: number }) => { el.style.left = `${p.x}px`; el.style.bottom = `${p.y}px`; };
 function placeArc(known: AbilityId[], heroicBig = false) {
   if (flipOn()) {
     const k = `flip|${known.join()}|${innerWidth}`; if (k === arcKey) return; arcKey = k;
-    const f = rowNow(); fanTop = f.top - CLUSTER_AT.bottom; put(bStrike, f.inBox(f.big));
-    ['A', 'B', 'X', 'Y', 'R1'].forEach((key, i) => {
-      const id = `pk${i}`, el = document.getElementById(id) ?? $('buttons').appendChild(Object.assign(document.createElement('i'), { id, className: 'padkey', textContent: key })), p = f.inBox(i ? f.slots[i - 1] : f.big);
-      put(el, { x: p.x, y: p.y + (i ? FLIP_ROW.slot : FLIP_ROW.big) / 2 * f.k }); el.hidden = i > known.length;
+    const f = flipNow(); fanTop = f.top - CLUSTER_AT.bottom; put(bStrike, f.inBox(f.big));
+    [['A', f.big, FLIP_PAD.big], ...['B', 'X', 'Y', 'R1'].map((key, i) => [key, f.slots[i], FLIP_PAD.slot]), ['R2', f.pops[0], FLIP_PAD.pop]].forEach(([key, spot, size], i) => {
+      const id = `pk${i}`, el = document.getElementById(id) ?? (key === 'R2' ? procs : $('buttons')).appendChild(Object.assign(document.createElement('i'), { id, className: 'padkey', textContent: key as string })), p = f.inBox(spot as { x: number; y: number });
+      put(el, { x: p.x, y: p.y + (size as number) / 2 * f.k }); el.hidden = key === 'R2' || i > known.length; // (R2's while there's a pop-up: `placeLoot`)
     });
+    popsKey = '';
     known.slice(0, f.slots.length).forEach((id, i) => { put(abilityBtn[id], f.inBox(f.slots[i])); abilityBtn[id].classList.remove('big'); });
     return;
   }
@@ -308,14 +309,22 @@ document.addEventListener('animationend', e => { if (e.animationName === 'newfad
 setTimeout(() => $('buttons').classList.add('anim'), 2500); // (no gliding as the game first lays them out)
 /** The pop-ups' places in the second arc: each move always comes up in its own, and Loot takes the first that's free. */
 let procAt: { x: number; y: number }[] = [], cornerBtns: { x: number; y: number }[] = Object.values(CORNER), lootAt = -1;
+/** FlipPad mode: which pop-ups were up when last placed (the first is always R2's). */
+let popsKey = '';
 function placeProcs() {
-  const f = flipOn() ? rowNow() : null; lootAt = -1;
-  procAt = f ? Array.from({ length: MY_POPS.length + 1 }, (_, i) => f.inBox(f.pop(i))) : procSpots(innerWidth, cornerBtns, MY_POPS.length + 1);
-  procs.style.setProperty('--pop', `${f ? FLIP_ROW.pop * f.k : PROCS.size}px`);
+  const f = flipOn() ? flipNow() : null; lootAt = -1; popsKey = '';
+  procAt = f ? Array.from({ length: MY_POPS.length + 1 }, (_, i) => f.inBox(f.pops[Math.min(i, f.pops.length - 1)])) : procSpots(innerWidth, cornerBtns, MY_POPS.length + 1);
+  procs.style.setProperty('--pop', `${f ? FLIP_PAD.pop * f.k : PROCS.size}px`);
   MY_POPS.forEach((id, i) => at(abilityBtn[id], procAt[i].x, procAt[i].y));
 }
 /** Loot's: it stays put unless a move comes up where it is. */
 function placeLoot(btn: HTMLElement) {
+  if (flipOn()) {
+    const up = MY_POPS.filter(id => !abilityBtn[id].classList.contains('hidden')), key = `|${up.join()}`; if (key === popsKey) return; popsKey = key;
+    up.forEach((id, i) => at(abilityBtn[id], procAt[i].x, procAt[i].y)); at(btn, procAt[up.length].x, procAt[up.length].y);
+    const r2 = document.getElementById('pk5'); if (r2) r2.hidden = !up.length;
+    return;
+  }
   const free = (i: number) => i >= MY_POPS.length || abilityBtn[MY_POPS[i]].classList.contains('hidden');
   if (lootAt >= 0 && free(lootAt)) return;
   lootAt = procAt.findIndex((_, i) => free(i)); at(btn, procAt[lootAt].x, procAt[lootAt].y);
@@ -323,7 +332,7 @@ function placeLoot(btn: HTMLElement) {
 function placeButtons() {
   document.body.classList.toggle('lefty', lefty() && !flipOn()); arcKey = '';
   at(bStrike, STRIKE.x, STRIKE.y);
-  if (flipOn()) document.documentElement.style.setProperty('--flipk', String(rowNow().k));
+  if (flipOn()) document.documentElement.style.setProperty('--flipk', String(flipNow().k));
   placeArc([...MY_ARC]);
   placeProcs();
   at(bStyle, STYLE_BTN.x, STYLE_BTN.y);
@@ -380,7 +389,7 @@ async function start() {
   const mapMarks = (): Mark[] => {
     const z = zone(state.worldSeed);
     return [
-      ...raresUp(state).map(r => ({ x: r.x, z: r.z, kind: 'rare' as const, colour: '#e6edf6', name: r.name })), // (the rare elites: a silver star, Steve 2026-12-24)
+      ...raresUp(state).map(r => ({ x: r.x, z: r.z, kind: 'rare' as const, colour: '#e6edf6', name: r.name })), // (the rare elites: a silver star, Steve 2026-12-24; its name when it's tapped on the zone's map)
       ...state.loot.filter(l => l.reward === undefined).map(l => ({ x: l.pos.x, z: l.pos.z, kind: 'loot' as const, colour: hex(LOOT_COLOURS[l.item.rarity ?? 'green'].beam) })),
       // Veins, herbs and schools of fish near enough to turn aside for, as WoW's tracking (professions).
       ...(PROFESSIONS.on ? gatherSpots(state.worldSeed).filter((o, n) => state.picked?.[zoneKind(state.worldSeed)]?.[n] === undefined && Math.hypot(o.x - state.player.pos.x, o.z - state.player.pos.z) < 60).map(o => ({ x: o.x, z: o.z, kind: 'gather' as const, colour: '#f0c040' })) : []),
@@ -777,7 +786,7 @@ async function start() {
     // The arrows: the keys' places, the Hearthstone and Auto-run in the T's top corners, the bag over the Hearthstone.
     const A = isTablet(innerWidth, innerHeight) ? ARROW_KEYS_TABLET : ARROW_KEYS, keys = arrowSpots(A);
     for (const k of ['up', 'down', 'left', 'right'] as const) Object.assign(arrowBtn[k].style, { width: `${A.key}px`, height: `${A.key}px`, left: `${keys[k].x - A.key / 2}px`, bottom: bottom(keys[k].y - A.key / 2) });
-    const flip = flipOn(), row = flipRow(innerWidth), size = FLIP_ROW.round * row.k;
+    const flip = flipOn(), row = flipSpots(innerWidth), size = FLIP_PAD.round * row.k;
     const arc: Record<string, { x: number; y: number }> = flip ? { hearth: row.hearth, bagbtn: row.bagbtn, pause: row.pause } : mode === 'arrows' ? { hearth: keys.hearth, autorun: keys.autorun, bagbtn: keys.bagbtn } : padArc(P), feed = $('lootfeed'), placed = on || mode === 'arrows' || flip;
     for (const id of ['hearth', 'bagbtn', 'pause']) Object.assign($(id).style, { width: flip ? `${size}px` : '', height: flip ? `${size}px` : '', left: '', bottom: '' });
     for (const [k, c] of Object.entries(arc)) {
@@ -785,7 +794,7 @@ async function start() {
       el.style.left = placed ? `${c.x - w / 2}px` : ''; el.style.bottom = placed ? bottom(c.y - w / 2) : '';
     }
     arcTop = flip ? 0 : placed ? Math.max(...Object.values(arc).map(c => c.y)) + 27 : 0;
-    feed.style.bottom = flip ? bottom(row.top + 70 * row.k) : placed ? bottom(arcTop + 18) : '';
+    feed.style.bottom = flip ? bottom(row.bagbtn.y + size / 2 + 14) : placed ? bottom(arcTop + 18) : '';
     cornerBtns = Object.values(placed ? arc : CORNER); placeButtons();
   };
   addEventListener('resize', fitPad); fitPad();
@@ -1324,21 +1333,6 @@ async function start() {
     }
     if (ticks.length) setTimeout(() => { for (const [n, v] of ticks) n.textContent = String(v); }, QUEST_TICK_MS * 0.2); // (…turning at its biggest)
   };
-  // The rare elites alive in this zone (Steve 2026-12-24: a message that stays, so none is missed): there till they're
-  // slain or you leave. A tap folds the names away; a new one brings them back, lit for a moment.
-  const raresEl = $('rares');
-  let raresKey = '', raresSeen = new Set<string>(), raresFolded = false;
-  const drawRares = () => {
-    const names = state.player.flight ? [] : raresUp(state).map(r => r.name), fresh = names.filter(n => !raresSeen.has(n));
-    if (fresh.length) raresFolded = false;
-    const key = `${names.join('|')}|${raresFolded}`;
-    if (key === raresKey) return;
-    raresKey = key; raresSeen = new Set(names);
-    raresEl.hidden = !names.length;
-    raresEl.innerHTML = `<b>${names.length > 1 ? 'Rare elites' : 'Rare elite'}${raresFolded && names.length > 1 ? ` (${names.length})` : ''}</b>`
-      + (raresFolded ? '' : names.map(n => `<span${fresh.includes(n) ? ' class="new"' : ''}>${esc(n)}</span>`).join(''));
-  };
-  raresEl.addEventListener('click', () => { raresFolded = !raresFolded; drawRares(); });
   // Tapping a zone's name hides its quests to see more of the world, and brings them back, as a new quest there does; kept on this device. Too
   // many to fit: the list scrolls, its cut edges fading out.
   const qList = $('qlist');
@@ -3334,7 +3328,7 @@ async function start() {
     bagBtn.classList.toggle('dot', bagNews(profile)); $('face').classList.toggle('dot', wornNews(profile)); showBag(); // (something new in the bag: a dot on the bag; something gone on by itself: a dot on the portrait, Steve 2026-12-21)
     xpFill.style.width = `${state.xp / xpToNext(state.level) * 100}%`; xpFill.style.display = state.xp > 0 ? '' : 'none';
     // The quest log, and what each giver has over their head.
-    drawQuests(); drawRares();
+    drawQuests();
     const marks: GiverMark[] = Array(GIVER_SPOTS).fill(null);
     const glyphOf = (g: Giver): GiverMark => isErrand(g.quest) ? null : g.status === 'offer' ? '!' : g.status === 'done' ? '?' : g.status === 'taken' ? 'grey?' : null;
     state.givers.forEach((g, k) => { if (giverHere(state, k) && !awayAt(g)) marks[g.at ?? k] = glyphOf(g); });

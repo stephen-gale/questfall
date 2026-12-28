@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { held, nextTo, wayOf } from './flipPad';
-import { EDGE, FLIP, FLIP_ROW, flipCover, flipRow } from './layout';
+import { EDGE, FLIP, FLIP_PAD, flipCover, flipSpots } from './layout';
 
 const pad = (down: number[], axes: number[] = []) => ({ axes, buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: down.includes(i), value: +down.includes(i) })) });
 
@@ -26,14 +26,16 @@ describe('FlipPad mode', () => {
     expect(flipCover(393, 500, FLIP.max)).toBe(250);
     expect(flipCover(851, 393, FLIP.cover)).toBe(0);
   });
-  it('the row over it is on the screen and nothing in it overlaps, on narrow phones too', () => {
+  it('the moves lie as on the pad: X over B, Y left of A, R1 and R2 in the corners above, all on the screen and none over another', () => {
     for (const w of [340, 360, 393, 412, 480]) {
-      const f = flipRow(w), r = (size: number) => (size / 2 + EDGE.rim) * f.k;
-      const all = [{ ...f.hearth, r: r(FLIP_ROW.round) }, { ...f.big, r: r(FLIP_ROW.big) }, ...f.slots.map(p => ({ ...p, r: r(FLIP_ROW.slot) }))];
-      expect(all[0].x - all[0].r).toBeGreaterThanOrEqual(EDGE.pad - 0.01); expect(all.at(-1)!.x + all.at(-1)!.r).toBeLessThanOrEqual(w - EDGE.pad + 0.01);
-      for (let i = 1; i < all.length; i++) expect(all[i].x - all[i - 1].x, `${w}: ${i}`).toBeGreaterThanOrEqual(all[i].r + all[i - 1].r);
-      const up = [f.hearth, f.bagbtn, f.pause]; // (the bag over the Hearthstone, and pause over that)
-      for (let i = 1; i < up.length; i++) { expect(up[i].x).toBe(f.hearth.x); expect(up[i].y - up[i - 1].y).toBeGreaterThanOrEqual(2 * r(FLIP_ROW.round)); }
+      const f = flipSpots(w), F = FLIP_PAD, r = (size: number) => (size / 2 + EDGE.rim) * f.k, [b, x, y, r1] = f.slots, r2 = f.pops[0];
+      expect(x.x).toBe(b.x); expect(x.y).toBeGreaterThan(b.y); expect(y.x).toBeLessThan(b.x); expect(f.big.x).toBeGreaterThan(b.x); expect(f.big.y).toBeCloseTo(y.y);
+      expect(r1.y).toBeCloseTo(x.y); expect(r1.x).toBeGreaterThan(x.x); expect(r2.x).toBeLessThan(x.x);
+      const all = [{ ...f.big, r: r(F.big) }, ...f.slots.map(p => ({ ...p, r: r(F.slot) })), ...f.pops.map(p => ({ ...p, r: r(F.pop) })), ...[f.hearth, f.bagbtn, f.pause].map(p => ({ ...p, r: r(F.round) }))];
+      all.forEach((p, i) => {
+        expect(p.x - p.r).toBeGreaterThanOrEqual(EDGE.pad - 0.01); expect(p.x + p.r).toBeLessThanOrEqual(w - EDGE.pad + 0.01); expect(p.y - p.r).toBeGreaterThanOrEqual(EDGE.floor - 0.01);
+        for (const q of all.slice(i + 1)) expect(Math.hypot(p.x - q.x, p.y - q.y), `${w}: ${i}`).toBeGreaterThanOrEqual(p.r + q.r - 0.01);
+      });
     }
   });
 });

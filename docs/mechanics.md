@@ -2929,9 +2929,8 @@ back changes nothing; then it's settled anew, at once if you're there. After one
 in three again. Companions, mounts and sets are for farming: they don't hold this back, and their chances never change.
 
 A rare is **1 level** above the rest, with **3×** the health and **1.35×** the blows, a third bigger than its kind, with a **silver** winged
-frame on its portrait (as WoW's rares; villains' are silver too, bosses' gold), and moves between its blows as a guardian has, by its kind. The rare alive in the zone
-is named down the left edge of the screen, for as long as it's there (Steve, 2026-12-24). A silver
-star marks it on the mini map and the full map; out of the mini map's window, the nearest's star sits at its edge with a silver pointer out to the rim, as an objective's (Steve, 2026-12-24 and 27). It **always drops a blue** (one in ten an epic instead).
+frame on its portrait (as WoW's rares; villains' are silver too, bosses' gold), and moves between its blows as a guardian has, by its kind. A silver
+star marks it on the mini map and the full map, and a tap on the full map's star says its name (Steve, 2026-12-28; no longer named on the main screen); out of the mini map's window, the nearest's star sits at its edge with a silver pointer out to the rim, as an objective's (Steve, 2026-12-24 and 27). It **always drops a blue** (one in ten an epic instead).
 
 | Kind | Moves |
 |---|---|
