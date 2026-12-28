@@ -1724,10 +1724,10 @@ in units of a normal swing (43 at level 1): ×1.3 with a shield, ×1.65 two-hand
 | Rend | 4 | 10 | A bleed on your target (Rend's icon as a debuff over its health bar while it lasts): 4 ticks of 0.4 units, the first at once, then every second. Each tick has a 15% chance to ready Overpower (WoW's Taste for Blood) |
 | Sunder Armor | 14 | 0 | A passive (no button): every Heroic Strike cracks its target's armour: it takes 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh (its icon a debuff over its health bar, with the number of stacks on it) |
 | Overpower | 12 | 0 | Ready once your target dodges or parries (it keeps till used, or till nothing is fighting you): 1.6 units, +25% chance to crit |
-| Thunder Clap | 6 | 20 | 1.8 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
+| Thunder Clap | 6 | 20 | 2.5 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Execute | 34 | 0 | Only on a target under 20% health: 3 units |
 | Pummel | 26 | 0 | Pops up while your target is casting a spell (see Enemy spells) in your reach: breaks it off, and its caster can't cast for 6 s (it comes at you in melee meanwhile). No damage, one rank |
-| Whirlwind | 16 | 25 | Goes with you: 5 ticks, 0.4 s apart, 0.5 units to everything within 4 m. 8 s cooldown |
+| Whirlwind | 16 | 25 | Goes with you: 5 ticks, 0.4 s apart, 0.6 units to everything within 4 m. 8 s cooldown |
 | Victory Rush | 20 | 20 | 1.6 units; heals 12% of your health. 6 s cooldown |
 | Mortal Strike | 28 | 30 | 5 units. 6 s cooldown |
 | Heroic Leap | 36 | +30 | 1.2 units to everything within 4.5 m of the target; stunned 0.6 s (not bosses); you leap to it. Range 12 m. 5 s cooldown, 2 charges |
@@ -1780,7 +1780,7 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
 | Kill Shot | 26 | 0 | Only on a target under 20% health: 3 units |
 | Scatter Shot | 34 | 0 | Pops up while her target is casting a spell in bow range: breaks it off, and its caster can't cast for 6 s (it comes at her in melee meanwhile). No damage, one rank |
 | Aimed Shot | 14 | 25 | 2.8 units. 6 s cooldown |
-| Explosive Shot | 24 | 25 | 2.1 units to everything within 3.5 m of the target. 4 s cooldown, 2 charges |
+| Explosive Shot | 24 | 25 | 2.4 units to everything within 3.5 m of the target. 4 s cooldown, 2 charges |
 | Kill Command | 28 | 20 | 4 units; dealt by the pet. 6 s cooldown, 2 charges |
 | Volley | 32 | 30 | On the ground: 6 ticks, 0.5 s apart, 0.8 units to everything within 5 m. 8 s cooldown |
 | Disengage | 36 | +30 | 1.4 units to everything within 4 m of the target; slowed 4 s; you spring back. 5 s cooldown, 2 charges |
@@ -1817,7 +1817,7 @@ spent; nothing here may run down with time). Drawn as KayKit's Mage: her hat is 
 | Ice Lance | 12 | 0 | As Rapid Fire (WoW's Fingers of Frost): ready once she crits (it keeps till used, or till nothing is fighting her), a lance of ice, 1.6 units. 75% harder on a slowed enemy |
 | Pyroblast | 34 | 0 | As Kill Shot: a great ball of fire, only on a target under 20% health, 3 units |
 | Counterspell | 22 | 0 | As Scatter Shot: breaks off her target's spell, 6 s without casting |
-| Cone of Cold | 14 | 15 | 1.5 units to everything within 5.5 m; slowed 6 s. 5 s cooldown |
+| Cone of Cold | 14 | 15 | 1.7 units to everything within 5.5 m; slowed 6 s. 5 s cooldown |
 | Mana Shield | 20 | 20 | A shield of 20% of your health, till broken. 12 s cooldown |
 | Blizzard | 28 | 25 | On the ground: 7 ticks, 0.5 s apart, 0.5 units to everything within 5 m, slowed 2 s. 8 s cooldown |
 | Blink | 36 | +30 | 1.4 units; you spring back. 5 s cooldown, 2 charges |
@@ -1876,7 +1876,7 @@ bow); her hood is her helm. She learns her abilities and talents at the city's *
 | Garrote | 4 | 10 | As Rend: her target bleeds, 8 ticks of 0.5 units, the first at once, then every second, on the one target; laid again it starts afresh |
 | Expose Armor | 14 | 0 | A passive, as Sunder Armor: every Sinister Strike leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Riposte | 26 | 0 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
-| Fan of Knives | 40 | 20 | As Thunder Clap: 2.16 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
+| Fan of Knives | 40 | 20 | As Thunder Clap: 3 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Eviscerate | 16 | 0 | As Execute: only on a target under 20% health, 3 units |
 | Kick | 12 | 0 | As Pummel: breaks off her target's spell, 6 s without casting |
 | Slice and Dice | 8 | 20 | Her next 40 auto attacks come 40% faster, landed or not, kept till used (Steve 2026-12-28; about 12 s of blows with a blade in each hand, 24 with one); the number left is on its button, and pressed again, there are 40 again. Every button that counts blows shakes at each of the last few (`lastFew`, `skills.ts`: 5 of 40 or more, 3 of 10) |
@@ -1910,7 +1910,7 @@ Troll once there is one). She learns her talents at the **church** in the city (
 | Devouring Plague | 8 | 15 | 4 ticks, 1 s apart, of 0.5 units, 40% of it back as health. |
 | Flash Heal | 16 | 25 | Heals 22% of your health. 8 s cooldown |
 | Shadow Word: Death | 24 | 20 | 3.2 units. 6 s cooldown, 2 charges |
-| Mind Sear | 22 | 25 | On the ground: 6 ticks, 0.45 s apart, 0.6 units to everything within 5 m. 7 s cooldown |
+| Mind Sear | 22 | 25 | On the ground: 6 ticks, 0.45 s apart, 0.75 units to everything within 5 m. 7 s cooldown |
 | Penance | 36 | +30 | 1.6 units; heals 4% of your health. 5 s cooldown, 2 charges |
 | Power Infusion | 44 | 20 | Your next 10 auto attacks hit 100% harder. 15 s cooldown |
 | Halo | 50 | 40 | 3.8 units to everything within 8 m; heals 15% of your health. 15 s cooldown |
@@ -1974,13 +1974,13 @@ Night Elf (and the cattle-folk once there are some). She learns her talents at t
 | Rake | 4 | 10 | As Rend: her target bleeds, 4 ticks of 0.4 units, the first at once, then every second |
 | Faerie Fire | 14 | 0 | A passive, as Sunder Armor: every Claw leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Shred | 26 | 0 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
-| Demoralizing Roar | 12 | 20 | As Thunder Clap: 1.8 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
+| Demoralizing Roar | 12 | 20 | As Thunder Clap: 2.5 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Ferocious Bite | 22 | 0 | As Execute: only on a target under 20% health, 3 units |
 | Bash | 34 | 0 | As Pummel: breaks off her target's spell, 6 s without casting |
 | Mangle | 10 | 20 | 1.6 units; +0.7 units for each bleed, poison or burn of yours on it. 3 s cooldown, 2 charges |
 | Rip | 16 | 15 | 5 ticks, 1 s apart, of 0.55 units. |
 | Frenzied Regeneration | 20 | 25 | Heals 22% of your health. 8 s cooldown |
-| Thrash | 28 | 25 | 1.2 units to everything within 4.5 m; 3 ticks, 1 s apart, of 0.3 units. 6 s cooldown |
+| Thrash | 28 | 25 | 1.5 units to everything within 4.5 m; 3 ticks, 1 s apart, of 0.3 units. 6 s cooldown |
 | Wild Charge | 36 | +30 | 1.3 units; slowed 5 s; you leap to it. Range 12 m. 5 s cooldown, 2 charges |
 | Savage Roar | 44 | 20 | Your next 14 auto attacks hit 80% harder. 12 s cooldown |
 | Berserk | 50 | 40 | Goes with you: 8 ticks, 0.4 s apart, 1 units to everything within 5 m. 20 s cooldown |
@@ -1997,17 +1997,17 @@ Races: Human, Dwarf, Draenei or Blood Elf. He learns his talents at the **church
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
 | Hammer of Justice | 1 | +30 | His big button, the Mana builder: thrown up to 14 m, 30 damage and a 1.1 s stun. 4 s cooldown (2.4 at level 1) |
-| Judgement | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. 75% harder on a stunned enemy |
-| Seal of Command | 6 | 20 | As Cleave: four enemies within 2.8 m, +1.26 units |
-| Consecration | 4 | 10 | Holy fire on the ground at his feet: 4 ticks of 0.28 units, 1.5 s apart, to everything within 4 m, each healing 1% of his health while he stands on it |
+| Judgement | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. 60% harder on a stunned enemy |
+| Seal of Command | 6 | 20 | As Cleave: four enemies within 2.8 m, +1.44 units |
+| Consecration | 4 | 10 | Holy fire on the ground at his feet: 4 ticks of 0.56 units, 0.9 s apart, to everything within 4 m, each healing 1% of his health while he stands on it |
 | Judgement of the Crusader | 14 | 0 | A passive, as Sunder Armor: every Judgement leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Reckoning | 12 | 0 | As Overpower: ready once his target dodges or parries (it goes when nothing is fighting him), 1.6 units, +25% chance to crit |
-| Holy Wrath | 26 | 20 | As Thunder Clap: 2.25 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
+| Holy Wrath | 26 | 20 | As Thunder Clap: 3.63 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Hammer of Wrath | 34 | 0 | As Execute: only on a target under 20% health, 3 units |
 | Rebuke | 22 | 0 | As Pummel: breaks off his target's spell, 6 s without casting |
 | Flash of Light | 10 | 25 | Heals 20% of your health. 8 s cooldown |
-| Divine Storm | 18 | 25 | 1.8 units to everything within 4 m; heals 8% of your health. 6 s cooldown, 2 charges |
-| Avenger's Shield | 28 | 25 | 1.8 units to up to 4 enemies within 6 m of the target; stunned 1.5 s (not bosses); a shield of 15% of your health, till broken. Range 12 m. 8 s cooldown |
+| Divine Storm | 18 | 25 | 2.5 units to everything within 4 m; heals 8% of your health. 6 s cooldown, 2 charges |
+| Avenger's Shield | 28 | 25 | 2.1 units to up to 4 enemies within 6 m of the target; stunned 1.5 s (not bosses); a shield of 15% of your health, till broken. Range 12 m. 8 s cooldown |
 | Exorcism | 32 | 20 | 3.4 units. Range 12 m. 6 s cooldown, 2 charges |
 | Crusader Strike | 36 | +30 | 2.6 units; heals 5% of your health. 4 s cooldown |
 | Divine Shield | 42 | 30 | A shield of 30% of your health, till broken. 18 s cooldown |
@@ -2035,7 +2035,7 @@ He works as the Warrior does move for move (`TWIN`), with four things of his own
 | Death Grip | 1 | +30 | As Charge (range, stun, cooldown), but it drags the enemy to him in place of a rush; a boss only takes the blow and the stun |
 | Frost Strike | 2 | 15 | As Heroic Strike |
 | Plague Strike | 4 | 10 | As Rend: a sickness, not a bleed |
-| Hungering Cold | 6 | 20 | As Thunder Clap: 2.07 units |
+| Hungering Cold | 6 | 20 | As Thunder Clap: 2.88 units |
 | Heart Strike | 8 | 20 | As Cleave: +0.9 units |
 | Raise Dead | 10 | 0 | A passive: a ghoul (`thrall` in `PET_FAMILIES`) at his side, 0.9× a pet's health and damage, up again after each fight |
 | Rune Strike | 12 | 0 | As Overpower: after his target dodges or parries |
@@ -2070,13 +2070,13 @@ sets of his own (Cloth and mail sets). Races: Dwarf, Draenei, Orc, Troll or Taur
 | Earthbind Totem | 22 | 15 | As Frost Trap: set at his feet, it springs on the first enemy within 5 m: everything within 5 m at 55% speed for 10 s |
 | Elemental Mastery | 34 | 0 | As Kill Shot: only on a target under 20% health, 3 units |
 | Wind Shear | 26 | 0 | As Scatter Shot: breaks off his target's spell, 6 s without casting |
-| Magma Totem | 6 | 20 | On the ground: 7 ticks, 0.7 s apart, 0.6 units to everything within 4.5 m. 6 s cooldown |
+| Magma Totem | 6 | 20 | On the ground: 7 ticks, 0.5 s apart, 1.2 units to everything within 4.5 m. 6 s cooldown |
 | Healing Stream Totem | 18 | 20 | On the ground: 6 ticks, 1.5 s apart, 4% of your health while you're within 6 m. 12 s cooldown |
 | Lava Burst | 28 | 30 | 2.6 units; +1.6 units for each bleed, poison or burn of yours on it. 6 s cooldown, 2 charges |
 | Windfury | 32 | 20 | Your next 10 auto attacks hit 100% harder. 15 s cooldown |
 | Thunderstorm | 36 | +30 | 1.4 units to everything within 5.5 m of the target; slowed 4 s. 5 s cooldown |
 | Healing Wave | 42 | 30 | Heals 28% of your health. 10 s cooldown |
-| Earthquake | 50 | 40 | On the ground: 8 ticks, 0.5 s apart, 1.2 units to everything within 6 m, slowed 2 s. 15 s cooldown |
+| Earthquake | 50 | 40 | On the ground: 8 ticks, 0.4 s apart, 1.9 units to everything within 6 m, slowed 2 s. 15 s cooldown |
 
 - **The Searing Totem** is a pet that never moves: planted where he is when a fight starts, it throws fire (as the
   Imp's firebolts, ×1.25 a pet's damage) at his target within **12 m** of it; nothing fights it, so it never falls.
@@ -2385,10 +2385,10 @@ The effect is a first rank's.
 | Storm Reach | 5 | Chain Lightning hits 1 more enemy | 2 |
 | Elemental Weapons | 5 | +4% auto attack damage. +5% damage over time | 3 |
 | Restorative Totems | 5 | Healing Stream Totem heals 0.4% more of your health | 5 |
-| Lightning Mastery | 6 | +1% damage. Lightning Bolt deals 3% more and costs 0.5 less Mana | 5 |
+| Lightning Mastery | 6 | +1% damage. Lightning Bolt and Chain Lightning deal 3% more and cost 0.5 less Mana | 5 |
 | Weapon Mastery | 6 | +1% damage. +3% auto attack damage | 5 |
 | Purification | 6 | Your healing does 3% more. +2% damage | 5 |
-| Lightning Overload | 7 | Lightning Bolt arcs to everything near your target | 1 |
+| Lightning Overload | 7 | Chain Lightning deals 15% more | 1 |
 | Maelstrom Weapon | 7 | Auto attacks have a 15% chance to ready Lava Burst | 1 |
 | Earth Shield | 7 | 8% less damage taken. Heal for 3% of the damage you deal | 1 |
 
@@ -3309,7 +3309,7 @@ pulling too many mobs, or clear them out as they go"; until then a bar filled by
 - **How hard** (`hard` in `ROAD`): each set's first place is made to be had in the whole of the set before, and the rest of its places are a little harder each. A step of `hard` to 5 has 1.25× the last's health and hits 1.4× as hard, each after 5 1.06× and 1.05×, each after 10 1.039× and 1.018×, each after 40 1.03× and 1.019×; a set is ten steps on from the last.
 - **The bosses are evened out** (`BOSS_EASE` in `src/engine/bossEase.ts`): their moves differ far more than their numbers, and each gates the next, so each place's last boss, his escort and whom he calls in have their health and blows multiplied by a number of the place's own, measured with every class (`scripts/playtest/guardian.ts`). A bot that never dodges beats them about three times in five at one try in the whole of the set before, and under half the time in the set before that.
 - **Their blows** (`BLOW_EASE`, 2026-12-27): once a blow begun always lands, a wide boss who used to swing past you hit harder than he was measured at, so 42 places' last bosses' blows (his escort's too) are 0.42 to 0.86× what they'd be, which makes the damage taken what it was. Ordinary mobs' shots in dungeons and raids do 0.7× (`SHOT.deep`).
-- **The classes against them** (`BOSS_CLASS`, only in that fight; Claude's pick, the numbers measured with that bot): the Mage deals 1.2× and takes 0.8×, the Warlock 1.1× and 0.9×, the Priest 0.8× and 1.4×; the rest as they are. (The Mage, Hunter and Shaman had more, 1.5× and 0.65× for the Mage, until 2026-12-25: with today's skills they never lost, and a boss lasted 20 seconds.)
+- **The classes against them** (`BOSS_CLASS`, only in that fight; Claude's pick, the numbers measured with that bot): the Mage deals 0.95× and takes 0.8×, the Warlock 1.1× and 0.9×, the Priest 1.2× and 1.4×; the Paladin deals 1.2×, the Death Knight 1.25×, Cat Form 0.8×; the rest as they are. Damage a second then runs from 0.77× to 1.29× the classes' average (0.53× to 1.63× before 2026-12-28). (The Mage, Hunter and Shaman had more, 1.5× and 0.65× for the Mage, until 2026-12-25: with today's skills they never lost, and a boss lasted 20 seconds.)
 - **The way in.** You start at the way in (Steve, 2026-12-24: "so players are encouraged to make their way through the dungeons, not farm mobs at the start") with the last boss's name at the top (a raid: how many of its bosses are down). Along the way to him (within 12 m of it) at most **18** packs stand, **24** in a raid with three bosses or more, and at most **45** on the round of all a raid's bosses (`RIFT.packs`, `sparePacks` in `packs.ts`); wherever 14 m of the way had none by it, one from off it stands there (`standInWay`), so none can be strolled into. None stand by the tents at the way in. The golden arrow leads to the next boss: in a raid the nearest still standing, but one you've come up to and gone on past, then the last. What you kill stays dead, and there's no timer.
 - **Running past them** (Steve, 2026-12-25: "Consider how / why people don't speed run in wow. There's the daze debuff that does most of the work to deter it"; `HUNT` and `DAZE` in `tuning.ts`, the numbers Claude's after [WoW's](https://warcraft.wiki.gg/wiki/Dazed)). In a dungeon or raid:
   - its mobs notice you from **12 m** if nothing's between (7.5 m out in the zones), and never give up: they follow by the way you went, and only lose you after 6 s with no sight of you or your trail (or once you're back at the tents, or fallen). Bosses keep to their rooms.

@@ -24,7 +24,7 @@ const tree = (cls: ClassId, rows: Row[][]): Talent[] => rows.flatMap((row, tier)
 
 const on = (skill: AbilityId | AbilityId[], m: Omit<NonNullable<Talent['mod']>, 'skills'>) => ({ mod: { skills: Array.isArray(skill) ? skill : [skill], ...m } });
 const ready = (by: NonNullable<Talent['ready']>['by'], chance: number, ...skills: AbilityId[]) => ({ ready: { by, chance, skills } });
-const FIRE = 0xff7a20, VENOM = 0x70d040, STORM = 0x8ad0ff, WILD = 0x70d050;
+const FIRE = 0xff7a20, VENOM = 0x70d040, WILD = 0x70d050;
 const burst = (skill: AbilityId, colour: number, radius: number, damage: number) => ({ bonus: { skill, colour, burst: { radius, damage } } });
 const spread = (skill: AbilityId, colour: number, radius = 6) => ({ bonus: { skill, colour, burst: { radius, spread: true as const } } });
 
@@ -104,8 +104,8 @@ export const SHAMAN_TALENTS = tree('shaman', [
   [['Elemental Focus', 1, { clear: 0.1 }], ['Call of Flame', 3, on(['flameshock', 'magmatotem'], { damage: 0.08 })], ['Improved Lightning Shield', 3, { spikes: 0.2 }], ['Ancestral Healing', 3, { plating: 0.1 }]],
   [['Call of Thunder', 5, on(['lightningbolt', 'chainlightning'], { crit: 0.02 })], ['Improved Fire Totems', 2, { pet: 0.12 }], ['Flurry', 5, { flurry: 0.06 }], ['Healing Grace', 3, { lowTaken: 0.04 }]],
   [['Elemental Fury', 1, { critDamage: 0.3 }], ['Storm Reach', 2, { multishot: 1 }], ['Elemental Weapons', 3, { autos: 0.04, dots: 0.05 }], ['Restorative Totems', 5, on('healingstream', { heal: 0.004 })]],
-  [['Lightning Mastery', 5, { damage: 0.01, ...on('lightningbolt', { damage: 0.03, cost: 0.5 }) }], ['Weapon Mastery', 5, { damage: 0.01, autos: 0.03 }], ['Purification', 5, { healing: 0.03, damage: 0.02 }]],
-  [['Lightning Overload', 1, burst('lightningbolt', STORM, 4, 0.5), 'Lightning Bolt arcs to everything near your target'], ['Maelstrom Weapon', 1, ready('auto', 0.15, 'lavaburst')], ['Earth Shield', 1, { wards: 0.08, drink: 0.03 }]],
+  [['Lightning Mastery', 5, { damage: 0.01, ...on(['lightningbolt', 'chainlightning'], { damage: 0.03, cost: 0.5 }) }], ['Weapon Mastery', 5, { damage: 0.01, autos: 0.03 }], ['Purification', 5, { healing: 0.03, damage: 0.02 }]],
+  [['Lightning Overload', 1, on('chainlightning', { damage: 0.15 })], ['Maelstrom Weapon', 1, ready('auto', 0.15, 'lavaburst')], ['Earth Shield', 1, { wards: 0.08, drink: 0.03 }]],
 ]);
 
 export const DRUID_TALENTS = tree('druid', [

@@ -12,7 +12,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Auto attacks and blows taken fill your bar too, and Rogues and Cat Form use Focus',
     'Ragefire Chasm is now Horde only, The Stockade Alliance only, and so are city reputations',
     'Loading screens show each place\'s best-known sight and dungeons their whole map',
-    'Blade Flurry, Cleave and the like hit far harder, big hits rock mobs, procs have an arc',
+    'Multi-target moves hit harder, classes evened out, big hits rock mobs, procs have an arc',
   ] },
   { day: '2026-12-27', lines: [
     'Helms and plate reshaped to fit, a new Battlegear of Wrath helm, and a grander level up',
