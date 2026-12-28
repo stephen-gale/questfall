@@ -247,4 +247,4 @@ The 431 looks the first landmarks have between them (a model in a zone) were giv
 Traps: a flat paint in place of a wrong one loses detail (Steve, of Telaar: "before looks like the textures are higher detail and quality?"), so set
 the old picture beside the new one too; a pool painted too grey is drawn as cloth, not water (`surfaces.mjs` asks for some colour in it).
 
-Not pictured: the Scarlet Enclave's, which only a Death Knight reaches.
+The Scarlet Enclave's (as a Death Knight) and Silverpine's (as the Horde) were looked at last: all matched but Beren's Peril, a rock cave now.
