@@ -2914,7 +2914,7 @@ WoW's one-of-a-kind quest enemies (Steve, 2026-12-18, from a WoW clip's "Bounty 
 place of the two outlaws we had made up): Garrick Padfoot, Goldtooth, Princess, Lord Melenas and the rest, each always on his own spot
 in his zone, as in WoW, quest or no quest, and back a minute after he falls. The whole list, with their quests and spots, and who was
 left out and why: `docs/villains.md` (`src/engine/villains.ts`, made from `scripts/villains/villains.txt`).
-- One of his kind, in the colours of his WoW picture and under his own name, alone on his spot, a gold dragon round his portrait:
+- One of his kind, in the colours of his WoW picture and under his own name, alone on his spot, a silver dragon round his portrait (Steve 2026-12-28):
   `WANTED.hp` × 2.4 the health, `damage` × 1.25 the blows, as a level above the zone's, drawn a tenth bigger. He fights with his
   kind's signature moves (the table under Rare elites), or, where it has none there, a caster's Shadow Bolt and Arcane Explosion or a
   fighter's Charge and Cleave.
@@ -2937,7 +2937,7 @@ back changes nothing; then it's settled anew, at once if you're there. After one
 in three again. Companions, mounts and sets are for farming: they don't hold this back, and their chances never change.
 
 A rare is **1 level** above the rest, with **3×** the health and **1.35×** the blows, a third bigger than its kind, with a **silver** winged
-frame on its portrait (as WoW's rares; bosses' are gold), and moves between its blows as a guardian has, by its kind. The rare alive in the zone
+frame on its portrait (as WoW's rares; villains' are silver too, bosses' gold), and moves between its blows as a guardian has, by its kind. The rare alive in the zone
 is named down the left edge of the screen, for as long as it's there (Steve, 2026-12-24). A silver
 star marks it on the mini map and the full map; out of the mini map's window, the nearest's star sits at its edge with a silver pointer out to the rim, as an objective's (Steve, 2026-12-24 and 27). It **always drops a blue** (one in ten an epic instead).
 

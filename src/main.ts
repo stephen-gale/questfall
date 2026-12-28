@@ -2809,7 +2809,7 @@ async function start() {
       tface.show(`${shape}|${coatOf(e)}|${e.rival?.seed ?? ''}|${e.foe ?? ownName(e) ?? ''}`, () => enemyFigure(shape, coatOf(e), e.rival, e.level, ownName(e), e.foe), idleClip(shape));
       tgtName.textContent = foeName(e);
       targetEl.classList.toggle('elite', isElite(e));
-      targetEl.classList.toggle('rare', !!e.rare); // (a rare elite: the dragon in silver)
+      targetEl.classList.toggle('rare', !!e.rare || !!e.named); // (a rare elite or a named villain: the dragon in silver, Steve 2026-12-28)
     }
     tgtQuest.hidden = !questMob(state, e); // (one you need for a quest: the quest sword over its portrait's top left, as by its health bar)
     const c = con(e.level, state.level);
@@ -2931,7 +2931,7 @@ async function start() {
         pl.key = k; pl.nm.textContent = name;
         pl.lv.className = `lv ${c}`; pl.lv.innerHTML = c === 'skull' ? gameIcon('skull') : String(e.level);
         pl.el.classList.toggle('neutral', PASSIVE.includes(e.type)); pl.el.classList.toggle('rival', !!e.rival);
-        pl.el.classList.toggle('elite', !e.rare && isElite(e)); pl.el.classList.toggle('rare', !!e.rare);
+        pl.el.classList.toggle('elite', !e.rare && !e.named && isElite(e)); pl.el.classList.toggle('rare', !!e.rare || !!e.named);
         pl.el.classList.toggle('tgt', e === tgt);
       }
       pl.nm.hidden = bare(e);
