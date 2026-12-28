@@ -10,6 +10,8 @@
 #   mechagnome  a gnome of dark iron with a great head: bright eyes, a moustache, round ears, a split crest, lines of light in his mail
 #   arachnobot  a pot of a hull on six legs with five-sided knees and yellow spikes for feet, lamps before, a gnome in a tall cap on top
 #   bomberbot   a round black bomb with a lit plate, walking on two iron boots, two lamps slung under it
+#   gyrocopter  Fumblub Gearwind (a rare, 2026-12-28): a gnome of iron in an open flying machine, a long rotor on a tall mast, two grey engines
+#               alight behind, a red chest at its side, a pale fin of a tail, copper skids
 #
 #   python scripts/blender/ulduarbots.py <KayKit Adventurers dir> <out dir> <form>
 # writes <out>/<form>.glb, <form>.blend and <form>_texture.png; compactbot and arachnobot with coats. (Briefs: models branch.)
@@ -223,6 +225,36 @@ def bomberbot():
     hit = lambda t: (lambda e: {'hips': ([rt(X_, -10 * e)], (0, 0.14 * e, 0)), 'bomb': ([rt(X_, -16 * e), rt(Z_, 14 * e)], None)})(math.sin(math.pi * sm(t)))
     death = lambda t: (lambda j: merge({'leg.L': ([rt(Y_, 40 * j)], None), 'leg.R': ([rt(Y_, -40 * j)], None)}, {'hips': ([rt(X_, 8 * j)], (0, 0, -0.42 * j)), 'bomb': ([rt(X_, 70 * j)], (0, -0.2 * j, -0.12 * j))}))(sm(t / 0.6))
     built(o, dict(hull=((100, 40, 10), (214, 112, 34), (252, 184, 86)), steel=((60, 58, 56), (140, 138, 132), (212, 210, 200)), lamp=(255, 246, 150), fire=(255, 140, 40)), (idle, run, bite, hit, death), k=0.9)
+
+
+@form
+def gyrocopter():
+    o = machine('gyrocopter', [('hips', (0, 0, 1.0), (0, -0.4, 1.0), 'root'), ('rotor', (0, 0.18, 2.5), (0, 0.18, 2.75), 'hips'), ('head', (0, -0.22, 1.5), (0, -0.22, 1.75), 'hips')]); H = 'hips'
+    # the frame: a short hull, a rounded nose with a fin on it, the engine heaped up behind the seat, a mast out of it
+    box((0, 0.0, 0.98), (0.44, 1.0, 0.2), STEEL, H, 0.05); drum((0, -0.35, 1.12), (0, -0.92, 1.18), 0.32, 0.17, HULL, H, 12, 0.35); spike((0, -0.62, 1.4), (0, -0.5, 1.66), 0.07, DARK, H, 5); rivets((0, -0.4, 1.12), (0, 1, 0), 0.325, 10, H, 0.022)
+    box((0, 0.28, 1.36), (0.5, 0.36, 0.56), STEEL, H, 0.08, (0.8, 0.8)); [drum((-0.27, 0.3, 1.24 + 0.13 * i), (0.27, 0.3, 1.24 + 0.13 * i), 0.19, 0.19, HULL, H, 10, 0.2) for i in range(3)]; drum((0, 0.44, 1.6), (0, 0.72, 1.66), 0.13, 0.17, TRIM, H, 10, 0.1, hollow=True)
+    drum((0, 0.18, 1.6), (0, 0.18, 2.5), 0.07, 0.05, STEEL, H, 8); drum((0, 0.18, 2.02), (0, 0.18, 2.08), 0.17, 0.17, BRASS, H, 10); drum((0, 0.18, 2.1), (0, 0.18, 2.14), 0.13, 0.13, BRASS, H, 10)
+    # the rotor: a hub, two long narrow blades with steel tips, two short broad ones across them
+    R = 'rotor'; drum((0, 0.18, 2.44), (0, 0.18, 2.66), 0.12, 0.09, BRASS, R, 10)
+    for s in (1, -1):
+        box((0.82 * s, 0.18, 2.58), (1.5, 0.13, 0.035), CLOTH, R, 0.012); spike((1.55 * s, 0.18, 2.58), (1.78 * s, 0.18, 2.58), 0.07, STEEL, R, 6); drum((0.08 * s, 0.18, 2.58), (0.3 * s, 0.18, 2.58), 0.045, 0.04, STEEL, R, 7)
+        drum((0, 0.18 + 0.08 * s, 2.54), (0, 0.18 + 0.36 * s, 2.52), 0.03, 0.03, STEEL, R, 6); box((0, 0.18 + 0.52 * s, 2.51), (0.2, 0.36, 0.035), CLOTH, R, 0.012)
+        # an engine a side, its mouth before, its fire behind
+        E = 0.52 * s; box((0.3 * s, -0.3, 0.92), (0.36, 0.16, 0.08), STEEL, H, 0.02); drum((E, -0.05, 0.86), (E, -0.78, 0.9), 0.17, 0.22, HULL, H, 12, 0.3); drum((E, -0.76, 0.9), (E, -0.84, 0.9), 0.17, 0.1, DARK, H, 12); [box((E + 0.1 * math.cos(a), -0.87, 0.9 + 0.1 * math.sin(a)), (0.05, 0.04, 0.16), BRASS, H, 0.01, rot=Q4(V((0, 1, 0)), a)) for a in (0, 2.1, 4.2)]; ball((E, -0.02, 0.86), (0.13, 0.1, 0.13), LAMP, H, 10, 7, 1.0); spike((E, 0.04, 0.86), (E, 0.36, 0.84), 0.09, FIRE, H, 7)
+        # skids on struts, the booms of the tail, a chest strapped to the side
+        drum((0.18 * s, 0.05, 0.9), (0.3 * s, 0.1, 0.42), 0.035, 0.03, STEEL, H, 7); drum((0.18 * s, -0.25, 0.9), (0.3 * s, -0.3, 0.42), 0.035, 0.03, STEEL, H, 7); K.tongue(B.P, V((0.3 * s, 0.45, 0.38)), V((0, -1, 0)), 1.25, 0.05, BRASS, H, sides=6, rings=6, bend=V((0, 0, 1)), bendk=0.25, profile=lambda t: 1 - 0.4 * t); box((0.3 * s, 0.1, 0.41), (0.12, 0.3, 0.07), DARK, H, 0.02)
+        drum((0.2 * s, 0.35, 1.0), (0.05 * s, 1.12, 1.12), 0.035, 0.03, STEEL, H, 7); box((0.34 * s, 0.12, 1.12), (0.18, 0.4, 0.3), TRIM, H, 0.03); box((0.34 * s, 0.12, 1.2), (0.2, 0.42, 0.04), BRASS, H, 0.01)
+    slab_ = lambda P0, w: B.P.add([V((x, y, z)) for x in (-w, w) for y, z in P0], [tuple(range(len(P0)))[::-1], tuple(range(len(P0), 2 * len(P0)))] + [(i, (i + 1) % len(P0), len(P0) + (i + 1) % len(P0), len(P0) + i) for i in range(len(P0))], PIPE, 0.7, H)
+    slab_([(1.1, 1.08), (1.2, 1.6), (1.5, 1.68), (1.48, 1.1), (1.46, 0.72), (1.24, 0.8)], 0.025); box((0, 1.2, 1.12), (0.7, 0.24, 0.04), PIPE, H, 0.012); drum((0, 1.02, 1.12), (0, 1.18, 1.12), 0.07, 0.05, BRASS, H, 8)
+    # the pilot, a gnome of dark iron at a wheel: round head, two lamps of eyes, a moustache, lines of light
+    box((0, -0.14, 1.28), (0.26, 0.2, 0.34), DARK, H, 0.05, (1.1, 1)); ball((0, -0.25, 1.33), (0.05, 0.03, 0.05), LAMP, H, 8, 5, 1.0); [drum((0.15 * s, -0.16, 1.4), (0.17 * s, -0.42, 1.3), 0.05, 0.045, DARK, H, 7) for s in (1, -1)]; ring_ = 12; [drum((0.13 * math.cos(TAU * i / ring_), -0.47, 1.31 + 0.13 * math.sin(TAU * i / ring_)), (0.13 * math.cos(TAU * (i + 1) / ring_), -0.47, 1.31 + 0.13 * math.sin(TAU * (i + 1) / ring_)), 0.022, 0.022, BRASS, H, 5) for i in range(ring_)]
+    ball((0, -0.2, 1.66), (0.2, 0.19, 0.2), SKIN, 'head', 14, 10, 0.6); [ball((0.08 * s, -0.37, 1.69), (0.045, 0.03, 0.045), LAMP, 'head', 8, 6, 1.0) for s in (1, -1)]; [drum((0.18 * s, -0.19, 1.66), (0.25 * s, -0.19, 1.66), 0.07, 0.08, SKIN, 'head', 9) for s in (1, -1)]; [spike((0.02 * s, -0.4, 1.6), (0.17 * s, -0.4, 1.53), 0.045, PIPE, 'head', 6) for s in (1, -1)]; ball((0, -0.4, 1.635), 0.035, SKIN, 'head', 7, 5, 0.9)
+    spin = lambda t, n: {'rotor': ([rt(Z_, 360 * n * t)], None)}; hov = lambda t, a=0.05: {'hips': ([rt(Y_, 2.5 * Sn(t))], (0, 0, a * Sn(t)))}
+    idle = lambda t: merge(spin(t, 6), hov(t), {'head': ([rt(Z_, 16 * Sn(t, 1, 0.1))], None)}); run = lambda t: merge(spin(t, 3), {'hips': ([rt(X_, 12), rt(Y_, 4 * Sn(t))], (0, 0, 0.04 * Sn(t)))})
+    def bite(t): w = sm(t / 0.42) * (1 - sm((t - 0.44) / 0.1)); h = sm((t - 0.44) / 0.1) * (1 - sm((t - 0.64) / 0.36)); return merge(spin(t, 5), {'hips': ([rt(X_, -14 * w + 20 * h)], (0, 0.2 * w - 0.5 * h, 0.16 * w - 0.12 * h))})
+    hit = lambda t: (lambda e: merge(spin(t, 2), {'hips': ([rt(X_, -12 * e), rt(Z_, 10 * e)], (0, 0.16 * e, 0.06 * e))}))(math.sin(math.pi * sm(t)))
+    death = lambda t: (lambda j: {'rotor': ([rt(Z_, 700 * (1 - (1 - t) ** 2))], None), 'hips': ([rt(Z_, 70 * j), rt(Y_, 24 * j), rt(X_, 9 * j)], (0, 0, 0.12 * math.sin(math.pi * j) - 0.34 * j)), 'head': ([rt(X_, 26 * j)], None)})(sm(t / 0.75))
+    built(o, dict(hull=((64, 58, 54), (142, 134, 126), (212, 206, 198)), steel=((44, 40, 38), (112, 104, 98), (188, 180, 170)), trim=((92, 48, 20), (178, 108, 50), (240, 188, 116)), trim2=((96, 26, 10), (190, 62, 30), (244, 132, 76)), skin=((34, 38, 30), (92, 100, 78), (170, 178, 142)), lamp=(150, 235, 255), fire=(120, 220, 255), cloth=((56, 34, 20), (124, 82, 48), (188, 138, 92))), (idle, run, bite, hit, death), k=0.9)
 
 
 if __name__ == '__main__': FORMS[sys.argv[-1]]()

@@ -87,9 +87,9 @@ class Hero(O.Man):
     def shave(m, o):
         """Bald: his hair laid down on his skull and painted as skin; his brows stay."""
         import bmesh
-        bm = bmesh.new(); bm.from_mesh(o.data); u = bm.loops.layers.uv[0]; r, c = CELL['hair']; bm.faces.ensure_lookup_table()
-        hair = {f for f in bm.faces if int(sum(l[u].uv.x for l in f.loops) / len(f.loops) * 8) == c and int((1 - sum(l[u].uv.y for l in f.loops) / len(f.loops)) * 4) == r}
-        C = V((0, -0.03, 1.62 + m.HD.z - 1.235)); done = set()
+        bm = bmesh.new(); bm.from_mesh(o.data); u = bm.loops.layers.uv[0]; orc = m.race == 'orc'; cells = [CELL['hair']] + [CELL['band']] * orc; bm.faces.ensure_lookup_table()      # (an Orc's crest and the band it's tied with)
+        hair = {f for f in bm.faces if (int((1 - sum(l[u].uv.y for l in f.loops) / len(f.loops)) * 4), int(sum(l[u].uv.x for l in f.loops) / len(f.loops) * 8)) in cells}
+        C, R = (V((0, -0.12, 1.42 + m.HD.z - 1.235)), (0.25, 0.27, 0.29)) if orc else (V((0, -0.03, 1.62 + m.HD.z - 1.235)), (0.345, 0.35, 0.345)); done = set()
         for f in list(hair):
             if f in done: continue
             isle, todo = set(), [f]
@@ -100,10 +100,10 @@ class Hero(O.Man):
             done |= isle
             if max(v.co.z for g in isle for v in g.verts) < C.z + 0.18: continue      # (a brow)
             for v in {v for g in isle for v in g.verts}:
-                d = v.co - C; q = V((d.x / 0.345, d.y / 0.35, d.z / 0.345)); v.co = C + d * (1 / max(q.length, 0.2)) if q.length > 0.9 or d.z > 0.1 else v.co
+                d = v.co - C; q = V((d.x / R[0], d.y / R[1], d.z / R[2])); v.co = C + d * (1 / max(q.length, 0.2)) if q.length > 0.9 or d.z > 0.1 else v.co
             for g in isle:
                 g.smooth = True
-                for l in g.loops: l[u].uv = (0.06, 0.88)
+                for l in g.loops: l[u].uv = (0.06, 0.12 if orc else 0.88)
         bm.to_mesh(o.data); bm.free()
     # ---- The head, laid out in Man's units ----
     def head(m, at, sculpt, k=1.0, **_):

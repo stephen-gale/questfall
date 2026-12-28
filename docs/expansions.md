@@ -26,7 +26,7 @@ Write a date only when that place itself was looked at in that way, on that day,
 | `places` | Is every place WoW names there built, part of something built, or left out for a written reason? | `scripts/wow-maps/places.txt`, `census.test.ts`, `docs/landmark-census.md` |
 | `nameless` | Is everything with no name there: bridges, docks, ships, lifts, mines, signposts, graveyards, statues, gates, dungeon entrances? | `docs/bridges.md`, `docs/docks.md`, `docs/wayside.md` |
 | `mobs` | Is every group WoW spawns there, on its own spot, of the right kinds, under WoW's names? And is nothing there that WoW doesn't have? The small groups by the road matter as much as the crowds. | `scripts/wow-maps/groups.txt` (dungeons: `crowds.txt`), `groups.test.ts`, `src/ui/localNames.ts` |
-| `rares` | Is every rare elite WoW has there in the game, in its picture's colours? | `docs/rares.md`, `scripts/rares/rares.txt` |
+| `rares` | Is every rare elite WoW has there in the game, in its picture's colours? | `docs/rares.md`, `scripts/rares/rares.txt`, `scripts/rares/census.txt` |
 | `scenery` | Are the trees, rocks, grass, ground, water, sky, light and weather this place's own, against several pictures? | `docs/environment.md`, `docs/dungeon-rooms.md` |
 | `pieces` | Is each landmark and set piece right beside at least two WoW pictures, seen in the game, with nothing the picture shows left off? A dungeon's rooms: beside a recorded run. | `docs/landmark-census.md`, `docs/dungeon-walkthroughs.md` |
 | `town` | Has each settlement the building it's known by, its own people, the right flight master, and both sides' towns? A city: its districts, and the one trainer's building each class has everywhere. | `docs/settlement-folk.md`, `docs/horde-towns.md`, `docs/capitals.md` |
@@ -50,6 +50,7 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 | Redridge's orcs by the road missing | The zone maker kept only each zone's biggest crowds | Every spawn group is in `groups.txt`: placed, or `-` with its reason |
 | Grizzlies in Ashenvale that don't belong | Loose name matching, and spawns from over the border | Check each camp against the nearest real spawns |
 | No rare elites in Outland's zones | Rares were done when there was only the old world, and nobody went back | The `rares` column, for every place |
+| Ten of Northrend's rares missing, though its zones were ticked; 11 in dungeons, 14 in the old world | The list was read off zone pages, which leave out dungeons' and those WoW has since removed, and a zone was ticked for having some | WoW's whole list by name, spawns and all (`scripts/rares/census.txt`): each in, a boss, or why not, or `rares.test.ts` fails |
 | Dungeons skipped, again and again | Reviews were asked of "zones" | One sheet for all; the report covers each |
 
 ### Looking right

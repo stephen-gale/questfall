@@ -352,7 +352,7 @@ const BURNING = new Set(['Shleipnarr']);
  *  elite's name: its kind in colours of its own.) */
 export function enemyModel(type: EnemyType, coat = 0, rare?: string): [ModelKey, number?] {
   const r = rare ? rareNamed(rare) : undefined;
-  if (r) { const [kind, height] = r.model ? [r.model as ModelKey] : enemyModel(type), h = height ?? heightOf(kind); return [rareModel(kind, r.name, r.ghost, r.mane), h && h * (r.size ?? 1)]; }
+  if (r) { const [kind, height] = r.model ? [r.model as ModelKey] : enemyModel(type), h = height ?? heightOf(kind); return [rareModel(kind, r.name, r.ghost, r.mane, r.plain), h && h * (r.size ?? 1)]; }
   if (DRAGONSPAWN.has(type)) return [(coat ? `${type}_${COLOURS[coat]}` : type) as ModelKey];
   if (isRival(type)) return [figureOf(RIVALS[type].cls, [...foesOf(type, 'alliance'), ...foesOf(type, 'horde')].includes(RIVAL_RACES[coat]) ? RIVAL_RACES[coat] : RIVALS[type].races[0])];
   if (isGarrison(type)) return [GUARD_MODELS[type]];

@@ -7,7 +7,7 @@ export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-28', lines: [
     'Stormwind rebuilt after WoW\'s: its canals, nine districts, Cathedral, Keep and heroes',
     'Detailed new faces and hair for every race, rippling capes, and ability icons like WoW\'s',
-    'Over 800 more mob camps where WoW has them, dungeons too; rare elites stay till slain',
+    'Over 800 more mob camps, dungeons too; 56 more rare elites, and one up stays till slain',
     'Over 80 bridges, 28 docks, lifts, signposts, graveyards; a ? on the maps for hand-ins',
     'Every boss WoW has in the first 20 dungeons; a zone\'s last rare elites and boss turn up',
     '24 new mounts to buy: Packhorns, Palemanes, Ribbonwings and Prismbacks',

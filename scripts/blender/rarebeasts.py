@@ -5,6 +5,8 @@
 #                  bands about a stone; legs of lapped blades, each longer than the joint it covers. (Again 2026-12-26.)
 #   skelraptor     (raptor) a raptor's bones and nothing else: spine, ribs, a horned skull, claws.
 #   eagle          (vulture) broad feathered wings, a deep-browed head and hooked beak, a fanned tail, yellow talons.
+#   macaw          Aotona (2026-12-28): the eagle's body and wings in blue going to violet at the tips, a parrot's round head, short deep
+#                  black beak and a crest, a long tail.
 #   manawyrm       (wind serpent) a wingless ribbon of a dragon, spined sails down its back, a beaked head with whiskers.
 #   clocksquirrel  (Gnomeregan's strider) a clockwork squirrel in steel, red and brass, its tail a banded drum.
 #   clockrabbit    (Gnomeregan's tank) a clockwork rabbit all of flat plates, yellow-green, steel chevrons on its nape, green-framed
@@ -19,7 +21,7 @@ import elemkit as K, northkit as N
 from elemkit import V, Part, BODY, EYE, rgb, mix, ss
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 OUT, FORM = os.path.abspath(args[1]), args[2]; R = random.Random(5); B = K.blob
-FROM = {'beetle': ('scarab', 'Scarab_Rig'), 'skelraptor': ('raptor', 'Raptor_Rig'), 'eagle': ('vulture', 'Vulture_Rig'), 'manawyrm': ('windserpent', 'WindSerpent_Rig'),
+FROM = {'beetle': ('scarab', 'Scarab_Rig'), 'skelraptor': ('raptor', 'Raptor_Rig'), 'eagle': ('vulture', 'Vulture_Rig'), 'macaw': ('vulture', 'Vulture_Rig'), 'manawyrm': ('windserpent', 'WindSerpent_Rig'),
         'clocksquirrel': ('gnomestrider', 'gnomestrider_Rig'), 'clockrabbit': ('gnometank', 'gnometank_Rig')}
 src, old = FROM[FORM]; K.reopen(f'{args[0]}/{src}.blend', OUT, f'{FORM}_Rig', old); K.POS = .14
 A2, CLAW, LEG, BEAK, HEAD, BAND, TRIM, FEATHER, SPIKE, GUM = 3, 4, 6, 7, 8, 9, 10, 11, 12, 13
@@ -142,7 +144,8 @@ if FORM == 'skelraptor':
         d, m, l = rgb(60, 66, 100), rgb(142, 152, 186), rgb(214, 220, 236); bone = mix(d, m, ss(.05, .75, P.ao)); bone = mix(bone, l, ss(.0, .9, P.up) * .55 + .25 * P.noise(8, 2, 4))
         return P.layer(bone * P.occ, [(SPIKE, mix(m, l, P.g) * P.occ), (CLAW, mix(m, l, P.g)), (EYE, rgb(130, 220, 255) * one(P))])
 
-if FORM == 'eagle':
+if FORM in ('eagle', 'macaw'):
+    MAC = FORM == 'macaw'
     b, bt = soft('body', [((0, .12, 1.34), .25, 1, 1.25, 1.1), ((0, -.08, 1.5), .23, 1.05, 1.05, 1.1), ((0, .34, 1.12), .16, 1, 1.2, .9), ((0, -.22, 1.72), .17, 1, 1, 1.15), ((0, -.33, 1.87), .15, 1, 1.15, .95)], .02, .16)
     K.soft_weights(b, ['hips', 'chest', 'neck_0', 'neck_1', 'neck_2', 'tail_0'], power=5); fe = lambda c, d, L, w, bone, g0=0., g1=1., flat=.22, bend=V((0, 0, -1)), bk=.2: K.tongue(bits, c, d, L, w, FEATHER, bone, bend=bend, bendk=bk, sides=6, rings=5, flat=flat, g0=g0, g1=g1, profile=lambda t: (.55 + .75 * t) if t < .6 else 1.0 * (1 - ((t - .6) / .45) ** 2))
     for S, s in (('L', 1), ('R', -1)):
@@ -163,17 +166,25 @@ if FORM == 'eagle':
         a, b_ = seg(f'thigh.{S}'); c = seg(f'shin.{S}')[1]; e = seg(f'tarsus.{S}')[1]; c = b_.lerp(c, .5); e = c + V((0, -.02, -.07))
         loft(bits, [a, a.lerp(b_, .6), b_, b_.lerp(c, .55)], [.12, .16, .125, .06], BODY, f'thigh.{S}', sides=8); loft(bits, [b_, c, e], [.045, .045, .046], LEG, [f'shin.{S}', f'shin.{S}', f'tarsus.{S}'], sides=7)
         for x, y in ((-.6, -1), (0, -1), (.6, -1), (0, 1)): d = V((x, y, -.15)).normalized(); K.tongue(bits, e, d, .19, .046, LEG, f'toes.{S}', sides=6, rings=4, profile=lambda t: 1 - .4 * t); K.tongue(bits, e + d * .16, d, .17, .038, CLAW, f'toes.{S}', bend=V((0, 0, -1)), bendk=1.4, sides=6, rings=5)
-    for k in range(9): x = (k - 4) / 4; d = V((x * .55, 1, -.42)); fe(seg('tail_0')[0] + V((x * .06, .08, -.02 + .01 * (k % 2))), d, .85 - .12 * abs(x), .085, 'tail_1' if k % 2 else 'tail_0')
+    for k in range(9): x = (k - 4) / 4; d = V((x * .55, 1, -.42)); fe(seg('tail_0')[0] + V((x * .06, .08, -.02 + .01 * (k % 2))), d, (1.3 - .35 * abs(x) if MAC else .85 - .12 * abs(x)), .085, 'tail_1' if k % 2 else 'tail_0')
     for i in range(60):                                                                       # the breast and neck, shingled in feathers
         z = 1.08 + .8 * (i / 59); a = i * 2.4; q = V((math.sin(a), math.cos(a) * .9, .0)); cy = .2 - .55 * ss(1.1, 1.85, z); loc, n = K.hit(bt, V((0, cy, z)) + q, -q)
         if loc: K.tongue(bits, loc - n * .02, V((0, .2, -1)) + n * .3, .19, .06, A2, min(('hips', 'chest', 'neck_0', 'neck_1', 'neck_2'), key=lambda m: K.dist_seg(loc, *seg(m))), sides=5, rings=4, flat=.4, profile=lambda t: 1 - t ** 2)
     H = V((0, -.45, 1.95)); o, ht = soft('head', [((0, -.42, 1.96), .125, 1, 1.25, .9), ((0, -.54, 1.95), .085, .95, 1.1, .9)], .012, .2, 'head', HEAD, .015)
-    loft(bits, [V((0, -.58, 1.96)), V((0, -.68, 1.965)), V((0, -.77, 1.93)), V((0, -.8, 1.85)), V((0, -.785, 1.79))], [(.055, .065), (.052, .062), (.04, .05), (.025, .032), .006], BEAK, 'head', sides=8); K.tongue(bits, V((0, -.56, 1.905)), V((0, -1, -.12)), .2, .042, BEAK, 'jaw', sides=7, rings=5, flat=.6)
+    if MAC:      # a parrot's: the upper beak deep and hooked straight down over the lower, a pale bare face, a crest standing up
+        loft(bits, [V((0, -.56, 1.99)), V((0, -.67, 1.985)), V((0, -.745, 1.92)), V((0, -.755, 1.83)), V((0, -.72, 1.75))], [(.075, .085), (.07, .085), (.05, .06), (.03, .036), .006], BEAK, 'head', sides=8); loft(bits, [V((0, -.55, 1.9)), V((0, -.63, 1.865)), V((0, -.67, 1.84))], [(.06, .05), (.05, .045), .012], BEAK, 'jaw', sides=8)
+        for k in range(7): K.tongue(bits, V(((k % 3 - 1) * .03, -.47 + .035 * k, 2.06 - .004 * k)), V(((k % 3 - 1) * .15, .25 + .12 * k, 1)), .3 - .02 * k, .04, HEAD, 'head', sides=5, rings=5, flat=.5, bend=V((0, 1, -.3)), bendk=.7)
+    else: loft(bits, [V((0, -.58, 1.96)), V((0, -.68, 1.965)), V((0, -.77, 1.93)), V((0, -.8, 1.85)), V((0, -.785, 1.79))], [(.055, .065), (.052, .062), (.04, .05), (.025, .032), .006], BEAK, 'head', sides=8); K.tongue(bits, V((0, -.56, 1.905)), V((0, -1, -.12)), .2, .042, BEAK, 'jaw', sides=7, rings=5, flat=.6)
     for s in (1, -1): K.ellipsoid(bits, V((.082 * s, -.53, 1.985)), (.018, .026, .022), EYE, 'head', seg=8, rings=6, g=1); K.tongue(bits, V((.075 * s, -.6, 2.0)), V((.15 * s, 1, .22)), .2, .032, HEAD, 'head', sides=6, rings=5, flat=.6)
     for k in range(5): K.tongue(bits, V(((k - 2) * .035, -.33, 2.03)), V(((k - 2) * .2, 1, .15)), .24, .045, HEAD, 'head', sides=5, rings=4, flat=.5)
     def paint(P):
         d, m, l = rgb(104, 82, 58), rgb(176, 146, 106), rgb(226, 204, 164); s = P.strands(10, 9, (1, .3, 1), 24); f = mix(mix(d, m, ss(.0, .5, P.g)), l, ss(.35, 1, P.g) * .4 + .2 * s); q = mix(mix(l, m, ss(0, .45, P.g)), d * .75, ss(.45, .95, P.g)) * (.9 + .15 * s)
         yel = mix(rgb(156, 96, 20), rgb(246, 190, 60), ss(-.4, .8, P.up)); return P.layer(P.fur(d, m, l) , [(A2, f * P.occ), (FEATHER, q * P.occ), (HEAD, mix(l * .8, rgb(244, 236, 214), ss(-.3, .8, P.up)) * P.occ), (BEAK, mix(yel, rgb(60, 46, 40), ss(.6, 1, P.g) * .7)), (LEG, yel * P.occ), (CLAW, mix(rgb(30, 26, 28), rgb(110, 100, 96), P.g)), (EYE, rgb(255, 214, 80) * one(P))])
+    def parrot(P):
+        d, m, l = rgb(6, 40, 92), rgb(24, 106, 178), rgb(90, 188, 226); s = P.strands(10, 9, (1, .3, 1), 24); cy, vi = rgb(70, 206, 216), rgb(150, 44, 190); f = mix(mix(d, m, ss(.0, .5, P.g)), l, ss(.35, 1, P.g) * .5 + .2 * s); q = mix(mix(mix(m, cy, ss(0, .3, P.g)), vi, ss(.38, .6, P.g)), rgb(196, 90, 226), ss(.8, 1, P.g) * .5) * (.88 + .2 * s)
+        q = np.where(P.y > .6, mix(m, d, ss(.5, 1, P.g)) * (.9 + .2 * s), q)      # (the tail blue)
+        return P.layer(P.fur(d, m, l), [(A2, f * P.occ), (FEATHER, q * P.occ), (HEAD, mix(m, l, ss(-.2, .9, P.up)) * P.occ), (BEAK, mix(rgb(22, 24, 30), rgb(96, 100, 110), ss(-.2, .9, P.up))), (LEG, mix(rgb(50, 54, 62), rgb(130, 136, 146), ss(-.4, .8, P.up)) * P.occ), (CLAW, mix(rgb(20, 20, 24), rgb(80, 82, 90), P.g)), (EYE, rgb(250, 226, 130) * one(P))])
+    if MAC: paint = parrot
     strength = .4
 
 if FORM == 'manawyrm':
