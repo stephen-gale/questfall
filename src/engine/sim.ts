@@ -2628,6 +2628,8 @@ export function objectives(s: State, mobs = true): Vec[] {
 function riftGoals(s: State): Vec[] {
   const r = s.rift!, z = zone(s.worldSeed), boss = s.boss === null ? undefined : s.enemies.find(e => e.id === s.boss && alive(e));
   if (r.home) return [{ ...r.home }];
+  const f = s.fight, pads = padsHere(s);
+  if (pads && f && !!f.frozen !== !!f.over) return [{ ...pads[f.over ? 1 : 0] }]; // (off to their ship, or home from it, by rocket pack)
   const last = guardianIn(r.zone), state = new Map(s.camps.map(c => [c.id, c]));
   const left = z.camps.filter(c => c.boss && c.enemies[0] !== last && state.get(c.id)?.status !== 'cleared' && state.get(c.id)?.down?.[0] === undefined && !r.left?.includes(c.id));
   if (left.length) return left.map(c => { const e = s.enemies.find(e => e.camp === c.id && e.slot === 0 && alive(e)); return e ? { ...e.pos } : { x: c.x, z: c.z }; });

@@ -108,7 +108,7 @@ export const BOSS_LORE: Record<GuardianId, string> = {
   grilek: `A Troll so savage that he hacked off his own arm to use as a club, certain that the gods would let it grow back. They were offended and did not. He has been dead a long time and is still swinging.`,
   hazzarah: `A seer who saw so many terrible futures that he stopped being able to sleep. His ghost gives the dreams away to anybody who comes near enough.`,
   renatakki: `Called Renataki of the Thousand Blades. For him pain was a pleasure and murder an art. You will not see his ghost arrive.`,
-  wushoolay: `The storm witch of the four spirits. She tested her lightning on whoever was nearest, for the crime of not being lightning. The Zandalar call her back with a pinch of madness, and she takes up exactly where she left off.`,
+  wushoolay: `A great fighter who bristled with the power of storms, and was hated for it when he was alive. Now he is one of the four ghosts of the Edge of Madness, and a lightning cloud follows him about like a dog.`,
   gahzranka: `Something vast that lives in the river. It cannot be reached and does not come out by itself, but it is very partial to a mudskunk on a hook. Nat Pagle worked that out and has not fished there since.`,
   jindoo: `Witch doctor to the blood god. His totems steal minds, his curses show you the shades that everybody else is being killed by, and he laughs the whole way through.`,
   hakkarr: `The Soulflayer, a god of blood who raised the Gurubashi to an empire and asked for hearts in return, more each year. They drove him out of the world once. Every Priest still living in the city lends him some of their strength.`,

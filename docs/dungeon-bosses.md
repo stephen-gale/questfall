@@ -1,6 +1,6 @@
 # The dungeons' other bosses
 
-Steve, 2026-12-28: "Yes do all", to building every other boss WoW has in the 58 smaller dungeons, which had only their last. The raids have had theirs since they were built.
+Steve, 2026-12-28: "Yes do all", to building every other boss WoW has in the 58 smaller dungeons, which had only their last. The raids have had theirs since they were built, but for four found that day (`docs/raid-encounters.md`; their list: `scripts/wow-maps/raidbosses.txt`).
 
 - **The list is WoW's own**: each dungeon's encounters, in order, with the bosses its journal leaves out but players know (Techbot, Sneed's Shredder). It is `scripts/wow-maps/dungeonbosses.txt`; `src/engine/dungeonbosses.test.ts` fails if one named there isn't in his dungeon, or a dungeon has no list.
 - **Looks**: each beside his own WoW picture. Whoever is of a kind we have stands on that kind's body, a third taller, in his own colours (`scripts/guardian_tints.py`); people are the players' own figures, dressed by `scripts/blender/dungeonmen.py`.

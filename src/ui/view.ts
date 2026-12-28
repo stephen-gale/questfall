@@ -18,7 +18,7 @@ import { Lean, Twist, give, giveWay, tip, type Give } from './poise';
 import { Sheath } from './sheath';
 import { Portal } from './portal';
 import { decksNear, heightAt, inTar, onDeck, prepareTerrain, setTerrain, sunk, wetAt, withTerrain } from './terrain';
-import { askedBy, flightBearing, flightSeed, hearthSpot, homeOf, inbound, questDef, zoneRect } from '../engine/sim';
+import { padsHere, askedBy, flightBearing, flightSeed, hearthSpot, homeOf, inbound, questDef, zoneRect } from '../engine/sim';
 import { ABILITIES, shownHit, ARPG, CHANNELS, FLIGHT, TWIN, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import { rareNamed } from '../engine/rares';
@@ -1706,7 +1706,7 @@ export class View {
     { const d = this.fx.dings, red = this.playerFlash > 0; flash(this.player, red ? 0.9 : d.shine, red ? 0xff2020 : d.colour); } // (hurt, red; a ding's light on them)
 
     this.looks.begin(); this.looks.aura(cur, px, pz, realDt);
-    this.drawPet(prev, cur, alpha, dt, realDt);
+    this.drawPet(prev, cur, alpha, dt, realDt); this.drawPads(cur);
     this.companion.update(this.companionOut, cur, px, pz, dt);
     this.rivalAhead(cur);
     if (this.gasMesh?.visible && !this.enemies.get(this.gasBy)?.ways?.now) this.gasMesh.visible = false; // (its giant gone, or set upon)
@@ -2307,6 +2307,14 @@ export class View {
     this.rivalKey = key; requestMob(key); if (n.who.cls === 'druid') requestMob('bear');
   }
   private rivalKey = '';
+  /** The gunships' two rocket packs, lit while there's one to take: yours with your guns frozen, theirs once their mage is dead. */
+  private pads: THREE.Mesh[] = [];
+  private drawPads(s: State) {
+    const f = s.fight?.boss === 'overlord' ? s.fight : null, at = padsHere(s), lit = !f || !at || !!f.frozen === !!f.over ? -1 : f.over ? 1 : 0;
+    if (lit < 0) { for (const p of this.pads) p.visible = false; return; }
+    if (!this.pads.length) { this.pads = [0, 1].map(() => this.pool(2.6, 0xffa040, 0.6)); this.scene.add(...this.pads); }
+    this.pads.forEach((p, k) => { p.visible = k === lit; p.position.set(at![k].x, 0.06, at![k].z); (p.material as THREE.MeshBasicMaterial).opacity = 0.55 + 0.3 * Math.sin(this.time * 4); });
+  }
 
   /** The Hunter's pet: made when it's out (again if she tames another), running, biting, lying where it fell. */
   private drawPet(prev: State, cur: State, alpha: number, dt: number, realDt: number) {

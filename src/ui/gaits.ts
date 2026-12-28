@@ -859,6 +859,7 @@ export const GAITS: Partial<Record<EnemyType, Gait>> = {
   worgencaster: { walk: 0.749, jog: 1.92, run: 3.519, dips: null, lie: -0.223, lie2: 0, lean: 0.04 },
   wraith: { walk: 0, jog: 0, run: 0, dips: null, lie: 0.082, lie2: 0, lean: 0.04 },
   wretched: { walk: 0.627, jog: 1.629, run: 3.398, dips: null, lie: -0.202, lie2: -0.023, lean: 0.04 },
+  wushoolay: { walk: 0.424, jog: 1.011, run: 2.221, dips: null, lie: -0.059, lie2: -0.065, lean: 0.04 },
   wyrm: { walk: 0, jog: 0, run: 1.019, dips: null, lie: -0.071, lie2: 0, lean: 0.04 },
   wyrmkin: { walk: 0, jog: 0, run: 0.62, dips: null, lie: 0, lie2: 0, lean: 0.07 },
   wyrmthalak: { walk: 0, jog: 0, run: 0.519, dips: null, lie: 0, lie2: 0, lean: 0.04 },

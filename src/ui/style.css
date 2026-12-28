@@ -282,6 +282,15 @@ body.menu #castbar { display: none; }
 #target .bar { position: relative; height: 14px; border-radius: 2px; background: var(--trough); border: 0; box-shadow: var(--bezel); overflow: hidden; }
 #target .bar i { position: absolute; right: 0; top: 0; bottom: 0; background: var(--bar-hp); transition: width .15s ease-out; } /* (drains toward the portrait, mirrored) */
 #target .bar span { position: absolute; inset: 0; display: grid; place-items: center; font: 10px var(--body); color: #fff; text-shadow: var(--outline); }
+/* A raid's fight that isn't one boss: its name, and how far on it is (green, the dragon being healed). */
+#encounter { position: fixed; left: var(--pad); top: calc(env(safe-area-inset-top) + var(--pad) + 60px); width: 232px; padding: 5px 8px 7px; display: grid; gap: 4px; border-radius: 4px; background: linear-gradient(90deg, #000b, #0007 75%, transparent); pointer-events: none; z-index: 2; }
+#encounter[hidden], body.menu #encounter, #encounter small:empty { display: none; }
+#encounter b { font: 13px var(--title); color: #ffd87a; text-shadow: var(--outline); }
+#encounter .bar { position: relative; height: 15px; border-radius: 2px; background: var(--trough); box-shadow: var(--bezel); overflow: hidden; }
+#encounter .bar i { position: absolute; inset: 0; transform-origin: 0 50%; background: var(--sheen), linear-gradient(#c8372a, #8f1c14 55%, #5a0f0a); transition: transform .35s ease-out; }
+#encounter.heal .bar i { background: var(--bar-hp); }
+#encounter .bar span { position: absolute; inset: 0; display: grid; place-items: center; font: 10px var(--body); color: #fff; text-shadow: var(--outline); }
+#encounter small { font: 12px var(--body); color: #bfeaff; text-shadow: var(--outline); }
 /* WoW's red error line near the top. */
 #err { position: fixed; left: 20px; right: 20px; top: 21%; text-align: center; font: 16px var(--body); color: #ff2020; text-shadow: var(--outline); opacity: 0; pointer-events: none; z-index: 4; }
 #err.show { animation: errfade 1.6s ease-out forwards; }

@@ -1551,10 +1551,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Fel Lightning', look: 'storm', every: 8, time: 1.5, radius: 6.5, hit: 1.4 },
     { kind: 'call', name: 'Infernal Eruption', look: 'fire', at: [0.7, 0.35], type: 'infernal', n: 1 }] },
   // the Trial of the Crusader's Gorgrim Shadowcleave, of the Horde's champions.
-  gorgrim: { zone: 'trialcrusader', room: true, name: 'Gorgrim Shadowcleave', base: 'giant', escort: 'champwarrior', def: { hp: 2700, damage: 45, radius: 0.71, reach: 2.6, windup: 1, speed: 3.9, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
-    { kind: 'charge', name: 'Death Grip', look: 'frost', every: 8, time: 0.9, from: 5, hit: 1.4 },
-    { kind: 'nova', name: 'Icebound Strike', look: 'frost', every: 9, time: 1.5, radius: 6, hit: 1.5 },
-    { kind: 'bolt', name: 'Death Coil', look: 'storm', every: 6, time: 1.4, hit: 1.4, shot: 'shadow', speed: 14 }] },
+  gorgrim: { zone: 'trialcrusader', room: true, name: 'Gorgrim Shadowcleave', base: 'giant', escort: 'champwarrior', def: { hp: 2700, damage: 45, radius: 0.71, reach: 2.6, windup: 1, speed: 3.9, clipAttack: '1H_Melee_Attack_Chop' }, moves: [] }, // (he fights in encounters.ts)
   // the Trial of the Crusader's Fjola Lightbane.
   fjola: { zone: 'trialcrusader', room: true, name: 'Fjola Lightbane', base: 'vrykulmaiden', escort: 'champpriest', def: { hp: 2700, damage: 43, radius: 1.25, reach: 4.1, windup: 1.05, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
     { kind: 'bolt', name: 'Light Vortex', look: 'fire', every: 6, time: 1.4, hit: 1.4, shot: 'lightning', speed: 15 },
@@ -1582,11 +1579,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Frostbolt Volley', look: 'frost', every: 9, time: 1.8, radius: 7, hit: 1.4 },
     { kind: 'call', name: 'Rise Up, Servants', look: 'storm', at: [0.7, 0.35], type: 'cultzealot', n: 2 }] },
   // Icecrown Citadel's High Overlord Saurfang, on his gunship.
-  overlord: { zone: 'icecrowncitadel', room: true, name: 'High Overlord Saurfang', base: 'giant', escort: 'orc', def: { hp: 2900, damage: 45, radius: 0.71, reach: 2.7, windup: 1.05, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
-    { kind: 'charge', name: 'Cleaving Rush', look: 'earth', every: 9, time: 1.0, from: 5, hit: 1.5 },
-    { kind: 'bolt', name: 'Rocket Artillery', look: 'fire', every: 7, time: 1.4, hit: 1.5, shot: 'fireball', speed: 13 },
-    { kind: 'nova', name: 'Battle Fury', look: 'fire', every: 12, time: 1.9, radius: 7.5, hit: 1.5 },
-    { kind: 'call', name: 'Reavers, Attack!', look: 'blood', at: [0.7, 0.35], type: 'orc', n: 2 }] },
+  overlord: { zone: 'icecrowncitadel', room: true, name: 'High Overlord Saurfang', base: 'giant', escort: 'orc', def: { hp: 2900, damage: 45, radius: 0.71, reach: 2.7, windup: 1.05, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [] }, // (he fights in encounters.ts)
   // Icecrown Citadel's Deathbringer Saurfang.
   saurfang: { zone: 'icecrowncitadel', room: true, name: 'Deathbringer Saurfang', base: 'giant', escort: 'fleshbeast', def: { hp: 3050, damage: 46, radius: 0.71, reach: 2.8, windup: 1.1, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
     { kind: 'nova', name: 'Blood Nova', look: 'blood', every: 9, time: 1.7, radius: 7.5, hit: 1.5 },

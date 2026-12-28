@@ -100,7 +100,8 @@ A boss with no row of his own in `LAIRS` fights on his hall's plain floor: most 
 | | Saviana, Baltharus, Zarithrian | seen: Saviana Ragefire.jpg, General Zarithrian.jpg | red woodland | red woodland |
 | Icecrown Citadel | Lord Marrowgar | seen: Icecrown Citadel entrance.jpg, Icecrown Citadel Interior.jpg | the Spire: dark blue steel, kneeling giants, a great round inlay | the same |
 | | Lady Deathwhisper | seen: Oratory of the Damned.jpg | violet glass over an altar, statues, a round inlay | the same |
-| | High Overlord Saurfang | seen: Orgrim's Hammer ICC.jpg, Skybreaker deck.jpg | a gunship's plank deck, an iron grating, a cabin with lit windows, the envelope over it | the same |
+| | The Gunship Battle | seen: Orgrim's Hammer ICC.jpg, Skybreaker deck.jpg, Skybreaker-sideview.jpg | two plank decks side by side over the drop, an iron grating, cannons along the rails, a cabin with lit windows, the envelope over it | the same, both ships |
+| | Valithria | seen: Valithria Dreamwalker dragon.jpg | a green dragon lying in a ring of blue light on frosted steel | the same |
 | | Deathbringer Saurfang | seen: Deathbringer's Rise.jpg | a teal-lit terrace before a spiked door | the same |
 | | Festergut, Rotface | seen: Plagueworks - Festergut.jpg, Plagueworks - Rotface.jpg | vats of orange and of green, bone posts, blue slabs with an inlay | the same |
 | | Putricide | seen: Putricide's Laboratory of Alchemical Horrors and Fun.jpg | two great flasks, green glass, tables of phials | the same |

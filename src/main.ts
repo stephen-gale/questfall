@@ -18,7 +18,7 @@ import { mightOf, debuffTime, allDone, campsOf, capitals, questMats, wayToBoard,
 import { DebuffRow, runningOut, type Debuffed } from './ui/debuffRow';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, sceneKind, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
-import { CITIES, CITY_LABEL, cityName, cityOf, cityless, homeSide, seedFor, sideOf, type City } from './engine/sides';
+import { CITIES, CITY_LABEL, cityName, cityOf, cityless, homeSide, otherSide, seedFor, sideOf, type City } from './engine/sides';
 import { isRift } from './engine/maps';
 import { scapeOf } from './ui/soundscape';
 import { BIOME_LABEL, settlementName } from './engine/names';
@@ -28,6 +28,7 @@ import { offLimits } from './engine/maps/pact';
 import { contactOf, giverOf, inWordsOf, questStory, riserOf, slayLine, wardenOf, type Person } from './engine/story';
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
+import { SHIPS, fightName } from './engine/encounters';
 import { GUARDIANS, guardianIn } from './engine/guardians';
 import { shownHealth, shownWeapon, XP_LIT, SHARED, PROFESSIONS, REPUTATION, RIVAL, RIFT, ZONE_TOP, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { TREE_BACK, talentIcon } from './ui/talentIcons';
@@ -2820,6 +2821,17 @@ async function start() {
     if (!targetEl.hidden) tgtDebuffs.show(e.id, debuffsOn(e));
     tface.tick();
   };
+  /** A raid's fight that isn't one boss (encounters.ts): its bar, once it's begun. */
+  const encEl = $('encounter'), encName = encEl.querySelector('b')!, encFill = encEl.querySelector('i')!, encPart = encEl.querySelector('span')!, encSay = encEl.querySelector('small')!;
+  const drawEncounter = () => {
+    const f = state.fight, on = !!f?.on && state.phase === 'fight';
+    if (encEl.hidden === on) encEl.hidden = !on;
+    if (!on) return;
+    encEl.classList.toggle('heal', f!.boss === 'valithria');
+    write(encName, fightName(f!.boss, otherSide(sideOf(state.townSeed)))); write(encPart, `${Math.ceil(f!.hp * 100 - 0.01)}%`);
+    write(encSay, f!.frozen && !f!.over ? 'Cannons frozen: take a rocket pack' : f!.over ? (f!.frozen ? `Slay the ${SHIPS[otherSide(sideOf(state.townSeed))].mage}` : 'Take a rocket pack back') : '');
+    const to = `scaleX(${f!.hp.toFixed(3)})`; if (encFill.style.transform !== to) encFill.style.transform = to;
+  };
   const tgtDebuffs = new DebuffRow($('tdebuffs'), 1.3);
   /** An enemy's debuffs for its row: how many times over each is on (Sunder Armor and its twins), and how long it has left. */
   const debuffsOn = (e: State['enemies'][number]): Debuffed[] => view.debuffsOf(e.id).map(id =>
@@ -3353,7 +3365,7 @@ async function start() {
     const oh = view.overHead(), clear = framesFoot() - Math.max(fanTop, arcTop) - FRAMES_CLEAR; // (and over the joystick's arc on a tablet)
     frames.style.transform = `translateY(${Math.round(clear)}px)`;
     castbar.style.transform = `translate(${Math.round(oh.x - 70)}px, ${Math.round(oh.y - 30)}px)`; // (over his head)
-    drawTarget(tgt); drawDebuffPops(); drawPlates(tgt); drawLootNames(realDt);
+    drawTarget(tgt); drawEncounter(); drawDebuffPops(); drawPlates(tgt); drawLootNames(realDt);
     placeLoot(lootBtn);
     // The style button: once there's a second style to switch to; it shows the style in use.
     const styles = stylesOf(state.kit, state.level, state.skills);
