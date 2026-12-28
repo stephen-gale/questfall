@@ -5,6 +5,7 @@
 #   gnoll           Riverpaw Gnoll: cream and spotted, a dark crest, a spiked shoulder, green bracers and breeches, a broad blade
 #   gnollmystic     Riverpaw Mystic: a green hood over the eyes, strung teeth, a bone shoulder, a long green cloth, a wand of bone
 #   gnollbrute      Redridge Brute: orange crest and mask, a spiked steel shoulder and collar, blue breeches, an iron maul
+#   slaveworker     the Slave Workers of the Searing Gorge: orange, a black crest, a buckled strap across a bare chest, empty hands
 #   kobold          Kobold Miner: pink snout and whiskers, a ruff, a candle, red gloves and breeches, a great yellow pack, a pick
 #   rockcaller      Kobold Geomancer: blue dungarees, dark gloves, a dark beard, a stick
 #   furbolg         Thistlefur Avenger: shaggy brown, blue feathers bound at the ears, a necklace of claws, a teal cloth. Coat: deadwood
@@ -102,6 +103,15 @@ def gnoll_(name, kind, coat, big=1.0, boss=None, over=None):      # boss, over: 
 
 @form
 def gnoll(): gnoll_('Gnoll', 'gnoll', dict(fur=((70, 40, 22), (152, 104, 66), (206, 162, 116)), pale=((112, 84, 62), (196, 168, 138), (238, 220, 194)), spot=(52, 26, 16), crest=((26, 12, 10), (74, 34, 24), (130, 72, 48)), cloth=((38, 42, 14), (88, 94, 40), (142, 146, 80)), breech=((52, 48, 24), (112, 104, 60), (166, 156, 104))))
+@form
+def slaveworker():
+    def strap(m):      # no plate and no blade: a strap over the left shoulder, buckled at the breast, and the belt's own great buckle
+        CH, HP = m.CH, m.HP
+        for y, sg in ((-4, 1), (4, -1)):
+            pts = [K.hit(m.btree, V((0.3 - 0.62 * t, y, CH.z + 0.2 - 0.5 * t)), V((0, sg, 0)))[0] for t in np.linspace(0, 1, 9)]; pts = [p + V((0, -0.025 * sg, 0)) for p in pts if p is not None]; len(pts) > 2 and cord(m, pts, 0.036, LEATHER, 'chest')
+        for x_, z_ in ((0.12, 0.06), (-0.04, -0.07)): p = m.front(x_, CH.z + z_); p is not None and m.ball(p + V((0, -0.05, 0)), (0.04, 0.02, 0.04), METAL, 'chest', g=0.9, seg=8, rings=5)
+        f = m.front(0, HP.z + 0.1) or HP; ring(m.bits, f + V((0, -0.06, 0)), V((0, 1, 0)), 0.075, 0.03, 0.022, METAL, 'hips', sides=8)
+    gnoll_('Slaveworker', 'gnoll', dict(fur=((84, 36, 8), (196, 104, 34), (244, 164, 78)), pale=((104, 70, 40), (190, 142, 94), (236, 202, 154)), spot=(44, 18, 8), crest=((14, 12, 14), (44, 42, 46), (112, 110, 114)), cloth=((100, 84, 64), (190, 174, 148), (238, 228, 206)), breech=((44, 36, 8), (108, 92, 30), (168, 150, 70)), leather=((52, 16, 8), (120, 50, 28), (180, 96, 62))), boss=strap)
 @form
 def gnollmystic(): gnoll_('Gnollmystic', 'mystic', dict(fur=((60, 38, 26), (138, 102, 74), (194, 160, 126)), pale=((104, 88, 74), (184, 168, 148), (232, 220, 202)), spot=(50, 28, 20), crest=((30, 14, 8), (84, 40, 22), (150, 82, 44)), cloth=((36, 62, 18), (92, 134, 52), (160, 192, 104)), breech=((50, 44, 28), (106, 94, 64), (158, 144, 106)), leather=((40, 34, 16), (96, 84, 48), (156, 140, 92))))
 @form

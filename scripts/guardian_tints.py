@@ -567,61 +567,29 @@ COATS = {
     # Northrend's ordinary mobs who share a body with an older one (2026-12-23).
     # Sapphire wasps: deep blue shells, violet undersides.
     # The kinds nobody had checked for (2026-12-28; scripts/wow-maps/passed.txt), each from its own zone's picture.
-    # Lake, Sawfin and Hooktooth Frenzies: blue flanks, a yellow face and belly, red-edged fins.
-    'frenzy_gold': ('frenzy', [
-        (dict(hue=(8, 50), sat=(.45, 1)), ['3c0c10', 'b4202c', 'f0b818', 'fff070'], 1.1),
-        (dict(hue=(125, 172), sat=(.2, 1), val=(.45, 1)), ['5c3c04', 'c89410', 'f8d838', 'fff8a0'], 1),
-        (dict(hue=(125, 200), sat=(.2, 1)), ['040c30', '1030a0', '2860e0', '80b8ff'], 1.3)]),
-    # Drakkari Frenzies: coral, the back and fins violet.
-    'frenzy_coral': ('frenzy', [
-        (dict(hue=(8, 50), sat=(.45, 1)), ['401008', 'a83824', 'e87050', 'ffc0a0'], 1.1),
-        (dict(hue=(125, 172), sat=(.2, 1), val=(.45, 1)), ['584048', 'a08088', 'd8b8b8', 'fff0e8'], 1),
-        (dict(hue=(125, 200), sat=(.2, 1)), ['140c30', '382080', '6040b8', 'b098e8'], 1.3)]),
-    # Shimmerscale Eels: dark green scales, pale ice fins.
-    'eel_shimmer': ('eel', [
-        (dict(hue=(215, 262), sat=(.45, 1)), ['04140c', '184030', '346850', '88b8a0'], 1.1),
-        (dict(hue=(255, 340), sat=(.08, 1)), ['3c7c88', '7cc0c8', 'c0ecf0', 'f4ffff'], 1)]),
-    # The Eyes of Culuthas: slate blue, violet eyes and crest.
-    'beholder_blue': ('beholder', [
-        (dict(hue=(335, 20), sat=(.35, 1)), ['0a1024', '28406c', '4c6c98', '90b4d0'], 1.1),
-        (dict(hue=(340, 40), sat=(.05, .35), val=(0, .5)), ['140830', '402080', '7848b8', 'b088e8'], 1.2),
-        (dict(sat=(0, .2), val=(.8, 1)), ['8020e0', 'c060ff', 'f0c0ff'], 1)]),
-    # Arctic Grizzly Cubs: white.
-    'bearcub': ('bear', [(dict(hue=(10, 45), sat=(.2, 1)), ['5c544c', 'a89c90', 'e0d8cc', 'fffaf0'], 1.3)]),
-    # Agitated Orc Spirits: an orc in one pale blue.
-    'orcspirit': ('orc', [(dict(), ['0c2438', '386888', '80b8d0', 'e8faff'], 1.1)]),
-    # Wandering Shadows, Blightguards and the Eyes of Dar'Khan: black smoke, pale eyes.
-    'shade': ('voidwraith', [(dict(sat=(0, .2), val=(.85, 1)), ['c0a020', 'f0d040', 'fff0a0'], 1), (dict(), ['060605', '1c1c18', '38372f', '5c5a4e'], 1)]),
-    'bear_icepaw': ('bear', [(dict(hue=(10, 45), sat=(.2, 1)), ['3c3834', '948c80', 'd8d0c4', 'f8f4ec'], 1.3)]),
-    'hydra_orange': ('akumei', [(dict(hue=(15, 45), sat=(.4, 1)), ['8c5c18', 'd8a040', 'f8d880'], 1), (dict(sat=(0, .25)), ['3c1404', '9c480c', 'e08424', 'f8c468'], 1.05)]),
-    'rockelemental_jade': ('rockelemental', [(dict(hue=(20, 50), sat=(.7, 1), val=(.6, 1)), ['a83c04', 'f09018', 'ffe070'], 1), (dict(), ['04201c', '105048', '24947c', '74d0b0'], 1.1)]),
-    'footpad_dalaran': ('footpad', [(dict(hue=(20, 42), sat=(.7, 1), val=(.35, 1)), ['3c0c58', '8024a8', 'b860d8'], 1), (dict(hue=(195, 260), sat=(.15, 1)), ['1c0830', '4c1878', '8038b0', 'd0b8dc'], 1.4)]),
-    'durnholde_deserter': ('durnholde', [(dict(hue=(195, 260), sat=(.12, 1)), ['1c140c', '5c4830', '9c845c', 'dcd0b0'], 1.25)]),
-    'ghoul_ravenclaw': ('ghoul', [(dict(), ['1c0404', '64140c', 'a83420', 'd89078'], 1.1)]),
-    'lioness_crag': ('lioness', [(dict(hue=(15, 45), sat=(.35, 1)), ['54280a', '9c5c1c', 'c8842c', 'e8b860'], .92)]), # (spotted: SPOTS)
-    'scarletpeasant_farmer': ('scarletpeasant', [(dict(hue=(10, 35), sat=(.15, 1), part=1), ['2c3c5c', '5078a0', 'a8c0d4', 'e8ecec'], .95), (dict(hue=(200, 260)), ['14100a', '40341c', '78683c', 'b0a070'], 1.3)]),
-    'scarletpeasant_deckhand': ('scarletpeasant', [(dict(hue=(10, 35), sat=(.15, 1), part=1), ['6c1414', 'a83028', 'e0d0c0', 'fcf8f0'], 1), (dict(hue=(200, 260)), ['180806', '481c14', '84402c', 'b87850'], 1.3)]),
-    'shivarra_destiny': ('shivarra', [(dict(hue=(195, 260), sat=(.3, 1)), ['14060a', '40141c', '782c34', 'b8686c'], 1.1), (dict(hue=(65, 130), sat=(.4, 1), val=(.7, 1)), ['b82404', 'f87010', 'ffd870'], 1)]),
-    'lostone_tuurem': ('lostone', [(dict(hue=(15, 45), sat=(.5, 1)), ['0c0c18', '28284c', '4c4c84', '8088b4'], 1.1), (dict(hue=(25, 70), sat=(.1, .5)), ['0c1018', '2c3440', '545c70', '8c94a8'], 1)]),
-    'clefthoofcalf': ('clefthoof', [(dict(), ['0c0604', '38201a', '6c4838', 'a88870'], 1)]),
-    'chimaera_bladewing': ('chimaera', [(dict(hue=(20, 55), sat=(.35, 1)), ['1c2404', '586c0c', '98a828', 'dce070'], 1), (dict(hue=(200, 290), sat=(.05, 1)), ['0c1004', '2c3810', '586828', '94a050'], 1.3), (dict(hue=(335, 20), sat=(.3, 1)), ['140c04', '3c2c0c', '6c541c'], 1.3)]),
-    'woodbandit_wyrmcult': ('woodbandit', [(dict(hue=(48, 110), sat=(.25, 1)), ['180608', '481418', '7c2c2c', 'a85c50'], 1.5), (dict(hue=(340, 10), sat=(.5, 1)), ['0c0808', '2c1818', '483030'], .9), (dict(hue=(200, 250), sat=(.05, 1)), ['14100e', '3c302c', '786458', 'b09c88'], 1)]),
-    'fleshbeast_fiend': ('fleshbeast', [(dict(hue=(265, 325), sat=(.3, 1)), ['04060c', '141c30', '2c3850', '586884'], 1), (dict(hue=(325, 12), sat=(.4, 1)), ['0c0a14', '28243c', '6c2434', 'c03030'], .85)]),
-    'golemling_fel': ('golemling', [(dict(hue=(5, 62), sat=(.45, 1)), ['082c02', '1c7004', '48b80c', 'a8f030'], .85)]),
-    'gnomebot_sentry': ('gnomebot', [(dict(hue=(190, 250), sat=(.08, 1)), ['3c0c04', 'a83410', 'e87028', 'ffc080'], 1.2)]),
-    'harvestgolem_collector': ('harvestgolem', [(dict(hue=(20, 160), sat=(.2, 1)), ['0c0e14', '282e3c', '4c5466', '8890a0'], .85), (dict(hue=(200, 225), sat=(.3, 1)), ['14181f', '343c4c', '5c6478'], 1)]),
-    'rhinocalf': ('rhino', [(dict(hue=(195, 260), sat=(.1, 1)), ['1a120e', '463630', '766050', 'a69078'], 1.05), (dict(sat=(0, .3), val=(0, .72)), ['1a120e', '4c3a30', '806a58', 'b4a08a'], 1.1)]),
-    'crusader_scourged': ('crusader', [(dict(hue=(340, 18), sat=(.5, 1)), ['040c24', '142c64', '2c549c', '80a0d0'], 1.1), (dict(hue=(8, 40), sat=(.15, .5), val=(.6, 1)), ['40483c', '84907c', 'b8c4b0'], .95)]),
-    'turtle_sand': ('turtle', [(dict(hue=(185, 230), sat=(.2, 1)), ['34302a', '78705e', 'aca48c', 'dcd8c4'], 1.1), (dict(hue=(40, 90), sat=(.3, 1)), ['241c14', '5c4c3c', '907c68', 'c4b4a0'], 1)]),
-    'vulture_crow': ('vulture', [(dict(hue=(345, 45), sat=(.25, 1)), ['060608', '181a20', '34363e', '5c6068'], .9), (dict(val=(0, .7)), ['040406', '101218', '282c34', '50545c'], 1)]),
-    'drake_emerald': ('drake', [(dict(hue=(335, 25), sat=(.3, 1)), ['04240c', '0c6c34', '2cb468', '98f0b8'], 1.4), (dict(), ['0c3018', '3c8c58', '90dca0', 'e0ffe4'], 1.05)]),
-    'plaguebrewer_technician': ('plaguebrewer', [(dict(hue=(225, 330), sat=(.12, 1)), ['0c1008', '2c3420', '58644a', '949c78'], 1.2), (dict(hue=(12, 40), sat=(.5, 1)), ['1c1408', '4c3c1c', '80682c'], 1)]),
-    'mossflayer_drakuru': ('mossflayer', [(dict(hue=(300, 60), sat=(.03, 1)), ['081420', '1c4458', '40849c', '94c8d0'], 1.1)]),
-    'ooze_mamtoth': ('ooze', [(dict(hue=(70, 140), sat=(.3, 1)), ['1c3050', '4c6c98', '88a8cc', 'd0e8f8'], 1)]),
-    'runeconstruct_drakkari': ('runeconstruct', [(dict(hue=(190, 240), sat=(.4, 1)), ['60c8d8', 'b8f8ff', 'ffffff'], 1), (dict(), ['140c08', '442c20', '7c5844', 'b89880'], 1.15)]),
-    'windserpent_quetz': ('windserpent', [(dict(hue=(80, 170), sat=(.3, 1)), ['0c0a0a', '3c3230', '9c8c7c', 'f0e8dc'], 1.25), (dict(hue=(30, 80), sat=(.2, 1)), ['544438', 'a89480', 'e4dccc'], 1)]),
-    'satyrcaster_unbound': ('satyrcaster', [(dict(hue=(230, 290), sat=(.3, 1)), ['1c2034', '505c80', '98a4c8', 'e8ecfc'], 1.2)]),
-    'serpent_sandfury': ('serpent', [(dict(hue=(0, 62), sat=(.45, 1)), ['04302c', '148070', '40d0b0', 'b0ffe4'], .95)]),
+    'bear_icepaw': ('bear', [(dict(hue=(340, 360), sat=(.5, 1)), ['3c1010', '8c3c38', 'c07468'], 1), (dict(sat=(0, .2), val=(.55, 1)), ['0c0a0a', '1c1a1c', '3c3a40'], .9), (dict(hue=(10, 45), sat=(.2, 1)), ['3c3224', '8c7c64', 'c4b498', 'ece0c8'], 1.35)]), # (cream, black claws)
+    'ghoul_ravenclaw': ('ghoul', [(dict(hue=(340, 8), sat=(.35, 1)), ['1c0404', '4c0e0c', '80201a'], 1.1), (dict(sat=(0, .045), val=(.2, 1)), ['0a0606', '20100e', '3a201a', '5c382c'], .9), (dict(hue=(8, 52), sat=(.08, .5)), ['2c2018', '7c6450', 'c4a888', 'f0dcc0'], 1), (dict(), ['1c0404', '5c100e', '94302a', 'c0685a'], 1)]), # (raw red, dark-haired, in pale bandages)
+    'shivarra_destiny': ('shivarra', [(dict(hue=(195, 260), sat=(.3, 1)), ['140408', '3c1018', '702830', 'a45454'], 1.1), (dict(hue=(340, 62), sat=(.2, 1)), ['0a080a', '2a2428', '4c4448', '887c7c'], 1.1)]), # (dark steel for red and gold)
+    'clefthoofcalf': ('clefthoof', [(dict(sat=(0, .3), val=(.6, 1)), ['1c120e', '40302a', '7c6656'], 1), (dict(), ['080404', '241612', '4a3028', '80604e'], 1)]),
+    'chimaera_bladewing': ('chimaera', [(dict(hue=(20, 55), sat=(.35, 1), val=(.6, 1)), ['2c3404', '688010', 'a8b828', 'ecdc60'], 1), (dict(hue=(200, 290), sat=(.05, 1)), ['0c0804', '3c2414', '6c4428', '9c7448'], 1.5), (dict(hue=(335, 55), sat=(.3, 1)), ['140a06', '482818', '7c4c28', 'b88040'], 1.2)]),
+    'golemling_fel': ('golemling', [(dict(hue=(18, 42), sat=(.2, .72), val=(0, .72)), ['1c0c04', '5c3414', 'a87428', 'ecc860'], 1.5), (dict(hue=(5, 62), sat=(.45, 1)), ['041402', '041402', '062004', '082c04', '0a3804', '0e4404', '125404', '186604', '1c7004', '3c8c04', '84a808'], 1)]),
+    'rhinocalf': ('rhino', [(dict(hue=(345, 15), sat=(.6, 1), val=(.5, 1)), ['0c4c34', '38b080', 'a0ffd0'], 1), (dict(hue=(195, 260), sat=(.1, 1)), ['1a100a', '4a3424', '7c5e44', 'ac8c6c'], 1.15), (dict(hue=(30, 75), sat=(0, .5), val=(.2, 1)), ['3c3c3a', '80807a', 'b8b8ae', 'e8e8e0'], 1), (dict(), ['1a100a', '50382a', '88684c', 'bc9c78'], 1.1)]),
+    'turtle_sand': ('turtle', [(dict(hue=(185, 230), sat=(.12, 1)), ['24261a', '6c6e52', 'a4a888', 'e0e4cc'], 1.05), (dict(hue=(40, 90), sat=(.3, 1)), ['1c1410', '54443a', '8c786a', 'd0c0b0'], .95), (dict(hue=(335, 15), sat=(.5, 1)), ['601408', 'c04818', 'f89030'], 1.4)]),
+    'serpent_sandfury': ('serpent', [(dict(hue=(20, 48), sat=(.05, .34), val=(.35, 1)), ['040c10', '14302f', '2c5450', '6c9c90'], .85), (dict(hue=(0, 62), sat=(.45, 1)), ['0c5c4c', '18b080', '50f0b8', 'c4ffe8'], 1), (dict(hue=(130, 200), sat=(.15, 1)), ['3c4440', '8c9c94', 'ccd8cc', 'f8fff4'], 2.2)]),
+    'runeconstruct_sholazar': ('runeconstruct', [(dict(hue=(190, 240), sat=(.4, 1)), ['021468', '043cb0', '1468f0'], 1.05), (dict(), ['0a0c0e', '20262c', '48525c', '8c98a4'], 1.05)]), # (near black, his crystals bright)
+    'shivarra_whisperer': ('shivarra', [(dict(hue=(195, 260), sat=(.3, 1)), ['140a34', '40248c', '7450d0', 'b498f4'], 1.1), (dict(hue=(340, 25), sat=(.2, 1)), ['140404', '48100c', '882418', 'c46040'], 1.15)]),
+    'waterelemental_enraged': ('waterelemental', [(dict(hue=(25, 60), sat=(.3, 1)), ['14280c', '4c6c1c', 'a4a838', 'f0ec90'], 1.05), (dict(hue=(160, 230)), ['000c08', '00180f', '002418', '013022', '02432f', '03593e', '0a7854', '28a47c', '70d0ac', 'a8ecd0', 'd0fce8'], 1)]),
+    'helboar_blasted': ('helboar', [(dict(hue=(345, 20), sat=(.5, 1), val=(.35, 1)), ['1c0606', '5c1812', '8c3024', 'b8604c'], 1.05), (dict(hue=(220, 330), sat=(.03, 1), val=(.3, 1)), ['141418', '48484e', '84848a', 'bcbcc0'], 1)]),
+    'elekk_demolisher': ('elekk', [(dict(hue=(195, 260), sat=(.05, 1)), ['14181c', '404a50', '74828a', 'b4c0c4'], .98), (dict(hue=(10, 40), sat=(.25, 1)), ['2c140c', '744028', 'b88c5c', 'e4cc98'], 1)]),
+    'tuskcalf': ('shoveltusk', [(dict(hue=(28, 60), sat=(.13, .6), val=(.4, 1)), ['20160f', '5c4634', '8c7058', 'b09478'], .97)]), # (browner antlers)
+    'stormrevenant_altar': ('stormrevenant', [(dict(val=(.93, 1)), ['1c6cd0', '48a8ff', 'a0e0ff'], 1), (dict(), ['0a0c14', '2a3242', '586880', 'a0b4cc'], .92)]),
+    'valkyr_nascent': ('valkyr', [(dict(hue=(195, 220), sat=(.35, 1), val=(.7, 1)), ['1c8c80', '50e4cc', 'd8fff4'], 1), (dict(sat=(0, .25), val=(.3, 1)), ['0c1418', '34444c', '708890', 'c0dce0'], .95), (dict(), ['040c14', '143848', '3c8898', '9ce8e4'], 1.1)]),
+    'bonewhelp_frostbrood': ('bonewhelp', [(dict(hue=(195, 235), sat=(.55, 1)), ['0460a0', '08a8e0', '30dcff'], 1.5), (dict(hue=(150, 195), sat=(.45, 1)), ['14100a', '4c4024', '8c7844', 'c8b478'], 1.5), (dict(), ['1c140a', '5c4c2c', 'a48c58', 'f0dca4'], 1.35)]),
+    'geist_creeper': ('geist', [(dict(hue=(0, 40), sat=(.6, 1), val=(.6, 1)), ['8c6c10', 'e0c030', 'fff49c'], 1), (dict(hue=(20, 46), sat=(.25, 1)), ['1c1406', '544420', '8c7438', 'c0a860'], 1), (dict(hue=(46, 110), sat=(.1, 1)), ['24140e', '604034', '98705c', 'c4a088'], 1), (dict(sat=(0, .25)), ['120c08', '3c2a20', '6c5040', 'a08470'], 1.1)]),
+    'voidwalker_enslaved': ('voidwalker', [(dict(hue=(20, 50), sat=(.3, 1), val=(.6, 1)), ['30101c', '6c2430', 'a45820', 'd89838'], .95), (dict(hue=(20, 50), sat=(.3, 1)), ['140818', '38142c', '602838'], 1.1), (dict(), ['020108', '0c0634', '201268', '4030a0'], .85)]),
+    'threshadon_deep': ('threshadon', [(dict(hue=(5, 30), sat=(.6, 1)), ['04302c', '0c8478', '30c8b0'], 1.05), (dict(hue=(20, 60), sat=(.1, .6)), ['24261c', '646850', '9ca080', 'd0d4b4'], .98)]),
+    'zombie_husk': ('zombie', [(dict(hue=(125, 185), sat=(.15, 1), val=(.25, 1)), ['062838', '1c6c90', '40a8c8', 'a0e8f4'], 1.05), (dict(hue=(5, 24), sat=(.4, 1), val=(.35, 1)), ['1c0830', '4c1c80', '7c40b4'], 1.1), (dict(hue=(24, 70), sat=(.15, 1)), ['0a0c18', '1c2440', '34406c', '606c98'], 1.1), (dict(hue=(200, 300)), ['04040a', '12121e', '282838'], 1)]), # (blue, in navy, a violet sash)
+    'tuskarr_indule': ('tuskarr', [(dict(hue=(355, 20), sat=(.7, 1), val=(.5, 1)), ['0c0806', '201612', '3c2c24'], .8), (dict(hue=(10, 35), sat=(.25, 1), val=(0, .75)), ['160e0a', '44301f', '70543e', '9c8068'], 1.15)]),
     'sapphirewasp': ('silithidwasp', [
         (dict(hue=(120, 175), sat=(.15, 1)), ['040c2c', '1438a4', '3c7cf0', 'b8e0ff'], 1),
         (dict(hue=(5, 45), sat=(.35, 1)), ['2c1050', '7844b8', 'd0a4f4'], 1)]),
@@ -686,20 +654,6 @@ def coat(src, rules):
     return Image.fromarray(np.dstack([out, a[..., 3]]).round().astype('uint8')).convert('RGB' if im.mode == 'RGB' else 'RGBA')
 
 
-def spots(im, n, r, dark, over):
-    """Dark broken rings (a leopard's) scattered over the texels whose brightness and saturation lie past `over`."""
-    k = 3; big = im.convert('RGB').resize((im.width * k, im.height * k)); d = ImageDraw.Draw(big); rnd = np.random.default_rng(7); px = np.asarray(im.convert('HSV')); at = []
-    for x, y in rnd.uniform(0, 1, (n * 12, 2)) * (im.width, im.height):
-        if len(at) >= n: break
-        if px[int(y), int(x), 1] < over[0] or px[int(y), int(x), 2] < over[1] or any((x - a) ** 2 + (y - b) ** 2 < (r * 2.7) ** 2 for a, b in at): continue
-        at.append((x, y)); q = r * rnd.uniform(.75, 1.15) * k; a = rnd.uniform(0, 360); box = [x * k - q, y * k - q, x * k + q, y * k + q]
-        d.arc(box, a, a + 150, fill=dark, width=max(2, int(q * .55))); d.arc(box, a + 190, a + 310, fill=dark, width=max(2, int(q * .55)))
-    return big.resize(im.size, Image.LANCZOS)
-
-
-SPOTS = {'lioness_crag': (420, 7, '#3c200c', (70, 110))}
-
-
 if __name__ == '__main__':
     folder, names = Path(sys.argv[1]), sys.argv[2:] or list(COATS)
     for n in [n for n in names if n in PETS] or ([] if sys.argv[2:] else PETS):
@@ -708,6 +662,5 @@ if __name__ == '__main__':
         print(n, (OUT / f'pet-{n}.webp').stat().st_size // 1024, 'KB')
     for n in [n for n in names if n in COATS]:
         mob, rules = COATS[n]
-        im = coat(folder / f'{mob}.webp', rules)
-        (spots(im, *SPOTS[n]) if n in SPOTS else im).save(OUT / f'g-{n}.webp', quality=88, method=6)
+        coat(folder / f'{mob}.webp', rules).save(OUT / f'g-{n}.webp', quality=88, method=6)
         print(n, (OUT / f'g-{n}.webp').stat().st_size // 1024, 'KB')
