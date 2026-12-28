@@ -28,6 +28,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     kobold: 'Tunnel Rat Kobold', ogre: 'Mo\'grosh Ogre', ironguard: 'Shadowforge Digger', boar: 'Mangy Mountain Boar', crocolisk: 'Loch Crocolisk',
     vulture: 'Mountain Buzzard', spiderlurker: 'Cliff Lurker', bear: 'Elder Black Bear', tarantula: 'Forest Lurker', troggcaster: 'Stonesplinter Seer',
     rockcaller: 'Tunnel Rat Geomancer',
+    frenzy: 'Loch Frenzy',
   },
   wetlands: {
     orc: 'Dragonmaw Raider', ironguard: 'Dark Iron Tunneler', murloc: 'Bluegill Raider', gnoll: 'Mosshide Fenrunner', banshee: 'Cursed Marine',
@@ -46,6 +47,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
   alterac: {
     ogre: 'Crushridge Ogre', murloc: 'Vile Fin Lakestalker', lioness: 'Mountain Lion', spiderlurker: 'Giant Moss Creeper', pactwarlock: 'Argus Shadow Mage',
     tideseer: 'Vile Fin Tidecaller',
+    footpad: 'Dalaran Worker', rockelemental: 'Elemental Slave',
   },
   hinterlands: {
     foresttroll: 'Vilebranch Headhunter', scalebane: 'Verdantine Boughguard', wyrmkin: 'Verdantine Oracle', turtle: 'Saltwater Snapjaw', spider: 'Witherbark Broodguard',
@@ -55,10 +57,12 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
   silverpine: {
     gnoll: 'Rot Hide Gnoll', murloc: 'Vile Fin Lakestalker', worgen: 'Moonrage Glutton', spiderlurker: 'Moss Stalker', minion: 'Ravenclaw Guardian', worg: 'Mottled Worg',
     bear: 'Ferocious Grizzled Bear', zombie: 'Rot Hide Brute', fencreeper: 'Mist Creeper', waterelemental: 'Corrupt Water Spirit', tideseer: 'Vile Fin Tidecaller',
+    frenzy: 'Lake Frenzy', ghoul: 'Ravenclaw Slave',
   },
   tirisfal: {
     crusader: 'Scarlet Zealot', minion: 'Rattlecage Skeleton', murloc: 'Vile Fin Muckdweller', spider: 'Night Web Spider', banshee: 'Wailing Ancestor',
     worg: 'Cursed Darkhound', bat: 'Vampiric Duskbat', wolf: 'Ragged Scavenger', gnoll: 'Rot Hide Gnoll', tideseer: 'Vile Fin Minor Oracle',
+    scarletpeasant: 'Tirisfal Farmer',
   },
   plague: {
     banshee: 'Hungering Wraith', crusader: 'Scarlet Paladin', ghoul: 'Searing Ghoul', minion: 'Skeletal Acolyte', zombie: 'Rotting Cadaver', bogbeast: 'Rotting Behemoth',
@@ -78,6 +82,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
   searinggorge: {
     orc: 'Blackrock Sentry', ironguard: 'Dark Iron Slaver', spider: 'Glassweb Spider', duskzealot: 'Twilight Fire Guard', waterelemental: 'Muck Splash',
     golemling: 'Magma Elemental', woodbandit: 'Shadowsilk Poacher', wargolem: 'Heavy War Golem', tarantula: 'Greater Lava Spider',
+    gnoll: 'Slave Worker',
   },
   peaks: {
     ogre: 'Firegut Ogre', ironguard: 'Thaurissan Spy', golemling: 'Flamekin Torcher', orc: 'Blackrock Slayer', dragonspawn: 'Flamescale Dragonspawn',
@@ -89,10 +94,12 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     scalebane: 'Scalebane Captain', whelp: 'Dreaming Whelp', panther: 'Shadow Panther', dragonspawn: 'Elder Dragonkin', crab: 'Silt Crawler',
     crocolisk: 'Sawtooth Crocolisk', wyrmkin: 'Wyrmkin Dreamwalker', tideseer: 'Marsh Oracle',
     snake: 'Murk Spitter',
+    frenzy: 'Sawfin Frenzy',
   },
   blastedlands: {
     pactwarlock: 'Shadowsworn Cultist', ogre: 'Dreadmaul Ogre', felguard: 'Felguard Elite', hyena: 'Starving Snickerfang', scorpid: 'Scorpok Stinger',
     boar: 'Ashmane Boar', basilisk: 'Redstone Crystalhide', vulture: 'Black Slayer', pactenforcer: 'Shadowsworn Thug',
+    helboar: 'Helboar',
   },
   deadwind: {
     banshee: 'Wailing Spectre', phantomguest: 'Unliving Resident', spectralpatron: 'Damned Soul', ogremage: 'Deadwind Ogre Mage', ogre: 'Deadwind Brute',
@@ -103,6 +110,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     troll: 'Bloodscalp Warrior', woodbandit: 'Kurzen Jungle Fighter', zombie: 'Zanzil Zombie', goblin: 'Venture Co. Miner', ogre: 'Mosh\'Ogg Warmonger',
     naga: 'Naga Explorer', raptor: 'Stranglethorn Raptor', murloc: 'Murkgill Warrior', panther: 'Shadowmaw Panther', basilisk: 'Ironjaw Basilisk',
     waterelemental: 'Lesser Water Elemental', tideseer: 'Saltscale Oracle',
+    frenzy: 'Sharptooth Frenzy',
   },
   teldrassil: {
     furbolg: 'Gnarlpine Warrior', imp: 'Grell', spiderlurker: 'Webwood Spider', treant: 'Timberling Bark Ripper', frostsaber: 'Nightsaber', boar: 'Young Thistle Boar',
@@ -154,6 +162,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     rockelemental: 'Thundering Boulderkin', lioness: 'Needles Cougar', vulture: 'Salt Flats Vulture', kobold: 'Gravelsnout Kobold', centaurcaster: 'Galak Windchaser',
     centaurbrute: 'Galak Mauler', harpycaster: 'Screeching Windcaller', silithidreaver: 'Silithid Invader', earthcaller: 'Razorfen Thornweaver',
     waterelemental: 'Boiling Elemental',
+    lynx: 'Crag Stalker',
   },
   desolace: {
     satyr: 'Hatefury Betrayer', centaur: 'Gelkis Stamper', pactwarlock: 'Burning Blade Felsworn', zombie: 'Undead Ravager', banshee: 'Ghostly Marauder',
@@ -173,6 +182,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     murloc: 'Mirefin Muckdweller', spiderlurker: 'Darkfang Spider', makrura: 'Muckshell Scrabbler', blackwhelp: 'Searing Hatchling', raptor: 'Bloodfen Raptor',
     ooze: 'Swamp Ooze', crocolisk: 'Drywallow Snapper', wyrmkin: 'Firemane Flamecaller', scalebane: 'Firemane Scalebane', dragonspawn: 'Firemane Scout',
     turtle: 'Mudrock Spikeshell', threshadon: 'Young Murk Thresher', tideseer: 'Mirefin Oracle', makrurabrute: 'Muckshell Razorclaw',
+    durnholde: 'Theramore Deserter',
   },
   desert: {
     silithid: 'Hazzali Wasp', buccaneer: 'Southsea Freebooter', ogre: 'Dunemaul Enforcer', sandtroll: 'Sandfury Hideskinner', fencreeper: 'Thistleshrub Dew Collector',
@@ -195,6 +205,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     wyrmkin: 'Draconic Mageweaver', hippogryph: 'Thunderhead Hippogryph', scalebane: 'Blue Scalebane', giant: 'Cliff Walker', murloc: 'Arkkoran Muckdweller',
     stag: 'Mosshoof Stag', seagiant: 'Son of Arkkoroc', turtle: 'Coralshell Lurker', spiderlurker: 'Timberweb Recluse', nagacaster: 'Spitelash Siren',
     furbolgshaman: 'Timbermaw Shaman', satyrcaster: 'Legashi Hellcaller', satyrrogue: 'Legashi Rogue', makrurabrute: 'Makrinni Razorclaw', tideseer: 'Arkkoran Oracle',
+    bloodelfcaster: 'Blood Elf Surveyor', hydra: 'Wavethrasher',
   },
   felwood: {
     deadfurbolg: 'Deadwood Avenger', pactwarlock: 'Jaedenar Darkweaver', satyr: 'Jadefire Felsworn', furbolg: 'Deadwood Den Watcher', voidwalker: 'Entropic Beast',
@@ -230,6 +241,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     murloc: 'Blindlight Murloc', naga: 'Blackfathom Myrmidon', turtle: 'Aku\'mai Snapjaw', crab: 'Snapping Crustacean', satyr: 'Fallenroot Satyr',
     duskdoomsayer: 'Twilight Aquamancer', duskzealot: 'Twilight Reaver', waterelemental: 'Aku\'mai Servant', tideseer: 'Blindlight Oracle',
     nagacaster: 'Blackfathom Sea Witch', satyrcaster: 'Fallenroot Hellcaller', satyrrogue: 'Fallenroot Shadowstalker',
+    threshadon: 'Deep Pool Threshfin',
   },
   stockade: {
     woodbandit: 'Defias Prisoner', footpad: 'Defias Captive', banditmage: 'Defias Insurgent', ironguard: 'Dark Iron Insurgent',
@@ -267,6 +279,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
   },
   zulfarak: {
     sandtroll: 'Sandfury Blood Drinker', zombie: 'Zul\'Farrak Zombie', basilisk: 'Sul\'lithuz Broodling',
+    serpent: 'Sandfury Guardian',
   },
   maraudon: {
     satyr: 'Putridus Trickster', centaur: 'Spirit of Maraudos', lasher: 'Constrictor Vine', ooze: 'Noxious Slime', satyrcaster: 'Putridus Shadowstalker',
@@ -323,6 +336,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     wyrmkin: 'Coldarra Spellbinder', gnomebot: 'Fizzcrank Mechagnome', ghoul: 'En\'kilah Ghoul', apparition: 'Vengeful Taunka Spirit', buccaneer: 'Northsea Mercenary',
     stag: 'Marsh Caribou', wolf: 'Tundra Wolf', vulture: 'Carrion Condor', eagle: 'Oil-covered Hawk',
     abomination: 'Warsong Aberration', airelemental: 'Enraged Tempest', borer: 'Scourged Flamespitter', crab: 'Landing Crawler', gargoyle: 'En\'kilah Gargoyle', goblin: 'Goblin Siege Engineer', iceelemental: 'Frozen Elemental', manawyrm: 'Arcane Serpent', moth: 'Bloodspore Moth', murloc: 'Winterfin Warrior', taurencaster: 'Bloodspore Firestarter', whelp: 'Nexus Drake Hatchling',
+    arachnobot: 'Defendo-tank 66D', compactbot: '55-D Collect-a-tron', harvestgolem: 'Harvest Collector', mammothcalf: 'Mammoth Calf', rhinocalf: 'Wooly Rhino Calf', spectralfootman: 'Scourged Footman', turtle: 'Sand Turtle',
   },
   howlingfjord: {
     eagle: 'Fjord Hawk', worg: 'Dragonflayer Hunting Hound', bogbeast: 'Thornvine Creeper', ironguard: 'Iron Rune Laborer', wolvar: 'Howling Wolvar Lookout',
@@ -330,6 +344,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     ironrunner: 'Iron Rune Binder', wolf: 'Fanggore Worg', bear: 'Rabid Brown Bear', crab: 'Fjord Crawler', chimaera: 'Frostwing Chimaera', spider: 'Riven Widow',
     tideseer: 'Chillmere Oracle',
     apparition: 'Iron Rune Sage', buccaneer: 'Crazed Northsea Slaver', fencreeper: 'Thornvine Creeper', footpad: 'Deranged Explorer', gargoyle: 'Wildervar Sentry', ghoul: 'Decomposing Ghoul', hippogryph: 'Spotted Hippogryph', brute: 'Putrid Wight', necromancer: 'Necrotech', rockelemental: 'Rampaging Earth Elemental', treant: 'Spore', wargolem: 'Iron Rune Destroyer',
+    magnataur: 'Icehollow Behemoth', seal: 'Lion Seal', tuskcalf: 'Shoveltusk Calf', vulture: 'Fjord Crow',
   },
   dragonblight: {
     nerubian: 'Anub\'ar Slayer', wolvar: 'Snowfall Glade Reaver', ghoul: 'Mindless Ghoul', jormungar: 'Hulking Jormungar', crusader: 'Onslaught Footman',
@@ -337,6 +352,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     magnataur: 'Magnataur Patriarch', waterelemental: 'Corrupted Rager', geist: 'Vengeful Geist', frostwyrm: 'Reanimated Frost Wyrm', drakkari: 'Tormented Drakkari',
     lasher: 'Emerald Lasher', brute: 'Dreadbone Construct', stag: 'Snowfall Elk', vulture: 'Dragonbone Condor', bear: 'Arctic Grizzly',
     airelemental: 'Whispering Wind', deathknight: 'Onslaught Death Knight', frostgiant: 'Crystalline Ice Giant', gargoyle: 'Frenzied Gargoyle', golemling: 'Raging Flame', harpy: 'Coldwind Witch', iceelemental: 'Crystalline Ice Elemental', necromancer: 'Burning Depths Necromancer', ram: 'Arctic Ram', stonerevenant: 'Ice Revenant', vargul: 'Angrathar Necrolord', wolf: 'Onslaught Bloodhound', zombie: 'Risen Wintergarde Mage',
+    bearcub: 'Arctic Grizzly Cub', drake: 'Emerald Skytalon', gnome: 'Leprous Servant', plaguebrewer: 'Scourge Technician', mammothcalf: 'Emaciated Mammoth Calf', scarletpeasant: 'Onslaught Deckhand', spectralfootman: 'Forgotten Peasant', tuskarr: 'Deranged Indu\'le Villager',
   },
   grizzly: {
     furbolg: 'Frostpaw Warrior', drakkari: 'Diseased Drakkari', irondwarf: 'Iron Rune-Smith', vrykul: 'Dragonflayer Huscarl', bear: 'Grizzly Bear',
@@ -344,18 +360,21 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     footpad: 'Silverbrook Hunter', ooze: 'Viscous Oil', stag: 'Tallhorn Stag', serpent: 'Ice Serpent', wolf: 'Fanggore Worg', worg: 'Graymist Hunter',
     furbolgshaman: 'Frostpaw Shaman', ironrunner: 'Iron Rune-Shaper',
     frostsaber: 'Duskhowl Prowler', goblin: 'Venture Co. Straggler', iceelemental: 'Iceshard Elemental', moth: 'Fern Feeder Moth', necromancer: 'Scourge Deathspeaker', threshadon: 'River Thresher',
+    havenhorse: 'Highland Mustang',
   },
   zuldrak: {
     geist: 'Blight Geist', nerubian: 'Hath\'ar Necromagus', drakkarioracle: 'Priest of Rhunok', banshee: 'Banshee Soulclaimer', iceelemental: 'Icetouched Earthrager',
     zombie: 'Withered Troll', apparition: 'Lost Drakkari Spirit', ghoul: 'Decaying Ghoul', waterelemental: 'Crazed Water Spirit', basilisk: 'Lurking Basilisk',
     spider: 'Trapdoor Crawler', bat: 'Zul\'Drak Bat', frostsaber: 'Male Frost Leopard', velociraptor: 'Gundrak Raptor',
     abomination: 'Putrid Abomination', mammoth: 'Enraged Mammoth', rockelemental: 'Mossy Rampager', snobold: 'Mam\'toth Disciple', wolvar: 'Rageclaw Berserker',
+    bear: 'Icepaw Bear', mossflayer: 'Servant of Drakuru', ooze: 'Blood of Mam\'toth', runeconstruct: 'Guardian of Zim\'Rhuk', shade: 'Blightguard', stormrevenant: 'Altar Warden', windserpent: 'Scion of Quetz\'lun',
   },
   sholazar: {
     wolvar: 'Frenzyheart Hunter', gorloc: 'Sparktouched Warrior', sapphirewasp: 'Sapphire Hive Drone', ghoul: 'Snowblind Ghoul', goblin: 'Venture Co. Ruffian',
     crocolisk: 'Mangal Crocolisk', mammoth: 'Shattertusk Mammoth', hydra: 'Bittertide Hydra', rhino: 'Shardhorn Rhino', necromancer: 'Cultist Infiltrator',
     rockelemental: 'Lifeblood Elemental', eagle: 'Goretalon Roc', drake: 'Primordial Drake', gorilla: 'Hardknuckle Forager', stormrevenant: 'Storm Revenant',
     harpy: 'Frosthowl Screecher', brute: 'Monstrous Wight', ravager: 'Bonescythe Ravager', stag: 'Longneck Grazer', treant: 'Servant of Freya', waterelemental: 'Aqueous Spirit', zombie: 'Risen Reaver',
+    runeconstruct: 'Sholazar Guardian',
   },
   stormpeaks: {
     irondwarf: 'Stormforged Raider', jormungar: 'Roaming Jormungar', ironrunner: 'Stormforged Magus', vrykulmaiden: 'Brunnhildar Challenger', protodrake: 'Wild Wyrm',
@@ -364,6 +383,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     arcaneelemental: 'Frostfloe Rift', wolf: 'Frostworg', rhino: 'Ice Steppe Rhino', bear: 'Hyldsmeet Warbear', mammoth: 'Stoic Mammoth',
     harpycaster: 'Frostfeather Witch',
     airelemental: 'Scion of Storm', spiderlurker: 'Crystalweb Weaver', vrykul: 'Garm Watcher',
+    mechagnome: 'Mechagnome Laborer', valkyr: 'Nascent Val\'kyr',
   },
   icecrown: {
     vrykul: 'Jotunheim Warrior', vargul: 'Valhalas Vargul', ghoul: 'Decomposed Ghoul', brute: 'Skeletal Footsoldier', zombie: 'Reanimated Crusader',
@@ -371,16 +391,19 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     plaguehound: 'Hungering Plaguehound', nerubian: 'Forgotten Depths Slayer', frostwyrm: 'Frostbrood Sentry', jormungar: 'Hungry Jormungar',
     fleshgiant: 'Lumbering Atrocity', wolf: 'Sentry Worg', protodrake: 'Savage Proto-Drake', vrykulmaiden: 'Njorndar Spear-Sister', vrykulseer: 'Mjordin Water Magus',
     crusader: 'Onslaught Harbor Guard', gargoyle: 'Iceskin Sentry', vulture: 'Scourgebeak Fleshripper', wargolem: 'Aldur\'thar Sentry', waterelemental: 'Water Terror',
+    bonewhelp: 'Frostbrood Whelp', convertedhero: 'Converted Hero', geist: 'Vile Creeper', plaguebrewer: 'Damned Apothecary', deathstalker: 'Blight Falconer', minion: 'Reanimated Miner', shark: 'Ravenous Jaws', voidwalker: 'Enslaved Minion',
   },
   crystalsong: {
     apparition: 'Shandaral Warrior Spirit', treant: 'Unbound Ent', satyr: 'Unbound Trickster', arcaneelemental: 'Azure Manabeast', wyrmkin: 'Azure Spellweaver',
     dryad: 'Unbound Dryad', iceelemental: 'Unbound Seer', brute: 'Skeletal Woodcutter', drake: 'Azure Dragon', stag: 'Dappled Stag', wolf: 'Sinewy Wolf',
     scalebane: 'Azure Scalebane',
+    satyrcaster: 'Unbound Seer',
   },
   wintergrasp: {
     waterelemental: 'Water Revenant', orc: 'Warsong Champion', stonerevenant: 'Earthbound Revenant', lasher: 'Glacial Spirit', rockelemental: 'Chilled Earth Elemental',
     airelemental: 'Whispering Wind', flamerevenant: 'Flame Revenant', golemling: 'Raging Flame',
     apparition: 'Glacial Spirit',
+    shade: 'Wandering Shadow',
   },
   utgardekeep: {
     vrykul: 'Dragonflayer Ironhelm', vrykulseer: 'Dragonflayer Runecaster', ghoul: 'Tunneling Ghoul', geist: 'Frenzied Geist', worg: 'Savage Worg',
@@ -417,6 +440,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
   gundrak: {
     drakkari: 'Drakkari Lancer', snake: 'Spitting Cobra', waterelemental: 'Living Mojo', drakkarioracle: 'Drakkari Fire Weaver', rhino: 'Drakkari Rhino',
     serpent: 'Unyielding Constrictor',
+    frenzy: 'Drakkari Frenzy', runeconstruct: 'Drakkari Golem',
   },
   hallsofstone: {
     irondwarf: 'Dark Rune Warrior', ironrunner: 'Dark Rune Stormcaller',
@@ -470,11 +494,13 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     ooze: 'Blistering Oozeling', rockflayer: 'Stonescythe Ambusher', broken: 'Dreghood Brute', apparition: 'Ghostly Denizen', worg: 'Bleeding Hollow Worg',
     brokenseer: 'Dreghood Geomancer',
     borer: 'Marauding Crust Burster', dreadlord: 'Dreadcaller', felhound: 'Netherhound', imp: 'Flamewaker Imp', infernal: 'Infernal Warbringer', moarg: 'Mo\'arg Overseer', succubus: 'Sister of Grief', terrorfiend: 'Terrorfiend',
+    crusader: 'Unyielding Footman', shivarra: 'Doomwhisperer', voidwraith: 'Collapsing Voidwalker',
   },
   zangarmarsh: {
     lostone: 'Feralfen Hunter', naga: 'Darkcrest Slaver', bogstrok: 'Bogstrok Clacker', ogre: 'Ango\'rosh Ogre', nagacaster: 'Darkcrest Sorceress',
     sporebat: 'Greater Sporebat', threshadon: 'Marshrock Threshalisk', silithidwasp: 'Umbraglow Stinger', basilisk: 'Ironspine Gazer',
     ogremage: 'Warmaul Warlock', ravager: 'Marshfang Ripper',
+    broken: 'Dreghood Drudge', eel: 'Lagoon Eel', frenzy: 'Mudfin Frenzy',
   },
   terokkar: {
     apparition: 'Lost Spirit', arakkoa: 'Shienor Talonite', bloodelfcaster: 'Firewing Bloodwarder', windroc: 'Bonelasher', worg: 'Timber Worg',
@@ -482,11 +508,13 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     ogremage: 'Gordunni Elementalist', ogre: 'Gordunni Back-Breaker', clefthoof: 'Decrepit Clefthoof', spiderlurker: 'Dreadfang Lurker', basilisk: 'Dampscale Basilisk',
     scorpid: 'Scorpid Bonecrawler', etherealcaster: 'Ethereal Arcanist',
     brokenseer: 'Wrekt Seer', fungalgiant: 'Marsh Lurker', brute: 'Broken Skeleton', treant: 'Infested Root-Walker',
+    eel: 'Shimmerscale Eel', felguard: 'Illidari Shocktrooper', lostone: 'Tuurem Hunter', zombie: 'Vengeful Husk',
   },
   nagrand: {
     pactwarlock: 'Kil\'sorrow Deathsworn', windroc: 'Ravenous Windroc', waterelemental: 'Lake Spirit', ogre: 'Boulderfist Warrior', rockelemental: 'Enraged Crusher',
     brokenseer: 'Vir\'aani Arcanist', lostone: 'Windyreed Wretch', ogremage: 'Boulderfist Mage', worg: 'Dark Worg',
     airelemental: 'Dust Howler', felguard: 'Terrorguard', moarg: 'Mo\'arg Engineer', ooze: 'Muck Spawn',
+    orcspirit: 'Agitated Orc Spirit', rhinocalf: 'Clefthoof Calf',
   },
   bladesedge: {
     moth: 'Mature Silkwing', arakkoa: 'Grishna Falconwing', ogre: 'Bladespire Brute', ravager: 'Gore-Scythe Ravager', netherdrake: 'Lesser Nether Drake',
@@ -494,6 +522,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     arakkoamage: 'Ancient Raven-Priest', borer: 'Greater Crust Burster', helboar: 'Shard-Hide Boar', golemling: 'Searing Elemental', raptor: 'Bladespire Raptor',
     basilisk: 'Scalded Basilisk', frostsaber: 'Grovestalker Lynx', worg: 'Bloodmaul Dire Wolf', etherealcaster: 'Bash\'ir Arcanist',
     blackwhelp: 'Wyrmcult Blackwhelp', ganarg: 'Gan\'arg Underling', imp: 'Scorch Imp', infernal: 'Abyssal Flamebringer', manawyrm: 'Phase Wyrm', moarg: 'Deathforge Technician', serpent: 'Scalewing Serpent', treant: 'Raven\'s Wood Leafbeard', windroc: 'Vekh\'nir Dreadhawk',
+    beholder: 'Death\'s Watch', chimaera: 'Bladewing Bloodletter', pactwarlock: 'Fel Corrupter', spiderlurker: 'Cavern Crawler', woodbandit: 'Wyrmcult Hewer',
   },
   netherstorm: {
     bloodelfcaster: 'Sunfury Nethermancer', ethereal: 'Zaxxis Raider', manawyrm: 'Phase Hunter', lasher: 'Farahlon Lasher', ganarg: 'Gan\'arg Engineer',
@@ -501,6 +530,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     moarg: 'Mo\'arg Warp-Master', frostsaber: 'Ripfang Lynx', raptor: 'Scythetooth Raptor', ooze: 'Seeping Sludge', basilisk: 'Craghide Basilisk',
     crocolisk: 'Barbscale Crocolisk',
     doomguard: 'Felblade Doomguard', felguard: 'Wrathbringer', moth: 'Shimmerwing Moth', netherdrake: 'Nether Drake', rockelemental: 'Sundered Rumbler', rockflayer: 'Shaleskin Flayer', talbuk: 'Talbuk Doe',
+    beholder: 'Eye of Culuthas', fleshbeast: 'Fleshfiend', shivarra: 'Daughter of Destiny', phantommage: 'Kirin\'Var Apprentice',
   },
   shadowmoon: {
     bloodelf: 'Eclipsion Soldier', felorc: 'Shadowmoon Slayer', rockflayer: 'Overmine Flayer', broken: 'Ashtongue Warrior', infernal: 'Dormant Infernal',
@@ -509,6 +539,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     ooze: 'Black Blood of Draenor', scorpid: 'Scorchshell Pincer', bloodelfcaster: 'Eclipsion Spellbinder', felorccaster: 'Shadowmoon Darkweaver',
     orccaster: 'Dragonmaw Shaman', nagacaster: 'Coilskar Siren',
     arakkoa: 'Dark Conclave Talonite', borer: 'Nethermine Burster', dreadlord: 'Dreadwarden', frostsaber: 'Blackwind Sabercat', imp: 'Deathforge Imp', netherray: 'Netherskate', pactwarlock: 'Shadow Council Felsworn', ravager: 'Nethermine Ravager', rockelemental: 'Son of Corok', satyr: 'Shadowhoof Summoner', serpent: 'Coilskar Cobra', terrorfiend: 'Mutant Horror',
+    airelemental: 'Enraged Air Spirit', blackdrakonid: 'Shadowsworn Drakonid', elekk: 'Elekk Demolisher', golemling: 'Enraged Fire Spirit', waterelemental: 'Enraged Water Spirit',
   },
   ramparts: {
     felorc: 'Bonechewer Ravener', felorccaster: 'Bleeding Hollow Darkcaster',
@@ -592,6 +623,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     broken: 'Ashtongue Stalker', brokenseer: 'Ashtongue Mystic', warhound: 'Shadowmoon Riding Hound', banshee: 'Hungering Soul Fragment', succubus: 'Temple Concubine',
     bloodelfcaster: 'Illidari Nightlord', nagacaster: 'Coilskar Sea-Caller',
     arcaneguard: 'Promenade Sentinel', bloodelf: 'Illidari Boneslicer', doomguard: 'Illidari Fearbringer', felguard: 'Illidari Centurion', orc: 'Dragonmaw Sky Stalker',
+    scarletpeasant: 'Enslaved Servant',
   },
   zulaman: {
     gurubashi: 'Amani\'shi Tribesman', gurubashaxe: 'Amani\'shi Axe Thrower', hakkaripriest: 'Amani\'shi Medicine Man', crocolisk: 'Amani Crocolisk',
@@ -622,6 +654,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     manawyrm: 'Mana Serpent', treant: 'Feral Tender', foresttrollaxe: 'Amani Axe Thrower', foresttroll: 'Shadowpine Ripper',
     foresttrollhexer: 'Shadowpine Witch', ghoul: 'Rotlimb Marauder', apparition: 'Angershade', arcaneelemental: 'Mana Stalker',
     arcaneguard: 'Arcane Patroller', turtle: 'Lake Snapper', nerubian: 'Nerubis Guard', minion: 'Plaguebone Pillager', bat: 'Mistbat',
+    nightelf: 'Darnassian Scout',
   },
   ghostlands: {
     dragonhawk: 'Crazed Dragonhawk', lynx: 'Ghostclaw Lynx', murloc: 'Zombified Grimscale', bat: 'Vampiric Mistbat', spider: 'Spindleweb Lurker',
@@ -629,6 +662,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     gnollmystic: 'Blackpaw Shaman', manawyrm: 'Arcane Devourer', gargoyle: 'Stonewing Slayer', ghoul: 'Risen Hungerer', nerubian: 'Nerubis Centurion',
     apparition: 'Phantasmal Seeker', nightelf: 'Sentinel Infiltrator', nightelfdruid: 'Darnassian Druid', mossflayer: 'Mummified Headhunter',
     banshee: 'Wailer', necromancer: 'Deatholme Necromancer', minion: 'Dreadbone Sentinel', arcaneguard: 'Arcane Reaver', turtle: 'Plagued Snapper',
+    shade: 'Eye of Dar\'Khan',
   },
   enclave: {
     crusader: 'Scarlet Crusader', inquisitor: 'Scarlet Preacher', warhound: 'Scarlet Hound',
@@ -650,9 +684,11 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     serpent: 'Razzashi Serpent', bat: 'Bloodseeker Bat', crocolisk: 'Zulian Crocolisk', panther: 'Zulian Panther', tiger: 'Zulian Tiger',
     spiderlurker: 'Razzashi Venombrood', raptor: 'Razzashi Raptor',
     imp: 'Mad Servant', snake: 'Razzashi Adder', windserpent: 'Soulflayer',
+    frenzy: 'Hooktooth Frenzy',
   },
   ahnruins: {
     silithidreaver: 'Hive\'Zara Soldier', scarab: 'Vile Scarab', grub: 'Hive\'Zara Larva', silithidwasp: 'Hive\'Zara Stinger', silithid: 'Hive\'Zara Drone',
+    frenzy: 'Canal Frenzy', borer: 'Flesh Hunter',
   },
   ahntemple: {
     anubisath: 'Anubisath Sentinel', obsidian: 'Obsidian Eradicator', silithidreaver: 'Vekniss Warrior', swarmguard: 'Vekniss Guardian', silithid: 'Vekniss Drone',

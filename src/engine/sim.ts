@@ -8,7 +8,7 @@ import { companionDrop, type CompanionId } from './companions';
 import { clone } from './clone';
 import { rand } from './rng';
 import {
-  PATROL, strollOf, RAGE, ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, RESTS, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, gcdOf, OFF_GCD, TOUGH, FIELD, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  SWIM, SWIMS, PATROL, strollOf, RAGE, ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, RESTS, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, gcdOf, OFF_GCD, TOUGH, FIELD, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP, ZONE_TOP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
@@ -41,7 +41,7 @@ import { BLOW_EASE, BOSS_EASE } from './bossEase';
 import { riftBlow, riftHealth, riftLootTier, riftSpot, sparePacks, riftWorth, bossRoom, stepOf, stepOpen } from './rifts';
 import { fanOut, type Fanned } from './fan';
 import { patrolOf, placeOn, roundOf, type Patrol } from './patrols';
-import { watchFacing, campMates, CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, zoneTiers, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type WildKind, type ZoneKind, type CampDef, type Zone } from './world';
+import { afloat, watchFacing, campMates, CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, zoneTiers, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type WildKind, type ZoneKind, type CampDef, type Zone } from './world';
 
 /** The zone you're in, and your city. */
 export const hereKind = (s: State): ZoneKind => zoneKind(s.worldSeed);
@@ -2974,7 +2974,20 @@ export const sheltered = (s: State) => { const t = zone(s.worldSeed).town; retur
 /** Gives up the fight and goes home (WoW's evade): healing as it goes, and whole again when it gets there. */
 function evade(e: Enemy) { e.via = undefined; e.lostT = undefined; e.called = undefined; e.raging = undefined; e.cds = undefined; e.move = undefined; e.state = 'home'; e.token = false; e.onPet = false; e.bolting = false; e.fought = undefined; }
 
-function updateEnemy(s: State, e: Enemy, ev: GameEvent[], place?: number) { // (place: its place in the fan round you, `fanned`)
+/** One's tick; what swims never leaves the water for it, and gives up on you once you're out of it and out of reach. */
+function updateEnemy(s: State, e: Enemy, ev: GameEvent[], place?: number) {
+  const was = e.pos;
+  act(s, e, ev, place);
+  if (!SWIMS.includes(e.type)) return;
+  const z = zone(s.worldSeed), wet = (p: Vec) => afloat(z, p);
+  if (!wet(e.pos) && wet(was)) e.pos = [{ x: e.pos.x, z: was.z }, { x: was.x, z: e.pos.z }].find(wet) ?? was; // (along the edge)
+  e.dry = e.state === 'chase' && beyond(s, e) ? (e.dry ?? 0) + TICK : 0;
+  if (e.dry > SWIM.quit) { e.dry = 0; evade(e); }
+}
+/** You're on dry land, out of a swimmer's reach. */
+const beyond = (s: State, e: Enemy) => !e.onPet && !afloat(zone(s.worldSeed), s.player.pos) && len(sub(s.player.pos, e.pos)) > ENEMIES[e.type].reach + ENEMIES[e.type].radius + PLAYER.radius;
+
+function act(s: State, e: Enemy, ev: GameEvent[], place?: number) { // (place: its place in the fan round you, `fanned`)
   const d = ENEMIES[e.type], p = s.player;
   // What moves it (a pull towards you, or the blow that killed it) slides and fades.
   e.pos = { x: e.pos.x + e.knock.x * TICK, z: e.pos.z + e.knock.z * TICK };
@@ -3138,6 +3151,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[], place?: number) { // (
 
 /** Whether one waiting at its camp notices you, `dist` m off: in a dungeon from further off, if there's nothing between. */
 function notices(s: State, e: Enemy, dist: number): boolean {
+  if (SWIMS.includes(e.type) && beyond(s, e)) return false;
   const k = s.cls === 'rogue' ? STEALTH : 1;
   if (dist < CAMP.aggro * k) return true;
   return dist < RIFT.notice * k && (s.tick + e.id) % 10 === 0 && !isBoss(e.type) && isRift(hereKind(s)) && clearRun(s, e.pos, s.player.pos);

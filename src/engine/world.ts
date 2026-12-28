@@ -6,7 +6,7 @@
 // which is what lets the game load it lazily as you move.
 import { rand } from './rng';
 import { standInWay } from './packs';
-import { VARIANTS, ROAD, SPREAD, type EnemyType } from './tuning';
+import { VARIANTS, ROAD, SPREAD, SWIMS, type EnemyType } from './tuning';
 import type { Vec } from './types';
 import { mapFor } from './maps/pact';
 import { holdTier } from './assaults';
@@ -357,7 +357,9 @@ function farmCountry(seed: number, cave: Cave, camps: CampDef[], anchors?: { kin
 }
 
 /** The mobs that live only by the water (Steve, 2026-12-17: murlocs keep to a shore, never out on dry ground). */
-export const BY_WATER: EnemyType[] = ['murloc', 'tideseer'];
+export const BY_WATER: EnemyType[] = ['murloc', 'tideseer', 'seal', ...SWIMS];
+/** Whether a point is in water deep enough for what swims: a pool's or the sea's shallows, or beyond. */
+export const afloat = (z: Zone, p: Vec): boolean => { const c = z.dungeons[0], k = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`; return !!c && (c.water.has(k) || c.deep.has(k)); };
 /** How far from the water (cells) a murloc may be: its pool's or the sea's edge and a little way up the bank. */
 const SHORE_CELLS = 3;
 /** The open cells within SHORE_CELLS of a zone's water (its shallows, pools or sea; the crater's tar pits aren't water). */
@@ -619,7 +621,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
       const cx = L.box.cx0 + x, cz = L.box.cz0 + y, wet = cave.water.has(`${cx},${cz}`), near: { x: number; z: number; d: number }[] = [];
       for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
         const k = `${cx + i},${cz + j}`, d = Math.hypot(i, j) + (cave.water.has(k) === wet ? 0 : BAND.wet);
-        if (d <= reach && cave.open.has(k) && (!BY_WATER.includes(mob) || shore.has(k))) near.push({ x: (cx + i + 0.5) * CELL, z: (cz + j + 0.5) * CELL, d });
+        if (d <= reach && cave.open.has(k) && (!BY_WATER.includes(mob) || shore.has(k)) && (!SWIMS.includes(mob) || cave.water.has(k))) near.push({ x: (cx + i + 0.5) * CELL, z: (cz + j + 0.5) * CELL, d });
       }
       const may = near.sort((a, b) => a.d - b.d).filter(p => !waiting || p.d < 3), ok = (p: Vec) => free(p) && posts.every(m => !within(m.x - p.x, m.z - p.z, POST_CLEAR)) && spread.every(c => !within(c.x - p.x, c.z - p.z, BAND.gap));
       const road = (p: Vec) => [...cave.road!].reduce((b, k) => { const [i, j] = k.split(',').map(Number), q = { x: (i + 0.5) * CELL, z: (j + 0.5) * CELL }, d = Math.hypot(q.x - p.x, q.z - p.z); return d < b.d ? { ...q, d } : b; }, { x: 0, z: 0, d: Infinity });

@@ -1,0 +1,141 @@
+# The kinds of mob in WoW's zones that the lists in kinds.py know nothing of, or take for something else, each settled by its own picture
+# (Steve 2026-12-28: up to 275 kinds had been passed over without a word). `mob: names` is which of ours each is; `- why: names` is left out, and
+# why. A name here goes before every other rule. groups.py stops if WoW has three or more of anything with loot in a zone that neither knows.
+
+# The waters'
+frenzy: Lake Frenzy, Muck Frenzy, Sawfin Frenzy, Coastal Frenzy, Reef Frenzy, Loch Frenzy, Sharptooth Frenzy, Mudfin Frenzy
+shark: Sand Shark, Mammoth Shark, Coral Shark, Daggercap Hammerhead, Ravenous Jaws
+eel: Umbrafen Eel, Lagoon Eel, Shimmerscale Eel
+seal: Lion Seal, Lion Seal Whelp, Bull Lion Seal, Reef Cow
+hydra: Great Wavethrasher, Wavethrasher, Young Wavethrasher, Mystlash Flayer
+# The herds' young, their own kind's figure drawn small, as WoW draws them, and other beasts
+rhinocalf: Wooly Rhino Calf, Clefthoof Calf
+mammothcalf: Mammoth Calf, Emaciated Mammoth Calf, Shattertusk Calf
+tuskcalf: Shoveltusk Calf
+bearcub: Arctic Grizzly Cub
+bear: Icepaw Bear
+frostsaber: Frost Leopard
+rhino: Ice Steppe Bull
+shoveltusk: Tamed Shoveltusk
+havenhorse: Highland Mustang
+eagle: Oiled Fledgeling
+vulture: Fjord Crow, Sky Shadow
+windroc: Skettis Kaliri, Monstrous Kaliri
+windserpent: Scion of Quetz'lun
+turtle: Sand Turtle
+helboar: Helboar
+elekk: Elekk Demolisher
+magnataur: Icehollow Behemoth
+basilisk: Ambereye Reaver
+silithid: Silithid Hive Drone
+sapphirewasp: Sapphire Hive Drone
+borer: Dredge Crusher
+spiderlurker: Cavern Crawler
+chimaera: Bladewing Bloodletter
+manawyrm: Mana Shifter
+# Dragonkin
+whelp: Spell Eater, Dreaming Whelp
+faerie: Sprite Darter
+bonewhelp: Frostbrood Whelp
+frostwyrm: Frostbrood Spawn, Frostbrood Destroyer, Frostbrood Skytalon, Frostbrood Sentry, Frostbrood Matriarch
+protodrake: Stormpeak Wyrm, Stormpeak Hatchling
+scalebane: Azure Scalebane
+drake: Emerald Skytalon
+netherdrake: Nether Dragon
+blackdrakonid: Shadowsworn Drakonid
+# Folk
+footpad: Dalaran Worker, Syndicate Prowler, Solstice Hunter, Silverbrook Defender
+durnholde: Theramore Deserter
+woodbandit: Grave Robber, Crypt Robber, Wyrmcult Poacher, Wyrmcult Hewer, Wyrmcult Zealot, Wyrmcult Scout, Wyrmcult Hunter
+pactwarlock: Fel Corrupter, Shadowy Summoner
+pactenforcer: Shadowy Executioner
+necromancer: Shadowmage, Vile Tutor, Wastes Taskmaster, Void Summoner, Vile Torturer, Dark Subjugator, Scourge Converter
+plaguebrewer: Scourge Technician, Damned Apothecary
+scarletpeasant: Tirisfal Farmer, Tirisfal Farmhand, Onslaught Deckhand
+orc: Dragonmaw Peon, Quarry Slave
+felorc: Bleeding Hollow Peon, Warped Peon
+gnoll: Slave Worker
+gnome: Leprous Servant, Minion of Weavil
+goblin: Venture Co. Evacuee
+irondwarf: Iron Rune Worker
+broken: Ashtongue Worker, Murkblood Overseer, Dreghood Drudge
+lostone: Wrekt Slave, Tuurem Scavenger, Tuurem Hunter
+bloodelf: Blood Elf Reclaimer, Sunhawk Defender, Illidari Watcher
+bloodelfcaster: Firewing Warlock, Blood Elf Surveyor
+wretched: Duskwither Apprentice
+nightelf: Darnassian Scout
+nightelfdruid: Darnassian Druid
+ethereal: Ethereum Shocktrooper
+naga: Steam Pump Overseer
+satyrcaster: Unbound Seer
+ogre: Bladespire Champion, Bladespire Chef, Bladespire Sober Defender, Bloodmaul Drudger
+lairbrute: Mountain Gronn
+snobold: Gammoth Tender, Gjalerhorn Worker
+tuskarr: Deranged Indu'le Villager
+vrykul: Dragonflayer Harpooner
+vrykulmaiden: Valkyrion Aspirant, Hyldnir Overseer
+valkyr: Nascent Val'kyr
+# The dead
+convertedhero: Converted Hero
+ghoul: Scourge Corpserender, Ravenclaw Slave, Withered Argent Footman
+zombie: Blighted Corpse, Risen Wintergarde Miner, Undead Miner, Reanimated Noble, Vengeful Husk
+minion: Risen Laborer, Reanimated Miner, Animated Laborer
+skelmage: Scourge Banner-Bearer
+brute: Naxxramas Dreadguard, Scourge War Engineer
+vargul: Cruel Overseer
+geist: Lithe Stalker, Vile Creeper
+nerubian: Nerub'ar Corpse Harvester
+fleshgiant: Corp'rethar Guardian
+deathstalker: Blight Falconer
+mossflayer: Drakuru Prophet, Servant of Drakuru, Drakuru's Guard
+spectralfootman: Forgotten Peasant, Forgotten Footman, Forgotten Rifleman, Forgotten Knight, Scourged Footman
+crusader: Unyielding Footman, Unyielding Knight, Unyielding Sorcerer
+phantommage: Tormented Citizen, Kirin'Var Apprentice
+orcspirit: Agitated Orc Spirit
+apparition: Quel'dorei Wraith, Vengeful Apparition
+banshee: Fallen Ranger
+shade: Wandering Shadow, Blightguard, Eye of Dar'Khan
+# Demons
+felguard: Death's Might, Illidari Shocktrooper
+shivarra: Wrath Speaker, Doomwhisperer, Wrath Priestess, Daughter of Destiny
+voidwraith: Collapsing Voidwalker, Vacillating Voidcaller
+voidwalker: Enslaved Minion
+ganarg: Gan'arg Peon, Warp-Gate Engineer, Deathforge Tinkerer
+moarg: Ironspine Forgelord
+imp: Heckling Fel Sprite
+beholder: Death's Watch, Eye of Culuthas
+reaverguard: Wrath Reaver
+infernal: Spawn of Uvuros
+fleshbeast: Fleshfiend
+cavalier: Ghostrider of Karabor
+# Elementals and things made
+rockelemental: Elemental Slave, Enraged Earth Spirit
+airelemental: Enraged Air Spirit
+golemling: Enraged Fire Spirit
+waterelemental: Summoned Guardian, Enraged Water Spirit, Blighted Horror
+arcaneelemental: Ether Fiend, Manawraith
+stormrevenant: Altar Warden
+runeconstruct: Perch Guardian, Sholazar Guardian, Guardian of Zim'Rhuk
+ooze: Blood of Mam'toth, Kolramas Slime
+treant: Ancient Watcher, Grove Walker, Raven's Wood Stonebark, Raven's Wood Ent, Corrupted Lothalor Ancient
+harvestgolem: Harvest Collector
+arachnobot: Defendo-tank 66D
+compactbot: 55-D Collect-a-tron
+mechagnome: Mechagnome Laborer
+
+# Left out
+lynx: Crag Stalker
+gnomebot: Sentry-bot 57-K
+banditmage: Wyrmcult Acolyte
+- a side's own folk, whom only the other side fights (the Alliance's): Alliance Axeman, Alliance Logger, Alliance Steam Tank, Ironforge Mountaineer, Ironforge Guard, Dun Morogh Mountaineer, Coldridge Mountaineer, Mounted Ironforge Mountaineer, Dun Garok Mountaineer, Dun Garok Rifleman, Dun Garok Priest, Stormpike Battleguard, Wildhammer Sentry, Trained Razorbeak, Expeditionary Mountaineer, Gnomeregan Evacuee, Bael'dun Excavator, Bael'dun Foreman, Bael'dun Soldier, Bael'dun Rifleman, Bael'dun Officer, Bael'dun Digger, Bael'dun Appraiser, Northshire Guard, Eastvale Lumberjack, Eastvale Peasant, Servant of Azora, Westfall Woodworker, Lumberjack, Menethil Sentry, Maiden's Virtue Crewman, Nethergarde Soldier, Nethergarde Miner, Nethergarde Elite, Nethergarde Foreman, Nethergarde Engineer, Nethergarde Cleric, Nethergarde Analyst, Nethergarde Officer, Theramore Guard, Theramore Sentry, Theramore Marine, Theramore Preserver, Theramore Infiltrator, Sentry Point Guard, Kul Tiras Sailor, Kul Tiras Marine, Refuge Pointe Defender, Stromgarde Defender, Stromgarde Vindicator, Stromgarde Troll Hunter, Dabyrie Laborer, Dabyrie Militia, Hillsbrad Farmer, Hillsbrad Farmhand, Hillsbrad Apprentice Blacksmith, Hillsbrad Peasant, Hillsbrad Footman, Hillsbrad Miner, Hillsbrad Sentry, Hillsbrad Councilman, Hillsbrad Foreman, Dalaran Shield Guard, Dalaran Theurgist, Dalaran Summoner, Dalaran Watcher, Dalaran Wizard, Dalaran Warder, Dalaran Mage, Dalaran Conjuror, Dalaran Apprentice, Dalaran Protector, Pyrewood Watcher, Pyrewood Sentry, Pyrewood Elder, Auberdine Sentinel, Darnassus Sentinel, Darnassian Protector, Teldrassil Sentinel, Shadowglen Sentinel, Feathermoon Sentinel, Ashenvale Outrunner, Ashenvale Sentinel, Silverwing Sentinel, Silverwing Warrior, Laughing Sister, Cenarion Protector, Cenarion Caretaker, Cenarion Botanist, Cenarion Druid, Son of Cenarius, Daughter of Cenarius, Mirkfallon Keeper, Mirkfallon Dryad, Highvale Scout, Highvale Marksman, Highvale Outrunner, Highvale Ranger, Sylvanaar Sentinel, Valiance Keep Worker, Westguard Worker, Westguard Lumberjack, Wildervar Worker, Wildervar Miner, Northrend Homesteader, North Fleet Sailor, North Fleet Soldier, North Fleet Marksman, Steel Gate Excavator, Steel Gate Archaeologist, Valgarde Laborer, Valgarde Yeoman, Valgarde Cannoneer, Wintergarde Blacksmith, Silverbrook Villager
+- a side's own folk, whom only the other side fights (the Horde's): Tarren Mill Deathguard, Silverpine Deathguard, Deathguard Elite, Royal Dreadguard, New Agamand Deathguard, Forsaken Bodyguard, Forsaken Crossbowman, Forsaken Plaguebringer, Forsaken Seeker, Forsaken Herbalist, Forsaken Thug, Forsaken Intruder, Forsaken Infiltrator, Forsaken Assassin, Forsaken Dark Stalker, Frostwolf Battleguard, Hammerfall Guardian, Hammerfall Peon, Hammerfall Grunt, Horde Guard, Horde Scout, Horde Shaman, Horde Deforester, Horde Peon, Horde Grunt, Horde Tower Buffer, Barrens Guard, Razor Hill Grunt, Orgrimmar Grunt, Den Grunt, Stonetalon Grunt, Splintertree Guard, Bloodtooth Guard, Warsong Shredder, Warsong Swine, Kargath Grunt, Grom'gol Grunt, Stonard Explorer, Stonard Scout, Stonard Hunter, Stonard Orc, Stonard Grunt, Brackenwall Enforcer, Camp Mojache Brave, Bloodvenom Post Brave, Honor Guard, Mulgore Protector, Thunderlord Grunt, Thunderlord Dire Wolf, Mok'Nathal Hunter, Bat Rider Guard, Mag'har Grunt, Mag'har Watcher, Mag'har Hunter, Debilitated Mag'har Grunt, Conquest Hold Berserker, Conquest Hold Raider, Conquest Hold Skirmisher, Conquest Hold Marauder, Conquest Hold Legionnaire, Conquest Hold Champion, Conquest Hold Outrider, Conquest Hold Grunt, Amberpine Scout, Orgrim's Hammer Scout, Vengeance Landing Cannoneer
+- nobody's foe, who fight only if you start it: Shatterspear Troll, Steamwheedle Bruiser, Ranger, Woodsman, Pathstrider, Kaskala Defender, Draenei Exile, Lower City Operative, Woodlands Walker, Winter's Sister, Zim'Torga Defender, Taunka Spirit Guide, Shadow Vault Skirmisher, Shadow Vault Assaulter, Ember Clutch Ancient, Infected Kodo Beast
+- hurt, held, dead or fleeing, there to be helped and not to be fought: Captured Sprite Darter, Suffering Victim, Haggard Refugee, Sickly Refugee, Enslaved Archaeologist, Mana-debt Slave, Injured Talbuk, Enslaved Netherwing Whelp, Enslaved Netherwing Drake, Webbed Creature, Wounded Skirmisher, Injured Drakkari Refugee, Mosswalker Victim, Exhausted Vrykul, Brunnhildar Prisoner, Captive Vrykul, Helpless Wintergarde Villager, Trapped Wintergarde Villager, Fleeing Cultist, Trapped Animal, Impaled Valgarde Scout, Dead Mam'toth Disciple, Dead Doomguard
+- there only for those on one quest, or for a moment: Servant of Razelikh, Servant of Grol, Servant of Allistarj, Servant of Sevine, Servant of Ilgalar, Minion of Kaw, Disobedient Dragonmaw Peon, Cleric of Karabor, Ethereum Relay, Elemental Rift, En'kilah Hatchling, Fel Reaver Sentinel, Shadowmoon Soulstealer, Shadowmoon Eye of Kilrogg, Eye of Grillok, Witness of Doom, Boom Bot, Pit-Fighting Spectator, Emberwyrm, Infinite Eradicator
+- an event's, and gone when it's over: Imperial Qiraji Destroyer, Spectral Attendant, Skeletal Soldier, Skeletal Trooper, Spectral Apparition, Spectral Spirit, Minion of Omen, Thundering Invader, Darkmoon Faire Carnie
+- one villain or rare elite, not a kind, told once for each place it may stand: Captain Ironhill, Baron Longshore, Owatanka, Lakota'mani, Gazz'uz, Lord Melenas, Son of Arugal, Alluvion, Serfex the Reaver
+- a mount standing by its rider: Skeletal Stallion, Onslaught Warhorse, Onslaught Destrier, Scourge Deathcharger
+- a gun, an engine or a thing: Fel Cannon, Fel Cannon MKI, Legion Fel Cannon, Legion Flak Cannon, 7th Legion Chain Gun, 7th Legion Harpoon Gun, Sparksocket AA Cannon, Plague Wagon, Plague Sprayer, Destroyed War Machine, Containment Crystal, Scourging Crystal, En'kilah Focus Crystal, En'kilah Blood Globe, Nerubian Cocoon, Riven Widow Cocoon, Frozen Orb, Rodin Lightning Enabler, Ethereum Energy Cell, Ethereum Archon Energy Cell
+- up in the sky, out of anyone's reach: Onslaught Gryphon Rider
+- never seen by anyone but by its harm: Unseen
+- vermin too small to fight (the critters'): Plagueroach, Rageclaw Pup, Cosmetic Silkwing

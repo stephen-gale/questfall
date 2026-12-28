@@ -4,7 +4,8 @@ puts into the maps. Needs $WOW_MAPS, as build2.py does, and types.json made afre
     python3 groups.py; WOW_SET=outland python3 groups.py ...
 A line is a group: its mark, our mob, how many WoW has there, its middle, WoW's names for them and, for a camp of ours, its tier and
 its spots (all in the map's cells). `=` a camp of ours is there already, `+` a small camp set there by camps.py, `-` left out, as the
-zone's full (`MOST`) or has no ground for it (`OUT`). Beasts that roam a zone all over have only their kind counted: one ours has none of is given its best places."""
+zone's full (`MOST`) or has no ground for it (`OUT`). Beasts that roam a zone all over have only their kind counted: one ours has none of is given its best places.
+What kinds.py has no rule for is in passed.txt, settled by hand."""
 import re,sys,math,json
 from collections import Counter,defaultdict
 from build import *
@@ -14,7 +15,8 @@ ID=eval(re.search(r'^ID=(dict\(.*\))$',open(HERE+'pack.py').read(),re.M).group(1
 REACH=6      # a group: those within so many cells of its middle
 NEAR=10      # a camp of ours stands for the groups of its kind within so many
 LEAST=dict(folk=3,crowd=3,alone=5) # the fewest that make a group, by how the kind lives (tuning.ts), a beast of WoW's always `alone`
-MOST=30      # the most small camps a zone takes
+MOST=40      # the most small camps a zone takes
+MANY=5       # a kind ours has none of is given its best place, however thinly it's spread, if WoW has so many in the zone
 WILD=2       # how many places a beast ours lacks is given
 SKIP={'enclave'} # (peopled by hand, story and all)
 # Who's not there day to day: an event's, another phase's, a rare's spawn told many times over; or not a mob to fight.
@@ -31,7 +33,11 @@ LIKE=[('spiderlurker','spider','tarantula'),('ooze','jadeooze','tarooze'),('kobo
 FIRST=dict(northrend={'kobold':'snobold'}).get(SET,{})
 # Groups our maps have no ground for: a neighbour's, over the border (its own zone has them), or up on cliffs that are closed here.
 OUT={('blastedlands','murloc'):None,('dustwallow','quilboar'):(7,139),('dustwallow','zombie'):(5,139),('felwood','furbolg'):(45,167)}
+# Those settled one by one (passed.txt): a name's kind, or '-' if it's left out.
+PASSED={n.strip():('-' if l[0]=='-' else l.split(':')[0]) for l in open(HERE+'passed.txt') if l[0] not in '#\n' for n in l.split(': ',1)[1].split(',')}
+UNSAID=defaultdict(list) # (what WoW has and neither the lists nor passed.txt know, by zone)
 def which(n,c,z):
+    if n in PASSED:return PASSED[n] if PASSED[n]!='-' else None
     l=n.lower()
     if NOT.search(l):return None
     for r,k in IS:
@@ -77,9 +83,12 @@ def groups(z,m,out,gone):
     g=ground(m);mobs={p[0] for p in m['pockets'] if p[2]<2};seen=set();S=defaultdict(list);lv=[]
     for e,u in D['un'].items():
         c=D['ct'].get(e)
-        if not c or c['type']==8 or c['npc'] or u['fac'] or c['rank']>1 or e in out:continue
-        k=which(c['name'],c,z)
-        if not k:continue
+        if not c or c['type']==8 or c['rank']>1 or e in out or (c['npc'] or u['fac']) and not c['loot'] and c['name'] not in PASSED:continue
+        k=which(c['name'],c,z) if c['name'] in PASSED or not(c['npc'] or u['fac']) else None
+        if not k:
+            n=sum(p[2]==Z[z] for p in u['c'])
+            if c['loot'] and c['name'] not in PASSED and n>=3:UNSAID[z].append('%s %d'%(c['name'],n))
+            continue
         k=likes(k,mobs)
         for i,p in enumerate(u['c']):
             if p[2]!=Z[z] or (e,i) in gone:continue
@@ -94,7 +103,7 @@ def groups(z,m,out,gone):
         while left:
             P=np.array([s[:2] for s in left]);d=np.hypot(P[:,None,0]-P[None,:,0],P[:,None,1]-P[None,:,1])<=REACH;b=int(np.argmax(d.sum(1)))
             q=[s for s,f in zip(left,d[b]) if f]
-            if len(q)<LEAST[life] or life=='alone' and n>=WILD:break
+            if len(q)<LEAST[life] and (n or have or len(sp)<MANY) or life=='alone' and n>=WILD:break
             n+=1;x,y=np.mean([s[:2] for s in q],0);left=[s for s in left if math.hypot(s[0]-P[b][0],s[1]-P[b][1])>REACH]
             near=min((math.hypot(a+.5-x,b_+.5-y) for a,b_ in have),default=99)
             L.append(dict(mark='=' if near<=NEAR else '?',kind=Counter(s[2] for s in q).most_common(1)[0][0],n=len(q),x=x,y=y,near=near,names=[n_ for n_,_ in Counter(s[3] for s in q).most_common(2)],q=q,life=life))
@@ -102,8 +111,8 @@ def groups(z,m,out,gone):
         if (z,l['kind']) in OUT and l['mark']=='?' and (not OUT[z,l['kind']] or math.dist(OUT[z,l['kind']],(l['x'],l['y']))<4):l['mark']='-'
     # those ours lacks, the loneliest and largest first
     new=[]
-    while len(new)<MOST:
-        c=[l for l in L if l['mark']=='?']
+    while True:
+        c=[l for l in L if l['mark']=='?' and (len(new)<MOST or l['near']==99 and all(kin(o['kind'])!=kin(l['kind']) for o in new))] # (a full zone still takes one of each kind it has none of)
         if not c:break
         for l in c:l['far']=min([l['near']]+[math.hypot(l['x']-o['x'],l['y']-o['y']) for o in new if kin(o['kind'])==kin(l['kind'])])
         c=[l for l in c if l['far']>NEAR-1]
@@ -127,4 +136,5 @@ if __name__=='__main__':
         if z in SKIP:continue
         L=groups(z,m,out,gone);n=Counter(l['mark'] for l in L);tot+=n;print('%-16s'%z,dict(n));O+=['','@'+ID.get(z,z)]
         for l in L:O.append('%s %s %d %.0f,%.0f %s'%(l['mark'],l['kind'],l['n'],l['x'],l['y'],', '.join(l['names']))+(' | %d %s'%(l['tier'],' '.join('%d,%d'%s for s in l['spots'])) if l['mark']=='+' else ''))
+    if UNSAID:sys.exit('\n'.join(['Neither kinds.py nor passed.txt knows these: settle each by its picture.']+['  %s: %s'%(z,'; '.join(v)) for z,v in UNSAID.items()]))
     open(TAB+'groups.txt','w').write('\n'.join(O)+'\n');print(dict(tot))
