@@ -34,7 +34,7 @@ import { shownHealth, shownWeapon, XP_LIT, SHARED, PROFESSIONS, REPUTATION, RIVA
 import { TREE_BACK, talentIcon } from './ui/talentIcons';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions';
 import { companionIcon } from './ui/companion';
-import { KIND_ORDER, FOR_SALE, classMount, isClassMount, ridingLevel, ridingPrice, MOUNT_IDS, RARE_MOUNT, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
+import { KIND_ORDER, soldIn, soldOnlyIn, classMount, isClassMount, ridingLevel, ridingPrice, mountsFor, RARE_MOUNT, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
 import { mountIcon } from './ui/mounts';
 import { armsAt, bossItem } from './engine/bossLoot';
 import { ownMounts, ownPets, addCompanion, openStacks, addMount, buyMount, buyRiding, canLearnRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, canTrain, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, startsIn, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellJunk, junkOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
@@ -1806,7 +1806,7 @@ async function start() {
       <div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
         return `<button class="cell${profile.fresh?.includes(it.id) ? ' dot' : ''}" data-item="${it.id}" aria-label="${it.name}">${itemIcon(it, 52)}${stackNo(it)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}${'<span class="cell empty"></span>'.repeat(Math.max(0, bagSize(profile) - profile.bag.length))}</div>
       ${PROFESSIONS.on ? `<button id="dustall" class="alt wide" ${spare().length ? '' : 'disabled'}>Disenchant spare gear${spare().length ? ` <small>${spare().length}</small>` : ''}</button>` : ''}
-      ${nextBag(profile) ? `<small class="hint">Bigger bags are sold at the market.</small>` : ''}
+      ${nextBag(profile) ? `<small class="hint">Bigger bags are sold in the cities.</small>` : ''}
       <button id="back">Back</button>`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-item]').forEach(el => el.addEventListener('click', () => itemTip(el, Number(el.dataset.item), () => bagScreen(from, true))));
     $('autojunk').addEventListener('change', e => { profile.leaveTrash = !(e.target as HTMLInputElement).checked; saveProfile(profile); sfx.pick(); });
@@ -1854,7 +1854,7 @@ async function start() {
           sfx.pick();
           box.querySelector('.cgo')?.addEventListener('click', () => { sendOut(out ? null : id); sfx.pick(); collectionsScreen(charFrom, true); });
         })) },
-      { id: 'mounts', name: 'Mounts', have: mountsShown.length, all: MOUNT_IDS.length, body: () => ownedOrNot(inSorts(MOUNT_IDS), mountsShown, (ids, mine) => mine ? `<div class="comps">${ids.map(mountTile).join('')}</div>` : mountGrids(ids)), wire: () => wireMounts(() => collectionsScreen(charFrom, true)) },
+      { id: 'mounts', name: 'Mounts', have: mountsShown.length, all: mountsFor(profile).length, body: () => ownedOrNot(inSorts(mountsFor(profile)), mountsShown, (ids, mine) => mine ? `<div class="comps">${ids.map(mountTile).join('')}</div>` : mountGrids(ids)), wire: () => wireMounts(() => collectionsScreen(charFrom, true)) },
       // Titles (Steve 2026-12-24), each from an achievement or a faction: tap one earned to wear it, or the one worn to take it off.
       { id: 'titles', name: 'Titles', have: mine.length, all: titles.length,
         body: () => {
@@ -1878,7 +1878,7 @@ async function start() {
     return list.length ? `<details class="own" data-own="${key}"${ownOpen[key] ?? mine ? ' open' : ''}><summary><b>${called[mine ? 0 : 1]}</b><span>${list.length}</span></summary>${grid(list, mine)}</details>` : '';
   }).join('');
   /** Mounts by sort (the ordinary ones, the swift, then the rare ones, never sold), and in each kind by kind. */
-  const MOUNT_SORTS = ['Ordinary', 'Swift', 'Rare'], sortOf = (id: MountId) => mountDef(id).from && !isClassMount(profile, id) ? 'Rare' : mountDef(id).swift ? 'Swift' : 'Ordinary';
+  const MOUNT_SORTS = ['Ordinary', 'Swift', 'Rare'], sortOf = (id: MountId) => mountDef(id).from ? 'Rare' : mountDef(id).swift ? 'Swift' : 'Ordinary';
   const inSorts = (ids: readonly MountId[]) => [...ids].sort((a, b) => MOUNT_SORTS.indexOf(sortOf(a)) - MOUNT_SORTS.indexOf(sortOf(b)) || KIND_ORDER.indexOf(mountDef(a).kind) - KIND_ORDER.indexOf(mountDef(b).kind));
   const mountTile = (id: MountId) => { const got = mountsNow().includes(id);
     return `<button class="comp${got ? '' : ' missing'}${got && profile.mount === id ? ' out' : ''}" data-mount="${id}" aria-label="${esc(mountDef(id).name)}${got ? '' : ' (not collected)'}">${mountIcon(id)}</button>`; };
@@ -1895,7 +1895,7 @@ async function start() {
     const box = tip(el, `<div class="comptip${got || shop ? '' : ' missing'}"><span class="pic">${mountIcon(id)}</span><h3>${esc(mountDef(id).name)}</h3>${from || got ? `<small>+${pc(mountPace(id))} speed</small>` : ''}</div>${
       got ? `${ridingFor(id)}<button class="cgo" ${on || !canRide(profile, id) ? 'disabled' : ''}>${on ? 'Riding' : 'Ride'}</button>`
       : shop ? `<button class="cbuy" ${gold >= price ? '' : 'disabled'}>Buy · ${money(price, gold)}</button>`
-      : `${isClassMount(profile, id) ? '' : `<p class="what compfrom">${from ? dropsFrom(from) : `Sold at the market for ${money(price)}`}</p>`}${ridingFor(id)}`}`);
+      : `${isClassMount(profile, id) ? '' : `<p class="what compfrom">${from ? dropsFrom(from) : `Sold in ${soldOnlyIn(id)?.map(c => CITY_LABEL[c]).join(' and ') ?? 'the cities'} for ${money(price)}`}</p>`}${ridingFor(id)}`}`);
     sfx.pick();
     box.querySelector('.cgo')?.addEventListener('click', () => { profile.mount = id; saveProfile(profile); state.mount = id; sfx.equip(); again(); });
     box.querySelector('.cbuy')?.addEventListener('click', () => { const first = noMount(); if (!buyMount(profile, id)) return; state.mount = id; state.mounts = [...profile.mounts!]; state.rides = true; sfx.sell(); showBanner(mountDef(id).name, first ? 'Run a moment to mount up' : 'New mount'); again(); });
@@ -2346,18 +2346,19 @@ async function start() {
   const stone = () => zone(state.worldSeed).town?.pieces.find(q => q.kind === 't_meeting_stone') ?? null;
   const library = () => zone(state.worldSeed).town?.pieces.find(q => q.kind.startsWith('t_library_')) ?? null;
   const merchant = () => zone(state.worldSeed).town?.pieces.find(q => q.kind.startsWith('t_market_')) ?? null;
-  /** Whether the merchant has anything for you: something in your bag to sell, the next bag, affordable at your level, or a first mount, then a first swift one, once you can ride it. */
+  /** Whether the merchant has anything for you: something in your bag to sell, and in a city the next bag, affordable at your level, or a first mount, then a first swift one, once you can ride it. */
   const noMount = () => !!profile.rides && !profile.mounts?.some(id => canRide(profile, id));
-  const shopWorthIt = () => { const nb = nextBag(profile); return profile.bag.length > 0 || (!!nb && profile.level >= nb.level && (profile.gold ?? 0) >= nb.price)
-    || (noMount() && (profile.gold ?? 0) >= MONEY.mount) || (!!profile.swiftRides && !profile.mounts?.some(id => mountDef(id).swift) && (profile.gold ?? 0) >= MONEY.swiftMount); };
-  /** The merchant (Steve, 2026-12-18): your money, then its tabs, Sell (opened first: by far the more used; Mounts while you've riding and no mount), Bags and,
+  const inCity = () => hereKind(state) === 'town'; // (only a city's market sells anything: Steve 2026-12-28, "Settlement markets are only to sell to")
+  const shopWorthIt = () => { const nb = nextBag(profile); return profile.bag.length > 0 || inCity() && ((!!nb && profile.level >= nb.level && (profile.gold ?? 0) >= nb.price)
+    || (noMount() && (profile.gold ?? 0) >= MONEY.mount) || (!!profile.swiftRides && !profile.mounts?.some(id => mountDef(id).swift) && (profile.gold ?? 0) >= MONEY.swiftMount)); };
+  /** The merchant (Steve, 2026-12-18): your money, then, in a city, its tabs, Sell (opened first: by far the more used; Mounts while you've riding and no mount), Bags and,
    *  once you've learnt riding, Mounts, with only those you've the riding for (Steve 2026-12-24).
    *  Sell: your bag, tap an item to see it and what it fetches, then Sell; Sell junk (full width, no "Are you sure?",
    *  it shows what it all fetches: everything that isn't an upgrade). Buy: the next bag for sale (BAG), once your level's up to it. */
   let shopTab: 'sell' | 'buy' | 'mounts' = 'sell';
   const shopScreen = (refresh = false) => {
     statsBtn.classList.add('hidden');
-    if (!refresh) shopTab = noMount() ? 'mounts' : 'sell';
+    const city = inCity(); if (!refresh) shopTab = city && noMount() ? 'mounts' : 'sell';
     const nb = nextBag(profile), junk = junkOf(profile), all = junk.reduce((t, it) => t + sellPrice(it), 0);
     const tab = (k: typeof shopTab, n: string) => `<button class="${shopTab === k ? 'on' : 'alt'}" data-tab="${k}">${n}</button>`;
     const sellTab = `<h2>Inventory <small>${profile.bag.length} / ${bagSize(profile)}</small></h2>${profile.bag.length ? '<small class="hint">Tap an item to sell it.</small>' : ''}
@@ -2366,11 +2367,11 @@ async function start() {
         : '<small class="hint">Your bag is empty.</small>'}
       <button id="sellall" class="alt wide" ${junk.length ? '' : 'disabled'}>Sell junk${junk.length ? ` <small>${money(all)}</small>` : ''}</button>`;
     const buyTab = `${nb ? `<div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${bagImg((profile.bags ?? 0) + 1)}</span><span class="bt"><b>${nb.name}</b><small>${bagSize(profile) + nb.slots} slots, up from ${bagSize(profile)} · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price, profile.gold ?? 0)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : '<small class="hint">You have every bag.</small>'}`;
-    const forSale = FOR_SALE.filter(id => canRide(profile, id) && !profile.mounts?.includes(id));
+    const forSale = soldIn(cityOf(state.townSeed)).filter(id => canRide(profile, id) && !profile.mounts?.includes(id));
     const mountsTab = `<div class="stall">${forSale.length ? mountGrids(forSale, swift => ` · ${money(swift ? MONEY.swiftMount : MONEY.mount, profile.gold ?? 0)} each`) : `<small class="hint">${profile.swiftRides ? 'You have every mount sold here.' : 'You have every mount you can ride.'}</small>`}</div>`;
     show(`<button id="shclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Merchant</h1>
       <div class="purse">${money(profile.gold ?? 0)}</div>
-      <div class="tabs shoptabs" style="grid-template-columns: repeat(${profile.rides ? 3 : 2}, 1fr)">${tab('sell', 'Sell')}${tab('buy', 'Bags')}${profile.rides ? tab('mounts', 'Mounts') : ''}</div>
+      ${city ? `<div class="tabs shoptabs" style="grid-template-columns: repeat(${profile.rides ? 3 : 2}, 1fr)">${tab('sell', 'Sell')}${tab('buy', 'Bags')}${profile.rides ? tab('mounts', 'Mounts') : ''}</div>` : ''}
       ${shopTab === 'sell' ? sellTab : shopTab === 'buy' ? buyTab : mountsTab}
       <button id="back">Back</button>`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-tab]').forEach(el => el.addEventListener('click', () => { shopTab = el.dataset.tab as typeof shopTab; shopScreen(true); }));
@@ -2445,7 +2446,7 @@ async function start() {
     // show what extra it does compared to the previous rank, like gear comparisons do"): a new one's line, a new rank's
     // gain over the one before in green; tap the row for the whole tooltip.
     const classRide = (id: string) => id === 'riding' || id === 'swiftriding' ? classMount(profile, id === 'swiftriding') : undefined;
-    const does = (r: Row) => classRide(r.id) ? `+${pc(r.id === 'swiftriding' ? MOUNT.swift : MOUNT.speed)} speed` : r.id === 'riding' ? `Mounts, +${pc(MOUNT.speed)} speed: sold at the market` : r.id === 'swiftriding' ? `Swift mounts, +${pc(MOUNT.swift)} speed: sold at the market` : r.id.startsWith('sk-') ? skillLook(r.id.slice(3)).line
+    const does = (r: Row) => classRide(r.id) ? `+${pc(r.id === 'swiftriding' ? MOUNT.swift : MOUNT.speed)} speed` : r.id === 'riding' ? `Mounts, +${pc(MOUNT.speed)} speed: sold in the cities` : r.id === 'swiftriding' ? `Swift mounts, +${pc(MOUNT.swift)} speed: sold in the cities` : r.id.startsWith('sk-') ? skillLook(r.id.slice(3)).line
       : r.st !== 'known' && r.n > 1 ? upLine(r.id as AbilityId, r.n)
       : `${LEARN_LINE[r.id] ?? ''}${(d => d ? ` · ${dmgText(d, r.id as AbilityId)}` : '')(abilityFigure(state, r.id as AbilityId, r.n))}`;
     const upLine = (id: AbilityId, n: number) => {
@@ -2483,7 +2484,7 @@ async function start() {
     }));
     overlay.querySelectorAll<HTMLElement>('[data-train]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.train!;
-      if (id === 'riding' || id === 'swiftriding') { if (!buyRiding(profile, id === 'swiftriding')) return; showBanner(rows.find(x => x.id === id)!.name, classRide(id) ? 'Run a moment to mount up' : id === 'riding' ? noMount() ? 'Mounts are sold at the market' : 'Run a moment to mount up' : 'Swift mounts are sold at the market'); }
+      if (id === 'riding' || id === 'swiftriding') { if (!buyRiding(profile, id === 'swiftriding')) return; showBanner(rows.find(x => x.id === id)!.name, classRide(id) ? 'Run a moment to mount up' : id === 'riding' ? noMount() ? 'Mounts are sold in the cities' : 'Run a moment to mount up' : 'Swift mounts are sold in the cities'); }
       else if (id.startsWith('sk-')) { if (!buySkill(profile, id.slice(3))) return; showBanner(skillLook(id.slice(3)).name, 'Learned'); }
       else { if (!trainNext(profile, id as AbilityId)) return; showBanner(NAMES[id as AbilityId], learnt(id as AbilityId)); }
       saveProfile(profile); applyTraining(); sfx.learn(); trainerScreen(true);
@@ -3062,7 +3063,7 @@ async function start() {
   holdTip(bagBtn, () => { const t = profile.bags ?? 0, free = bagSize(profile) - profile.bag.length;
     return `<div class="head"><div class="ic bagic">${bagImg(t)}</div><div><h3>${t ? BAG.bags[t - 1].name : BAG.start}</h3><small>${bagSize(profile)} slot bag</small></div></div>`
       + `<div class="row"><span>${profile.bag.length} / ${bagSize(profile)} used</span><span${free <= 0 ? ' class="nouse"' : ''}>${free} free</span></div>`
-      + (nextBag(profile) ? '<p class="what">Bigger bags are sold at the market.</p>' : ''); },
+      + (nextBag(profile) ? '<p class="what">Bigger bags are sold in the cities.</p>' : ''); },
     () => { if (paused || state.phase !== 'fight') return; unlockAudio(); paused = true; keepRun(); void pushNow(); sfx.pick(); bagScreen('pause'); });
   pauseBtn.addEventListener('click', () => {
     if (paused) return;

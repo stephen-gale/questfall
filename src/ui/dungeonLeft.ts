@@ -7,7 +7,7 @@ import { GUARDIANS, guardianIn, metBy, type GuardianId } from '../engine/guardia
 import { SETS, type ClassId, type ItemKind, type SetTier } from '../engine/loot';
 import { MAPS, mapOf } from '../engine/maps';
 import { mapFor } from '../engine/maps/pact';
-import { MOUNT_IDS, mountDef } from '../engine/mounts';
+import { mountDef, mountsFor } from '../engine/mounts';
 import { ZONE_RARES } from '../engine/rares';
 import { villainsIn } from '../engine/villains';
 import type { Step } from '../engine/rifts';
@@ -38,7 +38,7 @@ export function tallies(st: Step, f: Found): Tally[] {
   add('bosses', bossesAt(k, f.side), b => b === last ? !!f.recent.rifts?.includes(st.id) : !!f.kills[b]);
   add('rares', ZONE_RARES[k] ?? [], r => !!f.rares?.[r.name]);
   add('pets', COMPANION_IDS.filter(id => ONLY[id] === k || ownDrop(k, COMPANIONS[id])), id => !!f.pets?.includes(id));
-  add('mounts', MOUNT_IDS.filter(id => { const from = mountDef(id).from; return !!from && ownDrop(k, from); }), id => !!f.mounts?.includes(id));
+  add('mounts', mountsFor(f).filter(id => { const from = mountDef(id).from; return !!from && ownDrop(k, from); }), id => !!f.mounts?.includes(id));
   if (st.set !== null) { const set = st.set; add('set', Object.keys(SETS[set][f.cls].pieces) as ItemKind[], p => f.piece(p, set)); }
   return out;
 }
@@ -56,7 +56,7 @@ export function zoneTallies(k: WildKind, side: Faction, f: Omit<Found, 'piece'>)
   add('villains', villainsIn(k, side), v => !!f.villains?.[v.name]);
   add('rares', ZONE_RARES[k] ?? [], r => !!f.rares?.[r.name]);
   add('pets', COMPANION_IDS.filter(id => here(COMPANIONS[id])), id => !!f.pets?.includes(id));
-  add('mounts', MOUNT_IDS.filter(id => { const from = mountDef(id).from; return !!from && here(from); }), id => !!f.mounts?.includes(id));
+  add('mounts', mountsFor(f).filter(id => { const from = mountDef(id).from; return !!from && here(from); }), id => !!f.mounts?.includes(id));
   return out;
 }
 /** How much of it all is done, in whole per cent: 100 only when nothing's left. */

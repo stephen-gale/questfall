@@ -37,7 +37,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   an orange **+** marks it on the maps, and the flight master's list says so under your capital (The flight master, below) (the building no longer glows: Steve found it looked on fire). Talents aren't on the Character screen at all, and no red dot shows for a point to spend.
   With the first point a card explains talents (once per character, after the ding's other cards): what they do, and that
   they're spent at the class's trainer (named) back in the city, shown as that building from your own city, turning slowly.
-- **Riding** (from **level 40**, once **Apprentice Riding** is bought from the class's trainer for **2 gold**, `MONEY.riding`, and a mount from any market; a Paladin's and a Warlock's comes with a mount, for an ability's price: Mounts, below): run for **3 s** (moving, not fighting, not hurt) and
+- **Riding** (from **level 40**, once **Apprentice Riding** is bought from the class's trainer for **2 gold**, `MONEY.riding`, and a mount from any city's market; a Paladin's and a Warlock's comes with a mount, for an ability's price: Mounts, below): run for **3 s** (moving, not fighting, not hurt) and
   you're instantly on your mount, **60% faster**, or **100%** on a swift one (Mounts, below). You stay up standing still; fighting, any ability, or
   being hurt, puts you straight back on foot (and stopping before you're up starts
   the count again). Nothing else changes its speed (`MOUNT` in tuning.ts). No timer takes it away. **Only outside:** every zone and
@@ -62,8 +62,8 @@ stats. Everything is saved in the browser (`warrior-character`).
   tap a worn piece to see it. Changes made from the pause menu work straight away.
 - **Selling is done at a merchant**, not from the Character screen (Steve, 2026-12-17): tap the city's **market**, or a
   settlement's market, the only place to sell (Steve 2026-12-18: every settlement has a market and a tavern, both
-  given every chance to fit), for the **Merchant**: your money, then two tabs (Steve 2026-12-18), **Sell** (open first, the one used most) and
-  **Buy** (the next **bag** for sale). Sell: the inventory grid; tap an item to see it and its sell price and **Sell** it,
+  given every chance to fit), for the **Merchant**: your money, then in a city its tabs (Steve 2026-12-18), **Sell** (open first, the one used most),
+  **Bags** (the next one for sale) and, with riding learnt, **Mounts**. A settlement's market only buys from you (Steve 2026-12-28). Sell: the inventory grid; tap an item to see it and its sell price and **Sell** it,
   or **Sell junk** (full width, showing what it all fetches) to sell everything that isn't an upgrade at once: greys,
   what you can't use and anything no better than what's worn; the ▲ upgrades stay (Steve 2026-12-20; no "Are you
   sure?", Steve 2026-12-18).
@@ -84,7 +84,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   ("4c") and into your money.
 - **Loot feed:** above the bag, the last four things looted (coins, and gear and junk in their rarity's colour), each
   line fading after a few seconds (`#lootfeed`).
-- **Bags:** the inventory holds **12** (the **Small Sack** you start with; 24 until 2026-12-18); a merchant sells bags one after another, each adding slots for good: Linen
+- **Bags:** the inventory holds **12** (the **Small Sack** you start with; 24 until 2026-12-18); a city's merchant sells bags one after another, each adding slots for good: Linen
   Pouch +4 (10 silver, level 1), Woollen Satchel +6 (40 silver, level 14), Traveller's Pack +8 (1.5 gold, level 28),
   Silk Haversack +8 (4 gold, level 42): 38 in all. The shop shows the size you'd have and the one you've now ("22 slots, up from 16"; Steve 2026-12-28). A character already carrying more than the bag holds keeps it all
   (nothing is lost), but picks up nothing more till there's room.
@@ -3962,7 +3962,9 @@ What each makes, its best (tier 6) and its name at each tier; the lower tiers ar
 
 ## Mounts
 
-264 of them, every one WoW has up to Wrath of the Lich King (`src/engine/mountList.ts`, the rules in `mounts.ts`; their looks in `src/ui/mountLooks.ts` and `mounts.ts`): 99 sold and 165 rare ones found (below). **The flying ones run** (Steve 2026-12-28: "Flying mounts will use their running animation and not fly in Questfall"): dragons, gryphons, wind riders and hippogryphs gallop on their feet, wings folded or half spread; what has no legs to run on (rays, dragonhawks, Al'ar, carpets, rockets, the broom, the machines) skims a hand's breadth off the ground. Those sold are each bought once on the **Mounts** tab at any market and kept for good. The market shows only mounts you have the riding for: no Mounts tab before Apprentice Riding, no swift ones before Journeyman. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Any class or race may ride any of them.
+264 of them, every one WoW has up to Wrath of the Lich King (`src/engine/mountList.ts`, the rules in `mounts.ts`; their looks in `src/ui/mountLooks.ts` and `mounts.ts`): 99 sold, 158 rare ones found (below) and 7 taught by a class's trainer. **The flying ones run** (Steve 2026-12-28: "Flying mounts will use their running animation and not fly in Questfall"): dragons, gryphons, wind riders and hippogryphs gallop on their feet, wings folded or half spread; what has no legs to run on (rays, dragonhawks, Al'ar, carpets, rockets, the broom, the machines) skims a hand's breadth off the ground. Those sold are each bought once on the **Mounts** tab at any market and kept for good. The market shows only mounts you have the riding for: no Mounts tab before Apprentice Riding, no swift ones before Journeyman. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Any class or race may ride any of them.
+
+**Where they're sold** (Steve 2026-12-28; `soldIn`, `mounts.ts`): only in the cities. Gryphons and wind riders in Shattrath City and Dalaran alone, Traveler's Tundra Mammoth and the Armored Brown Bear in Dalaran alone, the rest in every city.
 
 | | Needs | A mount costs | Speed |
 |---|---|---|---|
@@ -3999,7 +4001,7 @@ All WoW's own, matched to them one by one (Steve 2026-12-23: a full census, and 
 | Wolf | A red seat on a pelt, no bridle | An iron mask, tusks, a spiked collar, bound shins |
 | Raptor | A leather saddle, reins in a loop | A hide mask with a fan of feathers, plates down to the tail, thigh guards |
 
-**The Paladin's, the Warlock's and the Death Knight's own** (Steve 2026-12-24, as WoW): their trainer teaches riding and a mount together, for what any ability of that level costs (`MONEY.train`), Train all included. They may still buy any mount the riding is good for. Taught ones are the character's own, not shared, and don't count as rare mounts found; whoever had already paid for the riding has the mount. Every other class still finds them as rare drops (below), as a Blood Elf Paladin does the Humans' two.
+**The Paladin's, the Warlock's and the Death Knight's own** (Steve 2026-12-24, as WoW): their trainer teaches riding and a mount together, for what any ability of that level costs (`MONEY.train`), Train all included. They may still buy any mount the riding is good for. Whoever had already paid for the riding has the mount. **A class's mounts are its alone** (Steve 2026-12-28: "Class mounts should be reserved for that class"): nothing drops these, and the two WoW keeps for one class, the Winged Steed of the Ebon Blade and the Argent Charger, drop only for it. No one else is shown them, and their collection, its achievements and what's left in a place are complete without them (`mountsFor`, `mayHave`): 255 for most classes, 257 for a Warlock or Death Knight, 258 for a Paladin.
 
 | Class | Level 40 | Level 60 |
 |---|---|---|
@@ -4027,16 +4029,10 @@ All WoW's own, matched to them one by one (Steve 2026-12-23: a full census, and 
 | Red Skeletal Warhorse, Blue Skeletal Warhorse | +100% | the Forsaken | anywhere |
 | Stormpike Battle Charger | +100% | Dwarves | Dun Morogh |
 | Frostwolf Howler | +100% | Orcs | Grizzly Hills, Wintergrasp |
-| Warhorse | +60% | Scarlet Crusade Crusaders | anywhere |
-| Charger | +100% | Scarlet Crusade Inquisitors | anywhere |
-| Felsteed | +60% | Shadow Council Warlocks | anywhere |
-| Dreadsteed | +100% | dreadlords and felguards | anywhere |
-| Swift Warstrider, Thalassian Charger | +100% | Blood Elves | anywhere |
-| Thalassian Warhorse | +60% | Blood Elves | anywhere |
+| Swift Warstrider | +100% | Blood Elves | anywhere |
 | Black War Elekk | +100% | Draenei | anywhere |
 | Venomhide Ravasaur | +100% | ravasaurs | Un'Goro Crater |
-| Acherus Deathcharger | +100% | Death Knights | anywhere |
-| Winged Steed of the Ebon Blade | +100% | Death Knights (1%) | Icecrown |
+| Winged Steed of the Ebon Blade (Death Knights only) | +100% | Death Knights (1%) | Icecrown |
 | Fiery Warhorse | +100% | Attumen the Huntsman (1%) | Karazhan |
 | Raven Lord | +100% | Anzu (1%) | Sethekk Halls |
 | Swift White Hawkstrider | +100% | Kael'thas Sunstrider (4%) | Magisters' Terrace |
@@ -4051,7 +4047,7 @@ All WoW's own, matched to them one by one (Steve 2026-12-23: a full census, and 
 | Stormwind Steed, Ironforge Ram, Gnomeregan Mechanostrider, Exodar Elekk, Darnassian Nightsaber, Swift Gray Steed, Swift Violet Ram, Turbostrider, Great Red Elekk, Swift Moonsaber, Quel'dorei Steed, Swift Alliance Steed, Silver Covenant Hippogryph | +100% | Alliance champions | Trial of the Crusader |
 | Crusader's White Warhorse, Crusader's Black Warhorse | +100% | Anub'arak (1%) | Trial of the Crusader |
 | Orgrimmar Wolf, Darkspear Raptor, Thunder Bluff Kodo, Forsaken Warhorse, Silvermoon Hawkstrider, Swift Burgundy Wolf, Swift Purple Raptor, Great Golden Kodo, White Skeletal Warhorse, Swift Red Hawkstrider, Sunreaver Hawkstrider, Swift Horde Wolf, Sunreaver Dragonhawk | +100% | Horde champions | Trial of the Crusader |
-| Argent Charger, Argent Warhorse, Argent Hippogryph | +100% | the Argent Crusade | anywhere |
+| Argent Charger (Paladins only), Argent Warhorse, Argent Hippogryph | +100% | the Argent Crusade | anywhere |
 | Green Riding Nether Ray, Purple Riding Nether Ray, Red Riding Nether Ray, Silver Riding Nether Ray, Blue Riding Nether Ray | +100% | nether rays | anywhere |
 | Onyx Netherwing Drake, Azure Netherwing Drake, Cobalt Netherwing Drake, Purple Netherwing Drake, Veridian Netherwing Drake, Violet Netherwing Drake | +100% | Netherwing drakes | Shadowmoon Valley |
 | Bronze Drake | +100% | Mal'Ganis (1%) | The Culling of Stratholme |
