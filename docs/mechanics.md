@@ -3515,6 +3515,7 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Gri'lek (Zul'Gurub) | Gri'lek's Carver (two-handed axe) |
 | Hazza'rah (Zul'Gurub) | Thoughtblighter (wand) |
 | Renataki (Zul'Gurub) | Renataki's Soul Conduit (one-handed sword), Pitchfork of Madness (spear) |
+| Wushoolay (Zul'Gurub) | Wushoolay's Poker (dagger), Hoodoo Hunting Bow (bow) |
 | High Priestess Mar'li (Zul'Gurub) | Mar'li's Touch (wand) |
 | Bloodlord Mandokir (Zul'Gurub) | Halberd of Smiting (spear), Mandokir's Sting (bow) |
 | Hakkar (Zul'Gurub) | Ancient Hakkari Manslayer (one-handed axe), Warblade of the Hakkari (one-handed sword), Fang of the Faceless (dagger), Zin'rokh, Destroyer of Worlds (two-handed sword), Touch of Chaos (wand), Aegis of the Blood God (shield), Gurubashi Dwarf Destroyer (gun) |
@@ -3654,8 +3655,9 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Festergut (Icecrown Citadel) | Gutbuster (one-handed mace), Distant Land (staff), Black Bruise (fist weapon) |
 | Professor Putricide (Icecrown Citadel) | Flesh-Carving Scalpel (dagger), Rigormortis (one-handed sword) |
 | Prince Valanar, Prince Taldaram, Prince Keleseth (Icecrown Citadel) | Hersir's Greatspear (spear), Soulbreaker (one-handed sword), Wand of Ruby Claret (wand), Keleseth's Seducer (fist weapon) |
-| Sister Svalna (Icecrown Citadel) | Oxheart (two-handed mace), Nightmare Ender (wand), Sister Svalna's Aether Staff (staff) |
-| Sindragosa (Icecrown Citadel) | Lost Pavise of the Blue Flight (shield), Splintershard (fist weapon), Dreamhunter's Carbine (gun) |
+| Sister Svalna (Icecrown Citadel) | Sister Svalna's Aether Staff (staff) |
+| Valithria Dreamwalker (Icecrown Citadel) | Oxheart (two-handed mace), Nightmare Ender (wand), Dreamhunter's Carbine (gun) |
+| Sindragosa (Icecrown Citadel) | Lost Pavise of the Blue Flight (shield), Splintershard (fist weapon) |
 | Blood-Queen Lana'thel (Icecrown Citadel) | Bloodsipper (dagger), Icecrown Glacial Wall (shield), Dying Light (staff), Stakethrower (gun) |
 | The Lich King (Icecrown Citadel) | Bloodsurge, Kel'Thuzad's Blade of Agony (one-handed sword), Fal'inrush, Defender of Quel'Thalas (crossbow), Glorenzelg, High-Blade of the Silver Hand (two-handed sword), Havoc's Call, Blade of Lordaeron Kings (one-handed axe), Oathbinder, Charge of the Ranger-General (spear), Royal Scepter of Terenas II (one-handed mace), Archus, Greatstaff of Antonidas (staff), Heaven's Fall, Kryss of a Thousand Lies (dagger), Pugius, Fist of Defiance (fist weapon) |
 
@@ -4564,7 +4566,8 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Marwyn | 1600 | 32 | 1.05 s | 60 | Halls of Reflection's guardian: **Obliterate**, **Well of Corruption**, **Shared Suffering**. Blows can't be interrupted |
 | Lord Marrowgar | 3000 | 45 | 1.25 s | 60 | One of Icecrown Citadel's bosses: **Bone Storm**, **Coldflame**. Blows can't be interrupted |
 | Lady Deathwhisper | 2850 | 44 | 1.15 s | 60 | One of Icecrown Citadel's bosses: **Shadow Bolt**, **Death and Decay**, **Frostbolt Volley**, **Rise Up, Servants** (2 run in at 70%, 35% health). Blows can't be interrupted |
-| High Overlord Saurfang | 2900 | 45 | 1.05 s | 60 | One of Icecrown Citadel's bosses: **Cleaving Rush**, **Rocket Artillery**, **Battle Fury**, **Reavers, Attack!** (2 run in at 70%, 35% health). Blows can't be interrupted |
+| High Overlord Saurfang | 2900 | 45 | 1.05 s | 60 | One of Icecrown Citadel's bosses: the Gunship Battle, three boarders at a time and nine to sink her, over by rocket pack to thaw your cannons at 67%, 33% (docs/raid-encounters.md); the Horde's own meet Muradin Bronzebeard and The Skybreaker. Blows can't be interrupted |
+| Valithria Dreamwalker | 2900 | 44 | 1.2 s | 60 | One of Icecrown Citadel's bosses: she's never hurt; slay those who come for her to heal her from 50% to 100% (docs/raid-encounters.md). Blows can't be interrupted |
 | Deathbringer Saurfang | 3050 | 46 | 1.1 s | 60 | One of Icecrown Citadel's bosses: **Blood Nova**, **Boiling Blood**, **Rune of Blood**, **Call Blood Beasts** (2 run in at 80%, 55%, 30% health). Blows can't be interrupted |
 | Festergut | 3050 | 45 | 1.25 s | 60 | One of Icecrown Citadel's bosses: **Pungent Blight**, **Gaseous Blight**, **Vile Gas**. Blows can't be interrupted |
 | Rotface | 3050 | 45 | 1.25 s | 60 | One of Icecrown Citadel's bosses: **Slime Spray**, **Mutated Infection**, **Ooze Flood**, **Sticky Oozes** (2 run in at 70%, 35% health). Blows can't be interrupted |
@@ -4581,7 +4584,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Acidmaw | 2550 | 42 | 1.1 s | 60 | One of Trial of the Crusader's bosses: **Acidic Spew**, **Acid Spit**, **Paralytic Toxin**. Blows can't be interrupted |
 | Icehowl | 3000 | 45 | 1.3 s | 60 | One of Trial of the Crusader's bosses: **Furious Charge**, **Massive Crash**, **Arctic Breath**. Blows can't be interrupted |
 | Lord Jaraxxus | 3050 | 46 | 1.2 s | 60 | One of Trial of the Crusader's bosses: **Fel Fireball**, **Legion Flame**, **Fel Lightning**, **Infernal Eruption** (1 run in at 70%, 35% health). Blows can't be interrupted |
-| Gorgrim Shadowcleave | 2700 | 45 | 1 s | 60 | One of Trial of the Crusader's bosses: **Death Grip**, **Icebound Strike**, **Death Coil**. Blows can't be interrupted |
+| Gorgrim Shadowcleave | 2700 | 45 | 1 s | 60 | One of Trial of the Crusader's bosses: the Faction Champions, six of the other side's fourteen at once, two of them healers (docs/raid-encounters.md). Blows can't be interrupted |
 | Fjola Lightbane | 2700 | 43 | 1.05 s | 60 | One of Trial of the Crusader's bosses: **Light Vortex**, **Surge of Light**, **Twin Spike**. Blows can't be interrupted |
 | Eydis Darkbane | 2700 | 43 | 1.05 s | 60 | One of Trial of the Crusader's bosses: **Dark Vortex**, **Surge of Darkness**, **Twin Spike**. Blows can't be interrupted |
 | Anub'arak | 3700 | 46 | 1.25 s | 60 | Trial of the Crusader's guardian: **Impale**, **Leeching Swarm**, **Freezing Slash**, **Nerubian Burrowers** (2 run in at 80%, 55%, 30% health). Blows can't be interrupted |
@@ -4712,6 +4715,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Gri'lek | 1850 | 36 | 1.25 s | 60 | One of Zul'Gurub's bosses: **Avatar**, **Ground Tremor**, **Entangling Roots**. Blows can't be interrupted |
 | Hazza'rah | 1700 | 33 | 1.1 s | 60 | One of Zul'Gurub's bosses: **Chain Burn**, **Sleep**, **Nightmare Illusions** (3 run in at 75%, 45%, 20% health). Blows can't be interrupted |
 | Renataki | 1700 | 36 | 0.9 s | 60 | One of Zul'Gurub's bosses: **Ambush**, **Thousand Blades**, **Frenzy**. Blows can't be interrupted |
+| Wushoolay | 1700 | 34 | 1.1 s | 60 | One of Zul'Gurub's bosses: **Forked Lightning**, **Lightning Cloud**, **Chain Lightning**. Blows can't be interrupted |
 | Gahz'ranka | 2000 | 35 | 1.25 s | 60 | One of Zul'Gurub's bosses: **Frost Breath**, **Massive Geyser**, **Slam**. Blows can't be interrupted |
 | Jin'do the Hexxer | 1900 | 34 | 1.1 s | 60 | One of Zul'Gurub's bosses: **Hex**, **Delusions of Jin'do**, **Powerful Healing Ward**, **Shades of Jin'do** (3 run in at 70%, 40% health). Blows can't be interrupted |
 | Hakkar | 2800 | 40 | 1.35 s | 60 | Zul'Gurub's guardian: **Blood Siphon**, **Corrupted Blood**, **Cause Insanity**, **Sons of Hakkar** (3 run in at 66%, 33% health). Blows can't be interrupted |

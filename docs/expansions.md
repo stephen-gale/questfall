@@ -66,6 +66,7 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 | Dungeons were rows of boxes | Outlines were drawn by eye | Traced off WoW's maps (`trace.py`, `redun.py`) |
 | Stormwind looked like "our made up place" | It came before the rules, and was never gone back to | Old things get each new review |
 | The smaller dungeons had only their last boss | Each was given one when they were made, and nothing counted the rest | WoW's own list for each (`dungeonbosses.txt`, `dungeonbosses.test.ts`) |
+| Four raid encounters missing: Valithria, the Gunship Battle, Wushoolay, the Faction Champions as a team | Raids were listed from the pictures we found, not from WoW's list; a fight that isn't one boss had no row to be missed from | WoW's own list for every raid, `raidbosses.txt`, checked by `dungeonbosses.test.ts`; fights of other kinds: `docs/raid-encounters.md` |
 | Cities had no leaders, only nameless townsfolk | A city's review asked about its buildings and its people's races, never who is there by name | Every named creature spawned in it is listed; its leaders and the ones players remember are in `cityPeople.ts` (`docs/city-people.md`, `cityPeople.test.ts`) |
 | Bosses that didn't match their own kind | Each was modelled on its own | One body for each kind, a third bigger for a boss; its own body only if WoW gave it one (`kin.test.ts`) |
 | Flat doorways, water and fire; solid beams of light | Flat colours were left as modelled | `scripts/doorways.mjs` and `surfaces.mjs` after any new model; light is a row in `LIGHT` |

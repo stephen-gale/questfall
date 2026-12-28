@@ -20,6 +20,7 @@ def loadd():
             q=tuple(map(float,t[2].split(',')));sh=q[:2];sc=q[2:] or (1,1);fl=t[1]
             if fl=='-':continue # (no map's: the ways between its floors)
             D_['floors']=[f for f in D_['floors'] if f[0]!=t[1]]+[(t[1],sh,sc)];continue
+        if t[0]=='apart':D_['apart']=mv(t[1]);continue # (a place nobody walks to: the gunship over the way, flown to)
         if t[0]=='wide':D_['wide']=float(t[1]);continue # (a raid too big for the usual size of map)
         if t[0]=='last':D_['last']=t[1];continue
         if t[0]=='ink':D_['ink']=l.split()[1:];continue

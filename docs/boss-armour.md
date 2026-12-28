@@ -96,6 +96,7 @@ A boss leaves only what your class wears, and helms and shoulders only from leve
 | Gri'lek (Zul'Gurub) | Plunderer's Gauntlets (plate hands), Handguards of the Tormented (mail hands), Fask's Preserved Boots (leather feet) |
 | Hazza'rah (Zul'Gurub) | Plunderer's Gauntlets (plate hands), Handguards of the Tormented (mail hands) |
 | Renataki (Zul'Gurub) | Plunderer's Gauntlets (plate hands), Handguards of the Tormented (mail hands) |
+| Wushoolay (Zul'Gurub) | Plunderer's Gauntlets (plate hands), Handguards of the Tormented (mail hands) |
 | High Priestess Mar'li (Zul'Gurub) | Sacrificial Gauntlets (plate hands), Blooddrenched Mask (leather head), Gloves of the Tormented (mail hands), Flowing Ritual Robes (cloth chest) |
 | Bloodlord Mandokir (Zul'Gurub) | Bloodsoaked Pauldrons (plate shoulders), Animist's Leggings (leather legs), Bloodtinged Kilt (cloth legs) |
 | Hakkar (Zul'Gurub) | Girdle of the Soulflayer (plate waist), Hakkari Revenant's Grips (mail hands), Soulfeather Breeches (leather legs), Windscale Moccasins (cloth feet) |
@@ -236,6 +237,6 @@ A boss leaves only what your class wears, and helms and shoulders only from leve
 | Festergut (Icecrown Citadel) | Festering Fingerguards (plate hands), Carapace of Forgotten Kings (mail chest), Plague-Soaked Leather Leggings (leather legs), Bloodstained Surgeon's Shoulderguards (cloth shoulders) |
 | Professor Putricide (Icecrown Citadel) | Chestplate of Septic Stitches (plate chest), Shoulderpads of the Morbid Ritual (mail shoulders), Shoulders of Ruinous Senility (cloth shoulders) |
 | Prince Valanar (Icecrown Citadel) | **Landsoul's Horned Greathelm** (plate head), Blood-Drinker's Girdle (mail waist), **Geistlord's Punishment Sack** (leather head), San'layn Ritualist Gloves (cloth hands) |
-| Sister Svalna (Icecrown Citadel) | Scourge Reaver's Legplates (plate legs), Legguards of the Twisted Dream (mail legs), Bracers of Eternal Dreaming (leather wrists), Robe of the Waking Nightmare (cloth chest) |
+| Valithria Dreamwalker (Icecrown Citadel) | Scourge Reaver's Legplates (plate legs), Legguards of the Twisted Dream (mail legs), Bracers of Eternal Dreaming (leather wrists), Robe of the Waking Nightmare (cloth chest) |
 | Sindragosa (Icecrown Citadel) | Scourge Fanged Stompers (plate feet), Wyrmwing Treads (mail feet), Icicle Shapers (leather hands), Robes of Azure Downfall (cloth chest) |
 | Blood-Queen Lana'thel (Icecrown Citadel) | Throatrender Handguards (plate hands), Chestguard of Siphoned Elements (mail chest), Ivory-Inlaid Leggings (leather legs), Cowl of Malefic Repose (cloth head) |

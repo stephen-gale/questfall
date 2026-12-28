@@ -135,6 +135,7 @@ r 89.5,46.5,3.5,3.3 hakkaripriest|The Edge of Madness|dg_zg_madness
 b 88,44.8 grilek
 b 91,46.5 hazzarah
 b 88,48.5 renatakki
+b 91,48.6 wushoolay
 o 84,55,2.5,2.5 gurubashberserker|The Broken Causeway
 r 72.5,77.5,4,4 spiderlurker|Mar'li's Web|dg_zg_web
 b 72.5,79 marlii

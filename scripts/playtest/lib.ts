@@ -6,7 +6,7 @@ import { TICK, TWIN, ABILITIES, ENEMIES, isBoss, PASSIVE, type AbilityId } from 
 import { suggested, setFor } from '../../src/ui/loadout';
 import { popsOf } from '../../src/ui/classes';
 import { CELL, standable, zone, zoneSeed, type ZoneKind } from '../../src/engine/world';
-import { GUARDIANS } from '../../src/engine/guardians';
+import { GUARDIANS, movesFor } from '../../src/engine/guardians';
 import { route, along, detour, townWay } from '../../src/engine/nav';
 import { seedFor, withCity, type City } from '../../src/engine/sides';
 import type { State, GameEvent, Vec } from '../../src/engine/types';
@@ -141,8 +141,8 @@ export class Play {
     const reach = e.state === 'lying' ? 2 : isRanged(cls) ? 11 : 1.6 + ENEMIES[e.type as 'orc'].radius * 0.8; let move = { x: 0, z: 0 };
     if (d > reach) { if (this.ticks % 12 === 0 || !this.gpath) this.gpath = detour(this.z, p.pos, e.pos); const g = this.gpath!, l = D(g, p.pos) || 1; move = { x: (g.x - p.pos.x) / l, z: (g.z - p.pos.z) / l }; }
     // A guardian's ring: out of it if there's time, half a second after it starts (a player's eyes).
-    if (this.dodge) for (const b of s.enemies) if (b.state === 'windup' && b.move !== undefined && isBoss(b.type)) {
-      const mv = (GUARDIANS as any)[b.type]?.moves[b.move]; if (mv?.kind !== 'nova') continue;
+    if (this.dodge) for (const b of s.enemies) if (b.state === 'windup' && b.move !== undefined && (isBoss(b.type) || b.foe)) {
+      const mv = movesFor(b)?.[b.move]; if (mv?.kind !== 'nova') continue;
       const gone = (b.windT ?? mv.time) - b.t, q = D(b.pos, p.pos);
       if (gone > 0.5 && q < mv.radius + 0.8) { const l = q || 1; move = { x: (p.pos.x - b.pos.x) / l, z: (p.pos.z - b.pos.z) / l }; }
     }

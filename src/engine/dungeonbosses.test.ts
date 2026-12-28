@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
 import LIST from '../../scripts/wow-maps/dungeonbosses.txt?raw';
+import RAIDS from '../../scripts/wow-maps/raidbosses.txt?raw';
+import { isFight } from './encounters';
 import { GUARDIANS, guardianIn, type GuardianId } from './guardians';
 import { isRaid, isRift, MAPS } from './maps';
 import { ENEMY_NAMES } from './tuning';
@@ -33,4 +35,17 @@ it('every dungeon has every boss WoW has there, each in his own place, or says w
   }
   for (const k of listed.keys()) if (!MAPS[k as keyof typeof MAPS]) wrong.push(`${k}: no such dungeon`);
   expect(wrong, 'scripts/wow-maps/dungeonbosses.txt, then bosses.mjs').toEqual([]);
+});
+
+// Steve 2026-12-28, of Valithria, the Gunship Battle, Wushoolay and the Faction Champions: raids were never checked from WoW's list to ours.
+it('every raid has every boss WoW has there, and a fight for each that isn\'t one boss', () => {
+  const lists = new Map(RAIDS.split('\n@').slice(1).map(p => p.trim().split('\n')).map(([k, ...l]) => [k, l]));
+  expect([...lists.keys()].sort()).toEqual(ZONES.filter(isRaid).sort());
+  for (const k of ZONES.filter(isRaid)) {
+    const rows = lists.get(k)!, there = zone(zoneSeed(7, k)).camps.filter(c => c.boss).map(c => c.enemies[0]);
+    for (const l of rows.filter(l => l.startsWith('- '))) expect(l, k).toMatch(/^- .+: .{8,}/);
+    const fights = rows.filter(l => l.startsWith('= ')).map(l => l.split(': ')[1]), want = [...rows.filter(l => !/^[-=] /.test(l)), ...fights];
+    expect(there.map(id => ENEMY_NAMES[id]).sort(), k).toEqual([...want].sort());
+    expect(there.filter(isFight).map(id => ENEMY_NAMES[id]).sort(), k).toEqual([...fights].sort());
+  }
 });

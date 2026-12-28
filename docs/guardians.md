@@ -177,6 +177,7 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | Zul'Gurub | Gri'lek | Gri'lek | dire troll, recoloured and grown | **In the game**: Avatar, Ground Tremor, Entangling Roots |
 | Zul'Gurub | Hazza'rah | Hazza'rah | troll priest's robes in a coat of their own, grown | **In the game**: Chain Burn, Sleep, Nightmare Illusions |
 | Zul'Gurub | Renataki | Renataki | drakkari troll's body in his own coat, grown | **In the game**: Ambush, Thousand Blades, Frenzy |
+| Zul'Gurub | Wushoolay | Wushoolay | the players' troll | **In the game**: Forked Lightning, Lightning Cloud, Chain Lightning |
 | Zul'Gurub | Gahz'ranka | Gahz'ranka | the hydra Akumei, recoloured | **In the game**: Frost Breath, Massive Geyser, Slam |
 | Zul'Gurub | Jin'do the Hexxer | Jin'do the Hexxer | the players' troll | **In the game**: Hex, Delusions of Jin'do, Powerful Healing Ward, Shades of Jin'do |
 | Zul'Gurub | Hakkar | Hakkar | a body of his own | **In the game**: Blood Siphon, Corrupted Blood, Cause Insanity, Sons of Hakkar |
@@ -321,13 +322,14 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | Trial of the Crusader | Acidmaw | Acidmaw | the jormungar's body, as in WoW | **In the game**: Acidic Spew, Acid Spit, Paralytic Toxin |
 | Trial of the Crusader | Icehowl | Icehowl | a body of his own | **In the game**: Furious Charge, Massive Crash, Arctic Breath |
 | Trial of the Crusader | Lord Jaraxxus | Lord Jaraxxus | a body of his own | **In the game**: Fel Fireball, Legion Flame, Fel Lightning, Infernal Eruption |
-| Trial of the Crusader | Gorgrim Shadowcleave | Gorgrim Shadowcleave | the players' orc | **In the game**: Death Grip, Icebound Strike, Death Coil |
+| Trial of the Crusader | Gorgrim Shadowcleave | Gorgrim Shadowcleave | the players' orc | **In the game**: one of the Faction Champions, six of fourteen (`docs/raid-encounters.md`) |
 | Trial of the Crusader | Fjola Lightbane | Fjola Lightbane | a body of his own | **In the game**: Light Vortex, Surge of Light, Twin Spike |
 | Trial of the Crusader | Eydis Darkbane | Eydis Darkbane | her sister's body in the dark, her own sword | **In the game**: Dark Vortex, Surge of Darkness, Twin Spike |
 | Trial of the Crusader | Anub'arak | Anub'arak | Anub'arak's body, as in WoW, in a paler shell | **In the game**: Impale, Leeching Swarm, Freezing Slash, Nerubian Burrowers |
 | Icecrown Citadel | Lord Marrowgar | Lord Marrowgar | a body of his own | **In the game**: Bone Storm, Coldflame |
 | Icecrown Citadel | Lady Deathwhisper | Lady Deathwhisper | a body of her own | **In the game**: Shadow Bolt, Death and Decay, Frostbolt Volley, Rise Up, Servants |
-| Icecrown Citadel | High Overlord Saurfang | High Overlord Saurfang | the players' orc | **In the game**: Cleaving Rush, Rocket Artillery, Battle Fury, Reavers, Attack! |
+| Icecrown Citadel | High Overlord Saurfang | High Overlord Saurfang | the players' orc | **In the game**: the Gunship Battle (`docs/raid-encounters.md`) |
+| Icecrown Citadel | Valithria Dreamwalker | Valithria Dreamwalker | a body of her own, a piece of her room | **In the game**: healed, never hurt (`docs/raid-encounters.md`) |
 | Icecrown Citadel | Deathbringer Saurfang | Deathbringer Saurfang | the players' orc | **In the game**: Blood Nova, Boiling Blood, Rune of Blood, Call Blood Beasts |
 | Icecrown Citadel | Festergut | Festergut | a body of his own | **In the game**: Pungent Blight, Gaseous Blight, Vile Gas |
 | Icecrown Citadel | Rotface | Rotface | Festergut's body in his own colours, as in WoW | **In the game**: Slime Spray, Mutated Infection, Ooze Flood, Sticky Oozes |
@@ -454,6 +456,8 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | Lord Marrowgar | Lord_Marrowgar.jpg |
 | Lady Deathwhisper | Lady_Deathwhisper.jpg |
 | High Overlord Saurfang | Saurfang_ICC.jpg |
+| Muradin Bronzebeard | display 30508 |
+| Valithria Dreamwalker | Valithria_Dreamwalker_dragon.jpg, Valithria_Dreamwalker.png |
 | Deathbringer Saurfang | Deathbringer_Saurfang.jpg |
 | Festergut | Festergut.jpg |
 | Rotface | Rotface.jpg |
@@ -601,6 +605,7 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | Gri'lek | Gri_lek.jpg |
 | Hazza'rah | Hazza_rah.jpg |
 | Renataki | Renataki.jpg |
+| Wushoolay | display 15269 (Wushoolay.jpg is another troll) |
 | Gahz'ranka | Gahz_ranka.jpg |
 | Jin'do the Hexxer | Jin_do_the_Hexxer.jpg |
 | Hakkar | Hakkar.jpg |

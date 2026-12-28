@@ -675,6 +675,17 @@ def pitchfork(w):  # Pitchfork of Madness: three long tines, the middle one gold
     w.haft(-1.0, 1.3, 0.036, 'wood'); w.wrap(1.12, 1.3, 0.046, 'blue', 'navy', turns=4); w.wrap(-0.24, 0.26, 0.042, 'leather', 'leatherdark', turns=8); w.box((0, 0, 1.36), (0.15, 0.045, 0.045), 'bronze', 'gold', bev=0.4)
     two(lambda s, f: P(w, f([(0.08, 1.34, 1), (0.18, 1.32), (0.26, 1.46), (0.24, 1.72), (0.17, 2.12, 1), (0.16, 1.7), (0.15, 1.5), (0.08, 1.42, 1)]), 3, t=0.034, inset=0.028, col='gold', edge='white')); w.blade([(1.4, .04), (1.6, .055), (2.24, 0)], 'copper', 'palegold', core='g_fire', t=0.036, core_w=0.26); w.spike((0, 0, -1.0), (0, 0, -1), 0.14, 0.038, 'bronze', 'gold')
 @weapon
+def wushoolay_poker(w):  # Wushoolay's Poker: grey steel with violet lightning down it, a square of gold set with an amethyst
+    w.blade([(0.16, .075), (0.62, .066), (0.92, 0)], 'grey', 'bright', core='steel', t=0.034, core_w=0.22); [P(w, [(0.0, 0.2, 1), (0.035, 0.34, 1), (0.01, 0.38, 1), (0.045, 0.54, 1), (0.012, 0.56, 1), (0.02, 0.78, 1), (-0.028, 0.52, 1), (0.0, 0.48, 1), (-0.035, 0.34, 1), (-0.006, 0.32, 1)], 1, t=0.012, inset=0.008, col='g_violet', edge='g_white', y=y) for y in (-0.03, 0.03)]
+    two(lambda s, f: w.horn([(0.05 * s, 0, 0.06), (0.15 * s, 0, 0.05), (0.19 * s, 0, 0.13)], 0.04, 'gold', 'palegold')); w.plate([(0, -0.04), (0.11, 0.08), (0, 0.2), (-0.11, 0.08)], t=0.06, inset=0.026, col='gold', edge='palegold'); w.gem((0, -0.06, 0.08), 0.05, 'g_violet', 'palegold'); shank(w, 'violet', 'soot', 'gold')
+@weapon
+def hoodoo_bow(w):  # Hoodoo Hunting Bow: red wood out of a carved troll mask, tusks either side of its chin
+    p = limb(0.86, 0.28, 0.24); bow(w, p, [0.044, 0.05, 0.05, 0.046, 0.042, 0.036, 0.03, 0.024, 0.014], [mix((0x9a2c1c, 'c'), (0xc8642a, 'c'), k % 2) for k in range(8)], string='cloth')
+    [w.spike((p[i][0] * s, p[i][1] - 0.03, 0), (0.4 * s, -1, 0), 0.1, 0.022, 'bone', 'cloth', sides=4) for i in (4, 6) for s in (1, -1)]
+    grip(w, 0.05, 'crimson', 'soot')
+    w.box((0.03, -0.06, 0), (0.15, 0.05, 0.085), (0xc87830, 'c'), 'gold', bev=0.5); w.box((0.08, -0.115, 0), (0.026, 0.022, 0.085), (0x8a3a1c, 'c'), 'orange', bev=0.4); w.box((0.02, -0.12, 0), (0.05, 0.026, 0.02), (0xe09a48, 'c'), 'palegold', bev=0.5); w.box((-0.08, -0.105, 0), (0.026, 0.018, 0.05), 'crimson', 'soot', bev=0.3)
+    for s in (1, -1): w.ball((0.045, -0.115, 0.045 * s), (0.016, 0.014, 0.024), 'g_fel', sides=6); w.horn([(-0.08, -0.1, 0.055 * s), (-0.1, -0.15, 0.13 * s), (-0.02, -0.18, 0.18 * s)], 0.026, 'bone', 'cloth')
+@weapon
 def marli_touch(w):  # Mar'li's Touch: a spider's bone hand: a ring of eight little legs round a red glass eye
     w.tube([(0, 0, -0.2), (0.012, 0, 0.0), (-0.012, 0, 0.22), (0, 0, 0.44)], [0.024, 0.03, 0.026, 0.034], 'bone', sides=7); w.wrap(-0.18, 0.1, 0.042, 'crimson', 'soot', turns=6); w.ball((0, 0, -0.22), 0.044, 'gemred', sides=8); H = 0.58; w.band(H, 0.1, 0.05, 'boneold', axis='y', sides=14); w.ball((0, 0, H), (0.08, 0.04, 0.08), 'g_red', sides=10, top=C('g_pink')); around(8, lambda c, s, k: w.horn([(c * 0.09, 0, H + s * 0.09), (c * 0.17, -0.02, H + s * 0.17 + 0.02), (c * 0.19, -0.05, H + s * 0.19 + 0.07)], 0.018, 'bone', 'cloth', sides=5), 0.39)
 @weapon

@@ -56,7 +56,9 @@ export const IN_DUNGEONS: Partial<Record<ZoneId, { graveyards?: [number, number,
   oldhillsbrad: { graveyards: [[52.5, 118.5, -20], [92.5, 42.5, -25]], signs: [[61.5, 70.2, 90, 180, -90], [92.5, 73.5, 90, 0, -90]] },
   gnomeregan: { lifts: [['dg_gno_lift', 101.5, 15.5, 90, 7]] },
   serpentshrine: { lifts: [['dg_ssc_lift', 10.6, 91, 0, 8]] },
-  icecrowncitadel: { lifts: [['dg_icc_lift', 138, 96, 0, 10]] },
+  icecrowncitadel: { lifts: [['dg_icc_lift', 138, 96, 0, 10],
+    // (The gunships' guns facing each other over their rails, and the rocket packs at each end of the way across: `DECKS`, encounters.ts.)
+    ...[42.8, 45.2, 47.6].flatMap((y): [string, number, number, number, number][] => [['dg_icc_gunrow', 31.9, y, 90, 5], ['dg_icc_gunrow', 36.1, y, -90, 4]]), ['dg_icc_rocketpacks', 31.2, 51.4, 180, 6], ['dg_icc_rocketpacks', 36.8, 51.4, 180, 6]] },
   ulduar: { lifts: [['dg_ulr_tramcar', 23.2, 31.6, 0, 7]] },
 };
 

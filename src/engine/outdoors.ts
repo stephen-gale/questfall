@@ -37,7 +37,7 @@ export const UNLIKE_THE_REST: Partial<Record<ZoneId, string[]>> = {
   ahntemple: ["Skeram's Temple"],
   ulduar: ["The Expedition's Base Camp", 'The Iron Concourse', 'The Broken Towers', 'The Formation Ground', "Razorscale's Aerie", 'The Scrapyard'],
   trialcrusader: ["The Crusaders' Gate", "Crusaders' Coliseum", "The Alliance's Stand", 'The Argent Stand', "The Horde's Stand", "The Beasts' Gate", "The Worms' Gate", 'The Summoning Circle', 'The Gates of Light and Dark'],
-  icecrowncitadel: ['The Rampart of Skulls', 'The Western Rampart', "The Deck of Orgrimm's Hammer", "Deathbringer's Rise", 'The Frozen Throne'],
+  icecrowncitadel: ['The Rampart of Skulls', 'The Western Rampart', 'The Skybreaker', "Orgrim's Hammer", "Deathbringer's Rise", 'The Frozen Throne'],
 };
 
 /** Whether a spot in the world is under the open sky. */

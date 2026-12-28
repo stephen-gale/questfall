@@ -90,7 +90,8 @@ def builddun(k):
         if mk!='-':keep|=(np.hypot(xx+.5-x,yy+.5-y)<=MR[mk]/4+1)
     keep&=(xx>2)&(yy>2)&(xx<W-3)&(yy<H-3)
     ok|=keep;lava&=~keep;water=water&ok&~keep
-    fl=flood(ok,(sx,sy))
+    reach=lambda:flood(ok,(sx,sy))|(flood(ok,(X(d['apart'][0]),Y(d['apart'][1]))) if 'apart' in d else False)
+    fl=reach()
     for _ in range(12):
         l,n=nd.label(ok&~fl);sz=nd.sum(ok&~fl,l,range(1,n+1)) if n else []
         if not n or max(sz)<30:break
@@ -98,7 +99,7 @@ def builddun(k):
         if d2[a,b_]>12:print(k,'long join',round(d2[a,b_]),[M[i][0] for i in rm if (rm[i]&me).any()][:3])
         for t in range(-2,N+3):
             y,x=int(round(a+(ty-a)*t/N)),int(round(b_+(tx-b_)*t/N));ok[max(2,y-2):min(H-2,y+3),max(2,x-2):min(W-2,x+3)]=True;lava[max(2,y-2):y+3,max(2,x-2):x+3]=False
-        fl=flood(ok,(sx,sy))
+        fl=reach()
     if (ok&~fl).sum()>30:print(k,'CUT OFF',int((ok&~fl).sum()),[M[i][0] for i in rm if not (rm[i]&fl).any()])
     ok=fl
     wd=walkd(np.where(ok,1.,1e9),(sx,sy));bx,by=boss
@@ -108,6 +109,8 @@ def builddun(k):
     i=np.unravel_index(np.argmin(di),di.shape);lair=(int(i[1]),int(i[0]))
     BS=[]
     for n,x,y in d.get('bosses',[]): # (each on the nearest open ground, off the set pieces and the others)
+        if n[-1]=='!': # (his set piece is himself: Valithria on her ring)
+            m=min(M,key=lambda m:np.hypot(m[2]-X(x),m[3]-Y(y)));BS.append((n[:-1],int(m[2]),int(m[3])));continue
         q=np.where(c&(dl>=2),np.hypot(xx+.5-X(x),yy+.5-Y(y)),1e9)
         for _,mk,mx,my in M:
             if mk!='-':q=np.where(np.hypot(xx+.5-mx,yy+.5-my)<MR[mk]/4+2.5,1e8+q,q)
@@ -147,6 +150,7 @@ def builddun(k):
     g=np.full((H,W),'#');g[ok]='.';g[ok&soft]=',';g[ok&paved]='=';g[water]='~';g[lava&~ok]='l';g[lava&~ok&deep]='v'
     o=dict(key=k,w=W,h=H,look=d['look'],hall=d['style'].lstrip('~'),dungeon=1,rows=[''.join(r_) for r_ in g],settle=[round(sx,1),round(sy,1)],marks=[dict(name=n,kind=mk,x=round(x,1),y=round(y,1)) for n,mk,x,y in M],lair=lair,pockets=PK,chests=CH,open=int(ok.sum()),name=d['name'],sett=d['sett'],S=S,g0=[geom(d)[0],geom(d)[1]])
     if BS:o['bosses']=BS
+    if 'apart' in d:o['apart']=(int(X(d['apart'][0])),int(Y(d['apart'][1])))
     json.dump(o,open(OUTD+k+'.json','w'),default=float);return o
 def floors(d,f):
     """Its floors' maps (W/dun/m_<map>.jpg, 150 across by 100 down) side by side as the plan has them, moved to start at 0,0."""

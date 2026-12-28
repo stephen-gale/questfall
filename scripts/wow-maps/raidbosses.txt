@@ -1,0 +1,243 @@
+# Every boss WoW has in each raid, by its WoW name, checked by dungeonbosses.test.ts (from WoW's own spawns and encounter lists,
+# cmangos' classic-db and wotlk-db, 2026-12-28). A line beginning - is one left out, and why. A fight that isn't one boss
+# (docs/raid-encounters.md) is = its name, then whose place on the map it has. A new raid needs its list.
+
+@icecrowncitadel
+Lord Marrowgar
+Lady Deathwhisper
+Deathbringer Saurfang
+Rotface
+Festergut
+Professor Putricide
+Prince Valanar
+Prince Taldaram
+Prince Keleseth
+Sister Svalna
+Sindragosa
+= Valithria Dreamwalker: Valithria Dreamwalker
+Blood-Queen Lana'thel
+= Gunship Battle: High Overlord Saurfang
+The Lich King
+
+@trialcrusader
+Gormok the Impaler
+Icehowl
+Dreadscale
+Acidmaw
+Lord Jaraxxus
+= Faction Champions: Gorgrim Shadowcleave
+Fjola Lightbane
+Eydis Darkbane
+Anub'arak
+
+@obsidiansanctum
+Shadron
+Tenebron
+Vesperon
+Sartharion
+
+@eyeofeternity
+Malygos
+
+@archavon
+Koralon the Flame Watcher
+Emalon the Storm Watcher
+Toravon the Ice Watcher
+Archavon the Stone Watcher
+
+@rubysanctum
+Saviana Ragefire
+Baltharus the Warborn
+General Zarithrian
+Halion
+
+@ulduar
+Flame Leviathan
+Ignis the Furnace Master
+Razorscale
+XT-002 Deconstructor
+Runemaster Molgeim
+Stormcaller Brundir
+Steelbreaker
+Algalon the Observer
+Kologarn
+Auriaya
+Freya
+Thorim
+Hodir
+Mimiron
+General Vezax
+Yogg-Saron
+- Elder Brightleaf, Elder Ironbranch, Elder Stonebark: Freya's elders, who may be left alive to make her harder
+
+@karazhan
+Shadikith the Glider
+Rokad the Ravager
+Attumen the Huntsman
+Moroes
+Hyakiss the Lurker
+Maiden of Virtue
+The Big Bad Wolf
+The Crone
+Romulo and Julianne
+Nightbane
+The Curator
+Shade of Aran
+Terestian Illhoof
+Netherspite
+Warchief Blackhand
+Prince Malchezaar
+- Midnight: the horse Attumen the Huntsman rides
+
+@gruulslair
+High King Maulgar
+Krosh Firehand
+Olm the Summoner
+Kiggler the Crazed
+Blindeye the Seer
+Gruul the Dragonkiller
+
+@magtheridonslair
+Magtheridon
+
+@serpentshrine
+Hydross the Unstable
+The Lurker Below
+Leotheras the Blind
+Fathom-Lord Karathress
+Morogrim Tidewalker
+Lady Vashj
+
+@tempestkeep
+Al'ar
+Void Reaver
+High Astromancer Solarian
+Thaladred the Darkener
+Lord Sanguinar
+Grand Astromancer Capernian
+Master Engineer Telonicus
+Kael'thas Sunstrider
+
+@hyjalsummit
+Rage Winterchill
+Anetheron
+Kaz'rogal
+Azgalor
+Archimonde
+
+@blacktemple
+High Warlord Naj'entus
+Supremus
+Shade of Akama
+Teron Gorefiend
+Gurtogg Bloodboil
+Reliquary of Souls
+Mother Shahraz
+Gathios the Shatterer
+High Nethermancer Zerevor
+Lady Malande
+Veras Darkshadow
+Illidan Stormrage
+
+@zulaman
+Akil'zon
+Nalorakk
+Halazzi
+Jan'alai
+Hex Lord Malacrass
+Zul'jin
+
+@sunwell
+Kalecgos
+Sathrovarr the Corruptor
+Brutallus
+Felmyst
+Grand Warlock Alythess
+Lady Sacrolash
+M'uru
+Entropius
+Kil'jaeden
+
+@naxxramas
+Anub'Rekhan
+Grand Widow Faerlina
+Maexxna
+Patchwerk
+Grobbulus
+Gluth
+Stalagg
+Feugen
+Thaddius
+Instructor Razuvious
+Gothik the Harvester
+Thane Korth'azz
+Lady Blaumeux
+Sir Zeliek
+Baron Rivendare
+Noth the Plaguebringer
+Heigan the Unclean
+Loatheb
+Sapphiron
+Kel'Thuzad
+
+@moltencore
+Garr
+Gehennas
+Baron Geddon
+Shazzrah
+Lucifron
+Magmadar
+Golemagg the Incinerator
+Sulfuron Harbinger
+Majordomo Executus
+Ragnaros
+
+@blackwinglair
+Razorgore the Untamed
+Vaelastrasz the Corrupt
+Broodlord Lashlayer
+Firemaw
+Ebonroc
+Flamegor
+Chromaggus
+Nefarian
+
+@onyxiaslair
+Onyxia
+
+@zulgurub
+High Priest Venoxis
+High Priestess Jeklik
+Gahz'ranka
+Jin'do the Hexxer
+High Priestess Arlokk
+High Priest Thekal
+Gri'lek
+Hazza'rah
+Renataki
+Wushoolay
+High Priestess Mar'li
+Bloodlord Mandokir
+Hakkar
+
+@ahnruins
+Kurinnaxx
+General Rajaxx
+Moam
+Buru the Gorger
+Ayamiss the Hunter
+Ossirian the Unscarred
+
+@ahntemple
+The Prophet Skeram
+Lord Kri
+Princess Yauj
+Vem
+Battleguard Sartura
+Fankriss the Unyielding
+Viscidus
+Princess Huhuran
+Ouro
+Emperor Vek'nilash
+Emperor Vek'lor
+C'Thun

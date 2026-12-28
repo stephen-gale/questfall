@@ -1,4 +1,5 @@
 // The zones' guardians (guardians.ts): one to a zone, each of his moves works and can be answered.
+import { isFight } from './encounters';
 import { describe, expect, it } from 'vitest';
 import { GUARDIANS, GUARDIAN_IDS, type GuardianId } from './guardians';
 import { castName, casting, newGame, step, zoneQuests } from './sim';
@@ -39,7 +40,7 @@ describe('the guardians', () => {
     const s = newGame(1);
     const theirs = newGame(1, zoneSeed(seedFor(1, 'horde'), 'town')); // (a zone only the Horde has quests in)
     for (const g of GUARDIAN_IDS) {
-      expect(isBoss(g)).toBe(true); expect(ENEMIES[g].poise).toBe(true); expect(GUARDIANS[g].moves.length).toBeGreaterThan(1);
+      expect(isBoss(g)).toBe(true); expect(ENEMIES[g].poise).toBe(true); if (!isFight(g)) expect(GUARDIANS[g].moves.length).toBeGreaterThan(1); // (a raid's fight of its own kind: encounters.test.ts)
       if (GUARDIANS[g].room) { expect(MAPS[GUARDIANS[g].zone].bosses!.map(b => b[0])).toContain(g); expect(QUESTS.filter(q => q.id === `guardian_${g}`)).toHaveLength(1); continue; } // (one of a raid's bosses, each with a quest of his own)
       expect(bossIn(GUARDIANS[g].zone, 'forest').boss).toBe(g);
       if (MAPS[GUARDIANS[g].zone].bosses) continue;
@@ -96,7 +97,7 @@ describe('the guardians', () => {
     nothh lothebb gothikk grobulus glutt kelthuzadd curattor shadearan illhooff nightbayne malchezzar olmm hydross lurkerbelow
     morogrim vashj alar solarian kaelthass anetheron azgalor shadeakama teron reliquary illidan janalai halazzi felmyst
     muru kiljaeden tenebron malygos zarithrian ignis xt molgeim auriaya freya mimiron algalon yoggsaron gormok
-    jaraxxus anubarakk deathwhisper overlord saurfang rotface putricide svalna lichking`.split(/\s+/);
+    jaraxxus anubarakk deathwhisper saurfang rotface putricide svalna lichking`.split(/\s+/);
   it('only those who call help in WoW do, once at each mark; the rest fight alone', () => {
     expect(GUARDIAN_IDS.filter(g => GUARDIANS[g].moves.some(m => m.kind === 'call')).sort()).toEqual([...CALLERS].sort());
     for (const m of RARE_MOVES) expect(m.moves.some(m => m.kind === 'call'), m.of[0]).toBe(false);
