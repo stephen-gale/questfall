@@ -3392,12 +3392,18 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Hazzas (The Temple of Atal'Hakkar) | Smoldering Claw (spear) |
 | Avatar of Hakkar (The Temple of Atal'Hakkar) | Spire of Hakkar (staff) |
 | Shade of Eranikus (The Temple of Atal'Hakkar) | Dragon's Call (one-handed sword), Dire Nail (dagger) |
-| Emperor Dagran Thaurissan (Blackrock Depths) | Ironfoe (one-handed mace), Dreadforge Retaliator (two-handed axe), Houndmaster's Bow (bow), Kindling Stave (staff), Flarethorn (dagger), Bloodfist (fist weapon), Lefty's Brass Knuckle (fist weapon), Houndmaster's Rifle (gun) |
-| Overlord Wyrmthalak (Lower Blackrock Spire) | Blackcrow (crossbow), Fang of the Crystal Spider (dagger), Chillpike (spear), Bashguuder (one-handed mace), Trindlehaven Staff (staff), Relentless Scythe (two-handed sword), Hurd Smasher (fist weapon), Burstshot Harquebus (gun) |
+| Houndmaster Grebmar (Blackrock Depths) | Houndmaster's Bow (bow), Houndmaster's Rifle (gun) |
+| Gorosh the Dervish (Blackrock Depths) | Flarethorn (dagger) |
+| Pyromancer Loregrain (Blackrock Depths) | Kindling Stave (staff) |
+| Phalanx (Blackrock Depths) | Bloodfist (fist weapon) |
+| Emperor Dagran Thaurissan (Blackrock Depths) | Ironfoe (one-handed mace), Dreadforge Retaliator (two-handed axe), Lefty's Brass Knuckle (fist weapon) |
+| Shadow Hunter Vosh'gajin (Lower Blackrock Spire) | Blackcrow (crossbow) |
+| Overlord Wyrmthalak (Lower Blackrock Spire) | Fang of the Crystal Spider (dagger), Chillpike (spear), Bashguuder (one-handed mace), Trindlehaven Staff (staff), Relentless Scythe (two-handed sword), Hurd Smasher (fist weapon), Burstshot Harquebus (gun) |
 | Alzzin the Wildshaper (Dire Maul East) | Fiendish Machete (one-handed sword), Satyr's Bow (bow), Lethtendris's Wand (wand) |
 | Prince Tortheldrin (Dire Maul West) | Stoneshatter (crossbow), Stoneflower Staff (staff), Petrified Bark Shield (shield), Blade of the New Moon (dagger), Xorothian Firestick (gun) |
 | King Gordok (Dire Maul North) | Barbarous Blade (two-handed sword), Mana Channeling Wand (wand), Monstrous Glaive (spear), Treant's Bane (two-handed axe) |
-| General Drakkisath (Upper Blackrock Spire) | Dal'Rend's Sacred Charge (one-handed sword), Dal'Rend's Tribal Guardian (one-handed sword), Felstriker (dagger), Blackhand Doomsaw (spear), Draconian Deflector (shield), Blackblade of Shahram (two-handed sword) |
+| Warchief Rend Blackhand (Upper Blackrock Spire) | Dal'Rend's Sacred Charge (one-handed sword), Dal'Rend's Tribal Guardian (one-handed sword), Felstriker (dagger), Blackhand Doomsaw (spear) |
+| General Drakkisath (Upper Blackrock Spire) | Draconian Deflector (shield), Blackblade of Shahram (two-handed sword) |
 | Darkmaster Gandling (Scholomance) | Headmaster's Charge (staff), Mirah's Song (one-handed sword), Ancient Bone Bow (bow), Witchblade (dagger), Barovian Family Sword (two-handed sword) |
 | Balnazzar (Stratholme Main Gate) | Skul's Ghastly Touch (wand), Demonshear (two-handed sword), Hammer of the Grand Crusader (two-handed mace), Gift of the Elven Magi (dagger), Willey's Back Scratcher (fist weapon), Willey's Portable Howitzer (gun) |
 | Baron Rivendare (Stratholme Service Entrance) | Runeblade of Baron Rivendare (two-handed sword), Skullforge Reaver (one-handed sword), Slavedriver's Cane (staff), Screeching Bow (bow), Husk of Nerub'enkan (shield), Bonescraper (dagger), Gargoyle Shredder Talons (fist weapon) |
@@ -4735,6 +4741,43 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Morphaz | 1200 | 25 | 1.15 s | 60 | One of The Temple of Atal'Hakkar's bosses: **Acid Breath**, **Wing Flap**. Blows can't be interrupted |
 | Hazzas | 1200 | 25 | 1.15 s | 60 | One of The Temple of Atal'Hakkar's bosses: **Acid Breath**, **Wing Flap**. Blows can't be interrupted |
 | Avatar of Hakkar | 1200 | 25 | 1.15 s | 60 | One of The Temple of Atal'Hakkar's bosses: **Cause Insanity**, **Lash**, **Curse of Tongues**. Blows can't be interrupted |
+| High Interrogator Gerstahn | 850 | 19 | 1.05 s | 60 | One of Blackrock Depths's bosses: **Shadow Word: Pain**, **Psychic Scream**, **Mana Burn**. Blows can't be interrupted |
+| Lord Roccor | 1150 | 25 | 1.2 s | 60 | One of Blackrock Depths's bosses: **Ground Tremor**, **Flame Shock**, **Earth Shock**. Blows can't be interrupted |
+| Houndmaster Grebmar | 1150 | 24 | 1.1 s | 60 | One of Blackrock Depths's bosses: **Demoralizing Shout**, **Pummel**, **Bloodlust**. Blows can't be interrupted |
+| Gorosh the Dervish | 1150 | 24 | 1.1 s | 60 | One of Blackrock Depths's bosses: **Whirlwind**, **Mortal Strike**, **Bloodlust**. Blows can't be interrupted |
+| Grizzle | 1250 | 28 | 1.4 s | 60 | One of Blackrock Depths's bosses: **Ground Tremor**, **Cleave**, **Frenzy**. Blows can't be interrupted |
+| Eviscerator | 1050 | 23 | 0.9 s | 60 | One of Blackrock Depths's bosses: **Vicious Rend**, **Shadow Bolt**. Blows can't be interrupted |
+| Ok'thor the Breaker | 1150 | 25 | 1.2 s | 60 | One of Blackrock Depths's bosses: **Arcane Explosion**, **Arcane Bolt**. Blows can't be interrupted |
+| Anub'shiah | 1300 | 26 | 1.1 s | 60 | One of Blackrock Depths's bosses: **Shadow Bolt**, **Enveloping Web**, **Curse of Weakness**. Blows can't be interrupted |
+| Hedrum the Creeper | 1000 | 22 | 0.8 s | 60 | One of Blackrock Depths's bosses: **Baneful Poison**, **Web Explosion**. Blows can't be interrupted |
+| Pyromancer Loregrain | 850 | 19 | 1.05 s | 60 | One of Blackrock Depths's bosses: **Molten Blast**, **Flame Shock**. Blows can't be interrupted |
+| Lord Incendius | 1150 | 22 | 1.05 s | 60 | One of Blackrock Depths's bosses: **Fire Storm**, **Fiery Burst**, **Mighty Blow**. Blows can't be interrupted |
+| Warder Stilgiss | 850 | 19 | 1.05 s | 60 | One of Blackrock Depths's bosses: **Frostbolt**, **Frost Nova**. Blows can't be interrupted |
+| Fineous Darkvire | 1150 | 24 | 1.1 s | 60 | One of Blackrock Depths's bosses: **Holy Strike**, **Kick**, **Holy Light**. Blows can't be interrupted |
+| Bael'Gar | 1250 | 28 | 1.4 s | 60 | One of Blackrock Depths's bosses: **Magma Splash**, **Summon Spawn of Bael'Gar**, **Slam**. Blows can't be interrupted |
+| General Angerforge | 1150 | 24 | 1.1 s | 60 | One of Blackrock Depths's bosses: **Sundering Strike**, **Hamstring**, **Call for Help**, **Enrage**. Blows can't be interrupted |
+| Golem Lord Argelmach | 850 | 19 | 1.05 s | 60 | One of Blackrock Depths's bosses: **Chain Lightning**, **Lightning Shield**, **Shock**. Blows can't be interrupted |
+| Hurley Blackbreath | 1150 | 24 | 1.1 s | 60 | One of Blackrock Depths's bosses: **Flame Breath**, **Strike**, **Drunken Rage**. Blows can't be interrupted |
+| Phalanx | 1250 | 28 | 1.4 s | 60 | One of Blackrock Depths's bosses: **Thunderclap**, **Mighty Blow**, **Fireball Volley**. Blows can't be interrupted |
+| Ribbly Screwspigot | 850 | 19 | 0.85 s | 60 | One of Blackrock Depths's bosses: **Gouge**, **Hamstring**. Blows can't be interrupted |
+| Plugger Spazzring | 850 | 19 | 0.85 s | 60 | One of Blackrock Depths's bosses: **Shadow Bolt**, **Immolate**, **Curse of Tongues**. Blows can't be interrupted |
+| Ambassador Flamelash | 1150 | 25 | 1.2 s | 60 | One of Blackrock Depths's bosses: **Fire Blast**, **Burning Spirits**. Blows can't be interrupted |
+| Doom'rel | 850 | 19 | 1.05 s | 60 | One of Blackrock Depths's bosses: **Shadow Bolt Volley**, **Immolate**, **Curse of Weakness**. Blows can't be interrupted |
+| Magmus | 1250 | 28 | 1.4 s | 60 | One of Blackrock Depths's bosses: **War Stomp**, **Fiery Burst**. Blows can't be interrupted |
+| Highlord Omokk | 1250 | 28 | 1.4 s | 60 | One of Lower Blackrock Spire's bosses: **War Stomp**, **Knock Away**, **Enrage**. Blows can't be interrupted |
+| Shadow Hunter Vosh'gajin | 950 | 21 | 0.95 s | 60 | One of Lower Blackrock Spire's bosses: **Hex**, **Cleave**, **Curse of Blood**. Blows can't be interrupted |
+| War Master Voone | 1150 | 24 | 1.1 s | 60 | One of Lower Blackrock Spire's bosses: **Throw Axe**, **Mortal Strike**, **Cleave**, **Snap Kick**. Blows can't be interrupted |
+| Mother Smolderweb | 1150 | 24 | 1 s | 60 | One of Lower Blackrock Spire's bosses: **Crystallize**, **Mother's Milk**, **Summon Spire Spiderling**. Blows can't be interrupted |
+| Urok Doomhowl | 1250 | 28 | 1.4 s | 60 | One of Lower Blackrock Spire's bosses: **Intimidating Roar**, **Rend**, **Strike**. Blows can't be interrupted |
+| Quartermaster Zigris | 1150 | 24 | 1.1 s | 60 | One of Lower Blackrock Spire's bosses: **Shoot**, **Stun Bomb**, **Drink Healing Potion**. Blows can't be interrupted |
+| Halycon | 1000 | 22 | 0.8 s | 60 | One of Lower Blackrock Spire's bosses: **Rend**, **Thrash**. Blows can't be interrupted |
+| Gizrul the Slavener | 1000 | 22 | 0.8 s | 60 | One of Lower Blackrock Spire's bosses: **Fatal Bite**, **Infected Bite**, **Enrage**. Blows can't be interrupted |
+| Pyroguard Emberseer | 1150 | 22 | 1.05 s | 60 | One of Upper Blackrock Spire's bosses: **Fire Nova**, **Pyroblast**, **Flame Buffet**. Blows can't be interrupted |
+| Solakar Flamewreath | 1300 | 26 | 1.1 s | 60 | One of Upper Blackrock Spire's bosses: **War Stomp**, **Hatch Eggs**, **Strike**. Blows can't be interrupted |
+| Goraluk Anvilcrack | 1150 | 24 | 1.1 s | 60 | One of Upper Blackrock Spire's bosses: **Backhand**, **Head Crack**, **Strike**. Blows can't be interrupted |
+| Warchief Rend Blackhand | 1150 | 24 | 1.1 s | 60 | One of Upper Blackrock Spire's bosses: **Whirlwind**, **Mortal Strike**, **Cleave**, **Enrage**. Blows can't be interrupted |
+| Gyth | 1200 | 25 | 1.15 s | 60 | One of Upper Blackrock Spire's bosses: **Corrosive Acid**, **Freeze**, **Flame Breath**. Blows can't be interrupted |
+| The Beast | 1300 | 26 | 1.1 s | 60 | One of Upper Blackrock Spire's bosses: **Flamebreak**, **Berserker Charge**, **Fireball**, **Terrifying Roar**. Blows can't be interrupted |
 | Nefarian | 2800 | 40 | 1.35 s | 60 | Blackwing Lair's guardian: **Shadow Flame**, **Bellowing Roar**, **Veil of Shadow**, **The Bone Constructs** (4 run in at 20% health). Blows can't be interrupted |
 | Onyxia | 2700 | 39 | 1.35 s | 60 | Onyxia's Lair's guardian: **Deep Breath**, **Wing Buffet**, **Bellowing Roar**, **Onyxian Whelps** (6 run in at 65%, 40% health). Blows can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
