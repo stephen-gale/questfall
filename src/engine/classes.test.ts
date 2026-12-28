@@ -1,7 +1,7 @@
 // What each class does.
 import { describe, expect, it } from 'vitest';
 import { setStyle, step } from './sim';
-import { mods, validTalents } from './talents';
+import { moreOf, mods, validTalents } from './talents';
 import { CLASSES, itemFx, kitOf, ratingFor, rollItem, styleIn, stylesOf, usable, type Item } from './loot';
 import { zoneSeed } from './world';
 import { ABILITIES, CAMP, ENEMIES, STEALTH, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
@@ -203,7 +203,7 @@ describe('the Priest', () => {
       t.player.rage = 100; t.enemies[0].hp = 99999; t.enemies[0].maxHp = 99999; t.enemies[0].state = 'stunned'; t.enemies[0].t = 99; t.fx = { expertise: 1, crit: -1 };
       return run(t, secs(2), press(id)).events.filter(e => e.type === 'hit').reduce((a, e) => a + (e as { damage: number }).damage, 0);
     };
-    for (const [m, a] of [['mindblast', 'arcane'], ['smite', 'concussive'], ['holynova', 'multishot']] as const) expect(dealt('priest', m), m).toBe(dealt('archer', a));
+    for (const [m, a] of [['mindblast', 'arcane'], ['smite', 'concussive'], ['holynova', 'multishot']] as const) { const r = dealt('priest', m) / dealt('archer', a); expect(r, m).toBeGreaterThanOrEqual(1); expect(r, m).toBeLessThanOrEqual(moreOf(m)); }
   });
   it('Psychic Scream goes off round her at once, as Frost Nova', () => {
     const s = priest(14, ['brute', 0, -3], ['goblin', 1, -3], ['goblin', 0, -14]); s.player.rage = 100;

@@ -10,8 +10,8 @@ export const CHANGE_LOG: LogDay[] = [
     'Auto attacks and blows taken fill your bar too, and the Rogue now uses Focus, not Energy',
     'No rain in Stormwind; elsewhere, townsfolk with nothing to do go in out of the rain',
     'Ragefire Chasm is now Horde only, The Stockade Alliance only, and so are city reputations',
-    'Flight masters stand where WoW\'s do, and quests send you to your trainer less often',
-    'Dungeons show their whole map, and exploring them no longer counts towards completing one',
+    'Flight masters stand where WoW\'s do, trainers call less often, and dungeons show their whole map',
+    'Blade Flurry, Cleave and other multi-target moves hit far harder, so two mobs are enough',
     'Slice and Dice lasts 40 attacks, what\'s about to end shakes, and big hits rock mobs',
   ] },
   { day: '2026-12-27', lines: [
