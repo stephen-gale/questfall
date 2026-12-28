@@ -1,11 +1,12 @@
 // The loading screens' pictures (Steve 2026-12-25): each zone, dungeon, raid and city seen from the ground, taken in the game itself.
-//   npx vite build && OUT=/tmp/vistas node scripts/vistas.cjs try <zone ...>     a sheet of small tries for each (its landmarks, its boss's room), numbered
+//   npx vite build && OUT=/tmp/vistas node scripts/vistas.cjs try <zone ...>     a sheet of small tries for each (its landmarks, its boss's room, its town, its bridges), named
+//   OUT=/tmp/vistas node scripts/vistas.cjs look '{"redridge":[["bridge 0 a",-50,4],...]}'   a sheet of just those views, to choose between
 //   OUT=/tmp/vistas node scripts/vistas.cjs take [zone ...]                     the ones chosen in scripts/vistas.json, big, made to look filmed (vistas_grade.py), into public/vistas/<zone>.webp
-// vistas.json: a zone's [which try, turned by (degrees), nearer or further (m), how far up the camera looks (degrees)], all but the first left out where they're 0. SIDE=horde for the Horde's cities.
+// vistas.json: a zone's [which try, by name (its best-known sight: `vistas.md` has why), turned by (degrees), nearer or further (m), how far up the camera looks (degrees), a step to the right (m)], all but the first left out where they're 0. SIDE=horde for the Horde's cities.
 // About 8 s a zone: run a few side by side, a third of the zones each. After the ground or a landmark changes, `take` them all again.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), DIST = process.env.DIST ?? path.join(ROOT, 'dist'), OUT = process.env.OUT ?? '/tmp/vistas', [how, ...ask] = process.argv.slice(2);
-const PICK = JSON.parse(fs.readFileSync(path.join(__dirname, 'vistas.json'), 'utf8')), take = how === 'take', keys = ask.length ? ask : Object.keys(PICK);
+const PICK = JSON.parse(fs.readFileSync(path.join(__dirname, 'vistas.json'), 'utf8')), take = how === 'take', LOOK = how === 'look' ? JSON.parse(ask[0]) : {}, keys = how === 'look' ? Object.keys(LOOK) : ask.length ? ask : Object.keys(PICK);
 const T = { js: 'text/javascript', html: 'text/html', css: 'text/css', webp: 'image/webp', json: 'application/json' };
 const srv = http.createServer((q, r) => { let f = path.join(DIST, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[f.split('.').pop()] ?? 'application/octet-stream' }); r.end(d); }); }).listen(0);
 for (const d of [OUT, path.join(ROOT, 'public/vistas')]) fs.mkdirSync(d, { recursive: true });
@@ -26,28 +27,41 @@ for (const d of [OUT, path.join(ROOT, 'public/vistas')]) fs.mkdirSync(d, { recur
     };
     if (await p.evaluate(() => !!__game().rift?.on)) { await p.evaluate(() => __set(s => { delete s.rift; })); await go(process.env.SIDE === 'horde' ? 'orgrimar' : 'kingsreach'); }
     if (k !== keys[0] || k !== 'kingsreach' && k !== 'orgrimar') await go(k); // (it starts in its side's city)
-    await p.waitForTimeout(1500);
-    // Where it can be seen from: before each landmark as you'd come up to it, a dungeon's boss's room and set pieces from the south, a city from its flight master, hearth and square.
-    const n = await p.evaluate(() => {
+    await p.waitForTimeout(take ? 1500 : 5000); // (its models come in as it's drawn)
+    // Where it can be seen from, by name: each landmark as you'd come up to it, a dungeon's boss's room (`lair`) and set pieces from the south, its town's own buildings (`town lakehall`), its bridges from
+    // the water either side (`bridge 0 a`), a city from its flight master, hearth and square.
+    const names = await p.evaluate(() => {
       const z = __zone(), c = z.flight.at, l = [], lair = z.lairs?.[z.kind], dg = (z.marks ?? []).some(m => m.kind.startsWith('dg_')) || !z.town;
-      if (z.kind === 'town') for (const [q, d] of [[z.town, 6], [z.town.hearth, 0], [z.flight.land, 0]]) for (const a of [0, 1, 2, 3]) l.push({ x: q.x, z: q.z, a: a * Math.PI / 2, d });
-      else { const ms = (z.marks ?? []).filter(m => m.kind); if (dg && lair) l.push({ ...lair, a: Math.PI, d: 6 }); for (const m of ms) l.push({ x: m.x, z: m.z, a: dg ? Math.PI : Math.atan2(m.x - c.x, m.z - c.z), d: dg ? m.r + 3 : Math.max(8, m.r + 5) }); }
-      window.__at = l; return l.length;
+      if (z.kind === 'town') for (const [name, q, d] of [['square', z.town, 6], ['hearth', z.town.hearth, 0], ['landing', z.flight.land, 0]]) for (const a of [0, 1, 2, 3]) l.push({ name: `${name} ${'nesw'[a]}`, x: q.x, z: q.z, a: a * Math.PI / 2, d });
+      else {
+        const ms = (z.marks ?? []).filter(m => m.kind), own = [...new Map((z.town?.pieces ?? []).filter(q => /_pt[a-z]/.test(q.kind)).map(q => [q.kind.replace(/^.*_pt_?/, ''), q]))].sort((a, b) => b[1].r - a[1].r).slice(0, 4);
+        if (dg && lair) l.push({ name: 'lair', ...lair, a: Math.PI, d: 6 });
+        const called = m => (z.dungeons?.[0]?.places ?? []).reduce((a, q) => Math.hypot(q.x - m.x, q.z - m.z) < Math.hypot(a.x - m.x, a.z - m.z) ? q : a, { x: 1e9, z: 0, name: m.kind }).name;
+        for (const m of ms) l.push({ name: called(m), x: m.x, z: m.z, a: dg ? Math.PI : Math.atan2(m.x - c.x, m.z - c.z), d: dg ? m.r + 3 : Math.max(8, m.r + 5) });
+        for (const [name, q] of own) l.push({ name: `town ${name}`, x: q.x, z: q.z, a: Math.atan2(q.x - z.town.x, q.z - z.town.z), d: q.r + 8 });
+        (z.bridges ?? []).forEach((q, i) => { for (const s of [1, -1]) l.push({ name: `bridge ${i} ${s > 0 ? 'a' : 'b'}`, x: q.x, z: q.z, a: Math.atan2(-q.dz * s, q.dx * s), d: 14 }); });
+      }
+      window.__at = l; return l.map(q => q.name);
     });
-    const [i = 0, turn = 0, off = 0, up = await p.evaluate(() => __zone().town || __zone().flight?.at && !__zone().dungeons?.[0] ? 5 : 2)] = PICK[k] ?? [], tries = take ? [i] : [...Array(Math.min(n, 8)).keys()], files = [];
-    for (const t of tries) {
-      await p.evaluate(([t, turn, off, up]) => {
+    const level = await p.evaluate(() => __zone().town || __zone().flight?.at && !__zone().dungeons?.[0] ? 5 : 2), n = names.length, files = [];
+    const views = take ? [PICK[k]] : LOOK[k] ?? names.map(q => [q]), lost = views.filter(q => !names.includes(q[0]));
+    if (lost.length) throw new Error(`no "${lost[0][0]}": ${names.join(', ')}`);
+    for (const [j, [what, turn = 0, off = 0, up = level, side = 0]] of views.entries()) {
+      const t = names.indexOf(what);
+      await p.evaluate(([t, turn, off, up, side]) => {
         const q = __at[t], a = q.a + turn * Math.PI / 180, d = q.d + off, v = __view;
         __set(s => { s.player.facing = a; s.player.hp = s.player.maxHp = 1e6; s.enemies = []; s.camps = []; s.loot = []; });
-        __tp(q.x - Math.sin(a) * d, q.z - Math.cos(a) * d);
+        __tp(q.x - Math.sin(a) * d - Math.cos(a) * side, q.z - Math.cos(a) * d + Math.sin(a) * side);
         v.setCamera('behind'); v.setSight(1.4); v.pitch = 0.16; v.up = up * Math.PI / 180; v.hold = true; v.camYaw = v.heading = a;
         if (v.taking) return;
-        v.taking = true;
+        v.taking = true; const w = v.weather, fall = w.update.bind(w); w.update = (seed, ...on) => { w.seed = seed; w.kind = null; w.amount = 0; fall(seed, ...on); }; // (dry, and nothing blowing)
         const T = __THREE, draw = v.renderer.render.bind(v.renderer);
         v.renderer.render = (s, c) => {
           if (s !== v.scene) return draw(s, c);
           v.player.root.visible = false; if (v.playerShadow) v.playerShadow.visible = false;
           v.usable.group.visible = false; // (no building lit up as one you can use: Steve, "Don't show buildings glowing")
+          s.traverse(o => { if (o.isSprite && o.renderOrder === 5) o.visible = false; }); // (nor quests' marks)
+          for (const q of v.world.pools.values()) for (const m of q.panes ?? []) m.visible = false; // (what's in the way isn't there at all: in the game it's glass)
           // (Down by the ground, a longer lens, looking a little up: what's there stands tall against the sky.)
           const a = v.camYaw; c.position.y -= 1; c.fov = 44; c.updateProjectionMatrix();
           c.lookAt(c.position.x + Math.sin(a) * Math.cos(v.up), c.position.y + Math.sin(v.up), c.position.z + Math.cos(a) * Math.cos(v.up));
@@ -62,16 +76,16 @@ for (const d of [OUT, path.join(ROOT, 'public/vistas')]) fs.mkdirSync(d, { recur
           const q = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ depthTest: false, uniforms: { d: { value: rt.depthTexture }, n: { value: c.near }, f: { value: c.far } }, vertexShader: 'varying vec2 u; void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'uniform sampler2D d;uniform float n,f;varying vec2 u;void main(){float z=texture2D(d,u).x*2.-1.;gl_FragColor=vec4(vec3(sqrt(min(1.,2.*n*f/(f+n-z*(f-n))/80.))),1.);}' }));
           q.frustumCulled = false; const s = new T.Scene(); s.add(q); draw(s, c); return [seen, png()];
         };
-      }, [t, turn, off, up]);
-      await p.waitForTimeout(take ? 2500 : 900);
-      const f = path.join(OUT, `${k}${take ? '' : '-' + t}.png`); await p.screenshot({ path: f }); files.push(f);
+      }, [t, turn, off, up, side]);
+      await p.waitForTimeout(take || !j ? 2500 : 700);
+      const f = path.join(OUT, `${k}${take ? '' : '-' + j}.png`); await p.screenshot({ path: f }); files.push('-label', LOOK[k] ? JSON.stringify(views[j]).slice(1, -1) : what, f);
     }
     if (take) {
       const [seen, far] = await p.evaluate(() => __shot());
       fs.writeFileSync(path.join(OUT, `${k}.png`), Buffer.from(seen, 'base64')); fs.writeFileSync(path.join(OUT, `${k}-far.png`), Buffer.from(far, 'base64'));
       execFileSync('python3', [path.join(__dirname, 'vistas_grade.py'), OUT, path.join(ROOT, 'public/vistas'), k]);
     }
-    else { execFileSync('montage', [...files, '-label', '%t', '-resize', '225x', '-tile', '8x1', '-geometry', '+3+3', path.join(OUT, `_${k}.jpg`)]); files.forEach(f => fs.unlinkSync(f)); }
+    else { execFileSync('montage', [...files, '-resize', '225x', '-tile', '8x', '-geometry', '+3+3', path.join(OUT, `_${k}.jpg`)]); files.filter(f => f.endsWith('.png')).forEach(f => fs.unlinkSync(f)); }
     console.log(k, n);
   } catch (e) { console.log(k, 'FAILED', e.message.split('\n')[0]); }
   await b.close(); srv.close();

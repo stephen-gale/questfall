@@ -8,6 +8,7 @@
 import sys, os, math
 sys.path.insert(0, os.path.dirname(__file__))
 from propkit import Kit, Paint
+import bmesh  # (after bpy, which propkit brings in)
 from lm_census import (STONE, STONE_D, WOOD, WOOD_D, CANVAS, RED, HIDE, IRON, IVY, MOSS, LAMP, TIER, TIER_D, TROLL_D, JADE,
                        MOON, MOON_D, MOON_TRIM, crenels, barrel, sack, fire)
 from lm_famous import OUT, HOLE, BRASS, SNOW, arch, doorway, build
@@ -67,16 +68,36 @@ def elfpool():
     k.export(OUT)
 
 
+def sheet(k, pts, wide, paint, thick=0.35):
+    """Water running along `pts` (y, z) and over their edges, `wide` across at each: a slab bent to them, crowned a little."""
+    bm = bmesh.new(); rows = []
+    for i, (y, z) in enumerate(pts):
+        a, b = pts[max(i - 1, 0)], pts[min(i + 1, len(pts) - 1)]; L = math.hypot(b[0] - a[0], b[1] - a[1]); ny, nz = (b[1] - a[1]) / L, -(b[0] - a[0]) / L  # (outward: up on the flat, forward on the drop)
+        w = wide[i] / 2; rows.append([bm.verts.new((x * w, y + ny * o, z + nz * o)) for x, o in ((-1, 0), (-0.45, 0.12), (0.45, 0.12), (1, 0), (1, -thick), (-1, -thick))])
+    for a, b in zip(rows, rows[1:]):
+        for i in range(6): bm.faces.new((a[i], a[(i + 1) % 6], b[(i + 1) % 6], b[i]))
+    bm.faces.new(rows[0]); bm.faces.new(rows[-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); k.lumps.add(id(bm)); k._add(bm, paint)
+
+
 def waterfall():
-    """A waterfall: a horseshoe of tall crags, white water coming down it in two leaps into a pool, spray, mossy boulders,
-    a fallen trunk across the outflow."""
+    """A waterfall: a stream out of a cleft in tall crags, along its bed on a shelf high up and over the lip, down two leaps
+    into a pool; spray, mossy boulders, a fallen trunk across the outflow."""
     k = Kit('lm_waterfall', seed=1403)
-    for x, y, r, h in ((-8, 1.6, 2.8, 5.5), (-5.4, 4.0, 3.2, 8.4), (-2.2, 5.4, 3.2, 10.4), (2.2, 5.6, 3.2, 10.0), (5.4, 4.0, 3.2, 8.0), (8, 1.4, 2.7, 5.0)): k.rock(r, (x, y, 0), scale=(1.1, 0.95, h / r / 1.1), paint=ROCK, sub=2, rough=0.28, sink=0.4)
-    k.box((3.4, 3.0, 5.2), (0, 3.4, 0), paint=ROCK, jitter=0.25)
-    k.tube([(0, 4.6, 10.0), (0, 3.0, 9.6), (0, 2.3, 7.6), (0, 2.1, 5.2)], [1.0, 1.15, 1.25, 1.35], WATER, n=8, flat=(1, 0.3)); k.tube([(0, 2.6, 5.4), (0, 1.5, 5.1), (0, 1.0, 3.0), (0, 0.8, 0.1)], [1.35, 1.5, 1.6, 1.8], WATER, n=8, flat=(1, 0.3))
-    for i in range(5): x = -1.0 + i * 0.5; k.tube([(x, 2.1, 9.4), (x * 1.1, 1.85, 7.4), (x * 1.2, 1.6, 5.3)], [0.06, 0.1, 0.05], FOAM, n=4); k.tube([(x * 1.2, 1.0, 5.0), (x * 1.4, 0.5, 2.8), (x * 1.5, 0.3, 0.2)], [0.06, 0.12, 0.08], FOAM, n=4)
+    # The crags: a horseshoe, those at the back and either side of the stream standing well over the water.
+    for x, y, r, h in ((-8, 1.6, 2.8, 5.5), (-5.6, 4.0, 3.2, 9.0), (5.6, 4.0, 3.2, 8.6), (8, 1.4, 2.7, 5.0), (-4.1, 6.9, 3.3, 12.6), (4.1, 7.0, 3.3, 11.8)): k.rock(r, (x, y, 0), scale=(1.1, 0.95, h / r / 1.1), paint=ROCK, sub=2, rough=0.28, sink=0.4)
+    k.rock(2.6, (0.3, 8.9, 9.6), scale=(1.5, 0.8, 0.85), paint=ROCK, sub=1, rough=0.35, sink=0.3); k.rock(1.5, (-1.3, 7.7, 11.0), scale=(1.4, 0.8, 0.6), paint=ROCK, sink=0.3)  # (over the cleft)
+    k.box((5.4, 1.6, 11.0), (0, 8.4, 0), paint=ROCK, jitter=0.3)
+    k.box((1.9, 0.5, 2.4), (0, 7.45, 8.3), paint=HOLE, taper=0.6)
+    # The shelf the stream runs along, and the ledge it lands on; its banks, higher than the water.
+    k.box((4.6, 5.2, 8.35), (0, 5.4, 0), paint=ROCK, jitter=0.2); k.box((4.8, 3.0, 4.7), (0, 2.4, 0), paint=ROCK, jitter=0.2)
+    for s in (-1, 1):
+        for i, (y, r) in enumerate(((3.1, 0.75), (4.3, 0.85), (5.6, 0.9), (6.8, 0.9))): k.rock(r, (s * (1.75 + 0.12 * (i % 2)), y, 8.2), scale=(0.9, 1.1, 1.0), paint=ROCK if (i + s) % 3 else MOSS, sink=0.3)
+        k.rock(0.8, (s * 2.25, 1.3, 4.5), scale=(0.9, 1.0, 1.0), paint=ROCK, sink=0.3); k.rock(0.55, (s * 2.1, 0.75, 4.3), paint=MOSS, sink=0.3)
+    sheet(k, [(7.7, 8.66), (5.6, 8.6), (3.4, 8.54), (2.75, 8.38), (2.4, 7.9), (2.2, 6.6), (2.0, 4.6)], [1.5, 2.1, 2.5, 2.6, 2.6, 2.7, 2.9], WATER)
+    sheet(k, [(2.9, 4.94), (1.3, 4.9), (0.65, 4.72), (0.3, 4.2), (0.1, 2.6), (-0.1, 0.0)], [3.0, 3.2, 3.3, 3.3, 3.5, 3.8], WATER)
+    for i in range(6): k.ball(0.32 + (i % 3) * 0.1, (-1.15 + i * 0.46, 1.62, 4.9), scale=(1, 0.8, 0.55), paint=FOAM)
     pool(k, 0, -1.4, 5.6, 3.4, WATER, n=20)
-    for i in range(9): a = math.pi * i / 8; k.ball(0.5 + (i % 3) * 0.14, (math.cos(a) * 2.2, 0.3 - math.sin(a) * 0.8, 0.05), scale=(1, 1, 0.6), paint=FOAM)
+    for i in range(9): a = math.pi * i / 8; k.ball(0.5 + (i % 3) * 0.14, (math.cos(a) * 2.2, -0.2 - math.sin(a) * 0.8, 0.05), scale=(1, 1, 0.6), paint=FOAM)
     for i in range(13): a = math.pi * (0.95 + 1.1 * i / 12); k.rock(0.5 + (i * 5 % 4) * 0.12, (math.cos(a) * 5.8, -1.4 + math.sin(a) * 3.5, 0), scale=(1.3, 1, 0.75), paint=ROCK if i % 3 else MOSS)
     k.tube([(-4.0, -4.6, 0.7), (-0.4, -4.8, 0.95), (3.6, -4.3, 0.75)], [0.42, 0.38, 0.28], LOGP, n=8); k.tube([(1.0, -4.7, 1.1), (1.5, -4.9, 2.1)], [0.14, 0.03], LOGP, n=5)
     for x, y in ((-6.4, -1.6), (6.2, -2.2)): reeds(k, x, y)
