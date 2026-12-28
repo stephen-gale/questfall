@@ -5,7 +5,7 @@
 
 import { PACT_KITS, SHARED_KITS, type Kit } from './pactTowns';
 import type { Faction } from './sides';
-import { CAMP_LIES, LIES, PACT_LIES, type Lie } from './townLies';
+import { CAMP_LIES, LIES, PACT_LIES, SHARED_FLY, type Lie } from './townLies';
 
 /** Colours for a style's roofs (and awnings), plaster, stone and timber: the pack's own where left out. */
 export interface Paint { roof: number; plaster?: number; stone?: number; wood?: number }
@@ -140,8 +140,10 @@ const DEATHLESS = new Set(['hillsbrad', 'plague', 'howlingfjord']);
 const PACT_SETTLES: Record<string, Settle> = Object.fromEntries(Object.entries(PACT_STYLE).map(([k, style]) => [k, { ...s(style, DEATHLESS.has(k) ? 'green' : 'red'), kit: PACT_KITS[k] }]));
 for (const [all, own] of [[SETTLES, OWN], [CAMP_SETTLES, CAMP_OWN]] as const) for (const [k, id] of Object.entries(own)) all[k].own = id;
 for (const [all, lies] of [[SETTLES, LIES], [PACT_SETTLES, PACT_LIES], [CAMP_SETTLES, CAMP_LIES]] as const) for (const [k, lie] of Object.entries(lies)) all[k].lie = lie;
+/** The towns both sides share, as the Horde finds them: their own flight master stands elsewhere in them. */
+const SHARED: Record<string, Settle> = Object.fromEntries(Object.entries(SHARED_FLY).map(([k, fly]) => [k, { ...SETTLES[k], lie: { ...SETTLES[k].lie, fly } }]));
 /** A zone's settlement, as a side finds it. */
-export const settleOf = (k: string, side: Faction): Settle | undefined => awayOf(k, side) ?? SETTLES[k];
+export const settleOf = (k: string, side: Faction): Settle | undefined => awayOf(k, side) ?? (side === 'horde' ? SHARED[k] : undefined) ?? SETTLES[k];
 /** The same, only where a side's town isn't the zone's own. */
 export const awayOf = (k: string, side: Faction): Settle | undefined => (side === 'horde' ? PACT_SETTLES : CAMP_SETTLES)[k];
 /** What stands about a settlement of this style. */
