@@ -351,6 +351,7 @@ export const HAIRSTYLES: Record<string, Record<string, Style | null>> = {
 const H = (p: Way, w: number, o: Partial<Lock> = {}): Lock => ({ p, w, d: 1, root: 1, tip: 0.04, horn: true, clear: true, both: true, ...o });
 const ring = (at: At, way: At, r: number, both?: true) => ({ at, way, r, both, clear: true as const, dye: 0xb0692c });
 const BASE: At = [0.27, 0.48, 0.2], HERB: At = [0.26, 0.48, 0.19];
+const ROOT: At = [0.24, 0.58, 0.24], D = (p: Way, w: number): Lock => H(p, w, { d: 0.75 });
 export const HORNS: Record<string, Record<string, Style>> = {
   tauren_m: {
     Broken: { locks: [H([BASE, [0.5, 0.49, 0.2], [0.74, 0.47, 0.18]], 0.112, { tip: 0.86 })] },
@@ -380,5 +381,15 @@ export const HORNS: Record<string, Record<string, Style>> = {
     Stubs: { locks: [H([HERB, [0.38, 0.49, 0.19], [0.46, 0.57, 0.19]], 0.074, { tip: 0.1 })] },
     Upturned: { locks: [H([HERB, [0.46, 0.44, 0.19], [0.6, 0.56, 0.19], [0.62, 0.84, 0.17]], 0.088)] },
     Wide: { locks: [H([HERB, [0.52, 0.52, 0.19], [0.76, 0.43, 0.19], [0.98, 0.26, 0.19]], 0.095)] },
+  },
+  // (a Draenei woman's, of her own skin: out from over the temples)
+  draenei_f: {
+    Sweeping: { locks: [D([ROOT, [0.42, 0.66, 0.22], [0.55, 0.65, 0.18], [0.63, 0.72, 0.14], [0.68, 0.82, 0.1]], 0.095)] },
+    Curled: { locks: [D([ROOT, [0.44, 0.68, 0.2], [0.6, 0.58, 0.16], [0.66, 0.4, 0.15], [0.6, 0.24, 0.17]], 0.1)] },
+    Arced: { locks: [D([ROOT, [0.46, 0.72, 0.19], [0.62, 0.71, 0.12], [0.75, 0.6, 0.06], [0.82, 0.44, 0.02]], 0.1)] },
+    High: { locks: [D([ROOT, [0.4, 0.72, 0.2], [0.49, 0.88, 0.14], [0.52, 1.06, 0.08], [0.5, 1.22, 0.02]], 0.105)] },
+    Spread: { locks: [D([ROOT, [0.44, 0.66, 0.18], [0.68, 0.7, 0.1], [0.96, 0.72, 0.02], [1.2, 0.68, -0.04]], 0.1)] },
+    Grand: { locks: [D([ROOT, [0.44, 0.64, 0.18], [0.66, 0.62, 0.12], [0.86, 0.62, 0.06], [0.95, 0.72, 0.03], [0.9, 0.86, 0.02]], 0.1)] },
+    Short: { locks: [D([ROOT, [0.4, 0.68, 0.19], [0.5, 0.76, 0.14], [0.62, 0.88, 0.08]], 0.085)] },
   },
 };

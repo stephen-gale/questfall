@@ -78,7 +78,7 @@ export function dressPerson(f: Figure, p: Person, ghost = false): Figure {
     for (const [slot, m] of Object.entries(mats) as [GearSlot, THREE.Material][]) plainAs(m, p.plain?.[slot], p.skin);
     if (p.hairdo !== undefined) dressHair(f, p.race, p.sex === 'she', p.hairdo);
     if (p.facial) wearFacial(f, p.race, p.sex === 'she', p.facial);
-    if (p.horns) dressHorns(f, p.sex === 'she', p.horns, p.hornColour);
+    if (p.horns) dressHorns(f, p.race, p.sex === 'she', p.horns, p.hornColour, p.skin);
     if (p.hair !== undefined || p.skin !== undefined) dyed(f, p);
     if (p.cut) cutHair(f, p.cut);
     if (p.hat) hatted(f, p.hat);

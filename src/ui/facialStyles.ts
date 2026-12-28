@@ -8,7 +8,7 @@ const T = (p: readonly On[], w: number, o: Partial<FLock> = {}): FLock => ({ p, 
 const ring = (at: On, way: On, r: number, dye: number, both?: true) => ({ at, way, r, dye, both });
 /** A dwarf's great moustache as far as the mouth's corners. */
 const LIP = (w = 0.06): FLock => T([[0.6, 25.9, 0.035], [6, 26.5, 0.055], [12, 28, 0.055]], w, { root: 0.8, tip: 0.8, d: 0.6 });
-const NOSE = { on: [0, 26.2, 0.02, 0, -0.05, 0.0] as On, r: 0.085, dye: 0xc58a3a, fine: 0.16 };
+const NOSE = { on: [0, 27, 0.02, 0, -0.045, 0.0] as On, r: 0.07, dye: 0xc58a3a, fine: 0.16 };
 const TUSK = (p: readonly On[], w: number): FLock => T(p, w, { horn: true, d: 1, root: 1, tip: 0.05 });
 /** A Draenei's tendril: skin, thick at the jaw, to a point. */
 const TENDRIL = (p: readonly On[], w: number, o: Partial<FLock> = {}): FLock => T(p, w, { skin: true, d: 0.95, root: 0.9, tip: 0.12, ...o });
@@ -33,8 +33,8 @@ const PAINT: Record<string, readonly Mark[]> = {
   'Spotted Mammoth': [{ shape: [[0, 1], [10, 3], [12, 11], [6, 18], [-6, 18], [-12, 11], [-10, 3]], soft: 1.5 }, { shape: [[22, 48], [30, 49], [31, 58], [22, 58]], both: true, soft: 1.5 }, { shape: [[0, 80], [4, 80], [3, 98], [-3, 98], [-4, 80]], colour: PALE, soft: 1.2 }, { shape: [[8, 81], [13, 81], [11, 97], [8, 97]], both: true, colour: PALE, soft: 1.2 }, { shape: [[17, 82], [21, 82], [17, 94]], both: true, colour: PALE, soft: 1.2 }],
 };
 /** Rings by where each race's women's ears are pierced: the lobe, and two places up the edge. */
-const EARS = { human: [[0.375, 0.2, 0.0], [0.385, 0.315, -0.02], [0.372, 0.36, -0.03]], dwarf: [[0.39, 0.1, -0.01], [0.425, 0.24, 0.0], [0.41, 0.31, 0.0]], gnome: [[0.63, 0.14, 0.0], [0.8, 0.32, -0.07], [0.77, 0.24, -0.05]], orc: [[0.33, 0.2, -0.08], [0.42, 0.37, -0.2], [0.47, 0.42, -0.26]] } as const;
-const hoop = (race: keyof typeof EARS, i: 0 | 1 | 2, r: number, both: true | undefined = true, dye?: number) => { const [x, y, z] = EARS[race][i]; return { at: [x, y - r * 0.8, z] as const, r, both, dye, fine: r > 0.06 ? 0.16 : 0.24 }; };
+const EARS = { human: [[0.375, 0.2, 0.0], [0.385, 0.315, -0.02], [0.372, 0.36, -0.03]], dwarf: [[0.39, 0.1, -0.01], [0.425, 0.24, 0.0], [0.41, 0.31, 0.0]], gnome: [[0.62, 0.19, 0.0], [0.77, 0.34, -0.05], [0.735, 0.25, -0.03]], orc: [[0.285, 0.23, -0.05], [0.4, 0.37, -0.17], [0.36, 0.31, -0.12]] } as const;
+const hoop = (race: keyof typeof EARS, i: 0 | 1 | 2, r: number, pair = true, dye?: number) => { const [x, y, z] = EARS[race][i]; return { at: [x, y - r * 0.8, z] as const, r, both: pair ? true as const : undefined, dye, fine: r > 0.06 ? 0.16 : 0.24 }; };
 const NOSTRIL = (r = 0.03, dye?: number) => ({ on: [3.6, 25.6, 0.004] as On, r, dye, fine: 0.2, across: true as const });
 const BRONZE = 0xc58a3a;
 
@@ -141,19 +141,19 @@ export const FACIAL: Record<string, Record<string, Facial>> = {
   dwarf_f: {
     Unpierced: {},
     Earrings: { rings: [hoop('dwarf', 0, 0.085)] },
-    'Upper Earring': { rings: [{ ...hoop('dwarf', 1, 0.036, undefined), at: [-0.425, 0.21, 0] }] },
-    'Double Upper Earring': { rings: [{ ...hoop('dwarf', 1, 0.036, undefined), at: [-0.425, 0.21, 0] }, { ...hoop('dwarf', 2, 0.036, undefined), at: [-0.41, 0.285, 0] }] },
+    'Upper Earring': { rings: [{ ...hoop('dwarf', 1, 0.036, false), at: [-0.425, 0.21, 0] }] },
+    'Double Upper Earring': { rings: [{ ...hoop('dwarf', 1, 0.036, false), at: [-0.425, 0.21, 0] }, { ...hoop('dwarf', 2, 0.036, false), at: [-0.41, 0.285, 0] }] },
     'Nose Ring': { rings: [NOSTRIL()] },
     'Small Earrings': { rings: [hoop('dwarf', 0, 0.042)] },
   },
   orc_f: {
     Unpierced: {},
-    Earrings: { rings: [hoop('orc', 0, 0.06, true, BRONZE)] },
-    'Upper Earrings': { rings: [hoop('orc', 1, 0.036, true, BRONZE), hoop('orc', 2, 0.036, true, BRONZE)] },
+    Earrings: { rings: [hoop('orc', 0, 0.048, true, BRONZE)] },
+    'Upper Earrings': { rings: [hoop('orc', 1, 0.03, true, BRONZE), hoop('orc', 2, 0.03, true, BRONZE)] },
     'Nose Ring': { rings: [NOSTRIL(0.034, BRONZE)] },
-    'Nose & Earrings': { rings: [NOSTRIL(0.034, BRONZE), hoop('orc', 0, 0.06, true, BRONZE)] },
-    'Nose & Upper Earrings': { rings: [NOSTRIL(0.034, BRONZE), hoop('orc', 1, 0.036, true, BRONZE), hoop('orc', 2, 0.036, true, BRONZE)] },
-    'Full Earrings': { rings: [hoop('orc', 0, 0.06, true, BRONZE), hoop('orc', 1, 0.036, true, BRONZE), hoop('orc', 2, 0.036, true, BRONZE)] },
+    'Nose & Earrings': { rings: [NOSTRIL(0.034, BRONZE), hoop('orc', 0, 0.048, true, BRONZE)] },
+    'Nose & Upper Earrings': { rings: [NOSTRIL(0.034, BRONZE), hoop('orc', 1, 0.03, true, BRONZE), hoop('orc', 2, 0.03, true, BRONZE)] },
+    'Full Earrings': { rings: [hoop('orc', 0, 0.048, true, BRONZE), hoop('orc', 1, 0.03, true, BRONZE), hoop('orc', 2, 0.03, true, BRONZE)] },
   },
   gnome_f: {
     Unpierced: {},
@@ -161,15 +161,15 @@ export const FACIAL: Record<string, Record<string, Facial>> = {
     'Small Earrings': { rings: [hoop('gnome', 0, 0.06)] },
     'Upper Earrings': { rings: [hoop('gnome', 1, 0.055)] },
     'Full Earrings': { rings: [hoop('gnome', 0, 0.06), hoop('gnome', 1, 0.055), hoop('gnome', 2, 0.055)] },
-    'Left Earring': { rings: [hoop('gnome', 0, 0.06, undefined)] },
-    'Right Earring': { rings: [{ ...hoop('gnome', 0, 0.06, undefined), at: [-0.63, 0.09, 0] }] },
+    'Left Earring': { rings: [hoop('gnome', 0, 0.06, false)] },
+    'Right Earring': { rings: [{ ...hoop('gnome', 0, 0.06, false), at: [-0.62, 0.142, 0] }] },
   },
   troll_f: {
     Nibblers: { locks: [TUSK([[7, 28.6, -0.01], [8, 28.6, 0.03, 0.005, 0.0, 0.01], [8, 28.2, 0.035, 0.01, 0.04, 0.01]], 0.02)] },
     Short: { locks: [TUSK([[8, 28.8, -0.01], [9.5, 29, 0.04, 0.01, -0.01, 0.02], [9.5, 28, 0.05, 0.015, 0.05, 0.03]], 0.028)] },
     Straight: { locks: [TUSK([[8, 28.8, -0.01], [10, 29, 0.05, 0.02, -0.02, 0.03], [10, 28.5, 0.06, 0.05, 0.03, 0.07], [10, 28, 0.06, 0.07, 0.09, 0.1]], 0.03)] },
     Upturned: { locks: [TUSK([[8, 28.8, -0.01], [10, 29, 0.05, 0.02, -0.03, 0.03], [10, 28.5, 0.06, 0.05, 0.03, 0.04], [10, 28, 0.06, 0.03, 0.11, 0.03]], 0.03)] },
-    Long: { locks: [TUSK([[8, 28.8, -0.01], [10, 29, 0.05, 0.03, -0.03, 0.03], [10, 28.5, 0.06, 0.07, 0.05, 0.05], [10, 28, 0.06, 0.08, 0.2, 0.04]], 0.034)] },
+    Long: { locks: [TUSK([[8, 28.8, -0.01], [10, 29, 0.05, 0.03, -0.03, 0.03], [10, 28.5, 0.06, 0.07, 0.05, 0.05], [10, 28, 0.06, 0.08, 0.16, 0.04]], 0.034)] },
     Oni: { locks: [TUSK([[8, 28.8, -0.01], [9.5, 29, 0.05, 0.02, -0.02, 0.03], [9.5, 28, 0.06, 0.08, 0.04, 0.03], [9.5, 27, 0.06, 0.15, 0.13, 0.0]], 0.03), TUSK([[3, 28.8, -0.01], [4, 28.9, 0.04, 0.0, 0, 0.01], [4, 28.2, 0.05, 0.02, 0.05, 0.02]], 0.02)] },
   },
   draenei_m: {

@@ -96,10 +96,10 @@ function capOf(s: Skull, st: Style, m: Made) {
 }
 /** WoW's three horn colours, the dark and the light of their grain: black, brown and bone. */
 export const HORN_COLOURS: readonly (readonly [dark: number, light: number])[] = [[0x17171a, 0x77777c], [0x5e3a1c, 0xc9935a], [0x80766a, 0xefe6d6]];
-let horns = HORN_COLOURS[2];
+let horns = HORN_COLOURS[2], dusk = 0;
 const grainAt = new THREE.Color(), light = new THREE.Color();
 /** A corner of a horn's grain, which runs along it, broken here and there. */
-function streak(m: Made, k: number, t: number, seed: number) { const i = m.pos.length / 3 - 1, g = 0.45 + 0.4 * (wild(k * 7 + seed + Math.floor(t * 5 + wild(k + seed) * 2) * 31) - 0.5) * 2 + 0.15 * Math.sin(t * 9 + k); m.dyes.push([i, i + 1, grainAt.set(horns[0]).lerp(light.set(horns[1]), Math.min(1, Math.max(0, g))).getHex()]); }
+function streak(m: Made, k: number, t: number, seed: number) { const i = m.pos.length / 3 - 1, g = 0.45 + 0.4 * (wild(k * 7 + seed + Math.floor(t * 5 + wild(k + seed) * 2) * 31) - 0.5) * 2 + 0.15 * Math.sin(t * 9 + k); m.dyes.push([i, i + 1, grainAt.set(horns[0]).lerp(light.set(horns[1]), Math.min(1, Math.max(0, g))).multiplyScalar(1 - dusk * t ** 2).getHex()]); }
 /** One lock along its way: a flattened strand, or a plait. */
 function lockOf(s: Skull, way: readonly At[], l: Lock, m: Made, side: number, seed: number) {
   const paint = l.skin ? SKIN : l.horn ? HORN : l.gold ? GOLD : HAIR;
@@ -182,12 +182,13 @@ export function dressHair(f: Figure, race: string, woman: boolean, style: Style 
 const cleared = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 export function dressFace(f: Figure, race: string, woman: boolean, m: Made, ring = false) {
   if (!woman) f.body.getObjectByName('Race_Beard')?.removeFromParent();
+  if (race === 'gnome' && !woman) f.body.getObjectByName('Race_Hair')?.removeFromParent();
   const [head] = headsOf(f).sort((a, b) => b.geometry.getAttribute('position').count - a.geometry.getAttribute('position').count); if (!head) return;
-  if (race === 'troll' || !woman && (race === 'tauren' || race === 'gnome')) {
+  if (race === 'troll' || !woman && (race === 'tauren' || race === 'gnome') || woman) {
     let g = cleared.get(head.geometry);
     if (!g) {
       g = head.geometry.clone(); const uv = g.getAttribute('uv'), p = g.getAttribute('position'), x = g.getIndex()!, keep: number[] = [], by = toHead(head), v = new THREE.Vector3();
-      for (let i = 0; i < x.count; i += 3) { const a = x.getX(i), cell = `${Math.floor(uv.getX(a) * 8)},${Math.floor(uv.getY(a) * 4)}`; v.fromBufferAttribute(p, a).applyMatrix4(by); if (race === 'troll' ? cell === '6,3' : race === 'gnome' ? /^[01],3$/.test(cell) && v.y < 0.4 && v.z > 0.1 : (cell === '2,3' && (!ring || v.y < -0.12)) || cell === '1,0' && v.y < 0.12 && v.z > 0.1 && Math.abs(v.x) < 0.25) continue; keep.push(a, x.getX(i + 1), x.getX(i + 2)); }
+      for (let i = 0; i < x.count; i += 3) { const a = x.getX(i), cell = `${Math.floor(uv.getX(a) * 8)},${Math.floor(uv.getY(a) * 4)}`; v.fromBufferAttribute(p, a).applyMatrix4(by); if (race === 'troll' ? cell === '6,3' : race === 'gnome' && !woman ? /^[01],3$/.test(cell) && v.y < 0.4 && v.z > 0.1 : woman ? cell === '3,0' /* (the studs she was modelled with) */ : (cell === '2,3' && (!ring || v.y < -0.12)) || cell === '1,0' && v.y < 0.12 && v.z > 0.1 && Math.abs(v.x) < 0.25) continue; keep.push(a, x.getX(i + 1), x.getX(i + 2)); }
       g.setIndex(keep); if (!ring) cleared.set(head.geometry, g);
     }
     head.geometry = g;
@@ -196,9 +197,13 @@ export function dressFace(f: Figure, race: string, woman: boolean, m: Made, ring
 }
 /** A Tauren's horns, in place of those the figure was modelled with. */
 const hornless = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
-export function dressHorns(f: Figure, woman: boolean, style: Style, colour = 2) {
-  horns = HORN_COLOURS[colour] ?? HORN_COLOURS[2];
+export function dressHorns(f: Figure, race: string, woman: boolean, style: Style, colour = 2, skin = 0x9fb0e4) {
   const [m] = headsOf(f).sort((a, b) => b.geometry.getAttribute('position').count - a.geometry.getAttribute('position').count); if (!m) return;
+  if (race === 'draenei') { // (hers are of her own skin, dark at the tips)
+    f.body.getObjectByName('Race_Horns')?.removeFromParent(); const c = new THREE.Color(skin); horns = [c.clone().multiplyScalar(0.42).getHex(), c.clone().multiplyScalar(0.95).getHex()]; dusk = 0.75;
+    hung(f, m, made(skullOf(race, woman), style), 'Horns', false); dusk = 0; return;
+  }
+  horns = HORN_COLOURS[colour] ?? HORN_COLOURS[2];
   let g = hornless.get(m.geometry);
   if (!g) { g = m.geometry.clone(); const uv = g.getAttribute('uv'), x = g.getIndex()!, keep: number[] = []; for (let i = 0; i < x.count; i += 3) if (Math.floor(uv.getX(x.getX(i)) * 8) !== 6 || Math.floor(uv.getY(x.getX(i)) * 4) !== 3) keep.push(x.getX(i), x.getX(i + 1), x.getX(i + 2)); g.setIndex(keep); hornless.set(m.geometry, g); }
   m.geometry = g; hung(f, m, made(skullOf('tauren', woman), style), 'Horns', false);
