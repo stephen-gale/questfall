@@ -33,10 +33,12 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
    "every wild zone has a small settlement").
    **An open green in the middle** (Steve 2026-12-26: "Ensure when players fly to a zone they aren't surrounded by buildings or obstacles. It should
    be a clear path around and out the town"; `GREEN`, `WAYS` in `src/engine/townLies.ts`): buildings, trees and solid props stand round it, room to walk
-   between any two. You land on it, nothing solid within 3 m but the flight master and his beast, no house between you and the camera, with a broad way to
+   between any two. You land beside the flight master with a broad way in to it, nothing solid within 3 m but the flight master and his beast, no house between you and the camera, with a broad way to
    the middle and out of every gate (`maps.test.ts`, "where you land is open ground").
    **It lies loosely as its WoW town does** (Steve 2026-12-26): which side the flight master, the inn's house and the smithy or great building stand on is
    its row in `LIES` (`PACT_LIES` for the Horde's own, `CAMP_LIES` for the Alliance's forts). A new zone needs one.
+   **The flight master stands out by the town's edge where WoW's does, always inside it** (Steve 2026-12-28; `FLY_OUT`, `arriveOn` in `town.ts`): one who's outside his town in WoW is on
+   that side of ours. The Horde's own in a town both sides share: `SHARED_FLY`. Measured from WoW's spawns: `docs/flight-masters.md`, Where they stand.
 8. Inside: a flight master and his gryphon, a market, at least four buildings. No quest
    givers and no inn: both are the city's alone (2026-12-20).
    Its look suits the zone (2026-12-23): a row in `SETTLES` (`src/engine/settlements.ts`) gives its paint, banners, big

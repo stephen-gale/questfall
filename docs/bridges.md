@@ -22,29 +22,29 @@ models' script (`scripts/blender/lm_bridges.py`) alike, so change it there and b
 
 | Zone | How many | Kind | Middle of each (cells) |
 |---|---|---|---|
-| redridge | 1 | lakeshire | 51, 71 |
-| plains | 3 | timber | 123, 81; 31, 88; 11, 92 |
-| westfall | 1 | timber | 95, 24 |
-| barrens | 1 | timber | 109, 35 |
-| hillsbrad | 1 | timber | 109, 52 |
-| hinterlands | 1 | timber | 117, 44 |
-| wetlands | 3 | stone, timber | 22, 72; 93, 53; 107, 72 |
-| plague | 1 | stone | 133, 81 |
-| epl | 1 | stone | 10, 76 |
-| swamp | 2 | timber | 41, 56; 76, 42 |
-| jungle | 2 | rope | 87, 44; 83, 21 |
-| darkshore | 2 | elf | 77, 40; 45, 126 |
-| moonwood | 4 | elf | 107, 92; 133, 93; 47, 61; 61, 78 |
-| dustwallow | 5 | stone, timber | 102, 94; 33, 44; 53, 107; 91, 105; 71, 102 |
-| grizzly | 2 | log | 46, 105; 66, 61 |
-| howlingfjord | 3 | log | 56, 35; 36, 35; 97, 107 |
-| wintergrasp | 2 | titan | 46, 62; 141, 51 |
-| zangarmarsh | 4 | planks | 72, 81; 137, 77; 53, 58; 42, 38 |
-| nagrand | 2 | rope | 76, 52; 70, 45 |
-| eversong | 2 | quel | 49, 29; 72, 96 |
-| ghostlands | 3 | quel | 67, 36; 41, 28; 136, 90 |
-| azuremyst | 1 | root | 69, 77 |
-| bloodmyst | 1 | root | 105, 111 |
+| Redridge Mountains | 1 | lakeshire | 51, 71 |
+| Elwynn Forest | 3 | timber | 123, 81; 31, 88; 11, 92 |
+| Westfall | 1 | timber | 95, 24 |
+| The Barrens | 1 | timber | 109, 35 |
+| Hillsbrad Foothills | 1 | timber | 109, 52 |
+| The Hinterlands | 1 | timber | 117, 44 |
+| Wetlands | 3 | stone, timber | 22, 72; 93, 53; 107, 72 |
+| Western Plaguelands | 1 | stone | 133, 81 |
+| Eastern Plaguelands | 1 | stone | 10, 76 |
+| Swamp of Sorrows | 2 | timber | 41, 56; 76, 42 |
+| Stranglethorn Vale | 2 | rope | 87, 44; 83, 21 |
+| Darkshore | 2 | elf | 77, 40; 45, 126 |
+| Ashenvale | 4 | elf | 107, 92; 133, 93; 47, 61; 61, 78 |
+| Dustwallow Marsh | 5 | stone, timber | 102, 94; 33, 44; 53, 107; 91, 105; 71, 102 |
+| Grizzly Hills | 2 | log | 46, 105; 66, 61 |
+| Howling Fjord | 3 | log | 56, 35; 36, 35; 97, 107 |
+| Wintergrasp | 2 | titan | 46, 62; 141, 51 |
+| Zangarmarsh | 4 | planks | 72, 81; 137, 77; 53, 58; 42, 38 |
+| Nagrand | 2 | rope | 76, 52; 70, 45 |
+| Eversong Woods | 2 | quel | 49, 29; 72, 96 |
+| Ghostlands | 3 | quel | 67, 36; 41, 28; 136, 90 |
+| Azuremyst Isle | 1 | root | 69, 77 |
+| Bloodmyst Isle | 1 | root | 105, 111 |
 
 **Already landmarks:** Thandol Span, the Moon Bridge, Elrendar Crossing, Central Bridge, Gyro-Plank Bridge.
 

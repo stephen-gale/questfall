@@ -6,8 +6,10 @@ export interface LogDay { /** London's date, as 2026-12-27. */ day: string; line
 export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-28', lines: [
     'Lakeshire\'s bridge and 47 more, over real water you can see beneath you',
+    'No rain in Stormwind; elsewhere, townsfolk with nothing to do go in out of the rain',
     'Ragefire Chasm is now Horde only, The Stockade Alliance only, and so are city reputations',
-    'Capes fold and ripple as you run',
+    'Flight masters stand where WoW\'s do in every town, out by its edge',
+    'Capes fold and ripple as you run; debuffs grow and shake when about to end',
     'Dungeons show their whole map, and exploring them no longer counts towards completing one',
     'Quests send you to your trainer only after four levels without a visit',
     'Big hits rock mobs where they stand instead of pushing them out of reach',

@@ -1085,7 +1085,7 @@ export class View {
   /** Whether the treasure chest is drawn near a point on the screen, for tapping it. */
   chestAt(x: number, y: number) { const c = this.box; return this.chests.at(x, y, this.camera, c.clientWidth, c.clientHeight); }
   /** What the townsfolk know of you (folkLife.ts). */
-  private readonly you = { at: { x: 0, z: 0 }, mounted: false, level: 1 };
+  private readonly you = { at: { x: 0, z: 0 }, mounted: false, level: 1, rain: false };
   /** The quest giver drawn nearest a point on the screen, if any. */
   giverAt(x: number, y: number) { const c = this.box; return this.folk.giverAt(x, y, this.camera, c.clientWidth, c.clientHeight); }
 
@@ -1666,7 +1666,7 @@ export class View {
     const tr = cur.trap; this.trapMesh.visible = !!tr; if (tr) { this.trapMesh.position.set(tr.x, 0.06, tr.z); this.trapMesh.rotation.y += dt * 0.6; }
     this.grip!.after(cur.style === 'two' && !this.form && !p1.mounted && cur.phase === 'fight' && this.sheath!.drawn && BOTH.test((this.player.upper ?? this.player.current)?.getClip().name ?? ''), dt);
     this.you.at.x = px; this.you.at.z = pz; this.you.mounted = !!p1.mounted; this.you.level = cur.level;
-    this.folk.update(dt, this.you, this.time);
+    this.you.rain = this.weather.raining(cur.worldSeed, lightOf(cur.worldSeed)); this.folk.update(dt, this.you, this.time);
     this.things.sync(cur, this.time);
     this.chests.sync(cur, this.time, dt);
     this.nodes.sync(cur, this.time, dt);
