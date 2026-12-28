@@ -1,6 +1,6 @@
 @elwynn|Elwynn Forest|Goldshire|plains
 Northshire Valley|abbey|49,41
-Crystal Lake|boatlanding|Crystal Lake
+Crystal Lake|-|Crystal Lake
 Fargodeep Mine|minehead|38,82
 Forest's Edge|-|24.5,75
 Brackwell Pumpkin Fields|farmstead|Brackwell Pumpkin Patch
@@ -39,7 +39,7 @@ Brightwood Grove|wraithstones|Brightwood Grove
 The Yorgen Farmstead|barn|The Yorgen Farmstead
 Raven Hill Graveyard|graveyard|Raven Hill Cemetery
 Addle's Stead|homestead|22,69
-The Darkened Bank|boatlanding|The Darkened Bank
+The Darkened Bank|-|The Darkened Bank
 Twilight Grove|dreamgate|47,37
 Manor Mistmantle|manor|Manor Mistmantle
 The Hushed Bank|spidernest|11,40
@@ -47,7 +47,7 @@ Beggar's Haunt|ruintower|87,35
 Roland's Doom|minehead|73,74
 Forlorn Rowe|forlorn|17,33
 @redridge|Redridge Mountains|Lakeshire|plains
-Lake Everstill|boatlanding|30,60
+Lake Everstill|-|30,60
 Stonewatch Keep|lakekeep|62,55
 Stonewatch Falls|waterfall|Stonewatch Falls
 Redridge Canyons|gnollcamp|Redridge Canyons
@@ -84,7 +84,7 @@ Mo'grosh Stronghold|ogrecamp|Mo'grosh Stronghold
 Stonewrought Dam|dam|45,14
 The Farstrider Lodge|farstriderlodge|81,63
 Silver Stream Mine|minehead|Silver Stream Mine
-The Loch|boatlanding|44,42
+The Loch|-|44,42
 North Gate Pass|tunnelgate|North Gate Pass
 Stonesplinter Valley|bonepit|34.5,78
 Valley of Kings|dwarfkings|Valley of Kings
@@ -161,10 +161,10 @@ The Greymane Wall|greymane|47,84
 Beren's Peril|wraithstones|Beren's Peril
 Ambermill|magetown|63,61
 Shadowfang Keep|darkkeep|45,67
-The Decrepit Ferry|jetty|56,33
+The Decrepit Ferry|-|56,33
 Malden's Orchard|orchard|Malden's Orchard
 The Dead Fields|graveyard|The Dead Field
-The Shining Strand|boatlanding|54,20
+The Shining Strand|-|54,20
 North Tide's Hollow|wreck|39,27
 @tirisfal|Tirisfal Glades|Brill|haunted
 The Bulwark|bulwark|83,70
@@ -172,7 +172,7 @@ Deathknell|graveyard|33,64
 Solliden Farmstead|farmstead|Solliden Farmstead
 Agamand Mills|windmill|47,34
 Whispering Gardens|monastery|83,34
-Brightwater Lake|boatlanding|66,43
+Brightwater Lake|-|66,43
 Garren's Haunt|barn|Garren's Haunt
 Balnir Farmstead|orchard|Balnir Farmstead
 Cold Hearth Manor|manor|Cold Hearth Manor
@@ -196,7 +196,7 @@ Dalson's Tears|farmstead|Dalson's Tears
 Gahrron's Withering|barn|Gahrron's Withering
 The Writhing Haunt|orchard|The Writhing Haunt
 Darrowmere Lake|islekeep|57,68
-Thondroril River|boatlanding|71,42
+Thondroril River|-|71,42
 The Bulwark|bulwark|27,58
 Uther's Tomb|herotomb|52,83
 @epl|Eastern Plaguelands|Light's Hope Chapel|plague
@@ -205,7 +205,7 @@ Darrowshire|burntvillage|36,85
 Crown Guard Tower|tower|36,75
 Corin's Crossing|towngate|58,68
 Zul'Mashar|ziggurat|70,16
-Lake Mereldar|boatlanding|60,80
+Lake Mereldar|-|60,80
 Pestilent Scar|bonepit|72,62
 The Infectis Scar|oozepit|52,66
 Blackwood Lake|spidernest|51,50
@@ -232,7 +232,7 @@ Jintha'Alor|trollterrace|63,69
 The Altar of Zul|trollaltar|49,65
 Seradane|dreamgate|63,24
 Plaguemist Ravine|bonepit|Plaguemist Ravine
-Valorwind Lake|boatlanding|42,58
+Valorwind Lake|-|42,58
 Agol'watha|trollruin|51,40
 Hiri'watha|trollcamp|31,58
 The Creeping Ruin|trollruin|52,52
@@ -280,7 +280,7 @@ Slither Rock|dragoncave|80,62
 Temple of Atal'Hakkar|atalhakkar|68,50
 Fallow Sanctuary|stilthut|62,23
 Misty Valley|oozepit|14,34
-Misty Reed Strand|jetty|90,50
+Misty Reed Strand|-|90,50
 The Harborage|hidehut|27,33
 Itharius's Cave|dragoncave|14,65
 Sorrowmurk|mangrove|82,45
@@ -299,7 +299,7 @@ Dreadmaul Hold|ogrecamp|49,44
 Dreadmaul Post|warcamp|44,14
 @stranglethorn|Stranglethorn Vale|Booty Bay|jungle
 Zul'Gurub|zulgurub|51,18
-Lake Nazferiti|boatlanding|41,18
+Lake Nazferiti|-|41,18
 Wild Shore|piratelanding|31,80
 Rebel Camp|watchpost|38,4
 Nesingwary's Expedition|huntcamp|35.5,12
@@ -422,7 +422,7 @@ Legash Encampment|jadesprings|55,20
 Temple of Arkkoran|arkkoran|77,41
 Tower of Eldara|lighthouse|87,30
 Jagged Reef|sharkarch|64,11
-Southridge Beach|jetty|58,72
+Southridge Beach|-|58,72
 Ravencrest Monument|ravencrest|70,85
 Forlorn Ridge|moonwell|28,64
 Valormok|watchpost|22,51
@@ -474,7 +474,7 @@ Gelkis Village|centaurcamp|38,87
 Valley of Spears|centaurcamp|35,56
 Kolkar Village|centaurcamp|73,48
 Ethel Rethor|searuins|39,30
-Shadowprey Village|jetty|24,70
+Shadowprey Village|-|24,70
 Shadowbreak Ravine|demonportal|78,78
 Maraudon|earthgate|29,62
 Ghost Walker Post|taurencamp|56,59
@@ -544,7 +544,7 @@ The Writhing Deep|hive|73,61
 Gordunni Outpost|ogrecamp|75,32
 Feral Scar Vale|yeticave|55,57
 Frayfeather Highlands|roost|55,71
-The Forgotten Coast|jetty|45.5,49
+The Forgotten Coast|-|45.5,49
 Oneiros|starfallruins|53,17
 The Twin Colossals|colossi|47,20
 Lower Wilds|gnollcamp|85,42
@@ -572,7 +572,7 @@ Broken Pillar|stones|53,46
 Caverns of Time|hourglass|64,50
 Southbreak Shore|treasure|63,59
 Abyssal Sands|beastbones|46,43
-Steamwheedle Port|jetty|67,22
+Steamwheedle Port|-|67,22
 Zul'Farrak|trollaltar|38,20
 Sandsorrow Watch|banditcamp|40,28
 Thistleshrub Valley|-|31,64

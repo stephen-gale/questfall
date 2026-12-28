@@ -1115,8 +1115,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
     a bandit camp of striped awnings round a fire and a sand troll altar (desert); a harpy roost on a crag, a Grimtotem
     great totem, a quillback bramble den and a wolf den in red stone (red canyons).
   - **And more (five to a zone, the graveyard aside):** an Dark Iron gate cut into a basalt crag, stone dwarves guarding it
-    (peaks; ironguard), and a dragon's clutch of eggs in embers (whelps, drakes); a pirates' jetty over the shallows and
-    a dug-up treasure chest with its digger's skeleton (cove); a ruined barn (haunted; zombies) and a ring of black
+    (peaks; ironguard), and a dragon's clutch of eggs in embers (whelps, drakes); a dug-up treasure chest with its digger's skeleton (cove); a ruined barn (haunted; zombies) and a ring of black
     pillars round a spectral brazier (wraiths, ghosts); a night elf sentinel tower (Moonwood; sentinels, druids) and a
     satyrs' fel circle of toppled white stones (Felwood since 2026-12-16; satyrs and the Legion's demons); a centaur barrow ringed with standing stones and a raided
     caravan (plains; centaurs); a glowing crystal outcrop (cave; rockcallers) and a kobold candle camp (kobolds); a great
@@ -1177,7 +1176,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
     Forts (the Barrens, Durotar), the Sacked Keep, the Haunted Manors, the Island Keeps, the Mages' Hamlet, the Scarlet Abbey,
     the Moon Bridge, the Elven Lodge, the Cursed Tower, the Fallen Monument, the Tauren Camps, the Hunter's Huts, the Stone
     Watchers, the Water Wells, the Thorn Maws (Razorfen's two), the Wailing Cave, the Earthen Gate and the Dwarven Kings.
-    Smaller places have one of eight pieces several zones share: a Boat Landing, a Moonlit Pool, a Waterfall, an Old
+    Smaller places have one of seven pieces several zones share: a Moonlit Pool, a Waterfall, an Old
     Homestead, a Tunnel Gate, a Mountain Cabin, a Troll Ruin or an Overlook. No named place outdoors is empty; a lake's
     landmark stands on its shore.
   - **The landmark fit review** (2026-12-17, Steve: "a review of other landmarks that need repositioning or swapping";
@@ -1245,7 +1244,8 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
 - **Patrols** (Steve 2026-12-27: "Have mobs patrol like in wow"; `src/engine/patrols.ts`, `PATROL` in `tuning.ts`). Most mobs keep about
   their spot; some walk a beat: **30%** of folk out in the zones, **15%** of beasts that live alone, **30%** of a dungeon's or raid's packs, and
   every rare elite with room for one. (About one camp in six of a zone, one in four of a dungeon, once those with no room are left out.) A beat is up to **48 m** end to end (**36 m** in a
-  dungeon, never under 16), bending as the ground does; they walk it at WoW's walking pace (**2.2 m/s**; you run 6.2), two abreast,
+  dungeon, never under 16), bending as the ground does; they stroll it (**1.1 m/s**, as they pace about their spot; the short-legged, gnomes, dwarves, goblins and the like, **0.6**: `strollOf`;
+  you run 6.2), at a walk, never a jog (Steve 2026-12-28), two abreast,
   stand **3 s** at each end and come back. Set upon, or coming upon you, the whole patrol fights; given up on you, they go back to
   where they left off and walk on. Killed, they come back at their own spot. The quest arrow follows them; the map marks their spot.
   A beat keeps **7.5 m** from other mobs' spots, 18 m from a boss, 24 m from a dungeon's way in, 10 m from a settlement, and off the

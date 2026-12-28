@@ -3,16 +3,13 @@
 # To add one, look at WoW's picture first: a name that's there says nothing of whether it looks right (the Temple of Arkkoran was a heap of stones).
 # plains
 Northshire Valley
-Crystal Lake
 Hogger's Hollow
 # haunted
-The Darkened Bank
 The Hushed Bank
 # westfall
 The Dagger Hills
 The Dust Plains
 # redridge
-Lake Everstill
 Stonewatch Falls
 Redridge Canyons
 Lakeridge Highway
@@ -21,7 +18,6 @@ Brewnall Village
 Chill Breeze Valley
 # lochmodan
 Stonewrought Dam
-The Loch
 Stonesplinter Valley
 Valley of Kings
 Grizzlepaw Ridge
@@ -48,27 +44,21 @@ The Overlook Cliffs
 Skulk Rock
 Shadra'Alor
 Plaguemist Ravine
-Valorwind Lake
 # silverpine
 The Skittering Dark
-The Decrepit Ferry
 The Dead Fields
-The Shining Strand
 North Tide's Hollow
 # tirisfal
 Whispering Gardens
-Brightwater Lake
 Nightmare Vale
 Venomweb Vale
 Ruins of Lordaeron
 The Zeppelin Tower
 # plague
 The Weeping Cave
-Thondroril River
 Uther's Tomb
 # epl
 The Undercroft
-Lake Mereldar
 Pestilent Scar
 The Infectis Scar
 Blackwood Lake
@@ -96,7 +86,6 @@ The Slag Pit
 Slither Rock
 # swamp
 Misty Valley
-Misty Reed Strand
 The Harborage
 Itharius's Cave
 Sorrowmurk
@@ -110,7 +99,6 @@ Altar of Storms
 # deadwind
 The Master's Cellar
 # jungle
-Lake Nazferiti
 Rebel Camp
 Zuuldaia Ruins
 Ruins of Jubuwal
@@ -167,13 +155,11 @@ The Great Lift
 Tahonda Ruins
 Whitereach Post
 # desolace
-Shadowprey Village
 Kodo Graveyard
 Mannoroc Coven
 Shadowbreak Ravine
 # forest
 Grimtotem Compound
-The Forgotten Coast
 The Twin Colossals
 Lower Wilds
 Woodpaw Hills
@@ -190,7 +176,6 @@ Broken Pillar
 Caverns of Time
 Southbreak Shore
 Abyssal Sands
-Steamwheedle Port
 Sandsorrow Watch
 Eastmoon Ruins
 Waterspring Field
@@ -209,7 +194,6 @@ The Crystal Vale
 Bones of Grakkarond
 # cove
 Jagged Reef
-Southridge Beach
 Valormok
 Shadowsong Shrine
 Lake Mennar
@@ -251,7 +235,6 @@ Light's Trust
 Indu'le Village
 Lake Indu'le
 # grizzly
-Venture Bay
 Ursoc's Den
 # zuldrak
 Zim'Torga

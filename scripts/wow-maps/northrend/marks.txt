@@ -29,7 +29,7 @@ Westguard Keep|seafort|30,43
 New Agamand|chapel|53,68
 Kamagua|tuskarrcamp|26,59
 Fort Wildervar|watchpost|61,16
-Vengeance Landing|boatlanding|78,29
+Vengeance Landing|zeppelin|78,29
 Skorn|vrykulred|45,32
 Gjalerbron|barrow|36,11
 Camp Winterhoof|taunkacamp|49,12
@@ -90,7 +90,7 @@ Westfall Brigade Encampment|watchpost|59,28
 Camp Oneqwah|taunkacamp|65,47
 Dun Argol|forge|77,60
 Voldrune|vrykulred|29,76
-Venture Bay|boatlanding|15,80
+Venture Bay|ventureco|15,80
 Granite Springs|hotsprings|16,48
 Silverbrook|loglodge|27,34
 Blue Sky Logging Grounds|loggingcamp|35,39
