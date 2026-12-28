@@ -21,12 +21,12 @@ import type { Vec } from '../engine/types';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { modelLoader } from './gltf';
 import { slabbed } from './slabs';
-import { paintGround, grainFloor } from './ground';
+import { paintGround, grainFloor, seamMaterial, turnedEarth } from './ground';
 import { COBBLES, cobbleTile, cobbleStones, soilTile } from './tiles';
 import { CoverView } from './cover';
 import { FAR_LOOK } from './farLooks';
 import { TINTS } from './tints';
-import { effects, windOf, windy } from './gfx';
+import { ON_GROUND, effects, windOf, windy } from './gfx';
 import { floorAt, hillAt, NO_DECK } from './terrain';
 import { BEHIND, type Glass, type Seen } from './behind';
 import { crowned, markCrown } from './crowns';
@@ -36,7 +36,7 @@ import { AFLOAT, footingSheets } from './footings';
 import { ROAD, gridNormals, soilTint, softened } from './sheets';
 import { isCapital, type HallStyle } from '../engine/maps';
 import { CAPITAL_LOOKS, capitalFloor, cobbled, HALL_LOOKS } from './capitalLook';
-import { dressOf, laidAt } from '../engine/dungeons';
+import { dressOf, laidAt, floorSeams } from '../engine/dungeons';
 import { CELL, WORLD, cellProps, openness, sceneKind, townsIn, zone, zoneKind, type Prop } from '../engine/world';
 
 const CHUNK = 48; // metres; 12 × 12 scenery cells (bigger chunks, fewer draw calls: 48 m cut them by a fifth with no change on screen, Steve 2026-12-19)
@@ -822,6 +822,27 @@ export class WorldView {
           if (AIRY.test(part.material.name)) pool.order = 4;
           pool.add(key, at, tall > SHADOW_HEIGHT && !kind.startsWith('f_grass') && !kind.endsWith('floor_tile'), mine.map(p => glassOf(p, part)));
         });
+      }
+      // (Where two floors meet, one running out over the other: never along a line.)
+      const seams = new Map<string, { kind: string; dx: number; dz: number; at: { x: number; z: number; rot: number }[] }>();
+      for (let i = 0; i < per; i++) for (let j = 0; j < per; j++) for (const s of floorSeams(zone(this.seed), cx * per + i, cz * per + j)) {
+        const name = `seam|${s.kind}|${s.dx},${s.dz}`; let one = seams.get(name); if (!one) seams.set(name, one = { ...s, at: [] });
+        one.at.push({ x: (cx * per + i + 0.5) * CELL, z: (cz * per + j + 0.5) * CELL, rot: s.rot });
+      }
+      for (const [name, s] of seams) void loadProp(s.kind).then(g => {
+        if (this.chunks.get(key) !== chunk) return;
+        parts(s.kind, g).forEach((part, i) => {
+          let pool = this.pools.get(`${name}|${i}`);
+          if (!pool) { this.pools.set(`${name}|${i}`, pool = new Pool(part.geometry, seamMaterial(part.material, s.dx, s.dz), s.kind, this.group, { cast: false, receive: true })); pool.order = -0.6; } // (over the floors, under every shadow)
+          pool.add(key, s.at.map(p => new THREE.Matrix4().compose(new THREE.Vector3(p.x, 0.11, p.z), q.setFromAxisAngle(up, p.rot), new THREE.Vector3(1, 1, 1)).multiply(part.matrix)), false);
+        });
+      });
+      // (And a ploughed field, into the grass round it.)
+      const fields = list.filter(p => p.kind.startsWith('lm_field_'));
+      if (fields.length) {
+        let pool = this.pools.get('turned|');
+        if (!pool) { const t = turnedEarth(); this.pools.set('turned|', pool = new Pool(t.geometry, t.material, 'turned', this.group, { cast: false, receive: true })); pool.order = -0.5; }
+        pool.add(key, fields.map(p => new THREE.Matrix4().makeTranslation(p.x, ON_GROUND.y, p.z)), false);
       }
       // (The soft shadow each tall thing throws on the ground: shade.ts.)
       for (const [name, at] of shadesOf(loaded.map(([kind, g]) => ({ kind, parts: parts(kind, g), props: list.filter(p => p.kind === kind) })), level || !!dressOf(zoneKind(this.seed)))) {
