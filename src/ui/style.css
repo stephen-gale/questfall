@@ -39,6 +39,9 @@
 html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; color: var(--text);
   font: 400 15px/1.25 var(--body); font-synthesis: none; /* (one weight, as WoW's: never a smeared fake bold) */
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+/* FlipPad mode (src/ui/flipPad.ts): the page ends above the pad, and everything fixed in it with it (`contain`). --cover: how much the pad hides. */
+html.flip { background: #000; }
+html.flip body { height: calc(100% - var(--cover, 0px)); contain: layout; }
 #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 /* A vignette over the scene: darker edges, drawn by the browser (no post-processing, which was too slow on phones). */
 #vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse 80% 70% at 50% 45%, transparent var(--vig-from, 55%), var(--vig, #0006) 100%); } /* (each zone its own tint and depth: gfx.ts LOOKS) */ /* (light: the midday colour shows to the edges) */
@@ -58,7 +61,7 @@ button { font-family: var(--body); }
 #quests .qzone.folded:last-child .zhead { margin-bottom: 0; } /* (its tap target within the list: past its end, the list would scroll with nothing cut) */
 #quests .zq { display: grid; gap: 4px; }
 /* Too many to fit above the buttons: the list scrolls, fading out where it's cut. */
-#qlist { display: grid; gap: 8px; padding-top: 4px; max-height: calc(100dvh - env(safe-area-inset-top) - 120px - 36px - 330px); /* (main.ts qFit: down to the buttons under it) */ overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
+#qlist { display: grid; gap: 8px; padding-top: 4px; max-height: calc(100dvh - var(--cover, 0px) - env(safe-area-inset-top) - 120px - 36px - 330px); /* (main.ts qFit: down to the buttons under it) */ overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
 #qlist::-webkit-scrollbar { display: none; }
 #qlist.down { -webkit-mask-image: linear-gradient(#000 calc(100% - 36px), transparent); mask-image: linear-gradient(#000 calc(100% - 36px), transparent); }
 #qlist.up { -webkit-mask-image: linear-gradient(transparent, #000 36px); mask-image: linear-gradient(transparent, #000 36px); }
@@ -355,7 +358,7 @@ body.firstmove:not(.menu) #ghost { display: block; }
 /* The breadcrumb in the quest log: the quests have moved, fly there. */
 #quests .q.crumb span { color: #e8c872; } #quests .q.crumb { cursor: default; }
 /* The flight master's list of zones: a row each (name, and what kind of place), those your quests need marked. */
-#questcard .card.flight { width: min(340px, 92vw); max-height: 86vh; display: flex; flex-direction: column; overflow: hidden; }
+#questcard .card.flight { width: min(340px, 92vw); max-height: calc((100vh - var(--cover, 0px)) * .86); display: flex; flex-direction: column; overflow: hidden; }
 #questcard .card.flight .zones { flex: 0 1 auto; min-height: 270px; align-content: flex-start; overflow-y: auto; margin: 0 -6px; padding: 0 6px; } /* (never shorter than the filters dropped over it) */
 #questcard .card.flight .sfilter .con { padding: 2px 10px; border-radius: 9px; background: #2a1c10; font-weight: 600; }
 #questcard .card.flight .none { margin: 10px 0 4px; font-size: 16px; color: #5a3e1c; }
@@ -1358,7 +1361,7 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 #questcard .rw.sel { border-color: #8a5a10; box-shadow: 0 0 0 2px #8a5a10, 0 0 10px #8a5a1088; }
 #questcard .zone.quest .zi { border-color: #8a5a10; }
 /* A quest's words (Steve, 2026-12-17: WoW's quest text): who's speaking, what they say, then its objectives. */
-#questcard .card.quest { width: min(320px, 92vw); max-height: 88vh; overflow-y: auto; box-sizing: border-box; }
+#questcard .card.quest { width: min(320px, 92vw); max-height: calc((100vh - var(--cover, 0px)) * .88); overflow-y: auto; box-sizing: border-box; }
 #questcard .card .who { margin: -2px 0 10px; font: 600 14px var(--title); color: #6a4a24; }
 #questcard .card .story { margin: 0 0 12px; text-align: left; font-size: 14px; line-height: 1.4; }
 #questcard .card h3 { margin: 0 0 4px; text-align: left; font: 16px var(--quest); color: #2a1404; }
@@ -1598,3 +1601,13 @@ i.lock { flex: none; width: 24px; height: 24px; background: url('./img/lock.svg'
 /* A new character being made: them on their dais, Male or Female, their name, Create. */
 .charsel.making { padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
 .charsel.making > :not(.selstage, .corner) { position: relative; flex: none; margin-bottom: 0; }
+/* FlipPad mode: the moves in one row (places in layout.ts, `flipRow`), each with its button's letter, and the gold frame the D-pad moves on menus. */
+html.flip #buttons :is(.ab, .ab.big) { width: calc(44px * var(--flipk, 1)); height: calc(44px * var(--flipk, 1)); }
+html.flip #buttons .strike { width: calc(52px * var(--flipk, 1)); height: calc(52px * var(--flipk, 1)); }
+html.flip .cd[data-s]:not([data-s=""])::before, html.flip .strike > .cd[data-s]:not([data-s=""])::before { font-size: 19px; }
+html.flip #bagbtn b { right: -6px; font-size: 11px; height: 17px; line-height: 17px; padding: 0 4px; }
+html.flip :is(#autorun, #ghost, #stick, #tcycle) { display: none !important; }
+.padkey { display: none; position: absolute; z-index: 4; transform: translate(-50%, 50%); min-width: 17px; padding: 0 4px; border-radius: 9px; font: 700 11px/16px var(--body); text-align: center; color: #f4ead2; background: #0e0a06; box-shadow: 0 0 0 1px #8a8270; pointer-events: none; }
+html.flip .padkey:not([hidden]) { display: block; }
+.padat { outline: 3px solid #ffd86a !important; outline-offset: 1px; box-shadow: 0 0 14px #ffd86a99 !important; }
+.padkeys { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; text-align: left; font: 14px var(--body); color: #d8ccb0; } .padkeys b { color: var(--gold); font-weight: 400; }

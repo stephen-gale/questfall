@@ -162,6 +162,26 @@ export const padArc = (pad: Pad = PAD) => Object.fromEntries(Object.entries(PAD_
 /** How much a tablet's page is zoomed (index.html: the screen laid out ÷ this, so everything is bigger). */
 export const uiZoom = () => (typeof document === 'undefined' ? 1 : Number(document.documentElement.dataset.ui) || 1);
 export const isTablet = (w: number, h: number, zoom = uiZoom()) => Math.min(w, h) * zoom >= PAD.minSide;
+/** FlipPad mode (Steve 2026-12-28: "Have it as a setting to toggle on FlipPad mode"; `src/ui/flipPad.ts`): 8BitDo's FlipPad folds real
+ *  buttons over the foot of an upright phone, so the whole page stops above it (`--cover`, style.css). It's 70 mm wide, as a phone's
+ *  screen is, so how much it hides goes by the screen's width: `cover` of it to start with, set by eye in Settings in `step`s. Never more
+ *  than `most` of the height, and nothing with the phone on its side. */
+export const FLIP = { cover: 0.86, step: 0.04, min: 0, max: 1.2, most: 0.5 };
+export const flipCover = (w: number, h: number, share: number) => (w > h ? 0 : Math.round(Math.min(w * share, h * FLIP.most)));
+let covered = 0;
+/** Told how much of the screen's foot is hidden (px); how high what's left is: ask this, never `innerHeight`, for where the page ends. */
+export const setCovered = (px: number) => { covered = px; };
+export const screenH = () => innerHeight - covered;
+/** Its moves in one row over it (the big button, then the four slots in order), the Hearthstone and the bag to their left, the pop-ups
+ *  in the gap between the two frames: centres in px from the screen's bottom-left corner, all drawn smaller on a phone under `wide`. */
+export const FLIP_ROW = { wide: 393, big: 52, slot: 44, round: 40, pop: 44, apart: 54 };
+export const flipRow = (width: number) => {
+  const k = Math.min(1, (width - 2 * EDGE.pad) / (FLIP_ROW.wide - 2 * EDGE.pad)), y = EDGE.floor + EDGE.rim + FLIP_ROW.big / 2 * k, right = width - EDGE.pad - (EDGE.rim + FLIP_ROW.slot / 2) * k;
+  const slots = [3, 2, 1, 0].map(i => ({ x: right - i * FLIP_ROW.apart * k, y })), big = { x: slots[0].x - (FLIP_ROW.apart + 4) * k, y };
+  const hearth = { x: EDGE.pad + (EDGE.rim + FLIP_ROW.round / 2) * k, y }, bagbtn = { x: hearth.x + (FLIP_ROW.round + 8) * k, y };
+  const top = y + (FLIP_ROW.big / 2 + EDGE.rim) * k, pop = (i: number) => ({ x: width / 2 + (i % 2 ? 27 : -27) * k, y: top + 12 + (FLIP_ROW.pop / 2 + Math.floor(i / 2) * 54) * k });
+  return { k, big, slots, hearth, bagbtn, top, pop };
+};
 /** The arrow keys (Settings → Movement: Arrows, Steve 2026-12-19): an inverted T in the bottom-left corner, `x`, `y` its
  *  bottom-left corner (px, above the safe area), `key` each key's side and `gap` between them; the Hearthstone and
  *  Auto-run sit in its top corners (either side of ↑), the bag over the Hearthstone. Phones' clear the style button and

@@ -15,6 +15,7 @@
 // WASD and arrow keys do the same then.
 import type { Input, Vec } from '../engine/types';
 import { ABILITY_IDS, AUTORUN, DOUBLE_TAP, type AbilityId } from '../engine/tuning';
+import { screenH } from './layout';
 
 /** How far the camera turns for a swipe across the whole screen (radians). */
 export const LOOK_SWIPE = Math.PI * 1.1;
@@ -41,7 +42,7 @@ export class Controls {
   /** A tap on the world: a quest giver there? (main.ts speaks to them and says so; then it's not a tap on an enemy.) */
   npcAt: (x: number, y: number) => boolean = () => false;
   /** The screen height above which a drag turns the camera (the top of his head; main.ts finds it on screen). */
-  lookAbove: () => number = () => innerHeight * 0.45;
+  lookAbove: () => number = () => screenH() * 0.45;
   /** While auto-running, touches that start above this screen y steer too, not the stick (main.ts: anywhere). */
   lookAboveAuto: () => number = () => -1;
   /** Called with how far to turn the camera (radians) as a swipe above him goes. */
@@ -205,6 +206,12 @@ export class Controls {
     return { fwd: (on.has('up') ? 1 : 0) - (on.has('down') ? 1 : 0), turn: (on.has('right') ? 1 : 0) - (on.has('left') ? 1 : 0) };
   }
   private padMove: Vec | null = null;
+  /** The FlipPad's D-pad, held (`flipPad.ts`): a way to run, or null. */
+  flipMove: Vec | null = null;
+  /** One of its buttons pressed and let go: a move, going again while held in a fight as a touched button does. */
+  padPress(id: AbilityId) { this.ability = id; this.holding = { id, by: -1, from: performance.now() }; }
+  padLift(id: AbilityId) { if (this.holding?.by === -1 && this.holding.id === id) this.holding = null; }
+  padCycle(way: 1 | -1) { this.cycle = way; }
   private releasePad = () => {};
 
   private setupWheel(el: HTMLElement) {
@@ -295,7 +302,7 @@ export class Controls {
     if (e.pointerId !== this.stickId || this.tapOnly) return;
     if (this.looking) {
       this.onLook(-(e.clientX - this.lookX) / innerWidth * LOOK_SWIPE); this.lookX = e.clientX;
-      if (this.arrowMode) { this.onPitch(-(e.clientY - this.lookY) / innerHeight * LOOK_SWIPE * 0.6); this.lookY = e.clientY; }
+      if (this.arrowMode) { this.onPitch(-(e.clientY - this.lookY) / screenH() * LOOK_SWIPE * 0.6); this.lookY = e.clientY; }
       return;
     }
     let dx = e.clientX - this.origin.x, dy = e.clientY - this.origin.y;
@@ -338,7 +345,7 @@ export class Controls {
    *  to the background, so no lift or key-up will come). */
   private releaseAll() {
     this.keys.clear(); this.held.strike = false; this.bigTapDue = 0; this.release(); this.setAutoRun(false);
-    this.wheel = null; this.holding = null; this.wheelMove = { x: 0, z: 0 }; this.endHold(); this.releasePad(); this.arrowTouch.clear(); this.lightArrows();
+    this.wheel = null; this.holding = null; this.flipMove = null; this.wheelMove = { x: 0, z: 0 }; this.endHold(); this.releasePad(); this.arrowTouch.clear(); this.lightArrows();
     document.querySelectorAll('#buttons .down, #buttons .steer').forEach(el => el.classList.remove('down', 'steer'));
   }
 
@@ -348,7 +355,8 @@ export class Controls {
   autoMoving = false;
   /** This tick's input. Taps are kept until a tick uses them. */
   read(): Input {
-    let { x, z } = this.wheel?.mode === 'move' ? this.wheelMove : this.padMove ?? this.move;
+    let { x, z } = this.wheel?.mode === 'move' ? this.wheelMove : this.flipMove ?? this.padMove ?? this.move;
+    if (this.flipMove) this.setAutoRun(false);
     const k = this.keys;
     if (k.size && !this.arrowMode) {
       const kx = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);

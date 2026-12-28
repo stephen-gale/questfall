@@ -11,8 +11,8 @@ export const CHANGE_LOG: LogDay[] = [
     'Over 80 bridges, 28 docks, lifts, signposts, graveyards; a ? on the maps for hand-ins',
     'Every boss of WoW\'s raids and dungeons, 250 of them new, and the Gunship Battle',
     '195 more of WoW\'s mounts: kodos, hawkstriders, elekks, talbuks, dragons and machines',
-    'Villains count towards zones; Ragefire is Horde only, The Stockade Alliance only',
-    'Blows given and taken fill your bar; no fury ring; auto attacks and crowd moves hit harder',
+    'Villains count towards zones; Ragefire and The Stockade are one side\'s; new bar filling',
+    'FlipPad mode: play with real buttons, menus and all (Settings, Gameplay)',
   ] },
   { day: '2026-12-27', lines: [
     'Helms and plate reshaped to fit, a new Battlegear of Wrath helm, and a grander level up',
