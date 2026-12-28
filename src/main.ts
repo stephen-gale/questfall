@@ -230,8 +230,8 @@ const CLOSE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 4.
 /** The Hearthstone: a smooth grey-blue stone with a glowing rune on it (our own drawing). */
 /** Loot's pouch: a painted drawstring purse of worn, stitched leather tied with a gold cord, empty and slumped (Steve:
  * you may have little or nothing in it; scripts/blender/loot_icon.py, like the ability icons). */
-/** The bag you carry, painted (scripts/blender/bag_icons.py): tier 0 the satchel you start with, then each bag the
- *  merchant sells (BAG.bags), as WoW's bag icons. The inventory button above the Hearthstone, Loot and the merchant's
+/** The bag you carry, painted (scripts/icons/bags.py): tier 0 the pouch you start with, then each bag the
+ *  merchant sells (BAG.bags), each one of WoW's own (docs/bags.md). The inventory button above the Hearthstone, Loot and the merchant's
  *  Buy row all show it (Steve, 2026-12-18). */
 // The target portrait's dragon frames (an elite's gold, a rare's silver), from public/ by their hashed addresses.
 for (const k of ['pad', 'floor'] as const) document.documentElement.style.setProperty(`--${k}`, `${EDGE[k]}px`); // (the padding round the screen)
@@ -291,7 +291,7 @@ function placeArc(known: AbilityId[], heroicBig = false) {
     const k = `flip|${known.join()}|${innerWidth}`; if (k === arcKey) return; arcKey = k;
     const f = flipNow(); fanTop = f.top - CLUSTER_AT.bottom; put(bStrike, f.inBox(f.big));
     [['A', f.big, FLIP_PAD.big], ...['B', 'X', 'Y', 'R1'].map((key, i) => [key, f.slots[i], FLIP_PAD.slot]), ['R2', f.pops[0], FLIP_PAD.pop]].forEach(([key, spot, size], i) => {
-      const id = `pk${i}`, el = document.getElementById(id) ?? (key === 'R2' ? procs : $('buttons')).appendChild(Object.assign(document.createElement('i'), { id, className: 'padkey', textContent: key as string })), p = f.inBox(spot as { x: number; y: number });
+      const id = `pk${i}`, el = document.getElementById(id) ?? procs.appendChild(Object.assign(document.createElement('i'), { id, className: 'padkey', textContent: key as string })), p = f.inBox(spot as { x: number; y: number });
       put(el, { x: p.x, y: p.y + (size as number) / 2 * f.k }); el.hidden = key === 'R2' || i > known.length; // (R2's while there's a pop-up: `placeLoot`)
     });
     popsKey = '';
@@ -786,7 +786,7 @@ async function start() {
     // The arrows: the keys' places, the Hearthstone and Auto-run in the T's top corners, the bag over the Hearthstone.
     const A = isTablet(innerWidth, innerHeight) ? ARROW_KEYS_TABLET : ARROW_KEYS, keys = arrowSpots(A);
     for (const k of ['up', 'down', 'left', 'right'] as const) Object.assign(arrowBtn[k].style, { width: `${A.key}px`, height: `${A.key}px`, left: `${keys[k].x - A.key / 2}px`, bottom: bottom(keys[k].y - A.key / 2) });
-    const flip = flipOn(), row = flipSpots(innerWidth), size = FLIP_PAD.round * row.k;
+    const flip = flipOn(), row = flipSpots(innerWidth), size = FLIP_PAD.round;
     const arc: Record<string, { x: number; y: number }> = flip ? { hearth: row.hearth, bagbtn: row.bagbtn, pause: row.pause } : mode === 'arrows' ? { hearth: keys.hearth, autorun: keys.autorun, bagbtn: keys.bagbtn } : padArc(P), feed = $('lootfeed'), placed = on || mode === 'arrows' || flip;
     for (const id of ['hearth', 'bagbtn', 'pause']) Object.assign($(id).style, { width: flip ? `${size}px` : '', height: flip ? `${size}px` : '', left: '', bottom: '' });
     for (const [k, c] of Object.entries(arc)) {
@@ -1802,7 +1802,7 @@ async function start() {
       <div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
         return `<button class="cell${profile.fresh?.includes(it.id) ? ' dot' : ''}" data-item="${it.id}" aria-label="${it.name}">${itemIcon(it, 52)}${stackNo(it)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}${'<span class="cell empty"></span>'.repeat(Math.max(0, bagSize(profile) - profile.bag.length))}</div>
       ${PROFESSIONS.on ? `<button id="dustall" class="alt wide" ${spare().length ? '' : 'disabled'}>Disenchant spare gear${spare().length ? ` <small>${spare().length}</small>` : ''}</button>` : ''}
-      ${nextBag(profile) ? `<small class="hint">Bigger bags are sold in the cities.</small>` : ''}
+      ${nextBag(profile) ? `<small class="hint">Bigger bags are sold at city markets.</small>` : ''}
       <button id="back">Back</button>`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-item]').forEach(el => el.addEventListener('click', () => itemTip(el, Number(el.dataset.item), () => bagScreen(from, true))));
     $('autojunk').addEventListener('change', e => { profile.leaveTrash = !(e.target as HTMLInputElement).checked; saveProfile(profile); sfx.pick(); });
@@ -3068,7 +3068,7 @@ async function start() {
   holdTip(bagBtn, () => { const t = profile.bags ?? 0, free = bagSize(profile) - profile.bag.length;
     return `<div class="head"><div class="ic bagic">${bagImg(t)}</div><div><h3>${t ? BAG.bags[t - 1].name : BAG.start}</h3><small>${bagSize(profile)} slot bag</small></div></div>`
       + `<div class="row"><span>${profile.bag.length} / ${bagSize(profile)} used</span><span${free <= 0 ? ' class="nouse"' : ''}>${free} free</span></div>`
-      + (nextBag(profile) ? '<p class="what">Bigger bags are sold in the cities.</p>' : ''); },
+      + (nextBag(profile) ? '<p class="what">Bigger bags are sold at city markets.</p>' : ''); },
     openBag);
   pauseBtn.addEventListener('click', () => {
     if (paused) return;

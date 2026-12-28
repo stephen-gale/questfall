@@ -1593,16 +1593,15 @@ i.lock { flex: none; width: 24px; height: 24px; background: url('./img/lock.svg'
 .charsel.making > :not(.selstage, .corner) { position: relative; flex: none; margin-bottom: 0; }
 /* FlipPad mode: the moves laid out as the pad's buttons are (places in layout.ts, `flipSpots`), each with its button's letter, and the gold frame the D-pad moves on menus. */
 html.flip #buttons :is(.ab, .ab.big) { width: calc(50px * var(--flipk, 1)); height: calc(50px * var(--flipk, 1)); }
-html.flip #buttons .strike { width: calc(76px * var(--flipk, 1)); height: calc(76px * var(--flipk, 1)); }
+html.flip #buttons .strike { width: calc(50px * var(--flipk, 1)); height: calc(50px * var(--flipk, 1)); }
 html.flip .cd[data-s]:not([data-s=""])::before, html.flip .strike > .cd[data-s]:not([data-s=""])::before { font-size: 19px; }
-html.flip #bagbtn b { right: -6px; font-size: 11px; height: 17px; line-height: 17px; padding: 0 4px; }
 html.flip :is(#autorun, #ghost, #stick, #tcycle) { display: none !important; }
 /* Its own places (Steve 2026-12-28): both frames along the top left, no place name by the mini map. No pause or mute: Start, and the pause menu;
    pause comes back, over the bag, only while there's no controller. */
 html.flip { --top: calc(env(safe-area-inset-top) + var(--pad)); }
 html.flip #frames { top: var(--top); right: auto; gap: 6px; } html.flip :is(#pframe, #target) { width: min(122px, calc((100vw - 2 * var(--pad) - 132px) / 2)); } html.flip #target { margin-left: 0; }
 html.flip #target.elite { margin-top: 20px; } /* (its dragon's wing clear of the screen's top) */
-html.flip :is(#gmute, #pause, #subzone) { display: none; } html.flip:not(.padded) body:not(.menu) #pause:not(.hidden) { display: flex; top: auto; border-radius: 50%; } html.flip:not(.padded) #lootfeed { margin-bottom: 60px; }
+html.flip :is(#gmute, #pause, #subzone) { display: none; } html.flip:not(.padded) body:not(.menu) #pause:not(.hidden) { display: flex; top: auto; border-radius: 50%; } html.flip:not(.padded) #lootfeed { margin-bottom: 68px; }
 html.flip #saving { position: fixed; top: calc(var(--top) + 126px); right: var(--pad); width: 118px; margin: 0; justify-content: center; } html.flip #encounter { top: calc(var(--top) + 146px); }
 html.flip #err { top: 30%; } html.flip :is(#banner, #banner.levelup, #banner.standing, #banner.ach) { top: 27%; } html.flip #fps { top: auto; bottom: 34%; left: var(--pad); transform: none; }
 #pmute { display: inline-flex; align-items: center; justify-content: center; gap: 9px; } #pmute svg { width: 22px; height: 22px; fill: currentColor; }

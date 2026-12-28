@@ -21,7 +21,8 @@ export const STYLES = {
   droop: { lip: 0.15, chin: 5, hang: 0.05, point: 0.6 },
   tuft: { lip: 0.05, chin: 5.5, hang: 0.05, point: 0.6 },
   chin: { chin: 5, hang: 0.05, point: 0.6 },
-  braid: { lip: 0.07, join: true, chin: 13, hang: 0.26, point: 0.6 },
+  jaw: { chin: 15, hang: 0.07, point: 0.45 },
+  braid: { chin: 15, hang: 0.26, point: 0.6 },
   point: { chin: 9, hang: 0.3, point: 0.85 },
 } satisfies Record<string, Style>;
 export type Beard = keyof typeof STYLES;
@@ -29,7 +30,7 @@ export type Beard = keyof typeof STYLES;
 /** Who of the mobs and bosses has one, as WoW's picture of him; its colour is that of the hair he was modelled with, unless it's given. */
 export const BEARDS: Record<string, Beard | [Beard, number]> = {
   ironguard: ['belt', 0xe07428], irondwarf: ['belt', 0xa9adb6], ironrunner: ['belt', 0xb8662c],
-  kolurg: 'point', mokra: 'goatee', jergosh: 'braid', kelris: 'braid', vorpil: 'braid', folk_eitrigg_orc: 'braid', folk_kraggosh_orc: 'goatee', folk_neeru_orc: 'braid', folk_runthak_orc: 'goatee', folk_thrall_orc: 'goatee',
+  kolurg: 'point', mokra: 'jaw', jergosh: 'braid', kelris: 'braid', vorpil: 'braid', folk_eitrigg_orc: 'braid', folk_kraggosh_orc: 'jaw', folk_neeru_orc: 'braid', folk_runthak_orc: 'jaw', folk_thrall_orc: 'jaw',
   servantdrakuru: ['point', 0xc89a3c], wushoolay: 'chin', dustwraith: 'point', sezzziz: 'chin', jammalan: 'chin',
   bruegal: ['dwarf', 0x23234e], darkironambassador: 'belt', folk_greywhisker_dwarf: 'dwarf', folk_magellas_dwarf: 'dwarf', folk_magni_dwarf: ['dwarf', 0xe08a34], folk_rohan_dwarf: ['dwarf', 0x8f8d9a], folk_mekkatorque_gnome: 'full', folk_jepetto_gnome: 'full', folk_overspark_gnome: 'full',
   mastrogonde: 'goatee', forgottenpeasant: 'goatee', wyrmculthewer: 'droop', tirisfalfarmer: 'goatee', deserter: 'goatee', dalaranworker: 'full', apothecary: 'goatee', unyieldingfootman: 'goatee',
@@ -44,10 +45,13 @@ export const BEARDS: Record<string, Beard | [Beard, number]> = {
 
 /** Bald men with a fringe of hair round the back, which hung in the air beside the head. */
 const FRINGE = new Set(['naxcult', 'apothecary', 'scarletmarksman', 'spellscribe', 'loksey', 'willey', 'galford']);
+/** Whose face is set forward of where the others' is (m), clear of what he wears. */
+const FORWARD: Record<string, number> = { shamanorc: 0.028 };
 /** A mob's, boss's or townsman's own, as he loads. */
 export async function bearded(k: string, body: THREE.Object3D) {
   const face = body.getObjectByName('Face') as THREE.SkinnedMesh | undefined, dwarf = face && /^dwarf_m/.test((face.material as THREE.Material).userData.face?.of ?? ''); // (a dwarf's own great beard has locks up his cheeks: let be)
   if (face && (!dwarf || k in BEARDS)) body.traverse(o => { if ((o as THREE.SkinnedMesh).isSkinnedMesh && o.name !== 'Face') combed(o as THREE.SkinnedMesh); });
+  if (face && FORWARD[k]) { const to = new THREE.Matrix4().fromArray(face.userData.put as number[]), by = new THREE.Vector3(0, 0, FORWARD[k]).applyMatrix4(to).sub(new THREE.Vector3().applyMatrix4(to)); face.geometry.translate(by.x, by.y, by.z); } // (his hood's lining lay before his eyes)
   const b = BEARDS[k]; if (!b) return;
   if (FRINGE.has(k)) body.traverse(o => { if ((o as THREE.SkinnedMesh).isSkinnedMesh && o.name !== 'Face') fringe(o as THREE.SkinnedMesh); });
   await (Array.isArray(b) ? wearBeard(body, b[0], b[1], true) : wearBeard(body, b, undefined, true));
