@@ -206,7 +206,7 @@ export function dressHair(f: Figure, race: string, woman: boolean, style: Style 
   f.body.userData.hairdo = style ? 'hair' : 'bald';
   for (const n of woman ? ['Race_Beard', 'Race_Hair'] : race === 'gnome' ? [] : ['Race_Hair']) if (!(woman && race === 'draenei' && n === 'Race_Beard')) stow(f, n); // (her braids; not a Draenei woman's tendrils, nor a Gnome man's moustache)
   if (race === 'draenei' && !woman) stow(f, 'Race_Crest'); // (each style has plates of its own)
-  const s = skullOf(race, woman), add = (made: Made, name: string) => hung(f, m, made, name);
+  const s = skullOf(race, woman), add = (made: Made, name: string) => hung(f, m, made, name, name !== 'Scalp');
   if (!/^(orc|troll|tauren)$/.test(race)) { const key = `${race}${woman}`; let skin = scalps.get(key); if (!skin) scalps.set(key, skin = scalp(s, f.body.getObjectByName('Face') as THREE.SkinnedMesh | undefined)); add(skin, 'Scalp'); }
   if (style) { collar = COLLAR[`${race}_${woman ? 'f' : 'm'}`] ?? [0.02, 0.46]; add(made(s, style), 'Hairdo'); }
 }
@@ -264,16 +264,20 @@ function hung(f: Figure, m: THREE.SkinnedMesh, made: Made, name: string, hair = 
 const footOf = (a: number) => (a < 60 ? 30 : a < 90 ? 30 - (a - 60) * 2.1 : -33 - (a - 90) * 0.13);
 const scalps = new Map<string, Made>();
 function scalp(s: Skull, face?: THREE.SkinnedMesh): Made {
-  const m: Made = { pos: [], uv: [], run: [], index: [], dyes: [] }, S = 72, N = 30, p = new THREE.Vector3(), edge: number[][] = [], within = new Map<number, number>(), cell = (x: number, y: number, z: number) => Math.round((Math.atan2(x, z) / RAD) / 6) * 100 + Math.round(Math.asin(y) / RAD / 6);
+  const m: Made = { pos: [], uv: [], run: [], index: [], dyes: [] }, S = 72, N = 30, W = S + 1, p = new THREE.Vector3(), way: THREE.Vector3[] = [], far: number[] = [], under: boolean[] = [], edge: number[][] = [], within = new Map<number, number>(), cell = (x: number, y: number, z: number) => Math.round((Math.atan2(x, z) / RAD) / 6) * 100 + Math.round(Math.asin(y) / RAD / 6);
   if (face) { // (its grid of points: which way each lies, and the outermost of them)
     const at = face.geometry.getAttribute('position'), uv = face.geometry.getAttribute('uv'), by = toHead(face);
     for (let i = 0; i < at.count; i++) { p.fromBufferAttribute(at, i).applyMatrix4(by); p.y -= s.mid; const r = p.length(), u = uv.getX(i), v = uv.getY(i); p.divideScalar(r); { const c = cell(p.x, p.y, p.z); within.set(c, Math.min(within.get(c) ?? 9, r)); } if (u < 0.001 || u > 0.999 || v < 0.001 || v > 0.999) edge.push([p.x, p.y, p.z, r]); }
   }
   for (let i = 0; i <= N; i++) for (let k = 0; k <= S; k++) {
     const round = (k / S) * 360 - 180, a = Math.abs(round), foot = footOf(a), up = 90 - (90 - foot) * (i / N); let r = reach(s, round, up) - 0.008; place(s, [round, up, -reach(s, round, up) + 1], p); p.y -= s.mid;
-    if (edge.length) { let best = -2, rim = r, ahead = 0; for (const e of edge) { const d = p.x * e[0] + p.y * e[1] + p.z * e[2]; if (d > best) { best = d; rim = e[3]; ahead = e[2]; } } const off = Math.acos(Math.min(1, best)) / RAD, k = Math.min(1, off / 24); const under = p.z > ahead ? within.get(cell(p.x, p.y, p.z)) : undefined; r = under !== undefined ? Math.min(under, rim) - Math.min(0.07, 0.008 + off * 0.01) : rim - 0.008 + (r + 0.008 - rim) * k * k * (3 - 2 * k); }
-    p.multiplyScalar(r); m.pos.push(p.x, p.y + s.mid, p.z); m.uv.push(...SKIN); m.run.push(0, 1, 0, 1);
+    if (edge.length) { let best = -2, rim = r, ahead = 0; for (const e of edge) { const d = p.x * e[0] + p.y * e[1] + p.z * e[2]; if (d > best) { best = d; rim = e[3]; ahead = e[2]; } } const off = Math.acos(Math.min(1, best)) / RAD, k = Math.min(1, off / 24), low = p.z > ahead ? within.get(cell(p.x, p.y, p.z)) : undefined; if (low !== undefined) under[far.length] = true; r = low !== undefined ? Math.min(low, rim) - Math.min(0.07, 0.008 + off * 0.01) : rim - 0.008 + (r + 0.008 - rim) * k * k * (3 - 2 * k); }
+    way.push(p.clone()); far.push(r);
   }
+  // (evened out: from one point of the face's edge to the next it stepped, and the steps showed as scratches; under the face only ever lower)
+  for (let n = 0; n < 4; n++) { const was = far.slice(); for (let j = W; j < far.length - W; j++) { const x = j % W, l = was[x ? j - 1 : j + S - 1], q = was[x < S ? j + 1 : j - S + 1], even = (was[j - W] + was[j + W] + l + q + was[j] * 2) / 6; far[j] = under[j] ? Math.min(was[j], even) : even; } }
+  const top = far.slice(0, W).reduce((a, r) => a + r, 0) / W; for (let k = 0; k < W; k++) far[k] = top;
+  way.forEach((d, j) => { d.multiplyScalar(far[j]); m.pos.push(d.x, d.y + s.mid, d.z); m.uv.push(...SKIN); m.run.push(0, 1, 0, 1); });
   for (let i = 0; i < N; i++) for (let k = 0; k < S; k++) { const a = i * (S + 1) + k, b = a + 1, c = a + S + 1, d = c + 1; m.index.push(a, c, b, b, c, d); }
   return m;
 }

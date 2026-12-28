@@ -104,14 +104,6 @@ async function groomed(p: Person, turns: number[] = [0.15, 0.95], wide = 1) {
 }
 Object.assign(window, { __groomed: groomed });
 
-async function cells(id: ModelKey) { // which atlas squares a head's parts are on
-  await request([id]); const fig = makeFigure(id), o: Record<string, unknown> = {};
-  fig.body.traverse(x => { const m = x as THREE.SkinnedMesh; if (!m.isSkinnedMesh || !/_Head|^Race_|Face/.test(m.name + m.parent?.name)) return; const uv = m.geometry.getAttribute('uv'), p = m.geometry.getAttribute('position'), h = headOf(m), by = h >= 0 ? toHead(m) : null, v = new THREE.Vector3(), c: Record<string, { n: number; b: THREE.Box3 }> = {}; for (let i = 0; i < p.count; i++) { const k = uv ? `${Math.floor(uv.getX(i) * 8)},${Math.floor(uv.getY(i) * 4)}` : '-'; c[k] ??= { n: 0, b: new THREE.Box3() }; c[k].n++; v.fromBufferAttribute(p, i); if (by) v.applyMatrix4(by); c[k].b.expandByPoint(v); }
-    o[`${m.parent?.name}/${m.name}${m.visible ? '' : ' hid'} ${(m.material as THREE.Material).name}`] = Object.entries(c).map(([k, { n, b }]) => `${k}: ${n} [${b.min.toArray().map(q => q.toFixed(2))} .. ${b.max.toArray().map(q => q.toFixed(2))}]`); });
-  return o;
-}
-Object.assign(window, { __cells: cells });
-
 /** How far each race's bare head goes from its middle, every way (`node scripts/skulls.cjs` writes src/ui/skulls.ts from it). */
 async function skull(race: string, woman: boolean) {
   const id = `knight_${race}_${woman ? 'f' : ''}`.replace('_human', '').replace(/_$/, '') as ModelKey; await request([id]); const fig = makeFigure(id), big = race === 'gnome' ? 1.25 : 1, own = /^(orc|troll|tauren)$/.test(race), mid = own ? (race === 'tauren' ? 0.3 : 0.26) : 0.3 * big;
@@ -125,4 +117,3 @@ async function skull(race: string, woman: boolean) {
   const top = Array.from({ length: C }, (_, x) => k[(R - 1) * C + x] * base[(R - 1) * C + x]).reduce((s, v) => s + v, 0) / C; return { mid: +mid.toFixed(3), r: k.map((v, i) => +(i >= (R - 1) * C ? top : v * base[i]).toFixed(3)) };
 }
 Object.assign(window, { __skull: skull });
-Object.assign(window, { __ears: async (id: ModelKey) => { await request([id]); const fig = makeFigure(id), bins: Record<string, number[]> = {}; fig.body.traverse(x => { const m = x as THREE.SkinnedMesh; if (!m.isSkinnedMesh || !/_Head|^Race_Ear/.test(m.name + m.parent?.name) || /Hooded/.test(m.name + m.parent?.name) || headOf(m) < 0) return; const p = m.geometry.getAttribute('position'), uv = m.geometry.getAttribute('uv'), by = toHead(m), v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { const c = `${Math.floor(uv.getX(i) * 8)},${Math.floor(uv.getY(i) * 4)}`; if (!/Ear/.test(m.name) && c !== '0,0' && c !== '3,3') continue; v.fromBufferAttribute(p, i).applyMatrix4(by); if (v.x < 0.25 || v.z < -0.2) continue; const k = (Math.floor(v.y * 20) / 20).toFixed(2); if (!bins[k] || v.x > bins[k][0]) bins[k] = [+v.x.toFixed(2), +v.z.toFixed(2)]; } }); return Object.fromEntries(Object.entries(bins).sort((a, b) => +a[0] - +b[0])); } });
