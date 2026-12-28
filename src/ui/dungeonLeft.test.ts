@@ -23,15 +23,18 @@ describe("what's left in a dungeon", () => {
   it('every one starts with something to do and can be completed', () => {
     for (const st of ROAD) { expect(completed(st, none()), st.id).toBe(false); expect(completed(st, all()), st.id).toBe(true); }
   });
-  it('counts its bosses, rare elites and set (none before Tier 0), never its places or what else drops there', () => {
+  it('counts only what a place has: no set before Tier 0, a companion or mount only where it drops nowhere else, never its places', () => {
     expect(kinds('ragefire')).toEqual({ bosses: 1 });
-    for (const st of ROAD) for (const k of ['places', 'pets', 'mounts']) expect(kinds(st.id)[k], st.id).toBeUndefined();
+    for (const st of ROAD) expect(kinds(st.id).places, st.id).toBeUndefined();
+    expect(kinds('gnomeregan').pets).toBe(3); // (Lil' Smoky's, the Mechanopeep and Crashin' Thrashin' Robot)
+    expect(kinds('stockade').mounts).toBeUndefined(); expect(kinds('stratholmedead').mounts).toBe(1);
     expect(kinds('blackrockdepths').set).toBeGreaterThan(0); expect(kinds('icecrowncitadel').bosses).toBeGreaterThan(5);
   });
-  it('one thing missing leaves it uncompleted: a set piece, a raid\'s boss, or its second time round', () => {
+  it('one thing missing leaves it uncompleted: a set piece, a companion, a mount, a raid\'s boss, or its second time round', () => {
     const mc = stepOf('moltencore')!;
     expect(completed(mc, { ...all(), piece: k => k !== 'head' })).toBe(false);
     expect(completed(mc, { ...all(), kills: {} })).toBe(false);
+    expect(completed(stepOf('gnomeregan')!, { ...all(), pets: [] })).toBe(false); expect(completed(stepOf('stratholmedead')!, { ...all(), mounts: [] })).toBe(false);
     const once = all(); once.recent.rifts = ['crypt'];
     expect(completed(stepOf('crypt')!, once)).toBe(true); expect(completed(stepOf('crypt+')!, once)).toBe(false);
   });

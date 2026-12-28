@@ -7,7 +7,7 @@ export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-28', lines: [
     'Ragefire Chasm is now Horde only, The Stockade Alliance only, and so are city reputations',
     'Capes fold and ripple as you run',
-    'Dungeons show their whole map, and only bosses, rare elites and sets count to complete one',
+    'Dungeons show their whole map, and exploring them no longer counts towards completing one',
     'Quests send you to your trainer only after four levels without a visit',
     'Big hits rock mobs where they stand instead of pushing them out of reach',
   ] },
