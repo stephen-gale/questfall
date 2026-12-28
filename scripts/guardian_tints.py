@@ -53,6 +53,21 @@ BLACK = ['060608', '24242c', '6c6c78']
 # name: (the mob whose atlas, [(texels, ramp, brightness gain)])
 COATS = {
     # The smaller dungeons' other bosses (Steve 2026-12-28: "Yes do all"), each from WoW's own figure of him: docs/dungeon-bosses.md.
+    'solakar': ('scalebane', [(dict(hue=(60, 178), sat=(.2, 1)), ['1c0c08', '6c3014', 'b86c30', 'e8b068'], 1.05), (dict(hue=(300, 359), sat=(.2, 1)), ['2c0404', '801410', 'c0301c', 'ec7858'], 1.3)]),
+    'roccor': ('rockelemental', [(dict(hue=(15, 62), sat=(.45, 1)), ['581002', '9c2c04', 'd05408', 'f08424'], .8), (dict(hue=(15, 60), sat=(.04, .45)), ['060608', '1c1a1e', '3c3840', '7c7884'], .95)]),
+    'eviscerator': ('worgen', [(dict(hue=(200, 262), sat=(.12, 1)), ['1c2420', '5c6860', '98a094', 'd0d4c4'], 1.5), (dict(hue=(28, 62), sat=(.4, 1)), ['4c2008', '9c5418', 'd08c38', 'f0c474'], 1)]),
+    'okthor': ('ogremage', [(dict(hue=(345, 15), sat=(.45, 1)), ['1c2c14', '3c5c30', '6c8c50', 'a4c080'], 1.05), (dict(hue=(200, 235), sat=(.3, 1)), ['102440', '3464a0', '6c9ccc', 'b4d8ec'], .95)]),
+    'anubshiah': ('cryptfiend', [(dict(hue=(68, 110), sat=(.2, 1)), ['240c30', '5c2468', '8c4494', 'c080c0'], 1.2), (dict(hue=(235, 300), sat=(.25, 1)), ['04201e', '10504c', '2c847c', '7cc4b8'], 1.15)]),
+    'smolderweb': ('spider', [(dict(hue=(345, 20), sat=(.5, 1)), ['0c2460', '2c5cb0', '6c9ce0', 'c0dcfc'], 1), (dict(cells=[(0, 0), (2, 0), (3, 0)]), ['04302c', '1c8070', '4cc0a0', 'b0f0d8'], 1.9), (dict(cells=[(1, 0)]), ['0c1c50', '284c9c', '5c88d0', 'b0d0f4'], 1.7)]),
+    'incendius': ('golemling', [(dict(hue=(10, 62), sat=(.02, 1)), ['701400', 'c03c02', 'e87408', 'f8b428'], .75)]),
+    'baelgar': ('moltengiant', [(dict(hue=(0, 45), sat=(.4, 1), val=(.35, 1)), ['4c0804', 'b01c08', 'f05414', 'ffb44c'], .95)]),
+    'phalanx': ('wargolem', [(dict(hue=(5, 45), sat=(.3, 1)), ['140606', '3c1a18', '643834', 'a07464'], .9), (dict(hue=(300, 350), sat=(.2, 1)), ['18041a', '44103c', '702060', '9c4488'], .8)]),
+    'flamelash': ('flamewaker', [(dict(hue=(30, 58), sat=(.4, 1)), ['5c2404', 'b86008', 'e49c1c', 'f4cc58'], .95)]),
+    'omokk': ('gordokk', [(dict(hue=(345, 14), sat=(.5, 1)), ['34080a', '80201c', 'b84838', 'e49478'], 1.1)]),
+    'halycon': ('worg', [(dict(hue=(230, 345), sat=(.04, 1), val=(.05, .3)), ['0c0a0c', '342820', '64503c', '94785c'], 3), (dict(hue=(230, 345), sat=(.02, 1), val=(.3, .8)), ['34343c', '6c6c78', 'a0a0ac', 'd4d4dc'], 1.2)]),
+    'gizrul': ('worg', [(dict(hue=(230, 345), sat=(.02, 1), val=(.05, .8)), ['3c3c34', '94948a', 'd0d0c4', 'fcfcf4'], 2.6)]),
+    'gyth': ('drake', [(dict(sat=(0, .48), val=(.62, 1)), ['40300c', '806430', 'b09450', 'd8c484'], .9), (dict(hue=(18, 62), sat=(.25, 1), val=(0, .62)), ['04302c', '1c7068', '58b0a0', 'b0e4d0'], 1.2), (dict(hue=(340, 18), sat=(.4, 1)), ['24040c', '701028', 'a82848', 'dc7484'], 1.1)]),
+    'thebeast': ('magmadarr', [(dict(sat=(0, .2), val=(.2, 1)), ['101420', '3c4458', '6c7890', 'b0bccc'], 1.05), (dict(hue=(5, 25), sat=(.6, 1), val=(.3, .75)), ['0c0404', '40140c', '8c3014', 'e07424'], 1)]),
     'tutenkash': ('cryptfiend', [(dict(hue=(235, 300), sat=(.25, 1)), ['18062a', '4a1c74', '7c3cac', 'b884d4'], 1.05), (dict(hue=(40, 110), sat=(.2, 1)), ['2c2c14', '686434', 'a09858', 'd4cc94'], 1)]),
     'mordresh': ('minion', [(dict(cells=[(5, 0)]), ['04060c', '101828', '242e44', '44506c'], .9), (dict(hue=(18, 60)), ['54402c', 'a8906c', 'dcc8a0', 'fcf4d8'], 1)]),
     'glutton': ('abomination', [(dict(hue=(60, 110), sat=(.4, 1)), ['2c0838', '7c2494', 'b44ccc', 'e498f0'], .9), (dict(hue=(335, 12), sat=(.4, 1)), ['280838', '6c2088', 'a448c0', 'dc90ec'], 1.2), (dict(sat=(0, .3), val=(.2, 1)), ['24242a', '5c5c66', '94949c', 'c8c8cc'], .95)]),

@@ -45,12 +45,18 @@ A boss leaves only what your class wears, and helms and shoulders only from leve
 | Atal'alarion (The Temple of Atal'Hakkar) | Atal'alarion's Tusk Ring (plate waist) |
 | Avatar of Hakkar (The Temple of Atal'Hakkar) | Embrace of the Wind Serpent (cloth chest) |
 | Shade of Eranikus (The Temple of Atal'Hakkar) | Horns of Eranikus (mail head), Leggings of Freedom and Sorrow (leather legs) |
-| Emperor Dagran Thaurissan (Blackrock Depths) | **Golem Skull Helm** (plate head), **Deathdealer Breastplate** (mail chest), Flamestrider Robes (leather chest), Flameweave Cuffs (cloth wrists) |
-| Overlord Wyrmthalak (Lower Blackrock Spire) | Plate of the Shaman King (plate chest), Ogre Highlord's Casque (mail head), Pads of the Dread Wolf (leather feet), Kayser's Boots of Precision (cloth feet) |
+| Pyromancer Loregrain (Blackrock Depths) | Flamestrider Robes (leather chest) |
+| Lord Incendius (Blackrock Depths) | Flameweave Cuffs (cloth wrists) |
+| Magmus (Blackrock Depths) | **Golem Skull Helm** (plate head) |
+| Emperor Dagran Thaurissan (Blackrock Depths) | **Deathdealer Breastplate** (mail chest) |
+| Highlord Omokk (Lower Blackrock Spire) | Plate of the Shaman King (plate chest), Ogre Highlord's Casque (mail head) |
+| War Master Voone (Lower Blackrock Spire) | Kayser's Boots of Precision (cloth feet) |
+| Halycon (Lower Blackrock Spire) | Pads of the Dread Wolf (leather feet) |
 | Alzzin the Wildshaper (Dire Maul East) | Demondash Spaulders (plate waist), Energized Chestplate (mail chest), Gloves of Restoration (leather hands), Gloves of Shadowy Mist (cloth hands) |
 | Prince Tortheldrin (Dire Maul West) | Magically Sealed Bracers (plate wrists), Silvermoon Leggings (mail legs), Bracers of the Eclipse (leather wrists), Brightspark Gloves (cloth hands) |
 | King Gordok (Dire Maul North) | Bulky Iron Spaulders (plate shoulders), Denwatcher's Shoulders (mail shoulders), Mugger's Belt (leather waist), **Crown of the Ogre King** (cloth head) |
-| General Drakkisath (Upper Blackrock Spire) | Brigam Girdle (plate waist), Feralsurge Girdle (mail waist), **Eye of Rend** (leather head), Spellweaver's Turban (cloth head) |
+| Warchief Rend Blackhand (Upper Blackrock Spire) | Feralsurge Girdle (mail waist), **Eye of Rend** (leather head) |
+| General Drakkisath (Upper Blackrock Spire) | Brigam Girdle (plate waist), Spellweaver's Turban (cloth head) |
 | Darkmaster Gandling (Scholomance) | Shoulderguards of Painful Lessons (plate shoulders), Detention Strap (mail waist), Ghostwoven Legguards (leather legs), Alanna's Embrace (cloth chest) |
 | Balnazzar (Stratholme Main Gate) | Grand Crusader's Helm (plate head), Woollies of the Prancing Minstrel (mail legs), Wyrmtongue Shoulders (leather shoulders), Fire Striders (cloth feet) |
 | Baron Rivendare (Stratholme Service Entrance) | Acid-etched Pauldrons (plate shoulders), Windshrieker Pauldrons (mail shoulders), Crypt Stalker Leggings (leather legs), **Crimson Felt Hat** (cloth head), **Soulstealer Mantle** (cloth shoulders) |
