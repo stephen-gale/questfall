@@ -1,0 +1,73 @@
+// WoW's named quest villains (docs/villains.md; Steve 2026-12-28: "How were these all missed?"): held against WoW's own list.
+// @ts-expect-error (the game has no Node types; only this test looks for files)
+import { existsSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import CENSUS from '../../scripts/villains/census.txt?raw';
+import TABLE from '../../scripts/villains/villains.txt?raw';
+import { FAR_FIGHTERS, rareMoves, rareNamed } from './rares';
+import { seedFor } from './sides';
+import { objectives, questDef, stockBoard, zoneQuests } from './sim';
+import { byBoard, kill, newGame, run } from './testkit';
+import { ENEMIES, isBoss } from './tuning';
+import { villainNamed, villainQuest, villainsIn, ZONE_VILLAINS } from './villains';
+import { CELL, zone, zoneSeed, type ZoneKind } from './world';
+
+const all = Object.entries(ZONE_VILLAINS).flatMap(([z, l]) => l.map(v => ({ z: z as ZoneKind, v })));
+/** Zones whose villains are still to come. */
+const OWED = CENSUS.split('@').slice(1).map(p => p.split('\n')[0]).filter(z => !TABLE.includes(`[${z}]`));
+
+describe("WoW's named villains", () => {
+  it("everyone on WoW's list is in the game or left out with a reason, in every zone", () => {
+    const left = new Set(TABLE.split('\n').filter(l => l.startsWith('- ')).map(l => l.slice(2).split(' | ')[0])), lost: string[] = [];
+    for (const part of CENSUS.split('@').slice(1)) {
+      const [z, ...rows] = part.trim().split('\n');
+      if (!OWED.includes(z)) for (const r of rows) { const name = r.split(' | ')[0]; if (!villainNamed(name) && !left.has(name)) lost.push(`${z}: ${name}`); }
+    }
+    expect(lost).toEqual([]);
+    expect(OWED.length).toBeLessThanOrEqual(51); // (goes down as they're built)
+  });
+
+  it('each is an ordinary kind, with moves of its own, a name nobody else has, its coat painted and its words said', () => {
+    expect(new Set(all.map(({ v }) => v.name)).size).toBe(all.length);
+    for (const { v } of all) {
+      expect(ENEMIES[v.type], v.name).toBeDefined(); expect(isBoss(v.type), v.name).toBe(false);
+      if (!rareMoves(v.type)) expect(FAR_FIGHTERS.has(v.type), `${v.name}: ${v.type}`).toBe(!!ENEMIES[v.type].ranged); expect(rareNamed(v.name), v.name).toBeUndefined();
+      expect(existsSync(new URL(`../../public/models/r-${v.name.toLowerCase().replace(/[^a-z]/g, '')}.webp`, import.meta.url)), v.name).toBe(true);
+      for (const w of v.said) expect(w.length, v.name).toBeGreaterThan(30);
+    }
+  });
+
+  it('each stands near its spot in WoW, for the side whose enemy it is', () => {
+    const far: string[] = [];
+    for (const side of ['alliance', 'horde'] as const) for (const z of Object.keys(ZONE_VILLAINS) as ZoneKind[]) {
+      const Z = zone(zoneSeed(seedFor(1, side), z)), box = Z.dungeons[0].box!, who = Z.camps.filter(c => c.who);
+      expect(who.map(c => c.who).sort(), z).toEqual(villainsIn(z, side).map(v => v.name).sort());
+      for (const c of who) { const [x, y] = villainNamed(c.who!)!.at, d = Math.hypot(c.x - (box.cx0 + x) * CELL, c.z - (box.cz0 + y) * CELL); if (d > 16 * CELL) far.push(`${z}: ${c.who} ${Math.round(d)} m`); }
+    }
+    expect(far).toEqual([]);
+  }, 60000);
+
+  it('is there quest or no quest, tougher than its kind; its quest leads to it and is done as it falls', () => {
+    const s = newGame(3, zoneSeed(seedFor(3, 'alliance'), 'plains')), c = zone(s.worldSeed).camps.find(c => c.who === 'Garrick Padfoot')!;
+    s.enemies = []; s.player.pos = { x: c.x + 20, z: c.z }; s.givers = [];
+    const up = run(s, 2).s, o = up.enemies.find(e => e.named === 'Garrick Padfoot')!;
+    expect(o.maxHp).toBeGreaterThan(up.enemies.find(e => e.type === o.type && !e.named)?.maxHp ?? 0);
+    up.givers = [{ quest: villainQuest('Garrick Padfoot'), have: 0, status: 'taken', at: 0, where: 'plains', step: 1 }];
+    expect(objectives(up).some(p => Math.hypot(p.x - o.pos.x, p.z - o.pos.z) < 1)).toBe(true);
+    up.player.pos = { x: o.pos.x, z: o.pos.z - 1.2 }; up.enemies = [o]; o.state = 'chase';
+    const k = kill(up);
+    expect(k.events.some(e => e.type === 'questItem' && e.id === villainQuest('Garrick Padfoot'))).toBe(true);
+    expect(k.s.givers[0].status).toBe('done');
+  });
+
+  it("the board: one named enemy a set at most, none in a character's first, and each has its turn", () => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 60; seed++) {
+      const s = byBoard(seed, 'teldrassil', { level: 8 }); s.givers = []; s.quests = seed % 2 ? 0 : 9; stockBoard(s, 'teldrassil');
+      const named = s.givers.filter(g => ['boss', 'wanted'].includes(questDef(s, g.quest).kind));
+      expect(named.length).toBeLessThanOrEqual(seed % 2 ? 0 : 1); named.forEach(g => seen.add(g.quest));
+    }
+    expect(seen.size).toBeGreaterThan(4);
+    expect(zoneQuests(newGame(3), 'plains').some(q => q.named === 'Garrick Padfoot')).toBe(true); expect(zoneQuests(newGame(3), 'redridge').some(q => q.named === 'Garrick Padfoot')).toBe(false);
+  });
+});

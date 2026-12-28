@@ -40,10 +40,10 @@ export const QUEST = { easy: 0.5, ramp: { slay: [[1, 4], [4, 5], [6, 6], [10, 8]
  *  `rewards` items, shown on the quest's card before you take it (pick one on handing it in, WoW-style). */
 /** Quests at your level (Steve, 2026-12-18: first "the first quests for the entry level or 1 over, then progressively
  *  harder", then "just do it based on my current level"): a quest's tier is that of the camps you'd fight it in
- *  (`questTier` in sim.ts; a boss the top, an outlaw `wanted`); a giver's quest is of the hardest tier whose mobs are no
+ *  (`questTier` in sim.ts; a boss the top, a villain `wanted`); a giver's quest is of the hardest tier whose mobs are no
  *  higher than you (`campLevel`), never above it or below it while any such are left, each tier below `below` × as
  *  likely again. */
-export const RAMP = { tiers: 4, wanted: 2, below: 0.3, boss: 5, assault: 3 }; // (boss: on a settlement's board, where any quest of a zone may come up, a boss's this many times as likely as another, never in two sets running; assault: one on the other side's town or post, in the zones that have any, this many times as likely)
+export const RAMP = { tiers: 4, wanted: 2, below: 0.3, boss: 5, villains: 8, assault: 3 }; // (villains: a zone's named villains, together this many times as likely as another quest; boss: on a settlement's board, where any quest of a zone may come up, a boss's this many times as likely as another, never in two sets running; assault: one on the other side's town or post, in the zones that have any, this many times as likely)
 export const CHAIN = { steps: 6, crumb: 0.35, rewards: 3, deliver: 0.3, fight: 0.85, local: 5, localR: 45 };
 // (fight: the chance a quest (not an errand) is to slay mobs or loot their bodies when objects in the world are also on
 // offer, so with the errands about 3 in 4 are (Steve, 2026-12-17); deliver: the chance a giver's second step is an errand to someone out at a landmark, whose quests are the third;
@@ -57,9 +57,8 @@ export const NODE = { scout: 12, reach: 3.2, alarm: 16, spare: 2, gap: 3.5, ring
   safe: 14, out: [12, 16, 20, 25] }; // safe: how far from every camp someone out at a landmark stands (its mobs' spots and CAMP.aggro, with room), stepping out from the landmark's edge by `out` m for it
 /** Discovery XP (Steve, 2026-12-15): coming within `reach` m of a landmark's edge gives `xp` × a quest's XP and its name
  *  in a banner, once each visit (a zone's laid out afresh each flight, its landmarks with it). */
-/** A Wanted quest's outlaw (Steve 2026-12-18, a WoW clip's Garrick Padfoot): `levels` over the quests' level, `hp` ×
- *  the health and `damage` × the blows of his kind, drawn `size` × bigger; his guard one of the zone's own, at its level.
- *  He stands at his landmark as you come within CAMP.wake of it, and goes once you're CAMP.sleep away and he's unhurt. */
+/** One of WoW's named villains (villains.ts; Steve 2026-12-18, a WoW clip's Garrick Padfoot, and 2026-12-28): `levels` over the zone's level, `hp` ×
+ *  the health and `damage` × the blows of his kind, drawn `size` × bigger. */
 export const WANTED = { levels: 1, hp: 2.4, damage: 1.25, size: 1.1 };
 /** Rare elites (Steve, 2026-12-15; WoW's own, each in its own zone, 2026-12-23: rares.ts): one at most in a zone, `up` of the
  *  time, settled anew once `hold` s have been played (updateRare in sim.ts): its own name, `levels` above the rest, `hp` × the health and `damage` × the blows,
@@ -1466,7 +1465,7 @@ export const ARPG = { pack: [[1, 3], [20, 4]] as [number, number][], out: 2, cro
  *  purposeful"; he chose 2.5 times and less back a kill): an ordinary mob's blows and shots land `blow` × as hard, [its level, times],
  *  straight between them (the starting zones ease in), a kind that hits harder than `like` less so, to the power `close` (a devilsaur's
  *  took a third of your health already in two), and a kill gives back `heal` of your health where a dungeon's gives ARPG.heal.
- *  A rare elite's or an outlaw's are as hard as the rest's, no harder; a boss and whoever fights beside him, and a mob's blows on your pet, are as they were.
+ *  A rare elite's or a named villain's are as hard as the rest's, no harder; a boss and whoever fights beside him, and a mob's blows on your pet, are as they were.
  *  `bear`: a Druid in Bear Form, with no shield to block with, takes this share of it (WoW's thick hide): below 20 she fell five times as often as a Warrior. */
 export const FIELD = { blow: [[1, 1.25], [10, 2.5]] as [number, number][], like: 16, close: 0.6, heal: 0.03, bear: 0.55 };
 

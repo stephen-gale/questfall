@@ -190,7 +190,7 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
       expect(near.filter(n => n >= SPREAD.gap * 0.5).length).toBeGreaterThanOrEqual(a.length * (k === 'cove' || BY_WATER.includes(a[0].enemies[0]) ? 0.5 : 0.6)); // (the shore is tight)
     }
     const of = [...m.pockets, ...(m.bands ?? [])].map(p => p[0]), kin = new Set([...of, ...VARIANTS.filter(v => [...v.kinds, ...v.lead ?? []].some(e => of.includes(e))).flatMap(v => [...v.kinds, ...v.lead ?? []]), ...(of.includes('goblin') ? ['shredder'] : [])]);
-    for (const e of new Set(z.camps.filter(x => !x.boss && !x.held).flatMap(x => x.enemies))) expect(kin.has(e), e).toBe(true);
+    for (const e of new Set(z.camps.filter(x => !x.boss && !x.held && !x.who).flatMap(x => x.enemies))) expect(kin.has(e), e).toBe(true);
   });
   test('its boss waits in his lair, far off, with two of his toughest', () => {
     const q = QUESTS.find(x => x.kind === 'boss' && x.in === k) ?? QUESTS.find(x => x.kind === 'boss' && x.ground === m.look), who = bossIn(k, m.look);

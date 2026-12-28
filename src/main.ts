@@ -75,7 +75,7 @@ import { randomName } from './ui/famousNames';
 import { FACTIONS, RACE_CITY, homeSeed, HORDE_OPEN, RACE_BLURB, RACE_HOME, RACE_NAMES, SEX_NAMES, bornAs, factionOf, raceOf, racesFor, sexOf, shotOf, type Faction, type RaceId, type Sex } from './ui/races';
 import { guardName, isGarrison } from './engine/garrison';
 import { rankName, rivalName, RIVALS, typeOfRival, type Rival } from './engine/rivals';
-import { View, shapeOf, LOOT_COLOURS, coatOf, enemyFigure, enemyModel, enemyReady, idleClip, mobModels, questMob, setFlight } from './ui/view';
+import { View, shapeOf, LOOT_COLOURS, coatOf, enemyFigure, enemyModel, enemyReady, idleClip, mobModels, ownName, questMob, setFlight } from './ui/view';
 import { LIGHT, setNight } from './ui/light';
 import { loadClothes } from './ui/clothes';
 import { loadGround } from './ui/tiles';
@@ -146,7 +146,7 @@ const TOP_SIGHT = 0.9;
 const BEHIND = { sight: 1.2, wake: 80 };
 const FPS_KEY = 'laststand-fps', fpsEl = $('fps');
 /** Nameplates on every enemy nearby (the default) or only your target's (Settings → Interface → Nameplates). */
-const PLATES_KEY = 'laststand-plates', PLATES = { range: 24, most: 10, named: 4, broken: 1, wide: 136, above: 17, bare: 4, below: 7, cast: 22, debuffs: 18 }; // (wide: a plate, its level and the quest's sword on its left; named: with more plates than this up, only your target and the rares and outlaws keep their names, the rest stacked close as bare bars, so a big pack doesn't fill the screen (`bare`: its reach above); px: a plate's width with its level box, and how far its name reaches above the bar's middle and the bar (or the cast bar) below, and its row of debuffs under that)
+const PLATES_KEY = 'laststand-plates', PLATES = { range: 24, most: 10, named: 4, broken: 1, wide: 136, above: 17, bare: 4, below: 7, cast: 22, debuffs: 18 }; // (wide: a plate, its level and the quest's sword on its left; named: with more plates than this up, only your target and the rares and villains keep their names, the rest stacked close as bare bars, so a big pack doesn't fill the screen (`bare`: its reach above); px: a plate's width with its level box, and how far its name reaches above the bar's middle and the bar (or the cast bar) below, and its row of debuffs under that)
 /** A debuff's pop over the mob it takes (px and ms): its size, smaller when more than `crowd` go on at once, how far over
  *  the health bar, each `step` after the last, and no more than `most` at a time. */
 const DEBUFF_POP = { size: 46, small: 36, crowd: 4, up: 42, time: 850, step: 40, most: 14 };
@@ -336,7 +336,7 @@ async function start() {
   const run = loadRun(), wakeAt = run && sideOf(run.state.worldSeed) === SIDE ? run.state.worldSeed : me.townSeed ? zoneSeed(seedFor(me.townSeed, homeSide(me.race)), startsIn(me)) : WORLD_SEED;
   showLoading(...wakesIn(run, me), false);
   if (run) setFlight(zoneKind(wakeAt)); // (the coats his zone's mobs wear)
-  const need = run ? run.state.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), e.rare)[0]) : [];
+  const need = run ? run.state.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), ownName(e))[0]) : [];
   if (me.cls === 'druid') need.push('bear', 'tiger');
   if (run?.state.pet) need.push(PET_FAMILIES[run.state.pet.family].model as ModelKey);
   void loadGround(); void loadClothes(); // (the ground's tiles and the plain clothes' cloth come alongside: waited for below)
@@ -1047,7 +1047,7 @@ async function start() {
   /** What a quest asks, and how far along it is. */
   const askLine = (q: QuestDef, g?: Giver) => q.id === 'trainer' ? `Visit your trainer at the ${hall().name} in ${cityName(state.townSeed)}` : q.kind === 'collect' || q.kind === 'gather' ? `Collect ${q.need} ${q.items.toLowerCase()}` : q.kind === 'slay' ? slayLine(q)
     : q.kind === 'use' ? `${(q.ask ?? q.name).replace('{n}', String(q.need))}${q.tool ? ` with the ${q.tool.toLowerCase()}` : ''}`
-    : q.kind === 'deliver' ? `Take the ${q.item.toLowerCase()} to ${deliverTo(g)}` : q.kind === 'explore' ? `Scout ${scoutOf(q)}` : q.outlaw ? `Bring ${q.item}` : `Defeat ${q.items.replace(/^The /, 'the ')}`;
+    : q.kind === 'deliver' ? `Take the ${q.item.toLowerCase()} to ${deliverTo(g)}` : q.kind === 'explore' ? `Scout ${scoutOf(q)}` : q.named && q.item !== q.named ? `Bring ${q.item}` : `Defeat ${q.items.replace(/^The /, 'the ')}`;
   /** The landmark an Explore quest sends you to (once taken: its spot is by it), or "the place marked on your map". */
   const scoutOf = (q: QuestDef) => {
     const n = state.nodes?.seed === state.worldSeed ? state.nodes.list.find(o => o.quest === q.id) : undefined, z = n && zone(state.worldSeed);
@@ -1068,7 +1068,7 @@ async function start() {
     return { tell: own(said.tell), wait: own(said.wait), done: own(said.done) };
   };
   // (The count is its own span, so the quest log can make it pop as it ticks up.)
-  const goalLine = (q: QuestDef, have: number, g?: Giver) => q.id === 'trainer' ? `Visit ${hall().name}` : q.id === 'market' ? 'Visit market' : q.kind === 'deliver' ? `Deliver to ${g?.dest ? contactOf(g.where, g.dest, side()).name : 'them'}` : q.kind === 'boss' ? `${q.item} slain: <i class="n">${have}</i>/1` : `${q.items}: <i class="n">${Math.min(have, q.need)}</i>/${q.need}`;
+  const goalLine = (q: QuestDef, have: number, g?: Giver) => q.id === 'trainer' ? `Visit ${hall().name}` : q.id === 'market' ? 'Visit market' : q.kind === 'deliver' ? `Deliver to ${g?.dest ? contactOf(g.where, g.dest, side()).name : 'them'}` : q.kind === 'boss' || q.named === q.item ? `${q.item} slain: <i class="n">${have}</i>/1` : `${q.items}: <i class="n">${Math.min(have, q.need)}</i>/${q.need}`;
   /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
   let riftHop: string | null = null; // (just stepped through a portal: what to call where it leads, till it's shown)
   let pendingRift: Input['rift'] = null, pendingTrade: Input['trade'] = null;
@@ -1169,7 +1169,7 @@ async function start() {
     const who = personOf(g, k), said = storyOf(g), words = byGiver && g.status === 'done' ? said.done : byGiver && g.status === 'taken' ? said.wait || said.tell : said.tell;
     const errandDone = q.kind === 'deliver' && g.status === 'done';
     const kind = turnin ? '<p class="kind band">✔ Quest Complete</p>' : `<p class="kind">${g.status === 'offer' ? 'New Quest' : g.status === 'done' && !errandDone ? 'Quest complete' : told ? 'New Quest' : 'Quest'}${(g.step ?? 1) > 1 ? ` · part ${g.step}` : ''}</p>`;
-    questCard.innerHTML = `<div class="card quest ${turnin ? `turnin${choose ? '' : ' picked'}` : g.status === 'offer' ? 'offer' : 'log'}"><button class="x" aria-label="Close">×</button>${kind}<h2>${q.name}</h2>${q.outlaw && !turnin ? `<div class="wanted"><b>Wanted</b><span>${esc(q.outlaw.name)}</span></div>` : ''}`
+    questCard.innerHTML = `<div class="card quest ${turnin ? `turnin${choose ? '' : ' picked'}` : g.status === 'offer' ? 'offer' : 'log'}"><button class="x" aria-label="Close">×</button>${kind}<h2>${q.name}</h2>${q.named && !turnin ? `<div class="wanted"><b>Wanted</b><span>${esc(q.named)}</span></div>` : ''}`
       + `<p class="who">${esc(byGiver || g.status === 'offer' ? who.name : giverName(g, k))}</p><p class="story">${esc(words)}</p>${q.id === 'trainer' ? '<canvas class="hall"></canvas>' : ''}`
       + (turnin ? '' : `<h3>Quest Objectives</h3><p class="ask">${askLine(q, g)}</p><p class="where">${whereLine(aboutZone(g))}</p>${g.status !== 'offer' && !errandDone ? `<p class="prog${g.status === 'done' ? ' done' : ''}">${goalLine(q, g.have, g)}</p>` : ''}`)
       + `<h3>Rewards</h3>`
@@ -2787,7 +2787,7 @@ async function start() {
   const tface = new TargetFace($('tgtcv') as HTMLCanvasElement);
   const tgtQuest = $('tgtquest'); tgtQuest.innerHTML = gameIcon('strike');
   let tgtKey = '';
-  /** Whether it wears an elite's frame: a rare elite, a boss or a Wanted outlaw anywhere; a boss's escort and a pack's leader
+  /** Whether it wears an elite's frame: a rare elite, a boss or a named villain anywhere; a boss's escort and a pack's leader
    *  in a dungeon or raid only (Steve 2026-12-24: "The only elites in open zones (not dungeons) should be the rare elites";
    *  "Yes the name quest bosses can be elites"). */
   const isElite = (e: State['enemies'][number]) => !!e.rare || !!e.named || e.id === state.boss || isBoss(e.type) || isRift(hereKind(state)) && (e.camp === 0 || !!e.lead);
@@ -2799,9 +2799,9 @@ async function start() {
     if (targetEl.hidden) tgtDebuffs.clear();
     if (!e) return;
     const shape = shapeOf(e), k = `${e.id}|${shape}`;
-    if (k !== tgtKey && enemyReady(shape, coatOf(e), e.rare)) { // (its portrait once its model's in)
+    if (k !== tgtKey && enemyReady(shape, coatOf(e), ownName(e))) { // (its portrait once its model's in)
       tgtKey = k;
-      tface.show(`${shape}|${coatOf(e)}|${e.rival?.seed ?? ''}|${e.rare ?? ''}`, () => enemyFigure(shape, coatOf(e), e.rival, e.level, e.rare), idleClip(shape));
+      tface.show(`${shape}|${coatOf(e)}|${e.rival?.seed ?? ''}|${ownName(e) ?? ''}`, () => enemyFigure(shape, coatOf(e), e.rival, e.level, ownName(e)), idleClip(shape));
       tgtName.textContent = foeName(e);
       targetEl.classList.toggle('elite', isElite(e));
       targetEl.classList.toggle('rare', !!e.rare); // (a rare elite: the dragon in silver)

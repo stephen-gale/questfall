@@ -1,0 +1,596 @@
+@alterac
+Baron Vardus | 47.8,17.1
+Glommus | 39.5,41.8
+Grel'borg the Miser | 35.2,54.2
+Jailor Borhuin | 63.1,43.5
+Lord Aliden Perenolde | 39.3,14.6
+Muckrake | 38.6,46.8
+Nagaz | 39.2,14.3
+Nancy Vishas | 32.3,32.8
+Targ | 39.6,52.9
+@arathi
+Fardel Dabyrie | 56.5,38.7
+Hitah'ya the Keeper | 81.0,26.0
+Kenata Dabyrie | 56.4,36.1
+Kor'gresh Coldrage | 54.8,81.9
+Lord Falconcrest | 26.0,65.7
+Marcel Dabyrie | 54.2,38.1
+Marez Cowl | 29.6,63.0
+Myzrael | 62.4,33.3
+Or'Kalar | 18.6,66.0
+Otto | 26.2,65.6
+@azuremyst
+Chieftain Oomooroo | 47.4,14.1
+Death Ravager | 54.0,10.0
+Murgurgula | 35.0,22.0
+Surveyor Candress | 69.3,65.8
+Tavara | 56.2,48.9
+@badlands
+Ambassador Infernus | 42.1,28.9
+Boss Tho'grun | 12.6,75.5
+Magregan Deepshadow | 39.1,19.7
+Murdaloc | 49.6,66.2
+@barrens
+Ambassador Malcin | 48.5,95.6
+Barak Kodobane | 42.8,23.5
+Captain Fairmount | 61.8,54.7
+Dagun the Ravenous | 67.1,59.5
+Echeyakee | 56.1,17.4
+Enraged Panther | 40.0,93.3
+Grand Foreman Puzik Gallywix | 54.8,5.6
+Hezrul Bloodmark | 46.0,41.1
+Isha Awak | 63.5,53.9
+Ishamuhale | 59.7,30.3
+Kreenig Snarlsnout | 58.5,27.0
+Kuz | 45.1,80.1
+Lok Orcbane | 40.1,80.5
+Mad Magglish | 45.7,33.6
+Nak | 43.8,83.3
+Polly | 65.0,45.4
+Prospector Khazgorm | 48.3,86.2
+Sarilus Foulborne | 48.2,19.1
+Sarkoth | 66.4,32.0
+Serena Bloodfeather | 39.2,12.2
+Steelsnap | 37.9,91.2
+Supervisor Fizsprocket | 38.6,49.9
+Supervisor Lugwizzle | 56.3,8.6
+Tazan | 63.1,44.3
+Tinkerer Sniggles | 52.8,10.4
+Verog the Dervish | 52.9,41.8
+@bladesedge
+Baelmon the Hound-Master | 63.0,60.4
+Dorgok | 55.1,24.0
+Dreadwing | 65.4,78.1
+Droggam | 38.3,52.4
+Fingrom | 66.7,20.1
+Gnosh Brognat | 57.1,54.5
+Gorr'Dim | 38.9,48.7
+Grimnok Battleborn | 45.4,80.4
+Korgaah | 43.4,47.0
+Maxnar the Ashmaw | 33.9,35.3
+Mugdorg | 42.7,59.7
+Rema | 51.6,75.0
+Stronglimb Deeproot | 37.5,79.0
+Vekh | 70.1,72.2
+@blastedlands
+Grol the Destroyer | 42.6,13.0
+Lady Sevine | 40.8,30.0
+Razelikh the Defiler | 47.8,29.9
+Servant of Allistarj | 64.3,46.8
+Servant of Sevine | 43.3,40.7
+Swamp Talker | 72.2,18.0
+@bloodmyst
+Deathclaw | 37.2,29.9
+Lord Xiz | 68.8,68.2
+Razormaw | 73.8,29.6
+Tzerak | 38.4,82.0
+Zarakh | 18.2,37.9
+Zevrax | 41.9,29.5
+@borean
+"Lunchbox" | 48.2,40.1
+Aspatha the Broodmother | 48.6,58.9
+Churn | 45.9,13.1
+Claximus | 37.5,27.5
+Curator Insivius | 50.2,32.5
+Elder Kesuk | 51.2,32.7
+Elder Sagani | 53.0,34.6
+Elder Takret | 51.9,31.2
+Gamel the Cruel | 46.4,78.2
+Gammothra the Tormentor | 46.0,62.0
+General Cerulean | 27.3,20.4
+Great Reef Shark | 204.0,127.8
+Harold Lane | 49.9,41.5
+Imprisoned Beryl Sorcerer | 46.3,32.9
+Inquisitor Caleras | 32.7,27.8
+Kaganishu | 56.2,12.8
+Karen "I Don't Caribou" the Culler | 57.2,56.4
+Kaw the Mammoth Destroyer | 53.6,24.5
+Keymaster Urmgrgl | 39.2,22.6
+Luthion the Vile | 88.0,29.0
+Rocknar | 81.5,42.5
+Simmer | 51.0,15.3
+Vanthryn the Merciless | 85.6,27.5
+Warbringer Goredrak | 24.1,29.6
+@canyons
+Chimaera Matriarch | 33.6,74.7
+Fledgling Chimaera | 32.8,72.7
+Gerenzo Wrenchwhistle | 64.5,40.3
+Grundig Darkcloud | 73.6,86.1
+XT:4 | 64.1,46.4
+XT:9 | 64.1,56.6
+Young Chimaera | 29.0,65.5
+@cove
+Magus Rimtori | 59.5,31.4
+Maws | 68.0,52.5
+Warlord Krellian | 41.0,53.1
+@crater
+Blazerunner | 49.4,49.3
+Lar'korwi Mate | 66.3,63.9
+Lar'korwi | 78.1,50.1
+U'cha | 68.1,12.6
+@crystalsong
+Crown Sprayer | 49.4,46.4
+@darkshore
+Anaya Dawnrunner | 41.8,60.7
+Athrikus Narassin | 56.0,26.3
+Ruuzel | 25.5,95.6
+Shade of Elura | 31.6,44.9
+Xavaric | 54.1,47.0
+Xavathras | 48.1,86.4
+@desert
+Chronalis | 64.9,50.2
+Gor'marok the Ravager | 41.5,57.8
+@desolace
+Jugkar Grim'rod | 55.9,77.8
+Khan Dez'hepah | 73.4,41.6
+Khan Jehn | 65.9,80.4
+Khan Shaka | 40.5,95.5
+Tyranis Malem | 53.0,29.1
+@dragonblight
+Alystros the Verdant Keeper | 64.5,78.8
+Anok'ra the Manipulator | 24.9,43.9
+Arcanimus | 20.0,59.6
+Bishop Street | 69.2,76.7
+Blacksmith Goodman | 70.6,70.5
+Bloodfeast | 66.3,70.8
+Bonesunder | 51.3,59.6
+Captain Emmy Malin | 26.3,64.9
+Chilltusk | 72.5,29.2
+Dahlia Suntouch | 47.6,49.0
+Drakegore | 67.6,38.5
+Dreadtalon | 46.3,43.0
+Gigantaur | 47.2,58.0
+Goramosh | 19.5,58.1
+High Cultist Zangus | 28.9,49.7
+High Shaman Bloodpaw | 90.7,72.9
+Icefist | 42.4,39.6
+Iceshatter | 66.2,51.4
+Kreug Oathbreaker | 90.1,52.8
+Lieutenant Ta'zinni | 31.4,72.0
+Necrolord Amarion | 78.6,52.4
+Necrolord Horus | 86.7,52.9
+Necrolord X'avius | 84.3,51.0
+Onslaught Commander Iustus | 87.4,38.1
+Rattlebore | 50.6,18.0
+Rothin the Decaying | 31.4,31.0
+Sarathstra | 51.1,32.8
+Sinok the Shadowrager | 25.7,44.2
+Tivax the Breaker | 26.8,39.1
+Torturer LeCraft | 69.8,72.0
+Wind Trader Mu'fah | 18.4,58.9
+@dunmorogh
+Grik'nir the Cold | 30.5,80.2
+Mangeclaw | 78.3,37.8
+Mountaineer Dolf | 45.8,54.6
+Narm Faulk | 78.3,58.1
+Vejrek | 27.8,58.0
+@durotar
+Fizzle Darkstorm | 42.1,26.7
+Grunt Kor'ja | 53.1,46.5
+Lieutenant Benedict | 59.7,58.3
+Minor Manifestation of Fire | 38.9,58.3
+Yarrog Baneshadow | 42.7,53.0
+@dustwallow
+Deadmire | 48.8,56.7
+@enclave
+Antoine Brack | 53.5,83.3
+Donovan Pulfrost | 54.0,83.3
+Ellen Stanbridge | 53.5,83.8
+Goby Blastenheimer | 53.9,83.8
+Iggy Darktusk | 53.8,83.8
+Kug Ironjaw | 53.8,83.3
+Lady Eonys | 54.3,83.3
+Malar Bravehorn | 54.5,83.9
+Mayor Quimby | 52.2,71.2
+Valok the Righteous | 54.5,83.4
+Yazmina Oakenthorn | 54.2,83.9
+@epl
+Borelgore | 54.8,31.8
+Duskwing | 30.8,69.8
+Infiltrator Hameya | 70.5,16.4
+Mercutio Filthgorger | 27.7,86.3
+Zaeldarr the Outcast | 27.5,84.9
+@eversong
+Aldaron the Reckless | 32.8,69.4
+Felendren the Banished | 30.8,27.1
+Old Whitebark | 34.9,84.5
+Spearcrafter Otembe | 70.1,72.3
+@felwood
+Irontree Wanderer | 46.6,23.8
+Kroshius | 45.3,35.3
+Moora | 38.8,46.9
+Overlord Ror | 48.2,94.3
+Rakaiah | 38.4,50.5
+Salia | 38.8,46.7
+Shadow Lord Fel'dan | 38.8,46.8
+@forest
+Cursed Sycamore | 55.4,67.6
+Lord Lakmaeran | 29.3,72.6
+Lord Shalzaru | 28.5,70.5
+@ghostlands
+Anok'suten | 59.6,11.1
+Borgoth the Bloodletter | 32.7,90.3
+Deatholme Acolyte | 12.4,57.2
+Jurion the Deceiver | 32.1,74.5
+Knucklerot | 40.6,48.3
+Luzran | 34.4,49.3
+Masophet the Black | 29.3,88.9
+Mirdoran the Fallen | 37.4,79.3
+@grizzly
+Captain Brightwater | 17.0,81.6
+Captain Zorna | 13.4,80.3
+Drak'aguul | 72.6,29.8
+Grumbald One-Eye | 66.6,58.8
+Iron Thane Argrum | 70.2,12.9
+Iron Thane Furyhammer | 76.4,63.7
+Prospector Gann | 76.5,55.4
+Prospector Torgan | 76.3,58.5
+Prospector Varana | 76.1,61.1
+Rune-Smith Durar | 74.9,56.9
+Rune-Smith Kathorn | 76.8,59.3
+Sergeant Bonesnap | 21.9,29.8
+Subterranean Thresher | 69.8,14.2
+Thane Torvald Eriksson | 27.1,72.9
+Vladek | 36.2,67.8
+@haunted
+Gutspill | 73.9,77.2
+Mor'Ladim | 16.7,37.4
+Morbent Fel | 16.9,33.4
+Stalvan Mistmantle | 77.3,36.2
+Zzarc' Vul | 36.8,83.8
+@hellfire
+Arazzius the Cruel | 43.8,31.6
+Arch Mage Xintor | 53.7,81.1
+Avruu | 25.7,76.4
+Blacktalon the Savage | 33.4,65.1
+Doom Lord Kazzak | 63.3,15.6
+Drillmaster Zurok | 48.1,56.2
+Force-Commander Gorax | 47.3,49.5
+Grillok "Darkeye" | 66.7,71.5
+Lieutenant Commander Thalvos | 54.8,83.7
+Razorsaw | 64.8,31.9
+Subjugator Shi'aziv | 73.4,42.5
+Subjugator Yalqiz | 74.6,58.5
+Urga'zz | 54.4,31.6
+Warboss Nekrogg | 44.4,77.0
+Warbringer Arix'Amal | 53.1,26.5
+Warlord Morkh | 70.1,77.1
+Worg Master Kruush | 68.3,73.5
+Z'kral | 56.2,61.5
+@hillsbrad
+Alina | 26.7,24.0
+Clerk Horrace Whitesteed | 29.8,42.4
+Dermot | 26.3,23.6
+Farmer Getz | 36.7,39.4
+Farmer Kalaba | 36.0,46.5
+Farmer Ray | 33.2,34.8
+Foreman Bonds | 31.2,56.0
+Frostmaw | 40.8,7.8
+Kegan Darkmar | 24.4,21.2
+Magistrate Burnside | 29.7,41.6
+Miner Hackett | 31.1,58.6
+Ricter | 26.5,22.2
+@hinterlands
+Gammerita | 80.4,58.2
+Shadra | 33.4,73.0
+@howlingfjord
+Big Roy | 31.1,79.0
+Binder Murdis | 71.8,24.6
+Bjomolf | 27.6,21.1
+Captain Olster | 81.5,43.4
+Cyclothar | 48.8,12.1
+Fengir the Disgraced | 57.6,77.8
+Garwal | 28.3,9.2
+Giant Tidecrawler | 81.3,33.8
+Glacion | 35.7,7.8
+Harpoon Master Yavus | 65.1,56.6
+Hozzer | 33.0,78.5
+Isuldof Iceheart | 59.7,79.4
+Keeper Witherleaf | 53.8,18.0
+Megalith | 66.5,9.5
+Necro Overlord Mezhen | 38.8,13.1
+Queen Angerboda | 40.9,6.5
+Rodin the Reckless | 59.3,76.9
+Shatterhorn | 60.5,11.9
+Skeld Drakeson | 41.5,52.3
+Squeeg Idolhunter | 32.0,34.6
+Talonshrike | 41.3,35.9
+Thorvald | 46.8,68.1
+Varg | 34.0,28.9
+Windan of the Kvaldir | 61.9,80.0
+Wyrmcaller Vile | 36.4,7.2
+@icecrown
+"Patches" | 35.9,67.0
+Apprentice Osterkilgr | 34.2,36.6
+Archbishop Landgren | 9.5,47.3
+Baelok | 59.1,70.7
+Captain Hartford | 7.0,41.9
+Chillmaw | 44.1,33.8
+Coprous the Defiled | 60.8,62.2
+Foreman Thaldrin | 55.1,59.4
+High Priest Yath'amon | 80.1,61.2
+Instructor Hroegar | 36.9,23.4
+Morbidus | 29.7,61.5
+Orbaz Bloodbane | 54.4,86.1
+Overseer Faedris | 53.9,46.8
+Overseer Jhaeqon | 54.7,32.6
+Overseer Savryn | 49.4,31.2
+Overseer Veraj | 53.7,29.2
+Rokir | 56.1,80.4
+Salranax the Flesh Render | 77.3,61.9
+Sapph | 60.9,68.7
+Thane Illskar | 32.8,38.2
+Thane Ufrang the Mighty | 40.1,23.9
+Underking Talonox | 76.7,53.7
+@jungle
+Ana'thek the Cruel | 44.3,45.0
+Bhag'thera | 49.6,24.0
+Captain Keelhaul | 29.3,88.3
+Captain Stillwater | 32.9,88.2
+Chucky "Ten Thumbs" | 40.0,58.2
+Colonel Kurzen | 49.9,4.0
+Gan'zulah | 23.4,8.1
+Gazban | 24.9,23.5
+Gorlash | 37.0,69.7
+Jon-Jon the Crow | 34.9,51.8
+King Mukla | 40.9,83.9
+Mai'Zoth | 52.9,27.6
+Maury "Club Foot" Wilkins | 35.3,51.3
+Mogh the Undying | 47.7,44.3
+Mok'rash | 23.3,72.1
+Mokk the Savage | 35.2,60.4
+Nezzliok the Dire | 23.5,9.5
+Sin'Dall | 32.2,17.4
+Tethis | 28.7,44.8
+@lochmodan
+Brawler | 34.6,90.6
+Chok'sul | 79.6,14.6
+Gnasher | 34.7,90.8
+Grawmug | 34.8,90.5
+@moonwood
+Chief Murgut | 56.7,64.1
+Dal Bloodclaw | 37.7,34.7
+Geltharis | 78.0,42.4
+Ilkrud Magthrull | 25.3,60.7
+Keeper Ordanus | 62.1,51.4
+Mavoris Cloudsbreak | 74.8,74.3
+Ran Bloodtooth | 54.7,79.6
+Shadethicket Oracle | 66.7,82.2
+Taneel Darkwood | 77.2,74.0
+Tideress | 48.7,70.6
+Uthil Mooncall | 78.0,72.7
+@mulgore
+Chief Sharptusk Thornmantle | 64.7,77.7
+@nagrand
+Bach'lor | 26.1,53.1
+Banthar | 41.4,61.6
+Gava'xi | 41.5,71.4
+Giselda the Crone | 71.2,82.4
+Gutripper | 31.0,31.0
+Mo'arg Master Planner | 23.6,34.6
+Mogor | 42.8,20.5
+Ortor of Murkblood | 30.8,42.4
+Tusker | 44.2,65.2
+Watoosun's Polluted Essence | 33.0,50.9
+@netherstorm
+Ar'kelos | 58.1,86.4
+Arcane Annihilator | 48.5,82.8
+Battle-Mage Dathric | 60.4,88.0
+Captain Arathyn | 27.3,65.2
+Captain Zovax | 57.1,35.7
+Cragskaar | 47.6,21.2
+Culuthas | 53.5,21.5
+Doomclaw | 50.7,57.2
+Dr. Boom | 35.0,59.6
+Forgemaster Morug | 36.1,26.4
+Markaru | 44.6,28.4
+Mutated Farahlon Lasher | 41.0,32.6
+Nexus-King Salhadaar | 53.6,42.4
+Overmaster Grindgarr | 26.8,35.8
+Overseer Azarad | 26.7,36.7
+Pentatharon | 42.5,72.8
+Rhonsus | 60.7,85.0
+Scrapped Fel Reaver | 26.5,78.7
+Silroth | 40.9,19.5
+Spellbinder Maryana | 51.3,81.2
+Spellreaver Marathelle | 55.8,76.9
+Summoner Kanthin | 57.4,67.4
+Tyrantus | 46.4,10.9
+Warp-Raider Nesaad | 28.3,79.6
+@peaks
+Gor'tesh | 39.3,55.3
+Krom'Grul | 79.7,47.4
+Magma Lord Bokk | 35.4,57.8
+@plague
+Cavalier Durgen | 55.2,23.6
+Huntsman Radley | 57.8,36.1
+Wandering Skeleton | 47.7,49.9
+@plains
+Garrick Padfoot | 57.5,48.3
+Goldtooth | 41.7,78.0
+Guard Roberts | 48.1,68.0
+Henze Faulk | 72.6,51.4
+Morgan the Collector | 71.1,80.6
+Princess | 69.7,79.6
+Surena Caledon | 71.0,80.8
+@redridge
+Bellygrub | 16.0,49.3
+Lieutenant Fangore | 80.2,37.1
+Morganth | 80.1,49.5
+Tharil'zun | 69.6,59.7
+Yowler | 27.7,21.4
+@searinggorge
+Clunk | 34.7,51.9
+Obsidion | 41.8,24.3
+Overmaster Pyron | 25.0,76.0
+Overseer Maltorius | 40.8,35.7
+Trade Master Kovic | 34.7,52.0
+@shadowmoon
+Alandien | 69.6,54.1
+Arvoar the Rapacious | 74.2,86.4
+Asghar | 39.6,29.3
+Barash the Den Mother | 70.5,84.4
+Chancellor Bloodleaf | 53.0,69.5
+Corok the Mighty | 52.9,69.6
+Crazed Murkblood Foreman | 72.6,89.7
+Eykenen | 51.2,52.8
+Felspine the Greater | 56.1,44.3
+Lakaan | 49.9,23.0
+Lothros | 28.3,50.0
+Makazradon | 22.7,35.3
+Morgroron | 23.3,38.0
+Netharel | 69.0,52.4
+Oronu the Elder | 57.2,32.9
+Overseer Ripsaw | 23.2,35.1
+Painmistress Gabrissa | 28.3,47.6
+Prophetess Cavrylin | 22.6,40.1
+Ruul the Darkener | 57.3,50.7
+Shadowlord Deathwail | 72.3,34.8
+Smith Gorlunk | 67.6,36.2
+Theras | 72.4,48.4
+Uvuros | 54.8,49.4
+Uylaru | 48.4,40.6
+Val'zareq the Conqueror | 51.6,64.9
+Varedis | 72.2,53.7
+Vhel'kur | 67.0,87.1
+Warbringer Razuun | 39.0,46.9
+Zandras | 58.0,49.1
+@sholazar
+Artruis the Heartless | 72.1,57.6
+Broodmother Slivina | 47.1,21.3
+Bythius the Flesh-Shaper | 69.7,38.1
+Farunn | 48.3,44.8
+Foreman Swindlegrin | 36.1,50.5
+Hailscorn | 70.0,34.0
+Meatpie | 36.1,50.5
+Pitch | 50.5,77.2
+Sapphire Hive Queen | 57.2,79.2
+Shango | 34.0,31.9
+Thalgran Blightbringer | 66.7,44.1
+Urgreth of the Thousand Tombs | 70.1,37.2
+Venomtip | 58.4,53.6
+@silithus
+Twilight Keeper Exeter | 16.0,85.8
+Twilight Keeper Havunth | 40.4,41.6
+Twilight Keeper Mayna | 26.3,36.6
+Twilight Marauder Morna | 57.6,17.9
+Twilight Prophet | 26.3,71.2
+Vyral the Vile | 72.4,15.6
+Whirling Invader | 21.9,32.0
+@silverpine
+Corrupt Minor Manifestation of Water | 38.8,44.3
+Dalin Forgewright | 47.6,85.6
+Grimson the Pale | 58.6,44.9
+Ivar the Foul | 51.5,13.9
+Valdred Moray | 44.6,84.7
+@snow
+High Chief Winterfall | 69.6,38.3
+Number Two | 67.2,72.6
+Scryer | 52.7,55.9
+Shy-Rotam | 49.5,9.7
+Ursius | 64.0,24.1
+@stormpeaks
+Archivist Mechaton | 37.5,46.5
+Athan | 56.4,52.1
+Duronn the Runewrought | 44.9,38.0
+Eisenfaust | 55.3,43.3
+Garhal | 45.4,69.1
+Gimorak | 49.0,46.6
+Halefnir the Windborn | 48.7,45.6
+Jormuttar | 54.7,60.8
+Overseer Syra | 45.2,71.0
+Sirana Iceshriek | 24.1,66.7
+The Iron Watcher | 53.6,37.9
+Tracker Thulin | 48.6,60.8
+Valduran the Stormborn | 24.3,52.2
+@swamp
+Jarquia | 94.8,52.1
+Mire Lord | 5.5,31.4
+Noboru the Cudgel | 55.7,34.4
+Ongeku | 65.1,22.0
+@teldrassil
+Lady Sathrah | 47.5,26.0
+Lord Melenas | 51.2,50.8
+Rageclaw | 45.5,58.6
+Sentinel Shaya | 57.2,63.5
+Ursal the Mauler | 38.8,79.8
+Vorlus Vilehoof | 47.2,63.6
+@terokkar
+Ashkaz | 49.1,16.9
+Ayit | 59.4,23.5
+Ironjaw | 65.5,34.9
+Kataru | 35.1,3.1
+Levixus | 39.6,71.3
+Lisaile Fireweaver | 67.8,53.3
+Mug'gok | 23.7,69.9
+Naphthal'ar | 43.5,22.1
+Stonegazer | 62.8,27.7
+Talonpriest Ishaal | 69.0,78.5
+Talonpriest Skizzik | 69.7,81.8
+Talonpriest Zellek | 68.6,74.4
+Teribus the Cursed | 46.9,70.5
+Torgos | 26.9,57.8
+Urdak | 31.6,42.1
+@thousandneedles
+Rok'Alim the Pounder | 25.7,42.2
+@tirisfal
+Captain Dargol | 52.8,26.4
+Captain Melrache | 79.5,25.1
+Captain Perrine | 51.2,67.8
+Captain Vachon | 78.8,56.1
+Deathguard Kel | 59.2,46.5
+Devlin Agamand | 47.3,40.8
+Gregor Agamand | 46.7,29.3
+Meven Korgal | 36.5,68.8
+Nissa Agamand | 49.7,36.3
+Thurman Agamand | 44.0,33.6
+@westfall
+Foreman Thistlenettle | 42.2,82.6
+Old Murk-Eye | 29.3,75.9
+@wetlands
+Axtroz | 81.8,48.2
+Balgaras the Foul | 62.5,28.4
+Captain Halyndor | 15.4,23.6
+First Mate Snellig | 13.8,30.2
+Gobbler | 18.1,39.8
+@zangarmarsh
+"Count" Ungula | 32.8,59.5
+Blacksting | 49.8,60.1
+Boss Grog'ak | 34.8,34.8
+Chieftain Mummaki | 23.8,26.7
+Mragesh | 42.2,41.4
+Overlord Gorefist | 18.4,7.8
+Rajah Haghazed | 65.1,68.7
+Rajis Fyashe | 65.2,40.9
+Sporewing | 78.0,45.4
+Terrorclaw | 22.3,45.8
+@zuldrak
+Algar the Chosen | 28.1,47.2
+Burr | 15.7,59.4
+Crusader Dargath | 25.1,51.6
+Darmuk | 29.7,51.4
+Malas the Corrupter | 61.0,78.0
+Prince Navarius | 32.5,63.8
+Prophet of Rhunok | 54.1,48.1
+Ragemane | 38.6,84.4
+Warlord Zol'Maz | 66.2,32.8
