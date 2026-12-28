@@ -6,8 +6,8 @@ import { FIRST_MOUNT, isMount, mountDef, type MountId, type MountKind } from '..
 import { loop, makeFigure, ready, request, type Figure, type MountKey } from './models';
 import { asset } from './asset';
 
-/** The tack's colours: its saddlecloth, the trim round it, leather, metal, fleece (or pelt, or bone edging), the hide of a beast painted in the strip itself, and on a swift one the gems. */
-interface Tack { cloth: number; trim: number; leather?: number; metal?: number; gem?: number; fleece?: number; hide?: number }
+/** The tack's colours: its saddlecloth, the trim round it, leather, metal, fleece (or pelt, or bone edging), and on a swift one the gems. */
+interface Tack { cloth: number; trim: number; leather?: number; metal?: number; gem?: number; fleece?: number }
 /** `plain`: a swift one in the ordinary set of tack. */
 interface MountLook { model: MountKey; tack: Tack; plain?: boolean }
 const BROWN = 0x8a5230, TAN = 0xb27a44, DUN = 0x5e4030, STEEL = 0x8a94a4, GOLD = 0xc8963a, BRONZE = 0x96704a, SILVER = 0xa4b0c0, BONE = 0xe6d8b8, PIPE = 0xd2d0c8;
@@ -30,18 +30,6 @@ export const MOUNT_LOOK: Record<MountId, MountLook> = {
   swifttimberwolf: L('mount_wolf_silver', 0x4a3a34, STEEL, { leather: 0x6a4430, metal: 0x5e5a58, fleece: 0xe0d8cc }), swiftbrownwolf: L('mount_wolf_brown', 0x5c6440, STEEL, { leather: 0x5c5a48, metal: 0x626c7a, fleece: 0xd8c4a0 }), swiftgreywolf: L('mount_wolf', 0x8a3a24, BRONZE, { leather: 0x7a4228, metal: 0x7c6248, fleece: 0xd2bc98 }),
   violetraptor: raptor('mount_raptor_violet'), emeraldraptor: raptor('mount_raptor_green'), redraptor: raptor('mount_raptor_red'), turquoiseraptor: raptor('mount_raptor_turquoise'),
   swiftblueraptor: L('mount_raptor_turquoise', 0x1c5a54, 0xd8a83a, { fleece: BONE }), swiftoliveraptor: L('mount_raptor_olive', 0x5a3494, 0xd048c8, { leather: DUN, fleece: 0xd0b8a0 }), swiftorangeraptor: L('mount_raptor_orange', 0x6e6a68, 0x1f5a4c, { leather: DUN, fleece: 0xb4aca0 }),
-  dunpackhorn: L('mount_packhorn_dun', 0xb4562c, 0x3c7c78, { leather: DUN, fleece: BONE }), slatepackhorn: L('mount_packhorn_slate', 0x2c6c7c, 0xd09a3c, { leather: BROWN, fleece: BONE }), umberpackhorn: L('mount_packhorn', 0x3c6a3c, 0xd8b060, { leather: DUN, fleece: BONE }),
-  sunpackhorn: L('mount_packhorn_dun', 0xc83c1c, 0xe8b83c, { leather: DUN, metal: 0xd89030, gem: 0xffe05a, fleece: BONE }), rainpackhorn: L('mount_packhorn_slate', 0x246ca4, 0xb8c8d0, { leather: DUN, metal: 0x7c98a8, gem: 0x5ae8ff, fleece: 0xe8f0f0 }), duskpackhorn: L('mount_packhorn', 0x5c2c74, 0xd08a4c, { leather: DUN, metal: 0x8c5c48, gem: 0xff6ab8, fleece: 0xe8d0c0 }),
-  bluepalemane: L('mount_grave', 0x34384c, 0x7c8494, { leather: 0x4c4040, gem: 0x4ab8ff }), greenpalemane: L('mount_grave', 0x3c4a38, 0x8c8a5c, { leather: 0x5c4a34, gem: 0x6aff6a }), redpalemane: L('mount_grave', 0x4c2c2c, 0x9c6c4c, { leather: 0x54382c, gem: 0xff6a2a }),
-  mourningpalemane: L('mount_grave', 0x242430, 0xb0b8c4, { leather: 0x3c3438, metal: 0x5c6470, gem: 0x9ad8ff }), vigilpalemane: L('mount_grave', 0xc8c0ac, 0xa8803c, { leather: 0x5c4838, metal: 0x6c5c48, gem: 0xffc84a }), requiempalemane: L('mount_grave', 0x54205c, 0xc09ad0, { leather: 0x40303c, metal: 0x685c78, gem: 0xd86aff }),
-  roseribbonwing: L('mount_heron', 0x8c2444, 0xe0a848, { leather: BROWN, fleece: 0xfae8e0, hide: 0xe08c98 }), azureribbonwing: L('mount_heron', 0x1c3c8c, 0xd8b050, { leather: DUN, fleece: 0xe0f0fa, hide: 0x4c94cc }), inkribbonwing: L('mount_heron', 0x3c2c5c, 0xc89040, { leather: DUN, fleece: 0xc8c0d4, hide: 0x40405a }),
-  dawnribbonwing: L('mount_heron', 0xd0482c, 0xf0c050, { leather: BROWN, metal: 0xe0a840, gem: 0xffe88a, fleece: 0xfff0d0, hide: 0xf0a860 }), jaderibbonwing: L('mount_heron', 0x146450, 0xe8c050, { leather: DUN, metal: 0xc8a048, gem: 0x6affc0, fleece: 0xe0f4e0, hide: 0x4cb08c }), pearlribbonwing: L('mount_heron', 0x6c8cc0, 0xd8b868, { leather: 0x6c6478, metal: 0xc0c8d8, gem: 0xb8a0ff, fleece: 0xffffff, hide: 0xe4e4ee }),
-  greyprismback: L('mount_crystal', 0x3c4c8c, 0xc8a050, { leather: BROWN, gem: 0x5ad8ff, fleece: BONE, hide: 0x7c849c }), sandprismback: L('mount_crystal', 0x7c3c5c, 0xd8b868, { leather: DUN, gem: 0xff9ad0, fleece: BONE, hide: 0xb89c78 }), mossprismback: L('mount_crystal', 0x34604c, 0xc89c50, { leather: DUN, gem: 0xa8ff7a, fleece: BONE, hide: 0x74866c }),
-  skyprismback: L('mount_crystal', 0x2458a8, 0xe0c068, { leather: DUN, metal: 0xa8b8d0, gem: 0x4ac8ff, fleece: 0xf0f0f0, hide: 0x6880a8 }), roseprismback: L('mount_crystal', 0x9c2c6c, 0xe8c078, { leather: DUN, metal: 0xc8a8b8, gem: 0xff6ac0, fleece: 0xfaf0f0, hide: 0x947c94 }), goldprismback: L('mount_crystal', 0x8c2c24, 0xf0c860, { leather: DUN, metal: 0xd0a850, gem: 0xffc83a, fleece: 0xfaf0d8, hide: 0x9c8468 }),
-  duskspirehorn: L('mount_kudu', 0x4c2c6c, 0xc89048, { leather: DUN, gem: 0x9ae0ff, fleece: 0xe0d8e8, hide: 0x5c5478 }), rustspirehorn: L('mount_kudu', 0x2c5c54, 0xd8b060, { leather: BROWN, gem: 0xffb04a, fleece: 0xf0dcc0, hide: 0xa8603c }), palespirehorn: L('mount_kudu', 0x8c3c2c, 0xc8a050, { leather: DUN, gem: 0x6ae0b0, fleece: 0xffffff, hide: 0xc8b898 }),
-  glassspirehorn: L('mount_kudu', 0x1c5c7c, 0xc87c48, { leather: DUN, metal: 0x78b8c0, gem: 0x7affff, fleece: 0xe8f8f8, hide: 0x54788c }), emberspirehorn: L('mount_kudu', 0x7c1c1c, 0xe8a83c, { leather: DUN, metal: 0xa8583c, gem: 0xff8a2a, fleece: 0xf0c8a0, hide: 0x5c3430 }), stormspirehorn: L('mount_kudu', 0x343c80, 0xc8d0e0, { leather: DUN, metal: 0x707c98, gem: 0xc89aff, fleece: 0xe0e4f0, hide: 0x808898 }),
-  browndrifttusk: L('mount_mammoth', 0x8c3024, 0xc89848, { leather: DUN, gem: 0xffc05a }), frostdrifttusk: L('mount_mammoth_frost', 0x28588c, 0xb8c4d0, { leather: DUN, gem: 0xffc05a, fleece: 0xf0f4f8 }), irondrifttusk: L('mount_mammoth', 0x3c4450, 0xa8703c, { leather: DUN, metal: 0x6c7480, gem: 0xff9a3a }), auroradrifttusk: L('mount_mammoth_frost', 0x1c6c6c, 0xd8c078, { leather: DUN, metal: 0x88a4b8, gem: 0x6affc8, fleece: 0xf4f8fa }),
-  brownrimepaw: L('mount_bear', 0x2c5c44, 0xc89848, { leather: DUN, gem: 0xffc05a }), whiterimepaw: L('mount_bear_white', 0x9c2c30, 0xc8a058, { leather: BROWN, gem: 0xffc05a, fleece: 0xb8a088 }), ironrimepaw: L('mount_bear', 0x5c2420, 0xa87848, { leather: DUN, metal: 0x687078, gem: 0xff9a3a, fleece: 0xc8b8a0 }), aurorarimepaw: L('mount_bear_white', 0x443880, 0xc8c8dc, { leather: DUN, metal: 0x7890b0, gem: 0x6affc8, fleece: 0xe0e4f0 }),
   // The rare ones, dropped (their census and table: the same briefs, and mobs/mount_charger's, _fel's, _bones', _kodo's and _tank's).
   zuliantiger: L('mount_sabre', 0x5c2c5c, 0xa8bca0, { leather: DUN, metal: 0x8fa890, gem: 0xc8d048 }), wintersabre: { ...L('mount_sabre_winter', 0x5c4630, SILVER, { leather: DUN }), plain: true }, wartiger: L('mount_sabre_war', 0x6c3048, 0xb08a80, { leather: DUN, metal: 0x8c6460, gem: 0xe82ac8 }),
   razzashiraptor: L('mount_raptor_moss', 0x9c2a2a, 0x2c9c94, { leather: DUN, fleece: BONE }), warraptor: L('mount_raptor_black', 0xa02430, 0xd0482c, { leather: DUN, fleece: BONE }),
@@ -71,25 +59,18 @@ export const KINDS: Record<MountKind, Kind> = {
   bones: { at: [0, 3.275, 0.216], high: 1.5, run: 'Gallop', pace: 1, astride: 1.15, foot: 'hoof', shadow: 1.5 },
   kodo: { at: [0, 4.51, 0.398], high: 1.85, run: 'Gallop', pace: 0.9, astride: 1.25, foot: 'hoof', shadow: 2 },
   tank: { at: [0, 1.4, 0.06], high: 1.35, idle: 'Silithid_Idle', run: 'Silithid_Walk', pace: 1.6, astride: 1.15, foot: 'paw', shadow: 1.8 },
-  packhorn: { at: [0, 4.51, 0.398], high: 1.85, run: 'Gallop', pace: 0.9, astride: 1.25, foot: 'hoof', shadow: 2 },
-  grave: { at: [0, 3.275, 0.216], high: 1.5, run: 'Gallop', pace: 1, astride: 1.15, foot: 'hoof', shadow: 1.5 },
-  heron: { at: [0, 1.401, 0.177], high: 1.6, run: 'Run', pace: 1.1, astride: 1.15, foot: 'paw', shadow: 1.3 },
-  kudu: { at: [0, 3.332, 0.218], high: 1.5, run: 'Gallop', pace: 1.05, astride: 1.15, foot: 'hoof', shadow: 1.5 },
-  mammoth: { at: [0, 4.266, -0.099], high: 2, run: 'Gallop', pace: 0.85, astride: 1.25, foot: 'hoof', shadow: 2.2 },
-  bear: { at: [0, 2.05, 0.019], high: 1.45, run: 'Gallop', pace: 1, astride: 1.2, foot: 'paw', shadow: 1.7 },
-  crystal: { at: [0, 4.259, 0.226], high: 1.95, run: 'Gallop', pace: 0.85, astride: 1.25, foot: 'hoof', shadow: 2.1 },
 };
 /** A swift one stands a little taller. */
 const SWIFT_TALL = 1.08;
 /** How far your hips' bone is over the beast's back: the saddle, and yourself (m). */
 const SEAT = 0.11;
 
-/** The strip its tack's corners pick from: a column a colour (mounts.py: cloth, trim, leather, metal, dark, gem, fleece, hide),
+/** The strip its tack's corners pick from: a column a colour (mounts.py: cloth, trim, leather, metal, dark, gem, fleece, spare),
  *  dark at the foot to light at the top. */
 function tackTexture(t: Tack): THREE.CanvasTexture {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d')!, css = (x: THREE.Color) => `#${x.getHexString()}`;
-  [t.cloth, t.trim, t.leather ?? BROWN, t.metal ?? STEEL, 0x34343c, t.gem ?? 0x5ab0ff, t.fleece ?? 0xe4d6bc, t.hide ?? 0x808080].forEach((hex, k) => {
+  [t.cloth, t.trim, t.leather ?? BROWN, t.metal ?? STEEL, 0x34343c, t.gem ?? 0x5ab0ff, t.fleece ?? 0xe4d6bc, 0x808080].forEach((hex, k) => {
     const base = new THREE.Color(hex), ramp = g.createLinearGradient(0, 0, 0, 64);
     ramp.addColorStop(0, css(base.clone().lerp(new THREE.Color(0xfff4e0), 0.3))); ramp.addColorStop(0.4, css(base)); ramp.addColorStop(1, css(base.clone().multiplyScalar(0.22)));
     g.fillStyle = ramp; g.fillRect(k * 8, 0, 8, 64);
