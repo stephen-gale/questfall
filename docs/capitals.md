@@ -99,6 +99,8 @@ half a dozen of the game's best-known buildings. Laid out from `WorldMap-Stormwi
 The heroes, and Champions' Hall's two knights, are the players' own figures in the game's armour, posed and written out by `scripts/statues.mjs <dir>`, then carved in one stone by `carve` (run the Blender script with `STATUES=<dir>`; what it wrote is with the sources).
 Behind the walls lies `yard` (`capitalLook.ts`), seen where a wall turns to glass. Its water is `pools`, a bridge is `open` ground over one; `lm_sw_roof_*` are the houses' upper storeys behind the walls.
 
+**Where its water is** (Steve 2026-12-28; tested in `capitals.test.ts`): the sea only along the west, off the harbour and Lion's Rest, a lake under the Valley of Heroes, and the canals; everywhere else a wall and Elwynn's grass, on ground 1.45 m below the paving (`YARD`, `capital_rim.py`; the sixth number of a `trees` row). Its walls stand tall only along the north of a place, where you see their faces; round the rest is a battlement you see over.
+
 | District | Ours (`lm_sw_*`) | Pictures | What it shows | Verdict |
 |---|---|---|---|---|
 | Valley of Heroes | `turalyon`, `khadgar`, `danath`, `alleria`, `kurdran` | `Turalyon`, `Archmage_Khadgar_of_the_Kirin_Tor`, `Danath`, `Alleria`, `Kurdran`, `The_Valley_of_Heroes`, `Valleyofheroes` | grey stone on eight-sided plinths close by the causeway: his book and sword; a staff; a greatsword on his back, bald; a hawk on her raised hand, her bow low; a hammer raised (no gryphon) | matches |

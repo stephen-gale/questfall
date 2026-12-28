@@ -69,6 +69,7 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 | Flat doorways, water and fire; solid beams of light | Flat colours were left as modelled | `scripts/doorways.mjs` and `surfaces.mjs` after any new model; light is a row in `LIGHT` |
 | Wood drawn plain, leaves drawn as roof tiles | Its name wasn't known to the painter | `matter.py`, `paintRole`: look at `surfaces.mjs sheet` |
 | Floors meeting along a ruled line (Stormwind's districts, 54 dungeons, ploughed fields, paving behind four cities' walls) | Each floor was looked at alone, never the place where two meet | They wear into each other (`melt`, `floorSeams`), and `seams.test.ts` checks every dungeon and city. Picture the borders too, not only the middles |
+| Water all round Stormwind, when WoW's sea is only off its harbour | The districts were set beside WoW's map, never what lies outside them | A city's outside (sea, land, cliff) is checked against WoW's map on every side, and Stormwind's is tested (`capitals.test.ts`) |
 | Styles that clashed | Textured packs were mixed in | The flat look is kept |
 
 ### Standing right in the world

@@ -1,6 +1,6 @@
 // The capitals besides Stormwind and Orgrimmar (docs/capitals.md): each works like home, and flying between them changes nothing else.
 import { describe, expect, it } from 'vitest';
-import { capitalModel, CODE, hallAt, outOfCapital, TRAINERS, wardOf } from './capitals';
+import { capitalModel, CODE, hallAt, outOfCapital, poolOf, TRAINERS, wardOf } from './capitals';
 import { CLASSES } from './loot';
 import { townWay } from './nav';
 import { capitals, newGame, step, trainerOf } from './sim';
@@ -86,6 +86,12 @@ describe('Stormwind (Steve 2026-12-28: "Ensure stormwind looks like stormwind")'
       dwarven: ['lm_sw_forge', 'lm_sw_tram', 't_archery_asw'], keep: ['lm_sw_keep', 't_library_asw'], oldtown: ['lm_sw_si7', 'lm_sw_champions', 't_barracks_asw', 't_tavern_asw'], mage: ['t_sanctum_asw', 't_hall_asw', 't_home_recluse_sw'], park: ['lm_sw_lionsrest', 't_grove_asw'], harbour: ['lm_sw_lion', 'lm_sw_ship'] };
     for (const [ward, kinds] of Object.entries(IN)) for (const k of kinds) { const p = t.pieces.find(q => q.kind === k)!; expect(p, k).toBeTruthy(); expect(wardOf('kingsreach', p.x - t.x, p.z - t.z), k).toBe(ward); if (!/ship|khadgar|alleria|kurdran|danath/.test(k)) expect(there(p, 12), k).toBe(true); }
     expect(t.pieces.some(p => p.kind === 'lm_sw_stockade')).toBe(true); expect(t.folk.filter(f => f.job === 'guard').length).toBeGreaterThanOrEqual(10); // (its guards, at the great doors and walking the streets: Steve 2026-12-27)
+  });
+  it('has the sea only along its harbour side, a lake under the Valley of Heroes and canals between; land and walls elsewhere (Steve 2026-12-28)', () => {
+    const wet = (x: number, z: number) => poolOf('kingsreach', x, z);
+    for (const z of [-60, -40, -20, 0]) expect(wet(-80, z), `the sea at ${z}`).toBe(true);
+    for (const z of [45, 60, 75]) for (const x of [-10, 20]) expect(wet(x, z), `the lake at ${x}, ${z}`).toBe(true);
+    for (const [x, z] of [[-60, 40], [-40, 42], [45, 40], [60, 40], [80, 10], [80, -30], [-30, -60], [20, -58], [60, -52]]) expect(wet(x, z), `land at ${x}, ${z}`).toBe(false);
   });
 });
 
