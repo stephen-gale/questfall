@@ -25,12 +25,13 @@ interface CapitalLook {
   /** Each of its districts' own paving, where they differ (`wards` in its plan): what it's laid with and stained with;
    *  `cobbled`: grass, its streets cobbled over it. Where two meet they run into one another (`SEAM`). */
   wards?: Record<string, { paved: [Paving, colour: number]; stain: number; cobbled?: boolean }>;
-  map: { open: string; edge: string; rock: string };
+  /** Its map's colours (`water`: its canals and pools, where they're drawn). */
+  map: { open: string; edge: string; rock: string; water?: string };
 }
 export const CAPITAL_LOOKS: Record<Capital, CapitalLook> = {
   // Stormwind: grey cobbles about the Trade District, pale flags up the Valley of Heroes and before the Keep, dark brick
   // in Old Town, russet in the Dwarven District, pale stone round the Cathedral, lawns and cobbled lanes in the Mage Quarter and by Lion's Rest.
-  kingsreach: { paved: ['slabs', 0xa8a49c], stain: 0x8a8680, street: 0x9a9690, drop: 1.6, yard: ['turf', 0x5e7e40], map: { open: '#b4ae9e', edge: '#3f78b4', rock: '#4a5a44' }, wards: {
+  kingsreach: { paved: ['slabs', 0xa8a49c], stain: 0x8a8680, street: 0x9a9690, drop: 1.6, yard: ['turf', 0x5e7e40], map: { open: '#b4ae9e', edge: '#7c8088', rock: '#4f6a3c', water: '#3f78b4' }, wards: {
     valley: { paved: ['slabs', 0xa6a8ac], stain: 0x8c8e94 }, stockade: { paved: ['slabs', 0x9c9a94], stain: 0x7c7a74 }, trade: { paved: ['bricks', 0x989a9e], stain: 0x7c7e84 },
     oldtown: { paved: ['bricks', 0x8c6a58], stain: 0x6c5448 }, keep: { paved: ['slabs', 0xa8aab0], stain: 0x8c8e96 }, dwarven: { paved: ['bricks', 0xa0684c], stain: 0x7a5442 },
     cathedral: { paved: ['slabs', 0xb6bcc0], stain: 0x98a0a8 }, harbour: { paved: ['slabs', 0xa49c8e], stain: 0x847c70 }, park: { paved: ['turf', 0x6a8a44], stain: 0x587838, cobbled: true }, mage: { paved: ['turf', 0x64863e], stain: 0x527434, cobbled: true } } },

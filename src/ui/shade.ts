@@ -61,7 +61,7 @@ export function shadesOf(kinds: { kind: string; parts: Part[]; props: Prop[] }[]
   for (const { kind, parts, props } of kinds) {
     if (/^dg_[a-z]+_wall/.test(kind)) { // (the dark along a wall's foot: each length's meets its neighbours', half and half)
       const f = footOf(kind, parts);
-      for (const p of props) { const c = Math.cos(p.rot), s = Math.sin(p.rot), x = f.x * p.scale, z = f.z * p.scale; (out.get('box') ?? out.set('box', []).get('box')!).push(new THREE.Matrix4().compose(new THREE.Vector3(p.x + x * c + z * s, laid ? LAID : 0.03, p.z - x * s + z * c), q.setFromAxisAngle(up, p.rot), new THREE.Vector3(f.w * p.scale * 1.2, 1, f.d * p.scale + 1.5))); }
+      for (const p of props) { const c = Math.cos(p.rot), s = Math.sin(p.rot), x = f.x * p.scale, z = f.z * p.scale; (out.get('box') ?? out.set('box', []).get('box')!).push(new THREE.Matrix4().compose(new THREE.Vector3(p.x + x * c + z * s, (laid ? LAID : 0.03) + (p.y ?? 0), p.z - x * s + z * c), q.setFromAxisAngle(up, p.rot), new THREE.Vector3(f.w * p.scale * 1.2, 1, f.d * p.scale + 1.5))); }
       continue;
     }
     if (NONE.test(kind) || kind.startsWith('hall_') || (kind.startsWith('dg_') && /_(floor|wall|low|block|rock|thorn|torch|cracks|puddle|pool|slime|drift|planks|rails|straw|bedroll|furs|ruin)/.test(kind))) continue; // (nor a dungeon's walls, or what lies flat)
@@ -72,7 +72,7 @@ export function shadesOf(kinds: { kind: string; parts: Part[]; props: Prop[] }[]
       const w = f.w * p.scale * grow + pad, d = f.d * p.scale * grow + pad; if (Math.max(w, d) > 14) continue;
       if (shape === 'leaf') { if (crowns.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < Math.min(6, w * 1.1))) continue; crowns.push([p.x, p.z]); }
       const lean = Math.min(SHADE.most, h * (shape === 'leaf' ? 1 : 0.6)), c = Math.cos(p.rot), s = Math.sin(p.rot), ox = f.x * p.scale, oz = f.z * p.scale;
-      const m = new THREE.Matrix4().compose(new THREE.Vector3(p.x + ox * c + oz * s + SHADE.lean[0] * lean, laid ? LAID : 0.03, p.z - ox * s + oz * c + SHADE.lean[1] * lean), q.setFromAxisAngle(up, p.rot), new THREE.Vector3(w, 1, d));
+      const m = new THREE.Matrix4().compose(new THREE.Vector3(p.x + ox * c + oz * s + SHADE.lean[0] * lean, (laid ? LAID : 0.03) + (p.y ?? 0), p.z - ox * s + oz * c + SHADE.lean[1] * lean), q.setFromAxisAngle(up, p.rot), new THREE.Vector3(w, 1, d));
       (out.get(shape) ?? out.set(shape, []).get(shape)!).push(m);
     }
   }
