@@ -3,7 +3,7 @@
 // and what each is made of is hairStyles.ts. This is the kit that makes them: the figure's own hair is taken off, and a style laid on its bare
 // head, measured for each race (skulls.ts), as a cap of hair to a hairline with locks, braids, knots and bands over it.
 import * as THREE from 'three';
-import { headOf, onHead, toHead } from './faces';
+import { coloursAt, headOf, onHead, toHead } from './faces';
 import type { Figure } from './models';
 import { keepPaint } from './paint';
 import { SKULLS } from './skulls';
@@ -181,13 +181,13 @@ export function dressHair(f: Figure, race: string, woman: boolean, style: Style 
 /** What a race's face was modelled with, taken off for a style of its own: beards and tendrils, a Troll's tusks, a Tauren's beard (and his ring, unless it's kept). */
 const cleared = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 export function dressFace(f: Figure, race: string, woman: boolean, m: Made, ring = false) {
-  f.body.getObjectByName('Race_Beard')?.removeFromParent();
+  if (!woman) f.body.getObjectByName('Race_Beard')?.removeFromParent();
   const [head] = headsOf(f).sort((a, b) => b.geometry.getAttribute('position').count - a.geometry.getAttribute('position').count); if (!head) return;
-  if (race === 'troll' || race === 'tauren' && !woman) {
+  if (race === 'troll' || !woman && (race === 'tauren' || race === 'gnome')) {
     let g = cleared.get(head.geometry);
     if (!g) {
       g = head.geometry.clone(); const uv = g.getAttribute('uv'), p = g.getAttribute('position'), x = g.getIndex()!, keep: number[] = [], by = toHead(head), v = new THREE.Vector3();
-      for (let i = 0; i < x.count; i += 3) { const a = x.getX(i), cell = `${Math.floor(uv.getX(a) * 8)},${Math.floor(uv.getY(a) * 4)}`; v.fromBufferAttribute(p, a).applyMatrix4(by); if (race === 'troll' ? cell === '6,3' : (cell === '2,3' && (!ring || v.y < -0.12)) || cell === '1,0' && v.y < 0.12 && v.z > 0.1 && Math.abs(v.x) < 0.25) continue; keep.push(a, x.getX(i + 1), x.getX(i + 2)); }
+      for (let i = 0; i < x.count; i += 3) { const a = x.getX(i), cell = `${Math.floor(uv.getX(a) * 8)},${Math.floor(uv.getY(a) * 4)}`; v.fromBufferAttribute(p, a).applyMatrix4(by); if (race === 'troll' ? cell === '6,3' : race === 'gnome' ? /^[01],3$/.test(cell) && v.y < 0.4 && v.z > 0.1 : (cell === '2,3' && (!ring || v.y < -0.12)) || cell === '1,0' && v.y < 0.12 && v.z > 0.1 && Math.abs(v.x) < 0.25) continue; keep.push(a, x.getX(i + 1), x.getX(i + 2)); }
       g.setIndex(keep); if (!ring) cleared.set(head.geometry, g);
     }
     head.geometry = g;
@@ -208,7 +208,11 @@ function hung(f: Figure, m: THREE.SkinnedMesh, made: Made, name: string, hair = 
     const g = onHead(m, 1, made.pos, made.uv, made.index), n = made.pos.length / 3; g.setAttribute('hairAt', new THREE.BufferAttribute(new Float32Array(made.run), 4));
   const face = f.body.getObjectByName('Face') as THREE.SkinnedMesh | undefined, y = face?.geometry.getAttribute('paintY'); if (y) { g.setAttribute('paintY', new THREE.BufferAttribute(new Float32Array(n).fill(y.getX(Math.floor(y.count * 0.3))), 1)); g.setAttribute('paintP', g.getAttribute('position').clone()); }
   const from = m.material as THREE.MeshStandardMaterial, mat = from.clone(); mat.userData.hair = hair;
-  if (made.dyes.length) { const c = new Float32Array(n * 3).fill(1), of = new THREE.Color(); for (const [a, b, hex] of made.dyes) { of.set(hex); of.g *= 1.25; of.b *= 2.1; /* (the ties' own ivory taken out) */ for (let i = a; i < b; i++) of.toArray(c, i * 3); } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); mat.vertexColors = true; }
+  if (made.dyes.length) { const c = new Float32Array(n * 3).fill(1), of = new THREE.Color(), under = new THREE.Color(), bases = new Map<string, number[]>();
+    for (const [a, b, hex] of made.dyes) { // (the atlas's own colour there taken out)
+      of.set(hex); const u = made.uv[a * 2], v = made.uv[a * 2 + 1], cell = `${Math.floor(u * 8)},${Math.floor(v * 4)}`; let base = bases.get(cell); if (!base) { const [q] = coloursAt(from.map, [u, v]); under.setRGB((q?.[0] ?? 255) / 255, (q?.[1] ?? 255) / 255, (q?.[2] ?? 255) / 255, THREE.SRGBColorSpace); bases.set(cell, base = under.toArray().map(k => 1 / Math.max(0.03, k))); }
+      of.setRGB(of.r * base[0], of.g * base[1], of.b * base[2]); for (let i = a; i < b; i++) of.toArray(c, i * 3);
+    } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); mat.vertexColors = true; }
   mat.side = THREE.DoubleSide; keepPaint(mat); f.materials.push(mat);
   const mesh = new THREE.SkinnedMesh(g, mat); mesh.name = name; mesh.bind(m.skeleton, m.bindMatrix); mesh.position.copy(m.position); mesh.quaternion.copy(m.quaternion); mesh.scale.copy(m.scale); mesh.castShadow = true; mesh.frustumCulled = m.frustumCulled; m.parent!.add(mesh); return mesh;
 }

@@ -9,7 +9,7 @@ import { keepPaint } from './paint';
 
 /** `lip`: a moustache, and how far its ends hang by the mouth (m); `join`: it runs down into the beard; `chin`: half the chin's beard, in columns of the
  *  face (its mouth is 12); `cheeks`: along the jaw and up to the ears; `hang`: how far below the chin; `point`: how much it narrows to its end; `out`: how far it leans off his breast as it falls (a dwarf's stands out further than a man's). */
-export interface Shell { /** The row a chin's beard starts at, if not close under the lip. */ top?: number; /** Whiskers down before the ears to this row; and up the cheeks from this column to this row, the chin left bare. */ burns?: number; chops?: readonly [from: number, foot: number];  lip?: number; join?: boolean; chin?: number; cheeks?: boolean; hang?: number; point?: number; thick?: number; out?: number }
+export interface Shell { /** How much broader it grows as it falls. */ wide?: number; /** The row a chin's beard starts at, if not close under the lip. */ top?: number; /** Whiskers down before the ears to this row; and up the cheeks from this column to this row, the chin left bare. */ burns?: number; chops?: readonly [from: number, foot: number];  lip?: number; join?: boolean; chin?: number; cheeks?: boolean; hang?: number; point?: number; thick?: number; out?: number }
 export const STYLES = {
   full: { lip: 0.05, join: true, chin: 15, cheeks: true, hang: 0.06, point: 0.25 },
   long: { lip: 0.07, join: true, chin: 15, cheeks: true, hang: 0.22, point: 0.5, thick: 1.15 },
@@ -161,7 +161,7 @@ export function grown(grid: Grid, s: Shell): { P: number[]; U: number[]; I: numb
     if (s.chin) m = Math.max(m, Math.min(y - (s.top ? deep(s.top) : deep(32.4) + (a < 2.5 || a > 11 ? 0 : 0.012)) + rag * 0.4, (s.chin + (s.join ? 2.5 : 0) - a) * wide + (v > 36 ? 0.01 : 0), deep(43) - y));
     if (s.cheeks) { const top = a < 16 ? deep(32.4) : a < 25 ? deep(31 - (a - 16) * 1.1) : deep(21 - (a - 25) * 1.6); m = Math.max(m, Math.min(y - top + rag, (a - 11.8) * wide, deep(42.4) - y, (31.6 - a) * wide)); }
     if (s.chops) { const [from, foot] = s.chops, top = a < 16 ? deep(31.5) : a < 25 ? deep(30.5 - (a - 16) * 1.05) : deep(21 - (a - 25) * 1.6); m = Math.max(m, Math.min(y - top + rag, (a - from) * wide - rag * 0.5, deep(foot) - y - rag, (31.6 - a) * wide)); }
-    if (s.burns) m = Math.max(m, Math.min(y - deep(21 - (a - 25) * 1.6) + rag, (a - 24.5) * wide - rag * 0.3, deep(s.burns) - y - rag, (31.6 - a) * wide));
+    if (s.burns) m = Math.max(m, Math.min(y - deep(21 - (a - 25) * 1.6) + rag, (a - 25 - Math.max(0, v - 24) * 0.42) * wide - rag * 0.3, deep(s.burns) - y - rag, (31.6 - a) * wide));
     return m;
   };
   const pos: number[] = [], uv: number[] = [], inOf: number[] = [], index: number[] = [], p = new THREE.Vector3(), n = new THREE.Vector3(), chin = deep(38), reach = (s.chin ?? 0) + (s.cheeks || s.chops ? 11 : s.join ? 3 : 0);
@@ -169,7 +169,7 @@ export function grown(grid: Grid, s: Shell): { P: number[]; U: number[]; I: numb
     const x = c - mid, m = inside(x, v, i), full = Math.min(1, Math.max(0, m / 0.028)), lock = Math.abs(Math.sin(x * 0.62 + 0.5 * Math.sin(v * 0.5 + x * 0.3))), up = m < 0 ? -0.012 : T * Math.sqrt(1 - (1 - full) ** 2) * (0.72 + 0.28 * lock) - 0.003;
     point(points, c, v, p); point(normals, c, v, n).normalize(); p.addScaledVector(n, up);
     const h = s.hang ? smooth(deep(33.5), chin, down[i]) * (1 - smooth(chin + 0.01, deep(43), down[i])) * full : 0;
-    if (h) { const out = Math.min(1, Math.abs(x) / Math.max(1, reach)), L = s.hang! * (1 - 0.65 * out * out) * (0.72 + 0.28 * lock) + 0.02; p.y -= L * h; p.z += L * h * (s.out ?? 0.22); p.x *= 1 - (s.point ?? 0) * h ** 1.5; }
+    if (h) { const out = Math.min(1, Math.abs(x) / Math.max(1, reach)), L = s.hang! * (1 - 0.65 * out * out) * (0.72 + 0.28 * lock) + 0.02; p.y -= L * h; p.z += L * h * (s.out ?? 0.22); p.x *= (1 + (s.wide ?? 0) * Math.min(1, h * 1.6)) * (1 - (s.point ?? 0) * h ** 1.5); }
     pos.push(p.x, p.y, p.z); uv.push(c * wide / 0.2, (down[i] + (h ? s.hang! * h : 0)) / 0.3); inOf.push(m);
   } });
   for (let r = 0; r < V.length - 1; r++) for (let c = 0; c < cols - 1; c++) { const a = r * cols + c, b = a + 1, d = a + cols, e = d + 1; if (Math.max(inOf[a], inOf[b], inOf[d], inOf[e]) <= 0) continue; if (c < mid) index.push(a, d, e, a, e, b); else index.push(a, d, b, b, d, e); }
