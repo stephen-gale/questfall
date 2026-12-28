@@ -5,6 +5,7 @@ import type { MarkKind } from './landmarks';
 import type { QuestDef, QuestId } from './talents';
 import type { WildKind } from './world';
 import { peoplesOf } from './peoples';
+import { VILLAIN_STORY } from './villains';
 import { CITY_NAMES, type Faction } from './sides';
 
 /** Someone who gives quests: their name (title first) and the figure they're drawn as (a townsfolk model). */
@@ -868,8 +869,7 @@ export const STORY: Partial<Record<QuestId, [string, string]>> = {
   dispatch: ['This dispatch must reach {to} at {mark}, and it can\'t wait. Be quick, {name}.', 'Urgent, is it? Let\'s see... Oh. Oh, that\'s bad. Tell {settlement} I\'ll hold here as long as I can.'],
   provisions: ['{to} has been holding out at {mark} with nothing but stale bread. Take this sack of provisions to them, would you?', 'Food! Real food! You\'re a lifesaver. Tell them back in {settlement} I owe them one.'],
   poultice: ['{to} was wounded out at {mark} and can\'t make it back. Take this poultice to them, quick as you can.', 'Ah, that\'s better already. Thank you. I\'ll be back on my feet before long.'],
-  wantedEdric: ['There\'s a price on Edric Vane\'s head. He leads the Defias raids on our farms, and he\'s holed up by the old windmill with one of his cutthroats watching his back. Bring me his head, {name}.', 'Edric Vane, at last. The farmers will sleep easier tonight. Here, the bounty\'s yours.'],
-  wantedSilas: ['Silas Dunmore robbed his last caravan and left no one alive to tell of it. He hides out in the old ruins with a bandit at his side. Bring me his signet as proof.', 'His signet. So he\'s finally paid for it. The bounty is yours, {name}.'],
+  ...VILLAIN_STORY,
   letters: ['These letters have been waiting for {to}, out at {mark}. Word from home. Would you take them?', 'Letters! From home! Thank you. Safe travels back to {settlement}.'],
 };
 
@@ -883,7 +883,7 @@ const ONWARD = [
 /** What a giver says while their quest isn't done yet. */
 const WAIT: Record<QuestDef['kind'], string> = {
   collect: 'Have you got them yet? Keep at it.', slay: 'Not done yet? There are still plenty of them out there.', boss: 'Not yet? I\'d know if it were done. We all would.',
-  gather: 'Not all of them yet? Keep looking, they\'re out there.', use: 'Not done yet? Off you go, {name}.', deliver: '', explore: 'Seen it yet? It\'s marked on your map.', wanted: 'Still breathing, is he? The bounty stands.',
+  gather: 'Not all of them yet? Keep looking, they\'re out there.', use: 'Not done yet? Off you go, {name}.', deliver: '', explore: 'Seen it yet? It\'s marked on your map.', wanted: 'Not done yet? Go carefully, {name}.',
 };
 
 /** What the Death Knight's own say, where another giver would speak otherwise (risen.ts). */

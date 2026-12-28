@@ -1,13 +1,13 @@
 // Gear: what drops, from what, and what it does.
 import { describe, expect, it } from 'vitest';
-import { zoneQuests, objectives, setStyle } from './sim';
+import { setStyle } from './sim';
 import { mobScale } from './talents';
 import { baseName, CLASSES, LOOT, SUFFIXES, armourFor, bracketOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, setTier, upgradeItem, usable, type Item } from './loot';
 import { zone, zoneSeed } from './world';
 import { riftSpot } from './rifts';
 import type { Input } from './types';
 import { FIELD, ARPG, JUNK, MONEY, ENEMIES, SPREAD, WANDER, type EnemyType } from './tuning';
-import { newGame, C3, CI, O, arena, run, secs, kill, take, there } from './testkit';
+import { C3, CI, O, arena, run, secs, kill } from './testkit';
 
 describe('gear', () => {
   it('no two-handed weapons drop before level 20, when you can use them', () => {
@@ -174,24 +174,6 @@ describe('gear', () => {
     }
     expect(coins).toBeGreaterThan(60 * MONEY.coinChance * 0.7);
     for (let seed = 1; seed <= 20; seed++) { const s = arena(['wolf', 0, -1.2]); s.seed = seed; expect(kill(s).events.some(e => e.type === 'coin')).toBe(false); }
-  });
-  it('a Wanted quest: the outlaw and his guard stand by his landmark as you come near; slain, his quest done (Steve 2026-12-18)', () => {
-    const s = there(take(newGame(3), 'wantedEdric', 0, 'westfall'), 'westfall'); s.enemies = [];
-    const m = zone(s.worldSeed).marks!.find(m => m.kind === 'windmill')!; // (the Jansen Steading's, in Westfall)
-    s.player.pos = { x: m.x + 30, z: m.z };
-    let r = run(s, 2);
-    const o = r.s.enemies.find(e => e.named === 'Edric Vane')!;
-    expect(o).toBeTruthy();
-    expect(r.s.enemies.filter(e => e.camp === o.camp)).toHaveLength(2);
-    expect(Math.hypot(o.pos.x - m.x, o.pos.z - m.z)).toBeLessThan(m.r + 20);
-    expect(objectives(r.s).some(p => Math.hypot(p.x - o.pos.x, p.z - o.pos.z) < 1)).toBe(true);
-    // Slain: the quest's done.
-    r.s.player.pos = { x: o.pos.x, z: o.pos.z - 1.2 }; r.s.enemies = [o, ...r.s.enemies.filter(e => e !== o)];
-    for (const e of r.s.enemies) e.state = 'chase';
-    const k = kill(r.s);
-    expect(k.events.some(e => e.type === 'questItem' && e.id === 'wantedEdric')).toBe(true);
-    expect(k.s.givers[0].status).toBe('done');
-    expect(zoneQuests(newGame(3), 'westfall').some(q => q.id === 'wantedEdric')).toBe(true); expect(zoneQuests(newGame(3), 'redridge').some(q => q.id === 'wantedEdric')).toBe(false);
   });
   it('cleared camps sometimes give a green, as the last of them falls: on the ground in its light, yours as you walk over it', () => {
     let drops = 0;

@@ -203,3 +203,36 @@ def crystalback(rig):
             p = V((0.3 * s, y + 0.12 * abs(s), 4.12 - 0.16 * abs(s) - 0.1 * max(0, y - 0.9))); d = (Z + Y * 0.35 + X * s * 0.7).normalized(); l = (0.72 if not s else 0.45) * (0.8 + 0.4 * R.random()); path(P, [p - d * 0.25, p + d * l * 0.1, p + d * l * 0.7, p + d * l], [0.13, 0.17, 0.12, 0.0], X if s == 0 else Y, GEM, trunk(p), sides=6, g0=0.45, g1=1.0)
     tb = [K.seg(f'Tail{i}')[0] for i in range(1, 7)]; path(P, tb, [0.14, 0.11, 0.085, 0.07, 0.06, 0.05], X, HIDE, [[(f'Tail{i}', 1.0)] for i in range(1, 7)], sides=8, g0=0.5, g1=0.5); ball(P, tb[-1] - Z * 0.12, 0.13, DARK, [('Tail6', 1.0)], (0.8, 0.8, 1.7), None, 8, 6, 0.5)
     return P, (H, HF, UP, HS)
+
+def kudu(rig):
+    """Outland's, on the horse's rig: a slim antelope with corkscrew horns, a dewlap, pale bands down its flanks and a fan of a tail."""
+    P = Part('coat'); HW = [('Head', 1.0)]; H = K.seg('Head')[0]; HF = V((0, -0.8, -0.6)).normalized(); UP = X.cross(HF); UP = UP if UP.z > 0 else -UP; HS = 1.05; hp = lambda f, x, u: H + (HF * f + X * x + UP * u) * HS
+    trunk = near_bones(['Back', 'Torso', 'Torso2', 'Torso3', 'Neck1', 'Neck2', 'Neck3', 'FrontUpperLeg.L', 'FrontUpperLeg.R', 'BackLeg.L', 'BackLeg.R', 'BackUpperLeg.L', 'BackUpperLeg.R'])
+    B_ = [((0, 1.1, 2.85), 0.58, 0.95, 1.0, 1.0), ((0, 0.45, 2.72), 0.56, 0.95, 1.2, 0.95), ((0, -0.3, 2.68), 0.6, 0.95, 1.15, 1.05), ((0, -0.95, 2.75), 0.64, 0.9, 1.0, 1.1)] + rope((0, -1.2, 3.0), (0, -2.35, 4.1), 0.44, 0.23, 10, 0.78)
+    for s in (1, -1): B_ += [((0.32 * s, -1.15, 2.4), 0.4, 0.72, 1.0, 1.3), ((0.33 * s, 1.1, 2.55), 0.5, 0.75, 1.1, 1.25)] + rope((0.42 * s, -1.33, 2.0), (0.42 * s, -1.4, 1.25), 0.23, 0.14) + rope((0.42 * s, 1.08, 2.0), (0.42 * s, 1.82, 1.4), 0.3, 0.15)
+    solid(P, 'hide', B_, HIDE, trunk, lambda p: 0.42 + 0.35 * sm((p.z - 1.9) / 1.4), ratio=0.06)
+    solid(P, 'head', [(hp(0.0, 0, 0), 0.27 * HS, 0.9, 1.1, 0.95), (hp(0.3, 0, 0.0), 0.2 * HS, 0.9, 1.3, 0.95)] + [(hp(0.48 + 0.12 * i, 0, -0.03 - 0.01 * i), (0.15 - 0.012 * i) * HS, 0.95, 1.1, 1.0) for i in range(4)], HIDE, HW, lambda p: 0.75 - 0.3 * sm(((p - H).dot(HF) / HS - 0.6) / 0.25), 0.03, 0.16, 0.03)
+    ball(P, hp(0.92, 0, -0.03), 0.1 * HS, DARK, HW, (1.0, 0.7, 0.8), None, 9, 6, 0.3)
+    for s in (1, -1):
+        ball(P, hp(0.24, 0.19 * s, 0.06), 0.06 * HS, DARK, HW, (0.5, 1.2, 1), None, 9, 6, 0.1); ball(P, hp(0.24, 0.215 * s, 0.065), 0.03 * HS, GEM, HW, g=0.95, seg=7, rings=5)
+        path(P, curve(hp(-0.06, 0.2 * s, 0.12), X * s * 1.0 + UP * 0.35 - HF * 0.35, 0.62, -UP * 0.12, 6), [0.05, 0.12, 0.15, 0.13, 0.08, 0.0], UP, HIDE, HW, flat=0.3, sides=8, g0=0.5, g1=0.85)
+        n = 34; ax = lambda t: hp(0.05, 0.1 * s, 0.2) + UP * 1.95 * t * HS - HF * 0.75 * t * HS + X * s * (0.5 * t) * HS      # the horn: wound round a line leaning up, back and out
+        pts = []
+        for i in range(n): t = i / (n - 1); a = s * TAU * 2.4 * t; r = 0.17 * sm(t / 0.15) * (1 - 0.55 * t); pts.append(ax(t) + (X * math.cos(a) + HF * math.sin(a)) * r)
+        path(P, pts, [0.13 * (1 - i / (n - 1)) ** 0.7 * (1.08 if i % 2 else 0.95) for i in range(n - 1)] + [0.0], X, FLEECE, HW, sides=8, g0=0.35, g1=1.0)
+    for i in range(9): c = V((0, -2.2, 3.6)).lerp(V((0, -1.5, 2.5)), i / 8); lock(P, c, V((0, -0.35, -1)), 0.5 + 0.03 * i, 0.12, Y * 0.1, FLEECE, trunk(c), nref=X, flat=0.5)
+    me = P.verts; tree = BVHTree.FromPolygons([V(v) for v in P.verts], P.faces)
+    for y in [-0.75 + 0.32 * i for i in range(7)]:      # the bands, laid on the skin
+        for s in (1, -1):
+            q = []
+            for a in (8, 30, 52, 74, 96, 112): d = V((s * math.sin(math.radians(a)), 0, math.cos(math.radians(a)))); h = tree.ray_cast(V((0, y + 0.0011 * a, 2.72)) + d * 3, -d, 3); q.append(h[0] + d * 0.012 if h[0] else V((0, y, 2.72)) + d * 0.6)
+            path(P, q, [0.02, 0.045, 0.05, 0.05, 0.04, 0.0], Y, FLEECE, [trunk(p) for p in q], flat=0.6, sides=5, g0=0.9, g1=0.8)
+    tb = K.seg('Tail1')[0]
+    for k in range(5): a = (k - 2) * 0.32; path(P, curve(tb, Y * 0.9 + X * a - Z * 0.35, 0.8, -Z * 0.3, 6), [0.05, 0.1, 0.12, 0.11, 0.07, 0.0], X, FLEECE if k % 2 else HIDE, [('Tail1', 1.0)], flat=0.4, sides=6, g0=0.6, g1=0.9)
+    for leg_, foot, y0, y1, yf, z0 in (('FrontLowerLeg', 'FF', -1.4, -1.36, -1.47, 1.28), ('BackLowerLeg', 'FFB', 1.84, 1.78, 1.67, 1.42)):
+        for s, n in ((1, 'L'), (-1, 'R')):
+            w, fw, x = [(f'{leg_}.{n}', 1.0)], [(f'{foot}.{n}', 1.0)], 0.42 * s
+            path(P, [V((x, y0, z0 + 0.1)), V((x, y0, z0 - 0.1)), V((x, (y0 + y1) / 2, 0.8)), V((x, y1, 0.42)), V((x, y1, 0.28))], [0.13, 0.15, 0.09, 0.115, 0.11], Y, HIDE, w, sides=9, g0=0.5, g1=0.3)
+            path(P, [V((x, y1, 0.62)), V((x, y1, 0.5)), V((x, y1, 0.38))], [0.105, 0.135, 0.135], Y, FLEECE, w, sides=9, g0=0.9, g1=0.8)
+            for e in (1, -1): c = V((x + 0.075 * e, yf, 0)); path(P, [c + V((0, 0.08, 0.3)), c + V((0, 0, 0.15)), c + V((0, -0.1, 0))], [0.08, 0.1, 0.12], Y, DARK, fw, sides=8, g0=0.5, g1=0.25)
+    return P, (H, HF, UP, HS)
