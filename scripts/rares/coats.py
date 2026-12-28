@@ -7,7 +7,8 @@
 
 A part is a set of texels of the body's atlas (PARTS: by hue in degrees, saturation and value; the first part that fits
 has it), and takes the one colour given: that for its middling texels, its shading kept either side of it. `spots=` dapples the fur.
-A number at a row's end (`x1.2`) draws it that much bigger than its kind.
+A number at a row's end (`x1.2`) draws it that much bigger than its kind. A coat of `-`: it's drawn in its body's own
+colours (one built for it alone, or a kind already WoW's own look), so nothing is painted.
 """
 import re
 import sys
@@ -211,7 +212,7 @@ PARTS = {
     'orccaster': {'robe': [p(295, 8, (.4, 1))], 'skin': [p(110, 265, (0, .25))]},
     'plaguebear': {'sore': [p(340, 12, (.35, 1))], 'fur': [p(270, 339, (.05, .4))]},
     'plaguebrewer': {'robe': [p(236, 315, (.25, 1))], 'skin': [p(60, 105, (.2, .6))]},
-    'plaguehound': {'spine': [p(20, 75, (.02, .6), (.15, 1))], 'hide': [p(110, 200, (.15, 1))]},
+    'plaguehound': {'paw': [p(62, 109, (.02, .45), (.3, 1))], 'spine': [p(20, 75, (.02, .6), (.15, 1))], 'hide': [p(110, 200, (.15, 1))]},
     'rivendere': {'cloth': [p(238, 276, (.3, 1), (.13, 1))], 'plate': [p(284, 344, (.1, .45))]},
     'scarab': {'spot': [p(345, 15, (.8, 1), (.7, 1))], 'dark': [p(340, 20, (.4, 1), (.05, .7))], 'shell': [p(120, 230, (.1, 1))]},
     'serpent': {'frill': [p(3, 35, (.65, 1), (.2, 1))], 'belly': [p(28, 55, (.15, .64), (.25, 1))], 'hide': [p(140, 200, (.2, 1))]},
@@ -224,6 +225,14 @@ PARTS = {
     'windserpent': {'scale': [p(78, 170, (.35, 1))], 'belly': [p(35, 77, (.3, 1), (.25, 1))]},
     'zombie': {'trousers': [p(26, 45, (.3, .5), (.1, .5))], 'skin': [p(75, 200, (.08, 1))], 'cloth': [p(5, 26, (.4, 1))]},
     # Outland's kinds, and the bodies only a rare elite has.
+    'marshstrider': {'accent': [p(330, 50, (.2, 1))], 'body': [p(140, 250, (.05, 1))]},
+    'bonyconstruct': {'rust': [p(8, 29, (.35, 1))], 'bone': [p(8, 60, (.02, 1), (.12, 1))]},
+    'arakkoamage': {'robe': [p(225, 300, (.1, 1))], 'orange': [p(10, 48, (.45, 1))]},
+    'arcaneguard': {'light': [p(270, 330, (.05, 1), (.9, 1))], 'body': [p(200, 300, (.05, 1))], 'tan': [p(5, 50, (.15, 1))]},
+    'mechagnome': {'light': [p(80, 200, (.1, 1), (.85, 1))], 'copper': [p(8, 34, (.3, 1))], 'steel': [p(35, 210)]},
+    'irongiant': {'rune': [p(180, 209, (.3, 1), (.6, 1))], 'plate': [p(200, 260)], 'stone': [p(5, 90)]},
+    'fleshbeast': {'all': [p()]},
+    'diretroll': {'skin': [p(120, 200, (.02, 1))], 'mark': [p(330, 20, (.4, 1))], 'metal': [p(205, 260, (.05, 1)), p(290, 329)]},
     'ravager': {'dark': [p(330, 356), p(v=(.03, .2))], 'shell': [p(v=(.2, 1))]},
     'warpstalker': {'fin': [p(230, 262, (.38, 1))], 'hide': [p(180, 229, (.12, 1))]},
     'netherray': {'dark': [p(266, 335, (.08, 1), (.2, 1))], 'shell': [p(235, 265, (.1, 1)), p(v=(.02, .36))]},
@@ -281,7 +290,7 @@ def rows():
             kind, _, model = kind.partition('=')
             of, _, body = kind.partition('>')
             size = next((c[1:] for c in coat.split() if re.fullmatch(r'x[\d.]+', c)), '')
-            out.append((zone, of, body or of, name, wow, look, dict(c.split('=') for c in coat.split() if '=' in c), more == ['ghost'], model, size))
+            out.append((zone, of, body or of, name, wow, look, None if coat == '-' else dict(c.split('=') for c in coat.split() if '=' in c), more == ['ghost'], model, size))
     return out
 
 
@@ -360,7 +369,7 @@ def write_table():
 def write_list():
     zones = {}
     for zone, of, body, name, _wow, _look, colours, ghost, model, size in rows():
-        row = [f"of: '{of}'"] + ([f"as: '{body}'"] if body != of else []) + [f'name: {name!r}' if "'" not in name else f'name: "{name}"'] + (['ghost: true'] if ghost else []) + ([f"model: '{model}'"] if model else []) + ([f"mane: 0x{colours['mane']}"] if body == 'lion' and 'mane' in colours else []) + ([f'size: {size}'] if size else [])
+        row = [f"of: '{of}'"] + ([f"as: '{body}'"] if body != of else []) + [f'name: {name!r}' if "'" not in name else f'name: "{name}"'] + (['ghost: true'] if ghost else []) + (['plain: true'] if colours is None else []) + ([f"model: '{model}'"] if model else []) + ([f"mane: 0x{colours['mane']}"] if body == 'lion' and 'mane' in (colours or {}) else []) + ([f'size: {size}'] if size else [])
         zones.setdefault(zone, []).append('{ ' + ', '.join(row) + ' }')
     out = ["// Made by scripts/rares/coats.py from scripts/rares/rares.txt: change that and make it again.",
            "import type { ZoneRare } from './rares';", '', 'export const ZONE_RARES: Record<string, ZoneRare[]> = {']
@@ -377,7 +386,7 @@ if __name__ == '__main__':
     else:
         folder, only, of = Path(sys.argv[1]), sys.argv[2:], sources()
         for _zone, _of, body, name, _wow, _look, colours, _ghost, model, _size in rows():
-            if only and slug(name) not in only:
+            if (only and slug(name) not in only) or colours is None:
                 continue
             base = (model if model in PARTS else model.removeprefix('rare')) or (body if body in OWN else of.get(body, body))  # (a rare's own body keeps its kind's atlas)
             wrong = set(colours) - set(PARTS[base]) - {'mane', 'spots'}  # (a lion's mane has an atlas of its own: tinted in the game)

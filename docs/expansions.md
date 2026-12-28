@@ -27,10 +27,10 @@ Write a date only when that place itself was looked at in that way, on that day,
 | `nameless` | Is everything with no name there: bridges, docks, ships, lifts, mines, signposts, graveyards, statues, gates, dungeon entrances? | `docs/bridges.md`, `docs/docks.md`, `docs/wayside.md` |
 | `mobs` | Is every group WoW spawns there, on its own spot, of the right kinds, under WoW's names? And is nothing there that WoW doesn't have? The small groups by the road matter as much as the crowds. | `scripts/wow-maps/groups.txt` (dungeons: `crowds.txt`), `groups.test.ts`, `src/ui/localNames.ts` |
 | `villains` | Is every one-of-a-kind enemy WoW's quests send you after there, on his own spot, in his picture's looks, with his quest? | `docs/villains.md`, `scripts/villains/`, `villains.test.ts` |
-| `rares` | Is every rare elite WoW has there in the game, in its picture's colours? | `docs/rares.md`, `scripts/rares/rares.txt` |
+| `rares` | Is every rare elite WoW has there in the game, in its picture's colours? | `docs/rares.md`, `scripts/rares/rares.txt`, `scripts/rares/census.txt` |
 | `scenery` | Are the trees, rocks, grass, ground, water, sky, light and weather this place's own, against several pictures? | `docs/environment.md`, `docs/dungeon-rooms.md` |
 | `pieces` | Is each landmark and set piece right beside at least two WoW pictures, seen in the game, with nothing the picture shows left off? A dungeon's rooms: beside a recorded run. | `docs/landmark-census.md`, `docs/dungeon-walkthroughs.md` |
-| `town` | Has each settlement the building it's known by, its own people, the right flight master, and both sides' towns? A city: its districts, and the one trainer's building each class has everywhere. | `docs/settlement-folk.md`, `docs/horde-towns.md`, `docs/capitals.md` |
+| `town` | Has each settlement the building it's known by, its own people, the right flight master, and both sides' towns? A city: its districts, its leaders and well-known people (`docs/city-people.md`), and the one trainer's building each class has everywhere. | `docs/settlement-folk.md`, `docs/horde-towns.md`, `docs/capitals.md` |
 | `bosses` | Is every boss WoW has there in the game, not only the last, each in his own place, in his picture's looks, with his own WoW moves and loot? | `scripts/wow-maps/dungeonbosses.txt`, `dungeonbosses.test.ts`, `docs/dungeon-bosses.md` |
 | `rooms` | Is each boss's room made from pictures of the real one? | `docs/boss-rooms.md` |
 | `sight` | Is the loading picture its best-known sight, one a player knows without the name, with nothing in the way? | `docs/vistas.md` |
@@ -53,6 +53,7 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 | Redridge's orcs by the road missing | The zone maker kept only each zone's biggest crowds | Every spawn group is in `groups.txt`: placed, or `-` with its reason |
 | Grizzlies in Ashenvale that don't belong | Loose name matching, and spawns from over the border | Check each camp against the nearest real spawns |
 | No rare elites in Outland's zones | Rares were done when there was only the old world, and nobody went back | The `rares` column, for every place |
+| Ten of Northrend's rares missing, though its zones were ticked; 11 in dungeons, 14 in the old world | The list was read off zone pages, which leave out dungeons' and those WoW has since removed, and a zone was ticked for having some | WoW's whole list by name, spawns and all (`scripts/rares/census.txt`): each in, a boss, or why not, or `rares.test.ts` fails |
 | Dungeons skipped, again and again | Reviews were asked of "zones" | One sheet for all; the report covers each |
 
 ### Looking right
@@ -65,6 +66,7 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 | Dungeons were rows of boxes | Outlines were drawn by eye | Traced off WoW's maps (`trace.py`, `redun.py`) |
 | Stormwind looked like "our made up place" | It came before the rules, and was never gone back to | Old things get each new review |
 | The smaller dungeons had only their last boss | Each was given one when they were made, and nothing counted the rest | WoW's own list for each (`dungeonbosses.txt`, `dungeonbosses.test.ts`) |
+| Cities had no leaders, only nameless townsfolk | A city's review asked about its buildings and its people's races, never who is there by name | Every named creature spawned in it is listed; its leaders and the ones players remember are in `cityPeople.ts` (`docs/city-people.md`, `cityPeople.test.ts`) |
 | Bosses that didn't match their own kind | Each was modelled on its own | One body for each kind, a third bigger for a boss; its own body only if WoW gave it one (`kin.test.ts`) |
 | Flat doorways, water and fire; solid beams of light | Flat colours were left as modelled | `scripts/doorways.mjs` and `surfaces.mjs` after any new model; light is a row in `LIGHT` |
 | Wood drawn plain, leaves drawn as roof tiles | Its name wasn't known to the painter | `matter.py`, `paintRole`: look at `surfaces.mjs sheet` |

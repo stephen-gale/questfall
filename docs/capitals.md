@@ -31,6 +31,8 @@ Hearthstone and the flight back from a zone go to the one last flown to.
 `capital_<city>.py` its buildings, on `capitalkit.py`; `scripts/capitals/solids.sh` measures what's solid into `solids.ts`. After changing `open`,
 make the rim again. How each looks (light, paving, rim, map): `src/ui/capitalLook.ts`. Its picture on the flight list: `public/zones/<city>.webp`.
 
+Who lives there by name (King Magni Bronzebeard, Tyrande Whisperwind and the rest) is `docs/city-people.md`.
+
 ## The census
 
 137 pictures found, 59 places compared, every one set beside ours in the game.

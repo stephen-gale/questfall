@@ -83,6 +83,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'ogre', as: 'gnollmystic', name: 'Sagepaw' },
     { of: 'threshadon', as: 'murloc', name: 'Whitefin' },
     { of: 'boar', as: 'wolf', name: 'Ashtail', model: 'rarefox' },
+    { of: 'crocolisk', name: 'Large Loch Crocolisk' },
   ],
   wetlands: [
     { of: 'orc', name: 'Dragonmaw Battlemaster' },
@@ -183,6 +184,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'worgen', as: 'banditmage', name: 'Thule Ravenclaw' },
     { of: 'worg', as: 'wolf', name: 'Lost Gilnean Wardog', model: 'raremastiff' },
     { of: 'bear', as: 'boar', name: "Finn's Gambit", model: 'rarewarboar' },
+    { of: 'worgen', as: 'banditmage', name: 'Dalaran Spellscribe', plain: true, model: 'spellscribe' },
   ],
   tirisfal: [
     { of: 'murloc', name: 'Deeb' },
@@ -271,6 +273,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'canyonwolf', as: 'warpstalker', name: 'Vorticus' },
     { of: 'lioness', as: 'warpstalker', name: 'Zormus' },
     { of: 'wargolem', name: '7:XT', model: 'rarerammachine' },
+    { of: 'wargolem', name: 'Siege Golem' },
   ],
   searinggorge: [
     { of: 'wargolem', name: 'Faulty War Golem' },
@@ -287,6 +290,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'golemling', as: 'wolf', name: 'Rexxus', model: 'raremastiff' },
     { of: 'tarantula', as: 'boar', name: 'Hogzilla', model: 'rarewarboar' },
     { of: 'golemling', as: 'zhevra', name: 'Shleipnarr', model: 'rarefelsteed' },
+    { of: 'wargolem', as: 'diretroll', name: 'The Behemoth' },
   ],
   peaks: [
     { of: 'worg', name: 'Deathmaw' },
@@ -314,7 +318,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'lostone', name: 'Lost One Chieftain' },
     { of: 'lostone', name: 'Lost One Cook' },
     { of: 'fencreeper', name: 'Molt Thorn' },
-    { of: 'scalebane', name: 'Captain Wyrmak' },
+    { of: 'scalebane', name: 'Lord Captain Wyrmak' },
     { of: 'wyrmkin', name: 'Dreamwatcher Forktongue' },
     { of: 'fencreeper', as: 'velociraptor', name: 'Chupacabros' },
     { of: 'panther', as: 'windserpent', name: 'Ionis' },
@@ -325,6 +329,8 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'murloc', as: 'serpent', name: 'Shimmerscale' },
     { of: 'panther', as: 'windserpent', name: 'Yukiko' },
     { of: 'panther', as: 'gorilla', name: 'Gib the Banana-Hoarder', model: 'raremonkey' },
+    { of: 'troll', as: 'mossflayer', name: 'Veyzhak the Cannibal', plain: true, model: 'veyzhak' },
+    { of: 'mossflayer', as: 'foresttroll', name: 'Zekkis', plain: true, model: 'zekkis' },
   ],
   blastedlands: [
     { of: 'scorpid', name: 'Clack the Reaver' },
@@ -356,6 +362,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'tiger', as: 'wargolem', name: 'Enigma Ward' },
     { of: 'crocolisk', name: 'Mahamba' },
     { of: 'tiger', as: 'lion', name: 'Pogeyan' },
+    { of: 'murloc', name: 'Gluggle' },
   ],
   teldrassil: [
     { of: 'furbolg', name: 'Agal' },
@@ -443,6 +450,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'hyena', as: 'ooze', name: 'Sludge Anomaly' },
     { of: 'crocolisk', as: 'hydra', name: 'Gesharahan' },
     { of: 'turtle', as: 'hydra', name: 'Trigore the Lasher' },
+    { of: 'ooze', as: 'bogbeast', name: 'Sludge Beast' },
   ],
   durotar: [
     { of: 'quilboar', name: 'Captain Flat Tusk' },
@@ -453,6 +461,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'pactwarlock', as: 'footpad', name: 'Sergeant Curtis' },
     { of: 'imp', as: 'tiger', name: "Shal'ma" },
     { of: 'centaur', as: 'centaurbrute', name: 'Warlord Kolkanis' },
+    { of: 'quilboar', as: 'crusader', name: 'Watch Commander Zalaphil', plain: true, model: 'zalaphil' },
   ],
   mulgore: [
     { of: 'canyonwolf', name: 'Ghost Howl' },
@@ -485,8 +494,10 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'scorpid', name: 'The Barbed Horror' },
     { of: 'scorpid', name: 'Venomclaw' },
     { of: 'silithid', as: 'ravager', name: 'Strix the Barbed' },
+    { of: 'silithid', as: 'silithidreaver', name: 'Silithid Ravager' },
   ],
   desolace: [
+    { of: 'naga', as: 'crab', name: 'Crusty', size: 1.6 },
     { of: 'naga', name: 'Accursed Slitherblade' },
     { of: 'centaur', name: 'Cursed Centaur' },
     { of: 'basilisk', name: 'Hissperak' },
@@ -509,6 +520,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'ogre', as: 'bogbeast', name: 'Mushgog' },
     { of: 'hippogryph', as: 'chimaera', name: 'Prince Lakma' },
     { of: 'yeti', as: 'chimaera', name: 'The Razza' },
+    { of: 'ogre', name: 'Skarr the Unbreakable', model: 'rareogre' },
   ],
   dustwallow: [
     { of: 'murloc', name: 'Burgle Eye' },
@@ -549,6 +561,8 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'hyena', name: 'Slaverjaw' },
     { of: 'sandtroll', as: 'gnome', name: 'Twisted Reflection of Narain', ghost: true },
     { of: 'silithidreaver', as: 'silithidcolossus', name: 'Harakiss the Infestor' },
+    { of: 'vulture', name: 'Greater Firebird' },
+    { of: 'silithid', as: 'silithidreaver', name: 'Soriid the Devourer' },
   ],
   crater: [
     { of: 'silithid', as: 'silithidreaver', name: 'Clutchmother Zavas' },
@@ -639,14 +653,17 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
   scarletgraveyard: [
     { of: 'minion', as: 'brute', name: 'Fallen Champion' },
     { of: 'minion', as: 'brute', name: 'Ironspine' },
+    { of: 'zombie', as: 'necromancer', name: 'Azshir the Sleepless', ghost: true, plain: true, model: 'azshir' },
   ],
   zulfarak: [
     { of: 'sandtroll', name: 'Zerillis' },
     { of: 'sandtrollhexer', name: 'Sandarr Dunereaver' },
+    { of: 'sandtroll', name: 'Dustwraith', plain: true, model: 'dustwraith' },
   ],
   blackrockdepths: [
     { of: 'wargolem', name: 'Panzor the Invincible' },
     { of: 'ironguard', as: 'firebinder', name: 'Warder Stilgiss' },
+    { of: 'firehound', as: 'plaguehound', name: 'Verek' },
   ],
   lowerblackrock: [
     { of: 'ogre', name: 'Spirestone Battle Lord', model: 'rareogre' },
@@ -661,32 +678,43 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
   ],
   stratholmeliving: [
     { of: 'skelmage', name: 'Skul' },
+    { of: 'skelmage', as: 'footpad', name: 'Hearthsinger Forresten', ghost: true, plain: true, model: 'forresten' },
   ],
   stratholmedead: [
     { of: 'gargoyle', name: 'Stonespine' },
   ],
   howlingfjord: [
     { of: 'vrykul', as: 'vrykulmaiden', name: 'Vigdis the War Maiden' },
+    { of: 'crab', as: 'strider', name: 'King Ping', plain: true, model: 'penguin' },
   ],
   borean: [
     { of: 'rhino', name: 'Icehorn' },
+    { of: 'gnomebot', as: 'bomberbot', name: 'Fumblub Gearwind', plain: true, model: 'gyrocopter' },
   ],
   dragonblight: [
     { of: 'crusader', name: 'Scarlet Highlord Daion' },
     { of: 'mammoth', name: 'Tukemuth' },
+    { of: 'magnataur', as: 'vrykul', name: "Crazed Indu'le Survivor", plain: true, model: 'crazedtuskarr' },
   ],
   grizzly: [
     { of: 'bear', name: 'Arcturis', ghost: true },
+    { of: 'vrykul', as: 'footpad', name: 'Syreian the Bonecarver', plain: true, model: 'syreian' },
+    { of: 'frostgiant', as: 'irongiant', name: 'Grocklar' },
+    { of: 'ooze', as: 'fleshbeast', name: 'Seething Hate' },
   ],
   zuldrak: [
     { of: 'frostsaber', name: 'Gondria', ghost: true },
     { of: 'spider', name: 'Terror Spinner' },
+    { of: 'ghoul', name: 'Griegen' },
+    { of: 'rockelemental', as: 'wargolem', name: "Zul'drak Sentinel", plain: true, model: 'drakkarigolem' },
   ],
   sholazar: [
     { of: 'frostsaber', name: "Loque'nahak" },
+    { of: 'eagle', name: 'Aotona', plain: true, model: 'macaw' },
   ],
   stormpeaks: [
     { of: 'wolf', name: 'Skoll' },
+    { of: 'wargolem', as: 'mechagnome', name: 'Dirkee' },
   ],
   icecrown: [
     { of: 'valkyr', name: 'Hildana Deathstealer' },
@@ -705,5 +733,61 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
   ],
   bloodmyst: [
     { of: 'bloodelf', name: 'Fenissa the Assassin' },
+  ],
+  hellfire: [
+    { of: 'felorc', name: 'Mekthorg the Wild', plain: true, model: 'mekthorg' },
+    { of: 'borer', as: 'jormungar', name: 'Fulgorge' },
+    { of: 'terrorfiend', name: 'Vorakem Doomspeaker', plain: true, model: 'wrathguard' },
+  ],
+  zangarmarsh: [
+    { of: 'fungalgiant', as: 'boglurker', name: 'Bog Lurker', plain: true },
+    { of: 'nagacaster', name: 'Coilfang Emissary' },
+    { of: 'marshstrider', name: 'Marticar' },
+  ],
+  terokkar: [
+    { of: 'apparition', as: 'bonyconstruct', name: 'Crippler' },
+    { of: 'auchenaipriest', name: 'Doomsayer Jurim', plain: true, model: 'jurim' },
+    { of: 'arakkoamage', name: 'Okrek' },
+  ],
+  nagrand: [
+    { of: 'ogremage', name: "Bro'Gaz the Clanless" },
+    { of: 'clefthoof', as: 'crocolisk', name: 'Goretooth' },
+    { of: 'voidwalker', name: 'Voidhunter Yar', plain: true, model: 'voidlord' },
+  ],
+  bladesedge: [
+    { of: 'blackwhelp', as: 'blackdrake', name: 'Hemathion' },
+    { of: 'ogre', as: 'colossus', name: 'Morcrush', plain: true },
+    { of: 'ogremage', name: "Speaker Mar'grom" },
+  ],
+  netherstorm: [
+    { of: 'bloodelf', name: 'Chief Engineer Lorthander', plain: true, model: 'lorthander' },
+    { of: 'arcaneelemental', as: 'arcaneguard', name: 'Ever-Core the Punisher' },
+    { of: 'netherdrake', as: 'chimaera', name: 'Nuramoc' },
+  ],
+  shadowmoon: [
+    { of: 'satyr', name: 'Ambassador Jerrikar' },
+    { of: 'felguard', as: 'sporebat', name: 'Collidus the Warp-Watcher', plain: true, model: 'observer' },
+    { of: 'infernal', name: 'Kraator' },
+  ],
+  stockade: [
+    { of: 'ironguard', name: 'Bruegal Ironknuckle', plain: true, model: 'bruegal' },
+  ],
+  gnomeregan: [
+    { of: 'ironguard', as: 'firebinder', name: 'Dark Iron Ambassador', plain: true, model: 'darkironambassador' },
+  ],
+  shadowfang: [
+    { of: 'banshee', as: 'crusader', name: 'Deathsworn Captain', ghost: true, plain: true, model: 'deathsworn' },
+  ],
+  wailingcaverns: [
+    { of: 'windserpent', as: 'faerie', name: 'Deviate Faerie Dragon' },
+  ],
+  maraudon: [
+    { of: 'treant', as: 'bogbeast', name: 'Meshlok the Harvester' },
+  ],
+  cave: [
+    { of: 'woodbandit', name: 'Miner Johnson', plain: true, model: 'minerjohnson' },
+  ],
+  diremaulwest: [
+    { of: 'nightelf', name: "Tsu'zee", ghost: true, plain: true, model: 'tsuzee' },
   ],
 };

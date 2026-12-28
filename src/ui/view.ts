@@ -381,7 +381,7 @@ export const ownName = (e: Enemy) => e.rare ?? e.named;
 export function enemyModel(type: EnemyType, coat = 0, rare?: string): [ModelKey, number?] {
   const r = rare ? rareNamed(rare) ?? villainNamed(rare) : undefined;
   // (A villain in another's body is still as tall as his kind.)
-  if (r) { const its = enemyModel(type), [kind, height] = !r.model ? its : villainNamed(rare!) ? [r.model as ModelKey, its[1] ?? heightOf(its[0])] : [r.model as ModelKey], h = height ?? heightOf(kind); return [rareModel(kind, r.name, r.ghost, r.mane), h && h * (r.size ?? 1)]; }
+  if (r) { const its = enemyModel(type), [kind, height] = !r.model ? its : villainNamed(rare!) ? [r.model as ModelKey, its[1] ?? heightOf(its[0])] : [r.model as ModelKey], h = height ?? heightOf(kind); return [rareModel(kind, r.name, r.ghost, r.mane, 'plain' in r), h && h * (r.size ?? 1)]; }
   if (DRAGONSPAWN.has(type)) return [(coat ? `${type}_${COLOURS[coat]}` : type) as ModelKey];
   if (isRival(type)) return [figureOf(RIVALS[type].cls, [...foesOf(type, 'alliance'), ...foesOf(type, 'horde')].includes(RIVAL_RACES[coat]) ? RIVAL_RACES[coat] : RIVALS[type].races[0])];
   if (isGarrison(type)) return [GUARD_MODELS[type]];
@@ -1038,7 +1038,7 @@ export class View {
     this.world = new WorldView(this.scene, seed);
     this.worldSeed = seed;
     this.folk = new Folk(this.scene);
-    this.folk.reset(zone(seed));
+    this.folk.reset(zone(seed), seed);
     this.rift = new Portal(this.scene);
     this.things = new QuestThings(this.scene, this.glowTex);
     for (const k of THROWN) void propGroup(k).catch(() => {}); // (fetched now, so the first thrown isn't late)
@@ -1132,6 +1132,8 @@ export class View {
   /** What the townsfolk know of you (folkLife.ts). */
   private readonly you = { at: { x: 0, z: 0 }, mounted: false, level: 1, rain: false };
   /** The quest giver drawn nearest a point on the screen, if any. */
+  /** The named people of a city near you, and where their names go on the screen. */
+  folkNames(me: { x: number; z: number }) { const c = this.box; return this.folk.names(me, this.camera, c.clientWidth, c.clientHeight); }
   giverAt(x: number, y: number) { const c = this.box; return this.folk.giverAt(x, y, this.camera, c.clientWidth, c.clientHeight); }
 
   /** Whether a point on the screen is on a building of the town (its footprint, drawn bigger than the pack has it, up to
@@ -1450,7 +1452,7 @@ export class View {
       else this.ahead?.world?.dispose();
       this.ahead = null;
       this.worldSeed = s.worldSeed;
-      this.folk.reset(zone(s.worldSeed));
+      this.folk.reset(zone(s.worldSeed), s.worldSeed);
     }
     for (const v of this.enemies.values()) this.removeEnemy(v);
     this.enemies.clear(); this.fx.ripples.clear(); this.prints.clear();
