@@ -1592,6 +1592,7 @@ block button, no parry window.
   Settings → Interface → Nameplates: All enemies (the default) or Target only.
 - **Crits** (from Cruelty and Agility) double a hit's damage (more with Impale).
 - Hits have hit-stop: 50 ms (a swing), 80 ms (Charge), 100–160 ms (abilities), 70 ms on a crit.
+- **No blow moves a living mob** (Steve, 2026-12-28): it rocks back where it stands, harder for a heavy blow or a crit (`JOLT` in `src/ui/view.ts`). Only the blow that kills it knocks the body back (`THROW`).
 
 ## Pace and packs (every class)
 Steve 2026-12-25: "the game currently is way too fast-paced ... I would like us to return to a World of Warcraft style of play which feels more

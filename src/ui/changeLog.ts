@@ -6,6 +6,7 @@ export interface LogDay { /** London's date, as 2026-12-27. */ day: string; line
 export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-28', lines: [
     'Quests send you to your trainer only after four levels without a visit',
+    'Big hits rock mobs where they stand instead of pushing them out of reach',
   ] },
   { day: '2026-12-27', lines: [
     'Helms and plate reshaped to fit, a new Battlegear of Wrath helm, and a grander level up',

@@ -2708,12 +2708,12 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   if (m.petHeal && kind === 'pet') heals(s, Math.min(damage, e.hp) * m.petHeal);
   if (crit && own && m.wound) e.wound = { n: WOUND.ticks, t: WOUND.every, dmg: ((e.wound ? e.wound.dmg * e.wound.n : 0) + damage * m.wound) / WOUND.ticks }; // (what was left of the last is kept)
   e.hp -= damage;
-  const k = knock * d.knockScale;
-  e.knock = { x: e.knock.x + dir.x * k, z: e.knock.z + dir.z * k };
   ev.push({ type: 'hit', id: e.id, damage, level: mightOf(e), pos: { ...e.pos }, heavy: heavy || crit, hitstop: crit ? Math.max(hitstop, 0.07) : hitstop, kind, crit, ...(extra.fury ? { fury: true as const } : {}) });
   if (e.hp <= 0) {
     e.hp = 0; e.state = 'dead'; e.t = 0; e.token = false;
-    e.knock = { x: e.knock.x * 1.6, z: e.knock.z * 1.6 };
+    // (Only the dead are knocked back: the living hold their ground, and the jolt is all in their body, JOLT in view.ts. Steve, 2026-12-28.)
+    const k = knock * d.knockScale;
+    e.knock = { x: (e.knock.x + dir.x * k) * 1.6, z: (e.knock.z + dir.z * k) * 1.6 };
     if (heavy || crit) hurl(e, dir, kind);
     ev.push({ type: 'kill', id: e.id, pos: { ...e.pos } });
     if (m.killHeal) mend(s, m.killHeal);
@@ -2937,7 +2937,7 @@ function evade(e: Enemy) { e.via = undefined; e.lostT = undefined; e.called = un
 
 function updateEnemy(s: State, e: Enemy, ev: GameEvent[], place?: number) { // (place: its place in the fan round you, `fanned`)
   const d = ENEMIES[e.type], p = s.player;
-  // Knockback slides and fades.
+  // What moves it (a pull towards you, or the blow that killed it) slides and fades.
   e.pos = { x: e.pos.x + e.knock.x * TICK, z: e.pos.z + e.knock.z * TICK };
   const up = e.thrown && e.t < e.thrown.air; // (in the air nothing slows it; down, it skids)
   const fade = up ? (e.t + TICK >= e.thrown!.air ? THROW.skid : 1) : Math.pow(0.0015, TICK);
