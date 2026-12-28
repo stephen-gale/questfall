@@ -2624,20 +2624,22 @@ function layDot(s: State, e: Enemy, id: 'rend' | 'sting', poison: boolean, dmg: 
   e.bleed = d.ticks + m.skill(id).ticks; e.bleedT = 0; e.poison = poison; e.bleedDmg = Math.round(dmg * m.bleeds);
 }
 
-/** How much of a debuff's time an enemy has left, 1 (just laid) to 0, for its icon: `id` as the view names them, a bleed's or a poison's the
+/** How long a debuff has left on an enemy, of how long in all (s), for its icon: `id` as the view names them, a bleed's or a poison's the
  *  level 4 one, a mark's its class's level 14 one, else a later skill's. */
-export function debuffLeft(s: State, e: Enemy, id: string): number {
-  const part = (left: number, whole: number) => Math.max(0, Math.min(1, left / whole));
-  if (id === 'sunder') return part(e.sunderT, ABILITIES.sunder.time);
-  if (id === 'mark') return part(e.markT ?? 0, ABILITIES.mark.time);
+export function debuffTime(s: State, e: Enemy, id: string): { left: number; whole: number } {
+  const time = (left: number, whole: number) => ({ left: Math.max(0, Math.min(whole, left)), whole });
+  if (id === 'sunder') return time(e.sunderT, ABILITIES.sunder.time);
+  if (id === 'mark') return time(e.markT ?? 0, ABILITIES.mark.time);
   if (id === 'rend' || id === 'sting') { // (its first tick is at once, its last ends it)
     const every = ABILITIES.rend.every, ticks = (ownBleed(s.cls) ?? ABILITIES[id]).ticks + mods(s).skill(id).ticks;
-    return e.bleed > 0 ? part((e.bleed - 1) * every + e.bleedT, (ticks - 1) * every) : 0;
+    return time(e.bleed > 0 ? (e.bleed - 1) * every + e.bleedT : 0, (ticks - 1) * every);
   }
-  const dot = e.dots?.find(d => d.id === id); if (!dot) return 0;
+  const dot = e.dots?.find(d => d.id === id); if (!dot) return time(0, 1);
   const { ticks, every } = SKILLS_DOT(dot.id);
-  return part((dot.n - 1) * every + dot.t, (ticks + mods(s).skill(dot.id).ticks) * every);
+  return time((dot.n - 1) * every + dot.t, (ticks + mods(s).skill(dot.id).ticks) * every);
 }
+/** The same as a share, 1 (just laid) to 0. */
+export function debuffLeft(s: State, e: Enemy, id: string): number { const { left, whole } = debuffTime(s, e, id); return left / whole; }
 
 /** The Primary's blow landing on `e` (Charge and its twins), and Shockwave's stun round `at`. */
 function chargeImpact(s: State, p: Player, e: Enemy, ev: GameEvent[], at: Vec = p.pos) {
