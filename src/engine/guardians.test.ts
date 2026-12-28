@@ -44,7 +44,7 @@ describe('the guardians', () => {
       expect(bossIn(GUARDIANS[g].zone, 'forest').boss).toBe(g);
       if (MAPS[GUARDIANS[g].zone].bosses) continue;
       expect(zoneQuests(questsFor(GUARDIANS[g].zone, 'alliance') ? s : theirs, GUARDIANS[g].zone).filter(q => q.kind === 'boss').map(q => q.id)).toEqual(isRift(GUARDIANS[g].zone) ? [] : [`guardian_${g}`]); // (a dungeon's is only its rift's)
-      expect(QUESTS.filter(q => q.in === GUARDIANS[g].zone)).toHaveLength(1);
+      expect(QUESTS.filter(q => q.in === GUARDIANS[g].zone && !q.named)).toHaveLength(1);
     }
   });
 

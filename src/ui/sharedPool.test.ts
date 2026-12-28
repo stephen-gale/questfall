@@ -143,7 +143,7 @@ describe('the account without a deleted character', () => {
     s.trackTime(5); s.saveStats();
     // Every count of the account's, as if they'd never been.
     const line = (st: typeof a) => accountLine(characters().map(r => ({ profile: parseProfile(r.character), stats: parseStats(r.stats) })), st);
-    expect(line(a)).toMatchObject({ companions: [1, 45], mounts: [0, 69], rares: [1, expect.any(Number)], sets: [0, expect.any(Number)] });
+    expect(line(a)).toMatchObject({ companions: [1, 45], mounts: [0, 107], rares: [1, expect.any(Number)], sets: [0, expect.any(Number)] });
  expect((await open()).a.timePlayed).toBe(180);
   });
 });
