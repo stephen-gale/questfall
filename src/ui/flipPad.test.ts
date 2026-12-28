@@ -29,9 +29,11 @@ describe('FlipPad mode', () => {
   it('the row over it is on the screen and nothing in it overlaps, on narrow phones too', () => {
     for (const w of [340, 360, 393, 412, 480]) {
       const f = flipRow(w), r = (size: number) => (size / 2 + EDGE.rim) * f.k;
-      const all = [{ ...f.hearth, r: r(FLIP_ROW.round) }, { ...f.bagbtn, r: r(FLIP_ROW.round) }, { ...f.big, r: r(FLIP_ROW.big) }, ...f.slots.map(p => ({ ...p, r: r(FLIP_ROW.slot) }))];
+      const all = [{ ...f.hearth, r: r(FLIP_ROW.round) }, { ...f.big, r: r(FLIP_ROW.big) }, ...f.slots.map(p => ({ ...p, r: r(FLIP_ROW.slot) }))];
       expect(all[0].x - all[0].r).toBeGreaterThanOrEqual(EDGE.pad - 0.01); expect(all.at(-1)!.x + all.at(-1)!.r).toBeLessThanOrEqual(w - EDGE.pad + 0.01);
       for (let i = 1; i < all.length; i++) expect(all[i].x - all[i - 1].x, `${w}: ${i}`).toBeGreaterThanOrEqual(all[i].r + all[i - 1].r);
+      const up = [f.hearth, f.bagbtn, f.pause]; // (the bag over the Hearthstone, and pause over that)
+      for (let i = 1; i < up.length; i++) { expect(up[i].x).toBe(f.hearth.x); expect(up[i].y - up[i - 1].y).toBeGreaterThanOrEqual(2 * r(FLIP_ROW.round)); }
     }
   });
 });

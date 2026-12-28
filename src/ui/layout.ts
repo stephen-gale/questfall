@@ -172,15 +172,15 @@ let covered = 0;
 /** Told how much of the screen's foot is hidden (px); how high what's left is: ask this, never `innerHeight`, for where the page ends. */
 export const setCovered = (px: number) => { covered = px; };
 export const screenH = () => innerHeight - covered;
-/** Its moves in one row over it (the big button, then the four slots in order), the Hearthstone and the bag to their left, the pop-ups
- *  in the gap between the two frames: centres in px from the screen's bottom-left corner, all drawn smaller on a phone under `wide`. */
-export const FLIP_ROW = { wide: 393, big: 52, slot: 44, round: 40, pop: 44, apart: 54 };
+/** Its moves in one row over it (the big button, then the four slots in order), the Hearthstone to their left with the bag above it (Steve
+ *  2026-12-28; `pause` above that, only while no controller's there), the pop-ups over the row: centres in px from the screen's bottom-left corner, all drawn smaller on a phone under `wide`. */
+export const FLIP_ROW = { wide: 393, big: 58, slot: 50, round: 44, pop: 48, apart: 60 };
 export const flipRow = (width: number) => {
   const k = Math.min(1, (width - 2 * EDGE.pad) / (FLIP_ROW.wide - 2 * EDGE.pad)), y = EDGE.floor + EDGE.rim + FLIP_ROW.big / 2 * k, right = width - EDGE.pad - (EDGE.rim + FLIP_ROW.slot / 2) * k;
   const slots = [3, 2, 1, 0].map(i => ({ x: right - i * FLIP_ROW.apart * k, y })), big = { x: slots[0].x - (FLIP_ROW.apart + 4) * k, y };
-  const hearth = { x: EDGE.pad + (EDGE.rim + FLIP_ROW.round / 2) * k, y }, bagbtn = { x: hearth.x + (FLIP_ROW.round + 8) * k, y };
-  const top = y + (FLIP_ROW.big / 2 + EDGE.rim) * k, pop = (i: number) => ({ x: width / 2 + (i % 2 ? 27 : -27) * k, y: top + 12 + (FLIP_ROW.pop / 2 + Math.floor(i / 2) * 54) * k });
-  return { k, big, slots, hearth, bagbtn, top, pop };
+  const hearth = { x: EDGE.pad + (EDGE.rim + FLIP_ROW.round / 2) * k, y }, up = (FLIP_ROW.round + 16) * k, bagbtn = { x: hearth.x, y: y + up }, pause = { x: hearth.x, y: y + 2 * up };
+  const top = y + (FLIP_ROW.big / 2 + EDGE.rim) * k, pop = (i: number) => ({ x: width / 2 + (i % 2 ? 29 : -29) * k, y: top + 12 + (FLIP_ROW.pop / 2 + Math.floor(i / 2) * 58) * k });
+  return { k, big, slots, hearth, bagbtn, pause, top, pop };
 };
 /** The arrow keys (Settings → Movement: Arrows, Steve 2026-12-19): an inverted T in the bottom-left corner, `x`, `y` its
  *  bottom-left corner (px, above the safe area), `key` each key's side and `gap` between them; the Hearthstone and
