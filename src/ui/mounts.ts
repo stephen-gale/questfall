@@ -88,12 +88,17 @@ const FIRES: Partial<Record<MountId, Fire[]>> = {
   felsteed: HOOVES,
   dreadsteed: [...HOOVES, ['Head', [0, 4.5, 2.35], 0.9, 4], ['Neck3', [0, 4.4, 2.1], 0.95, 5], ['Neck2', [0, 4.1, 1.8], 0.95, 5], ['Neck1', [0, 3.8, 1.45], 0.85, 5], ['Torso3', [0, 3.5, 1.1], 0.6, 3]],
 };
+/** Mobs that burn as well: the rare ones, by name (their models' own measure). `wide`: a great fire's, how broad a tongue is beside a horse's. */
+export const BURNING: Record<string, { fires: Fire[]; wide?: number }> = {
+  Shleipnarr: { fires: HOOVES },
+  Kraator: { wide: 0.62, fires: [...[1, -1].flatMap((s): Fire[] => { const x = s > 0 ? '.l' : '.r'; return [[`upperarm${x}`, [0.3 * s, 1.42, 0.06], 0.36, 11], [`lowerarm${x}`, [0.74 * s, 1.36, 0.1], 0.28, 8], [`lowerleg${x}`, [0.2 * s, 0.5, 0.06], 0.28, 9]]; }), ['chest', [0, 1.52, -0.04], 0.3, 6], ['chest', [0, 1.0, -0.1], 0.2, 4]] },
+};
 /** The mechanostriders' exhausts smoke, a puff at a time: the same table, drawn grey. */
 const PIPES: Fire[] = [['tail', [0, 1.97, -1.15], 0.95, 5], ['tail', [0.38, 1.81, -1.04], 0.95, 4], ['tail', [-0.38, 1.81, -1.04], 0.95, 4]];
 const BANKS: Fire[] = [1, -1].flatMap((s): Fire[] => [['hips', [0.82 * s, 1.84, -0.95], 1.05, 6], ['hips', [0.77 * s, 1.55, -0.82], 1.05, 4]]);
 const smokeOf = (id: MountId): Fire[] | undefined => mountDef(id).kind !== 'strider' ? undefined : mountDef(id).swift ? BANKS : PIPES;
 interface Tongue { bone: THREE.Object3D; at: THREE.Vector3; rise: number; off: number; pace: number; x: number; z: number }
-export interface Blaze { points: THREE.Points; tongues: Tongue[]; smoke?: boolean }
+export interface Blaze { points: THREE.Points; tongues: Tongue[]; smoke?: boolean; bold?: boolean }
 /** How wide a tongue is on a horse you ride (m), and that horse's size (its model's scale): a bigger one's are as much wider. */
 const FLAME = 0.42, RIDDEN = 0.445;
 let flameLook: THREE.PointsMaterial | null = null;
@@ -105,28 +110,37 @@ function flameMaterial() {
   g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   return flameLook = new THREE.PointsMaterial({ map: new THREE.CanvasTexture(c), size: FLAME, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
 }
+let boldLook: THREE.PointsMaterial | null = null;
+/** A great fire's tongues: ragged and pointed, laid over what's behind them, so they burn as strongly by day. */
+function boldMaterial() {
+  if (boldLook) return boldLook;
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!;
+  const tongue = (x: number, foot: number, top: number, w: number, a: number) => { g.filter = 'blur(2.5px)'; g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.moveTo(x, top); g.bezierCurveTo(x + w * 0.3, top + 14, x + w, foot - 16, x + w * 0.55, foot); g.quadraticCurveTo(x, foot + 5, x - w * 0.55, foot); g.bezierCurveTo(x - w, foot - 16, x - w * 0.1, top + 16, x, top); g.fill(); };
+  tongue(32, 55, 5, 21, 0.75); tongue(21, 53, 20, 12, 0.6); tongue(44, 53, 16, 12, 0.6); tongue(33, 54, 24, 13, 1);
+  return boldLook = new THREE.PointsMaterial({ map: new THREE.CanvasTexture(c), size: FLAME, vertexColors: true, transparent: true, depthWrite: false, toneMapped: false });
+}
 let smokeLook: THREE.PointsMaterial | null = null;
 /** A puff: wide (m), soft and grey. */
 const PUFF = 0.6;
 const smokeMaterial = () => smokeLook ??= new THREE.PointsMaterial({ map: flameMaterial().map, size: PUFF, vertexColors: true, transparent: true, depthWrite: false });
-function light(fires: Fire[], fig: Figure, scale: number, smoke = false): Blaze {
+function light(fires: Fire[], fig: Figure, scale: number, smoke = false, bold = 0): Blaze {
   fig.root.updateMatrixWorld(true);
   const tongues = fires.flatMap(([name, at, rise, n]) => {
     const bone = boneOf(fig, name) ?? fig.body.getObjectByName(name.replace('.', '')); if (!bone) return [];
     const local = bone.worldToLocal(fig.body.localToWorld(new THREE.Vector3(...at)));
     return Array.from({ length: n }, (_, i): Tongue => ({ bone, at: local, rise: rise * scale, off: (i + (at[0] * 7.3 + at[2] * 3.1) % 1) / n, pace: 1.1 + 0.25 * ((i * 0.618) % 1), x: Math.sin(i * 2.4 + at[2]) * 0.12 * scale, z: Math.cos(i * 2.4 + at[2]) * 0.12 * scale }));
   });
-  const g = new THREE.BufferGeometry(), n = tongues.length, wide = smoke ? PUFF : FLAME * scale / RIDDEN, look = smoke ? smokeMaterial() : flameMaterial();
+  const g = new THREE.BufferGeometry(), n = tongues.length, wide = smoke ? PUFF : FLAME * (bold || 1) * scale / RIDDEN, look = smoke ? smokeMaterial() : bold ? boldMaterial() : flameMaterial();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 4), 4));
   const points = new THREE.Points(g, look); points.frustumCulled = false; points.renderOrder = 2; points.onBeforeRender = (_r, _s, camera) => { look.size = wide * camera.projectionMatrix.elements[5]; }; fig.root.add(points);
-  return { points, tongues, smoke };
+  return { points, tongues, smoke, bold: !!bold };
 }
 /** What burns is drawn after the shadow under it on the ground, not dimmed by it. */
 function overShadow(fig: Figure) {
   fig.body.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) for (const x of Array.isArray(m.material) ? m.material : [m.material]) if (x.name === 'mount_fel_glow') { x.transparent = true; m.renderOrder = 1; } });
 }
-/** A mob of the Felsteed's kind set alight as the Felsteed is (once it's at its size). */
-export function burning(fig: Figure): Blaze { overShadow(fig); return light(HOOVES, fig, fig.body.scale.y); }
+/** A rare set alight, as the Felsteed is, if it burns (once it's at its size). */
+export function burning(fig: Figure, rare?: string): Blaze | undefined { const b = BURNING[rare ?? '']; if (!b) return; overShadow(fig); return light(b.fires, fig, fig.body.scale.y, false, b.wide); }
 const flameAt = new THREE.Vector3();
 /** The flames this frame, once its bones have moved: each tongue rises, streams back as it runs, and burns down from yellow to red. */
 export function blaze(s: { fig: Figure; speed: number; blaze?: Blaze }, now = performance.now() / 1000) {
@@ -139,7 +153,7 @@ export function blaze(s: { fig: Figure; speed: number; blaze?: Blaze }, now = pe
     const t = (now * f.pace * (b.smoke ? 0.5 : 1) + f.off) % 1, heat = Math.min(1, t * 6) * (1 - t);
     s.fig.root.worldToLocal(f.bone.localToWorld(flameAt.copy(f.at)));
     p.setXYZ(i, flameAt.x + f.x * (1 - t * 0.5) + Math.sin(now * 5 + i * 1.7) * 0.03 * t, flameAt.y + f.rise * t, flameAt.z + f.z * (1 - t * 0.5) - s.speed * (b.smoke ? 0.09 : 0.035) * t);
-    if (b.smoke) { const grey = 0.08 + 0.2 * t; c.setXYZW(i, grey, grey, grey * 1.04, 0.85 * heat); } else c.setXYZW(i, 1, 0.52 - 0.34 * t, 0.12 * (1 - t), heat);
+    if (b.smoke) { const grey = 0.08 + 0.2 * t; c.setXYZW(i, grey, grey, grey * 1.04, 0.85 * heat); } else if (b.bold) c.setXYZW(i, 1, 0.72 - 0.66 * Math.min(1, t * 1.25), 0.1 * (1 - t), Math.min(1, heat * 1.25)); else c.setXYZW(i, 1, 0.52 - 0.34 * t, 0.12 * (1 - t), heat);
   });
   p.needsUpdate = c.needsUpdate = true;
 }
