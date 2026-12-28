@@ -10,7 +10,7 @@ import type { Vec } from '../engine/types';
 import { FOLK_HEIGHT, letGoFolk, loadFolk, loop, freeFigure, makeFigure, ready, request, type Figure, type FolkKey } from './models';
 import { heightAt } from './terrain';
 import { dress } from './gearLook';
-import { after, before, LIFE, live, pairUp, settle, type One, type You } from './folkLife';
+import { after, atOnce, before, LIFE, live, pairUp, settle, type One, type You } from './folkLife';
 import { loadMoves } from './moves';
 import { sfx } from './audio';
 import { risenGear } from '../engine/risen';
@@ -191,7 +191,7 @@ export class Folk {
 
   reset(z: Zone) {
     const town: { x: number; z: number; folk: Town['folk'] } = z.town ?? { x: z.flight.at.x, z: z.flight.at.z, folk: [{ kind: FLIER[0], at: z.flight.at, face: z.flight.face, flight: true }] };
-    this.town = town; this.whole = z.town ?? null; this.reach = z.town ? Math.hypot(z.town.wide, z.town.deep) / 2 : 0;
+    this.met = false; this.town = town; this.whole = z.town ?? null; this.reach = z.town ? Math.hypot(z.town.wide, z.town.deep) / 2 : 0;
     for (const o of this.list) { this.group.remove(o.fig.root); freeFigure(o.fig.root); }
     for (const m of this.marks) this.group.remove(m);
     for (const w of this.group.children.filter(o => o.name === 'flight')) { this.group.remove(w); freeFigure(w); } // (the flight master's wing)
@@ -285,6 +285,7 @@ export class Folk {
   }
 
   private turn = 0; // (which asking this is)
+  private met = false; // (whether you've seen them since you came: those out of the rain are in already)
   private whole: Town | null = null;
 
   update(dt: number, you: You, now: number) {
@@ -300,7 +301,8 @@ export class Folk {
       o.fig.root.rotation.y = o.yaw; if (o.fig.root.visible) o.fig.mixer.update(dt);
     }
     this.group.visible = !!this.town && Math.hypot(me.x - this.town.x, me.z - this.town.z) < 60 * SIGHT.k + this.reach;
-    if (!this.group.visible) return;
+    if (!this.group.visible) { this.met = false; return; }
+    if (!this.met && this.list.length) { this.met = true; for (const o of this.list) atOnce(o, this.whole, you.rain); }
     this.marks.forEach((sp, k) => { if (sp) sp.position.y = MARK.y + Math.sin(now * MARK.speed + k) * MARK.bob; });
     this.frameN++;
     for (const [k, o] of this.list.entries()) {
