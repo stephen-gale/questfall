@@ -363,7 +363,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'crocolisk', name: 'Mahamba' },
     { of: 'tiger', as: 'lion', name: 'Pogeyan' },
     { of: 'frenzy', name: 'Rippa', plain: true, model: 'rippa', at: [56,155] },
-    { of: 'shark', name: "Ol' Eary", plain: true, model: 'oleary', at: [34,136] },
+    { of: 'shark', name: "Ol' Eary", plain: true, model: 'oleary', at: [34,144] },
     { of: 'murloc', name: 'Gluggle' },
   ],
   teldrassil: [

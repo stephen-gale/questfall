@@ -4,8 +4,8 @@ may stand in each. Needs no source maps; run it after pack.py or redun.py."""
 import os,re,json,math,itertools
 HERE=os.path.dirname(os.path.abspath(__file__))+'/';MAPS=HERE+'../../src/engine/maps/'
 # Water the shore folk need where the zone's trace has none (middle, half its width and depth; cells): Borean Tundra's Winterfin murlocs' cove.
-# (`v` last: shallows out of the deep instead of the land: off Stranglethorn's southern shore, where Rippa swims.)
-POOLS=dict(borean=[(51,23,3.6,5.2)],icecrown=[(8,38,2.7,2.3)],jungle=[(55,154.5,6.5,2.8,'v')])
+# (`v` last: shallows out of the deep instead of the land: off Stranglethorn's southern shore, where Rippa swims, and south of Booty Bay's dock, Ol' Eary.)
+POOLS=dict(borean=[(51,23,3.6,5.2)],icecrown=[(8,38,2.7,2.3)],jungle=[(55,154.5,6.5,2.8,'v'),(35.5,144,4.5,3.6,'v')])
 # Camps whose spots Steve gave from having played there: Redridge's orcs lie on the right of the road north from Lakeshire, before it splits (2026-12-28).
 TOLD={('redridge','orc',76,55):[[68,54],[73,54]]}
 unrle=lambda r:''.join(c*int(n or 1) for n,c in re.findall(r'(\d*)(\D)',r))

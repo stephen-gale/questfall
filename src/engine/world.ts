@@ -364,7 +364,7 @@ function farmCountry(seed: number, cave: Cave, camps: CampDef[], anchors?: { kin
 /** The mobs that live only by the water (Steve, 2026-12-17: murlocs keep to a shore, never out on dry ground). */
 export const BY_WATER: EnemyType[] = ['murloc', 'tideseer', 'seal', ...SWIMS];
 /** Whether a point is in water deep enough for what swims: a pool's or the sea's shallows, or beyond. */
-export const afloat = (z: Zone, p: Vec): boolean => { const c = z.dungeons[0], k = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`; return !!c && (c.water.has(k) || c.deep.has(k)); };
+export const afloat = (z: Zone, p: Vec): boolean => { const c = z.dungeons[0], k = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`; return !!c && !c.deck?.has(k) && (c.water.has(k) || c.deep.has(k)); }; // (not up on a dock or a bridge)
 /** How far from the water (cells) a murloc may be: its pool's or the sea's edge and a little way up the bank. */
 const SHORE_CELLS = 3;
 /** The open cells within SHORE_CELLS of a zone's water (its shallows, pools or sea; the crater's tar pits aren't water). */
