@@ -103,9 +103,13 @@ describe('the later skills', () => {
       s.player.rage = 100; s.player.swingT = s.player.offT = 9; return hits(run(s, 0.3, 'envenom').events).find(e => e.kind === 'heroic')!.damage; };
     const n = [0, 1, 3].map(bite); expect(n[1]).toBeGreaterThan(n[0] * 1.4); expect(n[2]).toBe(n[1]);
   });
-  it('Slice and Dice: auto attacks come faster, for its time and no longer', () => {
-    const s = fight('rogue', 60), was = mods(s).swingTime, on = run(s, 0.1, 'sliceanddice').s, { time, haste } = SKILLS.sliceanddice.quick;
-    expect(mods(on).swingTime).toBeCloseTo(was / (1 + haste)); expect(mods(run(on, time - 1).s).swingTime).toBeLessThan(was); expect(mods(run(on, time).s).swingTime).toBeCloseTo(was);
+  it('Slice and Dice: auto attacks come faster, one of them spent each time she swings, never by the clock', () => {
+    const s = fight('rogue', 60), was = mods(s).swingTime, on = run(s, 0.1, 'sliceanddice').s, { n, haste } = SKILLS.sliceanddice.quick;
+    const swings = (ev: GameEvent[]) => ev.filter(e => e.type === 'swing').length, left = on.player.quick!.n;
+    expect(mods(on).swingTime).toBeCloseTo(was / (1 + haste)); expect(left).toBeGreaterThan(n - 3);
+    const r = run(on, 6), made = swings(r.events); expect(made).toBeGreaterThan(3); expect(r.s.player.quick!.n).toBe(left - made);
+    const spent = run(r.s, 60).s; expect(spent.player.quick).toBeUndefined(); expect(mods(spent).swingTime).toBeCloseTo(was);
+    const away = structuredClone(on); away.enemies = []; expect(run(away, 30).s.player.quick!.n).toBe(left);
   });
   it('Instant Poison: auto attacks hit harder, one of its blows spent each time one lands, never by the clock', () => {
     const calm = (s: State) => { s.player.swingT = s.player.offT = 0.3; s.enemies[0].hp = s.enemies[0].maxHp = 1e6; return s; }, { n } = SKILLS.instantpoison.poison;

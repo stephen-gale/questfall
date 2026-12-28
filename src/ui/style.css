@@ -29,7 +29,6 @@
   --bar-rage: var(--sheen), linear-gradient(#b8362a, #8a1a12 55%, #5a0c08);
   --bar-focus: var(--sheen), linear-gradient(#cf8040, #a85a1e 55%, #6e3608);
   --bar-mana: var(--sheen), linear-gradient(#4462c8, #24409e 55%, #14266a);
-  --bar-energy: var(--sheen), linear-gradient(#d8c050, #b09a22 55%, #74640e);
   --bar-dread: var(--sheen), linear-gradient(#8fb8c8, #4f7f94 55%, #2c4d5e);
   --bar-xp: var(--sheen), linear-gradient(#9a4cc0, #6e2696 55%, #461262);
   --bar-cast: var(--sheen), linear-gradient(#e2b85a, #b08428 55%, #74540e);
@@ -168,12 +167,12 @@ body.menu #lootfeed, body.fallen #lootfeed { display: none; }
 #overlay .baghead > span:nth-child(2) { display: flex; flex-direction: column; flex: 1; text-align: left; }
 #overlay .baghead .purse { margin: 0; }
 #overlay .grid .cell.empty { display: block; width: 52px; height: 52px; box-sizing: border-box; border-radius: 3px; border: 1px solid var(--edge); background: radial-gradient(circle at 40% 30%, #1a1618, #08060a); opacity: 0.55; pointer-events: none; }
-/* Loot: a leather pouch in the pop-ups' row (with Overpower and Execute, after them), glinting gold, while a body with
+/* Loot: a leather pouch in the pop-ups' arc (where none of them is up), glinting gold, while a body with
    quest items in it is in reach (one tap loots every one near). */
-#loot { position: relative; flex: none; width: var(--pop, 70px); height: var(--pop, 70px); padding: 0; border-radius: 50%; overflow: hidden; pointer-events: auto;
+#loot { padding: 0; border-radius: 50%; overflow: hidden; pointer-events: auto;
   background: radial-gradient(circle at 50% 35%, #5a3e1e, #1a1008 75%); border: 0; box-shadow: var(--frame-gold), 0 0 14px #ffd86088, 0 4px 10px #000a; animation: lootglint 0.9s ease-in-out infinite alternate; }
 #loot img { width: 100%; height: 100%; display: block; border-radius: 50%; pointer-events: none; }
-#loot:active { transform: scale(0.94); filter: brightness(1.25); }
+#procs #loot:active { transform: translate(-50%, 50%) scale(0.94); filter: brightness(1.25); }
 @keyframes lootglint { to { box-shadow: var(--frame-gold), 0 0 24px #ffe490cc, 0 4px 10px #000a; } }
 #loot.hidden, body.menu #loot, body.ghost #loot, body.fallen #loot { display: none; }
 /* Auto-run beside the Hearthstone, and Use (in Loot's place): painted from his own boots and gloves (gearIcons.ts),
@@ -425,9 +424,8 @@ body.menu #face { display: none; }
 /* Rage: a red bar under the green health bar. */
 .rage { height: 6px; border-radius: 1px; background: var(--trough); border: 0; box-shadow: var(--bezel); overflow: hidden; }
 .rage i { display: block; height: 100%; width: 0; background: var(--bar-rage); transition: width .15s; } /* (WoW's rage red) */
-.rage.focus i { background: var(--bar-focus); } /* (the Hunter's Focus: WoW's orange) */
+.rage.focus i { background: var(--bar-focus); } /* (Focus: WoW's orange) */
 .rage.mana i { background: var(--bar-mana); } /* (Mana: WoW's blue) */
-.rage.energy i { background: var(--bar-energy); } /* (the Rogue's Energy: WoW's yellow) */
 .rage.dread i { background: var(--bar-dread); } /* (the Death Knight's Dread: cold grey-blue) */
 .xp { height: 3px; border-radius: 1px; background: #0d0b0c; overflow: hidden; }
 .xp i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .3s; }
@@ -560,13 +558,14 @@ body.fighting #combat { opacity: 1; }
 body.fighting #combat::before { animation: edge 1.1s ease-in-out infinite; }
 body.menu #combat { display: none; }
 @keyframes edge { 50% { opacity: 1; } }
-#procs { position: fixed; left: 0; top: 0; display: flex; flex-wrap: wrap-reverse; justify-content: center; width: max-content; pointer-events: none; z-index: 2; will-change: transform; }
-/* Overpower and Execute when they're ready: bigger than the cluster's buttons, a thick gold ring, glowing and swelling
-   gently, so they can't be mistaken for the rest. */
-#procs .btn { --r: 50%; position: relative; left: auto; bottom: auto; transform: none; width: var(--pop, 70px); height: var(--pop, 70px); } /* (in the row, not placed like the cluster's) */
-#procs .ab.pop { box-shadow: 0 0 0 4px #ffd36a, 0 0 22px #ffc84acc; animation: popin .3s ease-out, procglow .9s ease-in-out .3s infinite; }
-#procs .btn.down { transform: translateY(2px) scale(.96); }
-@keyframes procglow { 50% { transform: scale(1.08); box-shadow: 0 0 0 4px #fff0b8, 0 0 34px #ffd85aff; } }
+/* The pop-ups' arc, outside the cluster's (places in src/ui/layout.ts, `procSpots`): the cluster's own box, over again. */
+#procs { position: fixed; right: calc(var(--pad) - 5px); bottom: calc(env(safe-area-inset-bottom) + var(--floor) - 7px); width: 300px; height: 280px; pointer-events: none; z-index: 2; }
+/* Overpower and Execute when they're ready: a thick gold ring, glowing and swelling gently, so they can't be mistaken for the rest. */
+#procs > button { --r: 50%; position: absolute; width: var(--pop); height: var(--pop); transform: translate(-50%, 50%); }
+#procs .ab.pop { box-shadow: 0 0 0 4px #ffd36a, 0 0 22px #ffc84acc; animation: procin .3s ease-out, procglow .9s ease-in-out .3s infinite; }
+#procs .btn.down { transform: translate(-50%, 50%) translateY(2px) scale(.96); }
+@keyframes procin { from { transform: translate(-50%, 50%) scale(.4); opacity: 0; } }
+@keyframes procglow { 50% { transform: translate(-50%, 50%) scale(1.08); box-shadow: 0 0 0 4px #fff0b8, 0 0 34px #ffd85aff; } }
 body.menu #procs { display: none; }
 #buttons { position: fixed; z-index: 2; right: calc(var(--pad) - 5px); /* (the full fan's outermost rim is 5 px in from its box) */ bottom: calc(env(safe-area-inset-bottom) + var(--floor) - 7px); width: 300px; height: 280px; pointer-events: none; }
 /* Each button's left/bottom is its centre (src/ui/layout.ts). */
@@ -650,7 +649,7 @@ body.menu #tcycle { display: none; }
 :is(#learned, #questcard) .ic img.paint { width: 100%; height: 100%; border-radius: 50%; }
 /* Not enough rage: much darker, plainly unusable. */
 .ab.poor, .strike.poor { filter: brightness(.42) saturate(0); } /* (nothing in range: grey) */
-/* In range of your target but short of rage (energy, mana): tinted red, as WoW's. */
+/* In range of your target but short of rage (Focus, Mana): tinted red, as WoW's. */
 .ab.short, .strike.short { filter: brightness(.5) sepia(1) hue-rotate(-38deg) saturate(3); }
 .ab.poor svg, .strike.poor svg { opacity: .55; }
 .strike.charge { background: radial-gradient(circle at 50% 30%, #9a7434, #3a280c 75%); }
@@ -1484,7 +1483,7 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 #questcard .card.turnin .x { color: #fff3c8; text-shadow: var(--outline); top: -2px; }
 
 /* Last Stand: left-handed (Settings → Gameplay): the cluster bottom left (main.ts mirrors its buttons), the bag and Hearthstone bottom right. */
-body.lefty #buttons { right: auto; left: calc(var(--pad) - 5px); }
+body.lefty #buttons, body.lefty #procs { right: auto; left: calc(var(--pad) - 5px); }
 body.lefty #hearth, body.lefty #bagbtn { left: auto; right: calc(var(--pad) + 3px); }
 body.lefty #bagbtn b { right: auto; left: -14px; } /* (its count kept off the padding) */
 body.lefty #autorun { left: auto; right: calc(var(--pad) + 67px); }

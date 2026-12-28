@@ -13,6 +13,8 @@ all 61 zones and is kept in `scripts/wow-maps/places.txt`; every place on it is 
 `src/engine/census.test.ts` fails when a place on it is none of these, and when a town has neither its own building (`OWN`, `settlements.ts`) nor the
 reason WoW's has none (`PLAIN`). A new zone needs both.
 
+**What it still missed** (Steve 2026-12-28): things with no name of their own. Bridges (now `docs/bridges.md`), docks and ships, signposts, graveyards, Northrend's lifts, mines passed over as repeats.
+
 ## Each town's own building
 
 Built 2026-12-27 (`scripts/blender/lm_towns.py`, `lm_towns2.py`), each from the picture named (Warcraft Wiki's; Blizzard's, so not kept here), and

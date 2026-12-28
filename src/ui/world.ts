@@ -27,8 +27,9 @@ import { CoverView } from './cover';
 import { FAR_LOOK } from './farLooks';
 import { TINTS } from './tints';
 import { effects, windOf, windy } from './gfx';
-import { floorAt, heightAt } from './terrain';
+import { floorAt, hillAt, NO_DECK } from './terrain';
 import { BEHIND, type Glass, type Seen } from './behind';
+import { crowned, markCrown } from './crowns';
 import { Pool, newPools, tiles, type Eye, type Hides } from './cull';
 import { capitalModel, hallAt } from '../engine/capitals';
 import { AFLOAT, footingSheets } from './footings';
@@ -192,7 +193,7 @@ function placed(mat: THREE.Material) {
   mat.userData.placed = true;
   const before = mat.onBeforeCompile.bind(mat);
   mat.onBeforeCompile = (sh, r) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeeWorld; varying float vFoot;\n#ifdef GLASS\nattribute float aLeft; varying float vLeft;\n#endif')
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeeWorld; varying float vFoot;\n#ifdef GLASS\nattribute float aLeft; varying float vLeft;\n#ifdef CROWN\nattribute float crown;\n#endif\n#endif')
       .replace('#include <project_vertex>', `#include <project_vertex>
   #ifdef USE_INSTANCING
     vFoot = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).y; // (how far up from the ground, before the hills)
@@ -201,6 +202,9 @@ function placed(mat: THREE.Material) {
   #endif
   #ifdef GLASS
     vLeft = aLeft;
+    #ifdef CROWN
+      if (crown > 0.5) vLeft = max(0.0, (aLeft - ${BEHIND.leaves}) / ${(1 - BEHIND.leaves).toFixed(2)}); // (a tree's crown goes altogether: crowns.ts)
+    #endif
   #endif
   #ifdef TERRAIN
     vSeeWorld = tWorld.xyz; // (worked out already, hills and all: terrain.ts)
@@ -213,6 +217,8 @@ function placed(mat: THREE.Material) {
   #endif`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeeWorld; varying float vFoot;\n#ifdef GLASS\nvarying float vLeft;\n#endif');
     before(sh, r); // (then the hills: terrain.ts)
+    // (What's gone of a crown isn't drawn at all, and what's going never hides its own trunk.)
+    sh.vertexShader = sh.vertexShader.replace(/}\s*$/, '\n#if defined(GLASS) && defined(CROWN)\n  if (crown > 0.5 && (vLeft <= 0.0 || GLASS == 0)) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);\n#endif\n}');
     sh.fragmentShader = sh.fragmentShader.replace(/}\s*$/, '\n#ifdef GLASS\n  gl_FragColor.a *= vLeft;\n#endif\n}');
   };
   mat.customProgramCacheKey = () => 'placed';
@@ -326,6 +332,8 @@ function glowing(mat: THREE.Material) {
 const WHITE = new THREE.Color(1, 1, 1);
 /** What's drawn over all else, by its material: flames, steam and smoke. */
 const AIRY = /^(flames|vapour)$/;
+/** The bridges you walk over (maps/bridges.ts). */
+const BRIDGE = /^lm_bridge_/;
 const partsCache = new Map<string, { geometry: THREE.BufferGeometry; material: THREE.Material; matrix: THREE.Matrix4; hides?: Hides; tall?: number; wide?: number }[]>();
 function parts(kind: string, g: GLTF) {
   let p = partsCache.get(kind);
@@ -354,7 +362,7 @@ function parts(kind: string, g: GLTF) {
     material = matt(material);
     // (Painted detail over the flat colours: paint.ts. Its own material per kind, as built and grown things differ.)
     const role = paintRole(bare(kind), al?.file ?? kind), painted = !isGear(bare(kind));
-    if (painted) { material = material.clone(); paintDetail(material, role, bare(kind), top * (al?.squash?.[1] ?? 1) > 0.25 && !/grass|tuft|field|furrow|circle|_ring|floor|_inlay|_lair_/.test(kind) && !AFLOAT.test(kind)); }
+    if (painted) { material = material.clone(); paintDetail(material, role, bare(kind), top * (al?.squash?.[1] ?? 1) > 0.25 && !/grass|tuft|field|furrow|circle|_ring|floor|_inlay|_lair_/.test(kind) && !AFLOAT.test(kind) && !BRIDGE.test(kind)); }
     const dungeon = kind.startsWith('dg_');
     if (dungeon) glowing(material);
     placed(material);
@@ -380,9 +388,11 @@ function parts(kind: string, g: GLTF) {
   if (/tree|oak|pine|palm|birch|willow|acacia|orchard|dead_|yew/.test(kind) && !/shrine|stump|log|^dg_|t_grove/.test(kind) && paintRole(bare(kind), aliasOf(kind)?.file ?? kind) === 'plant')
     for (const p of list) if (!leafy(p.material)) { const g = rooted(p, kind.length); if (g) p.geometry = g; } // (feet.ts)
   if (!isGear(kind)) paintHeights(list);
+  if (crowned(`${bare(kind)} ${aliasOf(kind)?.file ?? kind}`) && paintRole(bare(kind), aliasOf(kind)?.file ?? kind) === 'plant') markCrown(list.filter(p => !AIRY.test(p.material.name)));
   const light = lightOf(aliasOf(kind)?.file ?? kind); if (light) list.push({ geometry: light, material: flameMaterial(), matrix: new THREE.Matrix4() }); // (what's only light: living.ts)
   const role = paintRole(bare(kind), aliasOf(kind)?.file ?? kind), k = aliasOf(kind)?.lift ? 1 + LIFT_AT * (LIFT_BY - 1) : 1;
-  const walkIn = LIGHT[aliasOf(kind)?.file ?? kind]?.some(l => l[0] === 'bubble'); // (you stand inside it, on its own ground: it never turns to glass)
+  if (BRIDGE.test(kind)) for (const p of list) p.material.defines = { ...p.material.defines, ...NO_DECK }; // (its deck is its own: it isn't lifted by it again)
+  const walkIn = BRIDGE.test(kind) && !kind.endsWith('_top') || LIGHT[aliasOf(kind)?.file ?? kind]?.some(l => l[0] === 'bubble'); // (you stand inside it, or on it: it never turns to glass)
   for (const p of list) if (!AIRY.test(p.material.name) && !walkIn) Object.assign(p, { hides: { built: role === 'built', slim: leafy(p.material) ? 0.8 : 1 }, tall: size[0] * k, wide: size[1] });
   partsCache.set(kind, list);
   return list;
@@ -477,7 +487,7 @@ function cobbleSheet(t: Town, tint?: number): THREE.Group {
   const geo = new THREE.PlaneGeometry(W, H, Math.round(W / 2), Math.round(H / 2));
   geo.rotateX(-Math.PI / 2); geo.translate(t.x, 0, t.z);
   const gp = geo.getAttribute('position');
-  for (let k = 0; k < gp.count; k++) gp.setY(k, heightAt(gp.getX(k), gp.getZ(k)) + 0.03);
+  for (let k = 0; k < gp.count; k++) gp.setY(k, hillAt(gp.getX(k), gp.getZ(k)) + 0.03);
   gridNormals(geo);
   // The worn earth: soil, darkened, where the mask has only begun, broken up by the stones' map at a larger scale.
   const earth = soilTile().clone(); earth.repeat.set(W / 3, H / 3); earth.needsUpdate = true;
@@ -560,7 +570,7 @@ function dirtSheet(t: Town, kind: string, zoneRoads?: Set<string>, other = false
   const geo = new THREE.PlaneGeometry(W, H, Math.round(W / 2), Math.round(H / 2));
   geo.rotateX(-Math.PI / 2); geo.translate(t.x, 0, t.z);
   const gp = geo.getAttribute('position');
-  for (let k = 0; k < gp.count; k++) gp.setY(k, heightAt(gp.getX(k), gp.getZ(k)) + 0.05);
+  for (let k = 0; k < gp.count; k++) gp.setY(k, hillAt(gp.getX(k), gp.getZ(k)) + 0.05);
   gridNormals(geo);
   const mat = new THREE.MeshLambertMaterial({ map: earth, color: tint, alphaMap: mask, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
   mat.onBeforeCompile = sh => effects(sh); mat.customProgramCacheKey = () => 'dirt'; // (its heights are in it already: lifted again, it hung over the hills past the walls)
@@ -662,7 +672,7 @@ export class WorldView {
         }
         // (Roads: the zone's ground trodden paler, or darker where it's soft.)
         const ALT_ROAD: Record<string, string> = { plains: '#7e7c5a', canyons: '#a8a294' };
-        for (const k of dg.road ?? []) { s.fillStyle = alt && other!.has(k) ? own?.patch?.road ?? ALT_ROAD[dg.kind] : road ?? '#a08a66'; dot(k, 0.85); }
+        for (const k of dg.road ?? []) { if (dg.deck?.has(k) && dg.water.has(k)) continue; s.fillStyle = alt && other!.has(k) ? own?.patch?.road ?? ALT_ROAD[dg.kind] : road ?? '#a08a66'; dot(k, 0.85); }
       }
       const c = document.createElement('canvas'); c.width = W * PX; c.height = H * PX;
       const g = c.getContext('2d')!;

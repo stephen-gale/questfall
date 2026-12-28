@@ -3,7 +3,7 @@
 // halo of its own light. All of a zone's are one draw (and the light on the ground under them one more), however many.
 import * as THREE from 'three';
 import { U } from './gfx';
-import { heightAt } from './terrain';
+import { hillAt } from './terrain';
 
 export interface Fire { x: number; y: number; z: number; size: number; colour: number; flame: boolean }
 export interface GroundGlow { x: number; z: number; r: number; colour: number; k: number }
@@ -43,7 +43,7 @@ export function fireMeshes(fires: Fire[], glows: GroundGlow[], glowTex: THREE.Te
   if (fires.length) {
     const g = new THREE.InstancedBufferGeometry(), at = new Float32Array(fires.length * 4), tint = new Float32Array(fires.length * 4);
     g.setAttribute('position', new THREE.Float32BufferAttribute([-1.6, -1.6, 0, 1.6, -1.6, 0, 1.6, 1.6, 0, -1.6, 1.6, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
-    fires.forEach((f, k) => { at.set([f.x, f.y + heightAt(f.x, f.z), f.z, f.size], k * 4); c.setHex(f.colour, THREE.LinearSRGBColorSpace); tint.set([c.r, c.g, c.b, f.flame ? 1 : 0], k * 4); });
+    fires.forEach((f, k) => { at.set([f.x, f.y + hillAt(f.x, f.z), f.z, f.size], k * 4); c.setHex(f.colour, THREE.LinearSRGBColorSpace); tint.set([c.r, c.g, c.b, f.flame ? 1 : 0], k * 4); });
     g.setAttribute('aAt', new THREE.InstancedBufferAttribute(at, 4)); g.setAttribute('aTint', new THREE.InstancedBufferAttribute(tint, 4)); g.instanceCount = fires.length;
     const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uT: U.time }, vertexShader: FLAME_VERT, fragmentShader: FLAME_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide,
       blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }));

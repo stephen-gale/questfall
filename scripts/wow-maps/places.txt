@@ -90,7 +90,7 @@ Yorgen Farmstead
 Alther's Mill
 Galardell Valley
 Lake Everstill
-Everstill Bridge - nopic
+Everstill Bridge
 Lakeridge Highway
 Lakeshire
 Redridge Canyons
@@ -1671,7 +1671,7 @@ The Broken Temple
 The Cauldron of Flames
 Central Bridge
 The Chilled Quagmire - land
-Eastern Bridge - small
+Eastern Bridge
 Eastspark Workshop
 Flamewatch Tower
 The Forest of Shadows
@@ -1679,7 +1679,7 @@ Glacial Falls
 Shadowsight Tower
 The Steppe of Life
 The Sunken Ring
-Western Bridge - small
+Western Bridge
 Westspark Workshop
 Winter's Edge Tower
 Wintergrasp Fortress

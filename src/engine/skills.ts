@@ -23,7 +23,7 @@ export interface Skill {
   guard?: number; // a shield of this share of your most health, till it's broken
   next?: { n: number; bonus: number }; // your next `n` auto attacks hit this much harder
   perDot?: number; // this much more damage for each bleed, poison or burn of yours on the target
-  quick?: { time: number; haste: number }; // auto attacks this much faster for `time` s (Steve 2026-12-27: by the clock, as WoW's)
+  quick?: { n: number; haste: number }; // your next `n` auto attacks come this much faster (Steve 2026-12-28: counted, never by the clock)
   poison?: { n: number; bonus: number }; // your next `n` auto attacks that land do this much more, kept till used; put on again, there are `n` again
   vanish?: number; // whatever's after you loses you for this long (s), or till you strike
   fresh?: number; // this much more damage on a target still above nine tenths of its health, or struck from Vanish
@@ -34,9 +34,11 @@ export interface Skill {
   pet?: true; // your pet does it (its bite's look, wherever it stands)
   petNext?: { n: number; bonus: number }; // your pet's next `n` bites hit this much harder
 }
+/** How many of a counted skill's `n` blows are its last: its button shakes at each (Steve 2026-12-28). */
+export const lastFew = (n: number) => Math.min(5, Math.round(n / 4));
 /** How long what falls from the sky takes to land, s. */
 export const SKILL_FALL = 0.4;
-/** What a Primary puts in the bar, at rank 1: the only thing that fills it (RAGE, tuning.ts). */
+/** What a Primary puts in the bar, at rank 1: most of what fills it (RAGE, tuning.ts). */
 export const GIVES = 30;
 const table = <T extends Record<string, Skill>>(t: T) => t;
 
@@ -66,13 +68,13 @@ export const SKILLS = table({
   presence: { name: 'Presence of Mind', level: 44, rage: 20, aim: 'self', next: { n: 10, bonus: 1 }, cooldown: 15, line: 'Increases the damage of your next auto attacks' },
   meteor: { fall: true, name: 'Meteor', level: 50, rage: 35, aim: 'target', radius: 5, damage: 5, stun: 1, cooldown: 15, line: 'Damages and stuns your target and all enemies near it' },
   // The Rogue's.
-  sliceanddice: { name: 'Slice and Dice', level: 8, rage: 20, aim: 'self', quick: { time: 15, haste: 0.4 }, line: 'Increases attack speed' },
+  sliceanddice: { name: 'Slice and Dice', level: 8, rage: 20, aim: 'self', quick: { n: 40, haste: 0.4 }, line: 'Increases attack speed' },
   ambush: { name: 'Ambush', level: 18, rage: 25, aim: 'target', damage: 2, fresh: 1.3, cooldown: 4, line: 'Deals greatly increased damage to unhurt enemies, or from Vanish' },
   instantpoison: { name: 'Instant Poison', level: 20, rage: 20, aim: 'self', poison: { n: 100, bonus: 0.4 }, line: 'Coats your weapons in poison, increasing auto attack damage' },
   vanish: { name: 'Vanish', level: 22, rage: 0, aim: 'self', vanish: 6, cooldown: 20, line: 'Hides you from all enemies until you attack. Readies Ambush' },
   envenom: { name: 'Envenom', level: 24, rage: 25, aim: 'target', damage: 1.8, perDot: 1.6, cooldown: 4, line: 'Damages your target. Deals more if it is bleeding from Garrote' },
   gouge: { name: 'Gouge', level: 30, rage: 10, aim: 'target', damage: 1.5, stun: 4, cooldown: 10, line: 'Damages and stuns your target' },
-  shadowstep: { name: 'Shadowstep', level: 36, rage: -GIVES, aim: 'target', range: 12, move: 'step', damage: 1.4, stun: 0.6, cooldown: 5, charges: 2, line: 'Teleports you behind an enemy, damaging and stunning it. Generates Energy' },
+  shadowstep: { name: 'Shadowstep', level: 36, rage: -GIVES, aim: 'target', range: 12, move: 'step', damage: 1.4, stun: 0.6, cooldown: 5, charges: 2, line: 'Teleports you behind an enemy, damaging and stunning it. Generates Focus' },
   killingspree: { name: 'Killing Spree', level: 50, rage: 40, aim: 'target', range: 8, radius: 6, targets: 7, damage: 4.5, cooldown: 18, line: 'Strikes your target and all enemies near it for heavy damage' },
   // The Priest's.
   devouringplague: { name: 'Devouring Plague', level: 8, rage: 15, aim: 'target', dot: { ticks: 4, every: 1, damage: 0.5, leech: 0.4 }, line: 'Damages your target over time and heals you' },
@@ -111,7 +113,7 @@ export const SKILLS = table({
   rip: { name: 'Rip', level: 16, rage: 15, aim: 'target', dot: { ticks: 5, every: 1, damage: 0.55 }, line: 'Makes your target bleed. Can be used alongside Rake' },
   frenziedregeneration: { name: 'Frenzied Regeneration', level: 20, rage: 25, aim: 'self', heal: 0.22, cooldown: 8, line: 'Restores health' },
   thrash: { name: 'Thrash', level: 28, rage: 25, aim: 'self', radius: 4.5, damage: 1.2, dot: { ticks: 3, every: 1, damage: 0.3 }, cooldown: 6, line: 'Damages all nearby enemies and makes them bleed' },
-  wildcharge: { name: 'Wild Charge', level: 36, rage: -GIVES, aim: 'target', range: 12, move: 'leap', damage: 1.3, slow: 5, cooldown: 5, charges: 2, line: 'Leaps to an enemy, damaging and slowing it. Generates Rage or Energy' },
+  wildcharge: { name: 'Wild Charge', level: 36, rage: -GIVES, aim: 'target', range: 12, move: 'leap', damage: 1.3, slow: 5, cooldown: 5, charges: 2, line: 'Leaps to an enemy, damaging and slowing it. Generates Rage or Focus' },
   savageroar: { name: 'Savage Roar', level: 44, rage: 20, aim: 'self', next: { n: 14, bonus: 0.8 }, cooldown: 12, line: 'Increases the damage of your next auto attacks' },
   berserk: { name: 'Berserk', level: 50, rage: 40, aim: 'self', cooldown: 20, ground: { ticks: 8, every: 0.4, radius: 5, damage: 1, follow: true }, line: 'Strikes all nearby enemies repeatedly as you move' },
   // The Death Knight's.

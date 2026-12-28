@@ -31,7 +31,7 @@ export const GIVERS: Partial<Record<WildKind, [Person, Person, Person]>> = {
   felwood: [{ name: 'Grovekeeper Elandor Fallowleaf', look: 'folk_elder_nightelf' }, { name: 'Warden Sylris Duskwhisper', look: 'folk_rogue_nightelf' }, { name: 'Herbalist Wynn Ashgrove', look: 'folk_elder_human' }],
 };
 
-/** The city's gate warden (town.ts HERALD), by the grand north gate: a new character's first quest. */
+/** The city's gate warden (who no longer stands there): a new character's first quest. */
 export const WARDEN: Person = { name: 'Gate Warden Hollis Brand', look: 'folk_guard_human' };
 
 /** A settlement's giver at a spot (one made up for a zone with none listed). */

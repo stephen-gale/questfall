@@ -29,14 +29,14 @@ describe('everything stands on the ground', () => {
   });
 
   it('stands you down in the water, and only there', async () => { // (Steve 2026-12-27: nobody walks on it)
-    const { heightAt, floorAt, prepareTerrain, sunk, WADE, withTerrain } = await import('./terrain');
+    const { hillAt, floorAt, prepareTerrain, sunk, WADE, withTerrain } = await import('./terrain');
     const seed = zoneSeed(seedFor(4242, 'alliance'), 'plains'), d = zone(seed).dungeons[0], wet = (x: number, z: number) => d.water.has(`${x},${z}`) || d.deep.has(`${x},${z}`);
     prepareTerrain(seed, zone(seed));
     withTerrain(seed, () => {
       let mid = 0;
       for (const k of d.open) {
         const [cx, cz] = k.split(',').map(Number), x = (cx + 0.5) * 4, z = (cz + 0.5) * 4;
-        if (!wet(cx, cz)) { expect(sunk(x, z, 1.9)).toBe(0); expect(floorAt(x, z)).toBe(heightAt(x, z)); } else if (sunk(x, z, 1.9) > WADE.deep * 0.9) mid++;
+        if (!wet(cx, cz)) { expect(sunk(x, z, 1.9)).toBe(0); expect(floorAt(x, z)).toBe(hillAt(x, z)); } else if (sunk(x, z, 1.9) > WADE.deep * 0.9) mid++;
       }
       expect(mid).toBeGreaterThan(d.water.size * 0.8);
     });

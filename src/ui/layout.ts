@@ -82,7 +82,7 @@ export const CLUSTER = { w: 300, h: 280 };
 export const STRIKE = { x: 222, y: 80, size: 104 };
 export const SLOT_SIZE = 60;
 const at = (r: number, deg: number) => ({ x: Math.round(STRIKE.x + Math.cos(deg * Math.PI / 180) * r), y: Math.round(STRIKE.y + Math.sin(deg * Math.PI / 180) * r) });
-/** Overpower and Execute aren't in the cluster: they pop up between his frame and his target's only while they can be used. */
+/** Overpower and Execute aren't in the cluster: they pop up in a second arc outside it (`procSpots`) only while they can be used. */
 export const POPUPS = ['overpower', 'execute', 'pummel'] as const;
 export type ArcAbility = AbilityId;
 export const ARC_IDS: ArcAbility[] = ['heroic', 'cleave', 'rend', 'thunderclap'];
@@ -103,7 +103,7 @@ export const fan = (ids: ArcAbility[]): Partial<Record<ArcAbility, { x: number; 
   return Object.fromEntries(ids.map((id, i) => [id, at(r, FAN.mid + ((ids.length - 1) / 2 - i) * step)]));
 };
 /** The Archer's: Concussive Shot big in the corner (her first move, as Charge is the Knight's), the rest in the fan,
- *  Rapid Fire and Kill Shot popping up under her. */
+ *  Rapid Fire and Kill Shot popping up. */
 export const ARCHER_ARC: ArcAbility[] = ['arcane', 'multishot', 'sting', 'trap'];
 export const ARCHER_POPUPS = ['rapidfire', 'killshot', 'scatter'] as const;
 /** The Mage's, the Archer's twins in their places: Frostbolt big, Ice Lance and Pyroblast popping up. */
@@ -114,14 +114,29 @@ export const ROGUE_ARC: ArcAbility[] = ['sinister', 'bladeflurry', 'garrote', 'f
 export const ROGUE_POPUPS = ['riposte', 'eviscerate', 'kick'] as const;
 /** All four learned. */
 export const SLOTS = fan(ARC_IDS) as Record<ArcAbility, { x: number; y: number }>;
-/** The pop-ups sit between his frame and his target's (Steve 2026-12-25: lower), `lift` px off the frames' foot, `gap`
- *  apart, `rim` their gold ring; each frame reaches `frame` px in from its side of the screen. */
-export const PROCS = { gap: 10, min: 50, max: 70, rim: 4, lift: 4, frame: EDGE.pad + 122 };
-/** How big they are on a screen this wide and how many go side by side there (any more go in a row above). */
-export const procRow = (width: number) => {
-  const { gap, min, max, rim, frame } = PROCS, room = width - 2 * (frame + rim), fit = (px: number) => Math.floor((room + gap) / (px + gap));
-  const across = Math.max(1, Math.min(2, fit(min)), fit(max)); // (two side by side if they'll go at all; more only at full size)
-  return { across, size: Math.max(min, Math.min(max, Math.floor((room - (across - 1) * gap) / across))) };
+/** The pop-ups: a second arc round the big button, outside the fan (Steve 2026-12-28), `gap` px off its rims and `apart` px
+ *  off each other's (`size` across, their gold ring included in `REACH`). `from`: where it starts (degrees), so the first clears his
+ *  target's frame on a phone; from there it goes down to the left. What has no room on it stands over it. */
+export const PROCS = { size: 46, gap: 8, apart: 6, from: 118.5 };
+/** The round buttons in the other corner on a phone, with neither joystick nor arrow keys (style.css: #autorun, #hearth, #bagbtn):
+ *  centres in px from the screen's bottom-left corner, above the safe area. */
+export const CORNER = { autorun: { x: EDGE.pad + 93, y: EDGE.floor + 30 }, hearth: { x: EDGE.pad + 30, y: EDGE.floor + 30 }, bagbtn: { x: EDGE.pad + 30, y: EDGE.floor + 98 } };
+/** The cluster's box from the screen's edges (px; #buttons). */
+export const CLUSTER_AT = { right: EDGE.pad - 5, bottom: EDGE.floor - 7 };
+/** Where the pop-ups go on a screen this wide, `n` of them, the first the most used: its place is the arc's middle one, then the
+ *  one above it, then on down. `others`: the other corner's buttons (from the screen's corner), which they keep clear of; any
+ *  with no room on the arc stand over it, between the two frames. Centres in the cluster's px. */
+export const procSpots = (width: number, others: readonly { x: number; y: number }[], n = 4) => {
+  const own = REACH(PROCS.size), chord = own * 2 + PROCS.apart, left = width - CLUSTER_AT.right - CLUSTER.w;
+  const r = fanShape(ARC_IDS.length).r + REACH(SLOT_SIZE) + PROCS.gap + own, step = 2 * Math.asin(chord / 2 / r) * 180 / Math.PI;
+  const clear = (p: { x: number; y: number }) => others.every(o => Math.hypot(left + p.x - o.x, CLUSTER_AT.bottom + p.y - o.y) >= own + REACH(52));
+  const arc: { x: number; y: number }[] = [];
+  for (let i = 0; i < n; i++) { const p = at(r, PROCS.from + i * step); if (left + p.x < own || !clear(p)) break; arc.push(p); }
+  const spots = arc.length > 1 ? [arc[1], arc[0], ...arc.slice(2)] : arc, x = Math.round(width / 2 - left);
+  // (over the arc's top two, midway across the screen, each on top of the last)
+  let y = Math.max(...arc.slice(0, 2).map(p => p.y + Math.sqrt(Math.max(0, chord ** 2 - (p.x - x) ** 2))));
+  for (; spots.length < n; y += chord) spots.push({ x, y: Math.ceil(y) });
+  return spots;
 };
 /** His frame and his target's (their bottoms): this many px above the cluster's top button (main.ts places them). */
 export const FRAMES_CLEAR = 8;
