@@ -10,10 +10,8 @@ import { zone, ZONES, zoneSeed } from './world';
 // Steve 2026-12-28, of the bosses the smaller dungeons were without: "Yes do all". dungeonbosses.txt is WoW's own list for each.
 type Dungeon = (typeof ZONES)[number];
 /** Those whose other bosses are still to be built: take one out as it's done. A new dungeon never goes in. */
-const OWED = `utgardekeep utgardepinnacle nexus oculus azjolnerub ahnkahet
-  draktharon violethold gundrak hallsofstone hallsoflightning culling trialchampion forgeofsouls pitofsaron hallsofreflection ramparts bloodfurnace
-  shatteredhalls slavepens underbog steamvault manatombs auchenai sethekk shadowlab mechanar botanica arcatraz oldhillsbrad
-  blackmorass magisters`;
+const OWED = `utgardekeep utgardepinnacle nexus oculus azjolnerub ahnkahet draktharon violethold gundrak
+  hallsofstone hallsoflightning culling trialchampion forgeofsouls pitofsaron hallsofreflection`;
 const listed = new Map(LIST.split('\n@').slice(1).map(p => p.trim().split('\n')).map(([k, ...l]) => [k as Dungeon, l]));
 
 it('every dungeon has every boss WoW has there, each in his own place, or says why not', () => {

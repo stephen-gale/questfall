@@ -2,8 +2,8 @@
 
 @plains
 = Rabbit 95: 89 + 0
-= Deer 47: 44 + 0
 = Cow 47: 47 + 0
+= Deer 47: 44 + 0
 = Chicken 20: 13 + 0
 = Sheep 18: 18 + 0
 = Fawn 13: 12 + 0
@@ -19,8 +19,8 @@
 = Snake 15: 15 + 74
 = Prairie Dog 9: 9 + 44
 = Mouse 4: 4 + 0
-= Deer 2: 2 + 10
 = Cow 2: 2 + 0
+= Deer 2: 2 + 10
 = Old Blanchy 1: 1 + 0
 
 @redridge
@@ -33,8 +33,8 @@
 
 @dunmorogh
 = Rabbit 122: 115 + 78
-= Squirrel 1: 1 + 1
 = Fluffy 1: 1 + 0
+= Squirrel 1: 1 + 1
 
 @lochmodan
 = Squirrel 46: 46 + 168
@@ -63,33 +63,33 @@
 = Rat 6: 6 + 47
 = Sheep 3: 3 + 0
 = Deer 2: 2 + 16
-= Prairie Dog 1: 1 + 1
 = Infected Squirrel 1: 1 + 1
+= Prairie Dog 1: 1 + 1
 = Salome 1: 1 + 0
 
 @alterac
 = Rat 10: 10 + 103
 = Ram 7: 7 + 0
 = Deer 6: 6 + 62
-= Sheep 1: 1 + 0
 = Cow 1: 1 + 0
-= Toad 1: 1 + 1
 = Salome 1: 1 + 0
+= Sheep 1: 1 + 0
+= Toad 1: 1 + 1
 
 @hinterlands (all but its first few came after Wrath)
 - Salome 1: a neighbour's, over the border
-= Hare 0: 0 + 46
 = Brown Marmot 0: 0 + 46
-= Maggot 0: 0 + 46
 = Cockroach 0: 0 + 46
+= Hare 0: 0 + 46
+= Maggot 0: 0 + 46
 
 @silverpine
 = Toad 8: 8 + 37
-= Snake 7: 7 + 32
 = Rat 7: 7 + 32
+= Snake 7: 7 + 32
 = Infected Squirrel 3: 3 + 14
-= Squirrel 3: 3 + 14
 = Rabbit 3: 3 + 14
+= Squirrel 3: 3 + 14
 = Deer 2: 2 + 9
 = Infected Deer 2: 2 + 9
 
@@ -109,19 +109,19 @@
 = Ram 3: 3 + 0
 
 @epl (all but its first few came after Wrath)
-= Infected Deer 0: 0 + 36
-= Black Rat 0: 0 + 36
-= Infected Squirrel 0: 0 + 36
-= Cockroach 0: 0 + 36
-= Maggot 0: 0 + 36
 = Beetle 0: 0 + 36
+= Black Rat 0: 0 + 36
+= Cockroach 0: 0 + 36
+= Infected Deer 0: 0 + 36
+= Infected Squirrel 0: 0 + 36
+= Maggot 0: 0 + 36
 
 @badlands (all but its first few came after Wrath)
-= Rattlesnake 0: 0 + 41
 = Black Rat 0: 0 + 41
+= Gold Beetle 0: 0 + 41
+= Rattlesnake 0: 0 + 41
 = Spiky Lizard 0: 0 + 41
 = Stripe-Tailed Scorpid 0: 0 + 41
-= Gold Beetle 0: 0 + 41
 
 @searinggorge
 = Fire Beetle 32: 32 + 86
@@ -138,8 +138,8 @@
 
 @blastedlands (all but its first few came after Wrath)
 = Adder 0: 0 + 72
-= Scorpion 0: 0 + 72
 = Fire Beetle 0: 0 + 72
+= Scorpion 0: 0 + 72
 
 @deadwind
 none: WoW has never had any here
@@ -153,8 +153,8 @@ none: WoW has never had any here
 = Snake 0: 0 + 27
 
 @teldrassil
-= Toad 63: 58 + 0
 = Rabbit 63: 63 + 0
+= Toad 63: 58 + 0
 = Squirrel 52: 48 + 0
 = Deer 44: 44 + 0
 = Wisp 38: 36 + 0
@@ -212,8 +212,8 @@ none: WoW has never had any here
 
 @thousandneedles (all but its first few came after Wrath)
 - Dog 1: one dog, no picture found
-= Roach 0: 0 + 65
 = Black Rat 0: 0 + 65
+= Roach 0: 0 + 65
 = Scorpion 0: 0 + 65
 
 @desolace
@@ -233,6 +233,7 @@ none: WoW has never had any here
 = Toad 143: 142 + 0
 = Snake 110: 110 + 0
 - School of Fish 49: fish: wildlife.ts
+= Giant Marsh Frog 30: 29 + 0
 = Squirrel 14: 14 + 0
 = Dig Rat 10: 0 + 1
 = Chicken 9: 9 + 0
@@ -250,15 +251,15 @@ none: WoW has never had any here
 - Krakle's Thermometer 5: a thing, not a beast
 
 @silithus (all but its first few came after Wrath)
-= Scorpion 0: 0 + 57
-= Spiky Lizard 0: 0 + 57
-= Sidewinder 0: 0 + 57
 = Beetle 0: 0 + 57
+= Scorpion 0: 0 + 57
+= Sidewinder 0: 0 + 57
+= Spiky Lizard 0: 0 + 57
 
 @cove (all but its first few came after Wrath)
-= Turquoise Turtle 0: 0 + 52
 = Shore Crab 0: 0 + 52
 = Squirrel 0: 0 + 52
+= Turquoise Turtle 0: 0 + 52
 
 @felwood
 = Tainted Cockroach 112: 106 + 20
@@ -267,9 +268,9 @@ none: WoW has never had any here
 
 @snow (all but its first few came after Wrath)
 = Tainted Rat 1: 1 + 1
-= Crystal Spider 0: 0 + 62
-= Alpine Hare 0: 0 + 62
 = Alpine Chipmunk 0: 0 + 62
+= Alpine Hare 0: 0 + 62
+= Crystal Spider 0: 0 + 62
 
 @moonglade
 = Squirrel 84: 0 + 91
@@ -324,8 +325,8 @@ none: WoW has none here
 none: WoW has none here
 
 @maraudon
-= Snake 23: 0 + 72
 = Frog 23: 0 + 72
+= Snake 23: 0 + 72
 - School of Fish 9: fish: wildlife.ts
 = Roach 1: 0 + 1
 
@@ -371,30 +372,30 @@ none: WoW has none here
 none: WoW has none here
 
 @borean
-= Borean Marmot 92: 90 + 0
-= Steam Frog 76: 61 + 0
+= Borean Marmot 92: 89 + 0
+= Steam Frog 76: 64 + 0
 = Crab 43: 43 + 0
 = Arctic Hare 34: 29 + 0
-= Borean Frog 18: 18 + 0
+= Borean Frog 18: 17 + 0
 = Horse 4: 2 + 0
 = Bess 1: 1 + 0
 = Tundra Penguin 0: 9 + 0
 
 @howlingfjord
-= Rat 77: 74 + 0
+= Rat 77: 75 + 0
 = Fjord Rat 51: 50 + 0
 = Skunk 44: 44 + 0
 = Rabbit 42: 42 + 0
 = Fjord Turkey 37: 35 + 0
 = Squirrel 34: 34 + 0
-= Crab 18: 17 + 0
+= Crab 18: 18 + 0
+= Devouring Maggot 16: 13 + 0
 = Turkey 16: 15 + 0
-= Devouring Maggot 16: 12 + 0
-= Spider 15: 14 + 0
+= Spider 15: 15 + 0
 = Maggot 12: 5 + 0
-= Scalawag Frog 11: 4 + 0
-= Snake 10: 10 + 0
+= Scalawag Frog 11: 5 + 0
 = Chicken 10: 9 + 0
+= Snake 10: 10 + 0
 = Roach 8: 8 + 0
 = Toad 6: 5 + 0
 = Sheep 4: 1 + 0
@@ -403,8 +404,9 @@ none: WoW has none here
 = Fjord Penguin 0: 9 + 0
 
 @dragonblight
-= Arctic Hare 84: 78 + 110
-= Cockroach 16: 5 + 21
+= Arctic Hare 84: 79 + 66
+= Snowshoe Hare 29: 29 + 23
+= Cockroach 16: 5 + 13
 = Crab 1: 1 + 0
 
 @grizzly
@@ -415,16 +417,16 @@ none: WoW has none here
 = Horse 4: 2 + 0
 = Mouse 4: 1 + 0
 = Deer 3: 2 + 1
-= Fawn 2: 1 + 1
 = Arctic Hare 2: 2 + 1
+= Fawn 2: 1 + 1
+= Bambina 1: 1 + 0
+= Flora 1: 1 + 0
+= Mother of Bambina 1: 1 + 0
 = Old Blanchy 1: 1 + 0
 = Thudder 1: 1 + 0
-= Mother of Bambina 1: 1 + 0
-= Flora 1: 1 + 0
-= Bambina 1: 1 + 0
 
 @zuldrak
-= Zul'Drak Rat 238: 210 + 0
+= Zul'Drak Rat 238: 214 + 0
 = Arctic Hare 31: 31 + 0
 
 @sholazar
@@ -499,8 +501,8 @@ none: WoW has never had any here
 = Roach 9: 0 + 22
 = Deer 8: 0 + 19
 = Rabbit 8: 0 + 19
-= Spider 7: 0 + 17
 = Sheep 7: 0 + 17
+= Spider 7: 0 + 17
 = Cat 4: 0 + 10
 = Fawn 2: 0 + 5
 
@@ -551,24 +553,24 @@ none: WoW has none here
 
 @zangarmarsh
 = Frog 268: 268 + 0
-= Snake 211: 210 + 0
+= Snake 211: 209 + 0
 - Corvax 1: a bird: wildlife.ts
 - Rook 1: a bird: wildlife.ts
 
 @terokkar
-= Rat 45: 43 + 89
+= Rat 45: 42 + 89
 = Squirrel 17: 17 + 34
 = Skunk 8: 8 + 16
-- Soot 1: a pet dog in his kennel
 = Snake 1: 1 + 1
+- Soot 1: a pet dog in his kennel
 
 @nagrand
 = Toad 90: 88 + 0
 = Squirrel 88: 85 + 0
 = Adder 39: 39 + 0
 = Prairie Dog 38: 38 + 0
-= Rat 23: 22 + 0
 = Rabbit 23: 23 + 0
+= Rat 23: 22 + 0
 = Snake 2: 1 + 0
 
 @bladesedge
@@ -576,13 +578,13 @@ none: WoW has none here
 = Wisp 10: 9 + 48
 = Rabbit 8: 8 + 38
 = Squirrel 5: 5 + 24
-= Skittering Cavern Crawler 3: 3 + 14
 = Brown Marmot 3: 1 + 14
+= Skittering Cavern Crawler 3: 3 + 14
 
 @netherstorm (all but its first few came after Wrath)
 = Mouse 9: 8 + 0
-= Spectral Bovine 7: 7 + 0
 = Cat 7: 7 + 0
+= Spectral Bovine 7: 7 + 0
 - Sagan 1: a pet dragonhawk indoors
 = Nether Roach 0: 0 + 212
 
@@ -647,8 +649,8 @@ none: WoW has none here
 none: WoW has none here
 
 @oldhillsbrad
-= Young Blanchy 1: 0 + 1
 = Broom 1: 0 + 1
+= Young Blanchy 1: 0 + 1
 
 @blackmorass
 = Snake 68: 0 + 167
@@ -713,8 +715,8 @@ none: WoW has none here
 = Toad 6: 0 + 8
 
 @ahnruins
-= Scorpion 0: 0 + 78
 = Beetle 0: 0 + 78
+= Scorpion 0: 0 + 78
 
 @ahntemple
 = Beetle 20: 0 + 105
@@ -726,18 +728,18 @@ none: WoW has never had any here
 @eversong
 = Snake 14: 14 + 43
 = Rabbit 12: 12 + 37
-= Toad 10: 10 + 30
 = Broom 10: 10 + 0
-- School of Fish 10: fish: wildlife.ts
 = Frog 10: 9 + 30
+- School of Fish 10: fish: wildlife.ts
+= Toad 10: 10 + 30
 = Cat 9: 9 + 0
 
 @ghostlands
-= Rat 44: 41 + 0
-= Spider 42: 41 + 0
+= Rat 44: 40 + 0
 = Maggot 42: 42 + 0
-= Toad 31: 31 + 0
+= Spider 42: 41 + 0
 = Frog 31: 31 + 0
+= Toad 31: 31 + 0
 = Larva 27: 26 + 0
 = Snake 6: 6 + 0
 
@@ -776,17 +778,17 @@ none: WoW has never had any here
 = Rabbit 4: 0 + 12
 - School of Fish 3: fish: wildlife.ts
 = Deer 2: 0 + 6
-= Squirrel 1: 0 + 3
 = Skunk 1: 0 + 3
+= Squirrel 1: 0 + 3
 
 @thunderbluff
 none: WoW has never had any here
 - Nibbles 1: a pet, no picture found
 
 @undercity (all but its first few came after Wrath)
-= Undercity Rat 0: 0 + 8
-= Roach 0: 0 + 8
 = Maggot 0: 0 + 8
+= Roach 0: 0 + 8
+= Undercity Rat 0: 0 + 8
 
 @silvermoon
 = Broom 6: 0 + 10
@@ -807,11 +809,11 @@ none: WoW has never had any here
 - Dalaran Sewer Turtle 4: in the Underbelly, which ours has not
 = Rat 2: 0 + 3
 = Badluck 1: 0 + 1
-- Monstrous Underbelly Rat 1: in the Underbelly, which ours has not
 = Broom 1: 0 + 1
 - Dalaran Sewer Rat 1: in the Underbelly, which ours has not
+- Monstrous Underbelly Rat 1: in the Underbelly, which ours has not
 
 @orgrimar (all but its first few came after Wrath)
-= Toad 0: 0 + 8
-= Scorpion 0: 0 + 8
 = Dung Beetle 0: 0 + 8
+= Scorpion 0: 0 + 8
+= Toad 0: 0 + 8

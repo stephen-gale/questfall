@@ -26,6 +26,7 @@ Write a date only when that place itself was looked at in that way, on that day,
 | `places` | Is every place WoW names there built, part of something built, or left out for a written reason? | `scripts/wow-maps/places.txt`, `census.test.ts`, `docs/landmark-census.md` |
 | `nameless` | Is everything with no name there: bridges, docks, ships, lifts, mines, signposts, graveyards, statues, gates, dungeon entrances? | `docs/bridges.md`, `docs/docks.md`, `docs/wayside.md` |
 | `mobs` | Is every group WoW spawns there, on its own spot, of the right kinds, under WoW's names? And is nothing there that WoW doesn't have? The small groups by the road matter as much as the crowds. | `scripts/wow-maps/groups.txt` (dungeons: `crowds.txt`), `groups.test.ts`, `src/ui/localNames.ts` |
+| `looks` | Has every kind of mob there been set beside a large picture of **that place's own mob of that name**, its parts written down first and each then found on ours? A body borrowed from another mob counts as a new build until it has been. | `scripts/wow-maps/looks.txt` (`~`: still owed), `src/ui/looks.test.ts` |
 | `villains` | Is every one-of-a-kind enemy WoW's quests send you after there, on his own spot, in his picture's looks, with his quest? | `docs/villains.md`, `scripts/villains/`, `villains.test.ts` |
 | `rares` | Is every rare elite WoW has there in the game, in its picture's colours? | `docs/rares.md`, `scripts/rares/rares.txt`, `scripts/rares/census.txt` |
 | `scenery` | Are the trees, rocks, grass, ground, water, sky, light and weather this place's own, against several pictures? | `docs/environment.md`, `docs/dungeon-rooms.md` |
@@ -54,12 +55,16 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 | Grizzlies in Ashenvale that don't belong | Loose name matching, and spawns from over the border | Check each camp against the nearest real spawns |
 | No rare elites in Outland's zones | Rares were done when there was only the old world, and nobody went back | The `rares` column, for every place |
 | Ten of Northrend's rares missing, though its zones were ticked; 11 in dungeons, 14 in the old world | The list was read off zone pages, which leave out dungeons' and those WoW has since removed, and a zone was ticked for having some | WoW's whole list by name, spawns and all (`scripts/rares/census.txt`): each in, a boss, or why not, or `rares.test.ts` fails |
+| Rares that were only recoloured, with no robe, hood, crown or weapon of their own; clothes hanging like barrels | They were passed on a sheet of small pictures, and a new coat was taken for enough. The step that lightens a model also wore away its small parts after the last look | Each beside its large picture **as the game draws it, after `slim.mjs`**; name what it wears and carries before saying a coat will do; if anything's missing, `rareparts.py` |
 | Dungeons skipped, again and again | Reviews were asked of "zones" | One sheet for all; the report covers each |
 
 ### Looking right
 | What happened | Why | Now |
 |---|---|---|
+| The Blight Falconer without his hood, the Guardian of Zim'Rhuk with none of his detail, and 60 more like them (Steve: "a lot are missing a lot of detail") | Each was lent the nearest body we had in new colours. That was taken for a coat, not a build, so the shape was never checked; and all were passed on one sheet of small pictures, by colour | What each picture shows is written down part by part in `looks.txt`, place by place, before ours is looked at, both of them large. `looks.test.ts` fails if a mob has no line, or is given another model or name than was looked at |
 | Five Outland mobs wrong after passing a check | They were checked on a sheet of thumbnails | A large picture each, front view too; outline, stance, every limb counted, horns and plates by which way they point |
+| The cow's head, and most of the critters, wrong after "matches" verdicts (Steve: "Double check all against more references and census") | Ours were judged at a few pixels, against one screenshot each; and one look was taken for each name, though WoW gives many several | WoW's own model by **every** display id a name has (`docs/critters.md` says where), set large beside ours from the front, side, behind and above |
+| Two kinds of critter missing | A zone of the old world was counted from the old game's list only, and only what WoW files as a critter | Count each zone in the latest tables as well, by what the creature is and not only its type |
 | Landmarks right in the render, wrong in the game | The zone's light and colours change them | Compared in the game |
 | Telaar repainted and worse | The new one was only set beside WoW, not beside the old | Old, new and WoW side by side: a repaint never loses detail |
 | Raids, props and rooms made up | No source was looked for | Pictures, then a recorded run, for each room; otherwise ask |
@@ -137,7 +142,9 @@ And find the sources:
 
 **A city** also: everything in `capitals.test.ts` and `pact.test.ts`; the trainers' buildings the same as in the others.
 
-**A mob** also: material, voice, gait, idle habits, `HOOFED` or `ALOFT` if it is, at most about 4,500 triangles, beside its picture in the game, and no two lookalikes side by side.
+**Somebody of a playable people** (a villain, a leader, a boss) is dressed piece by piece from his picture, never his kind's body in other colours: his hat, hood, mask, tabard, shoulders and bare arms each go down on the list and are looked for on ours. The first 491 villains passed with "hats and tabards missing" noted as strays; 160 of them had lost what they're known by.
+
+**A mob** also: its line in `looks.txt`, material, voice, gait, idle habits, `HOOFED` or `ALOFT` if it is, at most about 4,500 triangles, beside its picture in the game, and no two lookalikes side by side.
 
 **A race or class** also: both sexes, every armour set on it, dais scene, face and hair, starting place, talents, and every class timed again.
 

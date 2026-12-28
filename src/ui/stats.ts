@@ -37,6 +37,7 @@ export interface Stats {
   explored?: Record<string, number>; // visits to each zone in which every place was found
   bestRift?: number; // the hardest Nether Rift completed, when there were such (till 2026-12-24)
   rares?: Record<string, number>; // rare elites defeated, by name
+  villains?: Record<string, number>; // WoW's named villains defeated, by name
   rifts?: number; // Nether Rifts completed, then
   dungeons?: number; // dungeons of the Meeting Stone's completed
   rungs?: number; // which numbering of the rifts these are by (RUNGS)
@@ -101,7 +102,7 @@ export function rollUp(into: Stats, s: Partial<Stats>) {
   into.longestRun = Math.max(into.longestRun, s.longestRun ?? 0);
   for (const k of ['rifts', 'dungeons', 'chests', 'coin', 'epics', 'boards', 'interrupts', 'furies'] as const) if (s[k]) into[k] = (into[k] ?? 0) + s[k]!;
   for (const k of ['bestRift', 'cleanRift', 'bigHit', 'atOnce', 'bestStreak'] as const) if (s[k]) into[k] = Math.max(into[k] ?? 0, s[k]!);
-  for (const [k, v] of Object.entries(s.rares ?? {})) (into.rares ??= {})[k] = (into.rares[k] ?? 0) + v;
+  for (const m of ['rares', 'villains'] as const) for (const [k, v] of Object.entries(s[m] ?? {})) (into[m] ??= {})[k] = (into[m]![k] ?? 0) + v;
   for (const m of ['riftZones', 'cleanZones'] as const) for (const [k, v] of Object.entries(s[m] ?? {})) (into[m] ??= {})[k] = Math.max(into[m]![k] ?? 0, v);
   if (s.fastestRun) into.fastestRun = into.fastestRun ? Math.min(into.fastestRun, s.fastestRun) : s.fastestRun;
   for (const m of ['kills', 'questZones', 'zones'] as const) for (const [k, v] of Object.entries(s[m] ?? {})) into[m][k] = (into[m][k] ?? 0) + v;
@@ -154,6 +155,7 @@ export function track(events: GameEvent[], s: State) {
         const who = s.enemies.find(x => x.id === e.id), type = who?.type ?? 'unknown';
         st.kills[type] = (st.kills[type] ?? 0) + 1;
         if (who?.rare) (st.rares ??= {})[who.rare] = (st.rares[who.rare] ?? 0) + 1;
+        if (who?.named) (st.villains ??= {})[who.named] = (st.villains[who.named] ?? 0) + 1;
         break;
       }
       case 'hit': { const n = shownHit(e.damage, e.level); st.damageDealt += n; if (e.crit) st.crits++; st.bigHit = Math.max(st.bigHit ?? 0, n); break; } // (as it's read on the screen)

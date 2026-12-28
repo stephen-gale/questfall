@@ -474,6 +474,8 @@ export const LONE = 3;
 /** A map's small camps (`bands`): how far from its own spot a pack may stand (cells), what the other of water and dry ground counts for (cells), and how near another camp (m); `shore`: how far one that lives by the water may. */
 const BAND = { reach: 10, wet: 5, gap: 9, shore: 24 };
 /** A named villain: how far from his spot he may stand (cells), how far from the other villains (m), and from the camps round him: so far (m) if there's a place within so many cells, else the next. */
+/** Villains who stand inside a landmark, not clear of it: whose, and where in it (across, towards its way in). */
+const INSIDE: Record<string, [MarkKind, number, number]> = { Mogor: ['bloodring', 0.5, 1.8] };
 const VILLAIN = { reach: 16, apart: 6, gaps: [[10, 5], [7, 8], [5, 12], [0, 16]] };
 /** Small camps lying in wait: close by the road, behind big rocks (`rocks`: which, how large) that hide them from whoever comes up it. Redridge's orcs up the road
  *  from Lakeshire (Steve 2026-12-28: "These are very iconic as they catch a lot of players out, hidden behind the rocks"; "on the right side of the road as
@@ -649,6 +651,12 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   // everyone else if there's room, else among them. After all the rest, and by no random numbers.
   const reached = villainsIn(kind, side).length ? footing(cave, town.flight.land) : null;
   for (const v of villainsIn(kind, side)) {
+    const own = INSIDE[v.name], home = own && marks.find(m => m.kind === own[0]);
+    if (home) {
+      const c = Math.cos(home.rot), n = Math.sin(home.rot);
+      spread.push({ id: spread.length + 1, x: home.x + own[1] * c + own[2] * n, z: home.z - own[1] * n + own[2] * c, enemies: [v.type], tier: 1, cave: true, who: v.name });
+      continue;
+    }
     const cx = L.box.cx0 + Math.floor(v.at[0]), cz = L.box.cz0 + Math.floor(v.at[1]), wet = cave.water.has(`${cx},${cz}`), near: { x: number; z: number; d: number }[] = [], byWater = shore.size > 0 && BY_WATER.includes(v.type), reach = byWater ? BAND.shore : VILLAIN.reach;
     for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
       const k = `${cx + i},${cz + j}`, p = { x: (cx + i + 0.5) * CELL, z: (cz + j + 0.5) * CELL };

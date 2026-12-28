@@ -11,6 +11,13 @@ mobs, one boss each and the rare elites; the few hundred one-of-a-kind enemies t
 
 Who's on WoW's list but not here, and why, is under the table. The list itself (`scripts/villains/census.txt`) is every one-of-a-kind enemy with a place in the open world that a quest asks you to kill or to take something from, out of cmangos's tables.
 
+## Their clothes
+
+Those of a playable people (148) stand on the players' own figure of that people and sex, dressed piece by piece as in WoW's picture: `scripts/villains/people.txt`, a line each, made into `src/ui/villainPeople.ts` by `people.py`. A piece is any shape the players' armour already has, any class's, or a boss's own (a pirate's hat, a farmer's, a blindfold), repainted in three colours (`src/ui/repaint.ts`), or bare skin, or plain cloth in a colour of its own; so nobody needs a model of their own. How they're dressed: `src/ui/costume.ts` (fetched first, then a piece or two a frame, so nothing stutters). They move as the class they're dressed as does (`waysOfPerson`), and keep their kind's fight.
+To see any beside a picture: `window.gear.hero({ cls, race, sex, person, worn: {} })` in `gear.html`. What's still short of WoW: Humans have no beards, gowns no bare waists.
+
+The other 89 with a body of their own kind had the same second look. Eleven were given models of their own, each on its kind's build: six ogre mages hooded and draped (`rareogresage`, `oldhides.py`), Shatterhorn's ram's horns (`rareyetiram`, `yeti.py`), Queen Angerboda's and Overseer Syra's long gown (`rarevrykulqueen`, `vrykul.py`), Fizsprocket's hard hat and Keelhaul's red cloth and cutlass (`raregoblinminer`, `raregoblincaptain`, `goblin.py`); seven ogre lords took the rare elites' armoured bodies. Mogor stands inside the Ring of Blood (`INSIDE`, `world.ts`).
+
 <!-- the table: made by scripts/villains/make.py -->
 
 | Zone | Villain | Quest | Proof | Stands on | Spot in WoW |
@@ -110,7 +117,7 @@ Who's on WoW's list but not here, and why, is under the table. The list itself (
 | moonwood | Geltharis | Satyr Slaying! | Satyr Horns | satyrcaster | 78.0,42.4 |
 | moonwood | Tideress | Je'neu of the Earthen Ring | Befouled Water Globe | waterelemental | 48.7,70.6 |
 | moonwood | Chief Murgut | King of the Foulweald | Murgut's Totem | furbolg | 56.7,64.1 |
-| barrens | Supervisor Fizsprocket | Supervisor Fizsprocket | Fizsprocket's Clipboard | goblin | 38.6,49.9 |
+| barrens | Supervisor Fizsprocket | Supervisor Fizsprocket | Fizsprocket's Clipboard | raregoblinminer | 38.6,49.9 |
 | barrens | Ishamuhale | Raptor Horns | Intact Raptor Horn | raptor | 59.7,30.3 |
 | barrens | Prospector Khazgorm | Gann's Reclamation | Khazgorm's Journal | gundwarf | 48.3,86.2 |
 | barrens | Captain Fairmount | The Guns of Northwatch | Theramore Medal | argent | 61.8,54.7 |
@@ -181,7 +188,7 @@ Who's on WoW's list but not here, and why, is under the table. The list itself (
 | jungle | Maury "Club Foot" Wilkins | Voodoo Dues | Maury's Clubbed Foot | ghoul | 35.3,51.3 |
 | jungle | Jon-Jon the Crow | Voodoo Dues | Jon-Jon's Golden Spyglass | ghoul | 32.6,53.6 |
 | jungle | Chucky "Ten Thumbs" | Voodoo Dues | Chucky's Huge Ring | ghoul | 40.0,58.2 |
-| jungle | Captain Keelhaul | The Bloodsail Buccaneers | slain | goblin | 29.3,88.3 |
+| jungle | Captain Keelhaul | The Bloodsail Buccaneers | slain | raregoblincaptain | 29.3,88.3 |
 | jungle | Captain Stillwater | The Bloodsail Buccaneers | slain | gnome | 32.9,88.2 |
 | jungle | Gazban | The Curse of the Tides | Stone of the Tides | waterelemental | 24.9,23.5 |
 | canyons | Chimaera Matriarch | Fire Hardened Mail | Galvanized Horn | chimaera | 33.6,74.7 |
@@ -201,7 +208,7 @@ Who's on WoW's list but not here, and why, is under the table. The list itself (
 | thousandneedles | Rok'Alim the Pounder | Test of Strength | Fragments of Rok'Alim | rockelemental | 25.7,42.2 |
 | badlands | Ambassador Infernus | An Ambassador of Evil | Ambassador Infernus' Bracer | golemling | 42.1,28.9 |
 | badlands | Magregan Deepshadow | Amulet of Secrets | Hammertoe's Amulet | firebinder | 39.1,19.7 |
-| badlands | Boss Tho'grun | Tremors of the Earth | Sign of the Earth | rareogrelord | 12.6,75.5 |
+| badlands | Boss Tho'grun | Tremors of the Earth | Sign of the Earth | rareogre | 12.6,75.5 |
 | badlands | Murdaloc | Murdaloc | slain | trogg | 49.6,66.2 |
 | searinggorge | Obsidion | Rise, Obsidion! | Heart of Obsidion | wargolem | 41.8,24.3 |
 | searinggorge | Trade Master Kovic | The Undermarket | Trader's Satchel | gnome | 34.7,52.0 |
@@ -217,7 +224,7 @@ Who's on WoW's list but not here, and why, is under the table. The list itself (
 | swamp | Jarquia | Ledger from Tanaris | Goodsteel's Balanced Flameberge | murloc | 94.8,52.1 |
 | blastedlands | Swamp Talker | The Swamp Talker | Warchief's Orders | murloc | 72.2,18.0 |
 | blastedlands | Razelikh the Defiler | You Are Rakh'likh, Demon | Severed Horn of the Defiler | dreadlord | 47.8,29.9 |
-| blastedlands | Grol the Destroyer | Uniting the Shattered Amulet | Amulet of Grol | rareogrelord | 42.6,13.0 |
+| blastedlands | Grol the Destroyer | Uniting the Shattered Amulet | Amulet of Grol | rareogre | 42.6,13.0 |
 | blastedlands | Lady Sevine | Uniting the Shattered Amulet | Amulet of Sevine | pactwarlock | 40.8,30.0 |
 | plague | Wandering Skeleton | Locked Away | Dalson Outhouse Key | minion | 47.7,49.9 |
 | plague | Cavalier Durgen | Unfinished Business | slain | crusader | 55.2,23.6 |
@@ -266,8 +273,8 @@ Who's on WoW's list but not here, and why, is under the table. The list itself (
 | hellfire | Arch Mage Xintor | Looking to the Leadership | slain | doane | 53.7,81.1 |
 | hellfire | Lieutenant Commander Thalvos | The Battle Horn | Unyielding Battle Horn | guarddwarf | 54.8,83.7 |
 | zangarmarsh | Rajis Fyashe | Leader of the Bloodscale | slain | nagacaster | 65.2,40.9 |
-| zangarmarsh | Boss Grog'ak | WANTED: Boss Grog'ak | Boss Grog'ak's Head | ogre | 34.8,34.8 |
-| zangarmarsh | Overlord Gorefist | Overlord Gorefist | slain | ogre | 18.4,7.8 |
+| zangarmarsh | Boss Grog'ak | WANTED: Boss Grog'ak | Boss Grog'ak's Head | rareogre | 34.8,34.8 |
+| zangarmarsh | Overlord Gorefist | Overlord Gorefist | slain | rareogre | 18.4,7.8 |
 | zangarmarsh | Sporewing | Unfinished Business | slain | sporebat | 78.0,45.4 |
 | zangarmarsh | Blacksting | Blacksting's Bane | Blacksting's Stinger | silithidwasp | 49.8,60.1 |
 | zangarmarsh | "Count" Ungula | The Count of the Marshes | "Count" Ungula's Mandible | ravager | 32.8,59.5 |
@@ -290,7 +297,7 @@ Who's on WoW's list but not here, and why, is under the table. The list itself (
 | terokkar | Stonegazer | A Cure for Zahlia | Stonegazer's Blood | basilisk | 62.8,27.7 |
 | terokkar | Teribus the Cursed | Evil Draws Near | slain | frostwyrm | 46.9,70.5 |
 | terokkar | Torgos | Torgos! | Tail Feather of Torgos | windroc | 26.9,57.8 |
-| nagrand | Mogor | The Ring of Blood: The Final Challenge | slain | ogremage | 42.8,20.5 |
+| nagrand | Mogor | The Ring of Blood: The Final Challenge | slain | rareogresage | 43,21 |
 | nagrand | Watoosun's Polluted Essence | The Spirit Polluted | slain | waterelemental | 33.0,50.9 |
 | nagrand | Gutripper | Windroc Mastery | Eye of Gutripper | windroc | 31.0,31.0 |
 | nagrand | Bach'lor | Talbuk Mastery | Hoof of Bach'lor | talbuk | 26.1,53.1 |
@@ -301,13 +308,13 @@ Who's on WoW's list but not here, and why, is under the table. The list itself (
 | nagrand | Ortor of Murkblood | Ortor My Old Friend... | slain | brokenseer | 30.8,42.4 |
 | nagrand | Gava'xi | Gava'xi | slain | ethereal | 41.5,71.4 |
 | bladesedge | Baelmon the Hound-Master | The Hound-Master | slain | eredar | 63.0,60.4 |
-| bladesedge | Grimnok Battleborn | Grimnok and Korgaah, I Am For You! | slain | ogre | 45.4,80.4 |
-| bladesedge | Korgaah | Grimnok and Korgaah, I Am For You! | slain | ogre | 43.4,47.0 |
-| bladesedge | Mugdorg | The Trappings of a Vindicator | Vindicator Vuuleen's Shield | ogremage | 42.7,59.7 |
-| bladesedge | Droggam | The Trappings of a Vindicator | Vindicator Vuuleen's Blade | ogremage | 38.3,52.4 |
-| bladesedge | Gorr'Dim | Gorr'Dim, Your Time Has Come... | slain | ogremage | 38.9,48.7 |
-| bladesedge | Dorgok | A Date with Dorgok | slain | ogremage | 55.1,24.0 |
-| bladesedge | Fingrom | Massacre at Gruul's Lair | slain | ogremage | 66.7,20.1 |
+| bladesedge | Grimnok Battleborn | Grimnok and Korgaah, I Am For You! | slain | rareogre | 45.4,80.4 |
+| bladesedge | Korgaah | Grimnok and Korgaah, I Am For You! | slain | rareogre | 43.4,47.0 |
+| bladesedge | Mugdorg | The Trappings of a Vindicator | Vindicator Vuuleen's Shield | rareogresage | 42.7,59.7 |
+| bladesedge | Droggam | The Trappings of a Vindicator | Vindicator Vuuleen's Blade | rareogresage | 38.3,52.4 |
+| bladesedge | Gorr'Dim | Gorr'Dim, Your Time Has Come... | slain | rareogresage | 38.9,48.7 |
+| bladesedge | Dorgok | A Date with Dorgok | slain | rareogresage | 55.1,24.0 |
+| bladesedge | Fingrom | Massacre at Gruul's Lair | slain | rareogresage | 66.7,20.1 |
 | bladesedge | Gnosh Brognat | Since Time Forgotten... | slain | ogre | 57.1,54.5 |
 | bladesedge | Stronglimb Deeproot | Felling an Ancient Tree | Stronglimb Deeproot's Trunk | treantcaster | 37.5,79.0 |
 | bladesedge | Dreadwing | Slay the Brood Mother | slain | netherdrake | 65.4,78.1 |
@@ -394,7 +401,7 @@ Who's on WoW's list but not here, and why, is under the table. The list itself (
 | howlingfjord | Megalith | Demolishing Megalith | slain | giant | 66.5,9.5 |
 | howlingfjord | Keeper Witherleaf | Keeper Witherleaf | slain | celebras | 53.8,18.0 |
 | howlingfjord | Harpoon Master Yavus | Harpoon Master Yavus | slain | vrykul | 65.1,56.6 |
-| howlingfjord | Shatterhorn | The Yeti Next Door | slain | yeti | 60.5,11.9 |
+| howlingfjord | Shatterhorn | The Yeti Next Door | slain | rareyetiram | 60.5,11.9 |
 | howlingfjord | Skeld Drakeson | Root Causes | slain | vrykul | 41.5,52.3 |
 | howlingfjord | Captain Olster | Landing the Killing Blow | slain | durnholde | 81.5,43.4 |
 | howlingfjord | Cyclothar | Seeds of the Blacksouled Keepers | slain | airelemental | 48.8,12.1 |
@@ -408,7 +415,7 @@ Who's on WoW's list but not here, and why, is under the table. The list itself (
 | howlingfjord | Big Roy | Swabbin' Soap | Big Roy's Blubber | seal | 31.1,79.0 |
 | howlingfjord | Necro Overlord Mezhen | Necro Overlord Mezhen | slain | doane | 38.8,13.1 |
 | howlingfjord | Squeeg Idolhunter | Leader of the Deranged | slain | guarddwarf | 32.0,34.6 |
-| howlingfjord | Queen Angerboda | The Slumbering King | slain | vrykulmaiden | 40.9,6.5 |
+| howlingfjord | Queen Angerboda | The Slumbering King | slain | rarevrykulqueen | 40.9,6.5 |
 | dragonblight | Arcanimus | End Arcanimus | slain | arcaneelemental | 20.0,59.6 |
 | dragonblight | High Cultist Zangus | The High Cultist | slain | orccaster | 28.9,49.7 |
 | dragonblight | Dahlia Suntouch | Through Fields of Flame | slain | banshee | 47.6,49.0 |
@@ -462,7 +469,7 @@ Who's on WoW's list but not here, and why, is under the table. The list itself (
 | sholazar | Hailscorn | Reclamation | slain | frostwyrm | 70.0,34.0 |
 | sholazar | Broodmother Slivina | Post-partum Aggression | slain | protodrake | 47.1,21.3 |
 | sholazar | Bythius the Flesh-Shaper | Reclamation | slain | abomination | 69.7,38.1 |
-| sholazar | Meatpie | Wipe That Grin Off His Face | slain | ogre | 36.1,50.5 |
+| sholazar | Meatpie | Wipe That Grin Off His Face | slain | rareogrelord | 36.1,50.5 |
 | sholazar | Foreman Swindlegrin | Wipe That Grin Off His Face | slain | shredder | 36.1,50.5 |
 | sholazar | Farunn | Rhino Mastery: The Kill | Farunn's Horn | rhino | 48.3,44.8 |
 | sholazar | Shango | Dreadsaber Mastery: Ready to Pounce | Shango's Pelt | tiger | 34.0,31.9 |
@@ -479,7 +486,7 @@ Who's on WoW's list but not here, and why, is under the table. The list itself (
 | stormpeaks | Garhal | Examples to be Made | slain | vrykul | 45.4,69.1 |
 | stormpeaks | Gimorak | There's Always Time for Revenge | slain | worg | 49.0,46.6 |
 | stormpeaks | Archivist Mechaton | Aid from the Explorers' League | Norgannon's Shell | mechagnome | 37.5,46.5 |
-| stormpeaks | Overseer Syra | The Crone's Bargain | Runes of the Yrkvinn | vrykulmaiden | 45.2,71.0 |
+| stormpeaks | Overseer Syra | The Crone's Bargain | Runes of the Yrkvinn | rarevrykulqueen | 45.2,71.0 |
 | stormpeaks | Sirana Iceshriek | Sirana Iceshriek | slain | harpy | 24.1,66.7 |
 | stormpeaks | Jormuttar | Jormuttar is Soo Fat... | slain | jormungar | 54.7,60.8 |
 | stormpeaks | The Iron Watcher | Fervor of the Frostborn | slain | irongiant | 53.6,37.9 |

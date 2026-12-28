@@ -33,7 +33,7 @@ const BEGUN = '2026-12-28';
 const [HEAD, ...ROWS] = SHEET.trim().split(/\r?\n/).map(l => l.split(',')), REVIEWS = HEAD.slice(3, -1);
 const sheet = ROWS.map(r => ({ place: r[0], kind: r[1], live: r[2], cells: r.slice(3, 3 + REVIEWS.length), note: r.slice(3 + REVIEWS.length).join(',') }));
 /** Which reviews a kind of place has nothing for. */
-const NOT_FOR: Record<string, string[]> = { zone: ['bosses', 'rooms'], dungeon: ['town', 'villains'], city: ['mobs', 'villains', 'rares', 'bosses', 'rooms'] };
+const NOT_FOR: Record<string, string[]> = { zone: ['bosses', 'rooms'], dungeon: ['town', 'villains'], city: ['mobs', 'looks', 'villains', 'rares', 'bosses', 'rooms'] };
 
 /** What is wrong with a place's row. */
 function wrong(r: (typeof sheet)[number]): string[] {

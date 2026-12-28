@@ -1,0 +1,158 @@
+# The clothes of the named villains who are of a playable people (docs/villains.md, Their clothes): WoW's own, from its pictures, put together
+# from shapes the players' armour already has, each in three colours of its own (its main one, its second and its trim; none: as it comes).
+# make.py turns this into src/ui/villainPeople.ts.
+#
+#   Name | knight|rogue|mage people he|she [hair=rrggbb] [skin=rrggbb] | slot shape [colours]; ... 
+#
+# Slots: head shoulders chest wrists hands waist legs feet; `suit` is all but head and shoulders, `all` the lot, a later one goes over an earlier;
+# `-slot` leaves it bare. Shapes: plate0 to 13, leather0 to 15, cloth0 to 28 (13 to 17 and 23 to 28 are mail), any class's set by its tier
+# (`warlock7`), or a boss's own piece (public/models/tiers). In the hand: main, off, two, ranged, shield: a weapon's name (public/models/props/gw_*) and its kind.
+
+Garrick Padfoot | rogue human he hair=b98a3a | suit leather11 8a2420 5a1c18 3c2a22; head leather1 b02a22 b02a22 b02a22; main merc_sword
+Morgan the Collector | rogue human he hair=6e2c14 | suit leather11 7a2c28 5c221e 8c7a64; feet leather0 8a5228 5e3416 3a2010; main cross_dagger dagger
+Surena Caledon | mage human she hair=1c1614 | suit cloth18 1e1d22 dcdce0 6c6c74; legs cloth18 1e1d22 34343c 8a8a92
+Rageclaw | mage nightelf he hair=2c9c8c | suit cloth20 20262a a8c4bc d8d8c8; shoulders cloth21 4c7066 20262a b8c8c0
+Captain Perrine | knight human he hair=b8843c | suit plate2; shoulders plate0 a02824 6e4a24 c29a50; main merc_sword
+Captain Vachon | knight human he hair=4c2416 | suit plate2; shoulders plate0 a02824 6e4a24 c29a50; main merc_sword
+Captain Melrache | knight human he hair=17120f skin=6b4630 | suit plate2; shoulders plate0 a02824 6e4a24 c29a50; main merc_sword
+Meven Korgal | knight human he hair=2c2826 | suit plate2; head cloth_crimson_felt_hat e0421c b83214 f08040; main merc_sword
+Yarrog Baneshadow | mage orc he hair=3c2468 | suit cloth18 5c6c90 8c7c50 d8c890; shoulders cloth0 7c94b4 4c5c80 d0c090
+Lieutenant Benedict | knight human he hair=c8a080 | suit plate2 1f7a30 dcdcd4 d0a83c; shoulders plate13 d8d8d4 1f7a30 a8a8a8; main merc_sword
+Surveyor Candress | mage bloodelf she hair=a83420 | suit cloth18 a01c18 3a2c40 d89a34; chest cloth9 a01c18 d89a34 3a2c40
+Stalvan Mistmantle | rogue deathless he hair=1a1716 | chest leather0 3c5c88 2c4468 c8c8c8; waist leather0 8a5a24 5c3a18 c09040; legs leather0 4a3418 38280f 2c200e; feet leather0 30343a 24282c 50545c; main cross_dagger dagger; shoulders plain c8c8c8
+Morbent Fel | mage human he hair=1c1614 | suit cloth18 3a2824 5c5296 8078b8; head cloth_don_rigobertos_lost_hat 4c4282 332c5c 7a70b0
+Morganth | mage human he hair=1c1614 | suit cloth18 231c12 b8881c d8b04c
+Tharil'zun | knight orc he hair=17120f | all plate13 7c8088 46505e a4a8b0; head plate_horned_viking_helmet 8c9098 5c6068 58b898; shoulders plate_herods_shoulder 7c8088 565c66 b0b4bc; two arced_war_axe axe
+Balgaras the Foul | mage dwarf he hair=15131a skin=6a5a4c | suit cloth18 1e2022 3a4a4c 7c8c8c
+Valdred Moray | rogue human he hair=5c3018 | chest leather0 1e1c1c 208030 c8c8cc; waist leather0 2a2624 1c1a18 b0a890; legs leather0 38404a 2a3038 505a66; feet leather0 b09a5c 201c1a d8c890; main cross_dagger dagger; shoulders plain d0d0d4
+Dalin Forgewright | rogue human he hair=4a4440 | chest leather11 6e441e 4a2c14 a07840; wrists leather0 38643a 24441f 7c5a30; waist leather0 6e441e 4a2c14 b0905a; legs leather0 456840 34502f 5c7c50; feet leather0 3c6038 2c4828 5c7c50; main merc_sword; shoulders bare
+Athrikus Narassin | mage nightelf he hair=d8d8e4 | suit cloth18 241834 3c2c84 8c84b8; shoulders priest25 3c3450 5a5070 1e182c
+Anaya Dawnrunner | mage nightelf she hair=1c7c4c | suit cloth18 1c8058 146044 d8942c
+Shade of Elura | rogue nightelf she hair=1c7c4c | chest leather0 208048 145c34 5c4424; waist leather0 1c1a1c 1c1a1c a0a0a0; legs leather0 6e5a3a 584830 443824; feet leather0 484c54 dcdce0 34383e; main cross_dagger dagger; shoulders bare; hands bare
+Shadow Lord Fel'dan | mage orc he hair=c4bca4 skin=a02c20 | suit cloth18 5a1410 8c241a c04430; shoulders shaman4 d84428 8c1c14 f07850
+Ilkrud Magthrull | mage orc he hair=3c1c50 | suit cloth18 b83418 5c2c24 d8803c
+Taneel Darkwood | mage nightelf he hair=1c7c54 | suit cloth18 207c40 6e4c68 b87c90; hands cloth0 6e4c68 5a3c56 a8a07c
+Uthil Mooncall | rogue nightelf he hair=2c8c3c | chest leather11 6c7c48 b0a894 8c945c; shoulders leather12 7c8450 b0a058 545c34; waist leather11 8c7c5c 6c5c40 b0a080; legs leather0 c8c0b4 a8a094 8c8474; feet leather11 5c7038 48582c 948c68; hands leather11 48582c 6c5c40 7c8450; main merc_sword
+Mavoris Cloudsbreak | rogue nightelf he hair=2c8cac | suit leather12 6e4420 5c6c28 a08048; shoulders leather12 5c4020 4c5c28 906c38; legs leather0 6c7024 545820 7c4c28; feet leather0 7c4c24 5c3818 9c6c38; main merc_sword
+Prospector Khazgorm | knight dwarf he hair=b86820 | suit plate0 8a6428 6c4c20 5c3c18; head plate0 5c3a22 48301c 7c5430; hands plate0 7c4a28 5c3820 94602c; two foremans_reaver axe
+Captain Fairmount | knight human she hair=a8a8b0 | suit plate2 c8c8c4 d4d0c4 c89c3c; shoulders plate13 d0d0cc a8a8a8 e0e0dc; main merc_sword
+Sarilus Foulborne | mage deathless he hair=1a1716 | suit cloth18 382826 5c5290 8880b8; shoulders priest25 544c84 3c3464 7c74a8
+Ambassador Malcin | mage deathless he hair=8c8478 | suit cloth18 7c1c12 2c2422 5c5498; shoulders priest4 a83c20 c89c68 5c3c70; waist cloth0 4c4430 3c3424 a89858
+Lord Falconcrest | rogue human he hair=6c3018 | all leather15 382c38 5c6470 a08c50; head leather1 d8801c d8801c d8801c; shoulders leather4 342c3c 28222e 6c6474; hands leather12 5c3c48 442c36 7c5c68; feet leather12 5c3c48 442c36 7c5c68; legs leather5 5a6474 444c5a 748090; main barovian_sword
+Otto | rogue human he hair=c8a080 | all leather15 50584c 3c3c34 8c8c78; head leather1 d8801c d8801c d8801c; shoulders leather12 3c3438 2c2628 646068; hands leather13 6c5438 a09070 c8b890; feet leather13 6c5438 4c3c2c a09070; main barovian_sword
+Myzrael | mage human she hair=6c2c14 skin=7a4a30 | suit cloth18 dcdcdc c4c4cc d8a030; waist cloth9 d8a030 b07c20 f0c860; feet cloth9 d8a030 b07c20 f0c860; wrists cloth9 d8a030 e0e0e4 f0c860; shoulders bare
+Marez Cowl | mage orc she hair=201c1c | suit cloth18 5c4868 8c7c50 c8b880
+Fardel Dabyrie | rogue human he hair=a05c1c | chest leather0 342c34 1c6c94 8c7c50; shoulders cloth0 1c6c94 185c80 2c84ac; waist leather0 28282c 1c1c20 c0982c; legs leather0 34586c 2c4858 486c80; feet leather0 34383e 282c30 54585e; main cross_dagger dagger; shoulders plain 1c6c94
+Kenata Dabyrie | mage human she hair=1c1614 | suit cloth18 4c4080 2c2838 8c7c60
+Marcel Dabyrie | rogue human he hair=1c1614 | chest leather0 8c3414 c4bca8 a89878; waist leather0 5c2c18 44200f a08050; legs leather0 4a3c1e 3c3018 5c4c28; feet leather0 8c241a 5c5c60 a83c2c; wrists leather0 7c241c c4bca8 a0a0a0; main cross_dagger dagger; shoulders plain d0c8b8
+Hitah'ya the Keeper | mage troll she hair=1c5c38 skin=2c9c50 | suit cloth18 1c6048 7c7040 c8b87c; shoulders cloth23 8c6c2c 1c7048 c8a040; feet bare
+Farmer Ray | rogue human he hair=8c3018 | head cloth_don_rigobertos_lost_hat 6c4420 4c3018 5c3818; chest leather0 8c845c 6c6848 a89c70; hands leather11 7c4820 5c3418 a06c30; waist leather0 6c2c18 54200f a08040; legs leather0 8c6820 6c3c1c a07c30; feet leather0 6c4418 4c3010 8c6024; two harvester_souls polearm; shoulders bare
+Farmer Getz | rogue human he hair=3c3028 | head cloth_don_rigobertos_lost_hat 5c3c20 443018 4c3418; chest leather0 8c845c 6c6848 a89c70; hands leather11 6c4824 50341a 8c6434; waist leather0 6c4824 50341a 8c6434; legs leather0 6e4a20 583a18 7c5828; feet leather0 4c4420 382c18 5c5428; two harvester_souls polearm; shoulders bare
+Foreman Bonds | rogue human he hair=1c1614 | suit leather12 5c3818 a86c1c c08c30; hands leather11 2c3038 202428 484c58; feet leather0 2c3038 484c50 202428; main heavy_mithril_axe axe; shoulders bare
+Magistrate Burnside | mage human he hair=7c3c24 | chest cloth21 5c74b4 1c1a1c e0e0dc; waist cloth21 1c1a1c 343438 c8a84c; legs cloth0 345c70 2c4c5c 486c80; feet cloth0 34383e 282c30 54585e; wrists cloth21 1c1a1c 1c1a1c c8a84c
+Clerk Horrace Whitesteed | mage human he hair=6c4c34 | chest cloth20 48281a 5c2414 b8882c; shoulders cloth0 48281a 38200f 5c3420; waist cloth0 7c4c20 5c3818 a07030; legs cloth0 48301c 3a2616 5c3c24; feet cloth0 4c3414 1c1614 6c4c20; wrists cloth0 c05820 a0441a d88040
+Miner Hackett | rogue human he hair=1c1614 | chest leather11 6c4c1c 543a16 8c6828; wrists leather0 5c3c1a 4a3014 7c5424; hands leather0 4a3014 3a2410 5c3c1a; waist leather0 1c1c20 1c1c20 a8a8a8; legs leather0 7c6024 6a501e 8c7030; feet leather0 5c4420 4a3618 7c6030; two foremans_reaver axe; shoulders bare
+Farmer Kalaba | rogue human she hair=b86c20 | chest leather0 7c806c 646854 94987c; wrists leather11 3c3820 2c2a18 545030; waist leather0 b09c20 8c7c18 d0bc40; legs leather0 646c1c 505618 747c2c; feet leather0 4c4020 3c3218 5c5028; main cross_dagger dagger; shoulders bare
+Ricter | rogue deathless he hair=1a1716 | chest leather0 a08868 846c50 b8a080; legs leather0 30341c 262a16 3c4024; main cross_dagger dagger; shoulders bare; hands bare; feet bare
+Alina | rogue deathless she hair=5c2c5c | chest leather0 4c4c2c 3c3c22 5c5c38; legs leather0 747448 60603a 84845a; main cross_dagger dagger; shoulders bare; hands bare; feet bare
+Dermot | rogue deathless he hair=6c5038 | chest leather0 a08868 846c50 b8a080; legs leather0 30341c 262a16 3c4024; main cross_dagger dagger; shoulders bare; hands bare; feet bare
+Kegan Darkmar | rogue deathless he hair=2c2828 | chest leather0 2c4c74 243c5c 4c6484; waist leather0 3c2418 2c1a10 a0a0a0; legs leather0 30341c 262a16 3c4024; main cross_dagger dagger; shoulders bare; hands bare; feet bare
+Baron Vardus | rogue human he hair=7c2c1c | chest leather0 2c2c74 b8a890 c89c40; waist leather0 5c3c30 443024 7c9c9c; legs leather0 2c2c34 222228 3c3c46; feet leather0 6c2018 501810 842c20; shoulders cloth0 d8d8e4 c0c0d0 e8e8f0; main barovian_sword; shoulders plain e0e0e8
+Nagaz | knight orc he hair=17120f | suit plate0 4c2814 6c3c18 a87c34; head leather_lizardscale_eyepatch; shoulders plate0 9c6424 6c4018 c89048; main heavy_mithril_axe axe
+Lord Aliden Perenolde | knight human he hair=9c9ca0 | suit plate2 5c5c74 1c2458 c89c3c; shoulders plate9 544c6c 40385a 7c7494; main barovian_sword
+Nancy Vishas | mage human she hair=2c2a28 skin=8c6040 | suit cloth18 8c1430 6c1c10 c8a030; shoulders cloth0 a01c40 841432 b83450
+Colonel Kurzen | knight human he hair=3c2c1c | all plate3 5c5440 44402c 8c8468; head plate_faceplate_of_the_impenetrable 8c8468 5c5440 a8a080; shoulders plate9 5c5040 4c3c28 7c705c; waist plate6 4c4430 208040 a89c60; two espadon
+Ana'thek the Cruel | knight troll he hair=5c6c84 | suit plate12 2c2444 7c2c64 a894b4; shoulders plate0 a87c40 7c5828 c8c8d0; main jagged_bone_fist; shield planked_shield
+Gan'zulah | knight troll he hair=c01c14 | suit plate12 7c1c14 5c1810 c06c24; shoulders plate0 a87c40 7c5828 c8c8d0; main jagged_bone_fist; shield planked_shield
+Captain Stillwater | mage gnome he hair=1c1a20 | head cloth_captains_tricorne; chest cloth0 34305c 28244a a87828; waist cloth0 5c3c18 a87828 c89c40; legs cloth0 7c5c24 64481c 8c6c30; feet cloth0 2c2c30 dcdce0 202024; ranged blackwater_cutlass wand
+Gerenzo Wrenchwhistle | mage gnome he hair=1c1c30 skin=6c7424 | head cloth_electromagnetic_gigaflux_reactivator; suit cloth0 a8681c 6c401c c89c30; legs cloth0 5c3818 4a2c14 6c4820; feet cloth0 a87c24 5c2c3c c89c40; hands cloth0 b08420 5c2c3c c89c40
+Tyranis Malem | mage nightelf he hair=1c6c50 | suit cloth18 2c2418 2c2c1c d84c14; shoulders cloth20 c84414 98300c e07828
+Jugkar Grim'rod | mage orc he hair=5c5030 | suit cloth18 8c4c9c 4c3c80 7c5424; shoulders shaman25 5c4454 9c5c6c c8b0b4; hands cloth0 2c4c70 243c58 7c5424
+Twilight Keeper Havunth | mage orc he hair=c8c0a8 | suit cloth18 6c3c84 7c2c6c 7c5424; head cloth1 6c1c50 501438 8c3464; shoulders warlock2 5c4474 7c3c8c 4c8c94; hands cloth0 2c4c70 243c58 7c5424
+Magregan Deepshadow | mage dwarf he hair=15131a skin=3c3632 | suit cloth20 342820 544c88 8c8cb0; shoulders cloth19 2c2a30 5c5c68 a0a0b0; legs cloth0 2c2838 4c4870 8c8c9c; feet cloth15 34343c 24242a a8a8b0
+Trade Master Kovic | mage gnome he hair=3c2010 | suit cloth21 c85c18 1c1a1c d8d8d8; head cloth0 7c94b0 5c7490 a8b8cc; shoulders cloth20 a87c2c 1c1a1c d8b050
+Overseer Maltorius | mage dwarf he hair=a83c18 skin=4c4440 | suit cloth0 44203c b07c24 c89840; head cloth13 44203c 34182e 5c2c50; chest cloth0 44203c 5c2c50 c89840; legs cloth9 a87c24 44203c c89840; hands cloth0 34182e 2a1224 5c2c50; feet cloth0 34182e 2a1224 5c2c50
+Lady Sevine | mage orc she hair=5c1c24 | suit cloth18 a0300f 4c1c1c 6c4c84; shoulders warlock25 5c3c6c 7c3444 8c6c9c; hands cloth0 a01c1c 801414 d8c8a8
+Cavalier Durgen | knight human he hair=17120f skin=6b4a34 | suit plate2; shoulders plate7 a02824 6e4a24 c29a50; main merc_sword
+Huntsman Radley | knight human she hair=7c2414 | suit plate2; head leather0 a01c1c 801414 a01c1c; shoulders plate0 b88c3c a02824 d8b060; main merc_sword
+Mercutio Filthgorger | mage dwarf he hair=8c8c84 | suit cloth0 3c4838 2c3050 545c48; legs cloth0 302834 6c5c28 443c48; feet cloth0 2c3040 24262e 44485c; hands cloth13 303c2c 242e22 48543c
+Twilight Keeper Exeter | knight human he hair=4c2416 | all knight5 a01c10 5c1430 d88020; head plate10 b0240f 7c140c d8641c; shoulders paladin25 b82c10 7c1c0c e07820; chest plate8 4c1030 a02010 c88428; two barovian_sword
+Twilight Keeper Mayna | mage human she hair=3c1c14 | suit cloth18 2c1c10 5c1428 a01c14; head cloth11 a83c14 6c1c10 d88828; shoulders cloth_bloodmage_mantle a86470 7c3444 d8a8a0
+Vyral the Vile | knight deathless he | all knight5 6c1c58 34143c c86c4c; head plate5 6c2c84 4c1c60 a85c94; shoulders plate7 6c1c58 a87c70 d8c0a8; hands plate0 b01c24 8c141c d83c30; feet plate0 a01c44 d8481c b83c5c; two barovian_sword
+Twilight Prophet | mage human she hair=a8a8a4 | suit cloth18 2c1c2c 4c2c44 3c7474; head leather_cursed_vision_of_sargeras b01c1c b01c1c b01c1c
+Twilight Marauder Morna | rogue human she hair=1c1614 | all leather14 6c1420 2c2030 b8401c; head leather_lizardscale_eyepatch; shoulders leather15 4c1420 34101a 7c2c34; main cross_dagger dagger; off cross_dagger dagger
+Magus Rimtori | mage bloodelf she hair=544c74 | suit cloth18 7c1414 a83018 d89c2c; chest cloth9 d8a830 8c1814 f0cc60; shoulders cloth_mantle_of_tattered_feathers b84818 8c300f d88030
+Arch Mage Xintor | mage human he hair=6c3c1c | suit cloth18 1c7c84 c8c4b4 c8942c; chest cloth10 c4c4c4 1c7c84 c8942c; shoulders mage3 c8a434 1c7c84 e0cc78
+Lieutenant Commander Thalvos | knight dwarf he hair=8c8c88 | suit plate2 2084a4 c8c4b8 d0a83c; shoulders paladin5 48c0d8 2090b0 a8e8f0; waist plate7 38b0c8 2084a4 90e0e8; two arced_war_axe axe
+Lisaile Fireweaver | mage bloodelf she hair=343454 | suit cloth18 8c1c14 34283c d89a34; chest cloth9 8c1c14 d89a34 34283c
+Giselda the Crone | mage orc she hair=a8a48c skin=5c7450 | suit cloth18 441c4c 5c1c34 a87c38; shoulders warlock4 a87c70 7c4c58 d8b8a8; chest cloth11 4c2050 6c1c34 a88040; hands cloth0 5c1c40 481430 8c3c60
+Captain Arathyn | rogue bloodelf he hair=d8a030 | all leather14 7c1c10 2c2c30 b84018; -head; shoulders leather15 a8281a 4c4c50 c86030; hands leather14 a8281a 2c2c30 c86030; main barovian_sword; off barovian_sword
+Battle-Mage Dathric | mage human he hair=5c2c14 | suit cloth18 2c4c8c 6c3c1c b88c3c; chest cloth10 8c5c1c 6c3c1c c8a04c; shoulders mage4 a87c30 3474ac a8c8e0; feet cloth0 5c4a28 4a3a1e 7c643c
+Spellbinder Maryana | mage bloodelf she hair=d8d4c0 | suit cloth18 241c30 342c44 d8902c; chest cloth9 2c2438 d8902c 34283c
+Summoner Kanthin | mage bloodelf he hair=d8c068 | suit cloth18 4c1c94 3c1c1c d8902c; chest cloth9 4c1c94 d8902c 3c1c1c
+Spellreaver Marathelle | mage bloodelf she hair=c8642c | suit cloth18 6c1018 2c2030 d8902c; head cloth0 c8c0a0 208888 e0d8b8; shoulders priest25 6c2c1c 4c1c14 8c4428; chest cloth9 6c1018 d8902c 2c2030
+Rhonsus | rogue human he hair=4c3018 | head cloth_don_rigobertos_lost_hat 5c4024 443018 4c3418; chest leather0 a89c7c 7c5024 8c6c3c; hands leather11 6c4824 50341a 8c6434; waist leather0 7c5024 5c3a18 a88c58; legs leather0 6e4a20 583a18 7c5828; feet leather0 4c4420 382c18 5c5428; two harvester_souls polearm; shoulders bare
+Ruul the Darkener | knight bloodelf he hair=c85c20 | suit plate6 8c1810 6c100c d8a82c; shoulders paladin9 a81c14 d8d8dc d8a82c; head leather_lizardscale_eyepatch; two arced_war_axe axe
+Val'zareq the Conqueror | knight bloodelf he hair=6c2414 | suit plate10 2c2c40 1c4c40 7c8088; shoulders plate_burdened_shoulderplates 44404c 5c2028 8c8c94; chest plate12 1c4438 48b020 5c5478; two espadon
+Chancellor Bloodleaf | mage bloodelf she hair=8c1c18 | suit cloth18 3c2034 6c2c30 b8b030; head cloth7 8c2c34 6c1c24 a8c8b8; shoulders cloth19 6c1c30 34182c 6cb8b8; chest cloth9 3c2034 b8b030 58b820
+Force-Commander Gorax | knight orc he hair=5c1c14 skin=8c2c20 | suit plate13 34343e 4c4c5c 7c7c90; shoulders dreadknight10 2c2c38 1e1e28 54a8e0; two arced_war_axe axe
+Drillmaster Zurok | knight orc he hair=5c1c14 skin=8c2c20 | suit plate13 5c2024 2c2c48 c85c2c; shoulders dreadknight7 7c7c80 5c5c60 c8a88c; chest plate7 a03c20 6c241c a8a8ac; two arced_war_axe axe
+Warlord Morkh | knight orc he hair=5c1c14 skin=9c4424 | suit plate13 8c1c34 6c1428 d88c94; shoulders knight4 a01c14 7c140f c8a070; two arced_war_axe axe
+Warboss Nekrogg | knight orc he hair=5c1c14 skin=7c2424 | suit plate13 2c2c30 b0401c d8642c; shoulders plate7 b8481c 5c5c60 a8a8ac; two arced_war_axe axe
+Worg Master Kruush | knight orc he hair=5c1c14 skin=8c2c20 | suit plate13 6c6c74 34303c 9c9ca4; shoulders plate3 8c8c94 6c6c74 b8b8c0; legs plate10 34343c 28282e 5c5c64; feet plate0 4c4448 3a3438 645c60; two arced_war_axe axe
+Smith Gorlunk | knight orc he hair=5c1c14 skin=8c2c20 | suit plate13 5c1c1c 3c2c4c 8c8c90; shoulders dreadknight7 6c6c70 4c4c50 c8a88c; chest plate2 34283c 3c2c4c 6cc820; two crowd_pummeler mace
+Grillok "Darkeye" | mage orc he hair=2c1410 skin=a03420 | suit cloth18 382444 a8641c c88c30; shoulders cloth19 3c2c4c a87c24 d8b050; head leather_lizardscale_eyepatch
+Shadowlord Deathwail | mage orc he hair=5c1c14 skin=8c2c20 | suit cloth18 5c0f10 3c3c40 c8641c; shoulders warlock3 a82414 c86420 78e048
+Karen "I Don't Caribou" the Culler | rogue deathless she hair=8c3c50 | all leather12 5c3c20 7c4c24 b88c4c; -head; shoulders rogue6 6c4824 503418 c8c0a8; feet leather12 4c2c1c 38200f 7c5424; main cross_dagger dagger; off cross_dagger dagger
+Harold Lane | rogue human he hair=1c1614 | suit leather0 7c501c 5c3c18 a87c34; shoulders leather6 6c5c28 544820 d8d0b8; wrists leather6 7c5438 5c3c28 a8805c; hands leather0 5c3c1c 442c14 7c5828; feet leather11 5c3c1c 442c14 a87c34; two tribal_spear polearm
+Vanthryn the Merciless | knight bloodelf he hair=2c2444 skin=b0c8b8 | suit plate13 34344c 3c2c50 6c6c84; shoulders dreadknight9 2c2c3c 5c9c1c a8dc3c; two ebon_greatsword
+Luthion the Vile | knight bloodelf he hair=2c2444 skin=b0c8b8 | suit plate13 34344c 3c2c50 6c6c84; shoulders dreadknight9 2c2c3c 5c9c1c a8dc3c; two ebon_greatsword
+Inquisitor Caleras | mage human he hair=b8b8bc | suit cloth18 3c2c60 5c5490 a0a0c4; chest cloth12 1c2030 3c3c5c 48a8c8; shoulders mage7 54407c 3c2c60 4c98b8; hands cloth0 24222a 1c1a20 3c3a46
+Kaw the Mammoth Destroyer | knight tauren he | suit plate13 5c1c18 44140f a86c50; shoulders knight4 6c1c18 50140f c8b8a0; two headsmans_cleaver axe
+Necro Overlord Mezhen | mage human he hair=c8b890 | suit cloth18 4c2084 8c1c14 d08c2c; chest cloth11 4c2084 8c1c14 d08c2c; head warlock2 b8a88c 8c7c64 34283c; shoulders cloth19 a82c18 2c1c40 d08c2c
+Necrolord Horus | mage human he hair=c8b890 | suit cloth18 1c38a0 1c1c24 a8b0c0; chest cloth11 1c38a0 1c1c24 a8b0c0; head warlock2 b8a88c 8c7c64 34283c; shoulders cloth19 2c2c34 1c1c24 a8b0c0
+Necrolord X'avius | mage human he hair=c8b890 | suit cloth18 4c2084 8c1c14 d08c2c; chest cloth11 4c2084 8c1c14 d08c2c; head warlock2 b8a88c 8c7c64 34283c; shoulders cloth19 a82c18 2c1c40 d08c2c
+Necrolord Amarion | mage human he hair=c8b890 | suit cloth18 8c641c 3c3414 c8b030; chest cloth11 8c641c 3c3414 78b020; head warlock2 b8a88c 8c7c64 34283c; shoulders cloth19 a88c20 5c4c18 d8c040
+Rothin the Decaying | mage human he hair=1c1614 | suit cloth18 1c1c1e 343638 5c6468; chest cloth11 242426 3c3a30 8c7c50; head cloth7 1c1a1c 2c2a24 c8b068; shoulders warlock4 7c5c68 5c4450 a88c94
+Squeeg Idolhunter | mage dwarf he hair=8c2c14 | suit cloth0 8c6c24 6c4c1c b89038; head cloth13 c89c24 a07c1c e8e0a0; shoulders cloth15 7c5424 5c3c1c a87c34; chest cloth13 7c5020 5c3c1c a07830
+High Cultist Zangus | mage orc he hair=a8a494 skin=5c5c4c | suit cloth18 a85c14 3c2414 38a070; shoulders warlock3 c87c1c 1c1c1c 50e070; hands cloth0 1c1c20 141418 34343c; chest cloth12 34241c a86418 40b078
+Torturer LeCraft | knight human he hair=5c3018 | suit plate2 5c1c1c dcdcd4 c89c3c; head leather4 7c1414 5c0f0f 9c2c24; shoulders leather_mantle_of_wicked_revenge 2c2a2e 1e1c20 3c3a40; hands plate0 5c1c1c 34181a 7c2c2c; feet plate0 34181a 241012 5c1c1c; legs plate0 1c1c1e 141416 34343a; two arced_war_axe axe
+Blacksmith Goodman | knight human he hair=8c6c44 | suit plate2; main crowd_pummeler mace
+Bishop Street | mage human he hair=5c3c24 | suit cloth18 4c1c18 5c5854 c8942c; chest cloth10 d8d4c8 a01c18 c8942c; head priest10 a02c1c 7c1c14 d8a43c; shoulders cloth10 8c1c18 6c1410 d8a43c; hands cloth0 8c1c18 6c1410 a82c24
+Captain Emmy Malin | mage human she hair=2c1c18 | suit cloth18 5c4c90 2c2844 a0a0c4; chest mage3 1c7ca8 145c84 50d8e8; head mage3 1c6c9c 145074 60e0f0; shoulders mage3 34306c 5c4c90 a0c8e0
+Lieutenant Ta'zinni | mage troll he hair=34508c | suit cloth18 1c2c54 a8702c 1c5450; chest shaman10 2c3c64 a86c48 d8c8a8; head cloth11 6c5030 2c3c64 d8d0b8; shoulders shaman10 2c3454 a85424 50c8e0
+Onslaught Commander Iustus | knight human he | suit plate2 34343a c8c4b8 a01c1c; head plate_helm_of_endless_rage 48443c a01c1c 5c5c54; shoulders plate10 34343a 241e20 a01c1c; hands plate10 34343a a01c1c 5c5c60; feet plate10 1c1c1e 5c1414 a01c1c; main barovian_sword; shield eagle_shield
+Captain Brightwater | knight human he hair=8c3c1c | suit plate9 544468 3c3050 b8a470; head plate6 5c6c9c 44507c d8d8e0; shoulders plate0 d8d8e4 b8b8c8 c8b078; feet plate0 2c2c30 dcdce0 1c1c20; main barovian_sword
+Captain Olster | knight human he hair=a8a8a4 | suit plate13 5c6068 44403c 8c9098; shoulders plate10 5c6068 484c54 8c9098; legs plate10 7c8088 5c3c1c a0a4ac; feet plate0 6c4c24 543a1c 8c6434; hands plate0 24262c 5c6068 34383e; main barovian_sword
+Sergeant Bonesnap | knight orc he hair=6c2c14 | suit plate0 4c3828 5c3018 a87c3c; head plate_horned_viking_helmet 7c7c80 5c4c34 a88c50; shoulders plate7 5c5448 48402f c0c4cc; feet plate0 34323a 28262c 4c4a54; two arced_war_axe axe
+Captain Zorna | knight orc she hair=17120f | suit plate2 5c1414 a0a094 7c1c1c; head plate2 a81414 7c0f0f d8d8d4; shoulders plate10 5c3034 44242a 8c8c84; main heavy_mithril_axe axe
+Vladek | rogue human he hair=1c1614 | head mail_big_bad_wolfs_head 2c2428 201a1e 7c2430; shoulders leather10 7c5838 5c3c24 8c7c8c; hands leather0 a0784c 8c6840 b08858; waist leather5 1c1a1c 141214 b8b8bc; legs leather5 24222a 1a181e 44424c; feet leather5 24222a 1a181e 44424c; main cross_dagger dagger; chest bare; wrists bare
+Prince Navarius | mage bloodelf he hair=1c1614 skin=5c5454 | suit cloth18 38261a 2c1c12 c85c18; head cloth11 38261a 241810 e0701c; shoulders cloth19 4c3828 34241a d8641c
+Overseer Jhaeqon | mage deathless he | suit cloth18 0f4c1c 44246c 38b020; head warlock2 a89c74 8c7c54 48e020; shoulders warlock3 44246c 7c8c4c 90f040; hands cloth0 24222a 1c1a20 3c3a46
+Overseer Savryn | rogue human he | all rogue5 34181a 201214 a01c1c; head leather_cowl_of_defiance 2c0f0f 1c0a0a 7c1414; shoulders leather_bladed_shoulderpads_of_the_merciless 4c1010 2c0a0a 7c1414; legs leather5 2c282a 201c1e 4c4446; feet leather5 2c282a 201c1e 4c4446; main cross_dagger dagger; off cross_dagger dagger
+Overseer Faedris | mage bloodelf he hair=1c1614 | suit cloth18 2c2434 4c1414 5c5460; head cloth1 5c1010 3c0c0c 7c1c1c; shoulders warlock9 3c2024 2c1c28 7c4444; hands cloth0 2c2a2e 201e22 44424a
+Overseer Veraj | mage deathless he | suit cloth18 34201c 5c5490 8880b8; head cloth_uni_mind_headdress; head warlock7 241c24 1c141c 5c4c80; shoulders warlock5 2c2024 241a1e a89cb0; hands cloth0 2c2a2e 201e22 44424a
+Captain Hartford | mage human she hair=1c1614 | suit cloth18 5c0f10 2c2a2c d8641c; chest cloth10 d8d4c8 a01c18 c8641c; head cloth9 b01c18 8c1410 e8e4d8; shoulders cloth19 5c1c24 40141a e08c34
+Archbishop Landgren | mage human he hair=1c1614 | suit cloth18 2c1c14 4c301c b88440; chest cloth10 b88440 a01c18 d8b070; head priest10 a01c18 7c1410 d8a43c; shoulders priest4 a87c44 7c5828 e0c080; hands cloth0 24222a 1c1a20 3c3a46
+Baelok | knight dwarf he hair=2c2c34 | all plate13 2c2c48 24243a 58607c; head plate10 5c4c40 2c2c48 7c8898; shoulders dreadknight8 2c2c48 24243a 3c84d8; two ebon_greatsword
+Rokir | knight dwarf he | all plate13 2c2c48 24243a 58607c; head plate13 34344c 28283c 48a0e8; shoulders dreadknight8 2c2c48 24243a 3c84d8; two ebon_greatsword
+Sapph | knight bloodelf she hair=90b8d8 skin=c4c8d8 | suit plate13 2c2c48 24243a 3c84c8; shoulders dreadknight8 2c2c48 24243a 3c84d8; two ebon_greatsword
+Orbaz Bloodbane | knight human he | all knight7 341418 4c1c1c 8c8484; head dreadknight7 3c2020 281416 b89858; shoulders dreadknight7 34181c 4c1c1c a88c74; two ebon_greatsword
+Mayor Quimby | rogue human he hair=b87c5c | head cloth_captains_tricorne 5c2454 b07c24 d8a43c; chest leather0 4c1c5c c4bca8 b88830; shoulders cloth0 c8c4b4 b0ac9c d8d4c4; waist leather0 a87420 84581a c89440; legs leather0 6c2450 581c42 7c305c; feet leather0 5c3420 44404c a87c34; main barons_scepter mace; shoulders plain d0ccbc
+Jailor Borhuin | rogue human he hair=17120f skin=8a5030 | chest bare; shoulders bare; wrists cloth0 c8b890 a89870 e0d0a8; hands leather0 c8b890 5c3418 e0d0a8; waist leather5 c86c1c 6c3410 e8a83c; legs plain 4c8098; feet leather0 2c2c30 c8b890 4c4c50
+Spearcrafter Otembe | rogue troll he hair=9c1cac skin=8cb888 | chest bare; shoulders bare; hands bare; feet bare; wrists cloth0 7c1450 5c0f3c 9c2c6c; waist cloth0 8c2c54 5c1c34 a84c74; legs bare; two tribal_spear polearm
+Tazan | rogue troll he hair=1c5c5c skin=3cac90 | chest leather0 1c2c40 34506c c8c8b8; shoulders bare; hands leather0 24304c 4c2c6c 34506c; waist leather0 1c2434 141a26 5c5c7c; legs leather0 1c4c48 5c2c7c 2c3c5c; feet bare; main cross_dagger dagger
+Grik'nir the Cold | rogue troll he hair=8cc0d8 skin=3c90d0 | chest bare; shoulders bare; hands leather0 5c3c1c 2c4c9c b88c3c; wrists leather5 5c3c1c 3a2410 c8a040; waist leather5 4c3014 34200c c8a040; legs plain 1c3490; feet leather0 4c3014 3a2410 c8a040; main jagged_bone_fist fist; off jagged_bone_fist fist
+Vejrek | rogue troll he hair=1c50b0 skin=2c7cd0 | chest leather15 3c2c2c 2c2020 c8c8c0; shoulders bare; hands leather0 8c7ca8 6c5c88 b8a8c8; wrists leather5 8c7ca8 6c5c88 c8c0d0; waist leather5 3c2c2c 2c2020 a8a8a8; legs leather5 4c2c30 2c2024 a8a0b8; feet bare; main cross_dagger dagger; off cross_dagger dagger
+Mogh the Undying | mage troll he hair=2c3c8c skin=6c9ca0 | suit cloth18 241434 180e24 5c3c7c; shoulders plate_burdened_shoulderplates a87c40 7c5828 c8c8d0; head priest10 d8ccb0 8c3c28 f0e8d0; hands bare; feet bare
+Nezzliok the Dire | mage troll he skin=6c9ca0 | suit cloth18 5c4c24 a01c34 b8a05c; shoulders cloth0 a01c1c 7c1414 c84c3c; head priest10 d8ccb0 8c3c28 f0e8d0; hands cloth0 a02418 7c1c14 d8c8a8; waist cloth0 7c1c24 4c1c1c c8a050; feet bare
+Drak'aguul | knight troll he hair=8c3464 skin=2c5cc0 | chest bare; shoulders plate_burdened_shoulderplates 8c5c30 6c4420 e8c040; wrists plate7 8c6c3c 5c4020 d8d0b8; hands plate0 a8641c 5c4020 d8d0b8; waist plate7 8c6c3c a84c1c d8d0b8; legs plain 1c3c9c; feet plate7 8c6c3c a8641c d8d0b8; two headsmans_cleaver axe
+Prophet of Rhunok | knight troll he hair=8c3464 skin=2c5cc0 | chest bare; shoulders plate_burdened_shoulderplates 8c5c30 6c4420 e8c040; wrists plate7 8c6c3c 5c4020 d8d0b8; hands plate0 a8641c 5c4020 d8d0b8; waist plate7 8c6c3c a84c1c d8d0b8; legs plain 1c3c9c; feet plate7 8c6c3c a8641c d8d0b8; two tribal_spear polearm
+Warlord Zol'Maz | knight troll he hair=c85c1c skin=2c5cc0 | suit plate10 7c3420 5c2418 c8b898; chest plate_plated_abomination_ribcage 7c3420 8c2c24 d8ccb0; shoulders plate_burdened_shoulderplates 8c5c30 6c4420 e8c040; hands plate7 8c4c34 5c2418 d8ccb0; two headsmans_cleaver axe
+First Mate Snellig | rogue deathless he hair=6c5038 | head leather_lizardscale_eyepatch; chest leather0 d8d4c8 b8b4a8 5c3c28; shoulders plain e0dcd0; waist leather0 3c2824 2c1c18 c8c8c8; legs leather0 a82418 7c1a12 c84c3c; feet leather0 38302c 24201e 5c504c; hands leather0 2c2824 1c1a18 4c4844; main blackwater_cutlass; off cross_dagger dagger
+Captain Halyndor | rogue deathless he hair=5c3018 | head cloth_captains_tricorne; chest leather0 9c1c14 7c1410 b83c2c; shoulders plain 9c1c14; waist leather0 4c4034 343028 c8b898; legs leather0 24242a 1a1a1e 34343c; feet leather0 34343a d8d8d8 4c4c54; hands leather0 24201e 1a1614 4c4844; main blackwater_cutlass; off cross_dagger dagger
+Netharel | rogue nightelf he hair=8cacd0 skin=7c5c8c | head leather_cursed_vision_of_sargeras; chest bare; shoulders bare; hands bare; waist leather0 7c2c14 5c1c0f d88c3c; wrists leather0 7c4c2c 5c3418 a87c4c; legs leather4 15121a 0f0d14 2c2834; feet leather4 24222a 1c1a20 34323a; main warblade; off warblade
+Theras | rogue nightelf he hair=1c7c4c skin=7c84a0 | head leather_cursed_vision_of_sargeras; chest bare; shoulders bare; hands bare; waist leather0 7c2c14 5c1c0f d88c3c; wrists leather0 7c4c2c 5c3418 a87c4c; legs leather4 15121a 0f0d14 2c2834; feet leather4 24222a 1c1a20 34323a; main warblade; off warblade
+Alandien | rogue nightelf she hair=1c7c4c skin=9ca4b8 | head leather_cursed_vision_of_sargeras; chest leather4 24202c 1a1620 5c4c6c; shoulders cloth_mantle_of_tattered_feathers 24202c 18141e 4c3c5c; hands leather4 15121a 0f0d14 2c2834; waist leather4 24202c 1a1620 5c4c6c; legs leather4 15121a 0f0d14 2c2834; feet leather4 24222a 1c1a20 34323a; main warblade; off warblade
+Varedis | rogue bloodelf he hair=d8a030 skin=c87850 | head leather_cursed_vision_of_sargeras; chest bare; shoulders bare; hands bare; waist leather0 7c2c14 5c1c0f d88c3c; wrists leather0 5c3424 3c2018 8c6c4c; legs leather4 15121a 0f0d14 2c2834; feet leather4 24222a 1c1a20 34323a; main warblade; off warblade
+Grundig Darkcloud | knight tauren he hair=1c1614 skin=3c3632 | chest bare; shoulders bare; hands bare; feet bare; wrists plate0 8c2414 5c1c10 c85c2c; waist plate0 2c2624 8c2414 c89c3c; legs plate0 a85c1c 6c2c14 d8a040; two headsmans_cleaver axe

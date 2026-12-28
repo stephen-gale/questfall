@@ -107,6 +107,33 @@ def gordokk():
     m_hd = [2.4]; ogre_('Gordok', ((106, 70, 46), (196, 150, 112), (240, 204, 166)), BLUES, (156, 44, 30), False, 'warlord', boss, coat)
 
 
+CHZ = [2.0]
+def warbringer(name, skin, tattoo, robe, plate, maul):      # two heads, one of them hooded; a sash over that shoulder, a spiked plate on the other
+    def boss(m):
+        m.bits.faces = [f for f in m.bits.faces if not ((lambda q: q.x > 0.05 and abs(q.x - m.hp(0.19, 0, 0).x) < 0.12 and q.z > m.hp(0, 0, 0.15).z)(sum((V(m.bits.verts[i]) for i in f), V((0, 0, 0))) / len(f)))]      # (no horn through the hood)
+        tg = m.tg; HP, SP, CH, HD = m.HP, m.SP, m.CH, m.HD; CHZ[0] = CH.z - 0.02; c = m.hp(0.19, 0.04, 0.04); k = m.hs * 0.125
+        lathe(m, c + V((0, 0.02, -0.13 * m.hs)), V((0, 0.12, 1)), [(0, 1.62 * k), (0.1 * m.hs, 1.55 * k), (0.2 * m.hs, 1.4 * k), (0.29 * m.hs, 0.9 * k), (0.33 * m.hs, 0.0)], PL, 'head', 16)
+        m.bits.faces = [f for f in m.bits.faces if not (m.bits.pid[f[0]] == PL and m.bits.bone[f[0]] == 'head' and (lambda q: q.y < c.y - 0.55 * k and abs(q.x - c.x) < 1.2 * k and q.z < c.z + 0.13 * m.hs)(sum((V(m.bits.verts[i]) for i in f), V((0, 0, 0))) / len(f)))]      # (cut open for the face)
+        for w_, dz in ((0.17, 0.02), (0.18, -0.13), (0.17, -0.28)): cord(m, [HD + V((0.34, 0.24, 0.0 + dz * 0.4)), HD + V((0.44, -0.06, 0.02 + dz * 0.4)), (m.front(0.3, CH.z + 0.06 + dz) or CH) + V((0, -0.05, 0)), (m.front(0.0, SP.z + 0.24 + dz) or CH) + V((0, -0.05, 0)), (m.front(-0.32, HP.z + 0.32 + dz) or SP) + V((0, -0.04, 0)), HP + V((-0.52, 0.0, 0.2 + dz))], w_, PL, 'chest', n=20, sides=7, flat=0.4)
+        u = bh('upperarm.r'); m.shell(-1, 'r', (0.06, 0, 0.12), (0.3, 0.33, 0.17), METAL, 0.35, 0.6, bone='chest'); [tg(u + V((-0.1 * i - 0.05, 0, 0.26 - 0.05 * i)), (-0.3 - 0.4 * i, 0, 1), 0.3, 0.09, CLAW, 'chest', rings=5) for i in range(3)]
+        for s, x in SIDES: rings(m, f'lowerarm.{x}', (0.5,), 0.1, 0.12, 0.05, METAL, 16); c2, d, r = m.on(f'lowerarm.{x}', 0.5); [tg(c2 + V((0, -r - 0.1, 0.12 * j)), (0, -1, 0.5 * j), 0.2, 0.08, CLAW, f'lowerarm.{x}', rings=4) for j in (-1, 0, 1)]
+        if maul: hl = m.staff(-0.4, 0.75, 0.046, CORD); d = hl(1, 0, 0) - hl(0, 0, 0); lathe(m, hl(-0.32, 0.76, 0), d, [(0, 0), (0.0, 0.18), (0.08, 0.22), (0.56, 0.22), (0.64, 0.18), (0.64, 0)], METAL, 'hand.r', 8); [ring(m.bits, hl(q, 0.76, 0), d, 0.21, 0.08, 0.03, CORD, 'hand.r', sides=10) for q in (-0.18, 0.18)]
+    def coat(b, o):
+        b_zc = CHZ[0]
+        r_ = np.hypot(b.x, (b.z - b_zc) * 1.0); up = b.z > b_zc - 0.02; dn = (b.z <= b_zc - 0.02) & (b.z > b_zc - 0.2)
+        rune = ((up & (np.abs(r_ - 0.07) < 0.024) | dn & (np.abs(b.ax - 0.07) < 0.024) | up & (np.abs(r_ - 0.17) < 0.026) | dn & (np.abs(b.ax - 0.17) < 0.026) | (np.abs(np.abs(b.z - b_zc - 0.27) - b.ax * 0.45) < 0.022) & (b.ax < 0.2)) & (b.front > 0.2)) * (b.pid < 2)[..., None]
+        o = mix(o, rgb(*tattoo) * b.occ, rune * 0.8); return over(b, o, (PL, C3(b, robe, 3.0)), (METAL, C3(b, plate, 2.0)), (TRIM, C3(b, ((120, 110, 100), (196, 188, 176), (240, 236, 226)), 2.0)))
+    return boss, coat
+@form
+def omrogg():
+    boss, coat = warbringer('Omrogg', None, (206, 190, 150), ((90, 6, 10), (188, 20, 26), (240, 80, 72)), ((92, 84, 80), (176, 164, 156), (236, 228, 218)), True)
+    ogre_('Omrogg', ((34, 30, 38), (82, 76, 90), (132, 126, 142)), ((96, 8, 12), (190, 24, 28), (240, 84, 74)), (206, 190, 150), True, None, boss, coat)
+@form
+def blackheart():
+    boss, coat = warbringer('Blackheart', None, (56, 70, 80), ((30, 10, 20), (76, 34, 50), (124, 78, 96)), ((24, 26, 36), (66, 70, 88), (126, 130, 150)), False)
+    ogre_('Blackheart', ((104, 124, 118), (176, 196, 186), (228, 240, 230)), ((34, 12, 22), (82, 38, 54), (130, 82, 100)), (56, 70, 80), True, None, boss, coat)
+
+
 @form
 def ukorz():
     m = Hero(KK, OUT, 'Ukorz', 'knight', 'troll', dye=dict(skin=(rgb(92, 56, 62), rgb(228, 190, 184)))); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); face(m, 1.16, tusk=0.12, ear=0.5, up=0.5); crest(m, 0.66, 15, 0.075); vest(m, CLOTH, 0.4); buckle(m, 0.04, 0.09); N.girdle(m.bits, m.btree, CH.z + 0.06, 0.0, 0.1, 0.022, BONE2, 'chest', far=0.4)

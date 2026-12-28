@@ -332,3 +332,140 @@ Left out: Hearthsinger Forresten: one of our rare elites, not a boss who's alway
 | Magistrate Barthilas | Living Monstrosity | The Slaughter Gate | Draining Blow, Crowd Pummel, Furious Anger |
 | Ramstein the Gorger | Stitched Horror | Slaughter Square | Trample, Knockout, Flurry |
 | Baron Rivendare (the last) | Death Knight Cavalier | the lair | Ride Down, Unholy Aura, Shadow Bolt, Raise Dead |
+
+### Hellfire Ramparts
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Watchkeeper Gargolmar | Bonechewer Backbreaker | The Beastmaster's Yard | Mortal Wound, Surge, Retaliation |
+| Omor the Unscarred | Unbound Devastator | Omor's Platform | Shadow Bolt, Treacherous Aura, Shadow Whip, Summon Fiendish Hound |
+| Vazruden the Herald (the last) | Azure Drake | the lair | Fireball, Cone of Fire, Bellowing Roar, Nazan |
+
+### The Blood Furnace
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| The Maker | Mo'arg Doomsmith | The Maker's Cells | Exploding Beaker, Acid Spray, Domination |
+| Broggok | Death Watcher | Broggok's Pit | Poison Cloud, Poison Bolt, Slime Spray |
+| Keli'dan the Breaker (the last) | Bonechewer Evoker | the lair | Shadow Bolt Volley, Burning Nova |
+
+### The Shattered Halls
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Grand Warlock Nethekurse | Bonechewer Evoker | Throne of the Damned | Death Coil, Shadow Fissure, Dark Spin |
+| Blood Guard Porung | Bonechewer Backbreaker | Porung's Post | Cleave, Charge |
+| Warbringer O'mrogg | Boulderfist Brute | The Warbringer's Ring | Blast Wave, Thunderclap, Beatdown, Burning Maul |
+| Warchief Kargath Bladefist (the last) | Bonechewer Backbreaker | the lair | Blade Dance, Bladefist, Bloodlust, Shattered Hand Assassins |
+
+### The Slave Pens
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Mennu the Betrayer | Murkblood Oracle | Mennu's Pump | Lightning Bolt, Corrupted Nova Totem, Mennu's Healing Ward |
+| Rokmar the Crackler | Greater Bogstrok | Rokmar's Cleft | Grievous Wound, Water Spit, Frenzy |
+| Quagmirran (the last) | Fungal Giant | the lair | Acid Spray, Uppercut, Poison Volley |
+
+### The Underbog
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Hungarfen | Fungal Giant | Hungarfen's Glade | Foul Spores, Acid Geyser, Slam |
+| Ghaz'an | Mire Hydra | Ghaz'an's Cistern | Acid Breath, Acid Spit, Tail Sweep, Enrage |
+| Swamplord Musel'ek | Murkblood Raider | Musel'ek's Rest | Aimed Shot, Multi-Shot, Knock Away |
+| The Black Stalker (the last) | Marsh Walker | the lair | Chain Lightning, Static Charge, Spore Striders |
+
+### The Steamvault
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Hydromancer Thespia | Daggerspine Siren | Thespia's Font | Lightning Cloud, Lung Burst |
+| Mekgineer Steamrigger | XD-175 Compactobot | Steamrigger's Shop | Saw Blade, Super Shrink Ray, Electrified Net, Summon Steamrigger Mechanics |
+| Warlord Kalithresh (the last) | Daggerspine Shorehunter | the lair | Head Crack, Impale, Warlord's Rage |
+
+### Mana-Tombs
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Pandemonius | Unstable Voidwraith | The Crescent Hall | Void Blast, Dark Shell |
+| Tavarok | Raging Colossus | Tavarok's Vault | Earthquake, Arcing Smash, Crystal Prison |
+| Yor | Core Hound | The Lower Twilight | Double Breath, Stomp |
+| Nexus-Prince Shaffar (the last) | Ethereum Nullifier | the lair | Frostbolt, Frost Nova, Ethereal Beacon |
+
+### Auchenai Crypts
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Shirrak the Dead Watcher | Death Watcher | Shirrak's Watch | Focus Fire, Attract Magic, Carnivorous Bite |
+| Exarch Maladaar (the last) | Auchenai Soulpriest | the lair | Ribbon of Souls, Soul Scream, Stolen Soul, Summon Avatar |
+
+### Sethekk Halls
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Darkweaver Syth | Skettis Windwalker | Syth's Circle | Chain Lightning, Flame Shock, Shadow Shock |
+| Anzu | Windroc Hunter | The Raven's Roost | Paralyzing Screech, Flesh Rip, Spell Bomb, Summon Brood of Anzu |
+| Talon King Ikiss (the last) | Skettis Windwalker | the lair | Arcane Explosion, Arcane Volley |
+
+### Shadow Labyrinth
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Ambassador Hellmaw | Unbound Devastator | The Acolytes' Vault | Corrosive Acid, Fear, Strike |
+| Blackheart the Inciter | Boulderfist Brute | Blackheart's Stage | Charge, War Stomp, Incite Chaos |
+| Grandmaster Vorpil | Shadow Council Warlock | Vorpil's Dais | Rain of Fire, Shadow Bolt Volley, Summon Void Traveler |
+| Murmur (the last) | Dust Devil | the lair | Sonic Boom, Murmur's Touch, Resonance |
+
+### Old Hillsbrad Foothills
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Lieutenant Drake | Durnholde Sentry | The Prisoners' Yard | Mortal Strike, Whirlwind, Frightening Shout |
+| Captain Skarloc | Durnholde Sentry | The Armory Court | Consecration, Holy Light, Hammer of Justice |
+| Epoch Hunter (the last) | Azure Drake | the lair | Sand Breath, Wing Buffet |
+
+### The Black Morass
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Chrono Lord Deja | Chromatic Drakonid | The First Rift | Arcane Blast, Arcane Discharge, Time Lapse |
+| Temporus | Azure Drake | The Second Rift | Mortal Wound, Wing Buffet, Hasten |
+| Aeonus (the last) | The Ember Wyrm | the lair | Sand Breath, Cleave, Time Stop |
+
+### The Mechanar
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Gatewatcher Gyro-Kill | Mo'arg Doomsmith | The West Forge | Saw Blade, Stream of Machine Fluid, Shadow Power |
+| Gatewatcher Iron-Hand | Mo'arg Doomsmith | The East Forge | Hammer Punch, Jackhammer, Stream of Machine Fluid |
+| Mechano-Lord Capacitus | XD-175 Compactobot | The Assembly Pits | Head Crack, Nether Charge, Polarity Shift |
+| Nethermancer Sepethrea | Sunfury Magister | Sepethrea's Study | Frost Attack, Dragon's Breath, Summon Raging Flames |
+| Pathaleon the Calculator (the last) | Sunfury Magister | the lair | Arcane Torrent, Mana Tap, Arcane Bolt, Summon Nether Wraiths |
+
+### The Botanica
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Commander Sarannis | Sunfury Guardsman | Sarannis's Post | Arcane Devastation, Arcane Resonance, Summon Reinforcements |
+| High Botanist Freywinn | Sunfury Magister | The Nursery Stair | Tranquility, Tree Form, Plant Seedlings |
+| Thorngrin the Tender | Bleakheart Satyr | Thorngrin's Bed | Hellfire, Sacrifice, Enrage |
+| Laj | Bloodpetal Lasher | Laj's Basin | Allergic Reaction, Lash, Summon Thorn Lasher |
+| Warp Splinter (the last) | Irontree Stomper | the lair | War Stomp, Arcane Volley, Drink the Saplings, Summon Saplings |
+
+### The Arcatraz
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Zereketh the Unbound | Unstable Voidwraith | The Containment Hall | Shadow Nova, Seed of Corruption, Void Zone |
+| Wrath-Scryer Soccothrates | Felguard | The Scryer's Cell | Charge, Felfire Shock, Knock Away |
+| Dalliah the Doomsayer | Spiteful Temptress | The Doomsayer's Cell | Whirlwind, Shadow Wave, Heal |
+| Harbinger Skyriss (the last) | Eredar Deathbringer | the lair | Mind Rend, Fear, Harbinger's Illusion |
+
+### Magisters' Terrace
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Selin Fireheart | Sunfury Guardsman | Selin's Font | Fel Explosion, Drain Life, Mana Rage |
+| Vexallus | Unstable Voidwraith | The Vault | Chain Lightning, Arcane Shock, Overload, Summon Pure Energy |
+| Priestess Delrissa | Spiteful Temptress | Delrissa's Garden | Shadow Word: Pain, Flash Heal, Psychic Scream |
+| Kael'thas Sunstrider (the last) | Sunfury Magister | the lair | Pyroblast, Flame Strike, Gravity Lapse, Summon Phoenix |

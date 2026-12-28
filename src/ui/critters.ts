@@ -1,5 +1,5 @@
 // WoW's critters (Steve, 2026-12-28: gap 7 of what was missing): rabbits, rats, toads, cows and the rest, in each zone, dungeon and city where WoW has them (critterSpots.ts, from its own spawns), about
-// a hundred kinds on twenty-eight shapes (critterKinds.ts). Only for the eye: they can't be aimed at, give nothing and get in nobody's way. They mind you no more than WoW's do, but step from under your
+// a hundred kinds on twenty-nine shapes (critterKinds.ts). Only for the eye: they can't be aimed at, give nothing and get in nobody's way. They mind you no more than WoW's do, but step from under your
 // feet, bolt from a blow that lands by them and die to one that lands on them, to be back in a few minutes.
 // Each has a place of its own in the world, so none comes or goes while you're looking; only those round you are moved or drawn, a draw a kind and one for all their shadows. Their joints are turned in
 // the shader (no skeletons), and their colours are worked out once a kind.
@@ -77,10 +77,10 @@ vec3 critCoat() {
   if (uPattern > 6.5) { vec2 g = vAt.xz * 11.0, q = floor(g); float a = 9.0, b = 9.0; for (int i = -1; i < 2; i++) for (int j = -1; j < 2; j++) { vec2 o = q + vec2(i, j); float d = distance(g, o + 0.3 + 0.4 * vec2(critH(vec3(o, 1.0)), critH(vec3(o, 2.0)))); if (d < a) { b = a; a = d; } else b = min(b, d); } k = smoothstep(0.1, 0.22, b - a); }
   else if (uPattern > 5.5) k = smoothstep(0.25, 0.6, sin(vAt.z * 52.0 + vAt.y * 9.0)) * smoothstep(0.62, 0.7, vAt.y) * smoothstep(0.42, 0.3, abs(vAt.z + 0.02)) * 0.8;
   else if (uPattern > 4.5) k = smoothstep(0.1, 0.5, sin(vAt.z * 60.0 + critN(vAt * 14.0) * 5.0)) * 0.75;
-  else if (uPattern > 3.5) { vec3 g = vAt * vec3(1.0, 1.0, 1.0) * 14.0, q = floor(g); k = smoothstep(0.34, 0.22, length(fract(g) - 0.5 - (critH(q) - 0.5) * 0.3)) * step(0.35, critH(q + 3.0)) * smoothstep(0.78, 0.86, vAt.y) * smoothstep(0.16, -0.1, vAt.z); }
+  else if (uPattern > 3.5) { vec3 g = vAt * vec3(1.0, 1.0, 1.0) * 14.0, q = floor(g); k = smoothstep(0.34, 0.22, length(fract(g) - 0.5 - (critH(q) - 0.5) * 0.3)) * step(0.35, critH(q + 3.0)) * smoothstep(0.82, 0.88, vAt.y) * smoothstep(-0.02, -0.16, vAt.z); }
   else if (uPattern > 2.5) k = smoothstep(0.35, 0.6, sin(vAt.z * uInkEvery + critN(vAt * 30.0) * 0.8));
-  else if (uPattern > 1.5) k = smoothstep(0.6, 0.68, critN(vAt * 26.0));
-  else if (uPattern > 0.5) { vec3 g = vAt * uInkEvery; g += 1.5 * vec3(critN(g * 0.9 + 7.0), critN(g * 0.9 + 19.0), critN(g * 0.9 + 31.0)); k = smoothstep(0.5, 0.54, critN(g + 4.2)); }
+  else if (uPattern > 1.5) k = smoothstep(uInkEvery, uInkEvery + 0.06, critN(vAt * 26.0));
+  else if (uPattern > 0.5) { vec3 g = vAt * uInkEvery; g += 1.5 * vec3(critN(g * 0.9 + 7.0), critN(g * 0.9 + 19.0), critN(g * 0.9 + 31.0)); k = smoothstep(0.545, 0.58, critN(g + 4.2)); }
   c = mix(c, uInk, k * vCoat.a); return c * (0.86 + 0.28 * critN(vAt * 34.0));
 }`;
 
@@ -88,7 +88,7 @@ vec3 critCoat() {
 class Herd {
   readonly mesh: THREE.InstancedMesh; n = 0; private does: THREE.InstancedBufferAttribute;
   constructor(scene: THREE.Object3D, kind: CritterKind, shape: Shape, most: number = CRIT.most) {
-    const s = shape.geo, g = new THREE.BufferGeometry(), ink = s.getAttribute('_ink'), part = s.getAttribute('_part'), coat = new Uint8Array(ink.count * 4), hang = new Uint8Array(ink.count * 2), tones = kind.coat.map(h => new THREE.Color(h));
+    const s = shape.geo, g = new THREE.BufferGeometry(), ink = s.getAttribute('_ink'), part = s.getAttribute('_part'), coat = new Uint8Array(ink.count * 4), hang = new Uint8Array(ink.count * 2), tones = [...kind.coat, 0x0c0a0a, 0xc8c4bc].map(h => shaded(h, kind)); // (and black and white, on every one)
     for (let i = 0; i < ink.count; i++) { // (a square root kept, so the darks have shades enough in a byte)
       const [a, b, k, m] = [0, 1, 2, 3].map(j => ink.array[i * (ink as THREE.BufferAttribute).itemSize + j] ?? 0), A = tones[a], B = tones[b], f = k / 255;
       ([[A.r, B.r], [A.g, B.g], [A.b, B.b]]).forEach(([p, q], j) => { coat[i * 4 + j] = Math.round(255 * Math.sqrt(p + (q - p) * f)); }); coat[i * 4 + 3] = m;
@@ -99,8 +99,8 @@ class Herd {
     const light = kind.shape === 'wisp', see = light || !!kind.ghost;
     const m = new THREE.MeshLambertMaterial({ transparent: see, depthWrite: !light, blending: light ? THREE.AdditiveBlending : THREE.NormalBlending });
     m.onBeforeCompile = (sh, r) => {
-      Object.assign(sh.uniforms, { uJoint: { value: shape.joints }, uTurn: { value: shape.turns }, uSlither: { value: shape.slither }, uNow: U.time, uInk: { value: new THREE.Color(kind.ink ?? 0) }, uPattern: { value: kind.pattern ? PATTERN[kind.pattern] : 0 }, uGlow: { value: kind.glow ?? 0.16 },
-        uInkEvery: { value: kind.every ?? (kind.pattern === 'patches' ? (kind.shape === 'cow' ? 3.4 : 9) : { maggot: 95, snake: 42 }[kind.shape as string] ?? 60) } });
+      Object.assign(sh.uniforms, { uJoint: { value: shape.joints }, uTurn: { value: shape.turns }, uSlither: { value: shape.slither }, uNow: U.time, uInk: { value: shaded(kind.ink ?? 0, kind) }, uPattern: { value: kind.pattern ? PATTERN[kind.pattern] : 0 }, uGlow: { value: kind.glow ?? 0.16 },
+        uInkEvery: { value: kind.every ?? (kind.pattern === 'patches' ? (kind.shape === 'cow' ? 3.9 : 9) : kind.pattern === 'spots' ? 0.6 : { maggot: 88, snake: 42 }[kind.shape as string] ?? 60) } });
       sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>${MOVE}`)
         .replace('#include <beginnormal_vertex>', 'vec3 critP = position, objectNormal = normal; critMove(critP, objectNormal); vCoat = aCoat; vAt = position;').replace('#include <begin_vertex>', 'vec3 transformed = critP;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uInkEvery;${PAINT}`).replace('#include <color_fragment>', `diffuseColor.rgb = critCoat();${see ? `
@@ -128,6 +128,9 @@ let here: Critters | null = null;
 /** A blow lands on the ground here: for whatever small thing is under it. */
 export const strikeCritters = (x: number, z: number, r: number) => here?.blow(x, z, r);
 
+/** A coat's colours are WoW's, read off its own pictures; our sun, warm and strong, would turn every brown orange, so what it adds is taken off first. */
+const SUN = new THREE.Color(0.64, 0.74, 0.92), shaded = (h: number, kind: CritterKind) => { const c = new THREE.Color(h); return kind.glow ? c : c.multiply(SUN); };
+
 export class Critters {
   private herds = new Map<string, Herd>(); private shade: THREE.InstancedMesh; private shades = 0;
   place = ''; private seed = -1; private all: Critter[] = []; private due: { name: string; at?: Vec }[] = []; private die = 1; private r = () => { const [v, next] = rand(this.die); this.die = next; return v; }; private near: Critter[] = []; private nextLook = 0;
@@ -151,11 +154,11 @@ export class Critters {
   private lay(many: number) {
     const z = zone(this.seed), b = z.dungeons[0]?.box, city = z.town && z.kind === 'town' && z.town.streets.length ? z.town.streets : null, [x0, z0, x1, z1] = b ? [b.cx0 * CELL, b.cz0 * CELL, (b.cx1 + 1) * CELL, (b.cz1 + 1) * CELL] : [z.bounds!.x0, z.bounds!.z0, z.bounds!.x1, z.bounds!.z1];
     while (many-- > 0 && this.due.length) {
-      const d = this.due.pop()!, kind = CRITTERS[d.name], way: ShapeWay = SHAPES[kind.shape]; let at = d.at;
+      const d = this.due.pop()!, coats = CRITTERS[d.name].also, name = coats ? [d.name, ...coats][Math.floor(this.r() * (coats.length + 1))] : d.name, kind = CRITTERS[name], way: ShapeWay = SHAPES[kind.shape]; let at = d.at;
       if (!at) for (let k = 0; k < 60 && !at; k++) { const l = city?.[Math.floor(this.r() * city.length)], f = this.r(), p = l ? { x: l[0].x + (l[1].x - l[0].x) * f + (this.r() - 0.5) * 24, z: l[0].z + (l[1].z - l[0].z) * f + (this.r() - 0.5) * 24 } : { x: x0 + this.r() * (x1 - x0), z: z0 + this.r() * (z1 - z0) }; if (standable(z, p) && (!way.wades || k > 30 || [0, 1.6, 3.1, 4.7].some(a => wetAt(p.x + Math.sin(a) * 5, p.z + Math.cos(a) * 5) > 0.1))) at = p; }
       if (!at) continue;
       const x = at.x + (this.r() - 0.5) * 3, w = at.z + (this.r() - 0.5) * 3;
-      this.all.push({ name: d.name, kind, way, home: { x, z: w }, x, z: w, turn: this.r() * 6.28, to: { x, z: w }, how: IDLE, t: 0, wait: this.r() * 4, gait: this.r() * 6, stride: 0, head: 0, sit: 0, eating: 0, sitting: 0, seed: this.r(), set: false, y: 0, from: { x, z: w } });
+      this.all.push({ name, kind, way, home: { x, z: w }, x, z: w, turn: this.r() * 6.28, to: { x, z: w }, how: IDLE, t: 0, wait: this.r() * 4, gait: this.r() * 6, stride: 0, head: 0, sit: 0, eating: 0, sitting: 0, seed: this.r(), set: false, y: 0, from: { x, z: w } });
     }
   }
   /** Whether one can stand at a point: open ground, clear of whatever stands there, and dry unless it's one that wades. */

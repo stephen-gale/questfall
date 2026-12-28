@@ -22,6 +22,7 @@ import type { Faction } from '../engine/sides';
 import { FAR, type FarZone } from '../engine/maps/continents';
 import { BIOME_LABEL } from '../engine/names';
 import { ZONE_RARES, rareType } from '../engine/rares';
+import { ZONE_VILLAINS, villainsIn } from '../engine/villains';
 import { MAX_LEVEL } from '../engine/talents';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from '../engine/companions';
 import { KIND_ORDER, MOUNT_IDS, isClassMount, mountDef, type MountId } from '../engine/mounts';
@@ -33,7 +34,7 @@ export interface Progress {
   stats: Stats; account?: Stats; level: number; worn: Partial<Record<GearSlot, Item | null>>;
   bags?: number; rides?: boolean; swiftRides?: boolean; looks?: string[]; pets?: CompanionId[]; mounts?: MountId[]; cls?: ClassId; side?: Faction; reps?: Recent['reps'];
 }
-export type CategoryId = 'character' | 'exploration' | 'quests' | 'bosses' | 'rares' | 'rifts' | 'slayer' | 'combat' | 'loot' | 'collections';
+export type CategoryId = 'character' | 'exploration' | 'quests' | 'bosses' | 'villains' | 'rares' | 'rifts' | 'slayer' | 'combat' | 'loot' | 'collections';
 /** One of the things an achievement asks for all of. */
 export interface Part { name: string; done: boolean }
 export interface Achievement {
@@ -48,6 +49,7 @@ export const CATEGORIES: { id: CategoryId; name: string; icon: string }[] = [
   { id: 'exploration', name: 'Exploration', icon: 'map' },
   { id: 'quests', name: 'Quests', icon: 'waypoint' },
   { id: 'bosses', name: 'Bosses', icon: 'skull' },
+  { id: 'villains', name: 'Villains', icon: 'strike' },
   { id: 'rares', name: 'Rare Elites', icon: 'execute' },
   { id: 'rifts', name: 'Dungeons and Raids', icon: 'orb' },
   { id: 'slayer', name: 'Slayer', icon: 'weapon' },
@@ -125,7 +127,9 @@ export const FOES = FAMILIES.flatMap(f => f.types);
 
 /** Those that can be met: a zone's own mobs, those that stand in for them, and the rare elites' kinds. (Some older kinds and
  *  bosses are in no zone now: nothing asks for them.) */
-const MET = new Set<EnemyType>(ZONES.flatMap(z => MAPS[z].pockets.map(p => p[0])));
+/** Every kind camped in a zone, its small camps' (`bands`) too. */
+const campedIn = (z: ZoneKind): EnemyType[] => { const m = MAPS[z as keyof typeof MAPS]; return [...m.pockets, ...(m.bands ?? [])].map(p => p[0]); };
+const MET = new Set<EnemyType>(ZONES.flatMap(campedIn));
 for (const v of VARIANTS) if (v.kinds.some(k => MET.has(k))) for (const k of [...v.kinds, ...(v.lead ?? [])]) MET.add(k);
 for (const r of Object.values(ZONE_RARES).flat()) MET.add(rareType(r));
 for (const t of GARRISON_TYPES) MET.add(t);
@@ -168,7 +172,7 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   const goes = (z: ZoneKind) => !barred(z, cls) && !offLimits(z, side), inOrder = IN_ORDER.filter(goes), regions = REGIONS.map(r => ({ ...r, zones: r.zones.filter(goes) })), road = roadOf(side);
   // (Nor for what's found only where he never goes: a companion's or mount's zones, a kind of mob's.)
   const findable = (d: { zones?: readonly string[] } | undefined) => !d?.zones || d.zones.some(z => goes(z as ZoneKind));
-  const lives = (z: ZoneKind) => [...MAPS[z as keyof typeof MAPS].pockets.map(p => p[0]), ...(ZONE_RARES[z] ?? []).map(rareType)];
+  const lives = (z: ZoneKind) => [...campedIn(z), ...(ZONE_RARES[z] ?? []).map(rareType)];
   const near = new Set<EnemyType>(inOrder.flatMap(lives)), far = new Set<EnemyType>(IN_ORDER.filter(z => !goes(z)).flatMap(lives).filter(t => !near.has(t)));
   const a: Achievement[] = [];
   const add = (cat: CategoryId, id: string, name: string, line: string, goal: number, have: (p: Progress) => number, points?: number) => a.push({ id, cat, name, line, goal, have, ...(points ? { points } : {}) });
@@ -230,6 +234,14 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
     for (const b of bossesOf(z) as GuardianId[]) if (isRift(z) && (!GUARDIANS[b].room || b === 'algalon')) add('bosses', `boss-${b}`, `${plain(b)} Defeated`, `Defeat ${ENEMY_NAMES[b]} in ${label(GUARDIANS[b].zone as ZoneKind)}`, 1, p => slain(p, b) ? 1 : 0, mapOf(GUARDIANS[b].zone as ZoneKind)?.raid && !GUARDIANS[b].room ? 25 : 10);
     if (bossesOf(z).length > 1) every('bosses', `cleared-${z}`, `${label(z)} Cleared`, `Defeat every boss of ${label(z)}`, bossesOf(z), plain, slain, 25);
   }
+
+  // Named villains (Steve 2026-12-28): how many, a continent's, every one, a zone's. Only those his side fights.
+  const felled = (p: Progress, name: string) => !!p.stats.villains?.[name];
+  const villainsOf = (z: ZoneKind) => (side ? villainsIn(z, side) : ZONE_VILLAINS[z] ?? []).map(v => v.name);
+  counts('villains', 'villains', [[50, 'Bounty Hunter'], [150, 'The Long Arm', 25], [300, 'Nowhere to Hide', 25]], n => `Defeat ${n} different villains`, p => Object.keys(p.stats.villains ?? {}).length);
+  for (const r of regions) { const names = r.zones.flatMap(villainsOf); if (names.length > 1) every('villains', `villains-in-${r.id}`, `Justice for ${r.of}`, `Defeat the villains of every ${r.each}`, names, n => n, felled, 50); }
+  every('villains', 'villains-all', 'Public Enemies', 'Defeat every villain', inOrder.flatMap(villainsOf), n => n, felled, 100);
+  for (const z of inOrder) { const names = villainsOf(z); if (names.length > 1) every('villains', `villains-${z}`, `Villains of ${label(z)}`, `Defeat every villain of ${label(z)}`, names, n => n, felled); }
 
   // Rare elites: how many, a zone's, a continent's, every one.
   const beaten = (p: Progress, name: string) => !!p.stats.rares?.[name];

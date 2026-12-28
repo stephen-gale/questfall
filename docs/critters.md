@@ -11,45 +11,52 @@ Steve, 2026-12-28, picking from the list of what was still missing from WoW: "1,
 - **How many**: our maps are seen 25 m by 45 at a time and WoW's a hundred yards, so a zone is filled up in WoW's proportions to one critter in 900 m² of open ground, and never more than one in 230. Farm animals, crabs, and those there's one of keep to their own spots.
 - **After Wrath**: fifteen places had none, or next to none, until Cataclysm or Mists of Pandaria (the Eastern Plaguelands, the Badlands, Silithus, Orgrimmar and others: `later.txt`). Theirs are the ones put there then.
 - **None, as in WoW**: Deadwind Pass, Crystalsong Forest, Wintergrasp, the Scarlet Enclave, Ironforge, and the dungeons listed so in `critters.txt` (Ragefire Chasm, Molten Core, Ulduar and the like).
-- **Left out**: the rats, frogs and turtles of Dalaran's Underbelly, which ours has not; fish, parrots and other birds (`wildlife.ts` has those), a few people's named pets indoors, and two with no picture to be found (Nibbles, Blood Parasite).
+- **Counted again** (2026-12-28, after Steve's "double check"), from the spawn tables to ours: every place came out the same but two. Dustwallow Marsh's 30 Giant Marsh Frogs were added to WoW in the Burning Crusade, after the list used for the old world; Dragonblight's 29 Snowshoe Hares are filed as beasts, not critters. Both are in.
+- **Left out**: beasts that fight back (they are mobs), stabled mounts and pack mules, what comes only on a holiday or for a quest, the Deeprun Tram's and Arathi Basin's; the rats, frogs and turtles of Dalaran's Underbelly, which ours has not; fish, parrots and other birds (`wildlife.ts` has those), a few people's named pets indoors, and two with no picture to be found (Nibbles, Blood Parasite).
 
 ## What each looks like
 
-One model a shape, as WoW has, in each kind's own colours. Pictures: `https://static.wikia.nocookie.net/wowpedia` and warcraft.wiki.gg, by the critter's name; never kept in this repo. Ours beside them: `node scripts/critters/sheet.cjs <out> <pictures>`. Verdicts are of the second round, after what strayed in the first was put right.
+One model a shape, as WoW has, in each kind's own colours. Every shape was built twice. The first (2026-12-28, morning) was passed from small snapshots, and Steve caught it: "The cows head looks very wrong. Double check all against more references and census". The second was set, large and from five sides, beside WoW's own models:
 
-| Shape | Kinds | What the picture shows | First round, what strayed | Now |
-|---|---|---|---|---|
-| `rabbit` | Rabbit, Hare, Arctic Hare, Alpine Hare, Fluffy, Thudder | low and long, rump higher than the shoulder, broad ears laid back | ears too tall, thin and upright | matches |
-| `squirrel` | Squirrel, Grizzly, Infected, Noarm, Alpine Chipmunk | sat up, a brush as big as itself, cream round the eye, belly and tail's tip | head all cream, brush thin | matches |
-| `rat` | nine rats, Mouse | pink ears, feet and a long bare tail, often sat up | none | matches |
-| `marmot` | Prairie Dog, Borean and Brown Marmot | stout, upright, pale-bellied | none | matches |
-| `skunk` | Skunk, Mountain Skunk, Flora | black, white down the back, a white plume leaning back | plume stood straight | matches |
-| `frog` | Toad, Frog, Huge Toad, Biletoad, Lake, Steam, Borean, and Scalawag Frog | wide and flat, eyes on top, splayed toes, each its own colours | none | matches |
-| `snake` | Snake, Adder, Moccasin, Rattlesnake, Sidewinder | thin, winding, small head | hardly wound; the Adder's head yellow all over | matches |
-| `deer` | Deer, Fawn, Bambina and her mother, Sickly and Infected Deer | a doe: long neck, white spots on the rump, pale belly | too orange; head curled under as it grazed | matches; the infected ones' wounds are not drawn |
-| `gazelle` | Gazelle, Sickly Gazelle | near black over a white belly, tall ringed horns; the sickly one green with its ribs showing | face white, too brown; the sickly one too pale, horns pale | matches; rings not drawn at this size |
-| `cow` | Cow, Bess, Spectral Bovine | white with black patches, black face, pink nose, a gold bell | patches in squares, bell pink, face white | matches |
-| `sheep` | Sheep, Ewe | white fleece, dark face and legs | none | matches |
-| `ram` | Ram, Riding Ram | shaggy tan, thick horns curled right round | none | matches; legs less shaggy |
-| `horse` | Horse, Old Blanchy, Young Blanchy | Blanchy: cream, dark face, black mane, white feathers | face pale, socks dark | matches |
-| `swine` | Swine | mauve-grey boar, high black bristles, tusks | mane a smooth sail | matches |
-| `chicken` | Chicken, Chicken Escapee | white, red comb and wattles, orange legs, tail up | comb a block | matches |
-| `turkey` | Turkey, Fjord Turkey | black, fan edged tan, blue head, red wattle | breast and legs wrong colours | matches; wings plain, WoW's barred |
-| `penguin` | Glacier, Tundra and Fjord Penguin | upright, dark, white-fronted, orange beak, dark plumes drooping behind | plumes yellow and stiff | matches |
-| `cat` | Cat, Badluck, Effsee, Salome, Mr. Bigglesworth | slim, long tail; Mr. Bigglesworth white with dark face, tail and feet | Effsee too pale, Mr. Bigglesworth all white | matches |
-| `roach` | Roach, Cockroach, Tainted, Nether | amber, long feelers, dark mark on a gold shield | none | matches |
-| `beetle` | Beetle, Fire, Gold, Dung | domed back, thick bent legs, each its own colours | none | matches |
-| `spider` | Spider, Blood, Crystal, Skittering Cavern Crawler, Plagued and Frozen Insect | big round belly, long thin legs | belly brown | matches |
-| `scorpion` | Scorpion, Stripe-Tailed Scorpid | big claws, tail over the back | none | matches |
-| `maggot` | Maggot, Larva, Devouring Maggot | fat, cream, ringed | none | matches (Maggot from the Larva's picture, the same model) |
-| `crab` | Crab, Shore Crab, Lava Crab | wide, one claw heavy, legs arched over | none | matches |
-| `lizard` | Spiky Lizard, Sewer Crocolisk | low, dark red, red spines | too bright | matches; the Sewer Crocolisk is this one large and pale, not a crocolisk's six legs |
-| `turtle` | Turquoise Turtle | high shell in plates with pale lines, thick neck | shell flat and blotched | matches |
-| `broom` | Broom | a broom sweeping by itself | none | matches |
-| `wisp` | Wisp, Shen'dralar Wisp | a ball of pale light with motes behind | none | matches |
+- **WoW's model as it stands, by display id**: `https://wow.zamimg.com/modelviewer/<live|wrath|classic>/webthumbs/npc/<id % 256>/<id>.png`. A creature's ids are `DisplayId1` to `4` in cmangos's `creature_template`: look at **every** one, as each is a coat of its own. Six ids have no picture there; for those and what came after Wrath, a screenshot from warcraft.wiki.gg. None is kept in this repo.
+- **Ours beside them**: `node scripts/critters/sheet.cjs <out> <pictures>`.
+- **Coats**: where WoW gives a kind several, ours has them in equal shares (`also`, `critterKinds.ts`). The first round had one each, and 38 were missing.
+- **Colours** are written as WoW's pictures have them; `SUN` in `critters.ts` takes off what our warm sun would add, without which every brown turned orange.
+
+| Shape | Kinds | Coats | Beside WoW's: what it has now, and what still differs |
+|---|---|---|---|
+| `rabbit` | Rabbit, Hare, Arctic, Alpine and Snowshoe Hare, Fluffy, Thudder | brown, white | ears upright and broad, whiskers, white muzzle and feet |
+| `squirrel` | Squirrel, Grizzly, Infected, Noarm, Alpine Chipmunk | one | sat up, brush leaning back; it had a cream tip WoW's has not |
+| `rat` | nine rats, Mouse | black, brown, white | long pointed face, teeth, ringed bare tail |
+| `marmot` | Prairie Dog, Borean and Brown Marmot | one | upright, paws at the chest, cream round the muzzle |
+| `skunk` | Skunk, Mountain Skunk, Flora | one | black, a grey sheen on the back, white streaks on the head, plume from its root |
+| `frog` | Toad, Frog, Giant Marsh Frog and six more | green, orange, olive, toad | eyes set in the brow, mouth line, blue thighs, orange feet |
+| `snake` | Snake, Adder, Moccasin, Rattlesnake, Sidewinder | eight between them | ringed, spotted or plain; drawn thicker than WoW's so a phone shows it |
+| `deer` | Deer, Fawn, Bambina and her mother, Sickly and Infected | one | slim neck, pale throat, spots on the rump; the infected ones' wounds not drawn |
+| `gazelle` | Gazelle, Sickly Gazelle | black, red, tan | ringed horns, dark flank line, white breast and stockings |
+| `cow` | Cow, Bess, Spectral Bovine | one | broad head, black cheeks either side of a white blaze, pink muzzle, ears out level, bell on its strap |
+| `sheep` | Sheep, Ewe | white, black | lumped fleece, dark purple face and legs, ears out |
+| `ram` | Ram, Riding Ram | grey, black, brown, white | horns as thick as the brow, round to beside the jaw, breast in locks, feathered feet; WoW's coat is shaggier |
+| `horse` | Horse, Old Blanchy, Young Blanchy | chestnut, bay, grey | heavy, mane to both sides, dark legs over white feather; WoW's neck is more arched |
+| `swine` | Swine | one | high thin bristles, tusks, pink snout, dark feet |
+| `chicken` | Chicken, Chicken Escapee | white | comb and wattles, wings laid in feathers; its blush is softer than WoW's red mask |
+| `turkey` | Turkey, Fjord Turkey | one | ribbed fan edged tan, blue head, red wattles |
+| `penguin` | Glacier, Tundra and Fjord Penguin | red plumes, gold plumes | open hooked beak, plumes hanging either side |
+| `cat` | Cat, Badluck, Effsee, Salome, Mr. Bigglesworth | cream, silver, black, ginger | striped where WoW's is, tail low and up at the tip |
+| `roach` | Roach, Cockroach, Tainted, Nether | one | amber shield with its dark mark, feelers as long as itself |
+| `beetle` | Beetle, Fire, Gold, Dung | red, gold, fire, bronze | domed shell between high spiked knees |
+| `spider` | Spider, Blood, Crystal, Skittering Cavern Crawler, Plagued and Frozen Insect | green, olive, slate, rose | round belly, legs up and over |
+| `scorpion` | Scorpion, Stripe-Tailed Scorpid | tan, black, yellow, red | great claws, jointed tail over the back |
+| `maggot` | Maggot, Larva, Devouring Maggot | brown, white, gold, violet | no face but a toothed mouth between thick lips |
+| `crab` | Crab, Shore Crab, Lava Crab | brown, sand, blue, red | one claw heavy, eyes on stalks |
+| `lizard` | Spiky Lizard | one | low, dark, red spines (from a screenshot: too late for our lists) |
+| `croc` | Sewer Crocolisk | one | six legs, long jaw, ridged back; it had been the lizard's shape |
+| `turtle` | Turquoise Turtle | one | high plated shell, thick neck (from a screenshot) |
+| `broom` | Broom | one | bound red grip, yellow bristles |
+| `wisp` | Wisp, Shen'dralar Wisp | two | a ball of pale light with motes behind |
 
 ## How they're made, and what they cost
 
-`critters.py` builds each from soft shapes run together (220 to 1,700 triangles; needs numpy, scikit-image and fast-simplification), `critters.mjs` packs all into `public/models/critters.glb` (290 KB, fetched once). The same corners say which joint they hang on and which of the coat's colours they take, so there are no skeletons or textures: the shader does both (`src/ui/critters.ts`).
+`critters.py` builds each from soft shapes run together (220 to 2,900 triangles; needs numpy, scikit-image and fast-simplification), `critters.mjs` packs all into `public/models/critters.glb` (485 KB, fetched once). The same corners say which joint they hang on and which of the coat's colours they take, so there are no skeletons or textures: the shader does both (`src/ui/critters.ts`).
 
-Only those near the screen are moved or drawn, a draw a kind and one for the shadows. Timed on a software renderer, a frame with them against one without (2026-12-28): Stormwind 138.5 ms against 137.8, Elwynn 114.5 against 112.1, Darnassus 142.6 against 139.8, Dun Morogh 72.1 against 70.2, Dustwallow 75.4 against 70.8, Scholomance 68.0 against 66.1: 0.5 to 6% longer, for 2 to 6 more draws; moving them is 0.01 to 0.05 ms of it. Not timed on a phone.
+Only those near the screen are moved or drawn, a draw a kind and one for the shadows. Timed on a software renderer, a frame with them against one without (2026-12-28, the second models): Stormwind 160.2 ms against 160.6, Elwynn 93.5 against 91.0, Dustwallow 76.0 against 71.6, Karazhan 71.3 against 70.0: up to 6% longer, as with the first, for 4 to 6 more draws; moving them is 0.01 to 0.03 ms of it. Not timed on a phone.

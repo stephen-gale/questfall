@@ -1,6 +1,6 @@
 import { barred } from '../engine/risen';
 import { describe, expect, it } from 'vitest';
-import { ACHIEVEMENTS, achievementsOf, pointsIn, BOSS_TYPES, CATEGORIES, FAMILIES, FOES, IN_ORDER, REGIONS, newlyEarned, progressOf, tally, type Progress } from './achievements';
+import { ACHIEVEMENTS, achievementsOf, pointsIn, BOSS_TYPES, CATEGORIES, FAMILIES, FOES, FOES_MET, IN_ORDER, REGIONS, newlyEarned, progressOf, tally, type Progress } from './achievements';
 import { emptyStats, track, getAccountStats, getStats, checkAchievements, earnedBy, progress } from './stats';
 import { parseProfile } from './profile';
 import { newborn } from './roster';
@@ -10,6 +10,7 @@ import { MAPS, hasQuests, isRift } from '../engine/maps';
 import { ROAD, roadOf } from '../engine/rifts';
 import { offLimits } from '../engine/maps/pact';
 import { GUARDIANS, GUARDIAN_IDS, guardianIn } from '../engine/guardians';
+import { ZONE_VILLAINS } from '../engine/villains';
 import { ZONE_RARES } from '../engine/rares';
 import { ARMOUR_SLOTS, CLASSES, SETS, epicItem, type Item } from '../engine/loot';
 import { COMPANION_IDS } from '../engine/companions';
@@ -79,10 +80,14 @@ describe('achievements', () => {
     for (const z of ZONES) if ((MAPS[z].bosses?.length ?? 0) > 1) expect(ACHIEVEMENTS.find(a => a.id === `cleared-${z}`)?.goal, z).toBe(MAPS[z].bosses!.length); // (a raid cleared)
     for (const g of GUARDIAN_IDS) expect(ZONES as string[], g).toContain(GUARDIANS[g].zone);
   });
+  it('ask for every kind of foe there is, those only in a zone\'s small camps too', () => {
+    const bosses = new Set<string>(BOSS_TYPES), camped = Object.values(MAPS).flatMap(m => [...m.pockets, ...(m.bands ?? [])].map(p => p[0]));
+    expect([...new Set(camped)].filter(t => !bosses.has(t) && !FOES_MET.includes(t))).toEqual([]);
+  });
   it('can each be earned: a character with everything has them all', () => {
     const much = 1e11, all = (ks: readonly string[]) => Object.fromEntries(ks.map(k => [k, much]));
     const stats = { ...emptyStats(), ...Object.fromEntries(['enemiesDefeated', 'bossesSlain', 'crits', 'damageDealt', 'itemsFound', 'dodges', 'campsCleared', 'quests', 'blues', 'discovered', 'dungeons', 'chests', 'coin', 'epics', 'boards', 'interrupts', 'furies', 'bigHit', 'atOnce', 'bestStreak'].map(k => [k, much])),
-      kills: all(Object.keys(ENEMY_NAMES)), questZones: all(ZONES.filter(hasQuests)), riftZones: all(ROAD.map(st => st.id)), cleanZones: all(ZONES.filter(isRift)), explored: all(ZONES), rares: all(Object.values(ZONE_RARES).flat().map(r => r.name)), classes: all(CLASSES) };
+      kills: all(Object.keys(ENEMY_NAMES)), questZones: all(ZONES.filter(hasQuests)), riftZones: all(ROAD.map(st => st.id)), cleanZones: all(ZONES.filter(isRift)), explored: all(ZONES), rares: all(Object.values(ZONE_RARES).flat().map(r => r.name)), villains: all(Object.values(ZONE_VILLAINS).flat().map(v => v.name)), classes: all(CLASSES) };
     const worn = Object.fromEntries(ARMOUR_SLOTS.map((sl, i) => [sl, epicItem('knight', sl as Item['kind'], i, 3)]));
     const p: Progress = { stats, account: stats, level: 60, worn, bags: 99, rides: true, swiftRides: true, pets: [...COMPANION_IDS], mounts: [...MOUNT_IDS], looks: SETS.flatMap((_, t) => ARMOUR_SLOTS.map(sl => `${sl}:t${t}`)),
       reps: Object.fromEntries(repsOf('alliance').map(id => [id, REP_MAX])) };

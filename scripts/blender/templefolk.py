@@ -97,6 +97,54 @@ def akama():
     coated(m, paint, COATS, 'akama', glow=[EYE], strength=0.7)
 
 
+def brokenface(m, k=1.12):      # a Broken's long face and the feelers of its beard, as Akama's
+    def sculpt(hb):
+        hb(0, 0.03, 0.06, 0.16, 0.92, 1.1, 1.05); hb(0, -0.06, -0.07, 0.115, 1.0, 1.0, 1.05); hb(0, -0.17, 0.0, 0.03, 1, 1, 1.7); hb(0, -0.1, 0.13, 0.08, 1.15, 0.7, 1.2)
+        for s in (1, -1): hb(0.065 * s, -0.15, 0.06, 0.042, 1.5, 0.9, 0.6, rot=rot((0, 1, 0), 0.25 * s)); hb(0.07 * s, -0.19, 0.015, 0.033, neg=True, stiff=3)
+    m.head((0, -0.1, 0.15), sculpt, k); m.eyes(0.07, 0.016, (0.028, 0.013, 0.016), -0.2)
+    for s in (1, -1):
+        m.tg(m.hp(0.16 * s, 0.03, 0.04), (1 * s, 0.3, 0.45), 0.24, 0.05, HEAD, flat=0.4)
+        for x, y, L in ((0.03, -0.14, 0.2), (0.135, -0.03, 0.66)): m.tg(m.hp(x * s, y, -0.12), (0.12 * s, -0.25, -1), L, 0.032, HEAD, bend=V((0.15 * s, -0.4, 0.2)), bendk=0.5, rings=8, profile=lambda t: 1 - 0.7 * t)
+        ring(m.bits, m.hp(0.15 * s, -0.09, -0.26), V((0.1 * s, -0.2, -1)), 0.036, 0.035, 0.012, TRIM, 'head', sides=8)
+    a = m.HP + V((0, 0.22, 0.03)); m.tg(a, (0, 0.7, -1), 0.5, 0.075, HEAD, 'hips', bend=V((0, 0.8, 0)), bendk=0.7, rings=8)
+@form
+def mennu():      # Mennu the Betrayer: a red hood, a brown leather vest, a long red kilt, dark fins at the shoulders and dark gauntlets
+    m = stand('broken', 'Mennu'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD; brokenface(m)
+    k = m.hs * 0.24
+    lathe(m, m.hp(0, 0.05, -0.2), (0, 0.12, 1), [(0, 1.25 * k), (0.1 * m.hs, 1.12 * k), (0.24 * m.hs, 1.06 * k), (0.36 * m.hs, 0.9 * k), (0.45 * m.hs, 0.5 * k), (0.49 * m.hs, 0.0)], FIN, 'head', 18); lim = m.hp(0, -0.02, 0).y; top = m.hp(0, 0, 0.17).z
+    m.bits.faces = [f for f in m.bits.faces if not (m.bits.pid[f[0]] == FIN and m.bits.bone[f[0]] == 'head' and (lambda q: q.y < lim and abs(q.x) < 0.17 * m.hs and q.z < top)(sum((V(m.bits.verts[i]) for i in f), V((0, 0, 0))) / len(f)))]
+    lathe(m, HD + V((0, 0.0, -0.2)), (0, -0.2, 1), [(0, 0.37), (0.1, 0.33), (0.2, 0.25)], FIN, 'chest')
+    for s, x in SIDES:
+        u = bh(f'upperarm.{x}'); m.ball(u + V((0.05 * s, 0, 0.08)), (0.21, 0.24, 0.17), PLATE, 'chest', rot((0, 1, 0), 0.35 * s), 0.5, 14)
+        [tg(u + V((0.08 * s, 0.12 * j, 0.06 + dz)), (1 * s, 0.5 * j, rise), L, 0.16, PLATE, 'chest', flat=0.3, rings=6, bend=V((0, 0, 1)), bendk=0.5) for j, dz, rise, L in ((0, 0.12, 0.8, 0.42), (-1, 0.02, 0.3, 0.36), (1, 0.02, 0.3, 0.36), (0, -0.04, -0.1, 0.32))]
+        m.cuff(f'lowerarm.{x}', 0.05, 1.05, 0.05, 0.06, PLATE); m.cuff(f'lowerarm.{x}', -0.02, 0.16, 0.09, 0.08, CLOTH); rings(m, f'lowerarm.{x}', (0.3, 0.62), 0.07, 0.035, 0.02, FIN)
+    hooves(m, 1.0); m.belt(0.1, 0.11, TRIM, th=0.05); f = m.front(0, HP.z + 0.1) or HP; m.ball(f + V((0, -0.05, 0)), (0.12, 0.04, 0.08), TRIM, 'hips', g=0.8); m.skirt(HP.z + 0.08, HP.z - 0.62, 0.38, 0.5, FUR, wave=0.03, folds=9, legs=0.85, rows=6, gap=0.02)
+    hl = N.slot('r'); N.haft(m.bits, hl, -0.8, 0.95, 0.034, LEATHER, 'hand.r'); [ring(m.bits, hl(0, q, 0), hl(0, 1, 0) - hl(0, 0, 0), 0.045, 0.06, 0.02, FIN, 'hand.r', sides=10) for q in (0.55, 0.72)]; [tg(hl(0, 0.92, 0), tuple(hl(a, 0.7, c) - hl(0, 0, 0)), 0.26, 0.07, CLAW, 'hand.r', rings=6) for a, c in ((0.6, 0), (-0.6, 0), (0, 0.6), (0, -0.6))]; m.ball(hl(0, 0.99, 0), 0.075, EYE, 'hand.r', g=1)
+    COATS = {'mennu': None}
+    def paint(b, C):
+        sk = C3(b, ((78, 44, 104), (152, 104, 184), (208, 170, 232)), 5.0); vest = mix(C3(b, ((48, 28, 20), (120, 80, 60), (180, 134, 106)), 3.0), C3(b, ((60, 24, 18), (146, 70, 50), (196, 116, 88)), 3.0), ss(0.35, 0.6, 0.5 + 0.5 * np.sin(b.z * 26)) * 0.8); torso = (b.z > HP.z + 0.05) & (b.z < CH.z + 0.24) & (np.abs(b.x) < 0.34)
+        kilt = mix(C3(b, ((74, 8, 10), (168, 30, 28), (222, 84, 70)), 4.0), C3(b, ((20, 8, 10), (52, 20, 22), (96, 44, 42))), ss(HP.z - 0.42, HP.z - 0.46, b.z) * ss(0.2, 0.5, 0.5 + 0.5 * np.sin(b.z * 60)))
+        dark = C3(b, ((14, 14, 18), (46, 46, 52), (98, 98, 104))); return b.layer(np.where(torso[..., None] if torso.ndim < sk.ndim else torso, vest, sk), ((LEGS, sk), (HEAD, sk), (PLATE, mix(dark, C3(b, ((60, 10, 12), (140, 34, 36), (190, 80, 74))), ss(0.55, 0.8, 0.5 + 0.5 * np.sin(b.z * 34 + b.x * 12)) * 0.35)), (FIN, C3(b, ((84, 8, 12), (184, 26, 32), (238, 88, 80)))), (CLOTH, C3(b, ((90, 30, 12), (178, 74, 34), (228, 134, 76)))), (TRIM, C3(b, ((84, 62, 32), (168, 136, 86), (228, 202, 148)))), (FUR, kilt), (LEATHER, C3(b, ((30, 26, 22), (78, 70, 58), (134, 122, 104)))), (CLAW, b.horn(rgb(50, 44, 44), rgb(130, 118, 112), rgb(220, 210, 200))), (EYE, rgb(90, 220, 255) * one(b))))
+    coated(m, paint, COATS, 'mennu', glow=[EYE], strength=0.7)
+@form
+def muselek():      # Swamplord Musel'ek: an open vest tooled in gold, gold spiked shoulders, long gauntlets and boots topped with fur
+    m = stand('broken', 'Muselek'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD; brokenface(m)
+    lathe(m, HD + V((0, 0.02, -0.16)), (0, -0.25, 1), [(0, 0.3), (0.12, 0.29), (0.24, 0.25), (0.22, 0.2)], CLOTH, 'chest'); m.bits.faces = [f for f in m.bits.faces if not (m.bits.pid[f[0]] == CLOTH and (lambda q: q.y < HD.y - 0.1 and abs(q.x) < 0.17)(sum((V(m.bits.verts[i]) for i in f), V((0, 0, 0))) / len(f)))]
+    for s, x in SIDES:
+        u = bh(f'upperarm.{x}'); m.ball(u + V((0.05 * s, 0, 0.08)), (0.23, 0.25, 0.18), PLATE, 'chest', rot((0, 1, 0), 0.35 * s), 0.5, 14); tg(u + V((0.03 * s, 0, 0.22)), (0.05 * s, 0, 1), 0.24, 0.08, CLAW, 'chest', rings=5)
+        [tg(u + V((0.1 * s, 0.13 * j, 0.06)), (1 * s, 0.4 * j, 0.25 - 0.3 * abs(j)), 0.36, 0.17, PLATE, 'chest', flat=0.35, rings=6, bend=V((0, 0, 1)), bendk=0.3) for j in (-1, 0, 1)]
+        m.cuff(f'upperarm.{x}', 0.55, 0.9, 0.03, 0.03, FIN); m.cuff(f'lowerarm.{x}', 0.05, 1.05, 0.05, 0.05, PLATE); m.cuff(f'lowerarm.{x}', -0.1, 0.22, 0.11, 0.09, FUR); m.cuff(f'lowerarm.{x}', 0.5, 0.68, 0.09, 0.08, FUR); m.cuff(f'lowerleg.{x}', 0.1, 1.0, 0.05, 0.05, PLATE); m.cuff(f'lowerleg.{x}', 0.0, 0.22, 0.075, 0.075, FUR, th=0.05); m.cuff(f'lowerleg.{x}', 0.55, 0.72, 0.075, 0.075, FUR, th=0.05)
+        c = [(m.front(a * s, z) or CH) + V((0, -0.03, 0)) for a, z in ((0.17, CH.z + 0.18), (0.11, CH.z + 0.0), (0.05, SP.z + 0.1), (0.02, HP.z + 0.2))]; [tg(p0, tuple(p1 - p0), (p1 - p0).length * 1.15, 0.03, CLOTH, 'chest', rings=4, profile=lambda t: 1.0) for p0, p1 in zip(c, c[1:])]
+    hooves(m, 1.0); m.belt(0.12, 0.12, FIN, th=0.05); f = m.front(0, HP.z + 0.12) or HP; ring(m.bits, f + V((0, -0.05, 0)), V((0, -1, 0)), 0.085, 0.03, 0.024, METAL, 'hips', sides=4); m.skirt(HP.z + 0.06, HP.z - 0.2, 0.37, 0.41, LEATHER, wave=0.03, folds=7, legs=0.85, rows=4, gap=0.02)
+    hl = N.slot('r'); N.haft(m.bits, hl, -0.45, 0.7, 0.034, LEATHER, 'hand.r'); m.blade(hl, [(0.02, 0.36, 0.72), (0.18, 0.34, 0.8), (0.32, 0.3, 0.88)], METAL, side='r', th=0.03); tg(hl(0, 0.68, 0), tuple(hl(0, 1, 0) - hl(0, 0, 0)), 0.2, 0.06, CLAW, 'hand.r', rings=5)
+    GOLD = ((58, 38, 8), (150, 106, 28), (226, 180, 78)); COATS = {'muselek': None}
+    def paint(b, C):
+        sk = C3(b, ((78, 44, 104), (152, 104, 184), (208, 170, 232)), 5.0); hide = mix(C3(b, ((22, 14, 8), (62, 40, 20), (112, 78, 42)), 3.0), C3(b, GOLD), ss(0.82, 0.93, 0.5 + 0.5 * np.sin(b.x * 40 + 2.5 * np.sin(b.z * 30))) * 0.8)
+        open_ = 0.02 + 0.17 * np.clip((b.z - HP.z - 0.18) / (CH.z + 0.18 - HP.z - 0.18), 0, 1); torso = (b.z > HP.z + 0.05) & (b.z < CH.z + 0.24) & (np.abs(b.x) < 0.34) & ~((np.abs(b.x) < open_) & (b.front > 0))
+        return b.layer(np.where(torso[..., None] if torso.ndim < sk.ndim else torso, hide, sk), ((LEGS, sk), (HEAD, sk), (PLATE, C3(b, GOLD, 4.0)), (FIN, C3(b, ((12, 10, 12), (38, 34, 36), (84, 78, 80)))), (CLOTH, C3(b, ((40, 24, 8), (112, 76, 26), (190, 142, 66)))), (TRIM, C3(b, ((30, 90, 90), (90, 176, 170), (180, 236, 228)))), (FUR, C3(b, ((92, 66, 30), (190, 152, 96), (250, 228, 180)), 9.0)), (LEATHER, C3(b, ((70, 26, 8), (156, 74, 26), (208, 126, 62)))), (METAL, C3(b, ((84, 80, 70), (176, 172, 158), (240, 236, 222)))), (CLAW, b.horn(rgb(90, 80, 60), rgb(180, 168, 140), rgb(244, 238, 220))), (EYE, rgb(90, 220, 255) * one(b))))
+    coated(m, paint, COATS, 'muselek', glow=[EYE], strength=0.7)
+
+
 @form
 def teron():
     m = Hero(KK, OUT, 'Teron', 'knight', 'deathless', dye=dict(skin=(rgb(28, 28, 36), rgb(112, 112, 124)), hair=(rgb(12, 12, 16), rgb(84, 84, 98)))); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
