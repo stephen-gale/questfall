@@ -289,6 +289,7 @@ const MODELS = {
   scarletpeasant: { src: mob('scarletpeasant'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   valroth: { src: mob('valroth'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   scarletcaptain: { src: mob('scarletcaptain'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  mustang: { src: mob('mustang'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   havenhorse: { src: mob('havenhorse'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   crusader: { src: mob('crusader'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   inquisitor: { src: mob('inquisitor'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
@@ -346,6 +347,7 @@ const MODELS = {
   vargul: { src: mob('vargul'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   kvaldir: { src: mob('kvaldir'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   mammoth: { src: mob('mammoth'), clips: ['Idle', 'Walk', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
+  mammothcalf: { src: mob('mammothcalf'), clips: ['Idle', 'Walk', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   rhino: { src: mob('rhino'), clips: ['Idle', 'Walk', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   shoveltusk: { src: mob('shoveltusk'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   // Northrend's second batch (scripts/blender/magnataur.py, nerubian.py, northfolk.py, protodrake.py), mobs/<name> on the models branch.
@@ -387,6 +389,13 @@ const MODELS = {
   sporebat: { src: mob('sporebat'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   marshstrider: { src: mob('marshstrider'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   moth: { src: mob('moth'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  // The waters' and shores' own (scripts/blender/shorefolk.py; the seal's form is `lionseal`).
+  frenzy: { src: mob('frenzy'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  shark: { src: mob('shark'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  eel: { src: mob('eel'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  seal: { src: mob('lionseal'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  beholder: { src: mob('beholder'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  tuskarr: { src: mob('tuskarr'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   // Outland's dungeons' lords (scripts/blender/outbosses.py; shaffar: outfolk.py; vazruden, on Nazan: drake.py).
   vazruden: { src: mob('nazan'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   kelidan: { src: mob('kelidan'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },

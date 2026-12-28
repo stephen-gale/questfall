@@ -106,6 +106,7 @@ export interface Enemy {
   called?: number; // how many times he has called for help this fight
   raging?: boolean; // his enrage is on
   via?: Vec; lostT?: number; // after you out of sight: the spot on your trail it's making for, and how long it's had none (HUNT)
+  dry?: number; // (what swims: how long you have been out of the water and out of its reach, s)
   lockT?: number; // interrupted: s till it can cast again (it fights in melee meanwhile)
   as?: string; // one called in who goes by a name of his own (`call.as`, guardians.ts), not his kind's here
   named?: string; // one of WoW's named villains (villains.ts, WANTED): his own name; tougher, always on his own spot

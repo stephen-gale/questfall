@@ -238,6 +238,6 @@ export const PLAIN_MOVES: Record<'caster' | 'fighter', GuardianMove[]> = {
     { kind: 'nova', name: 'Cleave', look: 'blood', every: 12, time: 1.5, radius: 4.5, hit: 1.4 }],
 };
 /** Those of them who fight from a distance (`villains.test.ts` holds this to ENEMIES, which can't be read from here: tuning.ts is made from the guardians). */
-export const FAR_FIGHTERS = new Set<EnemyType>(['goblincaster', 'dryad', 'gundwarf', 'pactwarlock', 'shadowmage']);
+export const FAR_FIGHTERS = new Set<EnemyType>(['goblincaster', 'dryad', 'gundwarf', 'pactwarlock', 'shadowmage', 'arakkoamage', 'felorccaster', 'brokenseer', 'drakonidcaster', 'etherealcaster']);
 export const villainMoves = (t: EnemyType): GuardianMove[] => MOVES.get(t) ?? PLAIN_MOVES[FAR_FIGHTERS.has(t) ? 'caster' : 'fighter'];
 export const rareMoves = (t: EnemyType, name?: string): GuardianMove[] | undefined => (name && CALLERS.get(name)) || MOVES.get(t);

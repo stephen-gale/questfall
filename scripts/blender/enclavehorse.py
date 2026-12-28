@@ -2,6 +2,7 @@
 #
 #   havenhorse      a Havenshire Stallion: a brown draught horse, white blaze and nose, dark mane, white feathers over its hooves, a red
 #                   saddle cloth and a leather saddle
+#   mustang         a Highland Mustang of the Grizzly Hills: the same horse wild, bare-backed, a chestnut pinto
 #   scarletcaptain  a Scarlet Captain on one: the winged red helm, red plate in broad lames, the flame tabard, a long notched polearm
 #
 #   folk_jonathan_human  General Marcus Jonathan of Stormwind's Valley of Heroes on his dapple grey: bareheaded, red hair and beard, steel edged in
@@ -16,7 +17,7 @@ import outkit as OB
 _N.clear(); FORMS = {}
 FEATH, COATH, MUZZLE, TRIM_, TAB, FLAME, WOODY = 40, 41, 42, 43, 44, 45, 46
 
-def horse(kind, rider):
+def horse(kind, rider, wild=False):
     LF, LB = ((0.24, -0.72, 1.5), (0.26, -0.78, 0.85), (0.26, -0.74, 0.0)), ((0.26, 0.82, 1.5), (0.28, 0.98, 0.88), (0.28, 0.9, 0.0)); SEAT = V((0, 0.05, 1.98)); u = 1.0; P = lambda x, y, z: SEAT + V((x, y, z)) * u
     B = [('hips', (0, 0.3, 1.6), (0, -0.4, 1.7), 'root'), ('head', (0, -0.95, 1.95), (0, -1.7, 2.3), 'hips'), ('tail', (0, 1.2, 1.75), (0, 1.7, 1.0), 'hips'), ('rider', P(0, 0, 0.05), P(0, 0, 0.7), 'hips'), ('riderarm', P(-0.3, 0, 0.72), P(-0.5, -0.2, 0.4), 'rider')] + [q for n, L in (('f', LF), ('b', LB)) for q in ((f'leg{n}.*', L[0], L[1], 'hips'), (f'toe{n}.*', L[1], L[2], f'leg{n}.*'))]
     H = V((0, -1.48, 2.44))
@@ -69,8 +70,13 @@ def horse(kind, rider):
         if general: a_ = P(0.0, 0.4, 0.12); b_ = V((-0.8, 0.12, -0.2)).normalized(); o.path([a_ - b_ * 0.2, a_ + b_ * 0.55], [0.03, 0.03], WOODY, 'hips', sides=7); q_ = a_ + b_ * 0.55; o.ball(q_, (0.13, 0.2, 0.12), METAL, 'hips', g=0.8, seg=4, rings=3); hoop(o, q_, (0, 1, 0), 0.12, 0.05, 0.02, TRIM_, 'hips', 12)
         hnd = J[-1]['ha']; d = V((-0.3, -0.35, 1)).normalized(); general or o.path([hnd - d * 0.75, hnd + d * 1.0], [0.03, 0.03], WOODY, 'riderarm', sides=7); general or tg(hnd + d * 0.92, d, 0.95, 0.13, METAL, 'riderarm', flat=0.22, rings=9, profile=lambda t: 0.6 + 0.9 * t if t < 0.45 else 1.0 if t < 0.8 else 5 * (1 - t))
         sd = d.cross(V((0, 1, 0))).normalized(); general or [tg(hnd + d * (1.05 + 0.2 * k), sd * -1 + d * 0.5, 0.24, 0.07, METAL, 'riderarm', flat=0.3, rings=4) for k in range(3)]; general or hoop(o, hnd + d * 0.9, d, 0.045, 0.1, 0.018, TRIM_, 'riderarm', 9)
+    if wild:      # (a mustang: no tack on it)
+        b = o.bits; keep = [f for f in b.faces if b.pid[f[0]] not in (CLOTH, COATH, TRIM_)]; at = {v: i for i, v in enumerate(sorted({v for f in keep for v in f}))}
+        b.faces = [tuple(at[v] for v in f) for f in keep]; b.verts, b.pid, b.g, b.bone = ([x[v] for v in at] for x in (b.verts, b.pid, b.g, b.bone))
     def paint(p):
-        coat = p.fur(rgb(74, 34, 14), rgb(162, 88, 44), rgb(214, 144, 92)); face = np.array(tuple(H), np.float32); bl = ss(0.055, 0.04, np.abs(p.x)) * ss(H.y - 0.02, H.y - 0.1, p.y) * (p.z > 1.85) + ss(H.z - 0.36, H.z - 0.44, p.z) * (p.y < H.y - 0.25) * (p.z > 1.7); coat = mix(coat, rgb(240, 226, 210), np.clip(bl, 0, 1)); coat = mix(coat, rgb(228, 214, 198), ss(0.62, 0.5, p.z))
+        coat = p.fur(rgb(74, 34, 14), rgb(162, 88, 44), rgb(214, 144, 92));
+        if wild: coat = mix(coat * rgb(255, 225, 215), p.fur(rgb(168, 156, 144), rgb(238, 232, 224), rgb(255, 254, 250)), ss(0.5, 0.56, p.noise(1.9)))      # (a pinto's patches)
+        face = np.array(tuple(H), np.float32); bl = ss(0.055, 0.04, np.abs(p.x)) * ss(H.y - 0.02, H.y - 0.1, p.y) * (p.z > 1.85) + ss(H.z - 0.36, H.z - 0.44, p.z) * (p.y < H.y - 0.25) * (p.z > 1.7); coat = mix(coat, rgb(240, 226, 210), np.clip(bl, 0, 1)); coat = mix(coat, rgb(228, 214, 198), ss(0.62, 0.5, p.z))
         rd = p.metal(rgb(80, 8, 16), rgb(214, 56, 62)); wh = p.hide(rgb(150, 140, 128), rgb(236, 230, 218), rgb(255, 252, 246), 4.0); gd = p.metal(rgb(150, 96, 24), rgb(255, 212, 110))
         if general:
             base = p.fur(rgb(96, 96, 104), rgb(186, 184, 190), rgb(232, 230, 234)); coat = mix(base, rgb(66, 64, 74), ss(1.25, 0.75, p.z) * 0.85 + ss(0.045, 0.02, np.abs(p.noise(7.0, 2, 3) - 0.5)) * 0.25 * (p.z > 1.2)) if hasattr(p, 'noise') else mix(base, rgb(66, 64, 74), ss(1.25, 0.75, p.z) * 0.85); coat = mix(coat, rgb(70, 66, 76), ss(H.z - 0.32, H.z - 0.44, p.z) * (p.y < H.y - 0.25) * (p.z > 1.7))
@@ -80,7 +86,7 @@ def horse(kind, rider):
     o.paint(paint, glow=(), strength=0); R = [('legf', 1, 0), ('toef', -0.6, 0.14), ('legb', -1, 0), ('toeb', 0.6, 0.14)]
     crawler(o, R, ['tail'], idle=1.5, swing=30, bob=0.06, fall=1.0, lie=0, roll=62, spread=0, rear=24, lunge=0.45, sway=1.5, tamp=9)
     if rider and not general: OB.key('Bite', lambda t: {'riderarm': (X_, -58 * float(ss(0.0, 0.3, t)) + 118 * float(ss(0.3, 0.46, t)) - 60 * float(ss(0.55, 1, t))), 'rider': (X_, 16 * float(ss(0.28, 0.45, t)) - 16 * float(ss(0.55, 1, t)))}, 1); OB.key('Idle', lambda t: {'riderarm': (X_, 5 * S(t)), 'rider': (X_, 2 * S(t, 1, 0.2))}); OB.key('Run', lambda t: {'riderarm': (X_, 9 * S(t, 2)), 'rider': (X_, 8 + 3 * S(t, 2))}, 1)
-FORMS.update(havenhorse=lambda: horse('havenhorse', False), scarletcaptain=lambda: horse('scarletcaptain', True), folk_jonathan_human=lambda: horse('folk_jonathan_human', True))
+FORMS.update(havenhorse=lambda: horse('havenhorse', False), mustang=lambda: horse('mustang', False, True), scarletcaptain=lambda: horse('scarletcaptain', True), folk_jonathan_human=lambda: horse('folk_jonathan_human', True))
 
 
 if __name__ == '__main__':      # (the clips are keyed before the export, so finish() waits for them)
