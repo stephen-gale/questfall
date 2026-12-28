@@ -28,6 +28,7 @@ export const BEARDS: Record<string, Beard | [Beard, number]> = {
   folk_shaw_human: 'goatee', folk_benedictus_human: ['full', 0xd4d0c8], folk_topper_human: 'full', folk_trias_human: 'tuft', folk_staghelm_nightelf: 'long', folk_mordent_nightelf: 'goatee',
   folk_faranell_deathless: 'point', folk_khadgar_human: ['long', 0xe0dedc], folk_rhonin_human: 'goatee', folk_vargoth_human: 'full',
   cobrahn: 'droop', pythas: 'goatee', serpentis: 'long', silverlaine: ['goatee', 0xb4aca4], springvale: 'full', lorgusjett: 'goatee', loksey: ['moustache', 0x6a3c1c], mograine: 'full', krastinov: 'goatee', alexei: 'goatee', willey: ['moustache', 0x3a2820], galford: 'full', skarloc: 'full',
+  dalronn: 'long', urom: 'full', eadric: ['moustache', 0x9a968e], alerius: 'full',
 };
 
 /** Bald men with a fringe of hair round the back, which hung in the air beside the head. */
