@@ -33,7 +33,7 @@ export const OPEN_AIR = new Set<ZoneKind>(['scarletgraveyard', 'razorfenkraul', 
 /** Whose ground, scenery, light and mobs a zone has (many zones share a look: Westfall and Redridge Elwynn's). */
 export const lookOf = (k: Scene): DungeonKind | 'town' => (k === 'town' ? 'town' : isCapital(k) ? CAPITAL_LOOK[k] : MAPS[k].look);
 /** The look each capital's light and air are nearest (its own colours over it: farLooks.ts, TONES). */
-export const CAPITAL_LOOK: Record<Capital, DungeonKind> = { ironforge: 'peaks', darnassus: 'moonwood', exodar: 'moonwood', thunderbluff: 'plains', undercity: 'felwood', silvermoon: 'forest', shattrath: 'hinterlands', dalaran: 'snow' };
+export const CAPITAL_LOOK: Record<Capital, DungeonKind> = { kingsreach: 'forest', ironforge: 'peaks', darnassus: 'moonwood', exodar: 'moonwood', thunderbluff: 'plains', undercity: 'felwood', silvermoon: 'forest', shattrath: 'hinterlands', dalaran: 'snow' };
 export const isCapital = (k: Scene): k is Capital => k in CAPITAL_LOOK;
 
 /** Where each zone lies in the world, from the north-west (WoW's two continents side by side, a dungeon where its way in

@@ -26,7 +26,7 @@ const BY_LOOK: Partial<Record<DungeonKind, Kind>> = {
 };
 /** Where it's otherwise: null, none (roofed, or a sky of its own; Stormwind, which is `town`: Steve 2026-12-28, "It shouldn't rain in stormwind"). */
 const BY_PLACE: Record<string, Kind | null> = {
-  town: null, orgrimar: 'sand', thunderbluff: 'rain', darnassus: 'rain', silvermoon: null, dalaran: null, shattrath: null, ironforge: null, undercity: null, exodar: null,
+  town: null, kingsreach: null, orgrimar: 'sand', thunderbluff: 'rain', darnassus: 'rain', silvermoon: null, dalaran: null, shattrath: null, ironforge: null, undercity: null, exodar: null,
   durotar: 'sand', mulgore: 'rain', badlands: 'sand', searinggorge: null, peaks: null, blastedlands: null, eversong: null, ghostlands: null, enclave: null, hellfire: null, netherstorm: null, shadowmoon: null, bladesedge: null,
   nagrand: 'rain', zangarmarsh: 'rain', terokkar: 'rain', grizzly: 'rain', sholazar: 'storm', crystalsong: null, epl: null,
 };

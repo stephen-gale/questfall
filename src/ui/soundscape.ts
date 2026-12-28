@@ -48,7 +48,8 @@ const HALL: Record<HallStyle, Scape> = {
 };
 /** The zones, dungeons and raids that differ from their look or halls. */
 const PLACES: Partial<Record<Scene, Partial<Scape>>> = {
-  // The capitals.
+  // The capitals. (Stormwind hears only the wind, no birds: Steve, 2026-12-17, "The birdsong in the first zone is annoying".)
+  kingsreach: { bed: 'forest', music: 'town', step: 'town', lp: 600 },
   ironforge: { bed: 'blackrock', music: 'keep', step: 'crypt', far: [FAR.stones, FAR.steam], echo: true }, darnassus: { bed: 'moonwood', music: 'moonwood', step: 'town', far: [FAR.chime] }, exodar: { bed: 'elven', music: 'nether', step: 'crypt', far: [FAR.chime], echo: true },
   thunderbluff: { bed: 'highlands', music: 'hinterlands', step: 'plains' }, undercity: { bed: 'gaol', music: 'crypt', step: 'crypt', far: [FAR.drip, FAR.whisper], echo: true }, silvermoon: { bed: 'elven', music: 'elven', step: 'town', far: [FAR.chime] },
   shattrath: { bed: 'highlands', music: 'nether', step: 'town' }, dalaran: { bed: 'highlands', music: 'elven', step: 'town', far: [FAR.chime] },
