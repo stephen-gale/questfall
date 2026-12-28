@@ -19,18 +19,20 @@ interface CapitalLook {
   street: number;
   /** Stands this far (m) above the country round it. */
   drop?: number;
+  /** What lies behind its walls, seen where they turn to glass before you. */
+  yard?: [Paving, colour: number];
   /** Each of its districts' own paving, where they differ (`wards` in its plan): what it's laid with, stained with, and edged with along
    *  its walls; `cobbled`: grass, its streets cobbled over it. */
   wards?: Record<string, { paved: [Paving, colour: number]; stain: number; edge?: number; cobbled?: boolean }>;
   map: { open: string; edge: string; rock: string };
 }
 export const CAPITAL_LOOKS: Record<Capital, CapitalLook> = {
-  // Stormwind: grey cobbles edged with red brick about the Trade District, pale flags up the Valley of Heroes and before the Keep, dark brick
+  // Stormwind: grey cobbles about the Trade District, pale flags up the Valley of Heroes and before the Keep, dark brick
   // in Old Town, russet in the Dwarven District, pale stone round the Cathedral, lawns and cobbled lanes in the Mage Quarter and by Lion's Rest.
-  kingsreach: { paved: ['slabs', 0xa8a49c], stain: 0x8a8680, street: 0x9a9690, drop: 1.6, map: { open: '#b4ae9e', edge: '#3f78b4', rock: '#4a5a44' }, wards: {
-    valley: { paved: ['slabs', 0xa6a8ac], stain: 0x8c8e94 }, stockade: { paved: ['slabs', 0x9c9a94], stain: 0x7c7a74 }, trade: { paved: ['bricks', 0x989a9e], stain: 0x7c7e84, edge: 0x9a5440 },
+  kingsreach: { paved: ['slabs', 0xa8a49c], stain: 0x8a8680, street: 0x9a9690, drop: 1.6, yard: ['turf', 0x5e7e40], map: { open: '#b4ae9e', edge: '#3f78b4', rock: '#4a5a44' }, wards: {
+    valley: { paved: ['slabs', 0xa6a8ac], stain: 0x8c8e94 }, stockade: { paved: ['slabs', 0x9c9a94], stain: 0x7c7a74 }, trade: { paved: ['bricks', 0x989a9e], stain: 0x7c7e84 },
     oldtown: { paved: ['bricks', 0x8c6a58], stain: 0x6c5448, edge: 0x7c7870 }, keep: { paved: ['slabs', 0xa8aab0], stain: 0x8c8e96 }, dwarven: { paved: ['bricks', 0xa0684c], stain: 0x7a5442 },
-    cathedral: { paved: ['slabs', 0xb6bcc0], stain: 0x98a0a8 }, harbour: { paved: ['slabs', 0xa49c8e], stain: 0x847c70, edge: 0x8c5240 }, park: { paved: ['turf', 0x6a8a44], stain: 0x587838, cobbled: true }, mage: { paved: ['turf', 0x64863e], stain: 0x527434, cobbled: true } } },
+    cathedral: { paved: ['slabs', 0xb6bcc0], stain: 0x98a0a8 }, harbour: { paved: ['slabs', 0xa49c8e], stain: 0x847c70 }, park: { paved: ['turf', 0x6a8a44], stain: 0x587838, cobbled: true }, mage: { paved: ['turf', 0x64863e], stain: 0x527434, cobbled: true } } },
   ironforge: { paved: ['slabs', 0xa68e7a], stain: 0x6a5244, street: 0, map: { open: '#a08468', edge: '#e07a2a', rock: '#3e3630' } },
   darnassus: { street: 0xc2c0d8, map: { open: '#5a7a68', edge: '#2e4a58', rock: '#243a4a' } },
   exodar: { paved: ['plates', 0x7c6e96], stain: 0x8a5c88, street: 0, map: { open: '#8a78b0', edge: '#d088d8', rock: '#3a2c54' } },
@@ -44,7 +46,7 @@ export const CAPITAL_LOOKS: Record<Capital, CapitalLook> = {
  *  to make them look in keeping with the city"): the town pack's repainted (`paint`), the rest tinted. */
 export const HALL_LOOKS: Record<Capital, { tint: [number, number, number]; paint: Paint; own?: Record<string, Paint>; tints?: Record<string, [number, number, number]> }> = {
   // (Stormwind's roofs go by district: blue but for Old Town's red, Cathedral Square's gold, the Mage Quarter's violet and the Dwarven District's brown.)
-  kingsreach: { tint: [1, 1, 1], tints: { sanctum: [1.06, 0.76, 1.12], hall: [0.84, 0.74, 1.16] }, paint: { roof: 0x2f5ca0, plaster: 0xe0d2b4, stone: 0xa09c94, wood: 0x6a482e }, own: {
+  kingsreach: { tint: [1, 1, 1], tints: { sanctum: [0.92, 0.95, 1.12], hall: [0.84, 0.74, 1.16] }, paint: { roof: 0x2f5ca0, plaster: 0xe0d2b4, stone: 0xa09c94, wood: 0x6a482e }, own: {
     barracks: { roof: 0xa03a2c, plaster: 0xe0d2b4, stone: 0xa09c94, wood: 0x6a482e }, tavern: { roof: 0xa03a2c, plaster: 0xe0d2b4, stone: 0x948a80, wood: 0x6a482e }, archery: { roof: 0x7a4a34, plaster: 0xccb898, stone: 0x8a847c, wood: 0x6a482e },
     church: { roof: 0xc08c2c, plaster: 0xc4ccd0, stone: 0xaab4bc, wood: 0x705038 }, hall: { roof: 0x6a3a94, plaster: 0xd4ccd0, stone: 0x9c98a0, wood: 0x5c4434 } } },
   ironforge: { tint: [1.12, 0.94, 0.78], paint: { roof: 0xa85e2a, plaster: 0xbca88e, stone: 0x857468, wood: 0x5e4434 } },
@@ -66,7 +68,16 @@ const ramp = (a: number, b: number, x: number) => { const t = Math.max(0, Math.m
  *  dark with dirt along the walls and round the buildings' feet. (All in its corners' colours: nothing more to draw.) */
 export function capitalFloor(c: Capital, t: Town): THREE.Mesh[] {
   const look = CAPITAL_LOOKS[c]; if (!look.paved) return [];
-  return look.wards ? Object.entries(look.wards).map(([ward, own]) => paving(c, t, { ...look, ...own }, ward)) : [paving(c, t, { ...look, paved: look.paved })];
+  const floors = look.wards ? Object.entries(look.wards).map(([ward, own]) => paving(c, t, { ...look, ...own }, ward)) : [paving(c, t, { ...look, paved: look.paved })];
+  return look.yard ? [...floors, yard(t, look.yard, look.drop ?? 0)] : floors;
+}
+/** What lies behind its walls: one sheet under the whole city, just over the country it stands in and under its canals. */
+function yard(t: Town, [tile, colour]: [Paving, number], drop: number): THREE.Mesh {
+  const w = t.wide + 24, d = t.deep + 24, g = new THREE.PlaneGeometry(w, d, Math.round(w / 4), Math.round(d / 4)).rotateX(-Math.PI / 2).translate(t.x, 0.15 - drop, t.z);
+  const at = g.getAttribute('position'), uv = g.getAttribute('uv'); for (let i = 0; i < at.count; i++) uv.setXY(i, at.getX(i) / REPEAT, -at.getZ(i) / REPEAT);
+  const mat = new THREE.MeshLambertMaterial({ map: flagTile(tile), color: colour });
+  mat.onBeforeCompile = sh => effects(sh); mat.customProgramCacheKey = () => 'capital-yard';
+  return new THREE.Mesh(g, mat);
 }
 /** Its streets and lanes in the districts whose lawns are cobbled over (the whole of it where it has none). */
 export function cobbled(c: Capital, t: Town): Town {

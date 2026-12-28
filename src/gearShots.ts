@@ -7,6 +7,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { dress, ours } from './ui/gearLook';
 import { figureOf, freeFigure, loadModels, loop, makeFigure, request } from './ui/models';
 import { moveOf } from './ui/moves';
+import { Poser } from './ui/poser';
 import type { RaceId, Sex } from './ui/races';
 import { propGroup } from './ui/world';
 import { epicItem, type ClassId, type GearSlot, type Item, type SetTier, type Style } from './engine/loot';
@@ -23,6 +24,7 @@ const KIND: Partial<Record<GearSlot, Item['kind']>> = { main: 'one', off: 'one' 
 function wornOf(cls: ClassId, spec: Spec): Partial<Record<GearSlot, Item>> {
   const worn: Partial<Record<GearSlot, Item>> = {};
   for (const [slot, s] of Object.entries(spec) as [GearSlot, [number, string?, number?, Item['rarity']?] | string][]) {
+    if (!s) continue;
     const kind = KIND[slot] ?? (slot as Item['kind']);
     if (typeof s === 'string' && s[0] === '@') { worn[slot] = bossItem(BOSS_ARMS.find(a => a.look === s.slice(1))!, cls, 1, { level: 60, set: 2 }); continue; }
     if (typeof s === 'string') { worn[slot] = epicItem(cls, kind, 1, +s.slice(1) as SetTier); continue; }
@@ -213,4 +215,42 @@ async function armourIcons(cls: ClassId, worn: Spec, race?: RaceId): Promise<Rec
   freeFigure(f.root);
   return out;
 }
-Object.assign(window, { gear: { hero, weaponIcon, armourIcons } });
+/** A hero as a statue is carved from them (scripts/statues.mjs, scripts/blender/capital_stormwind.py): stood by hand, in shares of their height in their own space (x their left,
+ *  y up, z the way they face; `[left, right]` for a limb), then every triangle seen of them, and its colour, and where their hands are. Nothing they hold comes with them. */
+export interface Stance { arms?: ([number, number, number] | null)[]; elbows?: [number, number, number][]; feet?: ([number, number, number] | null)[]; hips?: [number, number, number]; chest?: [number, number, number]; look?: [number, number, number]; head?: number; cape?: boolean; bald?: boolean }
+async function statue(o: Hero, stance: Stance): Promise<{ tall: number; at: number[]; paint: number[]; hands: number[][]; head: number[] }> {
+  await ready; await request([figureOf(o.cls, o.race, o.sex)]);
+  const f = makeFigure(figureOf(o.cls, o.race, o.sex)), worn = wornOf(o.cls, o.worn), put = () => dress(f, worn, o.style ?? 'two', o.cls);
+  put(); await settle(); put(); await settle();
+  loop(f, 'Idle', 0); f.mixer.update(0.3); f.root.updateMatrixWorld(true);
+  const p = new Poser(f), T = p.T, V = (a: readonly number[]) => new THREE.Vector3(...a as [number, number, number]), soles = p.legs.map(l => p.at(l.c)); p.begin();
+  if (stance.hips) p.shift(p.trunk, V(stance.hips).multiplyScalar(T));
+  p.legs.forEach((l, i) => { const to = stance.feet?.[i]; p.reach(l, to ? soles[i].clone().add(V(to).multiplyScalar(T)) : soles[i], new THREE.Vector3(i ? -0.25 : 0.25, 0, 1), true); });
+  if (stance.chest) p.turn(p.bone('chest') ?? p.bone('spine'), ...stance.chest);
+  if (stance.look) p.turn(p.head, ...stance.look);
+  p.arms.forEach((l, i) => { const to = stance.arms?.[i]; if (to) p.reach(l, V(to).multiplyScalar(T), V(stance.elbows?.[i] ?? [i ? -1 : 1, -0.6, -0.4])); });
+  if (stance.head) p.head!.scale.multiplyScalar(stance.head);
+  f.root.updateMatrixWorld(true);
+  const inv = f.body.matrixWorld.clone().invert(), out = { tall: T, at: [] as number[], paint: [] as number[], hands: p.arms.map(l => p.at(l.c).toArray()), head: p.at(p.head!).toArray() }, v = new THREE.Vector3(), c = new THREE.Color();
+  const read = new Map<THREE.Texture, ImageData>(), pixels = (x: THREE.Texture) => { // (its paint, read back once)
+    let d = read.get(x); if (d) return d; const i = x.image as CanvasImageSource & { width: number; height: number }, g = Object.assign(document.createElement('canvas'), { width: Math.min(1024, i.width), height: Math.min(1024, i.height) }), k = g.getContext('2d', { willReadFrequently: true })!;
+    k.drawImage(i, 0, 0, g.width, g.height); d = k.getImageData(0, 0, g.width, g.height); read.set(x, d); return d; };
+  f.body.traverseVisible(x => {
+    const m = x as THREE.Mesh; if (!m.isMesh || m.userData.outline || !stance.cape && (/_Cape$/.test(m.name) || /_Cape$/.test(m.parent?.name ?? ''))) return;
+    for (let q: THREE.Object3D | null = m; q; q = q.parent) if (/slot/i.test(q.name)) return;
+    const g = m.geometry, idx = g.getIndex(), uv = g.getAttribute('uv'), n = idx ? idx.count : g.getAttribute('position').count, groups = Array.isArray(m.material) ? g.groups : [{ start: 0, count: n, materialIndex: 0 }];
+    for (const gr of groups) {
+      const mat = (Array.isArray(m.material) ? m.material[gr.materialIndex!] : m.material) as THREE.MeshLambertMaterial; if (!mat?.visible || stance.bald && mat.userData.hair) continue;
+      const px = mat.map?.image ? pixels(mat.map) : null;
+      for (let i = gr.start; i + 2 < Math.min(n, gr.start + gr.count); i += 3) {
+        let U = 0, W = 0; const k = [0, 1, 2].map(j => idx ? idx.getX(i + j) : i + j);
+        for (const j of k) { m.getVertexPosition(j, v).applyMatrix4(m.matrixWorld).applyMatrix4(inv); out.at.push(...v.toArray().map(q => Math.round(q * 1e4) / 1e4)); if (uv) { U += uv.getX(j) / 3; W += uv.getY(j) / 3; } }
+        c.copy(mat.color).convertLinearToSRGB(); const rgb = [c.r * 255, c.g * 255, c.b * 255];
+        if (px && uv) { const X = Math.floor((U - Math.floor(U)) * px.width), Y = Math.floor((W - Math.floor(W)) * px.height), y = mat.map!.flipY ? px.height - 1 - Y : Y; for (let j = 0; j < 3; j++) rgb[j] *= px.data[(y * px.width + X) * 4 + j] / 255; }
+        out.paint.push(...rgb.map(Math.round));
+      }
+    }
+  });
+  freeFigure(f.root); return out;
+}
+Object.assign(window, { gear: { hero, weaponIcon, armourIcons, statue } });
