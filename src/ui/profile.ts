@@ -87,6 +87,7 @@ export interface Profile {
   bags?: number; // how many of BAG.bags have been bought (each adds its slots)
   xpScale?: number; // the XP_SCALE its XP was saved at (none: 1, before XP was shown ten times bigger, 2026-12-20)
   dots4?: boolean; // saved in the hour the opening moves came sooner (2026-12-23): put right on loading
+  bags7?: boolean; // the seven bags of 2026-12-28 (a character from before has the one that holds as many as theirs did)
   slots8?: boolean; // gear with bracers and belts (2026-12-24: a character from before was given its own, `withWrists`)
   asleep?: true; // a Death Knight not yet played: they wake under their hill (risen.ts)
   cap60?: boolean; // levels on the 60 scale (2026-12-17: a character from before had its level and its gear's moved, `to60`)
@@ -166,6 +167,8 @@ export function parseProfile(json: string | null, shared?: Found): Profile {
     }
     p.pets = [...all.pets]; p.petOut &&= COMPANION_WAS[p.petOut] ?? p.petOut; // (the first line-up's names)
     if (p.petOut && !p.pets.includes(p.petOut)) p.petOut = null;
+    // (Five bags of 12 to 38 became seven of 8 to 32, 2026-12-28: whoever played before has the one that holds as many as theirs did, or the biggest.)
+    if (!stored.bags7) { if (stored.trained) p.bags = [1, 2, 4, 6, 6][Math.max(0, Math.min(4, stored.bags ?? 0))]; p.bags7 = true; }
     p.gold = Math.max(0, Math.floor(p.gold ?? 0)); p.bags = Math.max(0, Math.min(BAG.bags.length, p.bags ?? 0));
     // Gear from before plate: the weapon slot is the main hand, and every item in today's terms.
     const worn = p.worn as Record<string, unknown>, out: Profile['worn'] = {};

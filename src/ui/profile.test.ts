@@ -137,6 +137,18 @@ describe('a character saved while the opening moves came sooner (2026-12-23)', (
   });
 });
 
+describe('the seven bags (2026-12-28)', () => {
+  const old = (bags?: number) => parseProfile(JSON.stringify({ cls: 'knight', cap60: true, level: 30, xp: 0, trained: [], bags }));
+  it('starts at 8 slots and gains 4 with each bag, up to 32', () => {
+    const p = parseProfile(JSON.stringify({ cls: 'knight' }));
+    expect([...Array(BAG.bags.length + 1).keys()].map(n => bagSize({ ...p, bags: (p.bags ?? 0) + n }))).toEqual([8, 12, 16, 20, 24, 28, 32]);
+  });
+  it('leaves whoever played before with as many slots as they had, up to the biggest, once only', () => {
+    expect([0, 1, 2, 3, 4].map(n => bagSize(old(n)))).toEqual([12, 16, 24, 32, 32]); expect(bagSize(old())).toBe(12);
+    expect(bagSize(parseProfile(JSON.stringify(old(1))))).toBe(16);
+  });
+});
+
 describe('whether the trainer has anything for you', () => {
   it("asks for the level and the money, and stops once it's all bought", () => {
     const p = (o: object) => parseProfile(JSON.stringify({ cls: 'knight', cap60: true, xp: 0, ...o }));

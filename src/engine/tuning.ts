@@ -1904,7 +1904,7 @@ export const COIN_FOLK = new Set<string>([...GARRISON_TYPES, 'fleetdefender', 's
   'dragonspawn', 'wyrmkin', 'scalebane', 'nightelf', 'satyr', 'satyrcaster', 'satyrrogue', 'chieftain', 'guard', 'drakonid', 'blackdrakonid', 'deathstalker', 'gravewarden', 'plaguebrewer', 'wanted', 'wantedguard']);
 /** The bags a merchant sells, one after another, each adding its slots to the inventory (it starts at BAG.base). */
 export const BAG = {
-  base: 12, // (Steve 2026-12-18: the starting bag holds only 12, so there's reason to buy bigger; was 24)
+  base: 8, // (Steve 2026-12-28, now junk stacks: 8, 12, 16, 20, 24, 28, 32; was 12, and 24 before 2026-12-18)
   /** The bag you start with (its slots are `base`); each bought is bigger. All are WoW's own, a colour each, in the order
    *  of their size there (Steve 2026-12-28; docs/bags.md). */
   start: 'Small Brown Pouch',
@@ -1914,9 +1914,11 @@ export const BAG = {
   low: 3,
   bags: [
     { name: 'Green Leather Bag', slots: 4, price: 1000, level: 1 },
-    { name: 'Large Blue Sack', slots: 6, price: 4000, level: 14 },
-    { name: 'Large Knapsack', slots: 8, price: 15000, level: 28 },
-    { name: "Traveler's Backpack", slots: 8, price: 40000, level: 42 },
+    { name: 'Large Blue Sack', slots: 4, price: 3000, level: 10 },
+    { name: 'Large Knapsack', slots: 4, price: 7000, level: 20 },
+    { name: "Traveler's Backpack", slots: 4, price: 12000, level: 30 },
+    { name: 'Mooncloth Bag', slots: 4, price: 17000, level: 40 },
+    { name: 'Netherweave Bag', slots: 4, price: 20000, level: 50 },
   ],
 };
 /** The kind of material a mob leaves (professions.ts), by its family: beasts leather, folk cloth, stone, fire and machines ore,
