@@ -52,3 +52,38 @@ models' script (`scripts/blender/lm_bridges.py`) alike, so change it there and b
 
 **Left out:** where our plan has no far bank or no road over (Westfall to Duskwood, Duskwood's west, Durotar's west, a crossing in the Swamp of Sorrows and one in Zangarmarsh, Andorhal's south-west); streams we don't have (Feralas, Kharanos, Azshara);
 and bridges over gorges, which our land hasn't (Freewind Post, Sylvanaar, Netherstorm, Shadowmoon Valley, Wyrmskull Bridge, Arriga Footbridge).
+
+## Dungeons and raids
+
+Steve, 2026-12-28: "Did you also do dungeons for all these? When I say dungeons I mean dungeons and raids". 30 bridges in 12 of them. A dungeon's row is the same, with `over: 'lava'` or `'drop'` where there's no water; no floor is laid under a deck or its ramps
+(`skirt`, `layMap`), and no mob stands on one (`offBridges` there, `free` in `world.ts`, `onBridge` in `packs.ts`). `node scripts/playtest/spots.cjs <dist> <out> <zone>:<x>,<y> ...` pictures any cell.
+
+| Dungeon | How many | Kind | Middle of each (cells) |
+|---|---|---|---|
+| Zul'Gurub | 4 | rope | 68, 57; 58, 51; 88, 82; 109, 59 |
+| Zul'Aman | 2 | troll | 67, 58; 133, 58 |
+| Gundrak | 4 | troll | 70, 66; 85, 66; 78, 73; 78, 58 |
+| The Culling of Stratholme | 1 | stone | 77, 146 |
+| Old Hillsbrad Foothills | 1 | timber | 77, 72 |
+| The Slave Pens | 2 | gangway | 84, 55; 86, 69 |
+| The Steamvault | 1 | gangway | 98, 77 |
+| Serpentshrine Cavern | 10 | coilfang, coilspan | 42, 104; 55, 114; 60, 60; 70, 60; 83, 60; 97, 61; 76, 64; 75, 75; 68, 103; 107, 83 |
+| Blackrock Depths | 2 | lattice | 77, 53; 88, 53 |
+| Naxxramas | 1 | pipe | 47, 41 |
+| Lower Blackrock Spire | 1 | spire | 109, 29 |
+| Pit of Saron | 1 | log | 96, 99 |
+
+| Kind | After |
+|---|---|
+| gangway | Coilfang's: weedy green plate in orange copper, a great pipe down each side, dark stays bowed out to a rail |
+| coilfang, coilspan | Serpentshrine's: rust-red plate between low kerbs, curled fins, a teal lamp at each corner; the long one to Lady Vashj is 88 m |
+| troll | the Amani's and Drakkari's: grey slabs, square stepped caps |
+| lattice | Blackrock's: black iron, a lattice down its sides |
+| pipe | Naxxramas's: a rusted pipe over the slime |
+| spire | Lower Blackrock Spire's: red-brown boards over the drop |
+
+Serpentshrine Cavern was laid out again for it, from WoW's map: a deep lake, with the ring of platforms, the Lurker's island and Vashj's dais standing in it (it had been dry floor from wall to wall).
+
+**Left out:** The Underbog (no picture shows a bridge; its rusted walkway is our Curving Stair), the Molten Span (in Blackrock Mountain, outside the dungeon), Molten Core (natural rock), Serpentshrine's broken rails that lead nowhere.
+**Drawn already, as causeways with low walls over a drop:** Auchenai Crypts, Tempest Keep, The Mechanar, The Forge of Souls, The Nexus, The Oculus, Utgarde Keep, Ahn'kahet, Azjol-Nerub, Ulduar, Halls of Lightning, Sunwell Plateau, Hellfire Ramparts.
+**Not looked at one by one:** the dungeons still marked `?` under `nameless` in `docs/reviews.csv`.

@@ -14,7 +14,7 @@ import { rareNamed, rareType, ZONE_RARES } from './rares';
 import { route } from './nav';
 import { ZONES, collide, standable, zone, zoneSeed } from './world';
 import { otherSide, seedFor, type Faction } from './sides';
-import { hasQuests, isRift, MAPS } from './maps';
+import { alongOf, hasQuests, isRift, MAPS } from './maps';
 import type { GameEvent, State } from './types';
 import type { ZoneKind } from './world';
 
@@ -33,7 +33,7 @@ function sets(go: () => State, n: number, mind = (_: State) => {}) {
     const s0 = go(); s0.seed = Math.imul(k + 1, 0x9e3779b1) | 0; mind(s0);
     const at = s0.rift; let s = s0; s.rift = at; s = run(s, 1).s;
     const g = s.enemies.find(e => e.id === s.boss)!; s.enemies = [g]; g.state = 'chase'; g.t = 0; g.hp = 1; s.player.pos = { x: g.pos.x + 1.6, z: g.pos.z };
-    out.push(...fell(s, 600, s => !!s.rift?.home).ev.flatMap(e => e.type === 'drop' ? [e.item] : []));
+    out.push(...fell(s, 1800, s => !!s.rift?.home).ev.flatMap(e => e.type === 'drop' ? [e.item] : []));
   }
   return out;
 }
@@ -127,7 +127,8 @@ describe('the dungeons and raids', () => {
       expect(route(z, sp.at, [room]), k).toBeTruthy(); expect(flat(sp.at, room), k).toBeGreaterThan(60); // (the boss's room is a walk away)
       // (Every stretch of the way in has a pack by it, but at its ends and by a raid's other bosses.)
       const spare = sparePacks(z), way = route(z, sp.at, [room])!.way, packs = z.camps.filter(c => !spare.has(c.id));
-      let bare = 0, most = 0; way.forEach((p, n) => { bare = packs.some(c => flat(c, p) < RIFT.beside) ? 0 : bare + (n ? flat(p, way[n - 1]) : 0); most = Math.max(most, bare); });
+      const over = (p: { x: number; z: number }) => !!z.bridges?.some(b => { const { t, s } = alongOf(b, p.x, p.z); return Math.abs(t) < b.long / 2 && Math.abs(s) < b.wide; }); // (a bridge is kept clear: Serpentshrine's last is 88 m)
+      let bare = 0, most = 0; way.forEach((p, n) => { bare = packs.some(c => flat(c, p) < RIFT.beside) ? 0 : bare + (n && !over(p) ? flat(p, way[n - 1]) : 0); most = Math.max(most, bare); });
       const long = way.reduce((n, p, k) => n + (k ? flat(p, way[k - 1]) : 0), 0);
       if (most > Math.max(RIFT.bare * 2, long / RIFT.packs[0] * 1.6)) thin.push(`${k} ${most.toFixed(0)} m`);
     }

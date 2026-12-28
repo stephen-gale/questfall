@@ -301,7 +301,7 @@ export function zone(seed: number): Zone {
 export function zoneTiers(seed: number): { type: EnemyType; tier: number }[][] {
   const kind = zoneKind(seed), hit = tiersCache.get(kind);
   if (hit) return hit;
-  const map = mapOf(kind), areas = (map?.pockets ?? []).map(([mob, tier, lone]) => { const of = pocketMobs(mob, tier, !!lone, UNMIXED.has(kind)); return { lone, mobs: Array.from({ length: lone ? LONE : SPREAD.count }, (_, n) => ({ type: of[n % of.length], tier })) }; });
+  const map = mapOf(kind), areas = (map?.pockets ?? []).map(([mob, tier, lone]) => { const of = mixed(kind, pocketMobs(mob, tier, !!lone, UNMIXED.has(kind))); return { lone, mobs: Array.from({ length: lone ? LONE : SPREAD.count }, (_, n) => ({ type: of[n % of.length], tier })) }; });
   for (const q of QUESTS) {
     if (q.off || !killQuest(q)) continue;
     const count = (a: typeof areas[number]) => (a.lone ? 0 : a.mobs.filter(m => q.from.includes(m.type)).length), best = areas.reduce<typeof areas[number] | undefined>((b, a) => (count(a) > (b ? count(b) : 0) ? a : b), undefined);
@@ -471,7 +471,7 @@ const WAITING: Partial<Record<ZoneKind, { at: string; rocks: [string, number][] 
 /** How far from the middle of the other side's post other kinds' mobs keep (m). */
 const POST_CLEAR = 20;
 /** Zones whose rooms each hold only the mob named for them: the Vault of Archavon's watchers keep a warder of their own element. */
-const UNMIXED = new Set<string>(['archavon']);
+const UNMIXED = new Set<string>(['archavon']), mixed = (kind: string, all: EnemyType[]) => { const only = MAPS[kind as WildKind]?.kinds; return only ? all.filter(t => only.includes(t)) : all; };
 /** Who a map's pocket holds: its mob and the others of its kind (VARIANTS: a gnoll camp's mystics, now and then a brute),
  *  with the Venture Co.'s goblins their shredders; a quiet stretch's, only the one. */
 function pocketMobs(mob: EnemyType, tier: number, lone: boolean, alone = false): EnemyType[] {
@@ -513,7 +513,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     if (!nearYard(yard, t) && !(L.rival && nearYard(L.rival.yard, t))) cave.torches.push(t);
   }
   if (L.deck.size) { cave.deck = L.deck; cave.skirt = L.skirt; } if (L.overLava.size) cave.overLava = L.overLava; if (L.overDrop.size) cave.overDrop = L.overDrop;
-  const camps: CampDef[] = L.camps.map((c, n) => ({ id: n + 1, x: c.x, z: c.z, cave: true, area: c.area, enemies: pocketMobs(c.mob, c.tier, c.lone, UNMIXED.has(kind)), tier: c.tier, ...(c.lone ? { lone: true } : {}) }));
+  const camps: CampDef[] = L.camps.map((c, n) => ({ id: n + 1, x: c.x, z: c.z, cave: true, area: c.area, enemies: mixed(kind, pocketMobs(c.mob, c.tier, c.lone, UNMIXED.has(kind))), tier: c.tier, ...(c.lone ? { lone: true } : {}) }));
   const siteCells = new Map<string, Prop[]>(), siteClear = new Set<string>();
   if (look === 'cove' && !map.dungeon) coveDressing(r, cave, camps, lair, siteCells);
   if (look === 'plains' && L.anchors.some(a => a.kind === 'farmstead')) cave.farm = farmCountry(seed, cave, camps, L.anchors);

@@ -276,7 +276,7 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   treant: { coats: ['treant', 'treant_crystal', 'treant_tender', 'treant_corrupted'], in: { nexus: 1, eversong: 2, bloodmyst: 3 } },
   fungalgiant: { coats: ['fungalgiant', 'fungalgiant_cave', 'fungalgiant_colossus'], in: { serpentshrine: 2, ahnkahet: 1 } },
   rockelemental: { coats: ['rockelemental', 'rockelemental_slag'], in: { hallsoflightning: 1 } },
-  drake: { coats: ['drake', 'drake_azure'], in: { oculus: 1, crystalsong: 1 } },
+  drake: { coats: ['drake', 'drake_azure'], in: { nexus: 1, oculus: 1, crystalsong: 1 } },
   whelp: { coats: ['whelp', 'azurewhelp', 'whelp_twilight', 'whelp_veridian'], in: { obsidiansanctum: 2, oculus: 1, nexus: 1, bloodmyst: 3 } },
   borer: { coats: ['borer', 'borer_red', 'borer_teal', 'borer_green'], in: { ragefire: 1, sunkentemple: 2, desolace: 3 } }, // (Earthborers, Murk Worms, Rock Borers)
   threshadon: { coats: ['threshadon', 'threshadon_murk', 'threshadon_green'], in: { dustwallow: 1, lochmodan: 2 } }, // (the Murk Threshers, the Loch's)

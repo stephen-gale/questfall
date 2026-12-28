@@ -32,3 +32,18 @@ Each at its own spot (`scripts/wow-maps/*/marks.txt`), modelled in `scripts/blen
 | Underlight Mines | Ghostlands | `underlight`: a twisted hollow trunk, hide shelters round a fire |
 
 The lifts stand on level ground (our zones have no cliffs to ride up) and none is ridden. Pictures in the game: `node scripts/playtest/wayside.cjs <dist> <out> plains:yard plains:ghost plains:sign howlingfjord:fjordlift`.
+
+## Dungeons and raids
+
+Set down by hand (`IN_DUNGEONS`, `src/engine/wayside.ts`), as no road or town of ours finds them a place. Old Hillsbrad Foothills has Southshore's and Tarren Mill's graveyards and two signposts. (Scarlet Monastery Graveyard, Zul'Farrak and Scholomance had their graves already.)
+
+The lifts, `scripts/blender/dg_lifts.py`: you walk over their floors, but none is ridden.
+
+| Lift | Where | What the pictures show |
+|---|---|---|
+| `dg_ssc_lift` | Serpentshrine Cavern, the way in | dark crimson folds swirled round the middle, a rust-brown frame, curled dark horns with teal lamps |
+| `dg_gno_lift` | Gnomeregan, the way in | a round of stamped steel, orange rails each side |
+| `dg_icc_lift` | Icecrown Citadel, down to Sindragosa | a round of scaled blue-black iron, a heavy lip open front and back |
+| `dg_ulr_tramcar` | Ulduar, on the way to Mimiron | a long carriage of pale brass ribs, a ringed copper nose with a white lamp, swept fins |
+
+**Left out:** The Mechanar's lift (players name one, but no picture found shows it). **Mines:** The Deadmines has its rails, carts and pit props; Azurelode Mine, in Old Hillsbrad's corner, isn't on our plan.

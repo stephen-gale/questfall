@@ -1,5 +1,6 @@
 """The groups of mobs WoW has and our maps lacked (each `groups.txt`'s `+` lines, by groups.py), put straight into the maps as their
-`bands`: small camps on WoW's own spots, besides the big `pockets` build2.py picks. Needs no source maps; run it after pack.py."""
+`bands`: small camps on WoW's own spots, besides the big `pockets` build2.py picks. The dungeons' and raids' are `crowds.txt`'s (crowds.py), with the `kinds` that
+may stand in each. Needs no source maps; run it after pack.py or redun.py."""
 import os,re,json,math,itertools
 HERE=os.path.dirname(os.path.abspath(__file__))+'/';MAPS=HERE+'../../src/engine/maps/'
 # Water the shore folk need where the zone's trace has none (middle, half its width and depth; cells): Borean Tundra's Winterfin murlocs' cove.
@@ -12,17 +13,25 @@ def pool(rows,x,y,w,h):
         for i,c in enumerate(row):
             if c=='.' and ((i-x)/w)**2+((j-y)/h)**2+.18*math.sin(i*1.7+j)<=1:row[i]='~'
     return '|'.join(map(rle,rows))
-for table,data in(('','data'),('outland/','outland'),('northrend/','northrend'),('newlands/','newlands')):
+CROWDS={};KINDS={}
+for l in open(HERE+'crowds.txt'):
+    if l[0]=='@':z=l[1:].strip()
+    elif l[0]==':':KINDS[z]=l.split()[1:]
+    elif l[0]=='+':
+        for c in l.split(' | ')[1:]:
+            tier,*spots=c.split();CROWDS.setdefault(z,[]).append([l.split()[1],int(tier),[[int(v) for v in s.split(',')] for s in spots]])
+for table,data in(('','data'),('outland/','outland'),('northrend/','northrend'),('newlands/','newlands'),(None,'raids')):
     B={};z=None
-    for l in open(HERE+table+'groups.txt'):
+    for l in open(HERE+table+'groups.txt') if table is not None else ():
         if l[0]=='@':z=l[1:].strip()
         elif l[0]=='+':
             tier,*spots=l.split(' | ')[1].split()
             B.setdefault(z,[]).append([l.split()[1],int(tier),[[int(v) for v in s.split(',')] for s in spots]])
-    out=re.sub(r'^    bands: .*\n','',open(MAPS+data+'.ts').read(),flags=re.M);n=0
+    out=re.sub(r'^    (bands|kinds): .*\n','',open(MAPS+data+'.ts').read(),flags=re.M);n=0
+    here={m[1] for m in re.finditer(r"^  '?(\w+)'?: \{$",out,re.M)};B|={k:CROWDS.get(k,[]) for k in KINDS if k in here}
     for z,b in B.items():
         at=re.search(r"^  '?%s'?: \{$"%re.escape(z),out,re.M).end();m=re.compile(r'^    pockets: .*\n',re.M).search(out,at)
-        out=out[:m.end()]+'    bands: %s,\n'%json.dumps(b,separators=(',',':'))+out[m.end():];n+=len(b)
+        out=out[:m.end()]+('    bands: %s,\n'%json.dumps(b,separators=(',',':')) if b else '')+('    kinds: %s,\n'%json.dumps(KINDS[z],separators=(',',':')) if z in KINDS else '')+out[m.end():];n+=len(b)
         for p in POOLS.get(z,[]):
             m=re.compile(r'^    rows: "(.*)",$',re.M).search(out,at);out=out[:m.start(1)]+pool(m[1],*p)+out[m.end(1):]
     open(MAPS+data+'.ts','w').write(out);print(data,len(B),'zones',n,'small camps')

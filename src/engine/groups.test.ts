@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import CROWDS from '../../scripts/wow-maps/crowds.txt?raw';
 import OLD from '../../scripts/wow-maps/groups.txt?raw';
 import NEW from '../../scripts/wow-maps/newlands/groups.txt?raw';
 import NORTH from '../../scripts/wow-maps/northrend/groups.txt?raw';
@@ -29,6 +30,28 @@ it('every group of mobs WoW has in a zone has its kind standing there', () => {
   expect(lost, 'groups.py, then camps.py (scripts/wow-maps/README.md)').toEqual([]);
   expect(ZONES.filter(z => !isRift(z) && !seen.has(z) && z !== 'enclave'), 'a zone whose mobs were never counted').toEqual([]);
 }, 60000);
+
+// Steve 2026-12-28: "For any review make sure you do zones and dungeons. They are essentially the same". crowds.txt lists every crowd WoW has in each dungeon and raid (crowds.py).
+it('every crowd of mobs WoW has in a dungeon stands in ours, and nothing WoW has not', () => {
+  const lost: string[] = [], strangers: string[] = [], seen = new Set<string>();
+  for (const part of CROWDS.split('\n@').slice(1)) {
+    const [k, may, ...lines] = part.trim().split('\n') as [(typeof ZONES)[number], ...string[]], m = MAPS[k as keyof typeof MAPS], camps = zone(zoneSeed(seedFor(1, 'alliance'), k)).camps.filter(c => !c.boss);
+    const kinds = may.slice(2).split(' ');
+    seen.add(k);
+    for (const t of new Set(camps.flatMap(c => c.enemies))) if (!kinds.includes(t)) strangers.push(`${k}: ${t}`);
+    for (const l of lines) {
+      const [head, ...sets] = l.split(' | '), [mark, mob, n] = head.split(' '), of = camps.filter(c => c.enemies.includes(mob as EnemyType));
+      if (mark === '=' && Number(n) > 2 && !of.length) lost.push(`${k}: ${head}`);
+      for (const at of mark === '+' ? sets.flatMap(q => q.split(' ').slice(1)) : []) {
+        const [x, y] = at.split(',').map(Number);
+        if (!of.some(c => Math.hypot(c.x - (x - m.w / 2) * CELL, c.z - (y - m.h / 2) * CELL) < REACH)) lost.push(`${k}: ${mob} at ${at}`);
+      }
+    }
+  }
+  expect(lost, 'crowds.py, then camps.py (scripts/wow-maps/README.md)').toEqual([]);
+  expect(strangers, 'WoW has no such mob there').toEqual([]);
+  expect(ZONES.filter(z => isRift(z) && !seen.has(z)), 'a dungeon whose mobs were never counted').toEqual([]);
+}, 120000);
 
 it("Redridge's orcs lie in wait up the road from Lakeshire, behind rocks, and come out at whoever passes", () => {
   const s0 = newGame(3, zoneSeed(seedFor(3, 'alliance'), 'redridge')), z = zone(s0.worldSeed), road = [...z.dungeons[0].road!].map(k => k.split(',').map(v => (Number(v) + 0.5) * CELL));

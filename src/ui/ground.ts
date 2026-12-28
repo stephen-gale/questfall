@@ -39,7 +39,7 @@ interface Mix {
 }
 const mix = (main: Tile, second: Tile, much: number, road: Tile = 'dirt', more: Partial<Mix> = {}): Mix => ({ main, second, much, road, ...more });
 /** By zone, or by the look it shares. */
-const MIX: Record<string, Mix> = {
+export const MIX: Record<string, Mix> = {
   // Green country.
   plains: mix('grass', 'dirt', 0.22), hinterlands: mix('grass', 'litter', 0.25), forest: mix('grass', 'moss', 0.35), moonwood: mix('grass', 'moss', 0.4),
   eversong: mix('grass', 'litter', 0.35, 'cobble'), ghostlands: mix('grass', 'moss', 0.4, 'cobble'), azuremyst: mix('grass', 'moss', 0.4), bloodmyst: mix('grass', 'dirt', 0.5), enclave: mix('grass', 'dirt', 0.4, 'dirt', { tone: '#7e7440' }),
