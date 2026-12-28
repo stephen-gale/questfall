@@ -3399,14 +3399,26 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Emperor Dagran Thaurissan (Blackrock Depths) | Ironfoe (one-handed mace), Dreadforge Retaliator (two-handed axe), Lefty's Brass Knuckle (fist weapon) |
 | Shadow Hunter Vosh'gajin (Lower Blackrock Spire) | Blackcrow (crossbow) |
 | Overlord Wyrmthalak (Lower Blackrock Spire) | Fang of the Crystal Spider (dagger), Chillpike (spear), Bashguuder (one-handed mace), Trindlehaven Staff (staff), Relentless Scythe (two-handed sword), Hurd Smasher (fist weapon), Burstshot Harquebus (gun) |
-| Alzzin the Wildshaper (Dire Maul East) | Fiendish Machete (one-handed sword), Satyr's Bow (bow), Lethtendris's Wand (wand) |
-| Prince Tortheldrin (Dire Maul West) | Stoneshatter (crossbow), Stoneflower Staff (staff), Petrified Bark Shield (shield), Blade of the New Moon (dagger), Xorothian Firestick (gun) |
-| King Gordok (Dire Maul North) | Barbarous Blade (two-handed sword), Mana Channeling Wand (wand), Monstrous Glaive (spear), Treant's Bane (two-handed axe) |
+| Zevrim Thornhoof (Dire Maul East) | Satyr's Bow (bow) |
+| Lethtendris (Dire Maul East) | Lethtendris's Wand (wand) |
+| Alzzin the Wildshaper (Dire Maul East) | Fiendish Machete (one-handed sword) |
+| Tendris Warpwood (Dire Maul West) | Stoneflower Staff (staff), Petrified Bark Shield (shield) |
+| Immol'thar (Dire Maul West) | Blade of the New Moon (dagger) |
+| Prince Tortheldrin (Dire Maul West) | Stoneshatter (crossbow), Xorothian Firestick (gun) |
+| Captain Kromcrush (Dire Maul North) | Monstrous Glaive (spear) |
+| Cho'Rush the Observer (Dire Maul North) | Mana Channeling Wand (wand) |
+| King Gordok (Dire Maul North) | Barbarous Blade (two-handed sword), Treant's Bane (two-handed axe) |
 | Warchief Rend Blackhand (Upper Blackrock Spire) | Dal'Rend's Sacred Charge (one-handed sword), Dal'Rend's Tribal Guardian (one-handed sword), Felstriker (dagger), Blackhand Doomsaw (spear) |
 | General Drakkisath (Upper Blackrock Spire) | Draconian Deflector (shield), Blackblade of Shahram (two-handed sword) |
-| Darkmaster Gandling (Scholomance) | Headmaster's Charge (staff), Mirah's Song (one-handed sword), Ancient Bone Bow (bow), Witchblade (dagger), Barovian Family Sword (two-handed sword) |
-| Balnazzar (Stratholme Main Gate) | Skul's Ghastly Touch (wand), Demonshear (two-handed sword), Hammer of the Grand Crusader (two-handed mace), Gift of the Elven Magi (dagger), Willey's Back Scratcher (fist weapon), Willey's Portable Howitzer (gun) |
-| Baron Rivendare (Stratholme Service Entrance) | Runeblade of Baron Rivendare (two-handed sword), Skullforge Reaver (one-handed sword), Slavedriver's Cane (staff), Screeching Bow (bow), Husk of Nerub'enkan (shield), Bonescraper (dagger), Gargoyle Shredder Talons (fist weapon) |
+| Jandice Barov (Scholomance) | Barovian Family Sword (two-handed sword) |
+| Instructor Malicia (Scholomance) | Ancient Bone Bow (bow) |
+| Darkmaster Gandling (Scholomance) | Headmaster's Charge (staff), Mirah's Song (one-handed sword), Witchblade (dagger) |
+| Cannon Master Willey (Stratholme Main Gate) | Willey's Back Scratcher (fist weapon), Willey's Portable Howitzer (gun) |
+| Balnazzar (Stratholme Main Gate) | Skul's Ghastly Touch (wand), Demonshear (two-handed sword), Hammer of the Grand Crusader (two-handed mace), Gift of the Elven Magi (dagger) |
+| Baroness Anastari (Stratholme Service Entrance) | Screeching Bow (bow) |
+| Nerub'enkan (Stratholme Service Entrance) | Husk of Nerub'enkan (shield) |
+| Ramstein the Gorger (Stratholme Service Entrance) | Slavedriver's Cane (staff) |
+| Baron Rivendare (Stratholme Service Entrance) | Runeblade of Baron Rivendare (two-handed sword), Skullforge Reaver (one-handed sword), Bonescraper (dagger), Gargoyle Shredder Talons (fist weapon) |
 | Garr (Molten Core) | Drillborer Disk (shield), Aurastone Hammer (one-handed mace), Brutality Blade (one-handed sword), Gutgore Ripper (dagger) |
 | Gehennas, Lucifron (Molten Core) | Crimson Shocker (wand) |
 | Shazzrah, Lucifron, Gehennas (Molten Core) | Sorcerous Dagger (dagger) |
@@ -4768,6 +4780,41 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Warchief Rend Blackhand | 1150 | 24 | 1.1 s | 60 | One of Upper Blackrock Spire's bosses: **Whirlwind**, **Mortal Strike**, **Cleave**, **Enrage**. Blows can't be interrupted |
 | Gyth | 1200 | 25 | 1.15 s | 60 | One of Upper Blackrock Spire's bosses: **Corrosive Acid**, **Freeze**, **Flame Breath**. Blows can't be interrupted |
 | The Beast | 1300 | 26 | 1.1 s | 60 | One of Upper Blackrock Spire's bosses: **Flamebreak**, **Berserker Charge**, **Fireball**, **Terrifying Roar**. Blows can't be interrupted |
+| Zevrim Thornhoof | 1150 | 25 | 1.2 s | 60 | One of Dire Maul East's bosses: **Intense Pain**, **Sacrifice**. Blows can't be interrupted |
+| Hydrospawn | 1150 | 22 | 1.05 s | 60 | One of Dire Maul East's bosses: **Massive Geyser**, **Riptide**, **Summon Hydroling**. Blows can't be interrupted |
+| Lethtendris | 850 | 19 | 1.05 s | 60 | One of Dire Maul East's bosses: **Void Bolt**, **Shadow Bolt Volley**, **Immolate**. Blows can't be interrupted |
+| Tendris Warpwood | 1250 | 28 | 1.4 s | 60 | One of Dire Maul West's bosses: **Trample**, **Uppercut**, **Grasping Vines**. Blows can't be interrupted |
+| Illyanna Ravenoak | 850 | 19 | 1.05 s | 60 | One of Dire Maul West's bosses: **Multi-Shot**, **Volley**, **Immolation Trap**. Blows can't be interrupted |
+| Magister Kalendris | 850 | 19 | 1.05 s | 60 | One of Dire Maul West's bosses: **Mind Blast**, **Mind Flay**, **Shadow Word: Pain**. Blows can't be interrupted |
+| Immol'thar | 1300 | 26 | 1.1 s | 60 | One of Dire Maul West's bosses: **Trample**, **Infected Bite**, **Eye of Immol'thar**, **Frenzy**. Blows can't be interrupted |
+| Guard Mol'dar | 1250 | 28 | 1.4 s | 60 | One of Dire Maul North's bosses: **Shield Bash**, **Shield Charge**, **Frenzy**. Blows can't be interrupted |
+| Stomper Kreeg | 1250 | 28 | 1.4 s | 60 | One of Dire Maul North's bosses: **War Stomp**, **Whirlwind**, **Booze Spit**, **Drunken Rage**. Blows can't be interrupted |
+| Guard Fengus | 1250 | 28 | 1.4 s | 60 | One of Dire Maul North's bosses: **Knock Away**, **Shield Charge**, **Frenzy**. Blows can't be interrupted |
+| Guard Slip'kik | 1250 | 28 | 1.4 s | 60 | One of Dire Maul North's bosses: **Strike**, **Knock Away**, **Frenzy**. Blows can't be interrupted |
+| Captain Kromcrush | 1250 | 28 | 1.4 s | 60 | One of Dire Maul North's bosses: **Mortal Cleave**, **Frightening Shout**, **Call Reavers**, **Enrage**. Blows can't be interrupted |
+| Cho'Rush the Observer | 1150 | 25 | 1.2 s | 60 | One of Dire Maul North's bosses: **Chain Lightning**, **Arcane Explosion**, **Healing Wave**. Blows can't be interrupted |
+| Kirtonos the Herald | 1150 | 25 | 1.2 s | 60 | One of Scholomance's bosses: **Shadow Bolt Volley**, **Swoop**, **Wing Flap**. Blows can't be interrupted |
+| Jandice Barov | 850 | 19 | 1.05 s | 60 | One of Scholomance's bosses: **Curse of Blood**, **Shadow Strike**. Blows can't be interrupted |
+| Rattlegore | 1150 | 25 | 1.2 s | 60 | One of Scholomance's bosses: **War Stomp**, **Knock Away**, **Strike**. Blows can't be interrupted |
+| Marduk Blackpool | 1150 | 24 | 1.1 s | 60 | One of Scholomance's bosses: **Shadow Bolt Volley**, **Cleave**, **Defiling Aura**. Blows can't be interrupted |
+| Vectus | 850 | 19 | 1.05 s | 60 | One of Scholomance's bosses: **Blast Wave**, **Flamestrike**, **Fire Shield**. Blows can't be interrupted |
+| Ras Frostwhisper | 1150 | 25 | 1.2 s | 60 | One of Scholomance's bosses: **Chill Nova**, **Frostbolt Volley**, **Knock Away**. Blows can't be interrupted |
+| Instructor Malicia | 850 | 19 | 1.05 s | 60 | One of Scholomance's bosses: **Corruption**, **Call of the Grave**, **Flash Heal**. Blows can't be interrupted |
+| Doctor Theolen Krastinov | 1150 | 24 | 1.1 s | 60 | One of Scholomance's bosses: **Rend**, **Backhand**, **Enrage**. Blows can't be interrupted |
+| Lorekeeper Polkelt | 1150 | 25 | 1.2 s | 60 | One of Scholomance's bosses: **Corrosive Acid**, **Noxious Catalyst**, **Volatile Infection**. Blows can't be interrupted |
+| The Ravenian | 1250 | 28 | 1.4 s | 60 | One of Scholomance's bosses: **Trample**, **Sundering Cleave**, **Knock Away**. Blows can't be interrupted |
+| Lord Alexei Barov | 1150 | 24 | 1.1 s | 60 | One of Scholomance's bosses: **Immolate**, **Veil of Shadow**. Blows can't be interrupted |
+| Lady Illucia Barov | 850 | 19 | 1.05 s | 60 | One of Scholomance's bosses: **Shadow Shock**, **Curse of Agony**, **Silence**. Blows can't be interrupted |
+| The Unforgiven | 1150 | 22 | 1.05 s | 60 | One of Stratholme Main Gate's bosses: **Frost Nova**, **Frost Armor**. Blows can't be interrupted |
+| Timmy the Cruel | 950 | 21 | 0.95 s | 60 | One of Stratholme Main Gate's bosses: **Ravenous Claw**, **Thrash**, **Enrage**. Blows can't be interrupted |
+| Cannon Master Willey | 1150 | 24 | 1.1 s | 60 | One of Stratholme Main Gate's bosses: **Shoot**, **Knock Away**, **Pummel**, **Call Riflemen**. Blows can't be interrupted |
+| Malor the Zealous | 1150 | 24 | 1.1 s | 60 | One of Stratholme Main Gate's bosses: **Ground Smash**, **Head Crack**, **Holy Light**. Blows can't be interrupted |
+| Archivist Galford | 850 | 19 | 1.05 s | 60 | One of Stratholme Main Gate's bosses: **Fire Nova**, **Pyroblast**, **Burning Winds**. Blows can't be interrupted |
+| Baroness Anastari | 1150 | 25 | 1.2 s | 60 | One of Stratholme Service Entrance's bosses: **Banshee Wail**, **Banshee Curse**, **Silence**. Blows can't be interrupted |
+| Nerub'enkan | 1300 | 26 | 1.1 s | 60 | One of Stratholme Service Entrance's bosses: **Encasing Webs**, **Pierce Armor**, **Raise Undead Scarab**. Blows can't be interrupted |
+| Maleki the Pallid | 850 | 19 | 1.05 s | 60 | One of Stratholme Service Entrance's bosses: **Frostbolt**, **Ice Tomb**, **Drain Life**. Blows can't be interrupted |
+| Magistrate Barthilas | 1250 | 28 | 1.4 s | 60 | One of Stratholme Service Entrance's bosses: **Draining Blow**, **Crowd Pummel**, **Furious Anger**. Blows can't be interrupted |
+| Ramstein the Gorger | 1250 | 28 | 1.4 s | 60 | One of Stratholme Service Entrance's bosses: **Trample**, **Knockout**, **Flurry**. Blows can't be interrupted |
 | Nefarian | 2800 | 40 | 1.35 s | 60 | Blackwing Lair's guardian: **Shadow Flame**, **Bellowing Roar**, **Veil of Shadow**, **The Bone Constructs** (4 run in at 20% health). Blows can't be interrupted |
 | Onyxia | 2700 | 39 | 1.35 s | 60 | Onyxia's Lair's guardian: **Deep Breath**, **Wing Buffet**, **Bellowing Roar**, **Onyxian Whelps** (6 run in at 65%, 40% health). Blows can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |

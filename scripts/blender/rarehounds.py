@@ -11,6 +11,7 @@
 #   corehound   the Molten Core's: two heads on one vast pair of shoulders, falling away to low haunches; slabs of
 #               charred rock over molten flesh, black claws, teeth like a trap, a mane of fire down the back.
 #
+#   immolthar   Dire Maul's: the core hound's body in midnight blue, one eye in each brow and seven more on stalks.
 #   python scripts/blender/rarehounds.py <Wolf.gltf> <out dir> <form>
 # writes <out>/<form>.glb, <form>.blend and <form>_texture.png. (Brief: mobs/rarebodies/reference-brief.md, models branch.)
 import bpy, math, sys, os, random
@@ -21,7 +22,8 @@ from elemkit import V, Part, BODY, EYE, rgb, mix, ss
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 OUT, FORM = os.path.abspath(args[1]), args[2]
 NAME = FORM; MAG, CHR = FORM == 'magmadar', FORM == 'chromaggus'     # (the raids' two great core hounds, armoured)
-if MAG or CHR: FORM = 'corehound'
+IMM = FORM == 'immolthar'     # (Dire Maul's: one great eye a head, and more on stalks over his shoulders)
+if MAG or CHR or IMM: FORM = 'corehound'
 assert FORM in ('fox', 'mastiff', 'heckler', 'corehound')
 FOX, MAS, HEC, CORE = (FORM == f for f in ('fox', 'mastiff', 'heckler', 'corehound')); IRON, HORNS = 13, 14
 R = random.Random(7)
@@ -109,11 +111,14 @@ def head(H, HF, HS, turn=0):
     o = K.to_mesh(ho, f'head{len(HEADS)}', voxel=.014, ratio=.13 if not CORE else .1, smooth_it=2); K.rigid(o, 'Head')
     for a in o.data.attributes['pid'].data: a.value = HEAD
     parts.append(o); ht = K.surface([o]); W = {'fox': 1, 'mastiff': 1.15, 'heckler': 1.1, 'corehound': 1.25}[FORM]
+    if IMM:
+        c = hp(.5, 0, .13); K.ellipsoid(bits, c, (.17 * HS, .13 * HS, .17 * HS), EYE, 'Head', rot=HQ, seg=12, rings=8, g=1); K.ellipsoid(bits, c + (HF * .115 + UP * .04) * HS, (.028 * HS, .05 * HS, .11 * HS), NOSE, 'Head', rot=HQ, seg=8, rings=6)
+        for a in range(-3, 4): K.tongue(bits, c + (UP * math.cos(a * .5) + SD * math.sin(a * .5)) * .16 * HS - HF * .1 * HS, UP * math.cos(a * .5) + SD * math.sin(a * .5) - HF * .2, (.34 - .03 * abs(a)) * HS, .06 * HS, PLATE, 'Head', bend=-HF, bendk=.4, sides=6, rings=4)
     for s in (1, -1):
         e, r = {'fox': (.27, .026), 'mastiff': (.3, .03), 'heckler': (.32, .036), 'corehound': (.3, .05)}[FORM]; d = (SD * s * (1 if not MAS else .55) + HF * (.45 if not MAS else .9) + UP * .3).normalized()
         loc, n = K.hit(ht, hp(e, (.08 if not MAS else .15) * s * W, .05 if not MAS else .035) + d, -d)
         if loc and MAS: loc -= n * .012 * HS
-        if loc: K.ellipsoid(bits, loc, (r * .9 * HS, r * 1.5 * HS, r * HS), EYE, 'Head', rot=HQ, seg=8, rings=6, g=1)
+        if loc and not IMM: K.ellipsoid(bits, loc, (r * .9 * HS, r * 1.5 * HS, r * HS), EYE, 'Head', rot=HQ, seg=8, rings=6, g=1)
         for f, x, L, up in teeth:
             if up > 0: K.tongue(bits, hp(f, x * s * (.9 if f < .7 else .7), -.05 if CORE or HEC else -.085), -UP + HF * .1, L * HS, .03 * HS, TOOTH, 'Head', sides=6, rings=4)
             else: K.tongue(bits, hp(f - .06, x * s * .85, -.32 if CORE else -.29 if HEC else -.19), UP + SD * s * .15, L * .85 * HS, .028 * HS, TOOTH, 'Head', sides=6, rings=4)
@@ -132,7 +137,7 @@ def head(H, HF, HS, turn=0):
     if MAS: K.ellipsoid(bits, hp(.475, 0, -.015), (.15, .08, .1), NOSE, 'Head', seg=12, rings=7)
     if CORE:
         K.ellipsoid(bits, hp(.34, 0, -.19), (.14 * HS, .36 * HS, .1 * HS), MOUTH, 'Head', rot=HQ, seg=10, rings=6)
-        for k, (f, u, L) in enumerate(((.5, .12, .26), (.26, .17, .34), (.0, .28, .42))): K.tongue(bits, hp(f, 0, u - .03), UP * .55 - HF * .9, L * HS, .15 * HS, PLATE, 'Head', bend=-HF, bendk=.3, sides=7, rings=5, flat=.5)
+        for k, (f, u, L) in enumerate(((.5, .12, .26), (.26, .17, .34), (.0, .28, .42)) if not IMM else ()): K.tongue(bits, hp(f, 0, u - .03), UP * .55 - HF * .9, L * HS, .15 * HS, PLATE, 'Head', bend=-HF, bendk=.3, sides=7, rings=5, flat=.5)
 if CORE:
     for s in (1, -1): head(V((.6 * s, -1.9, 2.12)) if NAME == 'corehound' else V((.68 * s, -1.85, 2.0)), V((.3 * s, -.95, -.26)), 1.35 if NAME == 'corehound' else 1.62)
 else: head(J[3], FACE, 1.42 if FOX else 1.42)
@@ -173,10 +178,22 @@ if CORE:
         for y, z, bone in ((-.9, 1.25, 'FrontUpperLeg'), (.75, 1.2, 'BackUpperLeg'), (-1.0, .55, 'FrontLowerLeg'), (1.05, .6, 'BackLowerLeg')):
             loc, n = K.hit(bt, V((LX * s + 2 * s, y - .5, z)), V((-s, .25, 0)))
             if loc: K.tongue(bits, loc - n * .1, n * .5 + V((0, .1, .85)), .5, .24, PLATE, f'{bone}.{"L" if s > 0 else "R"}', bend=V((s, 0, 0)), bendk=.3, sides=7, rings=5, flat=.5, profile=lambda t: 1 - t ** 2.2)
-    for k in range(15):
+    for k in range(15 if not IMM else 0):
         t = k / 14; y = -1.5 + 2.1 * t; loc, _ = K.hit(bt, V((0, y, 4)), V((0, 0, -1)))
         if not loc: continue
         for x in ((0,) if k % 2 else (-.13, .13)): K.tongue(fire, loc + V((x, 0, -.08)), V((x * 1.8, .45 + .3 * t, 1)), (.8 - .4 * t) * R.uniform(.85, 1.15), .15, MANE, near(loc), bend=V((0, 1, .2)), bendk=.5, sides=6, rings=6, flat=.6, profile=lambda q: max(.05, .75 + 1.1 * q - 1.85 * q * q))
+if IMM:
+    for i, (a, L, y) in enumerate(((0, .95, -1.0), (.45, 1.0, -1.05), (-.45, 1.0, -1.05), (.85, .95, -.95), (-.85, .95, -.95), (1.25, .8, -.85), (-1.25, .8, -.85))):      # the stalks, fanned over his shoulders, an eye on the end of each
+        d = V((math.sin(a), 0, math.cos(a))); loc, _ = K.hit(bt, V((0, y, 1.75)) + d * 3, -d)
+        if not loc: continue
+        P0 = loc - d * .15; P1 = P0 + (d * .8 + V((0, .15, .45))) * L * .42; P2 = P1 + (d * .45 + V((0, -.45, .55))) * L * .42
+        C = [P0.lerp(P1, t).lerp(P1.lerp(P2, t), t) for t in [k / 9 for k in range(10)]]; vs = []
+        for k, p in enumerate(C): u, w = K.frame((C[min(k + 1, 9)] - C[max(k - 1, 0)]).normalized()); vs += [p + (u * math.cos(math.tau * j / 8) + w * math.sin(math.tau * j / 8)) * (.1 - .004 * k) for j in range(8)]
+        bits.add(vs, [(k * 8 + j, k * 8 + (j + 1) % 8, k * 8 + 8 + (j + 1) % 8, k * 8 + 8 + j) for k in range(9) for j in range(8)], TAIL, [k / 9 for k in range(10) for _ in range(8)], ['Torso3'] * 80)
+        K.ellipsoid(bits, P2, (.17, .17, .17), TAIL, 'Torso3', seg=10, rings=7); K.ellipsoid(bits, P2 + V((0, -.07, 0)), (.13, .13, .13), EYE, 'Torso3', seg=10, rings=7, g=1); K.ellipsoid(bits, P2 + V((0, -.185, 0)), (.024, .03, .085), NOSE, 'Torso3', seg=6, rings=5)
+    for s, x in ((1, 'L'), (-1, 'R')):
+        up_, dn_ = V((LX * s, -.9, 1.02)), V((LX * s, -.98, .4)); ax = (up_ - dn_).normalized()
+        N.ring(bits, dn_ + ax * .3, ax, .37, .5, .06, IRON, f'FrontLowerLeg.{x}', sides=12, bulge=.02); N.ring(bits, dn_ + ax * .52, ax, .39, .1, .1, IRON, f'FrontLowerLeg.{x}', sides=12); N.ring(bits, dn_ + ax * .02, ax, .39, .12, .09, HORNS, f'FrontLowerLeg.{x}', sides=12)
 if MAG or CHR:
     T = lambda c, d, L, w, bone, **k: K.tongue(bits, V(c), V(d), L, w, HORNS, bone, **{'sides': 7, 'rings': 7, 'profile': lambda t: 1 - t ** 1.5, **k})
     for i, (H, HF, UP, SD, HS) in enumerate(HEADS):
@@ -200,7 +217,7 @@ if MAG or CHR:
         for i in range(9): N.ring(bits, V((0, -1.75 - .012 * i * i, 1.75 - .13 * i)), V((i % 2, 1 - i % 2, .1)), .05, .05, .035, IRON, 'Torso3', sides=8)
         for k in range(8): y = -1.2 + .26 * k; loc, _ = K.hit(bt, V((0, y, 4)), V((0, 0, -1))); loc and T(loc - V((0, 0, .06)), (0, .5, 1), .62 - .04 * k, .13, near(loc))
 parts.append(bits.build())
-if CORE and not CHR: parts.append(fire.build())
+if CORE and not CHR and not IMM: parts.append(fire.build())
 
 def paint(P):
     n1, n2 = P.noise(2.5), P.noise(7.0, 2, 4); hh = P.pid == HEAD
@@ -237,8 +254,11 @@ def paint(P):
     c1 = np.abs(np.sin(P.noise(2.6, 4, 5) * 17)); crack = ss(.34 if not MAG else .62, .08, c1); col = P.hide(deep, rock, lit, 4.0); col = mix(col, hot * np.ones_like(col), crack * .95); col = mix(col, gold * np.ones_like(col), ss(.12, .0, c1) * .8)
     col = mix(col, hot * (.7 + .5 * n1), ss(-.1, -.75, P.up) * .65)
     if CHR: rock, lit, deep = rgb(60, 26, 21), rgb(106, 54, 38), rgb(22, 10, 11); col = P.hide(deep, rock, lit, 4.0) * (.8 + .4 * n2); col = mix(col, rgb(30, 27, 25) * P.occ, ss(.5, .75, n1) * .6); col = mix(col, rgb(136, 72, 44) * P.occ, ss(-.2, -.8, P.up) * .5)
+    if IMM:
+        rock, lit, deep = rgb(36, 40, 62), rgb(74, 80, 112), rgb(12, 14, 26); col = P.hide(deep, rock, lit, 4.0) * (.8 + .4 * n2); col = mix(col, rgb(176, 112, 116) * P.occ, ss(-.1, -.7, P.up) * ss(.9, 1.2, P.z) * .85); one_ = np.ones_like(col)
+        return P.layer(col, [(TAIL, P.hide(deep, rock, lit, 5.0)), (HEAD, col), (PLATE, P.horn(rgb(84, 76, 70), rgb(166, 152, 134), rgb(224, 212, 190))), (TOOTH, mix(rgb(170, 140, 100), rgb(250, 236, 204), P.g)), (MOUTH, rgb(190, 60, 70) * one_), (NOSE, rgb(16, 6, 8) * one_), (CLAW, mix(rgb(60, 48, 34), rgb(160, 140, 104), P.g)), (EYE, mix(rgb(220, 40, 10), rgb(255, 130, 40), ss(-.4, .8, P.up)) * one_), (IRON, P.metal(rgb(56, 52, 78), rgb(176, 172, 200))), (HORNS, rgb(255, 96, 40) * one_)])
     plate = mix(deep, rock, ss(.0, .5, P.g)); plate = mix(plate, lit, ss(.5, 1, P.g) * .55 + .35 * np.clip(P.up, 0, 1)); plate = mix(plate, hot if not CHR else rock, ss(.22, .0, P.g) * .7) * (.85 + .3 * n2)
     fl = mix(mix(rgb(196, 34, 10), rgb(255, 136, 22), ss(0, .42, P.g)), rgb(255, 232, 100), ss(.35, .85, P.g))
     return P.layer(col, [(TAIL, col), (HEAD, col), (PLATE, plate), (MANE, fl), (TOOTH, mix(rgb(120, 92, 70), rgb(244, 226, 190), P.g)), (MOUTH, mix(rgb(130, 24, 8), hot, .5) * np.ones_like(col)), (CLAW, mix(rgb(24, 20, 22), rgb(96, 84, 80), P.g)), (EYE, (rgb(255, 226, 90) if not CHR else rgb(214, 255, 60)) * np.ones_like(col)),
                          (IRON, P.metal(rgb(52, 46, 48), rgb(168, 156, 152)) if MAG else P.metal(rgb(110, 48, 20), rgb(236, 146, 82))), (HORNS, P.horn(rgb(28, 22, 22), rgb(96, 82, 76), rgb(170, 150, 136)) if MAG else P.horn(rgb(66, 24, 14), rgb(164, 78, 42), rgb(232, 158, 108)))])
-N.finish(NAME, parts, paint, glow=(EYE,) if CHR else (EYE, MANE, MOUTH) if CORE else (EYE,) if FORM == 'fox' else (), strength=.5)
+N.finish(NAME, parts, paint, glow=(EYE, HORNS) if IMM else (EYE,) if CHR else (EYE, MANE, MOUTH) if CORE else (EYE,) if FORM == 'fox' else (), strength=.5)
