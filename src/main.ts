@@ -1052,7 +1052,7 @@ async function start() {
     return { tell: own(said.tell), wait: own(said.wait), done: own(said.done) };
   };
   // (The count is its own span, so the quest log can make it pop as it ticks up.)
-  const goalLine = (q: QuestDef, have: number, g?: Giver) => q.id === 'trainer' || q.id === 'talents' ? `Visit ${hall().name}` : q.id === 'market' ? 'Visit market' : q.kind === 'deliver' ? `Deliver to ${g?.dest ? contactOf(g.where, g.dest, side()).name : 'them'}` : q.kind === 'boss' ? `${q.item} slain: <i class="n">${have}</i>/1` : `${q.items}: <i class="n">${Math.min(have, q.need)}</i>/${q.need}`;
+  const goalLine = (q: QuestDef, have: number, g?: Giver) => q.id === 'trainer' ? `Visit ${hall().name}` : q.id === 'market' ? 'Visit market' : q.kind === 'deliver' ? `Deliver to ${g?.dest ? contactOf(g.where, g.dest, side()).name : 'them'}` : q.kind === 'boss' ? `${q.item} slain: <i class="n">${have}</i>/1` : `${q.items}: <i class="n">${Math.min(have, q.need)}</i>/${q.need}`;
   /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
   let riftHop: string | null = null; // (just stepped through a portal: what to call where it leads, till it's shown)
   let pendingRift: Input['rift'] = null, pendingTrade: Input['trade'] = null;

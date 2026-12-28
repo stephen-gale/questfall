@@ -245,6 +245,8 @@ Nothing here can be won, missed or got in the way of (Steve 2026-12-27; who and 
   gate, gold **!**; `HERALD` in `town.ts`, `WARDEN` in `story.ts`, the city's one quest giver) offers **A Letter for
   Goldshire** (`letter`): the letter above, back to Goldshire by the road through the gate or by gryphon (taking no room in
   the log). The Marshal has more work once you're back (his part 3 on). Neither quest is ever offered by a zone (`off`).
+  **Visits in the city**: the first set of three handed in at a board puts **Visit Your Trainer** in your quests, and after that a set does only once you've gone **4 levels** without
+  opening your trainer's building (`TRAINER_CALL`, Steve 2026-12-28); a set handed in with the bag full puts a visit to the market there. Opening the building does it.
   **Rewards to choose** (WoW's): every quest offers **3 items** (`CHAIN.rewards`), rolled when it's offered and shown on its
   card from the start under "Reward options:", none picked (icons with the green ▲ or red ▼ against what's worn; tap one to see it, again to close it, with how it changes your stats against what's worn in its slot, as the bag shows it: "vs" the worn piece, a column per hand for a one-hander), of your own class, each a
   different kind of piece where it can be (pieces you're missing likelier, as drops), always greens (Steve 2026-12-18: blues come only from mobs).

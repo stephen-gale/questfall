@@ -394,7 +394,6 @@ export const STORY: Partial<Record<QuestId, [string, string]>> = {
   letter: ['Back from your trainer, {name}? Good. Goldshire still needs every {class} it can get, and the Marshal will have more work for you. The gryphon master by the south wall will fly you there.', 'Back already, {name}! The Marshal will be glad to see you.'],
   trainer: ['Your trainer in {city} will teach you more, {name}. Go and see them.', ''],
   // Last Stand's errands in the city between bounties.
-  talents: ['You\'ve a talent point to spend, {name}. Your trainer\'s in {city}.', ''],
   market: ['Your bags are full, {name}. Sell at the market in {city}.', ''],
   // Beasts' parts.
   pelts: ['The wolves have grown bold this season. They walked straight past the watch last week and left with a ham. Bring me their pelts, {class}. The tanner will make good use of them, and we\'ll all sleep easier.', 'Fine grey pelts, these. The tanner\'s already arguing with himself about hats.'],
