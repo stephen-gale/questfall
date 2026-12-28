@@ -2232,7 +2232,7 @@ export class View {
         if (v.gave?.how === 'parry' && moveOf(f, '1H_Melee_Attack_Slice_Diagonal')) { // (its own blade across yours, on the move or not)
           const clip = d.clipAttack.startsWith('2H') ? '2H_Melee_Attack_Slice' : '1H_Melee_Attack_Slice_Diagonal', time = 0.24 + v.gave.t;
           if (moved > 0.5) runAndScrub(f, c.run, c.runScale, clip, time, 0.06); else scrub(f, clip, time, 0.06);
-        } else if (moved > 0.5) this.stride(v, moved, c);
+        } else if (moved > (e.march ? 0.15 : 0.5)) this.stride(v, moved, c, e.state === 'idle' && !!(e.march || e.wander)); // (slowing for one behind, a patrol still walks)
         else if (v.turned && !ALOFT.has(v.type) && (v.gait?.walk || v.gait?.run) && d.speed > 0) { v.pace = 0; loop(f, walkOf(f, c), 0.12, Math.max(PIVOT.least, Math.min(PIVOT.most, (v.turning ?? 0) * PIVOT.pace))); }
         else if (v.roarT < ROAR && moveOf(f, 'Taunt')) scrub(f, 'Taunt', v.roarT / ROAR * moveOf(f, 'Taunt')!.getClip().duration, 0.12);
         else loop(f, clipFor(v.ways) ?? v.idle, 0.2);
@@ -2242,10 +2242,10 @@ export class View {
   }
 
   /** Going at `speed` m/s: its run, or its walk where that suits the pace, played so its feet hold the ground. */
-  private stride(v: { fig: Figure; pace: number; gait: Gait | null; type: EnemyType }, speed: number, c = CLIPS[v.type]) {
+  private stride(v: { fig: Figure; pace: number; gait: Gait | null; type: EnemyType }, speed: number, c = CLIPS[v.type], easy = false) {
     const f = v.fig;
     v.pace = v.pace ? v.pace + (speed - v.pace) * 0.12 : speed;
-    const go = v.gait && goAt(v.gait, f.tall, v.pace);
+    const go = v.gait && goAt(v.gait, f.tall, v.pace, easy);
     if (!go) { loop(f, c.run, 0.15, c.runScale * Math.max(0.45, Math.min(1.6, speed / ENEMIES[v.type].speed))); return; }
     const clip = go.way === 'run' ? c.run : go.way === 'jog' ? 'Jogging' : walkOf(f, c);
     loop(f, clip, 0.2, Math.max(go.rate, go.way === 'run' ? Math.min(0.6, c.runScale) : 0)); // (never so slow a run that it floats)

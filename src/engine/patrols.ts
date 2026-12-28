@@ -6,7 +6,7 @@ import { contactAt } from './errands';
 import { riftSpot } from './packs';
 import { rand } from './rng';
 import { inTown } from './town';
-import { ENEMIES, lives, NODE, PASSIVE, PATROL } from './tuning';
+import { ENEMIES, lives, NODE, PASSIVE, PATROL, strollOf } from './tuning';
 import type { Vec } from './types';
 import { CELL, cellProps, nearRoad, standable, type CampDef, type Zone } from './world';
 
@@ -83,7 +83,7 @@ function layBeat(z: Zone, seed: number, def: CampDef): Patrol | null {
     if (soft.every((p, k) => !k || open(soft[k - 1], p))) best = soft;
   }
   const far = [0]; for (let k = 1; k < best.length; k++) far.push(far[k - 1] + gap(best[k - 1], best[k]));
-  return { pts: best, far, long: far[far.length - 1], speed: Math.min(PATROL.speed, d.speed * 0.7), side, row, post: far[best.reduce((n, p, k) => (gap(p, def) < gap(best[n], def) ? k : n), 0)] };
+  return { pts: best, far, long: far[far.length - 1], speed: Math.min(strollOf(def.enemies[0]), d.speed * 0.7), side, row, post: far[best.reduce((n, p, k) => (gap(p, def) < gap(best[n], def) ? k : n), 0)] };
 }
 
 /** Once there and back, m, each end's stop counted as the ground they'd have covered. */

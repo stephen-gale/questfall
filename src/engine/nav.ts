@@ -195,7 +195,7 @@ export function detour(z: Zone, from: Vec, to: Vec): Vec {
 }
 
 // The city: no areas or paths worth following, only its houses, walls and trees to go round. A grid of where a body fits.
-const TOWN_STEP = 0.75, TOWN_BODY = 0.55; // (m between its points; a body and a hand's width)
+const TOWN_STEP = 0.5, TOWN_BODY = 0.5; // (m between its points; a body and a hand's width)
 interface TownGrid { x0: number; z0: number; w: number; h: number; open: Uint8Array }
 const townGrids = new WeakMap<Zone, TownGrid>();
 function townGrid(z: Zone, seed: number): TownGrid {
@@ -212,7 +212,7 @@ export function townWay(z: Zone, seed: number, from: Vec, targets: Vec[], ahead:
   const g = townGrid(z, seed), at = (k: number): Vec => ({ x: g.x0 + k % g.w * TOWN_STEP, z: g.z0 + Math.floor(k / g.w) * TOWN_STEP });
   /** The open point nearest a place (its own, or just by it: a door is in its house's wall). */
   const by = (p: Vec) => { const cx = Math.round((p.x - g.x0) / TOWN_STEP), cz = Math.round((p.z - g.z0) / TOWN_STEP); let best = -1, bd = Infinity;
-    for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) { const x = cx + i, y = cz + j; if (x < 0 || y < 0 || x >= g.w || y >= g.h || !g.open[y * g.w + x]) continue; const d = dist(at(y * g.w + x), p); if (d < bd) { bd = d; best = y * g.w + x; } }
+    for (let i = -8; i <= 8; i++) for (let j = -8; j <= 8; j++) { const x = cx + i, y = cz + j; if (x < 0 || y < 0 || x >= g.w || y >= g.h || !g.open[y * g.w + x]) continue; const d = dist(at(y * g.w + x), p); if (d < bd) { bd = d; best = y * g.w + x; } }
     return best; };
   const start = by(from), ends = new Map(targets.map(t => [by(t), t] as const)); ends.delete(-1);
   if (start < 0 || !ends.size) return null;
@@ -222,6 +222,14 @@ export function townWay(z: Zone, seed: number, from: Vec, targets: Vec[], ahead:
     const k = todo[i], x = k % g.w, y = Math.floor(k / g.w);
     if (ends.has(k)) { end = k; break; }
     for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dz, n = ny * g.w + nx; if (nx >= 0 && ny >= 0 && nx < g.w && ny < g.h && g.open[n] && prev[n] === -2) { prev[n] = k; todo.push(n); } }
+  }
+  // (The spot by its door shut in by what stands there: the nearest to it that can be got to.)
+  if (end < 0) {
+    let bd = Infinity;
+    for (const p of targets) for (let i = -9; i <= 9; i++) for (let j = -9; j <= 9; j++) {
+      const x = Math.round((p.x - g.x0) / TOWN_STEP) + i, y = Math.round((p.z - g.z0) / TOWN_STEP) + j, k = y * g.w + x; if (x < 0 || y < 0 || x >= g.w || y >= g.h || prev[k] === -2) continue;
+      const d = dist(at(k), p); if (d < bd) { bd = d; end = k; ends.clear(); ends.set(k, p); }
+    }
   }
   if (end < 0) return null;
   const free = (p: Vec) => { const k = Math.round((p.z - g.z0) / TOWN_STEP) * g.w + Math.round((p.x - g.x0) / TOWN_STEP); return !!g.open[k]; };

@@ -129,8 +129,9 @@ export const turnsOf = (type: EnemyType) => ENEMIES[type].clipAttack === 'Spellc
 /** How far a run dips into the ground `u` (0 to 1) of the way through it. */
 export const dipAt = (g: Gait, u: number) => { if (!g.dips) return 0; const x = u * g.dips.length, i = Math.floor(x) % g.dips.length; return g.dips[i] + (g.dips[(i + 1) % g.dips.length] - g.dips[i]) * (x % 1); };
 /** Which way to go at `speed` m/s, and how fast to play it so the feet hold the ground: the one that needs changing least.
- *  `tall`: the figure's height, m. Null: it flies or slides, and has no stride to keep. */
-export function goAt(g: Gait, tall: number, speed: number): { way: 'walk' | 'jog' | 'run'; rate: number } | null {
+ *  `tall`: the figure's height, m. `easy`: only ever its walk, if it has one, and never hurried. Null: it flies or slides, and has no stride to keep. */
+export function goAt(g: Gait, tall: number, speed: number, easy = false): { way: 'walk' | 'jog' | 'run'; rate: number } | null {
+  if (easy && g.walk) return { way: 'walk', rate: Math.max(0.4, Math.min(1.35, speed / (g.walk * tall))) };
   let best: { way: 'walk' | 'jog' | 'run'; rate: number } | null = null, off = Infinity;
   for (const way of ['walk', 'jog', 'run'] as const) {
     if (!g[way]) continue;

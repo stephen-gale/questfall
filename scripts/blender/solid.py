@@ -26,6 +26,7 @@ def solid(path):
             m = int(max(np.linalg.norm(b - a), np.linalg.norm(c - a), np.linalg.norm(c - b)) / (STEP * 0.7)) + 2
             u, v = np.meshgrid(np.linspace(0, 1, m), np.linspace(0, 1, m)); k = u + v <= 1.0001; p = a + u[k][:, None] * (b - a) + v[k][:, None] * (c - a)
             p = p[(p[:, 1] > LOW) & (p[:, 1] < HIGH)]; i = ((p[:, [0, 2]] + HALF) / STEP).astype(int); i = i[((i >= 0) & (i < N)).all(1)]; hit[i[:, 0], i[:, 1]] = True
+    if not hit.any(): return [] # (all of it under your knees or over your head)
     # Whatever a body 0.45 m round can't get to from outside is as good as solid.
     wide = nd.distance_transform_edt(~hit) * STEP > 0.45; lab, _ = nd.label(wide); free = nd.distance_transform_edt(lab != lab[0, 0]) * STEP <= 0.45
     full = ~free; left = full.copy(); deep = nd.distance_transform_edt(full) * STEP; X, Z = np.meshgrid(np.arange(N), np.arange(N), indexing='ij'); out = []

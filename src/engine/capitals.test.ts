@@ -1,10 +1,11 @@
 // The capitals besides Stormwind and Orgrimmar (docs/capitals.md): each works like home, and flying between them changes nothing else.
 import { describe, expect, it } from 'vitest';
-import { capitalModel, CODE, hallAt, outOfCapital, TRAINERS } from './capitals';
+import { capitalModel, CODE, hallAt, outOfCapital, TRAINERS, wardOf } from './capitals';
 import { CLASSES } from './loot';
+import { townWay } from './nav';
 import { capitals, newGame, step, trainerOf } from './sim';
 import { CITIES, CITY_LABEL, cityless, cityOf, seedFor, sideOf, withCity, type Capital, type City } from './sides';
-import { doorOf, offWalls, segDist, trainerPiece, twin } from './town';
+import { doorOf, offWalls, trainerPiece, twin } from './town';
 import { USE } from './tuning';
 import type { Faction } from './sides';
 import { idle } from './testkit';
@@ -37,18 +38,8 @@ describe('a seed\'s capital', () => {
   it('is its side\'s first if it isn\'t its side\'s', () => { expect(cityOf(withCity(seedFor(1, 'horde'), 'ironforge'))).toBe('orgrimar'); });
 });
 
-describe('Stormwind\'s lamps', () => {
-  it('stand in pairs, one straight across the street from the other (Steve 2026-12-27)', () => {
-    const t = zone(zoneSeed(home('alliance', 'kingsreach'), 'town')).town!, lamps = t.pieces.filter(p => p.kind === 'lm_kr_lamp'), is = (q: { x: number; z: number }) => lamps.some(p => Math.hypot(p.x - q.x, p.z - q.z) < 0.1);
-    expect(lamps.length).toBeGreaterThan(24);
-    // (But across the square's own rows, where it would stand in the square.)
-    const paved = (q: { x: number; z: number }) => t.streets.some(([a, b]) => segDist(q, a, b) < 1.9);
-    for (const p of lamps) { const over = t.streets.flatMap(([a, b]) => twin(p, a, b) ?? []); expect(over.length).toBeGreaterThan(0); for (const q of over) expect(is(q) || paved(q), `${p.x - t.x}, ${p.z - t.z}`).toBe(true); expect(over.some(is)).toBe(true); }
-  });
-});
-
-describe('the other cities\' lamps', () => {
-  const at = SIDES.flatMap(side => CITIES[side].filter(c => c !== 'kingsreach').map(c => [side, c] as const));
+describe('the cities\' lamps', () => {
+  const at = SIDES.flatMap(side => CITIES[side].map(c => [side, c] as const));
   it.each(at)('are never odd ones (%s, %s): across a street, either side of a door or of the city\'s middle', (side, c) => {
     const t = zone(zoneSeed(home(side, c), 'town')).town!, lamps = t.pieces.filter(p => /_(lamp|brazier|lantern)$/.test(p.kind)), is = (q: { x: number; z: number }) => lamps.some(p => Math.hypot(p.x - q.x, p.z - q.z) < 0.2);
     for (const p of lamps) {
@@ -59,11 +50,11 @@ describe('the other cities\' lamps', () => {
 });
 
 describe('the trainers\' halls', () => {
-  // (halls.json is what stands in Stormwind and Orgrimmar, so a hall made bigger there is made bigger everywhere.)
+  // (halls.json is what stands in Stormwind and Orgrimmar, and so everywhere.)
   it.each(SIDES)("are the %s's first city's own buildings, the same size and just as solid, wherever its halls stand (Steve 2026-12-27)", side => {
     const { pieces } = zone(zoneSeed(home(side, CITIES[side][0]), 'town')).town!, r2 = (v: number) => Math.round(v * 100) / 100 + 0;
     for (const [k, h] of Object.entries(TRAINERS[side])) {
-      const i = pieces.findIndex(p => p.kind === h.kind), p = pieces[i], c = Math.cos(p?.rot), s = Math.sin(p?.rot), solid: number[][] = []; expect(p, k).toBeTruthy();
+      const i = pieces.findIndex(p => p.kind === h.kind || hallAt(p.kind)?.hall === h), p = pieces[i], c = Math.cos(p?.rot), s = Math.sin(p?.rot), solid: number[][] = []; expect(p, k).toBeTruthy();
       const add = (q: { x: number; z: number; r: number }) => { const x = q.x - p.x, z = q.z - p.z; solid.push([r2(x * c - z * s), r2(x * s + z * c), r2(q.r)]); };
       if (p.r) add(p); for (let n = i + 1; pieces[n]?.kind === '_wall'; n++) add(pieces[n]);
       const d = doorOf(p, 0); expect([p.scale, p.sy, Math.hypot(d.x - p.x, d.z - p.z)].map(v => v && r2(v)), k).toEqual([h.scale, h.sy, h.door].map(v => v && r2(v))); expect(solid, k).toEqual(h.solid);
@@ -88,6 +79,16 @@ describe('the flight master', () => {
   });
 });
 
+describe('Stormwind (Steve 2026-12-28: "Ensure stormwind looks like stormwind")', () => {
+  const t = zone(zoneSeed(home('alliance', 'kingsreach'), 'town')).town!, there = walked(zoneSeed(home('alliance', 'kingsreach'), 'town'));
+  it('has every district WoW has, each to be walked to, and what each is known by in its own', () => {
+    const IN: Record<string, string[]> = { valley: ['lm_sw_turalyon', 'lm_sw_khadgar', 'lm_sw_alleria', 'lm_sw_kurdran', 'lm_sw_danath'], trade: ['lm_sw_bank', 't_home_rose_sw', 't_market_sw', 't_blacksmith_sw', 't_meeting_stone'], cathedral: ['lm_sw_cathedral', 'lm_sw_cityhall', 't_church_asw'],
+      dwarven: ['lm_sw_forge', 'lm_sw_tram', 't_archery_asw'], keep: ['lm_sw_keep', 't_library_asw'], oldtown: ['lm_sw_si7', 'lm_sw_champions', 't_barracks_asw', 't_tavern_asw'], mage: ['t_sanctum_asw', 't_hall_asw', 't_home_recluse_sw'], park: ['lm_sw_lionsrest', 't_grove_asw'], harbour: ['lm_sw_lion', 'lm_sw_ship'] };
+    for (const [ward, kinds] of Object.entries(IN)) for (const k of kinds) { const p = t.pieces.find(q => q.kind === k)!; expect(p, k).toBeTruthy(); expect(wardOf('kingsreach', p.x - t.x, p.z - t.z), k).toBe(ward); if (!/ship|khadgar|alleria|kurdran|danath/.test(k)) expect(there(p, 12), k).toBe(true); }
+    expect(t.pieces.some(p => p.kind === 'lm_sw_stockade')).toBe(true); expect(t.folk.filter(f => f.job === 'guard').length).toBeGreaterThanOrEqual(10); // (its guards, at the great doors and walking the streets: Steve 2026-12-27)
+  });
+});
+
 describe.each(ALL)("%s's %s", (side, c) => {
   const seed = zoneSeed(home(side, c), 'town'), t = zone(seed).town!, there = walked(seed);
   it("has every class's hall, the stone, the market, the smithy, the inn and the flight master, each to be walked to", () => {
@@ -99,6 +100,10 @@ describe.each(ALL)("%s's %s", (side, c) => {
     }
     for (const k of ['t_meeting_stone', 't_market_', 't_blacksmith_', 't_tavern_', 't_library_']) { const p = t.pieces.find(q => q.kind.startsWith(k))!; expect(p, k).toBeTruthy(); expect(there(k === 't_meeting_stone' ? p : doorOf(p), 3.6), k).toBe(true); }
     expect(there(t.flight.at, 2.5)).toBe(true); expect(there(t.flight.land!, 1)).toBe(true);
+  });
+  it('has a way for the arrow to lead you from where you land to each trainer, shop and stone', () => {
+    const z = zone(seed), to = [...CLASSES.map(cls => trainerPiece(cls, c)), 't_market_', 't_blacksmith_', 't_tavern_', 't_library_', 't_meeting_stone'];
+    expect([...new Set(to)].filter(k => !townWay(z, seed, t.flight.land!, [doorOf(t.pieces.find(p => p.kind.startsWith(k))!)], 12))).toEqual([]);
   });
   it('lands you on open ground, nothing within 2.8 m but the flight master and his beast (Steve 2026-12-26)', () => {
     const f = t.flight, l = f.land; expect(Math.hypot(l.x - f.at.x, l.z - f.at.z)).toBeLessThan(6.1);

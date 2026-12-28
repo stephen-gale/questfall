@@ -19,6 +19,8 @@ export interface OpenCity {
   spots: Spot[]; bits: Spot[]; streets: [number, number][][]; folk: Folk[];
   start: [number, number]; gate: [number, number];
   flight: { at: [number, number]; face: number; land: [number, number]; roost: { at: [number, number]; face: number }; beast: Beast; flyer: string };
+  /** Its districts, each a rectangle (the first that holds a point is its): paved each their own way (ui/capitalLook.ts). */
+  wards?: [name: string, x0: number, z0: number, x1: number, z1: number][];
   /** Past this z the ground's shut though it's drawn open (a pass on out of a gate). */
   shut?: number;
 }

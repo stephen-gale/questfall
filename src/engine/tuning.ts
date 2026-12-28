@@ -156,16 +156,20 @@ export const ZONE_LEVEL: Record<ZoneId, number> = {
  *  road cell a disc `r` × the 4 m cell across, round its middle). Only one chasing you, or going home after, crosses one. */
 export const ROAD = { r: 0.85, clear: 1.5 };
 export const WANDER = { radius: 7, near: 0.35, speed: 1.1, wait: 2.5, waitMore: 5 }; // (each walk goes to a spot `near`..1 × radius from home)
+/** How fast a mob walks when nothing's the matter, pacing about its spot or on patrol, m/s: what its legs cover at an easy walk (Steve 2026-12-28: patrols'
+ *  "footsteps are too quick"). The short-legged go slower, or their feet would patter. */
+const SHORT_LEGS = new Set<EnemyType>(['imp', 'guardgnome', 'gnome', 'magegnome', 'radguard', 'sparkwright', 'plaguegnome', 'gundwarf', 'guarddwarf', 'ironguard', 'ironrunner', 'firebinder', 'irondwarf', 'goblin', 'goblincaster', 'gorilla', 'makrura', 'gorloc', 'mechagnome', 'ganarg', 'warboar']);
+export const strollOf = (t: EnemyType) => SHORT_LEGS.has(t) ? 0.6 : WANDER.speed;
 /** Those that settle now and then when left alone (Steve, 2026-12-27: "All"): one stay in so many (`share`) they keep where they are for `least` to `least + more` s, lying down or sat by the fire (what it looks like is habits.ts's). */
 export const RESTS = { share: 0.16, least: 16, more: 26, who: new Set<EnemyType>(['wolf', 'worg', 'canyonwolf', 'silvermane', 'fox', 'hyena', 'lion', 'lioness', 'tiger', 'panther', 'lynx', 'frostsaber', 'stag', 'talbuk', 'ram', 'zhevra',
   'bandit', 'woodbandit', 'footpad', 'banditmage', 'orc', 'orccaster', 'felorc', 'troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'sandtroll', 'icetroll', 'drakkari', 'tauren', 'taurencaster', 'gnoll', 'gnollbrute', 'gnollmystic', 'goblin', 'goblincaster', 'hobgoblin', 'quilboar',
   'vrykul', 'ironguard', 'firebinder', 'irondwarf', 'crusader', 'buccaneer', 'fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletminer', 'scarletpeasant', 'argent', 'durnholde', 'broken', 'gnome', 'wolvar']) };
 /** Patrols (Steve 2026-12-27: "Have mobs patrol like in wow"; patrols.ts): this `share` of the camps walk a beat, folk out in the zones, beasts
  *  that live `alone`, and a dungeon's or raid's packs (`deep`); a rare elite always does. Out `arm` m each way from their spot in legs of `leg` m, each
- *  bending up to half of `bend` rad either way, `least` m from end to end or they stay put. At WoW's walk (2.5 yards a second to your 7), standing `stop` s at each end; one
+ *  bending up to half of `bend` rad either way, `least` m from end to end or they stay put. At a stroll (`strollOf`), standing `stop` s at each end; one
  *  who has fallen behind catches up at `catch` × that, the rest slowing if he's over `lag` m off. Kept `apart` m from other mobs' spots (so one pull isn't always
  *  two), `boss` m from a boss, `door` m from a dungeon's way in and `town` m from a settlement, and off the roads (ROAD). */
-export const PATROL = { share: { folk: 0.3, alone: 0.15, deep: 0.3 }, arm: { out: 24, deep: 18 }, leg: 4, bend: 0.7, least: 16, speed: 2.2, stop: 3, catch: 1.35, lag: 2.5, apart: 7.5, boss: 18, door: 24, town: 10 };
+export const PATROL = { share: { folk: 0.3, alone: 0.15, deep: 0.3 }, arm: { out: 24, deep: 18 }, leg: 4, bend: 0.7, least: 16, stop: 3, catch: 1.35, lag: 2.5, apart: 7.5, boss: 18, door: 24, town: 10 };
 /** WoW's mob areas (Steve, 2026-12-16): each kind wanders alone, `count` to an area (a map's pocket), at least `gap` m apart where
  *  there's room, within `reach` m of the area's camp spots; none within `lair` m of the boss's lair.
  *  On foot (looked at out to `walk` m) it's no more than `round` × as far as straight there, so none is through a wall.
@@ -402,17 +406,17 @@ export const FLURRY = 3, ENRAGE = 8, WOUND = { ticks: 4, every: 1 }, PROC_STUN =
 export const ABILITIES = {
   heroic: { name: 'Heroic Strike', level: 2, rank2: 8, rage: 15, bonus: 0.9 }, // + this many swings' damage
   charge: { name: 'Charge', level: 1, rage: -GIVES }, // gives rage (the resource builder, from level 1)
-  cleave: { name: 'Cleave', level: 8, rage: 20, bonus: 0.4, targets: 4, radius: 2.8 }, // the swing hits this many, each + bonus
+  cleave: { name: 'Cleave', level: 8, rage: 20, bonus: 0.9, targets: 4, radius: 2.8, more: 1.2 }, // the swing hits this many, each + bonus
   rend: { name: 'Rend', level: 4, rage: 10, ticks: 4, every: 1, damage: 0.4 }, // a bleed: each tick
   sunder: { name: 'Sunder Armor', level: 14, rage: 0, bonus: 0.04, stacks: 5, time: 20 }, // a passive: each Heroic Strike has its target take +bonus more damage, up to `stacks` times over, for `time` seconds from the last (Steve 2026-12-27: something to build up on bosses)
   overpower: { name: 'Overpower', level: 12, rage: 0, damage: 1.6, crit: 0.25 }, // after a target dodges or parries
-  thunderclap: { name: 'Thunder Clap', level: 6, rage: 20, cooldown: 4, radius: 5, damage: 0.9, slow: 10 }, // slow: seconds of slowed attacks
+  thunderclap: { name: 'Thunder Clap', level: 6, rage: 20, cooldown: 4, radius: 5, damage: 1.8, slow: 10 }, // slow: seconds of slowed attacks
   execute: { name: 'Execute', level: 34, rage: 0, below: 0.2, damage: 3 }, // a target under 20% health
   // The Archer's (Focus for rage): all ranged (no melee moves or weapons). Shots are instant (no stopping), at her target
   // anywhere in Auto Shot's range; each `damage` is in normal shots (an ability's unit).
   arcane: { name: 'Arcane Shot', level: 2, rank2: 8, rage: 15, bonus: 0.9 }, // on her next Auto Shot (as Heroic Strike): + this many units
   concussive: { name: 'Concussive Shot', level: 1, rage: -GIVES, damage: 0.9, daze: 4, cooldown: 4 }, // as Charge: gives Focus, a light shot slowing everything the target does for `daze` s
-  multishot: { name: 'Multi-Shot', level: 16, rage: 20, share: 0.8, targets: 5, radius: 7 }, // on her next Auto Shot (as Cleave): an arrow each at her target and the nearest others round it, each `share` of the shot
+  multishot: { name: 'Multi-Shot', level: 16, rage: 20, share: 1.5, targets: 5, radius: 7 }, // on her next Auto Shot (as Cleave): an arrow each at her target and the nearest others round it, each `share` of the shot
   sting: { name: 'Serpent Sting', level: 4, rage: 10, ticks: 4, every: 1, damage: 0.4 }, // poison: each tick (as Rend)
   mark: { name: "Hunter's Mark", level: 14, rage: 0, bonus: 0.04, stacks: 5, time: 20 }, // a passive, as Sunder Armor, from Arcane Shot
   pet: { name: 'Tame Beast', level: 10, rage: 0 }, // a passive: her pet (PET), tamed at the stable master in the city
@@ -435,16 +439,16 @@ export const ABILITIES = {
   // Learned at their twins' levels (Steve: Garrote in Rend's place at 6, Eviscerate in Execute's at 18).
   cheapshot: { name: 'Cheap Shot', level: 1, rage: -GIVES }, // as Charge: a dash from the shadows, a stun and Focus
   sinister: { name: 'Sinister Strike', level: 2, rage: 15 }, // as Heroic Strike
-  bladeflurry: { name: 'Blade Flurry', level: 6, rage: 20 }, // as Cleave
+  bladeflurry: { name: 'Blade Flurry', level: 6, rage: 20, more: 1.1 }, // as Cleave
   eviscerate: { name: 'Eviscerate', level: 16, rage: 0 }, // as Execute: a target under 20% health
   expose: { name: 'Expose Armor', level: 14, rage: 0 }, // a passive, as Sunder Armor: Sinister Strike's target takes more
   riposte: { name: 'Riposte', level: 26, rage: 0 }, // as Overpower: after her target dodges or parries
-  fanofknives: { name: 'Fan of Knives', level: 40, rage: 20 }, // as Thunder Clap: knives all round, slowing
+  fanofknives: { name: 'Fan of Knives', level: 40, rage: 20, more: 1.2 }, // as Thunder Clap: knives all round, slowing
   garrote: { name: 'Garrote', level: 4, rage: 10 }, // as Rend: her target bleeds
   // The Priest's (Mana; Classic WoW's priest spells), each as its Hunter twin.
   smite: { name: 'Smite', level: 1, rage: -GIVES }, // as Concussive Shot: gives Mana, her target slowed (her first spell, holy: Steve 2026-12-19)
   mindblast: { name: 'Mind Blast', level: 2, rage: 15 }, // as Arcane Shot
-  holynova: { name: 'Holy Nova', level: 14, rage: 20 }, // as Multi-Shot: light bursts on her target and those beside it
+  holynova: { name: 'Holy Nova', level: 14, rage: 20, more: 1.1 }, // as Multi-Shot: light bursts on her target and those beside it
   swpain: { name: 'Shadow Word: Pain', level: 4, rage: 10 }, // as Serpent Sting
   weaving: { name: 'Shadow Weaving', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Mind Blast's target takes more
   pwshield: { name: 'Power Word: Shield', level: 6, rage: 0, share: 0.1 }, // a passive (in Tame Beast's place): a shield of `share` of her max health whenever a fight starts, kept till broken
@@ -454,7 +458,7 @@ export const ABILITIES = {
   // The Warlock's.
   deathcoil: { name: 'Death Coil', level: 1, rage: -GIVES }, // as Concussive Shot: his target cowers (slowed)
   shadowbolt: { name: 'Shadow Bolt', level: 2, rage: 15 }, // as Arcane Shot
-  rainoffire: { name: 'Rain of Fire', level: 16, rage: 20 }, // as Multi-Shot (at its level: Summon Demon is his from 1)
+  rainoffire: { name: 'Rain of Fire', level: 16, rage: 20, more: 1.3 }, // as Multi-Shot (at its level: Summon Demon is his from 1)
   corruption: { name: 'Corruption', level: 4, rage: 10 }, // as Serpent Sting
   shadowvuln: { name: 'Shadow Vulnerability', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Shadow Bolt's target takes more
   demon: { name: 'Summon Demon', level: 1, rage: 0 }, // a passive, as Tame Beast: his demon (PET_FAMILIES' demons, each from its own level: the Imp from 1, as WoW), picked at his trainer
@@ -464,16 +468,16 @@ export const ABILITIES = {
   // The Paladin's (Mana; each as its Warrior twin).
   hammerjustice: { name: 'Hammer of Justice', level: 1, rage: -GIVES }, // as Charge, thrown (no rush): a stun and Mana
   judgement: { name: 'Judgement', level: 2, rage: 15 }, // as Heroic Strike
-  sealcommand: { name: 'Seal of Command', level: 6, rage: 20 }, // as Cleave
+  sealcommand: { name: 'Seal of Command', level: 6, rage: 20, more: 1.4 }, // as Cleave
   consecration: { name: 'Consecration', level: 4, rage: 10 }, // as Rend: holy ground under his target
   crusader: { name: 'Judgement of the Crusader', level: 14, rage: 0 }, // a passive, as Sunder Armor: Judgement's target takes more
   reckoning: { name: 'Reckoning', level: 12, rage: 0 }, // as Overpower
-  holywrath: { name: 'Holy Wrath', level: 26, rage: 20 }, // as Thunder Clap
+  holywrath: { name: 'Holy Wrath', level: 26, rage: 20, more: 1.25 }, // as Thunder Clap
   hammerwrath: { name: 'Hammer of Wrath', level: 34, rage: 0 }, // as Execute
   // The Shaman's (Mana; each as its Hunter twin).
   frostshock: { name: 'Frost Shock', level: 1, rage: -GIVES }, // as Concussive Shot
   lightningbolt: { name: 'Lightning Bolt', level: 2, rage: 15 }, // as Arcane Shot
-  chainlightning: { name: 'Chain Lightning', level: 16, rage: 20 }, // as Multi-Shot
+  chainlightning: { name: 'Chain Lightning', level: 16, rage: 20, more: 0.9 }, // as Multi-Shot
   flameshock: { name: 'Flame Shock', level: 4, rage: 10 }, // as Serpent Sting
   stormstrike: { name: 'Stormstrike', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Lightning Bolt's target takes more
   searing: { name: 'Searing Totem', level: 10, rage: 0 }, // a passive, as Tame Beast: a totem planted by him, throwing fire
@@ -497,7 +501,7 @@ export const ABILITIES = {
   creepingrot: { name: 'Ebon Plague', level: 14, rage: 0 }, // a passive, as Sunder Armor: Frost Strike's target takes more
   thrall: { name: 'Raise Dead', level: 10, rage: 0 }, // a passive, as Tame Beast: a ghoul at his side
   grimanswer: { name: 'Rune Strike', level: 12, rage: 0 }, // as Overpower
-  gravechill: { name: 'Hungering Cold', level: 6, rage: 20 }, // as Thunder Clap
+  gravechill: { name: 'Hungering Cold', level: 6, rage: 20, more: 1.15 }, // as Thunder Clap
   reap: { name: 'Soul Reaper', level: 34, rage: 0 }, // as Execute
   throttle: { name: 'Mind Freeze', level: 26, rage: 0 }, // as Pummel
   // The interrupts (Steve 2026-12-18, from a WoW clip: "enemy cast bars, and interrupts"): each pops up while your
@@ -534,7 +538,7 @@ export const OFF_GCD: string[] = ['pummel', 'scatter'];
  *  tick), as does an interrupt, a heal, a shield or an escape; anything else pressed waits for its end. `beam`: held on
  *  the target, nothing flies. */
 export const CHANNELS: Partial<Record<AbilityId, { ticks: number; every: number; each: number; beam?: true; slow?: number }>> = {
-  missiles: { ticks: 5, every: 0.45, each: 1.9 },
+  missiles: { ticks: 5, every: 0.45, each: 1.52 / 1.5 },
   mindflay: { ticks: 3, every: 0.7, each: 1.05, beam: true, slow: 3 },
   drainlife: { ticks: 5, every: 0.5, each: 0.6, beam: true },
   drainsoul: { ticks: 4, every: 0.55, each: 0.52, beam: true },

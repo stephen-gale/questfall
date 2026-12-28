@@ -22,26 +22,23 @@ describe('the world', () => {
     expect(zone(s.worldSeed).kind).toBe('town'); expect(s.townSeed).toBe(3);
     expect(s.player.pos).toEqual(zone(s.worldSeed).start);
     expect(s.enemies).toHaveLength(0); expect(s.camps).toHaveLength(0);
-    const names = new Set<string>(), colours = new Set<string>();
+    const names = new Set<string>();
     for (let seed = 1; seed < 4; seed++) {
       const ws = zoneSeed(seed * 31, 'town'), z = zone(ws), t = z.town!;
       expect(z.kind).toBe('town'); expect(z.camps).toHaveLength(0);
-      names.add(t.name); colours.add(t.colour);
-      expect([t.wide, t.deep]).toEqual([112, 64]); // (grown with its buildings, 2026-12-17; wider, 2026-12-23)
-      // Inside the walls, on open ground, the flight master beside you, buildings in sight (within 14 m).
+      names.add(t.name);
+      // Inside the walls, on open ground, the flight master beside you, buildings in sight (within 24 m).
       expect(inTown(t, z.start, -4)).toBe(true);
-      for (const g of t.gates) expect(t.pieces.some(p => (g.side === 'n' ? p.kind === 'lm_city_gate' : p.kind === 't_gate_shut') && Math.hypot(p.x - g.at.x, p.z - g.at.z) < 0.5) || g.side === 's').toBe(true); // (a shut gate on each side but the grand north one)
       const v = { ...z.start }; collide(ws, v, PLAYER.radius); expect(Math.hypot(v.x - z.start.x, v.z - z.start.z)).toBeLessThan(0.3);
       expect(z.flight).toBe(t.flight); expect(inTown(t, z.flight.at, -1)).toBe(true);
       expect(Math.hypot(z.flight.at.x - z.start.x, z.flight.at.z - z.start.z)).toBeLessThan(6.1);
       // (His gryphon beside him, perched in its bed of hay: Steve, 2026-12-17.)
       const ro = t.flight.roost!; expect(Math.hypot(ro.at.x - t.flight.at.x, ro.at.z - t.flight.at.z)).toBeLessThan(3.5);
       expect(t.pieces.some(p => p.kind === 'lm_roost_gryphon' && p.x === ro.at.x && p.z === ro.at.z && p.r > 0)).toBe(true);
-      expect(t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|market|well|windmill|lumbermill)/.test(p.kind) && Math.hypot(p.x - z.start.x, p.z - z.start.z) < 14).length).toBeGreaterThanOrEqual(2);
-      expect(t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|market|well|windmill|lumbermill)/.test(p.kind)).length).toBeGreaterThanOrEqual(18);
+      expect(t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|market|well|windmill|lumbermill)/.test(p.kind) && Math.hypot(p.x - z.start.x, p.z - z.start.z) < 24).length).toBeGreaterThanOrEqual(3);
       expect(t.pieces.filter(p => p.kind.startsWith('t_tavern'))).toHaveLength(1);
     }
-    expect([...names]).toEqual([CITY_NAME]); expect([...colours]).toEqual(['blue']); // (one city, Steve 2026-12-16)
+    expect([...names]).toEqual([CITY_NAME]); // (one city, Steve 2026-12-16)
     // The same seed, the same town.
     expect(JSON.stringify(zone(zoneSeed(77, 'town')).town!.pieces.slice(0, 40))).toBe(JSON.stringify(zone(zoneSeed(77, 'town')).town!.pieces.slice(0, 40)));
   });
@@ -54,47 +51,6 @@ describe('the world', () => {
     const g = z.town!.gates[0], out = run(r.s, secs(4), { move: SIDE_OUT[g.side] }).events.find(x => x.type === 'cave');
     if (out?.type !== 'cave') throw new Error('no name on the way out');
     expect(out.name).toBe('Feralas'); expect(out.label).toBe('');
-  });
-
-  it('your city has barracks, an archery range (drawn bigger) and a Wizard\'s Sanctum, watchtowers along its walls, its gates shut', () => {
-    for (const seed of [5, 6, 7, 8, 9]) {
-      const t = zone(zoneSeed(seed, 'town')).town!;
-      for (const k of ['barracks', 'archery']) { const b = t.pieces.find(p => p.kind.startsWith(`t_${k}_`)); expect(b, `${seed} ${k}`).toBeTruthy(); expect(b!.scale).toBeGreaterThan(4); }
-      expect(t.pieces.filter(p => p.kind.startsWith('t_watch_')).length).toBeGreaterThanOrEqual(4);
-      // A path from each building's door to a street.
-      const houses = t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall|lodge|totems|barrow|library)(_|$)/.test(p.kind));
-      // The Wizard's Sanctum (the Mage's trainer) and the Slaughtered Lamb (the Warlock's), each clear of every other building.
-      for (const k of ['t_sanctum_', 't_hall_', 't_grove_', 't_totems_', 't_barrow_']) {
-        const sanc = t.pieces.filter(p => p.kind.startsWith(k));
-        expect(sanc, `${seed} ${k}`).toHaveLength(1);
-        for (const h of houses) if (h !== sanc[0]) expect(Math.hypot(h.x - sanc[0].x, h.z - sanc[0].z), `${seed} ${h.kind}`).toBeGreaterThan(sanc[0].r + h.r);
-      }
-      // The Slaughtered Lamb small and tucked into a north corner; no Shaman's tent (the Horde's, out for now); nothing built
-      // in front of the barracks' door.
-      const hall = t.pieces.find(p => p.kind.startsWith('t_hall_'))!;
-      expect(hall.scale).toBeLessThan(1); expect(hall.z - (t.z - t.deep / 2), `${seed}`).toBeLessThan(8);
-      expect(Math.min(Math.abs(hall.x - (t.x - t.wide / 2)), Math.abs(hall.x - (t.x + t.wide / 2))), `${seed}`).toBeLessThan(14);
-      expect(t.pieces.some(p => p.kind.startsWith('t_lodge_'))).toBe(false);
-      const bar = t.pieces.find(p => p.kind.startsWith('t_barracks_'))!, door = { x: bar.x + Math.sin(bar.rot) * (bar.r / 0.85 + 2), z: bar.z + Math.cos(bar.rot) * (bar.r / 0.85 + 2) };
-      for (const h of t.pieces.filter(p => p.r > 0.6 && p !== bar && !p.kind.startsWith('_'))) expect(Math.hypot(h.x - door.x, h.z - door.z), `${seed} ${h.kind}`).toBeGreaterThan(h.r + 1);
-      expect(t.lanes).toHaveLength(houses.length);
-      for (const [door, to] of t.lanes) expect(t.streets.some(([a, b]) => Math.abs(Math.hypot(b.x - a.x, b.z - a.z) - Math.hypot(to.x - a.x, to.z - a.z) - Math.hypot(b.x - to.x, b.z - to.z)) < 1e-6)).toBe(true), expect(Math.hypot(door.x - to.x, door.z - to.z)).toBeLessThan(40);
-      expect(t.gates.map(g => g.side)).toEqual(['n']); // (the grand north gate open on to Elwynn Forest)
-      // (The old south, east and west gates walled up, Steve 2026-12-18: no gates, banners, guards or streets by those walls.)
-      const byWall = (p: { x: number; z: number }, d: number) => t.z + t.deep / 2 - p.z < d || Math.abs(p.x - t.x) > t.wide / 2 - d;
-      expect(t.pieces.filter(p => (p.kind.startsWith('t_flag_') && byWall(p, 4)) || p.kind.startsWith('t_gate')), `${seed}`).toHaveLength(0);
-      expect(t.folk.filter(f => f.kind === 'folk_guard_human' && !f.walk && byWall(f.at, 4))).toHaveLength(0);
-      expect(t.streets.some(([a, b]) => byWall(a, 4) || byWall(b, 4)), `${seed}`).toBe(false);
-      // (One quest giver, the gate warden just inside the grand north gate; the rest are out in the settlements.)
-      const north = t.gates.find(g => g.side === 'n')!;
-      expect(t.givers).toHaveLength(1); expect(t.givers[0].z - north.at.z).toBeGreaterThan(3); expect(Math.hypot(t.givers[0].x - north.at.x, t.givers[0].z - north.at.z)).toBeLessThan(10);
-      expect(t.folk.filter(f => f.giver !== undefined)).toHaveLength(0); // (the warden's gone: the board gives every quest)
-      expect(t.folk.filter(f => f.job === 'guard').length).toBeGreaterThanOrEqual(10); // (Steve 2026-12-27: its guards, at the great doors and walking the streets)
-      // Its zone is just the walls and the forest round them (on the maps; no scenery past what you'd see).
-      const z = zone(zoneSeed(seed, 'town'));
-      expect(z.bounds!.x1 - z.bounds!.x0).toBeLessThan(156); expect(inTown(t, { x: (z.bounds!.x0 + z.bounds!.x1) / 2, z: (z.bounds!.z0 + z.bounds!.z1) / 2 })).toBe(true);
-      expect(cellProps(zoneSeed(seed, 'town'), Math.floor((z.bounds!.x1 + 60) / 4), Math.floor(t.z / 4))).toHaveLength(0);
-    }
   });
 
   it('from MOUNT_LEVEL, running 3 s mounts you (60% faster); attacking or being hurt puts you back on foot', () => {

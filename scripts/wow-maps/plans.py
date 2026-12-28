@@ -28,7 +28,7 @@ def plan(z):
     o=dict(Z[z]);rows=[''.join(c*int(n or 1) for n,c in re.findall(r'(\d*)(\D)',r)) for r in o['rows'].split('|')]
     mid=lambda h:[sum(a[i] for a in h)/len(h) for i in(0,1)]
     o['rows']=[list(r) for r in rows]
-    o['pockets']=[dict(mob=m,tier=t,lone=l,x=mid(h)[0],y=mid(h)[1]) for m,t,l,h in o['pockets']]
+    o['pockets']=[dict(mob=m,tier=t,lone=l,x=mid(h)[0],y=mid(h)[1]) for m,t,l,h in o['pockets']+[[m,t,1,h] for m,t,h in o.get('bands',[])]]
     o['marks']=[dict(name=n,x=x,y=y) for n,_,x,y in o['marks']]
     # (every road is on the ground itself, so they're drawn with it)
     if o.get('grey'):o['look']+='grey'

@@ -21,6 +21,8 @@ export interface FarLook {
 }
 export const FAR_LOOK: Partial<Record<Scene, FarLook>> = {
   // ---- the capitals (docs/capitals.md; paving and drops: capitalLook.ts) ----
+  // (Stormwind's: the yards behind its walls.)
+  kingsreach: { floor: ['#3a4438', '#566048'], road: '#a8a498', light: [0xa8c4dc, 54, 122, 1.45, 0xf0f4fc, 2.9, 0xfff0d4] },
   ironforge: { floor: ['#0e0b0a', '#1a1411'], road: '#8a7460', light: [0x2c1810, 44, 96, 1.5, 0xe8e0e0, 1.7, 0xffe4cc] },
   darnassus: { floor: ['#1c3428', '#34604a'], road: '#8a88a0', light: [0x3c3a68, 46, 102, 1.5, 0xd8d0f4, 1.8, 0xe4dcf4], sky: { zenith: 0x2a2458, cloud: 0x8a78b8, glow: 0xb0a0f0, stars: true, moon: 0xe8e8ff } },
   exodar: { floor: ['#120d1c', '#1c142a'], road: '#8a78a8', light: [0x3a2858, 44, 98, 1.35, 0xe8def4, 1.6, 0xf8e4f0] },

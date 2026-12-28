@@ -17,7 +17,7 @@ import { layCapital, outOfCapital } from './capitals';
 import { layOrgrimar, outOf } from './orgrimar';
 import { CITY_LABEL, cityOf, cityless, otherSide, sideOf, type Capital, type Faction } from './sides';
 import { enliven } from './townLife';
-import { GRAND, SETTLEMENT, SIDE_OUT, TOWN, inTown, layTown, walledOf, type Side, type Town } from './town';
+import { SETTLEMENT, inTown, layTown, walledOf, type Side, type Town } from './town';
 import { giverOf } from './story';
 import { QUESTS, killQuest } from './talents';
 import { arrivalPieces, dressOf, dungeonFloor, dungeonProps } from './dungeons';
@@ -104,8 +104,6 @@ export interface Zone {
   bridges?: Bridge[];
   /** Its towns' graveyards and its signposts (wayside.ts). */
   graveyards?: Graveyard[]; signs?: Sign[];
-  /** The city's road out through its north gate, between the statues (only to look at: the gate is shut). */
-  avenue?: [Vec, Vec];
 }
 
 /** The looks a zone can have: its ground, scenery, light, music and mobs' tables. Each is named for the first zone that
@@ -253,7 +251,7 @@ let lastSeed = -1, lastZone: Zone | null = null;
 
 /** The kinds a zone's mobs are (Steve, 2026-12-14: only mobs rebuilt WoW-style live in camps), by its map's pockets. */
 export function campTypes(kind: WildKind): EnemyType[] {
-  return [...new Set(MAPS[kind].pockets.map(([mob]) => mob))];
+  return [...new Set([...MAPS[kind].pockets, ...(MAPS[kind].bands ?? [])].map(([mob]) => mob))];
 }
 
 /** Whether a point is open ground in an area (on an open cell). */
@@ -461,6 +459,11 @@ export function spreadCamps(seed: number, camps: CampDef[], ok: (p: Vec, home: C
 const PLAN_SEED = 1;
 /** How many wander a quiet stretch (a map's lone pockets), not SPREAD.count. */
 export const LONE = 3;
+/** A map's small camps (`bands`): how far from its own spot a pack may stand (cells), what the other of water and dry ground counts for (cells), and how near another camp (m); `shore`: how far one that lives by the water may. */
+const BAND = { reach: 10, wet: 5, gap: 9, shore: 24 };
+/** Small camps lying in wait: close by the road, behind big rocks (`rocks`: which, how large) that hide them from whoever comes up it. Redridge's orcs up the road
+ *  from Lakeshire (Steve 2026-12-28: "These are very iconic as they catch a lot of players out, hidden behind the rocks"). `at`: a camp's first spot. */
+const WAITING: Partial<Record<ZoneKind, { at: string; rocks: [string, number][] }>> = { redridge: { at: '76,55', rocks: [['lm_crag_a~redridge', 2.15], ['lm_crag_c~redridge', 2], ['lm_crag_b~redridge', 2.25], ['lm_crag_c~redridge', 1.85]] } };
 /** How far from the middle of the other side's post other kinds' mobs keep (m). */
 const POST_CLEAR = 20;
 /** Zones whose rooms each hold only the mob named for them: the Vault of Archavon's watchers keep a warder of their own element. */
@@ -542,18 +545,20 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     return far[cellAt(p)];
   };
   const posts = (map.posts ?? []).map(p => L.places.find(q => q.name === p.at)!);
+  /** Whether a mob may stand there: open ground off the roads, clear of the landmarks' footings, the towns and the lairs. */
+  const free = (p: Vec, k = key(p)) => cave.open.has(k) && !cave.lava.has(k) && !cave.built.has(k) && !nearRoad(cave.road, p) && !siteClear.has(k) && !nearYard(yard, p) && !(L.rival && nearYard(L.rival.yard, p))
+    && [lair, ...L.bosses].every(b => Math.hypot(b.x - p.x, b.z - p.z) > SPREAD.lair);
   // WoW's way (Steve, 2026-12-16): no packs; each pocket's spots become its kind's lone wanderers spread over it.
   const spread = spreadCamps(seed, camps, (p, home) => {
     const k = key(p), h = key(home);
-    if (!cave.open.has(k) || cave.lava.has(k) || cave.built.has(k) || nearRoad(cave.road, p) || siteClear.has(k) || nearYard(yard, p) || (L.rival && nearYard(L.rival.yard, p))) return false;
+    if (!free(p, k)) return false;
     if (posts.some(m => within(m.x - p.x, m.z - p.z, POST_CLEAR) && !within(m.x - home.x, m.z - home.z, POST_CLEAR))) return false; // (a post's ground is its garrison's, but for mobs whose spot is there)
     // (The same country as its spot: the shallows or dry ground, the farmland or not, so the naga keep to the water and
     // the harvest golems to the fields.)
     if (cave.water.has(k) !== cave.water.has(h) || !!cave.farm?.cells.has(k) !== !!cave.farm?.cells.has(h)) return false;
     if (home.enemies.some(e => BY_WATER.includes(e)) && !shore.has(k)) return false;
     // (Nor through a wall: a spot close by in a straight line but a long way round on foot is another room's.)
-    if (onFoot(home, p) > Math.hypot(home.x - p.x, home.z - p.z) * SPREAD.round + 2 * CELL) return false;
-    return [lair, ...L.bosses].every(b => Math.hypot(b.x - p.x, b.z - p.z) > SPREAD.lair);
+    return onFoot(home, p) <= Math.hypot(home.x - p.x, home.z - p.z) * SPREAD.round + 2 * CELL;
   });
   // (A raid's bosses, each alone in his own room.)
   for (const b of L.bosses) spread.push({ id: spread.length + 1, x: b.x, z: b.z, enemies: [b.boss], tier: 3, boss: true, cave: true });
@@ -597,6 +602,32 @@ function biomeZone(seed: number, kind: WildKind): Zone {
         && wild.every(c => !within(c.x - p.x, c.z - p.z, camps)) && onFoot(m, p) <= Math.hypot(m.x - p.x, m.z - p.z) * SPREAD.round + 2 * CELL && Math.hypot(lair.x - p.x, lair.z - p.z) > SPREAD.lair;
     });
   }
+  // The small camps besides (Steve 2026-12-28: Redridge's orcs up the road from Lakeshire): each pack on the spot WoW has it, or the
+  // nearest it can stand on. Last, and by no random numbers, so everyone else keeps to theirs.
+  (map.bands ?? []).forEach(([mob, tier, spots], n) => {
+    const waiting = WAITING[kind]?.at === spots[0].join() ? WAITING[kind] : undefined, reach = BY_WATER.includes(mob) ? BAND.shore : BAND.reach;
+    for (const [x, y] of spots) {
+      const cx = L.box.cx0 + x, cz = L.box.cz0 + y, wet = cave.water.has(`${cx},${cz}`), near: { x: number; z: number; d: number }[] = [];
+      for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
+        const k = `${cx + i},${cz + j}`, d = Math.hypot(i, j) + (cave.water.has(k) === wet ? 0 : BAND.wet);
+        if (d <= reach && cave.open.has(k) && (!BY_WATER.includes(mob) || shore.has(k))) near.push({ x: (cx + i + 0.5) * CELL, z: (cz + j + 0.5) * CELL, d });
+      }
+      const may = near.sort((a, b) => a.d - b.d).filter(p => !waiting || p.d < 5), ok = (p: Vec) => free(p) && posts.every(m => !within(m.x - p.x, m.z - p.z, POST_CLEAR)) && spread.every(c => !within(c.x - p.x, c.z - p.z, BAND.gap));
+      const road = (p: Vec) => [...cave.road!].reduce((b, k) => { const [i, j] = k.split(',').map(Number), q = { x: (i + 0.5) * CELL, z: (j + 0.5) * CELL }, d = Math.hypot(q.x - p.x, q.z - p.z); return d < b.d ? { ...q, d } : b; }, { x: 0, z: 0, d: Infinity });
+      const p = waiting ? may.filter(ok).map(p => ({ ...p, r: road(p) })).sort((a, b) => a.r.d - b.r.d || a.d - b.d)[0] : may.find(ok);
+      if (!p) continue;
+      spread.push({ id: spread.length + 1, x: p.x, z: p.z, enemies: [mob], tier, area: map.pockets.length + n, cave: true, lone: true });
+      if (!waiting) continue;
+      // (Two on the road's side, two on the camera's, a way out between each pair.)
+      const r = road(p), to = Math.atan2(r.x - p.x, r.z - p.z), round: number[] = [];
+      for (const a of [to - 0.6, to + 0.6, -0.6, 0.6]) if (round.every(b => Math.cos(a - b) < 0.5)) round.push(a);
+      round.forEach((a, i) => {
+        const [rock, scale] = waiting.rocks[i], x = p.x + Math.sin(a) * 4.9, z = p.z + Math.cos(a) * 4.9, k = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
+        siteCells.set(k, [...(siteCells.get(k) ?? []), { kind: rock, x, z, rot: a + i * 2, scale, r: GIRTH[rock.split('~')[0]] * scale }]);
+        for (const [i, j] of [[0, 0], ...DIRS]) siteClear.add(`${Math.floor(x / CELL) + i},${Math.floor(z / CELL) + j}`);
+      });
+    }
+  });
   const wayside = map.dungeon ? {} : layWayside(kind, cave, [town, ...(rival ? [rival] : [])], [{ ...lair, r: 30 }, ...marks.map(m => ({ x: m.x, z: m.z, r: m.r + 9 })), ...spread.map(c => ({ x: c.x, z: c.z, r: YARD.camp }))], siteCells, siteClear);
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(look));
   return { kind, name: map.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps: spread, ruins: kind === 'forest' ? { x: lair.x, z: lair.z, r: RUINS_R } : { x: 1e5, z: 1e5, r: 0 }, dungeons: [cave], startIn: look, town, ...(rival ? { rival } : {}),
@@ -644,45 +675,26 @@ function cellsOf(...towns: Town[]): Map<string, Prop[]> {
   return cells;
 }
 
-/** How much forest the city's zone shows round its walls on the maps (m); the scenery goes on CITY_SCENERY m further,
- *  as far as the camera sees from inside the walls, and stops there. */
-export const CITY_MARGIN = 16, CITY_SCENERY = 40;
-/** How far out from the city's north gate its road is seen to run. */
-export const CITY_OUT = 26;
+/** How far past a city's bounds (m) its scenery goes on: as far as the camera sees from inside its walls. */
+export const CITY_SCENERY = 40;
 
-/** Your city: a zone of its own, the big walled town in the middle of the grid with the forest thick all round it (its
- *  south, east and west gates walled up and the grand north one shut: you leave by the flight master, near the south wall, where you land; its barracks and archery range by the north wall). */
-/** The city's own seed, whatever the character's town seed (its clutter, its townsfolk). */
-const CITY_SEED = 4242;
+/** A city: a zone of its own, laid out by hand. You come and go by its flight master. */
 function townZone(seed: number): Zone {
   const city = cityOf(seed);
   if (city === 'orgrimar') return openZone(layOrgrimar({ x: 0, z: 0 }, CITY_LABEL.orgrimar), seed);
-  if (city !== 'kingsreach') return openZone(layCapital(city), seed);
-  let s = CITY_SEED; // (one city for everyone, whatever its seed: Steve, 2026-12-16)
-  const r = () => { let v: number; [v, s] = rand(s); return v; };
-  const c = { x: CELL / 2, z: CELL * 4 };
-  // (The grand north gate in the middle of the north wall, at the head of the main avenue (Steve 2026-12-17: "centre
-  // top, not top left"), shut since no zone is walked out of (Steve 2026-12-24).)
-  const town = layTown(r, c, [...(['s', 'e', 'w'] as Side[]).map(side => ({ side, toward: c })), { side: 'n' as Side, toward: { x: c.x + 4, z: c.z } }], TOWN.wide, TOWN.deep, 'city');
-  enliven(town, seed);
-  const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill('forest'));
-  const g0 = town.gates.find(g => g.side === 'n')!, out = SIDE_OUT[g0.side];
-  const avenue: [Vec, Vec] = [{ x: g0.at.x - out.x * 6, z: g0.at.z - out.z * 6 }, { x: g0.at.x + out.x * CITY_OUT, z: g0.at.z + out.z * CITY_OUT }];
-  const M = CITY_MARGIN, bounds = { x0: town.x - town.wide / 2 - M, z0: town.z - town.deep / 2 - CITY_OUT - 8, x1: town.x + town.wide / 2 + M, z1: town.z + town.deep / 2 + M };
-  return { kind: 'town', name: town.name, start: { ...town.flight.land }, flight: town.flight, startIn: 'forest', town, townCells: cellsOf(town), bounds, woods: [{ name: town.name }], woodOf: new Map(),
-    avenue, lairs: {}, paths: [...town.streets.map(([a, b]) => [a, b] as [Vec, Vec]), [g0.at, avenue[1]]], camps: [], ruins: { x: 1e5, z: 1e5, r: 0 }, dungeons: [], chunks, ridges: [], siteCells: new Map() };
+  return openZone(layCapital(city), seed);
 }
 
 /** A city cut from its own plan rather than walled (Orgrimmar's canyon, and every capital in capitals/), whatever stands round it there as far as the camera sees. */
 function openZone(town: Town, seed: number): Zone {
-  const M = 4, city = cityOf(seed); enliven(town, seed, city === 'orgrimar' ? outOf : city === 'kingsreach' ? undefined : (x, z) => outOfCapital(city, x, z));
+  const M = 4, city = cityOf(seed); enliven(town, seed, city === 'orgrimar' ? outOf : (x, z) => outOfCapital(city, x, z));
   return { kind: 'town', name: town.name, start: { ...town.flight.land }, flight: town.flight, startIn: 'forest', town, townCells: cellsOf(town), bounds: { x0: town.x - town.wide / 2 - M, z0: town.z - town.deep / 2 - M, x1: town.x + town.wide / 2 + M, z1: town.z + town.deep / 2 + M },
     woods: [{ name: town.name }], woodOf: new Map(), lairs: {}, paths: town.streets.map(([a, b]) => [a, b]), camps: [], ruins: { x: 1e5, z: 1e5, r: 0 }, dungeons: [], chunks: Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill('forest')), ridges: [], siteCells: new Map() };
 }
 /** What a place looks and sounds like: a zone, or a capital of its own (farLooks.ts, TONES, soundscape.ts). */
 export type Scene = ZoneKind | Capital;
 /** Whose country a zone's light, sky, ground and sounds are: its own, but Orgrimmar's is Durotar's. */
-export const sceneKind = (seed: number): Scene => { const k = zoneKind(seed), c = k === 'town' && cityOf(seed); return !c || c === 'kingsreach' ? k : c === 'orgrimar' ? 'durotar' : c; };
+export const sceneKind = (seed: number): Scene => { const k = zoneKind(seed), c = k === 'town' && cityOf(seed); return !c ? k : c === 'orgrimar' ? 'durotar' : c; };
 
 /** The pirate cove's own: its tentacles' and naga's camps moved out into the shallows; the pirates' shacks behind some of their
  *  camps (each takes its cell: solid), with a cannon, barrels and chests about them; jetties running out from the shore
@@ -889,9 +901,8 @@ function setProps(seed: number, cx: number, cz: number): Prop[] {
   if (z.town?.canyon) { const c = z.townCells.get(`${cx},${cz}`) ?? []; propCache.set(key, c); return c; }
   if (z.bounds && (x0 + CELL < z.bounds.x0 - CITY_SCENERY || x0 > z.bounds.x1 + CITY_SCENERY || z0 + CELL < z.bounds.z0 - CITY_SCENERY || z0 > z.bounds.z1 + CITY_SCENERY)) { propCache.set(key, out); return out; }
   // The city or settlement (and a strip round its walls): its own pieces only.
-  // (And the city's road out of its north gate, between the statues: kept clear of the woods.)
-  const mid = { x: x0 + CELL / 2, z: z0 + CELL / 2 }, valley = z.avenue && segDist(mid, ...z.avenue) < GRAND.across + 4;
-  if (valley || townsIn(z).some(t => inTown(t, mid, 3))) { const c = [...paved(z, cx, cz), ...(z.townCells.get(`${cx},${cz}`) ?? [])]; propCache.set(key, c); return c; }
+  const mid = { x: x0 + CELL / 2, z: z0 + CELL / 2 };
+  if (townsIn(z).some(t => inTown(t, mid, 3))) { const c = [...paved(z, cx, cz), ...(z.townCells.get(`${cx},${cz}`) ?? [])]; propCache.set(key, c); return c; }
   const own = z.dungeons[0]?.dungeon ? dressOf(z.kind) : undefined; // (a dungeon with its own scenery: dungeons.ts)
   if (own && dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) { const c = [...dungeonProps(z, z.dungeons[0], own, cx, cz, rnd, !!z.siteClear?.has(`${cx},${cz}`)), ...(z.siteCells.get(`${cx},${cz}`) ?? [])]; propCache.set(key, c); return c; }
   if (dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) {

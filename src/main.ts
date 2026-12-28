@@ -10,7 +10,7 @@ import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
-import { MAX_LEVEL, TALENT_LEVEL, abilityFigure, withRank, rankGain, con, type Con, type QuestDef, type QuestId, CLASS_TALENTS, allFx, canLearn, defence, mods, pointsAt, spent, talentLock, tierOpen, xpToNext } from './engine/talents';
+import { MAX_LEVEL, TALENT_LEVEL, abilityFigure, moreOf, withRank, rankGain, con, type Con, type QuestDef, type QuestId, CLASS_TALENTS, allFx, canLearn, defence, mods, pointsAt, spent, talentLock, tierOpen, xpToNext } from './engine/talents';
 import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleIn, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
@@ -545,14 +545,14 @@ async function start() {
     const detail: Partial<Record<AbilityId, string>> = {
       charge: id === 'hammerjustice' ? `Thrown at an enemy up to ${CHARGE.range} m away: a ${secs(m.chargeStun)} sec stun.` : `Rushes an enemy up to ${CHARGE.range} m away: a ${secs(m.chargeStun)} sec stun, and starts your attacks.`,
       heroic: `An extra ${pc(A.heroic.bonus)} of ${unit}'s damage.`,
-      cleave: `Hits ${m.cleaveTargets} enemies, each for an extra ${pc(A.cleave.bonus)} of ${unit}.`,
+      cleave: `Hits ${m.cleaveTargets} enemies, each for an extra ${pc(A.cleave.bonus * moreOf(id))} of ${unit}.`,
       rend: (d => `${d.ticks} hits over ${d.ticks * d.every} sec, each ${pc(d.damage)} of ${unit}.`)(ownBleed(CLS) ?? A.rend),
       overpower: `${pc(m.overpower)} of ${unit}, with ${pc(A.overpower.crit)} more chance to crit. Only after your target dodges or parries.`,
-      thunderclap: `${pc(A.thunderclap.damage)} of ${unit} to everything within ${A.thunderclap.radius} m, their attacks slowed for ${secs(m.clapSlow)} sec.`,
+      thunderclap: `${pc(A.thunderclap.damage * moreOf(id))} of ${unit} to everything within ${A.thunderclap.radius} m, their attacks slowed for ${secs(m.clapSlow)} sec.`,
       execute: `${pc(A.execute.damage)} of ${unit}. Only on a target under ${pc(A.execute.below)} health.`,
       arcane: `An extra ${pc(A.arcane.bonus)} of a shot's damage.`,
       concussive: `${pc(m.concDamage)} of a shot, and your target slowed for ${secs(m.concDaze)} sec.`,
-      multishot: `Also hits up to ${m.multiTargets - 1} enemies near your target, each for ${pc(A.multishot.share)} of a shot.`,
+      multishot: `Also hits up to ${m.multiTargets - 1} enemies near your target, each for ${pc(A.multishot.share * moreOf(id))} of a shot.`,
       sting: `${A.sting.ticks} hits over ${A.sting.ticks * A.sting.every} sec, each ${pc(A.sting.damage)} of a shot.`,
       trap: sprung ? `Goes off at once: everything within ${A.trap.radius} m has its attacks slowed for ${A.trap.slow} sec.`
         : `Springs when an enemy comes within ${A.trap.trigger} m: everything within ${A.trap.radius} m has its attacks slowed for ${A.trap.slow} sec.`,
