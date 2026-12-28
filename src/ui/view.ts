@@ -2849,8 +2849,8 @@ export class View {
           break;
         }
         case 'rep': {
-          const all = events.flatMap(x => x.type === 'rep' && x.quest ? [x] : []);
-          if (all[0] === e) this.reward(at(p.pos.x, p.pos.z, 0.9 - under), `+${all.reduce((n, x) => n + x.points, 0).toLocaleString('en-GB')} ${REPS[e.id].name}`, 'repquest', 12);
+          const quests = events.flatMap(x => x.type === 'rep' && x.quest ? [x] : []), all = quests.filter(x => x.id === e.id), line = [...new Set(quests.map(x => x.id))].indexOf(e.id); // (a line for each faction it was for)
+          if (all[0] === e) this.reward(at(p.pos.x, p.pos.z, 0.9 - 0.45 * line - under), `+${all.reduce((n, x) => n + x.points, 0).toLocaleString('en-GB')} ${REPS[e.id].name}`, 'repquest', 12);
           break;
         }
         case 'companion': this.fx.ring(at(e.pos.x, e.pos.z, 0.1), 1.6, 0xffe08a, 0.5, 0.35); this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.7), new THREE.Vector3(0, 1, 0), 24, 0xffe9a8); this.companion.cheer(); break;

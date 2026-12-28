@@ -2,6 +2,7 @@
 // who leaves it. Their looks are in src/ui/mountLooks.ts, their census in mobs/mount_*/reference-brief.md on questfall-models.
 import { SWIFT_LEVEL, type EnemyType } from './tuning';
 import type { ZoneKind } from './world';
+import type { RepId, Standing } from './reputation';
 
 export type MountKind = 'horse' | 'ram' | 'sabre' | 'wolf' | 'raptor' | 'strider' | 'charger' | 'fel' | 'bones' | 'kodo' | 'tank'
   | 'hawkstrider' | 'elekk' | 'talbuk' | 'mammoth' | 'bear' | 'warbear' | 'dreadhorse' | 'invincible' | 'celestial' | 'zhevra' | 'rhino' | 'rooster' | 'ravenlord' | 'turtle'
@@ -9,13 +10,16 @@ export type MountKind = 'horse' | 'ram' | 'sabre' | 'wolf' | 'raptor' | 'strider
   | 'bike' | 'rocket' | 'shark' | 'copter' | 'carpet' | 'broom' | 'mimiron';
 /** `from`: what a rare one drops from, in words and in kinds of enemy, in the zones named (none: anywhere), at its own `chance` (none: RARE_MOUNT's). */
 export interface MountFrom { who: string; types: EnemyType[]; zones?: ZoneKind[]; chance?: number }
-export interface MountDef { name: string; kind: MountKind; swift?: boolean; from?: MountFrom }
+/** `rep`: whose quartermaster sells it in WoW (each side's, where they differ), and the standing it takes (reputation.ts: 4 Exalted). */
+export interface MountDef { name: string; kind: MountKind; swift?: boolean; from?: MountFrom; rep?: { of: readonly RepId[]; at: Standing } }
 
 const M = (kind: MountKind, name: string, swift?: boolean): MountDef => ({ name, kind, ...(swift ? { swift } : {}) });
 /** The rare ones (Steve 2026-12-23: "Have the other rare mounts to be drops from their appropriate mobs at level 60"): vanilla's
  *  that were never a shop's, so its raids', its battlegrounds' and its paladins' and warlocks'. Each drops from whoever has it in
  *  WoW, or whose people ride it. (The classes' own are only taught, and only to them: Steve 2026-12-28; `OWN`, mounts.ts.) */
 const F = (kind: MountKind, name: string, swift: boolean, who: string, types: EnemyType[], more: { zones?: ZoneKind[]; chance?: number } = {}): MountDef => ({ ...M(kind, name, swift), from: { who, types, ...more } });
+/** Those earned by reputation (Steve 2026-12-28: "Yes, mounts only"), all swift. */
+const R = (kind: MountKind, name: string, of: readonly RepId[], at: Standing = 4): MountDef => ({ ...M(kind, name, true), rep: { of, at } });
 const DWARVES: EnemyType[] = ['ironguard', 'firebinder'], ORCS: EnemyType[] = ['orc', 'orccaster'], SILITHIDS: EnemyType[] = ['silithid', 'silithidreaver', 'silithidwasp'];
 const FORSAKEN: EnemyType[] = ['gravewarden', 'plaguebrewer', 'deathstalker'], ELVES: EnemyType[] = ['nightelf', 'nightelfdruid'], BLOOD_ELVES: EnemyType[] = ['bloodelf', 'bloodelfcaster'], GNOMES: EnemyType[] = ['gnome', 'sparkwright', 'radguard'], GOBLINS: EnemyType[] = ['goblin', 'goblincaster', 'hobgoblin'];
 const ETHEREALS: EnemyType[] = ['ethereal', 'etherealcaster'], REVENANTS: EnemyType[] = ['stormrevenant', 'stonerevenant', 'flamerevenant', 'waterrevenant'], THE_DEAD: EnemyType[] = ['minion', 'zombie', 'ghoul', 'banshee'], ARGENT: EnemyType[] = ['argent', 'argentpriest'];
@@ -40,7 +44,7 @@ export const MOUNTS = {
   zuliantiger: F('sabre', 'Swift Zulian Tiger', true, 'tigers', ['tiger'], { zones: ['jungle'] }),
   razzashiraptor: F('raptor', 'Swift Razzashi Raptor', true, 'raptors', ['raptor'], { zones: ['jungle'] }),
   deathcharger: F('bones', "Rivendare's Deathcharger", true, 'Baron Rivendare', ['rivendere'], { chance: RARE_MOUNT.baron }),
-  wintersabre: F('sabre', 'Winterspring Frostsaber', true, 'Frostsabers', ['frostsaber'], { zones: ['snow'] }),
+  wintersabre: R('sabre', 'Winterspring Frostsaber', ['wintersaber']),
   bluetank: F('tank', 'Blue Qiraji Battle Tank', true, 'silithids', SILITHIDS, { zones: ['silithus'] }), redtank: F('tank', 'Red Qiraji Battle Tank', true, 'silithids', SILITHIDS, { zones: ['silithus'] }),
   yellowtank: F('tank', 'Yellow Qiraji Battle Tank', true, 'silithids', SILITHIDS, { zones: ['silithus'] }), greentank: F('tank', 'Green Qiraji Battle Tank', true, 'silithids', SILITHIDS, { zones: ['silithus'] }),
   blacktank: F('tank', 'Black Qiraji Battle Tank', true, 'silithids', SILITHIDS, { zones: ['silithus'] }),
@@ -101,22 +105,22 @@ export const MOUNTS = {
   amaniwarbear: F('warbear', 'Amani War Bear', true, "Zul'jin", ['zuljin'], { chance: 0.01 }),
   crimsoncharger: F('dreadhorse', 'Crimson Deathcharger', true, 'The Lich King', ['lichking'], { chance: 0.01 }),
   // Outland, on the ground.
-  cobalttalbuk: F('talbuk', 'Cobalt Riding Talbuk', true, 'talbuks', ['talbuk'], { zones: ['nagrand'] }),
-  silvertalbuk: F('talbuk', 'Silver Riding Talbuk', true, 'talbuks', ['talbuk'], { zones: ['nagrand'] }),
-  tantalbuk: F('talbuk', 'Tan Riding Talbuk', true, 'talbuks', ['talbuk'], { zones: ['nagrand'] }),
-  whitetalbuk: F('talbuk', 'White Riding Talbuk', true, 'talbuks', ['talbuk'], { zones: ['nagrand'] }),
+  cobalttalbuk: R('talbuk', 'Cobalt Riding Talbuk', ['kurenai', 'maghar']),
+  silvertalbuk: R('talbuk', 'Silver Riding Talbuk', ['kurenai', 'maghar']),
+  tantalbuk: R('talbuk', 'Tan Riding Talbuk', ['kurenai', 'maghar']),
+  whitetalbuk: R('talbuk', 'White Riding Talbuk', ['kurenai', 'maghar']),
   darktalbuk: F('talbuk', 'Dark Riding Talbuk', true, 'talbuks', ['talbuk'], { zones: ['nagrand'] }),
-  cobaltwartalbuk: F('talbuk', 'Cobalt War Talbuk', true, 'talbuks', ['talbuk'], { zones: ['nagrand'] }),
-  silverwartalbuk: F('talbuk', 'Silver War Talbuk', true, 'talbuks', ['talbuk'], { zones: ['nagrand'] }),
-  tanwartalbuk: F('talbuk', 'Tan War Talbuk', true, 'talbuks', ['talbuk'], { zones: ['nagrand'] }),
-  whitewartalbuk: F('talbuk', 'White War Talbuk', true, 'talbuks', ['talbuk'], { zones: ['nagrand'] }),
+  cobaltwartalbuk: R('talbuk', 'Cobalt War Talbuk', ['kurenai', 'maghar']),
+  silverwartalbuk: R('talbuk', 'Silver War Talbuk', ['kurenai', 'maghar']),
+  tanwartalbuk: R('talbuk', 'Tan War Talbuk', ['kurenai', 'maghar']),
+  whitewartalbuk: R('talbuk', 'White War Talbuk', ['kurenai', 'maghar']),
   darkwartalbuk: F('talbuk', 'Dark War Talbuk', true, 'talbuks', ['talbuk'], { zones: ['nagrand'] }),
   // Northrend, on the ground.
   woolymammoth: F('mammoth', 'Wooly Mammoth', true, 'mammoths', ['mammoth']),
-  icemammoth: F('mammoth', 'Ice Mammoth', true, 'mammoths', ['mammoth'], { zones: ['stormpeaks'] }),
+  icemammoth: R('mammoth', 'Ice Mammoth', ['hodir'], 3),
   warmammoth: F('mammoth', 'Black War Mammoth', true, 'elementals', REVENANTS, { zones: ['wintergrasp'] }),
   tundramammoth: M('mammoth', "Traveler's Tundra Mammoth", true),
-  grandicemammoth: F('mammoth', 'Grand Ice Mammoth', true, 'mammoths', ['mammoth'], { zones: ['stormpeaks'] }),
+  grandicemammoth: R('mammoth', 'Grand Ice Mammoth', ['hodir']),
   grandwarmammoth: F('mammoth', 'Grand Black War Mammoth', true, 'Archavon the Stone Watcher', ['archavon'], { chance: 0.01 }),
   brownbear: M('bear', 'Armored Brown Bear', true),
   warbear: F('bear', 'Black War Bear', true, 'elementals', REVENANTS, { zones: ['wintergrasp'] }),
@@ -168,22 +172,22 @@ export const MOUNTS = {
   swiftpurplerider: M('wyvern', 'Swift Purple Wind Rider', true),
   armouredrider: M('wyvern', 'Armored Blue Wind Rider', true),
   // Nether rays and the Netherwing.
-  greenray: F('netherray', 'Green Riding Nether Ray', true, 'nether rays', ['netherray']),
-  purpleray: F('netherray', 'Purple Riding Nether Ray', true, 'nether rays', ['netherray']),
-  redray: F('netherray', 'Red Riding Nether Ray', true, 'nether rays', ['netherray']),
-  silverray: F('netherray', 'Silver Riding Nether Ray', true, 'nether rays', ['netherray']),
-  blueray: F('netherray', 'Blue Riding Nether Ray', true, 'nether rays', ['netherray']),
-  onyxnetherwing: F('netherdrake', 'Onyx Netherwing Drake', true, 'Netherwing drakes', ['netherdrake'], { zones: ['shadowmoon'] }),
-  azurenetherwing: F('netherdrake', 'Azure Netherwing Drake', true, 'Netherwing drakes', ['netherdrake'], { zones: ['shadowmoon'] }),
-  cobaltnetherwing: F('netherdrake', 'Cobalt Netherwing Drake', true, 'Netherwing drakes', ['netherdrake'], { zones: ['shadowmoon'] }),
-  purplenetherwing: F('netherdrake', 'Purple Netherwing Drake', true, 'Netherwing drakes', ['netherdrake'], { zones: ['shadowmoon'] }),
-  veridiannetherwing: F('netherdrake', 'Veridian Netherwing Drake', true, 'Netherwing drakes', ['netherdrake'], { zones: ['shadowmoon'] }),
-  violetnetherwing: F('netherdrake', 'Violet Netherwing Drake', true, 'Netherwing drakes', ['netherdrake'], { zones: ['shadowmoon'] }),
+  greenray: R('netherray', 'Green Riding Nether Ray', ['skyguard']),
+  purpleray: R('netherray', 'Purple Riding Nether Ray', ['skyguard']),
+  redray: R('netherray', 'Red Riding Nether Ray', ['skyguard']),
+  silverray: R('netherray', 'Silver Riding Nether Ray', ['skyguard']),
+  blueray: R('netherray', 'Blue Riding Nether Ray', ['skyguard']),
+  onyxnetherwing: R('netherdrake', 'Onyx Netherwing Drake', ['netherwing']),
+  azurenetherwing: R('netherdrake', 'Azure Netherwing Drake', ['netherwing']),
+  cobaltnetherwing: R('netherdrake', 'Cobalt Netherwing Drake', ['netherwing']),
+  purplenetherwing: R('netherdrake', 'Purple Netherwing Drake', ['netherwing']),
+  veridiannetherwing: R('netherdrake', 'Veridian Netherwing Drake', ['netherwing']),
+  violetnetherwing: R('netherdrake', 'Violet Netherwing Drake', ['netherwing']),
   // Drakes and proto-drakes.
   bronzedrake: F('drake', 'Bronze Drake', true, "Mal'Ganis", ['malganis'], { chance: 0.01 }),
   azuredrake: F('drake', 'Azure Drake', true, 'Malygos', ['malygos'], { chance: 0.02 }),
   bluedrake: F('drake', 'Blue Drake', true, 'Malygos', ['malygos'], { chance: 0.02 }),
-  reddrake: F('drake', 'Red Drake', true, 'drakes', ['drake'], { zones: ['dragonblight'] }),
+  reddrake: R('drake', 'Red Drake', ['wyrmrest']),
   blackdrake: F('drake', 'Black Drake', true, 'Sartharion', ['sartharion'], { chance: 0.01 }),
   twilightdrake: F('drake', 'Twilight Drake', true, 'Sartharion', ['sartharion'], { chance: 0.01 }),
   albinodrake: F('drake', 'Albino Drake', true, 'drakes', ['drake'], { zones: ['dragonblight'] }),
@@ -191,14 +195,14 @@ export const MOUNTS = {
   blueproto: F('protodrake', 'Blue Proto-Drake', true, 'King Ymiron', ['ymiron'], { chance: 0.01 }),
   redproto: F('protodrake', 'Red Proto-Drake', true, 'proto-drakes', ['protodrake']),
   blackproto: F('protodrake', 'Black Proto-Drake', true, "Kel'Thuzad", ['kelthuzadd'], { chance: 0.01 }),
-  greenproto: F('protodrake', 'Green Proto-Drake', true, 'the Oracles', ['gorloc'], { zones: ['sholazar'] }),
+  greenproto: R('protodrake', 'Green Proto-Drake', ['oracles'], 3),
   violetproto: F('protodrake', 'Violet Proto-Drake', true, 'proto-drakes', ['protodrake']),
   plaguedproto: F('protodrake', 'Plagued Proto-Drake', true, "Kel'Thuzad", ['kelthuzadd'], { chance: 0.01 }),
   timelostproto: F('protodrake', 'Time-Lost Proto-Drake', true, 'the Time-Lost Proto-Drake', ['timelost'], { chance: 0.01 }),
   ironboundproto: F('protodrake', 'Ironbound Proto-Drake', true, 'Yogg-Saron', ['yoggsaron'], { chance: 0.01 }),
   rustedproto: F('protodrake', 'Rusted Proto-Drake', true, 'Yogg-Saron', ['yoggsaron'], { chance: 0.01 }),
   // Hippogryphs and dragonhawks.
-  cenarionhippogryph: F('hippogryph', 'Cenarion War Hippogryph', true, 'hippogryphs', ['hippogryph']),
+  cenarionhippogryph: R('hippogryph', 'Cenarion War Hippogryph', ['expedition']),
   argenthippogryph: F('hippogryph', 'Argent Hippogryph', true, 'the Argent Crusade', ARGENT),
   silverhippogryph: F('hippogryph', 'Silver Covenant Hippogryph', true, 'Alliance champions', ALLIANCE, { zones: ['trialcrusader'] }),
   blazinghippogryph: F('hippogryph', 'Blazing Hippogryph', true, 'Ragnaros', ['ragnarros'], { chance: 0.01 }),
