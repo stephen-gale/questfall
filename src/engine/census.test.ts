@@ -4,7 +4,7 @@ import { pactModel } from './pactTowns';
 import BORROWED from '../../scripts/wow-maps/borrowed.txt?raw';
 import PLACES from '../../scripts/wow-maps/places.txt?raw';
 import { lookOf, type MarkKind } from './landmarks';
-import { BRIDGES, isRift, MAPS, type ZoneId } from './maps';
+import { spansOf, isRift, MAPS, type ZoneId } from './maps';
 import { seedFor } from './sides';
 import { zone, ZONES, zoneSeed } from './world';
 
@@ -32,7 +32,7 @@ it('every place WoW names in a zone is a landmark of ours, its town, part of one
   let k = '' as (typeof ZONES)[number], ours = new Set<string>();
   for (const line of PLACES.split('\n').slice(PLACES.split('\n').findIndex(l => !l.startsWith('#')))) {
     if (!line) continue;
-    if (line.startsWith('# ')) { k = line.slice(2) as typeof k; seen.add(k); ours = new Set([MAPS[k].sett ?? '', ...MAPS[k].marks.filter(m => m[1]).map(m => m[0]), ...(BRIDGES[k as ZoneId] ?? []).flatMap(b => b.name ?? [])].map(key)); continue; }
+    if (line.startsWith('# ')) { k = line.slice(2) as typeof k; seen.add(k); ours = new Set([MAPS[k].sett ?? '', ...MAPS[k].marks.filter(m => m[1]).map(m => m[0]), ...spansOf(k as ZoneId).flatMap(b => b.name ?? [])].map(key)); continue; }
     const [, name, sign, rest] = /^(.+?)(?: ([=-]) (.+))?$/.exec(line)!;
     if (sign === '-' ? !WHY.has(rest) : !ours.has(key(rest ?? name))) lost.push(`${k}: ${line}`);
   }

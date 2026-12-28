@@ -71,7 +71,7 @@ Stendel's Pond - sea
 Addle's Stead
 Beggar's Haunt
 Brightwood Grove
-Darkened Bank
+Darkened Bank - land
 Darkshire
 Hushed Bank
 Manor Mistmantle
@@ -247,13 +247,13 @@ North Tide's Hollow
 Skittering Dark
 Olsen's Farthing
 The Sepulcher
-Shining Strand
+Shining Strand - land
 Valgan's Field - more
 
 # tirisfal
 Agamand Mills
 Balnir Farmstead
-Brightwater Lake
+Brightwater Lake - sea
 Gunther's Retreat - isle
 Brill
 Bulwark
@@ -286,7 +286,7 @@ Hearthglen
 Northridge Lumber Camp
 Sorrow Hill
 Uther's Tomb
-Thondroril River
+Thondroril River - sea
 Weeping Cave
 Writhing Haunt
 
@@ -337,7 +337,7 @@ Shaol'watha
 Shadra'Alor
 Shindigger's Camp - small
 Skulk Rock
-Valorwind Lake
+Valorwind Lake - sea
 Zun'watha
 
 # badlands
@@ -392,7 +392,7 @@ Whelping Downs = Slither Rock
 Fallow Sanctuary
 Harborage
 Misty Reed Post
-Misty Reed Strand
+Misty Reed Strand - land
 Misty Valley
 Pool of Tears = Temple of Atal'Hakkar
 Temple of Atal'Hakkar
@@ -426,7 +426,7 @@ Zuuldaia Ruins
 Grom'gol Base Camp
 Kurzen's Compound
 The Stockpile = Kurzen's Compound
-Lake Nazferiti
+Lake Nazferiti - sea
 Mosh'Ogg Ogre Mound
 Nesingwary's Expedition
 Rebel Camp
@@ -597,7 +597,7 @@ Ruins of Eldarath
 Temple of Zin-Malor = Ruins of Eldarath
 Shattered Strand
 Temple of Arkkoran
-Southridge Beach
+Southridge Beach - land
 Talrendis Point
 Shadowsong Shrine
 Tower of Eldara
