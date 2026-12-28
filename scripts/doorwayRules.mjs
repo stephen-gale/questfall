@@ -8,9 +8,9 @@ export const PORTAL = /^(lm_(dark|demon|dream)_portal|dg_(auc_gate|mnt_portal|sh
 /** What's underfoot inside: 0 flagstones, 1 boards, 2 bare earth. */
 export const EARTH = /cave|_den|mine|mound|hive|burrow|logs|grizzled|gruul|dreadmist|_maw|rock|peak|hollow|razorfen|thorns|tunnel|shaft|sewer|cragden|barrow|hide|hut|tent|tepee|yurt|gromgol|garadar|maghar|camp|frostmane|taurajo|halaa|quilboar|jaedenar|raptor/;
 export const BOARDS = /home|farm|lodge|tavern|inn|barn|stead|mill|abbey|hamlet|hall|barrack|hold|market|tower|goblin|gnome|kromgar|raceway|zeppelin|zeptower|keep|cottage|village|pt_/;
-export const STONE = /stonewatch|fenris|tiragarde|azora|ilgalar|if_|dl_|sm_|uc_|ex_|sh_|spire|temple|monastery|mausoleum|crypt|kirinvar|cursed|shadowfang|goth|brill|abbey|chapel|gate|watchtower|hearthglen|alterac|t_sanctum|falcon|firewing|winter_|wyrmrest|warsong|iron/;
+export const STONE = /stonewatch|fenris|tiragarde|azora|ilgalar|if_|dl_|sm_|uc_|ex_|sh_|spire|temple|monastery|mausoleum|crypt|kirinvar|cursed|shadowfang|goth|brill|abbey|chapel|gate|watchtower|hearthglen|alterac|t_sanctum|falcon|firewing|winter_|wyrmrest|warsong|iron|sw_/;
 /** The light inside: nobody home (caves, ruins, cells), the Scourge's cold blue, or a hearth's. */
-export const DARK = /cave|mine|tunnel|hollow|burnt|ruin|thorns|razorfen|maraudon|dam|cursed|alterac|monastery|mausoleum|crypt|barrow|grizzled|_den|dreadmist|hive|gruul|rock|broken|deathknell|tranquil|wall_|_pen|sewer|shaft|peak|greymane|shadowfang|homestead|barn|taurajo/;
+export const DARK = /cave|mine|tunnel|hollow|burnt|ruin|thorns|razorfen|maraudon|dam|cursed|alterac|monastery|mausoleum|crypt|barrow|grizzled|_den|dreadmist|hive|gruul|rock|broken|deathknell|tranquil|wall_|_pen|sewer|shaft|peak|greymane|shadowfang|homestead|barn|taurajo|sw_tram|sw_stockade/;
 export const COLD = /angrathar|icecrown|saronite|enkilah|scourge|shadow_vault|necropolis|nerubian/;
 /** Where the rules find the wrong face: the doorway as it is (the Dream's gate: its whole pool). */
 export const FIXED = { lm_dream_portal: [{ x: 0, y: 0.05, z: 0.45, nx: 0, nz: 1, w: 2.6, h: 2.45, floor: 3, glow: true, col: [0.33, 1, 0.78] }] };

@@ -35,7 +35,7 @@ import { capitalModel, hallAt } from '../engine/capitals';
 import { AFLOAT, footingSheets } from './footings';
 import { ROAD, gridNormals, soilTint, softened } from './sheets';
 import { isCapital, type HallStyle } from '../engine/maps';
-import { CAPITAL_LOOKS, capitalFloor, HALL_LOOKS } from './capitalLook';
+import { CAPITAL_LOOKS, capitalFloor, cobbled, HALL_LOOKS } from './capitalLook';
 import { dressOf, laidAt } from '../engine/dungeons';
 import { CELL, WORLD, cellProps, openness, sceneKind, townsIn, zone, zoneKind, type Prop } from '../engine/world';
 
@@ -283,8 +283,8 @@ function aliasOf(kind: string): ((typeof ALIAS)[string] & { lift?: boolean; styl
   if (own) return own;
   const hall = hallAt(kind);
   if (hall) { // (a trainer's hall: Stormwind's or Orgrimmar's own, in the city it stands in's colours)
-    const base = ALIAS[hall.hall.kind] ?? { file: hall.hall.kind }, look = HALL_LOOKS[hall.city];
-    return base.file.startsWith('t_') && !base.file.startsWith('t_sanctum') ? { ...base, style: look.paint } : { ...base, mul: look.tint.map((c, i) => c * (base.mul?.[i] ?? 1)) as [number, number, number] };
+    const base = ALIAS[hall.hall.kind] ?? { file: hall.hall.kind }, look = HALL_LOOKS[hall.city], own = look.own?.[kind.split('_')[1]];
+    return base.file.startsWith('t_') && !base.file.startsWith('t_sanctum') ? { ...base, style: own ?? look.paint } : { ...base, mul: (look.tints?.[kind.split('_')[1]] ?? look.tint).map((c, i) => c * (base.mul?.[i] ?? 1)) as [number, number, number] };
   }
   const pact = pactModel(kind);
   if (pact) return { file: pact };
@@ -629,8 +629,8 @@ export class WorldView {
     yield;
     const tz = zone(seed);
     if (tz.kind === 'town' && tz.town) {
-      const floor = capital && capitalFloor(capital, tz.town); if (floor) this.group.add(floor);
-      const stones = capital ? CAPITAL_LOOKS[capital].street : tz.town.canyon ? CANYON_PAVE : undefined; if (stones !== 0) this.group.add(cobbleSheet(tz.town, stones));
+      if (capital) for (const floor of capitalFloor(capital, tz.town)) this.group.add(floor);
+      const stones = capital ? CAPITAL_LOOKS[capital].street : tz.town.canyon ? CANYON_PAVE : undefined; if (stones !== 0) this.group.add(cobbleSheet(capital ? cobbled(capital, tz.town) : tz.town, stones));
     }
     // (A settlement's streets, square and door paths: dirt; a hall's camp stands on its tiles.)
     else if (!tz.dungeons[0]?.hall) for (const t of townsIn(tz)) if (!laidAt(tz, t)) this.group.add(dirtSheet(t, tz.kind, tz.dungeons[0]?.road, tz.dungeons[0]?.patch?.has(`${Math.floor(t.x / CELL)},${Math.floor(t.z / CELL)}`)));

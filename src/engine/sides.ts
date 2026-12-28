@@ -34,9 +34,9 @@ export const seedFor = (townSeed: number, side: Faction): number => (townSeed % 
  *  the same buildings and functionality"): every one is the `town` zone, and which of them it is is three bits of the town's
  *  seed, so the board, the trainers, the Meeting Stone and the rest work in whichever a character last flew to, and the
  *  Hearthstone takes them back to it. */
-export type City = 'kingsreach' | 'orgrimar' | Capital;
+export type City = 'orgrimar' | Capital;
 /** Those laid out from a plan of their own (capitals/). */
-export type Capital = 'ironforge' | 'darnassus' | 'exodar' | 'thunderbluff' | 'undercity' | 'silvermoon' | 'shattrath' | 'dalaran';
+export type Capital = 'kingsreach' | 'ironforge' | 'darnassus' | 'exodar' | 'thunderbluff' | 'undercity' | 'silvermoon' | 'shattrath' | 'dalaran';
 /** Each side's, its first the one its characters set out from; Shattrath and Dalaran are open to both. (Their order's in every save.) */
 export const CITIES: Record<Faction, readonly City[]> = {
   alliance: ['kingsreach', 'ironforge', 'darnassus', 'exodar', 'shattrath', 'dalaran'],

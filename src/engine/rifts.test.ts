@@ -12,7 +12,7 @@ import { ARMOUR_KINDS, EPIC, EPIC_SETS, pieceKey, isSetPiece, setTier, SETS, rol
 import { guardianIn } from './guardians';
 import { rareNamed, rareType, ZONE_RARES } from './rares';
 import { route } from './nav';
-import { ZONES, standable, zone, zoneSeed } from './world';
+import { ZONES, collide, standable, zone, zoneSeed } from './world';
 import { otherSide, seedFor, type Faction } from './sides';
 import { hasQuests, isRift, MAPS } from './maps';
 import type { GameEvent, State } from './types';
@@ -110,7 +110,7 @@ describe('the dungeons and raids', () => {
     for (const seed of [5, 7, 99]) {
       const s = newGame(5, zoneSeed(seed, 'town'), { level: 60 }), at = stoneAt(s)!, z = zone(s.worldSeed), t = z.town!, solid = t.pieces.filter(q => q.r > 0 && q.kind !== 't_meeting_stone' && q.kind !== '_wall');
       expect(at.x).toBeCloseTo(t.gates[0].at.x); expect(Math.min(...solid.map(q => flat(q, at) - q.r))).toBeGreaterThan(7);
-      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; expect(standable(z, { x: at.x + Math.sin(a) * 3.8, z: at.z + Math.cos(a) * 3.8 }), `${seed} ${k}`).toBe(true); } // (3.8: where a dungeon's portal home leaves you)
+      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; const p = { x: at.x + Math.sin(a) * 3.8, z: at.z + Math.cos(a) * 3.8 }, v = { ...p }; collide(s.worldSeed, v, 0.45); expect(flat(v, p), `${seed} ${k}`).toBeLessThan(0.1); } // (3.8: where a dungeon's portal home leaves you)
       expect(route(z, t.flight.land, [{ x: at.x, z: at.z + 3.8 }])).toBeTruthy();
     }
   });

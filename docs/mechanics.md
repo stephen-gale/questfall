@@ -199,10 +199,10 @@ Nothing here can be won, missed or got in the way of (Steve 2026-12-27; who and 
   another character swaps them in first (a reload, then straight in). Enter world carries on just where you were when you quit; a brand-new character starts in their
   town. A reload on the character select stays there (for that session). **Opening the game goes straight into the
   world** as the character last played, where they were; only a first-time player starts on the character select.
-- A new character starts in **your town**, by its flight master just inside the south wall (its old gate walled up, as are the east and west ones: no banners, guards or street), the way on to Elwynn Forest through the grand north gate (his gryphon beside him on its roost, both facing the street; each settlement's flight master is its WoW town's, with a gryphon, hippogryph, wyvern or bat: `docs/flight-masters.md`), at full health, with your level, talents
+- A new character starts in **your town**, by its flight master (Stormwind's in the Trade District, a step from the Meeting Stone), his gryphon beside him on its roost ( each settlement's flight master is its WoW town's, with a gryphon, hippogryph, wyvern or bat: `docs/flight-masters.md`), at full health, with your level, talents
   and gear; its name comes up. The town is kept; **New town**, under a divider at the foot of the
   flight master's list, asks "You will leave [the town] forever. Continue?" and, on Continue, lays out a new one and
-  flies you there (your quests carry on), kept from then on. Its south, east and west gates are walled up; the grand north gate is open onto the road to Elwynn Forest (or the flight master flies you out to the zones).
+  flies you there (your quests carry on), kept from then on. The way out is the flight master's: no city's gate is walked through.
 - **The quest loop** (Steve, 2026-12-15; every zone, 2026-12-17): **every zone out in the wild has quests**: land
   anywhere and **three quest givers** about its **settlement's** square each offer a quest of that zone (judged on the
   layout you landed in), a gold **!** over their head (and on the maps), drawn big with a gold glow (the ? to hand in too; a grey ? plain). One zone at a time is the **bonus zone**
@@ -1022,13 +1022,10 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   and a boss with no row has the hall's plain floor. In every built hall or street the set pieces stand square to the floor too (`placeMarksAt`, `square`). Like the rest of a zone's scenery it's walked through. A hall with no
   `DRESS` row is built from the dungeon pack in its style's colours (`HALL_DRESS`, `world.ts`).
 - **From the flight master to the Meeting Stone** (Steve 2026-12-27): a paved path in every city whose ground isn't paved all over.
-- **The city's streets** (Steve 2026-12-25; Stormwind's pictures: `scripts/blender/lm_kingsreach.py`): blue-capped lamps in pairs straight across the street from each other (Steve 2026-12-27), at the corners where streets meet and every 7.5 m or so between, kerbed flower beds between them, apple trees and pines in
-  stone planters 7.5 m apart over the lawns, a three-tiered fountain by the square and two ale wagons, wherever there's room clear of the paths, doors and people (`cityDress`, `CITY_DRESS` in `town.ts`).
-- **The city's gate**: a gatehouse of twin blue-roofed towers (`lm_city_gate`, `scripts/blender/city_gate.py`, drawn ×`GRAND.scale`
-  1.12 over the wall's gate section and its neighbours) in the middle of the north wall at the head of the main avenue
-  (Steve 2026-12-17: "Like stormwind, have a grander exit also"; "centre top, not top left"), its portcullis down since
-  2026-12-24, with three pairs of stone heroes (`lm_hero_statue`) lining the road beyond it (`GRAND` in `town.ts`; the road
-  `CITY_OUT`, 26 m, out of sight).
+- **Stormwind** (Steve 2026-12-28: "Ensure stormwind looks like stormwind"; the census: `docs/capitals.md`) is laid out from WoW's own map, close together: the **Valley of Heroes** in the south, the five heroes' statues along it, up to the
+  gate; the **Trade District** inside it (the Counting House, the Gilded Rose, the market, the smithy, the flight master and the Meeting Stone); **the Canals** all round that, bridges over them; the **Stockade** on its island to the north;
+  **Cathedral Square** north-west; the **Dwarven District** north-east; **Stormwind Keep** and, below it, **Old Town** east (SI:7, Champions' Hall, the tavern); the **Mage Quarter** south-west, **Lion's Rest** west of it, and the **Harbour** in the north-west corner.
+  Each district has its own roofs and paving. A low parapet runs along every bank and outer edge, always drawn, and marks where you stop. The arrow leads round its houses and over its bridges to whatever you're after (`townWay`, `nav.ts`).
 - **Settlements:** every wild zone has a small one where you land (`layTown` in `src/engine/town.ts`, kind
   `settlement`). It has one or two **gates**, where the roads to its farthest landmarks leave it (`gates` from `layMap`). Only the
   fortified ones are **walled** (`WALLED`: the Reach, the Fen, Feralas, the Expanse, Winterspring, the Marches, as the
