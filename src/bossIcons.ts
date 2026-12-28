@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { GUARDIAN_IDS, GUARDIANS, type GuardianId } from './engine/guardians';
 import { loop, makeFigure, request, type ModelKey } from './ui/models';
-import { enemyModel, idleClip } from './ui/view';
+import { enemyFigure, enemyModel, idleClip } from './ui/view';
+import { FOES } from './engine/encounters';
 import { propGroup } from './ui/world';
 
 const canvas = document.getElementById('c') as HTMLCanvasElement;
@@ -29,12 +30,20 @@ async function photo(root: THREE.Object3D) {
   const box = new THREE.Box3().setFromObject(root, true), mid = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
   // (Room all round: scripts/companion_icons.py trims it to what's drawn.)
   const r = Math.max(size.y, size.x * 0.88) * 0.85, d = r / Math.tan(THREE.MathUtils.degToRad(12));
-  camera.position.set(mid.x, mid.y + d * 0.12, mid.z + d); camera.lookAt(mid);
   await new Promise(f => setTimeout(f, 60)); // (its textures up on the card)
+  camera.position.set(mid.x, mid.y + d * 0.12, mid.z + d); camera.lookAt(mid);
   renderer.render(scene, camera);
   return canvas.toDataURL('image/png');
 }
 Object.assign(window, { __ids: GUARDIAN_IDS, __shoot: shoot });
+
+/** One of the raids' fights' own, as he's drawn there (encounters.ts): `__foe('Maz\'dinah')`, twice, the second once his armour's in. */
+async function foe(name: string, turn = 0.35, own = false) { // (`own`: a Druid as himself, not his beast)
+  const f = FOES[name], t = own ? f.type : f.form ?? f.type; await request([enemyModel(t, 0, undefined, name)[0]]);
+  const fig = enemyFigure(t, 0, undefined, 60, undefined, name); fig.root.rotation.y = turn; await new Promise(f => setTimeout(f, 2500));
+  loop(fig, idleClip(t), 0); fig.mixer.update(0.3); return photo(fig.root);
+}
+Object.assign(window, { __foes: Object.keys(FOES), __foe: foe });
 
 /** Everyone on one body in a row beside whose it is, at the size the game draws them (`node scripts/kin.mjs sheet <dir>`). */
 async function row(body: ModelKey, ids: ModelKey[]) {

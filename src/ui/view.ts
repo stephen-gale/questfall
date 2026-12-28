@@ -220,7 +220,7 @@ const TORCHBEARERS = new Set<EnemyType>(['woodbandit', 'bandit', 'footpad']);
 export function enemyFigure(type: EnemyType, coat = 0, rival?: Rival, level = 1, rare?: string, foe?: string): Figure {
   const [key, height] = enemyModel(type, coat, rare, foe), who = foe && FOES[foe]?.type === type ? FOES[foe].who : undefined;
   const fig = makeFigure(key, height);
-  if (who) { const g = championGear(who.cls); dress(fig, g.worn, g.style, who.cls); return fig; }
+  if (who) { const g = championGear(who.cls, FOES[foe!].heals); dress(fig, g.worn, g.style, who.cls); return fig; }
   if (isRival(type)) { const g = rivalGear(rival ?? { cls: RIVALS[type].cls, race: RIVALS[type].races[0], name: '', rank: 0, seed: 1 }, level); dress(fig, g.worn, g.style, RIVALS[type].cls); }
   if (type === 'raider') attach(fig, 'Fist.R', makeProp('axe'));
   if (type === 'archer') attach(fig, 'handslot.r', makeProp('crossbow'));
@@ -363,6 +363,7 @@ export const ownName = (e: Enemy) => e.rare ?? e.named;
 export function enemyModel(type: EnemyType, coat = 0, rare?: string, foe?: string): [ModelKey, number?] {
   const own = foe ? FOES[foe] : undefined;
   if (own?.type === type && own.who) return [figureOf(own.who.cls, own.who.race as RaceId, own.who.sex)];
+  if (own?.form === type && own.coat) return [own.coat as ModelKey];
   if (own?.model) return [own.model as ModelKey];
   const r = rare ? rareNamed(rare) ?? villainNamed(rare) : undefined;
   // (A villain in another's body is still as tall as his kind.)

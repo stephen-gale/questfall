@@ -29,7 +29,7 @@ export interface Foe {
   type: EnemyType; hp: number; hit: number; moves?: GuardianMove[];
   /** One of the champions: who's drawn in his side's Tier 9 (view.ts). */
   who?: { cls: ClassId; race: string; sex: 'he' | 'she' };
-  heals?: true; form?: EnemyType; pet?: string; // form: the beast or tree he fights as; pet: whose name fights beside him
+  heals?: true; form?: EnemyType; coat?: string; pet?: string; // form: the beast or tree he fights as, in that coat; pet: whose name fights beside him
   model?: string; size?: number; spared?: number; // model: drawn as this one; size: beside its kind; spared: beaten back at this share of his health, never killed
   gives?: number; // Valithria's: the share of her health it's worth to her
   leaves?: [name: string, n: number]; // what crawls out of it
@@ -56,7 +56,7 @@ const ROLES = {
   shadow: { type: 'rivalpriest', cls: 'priest', hp: 0.17, hit: 0.34, moves: [bolt('Mind Blast', 'venom', 9, 1.7, 1.6, 'shadow'), bolt('Vampiric Touch', 'venom', 12, 1.6, 1.3, 'shadow')] },
   rogue: { type: 'rivalrogue', cls: 'rogue', hp: 0.17, hit: 0.27, moves: [nova('Fan of Knives', 'venom', 9, 1.1, 4, 1.4), rush('Shadowstep', 'venom', 13, 1.2, 4)] },
   restoshaman: { type: 'rivalshaman', cls: 'shaman', hp: 0.17, hit: 0.22, heals: true, moves: [mend('Lesser Healing Wave', 'water', 8, 1.8, 0.14), mend('Riptide', 'water', 14, 1.4, 0.14, 0.7)] },
-  enhancement: { type: 'rivalrogue', cls: 'shaman', hp: 0.18, hit: 0.28, moves: [nova('Lava Lash', 'fire', 10, 1.2, 3.6, 1.4), bolt('Earth Shock', 'earth', 11, 1.4, 1.2, 'lightning')] },
+  enhancement: { type: 'rivalwarrior', cls: 'shaman', hp: 0.18, hit: 0.34, moves: [nova('Lava Lash', 'fire', 10, 1.2, 3.6, 1.4), bolt('Earth Shock', 'earth', 11, 1.4, 1.2, 'lightning')] },
   warlock: { type: 'rivalwarlock', cls: 'warlock', hp: 0.17, hit: 0.32, moves: [bolt('Shadow Bolt', 'venom', 8, 1.9, 1.5, 'shadow'), nova('Hellfire', 'fire', 12, 1.8, 4.6, 1.3)] },
   warrior: { type: 'rivalwarrior', cls: 'knight', hp: 0.2, hit: 0.34, moves: [rush('Charge', 'blood', 13, 0.8), nova('Bladestorm', 'blood', 12, 1.6, 4.4, 1.4), nova('Overpower', 'blood', 8, 1, 3, 1.2)] },
 } satisfies Record<string, Pick<Foe, 'type' | 'hp' | 'hit' | 'moves' | 'heals' | 'form'> & { type: RivalType; cls: ClassId }>;
@@ -125,25 +125,27 @@ export const FIGHTS: Record<FightId, { name: string; side?: true; near: number; 
   overlord: { name: 'Gunship Battle', near: 22, leave: GUNSHIP.leave },
 };
 /** How much of a boss each of these is, all told: in health, and in how hard they hit (balance: scripts/playtest/fights.ts). */
-export const WORK: Record<FightId, { hp: number; hit: number }> = { gorgrim: { hp: 3.5, hit: 1.6 }, valithria: { hp: 1.9, hit: 1.6 }, overlord: { hp: 1.5, hit: 1.4 } };
+export const WORK: Record<FightId, { hp: number; hit: number }> = { gorgrim: { hp: 3.3, hit: 1 }, valithria: { hp: 1.9, hit: 1.6 }, overlord: { hp: 1.5, hit: 1.1 } };
 
+/** The Druids' beasts and trees in their own people's colours (models.ts). */
+const COATS: Partial<Record<Role, (race: string) => string>> = { balance: race => `moonkin_${race}`, restodruid: () => 'treant_life' };
 /** Everyone in them, by name. */
 export const FOES: Record<string, Foe> = {
-  ...Object.fromEntries(Object.values(CHAMPIONS).flat().map(([role, name, race, sex, pet]): [string, Foe] => { const { cls, ...r } = ROLES[role]; return [name, { ...r, who: { cls, race, sex }, ...(pet ? { pet } : {}) }]; })),
+  ...Object.fromEntries(Object.values(CHAMPIONS).flat().map(([role, name, race, sex, pet]): [string, Foe] => { const { cls, ...r } = ROLES[role], coat = COATS[role]?.(race); return [name, { ...r, who: { cls, race, sex }, ...(coat ? { coat } : {}), ...(pet ? { pet } : {}) }]; })),
   Cat: { type: 'lioness', hp: 0.05, hit: 0.14 },
   Zhaagrym: { type: 'felhound', hp: 0.06, hit: 0.14 },
   // (Boarders: nine of them fall for the whole ship.)
-  'Kor\'kron Reaver': { type: 'guardorc', hp: 0.075, hit: 0.42 }, 'Kor\'kron Sergeant': { type: 'guardorc', hp: 0.12, hit: 0.5, moves: SERGEANT, size: 1.15 },
+  'Kor\'kron Reaver': { type: 'guardorc', hp: 0.075, hit: 0.42 }, 'Kor\'kron Sergeant': { type: 'guardtauren', hp: 0.12, hit: 0.5, moves: SERGEANT, size: 1.15 },
   'Kor\'kron Axethrower': { type: 'axetroll', hp: 0.05, hit: 0.3 }, 'Kor\'kron Battle-Mage': { type: 'magebloodelf', hp: 0.12, hit: 0.4, moves: BELOW_ZERO },
   'High Overlord Saurfang': { type: 'overlord', hp: 0.5, hit: 0.55, moves: CAPTAIN, spared: 0.25 },
-  'Skybreaker Marine': { type: 'guardhuman', hp: 0.075, hit: 0.42 }, 'Skybreaker Sergeant': { type: 'guardhuman', hp: 0.12, hit: 0.5, moves: SERGEANT, size: 1.15 },
+  'Skybreaker Marine': { type: 'guardhuman', hp: 0.075, hit: 0.42 }, 'Skybreaker Sergeant': { type: 'guardhuman', model: 'guardhuman_gilt', hp: 0.12, hit: 0.5, moves: SERGEANT, size: 1.15 },
   'Skybreaker Rifleman': { type: 'gundwarf', hp: 0.05, hit: 0.3 }, 'Skybreaker Sorcerer': { type: 'magegnome', hp: 0.12, hit: 0.4, moves: BELOW_ZERO },
   'Muradin Bronzebeard': { type: 'overlord', hp: 0.5, hit: 0.55, moves: CAPTAIN, spared: 0.25, model: 'muradin' },
   // (Valithria's: a kill is worth to her what it took.)
-  'Risen Archmage': { type: 'skelmage', hp: 0.11, hit: 0.5, gives: 0.055, moves: [nova('Frostbolt Volley', 'frost', 10, 1.8, 6, 1.1), nova('Column of Frost', 'frost', 14, 1.6, 4, 1.3)] },
-  'Blazing Skeleton': { type: 'minion', hp: 0.12, hit: 0.5, gives: 0.06, moves: [bolt('Fireball', 'fire', 8, 1.9, 1.3, 'fireball'), nova('Lay Waste', 'fire', 14, 2.2, 6, 1.3)] },
+  'Risen Archmage': { type: 'skelmage', model: 'araj', size: 0.75, hp: 0.11, hit: 0.5, gives: 0.055, moves: [nova('Frostbolt Volley', 'frost', 10, 1.8, 6, 1.1), nova('Column of Frost', 'frost', 14, 1.6, 4, 1.3)] },
+  'Blazing Skeleton': { type: 'skelmage', hp: 0.12, hit: 0.5, gives: 0.06, moves: [bolt('Fireball', 'fire', 8, 1.9, 1.3, 'fireball'), nova('Lay Waste', 'fire', 14, 2.2, 6, 1.3)] },
   Suppresser: { type: 'geist', hp: 0.05, hit: 0.3, gives: 0.025 },
-  'Blistering Zombie': { type: 'zombie', hp: 0.1, hit: 0.45, gives: 0.05, moves: [nova('Acid Burst', 'venom', 9, 1.7, 5, 1.4)] },
+  'Blistering Zombie': { type: 'vargul', model: 'vargul_blistered', size: 0.8, hp: 0.1, hit: 0.45, gives: 0.05, moves: [nova('Acid Burst', 'venom', 9, 1.7, 5, 1.4)] },
   'Gluttonous Abomination': { type: 'abomination', hp: 0.16, hit: 0.65, gives: 0.08, moves: [nova('Gut Spray', 'venom', 9, 1.6, 5, 1.2)], leaves: ['Rot Worm', 2] },
   'Rot Worm': { type: 'grub', hp: 0.02, hit: 0.25, gives: 0.01 },
 };

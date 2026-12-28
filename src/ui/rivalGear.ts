@@ -21,9 +21,13 @@ export function rivalGear(r: Rival, level: number): { worn: Partial<Record<GearS
   return { worn, style: rivalStyle(r.cls) };
 }
 
-/** What the Faction Champions wear (encounters.ts): the whole of their class's Tier 9, as WoW dressed them, and the weapon it comes with. */
-export function championGear(cls: ClassId): { worn: Partial<Record<GearSlot, Item>>; style: Style } {
-  const has = SETS[TIER_9][cls]?.pieces ?? {}, hands = HANDS[cls] ?? [['ranged', 'ranged']] as [GearSlot, ItemKind][];
-  return { worn: Object.fromEntries([...ARMOUR_SLOTS.map((s): [GearSlot, ItemKind] => [s, s as ItemKind]), ...hands].filter(([, k]) => has[k]).map(([s, k], n) => [s, epicItem(cls, k, 8e6 + n, TIER_9)])), style: rivalStyle(cls) };
-}
 const TIER_9 = 11; // (SetTier: Trial of the Crusader's)
+
+/** What the Faction Champions wear (encounters.ts): the whole of their class's Tier 9, as WoW dressed them, and the weapon it comes with
+ *  (a healing Paladin has the hammer and shield). */
+export function championGear(cls: ClassId, heals = false): { worn: Partial<Record<GearSlot, Item>>; style: Style } {
+  const guarded = cls === 'paladin' && heals, worn: Partial<Record<GearSlot, Item>> = {};
+  const hands: [GearSlot, ItemKind][] = guarded ? [['main', 'one'], ['shield', 'shield']] : isRanged(cls) ? [['ranged', 'ranged']] : HANDS[cls] ?? [['two', 'two']];
+  [...ARMOUR_SLOTS.map((s): [GearSlot, ItemKind] => [s, s as ItemKind]), ...hands].forEach(([s, k], n) => { if (SETS[TIER_9][cls].pieces[k]) worn[s] = epicItem(cls, k, 8e6 + n, TIER_9); });
+  return { worn, style: guarded ? 'shield' : rivalStyle(cls) };
+}
