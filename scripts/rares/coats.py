@@ -77,6 +77,19 @@ PARTS = {
     'pactwarlock': {'robe': [p(350, 18, (.7, 1), (0, .45))], 'trim': [p(19, 45, (.7, 1), (.45, 1))], 'dark': [p(0, 45, (.3, .69), (0, .4))]},
     'durnholde': {'hair': [p(14, 32, (.5, .8), (.25, .7))], 'cloth': [p(195, 245, (.35, 1))], 'steel': [p(195, 250, (0, .34), (.3, 1))]},
     # Outland's.
+    'vrykulmaiden': {'hair': [p(28, 45, (.5, 1), (.45, 1))], 'skin': [p(15, 45, (.25, .5), (.5, 1))], 'leather': [p(8, 32, (.5, 1), (0, .7))]},
+    'vrykulseer': {'hair': [p(s=(0, .15), v=(.3, 1))], 'skin': [p(15, 28, (.25, .5), (.45, 1))], 'robe': [p(29, 46, (.25, .75), (.4, 1))], 'leather': [p(5, 40, (.4, 1), (0, .5))]},
+    'irondwarf': {'leather': [p(8, 45, (.3, 1))], 'grey': [p(200, 330, (0, .3))]}, 'ironrunner': {'grey': [p(200, 330, (0, .3))], 'beard': [p(20, 32, (.7, 1), (.25, 1))], 'leather': [p(8, 45, (.3, .7))]},
+    'drakkari': {'hair': [p(228, 247, (.5, 1), (.3, 1))], 'cloth': [p(25, 50, (.3, 1))]}, 'kelthuzadd': {'robe': [p(218, 245, (.5, 1))]},
+    'crusher': {'shell': [p(165, 285, (.15, 1))], 'pale': [p(10, 50, (.15, 1))]},
+    'magnataur': {'fur': [p(205, 250, (.1, 1))], 'cloth': [p(5, 42, (.5, 1))], 'skin': [p(5, 45, (.1, .5), (.4, 1))]},
+    'nerubian': {'shell': [p(340, 45, (.3, 1), (.25, 1))], 'dark': [p(320, 20, (.1, .35))], 'green': [p(150, 220, (.25, 1))]},
+    'protodrake': {'hide': [p(185, 225, (.5, 1))], 'bone': [p(185, 225, (.1, .5))]},
+    'deathknight': {'hair': [p(262, 292, (.2, 1), (.1, 1))], 'plate': [p(0, 45, (.3, 1))]},
+    'talonwing': {'hide': [p(340, 22, (.5, 1))]}, 'stormrevenant': {'plate': [p(195, 240, (.1, 1))]},
+    'mechagnome': {'metal': [p(15, 70, (.1, .6))]}, 'snobold': {'skin': [p(280, 345, (.1, .6))], 'cloth': [p(55, 90, (.2, 1))]},
+    'seal': {'mane': [p(150, 200, (.2, 1))], 'skin': [p(10, 45, (.1, .5))]}, 'pterrordax': {'hide': [p(16, 50, (.2, 1))], 'crest': [p(0, 15, (.5, 1))]},
+    'wolvar': {'fur': [p(5, 45, (.3, 1))]}, 'cultadherent': {'robe': [p(222, 275, (.2, 1))]}, 'anubarak': {'shell': [p(130, 185, (.25, 1))], 'pale': [p(35, 60, (.25, .7))]},
     'felorc': {'skin': [p(350, 22, (.65, 1))], 'leather': [p(20, 45, (.3, .75), (0, .5))], 'plate': [p(s=(0, .3), v=(.2, 1))]},
     'felorccaster': {'skin': [p(350, 22, (.65, 1))], 'robe': [p(262, 300, (.45, 1))], 'plate': [p(s=(0, .3), v=(.2, 1))]},
     'arakkoa': {'feather': [p(130, 178, (.25, 1))]}, 'arakkoamage': {'robe': [p(228, 275, (.3, 1), (0, .6))]},
@@ -173,8 +186,7 @@ PARTS = {
     'turtle': {'hide': [p(195, 250, (.3, 1))], 'shell': [p(45, 85, (.35, 1))], 'rim': [p(s=(0, .34), v=(.3, 1))]},
     'valkyr': {'all': [p(v=(.04, 1))]},
     'vargul': {'leather': [p(5, 40, (.15, 1))], 'body': [p(230, 330)]},
-    'vrykul': {'steel': [p(190, 240, (.02, .3))], 'leather': [p(8, 30, (.5, 1))]},
-    'vrykulmaiden': {'leather': [p(8, 32, (.5, 1), (0, .7))]},
+    'vrykul': {'hair': [p(14, 34, (.7, 1), (.2, 1))], 'skin': [p(15, 45, (.28, .5), (.45, 1))], 'steel': [p(190, 240, (.02, .3))], 'leather': [p(8, 30, (.5, 1))]},
     'vulture': {'head': [p(350, 20, (.6, 1))], 'ruff': [p(20, 60, (.05, .4))], 'feather': [p(195, 280)]},
     'woodbandit': {'hair': [p(8, 34, (.45, .78), (.28, .5))], 'cloth': [p(345, 9, (.55, 1))], 'plate': [p(200, 240, (.02, .3), (.2, 1))], 'leather': [p(10, 40, (.45, 1))], 'dark': [p(45, 75, (.35, 1))]},
     'footpad': {'cloth': [p(18, 42, (.6, 1), (.5, 1))], 'plate': [p(215, 240, (.03, .3), (.58, 1))], 'dark': [p(205, 223, (.1, .5))], 'leather': [p(224, 250, (.1, .5))]},
@@ -300,7 +312,7 @@ def hsv(rgb):
 
 
 # Parts told from what they lie among only when a coat names them.
-ASKED = {('nightelf', 'face'), ('deathstalker', 'hair'), ('gnollbrute', 'trousers'), ('raptor', 'belly'), ('bandit', 'hair'), ('woodbandit', 'hair'), ('banshee', 'gown'), ('scarletminer', 'skin'), ('scarletminer', 'hair'), ('bloodelfcaster', 'hair')}
+ASKED = {('nightelf', 'face'), ('deathstalker', 'hair'), ('gnollbrute', 'trousers'), ('raptor', 'belly'), ('bandit', 'hair'), ('woodbandit', 'hair'), ('banshee', 'gown'), ('scarletminer', 'skin'), ('scarletminer', 'hair'), ('bloodelfcaster', 'hair'), ('vrykul', 'hair'), ('vrykul', 'skin'), ('vrykulmaiden', 'hair'), ('vrykulmaiden', 'skin')}
 
 
 def coat(src, body, colours):

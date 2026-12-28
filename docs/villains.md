@@ -366,6 +366,146 @@ Who's on WoW's list but not here, and why, is under the table. The list itself (
 | shadowmoon | Warbringer Razuun | Bring Down the Warbringer! | Razuun's Orders | eredar | 39.0,46.9 |
 | shadowmoon | Barash the Den Mother | A Job Unfinished... | slain | rockflayer | 70.5,84.4 |
 | shadowmoon | Crazed Murkblood Foreman | Crazed and Confused | slain | broken | 72.6,89.7 |
+| borean | Gamel the Cruel | Gamel the Cruel | slain | kvaldir | 46.4,78.2 |
+| borean | Curator Insivius | A Visit to the Curator | slain | wyrmkin | 50.2,32.5 |
+| borean | "Lunchbox" | Ned, Lord of Rhinos... | slain | rhino | 48.2,40.1 |
+| borean | Rocknar | Just a Few More Things... | A Handful of Rocknar's Grit | iceelemental | 81.5,42.5 |
+| borean | Gammothra the Tormentor | Gammothra the Tormentor | Head of Gammothra | magnataur | 46.0,62.0 |
+| borean | Kaw the Mammoth Destroyer | Kaw the Mammoth Destroyer | Kaw's War Halberd | tauren | 53.6,24.5 |
+| borean | Karen "I Don't Caribou" the Culler | The Culler Cometh | slain | deathstalker | 57.2,56.4 |
+| borean | Harold Lane | The Assassination of Harold Lane | slain | durnholde | 49.9,41.5 |
+| borean | Vanthryn the Merciless | Breaking Through | slain | bloodelf | 85.6,27.5 |
+| borean | Luthion the Vile | Breaking Through | slain | bloodelf | 88.0,29.0 |
+| borean | Warbringer Goredrak | The Cell | Energy Core | scalebane | 24.1,29.6 |
+| borean | General Cerulean | The Cell | Prison Casing | talonwing | 27.3,20.4 |
+| borean | Inquisitor Caleras | Cracking the Code | Azure Codex | doane | 32.7,27.8 |
+| borean | Claximus | Surrender... Not! | Claw of Claximus | makrura | 37.5,27.5 |
+| borean | Keymaster Urmgrgl | Keymaster Urmgrgl | Urmgrgl's Key | murloc | 39.2,22.6 |
+| borean | Aspatha the Broodmother | Pollen from the Source | Bloodspore Moth Pollen | moth | 48.6,58.9 |
+| borean | Simmer | Boiling Point | slain | golemling | 51.0,15.3 |
+| borean | Churn | Boiling Point | slain | waterelemental | 45.9,13.1 |
+| borean | Kaganishu | Kaganishu | Kaganishu's Fetish | snobold | 56.2,12.8 |
+| howlingfjord | Binder Murdis | The Rune of Command | slain | irondwarf | 71.8,24.6 |
+| howlingfjord | Thorvald | A Tailor-Made Formula | Dragonflayer Patriarch's Blood | vrykul | 46.8,68.1 |
+| howlingfjord | Fengir the Disgraced | A Return to Resting | slain | vrykul | 57.6,77.8 |
+| howlingfjord | Windan of the Kvaldir | A Return to Resting | slain | kvaldir | 61.9,80.0 |
+| howlingfjord | Rodin the Reckless | A Return to Resting | slain | vrykulseer | 59.3,76.9 |
+| howlingfjord | Isuldof Iceheart | A Return to Resting | slain | vrykul | 59.7,79.4 |
+| howlingfjord | Megalith | Demolishing Megalith | slain | giant | 66.5,9.5 |
+| howlingfjord | Keeper Witherleaf | Keeper Witherleaf | slain | celebras | 53.8,18.0 |
+| howlingfjord | Harpoon Master Yavus | Harpoon Master Yavus | slain | vrykul | 65.1,56.6 |
+| howlingfjord | Shatterhorn | The Yeti Next Door | slain | yeti | 60.5,11.9 |
+| howlingfjord | Skeld Drakeson | Root Causes | slain | vrykul | 41.5,52.3 |
+| howlingfjord | Captain Olster | Landing the Killing Blow | slain | durnholde | 81.5,43.4 |
+| howlingfjord | Cyclothar | Seeds of the Blacksouled Keepers | slain | airelemental | 48.8,12.1 |
+| howlingfjord | Bjomolf | Brother Betrayers | slain | worg | 27.6,21.1 |
+| howlingfjord | Varg | Brother Betrayers | slain | worg | 34.0,28.9 |
+| howlingfjord | Talonshrike | Eyes of the Eagle | Eyes of the Eagle | eagle | 41.3,35.9 |
+| howlingfjord | Garwal | Alpha Worg | slain | worg | 28.3,9.2 |
+| howlingfjord | Glacion | The Frost Wyrm and its Master | slain | frostwyrm | 35.7,7.8 |
+| howlingfjord | Wyrmcaller Vile | The Frost Wyrm and its Master | Wyrmcaller's Horn | vargul | 36.4,7.2 |
+| howlingfjord | Hozzer | The Jig is Up | Jonah Sterling's Spyglass | bear | 33.0,78.5 |
+| howlingfjord | Big Roy | Swabbin' Soap | Big Roy's Blubber | seal | 31.1,79.0 |
+| howlingfjord | Necro Overlord Mezhen | Necro Overlord Mezhen | slain | doane | 38.8,13.1 |
+| howlingfjord | Squeeg Idolhunter | Leader of the Deranged | slain | guarddwarf | 32.0,34.6 |
+| howlingfjord | Queen Angerboda | The Slumbering King | slain | vrykulmaiden | 40.9,6.5 |
+| dragonblight | Arcanimus | End Arcanimus | slain | arcaneelemental | 20.0,59.6 |
+| dragonblight | High Cultist Zangus | The High Cultist | slain | orccaster | 28.9,49.7 |
+| dragonblight | Dahlia Suntouch | Through Fields of Flame | slain | banshee | 47.6,49.0 |
+| dragonblight | Torturer LeCraft | Torture the Torturer | slain | crusader | 69.8,72.0 |
+| dragonblight | Blacksmith Goodman | Materiel Plunder | Scarlet Onslaught Weapon | scarletpeasant | 70.6,70.5 |
+| dragonblight | Bishop Street | Without a Prayer | Bishop Street's Prayer Book | inquisitor | 69.2,76.7 |
+| dragonblight | Alystros the Verdant Keeper | The Plume of Alystros | The Plume of Alystros | drake | 64.5,78.8 |
+| dragonblight | High Shaman Bloodpaw | Wanted: High Shaman Bloodpaw | slain | wolvar | 90.7,72.9 |
+| dragonblight | Icefist | Canyon Chase | slain | magnataur | 42.4,39.6 |
+| dragonblight | Chilltusk | Canyon Chase | slain | magnataur | 72.5,29.2 |
+| dragonblight | Bonesunder | One of a Kind | Emblazoned Battle Horn | magnataur | 51.3,59.6 |
+| dragonblight | Bloodfeast | Mighty Magnataur | slain | magnataur | 66.3,70.8 |
+| dragonblight | Drakegore | Mighty Magnataur | slain | magnataur | 67.6,38.5 |
+| dragonblight | Iceshatter | Mighty Magnataur | slain | magnataur | 66.2,51.4 |
+| dragonblight | Gigantaur | Wanted: Gigantaur | slain | magnataur | 47.2,58.0 |
+| dragonblight | Captain Emmy Malin | A Letter for Home | Captain Malin's Letter | shadowmage | 26.3,64.9 |
+| dragonblight | Anok'ra the Manipulator | Chains of the Anub'ar | Anok'ra's Key Fragment | nerubian | 24.9,43.9 |
+| dragonblight | Tivax the Breaker | Chains of the Anub'ar | Tivax's Key Fragment | nerubian | 26.8,39.1 |
+| dragonblight | Sinok the Shadowrager | Chains of the Anub'ar | Sinok's Key Fragment | nerubian | 25.7,44.2 |
+| dragonblight | Necrolord Horus | Breaking Off A Piece | slain | doane | 86.7,52.9 |
+| dragonblight | Necrolord X'avius | Breaking Off A Piece | slain | doane | 84.3,51.0 |
+| dragonblight | Necrolord Amarion | The Noble's Crypt | slain | doane | 78.6,52.4 |
+| dragonblight | Lieutenant Ta'zinni | A Letter for Home | Lieutenant Ta'zinni's Letter | trollhexer | 31.4,72.0 |
+| dragonblight | Onslaught Commander Iustus | Wanted: Onslaught Commander Iustus | slain | crusader | 87.4,38.1 |
+| dragonblight | Dreadtalon | Wanted: Dreadtalon | slain | vulture | 46.3,43.0 |
+| dragonblight | Rothin the Decaying | Neltharion's Flame | slain | doane | 31.4,31.0 |
+| dragonblight | Kreug Oathbreaker | Wanted: Kreug Oathbreaker | slain | fleshgiant | 90.1,52.8 |
+| dragonblight | Goramosh | Prevent the Accord | The Scales of Goramosh | scalebane | 19.5,58.1 |
+| dragonblight | Wind Trader Mu'fah | Prevent the Accord | Wind Trader Mu'fah's Remains | etherealcaster | 18.4,58.9 |
+| dragonblight | Rattlebore | Really Big Worm | slain | jormungar | 50.6,18.0 |
+| dragonblight | Sarathstra | Sarathstra, Scourge of the North | Sarathstra's Frozen Heart | frostwyrm | 51.1,32.8 |
+| grizzly | Drak'aguul | Drak'aguul's Mallet | Drakil'jin Mallet | drakkari | 72.6,29.8 |
+| grizzly | Rune-Smith Durar | We Have the Power | Durar's Power Cell | irondwarf | 74.9,56.9 |
+| grizzly | Rune-Smith Kathorn | We Have the Power | Kathorn's Power Cell | irondwarf | 76.8,59.3 |
+| grizzly | Grumbald One-Eye | Deciphering the Journal | Spiritsbreath | furbolg | 66.6,58.8 |
+| grizzly | Sergeant Bonesnap | Test of Mettle | slain | orc | 21.9,29.8 |
+| grizzly | Captain Brightwater | Crush Captain Brightwater! | slain | durnholde | 17.0,81.6 |
+| grizzly | Captain Zorna | Down With Captain Zorna! | slain | orc | 13.4,80.3 |
+| grizzly | Vladek | A Swift Response | slain | bandit | 36.2,67.8 |
+| grizzly | Iron Thane Argrum | Into the Breach | slain | irondwarf | 70.2,12.9 |
+| grizzly | Thane Torvald Eriksson | The Thane of Voldrune | slain | vrykul | 27.1,72.9 |
+| grizzly | Iron Thane Furyhammer | The Iron Thane and His Anvil | slain | irondwarf | 76.4,63.7 |
+| zuldrak | Prophet of Rhunok | My Prophet, My Enemy | Arctic Bear God Mojo | drakkari | 54.1,48.1 |
+| zuldrak | Malas the Corrupter | Malas the Corrupter | Head of the Corrupter | nerubian | 61.0,78.0 |
+| zuldrak | Darmuk | Zero Tolerance | slain | abomination | 29.7,51.4 |
+| zuldrak | Warlord Zol'Maz | The Key of Warlord Zol'Maz | Key of Warlord Zol'Maz | drakkari | 66.2,32.8 |
+| zuldrak | Ragemane | Wanted: Ragemane's Flipper | Ragemane's Flipper | seal | 38.6,84.4 |
+| zuldrak | Algar the Chosen | The Storm King's Vengeance | slain | vargul | 28.1,47.2 |
+| zuldrak | Prince Navarius | The Storm King's Vengeance | slain | bloodelfcaster | 32.5,63.8 |
+| sholazar | Thalgran Blightbringer | Returned Sevenfold | slain | vargul | 66.7,44.1 |
+| sholazar | Hailscorn | Reclamation | slain | frostwyrm | 70.0,34.0 |
+| sholazar | Broodmother Slivina | Post-partum Aggression | slain | protodrake | 47.1,21.3 |
+| sholazar | Bythius the Flesh-Shaper | Reclamation | slain | abomination | 69.7,38.1 |
+| sholazar | Meatpie | Wipe That Grin Off His Face | slain | ogre | 36.1,50.5 |
+| sholazar | Foreman Swindlegrin | Wipe That Grin Off His Face | slain | shredder | 36.1,50.5 |
+| sholazar | Farunn | Rhino Mastery: The Kill | Farunn's Horn | rhino | 48.3,44.8 |
+| sholazar | Shango | Dreadsaber Mastery: Ready to Pounce | Shango's Pelt | tiger | 34.0,31.9 |
+| sholazar | Pitch | It Could Be Anywhere! | Golden Engagement Ring | panther | 50.5,77.2 |
+| sholazar | Venomtip | Make the Bad Snake Go Away | slain | serpent | 58.4,53.6 |
+| sholazar | Urgreth of the Thousand Tombs | Reclamation | slain | fleshgiant | 70.1,37.2 |
+| sholazar | Sapphire Hive Queen | The Sapphire Queen | Stinger of the Sapphire Queen | sapphirewasp | 57.2,79.2 |
+| sholazar | Artruis the Heartless | A Hero's Burden | slain | kelthuzadd | 72.1,57.6 |
+| stormpeaks | Athan | The Core's Keeper | Norgannon's Core | wargolem | 56.4,52.1 |
+| stormpeaks | Duronn the Runewrought | Loken's Lackeys | slain | wargolem | 44.9,38.0 |
+| stormpeaks | Halefnir the Windborn | Loken's Lackeys | slain | stormrevenant | 48.7,45.6 |
+| stormpeaks | Eisenfaust | Loken's Lackeys | slain | irongiant | 55.3,43.3 |
+| stormpeaks | Valduran the Stormborn | Valduran the Stormborn | slain | irondwarf | 24.3,52.2 |
+| stormpeaks | Garhal | Examples to be Made | slain | vrykul | 45.4,69.1 |
+| stormpeaks | Gimorak | There's Always Time for Revenge | slain | worg | 49.0,46.6 |
+| stormpeaks | Archivist Mechaton | Aid from the Explorers' League | Norgannon's Shell | mechagnome | 37.5,46.5 |
+| stormpeaks | Overseer Syra | The Crone's Bargain | Runes of the Yrkvinn | vrykulmaiden | 45.2,71.0 |
+| stormpeaks | Sirana Iceshriek | Sirana Iceshriek | slain | harpy | 24.1,66.7 |
+| stormpeaks | Jormuttar | Jormuttar is Soo Fat... | slain | jormungar | 54.7,60.8 |
+| stormpeaks | The Iron Watcher | Fervor of the Frostborn | slain | irongiant | 53.6,37.9 |
+| stormpeaks | Tracker Thulin | Sniffing Out the Perpetrator | Brann's Communicator | ironrunner | 48.6,60.8 |
+| icecrown | Thane Illskar | Revenge for the Vargul | slain | vrykulseer | 32.8,38.2 |
+| icecrown | Overseer Jhaeqon | Chain of Command | slain | cultadherent | 54.7,32.6 |
+| icecrown | Overseer Savryn | Chain of Command | slain | cultadherent | 49.4,31.2 |
+| icecrown | Overseer Faedris | Chain of Command | slain | bloodelfcaster | 53.9,46.8 |
+| icecrown | Overseer Veraj | Chain of Command | slain | cultadherent | 53.7,29.2 |
+| icecrown | Captain Hartford | In Strict Confidence | slain | scarletmedic | 7.0,41.9 |
+| icecrown | Archbishop Landgren | Second Chances | slain | inquisitor | 9.5,47.3 |
+| icecrown | Foreman Thaldrin | Reading the Bones | Vrykul Bones | vargul | 55.1,59.4 |
+| icecrown | Apprentice Osterkilgr | Deep in the Bowels of The Underhalls | slain | vargul | 34.2,36.6 |
+| icecrown | Coprous the Defiled | Coprous the Defiled | slain | abomination | 60.8,62.2 |
+| icecrown | Thane Ufrang the Mighty | Shadow Vault Decree | slain | vrykul | 40.1,23.9 |
+| icecrown | Chillmaw | Threat From Above | slain | frostwyrm | 44.1,33.8 |
+| icecrown | Baelok | The Rider of Blood | slain | deathknight | 59.1,70.7 |
+| icecrown | Rokir | The Rider of the Unholy | slain | deathknight | 56.1,80.4 |
+| icecrown | Sapph | The Rider of Frost | slain | deathknight | 60.9,68.7 |
+| icecrown | Orbaz Bloodbane | The Fate of Bloodbane | slain | deathknight | 54.4,86.1 |
+| icecrown | Instructor Hroegar | Get the Key | Key to Vaelen's Chains | vrykul | 36.9,23.4 |
+| icecrown | Underking Talonox | The Air Stands Still | slain | crusher | 76.7,53.7 |
+| icecrown | High Priest Yath'amon | The Air Stands Still | slain | nerubian | 80.1,61.2 |
+| icecrown | Salranax the Flesh Render | The Air Stands Still | slain | vargul | 77.3,61.9 |
+| icecrown | Morbidus | The Flesh Giant Champion | slain | fleshgiant | 29.7,61.5 |
+| enclave | Mayor Quimby | Nowhere To Run And Nowhere To Hide | New Avalon Registry | silverlaine | 52.2,71.2 |
 
 ## Left out
 
@@ -393,3 +533,27 @@ Who's on WoW's list but not here, and why, is under the table. The list itself (
 | hellfire | Doom Lord Kazzak | a world boss, no quest sends you after him |
 | hellfire | Subjugator Yalqiz | her quest was never put in the game |
 | netherstorm | Mutated Farahlon Lasher | an ordinary lasher that your own experiment changes |
+| borean | Great Reef Shark | an ordinary beast, one of many |
+| borean | Elder Kesuk | a spirit you guide home, no enemy |
+| borean | Elder Sagani | a spirit you guide home, no enemy |
+| borean | Elder Takret | a spirit you guide home, no enemy |
+| borean | Imprisoned Beryl Sorcerer | a captive you question, not one you fight |
+| howlingfjord | Giant Tidecrawler | an ordinary beast, one of many |
+| grizzly | Subterranean Thresher | an ordinary beast, one of many |
+| grizzly | Prospector Gann | a captive you set free |
+| grizzly | Prospector Torgan | a captive you set free |
+| grizzly | Prospector Varana | a captive you set free |
+| crystalsong | Crown Sprayer | one of many in a holiday's quest |
+| zuldrak | Burr | a friend you go to find |
+| zuldrak | Crusader Dargath | a friend you go to find |
+| icecrown | "Patches" | he takes your side |
+| enclave | Lady Eonys | a prisoner in chains, killed on orders |
+| enclave | Iggy Darktusk | a prisoner in chains, killed on orders |
+| enclave | Kug Ironjaw | a prisoner in chains, killed on orders |
+| enclave | Antoine Brack | a prisoner in chains, killed on orders |
+| enclave | Valok the Righteous | a prisoner in chains, killed on orders |
+| enclave | Goby Blastenheimer | a prisoner in chains, killed on orders |
+| enclave | Donovan Pulfrost | a prisoner in chains, killed on orders |
+| enclave | Yazmina Oakenthorn | a prisoner in chains, killed on orders |
+| enclave | Ellen Stanbridge | a prisoner in chains, killed on orders |
+| enclave | Malar Bravehorn | a prisoner in chains, killed on orders |
