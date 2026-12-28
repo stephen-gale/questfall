@@ -1479,7 +1479,8 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   marked on the mini map (the three nearest; if none is in view, the nearest right at its edge with a gold pointer out to the rim, the way to go) and the full map (all) with the gold sword the quest's mobs have by
   their health bars. The givers always show on them as **one mark** (they stand close together), big and chunky: a gold ? if a quest's done,
   else a gold ! if there's one you can take, else a grey ? (taken, not yet done). Over their heads the marks are big and
-  chunky too, bobbing gently.
+  chunky too, bobbing gently. With any of the zone's quests to hand in, its **bounty board** has the gold **?** on both maps, as over the board itself
+  (Steve 2026-12-28); past the mini map's window it sits at its edge with a gold pointer out to the rim, whatever else is marked.
 - **The mini map** (top-right corner, round): north up (Settings → Mini map turns it with the view instead, up the way the camera
   looks, `warrior-mapnorth` `0`), an N on its rim, the warrior a white arrow in the middle pointing his way, 126 m
   each way. Tap it for **the zone map**, the whole zone north up with him on it, titled with its name and level (the game waits; × closes): the forest's paths and clearings, the rock ridges, the town and the areas (their open ground lighter, the
