@@ -490,6 +490,7 @@ const MODELS = {
   moltengiant: { src: mob('moltengiant'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['moltengiant-golemagg'] },
   slaglord: { src: mob('slaglord'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['slaglord-gharr'] },
   talonguard: { src: mob('talonguard'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  drakos: { src: mob('drakos'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] }, // (dragonspawn.py's overlord)
   talonwing: { src: mob('talonwing'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   ragnarros: { src: mob('ragnaros'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   magmadarr: { src: mob('magmadar'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
@@ -568,6 +569,9 @@ const MODELS = {
   eternityscion: { src: mob('eternityscion'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   powerspark: { src: mob('powerspark'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   titankeeper: { src: mob('titankeeper'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  tendris: { src: mob('tendris'), clips: ['Idle', 'Running_A', 'Unarmed_Melee_Attack_Punch_A', 'Hit_A', 'Death_A'] },
+  techbot: { src: mob('techbot'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  steamrigger: { src: mob('steamrigger'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   compactbot: { src: mob('compactbot'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   mechagnome: { src: mob('mechagnome'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   arachnobot: { src: mob('arachnobot'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
