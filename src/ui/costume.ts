@@ -66,8 +66,13 @@ export function dressPerson(f: Figure, p: Person, ghost = false): Figure {
     if (p.skirt) { skirted(f, p.skirt.split(' ')[0]); const m = mats.chest as THREE.MeshStandardMaterial | undefined; if (m?.map) { m.map = null; m.color.setHex(0xffffff); m.metalness = 0; m.roughness = 0.95; m.needsUpdate = true; } cutClothes(f.body); }
     for (const [slot, m] of Object.entries(mats) as [GearSlot, THREE.Material][]) plainAs(m, p.plain?.[slot], p.skin);
     if (p.hair !== undefined || p.skin !== undefined) dyed(f, p);
-import { cutHair, hatted, type Cut } from './locks';
-import { figureOf, haunt, type Figure, type ModelKey } from './models';
+    if (p.cut) cutHair(f, p.cut);
+    if (p.hat) hatted(f, p.hat);
+    if (p.beard) void wearBeard(f.body, p.beard, p.beardhair ?? p.hair).then(show); else show();
+  };
+  const show = () => {
+    f.body.traverse(o => { const m = o as THREE.Mesh; if (m.name === 'Beard' && !f.materials.includes(m.material as THREE.MeshStandardMaterial)) f.materials.push(m.material as THREE.MeshStandardMaterial); });
+    if (ghost) haunt(f.body);
     f.body.visible = true; f.redressed?.();
   };
   void fetchWorn(sets.shared, sets.tiers, p.race === 'human' ? undefined : p.race, !!heroOf(f.key)?.other).then(next);
