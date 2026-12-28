@@ -38,7 +38,7 @@ export interface Skill {
 export const lastFew = (n: number) => Math.min(5, Math.round(n / 4));
 /** How long what falls from the sky takes to land, s. */
 export const SKILL_FALL = 0.4;
-/** What a Primary puts in the bar, at rank 1: the only thing that fills it (RAGE, tuning.ts). */
+/** What a Primary puts in the bar, at rank 1: most of what fills it (RAGE, tuning.ts). */
 export const GIVES = 30;
 const table = <T extends Record<string, Skill>>(t: T) => t;
 
@@ -74,7 +74,7 @@ export const SKILLS = table({
   vanish: { name: 'Vanish', level: 22, rage: 0, aim: 'self', vanish: 6, cooldown: 20, line: 'Hides you from all enemies until you attack. Readies Ambush' },
   envenom: { name: 'Envenom', level: 24, rage: 25, aim: 'target', damage: 1.8, perDot: 1.6, cooldown: 4, line: 'Damages your target. Deals more if it is bleeding from Garrote' },
   gouge: { name: 'Gouge', level: 30, rage: 10, aim: 'target', damage: 1.5, stun: 4, cooldown: 10, line: 'Damages and stuns your target' },
-  shadowstep: { name: 'Shadowstep', level: 36, rage: -GIVES, aim: 'target', range: 12, move: 'step', damage: 1.4, stun: 0.6, cooldown: 5, charges: 2, line: 'Teleports you behind an enemy, damaging and stunning it. Generates Energy' },
+  shadowstep: { name: 'Shadowstep', level: 36, rage: -GIVES, aim: 'target', range: 12, move: 'step', damage: 1.4, stun: 0.6, cooldown: 5, charges: 2, line: 'Teleports you behind an enemy, damaging and stunning it. Generates Focus' },
   killingspree: { name: 'Killing Spree', level: 50, rage: 40, aim: 'target', range: 8, radius: 6, targets: 7, damage: 4.5, cooldown: 18, line: 'Strikes your target and all enemies near it for heavy damage' },
   // The Priest's.
   devouringplague: { name: 'Devouring Plague', level: 8, rage: 15, aim: 'target', dot: { ticks: 4, every: 1, damage: 0.5, leech: 0.4 }, line: 'Damages your target over time and heals you' },

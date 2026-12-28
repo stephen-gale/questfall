@@ -27,7 +27,7 @@ import { CoverView } from './cover';
 import { FAR_LOOK } from './farLooks';
 import { TINTS } from './tints';
 import { effects, windOf, windy } from './gfx';
-import { floorAt, heightAt } from './terrain';
+import { floorAt, hillAt, NO_DECK } from './terrain';
 import { BEHIND, type Glass, type Seen } from './behind';
 import { Pool, newPools, tiles, type Eye, type Hides } from './cull';
 import { capitalModel, hallAt } from '../engine/capitals';
@@ -326,6 +326,8 @@ function glowing(mat: THREE.Material) {
 const WHITE = new THREE.Color(1, 1, 1);
 /** What's drawn over all else, by its material: flames, steam and smoke. */
 const AIRY = /^(flames|vapour)$/;
+/** The bridges you walk over (maps/bridges.ts). */
+const BRIDGE = /^lm_bridge_/;
 const partsCache = new Map<string, { geometry: THREE.BufferGeometry; material: THREE.Material; matrix: THREE.Matrix4; hides?: Hides; tall?: number; wide?: number }[]>();
 function parts(kind: string, g: GLTF) {
   let p = partsCache.get(kind);
@@ -354,7 +356,7 @@ function parts(kind: string, g: GLTF) {
     material = matt(material);
     // (Painted detail over the flat colours: paint.ts. Its own material per kind, as built and grown things differ.)
     const role = paintRole(bare(kind), al?.file ?? kind), painted = !isGear(bare(kind));
-    if (painted) { material = material.clone(); paintDetail(material, role, bare(kind), top * (al?.squash?.[1] ?? 1) > 0.25 && !/grass|tuft|field|furrow|circle|_ring|floor|_inlay|_lair_/.test(kind) && !AFLOAT.test(kind)); }
+    if (painted) { material = material.clone(); paintDetail(material, role, bare(kind), top * (al?.squash?.[1] ?? 1) > 0.25 && !/grass|tuft|field|furrow|circle|_ring|floor|_inlay|_lair_/.test(kind) && !AFLOAT.test(kind) && !BRIDGE.test(kind)); }
     const dungeon = kind.startsWith('dg_');
     if (dungeon) glowing(material);
     placed(material);
@@ -382,7 +384,8 @@ function parts(kind: string, g: GLTF) {
   if (!isGear(kind)) paintHeights(list);
   const light = lightOf(aliasOf(kind)?.file ?? kind); if (light) list.push({ geometry: light, material: flameMaterial(), matrix: new THREE.Matrix4() }); // (what's only light: living.ts)
   const role = paintRole(bare(kind), aliasOf(kind)?.file ?? kind), k = aliasOf(kind)?.lift ? 1 + LIFT_AT * (LIFT_BY - 1) : 1;
-  const walkIn = LIGHT[aliasOf(kind)?.file ?? kind]?.some(l => l[0] === 'bubble'); // (you stand inside it, on its own ground: it never turns to glass)
+  if (BRIDGE.test(kind)) for (const p of list) p.material.defines = { ...p.material.defines, ...NO_DECK }; // (its deck is its own: it isn't lifted by it again)
+  const walkIn = BRIDGE.test(kind) && !kind.endsWith('_top') || LIGHT[aliasOf(kind)?.file ?? kind]?.some(l => l[0] === 'bubble'); // (you stand inside it, or on it: it never turns to glass)
   for (const p of list) if (!AIRY.test(p.material.name) && !walkIn) Object.assign(p, { hides: { built: role === 'built', slim: leafy(p.material) ? 0.8 : 1 }, tall: size[0] * k, wide: size[1] });
   partsCache.set(kind, list);
   return list;
@@ -477,7 +480,7 @@ function cobbleSheet(t: Town, tint?: number): THREE.Group {
   const geo = new THREE.PlaneGeometry(W, H, Math.round(W / 2), Math.round(H / 2));
   geo.rotateX(-Math.PI / 2); geo.translate(t.x, 0, t.z);
   const gp = geo.getAttribute('position');
-  for (let k = 0; k < gp.count; k++) gp.setY(k, heightAt(gp.getX(k), gp.getZ(k)) + 0.03);
+  for (let k = 0; k < gp.count; k++) gp.setY(k, hillAt(gp.getX(k), gp.getZ(k)) + 0.03);
   gridNormals(geo);
   // The worn earth: soil, darkened, where the mask has only begun, broken up by the stones' map at a larger scale.
   const earth = soilTile().clone(); earth.repeat.set(W / 3, H / 3); earth.needsUpdate = true;
@@ -560,7 +563,7 @@ function dirtSheet(t: Town, kind: string, zoneRoads?: Set<string>, other = false
   const geo = new THREE.PlaneGeometry(W, H, Math.round(W / 2), Math.round(H / 2));
   geo.rotateX(-Math.PI / 2); geo.translate(t.x, 0, t.z);
   const gp = geo.getAttribute('position');
-  for (let k = 0; k < gp.count; k++) gp.setY(k, heightAt(gp.getX(k), gp.getZ(k)) + 0.05);
+  for (let k = 0; k < gp.count; k++) gp.setY(k, hillAt(gp.getX(k), gp.getZ(k)) + 0.05);
   gridNormals(geo);
   const mat = new THREE.MeshLambertMaterial({ map: earth, color: tint, alphaMap: mask, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
   mat.onBeforeCompile = sh => effects(sh); mat.customProgramCacheKey = () => 'dirt'; // (its heights are in it already: lifted again, it hung over the hills past the walls)
@@ -662,7 +665,7 @@ export class WorldView {
         }
         // (Roads: the zone's ground trodden paler, or darker where it's soft.)
         const ALT_ROAD: Record<string, string> = { plains: '#7e7c5a', canyons: '#a8a294' };
-        for (const k of dg.road ?? []) { s.fillStyle = alt && other!.has(k) ? own?.patch?.road ?? ALT_ROAD[dg.kind] : road ?? '#a08a66'; dot(k, 0.85); }
+        for (const k of dg.road ?? []) { if (dg.deck?.has(k) && dg.water.has(k)) continue; s.fillStyle = alt && other!.has(k) ? own?.patch?.road ?? ALT_ROAD[dg.kind] : road ?? '#a08a66'; dot(k, 0.85); }
       }
       const c = document.createElement('canvas'); c.width = W * PX; c.height = H * PX;
       const g = c.getContext('2d')!;

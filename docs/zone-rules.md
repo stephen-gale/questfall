@@ -72,6 +72,7 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
     pieces, used in no other (2026-12-23; `DRESS` in `src/engine/dungeons.ts`; `maps.test.ts`).
     Built ones' set pieces stand square to the floor, and no room's middle is left bare (Steve 2026-12-24).
 16. **Elevation everywhere** except the settlement, water, the rim, bridges and landmark grounds (2026-12-16).
+    **A road crosses water by a bridge**, never a strip of land (Steve 2026-12-28; `docs/bridges.md`).
 17. **No invisible walls** (2026-12-16; again Steve 2026-12-25: "If there needs to be an obstruction make sure it's visible"):
     whatever stops you, in a zone, a dungeon or a city, has something drawn where it stops you. Zones fill any gap along
     their solid edges themselves (`edgeRocks` in `world.ts`), dungeons wall every side (`solidProps` in `dungeons.ts`), and a

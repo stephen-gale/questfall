@@ -1,0 +1,12 @@
+{
+  "lakeshire": { "wide": 3.3, "rise": 2.0, "ramp": 0.42, "sag": 0, "long": [48] },
+  "stone": { "wide": 3.1, "rise": 1.7, "ramp": 0.42, "sag": 0, "long": [32] },
+  "timber": { "wide": 2.4, "rise": 1.8, "ramp": 0.5, "sag": 0, "long": [26, 32] },
+  "elf": { "wide": 2.3, "rise": 2.1, "ramp": 0.5, "sag": 0, "long": [32] },
+  "rope": { "wide": 2.1, "rise": 2.1, "ramp": 0.18, "sag": 1.1, "long": [32] },
+  "quel": { "wide": 2.6, "rise": 2.2, "ramp": 0.5, "sag": 0, "long": [32] },
+  "root": { "wide": 2.7, "rise": 2.1, "ramp": 0.5, "sag": 0, "long": [32] },
+  "log": { "wide": 2.6, "rise": 1.6, "ramp": 0.36, "sag": 0, "long": [32] },
+  "planks": { "wide": 2.4, "rise": 1.2, "ramp": 0.26, "sag": 0, "long": [32] },
+  "titan": { "wide": 3.1, "rise": 1.9, "ramp": 0.5, "sag": 0, "long": [32] }
+}

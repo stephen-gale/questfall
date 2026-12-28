@@ -334,13 +334,14 @@ describe('abilities', () => {
 });
 
 describe('rage', () => {
-  it('neither your swings nor being hit give rage; it never drains', () => {
+  it('your swings landing and being hit give rage; it never drains', () => {
     const s = sure(at(4, ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.enemies[0].cd = 99;
-    expect(run(s, secs(0.4), k => ({ strike: k === 0 })).s.player.rage).toBe(0);
+    expect(run(s, secs(0.4), k => ({ strike: k === 0 })).s.player.rage).toBeGreaterThan(0);
     const h = at(4, ['goblin', 0, -1.2]); h.fx = { dodge: -1, parry: -1, block: -1 }; h.enemies[0].cd = 0; h.enemies[0].token = true; h.enemies[0].hp = 9999; // (a kill would heal him)
+    h.player.swingT = 99;
     const hr = run(h, secs(1.5));
     expect(hr.s.player.hp).toBeLessThan(100);
-    expect(hr.s.player.rage).toBe(0);
+    expect(hr.s.player.rage).toBeGreaterThan(0);
     const k = arena(); k.player.rage = 50;
     expect(run(k, secs(60)).s.player.rage).toBe(50);
   });
