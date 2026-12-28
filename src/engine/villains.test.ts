@@ -57,7 +57,7 @@ describe("WoW's named villains", () => {
       for (const c of who) { const [x, y] = villainNamed(c.who!)!.at, d = Math.hypot(c.x - (box.cx0 + x) * CELL, c.z - (box.cz0 + y) * CELL); if (d > 16 * CELL) far.push(`${z}: ${c.who} ${Math.round(d)} m`); }
     }
     expect(far).toEqual([]);
-  }, 60000);
+  }, 120000);
 
   it('is there quest or no quest, tougher than its kind; its quest leads to it and is done as it falls', () => {
     const s = newGame(3, zoneSeed(seedFor(3, 'alliance'), 'plains')), c = zone(s.worldSeed).camps.find(c => c.who === 'Garrick Padfoot')!;

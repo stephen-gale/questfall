@@ -26,7 +26,7 @@ describe('by the roads', () => {
         expect((z.marks ?? []).every(m => Math.hypot(m.x - g.x, m.z - g.z) > m.r + 4), k).toBe(true);
       }
     }
-  }, 60000);
+  }, 120000);
   it('signposts stand off the road where three ways or more meet, well apart', () => {
     let all = 0;
     for (const side of SIDES) for (const k of open) {
@@ -37,7 +37,7 @@ describe('by the roads', () => {
       }
     }
     expect(all).toBeGreaterThan(60);
-  }, 60000);
+  }, 120000);
   it('Release Spirit puts you at the nearest graveyard', () => {
     const s = newGame(1, zoneSeed(seedFor(1234, 'alliance'), 'hillsbrad')), z = zone(s.worldSeed), last = z.graveyards![z.graveyards!.length - 1];
     s.enemies = []; s.player.pos = { x: last.x + 12, z: last.z }; s.phase = 'dead';

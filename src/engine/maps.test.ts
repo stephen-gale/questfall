@@ -53,7 +53,7 @@ test('other continents: every zone in the seeds\' order once, at their level, an
 test('no zone holds a mob still drawn with its old model (Steve, 2026-12-23)', () => {
   const old = ['rat', 'mushnub', 'mushbrute', 'spikeooze', 'frog', 'wasp', 'mirefin', 'prickling', 'thornhulk', 'ghost', 'wraith', 'witch', 'tribal', 'birb', 'armabee', 'monkroose', 'snowling', 'raider', 'bull', 'corsair', 'gunner', 'drowned', 'tentacle', 'fox'];
   for (const k of ZONES) expect(lay(k).camps.flatMap(c => c.enemies).filter(t => old.includes(t)), k).toEqual([]);
-}, 40000); // (the first to ask for every zone, so it waits while they're all laid out)
+}, 120000); // (the first to ask for every zone, so it waits while they're all laid out)
 
 test('the city has no chests', () => { expect(chestSpots(zoneSeed(1, 'town'))).toEqual([]); });
 

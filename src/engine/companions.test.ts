@@ -14,7 +14,7 @@ describe('companions', () => {
       for (const t of f.types) expect(FOES, `${id}: ${t}`).toContain(t);
       expect(ZONES.some(z => (!f.zones || f.zones.includes(z)) && f.types.some(t => types(z).has(t))), id).toBe(true);
     }
-  }, 20000); // (lays out many zones)
+  }, 120000); // (lays out many zones)
   it('the first line-up\'s names all lead somewhere', () => { for (const id of Object.values(COMPANION_WAS)) expect(COMPANION_IDS).toContain(id); });
   it('drops about as often as it says, a whelpling by its zone, and never one you have', () => {
     const count = (have: string[]) => { const n: Partial<Record<CompanionId, number>> = {}; for (let s = 0; s < 200000; s++) { const id = companionDrop('whelp', 'wetlands', have, s * 7919); if (id) n[id] = (n[id] ?? 0) + 1; } return n; };

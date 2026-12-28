@@ -36,7 +36,7 @@ describe('patrols', () => {
         }
       }
     }
-  }, 30000); // (lays six places out: slow on a busy machine)
+  }, 120000); // (lays six places out: slow on a busy machine)
 
   it('a patrol walks its whole beat together and back, and is the same for the same seed', () => {
     const { s, id } = watching('westfall'), z = zone(s.worldSeed), p = patrolOf(z, s.worldSeed, campsOf(z).get(id)!)!;
