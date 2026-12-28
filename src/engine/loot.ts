@@ -7,6 +7,7 @@
 // suffix pool for everything.
 import { FAR_SETS, type FarSet } from './farSets';
 import { ACHERUS, GREEN_SUITS, plainName } from './gearNames';
+import { nowGrey } from './junk';
 import { nowNamed } from './renames';
 import { rand } from './rng';
 import { shownWeapon, MAX_LEVEL, MONEY, ROGUE_DUAL_LEVEL, STYLE_LEVEL, pace } from './tuning';
@@ -449,7 +450,7 @@ export interface Item {
   stats: Partial<Record<Stat, number>>; // attribute points, from the suffixes
   count?: number; // junk: how many are in the stack (none: one; at most BAG.stack)
   value?: number; // junk: what a merchant pays for it (the whole stack), in copper (gear's is worked out: sellPrice)
-  icon?: string; // junk: its icon (`j_*` in src/ui/gameIcons.ts)
+  icon?: string; // junk: its picture (public/junk/)
 }
 /** What a merchant pays for an item, in copper (MONEY): junk its own worth; gear by its item level and rarity. */
 export const sellPrice = (it: Item) => it.kind === 'junk' ? it.value ?? 1
@@ -628,6 +629,7 @@ export function upgradeItem(old: Record<string, unknown>): Item | null {
   if (typeof old !== 'object' || !old || typeof old.level !== 'number' || typeof old.name !== 'string') return null;
   const stats: Partial<Record<Stat, number>> = {};
   for (const [k, v] of Object.entries((old.stats ?? {}) as Record<string, number>)) if (BACK[k]) stats[BACK[k]] = (stats[BACK[k]] ?? 0) + v;
+  if (old.kind === 'junk') return nowGrey({ ...(old as unknown as Item), stats });
   if (old.kind) return freshPiece(named({ ...(old as unknown as Item), name: nowNamed(old.name), stats }));
   const slotMap: Record<string, ItemKind> = { weapon: 'one', head: 'head', chest: 'chest', hands: 'hands', legs: 'legs', feet: 'feet' };
   const kind = slotMap[old.slot as string];

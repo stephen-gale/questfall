@@ -54,7 +54,7 @@ export const KIN: Record<string, string[]> = {
   frostwyrm: ['sindragosa'],
   gnollbrute: ['hogger'],
   grulloc: ['durn'],
-  magnataur: ['gormok'],
+  magnataur: ['gormok', 'gortok'],
   quilboar: ['jargba', 'ramtusk'],
   naga: ['sladran', 'kalithresh', 'karathress', 'najentus'],
   nerubian: ['anubarak'],
@@ -79,7 +79,7 @@ export const OWN = new Set([
   'kazrogal', 'kelthuzadd', 'kiljaeden', 'kologarn', 'kurinnax', 'lanathel', 'leviathan', 'loken', 'lurkerbelow', 'maexna', 'magtheridonn',
   'maidenvirtue', 'malchezzar', 'marrowgar', 'maulgarr', 'mimiron', 'murmur', 'muru', 'omen', 'ourro', 'patchwerck', 'ragnarros', 'reliquary',
   'skyriss', 'volkhan', 'garfrost', 'krikthir', 'amanitar', 'stonewatcher', 'stormwatcher', 'supremus', 'thadius', 'thalnus', 'tharonja', 'theradris', 'thermaplugg', 'thorim', 'vashj', 'vazruden',
-  'veklorr', 'veknilosh', 'vezax', 'warpsplinter', 'xt', 'yoggsaron',
+  'baelgar', 'drakos', 'eck', 'steamrigger', 'techbot', 'tendris', 'veklorr', 'veknilosh', 'vezax', 'warpsplinter', 'xt', 'yoggsaron',
 ]);
 
 /** Everyone drawn at the players' proportions (a smaller head, a little taller and slimmer). */

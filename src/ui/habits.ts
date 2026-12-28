@@ -230,7 +230,7 @@ const WHO: [HabitId[], string][] = [
   [['warmHands', 'sharpen'], 'magus scarletpeasant scarletminer goblin goblincaster necromancer bandit woodbandit footpad orc felorc troll trollaxe foresttroll foresttrollaxe sandtroll icetroll drakkari gurubashi tauren gnoll gnollbrute hobgoblin quilboar vrykul crusader buccaneer scarletinfantry irondwarf ironguard argent durnholde broken'],
   [['lurch', 'lurch'], 'zombie ghoul geist mossflayer mosscannibal patchgolem abomination abomspewer deadfurbolg pusthorror thedamned livingmonstrosity wretched'],
   [['clawEarth', 'clawEarth'], 'ghoul geist'],
-  [['rattle'], 'minion guard skelmage archer brute bonyconstruct'],
+  [['rattle'], 'minion guard skelmage brute bonyconstruct'],
   [['shakeWings'], 'hippogryph wyvern protodrake'],
   [['cleanLegs'], 'spider spiderlurker tarantula silithid'],
   [['claws', 'claws'], 'crab'],

@@ -219,14 +219,13 @@ const TORCHBEARERS = new Set<EnemyType>(['woodbandit', 'bandit', 'footpad']);
 
 /** An enemy's figure, armed. The Chieftain is a brute twice as tall; his guards are brutes a little taller than usual,
  *  with their falchions. The Lich is a skeleton mage grown as tall; the other bosses their own (big) models, at that height
- *  too. The skeletons hold weapons built into their models; the archer is given his crossbow. */
+ *  too. The skeletons hold weapons built into their models. */
 export function enemyFigure(type: EnemyType, coat = 0, rival?: Rival, level = 1, rare?: string, foe?: string): Figure {
   const [key, height] = enemyModel(type, coat, rare, foe);
   const fig = makeFigure(key, height), one = foe && personOf(type, foe), person = one || (rare ? VILLAIN_PEOPLE[rare] : !foe && BOSS_PEOPLE[type]);
   if (person) return dressPerson(fig, person, !!rare && !one && villainNamed(rare)?.ghost);
   if (isRival(type)) { const g = rivalGear(rival ?? { cls: RIVALS[type].cls, race: RIVALS[type].races[0], name: '', rank: 0, seed: 1 }, level); dress(fig, g.worn, g.style, RIVALS[type].cls); }
   if (type === 'raider') attach(fig, 'Fist.R', makeProp('axe'));
-  if (type === 'archer') attach(fig, 'handslot.r', makeProp('crossbow'));
   return fig;
 }
 /** Which coat an enemy wears, where its kind comes in several (the kodo herds: KODO_COATS): by its camp and its place
@@ -685,7 +684,6 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType
   borer: { idle: 'Idle', run: 'Crawl', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
   grub: { idle: 'Idle', run: 'Crawl', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
   grubdevourer: { idle: 'Idle', run: 'Crawl', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.8 },
-  archer: { idle: 'Idle_Combat', run: 'Running_C', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1 },
   skelmage: { idle: 'Idle_Combat', run: 'Running_C', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1 },
   plaguehound: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   felhound: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.55 },
@@ -1089,7 +1087,7 @@ export class View {
     this.world = new WorldView(this.scene, seed);
     this.worldSeed = seed;
     this.folk = new Folk(this.scene);
-    this.folk.reset(zone(seed), seed);
+    this.folk.reset(zone(seed));
     this.rift = new Portal(this.scene);
     this.things = new QuestThings(this.scene, this.glowTex);
     for (const k of THROWN) void propGroup(k).catch(() => {}); // (fetched now, so the first thrown isn't late)
@@ -1183,8 +1181,6 @@ export class View {
   /** What the townsfolk know of you (folkLife.ts). */
   private readonly you = { at: { x: 0, z: 0 }, mounted: false, level: 1, rain: false };
   /** The quest giver drawn nearest a point on the screen, if any. */
-  /** The named people of a city near you, and where their names go on the screen. */
-  folkNames(me: { x: number; z: number }) { const c = this.box; return this.folk.names(me, this.camera, c.clientWidth, c.clientHeight); }
   giverAt(x: number, y: number) { const c = this.box; return this.folk.giverAt(x, y, this.camera, c.clientWidth, c.clientHeight); }
 
   /** Whether a point on the screen is on a building of the town (its footprint, drawn bigger than the pack has it, up to
@@ -1503,7 +1499,7 @@ export class View {
       else this.ahead?.world?.dispose();
       this.ahead = null;
       this.worldSeed = s.worldSeed;
-      this.folk.reset(zone(s.worldSeed), s.worldSeed);
+      this.folk.reset(zone(s.worldSeed));
     }
     for (const v of this.enemies.values()) this.removeEnemy(v);
     this.enemies.clear(); this.fx.ripples.clear(); this.prints.clear();
@@ -1767,7 +1763,7 @@ export class View {
     const tr = cur.trap; this.trapMesh.visible = !!tr; if (tr) { this.trapMesh.position.set(tr.x, 0.06, tr.z); this.trapMesh.rotation.y += dt * 0.6; }
     this.grip!.after(cur.style === 'two' && !this.form && !p1.mounted && cur.phase === 'fight' && this.sheath!.drawn && BOTH.test((this.player.upper ?? this.player.current)?.getClip().name ?? ''), dt);
     this.you.at.x = px; this.you.at.z = pz; this.you.mounted = !!p1.mounted; this.you.level = cur.level;
-    this.you.rain = this.weather.raining(cur.worldSeed, lightOf(cur.worldSeed)); this.folk.update(dt, this.you, this.time);
+    this.you.rain = this.weather.raining(cur.worldSeed); this.folk.update(dt, this.you, this.time);
     this.things.sync(cur, this.time);
     this.chests.sync(cur, this.time, dt);
     this.nodes.sync(cur, this.time, dt);
@@ -1864,7 +1860,7 @@ export class View {
     this.sun.position.set(sx - 8, 26, sz + 6); // high, a little west: short midday shadows
     this.sun.target.position.set(sx, 0, sz - 4);
     this.fx.dings.update(this.renderer.domElement.height, Math.max(0, 1 - Math.hypot(p1.vel.x, p1.vel.z) / 2)); this.fx.update(realDt); this.fx.ripples.update(dt); this.lava.update(px, pz, dt); this.tar.update(px, pz, dt);
-    this.weather.update(cur.worldSeed, lightOf(cur.worldSeed), px, pz, dt); this.prints.update(stepOf(zoneKind(cur.worldSeed), cur.place), dt);
+    this.weather.update(cur.worldSeed, px, pz, dt); this.prints.update(stepOf(zoneKind(cur.worldSeed), cur.place), dt);
     this.wildlife.update(cur.worldSeed, lightOf(cur.worldSeed), px, pz, !!p1.mounted, () => cur.enemies.filter(e => e.hp > 0).map(e => e.pos), dt); this.critters.update(cur.worldSeed, px, pz, !!p1.mounted, cur.grounds, dt); updateTread(px, pz, dt); stirTime(this.time);
     this.updateCamera(px, pz, this.player.root.rotation.y, realDt);
     updateLight(px, pz, this.lampsIn(), this.lightsMoving(), realDt, this.time);
@@ -2850,8 +2846,8 @@ export class View {
           break;
         }
         case 'rep': {
-          const all = events.flatMap(x => x.type === 'rep' && x.quest ? [x] : []);
-          if (all[0] === e) this.reward(at(p.pos.x, p.pos.z, 0.9 - under), `+${all.reduce((n, x) => n + x.points, 0).toLocaleString('en-GB')} ${REPS[e.id].name}`, 'repquest', 12);
+          const quests = events.flatMap(x => x.type === 'rep' && x.quest ? [x] : []), all = quests.filter(x => x.id === e.id), line = [...new Set(quests.map(x => x.id))].indexOf(e.id); // (a line for each faction it was for)
+          if (all[0] === e) this.reward(at(p.pos.x, p.pos.z, 0.9 - 0.45 * line - under), `+${all.reduce((n, x) => n + x.points, 0).toLocaleString('en-GB')} ${REPS[e.id].name}`, 'repquest', 12);
           break;
         }
         case 'companion': this.fx.ring(at(e.pos.x, e.pos.z, 0.1), 1.6, 0xffe08a, 0.5, 0.35); this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.7), new THREE.Vector3(0, 1, 0), 24, 0xffe9a8); this.companion.cheer(); break;

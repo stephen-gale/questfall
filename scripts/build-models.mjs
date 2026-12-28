@@ -309,6 +309,7 @@ const MODELS = {
   // the models branch): the Burning Exile (type id golemling) and the Molten War Golem (golem).
   golemling: { src: `${process.env.MOBS ?? 'mobs'}/elemental/ember.glb`, clips: ['Idle', 'Running_A', 'Unarmed_Melee_Attack_Punch_A', 'Hit_A', 'Death_A'] },
   // The red canyons' Cliff Giant (a mountain giant): a smooth stone body on the Barbarian's rig (scripts/blender/giant.py).
+  baelgar: { src: mob('baelgar'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] }, // (giant.py: Magmus's too)
   giant: { src: mob('giant'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   rockelemental: { src: `${process.env.MOBS ?? 'mobs'}/elemental/rockelemental.glb`, clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] }, // (the cave's: elemental.py earth)
   waterelemental: { src: `${process.env.MOBS ?? 'mobs'}/elemental/waterelemental.glb`, clips: ['Idle', 'Running_A', 'Unarmed_Melee_Attack_Punch_A', 'Hit_A', 'Death_A'] }, // (the cove's: elemental.py water)
@@ -482,12 +483,14 @@ const MODELS = {
   soulreaper: { src: mob('soulreaper'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   centrifuge: { src: mob('centrifuge'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   crusher: { src: mob('crusher'), clips: ['Idle', 'Walk', 'Attack', 'Hit', 'Death'] },
+  eck: { src: mob('eck'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] }, // (lairbeasts.py)
   ruinsdweller: { src: mob('ruinsdweller'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] }, // (outdens.py)
   // The Molten Core's and Blackwing Lair's (scripts/blender/corefolk.py; talonwing: dragonspawn.py).
   flamewaker: { src: mob('flamewaker'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Spellcast_Shoot', 'Hit_A', 'Death_A'], tints: ['flamewaker-lucifron', 'flamewaker-gehennas', 'flamewaker-shazzrah', 'flamewaker-sulfuron', 'flamewaker-majordomo'] },
   moltengiant: { src: mob('moltengiant'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['moltengiant-golemagg'] },
   slaglord: { src: mob('slaglord'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['slaglord-gharr'] },
   talonguard: { src: mob('talonguard'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  drakos: { src: mob('drakos'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] }, // (dragonspawn.py's overlord)
   talonwing: { src: mob('talonwing'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   ragnarros: { src: mob('ragnaros'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   magmadarr: { src: mob('magmadar'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
@@ -566,6 +569,9 @@ const MODELS = {
   eternityscion: { src: mob('eternityscion'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   powerspark: { src: mob('powerspark'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   titankeeper: { src: mob('titankeeper'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  tendris: { src: mob('tendris'), clips: ['Idle', 'Running_A', 'Unarmed_Melee_Attack_Punch_A', 'Hit_A', 'Death_A'] },
+  techbot: { src: mob('techbot'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  steamrigger: { src: mob('steamrigger'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   compactbot: { src: mob('compactbot'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   mechagnome: { src: mob('mechagnome'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   arachnobot: { src: mob('arachnobot'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
@@ -635,6 +641,7 @@ const MODELS = {
   vezax: { src: mob('vezax'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   algalon: { src: mob('algalon'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   yoggsaron: { src: mob('yoggsaron'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  gortok: { src: mob('gortok'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   gormok: { src: mob('gormok'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   icehowl: { src: mob('icehowl'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   jaraxxus: { src: mob('jaraxxus'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
@@ -1138,9 +1145,7 @@ const MODELS = {
     sets: 'cloth', // (her cloth, a set per class: scripts/blender/cloth.py, mobs/cloth/cloth_N.glb)
     clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Spellcast_Raise', 'Spellcast_Long', 'Blocking', 'Block_Hit', 'Dodge_Forward', 'Hit_A', 'Death_A', 'Cheer', 'Sit_Chair_Pose'], // (Sit_Chair_Pose: in the saddle)
   },
-  archer: { src: mob('skeleton_archer'), clips: ['Idle_Combat', 'Running_C', '1H_Ranged_Shoot', 'Hit_A', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons', 'Skeletons_Inactive_Floor_Pose', 'Skeletons_Awaken_Floor'] },
   skelmage: { src: mob('skeleton_mage'), clips: ['Idle_Combat', 'Running_C', 'Spellcast_Shoot', 'Hit_A', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons', 'Skeletons_Inactive_Floor_Pose', 'Skeletons_Awaken_Floor'] },
-  crossbow: { src: skelAsset('Skeleton_Crossbow'), clips: [] },
   staff: { src: skelAsset('Skeleton_Staff'), clips: [] },
   arrow: { src: skelAsset('Skeleton_Arrow'), clips: [] },
   // Weapons, attached to a hand bone in the game.

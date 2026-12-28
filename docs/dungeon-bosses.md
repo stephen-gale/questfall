@@ -11,6 +11,9 @@ Steve, 2026-12-28: "Yes do all", to building every other boss WoW has in the 58 
 - **He's optional**: only the last boss ends the dungeon. Beating him counts towards Completed.
 - Each has his picture and story in the library (`src/ui/lore/dungeonBosses.ts`, `public/bosses/`).
 
+- **Looked at again, 2026-12-28** (Steve, of Mokra: his shoulders "look far away"; "Shouldn't you correct the ones further from wows?"): all 249 beside WoW's at full size, from the side and above too. Armour is broadened after it's built (`physique.ts`), so look at a boss on the game's own figure, never only in Blender.
+  Given a shape of their own since: Eck (`lairbeasts.py`), Bael'Gar and Magmus (`giant.py`, molten), Gortok with every magnataur (`magnataur.py`: one body, WoW's mantle, tusks and spiked guards), Trollgore, Atal'alarion and all dire trolls (`northhalls.py`; their coats are painted there, `scripts/coats_from.py`), Techbot with the Crowd Pummeler, and Steamrigger with Capacitus (`ulduarbots.py`), Tendris (`lairbeasts.py`), Drakos with the Infinite Corruptor (`dragonspawn.py`, `overlord`), and the blood princes, all five on one body (`citadelfolk.py`).
+
 To add one: his row in `dungeonBosses.ts`, his body or coat (`models.ts`, `kin.ts`), his line in `dungeonbosses.txt`, his story, his picture (`scripts/companion_icons.py bosses <id>`) and his row in `docs/mechanics.md`.
 
 <!-- The list (scripts/wow-maps/bosses.mjs writes it) -->

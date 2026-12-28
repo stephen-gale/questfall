@@ -624,7 +624,7 @@ export const RAGE_ABILITIES: RageAbility[] = ['thunderclap'];
  * level meant for its run level (your level's power keeps pace with the run levels: talents.ts levelPower); one- and
  * two-hit kills are for going back to lower runs. The Chieftain and his guards have twice their old health, and the
  * big hits (Charge, Overpower, Thunderclap, Whirlwind) were raised to match. */
-export type EnemyType = GuardianId | RivalType | GarrisonType | 'dragonspawn' | 'wyrmkin' | 'scalebane' | 'sailback' | 'deadfurbolg' | 'frostsaber' | 'blackflamecaller' | 'blackdrakonid' | 'blackdrake' | 'blackwhelp' | 'shadowmage' | 'footpad' | 'jadeooze' | 'fencreeper' | 'plaguehound' | 'trogg' | 'troggcaster' | 'grub' | 'grubdevourer' | 'abomination' | 'abomspewer' | 'imp' | 'infernal' | 'imp' | 'plaguebear' | 'plagueboar' | 'pactwarlock' | 'pactenforcer' | 'chimaera' | 'treant' | 'treantcaster' | 'faerie' | 'shredder' | 'pterrordax' | 'owl' | 'chimaera' | 'nightwing' | 'windserpent' | 'skycoil' | 'deathstalker' | 'vulture' | 'roc' | 'goblincaster' | 'gravewarden' | 'plaguebrewer' | 'necromancer' | 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' | 'skelmage' | 'guard' | 'wolf' | 'hobgoblin' | 'rat' | 'spider' | 'spiderlurker' | 'tarantula' | 'wasp' | 'snake' | 'frog' | 'zombie' | 'bandit' | 'thornhulk' | 'prickling' | 'woodbandit' | 'banditmage' | 'ogre' | 'ogremage' | 'bat'
+export type EnemyType = GuardianId | RivalType | GarrisonType | 'dragonspawn' | 'wyrmkin' | 'scalebane' | 'sailback' | 'deadfurbolg' | 'frostsaber' | 'blackflamecaller' | 'blackdrakonid' | 'blackdrake' | 'blackwhelp' | 'shadowmage' | 'footpad' | 'jadeooze' | 'fencreeper' | 'plaguehound' | 'trogg' | 'troggcaster' | 'grub' | 'grubdevourer' | 'abomination' | 'abomspewer' | 'imp' | 'infernal' | 'imp' | 'plaguebear' | 'plagueboar' | 'pactwarlock' | 'pactenforcer' | 'chimaera' | 'treant' | 'treantcaster' | 'faerie' | 'shredder' | 'pterrordax' | 'owl' | 'chimaera' | 'nightwing' | 'windserpent' | 'skycoil' | 'deathstalker' | 'vulture' | 'roc' | 'goblincaster' | 'gravewarden' | 'plaguebrewer' | 'necromancer' | 'goblin' | 'minion' | 'brute' | 'chieftain' | 'skelmage' | 'guard' | 'wolf' | 'hobgoblin' | 'rat' | 'spider' | 'spiderlurker' | 'tarantula' | 'wasp' | 'snake' | 'frog' | 'zombie' | 'bandit' | 'thornhulk' | 'prickling' | 'woodbandit' | 'banditmage' | 'ogre' | 'ogremage' | 'bat'
   | 'snowling' | 'canyonwolf' | 'silvermane' | 'boar' | 'raider' | 'yeti' | 'sporeking' | 'lich' | 'bogtyrant' | 'sandreaver' | 'rimefiend'
   | 'orc' | 'stag' | 'zhevra' | 'borer' | 'lasher' | 'gnometank' | 'gnomestrider' | 'gnomebot' | 'giraffe' | 'firehound' | 'arcaneelemental' | 'lostone' | 'earthen' | 'seagiant' | 'scarab' | 'threshadon' | 'wargolem' | 'wyvern' | 'duskzealot' | 'duskdoomsayer' | 'fox' | 'raptor' | 'ooze' | 'spikeooze' | 'tarooze' | 'mushnub' | 'mushbrute' | 'mirefin' | 'ghost' | 'wraith'
   | 'whelp' | 'drake' | 'golemling' | 'golem' | 'witch' | 'bull' | 'strider' | 'armabee' | 'tribal' | 'monkroose' | 'birb' | 'wyrm' | 'hag' | 'thunderhoof' | 'witchdoctor'
@@ -944,7 +944,6 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   goblin: { hp: 84, radius: 0.4, speed: 3.6, windup: 0.85, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.25, damage: 6, arc: 1.6, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   minion: { hp: 120, radius: 0.42, speed: 2.7, windup: 0.95, active: 0.08, recover: 0.5, cooldown: 1.3, reach: 1.4, damage: 9, arc: 1.6, poise: false, knockScale: 1, spawn: 1.6, hurt: 0.4, clipAttack: '1H_Melee_Attack_Slice_Diagonal', clipFrom: 0.1, clipImpact: 0.45, clipTo: 1.0 },
   chieftain: { hp: 1300, radius: 0.9, speed: 2.3, windup: 1.4, active: 0.12, recover: 0.9, cooldown: 1.6, reach: 2.7, damage: 30, arc: 1.6, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: '1H_Melee_Attack_Jump_Chop', clipFrom: 0.15, clipImpact: 0.8, clipTo: 1.33 },
-  archer: { hp: 102, radius: 0.42, speed: 2.8, windup: 0.9, active: 0.05, recover: 0.6, cooldown: 1.6, reach: 1.2, damage: 8, arc: 1, poise: false, knockScale: 1, spawn: 1.6, hurt: 0.4, clipAttack: '1H_Ranged_Shoot', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0, ranged: { shot: 'bolt', speed: 13, range: 8 } },
   skelmage: { hp: 135, radius: 0.42, speed: 2.4, windup: 1.1, active: 0.05, recover: 0.7, cooldown: 2.2, reach: 1.2, damage: 16, arc: 1, poise: false, knockScale: 1, spawn: 1.6, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 8.5, range: 9 } },
   // The forest's wolves: quick, fragile, in packs; a short bite with a readable lunge.
   wolf: { hp: 66, radius: 0.45, speed: 4.6, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.3, damage: 5, arc: 1.4, poise: false, knockScale: 1.3, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
@@ -1639,7 +1638,7 @@ export const VARIANTS: { kinds: EnemyType[]; lead?: EnemyType[] }[] = [
   { kinds: ['foresttroll', 'foresttrollaxe', 'foresttrollhexer'] },
   { kinds: ['sandtroll', 'sandtrollhexer'] },
   { kinds: ['icetroll', 'icetrollhexer'] },
-  { kinds: ['minion', 'archer', 'skelmage'], lead: ['brute'] },
+  { kinds: ['minion', 'skelmage'], lead: ['brute'] },
   { kinds: ['gravewarden', 'plaguebrewer', 'deathstalker'] },
   { kinds: ['nightelf', 'nightelfdruid'] },
   { kinds: ['gorilla'], lead: ['silverback'] },
@@ -1746,7 +1745,7 @@ export const ENEMY_NAMES: Record<EnemyType, string> = {
   plaguehound: 'Plaguehound',
   trogg: 'Stonesplinter Skullthumper', troggcaster: 'Stonesplinter Geomancer',
   grub: 'Carrion Grub', grubdevourer: 'Carrion Devourer', abomination: 'Stitched Horror', abomspewer: 'Bile Spewer', mossflayer: 'Unliving Mossflayer', mosscannibal: 'Mossflayer Cannibal',
-  imp: 'Imp', treant: 'Irontree Stomper', treantcaster: 'Warpwood Tangler', shredder: 'Venture Co. Shredder', faerie: 'Sprite Darter', pterrordax: 'Pterrordax', gravewarden: 'Deathguard Elite', plaguebrewer: 'Naxxramas Acolyte', necromancer: 'Scholomance Necromancer', deathstalker: 'Deathstalker', rat: 'Rat', spider: 'Green Recluse', spiderlurker: 'Wildthorn Lurker', tarantula: 'Tarantula', wasp: 'Marshlight Bleeder', snake: 'Deviate Adder', serpent: 'Emperor Cobra', frog: 'Toad', zombie: 'Rotting Dead', bandit: 'Wastewander Bandit', woodbandit: 'Defias Cutpurse', banditmage: 'Defias Rogue Wizard', ogre: 'Boulderfist Brute', ogremage: 'Boulderfist Magus', bat: 'Duskbat', nightwing: 'Vampiric Duskbat', prickling: 'Prickling', thornhulk: 'Thornhulk', vulture: 'Buzzard', owl: 'Strigid Owl', chimaera: 'Chillwind Chimaera', windserpent: 'Cloud Serpent', skycoil: 'Elder Cloud Serpent', roc: 'Roc', goblin: 'Venture Co. Laborer', minion: 'Skeletal Warrior', brute: 'Skeletal Guardian', chieftain: 'Chieftain', guard: 'Chieftain\'s Guard', wolf: 'Timber Wolf', hobgoblin: 'Venture Co. Enforcer', goblincaster: 'Blackwing Technician', archer: 'Skeletal Archer', skelmage: 'Skeletal Mage',
+  imp: 'Imp', treant: 'Irontree Stomper', treantcaster: 'Warpwood Tangler', shredder: 'Venture Co. Shredder', faerie: 'Sprite Darter', pterrordax: 'Pterrordax', gravewarden: 'Deathguard Elite', plaguebrewer: 'Naxxramas Acolyte', necromancer: 'Scholomance Necromancer', deathstalker: 'Deathstalker', rat: 'Rat', spider: 'Green Recluse', spiderlurker: 'Wildthorn Lurker', tarantula: 'Tarantula', wasp: 'Marshlight Bleeder', snake: 'Deviate Adder', serpent: 'Emperor Cobra', frog: 'Toad', zombie: 'Rotting Dead', bandit: 'Wastewander Bandit', woodbandit: 'Defias Cutpurse', banditmage: 'Defias Rogue Wizard', ogre: 'Boulderfist Brute', ogremage: 'Boulderfist Magus', bat: 'Duskbat', nightwing: 'Vampiric Duskbat', prickling: 'Prickling', thornhulk: 'Thornhulk', vulture: 'Buzzard', owl: 'Strigid Owl', chimaera: 'Chillwind Chimaera', windserpent: 'Cloud Serpent', skycoil: 'Elder Cloud Serpent', roc: 'Roc', goblin: 'Venture Co. Laborer', minion: 'Skeletal Warrior', brute: 'Skeletal Guardian', chieftain: 'Chieftain', guard: 'Chieftain\'s Guard', wolf: 'Timber Wolf', hobgoblin: 'Venture Co. Enforcer', goblincaster: 'Blackwing Technician', skelmage: 'Skeletal Mage',
   snowling: 'Snowling', canyonwolf: 'Coyote', silvermane: 'Silvermane Wolf', boar: 'Mountain Boar', raider: 'Frost Raider', yeti: 'Mountain Yeti', sporeking: 'The Hollow King', lich: 'The Lich', bogtyrant: 'The Bog Tyrant', sandreaver: 'The Sand Reaver', rimefiend: 'The Rime Fiend',
   orc: 'Blackrock Grunt', stag: 'Wild Buck', zhevra: 'Zhevra Runner', borer: 'Rock Borer', lasher: 'Bloodpetal Lasher', wargolem: 'War Golem', gnometank: 'Mechano-Tank', gnomestrider: 'Mechanized Sentry', gnomebot: 'Arcane Nullifier X-21', giraffe: 'Barrens Giraffe', firehound: 'Bloodhound', arcaneelemental: 'Arcane Aberration', lostone: 'Lost One Muckdweller', earthen: 'Earthen Stonebreaker', seagiant: 'Shore Strider', scarab: 'Scarab', threshadon: 'Young Threshadon', wyvern: 'Highperch Wyvern', duskzealot: 'Twilight Avenger', duskdoomsayer: 'Twilight Geomancer', fox: 'Fox', raptor: 'Mottled Raptor', ooze: 'Tainted Ooze', spikeooze: 'Corrosive Swamp Ooze', tarooze: 'Black Ooze', mushnub: 'Mushnub', mushbrute: 'Grown Mushnub', mirefin: 'Mirefin', ghost: 'Ghost', wraith: 'Wraith',
   frenzy: 'Lake Frenzy', shark: 'Ravenous Jaws', eel: 'Lagoon Eel', seal: 'Lion Seal', beholder: 'Eye of Culuthas', tuskarr: 'Deranged Indu\'le Villager', rhinocalf: 'Wooly Rhino Calf', mammothcalf: 'Mammoth Calf', tuskcalf: 'Shoveltusk Calf', bearcub: 'Arctic Grizzly Cub', convertedhero: 'Converted Hero', orcspirit: 'Agitated Orc Spirit', shade: 'Wandering Shadow',
@@ -1906,38 +1905,20 @@ export const COIN_FOLK = new Set<string>([...GARRISON_TYPES, 'fleetdefender', 's
 /** The bags a merchant sells, one after another, each adding its slots to the inventory (it starts at BAG.base). */
 export const BAG = {
   base: 12, // (Steve 2026-12-18: the starting bag holds only 12, so there's reason to buy bigger; was 24)
-  /** The bag you start with (its slots are `base`); each bought is bigger, as Steve wants them to grow: a small sack, a
-   *  little bag, a satchel, a backpack (2026-12-18). */
-  start: 'Small Sack',
+  /** The bag you start with (its slots are `base`); each bought is bigger. All are WoW's own, a colour each, in the order
+   *  of their size there (Steve 2026-12-28; docs/bags.md). */
+  start: 'Small Brown Pouch',
   /** How many of the same grey go in one slot (Steve 2026-12-24). */
   stack: 64,
   /** Free slots at or under which the bag button's count turns orange (red when none: Steve 2026-12-18). */
   low: 3,
   bags: [
-    { name: 'Linen Pouch', slots: 4, price: 1000, level: 1 },
-    { name: 'Woollen Satchel', slots: 6, price: 4000, level: 14 },
-    { name: "Traveller's Pack", slots: 8, price: 15000, level: 28 },
-    { name: 'Silk Haversack', slots: 8, price: 40000, level: 42 },
+    { name: 'Green Leather Bag', slots: 4, price: 1000, level: 1 },
+    { name: 'Large Blue Sack', slots: 6, price: 4000, level: 14 },
+    { name: 'Large Knapsack', slots: 8, price: 15000, level: 28 },
+    { name: "Traveler's Backpack", slots: 8, price: 40000, level: 42 },
   ],
 };
-/** Grey junk, by what dropped it: the first rule whose pattern matches the mob's type id; each piece a name
- *  and its icon (src/ui/gameIcons.ts, `j_*`). The last rule catches everyone else (people: bandits, cultists, pirates). */
-export const JUNK: { match: RegExp; items: [string, string][] }[] = [
-  { match: /gnometank|gnomestrider|gnomebot|shredder|harvest|sparkwright|radguard|gunner/, items: [['Bent Gear', 'j_gear'], ['Rusty Bolts', 'j_gear']] },
-  { match: /imp|voidwalker|succubus|felguard|felhound|dreadlord|infernal|satyr/, items: [['Fel Ash', 'j_shard'], ['Chipped Horn', 'j_horn'], ['Smouldering Cinder', 'j_shard']] },
-  { match: /whelp|drake|wyrm|drakonid|dragonspawn|scalebane|sailback/, items: [['Scorched Scale', 'j_scale'], ['Broken Talon', 'j_claw'], ['Charred Horn', 'j_horn']] },
-  { match: /owl|eagle|vulture|roc$|harpy|gryphon|hippogryph|pterrordax|bat$|nightwing|birb|strider|moonkin|chimaera|windserpent|skycoil|faerie/, items: [['Bent Feather', 'j_feather'], ['Hollow Bone', 'j_bone'], ['Ruffled Plume', 'j_feather']] },
-  { match: /spider|scorpid|silithid|scarab|wasp|cryptfiend|grub|borer|ravager|moth|netherray|nerubian|jormungar|fencreeper|armabee/, items: [['Cracked Chitin', 'j_chitin'], ['Severed Leg', 'j_claw'], ['Broken Stinger', 'j_chitin']] },
-  { match: /crab|makrura|turtle|finback|jawbrute|tentacle/, items: [['Cracked Shell', 'j_shell'], ['Briny Claw', 'j_claw'], ['Slimy Shell', 'j_shell']] },
-  { match: /raptor|rex|saurus|tops|crocolisk|basilisk|lizard|serpent|snake|frog|tarbeast/, items: [['Cracked Scale', 'j_scale'], ['Shed Skin', 'j_hide'], ['Dull Claw', 'j_claw']] },
-  { match: /ooze|bogtyrant/, items: [['Murky Residue', 'j_slime'], ['Sticky Goo', 'j_slime']] },
-  { match: /treant|lasher|thornhulk|prickling|mush|spore|dryad|bogbeast/, items: [['Withered Leaf', 'j_leaf'], ['Rotting Bark', 'j_leaf'], ['Squashed Mushroom', 'j_mushroom']] },
-  { match: /elemental|golem|giant|earthen|rockcaller|earthcaller|rimefiend|redgale|snowling/, items: [['Dull Shard', 'j_shard'], ['Crumbled Stone', 'j_shard'], ['Cooled Ember', 'j_shard']] },
-  { match: /skel|zombie|ghoul|ghost|wraith|banshee|apparition|lich|abom|necro|grave|deathstalker|drowned|geist|valkyr|vargul|kvaldir|mossflayer|mosscannibal|deadfurbolg|gargoyle|plague|minion|brute|chieftain|^archer$|^guard$/, items: [['Bone Fragments', 'j_bone'], ['Rotten Rag', 'j_cloth'], ['Cracked Skull', 'j_bone']] },
-  { match: /threshadon|wyvern|wolf|helboar|clefthoof|talbuk|elekk|warpstalker|hydra|netherdrake|magnataur|wolvar|mammoth|rhino$|rhinocalf|shoveltusk|tuskcalf|worg|hyena|lion|tiger|panther|saber|bear|boar|fox|gorilla|silverback|yeti|kodo|bull|havenhorse|stag|zhevra|giraffe|thunderhoof|monkroose|furbolg|rat$|owlbeast|matriarch|tyrantking|hound/, items: [['Broken Fang', 'j_fang'], ['Ragged Pelt', 'j_hide'], ['Cracked Claw', 'j_claw'], ['Torn Hide', 'j_hide']] },
-  { match: /./, items: [['Torn Cloth Scrap', 'j_cloth'], ['Tarnished Earring', 'j_trinket'], ['Cracked Vial', 'j_vial'], ['Frayed Rag', 'j_cloth']] },
-];
-
 /** The kind of material a mob leaves (professions.ts), by its family: beasts leather, folk cloth, stone, fire and machines ore,
  *  plants and the fey herbs, spirits, demons and dragons dust, the sea's folk fish. The first that fits. */
 export const JUNK_KINDS: { match: RegExp; mat: 'ore' | 'leather' | 'cloth' | 'herb' | 'dust' | 'fish' }[] = [

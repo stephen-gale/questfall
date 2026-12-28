@@ -1,15 +1,16 @@
 // The whole fight, as pure functions: step(state, input) advances one fixed tick and returns the new state plus what
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
 import { barred, WAKING } from './risen';
-import { earn, repAt, repsFrom, type RepId } from './reputation';
+import { earn, repAt, repsAt, repsFrom, type RepId } from './reputation';
 import { mountDrop, mountPace } from './mounts';
 import { outdoors } from './outdoors';
 import { companionDrop, type CompanionId } from './companions';
 import { clone } from './clone';
+import { greyFor } from './junk';
 import { rand } from './rng';
 import {
   SWIM, SWIMS, PATROL, strollOf, RAGE, ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, RESTS, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, gcdOf, OFF_GCD, TOUGH, FIELD, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
+  CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP, ZONE_TOP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
   BOSS_CLASS,
@@ -635,7 +636,7 @@ function rollRewards(s: State): Item[] {
 }
 
 /** Grey junk (Steve, 2026-12-17: "have some mobs drop greys. These will sell for money and clog up bags"): a kill's
- *  chance (MONEY.junkChance, junkDungeon in a dungeon or raid; a boss or rare elite always) of a piece into its body, named for what it was (JUNK). Drawn
+ *  chance (MONEY.junkChance, junkDungeon in a dungeon or raid; a boss or rare elite always) of a piece into its body, one of what WoW's own leaves there (greysOf). Drawn
  *  from a number of the kill's own, so the run's other rolls come out as they did. */
 function rollJunk(s: State, e: Enemy, ev: GameEvent[]) {
   const big = isBoss(e.type) || !!e.rare || !!e.named;
@@ -643,8 +644,7 @@ function rollJunk(s: State, e: Enemy, ev: GameEvent[]) {
   [r, seed] = rand(seed);
   const chance = isRift(hereKind(s)) ? MONEY.junkDungeon : MONEY.junkChance;
   if (!big && r >= chance) return;
-  const rule = JUNK.find(j => j.match.test(e.type)) ?? JUNK[JUNK.length - 1];
-  [r, seed] = rand(seed); const [name, icon] = rule.items[Math.floor(r * rule.items.length)];
+  [r, seed] = rand(seed); const { name, icon } = greyFor(hereKind(s), e.type, r);
   [r, seed] = rand(seed); const value = Math.max(1, Math.round(MONEY.junk(e.level) * (1 + (r * 2 - 1) * MONEY.spread) * (big ? MONEY.junkBoss : MONEY.junkPer / chance)));
   intoBody(s, e, { id: s.nextId++, kind: 'junk', name, level: e.level, rarity: 'poor', value, icon, suffixes: [], stats: {} }, ev);
 }
@@ -864,10 +864,10 @@ function repute(s: State, id: RepId, points: number, ev: GameEvent[]) {
 }
 /** A quest for a zone handed in. */
 function quested(s: State, where: ZoneKind, ev: GameEvent[]) {
-  const id = REPUTATION.on ? repAt(where, sideOf(s.townSeed)) : null;
-  if (!id) return;
-  ev.push({ type: 'rep', id, points: REPUTATION.quest, quest: true });
-  repute(s, id, REPUTATION.quest, ev);
+  for (const id of REPUTATION.on ? repsAt(where, sideOf(s.townSeed)) : []) {
+    ev.push({ type: 'rep', id, points: REPUTATION.quest, quest: true });
+    repute(s, id, REPUTATION.quest, ev);
+  }
 }
 /** A dungeon's kill: earned as it falls, told all together once the dungeon's done (`endRift`). */
 function reputeKill(s: State, e: Enemy, ev: GameEvent[]) {
@@ -2868,7 +2868,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     if (!e.owner && !e.foe) { rollJunk(s, e, ev); rollCoin(s, e, ev); }
     if (PROFESSIONS.on) rollMats(s, e, ev);
     if (!e.weak && !e.owner && !e.rival && !e.foe) foundPet(s, companionDrop(e.type, hereKind(s), s.pets ?? [], (s.seed ^ Math.imul(e.id + 13, 0xc2b2ae35)) | 0), e.pos, ev);
-    if (!e.weak && !e.owner && !e.rival && !e.foe) foundMount(s, mountDrop(e.type, hereKind(s), s.level, s.mounts ?? [], (s.seed ^ Math.imul(e.id + 29, 0x9e3779b1)) | 0), e.pos, ev);
+    if (!e.weak && !e.owner && !e.rival && !e.foe) foundMount(s, mountDrop(e.type, hereKind(s), s.level, s.mounts ?? [], (s.seed ^ Math.imul(e.id + 29, 0x9e3779b1)) | 0, s.cls), e.pos, ev);
     s.kills++;
     if (e.weak) { // (the opening's swarm: once only; its last drops the copper for a third move)
       s.opened = true;
@@ -3529,7 +3529,7 @@ function separate(s: State) {
 /** Wake camps you come near (their enemies rise from the ground), put untouched ones back to sleep when you leave,
  *  notice when one is cleared, and bring cleared ones back after a while once you're out of sight. */
 /** The dead that lie in the ground (bones, the rotting and the gnawing) till you come close. */
-const RISEN: EnemyType[] = ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul'];
+const RISEN: EnemyType[] = ['minion', 'skelmage', 'brute', 'zombie', 'ghoul'];
 /** A zone's camps by id (looked up every tick: a zone of lone wanderers has a couple of hundred). */
 const campIndex = new WeakMap<Zone, Map<number, CampDef>>();
 export function campsOf(z: Zone) {

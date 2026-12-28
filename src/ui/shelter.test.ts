@@ -12,10 +12,14 @@ vi.stubGlobal('document', page);
 const { atOnce, isIdle, live, settle } = await import('./folkLife'), { weatherOf } = await import('./weather');
 
 const stub = () => { const root = new THREE.Group(), body = new THREE.Group(); root.add(body); return { root, body, actions: {}, mixer: { update() {} }, materials: [], key: 'x', tall: 1.8 } as unknown as Figure; };
-const town = () => { const t = zone(zoneSeed(seedFor(7, 'alliance'), 'forest')).town!, list: One[] = t.folk.map((f, k) => settle(stub(), f, k)); return { t, list }; };
+const town = (k: 'forest' | 'town' = 'forest') => { const t = zone(zoneSeed(seedFor(7, 'alliance'), k)).town!, list: One[] = t.folk.map((f, k) => settle(stub(), f, k)); return { t, list }; };
 const pass = (w: ReturnType<typeof town>, s: number, rain: boolean) => { for (let k = 0; k < s * 20; k++) for (const o of w.list) live(o, 0.05, w.t, w.list, { at: { x: 1e4, z: 1e4 }, mounted: false, level: 1, rain }, k * 0.05, () => {}); };
 
-it('it never rains in Stormwind', () => expect(weatherOf(zoneSeed(seedFor(7, 'alliance'), 'town'), 'plains')).toBeNull());
+it('it rains in Stormwind', () => expect(weatherOf(zoneSeed(seedFor(7, 'alliance'), 'town'))).toBe('rain'));
+it("and its idle go in out of it too", () => {
+  const w = town('town'), idle = w.list.filter(isIdle); expect(idle.length).toBeGreaterThan(4);
+  pass(w, 60, true); expect(idle.filter(o => !o.inside).length).toBe(0);
+});
 it('those with nothing to do go in out of the rain, and back after', () => {
   const w = town(), idle = w.list.filter(isIdle), busy = w.list.filter(o => !isIdle(o)), were = w.list.map(o => ({ ...o.at, job: o.job, walks: o.walks }));
   expect(idle.length).toBeGreaterThan(4); expect(busy.length).toBeGreaterThan(4);

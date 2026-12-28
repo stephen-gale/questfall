@@ -2,7 +2,7 @@
 the colours of what it's about. One that betters an ability wears that ability's own icon (src/ui/talentIcons.ts), the
 first in its class to; every other is here. `=name` is an ability's picture, for a talent that's all but that ability."""
 from extras import *
-from extras import _bloodfall, _figure, _hide, _row, _tidetotem, _totem, _twofires
+from extras import _bloodfall, _figure, _row, _tidetotem, _totem, _twofires
 
 
 ICE = stuff('#7ab0d8', .8, 24, 'ice', dark='#143050'); PELT = stuff('#8a6038', .2, 14, 'fur', dark='#2a180c'); EMBER = stuff('#b04018', .5, 16, 'brush', dark='#2a0804')

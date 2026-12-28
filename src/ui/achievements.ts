@@ -25,7 +25,7 @@ import { ZONE_RARES, rareType } from '../engine/rares';
 import { ZONE_VILLAINS, villainsIn } from '../engine/villains';
 import { MAX_LEVEL } from '../engine/talents';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from '../engine/companions';
-import { KIND_ORDER, MOUNT_IDS, isClassMount, mountDef, type MountId } from '../engine/mounts';
+import { FOR_SALE, KIND_ORDER, MOUNT_IDS, mayHave, mountDef, type MountId } from '../engine/mounts';
 import { ARMOUR_SLOTS, CLASSES, CLASS_NAMES, SLOT_NAMES, TIER_NAMES, hasSet, setTier, tiersOf, type ClassId, type GearSlot, type Item, type SetTier } from '../engine/loot';
 import type { Stats } from './stats';
 
@@ -70,7 +70,7 @@ export const FAMILIES: { id: string; plural: string; types: EnemyType[] }[] = [
   { id: 'pirates', plural: 'pirates', types: ['buccaneer', 'magus'] },
   { id: 'tauren', plural: 'Tauren', types: ['tauren', 'taurencaster'] },
   { id: 'quillbacks', plural: 'quillbacks', types: ['quilboar', 'earthcaller'] },
-  { id: 'undead', plural: 'undead', types: ['convertedhero', 'orcspirit', 'shade', 'deathknight', 'geist', 'valkyr', 'zombie', 'ghoul', 'cryptfiend', 'abomination', 'abomspewer', 'gargoyle', 'banshee', 'apparition', 'minion', 'brute', 'archer', 'skelmage', 'ghost', 'wraith', 'drowned', 'gunner'] },
+  { id: 'undead', plural: 'undead', types: ['convertedhero', 'orcspirit', 'shade', 'deathknight', 'geist', 'valkyr', 'zombie', 'ghoul', 'cryptfiend', 'abomination', 'abomspewer', 'gargoyle', 'banshee', 'apparition', 'minion', 'brute', 'skelmage', 'ghost', 'wraith', 'drowned', 'gunner'] },
   { id: 'monsters', plural: 'ogres, yetis, harpies and other monsters', types: ['magnataur', 'ogre', 'ogremage', 'yeti', 'prickling', 'thornhulk', 'mushnub', 'mushbrute', 'harpy', 'harpycaster'] },
   { id: 'elementals', plural: 'elementals, golems, giants, oozes, tar beasts and moss flayers', types: ['frostwarder', 'slaglord', 'moltengiant', 'shardling', 'runeconstruct', 'irongiant', 'centrifuge', 'ironvrykul', 'tempestgolem', 'boglurker', 'stormrevenant', 'stonerevenant', 'flamerevenant', 'waterrevenant', 'anubisath', 'fungalgiant', 'colossus', 'frostgiant', 'iceelemental', 'bogbeast', 'tarbeast', 'golemling', 'golem', 'wargolem', 'gnometank', 'gnomestrider', 'gnomebot', 'earthen', 'seagiant', 'arcaneelemental', 'airelemental', 'waterelemental', 'rockelemental', 'giant', 'snowling', 'ooze', 'tarooze', 'spikeooze', 'fencreeper', 'jadeooze'] },
   { id: 'sea', plural: 'naga, gorlocs and creatures of the sea', types: ['frenzy', 'shark', 'eel', 'seal', 'tuskarr', 'bogstrok', 'gorloc', 'naga', 'nagacaster', 'mirefin', 'murloc', 'tideseer', 'finback', 'jawbrute', 'tentacle', 'makrura', 'makrurabrute'] },
@@ -316,16 +316,16 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   every('collections', 'sets-all', 'Best Dressed', 'Find every piece of every one of your class\u2019s sets', tiers, t => `Tier ${TIER_NAMES[t]}`, setDone, 100);
   counts('collections', 'pets', [[1, 'Loyal Friend'], [5, 'Little Pack'], [15, 'Menagerie', 25], [30, 'Pied Piper', 50]], n => n === 1 ? 'Find a companion' : `Find ${n} companions`, p => p.pets?.length ?? 0);
   every('collections', 'pets-all', 'One of Everything', 'Find every companion', COMPANION_IDS.filter(id => findable(COMPANIONS[id])), id => COMPANIONS[id].name, (p, id) => !!p.pets?.includes(id), 100);
-  const has = (p: Progress, id: MountId) => !!p.mounts?.includes(id), found = MOUNT_IDS.filter(id => mountDef(id).from && findable(mountDef(id).from)), sold = MOUNT_IDS.filter(id => !mountDef(id).from);
+  const has = (p: Progress, id: MountId) => !!p.mounts?.includes(id), found = MOUNT_IDS.filter(id => mountDef(id).from && mayHave({ cls }, id) && findable(mountDef(id).from)), sold = FOR_SALE.filter(id => mayHave({ cls, race: side === 'horde' ? 'orc' : 'human' }, id));
   counts('collections', 'mounts', [[10, 'Stable Hand'], [25, 'Stable Master', 25]], n => `Own ${n} mounts`, p => p.mounts?.length ?? 0);
-  every('collections', 'mount-kinds', 'Horses for Courses', 'Own one of every kind of mount the market sells', KIND_ORDER.filter(k => sold.some(id => mountDef(id).kind === k)), k => KIND_NAMES[k] ?? k, (p, k) => sold.some(id => mountDef(id).kind === k && has(p, id)), 25);
-  every('collections', 'mounts-sold', 'Bought the Lot', 'Own every mount the market sells', sold, id => mountDef(id).name, has, 50);
-  counts('collections', 'found', [[1, 'Never for Sale', 25], [5, 'Spoils of the Hunt', 50]], n => n === 1 ? 'Find a rare mount' : `Find ${n} rare mounts`, p => p.mounts?.filter(id => found.includes(id) && !isClassMount(p, id)).length ?? 0);
+  every('collections', 'mount-kinds', 'Horses for Courses', 'Own one of every kind of mount sold in the cities', KIND_ORDER.filter(k => sold.some(id => mountDef(id).kind === k)), k => KIND_NAMES[k] ?? k, (p, k) => sold.some(id => mountDef(id).kind === k && has(p, id)), 25);
+  every('collections', 'mounts-sold', 'Bought the Lot', 'Own every mount sold in the cities', sold, id => mountDef(id).name, has, 50);
+  counts('collections', 'found', [[1, 'Never for Sale', 25], [5, 'Spoils of the Hunt', 50]], n => n === 1 ? 'Find a rare mount' : `Find ${n} rare mounts`, p => p.mounts?.filter(id => found.includes(id)).length ?? 0);
   every('collections', 'tanks', 'Bug Collector', 'Find all five Qiraji Battle Tanks', found.filter(id => mountDef(id).kind === 'tank'), id => mountDef(id).name, has, 50);
   every('collections', 'found-all', 'The Whole Herd', 'Find every rare mount', found, id => mountDef(id).name, has, 100);
   return a;
 }
-const KIND_NAMES: Partial<Record<string, string>> = { horse: 'Horse', ram: 'Ram', sabre: 'Sabre', strider: 'Mechanostrider', wolf: 'Wolf', raptor: 'Raptor', kodo: 'Kodo', bones: 'Skeletal Horse', hawkstrider: 'Hawkstrider', elekk: 'Elekk', gryphon: 'Gryphon', wyvern: 'Wind Rider', mammoth: 'Mammoth', bear: 'Bear' };
+const KIND_NAMES: Partial<Record<string, string>> = { horse: 'Horse', ram: 'Ram', sabre: 'Sabre', strider: 'Mechanostrider', wolf: 'Wolf', raptor: 'Raptor', kodo: 'Kodo', bones: 'Skeletal Horse', hawkstrider: 'Hawkstrider', elekk: 'Elekk', gryphon: 'Gryphon', wyvern: 'Wind Rider', mammoth: 'Mammoth', bear: 'Bear', talbuk: 'Talbuk', netherray: 'Nether Ray', netherdrake: 'Netherwing Drake', hippogryph: 'Hippogryph', drake: 'Drake', protodrake: 'Proto-Drake', scourgegryphon: 'Winged Steed' };
 /** Every one there is (the Warrior's: he has every tier's set, and both sides' zones), and a class's own on its side. */
 export const ACHIEVEMENTS = build('knight');
 const lists = new Map<string, Achievement[]>();

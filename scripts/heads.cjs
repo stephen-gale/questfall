@@ -1,4 +1,4 @@
-// Heads close up, side by side: node scripts/heads.cjs out.jpg model ... (each from the front and the side, on the dev server: npx vite --port 5199)
+// Heads close up, side by side: node scripts/heads.cjs out.jpg model ... (a rare as kind/Name; each from the front and the side, on the dev server: npx vite --port 5199)
 const { chromium } = require('playwright');
 (async () => {
   const [out, ...ids] = process.argv.slice(2), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 1600, height: 1000 } });

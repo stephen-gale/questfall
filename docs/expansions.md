@@ -46,6 +46,7 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 ### Finding what WoW has
 | What happened | Why | Now |
 |---|---|---|
+| A mob WoW hasn't, the Skeletal Archer, stood in nine zones | It was older than the rule, and every census went from WoW's list to ours, never back to ask what of ours WoW hasn't | Every mob's name is looked up in WoW's own tables (`names.txt`, `mobNames.test.ts`) |
 | Sentinel Hill had no tower | The census began from our own list of landmarks | From WoW's list to ours; every town has the building it's known by (`OWN`, `settlements.ts`) |
 | Places counted as built that weren't | "Part of" another place was judged from its words: of 188 looked at, 31 lacked something | `Part = Whole` only once its picture shows nothing the whole lacks; borrowed models are in `borrowed.txt`, each looked at beside WoW's picture |
 | Lists came back short | A long wiki page was cut off as it was read | Use the wiki's category pages, and check the count |
@@ -126,7 +127,7 @@ And find the sources:
 3. **Zones** from WoW's maps (`scripts/wow-maps/README.md`), then their scenery, landmarks and towns, both sides.
 4. **Mobs**, then bosses, on the shared bodies (skill `questfall-mob-build`). Stand-ins (`UNTIL`) are all gone before release.
 5. **Dungeons**: outline, rooms, bosses' rooms, their place in `ORDER`.
-6. **Gear**, sets, bosses' loot, then mounts, companions, factions, titles, lore, sounds.
+6. **Gear**, sets, bosses' loot, grey junk (`docs/junk.md`), then mounts, companions, factions, titles, lore, sounds.
 7. **The reviews**, every column, every place, each by looking afresh and not by whoever's notes say it's done.
 8. **Balance and the full playtest last**, once nothing else will change: a playtest before that has to be done again.
 

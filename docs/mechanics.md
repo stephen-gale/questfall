@@ -37,7 +37,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   an orange **+** marks it on the maps, and the flight master's list says so under your capital (The flight master, below) (the building no longer glows: Steve found it looked on fire). Talents aren't on the Character screen at all, and no red dot shows for a point to spend.
   With the first point a card explains talents (once per character, after the ding's other cards): what they do, and that
   they're spent at the class's trainer (named) back in the city, shown as that building from your own city, turning slowly.
-- **Riding** (from **level 40**, once **Apprentice Riding** is bought from the class's trainer for **2 gold**, `MONEY.riding`, and a mount from any market; a Paladin's and a Warlock's comes with a mount, for an ability's price: Mounts, below): run for **3 s** (moving, not fighting, not hurt) and
+- **Riding** (from **level 40**, once **Apprentice Riding** is bought from the class's trainer for **2 gold**, `MONEY.riding`, and a mount from any city's market; a Paladin's and a Warlock's comes with a mount, for an ability's price: Mounts, below): run for **3 s** (moving, not fighting, not hurt) and
   you're instantly on your mount, **60% faster**, or **100%** on a swift one (Mounts, below). You stay up standing still; fighting, any ability, or
   being hurt, puts you straight back on foot (and stopping before you're up starts
   the count again). Nothing else changes its speed (`MOUNT` in tuning.ts). No timer takes it away. **Only outside:** every zone and
@@ -62,19 +62,19 @@ stats. Everything is saved in the browser (`warrior-character`).
   tap a worn piece to see it. Changes made from the pause menu work straight away.
 - **Selling is done at a merchant**, not from the Character screen (Steve, 2026-12-17): tap the city's **market**, or a
   settlement's market, the only place to sell (Steve 2026-12-18: every settlement has a market and a tavern, both
-  given every chance to fit), for the **Merchant**: your money, then two tabs (Steve 2026-12-18), **Sell** (open first, the one used most) and
-  **Buy** (the next **bag** for sale). Sell: the inventory grid; tap an item to see it and its sell price and **Sell** it,
+  given every chance to fit), for the **Merchant**: your money, then in a city its tabs (Steve 2026-12-18), **Sell** (open first, the one used most),
+  **Bags** (the next one for sale) and, with riding learnt, **Mounts**. A settlement's market only buys from you (Steve 2026-12-28). Sell: the inventory grid; tap an item to see it and its sell price and **Sell** it,
   or **Sell junk** (full width, showing what it all fetches) to sell everything that isn't an upgrade at once: greys,
   what you can't use and anything no better than what's worn; the ▲ upgrades stay (Steve 2026-12-20; no "Are you
   sure?", Steve 2026-12-18).
-- **Money** (Steve, 2026-12-17; `MONEY`, `BAG` and `JUNK` in `src/engine/tuning.ts`), in copper, shown as WoW's gold,
+- **Money** (Steve, 2026-12-17; `MONEY` and `BAG` in `src/engine/tuning.ts`), in copper, shown as WoW's gold,
   silver and copper coins (100 to the next; `src/ui/money.ts`), kept on the character (`gold`). **Earned:** selling at
   a merchant (junk its own worth; gear `5 + 6 × item level` copper for a green, ×0.25 grey, ×2.5 blue, ×4 epic) and
   every quest handed in (`10 + 5 × the quests' level`, shown with its XP). **Spent:** training, riding and bags. Nothing
   costs anything by the hour (no repairs).
 - **Grey junk:** a kill has a **40%** chance, **15%** in a dungeon or raid (a boss or rare elite always, worth ×4), of a piece of junk
-  (15% and 10% while mobs came in packs of three to six, Steve's bag filling too fast; each is worth as much more in a dungeon, so a kill pays the same), named for what it was (JUNK: beasts a Broken Fang or Ragged Pelt, birds a Bent Feather, bugs
-  Cracked Chitin, undead Bone Fragments, elementals a Dull Shard, oozes Murky Residue, people a Torn Cloth Scrap...),
+  (15% and 10% while mobs came in packs of three to six, Steve's bag filling too fast; each is worth as much more in a dungeon, so a kill pays the same), one of what WoW's own creature leaves in that place, as often as it does
+  (Steve 2026-12-28; 481 of WoW's, each with its own picture: `docs/junk.md`; `greysOf` in `src/engine/junk.ts`),
   worth `(2 + 3 × pace(level)) × 0.4 ÷ its chance` copper ±30% (a boss's or rare's `(2 + 3 × pace(level)) × 4`). It can't be worn: it's kept until sold (or discarded).
   The same greys **stack**, up to **64** a slot (`BAG.stack`), sold or discarded a stack at a time; one with a stack to go on is picked up even with the bag full.
   **Auto loot junk** (a tick in the inventory, on to start, each character's own): off, greys are left behind (Steve 2026-12-24).
@@ -84,9 +84,9 @@ stats. Everything is saved in the browser (`warrior-character`).
   ("4c") and into your money.
 - **Loot feed:** above the bag, the last four things looted (coins, and gear and junk in their rarity's colour), each
   line fading after a few seconds (`#lootfeed`).
-- **Bags:** the inventory holds **12** (the **Small Sack** you start with; 24 until 2026-12-18); a merchant sells bags one after another, each adding slots for good: Linen
-  Pouch +4 (10 silver, level 1), Woollen Satchel +6 (40 silver, level 14), Traveller's Pack +8 (1.5 gold, level 28),
-  Silk Haversack +8 (4 gold, level 42): 38 in all. The shop shows the size you'd have and the one you've now ("22 slots, up from 16"; Steve 2026-12-28). A character already carrying more than the bag holds keeps it all
+- **Bags:** the inventory holds **12** (the **Small Brown Pouch** you start with; 24 until 2026-12-18); a city's merchant sells bags one after another, each adding slots for good: Green
+  Leather Bag +4 (10 silver, level 1), Large Blue Sack +6 (40 silver, level 14), Large Knapsack +8 (1.5 gold, level 28),
+  Traveler's Backpack +8 (4 gold, level 42): 38 in all. Each is one of WoW's own, a colour a bag (brown, green, blue, red, gold; `docs/bags.md`). The shop shows the size you'd have and the one you've now ("22 slots, up from 16"; Steve 2026-12-28). A character already carrying more than the bag holds keeps it all
   (nothing is lost), but picks up nothing more till there's room.
 - **Training:** each ability past level 1 opens at its level (no card for it: a new character's second quest sends them to the class trainer, its card showing that building turning slowly),
   then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists the class's abilities and riding, each
@@ -183,7 +183,7 @@ Nothing here can be won, missed or got in the way of (Steve 2026-12-27; who and 
 - **Walkers** (three in a settlement, ten in a city) go to a door and in at it for a while, to a stall, the well or the board, or for a word with someone, by the paths and round whatever's solid.
 - **In the rain** (Steve 2026-12-28) whoever has nothing to do, on their feet or on a bench, jogs in at the nearest door over the first 7 s, and comes back to their place some 2 to 18 s after it stops. Whoever's working stays out: the trades above, guards, quest givers and the flight master. Come to a town already in the rain and they're in. It never rains in Stormwind. Not for snow or sand.
 - **You coming by** (within 6 m): each has their own way, a glance, a nod, a turn or nothing. They step aside for you, further when you're mounted, and round one another. A guard salutes anyone of level 40 or more, fist to heart, at most every 45 s. Never a wave or a cheer.
-- **Leaders and well-known people** (Steve 2026-12-28): 60 of WoW's own stand in the ten cities, each in their own place and clothes: Varian, Thrall, Sylvanas, Magni, Tyrande, Velen and the rest (`docs/city-people.md`; `src/engine/cityPeople.ts`). Their names, with the titles WoW gives them, show over them within 11 m. They give no quests and never leave their place, rain or not, but for Ol' Emma, who walks to the well and back.
+- **Leaders and well-known people** (Steve 2026-12-28): 60 of WoW's own stand in the ten cities, each in their own place and clothes: Varian, Thrall, Sylvanas, Magni, Tyrande, Velen and the rest (`docs/city-people.md`; `src/engine/cityPeople.ts`). Nobody's name is shown (Steve, the same day). They give no quests and never leave their place, rain or not, but for Ol' Emma, who walks to the well and back.
 
 ## Critters (only for show)
 
@@ -516,7 +516,6 @@ WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has
   | Monkroose Tails | collect | 4 striped tails | the jungle's monkrooses | 70% | 260 |
   | Thick Hides | collect | 8 thick hides | the jungle's big dinosaurs (triceratops, parasaurolophus, apatosaurus, stegosaurus, devilsaur) | 60% | 260 |
   | Finback Fins | collect | 10 finback fins | the pirate cove's finbacks | 60% | 260 |
-  | Cut Their Strings | collect | 8 gut bowstrings | the crypt's Rattlers (skeleton archers) | 60% | 260 |
   | Moonbloom Seeds | collect | 8 moonbloom seeds | Moonwood's night elf druids | 60% | 260 |
   | Living Bark | collect | 6 strips of living bark | Feralas' Oldbough treants (stompers and tanglers) | 60% | 270 |
   | Bent Sawblades | collect | 5 bent sawblades | the jungle's goblin shredders | 60% | 260 |
@@ -1322,7 +1321,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   ash running out between crags and bones, a torch either side.
 - **The haunted woods** (Duskwood and Silverpine; open ground): dead leaf litter under a violet dusk, walled by dead trees and autumn pines, with
   graves, gravestones, pumpkins, candles, a witch's cauldron, and lantern posts glowing violet along its edge. Skeleton
-  bands (rattlers, archers, mages and warriors; shared with the Plaguelands), the deathless (the free risen dead: wardens
+  bands (rattlers, mages and warriors; shared with the Plaguelands), the deathless (the free risen dead: wardens
   with cleavers and hooded deathstalkers with two daggers in bands of three or more, plaguebrewers throwing plague among
   the later ones), worg packs (Shadowmaw Worgs) and Nightbane worgen bands (rippers, a nightcaller or two among the later
   ones); its ghosts, wraiths and hedge witches wait to be rebuilt. (The Scourge moved to the Plaguelands, 2026-12-15.) Its ways in: between dead
@@ -1591,7 +1590,7 @@ block button, no parry window.
   dodged or parried. On top of the table, the level gap still scales the damage each way (×1.12 a level, `MOB.step`).
 - At most **7** melee enemies attack you at once, fanned out round you; the rest stand behind them, waiting their turn.
 - Every enemy attack has a wind-up shown by a red wedge on the ground where it will land, filling as it winds up.
-- Light enemies (goblins, skeletons, archers, skeleton mages) flinch out of their wind-up when hit. Brutes and the
+- Light enemies (goblins, skeletons, skeleton mages) flinch out of their wind-up when hit. Brutes and the
   bosses have **poise**: they finish their swing whatever you do.
 - **Enemy spells** (Steve 2026-12-18, the WoW way): a caster's spell (its shot a fireball, shadow bolt, hex, lightning,
   frostbolt, moonfire or stone bolt; not arrows, spears, axes, a beast's breath or a flask) winds up **twice** its
@@ -2929,9 +2928,8 @@ back changes nothing; then it's settled anew, at once if you're there. After one
 in three again. Companions, mounts and sets are for farming: they don't hold this back, and their chances never change.
 
 A rare is **1 level** above the rest, with **3×** the health and **1.35×** the blows, a third bigger than its kind, with a **silver** winged
-frame on its portrait (as WoW's rares; villains' are silver too, bosses' gold), and moves between its blows as a guardian has, by its kind. The rare alive in the zone
-is named down the left edge of the screen, for as long as it's there (Steve, 2026-12-24). A silver
-star marks it on the mini map and the full map; out of the mini map's window, the nearest's star sits at its edge with a silver pointer out to the rim, as an objective's (Steve, 2026-12-24 and 27). It **always drops a blue** (one in ten an epic instead).
+frame on its portrait (as WoW's rares; villains' are silver too, bosses' gold), and moves between its blows as a guardian has, by its kind. A silver
+star marks it on the mini map and the full map, and a tap on the full map's star says its name (Steve, 2026-12-28; no longer named on the main screen); out of the mini map's window, the nearest's star sits at its edge with a silver pointer out to the rim, as an objective's (Steve, 2026-12-24 and 27). It **always drops a blue** (one in ten an epic instead).
 
 | Kind | Moves |
 |---|---|
@@ -3109,12 +3107,13 @@ none lost.
 WoW's factions, and how well each thinks of you (Character, Reputation). The factions, their crests and their places: `docs/reputations.md`;
 the code: `src/engine/reputation.ts`, `REPUTATION` in `tuning.ts`.
 
-- **Whose:** every zone, dungeon and raid (but Zul'Aman) is one of WoW's factions', 40 to an Alliance character and 39 to a Horde one, never the other side's (Steve, 2026-12-28). It's named on a zone's board and on a dungeon's page at the Meeting Stone.
+- **Whose:** every zone, dungeon and raid (but Zul'Aman) is one of WoW's factions': an Alliance character knows 42 and a Horde one 40, never the other side's (Steve, 2026-12-28). It's named on a zone's board and on a dungeon's page at the Meeting Stone.
 - **Earning:** a quest handed in gives **500**. A dungeon's or raid's kills give **8** a point (a whole pack 8 points whatever its size at your level, half that in a raid with several bosses, a rare elite 10, a passive beast 1, a boss 25), and completing it **500**
   more, told together at the end; so a dungeon cleared on the way to its boss is worth three or four quests. Points are each character's own, never fall, and stop at 42,000.
   A quest's floats up under its XP ("+500 Stormwind"), several handed in at once added together; the board's card still up, both rise off its top edge.
 - **Standings**, WoW's own steps: Neutral from 0, Friendly 3,000, Honored 9,000, Revered 21,000, Exalted 42,000 (6, 18, 42 and 84 quests). They bring achievements
-  and, Exalted, a title (Titles, below; Steve, 2026-12-24 and 25): no coin or items, and nothing to hand in or buy.
+  and, Exalted, a title (Titles, below; Steve, 2026-12-24 and 25): no coin or items, and nothing to hand in. They open mounts at a city's market (Mounts, below; Steve 2026-12-28).
+- **Beside another's:** a quest of Terokkar Forest or Blade's Edge Mountains also earns 500 with the Sha'tari Skyguard, and one of Winterspring, for the Alliance, with the Wintersaber Trainers, as some of WoW's earn two at once.
 - **Achievements:** Exalted with 1, 5, 10 and 20 factions; with each of your side's five cities, both Argent orders and both of Cenarius's (50 each); and one for each faction your side knows.
 
 ## Gear you can see
@@ -3819,6 +3818,8 @@ A title does nothing but look good. Each is worn by the character who earned it.
 | *name*, Keeper of Time | Become Exalted with the Timekeepers |
 | *name* of the Scales of Sand | Become Exalted with the Scales of Sand |
 | *name* of the Netherwing | Become Exalted with the Netherwing |
+| *name* of the Sha'tari Skyguard | Become Exalted with the Sha'tari Skyguard |
+| *name* of the Wintersaber Trainers | Become Exalted with the Wintersaber Trainers |
 | *name* of the Ashtongue Sworn | Become Exalted with the Ashtongue Sworn |
 | *name* of the Shattered Sun | Become Exalted with the Shattered Sun |
 | *name* of the Valiant Expedition | Become Exalted with the Valiant Expedition (the Alliance only) |
@@ -3962,7 +3963,40 @@ What each makes, its best (tier 6) and its name at each tier; the lower tiers ar
 
 ## Mounts
 
-264 of them, every one WoW has up to Wrath of the Lich King (`src/engine/mountList.ts`, the rules in `mounts.ts`; their looks in `src/ui/mountLooks.ts` and `mounts.ts`): 99 sold and 165 rare ones found (below). **The flying ones run** (Steve 2026-12-28: "Flying mounts will use their running animation and not fly in Questfall"): dragons, gryphons, wind riders and hippogryphs gallop on their feet, wings folded or half spread; what has no legs to run on (rays, dragonhawks, Al'ar, carpets, rockets, the broom, the machines) skims a hand's breadth off the ground. Those sold are each bought once on the **Mounts** tab at any market and kept for good. The market shows only mounts you have the riding for: no Mounts tab before Apprentice Riding, no swift ones before Journeyman. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Any class or race may ride any of them.
+264 of them, every one WoW has up to Wrath of the Lich King (`src/engine/mountList.ts`, the rules in `mounts.ts`; their looks in `src/ui/mountLooks.ts` and `mounts.ts`): 135 sold (35 of them for a faction's standing), 122 rare ones found (below) and 7 taught by a class's trainer. **The flying ones run** (Steve 2026-12-28: "Flying mounts will use their running animation and not fly in Questfall"): dragons, gryphons, wind riders and hippogryphs gallop on their feet, wings folded or half spread; what has no legs to run on (rays, dragonhawks, Al'ar, carpets, rockets, the broom, the machines) skims a hand's breadth off the ground. Those sold are each bought once on the **Mounts** tab at a city's market and kept for good. The market shows only mounts you have the riding for: no Mounts tab before Apprentice Riding, no swift ones before Journeyman. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Whoever has one may ride it.
+
+**Where they're sold, and to whom** (Steve 2026-12-28: "Ensure race reputation works like in wow. E.g. a human must be exalted with NE to get a sabre mount, and can only be bought in Darnassus, not stormwind"; `soldAt`, `repFor`, `mounts.ts`): only in the cities. A race's own are sold in its city alone: to its own people at once, to the rest of its side once **Exalted** with it, never to the other side. The market shows those you've yet to earn, with the standing they take. Any of the other side's bought or found before is kept.
+
+| Mounts | Sold in | To others of its side |
+|---|---|---|
+| Humans' horses | Stormwind | Exalted with Stormwind |
+| Dwarves' rams | Ironforge | Exalted with Ironforge |
+| Gnomes' mechanostriders | Ironforge | Exalted with the Gnomeregan Exiles |
+| Night Elves' sabers | Darnassus | Exalted with Darnassus |
+| Draenei's elekks | The Exodar | Exalted with Exodar |
+| Orcs' wolves | Orgrimmar | Exalted with Orgrimmar |
+| Trolls' raptors | Orgrimmar | Exalted with the Darkspear Trolls |
+| Tauren's kodos | Thunder Bluff | Exalted with Thunder Bluff |
+| The Forsaken's skeletal horses | Undercity | Exalted with Undercity |
+| Blood Elves' hawkstriders | Silvermoon City | Exalted with Silvermoon City |
+| Gryphons (the Alliance's), wind riders (the Horde's) | Shattrath City, Dalaran; the Armored Snowy Gryphon and Armored Blue Wind Rider Dalaran alone | no standing |
+| Winged Steed of the Ebon Blade (Death Knights') | Dalaran | no standing |
+| Traveler's Tundra Mammoth, Armored Brown Bear | Dalaran | no standing, both sides |
+
+**Reputation mounts** (Steve 2026-12-28, "Yes, mounts only"; "Match wow with all where you can"): 35 that WoW's factions sell, for the price of any swift one, at the standing WoW asks. They drop from nothing.
+
+| Mounts | Standing | Sold in |
+|---|---|---|
+| Cobalt, Silver, Tan and White Riding Talbuk, and War Talbuk | Exalted with Kurenai (the Alliance) or The Mag'har (the Horde) | Shattrath City |
+| Green, Purple, Red, Silver and Blue Riding Nether Ray | Exalted with the Sha'tari Skyguard | Shattrath City |
+| Onyx, Azure, Cobalt, Purple, Veridian and Violet Netherwing Drake | Exalted with Netherwing | Shattrath City |
+| Cenarion War Hippogryph | Exalted with the Cenarion Expedition | Shattrath City |
+| Red Drake | Exalted with The Wyrmrest Accord | Dalaran |
+| Ice Mammoth | Revered with The Sons of Hodir | Dalaran |
+| Grand Ice Mammoth | Exalted with The Sons of Hodir | Dalaran |
+| Green Proto-Drake | Revered with The Oracles | Dalaran |
+| Swift Gray Steed, Swift Violet Ram, Turbostrider, Swift Moonsaber, Great Red Elekk; Swift Burgundy Wolf, Swift Purple Raptor, Great Golden Kodo, White Skeletal Warhorse, Swift Red Hawkstrider (the Argent Tournament's; its Champion's Seals are gold here) | Exalted with the city or people whose mount it is, its own people too | as that race's mounts |
+| Winterspring Frostsaber (the Alliance's alone) | Exalted with the Wintersaber Trainers | Darnassus |
 
 | | Needs | A mount costs | Speed |
 |---|---|---|---|
@@ -3986,7 +4020,7 @@ What each makes, its best (tier 6) and its name at each tier; the lower tiers ar
 | Gryphon | Golden Gryphon, Ebon Gryphon, Snowy Gryphon | Swift Blue Gryphon, Swift Red Gryphon, Swift Green Gryphon, Swift Purple Gryphon, Armored Snowy Gryphon |
 | Wind Rider | Tawny Wind Rider, Blue Wind Rider, Green Wind Rider | Swift Red Wind Rider, Swift Green Wind Rider, Swift Yellow Wind Rider, Swift Purple Wind Rider, Armored Blue Wind Rider |
 
-The first six kinds, the Tauren's kodos, the Forsaken's skeletal horses, the Blood Elves' hawkstriders, the Draenei's elekks, the gryphons, the wind riders, the Traveler's Tundra Mammoth and the Armored Brown Bear are what WoW's vendors sell for gold; whatever they ask reputation, badges, seals or honour for drops instead (below).
+The first six kinds, the Tauren's kodos, the Forsaken's skeletal horses, the Blood Elves' hawkstriders, the Draenei's elekks, the gryphons, the wind riders, the Traveler's Tundra Mammoth and the Armored Brown Bear are what WoW's vendors sell for gold; whatever they ask badges, seals or honour for drops instead (below).
 
 All WoW's own, matched to them one by one (Steve 2026-12-23: a full census, and the 195 more of 2026-12-28; the tables and briefs are `mobs/mount_*/reference-brief.md` on the `models` branch). Each people's mounts wear their own armour (the great kodo's plates and horned mask, the skeletal warhorse's skirts and helm, the elekk's hood and tusk caps); of the first six kinds: The swift ones stand a little taller, each kind in armour of its own:
 
@@ -3999,7 +4033,7 @@ All WoW's own, matched to them one by one (Steve 2026-12-23: a full census, and 
 | Wolf | A red seat on a pelt, no bridle | An iron mask, tusks, a spiked collar, bound shins |
 | Raptor | A leather saddle, reins in a loop | A hide mask with a fan of feathers, plates down to the tail, thigh guards |
 
-**The Paladin's, the Warlock's and the Death Knight's own** (Steve 2026-12-24, as WoW): their trainer teaches riding and a mount together, for what any ability of that level costs (`MONEY.train`), Train all included. They may still buy any mount the riding is good for. Taught ones are the character's own, not shared, and don't count as rare mounts found; whoever had already paid for the riding has the mount. Every other class still finds them as rare drops (below), as a Blood Elf Paladin does the Humans' two.
+**The Paladin's, the Warlock's and the Death Knight's own** (Steve 2026-12-24, as WoW): their trainer teaches riding and a mount together, for what any ability of that level costs (`MONEY.train`), Train all included. They may still buy any mount the riding is good for. Whoever had already paid for the riding has the mount. **A class's mounts are its alone** (Steve 2026-12-28: "Class mounts should be reserved for that class"): nothing drops these, and of the two others WoW keeps for one class, the Winged Steed of the Ebon Blade is sold only to it and the Argent Charger drops only for it. No one else is shown them, and their collection, its achievements and what's left in a place are complete without them (`mountsFor`, `mayHave`): 203 for the Alliance and 199 for the Horde, a Warlock or Death Knight two more, a Paladin three.
 
 | Class | Level 40 | Level 60 |
 |---|---|---|
@@ -4015,7 +4049,6 @@ All WoW's own, matched to them one by one (Steve 2026-12-23: a full census, and 
 | Swift Zulian Tiger | +100% | tigers | Stranglethorn Vale |
 | Swift Razzashi Raptor | +100% | raptors | Stranglethorn Vale |
 | Rivendare's Deathcharger | +100% | Baron Rivendare (2%) | Stratholme Service Entrance |
-| Winterspring Frostsaber | +100% | Frostsabers | Winterspring |
 | Blue Qiraji Battle Tank, Red Qiraji Battle Tank, Yellow Qiraji Battle Tank, Green Qiraji Battle Tank, Black Qiraji Battle Tank | +100% | silithids | Silithus |
 | Black War Steed | +100% | Scarlet Crusade Crusaders | anywhere |
 | Black War Ram | +100% | Dwarves | anywhere |
@@ -4027,45 +4060,33 @@ All WoW's own, matched to them one by one (Steve 2026-12-23: a full census, and 
 | Red Skeletal Warhorse, Blue Skeletal Warhorse | +100% | the Forsaken | anywhere |
 | Stormpike Battle Charger | +100% | Dwarves | Dun Morogh |
 | Frostwolf Howler | +100% | Orcs | Grizzly Hills, Wintergrasp |
-| Warhorse | +60% | Scarlet Crusade Crusaders | anywhere |
-| Charger | +100% | Scarlet Crusade Inquisitors | anywhere |
-| Felsteed | +60% | Shadow Council Warlocks | anywhere |
-| Dreadsteed | +100% | dreadlords and felguards | anywhere |
-| Swift Warstrider, Thalassian Charger | +100% | Blood Elves | anywhere |
-| Thalassian Warhorse | +60% | Blood Elves | anywhere |
+| Swift Warstrider | +100% | Blood Elves | anywhere |
 | Black War Elekk | +100% | Draenei | anywhere |
 | Venomhide Ravasaur | +100% | ravasaurs | Un'Goro Crater |
-| Acherus Deathcharger | +100% | Death Knights | anywhere |
-| Winged Steed of the Ebon Blade | +100% | Death Knights (1%) | Icecrown |
 | Fiery Warhorse | +100% | Attumen the Huntsman (1%) | Karazhan |
 | Raven Lord | +100% | Anzu (1%) | Sethekk Halls |
 | Swift White Hawkstrider | +100% | Kael'thas Sunstrider (4%) | Magisters' Terrace |
 | Amani War Bear | +100% | Zul'jin (1%) | Zul'Aman |
 | Crimson Deathcharger, Invincible | +100% | The Lich King (1%) | Icecrown Citadel |
-| Cobalt Riding Talbuk, Silver Riding Talbuk, Tan Riding Talbuk, White Riding Talbuk, Dark Riding Talbuk, Cobalt War Talbuk, Silver War Talbuk, Tan War Talbuk, White War Talbuk, Dark War Talbuk | +100% | talbuks | Nagrand |
+| Dark Riding Talbuk, Dark War Talbuk | +100% | talbuks | Nagrand |
 | Wooly Mammoth | +100% | mammoths | anywhere |
-| Ice Mammoth, Grand Ice Mammoth | +100% | mammoths | The Storm Peaks |
 | Black War Mammoth, Black War Bear | +100% | elementals | Wintergrasp |
 | Grand Black War Mammoth | +100% | Archavon the Stone Watcher (1%) | Wintergrasp |
 | White Polar Bear | +100% | bears | The Storm Peaks |
-| Stormwind Steed, Ironforge Ram, Gnomeregan Mechanostrider, Exodar Elekk, Darnassian Nightsaber, Swift Gray Steed, Swift Violet Ram, Turbostrider, Great Red Elekk, Swift Moonsaber, Quel'dorei Steed, Swift Alliance Steed, Silver Covenant Hippogryph | +100% | Alliance champions | Trial of the Crusader |
+| Stormwind Steed, Ironforge Ram, Gnomeregan Mechanostrider, Exodar Elekk, Darnassian Nightsaber, Quel'dorei Steed, Swift Alliance Steed, Silver Covenant Hippogryph | +100% | Alliance champions | Trial of the Crusader |
 | Crusader's White Warhorse, Crusader's Black Warhorse | +100% | Anub'arak (1%) | Trial of the Crusader |
-| Orgrimmar Wolf, Darkspear Raptor, Thunder Bluff Kodo, Forsaken Warhorse, Silvermoon Hawkstrider, Swift Burgundy Wolf, Swift Purple Raptor, Great Golden Kodo, White Skeletal Warhorse, Swift Red Hawkstrider, Sunreaver Hawkstrider, Swift Horde Wolf, Sunreaver Dragonhawk | +100% | Horde champions | Trial of the Crusader |
-| Argent Charger, Argent Warhorse, Argent Hippogryph | +100% | the Argent Crusade | anywhere |
-| Green Riding Nether Ray, Purple Riding Nether Ray, Red Riding Nether Ray, Silver Riding Nether Ray, Blue Riding Nether Ray | +100% | nether rays | anywhere |
-| Onyx Netherwing Drake, Azure Netherwing Drake, Cobalt Netherwing Drake, Purple Netherwing Drake, Veridian Netherwing Drake, Violet Netherwing Drake | +100% | Netherwing drakes | Shadowmoon Valley |
+| Orgrimmar Wolf, Darkspear Raptor, Thunder Bluff Kodo, Forsaken Warhorse, Silvermoon Hawkstrider, Sunreaver Hawkstrider, Swift Horde Wolf, Sunreaver Dragonhawk | +100% | Horde champions | Trial of the Crusader |
+| Argent Charger (Paladins only), Argent Warhorse, Argent Hippogryph | +100% | the Argent Crusade | anywhere |
 | Bronze Drake | +100% | Mal'Ganis (1%) | The Culling of Stratholme |
 | Azure Drake, Blue Drake | +100% | Malygos (2%) | The Eye of Eternity |
-| Red Drake, Albino Drake | +100% | drakes | Dragonblight |
+| Albino Drake | +100% | drakes | Dragonblight |
 | Black Drake, Twilight Drake | +100% | Sartharion (1%) | The Obsidian Sanctum |
 | Onyxian Drake | +100% | Onyxia (1%) | Onyxia's Lair |
 | Blue Proto-Drake | +100% | King Ymiron (1%) | Utgarde Pinnacle |
 | Red Proto-Drake, Violet Proto-Drake | +100% | proto-drakes | anywhere |
 | Black Proto-Drake, Plagued Proto-Drake | +100% | Kel'Thuzad (1%) | Naxxramas |
-| Green Proto-Drake | +100% | the Oracles | Sholazar Basin |
 | Time-Lost Proto-Drake | +100% | the Time-Lost Proto-Drake (1%) | The Storm Peaks |
 | Ironbound Proto-Drake, Rusted Proto-Drake, Mimiron's Head | +100% | Yogg-Saron (1%) | Ulduar |
-| Cenarion War Hippogryph | +100% | hippogryphs | anywhere |
 | Blazing Hippogryph | +100% | Ragnaros (1%) | Molten Core |
 | Red Dragonhawk, Blue Dragonhawk, Black Dragonhawk | +100% | dragonhawks | anywhere |
 | Ashes of Al'ar | +100% | Kael'thas Sunstrider (2%) | Tempest Keep |
@@ -5130,7 +5151,6 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | The Sand Reaver | 1150 | 22 | 0.95 s | 60 | The desert's boss: quick, short wind-ups, often. Can't be interrupted |
 | The Rime Fiend | 1500 | 34 | 1.5 s | 60 | The snowfields' boss: the toughest, a wide, crushing blow. Can't be interrupted |
 | Chieftain's Guard | 480 | 18 | 1.2 s | 10 | Two rise with the Chieftain, either side of him (the other bosses bring two of their ground's toughest, with at least as much health). Can't be interrupted |
-| Skeletal Archer | 102 | 8 | 0.9 s | 2 | Keeps about 8 m away and fires crossbow bolts |
 | Skeletal Mage | 135 | 16 | 1.1 s | 3 | Keeps about 9 m away and throws slow, heavy fireballs |
 | Rival Warrior | 900 | 18 | 0.8 s | 16 | A rival adventurer (melee); his moves under Rival adventurers |
 | Rival Hunter | 760 | 16 | 0.8 s | 16 | A rival adventurer (shoots); his moves under Rival adventurers |

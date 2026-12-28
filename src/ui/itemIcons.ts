@@ -1,5 +1,5 @@
 // Item icons: a painted picture of the very piece, drawn from its model (scripts/item-icons.mjs, public/item-icons/),
-// framed in the item's rarity colour. Grey junk's are painted (scripts/icons/extras.py, public/junk/). While one loads, the piece's shape (game-icons.net, credited),
+// framed in the item's rarity colour. Grey junk's are painted (scripts/icons/junk.py, public/junk/). While one loads, the piece's shape (game-icons.net, credited),
 // tinted by its class. Empty slots show the shape faintly.
 import { ARMOUR_SLOTS, armourType, bracketOf, setOf, setTier, type ClassId, type GearSlot, type Item } from '../engine/loot';
 import { armOf } from '../engine/bossLoot';
@@ -24,7 +24,7 @@ let nextGrad = 0;
 /** An item's picture: its file in public/item-icons/, and for armour which of the strip's pieces it is. `cls`: whose it is
  *  (the last class of armour looks different on each). */
 export function pictureOf(it: Item, cls?: ClassId): { file: string; at?: number } | undefined {
-  if (it.kind === 'junk') return { file: `junk/${(it.icon ?? 'j_cloth').slice(2)}` };
+  if (it.kind === 'junk') return { file: `junk/${it.icon ?? 'misc_bandage_08'}` };
   if (it.kind === 'quiver' || it.kind === 'orb') return { file: offLook(it).replace('gw_', 'w_') };
   const type = armourType(it), at = (ARMOUR_SLOTS as readonly string[]).indexOf(it.kind);
   if (at < 0) return { file: lookOf(it).key.replace('gw_', 'w_') };

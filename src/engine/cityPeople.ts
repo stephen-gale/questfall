@@ -5,8 +5,8 @@ import type { City } from './sides';
 import type { Vec } from './types';
 
 /** A name and its title as WoW writes them, whose figure it is (none: drawn already, as part of a landmark), where in the city (metres about its middle, x east,
- *  z south; the nearest free spot to it) and which way they face; `walks`: about the town, starting there; `up`: how high the name is (m), over a landmark. */
-export interface Named { name: string; title?: string; look?: string; at: [x: number, z: number]; face: number; walks?: true; up?: number }
+ *  z south; the nearest free spot to it) and which way they face; `walks`: about the town, starting there. Their names are never shown (Steve 2026-12-28). */
+export interface Named { name: string; title?: string; look?: string; at: [x: number, z: number]; face: number; walks?: true }
 const S = 0, E = Math.PI / 2, W = -Math.PI / 2;
 
 export const CITY_PEOPLE: Record<City, Named[]> = {
@@ -26,7 +26,7 @@ export const CITY_PEOPLE: Record<City, Named[]> = {
     { name: 'Arch Druid Fandral Staghelm', look: 'staghelm_nightelf', at: [-24.4, -27.4], face: -0.2 }, { name: 'Archmage Mordent Evenshade', title: 'The Highborne', look: 'mordent_nightelf', at: [15, 21], face: 0.2 },
   ],
   exodar: [
-    { name: 'Prophet Velen', look: 'velen_draenei', at: [0, -28.4], face: S }, { name: "O'ros", at: [0, -2], face: S, up: 5 }, { name: 'Farseer Nobundo', look: 'nobundo_broken', at: [42.2, -16.6], face: -0.4 },
+    { name: 'Prophet Velen', look: 'velen_draenei', at: [0, -28.4], face: S }, { name: "O'ros", at: [0, -2], face: S }, { name: 'Farseer Nobundo', look: 'nobundo_broken', at: [42.2, -16.6], face: -0.4 },
   ],
   orgrimar: [
     { name: 'Thrall', title: 'Warchief', look: 'thrall_orc', at: [-41, -20.6], face: S }, { name: "Vol'jin", look: 'voljin_troll', at: [-44, -20.4], face: 0.3 }, { name: 'Eitrigg', look: 'eitrigg_orc', at: [-38.4, -20.8], face: -0.3 },
@@ -46,7 +46,7 @@ export const CITY_PEOPLE: Record<City, Named[]> = {
     { name: 'Lord Solanar Bloodwrath', look: 'solanar_bloodelf', at: [36.8, -11.8], face: S }, { name: 'Knight-Lord Bloodvalor', look: 'bloodvalor_bloodelf', at: [41.6, -11.6], face: -0.3 },
   ],
   shattrath: [
-    { name: "A'dal", at: [0, -9], face: S, up: 5.4 }, { name: 'Khadgar', title: 'Sons of Lothar', look: 'khadgar_human', at: [-3.4, 0.6], face: 0.2 }, { name: 'Lady Liadrin', title: 'Blood Knight Matriarch', look: 'liadrin_bloodelf', at: [5.6, -0.4], face: -0.3 },
+    { name: "A'dal", at: [0, -9], face: S }, { name: 'Khadgar', title: 'Sons of Lothar', look: 'khadgar_human', at: [-3.4, 0.6], face: 0.2 }, { name: 'Lady Liadrin', title: 'Blood Knight Matriarch', look: 'liadrin_bloodelf', at: [5.6, -0.4], face: -0.3 },
     { name: "G'eras", look: 'geras_naaru', at: [-8, 1.6], face: 0.4 }, { name: 'Ishanah', title: 'High Priestess of the Aldor', look: 'ishanah_draenei', at: [-15.4, -12], face: 0.3 }, { name: "Voren'thal the Seer", look: 'vorenthal_bloodelf', at: [16.2, -11], face: -0.3 },
     { name: 'Haris Pilton', title: 'Socialite', look: 'haris_bloodelf', at: [38.4, 28.6], face: S }, { name: 'Griftah', title: 'Amazing Amulets', look: 'griftah_troll', at: [24, 29.4], face: S },
   ],

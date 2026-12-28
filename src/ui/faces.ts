@@ -41,8 +41,10 @@ function fetchMask(race: string, woman: boolean): Promise<Mask | null> {
 /** Mobs and bosses whose eyes burn in WoW's picture of them where their race's don't: the Dark Irons' and Blackrock's red. */
 export const BURNING: Record<string, number> = {
   ...Object.fromEntries('deepfury galgann grebmar stilgiss fineous angerforge argelmach hurley doomrel gorosh goraluk rend zigris targorr ironguard firebinder gundwarf darkironambassador thaurisson'.split(' ').map(k => [k, 0xff3010])),
-  krick: 0x50e8ff,
+  krick: 0x50e8ff, servantdrakuru: 0x90ff30, irondwarf: 0x60e0ff, ironrunner: 0x60e0ff,
 };
+/** Rares in a Dark Iron's armour who aren't one of them: their eyes don't burn (models.ts, by their coats). */
+export const COOL_EYED = new Set('tamrastormpike bolgaff dugganwildhammer captaingerogghammertoe diggerflameforge hegginstonewhisker malginbarleybrew'.split(' ').map(n => `r-${n}`));
 /** Give a just-loaded figure of this race its face. Call before the model's painted, joined or drawn to its build. `far`: a townsman,
  *  a mob or a boss, never seen as close as a hero is on the character screen, so a quarter of the triangles do; `eyes`: what they burn with (BURNING). */
 export async function wearMask(scene: THREE.Object3D, race = 'human', woman = false, far = false, eyes?: number) {
@@ -63,7 +65,7 @@ export async function wearMask(scene: THREE.Object3D, race = 'human', woman = fa
   if (race === 'draenei' && !woman) for (const m of skins) if (/^Race_Beard/.test(m.name)) m.geometry = tendrils(m);
   if (race === 'nightelf' && own.length) for (const m of heads.filter(m => !/Hooded/.test(m.name + m.parent?.name)).slice(0, 1)) skins.push(...[1, -1].map(side => { const b = new THREE.SkinnedMesh(longBrow(m, mask, side, woman, false), m.material); b.name = `Race_Brow_${side > 0 ? 'L' : 'R'}`; b.bind(m.skeleton, m.bindMatrix); (named(m.parent) ? m.parent!.parent : m.parent)!.add(b); return b; }));
   if (race === 'bloodelf' || race === 'highelf') for (const m of skins) if (/^Race_Brow/.test(m.name)) m.geometry = longBrow(m, mask, /_L/.test(m.name) ? 1 : -1, woman, true);
-  if (own.length) for (const m of own) mend(m, race, kind.size);
+  for (const m of heads) mend(m, race, kind.size, !own.length);
   if (race === 'tauren' && !woman) for (const m of heads) noseRing(m, mask, kind.size, !!own.length);
   if (race === 'troll') for (const m of heads) drawnUp(m, kind.size);
   if (own.length && !far) strands([...own.filter(m => !/Hooded/.test(m.name + m.parent?.name)), ...skins.filter(m => /^Race_(Beard|Hair|Brow)/.test(m.name))], kind.size);
@@ -81,10 +83,11 @@ export async function wearMask(scene: THREE.Object3D, race = 'human', woman = fa
   }
 }
 
-/** The mask as a mesh on this one's bones. */
+/** The mask as a mesh on this one's bones. Where it drops from one row to the next (under the nose), both are kept however few it has: without, an Orc's nostrils were smeared to his lip. */
 function maskOf(mask: Mask, on: THREE.SkinnedMesh, far: boolean): THREE.SkinnedMesh {
   const { rows, cols } = mask, step = far ? 2 : 1, some = (n: number) => { const o: number[] = []; for (let i = 0; i < n - 1; i += step) o.push(i); o.push(n - 1); return o; };
-  const R = some(rows), C = some(cols), w = C.length, n = R.length * w, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), index: number[] = [];
+  const high = (r: number) => mask.points[(r * cols + (cols >> 1)) * 3 + 1], falls = Array.from({ length: rows - 1 }, (_, r) => r).filter(r => high(r) - high(r + 1) > 0.035),
+    R = [...new Set([...some(rows), ...falls.flatMap(r => [r, r + 1])])].sort((a, b) => a - b), C = some(cols), w = C.length, n = R.length * w, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), index: number[] = [];
   R.forEach((r, y) => C.forEach((c, x) => { const i = y * w + x, q = (r * cols + c) * 3; for (let k = 0; k < 3; k++) { pos[i * 3 + k] = mask.points[q + k]; nor[i * 3 + k] = mask.normals[q + k]; } uv[i * 2] = c / (cols - 1); uv[i * 2 + 1] = r / (rows - 1); }));
   const long = (a: number, b: number) => Math.hypot(pos[a * 3] - pos[b * 3], pos[a * 3 + 1] - pos[b * 3 + 1], pos[a * 3 + 2] - pos[b * 3 + 2]);
   for (let y = 0; y < R.length - 1; y++) for (let x = 0; x < w - 1; x++) { const a = y * w + x, b = a + 1, c = a + w, d = c + 1; if (long(b, c) < long(a, d)) index.push(a, c, b, b, c, d); else index.push(a, c, d, a, d, b); }
@@ -126,14 +129,14 @@ export function onHead(m: THREE.SkinnedMesh, size: number, pos: number[], uv: nu
 }
 /** The heads built whole: a tusk or horn that came out twisted (its fellow the other side is sound) is that one's mirror image, and a
  *  Tauren's ears are broad leaves, open to the front, where the model's were sticks. */
-function mend(m: THREE.SkinnedMesh, race: string, size: number) {
-  if (headOf(m) < 0 || !/^(orc|troll|tauren)$/.test(race)) return;
+function mend(m: THREE.SkinnedMesh, race: string, size: number, mob: boolean) {
+  if (headOf(m) < 0 || !(mob ? /^(orc|troll)$/ : /^(orc|troll|tauren)$/).test(race) || !m.geometry.getIndex()) return;
   const g = m.geometry, p = g.getAttribute('position'), uv = g.getAttribute('uv'), x = g.getIndex()!, by = toHead(m), at = Array.from({ length: p.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(by).divideScalar(size));
   const cell = (i: number) => Math.floor(uv.getY(i) * 4) * 8 + Math.floor(uv.getX(i) * 8), off = new Set<number>(), add: THREE.BufferGeometry[] = [], q = new THREE.Vector3(), r = new THREE.Vector3();
   const parts = [...partsOf(at, x)].map(l => { const box = new THREE.Box3(); for (const i of l) box.expandByPoint(at[i]); return { l, box, of: cell(l[0]), mid: box.getCenter(new THREE.Vector3()), tris: [] as number[], fill: 0 }; }), whose = new Map<number, typeof parts[number]>();
   for (const t of parts) for (const i of t.l) whose.set(i, t);
   for (let i = 0; i < x.count; i += 3) whose.get(x.getX(i))!.tris.push(x.getX(i), x.getX(i + 1), x.getX(i + 2));
-  const horns = parts.filter(t => t.of === 30 && t.tris.length > 60);
+  const horns = parts.filter(t => (mob ? t.box.min.z > 0.2 && Math.abs(t.mid.x) > 0.1 && Math.abs(t.mid.x) < 0.45 && t.mid.y > 0 && t.mid.y < 0.5 && t.box.max.y - t.box.min.y > Math.max(0.12, (t.box.max.x - t.box.min.x) * 1.2) : t.of === 30) && t.tris.length > 60); // (a mob is all one mesh in colours of his own: his tusks are told by where they are)
   for (const t of horns) { let v = 0, a = 0; for (let i = 0; i < t.tris.length; i += 3) { const [A, B, C] = [0, 1, 2].map(k => at[t.tris[i + k]]); v += A.dot(q.crossVectors(B, C)) / 6; a += q.copy(B).sub(A).cross(r.copy(C).sub(A)).length() / 2; } t.fill = Math.abs(v) / a ** 1.5; }
   for (const t of horns) {
     const other = horns.find(o => o !== t && Math.abs(o.mid.x + t.mid.x) < 0.06 && Math.abs(o.mid.y - t.mid.y) < 0.06 && Math.abs(o.mid.z - t.mid.z) < 0.06);
