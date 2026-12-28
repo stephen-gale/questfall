@@ -17,7 +17,7 @@ import { layCapital, outOfCapital } from './capitals';
 import { layOrgrimar, outOf } from './orgrimar';
 import { CITY_LABEL, cityOf, cityless, otherSide, sideOf, type Capital, type Faction } from './sides';
 import { enliven } from './townLife';
-import { GRAND, SETTLEMENT, SIDE_OUT, TOWN, inTown, layTown, walledOf, type Side, type Town } from './town';
+import { SETTLEMENT, inTown, layTown, walledOf, type Side, type Town } from './town';
 import { giverOf } from './story';
 import { QUESTS, killQuest } from './talents';
 import { arrivalPieces, dressOf, dungeonFloor, dungeonProps } from './dungeons';
@@ -101,8 +101,6 @@ export interface Zone {
   marks?: Mark[]; siteClear?: Set<string>;
   /** Its bridges (maps/bridges.ts). */
   bridges?: Bridge[];
-  /** The city's road out through its north gate, between the statues (only to look at: the gate is shut). */
-  avenue?: [Vec, Vec];
 }
 
 /** The looks a zone can have: its ground, scenery, light, music and mobs' tables. Each is named for the first zone that
@@ -621,45 +619,26 @@ function cellsOf(...towns: Town[]): Map<string, Prop[]> {
   return cells;
 }
 
-/** How much forest the city's zone shows round its walls on the maps (m); the scenery goes on CITY_SCENERY m further,
- *  as far as the camera sees from inside the walls, and stops there. */
-export const CITY_MARGIN = 16, CITY_SCENERY = 40;
-/** How far out from the city's north gate its road is seen to run. */
-export const CITY_OUT = 26;
+/** How far past a city's bounds (m) its scenery goes on: as far as the camera sees from inside its walls. */
+export const CITY_SCENERY = 40;
 
-/** Your city: a zone of its own, the big walled town in the middle of the grid with the forest thick all round it (its
- *  south, east and west gates walled up and the grand north one shut: you leave by the flight master, near the south wall, where you land; its barracks and archery range by the north wall). */
-/** The city's own seed, whatever the character's town seed (its clutter, its townsfolk). */
-const CITY_SEED = 4242;
+/** A city: a zone of its own, laid out by hand. You come and go by its flight master. */
 function townZone(seed: number): Zone {
   const city = cityOf(seed);
   if (city === 'orgrimar') return openZone(layOrgrimar({ x: 0, z: 0 }, CITY_LABEL.orgrimar), seed);
-  if (city !== 'kingsreach') return openZone(layCapital(city), seed);
-  let s = CITY_SEED; // (one city for everyone, whatever its seed: Steve, 2026-12-16)
-  const r = () => { let v: number; [v, s] = rand(s); return v; };
-  const c = { x: CELL / 2, z: CELL * 4 };
-  // (The grand north gate in the middle of the north wall, at the head of the main avenue (Steve 2026-12-17: "centre
-  // top, not top left"), shut since no zone is walked out of (Steve 2026-12-24).)
-  const town = layTown(r, c, [...(['s', 'e', 'w'] as Side[]).map(side => ({ side, toward: c })), { side: 'n' as Side, toward: { x: c.x + 4, z: c.z } }], TOWN.wide, TOWN.deep, 'city');
-  enliven(town, seed);
-  const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill('forest'));
-  const g0 = town.gates.find(g => g.side === 'n')!, out = SIDE_OUT[g0.side];
-  const avenue: [Vec, Vec] = [{ x: g0.at.x - out.x * 6, z: g0.at.z - out.z * 6 }, { x: g0.at.x + out.x * CITY_OUT, z: g0.at.z + out.z * CITY_OUT }];
-  const M = CITY_MARGIN, bounds = { x0: town.x - town.wide / 2 - M, z0: town.z - town.deep / 2 - CITY_OUT - 8, x1: town.x + town.wide / 2 + M, z1: town.z + town.deep / 2 + M };
-  return { kind: 'town', name: town.name, start: { ...town.flight.land }, flight: town.flight, startIn: 'forest', town, townCells: cellsOf(town), bounds, woods: [{ name: town.name }], woodOf: new Map(),
-    avenue, lairs: {}, paths: [...town.streets.map(([a, b]) => [a, b] as [Vec, Vec]), [g0.at, avenue[1]]], camps: [], ruins: { x: 1e5, z: 1e5, r: 0 }, dungeons: [], chunks, ridges: [], siteCells: new Map() };
+  return openZone(layCapital(city), seed);
 }
 
 /** A city cut from its own plan rather than walled (Orgrimmar's canyon, and every capital in capitals/), whatever stands round it there as far as the camera sees. */
 function openZone(town: Town, seed: number): Zone {
-  const M = 4, city = cityOf(seed); enliven(town, seed, city === 'orgrimar' ? outOf : city === 'kingsreach' ? undefined : (x, z) => outOfCapital(city, x, z));
+  const M = 4, city = cityOf(seed); enliven(town, seed, city === 'orgrimar' ? outOf : (x, z) => outOfCapital(city, x, z));
   return { kind: 'town', name: town.name, start: { ...town.flight.land }, flight: town.flight, startIn: 'forest', town, townCells: cellsOf(town), bounds: { x0: town.x - town.wide / 2 - M, z0: town.z - town.deep / 2 - M, x1: town.x + town.wide / 2 + M, z1: town.z + town.deep / 2 + M },
     woods: [{ name: town.name }], woodOf: new Map(), lairs: {}, paths: town.streets.map(([a, b]) => [a, b]), camps: [], ruins: { x: 1e5, z: 1e5, r: 0 }, dungeons: [], chunks: Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill('forest')), ridges: [], siteCells: new Map() };
 }
 /** What a place looks and sounds like: a zone, or a capital of its own (farLooks.ts, TONES, soundscape.ts). */
 export type Scene = ZoneKind | Capital;
 /** Whose country a zone's light, sky, ground and sounds are: its own, but Orgrimmar's is Durotar's. */
-export const sceneKind = (seed: number): Scene => { const k = zoneKind(seed), c = k === 'town' && cityOf(seed); return !c || c === 'kingsreach' ? k : c === 'orgrimar' ? 'durotar' : c; };
+export const sceneKind = (seed: number): Scene => { const k = zoneKind(seed), c = k === 'town' && cityOf(seed); return !c ? k : c === 'orgrimar' ? 'durotar' : c; };
 
 /** The pirate cove's own: its tentacles' and naga's camps moved out into the shallows; the pirates' shacks behind some of their
  *  camps (each takes its cell: solid), with a cannon, barrels and chests about them; jetties running out from the shore
@@ -866,9 +845,8 @@ function setProps(seed: number, cx: number, cz: number): Prop[] {
   if (z.town?.canyon) { const c = z.townCells.get(`${cx},${cz}`) ?? []; propCache.set(key, c); return c; }
   if (z.bounds && (x0 + CELL < z.bounds.x0 - CITY_SCENERY || x0 > z.bounds.x1 + CITY_SCENERY || z0 + CELL < z.bounds.z0 - CITY_SCENERY || z0 > z.bounds.z1 + CITY_SCENERY)) { propCache.set(key, out); return out; }
   // The city or settlement (and a strip round its walls): its own pieces only.
-  // (And the city's road out of its north gate, between the statues: kept clear of the woods.)
-  const mid = { x: x0 + CELL / 2, z: z0 + CELL / 2 }, valley = z.avenue && segDist(mid, ...z.avenue) < GRAND.across + 4;
-  if (valley || townsIn(z).some(t => inTown(t, mid, 3))) { const c = [...paved(z, cx, cz), ...(z.townCells.get(`${cx},${cz}`) ?? [])]; propCache.set(key, c); return c; }
+  const mid = { x: x0 + CELL / 2, z: z0 + CELL / 2 };
+  if (townsIn(z).some(t => inTown(t, mid, 3))) { const c = [...paved(z, cx, cz), ...(z.townCells.get(`${cx},${cz}`) ?? [])]; propCache.set(key, c); return c; }
   const own = z.dungeons[0]?.dungeon ? dressOf(z.kind) : undefined; // (a dungeon with its own scenery: dungeons.ts)
   if (own && dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) { const c = [...dungeonProps(z, z.dungeons[0], own, cx, cz, rnd, !!z.siteClear?.has(`${cx},${cz}`)), ...(z.siteCells.get(`${cx},${cz}`) ?? [])]; propCache.set(key, c); return c; }
   if (dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) {

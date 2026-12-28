@@ -14,13 +14,15 @@ from mathutils import noise
 
 OUT, CITY = [a for a in sys.argv[1:] if a != '--'][:2]
 FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), f'../../src/engine/capitals/{CITY}.json'); PLAN = json.load(open(FILE))
-CODE = dict(ironforge='if', darnassus='da', exodar='ex', thunderbluff='tb', undercity='uc', silvermoon='sm', shattrath='sh', dalaran='dl')[CITY]
+CODE = dict(ironforge='if', darnassus='da', exodar='ex', thunderbluff='tb', undercity='uc', silvermoon='sm', shattrath='sh', dalaran='dl', kingsreach='sw')[CITY]
 T, HX, HY = 30, math.ceil((PLAN['wide'] / 2 + 26) / 15) * 15, math.ceil((PLAN['deep'] / 2 + 26) / 15) * 15
 strip = lambda a, b, c, d, r: (LineString([(a, -b), (c, -d)]) if (a, b) != (c, d) else Point(a, -b)).buffer(r, 12)
 BRIDGES = [[a, -b, c, -d] for a, b, c, d in PLAN['bridges']]
 ISLES = unary_union([strip(*s) for s in PLAN['open'] if not (BRIDGES and s[4] < 2)]); OPEN = unary_union([strip(*s) for s in PLAN['open']])
 POOLS = unary_union([box(x - rx, -z - rz, x + rx, -z + rz) if sq else stretch(Point(x, -z).buffer(1, 24), rx, rz) for x, z, rx, rz, *sq in PLAN['pools']]) if PLAN['pools'] else Polygon()
 ALL = box(-HX, -HY, HX, HY); R = random.Random(7)
+if CITY == 'kingsreach': # (its canals run right up to the ground you walk: any strip between too thin for a wall is water)
+    _land = ALL.buffer(20).difference(OPEN.union(POOLS)); _thin = _land.difference(_land.buffer(-3.4).buffer(3.5)); POOLS = unary_union([POOLS] + [g for g in getattr(_thin, 'geoms', [_thin]) if g.area > 0.4 and g.distance(POOLS) < 0.5]).buffer(0.05).intersection(ALL.buffer(8))
 
 # Each look: its courses' heights, how far each stands back, the paints of its faces and tops, how rough, what stands against the walls.
 NV = lambda *c: [P(x, None, 0.9, 0.22) for x in c]
@@ -31,12 +33,14 @@ STYLES = {
     'silvermoon': dict(h=[1.2, 2.5, 3.9, 5.2], inset=[0, 0.05, 0.1, 0.16], face=NV('#cdb490', '#c0a680', '#d8c2a0', '#b49a78'), joint='#8c7458', top='#8a6a34', lip='#6e2420', post='sunfury', every=8.5, block=2.4, trees='gold'),
     'shattrath': dict(h=[1.3, 2.7, 4.2, 5.6], inset=[0, 0.2, 0.45, 0.8], face=NV('#8a7a5c', '#7a6c52', '#988868', '#6c614c'), joint='#3e3a2e', top='#4a5a44', lip='#6e664e', post='draenei', every=9, block=2.4, trees='olemba'),
     'darnassus': dict(h=[0.7, 1.8, 3.2], inset=[0, 1.0, 2.4], face=[V('#8a94a0', None, 0.85), V('#3c5238', None, 0.8, 0.35), V('#34482e', None, 0.8, 0.35)], joint='#4c5660', top='#2e4a34', lip='#a4aeb8', post='lamp', every=99, block=1.7, trees='teldrassil', rough=0.5),
+    'stormwind': dict(h=[1.0, 2.3, 3.7, 5.1], inset=[0, 0.05, 0.1, 0.16], face=NV('#a6acb6', '#969eaa', '#b2b5ba', '#a0a5ae'), joint='#6c6c6c', top='#80848a', lip='#b4b7bb', post='turret', every=11, block=1.9, trees='city', canal=1.05),
     'dalaran': dict(drop=34, face=NV('#a48c9c', '#947c90', '#b49cac'), joint='#5c4c60', lip='#c8b4bc', rock='#7a7086', rock2='#625a72'),
     'thunderbluff': dict(drop=26, face=NV('#80664c', '#8e7458', '#725a42'), joint='#4c3828', lip='#6c543c', rock='#8a6c50', rock2='#785c44'),
 }
 S = STYLES[PLAN['style']]
 TILES = {}
-tile = lambda x, y: (min(int(2 * HX / T) - 1, max(0, int((x + HX) / T))), min(int(2 * HY / T) - 1, max(0, int((y + HY) / T))))
+LOW = [0] # (1: what never stands over your head, in pieces of its own, so it isn't turned to glass with the walls: behind.ts)
+tile = lambda x, y: (min(int(2 * HX / T) - 1, max(0, int((x + HX) / T))), min(int(2 * HY / T) - 1, max(0, int((y + HY) / T))), LOW[0])
 mid = lambda t: ((t[0] + 0.5) * T - HX, (t[1] + 0.5) * T - HY)
 def put(x, y, paint, quads): TILES.setdefault(tile(x, y), dict(q={}, make=[]))['q'].setdefault(paint, []).extend(quads)
 def make(x, y, f): TILES.setdefault(tile(x, y), dict(q={}, make=[]))['make'].append((x, y, f))
@@ -82,6 +86,16 @@ def kerb(ring, h, w, step=1.6, z=0.0):
         d.normalize(); o = Vector((d.y, -d.x, 0)); g = d * 0.03; u = Vector((0, 0, h * R.uniform(0.92, 1.08))); q = [a + g, b - g, b - g + o * w, a + g + o * w]; t = [v + u for v in q]
         put(a.x, a.y, LIP, [[tuple(v) for v in f] for f in ([t[3], t[2], t[1], t[0]][::-1], [q[3], q[2], t[2], t[3]][::-1], [q[0], q[1], t[1], t[0]], [q[1], q[2], t[2], t[1]], [q[3], q[0], t[0], t[3]])])
 
+def teeth(ring, z, clear, h=0.55, step=1.5, thick=0.5):
+    """Battlements along a ring's edge, where `clear` says it's open above."""
+    c = cut(ring, step); n = len(c)
+    for i in range(n):
+        a, b = Vector((*c[i], 0)), Vector((*c[(i + 1) % n], 0)); d = b - a
+        if d.length < 0.3: continue
+        d.normalize(); o = Vector((d.y, -d.x, 0)); a, b = a.lerp(b, 0.2), a.lerp(b, 0.8); m = (a + b) / 2 - o * 0.3
+        if abs(m.x) > HX - 1 or abs(m.y) > HY - 1 or not clear(m): continue
+        u = Vector((0, 0, h * R.uniform(0.92, 1.1))); lo = [v + Vector((0, 0, z)) for v in (a + o * 0.08, b + o * 0.08, b - o * thick, a - o * thick)]; hi = [v + u for v in (lo[0] + o * 0.1, lo[1] + o * 0.1, lo[2], lo[3])]
+        put(m.x, m.y, R.choice(S['face']), [[tuple(v) for v in f] for f in (hi, [lo[0], lo[1], hi[1], hi[0]], [lo[1], lo[2], hi[2], hi[1]], [lo[2], lo[3], hi[3], hi[2]], [lo[3], lo[0], hi[0], hi[3]])])
 # ---- what stands against the walls ----
 MOLTEN = lit('#ffa028', '#e87010', 0.35); SLIME = Paint('#5cc428', top='#90e048', dark=0.9, blotch=0.5, freq=0.5, glow=('#3c9810', 0.2)); PINK = lit('#f080d8', '#d048b8', 0.32); LAKE = Paint('#2c6a86', top='#3c86a0', dark=0.95, blotch=0.35, freq=0.4, glow=('#184a60', 0.12))
 def p_dwarf(k, h, i):
@@ -106,9 +120,18 @@ def p_sunfury(k, h, i):
     k.box((1.6, 1.1, 0.7), (0, -0.4, 0), paint=GO); k.box((1.15, 0.8, h - 0.7), (0, -0.3, 0.7), paint=st); k.box((0.5, 0.16, h - 2.2), (0, -0.74, 1.1), paint=RED); k.box((1.5, 1.1, 0.3), (0, -0.35, h - 0.3), paint=GO)
     for s in (-1, 1): k.fin([(s * 0.5, -0.4, h), (s * 1.0, -0.45, h + 0.6), (s * 0.75, -0.4, h + 1.7)], [0.34, 0.3, 0.03], [0.2, 0.18, 0.03], RED, side=(0, 1, 0)); 
     k.lathe([(0.02, 0), (0.3, 0.45), (0.02, 1.1)], (0, -0.35, h + 0.35), 6, lit('#6ce87c', '#38b850', 0.25)); k.star(0, -0.82, h * 0.62, 0.42, GO)
+def p_turret(k, h, i):
+    """Stormwind's: a round turret flared at its head under great teeth, the lion's blue banner on every other."""
+    st = k.st = WHITE; r = 1.25; k.lathe([(r * 1.16, -0.2), (r * 1.12, 0.45), (r, 0.6), (r * 0.96, h * 0.72), (r * 1.0, h * 0.8), (r * 1.24, h + 0.35), (r * 1.24, h + 0.75), (r * 1.0, h + 0.75)], (0, 0.1, 0), 12, st.tones[0]); k.disc(r * 1.1, (0, 0.1, h + 0.7), n=12, paint=st.foot)
+    for z in (h * 0.3, h * 0.55): k.lathe([(r * 1.01, z), (r * 1.03, z + 0.06), (r * 1.0, z + 0.12)], (0, 0.1, 0), 12, st.joint)
+    k.merlons(r * 1.22, h + 0.72, 7, (0, 0.1), h=0.75, thick=0.4, turn=0.5)
+    if i % 2: lion_flag(k, 0, -r * 1.02, h * 0.28, h * 0.82, 0.95)
+    else: k.hole(-r * 0.93, 0.3, 1.0, 0, h * 0.42, 0, VOID, 0.2)
+def lion_flag(k, x, y, z0, z1, w):
+    BLU, GO = P('#1c3a86', '#2c52a8', 0.85, 0.12), P('#c8a044', '#e4c46c', 0.85, 0.1); k.box((w + 0.25, 0.14, 0.12), (x, y, z1), paint=TIMBER_D); k.prism([(x - w / 2, z1), (x + w / 2, z1), (x + w / 2, z0 + 0.3), (x, z0), (x - w / 2, z0 + 0.3)], y - 0.09, y - 0.03, BLU); c = (z0 + z1) / 2 + 0.1; k.star(x, y - 0.09, c, w * 0.32, GO, 8, 0.05); k.ball(w * 0.17, (x, y - 0.13, c), scale=(1, 0.4, 1.1), paint=GO, sub=1)
 def p_draenei(k, h, i):
     k.st = dr.Stone('#8e8064', '#7e7058', '#9c8e70', '#b0a07c', '#5e5644', '#3c382c'); k.dspire(0, -0.3, h * 1.12, 0.72); [k.crystal((s * 0.7, -0.9, 0), (s * 0.3, -0.3, 1), 1.1, 0.18, lit('#5cd8d0', '#28a098', 0.22)) for s in ((-1, 1) if i % 2 else (1,))]
-POSTS = dict(dwarf=p_dwarf, scourge=p_scourge, naaru=p_naaru, sunfury=p_sunfury, draenei=p_draenei)
+POSTS = dict(dwarf=p_dwarf, scourge=p_scourge, naaru=p_naaru, sunfury=p_sunfury, draenei=p_draenei, turret=p_turret)
 TREES = {'gold': [('lm_ft_song_gold', 1.3), ('lm_ft_song_gold', 1.05)], 'olemba': [('lm_ft_terok_a', 1.1), ('lm_ft_terok_b', 1.0), ('un_oak_2~moss', 2.0)], 'teldrassil': [('un_oak_1~magenta', 2.7), ('un_oak_3~purple', 2.8), ('un_oak_4~magenta', 2.5), ('un_oak_5~olive', 2.5), ('un_oak_2~purple', 2.7)]}
 
 def walls():
@@ -118,13 +141,18 @@ def walls():
         if z1 > 1.6: g = g.difference(sweep(OPEN, z1 - 1.3))
         g = g.buffer(-0.6, join_style=2).buffer(0.6, join_style=2).simplify(0.12); levels.append(unary_union(polys(g, 4 if k else 1.5)))
     for k, g in enumerate(levels):
-        z0, z1 = (H[k - 1] if k else -0.2), H[k]; rough = S.get('rough', 0) if k else 0
+        LOW[0] = int(k == 0 and 'canal' in S) # (Stormwind's lowest course is a parapet you see over: always drawn whole, so a wall by you never leaves the paving's edge bare)
+        z0, z1 = (H[k - 1] if k else -0.2 - 1.4 * ('canal' in S)), H[k]; rough = S.get('rough', 0) if k else 0
         for c in rings(g):
             if rough: c = [(x + rough * noise.noise((x * 0.4, y * 0.4, k)), y + rough * noise.noise((x * 0.4, y * 0.4, k + 9))) for x, y in cut(c, 1.4)]
             course(c, z0, z1, S['face'] if not rough else [S['face'][k]], S['block'] if not rough else 1.4, proud=0.09 if not rough else 0.02, back=0.0 if not rough else 0.5)
         nxt = levels[k + 1].buffer(-0.3) if k + 1 < len(levels) else Polygon(); top = g.difference(nxt)
         # (The coping along its edge, and the dark beyond it.)
         edge = top.intersection(g.difference(g.buffer(-0.7)).union(OPEN.buffer(2.4))) if not rough else Polygon(); tris(edge, z1, 6, LIP); tris(top.difference(g.buffer(-0.7)) if rough else top.difference(edge), z1, 5, P(S['top'], None, 0.95, 0.3), 0.0 if not rough else 0.3)
+        if S.get('canal'):
+            above = levels[k + 1].buffer(0.9) if k + 1 < len(levels) else Polygon(); near = OPEN.union(POOLS).buffer(3.4)
+            for c in rings(g): teeth(c, z1, lambda m: near.contains(Point(m.x, m.y)) and not above.contains(Point(m.x, m.y)), 0.4 if k == 0 else 0.7)
+    LOW[0] = 0
     # Piers against the tall walls that face the camera, clear of whatever stands before them.
     if S['post'] in POSTS:
         top, had, i = levels[-1], [], 0
@@ -138,14 +166,44 @@ def walls():
                 if any(abs(p[0] - x) < (6 if s.startswith('t_') or s[-5:] in ('forge', 'tram', 'inker', 'hrone') else 2.2) and abs(p[1] + z) < 8 for s, x, z, *_ in small): continue
                 had.append(p); i += 1; turn = math.degrees(math.atan2(o.y, o.x)) + 90; make(*p, lambda k, x, y, i=i, turn=turn: (lambda m: (POSTS[S['post']](k, S['h'][-1], i), k.at(m, x, y, 0, turn)))(k.mark()))
     trees = []
-    if S.get('trees'):
+    if S.get('trees') == 'city': trees = town()
+    elif S.get('trees'):
         # (Trees behind the walls, only where none hides the ground you walk.)
         kinds = TREES[S['trees']]; clear = ALL.buffer(-4).difference(OPEN.union(POOLS).buffer(2.6)).difference(sweep(OPEN, 7.5))
         for _ in range(900):
             p = Point(R.uniform(-HX, HX), R.uniform(-HY, HY))
             if len(trees) < 64 and OPEN.distance(p) < 15 and clear.contains(p) and all(math.dist((p.x, -p.y), t[1:3]) > 4.4 for t in trees): m, s = R.choice(kinds); trees.append([m, round(p.x, 1), round(-p.y, 1), round(R.uniform(0, 6), 1), round(s * R.uniform(0.85, 1.15), 2)])
     return trees
+ROOFS = dict(valley='blue', stockade='blue', trade='blue', oldtown='red', keep='blue', dwarven='brown', cathedral='gold', harbour='blue', park='purple', mage='purple')
+def town():
+    """The rest of Stormwind behind its walls: the upper storeys of each district's houses, and trees among them, where none hides the ground you walk."""
+    out = []; full = OPEN.union(POOLS); mass = ALL.buffer(-6).difference(full.buffer(3.6)).difference(sweep(OPEN, 9.5)); green = ALL.buffer(-4).difference(full.buffer(2.2)).difference(sweep(OPEN, 7))
+    def ward(x, z): return min(PLAN['wards'], key=lambda w: max(w[1] - x, 0, x - w[3]) + max(w[2] - z, 0, z - w[4]))[0]
+    for i in range(3200):
+        p = Point(R.uniform(-HX, HX), R.uniform(-HY, HY)); house = i < 2200
+        if OPEN.distance(p) > 17 or not (mass if house else green).contains(p): continue
+        if any(math.dist((p.x, -p.y), t[1:3]) < (6.6 if house and 'roof' in t[0] else 4.4) for t in out): continue
+        if house: out.append([f"lm_sw_roof_{ROOFS[ward(p.x, -p.y)]}", round(p.x, 1), round(-p.y, 1), R.choice([0, 0, 0.25, -0.25, 1.571, -1.571]), round(R.uniform(0.92, 1.1), 2)])
+        elif sum('roof' not in t[0] for t in out) < 60: out.append([R.choice(['un_oak_1', 'un_oak_3', 'un_oak_5']), round(p.x, 1), round(-p.y, 1), round(R.uniform(0, 6), 1), round(R.uniform(2.3, 2.9), 2)])
+    return out
+def canals():
+    """Stormwind's: deep water between walls of pale stone, a parapet along the banks, the bridges arched over it."""
+    w = POOLS.difference(OPEN); deep = S['canal']; LOW[0] = 1; SEA = Paint('#235a72', top='#2f728a', dark=0.95, blotch=0.35, freq=0.4, glow=('#123c50', 0.1)); tris(w.buffer(0.04), -deep, 3, SEA)
+    for c in rings(w):
+        course(c[::-1], -deep - 0.45, -0.42, S['face'], 1.9); course(c[::-1], -0.42, 0.02, [LIP], 2.6, proud=0.16); kerb([(x, y) for x, y in c[::-1]], 0.52, 0.42, 1.9)
+    for a, b, c, d, r in PLAN['open']:
+        if r > 2.7 or abs(a - c) < abs(b - d): continue
+        run = LineString([(a, -b), (c, -d)]).intersection(POOLS.difference(unary_union([strip(*s) for s in PLAN['open'] if s[4] > 2.7])))
+        if run.is_empty: continue
+        m = run.interpolate(0.5, normalized=True); L = run.length
+        def arch(k, x, y, L=L, r=r, turn=math.degrees(math.atan2(b - d, c - a))):
+            q = k.mark(); wide = min(6.4, L - 1.6); n = 10; pts = [(math.cos(math.pi * i / n) * wide / 2, math.sin(math.pi * i / n) * 0.98 - deep - 0.1) for i in range(n + 1)]; k.prism(pts, -0.3, 0.2, P('#141c24', None, 1.0, 0.05))
+            for i in range(n):
+                (ax, az), (bx, bz) = pts[i], pts[i + 1]; k.prism([(ax, az), (ax * 1.1, az + 0.26 * math.sin(math.pi * i / n) + 0.02), (bx * 1.1, bz + 0.26 * math.sin(math.pi * (i + 1) / n) + 0.02), (bx, bz)], -0.42, 0, WHITE.trim if i % 2 else WHITE.foot)
+            k.at(q, x, y - r - 0.44, 0, turn)
+        make(m.x, m.y, arch)
 def pools():
+    if S.get('canal'): return canals()
     if POOLS.is_empty: return
     w = POOLS.difference(OPEN); paint = SLIME if CITY == 'undercity' else LAKE; tris(w.buffer(0.3).difference(OPEN.buffer(0.12)), 0.05, 3, paint)
     for c in rings(w): kerb(c[::-1], 0.34, 0.45)

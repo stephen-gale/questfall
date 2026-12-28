@@ -871,6 +871,8 @@ const lv = (s: State, k: Effect) => { const key = `${s.cls ?? 'knight'}${s.level
  *  takes the same number of hits whichever run it is, and going back down a run or two makes mobs fall in one or two. */
 export const levelPower = (level: number, cls: ClassId = 'knight') => Math.pow(RUN.hp, (pace(level) - 1) / 6) / (1 + (CLASS_STAT_FX[cls][PRIMARY[cls]].damage ?? 0) * CLASS_BASE_STATS[cls][PRIMARY[cls]].per * (pace(level) - 1));
 
+/** How much harder than its twin's numbers a class's own move hits (`more` in ABILITIES). */
+export const moreOf = (id: AbilityId): number => (ABILITIES[id] as { more?: number }).more ?? 1;
 /** Every effect, in one place. */
 /** Whether a free move (Effects.clear) can be this one: anything that costs, but an interrupt. */
 export const freed = (id: AbilityId) => ABILITIES[id].rage > 0 && !['pummel', 'scatter'].includes(TWIN[id] ?? id);
@@ -909,7 +911,7 @@ export const mods = (s: State) => {
      *  behind): each rank hits as everything does halfway to the next (RANK.every ÷ 2 levels on), whatever your level,
      *  so a new rank is a step up (about a third) and one left untrained falls further behind every level. */
     rank: (id: AbilityId) => {
-      const own = ownMove(s.cls ?? 'knight', id), more = 1 + skillMod(s, own).damage, levels = rankLevels(own);
+      const own = ownMove(s.cls ?? 'knight', id), more = (1 + skillMod(s, own).damage) * moreOf(own), levels = rankLevels(own);
       if (!s.ranks || levels.length < 2) return more; // (none given: every rank, as before ranks)
       const most = s.trained ? Math.pow(RUN.hp, (pace(Math.min(MAX_LEVEL, s.level + RANK.every / 2)) - 1) / 6) : Infinity; // (a move whose level has moved up since it was trained: no harder than your own level allows)
       return more * Math.min(rankPower(own, s.ranks[own] ?? 1), most) / Math.pow(RUN.hp, (pace(s.level) - 1) / 6);

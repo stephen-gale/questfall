@@ -1,12 +1,13 @@
 # The other capitals
 
 Steve, 2026-12-25: "Build all the capital cities, but just their main areas / iconic landmarks - not full scale", "Allow players of a faction to go
-between each using the flight master" and "Each will have the same buildings and functionality". Stormwind (Stormwind) and Orgrimmar
-(`docs/orgrimar.md`) stood already; these are the other eight. The pictures are Warcraft Wiki's; they stay out of this public repository, so they're
+between each using the flight master" and "Each will have the same buildings and functionality". Orgrimmar
+(`docs/orgrimar.md`) stood already, and so did a Stormwind of our own making, laid out afresh from WoW's on 2026-12-28 as a ninth here (below). The pictures are Warcraft Wiki's; they stay out of this public repository, so they're
 named here by file.
 
 | City | WoW's | Whose | Code | Trainers' halls |
 |---|---|---|---|---|
+| Stormwind | Stormwind City | the Alliance | `sw` | Stormwind's |
 | Ironforge | Ironforge | the Alliance | `if` | Stormwind's |
 | Darnassus | Darnassus | the Alliance | `da` | Stormwind's |
 | The Exodar | the Exodar | the Alliance | `ex` | Stormwind's |
@@ -90,6 +91,31 @@ make the rim again. How each looks (light, paving, rim, map): `src/ui/capitalLoo
 | Undercity | `throne` | `Royal_Quarter`, `Throneroom` | the queen's dais under tall drapes | matches |
 | Undercity | `tavern`, `market`, `blacksmith`, `home_a`, `home_b` | `Undercity_Inn`, `Undercity_balconies` | coffin-shaped doors, skulls | matches |
 | Undercity | the canals | `Canals`, `Sewers` | green slime under stone bridges | matches |
+
+## Stormwind (2026-12-28)
+
+Steve: "Ensure stormwind looks like stormwind. I feel that city has remained largely untouched and looks like our made up place". It had been one walled square with lawns, a barrel tavern and a north gate; WoW's has canals, a district for each trade and
+half a dozen of the game's best-known buildings. Laid out from `WorldMap-StormwindCity.jpg`, 41 pictures more, 33 models (`lm_sw_*`, `scripts/blender/capital_stormwind.py`) and the rim (`stormwind` in `capital_rim.py`). The plan is `kingsreach` in `plans.py`; each ward's paving and roofs `CAPITAL` in `capitalLook.ts`.
+Its water is `pools`, a bridge is `open` ground over one; `lm_sw_roof_*` are the houses' upper storeys behind the walls.
+
+| District | Ours (`lm_sw_*`) | Pictures | What it shows | Verdict |
+|---|---|---|---|---|
+| Valley of Heroes | `turalyon`, `khadgar`, `danath`, `alleria`, `kurdran` | `Stormwind_City`, `Exploring_Azeroth_-_Stormwind` | a causeway over water, each hero in grey stone on a round plinth: sword, staff, sword and shield, bow, hammer and gryphon | matches; the statues plainer than WoW's |
+| Valley of Heroes | `gate` | `Stormwind_City` | an arch between round towers, blue lion banners, two small blue caps | matches |
+| Trade District | `bank` | `Stormwind_Counting_House` | a white battlemented hall, broad steps, a blue awning | matches |
+| Trade District | `home_rose`, `market`, `blacksmith` | `The_Gilded_Rose`, `The_Trade_District` | timbered fronts under blue roofs, cobbles, trees in planters | matches |
+| The Canals | the rim, `dock`, `boat` | `The_Canals`, `Canals` | deep water between pale walls, arched bridges, jetties and rowing boats | matches |
+| The Stockade | `stockade` | `Stormwind_Stockade` | a round grey keep in the water, a square tower on it | matches |
+| Cathedral Square | `cathedral` | `Cathedral_of_Light`, `Cathedral_Square` | three spires, tall blue windows, a blue carpet up the steps, gold roofs | matches; paler |
+| Cathedral Square | `cityhall`, `home_cath`, `fountain` | `Stormwind_City_Hall`, `Stormwind_Orphanage` | white stone, a round corner turret, gold roofs | matches |
+| Dwarven District | `forge`, `tram`, `home_dwarf` | `The_Dwarven_District` | a red brick furnace, brown roofs, the Deeprun Tram's mouth | matches; the furnace's place from the map |
+| Stormwind Keep | `keep` | `Stormwind_Keep`, `Stormwind_Keep_Post_Cata` | great round towers, a barred arch, blue banners | its front only |
+| Old Town | `si7`, `champions`, `home_old` | `SI7`, `Champions'_Hall`, `Old_Town` | a stone tower between ochre-roofed wings; a drum with a red porch between two stone knights; red roofs | matches |
+| Mage Quarter | `home_recluse`, `home_mage` | `The_Mage_Quarter`, `Blue_Recluse` | violet roofs, ivy, tables on the grass | matches |
+| Lion's Rest | `lionsrest` | `Lion's_Rest` | Varian's tomb under pale spires, in a garden by the water | the tomb and garden only |
+| Harbour | `lion`, `ship`, `dock` | `Sharbour` | a stone lion on a round bed, a ship at the quay | a corner of it |
+
+The trainers' halls are where WoW has theirs: the Warrior's, Hunter's, Mage's, Priest's and Paladin's in Old Town, the Dwarven District, the Mage Quarter and Cathedral Square, the Druid's and Shaman's where the Park was, the Warlock's in the Mage Quarter; the Death Knight's, which WoW's city has none of, is behind City Hall.
 
 **Strays:** each is its best-known places close together, not its whole map. What WoW has indoors (the Undercity, the Exodar, Ironforge) is open to
 the camera from above, and halls are fronts: nothing is gone into, as in Stormwind. The Deeprun Tram and the portals are only for show.

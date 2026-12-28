@@ -1,7 +1,7 @@
 // How each capital's ground looks (src/engine/capitals): the paving it's floored with, or the bare ground its streets run over, and
 // for those built up on high (Thunder Bluff's mesas, Dalaran) how far down the country under them lies.
 import * as THREE from 'three';
-import { outOfCapital } from '../engine/capitals';
+import { outOfCapital, wardOf } from '../engine/capitals';
 import type { Capital } from '../engine/sides';
 import type { Paint } from '../engine/settlements';
 import type { Town } from '../engine/town';
@@ -19,9 +19,18 @@ interface CapitalLook {
   street: number;
   /** Stands this far (m) above the country round it. */
   drop?: number;
+  /** Each of its districts' own paving, where they differ (`wards` in its plan): what it's laid with, stained with, and edged with along
+   *  its walls; `cobbled`: grass, its streets cobbled over it. */
+  wards?: Record<string, { paved: [Paving, colour: number]; stain: number; edge?: number; cobbled?: boolean }>;
   map: { open: string; edge: string; rock: string };
 }
 export const CAPITAL_LOOKS: Record<Capital, CapitalLook> = {
+  // Stormwind: grey cobbles edged with red brick about the Trade District, pale flags up the Valley of Heroes and before the Keep, dark brick
+  // in Old Town, russet in the Dwarven District, pale stone round the Cathedral, lawns and cobbled lanes in the Mage Quarter and by Lion's Rest.
+  kingsreach: { paved: ['slabs', 0xa8a49c], stain: 0x8a8680, street: 0x9a9690, drop: 1.6, map: { open: '#b4ae9e', edge: '#3f78b4', rock: '#4a5a44' }, wards: {
+    valley: { paved: ['slabs', 0xa6a8ac], stain: 0x8c8e94 }, stockade: { paved: ['slabs', 0x9c9a94], stain: 0x7c7a74 }, trade: { paved: ['bricks', 0x989a9e], stain: 0x7c7e84, edge: 0x9a5440 },
+    oldtown: { paved: ['bricks', 0x8c6a58], stain: 0x6c5448, edge: 0x7c7870 }, keep: { paved: ['slabs', 0xa8aab0], stain: 0x8c8e96 }, dwarven: { paved: ['bricks', 0xa0684c], stain: 0x7a5442 },
+    cathedral: { paved: ['slabs', 0xb6bcc0], stain: 0x98a0a8 }, harbour: { paved: ['slabs', 0xa49c8e], stain: 0x847c70, edge: 0x8c5240 }, park: { paved: ['turf', 0x6a8a44], stain: 0x587838, cobbled: true }, mage: { paved: ['turf', 0x64863e], stain: 0x527434, cobbled: true } } },
   ironforge: { paved: ['slabs', 0xa68e7a], stain: 0x6a5244, street: 0, map: { open: '#a08468', edge: '#e07a2a', rock: '#3e3630' } },
   darnassus: { street: 0xc2c0d8, map: { open: '#5a7a68', edge: '#2e4a58', rock: '#243a4a' } },
   exodar: { paved: ['plates', 0x7c6e96], stain: 0x8a5c88, street: 0, map: { open: '#8a78b0', edge: '#d088d8', rock: '#3a2c54' } },
@@ -33,7 +42,11 @@ export const CAPITAL_LOOKS: Record<Capital, CapitalLook> = {
 };
 /** The colours the trainers' halls are drawn in where they stand in each (Steve 2026-12-27: the same buildings everywhere, "decorated
  *  to make them look in keeping with the city"): the town pack's repainted (`paint`), the rest tinted. */
-export const HALL_LOOKS: Record<Capital, { tint: [number, number, number]; paint: Paint }> = {
+export const HALL_LOOKS: Record<Capital, { tint: [number, number, number]; paint: Paint; own?: Record<string, Paint>; tints?: Record<string, [number, number, number]> }> = {
+  // (Stormwind's roofs go by district: blue but for Old Town's red, Cathedral Square's gold, the Mage Quarter's violet and the Dwarven District's brown.)
+  kingsreach: { tint: [1, 1, 1], tints: { sanctum: [1.06, 0.76, 1.12], hall: [0.84, 0.74, 1.16] }, paint: { roof: 0x2f5ca0, plaster: 0xe0d2b4, stone: 0xa09c94, wood: 0x6a482e }, own: {
+    barracks: { roof: 0xa03a2c, plaster: 0xe0d2b4, stone: 0xa09c94, wood: 0x6a482e }, tavern: { roof: 0xa03a2c, plaster: 0xe0d2b4, stone: 0x948a80, wood: 0x6a482e }, archery: { roof: 0x7a4a34, plaster: 0xccb898, stone: 0x8a847c, wood: 0x6a482e },
+    church: { roof: 0xc08c2c, plaster: 0xc4ccd0, stone: 0xaab4bc, wood: 0x705038 }, hall: { roof: 0x6a3a94, plaster: 0xd4ccd0, stone: 0x9c98a0, wood: 0x5c4434 } } },
   ironforge: { tint: [1.12, 0.94, 0.78], paint: { roof: 0xa85e2a, plaster: 0xbca88e, stone: 0x857468, wood: 0x5e4434 } },
   darnassus: { tint: [0.88, 0.88, 1.2], paint: { roof: 0x5c4694, plaster: 0xccc8e0, stone: 0x9a9cb8, wood: 0x5e4658 } },
   exodar: { tint: [1.02, 0.82, 1.22], paint: { roof: 0x8a48b0, plaster: 0xc8b8dc, stone: 0x8a7ca8, wood: 0x5c4468 } },
@@ -43,15 +56,26 @@ export const HALL_LOOKS: Record<Capital, { tint: [number, number, number]; paint
   shattrath: { tint: [1.14, 1.06, 0.88], paint: { roof: 0xc08a3c, plaster: 0xe4d8b8, stone: 0xb0a488, wood: 0x7c5c3c } },
   dalaran: { tint: [1.08, 0.88, 1.14], paint: { roof: 0x6c3c94, plaster: 0xe2d4dc, stone: 0xa494ac, wood: 0x664858 } },
 };
+/** Eight ways round a point (`inside` runs short where two stretches of ground meet, so an edge is felt for). */
+const AROUND = Array.from({ length: 8 }, (_, i) => [Math.cos(i * Math.PI / 4), Math.sin(i * Math.PI / 4)]);
 /** How far the paving runs in under the rim (m); over a drop, only to the kerb. */
 const UNDER = { rim: 1.2, drop: 0.25 }, CELL = 1, REPEAT = 4;
 
 const ramp = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** A capital's floor: its paving under every bit of open ground, stained in broad patches, trodden paler down the middle of its ways,
  *  dark with dirt along the walls and round the buildings' feet. (All in its corners' colours: nothing more to draw.) */
-export function capitalFloor(c: Capital, t: Town): THREE.Mesh | null {
-  const { paved, drop, stain, spill } = CAPITAL_LOOKS[c]; if (!paved) return null;
-  const pos: number[] = [], uv: number[] = [], col: number[] = [], nor: number[] = [], [base, other, lit] = [paved[1], stain ?? paved[1], spill?.[0] ?? 0].map(hex => new THREE.Color(hex).toArray()), over = drop ? UNDER.drop : UNDER.rim;
+export function capitalFloor(c: Capital, t: Town): THREE.Mesh[] {
+  const look = CAPITAL_LOOKS[c]; if (!look.paved) return [];
+  return look.wards ? Object.entries(look.wards).map(([ward, own]) => paving(c, t, { ...look, ...own }, ward)) : [paving(c, t, { ...look, paved: look.paved })];
+}
+/** Its streets and lanes in the districts whose lawns are cobbled over (the whole of it where it has none). */
+export function cobbled(c: Capital, t: Town): Town {
+  const w = CAPITAL_LOOKS[c].wards; if (!w) return t;
+  const on = ([a, b]: Town['streets'][number]) => !!w[wardOf(c, (a.x + b.x) / 2 - t.x, (a.z + b.z) / 2 - t.z) ?? '']?.cobbled;
+  return { ...t, streets: t.streets.filter(on), lanes: t.lanes.filter(on) };
+}
+function paving(c: Capital, t: Town, { paved, drop, stain, spill, edge }: CapitalLook & { paved: [Paving, number]; edge?: number }, ward?: string): THREE.Mesh {
+  const pos: number[] = [], uv: number[] = [], col: number[] = [], nor: number[] = [], [base, other, lit, rim] = [paved[1], stain ?? paved[1], spill?.[0] ?? 0, edge ?? 0].map(hex => new THREE.Color(hex).toArray()), over = drop ? UNDER.drop : UNDER.rim;
   // What stands on it, by 8 m squares (its rim's posts left out: `outOfCapital` knows where that is).
   const feet = new Map<string, { x: number; z: number; r: number }[]>(), FAR = 2.2, SQ = 8;
   for (const p of t.pieces) {
@@ -65,14 +89,25 @@ export function capitalFloor(c: Capital, t: Town): THREE.Mesh | null {
     for (const f of feet.get(`${Math.floor(x / SQ)},${Math.floor(z / SQ)}`) ?? []) foot = Math.min(foot, Math.hypot(f.x - x, f.z - z) - f.r);
     const wave = Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) * 0.5 + Math.sin(z * 0.27 - x * 0.08) * 0.35 + Math.sin(x * 0.71 + z * 0.53) * 0.25 * Math.sin(z * 0.61 - x * 0.37);
     const patch = ramp(-0.1, 0.75, wave) * 0.6, dirt = (1 - ramp(0, 2.8, inside + wave * 0.6)) * 0.3 + (1 - ramp(0, FAR, foot)) * 0.26, worn = ramp(2.5, 6.5, inside) * ramp(0.6, FAR, foot) * 0.09;
-    const s = (1 + 0.05 * wave + worn) * (1 - Math.min(0.45, dirt)), glow = spill ? (1 - ramp(0.2, 3.4, inside)) * (1 - ramp(spill[1] - 3, spill[1], Math.hypot(x, z))) * 0.75 : 0;
-    const out = [0, 1, 2].map(k => { const a = base[k]; return (a + (other[k] - a) * patch) * s + lit[k] * glow * 0.42; }) as [number, number, number];
+    const s = (1 + 0.05 * wave + worn) * (1 - Math.min(0.45, dirt)), path = edge === undefined || inside > 1.15 || !AROUND.some(([ax, az]) => outOfCapital(c, x + ax * 1.15, z + az * 1.15) > 0) ? 0 : 0.85, glow = spill ? (1 - ramp(0.2, 3.4, inside)) * (1 - ramp(spill[1] - 3, spill[1], Math.hypot(x, z))) * 0.75 : 0;
+    const out = [0, 1, 2].map(k => { const a = base[k]; const b = a + (other[k] - a) * patch; return (b + (rim[k] - b) * path) * s + lit[k] * glow * 0.42; }) as [number, number, number];
     done.set(key, out); return out;
   };
+  // (Over a drop, corners past the kerb are drawn in to it: an edge that runs as the ground does, not in steps.)
+  const drawnIn = (x: number, z: number): [number, number] => {
+    for (let n = 0; n < 3; n++) {
+      const d = outOfCapital(c, x, z, !!drop) - over; if (d <= 0) break;
+      const gx = outOfCapital(c, x + 0.05, z, !!drop) - outOfCapital(c, x - 0.05, z, !!drop), gz = outOfCapital(c, x, z + 0.05, !!drop) - outOfCapital(c, x, z - 0.05, !!drop), g = Math.hypot(gx, gz) || 1;
+      x -= gx / g * d; z -= gz / g * d;
+    }
+    return [x, z];
+  };
+  const reach = drop ? over + 0.71 * CELL : over;
   for (let x = -t.wide / 2 - 4; x < t.wide / 2 + 4; x += CELL) for (let z = -t.deep / 2 - 4; z < t.deep / 2 + 4; z += CELL) {
-    if (outOfCapital(c, x + CELL / 2, z + CELL / 2, !!drop) > over) continue;
-    for (const [i, j] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) {
-      const px = x + i * CELL, pz = z + j * CELL;
+    if (outOfCapital(c, x + CELL / 2, z + CELL / 2, !!drop) > reach || ward && wardOf(c, x + CELL / 2, z + CELL / 2) !== ward) continue;
+    const fine = edge !== undefined && outOfCapital(c, x + CELL / 2, z + CELL / 2, !!drop) > -3 ? 0.5 : 1; // (its edging's line kept crisp)
+    for (let u = 0; u < 1; u += fine) for (let v = 0; v < 1; v += fine) for (const [i, j] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) {
+      const [px, pz] = drop ? drawnIn(x + (u + i * fine) * CELL, z + (v + j * fine) * CELL) : [x + i * CELL, z + j * CELL];
       pos.push(t.x + px, 0.02, t.z + pz); uv.push(px / REPEAT, -pz / REPEAT); nor.push(0, 1, 0); col.push(...shade(px, pz));
     }
   }
