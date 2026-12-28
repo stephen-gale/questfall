@@ -234,27 +234,32 @@ def faceless():
 
 @form
 def diretroll():
-    m = Man(KK, OUT, 'Diretroll', leg=2.35, sh=0.62, arm=1.75, w=1.6, ak=1.55, lk=1.3, hk=1.9, fk=1.5, bend={'spine': 6, 'chest': 14, 'head': -14}, wide=2.0, waist=0.92, hump=1.7, belly=0.5, fingers=3, toes=2, spine=1.05); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Man(KK, OUT, 'Diretroll', leg=2.0, sh=0.62, arm=1.75, w=1.6, ak=1.55, lk=1.3, hk=2.25, fk=1.75, bend={'spine': 14, 'chest': 32, 'head': -34}, wide=2.2, waist=0.92, hump=2.0, belly=0.5, fingers=3, toes=2, spine=1.05); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     def sculpt(hb):
         hb(0, 0.03, 0.05, 0.15, 0.9, 1.1, 0.95); hb(0, -0.1, -0.05, 0.12, 1.1, 1.0, 0.85); hb(0, -0.13, 0.06, 0.055, 1.9, 0.8, 0.55); hb(0, -0.2, -0.005, 0.045, 0.9, 1.4, 1.2); hb(0, -0.25, -0.03, 0.035, 1.1, 1, 0.8); hb(0, -0.17, -0.1, 0.07, 1.5, 0.8, 0.6)
         for s in (1, -1): hb(0.062 * s, -0.165, 0.022, 0.03, 1.3, 0.9, 0.7, neg=True); hb(0.1 * s, -0.1, -0.03, 0.055)
-    m.head((0, -0.36, 0.1), sculpt, 1.75, ratio=0.16); hp = m.hp; m.eyes(0.06, 0.022, (0.026, 0.012, 0.013), -0.3); m.ball(hp(0, -0.225, -0.085), (0.1, 0.04, 0.024), MOUTH, 'head', g=0); [tg(hp(0.028 * k, -0.25, -0.1), (0, -0.1, 1), 0.05, 0.016, BONE, rings=3) for k in (-2, -1, 0, 1, 2)]
+    m.head((0, -0.42, -0.06), sculpt, 1.7, ratio=0.16); hp = m.hp; m.eyes(0.06, 0.022, (0.026, 0.012, 0.013), -0.3); m.ball(hp(0, -0.225, -0.085), (0.1, 0.04, 0.024), MOUTH, 'head', g=0); [tg(hp(0.028 * k, -0.25, -0.1), (0, -0.1, 1), 0.05, 0.016, BONE, rings=3) for k in (-2, -1, 0, 1, 2)]
     for s in (1, -1):
-        tg(hp(0.085 * s, -0.2, -0.09), (0.75 * s, -0.7, -0.55), 0.46, 0.085, BONE, bend=V((0.3 * s, -0.2, -0.6)), bendk=0.5, rings=8, profile=lambda t: 1 - 0.8 * t ** 1.5); tg(hp(0.13 * s, 0.0, 0.05), (1 * s, 0.25, 0.75), 0.6, 0.13, HEAD, flat=0.35, bend=V((0, 0, 0.4)), bendk=0.4, rings=7, profile=lambda t: 0.6 + 1.3 * t - 1.85 * t ** 2.2)
-        N.ring(m.bits, hp(0.13 * s, -0.24, -0.125), V((0.75 * s, -0.7, -0.55)), 0.075, 0.09, 0.03, METAL, 'head', sides=9)
-    [tg(hp(0.0, -0.06 + 0.06 * k, 0.18 - 0.01 * k), (0, 0.15 * k, 1), 0.3 - 0.03 * k, 0.05, HAIR, part=m.hair, rings=5) for k in range(5)]
+        tg(hp(0.085 * s, -0.22, -0.09), (0.35 * s, -0.75, -0.7), 0.74, 0.085, BONE, bend=V((0.15 * s, 0.25, -0.9)), bendk=0.9, rings=10, profile=lambda t: 1 - 0.75 * t ** 1.8); tg(hp(0.13 * s, 0.0, 0.05), (1 * s, 0.25, 0.35), 0.5, 0.13, HEAD, flat=0.35, bend=V((0, 0, 0.4)), bendk=0.4, rings=7, profile=lambda t: 0.6 + 1.3 * t - 1.85 * t ** 2.2)
+        N.ring(m.bits, hp(0.13 * s, -0.24, -0.125), V((0.35 * s, -0.75, -0.7)), 0.075, 0.09, 0.03, LEATHER, 'head', sides=9)
+    [tg(hp(0.05 * k, 0.02, 0.17 - 0.008 * k * k), (0.3 * k, 1, 0.1), 0.34, 0.075, HAIR, part=m.hair, flat=0.5, rings=6, bend=V((0, 0.2, -1)), bendk=1.0) for k in (-2, -1, 0, 1, 2)]
     for s, x in SIDES:
         m.cuff(f'lowerarm.{x}', 0.1, 1.02, 0.06, 0.1, LEATHER, th=0.05, sides=15); [ring(m.bits, *m.on(f'lowerarm.{x}', t)[:2], m.on(f'lowerarm.{x}', t)[2] + 0.065, 0.075, 0.035, METAL, f'lowerarm.{x}', sides=15) for t in (0.12, 0.56, 1.0)]
         c, d, r = m.on(f'lowerarm.{x}', 0.33); [m.ball(c + V((0, math.cos(a), math.sin(a))) * (r + 0.08), 0.035, METAL, f'lowerarm.{x}', seg=6, rings=4, g=1) for a in np.linspace(0, math.tau, 9)[:-1]]
         m.cuff(f'lowerleg.{x}', 0.25, 0.95, 0.04, 0.06, LEATHER, sides=13); [ring(m.bits, *m.on(f'lowerleg.{x}', t)[:2], m.on(f'lowerleg.{x}', t)[2] + 0.045, 0.06, 0.03, METAL, f'lowerleg.{x}', sides=13) for t in (0.28, 0.9)]
-    m.toeclaws(0.12, 0.06, 2); m.belt(0.16, 0.2, LEATHER, th=0.06); [m.belt(dz, 0.05, METAL, th=0.085) for dz in (0.05, 0.27)]; f = m.front(0, HP.z + 0.05) or HP
-    N.panel(m.bits, [f + V((0, -0.07, -0.02)), f + V((0, -0.12, -0.24)), f + V((0, -0.08, -0.48))], 0.22, 0.02, LEATHER, 'hips', taper=0.35); rag(m, 13, 0.3, 0.16, CLOTH, 0.04, only=lambda a: a > 0.5 and a < math.tau - 0.5)
-    PAL = {'blue': dict(sk=((30, 58, 96), (90, 146, 184), (164, 214, 226)), mk=(112, 44, 142), mk2=(232, 206, 70), face=(92, 40, 130)), 'white': dict(sk=((104, 140, 138), (196, 226, 214), (244, 255, 246)), mk=(150, 24, 92), mk2=(40, 190, 150), face=(196, 30, 110))}
+    m.toeclaws(0.12, 0.06, 2); m.belt(0.16, 0.2, LEATHER, th=0.06); m.belt(0.05, 0.05, METAL, th=0.085); f = m.front(0, HP.z + 0.05) or HP
+    N.panel(m.bits, [f + V((0, -0.07, -0.02)), f + V((0, -0.12, -0.24)), f + V((0, -0.08, -0.48))], 0.22, 0.02, LEATHER, 'hips', taper=0.35); rag(m, 13, 0.3, 0.16, LEATHER, 0.04, only=lambda a: a > 0.5 and a < math.tau - 0.5)
+    for s, x in SIDES:      # three great fingers and a thumb, hanging open, a black nail to each
+        h, e = bh(f'hand.{x}'), bt(f'hand.{x}'); d = (e - h).normalized()
+        for k, (dy, dx) in enumerate(((-0.17, -0.05), (-0.07, 0.05), (0.07, 0.06), (0.17, 0.0))): p = e + V((dx * s, dy, 0.02)); q = d + V((0.12 * s, dy * 1.5, -0.35)); tg(p, q, 0.42, 0.105, LEGS, bone=f'hand.{x}', rings=6, profile=lambda t: 1 - 0.45 * t ** 2); tg(p + q.normalized() * 0.35, q + V((0, -0.3, -0.3)), 0.2, 0.065, CLAW, bone=f'hand.{x}', rings=5)
+    PAL = {'trollgore': dict(sk=((18, 62, 76), (74, 146, 152), (150, 206, 204)), mk=(108, 28, 84), mk2=(226, 200, 48), face=(98, 28, 88)), 'atalalarion': dict(sk=((50, 18, 10), (132, 58, 30), (196, 116, 74)), mk=(210, 160, 24), mk2=(62, 66, 160), face=(214, 158, 22)),
+           'gurubashberserker': dict(sk=((24, 40, 52), (78, 116, 134), (148, 184, 192)), mk=(96, 40, 82), mk2=(180, 150, 60), face=(110, 48, 92)), 'gurubashberserker_amani': dict(sk=((26, 48, 16), (94, 134, 62), (176, 204, 128)), mk=(158, 38, 24), mk2=(70, 90, 180), face=(170, 44, 28)), 'grilek': dict(sk=((26, 32, 18), (92, 106, 70), (176, 188, 146)), mk=(52, 100, 32), mk2=(170, 160, 60), face=(76, 128, 44)),
+           'blue': dict(sk=((30, 58, 96), (90, 146, 184), (164, 214, 226)), mk=(112, 44, 142), mk2=(232, 206, 70), face=(92, 40, 130)), 'white': dict(sk=((104, 140, 138), (196, 226, 214), (244, 255, 246)), mk=(150, 24, 92), mk2=(40, 190, 150), face=(196, 30, 110))}
     def paint(b, C=PAL['white']):
         sk = b.hide(*(rgb(*c) for c in C['sk']), 4.0) * b.occ; mk = ss(0.62, 0.72, 0.5 + 0.5 * np.sin(b.noise(1.7, 2, 11) * 30 + b.z * 9)); arm = (b.ax > m.CH.x + 0.42) * (b.ax < abs(bh('lowerarm.l').x)); body = mix(sk, rgb(*C['mk']) * b.occ, mk * arm * 0.85); body = mix(body, rgb(*C['mk2']) * b.occ, ss(0.1, 0.06, np.sqrt((b.ax - 0.66) ** 2 + (b.y + 0.0) ** 2)) * ss(0.2, 0.6, b.up) * 0.9)
         HC, k = m.HC, m.hs; hd = mix(sk, rgb(*C['face']) * b.occ, ss(0.13, 0.1, b.ax / k) * ss(-0.02, 0.1, b.front) * ss(0.13, 0.08, np.abs(b.z - HC.z - 0.0)) * 0.85); hd = mix(hd, rgb(14, 8, 18), np.exp(-(((b.ax - 0.06 * k) / (0.03 * k)) ** 2 + ((b.z - HC.z - 0.025 * k) / (0.018 * k)) ** 2)) * ss(0.1, 0.5, b.front))
-        return b.layer(body, ((LEGS, sk), (HEAD, hd), (HAIR, b.fur(rgb(120, 30, 10), rgb(220, 80, 24), rgb(255, 160, 70))), (LEATHER, b.hide(rgb(16, 18, 22), rgb(52, 50, 54), rgb(104, 98, 96), 6.0) * b.occ), (METAL, b.metal(rgb(96, 100, 110), rgb(228, 224, 214))), (CLOTH, b.hide(rgb(70, 8, 12), rgb(166, 28, 28), rgb(220, 90, 66), 6.0) * b.occ), (BONE, b.horn(rgb(150, 116, 74), rgb(228, 206, 160), rgb(255, 248, 224))), (CLAW, b.horn(rgb(30, 28, 34), rgb(76, 72, 80), rgb(150, 146, 150))), (MOUTH, rgb(60, 14, 26) * one(b)), (EYE, rgb(255, 214, 70) * one(b))))
-    def every(b): K.save_tex(paint(b, PAL['blue']), f'{OUT}/{FORM}-blue_texture.png'); return paint(b)
+        return b.layer(body, ((LEGS, sk), (HEAD, hd), (HAIR, b.fur(rgb(24, 20, 22), rgb(62, 54, 54), rgb(116, 104, 100))), (LEATHER, mix(b.hide(rgb(16, 18, 22), rgb(52, 50, 54), rgb(104, 98, 96), 6.0), rgb(190, 176, 60), ss(0.55, 0.8, np.sin(b.z * 46 + 2.4 * np.sin(b.y * 22)) * np.cos(b.y * 30)) * (b.ax > 0.5) * 0.9) * b.occ), (METAL, b.metal(rgb(96, 100, 110), rgb(228, 224, 214))), (CLOTH, b.hide(rgb(70, 8, 12), rgb(166, 28, 28), rgb(220, 90, 66), 6.0) * b.occ), (BONE, b.horn(rgb(150, 116, 74), rgb(228, 206, 160), rgb(255, 248, 224))), (CLAW, b.horn(rgb(30, 28, 34), rgb(76, 72, 80), rgb(150, 146, 150))), (MOUTH, rgb(60, 14, 26) * one(b)), (EYE, rgb(255, 214, 70) * one(b))))
+    def every(b): [K.save_tex(paint(b, PAL[k]), f'{OUT}/{FORM}-{k}_texture.png') for k in PAL if k != 'white']; return paint(b)
     m.paint(FORM, every, strength=0.5)
 
 
