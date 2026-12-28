@@ -3843,12 +3843,12 @@ What each makes, its best (tier 6) and its name at each tier; the lower tiers ar
 
 ## Mounts
 
-93 of them (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`): 70 sold, in ten kinds, and 23 rare ones found (below). Those sold are each bought once on the **Mounts** tab at any market and kept for good. The market shows only mounts you have the riding for: no Mounts tab before Apprentice Riding, no swift ones before Journeyman. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Any class or race may ride any of them.
+107 of them (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`): 84 sold, in thirteen kinds, and 23 rare ones found (below). Those sold are each bought once on the **Mounts** tab at any market and kept for good. The market shows only mounts you have the riding for: no Mounts tab before Apprentice Riding, no swift ones before Journeyman. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Any class or race may ride any of them.
 
 | | Needs | A mount costs | Speed |
 |---|---|---|---|
-| **Ordinary** (40) | Apprentice Riding: level 40, 2 gold | 50 silver | +60% |
-| **Swift** (30) | Journeyman Riding: level 60, 8 gold | 2 gold | +100% |
+| **Ordinary** (47) | Apprentice Riding: level 40, 2 gold | 50 silver | +60% |
+| **Swift** (37) | Journeyman Riding: level 60, 8 gold | 2 gold | +100% |
 
 | Kind | Ordinary | Swift |
 |---|---|---|
@@ -3862,6 +3862,9 @@ What each makes, its best (tier 6) and its name at each tier; the lower tiers ar
 | Palemane (the Forsaken's) | Coldfire, Marshlight, Ember | Mourning, Vigil, Requiem |
 | Ribbonwing (the Blood Elves') | Rose, Azure, Ink | Dawn, Jade, Pearl |
 | Prismback (the Draenei's) | Gray, Sand, Moss | Skylit, Roselit, Goldlit |
+| Spirehorn (Outland's) | Dusk, Rust, Pale | Glass, Ember, Storm |
+| Drifttusk (Northrend's) | Brown, Frost | Iron, Aurora |
+| Rimepaw (Northrend's) | Brown, White | Iron, Aurora |
 
 The first six kinds are vanilla's own, matched to them one by one (Steve 2026-12-23: a full census; the table and briefs are `mobs/mount_*/reference-brief.md` on the `models` branch). The swift ones stand a little taller, each kind in armour of its own:
 
@@ -3877,8 +3880,10 @@ The first six kinds are vanilla's own, matched to them one by one (Steve 2026-12
 | Palemane | A mourning cloth and one lantern on a crook, its mane cold fire | A hooded shroud, iron railings round the saddle and four lanterns |
 | Ribbonwing | A light saddle on a pointed cloth | Gilt crescents, a scaled neck, pennants streaming off a hoop |
 | Prismback | A deep fringed cloth and a jewelled brow band | Crystal-set shields and two banners on poles |
+| Spirehorn | A narrow striped rug and a collar of beads | Copper plates down the neck, bells, a kite-shaped guard on each shoulder |
+| Drifttusk, Rimepaw | A saddle on a ragged pelt, rolled furs and a lamp | The same under riveted iron, lapped like a ship's hull |
 
-The last four (2026-12-28) are our own: beasts, tack and names made up for Questfall, not copied from WoW's mounts. All but the Packhorn are painted in the tack's own strip (`hide`), so another coat is only a row of colours.
+The last seven (2026-12-28) are our own: beasts, tack and names made up for Questfall, not copied from WoW's mounts. All but the Packhorn, Drifttusk and Rimepaw are painted in the tack's own strip (`hide`), so another coat is only a row of colours.
 
 **The Paladin's and the Warlock's own** (Steve 2026-12-24, as WoW): their trainer teaches riding and a mount together, for what any ability of that level costs (`MONEY.train`), Train all included. They may still buy any mount the riding is good for. Taught ones are the character's own, not shared, and don't count as rare mounts found; whoever had already paid for the riding has the mount. Every other class still finds these four as rare drops (below).
 
