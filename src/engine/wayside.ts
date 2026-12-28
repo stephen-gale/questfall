@@ -50,6 +50,16 @@ export function graveyardBy(kind: ZoneId, gate: Vec, g: Ground, away: { x: numbe
   return { x, z, rot, model, healer: put(0, -1.6), at: put(0, 0.4) };
 }
 
+/** The dungeons that have them in WoW, by hand, in cells of their plans: graveyards and how each is turned (degrees), signposts and which way each arm points (0 south, 90 east). Old Hillsbrad has
+ *  Southshore's and Tarren Mill's, and the same boards at its crossroads as Hillsbrad has now. The lifts (and Ulduar's tram): the model, where, and how it's turned; how far round it is kept clear (m). */
+export const IN_DUNGEONS: Partial<Record<ZoneId, { graveyards?: [number, number, number][]; signs?: [number, number, ...number[]][]; lifts?: [string, number, number, number, number][] }>> = {
+  oldhillsbrad: { graveyards: [[52.5, 118.5, -20], [92.5, 42.5, -25]], signs: [[61.5, 70.2, 90, 180, -90], [92.5, 73.5, 90, 0, -90]] },
+  gnomeregan: { lifts: [['dg_gno_lift', 101.5, 15.5, 90, 7]] },
+  serpentshrine: { lifts: [['dg_ssc_lift', 10.6, 91, 0, 8]] },
+  icecrowncitadel: { lifts: [['dg_icc_lift', 138, 96, 0, 10]] },
+  ulduar: { lifts: [['dg_ulr_tramcar', 23.2, 31.6, 0, 7]] },
+};
+
 /** Who puts up signposts: the Alliance's and the Forsaken's old roads arrowed boards on a post, the dwarves' a carved block of stone. (Not in the Night Elves' lands, nor the wilds.) */
 const WOOD = new Set<string>(['plains', 'westfall', 'redridge', 'haunted', 'arathi', 'hillsbrad', 'alterac', 'tirisfal', 'silverpine', 'plague', 'epl', 'barrens', 'dustwallow']), STONE = new Set<string>(['dunmorogh', 'lochmodan', 'wetlands']);
 export const SIGNS = { most: 3, apart: 90, ring: 3, reach: 5 };

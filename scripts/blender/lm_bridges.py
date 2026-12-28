@@ -22,6 +22,13 @@ BOGPLANK = P('#645842', '#77694f', 0.85, 0.35, var='#534934'); BOGPLANK_D = P('#
 TIT = Stone('#6e6272', '#625866', '#7a6e7c', '#867a86', '#584e5e', '#3e3644'); TITPAVE = [P('#6c5a62', None, 0.95, 0.2), P('#5e4e56', None, 0.95, 0.2), P('#78666c', None, 0.95, 0.2)]; TITGOLD = P('#a07c42', '#c89c58', 0.8, 0.25, var='#80602e')
 BANK = Paint('#76706a', top='#938c80', dark=0.6, blotch=0.35, var='#665f58'); BANKD = Paint('#5a565c', top='#77727a', dark=0.6, blotch=0.35, var='#4c484e')
 
+# The dungeons' (2026-12-28): Coilfang's copper and olive plate and rust-red decks, the Amani's and Drakkari's grey stone, Blackrock's black iron, Naxxramas's rusted pipe.
+CF_COPPER = P('#a04a22', '#c8683a', 0.75, 0.3, var='#7e3818'); CF_COPPER_D = P('#5e2a16', '#7a3a20', 0.75, 0.3); CF_OLIVE = [P('#3a4c30', None, 0.95, 0.3, var='#304028'), P('#445636', None, 0.95, 0.3, var='#3a4c30')]; SEAWEED = P('#2c4a3e', '#3e6452', 0.75, 0.3); BOSS = P('#d2622a', '#f08a4c', 0.8, 0.2)
+CF_RUST = [P('#6e3826', None, 0.95, 0.35, var='#5c2e20'), P('#7c422c', None, 0.95, 0.35, var='#6a3624'), P('#64321f', None, 0.95, 0.35, var='#54291b')]; CF_RUST_L = P('#8e5236', '#aa6a48', 0.8, 0.3); CF_RUST_D = P('#42201a', '#582e22', 0.8, 0.3); LAMPT = lit('#58e8d8', '#209888', 0.42); BRONZE = P('#7a7038', '#a09a54', 0.8, 0.3, var='#646030')
+AMANI = Stone('#74767a', '#66696e', '#82847f', '#8e9088', '#5c5f64', '#3e4044'); AMANIP = [P('#6a6c6e', None, 0.95, 0.3, var='#5c5f60'), P('#5e6164', None, 0.95, 0.3, var='#6a6c6e'), P('#787a76', None, 0.95, 0.3, var='#66685f')]
+IRON = P('#34302e', '#524a44', 0.8, 0.25); IRON_D = P('#24201e', '#383230', 0.8, 0.25); PIPE = P('#5a5648', '#767060', 0.75, 0.4, var='#6e4c34'); PIPE_D = P('#3c3a34', '#545046', 0.75, 0.3); GRATE = P('#4c4a44', None, 0.95, 0.3, var='#5c4838')
+SPIREW = [P('#7a4630', '#925a3e', 0.85, 0.35, var='#643826'), P('#6a3c2a', '#824e38', 0.85, 0.35)]; SPIREW_D = P('#4a2a20', '#60382a', 0.8, 0.3)
+
 class Bridge(Quel):
     def __init__(self, kind, long, seed, stone=LAKE, part=''):
         super().__init__(f'lm_bridge_{kind}_{long}{part}', seed, stone); K = KINDS[kind]; self.long, self.w, self.half = long, K['wide'], long / 2; self.K = K
@@ -254,7 +261,103 @@ def titan_top(k):
             for up, r in ((0.74, 0.17), (0.06, 0.1)): k.tube([(o(-1 + 2 * i / n, up)[0], t + d, o(-1 + 2 * i / n, up)[1]) for i in range(n + 1)], r, TITGOLD, n=5)
         [k.fin([(0, t + d, z + 4.75), (0, t + d * 1.1, z + 4.2), (0, t + d, z + 3.65)], [0.12, 0.4, 0.04], [0.1, 0.16, 0.04], TITGOLD) for d in (-0.55, 0.55)]
 
-LOOK = {'lakeshire': (lakeshire, LAKE), 'stone': (stone, PALE_S), 'timber': (timber, LAKE), 'elf': (elf, LAKE), 'rope': (rope, JSTONE), 'quel': (quel, QSTONE), 'root': (root, RSTONE), 'log': (log, LAKE), 'planks': (planks, LAKE), 'titan': (titan, TIT)}
+def cheeks(k, paint, cap, h=0.75, thick=0.62):
+    """A low kerb run out beside each end, where the ground under it stops you (`layBridge`, world.ts): the built ones' banks."""
+    for s in (-1, 1):
+        for e in (-1, 1): a, b = sorted((e * (k.half - 0.9), e * (k.half - 7.6))); x = s * (k.w + 0.98); k.box((thick, b - a, h + 0.9), (x, (a + b) / 2, -0.9), paint=paint); k.box((thick + 0.18, b - a + 0.16, 0.16), (x, (a + b) / 2, h - 0.04), paint=cap)
+
+def plates(k, half, paints, seam, long, a=None, b=None):
+    """A deck of metal plates, a raised rib between each two."""
+    a, b = -k.half if a is None else a, k.half if b is None else b; k.bar(a, b, -half, half, -0.42, -0.07, seam); T = k.ts(a, b, long)
+    for i, (p, q) in enumerate(zip(T, T[1:])):
+        for s in (-1, 1): k.bar(p + 0.09, q - 0.09, min(0.05 * s, s * (half - 0.12)), max(0.05 * s, s * (half - 0.12)), -0.08, 0.0, paints[(i + (s > 0)) % len(paints)], 1.2)
+    for t in T[1:-1]: k.box((2 * half, 0.2, 0.14), (0, t, k.z(t) - 0.1), rot=(k.tilt(t), 0, 0), paint=seam)
+
+def gangway(k):
+    """Coilfang's (the Slave Pens): olive plates in a frame of orange copper, a great copper pipe along each side, dark green stays bowed out from it to a rail, a glowing-orange boss at each end."""
+    plates(k, k.w, CF_OLIVE, CF_COPPER_D, 1.9); T = k.ts(-k.half + 1.2, k.half - 1.2, 3.4)
+    for s in (-1, 1):
+        X = s * (k.w + 0.2); k.rail(-k.half + 0.1, k.half - 0.1, X, 0.02, 0.32, CF_COPPER, 1.3, 8); k.rail(T[0], T[-1], X + s * 0.42, 1.12, 0.13, SEAWEED, 1.3, 6)
+        for t in T:
+            z = k.z(t); k.tube([(X, t, z + 0.1), (X + s * 0.42, t, z + 0.45), (X + s * 0.52, t, z + 0.85), (X + s * 0.4, t, z + 1.24)], [0.17, 0.13, 0.12, 0.09], SEAWEED, n=6); k.cyl(0.4, 0.4, 0.4, (X, t - 0.2, z + 0.02), rot=(-90, 0, 0), n=9, paint=CF_COPPER_D)
+        for e in (-1, 1): t = e * (k.half - 0.75); k.tube([(X, t, -0.5), (X + s * 0.1, t, 0.7), (X + s * 0.05, t - e * 0.15, 1.5), (X - s * 0.1, t - e * 0.6, 1.95)], [0.42, 0.36, 0.28, 0.1], CF_COPPER, n=8); k.ball(0.3, (X + s * 0.05, t + e * 0.3, 0.95), scale=(1, 0.5, 1), paint=BOSS, sub=2)
+    for t in (-7, 0, 7): k.box((2 * k.w + 0.5, 0.7, 0.4), (0, t, k.z(t) - 0.8), paint=CF_COPPER_D); [k.tube([(s * k.w * 0.8, t, -0.8), (s * k.w * 0.8, t, k.z(t) - 0.5)], 0.32, CF_COPPER_D, n=8) for s in (-1, 1)]
+    cheeks(k, CF_COPPER_D, CF_COPPER)
+
+def coilfang(k, long=2.2, posts=4.4, eyes=False):
+    """Serpentshrine Cavern's: heavy rust-red plates between low kerbs, short curled fins along them, a teal lamp at each corner."""
+    plates(k, k.w, CF_RUST, CF_RUST_D, long); T = k.ts(-k.half + 1.0, k.half - 1.0, posts)
+    for s in (-1, 1):
+        X = s * (k.w + 0.22); k.bar(-k.half, k.half, X - 0.26, X + 0.26, -0.5, 0.36, CF_RUST_D); k.bar(-k.half, k.half, X - 0.32, X + 0.32, 0.34, 0.5, CF_RUST_L)
+        for t in T[1:-1]: z = k.z(t); k.tube([(X, t, z + 0.4), (X + s * 0.16, t, z + 0.85), (X - s * 0.02, t, z + 1.22), (X - s * 0.24, t, z + 1.3)], [0.26, 0.2, 0.14, 0.04], BRONZE, n=6)
+        for e in (-1, 1): t = e * (k.half - 0.7); k.lathe([(0.5, -0.4), (0.42, 0.5), (0.26, 0.8), (0.24, 1.1), (0.46, 1.3), (0.4, 1.4)], (X, t, 0), 9, BRONZE); k.lathe([(0.28, 0), (0.4, 0.25), (0.3, 0.6), (0.06, 0.8)], (X, t, 1.36), 9, LAMPT); k.cyl(0.36, 0.05, 0.3, (X, t, 2.08), n=9, paint=BRONZE)
+    for t in ([-8, 0, 8] if k.long < 40 else [-36 + 9 * i for i in range(9)]):
+        k.box((2 * k.w + 0.9, 0.9, 0.5), (0, t, k.z(t) - 0.86), paint=CF_RUST_D); [k.tube([(s * k.w * 0.85, t, -0.9), (s * k.w * 0.8, t, k.z(t) - 0.5)], 0.36, CF_RUST_D, n=8) for s in (-1, 1)]
+    if eyes:   # the long pointed plates down its middle
+        for t in [-32 + 16 * i for i in range(5)]:
+            n = 8; o = [(1.5 * math.sin(math.pi * i / n), t - 5.2 + 10.4 * i / n) for i in range(n + 1)]
+            for (x0, y0), (x1, y1) in zip(o, o[1:]): k.mesh([(-x0, y0, k.z(y0) + 0.03), (x0, y0, k.z(y0) + 0.03), (x1, y1, k.z(y1) + 0.03), (-x1, y1, k.z(y1) + 0.03)], [[0, 1, 2, 3]], BRONZE)
+            [k.tube([(s * x, y, k.z(y) + 0.03) for x, y in o], 0.09, CF_RUST_L, n=4) for s in (-1, 1)]
+    cheeks(k, CF_RUST_D, CF_RUST_L, 0.6)
+def coilspan(k): coilfang(k, 3.0, 5.4, True)
+
+def troll(k):
+    """The forest and ice trolls' (Zul'Aman, Gundrak): a causeway of great grey flags between low broken walls, stepped posts with a carved face on them."""
+    k.paving(k.w, AMANIP, k.st.joint, across=4, course=1.35); k.arches(k.w + 0.35, [-6, 6], 0.5, 1.3, rows=3); posts = (-10.6, -3.6, 3.6, 10.6)
+    for s in (-1, 1):
+        for i, (a, b) in enumerate(((-9.8, -4.4), (-2.8, 2.8), (4.4, 9.8))): low = (i + (s > 0)) % 3 == 1; k.parapet(a, b, s, 0.42 if low else 0.78, 0.6, cap=not low, length=1.5)
+        X = s * (k.w + 0.3)
+        for t in posts:
+            z = k.z(t); k.box((1.15, 1.15, 1.5), (X, t, z - 0.45), paint=k.st.tones[1], taper=0.94); k.box((1.36, 1.36, 0.24), (X, t, z + 1.0), paint=k.st.trim); k.box((0.95, 0.95, 0.3), (X, t, z + 1.22), paint=k.st.tones[2]); k.box((0.6, 0.6, 0.26), (X, t, z + 1.5), paint=k.st.trim)
+            for f in (-1, 1):   # (its face, on the side you see coming: brow, eyes and tusks)
+                y = t + f * 0.58; k.box((0.8, 0.16, 0.16), (X, y, z + 0.66), paint=k.st.trim); [k.box((0.2, 0.08, 0.14), (X + u * 0.2, y, z + 0.5), paint=k.st.joint) for u in (-1, 1)]; k.box((0.5, 0.12, 0.12), (X, y, z + 0.16), paint=k.st.joint); [k.tube([(X + u * 0.26, y, z + 0.16), (X + u * 0.34, y + f * 0.1, z + 0.42)], [0.07, 0.02], k.st.trim, n=5) for u in (-1, 1)]
+        for e in (-1, 1): k.pier_end(s, e, 1.2, 0.7, cap=0)
+    k.banks(BANKD, 0.7)
+
+def lattice(k):
+    """The Dark Irons' (Blackrock Depths): an arch of black iron latticework you see the lava through, ribs curling up its sides into a rail."""
+    W = k.w + 0.1; n = 12; step = k.long / n
+    for s in (-1, 1): k.bar(-k.half, k.half, s * W - 0.16, s * W + 0.16, -0.36, 0.02, IRON); k.bar(-k.half, k.half, s * W * 0.5 - 0.09, s * W * 0.5 + 0.09, -0.3, -0.06, IRON_D)
+    for i in range(n * 2):   # the lattice, both ways
+        a = -k.half + step * (i - 0.0) / 2
+        for f in (-1, 1):
+            q = [(f * W * (2 * j / 6 - 1), a + step * j / 6 * 1.5) for j in range(7)]; q = [(x, t) for x, t in q if t <= k.half - 0.05]
+            if len(q) > 1: k.tube([(x, t, k.z(t) - 0.07) for x, t in q], 0.1, IRON, n=4)
+    for t in k.ts(-k.half + 0.2, k.half - 0.2, step): k.box((2 * W, 0.24, 0.24), (0, t, k.z(t) - 0.28), rot=(k.tilt(t), 0, 0), paint=IRON_D)
+    T = k.ts(-k.half + 0.7, k.half - 0.7, 2.75)
+    for s in (-1, 1):
+        for h, r in ((0.6, 0.07), (1.15, 0.12)): k.rail(T[0], T[-1], s * (W + 0.2 + 0.14 * h), h, r, IRON, 1.3, 6)
+        for t in T: z = k.z(t); k.tube([(s * W * 0.7, t, z - 0.75), (s * (W + 0.1), t, z - 0.4), (s * (W + 0.36), t, z + 0.3), (s * (W + 0.36), t, z + 1.1), (s * (W + 0.1), t, z + 1.5)], [0.1, 0.16, 0.16, 0.12, 0.04], IRON_D, n=5)
+        for e in (-1, 1): t = e * (k.half - 0.45); k.box((0.8, 0.8, 1.7), (s * (W + 0.3), t, -0.4), paint=IRON_D, taper=0.85); k.box((0.95, 0.95, 0.2), (s * (W + 0.3), t, 1.24), paint=IRON); k.cyl(0.42, 0.02, 0.5, (s * (W + 0.3), t, 1.42), n=4, rot=(0, 0, 45), paint=IRON)
+    cheeks(k, IRON_D, IRON)
+
+def pipe(k):
+    """Naxxramas's (the Construct Quarter): a great rusted pipe lying across the river of slime, a grating along its top, banded and riveted, its ends sunk in collars."""
+    R = k.w + 0.42
+    T = k.ts(-k.half, k.half, 1.6)
+    n = 12; ring = [(math.cos(math.pi * i / n) * R, math.sin(math.pi * i / n) * 1.5) for i in range(n + 1)]; m = len(ring)
+    v = [(x, t, k.z(t) - 1.62 + h) for t in T for x, h in ring]; k.mesh(v, [[j * m + i, (j + 1) * m + i, (j + 1) * m + i + 1, j * m + i + 1] for j in range(len(T) - 1) for i in range(m - 1)], PIPE)
+    k.boards(-k.half, k.half, k.w - 0.05, [GRATE], 0.3, 0.1, 0.0, 0.0, 0.1)
+    for s in (-1, 1): X = s * (k.w + 0.08); k.bar(-k.half, k.half, X - 0.13, X + 0.13, -0.5, 0.14, PIPE_D); k.rail(-k.half + 0.8, k.half - 0.8, X + s * 0.12, 0.98, 0.09, PIPE_D, 1.3, 6)
+    for t in k.ts(-k.half + 1.0, k.half - 1.0, 3.75):
+        z = k.z(t); b = [(math.cos(math.pi * i / n) * (R + 0.16), t, z - 1.66 + math.sin(math.pi * i / n) * 1.5) for i in range(n + 1)]
+        for q in (b[:4], b[-4:]): k.tube(q, 0.24, PIPE_D, n=5)
+        for s in (-1, 1): k.tube([(s * (k.w + 0.1), t, z - 0.2), (s * (k.w + 0.24), t, z + 1.02)], [0.16, 0.1], PIPE_D, n=6); [k.ball(0.1, (s * (R + 0.2) * math.cos(a), t, z - 1.62 + 1.6 * math.sin(a)), paint=GRATE, sub=1) for a in (0.35, 0.75)]
+    cheeks(k, PIPE_D, PIPE, 0.65)
+
+def spire(k):
+    """Blackrock Spire's: red-brown planks hung on ropes over the drop between leaning posts, steep at each end."""
+    k.boards(-k.half + 0.2, k.half - 0.2, k.w, SPIREW, 0.52, 0.16, 0.14); A = k.half - 1.2
+    for s in (-1, 1):
+        X = s * (k.w + 0.1); k.rail(-A, A, X * 0.9, -0.2, 0.09, HEMP, 1.0, 5); k.rail(-A, A, X + s * 0.1, 1.08, 0.085, HEMP, 1.0, 5, 0.18); k.rail(-A, A, X + s * 0.05, 0.55, 0.055, HEMP, 1.0, 5, 0.1); T = k.ts(-A, A, 1.7)
+        [k.tube([(X * 0.92, t, k.z(t) - 0.15), (X + s * 0.1, t, k.z(t) + 1.0)], 0.045, HEMP, n=4) for t in T[1:-1]]
+        for e in (-1, 1):
+            t = e * (k.half - 0.9); k.tube([(X, t, -1.6), (X + s * 0.15, t + e * 0.1, 1.2), (X + s * 0.4, t + e * 0.35, 2.7)], [0.36, 0.3, 0.14], SPIREW_D, n=7); k.cyl(0.38, 0.38, 0.3, (X + s * 0.1, t + e * 0.05, 0.9), n=8, paint=HEMP)
+    for e in (-1, 1): k.box((2 * k.w + 1.4, 0.7, 0.6), (0, e * (k.half - 0.9), -0.7), paint=SPIREW_D)
+    cheeks(k, SPIREW_D, SPIREW[1], 0.55)
+
+LOOK = {'lakeshire': (lakeshire, LAKE), 'stone': (stone, PALE_S), 'timber': (timber, LAKE), 'elf': (elf, LAKE), 'rope': (rope, JSTONE), 'quel': (quel, QSTONE), 'root': (root, RSTONE), 'log': (log, LAKE), 'planks': (planks, LAKE), 'titan': (titan, TIT),
+        'troll': (troll, AMANI), 'gangway': (gangway, LAKE), 'coilfang': (coilfang, LAKE), 'coilspan': (coilspan, LAKE), 'lattice': (lattice, LAKE), 'pipe': (pipe, LAKE), 'spire': (spire, LAKE)}
 TOPS = {'root': root_top, 'titan': titan_top}
 if __name__ == '__main__':
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]; out, want = args[0], args[1:]

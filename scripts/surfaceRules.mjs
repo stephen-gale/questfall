@@ -1,6 +1,6 @@
 // What scripts/surfaces.mjs can't tell from a model's shape.
 /** Level sheets that aren't liquid (painted floors, runes, trays, lids), by model. */
-export const DRY = /^dg_[a-z]+_(floor|inlay|wall|low|col)|banner|_glyph|_rune|_seal|_dial|kr_planter/;
+export const DRY = /^dg_[a-z]+_(floor|inlay|wall|low|col)|^lm_bridge_|banner|_glyph|_rune|_seal|_dial|kr_planter/;
 /** Pools lie on the ground in these: whatever's blue and level higher up is a tent or a lamp. */
 export const LOW = /od_fen|^lm_(odesyus|crashsite|nightcamp|valaar|murlochuts)/;
 /** Sheets that don't glow but are water all the same: only in these. */

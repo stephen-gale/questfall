@@ -13,13 +13,15 @@ export type BridgeKind = keyof typeof KINDS;
  *  high it rises, over what share of its length, and how far it hangs in the middle. */
 export interface Bridge { kind: BridgeKind; model: string; x: number; z: number; dx: number; dz: number; long: number; wide: number; rise: number; ramp: number; sag: number; name?: string;
   /** A pier: from the shore (its first end) out over deep water, and what's moored by it (`side`: which side of it, 1 its left as you walk out). */
-  pier?: boolean; ship?: ShipKind; side?: number }
+  pier?: boolean; ship?: ShipKind; side?: number;
+  /** What it crosses, if not water: lava (or green slime), or a drop with no floor to it (built halls only). */
+  over?: 'lava' | 'drop' }
 /** Ships at a pier, or lying off a shore: how long and how broad each is (m). */
 export const SHIPS = { human: [24, 7], elf: [24, 6.6], pirate: [22, 7], scarlet: [24, 7], turtle: [15, 9] } as const;
 export type ShipKind = keyof typeof SHIPS;
 /** Its kind, and its two ends in cells of the zone's map. `reach`: how far (m) either side of it the land is cut through, if a river's gap there is wide;
  *  `cut`: other channels to dig so its water joins up (points in cells, a width in cells; `deep`: too deep to wade) */
-interface Plan { kind: BridgeKind; at: [number, number, number, number]; name?: string; ship?: ShipKind; side?: 1 | -1; reach?: number; cut?: { along: [number, number][]; wide: number; deep?: boolean }[] }
+interface Plan { kind: BridgeKind; at: [number, number, number, number]; name?: string; ship?: ShipKind; side?: 1 | -1; reach?: number; over?: 'lava' | 'drop'; cut?: { along: [number, number][]; wide: number; deep?: boolean }[] }
 
 /** Where they are, by zone. */
 export const BRIDGES: Partial<Record<ZoneId, Plan[]>> = {
@@ -57,6 +59,35 @@ export const BRIDGES: Partial<Record<ZoneId, Plan[]>> = {
   ghostlands: [{ kind: 'quel', at: [65, 34, 70.8, 39.6] }, { kind: 'quel', at: [40.4, 24.5, 43, 32.1] }, { kind: 'quel', at: [132.4, 89.8, 140, 91.4] }],
   azuremyst: [{ kind: 'root', at: [65.6, 76, 73, 79.2] }],
   bloodmyst: [{ kind: 'root', at: [104.4, 107.4, 107.4, 115] }],
+  // ---- the dungeons (Steve, 2026-12-28: "Did you also do dungeons for all these?") ----
+  // (Over the green river: east and north from the entrance, on to the Coil, and across to the Edge of Madness.)
+  zulgurub: [{ kind: 'rope', at: [62, 57, 74, 57] }, { kind: 'rope', at: [58, 47, 58, 55] }, { kind: 'rope', at: [84, 82, 92, 82] }, { kind: 'rope', at: [105, 58.5, 113, 58.5] }],
+  zulaman: [{ kind: 'troll', at: [62.5, 58, 70.5, 58], name: 'The Drowned Temple', reach: 26 }, { kind: 'troll', at: [128.5, 58, 136.5, 58], name: 'Round Bridge', reach: 26 }],
+  // (The four arms of the cross over the channels in the middle hall.)
+  gundrak: [
+    { kind: 'troll', at: [66, 65.5, 74, 65.5], cut: [{ along: [[77.5, 53], [66, 65.5], [77.5, 78], [89, 65.5], [77.5, 53]], wide: 11 }] },
+    { kind: 'troll', at: [81, 65.5, 89, 65.5] }, { kind: 'troll', at: [77.5, 69, 77.5, 77] }, { kind: 'troll', at: [77.5, 54, 77.5, 62] },
+  ],
+  culling: [{ kind: 'stone', at: [76.5, 141.5, 76.5, 149.5], reach: 30 }],
+  oldhillsbrad: [{ kind: 'timber', at: [73, 71.5, 81, 71.5], reach: 26 }],
+  slavepens: [{ kind: 'gangway', at: [84, 50.5, 84, 58.5] }, { kind: 'gangway', at: [85.5, 65, 85.5, 73] }],
+  steamvault: [{ kind: 'gangway', at: [93.8, 77, 101.8, 77] }],
+  serpentshrine: [
+    { kind: 'coilfang', at: [39.2, 101.2, 45.4, 106.3] },
+    { kind: 'coilfang', at: [51.7, 111.4, 58.0, 116.3] },
+    { kind: 'coilfang', at: [55.9, 58.7, 63.4, 61.5] },
+    { kind: 'coilfang', at: [66.7, 61.4, 74.2, 58.6] },
+    { kind: 'coilfang', at: [79.2, 58.6, 86.9, 60.5] },
+    { kind: 'coilfang', at: [92.6, 61.2, 100.6, 61.2] },
+    { kind: 'coilfang', at: [76.2, 60.1, 75.9, 68.1] },
+    { kind: 'coilfang', at: [75.7, 71.0, 75.0, 78.9] },
+    { kind: 'coilfang', at: [67.8, 98.9, 67.2, 106.9] },
+    { kind: 'coilspan', at: [95.8, 82.3, 117.8, 82.8] },
+  ],
+  blackrockdepths: [{ kind: 'lattice', at: [72.8, 53, 80.8, 53], over: 'lava', name: 'The Lava Causeway' }, { kind: 'lattice', at: [84, 53, 92, 53], over: 'lava' }],
+  naxxramas: [{ kind: 'pipe', at: [42.5, 40.5, 50.5, 40.5], over: 'lava', reach: 22 }],
+  lowerblackrock: [{ kind: 'spire', at: [104.5, 29, 112.5, 29], over: 'drop' }],
+  pitofsaron: [{ kind: 'log', at: [91.5, 98.5, 99.5, 98.5], reach: 36 }],
 };
 
 /** The docks WoW has on its shores (docs/docks.md): each from dry ground, its first end, out over the water. */
@@ -127,6 +158,9 @@ export const DOCKS: Partial<Record<ZoneId, Plan[]>> = {
   grizzly: [
     { kind: 'wharf', at: [22.2, 123.5, 24.5, 132.2], ship: 'human', side: -1 },
   ],
+  oldhillsbrad: [
+    { kind: 'dock', at: [46.5, 121.8, 46.5, 128.8], name: 'Southshore', cut: [{ along: [[37, 132], [58, 132]], wide: 13, deep: true }] },
+  ],
   icecrown: [
     { kind: 'wharf', at: [8, 40.6, 3.5, 48.4], ship: 'scarlet', side: -1 },
   ],
@@ -145,7 +179,7 @@ export const ASHORE = 4, REACH = 9;
 /** A plan as it's laid (`off`: the cell its map's corner is at, metres to a cell `C`). */
 export function bridgeOf(p: Plan, off: [number, number], C: number): Bridge {
   const [x0, y0, x1, y1] = p.at, d = Math.hypot(x1 - x0, y1 - y0), { long: longs, ...shape } = KINDS[p.kind], long = longs.reduce((b, l) => (Math.abs(l - d * C) < Math.abs(b - d * C) ? l : b));
-  return { kind: p.kind, model: `lm_bridge_${p.kind}_${long}`, x: ((x0 + x1) / 2 + off[0]) * C, z: ((y0 + y1) / 2 + off[1]) * C, dx: (x1 - x0) / d, dz: (y1 - y0) / d, long, ...shape, ...(p.name ? { name: p.name } : {}), ...(p.ship ? { ship: p.ship, side: p.side ?? 1 } : {}) };
+  return { kind: p.kind, model: `lm_bridge_${p.kind}_${long}`, x: ((x0 + x1) / 2 + off[0]) * C, z: ((y0 + y1) / 2 + off[1]) * C, dx: (x1 - x0) / d, dz: (y1 - y0) / d, long, ...shape, ...(p.name ? { name: p.name } : {}), ...(p.over ? { over: p.over } : {}), ...(p.ship ? { ship: p.ship, side: p.side ?? 1 } : {}) };
 }
 /** Where a point is by a bridge: how far along it from its middle, and how far to its side (m). */
 export const alongOf = (b: Bridge, x: number, z: number) => ({ t: (x - b.x) * b.dx + (z - b.z) * b.dz, s: (x - b.x) * b.dz - (z - b.z) * b.dx });

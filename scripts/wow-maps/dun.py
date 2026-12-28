@@ -26,12 +26,12 @@ def rast(d,S,shapes=None):
         L=[(X(p[0])*Q,Y(p[1])*Q) for p in c];wd=max(5,w*S*.92)*Q;dr.line(L,fill=255,width=int(wd))
         for p in L:dr.ellipse([p[0]-wd/2,p[1]-wd/2,p[0]+wd/2,p[1]+wd/2],fill=255)
     walk=np.array(im.resize((W,H),Image.BOX))>115
-    paved=soft=np.zeros((H,W),bool);t=traced(d);shal=hot=None
+    paved=soft=deep=np.zeros((H,W),bool);t=traced(d);shal=hot=None
     if t:
         a,tx,ty=t;gx=((np.arange(W*Q)+.5)/Q-M_)/S+x0;gy=((np.arange(H*Q)+.5)/Q-M_)/S+y0;ix=np.floor((gx-tx)*PX).astype(int);iy=np.floor((gy-ty)*PX).astype(int)
         big=np.where(((ix>=0)&(ix<a.shape[1]))[None,:]&((iy>=0)&(iy<a.shape[0]))[:,None],a[iy.clip(0,a.shape[0]-1)][:,ix.clip(0,a.shape[1]-1)],0)
         part=lambda m:m.reshape(H,Q,W,Q).mean((1,3));walk=part(big>0)>.45;most=lambda c:walk&(part(big==c)>.45)
-        paved,soft,shal,hot=most(2),most(3),most(4),most(5)
+        paved,soft,shal,hot=most(2),most(3),most(4),most(5);deep=most(6)
         # (a way too narrow to fight in is widened to five cells; one that's no way at all, a corner or a nib, stays)
         for n in(3,5):
             thin=walk&~nd.binary_opening(walk,np.ones((n,n)));l,c=nd.label(thin,np.ones((3,3)));sz=nd.sum(thin,l,range(1,c+1)) if c else [];walk|=nd.binary_dilation(np.isin(l,[i+1 for i,v in enumerate(sz) if v>=6]),np.ones((3,3)),2 if n==3 else 1)
@@ -46,12 +46,12 @@ def rast(d,S,shapes=None):
         return np.array(im.resize((W,H),Image.BOX))>120
     lava,water=ell(d['lava']),ell(d['water'])
     if hot is not None:lava|=hot;water|=shal
-    return walk,lava,water,X,Y,W,H,poly,paved,soft
+    return walk,lava|deep,water&~deep,X,Y,W,H,poly,paved,soft,deep
 def builddun(k):
     d=DUN[k];x0,y0,x1,y1=geom(d)
     lim=d.get('wide',172)-28;S=min(1.9,lim/(x1-x0),lim/(y1-y0))
     while True:
-        walk,lava,water,X,Y,W,H,poly,paved,soft=rast(d,S);a=walk.sum()-lava.sum()
+        walk,lava,water,X,Y,W,H,poly,paved,soft,deep=rast(d,S);a=walk.sum()-lava.sum()
         if a<OPEND*1.15 or S<1:break
         S*=.97
     # ('organic' looks: ragged walls)
@@ -144,7 +144,7 @@ def builddun(k):
             if q.max()<13:break
             far.append(c[int(np.argmax(q))])
         CH=[(int(b_),int(a)) for a,b_ in far]
-    g=np.full((H,W),'#');g[ok]='.';g[ok&soft]=',';g[ok&paved]='=';g[water]='~';g[lava&~ok]='l'
+    g=np.full((H,W),'#');g[ok]='.';g[ok&soft]=',';g[ok&paved]='=';g[water]='~';g[lava&~ok]='l';g[lava&~ok&deep]='v'
     o=dict(key=k,w=W,h=H,look=d['look'],hall=d['style'].lstrip('~'),dungeon=1,rows=[''.join(r_) for r_ in g],settle=[round(sx,1),round(sy,1)],marks=[dict(name=n,kind=mk,x=round(x,1),y=round(y,1)) for n,mk,x,y in M],lair=lair,pockets=PK,chests=CH,open=int(ok.sum()),name=d['name'],sett=d['sett'],S=S,g0=[geom(d)[0],geom(d)[1]])
     if BS:o['bosses']=BS
     json.dump(o,open(OUTD+k+'.json','w'),default=float);return o

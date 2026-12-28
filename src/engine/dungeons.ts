@@ -671,7 +671,7 @@ function ownOf(z: Zone, dg: Cave, D: Dress, plan: Plan): Own {
             if (!w) continue;
             const off = CELL / 2 - Math.min(r * 0.72, 2.4); x += w[0] * off; zz += w[1] * off; rot = Math.atan2(-w[0], -w[1]);
           } else if (way !== '~' && ![[1, 0], [-1, 0], [0, 1], [0, -1]].every(([i, j]) => Array.from({ length: Math.max(1, reach) }, (_, q) => has(cx + i * (q + 1), cz + j * (q + 1)) && !wet(cx + i * (q + 1), cz + j * (q + 1))).every(Boolean))) continue;
-          if (dg.road?.has(`${cx},${cz}`) || dg.torches.some(t => Math.hypot(t.x - x, t.z - zz) < r + 0.8) || plan.spots(x, zz, way === '!' ? CLEAR.wall : CLEAR.lair, r + 1.6)) continue;
+          if (dg.road?.has(`${cx},${cz}`) || dg.deck?.has(`${cx},${cz}`) || dg.torches.some(t => Math.hypot(t.x - x, t.z - zz) < r + 0.8) || plan.spots(x, zz, way === '!' ? CLEAR.wall : CLEAR.lair, r + 1.6)) continue;
           if (z.siteClear?.has(`${cx},${cz}`) || z.marks?.some(m => Math.hypot(m.x - x, m.z - zz) < m.r + r + 0.8) || out.near(x, zz, r + 1.2)) continue;
           const score = Math.min(18, ...mine.map(o => Math.hypot(o.x - x, o.z - zz)), 18) - Math.hypot(p.x - x, p.z - zz) * 0.45 + h * 3 + (way === '!' && rot === 0 ? 5 : 0);
           if (score > most) { most = score; best = { x, z: zz, rot }; }
@@ -688,7 +688,7 @@ function ownOf(z: Zone, dg: Cave, D: Dress, plan: Plan): Own {
 /** A dungeon's floor in one cell, if it lays one there: its room's second floor where the room says. */
 function floorOf(dg: Cave, D: Dress, cx: number, cz: number, room: Room, i: number): Prop[] {
   const k = `${cx},${cz}`, laid = !(D.bare || D.build === 'rock');
-  if (dg.water.has(k) || dg.soft?.has(k) || !(laid || room.indoors || dg.paved?.has(k))) return [];
+  if (dg.water.has(k) || dg.skirt?.has(k) || dg.soft?.has(k) || !(laid || room.indoors || dg.paved?.has(k))) return [];
   const edge = room.second === 'edge' && AROUND.some(([a, b]) => !dg.open.has(`${cx + a},${cz + b}`));
   const strip = (room.second === 'strip' || room.second === 'carpet') && i === 0, second = room.second === 'all' || room.second === 'carpet' || edge || strip || (room.second === 'spots' && mod(cx, 4) === 0 && mod(cz, 4) === 0);
   const floor = `dg_${D.code}_floor`, plain = strip && DG_MODEL[`${floor}3`] ? `${floor}3` : second ? `${floor}2` : floor, kind = room.kin && DG_MODEL[`${plain}_${room.kin}`] ? `${plain}_${room.kin}` : plain;
@@ -712,6 +712,7 @@ export function laidAt(z: Zone, p: Vec): boolean {
 function cellProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number, rnd: () => number, mine: boolean, its: Own): Prop[] {
   const k = `${cx},${cz}`, has = (i: number, j: number) => dg.open.has(`${i},${j}`), hot = (i: number, j: number) => dg.lava.has(`${i},${j}`), x = (cx + 0.5) * CELL, zz = (cz + 0.5) * CELL, H = CELL / 2;
   const made = (thing: string) => madeOf(D.code, thing), plan = planOf(z, dg, D);
+  if (dg.deck?.has(k) && (dg.water.has(k) || dg.overLava?.has(k) || dg.overDrop?.has(k))) return []; // (a bridge: nothing on it but its own rails)
   if (!has(cx, cz)) return hot(cx, cz) || dg.built.has(k) ? [] : solidProps(dg, D, plan, cx, cz, rnd);
   const { room, i, j } = plan.at(cx, cz), own = (thing: string) => made(room.kin && DG_MODEL[made(`${thing}_${room.kin}`)] ? `${thing}_${room.kin}` : thing), out = floorOf(dg, D, cx, cz, room, i);
   // ---- a boss's own room ----

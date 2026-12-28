@@ -24,6 +24,7 @@ reg('aqt', floor=lambda k: k.floor('plain', F('#9a6234', 0.4)))
 reg('za', floor=lambda k: k.floor('plain', F('#6a5c36', 0.35)), floor2=lambda k: k.floor('laid', F('#6c7468'), F('#3c443c')))
 reg('zg', floor2=lambda k: k.floor('laid', F('#8a7048'), F('#5c5a34')), floor3=lambda k: k.floor('laid', F('#94784e'), F('#6a5232')))
 reg('sw', floor2=lambda k: k.floor('slabs', F('#4a3e46'), F('#241c24')))
+reg('ssc', floor_deck=lambda k: k.floor('plates', F('#74402c', 0.25), F('#3c1e18')), floor2_deck=lambda k: k.floor('plates', F('#643422', 0.25), F('#341a16')))   # the lake's round decks: rust-red plates (2026-12-28)
 reg('grl', floor=lambda k: k.floor('plain', F('#7a4a34', 0.35)))
 
 # Ulduar's wings, each its own ground (the runs, 2026-12-26): violet dusk on the broken city's paving, orange brick at the forge, slate under Thorim, ice under Hodir, bronze plate for Mimiron,

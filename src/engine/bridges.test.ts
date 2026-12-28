@@ -21,7 +21,7 @@ describe('bridges', () => {
       if (!dg.deck?.has(cell(b))) bad.push(`${i}: no deck in its middle`);
       for (const e of b.pier ? [-1] as const : [-1, 1] as const) {
         if (!walked.has(cell(endOf(b, e, 2)))) bad.push(`${i}: its end ${e} can't be reached`);
-        const p = endOf(b, e, 2); if (!(b.pier && [z.town!, ...(z.rival ? [z.rival] : [])].some(q => inTown(q, p, 18))) && ![-CELL, 0, CELL].some(x => [-CELL, 0, CELL].some(y => { const c = cell({ x: p.x + x, z: p.z + y }); return dg.road?.has(c) && !dg.deck?.has(c); }))) bad.push(`${i}: no road at its end ${e}`);
+        const p = endOf(b, e, 2); if (dg.road?.size && !(b.pier && [z.town!, ...(z.rival ? [z.rival] : [])].some(q => inTown(q, p, 18))) && ![-CELL, 0, CELL].some(x => [-CELL, 0, CELL].some(y => { const c = cell({ x: p.x + x, z: p.z + y }); return dg.road?.has(c) && !dg.deck?.has(c); }))) bad.push(`${i}: no road at its end ${e}`);
       }
       for (let t = -b.long / 2 - 2; t <= b.long / 2 + (b.pier ? -1.5 : 2); t += 0.5) { // (down the middle nothing pushes you; at the sides the rails do)
         const at = (s: number) => ({ x: b.x + b.dx * t + b.dz * s, z: b.z + b.dz * t - b.dx * s }), p = at(0), v = { ...p }, near = obstaclesNear(seed, p.x, p.z).filter(o => o.r);
