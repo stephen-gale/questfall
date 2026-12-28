@@ -48,3 +48,35 @@ Built 2026-12-26 (Steve: "Create male and female of each class and race combo").
 | Tauren | Vast shoulders, long horns; slighter, short horns, a braided mane | Matches |
 | Draenei | Crest and jaw feelers; horns, long hair | Matches |
 | Blood Elf | Broad; slim, hair before the shoulders | Build matches; both wear the race's long hair, where most of WoW's men tie theirs back |
+
+# Faces and hair
+
+Built 2026-12-27 (Steve: "Improve face models. They need a lot more texture and definition", "We need to improve hair texture too").
+
+- A face is a grid of points and a painting of its own, for each race and sex: eye sockets, lids, irises, nostrils, lips, cheekbones, brows drawn hair by hair, the weather in the skin. Orcs', Trolls' and Tauren's are the whole head.
+- It's made from the head already there (`scripts/faces/faces.py`; what makes each race itself is its row in `looks.py`), so no model is rebuilt and every helm still fits. The file also lists the old face's points, which are taken out as the model loads (`wearMask`, `src/ui/faces.ts`).
+- The same faces go on every boss, mob and townsman of that race, in their own complexion (`complexion`), at a quarter of the triangles and joined into the body, so they cost no draw call (`meld`).
+- Goblins, the Broken, riders built in one piece, trolls with beasts' heads and anyone in a shut helm keep their own.
+- Hair (players only) is one tile of overlapping locks, run from the crown down, along each lock and round each braid's knot (`flow`), each lock its own shade and lit as if raised.
+- What it costs, by a software renderer: Stormwind's busiest spot 198 to 220 draw calls and 266,000 to 291,000 triangles; a camp in Westfall no different. 1.1 MB in all, fetched a race at a time.
+
+#### What makes each face (census, 2026-12-27)
+
+From three or more large WoW pictures of every race, men and women (Steve: "Check wow visual reference and census and do multiple cycles until you get it right"); ours were set beside them four times over. The pictures stay out of this repository.
+
+| Race | Men | Women |
+|---|---|---|
+| Human | Thick brows, broad blunt nose, stubble, wide lower lip | Large eyes, flicked lashes, reddish shadow, small nose, full red-brown lips |
+| Dwarf | Huge round nose over the moustache, bushy orange brows, lined forehead, green eyes | Broad button nose, purple shadow, green eyes, freckles, full lips |
+| Night Elf | Long face, amber glowing eyes, long leafy brows, straight nose | White glowing eyes, brows past the temples, marks round the eyes, blue-grey lips |
+| Gnome | Big round nose, thick brows, wide mouth, big round ears | Huge green eyes, heavy lashes, brown brows, small nose, a smile |
+| Draenei | Cyan eyes, dark brows, carved folds, plates in the skin's own colour | Large cyan eyes, flicked lashes, thin brows, mauve lips, a pale scale on the brow |
+| Forsaken | Yellow eyes, hollow cheeks (kept gentle: Steve) | Yellow eyes, dark lips, thin brows |
+| Blood Elf | Green glowing eyes, long rising golden brows, straight nose | Large green eyes, thin rising brows, rosy lips |
+| Orc | Short flat wide nose, a heavy ridge with no hair, orange eyes, teeth and tusks | Smaller tusks, black brows, dark lips, orange eyes |
+| Troll | Long drooping nose, heavy ridge, orange eyes, blue lips, big tusks | Strong nose, dark lips, orange eyes, small tusks |
+| Tauren | Pad nose high under blue eyes, heavy brow, ring, leaf-shaped ears | Softer face, lashes, wide pad nose, leaf-shaped ears |
+
+What isn't on the painted face is put right as the model loads (`src/ui/faces.ts`): the elves' long brows (`longBrow`), Gnomes' ears (`roundEar`), Tauren ears and a twisted tusk or horn (`mend`: the sound one mirrored). A mob that is all one mesh keeps its own of these.
+
+After Steve's look (2026-12-28): eyes lie along the slope of the face and never stand out from it (`ball`, `sit`, `looks.py`); men's features sit higher, their brows and moustaches with them (`LOWER`, `lift`); a Troll's face is drawn up below the eyes (`short`), his tusks with it, mobs' too (`drawnUp`); a Draenei man's tendrils start inside his jaw, with a gold band close under it (`tendrils`; `roots`: the jaw swells to meet them); a Tauren man's ring goes from one nostril to the other (`noseRing`; a mob's too), a true round. The Trolls' chins are built up again under the shorter face (`swell`, plain skin where it turns under: `calm`), an Orc woman's is round, a Tauren woman's short. His third look: a Dwarf's beard runs up into his sideburns and cheeks in uneven locks, never a straight edge (`whiskers`); the elves and Draenei have one pair of ears, long and cupped, growing from the side of the head (`elfEar`; KayKit's round ones under them are taken off, `oneEar`); both Trolls' faces are a third wider (`broad`, `BROAD`), the tusks drawn in under a closed plate helm (`tusksIn`, `gearLook.ts`); a Gnome woman's ears stand clear of her hair and her pigtails hang behind them (`clearOfEars`).
