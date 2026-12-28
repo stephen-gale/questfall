@@ -866,12 +866,12 @@ Nothing here can be won, missed or got in the way of (Steve 2026-12-27; who and 
   only steps out).
 - **Falling** (2026-12-16, Steve: "run back to their corpse like in WoW") doesn't end it. You lie where you fell and
   everything that was after you gives up and walks home, healing (a boss too); "You died." and **Release Spirit**. You
-  rise as a **ghost** at the zone's graveyard (by its flight master; in the city, the tavern's door), the world grey and
+  rise as a **ghost** at the nearest graveyard (there's one outside every town, the Spirit Healer over it for the dead to see; in the city, the tavern's door), the world grey and
   cold, a pale see-through ghost of yourself, running **1.5×** your pace (`GHOST` in `tuning.ts`). Nothing sees you or
   wakes for you; no abilities, Hearthstone, quests or flights. The waypoint arrow (always, whatever Settings say) and a
   skull on the maps lead back to your body. Within **14 m** of it, **Resurrect** brings you back where you stand, with
   **half** your health (rage, Focus and Mana as they were); the Hunter's pet comes to your side. No timer, no
-  spirit healer, no sickness (nothing may run out with time). Each fall counts towards Deaths.
+  rising at the Spirit Healer's hand, no sickness (nothing may run out with time). Each fall counts towards Deaths.
 - **Greens:** a cleared camp gives one **24%** of the time up to level 20, **18%** after (`LOOT.campChance`) (camps no longer count towards anything else); **10%** of those are a **blue** instead (`LOOT.blueChance`; quests give greens). Wherever a blue would drop (a camp, a rare elite, a chest, the board's reward), **10%** of the time it's an **epic** instead (`LOOT.epicShare`).
   **Gear is looted, not dropped on the ground** (Steve, 2026-12-17): the green goes into the body of the last of the camp
   to fall, a rare elite's blue and an epic into the killer's own body, and you take them with **Loot** along with any

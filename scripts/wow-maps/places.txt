@@ -871,7 +871,7 @@ Den of Haal'esh
 Hellfire Basin - land
 Hellfire Citadel
 Honor Hold
-Honor Hold Mine - small
+Honor Hold Mine
 Invasion Point: Annihilator = The Legion Front
 The Legion Front
 Mag'har Grounds - land
@@ -899,7 +899,7 @@ Supply Caravan - small
 Temple of Telhamat
 Thornfang Hill - land
 Thrallmar
-Thrallmar Mine - small
+Thrallmar Mine
 Throne of Kil'jaeden
 Valley of Bones - land
 Void Ridge
@@ -1052,7 +1052,7 @@ Crystal Spine
 Cursed Hollow - land
 Daggermaw Canyon - land
 Death's Door
-Draenethyst Mine - more
+Draenethyst Mine
 Dragons' End - more
 Dragonspine Ridge - land
 Evergrove
@@ -1200,7 +1200,7 @@ Den of Dying = Temple City of En'kilah
 Echo Cove - sea
 Farshire
 Farshire Lighthouse - more
-Farshire Mine - more
+Farshire Mine
 Festering Pools - sea
 Fizzcrank Airstrip
 The Flood Plains - land
@@ -1234,7 +1234,7 @@ Taunka'le Village
 Temple City of En'kilah
 Transitus Shield
 Coldarra
-Unu'pe - more
+Unu'pe
 Valiance Keep
 Warsong Hold
 Winterfin Village
@@ -1276,7 +1276,7 @@ The Dark Defiance - sea
 Derelict Strand - land
 The Oblivion - sea
 Vengeance Landing
-Vengeance Lift = Vengeance Landing
+Vengeance Lift
 The Windrunner - sea
 The Broken Bluffs - land
 Caldemere Lake - sea
@@ -1288,7 +1288,7 @@ Valgarde
 Wyrmskull Village - more
 Ember Clutch
 Ember Spear Tower
-Excavation Lift - more
+Excavation Lift
 Explorers' League Outpost
 Falls of Ymiron - sea
 Frostblade Peak - land
@@ -1314,7 +1314,7 @@ Ivald's Ruin
 Lake Cauldros - sea
 Cauldros Isle
 Lydell's Ambush - small
-Midwall Lift - more
+Midwall Lift
 New Agamand
 Nifflevar
 North Spear Tower - more
@@ -1322,9 +1322,9 @@ Rivenwood - land
 Shield Hill = Valgarde
 Skorn
 Sorlof's Strand - land
-Westwind Lift - more
+Westwind Lift
 Steel Gate
-Stonewall Lift - more
+Stonewall Lift
 Thorvald's Camp - small
 The Twisted Glade - more
 The Vibrant Glade
@@ -1428,7 +1428,7 @@ Grizzlemaw
 Harkor's Camp - small
 Heart's Blood Shrine
 Heartwood Trading Post - more
-Hollowstone Mine - more
+Hollowstone Mine
 Prospector's Point - small
 The Path of Iron - land
 Rage Fang Shrine
@@ -1550,11 +1550,11 @@ Engine of the Makers
 The Frigid Tomb - more
 Frosthowl Cavern - more
 Gimorak's Den - more
-The Forlorn Mine - more
+The Forlorn Mine
 Frostfield Lake
 Frostgrip's Hollow - more
 Frosthold
-The Frozen Mine - more
+The Frozen Mine
 Grom'arsh Crash-Site
 The Howling Hollow - more
 Nidavelir
@@ -1747,7 +1747,7 @@ Amani Catacombs
 Thalassian Pass
 Thalassian Range - land
 Tranquillien
-Underlight Mines - more
+Underlight Mines
 Windrunner Spire
 Windrunner Village
 Zeb'Nowa

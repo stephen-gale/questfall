@@ -3018,7 +3018,7 @@ async function start() {
   setInterval(saveStats, 5000);
   setInterval(() => { if (!paused) keepRun(false); }, 10000);
 
-  // Fallen, as WoW: the run goes on. Release Spirit (a ghost at the zone's graveyard), run back to the corpse and
+  // Fallen, as WoW: the run goes on. Release Spirit (a ghost at the nearest graveyard), run back to the corpse and
   // Resurrect by it (the box over the screen's middle, driven by the state each frame).
   const died = () => {
     questCard.hidden = true;

@@ -42,6 +42,7 @@ import { Meteors } from './meteors';
 import { SkillFx } from './skillFx';
 import { SkillLooks, thrownLook, type Thrown, type Spot } from './skillLooks';
 import { bubbleMat, LIFTED, tint } from './glow';
+import { SpiritHealers } from './spiritHealer';
 import { HAZE, flashLight, updateLight, type Lamp } from './light';
 import { DARK, darkOf } from './halls';
 import { seaMat, wetSheet } from './water';
@@ -927,6 +928,7 @@ export class View {
   private bodies: Body[] = []; // (the dead left lying, oldest first)
   private fellAt = 0; // (when a thrown body last thudded down)
   private corpse: THREE.Object3D | null = null; // (a ghost's body, lying where it fell)
+  private healers: SpiritHealers; // (seen by the dead alone)
   private ghosted: Map<THREE.Mesh, THREE.Material | THREE.Material[]> | null = null; // (a ghost: its own materials, kept to put back)
   private sun!: THREE.DirectionalLight;
   private beams = new Map<number, THREE.Group>(); // items on the ground
@@ -1006,7 +1008,7 @@ export class View {
     // (level tags drawn before the game's font had loaded are redrawn once it has)
     void document.fonts?.ready.then(() => { this.tags.clear(); for (const v of this.enemies.values()) v.lvlKey = ''; });
     this.fx = new Fx(this.scene, this.camera, popLayer);
-    this.wildlife = new Wildlife(this.scene, this.fx.ripples); this.weather = new Weather(this.scene); this.prints = new Prints(this.scene);
+    this.wildlife = new Wildlife(this.scene, this.fx.ripples); this.weather = new Weather(this.scene); this.prints = new Prints(this.scene); this.healers = new SpiritHealers(this.scene);
     this.meteors = new Meteors(this.fx);
     this.looks = new SkillLooks(this.fx, () => this.player.root.position); this.skillFx = new SkillFx(this.scene, this.fx, this.looks, this.spot);
     this.warmer = new Warmer(this.renderer, this.scene, this.camera);
@@ -1646,7 +1648,7 @@ export class View {
         if (this.lastStep.walked > (p1.mounted ? 1.1 : 1.4) && cur.phase === 'fight') { this.lastStep.walked = 0; const k = zoneKind(cur.worldSeed), deck = onDeck(px, pz), g = deck ? 'town' : stepOf(k, cur.place); if (!deck) this.heelDust(g, px, pz, p1.mounted, wet); if (wet > 0.3) { sfx.wade(p1.mounted); if (!inTar(px, pz)) this.fx.drops(px, pz, p1.mounted ? 0.6 : 0.35, p1.mounted ? 7 : 4); } else if (p1.mounted) sfx.ridden(g, this.steed?.kind.foot ?? 'hoof'); else sfx.step(g, scapeOf(k, cur.place).echo); }
       } else { this.lastStep.x = px; this.lastStep.z = pz; }
     } else this.lastStep = { x: px, z: pz, walked: 0 };
-    this.ghostly(cur); this.playerShadow.visible = !this.ghosted && wet < SHADE_WET;
+    this.ghostly(cur); this.healers.update(cur.phase === 'ghost' ? zone(cur.worldSeed).graveyards ?? null : null, dt); this.playerShadow.visible = !this.ghosted && wet < SHADE_WET;
     this.lastDt = dt; this.animatePlayer(cur);
     if (this.twist?.fig !== this.player) { this.twist = new Twist(this.player); this.sheath = new Sheath(this.player); this.grip = new Grip(this.player.body); }
     this.twist.before(); this.grip!.before(); this.player.mixer.update(dt); this.twist.after(this.aside(cur), dt);
