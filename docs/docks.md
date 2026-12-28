@@ -10,11 +10,11 @@ Put a ship on the far side from the camera (north of its dock) where the water a
 
 | Kind | After | WoW picture |
 |---|---|---|
-| dock | the human lake and shore dock: dark red-brown boards, stout posts with sawn tops in pairs, a rowing boat | Lake Everstill, Southshore, The Decrepit Ferry, Steamwheedle Port |
-| wharf | a harbour's: the same, broader, lamps and cargo | Menethil Harbor, Theramore, Valiance Keep, Venture Bay, Onslaught Harbor |
+| dock | the human lake and shore dock: dark red-brown boards, stout posts with sawn tops in pairs, a rowing boat | Lake Everstill |
+| wharf | a harbour's: the same, broader, lamps and cargo | none that shows the dock itself (Menethil Harbor, Theramore, Valiance Keep...): from Lake Everstill's |
 | goblin | yellow boards, great round orange posts | Ratchet, Booty Bay |
-| elfdock | the Night Elves': grey boards, a gate with a sweeping roof (`_top`) | Auberdine, Feathermoon Ferry |
-| bamboo | the trolls': lashed cane, tusks, a dugout | Shadowprey Village, Revantusk Village, Echo Isles |
+| elfdock | the Night Elves': grey boards, a gate with a sweeping roof (`_top`) | Auberdine |
+| bamboo | the trolls': lashed cane, tusks, a dugout | the villages' own timber (Shadowprey Village); none close up of a dock |
 | tuskarr | painted hides on whalebone | Kamagua, Moa'ki Harbor, Unu'pe |
 | loch | dwarven: old boards, squat round stone posts | The Loch |
 
