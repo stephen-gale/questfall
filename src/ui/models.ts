@@ -234,7 +234,7 @@ export type FolkKey = RaceFolk | DressedFolk;
 /** The other Alliance races' heroes as quest givers (the races' figures without weapons: scripts/build-models.mjs). */
 type RaceFolk = `folk_${'knight' | 'rogue' | 'mage'}_${'dwarf' | 'gnome' | 'nightelf'}` | 'folk_mage_human';
 /** The townsfolk in medieval clothes (scripts/blender/townsfolk.py): an outfit on a race's figure. */
-type DressedFolk = `folk_${'man' | 'worker' | 'cook' | 'elder' | 'guard' | 'goodwife' | 'woman' | 'lady' | 'lass' | 'flyer' | 'flywoman' | 'northflyer' | 'greenflyer' | 'redflyer' | 'snowflyer' | 'argent' | 'argentwoman'}_${People}` | 'folk_guard_broken' | EbonFolk;
+type DressedFolk = `folk_${'man' | 'worker' | 'cook' | 'elder' | 'guard' | 'goodwife' | 'woman' | 'lady' | 'lass' | 'flyer' | 'flywoman' | 'northflyer' | 'greenflyer' | 'redflyer' | 'snowflyer' | 'argent' | 'argentwoman'}_${People}` | 'folk_guard_broken' | EbonFolk | `folk_${string}_${People}`;
 /** Death's Breach's: a race's own Knight, dressed by the game in the plate a Death Knight starts in (folk.ts). */
 type EbonFolk = `folk_ebon_${People}`;
 /** How tall each race's townsfolk stand (m): their heroes' heights. */
@@ -249,7 +249,7 @@ export function rareModel(kind: ModelKey, name: string, ghost = false, mane?: nu
   if (!RARE_KINDS.has(k)) { RARE_KINDS.set(k, kind); TINTS[k] = { from: TINTS[kind]?.from ?? kind, tex, ghost, mane }; }
   return k;
 }
-export const FOLK_HEIGHT: Record<string, number> = { dwarf: 1.6, gnome: 1.45, nightelf: 2.0, goblin: 1.5, highelf: 1.98, draenei: 2.2, broken: 2.0, orc: 1.95, troll: 2.1, tauren: 2.3, deathless: 1.85 };
+export const FOLK_HEIGHT: Record<string, number> = { dwarf: 1.6, gnome: 1.45, nightelf: 2.0, goblin: 1.5, highelf: 1.98, draenei: 2.2, broken: 2.0, orc: 1.95, troll: 2.1, tauren: 2.3, deathless: 1.85, naaru: 3.4 };
 const folkLoads = new Map<FolkKey, Promise<void>>();
 /** Load the townsfolk models a town needs (each once). */
 export function loadFolk(_base: string, keys: FolkKey[]): Promise<void> {
@@ -275,16 +275,17 @@ export const PROPORTIONS = { head: 0.65, tall: 1.06, slim: 0.9 };
 /** The build (physique.ts) of whoever stands on a player's body: a hero, a boss or a townsman. */
 const BODY = new Map(Object.entries(WEARS).flatMap(([body, l]) => l.map(k => [k, body] as const)));
 /** (a townswoman, by her dress) */
-const WOMAN = /^rogue|^mage|wife|woman|lady|lass/;
+const WOMAN = /^rogue|^mage|wife|woman|lady|lass|^(jaina|emma|archesonus|tyrande|magatha|sylvanas|anya|ishanah|liadrin|haris|vereesa|modera|breanni)$/;
 function builtAs(k: ModelKey): Build | null {
   const [, dress, people] = /^folk_([a-z]+)_([a-z]+)$/.exec(k) ?? [];
-  if (dress) return k === 'folk_guard_broken' ? null : buildOf(people, WOMAN.test(dress));
+  if (dress) return /_(broken|naaru)$|_jonathan_/.test(k) ? null : buildOf(people, WOMAN.test(dress));
   const h = heroOf(BODY.get(k) ?? k);
   return h && buildOf(h.race, h.woman, h.other);
 }
 /** Whose face it has (faces.ts): its people's. */
 const faced = (k: ModelKey, g: GLTF) => {
   const [, dress, people] = /^folk_([a-z]+)_([a-z]+)$/.exec(k) ?? [];
+  if (/_(broken|naaru)$|_jonathan_/.test(k)) return Promise.resolve(); // (no player's figure)
   if (dress) return dress === 'ebon' ? wearMask(g.scene, people) : wearMask(g.scene, people, WOMAN.test(dress), true);
   const body = BODY.get(k), h = heroOf(body ?? k);
   return h ? wearMask(g.scene, h.race, h.woman, !!body) : Promise.resolve();

@@ -1097,6 +1097,10 @@ const TOWNSFOLK = { human: ['man', 'worker', 'cook', 'elder', 'guard', 'goodwife
   // (each settlement its own people, Steve 2026-12-24: src/engine/peoples.ts)
   goblin: ['man', 'worker', 'cook', 'guard', 'woman', 'lass', 'goodwife', 'flyer', 'snowflyer'], draenei: ['man', 'elder', 'lady', 'woman', 'goodwife', 'flywoman', 'guard'], bloodelf: ['man', 'elder', 'guard', 'flyer', 'woman', 'lady', 'lass', 'goodwife'], highelf: ['man', 'elder', 'guard', 'lady', 'woman', 'flyer'],
   orc: ['man', 'worker', 'guard', 'woman', 'goodwife', 'flyer', 'argentwoman'], troll: ['man', 'worker', 'woman'], tauren: ['man', 'elder', 'guard', 'woman', 'goodwife', 'flyer', 'flywoman'], deathless: ['man', 'elder', 'guard', 'lady', 'goodwife', 'flyer'] };
+// The cities' leaders and well-known people (scripts/blender/cityfolk.py; who they are: src/engine/cityPeople.ts), a file each: mobs/cityfolk/folk_<name>_<race>.glb.
+const CITYFOLK = [...readFileSync('src/engine/cityPeople.ts', 'utf8').matchAll(/look: '(\w+)'/g)].map(m => m[1]);
+for (const k of CITYFOLK) MODELS[`folk_${k}`] = { src: `${process.env.MOBS ?? 'mobs'}/cityfolk/folk_${k}.glb`, clips: k === 'jonathan_human' ? ['Idle'] : ['Idle', 'Walking_A'] };
+MODELS.folk_geras_naaru = { src: mob('muru'), clips: ['Idle'] }; // (a naaru as M'uru is)
 MODELS.folk_guard_broken = { src: mob('broken'), clips: ['Idle', 'Walking_A'] }; // (Telaar's watchers)
 // The rare elites' bodies (scripts/blender/rares.py): each built as the mob it's of, with its clips. Only rarehyena is
 // in the game of that file's (rareogre and rareogrelord are oldhides.py's); the rest are kept aside (docs/rares.md). The second lot, all in the game, are new models

@@ -41,8 +41,8 @@ def man(name, race, fig, wear, body=(None, None, None, None), glow=(), light=Non
     def make():
         m, *_ = start(name.capitalize(), race, fig, light=light, **hero); wear(m)
         def paint(b):
-            sk = flesh(b); sl, tr, lg, hd = (sk if c is None else cloth(b, c) for c in body)
-            b.man = m; whole = coat(b, m, sl, tr, lg, hd)
+            b.man = m; sk = flesh(b); sl, tr, lg, hd = (sk if c is None else cloth(b, c) for c in body)
+            whole = coat(b, m, sl, tr, lg, hd)
             if split: whole = np.where((b.ax < split * (0.4 + 1.5 * np.clip(b.z - m.SP.z, 0, 1))) & (b.y < -0.03) & (b.z > m.SP.z) & (b.z < m.HD.z + 0.05), sk if under is None else cloth(b, under), whole)      # (open down the breast)
             if last: whole = last(b, m, whole)
             if seam: whole = mix(whole, cloth(b, seam), ss(0.022, 0.012, np.abs(b.ax - split * (0.4 + 1.5 * np.clip(b.z - m.SP.z, 0, 1)))) * ((b.y < -0.03) & (b.z > m.SP.z) & (b.z < m.HD.z)))

@@ -5,7 +5,7 @@ export interface LogDay { /** London's date, as 2026-12-27. */ day: string; line
 
 export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-28', lines: [
-    'Stormwind rebuilt after WoW\'s: its canals, nine districts, Cathedral, Keep and heroes',
+    'Stormwind rebuilt after WoW\'s, and leaders like Thrall, Sylvanas and Velen in every city',
     'Detailed new faces and hair for every race, rippling capes, and ability icons like WoW\'s',
     'Over 800 more mob camps where WoW has them, dungeons too; rare elites stay till slain',
     'Over 80 bridges, dungeons too, 28 docks with ships, lifts, signposts and graveyards',
