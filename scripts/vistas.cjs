@@ -72,7 +72,7 @@ for (const d of [OUT, path.join(ROOT, 'public/vistas')]) fs.mkdirSync(d, { recur
         };
         // The picture, and how far off everything in it is as another (white: 80 m or more): for the soft focus and haze.
         window.__shot = () => {
-          v.renderer.setPixelRatio(1.5);
+          v.renderer.setPixelRatio(1.5); v.flightNew(false, true); // (the game shows the flight master's wing again each frame)
           const c = v.shotCam, png = () => v.renderer.domElement.toDataURL('image/png').split(',')[1], z = v.renderer.getDrawingBufferSize(new T.Vector2()), rt = new T.WebGLRenderTarget(z.x, z.y); rt.depthTexture = new T.DepthTexture(z.x, z.y, T.UnsignedIntType);
           v.renderer.setRenderTarget(rt); draw(v.scene, c); v.renderer.setRenderTarget(null); draw(v.scene, c);
           const seen = png();

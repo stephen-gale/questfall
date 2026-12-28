@@ -133,7 +133,7 @@ def gate_(n):
 
 # ---- the Valley of Heroes ----
 # (Each hero's own body, face and armour from the game, stood as WoW's statue is by scripts/statues.mjs, and carved here: WoW's blue-grey stone, light and dark as their gear is, its gilding kept.)
-CARVED = [P('#434955', '#5a606c', 0.5, 0.2, var='#3c4250'), P('#565c6a', '#717784', 0.5, 0.2, var='#4e5462'), P('#6a707e', '#878d99', 0.5, 0.2, var='#606674')]; GILT = P('#a88430', '#d4ae50', 0.65, 0.2)
+CARVED = [P('#5e646f', '#757b87', 0.55, 0.2, var='#565c69'), P('#737985', '#8e949f', 0.55, 0.2, var='#6a707d'), P('#888e9a', '#a4aab4', 0.55, 0.2, var='#7e8490')]; GILT = P('#a88430', '#d4ae50', 0.65, 0.2)
 def carve(k, who, tall, tris=5200, stretch=1.12, plain=0.0):
     """The figure of `who`, `tall` m high; gives back where their hands and head are."""
     import json, colorsys, bpy; from mathutils.bvhtree import BVHTree
