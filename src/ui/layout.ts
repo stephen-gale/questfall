@@ -117,7 +117,7 @@ export const SLOTS = fan(ARC_IDS) as Record<ArcAbility, { x: number; y: number }
 /** The pop-ups: a second arc round the big button, outside the fan (Steve 2026-12-28), `gap` px off its rims and `apart` px
  *  off each other's (`size` across, their gold ring included in `REACH`). `from`: where it starts (degrees), so the first clears his
  *  target's frame on a phone; from there it goes down to the left. What has no room on it stands over it. */
-export const PROCS = { size: 56, gap: 8, apart: 6, from: 118.5 };
+export const PROCS = { size: 46, gap: 8, apart: 6, from: 118.5 };
 /** The round buttons in the other corner on a phone, with neither joystick nor arrow keys (style.css: #autorun, #hearth, #bagbtn):
  *  centres in px from the screen's bottom-left corner, above the safe area. */
 export const CORNER = { autorun: { x: EDGE.pad + 93, y: EDGE.floor + 30 }, hearth: { x: EDGE.pad + 30, y: EDGE.floor + 30 }, bagbtn: { x: EDGE.pad + 30, y: EDGE.floor + 98 } };
