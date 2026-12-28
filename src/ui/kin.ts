@@ -7,7 +7,7 @@
  *  kin.test.ts holds each to its body's bones, and to the version of it that it was built from (kin.json): change a body, and
  *  the test names everyone to be built again (scripts/kin.mjs). */
 export const WEARS: Record<string, string[]> = {
-  knight: ['enslavedservant', 'forgottenpeasant', 'deckhand', 'kirinvar', 'wyrmculthewer', 'tirisfalfarmer', 'deserter', 'dalaranworker', 'apothecary', 'falconer', 'dalronn', 'urom', 'eadric', 'alerius', 'bronjahm', 'zalaphil', 'spellscribe', 'azshir', 'deathsworn', 'forresten', 'minerjohnson', 'krastinov', 'alexei', 'willey', 'malor', 'galford', 'maleki', 'vishas', 'loksey', 'mograine', 'silverlaine', 'springvale', 'lorgusjett', 'dextren', 'fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletminer', 'scarletpeasant', 'valroth', 'guardhuman', 'bowhuman', 'arugal', 'bandit', 'banditmage', 'buccaneer', 'caliph', 'crusader', 'cultzealot', 'doane', 'durnholde', 'footpad', 'herod', 'inquisitor', 'lichking', 'naxcult', 'nothh', 'phantomman', 'razuvius', 'romullo', 'shadearan', 'thredd', 'trialknight', 'vancleeve', 'woodbandit', 'lieutenantdrake', 'skarloc'],
+  knight: ['mastrogonde', 'enslavedservant', 'forgottenpeasant', 'deckhand', 'kirinvar', 'wyrmculthewer', 'tirisfalfarmer', 'deserter', 'dalaranworker', 'apothecary', 'falconer', 'dalronn', 'urom', 'eadric', 'alerius', 'bronjahm', 'zalaphil', 'spellscribe', 'azshir', 'deathsworn', 'forresten', 'minerjohnson', 'krastinov', 'alexei', 'willey', 'malor', 'galford', 'maleki', 'vishas', 'loksey', 'mograine', 'silverlaine', 'springvale', 'lorgusjett', 'dextren', 'fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletminer', 'scarletpeasant', 'valroth', 'guardhuman', 'bowhuman', 'arugal', 'bandit', 'banditmage', 'buccaneer', 'caliph', 'crusader', 'cultzealot', 'doane', 'durnholde', 'footpad', 'herod', 'inquisitor', 'lichking', 'naxcult', 'nothh', 'phantomman', 'razuvius', 'romullo', 'shadearan', 'thredd', 'trialknight', 'vancleeve', 'woodbandit', 'lieutenantdrake', 'skarloc'],
   knight_bloodelf: ['convertedelf', 'lorthander', 'guardhighelf', 'bloodelf', 'bloodknight', 'champpaladin', 'demonhunter', 'gathios', 'kaelthas', 'leotheras', 'pathaleon', 'sanguinar', 'tactician', 'telonicus', 'thaladred', 'valanar', 'veras', 'zerevor', 'darkhan', 'selin', 'freywinn'],
   knight_deathless: ['scourgedfootman', 'unyieldingfootman', 'technician', 'visceri', 'falric', 'marduk', 'guarddeathless', 'gravewarden', 'deathknight', 'deathstalker', 'duskdoomsayer', 'gandling', 'heigann', 'helculer', 'marwyn', 'moroess', 'nathanos', 'plaguebrewer', 'putricide', 'teron'],
   knight_draenei: ['colosos', 'jurim', 'auchenai', 'maladaar'],
@@ -26,9 +26,10 @@ export const WEARS: Record<string, string[]> = {
   mage_orc: ['nagrandspirit', 'hellchanneler', 'hellwarder', 'pactwarlock'],
   mage_troll: ['voshgajin', 'velratha', 'sandtrollhexer', 'arlokk', 'hexx', 'witheredmistress'],
   mage_gnome: ['magegnome'],
-  rogue: ['syreian', 'argent'],
+  rogue: ['morgaine', 'syreian', 'argent'],
   rogue_nightelf: ['jedoga', 'jaelyne', 'tsuzee', 'illyanna', 'anacondra', 'duskzealot', 'nightelf'],
   rogue_dwarf: ['lana'],
+  rogue_deathless: ['eva'],
   rogue_bloodelf: ['sarannis'],
 };
 
@@ -57,7 +58,7 @@ export const KIN: Record<string, string[]> = {
   quilboar: ['jargba', 'ramtusk'],
   naga: ['sladran', 'kalithresh', 'karathress', 'najentus'],
   nerubian: ['anubarak'],
-  ogre: ['brogaz', 'margrom', 'skarr', 'omrogg', 'blackheart', 'gordokk', 'mugthul', 'rareogre'],
+  ogre: ['brogaz', 'margrom', 'logrosh', 'gorgonoch', 'mojo', 'cyclok', 'lordmagus', 'skarr', 'omrogg', 'blackheart', 'gordokk', 'mugthul', 'rareogre'],
   protodrake: ['razorscale'],
   deathwatcher: ['moragg'],
   colossus: ['ormorok', 'tavarok'],
@@ -65,7 +66,9 @@ export const KIN: Record<string, string[]> = {
   satyr: ['jerrikar', 'illhooff', 'satyrcaster', 'satyrrogue'],
   scalebane: ['drakkisath'],
   valkyr: ['svala', 'eydis', 'fjola'],
-  vrykul: ['skadi', 'skarvald', 'bjarngrim', 'ingvar', 'ironvrykul', 'tyrannus', 'vrykulseer', 'ymirjar', 'ymirjarseer', 'ymiron'],
+  worgen: ['marus'],
+  vrykulmaiden: ['vigdis'],
+  vrykul: ['jorfus', 'skadi', 'skarvald', 'bjarngrim', 'ingvar', 'ironvrykul', 'tyrannus', 'vrykulseer', 'ymirjar', 'ymirjarseer', 'ymiron'],
   wyrm: ['cyanigosa', 'eregos', 'halion', 'kalecgos', 'keristrasza', 'malygos', 'nefarion', 'onyxea', 'sartharion', 'vaelastrass'],
 };
 

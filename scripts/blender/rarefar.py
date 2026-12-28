@@ -257,5 +257,35 @@ def slab_wing(m, s, x):      # a flipper: long, flat and rounded, grey-blue with
     fs += [(3, 2, 1, 0), (12, 13, 14, 15)]; m.bits.add(vs, fs, WING, gs, bn)
 
 
+@form
+def jorfus():     # High Thane Jorfus: a Vrykul in dark blue plate lit from its seams, his face behind a dragon's mask with two tall banded horns, fur at knee and elbow, a runed blade
+    import northbosses as NB
+    from northbosses import plateman, boots
+    from northhalls import furtop
+    m = NB.stand('vrykul', 'Jorfus'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD; NB.visage(m, 1.2, at=(0, -0.06, 0.16), brow=0.8, eye=(0.032, 0.012, 0.013)); hp = m.hp; Z = lambda q: hp(0, 0, q).z; sym = NB.sym
+    # The mask: a cap, a long ridged muzzle down to the breast, a brow and a cheek each side, the horns rising from his temples.
+    K.lathe(m.bits, hp(0, 0.02, 0.0), V((0, 0.04, 1)), [(0, 0.19), (0, 0.215), (0.14, 0.205), (0.24, 0.13), (0.3, 0.0)], FIN, 'head', sides=12)
+    slab(m, sym([(0, Z(-0.42)), (0.075, Z(-0.33)), (0.15, Z(-0.1)), (0.18, Z(0.1)), (0.13, Z(0.24)), (0, Z(0.33))]), hp(0, -0.25, 0).y, hp(0, -0.08, 0).y, FIN, 'head', 0.82, 0.8); slab(m, sym([(0, Z(-0.36)), (0.035, Z(-0.28)), (0.05, Z(0.05)), (0.03, Z(0.3)), (0, Z(0.36))]), hp(0, -0.32, 0).y, hp(0, -0.2, 0).y, FIN, 'head', 0.7, 0.8)
+    for s in (1, -1):
+        m.ball(hp(0.085 * s, -0.245, 0.04), (0.045, 0.02, 0.018), MOUTH, 'head', g=0); tg(hp(0.03 * s, -0.25, 0.09), (1 * s, 0.25, 0.35), 0.2, 0.05, FIN, rings=5, bend=V((0, 0.4, 1)), bendk=0.5); [tg(hp((0.1 + 0.03 * k) * s, -0.2 + 0.05 * k, -0.12 - 0.02 * k), (0.5 * s, 0.1, -1), 0.17, 0.05, FIN, rings=4) for k in (0, 1)]
+        P = [hp(*p) for p in ((0.15 * s, 0.0, 0.12), (0.3 * s, -0.02, 0.18), (0.36 * s, -0.04, 0.4), (0.3 * s, -0.05, 0.68), (0.2 * s, -0.06, 0.9))]; pipe(m, [curve_(P, i / 14) for i in range(15)], lambda t: 0.1 * (1 - 0.88 * t ** 1.6), BONE, 'head', sides=8)
+        for t in (0.06, 0.34, 0.6): a, b_ = curve_(P, t), curve_(P, t + 0.05); ring_(m, a, b_ - a, 0.1 * (1 - 0.88 * t ** 1.6), LEATHER)
+    for s, x in SIDES:
+        plateman(m, x, s); u = bh(f'upperarm.{x}'); [m.shell(s, x, (ox, 0, oz), (0.27 * q, 0.3 * q, 0.13 * q), PLATE, 0.2 + 0.3 * i, 0.5, bone='chest') for i, (ox, oz, q) in enumerate(((0.02, 0.1, 1.05), (0.16, 0.02, 1.1), (0.28, -0.08, 0.95)))]
+        slab(m, [(u.x + a * s, u.z + c) for a, c in ((-0.12, 0.2), (0.02, 0.42), (0.2, 0.36), (0.42, 0.24), (0.34, 0.12), (0.0, 0.16))][::s], u.y - 0.16, u.y + 0.16, PLATE, 'chest', 0.85); [tg(u + V(((0.3 + 0.05 * k) * s, 0.17 * k, 0.1)), (1 * s, 0.35 * k, 0.15), 0.26, 0.085, PLATE, 'chest', sides=5) for k in (-1, 1)]
+        m.ball(u + V((0.13 * s, -0.27, 0.1)), (0.1, 0.045, 0.06), GLOW, 'chest', g=1); m.ball(u + V((0.05 * s, 0.0, 0.28)), (0.13, 0.13, 0.07), GLOW, 'chest', g=1); m.cuff(f'upperarm.{x}', 0.45, 1.0, 0.05, 0.05, PLATE, sides=8); furtop(m, f'upperarm.{x}', 0.95, 0.16, 0.06, 9); furtop(m, f'lowerleg.{x}', 0.3, 0.22, 0.07, 11)
+    # His breastplate's lit runes and the plate at his belt.
+    for a, b_ in (((0.05, 0.05), (0.03, -0.07)), ((0.13, 0.08), (0.1, -0.05)), ((0.21, 0.08), (0.2, -0.03))):
+        for s in (1, -1): p, q = (m.front(a[0] * s, CH.z + a[1]) or CH), (m.front(b_[0] * s, CH.z + b_[1]) or CH); pipe(m, [p + V((0, -0.02, 0)), p.lerp(q, 0.5) + V((0, -0.03, 0)), q + V((0, -0.02, 0))], lambda t: 0.018, GLOW, 'chest', sides=5)
+    m.belt(0.06, 0.15, PLATE, th=0.06); f = m.front(0, HP.z + 0.13) or HP; m.ball(f + V((0, -0.07, 0)), (0.11, 0.025, 0.045), GLOW, 'hips', g=1); boots(m, PLATE, 0.27, 0.13, 0.11)
+    hl = m.staff(-0.24, 0.16, 0.034, LEATHER); m.ball(hl(0, -0.27, 0), 0.05, METAL, 'hand.r'); m.blade(hl, [(-0.2, 0.2, 0.12), (-0.24, 0.24, 0.17), (-0.09, 0.09, 0.23)], PLATE, th=0.08); m.blade(hl, [(-0.1, 0.12, 0.2), (-0.13, 0.15, 0.5), (-0.12, 0.16, 0.95), (-0.17, 0.12, 1.2), (-0.02, 0.0, 1.5)], METAL, th=0.05); m.blade(hl, [(-0.05, 0.05, 0.28), (-0.06, 0.07, 0.6), (-0.05, 0.06, 1.0), (0, 0, 1.18)], WING, th=0.066)
+    def paint(b):
+        pl = b.metal(rgb(12, 20, 38), rgb(50, 76, 112)); pl = mix(pl, rgb(104, 142, 184) * b.occ, ss(0.9, 1.0, np.abs(np.sin(b.z * 15 + 1.2 * np.cos(b.ax * 9)))) * 0.55); vi = mix(rgb(40, 24, 96), rgb(150, 110, 240), ss(0.1, 0.8, np.sin(b.y * 60) * np.sin(b.x * 50)))
+        gr = b.metal(rgb(44, 42, 24), rgb(150, 146, 98)); gr = mix(gr, gr * 0.6, ss(0.5, 0.9, np.sin(b.z * 48)))
+        return b.layer(pl, ((LEGS, pl), (HEAD, pl * 0.5), (PLATE, pl), (FIN, gr), (MOUTH, rgb(10, 10, 14) * one(b)), (LEATHER, np.where(b.z < HP.z, pl, b.hide(rgb(38, 26, 18), rgb(112, 80, 52), rgb(176, 136, 92)) * b.occ)), (METAL, b.metal(rgb(70, 80, 90), rgb(222, 236, 236))), (BONE, mix(rgb(84, 92, 96), rgb(214, 224, 220), 0.25 + 0.75 * b.g) * b.occ), (FUR, b.fur(rgb(26, 26, 28), rgb(70, 70, 70), rgb(120, 122, 120))), (WING, vi), (GLOW, mix(rgb(30, 110, 235), rgb(120, 200, 255), b.g) * one(b)), (EYE, rgb(120, 210, 255) * one(b))))
+    m.paint(FORM, paint, glow=[GLOW], strength=0.7)
+def ring_(m, c, d, r, pid, h=0.07): NB_ring(m.bits, c, V(d).normalized(), r + 0.004, h, 0.022, pid, 'head', sides=11)
+from northkit import ring as NB_ring
+
 if __name__ == '__main__':
     for f in (sys.argv[-1].split(',') if sys.argv[-1] != 'all' else list(FORMS)): globals().__setitem__('FORM', f); FORMS[f]()

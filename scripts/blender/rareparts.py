@@ -177,7 +177,7 @@ def stripes(dark, light, n):
 def from_coats(kind, colours):
     """The kind's atlas by the parts its coats go by (PARTS, scripts/rares/coats.py), in these colours."""
     import importlib.util
-    f = os.path.join(R.HERE, '..', 'rares', 'coats.py'); s = importlib.util.spec_from_file_location('coats', f); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
+    f = os.path.join(R.HERE, '..', 'rares', 'coats.py'); sys.path.insert(0, os.path.dirname(f)); s = importlib.util.spec_from_file_location('coats', f); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
     rows = []
     for part, sets in m.PARTS[kind].items():
         if part in colours: rows += [(dict(hue=(a, b), sat=s_, val=v), tone(colours[part]), 1.05) for a, b, s_, v in sets]
@@ -238,6 +238,69 @@ def magus(skin, mark, orb):
             for a in range(n_): q = 2 * math.pi * (a + ring * .5) / n_; o = x * math.cos(q) + y * math.sin(q); K.blade_geo(R.part('gold'), R.swatches['gold'], t + d * .2 + o * .06, d + o * k, d.cross(o), L, .1, t=.035, bend=-o * L * .15 + d * L * .1, bones=hand, profile=(.4, .9, 1, .6, 0))
 
 
+def twohead(skin, cloth_, mark, bands=None, held=None, pads=None, eye='58b8e0'):
+    """The other two-headed ones: bare to the waist but for bound upper arms, an apron and painted coils on their arms, one crest
+    of horn between them; `held` what's in the hand (none: his fists), `pads` spiked shoulders."""
+    from_coats('ogremage', dict(skin=skin, cloth=cloth_)); R.swatch('mark', mark, mark); R.swatch('band', bands or cloth_, tone(bands or cloth_)[2], rim='d8d0c0')
+    # The ordinary one's bone across the chest, his mace and its spikes, the cuffs at his wrists, and all but one eye and a stub of
+    # horn on his left head: that one is a cyclops.
+    def off(lo, hi):
+        if -.5 < lo.x < -.2 and .3 < hi.x < .5 and 1.0 < lo.z < 1.2 and 2.0 < hi.z < 2.2 and hi.z - lo.z > .8: return None
+        if hi.x < -1.45 and lo.y < -.7: return None
+        if lo.x > .1 and hi.x < .4 and (2.14 < lo.z and hi.z < 2.21 or lo.z > 2.34 and hi.z > 2.5): return None
+        return None if min(abs(lo.x), abs(hi.x)) > .93 and max(abs(lo.x), abs(hi.x)) < 1.42 and .4 < hi.y - lo.y < .7 else 0
+    islands(off)
+    R.swatch('eyeball', eye, eye); R.swatch('horn', '5c3420', 'dcc8a0'); h = R.front(.235, 2.205); K.ball(R.part('eyeball'), R.swatches['eyeball'], tuple(h.p + V(0, .014, 0)), .05, {'head': 1.0}, rings=5, sides=10); K.ball(R.part('dark'), R.swatches['mark'], tuple(h.p + V(0, -.022, 0)), .017, {'head': 1.0}, rings=4, sides=8)
+    B.horn(R.part('horn'), R.swatches['horn'], [(.235, -.24, 2.36), (.235, -.24, 2.42), (.235, -.22, 2.47)], .055, {'head': 1.0}, sides=8)
+    rgb = lambda h: np.array(R.rgb(*(int(h[i:i + 2], 16) for i in (0, 2, 4)))); tones = tone(skin); ink, ramp_ = rgb(mark), [rgb(tones[0]), rgb(skin), rgb(tones[-1])]
+    step = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+    def skin_(P, N, C, B):      # the bare skin from the belt up, painted afresh: folds and paps, coils and a row of teeth on each arm
+        x, y, z = P.T; ax = np.abs(x); arm = np.char.find(B.astype(str), 'arm') >= 0; on = (arm & (ax < 1.45)) | np.isin(B, ('spine', 'chest')) | ((B == 'hips') & (z > 1.05)); front = N[:, 1] < -.1
+        lit = .55 + .28 * N[:, 2] - .1 * N[:, 1]; line = lambda d, w: step(w, 0, np.abs(d)); body = front & (ax < .55) & ~arm
+        lit = lit - body * (.3 * line(z - 1.6 + .12 * np.cos(ax * 9), .035) + .2 * line(x, .025) * step(1.3, 1.4, z) + .22 * line(z - 1.3 + .1 * ax, .025) * step(.42, .3, ax) + .16 * line(z - 1.44, .02) * step(.3, .2, ax) + .5 * step(.035, .015, np.hypot(x, z - 1.16)))
+        c = np.where((lit < .5)[:, None], ramp_[0] + (ramp_[1] - ramp_[0]) * np.clip(lit * 2, 0, 1)[:, None], ramp_[1] + (ramp_[2] - ramp_[1]) * np.clip(lit * 2 - 1, 0, 1)[:, None])
+        u, v = ax - .8, y + .05; q = np.maximum(np.abs(u), np.abs(v)); turn = ((q / .17 * 2.2 - np.arctan2(v, u) / (2 * math.pi)) % 1); coil = arm & (N[:, 2] > .15) & (q < .17) & (turn < .45)
+        teeth = arm & (N[:, 2] > -.2) & (z > 1.7) & (ax > .53) & (ax < .61) & (np.abs(((np.arctan2(N[:, 1], N[:, 2]) * 1.6) % 1) - .5) < (.61 - ax) / .08 * .42)
+        c[coil | teeth] = c[coil | teeth] * .15 + ink * .85
+        if pads:                # a cloth of dark hide over his breast, ragged below and streaked with red, and the like on his hips
+            jag = 1.56 + .1 * np.abs(np.sin(x * 11)) + .16 * ax; chest = ~arm & (z > jag); flame = np.abs(np.sin(x * 22 + 1.5 * np.sin(z * 14))) > .82
+            c[chest] = (rgb('30080c') * (.6 + .6 * lit[:, None]))[chest]; f_ = chest & flame & front & (z < 1.86) & (z > jag + .03); c[f_] = rgb('e0281c')
+        out = np.where(on[:, None], c, C)
+        if pads: leg = np.isin(B, ('upperleg.l', 'upperleg.r')) & (z > .66 + .05 * np.sin(x * 25)) & (y > -.6); out[leg] = rgb('30080c'); g = leg & (np.sin(x * 34 + 3 * np.sin(z * 22)) > .55); out[g] = rgb('e0281c')
+        return out
+    R.byplace(skin_); R.swatch('pale', 'a09c98', 'ece6da')
+    for s in BOTH:             # one broad cloth bound round each forearm, pale at both its edges
+        for sw, a, b, d in (('pale', .99, 1.07, .045), ('band', 1.06, 1.27, .03), ('pale', 1.26, 1.34, .045)):
+            cloth(sw, lambda p: a - .08 < p.x * s < b + .08, lambda p: ((abs(p.x) - a) / (b - a), .5), d, planes=(((s * a, 0, 0), (s, 0, 0)), ((s * b, 0, 0), (-s, 0, 0))))
+    hand = {'handslot.r': 1.0}; t = V(-1.66, -.05, 1.6); d = V(0, -1, -.1).normalized(); x = V(1, 0, 0); y = d.cross(x)
+    rod_ = lambda sw, a, b, r: K.tube(R.part(sw), R.swatches[sw], [t + d * (a + (b - a) * k / 4) for k in range(5)], [r] * 5, hand, sides=8)
+    if held == 'maul':     # a stone head, four-square, bound with iron on a long haft
+        R.swatch('wood', '2c1c10', '7c5430', bands=5); R.swatch('stone', '4c4c50', 'b4b0a8'); R.swatch('iron', '1c1c22', '74747c'); rod_('wood', -.45, 1.0, .045)
+        for q in (-1, 1):
+            for j, (r, L) in enumerate(((.2, .16), (.15, .3))): K.tube(R.part('stone'), R.swatches['stone'], [t + d * 1.0, t + d * 1.0 + y * q * L], [r, r * .92], hand, sides=5 + j)
+        for a in range(4): o = x * math.cos(a * math.pi / 2) + d * math.sin(a * math.pi / 2); R.spike('stone', R.Hit(t + d * 1.0 + o * .15, o, hand), .16, .08, sides=4)
+        R.ring('iron', t + d * .84, t + d * .92, .07, .07, hand)
+    elif held:             # a staff or a mace of red wood, its head alight
+        long = held == 'staff'; R.swatch('wood', '3c0c0c', 'a83c30', bands=6); R.swatch('gold', '5c3c14', 'c89c54'); R.glow('coal', (1, .22, .12), .9); rod_('wood', -.95 if long else -.3, .85 if long else .5, .045 if long else .04); q = .9 if long else .56
+        for a in range(5): o = x * math.cos(a * 1.257) + y * math.sin(a * 1.257); B.horn(R.part('wood'), R.swatches['wood'], [t + d * (q - .1) + o * .05, t + d * (q + .08) + o * .16, t + d * (q + .28) + o * .08], .045, hand, sides=5)
+        K.ball(R.part('coal'), R.swatches['coal'], tuple(t + d * (q + .08)), .12, hand, rings=6, sides=10); R.ring('gold', t + d * (q - .16), t + d * (q - .08), .07, .08, hand)
+    if pads:               # shoulders of dark red plate, three pale blades swept up off each, a gold boss before, a violet scarf hanging under
+        R.swatch('hide', '2c080c', '7c1c20', rim='c82c20'); R.swatch('blade', '58707c', 'dcecec'); R.swatch('gold', '5c4c20', 'd4bc78'); R.swatch('scarf', '3c1438', '84306c', bands=4)
+        for s in BOTH:
+            w = {'upperarm' + SIDE[s]: .5, 'chest': .5}; c = V(s * .6, -.05, 1.9); dome('hide', c, .4, 1.35, w, 1.05, .72)
+            for a, L in ((-.75, .32), (0, .42), (.75, .32)):
+                for k, up in ((0, .25), (1, .95)):
+                    if k and a: continue
+                    o = V(s * math.cos(a), math.sin(a), up).normalized(); B.horn(R.part('blade'), R.swatches['blade'], [c + V(o.x * .33, o.y * .33, .06 + .12 * k), c + V(o.x * (.33 + L * .5), o.y * (.33 + L * .5), .08 + .14 * k + L * up * .4), c + V(o.x * (.3 + L), o.y * (.33 + L), .2 + .14 * k + L * up)], .1, w, sides=6)
+            K.ball(R.part('gold'), R.swatches['gold'], tuple(c + V(-s * .1, -.38, -.02)), .1, w, rings=5, sides=6)
+            sheet('scarf', lambda u: (s * (.4 + .13 * u), -.44, 1.84), lambda u: (s * (.42 + .16 * u), -.62, 1.12 + .2 * u), 0, 0, lambda p, v: {'chest': 1.0}, folds=2, nu=8, nv=6)
+
+
+def logrosh(): twohead('3c4860', '5c1c4c', '2c3444', pads=True, eye='ff3018')
+def gorgonoch(): twohead('c49848', '24407c', '1c8490', held='maul')
+def mojo(): twohead('b04834', '283c74', '2c1c3c', held='staff')
+def cyclok(): twohead('6c8486', '3c2434', '34303c')
+def lordmagus(): twohead('c8a454', '1c3884', '1c7c8c', held='mace')
 def brogaz(): magus('d8cfb8', 'b85c30', 'mace')
 def margrom(): magus('7c94a0', '34485c', 'staff')
 
@@ -587,6 +650,66 @@ def rippa():
             for q in nodes: q.image = ni
 
 
-HOST = dict(rippa='frenzy', emissary='nagacaster', brogaz='ogremage', margrom='ogremage', skarr='rareogre', jerrikar='satyr', okrek='arakkoamage', firebird='vulture', kraator='infernal', behemoth='diretroll', sludge='bogbeast', meshlok='bogbeast', verek='plaguehound', fulgorge='jormungar', nuramoc='chimaera', lochcroc='crocolisk')
+def marus():     # Marus, on the worgen: his coat pale blue-grey and his mane black; a striped waistcoat, ragged breeches, a great curved blade
+    from_coats('worgen', dict(fur='7c94b4', cloth='6c6034', leather='4c3824'))
+    # The ordinary one's gold: its rings at the arm and shin, its apron and belt, the claws at its elbows.
+    def off(lo, hi):
+        if lo.x * hi.x > 0 and .88 < min(abs(lo.x), abs(hi.x)) and max(abs(lo.x), abs(hi.x)) < 1.37 and 1.5 < lo.z: return None
+        if lo.z > .1 and hi.z < .5 and .2 < hi.x - lo.x < .3 and hi.y - lo.y < .3: return None
+        return None if lo.x < -.15 and hi.x > .15 and .2 < lo.z < 1.1 and hi.z < 1.17 else 0
+    islands(off)
+    R.coat((dict(sat=(0, .16), val=(.35, 1)), ('0c0c14', '20222e', '3c4052', '646a80'), 1.0), only=['Worgen']) if False else None
+    def dark(P, N, C, B):     # the mane, by where it grows: over the head and down the spine
+        x, y, z = P.T; m = (np.abs(x) < .19) & ((z > 1.93) & np.isin(B, ('head',)) & (np.hypot(x / .13, (z - 2.1) / .14) < 1.4) & (y < -.1) & ((np.abs(x) < .05) | (z > 1.99)) | np.isin(B, ('chest', 'spine')) & (y > .02) & (np.abs(x) < .17)); v = C.max(1)
+        out = C.copy(); out[m] = (np.array(R.rgb(26, 28, 40))[None] * (.5 + 1.1 * v[:, None]))[m]; return out
+    R.byplace(dark); R.swatch('vest', '3c3818', '8c8448', bands=5); R.swatch('rag', '1c120c', '64462c', bands=3); R.swatch('wrap', '1c1410', '5c4634', bands=5); R.swatch('steel', '5c6c74', 'd4e4e4', rim='f4fcfc'); R.swatch('gold', '6c4c14', 'd8b04c'); R.swatch('haft', '3c2c20', 'a48c74', bands=7)
+    # The waistcoat, open at the neck, a belt under it with its buckle.
+    cloth('vest', lambda p: 1.1 < p.z < 1.98 and abs(p.x) < .55 and not (p.y < -.2 and p.z > 1.72 - .5 * abs(p.x)), lambda p: (.5 + p.x / 1.0, (p.z - 1.1) / .9), .045, planes=(((0, 0, 1.12), (0, 0, 1)), ((.5, 0, 0), (-1, 0, 0)), ((-.5, 0, 0), (1, 0, 0))), bones=('hips', 'spine', 'chest', 'upperarm.l', 'upperarm.r'))
+    band('wrap', (0, 0, 1.1), .05, {'hips': 1.0}, .05); h = R.front(0, 1.1); K.ball(R.part('gold'), R.swatches['gold'], tuple(h.p + V(0, -.07, 0)), .06, {'hips': 1.0}, rings=5, sides=8)
+    # Breeches torn off at the thigh.
+    for s in BOTH:
+        b_ = ('hips', 'upperleg' + SIDE[s]); cloth('rag', lambda p: .62 < p.z < 1.12 and p.x * s > -.02, lambda p: (.5 + p.y / .7, (p.z - .6) / .5), .05, planes=(((0, 0, .7), (0, 0, 1)),), bones=b_)
+        for a in np.linspace(0, 2 * math.pi, 8)[:7]: o = V(math.sin(a), -math.cos(a), 0); h = R.round_((s * .27, 0, .74), tuple(o)); h and R.spike('rag', R.Hit(h.p + o * .03, (o * .3 + V(0, 0, -1)).normalized(), {'upperleg' + SIDE[s]: 1.0}), .2, .1, sides=4)
+        cloth('wrap', lambda p: 1.0 < p.x * s < 1.4 and p.z > 1.4, lambda p: ((abs(p.x) - 1.0) / .3, .5), .035, planes=(((s * 1.06, 0, 0), (s, 0, 0)), ((s * 1.3, 0, 0), (-s, 0, 0)))); band('wrap', (s * .28, .02, .32), .075, {'lowerleg' + SIDE[s]: 1.0}, .03, 16, .3)
+    hand = {'handslot.r': 1.0}; t = V(-1.75, -.12, 1.62); d = V(0, -1, -.05).normalized(); up = V(0, 0, 1); side = d.cross(up)
+    K.tube(R.part('haft'), R.swatches['haft'], [t + d * q for q in np.linspace(-.55, .95, 7)], [.045] * 7, hand, sides=8); [R.ring('gold', t + d * q, t + d * (q + .07), .055, .06, hand) for q in (.6, .9)]
+    # The blade: standing off the haft's end, curved back on itself like a reaper's.
+    P = [t + d * .78 - up * .04, t + d * .86 - up * .4, t + d * .8 - up * .78, t + d * .6 - up * 1.1, t + d * .34 - up * 1.32]; W = [.15, .17, .16, .11, .01]; vs, fs, uv = [], [], []
+    for p, w, q in zip(P, W, range(5)):
+        g = (P[min(q + 1, 4)] - P[max(q - 1, 0)]).normalized(); o = g.cross(side).normalized(); vs += [p - o * w, p + side * .03, p + o * w, p - side * .03]
+    for q in range(4):
+        for k in range(4): a, b = q * 4 + k, q * 4 + (k + 1) % 4; fs.append((a, b, b + 4, a + 4)); uv.append([K.swatch_uv(R.swatches['steel'], .5, (1 if i % 2 else .1)) for i in (k, (k + 1) % 4, (k + 1) % 4, k)])
+    fs.append((3, 2, 1, 0)); uv.append([K.swatch_uv(R.swatches['steel'], .5, .5)] * 4); R.part('steel').add(vs, fs, uv, [hand] * len(vs))
+
+
+def vigdis():     # Vigdis, on the Vrykul maiden: a deep brown hood with a pale roll at its edge, laced sleeves, breeches, a bow and its quiver
+    from_coats('vrykulmaiden', dict(leather='5c3018'))
+    def off(lo, hi):     # (her tail of hair and plaits, the sword and the shield)
+        if lo.y > .06 and lo.z > 1.5 and hi.z < 2.3: return None
+        if hi.x - lo.x < .12 and 1.3 < lo.z < 1.95 and hi.z < 1.99 and hi.y < -.03 and .07 < min(abs(lo.x), abs(hi.x)) < .2: return None
+        return None if lo.x * hi.x > 0 and (max(abs(lo.x), abs(hi.x)) > .83 or hi.x - lo.x < .06 and lo.x > .55 and hi.y - lo.y < .06) else 0
+    islands(off)
+    def hose(P, N, C, B):
+        m = np.isin(B, ('upperleg.l', 'upperleg.r', 'lowerleg.l', 'lowerleg.r')) & (P[:, 2] > .3) & (P[:, 2] < .95); arm = np.char.find(B.astype(str), 'upperarm') >= 0; v = C.max(1)[:, None]; out = C.copy()
+        out[m] = (np.array(R.rgb(78, 72, 72))[None] * (.45 + .7 * v))[m]; out[arm] = (np.array(R.rgb(150, 120, 84))[None] * (.4 + .7 * v) * (.75 + .25 * (np.sin(P[:, 0] * 70) > 0))[:, None])[arm]; return out
+    R.byplace(hose); R.swatch('sleeve', '5c4424', 'b8925c', bands=6)
+    for s in BOTH: cloth('sleeve', lambda p: .3 < p.x * s < .68, lambda p: ((abs(p.x) - .3) / .35, .5), .02, planes=(((s * .6, 0, 0), (-s, 0, 0)),), bones=('upperarm' + SIDE[s], 'lowerarm' + SIDE[s]))
+    R.swatch('hood', '30100c', '8c3c24'); R.swatch('roll', '6c3c1c', 'd49c5c'); R.swatch('bow', '3c200c', 'a87038', bands=5); R.swatch('string', 'b8a888', 'f0e4c8'); R.swatch('feather', '6c1c10', 'd86c3c')
+    w = {'head': 1.0}; c = V(0, 0, 1.9)
+    vs, fs, uv = [], [], []; n, k = 9, 11     # the hood: a shell from brow to nape, its two edges meeting under the chin
+    for i in range(n):
+        u = i / (n - 1); y = -.2 + .42 * u; r = .19 - .03 * abs(u - .45) - .12 * max(0, u - .7) / .3
+        for j in range(k): a = math.pi * (-.86 + 1.72 * j / (k - 1)); vs.append(V(math.sin(a) * r * 1.02, y + .05 * max(0, -math.cos(a)) , 1.91 + math.cos(a) * r * (1.14 if math.cos(a) > 0 else 1.35)))
+    for i in range(n - 1):
+        for j in range(k - 1): a = i * k + j; fs.append((a, a + 1, a + k + 1, a + k)); uv.append([K.swatch_uv(R.swatches['hood'], .5, .85 - .5 * q / n) for q in (i, i, i + 1, i + 1)])
+    m0 = len(fs); fs += [tuple(reversed(f)) for f in fs]; uv += [list(reversed(q)) for q in uv[:m0]]; R.part('hood').add(vs, fs, uv, [w] * len(vs)); K.tube(R.part('roll'), R.swatches['roll'], vs[:k], [.026] * k, w, sides=6)
+    for s in BOTH: K.tube(R.part('hood'), R.swatches['hood'], [(s * .2 * math.sin(a), .02 - .17 * math.cos(a), 1.72 + .04 * -math.cos(a)) for a in np.linspace(0, math.pi, 10)], [.055] * 10, {'chest': 1.0}, sides=7)
+    hand = {'handslot.l': 1.0}; g = R.hand('l') if hasattr(R, 'hand') else V(1.0, -.03, 1.54); P = [(-.2, .95), (.02, .78), (.1, .45), (.02, 0), (.1, -.45), (.02, -.78), (-.2, -.95)]; Q = [g + V(a, -b, 0) for a, b in P]
+    K.tube(R.part('bow'), R.swatches['bow'], Q, [.016, .03, .036, .04, .036, .03, .016], hand, sides=7); K.tube(R.part('string'), R.swatches['string'], [Q[0], Q[-1]], [.008, .008], hand, sides=4); K.tube(R.part('roll'), R.swatches['roll'], [g + V(.02, .1, 0), g + V(.02, -.1, 0)], [.05, .05], hand, sides=8)
+    b = {'chest': 1.0}; q0, q1 = V(-.16, .24, 1.2), V(.14, .24, 1.75); d = (q1 - q0).normalized(); K.tube(R.part('bow'), R.swatches['bow'], [q0, q0.lerp(q1, .5), q1], [.06, .075, .085], b, sides=9)
+    for a in range(5): o = V(.045 * math.cos(a * 1.257), .045 * math.sin(a * 1.257), 0); R.spike('feather', R.Hit(q1 + o - d * .02, d, b), .26, .035, sides=4)
+
+
+HOST = dict(rippa='frenzy', emissary='nagacaster', brogaz='ogremage', margrom='ogremage', logrosh='ogremage', gorgonoch='ogremage', mojo='ogremage', cyclok='ogremage', lordmagus='ogremage', skarr='rareogre', jerrikar='satyr', okrek='arakkoamage', firebird='vulture', kraator='infernal', behemoth='diretroll', sludge='bogbeast', meshlok='bogbeast', verek='plaguehound', fulgorge='jormungar', nuramoc='chimaera', lochcroc='crocolisk', marus='worgen', vigdis='vrykulmaiden')
 if __name__ == '__main__':
     src, out, n = sys.argv[1:4]; R.open_mob(f'{src}/{HOST[n]}.glb', n); globals()[n](); R.done(out)

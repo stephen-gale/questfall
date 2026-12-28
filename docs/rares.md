@@ -19,13 +19,14 @@ Pirates' Day; ours is there all year. Rippa is the frenzy in his own colours (`r
 **The second look** (2026-12-28, after Steve found other mobs "missing a lot of detail"): all 56 set again beside large pictures as the game draws them, and 31 rebuilt or dressed anew: 16 people whose clothes hung round them like a barrel, and 15 that had been only recoloured.
 
 **Each was set beside its picture** before it went in. What still differs, all of it shape and not colour:
-- People (the Crimson and Shadowforged, bandits, foremen, cultists) wear their kind's outfit in the right colours, not their own: Highlord Mastrogonde has a hood he lacks in WoW,
-  Morgaine the Sly and Vigdis the War Maiden are closest to the ordinary bandit and shield-maiden, High Thane Jorfus shows his face.
-- The two-headed ogres, armoured ogres and gnolls carry their kind's weapon and armour. Terrowulf Packlord lacks his black mane.
-- Tabby big cats (Loque'nahak, Duskstalker) are striped where WoW's are spotted.
-- Drakes and wind serpents have one colour of wing where WoW's shade from one to another.
-- Warp stalkers lack WoW's yellow-green patches, ravagers' claws are the colour of the body, and the war boars' steel is one pattern where WoW has three.
-- Dwarves keep the ironguard's helm and tankard; Watcher Eva, Marus and the like carry their kind's weapon, not their own.
+- People (the Crimson and Shadowforged, bandits, foremen, cultists) wear their kind's outfit in the right colours, not their own; dwarves keep the ironguard's helm and tankard.
+- Armoured ogres and gnolls carry their kind's weapon and armour.
+- Warp stalkers' eyes are white where WoW's are red or yellow, and the war boars' steel is one pattern where WoW has three.
+- Vigdis stands where WoW's rides a drake. Zalaphil and the Dalaran Spellscribe fight both sides where WoW's fight one.
+
+**Mended 2026-12-28** (Steve: "Why not do the rest that are off?"): eleven more given bodies of their own (the five two-headed ogres, `twohead` in `rareparts.py`; Marus and Vigdis there too; Mastrogonde, Eva and Morgaine
+in `raremen.py`; Jorfus in `rarefar.py`), Skarr, Kraator, the Loch Crocolisk, Behemoth and Firebird built again, ghosts drawn see-through (`haunt`, `src/ui/models.ts`), and thirty coats painted by where each speck lies on the body
+(spots, stripes, wings that shade off: a row in `PATTERNS`, `scripts/rares/patterns.py`; `node scripts/atlas.mjs <dir> <body>@` writes the map it reads).
 
 **Bodies built for them** (`scripts/blender/`): `rarehounds.py` (fox, mastiff, core hound), `rarebugs.py` (tarantula, shale spider, bone spider, silithid colossus),
 `rarebeasts.py` (beetle, bone raptor, eagle, mana wyrm, clockwork squirrel and rabbit), `rarewar.py` (war boar, felsteed), `rarefolk.py` (anubisath, eredar, war machine,
@@ -99,7 +100,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | plains | Narg the Taskmaster | Narg the Taskmaster | kobold | kobold | grey-brown fur, blue clothes, pink snout, candle pack |
 | plains | Gug Fatcandle | Gug Fatcandle | kobold | kobold | red-brown clothes, bright pink snout, candle pack |
 | plains | Mother Fang | Mother Fang | tarantula | spider | thin legs, brown all over |
-| plains | Morgaine the Sly | Morgaine the Sly | woodbandit | woodbandit | dark brown leathers, red mask |
+| plains | Morgaine the Sly | Morgaine the Sly | woodbandit | morgaine | a Human woman, long black hair, a red kerchief, dark leathers, a dagger |
 | plains | Thuros Lightfingers | Thuros Lightfingers | woodbandit | woodbandit | ochre and brown leathers, red mask, steel shoulders |
 | plains | Gruff Swiftbite | Gruff Swiftbite | gnoll | gnoll | orange-red crest and back, grey face and arms, spotted |
 | plains | Fedfennel | Fedfennel | gnoll | gnoll | slate grey, blue-black crest |
@@ -119,9 +120,9 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | haunted | Naraxis | Naraxis | spider | spider | black legs, a bright green head and body |
 | haunted | Eliza | Eliza | zombie | banshee | pale blue gown |
 | haunted | Marina DeSirrus | Marina DeSirrus | woodbandit | woodbandit | grey-blue waistcoat and jeans |
-| haunted | Marus | Marus | worgen | worgen | blue-grey fur, green waistcoat |
+| haunted | Marus | Marus | worgen | marus | pale blue-grey fur, a black mane, a striped waistcoat, ragged breeches, a great curved blade |
 | haunted | The Unknown Soldier | The Unknown Soldier | minion | brute | blue and gold, old bone |
-| haunted | Watcher Eva | Watcher Eva | zombie | deathstalker | brown and black leathers, orange trim |
+| haunted | Watcher Eva | Watcher Eva | zombie | eva | a Forsaken woman, dark green hair, a red hide over ragged scale, a runed sword and a lantern |
 | haunted | Lightning Paw | Lightning Paw | wolf | rarefox | grey-violet fox |
 | haunted | Carved One | Carved One | zombie | rarecarvedone | a browned jack-o'-lantern alight within, on a thin twisted stalk, thorned withies for arms |
 | westfall | Brack | Brack | murloc | murloc | silver-lilac skin, violet fins |
@@ -219,7 +220,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | hillsbrad | Alitus | Alitus | bear | rareeagle | tan and straw |
 | alterac | Gravis Slipknot | Gravis Slipknot | footpad | footpad | black plate, orange mask |
 | alterac | Jimmy the Bleeder | Jimmy the Bleeder | footpad | footpad | black leathers, orange mask |
-| alterac | Lo'Grosh | Lo'Grosh | ogre | ogremage | two heads, slate-blue skin, black and crimson clothes |
+| alterac | Lo'Grosh | Lo'Grosh | ogre | logrosh | two heads, one a cyclops, slate skin, spiked dark red shoulders, a ragged hide streaked red on breast and hips, violet cloth, no weapon |
 | alterac | Skhowl | Skhowl | yeti | yeti | black fur, brown chest and hands |
 | alterac | Araga | Araga | lioness | lioness | tan, cream chest and paws |
 | alterac | Cranky Benj | Cranky Benj | turtle | turtle | orange-brown hide, teal spiked shell, cream rim |
@@ -338,7 +339,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | badlands | 7:XT | 7:XT | wargolem | rarerammachine | dark blue steel, pale plates: a peaked head with one yellow eye, a barrel on each shoulder, claws |
 | badlands | Siege Golem | Siege Golem | wargolem | wargolem | blue-black stone, teal runes |
 | searinggorge | Faulty War Golem | Faulty War Golem | wargolem | wargolem | red stone, pink runes |
-| searinggorge | Highlord Mastrogonde | Highlord Mastrogonde | duskzealot | duskdoomsayer | dark plum robe, a green-tipped spear |
+| searinggorge | Highlord Mastrogonde | Highlord Mastrogonde | duskzealot | mastrogonde | red-brown hair and beard, violet shoulders edged gold, a plum robe with an olive front, a spear with a green stone at each end |
 | searinggorge | Rekk'tilac | Rekk'tilac | tarantula | spiderlurker | molten: orange fire, black cracks |
 | searinggorge | Scald | Scald | golemling | golemling | yellow-orange fire, a black tail |
 | searinggorge | Slave Master Blackheart | Slave Master Blackheart | ironguard | ironguard | black plate edged blood red, one white shoulder |
@@ -353,7 +354,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | searinggorge | Shleipnarr | Shleipnarr | golemling | rarefelsteed | a felsteed: black-brown, black mane, hooves, eyes and nostrils on fire |
 | searinggorge | The Behemoth | The Behemoth | wargolem | behemoth | stone-pale skin mottled teal, bronze and brown straps, long tusks |
 | peaks | Deathmaw | Deathmaw | worg | worg | brown-tan, a dark back |
-| peaks | Gorgon'och | Gorgon'och | ogre | ogremage | two heads, yellow-tan skin, blue cloth |
+| peaks | Gorgon'och | Gorgon'och | ogre | gorgonoch | two heads, one a cyclops, yellow skin, teal coils on the arms, blue cloth edged pale, a stone maul |
 | peaks | Hahk'Zor | Hahk'Zor | ogre | rareogre | pale green-white skin and a blue-grey face, blue steel plate rimmed in bronze |
 | peaks | Gruklash | Gruklash | orc | orc | brown skin, blood-red armour |
 | peaks | Malfunctioning Reaver | Malfunctioning Reaver | wargolem | wargolem | bronze, lime runes |
@@ -392,7 +393,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | blastedlands | Deatheye | Deatheye | basilisk | basilisk | black hide, blue crest, teal claws |
 | blastedlands | Grunter | Grunter | boar | boar | golden tan, black patches and bristles |
 | blastedlands | Magronos the Unyielding | Magronos the Unyielding | ogre | rareogre | pale skin and a violet-blue face, violet steel plate rimmed in bronze |
-| blastedlands | Mojo the Twisted | Mojo the Twisted | ogre | ogremage | two heads, brick-red skin, blue cloth |
+| blastedlands | Mojo the Twisted | Mojo the Twisted | ogre | mojo | two heads, one a cyclops, brick-red skin, blue cloth, a staff alight at its head |
 | blastedlands | Ravage | Ravage | hyena | hyena | violet-blue and black |
 | blastedlands | Spiteflayer | Spiteflayer | vulture | vulture | golden brown, orange wingtips |
 | blastedlands | Akubar the Seer | Akubar the Seer | ogre | lostone | grey-brown skin |
@@ -441,7 +442,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | moonwood | Oakpaw | Oakpaw | furbolg | furbolg | black fur, tan face, green cloth |
 | moonwood | Rorgish Jowl | Rorgish Jowl | furbolg | furbolg | lime green, teal ears |
 | moonwood | Prince Raze | Prince Raze | satyr | satyr | white skin, magenta fur |
-| moonwood | Terrowulf Packlord | Terrowulf Packlord | worgen | worgen | pale grey fur, black mane, gold armour |
+| moonwood | Terrowulf Packlord | Terrowulf Packlord | worgen | worgen | pale blue-grey fur, dark hands and feet, gold armour |
 | moonwood | Ursol'lok | Ursol'lok | bear | bear | blue-black, a tan muzzle |
 | moonwood | Akkrilus | Akkrilus | felguard | azrethok | black and orange, gold plate, green fire |
 | moonwood | Apothecary Falthis | Apothecary Falthis | pactwarlock | plaguebrewer | black robe, bone-white skin |
@@ -576,7 +577,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | dustwallow | Paraliss | Paraliss | spiderlurker | rarebonespider | orange-brown bone |
 | dustwallow | Scruff | Scruff | raptor | rarewarboar | dark brown, tan plates with teal marks |
 | dustwallow | Heronis | Heronis | turtle | rareeagle | pale cream, brown-tipped |
-| desert | Cyclok the Mad | Cyclok the Mad | ogre | ogremage | two heads, blue-grey skin, red clothes |
+| desert | Cyclok the Mad | Cyclok the Mad | ogre | cyclok | two heads, one a cyclops, pale grey-teal skin, dark coils, plum cloth, bare fists |
 | desert | Omgorn the Lost | Omgorn the Lost | ogre | rareogrelord | tan skin, war paint, an ochre plate, one blue-grey shoulder |
 | desert | Haarka the Ravenous | Haarka the Ravenous | silithid | silithidreaver | black, turquoise bands |
 | desert | Jin'Zallah the Sandbringer | Jin'Zallah the Sandbringer | sandtroll | sandtrollhexer | grey-brown skin, olive and gold robe, red crest |
@@ -677,7 +678,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | blackrockdepths | Verek | Verek | firehound | verek | bright red, a mane of flame, dark legs |
 | lowerblackrock | Spirestone Battle Lord | Spirestone Battle Lord | ogre | rareogre | pale green-white skin and a blue-green face, blue steel plate rimmed in gold |
 | lowerblackrock | Spirestone Butcher | Spirestone Butcher | ogre | rareogre | grey-white skin and a grey-blue face, dark steel plate rimmed in bronze |
-| lowerblackrock | Spirestone Lord Magus | Spirestone Lord Magus | ogre | ogremage | two heads, yellow-tan skin, blue bracers and cloth |
+| lowerblackrock | Spirestone Lord Magus | Spirestone Lord Magus | ogre | lordmagus | two heads, one a cyclops, yellow-tan skin, teal coils, blue cloth, a short mace alight at its head |
 | lowerblackrock | Ghok Bashguud | Ghok Bashguud | orc | orc | dark brown skin, bright red plate |
 | lowerblackrock | Bannok Grimaxe | Bannok Grimaxe | orc | orc | grey skin, great red shoulders |
 | lowerblackrock | Crystal Fang | Crystal Fang | spider | spider | thin legs, blue-violet all over |
@@ -685,7 +686,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | stratholmeliving | Skul | Skul | skelmage | skelmage | dark bones, steel shoulders, a crimson-violet robe |
 | stratholmeliving | Hearthsinger Forresten | Hearthsinger Forresten | skelmage | forresten | a ghost: long black hair in two bound locks, a goatee, olive leathers trimmed orange |
 | stratholmedead | Stonespine | Stonespine | gargoyle | gargoyle | dark red-brown, brown wings |
-| howlingfjord | Vigdis the War Maiden | Vigdis the War Maiden | vrykul | vrykulmaiden | brown and bronze leathers |
+| howlingfjord | Vigdis the War Maiden | Vigdis the War Maiden | vrykul | vigdis | a brown hood edged pale, laced leathers, a bow (WoW's rides a drake) |
 | howlingfjord | King Ping | King Ping | crab | penguin | a penguin: black back, white breast, dark red plumes, a hooked orange beak |
 | borean | Icehorn | Icehorn | rhino | rhino | pale grey-brown wool, blue frost on the legs |
 | borean | Fumblub Gearwind | Fumblub Gearwind | gnomebot | gyrocopter | a mechagnome at the wheel of a flying machine: a long rotor, two grey engines, a red chest, a pale tail |
@@ -705,7 +706,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | stormpeaks | Skoll | Skoll | wolf | wolf | electric blue, a dark mane, glowing |
 | stormpeaks | Dirkee | Dirkee | wargolem | mechagnome | bronze and green steel, yellow lights |
 | icecrown | Hildana Deathstealer | Hildana Deathstealer | valkyr | valkyr | spectral teal |
-| icecrown | High Thane Jorfus | High Thane Jorfus | vrykul | vrykul | dark blue plate, horned helm |
+| icecrown | High Thane Jorfus | High Thane Jorfus | vrykul | jorfus | dark blue plate lit from its seams, a dragon's mask with two tall horns, a runed sword |
 | icecrown | Putridus the Ancient | Putridus the Ancient | vargul | vargul | teal-green rotten skin, dark furs |
 | blackfathom | Lorgus Jett | Lorgus Jett | duskdoomsayer | duskdoomsayer | midnight blue robe |
 | eversong | Eldinarcus | Eldinarcus | arcaneelemental | arcaneelemental | bright blue, violet at the shoulders, dark bracers |

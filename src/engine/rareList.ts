@@ -6,7 +6,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'kobold', name: 'Narg the Taskmaster' },
     { of: 'kobold', name: 'Gug Fatcandle' },
     { of: 'tarantula', as: 'spider', name: 'Mother Fang' },
-    { of: 'woodbandit', name: 'Morgaine the Sly' },
+    { of: 'woodbandit', name: 'Morgaine the Sly', plain: true, model: 'morgaine' },
     { of: 'woodbandit', name: 'Thuros Lightfingers' },
     { of: 'gnoll', name: 'Gruff Swiftbite' },
     { of: 'gnoll', name: 'Fedfennel' },
@@ -28,9 +28,9 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'spider', name: 'Naraxis' },
     { of: 'zombie', as: 'banshee', name: 'Eliza' },
     { of: 'woodbandit', name: 'Marina DeSirrus' },
-    { of: 'worgen', name: 'Marus' },
+    { of: 'worgen', name: 'Marus', plain: true, model: 'marus' },
     { of: 'minion', as: 'brute', name: 'The Unknown Soldier' },
-    { of: 'zombie', as: 'deathstalker', name: 'Watcher Eva' },
+    { of: 'zombie', as: 'deathstalker', name: 'Watcher Eva', plain: true, model: 'eva' },
     { of: 'wolf', name: 'Lightning Paw', model: 'rarefox' },
     { of: 'zombie', as: 'treant', name: 'Carved One', model: 'rarecarvedone' },
   ],
@@ -144,7 +144,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
   alterac: [
     { of: 'footpad', name: 'Gravis Slipknot' },
     { of: 'footpad', name: 'Jimmy the Bleeder' },
-    { of: 'ogre', as: 'ogremage', name: "Lo'Grosh" },
+    { of: 'ogre', as: 'ogremage', name: "Lo'Grosh", plain: true, model: 'logrosh' },
     { of: 'yeti', name: 'Skhowl' },
     { of: 'lioness', name: 'Araga' },
     { of: 'turtle', name: 'Cranky Benj' },
@@ -277,7 +277,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
   ],
   searinggorge: [
     { of: 'wargolem', name: 'Faulty War Golem' },
-    { of: 'duskzealot', as: 'duskdoomsayer', name: 'Highlord Mastrogonde' },
+    { of: 'duskzealot', as: 'duskdoomsayer', name: 'Highlord Mastrogonde', plain: true, model: 'mastrogonde' },
     { of: 'tarantula', as: 'spiderlurker', name: "Rekk'tilac" },
     { of: 'golemling', name: 'Scald' },
     { of: 'ironguard', name: 'Slave Master Blackheart' },
@@ -294,7 +294,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
   ],
   peaks: [
     { of: 'worg', name: 'Deathmaw' },
-    { of: 'ogre', as: 'ogremage', name: "Gorgon'och" },
+    { of: 'ogre', as: 'ogremage', name: "Gorgon'och", plain: true, model: 'gorgonoch' },
     { of: 'ogre', name: "Hahk'Zor", model: 'rareogre' },
     { of: 'orc', name: 'Gruklash' },
     { of: 'wargolem', name: 'Malfunctioning Reaver' },
@@ -337,7 +337,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'basilisk', name: 'Deatheye' },
     { of: 'boar', name: 'Grunter' },
     { of: 'ogre', name: 'Magronos the Unyielding', model: 'rareogre' },
-    { of: 'ogre', as: 'ogremage', name: 'Mojo the Twisted' },
+    { of: 'ogre', as: 'ogremage', name: 'Mojo the Twisted', plain: true, model: 'mojo' },
     { of: 'hyena', name: 'Ravage' },
     { of: 'vulture', name: 'Spiteflayer' },
     { of: 'ogre', as: 'lostone', name: 'Akubar the Seer' },
@@ -547,7 +547,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'turtle', as: 'vulture', name: 'Heronis', model: 'rareeagle' },
   ],
   desert: [
-    { of: 'ogre', as: 'ogremage', name: 'Cyclok the Mad' },
+    { of: 'ogre', as: 'ogremage', name: 'Cyclok the Mad', plain: true, model: 'cyclok' },
     { of: 'ogre', name: 'Omgorn the Lost', model: 'rareogrelord' },
     { of: 'silithid', as: 'silithidreaver', name: 'Haarka the Ravenous' },
     { of: 'sandtroll', as: 'sandtrollhexer', name: "Jin'Zallah the Sandbringer" },
@@ -670,7 +670,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
   lowerblackrock: [
     { of: 'ogre', name: 'Spirestone Battle Lord', model: 'rareogre' },
     { of: 'ogre', name: 'Spirestone Butcher', model: 'rareogre' },
-    { of: 'ogre', as: 'ogremage', name: 'Spirestone Lord Magus' },
+    { of: 'ogre', as: 'ogremage', name: 'Spirestone Lord Magus', plain: true, model: 'lordmagus' },
     { of: 'orc', name: 'Ghok Bashguud' },
     { of: 'orc', name: 'Bannok Grimaxe' },
     { of: 'spider', name: 'Crystal Fang' },
@@ -686,7 +686,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'gargoyle', name: 'Stonespine' },
   ],
   howlingfjord: [
-    { of: 'vrykul', as: 'vrykulmaiden', name: 'Vigdis the War Maiden' },
+    { of: 'vrykul', as: 'vrykulmaiden', name: 'Vigdis the War Maiden', plain: true, model: 'vigdis' },
     { of: 'crab', as: 'strider', name: 'King Ping', plain: true, model: 'penguin' },
   ],
   borean: [
@@ -720,7 +720,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
   ],
   icecrown: [
     { of: 'valkyr', name: 'Hildana Deathstealer' },
-    { of: 'vrykul', name: 'High Thane Jorfus' },
+    { of: 'vrykul', name: 'High Thane Jorfus', plain: true, model: 'jorfus' },
     { of: 'vargul', name: 'Putridus the Ancient' },
   ],
   blackfathom: [
