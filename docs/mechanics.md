@@ -245,6 +245,8 @@ Nothing here can be won, missed or got in the way of (Steve 2026-12-27; who and 
   gate, gold **!**; `HERALD` in `town.ts`, `WARDEN` in `story.ts`, the city's one quest giver) offers **A Letter for
   Goldshire** (`letter`): the letter above, back to Goldshire by the road through the gate or by gryphon (taking no room in
   the log). The Marshal has more work once you're back (his part 3 on). Neither quest is ever offered by a zone (`off`).
+  **Visits in the city**: the first set of three handed in at a board puts **Visit Your Trainer** in your quests, and after that a set does only once you've gone **4 levels** without
+  opening your trainer's building (`TRAINER_CALL`, Steve 2026-12-28); a set handed in with the bag full puts a visit to the market there. Opening the building does it.
   **Rewards to choose** (WoW's): every quest offers **3 items** (`CHAIN.rewards`), rolled when it's offered and shown on its
   card from the start under "Reward options:", none picked (icons with the green ▲ or red ▼ against what's worn; tap one to see it, again to close it, with how it changes your stats against what's worn in its slot, as the bag shows it: "vs" the worn piece, a column per hand for a one-hander), of your own class, each a
   different kind of piece where it can be (pieces you're missing likelier, as drops), always greens (Steve 2026-12-18: blues come only from mobs).
@@ -1590,6 +1592,7 @@ block button, no parry window.
   Settings → Interface → Nameplates: All enemies (the default) or Target only.
 - **Crits** (from Cruelty and Agility) double a hit's damage (more with Impale).
 - Hits have hit-stop: 50 ms (a swing), 80 ms (Charge), 100–160 ms (abilities), 70 ms on a crit.
+- **No blow moves a living mob** (Steve, 2026-12-28): it rocks back where it stands, harder for a heavy blow or a crit (`JOLT` in `src/ui/view.ts`). Only the blow that kills it knocks the body back (`THROW`).
 
 ## Pace and packs (every class)
 Steve 2026-12-25: "the game currently is way too fast-paced ... I would like us to return to a World of Warcraft style of play which feels more

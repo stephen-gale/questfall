@@ -192,6 +192,7 @@ export interface State {
   opened?: true; // the opening's swarm met (OPENING)
   risen?: number; // which of the Death Knight's first quests this is (WAKING.quests; past them, off to the trainer); gone once on the board
   sets?: number; // sets of three quests handed in at a board
+  trainerAt?: number; // your level when you last opened your trainer's building (TRAINER_CALL)
   bounty?: boolean; // Questfall as it's played: quests from the board in each zone's settlement, three at a time (BOUNTY; without it, the first Questfall's quest givers, which only tests still use)
   boards?: true; // begun since the boards stood in the settlements (2026-12-26); one from before is settled up on loading (carryOver)
   owed?: { quests: number; set?: true }; // quests done for the city's old board, paid on the next tick (and the item, if it was the whole set)

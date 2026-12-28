@@ -321,10 +321,21 @@ describe("a zone's quests (Steve 2026-12-25: a board in each settlement, three q
     const here = s.givers.filter(g => g.where === 'westfall'); expect(here).toHaveLength(BOUNTY.board); expect(here.every(g => g.status === 'offer' && !before.includes(g.quest))).toBe(true);
     expect(s.givers.filter(g => g.where === 'town').map(g => g.quest)).toEqual(['trainer']); expect(Math.hypot(way(s).x - at.x, way(s).z - at.z)).toBeLessThan(2);
     s = run(s, 1, { board: 'westfall' }).s; expect(s.givers.filter(g => g.status === 'taken')).toHaveLength(3); s.talents = {};
-    s = run(finish(s), 1, { board: 'westfall', bagFull: true }).s; expect(s.givers.filter(g => g.where === 'town').map(g => g.quest)).toEqual(['trainer', 'talents', 'market']);
+    s = run(finish(s), 1, { board: 'westfall', bagFull: true }).s; expect(s.givers.filter(g => g.where === 'town').map(g => g.quest)).toEqual(['trainer', 'market']);
     s = flyTo(s, 'town').s; s = run(s, 1).s; expect(objectives(s)).toEqual([doorOf(trainerOf(s)!)]); { const doors = [trainerOf(s)!, townOf(s).pieces.find(p => p.kind.startsWith('t_market_'))!].map(doorOf); expect(doors.some(d => Math.hypot(way(s).x - d.x, way(s).z - d.z) < 1)).toBe(true); } // (the nearer of the two)
     s = run(s, 1, { visit: 'trainer' }).s; expect(s.givers.filter(g => g.where === 'town').map(g => g.quest)).toEqual(['market']);
     s = run(s, 1, { visit: 'market' }).s; expect(s.givers.some(g => g.where === 'town')).toBe(false);
+  });
+  it('send you back to your trainer only after four levels without a visit', () => {
+    let s = run(newGame(3, zoneSeed(7, 'westfall'), { level: 13 }), 1).s; const at = boardAt(s)!, sent = (s: State) => s.givers.some(g => g.quest === 'trainer');
+    const visit = () => { s = run(flyTo(s, 'town').s, 1, { visit: 'trainer' }).s; expect(sent(s)).toBe(false); s = flyTo(s, 'westfall').s; };
+    const set = (level: number) => { s.level = level; s.xp = -1e6; /* (so the set itself brings no level) */ s.talents = {}; s.trained = []; s.player.pos = { x: at.x, z: at.z + 2 }; s = run(s, 1, { board: 'westfall' }).s; for (const g of s.givers) if (g.status === 'taken') { g.status = 'done'; g.have = g.need!; } s = run(s, 1, { board: 'westfall' }).s; expect(s.level).toBe(level); return sent(s); };
+    expect(set(13)).toBe(true); visit();
+    for (const level of [13, 14, 16]) expect(set(level), `${level}`).toBe(false);
+    const kept = carryOver(newGame(1, zoneSeed(7, 'town'), { level: 16 }), s); expect(kept.trainerAt).toBe(13);
+    expect(set(17)).toBe(true); visit(); expect(set(18)).toBe(false);
+    // A save from before the visits were kept: counted from the level it's at.
+    delete s.trainerAt; tidyBounties(s); expect(s.trainerAt).toBe(18);
   });
   it('are kept while you quest elsewhere, three zones of them at most', () => {
     const go = (s: State, k: ZoneKind) => { s = flyTo(s, k).s; const at = boardAt(s)!; s.player.pos = { x: at.x, z: at.z + 2 }; return run(s, 1, { board: k }); };

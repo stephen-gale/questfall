@@ -41,7 +41,7 @@ for (const cls of (E.CL ?? CLASSES.join()).split(',') as ClassId[]) {
     const tr: any = trainerOf(P.s), can = () => toTrain(pr).find(id => trainPrice(id) <= pr.gold);
     if (pr.bag.length) sellJunk(pr);
     if (tr && (can() || P.s.givers.some(g => g.quest === 'trainer'))) { walk({ x: tr.x, z: tr.z + 7 }, 4); P.do({ visit: 'trainer' }); P.wait(3); for (let w; (w = can());) { pr.gold -= trainPrice(w); trainNext(pr, w); if (!pr.trained.includes(w)) pr.trained.push(w); sync(); train.push(`${ABILITIES[w].name} L${P.s.level} ${now()}m`); } }
-    if (P.s.givers.some(g => g.quest === 'talents')) P.do({ visit: 'trainer' }); if (P.s.givers.some(g => g.quest === 'market')) P.do({ visit: 'market' } as any);
+    if (P.s.givers.some(g => g.quest === 'market')) P.do({ visit: 'market' } as any);
     if (P.s.givers.some(g => isErrand(g.quest))) P.note('errand never done', JSON.stringify(P.s.givers));
     // On to the zone (the same one while its colour holds, or there are quests left in hand), and its board, set after set, till there's something to train.
     if (!at || !P.s.givers.some(g => g.where === at && g.status !== 'offer') && colour(at) !== COL && (COL === 'red' || colour(at) !== 'red')) { at = pick(); been.add(at); zones.push(`${at} (${zoneLevelOf(P.s, at as any)}) L${P.s.level} ${now()}m`); }
