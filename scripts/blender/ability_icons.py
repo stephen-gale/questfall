@@ -1,4 +1,4 @@
-"""(Retired 2026-12-25: the abilities are painted by scripts/icons/ now. Kept for its kit, which bag_icons.py, zone_icons.py and craft_icons.py use.)
+"""(Retired 2026-12-25: the abilities are painted by scripts/icons/ now. Kept for its kit, which zone_icons.py and craft_icons.py use.)
 
 The Knight's ability icons, painted WoW-style in Blender (Steve chose this route on 2026-12-15): each move a small
 scene of the weapon that does it, its look painted over the game's own model (brush strokes, light edges, a warm top
