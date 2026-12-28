@@ -36,7 +36,7 @@ export const RIDES: Record<string, string> = { scarletcaptain: 'knight', zelliek
 /** Everyone on the standard body of a kind that players can't be (scripts/blender/kinds.py builds the two-legged ones). */
 export const KIN: Record<string, string[]> = {
   alythess: ['sironas'],
-  arakkoa: ['arakkoamage', 'ikiss'],
+  arakkoa: ['arakkoamage', 'ikiss', 'okrek'],
   amnennar: ['araj'],
   broken: ['akama', 'brokenseer'],
   centaur: ['kromzer'],
@@ -55,9 +55,9 @@ export const KIN: Record<string, string[]> = {
   quilboar: ['jargba', 'ramtusk'],
   naga: ['kalithresh', 'karathress', 'najentus'],
   nerubian: ['anubarak'],
-  ogre: ['gordokk', 'mugthul', 'rareogre'],
+  ogre: ['brogaz', 'gordokk', 'margrom', 'mugthul', 'rareogre', 'skarr'],
   protodrake: ['razorscale'],
-  satyr: ['illhooff', 'satyrcaster', 'satyrrogue'],
+  satyr: ['illhooff', 'jerrikar', 'satyrcaster', 'satyrrogue'],
   scalebane: ['drakkisath'],
   valkyr: ['eydis', 'fjola'],
   vrykul: ['ingvar', 'ironvrykul', 'tyrannus', 'vrykulseer', 'ymirjar', 'ymirjarseer', 'ymiron'],

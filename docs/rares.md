@@ -11,9 +11,9 @@ which nothing in the game swims in, and Caliph Scorpidsting is Tanaris's guardia
 **The second census** (2026-12-28; `scripts/rares/census.txt`): every creature WoW's own tables rank rare to the end of Northrend, 468 of them, against ours. 56 were missing and are in:
 Outland's 21, ten of Northrend's, 14 of the old world's and 11 in its dungeons. Each of the rest is a boss of ours or says there why it isn't in: Sewer Beast (Stormwind has no mobs), Vern
 (sealed under Dalaran), Rippa (a fish), the four Alliance Outrunners, Ranger Lord Hawkspear and High General Abbendis (people, not hunted), Scarshield Quartermaster (always there), those summoned, and those never spawned.
-24 have bodies of their own (`raremen.py`, `rarefar.py`, `rarebeasts.py`'s macaw, `ulduarbots.py`'s gyrocopter), needing no coat (`-`). They keep WoW's own moves (`RARE_OWN`).
-What strays: Watch Commander Zalaphil and the Dalaran Spellscribe fight both sides here, where WoW's leave the Alliance be. Coilfang Emissary lacks the white and green top, and Bro'Gaz's and Mar'grom's
-robes are their kind's cloth; Skarr wears more plate than WoW's; the spirits' bodies are paler than their pictures in daylight.
+39 have bodies of their own (`raremen.py`, `rarefar.py`, `rarebeasts.py`'s macaw, `ulduarbots.py`'s gyrocopter, and `rareparts.py`, which sets a rare's own clothes, armour and arms on its kind's finished body), needing no coat (`-`). They keep WoW's own moves (`RARE_OWN`).
+What strays: Watch Commander Zalaphil and the Dalaran Spellscribe fight both sides here, where WoW's leave the Alliance be. Skarr's belly plate is bigger than WoW's, Kraator's fires are solid flames, and the spirits' bodies are paler than their pictures in daylight.
+**The second look** (2026-12-28, after Steve found other mobs "missing a lot of detail"): all 56 set again beside large pictures as the game draws them, and 31 rebuilt or dressed anew: 16 people whose clothes hung round them like a barrel, and 15 that had been only recoloured.
 
 **Each was set beside its picture** before it went in. What still differs, all of it shape and not colour:
 - People (the Crimson and Shadowforged, bandits, foremen, cultists) wear their kind's outfit in the right colours, not their own: Highlord Mastrogonde has a hood he lacks in WoW,
@@ -163,7 +163,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | lochmodan | Sagepaw | Sagepaw | ogre | gnollmystic | grey-brown fur, olive robes |
 | lochmodan | Whitefin | Whitefin | threshadon | murloc | white, red fins |
 | lochmodan | Ashtail | Ashtail | boar | rarefox | slate-blue fox |
-| lochmodan | Large Loch Crocolisk | Large Loch Crocolisk | crocolisk | crocolisk | yellow-green |
+| lochmodan | Large Loch Crocolisk | Large Loch Crocolisk | crocolisk | lochcroc | a green back barred dark, orange sides and legs, a webbed crest |
 | wetlands | Dragonmaw Battlemaster | Dragonmaw Battlemaster | orc | orc | pale mauve skin and leathers, violet hair |
 | wetlands | Garneg Charskull | Garneg Charskull | orc | orc | bright green skin, pale green armour |
 | wetlands | Ma'ruk Wyrmscale | Ma'ruk Wyrmscale | orc | orc | tan-green skin, emerald armour trimmed red-brown |
@@ -348,7 +348,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | searinggorge | Rexxus | Rexxus | golemling | raremastiff | tan mastiff, dark muzzle |
 | searinggorge | Hogzilla | Hogzilla | tarantula | rarewarboar | cream-white boar, black crest, red-marked plates |
 | searinggorge | Shleipnarr | Shleipnarr | golemling | rarefelsteed | a felsteed: black-brown, black mane, hooves, eyes and nostrils on fire |
-| searinggorge | The Behemoth | The Behemoth | wargolem | diretroll | pale skin, blue and orange markings |
+| searinggorge | The Behemoth | The Behemoth | wargolem | behemoth | stone-pale skin mottled teal, bronze and brown straps, long tusks |
 | peaks | Deathmaw | Deathmaw | worg | worg | brown-tan, a dark back |
 | peaks | Gorgon'och | Gorgon'och | ogre | ogremage | two heads, yellow-tan skin, blue cloth |
 | peaks | Hahk'Zor | Hahk'Zor | ogre | rareogre | pale green-white skin and a blue-grey face, blue steel plate rimmed in bronze |
@@ -490,7 +490,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | barrens | Sludge Anomaly | Sludge Anomaly | hyena | ooze | dark teal |
 | barrens | Gesharahan | Gesharahan | crocolisk | hydra | pale green-white, purple fins and mouths |
 | barrens | Trigore the Lasher | Trigore the Lasher | turtle | hydra | crimson, tan belly |
-| barrens | Sludge Beast | Sludge Beast | ooze | bogbeast | olive moss, orange-brown bark |
+| barrens | Sludge Beast | Sludge Beast | ooze | sludge | an olive mantle of moss with orange blooms over rust-red wood |
 | durotar | Captain Flat Tusk | Captain Flat Tusk | quilboar | quilboar | red-brown hide, blue armour, white tusks |
 | durotar | Geolord Mottle | Geolord Mottle | quilboar | earthcaller | violet-grey, black quills, dark robe |
 | durotar | Death Flayer | Death Flayer | scorpid | scorpid | black shell, bone tips |
@@ -550,7 +550,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | forest | Mushgog | Mushgog | ogre | bogbeast | cream bark, olive moss |
 | forest | Prince Lakma | Prince Lakma | hippogryph | chimaera | sea green, dark head |
 | forest | The Razza | The Razza | yeti | chimaera | lime green |
-| forest | Skarr the Unbreakable | Skarr the Unbreakable | ogre | rareogre | tan skin, steel plate trimmed red |
+| forest | Skarr the Unbreakable | Skarr the Unbreakable | ogre | skarr | cream skin, dark round shoulders and discs rimmed red, chains, fur cuffs, a spiked mace |
 | dustwallow | Burgle Eye | Burgle Eye | murloc | murloc | sky blue skin, yellow fins |
 | dustwallow | Darkmist Widow | Darkmist Widow | spiderlurker | spider | black, a great red mark |
 | dustwallow | Dart | Dart | raptor | raptor | bright orange, teal stripes |
@@ -587,7 +587,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | desert | Slaverjaw | Slaverjaw | hyena | hyena | dark red, black crest |
 | desert | Twisted Reflection of Narain | Twisted Reflection of Narain | sandtroll | gnome | violet shadow |
 | desert | Harakiss the Infestor | Harakiss the Infestor | silithidreaver | silithidcolossus | bright blue, teal belly, violet scythes |
-| desert | Greater Firebird | Greater Firebird | vulture | vulture | red, dark grey head and wing edges |
+| desert | Greater Firebird | Greater Firebird | vulture | firebird | red, black wing edges, a white ruff, two long striped plumes |
 | desert | Soriid the Devourer | Soriid the Devourer | silithid | silithidreaver | magenta-orange, black |
 | crater | Clutchmother Zavas | Clutchmother Zavas | silithid | silithidreaver | black, yellow bands |
 | crater | Ravasaur Matriarch | Ravasaur Matriarch | velociraptor | velociraptor | bright green, red-brown marks |
@@ -669,7 +669,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | zulfarak | Dustwraith | Dustwraith | sandtroll | dustwraith | white crest and beard, dark plum leathers trimmed ochre, claws in both hands |
 | blackrockdepths | Panzor the Invincible | Panzor the Invincible | wargolem | wargolem | tan-bronze, runes unlit |
 | blackrockdepths | Warder Stilgiss | Warder Stilgiss | ironguard | firebinder | navy and gold robe, a white beard |
-| blackrockdepths | Verek | Verek | firehound | plaguehound | red hide, a yellow mane, dark legs |
+| blackrockdepths | Verek | Verek | firehound | verek | bright red, a mane of flame, dark legs |
 | lowerblackrock | Spirestone Battle Lord | Spirestone Battle Lord | ogre | rareogre | pale green-white skin and a blue-green face, blue steel plate rimmed in gold |
 | lowerblackrock | Spirestone Butcher | Spirestone Butcher | ogre | rareogre | grey-white skin and a grey-blue face, dark steel plate rimmed in bronze |
 | lowerblackrock | Spirestone Lord Magus | Spirestone Lord Magus | ogre | ogremage | two heads, yellow-tan skin, blue bracers and cloth |
@@ -708,30 +708,30 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | ghostlands | Dr. Whitherlimb | Dr. Whitherlimb | ghoul | plaguebrewer | blue-white skin, a long grey-green apron, violet hair |
 | bloodmyst | Fenissa the Assassin | Fenissa the Assassin | bloodelf | bloodelf | black leathers cut with red, blue-black hair |
 | hellfire | Mekthorg the Wild | Mekthorg the Wild | felorc | mekthorg | a red fel orc, bald, great hide shoulders rimmed pale, a dark kilt, a cleaver lit red |
-| hellfire | Fulgorge | Fulgorge | borer | jormungar | olive-tan plates below, a crimson crest and spines |
+| hellfire | Fulgorge | Fulgorge | borer | fulgorge | rust and tan rings, crimson back, jaws and spines |
 | hellfire | Vorakem Doomspeaker | Vorakem Doomspeaker | terrorfiend | wrathguard | a wrathguard: lilac hide, jagged green plate, a tall crest, two violet blades |
 | zangarmarsh | Bog Lurker | Bog Lurker | fungalgiant | boglurker | dark moss, pink limbs |
-| zangarmarsh | Coilfang Emissary | Coilfang Emissary | nagacaster | nagacaster | pale flesh, violet fins, a white-green top, an orange-brown tail |
+| zangarmarsh | Coilfang Emissary | Coilfang Emissary | nagacaster | emissary | pale skin, violet fins, a gold crown, a white and green striped top, a rust-red tail, a green staff |
 | zangarmarsh | Marticar | Marticar | marshstrider | marshstrider | pale pink-white all over |
 | terokkar | Crippler | Crippler | apparition | bonyconstruct | blue-grey bones and hide |
 | terokkar | Doomsayer Jurim | Doomsayer Jurim | auchenaipriest | jurim | a bare blue-grey draenei, a pointed crest, beasts' skulls for shoulders, a black kilt lit teal |
-| terokkar | Okrek | Okrek | arakkoamage | arakkoamage | teal feathers, a green robe, orange hands |
-| nagrand | Bro'Gaz the Clanless | Bro'Gaz the Clanless | ogremage | ogremage | cream skin, orange cloth |
+| terokkar | Okrek | Okrek | arakkoamage | okrek | a teal plumed crown and mantle, a green gown over purple, a horned staff on the back |
+| nagrand | Bro'Gaz the Clanless | Bro'Gaz the Clanless | ogremage | brogaz | cream skin, an orange robe over one shoulder, the second head hooded, white and green plate, a red mace |
 | nagrand | Goretooth | Goretooth | clefthoof | crocolisk | grey-brown, pale stripes |
 | nagrand | Voidhunter Yar | Voidhunter Yar | voidwalker | voidlord | a voidlord: a blue-black shade under great red plates rimmed pale |
 | bladesedge | Hemathion | Hemathion | blackwhelp | blackdrake | black-brown hide, orange wings and belly |
 | bladesedge | Morcrush | Morcrush | ogre | colossus | black rock, teal crystals |
-| bladesedge | Speaker Mar'grom | Speaker Mar'grom | ogremage | ogremage | grey-teal skin, orange cloth |
+| bladesedge | Speaker Mar'grom | Speaker Mar'grom | ogremage | margrom | grey-blue skin, an orange robe over one shoulder, the second head hooded, white and green plate, a gold staff round a violet crystal |
 | netherstorm | Chief Engineer Lorthander | Chief Engineer Lorthander | bloodelf | lorthander | red-gold hair and beard, spectacles, a red robe, a golden wrench of a staff |
 | netherstorm | Ever-Core the Punisher | Ever-Core the Punisher | arcaneelemental | arcaneguard | pale cyan and white |
-| netherstorm | Nuramoc | Nuramoc | netherdrake | chimaera | magenta-violet, teal plates, orange wings |
-| shadowmoon | Ambassador Jerrikar | Ambassador Jerrikar | satyr | satyr | slate skin, blood-red fur |
+| netherstorm | Nuramoc | Nuramoc | netherdrake | nuramoc | violet, dark teal plates on wings, back and legs |
+| shadowmoon | Ambassador Jerrikar | Ambassador Jerrikar | satyr | jerrikar | slate skin, blood-red fur, a curved blue sword |
 | shadowmoon | Collidus the Warp-Watcher | Collidus the Warp-Watcher | felguard | observer | a red beholder, one great eye and a ring of small ones, rows of teeth, long tentacles |
-| shadowmoon | Kraator | Kraator | infernal | infernal | brown rock, orange and yellow fire |
+| shadowmoon | Kraator | Kraator | infernal | kraator | brown rock, orange and yellow fires at its joints, molten hands and feet |
 | stockade | Bruegal Ironknuckle | Bruegal Ironknuckle | ironguard | bruegal | a bald dwarf, a long blue-black beard, bare arms, ochre trousers |
 | gnomeregan | Dark Iron Ambassador | Dark Iron Ambassador | ironguard | darkironambassador | a rose and violet robe, a long white beard, a green-gemmed mace |
 | shadowfang | Deathsworn Captain | Deathsworn Captain | banshee | deathsworn | a ghost in steel plate, brown hair, a greatsword |
 | wailingcaverns | Deviate Faerie Dragon | Deviate Faerie Dragon | windserpent | faerie | cyan-blue, wings red, yellow and navy |
-| maraudon | Meshlok the Harvester | Meshlok the Harvester | treant | bogbeast | green moss, pale blue bark |
+| maraudon | Meshlok the Harvester | Meshlok the Harvester | treant | meshlok | a green mantle of moss over pale blue-green wood |
 | cave | Miner Johnson | Miner Johnson | woodbandit | minerjohnson | black hair, a moustache and chin beard, a brown jerkin yoked in bone, a green-jewelled girdle, olive trousers, a pick |
 | diremaulwest | Tsu'zee | Tsu'zee | nightelf | tsuzee | a ghost: teal hair, a midnight gown with a pale panel, gold-winged shoulders |

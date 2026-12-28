@@ -54,6 +54,7 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 | Grizzlies in Ashenvale that don't belong | Loose name matching, and spawns from over the border | Check each camp against the nearest real spawns |
 | No rare elites in Outland's zones | Rares were done when there was only the old world, and nobody went back | The `rares` column, for every place |
 | Ten of Northrend's rares missing, though its zones were ticked; 11 in dungeons, 14 in the old world | The list was read off zone pages, which leave out dungeons' and those WoW has since removed, and a zone was ticked for having some | WoW's whole list by name, spawns and all (`scripts/rares/census.txt`): each in, a boss, or why not, or `rares.test.ts` fails |
+| Rares that were only recoloured, with no robe, hood, crown or weapon of their own; clothes hanging like barrels | They were passed on a sheet of small pictures, and a new coat was taken for enough. The step that lightens a model also wore away its small parts after the last look | Each beside its large picture **as the game draws it, after `slim.mjs`**; name what it wears and carries before saying a coat will do; if anything's missing, `rareparts.py` |
 | Dungeons skipped, again and again | Reviews were asked of "zones" | One sheet for all; the report covers each |
 
 ### Looking right
