@@ -119,7 +119,7 @@ export const DOCKS: Partial<Record<ZoneId, Plan[]>> = {
   ],
   borean: [
     { kind: 'wharf', at: [95.6, 106, 103.4, 110.5], ship: 'human', side: 1 },
-    { kind: 'tuskarr', at: [128.6, 78, 134.7, 81.5], ship: 'turtle', side: -1 },
+    { kind: 'tuskarr', at: [128.6, 78, 134.7, 81.5], name: "Unu'pe", ship: 'turtle', side: -1 },
   ],
   dragonblight: [
     { kind: 'tuskarr', at: [75.8, 98.8, 80.7, 103.7], ship: 'turtle', side: -1 },

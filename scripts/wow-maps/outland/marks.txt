@@ -24,6 +24,8 @@ The Overlook|felorctower|55,54
 Thrallmar|orchold|55,37
 The Path of Glory|pathofglory|66,50
 Cenarion Post|redcrystal|16,52
+Honor Hold Mine|honormine|54,59
+Thrallmar Mine|thrallmine|57,35
 @zangarmarsh|Zangarmarsh|Cenarion Refuge|swamp
 Telredor|draeneitemple|68,49
 Zabra'jin|trollcamp|32,50
@@ -122,6 +124,7 @@ Razor Ridge|bladespires|68,64
 Veil Lashh|arakkoavillage|37,79
 Veil Ruuan|arakkoavillage|65,28
 Northmaul Tower|maultower|44,69
+Draenethyst Mine|draenethyst|49,71
 @netherstorm|Netherstorm|Area 52|canyons
 The Stormspire|stormspire|45,34
 Cosmowrench|goblinfort|66,67

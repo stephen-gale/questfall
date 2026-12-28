@@ -9,6 +9,7 @@ Fizzcrank Pumping Station|gnomedrill|64,23
 Garrosh's Landing|warcamp|33,51
 Riplash Strand|nagashrine|47,79
 Farshire|farmstead|57,59
+Farshire Mine|farshiremine|57,55
 Coldrock Quarry|digsite|44,65
 Magmoth|yeticave|56,11
 Temple City of En'kilah|scourgespire|87,26
@@ -40,7 +41,7 @@ Baelgun's Excavation Site|digsite|72,71
 Steel Gate|tunnelgate|31,27
 Explorers' League Outpost|cabin|75,66
 Giants' Run|colossi|70,27
-The Ancient Lift|greatlift|40.5,60
+The Ancient Lift|ancientlift|40.5,60
 Baleheim|vrykulred|64,40
 Scalawag Point|piratelanding|35,79
 Vibrant Glade|moontree|54,18
@@ -50,6 +51,11 @@ Ember Spear Tower|speartower|44.4,57.7
 Ivald's Ruin|ivald|78.6,45.4
 Westguard Inn|westguardinn|31,41
 Wildervar Mine|minehead|60,14
+Vengeance Lift|fjordlift|73.7,34
+Midwall Lift|fjordlift|75.1,53.3
+Excavation Lift|fjordlift|69.8,77
+Westwind Lift|fjordlift|43.5,65
+Stonewall Lift|fjordlift|78.6,68
 @dragonblight|Dragonblight|Wintergarde Keep|snow
 Wyrmrest Temple|wyrmrest|60,54
 Galakrond's Rest|dragon|56,35
@@ -106,6 +112,7 @@ Boulder Hills|colossi|71,38
 Evergreen Trading Post|bearpost|16.7,66.2
 Vordrassil's Heart|vordheart|38.5,52.5
 Voldrune Dwelling|voldrune|29,73
+Hollowstone Mine|farshiremine|55.4,24
 @zuldrak|Zul'Drak|The Argent Stand|snow
 Gundrak|gundrak|81,18
 Voltarus|necropolis|28,46
@@ -182,6 +189,8 @@ Temple of Life|templeoflife|64,60
 Temple of Invention|titantemple|45,45
 Temple of Order|titantemple|60,50
 The Pit of the Fang|fangpit|49,71
+The Frozen Mine|frozenmine|56,63
+The Forlorn Mine|forlornmine|44.5,69
 @icecrown|Icecrown|The Argent Vanguard|snow
 Icecrown Citadel|icecrown|54,86
 Argent Tournament Grounds|arena|73,21
