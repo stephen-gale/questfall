@@ -468,8 +468,9 @@ export const LONE = 3;
 /** A map's small camps (`bands`): how far from its own spot a pack may stand (cells), what the other of water and dry ground counts for (cells), and how near another camp (m); `shore`: how far one that lives by the water may. */
 const BAND = { reach: 10, wet: 5, gap: 9, shore: 24 };
 /** Small camps lying in wait: close by the road, behind big rocks (`rocks`: which, how large) that hide them from whoever comes up it. Redridge's orcs up the road
- *  from Lakeshire (Steve 2026-12-28: "These are very iconic as they catch a lot of players out, hidden behind the rocks"). `at`: a camp's first spot. */
-const WAITING: Partial<Record<ZoneKind, { at: string; rocks: [string, number][] }>> = { redridge: { at: '76,55', rocks: [['lm_crag_a~redridge', 2.15], ['lm_crag_c~redridge', 2], ['lm_crag_b~redridge', 2.25], ['lm_crag_c~redridge', 1.85]] } };
+ *  from Lakeshire (Steve 2026-12-28: "These are very iconic as they catch a lot of players out, hidden behind the rocks"; "on the right side of the road as
+ *  you walk north from the town, before the road splits or just as it does"). `at`: a camp's first spot. */
+const WAITING: Partial<Record<ZoneKind, { at: string; rocks: [string, number][] }>> = { redridge: { at: '68,54', rocks: [['lm_crag_a~redridge', 2.15], ['lm_crag_c~redridge', 2], ['lm_crag_b~redridge', 2.25], ['lm_crag_c~redridge', 1.85]] } };
 /** How far from the middle of the other side's post other kinds' mobs keep (m). */
 const POST_CLEAR = 20;
 /** Zones whose rooms each hold only the mob named for them: the Vault of Archavon's watchers keep a warder of their own element. */
@@ -620,7 +621,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
         const k = `${cx + i},${cz + j}`, d = Math.hypot(i, j) + (cave.water.has(k) === wet ? 0 : BAND.wet);
         if (d <= reach && cave.open.has(k) && (!BY_WATER.includes(mob) || shore.has(k))) near.push({ x: (cx + i + 0.5) * CELL, z: (cz + j + 0.5) * CELL, d });
       }
-      const may = near.sort((a, b) => a.d - b.d).filter(p => !waiting || p.d < 5), ok = (p: Vec) => free(p) && posts.every(m => !within(m.x - p.x, m.z - p.z, POST_CLEAR)) && spread.every(c => !within(c.x - p.x, c.z - p.z, BAND.gap));
+      const may = near.sort((a, b) => a.d - b.d).filter(p => !waiting || p.d < 3), ok = (p: Vec) => free(p) && posts.every(m => !within(m.x - p.x, m.z - p.z, POST_CLEAR)) && spread.every(c => !within(c.x - p.x, c.z - p.z, BAND.gap));
       const road = (p: Vec) => [...cave.road!].reduce((b, k) => { const [i, j] = k.split(',').map(Number), q = { x: (i + 0.5) * CELL, z: (j + 0.5) * CELL }, d = Math.hypot(q.x - p.x, q.z - p.z); return d < b.d ? { ...q, d } : b; }, { x: 0, z: 0, d: Infinity });
       const p = waiting ? may.filter(ok).map(p => ({ ...p, r: road(p) })).sort((a, b) => a.r.d - b.r.d || a.d - b.d)[0] : may.find(ok);
       if (!p) continue;

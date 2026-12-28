@@ -5,6 +5,8 @@ import os,re,json,math,itertools
 HERE=os.path.dirname(os.path.abspath(__file__))+'/';MAPS=HERE+'../../src/engine/maps/'
 # Water the shore folk need where the zone's trace has none (middle, half its width and depth; cells): Borean Tundra's Winterfin murlocs' cove.
 POOLS=dict(borean=[(51,23,3.6,5.2)])
+# Camps whose spots Steve gave from having played there: Redridge's orcs lie on the right of the road north from Lakeshire, before it splits (2026-12-28).
+TOLD={('redridge','orc',76,55):[[68,54],[73,54]]}
 unrle=lambda r:''.join(c*int(n or 1) for n,c in re.findall(r'(\d*)(\D)',r))
 rle=lambda r:''.join((str(n) if n>1 else '')+c for c,g in itertools.groupby(r) for n in [len(list(g))])
 def pool(rows,x,y,w,h):
@@ -26,7 +28,7 @@ for table,data in(('','data'),('outland/','outland'),('northrend/','northrend'),
         if l[0]=='@':z=l[1:].strip()
         elif l[0]=='+':
             tier,*spots=l.split(' | ')[1].split()
-            B.setdefault(z,[]).append([l.split()[1],int(tier),[[int(v) for v in s.split(',')] for s in spots]])
+            at=[[int(v) for v in s.split(',')] for s in spots];B.setdefault(z,[]).append([l.split()[1],int(tier),TOLD.get((z,l.split()[1],*at[0]),at)])
     out=re.sub(r'^    (bands|kinds): .*\n','',open(MAPS+data+'.ts').read(),flags=re.M);n=0
     here={m[1] for m in re.finditer(r"^  '?(\w+)'?: \{$",out,re.M)};B|={k:CROWDS.get(k,[]) for k in KINDS if k in here}
     for z,b in B.items():

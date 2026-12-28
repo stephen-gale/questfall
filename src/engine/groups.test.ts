@@ -55,7 +55,7 @@ it('every crowd of mobs WoW has in a dungeon stands in ours, and nothing WoW has
 
 it("Redridge's orcs lie in wait up the road from Lakeshire, behind rocks, and come out at whoever passes", () => {
   const s0 = newGame(3, zoneSeed(seedFor(3, 'alliance'), 'redridge')), z = zone(s0.worldSeed), road = [...z.dungeons[0].road!].map(k => k.split(',').map(v => (Number(v) + 0.5) * CELL));
-  const m = MAPS.redridge, area = m.pockets.length + m.bands!.findIndex(b => b[2][0].join() === '76,55'), lying = z.camps.filter(c => c.area === area);
+  const m = MAPS.redridge, area = m.pockets.length + m.bands!.findIndex(b => b[2][0].join() === '68,54'), lying = z.camps.filter(c => c.area === area);
   expect(lying.length).toBe(2);
   for (const c of lying) {
     expect([...z.siteCells.values()].flat().filter(p => p.kind.startsWith('lm_crag') && Math.hypot(p.x - c.x, p.z - c.z) < 6).length).toBeGreaterThanOrEqual(2);
