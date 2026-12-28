@@ -40,12 +40,18 @@ function fetchMask(race: string, woman: boolean): Promise<Mask | null> {
  *  a mob or a boss, never seen as close as a hero is on the character screen, so a quarter of the triangles do. */
 export async function wearMask(scene: THREE.Object3D, race = 'human', woman = false, far = false) {
   const kind = RACES[race]; if (!kind) return;
-  const skins: THREE.SkinnedMesh[] = [], named = (o: THREE.Object3D | null) => /^(Knight|Rogue|Mage)_Head(_Hooded)?$/.test(o?.name ?? '');
+  const skins: THREE.SkinnedMesh[] = [];
   scene.traverse(o => { if ((o as THREE.SkinnedMesh).isSkinnedMesh) skins.push(o as THREE.SkinnedMesh); });
   // (a hero's or townsman's head is a mesh of its own, and his hood another; a boss is all one)
   const own = skins.filter(m => named(m) || named(m.parent)), heads = own.length ? own : skins, [mask] = heads.length ? await Promise.all([fetchMask(race, woman), own.length && !far ? hairReady() : null]) : [null];
   if (!mask) return;
   if (!woman && LOWER[race]) for (const m of own.length ? skins.filter(m => LOWER[race]![0].test(m.name)) : skins) lower(m, LOWER[race]![1], LOWER[race]![2], kind.size, !own.length);
+  if (race === 'gnome') for (const m of skins) if (/^Race_Ear/.test(m.name)) roundEar(m, kind.size);
+  // (a Draenei man's plates are his own skin, as WoW's, where the model's were bone)
+  if (race === 'draenei') for (const m of skins) if (/^Race_Crest/.test(m.name)) { const g = m.geometry = m.geometry.clone(), at = g.getAttribute('uv'), uv = new Float32Array(at.count * 2); for (let i = 0; i < at.count; i++) { uv[i * 2] = ((at.getX(i) * 8) % 1) / 8; uv[i * 2 + 1] = 0.02 + ((at.getY(i) * 4) % 1) * 0.12; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
+  if (race === 'nightelf' && own.length) for (const m of heads.filter(m => !/Hooded/.test(m.name + m.parent?.name)).slice(0, 1)) skins.push(...[1, -1].map(side => { const b = new THREE.SkinnedMesh(longBrow(m, mask, side, woman, false), m.material); b.name = `Race_Brow_${side > 0 ? 'L' : 'R'}`; b.bind(m.skeleton, m.bindMatrix); (named(m.parent) ? m.parent!.parent : m.parent)!.add(b); return b; }));
+  if (race === 'bloodelf' || race === 'highelf') for (const m of skins) if (/^Race_Brow/.test(m.name)) m.geometry = longBrow(m, mask, /_L/.test(m.name) ? 1 : -1, woman, true);
+  if (own.length) for (const m of own) mend(m, race, kind.size);
   if (own.length && !far) strands([...own.filter(m => !/Hooded/.test(m.name + m.parent?.name)), ...skins.filter(m => /^Race_(Beard|Hair|Brow)/.test(m.name))], kind.size);
   // A face for each head (the bare one and the hooded one), whatever materials it's in.
   for (const host of new Set(heads.map(m => (named(m.parent) ? m.parent! : own.length ? m : scene)))) {
@@ -95,6 +101,79 @@ function lower(m: THREE.SkinnedMesh, down: number, back: number, size: number, f
   for (const i of move) { const v = at[i]; v.y -= down; v.z -= back; v.multiplyScalar(size).applyMatrix4(home).toArray(moved, i * 3); }
   g.setAttribute('position', new THREE.BufferAttribute(moved, 3));
 }
+/** A shape of a head's own put on its bones: its points in a human head's measure. */
+function onHead(m: THREE.SkinnedMesh, size: number, pos: number[], uv: number[], index: number[]): THREE.BufferGeometry {
+  const g = new THREE.BufferGeometry(), n = pos.length / 3, bone = headOf(m), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) { si[i * 4] = bone; sw[i * 4] = 1; }
+  g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(pos, v => v * size), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2)); g.setIndex(index); g.computeVertexNormals();
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
+  return g.applyMatrix4(toHead(m).invert());
+}
+/** The heads built whole: a tusk or horn that came out twisted (its fellow the other side is sound) is that one's mirror image, and a
+ *  Tauren's ears are broad leaves, open to the front, where the model's were sticks. */
+function mend(m: THREE.SkinnedMesh, race: string, size: number) {
+  if (headOf(m) < 0 || !/^(orc|troll|tauren)$/.test(race)) return;
+  const g = m.geometry, p = g.getAttribute('position'), uv = g.getAttribute('uv'), x = g.getIndex()!, by = toHead(m), at = Array.from({ length: p.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(by).divideScalar(size));
+  const cell = (i: number) => Math.floor(uv.getY(i) * 4) * 8 + Math.floor(uv.getX(i) * 8), off = new Set<number>(), add: THREE.BufferGeometry[] = [], q = new THREE.Vector3(), r = new THREE.Vector3();
+  const parts = [...partsOf(at, x)].map(l => { const box = new THREE.Box3(); for (const i of l) box.expandByPoint(at[i]); return { l, box, of: cell(l[0]), mid: box.getCenter(new THREE.Vector3()), tris: [] as number[], fill: 0 }; }), whose = new Map<number, typeof parts[number]>();
+  for (const t of parts) for (const i of t.l) whose.set(i, t);
+  for (let i = 0; i < x.count; i += 3) whose.get(x.getX(i))!.tris.push(x.getX(i), x.getX(i + 1), x.getX(i + 2));
+  const horns = parts.filter(t => t.of === 30 && t.tris.length > 60);
+  for (const t of horns) { let v = 0, a = 0; for (let i = 0; i < t.tris.length; i += 3) { const [A, B, C] = [0, 1, 2].map(k => at[t.tris[i + k]]); v += A.dot(q.crossVectors(B, C)) / 6; a += q.copy(B).sub(A).cross(r.copy(C).sub(A)).length() / 2; } t.fill = Math.abs(v) / a ** 1.5; }
+  for (const t of horns) {
+    const other = horns.find(o => o !== t && Math.abs(o.mid.x + t.mid.x) < 0.06 && Math.abs(o.mid.y - t.mid.y) < 0.06 && Math.abs(o.mid.z - t.mid.z) < 0.06);
+    if (!other || other.fill < t.fill * 1.03) continue;
+    for (const i of t.l) off.add(i);
+    const pos: number[] = [], on: number[] = [], index = other.tris.map((_, i) => (i % 3 === 0 ? i : i % 3 === 1 ? i + 1 : i - 1)); for (const i of other.tris) { pos.push(-at[i].x, at[i].y, at[i].z); on.push(uv.getX(i), uv.getY(i)); }
+    const made = onHead(m, size, pos, on, index), n = g.getAttribute('normal'), back = by.clone().invert(), turned = new Float32Array(pos.length);   // (lit as its fellow is)
+    other.tris.forEach((i, k) => { q.fromBufferAttribute(n, i).transformDirection(by); q.x = -q.x; q.transformDirection(back).toArray(turned, k * 3); }); made.setAttribute('normal', new THREE.BufferAttribute(turned, 3)); add.push(made);
+  }
+  if (race === 'tauren') for (const t of parts) {
+    if (t.of !== 27 || t.tris.length > 120 || Math.abs(t.mid.x) < 0.3 || t.mid.y < 0.1 || t.mid.y > 0.4) continue;
+    for (const i of t.l) off.add(i);
+    const side = Math.sign(t.mid.x), pos: number[] = [], on: number[] = [], index: number[] = [], N = 10, S = 10;
+    for (let i = 0; i <= N; i++) for (let k = 0; k <= S; k++) {
+      const f = i / N, a = (k / S) * Math.PI * 2, wide = 0.1 * Math.sin(Math.PI * Math.min(1, 0.12 + f * 0.88) ** 0.8) + 0.004, c = Math.cos(a), s = Math.sin(a), front = s > 0;
+      pos.push(side * (0.25 + 0.4 * f), 0.3 - 0.05 * f - 0.1 * f * f + c * wide, 0.4 - 0.02 * f + s * (front ? 0.02 : 0.035) - (front ? s * 0.045 * Math.sin(Math.PI * f) : 0)); on.push(0.44, front ? 0.8 : 0.95);
+    }
+    for (let i = 0; i < N; i++) for (let k = 0; k < S; k++) { const a = i * (S + 1) + k, b = a + 1, c = a + S + 1, d = c + 1; if (side > 0) index.push(a, b, c, b, d, c); else index.push(a, c, b, b, c, d); }
+    add.push(onHead(m, size, pos, on, index));
+  }
+  if (!off.size) return;
+  const keep: number[] = []; for (let i = 0; i < x.count; i += 3) if (!off.has(x.getX(i))) keep.push(x.getX(i), x.getX(i + 1), x.getX(i + 2));
+  const rest = g.clone(); rest.setIndex(keep); const base = plain(rest, new THREE.Matrix4()), all = [base, ...add.map(a => plain(a, new THREE.Matrix4()))];
+  for (const name of Object.keys(base.attributes)) if (all.some(a => !a.getAttribute(name))) for (const a of all) a.deleteAttribute(name);
+  const whole = mergeGeometries(all); if (whole) m.geometry = whole;
+}
+/** A Gnome's ears are WoW's: big, round and cupped, pink within, where the model's were an elf's points. */
+function roundEar(m: THREE.SkinnedMesh, size: number) {
+  if (headOf(m) < 0) return;
+  const side = /_L/.test(m.name) ? 1 : -1, pos: number[] = [], uv: number[] = [], index: number[] = [], S = 20;
+  // Rings from the middle of the cup out over its rolled rim and round to the back: how far out, how far forward, how light.
+  const rings = [[0, -0.02, 0.965], [0.3, -0.025, 0.955], [0.55, -0.012, 0.935], [0.72, 0.008, 0.9], [0.84, 0.034, 0.87], [0.95, 0.036, 0.85], [1, 0.012, 0.86], [0.93, -0.022, 0.88], [0.6, -0.052, 0.9], [0, -0.06, 0.93]];
+  for (const [r, z, v] of rings) for (let k = 0; k <= S; k++) {
+    const t = (k / S) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), out = 0.13 + 0.155 * r * c * (1 + 0.16 * s), up = 0.035 + 0.185 * r * s + 0.04 * r * c;
+    pos.push(side * (0.335 + out * 0.86 + z * 0.5), 0.31 + up, 0.03 - out * 0.45 + z * 0.9); uv.push(0.44, v);
+  }
+  for (let r = 0; r < rings.length - 1; r++) for (let k = 0; k < S; k++) { const a = r * (S + 1) + k, b = a + 1, c = a + S + 1, d = c + 1; if (side > 0) index.push(a, c, b, b, c, d); else index.push(a, b, c, b, d, c); }
+  m.geometry = onHead(m, size, pos, uv, index);
+}
+/** The elves' long brows, from over the nose along the face's own brow and out past the temple: a Night Elf's level, their ends turned
+ *  up; a Blood Elf's finer and rising. (Under a helm they're tucked away: gearLook.ts.) */
+function longBrow(m: THREE.SkinnedMesh, mask: Mask, side: number, woman: boolean, rising: boolean): THREE.BufferGeometry {
+  // (how far out the face stands there)
+  const front = (x: number, y: number) => { let best = 9, z = 0.45; for (let i = 0; i < mask.points.length; i += 3) if (mask.points[i + 2] > 0.15) { const d = Math.hypot(mask.points[i] - x, mask.points[i + 1] - y); if (d < best) { best = d; z = mask.points[i + 2]; } } return z; };
+  const h = 0.335 + (woman ? 0.076 : 0.06), start = [[0.06, -0.008], [0.11, 0.004], [0.165, 0.016]].map(([x, y]) => new THREE.Vector3(x, h + y, front(x, h + y) + 0.006));
+  const z0 = start[2].z, end = (rising ? [[0.26, 0.45, 0.02], [0.36, 0.51, -0.02], [0.47, 0.6, -0.09], [0.57, 0.71, -0.16]] : [[0.26, 0.425, 0.02], [0.37, 0.43, -0.03], [0.48, 0.44, -0.11], [0.57, 0.48, -0.18], [0.62, 0.54, -0.22]]).map(([x, y, z]) => [x, y, z0 + z]);
+  const line = new THREE.CatmullRomCurve3([...start, ...end.map(([x, y, z]) => new THREE.Vector3(x, y, z))]), N = 18, pos: number[] = [], uv: number[] = [], index: number[] = [], w0 = (woman ? 0.017 : 0.022) * (rising ? 0.85 : 1);
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, p = line.getPoint(t), way = line.getTangent(t), up = new THREE.Vector3(0, 1, 0).addScaledVector(way, -way.y).normalize(), out = new THREE.Vector3().crossVectors(way, up).negate(), w = w0 * Math.min(1, 0.45 + t * 4) * (1 - t ** 2.6);
+    for (let k = 0; k <= 5; k++) { const a = (k / 5) * Math.PI * 2, q = p.clone().addScaledVector(up, Math.cos(a) * w).addScaledVector(out, Math.sin(a) * w * 0.55); pos.push(side * q.x, q.y, q.z); uv.push(0.13 + 0.115 * (k / 5), 0.02 + 0.1 * t); }
+  }
+  for (let i = 0; i < N; i++) for (let k = 0; k < 5; k++) { const a = i * 6 + k, b = a + 1, c = a + 6, d = c + 1; if (side > 0) index.push(a, b, c, b, d, c); else index.push(a, c, b, b, c, d); }
+  return onHead(m, 1, pos, uv, index);
+}
+const named = (o: THREE.Object3D | null) => /^(Knight|Rogue|Mage)_Head(_Hooded)?$/.test(o?.name ?? '');
 const toHead = (m: THREE.SkinnedMesh) => m.skeleton.boneInverses[headOf(m)].clone().multiply(m.bindMatrix);
 
 /** A townsman's or mob's face joined to his body, so he's drawn in as few goes as before he had one: its points say where they are on the
@@ -224,7 +303,7 @@ export const HAIR = {
   if (cell == vec2(1.0, 0.0) || cell == vec2(2.0, 0.0) || (cell.y == 3.0 && cell.x < 2.0)) {
     float turn = atan(vHair.x, vHair.y) / 6.2831853, other = fract(turn), across = fwidth(turn) <= fwidth(other) + 1e-6 ? turn : other;
     vec2 on = vec2(across * vHair.w, vHair.z), dx = dFdx(on), dy = dFdy(on);
-    vec3 lay = texture2D(tHair, on).rgb, base = cell.y == 3.0 ? texture2D(map, (cell + 0.5) / vec2(8.0, 4.0), 4.0).rgb : cell.x == 2.0 ? texture2D(map, vec2(0.1875, 0.2)).rgb * 0.45 : diffuseColor.rgb;
+    vec3 lay = texture2D(tHair, on).rgb, base = cell.y == 3.0 ? mix(texture2D(map, (cell + 0.5) / vec2(8.0, 4.0), 4.0).rgb, texture2D(map, vec2(0.1875, 0.125), 3.0).rgb, 0.6) : cell.x == 2.0 ? texture2D(map, vec2(0.1875, 0.2)).rgb * 0.75 : diffuseColor.rgb;
     float cut = cell.x == 2.0 ? 1.0 : smoothstep(-0.2, -0.6, vFigN.y); lay = mix(lay, vec3(0.45, 0.5, 0.5), cut); // (the underside of a fringe: the locks' cut ends)
     base = max(base, vec3(0.034, 0.027, 0.024)); // (black hair is only very dark, or its locks are lost)
     float k = lay.r * 1.9 - 0.02 + (lay.b - 0.5) * 0.45; isHair = 1.0 - cut; hairLean = vec2(texture2D(tHair, on + dx).g, texture2D(tHair, on + dy).g) - lay.g;

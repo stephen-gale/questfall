@@ -129,7 +129,7 @@ def sculpt(L, base, X, Y):
     # The brow, the sockets under it, cheekbones and hollows, the chin and the corners of the jaw.
     by = ey + L['brow_y'] + line(a, [(0, -0.012), (0.06, 0.0), (0.15, 0.012), (0.25, -0.02), (0.3, -0.05)])
     z += L['brow'] * np.exp(-((Y - by) / 0.034) ** 2) * ss(0.33, 0.2, a) * (0.75 + 0.25 * ss(0.0, 0.07, a))
-    z -= L['socket'] * bump(a, Y, ex - 0.004, ey + 0.004, 0.085, 0.052)
+    z -= L['socket'] * bump(a, Y, ex - 0.004, ey + g('sock_y', 0.004), 0.085, 0.052)
     z += L['cheek'] * bump(a, Y, 0.215, ey - 0.095, 0.085, 0.04, 0.35)
     z -= L['hollow'] * bump(a, Y, 0.205, L['mouth_y'] + 0.013, 0.07, 0.06, 0.4)
     z += L['chin'] * bump(X, Y, 0, 0.028, 0.075, 0.036) - g('cleft', 0) * bump(X, Y, 0, 0.022, 0.009, 0.026)
@@ -152,21 +152,24 @@ def sculpt(L, base, X, Y):
     ny, top, reach = L['nose_y'], ey + 0.035, L['nose']
     t = np.clip((top - Y) / (top - ny), 0, 1.4)
     prof = line(t, [(0, 0.0), (0.12, 0.012), (0.35, 0.034 + g('hump', 0)), (0.65, 0.066 + g('hump', 0) * 0.6), (0.9, 0.099), (1.0, 0.102), (1.1, 0.088), (1.22, 0.034), (1.32, 0.004), (1.4, 0)]) * reach
-    wide = line(t, [(0, 0.03), (0.3, 0.021), (0.6, 0.026), (0.88, 0.036), (1.05, 0.038), (1.4, 0.03)]) * L['nose_w']
+    wide = line(t, [(0, 0.03), (0.3, 0.021), (0.6, 0.026), (0.88, 0.036), (1.05, 0.038), (1.4, 0.03)]) * L['nose_w']; end = L['nose_w'] * g('tip', 1.0); wide = wide * mix1(1, g('tip', 1.0), ss(0.5, 0.88, t))
     under = z - 0.004
     if g('pad'):                                                             # (a bull's: a broad wet pad across the muzzle's end)
-        px_, py_ = L['pad']; pad = ss(1.12, 0.8, np.hypot(X / px_ * (1 + 0.25 * (Y - ny) / py_ * -1), (Y - ny) / py_)); hole = bump(a, Y, px_ * 0.56, ny - 0.012, px_ * 0.24, py_ * 0.36, 0.5)
-        rim = np.clip(bump(a, Y, px_ * 0.56, ny - 0.005, px_ * 0.42, py_ * 0.68, 0.5) - hole, 0, 1); split = np.exp(-(X / 0.007) ** 2) * ss(my, my + 0.02, Y) * ss(ny + py_ * 0.5, ny, Y)
+        px_, py_ = L['pad']; pad = ss(1.12, 0.8, np.hypot(X / px_ * (1 + 0.25 * (Y - ny) / py_ * -1), (Y - ny) / py_)); hole = bump(a, Y, px_ * 0.56, ny - 0.012, px_ * 0.24, py_ * 0.44, 0.5)
+        rim = np.clip(bump(a, Y, px_ * 0.56, ny - 0.005, px_ * 0.42, py_ * 0.68, 0.5) - hole, 0, 1); split = np.exp(-(X / 0.007) ** 2) * ss(ny - py_ * 0.95, ny - py_ * 0.6, Y) * ss(ny + py_ * 0.5, ny, Y)
         z = z + 0.035 * pad + 0.03 * rim * pad - 0.06 * hole - 0.012 * split
         for k in range(3): f = np.exp(-((Y - ny - py_ * 1.35 - k * 0.034 - 0.5 * a * a) / 0.006) ** 2) * ss(0.13, 0.05, a); z -= 0.006 * f
         m.update(hole=np.clip(hole * 1.2, 0, 1), nose=pad, tip=pad * 0, pad=pad, split=split)
     else: m['pad'] = None
     nose = under + prof * np.exp(-(a / wide) ** 2.6) + 0.004
-    wing = under + 0.052 * reach * np.exp(-(((a - 0.043 * L['nose_w']) / (0.021 * L['nose_w'])) ** 2 + ((Y - ny - 0.004) / 0.022) ** 2) ** 1.4)
-    if not g('pad'): z = smax(z, smax(nose, wing, 0.008), 0.007)
-    if not g('pad'): hole = bump(a, Y, 0.024 * L['nose_w'], ny - 0.0155, 0.0125 * L['nose_w'], 0.0075, 0.35); z -= 0.02 * hole; m['hole'] = hole; m['nose'] = np.exp(-(a / (wide * 1.7)) ** 2) * ss(top, top - 0.08, Y) * ss(ny - 0.03, ny, Y); m['tip'] = bump(X, Y, 0, ny + 0.008, 0.035 * L['nose_w'], 0.03)
+    wing = under + 0.052 * reach * np.exp(-(((a - 0.04 * end) / (0.024 * end)) ** 2 + ((Y - ny - 0.004) / 0.022) ** 2) ** 1.4)
+    if g('bulb'):                                                            # (a dwarf's or gnome's: a round end to it, bigger than the bridge)
+        rb = g('bulb'); by_ = ny + rb * 0.45; d2 = (X / 1.2) ** 2 + ((Y - by_) * np.where(Y > by_, 0.7, 1.15)) ** 2
+        nose = smax(nose, under + rb * g('bulge', 1.05) * np.exp(-(d2 / rb ** 2) ** g('round', 1.25)), 0.02)
+    if not g('pad'): z = smax(z, smax(nose, wing, 0.014), 0.007)
+    if not g('pad'): hole = bump(a, Y, 0.024 * end, ny - 0.0155, 0.0125 * end, 0.0075, 0.35); z -= 0.02 * hole; m['hole'] = hole; m['nose'] = np.exp(-(a / (wide * 1.7)) ** 2) * ss(top, top - 0.08, Y) * ss(ny - 0.03, ny, Y); m['tip'] = bump(X, Y, 0, ny + 0.008, 0.035 * end, 0.03)
     # The fold from the nose's wing to past the corner of the mouth.
-    fx = line(Y, [(my - 0.02, mw + 0.028), (my + 0.01, mw + 0.026), (ny - 0.01, 0.062 * L['nose_w'] + 0.004), (ny + 0.015, 0.058 * L['nose_w'])])
+    fx = line(Y, [(my - 0.02, mw + 0.028), (my + 0.01, mw + 0.026), (ny - 0.01, 0.062 * end + 0.004), (ny + 0.015, 0.058 * end)])
     fold = np.exp(-((a - fx) / 0.0075) ** 2) * ss(my - 0.03, my + 0.015, Y) * ss(ny + 0.022, ny + 0.004, Y); z -= L['fold'] * fold; z += L['fold'] * 0.45 * np.exp(-((a - fx - 0.022) / 0.018) ** 2) * ss(my - 0.03, my + 0.02, Y) * ss(ny + 0.04, ny + 0.01, Y)
     m['fold'] = fold
     # The eyes: a ball in each socket, a lid over it, open in an almond.
@@ -215,11 +218,13 @@ def paint(L, z, m, X, Y, side):
     c = mix(c, dark * np.array([0.78, 0.62, 0.62]), np.clip(hol * 1.2 - 0.75, 0, 0.5) * side)            # (the deepest go to a warm dark)
     if g('fur'): c = fur(L, c, a, X, Y, k)
     # Blood under the skin: cheeks, nose, lids; the face cooler toward the jaw.
-    blush = rgb(L['blush']); warm = bump(a, Y, 0.215, ey - 0.115, 0.075, 0.05) * L['rosy'] + m['tip'] * L['rosy'] * 1.1 + m['crease'] * 0.25 + m['bag'] * 0.2
+    blush = rgb(L['blush']); warm = bump(a, Y, 0.215, ey - 0.115, 0.075, 0.05) * L['rosy'] + m['tip'] * L['rosy'] * 1.1 + m['crease'] * 0.25 + m['bag'] * 0.12
     c = mix(c, c * 0.55 + blush * 0.45, np.clip(warm, 0, 1) * 0.5); c = mix(c, c * np.array(g('jawtone', [0.93, 0.95, 0.98])), ss(0.14, 0.0, Y))
     if g('weather'): c = mix(c, c * 0.86, np.clip(noise(5) - 0.9, 0, 1) * g('weather'))
     if g('freckles'):
-        f = np.clip(noise(2.1) - 2.0, 0, 1) * bump(a, Y, 0.1, ey - 0.09, 0.14, 0.05); c = mix(c, c * np.array([0.72, 0.52, 0.42]), np.clip(f * 2.5, 0, 0.7) * g('freckles'))
+        f = np.clip(noise(1.7) - 2.1, 0, 1) * bump(a, Y, 0.1, ey - 0.09, 0.14, 0.05); c = mix(c, c * np.array([0.72, 0.52, 0.42]), np.clip(f * 2.5, 0, 0.7) * g('freckles'))
+    if g('moles'):
+        for x_, y_ in ((-0.115, ey - 0.135), (-0.15, ey - 0.155), (0.13, ey - 0.2), (0.09, ey + 0.13), (-0.06, 0.045)): d = np.hypot(X - x_, Y - y_); c = mix(c, lite, ss(0.0085, 0.004, np.hypot(X - x_ + 0.002, Y - y_ - 0.002)) * 0.5); c = mix(c, dark, ss(0.003, 0.0, abs(d - 0.0095)) * 0.35)
     # A shaven beard's shadow.
     if g('stubble'):
         s = ss(0.2, 0.13, Y) * ss(0.035, 0.075, a + (Y < 0.09) * 0.2 + (abs(Y - 0.165) < 0.02) * 0.08) * (1 - bump(a, Y, 0.17, 0.2, 0.1, 0.055)); s = np.clip(s + bump(a, Y, 0.3, 0.17, 0.05, 0.12) * 0.7, 0, 1) * (1 - m['lips'])
@@ -236,12 +241,13 @@ def paint(L, z, m, X, Y, side):
     c = mix(c, dark * 0.45, np.clip(m['crease'], 0, 1) * 0.6 * (1 - m['open']))
     q, yu, yl = m['q'], m['yu'], m['yl']; lash = L['lash']
     up = np.exp(-(np.clip((Y - yu) / (0.0042 * lash), -0.6, 9)) ** 2) * (Y > yu - 0.0045) * ss(1.2 + 0.08 * lash, 0.95, abs(q)) * (0.6 + 0.5 * ss(-0.6, 0.8, q))
+    if g('flick'): f = np.exp(-((Y - L['eye'][1] - L['tilt'] * m['ax'] - (q - 0.9) * L['open'][0] * 0.42 - 0.002) / (0.0036 * lash * np.clip(1.5 - q, 0.12, 0.6))) ** 2) * (q > 0.86) * ss(1.0 + g('flick'), 0.95 + g('flick') * 0.7, q); up = np.maximum(up, f)
     dn = np.exp(-((Y - yl) / 0.0026) ** 2) * ss(1.05, 0.8, abs(q)) * (0.3 + 0.35 * ss(-0.2, 0.9, q))
     # The eye itself: the white, shaded under the lid; the iris, its dark rim and lit foot; the pupil; a glint.
     ir, (gx, gy) = L['iris'], (0.0, -0.001); rad = np.hypot(m['ax'] - gx + 0.003, (Y - L['eye'][1] - gy)); shade = ss(0.0, 0.018, yu - Y); c1, c2 = rgb(L['eye_c'][0]), rgb(L['eye_c'][1])
     glow = m['open'] * 1.0                                                 # (where the eyes are: the game says whether they shine)
     if L['glow']:
-        e = mix(c1, c2, ss(ir * 1.7, ir * 0.3, rad)); e = mix(e, np.ones(3), ss(ir * 0.95, 0.0, rad) * 0.75); e = e * (0.72 + 0.28 * shade)[..., None]
+        e = mix(c1, c2, ss(ir * 1.7, ir * 0.3, rad)); e = mix(e, np.ones(3), ss(ir * 0.95, 0.0, rad) * g('core', 0.4)); e = e * (0.72 + 0.28 * shade)[..., None]
         halo = np.exp(-np.maximum(np.maximum(Y - yu, yl - Y), 0) / 0.011) * np.exp(-np.maximum(abs(q) - 0.9, 0) / 0.16) * (1 - m['open']); c = mix(c, c * 0.6 + c1 * 0.55, halo * 0.6); 
     else:
         e = mix(rgb(g('white', ('#8d8078', '#efe8dc'))[0]), rgb(g('white', ('#8d8078', '#efe8dc'))[1]), 0.25 + 0.75 * shade * (0.55 + 0.45 * ss(1.05, 0.55, abs(q)))); e = mix(e, rgb('#c98476'), ss(0.86, 1.0, -q) * 0.7)
@@ -251,7 +257,7 @@ def paint(L, z, m, X, Y, side):
     c = mix(c, e, m['open']); ink = rgb(L['lash_c']); c = mix(c, ink, np.clip(up, 0, 1) * 0.95); c = mix(c, ink, np.clip(dn, 0, 1) * 0.8); glow = glow * (1 - np.clip(up + dn, 0, 1))
     if g('marks'): c = g('marks')(c, a, X, Y, ey, dict(ss=ss, bump=bump, line=line, mix=mix, rgb=rgb, noise=noise, open=m['open'], brows=m['brows'], lips=m['lips']))
     # The brows, hair by hair.
-    hd, hl = rgb(L['hair'][0]), rgb(L['hair'][1]); h = mix(hd, hl, np.clip(0.45 + m['strand'] * 0.5 + top * 1.2, 0, 1)); c = mix(c, h, m['brows'] * 0.96)
+    hd, hl = (rgb(h_) for h_ in g('brow_c', L['hair'])); h = mix(hd, hl, np.clip(0.45 + m['strand'] * 0.5 + top * 1.2, 0, 1)); c = mix(c, h, m['brows'] * 0.96)
     return np.clip(c, 0, 1), np.clip(glow, 0, 1)
 
 
@@ -280,7 +286,7 @@ def grid(own=False):
 def make(key, mobs):
     race, sex = key.split('_'); body = 'bloodelf' if race == 'highelf' else race; L = dict(LOOKS['base_' + sex]); L.update(LOOKS.get(race, {})); L.update(LOOKS.get(key, {}))
     fig = 'knight' + ('' if race == 'human' else f'_{body}') + ('_f' if sex == 'f' else '')
-    own = L.get('own'); skin, hairs = old_head(f'{mobs}/{fig}/{fig}.glb', own); size, wide = L.get('size', 1.0), L.get('wide', 1.0)
+    own = L.get('own'); fig = L.get('cast', fig); skin, hairs = old_head(f'{mobs}/{fig}/{fig}.glb', own); size, wide = L.get('size', 1.0), L.get('wide', 1.0)
     S = np.array([size * wide, size, size]); O = np.array([0, L.get('rise', 0), 0]); skin, hairs = (skin - O) / S, (hairs - O) / S   # (into a human's measurements)
     AZ, LO, HI = (np.pi, -1.5, np.pi / 2) if own else (2.1, -1.35, 1.15)
     # The old face, as distances from the middle of the head; under the hair, carried on from what's seen, well inside it.
@@ -300,7 +306,7 @@ def make(key, mobs):
     i, j = ((P[:, 0] - X0) / SPAN * N).astype(int), ((P[:, 1] - Y0) / SPAN * N).astype(int); ok = (i >= 0) & (i < N) & (j >= 0) & (j < N)
     cell = j[ok] * N + i[ok]; count = np.bincount(cell, minlength=N * N); Z = (np.bincount(cell, P[ok, 2], N * N) / np.maximum(count, 1)).reshape(N, N); gap = count.reshape(N, N) == 0; near = distance_transform_edt(gap, return_distances=False, return_indices=True); Z = blur(Z[near[0], near[1]], 5)
     zy, zx = np.gradient(blur(Z, 6), SPAN / N); lo, hi = L.get('facing', (0.28, 0.62)); side = ss(lo, hi, 1 / np.sqrt(1 + zx ** 2 + zy ** 2)) * (~blur(gap.astype(float), 2).round().astype(bool)) * ss(0.33, 0.27, abs(X))
-    seen = side if not L.get('fur') else side * np.maximum(ss(0.45, 0.7, 1 / np.sqrt(1 + zx ** 2 + zy ** 2)), ss(1.25, 0.8, np.hypot((abs(X) - L['eye'][0]) / 0.11, (Y - L['eye'][1] - 0.02) / 0.09)) + ss(1.1, 0.75, np.hypot(X / L['mouth_w'], (Y - L['mouth_y'] - 0.02) / 0.075)) + ss(1.35, 1.05, np.hypot(X / L['pad'][0], (Y - L['nose_y']) / L['pad'][1]))).clip(0, 1)   # (what's painted from the front: not a muzzle's sides)
+    seen = side if not L.get('fur') else side * np.maximum(ss(0.45, 0.7, 1 / np.sqrt(1 + zx ** 2 + zy ** 2)), ss(1.25, 0.8, np.hypot((abs(X) - L['eye'][0]) / 0.11, (Y - L['eye'][1] - 0.02) / 0.09)) + ss(1.1, 0.75, np.hypot(X / L['mouth_w'] / 1.5, (Y - L['mouth_y'] - 0.03) / 0.12)) + ss(1.35, 1.05, np.hypot(X / L['pad'][0], (Y - L['nose_y']) / L['pad'][1]))).clip(0, 1)   # (what's painted from the front: not a muzzle's sides)
     z, m = sculpt(L, Z, X, Y); z = Z + (z - Z) * side; c, glow = paint(L, z, m, X, Y, side)
     at = lambda img, x, y: map_coordinates(img, [(y - Y0) / SPAN * N - 0.5, (x - X0) / SPAN * N - 0.5], order=1, mode='nearest')
     # The mask's points: rows follow the features down the face, so the eyes and lips have their edges.
