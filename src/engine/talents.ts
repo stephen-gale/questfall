@@ -2,7 +2,7 @@
 // every level past the first gives a talent point, and talents are what change the abilities. Gear (green items, see
 // loot.ts) adds stats. Each run also has a quest (its items summon the Chieftain, whose death completes the run).
 // All numbers here; their effects are read through mods() below.
-import type { City } from './sides';
+import type { City, Faction } from './sides';
 import { SHOWN, between, MAX_LEVEL, pace, ARPG, ABILITIES, CHANNELS, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, LEVEL_GAP, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, LOW, PASSIVES, TRAINED, TWIN, ownMove, rankLevels, RANK, LEVELLING, QUEST, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
 import { mountPace } from './mounts';
 import { IDENTITY, ownBleed, skillOf, strikes } from './skills';
@@ -11,6 +11,7 @@ import { CLASS_TALENTS, TALENTS, ARCHER_TALENTS, MAGE_TALENTS, ROGUE_TALENTS, PR
 import { isDungeonBoss } from './dungeonBosses';
 import { GUARDIANS, GUARDIAN_IDS, type GuardianId } from './guardians';
 import { GARRISON, GARRISON_TYPES, guardsWith, type Garrisoned, type GarrisonType } from './garrison';
+import { VILLAIN_QUESTS } from './villains';
 import { RIVAL_TYPES, type RivalType } from './rivals';
 import type { Recent, State } from './types';
 import type { DungeonKind } from './world';
@@ -279,7 +280,7 @@ export type QuestId = `guardian_${GuardianId}` | `assault_${Garrisoned}` | 'have
   | 'torchtents' | 'holywater' | 'felcauldrons' | 'charges' | 'waymarkers' | 'proclamations' | 'snares'
   | 'dispatch' | 'provisions' | 'poultice' | 'letters'
   | 'dragonhawkdown' | 'chiefDragonhawks' | 'lynxcollars' | 'sunhawkmissives' | 'chiefSunhawks' | 'everblooms' | 'ghostcaps' | 'azurescrap' | 'redcrystals'
-  | 'wantedEdric' | 'wantedSilas';
+  | `villain_${string}`;
 /** The kinds of quest (Steve, 2026-12-17, WoW's: objects in the world and deliveries as well as kills). **gather**:
  *  things lying in the world (crates, herbs) picked up by walking to each and pressing Loot (or tapping it); **use**:
  *  the quest's item used on things in the world (a torch on their tents, holy water on the graves), one press each by
@@ -300,10 +301,8 @@ export interface QuestDef {
    *  found in, by look or by the zone itself (none: any wild zone with camps of `from`), but for those in `not`. use: what it says to do ("Burn {n} war tents"), the item
    *  used (none: by hand) and how it looks done. */
   thing?: string; lie?: 'camps' | 'open' | 'marks'; zones?: (DungeonKind | ZoneId)[]; not?: ZoneId[]; ask?: string; tool?: string; fx?: 'fire' | 'holy' | 'plant' | 'tear';
-  /** wanted (Steve 2026-12-18, from a WoW clip's "Bounty on Garrick Padfoot"): a named outlaw always to be found at one
-   *  of the zone's landmarks (`mark`) with a `guard` by him, no summoning; his head (`item`) looted from his body.
-   *  He's one of `type` (its model and blows), tougher (WANTED), carrying a torch if `torch`. */
-  outlaw?: { name: string; type: EnemyType; guard: EnemyType; mark: string; torch?: true };
+  /** wanted: one of WoW's named villains (villains.ts), always on his own spot in his zone (`in`), and the `side` whose enemy he is if only one's. */
+  named?: string; side?: Faction;
 }
 /** Whether a quest's count goes up from kills (its mobs must be about in numbers for it to be given). */
 export const killQuest = (q: QuestDef) => q.kind === 'collect' || q.kind === 'slay';
@@ -783,11 +782,7 @@ export const QUESTS: QuestDef[] = [
   // brings the camp down on you (Scarlet Diversions: burn the command tent), a landmark to scout (Explore: The Northern
   // Pylon), and errands to someone out at a landmark (Deliver / Find and speak: a giver's second step, the one it's
   // carried to having quests of their own). The made-up ones (snares, proclamations, graves, cauldrons, charges) are off.
-  // Wanted (Steve 2026-12-18): a named outlaw and his guard, always at the same landmark (WANTED), his head the proof.
-  { id: 'wantedEdric', kind: 'wanted', name: 'Wanted: Edric Vane', item: 'Edric\'s Head', items: 'Edric\'s Head', need: 1, chance: 1, from: [], xp: 300, zones: ['plains'],
-    outlaw: { name: 'Edric Vane', type: 'woodbandit', guard: 'woodbandit', mark: 'windmill', torch: true } },
-  { id: 'wantedSilas', kind: 'wanted', name: 'Wanted: Silas Dunmore', item: 'Silas\'s Signet', items: 'Silas\'s Signet', need: 1, chance: 1, from: [], xp: 300, zones: ['desert'],
-    outlaw: { name: 'Silas Dunmore', type: 'bandit', guard: 'bandit', mark: 'ruins', torch: true } },
+  ...VILLAIN_QUESTS,
   { id: 'stolencrates', kind: 'gather', name: 'Recovered Goods', item: 'Stolen crate', items: 'Stolen crates', need: 6, chance: 1, from: RAIDERS, xp: 260, thing: 'mk_crate', lie: 'camps' },
   // (Stolen goods all lie in crates, so they're easy to find (Steve 2026-12-18); the ore was a lump lost among the rocks.)
   { id: 'stolenore', kind: 'gather', name: 'Ore Gone Missing', item: 'Crate of stolen ore', items: 'Crates of stolen ore', need: 6, chance: 1, from: DIGGERS, xp: 260, thing: 'mk_crate', lie: 'camps' },

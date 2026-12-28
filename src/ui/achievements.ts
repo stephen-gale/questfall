@@ -314,7 +314,7 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   every('collections', 'found-all', 'The Whole Herd', 'Find every rare mount', found, id => mountDef(id).name, has, 100);
   return a;
 }
-const KIND_NAMES: Partial<Record<string, string>> = { horse: 'Horse', ram: 'Ram', sabre: 'Sabre', strider: 'Mechanostrider', wolf: 'Wolf', raptor: 'Raptor' };
+const KIND_NAMES: Partial<Record<string, string>> = { horse: 'Horse', ram: 'Ram', sabre: 'Sabre', strider: 'Mechanostrider', wolf: 'Wolf', raptor: 'Raptor', packhorn: 'Packhorn', grave: 'Palemane', heron: 'Ribbonwing', crystal: 'Prismback', kudu: 'Spirehorn', mammoth: 'Drifttusk', bear: 'Rimepaw' };
 /** Every one there is (the Warrior's: he has every tier's set, and both sides' zones), and a class's own on its side. */
 export const ACHIEVEMENTS = build('knight');
 const lists = new Map<string, Achievement[]>();

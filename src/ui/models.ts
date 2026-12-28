@@ -106,7 +106,7 @@ type TrollKey = 'icetroll' | 'icetrollhexer' | 'troll' | 'trollaxe' | 'trollhexe
 const MOUNT_COATS = {
   horse: ['chestnut', 'black', 'palomino', 'white', 'pinto'], ram: ['grey', 'brown', 'black', 'frost', 'war', 'storm', 'dun'], sabre: ['night', 'frost', 'spotted', 'mist', 'storm', 'snow', 'war', 'winter'],
   wolf: ['timber', 'brown', 'silver', 'black'], raptor: ['violet', 'green', 'turquoise', 'red', 'olive', 'orange', 'black', 'moss'], strider: ['blue', 'green', 'bare', 'lime', 'white', 'yellow', 'black'],
-  charger: [], fel: ['dread'], bones: [], kodo: [], tank: [], // (the rare ones' own)
+  charger: [], fel: ['dread'], bones: [], kodo: [], tank: [], packhorn: ['dun', 'slate'], grave: [], heron: [], crystal: [], kudu: [], mammoth: ['frost'], bear: ['white'], // (the rare ones' own)
 } as const;
 type Coats = typeof MOUNT_COATS;
 export type MountKey = { [K in keyof Coats]: `mount_${K}` | `mount_${K}_${Coats[K][number]}` }[keyof Coats];
