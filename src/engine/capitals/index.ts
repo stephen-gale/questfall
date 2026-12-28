@@ -47,8 +47,12 @@ const builtOf = (kind: string): Built | undefined => {
 export const capitalDoor = (kind: string): number | undefined => builtOf(kind)?.door;
 /** How far a point (about the middle) is outside a capital's open ground: under 0 on it. `broad` leaves out its rope bridges. */
 export const outOfCapital = (c: Capital, x: number, z: number, broad = false): number => outside(broad ? PLANS[c].open.filter(o => o[4] > 2) : PLANS[c].open, x, z);
+/** Whether a point (about the middle) is in one of a capital's canals or pools. */
+export const poolOf = (c: Capital, x: number, z: number): boolean => !!PLANS[c].pools?.some(([a, b, w, d, square]) => square ? Math.abs(x - a) < w && Math.abs(z - b) < d : Math.hypot((x - a) / w, (z - b) / d) < 1);
 /** Which of a capital's districts a point (about the middle) is in, where its plan names them. */
 export const wardOf = (c: Capital, x: number, z: number): string | undefined => PLANS[c].wards?.find(([, x0, z0, x1, z1]) => x >= x0 && x < x1 && z >= z0 && z < z1)?.[0];
+/** The ground a district of a city covers: its corners, west, north, east and south. */
+export const wardBox = (c: Capital, ward: string): [number, number, number, number] | undefined => { const w = PLANS[c].wards?.find(([name]) => name === ward); return w && [w[1], w[2], w[3], w[4]]; };
 export const layCapital = (c: Capital): Town => {
   const spots = PLANS[c].spots.map(([kind, ...at]): Spot => [kind.replace('@', hallsIn(c)[0] + CODE[c]), ...at]);
   return layOpen({ ...PLANS[c], spots, rim: `lm_${CODE[c]}_rim_` }, builtOf, { x: 0, z: 0 }, CITY_LABEL[c]);
