@@ -34,7 +34,7 @@ describe('stepping aside saves nobody', () => {
       for (const type of ['goblin', 'brute', 'warlord'] as const) expect(stepping(facing(type, -1.6), how, settled).all.some(e => e.type === 'hurt'), type).toBe(true);
     });
     it(`a shot let go lands (${how})`, () => {
-      for (const type of ['archer', 'banditmage'] as const) expect(stepping(facing(type, -8), how, settled).all.some(e => e.type === 'hurt'), type).toBe(true);
+      for (const type of ['scarletmarksman', 'banditmage'] as const) expect(stepping(facing(type, -8), how, settled).all.some(e => e.type === 'hurt'), type).toBe(true);
     });
     it(`a pack leader's great blow lands (${how})`, () => {
       const s = facing('orc', -1.6); s.enemies[0].lead = true; s.enemies[0].cds = [0];

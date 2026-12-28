@@ -207,7 +207,7 @@ const KIND: Record<string, [VoiceFamily, number]> = Object.fromEntries([
   // The families of 2026-12-24, and those who'd been put with the wrong kin (skeletons with zombies, fire with rock).
   ...F('demon', 'felguard doomguard dreadlord eredar', 0.85), ...F('demon', 'moarg', 0.75), ...F('demon', 'terrorfiend', 0.65), ...F('demon', 'satyr satyrcaster satyrrogue jadelord', 1.15),
   ...F('demoness', 'succubus'), ...F('demoness', 'shivarra hellwarder', 0.82),
-  ...F('bones', 'minion brute archer skelmage'), ...F('bones', 'bonyconstruct', 0.8),
+  ...F('bones', 'minion brute skelmage'), ...F('bones', 'bonyconstruct', 0.8),
   ...F('wasp', 'wasp armabee silithidwasp sapphirewasp'),
   ...F('water', 'frenzy', 1.2), ...F('water', 'shark', 0.7), ...F('water', 'eel', 1.0), ...F('bear', 'seal', 1.15), ...F('bear', 'bearcub', 1.45), ...F('orc', 'beholder', 0.55), ...F('orc', 'tuskarr', 0.9), ...F('ghost', 'orcspirit', 0.85), ...F('ghost', 'shade', 0.7), ...F('undead', 'convertedhero', 1.0),
   ...F('frog', 'frog'),

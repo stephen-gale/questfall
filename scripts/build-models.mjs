@@ -1141,9 +1141,7 @@ const MODELS = {
     sets: 'cloth', // (her cloth, a set per class: scripts/blender/cloth.py, mobs/cloth/cloth_N.glb)
     clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Spellcast_Raise', 'Spellcast_Long', 'Blocking', 'Block_Hit', 'Dodge_Forward', 'Hit_A', 'Death_A', 'Cheer', 'Sit_Chair_Pose'], // (Sit_Chair_Pose: in the saddle)
   },
-  archer: { src: mob('skeleton_archer'), clips: ['Idle_Combat', 'Running_C', '1H_Ranged_Shoot', 'Hit_A', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons', 'Skeletons_Inactive_Floor_Pose', 'Skeletons_Awaken_Floor'] },
   skelmage: { src: mob('skeleton_mage'), clips: ['Idle_Combat', 'Running_C', 'Spellcast_Shoot', 'Hit_A', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons', 'Skeletons_Inactive_Floor_Pose', 'Skeletons_Awaken_Floor'] },
-  crossbow: { src: skelAsset('Skeleton_Crossbow'), clips: [] },
   staff: { src: skelAsset('Skeleton_Staff'), clips: [] },
   arrow: { src: skelAsset('Skeleton_Arrow'), clips: [] },
   // Weapons, attached to a hand bone in the game.

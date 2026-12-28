@@ -111,8 +111,8 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
   moonwell: { r: 9, back: 6.5, mobs: ['nightelfdruid', 'nightelf'] },
   centaurcamp: { r: 10, back: 4, mobs: ['centaur', 'centaurcaster', 'centaurbrute'] },
   minehead: { r: 9, back: 6.5, mobs: ['kobold', 'rockcaller', 'goblin'] },
-  mausoleum: { r: 9, back: 7, mobs: ['skelmage', 'brute', 'minion', 'archer'] },
-  graveyard: { r: 14, back: 10, mobs: ['zombie', 'minion', 'archer', 'skelmage', 'brute', 'ghoul'] },
+  mausoleum: { r: 9, back: 7, mobs: ['skelmage', 'brute', 'minion'] },
+  graveyard: { r: 14, back: 10, mobs: ['zombie', 'minion', 'skelmage', 'brute', 'ghoul'] },
   sunken: { r: 10, back: 7, mobs: ['murloc', 'tideseer', 'mirefin'], wet: true }, // (half sunk: in the shallows will do)
   gnomewreck: { r: 9, back: 6.5, mobs: ['gnome', 'radguard', 'sparkwright'] },
   ziggurat: { r: 12, back: 9, mobs: ['troll', 'trollaxe', 'trollhexer'] },
@@ -195,7 +195,7 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
   arena: { r: 13, back: 9, mobs: ['troll', 'trollaxe', 'trollhexer'] }, // (the Gurubashi Arena)
   huntcamp: { r: 9, back: 5, mobs: ['tiger', 'panther', 'gorilla', 'frostsaber'] }, // (Nesingwary's)
   darkkeep: { r: 13, back: 9, mobs: ['worgen', 'worgencaster', 'worg'] }, // (Shadowfang Keep from outside)
-  darkspire: { r: 11, back: 8, mobs: ['skelmage', 'archer', 'minion', 'brute'] }, // (Karazhan from outside)
+  darkspire: { r: 11, back: 8, mobs: ['skelmage', 'minion', 'brute'] }, // (Karazhan from outside)
   starfallruins: { r: 10, back: 7, mobs: ['apparition'] }, // (Bashal'Aran, Ameth'Aran)
   glaive: { r: 8, back: 6, mobs: ['moonkin', 'moonkincaster'] }, // (the Master's Glaive)
   moontree: { r: 10, back: 7, mobs: ['dryad', 'nightelfdruid'] }, // (Raynewood, Aessina's tree)
@@ -485,7 +485,7 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
   nozronn: { r: 9, back: 7, mobs: [] },
   fleshwerks: { r: 9.5, back: 7, mobs: ['ironguard', 'firebinder', 'golem', 'golemling'] },
   // What the third look found, parts of bigger places (lm_named5.py).
-  forlorn: { r: 9.5, back: 6.5, mobs: ['skelmage', 'brute', 'minion', 'archer'] },
+  forlorn: { r: 9.5, back: 6.5, mobs: ['skelmage', 'brute', 'minion'] },
   arathor: { r: 9.5, back: 6.5, mobs: [] },
   swampmanor: { r: 9.5, back: 6.5, mobs: [] },
   fordragon: { r: 9.5, back: 6, mobs: [] },

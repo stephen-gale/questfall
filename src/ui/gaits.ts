@@ -42,7 +42,6 @@ export const GAITS: Partial<Record<EnemyType, Gait>> = {
   arcaneguard: { walk: 0.696, jog: 1.777, run: 3.244, dips: null, lie: -0.229, lie2: 0, lean: 0.04 },
   archaedus: { walk: 0, jog: 0, run: 0.768, dips: null, lie: -0.265, lie2: 0, lean: 0.04 },
   archavon: { walk: 0.683, jog: 1.743, run: 3.181, dips: null, lie: -0.2, lie2: 0, lean: 0.04, bare: true },
-  archer: { walk: 0.41, jog: 1.765, run: 3.437, dips: null, lie: -0.018, lie2: 0, lean: 0.04 },
   archimonde: { walk: 0.8, jog: 2.023, run: 3.656, dips: null, lie: -0.272, lie2: 0, lean: 0.04 },
   argelmach: { walk: 0.3, jog: 0.818, run: 2.065, dips: null, lie: 0.041, lie2: 0, lean: 0.04 },
   argent: { walk: 0.423, jog: 1.071, run: 2.379, dips: null, lie: 0, lie2: 0, lean: 0.04 },

@@ -20,7 +20,7 @@
 #   python scripts/blender/skeleton.py <KayKit Skeletons dir> <out dir>
 #
 # Writes <out>/skeleton.glb (every clip; scripts/build-models.mjs keeps the game's), <out>/skeleton.blend,
-# <out>/skeleton_texture.png and a colour variant's atlas, skeleton-blue_texture.png (the archer's).
+# <out>/skeleton_texture.png.
 import bpy, math, sys, os
 import numpy as np
 from mathutils import Vector
@@ -316,8 +316,6 @@ for o in bpy.data.objects:
 
 PALETTES = {
     'skeleton': PAL,
-    # The archer's: weathered blue-grey bone, as the Classic Duskwood skeletons are, with grey rags.
-    'skeleton-blue': dict(PAL, BONE_D=rgb(22, 46, 108), BONE=rgb(72, 132, 212), BONE_L=rgb(160, 206, 250), RAG_D=rgb(20, 22, 28), RAG=rgb(52, 56, 66), RAG_L=rgb(92, 98, 110)),
 }
 base_px = px.copy()
 for name, P in PALETTES.items():

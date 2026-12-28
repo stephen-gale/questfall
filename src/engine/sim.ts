@@ -3529,7 +3529,7 @@ function separate(s: State) {
 /** Wake camps you come near (their enemies rise from the ground), put untouched ones back to sleep when you leave,
  *  notice when one is cleared, and bring cleared ones back after a while once you're out of sight. */
 /** The dead that lie in the ground (bones, the rotting and the gnawing) till you come close. */
-const RISEN: EnemyType[] = ['minion', 'archer', 'skelmage', 'brute', 'zombie', 'ghoul'];
+const RISEN: EnemyType[] = ['minion', 'skelmage', 'brute', 'zombie', 'ghoul'];
 /** A zone's camps by id (looked up every tick: a zone of lone wanderers has a couple of hundred). */
 const campIndex = new WeakMap<Zone, Map<number, CampDef>>();
 export function campsOf(z: Zone) {
