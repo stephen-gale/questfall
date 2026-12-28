@@ -52,6 +52,19 @@ describe('what hits one, and what hits a crowd (Steve 2026-12-27: "We need the a
     for (const st of ['two', 'dual'] as const) if (!isRanged(cls)) expect(caught(cls, null, st), st).toBe(1);
     expect(CROWD[cls].some(id => ABILITIES[id].level < 20 && caught(cls, id) > 2)).toBe(true);
   });
+  // (Steve 2026-12-28, of Blade Flurry on two mobs: "it's not worth it. May as well sinister strike spam the first".)
+  it('Cleave, Multi-Shot and their twins: for what they cost, well over the single-target move on two enemies, and under it on one', () => {
+    for (const cls of CLASSES) for (const level of [18, 60]) for (const style of (isRanged(cls) ? ['shield'] : ['shield', 'dual', 'two']) as Style[]) {
+      const [crowd, single] = (isRanged(cls) ? ['multishot', 'arcane'] : ['cleave', 'heroic']).map(b => ownMove(cls, b as AbilityId));
+      if (cls === 'mage') continue; // (Arcane Missiles are for one)
+      const worth = (id: AbilityId, n: number) => {
+        const z = isRanged(cls) ? -6 : -1.6, s = fight(cls, level, [[0, z], [0.9, z]].slice(0, n) as [number, number][], style); s.player.swingT = s.player.offT = s.player.shotT = 99;
+        const set = SYNERGY[cls]?.on === 'stun' && id === single ? 1 + SYNERGY[cls]!.more : 1; // (they're held still here, which isn't its doing)
+        return hits(run(s, 2.4, id).events).filter(h => h.kind !== 'pet').reduce((a, h) => a + h.damage, 0) / set / ABILITIES[id].rage;
+      };
+      expect(worth(crowd, 2) / worth(single, 2), `${crowd} ${level} ${style}`).toBeGreaterThan(1.15); expect(worth(crowd, 1) / worth(single, 1), `${crowd} ${level} ${style}`).toBeLessThan(1);
+    }
+  });
 });
 
 describe('the later skills', () => {

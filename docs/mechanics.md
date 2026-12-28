@@ -199,10 +199,10 @@ Nothing here can be won, missed or got in the way of (Steve 2026-12-27; who and 
   another character swaps them in first (a reload, then straight in). Enter world carries on just where you were when you quit; a brand-new character starts in their
   town. A reload on the character select stays there (for that session). **Opening the game goes straight into the
   world** as the character last played, where they were; only a first-time player starts on the character select.
-- A new character starts in **your town**, by its flight master just inside the south wall (its old gate walled up, as are the east and west ones: no banners, guards or street), the way on to Elwynn Forest through the grand north gate (his gryphon beside him on its roost, both facing the street; each settlement's flight master is its WoW town's, with a gryphon, hippogryph, wyvern or bat: `docs/flight-masters.md`), at full health, with your level, talents
+- A new character starts in **your town**, by its flight master (Stormwind's in the Trade District, a step from the Meeting Stone), his gryphon beside him on its roost ( each settlement's flight master is its WoW town's, with a gryphon, hippogryph, wyvern or bat: `docs/flight-masters.md`), at full health, with your level, talents
   and gear; its name comes up. The town is kept; **New town**, under a divider at the foot of the
   flight master's list, asks "You will leave [the town] forever. Continue?" and, on Continue, lays out a new one and
-  flies you there (your quests carry on), kept from then on. Its south, east and west gates are walled up; the grand north gate is open onto the road to Elwynn Forest (or the flight master flies you out to the zones).
+  flies you there (your quests carry on), kept from then on. The way out is the flight master's: no city's gate is walked through.
 - **The quest loop** (Steve, 2026-12-15; every zone, 2026-12-17): **every zone out in the wild has quests**: land
   anywhere and **three quest givers** about its **settlement's** square each offer a quest of that zone (judged on the
   layout you landed in), a gold **!** over their head (and on the maps), drawn big with a gold glow (the ? to hand in too; a grey ? plain). One zone at a time is the **bonus zone**
@@ -1023,13 +1023,10 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   and a boss with no row has the hall's plain floor. In every built hall or street the set pieces stand square to the floor too (`placeMarksAt`, `square`). Like the rest of a zone's scenery it's walked through. A hall with no
   `DRESS` row is built from the dungeon pack in its style's colours (`HALL_DRESS`, `world.ts`).
 - **From the flight master to the Meeting Stone** (Steve 2026-12-27): a paved path in every city whose ground isn't paved all over.
-- **The city's streets** (Steve 2026-12-25; Stormwind's pictures: `scripts/blender/lm_kingsreach.py`): blue-capped lamps in pairs straight across the street from each other (Steve 2026-12-27), at the corners where streets meet and every 7.5 m or so between, kerbed flower beds between them, apple trees and pines in
-  stone planters 7.5 m apart over the lawns, a three-tiered fountain by the square and two ale wagons, wherever there's room clear of the paths, doors and people (`cityDress`, `CITY_DRESS` in `town.ts`).
-- **The city's gate**: a gatehouse of twin blue-roofed towers (`lm_city_gate`, `scripts/blender/city_gate.py`, drawn ×`GRAND.scale`
-  1.12 over the wall's gate section and its neighbours) in the middle of the north wall at the head of the main avenue
-  (Steve 2026-12-17: "Like stormwind, have a grander exit also"; "centre top, not top left"), its portcullis down since
-  2026-12-24, with three pairs of stone heroes (`lm_hero_statue`) lining the road beyond it (`GRAND` in `town.ts`; the road
-  `CITY_OUT`, 26 m, out of sight).
+- **Stormwind** (Steve 2026-12-28: "Ensure stormwind looks like stormwind"; the census: `docs/capitals.md`) is laid out from WoW's own map, close together: the **Valley of Heroes** in the south, the five heroes' statues along it, up to the
+  gate; the **Trade District** inside it (the Counting House, the Gilded Rose, the market, the smithy, the flight master and the Meeting Stone); **the Canals** all round that, bridges over them; the **Stockade** on its island to the north;
+  **Cathedral Square** north-west; the **Dwarven District** north-east; **Stormwind Keep** and, below it, **Old Town** east (SI:7, Champions' Hall, the tavern); the **Mage Quarter** south-west, **Lion's Rest** west of it, and the **Harbour** in the north-west corner.
+  Each district has its own roofs and paving. A low parapet runs along every bank and outer edge, always drawn, and marks where you stop. The arrow leads round its houses and over its bridges to whatever you're after (`townWay`, `nav.ts`).
 - **Settlements:** every wild zone has a small one where you land (`layTown` in `src/engine/town.ts`, kind
   `settlement`). It has one or two **gates**, where the roads to its farthest landmarks leave it (`gates` from `layMap`). Only the
   fortified ones are **walled** (`WALLED`: the Reach, the Fen, Feralas, the Expanse, Winterspring, the Marches, as the
@@ -1621,6 +1618,8 @@ rhythmic and intentional", and "hacking through wolves and bears just feels odd"
   every class learns one before level 20. A talent or a set bonus may spread one, and says so: Sweeping Strikes and Blade Flurry, the talents, have auto attacks strike one more for half.
   Shots come as quickly as swings (0.6× their WoW timer). The Hunter's pet deals a third of what her Auto Shot did before that. **Consecration** burns the ground at the
   Paladin's feet, healing him while he stands on it; **Garrote** is longer and heavier than the rest.
+- **Two is a crowd** (Steve 2026-12-28, of Blade Flurry: "it's not worth it. May as well sinister strike spam the first"): a move made for a crowd that costs as much as the
+  single-target one must beat it on two enemies and lose to it on one. A class's own crowd move may hit harder than its twin's numbers (`more` in `ABILITIES`; the rows below have it in).
 - **Areas:** Rain of Fire and Holy Nova hit everything within 5 m of the target (Destructive Reach and Improved
   Holy Nova: 1 m further a rank); Multi-Shot and Chain Lightning hit 5.
 - **Control spells hurt:** Frost Trap, Frost Nova, Psychic Scream, Howl of Terror and Earthbind Totem deal half a shot
@@ -1721,11 +1720,11 @@ in units of a normal swing (43 at level 1): ×1.3 with a shield, ×1.65 two-hand
 |---|---|---|---|
 | Heroic Strike | 2 | 15 | A blow of its own at once (the trail burns red, with red slashes down): a main-hand swing for +0.9 units more, at a target in reach; it gives no rage.; the swing timer carries on |
 | Charge | 1 | +30 | His first move, the rage builder: costs none, gives 30 (from level 2, when there's Heroic Strike to spend it on). Rushes an enemy up to 14 m away (however close) at 24 m/s (invulnerable), 30 damage and a 1.1 s stun; starts auto attack. 4 s cooldown (2.4 at level 1) |
-| Cleave | 8 | 20 | A blow of its own at once (a green trail and a wide green sweep): a main-hand swing at four enemies within 2.8 m for +0.4 units more; it gives no rage |
+| Cleave | 8 | 20 | A blow of its own at once (a green trail and a wide green sweep): a main-hand swing at four enemies within 2.8 m for +1.08 units more; it gives no rage |
 | Rend | 4 | 10 | A bleed on your target (Rend's icon as a debuff over its health bar while it lasts): 4 ticks of 0.4 units, the first at once, then every second. Each tick has a 15% chance to ready Overpower (WoW's Taste for Blood) |
 | Sunder Armor | 14 | 0 | A passive (no button): every Heroic Strike cracks its target's armour: it takes 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh (its icon a debuff over its health bar, with the number of stacks on it) |
 | Overpower | 12 | 0 | Ready once your target dodges or parries (it keeps till used, or till nothing is fighting you): 1.6 units, +25% chance to crit |
-| Thunder Clap | 6 | 20 | 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
+| Thunder Clap | 6 | 20 | 1.8 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Execute | 34 | 0 | Only on a target under 20% health: 3 units |
 | Pummel | 26 | 0 | Pops up while your target is casting a spell (see Enemy spells) in your reach: breaks it off, and its caster can't cast for 6 s (it comes at you in melee meanwhile). No damage, one rank |
 | Whirlwind | 16 | 25 | Goes with you: 5 ticks, 0.4 s apart, 0.5 units to everything within 4 m. 8 s cooldown |
@@ -1771,7 +1770,7 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
 |---|---|---|---|
 | Arcane Shot | 2 | 15 | As Heroic Strike: an arrow of its own at once, the shot +0.9 units more; it gives no Focus |
 | Concussive Shot | 1 | +30 | As Charge: costs none, gives 30 Focus (from level 2). 0.9 units, and the target does everything at 55% speed for 4 s ("Dazed"). 4 s cooldown (2.4 at level 1) |
-| Multi-Shot | 16 | 20 | As Cleave: at once, an arrow each at her target and the 4 nearest others within 7 m of it, each 80% of the shot; no Focus |
+| Multi-Shot | 16 | 20 | As Cleave: at once, an arrow each at her target and the 4 nearest others within 7 m of it, each 150% of the shot; no Focus |
 | Serpent Sting | 4 | 10 | Poison on her target (its icon as a debuff): 4 ticks of 0.4 units, the first at once, then every second |
 | Hunter's Mark | 14 | 0 | A passive (no button), as Sunder Armor: every Arcane Shot marks its target: it takes 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh (its icon a debuff) |
 | Tame Beast | 10 | 0 | A passive (no button; in Piercing Shots' old place): her pet, tamed at the stable master in the city (below, The Hunter's pet) |
@@ -1781,9 +1780,9 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
 | Kill Shot | 26 | 0 | Only on a target under 20% health: 3 units |
 | Scatter Shot | 34 | 0 | Pops up while her target is casting a spell in bow range: breaks it off, and its caster can't cast for 6 s (it comes at her in melee meanwhile). No damage, one rank |
 | Aimed Shot | 14 | 25 | 2.8 units. 6 s cooldown |
-| Explosive Shot | 24 | 25 | 1.3 units to everything within 3.5 m of the target. 4 s cooldown, 2 charges |
+| Explosive Shot | 24 | 25 | 2.1 units to everything within 3.5 m of the target. 4 s cooldown, 2 charges |
 | Kill Command | 28 | 20 | 4 units; dealt by the pet. 6 s cooldown, 2 charges |
-| Volley | 32 | 30 | On the ground: 6 ticks, 0.5 s apart, 0.6 units to everything within 5 m. 8 s cooldown |
+| Volley | 32 | 30 | On the ground: 6 ticks, 0.5 s apart, 0.8 units to everything within 5 m. 8 s cooldown |
 | Disengage | 36 | +30 | 1.4 units to everything within 4 m of the target; slowed 4 s; you spring back. 5 s cooldown, 2 charges |
 | Bestial Wrath | 44 | 25 | The pet's next 10 attacks hit 100% harder. 20 s cooldown |
 | Chimera Shot | 50 | 35 | 6 units; starts every damage over time of yours on it afresh. 8 s cooldown |
@@ -1818,7 +1817,7 @@ spent; nothing here may run down with time). Drawn as KayKit's Mage: her hat is 
 | Ice Lance | 12 | 0 | As Rapid Fire (WoW's Fingers of Frost): ready once she crits (it keeps till used, or till nothing is fighting her), a lance of ice, 1.6 units. 75% harder on a slowed enemy |
 | Pyroblast | 34 | 0 | As Kill Shot: a great ball of fire, only on a target under 20% health, 3 units |
 | Counterspell | 22 | 0 | As Scatter Shot: breaks off her target's spell, 6 s without casting |
-| Cone of Cold | 14 | 15 | 1.1 units to everything within 5.5 m; slowed 6 s. 5 s cooldown |
+| Cone of Cold | 14 | 15 | 1.5 units to everything within 5.5 m; slowed 6 s. 5 s cooldown |
 | Mana Shield | 20 | 20 | A shield of 20% of your health, till broken. 12 s cooldown |
 | Blizzard | 28 | 25 | On the ground: 7 ticks, 0.5 s apart, 0.5 units to everything within 5 m, slowed 2 s. 8 s cooldown |
 | Blink | 36 | +30 | 1.4 units; you spring back. 5 s cooldown, 2 charges |
@@ -1873,11 +1872,11 @@ bow); her hood is her helm. She learns her abilities and talents at the city's *
 |---|---|---|---|
 | Cheap Shot | 1 | +30 | As Charge: her big button, the Focus builder. Rushes an enemy up to 14 m away and stuns it 1.1 s. 4 s cooldown (2.4 at level 1) |
 | Sinister Strike | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units |
-| Blade Flurry | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.4 units |
+| Blade Flurry | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.99 units |
 | Garrote | 4 | 10 | As Rend: her target bleeds, 8 ticks of 0.5 units, the first at once, then every second, on the one target; laid again it starts afresh |
 | Expose Armor | 14 | 0 | A passive, as Sunder Armor: every Sinister Strike leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Riposte | 26 | 0 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
-| Fan of Knives | 40 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
+| Fan of Knives | 40 | 20 | As Thunder Clap: 2.16 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Eviscerate | 16 | 0 | As Execute: only on a target under 20% health, 3 units |
 | Kick | 12 | 0 | As Pummel: breaks off her target's spell, 6 s without casting |
 | Slice and Dice | 8 | 20 | Her next 40 auto attacks come 40% faster, landed or not, kept till used (Steve 2026-12-28; about 12 s of blows with a blade in each hand, 24 with one); the number left is on its button, and pressed again, there are 40 again. Every button that counts blows shakes at each of the last few (`lastFew`, `skills.ts`: 5 of 40 or more, 3 of 10) |
@@ -1900,7 +1899,7 @@ Troll once there is one). She learns her talents at the **church** in the city (
 |---|---|---|---|
 | Smite | 1 | +30 | Her big button and first spell, holy (Steve 2026-12-19: a holy caster, not a Warlock's twin), as Concussive Shot: gives Mana, 0.9 units, and its target **slowed** to 55% for 4 s. 4 s cooldown (2.4 at level 1) |
 | Mind Blast | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. 40% harder on an enemy with Shadow Word: Pain |
-| Holy Nova | 14 | 20 | As Multi-Shot: light on her target and everything within 5 m of it, each 80% of a shot |
+| Holy Nova | 14 | 20 | As Multi-Shot: light on her target and everything within 5 m of it, each 165% of a shot |
 | Shadow Word: Pain | 4 | 10 | As Serpent Sting: 4 ticks of 0.4 units, the first at once, then every second |
 | Shadow Weaving | 14 | 0 | A passive, as Hunter's Mark: every Mind Blast leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Power Word: Shield | 6 | 0 | A passive, in Tame Beast's place: a golden shield worth **10% of her max health**, full again whenever nothing is fighting her, kept till blows break it (it takes them before her health). No timer |
@@ -1927,7 +1926,7 @@ the walls, `src/engine/town.ts`).
 |---|---|---|---|
 | Death Coil | 1 | +30 | His big button, as Concussive Shot: gives Mana, 0.9 units, and its target **cowers** (slowed to 55% for 4 s). 4 s cooldown (2.4 at level 1) |
 | Shadow Bolt | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units |
-| Rain of Fire | 16 | 20 | As Multi-Shot: fire on his target and everything within 5 m of it, each 80% of a shot. A fireball comes down out of the sky on each, the target's 0.4 s after the cast and the others' one after another, all by 0.8 s (`ARPG.rain`) |
+| Rain of Fire | 16 | 20 | As Multi-Shot: fire on his target and everything within 5 m of it, each 195% of a shot. A fireball comes down out of the sky on each, the target's 0.4 s after the cast and the others' one after another, all by 0.8 s (`ARPG.rain`) |
 | Corruption | 4 | 10 | As Serpent Sting: 4 ticks of 0.4 units, the first at once, then every second |
 | Shadow Vulnerability | 14 | 0 | A passive, as Hunter's Mark: every Shadow Bolt leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Summon Demon | 1 | 0 | A passive, as Tame Beast: his demon at his side, the Imp from the start and the others as he levels (below) |
@@ -1938,7 +1937,7 @@ the walls, `src/engine/town.ts`).
 | Immolate | 6 | 15 | 0.4 units; 3 ticks, 1 s apart, of 0.45 units. |
 | Drain Life | 10 | 20 | **Channelled**, 2.5 s: five pulls 0.5 s apart, each 0.84 units and healing 3% of your health. 4 s cooldown |
 | Curse of Agony | 20 | 15 | 6 ticks, 1 s apart, of 0.45 units. |
-| Seed of Corruption | 28 | 25 | 1.1 units to everything within 4.5 m of the target; 3 ticks, 1 s apart, of 0.2 units. 5 s cooldown, 2 charges |
+| Seed of Corruption | 28 | 25 | 1.3 units to everything within 4.5 m of the target; 3 ticks, 1 s apart, of 0.2 units. 5 s cooldown, 2 charges |
 | Chaos Bolt | 36 | +30 | 1.4 units; +0.4 units for each bleed, poison or burn of yours on it. 5 s cooldown |
 | Soul Fire | 42 | 35 | 6 units. 8 s cooldown |
 | Inferno | 50 | 40 | 3.2 units to everything within 5 m of the target; On the ground: 6 ticks, 0.6 s apart, 0.4 units to everything within 5 m; stunned 1.5 s (not bosses). 18 s cooldown |
@@ -1971,11 +1970,11 @@ Night Elf (and the cattle-folk once there are some). She learns her talents at t
 |---|---|---|---|
 | Pounce | 1 | +30 | Her big button, as Charge: rushes an enemy up to 14 m away, 30 damage and a 1.1 s stun. 4 s cooldown (2.4 at level 1) |
 | Claw | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units |
-| Swipe | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.4 units |
+| Swipe | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.9 units |
 | Rake | 4 | 10 | As Rend: her target bleeds, 4 ticks of 0.4 units, the first at once, then every second |
 | Faerie Fire | 14 | 0 | A passive, as Sunder Armor: every Claw leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Shred | 26 | 0 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
-| Demoralizing Roar | 12 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
+| Demoralizing Roar | 12 | 20 | As Thunder Clap: 1.8 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Ferocious Bite | 22 | 0 | As Execute: only on a target under 20% health, 3 units |
 | Bash | 34 | 0 | As Pummel: breaks off her target's spell, 6 s without casting |
 | Mangle | 10 | 20 | 1.6 units; +0.7 units for each bleed, poison or burn of yours on it. 3 s cooldown, 2 charges |
@@ -1999,15 +1998,15 @@ Races: Human, Dwarf, Draenei or Blood Elf. He learns his talents at the **church
 |---|---|---|---|
 | Hammer of Justice | 1 | +30 | His big button, the Mana builder: thrown up to 14 m, 30 damage and a 1.1 s stun. 4 s cooldown (2.4 at level 1) |
 | Judgement | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. 75% harder on a stunned enemy |
-| Seal of Command | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.4 units |
+| Seal of Command | 6 | 20 | As Cleave: four enemies within 2.8 m, +1.26 units |
 | Consecration | 4 | 10 | Holy fire on the ground at his feet: 4 ticks of 0.28 units, 1.5 s apart, to everything within 4 m, each healing 1% of his health while he stands on it |
 | Judgement of the Crusader | 14 | 0 | A passive, as Sunder Armor: every Judgement leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Reckoning | 12 | 0 | As Overpower: ready once his target dodges or parries (it goes when nothing is fighting him), 1.6 units, +25% chance to crit |
-| Holy Wrath | 26 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
+| Holy Wrath | 26 | 20 | As Thunder Clap: 2.25 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Hammer of Wrath | 34 | 0 | As Execute: only on a target under 20% health, 3 units |
 | Rebuke | 22 | 0 | As Pummel: breaks off his target's spell, 6 s without casting |
 | Flash of Light | 10 | 25 | Heals 20% of your health. 8 s cooldown |
-| Divine Storm | 18 | 25 | 1.3 units to everything within 4 m; heals 8% of your health. 6 s cooldown, 2 charges |
+| Divine Storm | 18 | 25 | 1.8 units to everything within 4 m; heals 8% of your health. 6 s cooldown, 2 charges |
 | Avenger's Shield | 28 | 25 | 1.8 units to up to 4 enemies within 6 m of the target; stunned 1.5 s (not bosses); a shield of 15% of your health, till broken. Range 12 m. 8 s cooldown |
 | Exorcism | 32 | 20 | 3.4 units. Range 12 m. 6 s cooldown, 2 charges |
 | Crusader Strike | 36 | +30 | 2.6 units; heals 5% of your health. 4 s cooldown |
@@ -2036,8 +2035,8 @@ He works as the Warrior does move for move (`TWIN`), with four things of his own
 | Death Grip | 1 | +30 | As Charge (range, stun, cooldown), but it drags the enemy to him in place of a rush; a boss only takes the blow and the stun |
 | Frost Strike | 2 | 15 | As Heroic Strike |
 | Plague Strike | 4 | 10 | As Rend: a sickness, not a bleed |
-| Hungering Cold | 6 | 20 | As Thunder Clap |
-| Heart Strike | 8 | 20 | As Cleave |
+| Hungering Cold | 6 | 20 | As Thunder Clap: 2.07 units |
+| Heart Strike | 8 | 20 | As Cleave: +0.9 units |
 | Raise Dead | 10 | 0 | A passive: a ghoul (`thrall` in `PET_FAMILIES`) at his side, 0.9× a pet's health and damage, up again after each fight |
 | Rune Strike | 12 | 0 | As Overpower: after his target dodges or parries |
 | Ebon Plague | 14 | 0 | A passive, as Sunder Armor: every Frost Strike leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
@@ -2045,7 +2044,7 @@ He works as the Warrior does move for move (`TWIN`), with four things of his own
 | Death and Decay | 20 | 25 | Within 10 m: 0.45 units within 4.5 m, 7 times over 4.9 s, slowing. 8 s cooldown |
 | Bone Shield | 24 | 20 | A shield of 22% of his health, till broken. 12 s cooldown |
 | Mind Freeze | 26 | 0 | As Pummel: breaks off his target's spell, 6 s without casting |
-| Howling Blast | 28 | 25 | Within 10 m: 1.5 units to everything within 5 m of the target, slowed 5 s. 6 s cooldown, 2 charges |
+| Howling Blast | 28 | 25 | Within 10 m: 1.9 units to everything within 5 m of the target, slowed 5 s. 6 s cooldown, 2 charges |
 | Soul Reaper | 34 | 0 | As Execute: only on a target under 20% health, 3 units |
 | Obliterate | 36 | +30 | The other big button: 1.4 units, 0.4 more for each sickness. 5 s cooldown, 2 charges |
 | Death Coil | 40 | 20 | Within 12 m: 1.8 units, then 0.35 a second for 4 s. 6 s cooldown |
@@ -2063,7 +2062,7 @@ sets of his own (Cloth and mail sets). Races: Dwarf, Draenei, Orc, Troll or Taur
 |---|---|---|---|
 | Frost Shock | 1 | +30 | His big button, as Concussive Shot: gives Mana, 0.9 units, and its target **frozen** (slowed to 55% for 4 s). 4 s cooldown (2.4 at level 1) |
 | Lightning Bolt | 2 | 15 | As Arcane Shot: the shot +0.9 units |
-| Chain Lightning | 16 | 20 | As Multi-Shot: his target and the nearest others round it (5 in all), each 80% of a shot |
+| Chain Lightning | 16 | 20 | As Multi-Shot: his target and the nearest others round it (5 in all), each 135% of a shot |
 | Flame Shock | 4 | 10 | As Serpent Sting: 4 ticks of 0.4 units, the first at once, then every second |
 | Stormstrike | 14 | 0 | A passive, as Hunter's Mark: every Lightning Bolt leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Searing Totem | 10 | 0 | A passive, in Tame Beast's place: a totem planted where he fights (below) |
@@ -2071,13 +2070,13 @@ sets of his own (Cloth and mail sets). Races: Dwarf, Draenei, Orc, Troll or Taur
 | Earthbind Totem | 22 | 15 | As Frost Trap: set at his feet, it springs on the first enemy within 5 m: everything within 5 m at 55% speed for 10 s |
 | Elemental Mastery | 34 | 0 | As Kill Shot: only on a target under 20% health, 3 units |
 | Wind Shear | 26 | 0 | As Scatter Shot: breaks off his target's spell, 6 s without casting |
-| Magma Totem | 6 | 20 | On the ground: 7 ticks, 0.7 s apart, 0.3 units to everything within 4.5 m. 6 s cooldown |
+| Magma Totem | 6 | 20 | On the ground: 7 ticks, 0.7 s apart, 0.6 units to everything within 4.5 m. 6 s cooldown |
 | Healing Stream Totem | 18 | 20 | On the ground: 6 ticks, 1.5 s apart, 4% of your health while you're within 6 m. 12 s cooldown |
 | Lava Burst | 28 | 30 | 2.6 units; +1.6 units for each bleed, poison or burn of yours on it. 6 s cooldown, 2 charges |
 | Windfury | 32 | 20 | Your next 10 auto attacks hit 100% harder. 15 s cooldown |
 | Thunderstorm | 36 | +30 | 1.4 units to everything within 5.5 m of the target; slowed 4 s. 5 s cooldown |
 | Healing Wave | 42 | 30 | Heals 28% of your health. 10 s cooldown |
-| Earthquake | 50 | 40 | On the ground: 8 ticks, 0.5 s apart, 0.85 units to everything within 6 m, slowed 2 s. 15 s cooldown |
+| Earthquake | 50 | 40 | On the ground: 8 ticks, 0.5 s apart, 1.2 units to everything within 6 m, slowed 2 s. 15 s cooldown |
 
 - **The Searing Totem** is a pet that never moves: planted where he is when a fight starts, it throws fire (as the
   Imp's firebolts, ×1.25 a pet's damage) at his target within **12 m** of it; nothing fights it, so it never falls.
