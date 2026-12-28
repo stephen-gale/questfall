@@ -361,7 +361,7 @@ goblin | Verifonix | Verifonix | bright green skin, a yellow vest | skin=54882c 
 tiger>wargolem | Enigma Ward | Enigma Ward | grey stone, violet glow | stone=585c64 rune=8878b0
 crocolisk | Mahamba | Mahamba | dark blue-grey | hide=3c4858 belly=74787c green=404c5c
 tiger>lion | Pogeyan | Pogeyan | tan, a brown mane | fur=a87c4c pale=d0bc98
-frenzy=rippa | Rippa | Rippa | turquoise head and spines, a deep blue back, cream belly, orange at the fins and gills | - @56,155
+frenzy=rippa | Rippa | Rippa | turquoise head and spines, a deep blue back, cream belly, orange at the fins and gills | - @52,155
 shark=oleary | Ol' Eary | Ol' Eary | a huge blue great white, old scars, a harpoon broken off in its back | - @34,144
 
 murloc | Gluggle | Gluggle | white, red fins | skin=d0d4cc fin=c83028
