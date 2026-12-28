@@ -73,6 +73,53 @@ def coat(*rows, light=1.0, only=None):
         for n in nodes: n.image = ni
 
 
+def byplace(fn, only=None):
+    """The mob's own skin painted by where each speck of it lies on the body, not by its old colour alone: fn(points, normals,
+    colours, bones) -> colours, all for the specks at once, `bones` the name of the one each hangs on most (a swirl round a
+    shoulder, plates down a back). After coat()."""
+    for im, nodes in images(only).values():
+        w, h = im.size; px = np.array(im.pixels[:], dtype=np.float32).reshape(h, w, 4); P = np.zeros((h, w, 3), np.float32); N = np.zeros((h, w, 3), np.float32); B = np.full((h, w), -1); names = []
+        for o in mob:
+            if only and not any(x in o.name for x in only) or not o.data.uv_layers: continue
+            mine = {i for i, m in enumerate(o.data.materials) if m and m.node_tree and any(n in nodes for n in m.node_tree.nodes if n.type == 'TEX_IMAGE')}
+            if not mine: continue
+            mw = o.matrix_world; at = np.array([mw @ v.co for v in o.data.vertices], np.float32); n3 = mw.to_3x3(); nr = np.array([(n3 @ v.normal).normalized() for v in o.data.vertices], np.float32); ws = [max(x, key=x.get) if x else '' for x in weights(o)]
+            uv = np.array([d.uv for d in o.data.uv_layers[0].data], np.float32) * (w, h) - .5; o.data.calc_loop_triangles()
+            for t in o.data.loop_triangles:
+                if t.material_index not in mine: continue
+                a, b, c = uv[list(t.loops)]; x0, y0 = np.floor(np.minimum(np.minimum(a, b), c) - 1).astype(int); x1, y1 = np.ceil(np.maximum(np.maximum(a, b), c) + 1).astype(int); x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, w - 1), min(y1, h - 1)
+                d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+                if abs(d) < 1e-6 or x1 < x0 or y1 < y0: continue
+                X, Y = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1)); v = ((X - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (Y - a[1])) / d; q = ((b[0] - a[0]) * (Y - a[1]) - (X - a[0]) * (b[1] - a[1])) / d
+                pad = 1.2 / max(1.0, abs(d) ** .5); hit = (v >= -pad) & (q >= -pad) & (v + q <= 1 + pad); hit &= (B[Y, X] < 0) | ((v >= 0) & (q >= 0) & (v + q <= 1))
+                if not hit.any(): continue
+                v, q = v[hit][:, None], q[hit][:, None]; i, j, k = t.vertices; bone = ws[i]
+                if bone not in names: names.append(bone)
+                P[Y[hit], X[hit]] = at[i] * (1 - v - q) + at[j] * v + at[k] * q; N[Y[hit], X[hit]] = nr[i] * (1 - v - q) + nr[j] * v + nr[k] * q; B[Y[hit], X[hit]] = names.index(bone)
+        on = B >= 0; px[on, :3] = np.clip(fn(P[on], N[on], px[on][:, :3], np.array(names)[B[on]]), 0, 1)
+        for _ in range(6):      # (run on past each piece's edge, so no thread of the old colour shows at a seam)
+            for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                near = np.roll(on, (dy, dx), (0, 1)) & ~on; px[near, :3] = np.roll(px[..., :3], (dy, dx), (0, 1))[near]; on = on | near
+        ni = bpy.data.images.new(f'{name}_{im.name}', w, h); ni.pixels[:] = px.ravel(); ni.pack()
+        for n in nodes: n.image = ni
+
+
+def grain(P, size, seed=0):
+    """Soft lumps in space, 0 to 1, `size` metres across."""
+    q = P / size; i = np.floor(q).astype(int); f = q - i; f = f * f * (3 - 2 * f); out = 0
+    for c in range(8):
+        o = np.array([c & 1, c >> 1 & 1, c >> 2 & 1]); k = i + o; r = np.sin(k[:, 0] * 127.1 + k[:, 1] * 311.7 + k[:, 2] * 74.7 + seed * 19.3) * 43758.5453; out = out + (r - np.floor(r)) * np.prod(np.where(o, f, 1 - f), -1)
+    return out
+
+
+def scales(P, N, size):
+    """Overlapping scales: 0 at each one's edge to 1 at its middle, laid over whichever way the skin faces."""
+    a = np.argmax(np.abs(N), -1); u = np.where(a == 0, P[:, 1], P[:, 0]) / size; v = np.where(a == 2, P[:, 1], P[:, 2]) / size; best = 9
+    for row in (0, 1):
+        x = u + .5 * row; y = v / .8 + .5 * row; best = np.minimum(best, np.hypot(x - np.round(x), (y - np.round(y)) * .8))
+    return np.clip(1 - best / .52, 0, 1)
+
+
 def lamp(part, colour, strength=0.9):
     """The mob's own glowing materials whose name holds `part`, in another colour."""
     for m in {m for o in mob for m in o.data.materials if m and part in m.name}:

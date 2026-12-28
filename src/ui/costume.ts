@@ -8,7 +8,7 @@ import type { RivalType } from '../engine/rivals';
 import { ENEMIES, type EnemyType } from '../engine/tuning';
 import { dress, setsWorn } from './gearLook';
 import { complexion } from './faces';
-import { figureOf, type Figure, type ModelKey } from './models';
+import { figureOf, haunt, type Figure, type ModelKey } from './models';
 import { keepPaint } from './paint';
 import type { RaceId, Sex } from './races';
 import { heroOf } from './physique';
@@ -55,7 +55,7 @@ export function dressPerson(f: Figure, p: Person, ghost = false): Figure {
     const mats = (f.body.userData.dressing as { mats: Partial<Record<GearSlot, THREE.Material>> } | undefined)?.mats ?? {};
     for (const [slot, m] of Object.entries(mats) as [GearSlot, THREE.Material][]) plainAs(m, p.plain?.[slot], p.skin);
     if (p.hair !== undefined || p.skin !== undefined) dyed(f, p);
-    if (ghost) f.body.traverse(o => { for (const m of [(o as THREE.Mesh).material ?? []].flat()) { m.transparent = true; m.opacity = 0.82; } });
+    if (ghost) haunt(f.body);
     f.body.visible = true; f.redressed?.();
   };
   void fetchWorn(sets.shared, sets.tiers, p.race === 'human' ? undefined : p.race, !!heroOf(f.key)?.other).then(next);
