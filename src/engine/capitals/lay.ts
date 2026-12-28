@@ -8,7 +8,7 @@ import type { Vec } from '../types';
 
 type Piece = Town['pieces'][number];
 /** Something standing in a city: its kind, where (metres about the middle, x east, z south), which way it faces, how big. */
-export type Spot = [kind: string, x: number, z: number, face: number, scale?: number];
+export type Spot = [kind: string, x: number, z: number, face: number, scale?: number, y?: number];
 export type Folk = [kind: string, x: number, z: number, face: number, walk?: [number, number][]];
 /** What's solid of a building ([x, z toward its door, r], in its own frame), and how far from its middle its door is; `scale` and `sy`: how big it's drawn. */
 export interface Built { solid: [number, number, number][]; door?: number; scale?: number; sy?: number }
@@ -63,7 +63,7 @@ export function layOpen(c: OpenCity, built: (kind: string) => Built | undefined,
     }
     lanes.push([door, best]);
   }
-  for (const [kind, x, z, rot, scale = 1] of c.bits) if (scale > 0.1) pieces.push({ kind, ...at(x, z), rot, scale, r: /palm|rack|target|pine|oak|tree/.test(kind) ? 0.4 : 0 });
+  for (const [kind, x, z, rot, scale = 1, y] of c.bits) if (scale > 0.1) pieces.push({ kind, ...at(x, z), rot, scale, r: /palm|rack|target|pine|oak|tree/.test(kind) ? 0.4 : 0, ...(y && { y }) }); // (y: on the lower ground behind the walls)
   const folk: Town['folk'] = c.folk.map(([kind, x, z, face, walk]) => ({ kind, at: walk ? at(...walk[0]) : at(x, z), face, ...(walk && { walk: walk.map(w => at(...w)) }) }));
   const inn = c.spots.find(q => q[0].startsWith('t_tavern_'))!, out = (built(inn[0])?.door ?? 4) + HEARTH_OUT, hearth = at(inn[1] + Math.sin(inn[3]) * out, inn[2] + Math.cos(inn[3]) * out);
   const f = c.flight, flight: Town['flight'] = { at: at(...f.at), face: f.face, land: at(...f.land), roost: { at: at(...f.roost.at), face: f.roost.face }, beast: f.beast };

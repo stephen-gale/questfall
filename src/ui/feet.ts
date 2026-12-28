@@ -109,7 +109,7 @@ export function feetSheets(z: Zone, kinds: { kind: string; parts: Part[]; props:
     for (const p of props) {
       const cell = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`; if (water?.has(cell) || deep?.has(cell)) continue; // (none on the water)
       const c = Math.cos(p.rot), s = Math.sin(p.rot), x = f.x * p.scale, z = f.z * p.scale;
-      of.push(p); out.push(new THREE.Matrix4().compose(new THREE.Vector3(p.x + x * c + z * s, laid ? 0.12 : 0.035, p.z - x * s + z * c), q.setFromAxisAngle(up, p.rot), new THREE.Vector3((f.w + f.pad) * p.scale, f.at + 1, (f.d + f.pad) * p.scale)));
+      of.push(p); out.push(new THREE.Matrix4().compose(new THREE.Vector3(p.x + x * c + z * s, (laid ? 0.12 : 0.035) + (p.y ?? 0), p.z - x * s + z * c), q.setFromAxisAngle(up, p.rot), new THREE.Vector3((f.w + f.pad) * p.scale, f.at + 1, (f.d + f.pad) * p.scale)));
     }
   }
   return { at: out, of };
