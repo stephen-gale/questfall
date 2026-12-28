@@ -9,6 +9,7 @@ import type { RivalType } from '../engine/rivals';
 import { ENEMIES, type EnemyType } from '../engine/tuning';
 import { dress, setsWorn } from './gearLook';
 import { complexion } from './faces';
+import { wearFacial, type Facial } from './facial';
 import { dressHair, dressHorns, type Style as Hairdo } from './hairdo';
 import { hatted } from './hats';
 import { cutHair, type Cut } from './locks';
@@ -32,6 +33,8 @@ export interface Person {
   cut?: Cut;
   /** Or a style of WoW's own (hairStyles.ts; null: bald). */
   hairdo?: Hairdo | null;
+  /** His beard, tusks or tendrils, or her rings (facialStyles.ts). */
+  facial?: Facial;
   /** A Tauren's horns. */
   horns?: Hairdo; hornColour?: number;
   /** A tall hat of his own (`HATS`, hats.ts): its shape, colour and trim. */
@@ -74,6 +77,7 @@ export function dressPerson(f: Figure, p: Person, ghost = false): Figure {
     if (p.skirt) { skirted(f, p.skirt.split(' ')[0]); const m = mats.chest as THREE.MeshStandardMaterial | undefined; if (m?.map) { m.map = null; m.color.setHex(0xffffff); m.metalness = 0; m.roughness = 0.95; m.needsUpdate = true; } cutClothes(f.body); }
     for (const [slot, m] of Object.entries(mats) as [GearSlot, THREE.Material][]) plainAs(m, p.plain?.[slot], p.skin);
     if (p.hairdo !== undefined) dressHair(f, p.race, p.sex === 'she', p.hairdo);
+    if (p.facial) wearFacial(f, p.race, p.sex === 'she', p.facial);
     if (p.horns) dressHorns(f, p.sex === 'she', p.horns, p.hornColour);
     if (p.hair !== undefined || p.skin !== undefined) dyed(f, p);
     if (p.cut) cutHair(f, p.cut);
@@ -116,7 +120,7 @@ function dyed(f: Figure, p: Person) {
     const m = o as THREE.Mesh, mat = m.material as THREE.MeshStandardMaterial;
     if (m.name === 'Face') { faces.push(m); return; }
     if (m.name === 'Hat' || m.name === 'Beard') return;
-    if (!m.isMesh || Array.isArray(m.material) || !/_Head|^Race_|^Hairdo|^Scalp/.test(m.name + (m.parent?.name ?? '')) || !mat.map || m.userData.dyed) return;
+    if (!m.isMesh || Array.isArray(m.material) || !/_Head|^Race_|^Hairdo|^Facial|^Scalp/.test(m.name + (m.parent?.name ?? '')) || !mat.map || m.userData.dyed) return;
     const src = mat.map, img = src.image as (CanvasImageSource & { width: number; height: number }) | undefined; if (!img?.width) return;
     const key = `${src.uuid} ${p.hair} ${p.skin}`; let t = dyes.get(key);
     if (!t) {
