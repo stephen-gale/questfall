@@ -169,7 +169,7 @@ but show the zone's level and are hit as often as the rest. A mob keeps the leve
 
 **The quest board** (Steve 2026-12-25: "Each zones settlement will have a bounty board, giving players 3 quests for that zone"; `boardSpot` in `town.ts`, `stockBoard`): one in every
 settlement your side has quests in, by the middle of its green (Steve 2026-12-26); none in the cities. It holds **three** quests, all of that zone, all to fight for, never two on the same mobs nor on those of the set before while
-there are others, any of the zone's as likely as another but a boss (`RAMP.boss`, 5 times, never two sets running) and a slay quest against the other side's posts (`RAMP.assault`, 3 times). Taken together, handed in at the same board
+there are others, any of the zone's as likely as another but a boss (`RAMP.boss`, 5 times, never two sets running) and a slay quest against the other side's posts (`RAMP.assault`, 3 times). **With every place in the zone found and its boss never slain, his quest is always in the next three** (Steve 2026-12-28; `bossNext`), or takes a place among three nobody has taken yet; rare elites left don't hold him back. Taken together, handed in at the same board
 **as they're done, one at a time if you like** (Steve 2026-12-26: "Allow players to turn in 1 quest at a time"): each gives **XP** (its own, and a third of what the set used to pay at the end) **and coin** (`MONEY.quest`; Steve 2026-12-26: "Also give coins for quests"), and **with the third an item** drops
 out of the board; then the next three are up. Each quest on the card has its own **Hand in**, dim till it's done, and at the bottom **Hand all in**, dim till every one left is (Steve 2026-12-26); after one the card stays up while another is ready to hand in, else it closes (Steve 2026-12-27); the card says how many of the three are in. Quests half done stay in the log while you're elsewhere, **nine at most, so three zones' sets** (`QUEST.log`; Steve 2026-12-26), those of the zone you're in at the top, and the board there waits for them. A character from before the boards keeps what it had earned: what was done is paid
 out as they next enter the world (`settle`), the rest is dropped.
@@ -2913,8 +2913,10 @@ Steve, 2026-12-15, and 2026-12-23 ("There needs to be some logic behind it"): ev
 the zone it's from, in its picture's colours, its name a letter or a word off WoW's (all of them: `docs/rares.md`; `ZONE_RARES` in
 `src/engine/rareList.ts`). A zone whose original has none has none. A zone has **one at most**, about **one visit in three** (`RARE.up`; Steve, 2026-12-24), standing in for one of its kind in one of its camps (or of another's, where its own don't camp in the zone), never at a boss's lair;
 dungeons and raids the same. It's one **none of your characters has slain** while the zone has any left, then any of them (`updateRare` in `sim.ts`).
-Whether there's one, and who, holds for **20 minutes** of play (`RARE.hold`), so leaving and coming back changes nothing; then it's settled anew, at once if you're there. One standing where you are stays till slain, and the next is
-settled 20 minutes after.
+**One that's up stays till you slay it** (Steve, 2026-12-28), wherever you go, however long you're gone, and through a reload or an update (`rareStill`, `carryOver`). With none up, that holds for **20 minutes** of play (`RARE.hold`), so leaving and coming
+back changes nothing; then it's settled anew, at once if you're there. After one is slain the next is settled 20 minutes on.
+**With only rare elites left to do, there's always one** (Steve, 2026-12-28; `raresOwed`): the boss slain (in a dungeon or raid, every boss) and every place found, one you've never slain is up each time you come, till you've had them all; then it's one visit
+in three again. Companions, mounts and sets are for farming: they don't hold this back, and their chances never change.
 
 A rare is **1 level** above the rest, with **3×** the health and **1.35×** the blows, a third bigger than its kind, with a **silver** winged
 frame on its portrait (as WoW's rares; bosses' are gold), and moves between its blows as a guardian has, by its kind. The rare alive in the zone

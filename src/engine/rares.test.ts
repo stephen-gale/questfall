@@ -4,8 +4,12 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import guide from '../../docs/rares.md?raw';
 import mechanics from '../../docs/mechanics.md?raw';
-import { fitCamps, hereKind, newGame as fresh, raresUp, step } from './sim';
-import { idle } from './testkit';
+import { carryOver, fitCamps, hereKind, zoneQuests, newGame as fresh, raresUp, step } from './sim';
+import { byBoard, idle, run } from './testkit';
+import { guardianIn } from './guardians';
+import { bossesAt } from '../ui/dungeonLeft';
+import { placesOf } from './explore';
+import { isRift } from './maps';
 import { RARE_MOVES, ZONE_RARES, rareMoves, rareNamed, rareType } from './rares';
 import { ENEMIES, RARE, isBoss } from './tuning';
 import type { State } from './types';
@@ -70,6 +74,50 @@ describe('the rare elites', () => {
     expect(later).toBeGreaterThan(1);
   });
 
+  const go = (s: State, to: ZoneKind, input = {}) => { const t = structuredClone(s), at = t.player.pos; t.phase = 'fight'; t.player.flight = { to, leg: 0, from: { ...at }, end: { x: at.x + 1, z: at.z }, d: 1 }; return step(t, { ...idle, ...input }).state; };
+  const found = (s: State, k: ZoneKind) => { (s.recent.places ??= {})[k] = placesOf(zone(zoneSeed(3, k))).map((_, i) => i); return s; };
+  const slay = (s: State) => { const c = s.camps.find(c => c.rare)!; delete c.rare; s.rares![hereKind(s)] = { tick: s.tick, got: true }; return s; }; // (as his death does)
+
+  it('one up stays till slain: however long you\u2019re gone, and through an update (Steve 2026-12-28)', () => {
+    const s = [...Array(40).keys()].map(k => at(k)).find(s => upIn(s).length)!, up = upIn(s), where = raresUp(s);
+    const gone = go(s, 'town'); gone.tick += 50 * RARE.hold * 60;
+    expect(upIn(go(gone, 'darkshore'))).toEqual(up); expect(raresUp(go(gone, 'darkshore'))).toEqual(where);
+    for (let n = 1; n < 12; n++) { // (each reload with dice of its own)
+      const kept = carryOver(fresh(n, s.worldSeed, { level: 30, xp: 0 }), JSON.parse(JSON.stringify(s)));
+      expect(raresUp(kept)).toEqual(where); expect(upIn(step(kept, idle).state)).toEqual(up);
+    }
+    const none = [...Array(40).keys()].map(k => at(k)).find(s => !upIn(s).length)!;
+    for (let n = 1; n < 12; n++) expect(upIn(step(carryOver(fresh(n, none.worldSeed, { level: 30, xp: 0 }), structuredClone(none)), idle).state)).toEqual([]);
+    const moved = structuredClone(s); moved.rares!.darkshore!.up!.camp = -1; // (his camp gone from the layout)
+    expect(upIn(step(carryOver(fresh(5, s.worldSeed, { level: 30, xp: 0 }), moved), idle).state)).toEqual(up);
+  });
+
+  it('with only rares left to do, a missing one every visit, zones and dungeons alike (Steve 2026-12-28)', () => {
+    const dungeon = (Object.keys(ZONE_RARES) as ZoneKind[]).find(k => isRift(k) && ZONE_RARES[k]!.length > 1)!;
+    for (const k of ['darkshore', dungeon] as ZoneKind[]) {
+      const names = ZONE_RARES[k]!.map(r => r.name), slain = Object.fromEntries((isRift(k) ? bossesAt(k as never) : [guardianIn(k)!]).map(b => [b, 1]));
+      let s = found(fresh(2, zoneSeed(3, 'town'), { level: 60, xp: 0 }), k); const raresGot: Record<string, number> = {};
+      for (let n = 0; n < names.length; n++) {
+        s = go(s, k, { slain, raresGot }); const [up] = upIn(s);
+        expect(names, k).toContain(up); expect(raresGot[up]).toBeUndefined();
+        raresGot[up] = 1; s = slay(s);
+        for (let m = 0; m < 5; m++) s = step(s, { ...idle, slain, raresGot }).state; expect(upIn(s)).toEqual([]); // (not another till the next visit)
+        s = go(s, 'town', { slain, raresGot });
+      }
+      let n = 0; for (let m = 0; m < 60; m++) { const t = structuredClone(s); delete t.rares; t.tick = m * 977; n += upIn(go(t, k, { slain, raresGot })).length; }
+      expect(n, k).toBeGreaterThan(5); expect(n, k).toBeLessThan(40); // (all slain: as often as ever)
+      const often = (input: object, of = found(fresh(2, zoneSeed(3, 'town'), { level: 60, xp: 0 }), k)) => { let n = 0; for (let m = 0; m < 60; m++) { const t = structuredClone(of); t.tick = m * 977; n += upIn(go(t, k, input)).length; } return n; };
+      expect(often({ slain: {} }), k).toBeLessThan(40); // (its boss still to slay)
+      if (!isRift(k)) expect(often({ slain }, fresh(2, zoneSeed(3, 'town'), { level: 60, xp: 0 })), k).toBeLessThan(40); // (places still to find)
+    }
+  });
+
+  it('there at once if the boss was the last thing, without leaving', () => {
+    const s = found([...Array(40).keys()].map(k => at(k)).find(s => !upIn(s).length)!, 'darkshore');
+    expect(upIn(step(s, { ...idle, slain: {} }).state)).toEqual([]);
+    expect(upIn(step(s, { ...idle, slain: { [guardianIn('darkshore')!]: 1 } }).state)).toHaveLength(1);
+  });
+
   it('a world saved with several keeps one', () => {
     const s = at(1); delete s.rares; for (const c of s.camps) delete c.rare;
     s.camps[0].rare = { slot: 0, name: names[0] }; s.camps[1].rare = { slot: 0, name: names[1] }; s.camps[2].rare = { slot: 0, name: names[2] };
@@ -84,5 +132,34 @@ describe('the rare elites', () => {
     c.status = 'dormant'; c.down = { [slot]: 5 }; expect(up()).not.toContain(name);
     c.down = {}; expect(up()).toContain(name);
     delete c.rare; expect(up()).not.toContain(name);
+  });
+});
+
+describe('a zone\u2019s boss quest', () => {
+  const bossUp = (s: State) => s.givers.filter(g => zoneQuests(s, 'westfall').some(q => q.id === g.quest && q.kind === 'boss')).length;
+  const next = (seed: number, slain: Record<string, number> | undefined, all: boolean) => {
+    const s = byBoard(seed, 'westfall', { level: 15 }); s.quests = 9; s.recent.quests = []; s.sets = 3;
+    s.recent.places = { westfall: all ? placesOf(zone(s.worldSeed)).map((_, i) => i) : [0] };
+    s.givers = [];
+    return run(s, 31, { slain }).s;
+  };
+  it('is next on the board once every place is found, if he\u2019s never been slain (Steve 2026-12-28)', () => {
+    let dice = 0;
+    for (let seed = 1; seed <= 25; seed++) {
+      const s = next(seed, {}, true); expect(bossUp(s), `${seed}`).toBe(1); expect(s.givers).toHaveLength(3); expect(new Set(s.givers.map(g => g.quest)).size).toBe(3);
+      dice += bossUp(next(seed, {}, false));
+    }
+    expect(dice).toBeLessThan(25);
+  });
+  it('is left to the dice once he has', () => {
+    let n = 0; for (let seed = 1; seed <= 25; seed++) n += bossUp(next(seed, { [guardianIn('westfall')!]: 1 }, true));
+    expect(n).toBeLessThan(25);
+  });
+  it('takes a place on a board nobody\u2019s taken from, never one under way', () => {
+    const seed = [...Array(30).keys()].find(n => !bossUp(next(n + 1, {}, false)))! + 1, s = next(seed, {}, false);
+    s.recent.places!.westfall = placesOf(zone(s.worldSeed)).map((_, i) => i);
+    const swapped = run(s, 31, { slain: {} }).s; expect(bossUp(swapped)).toBe(1); expect(swapped.givers.map(g => g.at)).toEqual([0, 1, 2]);
+    for (const g of s.givers) g.status = 'taken';
+    const on = run(s, 31, { slain: {} }).s; expect(on.givers.map(g => g.quest)).toEqual(s.givers.map(g => g.quest));
   });
 });
