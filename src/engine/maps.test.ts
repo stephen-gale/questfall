@@ -210,6 +210,8 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
   test('its rows fill its box, and everything there can be walked to', () => {
     const rows = mapRows(m); expect(rows).toHaveLength(m.h); for (const r of rows) expect(r).toHaveLength(m.w);
     const seen = reach(key(z.flight.land), c => d.open.has(c) || !!d.woods?.has(c));
+    // (A place nobody walks to, the other gunship's deck: all of a piece, and cut off.)
+    if (m.apart) { const there = key({ x: (d.box!.cx0 + m.apart[0]) * 4, z: (d.box!.cz0 + m.apart[1]) * 4 }); expect(seen.has(there)).toBe(false); for (const c of reach(there, c => d.open.has(c))) seen.add(c); }
     // (The sea, lakes' middles and lava can't be walked into; the shallows can.)
     for (const c of [...d.deep, ...d.lava]) expect(d.open.has(c)).toBe(false);
     for (const c of d.water) expect(d.open.has(c)).toBe(true);
