@@ -20,14 +20,14 @@ CELL = {'skin': (0, 0), 'hair': (0, 1), 'eyes': (0, 2), 'own': (3, 0), 'owneyes'
 
 
 class Hero(O.Man):
-    """fig: knight (a man), rogue or mage (a woman); race: a playable one; dye: {swatch: (dark, light)}; bald: his hair off;
+    """fig: knight (a man), rogue or mage (a woman; mage_f in longer hair); race: a playable one; dye: {swatch: (dark, light)}; bald: his hair off;
     keep: ids of the head's own pieces to keep (a beard laid as HAIR); grip: how big what he holds is; bare: his chest and arms
     smoothed of the clothes KayKit modelled on them; tuck: his face drawn in, under a closed helm;
     pad: how big his shoulders' armour is beside what the script laid for a broader frame; beast: a head of the script's own sculpting (Zul'Aman's trolls, each wearing his god's);
     without: the race's own parts left off ('Hair' under a shut helm, 'Beard'...); light: his eyes' colour, when it isn't his race's"""
     def __init__(m, kk, out, name, fig='knight', race='human', dye=None, bald=False, keep=(), grip=0.85, bare=False, tuck=1.0, beast=False, pad=1.0, without=(), light=None, **_):
         K.OUT = out; os.makedirs(out, exist_ok=True); bpy.ops.wm.read_factory_settings(use_empty=True); K.scene = bpy.context.scene
-        key = fig if race == 'human' else f'{fig}_{race}'; bpy.ops.import_scene.gltf(filepath=f'{SRC}/{key}/{key}.glb')
+        base, _, sex = fig.partition('_'); key = '_'.join(q for q in (base, race if race != 'human' else '', sex) if q); bpy.ops.import_scene.gltf(filepath=f'{SRC}/{key}/{key}.glb')
         m.rig = K.rig = next(o for o in bpy.data.objects if o.type == 'ARMATURE'); m.rig.name = f'{name}_Rig'; m.name, m.race, m.fig = name, race, fig
         m.fk = m.lk = m.hk = 1.0; m.light = None; m.wash = 1.0; m.shin = {'dwarf': 0.66, 'gnome': 0.5}.get(race, 1.0); m.keep, m.grip, m.tuck, m.beast, m.pad = keep, grip, tuck, beast, pad
         if m.rig.animation_data:

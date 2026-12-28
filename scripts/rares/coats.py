@@ -71,13 +71,40 @@ PARTS = {
     'silverlaine': {'waistcoat': [p(5, 18, (.6, 1), (.2, .6))], 'trim': [p(126, 140, (.45, 1))], 'breeches': [p(255, 275, (.25, .6))]},
     'celebras': {'skin': [p(110, 165, (.25, 1))], 'leaf': [p(66, 109, (.3, 1))], 'coat': [p(15, 65, (.25, 1), (0, .65))]},
     'scarletpeasant': {'trousers': [p(230, 262, (.3, 1), (0, .3)), p(160, 190, (0, .4), (0, .5))]},
-    'scarletminer': {'strap': [p(42, 60, (.5, 1), (.4, 1))]},
+    'scarletminer': {'strap': [p(42, 60, (.5, 1), (.4, 1))], 'skin': [p(14, 34, (.25, .5), (.6, 1))], 'hair': [p(8, 32, (.7, 1), (.3, 1))], 'trousers': [p(205, 225, (.3, 1))]},
     'argent': {'hair': [p(14, 32, (.65, 1), (.3, 1))], 'plate': [p(200, 260, (0, .35), (.3, 1))]},
     'gundwarf': {'coat': [p(30, 46, (.5, 1), (0, .6))]},
     'shadowmage': {'robe': [p(250, 282, (.45, 1))], 'trim': [p(283, 300, (.4, 1))]},
     'pactwarlock': {'robe': [p(350, 18, (.7, 1), (0, .45))], 'trim': [p(19, 45, (.7, 1), (.45, 1))], 'dark': [p(0, 45, (.3, .69), (0, .4))]},
     'durnholde': {'hair': [p(14, 32, (.5, .8), (.25, .7))], 'cloth': [p(195, 245, (.35, 1))], 'steel': [p(195, 250, (0, .34), (.3, 1))]},
-    'grub': {'body': [p(25, 60, (.5, 1))]}, 'seagiant': {'skin': [p(172, 200, (.4, 1))]}, 'shredder': {'steel': [p(200, 250, (0, .3))]}, 'dreadlord': {'wing': [p(280, 300, (.4, 1))]},
+    # Outland's.
+    'felorc': {'skin': [p(350, 22, (.65, 1))], 'leather': [p(20, 45, (.3, .75), (0, .5))], 'plate': [p(s=(0, .3), v=(.2, 1))]},
+    'felorccaster': {'skin': [p(350, 22, (.65, 1))], 'robe': [p(262, 300, (.45, 1))], 'plate': [p(s=(0, .3), v=(.2, 1))]},
+    'arakkoa': {'feather': [p(130, 178, (.25, 1))]}, 'arakkoamage': {'robe': [p(228, 275, (.3, 1), (0, .6))]},
+    'moarg': {'skin': [p(18, 65, (.1, .6), (.45, 1))], 'metal': [p(195, 265, (.12, 1))]},
+    'terrorfiend': {'wing': [p(114, 130, (.5, 1))], 'hide': [p(85, 113, (.4, 1)), p(131, 170, (.4, 1))], 'armour': [p(20, 55, (.3, .7), (.3, 1))]},
+    'doomguard': {'skin': [p(218, 243, (.5, 1))], 'wing': [p(244, 272, (.3, 1))]},
+    'shivarra': {'skin': [p(215, 245, (.5, 1))], 'armour': [p(345, 42, (.45, 1), (.12, 1))]},
+    'bogstrok': {'shell': [p(240, 290, (.3, 1))], 'body': [p(170, 225, (.3, 1))]},
+    'akumei': {'belly': [p(15, 40, (.35, 1), (.5, 1))], 'hide': [p(s=(0, .2), v=(.2, .85))]},
+    'frostwyrm': {'wing': [p(195, 230, (.3, .5))], 'bone': [p(25, 185, (0, .3), (.2, 1))]},
+    'windroc': {'feather': [p(8, 32, (.35, 1), (.12, 1))], 'beak': [p(33, 48, (.65, 1), (.5, 1))]},
+    'talbuk': {'mane': [p(s=(0, .1), v=(.55, 1))], 'coat': [p(222, 285, (.1, 1), (.28, 1))]},
+    'clefthoof': {'light': [p(10, 45, (.1, .3), (.3, 1))], 'fur': [p(5, 45, (.3, 1))]},
+    'elekk': {'hide': [p(205, 250, (.1, 1))]},
+    'broken': {'skin': [p(244, 262, (.15, 1), (.3, 1))], 'cloth': [p(5, 45, (.3, 1), (0, .5))]},
+    'brokenseer': {'skin': [p(244, 262, (.15, 1), (.3, 1))], 'robe': [p(15, 45, (.3, 1), (.2, 1))], 'plate': [p(220, 243, (.1, .3))]},
+    'ethereal': {'glow': [p(256, 272, (.3, 1), (.55, 1))], 'sash': [p(278, 300, (.4, 1))], 'wraps': [p(205, 240, (.3, 1), (0, .5))]},
+    'etherealcaster': {'glow': [p(198, 222, (.3, 1), (.6, 1))], 'robe': [p(295, 335, (0, .5), (0, .5))], 'wraps': [p(340, 12, (.6, 1), (0, .5))]},
+    'netherdrake': {'hide': [p(160, 232, (.3, 1))], 'belly': [p(236, 275, (.3, 1))]},
+    'drakonidcaster': {'hide': [p(0, 20, (.65, 1)), p(340, 359, (.65, 1))], 'gold': [p(24, 40, (.45, 1), (.35, 1))]},
+    'arcaneguard': {'metal': [p(12, 40, (.3, 1))], 'stone': [p(235, 280, (.1, 1), (0, .9))]},
+    'colossus': {'crystal': [p(150, 185, (.45, 1), (.2, 1))], 'rock': [p(215, 265, (0, .5), (0, .5))]},
+    'rockflayer': {'crest': [p(210, 262, (.38, 1), (.4, 1))], 'hide': [p(210, 270, (.08, .3))], 'light': [p(5, 45, (.1, .3), (.4, 1))]},
+    'demonhunter': {'trousers': [p(255, 300)], 'hair': [p(40, 58, (.4, 1), (.7, 1)), p(30, 39, (.5, 1), (.75, 1))], 'skin': [p(5, 38, (.2, .5), (.4, 1))]},
+    'sailback': {'sail': [p(0, 22, (.5, 1))], 'hide': [p(40, 85, (.3, 1))]},
+    'hobgoblin': {'plate': [p(210, 245, (0, .4)), p(s=(0, .08), v=(.4, 1))], 'cloth': [p(352, 8, (.7, 1), (.3, 1))], 'leather': [p(15, 35, (.4, 1), (0, .45)), p(345, 14, (.4, 1), (0, .28))]},
+    'grub': {'body': [p(25, 60, (.5, 1))]}, 'seagiant': {'skin': [p(172, 200, (.4, 1))]}, 'shredder': {'steel': [p(200, 250, (0, .3))]}, 'dreadlord': {'wing': [p(280, 300, (.4, 1))], 'armour': [p(158, 186, (.35, 1))]},
     'troll': {'crest': [p(350, 8, (.6, 1), (.3, .62))], 'skin': [p(195, 222, (.25, 1))], 'leather': [p(12, 45, (.3, .75), (0, .75))]},
     'guarddwarf': {'hood': [p(100, 130, (.25, 1))], 'beard': [p(14, 34, (.72, 1), (.4, 1))], 'skin': [p(14, 34, (.3, .5), (.55, 1))], 'coat': [p(14, 46, (.5, 1), (0, .5))]},
     'diretroll': {'skin': [p(120, 185, (0, .3), (.6, 1)), p(s=(0, .08), v=(.7, 1))], 'belt': [p(345, 12, (.6, 1))]},
@@ -213,8 +240,8 @@ PARTS = {
     'moth': {'wing': [p(195, 230, (.5, 1))], 'fur': [p(25, 62, (.1, 1), (.3, 1))]},
     'sporebat': {'glow': [p(5, 45, (.55, 1), (.6, 1))], 'hood': [p(150, 200, (.3, 1)), p(50, 110, (.3, 1))]},
     'helboar': {'dark': [p(270, 344)], 'hide': [p(345, 20, (.5, 1))]},
-    'bloodelf': {'cloth': [p(345, 12, (.7, 1))], 'gold': [p(33, 50, (.45, 1), (.4, 1))]},
-    'bloodelfcaster': {'cloth': [p(345, 12, (.7, 1))], 'gold': [p(33, 50, (.45, 1), (.4, 1))]},
+    'bloodelf': {'cloth': [p(345, 12, (.7, 1))], 'gold': [p(33, 50, (.45, 1), (.4, 1))], 'hair': [p(13, 32, (.65, 1), (.45, 1))]},
+    'bloodelfcaster': {'cloth': [p(345, 12, (.7, 1))], 'gold': [p(33, 50, (.45, 1), (.4, 1))], 'hair': [p(13, 32, (.65, 1), (.45, 1))]},
     'fox': {'light': [p(200, 250, (0, .36), (.6, 1))], 'dark': [p(200, 330, v=(.03, .36))], 'fur': [p(200, 250)]},
     'mastiff': {'fur': [p(8, 45, v=(.08, 1))]},
     'corehound': {'fire': [p(8, 62, (.6, 1), (.45, 1))], 'rock': [p(s=(0, .45), v=(.08, 1))]},
@@ -282,7 +309,7 @@ def hsv(rgb):
 
 
 # Parts told from what they lie among only when a coat names them.
-ASKED = {('nightelf', 'face'), ('deathstalker', 'hair'), ('gnollbrute', 'trousers'), ('raptor', 'belly'), ('bandit', 'hair'), ('woodbandit', 'hair'), ('banshee', 'gown')}
+ASKED = {('nightelf', 'face'), ('deathstalker', 'hair'), ('gnollbrute', 'trousers'), ('raptor', 'belly'), ('bandit', 'hair'), ('woodbandit', 'hair'), ('banshee', 'gown'), ('scarletminer', 'skin'), ('scarletminer', 'hair'), ('bloodelfcaster', 'hair')}
 
 
 def coat(src, body, colours):
@@ -290,7 +317,7 @@ def coat(src, body, colours):
     a = np.asarray(im.convert('RGBA')).astype(float)
     h, s, v = hsv(a[..., :3])
     done = np.zeros(h.shape, bool)
-    for part, sets in PARTS[body].items():
+    for part, sets in PARTS.get(body, {}).items():
         m = np.zeros(h.shape, bool)
         for h0, h1, (s0, s1), (v0, v1) in sets:
             m |= ((h >= h0) & (h <= h1) if h0 <= h1 else (h >= h0) | (h <= h1)) & (s >= s0) & (s <= s1) & (v >= v0) & (v <= v1)

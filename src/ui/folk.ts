@@ -7,6 +7,8 @@ import { FLIER, type Beast } from '../engine/peoples';
 import type { Zone } from '../engine/world';
 import { SIGHT } from './world';
 import type { Vec } from '../engine/types';
+import { at as standsAt, CITY_PEOPLE } from '../engine/cityPeople';
+import { cityOf } from '../engine/sides';
 import { FOLK_HEIGHT, letGoFolk, loadFolk, loop, freeFigure, makeFigure, ready, request, type Figure, type FolkKey } from './models';
 import { heightAt } from './terrain';
 import { dress } from './gearLook';
@@ -24,6 +26,18 @@ export interface Contact { giver: number; at: Vec; look: string; mark: GiverMark
 const ROOSTED: Record<Beast, { height: number; up: number; on: number; hung?: boolean }> = {
   gryphon: { height: 2.3, up: 0.5, on: 0 }, hippogryph: { height: 2.5, up: 0.4, on: 0 }, wyvern: { height: 2.2, up: 1.62, on: 0 }, bat: { height: 2.0, up: 3.0, on: 0.75, hung: true }, dragonhawk: { height: 2.2, up: 0.72, on: 0 }, scourgegryphon: { height: 2.7, up: 0.42, on: 0 },
 };
+/** Names over a city's own people: from how near (m), how many at once, how far over their heads (m). */
+const NAMES = { far: 11, most: 4, over: 0.35 };
+/** How tall one of them stands (m): as their people do, a boy less, a leader as much more as WoW has them. */
+const STATURE: Record<string, number> = { anduin: 0.76, varian: 1.08, thrall: 1.1, cairne: 1.08, magni: 1.08, velen: 1.06, jonathan: 1.75 };
+const statureOf = (kind: string) => { const [, who, people] = kind.split('_'); return (FOLK_HEIGHT[people] ?? 1.75) * (STATURE[who] ?? 1); };
+/** How far up a bareheaded one of each people the neck is (a share of their height): a leader is made to stand by that, or a crest or a staff would count as height. */
+const NECK: Record<string, number> = { human: 0.65, dwarf: 0.58, gnome: 0.5, nightelf: 0.65, highelf: 0.6, draenei: 0.65, orc: 0.67, troll: 0.65, tauren: 0.62, deathless: 0.64, bloodelf: 0.6 };
+function standTall(fig: Figure, kind: string) {
+  const neck = NECK[kind.split('_')[2]], head = fig.body.getObjectByName('head'); if (!neck || !head || /_jonathan_/.test(kind)) return; // (mounted: the horse's)
+  fig.root.updateMatrixWorld(true); const k = neck * statureOf(kind) / (head.matrixWorld.elements[13] - fig.root.position.y);
+  fig.body.scale.multiplyScalar(k); fig.body.position.y *= k; fig.tall *= k; fig.reach *= k;
+}
 /** Skin tones (linear colour), pale to dark. */
 const SKIN: [number, number, number][] = [[0.88, 0.6, 0.42], [0.8, 0.5, 0.32], [0.7, 0.42, 0.25], [0.52, 0.28, 0.15], [0.34, 0.17, 0.08], [0.2, 0.09, 0.04]];
 
@@ -189,8 +203,9 @@ export class Folk {
   /** Resolves once the current town's folk are standing in it. */
   get loaded() { return this.ready; }
 
-  reset(z: Zone) {
+  reset(z: Zone, seed: number) {
     const town: { x: number; z: number; folk: Town['folk'] } = z.town ?? { x: z.flight.at.x, z: z.flight.at.z, folk: [{ kind: FLIER[0], at: z.flight.at, face: z.flight.face, flight: true }] };
+    this.drawn = z.kind === 'town' && z.town ? CITY_PEOPLE[cityOf(seed)].flatMap(n => (n.look ? [] : [{ id: n.name, title: n.title, at: standsAt(n, z.town!), up: n.up ?? 3 }])) : [];
     this.met = false; this.town = town; this.whole = z.town ?? null; this.reach = z.town ? Math.hypot(z.town.wide, z.town.deep) / 2 : 0;
     for (const o of this.list) { this.group.remove(o.fig.root); freeFigure(o.fig.root); }
     for (const m of this.marks) this.group.remove(m);
@@ -217,7 +232,7 @@ export class Folk {
       for (const [k, f] of town.folk.entries()) {
         if (!ready(f.kind as FolkKey)) continue; // (its file wouldn't come)
         const h = ((f.at.x * 7.3 + f.at.z * 3.1) % 1 + 1) % 1, race = FOLK_HEIGHT[f.kind.split('_')[2] ?? ''];
-        const fig = makeFigure(f.kind as FolkKey, f.kind === 'folk_guard_human' ? 1.9 : race ? race * (0.96 + h * 0.08) : 1.6 + h * 0.2); raise(f.kind, fig, h);
+        const fig = makeFigure(f.kind as FolkKey, f.kind === 'folk_guard_human' ? 1.9 : f.named ? statureOf(f.kind) : race ? race * (0.96 + h * 0.08) : 1.6 + h * 0.2); raise(f.kind, fig, h); if (f.named) standTall(fig, f.kind);
         // (The models' skin is left near black, to be set: a range of skin tones.)
         const tone = SKIN[Math.floor(h * 997) % SKIN.length];
         for (const m of fig.materials) if (m.name === 'Skin') m.color.setRGB(tone[0], tone[1], tone[2]);
@@ -283,6 +298,20 @@ export class Folk {
     for (const o of this.list) if (o.inside) o.fig.root.visible = false; else eye.figure(o.fig.root, o.fig.reach);
     if (this.mount) eye.figure(this.mount.root, this.mount.reach);
   }
+
+  /** Those with a name near you, nearest first, and where on the screen it goes (its foot, over their head). */
+  names(me: Vec, camera: THREE.Camera, w: number, h: number): { id: string; title?: string; x: number; y: number }[] {
+    if (!this.group.visible) return [];
+    const near: { id: string; title?: string; at: Vec; up: number; d: number }[] = [], see = (id: string, title: string | undefined, at: Vec, up: number, far: number) => { const d = Math.hypot(at.x - me.x, at.z - me.z); if (d < far) near.push({ id, title, at, up, d }); };
+    for (const o of this.list) if (o.named) see(o.named.name, o.named.title, o.at, o.fig.tall + NAMES.over, NAMES.far);
+    for (const n of this.drawn) see(n.id, n.title, n.at, n.up, NAMES.far + 3);
+    return near.sort((a, b) => a.d - b.d).slice(0, NAMES.most).flatMap(n => {
+      const p = new THREE.Vector3(n.at.x, heightAt(n.at.x, n.at.z) + n.up, n.at.z).project(camera);
+      return p.z > 1 || Math.abs(p.x) > 1 || Math.abs(p.y) > 1 ? [] : [{ id: n.id, title: n.title, x: (p.x + 1) / 2 * w, y: (1 - p.y) / 2 * h }];
+    });
+  }
+  /** Those of a city's own who are part of its landmarks (a naaru over its dais): only their names are put up. */
+  private drawn: { id: string; title?: string; at: Vec; up: number }[] = [];
 
   private turn = 0; // (which asking this is)
   private met = false; // (whether you've seen them since you came: those out of the rain are in already)

@@ -183,6 +183,7 @@ Nothing here can be won, missed or got in the way of (Steve 2026-12-27; who and 
 - **Walkers** (three in a settlement, ten in a city) go to a door and in at it for a while, to a stall, the well or the board, or for a word with someone, by the paths and round whatever's solid.
 - **In the rain** (Steve 2026-12-28) whoever has nothing to do, on their feet or on a bench, jogs in at the nearest door over the first 7 s, and comes back to their place some 2 to 18 s after it stops. Whoever's working stays out: the trades above, guards, quest givers and the flight master. Come to a town already in the rain and they're in. It never rains in Stormwind. Not for snow or sand.
 - **You coming by** (within 6 m): each has their own way, a glance, a nod, a turn or nothing. They step aside for you, further when you're mounted, and round one another. A guard salutes anyone of level 40 or more, fist to heart, at most every 45 s. Never a wave or a cheer.
+- **Leaders and well-known people** (Steve 2026-12-28): 60 of WoW's own stand in the ten cities, each in their own place and clothes: Varian, Thrall, Sylvanas, Magni, Tyrande, Velen and the rest (`docs/city-people.md`; `src/engine/cityPeople.ts`). Their names, with the titles WoW gives them, show over them within 11 m. They give no quests and never leave their place, rain or not, but for Ol' Emma, who walks to the well and back.
 
 ## Critters (only for show)
 

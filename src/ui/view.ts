@@ -1038,7 +1038,7 @@ export class View {
     this.world = new WorldView(this.scene, seed);
     this.worldSeed = seed;
     this.folk = new Folk(this.scene);
-    this.folk.reset(zone(seed));
+    this.folk.reset(zone(seed), seed);
     this.rift = new Portal(this.scene);
     this.things = new QuestThings(this.scene, this.glowTex);
     for (const k of THROWN) void propGroup(k).catch(() => {}); // (fetched now, so the first thrown isn't late)
@@ -1132,6 +1132,8 @@ export class View {
   /** What the townsfolk know of you (folkLife.ts). */
   private readonly you = { at: { x: 0, z: 0 }, mounted: false, level: 1, rain: false };
   /** The quest giver drawn nearest a point on the screen, if any. */
+  /** The named people of a city near you, and where their names go on the screen. */
+  folkNames(me: { x: number; z: number }) { const c = this.box; return this.folk.names(me, this.camera, c.clientWidth, c.clientHeight); }
   giverAt(x: number, y: number) { const c = this.box; return this.folk.giverAt(x, y, this.camera, c.clientWidth, c.clientHeight); }
 
   /** Whether a point on the screen is on a building of the town (its footprint, drawn bigger than the pack has it, up to
@@ -1450,7 +1452,7 @@ export class View {
       else this.ahead?.world?.dispose();
       this.ahead = null;
       this.worldSeed = s.worldSeed;
-      this.folk.reset(zone(s.worldSeed));
+      this.folk.reset(zone(s.worldSeed), s.worldSeed);
     }
     for (const v of this.enemies.values()) this.removeEnemy(v);
     this.enemies.clear(); this.fx.ripples.clear(); this.prints.clear();
