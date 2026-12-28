@@ -4,7 +4,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CLASS_TALENTS } from '../engine/talents';
 import { CLASS_GEAR, type ClassId } from '../engine/loot';
-import { ABILITIES, CLASS_ABILITIES, JUNK, PET_FAMILIES, type AbilityId, type PetFamily, type Weapon } from '../engine/tuning';
+import { JUNK_NAMES } from '../engine/junkList';
+import { ABILITIES, CLASS_ABILITIES, PET_FAMILIES, type AbilityId, type PetFamily, type Weapon } from '../engine/tuning';
 import { ABILITY_ICON, WITH_WEAPON, petIcon } from './layout';
 import { talentIcon } from './talentIcons';
 import { REP_IDS } from '../engine/reputation';
@@ -39,7 +40,7 @@ describe('painted icons', () => {
   it('the Hearthstone', () => expect(files('items')).toContain('hearthstone.webp'));
   it('pets and grey loot', () => {
     for (const f of Object.keys(PET_FAMILIES) as PetFamily[]) expect(files('pets')).toContain(shown(petIcon(f)));
-    for (const [, icon] of JUNK.flatMap(j => j.items)) expect(files('junk')).toContain(`${icon.slice(2)}.webp`);
+    expect([...files('junk')].sort()).toEqual([...new Set(JUNK_NAMES.map(n => `${n.split('|')[1]}.webp`))].sort());
   });
   it('factions', () => { for (const id of REP_IDS) expect(files('crests')).toContain(`${id}.webp`); });
   // (Steve 2026-12-26, "Debuff pictures are too large": a rule cut off after its comma took the next rule's place, and the pictures' size with it)

@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { setStyle } from './sim';
 import { mobScale } from './talents';
 import { baseName, CLASSES, LOOT, SUFFIXES, armourFor, bracketOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, setTier, upgradeItem, usable, type Item } from './loot';
-import { zone, zoneSeed } from './world';
+import { greyFor, greysOf } from './junk';
+import { zone, zoneKind, zoneSeed } from './world';
 import { riftSpot } from './rifts';
 import type { Input } from './types';
-import { FIELD, ARPG, JUNK, MONEY, ENEMIES, SPREAD, WANDER, type EnemyType } from './tuning';
+import { MAPS } from './maps';
+import { FIELD, ARPG, MONEY, ENEMIES, SPREAD, WANDER, type EnemyType } from './tuning';
 import { C3, CI, O, arena, run, secs, kill } from './testkit';
 
 describe('gear', () => {
@@ -139,7 +141,7 @@ describe('gear', () => {
       }
       return n;
     };
-    const out = greys({}), names = JUNK.find(j => j.match.test('wolf'))!.items.map(([n]) => n);
+    const out = greys({}), names = greysOf(zoneKind(arena(['wolf', 0, -1.2]).worldSeed), 'wolf').map(g => g.name);
     expect(out).toBeGreaterThan(0);
     const inside = greys({}, true); expect(inside).toBeGreaterThan(0); expect(inside).toBeLessThan(out);
     expect(greys({ bagRoom: 0, bagFull: true })).toBe(0);
@@ -154,13 +156,24 @@ describe('gear', () => {
       if (!d || d.type !== 'pickup') continue;
       junk++;
       expect(d.item.rarity).toBe('poor');
-      expect(JUNK.find(j => j.match.test('wolf'))!.items.map(([n]) => n)).toContain(d.item.name);
+      expect(greysOf(zoneKind(s.worldSeed), 'wolf').map(g => g.name)).toContain(d.item.name);
       expect(d.item.value).toBeGreaterThan(0);
       expect(usable(r.s.cls, d.item)).toBe(false); // (worn nowhere: sold)
     }
     expect(junk).toBeGreaterThan(300 * MONEY.junkChance * 0.6); expect(junk).toBeLessThan(300 * MONEY.junkChance * 1.4);
     expect(sellPrice({ id: 1, kind: 'junk', name: 'x', level: 10, value: 33, suffixes: [], stats: {} })).toBe(33);
     expect(sellPrice({ id: 1, kind: 'head', name: 'x', level: 20, suffixes: [], stats: {}, rarity: 'blue' })).toBeGreaterThan(sellPrice({ id: 1, kind: 'head', name: 'x', level: 20, suffixes: [], stats: {} }));
+  });
+  // (Steve 2026-12-28: "Do a census of wow junk and match ours"; docs/junk.md)
+  it('every mob, wherever it lives, zone, dungeon or raid, leaves WoW\'s own junk for it', () => {
+    for (const k of Object.keys(ENEMIES)) expect(greysOf('nowhere', k).length, `${k} has no junk: scripts/junk/make.py`).toBeGreaterThan(0);
+    for (const [z, m] of Object.entries(MAPS)) for (const k of [...(m.pockets ?? []), ...(m.bands ?? [])].map(p => p[0])) expect(greysOf(z, k).length, `${k} in ${z}`).toBeGreaterThan(0);
+    const kobold = greysOf('plains', 'kobold'); expect(greyFor('plains', 'kobold', 0)).toBe(kobold[0]); expect(greyFor('plains', 'kobold', .99999)).toBe(kobold[kobold.length - 1]);
+  });
+  it('a grey saved under our old name is WoW\'s now, with its picture', () => {
+    const was = (name: string) => upgradeItem({ id: 1, kind: 'junk', name, level: 5, rarity: 'poor', value: 9, count: 3, icon: 'j_gear', suffixes: [], stats: {} })!;
+    expect(was('Bent Gear')).toMatchObject({ name: 'Sprung Sprocket', icon: 'misc_gear_07', value: 9, count: 3 });
+    expect(was('Broken Fang')).toMatchObject({ name: 'Broken Fang', icon: 'misc_bone_08' });
   });
   it('the folk who carry money give copper, straight into the purse; beasts carry none (Steve 2026-12-18)', () => {
     let coins = 0;

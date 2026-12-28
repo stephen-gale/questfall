@@ -127,7 +127,7 @@ And find the sources:
 3. **Zones** from WoW's maps (`scripts/wow-maps/README.md`), then their scenery, landmarks and towns, both sides.
 4. **Mobs**, then bosses, on the shared bodies (skill `questfall-mob-build`). Stand-ins (`UNTIL`) are all gone before release.
 5. **Dungeons**: outline, rooms, bosses' rooms, their place in `ORDER`.
-6. **Gear**, sets, bosses' loot, then mounts, companions, factions, titles, lore, sounds.
+6. **Gear**, sets, bosses' loot, grey junk (`docs/junk.md`), then mounts, companions, factions, titles, lore, sounds.
 7. **The reviews**, every column, every place, each by looking afresh and not by whoever's notes say it's done.
 8. **Balance and the full playtest last**, once nothing else will change: a playtest before that has to be done again.
 

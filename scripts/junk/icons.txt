@@ -1,0 +1,482 @@
+Which of WoW's pictures each grey has (without its inv_), from warcraft.wiki.gg's page for it or for another item of the same look; painted ours by scripts/icons/junk.py.
+A Frayed Knot|misc_bandage_06
+A Gnome Effigy|misc_idol_02
+A Jack 'o Lantern|misc_food_59
+A Pretty Rock|ore_copper_01
+A Steamy Romance Novel|misc_book_03
+A Steamy Romance Novel: Forbidden Love|misc_book_09
+A Thoroughly Read Copy of "Nat Pagle's Extreme' Anglin."|misc_book_03
+A Very Pretty Rock|ore_copper_01
+Aboriginal Carvings|misc_idol_01
+Acid-Drenched Fangs|misc_monsterfang_02
+Aged Horn|misc_bone_06
+An Exotic Cookbook|misc_book_03
+Ancient Armor Fragment|misc_armorkit_06
+Ancient Hero's Skull|misc_bone_orcskull_01
+Ancient Tablet|misc_stonetablet_03
+Armored Carapace|misc_monsterspidercarapace_01
+Armored Chitin|shoulder_04
+Aromatic Basilisk Skin|misc_monsterscales_01
+Articulated Talon|spell_nature_natureswrath
+Autographed Picture of Foror & Tigule|scroll_10
+Azuredeep Shards|misc_gem_sapphire_03
+Banded Stone|stone_14
+Barbed Fang|misc_bone_08
+Barbed Leg|misc_ahnqirajtrinket_02
+Basilisk Heart|misc_organ_01
+Basilisk Liver|misc_organ_05
+Basilisk Scale|misc_monsterscales_11
+Basilisk Venom|misc_slime_01
+Basilisk Venom Sac|misc_organ_06
+Bat Ear|misc_ear_nightelf_01
+Bat Heart|misc_organ_06
+Beady Eye Stalk|misc_eye_01
+Bear Gall Bladder|misc_organ_02
+Bear Jaw|misc_bone_09
+Bear Organ|misc_food_17
+Beaten Talon|spell_nature_natureswrath
+Bent Antenna|misc_monstertail_03
+Bent Basilisk Fang|misc_monsterfang_01
+Bent House Key|misc_key_07
+Bent Ivory Tusk|misc_bone_05
+Bent Raptor Talon|misc_monsterclaw_06
+Bent Spoon|misc_shovel_01
+Black Stone|misc_stonetablet_02
+Blighted Fungus|mushroom_09
+Blood Soaked Tail|misc_monstertail_03
+Blood-Gorged Thorn|misc_herb_04
+Blood-Soaked Raptor War Feather|feather_15
+Bloody Bat Fang|misc_monsterfang_01
+Bloody Bear Paw|misc_monsterclaw_04
+Bloody Fang|misc_monsterfang_01
+Bloody Leather Boot|boots_04
+Bloody Snout|misc_head_quillboar_01
+Bloody Spider Fang|misc_monsterfang_01
+Brain Coral|spell_nature_mentalquickness
+Bright Eyeball|misc_eye_01
+Brilliant Feather|feather_04
+Brilliant Scale|misc_monsterscales_01
+Bristly Tail Hair|misc_monstertail_01
+Bristly Whisker|misc_monstertail_03
+Brittle Dragon Bone|misc_bone_10
+Brittle Horn|misc_bone_06
+Brittle Molting|misc_monsterscales_02
+Brittle Skull|misc_bone_orcskull_01
+Broken Antenna|misc_monstertail_03
+Broken Antler|misc_bone_04
+Broken Arrow|ammo_arrow_01
+Broken Basilisk Teeth|misc_bone_07
+Broken Bat Fang|misc_bone_08
+Broken Binding Bracer|bracer_10
+Broken Bloodstained Bow|weapon_bow_05
+Broken Boar Tusk|misc_bone_05
+Broken Boot Knife|throwingknife_02
+Broken Electro-lantern|misc_lantern_01
+Broken Elemental Bracer|bracer_07
+Broken Fang|misc_bone_08
+Broken Mirror|misc_spyglass_03
+Broken Obsidian Club|mace_01
+Broken Power Core|misc_gem_diamond_03
+Broken Ravager Carapace|shield_24
+Broken Ravager Claw|misc_ahnqirajtrinket_02
+Broken Ravager Fang|misc_bone_08
+Broken Scorpid Leg|misc_monsterspidercarapace_01
+Broken Silithid Chitin|misc_monsterscales_17
+Broken Skull|misc_bone_orcskull_01
+Broken Spear|spear_05
+Broken Vine|misc_herb_15
+Broken Weapon|ability_warrior_sunder
+Broken Wishbone|misc_bone_10
+Bubbling Green Ichor|ability_creature_poison_06
+Bug Eye|misc_eye_01
+Burning Pitch|ammo_firetar
+Buzzard Beak|misc_birdbeck_01
+Buzzard Feather|feather_02
+Buzzard Talon|misc_monsterclaw_01
+Caustic Claw|misc_monsterclaw_02
+Charged Scale|misc_monsterscales_02
+Chew Toy|misc_eye_01
+Chipped Bear Tooth|misc_bone_08
+Chipped Boar Tusk|misc_bone_04
+Chipped Claw|misc_bone_06
+Chipped Gorilla Tooth|misc_bone_08
+Chipped Ivory Tusk|misc_bone_05
+Chipped Ravager Carapace|shield_24
+Chipped Ravager Claw|misc_ahnqirajtrinket_02
+Chunk of Flesh|misc_food_16
+Clean Fishbones|misc_bone_02
+Coagulated Slime|misc_slime_01
+Coarse Bear Tail|misc_monstertail_07
+Colossal Jaws|misc_bone_07
+Condensed Mana Fragment|misc_gem_diamond_03
+Connective Tissue|misc_organ_06
+Corrosive Ichor|misc_slime_01
+Cracked Bill|misc_birdbeck_01
+Cracked Boar Tusk|misc_bone_05
+Cracked Dragon Molting|misc_monsterscales_04
+Cracked Egg Shells|egg_04
+Cracked Horn|misc_bone_06
+Cracked Pottery|egg_04
+Cracked Ravager Carapace|shield_24
+Cracked Ravager Claw|misc_ahnqirajtrinket_02
+Cracked Ravager Fang|misc_bone_08
+Cracked Silithid Shell|misc_monsterspidercarapace_01
+Creeping Moss|misc_herb_06
+Crimson Lotus|misc_herb_19
+Crocolisk Tail|misc_food_meat_raw_10
+Crocolisk Tooth|misc_monsterfang_01
+Crooked Cog|misc_gear_07
+Crooked Fang|misc_bone_08
+Crude Pocket Watch|misc_pocketwatch_03
+Crushed Elemental Bracer|bracer_07
+Crusted Bandages|misc_bandage_08
+Crystal Fragments|misc_gem_emeraldrough_01
+Crystalized Stone|misc_gem_flamespessarite_03
+Crystalized Stone Chips|misc_gem_flamespessarite_01
+Crystallized Mana Shard|misc_gem_diamond_02
+Curved Basilisk Claw|misc_monsterclaw_02
+Curved Raptor Talon|misc_monsterclaw_02
+Curved Yellow Bill|misc_birdbeck_02
+Damaged Elemental Bracer|bracer_07
+Damaged Hoof|misc_foot_centaur
+Damaged Rock Flayer Talon|misc_monsterfang_01
+Death Cap Fungus|mushroom_09
+Decomposed Boot|boots_01
+Delicate Feather|feather_10
+Delicate Insect Wing|misc_monsterscales_01
+Delicate Ribcage|misc_bone_02
+Dented Hoof|misc_foot_centaur
+Dimly Glowing Eye|misc_eye_01
+Dire Wolf Fang|misc_monsterfang_01
+Dirt Stained Rags|misc_bandage_08
+Dirt-covered Fur|misc_monstertail_01
+Dirty Kodo Scale|misc_monsterscales_03
+Discolored Fang|misc_bone_06
+Dissolved Skull|misc_bone_orcskull_01
+Dissolved Soul Essence|misc_dust_04
+Document from Boomstick Imports|misc_note_01
+Dormant Mana Powder|misc_dust_03
+Dragon Femur|misc_bone_01
+Dragon's Claw|misc_monsterclaw_02
+Dragon's Fang|misc_monsterfang_01
+Dried Bat Blood|spell_shadow_lifedrain
+Dried Scorpid Carapace|misc_ear_nightelf_01
+Dripping Spider Mandible|misc_monsterspidercarapace_01
+Dry Hardened Barnacle|stone_06
+Dry Salt Lick|stone_08
+Dry Scorpid Eye|misc_eye_01
+Dull Elemental Bracer|bracer_10
+Dull Frenzy Scale|misc_monsterscales_02
+Dull Kodo Tooth|stone_14
+Eagle Eye|ability_hunter_eagleeye
+Efflorescing Shards|datacrystal03
+Elder Raptor Feathers|feather_01
+Electrified Scale|spell_nature_lightningshield
+Elegant Writing Tool|feather_07
+Elemental Fragment|datacrystal03
+Elemental Husk|datacrystal03
+Elemental Shard|datacrystal02
+Empty Barrel|cask_03
+Empty Dew Gland|misc_bone_10
+Empty Hip Flask|drink_01
+Empty Sea Snail Shell|misc_shell_04
+Empty Tobacco Pouch|misc_bag_03
+Empty Venom Sac|misc_ear_nightelf_01
+Empty Wallet|misc_armorkit_17
+Encrusted Basilisk Skin|misc_monsterscales_05
+Enormous Jaws|misc_bone_07
+Enormous Molar|misc_bone_07
+Envenomed Fang|misc_monsterfang_01
+Envenomed Scorpid Stinger|ability_hunter_pet_scorpid
+Evil Eye|misc_eye_01
+Expired Voodoo Power Core|zulgurubtrinket
+Extinguished Torch|torch_unlit
+Faintly Glowing Eye|misc_eye_01
+Feathery Wing|misc_monsterscales_01
+Fiery Gland|spell_fire_flameshock
+Fine Loose Hair|misc_monstertail_02
+Fine Sand|misc_dust_02
+Fishbone Toothpick|misc_bone_06
+Fist-sized Spinneret|misc_monsterspidercarapace_01
+Flecked Raptor Scale|misc_monsterscales_01
+Folded Handkerchief|fabric_silk_01
+Forest Spider Webbing|spell_nature_web
+Forked Tongue|spell_nature_guardianward
+Fractured Canine|misc_bone_08
+Fractured Carapace|shield_21
+Fractured Elemental Bracer|bracer_07
+Frayed Tender Vine|misc_root_01
+Frosted Claw|misc_monsterclaw_02
+Frosty Mushroom|mushroom_12
+Frosty Spinneret|misc_monsterspidercarapace_01
+Fur Clothing Scraps|misc_pelt_arctic_01
+Gelatinous Goo|misc_slime_01
+Gelid Nerve Fluid|misc_slime_02
+Geodesic Fragments|misc_gem_ruby_03
+Giant Scale|misc_monsterscales_13
+Giant Spinneret|misc_organ_02
+Give to the Church and the Light Will Provide|scroll_04
+Glimmering Basilisk Skin|misc_monsterscales_01
+Glistening Frenzy Scale|misc_monsterscales_01
+Glowing Runestone|misc_rune_10
+Glowing Spores|spell_shadow_detectlesserinvisibility
+Gnarled Boar Tusk|misc_bone_05
+Gnarled Claw|misc_monsterclaw_01
+Gnarled Horn|misc_bone_06
+Gnawed Bone|misc_bone_01
+Gnoll Spittle|misc_slime_01
+Gordok Chew Toy|misc_ear_human_01
+Grime-encrusted Scale|misc_monsterscales_12
+Ground Gear|misc_gear_01
+Hard Spider Leg Tip|misc_monsterspidercarapace_01
+Hardened Carapace|shield_21
+Hardened Claw|misc_monsterclaw_01
+Hardened Flipper|misc_monsterscales_02
+Hatched Egg Sac|egg_04
+Heavy Scorpid Leg|misc_monsterclaw_07
+Heavy Silithid Husk|misc_monsterscales_06
+Hefty Barrel|cask_03
+Hickory Pipe|misc_pipe_01
+Hoary Crystals|datacrystal07
+Holey Punchcard|misc_punchcards_prismatic
+Hollow Fang|misc_monsterfang_01
+Hollow Wing Bone|misc_bone_01
+Huge Jaws|misc_bone_09
+Husk Fragment|misc_monsterscales_02
+Hypnotic Flower|misc_flower_04
+Icicle Claw|misc_monsterclaw_01
+Icicle Fang|misc_bone_06
+Icy Fang|misc_monsterfang_01
+Icy Hoof|misc_foot_centaur
+Icy Spinneret|misc_monsterclaw_10
+Imbued Leaf|spell_nature_rejuvenation
+Indurate Claw|misc_monsterclaw_03
+Intact Basilisk Spine|misc_bone_03
+Intricate Bauble|misc_orb_03
+Iridescent Eye|misc_eye_01
+Iridescent Scale|misc_monsterscales_01
+Ironfeather|feather_05
+Ivory Boar Tusk|misc_bone_04
+Jagged Piece of Stone|stone_13
+Jet Black Feather|feather_02
+Keen Raptor Tooth|misc_bone_08
+Kodo Horn Fragment|stone_06
+Large Basilisk Tail|misc_root_02
+Large Bat Fang|misc_bone_06
+Large Bear Tooth|misc_monsterfang_01
+Large Boar Tusk|misc_bone_04
+Large Flat Tooth|stone_07
+Large Hoof|ability_warstomp
+Large Scorpid Claw|misc_bone_06
+Large Slimy Bone|misc_bone_01
+Large Snail Shell|misc_shell_04
+Large Trophy Paw|misc_monsterclaw_04
+Lasher Root|misc_herb_02
+Lifeless Skull|misc_bone_humanskull_01
+Lifeless Stone|stone_10
+Lifeless Tendril|misc_monstertail_03
+Long Soft Tail|misc_monstertail_01
+Long Tail Feather|feather_03
+Long Tail Hair|misc_monstertail_03
+Looped Tusk|misc_bone_05
+Luminescent Globe|misc_gem_pearl_06
+Mana Residue|misc_dust_03
+Mangled Diary|misc_book_09
+Mangled Snout|ability_hunter_pet_boar
+Mangled Tail|shield_24
+Mark of the Syndicate|jewelry_talisman_05
+Massive Scaly Tail|misc_monsterscales_04
+Mastiff Jawbone|misc_bone_09
+Matted Fur|misc_pelt_15
+Melted Candle|misc_candle_01
+Mesmerizing Flower|misc_flower_04
+Mind-Soothing Bauble|misc_orb_03
+Misshapen Foot|misc_foot_kodo
+Molted Feather|feather_04
+Moon-Crescent Necklace|jewelry_necklace_11
+Mordacious Talon|spell_nature_natureswrath
+Musings of the High General|scroll_04
+Mutated Petal|misc_herb_04
+Mutated Vine|misc_herb_15
+Mysterious Unhatched Egg|egg_02
+Needle Fang|misc_monsterfang_01
+Nubless Pacifier|gizmo_05
+Overgyrated Gear|misc_gear_01
+Partially Digested Meat|misc_food_14
+Patch of Bat Hair|misc_pelt_bear_ruin_05
+Patch of Fine Fur|misc_pelt_bear_01
+Pearly Horn|misc_monsterhorn_03
+Pearly Seashell Fragment|misc_monsterscales_08
+Piece of Coral|stone_14
+Plucked Feather|feather_16
+Pocket Lint|fabric_wool_01
+Pointy Crocolisk Tooth|misc_bone_08
+Poisoned Spider Fang|misc_monsterfang_01
+Pound of Flesh|misc_food_14
+Priestly Preening: Be Like Your Betters|scroll_04
+Primitive Rock Tool|stone_07
+Primordial Core|datacrystal11
+Primordial Essence|datacrystal07
+Primordial Infusion|datacrystal07
+Prismatic Basilisk Scale|misc_monsterscales_01
+Prismatic Stone Chip|stone_10
+Pristine Raptor Skull|misc_bone_taurenskull_01
+Pristine Ravager Carapace|shield_24
+Pristine Ravager Claw|misc_ahnqirajtrinket_02
+Punctured Dew Gland|misc_slime_01
+Pustulant Moss|misc_herb_06
+Rabbit's Foot|gauntlets_02
+Rag Doll|misc_idol_02
+Ragweed|misc_herb_11
+Raptor Talon|misc_monsterclaw_02
+Raptor War Feather|feather_15
+Razor Claw|misc_monsterclaw_03
+Razor Pincer|misc_birdbeck_02
+Razor Sharp Fang|misc_monsterfang_01
+Razor Thorn|misc_herb_04
+Razor-sharp Beak|misc_birdbeck_01
+Rending Talon|misc_monsterclaw_04
+Rent Carapace|shield_21
+Resilient Tail Hair|misc_monstertail_02
+Reticulated Fang|misc_bone_08
+Retractable Claw|misc_monsterclaw_03
+Richly Appointed Pipe|misc_pipe_01
+Ripped Fin|misc_monsterscales_02
+Ripped Moth Wing|misc_bandage_08
+Ripped Wing Webbing|misc_monsterscales_03
+Ripped Wyrm Scale|misc_monsterscales_09
+Rock Chip|stone_10
+Rotting Bear Carcass|misc_pelt_bear_ruin_02
+Rough Crocolisk Scale|misc_monsterscales_02
+Rough Vulture Feathers|spell_magic_featherfall
+Rubicund Scale|misc_monsterscales_01
+Ruffled Feather|feather_01
+Ruined Dragonhide|misc_pelt_wolf_ruin_03
+Ruined Pelt|misc_pelt_wolf_ruin_04
+Runic Crystal|misc_rune_02
+Runic Stone|misc_stonetablet_10
+Sabertooth Fang|misc_monsterfang_01
+Savage Bear Claw|misc_monsterclaw_03
+Savage Talon|spell_nature_natureswrath
+Sawtooth Talon|misc_monsterclaw_04
+Scallop Shell|misc_shell_01
+Scintillating Stone Shard|stone_10
+Scored Carapace|shield_21
+Scraped Shell Fragment|misc_monsterscales_07
+Scratching Stick|misc_branch_01
+Seaweed|misc_herb_06
+Seeping Gizzard|misc_organ_06
+Sericeous Down|feather_04
+Serrated Fang|misc_monsterfang_02
+Serrated Petal|misc_herb_04
+Serrated Pincer|misc_birdbeck_01
+Serrated Tooth|misc_monsterfang_01
+Severed Bat Claw|misc_monsterclaw_01
+Severed Claw|misc_monsterclaw_01
+Severed Flipper|misc_monsterscales_02
+Severed Talon|misc_monsterclaw_01
+Shark Bait|misc_fish_09
+Sharp Canine|misc_bone_08
+Sharpened Raptor Talon|misc_monsterclaw_06
+Shattered Log|tradeskillitem_03
+Shattered Power Core|misc_gem_diamond_03
+Shattered Stone|stone_14
+Shed Lizard Skin|misc_monsterscales_03
+Shimmering Basilisk Skin|misc_monsterscales_06
+Shiny Dinglehopper|misc_shovel_02
+Shiny Polished Stone|stone_14
+Shiny Seashell|misc_shell_01
+Shiny Tail Hair|misc_monstertail_02
+Shredded Wyrm Wing|misc_monsterfang_01
+Silithid Ichor|misc_slime_01
+Silky Plumage|feather_04
+Sleek Bat Pelt|misc_pelt_03
+Sleeveless T-Shirt|shirt_12
+Slime-Drenched Scale|misc_monsterscales_04
+Slimy Bone|misc_bone_01
+Slimy Ichor|misc_slime_01
+Small Bat Skull|misc_bone_orcskull_01
+Small Claw|misc_monsterclaw_01
+Small Leather Collar|misc_bandage_06
+Small Pocket Watch|misc_pocketwatch_02
+Small Raptor Tooth|misc_bone_08
+Small Scorpid Claw|misc_bone_06
+Smashed Petal|misc_flower_04
+Smooth Fur|misc_monstertail_01
+Smooth Raptor Skin|misc_monsterscales_02
+Smooth Stone Chip|stone_10
+Snapped Spider Limb|misc_monsterspidercarapace_01
+Soft Patch of Fur|misc_pelt_bear_ruin_05
+Soggy Handkerchief|misc_bandage_05
+Sparkly Raptor War Feather|feather_08
+Speckled Shell Fragment|misc_monsterscales_07
+Spider Palp|misc_monsterspidercarapace_01
+Spiked Leg|misc_ahnqirajtrinket_02
+Spined Bat Wing|misc_leatherscrap_08
+Spiny Leg|misc_ahnqirajtrinket_02
+Spiral Fang|misc_monsterclaw_08
+Splintered Spider Fang|misc_monsterfang_01
+Splintered Tusk|misc_bone_05
+Split Hoof|misc_foot_centaur
+Sprung Sprocket|misc_gear_07
+Sprung Whirlygig|misc_gear_03
+Squashed Rabbit Carcass|misc_pelt_wolf_ruin_01
+Squishy Basilisk Eye|misc_eye_01
+Steaming Fungus|mushroom_09
+Steel Arrowhead|ammo_arrow_01
+Stewing Ichor|misc_slime_01
+Sticky Ichor|misc_slime_01
+Sticky Spider Webbing|spell_nature_web
+Stinking Fur|misc_monstertail_01
+Stone Arrowhead|ammo_arrow_01
+Stonewood|spell_nature_naturesblessing
+Strange Crystal|misc_gem_emerald_02
+Stretched Segments|misc_monstertail_04
+Stringy Ectoplasm|misc_slime_01
+Stripped Sprocket|misc_gear_07
+Stumpy Foot|misc_foot_kodo
+Swamp Moss|misc_herb_06
+Swatch of Gorilla Hair|misc_pelt_03
+Tear Stained Handkerchief|misc_bandage_08
+Thick Carapace|misc_monsterspidercarapace_01
+Thick Fur Clothing Scraps|misc_pelt_arctic_02
+Thick Furry Mane|misc_pelt_bear_01
+Thick Kodo Hair|fabric_linen_01
+Thick Scaly Tail|misc_monsterscales_04
+Thick Spider Hair|misc_monsterspidercarapace_01
+Thick Tail Hair|misc_monstertail_01
+Thin Black Claw|misc_bone_06
+Thorny Vine|misc_herb_15
+Threshadon Ambergris|misc_slime_01
+Tiny Fang|misc_bone_06
+Tomb Dust|misc_dust_02
+Too-Small Armband|misc_bandage_06
+Toothless Gear|misc_gear_01
+Torn Bear Pelt|misc_pelt_bear_ruin_05
+Torn Furry Ear|misc_pelt_bear_ruin_05
+Torn Moth Wing|misc_bandage_08
+Torn Wyrm Scale|misc_monsterscales_09
+Translucent Scale|misc_monsterscales_10
+Trenchant Fang|misc_monsterfang_01
+Tribal Raptor Feathers|spell_magic_featherfall
+Troll Sweat|potion_15
+Trophy Raptor Skull|misc_bone_taurenskull_01
+Tuft of Gorilla Hair|misc_pelt_03
+Turning the Other Cheek|scroll_04
+Twisted Rock Flayer Talon|misc_monsterfang_01
+Twitching Leg|misc_ahnqirajtrinket_02
+Undamaged Hippogryph Feather|feather_08
+Vibrant Feather|feather_13
+Vicious Fang|misc_monsterfang_01
+Vicious Incisors|misc_monsterfang_02
+Vicious Scorpid Claw|misc_birdbeck_02
+Vorpal Claw|misc_monsterclaw_03
+Vulture Talon|misc_monsterclaw_01
+Whizzed-Out Gizmo|misc_gear_02
+Wicked Claw|misc_monsterclaw_01
+Wiry Tail Hair|misc_monstertail_01
+Withered Lasher Root|misc_root_01
+Worn Hoof|misc_foot_centaur
+Worn Running Shoes|boots_02
+Wretched Ichor|misc_slime_01
+Zhevra Leather|misc_pelt_06

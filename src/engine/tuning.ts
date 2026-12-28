@@ -1919,24 +1919,6 @@ export const BAG = {
     { name: "Traveler's Backpack", slots: 8, price: 40000, level: 42 },
   ],
 };
-/** Grey junk, by what dropped it: the first rule whose pattern matches the mob's type id; each piece a name
- *  and its icon (src/ui/gameIcons.ts, `j_*`). The last rule catches everyone else (people: bandits, cultists, pirates). */
-export const JUNK: { match: RegExp; items: [string, string][] }[] = [
-  { match: /gnometank|gnomestrider|gnomebot|shredder|harvest|sparkwright|radguard|gunner/, items: [['Bent Gear', 'j_gear'], ['Rusty Bolts', 'j_gear']] },
-  { match: /imp|voidwalker|succubus|felguard|felhound|dreadlord|infernal|satyr/, items: [['Fel Ash', 'j_shard'], ['Chipped Horn', 'j_horn'], ['Smouldering Cinder', 'j_shard']] },
-  { match: /whelp|drake|wyrm|drakonid|dragonspawn|scalebane|sailback/, items: [['Scorched Scale', 'j_scale'], ['Broken Talon', 'j_claw'], ['Charred Horn', 'j_horn']] },
-  { match: /owl|eagle|vulture|roc$|harpy|gryphon|hippogryph|pterrordax|bat$|nightwing|birb|strider|moonkin|chimaera|windserpent|skycoil|faerie/, items: [['Bent Feather', 'j_feather'], ['Hollow Bone', 'j_bone'], ['Ruffled Plume', 'j_feather']] },
-  { match: /spider|scorpid|silithid|scarab|wasp|cryptfiend|grub|borer|ravager|moth|netherray|nerubian|jormungar|fencreeper|armabee/, items: [['Cracked Chitin', 'j_chitin'], ['Severed Leg', 'j_claw'], ['Broken Stinger', 'j_chitin']] },
-  { match: /crab|makrura|turtle|finback|jawbrute|tentacle/, items: [['Cracked Shell', 'j_shell'], ['Briny Claw', 'j_claw'], ['Slimy Shell', 'j_shell']] },
-  { match: /raptor|rex|saurus|tops|crocolisk|basilisk|lizard|serpent|snake|frog|tarbeast/, items: [['Cracked Scale', 'j_scale'], ['Shed Skin', 'j_hide'], ['Dull Claw', 'j_claw']] },
-  { match: /ooze|bogtyrant/, items: [['Murky Residue', 'j_slime'], ['Sticky Goo', 'j_slime']] },
-  { match: /treant|lasher|thornhulk|prickling|mush|spore|dryad|bogbeast/, items: [['Withered Leaf', 'j_leaf'], ['Rotting Bark', 'j_leaf'], ['Squashed Mushroom', 'j_mushroom']] },
-  { match: /elemental|golem|giant|earthen|rockcaller|earthcaller|rimefiend|redgale|snowling/, items: [['Dull Shard', 'j_shard'], ['Crumbled Stone', 'j_shard'], ['Cooled Ember', 'j_shard']] },
-  { match: /skel|zombie|ghoul|ghost|wraith|banshee|apparition|lich|abom|necro|grave|deathstalker|drowned|geist|valkyr|vargul|kvaldir|mossflayer|mosscannibal|deadfurbolg|gargoyle|plague|minion|brute|chieftain|^guard$/, items: [['Bone Fragments', 'j_bone'], ['Rotten Rag', 'j_cloth'], ['Cracked Skull', 'j_bone']] },
-  { match: /threshadon|wyvern|wolf|helboar|clefthoof|talbuk|elekk|warpstalker|hydra|netherdrake|magnataur|wolvar|mammoth|rhino$|rhinocalf|shoveltusk|tuskcalf|worg|hyena|lion|tiger|panther|saber|bear|boar|fox|gorilla|silverback|yeti|kodo|bull|havenhorse|stag|zhevra|giraffe|thunderhoof|monkroose|furbolg|rat$|owlbeast|matriarch|tyrantking|hound/, items: [['Broken Fang', 'j_fang'], ['Ragged Pelt', 'j_hide'], ['Cracked Claw', 'j_claw'], ['Torn Hide', 'j_hide']] },
-  { match: /./, items: [['Torn Cloth Scrap', 'j_cloth'], ['Tarnished Earring', 'j_trinket'], ['Cracked Vial', 'j_vial'], ['Frayed Rag', 'j_cloth']] },
-];
-
 /** The kind of material a mob leaves (professions.ts), by its family: beasts leather, folk cloth, stone, fire and machines ore,
  *  plants and the fey herbs, spirits, demons and dragons dust, the sea's folk fish. The first that fits. */
 export const JUNK_KINDS: { match: RegExp; mat: 'ore' | 'leather' | 'cloth' | 'herb' | 'dust' | 'fish' }[] = [

@@ -1,4 +1,4 @@
-"""Paints the game's icons (abilities.py: the buttons; talents.py: the talents; extras.py: pets and grey loot; mapmarks.py: the zone map; bags.py: the bags) into public/.
+"""Paints the game's icons (abilities.py: the buttons; talents.py: the talents; extras.py: pets; junk.py: grey junk; mapmarks.py: the zone map; bags.py: the bags) into public/.
 
     python3 scripts/icons/paint.py [name ...]      # all of them if none is named, about half a minute
     OUT=dir SIZE=n python3 scripts/icons/paint.py  # to look at, as PNGs
@@ -8,9 +8,9 @@ import os, sys
 from multiprocessing import Pool
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
 from PIL import Image
-import abilities, bags, extras, mapmarks, talents
+import abilities, bags, extras, junk, mapmarks, talents
 
-ICONS = {**{f'abilities/{k}': f for k, f in abilities.ICONS.items()}, **talents.ICONS, **extras.ICONS, **mapmarks.ICONS, **bags.ICONS}
+ICONS = {**{f'abilities/{k}': f for k, f in abilities.ICONS.items()}, **talents.ICONS, **extras.ICONS, **{f'junk/{k}': f for k, f in junk.JUNKS.items()}, **mapmarks.ICONS, **bags.ICONS}
 PUBLIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public')
 
 

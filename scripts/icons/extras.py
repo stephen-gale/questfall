@@ -1,5 +1,5 @@
 """The icons that aren't a button's: the shapes the talents are made of (each talent's row is in talents.py), the pets,
-grey loot and the Hearthstone. A shape is drawn in the colours of what it's about (`P`). paint.py paints them."""
+and the Hearthstone. A shape is drawn in the colours of what it's about (`P`). paint.py paints them."""
 import abilities
 from abilities import *
 from abilities import _marks, _totem
@@ -121,43 +121,6 @@ PETS = dict(wolf=_pet('wolf', 'steel', 1.12, (.08, -.02)), bear=_pet('bear', 'ea
     bat=_pet('bat', 'red', 1.05), imp=_pet('imp', 'fire', 1.15, (.04, .02), tint='#c0401c', tk=.55), voidwalker=_pet('voidwalker', 'shadow', 1.1), searing=lambda: abilities.ICONS['searing'](), succubus=_pet('succubus', 'pink', 1.15), felhound=_pet('felhound', 'fel', 1.1), thrall=_pet('ghoul', 'steel', 1.1))
 
 
-# ---- grey loot (JUNK, tuning.ts): dull things, plainly lit ----
-
-DULL = '#8a8880'
-def _junk(f, z=.92, spin=0, tilt=(0, 14), at=(0, 0), hot='#5c5852', dark='#141312'): return lambda: (lambda p: (p.lay(solid(f, '#d8d0c0', zoom=z, at=at, spin=spin, tilt=tilt), shadow=.9, halo=DULL, halok=.35), p)[1])(Pic(hot, dark, seed=900 + int(z * 100) + spin))
-_J = lambda c, s=.3, g='brush', **k: stuff(c, s, 14, g, **k)
-def _fang(q): return [(horn(q, [(.34, .82, 0), (.42, .2, .1), (.12, -.4, .16), (-.4, -.86, .1)], .27, .01, 10, power=.8), _J('#d8ccac', .7, 'bone', dark='#5a4a30')), (ball(q, (.33, .84, 0), (.3, .17, .28)), _J('#8a4a40', .5))]
-def _hide(q):
-    x, y, z = q.T; a = np.arctan2(y, x); R = .66 + .1 * np.cos(a * 4 + .8) + .09 * np.sin(a * 7) + .06 * np.sin(a * 13 + 1); d = np.maximum((np.hypot(x, y * .86) - R) * .6, np.abs(z - .12 * np.sin(x * 4 + y * 2) - .06 * np.sin(y * 7)) - .06); return [(d * .7, _J('#8a6038', .1, 'fur', dark='#2a180c'))]
-def _claw1(q):  # (one hooked claw, deep at its root and flat-sided, cracked across, torn off with the end of its toe)
-    f = q * V(1, 1, 1.3); d = horn(f, [(.5, .16, 0), (.32, -.22, .04), (-.16, -.46, .06), (-.62, -.22, .03), (-.86, .3, 0)], .46, .004, 44, k=.001, power=1.05) * .76
-    def rent(pts, r): return np.minimum.reduce([rod(q * V(1, 1, .12), V(*u, 0), V(*v, 0), r, r) for u, v in zip(pts, pts[1:])])
-    crack = np.minimum(rent([(-.2, -1.0), (-.06, -.72), (-.17, -.56), (.0, -.36), (-.09, -.2)], .03), rent([(-.17, -.56), (-.34, -.48), (-.4, -.34)], .018)); crack = np.maximum(crack, np.maximum(d - .012, .05 - q[:, 2]))
-    toe = join(ball(q, (.52, .5, -.02), (.42, .3, .4)), ball(q, (.74, .78, -.08), (.36, .32, .36)), .2); toe = join(toe, ball(q, (.24, .3, .04), (.24, .19, .36)), .12) - .05 * fbm(q[:, 0] * 7, q[:, 1] * 7, 4)
-    return [(d, _J('#6e6254', 1.1, dark='#1a1512', edge=.9)), (crack, _J('#0c0907', 0, dark='#050403', edge=0)), (toe * .8, _J('#6e4a2c', .08, 'fur', dark='#24140a'))]
-def _feather(q): x, y, z = q.T; w = .3 * np.clip(1 - ((y - .1) / .84) ** 2, 0, 1) ** .55; n = .03 * np.sin((y + np.abs(x) * 1.2) * 34); d = np.maximum((np.abs(x) - w - n) * .6, np.abs(z - .1 * (1 - (x / .3) ** 2) + n * .4) - .035); return [(d * .6, _J('#b8b0a4', .2, dark='#4a443c')), (horn(q, [(0, -1.05, .12), (0, 0, .15), (0, .8, .12)], .045, .012, 8), _J('#e0d8c4', .4))]
-def _shell(q):
-    x, y, z = q.T; a = np.arctan2(x, y + .75); R = np.hypot(x, y + .75); d = ball(q, (0, -.02, -.2), (.86, .8, .48)) - .035 * np.cos(a * 22) * smooth(.2, .8, R); return [(np.maximum(d, -(y + .72)) * .7, _J('#b89880', .5, dark='#4a2c22')), (join(ball(q, (0, -.7, .05), (.2, .15, .16)), box(q, (0, -.74, 0), (.28, .07, .1), .05), .05), _J('#8a6a58', .4))]
-def _chitin(q):
-    d = None
-    for i in range(5): e = np.maximum(ball(q, (0, .62 - i * .3, -.25 + .05 * i), (.62 - .06 * abs(i - 1.5), .34, .5)), -(q[:, 1] - (.62 - i * .3) + .26)); d = e if d is None else np.minimum(d, e)
-    return [(d, _J('#5a5040', 1.0, dark='#181410')), (np.minimum.reduce([horn(q, [(s * .5, .5 - i * .32, -.1), (s * .8, .42 - i * .32, .05), (s * .94, .2 - i * .32, .0)], .07, .01, 6) for s in (-1, 1) for i in range(3)]), _J('#3a3226', .8))]
-def _cloth(q):
-    x, y, z = q.T; f = .07 * np.sin(x * 9 + 2 * np.sin(y * 3)) + .05 * np.sin(y * 6 + x * 3); e = .05 * noise(x * 6 + 9, y * 6, 3) + .06 * np.sin(x * 11) * .5; d = np.maximum(np.maximum(np.abs(x + .1 * y) - .64 - e, np.abs(y) - .7 - e * 1.6) * .7, np.abs(z - f) - .035); return [(d * .55, _J('#8a8474', .05, dark='#38342c'))]
-def _trinket(q): return [(hoop(q, (0, .28, 0), .52, .05), _J('#a89060', .9, 'metal')), (np.minimum(ball(q, (0, -.44, .05), (.3, .34, .2)), hoop(q, (0, -.44, .1), .34, .055)), _J('#6a7a8a', 1.1)), (np.minimum(ball(q, (-.42, -.02, 0), .1), ball(q, (.42, -.02, 0), .1)), _J('#b0a080', .6))]
-_shard = shards([((.24, -.95, 0), (-.2, .92, .1), .3), ((.5, -.8, .1), (.62, .1, .2), .17), ((-.12, -.9, .15), (-.58, .02, .3), .16)], _J('#8a94a0', 1.0, 'ice', dark='#2a3038'))
-def _slime(q): d = join(ball(q, (0, -.3, 0), (.72, .44, .5)), ball(q, (-.1, .1, 0), (.46, .4, .4)), .2); d = join(d, ball(q, (.12, .5, 0), (.2, .22, .2)), .14); d = join(d, rod(q, (-.45, -.4, .2), (-.52, -.86, .2), .13, .1), .08); return [(join(d, rod(q, (.34, -.45, .3), (.38, -.92, .3), .11, .09), .08), _J('#7a8a50', 1.4, 'none', dark='#28301a'))]
-def _gear(q): x, y, z = q.T; a = np.arctan2(y, x); R = np.hypot(x, y); d = np.maximum(R - .6 - .13 * np.clip(np.cos(a * 8) * 2.5, -1, 1), np.abs(z) - .13); d = np.maximum(d, .2 - R); d = np.maximum(d, -np.maximum(np.abs(R - .4) - .09, .5 - np.abs(np.cos(a * 2.5)) )); return [(d * .6, _J('#8a7a62', 1.0, 'metal', dark='#2a2018'))]
-def _horns(q): return [(horn(q, [(-.5, -.8, 0), (.2, -.62, .15), (.62, -.02, .1), (.36, .68, 0), (-.1, .92, -.1)], .3, .012, 14, power=.9) + .012 * np.sin(np.hypot(q[:, 0] + .4, q[:, 1]) * 40), _J('#a8987c', .5, 'bone', dark='#3a2e20')), (ball(q, (-.52, -.82, 0), (.2, .28, .28)), _J('#5a4636', .2))]
-def _scale(q): x, y, z = q.T; d = ball(q, (0, .05, -.25), (.6, .85, .48)); d = join(d, ball(q, (0, -.35, -.2), (.42, .7, .42)), .1) - .02 * np.sin(np.hypot(x, y - .8) * 26); return [(d * .8, _J('#6a7468', .9, dark='#1c2420'))]
-def _vial(q): d = join(ball(q, (0, -.3, 0), .52), rod(q, (0, .1, 0), (0, .58, 0), .16), .1); return [(d, _J('#6a7a70', 1.6, 'none', dark='#1c2620')), (np.minimum(hoop(np.stack([q[:, 0], q[:, 2], q[:, 1]], -1), (0, 0, .56), .17, .05), hoop(np.stack([q[:, 0], q[:, 2], q[:, 1]], -1), (0, 0, .2), .19, .045)), _J('#8a7a5a', .8, 'metal')), (rod(q, (0, .6, 0), (0, .82, 0), .14, .16), _J('#8a6a48', .1))]
-def _shroom(q):
-    def one(x, y, k): cap = np.maximum(ball(q, (x, y, 0), (.52 * k, .42 * k, .48 * k)), -(q[:, 1] - y + .06 * k)); return cap, horn(q, [(x, y, 0), (x + .03, y - .4 * k, .02), (x - .02, y - .95 * k, 0)], .13 * k, .19 * k, 5)
-    a, b, c = one(-.12, .28, 1.0), one(.5, -.2, .6), one(-.62, -.34, .45); return [(np.minimum.reduce([a[0], b[0], c[0]]), _J('#8a5a48', .5, dark='#341c14')), (np.minimum.reduce([a[1], b[1], c[1]]), _J('#c8bca0', .2, dark='#5a4c38'))]
-def _bones(q): return also(moved(bone(_J('#c8bca0', .4, 'bone', dark='#4a3c2a'), .62, .1), (0, 0, .1), z=48), moved(bone(_J('#b8ac90', .4, 'bone', dark='#4a3c2a'), .62, .1), (0, 0, -.12), z=-48))(q)
-JUNKS = dict(fang=_junk(_fang), hide=_junk(_hide), claw=_junk(_claw1, z=.88, at=(-.02, -.05)), bone=_junk(_bones), feather=_junk(_feather, spin=40), shell=_junk(_shell), chitin=_junk(_chitin, spin=30), cloth=_junk(_cloth, spin=12), trinket=_junk(_trinket), shard=_junk(_shard), slime=_junk(_slime), leaf=_junk(leaf(_J('#6a7048', .2, dark='#22260f')), spin=36), gear=_junk(_gear, tilt=(-16, 24)),
-    horn=_junk(_horns), scale=_junk(_scale, spin=20), vial=_junk(_vial, spin=16), mushroom=_junk(_shroom))
-
 # ---- the Hearthstone (its button, main.ts) ----
 
 def _hearthstone():
@@ -173,5 +136,5 @@ def _hearthstone():
 def _row(i, f):
     def go(): _n[0] = i; return f()
     return go
-_ALL = {**{f'pets/{k}': f for k, f in PETS.items()}, **{f'junk/{k}': f for k, f in JUNKS.items()}}
+_ALL = {f'pets/{k}': f for k, f in PETS.items()}
 ICONS = {**{k: _row(i + 1, f) for i, (k, f) in enumerate(_ALL.items())}, 'items/hearthstone': _hearthstone}
