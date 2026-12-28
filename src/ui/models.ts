@@ -247,7 +247,7 @@ export const heightOf = (k: ModelKey) => HEIGHT[k];
 /** The rare elites' models (src/engine/rares.ts): their kind's, its atlas swapped for models/r-<name>.webp (scripts/rares/coats.py).
  *  Fetched only when one's about. */
 const RARE_KINDS = new Map<ModelKey, ModelKey>();
-export const rareCoat = (name: string) => `r-${name.toLowerCase().replace(/[^a-z]/g, '')}`;
+export const rareCoat = (name: string) => `r-${name.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
 export function rareModel(kind: ModelKey, name: string, ghost = false, mane?: number): ModelKey {
   const tex = rareCoat(name), k = tex as ModelKey;
   if (!RARE_KINDS.has(k)) { RARE_KINDS.set(k, kind); TINTS[k] = { from: TINTS[kind]?.from ?? kind, tex, ghost, mane }; }
