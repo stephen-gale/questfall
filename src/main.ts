@@ -462,7 +462,7 @@ async function start() {
     weakness: 'Fire Blast increases all damage your target takes', wandspec: 'Increases the damage of Shoot', nova: 'Slows the attacks of all nearby enemies', icelance: 'Deals Frost damage, increased against slowed enemies. Usable after a critical strike',
     pyroblast: 'Deals heavy Fire damage. Usable on enemies under 20% health', orb: 'Allows you to hold an orb in your off hand',
     // The Rogue's
-    cheapshot: 'Rushes to an enemy and stuns it. Generates Energy', sinister: 'Strikes instantly for heavy damage', bladeflurry: 'Strikes up to four enemies',
+    cheapshot: 'Rushes to an enemy and stuns it. Generates Focus', sinister: 'Strikes instantly for heavy damage', bladeflurry: 'Strikes up to four enemies',
     garrote: 'Makes your target bleed', expose: 'Sinister Strike increases the damage your target takes', riposte: 'Deals heavy damage. Usable after a dodge or parry',
     fanofknives: 'Damages and slows all nearby enemies', eviscerate: 'Deals heavy damage. Usable on enemies under 20% health', duals: 'Allows you to use a weapon in each hand',
     // The Priest's
@@ -3327,7 +3327,7 @@ async function start() {
     document.body.classList.toggle('fighting', p.auto && !!tgt && state.phase === 'fight'); // (and a glow round the screen's edge)
     rageFill.style.width = `${p.rage / m0.rageMax * 100}%`;
     rageFill.parentElement!.classList.toggle('hidden', !m0.knows(MY_IDS[0])); // (no rage shown until he has something to spend it on)
-    const bar = barOf(CLS, state.style); // (the Hunter's Focus, the casters' and Paladin's Mana blue, the Rogue's Energy yellow, as WoW's)
+    const bar = barOf(CLS, state.style); // (the Hunter's and Rogue's Focus orange, the casters' and Paladin's Mana blue, the cat's Energy yellow)
     for (const k of ['focus', 'mana', 'energy', 'dread'] as const) rageFill.parentElement!.classList.toggle(k, bar === k);
     // Health and rage over his head.
     // (his frame and his target's: just above the ability fan's top button, Steve 2026-12-20)
