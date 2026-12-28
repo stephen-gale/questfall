@@ -94,18 +94,24 @@ function capOf(s: Skull, st: Style, m: Made) {
   }
   if (H) for (let k = 0; k < S; k++) { const a = first + k * W + W - 1, c = a + W; if (hangs(k)) m.index.push(a, half + a, c, c, half + a, half + c); }
 }
+/** WoW's three horn colours, the dark and the light of their grain: black, brown and bone. */
+export const HORN_COLOURS: readonly (readonly [dark: number, light: number])[] = [[0x17171a, 0x77777c], [0x5e3a1c, 0xc9935a], [0x80766a, 0xefe6d6]];
+let horns = HORN_COLOURS[2];
+const grainAt = new THREE.Color(), light = new THREE.Color();
+/** A corner of a horn's grain, which runs along it, broken here and there. */
+function streak(m: Made, k: number, t: number, seed: number) { const i = m.pos.length / 3 - 1, g = 0.45 + 0.4 * (wild(k * 7 + seed + Math.floor(t * 5 + wild(k + seed) * 2) * 31) - 0.5) * 2 + 0.15 * Math.sin(t * 9 + k); m.dyes.push([i, i + 1, grainAt.set(horns[0]).lerp(light.set(horns[1]), Math.min(1, Math.max(0, g))).getHex()]); }
 /** One lock along its way: a flattened strand, or a plait. */
 function lockOf(s: Skull, way: readonly At[], l: Lock, m: Made, side: number, seed: number) {
   const paint = l.skin ? SKIN : l.horn ? HORN : l.gold ? GOLD : HAIR;
-  const line = new THREE.CatmullRomCurve3(way.map(a => { const v = l.clear ? new THREE.Vector3(...a) : place(s, a); v.x *= side; return v; }), false, 'centripetal'), long = line.getLength(), N = l.braid ? Math.max(10, Math.round(long / 0.028)) : Math.max(6, Math.min(14, Math.round(long / 0.05))), S = l.braid ? 8 : 6, first = m.pos.length / 3;
+  const line = new THREE.CatmullRomCurve3(way.map(a => { const v = l.clear ? new THREE.Vector3(...a) : place(s, a); v.x *= side; return v; }), false, 'centripetal'), long = line.getLength(), N = l.braid ? Math.max(10, Math.round(long / 0.028)) : l.horn ? 18 : Math.max(6, Math.min(14, Math.round(long / 0.05))), S = l.horn || l.gold ? 14 : l.braid ? 8 : 6, first = m.pos.length / 3;
   const mid = new THREE.Vector3(0, s.mid, 0), p = new THREE.Vector3(), d = new THREE.Vector3(), out = new THREE.Vector3(), flat = new THREE.Vector3(), q = new THREE.Vector3(), was = new THREE.Vector3(); const thick = l.d ?? (l.braid ? 0.85 : 0.42), tip = l.tip ?? (l.braid ? 0.45 : 0), root = l.root ?? 0.75;
   for (let i = 0; i <= N; i++) {
     const t = i / N; line.getPoint(t, p); line.getTangent(t, d); out.copy(p).sub(mid); if (l.edge) { out.set(side, 0, 0); } out.addScaledVector(d, -d.dot(out)); if (out.lengthSq() < 1e-4) { out.copy(was); if (!i) out.set(0, 0, 1).addScaledVector(d, -d.z); } out.normalize(); if (i && out.dot(was) < 0.3 && !l.edge) out.lerp(was, 0.7).addScaledVector(d, -d.dot(out)).normalize(); was.copy(out); flat.crossVectors(d, out).normalize();
     const plait = l.braid ? 0.78 + 0.3 * Math.abs(Math.sin(t * long / 0.075 * Math.PI)) : 1, body = t < 0.35 ? root + (1 - root) * Math.sin((t / 0.35) * Math.PI / 2) : 1 - (1 - tip) * Math.pow((t - 0.35) / 0.65, l.braid ? 2.4 : 1.7), wide = l.w * Math.max(0.03, body) * plait, sway = l.braid ? 0.12 * l.w * Math.sin(t * long / 0.075 * Math.PI) : 0;
-    for (let k = 0; k <= S; k++) { const a = (k / S) * Math.PI * 2, c = Math.cos(a), n = Math.sin(a); q.copy(p).addScaledVector(flat, c * wide + sway).addScaledVector(out, n * wide * thick); m.pos.push(q.x, q.y, q.z); m.uv.push(...paint); m.run.push(Math.sin(a), Math.cos(a), t * long * 1.2 + wild(seed) * 3 + (l.braid ? 0.12 * c : 0), 1); }
+    for (let k = 0; k <= S; k++) { const a = (k / S) * Math.PI * 2, c = Math.cos(a), n = Math.sin(a); q.copy(p).addScaledVector(flat, c * wide + sway).addScaledVector(out, n * wide * thick); m.pos.push(q.x, q.y, q.z); if (l.horn) streak(m, k % S, t, seed); m.uv.push(...paint); m.run.push(Math.sin(a), Math.cos(a), t * long * 1.2 + wild(seed) * 3 + (l.braid ? 0.12 * c : 0), 1); }
   }
   for (let i = 0; i < N; i++) for (let k = 0; k < S; k++) { const a = first + i * (S + 1) + k, b = a + 1, c = a + S + 1, e = c + 1; m.index.push(a, b, c, b, e, c); }
-  const c = m.pos.length / 3; line.getPoint(1, p); m.pos.push(p.x, p.y, p.z); m.uv.push(...paint); m.run.push(0, 1, long * 1.2, 1); for (let k = 0; k < S; k++) m.index.push(first + N * (S + 1) + k, first + N * (S + 1) + k + 1, c);
+  const c = m.pos.length / 3; line.getPoint(1, p); m.pos.push(p.x, p.y, p.z); if (l.horn) streak(m, 0, 1, seed); m.uv.push(...paint); m.run.push(0, 1, long * 1.2, 1); for (let k = 0; k < S; k++) m.index.push(first + N * (S + 1) + k, first + N * (S + 1) + k + 1, c);
 }
 /** A bun, its hair wound round it. */
 function knotOf(s: Skull, at: At, r: number, flat: number, m: Made, side: number) {
@@ -174,7 +180,8 @@ export function dressHair(f: Figure, race: string, woman: boolean, style: Style 
 }
 /** A Tauren's horns, in place of those the figure was modelled with. */
 const hornless = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
-export function dressHorns(f: Figure, woman: boolean, style: Style) {
+export function dressHorns(f: Figure, woman: boolean, style: Style, colour = 2) {
+  horns = HORN_COLOURS[colour] ?? HORN_COLOURS[2];
   const [m] = headsOf(f).sort((a, b) => b.geometry.getAttribute('position').count - a.geometry.getAttribute('position').count); if (!m) return;
   let g = hornless.get(m.geometry);
   if (!g) { g = m.geometry.clone(); const uv = g.getAttribute('uv'), x = g.getIndex()!, keep: number[] = []; for (let i = 0; i < x.count; i += 3) if (Math.floor(uv.getX(x.getX(i)) * 8) !== 6 || Math.floor(uv.getY(x.getX(i)) * 4) !== 3) keep.push(x.getX(i), x.getX(i + 1), x.getX(i + 2)); g.setIndex(keep); hornless.set(m.geometry, g); }
