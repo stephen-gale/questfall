@@ -711,6 +711,7 @@ c 5 115,53 115,92
 o 115,67,7.8,5.5 bonewhelp|The Frost Queen's Lair|dg_icc_lair
 o 115,80,7.8,5 geist+ymirjarseer|The Sanctuary of Dreams|dg_icc_dream
 b 115,73 sindragosa
+b 115,80 valithria!
 f IcecrownCitadel5 87,20,.45,.45
 c 6 77,86 77,55
 o 77,44,8,7.6 bloodknight+darkmage|The Blood-Queen's Sanctum|dg_icc_queen
@@ -727,8 +728,12 @@ o 75,50,13,12 -|The Frozen Throne|dg_icc_throne
 boss 75,50
 last lichking
 f - 0,0
-r 20.3,50,11,6 orc+orccaster|The Deck of Orgrimm's Hammer|dg_icc_gunship
-b 21,50 overlord
+r 16.5,50,2.5,5 -|The Skybreaker|dg_icc_skybreaker
+r 37,50,3,5 -|Orgrim's Hammer|dg_icc_gunship
++ r 34.6,50,6.4,6
+| 27.7,43.6 27.7,56.4
+apart 34.6,50
+b 24.5,50 overlord
 c 6 20.5,40 20.5,62
 c 6 20.5,98 20.5,90
 c 6 34,16 46,16 46,151 119.5,151 119.5,132

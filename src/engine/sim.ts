@@ -15,6 +15,7 @@ import {
   BOSS_CLASS,
   PROFESSIONS, TRAINER_CALL, PROC_STUN, ENRAGE, FLURRY, WOUND } from './tuning';
 import { GUARDIANS, guardianIn, movesFor } from './guardians';
+import { DREAM, FIGHTS, FOES, foeOf, GUNSHIP, isFight, SHIPS, teamOf, WORK, type Fight, type FightId } from './encounters';
 import { ZONE_RARES, rareNamed, rareType, type ZoneRare } from './rares';
 import { rankAt, rankName, rollRival, typeOfRival } from './rivals';
 import { IDENTITY, SYNERGY, ownBleed, SKILL_FALL, SKILLS, skillOf, type GroundDef, type Skill, type SkillId } from './skills';
@@ -28,7 +29,7 @@ import { SET_PULL, setBonusesOf, type SetBonus } from './sets';
 import { holds, hasSet, BASE_OF, EPIC, LOOT, isCaster, epicItem, heldBracket, SETS, type ItemKind, pieceKey, setTier, type Item, type SetTier, gearFxOf, isRanged, kitOf, rollItem, styleIn, stylesOf, usable } from './loot';
 import { along, detour, route, townWay, wayRound } from './nav';
 import { GIVER_SPOTS, doorOf, inTown, overlook, trainerPiece } from './town';
-import { CITIES, cityOf, closedTo, sideOf, withCity, type City } from './sides';
+import { CITIES, cityOf, closedTo, otherSide, sideOf, withCity, type City } from './sides';
 import { BIOME_LABEL } from './names';
 import { FAR } from './maps/continents';
 import { armOf, armsFrom, bossItem } from './bossLoot';
@@ -1187,7 +1188,7 @@ function loneEpic(s: State, set: SetTier, worth = Math.max(0, set - 1)): Item {
 /** Where there's no set, what any boss leaves: a rare, now and then an epic. */
 const rareOrEpic = (s: State) => rollDrop(s, 1, false, rnd(s) < RIFT_LOOT.epic ? 0 : 0.999);
 /** One of a boss's own pieces, for your class, `chance` of the time (null: not this time, or he has none for you). */
-function ownArm(s: State, body: Enemy, chance: number): Item | null {
+function ownArm(s: State, body: Pick<Enemy, 'type'>, chance: number): Item | null {
   const cls = s.cls ?? 'knight', arms = armsFrom(body.type, cls, s.level, s.shot), st = stepOf(s.rift?.id);
   if (!arms.length || !st || rnd(s) >= chance) return null;
   return bossItem(arms[Math.floor(rnd(s) * arms.length)], cls, s.nextId++, leaves(s) === null ? { ...st, set: null } : st);
@@ -1228,6 +1229,152 @@ function leaveRift(s: State, ev: GameEvent[]) {
   travel(s, 'town', ev);
   const by = stoneAt(s), at = by && { x: by.x, z: by.z + 3.8 };
   if (at) { s.player.pos = { ...at }; if (s.pet) { s.pet.pos = followSpot(s.player); s.pet.target = null; } }
+}
+
+// ------------------------------------------------------------------------------------- the raids' fights of their own kind
+
+/** Who in his team is worst off, those within a heal's reach: himself, if no one's worse. */
+const neediest = (s: State, e: Enemy) => s.enemies.filter(o => o.camp === e.camp && o.foe && alive(o) && !o.owner && len(sub(o.pos, e.pos)) < 18).reduce((a, b) => (share(b) < share(a) ? b : a), e);
+const share = (e: Enemy) => e.hp / e.maxHp;
+/** Whose the fight's foes are: the other side's to you. */
+const foeSide = (s: State) => otherSide(sideOf(s.townSeed));
+/** The two rocket packs of the ships, yours and theirs (null anywhere else). */
+export function padsHere(s: State): [Vec, Vec] | null { const g = zone(s.worldSeed).gunship; return g ? [g.pads[0], g.pads[1]] : null; }
+
+/** One of a fight's own, `at` a spot: as many levels up as a boss, his health and blow a share of the boss's there. */
+function addFoe(s: State, f: Fight, name: string, at: Vec, ev: GameEvent[], o: { idle?: true; owner?: number; face?: number } = {}): Enemy {
+  const foe = FOES[name], d = ENEMIES[foe.type], b = ENEMIES[f.boss], z = zone(s.worldSeed), as = bossLevel(questLevelOf(s));
+  const hp = Math.max(1, Math.round(b.hp * mobScale(as).hp * bossHp(as) * raidEase(s, false) * bossPace(s) * riftHp(s) * WORK[f.boss].hp * foe.hp)), id = s.nextId++;
+  let pos = { ...at };
+  for (let k = 0; k < 16 && !fits(z, pos, d.radius); k++) pos = { x: at.x + Math.sin(k * 2.4) * (0.8 + k * 0.3), z: at.z + Math.cos(k * 2.4) * (0.8 + k * 0.3) };
+  collide(s.worldSeed, pos, d.radius);
+  const e: Enemy = { id, type: foe.type, ...ranked(s, as), camp: f.camp, foe: name, blow: b.damage * foe.hit * WORK[f.boss].hit / d.damage * (isBoss(foe.type) ? 1 : raidEase(s, false)), ...(o.owner ? { owner: o.owner } : {}), home: { ...pos }, pos, knock: { x: 0, z: 0 }, facing: o.face ?? angleOf(sub(s.player.pos, pos)), hp, maxHp: hp,
+    state: o.idle ? 'idle' : 'chase', t: 0, cd: 0.6 + rnd(s) * 0.8, token: false, orbit: id % 2 ? 1 : -1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 };
+  s.enemies.push(e);
+  if (!o.idle) ev.push({ type: 'spawn', id });
+  return e;
+}
+/** Those of a fight still up. */
+const foesUp = (s: State, f: Fight) => s.enemies.filter(e => e.foe && e.camp === f.camp && alive(e));
+/** All of it cleared away, to start afresh (or never again: `for good`, its bodies left lying). */
+function clearFight(s: State, f: Fight) { s.enemies = s.enemies.filter(e => e.camp !== f.camp); delete s.fight; }
+
+/** A raid's fight of its own kind (encounters.ts), from your coming near it till it's won, or you fall or get clear of it. */
+function updateFight(s: State, ev: GameEvent[]) {
+  const p = s.player;
+  if (!s.rift?.on || s.phase !== 'fight') { if (s.fight && !s.rift?.on) delete s.fight; return; }
+  const z = zone(s.worldSeed);
+  if (s.fight) {
+    const f = s.fight, d = Math.hypot(p.pos.x - f.at.x, p.pos.z - f.at.z);
+    if (f.lost || d > FIGHTS[f.boss].leave || !z.camps.some(c => c.id === f.camp)) { clearFight(s, f); return; }
+    if (f.boss === 'gorgrim') teamFight(s, f, ev); else if (f.boss === 'valithria') dreamFight(s, f, ev); else shipFight(s, f, ev);
+    return;
+  }
+  if (s.tick % 10) return;
+  const def = z.camps.find(c => isFight(c.enemies[0]) && Math.hypot(c.x - p.pos.x, c.z - p.pos.z) < FIGHTS[c.enemies[0]].near), c = def && s.camps.find(o => o.id === def.id);
+  if (!def || !c || c.status === 'cleared') return;
+  const boss = def.enemies[0] as FightId, f: Fight = s.fight = { boss, camp: c.id, at: { x: def.x, z: def.z }, hp: boss === 'valithria' ? DREAM.start : 1, wave: 0 };
+  s.enemies = s.enemies.filter(e => e.camp !== c.id);
+  if (boss === 'gorgrim') {
+    let team: string[]; [team, s.seed] = teamOf(foeSide(s), s.seed);
+    const face = watchFacing(z, f.at), out = (n: number, back: number) => ({ x: f.at.x + Math.cos(face) * n - Math.sin(face) * back, z: f.at.z - Math.sin(face) * n - Math.cos(face) * back });
+    // (In a line across their stand, those who heal and shoot a pace behind.)
+    team.sort((a, b) => +!!ENEMIES[FOES[a].type].ranged - +!!ENEMIES[FOES[b].type].ranged).forEach((name, k) => {
+      const e = addFoe(s, f, name, out((k % 3 - 1) * 3.2 + (k > 2 ? 0.8 : 0), k > 2 ? 2.6 : 0), ev, { idle: true, face }), pet = FOES[name].pet;
+      if (pet) addFoe(s, f, pet, { x: e.pos.x + 1.4, z: e.pos.z + 0.6 }, ev, { idle: true, owner: e.id, face });
+    });
+  }
+  if (boss === 'overlord') { const g = z.gunship; if (g) addFoe(s, f, SHIPS[foeSide(s)].captain, g.captain, ev, { idle: true }); }
+}
+/** It's begun: told once. */
+function fightOn(f: Fight, ev: GameEvent[]) { if (!f.on) { f.on = true; ev.push({ type: 'fight', what: 'on', boss: f.boss, pos: { ...f.at } }); } }
+
+/** The Faction Champions: till all of them are down; got away from, those left are whole again and the fallen back with them. */
+function teamFight(s: State, f: Fight, ev: GameEvent[]) {
+  const up = foesUp(s, f).filter(e => !e.owner), busy = up.some(e => e.state !== 'idle' && e.state !== 'home');
+  f.hp = up.reduce((n, e) => n + share(e), 0) / 6;
+  if (!up.length) wonFight(s, f, ev);
+  else if (busy) fightOn(f, ev);
+  else if (f.on) clearFight(s, f);
+}
+/** Valithria: they come for her a wave after another till she's whole. */
+function dreamFight(s: State, f: Fight, ev: GameEvent[]) {
+  if (f.hp >= 1) { wonFight(s, f, ev); return; }
+  if (foesUp(s, f).length > DREAM.few) return;
+  fightOn(f, ev);
+  const z = zone(s.worldSeed), wave = DREAM.waves[f.wave++ % DREAM.waves.length];
+  const from = rnd(s) * 6.283;
+  wave.forEach((name, k) => {
+    // (In from the room's edge, wherever there's floor.)
+    let at = { ...f.at };
+    for (let j = 0; j < 12; j++) { const a = from + k * 1.1 + j * 0.9; at = { x: f.at.x + Math.sin(a) * DREAM.ring, z: f.at.z + Math.cos(a) * DREAM.ring }; if (fits(z, at, 0.8) && clearRun(s, at, s.player.pos)) break; }
+    addFoe(s, f, name, at, ev);
+  });
+  ev.push({ type: 'fight', what: 'wave', boss: f.boss, pos: { ...f.at } });
+}
+/** The Gunship Battle: boarders on your deck, or your guns frozen and their mage on his own. */
+function shipFight(s: State, f: Fight, ev: GameEvent[]) {
+  const g = zone(s.worldSeed).gunship, p = s.player, crew = SHIPS[foeSide(s)];
+  if (!g) return;
+  if (f.hp <= 0.001) { wonFight(s, f, ev); return; }
+  const near = (a: Vec) => Math.hypot(p.pos.x - a.x, p.pos.z - a.z) < GUNSHIP.pad, fly = (from: Vec, to: Vec) => {
+    p.action = { kind: 'rocket', t: 0, dur: GUNSHIP.flight, from: { ...p.pos }, to: { ...to } }; p.auto = false; p.target = null;
+    if (s.pet) { s.pet.target = null; s.pet.pos = { ...to }; }
+    ev.push({ type: 'fight', what: 'rocket', boss: f.boss, pos: { ...from }, to: { ...to } });
+  };
+  const up = foesUp(s, f), theirs = up.filter(e => e.foe !== crew.boarders[0] && e.foe !== crew.boarders[2]), boarders = up.length - theirs.length;
+  if (p.action.kind === 'rocket') return;
+  if (f.over && !f.frozen && near(g.pads[1])) { // (home again: whoever's left over there lets you go)
+    f.over = undefined; fly(g.pads[1], g.out[0]);
+    s.enemies = s.enemies.filter(e => !(e.camp === f.camp && e.foe === crew.shooter));
+    for (const e of theirs) if (e.foe === crew.captain) { evade(e); e.pos = { ...e.home }; e.hp = e.maxHp; }
+    return;
+  }
+  if (f.over) return;
+  if (f.frozen) { if (near(g.pads[0])) { f.over = true; fly(g.pads[0], g.out[1]); } return; }
+  if (boarders) return;
+  if (f.on && f.hp <= (GUNSHIP.ice[f.iced ?? 0] ?? -1) + 0.001) {
+    f.iced = (f.iced ?? 0) + 1; f.frozen = true;
+    addFoe(s, f, crew.mage, g.mage, ev, { idle: true }); for (const at of g.shooters) addFoe(s, f, crew.shooter, at, ev, { idle: true });
+    ev.push({ type: 'fight', what: 'ice', boss: f.boss, pos: { ...g.mage }, to: { ...g.pads[0] } });
+    return;
+  }
+  if (Math.hypot(p.pos.x - f.at.x, p.pos.z - f.at.z) > 16 && !f.on) return;
+  fightOn(f, ev); f.wave++;
+  crew.boarders.forEach((name, k) => addFoe(s, f, name, g.board[k % g.board.length], ev));
+  ev.push({ type: 'fight', what: 'wave', boss: f.boss, pos: { ...g.board[0] } });
+}
+/** One of a fight's own slain: what that does. */
+function foeFell(s: State, e: Enemy, ev: GameEvent[]) {
+  const f = s.fight, foe = FOES[e.foe!];
+  if (!f || f.camp !== e.camp || !foe) return;
+  for (const o of s.enemies) if (o.owner === e.id && alive(o)) { o.hp = 0; o.state = 'dead'; o.t = 0; o.token = false; } // (his beast or demon goes with him)
+  if (foe.leaves) for (let k = 0; k < foe.leaves[1]; k++) addFoe(s, f, foe.leaves[0], { x: e.pos.x + (k ? 0.8 : -0.8), z: e.pos.z + 0.3 }, ev);
+  if (f.boss === 'valithria' && foe.gives) {
+    const held = foesUp(s, f).some(o => o.foe === 'Suppresser');
+    f.hp = Math.min(1, f.hp + foe.gives * (held ? DREAM.held : 1)); if (f.hp > 0.995) f.hp = 1;
+    ev.push({ type: 'fight', what: 'heal', boss: f.boss, pos: { ...e.pos }, to: { ...f.at } });
+  }
+  if (f.boss === 'overlord') {
+    const g = zone(s.worldSeed).gunship, crew = SHIPS[foeSide(s)]; if (!g) return;
+    if (e.foe === crew.mage) { f.frozen = undefined; ev.push({ type: 'fight', what: 'thaw', boss: f.boss, pos: { ...e.pos }, to: { ...g.pads[1] } }); }
+    else if (crew.boarders.includes(e.foe!)) { f.hp = Math.max(0, f.hp - 1 / GUNSHIP.boarders); ev.push({ type: 'fight', what: 'volley', boss: f.boss, pos: { ...g.guns[f.wave % g.guns.length] }, to: { ...g.captain } }); }
+  }
+}
+/** Won: whoever's left gives up, it counts as its boss's defeat, and what it leaves lies in the open before you. */
+function wonFight(s: State, f: Fight, ev: GameEvent[]) {
+  const c = s.camps.find(o => o.id === f.camp)!, as = bossLevel(questLevelOf(s)), g = zone(s.worldSeed).gunship;
+  for (const e of foesUp(s, f)) { if (foeOf(e)?.spared) continue; e.hp = 0; e.state = 'dead'; e.t = 0; e.token = false; }
+  s.enemies = s.enemies.filter(e => !(e.camp === f.camp && foeOf(e)?.spared));
+  c.status = 'cleared'; c.timer = RIFT.gone; c.down = { 0: RIFT.gone };
+  delete s.fight;
+  s.killsBy[f.boss] = (s.killsBy[f.boss] ?? 0) + 1;
+  const at = f.boss === 'overlord' && g ? g.out[0] : f.boss === 'valithria' ? { x: f.at.x + (s.player.pos.x - f.at.x) * 0.7, z: f.at.z + (s.player.pos.z - f.at.z) * 0.7 } : f.at;
+  const xp = Math.round(XP[f.boss] * killPay(s.level) * (ARPG.boss / ARPG.kill) * mobScale(as).xp * xpFor(s.level, s.level) * outgrownCut(s)); if (xp > 0) gainXp(s, xp, at, ev);
+  ev.push({ type: 'fight', what: 'won', boss: f.boss, pos: { ...at } });
+  bossFell(s, { type: f.boss, pos: at }, ev);
+  const set = leaves(s), item = ownArm(s, { type: f.boss }, RIFT_LOOT.own) ?? (set !== null ? loneEpic(s, set) : rareOrEpic(s));
+  dropItem(s, at, ev, 0, false, false, item); s.loot[s.loot.length - 1].lie = ARPG.lie;
 }
 
 /** The camp the Wanted quests' outlaws and their guards belong to (none of the zone's). */
@@ -1510,6 +1657,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   separate(s);
   s.enemies = s.enemies.filter(e => !gone(e));
   updateCamps(s, ev);
+  updateFight(s, ev);
   updateLair(s, ev);
   updateOutlaw(s, ev);
   updateRival(s, ev);
@@ -1543,6 +1691,7 @@ function die(s: State, ev: GameEvent[]) {
   s.shots = s.shots.filter(sh => sh.mine);
   delete s.trail; p.dazeT = p.ran = 0;
   if (s.rift?.on) s.rift.fell = true;
+  if (s.fight) { s.fight.lost = true; if (s.fight.over) s.corpse = { ...(padsHere(s)?.[0] ?? s.corpse) }; } // (fallen on their deck: your body's brought back to yours)
   ev.push({ type: 'die', pos: { ...s.corpse } });
 }
 
@@ -1667,10 +1816,10 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   if (p.cds) for (const k of Object.keys(p.cds) as AbilityId[]) if ((p.cds[k]! -= TICK) <= 0) delete p.cds[k];
   p.gcd = Math.max(0, p.gcd - TICK); p.clapCd = Math.max(0, p.clapCd - TICK);
   const a = p.action;
-  const busy = a.kind === 'charge' || a.kind === 'dash' || a.kind === 'clap' || a.kind === 'ability' || a.kind === 'channel';
+  const busy = a.kind === 'charge' || a.kind === 'dash' || a.kind === 'rocket' || a.kind === 'clap' || a.kind === 'ability' || a.kind === 'channel';
   // (Locked: mid-rush, or a move of yours still on its way to landing. A press then is kept, PRESS.keep, and goes off as
   // soon as it can: none is lost.)
-  const locked = a.kind === 'charge' || a.kind === 'dash' || (isMove(a) && !(a.hit && a.t >= landsAt(a) + PRESS.after));
+  const locked = a.kind === 'charge' || a.kind === 'dash' || a.kind === 'rocket' || (isMove(a) && !(a.hit && a.t >= landsAt(a) + PRESS.after));
   const archer = isRanged(s.cls); // (the Archer, or the Mage: the same rules from range)
 
   // The style button: on to the next fighting style you have the weapons (and the level) for, any time but mid-charge
@@ -1880,6 +2029,11 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   } else if (act.kind === 'dash') {
     act.t += TICK; p.vel = { x: act.dir.x * DASH.speed, z: act.dir.z * DASH.speed };
     if (act.t >= act.dur) { p.action = { kind: 'none' }; p.vel = { x: 0, z: 0 }; }
+  } else if (act.kind === 'rocket') { // (over the drop between the ships: nothing in the way)
+    act.t += TICK; const k = Math.min(1, act.t / act.dur), e = k * k * (3 - 2 * k); p.vel = { x: 0, z: 0 }; p.facing = angleOf(sub(act.to, act.from));
+    p.pos = { x: act.from.x + (act.to.x - act.from.x) * e, z: act.from.z + (act.to.z - act.from.z) * e };
+    if (k < 1) return;
+    p.pos = { ...act.to }; p.action = { kind: 'none' };
   } else if (act.kind === 'ability') {
     const t2 = s.enemies.find(e => e.id === act.target && targetable(e));
     act.t += TICK; if (!moving) damp(p, 0.6);
@@ -2747,6 +2901,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   if (m.petHeal && kind === 'pet') heals(s, Math.min(damage, e.hp) * m.petHeal);
   if (crit && own && m.wound) e.wound = { n: WOUND.ticks, t: WOUND.every, dmg: ((e.wound ? e.wound.dmg * e.wound.n : 0) + damage * m.wound) / WOUND.ticks }; // (what was left of the last is kept)
   e.hp -= damage;
+  const spared = foeOf(e)?.spared; if (spared) e.hp = Math.max(e.hp, Math.ceil(e.maxHp * spared)); // (a captain's beaten back, never killed)
   ev.push({ type: 'hit', id: e.id, damage, level: mightOf(e), pos: { ...e.pos }, heavy: heavy || crit, hitstop: crit ? Math.max(hitstop, 0.07) : hitstop, kind, crit, ...(extra.fury ? { fury: true as const } : {}) });
   if (e.hp <= 0) {
     e.hp = 0; e.state = 'dead'; e.t = 0; e.token = false;
@@ -2767,10 +2922,11 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
       (s.rares ??= {})[hereKind(s)] = { tick: s.tick, got: true }; // (not another at once)
     }
     if (e.rival) honour(s, e, ev);
-    if (!e.owner) { rollJunk(s, e, ev); rollCoin(s, e, ev); }
+    if (e.foe) foeFell(s, e, ev);
+    if (!e.owner && !e.foe) { rollJunk(s, e, ev); rollCoin(s, e, ev); }
     if (PROFESSIONS.on) rollMats(s, e, ev);
-    if (!e.weak && !e.owner && !e.rival) foundPet(s, companionDrop(e.type, hereKind(s), s.pets ?? [], (s.seed ^ Math.imul(e.id + 13, 0xc2b2ae35)) | 0), e.pos, ev);
-    if (!e.weak && !e.owner && !e.rival) foundMount(s, mountDrop(e.type, hereKind(s), s.level, s.mounts ?? [], (s.seed ^ Math.imul(e.id + 29, 0x9e3779b1)) | 0), e.pos, ev);
+    if (!e.weak && !e.owner && !e.rival && !e.foe) foundPet(s, companionDrop(e.type, hereKind(s), s.pets ?? [], (s.seed ^ Math.imul(e.id + 13, 0xc2b2ae35)) | 0), e.pos, ev);
+    if (!e.weak && !e.owner && !e.rival && !e.foe) foundMount(s, mountDrop(e.type, hereKind(s), s.level, s.mounts ?? [], (s.seed ^ Math.imul(e.id + 29, 0x9e3779b1)) | 0), e.pos, ev);
     s.kills++;
     if (e.weak) { // (the opening's swarm: once only; its last drops the copper for a third move)
       s.opened = true;
@@ -2778,7 +2934,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     }
     reputeKill(s, e, ev);
     s.killsBy[e.type] = (s.killsBy[e.type] ?? 0) + 1;
-    const xp = e.owner ? 0 : Math.round(XP[e.type] * (e.lead ? LEADER.xp : 1) * killPay(s.level) * (isBoss(e.type) ? ARPG.boss / ARPG.kill : 1) * mobScale(mightOf(e)).xp * (oneLevel(s) ? xpFor(e.level, s.level, false, true) : xpFor(e.level, s.level)) * outgrownCut(s) * (s.rift?.on && !isBoss(e.type) ? RIFT.xp : 1)); // (a zone outgrown: a fifth; a dungeon's mobs: RIFT.xp)
+    const xp = e.owner || e.foe ? 0 : Math.round(XP[e.type] * (e.lead ? LEADER.xp : 1) * killPay(s.level) * (isBoss(e.type) ? ARPG.boss / ARPG.kill : 1) * mobScale(mightOf(e)).xp * (oneLevel(s) ? xpFor(e.level, s.level, false, true) : xpFor(e.level, s.level)) * outgrownCut(s) * (s.rift?.on && !isBoss(e.type) ? RIFT.xp : 1)); // (a zone outgrown: a fifth; a dungeon's mobs: RIFT.xp)
     if (xp > 0) gainXp(s, Math.max(1, xp), e.pos, ev); // (grey mobs give none)
     // The quest: a collect quest's mobs each have a chance of giving one of its items; a slay quest counts its kills; a
     // boss quest ends with him. With them all (or him dead), it's done.
@@ -2828,7 +2984,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
 }
 
 /** A boss down: the quest for him, if you have it, is done. */
-function bossFell(s: State, e: Enemy, ev: GameEvent[]) {
+function bossFell(s: State, e: Pick<Enemy, 'type' | 'pos'>, ev: GameEvent[]) {
   ev.push({ type: 'bossDown', pos: { ...e.pos }, boss: e.type });
   const g = s.givers.find(g => g.status === 'taken' && g.where === hereKind(s) && questDef(s, g.quest).kind === 'boss');
   if (g && (!raidHere(s) || questDef(s, g.quest).from.includes(e.type))) { g.have = 1; questReady(s, g, ev); }
@@ -3176,7 +3332,7 @@ function track(s: State, e: Enemy, dist: number): boolean {
 
 /** How hard a mob hits beside others of its kind: a rare elite, an outlaw, a guardian enraged; one of the opening's swarm
  *  hardly at all, one of a pack grown bigger than the first a little softer (ARPG.ease). */
-const might = (s: State, e: Enemy) => e.rare ? RARE.damage * (e.raging ? enrageOf(e) : 1) : e.named ? WANTED.damage : e.raging ? enrageOf(e) : e.weak ? Math.min(OPENING.damage, OPENING.blow / ENEMIES[e.type].damage)
+const might = (s: State, e: Enemy) => e.foe ? (e.blow ?? 1) * (e.raging ? enrageOf(e) : 1) : e.rare ? RARE.damage * (e.raging ? enrageOf(e) : 1) : e.named ? WANTED.damage : e.raging ? enrageOf(e) : e.weak ? Math.min(OPENING.damage, OPENING.blow / ENEMIES[e.type].damage)
   : e.camp > 0 && grows(e.type) ? Math.min(1, ARPG.pack[0][1] / packSize(e.type, s.level, isRift(hereKind(s)))) ** ARPG.ease : 1;
 const enrageOf = (e: Enemy) => { const m = movesFor(e)?.find(m => m.kind === 'enrage'); return m?.kind === 'enrage' ? m.hit : 1; };
 
@@ -3196,7 +3352,7 @@ function guardianMoves(s: State, e: Enemy, gap: number, face: number, pet: boole
   if (e.cd > 0) return false;
   const k = moves.findIndex((m, k) => 'every' in m && e.cds![k] <= 0 && (m.kind === 'blow' ? gap < m.reach && !e.lockT : m.kind === 'nova' ? gap < m.radius * 0.7
     : m.kind === 'charge' ? !pet && gap > m.from && gap < 16 && clearRun(s, e.pos, s.player.pos)
-    : m.kind === 'bolt' ? !pet && !e.lockT && gap < 14 : !e.lockT && left < m.below));
+    : m.kind === 'bolt' ? !pet && !e.lockT && gap < 14 : !e.lockT && (e.foe ? share(neediest(s, e)) : left) < m.below));
   const m = moves[k];
   if (!m || !('every' in m)) return false;
   e.state = 'windup'; e.move = k; e.t = e.windT = m.time; e.facing = face; e.bolting = false; e.cds[k] = m.every;
@@ -3222,7 +3378,7 @@ function landMove(s: State, e: Enemy, ev: GameEvent[]) {
   const m = movesFor(e)![e.move!], p = s.player;
   if (m.kind === 'charge') { e.t = RUSH_FOR; return; } // (its blow lands as he reaches you: `rushing`)
   ev.push({ type: 'enemySwing', id: e.id }, { type: 'move', id: e.id, move: e.move!, at: 'land', pos: { ...e.pos } });
-  if (m.kind === 'heal') e.hp = Math.min(e.maxHp, e.hp + e.maxHp * m.share);
+  if (m.kind === 'heal') { const o = e.foe ? neediest(s, e) : e; o.hp = Math.min(o.maxHp, o.hp + o.maxHp * m.share); if (o !== e) ev.push({ type: 'move', id: o.id, move: e.move!, at: 'land', pos: { ...o.pos } }); }
   if (m.kind === 'bolt') fire(s, { kind: m.shot, mine: false, owner: e.id, from: e.pos, dir: norm(sub(p.pos, e.pos)), speed: m.speed, damage: m.hit * blowOf(s, e) }, ev);
   const pet = petUp(s);
   if (m.kind === 'blow') { if (pet && e.onPet) hurtPet(s, pet, e, m.hit, ev); else moveHits(s, e, m.hit, ev); }
@@ -3622,6 +3778,7 @@ function updateCamps(s: State, ev: GameEvent[]) {
   for (const c of s.camps) {
     const def = defs.get(c.id);
     if (!def) continue; // (not this zone's: fitCamps puts that right on loading)
+    if (isFight(def.enemies[0])) continue; // (a fight of its own kind: updateFight)
     if (s.rift?.on && def.boss && def.enemies[0] === guardianIn(z.kind)) continue; // (a raid's last boss is the dungeon's own: updateRift)
     // (On patrol: where it has got to. Only looked into once you're near enough for it to matter.)
     const beat = Math.hypot(p.pos.x - def.x, p.pos.z - def.z) < sleepOf(s) + PATROL.arm.out + 5 ? beatOf(s, z, c, def) : null;

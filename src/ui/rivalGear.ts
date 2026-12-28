@@ -1,6 +1,6 @@
 // What a rival adventurer wears (rivals.ts): a set of his class's gear of about his level, rolled as your own drops are,
 // each piece from his own seed so he looks the same all through.
-import { ARMOUR_SLOTS, CLASS_GEAR, isRanged, rollItem, type ClassId, type GearSlot, type Item, type ItemKind, type Style } from '../engine/loot';
+import { ARMOUR_SLOTS, CLASS_GEAR, epicItem, isRanged, SETS, rollItem, type ClassId, type GearSlot, type Item, type ItemKind, type Style } from '../engine/loot';
 import { shotOf } from './races';
 import type { Rival } from '../engine/rivals';
 
@@ -20,3 +20,10 @@ export function rivalGear(r: Rival, level: number): { worn: Partial<Record<GearS
   }
   return { worn, style: rivalStyle(r.cls) };
 }
+
+/** What the Faction Champions wear (encounters.ts): the whole of their class's Tier 9, as WoW dressed them, and the weapon it comes with. */
+export function championGear(cls: ClassId): { worn: Partial<Record<GearSlot, Item>>; style: Style } {
+  const has = SETS[TIER_9][cls]?.pieces ?? {}, hands = HANDS[cls] ?? [['ranged', 'ranged']] as [GearSlot, ItemKind][];
+  return { worn: Object.fromEntries([...ARMOUR_SLOTS.map((s): [GearSlot, ItemKind] => [s, s as ItemKind]), ...hands].filter(([, k]) => has[k]).map(([s, k], n) => [s, epicItem(cls, k, 8e6 + n, TIER_9)])), style: rivalStyle(cls) };
+}
+const TIER_9 = 11; // (SetTier: Trial of the Crusader's)

@@ -161,6 +161,7 @@ export function track(events: GameEvent[], s: State) {
       case 'overpower': st.overpowers++; break;
       case 'charge': st.charges++; break;
       case 'bossDown': st.bossesSlain++; break;
+      case 'fight': if (e.what === 'won') st.kills[e.boss] = (st.kills[e.boss] ?? 0) + 1; break; // (a raid's fight of its own kind: it counts as its boss)
       case 'riftClear':
         st.dungeons = (st.dungeons ?? 0) + 1; (st.riftZones ??= {})[e.id] = 1;
         if (e.clean) { st.cleanZones ??= {}; st.cleanZones[e.id] = 1; st.cleanZones[e.zone] = 1; } // (its harder time counts for the place)

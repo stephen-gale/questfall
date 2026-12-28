@@ -336,7 +336,7 @@ async function start() {
   const run = loadRun(), wakeAt = run && sideOf(run.state.worldSeed) === SIDE ? run.state.worldSeed : me.townSeed ? zoneSeed(seedFor(me.townSeed, homeSide(me.race)), startsIn(me)) : WORLD_SEED;
   showLoading(...wakesIn(run, me), false);
   if (run) setFlight(zoneKind(wakeAt)); // (the coats his zone's mobs wear)
-  const need = run ? run.state.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), e.rare)[0]) : [];
+  const need = run ? run.state.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), e.rare, e.foe)[0]) : [];
   if (me.cls === 'druid') need.push('bear', 'tiger');
   if (run?.state.pet) need.push(PET_FAMILIES[run.state.pet.family].model as ModelKey);
   void loadGround(); void loadClothes(); // (the ground's tiles and the plain clothes' cloth come alongside: waited for below)
@@ -2794,18 +2794,18 @@ async function start() {
   /** Whether it wears an elite's frame: a rare elite, a boss or a Wanted outlaw anywhere; a boss's escort and a pack's leader
    *  in a dungeon or raid only (Steve 2026-12-24: "The only elites in open zones (not dungeons) should be the rare elites";
    *  "Yes the name quest bosses can be elites"). */
-  const isElite = (e: State['enemies'][number]) => !!e.rare || !!e.named || e.id === state.boss || isBoss(e.type) || isRift(hereKind(state)) && (e.camp === 0 || !!e.lead);
+  const isElite = (e: State['enemies'][number]) => !!e.rare || !!e.named || !!e.foe || e.id === state.boss || isBoss(e.type) || isRift(hereKind(state)) && (e.camp === 0 || !!e.lead);
   /** One of the other side's garrison, called after the place he holds. */
   const garrisoned = (e: State['enemies'][number]) => { if (!isGarrison(e.type)) return; const c = campsOf(zone(state.worldSeed)).get(e.camp); return c?.held && guardName(e.type, c.held); };
-  const foeName = (e: State['enemies'][number]) => e.rival ? rivalName(e.rival) : e.rare ?? e.named ?? LOCAL_NAMES[hereKind(state)]?.[e.type] ?? garrisoned(e) ?? ENEMY_NAMES[e.type];
+  const foeName = (e: State['enemies'][number]) => e.rival ? rivalName(e.rival) : e.foe ?? e.rare ?? e.named ?? LOCAL_NAMES[hereKind(state)]?.[e.type] ?? garrisoned(e) ?? ENEMY_NAMES[e.type];
   const drawTarget = (e: State['enemies'][number] | undefined) => {
     targetEl.hidden = !e || state.phase !== 'fight';
     if (targetEl.hidden) tgtDebuffs.clear();
     if (!e) return;
     const shape = shapeOf(e), k = `${e.id}|${shape}`;
-    if (k !== tgtKey && enemyReady(shape, coatOf(e), e.rare)) { // (its portrait once its model's in)
+    if (k !== tgtKey && enemyReady(shape, coatOf(e), e.rare, e.foe)) { // (its portrait once its model's in)
       tgtKey = k;
-      tface.show(`${shape}|${coatOf(e)}|${e.rival?.seed ?? ''}|${e.rare ?? ''}`, () => enemyFigure(shape, coatOf(e), e.rival, e.level, e.rare), idleClip(shape));
+      tface.show(`${shape}|${coatOf(e)}|${e.rival?.seed ?? ''}|${e.foe ?? e.rare ?? ''}`, () => enemyFigure(shape, coatOf(e), e.rival, e.level, e.rare, e.foe), idleClip(shape));
       tgtName.textContent = foeName(e);
       targetEl.classList.toggle('elite', isElite(e));
       targetEl.classList.toggle('rare', !!e.rare); // (a rare elite: the dragon in silver)

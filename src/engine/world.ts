@@ -5,6 +5,7 @@
 // the pirate cove) is a zone as big as the forest. Only the zone you're in is laid out and drawn. Scenery is worked out cell by cell (a pure function of the zone's seed and the cell),
 // which is what lets the game load it lazily as you move.
 import { rand } from './rng';
+import { DECKS } from './encounters';
 import { standInWay } from './packs';
 import { VARIANTS, ROAD, SPREAD, type EnemyType } from './tuning';
 import type { Vec } from './types';
@@ -104,6 +105,8 @@ export interface Zone {
   bridges?: Bridge[];
   /** Its towns' graveyards and its signposts (wayside.ts). */
   graveyards?: Graveyard[]; signs?: Sign[];
+  /** Icecrown Citadel's two gunships: where the battle between them is fought (encounters.ts). */
+  gunship?: Record<'pads' | 'out' | 'shooters' | 'board' | 'guns', Vec[]> & Record<'captain' | 'mage', Vec>;
 }
 
 /** The looks a zone can have: its ground, scenery, light, music and mobs' tables. Each is named for the first zone that
@@ -640,7 +643,13 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   const wayside = map.dungeon ? layByHand(kind, cave, siteCells, siteClear) : layWayside(kind, cave, [town, ...(rival ? [rival] : [])], [{ ...lair, r: 30 }, ...marks.map(m => ({ x: m.x, z: m.z, r: m.r + 9 })), ...spread.map(c => ({ x: c.x, z: c.z, r: YARD.camp }))], siteCells, siteClear);
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(look));
   return { kind, name: map.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps: spread, ruins: kind === 'forest' ? { x: lair.x, z: lair.z, r: RUINS_R } : { x: 1e5, z: 1e5, r: 0 }, dungeons: [cave], startIn: look, town, ...(rival ? { rival } : {}),
-    townCells: cellsOf(town, ...(rival ? [rival] : [])), woods: [], lairs: { [kind]: lair }, woodOf: new Map(), chunks, ridges: [], siteCells, marks, siteClear, ...(L.bridges.length ? { bridges: L.bridges } : {}), ...wayside };
+    townCells: cellsOf(town, ...(rival ? [rival] : [])), woods: [], lairs: { [kind]: lair }, woodOf: new Map(), chunks, ridges: [], siteCells, marks, siteClear, ...(L.bridges.length ? { bridges: L.bridges } : {}), ...wayside, ...(kind === 'icecrowncitadel' ? { gunship: decksOf(cave) } : {}) };
+}
+
+/** The gunships' places (`DECKS`), as they lie in the zone. */
+function decksOf(cave: Cave): NonNullable<Zone['gunship']> {
+  const at = ([x, y]: readonly [number, number]): Vec => ({ x: (cave.box.cx0 + x) * CELL, z: (cave.box.cz0 + y) * CELL });
+  return { pads: DECKS.pads.map(at), out: DECKS.out.map(at), shooters: DECKS.shooters.map(at), board: DECKS.board.map(at), guns: DECKS.guns.map(at), captain: at(DECKS.captain), mage: at(DECKS.mage) };
 }
 
 /** Graveyards and signposts as they stand: their models, what's solid of them, and their ground kept clear. */

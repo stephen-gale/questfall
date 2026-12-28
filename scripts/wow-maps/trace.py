@@ -9,6 +9,7 @@ which room is which). In dungeons.txt, under a dungeon:
     | x,y x,y ...             a wall along those points, through what the tracing ran together
     ink <word ...>            how to read this map (`lava`: its orange is lava; `water`: its blue is shallows; `grass`: its green is soft;
                               `keep`: the small holes are pillars, not labels; `wide <n>`: look so far (%) round the rooms; `plain`: no tracing, only `+`; `drawn`: no tracing, the rooms and ways as written, `+` and `-`; `tight`: the parchment itself leaks in, so take less; `pale <n>`: floor is what's lighter than n and its rocks aren't)
+    python3 trace.py --again <zone ...>   only its `+` and `x` lines put on to the trace it has (a room added or a wall cut later), with no need of the maps
     python3 trace.py [zone ...]   (WOW_SET as everywhere; the maps in $WOW_MAPS/maps/dungeons and $WOW_MAPS/dun; look at $WOW_MAPS/traced/)"""
 import os,sys
 import numpy as np,cv2
@@ -100,7 +101,11 @@ def trace(k):
     for r in d['rooms']:
         p=tuple(int(t) for t in (np.array(r['at'][:2])-o)*PX*2);cv2.putText(v,r['name'],(p[0]-4*len(r['name']),p[1]),0,.45,(0,0,0),3);cv2.putText(v,r['name'],(p[0]-4*len(r['name']),p[1]),0,.45,(255,255,255),1)
     p=tuple(int(t) for t in (np.array(d['camp'])-o)*PX*2);cv2.circle(v,p,9,(0,255,0),-1);cv2.imwrite(SHOW+k+'.png',v);return k+(' (drawn: %s)'%', '.join(MISS[k]) if MISS.get(k) else '')
+def again(k):
+    d=DUN[k];C=cv2.imread(TR+k+'.png',0);x0,y0,x1,y1=extent(d);o=np.array([x0,y0]);assert C.shape==(int((y1-y0)*PX),int((x1-x0)*PX)),k+': its rooms reach further than its trace'
+    C[fill(d,o,C.shape,d['add'])&(C==0)]=1;C[fill(d,o,C.shape,d['hole'])]=0;cv2.imwrite(TR+k+'.png',C);return k
 if __name__=='__main__':
+    if '--again' in sys.argv:print(*map(again,[a for a in sys.argv[1:] if a[0]!='-']),sep='\n');sys.exit()
     from multiprocessing import Pool
     os.makedirs(TR,exist_ok=True);cv2.setNumThreads(1)
     with Pool(4) as p:print(*p.imap_unordered(trace,[a for a in sys.argv[1:]] or list(DUN)),sep='\n')
