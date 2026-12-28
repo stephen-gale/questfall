@@ -799,7 +799,7 @@ Nothing here can be won, missed or got in the way of (Steve 2026-12-27; who and 
   **Looting** (Steve, 2026-12-17, as WoW): a collect quest's item goes into the body of the mob that drops it (by the
   quest's chance, on every kill while you need more, even with bodies still holding some lying about; once the quest
   is done or given up, its spares leave every body), and a body with quest items in it glitters gold and lies there till you loot it. Within **4.5 m** of one, a pouch button (**Loot**) shows in the
-  pop-ups' row with Overpower and Execute (after them, all in a row when they're up); tapping it, or tapping a glittering body, loots **every** such body within **14 m** at once (AoE
+  pop-ups' arc with Overpower and Execute (the first place none of them is using); tapping it, or tapping a glittering body, loots **every** such body within **14 m** at once (AoE
   loot), each item floating up from its body. Looted bodies, and bodies with nothing in them, are done with **4 s** later
   (`CORPSE` in `src/engine/tuning.ts`), and lie where they are.
   **Bodies thrown and left lying** (Steve, 2026-12-23): a heavy blow or a crit that kills sends the body flying about
@@ -1711,7 +1711,7 @@ passives take none.
 
 ## Warrior
 Abilities open by level and are then **trained** at the class's trainer for coins (see Money; the button appears once trained): **Charge is the big button** in the corner (dragging it
-walks, as dragging anywhere does), the rest in an arc round it; **Overpower** and **Execute** pop up, gold, **over the warrior's head** (side by side when both are ready)
+walks, as dragging anywhere does), the rest in an arc round it; **Overpower** and **Execute** pop up, gold, **in a second arc outside it**, each in its own place,
 only while they can be used, and **every pop-up is free** (Steve 2026-12-23), in every class: those two, the interrupt and
 their twins cost no rage, Focus, Energy or Mana. An ability pressed without the rage shakes and nothing happens. Their damage is
 in units of a normal swing (43 at level 1): ×1.3 with a shield, ×1.65 two-handed, ×1.15 dual wield.
@@ -1763,7 +1763,7 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
   tapped); she loses a target past 20 m. An arrow can be dodged.
 - Her moves are instant shots at her target anywhere in range
   (moving or not; they can be dodged, as the Warrior's blows), in units of a normal swing (43), each worth about what
-  its Warrior twin is for the same rage. **Concussive Shot is her big button** (her first move, the Focus builder, as Charge is the Warrior's); **Rapid Fire** and **Kill Shot** pop up over her head as
+  its Warrior twin is for the same rage. **Concussive Shot is her big button** (her first move, the Focus builder, as Charge is the Warrior's); **Rapid Fire** and **Kill Shot** pop up in the second arc as
   long as they can be used.
 
 | Ability | Level | Rage | Effect |
@@ -1802,8 +1802,8 @@ spent; nothing here may run down with time). Drawn as KayKit's Mage: her hat is 
 - **Shoot** is her auto attack, the Hunter's Auto Shot: an arcane bolt from her wand or staff at her target **anywhere
   within 16 m**, moving or standing, every 2 s × the weapon's speed (a wand ×1, a staff ×1.35 and +3% crit), each for 47.8 × the same; it can be dodged.
 - Every spell is **instant** (no cast bars: every move in the game goes off at once) and works as its Hunter twin
-  (`TWIN` in `src/engine/tuning.ts`). **Frostbolt is her big button**; **Ice Lance** and **Pyroblast** pop up over her
-  head while they can be used.
+  (`TWIN` in `src/engine/tuning.ts`). **Frostbolt is her big button**; **Ice Lance** and **Pyroblast** pop up in the second arc
+  while they can be used.
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|

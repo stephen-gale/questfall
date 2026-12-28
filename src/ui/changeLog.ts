@@ -12,7 +12,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Flight masters stand where WoW\'s do in every town, out by its edge',
     'Dungeons show their whole map, and exploring them no longer counts towards completing one',
     'Quests send you to your trainer only after four levels without a visit',
-    'Capes ripple, big hits rock mobs where they stand, and debuffs about to end shake',
+    'Procs pop up in a second arc round your buttons; capes ripple; debuffs shake before ending',
   ] },
   { day: '2026-12-27', lines: [
     'Helms and plate reshaped to fit, a new Battlegear of Wrath helm, and a grander level up',
