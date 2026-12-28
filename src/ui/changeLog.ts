@@ -6,13 +6,13 @@ export interface LogDay { /** London's date, as 2026-12-27. */ day: string; line
 export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-28', lines: [
     'Stormwind rebuilt after WoW\'s: its canals, nine districts, Cathedral, Keep and heroes',
-    'Detailed new faces and hair for every race, townsfolk and bosses too, and rippling capes',
+    'Detailed new faces and hair for every race, rippling capes, and ability icons like WoW\'s',
+    'Nearly 800 more mob camps where WoW has them, as Redridge\'s roadside orcs; patrols stroll',
     '48 bridges and 27 docks over real water, with ships; leaves in your way now vanish',
     'Auto attacks and blows taken fill your bar too, and Rogues and Cat Form use Focus',
-    'Ability icons made like WoW\'s; patrols stroll, big hits rock mobs, what\'s ending shakes',
     'Ragefire Chasm is now Horde only, The Stockade Alliance only, and so are city reputations',
     'Flight masters stand where WoW\'s do, trainers nag less, and dungeons show all their map',
-    'Multi-target moves hit far harder, classes are more even; procs pop up in a second arc',
+    'Multi-target moves hit far harder, classes are more even; big hits rock mobs, procs arc',
   ] },
   { day: '2026-12-27', lines: [
     'Helms and plate reshaped to fit, a new Battlegear of Wrath helm, and a grander level up',

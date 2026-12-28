@@ -79,7 +79,7 @@ export function mapFor(k: ZoneId, side: Faction): ZoneMap {
   if (rival) marks.push([rival.name, '', ...rival.at]); // (its name for the map: the town itself is laid out as his own is)
   else if (town) marks.push([own.sett, town.was!, ...own.settle]);
   const map: ZoneMap = { ...own, sett: town ? town.sett ?? (town.at as string) : own.sett, settle, marks, ...(rival ? { rival } : {}), ...(posts.length ? { posts: posts.map(p => ({ ...p, at: called(p.at) })) } : {}),
-    pockets: own.pockets.map(([mob, tier, lone, homes]) => [mob, tier, lone, homes.map(clear)]), chests: own.chests.map(clear) };
+    pockets: own.pockets.map(([mob, tier, lone, homes]) => [mob, tier, lone, homes.map(clear)]), ...(own.bands ? { bands: own.bands.map(([mob, tier, spots]): [typeof mob, number, typeof spots] => [mob, tier, spots.map(clear)]) } : {}), chests: own.chests.map(clear) };
   made.set(id, map);
   return map;
 }

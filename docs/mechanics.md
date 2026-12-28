@@ -1008,6 +1008,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
 - **Pockets**: a map's pocket of mobs is one kind (with its casters and leaders: `VARIANTS`), some `SPREAD.count` spread
   round the spots WoW's own spawns are thickest, at tier 0 (by the settlement) to 3 (far out); **quiet ground** has only
   `LONE` (3) of a wildlife kind wandering.
+- **Small camps** (`bands`; Steve 2026-12-28, of Redridge's orcs): the pockets are only a zone's biggest crowds, so every other group WoW has there is a small camp besides, one to five packs of its kind on WoW's own spots (`BAND`, `world.ts`; the list, `scripts/wow-maps/groups.txt`; at most 30 a zone). They count for quests like any other, but no quest is offered for them alone. Those `WAITING` stand close by the road behind big rocks: Redridge's orcs, up the road from Lakeshire.
 - **Dungeons and raids** are entered at the Meeting Stone and no other way (Steve 2026-12-24; below, Dungeons and raids): no quests in them and no flights to them. A quest still held in one from before goes as the character is loaded, and the rest of the set hands in without it (if it is done and the only one held, it stays to be handed in).
   They're corridors and large rooms, wide and never a maze, no roads, and at the way in the dungeon's own pillars, torches and furniture round the flight master (`arrivalPieces`; nothing of a village's, Steve 2026-12-25). Built
   ones (`hall`) have walls, pillars and floors, caves rock. **Each has scenery of its own** (Steve 2026-12-23): walls or

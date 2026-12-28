@@ -106,7 +106,7 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
     WoW's tables list a border's spawns in both its zones, so check a camp near an edge against the spawns nearest it, and set it by hand in
     `PLACED` (`swap.py`). An open zone's only elites are its rare elites and named quest bosses: no pack leaders (2026-12-24).
 25. **Pockets, not scatter**: each kind lives in one named area round its landmark, as lone wanderers spread out, not
-    packs (2026-12-16/18), never the other side of a wall from the rest (`SPREAD.round`, `maps.test.ts`). A third to a half of the map is quiet ground with only a few wildlife (2026-12-17).
+    packs (2026-12-16/18), never the other side of a wall from the rest (`SPREAD.round`, `maps.test.ts`). A third to a half of the map is quiet ground with only a few wildlife (2026-12-17). Every other group WoW has there is a small camp on its own spots, none left out unsaid (2026-12-28; `groups.test.ts`).
 26. **Danger rises with distance from the settlement**: tier 0 beside it, up to 3 far out; the boss's lair far out
     (`maps.test.ts`).
 27. **Mobs are your level, held inside their zone's range** (2026-12-27). Murlocs only by water (2026-12-17; `maps.test.ts`).
