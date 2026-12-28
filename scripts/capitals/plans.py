@@ -26,7 +26,7 @@ CITIES = {
     # in the canals: the Valley of Heroes' bridge up to the Trade District, the Stockade on its islet behind it, Cathedral Square and the
     # Dwarven District to the north, Old Town and the Keep to the east, the Mage Quarter, Lion's Rest and the harbour to the west.
     'kingsreach': dict(code='sw', wide=146, deep=124, style='stormwind',
-        pools=[[7, 10, 31, 21, 1], [6, 45, 16, 17, 1], [2, -31, 7, 22, 1], [41, -24, 7, 18, 1], [-46, 2.5, 27, 5.5, 1], [-79, -40, 14, 15, 1]],
+        pools=[[7, 10, 31, 21, 1], [6, 45, 16, 17, 1], [6, 70, 40, 40, 1], [0, 78, 130, 42, 1], [2, -31, 7, 22, 1], [41, -24, 7, 18, 1], [-46, 2.5, 27, 5.5, 1], [-79, -40, 14, 15, 1]],
         wards=[['valley', -10, 28, 22, 70], ['stockade', -1, -9, 13, -2], ['trade', -19.5, -7, 32, 28], ['oldtown', 32, -7, 74, 44], ['keep', 40.5, -64, 74, -7], ['dwarven', 1.5, -64, 40.5, -7], ['cathedral', -44, -64, 1.5, -7], ['harbour', -74, -64, -44, -25], ['park', -74, -25, -44, 3], ['mage', -74, 3, -19.5, 44]],
         open=[[-4, 9, 16, 9, 9], [-4, 17, 16, 17, 9], [6, 24, 6, 33, 5.5], [6, 34, 6, 34, 7.5], [6, 36, 6, 57, 3.5],
               [6, 2, 6, -3.4, 2.6], [-10, 5, -11, -15, 2.6], [20, 5, 20, -17, 2.6], [22, 17.5, 40, 17.5, 2.6], [-11, 18, -27, 18, 2.6],
@@ -47,7 +47,7 @@ CITIES = {
                *[['lm_kr_bed', *b] for b in ((-23, -13.4, S), (57, -17.2, S), (0.5, 23.6, S))], ['lm_kr_wagon', -8, 16.8, 0.5], ['lm_kr_wagon', 25, -16.6, 0.3],
                *[['lm_kr_pine', x, z, S] for x, z in ((-64.5, -7.5), (-46.8, 21), (-33, 24), (66, -26))]],
         pairs=('lm_kr_lamp', [(6, 38), (-3.5, 18), (6, 0.6), (25, 17.5), (-14, 18), (-24, 18), (-23, -27), (27, -20), (54, -8), (54, 21), (20, 7), (-13, -17), (-57, -24)]),
-        streets=way((6, 57), (6, -4)) + way((-10, 8), (-10, -14), (-15, -20), (-23, -26), (-23, -36)) + way((-10, 8), (22, 8)) + way((20, 8), (20, -20), (14, -20), (-8, -20), (-15, -20)) + way((20, -20), (47, -20), (57, -20), (57, -31)) + way((6, 18), (22, 17.5), (40, 17.5), (54, 17.5), (54, 6), (53, 0), (55, -16), (57, -20)) + way((54, 17.5), (54, 26)) + way((6, 18), (-27, 18), (-46, 18), (-48, 12), (-49, -8), (-50, -13), (-38, -17), (-26, -17), (-15, -20)) + way((-50, -13), (-57, -13), (-57, -40)) + way((13, 21), (6, 18)),
+        streets=way((6, 57), (6, -4)) + way((-10, 8), (-10, -14), (-15, -20), (-23, -26), (-23, -36)) + way((-10, 8), (22, 8)) + way((20, 8), (20, -20), (14, -20), (-8, -20), (-15, -20)) + way((20, -20), (47, -20), (57, -20), (57, -31)) + way((6, 18), (22, 17.5), (40, 17.5), (54, 17.5), (54, 6), (53, 0), (55, -16), (57, -20)) + way((54, 17.5), (54, 26)) + way((6, 18), (-16.5, 18), (-27, 18), (-46, 18), (-48, 12), (-49, -8), (-50, -13), (-41.5, -15.8), (-38, -17), (-26, -17), (-15, -20)) + way((-50, -13), (-57, -13), (-57, -27.5), (-57, -40)) + way((13, 21), (6, 18)),
         flight=dict(at=[13.2, 21.6], face=-0.3, land=[10.6, 23.4], roost=dict(at=[16.2, 20.4], face=-0.4), beast='gryphon', flyer='folk_flyer_human'), start=[6, 30.6], gate=[6, 61],
         people=dict(guard=['folk_guard_human'], folk=['folk_cook_human', 'folk_elder_human', 'folk_lady_human', 'folk_worker_human', 'folk_goodwife_human', 'folk_man_human', 'folk_woman_human', 'folk_lass_human', 'folk_man_dwarf', 'folk_woman_gnome', 'folk_man_nightelf', 'folk_worker_dwarf']), props=['t_barrel', 't_crate', 't_sack', 't_crate_b']),
     # Ironforge: a ring of quarters round the Great Forge, the Commons inside the gate to the south-west.

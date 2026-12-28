@@ -84,7 +84,7 @@ export interface QuestNode { id: number; quest: QuestId; pos: Vec; done?: boolea
 export type EnemyState = 'lying' | 'spawn' | 'idle' | 'home' | 'chase' | 'windup' | 'strike' | 'recover' | 'hurt' | 'stunned' | 'staggered' | 'dead';
 
 export interface Enemy {
-  lift?: number; // fights as one so many levels above its own (a boss, his guards, a rare elite, an outlaw or a heavy out in the zones, where every mob is the zone's level)
+  lift?: number; // fights as one so many levels above its own (a boss, his guards, a rare elite, a villain or a heavy out in the zones, where every mob is the zone's level)
   id: number; type: EnemyType; camp: number; home: Vec;
   level: number; // its level (shown by its health bar, coloured by how it compares with yours)
   pos: Vec; knock: Vec; facing: number; hp: number; maxHp: number;
@@ -110,8 +110,7 @@ export interface Enemy {
   via?: Vec; lostT?: number; // after you out of sight: the spot on your trail it's making for, and how long it's had none (HUNT)
   lockT?: number; // interrupted: s till it can cast again (it fights in melee meanwhile)
   as?: string; // one called in who goes by a name of his own (`call.as`, guardians.ts), not his kind's here
-  named?: string; // a Wanted quest's outlaw (QuestDef.outlaw, WANTED): his own name; tougher, at his landmark with a guard
-  torch?: true; // holds a lit torch (drawn in his off hand)
+  named?: string; // one of WoW's named villains (villains.ts, WANTED): his own name; tougher, always on his own spot
   weak?: true; // one of the opening's swarm (OPENING)
   lead?: true; // a pack's leader (LEADER)
   rare?: string; // a rare elite (RARE): its own name; tougher, a silver frame, always a blue, likelier an epic

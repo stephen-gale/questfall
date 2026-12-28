@@ -532,7 +532,9 @@ describe('the quests\' story (Steve, 2026-12-17)', () => {
     const s = newGame(3), given = new Map<QuestId, string[]>();
     for (const k of ZONES) for (const q of hasQuests(k) ? zoneQuests(s, k) : []) given.set(q.id, [...(given.get(q.id) ?? []), k]);
     const all = [...given.keys()], names = all.map(id => QUESTS.find(q => q.id === id)!.name), said = all.flatMap(id => STORY[id]!);
-    expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]); expect(said.filter((n, i) => said.indexOf(n) !== i)).toEqual([]);
+    // (WoW's named villains may share one: a quest there that asks for three heads is one apiece here)
+    const named = all.map(id => !!QUESTS.find(q => q.id === id)!.named);
+    expect(names.filter((n, i) => names.some((m, j) => j !== i && m === n && !(named[i] && named[j])))).toEqual([]); expect(said.filter((n, i) => said.indexOf(n) !== i)).toEqual([]);
     const LAND: [RegExp, string[]][] = [[/\bsnow|frostbite/i, ['snow', 'hinterlands']], [/\bdunes?\b|\bsands\b/i, ['desert']], [/\bjungle/i, ['jungle', 'crater']], [/\bmarsh|\bmire\b|\bswamp/i, ['swamp']], [/\bmoonlit/i, ['moonwood']]];
     const GANG: [RegExp, string[]][] = [[/Defias/, ['woodbandit', 'banditmage']], [/Syndicate/, ['footpad', 'shadowmage']], [/tiger/i, ['tiger']], [/\btar\b/i, ['tarbeast']]];
     const wrong: string[] = [];

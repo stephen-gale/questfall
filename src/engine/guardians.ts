@@ -5,7 +5,7 @@
 import type { EnemyDef, EnemyType } from './tuning';
 import type { ZoneId } from './maps/zones';
 import { DUNGEON_BOSSES, type DungeonBossId } from './dungeonBosses';
-import { rareMoves } from './rares';
+import { rareMoves, villainMoves } from './rares';
 import type { GarrisonType } from './garrison';
 import { isRival, rivalMoves, type Rival, type RivalType } from './rivals';
 import { FOES } from './encounters';
@@ -1653,7 +1653,7 @@ export const guardianOf = (t: EnemyType): Guardian | undefined => GUARDIANS[t as
 /** A pack leader's one great blow (LEADER, tuning.ts). */
 export const LEADER_MOVES: GuardianMove[] = [{ kind: 'blow', name: 'Crushing Blow', look: 'blood', every: 9, time: 2.2, reach: 2.4, hit: 3 }];
 /** An enemy's own signature moves, if it has any. */
-export const movesFor = (e: { type: EnemyType; lead?: true; rare?: string; rival?: Rival; foe?: string }): GuardianMove[] | undefined => e.foe ? FOES[e.foe]?.moves : (e.rare ? rareMoves(e.type, e.rare) : undefined) ?? (e.lead ? LEADER_MOVES : e.rival && isRival(e.type) ? rivalMoves(e.type, e.rival.race) : movesOf(e.type));
+export const movesFor = (e: { type: EnemyType; lead?: true; rare?: string; named?: string; rival?: Rival; foe?: string }): GuardianMove[] | undefined => e.foe ? FOES[e.foe]?.moves : (e.rare ? rareMoves(e.type, e.rare) : e.named ? villainMoves(e.type) : undefined) ?? (e.lead ? LEADER_MOVES : e.rival && isRival(e.type) ? rivalMoves(e.type, e.rival.race) : movesOf(e.type));
 export const movesOf = (t: EnemyType): GuardianMove[] | undefined => guardianOf(t)?.moves;
 /** A zone's guardian, if he's built. */
 export const guardianIn = (k: string): GuardianId | undefined => GUARDIAN_IDS.find(g => GUARDIANS[g].zone === k && !GUARDIANS[g].room);

@@ -34,7 +34,7 @@ import { BIOME_LABEL } from './names';
 import { FAR } from './maps/continents';
 import { armOf, armsFrom, bossItem } from './bossLoot';
 import { hasQuests, isRaid, mapOf, isRift, lookOf, MAPS, WORLD_AT } from './maps';
-import { mapFor, questsFor } from './maps/pact';
+import { questsFor } from './maps/pact';
 import { assaultAt, assaultIn } from './assaults';
 import { landingPlace, placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
@@ -362,11 +362,11 @@ export function zoneQuests(s: State, k: ZoneKind, seed = zoneSeed(s.townSeed, k)
   const side = sideOf(seed); if (!questsFor(k, side)) return [];
   const cache = questsCache[side], hit = cache.get(k); // (the same for every seed: a zone's one fixed map, a side)
   if (hit) return hit;
-  const mobs = zoneMobs(seed), areas = zoneAreas(seed), look = lookOf(k), marks = k === 'town' ? [] : mapFor(k, side).marks;
+  const mobs = zoneMobs(seed), areas = zoneAreas(seed), look = lookOf(k);
   // (A quest's `zones` are looks: Westfall's and Redridge's things are Elwynn's.)
   const has = (q: QuestDef) => ((q.zones as string[]).includes(look) || (q.zones as string[]).includes(k)) && !(q.not as string[] | undefined)?.includes(k);
   const out = QUESTS.filter(q => q.off ? false : q.kind === 'boss' ? (q.in ? q.in === k : q.ground === look && !guardianIn(k)) // (a zone's own guardian in place of its look's boss)
-    : q.kind === 'wanted' ? has(q) && marks.some(m => m[1] === q.outlaw!.mark)
+    : q.kind === 'wanted' ? q.in === k && (!q.side || q.side === side)
     : q.assault ? !!assaultAt(k, side, q.assault)
     : killQuest(q) ? !(q.zones && !has(q)) && !(q.not as string[] | undefined)?.includes(k) && areas.some(a => a.filter(e => q.from.includes(e)).length >= q.need / q.chance)
     // (Things in the world: in the zones they're found in, round the camps of their mobs if they lie by camps.)
@@ -377,7 +377,7 @@ export function zoneQuests(s: State, k: ZoneKind, seed = zoneSeed(s.townSeed, k)
 const questsCache = { alliance: new Map<ZoneKind, QuestDef[]>(), horde: new Map<ZoneKind, QuestDef[]>() };
 
 /** How hard a quest in a zone is: the lowest camp tier you could do it at (its kills all from camps of that tier or
- *  below in one area, on average; things lying by camps, by that many of its mobs), a boss the top, an outlaw RAMP.wanted,
+ *  below in one area, on average; things lying by camps, by that many of its mobs), a boss the top, a villain RAMP.wanted,
  *  anything else (errands, things in the open or at landmarks) the easiest. */
 export function questTier(q: QuestDef, seed: number) {
   const top = RAMP.tiers - 1;
@@ -454,7 +454,7 @@ const opening = (s: State) => !!s.bounty && s.level === 1 && !s.sets && !s.opene
 /** The nearest camp of the quest's here is the opening's easy one: the one the quest arrow leads to. */
 function swarm(s: State) {
   const z = zone(s.worldSeed), from = s.givers.filter(g => (g.status === 'taken' || g.status === 'offer') && g.where === hereKind(s)).flatMap(g => { const q = questDef(s, g.quest); return killQuest(q) ? q.from : []; });
-  const all = z.camps.filter(d => !d.boss && d.enemies.length === 1 && from.includes(d.enemies[0]) && grows(d.enemies[0]));
+  const all = z.camps.filter(d => !d.boss && !d.who && d.enemies.length === 1 && from.includes(d.enemies[0]) && grows(d.enemies[0]));
   const close = all.filter(d => !ENEMIES[d.enemies[0]].ranged), near = close.length ? close : all; // (those who come to you, if there are any: not a ring of casters)
   if (!near.length) return;
   const by = route(z, s.player.pos, near), to = by?.target ?? near[0], def = near.find(d => d.x === to.x && d.z === to.z) ?? near[0];
@@ -571,9 +571,11 @@ function visited(s: State, where: 'trainer' | 'market') {
  *  here (so none twice), at random leaning away from those taken lately; one boss at most, and none in a run's first
  *  three (a run starts on ordinary quests). Null: the zone has no fresh ones left. */
 export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?: QuestDef; before?: QuestDef; near?: EnemyType[]; deliver?: boolean } = {}): QuestId | null {
-  const used = [...usedIn(s, k), ...s.givers.filter(g => g.status !== 'turned').map(g => g.quest)], isBoss = (id: QuestId) => QUESTS.find(q => q.id === id)!.kind === 'boss';
-  const bossOk = s.quests >= GIVER_SPOTS && !(s.bounty ? [...s.givers.filter(g => g.where === k).map(g => g.quest), ...s.recent.quests.slice(0, BOUNTY.board)] : used).some(isBoss); // (on a board: none in the set before)
-  const all = zoneQuests(s, k, seed).filter(q => q.kind === 'boss' && bossOk && s.bounty && !s.givers.some(g => g.quest === q.id) || !used.includes(q.id) && (q.kind !== 'boss' || bossOk));
+  const used = [...usedIn(s, k), ...s.givers.filter(g => g.status !== 'turned').map(g => g.quest)], kindOf = (id: QuestId) => QUESTS.find(q => q.id === id)!.kind, isBoss = (id: QuestId) => kindOf(id) === 'boss';
+  // (One named enemy a set, the boss or a villain; none in the first three, as with bosses.)
+  const oneUp = s.quests < GIVER_SPOTS || s.givers.some(g => g.where === k && (isBoss(g.quest) || kindOf(g.quest) === 'wanted'));
+  const bossOk = !oneUp && !(s.bounty ? [...s.givers.filter(g => g.where === k).map(g => g.quest), ...s.recent.quests.slice(0, BOUNTY.board)] : used).some(isBoss); // (on a board: none in the set before)
+  const all = zoneQuests(s, k, seed).filter(q => !(q.kind === 'wanted' && oneUp)).filter(q => q.kind === 'boss' && bossOk && s.bounty && !s.givers.some(g => g.quest === q.id) || !used.includes(q.id) && (q.kind !== 'boss' || bossOk));
   // A follow-up (CHAIN): now and then an errand to someone out at a landmark; else the story goes on: likelier on the
   // same mobs as the quest before, or (after an errand) on the mobs round the landmark it went to.
   const errands = chain.deliver ? all.filter(q => q.kind === 'deliver') : [];
@@ -585,7 +587,7 @@ export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?:
   let left = all.filter(q => q.kind !== 'deliver' && !(gathering && q.kind === 'gather'));
   // (A zone's fresh quests run out before its givers do (CHAIN.steps): then more of the same work, as WoW's "more of
   // them" follow-ups, never one a giver has on now.)
-  if (!left.length) left = zoneQuests(s, k, seed).filter(q => q.kind !== 'deliver' && q.kind !== 'boss' && !(gathering && q.kind === 'gather') && !s.givers.some(g => g.status !== 'turned' && g.quest === q.id));
+  if (!left.length) left = zoneQuests(s, k, seed).filter(q => q.kind !== 'deliver' && q.kind !== 'boss' && !(q.kind === 'wanted' && oneUp) && !(gathering && q.kind === 'gather') && !s.givers.some(g => g.status !== 'turned' && g.quest === q.id));
   if (!left.length) return null;
   // At your level (RAMP, Steve 2026-12-18: "based on my current level"): the hardest tier whose mobs are no higher than
   // you, those at or below it, if any (else the easiest left); the other sort (fights or things) if only it has any.
@@ -609,7 +611,8 @@ export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?:
   const cap = Math.max(aim, Math.min(...left.map(q => tierOf.get(q.id)!)));
   left = left.filter(q => tierOf.get(q.id)! <= cap);
   if (left.some(q => tierOf.get(q.id)! >= aim)) left = left.filter(q => tierOf.get(q.id)! >= aim); // (none of the camps you've outgrown while there's work at yours)
-  const ramp = (q: QuestDef) => every && q.kind === 'boss' ? RAMP.boss : (q.assault ? RAMP.assault : 1) * RAMP.below ** (cap - tierOf.get(q.id)!);
+  const villains = left.filter(q => q.kind === 'wanted').length;
+  const ramp = (q: QuestDef) => every && q.kind === 'boss' ? RAMP.boss : every && q.kind === 'wanted' ? RAMP.villains / villains : (q.assault ? RAMP.assault : 1) * RAMP.below ** (cap - tierOf.get(q.id)!);
   const kin = (q: QuestDef) => chain.near && q.from.some(e => chain.near!.includes(e)) ? CHAIN.local : 1;
   [r, s.seed] = rand(s.seed);
   return left[pickWeighted(left.map(q => freshness(s.recent.quests.indexOf(q.id), FRESH.questFloor) * kin(q) * ramp(q)), r)].id;
@@ -635,7 +638,7 @@ function rollRewards(s: State): Item[] {
  *  chance (MONEY.junkChance, junkDungeon in a dungeon or raid; a boss or rare elite always) of a piece into its body, named for what it was (JUNK). Drawn
  *  from a number of the kill's own, so the run's other rolls come out as they did. */
 function rollJunk(s: State, e: Enemy, ev: GameEvent[]) {
-  const big = isBoss(e.type) || !!e.rare;
+  const big = isBoss(e.type) || !!e.rare || !!e.named;
   let r: number, seed = (s.seed ^ Math.imul(e.id + 1, 0x9e3779b1)) | 0;
   [r, seed] = rand(seed);
   const chance = isRift(hereKind(s)) ? MONEY.junkDungeon : MONEY.junkChance;
@@ -662,7 +665,7 @@ function foundMount(s: State, id: ReturnType<typeof mountDrop>, pos: Vec, ev: Ga
  *  own (as rollJunk's). */
 function rollCoin(s: State, e: Enemy, ev: GameEvent[]) {
   if (!COIN_FOLK.has(e.type)) return;
-  const big = isBoss(e.type) || !!e.rare;
+  const big = isBoss(e.type) || !!e.rare || !!e.named;
   let r: number, seed = (s.seed ^ Math.imul(e.id + 7, 0x85ebca6b) ^ 0x5bd1e995) | 0;
   [r, seed] = rand(seed);
   if (!big && r >= MONEY.coinChance) return;
@@ -1377,50 +1380,6 @@ function wonFight(s: State, f: Fight, ev: GameEvent[]) {
   dropItem(s, at, ev, 0, false, false, item); s.loot[s.loot.length - 1].lie = ARPG.lie;
 }
 
-/** The camp the Wanted quests' outlaws and their guards belong to (none of the zone's). */
-const OUTLAW_CAMP = -2;
-/** The Wanted quest taken here, if any (QuestDef.outlaw). */
-const wantedHere = (s: State) => s.givers.find(g => g.status === 'taken' && g.where === hereKind(s) && questDef(s, g.quest).kind === 'wanted');
-/** Where a Wanted quest's outlaw stands: by his landmark, on open ground. */
-function outlawSpot(s: State, q: QuestDef): Vec | null {
-  const z = zone(s.worldSeed), m = z.marks?.find(m => m.kind === q.outlaw!.mark);
-  if (!m) return null;
-  const r = ENEMIES[q.outlaw!.type].radius;
-  for (let k = 0; k < 40; k++) { const a = m.rot + k * 2.4, d = m.r * 0.55 + k * 0.5, at = { x: m.x + Math.sin(a) * d, z: m.z + Math.cos(a) * d }; if (fits(z, at, r + 1.2)) return at; }
-  return { x: m.x, z: m.z };
-}
-
-/** A Wanted quest (WANTED): its outlaw and his guard stand at his landmark as you come within sight of it, as a camp
- *  does, and go once you're well away and they're back home unhurt; his body holds his head. */
-function updateOutlaw(s: State, ev: GameEvent[]) {
-  const mine = s.enemies.filter(e => e.camp === OUTLAW_CAMP);
-  const g = wantedHere(s);
-  if (!g || s.phase !== 'fight' || g.have >= 1) {
-    if (mine.some(e => alive(e))) s.enemies = s.enemies.filter(e => e.camp !== OUTLAW_CAMP || lootable(e)); // (given up, or done: they go)
-    return;
-  }
-  const q = questDef(s, g.quest), at = outlawSpot(s, q);
-  if (!at) return;
-  const dist = len(sub(at, s.player.pos)), up = mine.filter(alive);
-  if (!mine.some(e => e.named)) { // (him not about (nor his body): he's there as you come near)
-    if (dist >= wakeOf(s)) return;
-    const o = q.outlaw!, as = questLevelOf(s) + WANTED.levels, d = ENEMIES[o.type], hp = Math.round(d.hp * mobScale(as).hp * tough(as, o.type) * WANTED.hp), id = s.nextId++;
-    s.enemies.push({ id, type: o.type, ...ranked(s, as), camp: OUTLAW_CAMP, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: Math.PI, hp, maxHp: hp,
-      state: 'spawn', t: d.spawn, cd: 1, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, named: o.name, ...(o.torch ? { torch: true as const } : {}) });
-    ev.push({ type: 'spawn', id });
-    const gd = ENEMIES[o.guard], glevel = questLevelOf(s), ghp = Math.round(gd.hp * mobScale(glevel).hp * tough(glevel, o.guard)), z = zone(s.worldSeed);
-    const off = [[2.2, 1.2], [-2.2, 1.2], [0, 2.4], [1.6, -1.6], [-1.6, -1.6]].find(([dx, dz]) => fits(z, { x: at.x + dx, z: at.z + dz }, gd.radius)) ?? [0, 1.5];
-    const pos = { x: at.x + off[0], z: at.z + off[1] }, gid = s.nextId++;
-    s.enemies.push({ id: gid, type: o.guard, level: glevel, camp: OUTLAW_CAMP, home: { ...pos }, pos, knock: { x: 0, z: 0 }, facing: Math.PI, hp: ghp, maxHp: ghp,
-      state: 'spawn', t: gd.spawn, cd: 1.5, token: false, orbit: -1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
-    ev.push({ type: 'spawn', id: gid });
-    return;
-  }
-  // Well away, and he's waiting where he stood, unhurt: they go, to be there again when you come back.
-  if (dist > sleepOf(s) && up.some(e => e.named) && up.every(e => (e.state === 'idle' || e.state === 'home' || e.state === 'spawn') && e.hp >= e.maxHp))
-    s.enemies = s.enemies.filter(e => e.camp !== OUTLAW_CAMP || lootable(e));
-}
-
 /** The camp a rival adventurer and his pet belong to (none of the zone's). */
 const RIVAL_CAMP = -3;
 /** Whether rivals are about where you are: from RIVAL.level, out in the open wild. */
@@ -1659,7 +1618,6 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   updateCamps(s, ev);
   updateFight(s, ev);
   updateLair(s, ev);
-  updateOutlaw(s, ev);
   updateRival(s, ev);
   updateRift(s, ev);
   if (hereKind(s) !== hereKind(prev) && s.rift?.on) return { state: s, events: ev }; // (stepped in: it starts next tick)
@@ -2636,17 +2594,17 @@ function riftGoals(s: State): Vec[] {
   return [boss ? { ...boss.pos } : bossRoom(z)];
 }
 
-/** Where a taken quest's objectives are in the zone you're in (it's this zone's): its boss or outlaw, its things to
+/** Where a taken quest's objectives are in the zone you're in (it's this zone's): its boss or villain, its things to
  *  find or use, or its mobs (with `mobs`, each one out; and the camps they keep to). */
 function takenGoals(s: State, z: Zone, g: Giver, mobs: boolean): Vec[] {
   const q = questDef(s, g.quest);
   if (q.kind === 'boss') { const room = z.camps.find(c => c.boss && c.enemies[0] === q.from[0]); return [room ? { x: room.x, z: room.z } : z.lairs[z.kind]!]; }
-  if (q.kind === 'wanted') { const o = s.enemies.find(e => e.named === q.outlaw!.name && (alive(e) || lootable(e))), at = o ? o.pos : outlawSpot(s, q); return at && g.have < 1 ? [{ ...at }] : []; }
+  if (q.kind === 'wanted') { const o = s.enemies.find(e => e.named === q.named && alive(e)), at = o?.pos ?? z.camps.find(c => c.who === q.named); return at && g.have < 1 ? [{ x: at.x, z: at.z }] : []; }
   if (q.kind === 'gather' || q.kind === 'use' || q.kind === 'explore') return s.nodes?.seed === s.worldSeed ? s.nodes.list.filter(n => n.quest === q.id && !n.done).map(n => ({ ...n.pos })) : [];
   return [
     ...(mobs ? s.enemies.filter(e => alive(e) && e.state !== 'home' && askedBy(s, q, e)).map(e => e.pos) : []),
     // (A patrol where it's got to, for the arrow; on the map, the spot it walks about.)
-    ...s.camps.filter(c => c.status !== 'cleared').map(c => ({ c, d: z.camps.find(x => x.id === c.id)! })).filter(({ d }) => (q.assault ? d.held === q.held : d.enemies.some(e => q.from.includes(e)))).map(({ c, d }) => { const at = mobs ? campAt(s, z, c, d) : d; return { x: at.x, z: at.z }; }),
+    ...s.camps.filter(c => c.status !== 'cleared').map(c => ({ c, d: z.camps.find(x => x.id === c.id)! })).filter(({ d }) => !d.who && (q.assault ? d.held === q.held : d.enemies.some(e => q.from.includes(e)))).map(({ c, d }) => { const at = mobs ? campAt(s, z, c, d) : d; return { x: at.x, z: at.z }; }),
   ];
 }
 
@@ -2955,8 +2913,8 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
       ev.push({ type: 'questItem', id: q.id, pos: { ...e.pos }, have: g.have, need: q.need }); // (a slay quest's kill pops up like an item: "Bat slain 2/12")
       if (g.have >= q.need) questReady(s, g, ev);
     }
-    // A Wanted outlaw: his head (or the like) into his body, to be looted.
-    if (e.named) { const g = wantedHere(s); if (g && g.have < 1 && questDef(s, g.quest).outlaw?.name === e.named) { if (s.bounty) { g.have = 1; ev.push({ type: 'questItem', id: g.quest, pos: { ...e.pos }, have: 1, need: 1 }); questReady(s, g, ev); } else (e.loot ??= []).push(g.quest); } }
+    // A named villain: what's wanted of him in your bag, his quest done.
+    if (e.named) for (const g of s.givers) if (g.status === 'taken' && g.have < 1 && questDef(s, g.quest).named === e.named) { g.have = 1; ev.push({ type: 'questItem', id: g.quest, pos: { ...e.pos }, have: 1, need: 1 }); questReady(s, g, ev); }
     // A boss: a strong mob like any other (his quest, handed in, gives the reward).
     if (isBoss(e.type) && e.id === s.boss) {
       s.boss = null;
@@ -3332,9 +3290,9 @@ function track(s: State, e: Enemy, dist: number): boolean {
   return (e.lostT = (e.lostT ?? 0) + 12 * TICK) > HUNT.lost;
 }
 
-/** How hard a mob hits beside others of its kind: a rare elite, an outlaw, a guardian enraged; one of the opening's swarm
+/** How hard a mob hits beside others of its kind: a rare elite, a named villain, a guardian enraged; one of the opening's swarm
  *  hardly at all, one of a pack grown bigger than the first a little softer (ARPG.ease). */
-const might = (s: State, e: Enemy) => e.foe ? (e.blow ?? 1) * (e.raging ? enrageOf(e) : 1) : e.rare ? RARE.damage * (e.raging ? enrageOf(e) : 1) : e.named ? WANTED.damage : e.raging ? enrageOf(e) : e.weak ? Math.min(OPENING.damage, OPENING.blow / ENEMIES[e.type].damage)
+const might = (s: State, e: Enemy) => e.foe ? (e.blow ?? 1) * (e.raging ? enrageOf(e) : 1) : e.rare ? RARE.damage * (e.raging ? enrageOf(e) : 1) : e.named ? WANTED.damage * (e.raging ? enrageOf(e) : 1) : e.raging ? enrageOf(e) : e.weak ? Math.min(OPENING.damage, OPENING.blow / ENEMIES[e.type].damage)
   : e.camp > 0 && grows(e.type) ? Math.min(1, ARPG.pack[0][1] / packSize(e.type, s.level, isRift(hereKind(s)))) ** ARPG.ease : 1;
 const enrageOf = (e: Enemy) => { const m = movesFor(e)?.find(m => m.kind === 'enrage'); return m?.kind === 'enrage' ? m.hit : 1; };
 
@@ -3588,7 +3546,7 @@ export function campsOf(z: Zone) {
 const rareIndex = new WeakMap<Zone, { rare: ZoneRare; camps: CampDef[] }[]>();
 function raresOf(z: Zone) {
   let got = rareIndex.get(z);
-  if (!got) rareIndex.set(z, got = (ZONE_RARES[z.kind] ?? []).map(rare => ({ rare, camps: z.camps.filter(c => !c.boss && c.enemies.includes(rare.of)) })).filter(r => r.camps.length));
+  if (!got) rareIndex.set(z, got = (ZONE_RARES[z.kind] ?? []).map(rare => ({ rare, camps: z.camps.filter(c => !c.boss && !c.who && c.enemies.includes(rare.of)) })).filter(r => r.camps.length));
   return got;
 }
 /** The dice for a rare: from numbers of its own (the world's seed, `gen`), so the run's own come out as they would. */
@@ -3680,7 +3638,7 @@ const freshCamps = (z: Zone): CampState[] => { const spare = isRift(z.kind) ? sp
 function spawnSlot(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent[], lying: boolean, rising = false) {
   // (Last Stand: each slot is a pack of ARPG.pack, the rest about the first; never a boss, a beast that leaves you be, or a rare.)
   // (Only those of the pack not standing already: one of it killed comes back alone.)
-  const n = c.rare?.slot === k ? 1 : packSize(def.enemies[k], s.level, isRift(hereKind(s))), have = s.enemies.filter(e => e.camp === c.id && e.slot === k && alive(e)).length;
+  const n = c.rare?.slot === k || def.who ? 1 : packSize(def.enemies[k], s.level, isRift(hereKind(s))), have = s.enemies.filter(e => e.camp === c.id && e.slot === k && alive(e)).length;
   // (Mixed packs, PACK_MIX: the first stands as the camp has it; the rest as any of its variants, or now and then all as
   // the first. A whole pack mixed has one of another kind at least; one coming back alone is any of them.)
   const rare = c.rare?.slot === k ? rareNamed(c.rare.name) : undefined, head = rare ? rareType(rare) : def.enemies[k], pool = mixOf(zone(s.worldSeed), head).filter(t => !c.swarm || t === head || !ENEMIES[t].ranged);
@@ -3709,7 +3667,7 @@ export function mixOf(z: Zone, t: EnemyType): EnemyType[] {
   let got = m.get(t);
   if (!got) {
     const row = VARIANTS.find(v => v.kinds.includes(t) || v.lead?.includes(t));
-    const here = new Set(z.camps.flatMap(c => c.enemies));
+    const here = new Set(z.camps.flatMap(c => (c.who ? [] : c.enemies)));
     got = row ? row.kinds.filter(o => here.has(o)) : [t];
     if (!got.length) got = [t];
     m.set(t, got);
@@ -3730,7 +3688,7 @@ const toughHere = (s: State, t: EnemyType, level: number, n = 1) => tough(level,
 function spawnOne(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent[], lying: boolean, rising: boolean, i: number, type = def.enemies[k]) {
   const a = (k / def.enemies.length) * Math.PI * 2 + 0.4 + i * 2.1;
   let r: number; [r, s.seed] = rand(s.seed);
-  const ring = isBoss(type) || def.area !== undefined ? (i ? 1.6 + r + Math.floor((i - 1) / 3) * 1.3 : 0) : 2.4 + r * 1.2 + i * 1.3; // (a lone wanderer stands on its own spot, its pack about it, three to a ring)
+  const ring = isBoss(type) || def.area !== undefined || def.who ? (i ? 1.6 + r + Math.floor((i - 1) / 3) * 1.3 : 0) : 2.4 + r * 1.2 + i * 1.3; // (a lone wanderer stands on its own spot, its pack about it, three to a ring)
   const home = { x: def.x + Math.sin(a) * ring, z: def.z + Math.cos(a) * ring };
   // (Not in the rock, the woods or a tent: round the ring to the first clear spot.)
   if (i) { const z = zone(s.worldSeed); for (let j = 1; j < 9 && !standable(z, home); j++) { home.x = def.x + Math.sin(a + j * 0.7) * ring; home.z = def.z + Math.cos(a + j * 0.7) * ring; } if (!standable(z, home)) collide(s.worldSeed, home, ENEMIES[type].radius); }
@@ -3739,6 +3697,11 @@ function spawnOne(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent
   const e: Enemy = { id: s.nextId++, type, ...ranked(s, as), camp: c.id, slot: k, home: { ...home }, pos: { ...home }, knock: { x: 0, z: 0 }, facing: isBoss(type) ? watchFacing(zone(s.worldSeed), home) : r * 6.28,
     hp, maxHp: hp, state: rising ? 'spawn' : lying && RISEN.includes(type) ? 'lying' : 'idle', t: rising ? CAMP.rise : 0, cd: 0.5 + r * 0.5, token: false, orbit: r < 0.5 ? -1 : 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, ...(c.swarm ? { weak: true as const } : {}) };
   s.enemies.push(e);
+  // One of WoW's named villains (WANTED), always here.
+  if (def.who) {
+    e.named = def.who; if (oneLevel(s)) e.lift = (e.lift ?? 0) + WANTED.levels; else e.level += WANTED.levels;
+    e.hp = e.maxHp = Math.round(d.hp * mobScale(mightOf(e)).hp * WANTED.hp * toughHere(s, type, mightOf(e)));
+  }
   // Now and then one of them is a rare elite (RARE), decided already (updateRare) so the maps show it.
   if (c.rare?.slot === k && !i) {
     e.rare = c.rare.name; if (oneLevel(s)) e.lift = (e.lift ?? 0) + RARE.levels; else e.level += RARE.levels;
@@ -3924,7 +3887,7 @@ function ownRolls(s: State, n: number, salt: number): [number, number] {
   const [a, seed] = rand((s.seed ^ Math.imul(n + s.tick, 0x9e3779b1) ^ salt) | 0), [b] = rand(seed);
   return [a, b];
 }
-/** What a mob leaves for professions, straight to the store: now and then a piece of its kind's; a rare elite, a Wanted outlaw or a quest's boss
+/** What a mob leaves for professions, straight to the store: now and then a piece of its kind's; a rare elite, a named villain or a quest's boss
  *  always some, and at 60 the rare one too. Nothing in a dungeon: that's the zones' (Steve: "Questing will be to get profession materials"). */
 function rollMats(s: State, e: Enemy, ev: GameEvent[]) {
   const k = hereKind(s);

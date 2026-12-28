@@ -15,6 +15,8 @@ export interface Built { solid: [number, number, number][]; door?: number; scale
 export interface OpenCity {
   wide: number; deep: number;
   open: number[][]; // [ax, az, bx, bz, r]
+  /** Canals and pools: middle, how far each way, and 1 for a square one. */
+  pools?: number[][];
   cliffs: number[][]; rim: string; // [n, x, z]: the pieces round it, `<rim><n>`
   spots: Spot[]; bits: Spot[]; streets: [number, number][][]; folk: Folk[];
   start: [number, number]; gate: [number, number];

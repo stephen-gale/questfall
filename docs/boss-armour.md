@@ -52,14 +52,23 @@ A boss leaves only what your class wears, and helms and shoulders only from leve
 | Highlord Omokk (Lower Blackrock Spire) | Plate of the Shaman King (plate chest), Ogre Highlord's Casque (mail head) |
 | War Master Voone (Lower Blackrock Spire) | Kayser's Boots of Precision (cloth feet) |
 | Halycon (Lower Blackrock Spire) | Pads of the Dread Wolf (leather feet) |
-| Alzzin the Wildshaper (Dire Maul East) | Demondash Spaulders (plate waist), Energized Chestplate (mail chest), Gloves of Restoration (leather hands), Gloves of Shadowy Mist (cloth hands) |
-| Prince Tortheldrin (Dire Maul West) | Magically Sealed Bracers (plate wrists), Silvermoon Leggings (mail legs), Bracers of the Eclipse (leather wrists), Brightspark Gloves (cloth hands) |
-| King Gordok (Dire Maul North) | Bulky Iron Spaulders (plate shoulders), Denwatcher's Shoulders (mail shoulders), Mugger's Belt (leather waist), **Crown of the Ogre King** (cloth head) |
+| Zevrim Thornhoof (Dire Maul East) | Gloves of Shadowy Mist (cloth hands) |
+| Alzzin the Wildshaper (Dire Maul East) | Demondash Spaulders (plate waist), Energized Chestplate (mail chest), Gloves of Restoration (leather hands) |
+| Magister Kalendris (Dire Maul West) | Magically Sealed Bracers (plate wrists) |
+| Prince Tortheldrin (Dire Maul West) | Silvermoon Leggings (mail legs), Bracers of the Eclipse (leather wrists), Brightspark Gloves (cloth hands) |
+| Guard Mol'dar (Dire Maul North) | Bulky Iron Spaulders (plate shoulders) |
+| Guard Slip'kik (Dire Maul North) | Denwatcher's Shoulders (mail shoulders) |
+| Captain Kromcrush (Dire Maul North) | Mugger's Belt (leather waist) |
+| King Gordok (Dire Maul North) | **Crown of the Ogre King** (cloth head) |
 | Warchief Rend Blackhand (Upper Blackrock Spire) | Feralsurge Girdle (mail waist), **Eye of Rend** (leather head) |
 | General Drakkisath (Upper Blackrock Spire) | Brigam Girdle (plate waist), Spellweaver's Turban (cloth head) |
-| Darkmaster Gandling (Scholomance) | Shoulderguards of Painful Lessons (plate shoulders), Detention Strap (mail waist), Ghostwoven Legguards (leather legs), Alanna's Embrace (cloth chest) |
+| Ras Frostwhisper (Scholomance) | Alanna's Embrace (cloth chest) |
+| Darkmaster Gandling (Scholomance) | Shoulderguards of Painful Lessons (plate shoulders), Detention Strap (mail waist), Ghostwoven Legguards (leather legs) |
 | Balnazzar (Stratholme Main Gate) | Grand Crusader's Helm (plate head), Woollies of the Prancing Minstrel (mail legs), Wyrmtongue Shoulders (leather shoulders), Fire Striders (cloth feet) |
-| Baron Rivendare (Stratholme Service Entrance) | Acid-etched Pauldrons (plate shoulders), Windshrieker Pauldrons (mail shoulders), Crypt Stalker Leggings (leather legs), **Crimson Felt Hat** (cloth head), **Soulstealer Mantle** (cloth shoulders) |
+| Baroness Anastari (Stratholme Service Entrance) | Windshrieker Pauldrons (mail shoulders) |
+| Nerub'enkan (Stratholme Service Entrance) | Acid-etched Pauldrons (plate shoulders), Crypt Stalker Leggings (leather legs) |
+| Magistrate Barthilas (Stratholme Service Entrance) | **Crimson Felt Hat** (cloth head) |
+| Ramstein the Gorger (Stratholme Service Entrance) | **Soulstealer Mantle** (cloth shoulders) |
 | Garr (Molten Core) | Magma Tempered Boots (plate feet), Sabatons of the Flamewaker (mail feet), Aged Core Leather Gloves (leather hands), Mana Igniting Cord (cloth waist) |
 | Gehennas (Molten Core) | Flamewaker Legplates (plate legs), Helm of the Lifegiver (mail head), Wristguards of Stability (leather wrists), Manastorm Leggings (cloth legs) |
 | Baron Geddon (Molten Core) | Sabatons of the Flamewaker (mail feet), Aged Core Leather Gloves (leather hands), Mana Igniting Cord (cloth waist), Flameguard Gauntlets (plate hands) |
