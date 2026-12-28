@@ -34,6 +34,7 @@ Write a date only when that place itself was looked at in that way, on that day,
 | `bosses` | Is every boss WoW has there in the game, not only the last, each in his own place, in his picture's looks, with his own WoW moves and loot? | `scripts/wow-maps/dungeonbosses.txt`, `dungeonbosses.test.ts`, `docs/dungeon-bosses.md` |
 | `rooms` | Is each boss's room made from pictures of the real one? | `docs/boss-rooms.md` |
 | `sight` | Is the loading picture its best-known sight, one a player knows without the name, with nothing in the way? | `docs/vistas.md` |
+| `critters` | Are WoW's own critters about, on its spots, or is it written down that it has none? | `docs/critters.md`, `scripts/critters/critters.txt` |
 
 What was owed when the sheet was begun is in it as `?`. When a review is done for an old place, put its date in.
 
@@ -48,6 +49,7 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 | Places counted as built that weren't | "Part of" another place was judged from its words: of 188 looked at, 31 lacked something | `Part = Whole` only once its picture shows nothing the whole lacks; borrowed models are in `borrowed.txt`, each looked at beside WoW's picture |
 | Lists came back short | A long wiki page was cut off as it was read | Use the wiki's category pages, and check the count |
 | Land where bridges should be; no docks, lifts, mines, signposts or graveyards | They have no names, or were marked as repeats | The `nameless` review. A repeat of a thing is still a thing to build |
+| Up to 275 kinds of mob never matched, most of Outland's and Northrend's | The matcher skipped any name it didn't know, and anyone WoW marks as a person, without a word | `groups.py` and `crowds.py` stop at any creature with loot that no list knows; each is settled in `passed.txt`: which of ours it is, or why it's left out |
 | Redridge's orcs by the road missing | The zone maker kept only each zone's biggest crowds | Every spawn group is in `groups.txt`: placed, or `-` with its reason |
 | Grizzlies in Ashenvale that don't belong | Loose name matching, and spawns from over the border | Check each camp against the nearest real spawns |
 | No rare elites in Outland's zones | Rares were done when there was only the old world, and nobody went back | The `rares` column, for every place |
@@ -122,7 +124,7 @@ And find the sources:
 **Any new place**
 - Its row in `docs/reviews.csv`, every review dated.
 - Its own look, not one lent to it: `reviews.test.ts` names any table it's missing from (`TONES`, `FAR_LOOK`, `MIX`, `COVER`, scenery, `LAIN`, `LOCAL_NAMES`, `PEOPLES`...). These tables fall back quietly, which is how places came to look alike.
-- Its loading picture, sounds and music, weather, wildlife, lore, faction, achievements and title.
+- Its loading picture, sounds and music, weather, wildlife, critters, lore, faction, achievements and title.
 - Played through in the game on a phone's screen, and timed against `main` for frame rate, memory and download.
 
 **A zone** also: `docs/zone-rules.md` kept, at least three landmarks, quests for each side that lives there (never two running on the same mob), flight masters.

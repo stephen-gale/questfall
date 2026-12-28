@@ -1,0 +1,25 @@
+# Places where WoW had no critters of its own up to Wrath of the Lich King, or next to none, and what it put there afterwards (Cataclysm and Mists of Pandaria), from each critter's page on
+# warcraft.wiki.gg: drawn as the nearest of the older ones. `-`: it has never had any. A zone's or city's line: place: critter, critter ...
+epl: Infected Squirrel, Infected Deer, Beetle, Maggot, Cockroach, Black Rat
+badlands: Spiky Lizard, Stripe-Tailed Scorpid, Gold Beetle, Rattlesnake, Black Rat
+blastedlands: Scorpion, Adder, Fire Beetle
+silithus: Spiky Lizard, Scorpion, Beetle, Sidewinder
+snow: Alpine Hare, Alpine Chipmunk, Crystal Spider
+cove: Shore Crab, Turquoise Turtle, Squirrel
+desert: Stripe-Tailed Scorpid, Gold Beetle, Rattlesnake
+hinterlands: Brown Marmot, Hare, Maggot, Cockroach
+thousandneedles: Scorpion, Black Rat, Roach
+jungle: Shore Crab, Snake, Roach, Adder, Rat
+shadowmoon: Scorpion, Adder
+stormpeaks: Arctic Hare
+undercity: Undercity Rat, Roach, Maggot
+orgrimmar: Dung Beetle, Scorpion, Toad
+deadwind: -
+crystalsong: -
+wintergrasp: -
+enclave: -
+ironforge: -
+netherstorm: Nether Roach
+# (these two from the wiki as it was in 2010, whose list the spawn tables lack)
+ahnruins: Beetle, Scorpion
+ahntemple: Scorpion

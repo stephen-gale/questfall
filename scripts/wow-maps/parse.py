@@ -29,7 +29,7 @@ for l in open(W+'db.sql',encoding='utf8',errors='replace'):
         if t in want:T[t]+=rows(l)
 f=float
 D={}
-D['ct']={int(r[0]):dict(name=r[1],sub=r[2],lo=int(r[3]),hi=int(r[4]),fac=int(r[9]),fam=int(r[11]),type=int(r[12]),npc=int(r[16]),rank=int(r[33])) for r in T['creature_template']}
+D['ct']={int(r[0]):dict(name=r[1],sub=r[2],lo=int(r[3]),hi=int(r[4]),fac=int(r[9]),fam=int(r[11]),type=int(r[12]),npc=int(r[16]),rank=int(r[33]),loot=int(r[56])) for r in T['creature_template']}
 alt={}
 for r in T['creature_spawn_entry']: alt.setdefault(int(r[0]),[]).append(int(r[1]))
 D['cr']=[(int(r[0]),int(r[1]) or alt.get(int(r[0]),[0])[0],int(r[2]),f(r[4]),f(r[5]),f(r[6]),f(r[7])) for r in T['creature']]

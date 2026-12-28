@@ -25,6 +25,7 @@
 = murloc 18 9,120 Grimscale Murloc, Grimscale Oracle
 = murloc 4 14,112 Grimscale Murloc, Grimscale Oracle
 = murloc 3 18,86 Grimscale Forager
++ nightelf 4 38,95 Darnassian Scout | 1 37,95 38,91
 = wretched 27 70,49 Wretched Urchin
 = wretched 23 32,114 Wretched Thug, Wretched Hooligan
 = wretched 16 62,61 Wretched Urchin
@@ -33,6 +34,7 @@
 = wretched 6 59,69 Wretched Urchin
 = wretched 3 22,112 Wretched Hooligan, Wretched Thug
 = wretched 3 39,111 Wretched Hooligan, Wretched Thug
++ wretched 3 141,79 Duskwither Apprentice | 3 141,78 137,77
 
 @ghostlands
 = apparition 26 41,20 Quel'dorei Ghost
@@ -45,6 +47,7 @@
 + apparition 4 65,69 Phantasmal Watcher | 1 65,68 62,70
 = arcaneguard 12 157,27 Arcane Reaver
 + banshee 7 53,128 Wailer | 3 53,126 54,121 54,132 48,128
++ banshee 6 15,82 Fallen Ranger | 2 15,82 11,81 14,79
 + banshee 6 52,114 Wailer | 3 52,115 56,111 48,113
 + banshee 5 63,117 Wailer | 3 62,115 63,120 58,115
 = foresttroll 24 150,15 Shadowpine Ripper, Shadowpine Witch
@@ -99,6 +102,11 @@
 + nerubian 3 44,112 Nerubis Centurion | 3 44,111 42,110
 = nightelf 19 109,94 Sentinel Infiltrator
 = nightelf 10 64,21 Sentinel Spy
++ nightelfdruid 9 9,36 Darnassian Druid | 1 8,36 12,37 8,32 5,37 6,34
++ shade 10 56,124 Eye of Dar'Khan | 3 58,124 52,124 61,120 56,128 54,120
++ shade 8 53,111 Eye of Dar'Khan | 3 54,111 59,113 50,107 54,106
+= shade 4 49,128 Eye of Dar'Khan
++ shade 3 60,105 Eye of Dar'Khan | 3 60,103 59,106
 + spider 9 46,56 Spindleweb Lurker | 2 45,55 52,57 42,59 45,59 46,51
 + spider 8 45,40 Spindleweb Spider | 0 44,41 47,35 48,40 45,37
 
@@ -127,14 +135,17 @@
 = bloodelf 15 5,80 Sunhawk Agent, Sunhawk Saboteur
 = bloodelf 14 20,81 Sunhawk Agent, Sunhawk Saboteur
 = bloodelf 14 82,70 Sunhawk Spy
-= bloodelf 11 14,86 Sunhawk Agent, Sunhawk Saboteur
+= bloodelf 12 24,92 Sunhawk Defender, Sunhawk Pyromancer
+= bloodelf 10 12,86 Sunhawk Agent, Sunhawk Saboteur
++ bloodelf 8 28,76 Sunhawk Defender, Sunhawk Pyromancer | 3 27,75 28,79 23,72 28,72
 = bloodelf 6 11,73 Sunhawk Saboteur, Sunhawk Agent
 = bloodelf 5 80,64 Sunhawk Spy
-= bloodelfcaster 5 27,89 Sunhawk Pyromancer
+= bloodelf 4 28,86 Sunhawk Defender, Sunhawk Pyromancer
 = bloodelf 3 75,73 Sunhawk Spy
 = furbolg 17 122,124 Bristlelimb Warrior, Bristlelimb Shaman
 = furbolgshaman 9 115,120 Bristlelimb Shaman, Bristlelimb Warrior
 = furbolgshaman 6 122,130 Bristlelimb Shaman, Bristlelimb Warrior
++ moth 2 80,46 Royal Blue Flutterer | 2 79,46
 + murloc 7 75,27 Blacksilt Shorestriker, Blacksilt Seer | 2 74,26 80,24 70,29
 + nagacaster 14 112,68 Wrathscale Sorceress, Wrathscale Marauder | 1 110,68 108,62 113,72 107,72 115,66
 = naga 12 126,107 Wrathscale Shorestalker, Wrathscale Screamer
@@ -151,5 +162,6 @@
 = satyrrogue 8 46,126 Nazzivus Rogue, Nazzivus Satyr
 = satyrrogue 5 64,124 Nazzivus Rogue, Nazzivus Satyr
 = satyrrogue 5 51,56 Axxarien Shadowstalker, Axxarien Trickster
++ silithidwasp 3 101,118 Stinkhorn Striker | 1 101,117 100,122
 + treant 9 86,116 Corrupted Treant | 1 85,117 88,122 83,111 89,117 86,112
 = voidwalker 12 91,28 Void Anomaly
