@@ -128,3 +128,22 @@ From 183 pictures of the four zones. Models of their own in `scripts/blender/lm_
 | Azuremyst Isle | slate-blue firs far over your head, rose trees, grey-green rock, tall teal weed, violet crystal and hull off the ship; Ammen Vale carpeted in magenta and blue flowers | the same, the vale a country of its own |
 | Bloodmyst Isle | the same firs, some crimson, some bare; maroon rock, gold weed, red crystal under a burning sky; clean in the south-east | the same |
 | Plaguelands: The Scarlet Enclave | tall dark spruces bare to half their height, round green trees, golden grass, hay and pumpkins, grey rock; the Breach: burnt pines, toadstools, bones | olive turf with gold through it, brown lanes; the Breach's red-brown scorched earth |
+
+## Weather (2026-12-28)
+
+Steve: "There shouldn't be wind / sandstorm in Stonetalon Mountains. Take a look at which zones get which weather in real wow." Ours had gone by a zone's
+look, so every zone drawn with the red canyons' look had sandstorms, and every green one rain. Now each place has a row of its own (`WEATHER`, `src/ui/weather.ts`),
+from the list on warcraft.wiki.gg's "Weather effects" page, vanilla to Wrath; whatever isn't on that list has none.
+
+| Weather | Where |
+|---|---|
+| Rain | Arathi Highlands, Ashenvale, Azshara, Darkshore, Deadwind Pass, Desolace, Durotar, Duskwood, Dustwallow Marsh, Eastern Plaguelands, Elwynn Forest, Feralas, Hillsbrad Foothills, The Hinterlands, Loch Modan, Mulgore, Redridge Mountains, Silverpine Forest, Stranglethorn Vale, Teldrassil, Tirisfal Glades, Un'Goro Crater, Westfall, Wetlands; Zangarmarsh; Sholazar Basin; Orgrimmar, Thunder Bluff, Darnassus; Stratholme, Zul'Gurub, and Scarlet Monastery's graveyard, cloisters and gardens |
+| Snow | Alterac Mountains, Dun Morogh, Winterspring, Dragonblight, The Storm Peaks |
+| Sandstorms | Badlands, Silithus, Tanaris, the Ruins of Ahn'Qiraj and the open terrace of the Temple |
+| Arcane storms | Azuremyst Isle, Netherstorm |
+| Blood rain | Plaguelands: The Scarlet Enclave |
+| Lightning, with no rain | Blasted Lands |
+| None | Stonetalon Mountains, The Barrens, Thousand Needles, Felwood, Moonglade, Western Plaguelands, Searing Gorge, Burning Steppes, Swamp of Sorrows, Eversong Woods, Ghostlands, Bloodmyst Isle; the rest of Outland and Northrend; every other city and dungeon |
+
+Not as WoW: Stormwind has none (Steve: "It shouldn't rain in stormwind"). Left out: the rain in Dragonblight's Emerald Dragonshrine alone, and Freya's in Ulduar, which are a corner and a fight, not a place's weather.
+The falling flakes and drifting dust a zone always has are its air (`LOOKS`, `gfx.ts`), not weather.
