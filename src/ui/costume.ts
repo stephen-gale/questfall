@@ -120,13 +120,13 @@ function dyed(f: Figure, p: Person) {
       const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d')!; g.drawImage(img, 0, 0);
       const w = c.width / 8, h = c.height / 4, css = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
       if (p.hair !== undefined) { g.fillStyle = css(p.hair); g.fillRect(w, 0, w, h); if (BEARD.has(p.race)) g.fillRect(0, h * 3, w * 2, h); }
-      if (p.skin !== undefined) { g.fillStyle = css(p.skin); g.fillRect(0, 0, w, h); if (BROW.has(p.race)) g.fillRect(0, h * 3, w, h); }
+      if (p.skin !== undefined) { g.fillStyle = css(p.skin); g.fillRect(0, 0, w, h); if (BROW.has(p.race)) g.fillRect(0, h * 3, w, h); g.globalAlpha = 0.85; g.fillRect(w * 3, h * 3, w, h); g.globalAlpha = 1; }
       t = new THREE.CanvasTexture(c); t.flipY = src.flipY; t.colorSpace = src.colorSpace; t.magFilter = src.magFilter; t.minFilter = src.minFilter; t.wrapS = src.wrapS; t.wrapT = src.wrapT; dyes.set(key, t);
     }
     skin = t;
     const own = mat.clone(); own.map = t; own.userData.hair = mat.userData.hair; keepPaint(own); m.material = own; m.userData.dyed = true; f.materials.push(own);
   });
-  if (skin && p.skin !== undefined) for (const m of faces) if (!m.userData.dyed) { // (his painted face, brought to that skin)
-    const own = (m.material as THREE.MeshStandardMaterial).clone(); own.userData.face = { ...own.userData.face }; complexion(own, skin); keepPaint(own); m.material = own; m.userData.dyed = true; f.materials.push(own);
+  if (skin) for (const m of faces) if (!m.userData.dyed) { // (his painted face, brought to that skin, and its brows to his hair)
+    const own = (m.material as THREE.MeshStandardMaterial).clone(); own.userData.face = { ...own.userData.face }; if (p.skin !== undefined) complexion(own, skin); if (p.hair !== undefined) own.userData.face.brow = new THREE.Color(p.hair).toArray(); keepPaint(own); m.material = own; m.userData.dyed = true; f.materials.push(own);
   }
 }

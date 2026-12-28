@@ -26,6 +26,8 @@ export interface Lock {
 export interface Style {
   /** The cap's hairline, up from the head's middle (degrees): at the front, the temples (45), above the ears (85), behind them (120) and the nape; and how thick it lies. */
   cap?: readonly [front: number, temple: number, ear: number, behind: number, nape: number]; thick?: number;
+  /** Combed back: lying flat to a clean hairline. */
+  sleek?: true;
   /** Bald on top: how high the hair starts (degrees up), at the same places. */
   top?: readonly [number, number, number, number, number];
   /** Its hairline and lengths on his right, if not as his left's. */
@@ -60,27 +62,28 @@ const along = (five: readonly number[], round: number) => { const a = Math.abs((
 interface Made { pos: number[]; uv: number[]; run: number[]; index: number[] }
 /** The hair over the head, and what of it hangs. */
 function capOf(s: Skull, st: Style, m: Made) {
-  const T = st.thick ?? 0.05, S = 84, N = 11, H = st.hang ? 9 : 0, W = N + H + 1, first = m.pos.length / 3, p = new THREE.Vector3(), q = new THREE.Vector3();
+  const T = st.thick ?? 0.05, S = 84, N = 11, H = st.hang ? 9 : 0, W = N + H + 1, first = m.pos.length / 3, p = new THREE.Vector3(), q = new THREE.Vector3(), none: boolean[] = [];
   for (let layer = 0; layer < (H ? 2 : 1); layer++) for (let k = 0; k <= S; k++) {
-    const round = (k / S) * 360 - 180, line = round < 0 && st.right?.cap || st.cap!, lengths = round < 0 && st.right?.hang || st.hang, from = st.top ? along(st.top, round) + (wild(k) - 0.5) * 4 : 90, lock = Math.floor((k % S) / 3), mid = 1 - Math.abs(((k % S) % 3) - 1), foot = along(line, round) + (wild(lock) - 0.5) * 5 * (st.hang ? 0.4 : 1) + (mid - 0.5) * -3, len = lengths ? along(lengths, round) * (1 - (st.ends ?? 0.12) * wild(lock * 7 + 1) - (1 - mid) * 0.06) : 0;
+    const round = (k / S) * 360 - 180, line = round < 0 && st.right?.cap || st.cap!, lengths = round < 0 && st.right?.hang || st.hang, from = st.top ? along(st.top, round) + (wild(k) - 0.5) * 4 : 90, lock = Math.floor((k % S) / 3), mid = 1 - Math.abs(((k % S) % 3) - 1), low = along(line, round), falls = lengths ? along(lengths, round) : 0, raised = falls > 0.12 && Math.abs(round) > 95 ? Math.max(0, -12 - low) : 0, foot = low + raised + (st.sleek ? 0 : (wild(lock) - 0.5) * 5 * (st.hang ? 0.4 : 1) + (mid - 0.5) * -3), len = lengths ? (falls + raised * 0.0075) * (1 - (st.ends ?? 0.12) * wild(lock * 7 + 1) - (1 - mid) * 0.06) : 0;
+    none[k] = !!st.top && along(st.top, round) < low + 5;
     const parted = st.part === undefined ? 0 : Math.max(0, 1 - Math.abs(round - st.part) / 9);
     for (let i = 0; i < W; i++) {
       const t = Math.min(1, i / N), up = from - Math.max(0, from - foot) * t, lay = T * (0.82 + 0.18 * mid * t + 0.1 * (wild(lock * 3) - 0.5)) * (1 - 0.75 * parted * Math.min(1, t * 2));
-      const end = (len > 0.02 ? 1 : Math.sqrt(Math.max(0, 1 - t ** 7))) * (st.top ? Math.sqrt(Math.min(1, t * 4)) : 1); place(s, [round, up, lay * end - (1 - end) * 0.012], p);
+      const end = (len > 0.02 ? 1 : st.sleek ? 0.3 + 0.7 * Math.min(1, (1 - t) * 2.2) : Math.sqrt(Math.max(0, 1 - t ** 7))) * (st.top ? Math.sqrt(Math.min(1, t * 4)) : 1); place(s, [round, up, lay * end - (1 - end) * 0.012], p);
       let down = 0;
       if (i > N) { // (it hangs: straight down from the hairline, out over the shoulders)
         const f = (i - N) / H; down = len * f; const out = Math.hypot(p.x, p.z) || 1, keep = out + (st.flare ?? 0.02) * Math.min(1.6, down / 0.4) + 0.012 * mid * f; p.x *= keep / out; p.z *= keep / out; p.y -= down;
         // (kept off the head and neck it hangs by)
-        const u = Math.asin(Math.max(-1, Math.min(1, (p.y - s.mid) / Math.max(0.2, p.distanceTo(q.set(0, s.mid, 0)))))) / RAD, need = (reach(s, round, Math.max(-35, u)) + T * 0.8) * Math.cos(Math.max(-35, u) * RAD), now = Math.hypot(p.x, p.z); const clear = Math.max(need, p.y < 0.02 ? Math.min(0.62, 0.4 + (0.02 - p.y) * 0.7) * (Math.abs(round) > 95 ? 1 : 0.75) : 0); if (now < clear && len > 0.02) { p.x *= clear / now; p.z *= clear / now; }
+        const u = Math.asin(Math.max(-1, Math.min(1, (p.y - s.mid) / Math.max(0.2, p.distanceTo(q.set(0, s.mid, 0)))))) / RAD, need = (reach(s, round, Math.max(-35, u)) + T * 0.8) * Math.cos(Math.max(-35, u) * RAD), now = Math.hypot(p.x, p.z); const clear = Math.max(need, p.y < 0.02 ? Math.min(0.66, 0.46 + (0.02 - p.y) * 0.75) * (0.75 + 0.25 * Math.min(1, Math.max(0, (Math.abs(round) - 70) / 40))) : 0); if (now < clear && len > 0.02) { p.x *= clear / now; p.z *= clear / now; }
       }
       if (layer) { const o = Math.hypot(p.x, p.z), k2 = Math.max(0.5, (o - T * 0.55 * (1 - 0.7 * Math.max(0, (i - N) / (H || 1)))) / (o || 1)); p.x *= k2; p.z *= k2; }
       m.pos.push(p.x, p.y, p.z); m.uv.push(...HAIR);
-      const over = (90 - up) * RAD; m.run.push(Math.sin(round * RAD), Math.cos(round * RAD), over * 0.4 + down + 0.55, 2);
+      const over = (90 - up) * RAD; m.run.push(Math.sin(round * RAD), Math.cos(round * RAD), over * 0.4 + down + 0.55, 3);
     }
   }
   const half = (S + 1) * W, hangs = (k: number) => { const r = ((k + 0.5) / S) * 360 - 180; return along(r < 0 && st.right?.hang || st.hang!, r) > 0.02; };
   for (let k = 0; k < S; k++) for (let i = 0; i < W - 1; i++) {
-    const a = first + k * W + i, b = a + 1, c = a + W, d = c + 1; if (i >= N && !hangs(k)) continue;
+    const a = first + k * W + i, b = a + 1, c = a + W, d = c + 1; if (i >= N && !hangs(k) || none[k] && none[k + 1]) continue;
     m.index.push(a, b, c, b, d, c); if (H && i >= N - 1) m.index.push(half + a, half + c, half + b, half + b, half + c, half + d);
   }
   if (H) for (let k = 0; k < S; k++) { const a = first + k * W + W - 1, c = a + W; if (hangs(k)) m.index.push(a, half + a, c, c, half + a, half + c); }
@@ -118,7 +121,7 @@ function bandOf(s: Skull, b: NonNullable<Style['band']>, m: Made) {
   for (let i = 0; i < (b.stones ?? 0); i++) { const g = m.pos.length / 3, mid = place(s, [((i - (b.stones! - 1) / 2) * 15), b.front, off + 0.02]), r = 0.03 * (i === (b.stones! - 1) / 2 ? 1.35 : 1); for (let y = 0; y <= 5; y++) for (let x = 0; x <= 8; x++) { const e = (y / 5) * Math.PI, a = (x / 8) * Math.PI * 2; m.pos.push(mid.x + r * Math.sin(e) * Math.cos(a), mid.y + r * 1.2 * Math.cos(e), mid.z + r * Math.sin(e) * Math.sin(a)); m.uv.push(...STONE); m.run.push(0, 1, 0, 1); } for (let y = 0; y < 5; y++) for (let x = 0; x < 8; x++) { const a = g + y * 9 + x; m.index.push(a, a + 1, a + 9, a + 1, a + 10, a + 9); } }
 }
 /** A style made for this head, in a human head's measure. */
-function made(s: Skull, st: Style): Made {
+export function made(s: Skull, st: Style): Made {
   const m: Made = { pos: [], uv: [], run: [], index: [] }; let seed = 1;
   if (st.cap) capOf(s, st, m);
   for (const l of st.locks ?? []) { const n = l.to ? l.n ?? 2 : 1; for (let i = 0; i < n; i++) {
@@ -139,9 +142,11 @@ export function bared(m: THREE.SkinnedMesh, race: string, woman: boolean): THREE
   const from = m.geometry, had = bares.get(from); if (had) return had;
   const g = from.clone(), uv = g.getAttribute('uv'), p = g.getAttribute('position'), x = g.getIndex(), n = x ? x.count : p.count, at = (i: number) => (x ? x.getX(i) : i), keep: number[] = [], by = toHead(m), v = new THREE.Vector3();
   const beads = race === 'orc' || race === 'troll' || (race === 'tauren' && woman), old = !/^(orc|troll|tauren)$/.test(race);
+  // (its own skin where the painted face and the scalp lie over it, which came through them)
+  const s = skullOf(race, woman), covered = (i: number) => [0, 1, 2].every(k => { v.fromBufferAttribute(p, at(i + k)).applyMatrix4(by); if (v.y > 0.46 && Math.abs(v.x) < 0.3) return true; v.y -= s.mid; const r = v.length(), up = Math.asin(v.y / r) / RAD, round = Math.atan2(v.x, v.z) / RAD; return up > footOf(Math.abs(round)) + 6 && r < reach(s, round, up) + 0.035; });
   for (let i = 0; i < n; i += 3) {
-    const a = at(i), cx = Math.floor(uv.getX(a) * 8), cy = Math.floor(uv.getY(a) * 4), y = v.fromBufferAttribute(p, a).applyMatrix4(by).y;
-    if (cy === 0 && cx === 1 || beads && cy === 3 && cx === 2 || old && cy === 0 && cx === 2 || old && cy === 0 && cx === 0 && [0, 1, 2].every(k => { v.fromBufferAttribute(p, at(i + k)).applyMatrix4(by); return v.z > 0.28 && v.y > 0.5; }) || y > 9) continue;
+    const a = at(i), cx = Math.floor(uv.getX(a) * 8), cy = Math.floor(uv.getY(a) * 4);
+    if ([0, 1, 2].some(k => Math.floor(uv.getX(at(i + k)) * 8) === 1 && Math.floor(uv.getY(at(i + k)) * 4) === 0) || beads && cy === 3 && cx === 2 || old && cy === 0 && cx === 2 || old && cy === 0 && cx === 0 && [0, 1, 2].every(k => { v.fromBufferAttribute(p, at(i + k)).applyMatrix4(by); return v.z > 0.28 && v.y > 0.5; }) || old && covered(i)) continue;
     keep.push(a, at(i + 1), at(i + 2));
   }
   g.setIndex(keep); bares.set(from, g); return g;
@@ -159,13 +164,23 @@ export function dressHair(f: Figure, race: string, woman: boolean, style: Style 
     const from = m.material as THREE.MeshStandardMaterial, mat = from.clone(); mat.userData.hair = true; mat.side = THREE.DoubleSide; keepPaint(mat); f.materials.push(mat);
     const mesh = new THREE.SkinnedMesh(g, mat); mesh.name = name; mesh.bind(m.skeleton, m.bindMatrix); mesh.position.copy(m.position); mesh.quaternion.copy(m.quaternion); mesh.scale.copy(m.scale); mesh.castShadow = true; mesh.frustumCulled = m.frustumCulled; m.parent!.add(mesh); return mesh;
   };
-  if (!/^(orc|troll|tauren)$/.test(race)) add(scalp(s), 'Scalp');
+  if (!/^(orc|troll|tauren)$/.test(race)) { const key = `${race}${woman}`; let skin = scalps.get(key); if (!skin) scalps.set(key, skin = scalp(s, f.body.getObjectByName('Face') as THREE.SkinnedMesh | undefined)); add(skin, 'Scalp'); }
   if (style) add(made(s, style), 'Hairdo');
 }
-/** Skin over the top, back and sides of a head that had none under its hair. */
-function scalp(s: Skull): Made {
-  const m: Made = { pos: [], uv: [], run: [], index: [] }, S = 48, N = 20, p = new THREE.Vector3();
-  for (let i = 0; i <= N; i++) for (let k = 0; k <= S; k++) { const round = (k / S) * 360 - 180, a = Math.abs(round), foot = a < 70 ? 30 : a < 100 ? 30 - (a - 70) * 1.5 : -15 - (a - 100) * 0.35; place(s, [round, 90 - (90 - foot) * (i / N), a < 75 && 90 - (90 - foot) * (i / N) < 62 ? -0.035 : -0.008], p); m.pos.push(p.x, p.y, p.z); m.uv.push(...SKIN); m.run.push(0, 1, 0, 1); }
+/** Skin over the top, back and sides of a head that had none under its hair: it runs on from the painted face's own edge, and dips under it. */
+const footOf = (a: number) => (a < 60 ? 30 : a < 90 ? 30 - (a - 60) * 2.1 : -33 - (a - 90) * 0.13);
+const scalps = new Map<string, Made>();
+function scalp(s: Skull, face?: THREE.SkinnedMesh): Made {
+  const m: Made = { pos: [], uv: [], run: [], index: [] }, S = 72, N = 30, p = new THREE.Vector3(), edge: number[][] = [], within = new Map<number, number>(), cell = (x: number, y: number, z: number) => Math.round((Math.atan2(x, z) / RAD) / 6) * 100 + Math.round(Math.asin(y) / RAD / 6);
+  if (face) { // (its grid of points: which way each lies, and the outermost of them)
+    const at = face.geometry.getAttribute('position'), uv = face.geometry.getAttribute('uv'), by = toHead(face);
+    for (let i = 0; i < at.count; i++) { p.fromBufferAttribute(at, i).applyMatrix4(by); p.y -= s.mid; const r = p.length(), u = uv.getX(i), v = uv.getY(i); p.divideScalar(r); { const c = cell(p.x, p.y, p.z); within.set(c, Math.min(within.get(c) ?? 9, r)); } if (u < 0.001 || u > 0.999 || v < 0.001 || v > 0.999) edge.push([p.x, p.y, p.z, r]); }
+  }
+  for (let i = 0; i <= N; i++) for (let k = 0; k <= S; k++) {
+    const round = (k / S) * 360 - 180, a = Math.abs(round), foot = footOf(a), up = 90 - (90 - foot) * (i / N); let r = reach(s, round, up) - 0.008; place(s, [round, up, -reach(s, round, up) + 1], p); p.y -= s.mid;
+    if (edge.length) { let best = -2, rim = r, ahead = 0; for (const e of edge) { const d = p.x * e[0] + p.y * e[1] + p.z * e[2]; if (d > best) { best = d; rim = e[3]; ahead = e[2]; } } const off = Math.acos(Math.min(1, best)) / RAD, k = Math.min(1, off / 24); const under = p.z > ahead ? within.get(cell(p.x, p.y, p.z)) : undefined; r = under !== undefined ? Math.min(under, rim) - Math.min(0.07, 0.008 + off * 0.01) : rim - 0.008 + (r + 0.008 - rim) * k * k * (3 - 2 * k); }
+    p.multiplyScalar(r); m.pos.push(p.x, p.y + s.mid, p.z); m.uv.push(...SKIN); m.run.push(0, 1, 0, 1);
+  }
   for (let i = 0; i < N; i++) for (let k = 0; k < S; k++) { const a = i * (S + 1) + k, b = a + 1, c = a + S + 1, d = c + 1; m.index.push(a, c, b, b, c, d); }
   return m;
 }
