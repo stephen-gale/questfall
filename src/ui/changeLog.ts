@@ -12,7 +12,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Dungeons show their whole map, and exploring them no longer counts towards completing one',
     'Quests send you to your trainer only after four levels without a visit',
     'Capes ripple as you run, and big hits rock mobs where they stand, not out of reach',
-    'Debuffs grow and shake when they\'re about to end, then drop away',
+    'Slice and Dice lasts 40 attacks; debuffs and counted buffs shake when nearly over',
   ] },
   { day: '2026-12-27', lines: [
     'Helms and plate reshaped to fit, a new Battlegear of Wrath helm, and a grander level up',

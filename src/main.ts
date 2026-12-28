@@ -15,7 +15,7 @@ import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleIn, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
 import { mightOf, debuffTime, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, raresUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questSpots, questWay, questDef, step, townOf } from './engine/sim';
-import { DebuffRow, type Debuffed } from './ui/debuffRow';
+import { DebuffRow, runningOut, type Debuffed } from './ui/debuffRow';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, sceneKind, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { CITIES, CITY_LABEL, cityName, cityOf, cityless, homeSide, seedFor, sideOf, type City } from './engine/sides';
@@ -65,7 +65,7 @@ import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigsOf, hallOf, popsOf, slotSkill
 import { hintDue, keepHints, loadHints, runOn, type HintId, type Straight } from './ui/hints';
 import { SLOTS_HELD, loadoutOf, setFor, withSkill, type Loadout } from './ui/loadout';
 import { LOCAL_NAMES } from './ui/localNames';
-import { IDENTITY, SYNERGY, ownBleed, SKILLS, skillOf, type GroundDef, type Skill } from './engine/skills';
+import { IDENTITY, lastFew, SYNERGY, ownBleed, SKILLS, skillOf, type GroundDef, type Skill } from './engine/skills';
 import { setsWorn } from './ui/gearLook';
 import { biteOf, drawBite } from './ui/bite';
 import { fetchWorn } from './ui/tierSets';
@@ -577,7 +577,7 @@ async function start() {
     if (k.slow) out.push(`Slows ${k.damage && k.radius ? 'them' : who} for ${secs(k.slow)} sec.`);
     if (k.heal) out.push(`${pc(k.heal)} of your health back.`);
     if (k.guard) out.push(`Takes up to ${pc(k.guard)} of your health in damage. Lasts until broken.`);
-    if (k.quick) out.push(`Auto attacks ${pc(k.quick.haste)} faster for ${secs(k.quick.time)} sec.`);
+    if (k.quick) out.push(`Your next ${k.quick.n} auto attacks come ${pc(k.quick.haste)} faster. Lasts until used.`);
     if (k.poison) out.push(`Your next ${k.poison.n} auto attacks deal ${pc(k.poison.bonus)} more damage. Lasts until used.`);
     if (k.vanish) out.push(`Lasts ${secs(k.vanish)} sec. Ambush is ready at once.`);
     if (k.next) out.push(`Your next ${k.next.n} auto attacks deal ${pc(k.next.bonus)} more damage. Lasts until used.`);
@@ -3303,9 +3303,10 @@ async function start() {
       const full = m0.cooldown(id), left = chargesLeft(p, m0, id), most = m0.charges(id);
       const cd = left || !full ? 0 : cooling(p, id) / full - (most - 1); // (with a charge left it's ready)
       if (most > 1) b.dataset.n = String(left);
-      else if (sk?.poison) b.dataset.n = String(p.poison ?? ''); // (blows left of it)
-      else if (sk?.quick) b.dataset.n = String(p.quick ? Math.ceil(p.quick.time) : ''); // (seconds left of it)
-      else if (sk?.next || sk?.petNext) b.dataset.n = String((sk.next ? p.boost?.id === id ? p.boost.n : 0 : state.pet?.boost?.n) || ''); // (blows left of it)
+      else if (sk?.poison || sk?.quick || sk?.next || sk?.petNext) { // (blows left of it; its last few shake it, one by one)
+        const n = (sk.poison ? p.poison : sk.quick ? p.quick?.n : sk.next ? p.boost?.id === id ? p.boost.n : 0 : state.pet?.boost?.n) ?? 0, had = Number(b.dataset.n || 0);
+        if (n !== had) { b.dataset.n = String(n || ''); if (n < had && n < lastFew((sk.poison ?? sk.quick ?? sk.next ?? sk.petNext)!.n)) runningOut(b); }
+      }
       // (The global cooldown: a lighter sweep, the icon left bright, so a move with a cooldown of its own still to run stands out.)
       const gcd = OFF_GCD.includes(base) || !pause ? 0 : p.gcd / pause, own = cd > 0 && cd * full > gcd * pause;
       b.style.setProperty('--cd', String(Math.ceil((own ? cd : gcd) * 180) / 180)); // (in steps of 2°: painted afresh each time it moves)

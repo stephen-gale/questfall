@@ -1633,7 +1633,6 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   if ((p.overpowerT > 0 || p.rapidT > 0) && !s.enemies.some(e => alive(e) && hostile(e))) { p.overpowerT = 0; p.rapidT = 0; }
   if (p.saved && !s.enemies.some(e => alive(e) && hostile(e))) p.saved = undefined;
   // Timers: the swing timers, the GCD and cooldowns run all the time.
-  if (p.quick && (p.quick.time -= TICK) <= 0) p.quick = undefined;
   if (p.unseen && (p.unseen -= TICK) <= 0) found(s);
   p.swingT = Math.max(0, p.swingT - TICK); p.offT = Math.max(0, p.offT - TICK); p.shotT = Math.max(0, (p.shotT ?? 0) - TICK); p.trapCd = Math.max(0, (p.trapCd ?? 0) - TICK);
   if (p.cds) for (const k of Object.keys(p.cds) as AbilityId[]) if ((p.cds[k]! -= TICK) <= 0) delete p.cds[k];
@@ -1801,13 +1800,14 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   if (!archer && p.auto && tgt && !p.unseen && (p.action.kind === 'none' || through) && inReach(tgt) && !fleeing(s, tgt)) {
     const off = mm.offTime > 0 && p.offT <= 0 && p.swingT > TICK * 4, again = (h: 'main' | 'off') => mm.again[h] > 0 && rnd(s) < mm.again[h]; // (a fist weapon's: that hand's next blow comes straight after)
     if (through) {
-      if (p.swingT <= 0) { p.swingT = again('main') ? 0 : mm.swingTime; autoHit(s, p, tgt, 'main', 'auto', ev); }
-      else if (off) { p.offT = again('off') ? 0 : mm.offTime; autoHit(s, p, tgt, 'off', 'auto', ev); }
+      if (p.swingT <= 0) { p.swingT = again('main') ? 0 : mm.swingTime; swung(p); autoHit(s, p, tgt, 'main', 'auto', ev); }
+      else if (off) { p.offT = again('off') ? 0 : mm.offTime; swung(p); autoHit(s, p, tgt, 'off', 'auto', ev); }
     } else if (p.swingT <= 0 || off) {
       const hand = off ? 'off' : 'main', w = 'auto' as const;
       if (!moving) p.facing = angleOf(sub(tgt.pos, p.pos));
       p.action = { kind: 'swing', hand, t: 0, target: tgt.id, hit: false, with: w, n: p.swings++ };
       if (hand === 'main') p.swingT = again('main') ? 0 : mm.swingTime; else p.offT = again('off') ? 0 : mm.offTime;
+      swung(p);
       ev.push({ type: 'swing', step: p.swings, hand, with: w });
     }
   }
@@ -2062,7 +2062,9 @@ export const chargesLeft = (p: Player, mm: ReturnType<typeof mods>, id: AbilityI
 const readyIn = (p: Player, mm: ReturnType<typeof mods>, id: AbilityId, t: number): boolean => { const cd = mm.cooldown(id); return !cd || Math.ceil((cooling(p, id) - t) / cd - 1e-6) < mm.charges(id); };
 const ready = (s: State, mm: ReturnType<typeof mods>, id: AbilityId) => chargesLeft(s.player, mm, id) > 0;
 
-/** What your next auto attack is worth (Skill.next: Slice and Dice, Power Infusion), one of them spent. */
+/** An auto attack made: one of Slice and Dice's spent (Skill.quick), whether it lands or not. */
+function swung(p: Player) { if (p.quick && --p.quick.n <= 0) p.quick = undefined; }
+/** What your next auto attack is worth (Skill.next: Power Infusion, Windfury), one of them spent. */
 function boosted(p: Player) {
   const b = p.boost;
   if (!b) return 1;
