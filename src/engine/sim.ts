@@ -13,7 +13,7 @@ import {
   RAMP, ZONE_TOP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
   BOSS_CLASS,
-  PROFESSIONS, PROC_STUN, ENRAGE, FLURRY, WOUND } from './tuning';
+  PROFESSIONS, TRAINER_CALL, PROC_STUN, ENRAGE, FLURRY, WOUND } from './tuning';
 import { GUARDIANS, guardianIn, movesFor } from './guardians';
 import { ZONE_RARES, rareNamed, rareType, type ZoneRare } from './rares';
 import { rankAt, rankName, rollRival, typeOfRival } from './rivals';
@@ -23,7 +23,7 @@ import { contactAt, destFor, layNodes } from './errands';
 import { markMobs, type MarkKind } from './landmarks';
 import { gatherSpots } from './gather';
 import { leavings, mat, tierHere, type Mats } from './professions';
-import { allFx, freed, readies, pointsAt, talentBonuses, TALENT_LEVEL, EASY, crushing, glancing, hitTable, outgrownXp, MOB, MAX_LEVEL, QUESTS, XP, killPay, killQuest, type QuestDef, type QuestId, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, validTalents, xpToNext, type Build } from './talents';
+import { allFx, freed, readies, talentBonuses, EASY, crushing, glancing, hitTable, outgrownXp, MOB, MAX_LEVEL, QUESTS, XP, killPay, killQuest, type QuestDef, type QuestId, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, validTalents, xpToNext, type Build } from './talents';
 import { SET_PULL, setBonusesOf, type SetBonus } from './sets';
 import { holds, hasSet, BASE_OF, EPIC, LOOT, isCaster, epicItem, heldBracket, SETS, type ItemKind, pieceKey, setTier, type Item, type SetTier, gearFxOf, isRanged, kitOf, rollItem, styleIn, stylesOf, usable } from './loot';
 import { along, detour, route, townWay, wayRound } from './nav';
@@ -216,7 +216,7 @@ export function carryOver(fresh: State, old: Partial<State>): State {
   keep(() => { if (typeof old.risen === 'number' && old.risen >= 0 && old.risen < WAKING.quests.length) s.risen = Math.floor(old.risen); });
   // (Mid-way through the start they had before the Enclave, in Deadwind Pass: woken again, at Acherus.)
   keep(() => { if (s.risen !== undefined && s.givers[0]?.quest !== WAKING.quests[s.risen]) wake(s); });
-  keep(() => { if (old.sets) s.sets = num(old.sets, 0); if (old.opened) s.opened = true; if (old.took && (ZONES as string[]).includes(old.took)) s.took = old.took; });
+  keep(() => { if (old.sets) s.sets = num(old.sets, 0); if (old.trainerAt) s.trainerAt = num(old.trainerAt, s.level); if (old.opened) s.opened = true; if (old.took && (ZONES as string[]).includes(old.took)) s.took = old.took; });
   keep(() => {
     const r = old.rift;
     // (One from before the road, by a rift's number, is the step it's at.)
@@ -484,6 +484,7 @@ export function stockBoard(s: State, k: ZoneKind) {
  *  your side (Steve 2026-12-25); the board where you are filled if it's bare. */
 export function tidyBounties(s: State) {
   const n = new Map<ZoneKind, number>(), side = sideOf(s.townSeed);
+  if (s.sets) s.trainerAt ??= s.level; // (a save from before it was kept: counted from now)
   s.givers = s.givers.filter(g => {
     if (g.risen || isErrand(g.quest) && g.where === 'town') return true;
     if (g.where === 'town' || !hasQuests(g.where) || !questsFor(g.where, side) || !QUESTS.some(q => q.id === g.quest && BOUNTY.kinds.includes(q.kind))) return false;
@@ -519,9 +520,8 @@ function handInBounties(s: State, ev: GameEvent[], bagFull = false, only?: Quest
   for (let n = 0; n < BOUNTY.cache; n++) { dropItem(s, { x: at.x + BOUNTY.drop, z: at.z + 1 }, ev, BOUNTY.blue, false, false, undefined, true); Object.assign(s.loot[s.loot.length - 1], { lie: BOUNTY.lie, near: true }); } // (near: yours once its moment's up, wherever you've gone: the arrow leads off the other way)
   s.givers = s.givers.filter(g => g.where !== k);
   // Something to do in the city, kept in the log till you're next there (Steve 2026-12-20): after the first set, a visit to
-  // your trainer; from level 10 with a talent point unspent, to spend it there; the bag full, to the market.
-  const spent = Object.values(s.talents ?? {}).reduce((a, b) => a + b, 0);
-  const errands: QuestId[] = [...(!s.sets || newMove(s) ? ['trainer' as const] : s.level >= TALENT_LEVEL && spent < pointsAt(s.level) ? ['talents' as const] : []), ...(bagFull ? ['market' as const] : [])];
+  // your trainer, then only once you've gone TRAINER_CALL levels without one (Steve 2026-12-28); the bag full, to the market.
+  const errands: QuestId[] = [...(!s.sets || s.level - (s.trainerAt ?? s.level) >= TRAINER_CALL ? ['trainer' as const] : []), ...(bagFull ? ['market' as const] : [])];
   s.sets = (s.sets ?? 0) + 1;
   for (const quest of errands) if (!s.givers.some(g => g.quest === quest)) s.givers.push({ quest, have: 1, status: 'done', at: 0, where: 'town', step: 1 });
   s.hereQuests = s.hereQuests?.slice(-2 * BOUNTY.board); // (all but the last two sets may come up again)
@@ -534,11 +534,12 @@ function settle(s: State, ev: GameEvent[]) {
   gainXp(s, Math.round(QUEST.xp * mobScale(s.level).xp * (o.quests / QUEST.bonus + (o.set ? BOUNTY.xp : 0))), s.player.pos, ev, true);
   if (o.set) { dropItem(s, { ...s.player.pos }, ev, BOUNTY.blue, false, false, undefined, true); Object.assign(s.loot[s.loot.length - 1], { lie: BOUNTY.lie, near: true }); }
 }
-/** Last Stand's errands in the city (`talents`: spend a talent point; `market`: sell, the bag full), done on opening the building. */
-export const isErrand = (q: QuestId) => q === 'trainer' || q === 'talents' || q === 'market';
+/** Last Stand's errands in the city (`trainer`: learn what's new; `market`: sell, the bag full), done on opening the building. */
+export const isErrand = (q: QuestId) => q === 'trainer' || q === 'market';
 /** You opened your trainer's building or the market: the errand there done. */
 function visited(s: State, where: 'trainer' | 'market') {
-  s.givers = s.givers.filter(g => !(where === 'trainer' ? g.quest === 'trainer' || g.quest === 'talents' : g.quest === 'market'));
+  if (where === 'trainer') s.trainerAt = s.level;
+  s.givers = s.givers.filter(g => g.quest !== where);
 }
 
 /** A quest for one of a zone's givers: one it holds the mobs for that the givers haven't given since the quests came
@@ -893,11 +894,12 @@ export const exploredIn = (s: State, k: ZoneKind): number[] => s.recent.places?.
 
 /** Exploring (explore.ts): walking into a place of the zone not yet found shows it on the map for good (Steve
  *  2026-12-17: "Zone map stays grey until you've explored parts of it like in wow") and brings up "Discovered: [its
- *  name]" with some XP. Every place found: the zone explored. Looked at four times a second. */
+ *  name]" with some XP. Every place found: the zone explored. Looked at four times a second.
+ *  Never in a dungeon or raid: its whole map shows from the start (Steve 2026-12-28). */
 function updateDiscover(s: State, ev: GameEvent[]) {
   if (s.tick % 15) return;
   const z = zone(s.worldSeed);
-  if (z.kind === 'town') return;
+  if (z.kind === 'town' || isRift(z.kind)) return;
   const places = placesOf(z);
   if (!places.length) return;
   const all = s.recent.places ??= {}, areas = all[z.kind] ??= [];

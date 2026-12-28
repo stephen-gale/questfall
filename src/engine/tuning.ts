@@ -391,6 +391,8 @@ export const PASSIVES = {
 /** The passives are bought at the class trainer like any ability (Steve 2026-12-21: "nothing auto acquired"), all but
  *  Summon Demon, the Warlock's from level 1 as Charge is the Warrior's. */
 export const OWN_PLACE: readonly AbilityId[] = ['demon'];
+/** How many levels you go without seeing your trainer before a visit goes in your quests (Steve 2026-12-28: "We shouldn't nudge players every level"). */
+export const TRAINER_CALL = 4;
 /** Everything a class's trainer teaches: its abilities, then its passives. */
 export const TRAINED = (cls: keyof typeof CLASS_ABILITIES): AbilityId[] => [...CLASS_ABILITIES[cls], ...PASSIVES[cls].filter(id => !OWN_PLACE.includes(id))];
 // (Every pop-up, the interrupts too, is free, so what pops up can always be used: Steve 2026-12-23.)
