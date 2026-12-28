@@ -21,7 +21,9 @@ export interface Lock {
   /** Turned edge on: a crest's. `braid`: plaited. `rag`: how unevenly long a row is (0.15). */
   edge?: true; braid?: true; rag?: number;
   /** Not hair but horn: a Draenei man's brow, which grows with the style. */
-  skin?: true;
+  skin?: true; horn?: true; gold?: true;
+  /** Its places are across, up and forward of the head's own middle line, for what stands clear of it. */
+  clear?: true;
 }
 export interface Style {
   /** The cap's hairline, up from the head's middle (degrees): at the front, the temples (45), above the ears (85), behind them (120) and the nape; and how thick it lies. */
@@ -40,12 +42,12 @@ export interface Style {
   /** Knots and buns: where, how big, how flat (1: round). */
   knots?: readonly { at: At; r: number; flat?: number; both?: true }[];
   /** Ties: where, how big round, `way` the hair runs through it (from this place toward that). */
-  ties?: readonly { at: At; way: At; r: number; both?: true; gold?: true }[];
-  /** A band round the head: how high it runs before and behind, how broad, and how many stones are set in its front. */
-  band?: { front: number; back: number; w: number; off?: number; gold?: true; stones?: number };
+  ties?: readonly { at: At; way: At; r: number; clear?: true; both?: true; gold?: true; dye?: number }[];
+  /** A band round the head: how high it runs before and behind, how broad, how many stones are set in its front, and the colours of its cloth and of them. */
+  band?: { front: number; back: number; w: number; off?: number; gold?: true; stones?: number; dye?: number; gem?: number };
 }
 
-const RAD = Math.PI / 180, HAIR: [number, number] = [0.1875, 0.1], TIE: [number, number] = [0.3125, 0.8], GOLD: [number, number] = [0.3125, 0.9], SKIN: [number, number] = [0.05, 0.08], STONE: [number, number] = [0.44, 0.2];
+const RAD = Math.PI / 180, HAIR: [number, number] = [0.1875, 0.1], TIE: [number, number] = [0.3125, 0.8], GOLD: [number, number] = [0.3125, 0.9], SKIN: [number, number] = [0.05, 0.08], HORN: [number, number] = [0.8125, 0.875];
 /** How far the head goes from its middle each way, by race and sex: `SKULLS` has a row every 10 degrees up from -60, a column every 15 round to the back. */
 export interface Skull { mid: number; r: readonly number[] }
 export const ROWS = 16, COLS = 13;
@@ -59,7 +61,11 @@ const STOPS = [0, 45, 85, 120, 180];
 /** Between the five places of a hairline or its lengths. */
 const along = (five: readonly number[], round: number) => { const a = Math.abs(((round + 540) % 360) - 180); let i = 0; while (i < 3 && a > STOPS[i + 1]) i++; const t = Math.min(1, (a - STOPS[i]) / (STOPS[i + 1] - STOPS[i])), k = t * t * (3 - 2 * t); return five[i] * (1 - k) + five[i + 1] * k; };
 
-interface Made { pos: number[]; uv: number[]; run: number[]; index: number[] }
+/** Where the collar behind stands high or wide: its top, and how far back it reaches. */
+const COLLAR: Record<string, readonly [top: number, reach: number]> = { draenei_m: [0.16, 0.74], troll_m: [0.12, 0.62], troll_f: [-0.02, 0.66] };
+let collar: readonly [number, number] = [0.02, 0.46];
+
+interface Made { pos: number[]; uv: number[]; run: number[]; index: number[]; dyes: [from: number, to: number, colour: number][] }
 /** The hair over the head, and what of it hangs. */
 function capOf(s: Skull, st: Style, m: Made) {
   const T = st.thick ?? 0.05, S = 84, N = 11, H = st.hang ? 9 : 0, W = N + H + 1, first = m.pos.length / 3, p = new THREE.Vector3(), q = new THREE.Vector3(), none: boolean[] = [];
@@ -74,7 +80,7 @@ function capOf(s: Skull, st: Style, m: Made) {
       if (i > N) { // (it hangs: straight down from the hairline, out over the shoulders)
         const f = (i - N) / H; down = len * f; const out = Math.hypot(p.x, p.z) || 1, keep = out + (st.flare ?? 0.02) * Math.min(1.6, down / 0.4) + 0.012 * mid * f; p.x *= keep / out; p.z *= keep / out; p.y -= down;
         // (kept off the head and neck it hangs by)
-        const u = Math.asin(Math.max(-1, Math.min(1, (p.y - s.mid) / Math.max(0.2, p.distanceTo(q.set(0, s.mid, 0)))))) / RAD, need = (reach(s, round, Math.max(-35, u)) + T * 0.8) * Math.cos(Math.max(-35, u) * RAD), now = Math.hypot(p.x, p.z); const clear = Math.max(need, p.y < 0.02 ? Math.min(0.66, 0.46 + (0.02 - p.y) * 0.75) * (0.75 + 0.25 * Math.min(1, Math.max(0, (Math.abs(round) - 70) / 40))) : 0); if (now < clear && len > 0.02) { p.x *= clear / now; p.z *= clear / now; }
+        const u = Math.asin(Math.max(-1, Math.min(1, (p.y - s.mid) / Math.max(0.2, p.distanceTo(q.set(0, s.mid, 0)))))) / RAD, need = (reach(s, round, Math.max(-35, u)) + T * 0.8) * Math.cos(Math.max(-35, u) * RAD), now = Math.hypot(p.x, p.z); const clear = Math.max(need, p.y < collar[0] ? Math.min(Math.max(0.66, collar[1] + 0.12), collar[1] + (collar[0] - p.y) * 0.75) * (0.75 + 0.25 * Math.min(1, Math.max(0, (Math.abs(round) - 70) / 40))) : 0); if (now < clear && len > 0.02) { p.x *= clear / now; p.z *= clear / now; }
       }
       if (layer) { const o = Math.hypot(p.x, p.z), k2 = Math.max(0.5, (o - T * 0.55 * (1 - 0.7 * Math.max(0, (i - N) / (H || 1)))) / (o || 1)); p.x *= k2; p.z *= k2; }
       m.pos.push(p.x, p.y, p.z); m.uv.push(...HAIR);
@@ -90,8 +96,8 @@ function capOf(s: Skull, st: Style, m: Made) {
 }
 /** One lock along its way: a flattened strand, or a plait. */
 function lockOf(s: Skull, way: readonly At[], l: Lock, m: Made, side: number, seed: number) {
-  const paint = l.skin ? SKIN : HAIR;
-  const line = new THREE.CatmullRomCurve3(way.map(a => { const v = place(s, a); v.x *= side; return v; }), false, 'centripetal'), long = line.getLength(), N = l.braid ? Math.max(10, Math.round(long / 0.028)) : Math.max(6, Math.min(14, Math.round(long / 0.05))), S = l.braid ? 8 : 6, first = m.pos.length / 3;
+  const paint = l.skin ? SKIN : l.horn ? HORN : l.gold ? GOLD : HAIR;
+  const line = new THREE.CatmullRomCurve3(way.map(a => { const v = l.clear ? new THREE.Vector3(...a) : place(s, a); v.x *= side; return v; }), false, 'centripetal'), long = line.getLength(), N = l.braid ? Math.max(10, Math.round(long / 0.028)) : Math.max(6, Math.min(14, Math.round(long / 0.05))), S = l.braid ? 8 : 6, first = m.pos.length / 3;
   const mid = new THREE.Vector3(0, s.mid, 0), p = new THREE.Vector3(), d = new THREE.Vector3(), out = new THREE.Vector3(), flat = new THREE.Vector3(), q = new THREE.Vector3(), was = new THREE.Vector3(); const thick = l.d ?? (l.braid ? 0.85 : 0.42), tip = l.tip ?? (l.braid ? 0.45 : 0), root = l.root ?? 0.75;
   for (let i = 0; i <= N; i++) {
     const t = i / N; line.getPoint(t, p); line.getTangent(t, d); out.copy(p).sub(mid); if (l.edge) { out.set(side, 0, 0); } out.addScaledVector(d, -d.dot(out)); if (out.lengthSq() < 1e-4) { out.copy(was); if (!i) out.set(0, 0, 1).addScaledVector(d, -d.z); } out.normalize(); if (i && out.dot(was) < 0.3 && !l.edge) out.lerp(was, 0.7).addScaledVector(d, -d.dot(out)).normalize(); was.copy(out); flat.crossVectors(d, out).normalize();
@@ -108,28 +114,31 @@ function knotOf(s: Skull, at: At, r: number, flat: number, m: Made, side: number
   for (let i = 0; i <= N; i++) for (let k = 0; k <= S; k++) { const b = (i / N) * Math.PI, a = (k / S) * Math.PI * 2, w = r * Math.sin(b) * (1 + 0.07 * Math.sin(a * 3 + b * 5)), h = r * flat * Math.cos(b); const p = mid.clone().addScaledVector(e, Math.cos(a) * w).addScaledVector(f, Math.sin(a) * w).addScaledVector(out, h); m.pos.push(p.x, p.y, p.z); m.uv.push(...HAIR); m.run.push(Math.sin(b * 2), Math.cos(b * 2), a * 0.12 + b * 0.1, 2); }
   for (let i = 0; i < N; i++) for (let k = 0; k < S; k++) { const a = first + i * (S + 1) + k, b = a + 1, c = a + S + 1, d = c + 1; m.index.push(a, c, b, b, c, d); }
 }
-function tieOf(s: Skull, at: At, way: At, r: number, gold: boolean, m: Made, side: number) {
-  const a = place(s, at), d = place(s, way).sub(a).normalize(); a.x *= side; d.x *= side; const e = new THREE.Vector3(1, 0, 0).addScaledVector(d, -d.x); if (e.lengthSq() < 0.1) e.set(0, 0, 1).addScaledVector(d, -d.z); e.normalize(); const f = new THREE.Vector3().crossVectors(d, e), first = m.pos.length / 3, S = 14, N = 6;
-  for (let i = 0; i <= N; i++) for (let k = 0; k <= S; k++) { const b = (i / N) * Math.PI * 2, t = (k / S) * Math.PI * 2, w = r + r * 0.28 * Math.cos(b), h = r * 0.36 * Math.sin(b), p = a.clone().addScaledVector(e, Math.cos(t) * w).addScaledVector(f, Math.sin(t) * w).addScaledVector(d, h); m.pos.push(p.x, p.y, p.z); m.uv.push((gold ? GOLD : TIE)[0], (gold ? GOLD : TIE)[1] + 0.03 * Math.cos(b)); m.run.push(0, 1, 0, 1); }
+function tieOf(s: Skull, at: At, way: At, r: number, clear: boolean, of: [number, number], m: Made, side: number, dye?: number) {
+  const a = clear ? new THREE.Vector3(...at) : place(s, at), d = (clear ? new THREE.Vector3(...way) : place(s, way)).sub(a).normalize(); a.x *= side; d.x *= side; const e = new THREE.Vector3(1, 0, 0).addScaledVector(d, -d.x); if (e.lengthSq() < 0.1) e.set(0, 0, 1).addScaledVector(d, -d.z); e.normalize(); const f = new THREE.Vector3().crossVectors(d, e), first = m.pos.length / 3, S = 14, N = 6;
+  for (let i = 0; i <= N; i++) for (let k = 0; k <= S; k++) { const b = (i / N) * Math.PI * 2, t = (k / S) * Math.PI * 2, w = r + r * 0.28 * Math.cos(b), h = r * 0.36 * Math.sin(b), p = a.clone().addScaledVector(e, Math.cos(t) * w).addScaledVector(f, Math.sin(t) * w).addScaledVector(d, h); m.pos.push(p.x, p.y, p.z); m.uv.push(of[0], of[1] + 0.03 * Math.cos(b)); m.run.push(0, 1, 0, 1); }
+  if (dye !== undefined) m.dyes.push([first, m.pos.length / 3, dye]);
   for (let i = 0; i < N; i++) for (let k = 0; k < S; k++) { const u = first + i * (S + 1) + k, b = u + 1, c = u + S + 1, g = c + 1; m.index.push(u, c, b, b, c, g); }
 }
 /** A band round the head, and its stones. */
 function bandOf(s: Skull, b: NonNullable<Style['band']>, m: Made) {
   const first = m.pos.length / 3, S = 48, N = 6, off = b.off ?? 0.07, at = b.gold ? GOLD : TIE;
-  for (let k = 0; k <= S; k++) { const round = (k / S) * 360 - 180, t = (1 - Math.cos(round * RAD)) / 2, up = b.front + (b.back - b.front) * t; for (let i = 0; i <= N; i++) { const f = (i / N) * 2 - 1, p = place(s, [round, up + f * b.w, off + 0.018 * (1 - f ** 4)]); m.pos.push(p.x, p.y, p.z); m.uv.push(at[0], at[1] + (Math.abs(f) > 0.6 ? 0.05 : 0)); m.run.push(0, 1, 0, 1); } }
+  for (let k = 0; k <= S; k++) { const round = (k / S) * 360 - 180, t = (1 - Math.cos(round * RAD)) / 2, up = b.front + (b.back - b.front) * t; for (let i = 0; i <= N; i++) { const f = (i / N) * 2 - 1, p = place(s, [round, up + f * b.w, off + 0.018 * (1 - f ** 4)]); m.pos.push(p.x, p.y, p.z); const [u, v] = b.dye !== undefined && Math.abs(f) < 0.9 ? TIE : at; m.uv.push(u, v + (Math.abs(f) > 0.6 ? 0.05 : 0)); m.run.push(0, 1, 0, 1); } }
+  // (its cloth between gilt edges, with a row of lozenges woven in)
+  if (b.dye !== undefined) for (let k = 0; k <= S; k++) { const j = k % 4, wide = j === 2 ? 1 : j === 0 ? -1 : 0, dark = new THREE.Color(b.dye).multiplyScalar(0.3).getHex(); for (let i = 1; i < N; i++) m.dyes.push([first + k * (N + 1) + i, first + k * (N + 1) + i + 1, Math.abs(i - 3) <= wide ? dark : b.dye]); }
   for (let k = 0; k < S; k++) for (let i = 0; i < N; i++) { const a = first + k * (N + 1) + i, c = a + 1, d = a + N + 1; m.index.push(a, d, c, c, d, d + 1); }
-  for (let i = 0; i < (b.stones ?? 0); i++) { const g = m.pos.length / 3, mid = place(s, [((i - (b.stones! - 1) / 2) * 15), b.front, off + 0.02]), r = 0.03 * (i === (b.stones! - 1) / 2 ? 1.35 : 1); for (let y = 0; y <= 5; y++) for (let x = 0; x <= 8; x++) { const e = (y / 5) * Math.PI, a = (x / 8) * Math.PI * 2; m.pos.push(mid.x + r * Math.sin(e) * Math.cos(a), mid.y + r * 1.2 * Math.cos(e), mid.z + r * Math.sin(e) * Math.sin(a)); m.uv.push(...STONE); m.run.push(0, 1, 0, 1); } for (let y = 0; y < 5; y++) for (let x = 0; x < 8; x++) { const a = g + y * 9 + x; m.index.push(a, a + 1, a + 9, a + 1, a + 10, a + 9); } }
+  for (let i = 0; i < (b.stones ?? 0); i++) { const g = m.pos.length / 3, mid = place(s, [((i - (b.stones! - 1) / 2) * 15), b.front, off + 0.02]), r = 0.03 * (i === (b.stones! - 1) / 2 ? 1.35 : 1); for (let y = 0; y <= 5; y++) for (let x = 0; x <= 8; x++) { const e = (y / 5) * Math.PI, a = (x / 8) * Math.PI * 2; m.pos.push(mid.x + r * Math.sin(e) * Math.cos(a), mid.y + r * 1.2 * Math.cos(e), mid.z + r * Math.sin(e) * Math.sin(a)); m.uv.push(...TIE); m.run.push(0, 1, 0, 1); } m.dyes.push([g, m.pos.length / 3, b.gem ?? 0xb01c1c]); for (let y = 0; y < 5; y++) for (let x = 0; x < 8; x++) { const a = g + y * 9 + x; m.index.push(a, a + 1, a + 9, a + 1, a + 10, a + 9); } }
 }
 /** A style made for this head, in a human head's measure. */
 export function made(s: Skull, st: Style): Made {
-  const m: Made = { pos: [], uv: [], run: [], index: [] }; let seed = 1;
+  const m: Made = { pos: [], uv: [], run: [], index: [], dyes: [] }; let seed = 1;
   if (st.cap) capOf(s, st, m);
   for (const l of st.locks ?? []) { const n = l.to ? l.n ?? 2 : 1; for (let i = 0; i < n; i++) {
     const f = n > 1 ? i / (n - 1) : 0, cut = 1 - (l.rag ?? (n > 1 ? 0.15 : 0)) * wild(seed * 3 + i), way = l.p.map((a, k): At => { const b = l.to?.[k] ?? a, g = k && cut < 1 ? cut : 1, now: At = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; if (g === 1) return now; const r0 = l.p[0], r1 = l.to?.[0] ?? r0, z = (j: 0 | 1 | 2) => { const base = r0[j] + (r1[j] - r0[j]) * f; return base + (now[j] - base) * g; }; return [z(0), z(1), z(2)]; });
     for (const side of l.both ? [1, -1] : [1]) lockOf(s, way, l, m, side, seed++);
   } }
   for (const k of st.knots ?? []) for (const side of k.both ? [1, -1] : [1]) knotOf(s, k.at, k.r, k.flat ?? 0.85, m, side);
-  for (const t of st.ties ?? []) for (const side of t.both ? [1, -1] : [1]) tieOf(s, t.at, t.way, t.r, !!t.gold, m, side);
+  for (const t of st.ties ?? []) for (const side of t.both ? [1, -1] : [1]) tieOf(s, t.at, t.way, t.r, !!t.clear, t.gold ? GOLD : TIE, m, side, t.dye);
   if (st.band) bandOf(s, st.band, m);
   return m;
 }
@@ -158,20 +167,33 @@ export function dressHair(f: Figure, race: string, woman: boolean, style: Style 
   const [m] = headsOf(f).sort((a, b) => b.geometry.getAttribute('position').count - a.geometry.getAttribute('position').count); if (!m) return;
   for (const h of headsOf(f)) h.geometry = bared(h, race, woman);
   for (const n of woman ? ['Race_Beard', 'Race_Hair'] : race === 'gnome' ? [] : ['Race_Hair']) if (!(woman && race === 'draenei' && n === 'Race_Beard')) f.body.getObjectByName(n)?.removeFromParent(); // (her braids; not a Draenei woman's tendrils, nor a Gnome man's moustache)
-  const s = skullOf(race, woman), add = (made: Made, name: string) => {
-    const g = onHead(m, 1, made.pos, made.uv, made.index), n = made.pos.length / 3; g.setAttribute('hairAt', new THREE.BufferAttribute(new Float32Array(made.run), 4));
-    const face = f.body.getObjectByName('Face') as THREE.SkinnedMesh | undefined, y = face?.geometry.getAttribute('paintY'); if (y) { g.setAttribute('paintY', new THREE.BufferAttribute(new Float32Array(n).fill(y.getX(Math.floor(y.count * 0.3))), 1)); g.setAttribute('paintP', g.getAttribute('position').clone()); }
-    const from = m.material as THREE.MeshStandardMaterial, mat = from.clone(); mat.userData.hair = true; mat.side = THREE.DoubleSide; keepPaint(mat); f.materials.push(mat);
-    const mesh = new THREE.SkinnedMesh(g, mat); mesh.name = name; mesh.bind(m.skeleton, m.bindMatrix); mesh.position.copy(m.position); mesh.quaternion.copy(m.quaternion); mesh.scale.copy(m.scale); mesh.castShadow = true; mesh.frustumCulled = m.frustumCulled; m.parent!.add(mesh); return mesh;
-  };
+  if (race === 'draenei' && !woman) f.body.getObjectByName('Race_Crest')?.removeFromParent(); // (each style has plates of its own)
+  const s = skullOf(race, woman), add = (made: Made, name: string) => hung(f, m, made, name);
   if (!/^(orc|troll|tauren)$/.test(race)) { const key = `${race}${woman}`; let skin = scalps.get(key); if (!skin) scalps.set(key, skin = scalp(s, f.body.getObjectByName('Face') as THREE.SkinnedMesh | undefined)); add(skin, 'Scalp'); }
-  if (style) add(made(s, style), 'Hairdo');
+  if (style) { collar = COLLAR[`${race}_${woman ? 'f' : 'm'}`] ?? [0.02, 0.46]; add(made(s, style), 'Hairdo'); }
+}
+/** A Tauren's horns, in place of those the figure was modelled with. */
+const hornless = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+export function dressHorns(f: Figure, woman: boolean, style: Style) {
+  const [m] = headsOf(f).sort((a, b) => b.geometry.getAttribute('position').count - a.geometry.getAttribute('position').count); if (!m) return;
+  let g = hornless.get(m.geometry);
+  if (!g) { g = m.geometry.clone(); const uv = g.getAttribute('uv'), x = g.getIndex()!, keep: number[] = []; for (let i = 0; i < x.count; i += 3) if (Math.floor(uv.getX(x.getX(i)) * 8) !== 6 || Math.floor(uv.getY(x.getX(i)) * 4) !== 3) keep.push(x.getX(i), x.getX(i + 1), x.getX(i + 2)); g.setIndex(keep); hornless.set(m.geometry, g); }
+  m.geometry = g; hung(f, m, made(skullOf('tauren', woman), style), 'Horns', false);
+}
+/** What's been made for a head, hung on it. */
+function hung(f: Figure, m: THREE.SkinnedMesh, made: Made, name: string, hair = true) {
+    const g = onHead(m, 1, made.pos, made.uv, made.index), n = made.pos.length / 3; g.setAttribute('hairAt', new THREE.BufferAttribute(new Float32Array(made.run), 4));
+  const face = f.body.getObjectByName('Face') as THREE.SkinnedMesh | undefined, y = face?.geometry.getAttribute('paintY'); if (y) { g.setAttribute('paintY', new THREE.BufferAttribute(new Float32Array(n).fill(y.getX(Math.floor(y.count * 0.3))), 1)); g.setAttribute('paintP', g.getAttribute('position').clone()); }
+  const from = m.material as THREE.MeshStandardMaterial, mat = from.clone(); mat.userData.hair = hair;
+  if (made.dyes.length) { const c = new Float32Array(n * 3).fill(1), of = new THREE.Color(); for (const [a, b, hex] of made.dyes) { of.set(hex); of.g *= 1.25; of.b *= 2.1; /* (the ties' own ivory taken out) */ for (let i = a; i < b; i++) of.toArray(c, i * 3); } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); mat.vertexColors = true; }
+  mat.side = THREE.DoubleSide; keepPaint(mat); f.materials.push(mat);
+  const mesh = new THREE.SkinnedMesh(g, mat); mesh.name = name; mesh.bind(m.skeleton, m.bindMatrix); mesh.position.copy(m.position); mesh.quaternion.copy(m.quaternion); mesh.scale.copy(m.scale); mesh.castShadow = true; mesh.frustumCulled = m.frustumCulled; m.parent!.add(mesh); return mesh;
 }
 /** Skin over the top, back and sides of a head that had none under its hair: it runs on from the painted face's own edge, and dips under it. */
 const footOf = (a: number) => (a < 60 ? 30 : a < 90 ? 30 - (a - 60) * 2.1 : -33 - (a - 90) * 0.13);
 const scalps = new Map<string, Made>();
 function scalp(s: Skull, face?: THREE.SkinnedMesh): Made {
-  const m: Made = { pos: [], uv: [], run: [], index: [] }, S = 72, N = 30, p = new THREE.Vector3(), edge: number[][] = [], within = new Map<number, number>(), cell = (x: number, y: number, z: number) => Math.round((Math.atan2(x, z) / RAD) / 6) * 100 + Math.round(Math.asin(y) / RAD / 6);
+  const m: Made = { pos: [], uv: [], run: [], index: [], dyes: [] }, S = 72, N = 30, p = new THREE.Vector3(), edge: number[][] = [], within = new Map<number, number>(), cell = (x: number, y: number, z: number) => Math.round((Math.atan2(x, z) / RAD) / 6) * 100 + Math.round(Math.asin(y) / RAD / 6);
   if (face) { // (its grid of points: which way each lies, and the outermost of them)
     const at = face.geometry.getAttribute('position'), uv = face.geometry.getAttribute('uv'), by = toHead(face);
     for (let i = 0; i < at.count; i++) { p.fromBufferAttribute(at, i).applyMatrix4(by); p.y -= s.mid; const r = p.length(), u = uv.getX(i), v = uv.getY(i); p.divideScalar(r); { const c = cell(p.x, p.y, p.z); within.set(c, Math.min(within.get(c) ?? 9, r)); } if (u < 0.001 || u > 0.999 || v < 0.001 || v > 0.999) edge.push([p.x, p.y, p.z, r]); }

@@ -9,7 +9,7 @@ import type { RivalType } from '../engine/rivals';
 import { ENEMIES, type EnemyType } from '../engine/tuning';
 import { dress, setsWorn } from './gearLook';
 import { complexion } from './faces';
-import { dressHair, type Style as Hairdo } from './hairdo';
+import { dressHair, dressHorns, type Style as Hairdo } from './hairdo';
 import { hatted } from './hats';
 import { cutHair, type Cut } from './locks';
 import { figureOf, haunt, type Figure, type ModelKey } from './models';
@@ -32,6 +32,8 @@ export interface Person {
   cut?: Cut;
   /** Or a style of WoW's own (hairStyles.ts; null: bald). */
   hairdo?: Hairdo | null;
+  /** A Tauren's horns. */
+  horns?: Hairdo;
   /** A tall hat of his own (`HATS`, hats.ts): its shape, colour and trim. */
   hat?: string;
   /** His beard's shape (beards.ts), and its colour if not his hair's. */
@@ -72,6 +74,7 @@ export function dressPerson(f: Figure, p: Person, ghost = false): Figure {
     if (p.skirt) { skirted(f, p.skirt.split(' ')[0]); const m = mats.chest as THREE.MeshStandardMaterial | undefined; if (m?.map) { m.map = null; m.color.setHex(0xffffff); m.metalness = 0; m.roughness = 0.95; m.needsUpdate = true; } cutClothes(f.body); }
     for (const [slot, m] of Object.entries(mats) as [GearSlot, THREE.Material][]) plainAs(m, p.plain?.[slot], p.skin);
     if (p.hairdo !== undefined) dressHair(f, p.race, p.sex === 'she', p.hairdo);
+    if (p.horns) dressHorns(f, p.sex === 'she', p.horns);
     if (p.hair !== undefined || p.skin !== undefined) dyed(f, p);
     if (p.cut) cutHair(f, p.cut);
     if (p.hat) hatted(f, p.hat);
@@ -127,6 +130,7 @@ function dyed(f: Figure, p: Person) {
     const own = mat.clone(); own.map = t; own.userData.hair = mat.userData.hair; keepPaint(own); m.material = own; m.userData.dyed = true; f.materials.push(own);
   });
   if (skin) for (const m of faces) if (!m.userData.dyed) { // (his painted face, brought to that skin, and its brows to his hair)
-    const own = (m.material as THREE.MeshStandardMaterial).clone(); own.userData.face = { ...own.userData.face }; if (p.skin !== undefined) complexion(own, skin); if (p.hair !== undefined) own.userData.face.brow = new THREE.Color(p.hair).toArray(); keepPaint(own); m.material = own; m.userData.dyed = true; f.materials.push(own);
+    const own = (m.material as THREE.MeshStandardMaterial).clone(); own.userData.face = { ...own.userData.face }; if (p.skin !== undefined) complexion(own, skin); if (p.hair !== undefined) { const plate = p.race === 'draenei' && p.sex !== 'she'; own.userData.face.brow = (plate ? new THREE.Color(p.skin ?? 0x8c96cc).multiplyScalar(0.6) : new THREE.Color(p.hair)).toArray(); } // (a Draenei man has plates there, no hair)
+    keepPaint(own); m.material = own; m.userData.dyed = true; f.materials.push(own);
   }
 }
