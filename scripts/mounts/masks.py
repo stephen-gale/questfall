@@ -25,6 +25,7 @@ PARTS = {
     'frostwyrm': dict(curl=lambda c, n, p: 120 < p.count < 140 and p.lo.z > 2 and p.lo.y > -1.75),
     'gryphon': dict(beak=lambda c, n, p: p.lo.z > 1.65 and p.hi.y < -0.7 and p.count > 150 and p.hi.x < 0.14, claws=lambda c, n, p: p.hi.z < 0.62 and p.count < 90),
     'sabre': dict(claws=lambda c, n, p: p.hi.z < 0.4 and p.count < 90),
+    'hippogryph': dict(face=lambda c, n, p: c.y < -0.72 and c.z > 1.8),
     'wyvern': dict(face=lambda c, n, p: c.y < -1.08 and c.z > 1.3),
 }
 

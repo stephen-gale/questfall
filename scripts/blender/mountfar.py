@@ -5,7 +5,7 @@
 # `sets` (src/ui/mounts.ts). The census and a verdict on each: mobs/mount_*/reference-brief.md, questfall-models.
 import bpy, bmesh, math, random
 import numpy as np
-from mathutils import Matrix
+from mathutils import Matrix, Quaternion
 from mountkit import *
 from farbodies import leaf
 CLOTH, TRIM, LEATHER, METAL, DARK, GEM, FLEECE, SPARE = range(8)
@@ -49,13 +49,102 @@ def body(form, rig, coat):
     # (turtle: a snapping turtle's spikes are no sea turtle's)
     drop = {'turtle': ('spikes',)}.get(form, ())
     for o in [o for o in coat if any(d in o.name for d in drop)]: coat.remove(o); bpy.data.objects.remove(o)
-    if form == 'turtle':   # its tusks gone, and its jaw closed to a beak's line
-        for o in coat:
-            if o.name == 'turtle_bits':
-                bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if (o.matrix_world @ v.co).z < 1.12], context='VERTS'); bm.to_mesh(o.data); bm.free()
-            elif o.name in ('turtle_jaw', 'turtle_mouth'):
-                h = V((0, -1.6, 1.12)); R = Matrix.Translation(h) @ Matrix.Rotation(math.radians(-17), 4, 'X') @ Matrix.Translation(-h); o.data.transform(o.matrix_world.inverted() @ R @ o.matrix_world)
+    if form == 'turtle': turtle_head(coat)
+    if form == 'dragonhawk': hawk_face(coat[0])
     return coat
+
+
+def pieces(me):
+    """A mesh's loose pieces, as lists of its vertices."""
+    kin = [[] for _ in me.vertices]; seen, out = set(), []
+    for e in me.edges: a, b = e.vertices; kin[a].append(b); kin[b].append(a)
+    for i in range(len(kin)):
+        if i in seen: continue
+        seen.add(i); todo, own = [i], []
+        while todo:
+            j = todo.pop(); own.append(j); fresh = [k for k in kin[j] if k not in seen]; seen.update(fresh); todo += fresh
+        out.append(own)
+    return out
+def turtle_head(coat):
+    """A sea turtle's head in the snapjaw's place: smooth and round, a short beak hooked over a shut mouth, great eyes at its sides.
+    The skin is the snapjaw's own, drawn in or out from the head's middle to the new shape, so it keeps its paint."""
+    by = {o.name: o for o in coat}; c = V((0, -1.72, 1.3))
+    lumps = [((0, -1.78, 1.34), (0.5, 0.5, 0.45)), ((0, -2.12, 1.22), (0.33, 0.36, 0.31)), ((0, -2.4, 1.1), (0.15, 0.2, 0.2)), ((0, -1.95, 1.08), (0.36, 0.42, 0.22)), ((0.25, -2.0, 1.52), (0.19, 0.27, 0.12)), ((-0.25, -2.0, 1.52), (0.19, 0.27, 0.12))]
+    def inside(p):   # (smoothly joined: over 0 within)
+        return math.log(sum(math.exp(7 * (1 - math.sqrt(sum(((p[k] - m[k]) / r[k]) ** 2 for k in range(3))))) for m, r in lumps)) / 7
+    def out(d):
+        lo, hi = 0.0, 1.6
+        for _ in range(22): mid = (lo + hi) / 2; lo, hi = (mid, hi) if inside(c + d * mid) > 0 else (lo, mid)
+        return c + d * lo
+    skin_ = by['turtle_body']; M = skin_.matrix_world; back = M.inverted()
+    for v in skin_.data.vertices:
+        p = M @ v.co
+        if p.z > 1.6 and abs(p.x) < 0.8: k = sm((-0.7 - p.y) / 0.3); p.z = p.z * (1 - k) + (1.6 + (p.z - 1.6) * 0.28) * k; v.co = back @ p   # (the snapjaw's hump of a neck, let down under the shell)
+        w = sm((-1.42 - p.y) / 0.28) * sm((p.z - 0.5) / 0.3)
+        if w > 0 and abs(p.x) < 0.75: v.co = back @ p.lerp(out((p - c).normalized()), w)
+    bm = bmesh.new(); bm.from_mesh(skin_.data); near = [e for e in bm.edges if all((M @ v.co).y < -1.5 and abs((M @ v.co).x) < 0.6 and (M @ v.co).z > 0.75 for v in e.verts)]
+    bmesh.ops.subdivide_edges(bm, edges=near, cuts=1, use_grid_fill=True); bm.verts.ensure_lookup_table()
+    for v in bm.verts:
+        p = M @ v.co
+        if p.y < -1.72 and abs(p.x) < 0.7 and p.z > 0.6: v.co = back @ out((p - c).normalized())
+    bm.to_mesh(skin_.data); bm.free(); skin_.data.update()
+    # The snapjaw's own jaw and tusks off; of its mouth a thin red line is left, round under the beak.
+    for n in ('turtle_jaw',): coat.remove(by[n]); bpy.data.objects.remove(by[n])
+    lip = by['turtle_mouth']; ML = lip.matrix_world; own = lip.data; bm = bmesh.new(); bm.from_mesh(own); uv = bm.loops.layers.uv.active; bm.faces.ensure_lookup_table()
+    red = bm.faces[len(bm.faces) // 2].loops[0][uv].uv.copy(); dl = bm.verts.layers.deform.verify(); g = lip.vertex_groups['Head'].index; bmesh.ops.delete(bm, geom=bm.verts[:], context='VERTS'); rows = []
+    for i in range(17):
+        a = -1.22 + 2.44 * i / 16; thick = 0.035 * math.cos(a * 1.2) + 0.004; row = []
+        for u in (-1, 0, 1):
+            d = V((math.sin(a) * 0.72, -math.cos(a) - 0.1, -0.34 + 0.05 * abs(math.sin(a)) + thick * u * 0.8)).normalized(); v = bm.verts.new(ML.inverted() @ (out(d) + d * 0.012)); v[dl][g] = 1.0; row.append(v)
+        rows.append(row)
+    for r0, r1 in zip(rows, rows[1:]):
+        for k in (0, 1):
+            f = bm.faces.new((r0[k], r1[k], r1[k + 1], r0[k + 1])); f.smooth = True
+            for l in f.loops: l[uv].uv = red
+    bm.normal_update()
+    if sum((f.calc_center_median() - ML.inverted() @ c).dot(f.normal) for f in bm.faces) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+    bm.to_mesh(own); bm.free()
+    bits = by['turtle_bits']; MB = bits.matrix_world; me = bits.data; eyes = {}
+    for own in pieces(me):
+        m = sum((MB @ me.vertices[i].co for i in own), V((0, 0, 0))) / len(own); r = max((MB @ me.vertices[i].co - m).length for i in own)
+        if r < 0.11 and m.z > 1.45: eyes.setdefault(m.x > 0, []).append((r, own, m))
+    keep = set()
+    for left, balls in eyes.items():
+        balls.sort(key=lambda b: -b[0]); r0, _, m0 = balls[0]; s = 1 if left else -1; d = V((0.8 * s, -0.62, 0.2)).normalized(); at = out(d) - d * 0.12; turn = (balls[1][2] - m0).normalized().rotation_difference(V((0.88 * s, -0.46, 0.06)))
+        for r, own, m in balls:
+            grow = 2.3
+            for i in own: q = MB @ me.vertices[i].co; me.vertices[i].co = MB.inverted() @ (at + turn @ ((m - m0) * 2.3 + (q - m) * grow)); keep.add(i)
+    bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.index not in keep], context='VERTS'); bm.to_mesh(me); bm.free()
+def hawk_face(o):
+    """A dragonhawk's beak finer than the wild one's, and the feelers under it, each cut from one of its crest's plumes."""
+    me = o.data; M = o.matrix_world; back = M.inverted(); g = {x.index: x.name for x in o.vertex_groups}; plume = None; root = V((0, -0.9, 1.16))
+    for own in pieces(me):
+        P = [M @ me.vertices[i].co for i in own]; lo = [min(p[k] for p in P) for k in range(3)]; hi = [max(p[k] for p in P) for k in range(3)]
+        if len(own) < 60 and lo[1] < -1.0 and hi[1] < -0.8:
+            for i, p in zip(own, P): q = p - root; me.vertices[i].co = back @ (root + V((q.x * 0.72, q.y * (0.66 if q.y < 0 else 1), q.z * 0.74)))
+        if len(own) == 44 and lo[0] > 0.05 and hi[2] < 1.3 and lo[1] > -0.65: plume = set(own)
+    bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); base = min((M @ bm.verts[i].co for i in plume), key=lambda p: p.y).copy(); tip = max((M @ bm.verts[i].co for i in plume), key=lambda p: (p - base).length).copy(); way = (tip - base).normalized()
+    faces = [f for f in bm.faces if all(v.index in plume for v in f.verts)]
+    for x, y, z, d, ln in ((0.045, -0.93, 1.1, (0.1, -0.35, -1), 0.9), (-0.045, -0.93, 1.1, (-0.1, -0.35, -1), 0.9), (0.075, -0.84, 1.08, (0.28, -0.05, -1), 0.72), (-0.075, -0.84, 1.08, (-0.28, -0.05, -1), 0.72)):
+        dup = bmesh.ops.duplicate(bm, geom=faces + list({e for f in faces for e in f.edges}) + list({v for f in faces for v in f.verts}))['geom']; q = way.rotation_difference(V(d).normalized())
+        for v in (v for v in dup if isinstance(v, bmesh.types.BMVert)): v.co = back @ (V((x, y, z)) + q @ (((M @ v.co) - base) * 0.62 * ln))
+    bm.to_mesh(me); bm.free(); me.update()
+
+# How a mount carries itself beside the mob it's made of: degrees a bone is pitched forward (its nose down) all through its clips.
+LEAN = {'wyvern': {'neck_0': 24, 'neck_1': 18, 'neck_2': 10, 'head': -40, 'tail_0': -30, 'tail_1': -30, 'tail_2': -10},
+        'dragonhawk': {'hips': -10, 'neck': -22, 'head': 26, 'tail_0': -16, 'tail_1': -10, 'tail_2': 6}}
+def lean(form, rig):
+    for name, deg in LEAN.get(form, {}).items():
+        b = rig.data.bones[name]; q = Quaternion(b.matrix_local.to_3x3().inverted() @ X, math.radians(deg)); path_ = f'pose.bones["{name}"].rotation_quaternion'
+        for a in bpy.data.actions:
+            bag = a.layers[0].strips[0].channelbags[0]; fcs = [bag.fcurves.find(path_, index=i) for i in range(4)]
+            if not all(fcs):
+                for i in range(4): fc = fcs[i] or bag.fcurves.new(path_, index=i); fcs[i] = fc; fc.keyframe_points.insert(a.frame_range[0], q[i]) if not len(fc.keyframe_points) else None
+                continue
+            for k in range(min(len(fc.keyframe_points) for fc in fcs)):
+                r = q @ Quaternion([fc.keyframe_points[k].co[1] for fc in fcs])
+                for i, fc in enumerate(fcs): fc.keyframe_points[k].co[1] = r[i]
+            for fc in fcs: fc.update()
 
 
 def dress(form, g):

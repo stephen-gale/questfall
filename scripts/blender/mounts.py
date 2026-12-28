@@ -601,6 +601,7 @@ coat[0].name = 'coat'; coat[0].data.name = 'coat'
 if FORM in farbodies.LIFT: farbodies.lift(rig, coat + sets, farbodies.LIFT[FORM])
 for o in coat + sets: K.bind(o)  # (which puts them in the rig's own measure: the raptor's is drawn at 0.3)
 h = on((s0 + s1) / 2, 0); print('SEAT', FORM, tuple(round(v, 3) for v in h[0] + Z * farbodies.LIFT.get(FORM, 0)))
+if FAR: mountfar.lean(FORM, rig)
 rig.data.pose_position = 'POSE'
 bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/mount_{FORM}.blend')
 def export(name, objs):

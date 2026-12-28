@@ -81,9 +81,18 @@ const strips = new Map<MountId, THREE.CanvasTexture>();
  *  measure), how far up it licks, and how many tongues. */
 type Fire = readonly [bone: string, at: readonly [number, number, number], rise: number, n: number];
 const HOOVES: Fire[] = (['L', 'R'] as const).flatMap((n, i): Fire[] => [[`FF.${n}`, [i ? -0.42 : 0.42, 0.22, 1.42], 0.9, 8], [`FFB.${n}`, [i ? -0.42 : 0.42, 0.22, -1.7], 0.9, 8]]);
+/** The skeletal warhorses' stand clear of the hoof, before it and outside it. */
+const PASTERNS: Fire[] = [1, -1].flatMap((s): Fire[] => { const e = s > 0 ? '.L' : '.R'; return [[`FF${e}`, [0.74 * s, 0.25, 1.42], 0.6, 5], [`FF${e}`, [0.42 * s, 0.25, 1.85], 0.6, 5], [`FFB${e}`, [0.74 * s, 0.25, -1.7], 0.6, 5], [`FFB${e}`, [0.42 * s, 0.25, -1.3], 0.6, 5]]; });
+const WARBONES = ['greenwarbones', 'purplewarbones', 'ochrewarbones', 'whitewarbones', 'bluewarbones', 'redwarhorse', 'forsakenwarhorse'] as const;
 const FIRES: Partial<Record<MountId, Fire[]>> = {
   felsteed: HOOVES, fierywarhorse: HOOVES, headlesshorse: HOOVES, acherus: HOOVES, crimsoncharger: HOOVES,
   dreadsteed: [...HOOVES, ['Head', [0, 4.5, 2.35], 0.9, 4], ['Neck3', [0, 4.4, 2.1], 0.95, 5], ['Neck2', [0, 4.1, 1.8], 0.95, 5], ['Neck1', [0, 3.8, 1.45], 0.85, 5], ['Torso3', [0, 3.5, 1.1], 0.6, 3]],
+  // (Al'ar trails fire off both wings, crest and tail, gold near the body to violet; the Blazing Hippogryph burns at the hind hooves, tail and back; the skeletal warhorses only smoulder at the hooves)
+  alar: [...[1, -1].flatMap((s): Fire[] => { const e = s > 0 ? '.L' : '.R'; return [[`wing${e}`, [0.45 * s, 2.1, 0.12], 0.5, 6], [`wing${e}`, [0.85 * s, 2.25, 0.05], 0.55, 6], [`tip${e}`, [1.35 * s, 2.4, 0.02], 0.55, 6], [`tip${e}`, [1.9 * s, 2.45, -0.1], 0.5, 5]]; }), ['head', [0, 2.3, 0.6], 0.45, 5], ['hips', [0, 2.0, -0.3], 0.5, 6], ['tail_0', [0, 1.75, -0.8], 0.5, 6], ['tail_1', [0, 1.6, -1.35], 0.5, 6], ['tail_2', [0, 1.5, -1.9], 0.5, 6]],
+  blazinghippogryph: [...[1, -1].flatMap((s): Fire[] => { const e = s > 0 ? '.L' : '.R'; return [[`toe${e}`, [0.31 * s, 0.1, -0.68], 0.42, 8], [`shin${e}`, [0.31 * s, 0.55, -0.5], 0.3, 4], [`finger2${e}`, [0.45 * s, 1.5, -0.9], 0.3, 4]]; }), ['tail_1', [0, 1.15, -1.1], 0.35, 5], ['tail_2', [0, 1.05, -1.45], 0.4, 7], ['hips', [0, 1.45, -0.55], 0.3, 5]],
+  // (the Celestial Steed's stars, one at each joint, twinkling where they stand)
+  celestialsteed: [['Head', [0, 4.35, 2.75], 0.02, 2], ['Neck2', [0, 3.6, 1.9], 0.02, 2], ['Torso3', [0, 2.75, 1.45], 0.02, 3], ['Torso', [0, 2.75, 0], 0.02, 2], ['Back', [0, 2.9, -1.5], 0.02, 2], ...[1, -1].flatMap((s): Fire[] => { const e = s > 0 ? '.L' : '.R'; return [[`FrontUpperLeg${e}`, [0.45 * s, 2.3, 1.42], 0.02, 2], [`FrontLowerLeg${e}`, [0.45 * s, 1.2, 1.5], 0.02, 2], [`FF${e}`, [0.42 * s, 0.3, 1.6], 0.02, 2], [`BackUpperLeg${e}`, [0.5 * s, 2.2, -1.1], 0.02, 2], [`BackLowerLeg${e}`, [0.45 * s, 1.3, -1.8], 0.02, 2], [`FFB${e}`, [0.42 * s, 0.3, -1.6], 0.02, 2]]; })],
+  ...Object.fromEntries(WARBONES.map(id => [id, PASTERNS])),
 };
 /** Mobs that burn as well: the rare ones, by name (their models' own measure). `wide`: a great fire's, how broad a tongue is beside a horse's. */
 export const BURNING: Record<string, { fires: Fire[]; wide?: number }> = {
@@ -98,8 +107,13 @@ interface Tongue { bone: THREE.Object3D; at: THREE.Vector3; rise: number; off: n
 export interface Blaze { points: THREE.Points; tongues: Tongue[]; smoke?: boolean; bold?: boolean; tint?: Tint }
 /** A flame's colour at its foot and at its tip (0 to 1 each); the warlocks' burn yellow to red. */
 type Tint = readonly [foot: readonly [number, number, number], tip: readonly [number, number, number]];
-const EMBER: Tint = [[1, 0.52, 0.12], [1, 0.18, 0]], WITCH: Tint = [[0.62, 0.9, 0.12], [0.15, 0.6, 0.1]], COLD: Tint = [[0.55, 0.8, 1], [0.1, 0.3, 0.9]];
-const TINTS: Partial<Record<MountId, Tint>> = { fierywarhorse: WITCH, headlesshorse: WITCH, acherus: COLD, crimsoncharger: COLD };
+const EMBER: Tint = [[1, 0.52, 0.12], [1, 0.18, 0]], WITCH: Tint = [[0.62, 0.9, 0.12], [0.15, 0.6, 0.1]], COLD: Tint = [[0.55, 0.8, 1], [0.1, 0.3, 0.9]], DUSK: Tint = [[0.7, 0.09, 0.07], [0.14, 0.01, 0.3]], PHOENIX: Tint = [[1, 0.34, 0.01], [0.95, 0.01, 0.16]], STAR: Tint = [[0.8, 0.95, 1], [0.7, 0.9, 1]];
+/** Those whose tongues aren't a horse's: `bold`, ragged ones that hold their colour by day; `wide`, how broad beside a horse's; `glass`, how solid its body is. */
+const FLARE: Partial<Record<MountId, { bold?: boolean; wide: number; glass?: number }>> = {
+  alar: { bold: true, wide: 0.5 }, blazinghippogryph: { bold: true, wide: 0.38 }, celestialsteed: { wide: 0.42, glass: 0.5 },
+  ...Object.fromEntries(WARBONES.map(id => [id, { bold: true, wide: 0.85 }])),
+};
+const TINTS: Partial<Record<MountId, Tint>> = { fierywarhorse: WITCH, headlesshorse: WITCH, acherus: COLD, crimsoncharger: COLD, alar: PHOENIX, celestialsteed: STAR, ...Object.fromEntries(WARBONES.map(id => [id, DUSK])) };
 /** How wide a tongue is on a horse you ride (m), and that horse's size (its model's scale): a bigger one's are as much wider. */
 const FLAME = 0.42, RIDDEN = 0.445;
 let flameLook: THREE.PointsMaterial | null = null;
@@ -124,17 +138,17 @@ let smokeLook: THREE.PointsMaterial | null = null;
 /** A puff: wide (m), soft and grey. */
 const PUFF = 0.6;
 const smokeMaterial = () => smokeLook ??= new THREE.PointsMaterial({ map: flameMaterial().map, size: PUFF, vertexColors: true, transparent: true, depthWrite: false });
-function light(fires: Fire[], fig: Figure, scale: number, smoke = false, bold = 0): Blaze {
+function light(fires: Fire[], fig: Figure, scale: number, smoke = false, wider = 0, bold = wider > 0): Blaze {
   fig.root.updateMatrixWorld(true);
   const tongues = fires.flatMap(([name, at, rise, n]) => {
     const bone = boneOf(fig, name) ?? fig.body.getObjectByName(name.replace('.', '')); if (!bone) return [];
     const local = bone.worldToLocal(fig.body.localToWorld(new THREE.Vector3(...at)));
     return Array.from({ length: n }, (_, i): Tongue => ({ bone, at: local, rise: rise * scale, off: (i + (at[0] * 7.3 + at[2] * 3.1) % 1) / n, pace: 1.1 + 0.25 * ((i * 0.618) % 1), x: Math.sin(i * 2.4 + at[2]) * 0.12 * scale, z: Math.cos(i * 2.4 + at[2]) * 0.12 * scale }));
   });
-  const g = new THREE.BufferGeometry(), n = tongues.length, wide = smoke ? PUFF : FLAME * (bold || 1) * scale / RIDDEN, look = smoke ? smokeMaterial() : bold ? boldMaterial() : flameMaterial();
+  const g = new THREE.BufferGeometry(), n = tongues.length, wide = smoke ? PUFF : FLAME * (wider || 1) * scale / RIDDEN, look = smoke ? smokeMaterial() : bold ? boldMaterial() : flameMaterial();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 4), 4));
   const points = new THREE.Points(g, look); points.frustumCulled = false; points.renderOrder = 2; points.onBeforeRender = (_r, _s, camera) => { look.size = wide * camera.projectionMatrix.elements[5]; }; fig.root.add(points);
-  return { points, tongues, smoke, bold: !!bold };
+  return { points, tongues, smoke, bold };
 }
 /** What burns is drawn after the shadow under it on the ground, not dimmed by it. */
 function overShadow(fig: Figure) {
@@ -154,7 +168,7 @@ export function blaze(s: { fig: Figure; speed: number; blaze?: Blaze }, now = pe
     const t = (now * f.pace * (b.smoke ? 0.5 : 1) + f.off) % 1, heat = Math.min(1, t * 6) * (1 - t);
     s.fig.root.worldToLocal(f.bone.localToWorld(flameAt.copy(f.at)));
     p.setXYZ(i, flameAt.x + f.x * (1 - t * 0.5) + Math.sin(now * 5 + i * 1.7) * 0.03 * t, flameAt.y + f.rise * t, flameAt.z + f.z * (1 - t * 0.5) - s.speed * (b.smoke ? 0.09 : 0.035) * t);
-    if (b.smoke) { const grey = 0.08 + 0.2 * t; c.setXYZW(i, grey, grey, grey * 1.04, 0.85 * heat); } else if (b.bold) c.setXYZW(i, 1, 0.72 - 0.66 * Math.min(1, t * 1.25), 0.1 * (1 - t), Math.min(1, heat * 1.25)); else { const [f0, f1] = b.tint ?? EMBER; c.setXYZW(i, f0[0] + (f1[0] - f0[0]) * t, f0[1] + (f1[1] - f0[1]) * t, f0[2] + (f1[2] - f0[2]) * t, heat); }
+    if (b.smoke) { const grey = 0.08 + 0.2 * t; c.setXYZW(i, grey, grey, grey * 1.04, 0.85 * heat); } else if (b.bold && !b.tint) c.setXYZW(i, 1, 0.72 - 0.66 * Math.min(1, t * 1.25), 0.1 * (1 - t), Math.min(1, heat * 1.25)); else { const [f0, f1] = b.tint ?? EMBER; c.setXYZW(i, f0[0] + (f1[0] - f0[0]) * t, f0[1] + (f1[1] - f0[1]) * t, f0[2] + (f1[2] - f0[2]) * t, b.bold ? Math.min(1, heat * 1.25) : heat); }
   });
   p.needsUpdate = c.needsUpdate = true;
 }
@@ -195,7 +209,8 @@ export function makeMount(id: MountId): Steed {
       bone = c.skeleton.bones[ix.getComponent(i, top)];
     }
   }
-  const seat = { bone, at: bone.worldToLocal(at) }, fires = FIRES[id], pipes = smokeOf(id), fire = fires ? Object.assign(light(fires, fig, k), { tint: TINTS[id] }) : pipes && light(pipes, fig, k, true); overShadow(fig);
+  const seat = { bone, at: bone.worldToLocal(at) }, fires = FIRES[id], flare = FLARE[id], pipes = smokeOf(id), fire = fires ? Object.assign(light(fires, fig, k, false, flare?.wide, flare?.bold ?? false), { tint: TINTS[id] }) : pipes && light(pipes, fig, k, true); overShadow(fig);
+  if (flare?.glass) fig.body.traverse(o => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m && !Array.isArray(m) && m.name.endsWith('_ghost')) { m.opacity = flare.glass!; m.depthWrite = false; } });
   loop(fig, kind.idle ?? 'Idle', 0);
   return { id, kind, fig, seat, speed: 0, blaze: fire };
 }
