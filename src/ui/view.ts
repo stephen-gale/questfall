@@ -218,14 +218,13 @@ const TORCHBEARERS = new Set<EnemyType>(['woodbandit', 'bandit', 'footpad']);
 
 /** An enemy's figure, armed. The Chieftain is a brute twice as tall; his guards are brutes a little taller than usual,
  *  with their falchions. The Lich is a skeleton mage grown as tall; the other bosses their own (big) models, at that height
- *  too. The skeletons hold weapons built into their models; the archer is given his crossbow. */
+ *  too. The skeletons hold weapons built into their models. */
 export function enemyFigure(type: EnemyType, coat = 0, rival?: Rival, level = 1, rare?: string, foe?: string): Figure {
   const [key, height] = enemyModel(type, coat, rare, foe);
   const fig = makeFigure(key, height), one = foe && personOf(type, foe), person = one || (rare ? VILLAIN_PEOPLE[rare] : !foe && BOSS_PEOPLE[type]);
   if (person) return dressPerson(fig, person, !!rare && !one && villainNamed(rare)?.ghost);
   if (isRival(type)) { const g = rivalGear(rival ?? { cls: RIVALS[type].cls, race: RIVALS[type].races[0], name: '', rank: 0, seed: 1 }, level); dress(fig, g.worn, g.style, RIVALS[type].cls); }
   if (type === 'raider') attach(fig, 'Fist.R', makeProp('axe'));
-  if (type === 'archer') attach(fig, 'handslot.r', makeProp('crossbow'));
   return fig;
 }
 /** Which coat an enemy wears, where its kind comes in several (the kodo herds: KODO_COATS): by its camp and its place
@@ -684,7 +683,6 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType
   borer: { idle: 'Idle', run: 'Crawl', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
   grub: { idle: 'Idle', run: 'Crawl', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
   grubdevourer: { idle: 'Idle', run: 'Crawl', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.8 },
-  archer: { idle: 'Idle_Combat', run: 'Running_C', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1 },
   skelmage: { idle: 'Idle_Combat', run: 'Running_C', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1 },
   plaguehound: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   felhound: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.55 },

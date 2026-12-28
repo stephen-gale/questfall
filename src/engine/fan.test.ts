@@ -13,9 +13,9 @@ const round = (s: State) => { const a = s.enemies.map(e => Math.atan2(e.pos.x - 
 const file = (type: EnemyType, n: number, off = 5) => tough(arena(...Array.from({ length: n }, (_, k) => [type, 0.05 * (k % 2), -off - k * 1.1] as [EnemyType, number, number])));
 
 describe('a group round you', () => {
-  for (const [type, n] of [['goblin', 2], ['goblin', 3], ['wolf', 3], ['brute', 3], ['goblin', 5], ['mammoth', 3], ['archer', 3]] as [EnemyType, number][])
+  for (const [type, n] of [['goblin', 2], ['goblin', 3], ['wolf', 3], ['brute', 3], ['goblin', 5], ['mammoth', 3], ['scarletmarksman', 3]] as [EnemyType, number][])
     it(`${n} of ${type} from one side stand apart, and still land their blows`, () => {
-      const r = run(file(type, n, type === 'archer' ? 9 : 5), secs(7));
+      const r = run(file(type, n, type === 'scarletmarksman' ? 9 : 5), secs(7));
       expect(room(r.s)).toBeGreaterThan(0.45);
       expect(new Set(r.events.filter(e => e.type === 'windup').map(e => (e as { id: number }).id)).size).toBe(n);
     });

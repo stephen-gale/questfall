@@ -18,8 +18,8 @@ describe('combat', () => {
     const cr = run(c, secs(3));
     expect(cr.s.player.pos).toEqual(O);
     expect(cr.events.some(e => e.type === 'autoOn')).toBe(true); expect(cr.events.some(e => e.type === 'swing')).toBe(true);
-    // An archer shoots at him: auto attack is on, at the archer.
-    const a = arena(['archer', 0, -8]); a.enemies[0].cd = 0;
+    // A marksman shoots at him: auto attack is on, at the marksman.
+    const a = arena(['scarletmarksman', 0, -8]); a.enemies[0].cd = 0;
     const ar = run(a, secs(3));
     expect(ar.s.player.auto).toBe(true); expect(ar.s.player.target).toBe(1);
   });
@@ -449,17 +449,17 @@ describe('shots', () => {
 
   it('an arrow that reaches you hurts (unless you dodge it, or block it with a shield: it can\'t be parried)', () => {
     for (let seed = 1; seed < 20; seed++) {
-      const s = incoming(arena(['archer', 0, -9]), 3); s.seed = seed; s.fx = { dodge: -1, parry: 2, block: -1 };
+      const s = incoming(arena(['scarletmarksman', 0, -9]), 3); s.seed = seed; s.fx = { dodge: -1, parry: 2, block: -1 };
       expect(run(s, secs(0.4)).s.player.hp).toBe(100 - 8);
     }
-    const blocked = Array.from({ length: 20 }, (_, k) => { const b = incoming(arena(['archer', 0, -9]), 3); b.seed = Math.imul(k + 1, 0x9e3779b9); b.fx = { dodge: -1, parry: -1, block: 2 }; return run(b, secs(0.4)); })
+    const blocked = Array.from({ length: 20 }, (_, k) => { const b = incoming(arena(['scarletmarksman', 0, -9]), 3); b.seed = Math.imul(k + 1, 0x9e3779b9); b.fx = { dodge: -1, parry: -1, block: 2 }; return run(b, secs(0.4)); })
       .filter(r => r.events.some(e => e.type === 'blocked'));
     expect(blocked.length).toBeGreaterThan(3);
     expect(blocked[0].s.player.hp).toBe(100 - Math.round(8 * (1 - DEFENCE.blockReduce)));
   });
 
-  it('archers keep their distance and shoot', () => {
-    const s = arena(['archer', 0, -3]);
+  it('marksmen keep their distance and shoot', () => {
+    const s = arena(['scarletmarksman', 0, -3]);
     s.enemies[0].cd = 0;
     const r = run(s, secs(5)); // (it backs off on its own feet: your blows don't push it)
     const a = r.s.enemies[0];
@@ -481,7 +481,7 @@ describe('enemy spells and interrupts (Steve 2026-12-18, the WoW way)', () => {
     const r = run(s, 2);
     const c = r.s.enemies[0];
     expect(c.state).toBe('windup'); expect(c.castT).toBeCloseTo(ENEMIES.banditmage.windup * CAST.time);
-    expect(spellOf('banditmage')).toBe('Fireball'); expect(spellOf('archer')).toBeUndefined(); expect(spellOf('whelp')).toBeUndefined();
+    expect(spellOf('banditmage')).toBe('Fireball'); expect(spellOf('scarletmarksman')).toBeUndefined(); expect(spellOf('whelp')).toBeUndefined();
   });
   it('a hit only pushes a spell back; Pummel breaks it off and locks the caster out', () => {
     const s = sure(casting(-1.4)), t0 = s.enemies[0].t; s.enemies[0].hp = s.enemies[0].maxHp = 99999;
