@@ -9,7 +9,7 @@
 // Dungeon Remastered, and every tree, bush, rock and grass tuft from the Forest Nature Pack (as `f_<name>`; the raw zip
 // is on `questfall-models` (private)).
 //
-// Raw Quaternius files live on the healer repo's `models` branch; the KayKit packs are on GitHub. The wolf comes from
+// Raw Quaternius files are on `questfall-models` (private) under quaternius_monsters/; the KayKit packs are on GitHub. The wolf comes from
 // Quaternius's Ultimate Animated Animals (CC0; the glTF folder is on `questfall-models` (private) under
 // animals/): point the ANIMALS environment variable at it.
 import { NodeIO } from '@gltf-transform/core';
