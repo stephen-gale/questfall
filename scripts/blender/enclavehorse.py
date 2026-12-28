@@ -2,6 +2,7 @@
 #
 #   havenhorse      a Havenshire Stallion: a brown draught horse, white blaze and nose, dark mane, white feathers over its hooves, a red
 #                   saddle cloth and a leather saddle
+#   mustang         a Highland Mustang of the Grizzly Hills: the same horse wild, bare-backed, a chestnut pinto
 #   scarletcaptain  a Scarlet Captain on one: the winged red helm, red plate in broad lames, the flame tabard, a long notched polearm
 #
 #   HEROES=<models branch>/mobs python scripts/blender/enclavehorse.py x <out dir> <form>
@@ -13,7 +14,7 @@ import outkit as OB
 _N.clear(); FORMS = {}
 FEATH, COATH, MUZZLE, TRIM_, TAB, FLAME, WOODY = 40, 41, 42, 43, 44, 45, 46
 
-def horse(kind, rider):
+def horse(kind, rider, wild=False):
     LF, LB = ((0.24, -0.72, 1.5), (0.26, -0.78, 0.85), (0.26, -0.74, 0.0)), ((0.26, 0.82, 1.5), (0.28, 0.98, 0.88), (0.28, 0.9, 0.0)); SEAT = V((0, 0.05, 1.98)); u = 1.0; P = lambda x, y, z: SEAT + V((x, y, z)) * u
     B = [('hips', (0, 0.3, 1.6), (0, -0.4, 1.7), 'root'), ('head', (0, -0.95, 1.95), (0, -1.7, 2.3), 'hips'), ('tail', (0, 1.2, 1.75), (0, 1.7, 1.0), 'hips'), ('rider', P(0, 0, 0.05), P(0, 0, 0.7), 'hips'), ('riderarm', P(-0.3, 0, 0.72), P(-0.5, -0.2, 0.4), 'rider')] + [q for n, L in (('f', LF), ('b', LB)) for q in ((f'leg{n}.*', L[0], L[1], 'hips'), (f'toe{n}.*', L[1], L[2], f'leg{n}.*'))]
     H = V((0, -1.48, 2.44))
@@ -61,14 +62,19 @@ def horse(kind, rider):
         f = ys(0.5) + V((0, -0.02, -0.12)); [tg(f + V((0.05 * q, 0, 0)), (0.45 * q, -0.05, 1), 0.28 - 0.07 * abs(q), 0.075, FLAME, 'rider', flat=0.4, rings=5) for q in (-1.4, -0.7, 0, 0.7, 1.4)]; lathe(o, P(0, 0, 0.17), (0, 0, 1), [(0, 0.17), (0, 0.27), (0.08, 0.27), (0.08, 0.17)], COATH, 'rider', 14)
         hnd = J[-1]['ha']; d = V((-0.3, -0.35, 1)).normalized(); o.path([hnd - d * 0.75, hnd + d * 1.0], [0.03, 0.03], WOODY, 'riderarm', sides=7); tg(hnd + d * 0.92, d, 0.95, 0.13, METAL, 'riderarm', flat=0.22, rings=9, profile=lambda t: 0.6 + 0.9 * t if t < 0.45 else 1.0 if t < 0.8 else 5 * (1 - t))
         sd = d.cross(V((0, 1, 0))).normalized(); [tg(hnd + d * (1.05 + 0.2 * k), sd * -1 + d * 0.5, 0.24, 0.07, METAL, 'riderarm', flat=0.3, rings=4) for k in range(3)]; hoop(o, hnd + d * 0.9, d, 0.045, 0.1, 0.018, TRIM_, 'riderarm', 9)
+    if wild:      # (a mustang: no tack on it)
+        b = o.bits; keep = [f for f in b.faces if b.pid[f[0]] not in (CLOTH, COATH, TRIM_)]; at = {v: i for i, v in enumerate(sorted({v for f in keep for v in f}))}
+        b.faces = [tuple(at[v] for v in f) for f in keep]; b.verts, b.pid, b.g, b.bone = ([x[v] for v in at] for x in (b.verts, b.pid, b.g, b.bone))
     def paint(p):
-        coat = p.fur(rgb(74, 34, 14), rgb(162, 88, 44), rgb(214, 144, 92)); face = np.array(tuple(H), np.float32); bl = ss(0.055, 0.04, np.abs(p.x)) * ss(H.y - 0.02, H.y - 0.1, p.y) * (p.z > 1.85) + ss(H.z - 0.36, H.z - 0.44, p.z) * (p.y < H.y - 0.25) * (p.z > 1.7); coat = mix(coat, rgb(240, 226, 210), np.clip(bl, 0, 1)); coat = mix(coat, rgb(228, 214, 198), ss(0.62, 0.5, p.z))
+        coat = p.fur(rgb(74, 34, 14), rgb(162, 88, 44), rgb(214, 144, 92));
+        if wild: coat = mix(coat * rgb(255, 225, 215), p.fur(rgb(168, 156, 144), rgb(238, 232, 224), rgb(255, 254, 250)), ss(0.5, 0.56, p.noise(1.9)))      # (a pinto's patches)
+        face = np.array(tuple(H), np.float32); bl = ss(0.055, 0.04, np.abs(p.x)) * ss(H.y - 0.02, H.y - 0.1, p.y) * (p.z > 1.85) + ss(H.z - 0.36, H.z - 0.44, p.z) * (p.y < H.y - 0.25) * (p.z > 1.7); coat = mix(coat, rgb(240, 226, 210), np.clip(bl, 0, 1)); coat = mix(coat, rgb(228, 214, 198), ss(0.62, 0.5, p.z))
         rd = p.metal(rgb(80, 8, 16), rgb(214, 56, 62)); wh = p.hide(rgb(150, 140, 128), rgb(236, 230, 218), rgb(255, 252, 246), 4.0); gd = p.metal(rgb(150, 96, 24), rgb(255, 212, 110))
         return p.layer(coat, ((HIDE2, p.fur(rgb(64, 30, 14), rgb(138, 74, 38), rgb(190, 124, 80))), (MANE_, p.fur(rgb(18, 10, 8), rgb(56, 34, 26), rgb(110, 76, 58))), (FEATH, p.fur(rgb(160, 144, 130), rgb(236, 226, 214), rgb(255, 252, 248))), (CLOTH, mix(mix(rgb(96, 10, 14), rgb(196, 34, 34), p.g), rgb(246, 200, 96), ss(0.12, 0.08, p.g)) * p.occ), (COATH, p.hide(rgb(34, 18, 12), rgb(96, 56, 36), rgb(150, 100, 70), 5.0) * p.occ), (CLAW, p.horn(rgb(90, 76, 70), rgb(176, 158, 146), rgb(240, 230, 220))), (PLATE, rd), (TRIM_, gd), (TAB, mix(wh, gd, ss(0.75, 0.95, p.g))), (FLAME, rgb(214, 34, 24) * one(p)), (LEG, p.metal(rgb(44, 16, 20), rgb(140, 52, 54))), (SKIN, rgb(222, 164, 130) * one(p)), (HAIR, rgb(90, 50, 30) * one(p)), (METAL, p.metal(rgb(70, 56, 52), rgb(206, 190, 180))), (WOODY, p.hide(rgb(40, 22, 14), rgb(104, 64, 42), rgb(156, 108, 78), 5.0)), (MOUTH, rgb(20, 12, 12) * one(p)), (EYE, rgb(24, 16, 16) * one(p))))
     o.paint(paint, glow=(), strength=0); R = [('legf', 1, 0), ('toef', -0.6, 0.14), ('legb', -1, 0), ('toeb', 0.6, 0.14)]
     crawler(o, R, ['tail'], idle=1.5, swing=30, bob=0.06, fall=1.0, lie=0, roll=62, spread=0, rear=24, lunge=0.45, sway=1.5, tamp=9)
     if rider: OB.key('Bite', lambda t: {'riderarm': (X_, -58 * float(ss(0.0, 0.3, t)) + 118 * float(ss(0.3, 0.46, t)) - 60 * float(ss(0.55, 1, t))), 'rider': (X_, 16 * float(ss(0.28, 0.45, t)) - 16 * float(ss(0.55, 1, t)))}, 1); OB.key('Idle', lambda t: {'riderarm': (X_, 5 * S(t)), 'rider': (X_, 2 * S(t, 1, 0.2))}); OB.key('Run', lambda t: {'riderarm': (X_, 9 * S(t, 2)), 'rider': (X_, 8 + 3 * S(t, 2))}, 1)
-FORMS.update(havenhorse=lambda: horse('havenhorse', False), scarletcaptain=lambda: horse('scarletcaptain', True))
+FORMS.update(havenhorse=lambda: horse('havenhorse', False), mustang=lambda: horse('mustang', False, True), scarletcaptain=lambda: horse('scarletcaptain', True))
 
 
 if __name__ == '__main__':      # (the clips are keyed before the export, so finish() waits for them)
