@@ -30,10 +30,11 @@ Write a date only when that place itself was looked at in that way, on that day,
 | `rares` | Is every rare elite WoW has there in the game, in its picture's colours? | `docs/rares.md`, `scripts/rares/rares.txt` |
 | `scenery` | Are the trees, rocks, grass, ground, water, sky, light and weather this place's own, against several pictures? | `docs/environment.md`, `docs/dungeon-rooms.md` |
 | `pieces` | Is each landmark and set piece right beside at least two WoW pictures, seen in the game, with nothing the picture shows left off? A dungeon's rooms: beside a recorded run. | `docs/landmark-census.md`, `docs/dungeon-walkthroughs.md` |
-| `town` | Has each settlement the building it's known by, its own people, the right flight master, and both sides' towns? A city: its districts, and the one trainer's building each class has everywhere. | `docs/settlement-folk.md`, `docs/horde-towns.md`, `docs/capitals.md` |
+| `town` | Has each settlement the building it's known by, its own people, the right flight master, and both sides' towns? A city: its districts, its leaders and well-known people (`docs/city-people.md`), and the one trainer's building each class has everywhere. | `docs/settlement-folk.md`, `docs/horde-towns.md`, `docs/capitals.md` |
 | `bosses` | Is every boss WoW has there in the game, not only the last, each in his own place, in his picture's looks, with his own WoW moves and loot? | `scripts/wow-maps/dungeonbosses.txt`, `dungeonbosses.test.ts`, `docs/dungeon-bosses.md` |
 | `rooms` | Is each boss's room made from pictures of the real one? | `docs/boss-rooms.md` |
 | `sight` | Is the loading picture its best-known sight, one a player knows without the name, with nothing in the way? | `docs/vistas.md` |
+| `critters` | Are WoW's own critters about, on its spots, or is it written down that it has none? | `docs/critters.md`, `scripts/critters/critters.txt` |
 
 What was owed when the sheet was begun is in it as `?`. When a review is done for an old place, put its date in.
 
@@ -48,6 +49,7 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 | Places counted as built that weren't | "Part of" another place was judged from its words: of 188 looked at, 31 lacked something | `Part = Whole` only once its picture shows nothing the whole lacks; borrowed models are in `borrowed.txt`, each looked at beside WoW's picture |
 | Lists came back short | A long wiki page was cut off as it was read | Use the wiki's category pages, and check the count |
 | Land where bridges should be; no docks, lifts, mines, signposts or graveyards | They have no names, or were marked as repeats | The `nameless` review. A repeat of a thing is still a thing to build |
+| Up to 275 kinds of mob never matched, most of Outland's and Northrend's | The matcher skipped any name it didn't know, and anyone WoW marks as a person, without a word | `groups.py` and `crowds.py` stop at any creature with loot that no list knows; each is settled in `passed.txt`: which of ours it is, or why it's left out |
 | Redridge's orcs by the road missing | The zone maker kept only each zone's biggest crowds | Every spawn group is in `groups.txt`: placed, or `-` with its reason |
 | Grizzlies in Ashenvale that don't belong | Loose name matching, and spawns from over the border | Check each camp against the nearest real spawns |
 | No rare elites in Outland's zones | Rares were done when there was only the old world, and nobody went back | The `rares` column, for every place |
@@ -63,6 +65,7 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 | Dungeons were rows of boxes | Outlines were drawn by eye | Traced off WoW's maps (`trace.py`, `redun.py`) |
 | Stormwind looked like "our made up place" | It came before the rules, and was never gone back to | Old things get each new review |
 | The smaller dungeons had only their last boss | Each was given one when they were made, and nothing counted the rest | WoW's own list for each (`dungeonbosses.txt`, `dungeonbosses.test.ts`) |
+| Cities had no leaders, only nameless townsfolk | A city's review asked about its buildings and its people's races, never who is there by name | Every named creature spawned in it is listed; its leaders and the ones players remember are in `cityPeople.ts` (`docs/city-people.md`, `cityPeople.test.ts`) |
 | Bosses that didn't match their own kind | Each was modelled on its own | One body for each kind, a third bigger for a boss; its own body only if WoW gave it one (`kin.test.ts`) |
 | Flat doorways, water and fire; solid beams of light | Flat colours were left as modelled | `scripts/doorways.mjs` and `surfaces.mjs` after any new model; light is a row in `LIGHT` |
 | Wood drawn plain, leaves drawn as roof tiles | Its name wasn't known to the painter | `matter.py`, `paintRole`: look at `surfaces.mjs sheet` |
@@ -122,7 +125,7 @@ And find the sources:
 **Any new place**
 - Its row in `docs/reviews.csv`, every review dated.
 - Its own look, not one lent to it: `reviews.test.ts` names any table it's missing from (`TONES`, `FAR_LOOK`, `MIX`, `COVER`, scenery, `LAIN`, `LOCAL_NAMES`, `PEOPLES`...). These tables fall back quietly, which is how places came to look alike.
-- Its loading picture, sounds and music, weather, wildlife, lore, faction, achievements and title.
+- Its loading picture, sounds and music, weather, wildlife, critters, lore, faction, achievements and title.
 - Played through in the game on a phone's screen, and timed against `main` for frame rate, memory and download.
 
 **A zone** also: `docs/zone-rules.md` kept, at least three landmarks, quests for each side that lives there (never two running on the same mob), flight masters.

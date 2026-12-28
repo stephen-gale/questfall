@@ -24,7 +24,7 @@ describe("WoW's named villains", () => {
       if (!OWED.includes(z)) for (const r of rows) { const name = r.split(' | ')[0]; if (!villainNamed(name) && !left.has(name)) lost.push(`${z}: ${name}`); }
     }
     expect(lost).toEqual([]);
-    expect(OWED.length).toBeLessThanOrEqual(42); // (goes down as they're built)
+    expect(OWED.length).toBeLessThanOrEqual(10); // (goes down as they're built)
   });
 
   it('each is an ordinary kind, with moves of its own, a name nobody else has, its coat painted and its words said', () => {
@@ -32,7 +32,7 @@ describe("WoW's named villains", () => {
     for (const { v } of all) {
       expect(ENEMIES[v.type], v.name).toBeDefined(); expect(isBoss(v.type), v.name).toBe(false);
       if (!rareMoves(v.type)) expect(FAR_FIGHTERS.has(v.type), `${v.name}: ${v.type}`).toBe(!!ENEMIES[v.type].ranged); expect(rareNamed(v.name), v.name).toBeUndefined();
-      expect(existsSync(new URL(`../../public/models/r-${v.name.toLowerCase().replace(/[^a-z]/g, '')}.webp`, import.meta.url)), v.name).toBe(true);
+      expect(existsSync(new URL(`../../public/models/r-${v.name.toLowerCase().replace(/[^a-z0-9]/g, '')}.webp`, import.meta.url)), v.name).toBe(true);
       for (const w of v.said) expect(w.length, v.name).toBeGreaterThan(30);
     }
   });

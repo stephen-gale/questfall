@@ -58,7 +58,7 @@ export const CATEGORIES: { id: CategoryId; name: string; icon: string }[] = [
 
 /** The mob families (every enemy that isn't a boss is in exactly one; checked by the tests). */
 export const FAMILIES: { id: string; plural: string; types: EnemyType[] }[] = [
-  { id: 'beasts', plural: 'beasts', types: ['havenhorse', 'lynx', 'warbear', 'fenray', 'underbat', 'warhound', 'ram', 'eagle', 'corehound', 'warboar', 'dragonhawk', 'ravager', 'helboar', 'clefthoof', 'talbuk', 'elekk', 'windroc', 'warpstalker', 'netherray', 'sporebat', 'marshstrider', 'rockflayer', 'hydra', 'mammoth', 'rhino', 'shoveltusk', 'jormungar', 'threshadon', 'scarab', 'wyvern', 'sailback', 'plaguehound', 'grub', 'grubdevourer', 'gorilla', 'silverback', 'hyena', 'chimaera', 'owl', 'kodo', 'thunderlizard', 'wolf', 'canyonwolf', 'silvermane', 'stag', 'zhevra', 'giraffe', 'firehound', 'borer', 'fox', 'bull', 'boar', 'plagueboar', 'plaguebear', 'strider', 'monkroose', 'birb', 'raptor', 'bear', 'panther', 'gryphon', 'tiger', 'lion', 'lioness', 'hippogryph', 'worg', 'scorpid', 'snake', 'serpent', 'crab', 'turtle', 'crocolisk', 'basilisk', 'vulture', 'roc', 'bat', 'nightwing', 'windserpent', 'sonofhakkar', 'skycoil', 'frostsaber'] },
+  { id: 'beasts', plural: 'beasts', types: ['rhinocalf', 'mammothcalf', 'tuskcalf', 'bearcub', 'havenhorse', 'lynx', 'warbear', 'fenray', 'underbat', 'warhound', 'ram', 'eagle', 'corehound', 'warboar', 'dragonhawk', 'ravager', 'helboar', 'clefthoof', 'talbuk', 'elekk', 'windroc', 'warpstalker', 'netherray', 'sporebat', 'marshstrider', 'rockflayer', 'hydra', 'mammoth', 'rhino', 'shoveltusk', 'jormungar', 'threshadon', 'scarab', 'wyvern', 'sailback', 'plaguehound', 'grub', 'grubdevourer', 'gorilla', 'silverback', 'hyena', 'chimaera', 'owl', 'kodo', 'thunderlizard', 'wolf', 'canyonwolf', 'silvermane', 'stag', 'zhevra', 'giraffe', 'firehound', 'borer', 'fox', 'bull', 'boar', 'plagueboar', 'plaguebear', 'strider', 'monkroose', 'birb', 'raptor', 'bear', 'panther', 'gryphon', 'tiger', 'lion', 'lioness', 'hippogryph', 'worg', 'scorpid', 'snake', 'serpent', 'crab', 'turtle', 'crocolisk', 'basilisk', 'vulture', 'roc', 'bat', 'nightwing', 'windserpent', 'sonofhakkar', 'skycoil', 'frostsaber'] },
   { id: 'vermin', plural: 'vermin', types: ['moth', 'sapphirewasp', 'rat', 'wasp', 'frog', 'armabee'] },
   { id: 'goblinoids', plural: 'goblins and kobolds', types: ['goblin', 'shredder', 'hobgoblin', 'goblincaster', 'guard', 'kobold', 'rockcaller'] },
   { id: 'outlaws', plural: 'bandits, raiders, tribesmen and centaurs', types: ['bandit', 'woodbandit', 'banditmage', 'raider', 'tribal', 'corsair', 'witch', 'orc', 'orccaster', 'centaur', 'centaurcaster', 'centaurbrute', 'footpad', 'shadowmage'] },
@@ -68,16 +68,16 @@ export const FAMILIES: { id: string; plural: string; types: EnemyType[] }[] = [
   { id: 'pirates', plural: 'pirates', types: ['buccaneer', 'magus'] },
   { id: 'tauren', plural: 'Tauren', types: ['tauren', 'taurencaster'] },
   { id: 'quillbacks', plural: 'quillbacks', types: ['quilboar', 'earthcaller'] },
-  { id: 'undead', plural: 'undead', types: ['deathknight', 'geist', 'valkyr', 'zombie', 'ghoul', 'cryptfiend', 'abomination', 'abomspewer', 'gargoyle', 'banshee', 'apparition', 'minion', 'brute', 'archer', 'skelmage', 'ghost', 'wraith', 'drowned', 'gunner'] },
+  { id: 'undead', plural: 'undead', types: ['convertedhero', 'orcspirit', 'shade', 'deathknight', 'geist', 'valkyr', 'zombie', 'ghoul', 'cryptfiend', 'abomination', 'abomspewer', 'gargoyle', 'banshee', 'apparition', 'minion', 'brute', 'archer', 'skelmage', 'ghost', 'wraith', 'drowned', 'gunner'] },
   { id: 'monsters', plural: 'ogres, yetis, harpies and other monsters', types: ['magnataur', 'ogre', 'ogremage', 'yeti', 'prickling', 'thornhulk', 'mushnub', 'mushbrute', 'harpy', 'harpycaster'] },
   { id: 'elementals', plural: 'elementals, golems, giants, oozes, tar beasts and moss flayers', types: ['frostwarder', 'slaglord', 'moltengiant', 'shardling', 'runeconstruct', 'irongiant', 'centrifuge', 'ironvrykul', 'tempestgolem', 'boglurker', 'stormrevenant', 'stonerevenant', 'flamerevenant', 'waterrevenant', 'anubisath', 'fungalgiant', 'colossus', 'frostgiant', 'iceelemental', 'bogbeast', 'tarbeast', 'golemling', 'golem', 'wargolem', 'gnometank', 'gnomestrider', 'gnomebot', 'earthen', 'seagiant', 'arcaneelemental', 'airelemental', 'waterelemental', 'rockelemental', 'giant', 'snowling', 'ooze', 'tarooze', 'spikeooze', 'fencreeper', 'jadeooze'] },
-  { id: 'sea', plural: 'naga, gorlocs and creatures of the sea', types: ['bogstrok', 'gorloc', 'naga', 'nagacaster', 'mirefin', 'murloc', 'tideseer', 'finback', 'jawbrute', 'tentacle', 'makrura', 'makrurabrute'] },
+  { id: 'sea', plural: 'naga, gorlocs and creatures of the sea', types: ['frenzy', 'shark', 'eel', 'seal', 'tuskarr', 'bogstrok', 'gorloc', 'naga', 'nagacaster', 'mirefin', 'murloc', 'tideseer', 'finback', 'jawbrute', 'tentacle', 'makrura', 'makrurabrute'] },
   { id: 'dragonkin', plural: 'dragonkin', types: ['talonguard', 'talonwing', 'infinite', 'infinitecaster', 'frostwyrm', 'manawyrm', 'netherdrake', 'protodrake', 'dragonspawn', 'wyrmkin', 'scalebane', 'faerie', 'whelp', 'drake', 'drakonid', 'drakonidcaster', 'blackwhelp', 'blackdrake', 'blackdrakonid', 'blackflamecaller'] },
   { id: 'moonkin', plural: 'moonkin', types: ['moonkin', 'moonkincaster', 'owlbeast'] },
   { id: 'duskhammer', plural: 'Twilight\'s Hammer cultists', types: ['duskzealot', 'duskdoomsayer'] },
   { id: 'ebonpact', plural: 'Shadow Council cultists', types: ['pactwarlock', 'pactenforcer'] },
   { id: 'satyrs', plural: 'satyrs', types: ['satyr', 'satyrcaster', 'satyrrogue'] },
-  { id: 'demons', plural: 'demons of the Legion', types: ['shivarra', 'doomguard', 'deathwatcher', 'proteanhorror', 'eredar', 'ganarg', 'moarg', 'terrorfiend', 'voidwraith', 'demonhunter', 'dreadlord', 'infernal', 'voidwalker', 'succubus', 'felguard', 'felhound', 'imp'] },
+  { id: 'demons', plural: 'demons of the Legion', types: ['beholder', 'shivarra', 'doomguard', 'deathwatcher', 'proteanhorror', 'eredar', 'ganarg', 'moarg', 'terrorfiend', 'voidwraith', 'demonhunter', 'dreadlord', 'infernal', 'voidwalker', 'succubus', 'felguard', 'felhound', 'imp'] },
   { id: 'worgen', plural: 'worgen', types: ['worgen', 'worgencaster'] },
   { id: 'furbolgs', plural: 'furbolgs', types: ['furbolg', 'furbolgshaman', 'deadfurbolg'] },
   { id: 'sandhive', plural: 'Silithid silithids', types: ['silithidcolossus', 'silithid', 'silithidreaver', 'silithidwasp'] },
@@ -314,7 +314,7 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   every('collections', 'found-all', 'The Whole Herd', 'Find every rare mount', found, id => mountDef(id).name, has, 100);
   return a;
 }
-const KIND_NAMES: Partial<Record<string, string>> = { horse: 'Horse', ram: 'Ram', sabre: 'Sabre', strider: 'Mechanostrider', wolf: 'Wolf', raptor: 'Raptor', packhorn: 'Packhorn', grave: 'Palemane', heron: 'Ribbonwing', crystal: 'Prismback', kudu: 'Spirehorn', mammoth: 'Drifttusk', bear: 'Rimepaw' };
+const KIND_NAMES: Partial<Record<string, string>> = { horse: 'Horse', ram: 'Ram', sabre: 'Sabre', strider: 'Mechanostrider', wolf: 'Wolf', raptor: 'Raptor' };
 /** Every one there is (the Warrior's: he has every tier's set, and both sides' zones), and a class's own on its side. */
 export const ACHIEVEMENTS = build('knight');
 const lists = new Map<string, Achievement[]>();

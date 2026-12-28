@@ -183,6 +183,16 @@ Nothing here can be won, missed or got in the way of (Steve 2026-12-27; who and 
 - **Walkers** (three in a settlement, ten in a city) go to a door and in at it for a while, to a stall, the well or the board, or for a word with someone, by the paths and round whatever's solid.
 - **In the rain** (Steve 2026-12-28) whoever has nothing to do, on their feet or on a bench, jogs in at the nearest door over the first 7 s, and comes back to their place some 2 to 18 s after it stops. Whoever's working stays out: the trades above, guards, quest givers and the flight master. Come to a town already in the rain and they're in. It never rains in Stormwind. Not for snow or sand.
 - **You coming by** (within 6 m): each has their own way, a glance, a nod, a turn or nothing. They step aside for you, further when you're mounted, and round one another. A guard salutes anyone of level 40 or more, fist to heart, at most every 45 s. Never a wave or a cheer.
+- **Leaders and well-known people** (Steve 2026-12-28): 60 of WoW's own stand in the ten cities, each in their own place and clothes: Varian, Thrall, Sylvanas, Magni, Tyrande, Velen and the rest (`docs/city-people.md`; `src/engine/cityPeople.ts`). Their names, with the titles WoW gives them, show over them within 11 m. They give no quests and never leave their place, rain or not, but for Ol' Emma, who walks to the well and back.
+
+## Critters (only for show)
+
+WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has them: 114 zones, dungeons and cities (`src/ui/critterSpots.ts`; the census `docs/critters.md`). They can't be aimed at, give no XP, coin or loot, and get in nobody's way.
+
+- **Left alone** they amble or hop a few metres round their own place, graze or nose about, and squirrels, rats and marmots sit up. Toads and crabs keep by the water, and go into the shallows.
+- **You**: they mind you no more than WoW's do, but step from under your feet (0.75 m, 1.4 m mounted).
+- **Blows**: any that lands on the ground, with damage in it, kills those within its reach (a Thunder Clap, a falling Blizzard, burning ground) and sends those up to 3.5 m past it bolting. A dead one lies 14 s and is back at its place after 4 minutes. A wisp can't be killed.
+- They're off with the particles (Settings), as the birds are.
 
 ## The world (no runs)
 - **There are no runs** (Steve 2026-12-17: "Remove the concept of a run"). Each character has one world that goes on
@@ -3883,12 +3893,12 @@ What each makes, its best (tier 6) and its name at each tier; the lower tiers ar
 
 ## Mounts
 
-107 of them (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`): 84 sold, in thirteen kinds, and 23 rare ones found (below). Those sold are each bought once on the **Mounts** tab at any market and kept for good. The market shows only mounts you have the riding for: no Mounts tab before Apprentice Riding, no swift ones before Journeyman. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Any class or race may ride any of them.
+69 of them (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`): 46 sold, in six kinds, and 23 rare ones found (below). Those sold are each bought once on the **Mounts** tab at any market and kept for good. The market shows only mounts you have the riding for: no Mounts tab before Apprentice Riding, no swift ones before Journeyman. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Any class or race may ride any of them.
 
 | | Needs | A mount costs | Speed |
 |---|---|---|---|
-| **Ordinary** (47) | Apprentice Riding: level 40, 2 gold | 50 silver | +60% |
-| **Swift** (37) | Journeyman Riding: level 60, 8 gold | 2 gold | +100% |
+| **Ordinary** (28) | Apprentice Riding: level 40, 2 gold | 50 silver | +60% |
+| **Swift** (18) | Journeyman Riding: level 60, 8 gold | 2 gold | +100% |
 
 | Kind | Ordinary | Swift |
 |---|---|---|
@@ -3898,15 +3908,8 @@ What each makes, its best (tier 6) and its name at each tier; the lower tiers ar
 | Mechanostrider | Red, Blue, Green, Unpainted | Green, White, Yellow |
 | Wolf | Timber, Dire, Brown, Black, Arctic | Timber, Brown, Grey |
 | Raptor | Violet, Emerald, Mottled Red, Turquoise | Blue, Olive, Orange |
-| Packhorn (the Tauren's) | Dun, Slate, Umber | Sunrise, Raincloud, Nightfall |
-| Palemane (the Forsaken's) | Coldfire, Marshlight, Ember | Mourning, Vigil, Requiem |
-| Ribbonwing (the Blood Elves') | Rose, Azure, Ink | Dawn, Jade, Pearl |
-| Prismback (the Draenei's) | Gray, Sand, Moss | Skylit, Roselit, Goldlit |
-| Spirehorn (Outland's) | Dusk, Rust, Pale | Glass, Ember, Storm |
-| Drifttusk (Northrend's) | Brown, Frost | Iron, Aurora |
-| Rimepaw (Northrend's) | Brown, White | Iron, Aurora |
 
-The first six kinds are vanilla's own, matched to them one by one (Steve 2026-12-23: a full census; the table and briefs are `mobs/mount_*/reference-brief.md` on the `models` branch). The swift ones stand a little taller, each kind in armour of its own:
+All vanilla's own, matched to them one by one (Steve 2026-12-23: a full census; the table and briefs are `mobs/mount_*/reference-brief.md` on the `models` branch). The swift ones stand a little taller, each kind in armour of its own:
 
 | Kind | Ordinary | Swift |
 |---|---|---|
@@ -3916,14 +3919,6 @@ The first six kinds are vanilla's own, matched to them one by one (Steve 2026-12
 | Mechanostrider | A bare seat on a boxy, bolted hull | Long curved fins and four great exhausts |
 | Wolf | A red seat on a pelt, no bridle | An iron mask, tusks, a spiked collar, bound shins |
 | Raptor | A leather saddle, reins in a loop | A hide mask with a fan of feathers, plates down to the tail, thigh guards |
-| Packhorn | A woven blanket with zigzags, a bedroll and panniers | Beaten suns on shoulder, haunch and brow, and a sunburst of feathers behind the saddle |
-| Palemane | A mourning cloth and one lantern on a crook, its mane cold fire | A hooded shroud, iron railings round the saddle and four lanterns |
-| Ribbonwing | A light saddle on a pointed cloth | Gilt crescents, a scaled neck, pennants streaming off a hoop |
-| Prismback | A deep fringed cloth and a jewelled brow band | Crystal-set shields and two banners on poles |
-| Spirehorn | A narrow striped rug and a collar of beads | Copper plates down the neck, bells, a kite-shaped guard on each shoulder |
-| Drifttusk, Rimepaw | A saddle on a ragged pelt, rolled furs and a lamp | The same under riveted iron, lapped like a ship's hull |
-
-The last seven (2026-12-28) are our own: beasts, tack and names made up for Questfall, not copied from WoW's mounts. All but the Packhorn, Drifttusk and Rimepaw are painted in the tack's own strip (`hide`), so another coat is only a row of colours.
 
 **The Paladin's and the Warlock's own** (Steve 2026-12-24, as WoW): their trainer teaches riding and a mount together, for what any ability of that level costs (`MONEY.train`), Train all included. They may still buy any mount the riding is good for. Taught ones are the character's own, not shared, and don't count as rare mounts found; whoever had already paid for the riding has the mount. Every other class still finds these four as rare drops (below).
 
@@ -4133,6 +4128,19 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Wooly Mammoth | 440 | 21 | 1.15 s | 6 | Northrend's mammoths: a domed head with a topknot, a ridged trunk to the ground, great curling tusks, brown fur hung in skirts over grey legs. Leave you be until attacked; a swing of the tusks, 3 m |
 | Wooly Rhino Bull | 380 | 20 | 1.05 s | 6 | The rhinos of the tundra and the basin, as WoW's: a mountain of pale fur over blue hide, the head near the ground, a great upswept horn and bony plates up the brow and neck. Hostile; a hook of the horn, 2.7 m |
 | Shoveltusk Stag | 260 | 16 | 0.95 s | 5 | The fjord's moose, as WoW's Shoveltusks: black and shaggy with pale hindquarters, a mask of bleached bone rising into broad antlers, two shovel-ended tusks. Leave you be until attacked; a toss of the head, 2.3 m |
+| Lake Frenzy | 120 | 11 | 0.7 s | 3 | The lakes' and rivers' biting fish, as WoW's frenzies: teal over orange, spiny fins like fans, a lure over an underslung jaw of teeth. In the water only: it comes for you if you wade in and gives you up once you're out (gold in the south, coral in Zangarmarsh) |
+| Ravenous Jaws | 270 | 18 | 0.9 s | 6 | The sharks off Onslaught Harbor: mauve above, white below, the hammer head with a yellow eye at each end. In the water only, as the frenzies |
+| Lagoon Eel | 170 | 13 | 0.75 s | 4 | Outland's lake eels: long and blue, a pink fin down the back (pale and shimmering in Terokkar). In the water only, as the frenzies |
+| Lion Seal | 240 | 16 | 0.95 s | 6 | The fjord's lion seals: grey and tusked, hauled up on two clawed flippers, a mane of green spines. They keep to the shore |
+| Eye of Culuthas | 300 | 20 | 1.05 s | 7 | A floating eye, as Netherstorm's Eye of Culuthas: a slate-blue lump with a crown of spikes, small eyes on stalks, a wide mouth of yellow teeth and dangling feelers (red at Death's Watch). Drifts off the ground; can't be interrupted |
+| Deranged Indu'le Villager | 260 | 17 | 0.95 s | 6 | Tuskarr of Indu'le, driven mad: a walrus on two short legs, brown and stout, long tusks under a pale moustache, a bone blade |
+| Wooly Rhino Calf | 150 | 10 | 0.85 s | 3 | The young of the rhinos (Nagrand's clefthoof the same), small beside the herd. Leave you be until attacked |
+| Mammoth Calf | 170 | 11 | 0.9 s | 3 | The mammoths' young, with stubs for tusks. Leave you be until attacked |
+| Shoveltusk Calf | 140 | 10 | 0.85 s | 3 | The shoveltusks' young. Leave you be until attacked |
+| Arctic Grizzly Cub | 130 | 10 | 0.75 s | 3 | Dragonblight's white bear cubs. Leave you be until attacked |
+| Converted Hero | 260 | 18 | 0.95 s | 7 | Icecrown's fallen champions, risen for the Scourge: a Blood Elf Paladin's red and gold, a green-lit blade |
+| Agitated Orc Spirit | 170 | 14 | 0.95 s | 4 | The restless dead of Nagrand's Ring of Blood: an Orc, blue and see-through, axe in hand |
+| Wandering Shadow | 170 | 14 | 0.85 s | 5 | A shadow with claws and no legs, dark smoke with pale eyes: Wintergrasp's, the Ghostlands' and Zul'Drak's |
 | Iron Rune Steelguard | 280 | 17 | 1.1 s | 5 | The iron dwarves, as WoW's: broad as a door in black runed plate, iron-grey skin, a great silver beard. A hammer blow, 1.4 m |
 | Iron Rune Stonecaller | 150 | 16 | 1.05 s | 4 | The iron dwarves' casters: the same broad iron body, brown-bearded, lightning in its fist. Keep about 9 m away and hurl lightning. Hitting them interrupts the cast |
 | Drakkari Warrior | 170 | 14 | 0.9 s | 4 | Zul'Drak's ice trolls, as WoW's Drakkari: hulking and stooped, long heavy arms, vivid blue skin, a blue crest, tusks, purple and teal armour, a spiked mace and a shield. A chop, 2.3 m

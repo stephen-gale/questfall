@@ -37,6 +37,7 @@ Who's on WoW's list but not here, and why, is under the table. The list itself (
 | tirisfal | Captain Vachon | At War With The Scarlet Crusade | slain | crusader | 78.8,56.1 |
 | tirisfal | Captain Melrache | At War With The Scarlet Crusade | slain | crusader | 79.5,25.1 |
 | tirisfal | Meven Korgal | The Red Messenger | Scarlet Crusade Documents | crusader | 36.5,68.8 |
+| durotar | Sarkoth | Sarkoth | Sarkoth's Mangled Claw | scorpid | 40.5,66.9 |
 | durotar | Yarrog Baneshadow | Burning Blade Medallion | Burning Blade Medallion | orccaster | 42.7,53.0 |
 | durotar | Lieutenant Benedict | Vanquish the Betrayers | slain | crusader | 59.7,58.3 |
 | durotar | Fizzle Darkstorm | Dark Storms | Fizzle's Claw | goblincaster | 42.1,26.7 |
@@ -75,7 +76,7 @@ Who's on WoW's list but not here, and why, is under the table. The list itself (
 | silverpine | Dalin Forgewright | Hearts of the Pure | Dalin's Heart | bandit | 47.6,85.6 |
 | darkshore | Athrikus Narassin | The Tower of Althalaxx | Athrikus Narassin's Head | nightelfdruid | 56.0,26.3 |
 | darkshore | Anaya Dawnrunner | For Love Eternal | Anaya's Pendant | nightelfdruid | 41.8,60.7 |
-| darkshore | Shade of Elura | The Shade of Elura | Elura's Medallion | nightelfdruid | 35.2,47.2 |
+| darkshore | Shade of Elura | The Shade of Elura | Elura's Medallion | nightelfdruid | 34.9,46.3 |
 | bloodmyst | Zevrax | Containing the Threat | slain | satyrcaster | 41.9,29.5 |
 | bloodmyst | Deathclaw | WANTED: Deathclaw | Deathclaw's Paw | plaguebear | 37.2,29.9 |
 | bloodmyst | Zarakh | The Missing Expedition | slain | spider | 18.2,37.9 |
@@ -89,6 +90,282 @@ Who's on WoW's list but not here, and why, is under the table. The list itself (
 | ghostlands | Masophet the Black | Dar'Khan's Lieutenants | slain | thalnus | 32.6,88.6 |
 | ghostlands | Mirdoran the Fallen | Dar'Khan's Lieutenants | slain | brute | 37.4,79.3 |
 | ghostlands | Anok'suten | Anok'suten | slain | cryptfiend | 59.6,11.1 |
+| felwood | Xavathras | The Corruption of the Jadefire | slain | satyr | 32.2,67.1 |
+| felwood | Xavaric | Further Corruption | slain | satyr | 39.0,22.2 |
+| felwood | Overlord Ror | A Husband's Last Battle | Overlord Ror's Claw | furbolg | 48.2,94.3 |
+| felwood | Shadow Lord Fel'dan | A Final Blow | Shadow Lord Fel'dan's Head | orccaster | 38.8,46.8 |
+| felwood | Rakaiah | Retribution of the Light | slain | succubus | 38.4,50.5 |
+| felwood | Salia | A Final Blow | slain | succubus | 38.0,46.0 |
+| felwood | Moora | A Final Blow | slain | succubus | 39.6,47.6 |
+| felwood | Kroshius | Kroshius' Infernal Core | Kroshius' Infernal Core | infernal | 45.3,35.3 |
+| moonwood | Ruuzel | Ruuzel | Ring of Zoram | nagacaster | 7.4,13.4 |
+| moonwood | Ilkrud Magthrull | The Tower of Althalaxx | Ilkrud Magthrull's Tome | orccaster | 25.3,60.7 |
+| moonwood | Ran Bloodtooth | Raene's Cleansing | slain | furbolg | 54.7,79.6 |
+| moonwood | Shadethicket Oracle | Fallen Sky Lake | Fallen Moonstone | tarbeast | 66.7,82.2 |
+| moonwood | Taneel Darkwood | Insane Druids | slain | nightelfdruid | 77.2,74.0 |
+| moonwood | Uthil Mooncall | Insane Druids | slain | nightelf | 78.6,71.6 |
+| moonwood | Mavoris Cloudsbreak | Insane Druids | slain | nightelf | 74.0,75.4 |
+| moonwood | Dal Bloodclaw | Culling the Threat | Dal Bloodclaw's Skull | furbolg | 37.7,34.7 |
+| moonwood | Keeper Ordanus | Ordanus | Ordanus' Head | celebras | 62.1,51.4 |
+| moonwood | Geltharis | Satyr Slaying! | Satyr Horns | satyrcaster | 78.0,42.4 |
+| moonwood | Tideress | Je'neu of the Earthen Ring | Befouled Water Globe | waterelemental | 48.7,70.6 |
+| moonwood | Chief Murgut | King of the Foulweald | Murgut's Totem | furbolg | 56.7,64.1 |
+| barrens | Supervisor Fizsprocket | Supervisor Fizsprocket | Fizsprocket's Clipboard | goblin | 38.6,49.9 |
+| barrens | Ishamuhale | Raptor Horns | Intact Raptor Horn | raptor | 59.7,30.3 |
+| barrens | Prospector Khazgorm | Gann's Reclamation | Khazgorm's Journal | gundwarf | 48.3,86.2 |
+| barrens | Captain Fairmount | The Guns of Northwatch | Theramore Medal | argent | 61.8,54.7 |
+| barrens | Barak Kodobane | Centaur Bracers | Barak's Bracers | centaurbrute | 42.8,23.5 |
+| barrens | Verog the Dervish | Centaur Bracers | Verog's Bracers | centaur | 52.9,41.8 |
+| barrens | Hezrul Bloodmark | Centaur Bracers | Hezrul's Bracers | centaurbrute | 46.0,41.1 |
+| barrens | Nak | Betrayal from Within | Nak's Skull | quilboar | 43.8,83.3 |
+| barrens | Kuz | Betrayal from Within | Kuz's Skull | earthcaller | 45.1,80.1 |
+| barrens | Lok Orcbane | Betrayal from Within | Lok's Skull | quilboar | 40.1,80.5 |
+| barrens | Kreenig Snarlsnout | The Disruption Ends | Kreenig Snarlsnout's Tusk | quilboar | 58.5,27.0 |
+| barrens | Supervisor Lugwizzle | Ignition | Ignition Key | goblin | 56.3,8.6 |
+| barrens | Tinkerer Sniggles | Samophlange | Console Key | goblin | 52.8,10.4 |
+| barrens | Mad Magglish | Trouble at the Docks | 99-Year-Old Port | goblin | 45.7,33.6 |
+| barrens | Grand Foreman Puzik Gallywix | Mission: Possible But Not Probable | Gallywix's Head | goblin | 54.8,5.6 |
+| barrens | Serena Bloodfeather | Serena Bloodfeather | Serena's Head | harpy | 39.2,12.2 |
+| barrens | Echeyakee | Echeyakee | Echeyakee's Hide | lion | 56.1,17.4 |
+| barrens | Isha Awak | Isha Awak | Heart of Isha Awak | threshadon | 63.5,53.9 |
+| barrens | Sarilus Foulborne | Mage Summoner | Sarilus Foulborne's Head | plaguebrewer | 48.2,19.1 |
+| barrens | Tazan | The Shattered Hand | Tazan's Satchel | foresttroll | 63.1,44.3 |
+| barrens | Polly | Plundering the Plunderers | Southsea Treasure | eagle | 65.0,45.4 |
+| barrens | Ambassador Malcin | An Unholy Alliance | Ambassador Malcin's Head | plaguebrewer | 48.5,95.6 |
+| arathi | Lord Falconcrest | Wanted!  Otto and Falconcrest | Falconcrest's Head | footpad | 26.0,65.7 |
+| arathi | Otto | Wanted!  Otto and Falconcrest | Otto's Head | footpad | 27.4,64.6 |
+| arathi | Myzrael | Summoning the Princess | Eldritch Shackles | julianne | 62.4,33.3 |
+| arathi | Or'Kalar | The Real Threat | Or'Kalar's Head | ogre | 18.6,66.0 |
+| arathi | Marez Cowl | Wanted!  Marez Cowl | Marez's Head | pactwarlock | 29.6,63.0 |
+| arathi | Kor'gresh Coldrage | Wand over Fist | Trelane's Wand of Invocation | ogremage | 54.8,81.9 |
+| arathi | Fardel Dabyrie | To Steal From Thieves | Fardel's Head | bandit | 56.5,38.7 |
+| arathi | Kenata Dabyrie | To Steal From Thieves | Kenata's Head | shadowmage | 56.4,36.1 |
+| arathi | Marcel Dabyrie | To Steal From Thieves | Marcel's Head | silverlaine | 54.2,38.1 |
+| arathi | Hitah'ya the Keeper | Recover the Key! | Shackle Key | foresttrollhexer | 81.0,26.0 |
+| hillsbrad | Farmer Ray | Battle of Hillsbrad | slain | scarletminer | 33.2,34.8 |
+| hillsbrad | Farmer Getz | Battle of Hillsbrad | slain | scarletminer | 36.7,39.4 |
+| hillsbrad | Foreman Bonds | Battle of Hillsbrad | slain | bandit | 31.2,56.0 |
+| hillsbrad | Magistrate Burnside | Battle of Hillsbrad | slain | silverlaine | 29.7,41.6 |
+| hillsbrad | Clerk Horrace Whitesteed | Dangerous! | slain | bandit | 30.6,43.6 |
+| hillsbrad | Miner Hackett | Dangerous! | slain | scarletpeasant | 31.1,58.6 |
+| hillsbrad | Farmer Kalaba | Dangerous! | slain | julianne | 36.0,46.5 |
+| alterac | Frostmaw | Frostmaw | Frostmaw's Mane | yeti | 36.5,67.8 |
+| alterac | Ricter | Prison Break In | Bloodstone Marble | deathstalker | 20.2,84.3 |
+| alterac | Alina | Prison Break In | Bloodstone Shard | deathstalker | 20.4,86.4 |
+| alterac | Dermot | Prison Break In | Bloodstone Wedge | deathstalker | 18.6,86.6 |
+| alterac | Kegan Darkmar | Prison Break In | Bloodstone Oval | deathstalker | 17.8,83.2 |
+| alterac | Baron Vardus | Baron's Demise | Head of Baron Vardus | silverlaine | 47.8,17.1 |
+| alterac | Nagaz | Dark Council | Head of Nagaz | orc | 39.2,14.3 |
+| alterac | Grel'borg the Miser | The Star, the Hand and the Heart | Star of Xil'yeh | ogremage | 35.2,54.2 |
+| alterac | Targ | The Crown of Will | Targ's Head | ogre | 39.6,52.9 |
+| alterac | Muckrake | The Crown of Will | Muckrake's Head | ogre | 38.6,46.8 |
+| alterac | Glommus | The Crown of Will | Glommus's Head | ogre | 39.5,41.8 |
+| alterac | Lord Aliden Perenolde | Lord Aliden Perenolde | slain | durnholde | 39.3,14.6 |
+| alterac | Jailor Borhuin | Gol'dir | Rusted Iron Key | scarletpeasant | 63.1,43.5 |
+| alterac | Nancy Vishas | Vorrel's Revenge | Vorrel's Wedding Ring | julianne | 32.3,32.8 |
+| hinterlands | Shadra | Summoning Shadra | Shadra's Venom | spider | 33.4,73.0 |
+| hinterlands | Gammerita | Gammerita, Mon! | Katoom's Best Lure | turtle | 80.4,58.2 |
+| jungle | Bhag'thera | Panther Mastery | Fang of Bhag'thera | panther | 49.6,24.0 |
+| jungle | Sin'Dall | Tiger Mastery | Paw of Sin'Dall | tiger | 32.2,17.4 |
+| jungle | Tethis | Raptor Mastery | Talon of Tethis | raptor | 28.7,44.8 |
+| jungle | Colonel Kurzen | Colonel Kurzen | Kurzen's Head | durnholde | 49.9,4.0 |
+| jungle | Mai'Zoth | Mai'Zoth | Mind's Eye | ogremage | 52.9,27.6 |
+| jungle | Ana'thek the Cruel | Split Bone Necklace | Ana'thek's Necklace | troll | 44.3,45.0 |
+| jungle | Mogh the Undying | The Star, the Hand and the Heart | The Legacy Heart | trollhexer | 47.7,44.3 |
+| jungle | Gan'zulah | Bloodscalp Clan Heads | Gan'zulah's Head | troll | 23.4,8.1 |
+| jungle | Nezzliok the Dire | Bloodscalp Clan Heads | Nezzliok's Head | trollhexer | 23.5,9.5 |
+| jungle | Gorlash | The Captain's Chest | Smotts' Chest | seagiant | 37.0,69.7 |
+| jungle | Mok'rash | The Monogrammed Sash | Monogrammed Sash | seagiant | 23.3,72.1 |
+| jungle | Mokk the Savage | Stranglethorn Fever | Heart of Mokk | gorilla | 35.2,60.4 |
+| jungle | King Mukla | Message in a Bottle | Shackle Key | gorilla | 33.6,76.9 |
+| jungle | Maury "Club Foot" Wilkins | Voodoo Dues | Maury's Clubbed Foot | ghoul | 35.3,51.3 |
+| jungle | Jon-Jon the Crow | Voodoo Dues | Jon-Jon's Golden Spyglass | ghoul | 32.6,53.6 |
+| jungle | Chucky "Ten Thumbs" | Voodoo Dues | Chucky's Huge Ring | ghoul | 40.0,58.2 |
+| jungle | Captain Keelhaul | The Bloodsail Buccaneers | slain | goblin | 29.3,88.3 |
+| jungle | Captain Stillwater | The Bloodsail Buccaneers | slain | gnome | 32.9,88.2 |
+| jungle | Gazban | The Curse of the Tides | Stone of the Tides | waterelemental | 24.9,23.5 |
+| canyons | Chimaera Matriarch | Fire Hardened Mail | Galvanized Horn | chimaera | 33.6,74.7 |
+| canyons | XT:4 | Shredding Machines | slain | shredder | 64.1,46.4 |
+| canyons | XT:9 | Shredding Machines | slain | shredder | 64.1,56.6 |
+| canyons | Gerenzo Wrenchwhistle | Gerenzo Wrenchwhistle | Gerenzo's Mechanical Arm | gnome | 64.5,40.3 |
+| canyons | Grundig Darkcloud | Kill Grundig Darkcloud | slain | tauren | 73.6,86.1 |
+| desolace | Khan Dez'hepah | Centaur Bounty | Dez'hepah's Ear | centaurbrute | 73.4,41.6 |
+| desolace | Khan Jehn | Khan Jehn | Khan Jehn's Head | centaurbrute | 65.9,80.4 |
+| desolace | Khan Shaka | Khan Shaka | Khan Shaka's Head | centaurbrute | 40.5,95.5 |
+| desolace | Tyranis Malem | Search for Tyranis | Tyranis' Pendant | nightelfdruid | 53.0,29.1 |
+| desolace | Jugkar Grim'rod | The Corrupter | slain | orccaster | 55.9,77.8 |
+| dustwallow | Deadmire | Deadmire | Deadmire's Tooth | crocolisk | 48.8,56.7 |
+| dustwallow | Dagun the Ravenous | The Star, the Hand and the Heart | Hand of Dagun | seagiant | 57.8,15.7 |
+| thousandneedles | Steelsnap | Steelsnap | Steelsnap's Rib | hyena | 17.8,19.9 |
+| thousandneedles | Enraged Panther | Hypercapacitor Gizmo | Hypercapacitor Gizmo | panther | 22.7,24.7 |
+| thousandneedles | Rok'Alim the Pounder | Test of Strength | Fragments of Rok'Alim | rockelemental | 25.7,42.2 |
+| badlands | Ambassador Infernus | An Ambassador of Evil | Ambassador Infernus' Bracer | golemling | 42.1,28.9 |
+| badlands | Magregan Deepshadow | Amulet of Secrets | Hammertoe's Amulet | firebinder | 39.1,19.7 |
+| badlands | Boss Tho'grun | Tremors of the Earth | Sign of the Earth | rareogrelord | 12.6,75.5 |
+| badlands | Murdaloc | Murdaloc | slain | trogg | 49.6,66.2 |
+| searinggorge | Obsidion | Rise, Obsidion! | Heart of Obsidion | wargolem | 41.8,24.3 |
+| searinggorge | Trade Master Kovic | The Undermarket | Trader's Satchel | gnome | 34.7,52.0 |
+| searinggorge | Clunk | The Undermarket | slain | gnomestrider | 36.0,53.6 |
+| searinggorge | Overmaster Pyron | Disharmony of Flame | slain | golemling | 25.0,76.0 |
+| searinggorge | Overseer Maltorius | WANTED: Overseer Maltorius | Head of Overseer Maltorius | firebinder | 40.8,35.7 |
+| peaks | Krom'Grul | Krom'Grul | Sha'ni's Nose-Ring | ogremage | 79.7,47.4 |
+| peaks | Gor'tesh | Gor'tesh the Brute Lord | Gor'tesh's Lopped Off Head | ogre | 39.3,55.3 |
+| peaks | Magma Lord Bokk | A Portable Power Source | Magma Core | rockelemental | 35.4,57.8 |
+| swamp | Mire Lord | Nothing But The Truth | Mire Lord Fungus | tarbeast | 5.5,31.4 |
+| swamp | Noboru the Cudgel | Noboru the Cudgel | Noboru's Cudgel | lostone | 55.7,34.4 |
+| swamp | Ongeku | Ongeku | Draenethyst Shard | lostone | 65.1,22.0 |
+| swamp | Jarquia | Ledger from Tanaris | Goodsteel's Balanced Flameberge | murloc | 94.8,52.1 |
+| blastedlands | Swamp Talker | The Swamp Talker | Warchief's Orders | murloc | 72.2,18.0 |
+| blastedlands | Razelikh the Defiler | You Are Rakh'likh, Demon | Severed Horn of the Defiler | dreadlord | 47.8,29.9 |
+| blastedlands | Grol the Destroyer | Uniting the Shattered Amulet | Amulet of Grol | rareogrelord | 42.6,13.0 |
+| blastedlands | Lady Sevine | Uniting the Shattered Amulet | Amulet of Sevine | pactwarlock | 40.8,30.0 |
+| plague | Wandering Skeleton | Locked Away | Dalson Outhouse Key | minion | 47.7,49.9 |
+| plague | Cavalier Durgen | Unfinished Business | slain | crusader | 55.2,23.6 |
+| plague | Huntsman Radley | Unfinished Business | slain | argent | 57.8,36.1 |
+| epl | Mercutio Filthgorger | Of Forgotten Memories | Taelan's Hammer | guarddwarf | 27.7,86.3 |
+| epl | Borelgore | The Corpulent One | slain | grub | 54.8,31.8 |
+| epl | Duskwing | Duskwing, Oh How I Hate Thee... | Patch of Duskwing's Fur | bat | 30.8,69.8 |
+| epl | Infiltrator Hameya | Hameya's Plea | Hameya's Key | mosscannibal | 70.5,16.4 |
+| epl | Zaeldarr the Outcast | Zaeldarr the Outcast | Zaeldarr's Head | diretroll | 27.5,84.9 |
+| forest | Cursed Sycamore | Sweet Amber | A Sycamore Branch | treant | 55.4,67.6 |
+| forest | Lord Shalzaru | Against Lord Shalzaru | Mysterious Relic | naga | 45.6,70.0 |
+| forest | Lord Lakmaeran | The Isle of Dread! | Lakmaeran's Carcass | chimaera | 46.3,68.4 |
+| desert | Chronalis | The Test of Skulls, Chronalis | The Skull of Chronalis | drake | 64.9,50.2 |
+| desert | Gor'marok the Ravager | The Dunemaul Compound | slain | ogre | 41.5,57.8 |
+| crater | Blazerunner | It's Dangerous to Go Alone | slain | golemling | 49.4,49.3 |
+| crater | U'cha | The Mighty U'cha | U'cha's Pelt | gorilla | 68.1,12.6 |
+| crater | Lar'korwi Mate | The Scent of Lar'korwi | Ravasaur Pheromone Gland | raptor | 66.3,63.9 |
+| crater | Lar'korwi | The Bait for Lar'korwi | Lar'korwi's Head | raptor | 78.1,50.1 |
+| silithus | Twilight Keeper Exeter | The Twilight Lexicon | Twilight Lexicon - Chapter 2 | inquisitor | 16.0,85.8 |
+| silithus | Twilight Keeper Havunth | The Twilight Lexicon | Twilight Lexicon - Chapter 3 | orccaster | 40.4,41.6 |
+| silithus | Twilight Keeper Mayna | The Twilight Lexicon | Twilight Lexicon - Chapter 1 | shadowmage | 26.3,36.6 |
+| silithus | Vyral the Vile | Vyral the Vile | Vyral's Signet Ring | duskdoomsayer | 72.4,15.6 |
+| silithus | Twilight Prophet | Secret Communication | Encrypted Twilight Text | shadowmage | 26.3,71.2 |
+| silithus | Twilight Marauder Morna | Twilight Marauders | slain | argent | 57.6,17.9 |
+| cove | Warlord Krellian | Warlord Krellian | Prismatic Shell | naga | 41.0,53.1 |
+| cove | Magus Rimtori | Betrayed | Head of Magus Rimtori | bloodelfcaster | 59.5,31.4 |
+| snow | Scryer | The Test of Skulls, Scryer | The Skull of Scryer | drake | 52.7,55.9 |
+| snow | Shy-Rotam | Shy-Rotam | slain | frostsaber | 49.5,9.7 |
+| snow | High Chief Winterfall | High Chief Winterfall | slain | furbolg | 69.6,38.3 |
+| snow | Ursius | Ursius of the Shardtooth | slain | bear | 64.0,24.1 |
+| snow | Number Two | Decoy! | slain | yeti | 67.2,72.6 |
+| hellfire | Force-Commander Gorax | Dispatching the Commander | slain | felorc | 47.3,49.5 |
+| hellfire | Drillmaster Zurok | Drill the Drillmaster | Drillmaster Zurok's Orders | felorc | 48.1,56.2 |
+| hellfire | Warlord Morkh | Warlord of the Bleeding Hollow | Morkh's Shattered Armor | felorc | 70.1,77.1 |
+| hellfire | Blacktalon the Savage | The Rock Flayer Matriarch | Blacktalon's Claws | rockflayer | 33.4,65.1 |
+| hellfire | Avruu | Avruu's Orb | Avruu's Orb | arakkoamage | 25.7,76.4 |
+| hellfire | Urga'zz | The Mastermind | slain | moarg | 54.4,31.6 |
+| hellfire | Arazzius the Cruel | Cruel's Intentions | slain | eredar | 43.8,31.6 |
+| hellfire | Warboss Nekrogg | Provoking the Warboss | Nekrogg's Key | felorc | 44.4,77.0 |
+| hellfire | Subjugator Shi'aziv | Mission: Sever the Tie | slain | shivarra | 73.4,42.5 |
+| hellfire | Warbringer Arix'Amal | Invasion Point: Annihilator | Burning Legion Gate Key | felguard | 53.1,26.5 |
+| hellfire | Worg Master Kruush | Wanted: Worg Master Kruush | Worg Master's Head | felorc | 68.3,73.5 |
+| hellfire | Grillok "Darkeye" | Dealing with Zeth'Gor | Bleeding Hollow Attack Plans | felorccaster | 66.7,71.5 |
+| hellfire | Razorsaw | Forge Camp: Mageddon | Head of Forgefiend Razorsaw | moarg | 64.8,31.9 |
+| hellfire | Z'kral | The Mastermind | slain | moarg | 56.2,61.5 |
+| hellfire | Arch Mage Xintor | Looking to the Leadership | slain | doane | 53.7,81.1 |
+| hellfire | Lieutenant Commander Thalvos | The Battle Horn | Unyielding Battle Horn | guarddwarf | 54.8,83.7 |
+| zangarmarsh | Rajis Fyashe | Leader of the Bloodscale | slain | nagacaster | 65.2,40.9 |
+| zangarmarsh | Boss Grog'ak | WANTED: Boss Grog'ak | Boss Grog'ak's Head | ogre | 34.8,34.8 |
+| zangarmarsh | Overlord Gorefist | Overlord Gorefist | slain | ogre | 18.4,7.8 |
+| zangarmarsh | Sporewing | Unfinished Business | slain | sporebat | 78.0,45.4 |
+| zangarmarsh | Blacksting | Blacksting's Bane | Blacksting's Stinger | silithidwasp | 49.8,60.1 |
+| zangarmarsh | "Count" Ungula | The Count of the Marshes | "Count" Ungula's Mandible | ravager | 32.8,59.5 |
+| zangarmarsh | Mragesh | Maktu's Revenge | slain | hydra | 42.2,41.4 |
+| zangarmarsh | Chieftain Mummaki | Wanted: Chieftain Mummaki | Chieftain Mummaki's Totem | lostone | 23.8,26.7 |
+| zangarmarsh | Rajah Haghazed | Leader of the Darkcrest | slain | naga | 65.1,68.7 |
+| zangarmarsh | Terrorclaw | The Terror of Marshlight Lake | slain | bogstrok | 22.3,45.8 |
+| zangarmarsh | Kataru | The Umbrafen Tribe | slain | lostone | 85.3,90.9 |
+| terokkar | Naphthal'ar | It's Watching You! | slain | moth | 43.5,22.1 |
+| terokkar | Talonpriest Ishaal | Ishaal's Almanac | Ishaal's Almanac | arakkoamage | 69.0,78.5 |
+| terokkar | Talonpriest Skizzik | Secrets of the Talonpriests | slain | arakkoamage | 69.7,81.8 |
+| terokkar | Talonpriest Zellek | Secrets of the Talonpriests | slain | arakkoamage | 68.6,74.4 |
+| terokkar | Mug'gok | A Show of Good Faith | Mug'gok's Head | ogre | 23.7,69.9 |
+| terokkar | Ashkaz | Stymying the Arakkoa | slain | arakkoamage | 49.1,16.9 |
+| terokkar | Ayit | Stymying the Arakkoa | slain | arakkoa | 59.4,23.5 |
+| terokkar | Urdak | Stymying the Arakkoa | slain | arakkoa | 31.6,42.1 |
+| terokkar | Ironjaw | The Elusive Ironjaw | Ironjaw's Pelt | worg | 65.5,34.9 |
+| terokkar | Levixus | Levixus the Soul Caller | The Book of the Dead | eredar | 39.6,71.3 |
+| terokkar | Lisaile Fireweaver | The Firewing Liaison | slain | bloodelfcaster | 67.8,53.3 |
+| terokkar | Stonegazer | A Cure for Zahlia | Stonegazer's Blood | basilisk | 62.8,27.7 |
+| terokkar | Teribus the Cursed | Evil Draws Near | slain | frostwyrm | 46.9,70.5 |
+| terokkar | Torgos | Torgos! | Tail Feather of Torgos | windroc | 26.9,57.8 |
+| nagrand | Mogor | The Ring of Blood: The Final Challenge | slain | ogremage | 42.8,20.5 |
+| nagrand | Watoosun's Polluted Essence | The Spirit Polluted | slain | waterelemental | 33.0,50.9 |
+| nagrand | Gutripper | Windroc Mastery | Eye of Gutripper | windroc | 31.0,31.0 |
+| nagrand | Bach'lor | Talbuk Mastery | Hoof of Bach'lor | talbuk | 26.1,53.1 |
+| nagrand | Banthar | Clefthoof Mastery | Horn of Banthar | clefthoof | 41.4,61.6 |
+| nagrand | Tusker | The Ultimate Bloodsport | Heart of Tusker | elekk | 44.2,65.2 |
+| nagrand | Giselda the Crone | Wanted: Giselda the Crone | slain | pactwarlock | 71.2,82.4 |
+| nagrand | Mo'arg Master Planner | The Master Planner | The Master Planner's Blueprints | moarg | 23.6,34.6 |
+| nagrand | Ortor of Murkblood | Ortor My Old Friend... | slain | brokenseer | 30.8,42.4 |
+| nagrand | Gava'xi | Gava'xi | slain | ethereal | 41.5,71.4 |
+| bladesedge | Baelmon the Hound-Master | The Hound-Master | slain | eredar | 63.0,60.4 |
+| bladesedge | Grimnok Battleborn | Grimnok and Korgaah, I Am For You! | slain | ogre | 45.4,80.4 |
+| bladesedge | Korgaah | Grimnok and Korgaah, I Am For You! | slain | ogre | 43.4,47.0 |
+| bladesedge | Mugdorg | The Trappings of a Vindicator | Vindicator Vuuleen's Shield | ogremage | 42.7,59.7 |
+| bladesedge | Droggam | The Trappings of a Vindicator | Vindicator Vuuleen's Blade | ogremage | 38.3,52.4 |
+| bladesedge | Gorr'Dim | Gorr'Dim, Your Time Has Come... | slain | ogremage | 38.9,48.7 |
+| bladesedge | Dorgok | A Date with Dorgok | slain | ogremage | 55.1,24.0 |
+| bladesedge | Fingrom | Massacre at Gruul's Lair | slain | ogremage | 66.7,20.1 |
+| bladesedge | Gnosh Brognat | Since Time Forgotten... | slain | ogre | 57.1,54.5 |
+| bladesedge | Stronglimb Deeproot | Felling an Ancient Tree | Stronglimb Deeproot's Trunk | treantcaster | 37.5,79.0 |
+| bladesedge | Dreadwing | Slay the Brood Mother | slain | netherdrake | 65.4,78.1 |
+| bladesedge | Maxnar the Ashmaw | Maxnar Must Die! | slain | drakonidcaster | 33.9,35.3 |
+| bladesedge | Rema | The Den Mother | slain | worg | 51.6,75.0 |
+| bladesedge | Vekh | Understanding the Mok'Nathal | slain | arakkoamage | 70.1,72.2 |
+| netherstorm | Arcane Annihilator | Wanted: Annihilator Servo! | Annihilator Servo | arcaneguard | 48.5,82.8 |
+| netherstorm | Warp-Raider Nesaad | Warp-Raider Nesaad | slain | ethereal | 28.3,79.6 |
+| netherstorm | Captain Arathyn | Manaforge B'naar | B'naar Personnel Roster | bloodelf | 27.3,65.2 |
+| netherstorm | Pentatharon | Consortium Crystal Collection | Arklon Crystal Artifact | dreadlord | 42.5,72.8 |
+| netherstorm | Ar'kelos | Ar'kelos the Guardian | slain | arcaneguard | 58.1,86.4 |
+| netherstorm | Battle-Mage Dathric | Battle-Mage Dathric | slain | doane | 60.4,88.0 |
+| netherstorm | Spellbinder Maryana | The Sigil of Krasus | Sigil of Krasus | bloodelfcaster | 51.3,81.2 |
+| netherstorm | Summoner Kanthin | Summoner Kanthin's Prize | Stone of Glacius | bloodelfcaster | 57.4,67.4 |
+| netherstorm | Doomclaw | Declawing Doomclaw | Doomclaw's Hand | moarg | 50.7,57.2 |
+| netherstorm | Spellreaver Marathelle | Unlocking the Compendium | Heliotrope Oculus | bloodelfcaster | 55.8,76.9 |
+| netherstorm | Culuthas | Full Triangle | Ata'mal Crystal | dreadlord | 53.5,21.5 |
+| netherstorm | Cragskaar | Hitting the Motherlode | Farahlite Core | colossus | 47.6,21.2 |
+| netherstorm | Scrapped Fel Reaver | It's a Fel Reaver, But with Heart | Heart of the Fel Reaver | felreaver | 26.5,78.7 |
+| netherstorm | Dr. Boom | Dr. Boom! | slain | hobgoblin | 35.0,59.6 |
+| netherstorm | Rhonsus | Master Smith Rhonsus | slain | scarletminer | 60.7,85.0 |
+| netherstorm | Nexus-King Salhadaar | Nexus-King Salhadaar | slain | etherealcaster | 53.6,42.4 |
+| netherstorm | Overseer Azarad | Shutting Down Manaforge Ara | Ara Access Crystal | felguard | 26.7,36.7 |
+| netherstorm | Captain Zovax | The Ethereum | slain | ethereal | 57.1,35.7 |
+| netherstorm | Markaru | When Nature Goes Too Far | Hulking Hydra Heart | hydra | 44.6,28.4 |
+| netherstorm | Forgemaster Morug | A Gift for Voren'thal | First Half of Socrethar's Stone | moarg | 36.1,26.4 |
+| netherstorm | Silroth | Socrethar's Shadow | Second Half of Socrethar's Stone | terrorfiend | 40.9,19.5 |
+| netherstorm | Overmaster Grindgarr | Dealing with the Overmaster | slain | doomguard | 26.8,35.8 |
+| netherstorm | Tyrantus | Overseeing and You: Making the Right Choices | Hardened Hide of Tyrantus | trex | 46.4,10.9 |
+| shadowmoon | Arvoar the Rapacious | A Job Unfinished... | Partially Digested Hand | rockflayer | 74.2,86.4 |
+| shadowmoon | Prophetess Cavrylin | Blast the Infernals! | slain | shivarra | 22.6,40.1 |
+| shadowmoon | Uvuros | Wanted: Uvuros, Scourge of Shadowmoon | Uvuros's Fiery Mane | corehound | 54.8,49.4 |
+| shadowmoon | Netharel | Varedis Must Be Stopped | slain | demonhunter | 69.0,52.4 |
+| shadowmoon | Theras | Varedis Must Be Stopped | slain | demonhunter | 72.4,48.4 |
+| shadowmoon | Alandien | Varedis Must Be Stopped | slain | demonhunter | 69.6,54.1 |
+| shadowmoon | Varedis | Varedis Must Be Stopped | slain | demonhunter | 72.2,53.7 |
+| shadowmoon | Painmistress Gabrissa | Demonic Crystal Prisons | Crystalline Key | succubus | 28.3,47.6 |
+| shadowmoon | Ruul the Darkener | The Cipher of Damnation - Borak's Charge | Third Fragment of the Cipher of Damnation | bloodelf | 57.3,50.7 |
+| shadowmoon | Felspine the Greater | The Main Course! | Felspine's Hide | sailback | 56.1,44.3 |
+| shadowmoon | Lakaan | The Ashtongue Corruptors | Lakaan's Medallion Fragment | broken | 49.9,23.0 |
+| shadowmoon | Eykenen | The Ashtongue Corruptors | Eykenen's Medallion Fragment | brokenseer | 51.2,52.8 |
+| shadowmoon | Uylaru | The Ashtongue Corruptors | Uylaru's Medallion Fragment | brokenseer | 48.4,40.6 |
+| shadowmoon | Overseer Ripsaw | Illidari-Bane Shard | Illidari-Bane Shard | moarg | 23.2,35.1 |
+| shadowmoon | Morgroron | Capture the Weapons | Morgroron's Glaive | terrorfiend | 23.3,38.0 |
+| shadowmoon | Makazradon | Capture the Weapons | Makazradon's Glaive | terrorfiend | 22.7,35.3 |
+| shadowmoon | Oronu the Elder | Oronu the Elder | Orders From Akama | brokenseer | 57.2,32.9 |
+| shadowmoon | Vhel'kur | Divination: Gorefiend's Armor | Gorefiend's Armor | drake | 67.0,87.1 |
+| shadowmoon | Zandras | Proof of Allegiance | slain | satyr | 58.0,49.1 |
+| shadowmoon | Lothros | Against the Illidari | slain | dreadlord | 28.3,50.0 |
+| shadowmoon | Val'zareq the Conqueror | The Journal of Val'zareq: Portends of War | The Journal of Val'zareq | bloodelf | 51.6,64.9 |
+| shadowmoon | Shadowlord Deathwail | The Ata'mal Terrace | Heart of Fury | felorccaster | 72.3,34.8 |
+| shadowmoon | Corok the Mighty | Blood Elf + Giant = ??? | slain | colossus | 52.9,69.6 |
+| shadowmoon | Chancellor Bloodleaf | When Worlds Collide... | Illidan's Command | bloodelfcaster | 53.0,69.5 |
+| shadowmoon | Asghar | Asghar's Totem | Sketh'lon War Totem | arakkoamage | 39.6,29.3 |
+| shadowmoon | Smith Gorlunk | Entry Into the Citadel | Primed Key Mold | felorc | 67.6,36.2 |
+| shadowmoon | Warbringer Razuun | Bring Down the Warbringer! | Razuun's Orders | eredar | 39.0,46.9 |
+| shadowmoon | Barash the Den Mother | A Job Unfinished... | slain | rockflayer | 70.5,84.4 |
+| shadowmoon | Crazed Murkblood Foreman | Crazed and Confused | slain | broken | 72.6,89.7 |
 
 ## Left out
 
@@ -106,3 +383,13 @@ Who's on WoW's list but not here, and why, is under the table. The list itself (
 | azuremyst | Death Ravager | let out of its cage for a Warrior's own trial |
 | silverpine | Corrupt Minor Manifestation of Water | a trial for Shamans alone |
 | ghostlands | Deatholme Acolyte | an ordinary mob, not one of a kind |
+| felwood | Irontree Wanderer | an ordinary mob, not one of a kind |
+| canyons | Fledgling Chimaera | an ordinary mob, not one of a kind |
+| canyons | Young Chimaera | an ordinary mob, not one of a kind |
+| blastedlands | Servant of Allistarj | several of them, freed from stones, not one of a kind |
+| blastedlands | Servant of Sevine | several of them, freed from stones, not one of a kind |
+| silithus | Whirling Invader | an ordinary mob, not one of a kind |
+| cove | Maws | a shark called up out at sea, where nobody can walk |
+| hellfire | Doom Lord Kazzak | a world boss, no quest sends you after him |
+| hellfire | Subjugator Yalqiz | her quest was never put in the game |
+| netherstorm | Mutated Farahlon Lasher | an ordinary lasher that your own experiment changes |

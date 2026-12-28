@@ -289,6 +289,7 @@ const MODELS = {
   scarletpeasant: { src: mob('scarletpeasant'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   valroth: { src: mob('valroth'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   scarletcaptain: { src: mob('scarletcaptain'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  mustang: { src: mob('mustang'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   havenhorse: { src: mob('havenhorse'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   crusader: { src: mob('crusader'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   inquisitor: { src: mob('inquisitor'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
@@ -346,6 +347,7 @@ const MODELS = {
   vargul: { src: mob('vargul'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   kvaldir: { src: mob('kvaldir'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   mammoth: { src: mob('mammoth'), clips: ['Idle', 'Walk', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
+  mammothcalf: { src: mob('mammothcalf'), clips: ['Idle', 'Walk', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   rhino: { src: mob('rhino'), clips: ['Idle', 'Walk', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   shoveltusk: { src: mob('shoveltusk'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   // Northrend's second batch (scripts/blender/magnataur.py, nerubian.py, northfolk.py, protodrake.py), mobs/<name> on the models branch.
@@ -387,6 +389,13 @@ const MODELS = {
   sporebat: { src: mob('sporebat'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   marshstrider: { src: mob('marshstrider'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   moth: { src: mob('moth'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  // The waters' and shores' own (scripts/blender/shorefolk.py; the seal's form is `lionseal`).
+  frenzy: { src: mob('frenzy'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  shark: { src: mob('shark'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  eel: { src: mob('eel'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  seal: { src: mob('lionseal'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  beholder: { src: mob('beholder'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  tuskarr: { src: mob('tuskarr'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   // Outland's dungeons' lords (scripts/blender/outbosses.py; shaffar: outfolk.py; vazruden, on Nazan: drake.py).
   vazruden: { src: mob('nazan'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   kelidan: { src: mob('kelidan'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
@@ -737,13 +746,6 @@ const MODELS = {
   mount_bones: { src: mob('mount_bones'), clips: ['Idle', 'Gallop'], lossy: true },
   mount_kodo: { src: mob('mount_kodo'), clips: ['Idle', 'Gallop'], lossy: true },
   mount_tank: { src: mob('mount_tank'), clips: ['Silithid_Idle', 'Silithid_Walk'], lossy: true },
-  mount_packhorn: { src: mob('mount_packhorn'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['dun', 'slate'].map(c => `mount-packhorn-${c}`) },
-  mount_grave: { src: mob('mount_grave'), clips: ['Idle', 'Gallop'], lossy: true },
-  mount_heron: { src: mob('mount_heron'), clips: ['Idle', 'Run'], lossy: true },
-  mount_kudu: { src: mob('mount_kudu'), clips: ['Idle', 'Gallop'], lossy: true },
-  mount_mammoth: { src: mob('mount_mammoth'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['mount-mammoth-frost'] },
-  mount_bear: { src: mob('mount_bear'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['mount-bear-white'] },
-  mount_crystal: { src: mob('mount_crystal'), clips: ['Idle', 'Gallop'], lossy: true },
   raider: { src: raw('char__Viking_Male.gltf'), clips: ['Idle', 'Run', 'SwordSlash', 'RecieveHit', 'Death'] },
   // The Mountain Yeti: a new smooth body on KayKit's Barbarian rig, every clip kept (scripts/blender/yeti.py).
   // The jungle's Mistvale Gorilla and Silverback: a new smooth body on KayKit's Barbarian rig (scripts/blender/gorilla.py).
@@ -1151,6 +1153,10 @@ const TOWNSFOLK = { human: ['man', 'worker', 'cook', 'elder', 'guard', 'goodwife
   // (each settlement its own people, Steve 2026-12-24: src/engine/peoples.ts)
   goblin: ['man', 'worker', 'cook', 'guard', 'woman', 'lass', 'goodwife', 'flyer', 'snowflyer'], draenei: ['man', 'elder', 'lady', 'woman', 'goodwife', 'flywoman', 'guard'], bloodelf: ['man', 'elder', 'guard', 'flyer', 'woman', 'lady', 'lass', 'goodwife'], highelf: ['man', 'elder', 'guard', 'lady', 'woman', 'flyer'],
   orc: ['man', 'worker', 'guard', 'woman', 'goodwife', 'flyer', 'argentwoman'], troll: ['man', 'worker', 'woman'], tauren: ['man', 'elder', 'guard', 'woman', 'goodwife', 'flyer', 'flywoman'], deathless: ['man', 'elder', 'guard', 'lady', 'goodwife', 'flyer'] };
+// The cities' leaders and well-known people (scripts/blender/cityfolk.py; who they are: src/engine/cityPeople.ts), a file each: mobs/cityfolk/folk_<name>_<race>.glb.
+const CITYFOLK = [...readFileSync('src/engine/cityPeople.ts', 'utf8').matchAll(/look: '(\w+)'/g)].map(m => m[1]);
+for (const k of CITYFOLK) MODELS[`folk_${k}`] = { src: `${process.env.MOBS ?? 'mobs'}/cityfolk/folk_${k}.glb`, clips: k === 'jonathan_human' ? ['Idle'] : ['Idle', 'Walking_A'] };
+MODELS.folk_geras_naaru = { src: `${process.env.MOBS ?? 'mobs'}/cityfolk/folk_geras_naaru.glb`, clips: ['Idle'] };
 MODELS.folk_guard_broken = { src: mob('broken'), clips: ['Idle', 'Walking_A'] }; // (Telaar's watchers)
 // The rare elites' bodies (scripts/blender/rares.py): each built as the mob it's of, with its clips. Only rarehyena is
 // in the game of that file's (rareogre and rareogrelord are oldhides.py's); the rest are kept aside (docs/rares.md). The second lot, all in the game, are new models
