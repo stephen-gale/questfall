@@ -48,7 +48,6 @@ export interface Stats {
   epics?: number; // epic items picked up
   boards?: number; // the board's three quests handed in together
   interrupts?: number; // spells you broke off
-  furies?: number; // the fury ring filled
   bigHit?: number; // the most damage in one hit
   atOnce?: number; // the most enemies defeated within AT_ONCE seconds
   streak?: number; bestStreak?: number; // enemies defeated since you last fell, and the most
@@ -100,7 +99,7 @@ export function rollUp(into: Stats, s: Partial<Stats>) {
   into.bestLevel = Math.max(into.bestLevel, s.bestLevel ?? 1);
   into.mostKillsInRun = Math.max(into.mostKillsInRun, s.mostKillsInRun ?? 0);
   into.longestRun = Math.max(into.longestRun, s.longestRun ?? 0);
-  for (const k of ['rifts', 'dungeons', 'chests', 'coin', 'epics', 'boards', 'interrupts', 'furies'] as const) if (s[k]) into[k] = (into[k] ?? 0) + s[k]!;
+  for (const k of ['rifts', 'dungeons', 'chests', 'coin', 'epics', 'boards', 'interrupts'] as const) if (s[k]) into[k] = (into[k] ?? 0) + s[k]!;
   for (const k of ['bestRift', 'cleanRift', 'bigHit', 'atOnce', 'bestStreak'] as const) if (s[k]) into[k] = Math.max(into[k] ?? 0, s[k]!);
   for (const m of ['rares', 'villains'] as const) for (const [k, v] of Object.entries(s[m] ?? {})) (into[m] ??= {})[k] = (into[m]![k] ?? 0) + v;
   for (const m of ['riftZones', 'cleanZones'] as const) for (const [k, v] of Object.entries(s[m] ?? {})) (into[m] ??= {})[k] = Math.max(into[m]![k] ?? 0, v);
@@ -174,7 +173,6 @@ export function track(events: GameEvent[], s: State) {
       case 'coin': st.coin = (st.coin ?? 0) + e.amount; break;
       case 'bountiesDone': st.boards = (st.boards ?? 0) + 1; break;
       case 'interrupted': if (!e.by) continue; st.interrupts = (st.interrupts ?? 0) + 1; break;
-      case 'furyReady': st.furies = (st.furies ?? 0) + 1; break;
       case 'levelUp': st.bestLevel = Math.max(st.bestLevel, e.level); break;
       case 'pickup': st.itemsFound++; if (e.item.rarity === 'blue') st.blues++; if (e.item.rarity === 'epic') st.epics = (st.epics ?? 0) + 1; break;
       case 'dodge': st.dodges++; break;

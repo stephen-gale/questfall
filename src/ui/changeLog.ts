@@ -12,7 +12,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Every boss of WoW\'s raids and dungeons, 250 of them new, and the Gunship Battle',
     '195 more of WoW\'s mounts: kodos, hawkstriders, elekks, talbuks, dragons and machines',
     'Villains count towards zones; Ragefire is Horde only, The Stockade Alliance only',
-    'Blows given and taken fill your bar; crowd moves hit harder, classes are evened out',
+    'Blows given and taken fill your bar; no fury ring; auto attacks and crowd moves hit harder',
   ] },
   { day: '2026-12-27', lines: [
     'Helms and plate reshaped to fit, a new Battlegear of Wrath helm, and a grander level up',

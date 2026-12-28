@@ -86,7 +86,7 @@ describe('achievements', () => {
   });
   it('can each be earned: a character with everything has them all', () => {
     const much = 1e11, all = (ks: readonly string[]) => Object.fromEntries(ks.map(k => [k, much]));
-    const stats = { ...emptyStats(), ...Object.fromEntries(['enemiesDefeated', 'bossesSlain', 'crits', 'damageDealt', 'itemsFound', 'dodges', 'campsCleared', 'quests', 'blues', 'discovered', 'dungeons', 'chests', 'coin', 'epics', 'boards', 'interrupts', 'furies', 'bigHit', 'atOnce', 'bestStreak'].map(k => [k, much])),
+    const stats = { ...emptyStats(), ...Object.fromEntries(['enemiesDefeated', 'bossesSlain', 'crits', 'damageDealt', 'itemsFound', 'dodges', 'campsCleared', 'quests', 'blues', 'discovered', 'dungeons', 'chests', 'coin', 'epics', 'boards', 'interrupts', 'bigHit', 'atOnce', 'bestStreak'].map(k => [k, much])),
       kills: all(Object.keys(ENEMY_NAMES)), questZones: all(ZONES.filter(hasQuests)), riftZones: all(ROAD.map(st => st.id)), cleanZones: all(ZONES.filter(isRift)), explored: all(ZONES), rares: all(Object.values(ZONE_RARES).flat().map(r => r.name)), villains: all(Object.values(ZONE_VILLAINS).flat().map(v => v.name)), classes: all(CLASSES) };
     const worn = Object.fromEntries(ARMOUR_SLOTS.map((sl, i) => [sl, epicItem('knight', sl as Item['kind'], i, 3)]));
     const p: Progress = { stats, account: stats, level: 60, worn, bags: 99, rides: true, swiftRides: true, pets: [...COMPANION_IDS], mounts: [...MOUNT_IDS], looks: SETS.flatMap((_, t) => ARMOUR_SLOTS.map(sl => `${sl}:t${t}`)),
@@ -97,7 +97,7 @@ describe('achievements', () => {
   });
   it('ask for real progress, not small steps (Steve 2026-12-27: "Make all the cuts")', () => {
     // (A first evening's play: what four bots had done by level 27 to 43, and a boss of each zone they were in.)
-    const p = at({ enemiesDefeated: 1000, kills: { wolf: 500, zombie: 300, goblin: 200, hogger: 1, foereaper: 1, stitches: 1, fozruk: 1 }, bossesSlain: 6, quests: 45, crits: 1200, dodges: 98, itemsFound: 430, blues: 8, epics: 2, coin: 23000, damageDealt: 1.1e6, bigHit: 750, atOnce: 5, bestStreak: 240, interrupts: 58, furies: 280, campsCleared: 8, discovered: 45, chests: 1, dungeons: 1 }, 27);
+    const p = at({ enemiesDefeated: 1000, kills: { wolf: 500, zombie: 300, goblin: 200, hogger: 1, foereaper: 1, stitches: 1, fozruk: 1 }, bossesSlain: 6, quests: 45, crits: 1200, dodges: 98, itemsFound: 430, blues: 8, epics: 2, coin: 23000, damageDealt: 1.1e6, bigHit: 750, atOnce: 5, bestStreak: 240, interrupts: 58, campsCleared: 8, discovered: 45, chests: 1, dungeons: 1 }, 27);
     expect(newlyEarned({ ...p, bags: 2, rides: true }).map(a => a.id)).toEqual(['level10', 'level20', 'rides']);
     for (const z of ZONES) expect(ACHIEVEMENTS.some(a => a.id === `explore-${z}`), z).toBe(!isRift(z) && !barred(z, 'knight'));
   });

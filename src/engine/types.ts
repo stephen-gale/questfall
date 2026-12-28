@@ -33,7 +33,6 @@ export interface Shot {
   id: number; kind: 'spear' | 'bolt' | 'fireball' | 'waterbolt' | 'rock' | 'lightning' | 'axe' | 'hex' | 'shadow' | 'moonfire' | 'arrow' | 'spell' | 'hammer'; // (arrow: the Archer's; spell: the casters' bolts, the same rules; hammer: the Paladin's Hammer of Justice)
   ability?: 'arcane' | 'concussive' | 'multishot' | 'sting' | 'mark' | 'rapidfire' | 'killshot' | 'charge' | SkillId; // an Archer's ability's arrow (else Auto Shot); charge: Hammer of Justice
   target?: number; // (Multi-Shot's: the enemy it's for, so it passes others by)
-  fury?: true; // (one of the fury's blows: FURY)
   part?: number; early?: true; // (a channel's: this much of what the move does; early: not its last, so nothing that comes once a cast comes with it)
   fall?: number; // (Rain of Fire's: seconds till it comes down out of the sky on its target, following it; it never flies along the ground)
   mine: boolean; // the player's (or reflected by the player)
@@ -66,7 +65,6 @@ export interface Player {
   poison?: number; // Instant Poison (Skill.poison): auto attacks left of it
   unseen?: number; // Vanish: seconds left before you're found again
   flurry?: number; enraged?: number; free?: true; sure?: true; saved?: true; // (talents: Effects.flurry's quick blows left, .enrage's hard ones, a move that costs nothing, a finisher that works on anyone, and .cheat used this fight)
-  fury?: number; furyN?: number; // the fury (FURY): auto attacks landed towards it, and, once it's full, its blows left
   press?: { id: AbilityId; t: number; fight?: true }; // a button pressed while a move was still on its way (PRESS): it goes off as soon as it can
   hearthT: number; // > 0: casting the Hearthstone, seconds left (moving or using anything stops it; a hit sets it back)
   /** On a flight master's gryphon (sim.ts, flyOn): flying the leg from `from` to `end` (`d` m along it), `leg` 0 out of
@@ -270,7 +268,7 @@ export type GameEvent =
   | { type: 'petHurt'; damage: number; by: number }
   | { type: 'petDown' } | { type: 'petUp' } // fallen; up again once the fight's over
   | { type: 'tamed'; family: PetFamily }
-  | { type: 'hit'; id: number; damage: number; /* the mob's, by which the damage is shown (SHOWN) */ level: number; pos: Vec; heavy: boolean; hitstop: number; kind: HitKind; crit: boolean; fury?: true }
+  | { type: 'hit'; id: number; damage: number; /* the mob's, by which the damage is shown (SHOWN) */ level: number; pos: Vec; heavy: boolean; hitstop: number; kind: HitKind; crit: boolean }
   | { type: 'shot'; id: number; kind: Shot['kind']; mine: boolean; ability?: Shot['ability'] }
   | { type: 'shotHit'; kind: Shot['kind']; pos: Vec; ability?: Shot['ability'] }
   | { type: 'miss'; id: number; pos: Vec; how: 'miss' | 'resist' | 'dodge' | 'parry' } // your blow missed (a spell resisted), or dodged or parried by an enemy
@@ -289,7 +287,6 @@ export type GameEvent =
   | { type: 'venom'; id: number } // a poisoned auto attack landed (Instant Poison)
   | { type: 'sunder'; id: number; pos: Vec; n: number } // Sunder Armor cracked an enemy's armour
   | { type: 'overpowerReady' }
-  | { type: 'furyReady' } | { type: 'furyBlow'; pos: Vec; left: number } // the fury full, and each of its blows landing (left: still to come)
   | { type: 'channel'; id: AbilityId; target: number; pos: Vec; n: number } // a channel's tick (CHANNELS), on whom
   | { type: 'skill'; id: SkillId; pos: Vec; radius?: number; to?: Vec[] } // a later skill landing (skills.ts): round `pos`, or on each of `to`
   | { type: 'falling'; id: SkillId; pos: Vec; radius: number } // one on its way down (SKILL_FALL)

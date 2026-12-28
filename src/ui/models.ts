@@ -518,6 +518,21 @@ export function freeFigure(root: THREE.Object3D) {
   root.traverse(o => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh) m.skeleton.dispose(); });
 }
 
+/** WoW's spirits of people: half of what's behind them shows, yet never their own far side through the near one: each part is laid into
+ *  the depth alone first, in the same material, so it stands where the hills and its bones put it. */
+export function haunt(body: THREE.Object3D) {
+  const parts: THREE.Mesh[] = []; body.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh && !m.userData.depth) parts.push(m); });
+  for (const m of parts) {
+    const mats = [m.material].flat() as THREE.Material[]; for (const x of mats) { x.transparent = true; x.opacity = SPIRIT; x.depthWrite = true; }
+    if (m.userData.haunted) continue;
+    m.userData.haunted = true; m.renderOrder = 2;
+    const d = m.clone(false); d.userData = { depth: true }; d.renderOrder = 1; d.castShadow = false;
+    d.onBeforeRender = () => { for (const x of mats) x.colorWrite = false; }; d.onAfterRender = () => { for (const x of mats) x.colorWrite = true; };
+    m.parent!.add(d);
+  }
+}
+const SPIRIT = 0.55;
+
 export function makeFigure(key: ModelKey, height?: number): Figure {
   const g = loaded.get(key)!;
   if (HERO.test(key) && !rounded.has(key)) { tessellateScene(g.scene); rounded.add(key); }
@@ -531,7 +546,6 @@ export function makeFigure(key: ModelKey, height?: number): Figure {
     const list = (Array.isArray(m.material) ? m.material : [m.material]).map(x => {
       const c = (x as THREE.MeshStandardMaterial).clone();
       if (/_glow$/.test(c.name)) return c; // (a glowing part, such as a caster's orb: keeps its light, and stays out of the hit flash)
-      if (/_energy_lit$/.test(c.name)) { c.transparent = true; c.opacity = 0.85; } // (a body of light, such as the Highborne Apparition's: self-lit (the _lit rule below) and a little see-through)
       if (/_energy_lit$/.test(c.name)) { c.transparent = true; c.opacity = 0.85; } // (a body of light, such as the Highborne Apparition's: self-lit (the _lit rule below) and a little see-through)
       if (/_ghost$/.test(c.name)) { c.transparent = true; c.opacity = 0.82; c.depthWrite = true; } // (a ghost's body, such as a banshee's: drawn a little see-through)
       if (/_clear$/.test(c.name)) { c.transparent = true; c.opacity = 0.5; c.depthWrite = true; } // (a clear drop, such as the Blood of Mam'toth: what hangs in it shows through)
@@ -563,7 +577,7 @@ export function makeFigure(key: ModelKey, height?: number): Figure {
     body.position.y = -Math.max(box.min.y, own ? 0 : -Infinity) * ky; drawn = Math.max(ky, kxz);
   }
   if (own) body.traverse(o => { if ((o as THREE.Bone).isBone && /^head$/i.test(o.name)) o.scale.multiplyScalar(PROPORTIONS.head * own.head); });
-  root.add(body);
+  root.add(body); if (RARE_KINDS.has(key) && TINTS[key]?.ghost) haunt(body);
   const mixer = new THREE.AnimationMixer(body);
   const actions: Record<string, THREE.AnimationAction> = {};
   for (const clip of g.animations) actions[clip.name] = mixer.clipAction(clip);

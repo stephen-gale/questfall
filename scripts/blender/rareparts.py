@@ -351,7 +351,18 @@ def okrek():
 
 # ---- The roc ----
 def firebird():
-    R.coat((dict(hue=(195, 280)), ['3c0806', 'a01c12', 'd83824', 'f07850'], 2.0), (dict(hue=(20, 60), sat=(.05, .4)), tone('e8e0d4'), 1.1), (dict(hue=(350, 20), sat=(.6, 1)), tone('44403c'), 1.0)); R.swatch('black', '08080a', '3c3e42'); R.swatch('plume', '141618', '8c9294', bands=11); R.swatch('white', 'b0a89c', 'fffdf6')
+    # A broad bird with its legs tucked up under it: WoW's shows only a short dark shin and its big talons.
+    legs = {b + s: 1 for b in ('shin', 'tarsus', 'toes') for s in ('.L', '.R')}
+    def tuck(p, k):
+        if p.z > .95: return p
+        q = V(p.x, p.y + .06 * (.95 - p.z), .95 - (.95 - p.z) * .4)
+        if p.z < .2: c = V(math.copysign(.13, p.x), .1, q.z); q = V(c.x + (q.x - c.x) * 1.5, c.y + (q.y - c.y) * 1.35, .65 + (p.z - .13) * .8)
+        return p.lerp(q, k)
+    R.bulk(legs, tuck); R.swell(['hips', 'chest', 'thigh.L', 'thigh.R'], (0, .1, 1.3), (1.4, 1.15, 1.22)); R.swell(['head', 'jaw'], (0, -.35, 1.93), 1.12)
+    R.coat((dict(hue=(195, 280)), ['3c0806', 'a01c12', 'd83824', 'f07850'], 2.0), (dict(hue=(20, 60), sat=(.05, .4)), tone('a88c54'), 1.1), (dict(hue=(350, 20), sat=(.6, 1)), tone('44403c'), 1.0)); R.swatch('black', '08080a', '3c3e42'); R.swatch('plume', '141618', '8c9294'); R.paint(R.swatches['plume'], lambda u, v: R.mix(R.rgb(18, 22, 24), R.rgb(150, 162, 164), R.ss(.1, .5, np.sin(v * 95) + .15 * np.sin(u * 30)))); R.swatch('white', 'b0a89c', 'fffdf6')
+    def plumes(P, N, C, B):      # (rows of feathers over the breast and thighs)
+        red = C[:, 0] > 2 * np.maximum(C[:, 1], C[:, 2]); e = R.scales(P, N, np.full(len(P), .085)); return np.where(red[:, None], C * (.5 + .75 * R.ss(0, .6, e))[:, None], C)
+    R.byplace(plumes, only=['Body'])
     wings = [b.name for b in R.rig.data.bones if b.name.startswith('wing')]; W = [(o.matrix_world @ v.co, w) for o in R.mob for v, w in zip(o.data.vertices, R.weights(o)) if sum(w.get(b, 0) for b in wings) > .5]
     # Where the wing's foremost edge runs, out along it: the hand's breadth behind that is black, and the quills' tips.
     lo, hi = {}, {}
@@ -359,7 +370,7 @@ def firebird():
     at = lambda t, x: t.get(round(abs(x) / .1), 0)
     cloth('black', lambda p: p.y < at(lo, p.x) + .10 + .04 * math.sin(abs(p.x) * 24), lambda p: (abs(p.x) / 2.4, .5 + .4 * math.sin(p.x * 40)), .012, bones=wings, light=.6)
     cloth('black', lambda p: p.y > at(hi, p.x) - .09, lambda p: (abs(p.x) / 2.4, .5 + .4 * math.sin(p.x * 40)), .01, bones=wings, light=.5)
-    for i in range(13): a = 2 * math.pi * i / 13; h = R.round_((0, -.13, 1.6), (math.cos(a), -.2, math.sin(a))); h and R.feather('white', h, V(math.cos(a) * .7, .75, math.sin(a) * .7), .2, .05, (-math.sin(a), 0, math.cos(a)), t=.03)
+    for i in range(13): a = 2 * math.pi * i / 13; h = R.round_((0, -.16, 1.68), (math.cos(a), .1, math.sin(a))); h and h.p.z > 1.55 and R.feather('white', h, V(math.cos(a) * 1.1, .55, math.sin(a) * 1.1), .22, .05, (-math.sin(a), 0, math.cos(a)), t=.03)
     for s in BOTH: K.tube(R.part('plume'), R.swatches['plume'], [(s * .05, .7, .98), (s * .16, 1.1, .96), (s * .3, 1.55, 1.05), (s * .46, 2.0, 1.22), (s * .58, 2.4, 1.36)], [.05, .055, .05, .04, 0], {'tail_1': 1.0}, sides=7)
 
 
@@ -421,18 +432,38 @@ def every(c, light=1.0, **k): return dict(**k), tone(c), light
 
 
 def behemoth():
-    metal = lambda: (dict(hue=(205, 329), sat=(.05, 1), val=(0, .5)), ['1c0c06', '5c2c18', '94502c', 'c87c40'], 1.6)
+    # WoW's: a weathered grey-tan giant, thin turquoise swirls on his shoulders, a pale-daubed face, his head sunk in a leather
+    # collar edged with bronze, bronze plates on brown at his wrists and shins.
+    skin = ['302820', '685c4c', '8c806a', 'b8ac90']
     R.cut(lambda p: p.z > 2.12 and abs(p.x) < .13)   # (the ordinary one's crest of hair)
-    split('head', ['head']); R.coat((dict(hue=(290, 20), sat=(.4, 1), val=(.3, 1)), ['0c3c48', '1c7488', '48a8b4', 'a0d8d4'], 1.0), (dict(hue=(120, 200), val=(.4, 1)), ['342c24', '70675a', 'a09684', 'ccc4b0'], .95), only=['head'])
-    R.coat(metal(), (dict(hue=(330, 14), sat=(.6, 1)), ['3c1c0c', '7c4020', 'a85c2c'], 1.0), (dict(hue=(290, 329), sat=(.3, 1)), ['1c4c54', '34808c', '68acb0'], 1.0), (dict(hue=(150, 185), sat=(.1, 1), val=(0, .85)), ['342c24', '6c6254', '968c78', 'c4baa4'], 1.0), (dict(sat=(0, .08), val=(0, .78)), ['3c2408', '94641c', 'd49c3c', 'f4d078'], 1.25), (dict(), ['342c24', '6c6254', '968c78', 'c4baa4'], .95))
-    R.swatch('leather', '3c1c10', '8c4828', rim='d49c3c'); R.swatch('tusk', '94805c', 'f8f0d8', bands=4); R.swatch('gold', '7c5414', 'e8b848'); R.swatch('teal', '1c6474', '58b4c0'); R.swatch('skin', '8c8270', 'a89e8a'); K.ball(R.part('skin'), R.swatches['skin'], (0, -.16, 2.07), (.2, .34, .1), {'head': 1.0}, rings=7, sides=14)
-    # The collar, bronze-edged, a teal stone at the throat; the tusks, ringed, falling to the chest.
-    w = {'chest': 1.0}; pts = [(.5 * math.sin(a), -.2 - .36 * math.cos(a), 1.66 + .2 * (1 - math.cos(a)) / 2) for a in np.linspace(0, 2 * math.pi, 21)]
-    K.tube(R.part('leather'), R.swatches['leather'], pts, [.095] * 21, w, sides=8, cap_end=False); K.tube(R.part('gold'), R.swatches['gold'], [(x * 1.12, (y + .2) * 1.12 - .2, z + .055) for x, y, z in pts], [.028] * 21, w, sides=5, cap_end=False); K.ball(R.part('teal'), R.swatches['teal'], (0, -.64, 1.6), .1, w, rings=5, sides=10)
+    split('head', ['head']); R.coat((dict(hue=(270, 24), sat=(.08, 1), val=(.3, 1)), skin, 1.0), (dict(hue=(120, 200), val=(.4, 1)), skin, .9), only=['head'])
+    R.coat((dict(hue=(205, 329), sat=(.05, 1), val=(0, .5)), ['1c0c06', '4c2414', '7c4024', 'a86838'], 1.4), (dict(hue=(330, 14), sat=(.6, 1)), ['3c1c0c', '6c3820', '94502c'], 1.0), (dict(hue=(290, 329), sat=(.3, 1)), skin, 1.3), (dict(hue=(150, 185), sat=(.1, 1), val=(0, .85)), skin, .95), (dict(sat=(0, .08), val=(0, .78)), ['3c2008', '845018', 'b88038', 'e0b468'], 1.1), (dict(), skin, .9))
+    c_ = lambda *v: np.array(v, dtype=np.float32) / 255
+    def hide(P, N, C, B):
+        mx, mn = C.max(-1), C.min(-1); bare = (mx - mn) / np.maximum(mx, .01) < .4; X = np.abs(P[:, 0]); z = P[:, 2]
+        # The muscle: darker under, in the folds and down the limbs, paler on the crown of each mass.
+        out = C * (.74 + .3 * R.ss(-.5, .8, N[:, 2]) + .2 * (R.grain(P, .16, 3) - .5) + .1 * (R.grain(P, .05, 8) - .5))[:, None] * (.86 + .2 * R.ss(.3, 1.6, z))[:, None]
+        # Turquoise thorns curling over the shoulder and arm.
+        arm = np.isin(B, ['upperarm.l', 'upperarm.r', 'chest']) & (X > .45); th = np.arctan2(P[:, 1] + .1, z - 1.65); r = np.hypot(P[:, 1] + .1, z - 1.65)
+        for k, (x0, bend) in enumerate(((.66, .1), (.86, -.08))):
+            t = (th - (-2.1 + k * .5)) / 2.6; line = x0 + bend * np.sin(t * 5); thick = .055 * np.sin(np.clip(t, 0, 1) * math.pi) ** .7 * (.55 + .45 * np.abs(np.sin(t * 9)))
+            m = arm & (t > 0) & (t < 1) & (np.abs(X - line) < thick); edge = m & (np.abs(X - line) > thick - .012); out[m] = R.mix(out, c_(70, 158, 170) * (.6 + .7 * mx)[:, None], .82)[m]; out[edge] *= .55
+        # His face daubed in pale stripes, a turquoise bar under each eye.
+        head = (B == 'head') & (P[:, 1] < -.3) & (X < .24)
+        s = head & (np.abs(np.sin(X * 21 + .5)) > .8) & (z > 1.86); out[s] = R.mix(out, c_(214, 212, 196), .7)[s]
+        s = head & (np.abs(z - 1.9 + X * .35) < .02) & (X > .06); out[s] = R.mix(out, c_(74, 168, 180), .85)[s]
+        return np.where(bare[:, None], out * np.array([.74, .72, .64]), C * (.75 + .4 * R.grain(P, .07, 5))[:, None])
+    R.byplace(hide, only=['head']); R.byplace(hide)
+    R.swatch('leather', '2c140c', '7c4024', rim='b88038'); R.swatch('tusk', '7c6848', 'ece0bc', bands=4); R.swatch('gold', '6c4412', 'd09c44'); R.swatch('teal', '1c6474', '58b4c0'); R.swatch('skin', '6c604e', '988c74'); K.ball(R.part('skin'), R.swatches['skin'], (0, -.16, 2.07), (.2, .34, .1), {'head': 1.0}, rings=7, sides=14)
+    # The collar: a broad leather ruff standing round his jaw, bronze at both edges, a turquoise stone at the throat.
+    w = {'chest': 1.0}; loop = lambda rx, ry, y0, z0, tilt: [(rx * math.sin(a), y0 - ry * math.cos(a), z0 + tilt * (1 - math.cos(a)) / 2) for a in np.linspace(0, 2 * math.pi, 25)]
+    lo, hi = loop(.52, .56, -.26, 1.42, .4), loop(.6, .66, -.3, 1.62, .42)
+    R.part('leather').add(lo[:-1] + hi[:-1], [(i, (i + 1) % 24, 24 + (i + 1) % 24, 24 + i) for i in range(24)] + [(24 + i, 24 + (i + 1) % 24, (i + 1) % 24, i) for i in range(24)], [[K.swatch_uv(R.swatches['leather'], x, y) for x, y in ((.1, .3), (.9, .3), (.9, .7), (.1, .7))]] * 48, w)
+    for q, r in ((lo, .035), (hi, .045)): K.tube(R.part('gold'), R.swatches['gold'], q, [r] * 25, w, sides=6, cap_end=False)
+    K.ball(R.part('teal'), R.swatches['teal'], (0, -.92, 1.52), .085, w, rings=5, sides=10); R.ring('gold', (0, -.9, 1.52), (0, -.95, 1.52), .115, .1, w, sides=10)
     R.cut(lambda p: p.y < -.78 and p.z < 1.78 and abs(p.x) < .6)
-    for s in BOTH:
-        B.horn(R.part('tusk'), R.swatches['tusk'], [(s * .17, -.6, 1.62), (s * .26, -.82, 1.56), (s * .32, -.88, 1.3), (s * .3, -.92, 1.06), (s * .2, -1.04, .9)], .085, {'head': 1.0}, sides=8); R.ring('gold', (s * .24, -.76, 1.585), (s * .275, -.86, 1.54), .095, .095, {'head': 1.0}, sides=10)
-        for x, y, z, r in ((.62, -.3, 1.9, .11), (.42, .1, 2, .09)): h = R.top(s * x, y); h and R.sac('teal', h, r, .82, .4)
+    for s in BOTH:   # (his tusks: out of the corners of his mouth, ringed, down over the collar to his chest)
+        B.horn(R.part('tusk'), R.swatches['tusk'], [(s * .15, -.62, 1.74), (s * .27, -.9, 1.72), (s * .35, -1.0, 1.46), (s * .33, -1.0, 1.16), (s * .22, -1.1, .98)], .085, {'head': 1.0}, sides=8); R.ring('gold', (s * .26, -.88, 1.725), (s * .32, -.97, 1.62), .1, .1, {'head': 1.0}, sides=10)
 
 
 def moss(coat_, bark, flowers=None):
@@ -504,14 +535,26 @@ def nuramoc():
 
 
 def lochcroc():
-    legs = [b.name for b in R.rig.data.bones if b.name.split('.')[0] in ('upperarm', 'forearm', 'hand', 'fingers', 'midarm', 'midfore', 'midhand', 'midfingers', 'thigh', 'shin', 'foot')]
-    split('legs', legs); rust = ['3c1808', '9c5418', 'd89038', 'f4cc78']; R.coat((dict(hue=(30, 160), sat=(.05, 1), val=(.08, 1)), rust, .95), only=['legs'])
-    R.coat((dict(hue=(88, 140), sat=(.15, 1), val=(.12, 1)), ['202808', '5c7418', '9cb034', 'd4dc70'], 1.5), (dict(hue=(38, 58), sat=(.12, 1), val=(.42, 1)), tone('e4c068'), 1.0), (dict(hue=(30, 160), sat=(.03, 1), val=(.08, .9)), rust, 1.3), only=['Body'])
-    R.swatch('bar', '14180a', '343c14'); R.swatch('web', '5c3c14', 'c89848', bands=3); R.swatch('spine', '6c4c1c', 'f8e8b0'); R.swatch('mott', '5c2c0c', 'a8581c'); R.swatch('gold', 'c08820', 'f8d858')
-    # Dark bars down the green of the back; darker blotches on the sides.
-    for y in np.linspace(-.7, 1.5, 12): cloth('bar', lambda p: abs(p.y - y) < .12 and p.z > .3 and abs(p.x) < .28, lambda p: (.5, .5), .008, planes=(((0, y - .03, 0), (0, 1, 0)), ((0, y + .03, 0), (0, -1, 0)), ((0, 0, .42), (0, 0, 1))))
-    for i in range(22):
-        for s in BOTH: h = R.side(s, -.8 + i * .1, .28 + .1 * ((i * 7) % 3) / 2); h and not any(b.split('.')[0] in ('upperarm', 'midarm', 'thigh', 'forearm', 'midfore', 'shin') for b in h.w) and R.sac('mott', h, .05, .93, .4)
+    # WoW's: a short broad snout, a yellow-green back in plates barred with black, gold and orange scales with dark edges down
+    # the sides and legs, a webbed crest either side.
+    bulk = lambda p, k: V(p.x * (1 + .3 * k * min(1, max(0, (-1.0 - p.y) / .5))), min(p.y, -1.0) * .72 - .28 if p.y < -1.0 else p.y, p.z)
+    R.bulk({b.name: 1 for b in R.rig.data.bones if b.name.split('.')[0] in ('head', 'jaw', 'snout', 'neck')}, bulk)
+    c_ = lambda *v: np.array(v, dtype=np.float32) / 255
+    def hide(P, N, C, B):
+        mx, mn = C.max(-1), C.min(-1); sat = (mx - mn) / np.maximum(mx, .01); X, y, z = np.abs(P[:, 0]), P[:, 1], P[:, 2]; keep = (C[:, 0] > C[:, 1] * 1.5) | ((sat < .2) & (mx > .55))   # (his mouth, claws and teeth)
+        legs = np.array([b.split('.')[0] in ('upperarm', 'forearm', 'hand', 'fingers', 'midarm', 'midfore', 'midhand', 'midfingers', 'thigh', 'shin', 'foot') for b in B]); lump = R.grain(P, .12, 2); up = R.ss(.25, .8, N[:, 2] + .25 * (lump - .5)) * (X < .34)
+        e = R.scales(P, N, np.where(legs, .06, .075)[:, None][:, 0]); lit = R.ss(.02, .5, e)[:, None]
+        # Sides and legs: orange to gold, patches of moss green, a dark edge to each scale; the belly pale.
+        out = R.mix(c_(158, 84, 26), c_(238, 180, 72), R.ss(.2, .8, R.grain(P, .1, 5))[:, None]); out = R.mix(out, c_(104, 116, 36), (R.ss(.56, .74, R.grain(P, .17, 9)) * .85)[:, None]); out = R.mix(c_(58, 34, 14), out, .3 + .7 * lit)
+        out = R.mix(out, c_(232, 204, 136), (R.ss(-.35, -.8, N[:, 2]) * (~legs))[:, None] * .9)
+        # The back: plates running across it in a shallow arrow, green to yellow, every fourth line of them black.
+        q = (y + X * .35) / .085; row = np.floor(q); f = q - row; plate = R.mix(c_(84, 104, 22), c_(206, 206, 74), (R.ss(0, .7, f) * (.55 + .45 * lump))[:, None]); plate = np.where((row % 3 == 0)[:, None], plate * np.array([.26, .24, .2]), plate); plate = plate * (1 - .35 * (R.ss(.1, .2, X) * R.ss(.3, .2, X)))[:, None]
+        out = R.mix(out, plate, (up * (~legs) * (y > -1.0))[:, None])
+        # The head gold, dark round the eyes and down the nose.
+        out = np.where(((y < -.98) & ~legs)[:, None], R.mix(R.mix(c_(150, 84, 26), c_(244, 204, 84), R.ss(-.2, .7, N[:, 2])[:, None]) * (.75 + .35 * lit), c_(48, 40, 16), (R.ss(.62, .78, R.grain(np.stack([X, y, z], -1), .055, 4)) * .8)[:, None]), out)
+        return np.where(keep[:, None], C, out * (.68 + .22 * R.ss(-.6, .9, N[:, 2]))[:, None])
+    R.byplace(hide, only=['Body'])
+    R.swatch('web', '5c3c14', 'c89848', bands=3); R.swatch('spine', '6c4c1c', 'f8e8b0')
     # The crest: a tall web either side of the back from the brow to the haunch, stiffened by pale spines.
     for s in BOTH:
         ys = np.linspace(-.92, .75, 12); H = [R.top(s * .17, y) for y in ys]; top = []
@@ -519,7 +562,6 @@ def lochcroc():
         for i in range(11):
             a, b, c, d = H[i].p, H[i + 1].p, top[i + 1].lerp(H[i + 1].p, .12), top[i].lerp(H[i].p, .12); m = (c + d) / 2 - V(0, 0, .07); u = lambda x, y: K.swatch_uv(R.swatches['web'], x, y)
             for q in (0, .012): R.part('web').add([p + V(s * q, 0, 0) for p in (a, b, c, m, d)], [(0, 1, 2, 3, 4) if q else (4, 3, 2, 1, 0)], [[u(0, 0), u(1, 0), u(1, 1), u(.5, .8), u(0, 1)] if q else [u(0, 1), u(.5, .8), u(1, 1), u(1, 0), u(0, 0)]], [H[i].w, H[i + 1].w, H[i + 1].w, H[i].w, H[i].w])
-    cloth('gold', lambda p: p.y < -1.2 and p.z > .36, lambda p: (.5, .5 + (p.x * 3)), .006, planes=(((0, -1.25, 0), (0, -1, 0)), ((0, 0, .4), (0, 0, 1))), bones=('head',))
 
 
 def rippa():

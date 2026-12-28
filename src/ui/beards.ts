@@ -13,6 +13,7 @@ interface Style { lip?: number; join?: boolean; chin?: number; cheeks?: boolean;
 export const STYLES = {
   full: { lip: 0.05, join: true, chin: 15, cheeks: true, hang: 0.06, point: 0.25 },
   long: { lip: 0.07, join: true, chin: 15, cheeks: true, hang: 0.22, point: 0.5, thick: 1.15 },
+  dwarf: { lip: 0.1, join: true, chin: 15, cheeks: true, hang: 0.42, point: 0.12, thick: 1.5 },
   goatee: { lip: 0.05, join: true, chin: 13, hang: 0.06, point: 0.45 },
   moustache: { lip: 0.05 },
   droop: { lip: 0.15, chin: 5, hang: 0.05, point: 0.6 },
@@ -28,7 +29,8 @@ export const BEARDS: Record<string, Beard | [Beard, number]> = {
   folk_shaw_human: 'goatee', folk_benedictus_human: ['full', 0xd4d0c8], folk_topper_human: 'full', folk_trias_human: 'tuft', folk_staghelm_nightelf: 'long', folk_mordent_nightelf: 'goatee',
   folk_faranell_deathless: 'point', folk_khadgar_human: ['long', 0xe0dedc], folk_rhonin_human: 'goatee', folk_vargoth_human: 'full',
   cobrahn: 'droop', pythas: 'goatee', serpentis: 'long', silverlaine: ['goatee', 0xb4aca4], springvale: 'full', lorgusjett: 'goatee', loksey: ['moustache', 0x6a3c1c], mograine: 'full', krastinov: 'goatee', alexei: 'goatee', willey: ['moustache', 0x3a2820], galford: 'full', skarloc: 'full',
-  dalronn: 'long', urom: 'full', eadric: ['moustache', 0x9a968e], alerius: 'full',
+  dalronn: 'long', urom: 'full', eadric: ['moustache', 0x9a968e], alerius: 'full', krick: 'full',
+  stoutbeard: 'dwarf', grebmar: 'dwarf', stilgiss: 'dwarf', fineous: 'dwarf', angerforge: 'dwarf', argelmach: 'dwarf', hurley: 'dwarf', doomrel: 'dwarf',
 };
 
 /** Bald men with a fringe of hair round the back, which hung in the air beside the head. */
@@ -96,7 +98,7 @@ function shave(m: THREE.SkinnedMesh): THREE.Color | undefined {
   const at = Array.from({ length: p.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(by)), held = onHeadOnly(m);
   for (const l of partsOf(at, x)) {
     box.makeEmpty(); for (const i of l) box.expandByPoint(at[i]);
-    if (box.max.y > 0.27 || box.max.z < 0.24 || box.min.z < -0.02 || Math.max(-box.min.x, box.max.x) > 0.42 || !l.every(held)) continue;
+    if (box.max.y > 0.27 || box.max.z < 0.24 || box.min.z < -0.02 || Math.max(-box.min.x, box.max.x) > 0.62 || !l.every(held)) continue;
     for (const i of l) { off.add(i); if (uv) on.push(uv.getX(i), uv.getY(i)); }
   }
   if (!off.size) return;

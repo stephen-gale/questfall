@@ -8,7 +8,7 @@ import { companionDrop, type CompanionId } from './companions';
 import { clone } from './clone';
 import { rand } from './rng';
 import {
-  SWIM, SWIMS, PATROL, strollOf, RAGE, ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, RESTS, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, gcdOf, OFF_GCD, TOUGH, FIELD, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  SWIM, SWIMS, PATROL, strollOf, RAGE, ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, RESTS, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, gcdOf, OFF_GCD, TOUGH, FIELD, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP, ZONE_TOP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
@@ -186,7 +186,7 @@ export function carryOver(fresh: State, old: Partial<State>): State {
     if (!standable(z, at)) return;
     s.player.pos = at; s.player.facing = num(p.facing, s.player.facing);
   });
-  keep(() => { if (p) { s.player.hp = Math.max(1, Math.min(s.player.maxHp, num(p.hp, s.player.hp))); s.player.rage = Math.max(0, num(p.rage, s.player.rage)); s.player.calm = num(p.calm, s.player.calm); if (p.shield !== undefined) s.player.shield = num(p.shield, 0); if (p.fury) s.player.fury = Math.min(FURY.hits - 1, num(p.fury, 0)); if (p.furyN) s.player.furyN = Math.min(FURY.blows, num(p.furyN, 0)); } });
+  keep(() => { if (p) { s.player.hp = Math.max(1, Math.min(s.player.maxHp, num(p.hp, s.player.hp))); s.player.rage = Math.max(0, num(p.rage, s.player.rage)); s.player.calm = num(p.calm, s.player.calm); if (p.shield !== undefined) s.player.shield = num(p.shield, 0); } });
   keep(() => {
     if (!Array.isArray(old.givers)) return;
     const gs = old.givers.filter(g => g && isQuest(g.quest) && isZone(g.where) && ['offer', 'taken', 'done', 'turned'].includes(g.status)).map(({ out: _, ...g }: Giver & { out?: unknown }) => ({ ...g, have: Math.max(0, num(g.have, 0)) })); // (out: once someone out at a landmark gave the quests after an errand; now they're all back in the settlement)
@@ -1952,9 +1952,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   const inRange = (e: Enemy | undefined) => !!e && len(sub(e.pos, p.pos)) <= RANGED.range + ENEMIES[e.type].radius;
   if (archer && p.auto && tgt && !fleeing(s, tgt) && (p.action.kind === 'none' || p.action.kind === 'recover') && inRange(tgt) && p.shotT <= 0) {
     p.shotT = mm.shotTime;
-    const furious = (p.furyN ?? 0) > 0;
-    fire(s, { kind: boltOf(s), mine: true, owner: 0, from: p.pos, dir: norm(sub(tgt.pos, p.pos)), speed: RANGED.arrow, damage: mm.shotDamage * mm.autos * (mm.knows('wandspec') ? 1 + ABILITIES.wandspec.bonus : 1) * (boosted(p) + (furious ? FURY.bonus : 0)), target: tgt.id }, ev);
-    if (furious) { s.shots[s.shots.length - 1].fury = true; p.furyN!--; }
+    fire(s, { kind: boltOf(s), mine: true, owner: 0, from: p.pos, dir: norm(sub(tgt.pos, p.pos)), speed: RANGED.arrow, damage: mm.shotDamage * mm.autos * (mm.knows('wandspec') ? 1 + ABILITIES.wandspec.bonus : 1) * boosted(p), target: tgt.id }, ev);
     ev.push({ type: 'shoot' });
     if (!moving) p.facing = angleOf(sub(tgt.pos, p.pos));
   }
@@ -2225,13 +2223,6 @@ function vanish(s: State, time: number) {
 function found(s: State) {
   s.player.unseen = undefined;
   for (const e of s.enemies) if (e.state === 'chase' && e.camp !== 0 && !isBoss(e.type) && len(sub(e.pos, s.player.pos)) > CAMP.aggro * STEALTH) evade(e);
-}
-
-/** An auto attack landed on so many enemies: that much nearer the fury (FURY), or full. */
-function stoke(p: Player, caught: number, ev: GameEvent[]) {
-  if ((p.furyN ?? 0) > 0) return;
-  p.fury = (p.fury ?? 0) + Math.min(FURY.most, caught);
-  if (p.fury >= FURY.hits) { p.fury = 0; p.furyN = FURY.blows; ev.push({ type: 'furyReady' }); }
 }
 
 /** One of the later skills pressed (skills.ts): paid for, and on its way (a blow winding up, a bolt in the air, a leap,
@@ -2510,13 +2501,10 @@ function updateShots(s: State, ev: GameEvent[]) {
           gone = true; sh.hit.push(e.id);
           ev.push(shotHit(sh));
           if (sh.ability) { abilityArrow(s, sh, e, ev); continue; }
-          if (!sh.fury && avoided(s, e, ev)) continue;
+          if (avoided(s, e, ev)) continue;
           fill(s, RAGE.swing * m.shotTime * m.speed);
-          if (sh.fury) ev.push({ type: 'furyBlow', pos: { ...e.pos }, left: p.furyN ?? 0 });
-          const fury = sh.fury ? { fury: true as const } : {};
-          damageEnemy(s, e, sh.damage, norm(sh.vel), RANGED.knock * (sh.fury ? 2 : 1), !!sh.fury, 'strike', RANGED.hitstop * (sh.fury ? 1.8 : 1), ev, { crit: m.shotCrit, auto: true, ...fury });
+          damageEnemy(s, e, sh.damage, norm(sh.vel), RANGED.knock, false, 'strike', RANGED.hitstop, ev, { crit: m.shotCrit, auto: true });
           autoProcs(s, e, () => damageEnemy(s, e, sh.damage, norm(sh.vel), RANGED.knock, false, 'strike', 0, ev, { crit: m.shotCrit }), ev);
-          if (!sh.fury) stoke(p, 1, ev);
           continue;
         }
         if (sh.owner === PET_SHOT) { // (the Imp's firebolt: its own target, a pet's blow, no taunt)
@@ -2548,7 +2536,6 @@ function updateShots(s: State, ev: GameEvent[]) {
       }
     }
     if (!gone) keep.push(sh);
-    else if (sh.fury && !sh.hit.length) p.furyN = (p.furyN ?? 0) + 1; // (it met nothing: the fury's blow isn't lost)
   }
   s.shots = keep;
 }
@@ -2684,7 +2671,7 @@ export function setStyle(s: State, style: State['style']) {
 
 /** A hit's extras: + chance to crit, a stagger (seconds) whatever its poise (not a boss), and whether the enemy can
  *  dodge or parry it (your swings and Rend and Execute: yes; Overpower, Charge, Thunder Clap: no). */
-interface HitExtra { ground?: boolean; /* (burning ground: worked out as it lands, not when laid) */ crit?: number; stagger?: number; glance?: boolean; fury?: true; auto?: true; /* (an auto attack: a Flurry's blows are counted by them) */ wound?: true; /* (what a crit left: it sets nothing off itself) */ early?: boolean; /* (a channel's tick before its last: what a crit gives comes once a cast) */ }
+interface HitExtra { ground?: boolean; /* (burning ground: worked out as it lands, not when laid) */ crit?: number; stagger?: number; glance?: boolean; auto?: true; /* (an auto attack: a Flurry's blows are counted by them) */ wound?: true; /* (what a crit left: it sets nothing off itself) */ early?: boolean; /* (a channel's tick before its last: what a crit gives comes once a cast) */ }
 
 /** Your blows against an enemy, as Classic WoW's hit table (LEVEL_GAP): a swing's, an arrow's or a caster's spell's
  *  chance to miss (a spell's to be resisted), and the enemy's to dodge and, armed, parry (Expertise takes off each); the higher it is above you, the likelier. */
@@ -2708,8 +2695,7 @@ function avoided(s: State, e: Enemy, ev: GameEvent[]): boolean {
 
 /** An auto-attack swing landing (or Heroic Strike's or Cleave's in its place). */
 function autoHit(s: State, p: Player, e: Enemy, hand: 'main' | 'off', w: 'auto' | 'heroic' | 'cleave', ev: GameEvent[]) {
-  const fury = w === 'auto' && (p.furyN ?? 0) > 0;
-  const m = mods(s); let base = (w === 'auto' ? m.autos : 1) * (hand === 'main' ? m.swingDamage : m.offDamage) * (w === 'auto' ? (boosted(p) + (fury ? FURY.bonus : 0)) * (s.cls === 'paladin' && s.level >= IDENTITY.close.level ? 1 + IDENTITY.close.zeal : 1) : 1) * (s.cls === 'dreadknight' ? 1 + IDENTITY.sickly * dotsOn(e) : 1), venom = w === 'auto' && !!p.poison; const dir = norm(sub(e.pos, p.pos));
+  const m = mods(s); let base = (w === 'auto' ? m.autos : 1) * (hand === 'main' ? m.swingDamage : m.offDamage) * (w === 'auto' ? boosted(p) * (s.cls === 'paladin' && s.level >= IDENTITY.close.level ? 1 + IDENTITY.close.zeal : 1) : 1) * (s.cls === 'dreadknight' ? 1 + IDENTITY.sickly * dotsOn(e) : 1), venom = w === 'auto' && !!p.poison; const dir = norm(sub(e.pos, p.pos));
   // (Heroic Strike and Cleave were paid as they were used; their blows fill nothing.)
   const kind = w;
   if (w !== 'auto') empower(s, ownMove(s.cls, w), e, e.pos, ev);
@@ -2720,25 +2706,21 @@ function autoHit(s: State, p: Player, e: Enemy, hand: 'main' | 'off', w: 'auto' 
     for (const [k, o] of [e, ...near].entries()) if (!avoided(s, o, ev)) damageEnemy(s, o, base + m.unit * ABILITIES.cleave.bonus * m.rank('cleave'), norm(sub(o.pos, p.pos)), SWING.knock * 1.5, true, 'cleave', k ? 0 : SWING.hitstop * 1.6, ev, { crit: m.skill('cleave').crit });
     return;
   }
-  if (!fury && avoided(s, e, ev)) return;
-  if (fury) { p.furyN!--; ev.push({ type: 'furyBlow', pos: { ...e.pos }, left: p.furyN! }); }
+  if (avoided(s, e, ev)) return;
   if (w === 'auto') fill(s, RAGE.swing * (hand === 'main' ? m.swingTime : m.offTime * RAGE.off) * m.speed); // (haste brings more)
   if (venom) { base *= 1 + SKILLS.instantpoison.poison.bonus; if (--p.poison! <= 0) p.poison = undefined; ev.push({ type: 'venom', id: e.id }); }
-  const heroic = kind === 'heroic', big = heroic || fury;
+  const heroic = kind === 'heroic';
   // A glancing blow (an auto-attack swing only): more often, and weaker, the higher the enemy is above you; never a crit.
-  const gl = glancing(e.level - s.level), glance = !big && gl.chance > 0 && rnd(s) < gl.chance, share = glance ? gl.lo + rnd(s) * (gl.hi - gl.lo) : 1;
+  const gl = glancing(e.level - s.level), glance = !heroic && gl.chance > 0 && rnd(s) < gl.chance, share = glance ? gl.lo + rnd(s) * (gl.hi - gl.lo) : 1;
   if (heroic && m.knows('sunder')) crack(e, 'sunder', ev); // (Sunder Armor: Heroic Strike sunders)
-  damageEnemy(s, e, heroic ? (base * share + m.unit * ABILITIES.heroic.bonus * m.rank('heroic')) * setUp(s, e, 'heroic') : base * share, dir, big ? SWING.knock * 2 : SWING.knock, big, heroic ? 'heroic' : 'strike', big ? SWING.hitstop * 1.8 : SWING.hitstop, ev, { ...(fury ? { fury: true as const } : {}), ...(w === 'auto' ? { auto: true as const } : {}), crit: m.swingCrit + (heroic ? m.skill('heroic').crit : 0), stagger: m.swingStagger && rnd(s) < m.swingStagger ? 0.8 : 0, glance });
+  damageEnemy(s, e, heroic ? (base * share + m.unit * ABILITIES.heroic.bonus * m.rank('heroic')) * setUp(s, e, 'heroic') : base * share, dir, heroic ? SWING.knock * 2 : SWING.knock, heroic, heroic ? 'heroic' : 'strike', heroic ? SWING.hitstop * 1.8 : SWING.hitstop, ev, { ...(w === 'auto' ? { auto: true as const } : {}), crit: m.swingCrit + (heroic ? m.skill('heroic').crit : 0), stagger: m.swingStagger && rnd(s) < m.swingStagger ? 0.8 : 0, glance });
   if (w === 'auto') autoProcs(s, e, () => damageEnemy(s, e, base, dir, SWING.knock, false, 'strike', 0, ev, { crit: m.swingCrit }), ev);
   // Sweeping Strikes and Blade Flurry, the talents: the swing catches others in reach.
-  let caught = 1;
   if (w === 'auto' && hand === 'main' && m.caught > 0) {
     const others = s.enemies.filter(o => targetable(o) && o !== e && len(sub(o.pos, p.pos)) <= m.reach + PLAYER.radius + ENEMIES[o.type].radius)
       .sort((a, b) => len(sub(a.pos, p.pos)) - len(sub(b.pos, p.pos))).slice(0, m.caught);
-    caught += others.length;
-    for (const o of others) damageEnemy(s, o, base * SWING.caught, norm(sub(o.pos, p.pos)), SWING.knock, false, 'strike', 0, ev, fury ? { fury: true } : {});
+    for (const o of others) damageEnemy(s, o, base * SWING.caught, norm(sub(o.pos, p.pos)), SWING.knock, false, 'strike', 0, ev);
   }
-  if (w === 'auto' && !fury) stoke(p, caught, ev);
 }
 const rnd = (s: State) => { let r: number; [r, s.seed] = rand(s.seed); return r; };
 
@@ -2862,7 +2844,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   if (crit && own && m.wound) e.wound = { n: WOUND.ticks, t: WOUND.every, dmg: ((e.wound ? e.wound.dmg * e.wound.n : 0) + damage * m.wound) / WOUND.ticks }; // (what was left of the last is kept)
   e.hp -= damage;
   const spared = foeOf(e)?.spared; if (spared) e.hp = Math.max(e.hp, Math.ceil(e.maxHp * spared)); // (a captain's beaten back, never killed)
-  ev.push({ type: 'hit', id: e.id, damage, level: mightOf(e), pos: { ...e.pos }, heavy: heavy || crit, hitstop: crit ? Math.max(hitstop, 0.07) : hitstop, kind, crit, ...(extra.fury ? { fury: true as const } : {}) });
+  ev.push({ type: 'hit', id: e.id, damage, level: mightOf(e), pos: { ...e.pos }, heavy: heavy || crit, hitstop: crit ? Math.max(hitstop, 0.07) : hitstop, kind, crit });
   if (e.hp <= 0) {
     e.hp = 0; e.state = 'dead'; e.t = 0; e.token = false;
     // (Only the dead are knocked back: the living hold their ground, and the jolt is all in their body, JOLT in view.ts. Steve, 2026-12-28.)

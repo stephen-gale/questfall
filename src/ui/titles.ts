@@ -44,7 +44,7 @@ export const TITLES: Title[] = [
   // Slayer.
   after('kills10000', 'the Merciless'), after('kills100000', 'the Bloodthirsty'), before('thousand-dragonkin', 'Dragonslayer'), before('thousand-demons', 'Demonslayer'), after('thousand-undead', 'the Argent Defender'), before('thousand-sea', 'Salty'),
   // Combat.
-  after('atonce15', 'Jenkins'), after('bighit150000', 'the Mighty'), after('streak5000', 'the Invincible'), after('dodges1000', 'the Untouchable'), before('interrupts100', 'Spellbreaker'), after('fury250', 'the Furious'),
+  after('atonce15', 'Jenkins'), after('bighit150000', 'the Mighty'), after('streak5000', 'the Invincible'), after('dodges1000', 'the Untouchable'), before('interrupts100', 'Spellbreaker'),
   // Loot and collections.
   after('items2500', 'the Hoarder'), after('gold250', 'the Wealthy'), after('sets-all', 'the Magnificent'), before('pets30', 'Zookeeper'), before('mounts25', 'Stable Master'), after('found-all', 'the Beastlord'),
   // Reputations, while they're in the game: several together, then each faction's.

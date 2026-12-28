@@ -3,7 +3,7 @@
 // loot.ts) adds stats. Each run also has a quest (its items summon the Chieftain, whose death completes the run).
 // All numbers here; their effects are read through mods() below.
 import type { City, Faction } from './sides';
-import { SHOWN, between, MAX_LEVEL, pace, ARPG, ABILITIES, CHANNELS, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, LEVEL_GAP, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, LOW, PASSIVES, TRAINED, TWIN, ownMove, rankLevels, RANK, LEVELLING, QUEST, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
+import { SHOWN, between, MAX_LEVEL, pace, ARPG, ABILITIES, CHANNELS, ABILITY_SCALE, AUTO, AUTOS, CHARGE, DEFENCE, LEVEL_GAP, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, LOW, PASSIVES, TRAINED, TWIN, ownMove, rankLevels, RANK, LEVELLING, QUEST, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
 import { mountPace } from './mounts';
 import { IDENTITY, ownBleed, skillOf, strikes } from './skills';
 import type { SetBonus } from './sets';
@@ -954,7 +954,7 @@ export const mods = (s: State) => {
     blockChance: style === 'shield' ? clamp01(DEFENCE.blockMax, (kit?.block ?? DEFENCE.block) + f(s, 'block')) : 0,
     blockReduce: DEFENCE.blockReduce,
     overpower: ABILITIES.overpower.damage * (1 + f(s, 'overpower')),
-    autos: 1 + f(s, 'autos'), flurry: f(s, 'flurry'), enrage: f(s, 'enrage'), wound: f(s, 'wound'), clear: f(s, 'clear'), extra: f(s, 'extra'), stunChance: f(s, 'stunChance'),
+    autos: AUTOS * (1 + f(s, 'autos')), flurry: f(s, 'flurry'), enrage: f(s, 'enrage'), wound: f(s, 'wound'), clear: f(s, 'clear'), extra: f(s, 'extra'), stunChance: f(s, 'stunChance'),
     cheat: f(s, 'cheat'), healing: 1 + f(s, 'healing'), drink: f(s, 'drink'), killHeal: f(s, 'killHeal'), counter: f(s, 'counter'), spikes: f(s, 'spikes'),
     slowCrit: f(s, 'slowCrit'), stunCrit: f(s, 'stunCrit'), dotCrit: f(s, 'dotCrit'), perDot: f(s, 'perDot'), petHaste: 1 + f(s, 'petHaste'), petCrit: f(s, 'petCrit'), petHeal: f(s, 'petHeal'),
     /** Gear's armour (against an attacker's level). */

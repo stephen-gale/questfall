@@ -1774,7 +1774,6 @@ export class View {
       a.kind === 'swing' && a.with !== 'auto' ? this.cls === 'paladin' ? 0xffb830 : this.cls !== 'knight' ? 0xd0dcf0 : a.with === 'heroic' ? 0xff2a18 : 0x3cff70 : null); // (Heroic Strike red, Cleave green; the Paladin's gold, the Rogue's steel)
     this.drawLoot(cur, realDt);
     this.drawHearth(px, pz, realDt);
-    if (cur.player.furyN && cur.phase === 'fight' && Math.random() < realDt * 9) this.fx.embers(px, pz, 0.6, 2, FURY_FIRE); // (the fury burning)
     this.drawShots(prev, cur, alpha, realDt);
     this.playerFlash = Math.max(0, this.playerFlash - realDt);
     { const d = this.fx.dings, red = this.playerFlash > 0; flash(this.player, red ? 0.9 : d.shine, red ? 0xff2020 : d.colour); } // (hurt, red; a ding's light on them)
@@ -2591,7 +2590,7 @@ export class View {
           // WoW's numbers over the target: white for a plain auto attack (swing or shot), yellow for an ability or spell,
           // smaller for a bleed's tick; a crit the same colour, much bigger, slammed in then held before it rises.
           const auto = (e.kind === 'strike' && !isCaster(this.cls)) || e.kind === 'thorns';
-          this.fx.text(where, String(shownHit(e.damage, e.level)), e.fury ? `dmg fury${e.hitstop ? ' big' : ''}` : `dmg${auto ? '' : ' yel'}${e.kind === 'bleed' ? ' dot' : ''}${e.crit ? ' crit' : ''}`, v?.bar);
+          this.fx.text(where, String(shownHit(e.damage, e.level)), `dmg${auto ? '' : ' yel'}${e.kind === 'bleed' ? ' dot' : ''}${e.crit ? ' crit' : ''}`, v?.bar);
           if (e.kind === 'charge') { this.looks.land(ownMove(this.cls, 'charge'), this.spot(e.pos)); if (this.cls !== 'paladin') { this.fx.smoke.puff(p.pos.x, p.pos.z, 0.8, 5, this.fx.rubble.dust(), { size: 0.85, out: 1.4, alpha: 0.45 }); this.fx.rubble.chips(p.pos.x, p.pos.z, 0.7, 6); if (this.cls === 'knight') sfx.chargeHit(); else sfx.cue(this.cls === 'druid' ? 's_bleed' : 's_stun'); } } // (Hammer of Justice: its landing is the hammer's own sound)
           else if (e.kind !== 'strike' || !isCaster(this.cls)) sfx.hit(e.heavy, e.kind === 'strike' && this.cls === 'archer' ? 0.6 : 1); // (a spell's landing is its own sound; an arrow's bites softer)
           this.fx.kick(e.kind === 'overpower' ? 0.75 : e.heavy ? 0.4 : 0.18);
@@ -2632,20 +2631,6 @@ export class View {
           const v = this.enemies.get(e.id);
           sfx.blocked(); if (v && e.n > (v.stk ?? 0) && e.n === ABILITIES.sunder.stacks) this.fx.text(at(e.pos.x, e.pos.z, 0.3), `${e.n} stacks`, 'parry'); this.fx.ring(at(e.pos.x, e.pos.z, -0.9), 1.2, 0x9ab0c8, 0.3, 0.14); buzz(8);
           if (v) { v.flashT = 0.06; v.stk = e.n; }
-          break;
-        }
-        case 'furyReady': { // the fury full: fire bursts up round him
-          const q = this.player.root.position;
-          this.fx.text(at(q.x, q.z, 0.6), 'Fury!', 'furycry'); this.fx.ring(at(q.x, q.z), 2.2, FURY_FIRE, 0.5, 0.3); this.fx.embers(q.x, q.z, 1.1, 26, FURY_FIRE);
-          sfx.furyReady(); buzz([15, 40, 35]);
-          break;
-        }
-        case 'furyBlow': { // one of its blows: a great fiery sweep (or a bolt bursting), the ground scorched under it
-          const q = this.player.root.position, f = Math.atan2(e.pos.x - q.x, e.pos.z - q.z);
-          if (!isRanged(this.cls)) this.fx.slash(at(q.x, q.z, 0), f, 3, 3.3, FURY_FIRE, (Math.random() - 0.5) * 0.3);
-          this.fx.ring(at(e.pos.x, e.pos.z), 2, FURY_FIRE, 0.4, 0.3); this.fx.scorch(e.pos.x, e.pos.z, 1.3, FURY_FIRE);
-          this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.9), new THREE.Vector3(e.pos.x - q.x, 0, e.pos.z - q.z).normalize(), 20, 0xffb050);
-          this.fx.kick(0.65); sfx.furyBlow(); buzz(40);
           break;
         }
         case 'overpowerReady': this.fx.text(at(p.pos.x, p.pos.z, 0.4), CLASS_UI[this.cls].proc, 'parry'); buzz(10); break;
@@ -2718,7 +2703,7 @@ export class View {
           break;
         }
         case 'proc': {
-          // A talent's (a move free, or ready, or saved from death) or an enchantment going off: fire off the blow, life drawn to you, or a gold light as the fury comes on.
+          // A talent's (a move free, or ready, or saved from death) or an enchantment going off: fire off the blow, life drawn to you, or a gold light as your blows quicken.
           const o = at(e.pos.x, e.pos.z, 0), [c, r] = e.what === 'burn' ? [0xff8a30, 0.9] : e.what === 'drain' ? [0x60e070, 1.1] : e.what === 'free' ? [0x80c8ff, 1.2] : e.what === 'ready' ? [0xffd860, 1.2] : [0xffd860, 1.7];
           this.fx.sparksAt(o.clone().setY(o.y + 1), new THREE.Vector3(0, 1.4, 0), e.what === 'rally' || e.what === 'saved' ? 22 : 10, c);
           this.fx.ring(o.clone().setY(o.y + 0.06), r, c, 0.4, 0.2, 0.6);
@@ -2889,7 +2874,7 @@ export class View {
       if (sh.fall !== undefined) continue; // (Rain of Fire's: meteors.ts)
       seen.add(sh.id);
       let o = this.shots.get(sh.id);
-      if (!o) { o = this.makeShot(sh); if (sh.fury) this.makeFurious(o); this.shots.set(sh.id, o); this.scene.add(o); }
+      if (!o) { o = this.makeShot(sh); this.shots.set(sh.id, o); this.scene.add(o); }
       const p0 = prev.shots.find(x => x.id === sh.id) ?? sh;
       o.position.set(p0.pos.x + (sh.pos.x - p0.pos.x) * alpha, this.gun && sh.mine && sh.kind === 'arrow' ? 0.85 : 1.1, p0.pos.z + (sh.pos.z - p0.pos.z) * alpha);
       o.rotation.y = Math.atan2(sh.vel.x, sh.vel.z);
@@ -2915,10 +2900,6 @@ export class View {
     this.fx.comets.put(new THREE.Vector3(x + fx * 0.2, y, z + fz * 0.2), new THREE.Vector3(fx, 0, fz), 0.4, 0xff9a28, 0xfff4d0, 1.4, 'fire');
     this.fx.smoke.puff(x + fx * 0.2, z + fz * 0.2, 0.16, 3, 0xd8d4cc, { size: 0.45, up: 0.9, alpha: 0.42 });
     flashLight(x, z, 4.5, 0xffb040, 0.14);
-  }
-  /** One of the fury's shots: bigger, in a ball of fire. */
-  private makeFurious(o: THREE.Object3D) {
-    o.userData.comet = { made: 'fire', size: ((o.userData.comet as Thrown | undefined)?.size ?? 0.5) * 1.5, colour: FURY_FIRE, core: 0xffe9b0, tail: 5 } satisfies Thrown; o.scale.multiplyScalar(1.6); o.userData.glow = FURY_FIRE;
   }
   /** What's thrown that has a model of its own (scripts/blender/lm_quest.py), put into `into` at `size` (lit from within in `glow`); fetched at the start, so the first isn't late. */
   private thrown(kind: typeof THROWN[number], into: THREE.Object3D, size: number, glow?: number, bright = 0) {
@@ -3241,8 +3222,6 @@ export class View {
 const GUN_BOX = new THREE.Box3();
 const BULLET = new THREE.SphereGeometry(0.07, 8, 6), LEAD = new THREE.MeshBasicMaterial({ color: 0xffe0a0 });
 const CHILLS = new Set<ClassId>(['mage', 'shaman', 'archer']);
-/** The fury's fire. */
-const FURY_FIRE = 0xff7a1e;
 
 /** The quests you have on here that ask for mobs (none while the Chieftain's up: he alone). */
 export const questWanted = (s: State): QuestDef[] => s.boss === null ? s.givers.filter(g => g.status === 'taken' && g.where === zone(s.worldSeed).kind).map(g => questDef(s, g.quest)).filter(q => killQuest(q) || q.kind === 'boss') : []; // (only quests whose mobs you kill or loot: not the camp mobs by a gather or use quest's things, Steve 2026-12-18)

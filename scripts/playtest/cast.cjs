@@ -41,7 +41,7 @@ const STEPS = (stepsA || '3,4,4,6,8').split(',').map(Number);
       await pg.evaluate(([id, ranged]) => {
         __seed(4242);
         __set(s => {
-          const p = s.player, live = s.enemies.filter(e => e.state !== 'dead' && !e.owner); s.shots = []; s.grounds = []; s.trap = null; p.pos = { ...__spot }; p.vel = { x: 0, z: 0 }; p.shield = 0; p.boost = undefined; p.furyN = 0; p.fury = 0; p.hp = p.maxHp = 1e7;
+          const p = s.player, live = s.enemies.filter(e => e.state !== 'dead' && !e.owner); s.shots = []; s.grounds = []; s.trap = null; p.pos = { ...__spot }; p.vel = { x: 0, z: 0 }; p.shield = 0; p.boost = undefined; p.hp = p.maxHp = 1e7;
           if (['flashheal','healingwave','flashoflight','frenziedregeneration','manashield','divineshield'].includes(id)) p.hp = 5e6;
           const rush = ['charge', 'gravegrip', 'cheapshot', 'pounce', 'heroicleap', 'wildcharge', 'shadowstep', 'hammerjustice', 'avengersshield', 'exorcism'].includes(id);
           const far = ranged && !['coneofcold', 'thunderstorm', 'nova', 'halo', 'psychicscream', 'howl', 'earthbind', 'trap'].includes(id) ? 6 : rush ? 7 : 1.7;
