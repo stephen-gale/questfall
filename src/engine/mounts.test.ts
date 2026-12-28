@@ -1,11 +1,13 @@
 // Mounts (mounts.ts): how fast each goes, what riding and each one cost, and that every one can be had and drawn.
 import { describe, expect, it } from 'vitest';
-import { FOR_SALE, MOUNT_IDS, RARE_MOUNT, classMount, mountDef, ridingPrice, mountDrop, mountPrice, type MountId } from './mounts';
+import { FOR_SALE, soldIn, soldOnlyIn, MOUNT_IDS, RARE_MOUNT, classMount, mountDef, mountsFor, ridingPrice, mountDrop, mountPrice, type MountId } from './mounts';
 import { isRift, MAPS, type ZoneId } from './maps';
 import { outdoors, UNLIKE_THE_REST } from './outdoors';
 import { zone, zoneSeed } from './world';
 import { ENEMIES } from './tuning';
 import { mods } from './talents';
+import type { ClassId } from './loot';
+import { achievementsOf } from '../ui/achievements';
 import { MONEY, MOUNT_LEVEL, PLAYER, SWIFT_LEVEL } from './tuning';
 import { newGame, run, secs } from './testkit';
 import { addMount, buyMount, buyRiding, buildOf, parseProfile } from '../ui/profile';
@@ -83,7 +85,7 @@ describe('mounts', () => {
     for (const id of RARE) { const f = mountDef(id).from!; for (const z of f.zones ?? []) expect(f.types.some(t => folk(z as ZoneId).includes(`"${t}"`)), `${id}: ${f.types} in ${z}`).toBe(true); }
   }, 120000);
   it('a rare mount drops from its own enemy, in its own zone, at level 60 only, and never twice', () => {
-    const tries = (id: MountId, level: number, have: string[] = [], n0 = 20000) => { const f = mountDef(id).from!, zone = f.zones?.[0] ?? 'plains'; let n = 0; for (let i = 0; i < n0; i++) if (mountDrop(f.types[0], zone, level, have, i * 7919) === id) n++; return n / n0; };
+    const tries = (id: MountId, level: number, have: string[] = [], n0 = 20000) => { const f = mountDef(id).from!, zone = f.zones?.[0] ?? 'plains'; let n = 0; for (let i = 0; i < n0; i++) if (mountDrop(f.types[0], zone, level, have, i * 7919, id === 'wingedsteed' ? 'dreadknight' : id === 'argentcharger' ? 'paladin' : 'knight') === id) n++; return n / n0; };
     for (const id of RARE) {
       const f = mountDef(id).from!, others = RARE.filter(o => o !== id);
       const often = tries(id, RARE_MOUNT.level, others), rate = f.chance ?? RARE_MOUNT.chance;
@@ -92,6 +94,24 @@ describe('mounts', () => {
       for (const t of f.types) expect(ENEMIES[t], `${id}: ${t}`).toBeTruthy(); for (const z of f.zones ?? []) expect(MAPS[z as keyof typeof MAPS], `${id}: ${z}`).toBeTruthy();
     }
     expect(mountDrop('boar', 'plains', 60, [], 1)).toBeNull();
+  });
+  it('fliers are sold in Shattrath and Dalaran alone, the rest in every city, Dalaran having them all', () => {
+    const flies = (id: MountId) => ['gryphon', 'wyvern'].includes(mountDef(id).kind);
+    for (const c of ['kingsreach', 'orgrimar', 'silvermoon'] as const) { expect(soldIn(c).some(flies)).toBe(false); expect(soldIn(c)).toContain('brownhorse'); }
+    expect(soldIn('shattrath').filter(flies)).toHaveLength(16); expect(soldIn('dalaran')).toEqual(FOR_SALE);
+    expect(FOR_SALE.filter(id => soldOnlyIn(id) && !flies(id)).map(id => mountDef(id).name).sort()).toEqual(['Armored Brown Bear', "Traveler's Tundra Mammoth"]);
+  });
+  it("a class's mounts are its own: no one else finds, buys, keeps or counts them", () => {
+    const all = (cls: ClassId, race = 'human') => mountsFor({ cls, race }), taught: MountId[] = ['warhorse', 'charger', 'thalassianwarhorse', 'thalassiancharger', 'felsteed', 'dreadsteed', 'acherus'];
+    expect(all('knight')).toEqual(MOUNT_IDS.filter(id => ![...taught, 'wingedsteed', 'argentcharger'].includes(id)));
+    const more = (cls: ClassId, race?: string) => all(cls, race).filter(id => !all('knight').includes(id)).sort();
+    expect(more('paladin')).toEqual(['argentcharger', 'charger', 'warhorse']); expect(more('paladin', 'bloodelf')).toEqual(['argentcharger', 'thalassiancharger', 'thalassianwarhorse']);
+    expect(more('warlock')).toEqual(['dreadsteed', 'felsteed']); expect(more('dreadknight')).toEqual(['acherus', 'wingedsteed']); expect(more('mage')).toEqual([]);
+    for (const id of taught) { expect(mountDef(id).from, id).toBeUndefined(); expect(FOR_SALE).not.toContain(id); }
+    for (let i = 0; i < 5000; i++) expect(mountDrop('deathknight', 'icecrown', 60, [], i * 7919, 'mage')).not.toBe('wingedsteed');
+    expect(rider(SWIFT_LEVEL, { rides: true, swiftRides: true, mounts: ['blackram', 'charger', 'wingedsteed'], mount: 'charger', found: { pets: [], mounts: ['charger', 'wingedsteed'] } })).toMatchObject({ mounts: ['blackram'], mount: 'blackram' });
+    // Whoever has all theirs has the whole collection, and its achievement.
+    const herd = achievementsOf('mage', 'alliance').find(a => a.id === 'found-all')!; expect(herd.parts!({ mounts: all('mage') } as never).every(p => p.done)).toBe(true);
   });
   it('one found is kept whether or not you can ride it, is never sold, and is ridden once you can', () => {
     const p = rider(SWIFT_LEVEL); expect(addMount(p, 'deathcharger')).toBe(true); expect(addMount(p, 'deathcharger')).toBe(false);

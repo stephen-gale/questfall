@@ -34,7 +34,7 @@ import { shownHealth, shownWeapon, XP_LIT, SHARED, PROFESSIONS, REPUTATION, RIVA
 import { TREE_BACK, talentIcon } from './ui/talentIcons';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions';
 import { companionIcon } from './ui/companion';
-import { KIND_ORDER, FOR_SALE, classMount, isClassMount, ridingLevel, ridingPrice, MOUNT_IDS, RARE_MOUNT, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
+import { KIND_ORDER, soldIn, soldOnlyIn, classMount, isClassMount, ridingLevel, ridingPrice, mountsFor, RARE_MOUNT, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
 import { mountIcon } from './ui/mounts';
 import { armsAt, bossItem } from './engine/bossLoot';
 import { ownMounts, ownPets, addCompanion, openStacks, addMount, buyMount, buyRiding, canLearnRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, canTrain, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, startsIn, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellJunk, junkOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
@@ -62,7 +62,7 @@ import { loadStore, takeIn } from './ui/materials';
 import { disenchant, type MatId, type Mats } from './engine/professions';
 import { gatherSpots } from './engine/gather';
 import { FlipPad, type Pad } from './ui/flipPad';
-import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR, PROCS, CORNER, CLUSTER_AT, procSpots, SLOT_SIZE, STRIKE, REACH, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, FLIP, FLIP_ROW, flipCover, flipRow, setCovered, screenH, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
+import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR, PROCS, CORNER, CLUSTER_AT, procSpots, SLOT_SIZE, STRIKE, REACH, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, FLIP, FLIP_PAD, flipCover, flipSpots, setCovered, screenH, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigsOf, hallOf, popsOf, slotSkillsOf } from './ui/classes';
 import { hintDue, keepHints, loadHints, runOn, type HintId, type Straight } from './ui/hints';
 import { SLOTS_HELD, loadoutOf, setFor, withSkill, type Loadout } from './ui/loadout';
@@ -283,17 +283,18 @@ const freshQueue = new Map<AbilityId, 'fresh' | 'rankup'>(); // (a new move pops
 let fanTop = STRIKE.y + STRIKE.size / 2 + 5;
 /** The top of the joystick's (or arrow keys') arc of buttons, px over the screen's bottom; 0 with neither. */
 let arcTop = 0;
-/** FlipPad mode: the row over the pad, in the cluster's own px. */
-const rowNow = () => { const f = flipRow(innerWidth), left = innerWidth - CLUSTER_AT.right - BUTTONS_W, inBox = (p: { x: number; y: number }) => ({ x: p.x - left, y: p.y - CLUSTER_AT.bottom }); return { ...f, inBox }; };
+/** FlipPad mode: the moves' places over the pad, in the cluster's own px. */
+const flipNow = () => { const f = flipSpots(innerWidth), left = innerWidth - CLUSTER_AT.right - BUTTONS_W, inBox = (p: { x: number; y: number }) => ({ x: p.x - left, y: p.y - CLUSTER_AT.bottom }); return { ...f, inBox }; };
 const put = (el: HTMLElement, p: { x: number; y: number }) => { el.style.left = `${p.x}px`; el.style.bottom = `${p.y}px`; };
 function placeArc(known: AbilityId[], heroicBig = false) {
   if (flipOn()) {
     const k = `flip|${known.join()}|${innerWidth}`; if (k === arcKey) return; arcKey = k;
-    const f = rowNow(); fanTop = f.top - CLUSTER_AT.bottom; put(bStrike, f.inBox(f.big));
-    ['A', 'B', 'X', 'Y', 'R1'].forEach((key, i) => {
-      const id = `pk${i}`, el = document.getElementById(id) ?? $('buttons').appendChild(Object.assign(document.createElement('i'), { id, className: 'padkey', textContent: key })), p = f.inBox(i ? f.slots[i - 1] : f.big);
-      put(el, { x: p.x, y: p.y + (i ? FLIP_ROW.slot : FLIP_ROW.big) / 2 * f.k }); el.hidden = i > known.length;
+    const f = flipNow(); fanTop = f.top - CLUSTER_AT.bottom; put(bStrike, f.inBox(f.big));
+    [['A', f.big, FLIP_PAD.big], ...['B', 'X', 'Y', 'R1'].map((key, i) => [key, f.slots[i], FLIP_PAD.slot]), ['R2', f.pops[0], FLIP_PAD.pop]].forEach(([key, spot, size], i) => {
+      const id = `pk${i}`, el = document.getElementById(id) ?? (key === 'R2' ? procs : $('buttons')).appendChild(Object.assign(document.createElement('i'), { id, className: 'padkey', textContent: key as string })), p = f.inBox(spot as { x: number; y: number });
+      put(el, { x: p.x, y: p.y + (size as number) / 2 * f.k }); el.hidden = key === 'R2' || i > known.length; // (R2's while there's a pop-up: `placeLoot`)
     });
+    popsKey = '';
     known.slice(0, f.slots.length).forEach((id, i) => { put(abilityBtn[id], f.inBox(f.slots[i])); abilityBtn[id].classList.remove('big'); });
     return;
   }
@@ -308,14 +309,22 @@ document.addEventListener('animationend', e => { if (e.animationName === 'newfad
 setTimeout(() => $('buttons').classList.add('anim'), 2500); // (no gliding as the game first lays them out)
 /** The pop-ups' places in the second arc: each move always comes up in its own, and Loot takes the first that's free. */
 let procAt: { x: number; y: number }[] = [], cornerBtns: { x: number; y: number }[] = Object.values(CORNER), lootAt = -1;
+/** FlipPad mode: which pop-ups were up when last placed (the first is always R2's). */
+let popsKey = '';
 function placeProcs() {
-  const f = flipOn() ? rowNow() : null; lootAt = -1;
-  procAt = f ? Array.from({ length: MY_POPS.length + 1 }, (_, i) => f.inBox(f.pop(i))) : procSpots(innerWidth, cornerBtns, MY_POPS.length + 1);
-  procs.style.setProperty('--pop', `${f ? FLIP_ROW.pop * f.k : PROCS.size}px`);
+  const f = flipOn() ? flipNow() : null; lootAt = -1; popsKey = '';
+  procAt = f ? Array.from({ length: MY_POPS.length + 1 }, (_, i) => f.inBox(f.pops[Math.min(i, f.pops.length - 1)])) : procSpots(innerWidth, cornerBtns, MY_POPS.length + 1);
+  procs.style.setProperty('--pop', `${f ? FLIP_PAD.pop * f.k : PROCS.size}px`);
   MY_POPS.forEach((id, i) => at(abilityBtn[id], procAt[i].x, procAt[i].y));
 }
 /** Loot's: it stays put unless a move comes up where it is. */
 function placeLoot(btn: HTMLElement) {
+  if (flipOn()) {
+    const up = MY_POPS.filter(id => !abilityBtn[id].classList.contains('hidden')), key = `|${up.join()}`; if (key === popsKey) return; popsKey = key;
+    up.forEach((id, i) => at(abilityBtn[id], procAt[i].x, procAt[i].y)); at(btn, procAt[up.length].x, procAt[up.length].y);
+    const r2 = document.getElementById('pk5'); if (r2) r2.hidden = !up.length;
+    return;
+  }
   const free = (i: number) => i >= MY_POPS.length || abilityBtn[MY_POPS[i]].classList.contains('hidden');
   if (lootAt >= 0 && free(lootAt)) return;
   lootAt = procAt.findIndex((_, i) => free(i)); at(btn, procAt[lootAt].x, procAt[lootAt].y);
@@ -323,7 +332,7 @@ function placeLoot(btn: HTMLElement) {
 function placeButtons() {
   document.body.classList.toggle('lefty', lefty() && !flipOn()); arcKey = '';
   at(bStrike, STRIKE.x, STRIKE.y);
-  if (flipOn()) document.documentElement.style.setProperty('--flipk', String(rowNow().k));
+  if (flipOn()) document.documentElement.style.setProperty('--flipk', String(flipNow().k));
   placeArc([...MY_ARC]);
   placeProcs();
   at(bStyle, STYLE_BTN.x, STYLE_BTN.y);
@@ -380,7 +389,7 @@ async function start() {
   const mapMarks = (): Mark[] => {
     const z = zone(state.worldSeed);
     return [
-      ...raresUp(state).map(r => ({ x: r.x, z: r.z, kind: 'rare' as const, colour: '#e6edf6', name: r.name })), // (the rare elites: a silver star, Steve 2026-12-24)
+      ...raresUp(state).map(r => ({ x: r.x, z: r.z, kind: 'rare' as const, colour: '#e6edf6', name: r.name })), // (the rare elites: a silver star, Steve 2026-12-24; its name when it's tapped on the zone's map)
       ...state.loot.filter(l => l.reward === undefined).map(l => ({ x: l.pos.x, z: l.pos.z, kind: 'loot' as const, colour: hex(LOOT_COLOURS[l.item.rarity ?? 'green'].beam) })),
       // Veins, herbs and schools of fish near enough to turn aside for, as WoW's tracking (professions).
       ...(PROFESSIONS.on ? gatherSpots(state.worldSeed).filter((o, n) => state.picked?.[zoneKind(state.worldSeed)]?.[n] === undefined && Math.hypot(o.x - state.player.pos.x, o.z - state.player.pos.z) < 60).map(o => ({ x: o.x, z: o.z, kind: 'gather' as const, colour: '#f0c040' })) : []),
@@ -777,15 +786,15 @@ async function start() {
     // The arrows: the keys' places, the Hearthstone and Auto-run in the T's top corners, the bag over the Hearthstone.
     const A = isTablet(innerWidth, innerHeight) ? ARROW_KEYS_TABLET : ARROW_KEYS, keys = arrowSpots(A);
     for (const k of ['up', 'down', 'left', 'right'] as const) Object.assign(arrowBtn[k].style, { width: `${A.key}px`, height: `${A.key}px`, left: `${keys[k].x - A.key / 2}px`, bottom: bottom(keys[k].y - A.key / 2) });
-    const flip = flipOn(), row = flipRow(innerWidth), size = FLIP_ROW.round * row.k;
-    const arc: Record<string, { x: number; y: number }> = flip ? { hearth: row.hearth, bagbtn: row.bagbtn } : mode === 'arrows' ? { hearth: keys.hearth, autorun: keys.autorun, bagbtn: keys.bagbtn } : padArc(P), feed = $('lootfeed'), placed = on || mode === 'arrows' || flip;
-    for (const id of ['hearth', 'bagbtn']) $(id).style.width = $(id).style.height = flip ? `${size}px` : '';
+    const flip = flipOn(), row = flipSpots(innerWidth), size = FLIP_PAD.round * row.k;
+    const arc: Record<string, { x: number; y: number }> = flip ? { hearth: row.hearth, bagbtn: row.bagbtn, pause: row.pause } : mode === 'arrows' ? { hearth: keys.hearth, autorun: keys.autorun, bagbtn: keys.bagbtn } : padArc(P), feed = $('lootfeed'), placed = on || mode === 'arrows' || flip;
+    for (const id of ['hearth', 'bagbtn', 'pause']) Object.assign($(id).style, { width: flip ? `${size}px` : '', height: flip ? `${size}px` : '', left: '', bottom: '' });
     for (const [k, c] of Object.entries(arc)) {
       const el = $(k), w = flip ? size : k === 'autorun' ? 52 : 54;
       el.style.left = placed ? `${c.x - w / 2}px` : ''; el.style.bottom = placed ? bottom(c.y - w / 2) : '';
     }
     arcTop = flip ? 0 : placed ? Math.max(...Object.values(arc).map(c => c.y)) + 27 : 0;
-    feed.style.bottom = flip ? bottom(row.top + 90) : placed ? bottom(arcTop + 18) : '';
+    feed.style.bottom = flip ? bottom(row.bagbtn.y + size / 2 + 14) : placed ? bottom(arcTop + 18) : '';
     cornerBtns = Object.values(placed ? arc : CORNER); placeButtons();
   };
   addEventListener('resize', fitPad); fitPad();
@@ -910,6 +919,7 @@ async function start() {
       unlockAudio();
       if (b === 'start') { pauseBtn.click(); return; }
       if (paused || state.phase !== 'fight') return;
+      if (b === 'select') { if (!state.player.flight) openBag(); return; }
       if (b === 'l1') { controls.padCycle(1); return; }
       if (b === 'l2') { controls.setAutoRun(!controls.autoRun); return; }
       if (b === 'a' && padUse()) return;
@@ -917,6 +927,7 @@ async function start() {
     },
     up: b => { const id = padHeld.get(b); if (id) { padHeld.delete(b); controls.padLift(id); } },
     swapped: flipSwap,
+    found: there => document.documentElement.classList.toggle('padded', there), // (no pause button while there's one: Start is it)
   });
   flipPad.set(flipOn());
   controls.lookAbove = () => (view.cameraMode === 'behind' ? Infinity : -1); // (from behind, a drag anywhere off the button, or a tablet's joystick, turns the camera; the high view doesn't turn)
@@ -1322,21 +1333,6 @@ async function start() {
     }
     if (ticks.length) setTimeout(() => { for (const [n, v] of ticks) n.textContent = String(v); }, QUEST_TICK_MS * 0.2); // (…turning at its biggest)
   };
-  // The rare elites alive in this zone (Steve 2026-12-24: a message that stays, so none is missed): there till they're
-  // slain or you leave. A tap folds the names away; a new one brings them back, lit for a moment.
-  const raresEl = $('rares');
-  let raresKey = '', raresSeen = new Set<string>(), raresFolded = false;
-  const drawRares = () => {
-    const names = state.player.flight ? [] : raresUp(state).map(r => r.name), fresh = names.filter(n => !raresSeen.has(n));
-    if (fresh.length) raresFolded = false;
-    const key = `${names.join('|')}|${raresFolded}`;
-    if (key === raresKey) return;
-    raresKey = key; raresSeen = new Set(names);
-    raresEl.hidden = !names.length;
-    raresEl.innerHTML = `<b>${names.length > 1 ? 'Rare elites' : 'Rare elite'}${raresFolded && names.length > 1 ? ` (${names.length})` : ''}</b>`
-      + (raresFolded ? '' : names.map(n => `<span${fresh.includes(n) ? ' class="new"' : ''}>${esc(n)}</span>`).join(''));
-  };
-  raresEl.addEventListener('click', () => { raresFolded = !raresFolded; drawRares(); });
   // Tapping a zone's name hides its quests to see more of the world, and brings them back, as a new quest there does; kept on this device. Too
   // many to fit: the list scrolls, its cut edges fading out.
   const qList = $('qlist');
@@ -1806,7 +1802,7 @@ async function start() {
       <div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
         return `<button class="cell${profile.fresh?.includes(it.id) ? ' dot' : ''}" data-item="${it.id}" aria-label="${it.name}">${itemIcon(it, 52)}${stackNo(it)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}${'<span class="cell empty"></span>'.repeat(Math.max(0, bagSize(profile) - profile.bag.length))}</div>
       ${PROFESSIONS.on ? `<button id="dustall" class="alt wide" ${spare().length ? '' : 'disabled'}>Disenchant spare gear${spare().length ? ` <small>${spare().length}</small>` : ''}</button>` : ''}
-      ${nextBag(profile) ? `<small class="hint">Bigger bags are sold at the market.</small>` : ''}
+      ${nextBag(profile) ? `<small class="hint">Bigger bags are sold in the cities.</small>` : ''}
       <button id="back">Back</button>`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-item]').forEach(el => el.addEventListener('click', () => itemTip(el, Number(el.dataset.item), () => bagScreen(from, true))));
     $('autojunk').addEventListener('change', e => { profile.leaveTrash = !(e.target as HTMLInputElement).checked; saveProfile(profile); sfx.pick(); });
@@ -1854,7 +1850,7 @@ async function start() {
           sfx.pick();
           box.querySelector('.cgo')?.addEventListener('click', () => { sendOut(out ? null : id); sfx.pick(); collectionsScreen(charFrom, true); });
         })) },
-      { id: 'mounts', name: 'Mounts', have: mountsShown.length, all: MOUNT_IDS.length, body: () => ownedOrNot(inSorts(MOUNT_IDS), mountsShown, (ids, mine) => mine ? `<div class="comps">${ids.map(mountTile).join('')}</div>` : mountGrids(ids)), wire: () => wireMounts(() => collectionsScreen(charFrom, true)) },
+      { id: 'mounts', name: 'Mounts', have: mountsShown.length, all: mountsFor(profile).length, body: () => ownedOrNot(inSorts(mountsFor(profile)), mountsShown, (ids, mine) => mine ? `<div class="comps">${ids.map(mountTile).join('')}</div>` : mountGrids(ids)), wire: () => wireMounts(() => collectionsScreen(charFrom, true)) },
       // Titles (Steve 2026-12-24), each from an achievement or a faction: tap one earned to wear it, or the one worn to take it off.
       { id: 'titles', name: 'Titles', have: mine.length, all: titles.length,
         body: () => {
@@ -1878,7 +1874,7 @@ async function start() {
     return list.length ? `<details class="own" data-own="${key}"${ownOpen[key] ?? mine ? ' open' : ''}><summary><b>${called[mine ? 0 : 1]}</b><span>${list.length}</span></summary>${grid(list, mine)}</details>` : '';
   }).join('');
   /** Mounts by sort (the ordinary ones, the swift, then the rare ones, never sold), and in each kind by kind. */
-  const MOUNT_SORTS = ['Ordinary', 'Swift', 'Rare'], sortOf = (id: MountId) => mountDef(id).from && !isClassMount(profile, id) ? 'Rare' : mountDef(id).swift ? 'Swift' : 'Ordinary';
+  const MOUNT_SORTS = ['Ordinary', 'Swift', 'Rare'], sortOf = (id: MountId) => mountDef(id).from ? 'Rare' : mountDef(id).swift ? 'Swift' : 'Ordinary';
   const inSorts = (ids: readonly MountId[]) => [...ids].sort((a, b) => MOUNT_SORTS.indexOf(sortOf(a)) - MOUNT_SORTS.indexOf(sortOf(b)) || KIND_ORDER.indexOf(mountDef(a).kind) - KIND_ORDER.indexOf(mountDef(b).kind));
   const mountTile = (id: MountId) => { const got = mountsNow().includes(id);
     return `<button class="comp${got ? '' : ' missing'}${got && profile.mount === id ? ' out' : ''}" data-mount="${id}" aria-label="${esc(mountDef(id).name)}${got ? '' : ' (not collected)'}">${mountIcon(id)}</button>`; };
@@ -1895,7 +1891,7 @@ async function start() {
     const box = tip(el, `<div class="comptip${got || shop ? '' : ' missing'}"><span class="pic">${mountIcon(id)}</span><h3>${esc(mountDef(id).name)}</h3>${from || got ? `<small>+${pc(mountPace(id))} speed</small>` : ''}</div>${
       got ? `${ridingFor(id)}<button class="cgo" ${on || !canRide(profile, id) ? 'disabled' : ''}>${on ? 'Riding' : 'Ride'}</button>`
       : shop ? `<button class="cbuy" ${gold >= price ? '' : 'disabled'}>Buy · ${money(price, gold)}</button>`
-      : `${isClassMount(profile, id) ? '' : `<p class="what compfrom">${from ? dropsFrom(from) : `Sold at the market for ${money(price)}`}</p>`}${ridingFor(id)}`}`);
+      : `${isClassMount(profile, id) ? '' : `<p class="what compfrom">${from ? dropsFrom(from) : `Sold in ${soldOnlyIn(id)?.map(c => CITY_LABEL[c]).join(' and ') ?? 'the cities'} for ${money(price)}`}</p>`}${ridingFor(id)}`}`);
     sfx.pick();
     box.querySelector('.cgo')?.addEventListener('click', () => { profile.mount = id; saveProfile(profile); state.mount = id; sfx.equip(); again(); });
     box.querySelector('.cbuy')?.addEventListener('click', () => { const first = noMount(); if (!buyMount(profile, id)) return; state.mount = id; state.mounts = [...profile.mounts!]; state.rides = true; sfx.sell(); showBanner(mountDef(id).name, first ? 'Run a moment to mount up' : 'New mount'); again(); });
@@ -2346,18 +2342,19 @@ async function start() {
   const stone = () => zone(state.worldSeed).town?.pieces.find(q => q.kind === 't_meeting_stone') ?? null;
   const library = () => zone(state.worldSeed).town?.pieces.find(q => q.kind.startsWith('t_library_')) ?? null;
   const merchant = () => zone(state.worldSeed).town?.pieces.find(q => q.kind.startsWith('t_market_')) ?? null;
-  /** Whether the merchant has anything for you: something in your bag to sell, the next bag, affordable at your level, or a first mount, then a first swift one, once you can ride it. */
+  /** Whether the merchant has anything for you: something in your bag to sell, and in a city the next bag, affordable at your level, or a first mount, then a first swift one, once you can ride it. */
   const noMount = () => !!profile.rides && !profile.mounts?.some(id => canRide(profile, id));
-  const shopWorthIt = () => { const nb = nextBag(profile); return profile.bag.length > 0 || (!!nb && profile.level >= nb.level && (profile.gold ?? 0) >= nb.price)
-    || (noMount() && (profile.gold ?? 0) >= MONEY.mount) || (!!profile.swiftRides && !profile.mounts?.some(id => mountDef(id).swift) && (profile.gold ?? 0) >= MONEY.swiftMount); };
-  /** The merchant (Steve, 2026-12-18): your money, then its tabs, Sell (opened first: by far the more used; Mounts while you've riding and no mount), Bags and,
+  const inCity = () => hereKind(state) === 'town'; // (only a city's market sells anything: Steve 2026-12-28, "Settlement markets are only to sell to")
+  const shopWorthIt = () => { const nb = nextBag(profile); return profile.bag.length > 0 || inCity() && ((!!nb && profile.level >= nb.level && (profile.gold ?? 0) >= nb.price)
+    || (noMount() && (profile.gold ?? 0) >= MONEY.mount) || (!!profile.swiftRides && !profile.mounts?.some(id => mountDef(id).swift) && (profile.gold ?? 0) >= MONEY.swiftMount)); };
+  /** The merchant (Steve, 2026-12-18): your money, then, in a city, its tabs, Sell (opened first: by far the more used; Mounts while you've riding and no mount), Bags and,
    *  once you've learnt riding, Mounts, with only those you've the riding for (Steve 2026-12-24).
    *  Sell: your bag, tap an item to see it and what it fetches, then Sell; Sell junk (full width, no "Are you sure?",
    *  it shows what it all fetches: everything that isn't an upgrade). Buy: the next bag for sale (BAG), once your level's up to it. */
   let shopTab: 'sell' | 'buy' | 'mounts' = 'sell';
   const shopScreen = (refresh = false) => {
     statsBtn.classList.add('hidden');
-    if (!refresh) shopTab = noMount() ? 'mounts' : 'sell';
+    const city = inCity(); if (!refresh) shopTab = city && noMount() ? 'mounts' : 'sell';
     const nb = nextBag(profile), junk = junkOf(profile), all = junk.reduce((t, it) => t + sellPrice(it), 0);
     const tab = (k: typeof shopTab, n: string) => `<button class="${shopTab === k ? 'on' : 'alt'}" data-tab="${k}">${n}</button>`;
     const sellTab = `<h2>Inventory <small>${profile.bag.length} / ${bagSize(profile)}</small></h2>${profile.bag.length ? '<small class="hint">Tap an item to sell it.</small>' : ''}
@@ -2366,11 +2363,11 @@ async function start() {
         : '<small class="hint">Your bag is empty.</small>'}
       <button id="sellall" class="alt wide" ${junk.length ? '' : 'disabled'}>Sell junk${junk.length ? ` <small>${money(all)}</small>` : ''}</button>`;
     const buyTab = `${nb ? `<div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${bagImg((profile.bags ?? 0) + 1)}</span><span class="bt"><b>${nb.name}</b><small>${bagSize(profile) + nb.slots} slots, up from ${bagSize(profile)} · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price, profile.gold ?? 0)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : '<small class="hint">You have every bag.</small>'}`;
-    const forSale = FOR_SALE.filter(id => canRide(profile, id) && !profile.mounts?.includes(id));
+    const forSale = soldIn(cityOf(state.townSeed)).filter(id => canRide(profile, id) && !profile.mounts?.includes(id));
     const mountsTab = `<div class="stall">${forSale.length ? mountGrids(forSale, swift => ` · ${money(swift ? MONEY.swiftMount : MONEY.mount, profile.gold ?? 0)} each`) : `<small class="hint">${profile.swiftRides ? 'You have every mount sold here.' : 'You have every mount you can ride.'}</small>`}</div>`;
     show(`<button id="shclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Merchant</h1>
       <div class="purse">${money(profile.gold ?? 0)}</div>
-      <div class="tabs shoptabs" style="grid-template-columns: repeat(${profile.rides ? 3 : 2}, 1fr)">${tab('sell', 'Sell')}${tab('buy', 'Bags')}${profile.rides ? tab('mounts', 'Mounts') : ''}</div>
+      ${city ? `<div class="tabs shoptabs" style="grid-template-columns: repeat(${profile.rides ? 3 : 2}, 1fr)">${tab('sell', 'Sell')}${tab('buy', 'Bags')}${profile.rides ? tab('mounts', 'Mounts') : ''}</div>` : ''}
       ${shopTab === 'sell' ? sellTab : shopTab === 'buy' ? buyTab : mountsTab}
       <button id="back">Back</button>`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-tab]').forEach(el => el.addEventListener('click', () => { shopTab = el.dataset.tab as typeof shopTab; shopScreen(true); }));
@@ -2445,7 +2442,7 @@ async function start() {
     // show what extra it does compared to the previous rank, like gear comparisons do"): a new one's line, a new rank's
     // gain over the one before in green; tap the row for the whole tooltip.
     const classRide = (id: string) => id === 'riding' || id === 'swiftriding' ? classMount(profile, id === 'swiftriding') : undefined;
-    const does = (r: Row) => classRide(r.id) ? `+${pc(r.id === 'swiftriding' ? MOUNT.swift : MOUNT.speed)} speed` : r.id === 'riding' ? `Mounts, +${pc(MOUNT.speed)} speed: sold at the market` : r.id === 'swiftriding' ? `Swift mounts, +${pc(MOUNT.swift)} speed: sold at the market` : r.id.startsWith('sk-') ? skillLook(r.id.slice(3)).line
+    const does = (r: Row) => classRide(r.id) ? `+${pc(r.id === 'swiftriding' ? MOUNT.swift : MOUNT.speed)} speed` : r.id === 'riding' ? `Mounts, +${pc(MOUNT.speed)} speed: sold in the cities` : r.id === 'swiftriding' ? `Swift mounts, +${pc(MOUNT.swift)} speed: sold in the cities` : r.id.startsWith('sk-') ? skillLook(r.id.slice(3)).line
       : r.st !== 'known' && r.n > 1 ? upLine(r.id as AbilityId, r.n)
       : `${LEARN_LINE[r.id] ?? ''}${(d => d ? ` · ${dmgText(d, r.id as AbilityId)}` : '')(abilityFigure(state, r.id as AbilityId, r.n))}`;
     const upLine = (id: AbilityId, n: number) => {
@@ -2483,7 +2480,7 @@ async function start() {
     }));
     overlay.querySelectorAll<HTMLElement>('[data-train]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.train!;
-      if (id === 'riding' || id === 'swiftriding') { if (!buyRiding(profile, id === 'swiftriding')) return; showBanner(rows.find(x => x.id === id)!.name, classRide(id) ? 'Run a moment to mount up' : id === 'riding' ? noMount() ? 'Mounts are sold at the market' : 'Run a moment to mount up' : 'Swift mounts are sold at the market'); }
+      if (id === 'riding' || id === 'swiftriding') { if (!buyRiding(profile, id === 'swiftriding')) return; showBanner(rows.find(x => x.id === id)!.name, classRide(id) ? 'Run a moment to mount up' : id === 'riding' ? noMount() ? 'Mounts are sold in the cities' : 'Run a moment to mount up' : 'Swift mounts are sold in the cities'); }
       else if (id.startsWith('sk-')) { if (!buySkill(profile, id.slice(3))) return; showBanner(skillLook(id.slice(3)).name, 'Learned'); }
       else { if (!trainNext(profile, id as AbilityId)) return; showBanner(NAMES[id as AbilityId], learnt(id as AbilityId)); }
       saveProfile(profile); applyTraining(); sfx.learn(); trainerScreen(true);
@@ -2633,7 +2630,7 @@ async function start() {
     wireBack(() => (from === 'pause' ? pauseMenu() : title()));
   };
   type SettingsPage = 'game' | 'camera' | 'ui' | 'sound';
-  const PAD_KEYS = [['D-pad', 'Move'], ['A', 'Primary, use, loot'], ['B X Y R1', 'Your four slots'], ['R2', 'Pop-up ability'], ['L1', 'Next target'], ['L2', 'Auto-run'], ['Start', 'Pause'], ['Select', 'Pick a button on the screen']];
+  const PAD_KEYS = [['D-pad', 'Move'], ['A', 'Primary, use, loot'], ['B X Y R1', 'Your four slots'], ['R2', 'Pop-up ability'], ['L1', 'Next target'], ['L2', 'Auto-run'], ['Start', 'Pause'], ['Select', 'Inventory']];
   const settingsPage = (page: SettingsPage, from: 'home' | 'pause', again = false) => {
     const again_ = () => settingsPage(page, from, true);
     const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
@@ -3058,12 +3055,13 @@ async function start() {
     characterScreen('pause');
   });
   // The bag, above the Hearthstone (Steve, 2026-12-18): the inventory, on a screen of its own.
+  const openBag = () => { if (paused || state.phase !== 'fight') return; unlockAudio(); paused = true; keepRun(); void pushNow(); sfx.pick(); bagScreen('pause'); };
   bagBtn.addEventListener('pointerdown', e => e.preventDefault());
   holdTip(bagBtn, () => { const t = profile.bags ?? 0, free = bagSize(profile) - profile.bag.length;
     return `<div class="head"><div class="ic bagic">${bagImg(t)}</div><div><h3>${t ? BAG.bags[t - 1].name : BAG.start}</h3><small>${bagSize(profile)} slot bag</small></div></div>`
       + `<div class="row"><span>${profile.bag.length} / ${bagSize(profile)} used</span><span${free <= 0 ? ' class="nouse"' : ''}>${free} free</span></div>`
-      + (nextBag(profile) ? '<p class="what">Bigger bags are sold at the market.</p>' : ''); },
-    () => { if (paused || state.phase !== 'fight') return; unlockAudio(); paused = true; keepRun(); void pushNow(); sfx.pick(); bagScreen('pause'); });
+      + (nextBag(profile) ? '<p class="what">Bigger bags are sold in the cities.</p>' : ''); },
+    openBag);
   pauseBtn.addEventListener('click', () => {
     if (paused) return;
     paused = true;
@@ -3072,11 +3070,13 @@ async function start() {
   });
   function resumeGame() { overlay.classList.remove('on', 'page'); inRun = false; charFrom = 'home'; paused = false; last = performance.now(); setTimeout(keepRun, 0); }
   function pauseMenu() {
-    show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><h1>Paused</h1>
+    const flip = flipOn(), hush = () => `${SPEAKER(isMuted())}${isMuted() ? 'Unmute' : 'Mute'}`; // (FlipPad mode: a button like the rest, at the top, for the D-pad to come to)
+    show(`${flip ? '' : `<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button>`}<h1>Paused</h1>
+      ${flip ? `<button id="pmute" class="alt">${hush()}</button>` : ''}
       <button id="pstats" class="alt">Settings</button>
       <button id="quit" class="alt">Log out</button>
       <button id="resume">Close</button>`); // (Close at the foot, back to the game, as WoW's Return to Game; Steve 2026-12-17)
-    $('mute').addEventListener('click', toggleMute);
+    if (flip) $('pmute').addEventListener('click', () => { toggleMute(); $('pmute').innerHTML = hush(); }); else $('mute').addEventListener('click', toggleMute);
     $('pstats').addEventListener('click', () => settingsScreen('pause'));
     $('resume').addEventListener('click', resumeGame);
     // Quit: logging out, as WoW's. Nothing ends: the world's kept just as it is (where he is, his quests) and it's to
@@ -3328,7 +3328,7 @@ async function start() {
     bagBtn.classList.toggle('dot', bagNews(profile)); $('face').classList.toggle('dot', wornNews(profile)); showBag(); // (something new in the bag: a dot on the bag; something gone on by itself: a dot on the portrait, Steve 2026-12-21)
     xpFill.style.width = `${state.xp / xpToNext(state.level) * 100}%`; xpFill.style.display = state.xp > 0 ? '' : 'none';
     // The quest log, and what each giver has over their head.
-    drawQuests(); drawRares();
+    drawQuests();
     const marks: GiverMark[] = Array(GIVER_SPOTS).fill(null);
     const glyphOf = (g: Giver): GiverMark => isErrand(g.quest) ? null : g.status === 'offer' ? '!' : g.status === 'done' ? '?' : g.status === 'taken' ? 'grey?' : null;
     state.givers.forEach((g, k) => { if (giverHere(state, k) && !awayAt(g)) marks[g.at ?? k] = glyphOf(g); });
@@ -3438,7 +3438,7 @@ async function start() {
     for (const k of ['focus', 'mana', 'dread'] as const) rageFill.parentElement!.classList.toggle(k, bar === k);
     // Health and rage over his head.
     // (his frame and his target's: just above the ability fan's top button, Steve 2026-12-20)
-    const oh = view.overHead(), clear = framesFoot() - Math.max(fanTop, arcTop) - FRAMES_CLEAR; // (and over the joystick's arc on a tablet)
+    const oh = view.overHead(), clear = flipOn() ? 0 : framesFoot() - Math.max(fanTop, arcTop) - FRAMES_CLEAR; // (and over the joystick's arc on a tablet; FlipPad mode has them along the top, style.css)
     frames.style.transform = `translateY(${Math.round(clear)}px)`;
     castbar.style.transform = `translate(${Math.round(oh.x - 70)}px, ${Math.round(oh.y - 30)}px)`; // (over his head)
     drawTarget(tgt); drawEncounter(); drawDebuffPops(); drawPlates(tgt); drawLootNames(realDt); drawFolkNames(realDt);

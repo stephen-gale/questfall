@@ -1,7 +1,7 @@
 // FlipPad mode (Steve 2026-12-28; Settings → Gameplay): the game played by the buttons of 8BitDo's FlipPad, or any controller the browser
 // knows. The D-pad runs, A is the big button (and whatever's by you: loot, a building, the board), B X Y and R1 the four slots, R2 whichever
-// pop-up is up, L1 the next target, L2 auto-run, Start the pause menu, Select a gold frame to go round the screen's own buttons with. On
-// any menu the D-pad moves the frame, A presses, B goes back. How the page keeps clear of the pad: `FLIP`, layout.ts.
+// pop-up is up, L1 the next target, L2 auto-run, Start the pause menu, Select the inventory (and shuts it). On any menu the D-pad moves a
+// gold frame, A presses, B goes back. How the page keeps clear of the pad: `FLIP`, layout.ts.
 
 export type Pad = 'up' | 'down' | 'left' | 'right' | 'a' | 'b' | 'x' | 'y' | 'l1' | 'r1' | 'l2' | 'r2' | 'start' | 'select';
 /** The browser's standard numbering of a controller's buttons. */
@@ -40,7 +40,7 @@ export function nextTo(from: Box, all: readonly Box[], way: 'up' | 'down' | 'lef
 
 /** How long a direction's held on a menu before the frame goes on by itself, then how often (ms). */
 const REPEAT = { after: 380, every: 110 };
-const PRESSABLE = 'button:not([disabled]), summary, input, select, a[href], [data-worn], [data-item], [data-comp], [data-title], [data-mount], [data-col], [data-rep], [data-sell], [data-train], [data-tal], [data-mog], [data-giver], #minimap';
+const PRESSABLE = 'button:not([disabled]), summary, input, select, a[href], [data-worn], [data-item], [data-comp], [data-title], [data-mount], [data-col], [data-rep], [data-sell], [data-train], [data-tal], [data-mog], [data-giver]';
 const BACK = '#topback, #back, #resume, #achclose, #eno, #cno, #rno, .x, .close, .no';
 
 export interface Hooks {
@@ -51,42 +51,44 @@ export interface Hooks {
   down: (p: Pad) => void;
   up: (p: Pad) => void;
   swapped: () => boolean;
+  /** A controller's there, or has gone. */
+  found: (there: boolean) => void;
 }
 
 export class FlipPad {
   private before = new Set<Pad>(); private on = false; private raf = 0;
   private at: HTMLElement | null = null; private sign = ''; private layer: HTMLElement | null = null;
   private box: Box | null = null; private again = 0;
-  /** Select pressed in the world: the frame's going round the screen's own buttons. */
-  private roaming = false;
+  private there = false;
   constructor(private hooks: Hooks) {}
 
   set(on: boolean) {
     if (on === this.on) return;
     this.on = on; cancelAnimationFrame(this.raf);
-    if (on) this.raf = requestAnimationFrame(this.tick); else { this.letGo(); this.frame(null); this.roaming = false; }
+    if (on) this.raf = requestAnimationFrame(this.tick); else { this.letGo(); this.frame(null); this.seen(false); }
   }
+  private seen(there: boolean) { if (there !== this.there) { this.there = there; this.hooks.found(there); } }
   private letGo() { for (const p of this.before) this.hooks.up(p); this.before.clear(); this.hooks.run(null); }
 
   private tick = (now: number) => {
     this.raf = requestAnimationFrame(this.tick);
     const pads = navigator.getGamepads?.() ?? [], on = new Set<Pad>();
-    for (const gp of pads) if (gp?.connected) for (const p of held(gp, this.hooks.swapped())) on.add(p);
+    let there = false;
+    for (const gp of pads) if (gp?.connected) { there = true; for (const p of held(gp, this.hooks.swapped())) on.add(p); }
+    this.seen(there);
     const fresh = [...on].filter(p => !this.before.has(p)), gone = [...this.before].filter(p => !on.has(p));
     this.before = on;
     const menu = this.hooks.menu();
-    if (menu) this.roaming = false;
     for (const p of gone) this.hooks.up(p);
-    if (!menu && fresh.includes('select')) { this.roaming = !this.roaming; this.frame(null); if (this.roaming) this.settle(document.body); return; }
-    if (!menu && !this.roaming) { if (this.at) this.frame(null); this.layer = null; this.hooks.run(wayOf(on)); for (const p of fresh) this.hooks.down(p); return; }
+    if (!menu) { if (this.at) this.frame(null); this.layer = null; this.hooks.run(wayOf(on)); for (const p of fresh) this.hooks.down(p); return; }
     this.hooks.run(null);
-    const layer = menu ?? document.body;
-    if (fresh.length || on.size) this.settle(layer);
+    if (fresh.length || on.size) this.settle(menu);
     for (const way of ['up', 'down', 'left', 'right'] as const) {
-      if (fresh.includes(way)) { this.again = now + REPEAT.after; this.go(layer, way); } else if (on.has(way) && now >= this.again) { this.again = now + REPEAT.every; this.go(layer, way); }
+      if (fresh.includes(way)) { this.again = now + REPEAT.after; this.go(menu, way); } else if (on.has(way) && now >= this.again) { this.again = now + REPEAT.every; this.go(menu, way); }
     }
     if (fresh.includes('a')) this.press();
-    else if (fresh.includes('b') || fresh.includes('start')) this.back(layer);
+    else if (fresh.includes('b') || fresh.includes('start')) this.back(menu);
+    else if (fresh.includes('select') && menu.querySelector('#bagclose')) this.back(menu);
   };
 
   /** Everything on `layer` that can be pressed and isn't hidden: on a tooltip, only its own. */
@@ -94,7 +96,7 @@ export class FlipPad {
     const root = layer.querySelector<HTMLElement>(':scope > .tip') ?? layer;
     return [...root.querySelectorAll<HTMLElement>(PRESSABLE)].filter(e => {
       const r = e.getBoundingClientRect();
-      return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && (layer !== document.body || r.bottom > 0 && !e.closest('#buttons, #procs, #tcycle, #overlay, #worldmap'));
+      return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden';
     });
   }
   private static signOf = (e: HTMLElement) => e.id || `${e.tagName}${JSON.stringify(e.dataset)}`;
@@ -130,12 +132,10 @@ export class FlipPad {
   }
   private press() {
     const e = this.at; if (!e) return;
-    if (this.roaming) this.roaming = false;
     if (e instanceof HTMLInputElement && !/^(checkbox|radio|button)$/.test(e.type)) { e.focus(); return; }
     e.click();
   }
   private back(layer: HTMLElement) {
-    if (this.roaming) { this.roaming = false; this.frame(null); return; }
     const cover = layer.querySelector<HTMLElement>(':scope > .tipcover'); if (cover) { cover.click(); return; }
     this.all(layer).find(e => e.matches(BACK))?.click();
   }

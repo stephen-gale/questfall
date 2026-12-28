@@ -82,11 +82,11 @@ describe('the mounts found are shared, not those bought', () => {
     expect(buyMount(bea, 'timberwolf')).toBe(true); expect(ownMounts(bea)).toEqual(['timberwolf']);
     deleteCharacter(ann); expect(loadProfile()).toMatchObject({ mounts: ['timberwolf'], mount: 'timberwolf' });
   });
-  it('a mount its class taught stays its own; the same one found is every character\'s', () => {
+  it('a mount its class taught stays its own', () => {
     store('laststand-character', { ...rider({ rides: false, swiftRides: false, mounts: [] }), cls: 'paladin' }); const p = loadProfile();
     expect(buyRiding(p)).toBe(true); expect(loadProfile().mounts).toEqual(['warhorse']);
     newCharacter('mage', 'Bea'); expect(loadProfile().mounts).toEqual([]);
-    addMount(loadProfile(), 'warhorse'); newCharacter('rogue', 'Cat'); expect(loadProfile().mounts).toEqual(['warhorse']);
+    newCharacter('paladin', 'Cat'); expect(loadProfile().mounts).toEqual([]);
   });
   it('GitHub\'s copy carries them, and loading one never loses this device\'s', () => {
     addMount(loadProfile(), 'deathcharger'); const b = parseBundle(JSON.stringify(localBundle()))!;
@@ -100,19 +100,19 @@ describe('finds from before each character kept its own', () => {
   const char = (more: object) => JSON.stringify({ cls: 'mage', level: 60, cap60: true, rides: true, swiftRides: true, ...more }), kills = (k: object) => JSON.stringify({ kills: k });
   it('go to those who have them and killed what drops them, and nothing is lost', () => {
     const pets = ['cobra', 'crawdad', 'toothy', 'murky'];
-    store('laststand-companions', pets); store('laststand-mounts', ['deathcharger', 'warhorse']);
-    kept.set('laststand-character', char({ name: 'Ann', pets, mounts: ['deathcharger', 'warhorse', 'timberwolf'] })); kept.set('laststand-stats', kills({ serpent: 9, crab: 1 }));
+    store('laststand-companions', pets); store('laststand-mounts', ['deathcharger', 'warsteed']);
+    kept.set('laststand-character', char({ name: 'Ann', pets, mounts: ['deathcharger', 'warsteed', 'timberwolf'] })); kept.set('laststand-stats', kills({ serpent: 9, crab: 1 }));
     store('laststand-roster', { active: 'a', chars: {
       b: { character: char({ name: 'Bea', pets: ['cobra', 'crawdad', 'toothy'], mounts: ['deathcharger'] }), stats: kills({ makrura: 5, rivendere: 1 }) },
       c: { character: char({ name: 'Cat', level: 20, pets: ['cobra'], mounts: ['deathcharger'] }), stats: kills({ serpent: 1, rivendere: 3 }) } } });
     const p = loadProfile();
-    expect([...p.pets!].sort()).toEqual([...pets].sort()); expect([...p.mounts!].sort()).toEqual(['deathcharger', 'timberwolf', 'warhorse']);
+    expect([...p.pets!].sort()).toEqual([...pets].sort()); expect([...p.mounts!].sort()).toEqual(['deathcharger', 'timberwolf', 'warsteed']);
     const by = findsById();
     expect([by.get('a')!.pets, by.get('b')!.pets, by.get('c')!.pets]).toEqual([['cobra', 'toothy', 'murky'], ['crawdad', 'toothy'], ['cobra']]);
-    expect([by.get('a')!.mounts, by.get('b')!.mounts, by.get('c')!.mounts]).toEqual([['warhorse'], ['deathcharger'], []]);
+    expect([by.get('a')!.mounts, by.get('b')!.mounts, by.get('c')!.mounts]).toEqual([['warsteed'], ['deathcharger'], []]);
     expect(kept.has('laststand-companions') || kept.has('laststand-mounts')).toBe(false);
     deleteCharacter('b'); const left = loadProfile();
-    expect([...left.pets!].sort()).toEqual(['cobra', 'murky', 'toothy']); expect([...left.mounts!].sort()).toEqual(['timberwolf', 'warhorse']);
+    expect([...left.pets!].sort()).toEqual(['cobra', 'murky', 'toothy']); expect([...left.mounts!].sort()).toEqual(['timberwolf', 'warsteed']);
   });
   it('one nobody has any more (whose finder was deleted) stays, with the one in play', () => {
     store('laststand-companions', ['cobra']); newCharacter('mage', 'Bea'); expect(loadProfile().pets).toEqual(['cobra']);

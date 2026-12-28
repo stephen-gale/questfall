@@ -14,7 +14,7 @@ export interface MountDef { name: string; kind: MountKind; swift?: boolean; from
 const M = (kind: MountKind, name: string, swift?: boolean): MountDef => ({ name, kind, ...(swift ? { swift } : {}) });
 /** The rare ones (Steve 2026-12-23: "Have the other rare mounts to be drops from their appropriate mobs at level 60"): vanilla's
  *  that were never a shop's, so its raids', its battlegrounds' and its paladins' and warlocks'. Each drops from whoever has it in
- *  WoW, or whose people ride it; any class may have any. */
+ *  WoW, or whose people ride it. (The classes' own are only taught, and only to them: Steve 2026-12-28; `OWN`, mounts.ts.) */
 const F = (kind: MountKind, name: string, swift: boolean, who: string, types: EnemyType[], more: { zones?: ZoneKind[]; chance?: number } = {}): MountDef => ({ ...M(kind, name, swift), from: { who, types, ...more } });
 const DWARVES: EnemyType[] = ['ironguard', 'firebinder'], ORCS: EnemyType[] = ['orc', 'orccaster'], SILITHIDS: EnemyType[] = ['silithid', 'silithidreaver', 'silithidwasp'];
 const FORSAKEN: EnemyType[] = ['gravewarden', 'plaguebrewer', 'deathstalker'], ELVES: EnemyType[] = ['nightelf', 'nightelfdruid'], BLOOD_ELVES: EnemyType[] = ['bloodelf', 'bloodelfcaster'], GNOMES: EnemyType[] = ['gnome', 'sparkwright', 'radguard'], GOBLINS: EnemyType[] = ['goblin', 'goblincaster', 'hobgoblin'];
@@ -49,8 +49,8 @@ export const MOUNTS = {
   warwolf: F('wolf', 'Black War Wolf', true, 'Orcs', ORCS), warraptor: F('raptor', 'Black War Raptor', true, 'Trolls', ['troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'sandtroll', 'sandtrollhexer', 'icetroll', 'icetrollhexer']),
   warkodo: F('kodo', 'Black War Kodo', true, 'Tauren', ['tauren', 'taurencaster']), redwarhorse: F('bones', 'Red Skeletal Warhorse', true, 'the Forsaken', ['gravewarden', 'plaguebrewer', 'deathstalker']),
   stormpike: F('ram', 'Stormpike Battle Charger', true, 'Dwarves', DWARVES, { zones: ['dunmorogh'] }), frostwolf: F('wolf', 'Frostwolf Howler', true, 'Orcs', ORCS, { zones: ['grizzly', 'wintergrasp'] }),
-  warhorse: F('charger', 'Warhorse', false, 'Scarlet Crusade Crusaders', ['crusader']), charger: F('charger', 'Charger', true, 'Scarlet Crusade Inquisitors', ['inquisitor']),
-  felsteed: F('fel', 'Felsteed', false, 'Shadow Council Warlocks', ['pactwarlock', 'pactenforcer']), dreadsteed: F('fel', 'Dreadsteed', true, 'dreadlords and felguards', ['dreadlord', 'felguard']),
+  warhorse: M('charger', 'Warhorse'), charger: M('charger', 'Charger', true),
+  felsteed: M('fel', 'Felsteed'), dreadsteed: M('fel', 'Dreadsteed', true),
   // The rest of WoW's up to Wrath of the Lich King (Steve 2026-12-28: "Now build the missing wow mounts"): what its gold vendors
   // sold our market sells; the rest drop from whoever has them in WoW, or whose people ride them, a boss's at his own rate there.
   // The flying ones run (Steve, the same day).
@@ -78,8 +78,8 @@ export const MOUNTS = {
   swiftpurplehawk: M('hawkstrider', 'Swift Purple Hawkstrider', true),
   swiftpinkhawk: M('hawkstrider', 'Swift Pink Hawkstrider', true),
   warstrider: F('hawkstrider', 'Swift Warstrider', true, 'Blood Elves', BLOOD_ELVES),
-  thalassianwarhorse: F('charger', 'Thalassian Warhorse', false, 'Blood Elves', BLOOD_ELVES),
-  thalassiancharger: F('charger', 'Thalassian Charger', true, 'Blood Elves', BLOOD_ELVES),
+  thalassianwarhorse: M('charger', 'Thalassian Warhorse'),
+  thalassiancharger: M('charger', 'Thalassian Charger', true),
   // Draenei.
   brownelekk: M('elekk', 'Brown Elekk'),
   greyelekk: M('elekk', 'Gray Elekk'),
@@ -92,7 +92,7 @@ export const MOUNTS = {
   dawnsabre: M('sabre', 'Striped Dawnsaber'),
   ravasaur: F('raptor', 'Venomhide Ravasaur', true, 'ravasaurs', ['velociraptor'], { zones: ['crater'] }),
   // Death Knight.
-  acherus: F('dreadhorse', 'Acherus Deathcharger', true, 'Death Knights', ['deathknight']),
+  acherus: M('dreadhorse', 'Acherus Deathcharger', true),
   wingedsteed: F('scourgegryphon', 'Winged Steed of the Ebon Blade', true, 'Death Knights', ['deathknight'], { zones: ['icecrown'], chance: 0.01 }),
   // Bosses, on the ground.
   fierywarhorse: F('dreadhorse', 'Fiery Warhorse', true, 'Attumen the Huntsman', ['attumenn'], { chance: 0.01 }),

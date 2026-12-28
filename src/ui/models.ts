@@ -337,7 +337,7 @@ export const PROPORTIONS = { head: 0.65, tall: 1.06, slim: 0.9 };
 /** The build (physique.ts) of whoever stands on a player's body: a hero, a boss or a townsman. */
 const BODY = new Map(Object.entries(WEARS).flatMap(([body, l]) => l.map(k => [k, body] as const)));
 /** (a townswoman, by her dress) */
-const WOMAN = /^rogue|^mage|wife|woman|lady|lass|^(jaina|emma|archesonus|tyrande|magatha|sylvanas|anya|ishanah|liadrin|haris|vereesa|modera|breanni)$/;
+const WOMAN = /^rogue|^mage$|wife|woman|lady|lass|^(jaina|emma|archesonus|tyrande|magatha|sylvanas|anya|ishanah|liadrin|haris|vereesa|modera|breanni)$/;
 function builtAs(k: ModelKey): Build | null {
   const [, dress, people] = /^folk_([a-z]+)_([a-z]+)$/.exec(k) ?? [];
   if (dress) return /_(broken|naaru)$|_jonathan_/.test(k) ? null : buildOf(people, WOMAN.test(dress));
