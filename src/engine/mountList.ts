@@ -248,7 +248,7 @@ export const MOUNTS = {
   turboflyingmachine: F('copter', 'Turbo-Charged Flying Machine', true, 'Leper Gnomes', GNOMES),
   flyingcarpet: F('carpet', 'Flying Carpet', false, 'Ethereals', ETHEREALS),
   magnificentcarpet: F('carpet', 'Magnificent Flying Carpet', true, 'Ethereals', ETHEREALS),
-  frostycarpet: F('carpet', 'Frosty Flying Carpet', true, 'the mages of Icecrown', ['shadowmage']),
+  frostycarpet: F('carpet', 'Frosty Flying Carpet', true, 'the spellcasters of Icecrown', ['shadowmage']),
   seaturtle: F('turtle', 'Sea Turtle', false, 'turtles', ['turtle']),
   // Withdrawn.
   ivoryraptor: M('raptor', 'Ivory Raptor', true),

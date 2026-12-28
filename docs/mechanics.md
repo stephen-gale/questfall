@@ -4089,7 +4089,7 @@ All WoW's own, matched to them one by one (Steve 2026-12-23: a full census, and 
 | Flying Machine, Purple Mechanostrider, Red and Blue Mechanostrider, Fluorescent Green Mechanostrider | +60% | Leper Gnomes | anywhere |
 | Flying Carpet | +60% | Ethereals | anywhere |
 | Magnificent Flying Carpet | +100% | Ethereals | anywhere |
-| Frosty Flying Carpet | +100% | the mages of Icecrown | anywhere |
+| Frosty Flying Carpet | +100% | the spellcasters of Icecrown | anywhere |
 | Sea Turtle | +60% | turtles | anywhere |
 | Primal Leopard | +60% | panthers | anywhere |
 | Tawny Sabercat, Golden Sabercat | +60% | lionesses | anywhere |
