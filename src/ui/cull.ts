@@ -123,7 +123,7 @@ export class Pool {
     this.left = new THREE.InstancedBufferAttribute(new Float32Array(PANES), 1); this.left.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aLeft', this.left);
     this.panes = [0, 1].map(k => {
       const mat = own.clone(); mat.onBeforeCompile = own.onBeforeCompile; mat.customProgramCacheKey = own.customProgramCacheKey;
-      mat.defines = { ...own.defines, GLASS: '' }; mat.transparent = true; mat.depthWrite = !k; mat.colorWrite = !!k;
+      mat.defines = { ...own.defines, GLASS: k, ...(g.getAttribute('crown') ? { CROWN: '' } : null) }; mat.transparent = true; mat.depthWrite = !k; mat.colorWrite = !!k;
       const m = new THREE.InstancedMesh(g, mat, PANES);
       m.name = `${this.kind} (glass)`; m.count = 0; m.visible = false; m.frustumCulled = false; m.renderOrder = 30 + k; // (over all that's see-through behind it)
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.castShadow = !k && this.shadows.cast; m.receiveShadow = this.shadows.receive;

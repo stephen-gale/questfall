@@ -13,6 +13,13 @@ const frames = (big: number): Keyframe[] => [
   { transform: `translateY(20px) scale(${big})`, opacity: 0, offset: 1 },
 ];
 
+/** A button whose counted blows are nearly spent: the same grow and shake, once for each blow (Steve 2026-12-28: "make the
+ *  button shake like the running out debuffs"). Laid over wherever the button's own transform puts it. */
+export function runningOut(b: HTMLElement) {
+  for (const a of b.getAnimations()) if (a.id === 'runningOut') a.cancel();
+  b.animate([0, -9, 9, -9, 9, 0].map((deg, k) => ({ transform: `rotate(${deg}deg) scale(${k % 5 ? 1.12 : 1})` })), { duration: 380, composite: 'add', id: 'runningOut' });
+}
+
 export interface Debuffed { id: string; /** its icon's picture */ src: string; /** how many times over it's on */ deep: number; left: number; whole: number }
 
 /** The shade goes round in steps, and is written only as one's reached, so a pack's costs nothing to draw. */

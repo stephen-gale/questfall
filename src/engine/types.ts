@@ -60,7 +60,7 @@ export interface Player {
   shield?: number; // Power Word: Shield (or Mana Shield, Divine Shield): what's left of it (taken before health; the Priest's full again between fights)
   cds?: Partial<Record<AbilityId, number>>; // the later skills' cooldowns (skills.ts): seconds left
   boost?: { id: SkillId; n: number; bonus: number }; // the next `n` auto attacks hit `bonus` harder (Skill.next): counted in blows, never by the clock
-  quick?: { time: number; haste: number }; // Slice and Dice (Skill.quick): seconds left of it
+  quick?: { n: number; haste: number }; // Slice and Dice (Skill.quick): auto attacks left of it
   poison?: number; // Instant Poison (Skill.poison): auto attacks left of it
   unseen?: number; // Vanish: seconds left before you're found again
   flurry?: number; enraged?: number; free?: true; sure?: true; saved?: true; // (talents: Effects.flurry's quick blows left, .enrage's hard ones, a move that costs nothing, a finisher that works on anyone, and .cheat used this fight)
