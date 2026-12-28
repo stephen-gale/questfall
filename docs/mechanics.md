@@ -3632,22 +3632,39 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Grand Warlock Alythess, Lady Sacrolash (Sunwell Plateau) | Archon's Gavel (one-handed mace), Golden Bow of Quel'Thalas (bow), Shiv of Exsanguination (dagger), Grip of Mannoroth (fist weapon) |
 | M'uru, Entropius (Sunwell Plateau) | Aegis of Angelic Fortune (shield), Muramasa (one-handed sword) |
 | Kil'jaeden (Sunwell Plateau) | Apolyon, the Soul-Render (two-handed sword), Crux of the Apocalypse (dagger), Golden Staff of the Sin'dorei (staff), Hammer of Sanctification (one-handed mace), Sunflare (dagger), Hand of the Deceiver (fist weapon) |
-| Ingvar the Plunderer (Utgarde Keep) | Ingvar's Monolithic Cleaver (two-handed axe), Enraged Feral Staff (staff), Wand of the San'layn (wand), Dagger of Betrayal (dagger), Arm Blade of Augelmir (fist weapon) |
-| Keristrasza (The Nexus) | Glacier Sharpened Vileblade (dagger), War Mace of Unrequited Love (one-handed mace), Bulwark of the Noble Protector (shield), Drakonid Arm Blade (fist weapon) |
-| Anub'arak (Azjol-Nerub) | Rod of the Fallen Monarch (wand), Crypt Lord's Deft Blade (one-handed sword), Cobweb Machete (dagger), Life-Staff of the Web Lair (staff), The Facebreaker (fist weapon), The Spinebreaker (fist weapon), BRK-1000 (gun), Fezzik's Autocannon (gun) |
+| Prince Keleseth (Utgarde Keep) | Wand of the San'layn (wand) |
+| Skarvald the Constructor (Utgarde Keep) | Dagger of Betrayal (dagger) |
+| Dalronn the Controller (Utgarde Keep) | Arm Blade of Augelmir (fist weapon) |
+| Ingvar the Plunderer (Utgarde Keep) | Ingvar's Monolithic Cleaver (two-handed axe), Enraged Feral Staff (staff) |
+| Ormorok the Tree-Shaper (The Nexus) | Drakonid Arm Blade (fist weapon) |
+| Keristrasza (The Nexus) | Glacier Sharpened Vileblade (dagger), War Mace of Unrequited Love (one-handed mace), Bulwark of the Noble Protector (shield) |
+| Krik'thir the Gatewatcher (Azjol-Nerub) | Cobweb Machete (dagger) |
+| Hadronox (Azjol-Nerub) | Life-Staff of the Web Lair (staff) |
+| Anub'arak (Azjol-Nerub) | Rod of the Fallen Monarch (wand), Crypt Lord's Deft Blade (one-handed sword) |
 | Herald Volazj (Ahn'kahet) | Wand of Ahn'kahet (wand), Staff of Sinister Claws (staff), Titanium Compound Bow (bow), Amanitar Skullbow (crossbow) |
-| The Prophet Tharon'ja (Drak'Tharon Keep) | Tharon'ja's Aegis (shield), Mojo Masked Crusher (two-handed mace), Summoner's Stone Gavel (one-handed mace), Cursed Lich Blade (one-handed sword) |
-| Cyanigosa (The Violet Hold) | Jailer's Baton (staff), Saliva Corroded Pike (spear), Riot Shield (shield), The Key (one-handed axe), Prison Warden's Shotgun (gun) |
-| Gal'darah (Gundrak) | Witch Doctor's Wildstaff (staff), Wand of Sseratus (wand), Drakkari Hunting Bow (bow), Fist of the Deity (fist weapon) |
-| Sjonnir The Ironshaper (Halls of Stone) | The Fleshshaper (dagger), Hammer of Grief (two-handed mace) |
+| Novos the Summoner (Drak'Tharon Keep) | Summoner's Stone Gavel (one-handed mace), Cursed Lich Blade (one-handed sword) |
+| The Prophet Tharon'ja (Drak'Tharon Keep) | Tharon'ja's Aegis (shield), Mojo Masked Crusher (two-handed mace) |
+| Moragg (The Violet Hold) | Saliva Corroded Pike (spear) |
+| Xevozz (The Violet Hold) | Riot Shield (shield) |
+| Lavanthor (The Violet Hold) | The Key (one-handed axe), Prison Warden's Shotgun (gun) |
+| Cyanigosa (The Violet Hold) | Jailer's Baton (staff) |
+| Slad'ran (Gundrak) | Witch Doctor's Wildstaff (staff), Wand of Sseratus (wand) |
+| Drakkari Colossus (Gundrak) | Drakkari Hunting Bow (bow) |
+| Moorabi (Gundrak) | Fist of the Deity (fist weapon) |
+| Maiden of Grief (Halls of Stone) | Hammer of Grief (two-handed mace) |
+| Sjonnir The Ironshaper (Halls of Stone) | The Fleshshaper (dagger) |
 | Loken (Halls of Lightning) | Ancient Measuring Rod (wand), Colossal Skull-Clad Cleaver (two-handed axe), Lightning Giant Staff (staff), Projectile Activator (gun) |
-| Ley-Guardian Eregos (The Oculus) | Lifeblade of Belgaristrasz (dagger), The Interrogator (one-handed sword), Cloudstrider's Waraxe (one-handed axe) |
+| Drakos the Interrogator (The Oculus) | Lifeblade of Belgaristrasz (dagger), The Interrogator (one-handed sword) |
+| Varos Cloudstrider (The Oculus) | Cloudstrider's Waraxe (one-handed axe) |
 | Mal'Ganis (The Culling of Stratholme) | Leeka's Shield (shield), Dreadlord's Blade (two-handed sword), Royal Crest of Lordaeron (shield), Greed (fist weapon), Pierce's Pistol (gun) |
-| King Ymiron (Utgarde Pinnacle) | Trophy Gatherer (bow) |
+| Gortok Palehoof (Utgarde Pinnacle) | Trophy Gatherer (bow) |
 | The Black Knight (Trial of the Champion) | Spectral Kris (dagger), Peacekeeper Blade (one-handed sword), Aledar's Battlestar (one-handed mace), Marrowstrike (spear), True-Aim Long Rifle (gun) |
-| Devourer of Souls (The Forge of Souls) | Tower of the Mouldering Corpse (staff), Heartshiver (dagger), Seethe (one-handed sword), Lucky Old Sun (one-handed mace) |
-| Scourgelord Tyrannus (Pit of Saron) | Protector of Frigid Souls (shield), Engraved Gargoyle Femur (staff), Rimefang's Claw (one-handed sword), Surgeon's Needle (dagger), Rimebane Rifle (gun) |
-| Marwyn (Halls of Reflection) | Splintered Door of the Citadel (shield), Orca-Hunter's Harpoon (spear), Falric's Wrist-Chopper (one-handed axe), Soulsplinter (wand) |
+| Bronjahm (The Forge of Souls) | Lucky Old Sun (one-handed mace) |
+| Devourer of Souls (The Forge of Souls) | Tower of the Mouldering Corpse (staff), Heartshiver (dagger), Seethe (one-handed sword) |
+| Forgemaster Garfrost (Pit of Saron) | Surgeon's Needle (dagger) |
+| Scourgelord Tyrannus (Pit of Saron) | Protector of Frigid Souls (shield), Engraved Gargoyle Femur (staff), Rimefang's Claw (one-handed sword), Rimebane Rifle (gun) |
+| Falric (Halls of Reflection) | Falric's Wrist-Chopper (one-handed axe), Soulsplinter (wand) |
+| Marwyn (Halls of Reflection) | Splintered Door of the Citadel (shield), Orca-Hunter's Harpoon (spear) |
 | Sartharion (The Obsidian Sanctum) | Staff of Restraint (staff), Crimson Steel (fist weapon) |
 | Malygos (The Eye of Eternity) | Barricade of Eternity (shield), Greatstaff of the Nexus (staff), Hailstorm (one-handed sword), Ice Spire Scepter (one-handed mace) |
 | Flame Leviathan (Ulduar) | Firesoul (one-handed sword), Ironsoul (two-handed mace), Petrified Ivy Sprig (wand), Kinetic Ripper (fist weapon), Golden Saronite Dragon (fist weapon) |
@@ -3668,7 +3685,7 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Lord Jaraxxus (Trial of the Crusader) | Orcish Deathblade (dagger), Lionhead Slasher (one-handed axe), Death's Head Crossbow (crossbow) |
 | Gorgrim Shadowcleave (Trial of the Crusader) | Justicebringer (two-handed axe), Bastion of Purity (shield) |
 | Fjola Lightbane, Eydis Darkbane (Trial of the Crusader) | Icefall Blade (dagger), Reckoning (two-handed sword), Enlightenment (staff), The Diplomat (gun), Widebarrel Flintlock (gun) |
-| Anub'arak (Trial of the Crusader) | Archon Glaive (spear), Crusader's Glory (one-handed sword), Blackhorn Bludgeon (one-handed mace), Misery's End (one-handed mace) |
+| Anub'arak (Trial of the Crusader) | Archon Glaive (spear), Crusader's Glory (one-handed sword), Blackhorn Bludgeon (one-handed mace), Misery's End (one-handed mace), The Facebreaker (fist weapon), The Spinebreaker (fist weapon), BRK-1000 (gun), Fezzik's Autocannon (gun) |
 | Lord Marrowgar (Icecrown Citadel) | Bone Warden's Splitter (one-handed axe), Bryntroll, the Bone Arbiter (two-handed axe), Frozen Bonespike (dagger) |
 | Lady Deathwhisper (Icecrown Citadel) | Zod's Repeating Longbow (bow), Heartpierce (dagger), Nibelung (staff) |
 | High Overlord Saurfang (Icecrown Citadel) | Neverending Winter (shield), Midnight Sun (dagger) |
@@ -4966,6 +4983,65 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Selin Fireheart | 1150 | 24 | 1.1 s | 60 | One of Magisters' Terrace's bosses: **Fel Explosion**, **Drain Life**, **Mana Rage**. Blows can't be interrupted |
 | Vexallus | 1150 | 25 | 1.2 s | 60 | One of Magisters' Terrace's bosses: **Chain Lightning**, **Arcane Shock**, **Overload**, **Summon Pure Energy**. Blows can't be interrupted |
 | Priestess Delrissa | 1250 | 28 | 1.4 s | 60 | One of Magisters' Terrace's bosses: **Shadow Word: Pain**, **Flash Heal**, **Psychic Scream**. Blows can't be interrupted |
+| Prince Keleseth | 850 | 19 | 1.05 s | 60 | One of Utgarde Keep's bosses: **Frost Tomb**, **Shadow Bolt**, **Summon Skeletons**. Blows can't be interrupted |
+| Skarvald the Constructor | 1150 | 25 | 1.2 s | 60 | One of Utgarde Keep's bosses: **Charge**, **Stone Strike**, **Enrage**. Blows can't be interrupted |
+| Dalronn the Controller | 850 | 19 | 1.05 s | 60 | One of Utgarde Keep's bosses: **Shadow Bolt**, **Debilitate**, **Summon Skeletons**. Blows can't be interrupted |
+| Svala Sorrowgrave | 1150 | 25 | 1.2 s | 60 | One of Utgarde Pinnacle's bosses: **Call Flames**, **Sinister Strike**, **Ritual of the Sword**. Blows can't be interrupted |
+| Gortok Palehoof | 1250 | 28 | 1.4 s | 60 | One of Utgarde Pinnacle's bosses: **Arcing Smash**, **Impale**, **Withering Roar**. Blows can't be interrupted |
+| Skadi the Ruthless | 1150 | 25 | 1.2 s | 60 | One of Utgarde Pinnacle's bosses: **Whirlwind**, **Poisoned Spear**, **Crush**. Blows can't be interrupted |
+| Commander Kolurg | 1150 | 24 | 1.1 s | 60 | One of The Nexus's bosses: **Charge**, **Whirlwind**, **Frightening Shout**. Blows can't be interrupted |
+| Commander Stoutbeard | 1150 | 24 | 1.1 s | 60 | One of The Nexus's bosses: **Charge**, **Whirlwind**, **Frightening Shout**. Blows can't be interrupted |
+| Grand Magus Telestra | 850 | 19 | 1.05 s | 60 | One of The Nexus's bosses: **Firebomb**, **Ice Nova**, **Gravity Well**. Blows can't be interrupted |
+| Anomalus | 1250 | 28 | 1.4 s | 60 | One of The Nexus's bosses: **Spark**, **Charge Rifts**, **Create Rift**. Blows can't be interrupted |
+| Ormorok the Tree-Shaper | 1250 | 28 | 1.4 s | 60 | One of The Nexus's bosses: **Crystal Spikes**, **Trample**, **Frenzy**. Blows can't be interrupted |
+| Drakos the Interrogator | 1250 | 28 | 1.4 s | 60 | One of The Oculus's bosses: **Thundering Stomp**, **Unstable Sphere**, **Magic Pull**. Blows can't be interrupted |
+| Varos Cloudstrider | 1150 | 25 | 1.2 s | 60 | One of The Oculus's bosses: **Energize Cores**, **Arcane Volley**, **Amplify Magic**. Blows can't be interrupted |
+| Mage-Lord Urom | 850 | 19 | 1.05 s | 60 | One of The Oculus's bosses: **Empowered Arcane Explosion**, **Frostbomb**, **Time Bomb**. Blows can't be interrupted |
+| Krik'thir the Gatewatcher | 1150 | 25 | 1.2 s | 60 | One of Azjol-Nerub's bosses: **Mind Flay**, **Curse of Fatigue**, **Swarm**, **Frenzy**. Blows can't be interrupted |
+| Hadronox | 1300 | 26 | 1.1 s | 60 | One of Azjol-Nerub's bosses: **Acid Cloud**, **Web Grab**, **Pierce Armor**, **Leech Poison**. Blows can't be interrupted |
+| Elder Nadox | 1150 | 25 | 1.2 s | 60 | One of Ahn'kahet: The Old Kingdom's bosses: **Brood Plague**, **Berserk**, **Summon Swarmers**. Blows can't be interrupted |
+| Prince Taldaram | 850 | 19 | 1.05 s | 60 | One of Ahn'kahet: The Old Kingdom's bosses: **Conjure Flame Sphere**, **Bloodthirst**, **Embrace of the Vampyr**. Blows can't be interrupted |
+| Jedoga Shadowseeker | 850 | 19 | 1.05 s | 60 | One of Ahn'kahet: The Old Kingdom's bosses: **Cyclone Strike**, **Lightning Bolt**, **Thundershock**. Blows can't be interrupted |
+| Amanitar | 1250 | 28 | 1.4 s | 60 | One of Ahn'kahet: The Old Kingdom's bosses: **Bash**, **Venom Bolt Volley**, **Entangling Roots**. Blows can't be interrupted |
+| Trollgore | 1250 | 28 | 1.4 s | 60 | One of Drak'Tharon Keep's bosses: **Crush**, **Corpse Explode**, **Infected Wound**, **Summon Invaders**. Blows can't be interrupted |
+| Novos the Summoner | 1150 | 25 | 1.2 s | 60 | One of Drak'Tharon Keep's bosses: **Arcane Blast**, **Blizzard**, **Wrath of Misery**, **Summon Minions**. Blows can't be interrupted |
+| King Dred | 1300 | 26 | 1.1 s | 60 | One of Drak'Tharon Keep's bosses: **Grievous Bite**, **Bellowing Roar**, **Mangling Slash**, **Raptor Call**. Blows can't be interrupted |
+| Erekem | 1150 | 25 | 1.2 s | 60 | One of The Violet Hold's bosses: **Lightning Bolt**, **Chain Heal**, **Stormstrike**. Blows can't be interrupted |
+| Moragg | 1250 | 28 | 1.4 s | 60 | One of The Violet Hold's bosses: **Ray of Pain**, **Ray of Suffering**, **Optic Link**. Blows can't be interrupted |
+| Ichoron | 1150 | 25 | 1.2 s | 60 | One of The Violet Hold's bosses: **Water Bolt Volley**, **Water Blast**, **Frenzy**. Blows can't be interrupted |
+| Xevozz | 1150 | 25 | 1.2 s | 60 | One of The Violet Hold's bosses: **Arcane Barrage Volley**, **Arcane Buffet**, **Arcane Power**. Blows can't be interrupted |
+| Lavanthor | 1300 | 26 | 1.1 s | 60 | One of The Violet Hold's bosses: **Flame Breath**, **Firebolt**, **Cauterizing Flames**. Blows can't be interrupted |
+| Zuramat the Obliterator | 1250 | 28 | 1.4 s | 60 | One of The Violet Hold's bosses: **Shroud of Darkness**, **Void Shift**, **Summon Void Sentry**. Blows can't be interrupted |
+| Slad'ran | 1150 | 25 | 1.2 s | 60 | One of Gundrak's bosses: **Poison Nova**, **Venom Bolt**, **Powerful Bite**, **Summon Constrictors**. Blows can't be interrupted |
+| Drakkari Colossus | 1250 | 28 | 1.4 s | 60 | One of Gundrak's bosses: **Mighty Blow**, **Mojo Volley**, **Surge**. Blows can't be interrupted |
+| Moorabi | 1150 | 25 | 1.2 s | 60 | One of Gundrak's bosses: **Ground Tremor**, **Numbing Shout**, **Determined Stab**, **Mojo Frenzy**. Blows can't be interrupted |
+| Eck the Ferocious | 1300 | 26 | 1.1 s | 60 | One of Gundrak's bosses: **Eck Spring**, **Eck Spit**, **Eck Bite**, **Eck Berserk**. Blows can't be interrupted |
+| Krystallus | 1250 | 28 | 1.4 s | 60 | One of Halls of Stone's bosses: **Ground Slam**, **Boulder Toss**, **Ground Spike**. Blows can't be interrupted |
+| Maiden of Grief | 1250 | 28 | 1.4 s | 60 | One of Halls of Stone's bosses: **Storm of Grief**, **Shock of Sorrow**, **Pillar of Woe**. Blows can't be interrupted |
+| General Bjarngrim | 1150 | 25 | 1.2 s | 60 | One of Halls of Lightning's bosses: **Intercept**, **Whirlwind**, **Mortal Strike**. Blows can't be interrupted |
+| Volkhan | 1250 | 28 | 1.4 s | 60 | One of Halls of Lightning's bosses: **Shattering Stomp**, **Heat**, **Temper**. Blows can't be interrupted |
+| Ionar | 1150 | 25 | 1.2 s | 60 | One of Halls of Lightning's bosses: **Ball Lightning**, **Static Overload**, **Disperse**. Blows can't be interrupted |
+| Meathook | 1250 | 28 | 1.4 s | 60 | One of The Culling of Stratholme's bosses: **Disease Expulsion**, **Constricting Chains**, **Frenzy**. Blows can't be interrupted |
+| Salramm the Fleshcrafter | 850 | 19 | 1.05 s | 60 | One of The Culling of Stratholme's bosses: **Shadow Bolt**, **Explode Ghoul**, **Steal Flesh**, **Summon Ghouls**. Blows can't be interrupted |
+| Chrono-Lord Epoch | 1150 | 25 | 1.2 s | 60 | One of The Culling of Stratholme's bosses: **Wounding Strike**, **Time Warp**, **Curse of Exertion**. Blows can't be interrupted |
+| Infinite Corruptor | 1250 | 28 | 1.4 s | 60 | One of The Culling of Stratholme's bosses: **Corrupting Blight**, **Void Strike**. Blows can't be interrupted |
+| Marshal Jacob Alerius | 1150 | 24 | 1.1 s | 60 | One of Trial of the Champion's bosses: **Intercept**, **Bladestorm**, **Mortal Strike**. Blows can't be interrupted |
+| Ambrose Boltspark | 850 | 19 | 1.05 s | 60 | One of Trial of the Champion's bosses: **Fireball**, **Blast Wave**. Blows can't be interrupted |
+| Colosos | 1150 | 24 | 1.1 s | 60 | One of Trial of the Champion's bosses: **Chain Lightning**, **Healing Wave**, **Hex of Mending**. Blows can't be interrupted |
+| Jaelyne Evensong | 950 | 21 | 0.95 s | 60 | One of Trial of the Champion's bosses: **Lightning Arrows**, **Multi-Shot**. Blows can't be interrupted |
+| Lana Stouthammer | 950 | 21 | 0.95 s | 60 | One of Trial of the Champion's bosses: **Eviscerate**, **Fan of Knives**, **Poison Bottle**. Blows can't be interrupted |
+| Mokra the Skullcrusher | 1150 | 24 | 1.1 s | 60 | One of Trial of the Champion's bosses: **Intercept**, **Bladestorm**, **Mortal Strike**. Blows can't be interrupted |
+| Eressea Dawnsinger | 850 | 19 | 1.05 s | 60 | One of Trial of the Champion's bosses: **Fireball**, **Blast Wave**. Blows can't be interrupted |
+| Runok Wildmane | 1150 | 24 | 1.1 s | 60 | One of Trial of the Champion's bosses: **Chain Lightning**, **Healing Wave**, **Hex of Mending**. Blows can't be interrupted |
+| Zul'tore | 950 | 21 | 0.95 s | 60 | One of Trial of the Champion's bosses: **Lightning Arrows**, **Multi-Shot**. Blows can't be interrupted |
+| Deathstalker Visceri | 950 | 21 | 0.95 s | 60 | One of Trial of the Champion's bosses: **Eviscerate**, **Fan of Knives**, **Poison Bottle**. Blows can't be interrupted |
+| Eadric the Pure | 1150 | 24 | 1.1 s | 60 | One of Trial of the Champion's bosses: **Radiance**, **Hammer of the Righteous**, **Vengeance**. Blows can't be interrupted |
+| Argent Confessor Paletress | 850 | 19 | 1.05 s | 60 | One of Trial of the Champion's bosses: **Holy Smite**, **Holy Fire**, **Renew**, **Summon Memory**. Blows can't be interrupted |
+| Bronjahm | 1150 | 25 | 1.2 s | 60 | One of The Forge of Souls's bosses: **Magic's Bane**, **Corrupt Soul**, **Soulstorm**. Blows can't be interrupted |
+| Forgemaster Garfrost | 1250 | 28 | 1.4 s | 60 | One of Pit of Saron's bosses: **Throw Saronite**, **Permafrost**, **Chilling Wave**, **Deep Freeze**. Blows can't be interrupted |
+| Ick | 1250 | 28 | 1.4 s | 60 | One of Pit of Saron's bosses: **Mighty Kick**, **Poison Nova**, **Toxic Waste**. Blows can't be interrupted |
+| Krick | 850 | 19 | 0.85 s | 60 | One of Pit of Saron's bosses: **Shadow Bolt**, **Explosive Barrage**. Blows can't be interrupted |
+| Falric | 1150 | 25 | 1.2 s | 60 | One of Halls of Reflection's bosses: **Quivering Strike**, **Defiling Horror**, **Impending Despair**, **Hopelessness**. Blows can't be interrupted |
 | Nefarian | 2800 | 40 | 1.35 s | 60 | Blackwing Lair's guardian: **Shadow Flame**, **Bellowing Roar**, **Veil of Shadow**, **The Bone Constructs** (4 run in at 20% health). Blows can't be interrupted |
 | Onyxia | 2700 | 39 | 1.35 s | 60 | Onyxia's Lair's guardian: **Deep Breath**, **Wing Buffet**, **Bellowing Roar**, **Onyxian Whelps** (6 run in at 65%, 40% health). Blows can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |

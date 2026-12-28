@@ -1953,7 +1953,7 @@ async function start() {
     $('back').addEventListener('click', () => characterScreen(from));
   };
   /** A place's lore, then its bosses', each with his picture (the Lore Library's page for it, and the Meeting Stone's). */
-  const loreOf = (k: WildKind) => `<p class="lore">${esc(placeLore(k))}</p>${bossesIn(k).map(b => `<div class="loreboss"><img src="${asset(`bosses/${b}.webp`)}" alt="" loading="lazy"><h3>${esc(ENEMY_NAMES[b])}</h3><p>${esc(bossLore(b))}</p></div>`).join('')}`;
+  const loreOf = (k: WildKind) => `<p class="lore">${esc(placeLore(k))}</p>${bossesIn(k, SIDE).map(b => `<div class="loreboss"><img src="${asset(`bosses/${b}.webp`)}" alt="" loading="lazy"><h3>${esc(ENEMY_NAMES[b])}</h3><p>${esc(bossLore(b))}</p></div>`).join('')}`;
   /** Whether his lore's open yet, and if not what opens it. */
   const canRead = (k: WildKind) => (isRift(k) && riftsAny()) || loreOpen(state.level, state.recent, k, SIDE);
   const stepLock = (at: number) => state.level < ROAD[at].level ? `Level ${ROAD[at].level}` : `Defeat ${BIOME_LABEL[ROAD[at - 1].zone]} first`;
@@ -2184,7 +2184,7 @@ async function start() {
   /** The rare elites slain: by this character, or by any while finds are shared. */
   const raresSlain = () => (SHARED.on ? getAccountStats() : getStats()).rares;
   /** What's been done and found, for what's left in a dungeon. */
-  const foundNow = (): Found => ({ cls: profile.cls, recent: state.recent, kills: getStats().kills, rares: raresSlain(), pets: profile.pets, mounts: profile.mounts, piece: gotPiece });
+  const foundNow = (): Found => ({ cls: profile.cls, side: sideOf(state.townSeed), recent: state.recent, kills: getStats().kills, rares: raresSlain(), pets: profile.pets, mounts: profile.mounts, piece: gotPiece });
   const LEFT_NAMES = { bosses: ['Boss', 'Bosses'], places: ['Place', 'Places'], rares: ['Rare elite', 'Rare elites'], pets: ['Companion', 'Companions'], mounts: ['Mount', 'Mounts'] };
   /** What's left somewhere, a line a kind (a set has a line of its own). */
   const leftLines = (all: Tally[]) => all.map(t => t.kind === 'set' ? '' : `<p${t.got >= t.of ? ' class="full"' : ''}>${LEFT_NAMES[t.kind][t.of === 1 ? 0 : 1]}<b>${t.got} / ${t.of}</b></p>`).join('');
@@ -2225,7 +2225,7 @@ async function start() {
       q('.left').innerHTML = leftLines(tallies(st, found));
       const rep = REPUTATION.on ? repAt(st.zone, sideOf(state.townSeed)) : null; if (rep) q('.left').innerHTML += `<p>${esc(REPS[rep].name)}<b>${STANDINGS[standingWith(state.recent, rep)]}</b></p>`;
       // Its bosses' own gear your class can use, on a face of their own (only to look at: never counted, nor part of Completed, Steve 2026-12-28).
-      const arms = armsAt(bossesAt(st.zone), profile.cls, shotOf(profile)), had = arms.filter(a => state.recent.arms?.includes(a.look));
+      const arms = armsAt(bossesAt(st.zone, sideOf(state.townSeed)), profile.cls, shotOf(profile)), had = arms.filter(a => state.recent.arms?.includes(a.look));
       q('.toarms').hidden = !one || !arms.length;
       const got = set === null ? null : setGot(set);
       q('.setline').hidden = !got || face === 'all' || face === 'lore' || face === 'arms'; q('.setline').innerHTML = got ? `${got.name}<span>${got.n}</span>` : '';
@@ -2246,7 +2246,7 @@ async function start() {
         const items = arms.map((a, i) => bossItem(a, profile.cls, i, st));
         list.innerHTML = `<div class="rewards">${items.map((it, i) => `<button class="rw" data-arm="${i}" aria-label="${esc(it.name)}">${itemIcon(it, 38)}${had.includes(arms[i]) ? '<i class="up">✓</i>' : ''}</button>`).join('')}</div><div class="rwinfo"></div>`;
         for (const b of list.querySelectorAll<HTMLElement>('[data-arm]')) b.addEventListener('click', () => {
-          const it = items[+b.dataset.arm!], by = bossesAt(st.zone).filter(g => arms[+b.dataset.arm!].from.includes(g)); sfx.pick();
+          const it = items[+b.dataset.arm!], by = bossesAt(st.zone, sideOf(state.townSeed)).filter(g => arms[+b.dataset.arm!].from.includes(g)); sfx.pick();
           list.querySelectorAll('.rw').forEach(o => o.classList.toggle('sel', o === b));
           list.querySelector('.rwinfo')!.innerHTML = `<p class="by">${by.map(g => esc(ENEMY_NAMES[g])).join(', ')}</p>` + itemCard(it) + versus(it);
         });

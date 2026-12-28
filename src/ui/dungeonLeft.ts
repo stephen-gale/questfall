@@ -3,7 +3,7 @@
 // the pieces of the set its last boss leaves (found anywhere: several places leave the same set). Never its bosses' other loot, and no exploring (Steve
 // 2026-12-28: "Set pieces yes but other drops are not required to collect"; "Companions and mounts should be needed too").
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from '../engine/companions';
-import { GUARDIANS, guardianIn, type GuardianId } from '../engine/guardians';
+import { GUARDIANS, guardianIn, metBy, type GuardianId } from '../engine/guardians';
 import { SETS, type ClassId, type ItemKind, type SetTier } from '../engine/loot';
 import { MAPS, mapOf } from '../engine/maps';
 import { mapFor } from '../engine/maps/pact';
@@ -16,15 +16,15 @@ import type { WildKind } from '../engine/world';
 
 /** What a character has done and found; the rare elites, companions and mounts are every character's. */
 export interface Found {
-  cls: ClassId; recent: Pick<Recent, 'rifts' | 'places'>; kills: Record<string, number>;
+  cls: ClassId; side?: Faction; recent: Pick<Recent, 'rifts' | 'places'>; kills: Record<string, number>;
   rares?: Record<string, number>; pets?: readonly string[]; mounts?: readonly string[];
   piece: (kind: ItemKind, set: SetTier) => boolean;
 }
 export type LeftKind = 'bosses' | 'places' | 'rares' | 'pets' | 'mounts' | 'set';
 export interface Tally { kind: LeftKind; got: number; of: number }
 
-/** A place's bosses, its last (its guardian) among them. */
-export const bossesAt = (k: WildKind): GuardianId[] => mapOf(k)?.bosses?.map(b => b[0] as GuardianId) ?? [guardianIn(k)!];
+/** A place's bosses, its last (its guardian) among them (for a side, those it meets). */
+export const bossesAt = (k: WildKind, side?: Faction): GuardianId[] => mapOf(k)?.bosses?.map(b => b[0] as GuardianId).filter(b => metBy(b, side)) ?? [guardianIn(k)!];
 /** Companions named for no zone whose mobs live in just one all the same. */
 const ONLY: Partial<Record<CompanionId, WildKind>> = { corehound: 'blackrockdepths', mechanopeep: 'gnomeregan', crashin: 'gnomeregan' };
 /** Whether a find is this place's own: what also drops elsewhere never holds a dungeon open. */
@@ -34,7 +34,7 @@ const ownDrop = (k: WildKind, d: { zones?: string[]; types: string[] }) => d.zon
 export function tallies(st: Step, f: Found): Tally[] {
   const k = st.zone, last = guardianIn(k), out: Tally[] = [];
   const add = <T>(kind: LeftKind, all: readonly T[], got: (x: T) => boolean) => { if (all.length) out.push({ kind, got: all.filter(got).length, of: all.length }); };
-  add('bosses', bossesAt(k), b => b === last ? !!f.recent.rifts?.includes(st.id) : !!f.kills[b]);
+  add('bosses', bossesAt(k, f.side), b => b === last ? !!f.recent.rifts?.includes(st.id) : !!f.kills[b]);
   add('rares', ZONE_RARES[k] ?? [], r => !!f.rares?.[r.name]);
   add('pets', COMPANION_IDS.filter(id => ONLY[id] === k || ownDrop(k, COMPANIONS[id])), id => !!f.pets?.includes(id));
   add('mounts', MOUNT_IDS.filter(id => { const from = mountDef(id).from; return !!from && ownDrop(k, from); }), id => !!f.mounts?.includes(id));

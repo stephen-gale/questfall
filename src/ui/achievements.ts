@@ -9,7 +9,7 @@
 // single zone boss or lesser raid boss, no hundred of one family. A new one should take hours, or be one of WoW's own.
 import { GARRISON, GARRISON_TYPES, isGarrison, sideHeld } from '../engine/garrison';
 import { isRival, RIVAL_TYPES } from '../engine/rivals';
-import { GUARDIANS, GUARDIAN_IDS, guardianIn, type GuardianId } from '../engine/guardians';
+import { GUARDIANS, GUARDIAN_IDS, guardianIn, metBy, type GuardianId } from '../engine/guardians';
 import { EXALTED, REP_MAX, pointsWith, repOf, repsOf, standingWith, inWords, type RepId } from '../engine/reputation';
 import type { Recent } from '../engine/types';
 import { SHARED, REPUTATION, RIVAL, BAG, BOSSES, ENEMY_NAMES, VARIANTS, ZONE_LEVEL, type EnemyType } from '../engine/tuning';
@@ -220,7 +220,7 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   counts('bosses', 'bosses', [[50, 'Boss Breaker'], [250, 'Boss Crusher', 25], [1000, 'No One Left to Rule', 50]], n => `Defeat ${num(n)} bosses`, p => p.stats.bossesSlain);
   // (A raid has several, each in his own room: MAPS[z].bosses.)
   // (Nor a zone's where his side has no quests: only its quest calls him out.)
-  const bossesOf = (z: ZoneKind): EnemyType[] => side && !questsFor(z, side) ? [] : mapOf(z)?.bosses?.map(b => b[0]) ?? [guardianIn(z)!].filter(Boolean);
+  const bossesOf = (z: ZoneKind): EnemyType[] => side && !questsFor(z, side) ? [] : mapOf(z)?.bosses?.map(b => b[0]).filter(b => metBy(b, side)) ?? [guardianIn(z)!].filter(Boolean);
   for (const r of regions) { const raids = r.id === 'raids'; every('bosses', `bosses-in-${r.id}`, `Conqueror of ${r.of}`, `Defeat ${raids ? 'every' : 'the'} boss of every ${r.each}`, r.zones.flatMap(bossesOf), plain, slain, raids ? 100 : 25); }
   const bosses = inOrder.flatMap(bossesOf);
   // (A few share a name, as WoW's: those say which place's.)

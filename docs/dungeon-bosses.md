@@ -3,9 +3,10 @@
 Steve, 2026-12-28: "Yes do all", to building every other boss WoW has in the 58 smaller dungeons, which had only their last. The raids have had theirs since they were built, but for four found that day (`docs/raid-encounters.md`; their list: `scripts/wow-maps/raidbosses.txt`).
 
 - **The list is WoW's own**: each dungeon's encounters, in order, with the bosses its journal leaves out but players know (Techbot, Sneed's Shredder). It is `scripts/wow-maps/dungeonbosses.txt`; `src/engine/dungeonbosses.test.ts` fails if one named there isn't in his dungeon, or a dungeon has no list.
-- **Looks**: each beside his own WoW picture. Whoever is of a kind we have stands on that kind's body, a third taller, in his own colours (`scripts/guardian_tints.py`); people are the players' own figures, dressed by `scripts/blender/dungeonmen.py`.
+- **Looks**: each beside his own WoW picture. Whoever is of a kind we have stands on that kind's body, a third taller, in his own colours (`scripts/guardian_tints.py`); people are the players' own figures, dressed by `scripts/blender/dungeonmen.py` and `northheroes.py` (Northrend's); Northrend's creatures with a shape of their own are `northchiefs.py`.
 - **Where he stands**: the room WoW has him in, by our name for it, on the nearest clear ground: `node scripts/wow-maps/bosses.mjs [zone ...]` after changing the list, or the layout of a dungeon.
 - **How he fights**: his WoW spells, at least two, as rows in `src/engine/dungeonBosses.ts`. He calls for help only if WoW's does (`CALLERS`, `guardians.test.ts`). None stuns or roots you.
+- **Two sides**: the Nexus's commander and the Trial of the Champion's five fight for a side (`fights`), so a character meets only the other side's (`metBy`, `guardians.ts`), and only those count for him.
 - **Drops**: by the dungeons' rule (`docs/mechanics.md`): a rare, one in five an epic; at level 60 an epic. His own WoW weapon or armour is his, not the last boss's (`bossLoot.ts`, `bossArmour.ts`).
 - **He's optional**: only the last boss ends the dungeon. Beating him counts towards Completed.
 - Each has his picture and story in the library (`src/ui/lore/dungeonBosses.ts`, `public/bosses/`).
@@ -404,7 +405,7 @@ Left out: Hearthsinger Forresten: one of our rare elites, not a boss who's alway
 | Boss | Stands on | Where | Moves |
 |---|---|---|---|
 | Darkweaver Syth | Skettis Windwalker | Syth's Circle | Chain Lightning, Flame Shock, Shadow Shock |
-| Anzu | Windroc Hunter | The Raven's Roost | Paralyzing Screech, Flesh Rip, Spell Bomb, Summon Brood of Anzu |
+| Anzu | Sethekk Guard | The Raven's Roost | Paralyzing Screech, Flesh Rip, Spell Bomb, Summon Brood of Anzu |
 | Talon King Ikiss (the last) | Skettis Windwalker | the lair | Arcane Explosion, Arcane Volley |
 
 ### Shadow Labyrinth
@@ -469,3 +470,162 @@ Left out: Hearthsinger Forresten: one of our rare elites, not a boss who's alway
 | Vexallus | Unstable Voidwraith | The Vault | Chain Lightning, Arcane Shock, Overload, Summon Pure Energy |
 | Priestess Delrissa | Spiteful Temptress | Delrissa's Garden | Shadow Word: Pain, Flash Heal, Psychic Scream |
 | Kael'thas Sunstrider (the last) | Sunfury Magister | the lair | Pyroblast, Flame Strike, Gravity Lapse, Summon Phoenix |
+
+### Utgarde Keep
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Prince Keleseth | Scholomance Necromancer | The Reavers' Hall | Frost Tomb, Shadow Bolt, Summon Skeletons |
+| Skarvald the Constructor | Winterskorn Warrior | Skarvald's Hall | Charge, Stone Strike, Enrage |
+| Dalronn the Controller | Winterskorn Rune-Seer | Skarvald's Hall | Shadow Bolt, Debilitate, Summon Skeletons |
+| Ingvar the Plunderer (the last) | Winterskorn Warrior | the lair | Smash, Staggering Roar, Annhylde's Call |
+
+### Utgarde Pinnacle
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Svala Sorrowgrave | Val'kyr Battle-maiden | The Observance Hall | Call Flames, Sinister Strike, Ritual of the Sword |
+| Gortok Palehoof | Magnataur Alpha | The Trophy Hall | Arcing Smash, Impale, Withering Roar |
+| Skadi the Ruthless | Winterskorn Warrior | The Raven's Watch | Whirlwind, Poisoned Spear, Crush |
+| King Ymiron (the last) | Ymirjar Warrior | the lair | Dark Slash, Bane, Spirit Strike, Summon Avenging Spirits |
+
+### The Nexus
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Commander Kolurg | Blackrock Grunt | The Hall of Stasis | Charge, Whirlwind, Frightening Shout |
+| Commander Stoutbeard | Stormwind Champion | The Hall of Stasis | Charge, Whirlwind, Frightening Shout |
+| Grand Magus Telestra | Sunfury Magister | Telestra's Circle | Firebomb, Ice Nova, Gravity Well |
+| Anomalus | Unstable Voidwraith | The Anomaly's Nest | Spark, Charge Rifts, Create Rift |
+| Ormorok the Tree-Shaper | Raging Colossus | Ormorok's Hollow | Crystal Spikes, Trample, Frenzy |
+| Keristrasza (the last) | The Ember Wyrm | the lair | Crystalfire Breath, Intense Cold, Crystallize |
+
+### The Oculus
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Drakos the Interrogator | Death Talon Captain | The Interrogator's Floor | Thundering Stomp, Unstable Sphere, Magic Pull |
+| Varos Cloudstrider | Chromatic Drakonid | The Cloudstrider's Ring | Energize Cores, Arcane Volley, Amplify Magic |
+| Mage-Lord Urom | Mage Hunter Initiate | The Conjurers' Arc | Empowered Arcane Explosion, Frostbomb, Time Bomb |
+| Ley-Guardian Eregos (the last) | The Ember Wyrm | the lair | Arcane Volley, Planar Shift, Enraged Assault, Ley-Whelps |
+
+### Azjol-Nerub
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Krik'thir the Gatewatcher | Forgotten One | The Gatewatcher's Bridge | Mind Flay, Curse of Fatigue, Swarm, Frenzy |
+| Hadronox | Wildthorn Lurker | Hadronox's Lair | Acid Cloud, Web Grab, Pierce Armor, Leech Poison |
+| Anub'arak (the last) | Anub'ar Crusher | the lair | Pound, Impaling Spines, Leeching Swarm, Carrion Beetles |
+
+### Ahn'kahet: The Old Kingdom
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Elder Nadox | Forgotten One | Nadox's Nursery | Brood Plague, Berserk, Summon Swarmers |
+| Prince Taldaram | Scholomance Necromancer | The Befouled Terrace | Conjure Flame Sphere, Bloodthirst, Embrace of the Vampyr |
+| Amanitar | Fungal Giant | Amanitar's Hollow | Bash, Venom Bolt Volley, Entangling Roots |
+| Jedoga Shadowseeker | Twilight Geomancer | The Desecrated Altar | Cyclone Strike, Lightning Bolt, Thundershock |
+| Herald Volazj (the last) | Forgotten One | the lair | Mind Flay, Shadow Bolt Volley, Shiver, Insanity |
+
+### Drak'Tharon Keep
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Trollgore | Drakkari Earthshaker | The Hall of Departure | Crush, Corpse Explode, Infected Wound, Summon Invaders |
+| Novos the Summoner | The Lich | The Hall of Return | Arcane Blast, Blizzard, Wrath of Misery, Summon Minions |
+| King Dred | Tyrant Devilsaur | The Raptor Pens | Grievous Bite, Bellowing Roar, Mangling Slash, Raptor Call |
+| The Prophet Tharon'ja (the last) | Cloud Serpent | the lair | Lightning Breath, Curse of Life, Poison Cloud |
+
+### The Violet Hold
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Erekem | Skettis Windwalker | The Arakkoa Cell | Lightning Bolt, Chain Heal, Stormstrike |
+| Moragg | Death Watcher | The West Tiers | Ray of Pain, Ray of Suffering, Optic Link |
+| Ichoron | Water Revenant | The Water Cell | Water Bolt Volley, Water Blast, Frenzy |
+| Xevozz | Ethereal Plunderer | The Fallen Arch | Arcane Barrage Volley, Arcane Buffet, Arcane Power |
+| Lavanthor | Core Hound | The Guards' Post | Flame Breath, Firebolt, Cauterizing Flames |
+| Zuramat the Obliterator | Unstable Voidwraith | The Void Cell | Shroud of Darkness, Void Shift, Summon Void Sentry |
+| Cyanigosa (the last) | The Ember Wyrm | the lair | Blizzard Breath, Arcane Vacuum, Tail Sweep |
+
+### Gundrak
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Slad'ran | Daggerspine Shorehunter | The Den of Sseratus | Poison Nova, Venom Bolt, Powerful Bite, Summon Constrictors |
+| Drakkari Colossus | War Golem | The Tomb of the Ancients | Mighty Blow, Mojo Volley, Surge |
+| Eck the Ferocious | Ruins Dweller | Eck's Pool | Eck Spring, Eck Spit, Eck Bite, Eck Berserk |
+| Moorabi | Drakkari Warrior | The Cave of Mam'toth | Ground Tremor, Numbing Shout, Determined Stab, Mojo Frenzy |
+| Gal'darah (the last) | Drakkari Warrior | the lair | Stampede, Whirling Slash, Rhino's Blood |
+
+### Halls of Stone
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Krystallus | Raging Colossus | Krystallus's Hollow | Ground Slam, Boulder Toss, Ground Spike |
+| Maiden of Grief | Arcane Protector | The Hall of Repose | Storm of Grief, Shock of Sorrow, Pillar of Woe |
+| Sjonnir The Ironshaper (the last) | Iron Rune Steelguard | the lair | Lightning Ring, Chain Lightning, Forged Iron |
+
+Left out: Tribunal of Ages: an event, waves of iron dwarves while Brann works, with no boss in it
+
+### Halls of Lightning
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| General Bjarngrim | Titanium Siegebreaker | The Unyielding Garrison | Intercept, Whirlwind, Mortal Strike |
+| Volkhan | Titanium Siegebreaker | Volkhan's Forge | Shattering Stomp, Heat, Temper |
+| Ionar | Tempest Revenant | The Terrestrial Watchtower | Ball Lightning, Static Overload, Disperse |
+| Loken (the last) | Titanium Siegebreaker | the lair | Lightning Nova, Arc Lightning, Pulsing Shockwave |
+
+### The Culling of Stratholme
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Meathook | Patchwork Golem | King's Square | Disease Expulsion, Constricting Chains, Frenzy |
+| Salramm the Fleshcrafter | Scholomance Necromancer | Market Row | Shadow Bolt, Explode Ghoul, Steal Flesh, Summon Ghouls |
+| Chrono-Lord Epoch | Chromatic Drakonid | The Town Hall Steps | Wounding Strike, Time Warp, Curse of Exertion |
+| Infinite Corruptor | Death Talon Captain | The Slaughtered Square | Corrupting Blight, Void Strike |
+| Mal'Ganis (the last) | Dreadlord | the lair | Mind Blast, Carrion Swarm, Sleep, Vampiric Touch |
+
+### Trial of the Champion
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Marshal Jacob Alerius | Stormwind Champion | The North-West Lists | Intercept, Bladestorm, Mortal Strike |
+| Mokra the Skullcrusher | Blackrock Grunt | The North-West Lists | Intercept, Bladestorm, Mortal Strike |
+| Ambrose Boltspark | Leper Gnome | The South-West Lists | Fireball, Blast Wave |
+| Eressea Dawnsinger | Sunfury Magister | The South-West Lists | Fireball, Blast Wave |
+| Colosos | Stormwind Champion | The South-East Lists | Chain Lightning, Healing Wave, Hex of Mending |
+| Runok Wildmane | Stormwind Champion | The South-East Lists | Chain Lightning, Healing Wave, Hex of Mending |
+| Jaelyne Evensong | Stormwind Champion | The Champions' Gate | Lightning Arrows, Multi-Shot |
+| Zul'tore | Stormwind Champion | The Champions' Gate | Lightning Arrows, Multi-Shot |
+| Lana Stouthammer | Darnassus Champion | The Coliseum Floor | Eviscerate, Fan of Knives, Poison Bottle |
+| Deathstalker Visceri | Darnassus Champion | The Coliseum Floor | Eviscerate, Fan of Knives, Poison Bottle |
+| Eadric the Pure | Argent Lightwielder | The Highlord's Stand | Radiance, Hammer of the Righteous, Vengeance |
+| Argent Confessor Paletress | Argent Priestess | The Confessors' Ring | Holy Smite, Holy Fire, Renew, Summon Memory |
+| The Black Knight (the last) | Death Knight Initiate | the lair | Icy Touch, Death's Respite, No Flesh Left, Army of the Dead |
+
+### The Forge of Souls
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Bronjahm | Scholomance Necromancer | Bronjahm's Isle | Magic's Bane, Corrupt Soul, Soulstorm |
+| Devourer of Souls (the last) | Unstable Voidwraith | the lair | Phantom Blast, Wailing Souls, Well of Souls, Unleashed Souls |
+
+### Pit of Saron
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Forgemaster Garfrost | Cliff Giant | Garfrost's Forge | Throw Saronite, Permafrost, Chilling Wave, Deep Freeze |
+| Ick | Plague Walker | Krick's Hollow | Mighty Kick, Poison Nova, Toxic Waste |
+| Krick | Leper Gnome | Krick's Hollow | Shadow Bolt, Explosive Barrage |
+| Scourgelord Tyrannus (the last) | Death Knight Initiate | the lair | Forceful Smash, Icy Blast, Unholy Power |
+
+### Halls of Reflection
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Falric | Necro Knight | Frostmourne's Hall | Quivering Strike, Defiling Horror, Impending Despair, Hopelessness |
+| Marwyn (the last) | Death Knight Initiate | the lair | Obliterate, Well of Corruption, Shared Suffering |
+
+Left out: The Lich King: he can't be beaten here, only run from; he is Icecrown Citadel's last boss

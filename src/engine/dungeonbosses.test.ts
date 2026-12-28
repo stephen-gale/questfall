@@ -2,16 +2,16 @@ import { expect, it } from 'vitest';
 import LIST from '../../scripts/wow-maps/dungeonbosses.txt?raw';
 import RAIDS from '../../scripts/wow-maps/raidbosses.txt?raw';
 import { isFight } from './encounters';
-import { GUARDIANS, guardianIn, type GuardianId } from './guardians';
+import { GUARDIANS, guardianIn, metBy, type GuardianId } from './guardians';
 import { isRaid, isRift, MAPS } from './maps';
+import { seedFor, type Faction } from './sides';
 import { ENEMY_NAMES } from './tuning';
 import { zone, ZONES, zoneSeed } from './world';
 
 // Steve 2026-12-28, of the bosses the smaller dungeons were without: "Yes do all". dungeonbosses.txt is WoW's own list for each.
 type Dungeon = (typeof ZONES)[number];
 /** Those whose other bosses are still to be built: take one out as it's done. A new dungeon never goes in. */
-const OWED = `utgardekeep utgardepinnacle nexus oculus azjolnerub ahnkahet draktharon violethold gundrak
-  hallsofstone hallsoflightning culling trialchampion forgeofsouls pitofsaron hallsofreflection`;
+const OWED = '';
 const listed = new Map(LIST.split('\n@').slice(1).map(p => p.trim().split('\n')).map(([k, ...l]) => [k as Dungeon, l]));
 
 it('every dungeon has every boss WoW has there, each in his own place, or says why not', () => {
@@ -21,8 +21,9 @@ it('every dungeon has every boss WoW has there, each in his own place, or says w
     if (!rows) { if (!OWED.split(/\s+/).includes(k)) wrong.push(`${k}: no list`); continue; }
     if (OWED.split(/\s+/).includes(k)) wrong.push(`${k}: listed, so no longer owed`);
     for (const l of rows.filter(l => l.startsWith('- '))) if (!/^- .+: .{8,}/.test(l)) wrong.push(`${k}: no reason given, ${l}`);
-    const want = rows.filter(l => !l.startsWith('- ')).map(l => l.replace(/^last /, '').split(' ')[0] as GuardianId), z = zone(zoneSeed(7, k));
-    const there = z.camps.filter(c => c.boss).map(c => c.enemies[0] as GuardianId);
+    const want = rows.filter(l => !l.startsWith('- ')).map(l => l.replace(/^last /, '').split(' ')[0] as GuardianId), both = (want.some(id => GUARDIANS[id]?.fights) ? ['alliance', 'horde'] : ['alliance']) as Faction[], sides = both.map(side => zone(zoneSeed(seedFor(7, side), k)).camps.filter(c => c.boss).map(c => c.enemies[0] as GuardianId)), there = [...new Set(sides.flat())];
+    // (Those who fight for a side are there for the other's characters, and for nobody else.)
+    both.forEach((side, n) => { for (const id of want) if (GUARDIANS[id] && sides[n].includes(id) !== metBy(id, side)) wrong.push(`${k}: ${id}, for the ${side}`); });
     for (const id of want) {
       if (!there.includes(id)) wrong.push(`${k}: ${id} isn't there`);
       if (GUARDIANS[id]?.zone !== k) wrong.push(`${k}: ${id} belongs elsewhere`);
