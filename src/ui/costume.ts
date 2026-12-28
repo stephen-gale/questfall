@@ -3,17 +3,19 @@
 // `cloth_captains_tricorne`) repainted in three colours (repaint.ts), so nobody needs a model of their own.
 import * as THREE from 'three';
 import type { GearSlot, Item, Style } from '../engine/loot';
-import { plainAs } from './clothes';
+import { cutClothes, plainAs, type Plain } from './clothes';
 import type { RivalType } from '../engine/rivals';
 import { ENEMIES, type EnemyType } from '../engine/tuning';
 import { dress, setsWorn } from './gearLook';
 import { complexion } from './faces';
+import { cutHair, type Cut } from './locks';
 import { figureOf, type Figure, type ModelKey } from './models';
 import { keepPaint } from './paint';
 import type { RaceId, Sex } from './races';
 import { heroOf } from './physique';
 import { fetchWorn } from './tierSets';
 
+type BeardStyle = 'full' | 'long' | 'goatee' | 'moustache' | 'droop' | 'tuft' | 'chin' | 'point';
 export type Costume = Item & { costume?: readonly [shape: string, colours?: string] };
 /** Somebody: whose armour they can wear (which figure), their people, and what they've on. `hair` and `skin`: if not their people's own. */
 export interface Person {
@@ -21,7 +23,13 @@ export interface Person {
   hair?: number; skin?: number;
   worn: Partial<Record<GearSlot, string>>; style?: Style;
   /** Slots with no armour in them: `bare` skin, or plain clothes in a colour of their own (clothes.ts). The sleeves are the shoulders'. */
-  plain?: Partial<Record<GearSlot, number | 'bare'>>;
+  plain?: Partial<Record<GearSlot, Plain>>;
+  /** A robe's shape and colours worn from the waist down only, under a short top. */
+  skirt?: string;
+  /** How his hair's cut, if not cropped close as the figure's is (locks.ts). */
+  cut?: Cut;
+  /** His beard's shape (beards.ts), and its colour if not his hair's. */
+  beard?: BeardStyle; beardhair?: number;
 }
 const STUFF = { knight: 'plate', rogue: 'leather', mage: 'cloth' } as const;
 const WEAPON = { main: 'one', off: 'one', two: 'two', ranged: 'ranged', shield: 'shield', quiver: 'orb' } as const;
@@ -31,7 +39,7 @@ export const personModel = (p: Person): ModelKey => figureOf(p.cls, p.race, p.se
 function wornBy(p: Person): Partial<Record<GearSlot, Item>> {
   const worn: Partial<Record<GearSlot, Item>> = {};
   let id = 9e8;
-  for (const [slot, what] of Object.entries(p.worn) as [GearSlot, string][]) {
+  for (const [slot, what] of Object.entries(p.skirt ? { ...p.worn, chest: p.skirt } : p.worn) as [GearSlot, string][]) {
     const [shape, ...rest] = what.split(' '), held = slot in WEAPON;
     worn[slot] = { id: id++, kind: held ? WEAPON[slot as keyof typeof WEAPON] : slot, name: '', level: 55, rarity: 'green', suffixes: [], stats: {},
       ...(held ? { weapon: rest[0] ?? 'sword' } : { material: STUFF[p.cls] }), costume: [shape, !held && rest.length ? rest.join(' ') : undefined] } as unknown as Costume;
@@ -53,13 +61,27 @@ export function dressPerson(f: Figure, p: Person, ghost = false): Figure {
     do { f.body.userData.partly = on + 1 < slots.length; dress(f, Object.fromEntries(slots.slice(0, ++on).map(s => [s, all[s]])), style, p.cls); } while (on < slots.length && performance.now() - from < 4);
     if (on < slots.length) { requestAnimationFrame(next); return; }
     const mats = (f.body.userData.dressing as { mats: Partial<Record<GearSlot, THREE.Material>> } | undefined)?.mats ?? {};
+    if (p.skirt) { skirted(f, p.skirt.split(' ')[0]); const m = mats.chest as THREE.MeshStandardMaterial | undefined; if (m?.map) { m.map = null; m.color.setHex(0xffffff); m.metalness = 0; m.roughness = 0.95; m.needsUpdate = true; } cutClothes(f.body); }
     for (const [slot, m] of Object.entries(mats) as [GearSlot, THREE.Material][]) plainAs(m, p.plain?.[slot], p.skin);
     if (p.hair !== undefined || p.skin !== undefined) dyed(f, p);
+    if (p.cut) cutHair(f, p.cut);
     if (ghost) f.body.traverse(o => { for (const m of [(o as THREE.Mesh).material ?? []].flat()) { m.transparent = true; m.opacity = 0.82; } });
     f.body.visible = true; f.redressed?.();
   };
   void fetchWorn(sets.shared, sets.tiers, p.race === 'human' ? undefined : p.race, !!heroOf(f.key)?.other).then(next);
   return f;
+}
+
+/** A robe cut off at the waist (`WAIST` of the way up them), its cape gone with its top. */
+const WAIST = 0.36;
+function skirted(f: Figure, shape: string) {
+  f.body.getObjectByName('Race_Hair')?.traverse(o => { const m = o as THREE.Mesh; if (m.userData.loose) m.geometry = m.userData.loose as THREE.BufferGeometry; }); // (long hair isn't tucked into a collar that's gone)
+  f.body.getObjectByName(`${shape}_chest`)?.traverse(o => {
+    const m = o as THREE.Mesh; if (!m.isMesh || m.geometry.userData.skirt) return;
+    const g = m.geometry.clone(), P = g.getAttribute('paintP'), x = g.getIndex()!, keep: number[] = [];
+    for (let i = 0; i < x.count; i += 3) { const t = [x.getX(i), x.getX(i + 1), x.getX(i + 2)]; if (t.every(v => P.getY(v) < WAIST)) keep.push(...t); }
+    g.setIndex(keep); g.userData.skirt = true; m.geometry = g;
+  });
 }
 
 /** Whose beard or moustache, and whose brow and jaw, have squares of their own on the atlas's last row. */

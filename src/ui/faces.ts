@@ -88,7 +88,7 @@ function maskOf(mask: Mask, on: THREE.SkinnedMesh, far: boolean): THREE.SkinnedM
   const mat = (on.material as THREE.MeshStandardMaterial).clone(); mat.name = 'face'; mat.map = mask.paint; mat.emissiveMap = null; mat.userData = {};
   const face = new THREE.SkinnedMesh(g, mat); face.name = 'Face'; face.userData.on = on.material; face.bind(on.skeleton, on.bindMatrix); return face;
 }
-const headOf = (m: THREE.SkinnedMesh) => m.skeleton.bones.findIndex(b => b.name === 'head');
+export const headOf = (m: THREE.SkinnedMesh) => m.skeleton.bones.findIndex(b => b.name === 'head');
 /** Moustaches (and the dwarves' beards under them) were hung for the old, longer noses: how far down and back they go to sit under these, in a human head's measure. */
 const LOWER: Partial<Record<string, [RegExp, number, number]>> = { gnome: [/^Race_Hair/, 0.027, 0.045], dwarf: [/^Race_Beard/, 0.013, 0.03] };
 function lower(m: THREE.SkinnedMesh, down: number, back: number, size: number, find: boolean) {
@@ -109,7 +109,7 @@ function lower(m: THREE.SkinnedMesh, down: number, back: number, size: number, f
   g.setAttribute('position', new THREE.BufferAttribute(moved, 3));
 }
 /** A shape of a head's own put on its bones: its points in a human head's measure. */
-function onHead(m: THREE.SkinnedMesh, size: number, pos: number[], uv: number[], index: number[]): THREE.BufferGeometry {
+export function onHead(m: THREE.SkinnedMesh, size: number, pos: number[], uv: number[], index: number[]): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry(), n = pos.length / 3, bone = headOf(m), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
   for (let i = 0; i < n; i++) { si[i * 4] = bone; sw[i * 4] = 1; }
   g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(pos, v => v * size), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2)); g.setIndex(index); g.computeVertexNormals();
@@ -303,7 +303,7 @@ function longBrow(m: THREE.SkinnedMesh, mask: Mask, side: number, woman: boolean
   return onHead(m, 1, pos, uv, index);
 }
 const named = (o: THREE.Object3D | null) => /^(Knight|Rogue|Mage)_Head(_Hooded)?$/.test(o?.name ?? '');
-const toHead = (m: THREE.SkinnedMesh) => m.skeleton.boneInverses[headOf(m)].clone().multiply(m.bindMatrix);
+export const toHead = (m: THREE.SkinnedMesh) => m.skeleton.boneInverses[headOf(m)].clone().multiply(m.bindMatrix);
 
 /** A townsman's or mob's face joined to his body, so he's drawn in as few goes as before he had one: its points say where they are on the
  *  face's painting (`faceUv`), which the body's material then has beside its own atlas. After his parts are joined (bodies.ts). */
@@ -381,7 +381,7 @@ function partsOf(at: THREE.Vector3[], x: THREE.BufferAttribute): Iterable<number
 }
 /** Which way the hair runs, for each point of a hero's head, beard and braids: how far it is out from the middle of its lock (or of
  *  the head, for what covers it), how far down, and how many times the tile (scripts/faces/hair.py) goes round (`HAIR`). */
-function strands(heads: THREE.SkinnedMesh[], size: number) {
+export function strands(heads: THREE.SkinnedMesh[], size: number) {
   const v = new THREE.Vector3(), copies = new Map<THREE.Material, THREE.Material>();
   for (const m of heads) {
     if (headOf(m) < 0) continue;

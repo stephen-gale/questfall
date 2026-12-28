@@ -149,10 +149,14 @@ function cut(m: THREE.SkinnedMesh, around: Patch[]) {
 // ── Drawing them ─────────────────────────────────────────────────────────────────────────────────────────────────
 const rgb = (hex: number) => { const c = new THREE.Color(hex); return `vec3(${[c.r, c.g, c.b].map(v => v.toFixed(4)).join()})`; };
 const is = (s: Stuff) => STUFF.indexOf(s);
-/** A villain's own plain clothes in one slot (costume.ts): bare skin there, or cloth of his own colour. */
-export function plainAs(mat: THREE.Material, as: number | 'bare' | undefined, skin?: number) {
+/** Bare skin, cloth of a colour, or a short top of that colour over a bare waist. */
+export type Plain = number | 'bare' | { crop: number };
+/** Where a short top ends, up the body as `place` measures it. */
+const CROP = 0.7;
+/** A villain's own plain clothes in one slot (costume.ts). */
+export function plainAs(mat: THREE.Material, as: Plain | undefined, skin?: number) {
   const u = mat.userData.plain as { uAs: { value: number }; uDye: { value: THREE.Color }; uSkin: { value: THREE.Color } } | undefined; if (!u) return;
-  u.uAs.value = as === 'bare' ? 1 : as === undefined ? 0 : 2; if (typeof as === 'number') u.uDye.value.setHex(as); if (skin !== undefined) u.uSkin.value.setHex(skin);
+  u.uAs.value = as === 'bare' ? 1 : as === undefined ? 0 : typeof as === 'number' ? 2 : 3; if (typeof as === 'number') u.uDye.value.setHex(as); else if (typeof as === 'object') u.uDye.value.setHex(as.crop); if (skin !== undefined) u.uSkin.value.setHex(skin);
 }
 /** A slot's material drawn as plain clothes whenever it has no armour's colours on (no `map`). `skin`: whoever wears them's. */
 export function clothe(mat: THREE.Material, part: string, skin: number) {
@@ -181,7 +185,8 @@ ${arm ? `    if (vCloth.z > ${(1 / 1.3).toFixed(4)}) { if (of == ${is('shirt')})
     else if (of == ${is('skin')}) of = ${is(part.startsWith('Rogue') ? 'leather' : 'skin')};` : ''}
     ${part.endsWith('_Body') ? `if (of == ${is('linen')} && vCloth.z < 0.8) of = vCloth.z < 0.3 ? ${is(part.startsWith('Mage') ? 'shirt' : 'trousers')} : ${is('shirt')};` : ''} // (one swatch is the linen at the neck, the seat of the trousers and nicks in the cloth)
     bool sewn = of != ${is('metal')} && of != ${is('skin')}${part.endsWith('_Body') ? ` && of != ${is('leather')}` : ''}; // (all but his belt)
-    if (sewn && uAs > 0.5 && uAs < 1.5) of = ${is('skin')};
+    float hem = uAs > 2.5 ? vCloth.z - ${CROP.toFixed(2)} : 1.0;
+    if (sewn && ((uAs > 0.5 && uAs < 1.5) || (hem < 0.0 && vCloth.z > 0.3))) { of = ${is('skin')}; sewn = false; }
     vec3 dye = ${rgb(DYE.shirt)}; float weave = 0.4, folds = 1.3, worn = 0.9; bool hide = false;
     if (of == ${is('trim')}) { dye = ${rgb(DYE.trim)}; folds = 0.35; }
     else if (of == ${is('linen')}) { dye = ${rgb(DYE.linen)}; weave = 0.3; folds = 1.0; }
@@ -191,6 +196,7 @@ ${arm ? `    if (vCloth.z > ${(1 / 1.3).toFixed(4)}) { if (of == ${is('shirt')})
     else if (of == ${is('metal')}) { dye = ${rgb(DYE.metal)}; weave = 0.0; folds = 0.0; }
     else if (of == ${is('skin')}) { dye = uSkin; weave = 0.0; folds = 0.0; worn = 0.25; }
     if (sewn && uAs > 1.5) dye = of == ${is('trim')} ? uDye * 0.8 : uDye;
+    if (sewn && uAs > 2.5) dye *= hem < 0.035 ? 1.5 : 1.0; // (its hem)
     ${arm ? `if (of == ${is('skin')}) { // (a closed hand, its fingers drawn on it)
       float f = vCloth.y * 2.0, near = abs(f - round(f)), on = smoothstep(1.1, 1.14, vCloth.z * 1.3) * step(abs(f), 1.6), w = fwidth(f);
       dye *= mix(vec3(1.0), vec3(0.5, 0.36, 0.32), on * (1.0 - smoothstep(0.05, 0.11 + w, near))); dye *= 1.0 + on * 0.1 * smoothstep(0.2, 0.5, near);
