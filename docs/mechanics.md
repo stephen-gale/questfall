@@ -2930,6 +2930,7 @@ left out and why: `docs/villains.md` (`src/engine/villains.ts`, made from `scrip
 Steve, 2026-12-15, and 2026-12-23 ("There needs to be some logic behind it"): every **rare elite** is one of WoW's own rares or named elites, in
 the zone it's from, in its picture's colours, under its WoW name (all of them: `docs/rares.md`; `ZONE_RARES` in
 `src/engine/rareList.ts`). A zone whose original has none has none. A zone has **one at most**, about **one visit in three** (`RARE.up`; Steve, 2026-12-24), standing in for one of its kind in one of its camps (or of another's, where its own don't camp in the zone), never at a boss's lair;
+a fish with no camp of its kind there (Rippa, Ol' Eary) has a spot of his own in the shallows, empty but when he's up;
 dungeons and raids the same. It's one **none of your characters has slain** while the zone has any left, then any of them (`updateRare` in `sim.ts`).
 **One that's up stays till you slay it** (Steve, 2026-12-28), wherever you go, however long you're gone, and through a reload or an update (`rareStill`, `carryOver`). With none up, that holds for **20 minutes** of play (`RARE.hold`), so leaving and coming
 back changes nothing; then it's settled anew, at once if you're there. After one is slain the next is settled 20 minutes on.
@@ -3008,6 +3009,7 @@ star marks it on the mini map and the full map; out of the mini map's window, th
 | crocolisk, threshadon, hydra | Lunge, Death Roll |
 | plaguehound | Plagued Bite, Bloodscent |
 | windserpent | Lightning Breath, Dive |
+| frenzy, shark | Rush, Blood Frenzy |
 | serpent, sporebat | Venom Spit, Coil Lash |
 | scarab | Horn Toss, Carapace |
 | trex | Crushing Stomp, Primal Roar |
@@ -3019,6 +3021,7 @@ These have what WoW gives them, by its own names, in place of their kind's (`RAR
 
 | Rare | Moves |
 |---|---|
+| Ol' Eary | Blood in the Water, Blood Frenzy |
 | Crusty | Bubblebeam, Claw Grasp, Enrage |
 | Mekthorg the Wild | Whirlwind, Pike Vault, Enrage |
 | Fulgorge | Poison Spit |

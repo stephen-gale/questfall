@@ -77,7 +77,7 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     expect(z.marks!.filter(x => !markProps(x, () => 0.5).some(p => p.kind !== '_block')).map(x => x.kind), 'named, and nothing stands there').toEqual([]); // (Winterfin's huts, 2026-12-27)
   });
   if (ZONE_RARES[k]) test('every rare elite of its has a camp of its kind to stand in (Steve, 2026-12-23)', () => {
-    expect(ZONE_RARES[k].filter(r => !z.camps.some(c => !c.boss && c.enemies.includes(r.of))).map(r => r.name)).toEqual([]);
+    expect(ZONE_RARES[k].filter(r => !z.camps.some(c => !c.boss && (r.at ? c.rare && c.who === r.name : !c.who && c.enemies.includes(r.of)))).map(r => r.name)).toEqual([]);
   });
   const dress = DRESS[k];
   if (dress) test('a dungeon with its own scenery: every room it names is there, every piece is built, no set piece is another dungeon\'s', () => {

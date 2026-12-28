@@ -4,16 +4,17 @@ may stand in each. Needs no source maps; run it after pack.py or redun.py."""
 import os,re,json,math,itertools
 HERE=os.path.dirname(os.path.abspath(__file__))+'/';MAPS=HERE+'../../src/engine/maps/'
 # Water the shore folk need where the zone's trace has none (middle, half its width and depth; cells): Borean Tundra's Winterfin murlocs' cove.
-POOLS=dict(borean=[(51,23,3.6,5.2)],icecrown=[(8,38,2.7,2.3)])
+# (`v` last: shallows out of the deep instead of the land: off Stranglethorn's southern shore, where Rippa swims, and south of Booty Bay's dock, Ol' Eary.)
+POOLS=dict(borean=[(51,23,3.6,5.2)],icecrown=[(8,38,2.7,2.3)],jungle=[(51.5,154.5,4,2.8,'v'),(35.5,144,4.5,3.6,'v')])
 # Camps whose spots Steve gave from having played there: Redridge's orcs lie on the right of the road north from Lakeshire, before it splits (2026-12-28).
 TOLD={('redridge','orc',76,55):[[68,54],[73,54]]}
 unrle=lambda r:''.join(c*int(n or 1) for n,c in re.findall(r'(\d*)(\D)',r))
 rle=lambda r:''.join((str(n) if n>1 else '')+c for c,g in itertools.groupby(r) for n in [len(list(g))])
-def pool(rows,x,y,w,h):
+def pool(rows,x,y,w,h,of='.'):
     rows=[list(unrle(r)) for r in rows.split('|')]
     for j,row in enumerate(rows):
         for i,c in enumerate(row):
-            if c=='.' and ((i-x)/w)**2+((j-y)/h)**2+.18*math.sin(i*1.7+j)<=1:row[i]='~'
+            if c==of and ((i-x)/w)**2+((j-y)/h)**2+.18*math.sin(i*1.7+j)<=1:row[i]='~'
     return '|'.join(map(rle,rows))
 CROWDS={};KINDS={}
 for l in open(HERE+'crowds.txt'):

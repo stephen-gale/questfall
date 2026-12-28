@@ -3560,7 +3560,7 @@ export function campsOf(z: Zone) {
 const rareIndex = new WeakMap<Zone, { rare: ZoneRare; camps: CampDef[] }[]>();
 function raresOf(z: Zone) {
   let got = rareIndex.get(z);
-  if (!got) rareIndex.set(z, got = (ZONE_RARES[z.kind] ?? []).map(rare => ({ rare, camps: z.camps.filter(c => !c.boss && !c.who && c.enemies.includes(rare.of)) })).filter(r => r.camps.length));
+  if (!got) rareIndex.set(z, got = (ZONE_RARES[z.kind] ?? []).map(rare => ({ rare, camps: z.camps.filter(c => rare.at ? c.rare && c.who === rare.name : !c.boss && !c.who && c.enemies.includes(rare.of)) })).filter(r => r.camps.length));
   return got;
 }
 /** The dice for a rare: from numbers of its own (the world's seed, `gen`), so the run's own come out as they would. */
@@ -3712,7 +3712,7 @@ function spawnOne(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent
     hp, maxHp: hp, state: rising ? 'spawn' : lying && RISEN.includes(type) ? 'lying' : 'idle', t: rising ? CAMP.rise : 0, cd: 0.5 + r * 0.5, token: false, orbit: r < 0.5 ? -1 : 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, ...(c.swarm ? { weak: true as const } : {}) };
   s.enemies.push(e);
   // One of WoW's named villains (WANTED), always here.
-  if (def.who) {
+  if (def.who && !def.rare) {
     e.named = def.who; if (oneLevel(s)) e.lift = (e.lift ?? 0) + WANTED.levels; else e.level += WANTED.levels;
     e.hp = e.maxHp = Math.round(d.hp * mobScale(mightOf(e)).hp * WANTED.hp * toughHere(s, type, mightOf(e)));
   }
@@ -3772,9 +3772,10 @@ function updateCamps(s: State, ev: GameEvent[]) {
     if (c.down) for (const k of Object.keys(c.down)) { if ((c.down[+k] = Math.max(0, c.down[+k] - TICK)) <= 0 && !s.enemies.some(e => e.camp === c.id && e.slot === +k && lootable(e))) { delete c.down[+k]; back.push(+k); } }
     if (back.length) {
       s.enemies = s.enemies.filter(e => !(e.camp === c.id && e.state === 'dead' && e.slot !== undefined && back.includes(e.slot)));
-      if (c.status !== 'dormant' && dist < wakeOf(s) && s.phase === 'fight') { for (const k of back) spawnSlot(s, c, here, k, ev, false, true); c.status = 'awake'; continue; }
+      if (c.status !== 'dormant' && !def.rare && dist < wakeOf(s) && s.phase === 'fight') { for (const k of back) spawnSlot(s, c, here, k, ev, false, true); c.status = 'awake'; continue; }
       if (c.status === 'cleared') c.status = 'dormant';
     }
+    if (def.rare && !c.rare && c.status === 'dormant') continue; // (a rare's own spot, and he's not here)
     if (c.status === 'dormant' && dist < wakeOf(s) && s.phase === 'fight') {
       def.enemies.forEach((_, k) => { if (c.down?.[k] === undefined) spawnSlot(s, c, here, k, ev, lying); });
       if (beat) march(c, beat, s.enemies.filter(e => e.camp === c.id && alive(e)), true);

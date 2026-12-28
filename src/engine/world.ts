@@ -22,6 +22,7 @@ import { SETTLEMENT, inTown, layTown, walledOf, type Side, type Town } from './t
 import { giverOf } from './story';
 import { QUESTS, killQuest } from './talents';
 import { villainsIn } from './villains';
+import { ZONE_RARES } from './rareList';
 import { arrivalPieces, dressOf, dungeonFloor, dungeonProps, placed } from './dungeons';
 import { farmFields, markRadius, placeMarksAt, type Mark, type MarkKind } from './landmarks';
 import { IN_DUNGEONS, graveyardBy, signsOf, YARD, YARD_SOLID, type Graveyard, type Ground, type Sign } from './wayside';
@@ -62,7 +63,7 @@ const FIRE_KIN = new Set<EnemyType>(['flamewaker', 'flamepriest', 'moltengiant',
 export const campFire = (c: CampDef) => !c.boss && !c.cave && c.area === undefined && c.enemies.some(t => FIRE_KIN.has(t));
 
 /** (`was`: the area a dungeon's pack was in before it was stood on the way in: standInWay.) */
-export interface CampDef { id: number; x: number; z: number; enemies: EnemyType[]; tier: number; boss?: boolean; side?: boolean; cave?: boolean; area?: number; was?: number; lone?: boolean; held?: string; who?: string } // who: a named villain's own spot (villains.ts); lone: a quiet slot's few wanderers (LONE, not SPREAD.count); area: one of a mob area's lone wanderers (spreadCamps), its chunk; held: one of a garrison's (garrison.ts), and the place it holds
+export interface CampDef { id: number; x: number; z: number; enemies: EnemyType[]; tier: number; boss?: boolean; side?: boolean; cave?: boolean; area?: number; was?: number; lone?: boolean; held?: string; who?: string; rare?: true } // who: a named villain's own spot (villains.ts); lone: a quiet slot's few wanderers (LONE, not SPREAD.count); area: one of a mob area's lone wanderers (spreadCamps), its chunk; held: one of a garrison's (garrison.ts), and the place it holds
 
 
 /** A piece of scenery. `r` is its collision radius (0 = walk through). `kind` names a model in public/models/props. */
@@ -363,7 +364,7 @@ function farmCountry(seed: number, cave: Cave, camps: CampDef[], anchors?: { kin
 /** The mobs that live only by the water (Steve, 2026-12-17: murlocs keep to a shore, never out on dry ground). */
 export const BY_WATER: EnemyType[] = ['murloc', 'tideseer', 'seal', ...SWIMS];
 /** Whether a point is in water deep enough for what swims: a pool's or the sea's shallows, or beyond. */
-export const afloat = (z: Zone, p: Vec): boolean => { const c = z.dungeons[0], k = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`; return !!c && (c.water.has(k) || c.deep.has(k)); };
+export const afloat = (z: Zone, p: Vec): boolean => { const c = z.dungeons[0], k = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`; return !!c && !c.deck?.has(k) && (c.water.has(k) || c.deep.has(k)); }; // (not up on a dock or a bridge)
 /** How far from the water (cells) a murloc may be: its pool's or the sea's edge and a little way up the bank. */
 const SHORE_CELLS = 3;
 /** The open cells within SHORE_CELLS of a zone's water (its shallows, pools or sea; the crater's tar pits aren't water). */
@@ -665,6 +666,12 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     near.sort((a, b) => a.d - b.d);
     const off = byWater ? near[0]?.d ?? 0 : 0, p = VILLAIN.gaps.map(([gap, most]) => near.find(p => p.d - off <= most && spread.every(c => !within(c.x - p.x, c.z - p.z, c.who ? VILLAIN.apart : gap)))).find(Boolean) ?? near[0];
     if (p) spread.push({ id: spread.length + 1, x: p.x, z: p.z, enemies: [v.type], tier: 1, cave: true, who: v.name });
+  }
+  // The rares with a spot of their own (`at`): fish, each in the nearest shallows you can wade to; nobody's there but when he is.
+  for (const r of (ZONE_RARES[kind] ?? []).filter(r => r.at)) {
+    const [x, y] = r.at!, wade = [...footing(cave, town.flight.land)].filter(k => cave.water.has(k)).map(k => { const [i, j] = k.split(',').map(Number); return { x: (i + 0.5) * CELL, z: (j + 0.5) * CELL, d: Math.hypot(i - L.box.cx0 - x, j - L.box.cz0 - y) }; });
+    const p = wade.sort((a, b) => a.d - b.d)[0];
+    if (p) spread.push({ id: spread.length + 1, x: p.x, z: p.z, enemies: [r.of], tier: 1, cave: true, who: r.name, rare: true });
   }
   const wayside = map.dungeon ? layByHand(kind, cave, siteCells, siteClear) : layWayside(kind, cave, [town, ...(rival ? [rival] : [])], [{ ...lair, r: 30 }, ...marks.map(m => ({ x: m.x, z: m.z, r: m.r + 9 })), ...spread.map(c => ({ x: c.x, z: c.z, r: YARD.camp }))], siteCells, siteClear);
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(look));

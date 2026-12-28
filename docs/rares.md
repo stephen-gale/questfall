@@ -4,15 +4,18 @@
 built without a census if taking wow as a basis"): every rare elite is one of WoW's own rares or named elites, **in the zone it's from**,
 in the colours of **its own picture**, under its own name. No original, no rare. How they behave: `docs/mechanics.md`, Rare elites.
 
-**The census:** the wiki's lists of every vanilla zone's rares: 595 in all, 585 with a picture. 582 are in. The 13 left out: ten have no picture to go by (Jorul,
-Mokwa, Dro'zem the Blasphemous, Hellgazer, Soul of Tanaris, Mowgh, Nightscreech, Wrathvine, Coldrasp, Shadowstalker), Ol' Eary and Rippa are fish of the open sea,
-which nothing in the game swims in, and Caliph Scorpidsting is Tanaris's guardian already.
+**The census:** the wiki's lists of every vanilla zone's rares: 595 in all, 585 with a picture. 584 are in. The 11 left out: ten have no picture to go by (Jorul,
+Mokwa, Dro'zem the Blasphemous, Hellgazer, Soul of Tanaris, Mowgh, Nightscreech, Wrathvine, Coldrasp, Shadowstalker), and Caliph Scorpidsting is Tanaris's guardian already.
 
-**The second census** (2026-12-28; `scripts/rares/census.txt`): every creature WoW's own tables rank rare to the end of Northrend, 468 of them, against ours. 56 were missing and are in:
-Outland's 21, ten of Northrend's, 14 of the old world's and 11 in its dungeons. Each of the rest is a boss of ours or says there why it isn't in: Sewer Beast (Stormwind has no mobs), Vern
-(sealed under Dalaran), Rippa (a fish), the four Alliance Outrunners, Ranger Lord Hawkspear and High General Abbendis (people, not hunted), Scarshield Quartermaster (always there), those summoned, and those never spawned.
-39 have bodies of their own (`raremen.py`, `rarefar.py`, `rarebeasts.py`'s macaw, `ulduarbots.py`'s gyrocopter, and `rareparts.py`, which sets a rare's own clothes, armour and arms on its kind's finished body), needing no coat (`-`). They keep WoW's own moves (`RARE_OWN`).
+**The second census** (2026-12-28; `scripts/rares/census.txt`): every creature WoW's own tables rank rare to the end of Northrend, 468 of them, against ours. 57 were missing and are in:
+Outland's 21, ten of Northrend's, 15 of the old world's and 11 in its dungeons. Each of the rest is a boss of ours or says there why it isn't in: Sewer Beast (Stormwind has no mobs), Vern
+(sealed under Dalaran), the four Alliance Outrunners, Ranger Lord Hawkspear and High General Abbendis (people, not hunted), Scarshield Quartermaster (always there), those summoned, and those never spawned.
+41 have bodies of their own (`raremen.py`, `rarefar.py`, `rarebeasts.py`'s macaw, `ulduarbots.py`'s gyrocopter, and `rareparts.py`, which sets a rare's own clothes, armour and arms on its kind's finished body), needing no coat (`-`). They keep WoW's own moves (`RARE_OWN`).
 What strays: Watch Commander Zalaphil and the Dalaran Spellscribe fight both sides here, where WoW's leave the Alliance be. Skarr's belly plate is bigger than WoW's, Kraator's fires are solid flames, and the spirits' bodies are paler than their pictures in daylight.
+**The fish** (Steve 2026-12-28: "I think we're adding fish now?"): Rippa and Ol' Eary, both of Stranglethorn Vale, left out while nothing in the game swam. Each keeps to the water, as every fish does, in a spot of his own where no
+other camp stands (`@x,y` in `rares.txt`, `at` in `ZoneRare`), empty but when he's up: Rippa off the southern shore, where WoW has him, Ol' Eary south of Booty Bay's dock, both in shallows made there for them (`POOLS`, `scripts/wow-maps/camps.py`). WoW has Ol' Eary only on
+Pirates' Day; ours is there all year. Rippa is the frenzy in his own colours (`rareparts.py`); Ol' Eary, a great white with a harpoon broken off in his back, has a body of his own (`rarefish.py`).
+
 **The second look** (2026-12-28, after Steve found other mobs "missing a lot of detail"): all 56 set again beside large pictures as the game draws them, and 31 rebuilt or dressed anew: 16 people whose clothes hung round them like a barrel, and 15 that had been only recoloured.
 
 **Each was set beside its picture** before it went in. What still differs, all of it shape and not colour:
@@ -412,6 +415,8 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | jungle | Enigma Ward | Enigma Ward | tiger | wargolem | grey stone, violet glow |
 | jungle | Mahamba | Mahamba | crocolisk | crocolisk | dark blue-grey |
 | jungle | Pogeyan | Pogeyan | tiger | lion | tan, a brown mane |
+| jungle | Rippa | Rippa | frenzy | rippa | turquoise head and spines, a deep blue back, cream belly, orange at the fins and gills |
+| jungle | Ol' Eary | Ol' Eary | shark | oleary | a huge blue great white, old scars, a harpoon broken off in its back |
 | jungle | Gluggle | Gluggle | murloc | murloc | white, red fins |
 | teldrassil | Agal | Agal | furbolg | furbolg | bright orange, blue ears |
 | teldrassil | Grimmaw | Grimmaw | furbolg | furbolg | black fur, brown face, teal cloth |
