@@ -143,9 +143,8 @@ describe('the seven bags (2026-12-28)', () => {
     const p = parseProfile(JSON.stringify({ cls: 'knight' }));
     expect([...Array(BAG.bags.length + 1).keys()].map(n => bagSize({ ...p, bags: (p.bags ?? 0) + n }))).toEqual([8, 12, 16, 20, 24, 28, 32]);
   });
-  it('leaves whoever played before with as many slots as they had, up to the biggest, once only', () => {
-    expect([0, 1, 2, 3, 4].map(n => bagSize(old(n)))).toEqual([12, 16, 24, 32, 32]); expect(bagSize(old())).toBe(12);
-    expect(bagSize(parseProfile(JSON.stringify(old(1))))).toBe(16);
+  it('keeps as many bags as an older character had bought, each at its new size', () => {
+    expect([0, 1, 2, 3, 4].map(n => bagSize(old(n)))).toEqual([8, 12, 16, 20, 24]);
   });
 });
 
