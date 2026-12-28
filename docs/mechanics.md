@@ -84,9 +84,9 @@ stats. Everything is saved in the browser (`warrior-character`).
   ("4c") and into your money.
 - **Loot feed:** above the bag, the last four things looted (coins, and gear and junk in their rarity's colour), each
   line fading after a few seconds (`#lootfeed`).
-- **Bags:** the inventory holds **12** (the **Small Red Pouch** you start with; 24 until 2026-12-18); a city's merchant sells bags one after another, each adding slots for good: Blue
-  Leather Bag +4 (10 silver, level 1), Large Green Sack +6 (40 silver, level 14), Traveler's Backpack +8 (1.5 gold, level 28),
-  Imbued Netherweave Bag +8 (4 gold, level 42): 38 in all. Each is one of WoW's own, a colour a bag (red, blue, green, gold, violet; `docs/bags.md`). The shop shows the size you'd have and the one you've now ("22 slots, up from 16"; Steve 2026-12-28). A character already carrying more than the bag holds keeps it all
+- **Bags:** the inventory holds **12** (the **Small Brown Pouch** you start with; 24 until 2026-12-18); a city's merchant sells bags one after another, each adding slots for good: Green
+  Leather Bag +4 (10 silver, level 1), Large Blue Sack +6 (40 silver, level 14), Large Knapsack +8 (1.5 gold, level 28),
+  Traveler's Backpack +8 (4 gold, level 42): 38 in all. Each is one of WoW's own, a colour a bag (brown, green, blue, red, gold; `docs/bags.md`). The shop shows the size you'd have and the one you've now ("22 slots, up from 16"; Steve 2026-12-28). A character already carrying more than the bag holds keeps it all
   (nothing is lost), but picks up nothing more till there's room.
 - **Training:** each ability past level 1 opens at its level (no card for it: a new character's second quest sends them to the class trainer, its card showing that building turning slowly),
   then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists the class's abilities and riding, each
