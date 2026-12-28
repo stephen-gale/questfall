@@ -24,9 +24,9 @@ const LOOK: Record<Kind, { light: readonly number[]; veil: number; veilColour: n
 const BY_LOOK: Partial<Record<DungeonKind, Kind>> = {
   plains: 'rain', forest: 'rain', hinterlands: 'rain', jungle: 'storm', swamp: 'rain', moonwood: 'rain', haunted: 'storm', cove: 'rain', crater: 'rain', felwood: 'rain', barrens: 'rain', plague: 'rain', snow: 'snow', desert: 'sand', canyons: 'sand',
 };
-/** Where it's otherwise: null, none (roofed, or a sky of its own). `sun`: no clouds either. */
+/** Where it's otherwise: null, none (roofed, or a sky of its own; Stormwind, which is `town`: Steve 2026-12-28, "It shouldn't rain in stormwind"). */
 const BY_PLACE: Record<string, Kind | null> = {
-  kingsreach: 'rain', town: 'rain', orgrimar: 'sand', thunderbluff: 'rain', darnassus: 'rain', silvermoon: null, dalaran: null, shattrath: null, ironforge: null, undercity: null, exodar: null,
+  town: null, orgrimar: 'sand', thunderbluff: 'rain', darnassus: 'rain', silvermoon: null, dalaran: null, shattrath: null, ironforge: null, undercity: null, exodar: null,
   durotar: 'sand', mulgore: 'rain', badlands: 'sand', searinggorge: null, peaks: null, blastedlands: null, eversong: null, ghostlands: null, enclave: null, hellfire: null, netherstorm: null, shadowmoon: null, bladesedge: null,
   nagrand: 'rain', zangarmarsh: 'rain', terokkar: 'rain', grizzly: 'rain', sholazar: 'storm', crystalsong: null, epl: null,
 };
@@ -107,6 +107,9 @@ void main() {
     if (!this.kind) return;
     const L = LOOK[this.kind], u = this.u; u.uFlake.value = L.flake; u.uVel.value.set(...L.vel); u.uSize.value.set(...L.size); u.uHigh.value = L.high; u.uTint.value.setHex(L.colour, THREE.LinearSRGBColorSpace); this.v.uTint.value.setHex(L.veilColour, THREE.LinearSRGBColorSpace);
   }
+
+  /** Whether it's raining where you are, enough to go in out of (folkLife.ts). */
+  raining(seed: number, look: DungeonKind) { if (seed !== this.seed) this.settle(seed, look); return !!this.kind && LOOK[this.kind].bed === 'rain' && this.amount > 0.2; }
 
   /** Each frame, round where you are. */
   update(seed: number, look: DungeonKind, x: number, z: number, dt: number) {
