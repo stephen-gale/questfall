@@ -85,7 +85,7 @@ IS={
 'blackwinglair':[('taskmaster|guardsman|legionnaire','orc'),('spellbinder|warlock','orccaster'),('hatcher|wyrmkin','wyrmkin'),('tortured|flamescale|troops|victor','-')],
 'onyxiaslair':[],
 'zulgurub':[('frenzy','frenzy'),('voodoo slave','hakkaripriest'),('slave|speaker|zealot|sacrificed','-'),('crocolisk','crocolisk'),('mad servant','imp'),('soulflayer','windserpent'),('skitterer','spiderlurker'),('cobra|adder','snake'),('champion|bat rider|headhunter','gurubashi'),("witch|shadow|mistress(?<!withered mistress)|blood priest",'hakkaripriest')],
-'ahnruins':[('frenzy','frenzy'),('flesh hunter','borer'),('egg','-'),('feeder|spitting|shrieker','scarab'),('gladiator','qirajiwarrior'),('needler','swarmguard'),('wasp','silithidwasp'),('sandstalker|soldier','silithidreaver'),('collector|tail','silithid')],
+'ahnruins':[('frenzy','frenzy'),('flesh hunter','ooze'),('egg','-'),('feeder|spitting|shrieker','scarab'),('gladiator','qirajiwarrior'),('needler','swarmguard'),('wasp','silithidwasp'),('sandstalker|soldier','silithidreaver'),('collector|tail','silithid')],
 'ahntemple':[('eye of|portal|master','-'),('scarab','scarab'),('wasp','silithidwasp'),('champion|brainwasher','mindslayer'),('nullifier','obsidian'),('soldier|royal','silithidreaver'),('crawler','silithid'),('warder|defender','anubisath')],
 }
 for a in('scarletlibrary','scarletarmoury','scarletcathedral'):IS[a]=[('suffering','-')]

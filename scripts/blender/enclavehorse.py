@@ -75,7 +75,7 @@ def horse(kind, rider, wild=False):
         b.faces = [tuple(at[v] for v in f) for f in keep]; b.verts, b.pid, b.g, b.bone = ([x[v] for v in at] for x in (b.verts, b.pid, b.g, b.bone))
     def paint(p):
         coat = p.fur(rgb(74, 34, 14), rgb(162, 88, 44), rgb(214, 144, 92));
-        if wild: coat = mix(coat * rgb(255, 225, 215), p.fur(rgb(168, 156, 144), rgb(238, 232, 224), rgb(255, 254, 250)), ss(0.5, 0.56, p.noise(1.9)))      # (a pinto's patches)
+        if wild: coat = mix(coat * rgb(158, 116, 112), p.fur(rgb(168, 156, 144), rgb(238, 232, 224), rgb(255, 254, 250)), ss(0.5, 0.56, p.noise(1.9)))      # (a pinto's patches)
         face = np.array(tuple(H), np.float32); bl = ss(0.055, 0.04, np.abs(p.x)) * ss(H.y - 0.02, H.y - 0.1, p.y) * (p.z > 1.85) + ss(H.z - 0.36, H.z - 0.44, p.z) * (p.y < H.y - 0.25) * (p.z > 1.7); coat = mix(coat, rgb(240, 226, 210), np.clip(bl, 0, 1)); coat = mix(coat, rgb(228, 214, 198), ss(0.62, 0.5, p.z))
         rd = p.metal(rgb(80, 8, 16), rgb(214, 56, 62)); wh = p.hide(rgb(150, 140, 128), rgb(236, 230, 218), rgb(255, 252, 246), 4.0); gd = p.metal(rgb(150, 96, 24), rgb(255, 212, 110))
         if general:

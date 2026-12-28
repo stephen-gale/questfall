@@ -333,7 +333,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
   borean: {
     nerubian: 'Nerub\'ar Skitterer', gorloc: 'Gorloc Steam Belcher', kvaldir: 'Skadir Raider', magnataur: 'Magnataur Huntress', shadowmage: 'Beryl Reclaimer',
     brute: 'Ziggurat Defender', zombie: 'Risen Longrunner', snobold: 'Magmoth Forager', waterelemental: 'Steam Rager', necromancer: 'Naxxanar Caster',
-    wyrmkin: 'Coldarra Spellbinder', gnomebot: 'Fizzcrank Mechagnome', ghoul: 'En\'kilah Ghoul', apparition: 'Vengeful Taunka Spirit', buccaneer: 'Northsea Mercenary',
+    wyrmkin: 'Coldarra Spellbinder', gnomebot: 'Sentry-bot 57-K', mechagnome: 'Fizzcrank Mechagnome', ghoul: 'En\'kilah Ghoul', apparition: 'Vengeful Taunka Spirit', buccaneer: 'Northsea Mercenary',
     stag: 'Marsh Caribou', wolf: 'Tundra Wolf', vulture: 'Carrion Condor', eagle: 'Oil-covered Hawk',
     abomination: 'Warsong Aberration', airelemental: 'Enraged Tempest', borer: 'Scourged Flamespitter', crab: 'Landing Crawler', gargoyle: 'En\'kilah Gargoyle', goblin: 'Goblin Siege Engineer', iceelemental: 'Frozen Elemental', manawyrm: 'Arcane Serpent', moth: 'Bloodspore Moth', murloc: 'Winterfin Warrior', taurencaster: 'Bloodspore Firestarter', whelp: 'Nexus Drake Hatchling',
     arachnobot: 'Defendo-tank 66D', compactbot: '55-D Collect-a-tron', harvestgolem: 'Harvest Collector', mammothcalf: 'Mammoth Calf', rhinocalf: 'Wooly Rhino Calf', spectralfootman: 'Scourged Footman', turtle: 'Sand Turtle',
@@ -688,7 +688,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
   },
   ahnruins: {
     silithidreaver: 'Hive\'Zara Soldier', scarab: 'Vile Scarab', grub: 'Hive\'Zara Larva', silithidwasp: 'Hive\'Zara Stinger', silithid: 'Hive\'Zara Drone',
-    frenzy: 'Canal Frenzy', borer: 'Flesh Hunter',
+    frenzy: 'Canal Frenzy', ooze: 'Flesh Hunter',
   },
   ahntemple: {
     anubisath: 'Anubisath Sentinel', obsidian: 'Obsidian Eradicator', silithidreaver: 'Vekniss Warrior', swarmguard: 'Vekniss Guardian', silithid: 'Vekniss Drone',

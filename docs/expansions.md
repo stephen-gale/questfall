@@ -26,6 +26,7 @@ Write a date only when that place itself was looked at in that way, on that day,
 | `places` | Is every place WoW names there built, part of something built, or left out for a written reason? | `scripts/wow-maps/places.txt`, `census.test.ts`, `docs/landmark-census.md` |
 | `nameless` | Is everything with no name there: bridges, docks, ships, lifts, mines, signposts, graveyards, statues, gates, dungeon entrances? | `docs/bridges.md`, `docs/docks.md`, `docs/wayside.md` |
 | `mobs` | Is every group WoW spawns there, on its own spot, of the right kinds, under WoW's names? And is nothing there that WoW doesn't have? The small groups by the road matter as much as the crowds. | `scripts/wow-maps/groups.txt` (dungeons: `crowds.txt`), `groups.test.ts`, `src/ui/localNames.ts` |
+| `looks` | Has every kind of mob there been set beside a large picture of **that place's own mob of that name**, its parts written down first and each then found on ours? A body borrowed from another mob counts as a new build until it has been. | `scripts/wow-maps/looks.txt` (`~`: still owed), `src/ui/looks.test.ts` |
 | `villains` | Is every one-of-a-kind enemy WoW's quests send you after there, on his own spot, in his picture's looks, with his quest? | `docs/villains.md`, `scripts/villains/`, `villains.test.ts` |
 | `rares` | Is every rare elite WoW has there in the game, in its picture's colours? | `docs/rares.md`, `scripts/rares/rares.txt`, `scripts/rares/census.txt` |
 | `scenery` | Are the trees, rocks, grass, ground, water, sky, light and weather this place's own, against several pictures? | `docs/environment.md`, `docs/dungeon-rooms.md` |
@@ -60,6 +61,7 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 ### Looking right
 | What happened | Why | Now |
 |---|---|---|
+| The Blight Falconer without his hood, the Guardian of Zim'Rhuk with none of his detail, and 60 more like them (Steve: "a lot are missing a lot of detail") | Each was lent the nearest body we had in new colours. That was taken for a coat, not a build, so the shape was never checked; and all were passed on one sheet of small pictures, by colour | What each picture shows is written down part by part in `looks.txt`, place by place, before ours is looked at, both of them large. `looks.test.ts` fails if a mob has no line, or is given another model or name than was looked at |
 | Five Outland mobs wrong after passing a check | They were checked on a sheet of thumbnails | A large picture each, front view too; outline, stance, every limb counted, horns and plates by which way they point |
 | The cow's head, and most of the critters, wrong after "matches" verdicts (Steve: "Double check all against more references and census") | Ours were judged at a few pixels, against one screenshot each; and one look was taken for each name, though WoW gives many several | WoW's own model by **every** display id a name has (`docs/critters.md` says where), set large beside ours from the front, side, behind and above |
 | Two kinds of critter missing | A zone of the old world was counted from the old game's list only, and only what WoW files as a critter | Count each zone in the latest tables as well, by what the creature is and not only its type |
@@ -142,7 +144,7 @@ And find the sources:
 
 **Somebody of a playable people** (a villain, a leader, a boss) is dressed piece by piece from his picture, never his kind's body in other colours: his hat, hood, mask, tabard, shoulders and bare arms each go down on the list and are looked for on ours. The first 491 villains passed with "hats and tabards missing" noted as strays; 160 of them had lost what they're known by.
 
-**A mob** also: material, voice, gait, idle habits, `HOOFED` or `ALOFT` if it is, at most about 4,500 triangles, beside its picture in the game, and no two lookalikes side by side.
+**A mob** also: its line in `looks.txt`, material, voice, gait, idle habits, `HOOFED` or `ALOFT` if it is, at most about 4,500 triangles, beside its picture in the game, and no two lookalikes side by side.
 
 **A race or class** also: both sexes, every armour set on it, dais scene, face and hair, starting place, talents, and every class timed again.
 
