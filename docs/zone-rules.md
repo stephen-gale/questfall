@@ -5,6 +5,10 @@ zone's layout, its mobs or its quests, and check the change in game, not only on
 a rule, the test is named; the rest have to be checked by eye. The numbers are in `docs/mechanics.md`; the history of
 each decision is in `docs/design.md`.
 
+## Zones and dungeons are one kind of place
+
+Every review, census and fix covers the zones **and** the dungeons, raids being dungeons (Steve, 2026-12-28: "For any review make sure you do zones and dungeons. They are essentially the same"). A piece of work that has only done one of them isn't finished.
+
 ## Other continents
 
 Their zones are rows in `src/engine/maps/continents.ts` (its head says how to add one), reached by gryphon. Their mobs are
