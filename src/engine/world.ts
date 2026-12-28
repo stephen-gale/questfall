@@ -22,6 +22,7 @@ import { giverOf } from './story';
 import { QUESTS, killQuest } from './talents';
 import { arrivalPieces, dressOf, dungeonFloor, dungeonProps } from './dungeons';
 import { farmFields, markRadius, placeMarksAt, type Mark, type MarkKind } from './landmarks';
+import { graveyardBy, signsOf, YARD, YARD_SOLID, type Graveyard, type Ground, type Sign } from './wayside';
 import { AT_ANCHOR, berthOf, layMap, MAPS, mapOf, OVERHEAD, RAIL, type Bridge, type HallStyle, type ZoneId } from './maps';
 import { GIRTH } from './girth';
 import { HOME_SCENERY, type HomeScenery } from './homeScenery';
@@ -101,6 +102,8 @@ export interface Zone {
   marks?: Mark[]; siteClear?: Set<string>;
   /** Its bridges (maps/bridges.ts). */
   bridges?: Bridge[];
+  /** Its towns' graveyards and its signposts (wayside.ts). */
+  graveyards?: Graveyard[]; signs?: Sign[];
 }
 
 /** The looks a zone can have: its ground, scenery, light, music and mobs' tables. Each is named for the first zone that
@@ -248,7 +251,7 @@ let lastSeed = -1, lastZone: Zone | null = null;
 
 /** The kinds a zone's mobs are (Steve, 2026-12-14: only mobs rebuilt WoW-style live in camps), by its map's pockets. */
 export function campTypes(kind: WildKind): EnemyType[] {
-  return [...new Set(MAPS[kind].pockets.map(([mob]) => mob))];
+  return [...new Set([...MAPS[kind].pockets, ...(MAPS[kind].bands ?? [])].map(([mob]) => mob))];
 }
 
 /** Whether a point is open ground in an area (on an open cell). */
@@ -456,6 +459,11 @@ export function spreadCamps(seed: number, camps: CampDef[], ok: (p: Vec, home: C
 const PLAN_SEED = 1;
 /** How many wander a quiet stretch (a map's lone pockets), not SPREAD.count. */
 export const LONE = 3;
+/** A map's small camps (`bands`): how far from its own spot a pack may stand (cells), what the other of water and dry ground counts for (cells), and how near another camp (m); `shore`: how far one that lives by the water may. */
+const BAND = { reach: 10, wet: 5, gap: 9, shore: 24 };
+/** Small camps lying in wait: close by the road, behind big rocks (`rocks`: which, how large) that hide them from whoever comes up it. Redridge's orcs up the road
+ *  from Lakeshire (Steve 2026-12-28: "These are very iconic as they catch a lot of players out, hidden behind the rocks"). `at`: a camp's first spot. */
+const WAITING: Partial<Record<ZoneKind, { at: string; rocks: [string, number][] }>> = { redridge: { at: '76,55', rocks: [['lm_crag_a~redridge', 2.15], ['lm_crag_c~redridge', 2], ['lm_crag_b~redridge', 2.25], ['lm_crag_c~redridge', 1.85]] } };
 /** How far from the middle of the other side's post other kinds' mobs keep (m). */
 const POST_CLEAR = 20;
 /** Zones whose rooms each hold only the mob named for them: the Vault of Archavon's watchers keep a warder of their own element. */
@@ -537,18 +545,20 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     return far[cellAt(p)];
   };
   const posts = (map.posts ?? []).map(p => L.places.find(q => q.name === p.at)!);
+  /** Whether a mob may stand there: open ground off the roads, clear of the landmarks' footings, the towns and the lairs. */
+  const free = (p: Vec, k = key(p)) => cave.open.has(k) && !cave.lava.has(k) && !cave.built.has(k) && !nearRoad(cave.road, p) && !siteClear.has(k) && !nearYard(yard, p) && !(L.rival && nearYard(L.rival.yard, p))
+    && [lair, ...L.bosses].every(b => Math.hypot(b.x - p.x, b.z - p.z) > SPREAD.lair);
   // WoW's way (Steve, 2026-12-16): no packs; each pocket's spots become its kind's lone wanderers spread over it.
   const spread = spreadCamps(seed, camps, (p, home) => {
     const k = key(p), h = key(home);
-    if (!cave.open.has(k) || cave.lava.has(k) || cave.built.has(k) || nearRoad(cave.road, p) || siteClear.has(k) || nearYard(yard, p) || (L.rival && nearYard(L.rival.yard, p))) return false;
+    if (!free(p, k)) return false;
     if (posts.some(m => within(m.x - p.x, m.z - p.z, POST_CLEAR) && !within(m.x - home.x, m.z - home.z, POST_CLEAR))) return false; // (a post's ground is its garrison's, but for mobs whose spot is there)
     // (The same country as its spot: the shallows or dry ground, the farmland or not, so the naga keep to the water and
     // the harvest golems to the fields.)
     if (cave.water.has(k) !== cave.water.has(h) || !!cave.farm?.cells.has(k) !== !!cave.farm?.cells.has(h)) return false;
     if (home.enemies.some(e => BY_WATER.includes(e)) && !shore.has(k)) return false;
     // (Nor through a wall: a spot close by in a straight line but a long way round on foot is another room's.)
-    if (onFoot(home, p) > Math.hypot(home.x - p.x, home.z - p.z) * SPREAD.round + 2 * CELL) return false;
-    return [lair, ...L.bosses].every(b => Math.hypot(b.x - p.x, b.z - p.z) > SPREAD.lair);
+    return onFoot(home, p) <= Math.hypot(home.x - p.x, home.z - p.z) * SPREAD.round + 2 * CELL;
   });
   // (A raid's bosses, each alone in his own room.)
   for (const b of L.bosses) spread.push({ id: spread.length + 1, x: b.x, z: b.z, enemies: [b.boss], tier: 3, boss: true, cave: true });
@@ -592,9 +602,55 @@ function biomeZone(seed: number, kind: WildKind): Zone {
         && wild.every(c => !within(c.x - p.x, c.z - p.z, camps)) && onFoot(m, p) <= Math.hypot(m.x - p.x, m.z - p.z) * SPREAD.round + 2 * CELL && Math.hypot(lair.x - p.x, lair.z - p.z) > SPREAD.lair;
     });
   }
+  // The small camps besides (Steve 2026-12-28: Redridge's orcs up the road from Lakeshire): each pack on the spot WoW has it, or the
+  // nearest it can stand on. Last, and by no random numbers, so everyone else keeps to theirs.
+  (map.bands ?? []).forEach(([mob, tier, spots], n) => {
+    const waiting = WAITING[kind]?.at === spots[0].join() ? WAITING[kind] : undefined, reach = BY_WATER.includes(mob) ? BAND.shore : BAND.reach;
+    for (const [x, y] of spots) {
+      const cx = L.box.cx0 + x, cz = L.box.cz0 + y, wet = cave.water.has(`${cx},${cz}`), near: { x: number; z: number; d: number }[] = [];
+      for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
+        const k = `${cx + i},${cz + j}`, d = Math.hypot(i, j) + (cave.water.has(k) === wet ? 0 : BAND.wet);
+        if (d <= reach && cave.open.has(k) && (!BY_WATER.includes(mob) || shore.has(k))) near.push({ x: (cx + i + 0.5) * CELL, z: (cz + j + 0.5) * CELL, d });
+      }
+      const may = near.sort((a, b) => a.d - b.d).filter(p => !waiting || p.d < 5), ok = (p: Vec) => free(p) && posts.every(m => !within(m.x - p.x, m.z - p.z, POST_CLEAR)) && spread.every(c => !within(c.x - p.x, c.z - p.z, BAND.gap));
+      const road = (p: Vec) => [...cave.road!].reduce((b, k) => { const [i, j] = k.split(',').map(Number), q = { x: (i + 0.5) * CELL, z: (j + 0.5) * CELL }, d = Math.hypot(q.x - p.x, q.z - p.z); return d < b.d ? { ...q, d } : b; }, { x: 0, z: 0, d: Infinity });
+      const p = waiting ? may.filter(ok).map(p => ({ ...p, r: road(p) })).sort((a, b) => a.r.d - b.r.d || a.d - b.d)[0] : may.find(ok);
+      if (!p) continue;
+      spread.push({ id: spread.length + 1, x: p.x, z: p.z, enemies: [mob], tier, area: map.pockets.length + n, cave: true, lone: true });
+      if (!waiting) continue;
+      // (Two on the road's side, two on the camera's, a way out between each pair.)
+      const r = road(p), to = Math.atan2(r.x - p.x, r.z - p.z), round: number[] = [];
+      for (const a of [to - 0.6, to + 0.6, -0.6, 0.6]) if (round.every(b => Math.cos(a - b) < 0.5)) round.push(a);
+      round.forEach((a, i) => {
+        const [rock, scale] = waiting.rocks[i], x = p.x + Math.sin(a) * 4.9, z = p.z + Math.cos(a) * 4.9, k = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
+        siteCells.set(k, [...(siteCells.get(k) ?? []), { kind: rock, x, z, rot: a + i * 2, scale, r: GIRTH[rock.split('~')[0]] * scale }]);
+        for (const [i, j] of [[0, 0], ...DIRS]) siteClear.add(`${Math.floor(x / CELL) + i},${Math.floor(z / CELL) + j}`);
+      });
+    }
+  });
+  const wayside = map.dungeon ? {} : layWayside(kind, cave, [town, ...(rival ? [rival] : [])], [{ ...lair, r: 30 }, ...marks.map(m => ({ x: m.x, z: m.z, r: m.r + 9 })), ...spread.map(c => ({ x: c.x, z: c.z, r: YARD.camp }))], siteCells, siteClear);
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(look));
   return { kind, name: map.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps: spread, ruins: kind === 'forest' ? { x: lair.x, z: lair.z, r: RUINS_R } : { x: 1e5, z: 1e5, r: 0 }, dungeons: [cave], startIn: look, town, ...(rival ? { rival } : {}),
-    townCells: cellsOf(town, ...(rival ? [rival] : [])), woods: [], lairs: { [kind]: lair }, woodOf: new Map(), chunks, ridges: [], siteCells, marks, siteClear, ...(L.bridges.length ? { bridges: L.bridges } : {}) };
+    townCells: cellsOf(town, ...(rival ? [rival] : [])), woods: [], lairs: { [kind]: lair }, woodOf: new Map(), chunks, ridges: [], siteCells, marks, siteClear, ...(L.bridges.length ? { bridges: L.bridges } : {}), ...wayside };
+}
+
+/** The graveyard outside each town and the signposts where roads part (wayside.ts), once everything with a place of its own has it. */
+function layWayside(kind: WildKind, cave: Cave, towns: Town[], away: { x: number; z: number; r: number }[], cells: Map<string, Prop[]>, clear: Set<string>): Pick<Zone, 'graveyards' | 'signs'> {
+  const put = (kind: string, x: number, z: number, r: number, rot = 0) => { const k = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`; cells.set(k, [...(cells.get(k) ?? []), { kind, x, z, rot, scale: 1, r }]); };
+  const road = cave.road ?? new Set<string>(), walk = (k: string) => cave.open.has(k) && !cave.lava.has(k) && !cave.built.has(k), inside = (k: string) => { const [cx, cz] = k.split(',').map(Number), p = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL }; return towns.some(t => inTown(t, p, 5)); };
+  const ground: Ground = { road, walk, free: k => walk(k) && !cave.water.has(k) && !road.has(k) && !clear.has(k) && !cells.has(k) && !cave.farm?.cells.has(k) && !inside(k) }, graveyards: Graveyard[] = [];
+  for (const t of towns) {
+    const gate = t.gates[0]?.at ?? t.flight.land, g = graveyardBy(kind, gate, ground, away) ?? graveyardBy(kind, gate, ground, away.map(q => ({ ...q, r: q.r * 0.6 })), YARD.far * 2); if (!g) continue; // (hemmed in: nearer the camps, further out)
+    graveyards.push(g); away.push({ x: g.x, z: g.z, r: 14 }); put(g.model, g.x, g.z, 0, g.rot);
+    for (const [a, b, r] of YARD_SOLID[g.model]) put('_block', g.x + a * Math.cos(g.rot) + b * Math.sin(g.rot), g.z - a * Math.sin(g.rot) + b * Math.cos(g.rot), r);
+    for (let x = g.x - YARD.r; x <= g.x + YARD.r; x += 2) for (let z = g.z - YARD.r; z <= g.z + YARD.r; z += 2) if (Math.hypot(x - g.x, z - g.z) < YARD.r) clear.add(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`);
+  }
+  const signs = signsOf(kind, ground, towns.map(t => ({ x: t.x, z: t.z, r: Math.max(t.wide, t.deep) / 2 + 6 })));
+  for (const s of signs) {
+    put(s.stone ? 'lm_signstone' : 'lm_signpost', s.x, s.z, s.stone ? 0.6 : 0.3, 0); clear.add(`${Math.floor(s.x / CELL)},${Math.floor(s.z / CELL)}`);
+    s.arms.forEach((a, n) => put(s.stone ? 'lm_signstonearm' : `lm_signarm_${n + 1}`, s.x, s.z, 0, a));
+  }
+  return { ...(graveyards.length ? { graveyards } : {}), ...(signs.length ? { signs } : {}) };
 }
 
 /** A bridge as it stands: its model, the rails that stop you (`_block`, unseen: they lie along the model's), and the heaped banks either side of its ends. Nothing

@@ -1,0 +1,593 @@
+# Every group of mobs WoW has in each zone and whether ours has it: made by groups.py (what the marks mean), never by hand.
+
+@borean
++ abomination 8 47,77 Warsong Aberration | 0 45,77 44,82 49,74 45,72
++ abomination 7 143,36 En'kilah Abomination | 2 142,36 146,38 142,32 144,34
++ abomination 6 111,19 Talramas Abomination | 2 110,19 108,17
++ abomination 6 48,96 Stitched Warsong Horror | 3 46,96 50,92 47,100
++ airelemental 22 63,9 Enraged Tempest | 2 62,9 67,6 67,11 63,13 59,7
+= apparition 25 73,33 Ghostly Sage
++ apparition 14 153,49 Vengeful Taunka Spirit | 2 153,49 157,45 154,53 148,49 153,45
+= apparition 7 151,57 Vengeful Taunka Spirit
+= apparition 3 78,46 Kaskala Ancestor
++ borer 8 84,106 Scourged Flamespitter | 0 84,105
+= buccaneer 20 94,88 Northsea Mercenary, Northsea Thug
++ crab 8 39,83 Landing Crawler | 0 39,83 36,84 39,85 38,80
+= wyrmkin 35 42,37 Coldarra Spellbinder, Coldarra Spellweaver
+= wyrmkin 26 32,29 Coldarra Scalesworn, Coldarra Wyrmkin
+- wyrmkin 25 24,41 Blue Drakonid Supplicant, Coldarra Wyrmkin
+- wyrmkin 14 27,50 Coldarra Wyrmkin, Coldarra Spellweaver
+= wyrmkin 10 39,44 Coldarra Wyrmkin, Coldarra Spellweaver
+= wyrmkin 9 34,36 Scalesworn Elite, Coldarra Spellweaver
+= wyrmkin 4 26,29 Coldarra Spellweaver, Coldarra Wyrmkin
+= shadowmage 87 78,47 Beryl Reclaimer, Beryl Treasure Hunter
+- shadowmage 33 59,58 Beryl Mage Hunter, Beryl Sorcerer
+- footpad 21 76,63 Loot Crazed Diver, Loot Crazed Hunter
+- footpad 14 88,75 Loot Crazed Poacher
+- footpad 3 87,82 Loot Crazed Poacher
+- footpad 3 88,67 Loot Crazed Poacher
++ gargoyle 11 145,40 En'kilah Gargoyle | 2 144,40 147,33 143,37 145,44 147,37
+= gargoyle 6 145,32 En'kilah Gargoyle
+= ghoul 30 47,76 Unliving Swine
++ ghoul 22 110,23 Festering Ghoul | 2 109,22 113,18 113,26 106,18 106,26
++ ghoul 18 145,34 En'kilah Ghoul | 1 144,33 149,29 143,38 144,29 147,33
+= ghoul 14 53,70 Unliving Swine
+- ghoul 13 43,39 Coldarra Mage Slayer
+- ghoul 8 141,42 En'kilah Ghoul
+= ghoul 3 145,27 En'kilah Ghoul
+= gnomebot 32 101,31 Scavenge-bot 004-A8, Fizzcrank Mechagnome
+= gnomebot 18 94,24 Scavenge-bot 004-A8, Fizzcrank Mechagnome
+- gnomebot 11 97,53 Scavenge-bot 005-B6
+= gnomebot 7 103,24 Fizzcrank Mechagnome, Scavenge-bot 004-A8
+= gnomebot 5 104,39 Fizzcrank Mechagnome, Scavenge-bot 004-A8
++ goblin 6 61,79 Goblin Siege Engineer | 2 60,79
+= gorloc 40 130,43 Gorloc Hunter, Gorloc Mud Splasher
+= gorloc 24 117,64 Gorloc Steam Belcher, Gorloc Gibberer
+- gorloc 20 107,59 Gorloc Steam Belcher, Gorloc Gibberer
+- gorloc 19 96,72 Gorloc Waddler, Gorloc Gibberer
+= gorloc 17 129,62 Gorloc Mud Splasher, Gorloc Dredger
++ gorloc 11 96,82 Gorloc Waddler, Gorloc Gibberer | 2 95,82 93,77 97,87 98,82 93,84
+= gorloc 7 133,51 Gorloc Mud Splasher, Gorloc Hunter
+- gorloc 4 95,65 Gorloc Waddler, Gorloc Steam Belcher
++ iceelemental 17 143,67 Frozen Elemental | 2 143,66 146,61 138,65 140,70 148,66
++ iceelemental 14 160,54 Frozen Elemental | 2 160,53 158,58 164,51 157,53 159,50
++ kvaldir 11 104,69 Kvaldir Raider | 0 103,70 106,65 102,66 101,71 106,70
+- kvaldir 7 88,103 Stormfleet Deckhand
+= magnataur 22 85,11 Offspring of Magmothregar, Mate of Magmothregar
++ magnataur 11 127,32 Plagued Magnataur | 2 128,30 127,36 126,25 132,34 123,28
++ magnataur 11 69,88 Magnataur Huntress | 0 69,86 70,91 72,83 65,89 71,88
+- magnataur 7 120,21 Plagued Magnataur, Aged Magnataur
+- magnataur 4 135,40 Plagued Magnataur
+- magnataur 3 73,78 Magnataur Huntress
++ manawyrm 9 33,35 Arcane Serpent | 3 33,33 28,37 37,30 34,38 29,33
+- brute 20 139,61 Ziggurat Defender
+- brute 12 109,23 Bone Warrior
+= brute 10 145,42 Naxxanar Skeletal Mage
++ moth 19 73,87 Bloodspore Moth | 0 72,86 76,92 78,86 76,82 68,84
+- moth 14 65,95 Bloodspore Moth
++ murloc 28 54,22 Winterfin Warrior, Winterfin Shorestriker | 1 54,22 55,28 49,19 58,24 53,18
+- murloc 17 52,32 Winterfin Oracle, Winterfin Warrior
+= necromancer 46 144,42 Naxxanar Caster, Darkfallen Deathblade
++ necromancer 19 50,72 En'kilah Necrolord | 0 49,71 54,68 44,73 48,76 47,70
+= necromancer 16 142,29 En'kilah Necromancer
++ necromancer 9 108,24 Cult Plaguebringer | 2 107,24
++ necromancer 8 83,93 Cultist Necrolyte | 0 82,92 81,89 84,94
+- necromancer 4 89,103 Clandestine Cultist
+= necromancer 4 112,17 Cult Plaguebringer
+= nerubian 53 110,49 Nerub'ar Tunneler, Nerub'ar Venomspitter
+= nerubian 41 60,87 Nerub'ar Skitterer, Nerub'ar Invader
+= nerubian 33 56,77 Nerub'ar Skitterer, Nerub'ar Invader
+= nerubian 20 106,43 Nerub'ar Venomspitter, Nerub'ar Tunneler
+- nerubian 20 80,106 Crypt Crawler, Risen Crypt Lord
++ nerubian 19 148,39 En'kilah Crypt Fiend | 2 147,39 149,32 143,42 150,37 147,42
+- nerubian 14 83,96 Crypt Crawler, Risen Crypt Lord
+= nerubian 3 61,93 Nerub'ar Invader, Nerub'ar Web Lord
+- nerubian 3 61,71 Nerub'ar Invader, Nerub'ar Web Lord
++ snobold 67 87,14 Magmoth Shaman, Magmoth Forager | 1 86,13 93,14 87,20 82,16 86,9
+= snobold 36 70,86 Den Vermin
+= snobold 10 94,11 Magmoth Shaman, Magmoth Forager
+= snobold 9 73,77 Den Vermin
+= snobold 6 82,18 Magmoth Shaman, Magmoth Crusher
+= snobold 5 83,8 Magmoth Shaman
++ taurencaster 52 66,97 Bloodspore Firestarter, Bloodspore Harvester | 0 65,97 61,93 70,93 62,102 67,101
+- taurencaster 29 76,92 Bloodspore Harvester, Bloodspore Firestarter
+- taurencaster 25 79,82 Bloodspore Harvester, Bloodspore Firestarter
++ taurencaster 21 69,76 Bloodspore Firestarter, Bloodspore Harvester | 0 68,75 76,74 68,80 66,73 66,76
+= taurencaster 11 67,89 Bloodspore Harvester, Bloodspore Firestarter
+- taurencaster 6 79,73 Bloodspore Harvester, Bloodspore Roaster
++ whelp 5 25,37 Nexus Drake Hatchling | 3 26,35 22,39 29,34
+= zombie 60 48,96 Undying Aggressor
++ zombie 22 74,33 Risen Longrunner | 1 74,32 75,37 70,35 71,27 76,34
+
+@howlingfjord
++ apparition 16 138,70 Iron Rune Sage | 2 137,70 140,67 134,68 139,72 136,73
++ apparition 7 33,90 Forlorn Soul | 3 33,89 33,91
++ buccaneer 12 36,94 Crazed Northsea Slaver | 2 36,94
++ buccaneer 11 41,120 Drunken Northsea Pirate, Seasoned Buccaneer | 2 41,119 40,124 44,117 39,118
++ fencreeper 32 82,25 Thornvine Creeper | 2 81,25 77,22 85,27 78,28 85,23
++ footpad 52 34,56 Deranged Explorer | 3 33,55 28,52 39,56 28,59 36,59
+= footpad 10 42,56 Deranged Explorer
+= footpad 4 31,49 Deranged Explorer
++ footpad 3 26,59 Deranged Explorer | 3 26,58 22,60
++ gargoyle 29 97,25 Wildervar Sentry | 3 97,24 102,23 92,27 94,21 93,24
++ ghoul 43 89,83 Decomposing Ghoul | 0 89,82 86,84 88,80
++ hippogryph 7 96,44 Spotted Hippogryph | 2 95,45 100,47 90,44 96,40
++ hippogryph 6 74,48 Spotted Hippogryph | 2 74,47 78,48 74,51
+= irondwarf 98 124,106 Iron Dwarf Relic, Iron Rune Runemaster
+= ironrunner 27 122,34 Iron Rune Guardian, Iron Rune Stonecaller
+= irondwarf 22 116,42 Iron Rune Guardian, Iron Rune Stonecaller
+= irondwarf 21 138,70 Iron Rune Laborer
+= irondwarf 9 107,42 Iron Rune Guardian, Iron Rune Stonecaller
+= irondwarf 7 130,101 Iron Rune Steelguard, Iron Rune Runemaster
+= ironrunner 5 112,35 Iron Rune Stonecaller, Iron Rune Binder
+= irondwarf 4 125,26 Iron Rune Guardian, Iron Rune Binder
++ brute 3 49,12 Putrid Wight | 3 49,11 47,15
+= murloc 27 8,33 Unstable Mur'ghoul, Mur'ghoul Flesheater
+= murloc 11 9,45 Mur'ghoul Corrupter, Chillmere Coastrunner
++ murloc 5 9,25 Unstable Mur'ghoul, Mur'ghoul Flesheater | 3 9,24 6,22 9,26
++ necromancer 6 9,33 Necrotech | 3 8,33 11,29 7,36
++ necromancer 4 10,44 Necrotech | 3 8,42 10,45
++ rockelemental 31 125,107 Rampaging Earth Elemental | 2 125,108 130,110 128,103 121,104 121,108
+= snobold 25 57,17 Gjalerhorn Scavenger
+= snobold 5 63,19 Gjalerhorn Scavenger
++ treant 29 81,25 Spore | 1 81,25 85,25 78,26 78,23 81,22
+= valkyr 18 94,117 Blood Shade
++ valkyr 13 88,83 Val'kyr Watcher, Val'kyr Overseer | 3 88,81 83,85 93,81 87,84
++ valkyr 11 9,33 Servitor Shade | 2 8,32 11,28 8,36
++ valkyr 5 10,44 Servitor Shade | 2 9,42 10,46
+= valkyr 4 101,120 Blood Shade
+= valkyr 3 10,25 Servitor Shade
+= vargul 51 44,20 Fearsome Horror, Necrolord
+= vargul 33 39,12 Fearsome Horror, Deathless Watcher
++ vargul 18 95,117 Risen Vrykul Ancestor | 2 95,116 89,114 97,122 99,117 94,113
+= vargul 18 29,21 Vrykul Soul
++ vargul 9 50,10 Necrolord, Deathless Watcher | 3 50,9 44,11 48,15 52,7
+= vrykul 70 61,45 Winterskorn Warrior, Winterskorn Tribesman
++ vrykul 63 91,81 Dragonflayer Vrykul, Dragonflayer Fleshripper | 1 90,81 92,75 93,86 86,84 95,79
+= vrykul 40 73,81 Plagued Dragonflayer Tribesman, Plagued Dragonflayer Handler
+= vrykul 35 39,18 Gjalerbron Warrior, Gjalerbron Sleep-Watcher
+= vrykulseer 32 107,59 Winterskorn Spearman, Winterskorn Bonegrinder
++ vrykul 28 114,80 Dragonflayer Warrior, Dragonflayer Rune-Seer | 1 113,80 119,82 108,78 118,76 113,85
+= vrykul 28 63,53 Winterskorn Warrior, Winterskorn Rune-Seer
++ vrykul 17 53,78 Dragonflayer Handler | 2 52,78 51,74 56,76 55,79 50,77
+= vrykul 17 117,58 Winterskorn Defender
+= vrykulseer 14 48,13 Gjalerbron Warrior, Gjalerbron Sleep-Watcher
+= vrykul 8 105,68 Winterskorn Rune-Seer, Winterskorn Spearman
+= vrykul 8 85,86 Dragonflayer Berserker, Dragonflayer Raider
++ vrykul 6 66,101 Dragonflayer Guardian | 2 64,101 67,101
+= vrykul 5 63,40 Winterskorn Woodsman, Winterskorn Warrior
+= vrykulseer 5 42,24 Gjalerbron Rune-Caster, Gjalerbron Warrior
+= vrykul 4 107,80 Dragonflayer Rune-Seer, Dragonflayer Raider
+= vrykul 3 96,76 Dragonflayer Tribesman, Dragonflayer Thane
+= vrykul 3 120,82 Dragonflayer Warrior
++ wargolem 26 138,70 Iron Rune Destroyer | 2 137,72 140,66 135,67 141,71 135,70
++ wargolem 24 124,107 Iron Rune Golem | 2 123,105 125,112 121,108 126,104 125,107
+= wolvar 49 91,55 Howling Wolvar Trainer, Howling Wolvar Shaman
+= wolvar 6 90,47 Howling Wolvar Trainer, Howling Wolvar Lookout
+
+@dragonblight
+= abomination 21 60,18 Angrathar Aberration, Colossal Abomination
++ abomination 11 157,17 Hulking Atrocity | 3 156,16 159,14 157,19 156,14 159,17
+- abomination 7 163,25 Hulking Atrocity
+- abomination 4 79,60 Frigid Abomination Attacker
+- abomination 4 153,65 Tattered Abomination
++ airelemental 7 35,40 Whispering Wind | 3 34,39 37,44 30,39 35,36
+= apparition 31 29,72 Moonrest Highborne
+- apparition 24 57,87 Indu'le Fisherman, Indu'le Warrior
+- apparition 8 63,82 Indu'le Warrior, Indu'le Fisherman
+= apparition 7 21,73 Drained Moonrest Highborne, Moonrest Highborne
++ apparition 6 146,66 Wailing Soul | 2 146,66 144,63
+- apparition 3 64,89 Indu'le Fisherman, Indu'le Mystic
+= crusader 75 123,95 Onslaught Footman, Onslaught Raven Priest
+= crusader 67 154,43 Onslaught Infantry, Onslaught Mason
++ crusader 28 128,24 Onslaught Infantry, Onslaught Mason | 2 127,24 121,20 131,26 125,21 130,23
+= crusader 26 126,103 Onslaught Footman, Onslaught Raven Priest
+= crusader 16 127,89 Onslaught Footman, Onslaught Raven Priest
+= crusader 13 116,99 Onslaught Footman, Onslaught Raven Priest
+= crusader 13 156,48 Onslaught Infantry, Onslaught Scout
+= crusader 4 133,29 Onslaught Infantry, Onslaught Raven Archon
++ deathknight 10 126,24 Onslaught Death Knight | 3 126,23 120,22 131,24 128,27 125,21
++ deathknight 4 157,61 Death Knight Champion | 1 157,60 155,56
++ drake 12 91,84 Azure Drake, Azure Dragon | 2 90,84 85,86 93,87 95,82 92,81
++ drake 8 99,73 Azure Drake, Azure Dragon | 2 98,72 93,74 103,72 98,76
+= drakkari 15 159,18 Tormented Drakkari, Battered Drakkari Berserker
+= drakkari 11 162,27 Tormented Drakkari
+= shadowmage 55 94,83 Focus Wizard, Dragonblight Mage Hunter
++ shadowmage 48 30,82 Focus Wizard, Dragonblight Mage Hunter | 1 30,82 23,80 33,85 33,78 27,79
+- shadowmage 46 19,74 Surge Needle Sorcerer, Moonrest Stalker
+- shadowmage 14 13,69 Dragonblight Mage Hunter, Moonrest Stalker
+- shadowmage 14 44,92 Dragonblight Mage Hunter, Focus Wizard
++ shadowmage 14 60,86 Dragonblight Mage Hunter, Focus Wizard | 1 59,85 61,87
+= shadowmage 13 88,90 Dragonblight Mage Hunter, Focus Wizard
+= shadowmage 7 89,78 Dragonblight Mage Hunter, Focus Wizard
+- shadowmage 5 20,66 Moonrest Stalker, Dragonblight Mage Hunter
+= shadowmage 3 35,84 Moonrest Stalker, Focus Wizard
++ frostgiant 10 105,15 Crystalline Ice Giant | 3 104,16 100,9 108,16 99,13 104,13
+- frostgiant 6 94,17 Crystalline Ice Giant
++ gargoyle 6 57,17 Frenzied Gargoyle | 3 56,15 60,18 57,19
++ geist 41 142,61 Vengeful Geist, Covetous Geist | 1 141,60 141,65 143,56 138,62 144,62
+= geist 18 47,29 Smoldering Geist
+- geist 6 75,57 Frigid Geist
+= ghoul 99 154,65 Hungering Dead, Scourge Siegesmith
++ ghoul 67 93,37 Wastes Scavenger, Wastes Digger | 3 92,38 99,34 97,39 88,37 94,34
+= ghoul 35 150,56 Hungering Dead, Scourge Siegesmith
+= ghoul 20 160,60 Scourge Siegesmith, Hungering Dead
+= ghoul 11 98,32 Wastes Digger
+- ghoul 9 84,33 Wastes Digger
+- ghoul 8 86,43 Wastes Digger, Wastes Scavenger
+- ghoul 3 94,27 Wastes Digger
++ golemling 17 45,36 Raging Flame | 3 44,36 47,32 41,39 44,31 44,39
++ harpy 11 83,14 Coldwind Witch, Coldwind Waste Huntress | 3 81,14 86,16 80,11 83,12 81,17
+- harpy 3 71,7 Coldwind Witch, Coldwind Waste Huntress
++ iceelemental 15 83,15 Crystalline Ice Elemental | 3 83,14 78,11 87,17 79,17 86,13
+- iceelemental 8 95,12 Crystalline Ice Elemental
+- magnataur 5 93,71 Magnataur Youngling, Magnataur Patriarch
+= magnataur 5 110,56 Magnataur Youngling, Magnataur Patriarch
+= magnataur 5 119,35 Magnataur Youngling, Magnataur Patriarch
+= magnataur 5 112,47 Magnataur Youngling, Magnataur Patriarch
+- magnataur 5 93,60 Magnataur Youngling, Magnataur Patriarch
+- magnataur 4 110,75 Magnataur Youngling, Magnataur Alpha
+- magnataur 4 95,48 Magnataur Youngling, Magnataur Patriarch
++ brute 23 146,66 Dreadbone Construct | 2 146,65 143,63 149,65 143,66
+= brute 14 46,30 Smoldering Construct, Smoldering Skeleton
+= brute 13 59,34 Smoldering Skeleton
++ necromancer 15 48,29 Burning Depths Necromancer, Burning Depths Necrolyte | 3 47,29 41,29 46,24 50,33 51,29
++ necromancer 14 75,59 Frigid Necromancer | 3 74,57 74,64 78,55 77,60 71,61
++ necromancer 9 158,17 Decrepit Necromancer | 3 157,16 154,18 160,17 158,19
+- necromancer 9 58,35 Burning Depths Necrolyte
+- necromancer 3 161,28 Decrepit Necromancer
+= nerubian 85 30,46 Anub'ar Slayer, Anub'ar Cultist
+= nerubian 52 31,56 Anub'ar Blightbeast, Anub'ar Underlord
+= nerubian 28 16,60 Anub'ar Ambusher, Anub'ar Dreadweaver
+= nerubian 10 10,54 Anub'ar Ambusher, Anub'ar Dreadweaver
+= nerubian 10 24,50 Anub'ar Slayer
+= nerubian 4 23,59 Anub'ar Ambusher
+= nerubian 3 36,44 Anub'ar Slayer
++ ram 6 146,74 Arctic Ram | 2 145,74 149,69 141,76
++ ram 6 133,47 Arctic Ram | 2 133,47 132,42 131,52
++ stonerevenant 11 116,66 Ice Revenant | 2 116,65 116,69 116,62
++ vargul 4 57,15 Angrathar Necrolord | 3 56,13 57,17
++ wolf 11 156,43 Onslaught Bloodhound | 1 156,42 158,48 154,47 152,39 151,43
++ wolf 6 61,51 Tundra Scavenger | 2 59,50 63,53 63,47
+= wolvar 51 71,77 Snowfall Glade Reaver, Snowfall Glade Wolvar
+= wolvar 34 72,90 Snowfall Glade Reaver, Snowfall Glade Wolvar
+= wolvar 33 162,87 Bloodpaw Warrior, Bloodpaw Shaman
+= wolvar 18 79,87 Snowfall Glade Wolvar, Snowfall Glade Reaver
+= wolvar 12 81,77 Snowfall Glade Reaver, Snowfall Glade Wolvar
+- wolvar 8 111,77 Snowplain Zealot, Snowplain Shaman
+= wolvar 8 66,93 Snowfall Glade Reaver, Snowfall Glade Wolvar
+= wolvar 8 65,74 Snowfall Glade Reaver, Snowfall Glade Wolvar
++ wolvar 8 111,59 Snowplain Zealot, Snowplain Shaman | 2 111,59 107,55
+- wolvar 7 122,35 Snowplain Shaman, Snowplain Zealot
+- wolvar 7 112,50 Snowplain Zealot, Snowplain Shaman
+- wolvar 6 92,73 Snowplain Zealot, Snowplain Shaman
+- wolvar 6 93,64 Snowplain Zealot, Snowplain Shaman
+= wolvar 6 163,95 Bloodpaw Warrior, Bloodpaw Shaman
+- wolvar 5 92,46 Snowplain Zealot, Snowplain Shaman
+= wolvar 3 76,71 Snowfall Glade Wolvar
++ zombie 32 159,61 Risen Wintergarde Mage, Mindless Wight | 1 158,61 164,59 154,64 153,58 162,64
+- zombie 18 148,56 Mindless Wight, Risen Wintergarde Defender
++ zombie 15 161,26 Reanimated Drakkari Tribesman | 3 160,26 160,32 164,23 160,28 162,27
+= zombie 5 165,63 Risen Wintergarde Mage
+= zombie 4 152,63 Risen Wintergarde Mage, Mindless Wight
+- zombie 4 143,61 Risen Gryphon Rider, Risen Gryphon
+- zombie 3 143,49 Risen Wintergarde Defender
+
+@grizzly
+= drakkari 33 134,30 Drakkari Oracle, Ancient Drakkari Warmonger
+= drakkari 31 29,53 Diseased Drakkari, Slaughtered Drakkari
++ drakkari 27 85,39 Drakkari Defender, Drakkari Witch Doctor | 2 85,39 82,34 90,39 79,38 81,41
+= drakkarioracle 24 136,39 Drakkari Oracle, Drakkari Protector
++ drakkarioracle 17 22,90 Drakkari Shaman, Drakkari Warrior | 1 21,89 20,93 25,90 22,86 23,92
+= drakkari 5 23,54 Slaughtered Drakkari, Diseased Drakkari
++ drakkarioracle 5 32,38 Drakkari Plaguebringer | 1 33,37 28,39
+= drakkari 4 35,53 Diseased Drakkari, Slaughtered Drakkari
+= earthen 23 120,31 Earthen Warrior
++ footpad 22 49,49 Silverbrook Trapper | 2 48,49 51,45 51,52 47,45 46,51
+= footpad 20 67,102 Silverbrook Hunter
++ frostsaber 13 133,44 Duskhowl Prowler | 1 133,43 130,39 132,49 129,43 137,46
++ frostsaber 9 122,50 Duskhowl Prowler | 1 121,50 127,49 116,51 124,46 127,52
+= furbolg 37 100,59 Redfang Hunter, Frostpaw Warrior
+= furbolg 28 97,69 Frostpaw Warrior, Redfang Hunter
+= furbolg 18 123,83 Redfang Hunter, Redfang Elder
+= furbolg 8 93,56 Redfang Hunter, Frostpaw Warrior
++ furbolg 6 99,78 Frostpaw Warrior, Frostpaw Shaman | 3 97,77 103,77 100,78
++ goblin 17 28,116 Venture Co. Straggler | 1 28,115 31,120 24,115
++ iceelemental 5 123,102 Iceshard Elemental | 0 121,102 122,97 123,106
+= irondwarf 21 145,92 Iron Rune-Smith, Iron Rune Overseer
++ ironrunner 20 128,19 Iron Rune-Shaper, Iron Thane Argrum | 2 128,18 123,21 132,14 131,18 125,19
+= irondwarf 11 144,83 Iron Rune-Smith, Iron Rune Overseer
+= irondwarf 4 154,90 Iron Rune-Smith
++ ironrunner 4 149,63 Iron Rune-Weaver | 3 148,63
++ ironrunner 4 141,53 Iron Rune-Weaver | 3 140,53
+= ironrunner 4 135,48 Iron Rune-Weaver
++ ironrunner 4 127,41 Iron Rune-Weaver | 3 127,40
++ moth 18 96,40 Fern Feeder Moth | 1 95,39 100,35 95,44 92,37 93,41
++ moth 10 108,54 Fern Feeder Moth | 1 108,53 103,50 107,57 112,54
++ necromancer 8 32,52 Scourge Deathspeaker | 1 32,51
++ threshadon 8 26,57 River Thresher | 2 26,56 24,58
+= vrykulseer 44 53,112 Dragonflayer Flamebinder, Dragonflayer Huscarl
++ vrykul 14 129,19 Rune Reaver | 3 129,18 124,21 133,15 126,19 130,15
+= vrykulseer 10 58,119 Dragonflayer Flamebinder, Dragonflayer Huscarl
+= vrykul 7 46,118 Dragonflayer Huscarl, Dragonflayer Flamebinder
++ vrykul 4 120,26 Rune Reaver | 3 122,24 117,26
+= vrykul 3 125,33 Rune Reaver
++ vrykul 3 119,39 Rune Reaver | 3 118,38
+= zombie 47 32,39 Famished Scourge Troll
+= zombie 7 29,52 Drakkari Plague Spreader
+= zombie 6 27,39 Famished Scourge Troll
+
+@zuldrak
++ abomination 13 50,61 Bloated Abomination | 1 48,61 51,56 51,66 51,63 48,58
++ abomination 8 33,116 Putrid Abomination | 0 33,116 32,111 28,119 36,119
++ abomination 7 25,106 Putrid Abomination | 0 24,107 20,103 27,102 20,110
++ abomination 6 23,120 Putrid Abomination | 0 21,120 26,117 20,123
++ abomination 5 50,74 Bloated Abomination | 1 49,74 49,69 47,78
++ abomination 3 56,99 Rotting Abomination | 1 55,98
+= apparition 32 59,89 Disturbed Soul, Lost Drakkari Spirit
++ apparition 5 80,124 Lost Drakkari Spirit | 1 79,124 84,126 75,122
+= banshee 13 34,88 Banshee Soulclaimer
+= banshee 12 47,87 Banshee Soulclaimer
+= banshee 6 29,93 Banshee Soulclaimer
+= banshee 4 30,79 Banshee Soulclaimer
+= banshee 4 43,94 Banshee Soulclaimer
+= drakkari 40 100,92 Jin'Alai Warrior, Jin'Alai Medicine Man
+= drakkari 36 66,64 Champion of Sseratus, Priest of Sseratus
+= drakkari 35 118,51 Enchanted Tiki Warrior
+= drakkarioracle 34 141,36 Akali Subduer, Gundrak Savage
+= drakkari 31 56,56 Drakkari Skullcrusher, Priest of Sseratus
+= drakkari 29 113,78 Heb'Drakkar Headhunter, Heb'Drakkar Striker
++ drakkari 28 59,107 Drakkari Native, Drakuru Blood Drinker | 1 58,107 62,112 64,104 54,111 55,103
++ drakkarioracle 25 140,48 Gundrak Fire-eater, Gundrak Brute | 3 139,48 143,53 141,42 138,53 144,46
++ drakkarioracle 22 89,53 Priest of Rhunok, Drakkari Bear Trapper | 3 88,52 94,53 86,58 83,50 92,57
++ drakkari 22 54,122 Drakuru Blood Drinker, Drakuru Berserker | 0 53,122 53,127 58,119 53,116 48,120
++ drakkarioracle 16 71,117 Drakkari Water Binder | 1 69,116 71,111 73,120 74,114 65,115
+= drakkarioracle 15 114,103 Har'koan Subduer
++ drakkarioracle 13 99,51 Priest of Rhunok, Drakkari Bear Trapper | 3 99,51 95,56 96,47 103,53 99,54
++ drakkarioracle 13 94,69 Priest of Rhunok | 3 93,71 91,66 96,67 96,70 91,69
+= drakkari 12 147,31 Gundrak Brute, Gundrak Savage
+= drakkari 12 121,73 Heb'Drakkar Striker, Heb'Drakkar Headhunter
++ drakkari 10 40,105 Drakuru Blood Drinker | 0 40,105 35,106 45,104 41,101 36,102
+= drakkarioracle 9 70,54 Priest of Sseratus, Champion of Sseratus
+= drakkari 8 126,49 Enchanted Tiki Warrior, Gundrak Brute
+= drakkari 6 51,105 Drakuru Blood Drinker
+= drakkarioracle 6 58,66 Priest of Sseratus, Champion of Sseratus
+= drakkari 5 95,58 Drakkari Bear Trapper, Priest of Rhunok
+= drakkari 5 118,62 Gundrak Brute, Gundrak Savage
+= drakkarioracle 5 134,35 Gundrak Fire-eater, Gundrak Savage
+= drakkari 4 136,43 Gundrak Savage, Gundrak Fire-eater
++ drakkari 4 69,70 Champion of Sseratus, Priest of Sseratus | 1 69,70 63,70
+= drakkarioracle 4 66,108 Drakkari Water Binder, Drakkari Native
+= drakkari 3 55,115 Drakuru Blood Drinker
+= drakkari 3 141,56 Gundrak Brute, Gundrak Fire-eater
+= geist 41 42,66 Blight Geist, Caged Geist
++ geist 16 59,98 Rampaging Geist | 1 58,97 56,101 61,99 55,95 60,96
+= geist 5 47,75 Blight Geist
++ ghoul 20 59,99 Carrion Eater | 1 58,98 62,101 62,95 55,101 58,102
+= ghoul 17 30,113 Decaying Ghoul
+= ghoul 4 23,117 Decaying Ghoul
+= ghoul 3 27,107 Decaying Ghoul
++ mammoth 13 132,59 Enraged Mammoth | 3 131,59 135,63 136,58 126,58 130,62
+= nerubian 32 98,125 Hath'ar Skimmer, Hath'ar Necromagus
++ nerubian 31 43,68 Flying Fiend | 1 43,67 45,72 42,62 39,65 46,64
+= nerubian 15 102,114 Hath'ar Skimmer, Hath'ar Necromagus
++ nerubian 11 95,102 Hath'ar Broodmaster | 1 94,100 96,105 90,99 97,102 92,97
+= nerubian 10 111,115 Hath'ar Necromagus, Hath'ar Skimmer
++ rockelemental 8 73,90 Mossy Rampager | 1 71,90 73,84 72,95 76,90
++ snobold 30 132,62 Mam'toth Disciple | 3 131,61 137,63 126,63 128,58 136,59
+= snobold 6 134,56 Mam'toth Disciple
+= snobold 5 125,62 Mam'toth Disciple
+= vargul 20 21,91 Vargul Blighthound, Vargul Slayer
+= vargul 13 24,82 Vargul Deathwaker, Vargul Slayer
+= vargul 7 14,89 Vargul Blighthound, Vargul Deathwaker
+= vargul 5 30,76 Vargul Slayer
++ wolvar 4 51,128 Rageclaw Berserker, Rageclaw Primalist | 0 51,128
++ wolvar 4 51,117 Rageclaw Berserker | 0 51,118 48,114
+= zombie 19 21,104 Withered Troll
+= zombie 7 14,101 Withered Troll
++ zombie 4 42,65 Blightblood Troll | 3 40,66 43,63
+= zombie 3 31,104 Withered Troll
+
+@sholazar
+= ghoul 52 127,36 Snowblind Ghoul
+= ghoul 52 135,46 Snowblind Ghoul
+= ghoul 16 119,35 Snowblind Ghoul
+= ghoul 14 136,32 Snowblind Ghoul
+= ghoul 6 141,48 Snowblind Ghoul
+= goblin 46 46,54 Venture Co. Excavator, Venture Co. Ruffian
+= goblin 9 38,54 Venture Co. Excavator, Venture Co. Ruffian
+= gorloc 55 37,97 Sparktouched Oracle, Sparktouched Warrior
+= gorloc 31 66,37 Mistwhisper Warrior, Mistwhisper Oracle
+= gorloc 11 40,90 Sparktouched Oracle, Sparktouched Warrior
++ gorloc 9 89,68 Rainspeaker Warrior, Gorloc Hatchling | 3 88,66 85,71 91,65 88,70 90,67
+= gorloc 7 63,44 Mistwhisper Warrior, Mistwhisper Oracle
+= gorloc 6 72,37 Mistwhisper Warrior, Mistwhisper Oracle
+= gorloc 6 37,103 Sparktouched Warrior
++ harpy 7 128,40 Frosthowl Screecher | 0 126,39 129,35 130,42 125,43
+= harpy 5 135,42 Frosthowl Screecher
++ brute 3 128,54 Monstrous Wight | 0 125,55 131,56
+= necromancer 19 94,45 Cultist Infiltrator
++ necromancer 7 80,38 Cultist Saboteur | 2 79,38
++ ravager 23 115,53 Bonescythe Ravager | 0 114,52 117,58 109,52 112,48 117,55
++ ravager 14 141,61 Bonescythe Ravager | 0 140,61 135,65 138,56 143,65 143,58
++ stag 9 32,85 Longneck Grazer | 0 32,85 37,82 29,81 29,88 35,86
++ stag 6 17,91 Longneck Grazer | 0 16,90 21,91 13,94
+= stormrevenant 7 22,40 Storm Revenant
+= stormrevenant 6 16,50 Storm Revenant
+= stormrevenant 5 28,32 Storm Revenant
+= stormrevenant 3 36,28 Storm Revenant
++ treant 48 116,56 Servant of Freya | 2 116,55 119,60 110,53 114,52 118,57
++ treant 13 80,38 Servant of Freya | 2 80,38 79,35 77,37
++ waterelemental 7 18,47 Aqueous Spirit | 3 17,46 19,42 17,51 16,42
++ waterelemental 6 21,36 Aqueous Spirit | 3 22,35 16,36 21,39
+= wolvar 72 19,105 Frenzyheart Ravager, Frenzyheart Hunter
+= wolvar 25 59,17 Frenzyheart Spearbearer, Frenzyheart Scavenger
+= wolvar 22 21,112 Frenzyheart Hunter, Frenzyheart Ravager
++ wolvar 17 94,90 Frenzyheart Tracker, Frenzyheart Berserker | 3 94,89 89,92 97,85 94,93 93,86
++ zombie 4 134,41 Risen Reaver | 3 132,42 137,39
++ zombie 3 120,34 Risen Reaver | 3 120,32 115,35
+
+@stormpeaks
++ airelemental 16 130,67 Scion of Storm | 2 129,67 134,71 135,66 130,62 127,64
++ airelemental 11 21,64 Stormrider | 2 20,63 22,68 14,62 25,64 17,59
+= apparition 19 132,68 Disturbed Taunka Ancestor
+= earthen 39 24,58 Earthen Defender, Fallen Earthen Defender
++ earthen 28 111,69 Earthen Elite, Earthen Warder | 2 112,69 108,74 108,63 114,72 113,65
++ earthen 25 90,82 Earthen Elite, Earthen Warder | 2 88,82 94,80 93,84 85,80 89,78
++ earthen 6 81,68 Earthen Elite, Earthen Warder | 2 83,67 79,69 82,64
+= earthen 5 33,57 Earthen Stoneguard
+= earthen 5 15,58 Fallen Earthen Defender
+= earthen 3 107,76 Earthen Elite, Earthen Warder
+= gnoll 17 54,145 Savage Hill Scavenger, Savage Hill Brute
+= gnoll 10 44,144 Savage Hill Brute, Savage Hill Scavenger
+= gnoll 9 35,147 Savage Hill Brute, Savage Hill Mystic
++ gnoll 6 53,152 Savage Hill Scavenger | 0 54,152 47,152 57,151
+= gnoll 4 52,139 Savage Hill Scavenger, Savage Hill Mystic
+= goblin 8 72,39 Copperpot Goon
++ goblin 4 61,149 Goblin Sapper | 0 60,149
+= harpy 12 49,114 Frostfeather Witch, Frostfeather Screecher
++ harpy 9 21,122 Frostfeather Witch, Frostfeather Screecher | 1 20,122 25,119 17,120 23,118
++ harpy 8 34,111 Frostfeather Witch, Frostfeather Screecher | 1 33,109 39,110 29,112 35,113
+= irondwarf 28 111,69 Iron Dwarf Assailant, Iron Dwarf Magus
+= ironrunner 28 30,71 Stormforged Artificer
+= irondwarf 22 91,81 Iron Dwarf Assailant
+= ironrunner 20 72,59 Iron Dwarf Magus, Iron Dwarf Assailant
++ irondwarf 18 18,81 Stormforged Champion, Stormforged Magus | 1 17,80 19,75 14,84 14,76 19,84
++ irondwarf 15 24,56 Stormforged Raider | 1 23,55 26,59 28,54 21,58 20,54
++ irondwarf 12 113,85 Stormforged Saboteur | 2 113,85 108,89 114,81 111,87
+= irondwarf 11 17,70 Stormforged Champion, Stormforged Magus
+= irondwarf 6 68,66 Iron Dwarf Assailant, Iron Dwarf Magus
++ irondwarf 6 49,107 Stormforged Tracker | 1 49,107
++ irondwarf 5 19,115 Stormforged Loreseeker, Stormforged Pillager | 1 19,114
+= irondwarf 4 77,55 Iron Dwarf Assailant, Iron Dwarf Magus
+= snobold 16 87,136 Snowblind Devotee
++ snobold 12 69,130 Snowblind Digger | 0 69,130
+= snobold 5 74,141 Snowblind Devotee
++ snobold 3 59,136 Snowblind Digger | 0 58,135 59,140
++ spiderlurker 19 65,127 Crystalweb Weaver, Crystalweb Spitter | 0 65,127 59,126 70,125 62,129 70,129
+= stonerevenant 12 63,105 Icebound Revenant
++ flamerevenant 9 145,99 Seething Revenant | 2 144,100 141,95 149,97 144,95 148,100
+= vrykulseer 19 62,123 Sifreldar Storm Maiden, Sifreldar Runekeeper
+= vrykulmaiden 12 90,113 Brunnhildar Challenger
++ vrykul 8 86,134 Garm Watcher | 0 85,133 84,137 87,136 87,132
+
+@icecrown
++ abomination 26 102,84 Lumbering Atrocity, Umbral Brute | 2 103,83 98,79 106,78 97,86 102,78
++ abomination 16 124,73 Hulking Abomination | 2 125,73 127,79 119,74 126,68 122,78
+- abomination 10 123,83 Pustulent Horror, Hulking Abomination
++ abomination 6 52,80 Chained Abomination | 2 51,80 54,81
+- abomination 5 91,74 Harbinger of Horror
++ abomination 5 101,38 Stitched Brute | 2 101,39 101,34 102,43
+- abomination 5 115,65 Pustulent Horror, Hulking Abomination
+- abomination 4 99,90 Lumbering Atrocity, Umbral Brute
+- abomination 3 77,82 Harbinger of Horror
+= abomination 3 119,73 Hulking Abomination
+= apparition 34 86,36 Fallen Hero's Spirit
++ apparition 19 79,67 Scourge Soulbinder | 2 78,67 78,73 81,62 72,67 83,68
+= apparition 7 71,65 Scourge Soulbinder
+= apparition 6 85,42 Fallen Hero's Spirit
++ crusader 60 10,43 Onslaught Harbor Guard, Onslaught Raven Bishop | 2 10,43 5,37 10,37 11,47 13,44
+= crusader 8 10,35 Onslaught Harbor Guard, Onslaught Paladin
+= crusader 3 13,47 Onslaught Darkweaver
+= deathknight 11 105,80 Death Knight Adept, Death Knight Initiate
+= deathknight 7 99,95 Death Knight Adept, Death Knight Initiate
++ gargoyle 20 105,86 Iceskin Sentry | 2 106,86 106,80 102,89 104,83 107,89
++ gargoyle 6 141,74 Wrathstrike Gargoyle | 0 140,74 137,69 144,76
++ gargoyle 4 106,35 Gargoyle Ambusher | 2 107,34 104,36
+= geist 45 117,56 Scavenging Geist
+= geist 30 121,66 Vicious Geist, Scavenging Geist
+= ghoul 148 114,43 Decomposed Ghoul, Enraged Fleshrender
+- ghoul 35 121,67 Icy Ghoul
++ ghoul 24 52,75 Spiked Ghoul | 2 52,75 50,68 58,74 52,80 56,78
++ ghoul 17 68,30 Restless Lookout | 2 68,29 66,34 67,24 72,28 64,29
+- ghoul 16 101,36 Enraged Fleshrender
+= ghoul 14 116,49 Decomposed Ghoul
+= ghoul 13 60,79 Spiked Ghoul
+= ghoul 6 52,66 Spiked Ghoul
+= ghoul 4 115,36 Decomposed Ghoul
+- ghoul 3 101,43 Enraged Fleshrender
+= ghoul 3 67,37 Restless Lookout
++ brute 67 79,70 Skeletal Reaver, Bone Guard | 2 78,70 83,68 83,73 73,73 79,66
++ brute 22 55,78 Skeletal Constructor | 2 53,78 52,72 58,81 55,74 57,79
++ brute 21 103,86 Skeletal Runesmith | 2 103,85 99,91 102,80 106,84
+- brute 15 86,82 Skeletal Archmage, Glacial Bonelord
+= brute 12 100,36 Skeletal Footsoldier, Bone Sentinel
++ brute 12 109,66 Skeletal Craftsman | 0 109,66
+- brute 11 51,67 Skeletal Constructor
+= brute 7 108,41 Skeletal Footsoldier, Bone Giant
+- brute 6 79,92 Glacial Bonelord
++ brute 6 74,14 Shadow Vault Boneguard | 2 74,13 76,8 71,17
+= necromancer 60 110,10 Dark Zealot, Dark Ritualist
+- necromancer 46 91,24 Cult Researcher, Shadow Channeler
+- necromancer 45 115,44 Frostskull Magus
+= necromancer 35 128,38 Cultist Corrupter, Wyrm Reanimator
++ necromancer 29 122,73 Shadow Adept, Malefic Necromancer | 2 120,73 127,77 120,80 125,71 121,69
++ necromancer 23 75,92 Chosen Zealot, Cultist Acolyte | 2 75,92 82,88 78,89 72,90 78,92
++ necromancer 21 94,46 Bitter Initiate | 2 94,45 91,48 97,44 92,46
+- necromancer 19 83,77 Cultist Shard Watcher, Necrotic Webspinner
+- necromancer 15 123,33 Cultist Corrupter, Wyrm Reanimator
++ necromancer 12 134,43 Cultist Corrupter, Wyrm Reanimator | 2 133,42 129,43 135,45 133,45 134,41
+- necromancer 11 98,25 Cult Blackguard, Cult Taskmaster
+- necromancer 5 93,90 Necrotic Webspinner
+- necromancer 5 114,37 Frostskull Magus
+= necromancer 3 115,70 Malefic Necromancer, Shadow Adept
+- necromancer 3 134,14 Gormok Zealot
++ nerubian 18 99,103 Faceless Lurker | 2 99,103 93,102 103,99 96,106 103,103
+= nerubian 16 139,68 Forgotten Depths High Priest, Forgotten Depths Underking
++ nerubian 16 152,88 Forgotten Depths Slayer | 0 152,87 152,93 151,82 149,87 153,85
+- nerubian 7 141,77 Forgotten Depths Underking, Forgotten Depths High Priest
+= nerubian 5 139,60 Forgotten Depths Underking, Forgotten Depths High Priest
+= valkyr 11 98,63 Val'kyr Taskmistress
+= vargul 31 99,57 Ymirheim Chosen Warrior, Ymirjar Element Shaper
+= vargul 25 104,67 Ymirheim Chosen Warrior, Ymirjar Element Shaper
++ vargul 11 123,35 Vrykul Necrolord | 2 124,35 118,33 128,32 122,31 124,38
++ vargul 9 56,29 Valhalas Vargul | 2 57,28 49,25 54,26 56,31 59,28
+= vargul 8 93,60 Ymirjar Element Shaper, Ymirheim Chosen Warrior
+= vargul 6 106,53 Ymirheim Defender, Ymirheim Chosen Warrior
+- vargul 5 51,18 Valhalas Vargul
+- vargul 4 131,42 Vrykul Necrolord
+= vrykul 47 48,36 Jotunheim Warrior, Njorndar Proto-Drake
+= vrykul 30 65,14 Mjordin Combatant, Jotunheim Warrior
+= vrykul 29 52,21 Jotunheim Warrior, Njorndar Spear-Sister
+= vrykul 18 45,47 Jotunheim Warrior, Jotunheim Sleep-Watcher
+- vrykul 17 36,61 Jotunheim Warrior, Jotunheim Sleep-Watcher
++ vrykul 14 26,62 Jotunheim Warrior | 2 26,63 27,57 22,65 30,61 30,65
+= vrykul 5 48,27 Jotunheim Warrior, Njorndar Spear-Sister
++ vulture 12 55,77 Scourgebeak Fleshripper | 2 56,76 50,74 61,80 52,80 55,72
++ vulture 7 110,69 Plagued Fiend | 2 109,67 112,69 109,70 107,69
++ wargolem 8 94,45 Aldur'thar Sentry | 2 94,44
++ waterelemental 12 51,40 Water Terror | 0 51,39 50,42
+- zombie 38 120,69 Risen Alliance Soldier, Undying Minion
+= zombie 34 141,76 Reanimated Crusader
++ zombie 14 62,82 Risen Soldier | 2 62,81
+- zombie 4 125,75 Undying Minion
+- zombie 4 124,65 Risen Alliance Soldier
+
+@crystalsong
+= apparition 14 139,69 Shandaral Druid Spirit
+= apparition 10 126,72 Shandaral Druid Spirit
+= apparition 9 122,57 Shandaral Druid Spirit, Shandaral Hunter Spirit
++ apparition 8 73,34 Lost Shandaral Spirit | 2 72,34 75,30
+= apparition 7 148,63 Shandaral Druid Spirit, Shandaral Hunter Spirit
++ apparition 5 57,59 Lost Shandaral Spirit | 2 56,60 56,55 59,60
++ apparition 3 156,60 Shandaral Hunter Spirit | 2 154,58 155,63
++ apparition 3 68,44 Lost Shandaral Spirit | 2 66,44 69,41
++ dryad 4 97,56 Unbound Dryad | 2 98,53 94,57
++ dryad 3 117,67 Unbound Dryad | 2 119,65 115,69
++ dryad 3 126,80 Unbound Dryad | 2 126,80 122,81
+= brute 6 59,63 Skeletal Woodcutter
+= satyr 9 134,58 Unbound Corrupter, Unbound Trickster
+= satyr 7 147,53 Unbound Corrupter, Unbound Trickster
+
+@wintergrasp
++ apparition 8 56,52 Glacial Spirit | 2 56,51 56,57 57,46 53,54
++ apparition 5 66,68 Glacial Spirit | 2 66,66 69,70 62,66
++ apparition 5 117,67 Glacial Spirit | 2 117,66 121,62 112,67
++ apparition 4 91,64 Glacial Spirit | 2 91,62 86,63
++ apparition 4 45,23 Glacial Spirit | 2 44,22 50,24
++ apparition 4 33,50 Glacial Spirit | 2 32,51 32,46
++ apparition 4 129,53 Glacial Spirit | 2 129,55 133,52
++ apparition 4 142,48 Glacial Spirit | 2 140,49 144,45
++ apparition 3 44,61 Glacial Spirit | 2 43,62 41,58
++ apparition 3 106,63 Glacial Spirit | 2 105,62 100,61
++ apparition 3 55,64 Glacial Spirit | 2 55,63 52,61

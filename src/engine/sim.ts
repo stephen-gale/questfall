@@ -1520,14 +1520,17 @@ function die(s: State, ev: GameEvent[]) {
   ev.push({ type: 'die', pos: { ...s.corpse } });
 }
 
+/** Where a ghost rises: the zone's graveyard nearest the corpse (wayside.ts), or where you land if it has none. */
+export const graveyardFor = (z: Zone, by: Vec): Vec => (z.graveyards ?? []).reduce<Vec | undefined>((b, g) => (!b || len(sub(g.at, by)) < len(sub(b, by)) ? g.at : b), undefined) ?? z.flight.land;
+
 /** Fallen or a ghost: the world goes on about you (they walk home, camps keep), but nothing sees you. Fallen, Release
- *  Spirit puts you at the zone's graveyard; a ghost runs (faster than you do) and, within reach of the corpse, comes
+ *  Spirit puts you at the nearest graveyard; a ghost runs (faster than you do) and, within reach of the corpse, comes
  *  back to life where it stands. */
 function fallen(s: State, input: Input, ev: GameEvent[]) {
   const p = s.player;
   s.corpse ??= { ...p.pos };
   if (s.phase === 'dead' && input.release) {
-    const z = zone(s.worldSeed), to = z.kind === 'town' ? { ...townOf(s).hearth } : s.rift?.on ? { ...s.rift.at } : { ...z.flight.land }; // (in a rift: where you stepped out)
+    const z = zone(s.worldSeed), to = z.kind === 'town' ? { ...townOf(s).hearth } : s.rift?.on ? { ...s.rift.at } : { ...graveyardFor(z, s.corpse) }; // (in a rift: where you stepped out)
     collide(s.worldSeed, to, PLAYER.radius);
     s.enemies = s.enemies.filter(e => e.camp !== RIVAL_CAMP || !alive(e)); // (the rival who did it moves on: no camping your corpse)
     ev.push({ type: 'release', from: { ...p.pos }, to: { ...to } });
