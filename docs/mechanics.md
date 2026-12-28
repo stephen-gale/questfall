@@ -3550,22 +3550,44 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Loatheb (Naxxramas) | Brimstone Staff (staff), The Eye of Nerub (spear) |
 | Sapphiron (Naxxramas) | The Face of Death (shield), Claw of the Frost Wyrm (fist weapon) |
 | Kel'Thuzad (Naxxramas) | Gressil, Dawn of Ruin (one-handed sword), Kingsfall (dagger), Might of Menethil (two-handed mace), Nerubian Slavemaker (crossbow), Soulseeker (staff), Hammer of the Twisting Nether (one-handed mace), Doomfinger (wand), The Hungering Cold (one-handed sword) |
-| Vazruden the Herald (Hellfire Ramparts) | Hellreaver (spear), Feltooth Eviscerator (dagger), Blood Knight Defender (shield), Crystalfire Staff (staff) |
-| Keli'dan the Breaker (The Blood Furnace) | Warsong Howling Axe (two-handed axe), Adamantine Repeater (crossbow), The Willbreaker (one-handed sword), Diamond-Core Sledgemace (one-handed mace), Legion Blunderbuss (gun) |
-| Quagmirran (The Slave Pens) | Bleeding Hollow Warhammer (one-handed mace), Phosphorescent Blade (one-handed sword), Calming Spore Reed (wand), Coilfang Needler (crossbow) |
-| The Black Stalker (The Underbog) | The Stalker's Fangs (dagger), The Black Stalk (wand), Endbringer (two-handed sword), Stormshield of Renewal (shield), Boggspine Knuckles (fist weapon) |
-| Nexus-Prince Shaffar (Mana-Tombs) | Ethereal Warp-Bow (bow), Grand Scepter of the Nexus-Kings (staff), Warp-Storm Warblade (one-handed sword), Twinblade of Mastery (dagger), Creepjacker (fist weapon) |
-| Exarch Maladaar (Auchenai Crypts) | Ironstaff of Regeneration (staff), The Harvester of Souls (one-handed axe), Shaarde the Lesser (one-handed sword), Claw of the Watcher (fist weapon) |
-| Epoch Hunter (Old Hillsbrad Foothills) | Time-Shifted Dagger (dagger), Reaver of the Infinites (two-handed axe), Bloodskull Destroyer (one-handed mace), Amani Venom-Axe (one-handed axe) |
-| Talon King Ikiss (Sethekk Halls) | Crow Wing Reaper (two-handed axe), Terokk's Nightmace (one-handed mace), Terokk's Shadowstaff (staff), Talon of Anzu (dagger), The Boomstick (gun) |
-| Murmur (Shadow Labyrinth) | Greatsword of Horrid Dreams (one-handed sword), Silvermoon Crest Shield (shield), Whispering Blade of Slaying (dagger), Wand of the Netherwing (wand), Wrathfire Hand-Cannon (gun) |
-| Warchief Kargath Bladefist (The Shattered Halls) | Nexus Torch (wand), Firemaul of Destruction (two-handed mace), Skyfire Hawk-Bow (bow), Runesong Dagger (dagger), Demonblood Eviscerator (fist weapon) |
-| Warlord Kalithresh (The Steamvault) | Wrathtide Longbow (bow), Serpentcrest Life-Staff (staff), Recoilless Rocket Ripper X-54 (gun) |
-| Aeonus (The Black Morass) | Bloodfire Greatstaff (staff), Latro's Shifting Sword (one-handed sword), Quantum Blade (two-handed sword), Melmorta's Twilight Longbow (bow) |
-| Pathaleon the Calculator (The Mechanar) | Edge of the Cosmos (one-handed sword), The Sun Eater (one-handed sword), Plasma Rat's Hyper-Scythe (spear), Stellaris (one-handed axe), Telescopic Sharprifle (gun) |
-| Warp Splinter (The Botanica) | Warpstaff of Arcanum (staff), Greatsword of Forlorn Visions (two-handed sword), Warp Splinter's Thorn (dagger), Aegis of the Sunbird (shield), Stormreaver Warblades (fist weapon) |
-| Harbinger Skyriss (The Arcatraz) | Hungering Spineripper (dagger), Nether Core's Control Rod (wand), Emberhawk Crossbow (crossbow), Warmaul of Infused Light (two-handed mace), Reflex Blades (fist weapon) |
-| Kael'thas Sunstrider (Magisters' Terrace) | Sun-Forged Cleaver (one-handed axe), Jaded Crystal Dagger (dagger), Battle-Mace of the High Priestess (one-handed mace) |
+| Watchkeeper Gargolmar (Hellfire Ramparts) | Blood Knight Defender (shield) |
+| Omor the Unscarred (Hellfire Ramparts) | Crystalfire Staff (staff) |
+| Vazruden the Herald (Hellfire Ramparts) | Hellreaver (spear), Feltooth Eviscerator (dagger) |
+| The Maker (The Blood Furnace) | Diamond-Core Sledgemace (one-handed mace) |
+| Broggok (The Blood Furnace) | Legion Blunderbuss (gun) |
+| Keli'dan the Breaker (The Blood Furnace) | Warsong Howling Axe (two-handed axe), Adamantine Repeater (crossbow), The Willbreaker (one-handed sword) |
+| Rokmar the Crackler (The Slave Pens) | Calming Spore Reed (wand), Coilfang Needler (crossbow) |
+| Quagmirran (The Slave Pens) | Bleeding Hollow Warhammer (one-handed mace), Phosphorescent Blade (one-handed sword) |
+| Hungarfen (The Underbog) | Boggspine Knuckles (fist weapon) |
+| The Black Stalker (The Underbog) | The Stalker's Fangs (dagger), The Black Stalk (wand), Endbringer (two-handed sword), Stormshield of Renewal (shield) |
+| Pandemonius (Mana-Tombs) | Twinblade of Mastery (dagger), Creepjacker (fist weapon) |
+| Nexus-Prince Shaffar (Mana-Tombs) | Ethereal Warp-Bow (bow), Grand Scepter of the Nexus-Kings (staff), Warp-Storm Warblade (one-handed sword) |
+| Shirrak the Dead Watcher (Auchenai Crypts) | Shaarde the Lesser (one-handed sword), Claw of the Watcher (fist weapon) |
+| Exarch Maladaar (Auchenai Crypts) | Ironstaff of Regeneration (staff), The Harvester of Souls (one-handed axe) |
+| Lieutenant Drake (Old Hillsbrad Foothills) | Bloodskull Destroyer (one-handed mace) |
+| Captain Skarloc (Old Hillsbrad Foothills) | Amani Venom-Axe (one-handed axe) |
+| Epoch Hunter (Old Hillsbrad Foothills) | Time-Shifted Dagger (dagger), Reaver of the Infinites (two-handed axe) |
+| Anzu (Sethekk Halls) | Talon of Anzu (dagger), The Boomstick (gun) |
+| Talon King Ikiss (Sethekk Halls) | Crow Wing Reaper (two-handed axe), Terokk's Nightmace (one-handed mace), Terokk's Shadowstaff (staff) |
+| Blackheart the Inciter (Shadow Labyrinth) | Wand of the Netherwing (wand) |
+| Grandmaster Vorpil (Shadow Labyrinth) | Wrathfire Hand-Cannon (gun) |
+| Murmur (Shadow Labyrinth) | Greatsword of Horrid Dreams (one-handed sword), Silvermoon Crest Shield (shield), Whispering Blade of Slaying (dagger) |
+| Warbringer O'mrogg (The Shattered Halls) | Firemaul of Destruction (two-handed mace), Skyfire Hawk-Bow (bow), Runesong Dagger (dagger) |
+| Warchief Kargath Bladefist (The Shattered Halls) | Nexus Torch (wand), Demonblood Eviscerator (fist weapon) |
+| Mekgineer Steamrigger (The Steamvault) | Serpentcrest Life-Staff (staff), Recoilless Rocket Ripper X-54 (gun) |
+| Warlord Kalithresh (The Steamvault) | Wrathtide Longbow (bow) |
+| Chrono Lord Deja (The Black Morass) | Melmorta's Twilight Longbow (bow) |
+| Aeonus (The Black Morass) | Bloodfire Greatstaff (staff), Latro's Shifting Sword (one-handed sword), Quantum Blade (two-handed sword) |
+| Mechano-Lord Capacitus (The Mechanar) | Plasma Rat's Hyper-Scythe (spear) |
+| Nethermancer Sepethrea (The Mechanar) | Stellaris (one-handed axe) |
+| Pathaleon the Calculator (The Mechanar) | Edge of the Cosmos (one-handed sword), The Sun Eater (one-handed sword), Telescopic Sharprifle (gun) |
+| High Botanist Freywinn (The Botanica) | Aegis of the Sunbird (shield), Stormreaver Warblades (fist weapon) |
+| Warp Splinter (The Botanica) | Warpstaff of Arcanum (staff), Greatsword of Forlorn Visions (two-handed sword), Warp Splinter's Thorn (dagger) |
+| Dalliah the Doomsayer (The Arcatraz) | Nether Core's Control Rod (wand), Reflex Blades (fist weapon) |
+| Wrath-Scryer Soccothrates (The Arcatraz) | Emberhawk Crossbow (crossbow), Warmaul of Infused Light (two-handed mace) |
+| Harbinger Skyriss (The Arcatraz) | Hungering Spineripper (dagger) |
+| Selin Fireheart (Magisters' Terrace) | Jaded Crystal Dagger (dagger) |
+| Kael'thas Sunstrider (Magisters' Terrace) | Sun-Forged Cleaver (one-handed axe), Battle-Mace of the High Priestess (one-handed mace) |
 | Moroes (Karazhan) | Emerald Ripper (dagger) |
 | Attumen the Huntsman (Karazhan) | Steelhawk Crossbow (crossbow) |
 | Maiden of Virtue (Karazhan) | Shard of the Virtuous (one-handed mace) |
@@ -4903,6 +4925,47 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Maleki the Pallid | 850 | 19 | 1.05 s | 60 | One of Stratholme Service Entrance's bosses: **Frostbolt**, **Ice Tomb**, **Drain Life**. Blows can't be interrupted |
 | Magistrate Barthilas | 1250 | 28 | 1.4 s | 60 | One of Stratholme Service Entrance's bosses: **Draining Blow**, **Crowd Pummel**, **Furious Anger**. Blows can't be interrupted |
 | Ramstein the Gorger | 1250 | 28 | 1.4 s | 60 | One of Stratholme Service Entrance's bosses: **Trample**, **Knockout**, **Flurry**. Blows can't be interrupted |
+| Watchkeeper Gargolmar | 1150 | 24 | 1.1 s | 60 | One of Hellfire Ramparts's bosses: **Mortal Wound**, **Surge**, **Retaliation**. Blows can't be interrupted |
+| Omor the Unscarred | 1250 | 28 | 1.4 s | 60 | One of Hellfire Ramparts's bosses: **Shadow Bolt**, **Treacherous Aura**, **Shadow Whip**, **Summon Fiendish Hound**. Blows can't be interrupted |
+| The Maker | 1250 | 28 | 1.4 s | 60 | One of The Blood Furnace's bosses: **Exploding Beaker**, **Acid Spray**, **Domination**. Blows can't be interrupted |
+| Broggok | 1250 | 28 | 1.4 s | 60 | One of The Blood Furnace's bosses: **Poison Cloud**, **Poison Bolt**, **Slime Spray**. Blows can't be interrupted |
+| Grand Warlock Nethekurse | 850 | 19 | 1.05 s | 60 | One of The Shattered Halls's bosses: **Death Coil**, **Shadow Fissure**, **Dark Spin**. Blows can't be interrupted |
+| Blood Guard Porung | 1150 | 24 | 1.1 s | 60 | One of The Shattered Halls's bosses: **Cleave**, **Charge**. Blows can't be interrupted |
+| Warbringer O'mrogg | 1250 | 28 | 1.4 s | 60 | One of The Shattered Halls's bosses: **Blast Wave**, **Thunderclap**, **Beatdown**, **Burning Maul**. Blows can't be interrupted |
+| Mennu the Betrayer | 1150 | 24 | 1.1 s | 60 | One of The Slave Pens's bosses: **Lightning Bolt**, **Corrupted Nova Totem**, **Mennu's Healing Ward**. Blows can't be interrupted |
+| Rokmar the Crackler | 1150 | 25 | 1.2 s | 60 | One of The Slave Pens's bosses: **Grievous Wound**, **Water Spit**, **Frenzy**. Blows can't be interrupted |
+| Hungarfen | 1250 | 28 | 1.4 s | 60 | One of The Underbog's bosses: **Foul Spores**, **Acid Geyser**, **Slam**. Blows can't be interrupted |
+| Ghaz'an | 1300 | 26 | 1.1 s | 60 | One of The Underbog's bosses: **Acid Breath**, **Acid Spit**, **Tail Sweep**, **Enrage**. Blows can't be interrupted |
+| Swamplord Musel'ek | 1150 | 24 | 1.1 s | 60 | One of The Underbog's bosses: **Aimed Shot**, **Multi-Shot**, **Knock Away**. Blows can't be interrupted |
+| Hydromancer Thespia | 1150 | 25 | 1.2 s | 60 | One of The Steamvault's bosses: **Lightning Cloud**, **Lung Burst**. Blows can't be interrupted |
+| Mekgineer Steamrigger | 1150 | 24 | 1.15 s | 60 | One of The Steamvault's bosses: **Saw Blade**, **Super Shrink Ray**, **Electrified Net**, **Summon Steamrigger Mechanics**. Blows can't be interrupted |
+| Pandemonius | 1250 | 28 | 1.4 s | 60 | One of Mana-Tombs's bosses: **Void Blast**, **Dark Shell**. Blows can't be interrupted |
+| Tavarok | 1250 | 28 | 1.4 s | 60 | One of Mana-Tombs's bosses: **Earthquake**, **Arcing Smash**, **Crystal Prison**. Blows can't be interrupted |
+| Yor | 1300 | 26 | 1.1 s | 60 | One of Mana-Tombs's bosses: **Double Breath**, **Stomp**. Blows can't be interrupted |
+| Shirrak the Dead Watcher | 1250 | 28 | 1.4 s | 60 | One of Auchenai Crypts's bosses: **Focus Fire**, **Attract Magic**, **Carnivorous Bite**. Blows can't be interrupted |
+| Darkweaver Syth | 1150 | 25 | 1.2 s | 60 | One of Sethekk Halls's bosses: **Chain Lightning**, **Flame Shock**, **Shadow Shock**. Blows can't be interrupted |
+| Anzu | 1150 | 25 | 1.2 s | 60 | One of Sethekk Halls's bosses: **Paralyzing Screech**, **Flesh Rip**, **Spell Bomb**, **Summon Brood of Anzu**. Blows can't be interrupted |
+| Ambassador Hellmaw | 1250 | 28 | 1.4 s | 60 | One of Shadow Labyrinth's bosses: **Corrosive Acid**, **Fear**, **Strike**. Blows can't be interrupted |
+| Blackheart the Inciter | 1250 | 28 | 1.4 s | 60 | One of Shadow Labyrinth's bosses: **Charge**, **War Stomp**, **Incite Chaos**. Blows can't be interrupted |
+| Grandmaster Vorpil | 850 | 19 | 1.05 s | 60 | One of Shadow Labyrinth's bosses: **Rain of Fire**, **Shadow Bolt Volley**, **Summon Void Traveler**. Blows can't be interrupted |
+| Lieutenant Drake | 1150 | 24 | 1.1 s | 60 | One of Old Hillsbrad Foothills's bosses: **Mortal Strike**, **Whirlwind**, **Frightening Shout**. Blows can't be interrupted |
+| Captain Skarloc | 1150 | 24 | 1.1 s | 60 | One of Old Hillsbrad Foothills's bosses: **Consecration**, **Holy Light**, **Hammer of Justice**. Blows can't be interrupted |
+| Chrono Lord Deja | 1150 | 25 | 1.2 s | 60 | One of The Black Morass's bosses: **Arcane Blast**, **Arcane Discharge**, **Time Lapse**. Blows can't be interrupted |
+| Temporus | 1250 | 28 | 1.4 s | 60 | One of The Black Morass's bosses: **Mortal Wound**, **Wing Buffet**, **Hasten**. Blows can't be interrupted |
+| Gatewatcher Gyro-Kill | 1250 | 28 | 1.4 s | 60 | One of The Mechanar's bosses: **Saw Blade**, **Stream of Machine Fluid**, **Shadow Power**. Blows can't be interrupted |
+| Gatewatcher Iron-Hand | 1250 | 28 | 1.4 s | 60 | One of The Mechanar's bosses: **Hammer Punch**, **Jackhammer**, **Stream of Machine Fluid**. Blows can't be interrupted |
+| Mechano-Lord Capacitus | 1150 | 24 | 1.15 s | 60 | One of The Mechanar's bosses: **Head Crack**, **Nether Charge**, **Polarity Shift**. Blows can't be interrupted |
+| Nethermancer Sepethrea | 850 | 19 | 1.05 s | 60 | One of The Mechanar's bosses: **Frost Attack**, **Dragon's Breath**, **Summon Raging Flames**. Blows can't be interrupted |
+| Commander Sarannis | 1150 | 24 | 1.1 s | 60 | One of The Botanica's bosses: **Arcane Devastation**, **Arcane Resonance**, **Summon Reinforcements**. Blows can't be interrupted |
+| High Botanist Freywinn | 850 | 19 | 1.05 s | 60 | One of The Botanica's bosses: **Tranquility**, **Tree Form**, **Plant Seedlings**. Blows can't be interrupted |
+| Thorngrin the Tender | 1150 | 25 | 1.2 s | 60 | One of The Botanica's bosses: **Hellfire**, **Sacrifice**, **Enrage**. Blows can't be interrupted |
+| Laj | 1150 | 25 | 1.2 s | 60 | One of The Botanica's bosses: **Allergic Reaction**, **Lash**, **Summon Thorn Lasher**. Blows can't be interrupted |
+| Zereketh the Unbound | 1150 | 25 | 1.2 s | 60 | One of The Arcatraz's bosses: **Shadow Nova**, **Seed of Corruption**, **Void Zone**. Blows can't be interrupted |
+| Dalliah the Doomsayer | 1250 | 28 | 1.4 s | 60 | One of The Arcatraz's bosses: **Whirlwind**, **Shadow Wave**, **Heal**. Blows can't be interrupted |
+| Wrath-Scryer Soccothrates | 1250 | 28 | 1.4 s | 60 | One of The Arcatraz's bosses: **Charge**, **Felfire Shock**, **Knock Away**. Blows can't be interrupted |
+| Selin Fireheart | 1150 | 24 | 1.1 s | 60 | One of Magisters' Terrace's bosses: **Fel Explosion**, **Drain Life**, **Mana Rage**. Blows can't be interrupted |
+| Vexallus | 1150 | 25 | 1.2 s | 60 | One of Magisters' Terrace's bosses: **Chain Lightning**, **Arcane Shock**, **Overload**, **Summon Pure Energy**. Blows can't be interrupted |
+| Priestess Delrissa | 1250 | 28 | 1.4 s | 60 | One of Magisters' Terrace's bosses: **Shadow Word: Pain**, **Flash Heal**, **Psychic Scream**. Blows can't be interrupted |
 | Nefarian | 2800 | 40 | 1.35 s | 60 | Blackwing Lair's guardian: **Shadow Flame**, **Bellowing Roar**, **Veil of Shadow**, **The Bone Constructs** (4 run in at 20% health). Blows can't be interrupted |
 | Onyxia | 2700 | 39 | 1.35 s | 60 | Onyxia's Lair's guardian: **Deep Breath**, **Wing Buffet**, **Bellowing Roar**, **Onyxian Whelps** (6 run in at 65%, 40% health). Blows can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |

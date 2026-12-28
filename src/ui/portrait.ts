@@ -4,6 +4,7 @@ import type { ClassId, GearSlot, Item, Style } from '../engine/loot';
 // background), made when the Character screen opens and thrown away when it closes. The game isn't drawing then, so a
 // second small renderer costs little.
 import * as THREE from 'three';
+import { heroOf } from './physique';
 import { quickShaders } from './gfx';
 import { loop, freeFigure, makeFigure, type ModelKey } from './models';
 import { propGroup } from './world';
@@ -243,7 +244,9 @@ export class TargetFace {
     f.root.rotation.y = 0.45; this.scene.add(f.root);
     if (f.actions[idle]) loop(f, idle, 0);
     f.mixer.update(0.3); f.root.updateMatrixWorld(true);
-    this.fig = f;
+    this.fig = f; this.acc = 1; this.left = PORTRAIT.redraws;
+    this.camera.zoom = heroOf(f.key) ? 0.72 : 1; this.camera.updateProjectionMatrix(); // (room for a hat)
+    if (heroOf(f.key)) { frameHead(f, this.camera); f.redressed = () => { f.root.updateMatrixWorld(true); frameHead(f, this.camera); this.acc = 1; this.left = 2; }; return; } // (somebody on a player's figure, dressed piece by piece)
     // Framed on its head (its head bone), from in front of it and a little above: upright ones their head and shoulders,
     // beasts a little more of them; without a head bone, its top third.
     const box = new THREE.Box3().setFromObject(f.body, true), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
@@ -255,7 +258,6 @@ export class TargetFace {
     const dist = span / 2 / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)), turn = f.root.rotation.y - 0.25;
     this.camera.position.set(at.x + Math.sin(turn) * dist, at.y + dist * 0.18, at.z + Math.cos(turn) * dist);
     this.camera.lookAt(at);
-    this.acc = 1; this.left = PORTRAIT.redraws;
   }
 
   /** Called every frame while a target is shown: a still picture, drawn when it's new (and while its textures load). */

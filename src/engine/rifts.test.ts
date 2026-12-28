@@ -165,13 +165,13 @@ describe('the dungeons and raids', () => {
     expect(found).toBe(1);
   });
 
-  it('steps you in at its way in, its boss in his room already, the arrow on him', () => {
+  it('steps you in at its way in, its bosses in their rooms already, the arrow on one of them', () => {
     const { state: s, events } = enter(atStone(), 'ramparts');
     expect(s.rift).toMatchObject({ id: 'ramparts', on: true });
     expect(hereKind(s)).toBe(s.rift!.zone); expect(isRift(s.rift!.zone)).toBe(true);
     expect(s.player.pos).toEqual(s.rift!.at);
     expect(events.map(e => e.type)).toEqual(['riftIn', 'flew']);
-    expect(s.boss).toBeNull(); expect(questWay(s)!.target).toEqual(bossRoom(zone(s.worldSeed)));
+    expect(s.boss).toBeNull(); const at = questWay(s)!.target; expect([bossRoom(zone(s.worldSeed)), ...zone(s.worldSeed).camps.filter(c => c.boss)].some(c => Math.hypot(c.x - at.x, c.z - at.z) < 1)).toBe(true);
     expect(enter(atStone(), 'in').state.rift).toBeUndefined(); // (none to go on with)
   });
 

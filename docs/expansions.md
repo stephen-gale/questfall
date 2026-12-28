@@ -61,6 +61,8 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 | What happened | Why | Now |
 |---|---|---|
 | Five Outland mobs wrong after passing a check | They were checked on a sheet of thumbnails | A large picture each, front view too; outline, stance, every limb counted, horns and plates by which way they point |
+| The cow's head, and most of the critters, wrong after "matches" verdicts (Steve: "Double check all against more references and census") | Ours were judged at a few pixels, against one screenshot each; and one look was taken for each name, though WoW gives many several | WoW's own model by **every** display id a name has (`docs/critters.md` says where), set large beside ours from the front, side, behind and above |
+| Two kinds of critter missing | A zone of the old world was counted from the old game's list only, and only what WoW files as a critter | Count each zone in the latest tables as well, by what the creature is and not only its type |
 | Landmarks right in the render, wrong in the game | The zone's light and colours change them | Compared in the game |
 | Telaar repainted and worse | The new one was only set beside WoW, not beside the old | Old, new and WoW side by side: a repaint never loses detail |
 | Raids, props and rooms made up | No source was looked for | Pictures, then a recorded run, for each room; otherwise ask |
@@ -137,6 +139,8 @@ And find the sources:
 **A dungeon** also: every room with things of its own, each boss in his own room fighting his own way with only the helpers WoW gives him, his picture, loot and lore, its level and place on the road, and beaten by every class in the set before (`BOSS_EASE`).
 
 **A city** also: everything in `capitals.test.ts` and `pact.test.ts`; the trainers' buildings the same as in the others.
+
+**Somebody of a playable people** (a villain, a leader, a boss) is dressed piece by piece from his picture, never his kind's body in other colours: his hat, hood, mask, tabard, shoulders and bare arms each go down on the list and are looked for on ours. The first 491 villains passed with "hats and tabards missing" noted as strays; 160 of them had lost what they're known by.
 
 **A mob** also: material, voice, gait, idle habits, `HOOFED` or `ALOFT` if it is, at most about 4,500 triangles, beside its picture in the game, and no two lookalikes side by side.
 

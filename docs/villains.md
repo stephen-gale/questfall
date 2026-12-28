@@ -11,6 +11,11 @@ mobs, one boss each and the rare elites; the few hundred one-of-a-kind enemies t
 
 Who's on WoW's list but not here, and why, is under the table. The list itself (`scripts/villains/census.txt`) is every one-of-a-kind enemy with a place in the open world that a quest asks you to kill or to take something from, out of cmangos's tables.
 
+## Their clothes
+
+Those of a playable people (148) stand on the players' own figure of that people and sex, dressed piece by piece as in WoW's picture: `scripts/villains/people.txt`, a line each, made into `src/ui/villainPeople.ts` by `people.py`. A piece is any shape the players' armour already has, any class's, or a boss's own (a pirate's hat, a farmer's, a blindfold), repainted in three colours (`src/ui/repaint.ts`), or bare skin, or plain cloth in a colour of its own; so nobody needs a model of their own. How they're dressed: `src/ui/costume.ts` (fetched first, then a piece or two a frame, so nothing stutters). They move as the class they're dressed as does (`waysOfPerson`), and keep their kind's fight.
+To see any beside a picture: `window.gear.hero({ cls, race, sex, person, worn: {} })` in `gear.html`. What's still short of WoW: Humans have no beards, gowns no bare waists.
+
 <!-- the table: made by scripts/villains/make.py -->
 
 | Zone | Villain | Quest | Proof | Stands on | Spot in WoW |

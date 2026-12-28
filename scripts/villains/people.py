@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""The clothes of the named villains who are of a playable people, out of people.txt, as src/ui/villainPeople.ts (docs/villains.md, Their clothes).
+
+    python3 scripts/villains/people.py          writes it
+    python3 scripts/villains/people.py json     prints them, for a sheet beside WoW's pictures"""
+import json
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+SUIT = ('chest', 'wrists', 'hands', 'waist', 'legs', 'feet')
+SETS = {'suit': SUIT, 'all': ('head', 'shoulders', *SUIT)}
+HELD = ('main', 'off', 'two', 'ranged', 'shield', 'quiver')
+SHARED = re.compile(r'(?:plate|leather|cloth)\d+$')
+
+
+NODES = {}
+
+
+def pieces(file):
+    """The slots a file has a piece for."""
+    if file not in NODES:
+        b = file.read_bytes()
+        NODES[file] = {n.get('name', '').rpartition('_')[2] for n in json.loads(b[20:20 + int.from_bytes(b[12:16], 'little')])['nodes']}
+    return NODES[file]
+
+
+def exists(slot, shape, race):
+    """Whether the game has that piece, on that people's body."""
+    if slot in HELD:
+        return (ROOT / f'public/models/props/gw_{shape}.glb').exists()
+    own = '' if race == 'human' else f'_{race}'
+    file = ROOT / 'public/models' / ('wear' if SHARED.match(shape) else 'tiers') / f'{shape}{own}.glb'
+    return file.exists() and slot in pieces(file)
+
+
+def people():
+    out, wrong = {}, []
+    for n, line in enumerate((HERE / 'people.txt').read_text().splitlines(), 1):
+        if not line or line.startswith('#'):
+            continue
+        name, who, clothes = (c.strip() for c in line.split(' | '))
+        cls, race, sex, *dyes = who.split()
+        p = {'cls': cls, 'race': race, 'sex': sex}
+        p.update((k, int(v, 16)) for k, v in (d.split('=') for d in dyes))
+        worn, plain = {}, {}
+        for part in filter(None, (c.strip() for c in clothes.split(';'))):
+            slot, _, what = part.partition(' ')
+            if slot.startswith('-'):
+                worn.pop(slot[1:], None)
+                continue
+            shape, *colours = what.split()
+            for s in SETS.get(slot, (slot,)):
+                worn.pop(s, None)
+                plain.pop(s, None)
+                if shape in ('bare', 'plain'):
+                    plain[s] = int(colours[0], 16) if colours else 'bare'
+                else:
+                    worn[s] = what
+                    if not exists(s, shape, race):
+                        wrong.append(f'line {n}, {name}: no {s} {shape} for {race}')
+        assert name not in out, f'line {n}: {name} twice'
+        out[name] = {**p, 'worn': worn, 'plain': plain}
+    assert not wrong, '\n'.join(wrong)
+    return out
+
+
+def write():
+    rows = [f"  {json.dumps(n, ensure_ascii=False)}: {{ cls: '{p['cls']}', race: '{p['race']}', sex: '{p['sex']}'"
+            + ''.join(f', {k}: 0x{p[k]:06x}' for k in ('hair', 'skin') if k in p)
+            + f", worn: {{ {', '.join(f'{s}: {w!r}' for s, w in p['worn'].items())} }}"
+            + (f", plain: {{ {', '.join(f'{s}: ' + (repr(c) if c == 'bare' else f'0x{c:06x}') for s, c in p['plain'].items())} }}" if p['plain'] else '') + ' },\n' for n, p in people().items()]
+    (ROOT / 'src/ui/villainPeople.ts').write_text(
+        "// Made by scripts/villains/people.py from scripts/villains/people.txt: change that and make it again.\nimport type { Person } from './costume';\n\n"
+        + 'export const VILLAIN_PEOPLE: Readonly<Record<string, Person>> = {\n' + ''.join(rows) + '};\n')
+    print(len(rows), 'people')
+
+
+if __name__ == '__main__':
+    print(json.dumps(people(), ensure_ascii=False)) if sys.argv[1:] == ['json'] else write()
