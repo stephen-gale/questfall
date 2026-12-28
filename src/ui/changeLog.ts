@@ -7,6 +7,7 @@ export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-28', lines: [
     'No rain in Stormwind; elsewhere, townsfolk with nothing to do go in out of the rain',
     'Ragefire Chasm is now Horde only, The Stockade Alliance only, and so are city reputations',
+    'Flight masters stand where WoW\'s do in every town, out by its edge',
     'Capes fold and ripple as you run',
     'Dungeons show their whole map, and exploring them no longer counts towards completing one',
     'Quests send you to your trainer only after four levels without a visit',

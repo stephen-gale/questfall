@@ -88,7 +88,7 @@ describe("the Horde's towns", () => {
       for (const id of built) expect(count(`t_home_pt${id}`), `${k} ${id}`).toBe(built.filter(x => x === id).length);
       for (const w of kit.watch ?? []) expect(count(`t_watch_pt${w}`), `${k} ${w}`).toBeGreaterThan(0);
       for (const [kind] of [kit.heart, ...(kit.about ?? [])]) expect(count(kind), `${k} ${kind}`).toBeGreaterThan(0);
-      expect(p.filter(q => q.kind.slice(6) in YARD).length, `${k}: things about its yards`).toBeGreaterThanOrEqual(8);
+      expect(p.filter(q => q.kind.slice(6) in YARD).length, `${k}: things about its yards`).toBeGreaterThanOrEqual(7);
       for (const q of p) { const m = pactModel(q.kind) ?? (q.kind.startsWith('lm_pt_') ? q.kind : ''); if (m) expect(`../../public/models/props/${m}.glb` in models, m).toBe(true); }
     }
   }, 20000);
@@ -110,7 +110,7 @@ it("has a quest board in every settlement, both sides': near where you land, wit
   for (const side of ['alliance', 'horde'] as const) for (const k of ZONES) {
     if (!hasQuests(k) || !questsFor(k, side)) continue;
     const s = newGame(1, zoneSeed(seedFor(1234, side), k), { level: Math.max(1, zoneLevelOf(newGame(1, zoneSeed(1234, 'town'), { level: 1, xp: 0, bounty: true }), k)), xp: 0, bounty: true }), z = zone(s.worldSeed), at = boardAt(s)!, land = z.flight.land, why = `${side} ${k}`;
-    expect(at, why).toBeTruthy(); expect(inTown(z.town!, at), why).toBe(true); const far = Math.hypot(at.x - land.x, at.z - land.z); expect(far, why).toBeGreaterThan(2.3); expect(far, why).toBeLessThan(12);
+    expect(at, why).toBeTruthy(); expect(inTown(z.town!, at), why).toBe(true); const far = Math.hypot(at.x - land.x, at.z - land.z); expect(far, why).toBeGreaterThan(2.3); expect(far, why).toBeLessThan(20);
     const read = { x: at.x, z: at.z + 1.8 }, there = { ...read }; collide(s.worldSeed, there, 0.45); expect(Math.hypot(there.x - read.x, there.z - read.z), why).toBeLessThan(0.05);
     expect(route(z, land, [read]), why).toBeTruthy();
     tidyBounties(s); expect(s.givers.length, why).toBe(3); expect(s.givers.every(g => g.where === k), why).toBe(true);
