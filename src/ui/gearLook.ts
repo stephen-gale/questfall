@@ -73,8 +73,8 @@ function splitGeometry(g: THREE.BufferGeometry, along: 'x' | 'y', cut: number) {
   g.userData.split = true;
 }
 
-/** His hair is black, not the model's blond: the head's own material gets a copy of its texture with the hair's
- *  triangles (those on the atlas's blond hair swatch) painted near-black. Done once per head; only shows with no helm. */
+/** His hair is black, not the model's blond: the head's own material gets a copy of its texture with the atlas's
+ *  blond hair swatch painted near-black. Done once per head; only shows with no helm. */
 const hairTex = new Map<THREE.Texture, THREE.Texture>();
 function blackHair(head: THREE.Mesh | undefined) {
   if (!head?.isMesh || head.userData.blackHair) return;
@@ -85,18 +85,7 @@ function blackHair(head: THREE.Mesh | undefined) {
   if (!tex) {
     const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
     const g = c.getContext('2d')!; g.drawImage(img, 0, 0);
-    const uv = head.geometry.getAttribute('uv'), idx = head.geometry.getIndex();
-    const tri = (k: number) => (idx ? idx.getX(k) : k);
-    const at = (i: number) => [uv.getX(i) * c.width, (src.flipY ? 1 - uv.getY(i) : uv.getY(i)) * c.height];
-    g.fillStyle = '#17120f';
-    const n = idx ? idx.count : uv.count;
-    for (let k = 0; k < n; k += 3) {
-      const p = [at(tri(k)), at(tri(k + 1)), at(tri(k + 2))], cx = (p[0][0] + p[1][0] + p[2][0]) / 3, cy = (p[0][1] + p[1][1] + p[2][1]) / 3;
-      if (cx >= c.width / 8 && cx < c.width / 4 && cy < c.height / 8) { // (the atlas's hair swatch: second along the top row; the skin is the first)
-        g.beginPath(); g.moveTo(p[0][0], p[0][1]); g.lineTo(p[1][0], p[1][1]); g.lineTo(p[2][0], p[2][1]); g.closePath(); g.fill();
-        g.fillRect(cx - 1, cy - 1, 2, 2);
-      }
-    }
+    g.fillStyle = '#17120f'; g.fillRect(c.width / 8, 0, c.width / 8, c.height / 4); // (the atlas's hair swatch: second along the top row; the skin is the first)
     tex = new THREE.CanvasTexture(c); tex.flipY = src.flipY; tex.colorSpace = src.colorSpace; tex.magFilter = src.magFilter; tex.minFilter = src.minFilter;
     hairTex.set(src, tex);
   }
@@ -446,7 +435,24 @@ function wearFace(f: Figure, kind: 'plate' | 'leather' | 'cloth', n: number | un
   const head = ['Knight_Head', 'Rogue_Head', 'Mage_Head'].map(k => f.body.getObjectByName(k) as THREE.Mesh | undefined).find(o => o?.isMesh);
   if (!head) return;
   const whole = (head.name === 'Mage_Head' ? head.geometry : head.userData.whole ??= head.geometry) as THREE.BufferGeometry;
-  head.geometry = !covered('nose') ? whole : race === 'gnome' ? noseless(whole) : race === 'tauren' ? flatFaced(whole) : whole;
+  head.geometry = !covered('nose') ? whole : race === 'gnome' ? noseless(whole) : race === 'tauren' ? flatFaced(whole) : race === 'troll' && kind === 'plate' ? tusksIn(whole) : whole;
+  if (race === 'dwarf' && covered('ears') && head.name !== 'Mage_Head') head.geometry = flattened(whole); // (his thick hair came through a hood's side)
+}
+
+const pressed = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+/** A head with the hair on its top, sides and back pressed close, as under a hood: whatever's behind the brow is drawn in. */
+function flattened(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const had = pressed.get(g);
+  if (had) return had;
+  const out = g.clone(), pos = out.getAttribute('position').clone() as THREE.BufferAttribute, box = new THREE.Box3().setFromBufferAttribute(pos);
+  const mid = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+  for (let i = 0; i < pos.count; i++) {
+    const up = THREE.MathUtils.smoothstep((pos.getY(i) - box.min.y) / size.y, 0.45, 0.65), back = 1 - THREE.MathUtils.smoothstep((pos.getZ(i) - box.min.z) / size.z, 0.68, 0.88), k = 1 - 0.15 * up * back;
+    pos.setXYZ(i, mid.x + (pos.getX(i) - mid.x) * k, pos.getY(i), mid.z + (pos.getZ(i) - mid.z) * k);
+  }
+  out.setAttribute('position', pos);
+  pressed.set(g, out);
+  return out;
 }
 /** A Tauren's head under a closed helm: the muzzle, and the ring in it, drawn back inside, where they came out at the jaw. Worked out once per head. */
 const flat = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
@@ -456,6 +462,14 @@ function flatFaced(g: THREE.BufferGeometry): THREE.BufferGeometry {
   const { min, max } = g.boundingBox!, far = min.z + 0.6 * (max.z - min.z);
   for (let i = 0; i < pos.count; i++) if (pos.getZ(i) > far) pos.setZ(i, far + 0.1 * (pos.getZ(i) - far));
   flat.set(g, out); return out;
+}
+/** A Troll's head in a closed plate helm: his tusks drawn in to the jaw, where their tips came out through its cheeks (over a cloth or leather mask they stand out). Worked out once per head. */
+const sheathed = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+function tusksIn(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const had = sheathed.get(g); if (had) return had;
+  const out = g.clone(), pos = out.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < pos.count; i++) if (Math.floor(uv.getX(i) * 8) === 6 && Math.floor(uv.getY(i) * 4) === 3) pos.setXYZ(i, pos.getX(i) * 0.6, pos.getY(i), pos.getZ(i) * 0.85); // (the atlas's horn)
+  sheathed.set(g, out); return out;
 }
 /** Long hair ending inside a collar, where its ends came out through the back of it: its lower part drawn up. Worked out once per head. */
 const tucks = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();

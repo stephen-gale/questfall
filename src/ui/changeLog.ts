@@ -5,14 +5,14 @@ export interface LogDay { /** London's date, as 2026-12-27. */ day: string; line
 
 export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-28', lines: [
-    'Auto attacks and blows taken fill your bar too, and the Rogue uses Focus in place of Energy',
+    'Detailed new faces and hair for every race, on players, townsfolk, mobs and bosses',
+    'Lakeshire\'s bridge and 47 more, over real water you can see beneath you',
+    'Auto attacks and blows taken fill your bar too, and the Rogue now uses Focus, not Energy',
     'No rain in Stormwind; elsewhere, townsfolk with nothing to do go in out of the rain',
     'Ragefire Chasm is now Horde only, The Stockade Alliance only, and so are city reputations',
-    'Capes fold and ripple as you run',
+    'Flight masters stand where WoW\'s do, and quests send you to your trainer less often',
     'Dungeons show their whole map, and exploring them no longer counts towards completing one',
-    'Quests send you to your trainer only after four levels without a visit',
-    'Big hits rock mobs where they stand instead of pushing them out of reach',
-    'Debuffs grow and shake when they\'re about to end, then drop away',
+    'Capes ripple, big hits rock mobs where they stand, and debuffs about to end shake',
   ] },
   { day: '2026-12-27', lines: [
     'Helms and plate reshaped to fit, a new Battlegear of Wrath helm, and a grander level up',

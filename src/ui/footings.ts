@@ -9,7 +9,7 @@ import type { Mark } from '../engine/landmarks';
 import { DOORWAYS } from './doorways';
 import { cobbleStones, cobbleTile, soilTile } from './tiles';
 import { effects } from './gfx';
-import { heightAt } from './terrain';
+import { hillAt } from './terrain';
 import { gridNormals, soilTint, softened } from './sheets';
 
 /** How far the earth is worn past what's solid, and the flagstones (m); a door's path; the mask's pixels a metre and its
@@ -93,7 +93,7 @@ export function* footingSheets(seed: number): Generator<void, THREE.Mesh[]> {
     geo.rotateX(-Math.PI / 2); geo.translate(m.x, 0, m.z);
     const gp = geo.getAttribute('position'), uv = geo.getAttribute('uv');
     for (let k = 0; k < gp.count; k++) {
-      gp.setY(k, heightAt(gp.getX(k), gp.getZ(k)) + 0.05);
+      gp.setY(k, hillAt(gp.getX(k), gp.getZ(k)) + 0.05);
       uv.setXY(k, (ox + uv.getX(k) * S) / c.width, 1 - (oy + (1 - uv.getY(k)) * S) / c.height);
     }
     gridNormals(geo);

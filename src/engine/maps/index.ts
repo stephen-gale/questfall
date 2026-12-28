@@ -17,7 +17,9 @@ import type { GuardianId } from '../guardians';
 import { eachFar } from './continents';
 import { MAPS, type ZoneId } from './zones';
 import type { HallStyle, ZoneMap } from './types';
+import { alongOf, ASHORE, bridgeOf, BRIDGES, endOf, REACH, type Bridge } from './bridges';
 
+export { BRIDGES, alongOf, deckHeight, endOf, OVERHEAD, RAIL, type Bridge } from './bridges';
 export { MAPS, type HallStyle, type ZoneId, type ZoneMap };
 /** A zone's map (none for the city). */
 export const mapOf = (k: ZoneKind): ZoneMap | undefined => (k === 'town' ? undefined : MAPS[k]);
@@ -72,6 +74,8 @@ export interface MapLayout {
   anchors: { kind: MarkKind; x: number; z: number; rot: number }[];
   places: { name: string; x: number; z: number }[];
   chests: Vec[];
+  /** Its bridges (bridges.ts), and the cells their decks lie over: open and a road though there's water under them. */
+  bridges: Bridge[]; deck: Set<string>;
   lair: Vec; yard: Vec;
   /** A raid's bosses, where they stand. */
   bosses: { boss: GuardianId; x: number; z: number }[];
@@ -98,7 +102,7 @@ const ROCK = 0, OPEN = 1, WOODS = 2, DEEP = 3, LAVA = 4;
 /** (In a dungeon `=` is paving and `,` bare earth or grass among built halls: neither keeps mobs off, as a road does.) */
 const LETTER: Record<string, number> = { '#': ROCK, '.': OPEN, ',': OPEN, '=': OPEN, '~': OPEN, '%': OPEN, w: WOODS, v: DEEP, l: LAVA };
 /** What a step costs a road: along the map's own, beside rock (each rock cell within two), through shallows, through woods; `walls`: so many times as much along another town's walls. */
-const COST = { traced: 0.35, rock: 0.6, water: 3, woods: 4, wander: 0.75, walls: 4 };
+const COST = { over: 40, traced: 0.35, rock: 0.6, water: 3, woods: 4, wander: 0.75, walls: 4 };
 /** How far (cells) a gate's road runs straight out before it may turn. */
 const GATE_ROAD = 3;
 /** The most gates a settlement has: more, and their streets leave no room for its houses. */
@@ -144,8 +148,8 @@ class Walker {
 /** A map's rows as letters, one string a row. */
 export const mapRows = (m: ZoneMap): string[] => m.rows.split('|').map(r => r.replace(/(\d+)(\D)/g, (_, n, c) => c.repeat(Number(n))));
 
-/** Lay a zone out from its map. `markR`: each landmark's footing (m); `lairR`: the lair's (cells). */
-export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => number, lairR = 4): MapLayout {
+/** Lay a zone out from its map. `markR`: each landmark's footing (m); `lairR`: the lair's (cells); `id`: whose bridges it has. */
+export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => number, lairR = 4, id?: ZoneId): MapLayout {
   const W = map.w, H = map.h, n = W * H, ox = -W / 2, oz = -H / 2, wooded = map.rows.includes('w');
   const ground = new Uint8Array(n), wet = new Uint8Array(n), soft = new Uint8Array(n), traced = new Uint8Array(n), rim = (x: number, y: number) => x < 1 || y < 1 || x >= W - 1 || y >= H - 1;
   mapRows(map).forEach((row, y) => { for (let x = 0; x < W; x++) { const c = row[x], i = y * W + x; ground[i] = LETTER[c]; if (c === '~') wet[i] = 1; if (c === ',') soft[i] = 1; if (c === '=' || c === '%') traced[i] = 1; if (rim(x, y) && (ground[i] === OPEN || ground[i] === WOODS)) { ground[i] = ROCK; wet[i] = 0; } } }); // (its edge closed all round)
@@ -155,6 +159,14 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
   const dig = (x: number, y: number, dry: boolean) => { if (rim(x, y)) return; const i = y * W + x; if (ground[i] !== OPEN) { ground[i] = OPEN; wet[i] = 0; } if (dry) wet[i] = 0; };
   /** Open ground round a point (m), `r` cells across from its middle; dry it too if asked. */
   const clear = (p: Vec, r: number, dry = false) => { const cx = p.x / C - ox, cy = p.z / C - oz; for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) if (Math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= r) dig(x, y, dry); };
+
+  // Its bridges' channels, dug to join the water under them up.
+  const plans = (id && BRIDGES[id]) ?? [], bridges = plans.map(p => bridgeOf(p, [ox, oz], C)), deck = new Uint8Array(n);
+  for (const { along, wide, deep } of plans.flatMap(p => p.cut ?? [])) for (let i = 0; i < n; i++) {
+    const x = i % W, y = Math.floor(i / W); if (rim(x, y)) continue;
+    const off = Math.min(...along.slice(1).map(([bx, by], k) => { const [ax, ay] = along[k], dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x + 0.5 - ax) * dx + (y + 0.5 - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(x + 0.5 - ax - dx * t, y + 0.5 - ay - dy * t); }));
+    if (off <= wide / 2) { ground[i] = deep ? DEEP : OPEN; wet[i] = deep ? 0 : 1; traced[i] = 0; }
+  }
 
   // The settlement's yard, on whole cells, a cell clear round its walls; and the other side's town's.
   const yardAt = ([x, y]: [number, number]): Vec => ({ x: Math.round(x + ox) * C, z: Math.round(y + oz) * C }), yard = yardAt(map.settle), theirs = map.rival && yardAt(map.rival.at);
@@ -166,6 +178,16 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
   for (const m of marks) clear(m, m.kind ? markR(m.kind) / C + 1 : 1.5);
   const camps = map.pockets.flatMap(([mob, tier, lone, homes], area) => homes.map(([x, y]) => ({ ...vec([x + 0.5, y + 0.5]), area, mob, tier, lone: !!lone })));
   for (const c of camps) clear(c, 1);
+  // The bridges: water under them from bank to bank, deep each side so nobody wades there, and dry ground at both ends.
+  bridges.forEach((b, k) => { for (let i = 0; i < n; i++) {
+    const q = mid(i), { t, s } = alongOf(b, q.x, q.z), at = Math.abs(t), by = Math.abs(s), half = C / 2 * (Math.abs(b.dx) + Math.abs(b.dz)), shore = b.long / 2 - ASHORE;
+    if (at > b.long / 2 + ASHORE + 1 || by > Math.max(plans[k].reach ?? REACH, b.wide + C) || rim(i % W, Math.floor(i / W))) continue;
+    const under = by < b.wide - 0.3 + half; // (any of it between the rails)
+    if (at >= shore) { if (by < b.wide + 2) { ground[i] = OPEN; wet[i] = 0; if (under && at < b.long / 2) deck[i] = traced[i] = 1; } continue; }
+    const cut = at < shore - 2;
+    if (under) { ground[i] = OPEN; deck[i] = traced[i] = 1; if (cut) wet[i] = 1; }
+    else if (cut || (wet[i] && by < b.wide + C)) { ground[i] = DEEP; wet[i] = 0; }
+  } });
 
   // Whatever can't be walked to from the settlement: a landmark or the lair is joined up by a way three cells
   // wide, the rest is closed.
@@ -234,7 +256,14 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
     mains.forEach((p, g) => { const path = walker.walk(ends(p), i => i === fronts[g]); if (path) lay(path, true); });
     for (const p of sites.sort((a, b) => far(a) - far(b))) { const i = ends(p); if (i >= 0 && cost[i]) { const path = walker.walk(i, j => !!onRoad[j]); if (path) lay(path, false); } }
     doors.forEach(g => { for (let t = 0; t <= GATE_ROAD; t++) for (const i of ahead(g, t)) { road[i] = 1; ground[i] = OPEN; } });
-    for (let i = 0; i < n; i++) if (road[i] && wet[i] && traced[i]) wet[i] = 0; // (a road over water: a causeway)
+    // (A bridge no road comes to at one end, or either: one's brought to it, over the bridge only if there's no way round.)
+    for (let i = 0; i < n; i++) if (deck[i] && cost[i]) cost[i] = COST.over;
+    for (const b of bridges) for (const e of [-1, 1] as const) {
+      const i = at(endOf(b, e, C)), x = i % W, y = Math.floor(i / W); if (i < 0 || !cost[i]) continue;
+      if ([-1, 0, 1].some(dy => [-1, 0, 1].some(dx => onRoad[(y + dy) * W + x + dx] && !deck[(y + dy) * W + x + dx]))) continue;
+      const path = walker.walk(i, j => !!onRoad[j]); if (path) lay(path, false);
+    }
+    for (let i = 0; i < n; i++) { if (deck[i]) road[i] = 1; else if (road[i] && wet[i] && traced[i]) wet[i] = 0; } // (a road over water where there's no bridge: a causeway)
   }
 
   const set = (f: (i: number) => boolean) => { const s = new Set<string>(); for (let i = 0; i < n; i++) if (f(i)) s.add(key(i)); return s; };
@@ -256,7 +285,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
     open: set(i => ground[i] === OPEN), road: set(i => !!road[i] && ground[i] === OPEN), water: set(i => ground[i] === OPEN && !!wet[i]),
     ...(map.dungeon ? { paved: set(i => ground[i] === OPEN && !!traced[i]), soft: set(i => ground[i] === OPEN && !!soft[i]) } : {}),
     lava: set(i => ground[i] === LAVA), deep: set(i => ground[i] === DEEP), woods: wooded ? set(i => ground[i] === WOODS && !rim(i % W, Math.floor(i / W))) : new Set(),
-    sea: (['n', 's', 'e', 'w'] as Side[]).filter(edge), camps: alive, gates, lair, yard, bosses, ...(rival ? { rival } : {}),
+    sea: (['n', 's', 'e', 'w'] as Side[]).filter(edge), camps: alive, gates, lair, yard, bosses, bridges, deck: set(i => ground[i] === OPEN && !!deck[i]), ...(rival ? { rival } : {}),
     // (Each landmark faces its nearest mobs, or the settlement if none are near.)
     anchors: marks.flatMap(m => {
       if (!m.kind) return [];

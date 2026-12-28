@@ -1,8 +1,10 @@
 // The zones' maps (src/engine/maps): what Steve's rules ask of every zone's layout (docs/zone-rules.md), all 66 of them.
 // Each is laid out once and everything asked of it there: a zone's map is the same whatever the seed (the first test),
 // and laying one out is what takes the time, so a new rule for every zone belongs here rather than in a loop of its own.
+import { settleOf } from './settlements';
+import { FLY_OUT, WAY } from './townLies';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { hasQuests, MAPS, mapRows } from './maps';
+import { endOf, hasQuests, MAPS, mapRows } from './maps';
 import { FAR, FAR_LEVEL, FAR_ORDER, isFar } from './maps/continents';
 import { assaultAt, assaultIn } from './assaults';
 import { GARRISON, HOLD, isGarrison, type GarrisonType } from './garrison';
@@ -132,10 +134,12 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     const t = z.town!, f = t.flight, land = f.land, solid = t.pieces.filter(p => p.r > 0), off = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
     const his = (p: { x: number; z: number }) => off(p, f.roost!.at) < 1.5;
     expect(solid.filter(p => !his(p) && off(p, land) < p.r + 3).map(p => p.kind)).toEqual([]);
-    expect(Math.hypot(land.x - t.x, land.z - t.z)).toBeLessThan(9); // (on the green)
+    // (The flight master out by the town's edge on his WoW town's side, inside it, and you on the middle's side of him: Steve 2026-12-28.)
+    const way = settleOf(k, side)?.lie?.fly; expect(inTown(t, f.at, -2)).toBe(true); expect(off(land, t)).toBeLessThan(off(f.at, t) + 1);
+    if (way) { expect(Math.abs(f.at.x - t.x - WAY[way].x * FLY_OUT.x)).toBeLessThan(3); expect(Math.abs(f.at.z - t.z - WAY[way].z * FLY_OUT.z)).toBeLessThan(3); }
     expect(t.pieces.filter(p => /^t_(home|market|church|blacksmith|windmill|lumbermill|watch)/.test(p.kind) && Math.abs(p.x - land.x) < 3 && p.z > land.z && p.z - land.z < 7).map(p => p.kind)).toEqual([]); // (no house between you and the camera)
     expect(Math.abs(land.x - f.at.x) > 2.6 || land.z > f.at.z + 1.4).toBe(true); // (nor his wing over you)
-    if (t.board) { expect(off(t.board, t)).toBeLessThan(6.5); expect(off(t.board, land)).toBeLessThan(12); } // (Steve 2026-12-26: "in the centre or near center of the town")
+    if (t.board) { expect(off(t.board, t)).toBeLessThan(6.5); expect(off(t.board, land)).toBeLessThan(20); } // (Steve 2026-12-26: "in the centre or near center of the town")
     // (Clear of every building, and never across a door: Steve 2026-12-26, "almost blocking the door".)
     if (t.board) {
       const b = t.board;
@@ -234,7 +238,7 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     const gates = z.town!.gates; let left = [...road].filter(c => !all.has(c)), parts = 1;
     while (left.length) { const s = reach(left[0], c => road.has(c), true); left = left.filter(c => !s.has(c)); parts++; }
     expect(parts).toBeLessThanOrEqual(gates.length);
-    const ends = [...z.marks!, z.lairs[k]!, ...gates.map(g => g.at), ...(z.rival?.gates ?? []).map(g => g.at)];
+    const ends = [...z.marks!, ...(z.bridges ?? []).flatMap(b => [endOf(b, -1), endOf(b, 1)]), z.lairs[k]!, ...gates.map(g => g.at), ...(z.rival?.gates ?? []).map(g => g.at)];
     for (const c of road) {
       const [x, y] = c.split(',').map(Number); let n = 0;
       for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if ((dx || dy) && road.has(`${x + dx},${y + dy}`)) n++;

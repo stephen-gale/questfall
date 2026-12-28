@@ -454,7 +454,7 @@ describe('saving a run', () => {
   it('a save from an older version is carried over: same place, health, resource and quests (Steve: "pick right back up where I was")', () => {
     const ws = zoneSeed(5, 'plains');
     let s = newGame(5, ws);
-    s = run(s, secs(6), { move: { x: 0.4, z: -1 } }).s; // (walked out a way)
+    s = run(s, secs(3), { move: { x: 0.4, z: -1 } }).s; // (walked out a way)
     for (const g of s.givers) g.status = 'taken';
     s.givers[0].have = 2;
     s.player.hp = Math.round(s.player.maxHp * 0.6); s.player.rage = 37; s.quests = 4; s.kills = 9;

@@ -33,10 +33,12 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
    "every wild zone has a small settlement").
    **An open green in the middle** (Steve 2026-12-26: "Ensure when players fly to a zone they aren't surrounded by buildings or obstacles. It should
    be a clear path around and out the town"; `GREEN`, `WAYS` in `src/engine/townLies.ts`): buildings, trees and solid props stand round it, room to walk
-   between any two. You land on it, nothing solid within 3 m but the flight master and his beast, no house between you and the camera, with a broad way to
+   between any two. You land beside the flight master with a broad way in to it, nothing solid within 3 m but the flight master and his beast, no house between you and the camera, with a broad way to
    the middle and out of every gate (`maps.test.ts`, "where you land is open ground").
    **It lies loosely as its WoW town does** (Steve 2026-12-26): which side the flight master, the inn's house and the smithy or great building stand on is
    its row in `LIES` (`PACT_LIES` for the Horde's own, `CAMP_LIES` for the Alliance's forts). A new zone needs one.
+   **The flight master stands out by the town's edge where WoW's does, always inside it** (Steve 2026-12-28; `FLY_OUT`, `arriveOn` in `town.ts`): one who's outside his town in WoW is on
+   that side of ours. The Horde's own in a town both sides share: `SHARED_FLY`. Measured from WoW's spawns: `docs/flight-masters.md`, Where they stand.
 8. Inside: a flight master and his gryphon, a market, at least four buildings. No quest
    givers and no inn: both are the city's alone (2026-12-20).
    Its look suits the zone (2026-12-23): a row in `SETTLES` (`src/engine/settlements.ts`) gives its paint, banners, big
@@ -70,6 +72,7 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
     pieces, used in no other (2026-12-23; `DRESS` in `src/engine/dungeons.ts`; `maps.test.ts`).
     Built ones' set pieces stand square to the floor, and no room's middle is left bare (Steve 2026-12-24).
 16. **Elevation everywhere** except the settlement, water, the rim, bridges and landmark grounds (2026-12-16).
+    **A road crosses water by a bridge**, never a strip of land (Steve 2026-12-28; `docs/bridges.md`).
 17. **No invisible walls** (2026-12-16; again Steve 2026-12-25: "If there needs to be an obstruction make sure it's visible"):
     whatever stops you, in a zone, a dungeon or a city, has something drawn where it stops you. Zones fill any gap along
     their solid edges themselves (`edgeRocks` in `world.ts`), dungeons wall every side (`solidProps` in `dungeons.ts`), and a

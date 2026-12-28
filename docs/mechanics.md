@@ -86,7 +86,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   line fading after a few seconds (`#lootfeed`).
 - **Bags:** the inventory holds **12** (the **Small Sack** you start with; 24 until 2026-12-18); a merchant sells bags one after another, each adding slots for good: Linen
   Pouch +4 (10 silver, level 1), Woollen Satchel +6 (40 silver, level 14), Traveller's Pack +8 (1.5 gold, level 28),
-  Silk Haversack +8 (4 gold, level 42): 38 in all. A character already carrying more than the bag holds keeps it all
+  Silk Haversack +8 (4 gold, level 42): 38 in all. The shop shows the size you'd have and the one you've now ("22 slots, up from 16"; Steve 2026-12-28). A character already carrying more than the bag holds keeps it all
   (nothing is lost), but picks up nothing more till there's room.
 - **Training:** each ability past level 1 opens at its level (no card for it: a new character's second quest sends them to the class trainer, its card showing that building turning slowly),
   then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists the class's abilities and riding, each

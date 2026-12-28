@@ -16,7 +16,7 @@ import type { Vec } from './types';
 import { rand } from './rng';
 import { OVERLOOK } from './tuning';
 import { awayOf, settleOf, settleBits, type Settle } from './settlements';
-import { GREEN, WAY, WAYS, type Way } from './townLies';
+import { FLY_OUT, GREEN, WAY, WAYS, type Way } from './townLies';
 
 /** How big the pack's pieces are drawn: a wall section 8 m long and 4.4 m high, a cottage about 3.7 m tall. */
 export const TOWN_SCALE = 4;
@@ -158,7 +158,7 @@ export const walledOf = (k: string, side: Faction) => { const away = awayOf(k, s
 /** How many things stand about between a settlement's houses. */
 const SETTLE_BITS = 22;
 /** How many of its people's own things stand about a Horde town, and how many spots are tried for each: it goes in the barest. */
-const YARD_BITS = 14, YARD_TRIES = 200;
+const YARD_BITS = 16, YARD_TRIES = 300;
 /** What's being laid out: your city, a wild zone's settlement, or the camp pitched at a dungeon's way in. */
 export type TownKind = 'city' | 'settlement' | 'camp';
 
@@ -359,7 +359,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       for (let k = 0; k < tries; k++) {
         const p = { x: x0 + r() * wide, z: z0 + r() * deep };
         if (known && apart > 0.8 && p.z > known.z && p.z - known.z < known.rr + rr + 7 && Math.abs(p.x - known.x) < known.rr + rr - 0.5) continue;
-        if (onGreen(p, rr - over) || !ok(p) || !room(p, rr) || placed.some(q => Math.hypot(q.x - p.x, q.z - p.z) < q.rr + rr + apart)) continue;
+        if (onGreen(p, rr - over) || !ok(p) || !room(p, rr) || placed.some(q => Math.hypot(q.x - p.x, q.z - p.z) < q.rr + rr + apart) || !seen(p, rr)) continue;
         const sc = want ? Math.hypot(p.x - want.x, p.z - want.z) : -Math.min(6, ...placed.map(q => Math.hypot(q.x - p.x, q.z - p.z) - q.rr - rr));
         if (sc < score) { best = p; score = sc; }
       }
@@ -367,15 +367,24 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     }
     return null;
   };
-  const face = (p: Vec) => {
+  const toStreet = (p: Vec) => {
     let best = c, bd = Infinity;
     for (const [a, b] of streets) {
       const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz, t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / l2)) : 0;
       const q = { x: a.x + dx * t, z: a.z + dz * t }, d = Math.hypot(q.x - p.x, q.z - p.z);
       if (d < bd) { bd = d; best = q; }
     }
-    return Math.atan2(best.x - p.x, best.z - p.z);
+    return best;
   };
+  const face = (p: Vec) => { const q = toStreet(p); return Math.atan2(q.x - p.x, q.z - p.z); };
+  // A settlement's flight master first, out by the town's edge on his WoW town's side (Steve 2026-12-28), you landing before him with the way clear
+  // to the middle: the buildings go round him, none between any of you and the camera, nor its path across him.
+  if (village) {
+    arrival = arriveOn(c, lie?.fly ?? pick(['e', 'se', 'sw', 'w'] as const), pieces, streets, { x0, x1, z0, z1 });
+    placed.push({ ...arrival.land, rr: WAYS.land }, { ...arrival.at, rr: 1.4 }, { ...arrival.nest, rr: ROOST.r });
+  }
+  const seen = (p: Vec, rr: number) => !arrival || ([[arrival.at, 0.8], [arrival.nest, ROOST.r], [arrival.land, 3]] as const).every(([q, w]) => !(p.z > q.z && p.z - q.z < rr + 6 && Math.abs(p.x - q.x) < rr + w)
+    && (q === arrival!.land || segDist(q, p, toStreet(p)) > w + 0.8));
   // The village buildings' walls, solid: invisible posts down the middle of the long way, each as wide as the short way.
   const solid = (kind: string, p: Vec, rot: number) => {
     const f = FOOT[kind];
@@ -480,12 +489,9 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     }
     lanes.push([door, best]);
   }
-  // A settlement's green: the flight master at the edge of it, on his WoW town's side, you landing in the open before him with the way clear to
-  // the middle and out along the streets; the quest board by the middle (Steve 2026-12-26), and what the town has for its heart across from it.
+  // A settlement's green: the quest board by the middle (Steve 2026-12-26), and what the town has for its heart across from it.
   let board: Vec | undefined;
-  if (village) {
-    arrival = arriveOn(c, lie?.fly ?? pick(['e', 'se', 'sw', 'w'] as const), pieces, streets, lanes);
-    placed.push({ ...arrival.land, rr: WAYS.land }, { ...arrival.at, rr: 1.4 }, { ...arrival.nest, rr: ROOST.r });
+  if (arrival) {
     board = boardSpot(c, pieces, streets, lanes, arrival);
     placed.push({ ...board, rr: BOARD.r }, { x: board.x, z: board.z + BOARD.front, rr: 0.8 });
     const [heart, hr] = kit?.heart ?? [`t_well_${paint}`, SIZE.well * 0.85], b = board, a = arrival;
@@ -659,28 +665,30 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   return { name, wide, deep, colour, x: mid.x, z: mid.z, gates: shown, streets, lanes, start, pieces, folk, givers, hearth, flight, ...(board && { board }) };
 }
 
-/** The flight master's place on a settlement's green, as near its edge on the side `way` as leaves him, his beast and you room: where he and his
- *  roost stand, where you land and which way he faces (you). You land south of him or well to one side, clear of the wing over his head, with
- *  nothing solid within WAYS.land and the way to the middle clear. (No random numbers.) */
-function arriveOn(c: Vec, way: Way, pieces: Piece[], streets: [Vec, Vec][], lanes: [Vec, Vec][]): { at: Vec; nest: Vec; land: Vec; face: number } {
-  const to = { x: c.x + WAY[way].x * (GREEN.x - 1.4), z: c.z + (WAY[way].z < 0 ? 1.4 - GREEN.n : WAY[way].z * 2.6) }, solid = pieces.filter(q => q.r > 0), off = (p: Vec, q: Vec) => Math.hypot(p.x - q.x, p.z - q.z);
-  const free = (p: Vec, rr: number, lane: number) => solid.every(q => off(q, p) > q.r + rr + 0.9) && streets.every(([a, b]) => segDist(p, a, b) > rr + WAYS.out) && lanes.every(([a, b]) => segDist(p, a, b) > rr + lane);
+/** The flight master's place in a settlement, as near FLY_OUT from its middle on the side `way` as leaves him, his beast and you room: where he and his
+ *  roost stand, where you land and which way he faces (you). You land on the middle's side of him, south of him or well to one side, clear of the wing
+ *  over his head, with nothing solid within WAYS.land and the way to the middle clear. (No random numbers.) */
+function arriveOn(c: Vec, way: Way, pieces: Piece[], streets: [Vec, Vec][], { x0, x1, z0, z1 }: { x0: number; x1: number; z0: number; z1: number }): { at: Vec; nest: Vec; land: Vec; face: number } {
+  const to = { x: c.x + WAY[way].x * FLY_OUT.x, z: c.z + WAY[way].z * FLY_OUT.z }, solid = pieces.filter(q => q.r > 0), off = (p: Vec, q: Vec) => Math.hypot(p.x - q.x, p.z - q.z);
+  const free = (p: Vec, rr: number) => p.x - rr > x0 + 2 && p.x + rr < x1 - 2 && p.z - rr > z0 + 2 && p.z + rr < z1 - 2 && solid.every(q => off(q, p) > q.r + rr + 0.9) && streets.every(([a, b]) => segDist(p, a, b) > rr + WAYS.out);
   let best = { at: to, nest: { x: to.x + ROOST.gap, z: to.z }, land: { x: to.x, z: to.z + LANDING.out }, face: 0 }, score = Infinity;
-  for (const lane of [0.6, -0.4, -9]) {
-    for (let z = c.z - GREEN.n; z <= c.z + 3.5; z += 0.5) for (let x = c.x - GREEN.x; x <= c.x + GREEN.x; x += 0.5) {
-      const at = { x, z }, far = off(at, to); if (far >= score || !free(at, 0.8, lane)) continue;
-      for (let j = 0; j < 12; j++) {
-        const b = j / 6 * Math.PI, nest = { x: x + Math.sin(b) * ROOST.gap, z: z + Math.cos(b) * ROOST.gap };
-        if (!free(nest, ROOST.solid, lane)) continue;
-        for (let k = 0; k < 16; k++) {
-          const face = k / 8 * Math.PI, land = { x: x + Math.sin(face) * LANDING.out, z: z + Math.cos(face) * LANDING.out }, sc = far + off(land, c) * 0.5 + (land.z < z ? 1 : 0);
-          if (sc >= score || (Math.abs(land.x - x) < BOARD.wing && land.z < z + 1.5) || off(nest, land) < ROOST.solid + WAYS.out || segDist(nest, land, c) < ROOST.solid + WAYS.out || segDist(at, land, c) < WAYS.out) continue;
-          if (nest.z > land.z && Math.abs(nest.x - land.x) < 2 || solid.some(q => off(q, land) < q.r + WAYS.land || segDist(q, land, c) < q.r + WAYS.out)) continue;
-          best = { at, nest, land, face }; score = sc;
-        }
+  // (The nearest first, so all but a few are never tried.)
+  const spots: { at: Vec; far: number }[] = [];
+  for (let z = Math.ceil(z0); z <= z1; z += 0.5) for (let x = Math.ceil(x0); x <= x1; x += 0.5) spots.push({ at: { x, z }, far: off({ x, z }, to) });
+  for (const { at, far } of spots.sort((p, q) => p.far - q.far)) {
+    if (far >= score) break;
+    if (!free(at, 0.8)) continue;
+    const { x, z } = at;
+    for (let j = 0; j < 12; j++) {
+      const b = j / 6 * Math.PI, nest = { x: x + Math.sin(b) * ROOST.gap, z: z + Math.cos(b) * ROOST.gap };
+      if (!free(nest, ROOST.solid)) continue;
+      for (let k = 0; k < 16; k++) {
+        const face = k / 8 * Math.PI, land = { x: x + Math.sin(face) * LANDING.out, z: z + Math.cos(face) * LANDING.out }, sc = far + off(land, c) * 0.5 + (land.z < z ? 1 : 0);
+        if (sc >= score || (Math.abs(land.x - x) < BOARD.wing && land.z < z + 1.5) || off(nest, land) < ROOST.solid + WAYS.out || segDist(nest, land, c) < ROOST.solid + WAYS.out || segDist(at, land, c) < WAYS.out) continue;
+        if (nest.z > land.z && Math.abs(nest.x - land.x) < 2 || solid.some(q => off(q, land) < q.r + WAYS.land || segDist(q, land, c) < q.r + WAYS.out)) continue;
+        best = { at, nest, land, face }; score = sc;
       }
     }
-    if (score < Infinity) break;
   }
   return best;
 }
@@ -709,7 +717,7 @@ function boardSpot(c: Vec, pieces: Piece[], streets: [Vec, Vec][], lanes: [Vec, 
   for (const lane of [0.4, -0.4, -9]) {
     let best: Vec | null = null, score = Infinity;
     for (let z = c.z - GREEN.n; z <= c.z + GREEN.s; z += 0.5) for (let x = c.x - GREEN.x; x <= c.x + GREEN.x; x += 0.5) {
-      const p = { x, z }, d = off(p, c) + off(p, land) * 0.4 + (z > c.z ? 0.6 : 0), read = { x, z: z + BOARD.front };
+      const p = { x, z }, d = off(p, c) + off(p, land) * 0.3 + (z > c.z ? 0.6 : 0), read = { x, z: z + BOARD.front };
       if (d >= score || off(p, land) < WAYS.land + 1.1 || segDist(p, land, c) < BOARD.r + 1 || streets.some(([s, e]) => segDist(p, s, e) < BOARD.r + 1.2) || lanes.some(([s, e]) => segDist(p, s, e) < BOARD.r + lane)) continue;
       if (stood.some(q => off(q, p) < q.r + BOARD.r + BOARD.wall || segDist(q, p, read) < q.r + 0.6 || (q.r > 1.2 && q.z > z && q.z - q.r - z < BOARD.over && Math.abs(q.x - x) < q.r + 0.8))) continue;
       if (Math.abs(x - at.x) < BOARD.wing && z > at.z - 5.2 && z < at.z + 2.1) continue;

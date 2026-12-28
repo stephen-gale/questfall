@@ -97,7 +97,9 @@ export class Portrait {
 /** A hero's head and shoulders in the camera. */
 function frameHead(f: ReturnType<typeof makeFigure>, camera: THREE.PerspectiveCamera) {
   const head = f.root.getObjectByName('Knight_Head') ?? f.root.getObjectByName('Mage_Head') ?? [f.root.getObjectByName('Rogue_Head_Hooded'), f.root.getObjectByName('Rogue_Head')].find(o => o?.visible) ?? null;
-  const box = new THREE.Box3().setFromObject(head ?? f.root, true), mid = box.getCenter(new THREE.Vector3()), h = box.getSize(new THREE.Vector3()).y || 1;
+  const box = new THREE.Box3().setFromObject(head ?? f.root, true), neck = f.root.getObjectByName('head')?.getWorldPosition(new THREE.Vector3());
+  if (neck && box.min.y < neck.y - 0.3) { box.min.set(neck.x - 0.3, neck.y - 0.05, neck.z - 0.3); box.max.set(neck.x + 0.3, box.max.y, neck.z + 0.3); } // (a Tauren's hooves and tail are one mesh with the head)
+  const mid = box.getCenter(new THREE.Vector3()), h = box.getSize(new THREE.Vector3()).y || 1;
   camera.position.set(mid.x + 0.25 * h, mid.y + 0.1 * h, mid.z + h * 3.6); camera.lookAt(mid.x, mid.y - 0.12 * h, mid.z);
 }
 
