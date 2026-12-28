@@ -1766,7 +1766,7 @@ export class View {
     const tr = cur.trap; this.trapMesh.visible = !!tr; if (tr) { this.trapMesh.position.set(tr.x, 0.06, tr.z); this.trapMesh.rotation.y += dt * 0.6; }
     this.grip!.after(cur.style === 'two' && !this.form && !p1.mounted && cur.phase === 'fight' && this.sheath!.drawn && BOTH.test((this.player.upper ?? this.player.current)?.getClip().name ?? ''), dt);
     this.you.at.x = px; this.you.at.z = pz; this.you.mounted = !!p1.mounted; this.you.level = cur.level;
-    this.you.rain = this.weather.raining(cur.worldSeed, lightOf(cur.worldSeed)); this.folk.update(dt, this.you, this.time);
+    this.you.rain = this.weather.raining(cur.worldSeed); this.folk.update(dt, this.you, this.time);
     this.things.sync(cur, this.time);
     this.chests.sync(cur, this.time, dt);
     this.nodes.sync(cur, this.time, dt);
@@ -1863,7 +1863,7 @@ export class View {
     this.sun.position.set(sx - 8, 26, sz + 6); // high, a little west: short midday shadows
     this.sun.target.position.set(sx, 0, sz - 4);
     this.fx.dings.update(this.renderer.domElement.height, Math.max(0, 1 - Math.hypot(p1.vel.x, p1.vel.z) / 2)); this.fx.update(realDt); this.fx.ripples.update(dt); this.lava.update(px, pz, dt); this.tar.update(px, pz, dt);
-    this.weather.update(cur.worldSeed, lightOf(cur.worldSeed), px, pz, dt); this.prints.update(stepOf(zoneKind(cur.worldSeed), cur.place), dt);
+    this.weather.update(cur.worldSeed, px, pz, dt); this.prints.update(stepOf(zoneKind(cur.worldSeed), cur.place), dt);
     this.wildlife.update(cur.worldSeed, lightOf(cur.worldSeed), px, pz, !!p1.mounted, () => cur.enemies.filter(e => e.hp > 0).map(e => e.pos), dt); this.critters.update(cur.worldSeed, px, pz, !!p1.mounted, cur.grounds, dt); updateTread(px, pz, dt); stirTime(this.time);
     this.updateCamera(px, pz, this.player.root.rotation.y, realDt);
     updateLight(px, pz, this.lampsIn(), this.lightsMoving(), realDt, this.time);
@@ -2849,8 +2849,8 @@ export class View {
           break;
         }
         case 'rep': {
-          const all = events.flatMap(x => x.type === 'rep' && x.quest ? [x] : []);
-          if (all[0] === e) this.reward(at(p.pos.x, p.pos.z, 0.9 - under), `+${all.reduce((n, x) => n + x.points, 0).toLocaleString('en-GB')} ${REPS[e.id].name}`, 'repquest', 12);
+          const quests = events.flatMap(x => x.type === 'rep' && x.quest ? [x] : []), all = quests.filter(x => x.id === e.id), line = [...new Set(quests.map(x => x.id))].indexOf(e.id); // (a line for each faction it was for)
+          if (all[0] === e) this.reward(at(p.pos.x, p.pos.z, 0.9 - 0.45 * line - under), `+${all.reduce((n, x) => n + x.points, 0).toLocaleString('en-GB')} ${REPS[e.id].name}`, 'repquest', 12);
           break;
         }
         case 'companion': this.fx.ring(at(e.pos.x, e.pos.z, 0.1), 1.6, 0xffe08a, 0.5, 0.35); this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.7), new THREE.Vector3(0, 1, 0), 24, 0xffe9a8); this.companion.cheer(); break;

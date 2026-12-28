@@ -11,6 +11,7 @@ has it), and takes the one colour given: that for its middling texels, its shadi
 A number at a row's end (`x1.2`) draws it that much bigger than its kind. A coat of `-`: it's drawn in its body's own
 colours (one built for it alone, or a kind already WoW's own look), so nothing is painted.
 """
+import json
 import re
 import sys
 from pathlib import Path
@@ -150,7 +151,7 @@ PARTS = {
     'hyena': {'dark': [p(0, 60, v=(0, .32))], 'fur': [p(12, 45, (.3, 1))]},
     'imp': {'skin': [p(s=(0, .13), v=(.12, 1))], 'gear': [p(10, 36, (.3, 1))]},
     'infernal': {'fire': [p(60, 105, (.45, 1), (.4, 1))], 'rock': [p(60, 170, v=(.12, 1))]},
-    'ironguard': {'steel': [p(0, 60, (0, .17), (.42, 1))], 'ember': [p(8, 33, (.7, 1), (.3, 1))], 'gold': [p(26, 46, (.48, 1))], 'plate': [p(60, 340, (0, .35)), p(20, 59, (0, .47))]},
+    'ironguard': {'skin': [p(0, 16, (0, .2)), p(290, 360, (0, .2))], 'steel': [p(0, 60, (0, .17), (.42, 1))], 'ember': [p(8, 33, (.7, 1), (.3, 1))], 'gold': [p(26, 46, (.48, 1))], 'plate': [p(60, 340, (0, .35)), p(20, 59, (0, .47))]},
     'firebinder': {'ember': [p(8, 33, (.7, 1), (.3, 1))], 'gold': [p(14, 52, (.35, 1))], 'plate': [p(200, 319, (0, .3))]},
     
     
@@ -342,6 +343,10 @@ def coat(src, body, colours, name=''):
         m = np.zeros(h.shape, bool)
         for h0, h1, (s0, s1), (v0, v1) in sets:
             m |= ((h >= h0) & (h <= h1) if h0 <= h1 else (h >= h0) | (h <= h1)) & (s >= s0) & (s <= s1) & (v >= v0) & (v <= v1)
+        if body == 'ironguard' and part == 'skin':      # (his face, not leather of the same brown: his complexion's told by it, faces.ts)
+            j = json.loads((Path(src).parent / 'ironguard.place.json').read_text())
+            n = j['w'] * j['h']
+            m &= np.frombuffer((Path(src).parent / 'ironguard.place.bin').read_bytes()[n * 24:], np.int16).reshape(j['h'], j['w']) == j['names'].index('head')
         if (body, part) in ASKED and part not in colours:      # (else it's part of the hide, the leathers, the gown)
             continue
         m &= ~done

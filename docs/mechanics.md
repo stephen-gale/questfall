@@ -84,9 +84,9 @@ stats. Everything is saved in the browser (`warrior-character`).
   ("4c") and into your money.
 - **Loot feed:** above the bag, the last four things looted (coins, and gear and junk in their rarity's colour), each
   line fading after a few seconds (`#lootfeed`).
-- **Bags:** the inventory holds **12** (the **Small Sack** you start with; 24 until 2026-12-18); a city's merchant sells bags one after another, each adding slots for good: Linen
-  Pouch +4 (10 silver, level 1), Woollen Satchel +6 (40 silver, level 14), Traveller's Pack +8 (1.5 gold, level 28),
-  Silk Haversack +8 (4 gold, level 42): 38 in all. The shop shows the size you'd have and the one you've now ("22 slots, up from 16"; Steve 2026-12-28). A character already carrying more than the bag holds keeps it all
+- **Bags:** the inventory holds **12** (the **Small Red Pouch** you start with; 24 until 2026-12-18); a city's merchant sells bags one after another, each adding slots for good: Blue
+  Leather Bag +4 (10 silver, level 1), Large Green Sack +6 (40 silver, level 14), Traveler's Backpack +8 (1.5 gold, level 28),
+  Imbued Netherweave Bag +8 (4 gold, level 42): 38 in all. Each is one of WoW's own, a colour a bag (red, blue, green, gold, violet; `docs/bags.md`). The shop shows the size you'd have and the one you've now ("22 slots, up from 16"; Steve 2026-12-28). A character already carrying more than the bag holds keeps it all
   (nothing is lost), but picks up nothing more till there's room.
 - **Training:** each ability past level 1 opens at its level (no card for it: a new character's second quest sends them to the class trainer, its card showing that building turning slowly),
   then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists the class's abilities and riding, each
@@ -3108,12 +3108,13 @@ none lost.
 WoW's factions, and how well each thinks of you (Character, Reputation). The factions, their crests and their places: `docs/reputations.md`;
 the code: `src/engine/reputation.ts`, `REPUTATION` in `tuning.ts`.
 
-- **Whose:** every zone, dungeon and raid (but Zul'Aman) is one of WoW's factions', 40 to an Alliance character and 39 to a Horde one, never the other side's (Steve, 2026-12-28). It's named on a zone's board and on a dungeon's page at the Meeting Stone.
+- **Whose:** every zone, dungeon and raid (but Zul'Aman) is one of WoW's factions': an Alliance character knows 42 and a Horde one 40, never the other side's (Steve, 2026-12-28). It's named on a zone's board and on a dungeon's page at the Meeting Stone.
 - **Earning:** a quest handed in gives **500**. A dungeon's or raid's kills give **8** a point (a whole pack 8 points whatever its size at your level, half that in a raid with several bosses, a rare elite 10, a passive beast 1, a boss 25), and completing it **500**
   more, told together at the end; so a dungeon cleared on the way to its boss is worth three or four quests. Points are each character's own, never fall, and stop at 42,000.
   A quest's floats up under its XP ("+500 Stormwind"), several handed in at once added together; the board's card still up, both rise off its top edge.
 - **Standings**, WoW's own steps: Neutral from 0, Friendly 3,000, Honored 9,000, Revered 21,000, Exalted 42,000 (6, 18, 42 and 84 quests). They bring achievements
-  and, Exalted, a title (Titles, below; Steve, 2026-12-24 and 25): no coin or items, and nothing to hand in or buy.
+  and, Exalted, a title (Titles, below; Steve, 2026-12-24 and 25): no coin or items, and nothing to hand in. They open mounts at a city's market (Mounts, below; Steve 2026-12-28).
+- **Beside another's:** a quest of Terokkar Forest or Blade's Edge Mountains also earns 500 with the Sha'tari Skyguard, and one of Winterspring, for the Alliance, with the Wintersaber Trainers, as some of WoW's earn two at once.
 - **Achievements:** Exalted with 1, 5, 10 and 20 factions; with each of your side's five cities, both Argent orders and both of Cenarius's (50 each); and one for each faction your side knows.
 
 ## Gear you can see
@@ -3818,6 +3819,8 @@ A title does nothing but look good. Each is worn by the character who earned it.
 | *name*, Keeper of Time | Become Exalted with the Timekeepers |
 | *name* of the Scales of Sand | Become Exalted with the Scales of Sand |
 | *name* of the Netherwing | Become Exalted with the Netherwing |
+| *name* of the Sha'tari Skyguard | Become Exalted with the Sha'tari Skyguard |
+| *name* of the Wintersaber Trainers | Become Exalted with the Wintersaber Trainers |
 | *name* of the Ashtongue Sworn | Become Exalted with the Ashtongue Sworn |
 | *name* of the Shattered Sun | Become Exalted with the Shattered Sun |
 | *name* of the Valiant Expedition | Become Exalted with the Valiant Expedition (the Alliance only) |
@@ -3961,9 +3964,40 @@ What each makes, its best (tier 6) and its name at each tier; the lower tiers ar
 
 ## Mounts
 
-264 of them, every one WoW has up to Wrath of the Lich King (`src/engine/mountList.ts`, the rules in `mounts.ts`; their looks in `src/ui/mountLooks.ts` and `mounts.ts`): 99 sold, 158 rare ones found (below) and 7 taught by a class's trainer. **The flying ones run** (Steve 2026-12-28: "Flying mounts will use their running animation and not fly in Questfall"): dragons, gryphons, wind riders and hippogryphs gallop on their feet, wings folded or half spread; what has no legs to run on (rays, dragonhawks, Al'ar, carpets, rockets, the broom, the machines) skims a hand's breadth off the ground. Those sold are each bought once on the **Mounts** tab at any market and kept for good. The market shows only mounts you have the riding for: no Mounts tab before Apprentice Riding, no swift ones before Journeyman. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Any class or race may ride any of them.
+264 of them, every one WoW has up to Wrath of the Lich King (`src/engine/mountList.ts`, the rules in `mounts.ts`; their looks in `src/ui/mountLooks.ts` and `mounts.ts`): 135 sold (35 of them for a faction's standing), 122 rare ones found (below) and 7 taught by a class's trainer. **The flying ones run** (Steve 2026-12-28: "Flying mounts will use their running animation and not fly in Questfall"): dragons, gryphons, wind riders and hippogryphs gallop on their feet, wings folded or half spread; what has no legs to run on (rays, dragonhawks, Al'ar, carpets, rockets, the broom, the machines) skims a hand's breadth off the ground. Those sold are each bought once on the **Mounts** tab at a city's market and kept for good. The market shows only mounts you have the riding for: no Mounts tab before Apprentice Riding, no swift ones before Journeyman. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Whoever has one may ride it.
 
-**Where they're sold** (Steve 2026-12-28; `soldIn`, `mounts.ts`): only in the cities. Gryphons and wind riders in Shattrath City and Dalaran alone, Traveler's Tundra Mammoth and the Armored Brown Bear in Dalaran alone, the rest in every city.
+**Where they're sold, and to whom** (Steve 2026-12-28: "Ensure race reputation works like in wow. E.g. a human must be exalted with NE to get a sabre mount, and can only be bought in Darnassus, not stormwind"; `soldAt`, `repFor`, `mounts.ts`): only in the cities. A race's own are sold in its city alone: to its own people at once, to the rest of its side once **Exalted** with it, never to the other side. The market shows those you've yet to earn, with the standing they take. Any of the other side's bought or found before is kept.
+
+| Mounts | Sold in | To others of its side |
+|---|---|---|
+| Humans' horses | Stormwind | Exalted with Stormwind |
+| Dwarves' rams | Ironforge | Exalted with Ironforge |
+| Gnomes' mechanostriders | Ironforge | Exalted with the Gnomeregan Exiles |
+| Night Elves' sabers | Darnassus | Exalted with Darnassus |
+| Draenei's elekks | The Exodar | Exalted with Exodar |
+| Orcs' wolves | Orgrimmar | Exalted with Orgrimmar |
+| Trolls' raptors | Orgrimmar | Exalted with the Darkspear Trolls |
+| Tauren's kodos | Thunder Bluff | Exalted with Thunder Bluff |
+| The Forsaken's skeletal horses | Undercity | Exalted with Undercity |
+| Blood Elves' hawkstriders | Silvermoon City | Exalted with Silvermoon City |
+| Gryphons (the Alliance's), wind riders (the Horde's) | Shattrath City, Dalaran; the Armored Snowy Gryphon and Armored Blue Wind Rider Dalaran alone | no standing |
+| Winged Steed of the Ebon Blade (Death Knights') | Dalaran | no standing |
+| Traveler's Tundra Mammoth, Armored Brown Bear | Dalaran | no standing, both sides |
+
+**Reputation mounts** (Steve 2026-12-28, "Yes, mounts only"; "Match wow with all where you can"): 35 that WoW's factions sell, for the price of any swift one, at the standing WoW asks. They drop from nothing.
+
+| Mounts | Standing | Sold in |
+|---|---|---|
+| Cobalt, Silver, Tan and White Riding Talbuk, and War Talbuk | Exalted with Kurenai (the Alliance) or The Mag'har (the Horde) | Shattrath City |
+| Green, Purple, Red, Silver and Blue Riding Nether Ray | Exalted with the Sha'tari Skyguard | Shattrath City |
+| Onyx, Azure, Cobalt, Purple, Veridian and Violet Netherwing Drake | Exalted with Netherwing | Shattrath City |
+| Cenarion War Hippogryph | Exalted with the Cenarion Expedition | Shattrath City |
+| Red Drake | Exalted with The Wyrmrest Accord | Dalaran |
+| Ice Mammoth | Revered with The Sons of Hodir | Dalaran |
+| Grand Ice Mammoth | Exalted with The Sons of Hodir | Dalaran |
+| Green Proto-Drake | Revered with The Oracles | Dalaran |
+| Swift Gray Steed, Swift Violet Ram, Turbostrider, Swift Moonsaber, Great Red Elekk; Swift Burgundy Wolf, Swift Purple Raptor, Great Golden Kodo, White Skeletal Warhorse, Swift Red Hawkstrider (the Argent Tournament's; its Champion's Seals are gold here) | Exalted with the city or people whose mount it is, its own people too | as that race's mounts |
+| Winterspring Frostsaber (the Alliance's alone) | Exalted with the Wintersaber Trainers | Darnassus |
 
 | | Needs | A mount costs | Speed |
 |---|---|---|---|
@@ -3987,7 +4021,7 @@ What each makes, its best (tier 6) and its name at each tier; the lower tiers ar
 | Gryphon | Golden Gryphon, Ebon Gryphon, Snowy Gryphon | Swift Blue Gryphon, Swift Red Gryphon, Swift Green Gryphon, Swift Purple Gryphon, Armored Snowy Gryphon |
 | Wind Rider | Tawny Wind Rider, Blue Wind Rider, Green Wind Rider | Swift Red Wind Rider, Swift Green Wind Rider, Swift Yellow Wind Rider, Swift Purple Wind Rider, Armored Blue Wind Rider |
 
-The first six kinds, the Tauren's kodos, the Forsaken's skeletal horses, the Blood Elves' hawkstriders, the Draenei's elekks, the gryphons, the wind riders, the Traveler's Tundra Mammoth and the Armored Brown Bear are what WoW's vendors sell for gold; whatever they ask reputation, badges, seals or honour for drops instead (below).
+The first six kinds, the Tauren's kodos, the Forsaken's skeletal horses, the Blood Elves' hawkstriders, the Draenei's elekks, the gryphons, the wind riders, the Traveler's Tundra Mammoth and the Armored Brown Bear are what WoW's vendors sell for gold; whatever they ask badges, seals or honour for drops instead (below).
 
 All WoW's own, matched to them one by one (Steve 2026-12-23: a full census, and the 195 more of 2026-12-28; the tables and briefs are `mobs/mount_*/reference-brief.md` on the `models` branch). Each people's mounts wear their own armour (the great kodo's plates and horned mask, the skeletal warhorse's skirts and helm, the elekk's hood and tusk caps); of the first six kinds: The swift ones stand a little taller, each kind in armour of its own:
 
@@ -4000,7 +4034,7 @@ All WoW's own, matched to them one by one (Steve 2026-12-23: a full census, and 
 | Wolf | A red seat on a pelt, no bridle | An iron mask, tusks, a spiked collar, bound shins |
 | Raptor | A leather saddle, reins in a loop | A hide mask with a fan of feathers, plates down to the tail, thigh guards |
 
-**The Paladin's, the Warlock's and the Death Knight's own** (Steve 2026-12-24, as WoW): their trainer teaches riding and a mount together, for what any ability of that level costs (`MONEY.train`), Train all included. They may still buy any mount the riding is good for. Whoever had already paid for the riding has the mount. **A class's mounts are its alone** (Steve 2026-12-28: "Class mounts should be reserved for that class"): nothing drops these, and the two WoW keeps for one class, the Winged Steed of the Ebon Blade and the Argent Charger, drop only for it. No one else is shown them, and their collection, its achievements and what's left in a place are complete without them (`mountsFor`, `mayHave`): 255 for most classes, 257 for a Warlock or Death Knight, 258 for a Paladin.
+**The Paladin's, the Warlock's and the Death Knight's own** (Steve 2026-12-24, as WoW): their trainer teaches riding and a mount together, for what any ability of that level costs (`MONEY.train`), Train all included. They may still buy any mount the riding is good for. Whoever had already paid for the riding has the mount. **A class's mounts are its alone** (Steve 2026-12-28: "Class mounts should be reserved for that class"): nothing drops these, and of the two others WoW keeps for one class, the Winged Steed of the Ebon Blade is sold only to it and the Argent Charger drops only for it. No one else is shown them, and their collection, its achievements and what's left in a place are complete without them (`mountsFor`, `mayHave`): 203 for the Alliance and 199 for the Horde, a Warlock or Death Knight two more, a Paladin three.
 
 | Class | Level 40 | Level 60 |
 |---|---|---|
@@ -4016,7 +4050,6 @@ All WoW's own, matched to them one by one (Steve 2026-12-23: a full census, and 
 | Swift Zulian Tiger | +100% | tigers | Stranglethorn Vale |
 | Swift Razzashi Raptor | +100% | raptors | Stranglethorn Vale |
 | Rivendare's Deathcharger | +100% | Baron Rivendare (2%) | Stratholme Service Entrance |
-| Winterspring Frostsaber | +100% | Frostsabers | Winterspring |
 | Blue Qiraji Battle Tank, Red Qiraji Battle Tank, Yellow Qiraji Battle Tank, Green Qiraji Battle Tank, Black Qiraji Battle Tank | +100% | silithids | Silithus |
 | Black War Steed | +100% | Scarlet Crusade Crusaders | anywhere |
 | Black War Ram | +100% | Dwarves | anywhere |
@@ -4031,36 +4064,30 @@ All WoW's own, matched to them one by one (Steve 2026-12-23: a full census, and 
 | Swift Warstrider | +100% | Blood Elves | anywhere |
 | Black War Elekk | +100% | Draenei | anywhere |
 | Venomhide Ravasaur | +100% | ravasaurs | Un'Goro Crater |
-| Winged Steed of the Ebon Blade (Death Knights only) | +100% | Death Knights (1%) | Icecrown |
 | Fiery Warhorse | +100% | Attumen the Huntsman (1%) | Karazhan |
 | Raven Lord | +100% | Anzu (1%) | Sethekk Halls |
 | Swift White Hawkstrider | +100% | Kael'thas Sunstrider (4%) | Magisters' Terrace |
 | Amani War Bear | +100% | Zul'jin (1%) | Zul'Aman |
 | Crimson Deathcharger, Invincible | +100% | The Lich King (1%) | Icecrown Citadel |
-| Cobalt Riding Talbuk, Silver Riding Talbuk, Tan Riding Talbuk, White Riding Talbuk, Dark Riding Talbuk, Cobalt War Talbuk, Silver War Talbuk, Tan War Talbuk, White War Talbuk, Dark War Talbuk | +100% | talbuks | Nagrand |
+| Dark Riding Talbuk, Dark War Talbuk | +100% | talbuks | Nagrand |
 | Wooly Mammoth | +100% | mammoths | anywhere |
-| Ice Mammoth, Grand Ice Mammoth | +100% | mammoths | The Storm Peaks |
 | Black War Mammoth, Black War Bear | +100% | elementals | Wintergrasp |
 | Grand Black War Mammoth | +100% | Archavon the Stone Watcher (1%) | Wintergrasp |
 | White Polar Bear | +100% | bears | The Storm Peaks |
-| Stormwind Steed, Ironforge Ram, Gnomeregan Mechanostrider, Exodar Elekk, Darnassian Nightsaber, Swift Gray Steed, Swift Violet Ram, Turbostrider, Great Red Elekk, Swift Moonsaber, Quel'dorei Steed, Swift Alliance Steed, Silver Covenant Hippogryph | +100% | Alliance champions | Trial of the Crusader |
+| Stormwind Steed, Ironforge Ram, Gnomeregan Mechanostrider, Exodar Elekk, Darnassian Nightsaber, Quel'dorei Steed, Swift Alliance Steed, Silver Covenant Hippogryph | +100% | Alliance champions | Trial of the Crusader |
 | Crusader's White Warhorse, Crusader's Black Warhorse | +100% | Anub'arak (1%) | Trial of the Crusader |
-| Orgrimmar Wolf, Darkspear Raptor, Thunder Bluff Kodo, Forsaken Warhorse, Silvermoon Hawkstrider, Swift Burgundy Wolf, Swift Purple Raptor, Great Golden Kodo, White Skeletal Warhorse, Swift Red Hawkstrider, Sunreaver Hawkstrider, Swift Horde Wolf, Sunreaver Dragonhawk | +100% | Horde champions | Trial of the Crusader |
+| Orgrimmar Wolf, Darkspear Raptor, Thunder Bluff Kodo, Forsaken Warhorse, Silvermoon Hawkstrider, Sunreaver Hawkstrider, Swift Horde Wolf, Sunreaver Dragonhawk | +100% | Horde champions | Trial of the Crusader |
 | Argent Charger (Paladins only), Argent Warhorse, Argent Hippogryph | +100% | the Argent Crusade | anywhere |
-| Green Riding Nether Ray, Purple Riding Nether Ray, Red Riding Nether Ray, Silver Riding Nether Ray, Blue Riding Nether Ray | +100% | nether rays | anywhere |
-| Onyx Netherwing Drake, Azure Netherwing Drake, Cobalt Netherwing Drake, Purple Netherwing Drake, Veridian Netherwing Drake, Violet Netherwing Drake | +100% | Netherwing drakes | Shadowmoon Valley |
 | Bronze Drake | +100% | Mal'Ganis (1%) | The Culling of Stratholme |
 | Azure Drake, Blue Drake | +100% | Malygos (2%) | The Eye of Eternity |
-| Red Drake, Albino Drake | +100% | drakes | Dragonblight |
+| Albino Drake | +100% | drakes | Dragonblight |
 | Black Drake, Twilight Drake | +100% | Sartharion (1%) | The Obsidian Sanctum |
 | Onyxian Drake | +100% | Onyxia (1%) | Onyxia's Lair |
 | Blue Proto-Drake | +100% | King Ymiron (1%) | Utgarde Pinnacle |
 | Red Proto-Drake, Violet Proto-Drake | +100% | proto-drakes | anywhere |
 | Black Proto-Drake, Plagued Proto-Drake | +100% | Kel'Thuzad (1%) | Naxxramas |
-| Green Proto-Drake | +100% | the Oracles | Sholazar Basin |
 | Time-Lost Proto-Drake | +100% | the Time-Lost Proto-Drake (1%) | The Storm Peaks |
 | Ironbound Proto-Drake, Rusted Proto-Drake, Mimiron's Head | +100% | Yogg-Saron (1%) | Ulduar |
-| Cenarion War Hippogryph | +100% | hippogryphs | anywhere |
 | Blazing Hippogryph | +100% | Ragnaros (1%) | Molten Core |
 | Red Dragonhawk, Blue Dragonhawk, Black Dragonhawk | +100% | dragonhawks | anywhere |
 | Ashes of Al'ar | +100% | Kael'thas Sunstrider (2%) | Tempest Keep |

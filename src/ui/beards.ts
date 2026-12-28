@@ -2,6 +2,7 @@
 // itself (faces.ts), so they follow its cheeks, lip and jaw, where the models' own were tufts stuck near it. The face is a grid of points:
 // a beard is the part of it a style covers, raised off the skin, its edge sunk back into it, and drawn down below the chin.
 // For any man with a Human's face: Humans, Night Elves, the Forsaken, Blood and High Elves. Dwarves and Gnomes have their own.
+// Orcs' and Trolls' too: theirs hung in the air below the chin.
 import * as THREE from 'three';
 import { asset } from './asset';
 import { coloursAt, headOf, maskOn, partsOf, toHead } from './faces';
@@ -20,12 +21,17 @@ export const STYLES = {
   droop: { lip: 0.15, chin: 5, hang: 0.05, point: 0.6 },
   tuft: { lip: 0.05, chin: 5.5, hang: 0.05, point: 0.6 },
   chin: { chin: 5, hang: 0.05, point: 0.6 },
+  jaw: { chin: 15, hang: 0.07, point: 0.45 },
+  braid: { chin: 15, hang: 0.26, point: 0.6 },
   point: { chin: 9, hang: 0.3, point: 0.85 },
 } satisfies Record<string, Style>;
 export type Beard = keyof typeof STYLES;
 
 /** Who of the mobs and bosses has one, as WoW's picture of him; its colour is that of the hair he was modelled with, unless it's given. */
 export const BEARDS: Record<string, Beard | [Beard, number]> = {
+  ironguard: ['belt', 0xe07428], irondwarf: ['belt', 0xa9adb6], ironrunner: ['belt', 0xb8662c],
+  kolurg: 'point', mokra: 'jaw', jergosh: 'braid', kelris: 'braid', vorpil: 'braid', folk_eitrigg_orc: 'braid', folk_kraggosh_orc: 'jaw', folk_neeru_orc: 'braid', folk_runthak_orc: 'jaw', folk_thrall_orc: 'jaw',
+  servantdrakuru: ['point', 0xc89a3c], wushoolay: 'chin', dustwraith: 'point', sezzziz: 'chin', jammalan: 'chin',
   bruegal: ['dwarf', 0x23234e], darkironambassador: 'belt', folk_greywhisker_dwarf: 'dwarf', folk_magellas_dwarf: 'dwarf', folk_magni_dwarf: ['dwarf', 0xe08a34], folk_rohan_dwarf: ['dwarf', 0x8f8d9a], folk_mekkatorque_gnome: 'full', folk_jepetto_gnome: 'full', folk_overspark_gnome: 'full',
   mastrogonde: 'goatee', forgottenpeasant: 'goatee', wyrmculthewer: 'droop', tirisfalfarmer: 'goatee', deserter: 'goatee', dalaranworker: 'full', apothecary: 'goatee', unyieldingfootman: 'goatee',
   scarletinfantry: 'long', scarletmarksman: 'full', scarletminer: 'full', scarletpeasant: 'goatee', valroth: 'full', caliph: 'chin', doane: 'full', naxcult: 'full', shadearan: 'long', moroess: 'droop', fairbanks: 'chin', veras: 'goatee',
@@ -39,10 +45,13 @@ export const BEARDS: Record<string, Beard | [Beard, number]> = {
 
 /** Bald men with a fringe of hair round the back, which hung in the air beside the head. */
 const FRINGE = new Set(['naxcult', 'apothecary', 'scarletmarksman', 'spellscribe', 'loksey', 'willey', 'galford']);
+/** Whose face is set forward of where the others' is (m), clear of what he wears. */
+const FORWARD: Record<string, number> = { shamanorc: 0.028 };
 /** A mob's, boss's or townsman's own, as he loads. */
 export async function bearded(k: string, body: THREE.Object3D) {
   const face = body.getObjectByName('Face') as THREE.SkinnedMesh | undefined, dwarf = face && /^dwarf_m/.test((face.material as THREE.Material).userData.face?.of ?? ''); // (a dwarf's own great beard has locks up his cheeks: let be)
   if (face && (!dwarf || k in BEARDS)) body.traverse(o => { if ((o as THREE.SkinnedMesh).isSkinnedMesh && o.name !== 'Face') combed(o as THREE.SkinnedMesh); });
+  if (face && FORWARD[k]) { const to = new THREE.Matrix4().fromArray(face.userData.put as number[]), by = new THREE.Vector3(0, 0, FORWARD[k]).applyMatrix4(to).sub(new THREE.Vector3().applyMatrix4(to)); face.geometry.translate(by.x, by.y, by.z); } // (his hood's lining lay before his eyes)
   const b = BEARDS[k]; if (!b) return;
   if (FRINGE.has(k)) body.traverse(o => { if ((o as THREE.SkinnedMesh).isSkinnedMesh && o.name !== 'Face') fringe(o as THREE.SkinnedMesh); });
   await (Array.isArray(b) ? wearBeard(body, b[0], b[1], true) : wearBeard(body, b, undefined, true));
@@ -64,13 +73,14 @@ export async function wearBeard(body: THREE.Object3D, style: Beard, colour?: THR
   const img = await locks().catch(() => null); if (!img) return;
   const faces: THREE.SkinnedMesh[] = [], skins: THREE.SkinnedMesh[] = [];
   body.traverse(o => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh) (m.name === 'Face' ? faces : skins).push(m); });
-  let his: THREE.Color | undefined; if (mob) for (const m of skins) his = shave(m, 'cheeks' in STYLES[style]) ?? his;
+  const tusks = faces.some(f => /^(orc|troll)/.test((f.material as THREE.Material).userData.face?.of ?? ''));
+  let his: { colour: THREE.Color; at: number[] } | undefined; if (mob) for (const m of skins) his = (shave(m, 'cheeks' in STYLES[style], tusks) ?? (colour === undefined ? undefined : crown(m, new THREE.Color(colour)))) ?? his;
   for (const face of faces) {
     const of = ((face.material as THREE.Material).userData.face as { of: string }).of, grid = maskOn(of), put = face.userData.put as number[] | undefined; if (!grid || !put || face.parent!.getObjectByName('Beard')) continue;
     const g = grown(grid, STYLES[style]).applyMatrix4(new THREE.Matrix4().fromArray(put)), n = g.getAttribute('position').count, bone = headOf(face), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) { si[i * 4] = bone; sw[i * 4] = 1; }
     g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
-    const mat = new THREE.MeshStandardMaterial({ map: hairMap(img), color: colour ?? his ?? 0x4a3020, roughness: 0.9, side: THREE.DoubleSide }); mat.name = 'beard_mane';
+    const mat = new THREE.MeshStandardMaterial({ map: hairMap(img), color: colour ?? his?.colour ?? 0x4a3020, roughness: 0.9, side: THREE.DoubleSide }); mat.name = 'beard_mane'; if (his) mat.userData.beardAt = his.at; // (where on the atlas its colour is: a coat brings its own, models.ts)
     const beard = new THREE.SkinnedMesh(g, mat); beard.name = 'Beard'; beard.bind(face.skeleton, face.bindMatrix); beard.position.copy(face.position); beard.quaternion.copy(face.quaternion); beard.scale.copy(face.scale);
     if (!mob) { // (put on a figure already painted: the grain by the face's own place)
       const y = face.geometry.getAttribute('paintY'), at = face.geometry.getAttribute('paintP');
@@ -121,23 +131,44 @@ function onHeadOnly(m: THREE.SkinnedMesh) {
   const bone = headOf(m), si = m.geometry.getAttribute('skinIndex'), sw = m.geometry.getAttribute('skinWeight');
   return (i: number) => { let w = 0; for (let k = 0; k < 4; k++) if (si.getComponent(i, k) === bone) w += sw.getComponent(i, k); return w > 0.9; };
 }
+/** Where on the atlas the hair of his head is, if it's the colour of his beard: for the coats of one modelled with none. */
+function crown(m: THREE.SkinnedMesh, like: THREE.Color): { colour: THREE.Color; at: number[] } | undefined {
+  const x = m.geometry.getIndex(), p = m.geometry.getAttribute('position'), uv = m.geometry.getAttribute('uv'); if (headOf(m) < 0 || !x || !uv) return;
+  const by = toHead(m), at = Array.from({ length: p.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(by)), held = onHeadOnly(m), map = (m.material as THREE.MeshStandardMaterial).map;
+  for (const l of partsOf(at, x)) {
+    if (l.length < 20 || Math.max(...l.map(i => at[i].y)) < 0.75 || !l.every(held)) continue;
+    const on = l.flatMap(i => [uv.getX(i), uv.getY(i)]), colour = hairOf(map, on), a = colour && colour.getHSL({ h: 0, s: 0, l: 0 }), b = like.getHSL({ h: 0, s: 0, l: 0 });
+    if (colour && a && Math.abs(a.h - b.h) < 0.06 && Math.abs(a.s - b.s) < 0.35) return { colour, at: on };
+  }
+}
+/** The colour of hair at these places on an atlas. */
+export function hairOf(map: THREE.Texture | null, at: number[]): THREE.Color | undefined {
+  const c = coloursAt(map, at).sort((a, b) => a[0] + a[1] + a[2] - b[0] - b[1] - b[2]); if (!c.length) return;
+  const [r, g, b] = c[Math.floor(c.length * 0.7)]; return new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
+}
 /** The tufts he was modelled with taken off: loose parts hung on the head alone, before the face and under the nose. Gives their colour. */
-function shave(m: THREE.SkinnedMesh, cheeks: boolean): THREE.Color | undefined {
+function shave(m: THREE.SkinnedMesh, cheeks: boolean, tusks: boolean): { colour: THREE.Color; at: number[] } | undefined {
   const x = m.geometry.getIndex(); if (headOf(m) < 0 || !x) return;
   const g = m.geometry, p = g.getAttribute('position'), uv = g.getAttribute('uv'), by = toHead(m), off = new Set<number>(), box = new THREE.Box3(), on: number[] = [];
   const at = Array.from({ length: p.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(by)), held = onHeadOnly(m);
   for (const l of partsOf(at, x)) {
     box.makeEmpty(); for (const i of l) box.expandByPoint(at[i]);
     const whisker = cheeks && l.length > 20 && box.max.y < 0.42 && box.max.y > 0.27 && box.min.y < 0.2 && box.max.y - box.min.y < 0.36; // (down before the ears)
+    const sweep = cheeks && l.length > 20 && box.max.z > 0.48 && box.min.y < 0.05 && box.max.y < 0.46 && box.max.y - box.min.y < 0.5 && Math.min(Math.abs(box.min.x), Math.abs(box.max.x)) < 0.08; // (from the nose back to the ears)
     const lip = l.length > 20 && box.max.y < 0.34 && box.min.z > 0.33; // (a great moustache)
-    if ((box.max.y > 0.27 && !whisker && !lip) || box.max.z < 0.24 || box.min.z < -0.02 || Math.max(-box.min.x, box.max.x) > 0.62 || !l.every(held)) continue;
+    if (tusks) { // (an Orc's or Troll's own tusks and teeth stay: only what hangs from below his chin goes, and eyes hung before his own)
+      const eye = l.length > 100 && box.min.y > 0.34 && box.max.y < 0.43 && box.max.x - box.min.x < 0.1;
+      if ((!eye && (l.length < 18 || box.max.y > 0.1 || box.min.y > -0.1 || box.max.z < 0.24)) || !l.every(held)) continue;
+      for (const i of l) { off.add(i); if (uv && !eye) on.push(uv.getX(i), uv.getY(i)); } continue;
+    }
+    const block = cheeks && l.length > 80 && box.max.y > 0.1 && box.max.y < 0.42 && box.min.y < -0.6 && box.min.z > 0.15 && Math.max(-box.min.x, box.max.x) < 0.5; // (an iron dwarf's, hung on his chest too)
+    if (!block && ((box.max.y > 0.27 && !whisker && !lip && !sweep) || box.max.z < 0.24 || box.min.z < -0.02 || Math.max(-box.min.x, box.max.x) > 0.62 || !l.every(held))) continue;
     for (const i of l) { off.add(i); if (uv && l.length > 20) on.push(uv.getX(i), uv.getY(i)); }
   }
   if (!off.size) return;
   const keep: number[] = []; for (let i = 0; i < x.count; i += 3) if (!off.has(x.getX(i))) keep.push(x.getX(i), x.getX(i + 1), x.getX(i + 2));
   m.geometry = g.clone(); m.geometry.setIndex(keep);
-  const c = coloursAt((m.material as THREE.MeshStandardMaterial).map, on).sort((a, b) => a[0] + a[1] + a[2] - b[0] - b[1] - b[2]); if (!c.length) return;
-  const [r, gr, b] = c[Math.floor(c.length * 0.7)]; return new THREE.Color().setRGB(r / 255, gr / 255, b / 255, THREE.SRGBColorSpace);
+  const colour = hairOf((m.material as THREE.MeshStandardMaterial).map, on); return colour && { colour, at: on };
 }
 
 const smooth = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
