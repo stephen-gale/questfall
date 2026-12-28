@@ -778,14 +778,14 @@ async function start() {
     const A = isTablet(innerWidth, innerHeight) ? ARROW_KEYS_TABLET : ARROW_KEYS, keys = arrowSpots(A);
     for (const k of ['up', 'down', 'left', 'right'] as const) Object.assign(arrowBtn[k].style, { width: `${A.key}px`, height: `${A.key}px`, left: `${keys[k].x - A.key / 2}px`, bottom: bottom(keys[k].y - A.key / 2) });
     const flip = flipOn(), row = flipRow(innerWidth), size = FLIP_ROW.round * row.k;
-    const arc: Record<string, { x: number; y: number }> = flip ? { hearth: row.hearth, bagbtn: row.bagbtn } : mode === 'arrows' ? { hearth: keys.hearth, autorun: keys.autorun, bagbtn: keys.bagbtn } : padArc(P), feed = $('lootfeed'), placed = on || mode === 'arrows' || flip;
-    for (const id of ['hearth', 'bagbtn']) $(id).style.width = $(id).style.height = flip ? `${size}px` : '';
+    const arc: Record<string, { x: number; y: number }> = flip ? { hearth: row.hearth, bagbtn: row.bagbtn, pause: row.pause } : mode === 'arrows' ? { hearth: keys.hearth, autorun: keys.autorun, bagbtn: keys.bagbtn } : padArc(P), feed = $('lootfeed'), placed = on || mode === 'arrows' || flip;
+    for (const id of ['hearth', 'bagbtn', 'pause']) Object.assign($(id).style, { width: flip ? `${size}px` : '', height: flip ? `${size}px` : '', left: '', bottom: '' });
     for (const [k, c] of Object.entries(arc)) {
       const el = $(k), w = flip ? size : k === 'autorun' ? 52 : 54;
       el.style.left = placed ? `${c.x - w / 2}px` : ''; el.style.bottom = placed ? bottom(c.y - w / 2) : '';
     }
     arcTop = flip ? 0 : placed ? Math.max(...Object.values(arc).map(c => c.y)) + 27 : 0;
-    feed.style.bottom = flip ? bottom(row.top + 90) : placed ? bottom(arcTop + 18) : '';
+    feed.style.bottom = flip ? bottom(row.top + 70 * row.k) : placed ? bottom(arcTop + 18) : '';
     cornerBtns = Object.values(placed ? arc : CORNER); placeButtons();
   };
   addEventListener('resize', fitPad); fitPad();
@@ -910,6 +910,7 @@ async function start() {
       unlockAudio();
       if (b === 'start') { pauseBtn.click(); return; }
       if (paused || state.phase !== 'fight') return;
+      if (b === 'select') { if (!state.player.flight) openBag(); return; }
       if (b === 'l1') { controls.padCycle(1); return; }
       if (b === 'l2') { controls.setAutoRun(!controls.autoRun); return; }
       if (b === 'a' && padUse()) return;
@@ -917,6 +918,7 @@ async function start() {
     },
     up: b => { const id = padHeld.get(b); if (id) { padHeld.delete(b); controls.padLift(id); } },
     swapped: flipSwap,
+    found: there => document.documentElement.classList.toggle('padded', there), // (no pause button while there's one: Start is it)
   });
   flipPad.set(flipOn());
   controls.lookAbove = () => (view.cameraMode === 'behind' ? Infinity : -1); // (from behind, a drag anywhere off the button, or a tablet's joystick, turns the camera; the high view doesn't turn)
@@ -2634,7 +2636,7 @@ async function start() {
     wireBack(() => (from === 'pause' ? pauseMenu() : title()));
   };
   type SettingsPage = 'game' | 'camera' | 'ui' | 'sound';
-  const PAD_KEYS = [['D-pad', 'Move'], ['A', 'Primary, use, loot'], ['B X Y R1', 'Your four slots'], ['R2', 'Pop-up ability'], ['L1', 'Next target'], ['L2', 'Auto-run'], ['Start', 'Pause'], ['Select', 'Pick a button on the screen']];
+  const PAD_KEYS = [['D-pad', 'Move'], ['A', 'Primary, use, loot'], ['B X Y R1', 'Your four slots'], ['R2', 'Pop-up ability'], ['L1', 'Next target'], ['L2', 'Auto-run'], ['Start', 'Pause'], ['Select', 'Inventory']];
   const settingsPage = (page: SettingsPage, from: 'home' | 'pause', again = false) => {
     const again_ = () => settingsPage(page, from, true);
     const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
@@ -3059,12 +3061,13 @@ async function start() {
     characterScreen('pause');
   });
   // The bag, above the Hearthstone (Steve, 2026-12-18): the inventory, on a screen of its own.
+  const openBag = () => { if (paused || state.phase !== 'fight') return; unlockAudio(); paused = true; keepRun(); void pushNow(); sfx.pick(); bagScreen('pause'); };
   bagBtn.addEventListener('pointerdown', e => e.preventDefault());
   holdTip(bagBtn, () => { const t = profile.bags ?? 0, free = bagSize(profile) - profile.bag.length;
     return `<div class="head"><div class="ic bagic">${bagImg(t)}</div><div><h3>${t ? BAG.bags[t - 1].name : BAG.start}</h3><small>${bagSize(profile)} slot bag</small></div></div>`
       + `<div class="row"><span>${profile.bag.length} / ${bagSize(profile)} used</span><span${free <= 0 ? ' class="nouse"' : ''}>${free} free</span></div>`
       + (nextBag(profile) ? '<p class="what">Bigger bags are sold in the cities.</p>' : ''); },
-    () => { if (paused || state.phase !== 'fight') return; unlockAudio(); paused = true; keepRun(); void pushNow(); sfx.pick(); bagScreen('pause'); });
+    openBag);
   pauseBtn.addEventListener('click', () => {
     if (paused) return;
     paused = true;
@@ -3073,11 +3076,13 @@ async function start() {
   });
   function resumeGame() { overlay.classList.remove('on', 'page'); inRun = false; charFrom = 'home'; paused = false; last = performance.now(); setTimeout(keepRun, 0); }
   function pauseMenu() {
-    show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><h1>Paused</h1>
+    const flip = flipOn(), hush = () => `${SPEAKER(isMuted())}${isMuted() ? 'Unmute' : 'Mute'}`; // (FlipPad mode: a button like the rest, at the top, for the D-pad to come to)
+    show(`${flip ? '' : `<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button>`}<h1>Paused</h1>
+      ${flip ? `<button id="pmute" class="alt">${hush()}</button>` : ''}
       <button id="pstats" class="alt">Settings</button>
       <button id="quit" class="alt">Log out</button>
       <button id="resume">Close</button>`); // (Close at the foot, back to the game, as WoW's Return to Game; Steve 2026-12-17)
-    $('mute').addEventListener('click', toggleMute);
+    if (flip) $('pmute').addEventListener('click', () => { toggleMute(); $('pmute').innerHTML = hush(); }); else $('mute').addEventListener('click', toggleMute);
     $('pstats').addEventListener('click', () => settingsScreen('pause'));
     $('resume').addEventListener('click', resumeGame);
     // Quit: logging out, as WoW's. Nothing ends: the world's kept just as it is (where he is, his quests) and it's to
@@ -3439,7 +3444,7 @@ async function start() {
     for (const k of ['focus', 'mana', 'dread'] as const) rageFill.parentElement!.classList.toggle(k, bar === k);
     // Health and rage over his head.
     // (his frame and his target's: just above the ability fan's top button, Steve 2026-12-20)
-    const oh = view.overHead(), clear = framesFoot() - Math.max(fanTop, arcTop) - FRAMES_CLEAR; // (and over the joystick's arc on a tablet)
+    const oh = view.overHead(), clear = flipOn() ? 0 : framesFoot() - Math.max(fanTop, arcTop) - FRAMES_CLEAR; // (and over the joystick's arc on a tablet; FlipPad mode has them along the top, style.css)
     frames.style.transform = `translateY(${Math.round(clear)}px)`;
     castbar.style.transform = `translate(${Math.round(oh.x - 70)}px, ${Math.round(oh.y - 30)}px)`; // (over his head)
     drawTarget(tgt); drawEncounter(); drawDebuffPops(); drawPlates(tgt); drawLootNames(realDt); drawFolkNames(realDt);
