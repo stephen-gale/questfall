@@ -29,7 +29,7 @@ const ownOf = ({ cls, race }: Rider) => cls === 'paladin' && race === 'bloodelf'
 export const classMount = (who: Rider, swift = false): MountId | undefined => ownOf(who)?.[swift ? 1 : 0];
 /** Whether it's one of the class's own, taught rather than found. */
 export const isClassMount = (who: Rider, id: MountId) => !!ownOf(who)?.includes(id);
-/** Every mount that's a class's own (Steve 2026-12-28: "Class mounts should be reserved for that class"): those taught, which nothing leaves and no market sells, and WoW's two that are found but kept for one class. */
+/** Every mount that's a class's own (Steve 2026-12-28: "Class mounts should be reserved for that class"): those taught, which nothing leaves and no market sells, and WoW's two others kept for one class: one sold, one found. */
 const TAUGHT = new Set<MountId>([...Object.values(CLASS_MOUNTS).flat(), ...THALASSIAN].filter(id => id !== undefined));
 const KEPT: Partial<Record<MountId, ClassId>> = { wingedsteed: 'dreadknight', argentcharger: 'paladin' };
 /** Whether it isn't another class's. */
@@ -49,11 +49,14 @@ export const RACE_MOUNTS: Partial<Record<MountKind, { race: string; city: City; 
 };
 /** The fliers (Steve 2026-12-28: "Have 'flying' mounts only available from shattrath and dalaran as per wow"), each side's own as in WoW. A faction's are sold in its continent's city. */
 const FLIERS: Partial<Record<MountKind, Faction>> = { gryphon: 'alliance', wyvern: 'horde' }, ERA_CITY: Record<Era, City> = { old: 'darnassus', outland: 'shattrath', northrend: 'dalaran' };
+/** Those of the fliers that only WoW's own seller in Dalaran has. */
+const ONLY_DALARAN: readonly MountId[] = ['armouredgryphon', 'armouredrider'];
 const raceMount = (id: MountId) => mountDef(id).rep ? undefined : RACE_MOUNTS[MOUNTS[id].kind];
 /** The cities that sell one. No settlement sells any ("Settlement markets are only to sell to"). */
 export function soldAt(id: MountId): readonly City[] {
   const d = mountDef(id), own = raceMount(id);
-  return !FOR_SALE.includes(id) ? [] : d.rep ? [ERA_CITY[repOf(d.rep.of[0]).era]] : own ? [own.city] : FLIERS[d.kind] ? ['shattrath', 'dalaran'] : ['dalaran'];
+  const theirs = Object.values(RACE_MOUNTS).find(m => m.rep === d.rep?.of[0]); // (the Argent Tournament's, for its champions Exalted with their city)
+  return !FOR_SALE.includes(id) ? [] : d.rep ? [theirs?.city ?? ERA_CITY[repOf(d.rep.of[0]).era]] : own ? [own.city] : FLIERS[d.kind] && !ONLY_DALARAN.includes(id) ? ['shattrath', 'dalaran'] : ['dalaran'];
 }
 /** The side that may buy one, if only one may. */
 function sideFor(id: MountId): Faction | undefined {

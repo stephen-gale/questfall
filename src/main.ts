@@ -230,8 +230,8 @@ const CLOSE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 4.
 /** The Hearthstone: a smooth grey-blue stone with a glowing rune on it (our own drawing). */
 /** Loot's pouch: a painted drawstring purse of worn, stitched leather tied with a gold cord, empty and slumped (Steve:
  * you may have little or nothing in it; scripts/blender/loot_icon.py, like the ability icons). */
-/** The bag you carry, painted (scripts/blender/bag_icons.py): tier 0 the satchel you start with, then each bag the
- *  merchant sells (BAG.bags), as WoW's bag icons. The inventory button above the Hearthstone, Loot and the merchant's
+/** The bag you carry, painted (scripts/icons/bags.py): tier 0 the pouch you start with, then each bag the
+ *  merchant sells (BAG.bags), each one of WoW's own (docs/bags.md). The inventory button above the Hearthstone, Loot and the merchant's
  *  Buy row all show it (Steve, 2026-12-18). */
 // The target portrait's dragon frames (an elite's gold, a rare's silver), from public/ by their hashed addresses.
 for (const k of ['pad', 'floor'] as const) document.documentElement.style.setProperty(`--${k}`, `${EDGE[k]}px`); // (the padding round the screen)
