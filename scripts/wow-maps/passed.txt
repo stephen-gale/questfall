@@ -121,7 +121,7 @@ treant: Ancient Watcher, Grove Walker, Raven's Wood Stonebark, Raven's Wood Ent,
 harvestgolem: Harvest Collector
 arachnobot: Defendo-tank 66D
 compactbot: 55-D Collect-a-tron
-mechagnome: Mechagnome Laborer
+mechagnome: Mechagnome Laborer, Fizzcrank Mechagnome
 
 # Left out
 lynx: Crag Stalker

@@ -111,7 +111,7 @@ function lower(m: THREE.SkinnedMesh, down: number, back: number, size: number, f
   g.setAttribute('position', new THREE.BufferAttribute(moved, 3));
 }
 /** A shape of a head's own put on its bones: its points in a human head's measure. */
-function onHead(m: THREE.SkinnedMesh, size: number, pos: number[], uv: number[], index: number[]): THREE.BufferGeometry {
+export function onHead(m: THREE.SkinnedMesh, size: number, pos: number[], uv: number[], index: number[]): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry(), n = pos.length / 3, bone = headOf(m), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
   for (let i = 0; i < n; i++) { si[i * 4] = bone; sw[i * 4] = 1; }
   g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(pos, v => v * size), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2)); g.setIndex(index); g.computeVertexNormals();
@@ -383,7 +383,7 @@ export function partsOf(at: THREE.Vector3[], x: THREE.BufferAttribute): Iterable
 }
 /** Which way the hair runs, for each point of a hero's head, beard and braids: how far it is out from the middle of its lock (or of
  *  the head, for what covers it), how far down, and how many times the tile (scripts/faces/hair.py) goes round (`HAIR`). */
-function strands(heads: THREE.SkinnedMesh[], size: number) {
+export function strands(heads: THREE.SkinnedMesh[], size: number) {
   const v = new THREE.Vector3(), copies = new Map<THREE.Material, THREE.Material>();
   for (const m of heads) {
     if (headOf(m) < 0) continue;

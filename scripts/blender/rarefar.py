@@ -16,6 +16,7 @@ from oldfiends import FORMS as _F
 from citadelfolk import cord
 from outhalls import curve_, pipe
 from outhalls import facepaint
+from northhalls import rock
 _F.clear(); FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 SRC = os.environ.get('MOBS', '')
@@ -86,36 +87,62 @@ def crazedtuskarr():
     m.paint(FORM, paint, glow=[], strength=0)
 STRAP2 = 67
 
-@form
-def drakkarigolem():
-    m = Man(KK, OUT, 'Drakkarigolem', leg=1.35, sh=0.45, arm=1.25, w=1.2, ak=1.15, lk=1.05, hk=1.25, fk=1.0, wide=1.45, waist=0.9, toes=0, bend={'spine': 3, 'chest': 6, 'head': -8}); m.w_ = 1.2; tg, HP, SP, CH, HD = unpack(m)
-    def sculpt(hb):
-        hb(0, 0.0, 0.0, 0.17, 1.0, 0.95, 1.25, stiff=5); hb(0, -0.08, -0.08, 0.13, 1.1, 1, 1.0, stiff=5)
-    m.head((0, -0.14, 0.04), sculpt, 1.25, ratio=0.09); hp = m.hp; H = m.HC
-    # the face: two square lamps of eyes under one brow, a long nose, a lit mouth between four tusks
-    for s in (1, -1):
-        y = H.y - 0.25; slab(m, [(H.x + s * a, H.z + c) for a, c in ((0.035, 0.02), (0.15, 0.02), (0.15, 0.085), (0.035, 0.085))][::s], y - 0.03, y + 0.05, EYE, 'head', 1.0)
-        slab(m, [(H.x + s * a, H.z + c) for a, c in ((0.1, 0.0), (0.19, 0.0), (0.18, -0.3), (0.12, -0.3))][::s], H.y - 0.29, H.y - 0.1, PELT, 'head', 0.85)
-    slab(m, [(H.x + a, H.z + c) for a, c in ((-0.21, 0.1), (0.21, 0.1), (0.17, 0.19), (-0.17, 0.19))], H.y - 0.33, H.y - 0.1, PLATE, 'head', 0.9); slab(m, [(H.x + a, H.z + c) for a, c in ((-0.035, 0.1), (0.035, 0.1), (0.06, -0.1), (-0.06, -0.1))], H.y - 0.34, H.y - 0.15, PLATE, 'head', 0.8); slab(m, [(H.x + a, H.z + c) for a, c in ((-0.06, -0.16), (0.06, -0.16), (0.05, -0.24), (-0.05, -0.24))], H.y - 0.25, H.y - 0.1, EYE, 'head', 1.0); slab(m, [(H.x + a, H.z + c) for a, c in ((-0.17, -0.28), (0.17, -0.28), (0.12, -0.36), (-0.12, -0.36))], H.y - 0.3, H.y - 0.05, PLATE, 'head', 0.9)
-    # the skull on the brow, the hood behind it: ribbed stone running from the shoulders to a peak
-    slab(m, [(H.x + a, H.z + z) for a, z in ((-0.33, 0.1), (0.33, 0.1), (0.29, 0.42), (0.14, 0.62), (0, 0.7), (-0.14, 0.62), (-0.29, 0.42))], H.y - 0.16, H.y + 0.08, PLATE, 'head', 0.95); c = V((H.x, H.y - 0.17, H.z + 0.36)); m.ball(c, (0.11, 0.06, 0.1), RIM, 'head', g=0.9); [m.ball(c + V((0.042 * s, -0.052, 0.01)), (0.03, 0.02, 0.032), MOUTH, 'head', g=0) for s in (1, -1)]; [slab(m, [(c.x + 0.03 * i - 0.012, c.z - 0.16), (c.x + 0.03 * i + 0.012, c.z - 0.16), (c.x + 0.03 * i + 0.012, c.z - 0.08), (c.x + 0.03 * i - 0.012, c.z - 0.08)], c.y - 0.05, c.y + 0.02, RIM, 'head', 0.9) for i in (-1, 0, 1)]
-    A = np.linspace(-1.8, 1.8, 15); r0, r1 = (lambda a: 0.3 * (1 + 0.75 * math.cos(a) ** 3 * (math.cos(a) > 0))), (lambda a: 0.5 * (1 + 0.75 * math.cos(a) ** 3 * (math.cos(a) > 0)))
-    for i, (a, b_) in enumerate(zip(A, A[1:])):
-        pt = lambda q, r: (H.x + math.sin(q) * r(q), H.z + 0.08 + math.cos(q) * r(q)); P = [pt(a + 0.012, r0), pt(b_ - 0.012, r0), pt(b_ - 0.02, r1), pt((a + b_) / 2, lambda q: r1(q) * 1.04), pt(a + 0.02, r1)]; slab(m, P, H.y - 0.12 + 0.02 * (i % 2), H.y + 0.14, HOOF if i % 2 else PELT, 'head', 0.9)
-    cord(m, [V((H.x + math.sin(q) * r0(q), H.y - 0.13, H.z + 0.08 + math.cos(q) * r0(q))) for q in A], 0.05, PLATE, 'head', n=30, sides=6)
-    for s, x in SIDES:
-        u = bh(f'upperarm.{x}'); edged_(m, [(u.x + s * a, u.z + c) for a, c in ((-0.34, -0.1), (-0.26, 0.24), (0.02, 0.3), (0.36, 0.08), (0.34, -0.14), (0.0, 0.02))][::s], u.y - 0.32, u.y + 0.3, 'chest', PELT, PLATE, 0.045, 0.95); [m.ball(u + V((s * (-0.16 + 0.14 * k), -0.34, 0.13 - 0.05 * k)), (0.05, 0.02, 0.05), RIM, 'chest', g=1, seg=8, rings=5) for k in range(4)]
-        m.cuff(f'lowerarm.{x}', -0.1, 1.05, 0.05, 0.12, PELT, th=0.05, sides=10)
-        for t, o in ((0.05, 0.06), (0.5, 0.08), (1.0, 0.11)): c, d, r = m.on(f'lowerarm.{x}', t); ring(m.bits, c, d, r + o, 0.12, 0.05, PLATE, f'lowerarm.{x}', sides=10)
-        c, d, r = m.on(f'lowerarm.{x}', 0.72); [m.ball(c + V((0, math.sin(q) * (r + 0.09), math.cos(q) * (r + 0.09))), (0.05, 0.05, 0.05), RIM, f'lowerarm.{x}', g=1, seg=8, rings=5) for q in np.linspace(0, math.tau, 9)[:-1]]
-        f = bh(f'foot.{x}'); fx = f.x; bn = f'foot.{x}'      # the feet: two steps of stone, square, three toes carved on the upper
-        slab(m, [(fx - 0.24, 0.0), (fx + 0.24, 0.0), (fx + 0.24, 0.11), (fx - 0.24, 0.11)], f.y - 0.5, f.y + 0.22, PLATE, bn, 0.94); slab(m, [(fx - 0.2, 0.1), (fx + 0.2, 0.1), (fx + 0.17, 0.3), (fx - 0.17, 0.3)], f.y - 0.36, f.y + 0.16, PELT, bn, 0.85); [m.ball((fx + 0.13 * j, f.y - 0.4, 0.17), (0.065, 0.1, 0.07), PELT, f'toes.{x}', g=0.7, seg=8, rings=5) for j in (-1, 0, 1)]
-        m.cuff(f'lowerleg.{x}', 0.1, 0.9, 0.05, 0.08, PELT, th=0.05, sides=9)
-    m.belt(0.04, 0.17, PLATE, th=0.07); [m.ball(p + q * 0.07, (0.05, 0.05, 0.05), RIM, 'hips', g=1, seg=8, rings=5) for a in np.linspace(-1.4, 1.4, 7) for p, q in (m.at(a, HP.z + 0.12),) if p]; [N.panel(m.bits, [p + q * (0.06 + 0.07 * t) + V((0, 0, 0.05 - 0.32 * t)) for t in np.linspace(0, 1, 4)], 0.27, 0.05, CLOTH, 'hips', taper=0.3) for a in (0, math.pi) for p, q in (m.at(a, HP.z + 0.05),) if p]
+# Zul'Drak's stone sentinels, in their three stones: the carving, the frame, the kilt, the eyes.
+GOLEMS = dict(drakkarigolem=(((44, 22, 54), (112, 66, 126), (178, 126, 186)), ((44, 34, 36), (102, 82, 82), (156, 134, 128)), ((48, 30, 58), (96, 62, 106), (142, 100, 150))),      # the Sentinel, a rare
+    zimrhuk=(((66, 42, 30), (146, 104, 78), (204, 162, 130)), ((34, 44, 36), (92, 110, 92), (158, 172, 146)), ((22, 26, 18), (62, 68, 46), (112, 118, 86))),      # the Guardian of Zim'Rhuk
+    gundrakgolem=(((84, 24, 10), (196, 84, 38), (240, 140, 82)), ((38, 44, 46), (100, 112, 112), (170, 182, 176)), ((22, 28, 18), (60, 70, 48), (114, 124, 92))))      # the Drakkari Golem
+def golem(name):
+    m = Man(KK, OUT, 'Drakkarigolem', leg=2.5, sh=0.56, arm=1.35, w=1.0, ak=1.1, lk=0.95, hk=0.8, fk=0.6, wide=1.75, waist=0.72, toes=0, body_ratio=0.03, leg_ratio=0.045, bend={'spine': 3, 'chest': 8, 'head': -11}); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m)
+    def sculpt(hb): hb(0, 0.02, 0.0, 0.2, 1.0, 0.7, 1.3, stiff=5)
+    m.head((0, -0.16, 0.12), sculpt, 1.25, ratio=0.02); H = m.HC
+    P_ = lambda q: [(H.x + a, H.z + c) for a, c in q]; sl = lambda q, y0, y1, pid, k=0.94, **o: slab(m, P_(q), H.y + y0, H.y + y1, pid, 'head', k, **o); two = lambda q: [[(s * a, c) for a, c in q][::s] for s in (1, -1)]
+    def arch(w, z0, zw, zt, foot=0.55, n=7):      # a pointed arch: narrow at its feet, widest at zw, drawn up to a peak
+        R = [(w * foot, z0), (w * 0.86, z0 + (zw - z0) * 0.45), (w, zw)] + [(w * math.cos(t) ** 0.8, zw + (zt - zw) * (0.6 * math.sin(t) + 0.4 * t / (math.pi / 2))) for t in np.linspace(0, math.pi / 2, n)[1:-1]]; return R + [(0, zt)] + [(-a, c) for a, c in R[::-1]]
+    # the hood: one deep pointed arch of stone, a second of grey standing in its mouth, the dark within
+    sl(arch(0.6, -0.52, 0.16, 1.22), -0.2, 0.36, HOOD, 0.9); sl(arch(0.43, -0.34, 0.16, 0.84, 0.75), -0.31, 0.0, PLATE, 0.92); sl(arch(0.33, -0.24, 0.14, 0.7, 0.8), -0.335, -0.1, HOOF, 0.95)
+    # what's on the brow: a dome of blocks with the skull cut on it, its two tusks turned up; a red rail; a row of beads
+    sl([(-0.3, 0.2), (0.3, 0.2), (0.27, 0.46), (0.15, 0.62), (0, 0.68), (-0.15, 0.62), (-0.27, 0.46)], -0.4, -0.1, HOOF, 0.86); c = V((H.x, H.y - 0.42, H.z + 0.44))
+    m.ball(c, (0.125, 0.07, 0.115), RIM, 'head', g=0.9, seg=14, rings=9); m.ball(c + V((0, -0.01, -0.1)), (0.085, 0.06, 0.08), RIM, 'head', g=0.8)
+    for s in (1, -1): m.ball(c + V((0.052 * s, -0.058, 0.005)), (0.036, 0.022, 0.036), MOUTH, 'head', g=0); cord(m, [c + V((s * a, -0.03, z)) for a, z in ((0.07, -0.14), (0.15, -0.13), (0.185, -0.04), (0.17, 0.05))], lambda t: 0.03 * (1.15 - t), RIM, 'head', n=8, sides=5)
+    m.ball(c + V((0, -0.068, -0.045)), (0.014, 0.012, 0.022), MOUTH, 'head', g=0); [m.ball(c + V((0.033 * j, -0.07, -0.13)), (0.014, 0.014, 0.036), RIM, 'head', g=1, seg=6, rings=4) for j in (-1.5, -0.5, 0.5, 1.5)]
+    sl([(-0.33, 0.2), (0.33, 0.2), (0.31, 0.27), (-0.31, 0.27)], -0.47, -0.2, HOOD, 0.95); sl([(-0.34, 0.07), (0.34, 0.07), (0.34, 0.19), (-0.34, 0.19)], -0.45, -0.2, HOOF, 0.95); [m.ball((H.x + 0.095 * j, H.y - 0.455, H.z + 0.13), (0.043, 0.035, 0.05), PLATE, 'head', g=0.9, seg=6, rings=4) for j in range(-3, 4)]; sl([(-0.37, 0.03), (0.37, 0.03), (0.35, 0.075), (-0.35, 0.075)], -0.48, -0.2, HOOD, 0.95)
+    # the face: a grey visor with two square lamps, a beak of a nose, cheeks stepped down to a lit mouth, a jaw
+    sl([(-0.31, -0.11), (0.31, -0.11), (0.32, 0.04), (-0.32, 0.04)], -0.42, -0.15, PLATE, 0.96)
+    for q in two([(0.055, -0.085), (0.225, -0.085), (0.235, 0.02), (0.055, 0.02)]): sl(q, -0.445, -0.38, EYE, 0.97)
+    for q in two([(0.07, -0.12), (0.25, -0.12), (0.2, -0.36), (0.1, -0.42), (0.07, -0.3)]): sl(q, -0.4, -0.12, HOOD, 0.92)
+    sl([(-0.08, -0.1), (0.08, -0.1), (0.05, -0.22), (0, -0.36), (-0.05, -0.22)], -0.5, -0.3, PLATE, 0.8); sl([(-0.075, -0.3), (0.075, -0.3), (0.085, -0.45), (-0.085, -0.45)], -0.36, -0.12, EYE, 0.97); sl([(-0.1, -0.44), (0.1, -0.44), (0.08, -0.56), (-0.08, -0.56)], -0.41, -0.1, PELT, 0.85)
+    for q in two([(0.16, -0.62), (0.225, -0.6), (0.24, -0.16), (0.2, -0.13), (0.165, -0.16)]): sl(q, -0.56, -0.44, PLATE, 0.86)      # the tusks, two flat pillars before the cheeks, a bracket holding each
+    for q in two([(0.1, -0.56), (0.22, -0.56), (0.22, -0.48), (0.1, -0.48)]): sl(q, -0.5, -0.1, PLATE, 0.9)
+    for s, x in SIDES:      # the yoke: a carved band falling from the hood out over each shoulder, rings along it; a block on the arm
+        u = bh(f'upperarm.{x}'); ux = abs(u.x); q = [(0.12, SP.z + 0.1), (0.34, SP.z + 0.16), (ux + 0.16, u.z + 0.0), (ux + 0.12, u.z + 0.3), (ux - 0.18, u.z + 0.46), (0.2, u.z + 0.36)]; slab(m, [(s * a, c_) for a, c_ in q][::s], u.y - 0.3, u.y + 0.34, YOKE, 'chest', 0.92)
+        edge = [(ux + 0.18, u.z - 0.02), (ux + 0.14, u.z + 0.31), (ux - 0.18, u.z + 0.5)]; cord(m, [V((s * a, u.y - 0.27, c_)) for a, c_ in edge], 0.05, PLATE, 'chest', n=9, sides=5); cord(m, [V((s * a, u.y - 0.3, c_)) for a, c_ in ((0.13, SP.z + 0.12), (0.33, u.z + 0.06), (0.36, u.z + 0.36))], 0.045, PLATE, 'chest', n=9, sides=5)
+        for t in (0.1, 0.36, 0.62, 0.88): p = V((s * (0.4 + (ux - 0.32) * t * 0.9), u.y - 0.3, u.z + 0.36 - 0.2 * t)); ring(m.bits, p, V((0, -1, 0)), 0.035, 0.03, 0.035, RIM, 'chest', sides=8); 
+        la = f'lowerarm.{x}'      # the cuffs: great eight-sided drums, dark at the mouth; the fist's a crag of brown stone
+        for t0, t1, o0, o1, pid in ((-0.15, 0.2, 0.05, 0.11, PLATE), (0.16, 0.72, 0.1, 0.17, YOKE), (0.68, 1.12, 0.21, 0.25, PLATE)): m.cuff(la, t0, t1, o0, o1, pid, th=0.08, sides=8)
+        c_, d, r = m.on(la, 1.02); ring(m.bits, c_, d, r + 0.02, 0.1, 0.17, HOOF, la, sides=8); [ring(m.bits, m.on(la, 0.44)[0] + V((0, math.sin(a) * (r + 0.12), math.cos(a) * (r + 0.12))), V((0, math.sin(a), math.cos(a))), 0.03, 0.03, 0.03, RIM, la, sides=8) for a in np.arange(8) * math.tau / 8 + math.pi / 8]
+        h, e = bh(f'hand.{x}'), bt(f'hand.{x}'); d = (e - h).normalized(); bn = f'hand.{x}'; rock(m, h + d * 0.12, 0.27, bn, PELT, 7, 3, (1.0, 1.0, 0.95)); rock(m, h + d * 0.3 + V((0, -0.05, 0.02)), 0.25, bn, PELT, 6, 5, (1.05, 1.1, 0.9))
+        for j, (dy, dz, L) in enumerate(((-0.2, 0.1, 0.24), (0.02, 0.02, 0.3), (0.2, -0.04, 0.26))): tg(h + d * 0.36 + V((0, dy, dz)), d + V((0, dy * 1.2, -0.45)), L * 1.15, 0.13, PELT, bn, sides=5, rings=4, profile=lambda t: 1 - 0.35 * t if t < 0.95 else 0.3)
+        tg(h + d * 0.12 + V((0, -0.18, 0.04)), d * 0.8 + V((0, -1, -0.1)), 0.3, 0.095, PELT, bn, sides=5, rings=4, profile=lambda t: 1 - 0.35 * t if t < 0.95 else 0.3)
+        # the feet: a slab of a sole, two great toes with nails, a strap up between them; at the ankle a drum with studs
+        f = bh(f'foot.{x}'); fx = f.x; bn = f'foot.{x}'; slab(m, [(fx - 0.27, 0.0), (fx + 0.27, 0.0), (fx + 0.27, 0.1), (fx - 0.27, 0.1)], f.y - 0.62, f.y + 0.24, PLATE, bn, 0.96)
+        for j in (-1, 1): tg((fx + 0.115 * j, f.y + 0.08, 0.3), (0.05 * j, -1, -0.26), 0.66, 0.15, HOOD, bn, sides=8, rings=6, flat=1.0, profile=lambda t: 1 - 0.2 * t if t < 0.92 else 0.62); m.ball((fx + 0.13 * j, f.y - 0.55, 0.185), (0.075, 0.035, 0.06), RIM, bn, g=1, seg=8, rings=5)
+        slab(m, [(fx - 0.05, 0.1), (fx + 0.05, 0.1), (fx + 0.05, 0.36), (fx - 0.05, 0.36)], f.y - 0.42, f.y + 0.1, HOOF, bn, 0.8)
+        z0 = 0.36; A = V((fx, f.y + 0.02, z0)); up = V((0, 0, 1)); ring(m.bits, A, up, 0.16, 0.13, 0.08, PLATE, bn, sides=8); ring(m.bits, A + up * 0.1, up, 0.16, 0.1, 0.13, HOOF, bn, sides=8); ring(m.bits, A + up * 0.22, up, 0.15, 0.16, 0.09, PLATE, bn, sides=8); [m.ball(A + up * 0.105 + V((math.sin(a) * 0.255, math.cos(a) * 0.255, 0)), (0.045, 0.045, 0.045), RIM, bn, g=1, seg=5, rings=3) for a in np.linspace(0, math.tau, 13)[:-1]]
+    # the belly band: a mouth of carved teeth between two studs; under it a kilt of stiff pleats, longer before and behind
+    m.belt(0.1, 0.24, PLATE, th=0.09); f = (m.front(0, HP.z + 0.2) or HP); y = f.y - 0.1; slab(m, sym_([(0.2, HP.z + 0.15), (0.2, HP.z + 0.29)]), y - 0.03, y + 0.08, PELT, 'hips', 0.94); slab(m, sym_([(0.17, HP.z + 0.18), (0.13, HP.z + 0.265)]), y - 0.05, y, MOUTH, 'hips', 0.96)
+    for j in range(-3, 4): tg((0.042 * j, y - 0.05, HP.z + (0.18 if j % 2 else 0.265)), (0, 0, 1 if j % 2 else -1), 0.07, 0.022, RIM, 'hips', sides=4, rings=3)
+    for s in (1, -1): p = V((0.27 * s, y + 0.03, HP.z + 0.22)); ring(m.bits, p, V((0.3 * s, -1, 0)), 0.03, 0.03, 0.05, RIM, 'hips', sides=8)
+    m.skirt(HP.z + 0.14, HP.z - 0.24, 0.39, 0.49, CLOTH, n=26, rows=4, wave=0.05, folds=13, ry=0.92, legs=0.8)
     def paint(b):
-        pu = C3(b, ((44, 22, 54), (112, 66, 126), (178, 126, 186)), 4.0); br = C3(b, ((44, 34, 36), (102, 82, 82), (156, 134, 128)), 4.0); carve = ss(0.5, 0.7, np.abs(np.sin(b.x * 24)) * np.abs(np.sin(b.z * 22 + 0.6))); pl = pu * (1 - 0.3 * carve); one__ = lambda *c: one_(b, *c)
-        return b.layer(br, ((LEGS, br), (HEAD, pu), (PLATE, pl), (PELT, mix(br, pu, 0.18)), (HOOF, mix(br * 0.72, pu, 0.12)), (CLOTH, mix(pu, br, 0.3)), (RIM, C3(b, ((90, 76, 80), (172, 150, 150), (222, 204, 196)), 3.0)), (MOUTH, one__(24, 14, 28)), (EYE, one__(130, 236, 255))))
-    m.paint(FORM, paint, glow=[EYE], strength=0.9)
+        st, gr, kl = GOLEMS[name]; pu, br, ki = C3(b, st, 4.0), C3(b, gr, 4.0), C3(b, kl, 3.0); one__ = lambda *c: one_(b, *c)
+        an = np.arctan2(b.x - H.x, b.z - (H.z + 0.12)); rr = np.hypot(b.x - H.x, b.z - (H.z + 0.12)); cut = ss(0.90, 0.985, np.abs(np.cos(an * 9.5))) * ss(0.42, 0.52, rr) * (b.y < H.y - 0.1); back = ss(0.93, 0.99, np.abs(np.cos((b.y - H.y) * 15))) * (b.y > H.y - 0.12)
+        hood = pu * (1 - 0.72 * np.maximum(cut, back * 0.6)) * (0.8 + 0.3 * ss(0.4, 0.9, b.noise(7.0))); frame = br * (1 - 0.55 * ss(0.94, 0.99, np.abs(np.cos(an * 5))) * ss(0.2, 0.3, rr))
+        yoke = pu * (1 - 0.55 * ss(0.9, 0.985, np.abs(np.sin((b.x * np.sign(b.x) * 0.9 + b.z) * 11)))) * 0.92; pleat = ki * (0.55 + 0.6 * ss(-0.6, 0.8, np.cos(np.arctan2(b.x, -b.y) * 13)))
+        return b.layer(mix(pu, br, 0.12), ((LEGS, mix(pu, rgb(220, 176, 120) * one(b), 0.25)), (HEAD, br * 0.6), (PLATE, frame), (HOOD, hood), (YOKE, yoke), (PELT, mix(pu * 0.86, br, 0.12)), (HOOF, br * 0.5), (CLOTH, pleat), (RIM, mix(pu, rgb(236, 206, 170) * one(b), 0.35)), (MOUTH, one__(30, 14, 12)), (EYE, one__(60, 205, 255))))
+    m.paint(name, paint, glow=[EYE], strength=0.9)
+sym_ = lambda P: [(-x, z) for x, z in P] + [(x, z) for x, z in P[::-1]]
+HOOD, YOKE = 67, 68
+for _n in GOLEMS: FORMS[_n] = (lambda n: lambda: golem(n))(_n)
 
 
 # ---- On the rigs of finished mobs ----
@@ -124,7 +151,7 @@ def soften(name, blobs, voxel, ratio, pid=1, res=0.03, bone=None, bones=None, sm
     for a in o.data.attributes['pid'].data: a.value = pid
     K.rigid(o, bone) if bone else K.soft_weights(o, bones); return o, K.surface([o])
 class Rigged:      # enough of a Man for the kit's cords and slabs
-    def __init__(m, rig, old, name): m.rig = K.reopen(f'{SRC}/{rig}/{rig}.blend', OUT, f'{name}_Rig', old); m.bits, m.hair, m.parts = Part('bits'), Part('hair'), []; m.w_ = 1.0
+    def __init__(m, rig, old, name): m.rig = K.reopen(f'{SRC}/{rig if "/" in rig else rig + "/" + rig}.blend', OUT, f'{name}_Rig', old); m.bits, m.hair, m.parts = Part('bits'), Part('hair'), []; m.w_ = 1.0
     def tg(m, p, d, L, w, pid, bone, part=None, **k): K.tongue(part or m.bits, V(p), V(d), L, w, pid, bone, **{'sides': 6, 'rings': 6, **k})
     def ball(m, c, r, pid, bone, turn=None, g=0.5, seg=12, rings=8): K.ellipsoid(m.bits, V(c), r if isinstance(r, tuple) else (r, r, r), pid, bone, rot=turn, seg=seg, rings=rings, g=g)
     def paint(m, painter, glow=(), strength=0.6): N.finish(FORM, m.parts + [p.build() for p in (m.bits, m.hair) if p.verts], painter, glow=list(glow), strength=strength)
@@ -153,30 +180,38 @@ def voidlord():
     m.paint(paint, glow=[EYE], strength=1.0)
 def one(b): return np.ones_like(b.pos)
 
+EYEFOLK = {      # skin, plates, their edge, feelers' tips, eyes
+    'red': (((84, 16, 24), (178, 54, 62), (232, 124, 116)), ((58, 34, 36), (128, 74, 70), (196, 130, 116)), (74, 30, 34), (110, 14, 44), (236, 240, 255)),
+    'blue': (((18, 56, 82), (64, 132, 160), (148, 208, 216)), ((42, 30, 88), (92, 72, 160), (150, 150, 206)), (40, 26, 96), (24, 56, 120), (150, 64, 255))}
 @form
-def observer():
-    m = Rigged('sporebat', 'Sporebat_Rig', 'Observer'); tg = m.tg
+def beholder(): observer('Beholder', 'red')      # Death's Watch
+@form
+def beholder_blue(): observer('Beholder_blue', 'blue')      # the Eye of Culuthas
+@form
+def observer(name='Observer', pal='red'):
+    T, PL, PE, TIP, EY = EYEFOLK[pal]; m = Rigged('sporebat', 'Sporebat_Rig', name); tg = m.tg
     def hang(eb):      # the wings' bones hung down as the side feelers; the tail's shortened into the hind ones
         for x, s in (('L', 1), ('R', -1)):
             w, t = eb[f'wing.{x}'], eb[f'tip.{x}']; t.use_connect = False; w.head, w.tail = (0.62 * s, -0.05, 2.0), (0.74 * s, -0.1, 1.3); t.head, t.tail = (0.74 * s, -0.1, 1.3), (0.78 * s, -0.22, 0.45)
     N.edit(hang)
-    skull = [((0, 0.05, 2.35), 0.55, 1.1, 1.05, 0.95), ((0, -0.2, 2.2), 0.42, 1.15, 1.0, 1.0), ((0, -0.42, 2.42), 0.2, 1.8, 0.8, 0.7)] + [((0.52 * s, 0.05, 2.48), 0.33, 0.95, 1.1, 1.0) for s in (1, -1)] + [((0.42 * s, -0.33, 2.02), 0.17, 1, 1, 1.2) for s in (1, -1)] + [((0, -0.62, 1.94), 0.3, 1.5, 0.9, 0.62, None, True)] + [((0, -0.5, 2.16), 0.13, 3.1, 0.8, 0.6)]
+    skull = [((0, 0.05, 2.35), 0.55, 1.1, 1.05, 0.95), ((0, -0.2, 2.2), 0.42, 1.15, 1.0, 1.0), ((0, -0.42, 2.42), 0.2, 1.8, 0.8, 0.7)] + [((0.52 * s, 0.05, 2.48), 0.33, 0.95, 1.1, 1.0) for s in (1, -1)] + [((0.42 * s, -0.33, 2.02), 0.17, 1, 1, 1.2) for s in (1, -1)] + [((0, -0.62, 1.94), 0.3, 1.8, 0.9, 0.66, None, True)] + [((0, -0.5, 2.16), 0.13, 3.5, 0.8, 0.6)] + [((0.24 * s, -0.5, 2.5), 0.12, 1.7, 0.8, 0.6) for s in (1, -1)]
     o, st = soften('skull', skull, 0.03, 0.12, 1, 0.045, bone='hips'); m.parts.append(o)
-    o, jt = soften('jaw', [((0, -0.3, 1.72), 0.3, 1.35, 1.0, 0.62), ((0, -0.42, 1.6), 0.2, 1.1, 0.9, 1.0), ((0, -0.52, 1.75), 0.12, 2.9, 0.8, 0.7), ((0, -0.05, 1.8), 0.28, 1.3, 1, 0.8)], 0.028, 0.14, 1, 0.04, bone='head'); m.parts.append(o)
-    m.ball((0, -0.28, 1.93), (0.44, 0.26, 0.2), MOUTH, 'hips', g=0)
-    for j in range(7):      # teeth like a broken wall, upper and lower
-        x = (j - 3) * 0.125; y = -0.66 + 0.9 * x * x; tg((x, y, 2.1), (0.05 * (j % 2 - 0.5), -0.12, -1), 0.25 - 0.03 * (j % 2), 0.062, TOOTH, 'hips', sides=6, rings=4, profile=lambda t: 1 - 0.75 * t ** 2); tg((x * 0.95 + 0.05, y + 0.02, 1.76), (0, -0.1, 1), 0.23 - 0.04 * ((j + 1) % 2), 0.06, TOOTH, 'head', sides=6, rings=4, profile=lambda t: 1 - 0.75 * t ** 2)
+    o, jt = soften('jaw', [((0, -0.3, 1.72), 0.3, 1.35, 1.0, 0.62), ((0, -0.42, 1.6), 0.2, 1.1, 0.9, 1.0), ((0, -0.52, 1.75), 0.12, 3.5, 0.8, 0.7), ((0, -0.05, 1.8), 0.28, 1.3, 1, 0.8)], 0.028, 0.14, 1, 0.04, bone='head'); m.parts.append(o)
+    m.ball((0, -0.28, 1.93), (0.5, 0.26, 0.2), MOUTH, 'hips', g=0); m.ball((0, -0.42, 1.8), (0.24, 0.2, 0.07), HEAD + 40, 'head', g=0.7)
+    lip = lambda z, up, bone: cord(m, [(x, -0.72 + 0.75 * x * x, z + up * (0.1 * (1 - (x / 0.52) ** 2) - 0.1)) for x in np.linspace(-0.53, 0.53, 9)], 0.035, HEAD, bone, n=21, sides=6); lip(2.13, 1, 'hips'); lip(1.75, -1, 'head')
+    for j in range(9):      # teeth like a broken wall, upper and lower
+        x = (j - 4) * 0.117; y = -0.66 + 0.7 * x * x; tg((x, y, 2.1), (0.05 * (j % 2 - 0.5), -0.12, -1), 0.25 - 0.03 * (j % 2), 0.062, TOOTH, 'hips', sides=6, rings=4, profile=lambda t: 1 - 0.75 * t ** 2); tg((x * 0.95 + 0.05, y + 0.02, 1.76), (0, -0.1, 1), 0.23 - 0.04 * ((j + 1) % 2), 0.06, TOOTH, 'head', sides=6, rings=4, profile=lambda t: 1 - 0.75 * t ** 2)
     def eye(x, z, r, lid=0.3):
         loc, n = K.hit(st, V((x, -4, z)), V((0, 1, 0))); loc = loc or V((x, -0.6, z)); q = V((0, -1, 0)).rotation_difference(n); m.ball(loc + n * r * 0.1, (r, r * 0.55, r * 0.72), EYE, 'hips', q, 1); m.ball(loc + n * r * 0.5, (r * 0.17, r * 0.3, r * 0.5), NOSE, 'hips', q, 0); cord(m, [loc + n * 0.03 + V((r * 1.2 * math.cos(a), 0.0, r * 0.95 * math.sin(a) + abs(math.cos(a)) * r * lid)) for a in np.linspace(-0.3, math.pi + 0.3, 9)], r * 0.3, HEAD, 'hips', n=17, sides=6)
     eye(0, 2.36, 0.16); [eye(s * x, z, r) for s in (1, -1) for x, z, r in ((0.27, 2.26, 0.075), (0.42, 2.4, 0.08), (0.27, 2.53, 0.07))]
-    for i, (y, z, w, h) in enumerate(((-0.5, 2.55, 0.26, 0.24), (-0.34, 2.72, 0.42, 0.3), (-0.05, 2.86, 0.4, 0.3))):      # three lapped plates on the crown, each a chevron, edges up
-        for s in (1, -1): slab(m, [(0, z - h * 0.55), (s * w * 0.55, z - h * 0.35), (s * w, z + h * 0.1), (s * w * 0.6, z + h * 0.45), (0, z + h * 0.65)][::s], y - 0.05, y + 0.16, PLATE, 'hips', 0.86)
+    for y, z, w, h in ((-0.46, 2.66, 0.3, 0.26), (-0.22, 2.84, 0.52, 0.36)):      # two plates lapped on the crown, each a chevron come to a point before and above
+        for s in (1, -1): slab(m, [(0, z - h * 0.75), (s * w * 0.5, z - h * 0.35), (s * w, z - h * 0.1), (s * w * 0.62, z + h * 0.42), (0, z + h * 0.8)][::s], y - 0.07, y + 0.2, PLATE, 'hips', 0.86)
     for s in (1, -1):
         for p, d, L, w in (((0.72 * s, 0.0, 2.68), (0.5 * s, 0, 1), 0.28, 0.1), ((0.78 * s, 0.0, 2.05), (1 * s, 0.1, 0.2), 0.3, 0.09), ((0.7 * s, 0.35, 2.5), (0.7 * s, 0.7, 0.6), 0.26, 0.09)): tg(p, d, L, w, SPIKE2, 'hips', rings=5, bend=V((0, 0, 1)), bendk=0.4)
         x = 'L' if s > 0 else 'R'; feeler(m, [(0.62 * s, -0.05, 2.0), (0.74 * s, -0.1, 1.3), (0.78 * s, -0.22, 0.45)], 0.13, [f'wing.{x}', f'tip.{x}']); feeler(m, [(0.33 * s, -0.42, 1.65), (0.36 * s, -0.5, 1.1), (0.28 * s, -0.42, 0.3)], 0.11, ['head', 'head']); feeler(m, [(0.4 * s, 0.35, 2.0), (0.5 * s, 0.5, 1.2), (0.46 * s, 0.62, 0.5)], 0.11, ['tail_0', 'tail_1'])
     def paint(b):
-        T = ((84, 16, 20), (176, 48, 46), (226, 112, 92)); sk = C3(b, T, 5.0); sk = mix(sk, rgb(120, 26, 30), ss(0.6, 0.8, b.noise(6.0, 2, 4)) * 0.5); tip = b.g
-        return b.layer(sk, ((HEAD, sk * 0.86), (FIN, mix(mix(sk, rgb(206, 130, 100), 0.35), rgb(120, 14, 40), ss(0.45, 1, tip))), (PLATE, mix(C3(b, ((70, 40, 50), (146, 100, 104), (206, 166, 160)), 4.0), rgb(90, 40, 50), ss(0.6, 0.9, np.sin(b.ax * 34 + b.z * 16)) * 0.4)), (SPIKE2, mix(sk, rgb(110, 20, 34), tip)), (TOOTH, mix(rgb(150, 116, 40), rgb(244, 226, 140), ss(0.0, 0.7, b.g)) * (0.6 + 0.4 * b.occ)), (MOUTH, one_(b, 40, 6, 14)), (NOSE, one_(b, 40, 30, 60)), (EYE, one_(b, 240, 240, 255))))
+        sk = C3(b, T, 2.2); vn = ss(0.8, 1.0, np.sin(b.x * 14 + 5 * b.noise(2.5) + b.z * 9)); sk = mix(sk, rgb(*T[0]), 0.3 * vn); sk = mix(sk, rgb(*T[0]), 0.55 * ss(1.75, 1.45, b.z)); tip = b.g
+        return b.layer(sk, ((HEAD, sk * 0.86), (FIN, mix(mix(sk, rgb(*T[2]), 0.3), rgb(*TIP), ss(0.45, 1, tip))), (PLATE, mix(C3(b, PL, 4.0), rgb(*PE), ss(0.6, 0.9, np.sin(b.ax * 34 + b.z * 16)) * 0.4)), (SPIKE2, mix(sk, rgb(*T[2]), tip)), (HEAD + 40, one_(b, 196, 120, 140) * b.occ), (TOOTH, mix(rgb(150, 116, 40), rgb(244, 226, 140), ss(0.0, 0.7, b.g)) * (0.6 + 0.4 * b.occ)), (MOUTH, one_(b, 40, 6, 14)), (NOSE, one_(b, 40, 30, 60)), (EYE, one_(b, *EY))))
     m.paint(paint, glow=[EYE], strength=0.7)
 SPIKE2 = 68
 def feeler(m, P, r, bones):      # hanging, thick at the root, a point at the end; half to one bone, half to the next
