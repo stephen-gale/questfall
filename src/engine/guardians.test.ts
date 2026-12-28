@@ -90,7 +90,7 @@ describe('the guardians', () => {
   });
 
   // Whoever summons, hatches or is joined by help in his own fight in WoW, by the wiki's page on each (Steve 2026-12-27: "it shouldn't be a general rule that they all do").
-  const CALLERS = `omor steamrigger anzu vorpil sepethrea sarannis freywinn laj vexallus
+  const CALLERS = `princekeleseth dalronn anomalus krikthir nadox trollgore novos kingdred zuramat sladran volkhan salramm paletress omor steamrigger anzu vorpil sepethrea sarannis freywinn laj vexallus
     hydrospawn immolthar kromcrush willey nerubenkan baelgar angerforge flamelash smolderweb solakar antusul celebras aggem nandos roogug hogger bangalash zalazane banehollow alzzin wyrmthalak vancleeve gandling helculer araj amnennar thermaplugg archaedus rivendere
     blackknight dimensius vazruden kargath blackstalker shaffar maladaar pathaleon warpsplinter skyriss kaelthas ymiron eregos anubarak
     volazj sjonnir trialknight devourer ragnarros razorgorr nefarion onyxea venoxis jeklikk marlii thekall arlokk hazzarah jindoo

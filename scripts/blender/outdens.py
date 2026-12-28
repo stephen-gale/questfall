@@ -43,7 +43,7 @@ def coat(**k): return {n: [rgb(*c) for c in v] if isinstance(v[0], tuple) else r
 
 
 @form
-def deathwatcher():
+def deathwatcher(slant=False):      # (slant: Moragg, Broggok and Shirrak, WoW's three: two great angry eyes set aslant under a heavier brow)
     L = {'a': (0.42, -0.62, 1.35), 'b': (0.78, -0.12, 1.3), 'c': (0.62, 0.45, 1.3)}
     B = [('hips', (0, 0.1, 1.9), (0, -0.4, 1.9), 'root'), ('head', (0, -0.1, 2.0), (0, -0.9, 2.1), 'hips'), ('jaw', (0, -0.3, 1.55), (0, -0.95, 1.4), 'head')] + [(f'leg{k}.*', p, (p[0] * 1.22, p[1] * 1.25, 0.72), 'hips') for k, p in L.items()] + [(f'toe{k}.*', (p[0] * 1.22, p[1] * 1.25, 0.72), (p[0] * 1.3, p[1] * 1.35, 0.0), f'leg{k}.*') for k, p in L.items()]
     def flesh(bl, tb):
@@ -51,7 +51,7 @@ def deathwatcher():
         for s in (1, -1): bl((0.8 * s, 0.16, 2.12), 0.52, 0.95, 1.15, 1.1); bl((0.24 * s, -0.86, 2.44), 0.15, 1.9, 0.9, 0.6, rot=rot(Y_, 0.35 * s)); bl((0.42 * s, -0.68, 1.92), 0.26, 1.2, 0.9, 0.8)
         bl((0, -0.72, 1.98), 0.28, 1.6, 0.8, 0.6); bl((0, -0.6, 1.42), 0.36, 1.5, 0.95, 0.72); bl((0, -0.78, 1.42), 0.26, 1.9, 0.7, 0.5)      # (the lip above the teeth, the heavy chin under them)
         bl((0, -1.0, 1.7), 0.17, 3.0, 1.5, 0.95, neg=True, stiff=4)
-    o = Own('deathwatcher', B, flesh, soft=['hips', 'head', 'jaw'], pos=0.16, voxel=0.028, ratio=0.13, ao=0.35, bias={'hips': 1.3}); tg = o.tg
+    o = Own('moragg' if slant else 'deathwatcher', B, flesh, soft=['hips', 'head', 'jaw'], pos=0.16, voxel=0.028, ratio=0.13, ao=0.35, bias={'hips': 1.3}); tg = o.tg
     o.ball((0, -0.62, 1.7), (0.62, 0.3, 0.24), MOUTH, 'head', g=0, seg=16)
     for k in range(9):       # the grin
         u = (k - 4) / 4; y = -0.95 + 0.2 * u * u; x = 0.5 * u; tg((x, y + 0.04, 1.9 - 0.05 * abs(u)), (0.1 * u, -0.06, -1), (0.27 if k % 2 == 0 else 0.2), 0.062, TOOTH, 'head', rings=5, bend=V((0, 0.4, 0)), bendk=0.3, profile=lambda t: 0.8 + 0.5 * t - 1.25 * t ** 3); tg((x + 0.055 * (1 if u <= 0 else -1), y + 0.02, 1.5 + 0.05 * abs(u)), (0.1 * u, -0.06, 1), (0.25 if k % 2 else 0.19), 0.06, TOOTH, 'jaw', rings=5, profile=lambda t: 0.8 + 0.5 * t - 1.25 * t ** 3)
@@ -59,8 +59,11 @@ def deathwatcher():
     def eye(x, z, r, y=-3):
         loc, n = K.hit(o.bt, V((x, y, z)), V((0, 1, 0)))
         if loc: q = V((0, -1, 0)).rotation_difference(n); o.ball(loc - n * r * 0.45, (r * 1.45, r * 1.0, r * 1.22), HEAD, 'head', q, 0.4, 14, 9); o.ball(loc + n * r * 0.12, (r * 1.08, r * 0.62, r * 0.86), EYE, 'head', q, 1.0, 14, 9); o.ball(loc + n * r * 0.52, (r * 0.13, r * 0.25, r * 0.62), WING2, 'head', q, 0, 8, 6)
-    eye(0, 2.3, 0.21)
-    for s in (1, -1): eye(0.36 * s, 2.13, 0.1); eye(0.4 * s, 2.42, 0.095); eye(0.6 * s, 2.24, 0.085)
+    for s in (1, -1) if slant else ():
+        loc, n = K.hit(o.bt, V((0.3 * s, -3, 2.24)), V((0, 1, 0))); q = V((0, -1, 0)).rotation_difference(n) @ rot(Y_, -0.5 * s); o.ball(loc - n * 0.05, (0.31, 0.13, 0.17), HEAD, 'head', q, 0.1, 16, 9); o.ball(loc + n * 0.03, (0.245, 0.11, 0.105), EYE, 'head', q, 1.0, 16, 9)
+        P = curve([(0.02 * s, loc.y - 0.12, 2.16), (0.28 * s, loc.y - 0.17, 2.36), (0.56 * s, loc.y - 0.02, 2.55), (0.74 * s, loc.y + 0.2, 2.62)], 9); o.path(P, [0.06, 0.1, 0.125, 0.135, 0.13, 0.115, 0.09, 0.06, 0.015], SHELL, 'head', sides=8)
+    if not slant: eye(0, 2.3, 0.21)
+    for s in () if slant else (1, -1): eye(0.36 * s, 2.13, 0.1); eye(0.4 * s, 2.42, 0.095); eye(0.6 * s, 2.24, 0.085)
     # the brow's shell: three broad slabs, each over the last, a horn at each side
     for y, z, w, d, hh, tilt in ((0.42, 2.72, 0.74, 0.5, 0.13, -0.22), (-0.08, 2.86, 0.68, 0.52, 0.13, 0.22), (-0.6, 2.72, 0.46, 0.42, 0.11, 0.62)):
         q = rot(X_, tilt); pts = [(-1, 0.1), (-0.55, -0.72), (0, -1.35), (0.55, -0.72), (1, 0.1), (0.7, 0.9), (0, 1), (-0.7, 0.9)]; vs = [V((0, y, z)) + q @ V((a * w, b * d, h0 + (0.1 * (1 - abs(a)) if h0 > 0 else 0))) for h0 in (-hh, 0) for a, b in pts] + [V((0, y, z)) + q @ V((0, 0, hh * 1.1))]
@@ -71,6 +74,7 @@ def deathwatcher():
             P = curve([(p[0] * s, p[1], p[2] + 0.12), (p[0] * 1.2 * s, p[1] * 1.2, 1.05), (p[0] * 1.26 * s, p[1] * 1.28, 0.6), (p[0] * 1.3 * s, p[1] * 1.35, 0.0)], 11); o.path(P, [0.15, 0.165, 0.16, 0.145, 0.13, 0.115, 0.1, 0.08, 0.06, 0.038, 0.008], LEG, [f'leg{k}.{x}'] * 6 + [f'toe{k}.{x}'] * 5, sides=9)
             for i in (1, 2): o.path([P[i] + V((0, 0, 0.03)), P[i], P[i] - V((0, 0, 0.035))], [0.165, 0.185, 0.165], FUR, f'leg{k}.{x}', sides=9)
         for i in range(2): p = V((0.3 * s * (1 + i), 0.3 + 0.2 * i, 1.25)); tg(p, (0.15 * s, 0.1, -1), 1.05, 0.085, LEG, 'hips', rings=9, bend=V((0.2 * s, 0, 0)), bendk=0.4)
+    COATS['moragg'] = {'broggok': coat(skin=((20, 40, 34), (64, 110, 92), (128, 176, 148)), shell=((44, 74, 62), (112, 156, 130), (190, 218, 192)), lip=(120, 90, 120), tooth=((180, 140, 80), (236, 216, 168), (255, 250, 232)), eye=(232, 90, 255)), 'shirrak': coat(skin=((22, 20, 32), (68, 62, 80), (122, 114, 136)), shell=((48, 44, 58), (112, 104, 124), (180, 172, 190)), lip=(96, 80, 104), tooth=((170, 140, 110), (228, 212, 190), (252, 246, 236)), eye=(90, 236, 250))}
     COATS['deathwatcher'] = {'violet': coat(skin=((24, 18, 52), (74, 64, 124), (130, 118, 184)), shell=((36, 26, 74), (86, 72, 146), (150, 134, 208)), lip=(96, 70, 120), tooth=((190, 130, 80), (240, 214, 170), (255, 250, 232)), eye=(80, 226, 255)), 'tan': coat(skin=((50, 40, 48), (126, 108, 112), (184, 164, 156)), shell=((84, 62, 44), (166, 132, 98), (222, 194, 152)), lip=(140, 100, 100), tooth=((180, 140, 90), (236, 214, 176), (255, 250, 234)), eye=(255, 140, 60))}
     base = coat(skin=((26, 56, 46), (78, 134, 110), (142, 192, 158)), shell=((74, 110, 84), (156, 196, 158), (222, 240, 214)), lip=(130, 116, 110), tooth=((190, 110, 40), (240, 206, 140), (255, 250, 226)), eye=(214, 70, 255))
     def paint(p, C=base):
@@ -78,6 +82,7 @@ def deathwatcher():
         wr = 0.5 + 0.5 * np.sin(p.z * 40 + p.ax * 10); sk = sk * (1 - 0.14 * wr * ss(-0.5, -0.8, p.y)); sh = mix(mix(C['shell'][0], C['shell'][1], 0.4 + 0.6 * p.noise(3.0)), C['shell'][2], ss(0.55, 1.0, p.g) * 0.7); sh = mix(sh, C['lip'] * 0.8, ss(0.55, 0.8, np.sin(p.y * 9 + p.ax * 13 + 3 * p.noise(2.0))) * 0.55) * (0.6 + 0.4 * p.occ)
         lg = mix(C['skin'][1], C['skin'][0] * 0.8, ss(0.2, 1, p.g)) * (0.85 + 0.25 * p.strands(9.0, 5, (1, 1, 0.1), 24)) * p.occ
         return p.layer(sk, ((SHELL, sh), (LEG, lg), (FUR, C['skin'][0] * one(p)), (HEAD, mix(C['skin'][0], C['skin'][1], 0.35 + 0.4 * ss(0, 0.9, p.up)) * one(p)), (TOOTH, p.horn(*C['tooth'])), (MOUTH, rgb(40, 8, 20) * one(p)), (WING2, rgb(14, 6, 22) * one(p)), (EYE, C['eye'] * one(p))))
+    if slant: base = coat(skin=((60, 16, 26), (146, 58, 68), (212, 122, 120)), shell=((62, 24, 26), (136, 66, 58), (208, 142, 118)), lip=(120, 60, 60), tooth=((170, 120, 70), (236, 208, 156), (255, 248, 228)), eye=(255, 214, 70)); paint.__defaults__ = (base,)
     o.paint(paint, strength=0.5); crawler(o, [('lega', 1, 0), ('legb', 0.9, 0.3), ('legc', 0.9, 0.6), ('toea', 0.7, -0.1), ('toeb', 0.7, 0.2), ('toec', 0.7, 0.5)], jaw='jaw', idle=6, swing=20, bob=0.08, fall=1.15, lie=6, roll=14, spread=38, rear=9)
 
 
@@ -261,6 +266,7 @@ def warhound():
         return p.layer(c, ((OB.HEAD, hc), (OB.FUR, locks(p, BK)), (OB.PLATE, p.hide(rgb(120, 74, 52), rgb(214, 160, 128), rgb(248, 214, 186), 4.0) * p.occ), (OB.SPIKE, bone), (OB.FIN, red), (OB.SKIN, p.hide(rgb(110, 22, 10), rgb(214, 66, 30), rgb(250, 130, 70)) * p.occ), (OB.TOOTH, horns(p, ((180, 160, 130), (240, 230, 206), (255, 252, 240)))), (OB.NOSE, rgb(20, 16, 20) * one(p)), (OB.NAIL, horns(p, ((60, 56, 64), (150, 146, 152), (236, 232, 230)))), (OB.EYE, rgb(130, 230, 255) * one(p))))
     b.paint(paint, strength=0.5)
 FORMS['warhound'] = warhound
+FORMS['moragg'] = lambda: deathwatcher(True)
 
 
 @form

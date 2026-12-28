@@ -21,7 +21,7 @@ import elemkit as K, northkit as N, mountkit as MK
 from elemkit import V, Part, BODY, EYE, rgb, mix, ss
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 OUT, FORM = os.path.abspath(args[1]), args[2]
-NAME = FORM; MAG, CHR = FORM == 'magmadar', FORM == 'chromaggus'     # (the raids' two great core hounds, armoured)
+NAME = FORM; LAV = FORM == 'lavanthor'; MAG, CHR = FORM == 'magmadar' or LAV, FORM == 'chromaggus'     # (the raids' two great core hounds, armoured; Lavanthor of the Violet Hold in blue iron)
 IMM = FORM == 'immolthar'     # (Dire Maul's: one great eye a head, and more on stalks over his shoulders)
 if MAG or CHR or IMM: FORM = 'corehound'
 assert FORM in ('fox', 'mastiff', 'heckler', 'corehound')
@@ -250,8 +250,8 @@ def paint(P):
         face = mix(face, dark, np.exp(-((ax - .15) / .075) ** 2 - ((u - .045) / .06) ** 2) * ss(.1, .2, f) * .97)
         return P.layer(col, [(HEAD, face), (TAIL, P.hide(d, m, l) * P.occ), (EAR, mix(m, dark, ss(.3, 1, P.g) * .6) * P.occ), (MOUTH, mix(rgb(120, 62, 58), rgb(70, 40, 40), P.g) * P.occ), (NOSE, mix(rgb(58, 34, 34), rgb(120, 78, 74), ss(.2, 1, P.up))), (CLAW, mix(rgb(30, 26, 26), rgb(110, 96, 84), P.g)), (EYE, rgb(150, 196, 214) * np.ones_like(col))])
     rock, lit, deep = rgb(62, 52, 54), rgb(116, 100, 98), rgb(26, 20, 24); hot, gold = rgb(236, 84, 18), rgb(255, 196, 60)
-    if MAG: rock, lit, deep = rgb(38, 31, 34), rgb(76, 64, 64), rgb(14, 10, 13)  # (near black, as the game's light lifts it)
-    c1 = np.abs(np.sin(P.noise(2.6, 4, 5) * 17)); crack = ss(.34 if not MAG else .62, .08, c1); col = P.hide(deep, rock, lit, 4.0); col = mix(col, hot * np.ones_like(col), crack * .95); col = mix(col, gold * np.ones_like(col), ss(.12, .0, c1) * .8)
+    if MAG and not LAV: rock, lit, deep = rgb(38, 31, 34), rgb(76, 64, 64), rgb(14, 10, 13)  # (near black, as the game's light lifts it)
+    c1 = np.abs(np.sin(P.noise(2.6, 4, 5) * 17)); crack = ss(.34 if not MAG or LAV else .62, .08, c1); col = P.hide(deep, rock, lit, 4.0); col = mix(col, hot * np.ones_like(col), crack * .95); col = mix(col, gold * np.ones_like(col), ss(.12, .0, c1) * .8)
     col = mix(col, hot * (.7 + .5 * n1), ss(-.1, -.75, P.up) * .65)
     if CHR: rock, lit, deep = rgb(60, 26, 21), rgb(106, 54, 38), rgb(22, 10, 11); col = P.hide(deep, rock, lit, 4.0) * (.8 + .4 * n2); col = mix(col, rgb(30, 27, 25) * P.occ, ss(.5, .75, n1) * .6); col = mix(col, rgb(136, 72, 44) * P.occ, ss(-.2, -.8, P.up) * .5)
     if IMM:
@@ -260,5 +260,5 @@ def paint(P):
     plate = mix(deep, rock, ss(.0, .5, P.g)); plate = mix(plate, lit, ss(.5, 1, P.g) * .55 + .35 * np.clip(P.up, 0, 1)); plate = mix(plate, hot if not CHR else rock, ss(.22, .0, P.g) * .7) * (.85 + .3 * n2)
     fl = mix(mix(rgb(196, 34, 10), rgb(255, 136, 22), ss(0, .42, P.g)), rgb(255, 232, 100), ss(.35, .85, P.g))
     return P.layer(col, [(TAIL, col), (HEAD, col), (PLATE, plate), (MANE, fl), (TOOTH, mix(rgb(120, 92, 70), rgb(244, 226, 190), P.g)), (MOUTH, mix(rgb(130, 24, 8), hot, .5) * np.ones_like(col)), (CLAW, mix(rgb(24, 20, 22), rgb(96, 84, 80), P.g)), (EYE, (rgb(255, 226, 90) if not CHR else rgb(214, 255, 60)) * np.ones_like(col)),
-                         (IRON, P.metal(rgb(52, 46, 48), rgb(168, 156, 152)) if MAG else P.metal(rgb(110, 48, 20), rgb(236, 146, 82))), (HORNS, P.horn(rgb(28, 22, 22), rgb(96, 82, 76), rgb(170, 150, 136)) if MAG else P.horn(rgb(66, 24, 14), rgb(164, 78, 42), rgb(232, 158, 108)))])
+                         (IRON, P.metal(rgb(24, 26, 44), rgb(112, 122, 158)) if LAV else P.metal(rgb(52, 46, 48), rgb(168, 156, 152)) if MAG else P.metal(rgb(110, 48, 20), rgb(236, 146, 82))), (HORNS, P.horn(rgb(28, 22, 22), rgb(96, 82, 76), rgb(170, 150, 136)) if MAG else P.horn(rgb(66, 24, 14), rgb(164, 78, 42), rgb(232, 158, 108)))])
 N.finish(NAME, parts, paint, glow=(EYE, HORNS) if IMM else (EYE,) if CHR else (EYE, MANE, MOUTH) if CORE else (EYE,) if FORM == 'fox' else (), strength=.5)

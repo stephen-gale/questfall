@@ -21,6 +21,8 @@
 #   fulgorge   Fulgorge, on the jormungar: rust and tan rings under a back, jaws and spines of crimson.
 #   nuramoc    Nuramoc, on the chimaera: violet from head to foot, dark teal plates along the necks, legs and wings.
 #   lochcroc   Large Loch Crocolisk, on the crocolisk: a green back barred dark, orange sides and legs, a webbed crest.
+#   rippa      Rippa, on the frenzy: a bright turquoise head and spines, a deep blue back over a cream belly, orange at the
+#              fins' edges and gills.
 #
 #   python scripts/blender/rareparts.py <dir with the hosts' glb> <out dir> <form>
 # writes <out>/<form>.glb (every clip), .blend and _kit.png. (Pictures: warcraft.wiki.gg, each by its own name.)
@@ -446,6 +448,29 @@ def lochcroc():
     cloth('gold', lambda p: p.y < -1.2 and p.z > .36, lambda p: (.5, .5 + (p.x * 3)), .006, planes=(((0, -1.25, 0), (0, -1, 0)), ((0, 0, .4), (0, 0, 1))), bones=('head',))
 
 
-HOST = dict(emissary='nagacaster', brogaz='ogremage', margrom='ogremage', skarr='rareogre', jerrikar='satyr', okrek='arakkoamage', firebird='vulture', kraator='infernal', behemoth='diretroll', sludge='bogbeast', meshlok='bogbeast', verek='plaguehound', fulgorge='jormungar', nuramoc='chimaera', lochcroc='crocolisk')
+def rippa():
+    split('face', ['head', 'jaw']); faces = [o.name for o in R.mob if o.name.endswith('face')]
+    # Every texel by its hue along one scale, so what ran from teal to gold to rust runs from blue to cream to orange as smoothly.
+    at = (10, 24, 31, 38, 60, 100, 150, 166, 178, 194); to = np.array([R.rgb(*(int(c[i:i + 2], 16) for i in (0, 2, 4))) for c in ('d86410', 'f08c24', 'f09830', 'fcf09c', 'e0f0a8', '90dcc0', '3cdcc8', '2cd4c8', '1c98bc', '1464a8')], dtype=np.float32)
+    if to.max() > 2: to /= 255
+    sea, spine, chin = (np.array(c, dtype=np.float32) / 255 for c in ((64, 230, 208), (72, 214, 214), (176, 240, 232)))
+    def noise(h, w, n, seed):
+        g = np.random.default_rng(seed).random((n + 1, n + 1)); y, x = np.linspace(0, n - 1e-3, h), np.linspace(0, n - 1e-3, w); i, j = y.astype(int), x.astype(int); fy, fx = (v * v * (3 - 2 * v) for v in (y - i, x - j)); fy = fy[:, None]
+        return (g[i][:, j] * (1 - fx) + g[i][:, j + 1] * fx) * (1 - fy) + (g[i + 1][:, j] * (1 - fx) + g[i + 1][:, j + 1] * fx) * fy
+    for only in (faces, None):      # (the head first, then what hasn't been painted)
+        for im, nodes in R.images(only).values():
+            w, h = im.size; px = np.array(im.pixels[:], dtype=np.float32).reshape(h, w, 4); c = px[..., :3]; mx, mn = c.max(-1), c.min(-1); d = np.where(mx == mn, 1, mx - mn); r, g, b = c[..., 0], c[..., 1], c[..., 2]
+            hue = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60; sat = (mx - mn) / np.where(mx == 0, 1, mx)
+            new = np.stack([np.interp(hue, at, to[:, k]) for k in range(3)], -1); n1, n2 = noise(h, w, 34, 5), noise(h, w, 60, 9)
+            back = R.ss(172, 180, hue); new = R.mix(new, sea, (back * R.ss(.5, .68, n1) * .85)[..., None]); new = R.mix(new, to[1], (back * R.ss(.72, .8, n2) * .9)[..., None])      # (turquoise dapples and orange flecks on the blue)
+            shade = np.interp(hue, (20, 38, 100, 166, 185), (.8, .74, .7, .6, .42)); new = new * np.clip(.45 + .55 * mx / shade, .3, 1.15)[..., None]
+            pale = (hue > 28) & (hue < 62) & (sat < .36) & (mx > .3)
+            if only is not faces: new = np.where(pale[..., None], spine * (.35 + .72 * mx)[..., None], new)
+            else: keep = pale | (hue > 330) | (hue < 8) | (mx < .15) | ((hue > 36) & (hue < 56) & (sat > .7)); low = (hue > 140) & (sat < .42); new = np.where(low[..., None], chin * (.5 + .7 * mx)[..., None], new); new = np.where(keep[..., None], c, new)
+            new = np.where((mx < .13)[..., None], c, new); px[..., :3] = np.clip(new, 0, 1); ni = bpy.data.images.new(('rippa_face_' if only else 'rippa_') + im.name, w, h); ni.pixels[:] = px.ravel(); ni.pack()
+            for q in nodes: q.image = ni
+
+
+HOST = dict(rippa='frenzy', emissary='nagacaster', brogaz='ogremage', margrom='ogremage', skarr='rareogre', jerrikar='satyr', okrek='arakkoamage', firebird='vulture', kraator='infernal', behemoth='diretroll', sludge='bogbeast', meshlok='bogbeast', verek='plaguehound', fulgorge='jormungar', nuramoc='chimaera', lochcroc='crocolisk')
 if __name__ == '__main__':
     src, out, n = sys.argv[1:4]; R.open_mob(f'{src}/{HOST[n]}.glb', n); globals()[n](); R.done(out)

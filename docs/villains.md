@@ -4,7 +4,7 @@ Everyone WoW sends you after by name (Steve, 2026-12-28, of the review of what's
 mobs, one boss each and the rare elites; the few hundred one-of-a-kind enemies the quests are about, from Garrick Padfoot to Illidan's lieutenants, weren't there.
 
 - **Where:** each stands on WoW's own spot in the zone (`at`, worked out from WoW's map by the landmarks both have), or the nearest open ground to it (`villainSpots`, `src/engine/world.ts`). They're always there, quest or no quest, as in WoW, and come back a minute after they fall.
-- **Who:** one of its kind (its body, blows and signature moves: `RARE_MOVES`, `rares.ts`), in the colours of its own picture, under its WoW name: tougher than the rest (`WANTED`, `tuning.ts`), a gold dragon round its portrait.
+- **Who:** one of its kind (its body, blows and signature moves: `RARE_MOVES`, `rares.ts`), in the colours of its own picture, under its WoW name: tougher than the rest (`WANTED`, `tuning.ts`), a silver dragon round its portrait.
 - **Quests:** each has its own, by WoW's title, on the zone's quest board, told in our own words. One named enemy a set, the zone's boss or a villain, never both, and none in a new character's first three quests.
 - **Pictures:** every one was looked at in Wowhead's model viewer before it was given its body and colours (by its model's number in WoW's tables: `https://wow.zamimg.com/modelviewer/live/webthumbs/npc/<number % 256>/<number>.webp`).
 - **A new one:** a line in `scripts/villains/villains.txt`, its coat's parts in `scripts/rares/coats.py`, then `make.py`. `villains.test.ts` checks that each stands near its spot and can be reached, and that WoW's whole list is answered for.

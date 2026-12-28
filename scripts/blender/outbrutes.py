@@ -241,7 +241,7 @@ def blocks(m, bone, items, pid, ids=None):
         fs = [tuple(range(8))[::-1], tuple(range(24, 32))] + [(j * 8 + k, j * 8 + (k + 1) % 8, j * 8 + 8 + (k + 1) % 8, j * 8 + 8 + k) for j in range(3) for k in range(8)]; m.bits.add(vs, fs, pid, [0.1] * 8 + [0.4] * 8 + [0.75] * 8 + [1.0] * 8, bone)
 
 
-def colossus(crystals=False):      # (crystals: Tavarok, pale stone with dark crystal standing off his back and shoulders)
+def colossus(crystals=False, crown=False):      # (crystals: Tavarok, pale stone with dark crystal standing off his back and shoulders; crown: Ormorok and Krystallus, long shards off the head and shoulders)
     m = Man(KK, OUT, 'Colossus', leg=1.15, sh=0.5, arm=1.4, w=1.2, ak=0.9, lk=0.9, hk=1.0, fk=1.2, bend={'chest': 10, 'head': -8}, wide=1.5, hump=1.0); tg = m.tg
     CH, SP, HP, HD = m.CH, m.SP, m.HP, m.HD; B = lambda bone, it, pid=METAL: blocks(m, bone, it, pid)
     B('chest', [((0, -0.12, CH.z + 0.08), (0.42, 0.26, 0.22), (0.15, 0, 0)), ((0, 0.16, CH.z + 0.16), (0.44, 0.26, 0.28), (-0.2, 0, 0)), ((0.2, -0.3, CH.z + 0.14), (0.2, 0.12, 0.16), (0.2, 0.15, 0.1)), ((-0.2, -0.3, CH.z + 0.13), (0.2, 0.12, 0.16), (0.2, -0.15, -0.1))])
@@ -253,22 +253,29 @@ def colossus(crystals=False):      # (crystals: Tavarok, pale stone with dark cr
         B(f'upperarm.{x}', [(ua + V((0.04 * s, 0, 0.12)), (0.27, 0.27, 0.23), (0, 0.35 * s, 0.1 * s)), (ua.lerp(ue, 0.7), (0.2, 0.17, 0.16), (0.2, 0, 0))]); B(f'lowerarm.{x}', [(la.lerp(le, 0.35), (0.23, 0.22, 0.2), (0.1, 0, 0)), (la.lerp(le, 0.85), (0.16, 0.25, 0.23), (0, 0, 0.1 * s))])
         B(f'hand.{x}', [(ha.lerp(he, 0.6), (0.16, 0.2, 0.14), (0, 0, 0)), (he + V((0.1 * s, -0.09, -0.02)), (0.1, 0.075, 0.09), (0, 0.4 * s, 0)), (he + V((0.1 * s, 0.09, -0.02)), (0.1, 0.075, 0.09), (0, 0.4 * s, 0))])
         B(f'upperleg.{x}', [(ul.lerp(ll, 0.45), (0.2, 0.2, 0.2), (0, 0.1 * s, 0))]); B(f'lowerleg.{x}', [(ll.lerp(f, 0.35), (0.21, 0.22, 0.19), (0, 0, 0))]); B(f'foot.{x}', [(V((f.x, f.y - 0.07, 0.1)), (0.21, 0.28, 0.1), (0, 0, 0))])
-        for k, (dx, dy, L, w, lx, pid) in enumerate(((0.02, 0.02, 0.62, 0.11, 0.35, METAL), (0.2, 0.0, 0.5, 0.1, 0.9, METAL), (-0.1, 0.16, 0.45, 0.09, 0.05, METAL), (0.1, -0.16, 0.36, 0.075, 0.5, GLOW), (0.14, 0.14, 0.4, 0.075, 0.7, GLOW))): tg(ua + V((dx * s, dy, 0.22)), (lx * s, 0.25 if dy > 0 else -0.15, 1), L, w, pid, f'upperarm.{x}', sides=5, rings=4, profile=lambda t: 1 - t ** 1.6)
+        for k, (dx, dy, L, w, lx, pid) in enumerate(((0.02, 0.02, 0.62, 0.11, 0.35, METAL), (0.2, 0.0, 0.5, 0.1, 0.9, METAL), (-0.1, 0.16, 0.45, 0.09, 0.05, METAL), (0.1, -0.16, 0.36, 0.075, 0.5, GLOW), (0.14, 0.14, 0.4, 0.075, 0.7, GLOW)) if not crown else ()): tg(ua + V((dx * s, dy, 0.22)), (lx * s, 0.25 if dy > 0 else -0.15, 1), L, w, pid, f'upperarm.{x}', sides=5, rings=4, profile=lambda t: 1 - t ** 1.6)
         for k in range(3): c = la.lerp(le, 0.25 + 0.25 * k); tg(c + V((0, 0.05, 0.16)), (-0.3 * s, 0.3, 1), 0.26, 0.055, GLOW if k == 1 else METAL, f'lowerarm.{x}', sides=5, rings=4)
         tg(ll + V((0, -0.17, 0)), (0, -0.8, 0.8), 0.2, 0.06, GLOW, f'lowerleg.{x}', sides=5, rings=4)
     for x, z, r in ((0.0, CH.z + 0.1, 0.075), (0.18, CH.z - 0.03, 0.05), (-0.16, CH.z + 0.22, 0.05), (0.05, SP.z + 0.06, 0.05)): tg(V((x, -0.36, z)), (0.2 * x, -1, 0.1), r * 2.6, r, GLOW, 'chest' if z > CH.z - 0.05 else 'spine', sides=5, rings=4, profile=lambda t: 1 - 0.8 * t)
-    if crystals:
+    if crown:
+        spire = lambda c, d, L, r, bone: tg(c, d, L, r, METAL, bone, sides=5, rings=5, profile=lambda t: 0.8 + 0.5 * min(t / 0.35, 1) - 1.3 * max(0, t - 0.35) / 0.65)
+        for dx, dy, L, r in ((0.05, 0.3, 1.0, 0.24), (0.55, 0.25, 0.75, 0.19), (-0.5, 0.25, 0.7, 0.19)): spire(V((0.14 * dx, hy + 0.12, hz + 0.02)), (dx, dy, 1), L, r, 'head')
+        for s, x in SIDES: u = bh(f'upperarm.{x}'); [spire(u + V((a * s, b_, 0.12)), (l * s, 0.2 * (b_ > 0), 1), L, r, f'upperarm.{x}') for a, b_, l, L, r in ((0.0, 0.0, 0.15, 0.95, 0.24), (0.18, 0.08, 0.7, 0.85, 0.21), (0.26, -0.06, 1.4, 0.65, 0.18), (0.06, 0.24, 0.35, 0.8, 0.2))]
+    elif crystals:
         for x, y, z, dx, L, r in ((0.0, 0.3, 0.3, 0.0, 1.35, 0.2), (0.24, 0.28, 0.28, 0.35, 0.95, 0.17), (-0.24, 0.28, 0.28, -0.35, 1.0, 0.17), (0.46, 0.2, 0.26, 0.75, 0.7, 0.14), (-0.46, 0.2, 0.26, -0.75, 0.75, 0.14), (0.12, 0.42, 0.1, 0.2, 0.7, 0.13), (-0.14, 0.42, 0.08, -0.2, 0.7, 0.13)): tg(V((x, y, CH.z + z)), (dx, 0.3, 1), L, r, GLOW, 'chest', sides=6, rings=5, profile=lambda t: 0.85 + 0.35 * min(t / 0.3, 1) - 1.2 * max(0, t - 0.3) / 0.7)
         for s, x in SIDES: u = bh(f'upperarm.{x}'); [tg(u + V((dx * s, dy, 0.24)), (lx * s, dy, 1), L, 0.1, GLOW, f'upperarm.{x}', sides=6, rings=4) for dx, dy, lx, L in ((0.05, -0.1, 0.3, 0.5), (0.2, 0.06, 0.9, 0.55), (0.1, 0.2, 0.5, 0.6))]
-    for k in range(4): tg(V((0.14 * (-1) ** k, 0.36, CH.z + 0.36 - 0.16 * k)), (0.3 * (-1) ** k, 0.9, 0.8), 0.4, 0.09, GLOW if k % 2 else METAL, 'chest' if k < 3 else 'spine', sides=5, rings=4)
+    for k in range(0 if crown else 4): tg(V((0.14 * (-1) ** k, 0.36, CH.z + 0.36 - 0.16 * k)), (0.3 * (-1) ** k, 0.9, 0.8), 0.4, 0.09, GLOW if k % 2 else METAL, 'chest' if k < 3 else 'spine', sides=5, rings=4)
     def paint(b):
         n = b.noise(4.0, 3, 5); rock = mix(rgb(24, 24, 32), rgb(84, 84, 98), 0.25 * n + 0.45 * ss(-0.3, 0.9, b.up) + 0.3 * b.g); rock = mix(rock, rgb(150, 154, 168), ss(0.86, 1.0, b.g) * 0.35); cr = ss(0.035, 0.0, np.abs(b.noise(3.0, 3, 8) - 0.5)); rock = mix(rock, rgb(14, 12, 18), cr * 0.7) * b.occ
         core = b.hide(rgb(16, 16, 22), rgb(48, 48, 58), rgb(86, 88, 100), 4.0) * b.occ
         if crystals:
             pale = mix(rgb(96, 88, 80), rgb(226, 220, 208), 0.25 * n + 0.5 * ss(-0.4, 0.8, b.up) + 0.25 * b.g); pale = mix(pale, rgb(84, 72, 66), cr * 0.35) * b.occ
+            if crown:      # (Ormorok pale to the tips; Krystallus brown, amber shards)
+                def stone(lo, hi, tip, spark): r_ = mix(rgb(*lo), rgb(*hi), 0.25 * n + 0.5 * ss(-0.4, 0.8, b.up) + 0.25 * b.g); r_ = mix(r_, rgb(*lo) * 0.8, cr * 0.35) * b.occ; q = np.maximum(ss(CH.z + 0.42, CH.z + 0.6, b.z), ss(0.55, 1.0, b.g) * 0.3); r_ = mix(r_, rgb(*tip) * (0.6 + 0.4 * b.occ), q); return b.layer(r_ * 0.75, ((METAL, r_), (GLOW, mix(rgb(*spark) * 0.4, rgb(*spark), b.g)), (EYE, rgb(*spark) * one(b))))
+                K.save_tex(stone((44, 26, 20), (134, 92, 66), (246, 168, 52), (255, 186, 70)), f'{OUT}/{FORM}-krystallus_texture.png'); return stone((96, 88, 80), (226, 220, 208), (255, 250, 236), (150, 220, 255))
             return b.layer(pale * 0.7, ((METAL, pale), (GLOW, mix(rgb(38, 26, 32), rgb(126, 100, 108), ss(0.1, 1.0, b.g) * 0.7 + 0.3 * n) * b.occ), (EYE, rgb(70, 40, 40) * one(b))))
         return b.layer(core, ((METAL, rock), (GLOW, mix(rgb(20, 120, 100), rgb(150, 255, 210), ss(0.0, 1.0, b.g)) * (0.75 + 0.35 * n)), (EYE, rgb(140, 255, 210) * one(b))))
-    m.paint(FORM, paint, glow=[] if crystals else [EYE, GLOW], strength=0.45)
+    m.paint(FORM, paint, glow=[EYE] if crown else [] if crystals else [EYE, GLOW], strength=0.45)
 
 
 def felreaver(brass):
@@ -310,5 +317,5 @@ def felreaver(brass):
     m.paint(FORM, paint, glow=[EYE, GLOW], strength=0.55)
 
 
-FORMS = {'themaker': lambda: moarg('cannon'), 'gyrokill': lambda: moarg('saw'), 'ironhand': lambda: moarg('hammer'), 'tavarok': lambda: colossus(True), 'moarg': moarg, 'rockflayer': rockflayer, 'fungalgiant': fungalgiant, 'terrorfiend': terrorfiend, 'voidwraith': voidwraith, 'colossus': colossus, 'gronn': lambda: gronn('gronn'), 'durn': lambda: gronn('durn'), 'grulloc': lambda: gronn('grulloc'), 'felreaver': lambda: felreaver(False), 'doomwalker': lambda: felreaver(True)}
+FORMS = {'themaker': lambda: moarg('cannon'), 'gyrokill': lambda: moarg('saw'), 'ironhand': lambda: moarg('hammer'), 'tavarok': lambda: colossus(True), 'ormorok': lambda: colossus(True, True), 'moarg': moarg, 'rockflayer': rockflayer, 'fungalgiant': fungalgiant, 'terrorfiend': terrorfiend, 'voidwraith': voidwraith, 'colossus': colossus, 'gronn': lambda: gronn('gronn'), 'durn': lambda: gronn('durn'), 'grulloc': lambda: gronn('grulloc'), 'felreaver': lambda: felreaver(False), 'doomwalker': lambda: felreaver(True)}
 if __name__ == '__main__': FORMS[FORM]()

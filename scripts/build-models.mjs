@@ -9,7 +9,7 @@
 // Dungeon Remastered, and every tree, bush, rock and grass tuft from the Forest Nature Pack (as `f_<name>`; the raw zip
 // is on `questfall-models` (private)).
 //
-// Raw Quaternius files live on the healer repo's `models` branch; the KayKit packs are on GitHub. The wolf comes from
+// Raw Quaternius files are on `questfall-models` (private) under quaternius_monsters/; the KayKit packs are on GitHub. The wolf comes from
 // Quaternius's Ultimate Animated Animals (CC0; the glTF folder is on `questfall-models` (private) under
 // animals/): point the ANIMALS environment variable at it.
 import { NodeIO } from '@gltf-transform/core';
@@ -823,6 +823,42 @@ const MODELS = {
   gyrokill: { src: mob('gyrokill'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   ironhand: { src: mob('ironhand'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   anzu: { src: mob('anzu'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  skadi: { src: mob('skadi'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  skarvald: { src: mob('skarvald'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  bjarngrim: { src: mob('bjarngrim'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  svala: { src: mob('svala'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  epoch: { src: mob('epoch'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['epoch-varos', 'epoch-deja'] },
+  sladran: { src: mob('sladran'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  xevozz: { src: mob('xevozz'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  volkhan: { src: mob('volkhan'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  garfrost: { src: mob('garfrost'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  krikthir: { src: mob('krikthir'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'], tints: ['krikthir-nadox'] },
+  amanitar: { src: mob('amanitar'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  ormorok: { src: mob('ormorok'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['ormorok-krystallus'] },
+  moragg: { src: mob('moragg'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'], tints: ['moragg-broggok', 'moragg-shirrak'] },
+  lavanthor: { src: mob('lavanthor'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
+  dalronn: { src: mob('dalronn'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  kolurg: { src: mob('kolurg'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  stoutbeard: { src: mob('stoutbeard'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  telestra: { src: mob('telestra'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  urom: { src: mob('urom'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  jedoga: { src: mob('jedoga'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  moorabi: { src: mob('moorabi'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  eadric: { src: mob('eadric'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  paletress: { src: mob('paletress'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  alerius: { src: mob('alerius'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  ambrose: { src: mob('ambrose'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  colosos: { src: mob('colosos'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  jaelyne: { src: mob('jaelyne'), clips: ['Idle', 'Running_A', '2H_Ranged_Shoot', 'Hit_A', 'Death_A'] },
+  lana: { src: mob('lana'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
+  mokra: { src: mob('mokra'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  eressea: { src: mob('eressea'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  runok: { src: mob('runok'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  zultore: { src: mob('zultore'), clips: ['Idle', 'Running_A', '2H_Ranged_Shoot', 'Hit_A', 'Death_A'] },
+  visceri: { src: mob('visceri'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
+  bronjahm: { src: mob('bronjahm'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  krick: { src: mob('krick'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  falric: { src: mob('falric'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   gerstahn: { src: mob('gerstahn'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   grebmar: { src: mob('grebmar'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   gorosh: { src: mob('gorosh'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
@@ -1175,7 +1211,7 @@ const RARES = { rarecrocolisk: 'crocolisk', rarebasilisk: 'basilisk', rarecrab: 
   rarefox: 'wolf', raremastiff: 'wolf', rareshalespider: 'spiderlurker', rarebonespider: 'spiderlurker', rarebeetle: 'scarab', rareeagle: 'vulture', rarewarboar: 'boar', rarefelsteed: 'zhevra', raremonkey: 'gorilla', rarecarvedone: 'treant', rarerammachine: 'wargolem', rareclocksquirrel: 'gnomestrider', rareclockrabbit: 'gnometank' };
 for (const [key, like] of Object.entries(RARES)) MODELS[key] = { ...MODELS[like], src: `${process.env.MOBS ?? 'mobs'}/rares/${key}.glb`, tints: undefined, like };
 // WoW's rares that had no body here (Steve, 2026-12-28): raremen.py, rarefar.py and rarebeasts.py's parrot, each with the clips of the kind it fights as.
-const RARES_OWN = { gyrocopter: 'bomberbot', mekthorg: 'felorc', wrathguard: 'terrorfiend', voidlord: 'voidwalker', lorthander: 'bloodelf', jurim: 'auchenaipriest', observer: 'sporebat', syreian: 'footpad', crazedtuskarr: 'vrykul', drakkarigolem: 'wargolem', penguin: 'strider', macaw: 'vulture', zalaphil: 'crusader', spellscribe: 'banditmage', veyzhak: 'mossflayer', zekkis: 'foresttroll', azshir: 'necromancer', bruegal: 'ironguard', darkironambassador: 'firebinder', deathsworn: 'crusader', dustwraith: 'sandtroll', forresten: 'footpad', minerjohnson: 'woodbandit', tsuzee: 'nightelf', emissary: 'nagacaster', brogaz: 'ogremage', margrom: 'ogremage', skarr: 'rareogre', jerrikar: 'satyr', okrek: 'arakkoamage', firebird: 'vulture', kraator: 'infernal', behemoth: 'diretroll', sludge: 'bogbeast', meshlok: 'bogbeast', verek: 'plaguehound', fulgorge: 'jormungar', nuramoc: 'chimaera', lochcroc: 'crocolisk' };
+const RARES_OWN = { rippa: 'frenzy', oleary: 'shark', gyrocopter: 'bomberbot', mekthorg: 'felorc', wrathguard: 'terrorfiend', voidlord: 'voidwalker', lorthander: 'bloodelf', jurim: 'auchenaipriest', observer: 'sporebat', syreian: 'footpad', crazedtuskarr: 'vrykul', drakkarigolem: 'wargolem', penguin: 'strider', macaw: 'vulture', zalaphil: 'crusader', spellscribe: 'banditmage', veyzhak: 'mossflayer', zekkis: 'foresttroll', azshir: 'necromancer', bruegal: 'ironguard', darkironambassador: 'firebinder', deathsworn: 'crusader', dustwraith: 'sandtroll', forresten: 'footpad', minerjohnson: 'woodbandit', tsuzee: 'nightelf', emissary: 'nagacaster', brogaz: 'ogremage', margrom: 'ogremage', skarr: 'rareogre', jerrikar: 'satyr', okrek: 'arakkoamage', firebird: 'vulture', kraator: 'infernal', behemoth: 'diretroll', sludge: 'bogbeast', meshlok: 'bogbeast', verek: 'plaguehound', fulgorge: 'jormungar', nuramoc: 'chimaera', lochcroc: 'crocolisk' };
 for (const [key, like] of Object.entries(RARES_OWN)) MODELS[key] = { ...MODELS[like], src: mob(key), tints: undefined, like };
 // The small camps' own people (scripts/blender/campfolk.py), each with the clips of the kind it fights as.
 const CAMPBEASTS = { shade: 'voidwraith', slaveworker: 'gnoll', collapsingvoid: 'voidwraith', elementalslave: 'rockelemental', airspirit: 'airelemental', wavethrasher: 'akumei', caverncrawler: 'spiderlurker', fleshfiend: 'fleshbeast', sentrybot: 'gnomebot', defendotank: 'arachnobot', collectatron: 'compactbot', harvestcollector: 'harvestgolem', emaciatedcalf: 'mammothcalf', bearcub: 'bear', fjordcrow: 'vulture', skytalon: 'drake', mamtothblood: 'ooze', quetzscion: 'windserpent', mechalaborer: 'mechagnome', unboundseer: 'satyrcaster', cragstalker: 'lynx', dreghooddrudge: 'broken', tuuremhunter: 'lostone', shocktrooper: 'felguard', shadowsworn: 'drakonid', reanimatedminer: 'minion' }; // (scripts/blender/campbeasts.py: the same)

@@ -9,6 +9,7 @@ import { rareMoves, villainMoves } from './rares';
 import type { GarrisonType } from './garrison';
 import { isRival, rivalMoves, type Rival, type RivalType } from './rivals';
 import { FOES } from './encounters';
+import type { Faction } from './sides';
 
 /** A guardian's signature move, used between blows. None needs a quick thumb: the area ones hit once and are paid for in
  *  health, and the casts are there to be interrupted (or stunned) for less of it. `every`: s between uses.
@@ -59,6 +60,8 @@ export interface Guardian {
   moves: GuardianMove[];
   /** One of a dungeon's or raid's lesser bosses: he waits in his own room (`ZoneMap.bosses`), and its last is its guardian. */
   room?: true;
+  /** The side he fights for, where WoW has you meet the other side's (the Nexus's commander, the Trial's champions): his own never see him. */
+  fights?: Faction;
   /** How he stands, where his weapon asks for other than his kind's way (a clip). */
   idle?: string;
 }
@@ -1649,6 +1652,8 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
 export const GUARDIAN_IDS = Object.keys(GUARDIANS) as GuardianId[];
 /** The guardian a kind of enemy is, if it's one. */
 export const guardianOf = (t: EnemyType): Guardian | undefined => GUARDIANS[t as GuardianId];
+/** Whether a side's characters meet him (none given: anyone's). */
+export const metBy = (g: GuardianId, side?: Faction) => !side || GUARDIANS[g].fights !== side;
 /** A boss's signature moves (none for an ordinary mob). */
 /** A pack leader's one great blow (LEADER, tuning.ts). */
 export const LEADER_MOVES: GuardianMove[] = [{ kind: 'blow', name: 'Crushing Blow', look: 'blood', every: 9, time: 2.2, reach: 2.4, hit: 3 }];
