@@ -271,7 +271,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
   maraudon: {
     satyr: 'Putridus Trickster', centaur: 'Spirit of Maraudos', lasher: 'Constrictor Vine', ooze: 'Noxious Slime', satyrcaster: 'Putridus Shadowstalker',
     imp: 'Poison Sprite', rockelemental: 'Deeprot Stomper', borer: 'Deep Borer', crocolisk: 'Subterranean Diemetradon', giant: 'Primordial Behemoth',
-    dryad: 'Sister of Celebrian', fencreeper: 'Cavern Lurker', grub: 'Vile Larva', hydra: 'Thessala Hydra', satyrrogue: 'Putridus Shadowstalker', treant: 'Deeprot Stomper', treantcaster: 'Deeprot Tangler', turtle: 'Stolid Snapjaw',
+    dryad: 'Sister of Celebrian', leafent: 'Corrupt Force of Nature', fencreeper: 'Cavern Lurker', grub: 'Vile Larva', hydra: 'Thessala Hydra', satyrrogue: 'Putridus Shadowstalker', treant: 'Deeprot Stomper', treantcaster: 'Deeprot Tangler', turtle: 'Stolid Snapjaw',
   },
   sunkentemple: {
     troll: 'Atal\'ai Warrior', trollhexer: 'Atal\'ai Witch Doctor', mossflayer: 'Atal\'ai Corpse Eater', whelp: 'Nightmare Whelp', wyrmkin: 'Nightmare Wyrmkin',

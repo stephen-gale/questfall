@@ -85,6 +85,23 @@ def freya():
 
 
 @form
+def ironaya():      # Ironaya (Uldaman): a lady of the makers in worked gold, pale stone skin and white hair, a gold wrap caught up on her left
+    m = Man(KK, OUT, 'Ironaya', **{**LADY, 'leg': 3.15, 'w': 0.76, 'sh': 0.21}); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    visage(m, 1.05, female=True, brow=0.6, jaw=0.8, eye=(0.022, 0.009, 0.013)); hp = m.hp; mane(m, 0.13, 0.05, n=13, a0=1.0, cap=(0.15, 0.158, 0.148)); z = CH.z
+    lathe(m, V((0, CH.y, z - 0.24)), (0, -0.02, 1), [(0, 0.15), (0, 0.185), (0.12, 0.2), (0.24, 0.215), (0.33, 0.19), (0.36, 0.15)], PLATE, 'chest', 16); ring(m.bits, V((0, CH.y, z - 0.18)), V((0, 0, 1)), 0.195, 0.05, 0.02, TRIM, 'chest', sides=16); [tg(V((0.02 * s, CH.y - 0.2, z - 0.02)), (0.9 * s, 0.1, 0.55), 0.22, 0.05, TRIM, 'chest', flat=0.3, bend=V((0, 0.8, 0.5)), bendk=0.7) for s in (1, -1)]
+    for s, x in SIDES:
+        m.shell(s, x, (0.05, 0, 0.05), (0.15, 0.17, 0.1), PLATE, 0.35, 0.6); u = bh(f'upperarm.{x}'); m.ball(u + V((0.1 * s, -0.02, 0.12)), (0.06, 0.075, 0.05), TRIM, f'upperarm.{x}', g=1); ring(m.bits, u + V((0.09 * s, 0, 0.03)), V((0.8 * s, 0, 0.6)), 0.15, 0.04, 0.02, TRIM, f'upperarm.{x}', sides=14)
+        m.cuff(f'lowerarm.{x}', 0.15, 0.95, 0.015, 0.03, PLATE, th=0.025); rings(m, f'lowerarm.{x}', (0.15, 0.55, 0.95), 0.02, 0.04, 0.02, TRIM); m.cuff(f'lowerleg.{x}', -0.05, 0.98, 0.02, 0.035, PLATE, sides=11); rings(m, f'lowerleg.{x}', (0.0, 0.9), 0.03, 0.04, 0.02, TRIM); f_ = bh(f'foot.{x}'); m.ball((f_.x, f_.y - 0.12, 0.065), (0.085, 0.18, 0.07), PLATE, f'foot.{x}')
+    m.belt(0.14, 0.13, PLATE, off=0.0, th=0.035); f = m.front(0, HP.z + 0.16) or HP; m.ball(f + V((0, -0.04, 0)), (0.07, 0.03, 0.05), TRIM, 'hips', g=1); m.belt(0.07, 0.06, FUR, off=0.01, th=0.03)
+    m.skirt(HP.z + 0.1, 0.3, 0.215, 0.33, CLOTH, folds=9, wave=0.06, legs=0.7, y0=HP.y)
+    def paint(b):
+        sk = C3(b, ((96, 122, 130), (174, 200, 206), (228, 242, 244)), 4.0); br = MT(b, (104, 56, 10), (232, 160, 62)); q = HP.z - b.z; hem = 0.36 + 0.55 * np.clip((b.x + 0.3) / 0.6, 0, 1); cl = C3(b, ((92, 48, 8), (176, 108, 34), (232, 172, 86)), 3.0)
+        cl = mix(cl, MT(b, (150, 100, 30), (252, 220, 130)), ss(0.05, 0.035, np.abs(q - (0.75 - 0.5 * np.clip((b.x + 0.3) / 0.6, 0, 1)))) * 0.9)
+        return b.layer(mix(sk, br, ss(CH.z + 0.24, CH.z + 0.21, b.z) * (b.ax < 0.25)), ((LEGS, br), (HEAD, facepaint(b, m, sk, rgb(110, 134, 146), rgb(130, 120, 130))), (HAIR, HR3(b, ((120, 136, 146), (206, 218, 224), (250, 253, 255)))), (PLATE, br), (TRIM, MT(b, (140, 90, 24), (255, 218, 118))), (CLOTH, cl), (FUR, C3(b, ((22, 40, 84), (62, 92, 150), (120, 150, 200)))), (EYE, rgb(150, 230, 255) * one(b))))
+    m.paint(FORM, lambda b: paint(b) * 0.9, glow=[EYE], strength=0.8)
+
+
+@form
 def hodir():
     m = giant('Hodir', arm=1.7, sh=0.5, w=1.36, belly=0.45, leg=3.1); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.7, at=(0, -0.14, 0.3), brow=1.3, jaw=1.15, eye=(0.026, 0.012, 0.014), nose=1.2); hp = m.hp; leaves(m, 0.3, 0.1, rows=4); fr = lambda x, z, o: (m.front(x, z) or V((x, -0.4, z))) + V((0, -o, 0))

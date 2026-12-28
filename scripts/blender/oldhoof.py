@@ -5,6 +5,8 @@
 #   centaurbrute   Galak Mauler: bald and pale, a topknot, blue leather cuirass, bracers and greaves, a maul like a tree stump
 #   centaurcaster  Galak / Kolkar Stormer: pale lilac, fair hair in a blue band, feathers, long striped bracers
 #   dryad          Dryad: green, red hair and little antlers, a top of autumn leaves, a dappled fawn's body on slim grey legs
+#   celebras       Celebras the Cursed (Maraudon): a keeper of the grove gone dark; a stag's black-brown body on tall pale-tufted legs, green
+#                  skin, great branching antlers, red-gold bracers, a mane of leaves, one hand grown into claws of root
 #
 #   python scripts/blender/oldhoof.py <KayKit Adventurers dir> <out dir> <form>
 import sys, os
@@ -15,7 +17,7 @@ from oldtrolls import make, pauldron
 import centaurkit as CK
 _C.clear(); FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
-HIDE, HOOF, LOCK, SHIN = 38, 39, 40, 41
+HIDE, HOOF, LOCK, SHIN = 38, 39, 40, 41; BONE2_ = 45
 
 HORSE = dict(fx=0.23, hx=0.25, z=1.56, y1=1.32, knee=0.64, fet=0.27, r=0.35, belly=1.24, front=0.2, haunch=0.24, cannon=0.085, lock=True, tail=((0, 1.6, 1.52), (0, 1.8, 1.72), (0, 1.94, 1.8)))
 FAWN = dict(fx=0.12, hx=0.145, z=1.42, y1=0.86, knee=0.66, fet=0.17, r=0.225, belly=1.24, front=0.125, haunch=0.175, cannon=0.044, lock=False, tail=((0, 1.13, 1.36), (0, 1.24, 1.44), (0, 1.32, 1.56)))
@@ -165,6 +167,28 @@ def dryad():
     def paint(b):
         sk = C3(b, ((30, 64, 18), (90, 142, 52), (158, 202, 102)), 4.0); hd = HR3(b, ((74, 40, 30), (148, 94, 74), (202, 150, 122))); sp = ss(0.62, 0.72, b.noise(17.0, 1, 7)); hd = mix(hd, rgb(226, 200, 172) * b.occ, sp * 0.7 * ss(q['belly'] - 0.1, q['belly'] + 0.08, b.z)); lg = mix(hd, HR3(b, ((86, 78, 78), (152, 140, 136), (206, 194, 188))), ss(0.95, 0.6, b.z))
         return b.layer(waist(b, m, sk, rgb(30, 64, 18), 0.6), ((LEGS, lg), (HIDE, hd), (HEAD, facepaint(b, m, sk, rgb(56, 74, 30), rgb(150, 60, 50))), (HAIR, HR3(b, ((74, 18, 8), (152, 50, 28), (216, 108, 66)))), (FUR, HR3(b, ((86, 48, 36), (160, 104, 82), (216, 170, 142)))), (FIN, mix(C3(b, ((96, 34, 14), (174, 84, 40), (226, 150, 84))), rgb(214, 160, 70), ss(0.6, 1, b.g) * 0.5)), (SHIN, C3(b, ((12, 70, 70), (40, 138, 132), (120, 208, 196)))), (TRIM, MT(b, (110, 78, 40), (226, 184, 120))), (METAL, MT(b, (120, 92, 30), (248, 218, 120))), (LEATHER, C3(b, ((60, 30, 16), (122, 70, 40), (182, 124, 78)))), (CLAW, b.horn(rgb(44, 28, 22), rgb(98, 70, 54), rgb(170, 138, 110))), (HOOF, C3(b, ((34, 28, 28), (76, 66, 64), (134, 122, 118)))), (EYE, rgb(190, 255, 80) * one(b))))
+    m.paint(FORM, paint, strength=0.7)
+
+
+
+STAG = dict(FAWN, fx=0.15, hx=0.175, z=1.5, y1=0.98, r=0.27, belly=1.26, front=0.15, haunch=0.21, cannon=0.056)
+@form
+def celebras():
+    q = STAG; m = make('Celebras', dict(leg=3.6, sh=0.34, arm=1.55, w=1.0, ak=0.92, lk=0.4, hk=1.05, fk=0.3, toes=0, fingers=3, waist=0.92, wide=1.35), bones=bonesof(q)); tg, HP, SP, CH, HD = unpack(m); elf(m, 1.12, eye=(0.026, 0.011, 0.014), ear=1.5); hp = m.hp; mane(m, 0.5, 0.07, n=11, a0=1.1, cap=(0.14, 0.152, 0.145))
+    [tg(hp(0.03 * j, -0.13, -0.13), (0.1 * j, -0.3, -1), 0.34 - 0.05 * abs(j), 0.06, HAIR, part=m.hair, rings=6) for j in (-2, -1, 0, 1, 2)]
+    for s, x in SIDES:
+        P = [hp(0.07 * s, -0.04, 0.12), hp(0.2 * s, -0.04, 0.3), hp(0.36 * s, 0.0, 0.42), hp(0.36 * s, 0.02, 0.66), hp(0.46 * s, 0.02, 0.86)]; tube(m, P, lambda t: 0.042 * (1 - 0.65 * t), CLAW, 'head', n=16, sides=7)      # antlers, a tine at each bend
+        [tg(P[i], (a * s, b, 1), L, 0.036, CLAW, 'head', rings=5) for i, a, b, L in ((1, -0.35, -0.3, 0.26), (2, 1.0, 0.0, 0.3), (2, 0.5, -0.6, 0.24), (3, -0.5, 0.0, 0.26))]
+        m.cuff(f'lowerarm.{x}', 0.15, 0.6, 0.03, 0.04, SHIN, sides=12); [ring(m.bits, *m.on(f'lowerarm.{x}', t)[:2], m.on(f'lowerarm.{x}', t)[2] + 0.035, 0.035, 0.016, TRIM, f'lowerarm.{x}', sides=12) for t in (0.17, 0.58)]; [quill(m, bh(f'upperarm.{x}') + V((0.02 * s + 0.05 * i * s, 0.06 * j, 0.1 - 0.03 * i)), ((0.5 + 0.3 * i) * s, 0.35 * j, 0.7 - 0.5 * i), 0.24, 0.12, FIN, 'chest', (0.3 * s, 0, 1), 0.014, 0.5) for i in (0, 1, 2) for j in (-1, 0, 1)]
+    c, d, r = m.on('lowerarm.l', 0.95); [tg(c + V((0.02, 0.05 * j, 0.0)), (1, 0.45 * j, -0.12 - 0.12 * abs(j)), 0.62 - 0.08 * abs(j), 0.055, LOCK, 'hand.l', rings=8, bend=V((0, 0, -1)), bendk=0.5) for j in (-2, -1, 0, 1, 2)]; m.cuff('lowerarm.l', 0.55, 1.0, 0.02, 0.05, LOCK, sides=11)      # the left hand all roots
+    horse(m, q); ruff(m, q, FUR, 16, 0.24, 0.1); [tg(V((0, -0.18, q['belly'] + 0.14 - 0.07 * i)), (0.35 * j, -0.5, -1), 0.24, 0.09, FUR, 'barrel', part=m.hair, flat=0.5, rings=4) for i in range(3) for j in (-1, 0, 1)]
+    for n, J in steed(q).items():      # pale shaggy hair from the knee to the hoof
+        k, f = J[1], J[2]; [tg(k.lerp(f, t) + V((math.sin(a), -math.cos(a), 0)) * 0.05, V((0.4 * math.sin(a), -0.4 * math.cos(a), -1)), 0.24, 0.085, BONE2_, f'leg_{n}_{1 if t < 0.75 else 2}', part=m.hair, flat=0.5, rings=4) for t in (0.35, 0.65, 0.95) for a in np.linspace(0, math.tau, 8)[:-1]]
+    [quill(m, V((0.1 * j, 0.25 + 0.17 * i, q['belly'] + q['r'] * 0.93)), (0.5 * j, 0.8, 0.45), 0.22, 0.11, FIN, 'barrel', (0, -0.3, 1), 0.014, 0.5) for i in range(5) for j in (-1, 0, 1)]
+    gallop(m, q, [('Throw', 0.6), ('1H_Melee_Attack_Stab', 0.35)], light=True)
+    def paint(b):
+        sk = C3(b, ((20, 54, 34), (66, 118, 78), (134, 184, 124)), 4.0); hd = HR3(b, ((14, 12, 10), (44, 36, 28), (88, 74, 58)))
+        return b.layer(waist(b, m, sk, rgb(16, 44, 26), 0.6), ((LEGS, hd), (HIDE, hd), (HEAD, facepaint(b, m, sk, rgb(30, 50, 26), rgb(90, 60, 40))), (HAIR, HR3(b, ((40, 44, 10), (104, 108, 32), (176, 172, 76)))), (FUR, HR3(b, ((22, 34, 14), (60, 80, 36), (112, 130, 70)))), (BONE2_, HR3(b, ((78, 70, 40), (156, 144, 96), (222, 212, 160)))), (FIN, mix(C3(b, ((18, 44, 14), (52, 96, 34), (110, 150, 62))), rgb(150, 120, 40), ss(0.6, 1, b.g) * 0.4)), (SHIN, C3(b, ((84, 26, 10), (170, 70, 30), (226, 130, 76)))), (TRIM, MT(b, (110, 78, 30), (232, 186, 96))), (LOCK, C3(b, ((24, 22, 14), (64, 58, 40), (112, 102, 74)), 6.0)), (CLAW, b.horn(rgb(26, 28, 14), rgb(74, 76, 44), rgb(140, 138, 92))), (HOOF, C3(b, ((20, 22, 26), (52, 56, 62), (100, 104, 110)))), (EYE, rgb(200, 255, 120) * one(b))))
     m.paint(FORM, paint, strength=0.7)
 
 

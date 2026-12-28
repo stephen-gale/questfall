@@ -13,7 +13,7 @@
 #   - a small long-faced head, one smooth piece with the neck (no seam: the body's tube runs on into the snout), and a
 #     tall crown of spiky plumes swept up and back, frills at the cheeks.
 #
-#   python scripts/blender/windserpent.py <out dir>
+#   python scripts/blender/windserpent.py <out dir> [hakkaravatar]
 #
 # Writes <out>/windserpent.glb (Idle, Fly, Bite, Breath, Hit, Death), <out>/windserpent.blend,
 # <out>/windserpent_texture.png (green and gold, the Cloud Serpent), <out>/windserpent-cloud_texture.png (lilac and
@@ -28,6 +28,9 @@ from dragonkit import (Part, loft, cone, bez, build_part, join, bake_maps, blotc
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 OUT = args[0]
+# `hakkaravatar` as a second argument: the Avatar of Hakkar (the Sunken Temple), the same serpent in bare bronze bones: vertebrae, ribs
+# down to the tail, horns for the crown, wings of long fingers with dark tattered skin between them.
+BONES = len(args) > 1 and args[1] == 'hakkaravatar'; NAME = 'hakkaravatar' if BONES else 'windserpent'
 os.makedirs(OUT, exist_ok=True)
 V = lambda *a: Vector(a[0]) if len(a) == 1 else Vector(a)
 rad = math.radians
@@ -124,7 +127,8 @@ def body_parts():
     rings = []
     for i, (p, u) in enumerate(SAMP):
         rx, rz = keyed(RADII, u)
-        if u < 11: rx, rz = rx * 1.15, rz * 1.15   # (a little stouter than life, to read at phone distance)
+        if BONES and u < 11: k = 0.4 + 0.6 * max(0.0, (u - 10.5) / 0.5); rx, rz = rx * k, rz * k      # (only the spine)
+        elif u < 11: rx, rz = rx * 1.15, rz * 1.15   # (a little stouter than life, to read at phone distance)
         n, sd = NN[i], SS[i]
         ridge = 0.5 + 0.5 * math.cos(u * TAU * 3.2) if u < 11 else 0.0   # (the belly's ridged plates)
         ring = []
@@ -175,8 +179,22 @@ def body_parts():
         for vi in ring: body.fixed[vi] = w
     body.fixed[tip0] = {'tail_5': 1.0}; body.fixed[tip1] = {'head': 1.0}
     parts.append((body, False, 0))
+    if BONES: parts.append((bare_bones(bone_at), False, 0))
     S_HEAD = S_[min(range(len(SU)), key=lambda k: abs(SU[k] - 11))]
     return parts, S_HEAD
+
+def bare_bones(bone_at):
+    """The Avatar's vertebrae, each with a spur behind, and his ribs, widest at the shoulders."""
+    o = Part('Bones', smooth=True)
+    for k in range(27):
+        u = 0.6 + 0.385 * k; p, n, s = at_u(u); rx = keyed(RADII, u)[0]; w = {bone_at(u): 1.0}; b = len(o.verts); t = n.cross(s).normalized(); h = 0.045 + 0.25 * rx
+        loft(o, [p - t * h, p - t * h * 0.5, p + t * h * 0.5, p + t * h], [0, (rx * 0.85, rx * 0.8), (rx * 0.85, rx * 0.8), 0], R_JAW, list(w), sides=8, up=tuple(n), cap0=False, cap1=False)
+        cone(o, p - n * rx * 0.5, p - n * (rx * 1.9 + 0.03) - t * 0.03, rx * 0.4, list(w), region=R_SPIKE, sides=6, n=4)
+        if u > 2.2 and u < 9 and k % 2 == 0:
+            R = rx * 1.5 + 0.045 * math.sin(math.pi * min(1, max(0, (u - 2) / 7)))
+            for X in (1, -1): loft(o, [p + s * X * R * 0.2, p + s * X * R * 1.05 + n * R * 0.1 - t * 0.01, p + s * X * R * 1.12 + n * R * 0.8 - t * 0.04, p + s * X * R * 0.5 + n * R * 1.55 - t * 0.07], [(0.02, 0.026), (0.026, 0.03), (0.023, 0.026), 0], R_JAW, list(w), sides=6, up=(0, 0, 1), cap1=False)
+        for i in range(b, len(o.verts)): o.fixed[i] = dict(w)
+    return o
 
 def head_parts():
     """The jaw, the mouth, fangs, brows, the crown of plumes, cheek frills and the neck's crest."""
@@ -208,7 +226,12 @@ def head_parts():
     # from the front as well as the side; the middle ones the tallest
     crest = Part('Crest', smooth=True)
     NCR = 11
-    for k in range(NCR):
+    if BONES:      # (four horns off the skull, and a spur over each cheek)
+        for X in (1, -1):
+            for u, d, L_, w_ in ((12.7, (0.35 * X, -0.05, 1), 0.44, 0.05), (12.0, (0.75 * X, 0.45, 0.8), 0.4, 0.045), (11.7, (0.9 * X, 0.5, 0.0), 0.24, 0.035)):
+                p, n, s = at_u(u); b = len(crest.verts); q = p + s * X * keyed(RADII, u)[0] * 0.6 - n * 0.03; cone(crest, q, q + V(d).normalized() * L_, w_, ['head'], region=R_SPIKE, sides=7, n=6, bend=V(-0.08 * X, 0.06, 0))
+                for i in range(b, len(crest.verts)): crest.fixed[i] = {'head': 1.0}
+    for k in range(0 if BONES else NCR):
         f = k / (NCR - 1)
         u = 12.9 - 1.6 * f
         p, n, s = at_u(u)
@@ -221,14 +244,14 @@ def head_parts():
         side = V(1, 0, 0).cross(d).normalized()
         plume(crest, root, d, Lc, 0.058 * HS, 0.022 * HS, V(1, 0, 0), {'head': 1.0}, 0.3, curl=-0.1)
     # cheek frills: two per side, swept back from behind the jaw
-    for X in (1, -1):
+    for X in (() if BONES else (1, -1)):
         for j, (u, L_, up_) in enumerate(((12.0, 0.15, 0.25), (11.6, 0.12, -0.05))):
             p, n, s = at_u(u)
             root = p + s * X * keyed(RADII, u)[0] * 0.7 + n * 0.01
             d = (V(0, 1, 0) * 0.8 + V(X, 0, 0) * 0.55 + V(0, 0, up_)).normalized()
             plume(crest, root, d, L_ * HS, 0.06 * HS, 0.02 * HS, V(0, 0, 1), {'head': 1.0}, 0.7, curl=0.05)
     # the neck's crest: a row of small swept spines down the back of the neck
-    for k in range(6):
+    for k in range(0 if BONES else 6):
         u = 10.9 - 0.45 * k
         p, n, s = at_u(u)
         bn = 'neck_2' if u > 10 else ('neck_1' if u > 9 else 'neck_0')
@@ -279,6 +302,21 @@ def wing_parts():
     cone(arm, W[1] + V(0, -0.01, 0.02), W[1] + V(-0.02, 0.02, 0.13), 0.024, ['wing1.L', 'wing2.L'], region=R_SPIKE,
          sides=7, n=5, bend=V(-0.03, 0, 0))
     fwd = V(0, -1, 0)
+    if BONES:      # long fingers from the wrist and the elbow to the trailing edge, and skin between, scalloped and thin
+        ends = [(0.3, 1.0), (0.6, 2.0), (0.8, 2.05), (0.97, 2.1)]
+        for k, u in ends:
+            p, w = wing_path(u); te = V(keyed(TRAIL, k)); mid = (p + te) / 2 + (V(0.05, -0.03, 0.05)); b = len(arm.verts); loft(arm, [p, mid, te + (te - p) * 0.12], [(0.03, 0.03), (0.024, 0.024), 0], R_ARM, list(w), sides=7, up=(0, -1, 0), cap1=False)
+            for i in range(b, len(arm.verts)): arm.fixed[i] = dict(w)
+        N, M = 33, 7; verts, par, ws = [], [], []; stops = [0.0] + [k for k, _ in ends]
+        for i in range(N):
+            k = 0.97 * i / (N - 1); p, w = wing_path(0.05 + 2.9 * k); te = V(keyed(TRAIL, k)); a, z = next(((a, z) for a, z in zip(stops, stops[1:]) if a <= k <= z + 1e-6), (0.8, 0.97)); sag = math.sin(math.pi * (k - a) / (z - a)); tear = 0.1 * (i % 3 == 1)
+            for j in range(M): t = j / (M - 1); verts.append(p.lerp(te, t * (1 - 0.24 * sag - tear)) + V(0, 0.015 + 0.05 * sag * math.sin(math.pi * t), 0)); par.append((t, 0.5)); ws.append(w)
+        n0 = len(verts); verts += [v + V(0, 0.012, 0) for v in verts]; par += par; ws += ws; faces, fp = [], []
+        for i in range(N - 1):
+            for j in range(M - 1): a, b, c, d = i * M + j, (i + 1) * M + j, (i + 1) * M + j + 1, i * M + j + 1; faces += [(a, b, c, d), (d + n0, c + n0, b + n0, a + n0)]; fp += [[par[q] for q in (a, b, c, d)], [par[q] for q in (d, c, b, a)]]
+        fe.add(verts, faces, fp, R_FEATHER, ['wing1.L', 'wing2.L', 'wing3.L'])
+        for i, w in enumerate(ws): fe.fixed[i] = dict(w)
+        return [(arm, True, 0), (fe, True, 0)]
     # three rows of big scale-feathers hanging from the arm to the trailing edge: the trailing row longest, each row
     # in front of the last (the front face is what the camera sees); pointed tips make the trailing edge's teeth
     for row, (N, frac, wd, kind, z) in enumerate(((13, 1.0, 0.2, K_TRAIL, 0.0), (11, 0.66, 0.2, K_MID, 0.022),
@@ -300,6 +338,9 @@ def wing_parts():
 
 # ---------------------------------------------------------------- painting
 PALETTES = {
+    # The Avatar of Hakkar: bronze bone, the skin of the wings a dark slate blue.
+    'hakkaravatar': dict(b=rgb(150, 96, 66), bd=rgb(58, 32, 24), bl=rgb(212, 164, 128), side=rgb(168, 112, 78), belly=rgb(184, 128, 92), belly_d=rgb(80, 46, 34), f=rgb(40, 58, 68), fd=rgb(16, 24, 30), fl=rgb(66, 88, 98), tip=rgb(104, 82, 70),
+                         crest=rgb(150, 96, 66), crest_d=rgb(58, 32, 24), crest_tip=rgb(220, 176, 140), spike=rgb(96, 56, 40), spike_l=rgb(226, 184, 148), mouth=rgb(28, 16, 14), tooth=rgb(236, 214, 186)),
     # The Cloud Serpent (the old world's venomous cloud serpents and vale screechers): green scales, a gold belly,
     # green wings paling to gold at the edges, a green crown tipped gold.
     'windserpent': dict(b=rgb(40, 140, 58), bd=rgb(12, 56, 30), bl=rgb(150, 214, 84), side=rgb(150, 186, 52),
@@ -529,15 +570,15 @@ pn, nn, sn = at_u(14.55)
 NOS = pn + sn * 0.022 * HS - nn * 0.022 * HS
 face = dict(eyes=[tuple(EYE), (-EYE.x, EYE.y, EYE.z)], eye_r=0.024 * HS, nostrils=[tuple(NOS), (-NOS.x, NOS.y, NOS.z)])
 TEX = None
-for key in ('windserpent', 'cloud', 'variant-a', 'variant-b'):
+for key in ((NAME,) if BONES else ('windserpent', 'cloud', 'variant-a', 'variant-b')):
     col = paint(maps, PALETTES[key], face, S_HEAD)
-    img = save_png(col, f'{OUT}/{key if key == "windserpent" else "windserpent-" + key}_texture.png')
-    if key == 'windserpent': TEX = img
+    img = save_png(col, f'{OUT}/{key if key == NAME else "windserpent-" + key}_texture.png')
+    if key == NAME: TEX = img
 TEX.pack()
 _px = np.array(TEX.pixels[:]).reshape(TEX.size[1], TEX.size[0], 4)[..., :3].sum(2)
 _y, _x = np.unravel_index(np.argmin(_px), _px.shape)
 DARK_UV = ((_x + 0.5) / TEX.size[0], (_y + 0.5) / TEX.size[1])
-mat = bpy.data.materials.new('windserpent'); mat.use_nodes = True
+mat = bpy.data.materials.new(NAME); mat.use_nodes = True
 bsdf = mat.node_tree.nodes['Principled BSDF']
 tx = mat.node_tree.nodes.new('ShaderNodeTexImage'); tx.image = TEX
 mat.node_tree.links.new(tx.outputs[0], bsdf.inputs['Base Color'])
@@ -563,7 +604,7 @@ for X in (1, -1):
     g = q.vertex_groups.new(name='head'); g.add(list(range(len(q.data.vertices))), 1.0, 'REPLACE')
     pup.append(q)
 eye = join(obs, 'WindSerpent_Eyes')
-eye.data.materials.clear(); eye.data.materials.append(glow_material('windserpent', (1.0, 0.62, 0.12), 0.45))
+eye.data.materials.clear(); eye.data.materials.append(glow_material(NAME, (0.3, 0.9, 1.0) if BONES else (1.0, 0.62, 0.12), 0.45))
 pm = pup[0]
 for q in pup: q.data.materials.clear(); q.data.materials.append(mat)
 pupil = join(pup, 'WindSerpent_Pupils')
@@ -576,5 +617,5 @@ for ob in (body, eye):
 tris = sum(sum(len(pl.vertices) - 2 for pl in o.data.polygons) for o in (body, eye))
 print('WINDSERPENT triangles', tris, 'bones', len(rig.data.bones))
 clips(rig)
-bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/windserpent.blend')
-export(rig, [body, eye], f'{OUT}/windserpent.glb')
+bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/{NAME}.blend')
+export(rig, [body, eye], f'{OUT}/{NAME}.glb')

@@ -777,6 +777,21 @@ const MODELS = {
   bowhuman: { src: mob('bowhuman'), clips: ['Idle', 'Running_A', '2H_Ranged_Shoot', 'Hit_A', 'Death_A'] },
   knight_goblin: { src: mob('knight_goblin'), clips: ['Idle'] }, // (the Goblin body that kin.ts holds the Goblins to)
   // (the smaller dungeons' other bosses: dungeonmen.py)
+  vishas: { src: mob('vishas'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  loksey: { src: mob('loksey'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  fairbanks: { src: mob('fairbanks'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  mograine: { src: mob('mograine'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  galgann: { src: mob('galgann'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  antusul: { src: mob('antusul'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  theka: { src: mob('theka'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  zumrah: { src: mob('zumrah'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  nekrum: { src: mob('nekrum'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  sezzziz: { src: mob('sezzziz'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  velratha: { src: mob('velratha'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  jammalan: { src: mob('jammalan'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  ironaya: { src: mob('ironaya'), clips: ['Idle', 'Running_A', 'Unarmed_Melee_Attack_Punch_A', 'Hit_A', 'Death_A'] },
+  celebras: { src: mob('celebras'), clips: ['Idle', 'Running_A', 'Throw', '1H_Melee_Attack_Stab', 'Hit_A', 'Death_A'] },
+  hakkaravatar: { src: mob('hakkaravatar'), clips: ['Idle', 'Fly', 'Bite', 'Breath', 'Hit', 'Death'] }, // (windserpent.py)
   jergosh: { src: mob('jergosh'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   anacondra: { src: mob('anacondra'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   cobrahn: { src: mob('cobrahn'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },

@@ -12,7 +12,15 @@ export type DungeonBossId = 'oggleflint' | 'jergosh' | 'bazzalan'
   | 'ghamoora' | 'sarevess' | 'gelihast' | 'lorgusjett' | 'serrakis' | 'kelris'
   | 'targorr' | 'deepfury' | 'hamhock' | 'dextren'
   | 'techbot' | 'grubbis' | 'fallout' | 'electrocutioner' | 'pummeler'
-  | 'roogug' | 'aggem' | 'jargba' | 'ramtusk' | 'agathelos';
+  | 'roogug' | 'aggem' | 'jargba' | 'ramtusk' | 'agathelos'
+  | 'vishas'
+  | 'loksey'
+  | 'fairbanks' | 'mograine'
+  | 'tutenkash' | 'mordresh' | 'glutton'
+  | 'revelosh' | 'ironaya' | 'stonekeeper' | 'galgann' | 'grimlok'
+  | 'antusul' | 'theka' | 'zumrah' | 'nekrum' | 'sezzziz' | 'velratha' | 'gahzrilla'
+  | 'noxxion' | 'razorlash' | 'vyletongue' | 'celebras' | 'landslide' | 'gizlock' | 'rotgrip'
+  | 'atalalarion' | 'dreamscythe' | 'weaver' | 'jammalan' | 'morphaz' | 'hazzas' | 'hakkaravatar';
 /** A kind's boss, a third bigger than it: how wide, how far he reaches, how long he winds up, how fast he goes, his health and his blow. */
 const BODIES = {
   man: [0.56, 1.9, 0.95, 3.6, 950, 21], heavy: [0.62, 2.1, 1.1, 3.1, 1150, 24], caster: [0.56, 1.8, 1.05, 3.1, 850, 19], big: [0.8, 2.6, 1.2, 3.1, 1150, 25], giant: [1.13, 3.1, 1.4, 2.4, 1250, 28],
@@ -90,6 +98,45 @@ export const DUNGEON_BOSSES: Record<DungeonBossId, Guardian> = {
   jargba: boss('razorfenkraul', 'Death Speaker Jargba', 'quilboar', 'heavy', [bolt('Shadow Bolt', 'venom', 'shadow', 1.5, 7), nova('Dominate Mind', 'venom', 1, 5, 15)], CHOP),
   ramtusk: boss('razorfenkraul', 'Overlord Ramtusk', 'quilboar', 'heavy', [nova('Thunderclap', 'storm', 1.3, 4.8), blow('Whirling Barrage', 'blood', 1.6)], CHOP),
   agathelos: boss('razorfenkraul', 'Agathelos the Raging', 'warboar', 'boar', [charge('Rushing Charge', 'earth', 1.4), blow('Rampage', 'blood', 1.4, 8), enrage('Enrage')]),
+  // The Scarlet Monastery's four wings (the Armory has only Herod).
+  vishas: boss('scarletgraveyard', 'Interrogator Vishas', 'crusader', 'man', [bolt('Immolate', 'fire', 'fireball', 1.4), blow('Interrogate', 'blood', 1.5, 10)], CHOP),
+  loksey: boss('scarletlibrary', 'Houndmaster Loksey', 'crusader', 'heavy', [nova('Battle Shout', 'blood', 1, 4.6, 14), blow('Strike', 'blood'), enrage('Bloodlust')], TWO),
+  fairbanks: boss('scarletcathedral', 'High Inquisitor Fairbanks', 'inquisitor', 'caster', [bolt('Curse of Blood', 'blood', 'shadow', 1.4), nova('Fear', 'venom', 1.1, 5, 14), heal('Heal', 'storm', 0.1)], { shot: 'shadow' }),
+  mograine: boss('scarletcathedral', 'Scarlet Commander Mograine', 'crusader', 'heavy', [blow('Crusader Strike', 'fire', 1.6, 8), nova('Hammer of Justice', 'storm', 1.2, 4.2, 13)], TWO),
+  // Razorfen Downs.
+  tutenkash: boss('razorfendowns', 'Tuten\'kash', 'cryptfiend', 'lizard', [bolt('Web Spray', 'venom', 'hex', 1.3, 9), nova('Curse of Tuten\'kash', 'venom', 1.2, 5, 13), blow('Virulent Poison', 'venom', 1.5, 10)]),
+  mordresh: boss('razorfendowns', 'Mordresh Fire Eye', 'minion', 'caster', [bolt('Fireball', 'fire', 'fireball', 1.5, 7), nova('Fire Nova', 'fire', 1.3, 5, 12)], { shot: 'fireball' }),
+  glutton: boss('razorfendowns', 'Glutton', 'abomination', 'giant', [blow('Thrash', 'blood', 1.6, 8), enrage('Frenzy')]),
+  // Uldaman.
+  revelosh: boss('uldaman', 'Revelosh', 'troggcaster', 'trogg', [bolt('Chain Lightning', 'storm', 'lightning', 1.5, 9), bolt('Lightning Bolt', 'storm', 'lightning', 1.3, 6)], { shot: 'lightning' }),
+  ironaya: boss('uldaman', 'Ironaya', 'titankeeper', 'giant', [nova('War Stomp', 'earth', 1.3, 5.6, 12), nova('Arcing Smash', 'earth', 1.4, 4.4, 9), blow('Knock Away', 'earth', 1.6, 11)], { clip: 'Unarmed_Melee_Attack_Punch_A' }),
+  stonekeeper: boss('uldaman', 'Ancient Stone Keeper', 'wargolem', 'giant', [nova('Sand Storms', 'earth', 1.3, 6, 11), blow('Slam', 'earth')]),
+  galgann: boss('uldaman', 'Galgann Firehammer', 'firebinder', 'heavy', [bolt('Flame Lash', 'fire', 'fireball', 1.4), nova('Fire Nova', 'fire', 1.3, 5, 12), blow('Flame Shock', 'fire', 1.5, 10)], CHOP),
+  grimlok: boss('uldaman', 'Grimlok', 'trogg', 'trogg', [bolt('Chain Bolt', 'storm', 'lightning', 1.4), blow('Strike', 'blood'), enrage('Bloodlust')]),
+  // Zul'Farrak.
+  antusul: boss('zulfarak', 'Antu\'sul', 'sandtrollhexer', 'heavy', [call('Summon Sul\'lithuz Broodling', 'venom', 'basilisk', 2), heal('Healing Wave of Antu\'sul', 'water', 0.1), blow('Strike', 'blood')], TWO),
+  theka: boss('zulfarak', 'Theka the Martyr', 'sandtroll', 'man', [bolt('Fevered Plague', 'venom', 'hex', 1.4), enrage('Theka Transform', 'earth')], CHOP),
+  zumrah: boss('zulfarak', 'Witch Doctor Zum\'rah', 'sandtrollhexer', 'caster', [bolt('Shadow Bolt', 'venom', 'shadow', 1.5, 7), nova('Shadow Bolt Volley', 'venom', 1.2, 6, 13), heal('Healing Wave')], { ...TWO, shot: 'shadow' }),
+  nekrum: boss('zulfarak', 'Nekrum Gutchewer', 'sandtroll', 'man', [bolt('Fevered Plague', 'venom', 'hex', 1.4, 10), blow('Strike', 'blood', 1.5, 7)], CHOP),
+  sezzziz: boss('zulfarak', 'Shadowpriest Sezz\'ziz', 'sandtrollhexer', 'caster', [bolt('Shadow Bolt', 'venom', 'shadow', 1.5, 7), nova('Psychic Scream', 'venom', 1.1, 5, 14), heal('Heal', 'storm', 0.1)], { ...TWO, shot: 'shadow' }),
+  velratha: boss('zulfarak', 'Hydromancer Velratha', 'sandtrollhexer', 'caster', [bolt('Shadow Bolt', 'venom', 'shadow', 1.4), nova('Crashing Wave', 'water', 1.3, 5, 11), heal('Healing Wave')], { shot: 'waterbolt' }),
+  gahzrilla: boss('zulfarak', 'Gahz\'rilla', 'hydra', 'lizard', [nova('Freeze Solid', 'frost', 1.2, 6, 13), bolt('Icicle', 'frost', 'waterbolt', 1.4), blow('Gahz\'rilla Slam', 'earth', 1.7, 10)]),
+  // Maraudon.
+  noxxion: boss('maraudon', 'Noxxion', 'waterelemental', 'shapeless', [nova('Toxic Volley', 'venom', 1.3, 6, 11), blow('Uppercut', 'earth', 1.5)]),
+  razorlash: boss('maraudon', 'Razorlash', 'lasher', 'big', [nova('Cleave', 'venom', 1.4, 4.2, 9), blow('Puncture', 'blood', 1.5, 11), blow('Thrash', 'blood', 1.5, 7)]),
+  vyletongue: boss('maraudon', 'Lord Vyletongue', 'satyr', 'heavy', [bolt('Multi-Shot', 'venom', 'bolt', 1.4, 7), nova('Smoke Bomb', 'venom', 1.1, 4.6, 13), charge('Blink', 'venom', 1.2)]),
+  celebras: boss('maraudon', 'Celebras the Cursed', 'dryad', 'caster', [bolt('Wrath', 'storm', 'hex', 1.5, 7), call('Corrupt Forces of Nature', 'venom', 'leafent', 2), nova('Entangling Roots', 'venom', 1.2, 5, 13), heal('Twisted Tranquility', 'water', 0.08)], { shot: 'hex', clip: 'Throw' }),
+  landslide: boss('maraudon', 'Landslide', 'giant', 'giant', [nova('Trample', 'earth', 1.2, 4.6, 10), blow('Knock Away', 'earth', 1.6, 11), nova('Landslide', 'earth', 1.4, 6, 16)]),
+  gizlock: boss('maraudon', 'Tinkerer Gizlock', 'goblin', 'goblin', [bolt('Bomb', 'fire', 'fireball', 1.4, 7), nova('Goblin Dragon Gun', 'fire', 1.3, 4.6, 12), blow('Flash Bomb', 'storm', 1.2, 13)]),
+  rotgrip: boss('maraudon', 'Rotgrip', 'crocolisk', 'lizard', [blow('Fatal Bite', 'blood', 1.8, 10), blow('Puncture', 'blood', 1.4, 7), charge('Lunge', 'water')]),
+  // The Temple of Atal'Hakkar.
+  atalalarion: boss('sunkentemple', 'Atal\'alarion', 'diretroll', 'giant', [nova('Ground Tremor', 'earth', 1.2, 6, 12), nova('Sweeping Slam', 'earth', 1.5, 4.4, 9)]),
+  dreamscythe: boss('sunkentemple', 'Dreamscythe', 'drake', 'threshadon', [bolt('Acid Breath', 'venom', 'hex', 1.5), nova('Wing Flap', 'storm', 1.1, 5.4, 12)]),
+  weaver: boss('sunkentemple', 'Weaver', 'drake', 'threshadon', [bolt('Acid Breath', 'venom', 'hex', 1.5, 9), nova('Wing Flap', 'storm', 1.1, 5.4, 11)]),
+  jammalan: boss('sunkentemple', 'Jammal\'an the Prophet', 'trollhexer', 'caster', [nova('Flamestrike', 'fire', 1.4, 5, 10), bolt('Hex of Jammal\'an', 'venom', 'hex', 1.3, 9), heal('Healing Wave', 'water', 0.1)], { ...TWO, shot: 'fireball' }),
+  morphaz: boss('sunkentemple', 'Morphaz', 'drake', 'threshadon', [bolt('Acid Breath', 'venom', 'hex', 1.5), nova('Wing Flap', 'storm', 1.1, 5.4, 12)]),
+  hazzas: boss('sunkentemple', 'Hazzas', 'drake', 'threshadon', [bolt('Acid Breath', 'venom', 'hex', 1.5, 9), nova('Wing Flap', 'storm', 1.1, 5.4, 11)]),
+  hakkaravatar: boss('sunkentemple', 'Avatar of Hakkar', 'windserpent', 'threshadon', [nova('Cause Insanity', 'venom', 1.2, 6, 14), blow('Lash', 'blood', 1.6, 8), bolt('Curse of Tongues', 'venom', 'shadow', 1.3, 10)], { clip: 'Bite' }),
 };
 /** Whether he's one of them. */
 export const isDungeonBoss = (g: GuardianId): g is DungeonBossId => g in DUNGEON_BOSSES;

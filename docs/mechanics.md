@@ -3340,7 +3340,7 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Boss | Leaves |
 | --- | --- |
 | Taragaman the Hungerer (Ragefire Chasm) | Cursed Felblade (one-handed sword) |
-| Sneed (The Deadmines) | Buzzer Blade (dagger) |
+| Sneed's Shredder (The Deadmines) | Buzzer Blade (dagger) |
 | Mr. Smite (The Deadmines) | Smite's Mighty Hammer (two-handed mace), Smite's Reaver (one-handed axe) |
 | Cookie (The Deadmines) | Cookie's Tenderizer (one-handed mace) |
 | Captain Greenskin (The Deadmines) | Emberstone Staff (staff), Impaling Harpoon (spear) |
@@ -3371,12 +3371,24 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Charlga Razorflank (Razorfen Kraul) | Nightstalker Bow (bow), Heart of Agamaggan (shield) |
 | Arcanist Doan (Scarlet Monastery Library) | Illusionary Rod (staff), Hypnotic Blade (dagger) |
 | Herod (Scarlet Monastery Armory) | Ravager (two-handed axe) |
-| High Inquisitor Whitemane (Scarlet Monastery Cathedral) | Hand of Righteousness (one-handed mace), Aegis of the Scarlet Commander (shield), Mograine's Might (two-handed mace) |
+| Scarlet Commander Mograine (Scarlet Monastery Cathedral) | Aegis of the Scarlet Commander (shield), Mograine's Might (two-handed mace) |
+| High Inquisitor Whitemane (Scarlet Monastery Cathedral) | Hand of Righteousness (one-handed mace) |
 | Amnennar the Coldbringer (Razorfen Downs) | Coldrage Dagger (dagger), X'caliboar (two-handed sword), Plaguerot Sprig (wand) |
-| Archaedas (Uldaman) | Stoneslayer (two-handed sword), Galgann's Firehammer (one-handed mace), Baelog's Shortbow (bow), Olaf's All Purpose Shield (shield), Stone Keeper Spire (staff), Galgann's Fireblaster (gun) |
-| Chief Ukorz Sandscalp (Zul'Farrak) | Jang'thraze the Protector (one-handed sword), Sang'thraze the Deflector (one-handed sword), The Hand of Antu'sul (one-handed mace), Zum'rah's Vexing Cane (staff), Gahz'rilla Fang (dagger) |
-| Princess Theradras (Maraudon) | Princess Theradras' Scepter (two-handed mace), Blade of Eternal Darkness (dagger), Inventor's Focal Sword (one-handed sword), Gatorbite Axe (two-handed axe), Noxious Shooter (wand), Claw of Celebras (fist weapon), Megashot Rifle (gun) |
-| Shade of Eranikus (The Temple of Atal'Hakkar) | Dragon's Call (one-handed sword), Spire of Hakkar (staff), Dire Nail (dagger), Smoldering Claw (spear) |
+| Ancient Stone Keeper (Uldaman) | Stone Keeper Spire (staff) |
+| Galgann Firehammer (Uldaman) | Galgann's Firehammer (one-handed mace), Galgann's Fireblaster (gun) |
+| Archaedas (Uldaman) | Stoneslayer (two-handed sword), Baelog's Shortbow (bow), Olaf's All Purpose Shield (shield) |
+| Antu'sul (Zul'Farrak) | Sang'thraze the Deflector (one-handed sword), The Hand of Antu'sul (one-handed mace) |
+| Witch Doctor Zum'rah (Zul'Farrak) | Zum'rah's Vexing Cane (staff) |
+| Gahz'rilla (Zul'Farrak) | Gahz'rilla Fang (dagger) |
+| Chief Ukorz Sandscalp (Zul'Farrak) | Jang'thraze the Protector (one-handed sword) |
+| Noxxion (Maraudon) | Noxious Shooter (wand) |
+| Celebras the Cursed (Maraudon) | Claw of Celebras (fist weapon) |
+| Tinkerer Gizlock (Maraudon) | Inventor's Focal Sword (one-handed sword), Megashot Rifle (gun) |
+| Rotgrip (Maraudon) | Gatorbite Axe (two-handed axe) |
+| Princess Theradras (Maraudon) | Princess Theradras' Scepter (two-handed mace), Blade of Eternal Darkness (dagger) |
+| Hazzas (The Temple of Atal'Hakkar) | Smoldering Claw (spear) |
+| Avatar of Hakkar (The Temple of Atal'Hakkar) | Spire of Hakkar (staff) |
+| Shade of Eranikus (The Temple of Atal'Hakkar) | Dragon's Call (one-handed sword), Dire Nail (dagger) |
 | Emperor Dagran Thaurissan (Blackrock Depths) | Ironfoe (one-handed mace), Dreadforge Retaliator (two-handed axe), Houndmaster's Bow (bow), Kindling Stave (staff), Flarethorn (dagger), Bloodfist (fist weapon), Lefty's Brass Knuckle (fist weapon), Houndmaster's Rifle (gun) |
 | Overlord Wyrmthalak (Lower Blackrock Spire) | Blackcrow (crossbow), Fang of the Crystal Spider (dagger), Chillpike (spear), Bashguuder (one-handed mace), Trindlehaven Staff (staff), Relentless Scythe (two-handed sword), Hurd Smasher (fist weapon), Burstshot Harquebus (gun) |
 | Alzzin the Wildshaper (Dire Maul East) | Fiendish Machete (one-handed sword), Satyr's Bow (bow), Lethtendris's Wand (wand) |
@@ -4677,6 +4689,39 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Death Speaker Jargba | 1150 | 24 | 1.1 s | 60 | One of Razorfen Kraul's bosses: **Shadow Bolt**, **Dominate Mind**. Blows can't be interrupted |
 | Overlord Ramtusk | 1150 | 24 | 1.1 s | 60 | One of Razorfen Kraul's bosses: **Thunderclap**, **Whirling Barrage**. Blows can't be interrupted |
 | Agathelos the Raging | 1150 | 24 | 1 s | 60 | One of Razorfen Kraul's bosses: **Rushing Charge**, **Rampage**, **Enrage**. Blows can't be interrupted |
+| Interrogator Vishas | 950 | 21 | 0.95 s | 60 | One of Scarlet Monastery Graveyard's bosses: **Immolate**, **Interrogate**. Blows can't be interrupted |
+| Houndmaster Loksey | 1150 | 24 | 1.1 s | 60 | One of Scarlet Monastery Library's bosses: **Battle Shout**, **Strike**, **Bloodlust**. Blows can't be interrupted |
+| High Inquisitor Fairbanks | 850 | 19 | 1.05 s | 60 | One of Scarlet Monastery Cathedral's bosses: **Curse of Blood**, **Fear**, **Heal**. Blows can't be interrupted |
+| Scarlet Commander Mograine | 1150 | 24 | 1.1 s | 60 | One of Scarlet Monastery Cathedral's bosses: **Crusader Strike**, **Hammer of Justice**. Blows can't be interrupted |
+| Tuten'kash | 1300 | 26 | 1.1 s | 60 | One of Razorfen Downs's bosses: **Web Spray**, **Curse of Tuten'kash**, **Virulent Poison**. Blows can't be interrupted |
+| Mordresh Fire Eye | 850 | 19 | 1.05 s | 60 | One of Razorfen Downs's bosses: **Fireball**, **Fire Nova**. Blows can't be interrupted |
+| Glutton | 1250 | 28 | 1.4 s | 60 | One of Razorfen Downs's bosses: **Thrash**, **Frenzy**. Blows can't be interrupted |
+| Revelosh | 1000 | 22 | 1.05 s | 60 | One of Uldaman's bosses: **Chain Lightning**, **Lightning Bolt**. Blows can't be interrupted |
+| Ironaya | 1250 | 28 | 1.4 s | 60 | One of Uldaman's bosses: **War Stomp**, **Arcing Smash**, **Knock Away**. Blows can't be interrupted |
+| Ancient Stone Keeper | 1250 | 28 | 1.4 s | 60 | One of Uldaman's bosses: **Sand Storms**, **Slam**. Blows can't be interrupted |
+| Galgann Firehammer | 1150 | 24 | 1.1 s | 60 | One of Uldaman's bosses: **Flame Lash**, **Fire Nova**, **Flame Shock**. Blows can't be interrupted |
+| Grimlok | 1000 | 22 | 1.05 s | 60 | One of Uldaman's bosses: **Chain Bolt**, **Strike**, **Bloodlust**. Blows can't be interrupted |
+| Antu'sul | 1150 | 24 | 1.1 s | 60 | One of Zul'Farrak's bosses: **Summon Sul'lithuz Broodling**, **Healing Wave of Antu'sul**, **Strike**. Blows can't be interrupted |
+| Theka the Martyr | 950 | 21 | 0.95 s | 60 | One of Zul'Farrak's bosses: **Fevered Plague**, **Theka Transform**. Blows can't be interrupted |
+| Witch Doctor Zum'rah | 850 | 19 | 1.05 s | 60 | One of Zul'Farrak's bosses: **Shadow Bolt**, **Shadow Bolt Volley**, **Healing Wave**. Blows can't be interrupted |
+| Nekrum Gutchewer | 950 | 21 | 0.95 s | 60 | One of Zul'Farrak's bosses: **Fevered Plague**, **Strike**. Blows can't be interrupted |
+| Shadowpriest Sezz'ziz | 850 | 19 | 1.05 s | 60 | One of Zul'Farrak's bosses: **Shadow Bolt**, **Psychic Scream**, **Heal**. Blows can't be interrupted |
+| Hydromancer Velratha | 850 | 19 | 1.05 s | 60 | One of Zul'Farrak's bosses: **Shadow Bolt**, **Crashing Wave**, **Healing Wave**. Blows can't be interrupted |
+| Gahz'rilla | 1300 | 26 | 1.1 s | 60 | One of Zul'Farrak's bosses: **Freeze Solid**, **Icicle**, **Gahz'rilla Slam**. Blows can't be interrupted |
+| Noxxion | 1150 | 22 | 1.05 s | 60 | One of Maraudon's bosses: **Toxic Volley**, **Uppercut**. Blows can't be interrupted |
+| Razorlash | 1150 | 25 | 1.2 s | 60 | One of Maraudon's bosses: **Cleave**, **Puncture**, **Thrash**. Blows can't be interrupted |
+| Lord Vyletongue | 1150 | 24 | 1.1 s | 60 | One of Maraudon's bosses: **Multi-Shot**, **Smoke Bomb**, **Blink**. Blows can't be interrupted |
+| Celebras the Cursed | 850 | 19 | 1.05 s | 60 | One of Maraudon's bosses: **Wrath**, **Corrupt Forces of Nature**, **Entangling Roots**, **Twisted Tranquility**. Blows can't be interrupted |
+| Landslide | 1250 | 28 | 1.4 s | 60 | One of Maraudon's bosses: **Trample**, **Knock Away**, **Landslide**. Blows can't be interrupted |
+| Tinkerer Gizlock | 850 | 19 | 0.85 s | 60 | One of Maraudon's bosses: **Bomb**, **Goblin Dragon Gun**, **Flash Bomb**. Blows can't be interrupted |
+| Rotgrip | 1300 | 26 | 1.1 s | 60 | One of Maraudon's bosses: **Fatal Bite**, **Puncture**, **Lunge**. Blows can't be interrupted |
+| Atal'alarion | 1250 | 28 | 1.4 s | 60 | One of The Temple of Atal'Hakkar's bosses: **Ground Tremor**, **Sweeping Slam**. Blows can't be interrupted |
+| Dreamscythe | 1200 | 25 | 1.15 s | 60 | One of The Temple of Atal'Hakkar's bosses: **Acid Breath**, **Wing Flap**. Blows can't be interrupted |
+| Weaver | 1200 | 25 | 1.15 s | 60 | One of The Temple of Atal'Hakkar's bosses: **Acid Breath**, **Wing Flap**. Blows can't be interrupted |
+| Jammal'an the Prophet | 850 | 19 | 1.05 s | 60 | One of The Temple of Atal'Hakkar's bosses: **Flamestrike**, **Hex of Jammal'an**, **Healing Wave**. Blows can't be interrupted |
+| Morphaz | 1200 | 25 | 1.15 s | 60 | One of The Temple of Atal'Hakkar's bosses: **Acid Breath**, **Wing Flap**. Blows can't be interrupted |
+| Hazzas | 1200 | 25 | 1.15 s | 60 | One of The Temple of Atal'Hakkar's bosses: **Acid Breath**, **Wing Flap**. Blows can't be interrupted |
+| Avatar of Hakkar | 1200 | 25 | 1.15 s | 60 | One of The Temple of Atal'Hakkar's bosses: **Cause Insanity**, **Lash**, **Curse of Tongues**. Blows can't be interrupted |
 | Nefarian | 2800 | 40 | 1.35 s | 60 | Blackwing Lair's guardian: **Shadow Flame**, **Bellowing Roar**, **Veil of Shadow**, **The Bone Constructs** (4 run in at 20% health). Blows can't be interrupted |
 | Onyxia | 2700 | 39 | 1.35 s | 60 | Onyxia's Lair's guardian: **Deep Breath**, **Wing Buffet**, **Bellowing Roar**, **Onyxian Whelps** (6 run in at 65%, 40% health). Blows can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |

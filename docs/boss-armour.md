@@ -30,14 +30,21 @@ A boss leaves only what your class wears, and helms and shoulders only from leve
 | Roogug (Razorfen Kraul) | Geomancer Headdress (leather head) |
 | Death Speaker Jargba (Razorfen Kraul) | Death Speaker Robes (cloth chest) |
 | Charlga Razorflank (Razorfen Kraul) | Carnal Britches (mail legs) |
-| Arcanist Doan (Scarlet Monastery Library) | Dog Training Gloves (leather hands), Mantle of Doan (cloth shoulders) |
+| Houndmaster Loksey (Scarlet Monastery Library) | Dog Training Gloves (leather hands) |
+| Arcanist Doan (Scarlet Monastery Library) | Mantle of Doan (cloth shoulders) |
 | Herod (Scarlet Monastery Armory) | **Herod's Shoulder** (plate shoulders), **Raging Berserker's Helm** (plate head) |
 | High Inquisitor Whitemane (Scarlet Monastery Cathedral) | Deft Strike Treads (mail feet), Incarnadine Scarlet Spaulders (leather shoulders), Leggings of Hallowed Fire (cloth legs), **Whitemane's Chapeau** (cloth head) |
-| Amnennar the Coldbringer (Razorfen Downs) | Carapace of Tuten'kash (plate chest), Deathchill Armor (mail chest), Bonefingers (leather hands), Decaying Flesh Bands (cloth wrists) |
-| Archaedas (Uldaman) | **Horned Viking Helmet** (plate head), Revelosh's Pauldrons (mail shoulders), Revelosh's Spaulders (leather shoulders), Flameseer Mantle (cloth shoulders) |
+| Tuten'kash (Razorfen Downs) | Carapace of Tuten'kash (plate chest) |
+| Amnennar the Coldbringer (Razorfen Downs) | Deathchill Armor (mail chest), Bonefingers (leather hands), Decaying Flesh Bands (cloth wrists) |
+| Revelosh (Uldaman) | Revelosh's Pauldrons (mail shoulders), Revelosh's Spaulders (leather shoulders) |
+| Galgann Firehammer (Uldaman) | Flameseer Mantle (cloth shoulders) |
+| Archaedas (Uldaman) | **Horned Viking Helmet** (plate head) |
 | Chief Ukorz Sandscalp (Zul'Farrak) | Zealot Plate (plate chest), Deep Ritual Girdle (mail waist), Sandstalker Ankleguards (leather feet), Farraki Ceremonial Robes (cloth chest) |
-| Princess Theradras (Maraudon) | Noxxion's Shackles (plate wrists), Bracers of the Stone Princess (mail wrists), Fungus Shroud Armor (leather chest), Eye of Theradras (cloth head) |
-| Shade of Eranikus (The Temple of Atal'Hakkar) | Atal'alarion's Tusk Ring (plate waist), Horns of Eranikus (mail head), Leggings of Freedom and Sorrow (leather legs), Embrace of the Wind Serpent (cloth chest) |
+| Noxxion (Maraudon) | Noxxion's Shackles (plate wrists) |
+| Princess Theradras (Maraudon) | Bracers of the Stone Princess (mail wrists), Fungus Shroud Armor (leather chest), Eye of Theradras (cloth head) |
+| Atal'alarion (The Temple of Atal'Hakkar) | Atal'alarion's Tusk Ring (plate waist) |
+| Avatar of Hakkar (The Temple of Atal'Hakkar) | Embrace of the Wind Serpent (cloth chest) |
+| Shade of Eranikus (The Temple of Atal'Hakkar) | Horns of Eranikus (mail head), Leggings of Freedom and Sorrow (leather legs) |
 | Emperor Dagran Thaurissan (Blackrock Depths) | **Golem Skull Helm** (plate head), **Deathdealer Breastplate** (mail chest), Flamestrider Robes (leather chest), Flameweave Cuffs (cloth wrists) |
 | Overlord Wyrmthalak (Lower Blackrock Spire) | Plate of the Shaman King (plate chest), Ogre Highlord's Casque (mail head), Pads of the Dread Wolf (leather feet), Kayser's Boots of Precision (cloth feet) |
 | Alzzin the Wildshaper (Dire Maul East) | Demondash Spaulders (plate waist), Energized Chestplate (mail chest), Gloves of Restoration (leather hands), Gloves of Shadowy Mist (cloth hands) |

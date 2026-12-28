@@ -105,3 +105,92 @@ To add one: his row in `dungeonBosses.ts`, his body or coat (`models.ts`, `kin.t
 | Overlord Ramtusk | Razormane Quilboar | Overlord Ramtusk's Ground | Thunderclap, Whirling Barrage |
 | Agathelos the Raging | Agam'ar | Agathelos's Wallow | Rushing Charge, Rampage, Enrage |
 | Charlga Razorflank (the last) | Razormane Geomancer | the lair | Chain Bolt, Renew, Bramble Burst |
+
+### Scarlet Monastery Graveyard
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Interrogator Vishas | Scarlet Crusader | The Chamber of Atonement | Immolate, Interrogate |
+| Bloodmage Thalnos (the last) | Scholomance Necromancer | the lair | Flame Spike, Shadow Bolt |
+
+### Scarlet Monastery Library
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Houndmaster Loksey | Scarlet Crusader | Houndmaster's Rest | Battle Shout, Strike, Bloodlust |
+| Arcanist Doan (the last) | Scarlet Chaplain | the lair | Arcane Explosion, Detonation |
+
+### Scarlet Monastery Armory
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Herod (the last) | Scarlet Crusader | the lair | Rushing Charge, Whirlwind, Frenzy |
+
+### Scarlet Monastery Cathedral
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| High Inquisitor Fairbanks | Scarlet Chaplain | Fairbanks's Chamber | Curse of Blood, Fear, Heal |
+| Scarlet Commander Mograine | Scarlet Crusader | The Crimson Cathedral | Crusader Strike, Hammer of Justice |
+| High Inquisitor Whitemane (the last) | Scarlet Chaplain | the lair | Holy Smite, Heal |
+
+### Razorfen Downs
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Tuten'kash | Crypt Fiend | Tuten'kash's Gong | Web Spray, Curse of Tuten'kash, Virulent Poison |
+| Mordresh Fire Eye | Skeletal Warrior | Mordresh's Pit | Fireball, Fire Nova |
+| Glutton | Stitched Horror | Glutton's Larder | Thrash, Frenzy |
+| Amnennar the Coldbringer (the last) | Skeletal Mage | the lair | Frostbolt, Frost Nova, Summon Frost Spectres |
+
+### Uldaman
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Revelosh | Stonesplinter Geomancer | Revelosh's Hollow | Chain Lightning, Lightning Bolt |
+| Ironaya | Storm Tempered Keeper | Ironaya's Chamber | War Stomp, Arcing Smash, Knock Away |
+| Ancient Stone Keeper | War Golem | The Stone Cells | Sand Storms, Slam |
+| Galgann Firehammer | Dark Iron Geologist | Galgann's Hearth | Flame Lash, Fire Nova, Flame Shock |
+| Grimlok | Stonesplinter Skullthumper | Grimlok's Hold | Chain Bolt, Strike, Bloodlust |
+| Archaedas (the last) | War Golem | the lair | Ground Tremor, Hammer Rush, Awaken Earthen Guardian |
+
+Left out: The Lost Dwarves: Baelog, Eric and Olaf fight only the Horde, and are a camp's friends to the Alliance
+
+### Zul'Farrak
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Antu'sul | Sandfury Witch Doctor | Antu'sul's Den | Summon Sul'lithuz Broodling, Healing Wave of Antu'sul, Strike |
+| Theka the Martyr | Sandfury Shadowhunter | Theka's Court | Fevered Plague, Theka Transform |
+| Witch Doctor Zum'rah | Sandfury Witch Doctor | Zum'rah's Graves | Shadow Bolt, Shadow Bolt Volley, Healing Wave |
+| Nekrum Gutchewer | Sandfury Shadowhunter | The Prisoners' Stair | Fevered Plague, Strike |
+| Shadowpriest Sezz'ziz | Sandfury Witch Doctor | The Prisoners' Stair | Shadow Bolt, Psychic Scream, Heal |
+| Hydromancer Velratha | Sandfury Witch Doctor | The Sacred Rise | Shadow Bolt, Crashing Wave, Healing Wave |
+| Gahz'rilla | Mire Hydra | Gahz'rilla's Pool | Freeze Solid, Icicle, Gahz'rilla Slam |
+| Chief Ukorz Sandscalp (the last) | Sandfury Shadowhunter | the lair | Wide Slash, Leap, Frenzy |
+
+### Maraudon
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Noxxion | Water Elemental | Noxxion's Hollow | Toxic Volley, Uppercut |
+| Razorlash | Bloodpetal Lasher | The Noxious Bough | Cleave, Puncture, Thrash |
+| Lord Vyletongue | Bleakheart Satyr | Vyletongue's Seat | Multi-Shot, Smoke Bomb, Blink |
+| Celebras the Cursed | Dryad | Celebras's Grove | Wrath, Corrupt Forces of Nature, Entangling Roots, Twisted Tranquility |
+| Landslide | Cliff Giant | Landslide's Shelf | Trample, Knock Away, Landslide |
+| Tinkerer Gizlock | Venture Co. Laborer | Zaetar's Bank | Bomb, Goblin Dragon Gun, Flash Bomb |
+| Rotgrip | River Crocolisk | Rotgrip's Wallow | Fatal Bite, Puncture, Lunge |
+| Princess Theradras (the last) | Rock Elemental | the lair | Dust Field, Boulder |
+
+### The Temple of Atal'Hakkar
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Atal'alarion | Drakkari Earthshaker | The Pit of Refuse | Ground Tremor, Sweeping Slam |
+| Jammal'an the Prophet | Bloodscalp Witch Doctor | Jammal'an's Door | Flamestrike, Hex of Jammal'an, Healing Wave |
+| Dreamscythe | Azure Drake | The Lair of the Green | Acid Breath, Wing Flap |
+| Weaver | Azure Drake | The Lair of the Green | Acid Breath, Wing Flap |
+| Morphaz | Azure Drake | The Chamber of the Dreamers | Acid Breath, Wing Flap |
+| Hazzas | Azure Drake | The Chamber of the Dreamers | Acid Breath, Wing Flap |
+| Avatar of Hakkar | Cloud Serpent | The Hall of Serpents | Cause Insanity, Lash, Curse of Tongues |
+| Shade of Eranikus (the last) | The Ember Wyrm | the lair | War Stomp, Acid Breath, Thrash |

@@ -63,3 +63,55 @@ jargba Death Speaker's Hollow
 ramtusk Overlord Ramtusk's Ground
 agathelos Agathelos's Wallow
 last charlgah
+@scarletgraveyard
+vishas The Chamber of Atonement
+last thalnus
+@scarletlibrary
+loksey Houndmaster's Rest
+last doane
+@scarletarmoury
+last herod
+@scarletcathedral
+fairbanks Fairbanks's Chamber
+mograine The Crimson Cathedral
+last whitemane
+@razorfendowns
+tutenkash Tuten'kash's Gong
+mordresh Mordresh's Pit
+glutton Glutton's Larder
+last amnennar
+@uldaman
+revelosh Revelosh's Hollow
+ironaya Ironaya's Chamber
+stonekeeper The Stone Cells
+galgann Galgann's Hearth
+grimlok Grimlok's Hold
+last archaedus
+- The Lost Dwarves: Baelog, Eric and Olaf fight only the Horde, and are a camp's friends to the Alliance
+@zulfarak
+antusul Antu'sul's Den
+theka Theka's Court
+zumrah Zum'rah's Graves
+nekrum The Prisoners' Stair +2,-1
+sezzziz The Prisoners' Stair +2,3
+velratha The Sacred Rise
+gahzrilla Gahz'rilla's Pool +-1,4
+last ukorz
+@maraudon
+noxxion Noxxion's Hollow
+razorlash The Noxious Bough
+vyletongue Vyletongue's Seat
+celebras Celebras's Grove
+landslide Landslide's Shelf
+gizlock Zaetar's Bank +4,-4
+rotgrip Rotgrip's Wallow
+last theradris
+@sunkentemple
+atalalarion The Pit of Refuse +0,-11
+jammalan Jammal'an's Door
+dreamscythe The Lair of the Green +-2,0
+weaver The Lair of the Green +3,1
+morphaz The Chamber of the Dreamers +0,-4
+hazzas The Chamber of the Dreamers +0,4
+hakkaravatar The Hall of Serpents
+last eranikus

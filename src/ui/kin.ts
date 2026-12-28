@@ -7,24 +7,24 @@
  *  kin.test.ts holds each to its body's bones, and to the version of it that it was built from (kin.json): change a body, and
  *  the test names everyone to be built again (scripts/kin.mjs). */
 export const WEARS: Record<string, string[]> = {
-  knight: ['silverlaine', 'springvale', 'lorgusjett', 'dextren', 'fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletminer', 'scarletpeasant', 'valroth', 'guardhuman', 'bowhuman', 'arugal', 'bandit', 'banditmage', 'buccaneer', 'caliph', 'crusader', 'cultzealot', 'doane', 'durnholde', 'footpad', 'herod', 'inquisitor', 'lichking', 'naxcult', 'nothh', 'phantomman', 'razuvius', 'romullo', 'shadearan', 'thredd', 'trialknight', 'vancleeve', 'woodbandit'],
+  knight: ['vishas', 'loksey', 'mograine', 'silverlaine', 'springvale', 'lorgusjett', 'dextren', 'fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletminer', 'scarletpeasant', 'valroth', 'guardhuman', 'bowhuman', 'arugal', 'bandit', 'banditmage', 'buccaneer', 'caliph', 'crusader', 'cultzealot', 'doane', 'durnholde', 'footpad', 'herod', 'inquisitor', 'lichking', 'naxcult', 'nothh', 'phantomman', 'razuvius', 'romullo', 'shadearan', 'thredd', 'trialknight', 'vancleeve', 'woodbandit'],
   knight_bloodelf: ['guardhighelf', 'bloodelf', 'bloodknight', 'champpaladin', 'demonhunter', 'gathios', 'kaelthas', 'leotheras', 'pathaleon', 'sanguinar', 'tactician', 'telonicus', 'thaladred', 'valanar', 'veras', 'zerevor', 'darkhan'],
   knight_deathless: ['guarddeathless', 'gravewarden', 'deathknight', 'deathstalker', 'duskdoomsayer', 'gandling', 'heigann', 'helculer', 'marwyn', 'moroess', 'nathanos', 'plaguebrewer', 'putricide', 'teron'],
   knight_draenei: ['auchenai', 'maladaar'],
-  knight_dwarf: ['deepfury', 'guarddwarf', 'gundwarf', 'firebinder', 'irondwarf', 'ironguard', 'ironrunner', 'sjonnir', 'thaurisson'],
+  knight_dwarf: ['galgann', 'deepfury', 'guarddwarf', 'gundwarf', 'firebinder', 'irondwarf', 'ironguard', 'ironrunner', 'sjonnir', 'thaurisson'],
   knight_gnome: ['guardgnome', 'gnome', 'plaguegnome', 'sparkwright'],
   knight_nightelf: ['cobrahn', 'pythas', 'serpentis', 'tortheldrim'],
   knight_orc: ['jergosh', 'kelris', 'targorr', 'guardorc', 'shamanorc', 'blackhande', 'champwarlock', 'felorc', 'felorccaster', 'gathilzog', 'gorgrim', 'gurtogg', 'kargath', 'kelidan', 'nekrosk', 'orc', 'orccaster', 'overlord', 'pactenforcer', 'saurfang'],
   knight_tauren: ['smite', 'guardtauren', 'shamantauren', 'naxxcaptain', 'champwarrior', 'tauren', 'taurencaster'],
-  knight_troll: ['akilzon', 'zulmarosh', 'champrogue', 'drakkari', 'drakkarioracle', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'galdarah', 'halazzi', 'icetroll', 'icetrollhexer', 'janalai', 'jindoo', 'malacrass', 'mosscannibal', 'mossflayer', 'nalorakk', 'sandtroll', 'troll', 'trollaxe', 'trollhexer', 'ukorz', 'zuljin'],
+  knight_troll: ['antusul', 'theka', 'zumrah', 'nekrum', 'sezzziz', 'jammalan', 'akilzon', 'zulmarosh', 'champrogue', 'drakkari', 'drakkarioracle', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'galdarah', 'halazzi', 'icetroll', 'icetrollhexer', 'janalai', 'jindoo', 'malacrass', 'mosscannibal', 'mossflayer', 'nalorakk', 'sandtroll', 'troll', 'trollaxe', 'trollhexer', 'ukorz', 'zuljin'],
   knight_goblin: ['greenskin'],
   mage: ['scarletmedic', 'magus', 'argentpriest', 'cultadherent', 'faerlinna', 'julianne', 'necromancer', 'oldcrone', 'shadowmage', 'whitemane'],
   mage_bloodelf: ['bowhighelf', 'bloodelfcaster', 'capernian', 'darkmage', 'malande', 'solarian'],
-  mage_deathless: ['champpriest'],
+  mage_deathless: ['fairbanks', 'champpriest'],
   mage_draenei: ['auchenaipriest'],
   mage_nightelf: ['nightelfdruid'],
   mage_orc: ['hellchanneler', 'hellwarder', 'pactwarlock'],
-  mage_troll: ['sandtrollhexer', 'arlokk', 'hexx', 'witheredmistress'],
+  mage_troll: ['velratha', 'sandtrollhexer', 'arlokk', 'hexx', 'witheredmistress'],
   mage_gnome: ['magegnome'],
   rogue: ['argent'],
   rogue_nightelf: ['anacondra', 'duskzealot', 'nightelf'],
@@ -67,7 +67,7 @@ export const KIN: Record<string, string[]> = {
 /** Bosses with a body of their own, as WoW gave them: nothing else in the game is of their kind, or theirs is a different shape from it. */
 export const OWN = new Set([
   'akumei', 'alar', 'algalon', 'alythess', 'archaedus', 'archimonde', 'auriaya', 'ayamis', 'brutallus', 'buruu', 'cthunn', 'deathwhisper', 'devourer',
-  'entropius', 'festergut', 'feugenn', 'flamewatcher', 'freya', 'glutt', 'grobulus', 'hakkarr', 'hodir', 'icehowl', 'icewatcher', 'illidan', 'jaraxxus',
+  'entropius', 'festergut', 'feugenn', 'flamewatcher', 'freya', 'glutt', 'grobulus', 'hakkarr', 'hodir', 'icehowl', 'icewatcher', 'celebras', 'hakkaravatar', 'ironaya', 'illidan', 'jaraxxus',
   'kazrogal', 'kelthuzadd', 'kiljaeden', 'kologarn', 'kurinnax', 'lanathel', 'leviathan', 'loken', 'lurkerbelow', 'maexna', 'magtheridonn',
   'maidenvirtue', 'malchezzar', 'marrowgar', 'maulgarr', 'mimiron', 'murmur', 'muru', 'omen', 'ourro', 'patchwerck', 'ragnarros', 'reliquary',
   'skyriss', 'stonewatcher', 'stormwatcher', 'supremus', 'thadius', 'thalnus', 'tharonja', 'theradris', 'thermaplugg', 'thorim', 'vashj', 'vazruden',
