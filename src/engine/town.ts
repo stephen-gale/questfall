@@ -359,7 +359,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       for (let k = 0; k < tries; k++) {
         const p = { x: x0 + r() * wide, z: z0 + r() * deep };
         if (known && apart > 0.8 && p.z > known.z && p.z - known.z < known.rr + rr + 7 && Math.abs(p.x - known.x) < known.rr + rr - 0.5) continue;
-        if (onGreen(p, rr - over) || !ok(p) || !seen(p, rr) || !room(p, rr) || placed.some(q => Math.hypot(q.x - p.x, q.z - p.z) < q.rr + rr + apart)) continue;
+        if (onGreen(p, rr - over) || !ok(p) || !room(p, rr) || placed.some(q => Math.hypot(q.x - p.x, q.z - p.z) < q.rr + rr + apart) || !seen(p, rr)) continue;
         const sc = want ? Math.hypot(p.x - want.x, p.z - want.z) : -Math.min(6, ...placed.map(q => Math.hypot(q.x - p.x, q.z - p.z) - q.rr - rr));
         if (sc < score) { best = p; score = sc; }
       }
@@ -672,8 +672,13 @@ function arriveOn(c: Vec, way: Way, pieces: Piece[], streets: [Vec, Vec][], { x0
   const to = { x: c.x + WAY[way].x * FLY_OUT.x, z: c.z + WAY[way].z * FLY_OUT.z }, solid = pieces.filter(q => q.r > 0), off = (p: Vec, q: Vec) => Math.hypot(p.x - q.x, p.z - q.z);
   const free = (p: Vec, rr: number) => p.x - rr > x0 + 2 && p.x + rr < x1 - 2 && p.z - rr > z0 + 2 && p.z + rr < z1 - 2 && solid.every(q => off(q, p) > q.r + rr + 0.9) && streets.every(([a, b]) => segDist(p, a, b) > rr + WAYS.out);
   let best = { at: to, nest: { x: to.x + ROOST.gap, z: to.z }, land: { x: to.x, z: to.z + LANDING.out }, face: 0 }, score = Infinity;
-  for (let z = Math.ceil(z0); z <= z1; z += 0.5) for (let x = Math.ceil(x0); x <= x1; x += 0.5) {
-    const at = { x, z }, far = off(at, to); if (far >= score || !free(at, 0.8)) continue;
+  // (The nearest first, so all but a few are never tried.)
+  const spots: { at: Vec; far: number }[] = [];
+  for (let z = Math.ceil(z0); z <= z1; z += 0.5) for (let x = Math.ceil(x0); x <= x1; x += 0.5) spots.push({ at: { x, z }, far: off({ x, z }, to) });
+  for (const { at, far } of spots.sort((p, q) => p.far - q.far)) {
+    if (far >= score) break;
+    if (!free(at, 0.8)) continue;
+    const { x, z } = at;
     for (let j = 0; j < 12; j++) {
       const b = j / 6 * Math.PI, nest = { x: x + Math.sin(b) * ROOST.gap, z: z + Math.cos(b) * ROOST.gap };
       if (!free(nest, ROOST.solid)) continue;
