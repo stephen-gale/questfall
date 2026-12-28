@@ -3039,24 +3039,6 @@ async function start() {
       n.el.style.transform = `translate(${Math.round(x - n.w / 2)}px, ${Math.round(at!.y - n.lift)}px) translateY(-100%)`;
     }
   };
-  // The names of a city's leaders and well-known people, with their titles as WoW writes them (folk.ts), one lifted clear of another nearer you.
-  const folkNames = new Map<string, { el: HTMLElement; w: number; h: number; lift: number }>();
-  const drawFolkNames = (dt: number) => {
-    const near = state.phase === 'fight' ? view.folkNames(state.player.pos) : [], placed: { x: number; w: number; t: number; b: number }[] = [];
-    for (const [id, n] of folkNames) if (!near.some(o => o.id === id)) { n.el.remove(); folkNames.delete(id); }
-    for (const o of near) {
-      let n = folkNames.get(o.id); const fresh = !n;
-      if (!n) {
-        const el = document.createElement('div'); el.className = 'folkname'; el.innerHTML = `<b>${esc(o.id)}</b>${o.title ? `<i>&lt;${esc(o.title)}&gt;</i>` : ''}`; platesEl.append(el);
-        folkNames.set(o.id, n = { el, w: el.offsetWidth, h: el.offsetHeight, lift: 0 });
-      }
-      const x = Math.max(n.w / 2 + 4, Math.min(innerWidth - n.w / 2 - 4, o.x)); let y = o.y;
-      for (let moved = true; moved;) { moved = false; for (const r of placed) if (Math.abs(r.x - x) < (r.w + n.w) / 2 + 4 && y > r.t && y - n.h < r.b) { y = r.t; moved = true; } }
-      placed.push({ x, w: n.w, t: y - n.h - 2, b: y });
-      n.lift = fresh ? o.y - y : n.lift + (o.y - y - n.lift) * Math.min(1, dt * LOOT_NAMES.slide);
-      n.el.style.transform = `translate(${Math.round(x - n.w / 2)}px, ${Math.round(o.y - n.lift)}px) translateY(-100%)`;
-    }
-  };
   $('face').addEventListener('click', () => {
     if (paused || state.phase !== 'fight') return;
     paused = true; keepRun(); void pushNow();
@@ -3449,7 +3431,7 @@ async function start() {
     const oh = view.overHead(), clear = flipOn() ? 0 : framesFoot() - Math.max(fanTop, arcTop) - FRAMES_CLEAR; // (and over the joystick's arc on a tablet; FlipPad mode has them along the top, style.css)
     frames.style.transform = `translateY(${Math.round(clear)}px)`;
     castbar.style.transform = `translate(${Math.round(oh.x - 70)}px, ${Math.round(oh.y - 30)}px)`; // (over his head)
-    drawTarget(tgt); drawEncounter(); drawDebuffPops(); drawPlates(tgt); drawLootNames(realDt); drawFolkNames(realDt);
+    drawTarget(tgt); drawEncounter(); drawDebuffPops(); drawPlates(tgt); drawLootNames(realDt);
     placeLoot(lootBtn);
     // The style button: once there's a second style to switch to; it shows the style in use.
     const styles = stylesOf(state.kit, state.level, state.skills);

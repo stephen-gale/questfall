@@ -3,8 +3,8 @@
 Steve, 2026-12-28, of the review of what's missing from WoW, picked its second gap: the leaders and famous people of all ten cities. Ours had none: every
 capital was full of nameless townsfolk. Who stands where is `src/engine/cityPeople.ts` (name and title exactly as WoW writes them); the figures are
 `scripts/blender/cityfolk.py`, each the players' own body in his or her own clothes (`Hero`), but for General Marcus Jonathan on his horse (`enclavehorse.py`),
-Farseer Nobundo (`outfolk.py`, the Broken's body) and G'eras (`sunfolk.py`). They only stand about, like the townsfolk: no quests, no words, no waving. Come within 11 m and
-their names go up over them in green, the title under it (`drawFolkNames`, `main.ts`).
+Farseer Nobundo (`outfolk.py`, the Broken's body) and G'eras (`sunfolk.py`). They only stand about, like the townsfolk: no quests, no words, no waving. Their names are
+never shown (Steve 2026-12-28: "Don't display names of NPCs even for famous characters"): they're known by their looks.
 
 **How they were chosen.** From WoW's list to ours: every creature with a name of its own spawned in the ten cities in Wrath 3.3.5 (cmangos `wotlk-db`; about a
 thousand), then each race's and faction's leader, those with a title of rank, and the ones players remember without one (Topper McNabb, Gamon, Haris Pilton). The
@@ -36,7 +36,7 @@ time is Wrath, as everywhere in the game: Varian is home, Sylvanas rules the Und
 | Darnassus | Arch Druid Fandral Staghelm | - | `folk_staghelm_nightelf` | bare to the waist, leaf-green and fur, a skirt winged with feathers | matches |
 | Darnassus | Archmage Mordent Evenshade | The Highborne | `folk_mordent_nightelf` | a dark coat over blue, blue crystal on his staff | matches |
 | The Exodar | Prophet Velen | - | `folk_velen_draenei` | the great gold frame behind his head, a white beard to his waist, violet gems hung from red shoulders | matches |
-| The Exodar | O'ros | - | - | part of the city already: its name only | the landmark already |
+| The Exodar | O'ros | - | - | part of the city already | the landmark already |
 | The Exodar | Farseer Nobundo | - | `folk_nobundo_broken` | a Broken in a blue hood and robe with wide sleeves, a crystal in his hand | matches |
 | Orgrimmar | Thrall | Warchief | `folk_thrall_orc` | black plate edged in bronze, great gold-rimmed shoulders, the Doomhammer | matches |
 | Orgrimmar | Vol'jin | - | `folk_voljin_troll` | a blaze of red hair, planks of wood for shoulders, painted leather breeches | matches |
@@ -59,7 +59,7 @@ time is Wrath, as everywhere in the game: Varian is home, Sylvanas rules the Und
 | Silvermoon City | Halduron Brightwing | Ranger General | `folk_halduron_bloodelf` | blue scale, wolf-jawed shoulders set with light, a band at his brow | matches |
 | Silvermoon City | Lord Solanar Bloodwrath | - | `folk_solanar_bloodelf` | black plate edged in red, a half helm, thorns up from the shoulder | matches |
 | Silvermoon City | Knight-Lord Bloodvalor | - | `folk_bloodvalor_bloodelf` | dark violet hair, red plate rimmed in gold, a black tabard | matches |
-| Shattrath City | A'dal | - | - | part of the city already: its name only | the landmark already |
+| Shattrath City | A'dal | - | - | part of the city already | the landmark already |
 | Shattrath City | Khadgar | Sons of Lothar | `folk_khadgar_human` | blue robes, broad white and gold wings of a collar, a white beard, his staff | matches |
 | Shattrath City | Lady Liadrin | Blood Knight Matriarch | `folk_liadrin_bloodelf` | white steel winged at the shoulder, the Shattered Sun's black tabard, a notched blade | matches |
 | Shattrath City | G'eras | - | `folk_geras_naaru` | a naaru of violet crystal: a crowned head of shards, wings and lances about a star, two long blades below | matches |
