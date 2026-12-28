@@ -257,7 +257,7 @@ export const DUNGEON_BOSSES: Record<DungeonBossId, Guardian> = {
   thespia: boss('steamvault', 'Hydromancer Thespia', 'nagacaster', 'big', [nova('Lightning Cloud', 'storm', 1.4, 5, 10), bolt('Lung Burst', 'water', 'waterbolt', 1.4, 7)], { shot: 'waterbolt' }),
   steamrigger: boss('steamvault', 'Mekgineer Steamrigger', 'compactbot', 'bot', [blow('Saw Blade', 'blood', 1.6, 8), bolt('Super Shrink Ray', 'venom', 'lightning', 1.3, 9), nova('Electrified Net', 'storm', 1.2, 4.8, 13), call('Summon Steamrigger Mechanics', 'fire', 'gnome', 2, [0.7, 0.35], 'Steamrigger Mechanic')]),
   // Auchindoun: the Mana-Tombs, the Auchenai Crypts, the Sethekk Halls and the Shadow Labyrinth.
-  pandemonius: boss('manatombs', 'Pandemonius', 'voidwraith', 'giant', [bolt('Void Blast', 'venom', 'shadow', 1.3, 5), nova('Dark Shell', 'venom', 1.3, 4.8, 13)], { shot: 'shadow' }),
+  pandemonius: boss('manatombs', 'Pandemonius', 'voidwraith', 'giant', [bolt('Void Blast', 'venom', 'shadow', 1.3, 5), nova('Dark Shell', 'venom', 1.3, 4.8, 13)], { shot: 'shadow', clip: 'Dualwield_Melee_Attack_Chop' }),
   tavarok: boss('manatombs', 'Tavarok', 'colossus', 'giant', [nova('Earthquake', 'earth', 1.4, 5.8, 11), blow('Arcing Smash', 'earth', 1.6, 8), nova('Crystal Prison', 'frost', 1.1, 4.4, 15)]),
   yor: boss('manatombs', 'Yor', 'corehound', 'lizard', [nova('Double Breath', 'venom', 1.4, 5.4, 9), nova('Stomp', 'earth', 1.3, 4.8, 13)]),
   shirrak: boss('auchenai', 'Shirrak the Dead Watcher', 'deathwatcher', 'giant', [bolt('Focus Fire', 'fire', 'fireball', 1.6, 8), nova('Attract Magic', 'venom', 1.1, 6, 14), blow('Carnivorous Bite', 'blood', 1.5, 9)]),
@@ -282,7 +282,7 @@ export const DUNGEON_BOSSES: Record<DungeonBossId, Guardian> = {
   laj: boss('botanica', 'Laj', 'lasher', 'big', [nova('Allergic Reaction', 'venom', 1.3, 5, 10), blow('Lash', 'earth', 1.5, 8), call('Summon Thorn Lasher', 'venom', 'frayer', 2, [0.7, 0.35], 'Thorn Lasher')]),
   zereketh: boss('arcatraz', 'Zereketh the Unbound', 'voidwraith', 'big', [nova('Shadow Nova', 'venom', 1.4, 5.6, 10), bolt('Seed of Corruption', 'venom', 'shadow', 1.5, 8), nova('Void Zone', 'venom', 1.3, 4, 13)]),
   dalliah: boss('arcatraz', 'Dalliah the Doomsayer', 'shivarra', 'giant', [nova('Whirlwind', 'blood', 1.4, 4.8, 10), bolt('Shadow Wave', 'venom', 'shadow', 1.4, 8), heal('Heal', 'storm', 0.1)]),
-  soccothrates: boss('arcatraz', 'Wrath-Scryer Soccothrates', 'felguard', 'giant', [charge('Charge', 'fire', 1.4), bolt('Felfire Shock', 'fire', 'fireball', 1.4, 8), nova('Knock Away', 'earth', 1.3, 4.6, 11)]),
+  soccothrates: boss('arcatraz', 'Wrath-Scryer Soccothrates', 'felguard', 'giant', [charge('Charge', 'fire', 1.4), bolt('Felfire Shock', 'fire', 'fireball', 1.4, 8), nova('Knock Away', 'earth', 1.3, 4.6, 11)], { ...CHOP, idle: 'Idle' }),
   // The Magisters' Terrace.
   selin: boss('magisters', 'Selin Fireheart', 'bloodelf', 'heavy', [nova('Fel Explosion', 'fire', 1.3, 5.4, 9), bolt('Drain Life', 'blood', 'shadow', 1.4, 8), enrage('Mana Rage', 'venom')], CHOP),
   vexallus: boss('magisters', 'Vexallus', 'voidwraith', 'big', [nova('Chain Lightning', 'storm', 1.3, 5.6, 10), bolt('Arcane Shock', 'storm', 'lightning', 1.5, 8), enrage('Overload', 'storm'), call('Summon Pure Energy', 'storm', 'manawyrm', 1, [0.85, 0.5], 'Pure Energy')]),
