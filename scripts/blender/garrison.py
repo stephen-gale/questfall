@@ -31,8 +31,35 @@ KITE = [(-0.3, 0.36), (0.0, 0.42), (0.3, 0.36), (0.31, 0.05), (0.2, -0.28), (0.0
 COFFIN = [(-0.2, 0.44), (0.2, 0.44), (0.33, 0.14), (0.2, -0.48), (-0.2, -0.48), (-0.33, 0.14)]
 
 
+def closehood(m, pid, peak=0.1, rim=None):      # a close hood coming to a point over the brow, its cape lying round the shoulders
+    hp = m.hp; Z = [-0.24, -0.16, -0.07, 0.02, 0.09, 0.145, 0.19, 0.225, 0.25]; R = [0.222, 0.212, 0.204, 0.2, 0.193, 0.176, 0.14, 0.09, 0.02]; O = [0.62, 0.78, 0.86, 0.84, 0.72, 0.5, 0.2, 0.02, 0.0]; n = 17; vs = []; g = []
+    for k in (1.0, 0.86):      # cloth of some thickness, its mouth an arch come to a point
+        for z, r, o in zip(Z, R, O):
+            for i in range(n):
+                a = o + (math.tau - 2 * o) * i / (n - 1); e = max(0, 1 - min(i, n - 1 - i) / 2.2); f = max(0, math.cos(a)); lip = peak * f ** 6 * ss(0.08, 0.2, z) * ss(0.262, 0.225, z)
+                vs.append(hp(r * k * math.sin(a), 0.045 - r * k * 1.02 * math.cos(a) - 0.035 * e * (z < 0.2) - lip, z - 0.45 * lip + (0.012 if k == 1 else 0))); g.append(0.75 + 0.25 * e if k == 1 else 0.0)
+    h = len(Z); N_ = h * n; fs = [(q * n + i, q * n + i + 1, q * n + n + i + 1, q * n + n + i) for q in range(h - 1) for i in range(n - 1)]; fs += [tuple(v + N_ for v in f[::-1]) for f in fs]
+    fs += [f for q in range(h - 1) for a, c_ in ((q * n, 1), (q * n + n - 1, -1)) for f in ((a, a + n, a + n + N_, a + N_)[::c_],)]; m.bits.add([V(v) for v in vs], fs, pid, g, 'head')
+    lathe(m, m.HD + V((0, 0.03, -0.12)), V((0, -0.1, 1)), [(0, 0.27), (0.05, 0.26), (0.12, 0.2), (0.17, 0.165), (0.17, 0.14)], pid, 'chest', 18)
+    if rim: lathe(m, m.HD + V((0, 0.03, -0.13)), V((0, -0.1, 1)), [(0, 0.262), (-0.01, 0.285), (0.03, 0.285), (0.035, 0.262)], rim, 'chest', 18)
 def start(name, race, fig='knight', **q): m = Hero(KK, OUT, name, fig, race, **q); m.w_ = 1.0; return (m, *unpack(m), m.hp)
 def feather(m, p, d, L, bone, w=0.07, pid=FEATHER, bend=V((0, 0, -1)), k=0.5): m.tg(p, d, L, w, pid, bone, flat=0.2, rings=6, bend=bend, bendk=k, profile=lambda t: 0.45 + 1.3 * t - 1.7 * t ** 3)
+def tunic(m, pid, z0=-0.28, out=0.0, L=0.42, bone='chest'):      # cloth laid close over breast and back, by the trunk under it row by row (as one straight hoop it stood off the chest like a barrel)
+    vs, fs, g, n, top = [], [], [], 28, 9; lo = min(m.CH.z + z0, m.HP.z + 0.1); hi = max(m.CH.z + z0 + L, m.CH.z + 0.17); R = []
+    for j in range(top):
+        z = lo + (hi - lo) * j / (top - 1); row = []
+        for k in range(n):
+            a = math.tau * k / n; q = V((math.sin(a), -math.cos(a), 0)); o = V((0, 0.0, z)); hit = N.K.hit(m.btree, o + q * 0.6, -q)[0]; row.append(min((hit - o).length if hit else 0.24, 0.23 + 0.07 * abs(math.sin(a)) ** 3) + 0.014 + out)
+        R.append(row)
+    R = [[sum(R[min(max(j + b, 0), top - 1)][(k + c) % n] for b in (-1, 0, 1) for c in (-1, 0, 1)) / 9 for k in range(n)] for j in range(top)]
+    for th in (0.022, 0.0):
+        for j, row in enumerate(R):
+            for k, r in enumerate(row): a = math.tau * k / n; vs.append(V((math.sin(a) * (r + th), -math.cos(a) * (r + th), lo + (hi - lo) * j / (top - 1)))); g.append(0.5 + 0.3 * (th > 0))
+    h = top * n
+    for j in range(top - 1):
+        for k in range(n): a, b = j * n + k, j * n + (k + 1) % n; fs += [(a, b, b + n, a + n), (a + n + h, b + n + h, b + h, a + h)]
+    for k in range(n): b = (k + 1) % n; e = (top - 1) * n; fs += [(k + h, b + h, b, k), (e + k, e + b, e + b + h, e + k + h)]
+    m.bits.add(vs, fs, pid, g, bone)
 def tabard(m, pid, L=0.62, w=0.27):      # breast and back in cloth, a panel hanging before and behind
     HP = m.HP; tunic(m, pid, -0.26, 0.012, 0.4)
     for y, s in ((-1, 1), (1, 1)):
@@ -46,7 +73,10 @@ def limbs(m, pid, rim, leg=True):
     for s, x in SIDES:
         m.cuff(f'lowerarm.{x}', 0.15, 1.0, 0.04, 0.045, pid, th=0.03); rings(m, f'lowerarm.{x}', (0.18, 0.94), 0.045, 0.04, 0.022, rim, 13)
         if leg: m.cuff(f'lowerleg.{x}', -0.02, 0.9, 0.045, 0.03, pid, th=0.03); m.ball(bh(f'lowerleg.{x}') + V((0, -0.11, 0.0)), (0.085, 0.05, 0.085), pid, f'lowerleg.{x}', g=0.8)
-def tassets(m, pid, L=0.26, angles=(-1.35, -0.75, 0.75, 1.35), w=0.19): [N.panel(m.bits, [p + q * (0.045 + 0.07 * t) + V((0, 0, -L * t)) for t in np.linspace(0, 1, 4)], w, 0.025, pid, f"upperleg.{'l' if a > 0 else 'r'}", taper=0.2) for a in angles for p, q in (m.at(a, m.HP.z + 0.05),) if p is not None]
+def tassets(m, pid, L=0.26, angles=(-1.35, -0.75, 0.75, 1.35), w=0.19):      # lames over the thighs, lying close and coming to a blunt point (hung square, they stood out like boards)
+    for a in angles:
+        p, q = m.at(a, m.HP.z + 0.05)
+        if p is not None: [N.panel(m.bits, [p + q * (0.03 + 0.045 * t + 0.012 * i) + V((0, 0, -L * t * (1 - 0.42 * i))) for t in np.linspace(0, 1, 5)], w * (0.78 - 0.08 * i), 0.028, pid, f"upperleg.{'l' if a > 0 else 'r'}", taper=0.55) for i in (0, 1)]
 def clasp(m, pid, dz=0.04, h=0.11, buckle=METAL): m.belt(dz, h, pid, th=0.045); f = m.front(0, m.HP.z + dz + h * 0.5) or m.HP; m.ball(f + V((0, -0.05, 0)), (0.065, 0.028, 0.055), buckle, 'hips', g=1)
 def bowl(m, pid, k=1.0, nose=True, rim=TRIM):      # an open helm: a bowl, its rim, a guard down the nose, cheeks
     hp = m.hp; ax = V((0, 0.05, 1)).normalized(); lathe(m, hp(0, 0.01, 0.055), ax, [(0, 0.2 * k), (0.06, 0.208 * k), (0.13, 0.2 * k), (0.21, 0.165 * k), (0.28, 0.1 * k), (0.31, 0.0)], pid, 'head', 18); ring(m.bits, hp(0, 0.01, 0.06), ax, 0.2 * k, 0.045, 0.02, rim, 'head', sides=18)
@@ -111,7 +141,7 @@ def guardhuman():
 
 @form
 def bowhuman():
-    m, tg, HP, SP, CH, HD, hp = start('Bowhuman', 'human', dye=dict(hair=(rgb(70, 40, 14), rgb(196, 144, 88)))); hoodcap(m, METAL); ring(m.bits, hp(0, 0.02, 0.1), V((0, 0.05, 1)), 0.178, 0.045, 0.018, LEATHER, 'head', sides=16)
+    m, tg, HP, SP, CH, HD, hp = start('Bowhuman', 'human', dye=dict(hair=(rgb(70, 40, 14), rgb(196, 144, 88)))); closehood(m, METAL); ring(m.bits, hp(0, 0.02, 0.1), V((0, 0.05, 1)), 0.178, 0.045, 0.018, LEATHER, 'head', sides=16)
     tabard(m, CLOTH, 0.5); pads(m, LEATHER, METAL, (0.17, 0.2, 0.1)); limbs(m, LEATHER, METAL, False); boots(m, LEATHER, LEATHER, 0.75); clasp(m, LEATHER); quiver(m); crossbow(m)
     def paint(b): bl = C3(b, BLUE, 3.0); wh = C3(b, ((140, 138, 140), (220, 218, 216), (255, 253, 250)), 3.0); ml = links(b, DARKMAIL, (190, 194, 206)); br = C3(b, ((44, 30, 20), (104, 76, 52), (160, 124, 90)), 3.0); return colours(b, m, coat(b, m, ml, ml, br), br, CLOTH=edge(b, m, np.where(b.x > 0, bl, wh), MT(b, (140, 88, 20), (252, 206, 104))), METAL=np.where(b.z > HD.z + 0.02, ml, MT(b, (88, 92, 104), (232, 236, 244))), FEATHER=((150, 40, 30), (216, 80, 60), (250, 150, 120)))
     m.paint(FORM, paint, glow=[], strength=0)
@@ -119,7 +149,7 @@ def bowhuman():
 
 @form
 def guarddwarf():
-    m, tg, HP, SP, CH, HD, hp = start('Guarddwarf', 'dwarf', dye=dict(hair=(rgb(90, 34, 8), rgb(226, 118, 50)))); hoodcap(m, FIN); m.ball(HD + V((0, 0.02, -0.05)), (0.29, 0.26, 0.12), FIN, 'chest', g=0.5)
+    m, tg, HP, SP, CH, HD, hp = start('Guarddwarf', 'dwarf', dye=dict(hair=(rgb(90, 34, 8), rgb(226, 118, 50))), without=('Beard',)); closehood(m, FIN); m.ball(HD + V((0, 0.02, -0.05)), (0.29, 0.26, 0.12), FIN, 'chest', g=0.5)
     tunic(m, CLOTH, -0.24, 0.0, 0.42); pads(m, LEATHER, METAL, (0.2, 0.22, 0.12)); limbs(m, LEATHER, METAL, False); boots(m, LEATHER, FUR, 0.7, 0.06); clasp(m, STRAP, 0.04, 0.13, TRIM); tassets(m, CLOTH, 0.22, (-1.2, -0.4, 0.4, 1.2), 0.21); hammer(m); shield(m, ROUND(0.36), SHIELD, METAL)
     def paint(b): gr = C3(b, ((18, 44, 20), (50, 96, 46), (108, 154, 90)), 3.0); br = C3(b, ((48, 30, 18), (112, 76, 46), (170, 126, 86)), 3.0); ml = links(b, DARKMAIL, (170, 174, 186)); wd = C3(b, ((62, 38, 20), (134, 92, 52), (190, 144, 96)), 3.0); wd = wd * (1 - 0.45 * ss(0.92, 0.99, np.sin(b.x * 60 + b.y * 40))); return colours(b, m, coat(b, m, ml, br, br), br, FIN=gr, CLOTH=br, SHIELD=wd)
     m.paint(FORM, paint, glow=[], strength=0)
@@ -127,7 +157,7 @@ def guarddwarf():
 
 @form
 def gundwarf():
-    m, tg, HP, SP, CH, HD, hp = start('Gundwarf', 'dwarf', dye=dict(hair=(rgb(40, 26, 18), rgb(140, 100, 68)))); lathe(m, hp(0, 0.01, 0.1), V((0, 0.08, 1)), [(0, 0.22), (0.02, 0.24), (0.05, 0.19), (0.14, 0.175), (0.2, 0.1), (0.21, 0.0)], CLOTH, 'head', 18); goggles(m, 0.13, 1.06)
+    m, tg, HP, SP, CH, HD, hp = start('Gundwarf', 'dwarf', dye=dict(hair=(rgb(40, 26, 18), rgb(140, 100, 68))), without=('Beard',)); lathe(m, hp(0, 0.01, 0.1), V((0, 0.08, 1)), [(0, 0.22), (0.02, 0.24), (0.05, 0.19), (0.14, 0.175), (0.2, 0.1), (0.21, 0.0)], CLOTH, 'head', 18); goggles(m, 0.13, 1.06)
     tunic(m, CLOTH, -0.24, 0.0, 0.42); vest(m, LEATHER); pads(m, LEATHER, METAL, (0.17, 0.2, 0.09)); limbs(m, LEATHER, TRIM, False); boots(m, LEATHER, LEATHER, 0.65); clasp(m, STRAP, 0.04, 0.12, TRIM); tassets(m, CLOTH, 0.24, (-1.2, -0.5, 0.5, 1.2), 0.21); straps(m, STRAP); [m.ball((m.at(a, HP.z + 0.06)[0] or HP) + V((0, -0.03, -0.02)), (0.06, 0.05, 0.075), STRAP, 'hips', g=0.6) for a in (-0.55, 0.55)]; rifle(m)
     def paint(b): tn = C3(b, ((96, 66, 34), (176, 134, 82), (226, 190, 138)), 3.0); br = C3(b, ((44, 28, 18), (102, 70, 44), (156, 116, 80)), 3.0); return colours(b, m, coat(b, m, tn, tn, br), br, CLOTH=tn, GLOW=((20, 80, 90), (60, 170, 180), (170, 240, 240)))
     m.paint(FORM, paint, glow=[], strength=0)
@@ -213,7 +243,7 @@ def shamantauren(): tauren_('Shamantauren', True)
 
 @form
 def guarddeathless():
-    m, tg, HP, SP, CH, HD, hp = start('Guarddeathless', 'deathless'); hoodcap(m, FIN); m.ball(HD + V((0, 0.03, -0.05)), (0.25, 0.23, 0.11), FIN, 'chest', g=0.5); tabard(m, CLOTH, 0.62, 0.24); pads(m, METAL, BONE, (0.2, 0.23, 0.12)); [tg(bh(f'upperarm.{x}') + V((0.1 * s, 0, 0.15)), (0.6 * s, 0, 1), 0.2, 0.07, METAL, 'chest', rings=4) for s, x in SIDES]
+    m, tg, HP, SP, CH, HD, hp = start('Guarddeathless', 'deathless'); closehood(m, FIN); m.ball(HD + V((0, 0.03, -0.05)), (0.25, 0.23, 0.11), FIN, 'chest', g=0.5); tabard(m, CLOTH, 0.62, 0.24); pads(m, METAL, BONE, (0.2, 0.23, 0.12)); [tg(bh(f'upperarm.{x}') + V((0.1 * s, 0, 0.15)), (0.6 * s, 0, 1), 0.2, 0.07, METAL, 'chest', rings=4) for s, x in SIDES]
     limbs(m, METAL, LEATHER); shoes(m, METAL, 1.05); clasp(m, LEATHER, buckle=BONE); tassets(m, LEATHER, 0.28); sword(m, 0.98, 0.062, 0.15); shield(m, COFFIN, SHIELD, METAL)
     def paint(b): vi = C3(b, ((26, 14, 42), (66, 42, 92), (118, 88, 150)), 3.0); ml = links(b, ((20, 20, 26), (54, 54, 64), (104, 104, 116)), (150, 150, 164)); bn = rgb(206, 200, 176) * b.occ; return colours(b, m, coat(b, m, ml, ml, ml), ml, FIN=vi, CLOTH=badge(b, m, edge(b, m, vi, bn, 0.1), bn, 0.08), SHIELD=mix(vi, bn, ss(0.66, 0.74, b.g)), METAL=((50, 50, 60), (168, 168, 182)), TRIM=((70, 66, 80), (186, 180, 196)))
     m.paint(FORM, paint, glow=[EYE], strength=0.7)
