@@ -2802,7 +2802,7 @@ async function start() {
     if (!targetEl.hidden) tgtDebuffs.show(e.id, debuffsOn(e));
     tface.tick();
   };
-  const tgtDebuffs = new DebuffRow($('tdebuffs'));
+  const tgtDebuffs = new DebuffRow($('tdebuffs'), 1.3);
   /** An enemy's debuffs for its row: how many times over each is on (Sunder Armor and its twins), and how long it has left. */
   const debuffsOn = (e: State['enemies'][number]): Debuffed[] => view.debuffsOf(e.id).map(id =>
     ({ id, src: debuffSrc(id), deep: id === 'sunder' || id === 'mark' ? e.stacks ?? 1 : 1, ...debuffTime(state, e, id) }));
@@ -2859,7 +2859,7 @@ async function start() {
     el.innerHTML = `<span class="db"></span><span class="nm"></span><div class="pb"><u class="bite"></u><i></i></div><b class="lv"></b><i class="q">${gameIcon('strike')}</i><div class="cb"><i></i><span></span></div>`;
     platesEl.append(el);
     const q = <T extends HTMLElement>(sel: string) => el.querySelector<T>(sel)!;
-    return { el, nm: q('.nm'), fill: q('.pb i'), bite: q('.pb .bite'), lv: q('.lv'), q: q('.q'), cb: q('.cb'), cbFill: q('.cb i'), cbName: q('.cb span'), db: new DebuffRow(q('.db')), who: 0, key: '', cast: '' };
+    return { el, nm: q('.nm'), fill: q('.pb i'), bite: q('.pb .bite'), lv: q('.lv'), q: q('.q'), cb: q('.cb'), cbFill: q('.cb i'), cbName: q('.cb span'), db: new DebuffRow(q('.db'), 1.4), who: 0, key: '', cast: '' };
   };
   /** Casters whose spell was broken off (the 'interrupted' event), and when (the tick): their cast bar shows
    *  "Interrupted" a moment (PLATES.broken s of game time). */
@@ -2908,13 +2908,12 @@ async function start() {
       pl.q.hidden = !questMob(state, e);
       pl.fill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`; drawBite(pl.bite, biteOf(`${e.id}`, Math.max(0, e.hp / e.maxHp), performance.now() / 1000)); // (what a blow took, pale a moment: bite.ts)
       // Its debuffs under it (under its cast bar while it casts), your target's too.
-      const up = (id: string) => popping(e.id, id); // (one still popping up over it joins them as it lands)
-      pl.db.show(e.id, debuffsOn(e).filter(d => !up(d.id)), up);
+      pl.db.show(e.id, debuffsOn(e).filter(d => !popping(e.id, d.id))); // (one still popping up over it joins them as it lands)
       // Its cast bar: the spell filling as it winds up; "Interrupted" in red when it's broken off.
       const spell = castName(e), cast = casting(e) ? 'on' : broken.has(e.id) ? 'off' : '';
       if (cast !== pl.cast) { pl.cast = cast; pl.cb.className = `cb ${cast}`; pl.el.classList.toggle('casting', !!cast); pl.cbName.textContent = cast === 'off' ? 'Interrupted' : spell ?? ''; }
       if (cast === 'on') pl.cbFill.style.width = `${Math.min(1, Math.max(0, 1 - e.t / e.castT!)) * 100}%`;
-      pl.el.style.zIndex = e === tgt ? '3' : '2';
+      pl.el.style.zIndex = pl.db.ending ? '5' : e === tgt ? '3' : '2'; // (one with a debuff ending over them all)
       pl.el.style.transform = `translate(${Math.round(at.x - 46)}px, ${Math.round(at.y - 4)}px)`;
     }
   };

@@ -1149,14 +1149,11 @@ body.menu #guide { display: none; }
 .deb b { position: absolute; right: -2px; bottom: -3px; font: 700 13px/1 var(--num); color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
 .deb i { position: absolute; inset: 0; border-radius: 3px; background: conic-gradient(#0c0806c0 var(--gone, 0turn), #0000 0); } /* (how much of its time has gone, round from the top) */
 .plate .deb b { font-size: 12px; }
-/* About to end it grows and shakes, its picture clear again; as it ends it drops and fades (Steve 2026-12-28). */
-.deb { transition: scale .2s ease-out; }
-.deb.due { z-index: 1; scale: 1.4; animation: due .7s linear infinite; }
-#target .deb { transform-origin: 50% 10%; } #target .deb.due { scale: 1.3; } /* (down from its health, not over it) */
-.deb.due i { opacity: .4; }
-.deb.out { animation: out .5s ease-in forwards; }
-@keyframes due { 0%, 60%, 100% { rotate: 0deg; } 8%, 32% { rotate: -14deg; } 20%, 44% { rotate: 14deg; } 53% { rotate: -6deg; } }
-@keyframes out { 20% { translate: 0 -3px; opacity: 1; } 100% { translate: 0 22px; opacity: 0; } }
+/* Ending, it grows, shakes, drops and fades (debuffRow.ts), its picture clear again (Steve 2026-12-28). */
+.deb.ending i { opacity: .4; }
+/* (over all by it: the other debuffs, the bars and portrait, other plates (`zIndex`, main.ts), and the buttons under the frames) */
+.deb.ending { z-index: 3; } .plate .db { z-index: 1; } .plate .db:has(.ending) { opacity: 1; } #frames:has(.ending) { z-index: 3; }
+#target .deb { transform-origin: 50% 10%; } /* (grows down from its health, not over it) */
 .debuffs img { width: 20px; height: 20px; display: block; border-radius: 3px; box-shadow: 0 0 0 2px #a8261a; }
 /* The target's name in its level's colour (Steve): white within range, green below, red above (grey far below). A wild
    animal that leaves you be till attacked (foxes, stags, tallgrass striders): yellow, as WoW's neutral mobs. */
