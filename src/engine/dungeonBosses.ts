@@ -20,7 +20,10 @@ export type DungeonBossId = 'oggleflint' | 'jergosh' | 'bazzalan'
   | 'revelosh' | 'ironaya' | 'stonekeeper' | 'galgann' | 'grimlok'
   | 'antusul' | 'theka' | 'zumrah' | 'nekrum' | 'sezzziz' | 'velratha' | 'gahzrilla'
   | 'noxxion' | 'razorlash' | 'vyletongue' | 'celebras' | 'landslide' | 'gizlock' | 'rotgrip'
-  | 'atalalarion' | 'dreamscythe' | 'weaver' | 'jammalan' | 'morphaz' | 'hazzas' | 'hakkaravatar';
+  | 'atalalarion' | 'dreamscythe' | 'weaver' | 'jammalan' | 'morphaz' | 'hazzas' | 'hakkaravatar'
+  | 'gerstahn' | 'roccor' | 'grebmar' | 'gorosh' | 'grizzle' | 'eviscerator' | 'okthor' | 'anubshiah' | 'hedrum' | 'loregrain' | 'incendius' | 'stilgiss' | 'fineous' | 'baelgar' | 'angerforge' | 'argelmach' | 'hurley' | 'phalanx' | 'ribbly' | 'plugger' | 'flamelash' | 'doomrel' | 'magmus'
+  | 'omokk' | 'voshgajin' | 'voone' | 'smolderweb' | 'urok' | 'zigris' | 'halycon' | 'gizrul'
+  | 'emberseer' | 'solakar' | 'goraluk' | 'rend' | 'gyth' | 'thebeast';
 /** A kind's boss, a third bigger than it: how wide, how far he reaches, how long he winds up, how fast he goes, his health and his blow. */
 const BODIES = {
   man: [0.56, 1.9, 0.95, 3.6, 950, 21], heavy: [0.62, 2.1, 1.1, 3.1, 1150, 24], caster: [0.56, 1.8, 1.05, 3.1, 850, 19], big: [0.8, 2.6, 1.2, 3.1, 1150, 25], giant: [1.13, 3.1, 1.4, 2.4, 1250, 28],
@@ -35,7 +38,7 @@ const blow = (name: string, look: MoveLook, hit = 1.5, every = 9): GuardianMove 
 const charge = (name: string, look: MoveLook, hit = 1.3): GuardianMove => ({ kind: 'charge', name, look, every: 12, time: 0.8, from: 5, hit });
 const bolt = (name: string, look: MoveLook, shot: Shot, hit = 1.4, every = 8): GuardianMove => ({ kind: 'bolt', name, look, every, time: 1.6, hit, shot, speed: 10 });
 const heal = (name: string, look: MoveLook = 'water', share = 0.08): GuardianMove => ({ kind: 'heal', name, look, every: 22, time: 2.4, below: 0.6, share });
-const call = (name: string, look: MoveLook, type: EnemyType, n = 2, at = [0.6]): GuardianMove => ({ kind: 'call', name, look, at, type, n });
+const call = (name: string, look: MoveLook, type: EnemyType, n = 2, at = [0.6], as?: string): GuardianMove => ({ kind: 'call', name, look, at, type, n, ...(as ? { as } : {}) });
 const enrage = (name: string, look: MoveLook = 'blood', hit = 1.3): GuardianMove => ({ kind: 'enrage', name, look, below: 0.35, hit });
 
 /** (`shot`: he casts from a few strides off.) */
@@ -137,6 +140,46 @@ export const DUNGEON_BOSSES: Record<DungeonBossId, Guardian> = {
   morphaz: boss('sunkentemple', 'Morphaz', 'drake', 'threshadon', [bolt('Acid Breath', 'venom', 'hex', 1.5), nova('Wing Flap', 'storm', 1.1, 5.4, 12)]),
   hazzas: boss('sunkentemple', 'Hazzas', 'drake', 'threshadon', [bolt('Acid Breath', 'venom', 'hex', 1.5, 9), nova('Wing Flap', 'storm', 1.1, 5.4, 11)]),
   hakkaravatar: boss('sunkentemple', 'Avatar of Hakkar', 'windserpent', 'threshadon', [nova('Cause Insanity', 'venom', 1.2, 6, 14), blow('Lash', 'blood', 1.6, 8), bolt('Curse of Tongues', 'venom', 'shadow', 1.3, 10)], { clip: 'Bite' }),
+  // Blackrock Depths.
+  gerstahn: boss('blackrockdepths', 'High Interrogator Gerstahn', 'pactwarlock', 'caster', [bolt('Shadow Word: Pain', 'venom', 'shadow', 1.4), nova('Psychic Scream', 'venom', 1.1, 5, 14), blow('Mana Burn', 'storm', 1.4, 11)], { ...CHOP, shot: 'shadow' }),
+  roccor: boss('blackrockdepths', 'Lord Roccor', 'rockelemental', 'big', [nova('Ground Tremor', 'earth', 1.2, 5.6, 12), bolt('Flame Shock', 'fire', 'fireball', 1.4), blow('Earth Shock', 'earth', 1.5, 10)]),
+  grebmar: boss('blackrockdepths', 'Houndmaster Grebmar', 'ironguard', 'heavy', [nova('Demoralizing Shout', 'blood', 1, 4.8, 13), blow('Pummel', 'earth', 1.5, 8), enrage('Bloodlust')], CHOP),
+  gorosh: boss('blackrockdepths', 'Gorosh the Dervish', 'orc', 'heavy', [nova('Whirlwind', 'blood', 1.4, 4.2, 9), blow('Mortal Strike', 'blood', 1.7, 10), enrage('Bloodlust')], CHOP),
+  grizzle: boss('blackrockdepths', 'Grizzle', 'diretroll', 'giant', [nova('Ground Tremor', 'earth', 1.2, 5.6, 12), nova('Cleave', 'earth', 1.4, 4, 9), enrage('Frenzy')]),
+  eviscerator: boss('blackrockdepths', 'Eviscerator', 'worgen', 'worgen', [blow('Vicious Rend', 'blood', 1.6, 8), bolt('Shadow Bolt', 'venom', 'shadow', 1.3, 11)]),
+  okthor: boss('blackrockdepths', 'Ok\'thor the Breaker', 'ogremage', 'big', [nova('Arcane Explosion', 'storm', 1.3, 5, 10), bolt('Arcane Bolt', 'storm', 'moonfire', 1.4, 7)], { shot: 'moonfire' }),
+  anubshiah: boss('blackrockdepths', 'Anub\'shiah', 'cryptfiend', 'lizard', [bolt('Shadow Bolt', 'venom', 'shadow', 1.5, 7), nova('Enveloping Web', 'venom', 1.2, 5, 12), blow('Curse of Weakness', 'venom', 1.3, 13)]),
+  hedrum: boss('blackrockdepths', 'Hedrum the Creeper', 'spider', 'wolf', [blow('Baneful Poison', 'venom', 1.6, 9), nova('Web Explosion', 'venom', 1.2, 5, 12)]),
+  loregrain: boss('blackrockdepths', 'Pyromancer Loregrain', 'taurencaster', 'caster', [bolt('Molten Blast', 'fire', 'fireball', 1.5, 7), blow('Flame Shock', 'fire', 1.5, 10)], { ...TWO, shot: 'fireball' }),
+  incendius: boss('blackrockdepths', 'Lord Incendius', 'golemling', 'shapeless', [nova('Fire Storm', 'fire', 1.3, 5.4, 11), bolt('Fiery Burst', 'fire', 'fireball', 1.4, 8), blow('Mighty Blow', 'fire', 1.6, 12)]),
+  stilgiss: boss('blackrockdepths', 'Warder Stilgiss', 'firebinder', 'caster', [bolt('Frostbolt', 'frost', 'waterbolt', 1.5, 7), nova('Frost Nova', 'frost', 1.2, 5, 12)], { ...CHOP, shot: 'waterbolt' }),
+  fineous: boss('blackrockdepths', 'Fineous Darkvire', 'ironguard', 'heavy', [blow('Holy Strike', 'storm', 1.6, 8), blow('Kick', 'earth', 1.3, 12), heal('Holy Light', 'storm', 0.1)], CHOP),
+  baelgar: boss('blackrockdepths', 'Bael\'Gar', 'moltengiant', 'giant', [nova('Magma Splash', 'fire', 1.3, 5.4, 11), call('Summon Spawn of Bael\'Gar', 'fire', 'golemling', 3, [0.6], 'Spawn of Bael\'Gar'), blow('Slam', 'fire', 1.6, 9)]),
+  angerforge: boss('blackrockdepths', 'General Angerforge', 'ironguard', 'heavy', [blow('Sundering Strike', 'earth', 1.6, 8), blow('Hamstring', 'blood', 1.3, 11), call('Call for Help', 'blood', 'ironguard', 2, [0.35], 'Anvilrage Reservist'), enrage('Enrage')], CHOP),
+  argelmach: boss('blackrockdepths', 'Golem Lord Argelmach', 'firebinder', 'caster', [bolt('Chain Lightning', 'storm', 'lightning', 1.5, 8), nova('Lightning Shield', 'storm', 1.2, 4.4, 11), blow('Shock', 'storm', 1.5, 9)], { ...TWO, shot: 'lightning' }),
+  hurley: boss('blackrockdepths', 'Hurley Blackbreath', 'ironguard', 'heavy', [nova('Flame Breath', 'fire', 1.4, 4.8, 10), blow('Strike', 'blood', 1.4, 8), enrage('Drunken Rage')], CHOP),
+  phalanx: boss('blackrockdepths', 'Phalanx', 'wargolem', 'giant', [nova('Thunderclap', 'storm', 1.3, 5.4, 11), blow('Mighty Blow', 'earth', 1.7, 9), bolt('Fireball Volley', 'fire', 'fireball', 1.3, 13)]),
+  ribbly: boss('blackrockdepths', 'Ribbly Screwspigot', 'goblin', 'goblin', [blow('Gouge', 'blood', 1.4, 8), blow('Hamstring', 'blood', 1.5, 11)], PAIR),
+  plugger: boss('blackrockdepths', 'Plugger Spazzring', 'goblin', 'goblin', [bolt('Shadow Bolt', 'venom', 'shadow', 1.4, 7), bolt('Immolate', 'fire', 'fireball', 1.4, 10), nova('Curse of Tongues', 'venom', 1, 4.8, 14)], { ...CHOP, shot: 'shadow' }),
+  flamelash: boss('blackrockdepths', 'Ambassador Flamelash', 'flamewaker', 'big', [nova('Fire Blast', 'fire', 1.4, 5, 9), call('Burning Spirits', 'fire', 'golemling', 2, [0.75, 0.4], 'Burning Spirit')]),
+  doomrel: boss('blackrockdepths', 'Doom\'rel', 'firebinder', 'caster', [nova('Shadow Bolt Volley', 'venom', 1.3, 6, 10), bolt('Immolate', 'fire', 'fireball', 1.5, 7), nova('Curse of Weakness', 'venom', 1, 5, 15)], { ...TWO, shot: 'shadow' }),
+  magmus: boss('blackrockdepths', 'Magmus', 'moltengiant', 'giant', [nova('War Stomp', 'earth', 1.3, 5.6, 11), blow('Fiery Burst', 'fire', 1.7, 8)]),
+  // Lower Blackrock Spire.
+  omokk: boss('lowerblackrock', 'Highlord Omokk', 'ogre', 'giant', [nova('War Stomp', 'earth', 1.3, 5.4, 11), blow('Knock Away', 'earth', 1.7, 9), enrage('Enrage')], { ...TWO, idle: '2H_Melee_Idle' }),
+  voshgajin: boss('lowerblackrock', 'Shadow Hunter Vosh\'gajin', 'trollhexer', 'man', [bolt('Hex', 'venom', 'hex', 1.4, 9), nova('Cleave', 'blood', 1.4, 3.8, 8), blow('Curse of Blood', 'blood', 1.4, 12)], TWO),
+  voone: boss('lowerblackrock', 'War Master Voone', 'troll', 'heavy', [bolt('Throw Axe', 'blood', 'axe', 1.4, 8), blow('Mortal Strike', 'blood', 1.7, 10), nova('Cleave', 'blood', 1.4, 3.8, 9), blow('Snap Kick', 'earth', 1.3, 13)], CHOP),
+  smolderweb: boss('lowerblackrock', 'Mother Smolderweb', 'spider', 'boar', [nova('Crystallize', 'frost', 1.2, 5.4, 12), blow('Mother\'s Milk', 'venom', 1.6, 9), call('Summon Spire Spiderling', 'venom', 'spider', 2, [0.5], 'Spire Spiderling')]),
+  urok: boss('lowerblackrock', 'Urok Doomhowl', 'ogre', 'giant', [nova('Intimidating Roar', 'blood', 1.1, 5.6, 13), blow('Rend', 'blood', 1.5, 8), blow('Strike', 'earth', 1.6, 11)], { ...TWO, idle: '2H_Melee_Idle' }),
+  zigris: boss('lowerblackrock', 'Quartermaster Zigris', 'orc', 'heavy', [bolt('Shoot', 'blood', 'bolt', 1.4, 7), nova('Stun Bomb', 'fire', 1.3, 4.6, 12), heal('Drink Healing Potion', 'water', 0.12)], { ...CHOP, shot: 'bolt' }),
+  halycon: boss('lowerblackrock', 'Halycon', 'worg', 'wolf', [blow('Rend', 'blood', 1.6, 8), blow('Thrash', 'blood', 1.5, 11)]),
+  gizrul: boss('lowerblackrock', 'Gizrul the Slavener', 'worg', 'wolf', [blow('Fatal Bite', 'blood', 1.8, 10), blow('Infected Bite', 'venom', 1.4, 7), enrage('Enrage')]),
+  // Upper Blackrock Spire.
+  emberseer: boss('upperblackrock', 'Pyroguard Emberseer', 'golemling', 'shapeless', [nova('Fire Nova', 'fire', 1.3, 5.6, 10), bolt('Pyroblast', 'fire', 'fireball', 1.8, 12), blow('Flame Buffet', 'fire', 1.4, 8)]),
+  solakar: boss('upperblackrock', 'Solakar Flamewreath', 'scalebane', 'lizard', [nova('War Stomp', 'earth', 1.3, 5.4, 11), call('Hatch Eggs', 'fire', 'blackwhelp', 3), blow('Strike', 'fire', 1.5, 8)]),
+  goraluk: boss('upperblackrock', 'Goraluk Anvilcrack', 'orc', 'heavy', [blow('Backhand', 'earth', 1.5, 9), blow('Head Crack', 'earth', 1.6, 12), blow('Strike', 'blood', 1.4, 7)], CHOP),
+  rend: boss('upperblackrock', 'Warchief Rend Blackhand', 'orc', 'heavy', [nova('Whirlwind', 'blood', 1.4, 4.4, 9), blow('Mortal Strike', 'blood', 1.7, 11), nova('Cleave', 'blood', 1.4, 3.8, 13), enrage('Enrage')], CHOP),
+  gyth: boss('upperblackrock', 'Gyth', 'drake', 'threshadon', [bolt('Corrosive Acid', 'venom', 'hex', 1.5, 8), nova('Freeze', 'frost', 1.2, 5.4, 13), nova('Flame Breath', 'fire', 1.4, 5, 10)]),
+  thebeast: boss('upperblackrock', 'The Beast', 'corehound', 'lizard', [nova('Flamebreak', 'fire', 1.3, 5.6, 12), charge('Berserker Charge', 'blood', 1.4), bolt('Fireball', 'fire', 'fireball', 1.4, 9), nova('Terrifying Roar', 'blood', 1.1, 5.6, 17)]),
 };
 /** Whether he's one of them. */
 export const isDungeonBoss = (g: GuardianId): g is DungeonBossId => g in DUNGEON_BOSSES;
