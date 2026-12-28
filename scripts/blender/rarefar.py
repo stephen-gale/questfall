@@ -1,7 +1,7 @@
 # The bodies WoW's missing rares needed that nothing of ours had (Steve, 2026-12-28), each from its own large WoW picture (docs/rares.md):
 #
 #   wrathguard    Vorakem Doomspeaker: a slate-lilac demon in green plate, a tall blade standing on his helm, long blades of shoulders, two pale swords, a tail
-#   tuskarr       the Crazed Indu'le Survivor: a walrus-man, all belly, straw-yellow brows, moustache and beard, two tusks, a cleaver of an axe
+#   crazedtuskarr       the Crazed Indu'le Survivor: a walrus-man, all belly, straw-yellow brows, moustache and beard, two tusks, a cleaver of an axe
 #   drakkarigolem the Zul'drak Sentinel: carved purple stone, a great hood of a crest with a skull on its brow, cold eyes, cuffed fists, slab feet
 #   voidlord      Voidhunter Yar: a shape of darkness worn like a suit by red plates rimmed in white, the head sunk in the hole of the breast  (the voidwalker's rig)
 #   observer      Collidus the Warp-Watcher: a red floating head, one great eye and six round it, a wall of teeth, lapped plates on the crown, hanging feelers  (the spore bat's rig)
@@ -59,8 +59,8 @@ def wrathguard():
     m.paint(FORM, paint, glow=[EYE, GLOW], strength=0.6)
 
 @form
-def tuskarr():
-    m = Man(KK, OUT, 'Tuskarr', leg=1.3, sh=0.42, arm=1.35, w=1.4, ak=1.4, lk=1.3, hk=1.35, fk=1.6, belly=1.75, hump=1.3, wide=1.4, fingers=3, toes=3, bend={'spine': 6, 'chest': 14, 'head': -16}); m.w_ = 1.4; tg, HP, SP, CH, HD = unpack(m)
+def crazedtuskarr():
+    m = Man(KK, OUT, 'Crazedtuskarr', leg=1.3, sh=0.42, arm=1.35, w=1.4, ak=1.4, lk=1.3, hk=1.35, fk=1.6, belly=1.75, hump=1.3, wide=1.4, fingers=3, toes=3, bend={'spine': 6, 'chest': 14, 'head': -16}); m.w_ = 1.4; tg, HP, SP, CH, HD = unpack(m)
     def sculpt(hb):      # a walrus's: a broad low skull running straight into the shoulders, two swollen cheeks of muzzle
         hb(0, 0.04, 0.03, 0.16, 1.05, 1.1, 0.9); hb(0, -0.1, -0.03, 0.12, 1.1, 1.0, 0.9); hb(0, -0.2, 0.02, 0.05, 1.3, 1, 0.8)
         for s in (1, -1): hb(0.075 * s, -0.19, -0.07, 0.085, 0.95, 1.0, 1.05)

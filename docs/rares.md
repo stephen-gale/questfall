@@ -686,7 +686,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | borean | Fumblub Gearwind | Fumblub Gearwind | gnomebot | gyrocopter | a mechagnome at the wheel of a flying machine: a long rotor, two grey engines, a red chest, a pale tail |
 | dragonblight | Scarlet Highlord Daion | Scarlet Highlord Daion | crusader | crusader | bright red plate, a pale hood |
 | dragonblight | Tukemuth | Tukemuth | mammoth | mammoth | grey wool, great ivory tusks |
-| dragonblight | Crazed Indu'le Survivor | Crazed Indu'le Survivor | magnataur | tuskarr | a tuskarr: blue-grey hide, yellow whiskers and topknot, tusks, an axe |
+| dragonblight | Crazed Indu'le Survivor | Crazed Indu'le Survivor | magnataur | crazedtuskarr | a tuskarr: blue-grey hide, yellow whiskers and topknot, tusks, an axe |
 | grizzly | Arcturis | Arcturis | bear | bear | a pale blue-green spirit |
 | grizzly | Syreian the Bonecarver | Syreian the Bonecarver | vrykul | syreian | navy leathers, a deep hood, a bone bow |
 | grizzly | Grocklar | Grocklar | frostgiant | irongiant | dark brown plates, grey-tan skin, blue runes |

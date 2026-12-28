@@ -4160,6 +4160,19 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Wooly Mammoth | 440 | 21 | 1.15 s | 6 | Northrend's mammoths: a domed head with a topknot, a ridged trunk to the ground, great curling tusks, brown fur hung in skirts over grey legs. Leave you be until attacked; a swing of the tusks, 3 m |
 | Wooly Rhino Bull | 380 | 20 | 1.05 s | 6 | The rhinos of the tundra and the basin, as WoW's: a mountain of pale fur over blue hide, the head near the ground, a great upswept horn and bony plates up the brow and neck. Hostile; a hook of the horn, 2.7 m |
 | Shoveltusk Stag | 260 | 16 | 0.95 s | 5 | The fjord's moose, as WoW's Shoveltusks: black and shaggy with pale hindquarters, a mask of bleached bone rising into broad antlers, two shovel-ended tusks. Leave you be until attacked; a toss of the head, 2.3 m |
+| Lake Frenzy | 120 | 11 | 0.7 s | 3 | The lakes' and rivers' biting fish, as WoW's frenzies: teal over orange, spiny fins like fans, a lure over an underslung jaw of teeth. In the water only: it comes for you if you wade in and gives you up once you're out (gold in the south, coral in Zangarmarsh) |
+| Ravenous Jaws | 270 | 18 | 0.9 s | 6 | The sharks off Onslaught Harbor: mauve above, white below, the hammer head with a yellow eye at each end. In the water only, as the frenzies |
+| Lagoon Eel | 170 | 13 | 0.75 s | 4 | Outland's lake eels: long and blue, a pink fin down the back (pale and shimmering in Terokkar). In the water only, as the frenzies |
+| Lion Seal | 240 | 16 | 0.95 s | 6 | The fjord's lion seals: grey and tusked, hauled up on two clawed flippers, a mane of green spines. They keep to the shore |
+| Eye of Culuthas | 300 | 20 | 1.05 s | 7 | A floating eye, as Netherstorm's Eye of Culuthas: a slate-blue lump with a crown of spikes, small eyes on stalks, a wide mouth of yellow teeth and dangling feelers (red at Death's Watch). Drifts off the ground; can't be interrupted |
+| Deranged Indu'le Villager | 260 | 17 | 0.95 s | 6 | Tuskarr of Indu'le, driven mad: a walrus on two short legs, brown and stout, long tusks under a pale moustache, a bone blade |
+| Wooly Rhino Calf | 150 | 10 | 0.85 s | 3 | The young of the rhinos (Nagrand's clefthoof the same), small beside the herd. Leave you be until attacked |
+| Mammoth Calf | 170 | 11 | 0.9 s | 3 | The mammoths' young, with stubs for tusks. Leave you be until attacked |
+| Shoveltusk Calf | 140 | 10 | 0.85 s | 3 | The shoveltusks' young. Leave you be until attacked |
+| Arctic Grizzly Cub | 130 | 10 | 0.75 s | 3 | Dragonblight's white bear cubs. Leave you be until attacked |
+| Converted Hero | 260 | 18 | 0.95 s | 7 | Icecrown's fallen champions, risen for the Scourge: a Blood Elf Paladin's red and gold, a green-lit blade |
+| Agitated Orc Spirit | 170 | 14 | 0.95 s | 4 | The restless dead of Nagrand's Ring of Blood: an Orc, blue and see-through, axe in hand |
+| Wandering Shadow | 170 | 14 | 0.85 s | 5 | A shadow with claws and no legs, dark smoke with pale eyes: Wintergrasp's, the Ghostlands' and Zul'Drak's |
 | Iron Rune Steelguard | 280 | 17 | 1.1 s | 5 | The iron dwarves, as WoW's: broad as a door in black runed plate, iron-grey skin, a great silver beard. A hammer blow, 1.4 m |
 | Iron Rune Stonecaller | 150 | 16 | 1.05 s | 4 | The iron dwarves' casters: the same broad iron body, brown-bearded, lightning in its fist. Keep about 9 m away and hurl lightning. Hitting them interrupts the cast |
 | Drakkari Warrior | 170 | 14 | 0.9 s | 4 | Zul'Drak's ice trolls, as WoW's Drakkari: hulking and stooped, long heavy arms, vivid blue skin, a blue crest, tusks, purple and teal armour, a spiked mace and a shield. A chop, 2.3 m

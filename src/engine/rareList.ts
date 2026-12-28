@@ -694,7 +694,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
   dragonblight: [
     { of: 'crusader', name: 'Scarlet Highlord Daion' },
     { of: 'mammoth', name: 'Tukemuth' },
-    { of: 'magnataur', as: 'vrykul', name: "Crazed Indu'le Survivor", plain: true, model: 'tuskarr' },
+    { of: 'magnataur', as: 'vrykul', name: "Crazed Indu'le Survivor", plain: true, model: 'crazedtuskarr' },
   ],
   grizzly: [
     { of: 'bear', name: 'Arcturis', ghost: true },

@@ -4,6 +4,7 @@
 #
 #   mammoth     a high domed head with a topknot, a ridged trunk to the ground, great curling ivory tusks, the back
 #               sloping to a low rump, brown fur in long skirts over stone-grey legs.
+#   mammothcalf the same, its tusks only just through
 #   rhino       low and vast: a mountain of pale fur over blue-grey hide, the head carried near the ground, a great
 #               upswept nose horn and a row of bony plates climbing the brow and neck, white nails.
 #   shoveltusk  a black shaggy bull moose: a long mask of bleached bone from the nose up into broad branching antlers, two
@@ -19,6 +20,8 @@ import elemkit as K
 from elemkit import V, Part, BODY, EYE, rgb, mix, ss, fbm
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 OUT, FORM = os.path.abspath(args[1]), args[2]
+CALF = FORM == 'mammothcalf'      # (WoW's calves have no tusks to speak of)
+if CALF: FORM = 'mammoth'
 assert FORM in ('mammoth', 'rhino', 'shoveltusk')
 MAM, RHI, SHO = (FORM == f for f in ('mammoth', 'rhino', 'shoveltusk'))
 rig = K.adopt(f'{args[0]}/Bull.gltf', OUT, 'Beast_Rig', 'AnimalArmature')
@@ -130,6 +133,7 @@ if MAM:
         e = hp(-0.15, 0.62 * s, 0.05); path([e, e + V((0.2 * s, 0.1, 0.02)), e + V((0.38 * s, 0.26, -0.15)), e + V((0.42 * s, 0.36, -0.5)), e + V((0.34 * s, 0.38, -0.85))], [0.12, 0.26, 0.3, 0.24, 0.05], FUR, 'Head', sides=8, flat=0.25, n0=V((s * 0.3, 1, 0)))
         b = hp(0.8, 0.4 * s, 0.05)
         P = curve([b, b + V((0.12 * s, -0.25, -0.95)), b + V((0.42 * s, -0.7, -1.95)), b + V((0.72 * s, -1.6, -2.2)), b + V((0.68 * s, -2.4, -1.6)), b + V((0.3 * s, -2.55, -0.65))], 15)
+        if CALF: P = curve([b, b + V((0.05 * s, -0.15, -0.4)), b + V((0.12 * s, -0.4, -0.75))], 15)
         path(P, [0.3, 0.33, 0.335, 0.33, 0.32, 0.31, 0.295, 0.28, 0.26, 0.235, 0.205, 0.17, 0.13, 0.08, 0.012], IVORY, 'Head', sides=8, n0=V((0.2, 0, 1)))
         for k in range(5): p = hp(0.05 + 0.13 * k, (0.55 - 0.05 * k) * s, -0.25 - 0.06 * k); K.tongue(bits, p, V((0.3 * s, 0.1, -1)), 0.7, 0.2, FUR, 'Head', bend=V((0, 0.1, -1)), bendk=0.5, sides=6, rings=4, flat=0.5, profile=lambda t: 1 - t ** 2)
     P = curve([hp(0.35, 0, 0.35), hp(0.95, 0, 0.25), hp(1.5, 0, 0.1) + V((0, -0.1, 0)), V((0, -4.45, 2.0)), V((0, -4.8, 1.55)), V((0, -5.3, 1.4)), V((0, -5.7, 1.6)), V((0, -5.85, 1.95))], 24)
@@ -225,4 +229,4 @@ def paint(P):
     return col
 K.save_tex(paint(K.bake(parts)), f'{OUT}/{FORM}_texture.png')
 K.materials(FORM, parts, f'{OUT}/{FORM}_texture.png', {'': ([i for i in range(1, 16) if i != EYE], 0, None), '_glow': ([EYE], 0.3, None)})
-K.strip_attrs(parts); K.export([K.join(parts, FORM.capitalize())], FORM)
+K.strip_attrs(parts); K.export([K.join(parts, FORM.capitalize())], 'mammothcalf' if CALF else FORM)

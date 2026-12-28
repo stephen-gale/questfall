@@ -7,6 +7,9 @@
 + borer 12 82,52 Marauding Crust Burster, Crust Burster | 1 82,53 86,49 82,48 78,54 81,55
 + borer 11 79,87 Marauding Crust Burster | 1 80,87 78,81 82,91 84,87 76,89
 = broken 28 16,78 Dreghood Brute, Dreghood Geomancer
++ crusader 38 97,105 Unyielding Footman, Unyielding Sorcerer | 1 97,105 94,109 98,99 102,107 92,104
+= crusader 17 92,111 Unyielding Footman, Unyielding Knight
++ crusader 4 96,116 Unyielding Knight | 1 95,116
 + dreadlord 3 120,76 Dreadcaller | 0 120,78 116,75
 + dreadlord 3 114,46 Dreadcaller | 0 112,46 118,45
 = felguard 28 128,73 Wrathguard, Fel Handler
@@ -23,32 +26,35 @@
 + felhound 10 130,55 Netherhound | 0 131,54 128,61 125,53 135,54 128,51
 + felhound 9 130,72 Netherhound | 0 131,73 130,67 126,76 126,71 131,77
 = felorc 68 104,65 Bonechewer Scavenger, Bonechewer Evoker
+= felorc 65 120,96 Bleeding Hollow Grunt, Bleeding Hollow Peon
 = felorc 52 91,66 Shattered Hand Grunt, Bonechewer Scavenger
-= felorccaster 52 119,97 Bleeding Hollow Grunt, Bleeding Hollow Necrolyte
 + felorc 32 77,56 Shattered Hand Guard, Shattered Hand Mage | 2 76,55 81,60 76,51 78,58 73,55
 = felorc 31 83,69 Shattered Hand Grunt, Shattered Hand Captain
 = felorc 31 75,80 Shattered Hand Guard, Shattered Hand Berserker
 = felorc 26 72,98 Shattered Hand Guard, Shattered Hand Berserker
 = felorccaster 20 108,25 Felblood Initiate
-= felorc 16 124,91 Bleeding Hollow Grunt, Bleeding Hollow Tormentor
+= felorc 19 124,91 Bleeding Hollow Grunt, Bleeding Hollow Peon
+= felorc 16 122,103 Bleeding Hollow Peon, Bleeding Hollow Necrolyte
+= felorc 13 112,99 Bleeding Hollow Peon, Bleeding Hollow Grunt
 = felorc 12 97,63 Bonechewer Scavenger, Bonechewer Evoker
-= felorccaster 11 122,103 Bleeding Hollow Necrolyte, Bleeding Hollow Grunt
 = felorc 10 71,90 Shattered Hand Guard, Shattered Hand Berserker
 = felorc 6 89,54 Bonechewer Scavenger, Bonechewer Evoker
 = felorc 5 111,69 Bonechewer Scavenger, Bonechewer Evoker
 + felorc 5 119,59 Bonechewer Scavenger, Bonechewer Evoker | 0 119,59 116,59
-= felorc 5 113,98 Bleeding Hollow Grunt, Bleeding Hollow Tormentor
 = felorc 4 88,75 Bonechewer Mutant, Bonechewer Scavenger
 = felorccaster 3 81,63 Shattered Hand Captain, Shattered Hand Neophyte
++ ganarg 54 131,15 Gan'arg Peon | 3 131,15 131,21 130,9 134,18 128,19
 = ganarg 32 92,36 Gan'arg Sapper, Gan'arg Servant
 + ganarg 20 95,83 Gan'arg Sapper | 1 94,83 97,81 90,82 94,86 97,83
 + ganarg 17 116,39 Gan'arg Servant | 1 116,38 111,39 117,35 116,41
 = ganarg 14 103,39 Gan'arg Servant
-+ imp 16 119,75 Flamewaker Imp | 0 120,75 115,77 123,76 117,72 117,77
+= ganarg 10 130,23 Gan'arg Peon
+= ganarg 3 131,8 Gan'arg Peon
++ imp 27 119,75 Heckling Fel Sprite, Flamewaker Imp | 0 119,74 124,76 114,77 120,71 120,77
++ imp 26 112,46 Heckling Fel Sprite, Flamewaker Imp | 0 112,45 117,44 108,48 107,46 115,44
 + imp 15 104,23 Incandescent Fel Spark | 3 104,21 100,26 106,26 100,18 107,21
 + imp 14 116,20 Incandescent Fel Spark | 3 115,21 121,22 110,19 119,18 112,22
-+ imp 13 116,46 Flamewaker Imp | 0 115,44 121,44 110,44 111,47 119,46
-= imp 3 108,47 Flamewaker Imp
+= imp 6 120,45 Heckling Fel Sprite, Flamewaker Imp
 + infernal 25 120,76 Infernal Warbringer | 0 119,76 120,70 115,79 116,72 123,78
 + infernal 15 114,46 Infernal Warbringer | 0 113,44 111,49 118,47 108,44 118,43
 = infernal 3 107,47 Infernal Warbringer
@@ -61,6 +67,7 @@
 = rockflayer 7 66,85 Stonescythe Alpha, Stonescythe Ambusher
 = rockflayer 5 55,90 Stonescythe Alpha, Stonescythe Whelp
 = rockflayer 3 55,77 Stonescythe Whelp, Stonescythe Alpha
++ shivarra 3 129,74 Doomwhisperer | 0 128,72 129,77
 + succubus 11 113,38 Sister of Grief | 1 113,37 110,38 114,34 114,40 116,38
 + succubus 9 92,35 Sister of Grief, Maiden of Pain | 1 91,33 89,38 93,36 92,30 90,35
 + succubus 6 72,38 Mistress of Doom | 3 72,38 70,36
@@ -70,30 +77,43 @@
 = terrorfiend 6 70,36 Terrorfiend
 = voidwalker 14 83,112 Rogue Voidwalker, Uncontrolled Voidwalker
 = voidwalker 4 74,114 Rogue Voidwalker, Uncontrolled Voidwalker
++ voidwraith 17 139,89 Collapsing Voidwalker, Vacillating Voidcaller | 2 139,90 137,83 139,94 136,87 140,86
++ voidwraith 10 141,100 Collapsing Voidwalker, Vacillating Voidcaller | 2 141,99 141,104 141,95 139,98
 
 @zangarmarsh
 = bogstrok 28 15,75 Bogstrok Clacker
 = bogstrok 11 26,56 Bogstrok Razorclaw, Bogstrok Crusher
 = bogstrok 3 33,60 Bogstrok Crusher, Bogstrok Clacker
 = bogstrok 3 32,49 Bogstrok Crusher
++ broken 11 117,100 Dreghood Drudge | 1 117,100 112,97 122,100 112,102 119,103
++ broken 9 133,110 Dreghood Drudge | 1 134,110 138,114 130,106 130,109 132,112
++ broken 7 130,121 Dreghood Drudge | 1 130,120 135,123 129,115 128,123
++ eel 24 140,102 Umbrafen Eel | 0 139,102 134,102 142,107 137,97 144,100
++ eel 24 106,92 Lagoon Eel | 1 106,92 111,88 106,86 100,92 106,97
++ frenzy 71 100,56 Mudfin Frenzy | 2 100,55 97,50 96,60 106,56 103,51
++ frenzy 70 78,61 Mudfin Frenzy | 2 77,60 76,54 73,63 82,57 78,65
 = lostone 45 37,32 Daggerfen Muckdweller, Daggerfen Assassin
 = lostone 26 157,123 Umbrafen Oracle, Umbrafen Seer
 = lostone 25 76,91 Feralfen Hunter, Feralfen Druid
++ lostone 18 41,59 Wrekt Slave | 1 42,59 38,53 40,63 38,59 41,54
++ lostone 15 116,59 Wrekt Slave | 1 115,58 121,59 112,62 114,55 115,62
 = lostone 14 86,92 Feralfen Hunter, Feralfen Mystic
 = lostone 9 158,132 Umbrafen Oracle, Umbrafen Seer
-= naga 44 115,59 Bloodscale Overseer, Bloodscale Wavecaller
-= naga 41 40,58 Bloodscale Slavedriver, Bloodscale Enchantress
-= naga 26 113,99 Darkcrest Taskmaster, Darkcrest Siren
++ lostone 7 110,51 Wrekt Slave | 1 109,51 109,54 111,48 107,52
+= lostone 5 41,66 Wrekt Slave
+= lostone 4 42,52 Wrekt Slave
+= naga 45 115,59 Bloodscale Overseer, Bloodscale Wavecaller
+= naga 42 40,58 Bloodscale Slavedriver, Bloodscale Enchantress
+= naga 27 114,98 Darkcrest Taskmaster, Darkcrest Siren
 = naga 24 132,112 Darkcrest Sorceress, Darkcrest Slaver
-= naga 14 132,122 Darkcrest Slaver, Darkcrest Sorceress
+= naga 15 132,122 Darkcrest Slaver, Darkcrest Sorceress
 = naga 12 42,65 Bloodscale Slavedriver, Bloodscale Enchantress
 = naga 12 110,52 Bloodscale Overseer, Bloodscale Wavecaller
 = naga 11 41,51 Bloodscale Slavedriver, Bloodscale Enchantress
-= naga 4 117,93 Darkcrest Taskmaster, Darkcrest Siren
+= nagacaster 7 118,102 Darkcrest Siren, Darkcrest Taskmaster
 = naga 4 139,115 Darkcrest Slaver, Darkcrest Sorceress
 = naga 4 137,105 Darkcrest Slaver, Darkcrest Sorceress
 = naga 4 121,59 Bloodscale Overseer, Bloodscale Sentry
-= nagacaster 3 121,102 Darkcrest Siren, Darkcrest Taskmaster
 = naga 3 34,62 Bloodscale Slavedriver, Bloodscale Enchantress
 = ogre 31 24,7 Ango'rosh Mauler, Ango'rosh Shadowmage
 = ogre 27 56,41 Ango'rosh Ogre, Ango'rosh Shaman
@@ -138,13 +158,21 @@
 = auchenaipriest 25 81,107 Auchenai Doomsayer, Auchenai Death-Speaker
 = auchenai 15 48,116 Auchenai Initiate, Auchenai Death-Speaker
 + auchenaipriest 6 48,105 Auchenai Death-Speaker, Auchenai Initiate | 1 49,104 45,108
-= bloodelfcaster 31 137,58 Firewing Bloodwarder, Firewing Defender
-= bloodelfcaster 7 131,59 Firewing Bloodwarder
+= bloodelfcaster 57 136,59 Firewing Bloodwarder, Firewing Warlock
+= bloodelfcaster 4 129,58 Firewing Bloodwarder
 + brokenseer 14 91,48 Wrekt Seer, Wrekt Warrior | 0 88,47 92,51 93,45 89,43 88,50
++ eel 17 59,16 Shimmerscale Eel | 0 58,14 64,20 58,20 60,17 56,17
++ eel 7 55,8 Shimmerscale Eel | 0 54,6 55,11 51,5
 = etherealcaster 34 79,87 Ethereal Plunderer, Ethereal Nethermancer
 = etherealcaster 3 86,87 Ethereal Arcanist
-= felorc 30 122,85 Bonechewer Backbreaker, Bonechewer Devastator
++ felguard 3 157,134 Illidari Shocktrooper | 3 155,133 158,134
+= felorc 41 123,84 Bonechewer Backbreaker, Bonechewer Devastator
+= felorc 6 116,83 Warped Peon, Bonechewer Devastator
+= felorc 6 129,83 Warped Peon, Bonechewer Backbreaker
 + fungalgiant 15 19,13 Marsh Lurker, Sporelok | 0 18,12 23,9 20,14 16,13
++ lostone 16 94,47 Tuurem Scavenger, Tuurem Hunter | 0 93,46 89,40 95,51 98,46 89,45
+= lostone 8 90,53 Tuurem Scavenger, Tuurem Hunter
+= lostone 5 86,44 Tuurem Scavenger, Tuurem Hunter
 + brute 16 84,114 Broken Skeleton | 2 84,113 78,109 78,113 87,110 84,117
 + brute 10 87,104 Broken Skeleton | 2 86,103 83,98 88,107 89,104 87,101
 + brute 8 60,124 Broken Skeleton | 2 59,125 53,122 62,120 56,128
@@ -155,8 +183,12 @@
 = ogre 6 30,14 Gordunni Back-Breaker, Gordunni Head-Splitter
 = pactwarlock 42 38,82 Cabal Skirmisher, Cabal Abjurist
 + pactwarlock 41 59,92 Cabal Skirmisher, Cabal Spell-weaver | 0 58,92 64,91 55,87 61,88 55,95
++ pactwarlock 36 58,64 Shadowy Summoner, Shadowy Executioner | 1 57,64 51,64 62,64 60,68 57,60
+= pactwarlock 3 62,61 Shadowy Summoner
++ rockflayer 1 67,78 Bone Crawler | 2 67,77
 + treant 10 90,111 Infested Root-Walker, Rotting Forest-Rager | 2 89,110 90,105 89,115 92,107 87,114
 + treant 10 89,95 Infested Root-Walker, Rotting Forest-Rager | 2 88,94 89,100 86,90 87,98 87,96
++ zombie 12 68,121 Vengeful Husk | 3 66,121 68,125 64,118 70,120 67,118
 
 @nagrand
 + airelemental 5 112,83 Dust Howler | 0 110,85 109,79 115,82
@@ -193,9 +225,11 @@
 = ogre 3 159,77 Boulderfist Crusher
 + ooze 8 76,51 Muck Spawn | 2 75,52 75,57 75,48 78,49
 + ooze 7 66,43 Muck Spawn | 2 65,41 66,47 64,44 67,40
++ orcspirit 23 30,79 Agitated Orc Spirit | 3 30,80 31,75 31,83 28,76 32,78
 = pactwarlock 52 138,111 Kil'sorrow Deathsworn, Kil'sorrow Cultist
 = pactwarlock 10 145,111 Kil'sorrow Deathsworn, Kil'sorrow Cultist
 + pactwarlock 6 52,105 Kil'sorrow Ritualist | 3 52,104 52,107
++ rhinocalf 4 80,105 Clefthoof Calf | 0 79,104
 = voidwalker 12 61,87 Voidspawn
 + voidwalker 11 45,91 Voidspawn | 2 45,91 41,94 50,88 41,89 44,96
 = voidwalker 10 55,108 Voidspawn
@@ -212,13 +246,19 @@
 = arakkoamage 9 113,105 Vekh'nir Stormcaller
 = arakkoamage 8 38,31 Grishna Harbinger, Grishna Scorncrow
 = arakkoamage 3 39,15 Grishna Harbinger, Grishna Scorncrow
++ beholder 3 88,84 Death's Watch | 2 87,82 92,86
 + blackwhelp 7 22,45 Wyrmcult Blackwhelp | 2 22,44 18,45 25,42 21,47
++ chimaera 9 66,101 Bladewing Bloodletter | 0 66,101 61,98 72,101 69,104 65,104
++ chimaera 9 64,88 Bladewing Bloodletter | 0 63,88 60,83 68,85 62,93 68,89
 = ethereal 50 68,17 Bash'ir Arcanist, Unbound Ethereal
 + ethereal 22 103,57 Razaani Raider, Razaani Nexus Stalker | 2 102,57 101,52 99,62 106,56 105,59
 = ethereal 10 69,10 Bash'ir Spell-Thief, Unbound Ethereal
 = etherealcaster 3 109,54 Razaani Nexus Stalker, Razaani Raider
++ felguard 17 96,94 Death's Might | 2 95,94 94,88 97,98 98,94 95,90
 = felguard 9 118,54 Anger Guard
+- felguard 9 92,83 Death's Might
 + felguard 5 33,51 Wrath Corruptor | 3 32,51
+- felguard 4 78,86 Death's Might
 + ganarg 12 20,62 Gan'arg Underling | 3 19,61 20,59 22,62
 + ganarg 9 122,52 Doomforge Engineer, Doomforge Attendant | 2 121,52 119,56 120,49 123,54
 + imp 12 114,23 Scorch Imp | 1 113,22 118,18 114,28 112,18 116,25
@@ -230,32 +270,35 @@
 + moarg 7 23,58 Furnace Guard, Mo'arg Tormenter | 3 23,57 21,52 21,63 20,60
 + moarg 6 32,51 Furnace Guard, Mo'arg Extractor | 3 32,50 33,52
 = ogre 27 54,110 Bloodmaul Skirmisher, Bloodmaul Geomancer
-= ogre 24 100,23 Bladespire Enforcer, Bladespire Battlemage
+= ogre 26 100,23 Bladespire Enforcer, Bladespire Battlemage
 = ogre 19 79,29 Bloodmaul Mauler, Bloodmaul Warlock
+= ogre 19 42,75 Bladespire Brute, Bladespire Shaman
 + ogre 19 18,25 Boulder'mok Brute, Boulder'mok Shaman | 2 17,24 19,20 20,23 16,28 15,23
 = ogre 18 78,41 Bloodmaul Mauler, Bloodmaul Taskmaster
-+ ogre 18 43,75 Bladespire Brute, Bladespire Shaman | 0 41,75 36,76 46,78 45,70 39,70
 = ogre 17 82,79 Bladespire Crusher, Bladespire Mystic
-+ ogre 13 52,93 Bloodmaul Skirmisher, Bloodmaul Geomancer | 0 50,92 54,87 49,97 55,94 49,89
-+ ogre 13 47,64 Bladespire Brute, Bladespire Cook | 0 46,64 40,62 46,69 49,65 47,61
+= ogre 15 44,119 Bloodmaul Drudger, Bloodmaul Brute
+- ogre 15 46,64 Bladespire Brute, Bladespire Cook
+- ogre 13 52,93 Bloodmaul Skirmisher, Bloodmaul Geomancer
++ ogre 12 57,70 Bladespire Brute, Bladespire Shaman | 0 56,70 54,76 60,68 56,66 55,72
 + ogre 12 112,104 Dullgrom Dredger | 0 111,104 117,103 109,109 111,100 115,106
-+ ogre 11 57,70 Bladespire Brute, Bladespire Shaman | 0 56,70 54,76 60,68 56,66 55,72
-= ogre 10 46,116 Bloodmaul Brute, Bloodmaul Brewmaster
++ ogre 8 37,68 Bladespire Sober Defender, Bladespire Brute | 0 37,66 36,71
+= ogre 7 44,106 Bloodmaul Skirmisher, Bloodmaul Geomancer
+- ogre 7 48,83 Bladespire Brute, Bladespire Sober Defender
 = ogre 7 103,31 Bladespire Enforcer, Bladespire Battlemage
-= ogre 6 43,105 Bloodmaul Skirmisher
-- ogre 6 54,84 Bloodmaul Skirmisher, Bloodmaul Brewmaster
 - ogre 5 74,45 Bloodmaul Mauler, Bloodmaul Warlock
 = ogre 5 92,22 Bladespire Enforcer
 = ogre 4 55,103 Bloodmaul Skirmisher, Bloodmaul Geomancer
-= ogre 4 47,81 Bladespire Brute
-= ogre 4 37,69 Bladespire Brute, Bladespire Shaman
+- ogre 4 55,83 Bloodmaul Skirmisher, Bloodmaul Brewmaster
+- ogre 3 48,73 Bladespire Brute
++ pactwarlock 5 117,32 Fel Corrupter | 1 118,34 112,33 120,29
+- pactwarlock 3 108,42 Fel Corrupter
 = rockflayer 31 111,8 Apexis Flayer
 = rockflayer 26 97,9 Apexis Flayer
 + rockflayer 24 20,75 Apexis Flayer | 3 19,74 15,71 18,80 24,77 23,73
-+ rockflayer 22 15,90 Apexis Flayer | 3 14,90 12,85 18,87 16,95 10,93
+- rockflayer 22 15,90 Apexis Flayer
 = rockflayer 19 84,10 Apexis Flayer
 + rockflayer 14 88,106 Crystal Flayer | 1 88,105 93,108 83,104 85,109 86,102
-+ rockflayer 9 100,108 Crystal Flayer | 1 100,108 95,110 103,104 104,109 97,106
+- rockflayer 9 100,108 Crystal Flayer
 = rockflayer 8 18,68 Apexis Flayer
 = rockflayer 7 18,83 Apexis Flayer
 = rockflayer 7 118,8 Apexis Flayer
@@ -263,19 +306,31 @@
 + rockflayer 5 11,99 Apexis Flayer | 3 11,99 9,100
 - rockflayer 3 20,94 Apexis Flayer
 + serpent 8 106,96 Scalewing Serpent | 1 106,95 107,101 105,92 106,97
++ spiderlurker 5 67,117 Cavern Crawler | 0 66,116
++ spiderlurker 5 32,118 Cavern Crawler | 0 32,119 33,114 31,121
 = terrorfiend 13 103,58 Fiendling Flesh Beast
 = terrorfiend 9 13,117 Fear Fiend
 = terrorfiend 3 14,108 Fear Fiend
-+ treant 7 19,37 Raven's Wood Leafbeard, Outraged Raven's Wood Sapling | 2 19,38 15,34 15,40 24,35
-+ treant 7 31,33 Raven's Wood Leafbeard | 2 30,33 36,34 26,34 30,29
++ treant 11 21,35 Raven's Wood Leafbeard, Outraged Raven's Wood Sapling | 2 20,35 26,32 15,34 20,38 24,35
++ treant 7 32,33 Raven's Wood Leafbeard, Raven's Wood Stonebark | 2 33,32 35,28 29,36 30,29
++ warpstalker 4 102,67 Ridgespine Stalker | 1 100,66 102,70
 + windroc 10 129,106 Vekh'nir Dreadhawk | 0 128,106 129,103 130,105
 + windroc 8 33,35 Dire Raven | 2 32,34 38,34 27,36 34,33
++ woodbandit 26 87,45 Wyrmcult Poacher, Wyrmcult Hewer | 1 86,44 81,48 89,41 86,49 90,43
++ woodbandit 19 21,42 Wyrmcult Zealot, Wyrmcult Scout | 2 21,42 20,47 17,39 23,39 24,42
++ woodbandit 19 93,58 Wyrmcult Poacher, Wyrmcult Hewer | 1 93,57 88,55 94,61 91,54 96,56
++ woodbandit 15 95,33 Wyrmcult Hewer, Wyrmcult Poacher | 1 95,33 99,34 90,33 94,36 93,29
++ woodbandit 15 55,41 Wyrmcult Hewer, Wyrmcult Poacher | 1 55,40 58,44 50,39 57,41
+= woodbandit 6 83,52 Wyrmcult Poacher, Wyrmcult Hewer
++ woodbandit 6 98,46 Wyrmcult Poacher, Wyrmcult Hewer | 1 97,45
 
 @netherstorm
 = apparition 33 109,138 Severed Spirit, Severed Defender
 + apparition 29 41,81 Disembodied Vindicator, Disembodied Protector | 1 40,80 38,85 42,74 46,80 35,80
 = apparition 24 111,127 Tormented Soul, Severed Spirit
 = apparition 12 48,82 Disembodied Vindicator, Disembodied Protector
++ beholder 6 97,25 Eye of Culuthas | 3 98,25 93,22 100,22
++ beholder 3 88,29 Eye of Culuthas | 3 87,27 90,29
 = bloodelfcaster 66 25,112 Sunfury Geologist, Sunfury Bloodwarder
 = bloodelfcaster 52 13,113 Sunfury Geologist, Sunfury Warp-Engineer
 = bloodelfcaster 35 19,103 Sunfury Magister, Sunfury Bloodwarder
@@ -285,7 +340,7 @@
 + bloodelfcaster 30 30,57 Sunfury Nethermancer, Sunfury Blood Knight | 3 29,57 35,57 24,60 23,54 28,51
 = bloodelfcaster 17 92,132 Sunfury Researcher, Sunfury Arcanist
 = bloodelfcaster 14 10,105 Sunfury Warp-Engineer, Sunfury Bloodwarder
-- bloodelfcaster 12 21,55 Sunfury Nethermancer, Sunfury Blood Knight
++ bloodelfcaster 12 21,55 Sunfury Nethermancer, Sunfury Blood Knight | 3 18,55 25,50 23,60 23,55 21,58
 = bloodelf 11 113,103 Sunfury Bowman, Sunfury Centurion
 = bloodelfcaster 8 76,128 Sunfury Arcanist, Sunfury Arch Mage
 = bloodelfcaster 6 27,101 Sunfury Bloodwarder, Sunfury Magister
@@ -295,19 +350,19 @@
 = bloodelfcaster 3 91,139 Sunfury Arch Mage, Sunfury Researcher
 = bloodelf 3 99,103 Sunfury Bowman
 + doomguard 4 66,114 Felblade Doomguard | 1 64,112 64,117
-- doomguard 3 56,111 Felblade Doomguard
++ doomguard 3 56,111 Felblade Doomguard | 1 56,112 53,110
 = ethereal 52 33,120 Zaxxis Stalker, Zaxxis Raider
 = etherealcaster 30 98,61 Ethereum Nexus-Stalker, Ethereum Archon
+= ethereal 22 103,50 Ethereum Shocktrooper, Ethereum Assassin
 + etherealcaster 19 126,43 Ethereum Nullifier, Ethereum Avenger | 3 124,44 130,42 124,39 120,44 124,48
 + ethereal 19 132,67 Ethereum Avenger, Ethereum Jailor | 3 131,67 133,61 128,71 136,69 136,64
 = etherealcaster 18 104,72 Ethereum Nullifier, Ethereum Avenger
 + ethereal 15 121,74 Ethereum Nullifier, Ethereum Avenger | 3 120,74 125,70 115,73 125,75 118,77
-= ethereal 14 103,51 Ethereum Assassin, Ethereum Researcher
 = ethereal 13 25,126 Zaxxis Stalker, Zaxxis Raider
 = ethereal 10 130,50 Ethereum Jailor, Ethereum Avenger
-- etherealcaster 6 116,41 Ethereum Nullifier
++ etherealcaster 6 116,41 Ethereum Nullifier | 3 116,41 116,45 118,39
 = ethereal 4 133,59 Ethereum Avenger, Ethereum Jailor
-- etherealcaster 3 98,44 Ethereum Nullifier, Ethereum Avenger
++ etherealcaster 3 98,44 Ethereum Nullifier, Ethereum Avenger | 3 97,43 99,43
 = ethereal 3 38,116 Zaxxis Stalker, Zaxxis Raider
 + felguard 15 57,29 Wrathbringer, Terrorguard Protector | 2 57,28 51,28 63,27 57,33 60,30
 + felguard 12 60,21 Wrathbringer | 2 59,19 62,25 54,22 64,20 56,19
@@ -315,17 +370,20 @@
 + felguard 11 54,38 Terrorguard Protector | 2 52,37 48,34 57,36 48,39 55,39
 + felguard 4 51,20 Wrathbringer | 2 50,18 53,19
 = felguard 3 49,32 Terrorguard Protector
++ fleshbeast 3 112,61 Fleshfiend | 3 111,62 110,56
 = ganarg 26 52,37 Gan'arg Mekgineer
 = ganarg 25 85,90 Gan'arg Engineer
 + ganarg 14 25,60 Gan'arg Warp-Tinker | 2 24,60 29,62 19,58 28,56 24,55
 + ganarg 13 62,113 Artifact Seeker | 1 61,113 56,110 65,116 64,111 60,110
 = ganarg 4 91,95 Gan'arg Engineer
 = ganarg 4 85,82 Gan'arg Engineer
-= moarg 20 61,25 Cyber-Rage Forgelord
+= ganarg 3 84,100 Warp-Gate Engineer
+= moarg 22 61,25 Cyber-Rage Forgelord, Ironspine Forgelord
 + moarg 8 85,85 Mo'arg Doomsmith | 2 85,85 82,89 88,90 86,79
 + moarg 8 24,57 Mo'arg Warp-Master | 3 23,56 24,61 27,56 22,53
+= moarg 3 55,22 Cyber-Rage Forgelord, Ironspine Forgelord
 + moth 6 79,82 Shimmerwing Moth | 2 80,82 74,80 77,83
-+ netherdrake 14 144,56 Nether Drake | 2 143,56 143,50 140,60 144,60 147,54
++ netherdrake 17 144,55 Nether Drake, Nether Dragon | 2 143,56 143,50 140,60 144,60 147,54
 + rockelemental 8 45,122 Sundered Rumbler | 1 45,120 40,122 48,123 48,120
 + rockelemental 6 55,123 Sundered Rumbler | 1 55,122 60,120 51,123
 + rockflayer 14 26,89 Shaleskin Flayer | 1 25,88 21,85 25,94 25,84 29,91
@@ -335,6 +393,10 @@
 = rockflayer 6 31,95 Shaleskin Flayer
 + rockflayer 4 53,101 Shaleskin Flayer | 1 53,101 56,96
 = rockflayer 3 53,118 Shaleskin Flayer
++ shivarra 4 62,26 Wrath Priestess | 2 61,25 57,23
++ shivarra 3 32,61 Daughter of Destiny | 3 31,62 34,59
++ phantommage 17 112,130 Tormented Citizen, Kirin'Var Apprentice | 1 112,131 109,124 113,127 110,134 109,127
+= phantommage 5 115,125 Tormented Citizen
 + talbuk 16 59,52 Talbuk Doe, Talbuk Sire | 2 59,50 60,56 54,53 62,47
 + talbuk 14 76,37 Talbuk Doe, Talbuk Sire | 2 75,36 74,30 75,42 77,31 77,41
 = voidwraith 14 112,56 Unstable Voidwraith, Voidshrieker
@@ -348,38 +410,47 @@
 - voidwraith 3 42,122 Warp Aberration
 
 @shadowmoon
++ airelemental 6 122,34 Enraged Air Spirit | 3 121,34 116,32 125,31
++ airelemental 5 108,87 Enraged Air Spirit | 3 106,88 113,87 103,85
 + arakkoa 24 65,81 Dark Conclave Talonite, Dark Conclave Scorncrow | 0 64,80 63,75 70,80 61,85 60,79
 + arakkoa 19 50,37 Dark Conclave Shadowmancer, Dark Conclave Hawkeye | 0 50,37 55,35 44,36 50,33 46,34
 = arakkoa 7 56,34 Dark Conclave Shadowmancer, Dark Conclave Hawkeye
 = arakkoa 6 61,86 Dark Conclave Ritualist, Dark Conclave Talonite
++ blackdrakonid 4 121,50 Shadowsworn Drakonid | 3 122,51 125,46
 = bloodelf 69 85,95 Eclipsion Soldier, Eclipsion Spellbinder
 = bloodelf 50 71,98 Eclipsion Centurion, Eclipsion Archmage
 = bloodelf 42 83,86 Eclipsion Soldier, Eclipsion Dragonhawk
 + bloodelfcaster 35 119,65 Sunfury Eradicator, Seasoned Magister | 0 119,64 125,64 116,59 119,69 116,66
 - bloodelf 14 128,68 Sunfury Warlock, Sunfury Eradicator
 = bloodelf 11 75,91 Eclipsion Dragonhawk, Eclipsion Centurion
+= bloodelf 11 85,104 Eclipsion Cavalier, Illidari Watcher
 = bloodelfcaster 8 119,72 Sunfury Eradicator, Sunfury Blood Lord
-= bloodelf 8 86,103 Eclipsion Cavalier
 = bloodelf 6 73,103 Eclipsion Dragonhawk, Eclipsion Centurion
 = bloodelf 3 65,99 Eclipsion Dragonhawk
 + borer 10 123,127 Nethermine Burster | 3 122,128 118,124 122,124 126,130 120,127
+= broken 90 98,47 Ashtongue Worker, Ashtongue Shaman
 = broken 42 113,130 Murkblood Miner
-= broken 35 132,126 Murkblood Miner, Crazed Murkblood Miner
-= brokenseer 31 97,45 Ashtongue Shaman, Ashtongue Warrior
-= broken 25 122,121 Murkblood Miner, Crazed Murkblood Miner
-+ broken 10 133,134 Crazed Murkblood Miner, Murkblood Miner | 3 131,133 134,132
-= broken 9 104,44 Ashtongue Warrior, Ashtongue Shaman
-= broken 8 90,45 Ashtongue Warrior, Ashtongue Shaman
+= broken 38 133,128 Murkblood Miner, Crazed Murkblood Miner
+= broken 27 124,121 Murkblood Miner, Murkblood Overseer
+= broken 25 91,49 Ashtongue Worker, Ashtongue Warrior
+= broken 14 104,47 Ashtongue Worker, Ashtongue Shaman
+- broken 7 132,134 Crazed Murkblood Miner, Murkblood Miner
+= broken 7 93,41 Ashtongue Warrior, Ashtongue Worker
+= broken 7 117,121 Murkblood Miner
 - broken 6 96,66 Ashtongue Deathsworn
++ chimaera 1 39,54 Vilewing Chimaera | 0 39,53
 = demonhunter 44 125,72 Demon Hunter Initiate, Demon Hunter Supplicant
 = demonhunter 9 124,61 Illidari Ravager, Demon Hunter Initiate
 + demonhunter 6 32,67 Illidari Shadowstalker | 2 31,66 36,69 27,69
 + dreadlord 3 96,66 Dreadwarden | 3 97,65 94,63
++ elekk 6 96,46 Elekk Demolisher | 2 95,46 93,42 100,46
++ felguard 19 35,78 Illidari Shocktrooper, Illidari Painlasher | 2 35,76 34,82 37,71 30,73 31,78
 = felguard 17 96,66 Illidari Agonizer, Illidari Jailor
+- felguard 15 36,68 Illidari Shocktrooper, Illidari Painlasher
 + felguard 11 19,51 Terrormaster | 0 19,50 14,50 18,46 19,54 16,53
 - felguard 5 97,46 Illidari Overseer
 - felguard 4 126,67 Spellbound Terrorguard
-- felguard 3 35,69 Illidari Painlasher
+- felguard 3 43,67 Illidari Shocktrooper
 - felguard 3 21,39 Terrormaster
 = felorc 81 124,48 Shadowmoon Slayer, Shadowmoon Darkweaver
 = felorccaster 26 33,36 Shadowmoon Zealot, Shadowmoon Scout
@@ -398,6 +469,9 @@
 = ganarg 27 49,22 Gan'arg Technician
 = ganarg 8 55,20 Gan'arg Technician
 = ganarg 4 31,16 Gan'arg Technician
+- ganarg 3 49,54 Deathforge Tinkerer
++ golemling 6 80,76 Enraged Fire Spirit | 2 79,76 84,79 76,72
++ golemling 6 78,48 Enraged Fire Spirit | 2 77,48 77,43 80,45
 + imp 6 57,47 Deathforge Imp | 0 56,47 53,51 59,43
 = infernal 37 17,49 Wrathwalker, Deathforged Infernal
 = infernal 26 54,68 Infernal Attacker
@@ -421,13 +495,18 @@
 = naga 4 75,32 Coilskar Defender, Coilskar Siren
 + netherray 11 122,97 Netherskate | 3 121,96 116,100 126,96 118,94 121,100
 = netherray 6 113,97 Netherskate
+= orc 60 115,128 Dragonmaw Peon, Dragonmaw Enforcer
 = orc 56 122,87 Dragonmaw Wrangler, Dragonmaw Shaman
-+ orc 26 116,130 Dragonmaw Enforcer, Dragonmaw Pitfighter | 3 116,129 110,129 113,127 111,132 117,132
++ orc 33 124,120 Dragonmaw Peon, Dragonmaw Skybreaker | 2 123,120 129,119 121,125 118,121 121,116
++ orc 29 141,125 Dragonmaw Peon, Dragonmaw Skybreaker | 2 140,125 134,123 143,130 144,122 137,130
++ orc 22 126,134 Dragonmaw Peon, Dragonmaw Ascendant | 2 125,133 130,136 119,134 121,129 124,137
+= orc 16 133,122 Dragonmaw Peon
++ orc 11 110,121 Dragonmaw Peon | 2 110,121 117,118 107,121 109,119
+- orc 8 114,135 Dragonmaw Peon, Dragonmaw Ascendant
 = orccaster 7 128,90 Dragonmaw Subjugator, Dragonmaw Shaman
+- orc 7 137,135 Dragonmaw Peon, Dragonmaw Skybreaker
 = orc 4 116,86 Dragonmaw Wrangler
-- orc 4 125,119 Dragonmaw Skybreaker, Dragonmaw Ascendant
-+ orc 4 140,121 Dragonmaw Ascendant, Dragonmaw Skybreaker | 3 139,120 143,121
-- orc 4 129,135 Dragonmaw Skybreaker, Dragonmaw Ascendant
+= orc 3 108,128 Dragonmaw Peon
 + pactwarlock 17 42,22 Shadow Council Zealot, Shadow Council Felsworn | 0 42,22 48,23 37,20 39,23 45,22
 + pactwarlock 14 18,51 Shadow Council Warlock | 0 17,50 18,52 16,52
 + pactwarlock 12 53,21 Shadow Council Felsworn, Shadow Council Zealot | 0 53,20 48,23 56,21
@@ -436,8 +515,10 @@
 + ravager 16 133,128 Nethermine Ravager | 3 132,127 133,133 128,124 135,129 131,124
 + ravager 9 124,122 Nethermine Ravager | 3 123,121 118,123 128,124 127,120 119,120
 + rockelemental 9 85,94 Son of Corok | 0 83,95 83,89 87,97 86,91 83,98
++ rockelemental 9 66,67 Enraged Earth Spirit | 2 66,67 67,61 68,72 62,65 63,63
 + satyr 8 124,58 Shadowhoof Summoner, Shadowhoof Assassin | 2 124,58 123,61 123,55
 + satyr 7 33,69 Illidari Satyr | 2 33,68 28,70 37,70 32,71
 + serpent 10 87,22 Coilskar Cobra | 0 87,23 92,21 82,23 85,19 89,19
 + serpent 8 71,34 Coilskar Cobra | 0 70,35 70,30 74,36
 + terrorfiend 7 27,50 Mutant Horror | 0 26,49 27,53 24,51
++ waterelemental 9 77,24 Enraged Water Spirit, Corrupted Water Elemental | 2 77,23 71,23 79,26

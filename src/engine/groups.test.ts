@@ -4,11 +4,12 @@ import OLD from '../../scripts/wow-maps/groups.txt?raw';
 import NEW from '../../scripts/wow-maps/newlands/groups.txt?raw';
 import NORTH from '../../scripts/wow-maps/northrend/groups.txt?raw';
 import OUTER from '../../scripts/wow-maps/outland/groups.txt?raw';
+import PASSED from '../../scripts/wow-maps/passed.txt?raw';
 import { isRift, MAPS } from './maps';
 import { seedFor } from './sides';
 import { newGame, run, secs } from './testkit';
-import { VARIANTS, type EnemyType } from './tuning';
-import { BY_WATER, CELL, zone, ZONES, zoneSeed } from './world';
+import { ENEMIES, SWIM, SWIMS, VARIANTS, type EnemyType } from './tuning';
+import { afloat, BY_WATER, CELL, zone, ZONES, zoneSeed } from './world';
 
 // Steve 2026-12-28: "Up the road from Lakeshore in redridge there should be some orcs... Review why these were missed and add other mobs
 // placements missing". The maps had kept only each zone's biggest crowds. groups.txt lists every group WoW has (groups.py), so none is left out unsaid.
@@ -64,4 +65,32 @@ it("Redridge's orcs lie in wait up the road from Lakeshire, behind rocks, and co
     const r = run(s, secs(8)).s;
     expect(r.enemies.some(e => e.camp === c.id && Math.hypot(e.pos.x - x, e.pos.z - y) < 3)).toBe(true);
   }
+});
+
+// Steve 2026-12-28, of what the review had found missing: "How were these all missed?" The matcher had skipped every name it didn't know. Now groups.py and crowds.py
+// stop at one, and it's settled here by hand.
+it('every kind the matcher doesn\'t know is one of ours, or left out for a reason that says so, and settled once', () => {
+  const lines = PASSED.split('\n').filter(l => l && !l.startsWith('#')), wrong: string[] = [], seen = new Set<string>();
+  for (const l of lines) {
+    const at = l.indexOf(': '), head = l.slice(0, at);
+    if (at < 0 || !(head.startsWith('- ') ? head.length > 12 : head in ENEMIES)) wrong.push(l.slice(0, 60));
+    for (const n of l.slice(at + 2).split(',').map(n => n.trim())) if (seen.has(n)) wrong.push(`${n}, twice`); else seen.add(n);
+  }
+  expect(wrong).toEqual([]); expect(seen.size).toBeGreaterThan(500);
+});
+
+it('a fish comes at you only in the water, never leaves it, and gives you up once you\'re out', () => {
+  const s0 = newGame(3, zoneSeed(seedFor(3, 'alliance'), 'lochmodan'), { level: 20 }), z = zone(s0.worldSeed), c = z.camps.find(c => SWIMS.includes(c.enemies[0]))!;
+  expect(c).toBeTruthy(); expect(afloat(z, c)).toBe(true);
+  s0.player.pos = { x: c.x, z: c.z };
+  let { s } = run(s0, secs(3));
+  expect(s.enemies.some(e => SWIMS.includes(e.type) && e.state !== 'idle')).toBe(true);
+  // The nearest dry ground well out of its reach.
+  const dry = [...z.dungeons[0].open].map(k => k.split(',').map(v => (Number(v) + 0.5) * CELL)).map(([x, zz]) => ({ x, z: zz })).filter(p => !afloat(z, p) && [...Array(25)].every((_, i) => !afloat(z, { x: p.x + (i % 5 - 2) * CELL, z: p.z + (Math.floor(i / 5) - 2) * CELL })))
+    .sort((a, b) => Math.hypot(a.x - c.x, a.z - c.z) - Math.hypot(b.x - c.x, b.z - c.z))[0];
+  for (let i = 0; i < SWIM.quit * 2 + 6; i++) {
+    s.player.pos = { ...dry }; s = run(s, secs(0.5)).s;
+    for (const e of s.enemies) if (SWIMS.includes(e.type)) expect(afloat(z, e.pos)).toBe(true);
+  }
+  expect(s.enemies.some(e => SWIMS.includes(e.type) && e.state === 'chase')).toBe(false);
 });

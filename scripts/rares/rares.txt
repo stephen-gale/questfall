@@ -682,7 +682,7 @@ gnomebot>bomberbot=gyrocopter | Fumblub Gearwind | Fumblub Gearwind | a mechagno
 [dragonblight]
 crusader | Scarlet Highlord Daion | Scarlet Highlord Daion | bright red plate, a pale hood | red=b8141c gold=d0a08c steel=dcdce0
 mammoth | Tukemuth | Tukemuth | grey wool, great ivory tusks | wool=6c7474 skin=7c7c78
-magnataur>vrykul=tuskarr | Crazed Indu'le Survivor | Crazed Indu'le Survivor | a tuskarr: blue-grey hide, yellow whiskers and topknot, tusks, an axe | -
+magnataur>vrykul=crazedtuskarr | Crazed Indu'le Survivor | Crazed Indu'le Survivor | a tuskarr: blue-grey hide, yellow whiskers and topknot, tusks, an axe | -
 [grizzly]
 bear | Arcturis | Arcturis | a pale blue-green spirit | fur=8cb8b8 pale=b8ece8 | ghost
 vrykul>footpad=syreian | Syreian the Bonecarver | Syreian the Bonecarver | navy leathers, a deep hood, a bone bow | -

@@ -4,7 +4,7 @@ WotLK's as $WOW_FAR/db.sql (/tmp/wkn), and ours.json from dump.ts.   python3 cro
 A line is a kind: its mark, our mob, how many WoW has there and its names for them. `=` a room of ours is theirs already, `+` camps for them set by camps.py
 (after the bar, each camp's tier and its spots, in the map's cells), `-` left out, too few to be a crowd (LEAST). `:` is every kind that may stand there: a room's
 mob brings others of its kind along (VARIANTS, tuning.ts), but only those WoW has in that place."""
-import re,json,math,os,importlib.util as iu
+import re,json,math,os,sys,importlib.util as iu
 from collections import Counter,defaultdict
 import numpy as np
 from scipy.signal import fftconvolve
@@ -20,6 +20,7 @@ LEAST=3                   # the fewest that make a crowd
 CAMPS=((40,3),(12,2),(0,1)) # how many camps a crowd of so many gets
 OLD={33,34,36,43,47,48,70,90,109,129,189,209,229,230,249,289,309,329,349,389,409,429,469,509,531,533} # (the maps the old world's tables are for)
 TOK=re.compile(r"'((?:[^'\\]|\\.|'')*)'|([^,()']+)|([(),])")
+LOOT=defaultdict(bool)    # (whether there's anything to be had from it: whatever has is meant to be fought)
 def load(f):
     """the instances' creatures out of an emulator's tables: {map: [name, x, y, z, type, family]}"""
     want={'creature_template','creature','creature_spawn_entry','spawn_group_entry','spawn_group_spawn','game_event_creature'};T={k:[] for k in want};cols={};at=None
@@ -47,7 +48,7 @@ def load(f):
     for r in T['creature']:
         c=ct.get(r['id'] if r['id']!='0' else (alt.get(r['guid']) or ['0'])[0])
         if not c or r['guid'] in event or not int(r['spawnMask'])&15 or c['CreatureType']=='8' or c['NpcFlags']!='0' or NOT.search(c['Name']):continue
-        O[int(r['map'])].append((c['Name'],float(r['position_x']),float(r['position_y']),float(r['position_z']),int(c['CreatureType']),int(c['Family'])))
+        O[int(r['map'])].append((c['Name'],float(r['position_x']),float(r['position_y']),float(r['position_z']),int(c['CreatureType']),int(c['Family'])));LOOT[c['Name']]|=int(c['LootId'])>0
     return O
 BY={}
 for r in list(LOCAL.values())+[NAMES]:
@@ -56,7 +57,9 @@ def kindof(z,n,type_=0,fam=0):
     """which of our mobs a creature is: by crowdkinds.py's table, else by the name ours goes by, else as the zones' tables have it (a lone one is told by its name alone)"""
     c=dict(name=n,type=type_,fam=fam,rank=1,npc=0,hi=60,lo=60,sub='',fac=0);full=n;n=n.lower()
     for r,k in IS.get(z,[]):
-        if re.search(r,n):return k
+        if re.search(r,n):
+            if k:return k
+            break
     here=next((k for k,m in LOCAL.get(z,{}).items() if m.lower()==n),None)
     if here or n in BY:return here or BY[n].most_common(1)[0][0]
     return KINDS['old'](full,c,z) if MAP[z] in OLD else KINDS['northrend' if z in NORTH else 'outland'](full,c)
@@ -72,11 +75,13 @@ def fit(P,floor):
         sc=fftconvolve(wide,im[::-1,::-1],'valid')/im.sum()+.9*fftconvolve(near,by[::-1,::-1],'valid')/tot;j=np.unravel_index(np.argmax(sc),sc.shape)
         if sc[j]>best[0]:best=(sc[j],s,j[1]-6-U.min()*s,j[0]-6-V.min()*s)
     return best
+UNSAID=Counter()          # (what neither crowdkinds.py nor the zones' tables know)
 FITS=1.4                  # how good a fit is trusted
 def crowds(z,S):
     m=OURS['maps'][z];P=[p for p in m['pockets']];have={kin(p[0]) for p in P};boss={b[0]:b[1:] for b in m.get('bosses',[])};boss[m['last']]=m['lair'];C=defaultdict(list)
     for s in S:
         k=kindof(z,s[0],*s[4:])
+        if k is None:UNSAID[z,s[0]]+=1
         if k and k!='-' and k not in boss:C[k].append(s)
     L=[];floor=~np.isin(ground(m),list('#wvl'));sc,s,a,b=fit(np.array([q[1:3] for q in S]),floor) if len(S)>9 else (0,1,0,0)
     # where a crowd goes when there's no fit: the room of ours whose mobs, and its neighbours', WoW has nearest to it
@@ -123,4 +128,5 @@ if __name__=='__main__':
         O+=['','@'+z,': '+' '.join(kinds)]
         for l in L:O.append('%s %s %d %s'%(l['mark'],l['kind'],l['n'],', '.join(l['names']))+''.join(' | %d %s'%(t,' '.join('%d,%d'%p for p in sp)) for t,sp in l['camps']))
         if n['+']:print('%-18s fit %.2f'%(z,sc),', '.join('%s %d in %d'%(l['kind'],l['n'],len(l['camps'])) for l in L if l['mark']=='+'))
+    if new:=[(*k,n) for k,n in UNSAID.items() if n>=LEAST and LOOT[k[1]]]:sys.exit('\n'.join(['Nothing knows these: a row in crowdkinds.py for each, by its picture.']+['  %s: %s %d'%k for k in new]))
     open(HERE+'crowds.txt','w').write('\n'.join(O)+'\n');print(dict(tot))

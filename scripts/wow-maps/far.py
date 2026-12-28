@@ -43,7 +43,7 @@ for r in T['creature_spawn_entry']:alt[r['guid']].append(int(r['entry']))
 ge=defaultdict(list)
 for r in T['spawn_group_entry']:ge[r['Id']].append(int(r['Entry']))
 for r in T['spawn_group_spawn']:alt[r['Guid']]+=ge.get(r['Id'],[])
-D=dict(ct={int(r['Entry']):dict(name=r['Name'],sub=r['SubName'],lo=int(r['MinLevel']),hi=int(r['MaxLevel']),fac=int(r['Faction']),fam=int(r['Family']),type=int(r['CreatureType']),npc=int(r['NpcFlags']),rank=int(r['Rank'])) for r in T['creature_template']},
+D=dict(ct={int(r['Entry']):dict(name=r['Name'],sub=r['SubName'],lo=int(r['MinLevel']),hi=int(r['MaxLevel']),fac=int(r['Faction']),fam=int(r['Family']),type=int(r['CreatureType']),npc=int(r['NpcFlags']),rank=int(r['Rank']),loot=int(r['LootId'])) for r in T['creature_template']},
  gt={int(r['entry']):(int(r['type']),r['name']) for r in T['gameobject_template']},cr=[],mv={},at=[],zs={},zn={},un={},ob={})
 D['obn']={k:v[1] for k,v in D['gt'].items()};D['unn']={k:v['name'] for k,v in D['ct'].items()}
 for t,o in(('creature','un'),('gameobject','ob')):
