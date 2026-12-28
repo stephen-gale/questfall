@@ -10,8 +10,8 @@ export const CHANGE_LOG: LogDay[] = [
     'Over 800 more mob camps where WoW has them, dungeons too; rare elites stay till slain',
     'Over 80 bridges, dungeons too, 28 docks with ships, lifts, signposts and graveyards',
     'Every boss WoW has in the first 17 dungeons; a zone\'s last rare elites and boss turn up',
-    'Ragefire Chasm is now Horde only, The Stockade Alliance only, and so are city reputations',
-    'Loading screens show each place\'s best-known sight and dungeons their whole map',
+    '24 new mounts to buy: Packhorns, Palemanes, Ribbonwings and Prismbacks',
+    'Ragefire Chasm is Horde only, The Stockade Alliance only; new loading screens',
     'Blows given and taken fill your bar; crowd moves hit harder, classes are evened out',
   ] },
   { day: '2026-12-27', lines: [
