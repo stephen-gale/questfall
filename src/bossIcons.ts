@@ -8,6 +8,9 @@ import { enemyFigure, enemyModel, idleClip } from './ui/view';
 import { FOES } from './engine/encounters';
 import { BOSS_PEOPLE } from './ui/foePeople';
 import { blaze, burning } from './ui/mounts';
+import { headOf, toHead } from './ui/faces';
+import { bared } from './ui/hairdo';
+import { dressPerson, personModel, type Person } from './ui/costume';
 
 const canvas = document.getElementById('c') as HTMLCanvasElement;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -85,3 +88,40 @@ async function head(who: string, turn = 0.5) { // (`knight:goatee:#803010`: a he
   camera.position.set(at.x, at.y + r, at.z + r / Math.tan(THREE.MathUtils.degToRad(12))); camera.lookAt(at); await new Promise(f => setTimeout(f, 60)); renderer.setClearColor(0x606a76, 1); renderer.render(scene, camera); const u = canvas.toDataURL('image/png'); renderer.setClearColor(0, 0); return u;
 }
 Object.assign(window, { __head: head });
+
+/** Anyone dressed by hand, his head close up from several sides, for checking hair (`node scripts/hair.cjs`). */
+async function groomed(p: Person, turns: number[] = [0.15, 0.95], wide = 1) {
+  const id = personModel(p); await request([id]); const fig = makeFigure(id); dressPerson(fig, p); for (let i = 0; i < 80 && !fig.body.visible; i++) await new Promise(f => setTimeout(f, 25));
+  loop(fig, 'Idle', 0); fig.mixer.update(0.3);
+  const scene = new THREE.Scene(), sun = new THREE.DirectionalLight(0xffe0b8, 2.8), rim = new THREE.DirectionalLight(0x9abcff, 2); sun.position.set(2, 3, 4); rim.position.set(-3, 2.5, -3); scene.add(new THREE.HemisphereLight(0xdce6f4, 0x3a3024, 1.7), sun, rim, fig.root);
+  const out = document.createElement('canvas'), px = 300; out.width = px * turns.length; out.height = px; renderer.setSize(px, px, false); renderer.setClearColor(0x606a76, 1);
+  for (const [i, t] of turns.entries()) {
+    fig.root.rotation.y = t; fig.root.updateMatrixWorld(true); const at = fig.body.getObjectByName('head')!.getWorldPosition(new THREE.Vector3()), r = 0.46 * wide * fig.tall / 1.9; at.y += r * 0.45;
+    camera.position.set(at.x, at.y + r * 0.7, at.z + r / Math.tan(THREE.MathUtils.degToRad(12))); camera.lookAt(at); if (!i) { renderer.render(scene, camera); await new Promise(f => setTimeout(f, 40)); }
+    renderer.render(scene, camera); out.getContext('2d')!.drawImage(canvas, px * i, 0);
+  }
+  renderer.setClearColor(0, 0); return out.toDataURL('image/jpeg', 0.9);
+}
+Object.assign(window, { __groomed: groomed });
+
+async function cells(id: ModelKey) { // which atlas squares a head's parts are on
+  await request([id]); const fig = makeFigure(id), o: Record<string, unknown> = {};
+  fig.body.traverse(x => { const m = x as THREE.SkinnedMesh; if (!m.isSkinnedMesh || !/_Head|^Race_|Face/.test(m.name + m.parent?.name)) return; const uv = m.geometry.getAttribute('uv'), p = m.geometry.getAttribute('position'), h = headOf(m), by = h >= 0 ? toHead(m) : null, v = new THREE.Vector3(), c: Record<string, { n: number; b: THREE.Box3 }> = {}; for (let i = 0; i < p.count; i++) { const k = uv ? `${Math.floor(uv.getX(i) * 8)},${Math.floor(uv.getY(i) * 4)}` : '-'; c[k] ??= { n: 0, b: new THREE.Box3() }; c[k].n++; v.fromBufferAttribute(p, i); if (by) v.applyMatrix4(by); c[k].b.expandByPoint(v); }
+    o[`${m.parent?.name}/${m.name}${m.visible ? '' : ' hid'} ${(m.material as THREE.Material).name}`] = Object.entries(c).map(([k, { n, b }]) => `${k}: ${n} [${b.min.toArray().map(q => q.toFixed(2))} .. ${b.max.toArray().map(q => q.toFixed(2))}]`); });
+  return o;
+}
+Object.assign(window, { __cells: cells });
+
+/** How far each race's bare head goes from its middle, every way (`node scripts/skulls.cjs` writes src/ui/skulls.ts from it). */
+async function skull(race: string, woman: boolean) {
+  const id = `knight_${race}_${woman ? 'f' : ''}`.replace('_human', '').replace(/_$/, '') as ModelKey; await request([id]); const fig = makeFigure(id), big = race === 'gnome' ? 1.25 : 1, own = /^(orc|troll|tauren)$/.test(race), mid = own ? (race === 'tauren' ? 0.3 : 0.26) : 0.3 * big;
+  const heads: THREE.SkinnedMesh[] = [], faces: THREE.SkinnedMesh[] = []; fig.body.traverse(o => { const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; if (m.name === 'Face') faces.push(m); else if (/_Head/.test(m.name + m.parent?.name) && !/Hooded/.test(m.name + m.parent?.name) && headOf(m) >= 0) heads.push(m); });
+  const tris: THREE.Vector3[] = [], take = (m: THREE.SkinnedMesh, g: THREE.BufferGeometry, by: THREE.Matrix4, skip: boolean) => { const p = g.getAttribute('position'), uv = g.getAttribute('uv'), x = g.getIndex()!; for (let i = 0; i < x.count; i += 3) { const a = x.getX(i), c = Math.floor(uv.getX(a) * 8) + 8 * Math.floor(uv.getY(a) * 4); if (skip && [27, 30, 29, 26, 3].includes(c) && !(race === 'tauren' && c === 27)) continue; const t = [0, 1, 2].map(k => new THREE.Vector3().fromBufferAttribute(p, x.getX(i + k)).applyMatrix4(by)); if (skip && race === 'tauren' && t.some(v => Math.abs(v.x) > 0.33 || v.y < -0.1)) continue; tris.push(...t); } };
+  take(faces[0], faces[0].geometry, toHead(heads[0]), false); if (own) for (const m of heads) take(m, bared(m, race, woman), toHead(m), true);
+  const ray = new THREE.Ray(new THREE.Vector3(0, mid, 0)), hit = new THREE.Vector3(), q = 2.8, r: number[] = [], seen: boolean[] = [], ell = (a: number, e: number) => ((Math.abs(Math.sin(a) * Math.cos(e)) / 0.33) ** q + (Math.abs(Math.sin(e)) / 0.42) ** q + (Math.abs(Math.cos(a) * Math.cos(e)) / 0.438) ** q) ** (-1 / q) * big;
+  for (let up = -60; up <= 90; up += 10) for (let c = 0; c <= 180; c += 15) { const a = c * Math.PI / 180, e = up * Math.PI / 180; ray.direction.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)); let far = 0; for (let i = 0; i < tris.length; i += 3) if (ray.intersectTriangle(tris[i], tris[i + 1], tris[i + 2], false, hit)) far = Math.max(far, hit.distanceTo(ray.origin)); seen.push(far > 0.05); r.push(far > 0.05 ? far : ell(a, e)); }
+  // (what the face doesn't cover starts as far out as its edge, and comes to the plain skull past it)
+  const C = 13, R = 16, base = r.map((_, i) => ell((i % C) * 15 * Math.PI / 180, (Math.floor(i / C) * 10 - 60) * Math.PI / 180)), k = r.map((v, i) => (seen[i] ? v / base[i] : 1)), fixed = seen.slice(); if (!own) for (let n = 0; n < 6; n++) { const was = k.slice(); for (let i = 0; i < k.length; i++) if (!fixed[i]) { const y = Math.floor(i / C), x = i % C, l = [[y, x - 1], [y, x + 1], [y - 1, x], [y + 1, x]].filter(([a, b]) => a >= 0 && a < R).map(([a, b]) => was[a * C + Math.abs(b > 12 ? 24 - b : b)]); k[i] = 0.12 + 0.88 * l.reduce((s, v) => s + v, 0) / l.length; } }
+  const top = Array.from({ length: C }, (_, x) => k[(R - 1) * C + x] * base[(R - 1) * C + x]).reduce((s, v) => s + v, 0) / C; return { mid: +mid.toFixed(3), r: k.map((v, i) => +(i >= (R - 1) * C ? top : v * base[i]).toFixed(3)) };
+}
+Object.assign(window, { __skull: skull });
