@@ -243,24 +243,62 @@ def margrom(): magus('7c94a0', '34485c', 'staff')
 
 
 # ---- The warlord ogre ----
+def furcuff(sw, a, b, r, w, n=18, out=.09, seed=1):
+    """A fringe of fur round a limb from a to b: it stands out from the skin and ends in points, the way b lies."""
+    g = np.random.default_rng(seed); a, b = V(*a), V(*b); d = (b - a).normalized(); f = d.orthogonal().normalized(); h = d.cross(f); L = (b - a).length; vs, fs, uv = [], [], []
+    rows = ((0, .0, 0), (.22, out, .25), (.6, out * 1.15, .6), (1, out * .75, 1), (.7, -.01, .05))
+    for t, o, _ in rows:
+        for k in range(n * 2): q = math.pi * k / n; tip = (.32 if k % 2 else -.05 - .12 * g.random()) if t == 1 else 0; vs.append(a + d * L * (t - tip) + (f * math.cos(q) + h * math.sin(q)) * (r + o * (1 if k % 2 == 0 or t in (0, .7) else .72)))
+    for i in range(len(rows) - 1):
+        for k in range(n * 2): k2 = (k + 1) % (n * 2); fs.append((i * n * 2 + k, i * n * 2 + k2, (i + 1) * n * 2 + k2, (i + 1) * n * 2 + k)); v = lambda q, c: (.5 + .4 * math.sin(c * 2.1), rows[q][2]); uv.append([K.swatch_uv(R.swatches[sw], .15 if c % 2 else .85, v(q, c)[1] * .9 + .05) for q, c in ((i, k), (i, k + 1), (i + 1, k + 1), (i + 1, k))])
+    R.part(sw).add(vs, fs, uv, w)
+def islands(what):
+    """The body's loose pieces, each by its lowest and highest corner: what(lo, hi) gives None to take it away, a function to move its points, or 0."""
+    R._tree = None
+    for o in R.mob:
+        bm = bmesh.new(); bm.from_mesh(o.data); mw = o.matrix_world; mi = mw.inverted(); seen = set(); at = {}
+        for v in bm.verts: at.setdefault(tuple(round(q, 3) for q in mw @ v.co), []).append(v)
+        gone = []
+        for v0 in bm.verts:
+            if v0 in seen: continue
+            todo, got = [v0], []; seen.add(v0)
+            while todo:
+                v = todo.pop(); got.append(v)
+                for u in [e.other_vert(v) for e in v.link_edges] + at[tuple(round(q, 3) for q in mw @ v.co)]:
+                    if u not in seen: seen.add(u); todo.append(u)
+            P = [mw @ v.co for v in got]; lo, hi = (V(*(f(p[i] for p in P) for i in range(3))) for f in (min, max)); do = what(lo, hi)
+            if len(got) > 20: print('ISLE', [round(q, 2) for q in (*lo, *hi)], len(got), do is None and 'gone' or do and 'moved' or '')
+            if do is None: gone += got
+            elif do:
+                for v, p in zip(got, P): v.co = mi @ do(p)
+        bmesh.ops.delete(bm, geom=gone, context='VERTS'); bm.to_mesh(o.data); bm.free()
+def pelt(u, v): k = .5 + .5 * np.sin(u * 40 + 3 * np.sin(v * 7)); return R.mix(R.rgb(96, 84, 74), R.rgb(214, 206, 196), R.ss(0, .9, v) * (.55 + .45 * k))
 def skarr():
-    from_coats('rareogre', dict(gold='a83020', helm='7c2014', face='d8b08c', skin='e0bc94', steel='62646a', fur='a89c8c', dark='34302e'))
-    R.swatch('iron', '141416', '74767c'); R.swatch('rim', '5c1008', 'c8402c'); R.swatch('stud', '8c8c88', 'f8f8f4'); R.swatch('fur', '4c443c', 'd0c8bc'); R.swatch('strap', '4c0c08', 'a82c1c'); R.swatch('spike', 'b0a48c', 'fffcf0'); R.swatch('ice', '6c94c0', 'e0f0ff')
+    from_coats('rareogre', dict(gold='a83020', helm='7c2014', face='d8b08c', skin='e0bc94', steel='b4b2aa', fur='a89c8c', dark='34302e'))
+    R.swatch('iron', '101012', '8c8e94'); R.swatch('rim', '5c1008', 'b83424'); R.swatch('stud', '8c8c88', 'f8f8f4'); R.swatch('fur', '4c443c', 'd0c8bc'); R.paint(R.swatches['fur'], pelt); R.swatch('strap', '4c0c08', 'a82c1c'); R.swatch('spike', 'b0a48c', 'fffcf0'); R.swatch('ice', '6c94c0', 'e0f0ff'); R.swatch('hide', 'b48c68', 'ecc8a0')
     R.cut(lambda p: abs(p.x) > .47 and p.z > 1.99)   # (the ordinary warlord's square pads, and the fur at his elbows)
     R.cut(lambda p: .62 < abs(p.x) < 1.25 and math.hypot(p.y + .05, p.z - 1.82) > .235)
+    # His belly plate a broad oval, clear of the discs over it; none at the knees.
+    def belly(lo, hi):
+        if abs(lo.x + hi.x) < .08 and .55 < hi.x - lo.x < 1.1 and 1.1 < (lo.z + hi.z) / 2 < 1.6 and hi.y < -.25 and hi.z - lo.z > .5: return lambda p: V(p.x * .98, p.y, (lo.z + hi.z) / 2 - .12 + (p.z - (lo.z + hi.z) / 2) * .76)
+        if abs(lo.x + hi.x) > .2 and hi.z < .8 and lo.z > .15 and hi.y < -.1 and .2 < hi.x - lo.x < .5: return None
+        if hi.x < -1.25: return None      # (what was left of the warlord's own weapon)
+        return 0
+    islands(belly)
     for s in BOTH:
-        w = {'upperarm' + SIDE[s]: .8, 'chest': .2}; c = V(s * .72, -.05, 1.94)
-        # The shoulder: one round dark shell, a thick red rim under it, a pale stud and a point beside it.
-        dome('rim', c, .43, 1.6, w); dome('iron', c, .47, 1.36, w)
-        R.K.tube(R.part('rim'), R.swatches['rim'], [c + V(math.cos(a) * .515, math.sin(a) * .46, .06) for a in np.linspace(0, 2 * math.pi, 17)], [.045] * 17, w, sides=6, cap_end=False)
-        R.sac('stud', R.Hit(c + V(s * .24, -.29, .16), V(s * .5, -.8, .4).normalized(), w), .085, .3); R.spike('spike', R.Hit(c + V(s * .44, -.08, .1), V(s, -.1, -.1).normalized(), w), .34, .1, sides=6)
-        # Fur at the wrist and under the knee, a studded red strap round each.
-        a, b = V(s * 1.0, -.05, 1.82), V(s * 1.42, -.05, 1.82); arm = {'lowerarm' + SIDE[s]: 1.0}
-        for k, x0 in enumerate((1.02, 1.36)):
-            for i in range(9): q = 2 * math.pi * i / 9; o = V(0, math.cos(q), math.sin(q)); h = R.round_((s * x0, -.05, 1.82), o); h and K.blade_geo(R.part('fur'), R.swatches['fur'], h.p + o * .02, V(s * (1 if k else -1), 0, 0) * .8 + o * .55, V(0, -math.sin(q), math.cos(q)), .2, .12, t=.05, bones=arm, profile=(.9, 1, .8, .45, 0))
-        cloth('fur', lambda p: .9 < p.x * s < 1.5, lambda p: (.5, .4 + .4 * math.sin(p.x * 30)), .05, planes=(((s * 1.0, 0, 0), (s, 0, 0)), ((s * 1.4, 0, 0), (-s, 0, 0))))
-        cloth('strap', lambda p: 1.0 < p.x * s < 1.4, lambda p: (.5, .7), .085, planes=(((s * 1.14, 0, 0), (s, 0, 0)), ((s * 1.27, 0, 0), (-s, 0, 0))))
+        w = {'upperarm' + SIDE[s]: .2, 'chest': .8}; c = V(s * .6, -.05, 1.9)
+        # The shoulder: a small dark cap, a red skirt flaring under it to one point at the side, a pale stud there.
+        dome('iron', c, .33, 1.15, w, wide=1.05, tall=.8, m=8, n=2)
+        n = 10; a0, a1 = ([c + V(s * math.cos(q) * r * 1.05, math.sin(q) * r, z) for q in (2 * math.pi * k / n for k in range(n))] for r, z in ((.3, .13), (.4, -.07))); a1[0] = c + V(s * .74, 0, -.2); a1[1] += V(s * .05, -.03, -.03); a1[-1] += V(s * .05, .03, -.03)
+        for k in range(n): k2 = (k + 1) % n; q = (a0[k], a1[k], a1[k2], a0[k2]); R.part('rim').add(list(q), [(0, 1, 2, 3)[::s], (0, 1, 2, 3)[::-s]], [[K.swatch_uv(R.swatches['rim'], .5, v) for v in (.9, .25, .25, .9)]] * 2, w)
+        K.ball(R.part('stud'), R.swatches['stud'], tuple(c + V(s * .46, -.1, -.05)), .055, w, rings=4, sides=8); B.horn(R.part('spike'), R.swatches['spike'], [c + V(s * .6, 0, -.13), c + V(s * .74, 0, -.19), c + V(s * .9, 0, -.27)], .06, w, sides=5)
+        # A cuff of fur at the wrist and one at the elbow, both combed down, a studded red strap between; bare skin above.
+        arm = {'lowerarm' + SIDE[s]: 1.0}
+        for k, x0 in enumerate((.98, 1.24)): furcuff('fur', (s * x0, -.05, 1.82), (s * (x0 + .2), -.05, 1.82), .16, arm, 10, .1, k + 1)
+        cloth('strap', lambda p: 1.0 < p.x * s < 1.4 and p.y > -.45, lambda p: (.5, .7), .085, planes=(((s * 1.14, 0, 0), (s, 0, 0)), ((s * 1.27, 0, 0), (-s, 0, 0))))
         for q in ((0, -1, .2), (0, -.4, 1)): h = R.round_((s * 1.2, -.05, 1.82), q); R.sac('stud', R.Hit(h.p + h.n * .09, h.n, arm), .045, .3)
+        # Red straps round his dark breeches.
+        for z0, z1 in ((.78, .85), (.56, .62)): cloth('strap', lambda p: z0 - .06 < p.z < z1 + .06 and p.x * s > .02, lambda p: (.5, .75), .03, planes=(((0, 0, z0), (0, 0, 1)), ((0, 0, z1), (0, 0, -1))), bones=('upperleg' + SIDE[s], 'lowerleg' + SIDE[s]))
         # The arm's red paint, under the shoulder.
         for z in (0, .1): swirl('strap', [(s * (.86 + z), 1.9 - z), (s * (.9 + z), 1.8 - z), (s * (.98 + z), 1.76 - z)], .02)
     # The mace: an iron head in red with a great pale point and small ones, a wing of blue steel behind it.
@@ -326,14 +364,50 @@ def firebird():
 
 
 # ---- The infernal ----
-def kraator():
-    R.coat((dict(sat=(0, .5), val=(.8, 1)), ['f8d860', 'fff4a8'], 1.0), (dict(hue=(60, 105), sat=(.45, 1), val=(.4, 1)), tone('f8941c'), 1.05), (dict(hue=(60, 170), val=(.12, 1)), tone('7c5c44'), 1.15)); R.lamp('glow', (1.0, .34, .01), .45)
-    R.swatch('fire', 'd83004', 'ffa414'); R.swatch('core', 'ff9408', 'fff04c'); R.swatch('molten', 'fff08c', 'b03008'); R.paint(R.swatches['molten'], molten)
-    c = V(0, -.17, 1.62)
+def crag(c0, axis, L, prof, w, seed, n=9, spike=0, out=(0, 0, 0), squash=1.0, skip=(), hot=0.0, sw='rock', lean=.25, front=(0, -1, 0)):
+    """A broken boulder: flat faces round an axis from its split top (`c0`) to its foot, no two alike, the top torn up into
+    splinters `spike` long; `skip`: columns left open (from the front round); `hot`: how much of its foot glows."""
+    g = np.random.default_rng(seed); a = V(*axis).normalized(); f = (V(*front) - a * V(*front).dot(a)).normalized(); r = a.cross(f); c0 = V(*c0); m = len(prof)
+    P = [[c0 + a * (L * (i / (m - 1)) + (0 if i in (0, m - 1) else L * g.uniform(-.06, .06))) + (f * math.cos(q) + r * math.sin(q) * squash) * R_ * g.uniform(.86, 1.12) for q in (2 * math.pi * (k + .5 * (i % 2)) / n for k in range(n))] for i, R_ in enumerate(prof)]
+    def melt(ts): R.part('molten').add([P[i][k % n] for i, k in ts], [tuple(range(3))], [[K.swatch_uv(R.swatches['molten'], min(.98, max(.02, (k + .5 * (i % 2)) / n * .97)), min(.97, max(.03, 1 - (i / (m - 1) - 1 + hot + .5 / (m - 1)) / hot))) for i, k in ts]], w)
+    def face(vs, v0, name=sw): u = g.uniform(.1, .9); q = v0 + g.uniform(-.2, .2); R.part(name).add(vs, [tuple(range(len(vs)))], [[K.swatch_uv(R.swatches[name], u, min(.97, max(.03, q + .08 * (t % 2)))) for t in range(len(vs))]], w)
+    for i in range(m - 1):
+        for k in range(n):
+            if k in skip: continue
+            k2 = (k + 1) % n; A, B_, C, D = P[i][k], P[i][k2], P[i + 1][k2], P[i + 1][k]; h = (i + .5) / (m - 1) > 1 - hot
+            if h and hot > .5 and i >= m - 2: [R.part('fireglow').add(list(t), [(0, 1, 2)], [[K.swatch_uv((0, 0), .5, .5)] * 3], w) for t in ((A, D, C), (A, C, B_))]; continue
+            if h and hot <= .5: [R.part('emberglow').add(list(t), [(0, 1, 2)], [[K.swatch_uv((0, 0), .5, .5)] * 3], w) for t in ((A, D, C), (A, C, B_))]; continue
+            if h: melt(((i, k), (i + 1, k), (i + 1, k + 1))); melt(((i, k), (i + 1, k + 1), (i, k + 1))); continue
+            for t in ((A, D, C), (A, C, B_)): face(t, .3 + .45 * (1 - i / m))
+    for k in range(n):
+        if k in skip: continue
+        A, B_ = P[0][k], P[0][(k + 1) % n]; mid = (A + B_) / 2; o = (mid - c0).normalized(); tip = mid - a * spike * g.uniform(.45, 1.1) + o * spike * lean + V(*out) * g.uniform(.5, 1); inn = mid - o * (mid - c0).length * .3 + a * L * .06
+        if spike:
+            for t in ((A, B_, tip), (B_, inn, tip), (inn, A, tip)): face(t, .62)
+    if not skip: q = [p - (p - c0) * .3 + a * L * .08 for p in P[0]]; R.part('fireglow').add(q, [tuple(range(n))], [[K.swatch_uv((0, 0), .5, .8)] * n], w)
+    under = 'fireglow' if hot > .5 else 'emberglow' if hot else sw; R.part(under).add(P[-1], [tuple(range(n))[::-1]], [[K.swatch_uv(R.swatches[under], .5, .1)] * n], w)
+def claws(c, d, w, n, L, r, across, seed=1):
+    g = np.random.default_rng(seed)
+    for i in range(n): u = 2 * i / (n - 1) - 1; B.horn(R.part('fireglow'), R.swatches['fireglow'], [V(*c) + V(*across) * u, V(*c) + V(*across) * u * 1.15 + V(*d) * L * .5, V(*c) + V(*across) * u * 1.05 + V(*d) * L * g.uniform(.85, 1.1)], r, w, sides=4)
+def kraator():      # (none of the infernal's round stones: his own broken boulders on its bones, fire between them (BURNING, mounts.ts))
+    R.swatch('rock', '1e1410', '7a5846'); R.swatch('ember', 'd84008', 'ffc83c'); R.swatch('hot', 'ff9010', 'fff2a0'); R.swatch('molten', '6a2c14', 'fff08c'); R.paint(R.swatches['molten'], molten); R.swatch('face', '1c1210', '543a2e')
+    R.cut(lambda p: True); R.glow('fireglow', (1.0, .36, .0), .75); R.glow('emberglow', (1.0, .13, .01), .7)
     for s in BOTH:
-        for bone, at, L, r, k in (('upperarm', (s * .5, -.1, 1.6), .42, .15, 1), ('lowerarm', (s * .72, -.06, 1.42), .22, .09, 2), ('upperleg', (s * .2, -.1, .72), .24, .1, 3), ('lowerleg', (s * .24, -.1, .46), .24, .1, 4)): flame(at, {bone + SIDE[s]: 1.0}, L, r, seed=k)
-        cloth('molten', lambda p: p.x * s > .98, lambda p: (.5 + p.y * 1.6, 1 - (abs(p.x) - .98) / .5), .012, planes=(((s * 1.02, 0, 0), (s, 0, 0)),), bones=('hand' + SIDE[s], 'wrist' + SIDE[s], 'handslot' + SIDE[s]))
-        cloth('molten', lambda p: p.z < .3, lambda p: (.5 + p.x * 1.6, p.z / .26), .012, planes=(((0, 0, .24), (0, 0, -1)),), bones=('foot' + SIDE[s], 'lowerleg' + SIDE[s], 'toes' + SIDE[s]))
+        x = SIDE[s]; ua, la, ha, ul, ll, ft = ({b + x: 1.0} for b in ('upperarm', 'lowerarm', 'hand', 'upperleg', 'lowerleg', 'foot'))
+        crag((s * .3, -.1, 1.36), (s, 0, -.08), .5, (.24, .3, .29, .2, .08), ua, 3 + s, 9, .3, (0, 0, .1), hot=.24)
+        crag((s * .78, -.1, 1.32), (s, 0, 0), .3, (.13, .175, .185, .17), la, 5 + s, 8, .14, (0, 0, .03))
+        crag((s * 1.05, -.11, 1.31), (s, 0, 0), .24, (.17, .185, .17, .13), ha, 7 + s, 8, 0, hot=.99); claws((s * 1.27, -.11, 1.31), (s, -.15, -.1), ha, 4, .2, .055, (0, .13, 0)); claws((s * 1.12, -.25, 1.3), (s * .5, -1, 0), ha, 2, .13, .05, (0, 0, .04))
+        crag((s * .19, -.02, .78), (s * .12, 0, -1), .32, (.13, .16, .15, .08), ul, 9 + s, 8, .16, (s * .06, 0, 0), hot=.2)
+        crag((s * .2, -.02, .42), (0, 0, -1), .26, (.13, .16, .175, .19), ll, 11 + s, 8, .2, (0, -.03, 0)); crag((s * .2, -.05, .2), (0, -.05, -1), .2, (.19, .2, .22, .25), ft, 13 + s, 9, 0, hot=.99)
+    # The chest: a split shell, open down the front on a glowing heart barred with stone; a dark little face in the fire.
+    ch = {'chest': 1.0}; crag((0, -.04, 1.5), (0, .03, -1), .6, (.27, .31, .29, .23, .1), ch, 21, 11, .26, skip=(0, 10), lean=.05, squash=1.12)
+    K.tube(R.part('fireglow'), R.swatches['fireglow'], [V(0, -.08, 1.5), V(0, -.12, 1.35), V(0, -.13, 1.15), V(0, -.06, .93)], [.13, .17, .16, .05], ch, sides=8)
+    for i, z in enumerate((1.22, 1.13, 1.04, .96)):
+        for s in BOTH: k = 1 - i * .12; B.horn(R.part('rock'), R.swatches['rock'], [V(s * .24 * k, -.2, z + .04), V(s * .15 * k, -.31, z + .01), V(s * .035, -.33, z - .02)], .05, ch, sides=4)
+    hd = {'head': 1.0}; crag((0, -.17, 1.6), (0, .08, -1), .26, (.05, .11, .115, .06), hd, 23, 7, .07, sw='face', squash=.9, lean=0)
+    for s in BOTH: B.horn(R.part('fireglow'), R.swatches['fireglow'], [V(s * .02, -.285, 1.475), V(s * .05, -.285, 1.495), V(s * .085, -.265, 1.515)], .014, hd, sides=4)
+    K.ball(R.part('ember'), R.swatches['ember'], (0, -.262, 1.4), .042, hd, rings=4, sides=7)
+    crag((0, -.02, .92), (0, 0, -1), .26, (.13, .17, .13, .02), {'hips': 1.0}, 25, 8, 0, hot=.35)
 
 
 def molten(u, v):

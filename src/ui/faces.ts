@@ -15,7 +15,9 @@ const RACES: Record<string, { size: number; skin: string; shine?: boolean }> = {
   human: { size: 1, skin: '#f6c19d' }, dwarf: { size: 1, skin: '#daa587' }, nightelf: { size: 1, skin: '#a58ad3', shine: true }, draenei: { size: 1, skin: '#8d9edf', shine: true }, deathless: { size: 1, skin: '#b2b1bd', shine: true },
   bloodelf: { size: 1, skin: '#ebbea2', shine: true }, highelf: { size: 1, skin: '#e6bea6', shine: true }, gnome: { size: 1.25, skin: '#e6bdab' }, orc: { size: 0.74, skin: '#688b3a' }, troll: { size: 0.76, skin: '#66a4c3' }, tauren: { size: 0.93, skin: '#50331f' },
 };
-const masks = new Map<string, Promise<Mask | null>>(), paints = new Map<string, THREE.Texture>();
+const masks = new Map<string, Promise<Mask | null>>(), ready = new Map<string, Mask>(), paints = new Map<string, THREE.Texture>();
+/** A face's points, once it's in (for what grows on it: beards.ts). */
+export const maskOn = (of: string) => ready.get(of);
 /** The old points are looked up by the cube each is in (this many to a unit), near enough for a packed model's. */
 const FINE = 250, cube = (x: number, y: number, z: number) => ((x + 512) << 20) + ((y + 512) << 10) + z + 512;
 
@@ -31,7 +33,7 @@ function fetchMask(race: string, woman: boolean): Promise<Mask | null> {
       paint.flipY = false; paint.colorSpace = THREE.SRGBColorSpace; paint.anisotropy = 4; paints.set(k, paint);
       return { rows, cols, old, paint, points: Float32Array.from(at.subarray(0, n * 3), v => v / 16384), normals: Float32Array.from(new Int8Array(b, 12 + (n + spots) * 6, n * 3), v => v / 127) };
     }).catch(() => { masks.delete(k); return null; }); // (offline: the plain face, and asked for again with the next)
-    masks.set(k, p);
+    masks.set(k, p); void p.then(m => { if (m) ready.set(k, m); });
   }
   return p;
 }
@@ -86,9 +88,9 @@ function maskOf(mask: Mask, on: THREE.SkinnedMesh, far: boolean): THREE.SkinnedM
   const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) { si[i * 4] = bone; sw[i * 4] = 1; }
   g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
   const mat = (on.material as THREE.MeshStandardMaterial).clone(); mat.name = 'face'; mat.map = mask.paint; mat.emissiveMap = null; mat.userData = {};
-  const face = new THREE.SkinnedMesh(g, mat); face.name = 'Face'; face.userData.on = on.material; face.bind(on.skeleton, on.bindMatrix); return face;
+  const face = new THREE.SkinnedMesh(g, mat); face.name = 'Face'; face.userData.on = on.material; face.userData.put = toHead(on).invert().toArray(); face.bind(on.skeleton, on.bindMatrix); return face;
 }
-const headOf = (m: THREE.SkinnedMesh) => m.skeleton.bones.findIndex(b => b.name === 'head');
+export const headOf = (m: THREE.SkinnedMesh) => m.skeleton.bones.findIndex(b => b.name === 'head');
 /** Moustaches (and the dwarves' beards under them) were hung for the old, longer noses: how far down and back they go to sit under these, in a human head's measure. */
 const LOWER: Partial<Record<string, [RegExp, number, number]>> = { gnome: [/^Race_Hair/, 0.027, 0.045], dwarf: [/^Race_Beard/, 0.013, 0.03] };
 function lower(m: THREE.SkinnedMesh, down: number, back: number, size: number, find: boolean) {
@@ -303,7 +305,7 @@ function longBrow(m: THREE.SkinnedMesh, mask: Mask, side: number, woman: boolean
   return onHead(m, 1, pos, uv, index);
 }
 const named = (o: THREE.Object3D | null) => /^(Knight|Rogue|Mage)_Head(_Hooded)?$/.test(o?.name ?? '');
-const toHead = (m: THREE.SkinnedMesh) => m.skeleton.boneInverses[headOf(m)].clone().multiply(m.bindMatrix);
+export const toHead = (m: THREE.SkinnedMesh) => m.skeleton.boneInverses[headOf(m)].clone().multiply(m.bindMatrix);
 
 /** A townsman's or mob's face joined to his body, so he's drawn in as few goes as before he had one: its points say where they are on the
  *  face's painting (`faceUv`), which the body's material then has beside its own atlas. After his parts are joined (bodies.ts). */
@@ -345,7 +347,7 @@ function bareOf(m: THREE.SkinnedMesh, old: Set<number>): { gone: number; at: num
 }
 
 /** The colours of a picture at these places (sRGB, 0 to 255 each). */
-function coloursAt(map: THREE.Texture | null, at: number[]): number[][] {
+export function coloursAt(map: THREE.Texture | null, at: number[]): number[][] {
   if (!map?.image) return [];
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const ctx = c.getContext('2d', { willReadFrequently: true })!, out: number[][] = [];
@@ -372,7 +374,7 @@ export function complexion(mat: THREE.Material, map: THREE.Texture | null) {
 export interface FaceLook { of: string; inBody?: boolean; shine: boolean; skin: string; at: number[]; by?: number[]; own?: number[]; eyes?: number[] }
 
 /** A mesh's loose parts, each the points in it: points at one place are one, and triangles join them. */
-function partsOf(at: THREE.Vector3[], x: THREE.BufferAttribute): Iterable<number[]> {
+export function partsOf(at: THREE.Vector3[], x: THREE.BufferAttribute): Iterable<number[]> {
   const places = new Map<string, number>(), up: number[] = [], id = at.map(q => { const k = `${Math.round(q.x * 800)},${Math.round(q.y * 800)},${Math.round(q.z * 800)}`; let n = places.get(k); if (n === undefined) { places.set(k, n = up.length); up.push(n); } return n; });
   const part = (i: number) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
   for (let i = 0; i < x.count; i += 3) for (const k of [1, 2]) up[part(id[x.getX(i + k)])] = part(id[x.getX(i)]);

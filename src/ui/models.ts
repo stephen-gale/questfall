@@ -8,6 +8,7 @@ import type { GuardianId } from '../engine/guardians';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { modelLoader } from './gltf';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+import { bearded } from './beards';
 import { complexion, meld, wearMask } from './faces';
 import { tessellateScene } from './tessellate';
 import { figureHeights, paintFigure } from './paint';
@@ -280,7 +281,7 @@ export function loadFolk(_base: string, keys: FolkKey[]): Promise<void> {
     if (!p) {
       const ebon = /^folk_ebon_(\w+)$/.exec(k)?.[1];
       p = gltfLoader.loadAsync(asset(`models/${ebon ? ebon === 'human' ? 'knight' : `knight_${ebon}` : k}.glb`)).then(async g => {
-        await faced(k, g);
+        await faced(k, g); await bearded(k, g.scene);
         for (const clip of g.animations) clip.tracks = clip.tracks.filter(tr => !/^head\.scale$/i.test(tr.name)); // (as the heroes')
         figureHeights(g.scene); if (!ebon) { joinParts(g.scene); meld(g.scene); } build(k, g);
         loaded.set(k, kept(g));
@@ -344,7 +345,7 @@ function loadOne(k: ModelKey): Promise<void> {
     });
     loaded.set(k, { ...src, scene: scene as THREE.Group });
   }) : gltfLoader.loadAsync(asset(`models/${k}.glb`)).then(async g => {
-    await faced(k, g);
+    await faced(k, g); await bearded(k, g.scene);
     // The head's size is ours to set (PROPORTIONS), so drop the clips' scale keys for the head bone.
     for (const clip of g.animations) clip.tracks = clip.tracks.filter(tr => !/^head\.scale$/i.test(tr.name));
     // (The mounts' tack, both sides' in the model: mounts.ts.)
