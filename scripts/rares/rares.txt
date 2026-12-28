@@ -132,7 +132,7 @@ turtle>crocolisk | Craw the Ravager | Craw the Ravage | dark red | hide=602820 b
 yeti>drake | Indigos | Indigos | teal-blue, tan wings | hide=1c5468 dark=143c50 wing=a08c60
 bear>plaguebear | Little Bjorn | Little Bjarn | grey-brown, sores | fur=6c5c50 sore=742c24
 turtle>rockelemental | Maggarrak | Maggarrak | brown rock, molten orange | rock=6c4c38 grey=c8781c gold=e0a02c
-footpad>ironguard | Tamra Stormpike | Tamra Stormpike | blue-grey leathers | plate=5c6470 gold=88808c ember=60504c
+footpad>ironguard | Tamra Stormpike | Tamra Stormpike | blue-grey leathers | plate=5c6470 gold=88808c ember=60504c skin=c8946c
 lioness>panther | The Dark Prowler | The Dark Prowler | black | fur=242428 white=484850
 bear>scarab=rarebeetle | Weevil | Weevil | grey-teal | shell=3c5c64 dark=243c44 plate=54747c spot=88a0a0
 spiderlurker>moth | Dustwing | Dustwing | grey-blue wings, white fur | wing=7c909c fur=c4d0d4
@@ -170,7 +170,7 @@ bear | Old Vicejaw | Old Vicejaw | orange-tan | fur=b46c30 pale=dca464
 minion>brute | Ravenclaw Regent | Ravenclaw Regent | horned helm, green-gold plate | bone=a8b070 cloth=3c4c20 leather=5c4c1c plate=8c8c3c
 zombie>waterelemental | Aquarius the Unbound | Aquarius the Unbound | glowing pale blue | water=70c0d8
 worgen | Berard the Moon-Crazed | Berard the Moon-Crazed | grey-blue fur, dark red clothes | fur=5c6070 cloth=542428 leather=501c1c
-bear>ironguard | Bolgaff | Bolgaff | green and brown leathers, red beard | plate=3c5434 gold=6c5438 ember=a03c1c
+bear>ironguard | Bolgaff | Bolgaff | green and brown leathers, red beard | plate=3c5434 gold=6c5438 ember=a03c1c skin=c8946c
 worg>vulture | Corpsefeeder | Corpsefeeder | lavender-blue, dark head | feather=7480b4 ruff=c0c4d8 head=383440
 zombie>gargoyle | Effritus | Effritus | grey stone | body=808480 wing=9c9c90
 murloc>deathstalker | Fenwick Thatros | Fenwick Thatros | blue-green leathers, pale skin | cloth=344854 skin=a4b4a4 steel=506460
@@ -240,7 +240,7 @@ necromancer>cavalier=rivendere | Baron Bloodbane | Baron Bloodbane | mauve plate
 plaguehound | Bleakheart | Bleakheart | cream, a dark red mane | hide=b0a07c spine=6c2c24
 crusader | Brigitte Abbendis | Brigitte Abbendis | red and white tabard, gold trim | red=a01c1c gold=d8a434
 necromancer>cavalier=rivendere | Duke Ragereaver | Duke Ragereaver | grey-violet steel over blue cloth, tall ringed horns on the charger | plate=484858 cloth=20305c
-crusader>ironguard | Duggan Wildhammer | Duggan Wildhammer | red hair, brown leathers | plate=70442c gold=c0a48c ember=b03c18
+crusader>ironguard | Duggan Wildhammer | Duggan Wildhammer | red hair, brown leathers | plate=70442c gold=c0a48c ember=b03c18 skin=c8946c
 plaguehound>vulture | Fene-mal | Fene-mal | white and black | feather=c0b0a0 ruff=d8c8b8 head=c09c8c
 abomination>ogre | Hed'mush the Rotting | Hed'mush the Rotting | green skin | skin=3c8424 cloth=28743c leather=2c5024
 crusader>plaguebrewer | Lynnia Abbendis | Lynnia Abbendis | red and white, white hair | robe=a02420 skin=b0a4a4
@@ -441,10 +441,10 @@ goblin>plaguebrewer | Ambassador Bloodrage | Ambassador Bloodrage | dark red rob
 raptor>windserpent | Azzere the Skyblade | Azzere the Skyblade | grey-brown, rust feathers | scale=8c3c20 belly=8c8078
 harpy>nightelfdruid | Boahn | Boahn | teal hair, indigo robes | hair=1c8c84 robe=383484 skin=6c5cb0
 thunderlizard>kodo | Brontus | Brontus | grey and pink | hide=8c7c74 
-quilboar>ironguard | Captain Gerogg Hammertoe | Captain Gerogg Hammertoe | brown and gold leathers | plate=a07430 gold=b88430 ember=98582c
-quilboar>ironguard | Digger Flameforge | Digger Flameforge | tan trousers, red beard | plate=74583c gold=54442c ember=c8441c
-quilboar>ironguard | Heggin Stonewhisker | Heggin Stonewhisker | bronze, green trim, grey beard | plate=4c6c3c gold=9c6834 ember=b0a890
-quilboar>ironguard | Malgin Barleybrew | Malgin Barleybrew | brown leathers, dark beard | plate=4c3024 gold=5c4028 ember=54301c
+quilboar>ironguard | Captain Gerogg Hammertoe | Captain Gerogg Hammertoe | brown and gold leathers | plate=a07430 gold=b88430 ember=98582c skin=c8946c
+quilboar>ironguard | Digger Flameforge | Digger Flameforge | tan trousers, red beard | plate=74583c gold=54442c ember=c8441c skin=c8946c
+quilboar>ironguard | Heggin Stonewhisker | Heggin Stonewhisker | bronze, green trim, grey beard | plate=4c6c3c gold=9c6834 ember=b0a890 skin=c8946c
+quilboar>ironguard | Malgin Barleybrew | Malgin Barleybrew | brown leathers, dark beard | plate=4c3024 gold=5c4028 ember=54301c skin=c8946c
 lioness | Dishu | Dishu | yellow, black spots | fur=d09434 pale=e4d8b8 spots=2c2018
 goblin>woodbandit | Foreman Grills | Foreman Grills | orange waistcoat, brown trousers | cloth=c89c3c dark=6c4020 leather=c0641c plate=c8a02c
 quilboar>felguard | Rathorian | Rathorian | purple-brown plate, gold horns | skin=563a30 cloth=4a2428 gold=c08838 plate=483a48

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { GUARDIAN_IDS, GUARDIANS, type GuardianId } from './engine/guardians';
 import { wearBeard, type Beard } from './ui/beards';
-import { loadFolk, loop, makeFigure, request, type FolkKey, type ModelKey } from './ui/models';
+import { loadFolk, loop, makeFigure, rareModel, request, type FolkKey, type ModelKey } from './ui/models';
 import { enemyFigure, enemyModel, idleClip } from './ui/view';
 import { FOES } from './engine/encounters';
 import { BOSS_PEOPLE } from './ui/foePeople';
@@ -77,8 +77,8 @@ async function row(body: ModelKey, ids: ModelKey[], step = 3.4) {
 Object.assign(window, { __row: row });
 
 /** A head close up, for checking a face, hair or beard (`node scripts/heads.cjs out.jpg [turn] model ...`). */
-async function head(who: string, turn = 0.5) { // (`knight:goatee:#803010`: a hero given a beard)
-  const [name, beard, colour] = who.split(':'), id = name as ModelKey;
+async function head(who: string, turn = 0.5) { // (`knight:goatee:#803010`: a hero given a beard; `ironguard/Bolgaff`: a rare in its coat)
+  const [name, beard, colour] = who.split(':'), [kind, rare] = name.split('/'), id = rare ? rareModel(kind as ModelKey, rare) : name as ModelKey;
   await (/^folk_/.test(id) ? loadFolk('', [id as FolkKey]) : request([id])); const fig = makeFigure(id); if (beard) await wearBeard(fig.body, beard as Beard, colour); fig.root.rotation.y = turn; loop(fig, 'Idle', 0); fig.mixer.update(0.3);
   const scene = new THREE.Scene(), sun = new THREE.DirectionalLight(0xffe0b8, 2.8), rim = new THREE.DirectionalLight(0x9abcff, 2); sun.position.set(2, 3, 4); rim.position.set(-3, 2.5, -3); scene.add(new THREE.HemisphereLight(0xdce6f4, 0x3a3024, 1.7), sun, rim, fig.root); fig.root.updateMatrixWorld(true);
   const at = fig.body.getObjectByName('head')!.getWorldPosition(new THREE.Vector3()), r = 0.42 * fig.tall / 1.9; at.y += r * 0.45;

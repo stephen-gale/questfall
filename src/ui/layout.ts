@@ -173,15 +173,16 @@ let covered = 0;
 export const setCovered = (px: number) => { covered = px; };
 export const screenH = () => innerHeight - covered;
 /** Its moves laid out as the pad's own buttons are (Steve 2026-12-28: "like a +"): X at the top, A (the big one) right, B at the bottom, Y left,
- *  and in the corners between them R1 top right and R2 (whichever pop-up is up) top left, as they lie on the pad; a second pop-up, or Loot, takes
- *  a corner below. The Hearthstone's in the other corner with the bag above it (`pause` above that, only while no controller's there). Centres
- *  in px from the screen's bottom-left corner, all drawn smaller on a phone under `wide`; `arm`: from the middle of the + to each button. */
-export const FLIP_PAD = { wide: 393, big: 58, slot: 50, round: 44, pop: 50, arm: 62 };
+ *  B, X and Y drawn in close round it (Steve 2026-12-28), R1 above A and R2 (whichever pop-up is up) above Y, as they lie on the pad; a second
+ *  pop-up, or Loot, goes by Y's foot. The Hearthstone's in the other corner with the bag above it (`pause` above that, only while no controller's there). Centres
+ *  in px from the screen's bottom-left corner, all drawn smaller on a phone under `wide`; `at`: each from the middle of the + (px). */
+export const FLIP_PAD = { wide: 393, big: 76, slot: 50, round: 44, pop: 50,
+  at: { a: [55, 0], b: [0, -42], x: [0, 42], y: [-39, 0], r1: [68, 68], pops: [[-54, 62], [-78, -42], [-135, -42]] } };
 export const flipSpots = (width: number) => {
-  const F = FLIP_PAD, k = Math.min(1, (width - 2 * EDGE.pad) / (F.wide - 2 * EDGE.pad)), low = EDGE.floor + EDGE.rim, arm = F.arm * k;
-  const mid = { x: width - EDGE.pad - (EDGE.rim + F.big / 2) * k - arm, y: low + F.slot / 2 * k + arm }, by = (x: number, y: number) => ({ x: mid.x + x * arm, y: mid.y + y * arm });
+  const F = FLIP_PAD, k = Math.min(1, (width - 2 * EDGE.pad) / (F.wide - 2 * EDGE.pad)), low = EDGE.floor + EDGE.rim;
+  const mid = { x: width - EDGE.pad - (EDGE.rim + F.big / 2 + F.at.a[0]) * k, y: low + (F.slot / 2 - F.at.b[1]) * k }, by = ([x, y]: number[]) => ({ x: mid.x + x * k, y: mid.y + y * k });
   const hearth = { x: EDGE.pad + (EDGE.rim + F.round / 2) * k, y: low + F.round / 2 * k }, up = (F.round + 16) * k;
-  return { k, big: by(1, 0), slots: [by(0, -1), by(0, 1), by(-1, 0), by(1, 1)], pops: [by(-1, 1), by(-1, -1), by(1, -1)], top: mid.y + arm + (F.slot / 2 + EDGE.rim) * k,
+  return { k, big: by(F.at.a), slots: [F.at.b, F.at.x, F.at.y, F.at.r1].map(by), pops: F.at.pops.map(by), top: mid.y + (F.at.r1[1] + F.slot / 2 + EDGE.rim) * k,
     hearth, bagbtn: { x: hearth.x, y: hearth.y + up }, pause: { x: hearth.x, y: hearth.y + 2 * up } };
 };
 /** The arrow keys (Settings → Movement: Arrows, Steve 2026-12-19): an inverted T in the bottom-left corner, `x`, `y` its
