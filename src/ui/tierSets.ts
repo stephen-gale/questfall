@@ -28,7 +28,7 @@ export const TIER_COVERS: Record<ClassId, Record<string, string>> = {
   rogue: { 2: 'hen', 25: 'hen', 3: 'hn', 4: 'hen', 5: 'hen', 7: 'hen', 8: 'hen', 9: 'hen', 10: 'hen', 90: 'h', 96: 'n' },
   archer: { 2: 'hen', 25: 'he', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'he', 7: 'hen', 8: 'hen', 9: 'hen', 10: 'hen', 90: 'h' },
   druid: { '0': 'h', '05': 'h', 2: 'he', 25: 'he', 3: 'hen', 6: 'he', 7: 'he', 9: 'he', 10: 'he', 90: 'h' },
-  mage: { 3: 'he', 5: 'he', 7: 'he', 8: 'hen', 9: 'he', 10: 'he', 90: 'n' },
+  mage: { 3: 'he', 5: 'he', 7: 'he', 8: 'hen', 9: 'he', 10: 'he', 90: 'n', 93: 'he' },
   priest: { 5: 'hen', 6: 'he', 8: 'hen', 9: 'he', 10: 'he', 90: 'n' },
   warlock: { 2: 'hen', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'hen', 7: 'hen', 8: 'hen', 9: 'he', 10: 'hen', 90: 'n' },
   shaman: { 2: 'e', 25: 'he', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'hen', 7: 'hen', 8: 'he', 9: 'hen', 10: 'hen', 90: 'h' },

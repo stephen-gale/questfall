@@ -90,7 +90,7 @@ From WoW's wiki, looked at large; none are kept here. Wushoolay: display 15269 (
 
 ## Set beside them (2026-12-28)
 
-Fifty are listed: the twenty-eight champions, Zhaagrym and Cat, the two captains, the two crews' eight, Valithria and her eight attackers, and Wushoolay. Each was looked at again after Steve found the first ones "extremely poor": they had been judged from small pictures on one sheet. This time ours was drawn from seven sides at 600 px and set beside WoW's own model of that very one (by display id) and one or two more pictures, the head on its own, then seen in the game.
+Forty-eight are listed: the twenty-eight champions, Zhaagrym and Cat, the two captains, the two crews' eight, Valithria and her six attackers, and Wushoolay. Each was looked at again after Steve found the first ones "extremely poor": they had been judged from small pictures on one sheet. This time ours was drawn from seven sides at 600 px and set beside WoW's own model of that very one (by display id) and one or two more pictures, the head on its own, then seen in the game.
 
 | Who | Verdict |
 |---|---|
@@ -98,7 +98,7 @@ Fifty are listed: the twenty-eight champions, Zhaagrym and Cat, the two captains
 | The Horde's champions | Wore the Alliance's sets. Now in their own (`<class>90`); the robes have their bright panel low in front |
 | Kavina Grovesong, Birana Stormhoof | Were the ordinary moonkin. Now a Night Elf's (dark blue, antlers) and a Tauren's (white and orange, a bull's horns), each a body of its own (`oldhides.py`) |
 | Melador Valestrider, Erin Misthoof | Our treant in the Tree of Life's colours: right in colour and stance; its leaves are clumps where WoW's hang |
-| The captains and crews | Were bosses' and guards' models recoloured. Now the players' figures in their own armour (`crews.py`), with their beards |
+| The captains and crews | Were bosses' and guards' models recoloured. Now the players' figures in their own armour (`crews.py`), with their beards. The Sorcerer had been a bareheaded Gnome woman in pale blue; WoW's are hooded, in navy and brown, the men with a great pink beard |
 | Valithria Dreamwalker | Was part of the room. Now a dragon of her own, asleep on the ring |
 | Wushoolay | Was the Drakkari oracle's body. Now the players' Troll in plum and green |
 | Risen Archmage, Suppresser, Blistering Zombie, Gluttonous Abomination | Match in shape and colour |

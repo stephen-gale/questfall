@@ -155,21 +155,20 @@ def rifleman_(k, w): rifleman(k, w)
 def two_tone(top, low, trim, at=0.5):
     t = hexc(trim)
     return lambda u, v: np.where(np.abs(v - at) < 0.035, t[None, None], np.where(v < at, low(u, v), top(u, v)))
+_navy = dict(_blue, cloth=woven(0x223a78, 1, folds=2), mark=crest(woven(0x223a78, 1, folds=2), 0xf0c868, mark_lion))
 def sorcerer(k, w):
-    k.mantle(w.blue, w.gold, a=24, rows=((1.3, 0.86), (1.2, 1.0), (1.05, 1.2)))
-    k.lames(2, 0.17, w.blue, w.gold, sleeve=w.under, m='metal'); k.cap(w.blue, w.gold, 0.26, m='metal')
-    with k.on('shoulders', 'metal', True, True) as p:
-        for i, (a, L) in enumerate(((82, 0.5), (62, 0.42), (38, 0.36), (14, 0.34), (-8, 0.3))): blade(p, w.fin, w.gold, Q + V(0.02, -0.1 + 0.05 * i, 0.12), a, L, 0.075, SHO, y=0.1, thick=0.04, rim_w=0.02, hook=0.3)
-        for y in (-0.12, 0.1): great_horn(p, w.horn, Q + V(-0.08, y, 0.2), (-0.15, y, 1), 0.36, 0.035, SHO, curl=(0.3, 0, 0), sides=6, n=5, power=0.9)
-        plaque(p, w.gold, w.gold, [(0, 0.1), (0.07, 0), (0, -0.12), (-0.07, 0)], Q + V(0.02, -0.29, 0.02), (1, 0.1, 0), (0, 0.15, 1), SHO, thick=0.03, rim_w=0.01)
-    F, G, B = trunk(k, w, m='matte', back=w.blue, belt=w.gold_, h=0.1, collar=w.blue, pouch=w.blue, rows=((1.18, 0.78), (1.08, 0.92), (0.97, 1.0), (0.85, 0.98)))
+    k.hood(w.hood, w.gold, top=2.12, tip=(0, 0.14), deep=0.05, a=1.0, r=0.034); k.mantle(w.hood, w.gold, a=22, rows=((1.3, 0.86), (1.2, 1.0), (1.08, 1.14)))
+    k.lames(2, 0.17, w.blue, w.gold, sleeve=w.under, m='metal'); k.cap(w.red, w.gold, 0.3, m='metal')
+    with k.on('shoulders', 'metal', True, True) as p:  # red pads laid over blue, drawn out to three dark points
+        for i, (a, L) in enumerate(((48, 0.3), (18, 0.34), (-10, 0.28))): blade(p, w.fin, w.gold, Q + V(0.04, -0.06 + 0.06 * i, 0.08 - 0.05 * i), a, L, 0.1, SHO, y=0.1, thick=0.05, rim_w=0.022, hook=0.5)
+        plaque(p, w.red, w.gold, [(-0.15, -0.02), (-0.04, 0.05), (0.06, 0.15), (0.15, 0.04), (0.1, -0.12), (0, -0.19), (-0.1, -0.13)], Q + V(0.05, -0.28, 0.08), (1, 0.15, 0), (0, 0.4, 1), SHO, thick=0.04, rim_w=0.022)
+    F, G, B = trunk(k, w, m='matte', back=w.blue, belt=w.belt, h=0.1, collar=w.blue, pouch=w.blue, rows=((1.18, 0.78), (1.08, 0.92), (0.97, 1.0), (0.85, 0.98)))
     T = k.BD(0.305, 0.335, [(1.22, 0.74), (1.12, 0.95), (1.0, 1.03), (0.86, 1.0), (0.74, 1.0)], -60, 60)
-    with k.on('chest') as p: sheet(p, w.cloth, CHEST, T, ns=14, thick=0.016, rim=w.gold, top_rim=True, rim_w=0.026, rim_h=0.008); sheet(p, w.mark, CHEST, k.BD(0.311, 0.342, [(1.12, 0.95), (1.0, 1.03), (0.88, 1.005)], -25, 25), ns=6, thick=0.01)
-    badge(k, w, B, w.lion, pts=((0, -1.6), (0.6, -0.4), (1.5, 0.1), (0.6, 0.4), (0, 1), (-0.6, 0.4), (-1.5, 0.1), (-0.6, -0.4)), r=(0.08, 0.08))
-    gown(k, w, w.robe, w.hem, rim=w.gold, brac=w.blue, shoe=w.boot, flare=(0.46, 0.45), hem_h=0.05, bottom=0.05, tip=0, back=w.gold_)
-    with k.on('chest') as p:  # gold in points where its white meets the blue
-        for a in range(0, 360, 45): emblem(p, w.gold_, k.BD(0.345, 0.355, [(0.5, 1.03), (0.4, 1.08), (0.3, 1.13)]), 0.36, a, 0.08, 0.09, HIPS, w.gold, out=0.03, pts=((0, -1), (0.35, -0.2), (1.25, 0.05), (0.35, 0.3), (0, 1.1), (-0.35, 0.3), (-1.25, 0.05), (-0.35, -0.2)))
-@tier('mage93', lift=1.3, **_blue, rim=rolled(0xd89c30), blue=framed(scrolls(woven(0x20389c, 5, folds=1), 0xd89c30, reps=1), 0xe0a838, 0.06), fin=framed(edged(worn(0x2c44b0, 6, 0.6, 1.25)), 0xe0a838, 0.08), horn=fade(worn(0xc88c30, 7, 0.6, 1.2), 0xf0e0b0, 0.7), gold_=framed(worn(0xc07c24, 8, 0.65, 1.2), 0xf0c050, 0.08), under=woven(0x24388c, 9), robe=two_tone(woven(0x2040a4, 10, folds=6), woven(0xd8d4cc, 3, folds=6), 0xd89c30), hem=framed(worn(0xc07c24, 11, 0.7, 1.2), 0xf0c050, 0.16), glove=hide(0xa06c28, 12), boot=hide(0x6c4020, 13), breast=woven(0x20389c, 14))
+    with k.on('chest') as p: sheet(p, w.cloth, CHEST, T, ns=14, thick=0.016, rim=w.white, top_rim=True, rim_w=0.03, rim_h=0.008); sheet(p, w.mark, CHEST, k.BD(0.311, 0.342, [(1.16, 0.9), (1.0, 1.03), (0.84, 1.0)], -32, 32), ns=6, thick=0.01)
+    badge(k, w, B, w.gold_, r=(0.1, 0.06))
+    gown(k, w, w.robe, w.hem, front=w.front, fw=24, side=w.blue, sa=44, sw=12, brac=w.blue, shoe=w.boot, hem_h=0.08, tip=0, back=w.blue)
+    with k.on('chest', 'metal') as p: plaque(p, w.dark_, w.gold, [(-0.2, 0.17), (0.2, 0.17), (0.17, 0.0), (0, -0.16), (-0.17, 0.0)], (0, -0.43, 0.5), (1, 0, 0), (0, 0.17, 1), HIPS, thick=0.03, rim_w=0.02, warp=lambda x, y: -0.4 * x * x)  # a dark scaled point below the belt
+@tier('mage93', lift=1.3, **_navy, rim=rolled(0xc89030), hood=framed(woven(0x243a6c, 5, folds=2), 0x9a6c24, 0.05), blue=framed(scrolls(woven(0x243a78, 5, folds=1), 0xc89030, reps=1), 0xc89030, 0.06), red=framed(flow(worn(0x9a2018, 6, 0.6, 1.25), 0xc09070, n=1, seed=12, w=0.08, halo=0.0), 0xc8a060, 0.07), fin=framed(edged(worn(0x4a4c5c, 6, 0.6, 1.25)), 0xc8a060, 0.08), gold_=framed(worn(0xc07c24, 8, 0.65, 1.2), 0xf0c050, 0.08), belt=hide(0x6e3a1c, 8), dark_=framed(scales(0x24262c, 0x565a60, 7, 6), 0xb88838, 0.07), under=woven(0x1c2850, 9), robe=woven(0x20346a, 10, folds=6), front=framed(woven(0x8c6428, 11, folds=6), 0xc89030, 0.05), hem=framed(worn(0x6a2418, 11, 0.7, 1.2), 0xc89030, 0.16), glove=hide(0x26242a, 12), boot=hide(0x2a2422, 13), breast=woven(0x243a78, 14))
 def sorcerer_(k, w): sorcerer(k, w)
 
 
@@ -218,7 +217,7 @@ def battlemage(k, w):
     with k.on('waist', 'metal') as p: emblem(p, w.dark_, B, 0.69, 0, 0.12, 0.12, HIPS, w.rim, out=0.045, pts=DISC); ring(p, w.gemrim, (0, -0.44, 0.69), 0.06, 0.016, HIPS, Y=(0, 0.05, 1))
     C, N = limbs(k, w, brac=w.sleeve, thigh=w.cloth, knee=w.dark_, greave=w.dark_, toe=w.dark_, kk=1.25, r=0.13, flare=1.12, bflare=1.35, width=0.13, rim=w.trim_)
     with k.on('hands', 'metal', True) as p: sheet(p, w.trim_, la(), k.ARM(0.7, 0.135, [(0.035, 1.02), (-0.035, 1.0)]), ns=14, thick=0.02, rim=w.trim_, top_rim=True, rim_w=0.014)
-@tier('mage95', glow=0xff4030, lift=1.45, **_horde, rim=rolled(0x8c7480), trim_=rolled(0xc89430), cloth=framed(woven(0x4c3060, 5, folds=2), 0x8c7480, 0.05), wing=fade(framed(edged(worn(0x5c2838, 6, 0.6, 1.25)), 0x8c7480, 0.05), 0x3c2830, 0.75), dark_=framed(edged(worn(0x3c2c3c, 7, 0.6, 1.3)), 0x8c7480, 0.06), tooth=fade(worn(0x6a6670, 8, 0.6, 1.2), 0xe0dce0, 0.5), sleeve=woven(0x9c1c14, 9, folds=2), under=woven(0x8c1814, 10), glove=hide(0x7c2018, 11), belt=framed(studs(hide(0x34283a, 12), 0xc8c4c8, n=9), 0x8c7480, 0.1), breast=woven(0x8c1c14, 13), gemrim=rolled(0xe04838), gem_g=bright(0xff3a28))
+@tier('mage95', glow=0xff4030, lift=1.45, **_horde, rim=rolled(0x8c7480), trim_=rolled(0xc89430), cloth=framed(woven(0x35243f, 5, folds=2), 0x8c7480, 0.05), wing=fade(framed(edged(worn(0x5c2838, 6, 0.6, 1.25)), 0x8c7480, 0.05), 0x3c2830, 0.75), dark_=framed(edged(worn(0x3c2c3c, 7, 0.6, 1.3)), 0x8c7480, 0.06), tooth=fade(worn(0x6a6670, 8, 0.6, 1.2), 0xe0dce0, 0.5), sleeve=woven(0x9c1c14, 9, folds=2), under=woven(0x8c1814, 10), glove=hide(0x7c2018, 11), belt=framed(studs(hide(0x34283a, 12), 0xc8c4c8, n=9), 0x8c7480, 0.1), breast=woven(0x8c1c14, 13), gemrim=rolled(0xe04838), gem_g=bright(0xff3a28))
 def battlemage_(k, w): battlemage(k, w)
 
 

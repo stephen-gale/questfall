@@ -34,7 +34,7 @@ const CREW: Record<string, Person> = {
   'Skybreaker Sergeant': { cls: 'knight', race: 'human', sex: 'he', hair: 0x6a3c18, beard: 'goatee', worn: inSet('knight94', { head: undefined, two: 'arced_war_axe axe' }) },
   'Skybreaker Rifleman': { cls: 'rogue', race: 'dwarf', sex: 'he', hair: 0xb8501c, worn: inSet('rogue93', { ranged: 'old_blunderbuss gun' }) },
   Wushoolay: { cls: 'rogue', race: 'troll', sex: 'he', hair: 0x2c8c1c, skin: 0x7a9a9c, plain: { feet: 'bare' }, worn: inSet('rogue96', { feet: undefined }) },
-  'Skybreaker Sorcerer': { cls: 'mage', race: 'gnome', sex: 'she', hair: 0xe08ab0, worn: inSet('mage93', { head: undefined, ranged: 'magus_staff staff' }) },
+  'Skybreaker Sorcerer': { cls: 'mage', race: 'gnome', sex: 'he', hair: 0xd060a8, beard: 'long', worn: inSet('mage93', { ranged: 'magus_staff staff' }) },
 };
 
 export const FOE_PEOPLE: Readonly<Record<string, Person>> = {
