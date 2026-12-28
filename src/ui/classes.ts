@@ -21,8 +21,8 @@ export interface ClassUi {
   trainer: { piece: string; name: string };
   /** On the New character screen. */
   blurb: string;
-  /** Its bar: rage red, Focus, Mana blue, Energy yellow. */
-  bar: 'dread' | 'rage' | 'focus' | 'mana' | 'energy';
+  /** Its bar: rage red, Focus orange, Mana blue. */
+  bar: 'dread' | 'rage' | 'focus' | 'mana';
   /** The weapon slots under the doll, and which make each style. */
   weapons: GearSlot[];
   uses: Record<Style, GearSlot[]>;
@@ -52,12 +52,12 @@ export const CLASS_UI: Record<ClassId, ClassUi> = {
   dreadknight: { trainer: { piece: 't_barrow_', name: 'Ebon Hold' }, blurb: 'Melee · diseases and a ghoul', bar: 'dread', weapons: ['main', 'off', 'two'],
     uses: { shield: ['main'], two: ['two'], dual: ['main', 'off'] }, proc: 'Rune Strike!', daze: 'Stunned' },
 };
-/** The class's bar in a style (the Druid's: Rage as a bear, Energy as a cat). */
+/** The class's bar in a style (the Druid's: Rage as a bear, Focus as a cat). */
 /** Each class's colour, as WoW's: their name on the character select, and the light round their feet there. */
 export const CLASS_COLOUR: Record<ClassId, string> = {
   knight: '#c69b6d', archer: '#aad372', mage: '#3fc7eb', rogue: '#fff468', priest: '#f4f4f4', paladin: '#f48cba', warlock: '#8788ee', druid: '#ff7c0a', shaman: '#3a8cf0', dreadknight: '#a8324a',
 };
-export const barOf = (c: ClassId, style: Style) => (c === 'druid' && style === 'two' ? 'energy' : CLASS_UI[c].bar);
+export const barOf = (c: ClassId, style: Style) => (c === 'druid' && style === 'two' ? 'focus' : CLASS_UI[c].bar);
 
 /** The Horde's own trainers' halls, in Orgrimmar and Thunder Bluff (which building: trainerPiece, town.ts). */
 const PACT_HALLS: Record<ClassId, string> = {

@@ -66,7 +66,7 @@ describe('each class its own', () => {
       const r = run(hit, 6), blows = r.events.filter(e => e.type === 'hurt' || e.type === 'blocked').length; expect(blows, c).toBeGreaterThan(0); expect(r.s.player.rage, c).toBeCloseTo(10 + RAGE.hit * blows);
     }
     for (const c of CLASSES) { const s = fight(c, 20, [[0, -1.6]]); s.player.rage = 0; s.player.swingT = s.player.offT = s.player.shotT = 99; const big = (CLASS_ABILITIES[c] as readonly AbilityId[]).find(id => ABILITIES[id].rage < 0)!; expect(run(s, 1.5, k => k ? null : big).s.player.rage, c).toBeCloseTo(mods(s).chargeGain); expect(ABILITIES[big].rage).toBe(-GIVES); }
-    expect(resourceOf('druid', 'shield')).toBe('rage'); expect(resourceOf('druid', 'two')).toBe('energy'); expect(resourceOf('rogue', 'dual')).toBe('focus');
+    expect(resourceOf('druid', 'shield')).toBe('rage'); expect(resourceOf('druid', 'two')).toBe('focus'); expect(resourceOf('rogue', 'dual')).toBe('focus');
   });
   it('a talent’s bonus lands with its skill', () => {
     const go = (talents: Record<string, number>) => { const s = fight('druid', 60, [[0, -1.6], [2.5, -1.6]]); s.player.swingT = 9; s.talents = talents; s.fx = addFx(talentFx(talents, 'druid'), { ...s.gear, expertise: 1, crit: -1 }); return new Set(run(s, 0.8, k => k ? null : 'mangle').events.flatMap(e => e.type === 'hit' ? [e.id] : [])).size; };

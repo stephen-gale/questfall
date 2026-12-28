@@ -7,7 +7,7 @@ export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-28', lines: [
     'Detailed new faces and hair for every race, townsfolk and bosses too, and rippling capes',
     '48 bridges and 27 docks over real water, with ships; leaves in your way now vanish',
-    'Auto attacks and blows taken fill your bar too, and the Rogue now uses Focus, not Energy',
+    'Auto attacks and blows taken fill your bar too, and Rogues and Cat Form use Focus',
     'No rain in Stormwind, big hits rock mobs, and what\'s about to end on you or them shakes',
     'Ragefire Chasm is now Horde only, The Stockade Alliance only, and so are city reputations',
     'Flight masters stand where WoW\'s do, and quests send you to your trainer less often',
