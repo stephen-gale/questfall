@@ -41,8 +41,10 @@ function fetchMask(race: string, woman: boolean): Promise<Mask | null> {
 /** Mobs and bosses whose eyes burn in WoW's picture of them where their race's don't: the Dark Irons' and Blackrock's red. */
 export const BURNING: Record<string, number> = {
   ...Object.fromEntries('deepfury galgann grebmar stilgiss fineous angerforge argelmach hurley doomrel gorosh goraluk rend zigris targorr ironguard firebinder gundwarf darkironambassador thaurisson'.split(' ').map(k => [k, 0xff3010])),
-  krick: 0x50e8ff,
+  krick: 0x50e8ff, servantdrakuru: 0x90ff30, irondwarf: 0x60e0ff, ironrunner: 0x60e0ff,
 };
+/** Rares in a Dark Iron's armour who aren't one of them: their eyes don't burn (models.ts, by their coats). */
+export const COOL_EYED = new Set('tamrastormpike bolgaff dugganwildhammer captaingerogghammertoe diggerflameforge hegginstonewhisker malginbarleybrew'.split(' ').map(n => `r-${n}`));
 /** Give a just-loaded figure of this race its face. Call before the model's painted, joined or drawn to its build. `far`: a townsman,
  *  a mob or a boss, never seen as close as a hero is on the character screen, so a quarter of the triangles do; `eyes`: what they burn with (BURNING). */
 export async function wearMask(scene: THREE.Object3D, race = 'human', woman = false, far = false, eyes?: number) {

@@ -105,8 +105,8 @@ def greatbeard(m, L, wide, n=9, part=None, out=-0.42, curl=0.9, pid=HAIR):      
 
 @form
 def ironguard():
-    m = Hero(KK, OUT, 'Ironguard', 'knight', 'dwarf', dye=dict(skin=(rgb(44, 40, 42), rgb(164, 158, 160)), hair=(rgb(110, 34, 6), rgb(240, 124, 44))), tuck=0.84, without=('Beard',)); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.3, at=(0, -0.09, 0.16), brow=0.9, jaw=1.1, eye=(0.024, 0.012, 0.014)); hp = m.hp
-    ax = V((0, 0.05, 1)).normalized(); lathe(m, hp(0, 0.01, 0.045), ax, [(0, 0.2), (0.05, 0.208), (0.1, 0.205), (0.2, 0.18), (0.29, 0.125), (0.34, 0.06), (0.355, 0.0)], METAL, 'head', 20); ring(m.bits, hp(0, 0.01, 0.055), ax, 0.2, 0.06, 0.018, METAL, 'head', sides=20); slab(m, [(hp(0, 0, 0).x + a, hp(0, 0, 0).z + c) for a, c in ((-0.035, 0.09), (0.035, 0.09), (0.022, -0.05), (-0.022, -0.05))], hp(0, -0.215, 0).y, hp(0, -0.17, 0).y, METAL, 'head', 0.8)
+    m = Hero(KK, OUT, 'Ironguard', 'knight', 'dwarf', dye=dict(skin=(rgb(44, 40, 42), rgb(164, 158, 160)), hair=(rgb(110, 34, 6), rgb(240, 124, 44))), bald=True, without=('Beard',)); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.3, at=(0, -0.09, 0.16), brow=0.9, jaw=1.1, eye=(0.024, 0.012, 0.014)); hp = m.hp
+    ax = V((0, 0.05, 1)).normalized(); lathe(m, hp(0, 0.01, 0.045), ax, [(0, 0.216), (0.05, 0.224), (0.1, 0.218), (0.2, 0.186), (0.29, 0.125), (0.34, 0.06), (0.355, 0.0)], METAL, 'head', 20); ring(m.bits, hp(0, 0.01, 0.055), ax, 0.214, 0.06, 0.018, METAL, 'head', sides=20); slab(m, [(hp(0, 0, 0).x + a, hp(0, 0, 0).z + c) for a, c in ((-0.035, 0.09), (0.035, 0.09), (0.022, -0.05), (-0.022, -0.05))], hp(0, -0.215, 0).y, hp(0, -0.17, 0).y, METAL, 'head', 0.8)
     for s in (1, -1): N.panel(m.bits, [hp(0.12 * s, -0.085, 0.06), hp(0.12 * s, -0.095, -0.03), hp(0.1 * s, -0.105, -0.12)], 0.13, 0.03, METAL, 'head', taper=0.4)
     greatbeard(m, 0.5, 0.3, 9, m.bits, -0.75, 0.35, FUR)      # (as fur: what's hair on the head gives way to the race's own)
     [[m.ball(hp(0.19 * s, -0.05 - 0.01 * i, -0.12 - 0.06 * i), (0.045, 0.045, 0.045), HAIR, 'chest', g=0.6, seg=8, rings=6) for i in range(6)] for s in (1, -1)]

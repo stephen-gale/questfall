@@ -8,8 +8,8 @@ import type { GuardianId } from '../engine/guardians';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { modelLoader } from './gltf';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { bearded } from './beards';
-import { BURNING, complexion, meld, wearMask } from './faces';
+import { bearded, hairOf } from './beards';
+import { BURNING, COOL_EYED, complexion, meld, wearMask } from './faces';
 import { tessellateScene } from './tessellate';
 import { figureHeights, paintFigure } from './paint';
 import { asset } from './asset';
@@ -375,8 +375,9 @@ function loadOne(k: ModelKey): Promise<void> {
       if (!m.isMesh || (t.only && m.name !== t.only && m.parent?.name !== t.only)) return;
       const swap = (x: THREE.Material) => {
         const c = (x as THREE.MeshStandardMaterial).clone(), map = c.map;
-        if (c.userData.face) { if (tex) complexion(c, tex); if (c.name === 'face') { if (t.ghost) c.name += '_ghost'; return c; } } // (the face keeps its painting: only the skin's shade goes by the coat)
+        if (c.userData.face) { if (tex) complexion(c, tex); if (COOL_EYED.has(k)) c.userData.face = { ...c.userData.face, shine: false, eyes: undefined }; if (c.name === 'face') { if (t.ghost) c.name += '_ghost'; return c; } } // (the face keeps its painting: only the skin's shade goes by the coat)
         if (tex && map && !/_(kit|mane)$/.test(c.name)) { const tx = tex.clone(); tx.flipY = map.flipY; tx.colorSpace = map.colorSpace; tx.wrapS = map.wrapS; tx.wrapT = map.wrapT; tx.channel = map.channel; tx.offset.copy(map.offset); tx.repeat.copy(map.repeat); tx.rotation = map.rotation; tx.needsUpdate = true; if (c.emissiveMap?.source === map.source) c.emissiveMap = tx; c.map = tx; } // (its glow off the same atlas)
+        else if (tex && c.userData.beardAt) c.color.copy(hairOf(tex, c.userData.beardAt) ?? c.color); // (his beard, in the coat's own)
         else if (t.mane !== undefined && /_mane$/.test(c.name)) c.color.set(t.mane);
         else if (t.kit !== undefined && /_kit$/.test(c.name)) { c.map = null; c.color.set(t.kit); }
         else if (t.glow !== undefined && /_glow$/.test(c.name)) { c.color.set(t.glow); c.emissive.set(t.glow); }
