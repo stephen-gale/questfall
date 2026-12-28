@@ -30,8 +30,10 @@ describe('FlipPad mode', () => {
     for (const w of [340, 360, 393, 412, 480]) {
       const f = flipSpots(w), F = FLIP_PAD, r = (size: number) => (size / 2 + EDGE.rim) * f.k, [b, x, y, r1] = f.slots, r2 = f.pops[0];
       expect(x.x).toBe(b.x); expect(x.y).toBeGreaterThan(b.y); expect(y.x).toBeLessThan(b.x); expect(f.big.x).toBeGreaterThan(b.x); expect(f.big.y).toBeCloseTo(y.y);
-      expect(r1.y).toBeCloseTo(x.y); expect(r1.x).toBeGreaterThan(x.x); expect(r2.x).toBeLessThan(x.x);
-      const all = [{ ...f.big, r: r(F.big) }, ...f.slots.map(p => ({ ...p, r: r(F.slot) })), ...f.pops.map(p => ({ ...p, r: r(F.pop) })), ...[f.hearth, f.bagbtn, f.pause].map(p => ({ ...p, r: r(F.round) }))];
+      expect(r1.y).toBeGreaterThan(f.big.y); expect(r2.y).toBeGreaterThan(y.y); expect(r1.x).toBeGreaterThan(x.x); expect(r2.x).toBeLessThan(x.x);
+      const gap = (p: { x: number; y: number }, q: { x: number; y: number }, big = false) => (Math.hypot(p.x - q.x, p.y - q.y) / f.k) - (F.slot + (big ? F.big : F.slot)) / 2;
+      for (const g of [gap(x, y), gap(b, y), gap(x, f.big, true), gap(b, f.big, true), gap(r1, x), gap(r1, f.big, true), gap(r2, x), gap(r2, y)]) expect(g).toBeCloseTo(7, 0); // (one gap all round)
+      const all = [{ ...f.big, r: r(F.big) }, ...f.slots.map(p => ({ ...p, r: r(F.slot) })), ...f.pops.map(p => ({ ...p, r: r(F.pop) })), ...[f.hearth, f.bagbtn, f.pause].map(p => ({ ...p, r: F.round / 2 + EDGE.rim }))];
       all.forEach((p, i) => {
         expect(p.x - p.r).toBeGreaterThanOrEqual(EDGE.pad - 0.01); expect(p.x + p.r).toBeLessThanOrEqual(w - EDGE.pad + 0.01); expect(p.y - p.r).toBeGreaterThanOrEqual(EDGE.floor - 0.01);
         for (const q of all.slice(i + 1)) expect(Math.hypot(p.x - q.x, p.y - q.y), `${w}: ${i}`).toBeGreaterThanOrEqual(p.r + q.r - 0.01);

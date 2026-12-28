@@ -16,7 +16,9 @@
 # Two coats from one mesh: 'grey' (light grey stone, bright yellow-green moss, as Feralas's Cliff Giants: Steve's pick,
 # 2026-12-15, the game's) and 'canyon' (red sandstone, teal moss, the first coat: a spare atlas giant_canyon_texture.png).
 #
-#   python scripts/blender/giant.py <KayKit Adventurers dir> <out dir>
+#   python scripts/blender/giant.py <KayKit Adventurers dir> <out dir> [baelgar]
+# (baelgar: Bael'Gar and Magmus, who are the same giant in WoW: molten rock cracked black all over, a shaggy grey hide with a pale
+# ruff over his shoulders in the moss's place)
 # writes <out>/giant.glb, giant.blend, giant_texture.png and giant_canyon_texture.png.
 import bpy, math, sys, os, random
 import numpy as np
@@ -26,7 +28,7 @@ import elemkit as K
 from elemkit import V, Part, BODY, EYE, rgb, mix, ss, fbm
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
-KK, OUT = args[0], args[1]
+KK, OUT = args[0], args[1]; LAVA = args[-1] == 'baelgar'
 
 MOSS, FACE, GRASS, NAIL = 13, 14, 15, 9   # (part ids: 9 = CLAW's slot, reused for the toenails and knuckles)
 
@@ -132,7 +134,7 @@ def face_off(u, t):   # how far the surface stands forward of the base sheet (u 
     z = t; au = abs(u)
     d = 0.06 * (1 - u * u) ** 0.5                                            # rounded across
     # The crown: a square band across the top, standing out, fluted with upright grooves, a shadowed groove under it.
-    band = ss(0.875, 0.895, z)
+    band = ss(0.875, 0.895, z) * (0 if LAVA else 1)
     d += band * (0.07 - 0.028 * (0.5 + 0.5 * math.cos(u * math.pi * 6.5)) ** 2)
     d -= 0.035 * math.exp(-((z - 0.862) / 0.012) ** 2)
     # The brow: heavy, overhanging the sockets.
@@ -171,7 +173,7 @@ for j in range(NT):
         loc, n = K.hit(tree0, V((x * 0.9, -2, zt)), V((0, 1, 0)))
         yb = loc.y if loc else -0.3
         y = yb + 0.02 - face_off(u, t) - 0.04 * (1 - u * u) - (0.03 * ss(0, 0.5, t) + 0.05 * ss(0.5, 0.62, t))
-        verts.append(V((x, y, zt))); gs.append(t)
+        rnd = ss(0.8, 1.0, t) if LAVA else 0; verts.append(V((x * (1 - 0.3 * rnd), y + 0.1 * rnd * rnd, zt - 0.13 * rnd * abs(u) ** 2.5 + 0.05 * rnd))); gs.append(t)      # (his crown is domed)
         bones.append('head' if t > 0.45 else 'chest')
         pids.append(FACE)
 faces = []
@@ -252,17 +254,17 @@ def tuft(loc, n, out, k=3, L=(0.07, 0.15), w=0.042):
                  GRASS, bone, bend=out + V((0, 0, -0.4)), bendk=0.7, sides=5, rings=3, flat=0.45, twist=R.uniform(-1, 1), g0=0.0, g1=1.0)
 spots = list(mantle_pts); R.shuffle(spots)
 spots = [p for p in spots if abs(p[0].x) < 0.38]   # (off the shoulders' ends the arms swing them away from the body)
-for loc, n in spots[:40]:
+for loc, n in spots[:70 if LAVA else 40]:
     out = V((loc.x, loc.y * 0.6, 0)); out = out.normalized() if out.length > 0.05 else V((0, 0.5, 0))
     ml, mn = K.hit(mtree, V((loc.x, loc.y, 3)), V((0, 0, -1)))   # (on the mantle's surface, not buried in it)
-    if ml: tuft(ml + mn * 0.01, mn, out, L=(0.1, 0.2), w=0.05)
+    if ml: tuft(ml + mn * 0.01, mn, out, L=(0.2, 0.36) if LAVA else (0.1, 0.2), w=0.055 if LAVA else 0.05)
 # The hood: up both sides of the face and over the crown.
 for sd in (1, -1):
     for k in range(8):
         t = 0.5 + 0.07 * k
         zt = FBOT + FH * t
         loc, n = onbody(V(((face_w(t) + 0.03) * sd, -2, zt)), V((0, 1, 0)))
-        if loc: tuft(loc + V((0, 0.05, 0)), n, V((sd, 0.3, 0.2)).normalized(), k=2, L=(0.08, 0.15), w=0.05)
+        if loc: tuft(loc + V((0, 0.05, 0)), n, V((sd, 0.3, 0.2)).normalized(), k=3 if LAVA else 2, L=(0.18, 0.32) if LAVA else (0.08, 0.15), w=0.05)
 for k in range(5):
     x = -0.18 + 0.09 * k
     ml, mn = K.hit(mtree, V((x, 0.14, 3)), V((0, 0, -1)))
@@ -284,6 +286,9 @@ print('TRIS', {o.name: K.tris(o) for o in parts}, sum(K.tris(o) for o in parts))
 
 # ---- Paint ----------------------------------------------------------------------------------------------------------
 COATS = {
+    'baelgar': dict(rock=rgb(216, 104, 24), light=rgb(255, 186, 62), dark=rgb(120, 40, 12), crack=rgb(16, 6, 6),
+                    face=rgb(150, 26, 8), moss=rgb(92, 82, 72), moss_l=rgb(150, 138, 124), moss_d=rgb(40, 34, 30),
+                    grass=rgb(134, 104, 96), grass_t=rgb(236, 206, 196), eye=rgb(255, 220, 90), nail=rgb(110, 24, 10)),
     # Steve (2026-12-15): light grey stone, as Feralas's Cliff Giants, with bright yellow-green moss.
     'grey': dict(rock=rgb(166, 166, 178), light=rgb(220, 220, 230), dark=rgb(92, 92, 110), crack=rgb(72, 72, 90),
                  face=rgb(172, 170, 190), moss=rgb(104, 150, 36), moss_l=rgb(182, 216, 76), moss_d=rgb(38, 74, 18),
@@ -327,6 +332,9 @@ def paint(Pt, C):
     rock = mix(rock, C['dark'], np.clip(0.5 - tone, 0, 1) * 0.8); rock = mix(rock, C['light'], np.clip(tone - 0.5, 0, 1) * 0.5)
     rock = mix(rock, C['light'], ss(0.045, 0.015, e) * ss(0.008, 0.015, e) * 0.3)   # the plate's lit lip
     rock = mix(rock, C['crack'], ss(0.009, 0.002, e) * 0.75)
+    if LAVA:      # molten: black crust thick along every crack, broken by finer ones, the slabs glowing hottest in their middles
+        e2 = voronoi_edges(pos, 8.0, 5)[0][..., None]; rock = mix(C['dark'], C['rock'], ss(0.0, 0.09, e)); rock = mix(rock, C['light'], ss(0.07, 0.17, e) * ss(0.35, 0.65, n1) * 0.8)
+        rock = mix(rock, C['crack'], np.clip(ss(0.05, 0.012, e) + ss(0.016, 0.004, e2) * 0.7 + ss(0.6, 0.72, n2) * 0.75, 0, 1) * 0.92)
     # Moss on the body: a V down the chest and belly, the tops of the forearms, patches on the thighs and shins.
     zc = CH.z
     wv = 0.03 + 0.34 * np.clip((z - HP.z + 0.05) / (zc + 0.3 - HP.z), 0, 1)
@@ -350,6 +358,9 @@ def paint(Pt, C):
     facec = mix(facec, C['light'], ss(0.6, 0.95, -nrm[..., 1:2]) * ss(0.0, 0.4, up + 0.3) * 0.35)        # (the planes facing out catch the light)
     facec = mix(facec, C['crack'], (1 - ao) ** 0.8 * 0.9)
     facec = facec * (0.35 + 0.65 * ao ** 1.4)
+    if LAVA:      # his face the darkest of him, veins of fire down it and along his beard's grooves
+        vein = voronoi_edges(pos * np.array([1, 1, 0.45], np.float32), 9.0, 7)[0][..., None]; facec = mix(rgb(96, 16, 8), rgb(20, 6, 6), ss(0.35, 0.65, n2)) * (0.5 + 0.5 * ao); facec = mix(facec, rgb(255, 122, 26), ss(0.0085, 0.002, vein) * 0.8); facec = mix(facec, rgb(150, 34, 10), ss(0.4, 0.9, up) * 0.6)
+        stone = np.maximum(stone, mix(stone, rock, 0.75 * (1 - mossmask)))
     # Moss mantle: deep in the hollows, bright on the tops.
     mm = mix(C['moss_d'], C['moss'], ss(0.2, 0.7, ao))
     mm = mix(mm, C['moss_l'], np.clip(up, 0, 1) * 0.55 * ss(0.4, 0.8, n2 + 0.2))
@@ -364,10 +375,11 @@ def paint(Pt, C):
 
 
 P = K.bake(parts, ao=True)
-for coat in ('grey', 'canyon'):
-    K.save_tex(paint(P, COATS[coat]), f'{OUT}/giant{"" if coat == "grey" else "_" + coat}_texture.png')
+NAME = 'baelgar' if LAVA else 'giant'
+for coat in (('baelgar',) if LAVA else ('grey', 'canyon')):
+    K.save_tex(paint(P, COATS[coat]), f'{OUT}/{NAME}{"_canyon" if coat == "canyon" else ""}_texture.png')
 for o in parts: o.data.materials.clear()
-K.materials('giant', parts, f'{OUT}/giant_texture.png', {'': ([BODY, FACE, MOSS, GRASS, NAIL], 0, None), '_glow': ([EYE], 0.35, None)})
+K.materials(NAME, parts, f'{OUT}/{NAME}_texture.png', {'': ([BODY, FACE, MOSS, GRASS, NAIL], 0, None), '_glow': ([EYE], 0.35, None)})
 K.strip_attrs(parts)
 obj = K.join(parts, 'Mountain_Giant')
-K.export([obj], 'giant')
+K.export([obj], NAME)
