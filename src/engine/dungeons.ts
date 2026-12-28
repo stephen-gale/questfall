@@ -703,6 +703,35 @@ export function dungeonFloor(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
   return floorOf(dg, D, cx, cz, room, i);
 }
 
+/** Another floor running out over a cell's own from the cell next to it, `dx`, `dz` away: two floors never meet along a line (Steve 2026-12-28: "make a
+ *  rule to never have harsh lines like this"). */
+export interface Seam { kind: string; rot: number; dx: number; dz: number }
+/** What a cell's floor is, and whether it's a carpet or the like, whose edge is its own. */
+interface Lay { room: Room; own?: Prop; kerbed: boolean; strip: boolean }
+const lays = new WeakMap<Zone, Map<string, Lay>>();
+function layOf(z: Zone, dg: Cave, D: Dress, cx: number, cz: number): Lay {
+  let known = lays.get(z); if (!known) lays.set(z, known = new Map());
+  const k = `${cx},${cz}`, had = known.get(k); if (had) return had;
+  const { room, i } = planOf(z, dg, D).at(cx, cz), all = floorOf(dg, D, cx, cz, room, i), own = all.find(p => !p.kind.endsWith('_kerb'));
+  const lay = { room, own, kerbed: all.length > 1, strip: (room.second === 'strip' || room.second === 'carpet') && i === 0 };
+  known.set(k, lay); return lay;
+}
+/** Which floors run out over a cell. Of two that meet the later by name lies over the other, and any over bare ground; not a pattern within one room, a carpet's edge, or
+ *  where a kerb is built between. */
+export function floorSeams(z: Zone, cx: number, cz: number): Seam[] {
+  const dg = z.dungeons[0], D = dressOf(z.kind), out: Seam[] = []; if (!dg || !D) return out;
+  const open = (a: number, b: number) => dg.open.has(`${a},${b}`) && !dg.water.has(`${a},${b}`) && !dg.lava.has(`${a},${b}`) && !dg.deck?.has(`${a},${b}`);
+  if (!open(cx, cz)) return out;
+  const here = layOf(z, dg, D, cx, cz); if (here.strip) return out;
+  for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+    if (!dx && !dz || !open(cx + dx, cz + dz) || dx && dz && !open(cx + dx, cz) && !open(cx, cz + dz)) continue;
+    const there = layOf(z, dg, D, cx + dx, cz + dz);
+    if (!there.own || there.strip || there.own.kind === here.own?.kind || here.own && (there.room === here.room || there.own.kind < here.own.kind) || !here.own && there.kerbed) continue;
+    out.push({ kind: there.own.kind, rot: there.own.rot, dx, dz });
+  }
+  return out;
+}
+
 /** Whether a dungeon lays a floor at a spot. */
 export function laidAt(z: Zone, p: Vec): boolean {
   const dg = z.dungeons[0], D = dressOf(z.kind); return !!dg && !!D && dungeonFloor(z, dg, D, Math.floor(p.x / CELL), Math.floor(p.z / CELL)).length > 0;

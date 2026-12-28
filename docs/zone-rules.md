@@ -79,6 +79,9 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
     Built ones' set pieces stand square to the floor, and no room's middle is left bare (Steve 2026-12-24).
 16. **Elevation everywhere** except the settlement, water, the rim, bridges and landmark grounds (2026-12-16).
     **A road crosses water by a bridge**, never a strip of land (Steve 2026-12-28; `docs/bridges.md`).
+    **No hard line between two kinds of ground** (Steve 2026-12-28: "The harsh line between one texture of floor and the other looks unrealistic"):
+    grass, earth, road, paving or a dungeon's floors wear into each other in ragged patches. A straight edge only where something's built: a kerb,
+    a step, a carpet, a laid pattern (`seams.test.ts`; `melt` in `ground.ts`).
 17. **No invisible walls** (2026-12-16; again Steve 2026-12-25: "If there needs to be an obstruction make sure it's visible"):
     whatever stops you, in a zone, a dungeon or a city, has something drawn where it stops you. Zones fill any gap along
     their solid edges themselves (`edgeRocks` in `world.ts`), dungeons wall every side (`solidProps` in `dungeons.ts`), and a
