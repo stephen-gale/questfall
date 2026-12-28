@@ -158,7 +158,7 @@ export const walledOf = (k: string, side: Faction) => { const away = awayOf(k, s
 /** How many things stand about between a settlement's houses. */
 const SETTLE_BITS = 22;
 /** How many of its people's own things stand about a Horde town, and how many spots are tried for each: it goes in the barest. */
-const YARD_BITS = 14, YARD_TRIES = 200;
+const YARD_BITS = 16, YARD_TRIES = 300;
 /** What's being laid out: your city, a wild zone's settlement, or the camp pitched at a dungeon's way in. */
 export type TownKind = 'city' | 'settlement' | 'camp';
 
