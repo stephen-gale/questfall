@@ -29,10 +29,10 @@ for (const d of [OUT, path.join(ROOT, 'public/vistas')]) fs.mkdirSync(d, { recur
     if (k !== keys[0] || k !== 'kingsreach' && k !== 'orgrimar') await go(k); // (it starts in its side's city)
     await p.waitForTimeout(take ? 1500 : 5000); // (its models come in as it's drawn)
     // Where it can be seen from, by name: each landmark as you'd come up to it, a dungeon's boss's room (`lair`) and set pieces from the south, its town's own buildings (`town lakehall`), its bridges from
-    // the water either side (`bridge 0 a`), a city from its flight master, hearth and square.
+    // the water either side (`bridge 0 a`), a city from its square, hearth, flight master and its start (Stormwind's, up the Valley of Heroes).
     const names = await p.evaluate(() => {
       const z = __zone(), c = z.flight.at, l = [], lair = z.lairs?.[z.kind], dg = (z.marks ?? []).some(m => m.kind.startsWith('dg_')) || !z.town;
-      if (z.kind === 'town') for (const [name, q, d] of [['square', z.town, 6], ['hearth', z.town.hearth, 0], ['landing', z.flight.land, 0]]) for (const a of [0, 1, 2, 3]) l.push({ name: `${name} ${'nesw'[a]}`, x: q.x, z: q.z, a: a * Math.PI / 2, d });
+      if (z.kind === 'town') for (const [name, q, d] of [['square', z.town, 6], ['hearth', z.town.hearth, 0], ['landing', z.flight.land, 0], ['start', z.town.start, 0]]) for (const a of [0, 1, 2, 3]) l.push({ name: `${name} ${'nesw'[a]}`, x: q.x, z: q.z, a: a * Math.PI / 2, d });
       else {
         const ms = (z.marks ?? []).filter(m => m.kind), own = [...new Map((z.town?.pieces ?? []).filter(q => /_pt[a-z]/.test(q.kind)).map(q => [q.kind.replace(/^.*_pt_?/, ''), q]))].sort((a, b) => b[1].r - a[1].r).slice(0, 4);
         if (dg && lair) l.push({ name: 'lair', ...lair, a: Math.PI, d: 6 });
@@ -62,6 +62,7 @@ for (const d of [OUT, path.join(ROOT, 'public/vistas')]) fs.mkdirSync(d, { recur
           v.usable.group.visible = false; // (no building lit up as one you can use: Steve, "Don't show buildings glowing")
           s.traverse(o => { if (o.isSprite && o.renderOrder === 5) o.visible = false; }); // (nor quests' marks)
           for (const q of v.world.pools.values()) for (const m of q.panes ?? []) m.visible = false; // (what's in the way isn't there at all: in the game it's glass)
+          for (const o of v.folk.list) if (Math.hypot(o.fig.root.position.x - c.position.x, o.fig.root.position.z - c.position.z) < 16) o.fig.root.visible = false; // (nobody's back fills the picture)
           // (Down by the ground, a longer lens, looking a little up: what's there stands tall against the sky.)
           const a = v.camYaw; c.position.y -= 1; c.fov = 44; c.updateProjectionMatrix();
           c.lookAt(c.position.x + Math.sin(a) * Math.cos(v.up), c.position.y + Math.sin(v.up), c.position.z + Math.cos(a) * Math.cos(v.up));

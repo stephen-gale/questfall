@@ -199,10 +199,10 @@ Nothing here can be won, missed or got in the way of (Steve 2026-12-27; who and 
   another character swaps them in first (a reload, then straight in). Enter world carries on just where you were when you quit; a brand-new character starts in their
   town. A reload on the character select stays there (for that session). **Opening the game goes straight into the
   world** as the character last played, where they were; only a first-time player starts on the character select.
-- A new character starts in **your town**, by its flight master just inside the south wall (its old gate walled up, as are the east and west ones: no banners, guards or street), the way on to Elwynn Forest through the grand north gate (his gryphon beside him on its roost, both facing the street; each settlement's flight master is its WoW town's, with a gryphon, hippogryph, wyvern or bat: `docs/flight-masters.md`), at full health, with your level, talents
+- A new character starts in **your town**, by its flight master (Stormwind's in the Trade District, a step from the Meeting Stone), his gryphon beside him on its roost ( each settlement's flight master is its WoW town's, with a gryphon, hippogryph, wyvern or bat: `docs/flight-masters.md`), at full health, with your level, talents
   and gear; its name comes up. The town is kept; **New town**, under a divider at the foot of the
   flight master's list, asks "You will leave [the town] forever. Continue?" and, on Continue, lays out a new one and
-  flies you there (your quests carry on), kept from then on. Its south, east and west gates are walled up; the grand north gate is open onto the road to Elwynn Forest (or the flight master flies you out to the zones).
+  flies you there (your quests carry on), kept from then on. The way out is the flight master's: no city's gate is walked through.
 - **The quest loop** (Steve, 2026-12-15; every zone, 2026-12-17): **every zone out in the wild has quests**: land
   anywhere and **three quest givers** about its **settlement's** square each offer a quest of that zone (judged on the
   layout you landed in), a gold **!** over their head (and on the maps), drawn big with a gold glow (the ? to hand in too; a grey ? plain). One zone at a time is the **bonus zone**
@@ -870,7 +870,7 @@ Nothing here can be won, missed or got in the way of (Steve 2026-12-27; who and 
   cold, a pale see-through ghost of yourself, running **1.5×** your pace (`GHOST` in `tuning.ts`). Nothing sees you or
   wakes for you; no abilities, Hearthstone, quests or flights. The waypoint arrow (always, whatever Settings say) and a
   skull on the maps lead back to your body. Within **14 m** of it, **Resurrect** brings you back where you stand, with
-  **half** your health (rage, Focus, Mana and Energy as they were); the Hunter's pet comes to your side. No timer, no
+  **half** your health (rage, Focus and Mana as they were); the Hunter's pet comes to your side. No timer, no
   spirit healer, no sickness (nothing may run out with time). Each fall counts towards Deaths.
 - **Greens:** a cleared camp gives one **24%** of the time up to level 20, **18%** after (`LOOT.campChance`) (camps no longer count towards anything else); **10%** of those are a **blue** instead (`LOOT.blueChance`; quests give greens). Wherever a blue would drop (a camp, a rare elite, a chest, the board's reward), **10%** of the time it's an **epic** instead (`LOOT.epicShare`).
   **Gear is looted, not dropped on the ground** (Steve, 2026-12-17): the green goes into the body of the last of the camp
@@ -1022,13 +1022,10 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   and a boss with no row has the hall's plain floor. In every built hall or street the set pieces stand square to the floor too (`placeMarksAt`, `square`). Like the rest of a zone's scenery it's walked through. A hall with no
   `DRESS` row is built from the dungeon pack in its style's colours (`HALL_DRESS`, `world.ts`).
 - **From the flight master to the Meeting Stone** (Steve 2026-12-27): a paved path in every city whose ground isn't paved all over.
-- **The city's streets** (Steve 2026-12-25; Stormwind's pictures: `scripts/blender/lm_kingsreach.py`): blue-capped lamps in pairs straight across the street from each other (Steve 2026-12-27), at the corners where streets meet and every 7.5 m or so between, kerbed flower beds between them, apple trees and pines in
-  stone planters 7.5 m apart over the lawns, a three-tiered fountain by the square and two ale wagons, wherever there's room clear of the paths, doors and people (`cityDress`, `CITY_DRESS` in `town.ts`).
-- **The city's gate**: a gatehouse of twin blue-roofed towers (`lm_city_gate`, `scripts/blender/city_gate.py`, drawn ×`GRAND.scale`
-  1.12 over the wall's gate section and its neighbours) in the middle of the north wall at the head of the main avenue
-  (Steve 2026-12-17: "Like stormwind, have a grander exit also"; "centre top, not top left"), its portcullis down since
-  2026-12-24, with three pairs of stone heroes (`lm_hero_statue`) lining the road beyond it (`GRAND` in `town.ts`; the road
-  `CITY_OUT`, 26 m, out of sight).
+- **Stormwind** (Steve 2026-12-28: "Ensure stormwind looks like stormwind"; the census: `docs/capitals.md`) is laid out from WoW's own map, close together: the **Valley of Heroes** in the south, the five heroes' statues along it, up to the
+  gate; the **Trade District** inside it (the Counting House, the Gilded Rose, the market, the smithy, the flight master and the Meeting Stone); **the Canals** all round that, bridges over them; the **Stockade** on its island to the north;
+  **Cathedral Square** north-west; the **Dwarven District** north-east; **Stormwind Keep** and, below it, **Old Town** east (SI:7, Champions' Hall, the tavern); the **Mage Quarter** south-west, **Lion's Rest** west of it, and the **Harbour** in the north-west corner.
+  Each district has its own roofs and paving. A low parapet runs along every bank and outer edge, always drawn, and marks where you stop. The arrow leads round its houses and over its bridges to whatever you're after (`townWay`, `nav.ts`).
 - **Settlements:** every wild zone has a small one where you land (`layTown` in `src/engine/town.ts`, kind
   `settlement`). It has one or two **gates**, where the roads to its farthest landmarks leave it (`gates` from `layMap`). Only the
   fortified ones are **walled** (`WALLED`: the Reach, the Fen, Feralas, the Expanse, Winterspring, the Marches, as the
@@ -1118,8 +1115,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
     a bandit camp of striped awnings round a fire and a sand troll altar (desert); a harpy roost on a crag, a Grimtotem
     great totem, a quillback bramble den and a wolf den in red stone (red canyons).
   - **And more (five to a zone, the graveyard aside):** an Dark Iron gate cut into a basalt crag, stone dwarves guarding it
-    (peaks; ironguard), and a dragon's clutch of eggs in embers (whelps, drakes); a pirates' jetty over the shallows and
-    a dug-up treasure chest with its digger's skeleton (cove); a ruined barn (haunted; zombies) and a ring of black
+    (peaks; ironguard), and a dragon's clutch of eggs in embers (whelps, drakes); a dug-up treasure chest with its digger's skeleton (cove); a ruined barn (haunted; zombies) and a ring of black
     pillars round a spectral brazier (wraiths, ghosts); a night elf sentinel tower (Moonwood; sentinels, druids) and a
     satyrs' fel circle of toppled white stones (Felwood since 2026-12-16; satyrs and the Legion's demons); a centaur barrow ringed with standing stones and a raided
     caravan (plains; centaurs); a glowing crystal outcrop (cave; rockcallers) and a kobold candle camp (kobolds); a great
@@ -1180,7 +1176,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
     Forts (the Barrens, Durotar), the Sacked Keep, the Haunted Manors, the Island Keeps, the Mages' Hamlet, the Scarlet Abbey,
     the Moon Bridge, the Elven Lodge, the Cursed Tower, the Fallen Monument, the Tauren Camps, the Hunter's Huts, the Stone
     Watchers, the Water Wells, the Thorn Maws (Razorfen's two), the Wailing Cave, the Earthen Gate and the Dwarven Kings.
-    Smaller places have one of eight pieces several zones share: a Boat Landing, a Moonlit Pool, a Waterfall, an Old
+    Smaller places have one of seven pieces several zones share: a Moonlit Pool, a Waterfall, an Old
     Homestead, a Tunnel Gate, a Mountain Cabin, a Troll Ruin or an Overlook. No named place outdoors is empty; a lake's
     landmark stands on its shore.
   - **The landmark fit review** (2026-12-17, Steve: "a review of other landmarks that need repositioning or swapping";
@@ -1248,7 +1244,8 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
 - **Patrols** (Steve 2026-12-27: "Have mobs patrol like in wow"; `src/engine/patrols.ts`, `PATROL` in `tuning.ts`). Most mobs keep about
   their spot; some walk a beat: **30%** of folk out in the zones, **15%** of beasts that live alone, **30%** of a dungeon's or raid's packs, and
   every rare elite with room for one. (About one camp in six of a zone, one in four of a dungeon, once those with no room are left out.) A beat is up to **48 m** end to end (**36 m** in a
-  dungeon, never under 16), bending as the ground does; they walk it at WoW's walking pace (**2.2 m/s**; you run 6.2), two abreast,
+  dungeon, never under 16), bending as the ground does; they stroll it (**1.1 m/s**, as they pace about their spot; the short-legged, gnomes, dwarves, goblins and the like, **0.6**: `strollOf`;
+  you run 6.2), at a walk, never a jog (Steve 2026-12-28), two abreast,
   stand **3 s** at each end and come back. Set upon, or coming upon you, the whole patrol fights; given up on you, they go back to
   where they left off and walk on. Killed, they come back at their own spot. The quest arrow follows them; the map marks their spot.
   A beat keeps **7.5 m** from other mobs' spots, 18 m from a boss, 24 m from a dungeon's way in, 10 m from a settlement, and off the
@@ -1689,7 +1686,7 @@ Steve 2026-12-23, as Diablo Immortal does it: each class has eight core moves an
 bought at the trainer as any other, and chooses which are on its buttons: **one big button and four slots**. Pop-ups and
 passives take none.
 
-- **The big button** holds a move that gives rage (Focus, Mana, Energy): the first move, or the one learnt at 36.
+- **The big button** holds a move that gives rage (Focus, Mana): the first move, or the one learnt at 36.
 - A newly bought skill goes on an empty slot by itself. With every slot full, the choice is on the Skills screen: from the
   trainer, or the Character screen (`src/ui/loadout.ts`). Swapping is free, any time you aren't fighting. Each character keeps
   its own set, the Druid one for each form.
@@ -1713,7 +1710,7 @@ passives take none.
 Abilities open by level and are then **trained** at the class's trainer for coins (see Money; the button appears once trained): **Charge is the big button** in the corner (dragging it
 walks, as dragging anywhere does), the rest in an arc round it; **Overpower** and **Execute** pop up, gold, **in a second arc outside it**, each in its own place,
 only while they can be used, and **every pop-up is free** (Steve 2026-12-23), in every class: those two, the interrupt and
-their twins cost no rage, Focus, Energy or Mana. An ability pressed without the rage shakes and nothing happens. Their damage is
+their twins cost no rage, Focus or Mana. An ability pressed without the rage shakes and nothing happens. Their damage is
 in units of a normal swing (43 at level 1): ×1.3 with a shield, ×1.65 two-handed, ×1.15 dual wield.
 
 | Ability | Level | Rage | Effect |
@@ -1796,7 +1793,7 @@ The third class (Change character → New character → Mage), her own character
 move for move**: the same rules and numbers under Classic WoW's mage spells, so the two ranged classes match and both
 match the Warrior. She wears **cloth** (60% of plate's armour, as leather), fights from range with a **staff or wand**
 (no melee), and her main attribute is **Intellect** (1% damage, 0.15% crit and 0.08% dodge a point, +3 a level; the
-other, Agility, a fifth of the damage). Her rage is **Mana**: a blue bar (see Rage, Energy, Focus and Mana), never draining (WoW's mana starts full and is
+other, Agility, a fifth of the damage). Her rage is **Mana**: a blue bar (see Rage, Focus and Mana), never draining (WoW's mana starts full and is
 spent; nothing here may run down with time). Drawn as KayKit's Mage: her hat is her helm, her robe her chest piece.
 
 - **Shoot** is her auto attack, the Hunter's Auto Shot: an arcane bolt from her wand or staff at her target **anywhere
@@ -1962,7 +1959,7 @@ The eighth class, **the Warrior's twin move for move** under Classic WoW's feral
 **Agility**, one-handed **maces, daggers and fist weapons** or a two-handed **mace, spear or staff**; no shield, no dual wield, never a
 block (dodging instead, as the Rogue). **Her forms are her fighting styles**: **Bear Form** in weapon and shield's
 place (one weapon; from level 1; Rage, red) and **Cat Form** in two-handed's (a two-hander; from **level 20**;
-Energy, yellow), switched with the style button (a bear's head or a cat's) and drawn as the Gray Bear or the
+Focus, orange), switched with the style button (a bear's head or a cat's) and drawn as the Gray Bear or the
 Stranglethorn Tiger in her place (herself again on the horse, on the Character screen and in her portrait). Races:
 Night Elf (and the cattle-folk once there are some). She learns her talents at the **Tree Shrine** in the city (a great old oak with a small altar under it).
 
@@ -2126,9 +2123,9 @@ against Battle and Berserker).
 
 A slower weapon's swings take longer by its speed and hit harder by as much.
 
-## Rage, Energy, Focus and Mana
+## Rage, Focus and Mana
 Every class's bar works the same way (Steve 2026-12-27: "All resources need to act the same"): Rage (Warrior, Druid in Bear
-Form), Focus (Hunter, Rogue), Energy (Druid in Cat Form), Mana (Mage, Priest, Warlock,
+Form), Focus (Hunter, Rogue, Druid in Cat Form), Mana (Mage, Priest, Warlock,
 Paladin, Shaman) and Runic Power (Death Knight) differ in name and colour alone. All are **0–100**, and none before level 2
 (nothing to spend it on).
 
@@ -2396,11 +2393,11 @@ The effect is a first rank's.
 
 | Talent | Row | Effect | Ranks |
 |---|---|---|---|
-| Ferocity | 1 | Everything costs 0.5 less Rage or Energy | 5 |
+| Ferocity | 1 | Everything costs 0.5 less Rage or Focus | 5 |
 | Thick Hide | 1 | +3% armour | 5 |
-| Furor | 1 | Pounce gives 5% more Rage or Energy | 5 |
+| Furor | 1 | Pounce gives 5% more Rage or Focus | 5 |
 | Feral Aggression | 2 | Claw and Mangle deal 3% more | 5 |
-| Primal Fury | 2 | Your Primary generates 6% more Rage or Energy | 2 |
+| Primal Fury | 2 | Your Primary generates 6% more Rage or Focus | 2 |
 | Feral Instinct | 2 | Swipe deals 5% more | 5 |
 | Sharpened Claws | 3 | +2% chance to crit | 3 |
 | Infected Wounds | 3 | Claw and Mangle slow for 2 s | 3 |
@@ -2410,7 +2407,7 @@ The effect is a first rank's.
 | King of the Jungle | 4 | Being hit makes your next 8 hits do 5% more | 3 |
 | Omen of Clarity | 4 | Auto attacks have a 10% chance to make your next ability free | 1 |
 | Predatory Instincts | 5 | Crits deal 4% more | 3 |
-| Improved Mangle | 5 | Mangle is ready 8% sooner and costs 1 less Rage or Energy | 3 |
+| Improved Mangle | 5 | Mangle is ready 8% sooner and costs 1 less Rage or Focus | 3 |
 | Survival Instincts | 5 | Once a fight, a killing blow leaves you at 30% health | 1 |
 | Gift of Nature | 5 | Your healing does 4% more | 5 |
 | Heart of the Wild | 6 | +2% damage | 5 |

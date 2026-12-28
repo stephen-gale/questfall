@@ -15,7 +15,7 @@ import type { Cave, Prop } from './world';
 type OwnMark = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine' | 'lookout' | 'chapel' | 'plaguecamp' | 'witchhut' | 'moonwell' | 'furbolgden' | 'webnest'
   | 'centaurcamp' | 'beastbones' | 'waterhole' | 'wolfden' | 'minehead' | 'shrooms' | 'spidernest' | 'mausoleum' | 'bonepit' | 'ritual' | 'sunken' | 'warcamp' | 'stilthut'
   | 'gnomewreck' | 'snowden' | 'yeticave' | 'ziggurat' | 'dinonest' | 'statue' | 'banditcamp' | 'trollaltar' | 'roost' | 'greattotem' | 'brambleden' | 'graveyard'
-  | 'eggclutch' | 'dwarfgate' | 'jetty' | 'treasure' | 'barn' | 'wraithstones' | 'felcircle' | 'sentineltower' | 'caravan' | 'barrow' | 'crystals' | 'koboldcamp'
+  | 'eggclutch' | 'dwarfgate' | 'treasure' | 'barn' | 'wraithstones' | 'felcircle' | 'sentineltower' | 'caravan' | 'barrow' | 'crystals' | 'koboldcamp'
   | 'mangrove' | 'oozepit' | 'icespire' | 'gnomedrill' | 'idolhead' | 'tarpit' | 'oasis' | 'ruins' | 'raptornest'
   | 'hive' | 'twilightcamp' | 'highkeep' | 'stonecircle' | 'trollterrace' | 'kodograve' | 'farmstead' | 'fireplume' | 'pylon' | 'aerie' | 'trollcamp'
   | 'demonportal' | 'corruptwell' | 'infernalcrater' | 'jadesprings'
@@ -28,7 +28,7 @@ type OwnMark = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine' | 'loo
   | 'lordaeron' | 'thunderbluff' | 'orgrimmar' | 'darkportal' | 'dam' | 'thandol' | 'greymane' | 'darnassus' | 'gnomeregan' | 'zulgurub' // (WoW's best-known sights, 2026-12-23)
   | 'bulwark' | 'longwall' | 'orchold' | 'zeppelin' | 'blackrock' | 'seafort' | 'ruinkeep' | 'manor' | 'islekeep' | 'magetown' | 'monastery' | 'moonbridge'
   | 'elflodge' | 'cursedtower' | 'fallenhero' | 'taurencamp' | 'hidehut' | 'watchers' | 'taurenwell' | 'thornmaw' | 'wailingcave' | 'earthgate' | 'dwarfkings' // (the rest of the zones' named sights, 2026-12-23)
-  | 'boatlanding' | 'elfpool' | 'waterfall' | 'homestead' | 'tunnelgate' | 'cabin' | 'trollruin' | 'overlook' | 'crag' // (for the smaller places, several zones each)
+  | 'elfpool' | 'waterfall' | 'homestead' | 'tunnelgate' | 'cabin' | 'trollruin' | 'overlook' | 'crag' // (for the smaller places, several zones each)
   | 'nexus' | 'utgarde' | 'wyrmrest' | 'naxxramas' | 'ulduar' | 'icecrown' | 'drakaltar' | 'gundrak' | 'crystaltree' | 'greattree' | 'pillarglimmer' | 'pillarsun' | 'pillarmoss' | 'pillarsky' | 'lifeblood' | 'grizzlemaw' | 'scourgewall' | 'wrathgate' | 'gorlochut' | 'vrykulred' | 'vrykulblue' | 'titantemple' | 'makerhall' | 'makerengine' | 'wgtower' | 'siegeshop' | 'tuskarrcamp' | 'taunkacamp' | 'warsonghold' | 'niffelem' | 'wolvarcamp' | 'beastshrine' | 'azureshrine' | 'rubyshrine' | 'quelspire' | 'loglodge' | 'icebattle' // (Northrend's, 2026-12-23)
   | 'hellfirecitadel' | 'felorctower' | 'felorchold' | 'forgecamp' | 'fallenreaver' | 'voidrift' | 'felpool' | 'felthrone' | 'draeneitemple' | 'draeneiruin' | 'draeneitomb' | 'elftower' | 'maghar' | 'redcrystal' | 'floatkeep' | 'spikepost' | 'sporeggar' | 'greatshrooms' | 'deadshrooms' | 'spawnglen' | 'shroomcave' | 'coilfang' | 'coilpump' | 'nagatemple' | 'brokenhuts' | 'shattrath' | 'auchindoun' | 'arakkoavillage' | 'greatoaks' | 'terokkrest' | 'halaa' | 'oshugun' | 'elementthrone' | 'ogrehall' | 'gruullair' | 'bladespires' | 'apexis' | 'bloodring' | 'ringoftrials' | 'ancestors' | 'manakeep' | 'etherealcamp' | 'manaforge' | 'tempestkeep' | 'ecodome' | 'stormspire' | 'kirinvar' | 'minetent' | 'goblinfort' | 'gyrobridge' | 'blacktemple' | 'handofguldan' | 'felforge' | 'altardamnation' // (Outland's, 2026-12-23)
   | 'acherus' | 'havenmine' | 'havenmill' | 'havenstables' | 'havenfarms' | 'lighttower' | 'lightspoint' | 'remembrancecrypt' | 'avalongate' | 'avalonforge' | 'avalonhall' | 'scarlettavern' | 'scarlethold' | 'avalonorchard' | 'crimsonchapel' | 'scarletoverlook' | 'kingsharbor' // (the Scarlet Enclave's)
@@ -45,7 +45,7 @@ export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: nu
 export const MARK_NAMES: Record<OwnMark, string> = {
   mill: 'The Lumber Mill', tower: 'The Old Tower', stones: 'The Standing Stones',
   dragon: "The Dragon's Bones", forge: 'The Dark Iron Forge', emberaltar: 'The Ember Altar', dwarfgate: 'The Dwarven Gate', eggclutch: 'The Egg Clutch',
-  wreck: 'The Shipwreck', nagashrine: 'The Naga Shrine', lookout: "The Smugglers' Lookout", jetty: 'The Old Jetty', treasure: 'The Buried Hoard',
+  wreck: 'The Shipwreck', nagashrine: 'The Naga Shrine', lookout: "The Smugglers' Lookout", treasure: 'The Buried Hoard',
   chapel: 'The Ruined Chapel', plaguecamp: 'The Plague Camp', witchhut: "The Witch's Hut", graveyard: 'The Graveyard', bonepit: 'The Bone Pit', ritual: 'The Ritual Circle', wraithstones: 'The Wraith Stones', barn: 'The Abandoned Barn',
   moonwell: 'The Moonwell', furbolgden: 'The Furbolg Den', webnest: 'The Web Nest', sentineltower: "The Sentinels' Tower",
   felcircle: 'The Fel Circle', demonportal: 'The Demon Gate', corruptwell: 'The Tainted Moonwell', infernalcrater: 'The Infernal Crater', jadesprings: 'The Jadefire Springs',
@@ -71,7 +71,7 @@ export const MARK_NAMES: Record<OwnMark, string> = {
   greymane: 'The Greymane Wall', darnassus: 'The Temple Gate', gnomeregan: 'The Vault Door', zulgurub: 'The Masked Gate',
   bulwark: 'The Barricade', longwall: 'The Broken Wall', orchold: 'The Orc Hold', zeppelin: 'The Airship Tower', blackrock: 'The Black Hold', seafort: 'The Sea Fort', ruinkeep: 'The Sacked Keep', manor: 'The Haunted Manor',
   islekeep: 'The Island Keep', magetown: 'The Mages\' Hamlet', monastery: 'The Scarlet Abbey', moonbridge: 'The Moon Bridge', elflodge: 'The Elven Lodge', cursedtower: 'The Cursed Tower', fallenhero: 'The Fallen Monument', taurencamp: 'The Tauren Camp',
-  hidehut: 'The Hunter\'s Hut', watchers: 'The Stone Watcher', taurenwell: 'The Water Well', thornmaw: 'The Thorn Maw', wailingcave: 'The Wailing Cave', earthgate: 'The Earthen Gate', dwarfkings: 'The Dwarven Kings', boatlanding: 'The Boat Landing',
+  hidehut: 'The Hunter\'s Hut', watchers: 'The Stone Watcher', taurenwell: 'The Water Well', thornmaw: 'The Thorn Maw', wailingcave: 'The Wailing Cave', earthgate: 'The Earthen Gate', dwarfkings: 'The Dwarven Kings',
   elfpool: 'The Moonlit Pool', waterfall: 'The Waterfall', homestead: 'The Old Homestead', tunnelgate: 'The Tunnel Gate', cabin: 'The Mountain Cabin', trollruin: 'The Troll Ruin', overlook: 'The Overlook', crag: 'The Great Crag',
   hellfirecitadel: 'The Iron Citadel', felorctower: 'The Spiked Tower', felorchold: 'The Spiked Hold', forgecamp: 'The Forge Camp', fallenreaver: 'The Fallen Reaver', voidrift: 'The Torn Sky', felpool: 'The Fel Pools', felthrone: 'The Fel Throne', draeneitemple: 'The Shell Temple', draeneiruin: 'The Broken Shells', draeneitomb: 'The Bone Tomb', elftower: 'The Red Spire', maghar: 'The Clay Huts', redcrystal: 'The Fallen Crystal', floatkeep: 'The Sundered Keep', spikepost: 'The Tusked Post', sporeggar: 'The Mushroom Houses', greatshrooms: 'The Great Mushrooms', deadshrooms: 'The Withered Mushrooms', spawnglen: 'The Spore Glen', shroomcave: 'The Mushroom Cave', coilfang: 'The Great Pump', coilpump: 'The Naga Pump', nagatemple: 'The Coiled Shrines', brokenhuts: 'The Bark Huts', shattrath: 'The City of Light', auchindoun: 'The Shattered Tomb', arakkoavillage: 'The High Nests', greatoaks: 'The Dark Oaks', terokkrest: 'The Raven Circle', halaa: 'The High Village', oshugun: 'The Crystal Mountain', elementthrone: "The Elements' Throne", ogrehall: 'The Horned Halls', gruullair: "The Gronn's Mouth", bladespires: 'The Blade Rocks', apexis: 'The Apexis Crystals', bloodring: 'The Blood Ring', ringoftrials: 'The Trial Ring', ancestors: "The Ancestors' Stones", manakeep: "The Cult's Keep", etherealcamp: 'The Violet Post', manaforge: 'The Manaforge', tempestkeep: 'The Crystal Keep', ecodome: 'The Living Dome', stormspire: 'The Stormspire', kirinvar: 'The Drowned Tower', minetent: 'The Tented Mine', goblinfort: "The Tinkers' Fort", gyrobridge: 'The Plank Bridge', blacktemple: 'The Black Gate of Gold', handofguldan: 'The Fel Volcano', felforge: 'The Deathforge', altardamnation: 'The Altar of the Damned',
   nexus: 'The Floating Spire', utgarde: 'The Horned Keep', wyrmrest: "The Dragons' Tower", naxxramas: 'The Floating Necropolis', ulduar: "The Titans' City", icecrown: 'The Frozen Citadel', drakaltar: "The Animal God's Altar", gundrak: 'The Drakkari Citadel', crystaltree: 'The Crystal Tree', greattree: 'The Great Oak', pillarglimmer: 'The White Pillar', pillarsun: 'The Golden Pillar', pillarmoss: 'The Green Pillar', pillarsky: 'The Blue Pillar', lifeblood: 'The Red Pillar', grizzlemaw: 'The Fallen World Tree', scourgewall: 'The Black Gate', wrathgate: 'The Burning Gate', gorlochut: 'The Bough Huts', vrykulred: 'The Dragon-Prowed Hall', vrykulblue: 'The Frost-Roofed Hall', titantemple: "The Titans' Temple", makerhall: "The Makers' Hall", makerengine: "The Titans' Engine", wgtower: 'The Siege Tower', siegeshop: 'The Siege Workshop', tuskarrcamp: 'The Whalebone Huts', taunkacamp: 'The Winged Totems', warsonghold: 'The Iron Fortress', niffelem: "The Giants' Ice Gate", wolvarcamp: 'The Bone-Spiked Dens', beastshrine: 'The Log Beast', azureshrine: 'The Violet Hollow', rubyshrine: 'The Red-Gold Hollow', quelspire: "The High Elves' Spire", loglodge: "The Trappers' Lodge", icebattle: 'The Frozen Duel',
@@ -142,7 +142,6 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
   brambleden: { r: 8, back: 6.5, mobs: ['quilboar', 'earthcaller'] },
   eggclutch: { r: 7, back: 5.5, mobs: ['whelp', 'drake', 'blackwhelp', 'blackdrake'] },
   dwarfgate: { r: 10.5, back: 7, mobs: ['ironguard', 'firebinder'] },
-  jetty: { r: 8, back: 6, mobs: ['crab', 'corsair', 'gunner'], wet: true },
   treasure: { r: 7, back: 5.5, mobs: ['buccaneer', 'crab'] },
   barn: { r: 9, back: 7, mobs: ['worgen', 'worg'] }, // (Duskwood's: the worgen's)
   wraithstones: { r: 7.5, back: 6, mobs: ['banshee', 'bat', 'nightwing'] },
@@ -256,7 +255,6 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
   wailingcave: { r: 11.5, back: 8.0, mobs: ['raptor', 'centaur'] }, // (the Wailing Caverns)
   earthgate: { r: 12, back: 8.5, mobs: ['centaur', 'centaurcaster', 'centaurbrute'] }, // (Maraudon)
   dwarfkings: { r: 9.5, back: 6.5, mobs: ['trogg', 'troggcaster'] }, // (the Valley of Kings)
-  boatlanding: { r: 10, back: 7.0, mobs: ['murloc', 'tideseer', 'crocolisk'] }, // (lakes)
   elfpool: { r: 9.5, back: 6.5, mobs: ['nightelf', 'dryad'] }, // (the elves' lakes)
   waterfall: { r: 11, back: 7.5, mobs: ['murloc', 'bear'] }, // (Stonewatch Falls, Cragpool)
   homestead: { r: 9, back: 6.5, mobs: ['harvestgolem', 'harvestwatcher'] }, // (farms long left)
@@ -799,7 +797,6 @@ const SIGHTS: Partial<Record<MarkKind, [string, Block[], [string, number][]]>> =
   taurenwell: ['lm_tauren_well', [[0, 0, 1.9], ...both([[2.3, 2.3, 0.35], [2.3, -2.3, 0.35]]), [-3.4, 1.2, 0.7], [3.4, 1.4, 0.5]], [['sv_rock_e', 2.4], ['sv_grass_b', 2.4]]],
   wailingcave: ['lm_wailing_cave', [...row(-7.5, 7.5, -3.6, 3.4), ...both([[2.1, 0, 1]]), [0, -1.4, 2.3], [3.4, 3.2, 2.2]], [['sv_rock_e', 2.4], ['sv_grass_b', 2.4]]],
   dwarfkings: ['lm_dwarf_kings', [...both([[4.8, -1.2, 2.4], [2.1, 2.8, 0.8]]), [0, -4.6, 0.9]], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
-  boatlanding: ['lm_boat_landing', [...both([[4.6, -2.2, 3.2]]), [0, -4, 3.2], [0, 0.4, 1.2], [0, 2.6, 1.2], ...row(-5.6, -3.2, 3.6, 0.3), [2.7, 4.1, 0.8]], [['rb_stone_l', 0.9]]],
   elfpool: ['lm_elf_pool', [...both([[2.4, 0, 3.4]]), [0, -4.4, 1.5], ...arc(0, 0, 6.8, 5.7, -10, 188, 0.5)], [['mw_mush', 3], ['mw_flower', 3], ['mw_bush', 1.2]]],
   waterfall: ['lm_waterfall', [...row(-5, 5, -4.6, 3.3), ...both([[8, -1.4, 2.8], [2.6, 1.6, 3.4], [4.1, -7.3, 3]])], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
   homestead: ['lm_homestead', [[-3.2, -2.8, 2.5], [-0.4, -2.8, 2.5], [4.6, -0.4, 1.4], [3.2, 3.2, 1.2], [-4.6, 3.2, 0.4], ...row(-7, -2, 4.8, 0.3)], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
@@ -977,7 +974,6 @@ export function markProps(m: Mark, r: () => number): Prop[] {
       put('lm_firepit', 0, 4.6, 1, 0.8, r() * 6.28);
       ring(3, 6.5, m.r - 0.5, [['sv_rock_c', 2.4], ['sv_tuft', FOREST_K * 1.2]], 0.3, 1.0); break;
     case 'eggclutch': model('lm_egg_clutch', [[0, 0, 1.8]]); ring(3, 5, m.r - 0.5, [['lm_obsidian_b', 0.6], ['lm_basalt', 0.5]], 0.8, 1.0); break;
-    case 'jetty': model('lm_jetty', [[-1.0, -4.4, 0.8], [1.7, -4.6, 0.5], [2.6, 6.6, 0.8]]); ring(3, 5, m.r - 0.5, [['pk_barrel', 1.3], ['lm_crabpot', 1], ['lm_seaweed', 1]], 0, 1.2); break;
     case 'treasure': model('lm_buried_treasure', [[0.6, -1.0, 1.6], [-0.6, 0.7, 0.7]]); ring(4, 4, m.r - 0.5, [['pk_cannonball', 1.3], ['lm_driftwood', 1], ['pk_barrel', 1.3], ['hw_skull', HW]], 0.3, 1.0); break;
     case 'barn':
       model('lm_ruined_barn', [[0, -1.5, 2.4], [0, 1.5, 2.4], [-3.8, 2.0, 0.9], [-4.2, -0.2, 0.8], [3.9, -1.6, 0.8]]);

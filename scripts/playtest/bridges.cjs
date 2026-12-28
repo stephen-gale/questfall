@@ -1,5 +1,5 @@
 // Pictures of the bridges (src/engine/maps/bridges.ts) as the game shows them, from the middle and one end of each: node bridges.cjs <dist> <outdir> [zone ...]. SIDE=horde; ALL=1 every bridge
-// of a zone, not only the first; WIDE=1 from further off. Says how high the deck lifts you, and whether anything's drawn standing in the water there.
+// of a zone, not only the first; PIERS=1 only the docks (docs/docks.md); WIDE=1 from further off. Says how high the deck lifts you, and whether anything's drawn standing in the water there.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const [dist, out, ...zones] = process.argv.slice(2), { SIDE: side = 'alliance' } = process.env; fs.mkdirSync(out, { recursive: true });
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
@@ -17,8 +17,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await pg.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas#c)), .pop, #vignette ~ *, #hud { visibility: hidden !important } canvas#game, #vignette { visibility: visible !important }' });
   for (const zone of zones) try {
     await pg.evaluate(k => __fly(k), zone); await pg.waitForFunction(k => __zone().kind === k && !__game().player.flight, zone, { timeout: 60000 }); await sleep(1500);
-    const all = await pg.evaluate(() => __zone().bridges ?? []);
-    for (const [i, br] of (process.env.ALL ? all : all.slice(0, 1)).entries()) for (const [n, t] of [['mid', 0], ['end', br.long / 2 - 5]]) {
+    const all = (await pg.evaluate(() => __zone().bridges ?? [])).filter(b => !process.env.PIERS || b.pier);
+    for (const [i, br] of (process.env.ALL ? all : all.slice(0, 1)).entries()) for (const [n, t] of [['mid', 0], ['end', br.long / 2 - (br.pier ? 3 : 5)]]) {
       const p = { x: br.x + br.dx * t, z: br.z + br.dz * t }, clear = () => pg.evaluate(() => __set(g => { g.player.hp = g.player.maxHp = 99999; g.enemies = []; }));
       await clear(); await pg.evaluate(([p, wide]) => { __tp(p.x, p.z); if (wide) __view.zoom = 1.45; }, [p, !!process.env.WIDE]); await sleep(n === 'mid' ? 3500 : 2000); await clear(); await sleep(250);
       const at = await pg.evaluate(p => ({ h: __h(p.x, p.z), g: __game().player.pos }), p); console.log(`${zone} ${i} ${br.model} ${n}: ${at.h.toFixed(2)} m up`, Math.hypot(at.g.x - p.x, at.g.z - p.z) > 1 ? `PUSHED OFF to ${at.g.x.toFixed(1)},${at.g.z.toFixed(1)}` : '');

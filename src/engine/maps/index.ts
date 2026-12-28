@@ -17,9 +17,9 @@ import type { GuardianId } from '../guardians';
 import { eachFar } from './continents';
 import { MAPS, type ZoneId } from './zones';
 import type { HallStyle, ZoneMap } from './types';
-import { alongOf, ASHORE, bridgeOf, BRIDGES, endOf, REACH, type Bridge } from './bridges';
+import { alongOf, ASHORE, berthOf, bridgeOf, endOf, REACH, spansOf, type Bridge } from './bridges';
 
-export { BRIDGES, alongOf, deckHeight, endOf, OVERHEAD, RAIL, type Bridge } from './bridges';
+export { AT_ANCHOR, berthOf, BRIDGES, DOCKS, SHIPS, alongOf, deckHeight, endOf, OVERHEAD, RAIL, spansOf, type Bridge } from './bridges';
 export { MAPS, type HallStyle, type ZoneId, type ZoneMap };
 /** A zone's map (none for the city). */
 export const mapOf = (k: ZoneKind): ZoneMap | undefined => (k === 'town' ? undefined : MAPS[k]);
@@ -35,7 +35,7 @@ export const OPEN_AIR = new Set<ZoneKind>(['scarletgraveyard', 'razorfenkraul', 
 /** Whose ground, scenery, light and mobs a zone has (many zones share a look: Westfall and Redridge Elwynn's). */
 export const lookOf = (k: Scene): DungeonKind | 'town' => (k === 'town' ? 'town' : isCapital(k) ? CAPITAL_LOOK[k] : MAPS[k].look);
 /** The look each capital's light and air are nearest (its own colours over it: farLooks.ts, TONES). */
-export const CAPITAL_LOOK: Record<Capital, DungeonKind> = { ironforge: 'peaks', darnassus: 'moonwood', exodar: 'moonwood', thunderbluff: 'plains', undercity: 'felwood', silvermoon: 'forest', shattrath: 'hinterlands', dalaran: 'snow' };
+export const CAPITAL_LOOK: Record<Capital, DungeonKind> = { kingsreach: 'forest', ironforge: 'peaks', darnassus: 'moonwood', exodar: 'moonwood', thunderbluff: 'plains', undercity: 'felwood', silvermoon: 'forest', shattrath: 'hinterlands', dalaran: 'snow' };
 export const isCapital = (k: Scene): k is Capital => k in CAPITAL_LOOK;
 
 /** Where each zone lies in the world, from the north-west (WoW's two continents side by side, a dungeon where its way in
@@ -161,7 +161,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
   const clear = (p: Vec, r: number, dry = false) => { const cx = p.x / C - ox, cy = p.z / C - oz; for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) if (Math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= r) dig(x, y, dry); };
 
   // Its bridges' channels, dug to join the water under them up.
-  const plans = (id && BRIDGES[id]) ?? [], bridges = plans.map(p => bridgeOf(p, [ox, oz], C)), deck = new Uint8Array(n);
+  const plans = id ? spansOf(id) : [], bridges = plans.map(p => bridgeOf(p, [ox, oz], C)), deck = new Uint8Array(n);
   for (const { along, wide, deep } of plans.flatMap(p => p.cut ?? [])) for (let i = 0; i < n; i++) {
     const x = i % W, y = Math.floor(i / W); if (rim(x, y)) continue;
     const off = Math.min(...along.slice(1).map(([bx, by], k) => { const [ax, ay] = along[k], dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x + 0.5 - ax) * dx + (y + 0.5 - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(x + 0.5 - ax - dx * t, y + 0.5 - ay - dy * t); }));
@@ -179,7 +179,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
   const camps = map.pockets.flatMap(([mob, tier, lone, homes], area) => homes.map(([x, y]) => ({ ...vec([x + 0.5, y + 0.5]), area, mob, tier, lone: !!lone })));
   for (const c of camps) clear(c, 1);
   // The bridges: water under them from bank to bank, deep each side so nobody wades there, and dry ground at both ends.
-  bridges.forEach((b, k) => { for (let i = 0; i < n; i++) {
+  bridges.forEach((b, k) => { if (b.pier) return; for (let i = 0; i < n; i++) {
     const q = mid(i), { t, s } = alongOf(b, q.x, q.z), at = Math.abs(t), by = Math.abs(s), half = C / 2 * (Math.abs(b.dx) + Math.abs(b.dz)), shore = b.long / 2 - ASHORE;
     if (at > b.long / 2 + ASHORE + 1 || by > Math.max(plans[k].reach ?? REACH, b.wide + C) || rim(i % W, Math.floor(i / W))) continue;
     const under = by < b.wide - 0.3 + half; // (any of it between the rails)
@@ -188,6 +188,16 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
     if (under) { ground[i] = OPEN; deck[i] = traced[i] = 1; if (cut) wet[i] = 1; }
     else if (cut || (wet[i] && by < b.wide + C)) { ground[i] = DEEP; wet[i] = 0; }
   } });
+  // The piers: dry ground at the shore end, the rest of the deck over water, water all round it, deep under its ship.
+  for (const b of bridges) if (b.pier) for (let i = 0; i < n; i++) {
+    const q = mid(i), { t, s } = alongOf(b, q.x, q.z), by = Math.abs(s), half = C / 2 * (Math.abs(b.dx) + Math.abs(b.dz)), at = t + b.long / 2, moored = b.ship && berthOf(b);
+    if (rim(i % W, Math.floor(i / W)) || at < -ASHORE - 3) continue;
+    const under = by < b.wide - 0.3 + half && at < b.long - 0.3 + half;
+    if (at < ASHORE) { if (by < b.wide + 2) { ground[i] = OPEN; wet[i] = 0; if (under && at > 0) deck[i] = traced[i] = 1; } continue; }
+    if (under) { ground[i] = OPEN; deck[i] = traced[i] = 1; if (at > ASHORE + 2) wet[i] = 1; }
+    else if (moored && Math.abs(t - moored.t) < moored.long / 2 + half && Math.abs(s - moored.s) < moored.beam / 2 + half) { ground[i] = DEEP; wet[i] = 0; }
+    else if (at > ASHORE + 2 && at < b.long + C * 1.5 && by < b.wide + C * 1.5 && !wet[i] && ground[i] !== DEEP) { if (ground[i] === OPEN) wet[i] = 1; else ground[i] = DEEP; } // (a lake you can wade stays one)
+  }
 
   // Whatever can't be walked to from the settlement: a landmark or the lair is joined up by a way three cells
   // wide, the rest is closed.
@@ -258,12 +268,14 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
     doors.forEach(g => { for (let t = 0; t <= GATE_ROAD; t++) for (const i of ahead(g, t)) { road[i] = 1; ground[i] = OPEN; } });
     // (A bridge no road comes to at one end, or either: one's brought to it, over the bridge only if there's no way round.)
     for (let i = 0; i < n; i++) if (deck[i] && cost[i]) cost[i] = COST.over;
-    for (const b of bridges) for (const e of [-1, 1] as const) {
-      const i = at(endOf(b, e, C)), x = i % W, y = Math.floor(i / W); if (i < 0 || !cost[i]) continue;
-      if ([-1, 0, 1].some(dy => [-1, 0, 1].some(dx => onRoad[(y + dy) * W + x + dx] && !deck[(y + dy) * W + x + dx]))) continue;
-      const path = walker.walk(i, j => !!onRoad[j]); if (path) lay(path, false);
+    const loose: Bridge[] = [];
+    for (const b of bridges) for (const e of b.pier ? [-1] as const : [-1, 1] as const) {
+      const i = at(endOf(b, e, C)), x = i % W, y = Math.floor(i / W); if (b.pier && (i < 0 || !cost[i])) loose.push(b); if (i < 0 || !cost[i]) continue;
+      if (!b.pier && [-1, 0, 1].some(dy => [-1, 0, 1].some(dx => onRoad[(y + dy) * W + x + dx] && !deck[(y + dy) * W + x + dx]))) continue;
+      const path = walker.walk(i, j => !!onRoad[j]); if (path) lay(path, false); else if (b.pier) loose.push(b);
+      if (b.pier && path) { const f = at(endOf(b, e, 1)); if (f >= 0 && ground[f] === OPEN && !deck[f]) road[f] = 1; } // (right up to its boards)
     }
-    for (let i = 0; i < n; i++) { if (deck[i]) road[i] = 1; else if (road[i] && wet[i] && traced[i]) wet[i] = 0; } // (a road over water where there's no bridge: a causeway)
+    for (let i = 0; i < n; i++) { if (deck[i]) { const q = mid(i); if (!loose.some(b => { const { t, s } = alongOf(b, q.x, q.z); return Math.abs(t) < b.long / 2 + C && Math.abs(s) < b.wide + C; })) road[i] = 1; } else if (road[i] && wet[i] && traced[i]) wet[i] = 0; } // (a road over water where there's no bridge: a causeway; a pier from inside a town's green has no road to it)
   }
 
   const set = (f: (i: number) => boolean) => { const s = new Set<string>(); for (let i = 0; i < n; i++) if (f(i)) s.add(key(i)); return s; };

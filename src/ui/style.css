@@ -29,7 +29,6 @@
   --bar-rage: var(--sheen), linear-gradient(#b8362a, #8a1a12 55%, #5a0c08);
   --bar-focus: var(--sheen), linear-gradient(#cf8040, #a85a1e 55%, #6e3608);
   --bar-mana: var(--sheen), linear-gradient(#4462c8, #24409e 55%, #14266a);
-  --bar-energy: var(--sheen), linear-gradient(#d8c050, #b09a22 55%, #74640e);
   --bar-dread: var(--sheen), linear-gradient(#8fb8c8, #4f7f94 55%, #2c4d5e);
   --bar-xp: var(--sheen), linear-gradient(#9a4cc0, #6e2696 55%, #461262);
   --bar-cast: var(--sheen), linear-gradient(#e2b85a, #b08428 55%, #74540e);
@@ -425,9 +424,8 @@ body.menu #face { display: none; }
 /* Rage: a red bar under the green health bar. */
 .rage { height: 6px; border-radius: 1px; background: var(--trough); border: 0; box-shadow: var(--bezel); overflow: hidden; }
 .rage i { display: block; height: 100%; width: 0; background: var(--bar-rage); transition: width .15s; } /* (WoW's rage red) */
-.rage.focus i { background: var(--bar-focus); } /* (the Hunter's and Rogue's Focus: WoW's orange) */
+.rage.focus i { background: var(--bar-focus); } /* (Focus: WoW's orange) */
 .rage.mana i { background: var(--bar-mana); } /* (Mana: WoW's blue) */
-.rage.energy i { background: var(--bar-energy); } /* (the Druid's Energy as a cat: WoW's yellow) */
 .rage.dread i { background: var(--bar-dread); } /* (the Death Knight's Dread: cold grey-blue) */
 .xp { height: 3px; border-radius: 1px; background: #0d0b0c; overflow: hidden; }
 .xp i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .3s; }
@@ -651,7 +649,7 @@ body.menu #tcycle { display: none; }
 :is(#learned, #questcard) .ic img.paint { width: 100%; height: 100%; border-radius: 50%; }
 /* Not enough rage: much darker, plainly unusable. */
 .ab.poor, .strike.poor { filter: brightness(.42) saturate(0); } /* (nothing in range: grey) */
-/* In range of your target but short of rage (energy, mana): tinted red, as WoW's. */
+/* In range of your target but short of rage (Focus, Mana): tinted red, as WoW's. */
 .ab.short, .strike.short { filter: brightness(.5) sepia(1) hue-rotate(-38deg) saturate(3); }
 .ab.poor svg, .strike.poor svg { opacity: .55; }
 .strike.charge { background: radial-gradient(circle at 50% 30%, #9a7434, #3a280c 75%); }
