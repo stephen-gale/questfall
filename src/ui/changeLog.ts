@@ -10,7 +10,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Auto attacks and blows taken fill your bar too, and Rogues and Cat Form use Focus',
     'No rain in Stormwind, patrols stroll, big hits rock mobs, and what\'s about to end shakes',
     'Ragefire Chasm is now Horde only, The Stockade Alliance only, and so are city reputations',
-    'Flight masters stand where WoW\'s do, trainers call less often, and dungeons show their whole map',
+    'Flight masters stand where WoW\'s do, trainers nag less, and dungeons show all their map',
     'Blade Flurry, Cleave and other multi-target moves hit far harder, so two mobs are enough',
     'Procs pop up in a second arc round your buttons, and Slice and Dice lasts 40 attacks',
   ] },
