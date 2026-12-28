@@ -22,6 +22,7 @@ import { askedBy, flightBearing, flightSeed, hearthSpot, homeOf, inbound, questD
 import { ABILITIES, shownHit, ARPG, CHANNELS, FLIGHT, TWIN, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import { rareNamed } from '../engine/rares';
+import { villainNamed } from '../engine/villains';
 import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesFor, type GuardianId, type GuardianMove, type MoveLook } from '../engine/guardians';
 import { GARRISON_TYPES, isGarrison, type GarrisonType } from '../engine/garrison';
 import { foesOf, isRival, RIVALS, RIVAL_RACES, RIVAL_TYPES, type Rival, type RivalType } from '../engine/rivals';
@@ -348,11 +349,14 @@ const GUARD_MODELS: Record<GarrisonType, ModelKey> = {
 };
 /** The rares whose hooves burn, as the Felsteed's do. */
 const BURNING = new Set(['Shleipnarr']);
+/** Its own name, if it has colours of its own under it: a rare elite's or a villain's. */
+export const ownName = (e: Enemy) => e.rare ?? e.named;
 /** The model an enemy is drawn with, and how tall if not its own height. (`rare`: a rare
- *  elite's name: its kind in colours of its own.) */
+ *  elite's or a named villain's name, `ownName`: its kind in colours of its own.) */
 export function enemyModel(type: EnemyType, coat = 0, rare?: string): [ModelKey, number?] {
-  const r = rare ? rareNamed(rare) : undefined;
-  if (r) { const [kind, height] = r.model ? [r.model as ModelKey] : enemyModel(type), h = height ?? heightOf(kind); return [rareModel(kind, r.name, r.ghost, r.mane, r.plain), h && h * (r.size ?? 1)]; }
+  const r = rare ? rareNamed(rare) ?? villainNamed(rare) : undefined;
+  // (A villain in another's body is still as tall as his kind.)
+  if (r) { const its = enemyModel(type), [kind, height] = !r.model ? its : villainNamed(rare!) ? [r.model as ModelKey, its[1] ?? heightOf(its[0])] : [r.model as ModelKey], h = height ?? heightOf(kind); return [rareModel(kind, r.name, r.ghost, r.mane, 'plain' in r), h && h * (r.size ?? 1)]; }
   if (DRAGONSPAWN.has(type)) return [(coat ? `${type}_${COLOURS[coat]}` : type) as ModelKey];
   if (isRival(type)) return [figureOf(RIVALS[type].cls, [...foesOf(type, 'alliance'), ...foesOf(type, 'horde')].includes(RIVAL_RACES[coat]) ? RIVAL_RACES[coat] : RIVALS[type].races[0])];
   if (isGarrison(type)) return [GUARD_MODELS[type]];
@@ -369,10 +373,10 @@ export function enemyReady(type: EnemyType, coat = 0, rare?: string): boolean {
   return false;
 }
 /** Every model a zone's mobs are drawn with, in the coats they wear there: its camps', and its guardian's with his escort
- *  and whom he calls in, the camps nearest `from` first. (Its rares are fetched as they come near.) */
+ *  and whom he calls in, the camps nearest `from` first. (Its rares and villains are fetched as they come near.) */
 export function mobModels(z: Zone, from: Vec = z.start): ModelKey[] {
   const far = (c: Vec) => Math.hypot(c.x - from.x, c.z - from.z);
-  const types = new Set([...z.camps].sort((a, b) => far(a) - far(b)).flatMap(c => c.enemies));
+  const types = new Set([...z.camps].sort((a, b) => far(a) - far(b)).flatMap(c => (c.who ? [] : c.enemies)));
   for (const id of GUARDIAN_IDS) if (GUARDIANS[id].zone === z.kind) for (const t of [id, GUARDIANS[id].escort, ...GUARDIANS[id].moves.flatMap(m => m.kind === 'call' ? [m.type] : [])] as EnemyType[]) types.add(t);
   return [...types].filter(t => !isRival(t)).flatMap(t => {
     if (t === 'kodo') return KODO_COATS;
@@ -1354,7 +1358,7 @@ export class View {
   /** Everything round the start ready to show (the scenery, the folk, the mobs in sight), so nothing pops in. */
   prepare(s: State) {
     const p = s.player.pos, near = s.enemies.filter(e => e.state !== 'dead' && Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < 30);
-    const mobs = Promise.all(near.map(e => requestMob(enemyModel(shapeOf(e), coatOf(e), e.rare)[0])));
+    const mobs = Promise.all(near.map(e => requestMob(enemyModel(shapeOf(e), coatOf(e), ownName(e))[0])));
     return Promise.all([this.world.whenReady(p.x, p.z), this.folk.loaded, Promise.race([mobs, new Promise(r => setTimeout(r, 4000))])]).then(() => { this.fx.warm(this.renderer); this.warmer.now(); }); // (4 s at most: on a poor line he goes in, and they appear as they come)
   }
 
@@ -1388,7 +1392,7 @@ export class View {
     if (this.stocked.seed !== seed) this.stocked = { seed, here, last: this.stocked.here };
     setTimeout(() => {
       if (this.worldSeed !== seed) return;
-      letGo([...here, ...this.stocked.last, ...this.ahead ? mobModels(zone(this.ahead.seed)) : [], ...s.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), e.rare)[0])]);
+      letGo([...here, ...this.stocked.last, ...this.ahead ? mobModels(zone(this.ahead.seed)) : [], ...s.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), ownName(e))[0])]);
       letGoProps(new Set([...this.world.kinds, ...this.ahead?.world?.kinds ?? [], ...this.nodes.kinds, ...THROWN, 'chest']));
     }, 3000); // (once what's on the screen has settled)
   }
@@ -1537,12 +1541,12 @@ export class View {
   }
 
   private addEnemy(e: Enemy): EnemyView {
-    const shape = shapeOf(e), fig = enemyFigure(shape, coatOf(e), e.rival, e.level, e.rare);
+    const shape = shapeOf(e), fig = enemyFigure(shape, coatOf(e), e.rival, e.level, ownName(e));
     if (e.lead) fig.body.scale.multiplyScalar(LEADER.size); // (a pack's leader)
     if (e.rare) fig.body.scale.multiplyScalar(RARE.size); // (a rare elite: drawn bigger)
-    if (e.named) fig.body.scale.multiplyScalar(WANTED.size); // (a Wanted outlaw: a little bigger)
+    if (e.named) fig.body.scale.multiplyScalar(WANTED.size); // (a named villain: a little bigger)
     fig.body.userData.grown = (e.rare ? RARE.size : e.lead ? LEADER.size : 1) * (e.named ? WANTED.size : 1);
-    if (e.torch || (TORCHBEARERS.has(e.type) && e.id % 3 === 0)) this.torchIn(fig); // (the outlaws: one in three carries a torch)
+    if (TORCHBEARERS.has(e.type) && e.id % 3 === 0) this.torchIn(fig); // (the outlaws: one in three carries a torch)
     markMob(fig.materials); // (lit apart from the world, so it stands out: gfx.ts STANDOUT)
     outline(fig.body); // (a thin dark outline, so it stands out from the ground: gfx.ts STANDOUT)
     this.scene.add(fig.root);
@@ -1595,7 +1599,7 @@ export class View {
     const slot = e.camp && e.slot !== undefined ? `${e.camp}|${e.slot}` : null;
     if (slot) for (const b of this.bodies) if (b.slot === slot) b.sinking = true; // (it's back: its old body goes)
     fig.root.rotation.order = 'YXZ'; // (so a thrown one leans back whichever way it faces)
-    const [mk, mh] = enemyModel(shape, coatOf(e), e.rare), k = Math.min(2.6, Math.max(0.7, (mh ?? heightOf(mk) ?? 1.9) * (fig.body.userData.grown as number) / 1.9));
+    const [mk, mh] = enemyModel(shape, coatOf(e), ownName(e)), k = Math.min(2.6, Math.max(0.7, (mh ?? heightOf(mk) ?? 1.9) * (fig.body.userData.grown as number) / 1.9));
     const v: EnemyView = { id: e.id, sunk: 0, k, slot, fig, type: shape, shadow: this.blob(d.radius * 1.3), zone, zoneFill, stars, bar, barFill, flashT: 0, animDt: 0, last: '', lastPos: new THREE.Vector2(e.pos.x, e.pos.z), deadT: 0, spawnT: 0, lain: false, lvl, lvlKey: '', quest, debuffs, order: [],
       // (Half of each kind stand about in the library's idle and half in their own, and half fall its way: by id, so a
       // mob keeps its ways while in sight.)
@@ -1698,7 +1702,7 @@ export class View {
       seen.add(e.id);
       const was = this.enemies.get(e.id), shape = shapeOf(e);
       if (was && was.type !== shape && enemyReady(shape, coatOf(e))) { this.removeEnemy(was); this.enemies.delete(e.id); this.fx.ring(new THREE.Vector3(e.pos.x, 0.06, e.pos.z), 1.4, 0xff9a40, 0.4, 0.6, 0.3); } // (a rival Druid shifting)
-      const v = this.enemies.get(e.id) ?? (enemyReady(shape, coatOf(e), e.rare) ? this.addEnemy(e) : null);
+      const v = this.enemies.get(e.id) ?? (enemyReady(shape, coatOf(e), ownName(e)) ? this.addEnemy(e) : null);
       if (!v) continue; // (its model still on its way: drawn once it's in)
       const e0 = prev.enemies.find(x => x.id === e.id) ?? e;
       const x = lerp(e0.pos.x, e.pos.x, alpha), z = lerp(e0.pos.z, e.pos.z, alpha);
@@ -2989,7 +2993,7 @@ export class View {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) torch(c.start.x + sx * (SETTLEMENT.wide / 2 - 3), c.start.z + sz * (SETTLEMENT.deep / 2 - 3));
   }
 
-  /** A lit torch in a figure's off hand (Enemy.torch, Steve 2026-12-18, from a WoW clip's outlaw): a stave, a pitch-black
+  /** A lit torch in a figure's off hand (Steve 2026-12-18, from a WoW clip's outlaw): a stave, a pitch-black
    *  head and a flickering glow. */
   private torchIn(fig: Figure) {
     const g = new THREE.Group();
@@ -3131,4 +3135,4 @@ const FURY_FIRE = 0xff7a1e;
 /** The quests you have on here that ask for mobs (none while the Chieftain's up: he alone). */
 export const questWanted = (s: State): QuestDef[] => s.boss === null ? s.givers.filter(g => g.status === 'taken' && g.where === zone(s.worldSeed).kind).map(g => questDef(s, g.quest)).filter(q => killQuest(q) || q.kind === 'boss') : []; // (only quests whose mobs you kill or loot: not the camp mobs by a gather or use quest's things, Steve 2026-12-18)
 /** A mob you need to defeat for a quest: marked with the quest sword by its health bar and on its target portrait. */
-export const questMob = (s: State, e: Enemy, wanted = questWanted(s)) => wanted.some(q => askedBy(s, q, e)) || e.id === s.boss || !!e.named; // (a Wanted quest's outlaw: there only while it's on)
+export const questMob = (s: State, e: Enemy, wanted = questWanted(s)) => wanted.some(q => askedBy(s, q, e)) || e.id === s.boss || !!e.named && wanted.some(q => q.named === e.named);

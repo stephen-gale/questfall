@@ -290,4 +290,16 @@ export const RARE_CALLS: Record<string, GuardianMove> = {
   'Crystal Fang': { kind: 'call', name: 'Summon Spire Spiderling', look: 'venom', at: [0.6, 0.3], type: 'spider', n: 1 },
 };
 const CALLERS = new Map(Object.entries(RARE_CALLS).map(([name, call]) => [name, [...(RARE_OWN[name] ?? MOVES.get(rareType(NAMED.get(name)!)) ?? []), call]]));
+/** A named villain's (villains.ts) whose kind has no rare elite to take them from: by how it fights. */
+export const PLAIN_MOVES: Record<'caster' | 'fighter', GuardianMove[]> = {
+  caster: [
+    { kind: 'bolt', name: 'Shadow Bolt', look: 'blood', every: 8, time: 1.7, hit: 1.2, shot: 'shadow', speed: 13 },
+    { kind: 'nova', name: 'Arcane Explosion', look: 'storm', every: 12, time: 1.5, radius: 4.5, hit: 1.4 }],
+  fighter: [
+    { kind: 'charge', name: 'Charge', look: 'blood', every: 12, time: 0.8, from: 5, hit: 1.2 },
+    { kind: 'nova', name: 'Cleave', look: 'blood', every: 12, time: 1.5, radius: 4.5, hit: 1.4 }],
+};
+/** Those of them who fight from a distance (`villains.test.ts` holds this to ENEMIES, which can't be read from here: tuning.ts is made from the guardians). */
+export const FAR_FIGHTERS = new Set<EnemyType>(['goblincaster']);
+export const villainMoves = (t: EnemyType): GuardianMove[] => MOVES.get(t) ?? PLAIN_MOVES[FAR_FIGHTERS.has(t) ? 'caster' : 'fighter'];
 export const rareMoves = (t: EnemyType, name?: string): GuardianMove[] | undefined => (name && (CALLERS.get(name) ?? RARE_OWN[name])) || MOVES.get(t);
