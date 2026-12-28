@@ -4,6 +4,9 @@
 export interface LogDay { /** London's date, as 2026-12-27. */ day: string; lines: string[] }
 
 export const CHANGE_LOG: LogDay[] = [
+  { day: '2026-12-28', lines: [
+    'Dungeons show their whole map, and only bosses, rare elites and sets count to complete one',
+  ] },
   { day: '2026-12-27', lines: [
     'Helms and plate reshaped to fit, a new Battlegear of Wrath helm, and a grander level up',
     'Every zone levels with you through a range; mobs patrol, fan out round you and hit harder',

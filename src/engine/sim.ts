@@ -893,11 +893,12 @@ export const exploredIn = (s: State, k: ZoneKind): number[] => s.recent.places?.
 
 /** Exploring (explore.ts): walking into a place of the zone not yet found shows it on the map for good (Steve
  *  2026-12-17: "Zone map stays grey until you've explored parts of it like in wow") and brings up "Discovered: [its
- *  name]" with some XP. Every place found: the zone explored. Looked at four times a second. */
+ *  name]" with some XP. Every place found: the zone explored. Looked at four times a second.
+ *  Never in a dungeon or raid: its whole map shows from the start (Steve 2026-12-28). */
 function updateDiscover(s: State, ev: GameEvent[]) {
   if (s.tick % 15) return;
   const z = zone(s.worldSeed);
-  if (z.kind === 'town') return;
+  if (z.kind === 'town' || isRift(z.kind)) return;
   const places = placesOf(z);
   if (!places.length) return;
   const all = s.recent.places ??= {}, areas = all[z.kind] ??= [];

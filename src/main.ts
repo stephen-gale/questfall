@@ -381,10 +381,10 @@ async function start() {
       : here.some(g => g.status === 'offer') ? { glyph: '!', colour: '#ffd200' }
       : here.some(g => g.status === 'taken') ? { glyph: '?', colour: '#a8a8a8' } : null;
   };
-  /** The places of a zone not yet found (kept for good, as WoW's map: explore.ts, `Recent.places`). */
+  /** The places of a zone not yet found (kept for good, as WoW's map: explore.ts, `Recent.places`); a dungeon's are all shown. */
   const fogOf = (k: ZoneKind = hereKind(state), z = zone(state.worldSeed)) => {
     const all = placesOf(z), known = exploredIn(state, k);
-    return { all, hidden: all.filter((_, i) => !known.includes(i)) };
+    return { all, hidden: k !== 'town' && isRift(k) ? [] : all.filter((_, i) => !known.includes(i)) };
   };
   // Tap the mini map: the zone's map takes over the screen (the game carries on behind it, so auto run keeps going; no
   // world map: Steve 2026-12-20). Close under it (or ×) closes it.
@@ -2187,7 +2187,7 @@ async function start() {
       + (r ? `<p class="deep"><b>${esc(BIOME_LABEL[r.zone])}</b><span>${r.id.endsWith('+') ? `${stepTier(stepOf(r.id)!, profile.cls)} · ` : ''}${bossesDown(r)}</span></p><button class="ok in">Continue</button>` : '')
       + '<div class="tens"><button data-page="-1" aria-label="Earlier">‹</button><div class="which"><b></b><span></span></div><button data-page="1" aria-label="Later">›</button></div>'
       + `<div class="sfilter"><button class="alt" aria-expanded="false">Filters <span class="caret">▾</span></button><div class="menu" hidden>${([['unavail', 'Show unavailable'], ['done', 'Show completed']] as const).map(([k, name]) => `<label><input type="checkbox" data-filt="${k}" ${stoneFilter[k] ? 'checked' : ''}><span>${name}</span></label>`).join('')}</div></div>`
-      + '<div class="top"><div class="art"></div><button class="alt tolore">Lore</button></div><div class="left"></div><button class="alt toarms"></button><h3 class="setline"></h3><div class="tokens"><span></span><button class="alt"></button></div><div class="list"></div><button class="ok go"></button><button class="all again">Start again</button><button class="all back">Back</button></div>';
+      + '<div class="top"><div class="art"></div><button class="tolore"><span></span><b>Read more</b></button></div><div class="left"></div><button class="alt toarms">Boss loot</button><h3 class="setline"></h3><div class="tokens"><span></span><button class="alt"></button></div><div class="list"></div><button class="ok go"></button><button class="all again">Start again</button><button class="all back">Back</button></div>';
     const q = <T extends HTMLElement>(sel: string) => questCard.querySelector<T>(sel)!;
     const show = () => {
       const st = ROAD[at], set = st.set !== null && hasSet(profile.cls, st.set) ? st.set : null, ok = open(st), one = face === 'dungeon', list = q('.list');
@@ -2197,12 +2197,13 @@ async function start() {
       q('.sfilter').hidden = face !== 'all'; q('.left').hidden = !one;
       q('.art').hidden = !one; q('.tolore').hidden = !one || !canRead(st.zone); q('.art').classList.toggle('low', !ok);
       q('.art').innerHTML = `<span class="zone">${zoneIcon(st.zone)}</span>`;
+      q('.tolore span').textContent = placeLore(st.zone); // (how its story starts, beside its picture; tapped, all of it and its bosses')
       // What's left there (its set has a line of its own, below).
       q('.left').innerHTML = leftLines(tallies(st, found));
       const rep = REPUTATION.on ? repAt(st.zone, sideOf(state.townSeed)) : null; if (rep) q('.left').innerHTML += `<p>${esc(REPS[rep].name)}<b>${STANDINGS[standingWith(state.recent, rep)]}</b></p>`;
-      // Its bosses' own gear your class can use, on a face of their own (finds, not part of Completed: another place's may be better by then).
+      // Its bosses' own gear your class can use, on a face of their own (only to look at: never counted, nor part of Completed, Steve 2026-12-28).
       const arms = armsAt(bossesAt(st.zone), profile.cls, shotOf(profile)), had = arms.filter(a => state.recent.arms?.includes(a.look));
-      q('.toarms').hidden = !one || !arms.length; q('.toarms').innerHTML = `Bosses' loot<b>${had.length} / ${arms.length}</b>`;
+      q('.toarms').hidden = !one || !arms.length;
       const got = set === null ? null : setGot(set);
       q('.setline').hidden = !got || face === 'all' || face === 'lore' || face === 'arms'; q('.setline').innerHTML = got ? `${got.name}<span>${got.n}</span>` : '';
       // His tokens of the set, and what they buy (Steve 2026-12-24: "Trade X tokens for a set piece. So always progressing").
