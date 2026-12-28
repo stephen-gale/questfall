@@ -184,6 +184,15 @@ Nothing here can be won, missed or got in the way of (Steve 2026-12-27; who and 
 - **In the rain** (Steve 2026-12-28) whoever has nothing to do, on their feet or on a bench, jogs in at the nearest door over the first 7 s, and comes back to their place some 2 to 18 s after it stops. Whoever's working stays out: the trades above, guards, quest givers and the flight master. Come to a town already in the rain and they're in. It never rains in Stormwind. Not for snow or sand.
 - **You coming by** (within 6 m): each has their own way, a glance, a nod, a turn or nothing. They step aside for you, further when you're mounted, and round one another. A guard salutes anyone of level 40 or more, fist to heart, at most every 45 s. Never a wave or a cheer.
 
+## Critters (only for show)
+
+WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has them: 114 zones, dungeons and cities (`src/ui/critterSpots.ts`; the census `docs/critters.md`). They can't be aimed at, give no XP, coin or loot, and get in nobody's way.
+
+- **Left alone** they amble or hop a few metres round their own place, graze or nose about, and squirrels, rats and marmots sit up. Toads and crabs keep by the water, and go into the shallows.
+- **You**: they mind you no more than WoW's do, but step from under your feet (0.75 m, 1.4 m mounted).
+- **Blows**: any that lands on the ground, with damage in it, kills those within its reach (a Thunder Clap, a falling Blizzard, burning ground) and sends those up to 3.5 m past it bolting. A dead one lies 14 s and is back at its place after 4 minutes. A wisp can't be killed.
+- They're off with the particles (Settings), as the birds are.
+
 ## The world (no runs)
 - **There are no runs** (Steve 2026-12-17: "Remove the concept of a run"). Each character has one world that goes on
   for good, as WoW's: where they are, their quests, the zones they've opened. Nothing ends it; **Log out** (pause menu:

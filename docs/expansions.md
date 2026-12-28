@@ -33,6 +33,7 @@ Write a date only when that place itself was looked at in that way, on that day,
 | `bosses` | Is every boss WoW has there in the game, not only the last, each in his own place, in his picture's looks, with his own WoW moves and loot? | `scripts/wow-maps/dungeonbosses.txt`, `dungeonbosses.test.ts`, `docs/dungeon-bosses.md` |
 | `rooms` | Is each boss's room made from pictures of the real one? | `docs/boss-rooms.md` |
 | `sight` | Is the loading picture its best-known sight, one a player knows without the name, with nothing in the way? | `docs/vistas.md` |
+| `critters` | Are WoW's own critters about, on its spots, or is it written down that it has none? | `docs/critters.md`, `scripts/critters/critters.txt` |
 
 What was owed when the sheet was begun is in it as `?`. When a review is done for an old place, put its date in.
 
@@ -120,7 +121,7 @@ And find the sources:
 **Any new place**
 - Its row in `docs/reviews.csv`, every review dated.
 - Its own look, not one lent to it: `reviews.test.ts` names any table it's missing from (`TONES`, `FAR_LOOK`, `MIX`, `COVER`, scenery, `LAIN`, `LOCAL_NAMES`, `PEOPLES`...). These tables fall back quietly, which is how places came to look alike.
-- Its loading picture, sounds and music, weather, wildlife, lore, faction, achievements and title.
+- Its loading picture, sounds and music, weather, wildlife, critters, lore, faction, achievements and title.
 - Played through in the game on a phone's screen, and timed against `main` for frame rate, memory and download.
 
 **A zone** also: `docs/zone-rules.md` kept, at least three landmarks, quests for each side that lives there (never two running on the same mob), flight masters.

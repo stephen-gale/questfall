@@ -3,6 +3,7 @@
 // a mob's as its model comes in, a few a frame, and whatever's round you on arrival behind the loading screen. The graphics
 // chip builds them alongside the game (quickShaders in gfx.ts), so asking early is what takes the wait away.
 import * as THREE from 'three';
+import { critterSamples } from './critters';
 import { newPools } from './cull';
 import { aimAt, markMob, outline } from './gfx';
 import { freeFigure, makeFigure, ready, type ModelKey } from './models';
@@ -39,6 +40,7 @@ export class Warmer {
     // (And the waters, one of each: they're the same in every zone but for their colours.)
     const cell = new Set([-1, 0, 1].flatMap(x => [-1, 0, 1].map(z => `${x},${z}`))), look = { shallow: 0, deep: 0, glow: 0, bank: 0, glint: 0, foam: 0, murk: 1 };
     g.add(wetSheet('water', cell, cell, look, 0, 0), wetSheet('lava', cell, cell, look, 0, 0), new THREE.Mesh(geo, seaMat(look)));
+    g.add(...critterSamples());
     this.all(g);
     newPools.length = 0;
     this.all(this.scene);
