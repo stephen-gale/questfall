@@ -1,5 +1,5 @@
 import type { EnemyType } from './tuning';
-import type { GuardianMove } from './guardians';
+import type { GuardianMove, MoveLook } from './guardians';
 import { ZONE_RARES } from './rareList';
 
 /** One of a zone's rare elites (rareList.ts): one of WoW's own rares, in its own zone and its own colours (docs/rares.md). */
@@ -9,6 +9,7 @@ export interface ZoneRare {
   name: string;
   model?: string; // its body, if not its kind's (an ogre lord in iron: scripts/blender/rares.py)
   ghost?: true; // a spirit: drawn a little see-through
+  plain?: true; // in its body's own colours: no coat painted for it
   mane?: number; // a lion's mane, if not its own brown
   size?: number; // how much bigger than its kind, where WoW's is a giant one (a beetle as big as a horse)
 }
@@ -219,15 +220,76 @@ export const RARE_MOVES: { of: EnemyType[]; moves: GuardianMove[] }[] = [
     { kind: 'bolt', name: 'Arcane Bolt', look: 'storm', every: 8, time: 1.6, hit: 1.2, shot: 'moonfire', speed: 14 },
     { kind: 'nova', name: 'Mana Flare', look: 'storm', every: 12, time: 1.5, radius: 4.5, hit: 1.4 }] },
 ];
+/** Moves of a rare's own: what it does in WoW, by its name there (its kind has none here, or does otherwise). Outland's, Northrend's and
+ *  the last of the old world's (2026-12-28). A blow is at whoever it's fighting, a nova round it, a call its help. */
+const nova = (name: string, look: MoveLook, every = 12, radius = 4.5, hit = 1.4): GuardianMove => ({ kind: 'nova', name, look, every, time: 1.6, radius, hit });
+const blow = (name: string, look: MoveLook, every = 10, hit = 1.4): GuardianMove => ({ kind: 'blow', name, look, every, time: 1.2, reach: 3.2, hit });
+const rush = (name: string, look: MoveLook, every = 12, hit = 1.2): GuardianMove => ({ kind: 'charge', name, look, every, time: 0.8, from: 5, hit });
+const bolt = (name: string, look: MoveLook, shot: Extract<GuardianMove, { kind: 'bolt' }>['shot'], every = 9, speed = 13): GuardianMove => ({ kind: 'bolt', name, look, every, time: 1.7, hit: 1.2, shot, speed });
+const rage = (name: string, look: MoveLook = 'blood', below = 0.35): GuardianMove => ({ kind: 'enrage', name, look, below, hit: 1.25 });
+const mend = (name: string, look: MoveLook = 'venom'): GuardianMove => ({ kind: 'heal', name, look, every: 25, time: 3, below: 0.5, share: 0.08 });
+export const RARE_OWN: Record<string, GuardianMove[]> = {
+  'Crusty': [bolt('Bubblebeam', 'water', 'waterbolt'), blow('Claw Grasp', 'blood', 13), rage('Enrage')],
+  'Mekthorg the Wild': [nova('Whirlwind', 'blood'), rush('Pike Vault', 'earth'), rage('Enrage')],
+  'Fulgorge': [bolt('Poison Spit', 'venom', 'hex')],
+  'Vorakem Doomspeaker': [blow('Hamstring', 'blood'), rage('Enrage')],
+  'Bog Lurker': [nova('War Stomp', 'earth'), mend('Fungal Regrowth')],
+  'Coilfang Emissary': [bolt('Frostbolt', 'frost', 'waterbolt'), nova('Frost Nova', 'frost'), nova('Arcane Explosion', 'storm', 17)],
+  'Marticar': [bolt('Forked Lightning Tether', 'storm', 'lightning', 9, 15), nova('Magnetic Pull', 'storm')],
+  'Crippler': [blow('Debilitating Strike', 'blood'), mend('Bone Armor', 'frost')],
+  'Doomsayer Jurim': [bolt('Incinerate', 'fire', 'fireball'), bolt('Corruption', 'venom', 'shadow', 14), nova('Fear', 'blood', 16)],
+  'Okrek': [bolt('Fireball', 'fire', 'fireball'), bolt('Shadow Bolt', 'blood', 'shadow', 13), blow('Scorch', 'fire', 11, 1.2)],
+  "Bro'Gaz the Clanless": [nova('Flamestrike', 'fire'), mend('Heal', 'storm')],
+  'Goretooth': [blow('Gushing Wound', 'blood'), { ...mend('Blood Leech', 'blood'), below: 0.6 } as GuardianMove],
+  'Voidhunter Yar': [bolt('Shadow Bolt', 'blood', 'shadow', 7)],
+  'Hemathion': [nova('Flame Breath', 'fire', 11, 5), nova('Terrifying Roar', 'storm', 17), blow('Devour', 'blood', 13, 1.5)],
+  'Morcrush': [nova('War Stomp', 'earth', 11, 5, 1.5)],
+  "Speaker Mar'grom": [bolt('Fireball', 'fire', 'fireball'), bolt('Frostbolt', 'frost', 'waterbolt', 12)],
+  'Chief Engineer Lorthander': [bolt('Arcane Bolt', 'storm', 'moonfire', 7), blow('Slow', 'frost', 13, 1)],
+  'Ever-Core the Punisher': [nova('Suppression', 'storm', 11)],
+  'Nuramoc': [bolt('Poison Bolt', 'venom', 'hex', 8)],
+  'Ambassador Jerrikar': [blow('Dark Strike', 'blood', 8)],
+  'Collidus the Warp-Watcher': [bolt('Focused Bursts', 'storm', 'moonfire', 8), nova('Psychic Scream', 'blood', 15), rush('Blink', 'storm', 14, 1)],
+  'Kraator': [nova('Immolation', 'fire', 9)],
+  'King Ping': [rush('Belly Flop', 'water'), blow('Flipper Thwack', 'water', 8)],
+  'Fumblub Gearwind': [bolt('Machine Gun', 'fire', 'bolt', 8, 18), bolt('Shoot', 'earth', 'bolt', 13, 18)],
+  "Crazed Indu'le Survivor": [blow('Brutal Strike', 'blood', 9, 1.5), rage('Crazed')],
+  'Syreian the Bonecarver': [bolt('Frost Arrow', 'frost', 'bolt', 9, 17), bolt('Shoot', 'earth', 'bolt', 13, 18), blow('Improved Wing Clip', 'blood', 12, 1.1)],
+  'Grocklar': [blow('Stone Fist', 'earth', 9, 1.5), nova('Stone Stomp', 'earth')],
+  'Seething Hate': [nova('Seething Evil', 'blood', 10)],
+  'Griegen': [blow('Smash', 'blood', 9, 1.5)],
+  'Aotona': [blow('Eye Peck', 'blood', 9), nova('Wing Buffet', 'storm')],
+  'Dirkee': [blow('Mechano Kick', 'earth', 9), bolt('Suppressive Fire', 'fire', 'bolt', 11, 18)],
+  'Azshir the Sleepless': [bolt('Call of the Grave', 'venom', 'shadow'), { ...mend('Soul Siphon', 'blood'), below: 0.6 } as GuardianMove, nova('Terrify', 'frost', 15)],
+  'Dark Iron Ambassador': [bolt('Fireball', 'fire', 'fireball'), nova('Fire Shield', 'fire', 14, 3.6, 1.2)],
+  'Deathsworn Captain': [nova('Cleave', 'blood', 10, 3.8), blow('Hamstring', 'blood', 13, 1.1)],
+  'Dustwraith': [blow('Sinister Strike', 'blood', 8), blow('Virulent Poison', 'venom', 13, 1.2)],
+  'Hearthsinger Forresten': [nova('Enchanting Lullaby', 'storm', 15), nova('Demoralizing Shout', 'blood', 19, 5, 1.1), bolt('Shoot', 'earth', 'bolt', 9, 18)],
+  'Meshlok the Harvester': [blow('Strike', 'earth', 8), nova('War Stomp', 'earth')],
+  'Miner Johnson': [blow('Pierce Armor', 'earth', 9, 1.5)],
+  'Verek': [blow('Thrash', 'blood', 8), rage('Enrage')],
+  "Tsu'zee": [blow('Sinister Strike', 'blood', 7), blow('Gouge', 'blood', 13, 1.1), nova('Blind', 'earth', 18, 3.8, 1)],
+  'Watch Commander Zalaphil': [blow('Shield Bash', 'earth', 9)],
+  'Dalaran Spellscribe': [bolt('Frostbolt', 'frost', 'waterbolt', 7), nova('Freeze', 'frost', 14)],
+  'Gluggle': [bolt('Acid Splash', 'venom', 'hex')],
+  'Skarr the Unbreakable': [nova('Cleave', 'blood', 11, 4), blow('Knockdown', 'earth', 14, 1.2), blow('Mortal Strike', 'blood', 9, 1.6)],
+  'Veyzhak the Cannibal': [blow('Rend', 'blood', 9), rage('Enrage')],
+  'Zekkis': [bolt('Curse of Blood', 'blood', 'shadow'), nova('Contagion of Rot', 'venom')],
+  'The Behemoth': [nova('Ground Slam', 'earth', 11, 5, 1.5)],
+  'Silithid Ravager': [nova('Strong Cleave', 'blood', 10, 3.8, 1.5)],
+  'Greater Firebird': [nova('Fire Nova', 'fire'), rage('Crimson Fury', 'fire')],
+  'Soriid the Devourer': [rush('Rushing Charge', 'earth'), blow('Rend', 'blood', 10)],
+};
 const MOVES = new Map(RARE_MOVES.flatMap(m => m.of.map(t => [t, m.moves] as const)));
 /** The few rares that call help in WoW, by name, with what they call (Steve 2026-12-27: only those that should). */
 export const RARE_CALLS: Record<string, GuardianMove> = {
+  'Dark Iron Ambassador': { kind: 'call', name: 'Summon Burning Servant', look: 'fire', at: [0.6], type: 'golemling', n: 1 },
   'Terrorspark': { kind: 'call', name: 'Summon Flamekin Rager', look: 'fire', at: [0.6], type: 'golemling', n: 1 },
   'Silithid Harvester': { kind: 'call', name: 'Summon Harvester Swarm', look: 'venom', at: [0.6], type: 'silithidwasp', n: 1 },
   'Clutchmother Zavas': { kind: 'call', name: 'Spawn Egg', look: 'venom', at: [0.8, 0.55, 0.3], type: 'grub', n: 1 },
   'Crystal Fang': { kind: 'call', name: 'Summon Spire Spiderling', look: 'venom', at: [0.6, 0.3], type: 'spider', n: 1 },
 };
-const CALLERS = new Map(Object.entries(RARE_CALLS).map(([name, call]) => [name, [...(MOVES.get(rareType(NAMED.get(name)!)) ?? []), call]]));
+const CALLERS = new Map(Object.entries(RARE_CALLS).map(([name, call]) => [name, [...(RARE_OWN[name] ?? MOVES.get(rareType(NAMED.get(name)!)) ?? []), call]]));
 /** A named villain's (villains.ts) whose kind has no rare elite to take them from: by how it fights. */
 export const PLAIN_MOVES: Record<'caster' | 'fighter', GuardianMove[]> = {
   caster: [
@@ -240,4 +302,4 @@ export const PLAIN_MOVES: Record<'caster' | 'fighter', GuardianMove[]> = {
 /** Those of them who fight from a distance (`villains.test.ts` holds this to ENEMIES, which can't be read from here: tuning.ts is made from the guardians). */
 export const FAR_FIGHTERS = new Set<EnemyType>(['goblincaster', 'dryad', 'gundwarf', 'pactwarlock', 'shadowmage', 'arakkoamage', 'felorccaster', 'brokenseer', 'drakonidcaster', 'etherealcaster', 'vrykulseer', 'ironrunner', 'wyrmkin', 'cultadherent']);
 export const villainMoves = (t: EnemyType): GuardianMove[] => MOVES.get(t) ?? PLAIN_MOVES[FAR_FIGHTERS.has(t) ? 'caster' : 'fighter'];
-export const rareMoves = (t: EnemyType, name?: string): GuardianMove[] | undefined => (name && CALLERS.get(name)) || MOVES.get(t);
+export const rareMoves = (t: EnemyType, name?: string): GuardianMove[] | undefined => (name && (CALLERS.get(name) ?? RARE_OWN[name])) || MOVES.get(t);

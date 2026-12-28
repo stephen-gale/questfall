@@ -32,6 +32,8 @@ export interface One {
   job?: Job; beat?: Vec[]; dir: 1 | -1; walks: boolean; lead?: One; talk: boolean; seed: number;
   /** Where they're bound, what's there, how long they've still to stay, and whether they're indoors. */
   route: Vec[]; bound?: Place & { friend?: One }; wait: number; going?: 'in' | 'out'; inside: boolean;
+  /** One of WoW's own: what they're called (cityPeople.ts). */
+  named?: { name: string; title?: string };
   /** How far aside they've stepped. */
   off: Vec;
   busy: boolean; clock: number; beatAt: number;
@@ -72,7 +74,7 @@ function lowOf(f: Figure, name: string) {
 export function settle(fig: Figure, f: Town['folk'][number], k: number): One {
   const h = ((f.at.x * 7.3 + f.at.z * 3.1) % 1 + 1) % 1, idles = ['Idle', ...['UAL_Idle', 'UAL_Idle_Talk'].filter(c => fig.actions[c])], n = (k * 0.37 + h) % 1;
   const o: One = {
-    giver: f.giver, flight: f.flight, fig, kind: f.kind, at: { ...f.at }, face: f.face, yaw: f.face, idle: f.talk ? 'Idle' : idles[Math.floor(h * 31) % idles.length], job: f.job, dir: 1, walks: !!f.walk, talk: !!f.talk, seed: 1 + Math.floor((h * 9973 + k * 131) % 9999) * 7,
+    giver: f.giver, flight: f.flight, named: f.named, fig, kind: f.kind, at: { ...f.at }, face: f.face, yaw: f.face, idle: f.talk ? 'Idle' : idles[Math.floor(h * 31) % idles.length], job: f.job, dir: 1, walks: !!f.walk, talk: !!f.talk, seed: 1 + Math.floor((h * 9973 + k * 131) % 9999) * 7,
     route: [], wait: 0, inside: false, off: { x: 0, z: 0 }, busy: false, clock: 0, beatAt: 0, way: f.job === 'sit' || f.job === 'guard' || f.walk ? (n < 0.6 ? 'glance' : n < 0.85 ? 'nod' : 'none') : n < 0.38 ? 'glance' : n < 0.6 ? 'nod' : n < 0.8 ? 'turn' : 'none',
     noticed: -1, near: false, salute: -1, saluted: 0, nod: nodOf(fig), arm: isGuard(f.kind) ? armOf(fig) : null, raised: 0,
   };
@@ -105,8 +107,8 @@ function errand(o: One, t: Town, list: One[]) {
   o.wait = 3; loop(o.fig, o.idle);
 }
 
-/** Whether they've nothing to keep them out in the rain (Steve 2026-12-28: "only have the people working out"): whoever has work, a watch to keep, quests or a gryphon stays. */
-export const isIdle = (o: { flight?: boolean; giver?: number; job?: Job }) => !o.flight && o.giver === undefined && (!o.job || o.job === 'sit');
+/** Whether they've nothing to keep them out in the rain (Steve 2026-12-28: "only have the people working out"): whoever has work, a watch to keep, quests or a gryphon stays, and so do a city's leaders, for you to find. */
+export const isIdle = (o: { flight?: boolean; giver?: number; job?: Job; named?: unknown }) => !o.flight && !o.named && o.giver === undefined && (!o.job || o.job === 'sit');
 /** Up from their seat, or from their talk, to walk; and back to it. */
 function rise(o: One) { o.dry!.was = { at: { ...o.at }, face: o.face, job: o.job, talk: o.talk }; o.fig.body.position.y -= o.raised; o.job = undefined; o.talk = o.busy = false; o.walks = true; o.wait = 0; }
 function resume(o: One) {
