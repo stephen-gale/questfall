@@ -101,7 +101,7 @@ export class Pool {
   /** What's turned to glass (behind.ts): first its depth alone, then its colour over it, so only its nearest face shows. */
   private panes: THREE.InstancedMesh[] = [];
   private left: THREE.InstancedBufferAttribute | null = null;
-  constructor(private geometry: THREE.BufferGeometry, private material: THREE.Material, private kind: string, private group: THREE.Group, private shadows: { cast: boolean; receive: boolean }, private hides: Hides | null = null) {
+  constructor(private geometry: THREE.BufferGeometry, private material: THREE.Material, private kind: string, private group: THREE.Group, private shadows: { cast: boolean; receive: boolean }, private hides: Hides | null = null, private fades = false) {
     if (!geometry.boundingSphere) geometry.computeBoundingSphere();
     if (!geometry.boundingBox) geometry.computeBoundingBox();
     this.mesh = this.make(16); newPools.push(this.mesh);
@@ -142,7 +142,7 @@ export class Pool {
       ball.set([s.center.x, s.center.y, s.center.z, s.radius], n * 4);
       if (into) { inv.copy(m).invert().toArray(into, n * 16); hill![n] = heightAt(at[n * 16 + 12], at[n * 16 + 14]); }
     });
-    this.drop(chunk); this.chunks.set(chunk, { at, ball, into, hill, glass: hides ? glass : undefined }); this.total += matrices.length;
+    this.drop(chunk); this.chunks.set(chunk, { at, ball, into, hill, glass: hides || this.fades ? glass : undefined }); this.total += matrices.length;
     if (cast) { this.shadows.cast = this.mesh.castShadow = true; if (this.panes[0]) this.panes[0].castShadow = true; }
     if (this.total > this.mesh.instanceMatrix.count) { this.free(); this.mesh = this.make(Math.ceil(this.total * 1.5)); }
     this.stamp = -1; this.shown = '?';
@@ -182,9 +182,10 @@ export class Pool {
   }
   /** Fill the meshes with the pieces in view, the whole ones and the glass. */
   fill() {
-    const whole: [Float32Array, number][] = [], glass: [Float32Array, number, number][] = []; let key = '';
+    const whole: [Float32Array, number][] = [], glass: [Float32Array, number, number][] = [], fade: number[] = []; let key = '';
     for (const { chunk, n } of this.pick) {
       const c = this.chunks.get(chunk)!, a = c.glass?.[n].a ?? 1;
+      if (this.fades) { whole.push([c.at, n]); fade.push(a); key += `${chunk}/${n}${a < 1 ? a.toFixed(2) : ''},`; continue; } // (a contact sheet, going with what stands on it: feet.ts)
       if (a < 1 && glass.length < PANES) glass.push([c.at, n, a]); else { whole.push([c.at, n]); key += `${chunk}/${n},`; }
     }
     if (this.panes.length && (glass.length || this.panes[0].count)) {
@@ -196,7 +197,7 @@ export class Pool {
     if (key === this.shown) return;
     this.shown = key;
     const to = this.mesh.instanceMatrix.array as Float32Array;
-    whole.forEach(([at, n], k) => { for (let i = 0; i < 16; i++) to[k * 16 + i] = at[n * 16 + i]; });
+    whole.forEach(([at, n], k) => { for (let i = 0; i < 16; i++) to[k * 16 + i] = at[n * 16 + i]; if (fade.length) to[k * 16 + 5] += (1 - fade[k]) * 0.9; });
     this.mesh.renderOrder = this.order; this.mesh.count = whole.length; this.mesh.visible = whole.length > 0;
     this.mesh.instanceMatrix.clearUpdateRanges(); this.mesh.instanceMatrix.addUpdateRange(0, whole.length * 16); this.mesh.instanceMatrix.needsUpdate = true;
   }

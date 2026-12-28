@@ -116,7 +116,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   tooltip for that rank, with "vs Rank N" as the bag's gear comparison and a Train button. The ability's tooltip shows its rank and "Rank N waiting at the …" when one is. Characters from
   before ranks have every rank of what they'd trained that their level allows.
 - **A new character** starts with a poor (grey) **Worn Shortsword** and **Battered Buckler** on and nothing else.
-  Unarmoured, he shows no helm, a brown cloth shirt (no cape), brown cloth trousers, bare hands and sandals.
+  Unarmoured, he shows no helm, a mended brown wool shirt (no cape) with a leather belt, dark wool trousers, bare hands and leather boots (`src/ui/clothes.ts`; every class and race, slot by slot).
 - Greens go into the inventory **the moment you pick them up**: on if their slot is empty (working at once; armour,
   shields and two-handed weapons only: a one-handed weapon always goes into the inventory, so you choose main hand or
   off hand), otherwise into the inventory; with it full they're lost ("Bag full"; the summary says how many).
@@ -185,8 +185,8 @@ Nothing here can be won, missed or got in the way of (Steve 2026-12-27; who and 
 
 ## The world (no runs)
 - **There are no runs** (Steve 2026-12-17: "Remove the concept of a run"). Each character has one world that goes on
-  for good, as WoW's: where they are, their quests, the zones they've opened. Nothing ends it; **Save and quit** (pause menu:
-  Lore Library, Settings, Save and quit, then Close at the foot to go back to the game) is logging out: everything's kept as it is and it's to the character select. (In the code
+  for good, as WoW's: where they are, their quests, the zones they've opened. Nothing ends it; **Log out** (pause menu:
+  Settings, Log out, then Close at the foot to go back to the game) is logging out: everything's kept as it is and it's to the character select. (In the code
   the world in progress is still the `RunSave` in `src/ui/runSave.ts`.)
 - The home screen is a **dashboard** (`title` in `src/main.ts`, its figures in `src/ui/dashboard.ts`): a row for each character,
   the last played first, with their portrait and level, class icon, name in their class's colour (`CLASS_COLOUR` in
@@ -3524,7 +3524,7 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | The Lich King (Icecrown Citadel) | Bloodsurge, Kel'Thuzad's Blade of Agony (one-handed sword), Fal'inrush, Defender of Quel'Thalas (crossbow), Glorenzelg, High-Blade of the Silver Hand (two-handed sword), Havoc's Call, Blade of Lordaeron Kings (one-handed axe), Oathbinder, Charge of the Ranger-General (spear), Royal Scepter of Terenas II (one-handed mace), Archus, Greatstaff of Antonidas (staff), Heaven's Fall, Kryss of a Thousand Lies (dagger), Pugius, Fist of Defiance (fist weapon) |
 
 ## The Lore Library
-Pause menu → **Lore Library** (Steve, 2026-12-24: "I want a Lore Library where it has info about each zone, dungeon, boss. Accessible from the pause menu"): every zone, dungeon and raid by region, in the order you come to them, each with its story and those of its bosses, with their pictures. Each opens as you unlock it ("Open as you unlock them, not beat"; `loreOpen`): a zone's once you've been there, a dungeon's or raid's, all its bosses included, once it's open at the Meeting Stone; the rest are listed with a lock and what opens them. Back is at the top of every page as well as the foot, held there with the title. The Meeting Stone's **Lore** button shows the same for the dungeon picked, once it's open.
+A building in every capital (Steve, 2026-12-27: "Remove lore library from main menu. Is there a library model we could put in cities to house it? It'd light up when a new entry is added"; `t_library_*`), opened by tapping it or by the big button at its door. It lights up whenever there's a place you can read of that wasn't there at your last look in (`profile.loreSeen`, each character's own), and what's new glows in the list till you read it or leave. In it (Steve, 2026-12-24: "I want a Lore Library where it has info about each zone, dungeon, boss"): every zone, dungeon and raid by region, in the order you come to them, each with its story and those of its bosses, with their pictures. Each opens as you unlock it ("Open as you unlock them, not beat"; `loreOpen`): a zone's once you've been there, a dungeon's or raid's, all its bosses included, once it's open at the Meeting Stone; the rest are listed with a lock and what opens them. Back is at the top of every page as well as the foot, held there with the title. The Meeting Stone's **Lore** button shows the same for the dungeon picked, once it's open.
 The words are our own, on WoW's story: `src/ui/lore/places.ts` and `bosses.ts`. Names in them are written `{id}`, a zone's, a boss's or one of `PEOPLE`'s (`index.ts`), so they keep to the game's. A new zone or boss needs its words there (the types ask for them) and a boss his picture: `python3 -I scripts/companion_icons.py bosses <id>` into `public/bosses/`.
 
 ## Achievements

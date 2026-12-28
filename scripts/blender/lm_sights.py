@@ -449,20 +449,20 @@ def watchers():
     """The Valley of the Watchers: three stone giants seated in a half ring, hands on their knees, sand to their shins, one
     with its head fallen at its feet, a sealed bronze door in the plinth between them."""
     k = Kit('lm_stone_watchers', seed=1318)
-    S = Paint('#a88a5e', top='#d0b080', dark=0.4, blotch=0.35, var='#94784e', freq=0.7); SD = Paint('#7e6440', top='#a08454', dark=0.5, blotch=0.35); SAND = Paint('#c4a46c', top='#d8bc84', dark=0.7, blotch=0.25, smooth=True)
+    ROCKS = Paint('#a88a5e', top='#d0b080', dark=0.4, blotch=0.35, var='#94784e', freq=0.7); ROCKD = Paint('#7e6440', top='#a08454', dark=0.5, blotch=0.35); SAND = Paint('#c4a46c', top='#d8bc84', dark=0.7, blotch=0.25, smooth=True)
     def giant(x, y, rz, head=True):
         st = k.mark()
-        k.box((4.0, 3.0, 3.2), (0, 1.2, 0), paint=SD, bevel=0.08); k.box((3.8, 0.9, 7.0), (0, 2.6, 0), paint=SD, bevel=0.08)
-        k.box((3.0, 1.8, 3.8), (0, 1.4, 3.0), paint=S, bevel=0.15, taper=1.18)
+        k.box((4.0, 3.0, 3.2), (0, 1.2, 0), paint=ROCKD, bevel=0.08); k.box((3.8, 0.9, 7.0), (0, 2.6, 0), paint=ROCKD, bevel=0.08)
+        k.box((3.0, 1.8, 3.8), (0, 1.4, 3.0), paint=ROCKS, bevel=0.15, taper=1.18)
         for s in (-1, 1):
-            k.box((1.2, 2.8, 1.2), (s * 0.95, -0.6, 2.6), paint=S, bevel=0.1); k.box((1.15, 1.2, 3.0), (s * 0.95, -1.6, 0), paint=S, bevel=0.1); k.box((1.2, 1.7, 0.6), (s * 0.95, -2.0, 0), paint=SD)
-            k.box((0.95, 1.1, 2.7), (s * 2.1, 1.2, 4.0), paint=S, bevel=0.1); k.box((0.85, 2.6, 0.85), (s * 1.75, -0.2, 3.7), paint=S, bevel=0.08)
-        if head: k.box((1.5, 1.5, 1.8), (0, 1.2, 6.9), paint=S, bevel=0.18); k.box((1.9, 1.1, 0.8), (0, 1.3, 8.2), paint=SD, taper=0.7, bevel=0.06); k.box((0.6, 0.3, 1.2), (0, 0.4, 6.2), paint=SD, taper=0.8)
+            k.box((1.2, 2.8, 1.2), (s * 0.95, -0.6, 2.6), paint=ROCKS, bevel=0.1); k.box((1.15, 1.2, 3.0), (s * 0.95, -1.6, 0), paint=ROCKS, bevel=0.1); k.box((1.2, 1.7, 0.6), (s * 0.95, -2.0, 0), paint=ROCKD)
+            k.box((0.95, 1.1, 2.7), (s * 2.1, 1.2, 4.0), paint=ROCKS, bevel=0.1); k.box((0.85, 2.6, 0.85), (s * 1.75, -0.2, 3.7), paint=ROCKS, bevel=0.08)
+        if head: k.box((1.5, 1.5, 1.8), (0, 1.2, 6.9), paint=ROCKS, bevel=0.18); k.box((1.9, 1.1, 0.8), (0, 1.3, 8.2), paint=ROCKD, taper=0.7, bevel=0.06); k.box((0.6, 0.3, 1.2), (0, 0.4, 6.2), paint=ROCKD, taper=0.8)
         for s in (-1, 1):
             if head: k.box((0.36, 0.14, 0.18), (s * 0.36, 0.42, 7.9), paint=HOLE)
         k.group(st, (x, y, 0), (0, 0, rz))
     giant(0, 3.6, 0); giant(-6.6, 1.4, 42); giant(6.6, 1.4, -42, head=False)
-    k.box((1.5, 1.5, 1.8), (4.0, -3.0, -0.2), rot=(24, 50, 20), paint=S, bevel=0.18)
+    k.box((1.5, 1.5, 1.8), (4.0, -3.0, -0.2), rot=(24, 50, 20), paint=ROCKS, bevel=0.18)
     k.cyl(1.2, 1.2, 0.2, (0, -0.3, 0.05), n=14, paint=BRASS)
     for x, y, r in ((-3.4, 0.4, 2.0), (3.6, 0.6, 2.2), (-8.6, -0.6, 1.8), (8.6, -0.4, 1.8), (0, 5.6, 2.6)): k.ball(r, (x, y, -0.1), scale=(1.4, 1, 0.3), paint=SAND, sub=2, jitter=0.1)
     k.export(OUT)
@@ -556,21 +556,21 @@ def dwarfkings():
     """The Valley of Kings: two dwarven kings of grey granite as tall as towers, hammers head-down before them, beards to
     their belts, either side of a paved way with braziers and a rune stone."""
     k = Kit('lm_dwarf_kings', seed=1323)
-    S = Paint('#7c7a76', top='#a6a29a', dark=0.42, blotch=0.33, var='#6a6e5e', freq=0.7); SD = Paint('#565450', top='#767268', dark=0.5, blotch=0.33)
+    ROCKS = Paint('#7c7a76', top='#a6a29a', dark=0.42, blotch=0.33, var='#6a6e5e', freq=0.7); ROCKD = Paint('#565450', top='#767268', dark=0.5, blotch=0.33)
     for s in (-1, 1):
         x = s * 4.8
-        k.box((4.0, 3.8, 1.4), (x, 1.2, 0), paint=SD, bevel=0.1); k.box((3.6, 3.4, 0.4), (x, 1.2, 1.4), paint=BRASS, bevel=0.04)
-        for q in (-1, 1): k.box((1.2, 1.7, 1.9), (x + q * 0.8, 1.0, 1.8), paint=S, bevel=0.12)
-        k.box((3.1, 2.1, 3.0), (x, 1.3, 3.5), paint=S, bevel=0.2, taper=1.1); k.box((3.2, 2.2, 0.5), (x, 1.3, 4.0), paint=BRASS)
-        for q in (-1, 1): k.ball(0.95, (x + q * 1.8, 1.3, 6.2), scale=(1, 1, 0.85), paint=SD, sub=2); k.tube([(x + q * 1.9, 1.2, 6.0), (x + q * 1.8, 0.2, 4.9), (x + q * 0.5, -0.5, 4.6)], [0.6, 0.55, 0.45], S, n=7)
-        k.box((1.5, 1.4, 1.5), (x, 1.1, 6.5), paint=S, bevel=0.15); k.box((0.4, 0.4, 0.6), (x, 0.32, 7.0), paint=S, taper=0.7); k.box((1.6, 0.4, 0.25), (x, 0.4, 7.6), paint=S)
-        for i in range(5): k.box((0.42, 0.5, 2.4 - abs(i - 2) * 0.55), (x - 0.84 + i * 0.42, 0.15, 4.5 + abs(i - 2) * 0.55), paint=SD, bevel=0.05)
-        k.cyl(1.0, 1.0, 0.5, (x, 1.1, 8.0), n=10, paint=BRASS)
-        for i in range(6): a = i / 6 * math.tau; k.box((0.4, 0.2, 0.8), (x + math.cos(a) * 0.9, 1.1 + math.sin(a) * 0.9, 8.3), rot=(0, 0, math.degrees(a) + 90), paint=BRASS, taper=0.3)
-        k.cyl(0.18, 0.18, 3.4, (x, -0.8, 1.9), n=7, paint=SD); k.box((2.0, 1.1, 1.2), (x, -0.8, 1.2), paint=SD, bevel=0.1); k.box((2.1, 1.15, 0.2), (x, -0.8, 1.7), paint=BRASS)
+        k.box((4.0, 3.8, 1.4), (x, 1.2, 0), paint=ROCKD, bevel=0.1); k.box((3.6, 3.4, 0.4), (x, 1.2, 1.4), paint=ROCKD, bevel=0.04)
+        for q in (-1, 1): k.box((1.2, 1.7, 1.9), (x + q * 0.8, 1.0, 1.8), paint=ROCKS, bevel=0.12)
+        k.box((3.1, 2.1, 3.0), (x, 1.3, 3.5), paint=ROCKS, bevel=0.2, taper=1.1); k.box((3.2, 2.2, 0.5), (x, 1.3, 4.0), paint=ROCKD)
+        for q in (-1, 1): k.ball(0.95, (x + q * 1.8, 1.3, 6.2), scale=(1, 1, 0.85), paint=ROCKD, sub=2); k.tube([(x + q * 1.9, 1.2, 6.0), (x + q * 1.8, 0.2, 4.9), (x + q * 0.5, -0.5, 4.6)], [0.6, 0.55, 0.45], ROCKS, n=7)
+        k.box((1.5, 1.4, 1.5), (x, 1.1, 6.5), paint=ROCKS, bevel=0.15); k.box((0.4, 0.4, 0.6), (x, 0.32, 7.0), paint=ROCKS, taper=0.7); k.box((1.6, 0.4, 0.25), (x, 0.4, 7.6), paint=ROCKS)
+        for i in range(5): k.box((0.42, 0.5, 2.4 - abs(i - 2) * 0.55), (x - 0.84 + i * 0.42, 0.15, 4.5 + abs(i - 2) * 0.55), paint=ROCKD, bevel=0.05)
+        k.cyl(1.0, 1.0, 0.5, (x, 1.1, 8.0), n=10, paint=ROCKD)
+        for i in range(6): a = i / 6 * math.tau; k.box((0.4, 0.2, 0.8), (x + math.cos(a) * 0.9, 1.1 + math.sin(a) * 0.9, 8.3), rot=(0, 0, math.degrees(a) + 90), paint=ROCKD, taper=0.3)
+        k.cyl(0.18, 0.18, 3.4, (x, -0.8, 1.9), n=7, paint=ROCKD); k.box((2.0, 1.1, 1.2), (x, -0.8, 1.2), paint=ROCKD, bevel=0.1); k.box((2.1, 1.15, 0.2), (x, -0.8, 1.7), paint=ROCKD)
         k.cyl(0.55, 0.8, 0.8, (s * 2.1, -2.8, 0), n=8, paint=IRON); k.cyl(0.5, 0.0, 1.2, (s * 2.1, -2.8, 0.7), n=6, paint=FIRE)
-    for i in range(6): k.box((2.6, 1.5, 0.12), (0, -3.6 + i * 1.6, 0), paint=SD, jitter=0.03)
-    k.box((1.6, 0.6, 2.8), (0, 4.6, 0), paint=S, taper=0.85, bevel=0.08); k.box((0.5, 0.1, 1.2), (0, 4.28, 1.0), paint=RUNE)
+    for i in range(6): k.box((2.6, 1.5, 0.12), (0, -3.6 + i * 1.6, 0), paint=ROCKD, jitter=0.03)
+    k.box((1.6, 0.6, 2.8), (0, 4.6, 0), paint=ROCKS, taper=0.85, bevel=0.08); k.box((0.5, 0.1, 1.2), (0, 4.28, 1.0), paint=RUNE)
     k.export(OUT)
 
 

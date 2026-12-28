@@ -416,7 +416,7 @@ def greatshrooms(name='lm_marsh_giants', dead=False, seed=176):
     k = Out(name, seed); A, B, S, G, H = (CAPT, CAPT, STEMT, GILLD, GILLD) if dead else (CAPV, CAPB, STEMV, GILLO, GILLB); n = 0 if dead else 9
     k.shroomtree(-3.6, 3.4, 7.6, 4.0, A, G, S, n, (-17, 4)); k.shroomtree(4.4, 3.2, 6.0, 3.3, B, H, S, n, (-18, -5)); k.shroomtree(0.6, 6.6, 8.8, 3.2, A, G if dead else H, S, n, (-14, 0)); k.shroomtree(5.6, -2.2, 3.0, 1.8, A, G, S, n - 3 if n else 0, (-20, 0)); k.shroomtree(-6.4, -1.6, 2.6, 1.5, B, G, S, n - 3 if n else 0, (-20, 0))
     if dead:
-        m = k.mark(); k.shroomtree(0, 0, 0.6, 2.2, CAPT, GILLD, STEMT, 0); k.group(m, rot=(70, 0, 0)); k.group(m, loc=(0.4, -1.6, 1.2)); k.tube([(-2.4, -3.0, 0.3), (0.2, -3.6, 0.34), (2.4, -3.2, 0.2)], [0.5, 0.42, 0.34], STEMT, n=9)
+        m = k.mark(); k.shroomtree(0, 0, 0.6, 2.2, CAPT, GILLD, STEMT, 0); k.group(m, rot=(-68, 0, 8)); k.group(m, loc=(0.4, -2.2, 1.3)); k.tube([(-2.4, -3.0, 0.3), (0.2, -3.6, 0.34), (2.4, -3.2, 0.2)], [0.5, 0.42, 0.34], STEMT, n=9)
         for x, y, h in ((2.8, 0.2, 1.4), (-1.4, 0.4, 1.0)): k.lathe([(0.8, 0), (0.5, h * 0.5), (0.42, h)], (x, y, 0), 9, STEMT, wob=lambda i, a, z, h=h: (a, z + (0.3 * (i % 2) if z == h else 0)))
     else:
         for x, y, s, c, g in ((-0.6, -1.0, 0.95, CAPV, GILLO), (1.6, -2.6, 0.6, CAPB, GILLO), (-3.2, -3.0, 0.7, CAPB, CYAN), (3.2, -4.0, 0.42, CAPV, GILLO), (-4.4, -4.2, 0.4, CAPV, CYAN), (0.4, -4.6, 0.36, CAPB, GILLB)): k.podshroom(x, y, s, c, g)

@@ -157,7 +157,7 @@ def taunka():
     k = North('lm_taunka_lodges', 304)
     def lodge(x, y, r, h, t):
         m = k.mark(); k.cyl(r, r * 0.96, h, (0, 0, 0), n=10, paint=CREAMH); [k.cyl(0.24, 0.2, h * 1.1, (math.cos(a) * r, math.sin(a) * r, 0), n=6, paint=TOTEMW) for a in (i / 8 * math.tau + 0.39 for i in range(8))]
-        k.lathe([(r * 1.35, h * 0.86), (r * 1.1, h * 1.16), (r * 0.7, h * 1.6), (r * 0.3, h * 1.9), (r * 0.1, h * 1.95)], (0, 0, 0), 16, PELT, wob=lambda i, a, z: (a * (1.05 if i % 2 else 0.95), z - (0.2 if i % 2 and z < h else 0))); k.lathe([(r * 0.62, h * 1.68), (r * 0.42, h * 1.9), (r * 0.2, h * 2.06)], (0, 0, 0), 12, TOTEMT)
+        k.lathe([(r * 1.35, h * 0.86), (r * 1.1, h * 1.16), (r * 0.7, h * 1.6), (r * 0.3, h * 1.9), (r * 0.1, h * 1.95)], (0, 0, 0), 16, PELT, wob=lambda i, a, z: (a * (1.05 if i % 2 else 0.95), z - (0.2 if i % 2 and z < h else 0))); k.lathe([(r * 0.62, h * 1.68), (r * 0.42, h * 1.9), (r * 0.2, h * 2.06)], (0, 0, 0), 12, CREAMH)
         k.prism([(-r * 0.32, 0), (r * 0.32, 0), (r * 0.32, h * 0.66), (0, h * 0.84), (-r * 0.32, h * 0.66)], -r * 1.05, -r * 0.6, VOID); [k.rib([(s * r * 0.5, -r * 1.1, 0), (s * r * 0.75, -r * 1.35, h * 0.7), (s * r * 0.2, -r * 1.3, h * 1.45)], 0.24, TUSK) for s in (-1, 1)]; k.box((r * 0.66, 0.14, r * 0.5), (0, -r * 1.34, h * 0.98), paint=TOTEMR); k.ball(0.17, (0, -r * 1.42, h * 1.1), paint=INLAY, sub=1); k.group(m, rot=(0, 0, t)); k.group(m, loc=(x, y, 0))
     lodge(-0.4, 4.2, 2.5, 2.2, 0); lodge(5.4, 1.8, 1.7, 1.7, -24); lodge(-5.6, 2.0, 1.7, 1.7, 24)
     k.totem(-2.2, -2.4, 4.4); k.totem(2.2, -2.4, 4.4); k.totem(3.2, 5.8, 5.4, True, 1.05); k.totem(-4.0, 5.8, 5.0, True, 1.0); k.hidewall([(-7.4, -0.6), (-5.8, -2.2), (-3.6, -3.0)]); k.hidewall([(3.6, -3.0), (5.8, -2.2), (7.4, -0.6)])

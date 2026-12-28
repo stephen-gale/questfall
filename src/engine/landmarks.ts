@@ -660,11 +660,24 @@ const DRESSED: Partial<Record<MarkKind, Record<string, string | string[]>>> = {
   // What the third look found, parts of bigger places (lm_named5.py).
   forlorn: { all: 'lm_pl_forlorn' }, arathor: { all: 'lm_pl_arathor' }, swampmanor: { all: 'lm_pl_swampmanor' }, fordragon: { all: 'lm_pl_fordragon' }, westguardinn: { all: 'lm_pl_westguardinn' }, transitus: { all: 'lm_pl_transitus' }, reliquary: { all: 'lm_pl_reliquary' }, mamcrater: { all: 'lm_pl_mamcrater' }, waygate: { all: 'lm_pl_waygate' }, halfshell: { all: 'lm_pl_halfshell' }, balargarde: { all: 'lm_pl_balargarde' }, battlescar: { all: 'lm_pl_battlescar' }, voldrune: { all: 'lm_pl_voldrune' }, slagwatch: { all: 'lm_pl_slagwatch' }, netherwingmine: { all: 'lm_pl_netherwingmine' }, shaftzeon: { all: 'lm_pl_shaftzeon' }, ancestorhall: { all: 'lm_pl_ancestors' }, fangpit: { all: 'lm_pl_fangpit' },
 };
+/** What the look at every older one found (Steve 2026-12-27; lm_older.py): places whose shared model wasn't what WoW has there. */
+const OLDER: [MarkKind, Record<string, string | string[]>][] = [
+  ['necropolis', { borean: ['lm_od_talramas', 'lm_necropolis_float'], epl: 'lm_fungal_vale' }], ['plaguecamp', { borean: 'lm_od_deathsstand' }], ['frozenlake', { dunmorogh: 'lm_od_helmsbed' }], ['crystals', { jungle: 'lm_od_crystalvein' }], ['minehead', { dunmorogh: 'lm_od_golbolar' }],
+  ['mangrove', { wetlands: 'lm_od_fentree' }], ['sunken', { wetlands: 'lm_od_fenpool' }], ['stilthut', { wetlands: ['lm_od_fenpool', ''] }], ['oozepit', { wetlands: 'lm_od_fenlog' }], ['shrooms', { crater: 'lm_od_fentree' }], ['bulwark', { all: 'lm_od_bulwark' }], ['wraithstones', { haunted: 'lm_od_brightwood', silverpine: 'lm_yeti_cave_bare' }],
+  ['herotomb', { wetlands: 'lm_od_ironbeard' }], ['witchhut', { tirisfal: 'lm_od_stillwater' }], ['elfpool', { teldrassil: ['lm_od_elflake', ''], moonwood: 'lm_od_elflake', moonglade: 'lm_od_elflake', canyons: 'lm_od_stillwater' }], ['longwall', { icecrown: 'lm_od_brokenfront' }], ['cursedtower', { icecrown: 'lm_od_deathsrise' }],
+  ['cauldron', { icecrown: 'lm_od_conflagration' }], ['waterhole', { barrens: 'lm_od_oasis' }], ['farmstead', { barrens: 'lm_od_orcfarm' }], ['ruinkeep', { hellfire: 'lm_od_expedition' }], ['barn', { dunmorogh: 'lm_od_amberstill' }], ['snowden', { snow: 'lm_od_frostsaber' }], ['towngate', { epl: 'lm_od_corins' }],
+  ['scourgespire', { epl: 'lm_od_terrordale' }], ['chapel', { zuldrak: 'lm_od_lightsbreach' }], ['aerie', { hinterlands: 'lm_od_aeriepeak' }], ['trollruin', { grizzly: 'lm_troll_terrace' }], ['ziggurat', { grizzly: 'lm_gundrak_pagodas' }], ['orchold', { zuldrak: 'lm_troll_terrace' }], ['beastshrine', { all: 'lm_log_ring' }],
+  ['corruptwell', { moonwood: 'lm_jadefire_ruin' }], ['greattotem', { canyons: 'lm_taurajo' }], ['barrow', { thousandneedles: 'lm_centaur_yurts' }], ['scarabgate', { desert: 'lm_silithid_hive' }], ['tunnelgate', { howlingfjord: 'lm_dig_site' }],
+  ['digsite', { dunmorogh: 'lm_frostmane' }], ['icespire', { dunmorogh: 'lm_frostmane' }], ['stonecircle', { dunmorogh: 'lm_yeti_cave' }],
+];
+for (const [kind, own] of OLDER) DRESSED[kind] = { ...DRESSED[kind], ...own };
 DRESSED.burntvillage!.teldrassil = 'lm_elven_hall_violet'; DRESSED.lighthouse!.cove = 'lm_eldara_tower';
 /** Which model of its own a landmark has in a zone, if any (`nth`: of its kind there; a kind with several takes them in turn). */
 export const lookOf = (kind: MarkKind, zone: string, nth = 0): string | undefined => { const own = DRESSED[kind]?.[zone] ?? DRESSED[kind]?.all; return (Array.isArray(own) ? own[nth % own.length] : own) || undefined; };
 /** How far a rebuilt landmark turns from the camera (radians): toward its camp, but never so far that its front is lost. */
 const FRONT_TURN = 0.6;
+/** Those on a shared model with a plain back (a cliff, a slab), which is all that's seen from behind: they face the camera too. */
+const BACKED = new Set<MarkKind>(['waterfall', 'dragoncave', 'watchers']);
 /** A zone's landmarks, each where its map puts it, facing its camp: their pieces and their
  *  cleared ground, as `placeMarks` lays them. */
 export function placeMarksAt(seed: number, anchors: { kind: MarkKind; x: number; z: number; rot: number }[], cells: Map<string, Prop[]>, clear: Set<string>, square = false, zone = ''): Mark[] {
@@ -675,7 +688,7 @@ export function placeMarksAt(seed: number, anchors: { kind: MarkKind; x: number;
   return anchors.map(a => {
     const nth = seen[a.kind] ?? 0, look = lookOf(a.kind, zone, nth);
     seen[a.kind] = nth + 1;
-    const R = markRadius(a.kind), m: Mark = { kind: a.kind, x: a.x, z: a.z, r: R, rot: square ? (isSet(a.kind) ? 0 : Math.round(a.rot / (Math.PI / 2)) * Math.PI / 2) : isSet(a.kind) ? Math.max(-SET_TURN, Math.min(SET_TURN, a.rot)) : turned(a.kind) ?? (look ? Math.max(-FRONT_TURN, Math.min(FRONT_TURN, a.rot)) : a.rot), ...(look ? { look } : {}) };
+    const R = markRadius(a.kind), m: Mark = { kind: a.kind, x: a.x, z: a.z, r: R, rot: square ? (isSet(a.kind) ? 0 : Math.round(a.rot / (Math.PI / 2)) * Math.PI / 2) : isSet(a.kind) ? Math.max(-SET_TURN, Math.min(SET_TURN, a.rot)) : turned(a.kind) ?? (look || BACKED.has(a.kind) ? Math.max(-FRONT_TURN, Math.min(FRONT_TURN, a.rot)) : a.rot), ...(look ? { look } : {}) };
     for (const p of markProps(m, r)) { const k = key(Math.floor(p.x / CELL), Math.floor(p.z / CELL)); cells.set(k, [...(cells.get(k) ?? []), p]); }
     for (let cx = Math.floor((a.x - R) / CELL); cx <= Math.floor((a.x + R) / CELL); cx++) for (let cz = Math.floor((a.z - R) / CELL); cz <= Math.floor((a.z + R) / CELL); cz++) {
       if (Math.hypot((cx + 0.5) * CELL - a.x, (cz + 0.5) * CELL - a.z) < R) clear.add(key(cx, cz));
@@ -738,7 +751,7 @@ const BUILT: Record<string, [blocks: Block[], ring: [string, number][]]> = {
   lm_quel_lodge: [[...row(-1.4, 1.4, -0.4, 1.8), ...row(-1.4, 1.4, -3.6, 1.9), ...both([[4.8, -3.2, 1.8], [1.95, 3.7, 0.7]])], LEAFY],
   lm_furbolg_logs: [[[-3.1, -0.9, 1.6], [-4.1, -3, 1.7], [3.7, -1.7, 1.5], [4.8, -3.6, 1.5], [0.3, -5.6, 1.3], [0, -1, 0.7], [0, 3.4, 0.9]], LEAFY],
 };
-BUILT.lm_stromgarde = BUILT.lm_fenris_keep;
+BUILT.lm_stromgarde = BUILT.lm_fenris_keep; BUILT.lm_dig_site = [[[0, -3, 2.0], [2.6, 0.6, 0.6], [-3.4, 2, 1.2], [-1.4, 3.2, 0.6]], [['sv_rock_e', 2.4], ['rb_stone_l', 0.9]]];
 /** What grows round the ones whose solid parts are measured from their models (`SOLID`): by name, or leafy. */
 const MARSH: [string, number][] = [['mw_mush', 3], ['mw_bush', 1.2]], CRAG: [string, number][] = [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]];
 const JUNGLE: [string, number][] = [['sw_palm_3', 2.4], ['sw_bush_4', 1.6]], DRY: [string, number][] = [['sv_rock_e', 2.4], ['sv_grass_b', 2.4]], SNOWY: [string, number][] = [['rb_stone_l', 0.9]];
@@ -766,6 +779,8 @@ for (const [bits, looks] of [
   [BURNT_EARTH, 'acherus remembrancecrypt'],
   [SCARLET, 'havenmill havenstables havenfarms avalongate avalonforge avalonhall scarlettavern scarlethold avalonorchard crimsonchapel'],
   [CRAG, 'havenmine lighttower lightspoint scarletoverlook kingsharbor murlochuts_golden murlochuts_silting murlochuts_fairbridge murlochuts_blacksilt odesyus wrathscale_point tidecave'],
+  [SNOWY, 'od_talramas od_deathsstand od_helmsbed od_golbolar od_brokenfront od_deathsrise od_conflagration od_amberstill od_frostsaber od_lightsbreach'], [JUNGLE, 'od_crystalvein'], [MARSH, 'od_fenpool od_fentree od_fenlog od_ironbeard od_stillwater'],
+  [BARE, 'od_bulwark od_brightwood od_corins od_terrordale'], [ELVEN, 'od_elflake'], [DRY, 'od_oasis od_orcfarm'], [CRAG, 'od_expedition od_aeriepeak'],
 ] as [[string, number][], string][]) for (const k of looks.split(' ')) ROUND[`lm_${k}`] = bits;
 for (const k in SOLID) BUILT[k] = [SOLID[k], ROUND[k] ?? LEAFY];
 /** The landmarks that are one model and a little scenery round it: the model, where it's solid, and what grows or lies about. */

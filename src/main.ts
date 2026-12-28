@@ -75,6 +75,7 @@ import { guardName, isGarrison } from './engine/garrison';
 import { rankName, rivalName, RIVALS, typeOfRival, type Rival } from './engine/rivals';
 import { View, shapeOf, LOOT_COLOURS, coatOf, enemyFigure, enemyModel, enemyReady, idleClip, mobModels, questMob, setFlight } from './ui/view';
 import { LIGHT, setNight } from './ui/light';
+import { loadClothes } from './ui/clothes';
 import { loadGround } from './ui/tiles';
 import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, STANDOUT, U, applyLook, applyStandout, saveGfx, type Gfx } from './ui/gfx';
 import { fetchRound } from './ui/world';
@@ -323,13 +324,13 @@ async function start() {
   const need = run ? run.state.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), e.rare)[0]) : [];
   if (me.cls === 'druid') need.push('bear', 'tiger');
   if (run?.state.pet) need.push(PET_FAMILIES[run.state.pet.family].model as ModelKey);
-  void loadGround(); // (the ground's tiles come alongside: waited for below)
+  void loadGround(); void loadClothes(); // (the ground's tiles and the plain clothes' cloth come alongside: waited for below)
   if (run) fetchRound(run.state.worldSeed, run.state.player.pos.x, run.state.player.pos.z);
   await loadModels(import.meta.env.BASE_URL, (d, t) => loadBar(0.12 + 0.55 * d / t, 0.5), [...new Set(heroes)], need); // (the heroes' races' models, if not Human's)
 
   { const on = setsWorn(shownWorn(me), me.cls), race = raceOf(me); await fetchWorn(on.shared, on.tiers, race === 'human' ? undefined : race, !!heroOf(hero)?.other); } // (what he has on: any other character's comes in as the home screen shows them)
   if (run) requestAhead(mobModels(zone(wakeAt)));
-  await loadGround();
+  await loadGround(); await loadClothes();
   const view = new View(canvas, $('pops'), wakeAt, me.cls, hero); // (the zone he'll wake in, so it's built only once)
   const minimap = new MiniMap($('minimap') as HTMLCanvasElement), subzone = $('subzone');
   /** "Auto saving" under the place name, for SAVING.shown ms after each save that's shown (a save itself is instant). */
@@ -800,6 +801,8 @@ async function start() {
       // The merchant (the city's market, a settlement's): sell what's in your bag.
       const mk = merchant();
       if (spot === null && mk && view.buildingAt(x, y, mk)) { useMarket(); return true; }
+      const lib = library();
+      if (spot === null && lib && view.buildingAt(x, y, lib)) { useLibrary(); return true; }
       return false; // (a giver with nothing more to give)
     }
     const at = giverAt(state, k), p = state.player.pos;
@@ -822,6 +825,7 @@ async function start() {
   };
   const useSmithy = () => { if (profile.looks?.length) usedBuilding('wardrobe'); paused = true; sfx.talk(); wardrobeScreen(); };
   const useMarket = () => { if (state.bounty) pendingVisit = 'market'; paused = true; sfx.talk(); shopScreen(); };
+  const useLibrary = () => { newLore = new Set(profile.loreSeen ? freshLore() : []); profile.loreSeen = readable(); libraryNew = false; saveProfile(profile); paused = true; sfx.talk(); loreScreen(); }; // (the first look in: all of it's new, so none of it's marked)
   /** The big button pressed out of a fight beside a building, the board or the flight master (Steve 2026-12-21): the
    *  nearest one used, as tapping it would be, instead of a Charge. */
   controls.onBigUse = () => {
@@ -833,7 +837,7 @@ async function start() {
     const bd = boardSpot(); if (bd && d(bd) <= BOUNTY.reach) near.push([d(bd), () => openBoard()]);
     const st = stoneInUse(); if (st && d(st) <= RIFT.tap) near.push([d(st), openStone]);
     const fl = zone(state.worldSeed).flight?.at; if (fl && !boardFirst() && !state.rift?.on && d(fl) <= HEARTH.talk) near.push([d(fl), openFlight]);
-    for (const [b, use] of [[trainer(), useTrainer], [smithy(), useSmithy], [merchant(), useMarket]] as const)
+    for (const [b, use] of [[trainer(), useTrainer], [smithy(), useSmithy], [merchant(), useMarket], [library(), useLibrary]] as const)
       if (b && off(b) <= USE.reach) near.push([off(b), use]);
     if (!near.length) return false;
     near.sort((a, b) => a[0] - b[0]); controls.setAutoRun(false); dropTapClick(); near[0][1]();
@@ -887,7 +891,7 @@ async function start() {
     (window as unknown as { __profile: unknown }).__profile = () => profile; // (to fill the bag, buy bags, for checks)
     (window as unknown as { __chests: unknown }).__chests = () => chestSpots(state.worldSeed); // (the zone's chest spots, for checks)
     (window as unknown as { __stone: unknown }).__stone = () => { state.player.pos = { ...stoneAt(state)! }; state.player.pos.z += 2.5; openStone(); }; // (the Meeting Stone's card, stood by it)
-    Object.assign(window, { __board: () => { const b = boardAt(state); if (b) state.player.pos = { x: b.x, z: b.z + 2.5 }; openBoard(); }, __flight: () => openFlight(), __smithy: () => useSmithy() }); // (the quest board's card, the flight master's and the wardrobe)
+    Object.assign(window, { __board: () => { const b = boardAt(state); if (b) state.player.pos = { x: b.x, z: b.z + 2.5 }; openBoard(); }, __flight: () => openFlight(), __smithy: () => useSmithy(), __library: () => useLibrary() }); // (the quest board's card, the flight master's and the wardrobe)
     (window as unknown as { __shop: unknown }).__shop = () => shopScreen(); // (the merchant's screen, without walking to the market)
     (window as unknown as { __trainer: unknown }).__trainer = () => { inRun = true; trainerScreen(); }; // (the class trainer's, likewise)
     window.__drop = () => { const p = state.player.pos, to = { x: p.x + 2, z: p.z - 3 }; state.loot.push({ id: 990, pos: to, item: { id: 990, kind: 'feet', name: 'Recruit\'s Sabatons of the Wolf', level: 3, armour: 4, suffixes: ['of the Wolf'], stats: { agi: 1, spi: 1 } } }); prev = state; view.launch(990, p.x - 2, p.z - 7, to.x, to.z); }; }
@@ -1933,24 +1937,27 @@ async function start() {
   const canRead = (k: WildKind) => (isRift(k) && riftsAny()) || loreOpen(state.level, state.recent, k);
   const stepLock = (at: number) => state.level < ROAD[at].level ? `Level ${ROAD[at].level}` : `Defeat ${BIOME_LABEL[ROAD[at - 1].zone]} first`;
   const loreLock = (k: WildKind) => isRift(k) ? stepLock(ROAD.findIndex(st => st.zone === k)) : 'Not visited';
-  /** The Lore Library (Steve 2026-12-24: "info about each zone, dungeon, boss. Accessible from the pause menu"): every place by region, in
+  /** The Lore Library (Steve 2026-12-24: "info about each zone, dungeon, boss"; read at its building in every capital, Steve 2026-12-27): every place by region, in
    *  the order you come to them; tap one to read about it, once it's unlocked (`loreOpen`). `at`: the place just read, to go back to where it's listed. */
   const openLore = new Set<string>();
+  /** What's new since the last look in, marked till it's read or you leave. */
+  let newLore = new Set<WildKind>();
   /** A title with Back beside it (the Lore Library's pages, Settings'), both held there while the rest scrolls (Steve 2026-12-24: "Add back buttons at the top of lore library pages"). */
   const topBar = (title: string) => `<button id="topback" class="corner" aria-label="Back">${BACK_ICON}</button><h1 class="barh">${esc(title)}</h1>`;
   const wireBack = (go: () => void) => { for (const id of ['topback', 'back']) $(id).addEventListener('click', go); };
   const loreScreen = (at?: WildKind) => {
     statsBtn.classList.add('hidden');
-    show(`${topBar('Lore Library')}<div class="scroll">${REGIONS.map(r => `<details class="achcat lorecat" data-region="${r.id}"${openLore.has(r.id) ? ' open' : ''}><summary><b>${esc(r.of.replace(/^the /, ''))}</b><span>${(r.zones as WildKind[]).filter(canRead).length} / ${r.zones.length}</span></summary>
-      <div class="achlist">${(r.zones as WildKind[]).map(k => canRead(k) ? `<button class="loreplace" data-lore="${k}">${zoneIcon(k)}<b>${esc(BIOME_LABEL[k])}</b><span>${levelWords(k)}</span></button>`
+    show(`${topBar('Lore Library')}<div class="scroll">${REGIONS.map(r => `<details class="achcat lorecat${(r.zones as WildKind[]).some(k => newLore.has(k)) ? ' glow' : ''}" data-region="${r.id}"${openLore.has(r.id) ? ' open' : ''}><summary><b>${esc(r.of.replace(/^the /, ''))}</b><span>${(r.zones as WildKind[]).filter(canRead).length} / ${r.zones.length}</span></summary>
+      <div class="achlist">${(r.zones as WildKind[]).map(k => canRead(k) ? `<button class="loreplace${newLore.has(k) ? ' glow' : ''}" data-lore="${k}">${zoneIcon(k)}<b>${esc(BIOME_LABEL[k])}</b><span>${levelWords(k)}</span></button>`
         : `<button class="loreplace shut" disabled>${zoneIcon(k)}<b>${esc(BIOME_LABEL[k])}<small>${esc(loreLock(k))}</small></b><i class="lock" aria-label="Locked"></i></button>`).join('')}</div></details>`).join('')}
       <button id="back">Back</button></div>`);
     overlay.querySelectorAll<HTMLDetailsElement>('.lorecat').forEach(d => d.addEventListener('toggle', () => { if (d.open) openLore.add(d.dataset.region!); else openLore.delete(d.dataset.region!); }));
     overlay.querySelectorAll<HTMLElement>('[data-lore]').forEach(el => el.addEventListener('click', () => { sfx.pick(); lorePage(el.dataset.lore as WildKind); }));
     if (at) overlay.querySelector(`[data-lore="${at}"]`)?.scrollIntoView({ block: 'center' });
-    wireBack(pauseMenu);
+    wireBack(resumeGame);
   };
   const lorePage = (k: WildKind) => {
+    newLore.delete(k);
     show(`${topBar(BIOME_LABEL[k])}<div class="scroll"><div class="lorepage">${zoneIcon(k)}${loreOf(k)}</div><button id="back">Back</button></div>`);
     wireBack(() => loreScreen(k));
   };
@@ -2143,6 +2150,12 @@ async function start() {
   /** The Meeting Stone, once it has a dungeon open to you or yours to go on with: only scenery till then (Steve 2026-12-27: "Meeting
    *  stone shouldn't do anything until the first dungeon is available"). */
   const stoneInUse = () => riftsAny() || state.rift || stepsOpen(state.level, state.recent) ? stoneAt(state) : null;
+  /** What can be read at the Lore Library now, and what's come since it was last looked in: it lights up for that (Steve 2026-12-27). */
+  const readable = () => REGIONS.flatMap(r => r.zones as WildKind[]).filter(canRead);
+  const freshLore = () => { const seen = new Set(profile.loreSeen); return readable().filter(k => !seen.has(k)); };
+  let libraryAt = 0, libraryNew = false;
+  /** Whether the library's lit (worked out once a second: there's a lot to look through). */
+  const libraryLit = () => { if (performance.now() > libraryAt) { libraryAt = performance.now() + 1000; libraryNew = freshLore().length > 0; } return libraryNew; };
   /** Whether something's opened at the Meeting Stone since you last looked. */
   const stoneFresh = () => stepsOpen(state.level, state.recent) > (profile.stoneOpen ?? 0);
   /** The rare elites slain: by this character, or by any while finds are shared. */
@@ -2252,6 +2265,7 @@ async function start() {
   /** Where you can sell (Steve, 2026-12-17: items are sold at a shop, not from the menu): the market, the only place
    *  (Steve 2026-12-18; the city and every settlement has one). */
   const stone = () => zone(state.worldSeed).town?.pieces.find(q => q.kind === 't_meeting_stone') ?? null;
+  const library = () => zone(state.worldSeed).town?.pieces.find(q => q.kind.startsWith('t_library_')) ?? null;
   const merchant = () => zone(state.worldSeed).town?.pieces.find(q => q.kind.startsWith('t_market_')) ?? null;
   /** Whether the merchant has anything for you: something in your bag to sell, the next bag, affordable at your level, or a first mount, then a first swift one, once you can ride it. */
   const noMount = () => !!profile.rides && !profile.mounts?.some(id => canRide(profile, id));
@@ -2957,12 +2971,10 @@ async function start() {
   function resumeGame() { overlay.classList.remove('on', 'page'); inRun = false; charFrom = 'home'; paused = false; last = performance.now(); setTimeout(keepRun, 0); }
   function pauseMenu() {
     show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><h1>Paused</h1>
-      <button id="plore" class="alt">Lore Library</button>
       <button id="pstats" class="alt">Settings</button>
       <button id="quit" class="alt">Log out</button>
       <button id="resume">Close</button>`); // (Close at the foot, back to the game, as WoW's Return to Game; Steve 2026-12-17)
     $('mute').addEventListener('click', toggleMute);
-    $('plore').addEventListener('click', () => loreScreen());
     $('pstats').addEventListener('click', () => settingsScreen('pause'));
     $('resume').addEventListener('click', resumeGame);
     // Quit: logging out, as WoW's. Nothing ends: the world's kept just as it is (where he is, his quests) and it's to
@@ -3223,9 +3235,9 @@ async function start() {
     // The buildings you can use here glow softly (your trainer; the merchant: only with something in your bag
     // to sell, or a bag you can buy now; the trainer only with something to train that you can afford, or a talent point
     // to spend; Steve, 2026-12-18).
-    // The blacksmith from your first set look till you've been to it (Steve 2026-12-23).
+    // The blacksmith from your first set look till you've been to it (Steve 2026-12-23). The library while there's lore you haven't looked in for.
     placeBoard(); placeRift();
-    view.usableBuildings([...new Set([trainWorthIt() ? trainer() : null, profile.looks?.length && !profile.hints?.includes('wardrobe') ? smithy() : null, shopWorthIt() ? merchant() : null, stoneFresh() ? stone() : null])].filter(b => !!b));
+    view.usableBuildings([...new Set([trainWorthIt() ? trainer() : null, profile.looks?.length && !profile.hints?.includes('wardrobe') ? smithy() : null, shopWorthIt() ? merchant() : null, stoneFresh() ? stone() : null, library() && libraryLit() ? library() : null])].filter(b => !!b));
     // Those out in the zone by its landmarks (a delivery's someone, and the quests they give), their marks over them.
     view.contacts(state.givers.flatMap((g, k) => { const m = awayAt(g); return m && giverHere(state, k) ? [{ giver: k, at: giverAt(state, k), look: contactOf(g.where, m, side()).look, mark: glyphOf(g) }] : []; }));
     // The Hearthstone: out of town; its cast bar while casting.

@@ -7,11 +7,11 @@ export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-27', lines: [
     'Detailed faces and hair for all races, helms and plate reshaped to fit, grander level ups',
     'Every zone levels with you through a range; mobs patrol, fan out round you and hit harder',
-    'Townsfolk work and stand guard; one trainer building for each class in every city',
-    'Weather: rain, thunder, sandstorms and blizzards; cloud shadows, and footprints in snow',
+    'Townsfolk work and stand guard; a library and set trainers in every city',
+    'Weather, cloud shadows and footprints; trees have roots, and things sit in the ground',
     'Only your Primary fills your bar, single-target moves hit one, and debuffs show time left',
-    'New Rogue abilities; dodges and parries show on the body, and weapons are put away',
-    'Over 110 more landmarks, a painted zone map, and how much of each zone you\'ve done',
+    'New Rogue abilities; dodges show, weapons are put away; starting clothes redone',
+    'Over 110 more landmarks and 50 remade; a painted zone map with how much you\'ve done',
     'Mobs left alone scratch, howl, sleep and talk; birds, fish, live lava and parting grass',
   ] },
   { day: '2026-12-26', lines: [

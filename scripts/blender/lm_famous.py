@@ -227,7 +227,7 @@ def dam():
     k = Kit('lm_stonewrought_dam', seed=1205)
     S = Paint('#837a6e', top='#aaa092', dark=0.42, blotch=0.32, var='#706a62', freq=0.6)
     SD = Paint('#5c564e', top='#7c746a', dark=0.5, blotch=0.32)
-    R = Paint('#6e6a62', top='#8e8a80', dark=0.45, blotch=0.4, var='#5e6a4a', freq=0.5, refine=False)
+    ROCKR = Paint('#6e6a62', top='#8e8a80', dark=0.45, blotch=0.4, var='#5e6a4a', freq=0.5, refine=False)
     W = Paint('#4a9ab8', dark=1.0, blotch=0.2, glow=('#2a6a8a', 0.25)); FOAM = Paint('#d8ecf4', dark=1.0, blotch=0.25, smooth=True)
     H = 8.6
     Y = lambda x: 2.6 - (1 - (x / 10) ** 2) * 2.0  # (bowed toward the pool)
@@ -255,9 +255,9 @@ def dam():
     bm = k.disc(1.0, (0, 0, 0), n=20, paint=W)
     for v in bm.verts: v.co.x *= 8.4; v.co.y = -2.8 + v.co.y * 2.7; v.co.z = 0.08
     for i in range(15):
-        a = math.pi * (1.0 + i / 14); k.rock(0.55 + k.r.random() * 0.35, (math.cos(a) * 8.6, -2.8 + math.sin(a) * 2.9, 0), scale=(1.3, 1, 0.7), paint=R)
+        a = math.pi * (1.0 + i / 14); k.rock(0.55 + k.r.random() * 0.35, (math.cos(a) * 8.6, -2.8 + math.sin(a) * 2.9, 0), scale=(1.3, 1, 0.7), paint=ROCKR)
     for s in (-1, 1):  # (the cliffs it's built into, the gatehouse at one end)
-        for x, yy, r, h in ((11.0, 2.2, 2.6, 9.6), (12.0, -0.2, 1.9, 6.2), (10.0, 4.6, 2.4, 8.0)): k.rock(r, (s * x, yy, 0), scale=(1, 1, h / r / 1.1), paint=R, sub=2, sink=0.4)
+        for x, yy, r, h in ((11.0, 2.2, 2.6, 9.6), (12.0, -0.2, 1.9, 6.2), (10.0, 4.6, 2.4, 8.0)): k.rock(r, (s * x, yy, 0), scale=(1, 1, h / r / 1.1), paint=ROCKR, sub=2, sink=0.4)
     k.box((2.6, 2.6, 2.8), (-8.2, 2.9, H + 0.4), paint=S, bevel=0.06); k.cyl(2.1, 0.3, 1.5, (-8.2, 2.9, H + 3.2), rot=(0, 0, 45), n=4, paint=Paint('#3a5a6a', top='#5a8090', dark=0.5, blotch=0.3))
     k.box((0.9, 0.2, 1.7), (-8.2, 1.55, H + 0.45), paint=WOOD_D)
     k.export(OUT)

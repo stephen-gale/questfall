@@ -30,9 +30,10 @@ const runny = (r: number, g: number, b: number) => { const m = Math.max(r, g, b)
 /** What's made of nothing but light (Steve 2026-12-27: the Waygate "is light not solid beams", the Transitus Shield "a bubble not an opaque
  *  structure"), by model: never modelled solid, but named here and drawn see-through. In the model's own space (m): `beam` a standing
  *  column [x, foot, z, radius, height, colour, radius at its top], `shaft` the same but fading out into the sky, `bubble` a dome
- *  [x, foot, z, radius, height, colour]. Whatever glows in a beam's place in an older model is taken out of it. */
+ *  [x, foot, z, radius, height, colour, how strong if not 1]. Whatever glows in a beam's place in an older model is taken out of it. */
 export const LIGHT: Record<string, ['beam' | 'shaft' | 'bubble', ...number[]][]> = {
   lm_pl_waygate: [['beam', 0, 0.72, -0.8, 1.02, 4.72, 0xd8ecff]], lm_pl_transitus: [['bubble', 0, 0, -0.8, 4.6, 4.5, 0xb45cf0]],
+  lm_dalaran_dome: [['bubble', 0, 0, -1.6, 6.6, 6.4, 0x8c5cff, 1.6]], lm_ecodome_garden: [['bubble', 0, 0.7, -2, 6.15, 5.7, 0xd868e8]],
   lm_pl_surge: [['beam', 0, 0.3, -0.8, 0.62, 6.5, 0x7a6cff, 0.55]], lm_nether_forge: [['shaft', 0, 7, -2.6, 0.62, 8, 0xe060ff, 0.5]], lm_shattrath_city: [['shaft', 0, 8.6, -4, 0.72, 7, 0xe6f6ff, 0.6]],
   lm_azure_rift: [['shaft', 0, 0.1, -0.6, 1, 10.5, 0x58adff, 0.6]], lm_nexus_column: [['shaft', 0, 3.2, -1.6, 1.1, 11, 0x5eb9ff, 0.7]],
   dg_eye_surge: [['shaft', 0, 0.12, 0, 0.62, 6.4, 0x7396ff, 0.7]], dg_ocu_lightshaft: [['shaft', 0, 0.12, 0, 0.7, 6.4, 0x64c9ff, 0.75]],
@@ -74,7 +75,7 @@ export function splitLiving(file: string, part: Part, glow: number, tint: THREE.
     const w = S.w?.find(d => v.every(p => Math.abs((p.x - d[0]) * d[3] + (p.z - d[2]) * d[4]) < d[7] + 0.05 && Math.abs((p.x - d[0]) * d[4] - (p.z - d[2]) * d[3]) < d[5] / 2 + 0.05 && Math.abs(p.y - d[1]) < d[6] / 2 + 0.05));
     if (w) { const face = Math.abs(e.x * w[3] + e.z * w[4]) > 0.6; put(at, v, k, KIND.pane, p => [(p.x - w[0]) * w[4] - (p.z - w[2]) * w[3], p.y - w[1], face ? w[5] / 2 : 0, w[6] / 2]); continue; }
     if (RUNS.test(file) && runny(col.getX(at[0]), col.getY(at[0]), col.getZ(at[0]))) { put(at, v, k, KIND.melt, () => [0, 0, 0, 0]); continue; }
-    if (LIGHT[file]?.some(([, x, y, z, r, h, , top]) => v.every(p => Math.hypot(p.x - x, p.z - z) < Math.max(r, top ?? r) * 1.2 && p.y > y - 0.25 && p.y < y + h + 0.1) && Math.max(...v.map(p => p.y)) > y + 0.25)) continue;
+    if (LIGHT[file]?.some(([is, x, y, z, r, h, , top]) => (is !== 'bubble' || v.every(p => Math.hypot((p.x - x) / r, (p.y - y) / h, (p.z - z) / r) > 0.85)) && v.every(p => Math.hypot(p.x - x, p.z - z) < Math.max(r, top ?? r) * 1.2 && p.y > y - 0.25 && p.y < y + h + 0.1) && Math.max(...v.map(p => p.y)) > y + 0.25)) continue;
     rest.push({ at, v, k });
   }
   // Whatever else glows, by the piece (what touches): how high up it each corner is, and how big it is.
@@ -290,7 +291,7 @@ export function lightOf(file: string): THREE.BufferGeometry | null {
   };
   for (const [what, x, y, z, r, h, hex, top = r] of rows) {
     c.setHex(hex, THREE.LinearSRGBColorSpace);
-    if (what === 'bubble') { sheet(40, 12, (u, v) => { const a = u * Math.PI * 2, e = v * Math.PI / 2, n = new THREE.Vector3(Math.cos(a) * Math.cos(e) / r, Math.sin(e) / h, Math.sin(a) * Math.cos(e) / r).normalize(); put(x + Math.cos(a) * Math.cos(e) * r, y + Math.sin(e) * h, z + Math.sin(a) * Math.cos(e) * r, u, v, n.x, n.y, n.z, 4); }); continue; }
+    if (what === 'bubble') { if (top !== r) c.multiplyScalar(top); sheet(40, 12, (u, v) => { const a = u * Math.PI * 2, e = v * Math.PI / 2, n = new THREE.Vector3(Math.cos(a) * Math.cos(e) / r, Math.sin(e) / h, Math.sin(a) * Math.cos(e) / r).normalize(); put(x + Math.cos(a) * Math.cos(e) * r, y + Math.sin(e) * h, z + Math.sin(a) * Math.cos(e) * r, u, v, n.x, n.y, n.z, 4); }); continue; }
     sheet(28, 1, (u, v) => { const a = u * Math.PI * 2, R = r + (top - r) * v; put(x + Math.cos(a) * R, y + h * v, z + Math.sin(a) * R, u, v, Math.cos(a), 0, Math.sin(a), what === 'beam' ? 1 : 2); });
     for (const [at, R] of what === 'beam' ? [[y + 0.05, r], [y + h - 0.05, top]] : [[y + 0.05, r]]) sheet(28, 1, (u, v) => { const a = u * Math.PI * 2; put(x + Math.cos(a) * R * v * 1.12, at, z + Math.sin(a) * R * v * 1.12, Math.cos(a) * v, Math.sin(a) * v, 0, 1, 0, 3); });
   }

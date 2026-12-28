@@ -107,7 +107,7 @@ const HAMLETS = ['Alder Rest', 'Bramblegate', 'Cinderfold', 'Deepwatch', 'Embers
   'Wayfarer\'s Rest', 'Wolfsbane Post', 'Yew Hollow'];
 
 /** Each building's footprint (a radius, in m, at TOWN_SCALE: how much room it wants and what you bump into). */
-const SIZE: Record<string, number> = Object.fromEntries(Object.entries({ home_a: 2.0, home_b: 2.3, tavern: 2.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0, barracks: 4.7, archery: 5.2, sanctum: 3.5, hall: 2.8, grove: 3.4, totems: 3.3, barrow: 3.5 }).map(([k, v]) => [k, v * BUILDING]));
+const SIZE: Record<string, number> = Object.fromEntries(Object.entries({ home_a: 2.0, home_b: 2.3, tavern: 2.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0, barracks: 4.7, archery: 5.2, sanctum: 3.5, hall: 2.8, grove: 3.4, totems: 3.3, barrow: 3.5, library: 3.3 }).map(([k, v]) => [k, v * BUILDING]));
 /** The homes' and the tavern's footprints (half across, half deep, the door on the front), solid as invisible posts down
  *  the long way (`solid` in layTown), not just a circle round the middle. */
 const FOOT: Record<string, [number, number]> = { home_a: [1.8 * BUILDING, 1.8 * BUILDING], home_b: [2.0 * BUILDING, 2.0 * BUILDING], tavern: [2.6 * BUILDING, 2.6 * BUILDING] };
@@ -121,6 +121,7 @@ const POSTS: Record<string, [number, number, number][]> = {
   barracks: [...grid(-6, 6, -6, 5.9, 1.5), ...grid(-3.8, 1.8, 4.5, 6.9, 1.1)],
   grove: [[0, -1, 2.9], [-3.9, -1.2, 0.7], [3.9, -1.2, 0.7]],
   totems: [[0, -1.4, 3], [-3.4, 0.4, 1.1], [3.7, 0.4, 1.1]],
+  library: [...grid(-3.7, 3.7, -2.45, 2.7, 1.1), [-0.7, 2.6, 0.9], [0.7, 2.6, 0.9], [-1.95, 3.45, 0.35], [2.1, 3.3, 0.5]],
 };
 /** How far `p` is from a building: from its walls (the circle it's solid by, or the posts set down straight after it) or its door, whichever is nearer. */
 export function offWalls(pieces: readonly Piece[], b: Piece, p: Vec): number {
@@ -176,7 +177,7 @@ const CITY_STREETS: [[number, number], [number, number]][] = [
  *  CITY_STREETS) and the way each door faces. North (the top): the garrison either side of the avenue on to the north
  *  gate: the barracks and the archery range, the Wizard's Sanctum by the north-east corner with the Ebon Hold in it (the Death Knight's), the
  *  Slaughtered Lamb tucked into the north-west one. Between the garrison street and the gates' street: the well, the tavern, the smithy, the
- *  lumber mill and houses, and the Meeting Stone in the square. South of it: the market and the church either side of the square (the church's door to the south street and the camera, Steve 2026-12-24), the Tree Shrine by the west wall, the Stormstone Circle by the east, and rows of
+ *  Lore Library, the lumber mill and houses, and the Meeting Stone in the square. South of it: the market and the church either side of the square (the church's door to the south street and the camera, Steve 2026-12-24), the Tree Shrine by the west wall, the Stormstone Circle by the east, and rows of
  *  houses facing their streets. */
 const CITY_PLAN: [string, number, number, keyof typeof DOOR][] = [
   // The garrison.
@@ -186,7 +187,7 @@ const CITY_PLAN: [string, number, number, keyof typeof DOOR][] = [
   ['tree_b', -10.5, -14, 's'], ['tree_a', -10.5, -19.5, 's'], ['tree_a', 1.5, -12.5, 's'], ['tree_b', 2, -18.5, 's'],
   // Between the garrison street and the gates' street.
   ['t_well_colour', -13, -1.5, 's'], ['tree_b', -16, -4, 's'], ['tree_a', -10, -4.5, 's'], ['t_tavern_colour', 4, -1.5, 's'], ['t_blacksmith_colour', 12, -1.5, 's'],
-  ['t_lumbermill_colour', 22.5, -1.5, 's'], ['t_home_a_colour', 29.5, -1.5, 's'], ['t_home_b_colour', -26.5, -4, 'e'], ['t_home_a_colour', -26.5, 1, 'e'],
+  ['t_library_colour', 20.8, -1.5, 's'], ['t_lumbermill_colour', 27.2, -1.5, 's'], ['t_home_a_colour', 32.4, -1.5, 's'], ['t_home_b_colour', -26.5, -4, 'e'], ['t_home_a_colour', -26.5, 1, 'e'],
   // The market just off the square, its stalls facing the flight master (Steve 2026-12-21: the first thing you reach back
   // from a zone).
   ['t_market_colour', 5.4, 9.9, 's'],
@@ -434,7 +435,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     for (const [kind, dx, dz, door] of CITY_PLAN) {
       const p = at(dx, dz), rot = -DOOR[door], k = kind.replace(/^t_/, '').replace(/_(colour|dark|oak|stone|mound)$/, '');
       const rr = SIZE[k] ?? (kind.startsWith('tree') ? 0.7 : kind === 't_catapult' ? 1.6 : k === 'meeting' ? MEETING.solid : 0.5);
-      const scale = SIZE[k] ? (k === 'sanctum' ? SANCTUM_SCALE : k === 'hall' ? HALL_SCALE : k === 'grove' || k === 'totems' || k === 'barrow' ? 1 : S * (GROW[k] ?? 1)) * BUILDING : k === 'meeting' ? MEETING.scale : k === 'meeting_ring' ? 1 : S * (GROW[k] ?? 1);
+      const scale = SIZE[k] ? (k === 'sanctum' ? SANCTUM_SCALE : k === 'hall' ? HALL_SCALE : k === 'library' ? 1 / BUILDING : k === 'grove' || k === 'totems' || k === 'barrow' ? 1 : S * (GROW[k] ?? 1)) * BUILDING : k === 'meeting' ? MEETING.scale : k === 'meeting_ring' ? 1 : S * (GROW[k] ?? 1);
       if (k === 'meeting_ring') { // (its paving to walk on; only its four waystones to bump into)
         pieces.push({ kind, ...p, rot, scale, r: 0 });
         for (const sx of [-1, 1]) for (const sz of [-1, 1]) pieces.push({ kind: '_wall', x: p.x + sx * MEETING.stones * Math.SQRT1_2, z: p.z + sz * MEETING.stones * Math.SQRT1_2, rot: 0, scale: 1, r: 0.4 });
@@ -468,7 +469,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   }
   // A path from each building's door to the nearest street (it faces it), so every door is reached by one.
   for (const q of pieces) {
-    const k = /^t_(home_[a-e]|home_pt\w+|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall|lodge|totems|barrow)(?:_|$)/.exec(q.kind)?.[1];
+    const k = /^t_(home_[a-e]|home_pt\w+|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall|lodge|totems|barrow|library)(?:_|$)/.exec(q.kind)?.[1];
     if (!k) continue;
     const dd = ownDoor(q.kind) ?? (FOOT[k] ? FOOT[k][1] : SIZE[k] - 0.4), door = { x: q.x + Math.sin(q.rot) * dd, z: q.z + Math.cos(q.rot) * dd };
     let best = c, bd = Infinity;

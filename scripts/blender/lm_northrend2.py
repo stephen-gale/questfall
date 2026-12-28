@@ -208,14 +208,16 @@ def greattree():
     return k
 
 def ruby():
-    """The Ruby Dragonshrine: one huge round tree, dark green shot with red and gold, in a pool ringed by dark cliffs, golden fires
-    burning in the grass, bones about its roots."""
-    k = North2('lm_ruby_tree', 330); k.cliffs(7.4, 1.2, 10, 170, 9, 3.4, NROCK, 1.7); k.flowpool(0, 0.4, 6.4, 4.8, 6, P('#5c4a24', '#786432', 0.75, 0.35), DRIFT); k.flowpool(0, 0.6, 4.2, 2.8, 2, P('#4c2c34', '#6a424a', 0.9, 0.2), RUBYL, 0.05)
-    k.tube(spline([(0, 1.6, -0.1), (0.1, 1.6, 2.4), (0, 1.5, 5.6)], 3), [1.3, 1.05, 0.9, 0.85, 0.85, 0.9, 1.0], BARKB, n=10); [k.tube([(math.cos(a) * 0.7, 1.6 + math.sin(a) * 0.7, 1.1), (math.cos(a) * 1.7, 1.6 + math.sin(a) * 1.6, 0.4), (math.cos(a) * 2.8, 1.6 + math.sin(a) * 2.4, -0.1)], [0.6, 0.4, 0.06], BARKB, n=6) for a in (i / 7 * math.tau for i in range(7))]
-    for i in range(9): a = i * 2.4; q = 2.4 * (i / 9) ** 0.5 + 0.4; k.ball(1.75, (math.cos(a) * q * 1.15, 1.6 + math.sin(a) * q, 5.9 + 0.9 * (1 - q / 3)), scale=(1.1, 1.05, 0.85), paint=RUBYL if i in (1, 4, 6, 8) else RUBYG, sub=2, jitter=0.26)
-    k.ball(1.9, (0, 1.6, 7.3), scale=(1.2, 1.1, 0.7), paint=RUBYL, sub=2, jitter=0.26)
-    for x, y, s in ((-4.0, -1.8, 0.9), (3.8, -2.2, 0.8), (-2.0, -3.4, 0.6), (5.0, 0.4, 0.7), (1.8, -3.6, 0.6)): [k.lathe([(0.24 * s, 0), (0.3 * s, 0.3 * s), (0.02, h * s)], (x + a * s, y + b * s, 0), 6, p) for a, b, h, p in ((0, 0, 1.5, FIRE), (0.32, 0.1, 1.0, FIRE_Y), (-0.3, 0.06, 0.9, FIRE_Y))]
-    k.spine([(-4.8, 0.2, 0.1), (-3.6, -0.6, 0.6), (-1.6, -1.6, 0.8), (0.4, -2.0, 0.4)], 0.28, (1, 6), 1.0); k.dskull(1.2, -2.6, 0.05, 0.5, 30, 2); k.snowcap([(-6.6, -2.2, 0, 1.0), (6.8, -2.0, 0, 1.0), (0, 7.0, 2.4, 1.0)]); return k
+    """The Ruby Dragonshrine: one huge spreading tree in red and burnt orange leaf, on green turf with blue pools winding through it, a ring
+    of dragon bone about its roots, dark cliffs behind."""
+    k = North2('lm_ruby_tree', 330); k.cliffs(7.4, 1.2, 10, 170, 9, 3.4, NROCK, 1.7); LAWN = Paint('#3e5a26', top='#567634', dark=0.85, blotch=0.3, var='#34501f', smooth=True); LEAFR = [P(a, b, 0.55, 0.35, var=c) for a, b, c in (('#84240f', '#b84018', '#702010'), ('#a03c12', '#cc6a1e', '#8a2c10'), ('#6c1a10', '#983016', '#5c140c'))]
+    k.flowpool(0, 0.4, 6.4, 4.8, 6, LAWN, DRIFT); [k.flowpool(x, y, a, b, t, P('#3c6c98', '#5c90b8', 0.9, 0.15), P('#5c5a50', '#747064'), 0.05) for x, y, a, b, t in ((-3.6, -1.6, 1.7, 0.8, 3), (2.4, -2.7, 2.2, 0.7, 8), (4.6, 0.6, 0.8, 1.3, 5))]
+    k.tube(spline([(0, 1.6, -0.1), (0.1, 1.6, 2.2), (0, 1.5, 5.0)], 3), [1.3, 1.0, 0.85, 0.8, 0.8, 0.9, 1.0], BARKB, n=10); [k.tube([(math.cos(a) * 0.7, 1.6 + math.sin(a) * 0.7, 1.1), (math.cos(a) * 1.7, 1.6 + math.sin(a) * 1.6, 0.4), (math.cos(a) * 2.8, 1.6 + math.sin(a) * 2.4, -0.1)], [0.6, 0.4, 0.06], BARKB, n=6) for a in (i / 7 * math.tau for i in range(7))]
+    [k.tube([(0, 1.5, 4.0), (math.cos(a) * 1.4, 1.5 + math.sin(a) * 1.2, 4.9), (math.cos(a) * 2.8, 1.5 + math.sin(a) * 2.2, 5.5)], [0.42, 0.3, 0.12], BARKB, n=5) for a in (i / 5 * math.tau + 0.3 for i in range(5))]
+    for i in range(12): a = i * 2.4; q = 3.3 * ((i + 0.5) / 12) ** 0.5; k.ball(1.5, (math.cos(a) * q * 1.15, 1.6 + math.sin(a) * q, 6.4 + 0.8 * (1 - q / 3.3)), scale=(1.15, 1.1, 0.72), paint=LEAFR[i % 3], sub=2, jitter=0.24)
+    k.ball(1.7, (0, 1.6, 7.6), scale=(1.4, 1.3, 0.6), paint=LEAFR[1], sub=2, jitter=0.24)
+    for i in range(13): a = math.radians(188 + i * 13.5); k.ball(0.26, (math.cos(a) * 3.3, 1.5 + math.sin(a) * 2.9, 0.12), scale=(1.3, 1, 0.8), rot=(0, 0, math.degrees(a) + 90), paint=BONEW, sub=1)
+    k.spine([(3.0, -1.2, 0.1), (3.8, -0.9, 0.4), (4.6, -1.0, 0.1)], 0.2, (0, 3), 0.6); k.snowcap([(-6.6, -2.2, 0, 1.0), (6.8, -2.0, 0, 1.0), (0, 7.0, 2.4, 1.0)]); return k
 
 def azure():
     """The Azure Dragonshrine: a beam of arcane light standing out of a cracked rift, broken rune rings tilting about it, stones hung
@@ -238,14 +240,11 @@ def obsidian():
     k.veins([[(-2.6, -0.8, 0.06), (-3.6, -2.0, 0.06), (-3.2, -3.8, 0.06)], [(2.6, -0.6, 0.06), (3.6, -1.8, 0.06), (5.0, -2.4, 0.06)]], MAGMA, 0.24); return k
 
 def bronze():
-    """The Bronze Dragonshrine: a bowl of pale sand under dark cliffs, a dragon's bones curled in it, a tall hourglass of bronze and blue
-    glass standing at its heart, sand drifting through."""
-    k = North2('lm_bronze_hourglass', 333); k.cliffs(6.8, 0.8, 0, 180, 10, 3.4, NROCK, 1.6); k.flowpool(0, 0.2, 6.6, 5.0, 6, BSAND, NROCK); GLASS = Paint('#4c9cb8', top='#80c4d8', dark=0.8, blotch=0.1, glow=('#3080a0', 0.14)); X, Y = 0, 1.6
-    [k.cyl(r, r * 0.94, 0.22, (X, Y, 0.2 * i), n=12, paint=BRONZE) for i, r in enumerate((1.8, 1.5))]; k.lathe([(1.0, 0.4), (1.15, 1.2), (0.9, 2.1), (0.2, 2.9), (0.9, 3.7), (1.15, 4.6), (1.0, 5.4)], (X, Y, 0), 12, GLASS); k.lathe([(1.2, 0.42), (0.9, 1.1), (0.1, 1.9)], (X, Y - 0.02, 0), 10, BSAND); [k.cyl(r, r * 0.9, 0.24, (X, Y, 5.35 + 0.22 * i), n=12, paint=BRONZE) for i, r in enumerate((1.45, 1.1))]; k.ring(0.34, 2.9, 0.2, (X, Y), n=10, paint=BRONZE)
-    for i in range(4): a = i / 4 * math.tau + math.pi / 4; c, s = math.cos(a), math.sin(a); k.tube(spline([(X + c * 1.4, Y + s * 1.4, 0.4), (X + c * 1.55, Y + s * 1.55, 1.8), (X + c * 1.0, Y + s * 1.0, 2.9), (X + c * 1.55, Y + s * 1.55, 4.0), (X + c * 1.3, Y + s * 1.3, 5.4)], 3), 0.14, BRONZE, n=6)
-    k.fin([(X, Y, 5.6), (X + 0.4, Y, 6.4), (X - 0.1, Y, 7.4)], [0.5, 0.4, 0.03], [0.4, 0.3, 0.03], BRONZE)
-    k.spine([(4.6, 2.2, 0.2), (4.4, 0.0, 0.8), (3.0, -1.8, 0.9), (0.8, -2.6, 0.7), (-1.0, -2.6, 0.4)], 0.36, (1, 7), 1.2); k.dskull(-2.2, -3.0, 0.05, 0.7, -50, 4); k.spine([(-5.0, 1.8, 0.2), (-4.4, 0.4, 0.5), (-3.6, -0.8, 0.2)], 0.24, (0, 4), 0.8)
-    m = k.mark(); k.lathe([(0.5, 0), (0.3, 0.3), (0.55, 0.7), (0.6, 0.9)], (0, 0, 0), 9, BRONZE); k.lathe([(0.52, 0.86), (0.1, 1.06)], (0, 0, 0), 9, BSAND); k.group(m, loc=(1.8, -4.0, 0)); return k
+    """The Bronze Dragonshrine: a bowl of pale yellow sand under dark cliffs, wind-drawn in rings, dragons' skeletons lying curled across it."""
+    k = North2('lm_bronze_hourglass', 333); k.cliffs(6.8, 0.8, 0, 180, 10, 3.4, NROCK, 1.6); PALES = [Paint(a, top=b, dark=0.9, blotch=0.15, smooth=True) for a, b in (('#b4a868', '#ccc084'), ('#c4b87a', '#d8cc94'), ('#a89c5c', '#beb276'))]
+    k.flowpool(0, 0.2, 6.6, 5.0, 6, PALES[0], NROCK); [k.flowpool(x, y, a, b, t, PALES[c], PALES[c], 0.05 + 0.015 * i) for i, (x, y, a, b, t, c) in enumerate(((0.3, 0.3, 5.0, 3.6, 2, 1), (0.1, 0.5, 3.8, 2.6, 4, 2), (0.4, 0.6, 2.6, 1.7, 7, 1), (0.2, 0.7, 1.4, 0.8, 3, 2)))]
+    k.spine([(4.6, 2.6, 0.2), (4.6, 0.6, 0.8), (3.4, -1.2, 0.9), (1.2, -1.8, 0.7), (-0.6, -1.4, 0.4)], 0.36, (1, 7), 1.2); k.dskull(-1.7, -1.8, 0.05, 0.75, -50, 4)
+    k.spine([(-5.0, 2.4, 0.2), (-4.7, 0.9, 0.6), (-3.6, -0.4, 0.5), (-2.6, -0.7, 0.2)], 0.3, (0, 5), 1.0); k.dskull(-3.0, -3.0, 0.05, 0.5, 20, 2); k.spine([(-1.8, 3.4, 0.2), (0.0, 3.9, 0.6), (2.0, 3.5, 0.3)], 0.28, (0, 5), 0.9); return k
 
 def angrathar():
     """Angrathar, the Wrathgate: a huge pointed gate of ribbed saronite between shoulders of swept blades, wide icy stairs, iron
@@ -405,14 +404,14 @@ def niffelem():
     k.box((2.2, 1.6, 1.2), (0, 4.8, 1.0), paint=NROCK); k.box((2.4, 0.6, 3.0), (0, 5.6, 1.0), paint=NROCK, taper=0.8); [k.box((0.5, 1.6, 0.9), (s * 1.2, 4.7, 2.0), paint=NROCK) for s in (-1, 1)]; [k.cluster(x, y, 0, s, ICEL, 4, 0.5) for x, y, s in ((-1.8, -3.8, 0.7), (4.8, -3.2, 0.9), (-5.0, -3.0, 1.0))]; k.snowcap([(-3.2, 1.6, 0, 1.0), (3.4, 1.8, 0, 1.0), (6.0, -1.8, 0, 0.9)]); return k
 
 def icebattle():
-    """Thunderfall: giants and iron warriors caught by the frost in mid-blow, blue ice to the eyes."""
-    k = North2('lm_frozen_war', 351)
+    """Thunderfall: giants and iron warriors caught by the frost in mid-blow, pale blue ice from helm to boot."""
+    k = North2('lm_frozen_war', 351); ICEB = Paint('#4c98b8', top='#8cd0e4', dark=0.7, blotch=0.25, var='#3c84a8', glow=('#1c5c80', 0.12)); ICEP = Paint('#78bcd4', top='#b4e4f0', dark=0.75, blotch=0.2, glow=('#2c6c8c', 0.1))
     def giant(x, y, s, t, arm=60):
-        m = k.mark(); k.ball(0.9, (0, 0, 2.7), scale=(1.25, 0.85, 1.0), paint=ICEDK, sub=2); k.ball(0.62, (0, 0.05, 1.75), scale=(1.1, 0.85, 0.8), paint=ICEDK, sub=2); k.ball(0.42, (0, -0.4, 3.6), paint=ICEL, sub=2); k.lathe([(0.36, 0), (0.24, -0.4), (0.03, -0.9)], (0, -0.62, 3.5), 6, ICEL); [k.box((0.13, 0.06, 0.07), (q * 0.16, -0.8, 3.64), paint=RUNEB) for q in (-1, 1)]
-        for q in (-1, 1): k.tube([(q * 0.4, 0, 1.6), (q * 0.6, -0.3 * q, 0.8), (q * 0.6, 0.1 - 0.3 * q, 0)], [0.44, 0.36, 0.4], ICEDK, n=7); k.box((0.6, 0.9, 0.26), (q * 0.6, -0.15 - 0.3 * q, 0), paint=ICEDK)
-        k.tube([(1.0, 0, 3.1), (1.7, -0.4, 3.6), (1.6, -0.9, 4.6)], [0.4, 0.34, 0.36], ICEDK, n=7); k.ball(0.4, (1.6, -0.95, 4.7), paint=ICEL, sub=1); k.tube([(1.6, 0.2, 4.4), (1.6, -2.0, 5.4)], 0.13, NROCK, n=5); k.box((0.8, 0.7, 1.2), (1.6, -2.1, 4.8), paint=NROCK); k.tube([(-1.0, 0, 3.1), (-1.7, -0.5, 2.4), (-1.5, -1.3, 2.0)], [0.4, 0.34, 0.36], ICEDK, n=7); k.icicles((-1.6, -0.5, 2.2), (-1.2, -0.2, 2.6), 3, 0.7, ICEL); k.group(m, scale=s, rot=(0, 0, t)); k.group(m, loc=(x, y, 0))
+        m = k.mark(); k.ball(0.9, (0, 0, 2.7), scale=(1.25, 0.85, 1.0), paint=ICEB, sub=2); k.ball(0.62, (0, 0.05, 1.75), scale=(1.1, 0.85, 0.8), paint=ICEB, sub=2); k.ball(0.42, (0, -0.4, 3.6), paint=ICEL, sub=2); k.lathe([(0.36, 0), (0.24, -0.4), (0.03, -0.9)], (0, -0.62, 3.5), 6, ICEL); [k.box((0.13, 0.06, 0.07), (q * 0.16, -0.8, 3.64), paint=RUNEB) for q in (-1, 1)]
+        for q in (-1, 1): k.tube([(q * 0.4, 0, 1.6), (q * 0.6, -0.3 * q, 0.8), (q * 0.6, 0.1 - 0.3 * q, 0)], [0.44, 0.36, 0.4], ICEB, n=7); k.box((0.6, 0.9, 0.26), (q * 0.6, -0.15 - 0.3 * q, 0), paint=ICEB)
+        k.tube([(1.0, 0, 3.1), (1.7, -0.4, 3.6), (1.6, -0.9, 4.6)], [0.4, 0.34, 0.36], ICEB, n=7); k.ball(0.4, (1.6, -0.95, 4.7), paint=ICEL, sub=1); k.tube([(1.6, 0.2, 4.4), (1.6, -2.0, 5.4)], 0.13, ICEP, n=5); k.box((0.8, 0.7, 1.2), (1.6, -2.1, 4.8), paint=ICEP); k.tube([(-1.0, 0, 3.1), (-1.7, -0.5, 2.4), (-1.5, -1.3, 2.0)], [0.4, 0.34, 0.36], ICEB, n=7); k.icicles((-1.6, -0.5, 2.2), (-1.2, -0.2, 2.6), 3, 0.7, ICEL); k.group(m, scale=s, rot=(0, 0, t)); k.group(m, loc=(x, y, 0))
     def dwarf(x, y, t):
-        m = k.mark(); k.ball(0.42, (0, 0, 0.85), scale=(1.1, 0.85, 1), paint=GNSTEEL, sub=1); k.ball(0.25, (0, -0.05, 1.42), paint=ICEL, sub=1); [k.cyl(0.17, 0.15, 0.6, (q * 0.2, 0, 0), n=6, paint=GNSTEEL) for q in (-1, 1)]; [k.tube([(q * 0.42, 0, 1.05), (q * 0.6, -0.45, 1.1)], 0.13, GNSTEEL, n=5) for q in (-1, 1)]; k.tube([(0.6, -0.4, 0.6), (0.6, -0.6, 1.9)], 0.06, NROCK, n=4); k.box((0.5, 0.16, 0.36), (0.6, -0.62, 1.8), paint=FSTEEL); k.group(m, rot=(0, 0, t)); k.group(m, loc=(x, y, 0))
+        m = k.mark(); k.ball(0.42, (0, 0, 0.85), scale=(1.1, 0.85, 1), paint=ICEP, sub=1); k.ball(0.25, (0, -0.05, 1.42), paint=ICEL, sub=1); [k.cyl(0.17, 0.15, 0.6, (q * 0.2, 0, 0), n=6, paint=ICEP) for q in (-1, 1)]; [k.tube([(q * 0.42, 0, 1.05), (q * 0.6, -0.45, 1.1)], 0.13, ICEP, n=5) for q in (-1, 1)]; k.tube([(0.6, -0.4, 0.6), (0.6, -0.6, 1.9)], 0.06, ICEB, n=4); k.box((0.5, 0.16, 0.36), (0.6, -0.62, 1.8), paint=ICEB); k.group(m, rot=(0, 0, t)); k.group(m, loc=(x, y, 0))
     giant(-3.4, 2.2, 1.25, 30); giant(3.8, 1.6, 1.15, -40); giant(0.6, 4.8, 1.0, 10)
     for x, y, t in ((-1.4, -0.4, -150), (0.4, 0.4, 170), (1.6, -1.0, 130), (-2.8, -1.6, -170), (3.2, -1.8, 150), (-0.4, -2.2, 190)): dwarf(x, y, t)
     [k.shard(x, y, h, 0.4, (l, 0.1)) for x, y, h, l in ((-6.0, 3.0, 2.6, -0.6), (-5.4, 0.2, 1.6, -0.3), (6.2, 2.8, 2.8, 0.6), (5.8, -0.4, 1.5, 0.4), (-2.0, 5.6, 2.2, -0.3))]; k.snowcap([(-4.4, -2.4, 0, 0.9), (4.8, -2.6, 0, 0.9), (0.6, -3.8, 0, 0.8), (0, 2.4, 0, 1.0)]); return k

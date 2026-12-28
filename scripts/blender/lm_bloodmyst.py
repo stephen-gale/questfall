@@ -85,6 +85,7 @@ def vectorcoil(n):
     """The Vector Coil: a cone of pale broken hull standing on its hill, great red crystals burning out of its top through a snapped
     ring, square brackets hung down its sides; before it two claws of hull holding crystal, threads of light run in from them, red
     stones set in dark cradles, the blood elves' standard and fires at the foot of the stair."""
+    HM, HMD = P('#a898c4', '#d0c0e4', 0.6, 0.25, var='#9684b4'), P('#5c5080', '#7c6ea0', 0.6, 0.3)
     k = Quel(n, 456, ST); Y = 3.6; BM = lit('#9c78ff', '#5c3cf0', 0.5); k.rock(5.4, (0, Y + 0.4, 0), scale=(1.15, 0.9, 0.3), paint=MROCK, sub=2, rough=0.15); k.lathe([(4.2, 1.0), (3.9, 2.4), (3.0, 5.4), (2.2, 7.8), (1.7, 8.4)], (0, Y, 0), 14, HMD)
     for ring, (z, r, h, c) in enumerate(((0.9, 4.2, 3.2, 9), (3.4, 3.5, 3.0, 8), (5.6, 2.7, 3.2, 7))):
         for i in range(c): a = -math.pi / 2 + (i + 0.5 * (ring % 2)) / c * math.tau; co, d = math.cos(a), math.sin(a); L = h * k.r.uniform(0.85, 1.25); k.fin([(co * r, Y + d * r * 0.95, z), (co * (r + 0.12), Y + d * (r + 0.12) * 0.95, z + L * 0.55), (co * (r - 0.55), Y + d * (r - 0.55) * 0.95, z + L)], [2.6 * r / 4.2 + 0.5, 2.3 * r / 4.2 + 0.5, 0.4], [0.3, 0.28, 0.12], HM, side=(-d, co, 0))
@@ -103,7 +104,7 @@ def vectorcoil(n):
 def cryocore(n):
     """The Cryo-Core: a white hull split open in its crater, violet panes behind bars, the ship's twisted frame arched over its mouth
     like ribs."""
-    k = Quel(n, 457, ST); k.lathe([(7.4, 0), (6.0, 0.08), (0.02, 0.1)], (0, -0.4, 0), 18, Paint('#48141c', top='#7a2028', dark=0.75, blotch=0.5), wob=lambda i, r, z: (r * (1 + 0.08 * math.sin(i * 2.1)), z)); pod(k, 0.2, 2.2, 2.9, 6.4, -14, HW, lit('#e870f0', '#a838c0', 0.36), STR)
+    k = Quel(n, 457, ST); k.lathe([(7.4, 0), (6.0, 0.08), (0.02, 0.1)], (0, -0.4, 0), 18, Paint('#48141c', top='#7a2028', dark=0.75, blotch=0.5), wob=lambda i, r, z: (r * (1 + 0.08 * math.sin(i * 2.1)), z)); pod(k, 0.2, 2.2, 2.9, 6.4, -14, Paint('#e8b8e0', top='#fce8fa', dark=0.7, blotch=0.2, glow=('#a05c98', 0.2)), lit('#e870f0', '#a838c0', 0.36), STR)
     for a, L, r, z in ((-1, 1.0, 0.36, 1.0), (1, 1.08, 0.34, 1.05), (-0.62, 0.8, 0.28, 1.12), (0.55, 0.85, 0.28, 1.15)): X = a * 3.4; strut(k, [(X * 1.1, -4.0 - abs(a) * 0.4, 0), (X * 1.05, -3.7, 2.2 * z), (X * 0.7, -2.9, 3.6 * z), (X * 0.12, -2.0, 4.3 * z)], r)
     strut(k, [(2.4, -3.1, 3.7), (3.4, -3.5, 5.2), (4.0, -3.9, 5.9)], 0.24); strut(k, [(-3.0, -3.3, 3.2), (-3.4, -3.6, 5.0)], 0.22); strut(k, [(4.8, 0.0, 0), (5.4, 0.2, 2.4), (4.4, 0.8, 3.8), (2.8, 1.4, 3.7)], 0.28); strut(k, [(-6.6, 1.4, 0), (-6.4, 1.6, 2.2), (-5.2, 1.9, 3.2)], 0.22); strut(k, [(6.8, -2.6, 0), (6.4, -2.6, 1.5), (5.7, -2.3, 2.1)], 0.16)
     k.fin([(3.6, 4.0, 0), (4.4, 4.0, 1.0), (5.6, 3.8, 0.3)], [1.6, 1.4, 0.3], [0.2] * 3, HW); [scrap(k, *q) for q in ((-4.6, -3.0, 0.55, 30), (5.2, -4.0, 0.45, 80, HM), (-6.4, -1.4, 0.4, 0), (1.0, -5.4, 0.4, 50, HM))]; m = k.mark(); k.cyl(0.42, 0.42, 1.3, (0, 0, 0), n=10, paint=HG); k.cyl(0.46, 0.46, 0.2, (0, 0, 0.2), n=10, paint=PANEV); k.group(m, rot=(0, 82, 0)); k.at(m, -2.6, -5.0, 0.44, 24); return k

@@ -406,7 +406,7 @@ def furbolg():
     for x, y in ((-1.9, -4.2), (1.5, -4.5), (5.3, -2.7)): k.ball(0.3, (x, y, 0.22), scale=(1.1, 1, 0.8), paint=P('#c89a34', '#e0b850'), sub=2)
     return k
 
-ALL = { 'raynewood': raynewood, 'hall': lambda: hall('lm_elven_hall', SLATE_R), 'hall_violet': lambda: hall('lm_elven_hall_violet', VIOLET_R, 62), 'sentinel': sentinel, 'barrow': barrow,
+ALL = { 'raynewood': raynewood, 'hall': lambda: hall('lm_elven_hall', Roof('#463c70', '#3a305e', '#8a6a4a')), 'hall_violet': lambda: hall('lm_elven_hall_violet', VIOLET_R, 62), 'sentinel': sentinel, 'barrow': barrow,
     'well': lambda: well('lm_grove_well', WELL), 'well_dead': lambda: well('lm_tainted_well', TAINT, True), 'dream': dreamportal, 'mathystra': mathystra, 'eldarath': eldarath, 'eldara': eldara, 'diremaul': diremaul,
     'glaive': glaive, 'bashal': bashal, 'quel': quel, 'furbolg': furbolg }
 if __name__ == '__main__':

@@ -113,22 +113,19 @@ def horned(k, x, y, z, h, a, r=0.3, bend=1.0):
     """One of the Scourge's horn posts, curved out and in again."""
     c, s = math.cos(a), math.sin(a); k.tube(spline([(x, y, z), (x + c * 0.7 * bend, y + s * 0.7 * bend, z + h * 0.35), (x + c * 0.75 * bend, y + s * 0.75 * bend, z + h * 0.7), (x + c * 0.1 * bend, y + s * 0.1 * bend, z + h)], 3), [r, r * 0.95, r * 0.7, 0.03], BONEG, n=6)
 def zig(k, seed, h=4.6, w=3.9, crystal=True, y0=1.0):
-    """A Scourge ziggurat: a steep four-sided mound of bone and blue stone banded with scaled ribs, slime running down its stair past a
-    skull, four horns about its brow and a green crystal hung in blue ghost-fire."""
-    st = TOMB; Y = y0; k.lathe([(w * 1.5, 0), (w * 1.48, 0.3), (w * 1.38, 0.45)], (0, Y, 0), 8, BONEG, turn=0.5); [k.tube([(math.cos(a) * w * 1.36, Y + math.sin(a) * w * 1.36, 0.42), (math.cos(a) * w * 1.6, Y + math.sin(a) * w * 1.6, 0.36), (math.cos(a) * w * 1.6, Y + math.sin(a) * w * 1.6, 0.0)], [0.16, 0.14, 0.05], BONEG, n=5) for a in (i / 16 * math.tau + 0.1 for i in range(16))]
-    t = 0.42; k.cyl(w * 1.28, w * 1.28 * t, h, (0, Y, 0.35), n=4, rot=(0, 0, 45), paint=st.tones[0]); q = w * 1.28 * 0.7071
-    for a in range(4):
-        m = k.mark(); f = lambda x, z: (x * (1 - (1 - t) * z / h), -q * (1 - (1 - t) * z / h) - 0.06, z + 0.35)
-        for s in (-1, 1): k.fin([f(s * q * 0.98, 0), f(s * q * 0.95, h * 0.5), f(s * q * 0.92, h * 1.03)], [0.75, 0.6, 0.5], [0.5, 0.46, 0.44], SCALE); k.fin([f(s * q * 0.34, 0), f(s * q * 0.32, h * 0.5), f(s * q * 0.34, h * 1.08)], [0.44, 0.4, 0.42], [0.62, 0.56, 0.52], SCALE); [k.tube([f(s * q * 0.62, z), f(s * q * 0.5, z + 0.3)], 0.08, BONEG, n=4) for z in (0.6, 1.3, 2.0, 2.7)]; k.tube([f(s * q * 0.64, 0.1), f(s * q * 0.64, h * 0.62)], 0.12, BONEG, n=5); mm = f(s * q * 0.64, h * 0.6); k.skull(mm[0], mm[1] - 0.05, mm[2] - 0.1, 0.32)
-        if a in (0,): 
-            for i in range(9): z = h * i / 9; X = q * 0.5 * (1 - (1 - t) * z / h); F = -q * (1 - (1 - t) * z / h); k.box((X, 0.5, h / 9 + 0.04), (0, F + 0.02, z + 0.35), paint=SLIMEG if i % 2 else P('#2a6a24', '#3a8a2c'))
-        else: k.prism([(-0.42, 0.5), (0.42, 0.5), (0.3, 1.9), (0, 2.3), (-0.3, 1.9)], -q * 0.93, -q * 0.62, SLIMEG)
-        k.at(m, 0, Y, 0, a * 90)
-    k.skull(0, Y - q * t - 0.35, h + 0.25, 0.62); k.cyl(w * 0.66, w * 0.62, 0.35, (0, Y, h + 0.3), n=4, rot=(0, 0, 45), paint=SCALE)
-    for a in (45, 135, 225, 315): r = math.radians(a); horned(k, math.cos(r) * w * 0.42, Y + math.sin(r) * w * 0.42, h + 0.45, 2.7, r, 0.36, 1.15)
+    """A Scourge ziggurat: a dark steep mound whose great leaning ribs of stone run up to a broken crown, bone lattice between them, a green
+    doorway and a skull before it, four long horns curling in over the top about a crystal hung in a wheel of blue ghost-fire."""
+    Y = y0; RIB = P('#3a4038', '#565e52', 0.45, 0.4, var='#2e342c'); DARK = P('#20262a', '#323a3e', 0.6, 0.35); k.lathe([(w * 1.42, -0.1), (w * 1.25, 0.35), (w * 1.0, 0.8), (w * 0.95, 0.85)], (0, Y, 0), 14, DARK, wob=lambda i, a, z: (a * (1 + 0.05 * math.sin(i * 2.7)), z))
+    k.lathe([(w * 1.0, 0.6), (w * 0.74, h * 0.45), (w * 0.52, h * 0.8), (w * 0.46, h)], (0, Y, 0), 12, DARK)
+    for i in range(12):
+        a = (i + 0.5) / 12 * math.tau; c, s = math.cos(a), math.sin(a); top = h * (1.02 + 0.16 * (i % 3 == 0) - 0.1 * (i % 3 == 1)); k.fin([(c * w * 1.16, Y + s * w * 1.16, 0.2), (c * w * 0.86, Y + s * w * 0.86, h * 0.42), (c * w * 0.6, Y + s * w * 0.6, h * 0.8), (c * w * 0.56, Y + s * w * 0.56, top)], [1.05, 0.85, 0.7, 0.3], [0.62, 0.52, 0.46, 0.2], RIB if i % 2 else SCALE, side=(-s, c, 0), n=3)
+        b = i / 12 * math.tau; c, s = math.cos(b), math.sin(b)
+        if i % 12 != 9: [k.tube([(math.cos(b + d) * w * r0, Y + math.sin(b + d) * w * r0, h * z0), (math.cos(b - d) * w * r1, Y + math.sin(b - d) * w * r1, h * z1)], 0.07, BONEG, n=4) for d in (-0.17, 0.17) for r0, z0, r1, z1 in ((0.98, 0.22, 0.84, 0.44), (0.82, 0.46, 0.66, 0.7))]
+    F = Y - w; k.prism([(-0.6, 0.3), (0.6, 0.3), (0.5, 1.7), (0, 2.3), (-0.5, 1.7)], F - 0.12, F + 0.5, SLIMEG); [k.tube([(s * 1.3, F - 0.5, 0), (s * 0.95, F - 0.45, 1.5), (s * 0.1, F - 0.35, 2.9)], [0.3, 0.27, 0.14], BONEG, n=6) for s in (-1, 1)]; k.skull(0, F + 0.35, 2.85, 0.55); [k.box((1.7 - 0.12 * i, 0.4, 0.12 * (3 - i)), (0, F - 0.4 - 0.4 * i, 0), paint=RIB) for i in range(3)]
+    for a in (40, 140, 220, 320): r = math.radians(a); c, s = math.cos(r), math.sin(r); k.tube(spline([(c * w * 0.52, Y + s * w * 0.52, h * 0.78), (c * w * 0.84, Y + s * w * 0.84, h + 1.0), (c * w * 0.86, Y + s * w * 0.86, h + 2.3), (c * w * 0.5, Y + s * w * 0.5, h + 3.4)], 3), [0.46, 0.44, 0.42, 0.38, 0.34, 0.28, 0.2, 0.12, 0.03], RIB, n=7)
     if crystal:
-        k.lathe([(0.03, 0), (0.55, 0.8), (0.62, 1.4), (0.42, 2.0), (0.03, 2.6)], (0, Y, h + 1.7), 6, CRYSG)
-        for j, (r, z, a0) in enumerate(((1.7, 2.3, 0), (2.1, 3.0, 2.4))): k.tube([(math.cos(a0 + u * 4.4) * r, Y + math.sin(a0 + u * 4.4) * r, h + z + 0.35 * math.sin(u * 5)) for u in (i / 12 for i in range(13))], [0.03, 0.14, 0.2, 0.14, 0.02], GHOSTB, n=4, flat=(0.5, 1.6))
+        k.lathe([(0.03, 0), (0.34, 0.6), (0.4, 1.0), (0.28, 1.5), (0.03, 2.1)], (0, Y, h + 0.7), 6, CRYSG)
+        for j, (r, z, a0) in enumerate(((1.75, 1.7, 0), (1.45, 2.2, 2.1), (2.0, 2.5, 4.2))): k.tube([(math.cos(a0 + u * 4.8) * r, Y + math.sin(a0 + u * 4.8) * r, h + z + 0.45 * math.sin(u * 5 + j)) for u in (i / 14 for i in range(15))], [0.03, 0.1, 0.17, 0.12, 0.02], GHOSTB, n=4, flat=(0.4, 1.7))
 def scourgetomb_bleeding(n):
     """The Bleeding Ziggurat: its slime overrun its foot into a pool; a barrow wall runs off it, bare trees crowd its back."""
     k = Quel(n, 340, TOMB); zig(k, 340); k.pool(0, -5.6, 2.6, 1.5, SLIMEG, MUD, 0.5); k.box((3.0, 1.3, 1.5), (-6.4, 0.2, 0), rot=(0, 0, 14), paint=SCALE, taper=0.8); k.skull(-7.4, -0.8, 1.4, 0.45, 20); [paletree(k, *q) for q in ((6.4, 3.0, 4.4, 30), (-5.6, 5.0, 4.0, 90))]; [k.skull(x, y, 0.02, 0.2, t) for x, y, t in ((2.8, -5.8, 20), (-3.0, -5.2, -50), (4.4, -4.4, 80))]; k.grave(5.4, -3.6, 1.0); k.grave(6.6, -2.6, 0.9); return k

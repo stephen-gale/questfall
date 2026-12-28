@@ -374,7 +374,10 @@ def dalaran():
     k = Human('lm_dalaran_dome', 34, GREY); D = Paint('#5a48b8', top='#8a70e0', dark=0.85, blotch=0.35, freq=0.5, smooth=True, glow=('#4030a0', 0.22)); C = (0, 1.6)
     bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=28, v_segments=16, radius=6.6); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.2], context='VERTS')
     for v in bm.verts: v.co.z *= 0.98; v.co.x += C[0]; v.co.y += C[1]
-    k._add(bm, D); R = Paint('#d060e8', dark=1.0, glow=('#c040e0', 0.3))
+    bm.free()  # (the dome itself is only light: `LIGHT`, living.ts; under it the crater, and what's left of the city's spires)
+    k.lathe([(6.2, 0.02), (5.2, 0.5), (4.2, 0.62), (3.4, 0.3), (0.02, 0.16)], (*C, 0), 22, Paint('#4a4060', top='#6a5c84', dark=0.7, blotch=0.4, smooth=True))
+    for x, y, h, r, t in ((-1.2, 2.6, 3.6, 0.62, 5), (1.5, 2.0, 2.7, 0.55, -7), (0.2, 0.2, 1.7, 0.6, 4), (-2.6, 0.6, 1.3, 0.5, -9), (2.9, 3.4, 1.9, 0.5, 8)): m = k.mark(); k.drum(r, r * 0.88, 0, h, max(3, round(h / 0.5)), n=9); k.lathe([(r * 0.92, 0), (r * 1.2, 0.2), (r * 1.2, 0.36), (r * 0.6, 0.42)], (0, 0, h), 9, GREY.trim); k.group(m, rot=(t * 0.6, t, 0)); k.group(m, loc=(x, y, 0.1))
+    R = Paint('#d060e8', dark=1.0, glow=('#c040e0', 0.3))
     for r, w in ((6.9, 0.09), (7.35, 0.07)): k.tube([(C[0] + math.cos(i / 40 * math.tau) * r, C[1] + math.sin(i / 40 * math.tau) * r, 0.06) for i in range(41)], w, R, n=4)
     for i in range(16):
         a = i / 16 * math.tau; m = k.mark()

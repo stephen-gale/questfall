@@ -2,9 +2,9 @@
 /** Level sheets that aren't liquid (painted floors, runes, trays, lids), by model. */
 export const DRY = /^dg_[a-z]+_(floor|inlay|wall|low|col)|banner|_glyph|_rune|_seal|_dial/;
 /** Pools lie on the ground in these: whatever's blue and level higher up is a tent or a lamp. */
-export const LOW = /^lm_(odesyus|crashsite|nightcamp|valaar|murlochuts)/;
+export const LOW = /od_fen|^lm_(odesyus|crashsite|nightcamp|valaar|murlochuts)/;
 /** Sheets that don't glow but are water all the same: only in these. */
-export const WET = /pool|fountain|lake|well|water|moonshrine|askar|falls|hydra|cistern|pump|oasis|shore|landing|thandol|bridge|dam$|geyser|sindragosa|spring|quagmire|condenser|font|tuskarr|element_rock|wolf|garden|prison|cloister|lurker|hydross|gahz|sewer|drip|kr_|org_|hor_|bfd_|tauren|gyro|sarevess|akumai|lynx|eggs|tarpit|tar_pit|farstriders_enclave|bloodsanctum_moon|nightcamp|murlochuts|valaar|odesyus|crashsite|sunsail/;
+export const WET = /pool|fountain|lake|well|water|moonshrine|askar|falls|hydra|cistern|pump|oasis|shore|landing|thandol|bridge|dam$|geyser|sindragosa|spring|quagmire|condenser|font|tuskarr|element_rock|wolf|garden|prison|cloister|lurker|hydross|gahz|sewer|drip|kr_|org_|hor_|bfd_|tauren|gyro|sarevess|akumai|lynx|eggs|tarpit|tar_pit|farstriders_enclave|bloodsanctum_moon|nightcamp|murlochuts|valaar|odesyus|crashsite|sunsail|od_fen|helmsbed/;
 /** Black level faces that are drops, not floors, by model: the walls' colour, how deep (m; 0: no bottom), and whether its sides are square. */
 const STONE = 0x9e8fa2, EARTH = 0x8a6242;
 export const PIT = {
@@ -23,4 +23,4 @@ export const COLD_STONE = /crystal|shard|torch_ice|icicle|_ice|spike|naaru|tempe
 /** Models that hold slime, lava or the like in something. */
 export const HELD = /slime|slag|vent|ooze|lair|lava|barracks|pits|vat|cauldron|bloom|forge|trough|noxxion|sludge|goo|blood|font|gutter|canal|irontree|fleshwerks|pl_reliquary/;
 /** Whose fires are leaning tongues, twisted as they go up: the kit's own shape for flames isn't there to know them by (the torches left out hold crystals). */
-export const BLAZE = /^dg_(?!(aqr|arc|bot|eye|mar|mec|nex|tk|vau)_torch)\w*(fire|pyre|burn|brush|embers|brazier|firebowls?|hearth|torch|forge)/;
+export const BLAZE = /^lm_od_(conflagration|deathsrise)|^dg_(?!(aqr|arc|bot|eye|mar|mec|nex|tk|vau)_torch)\w*(fire|pyre|burn|brush|embers|brazier|firebowls?|hearth|torch|forge)/;
