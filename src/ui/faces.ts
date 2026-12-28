@@ -160,10 +160,10 @@ function drawnUp(m: THREE.SkinnedMesh, size: number) {
   m.geometry = g.clone(); m.geometry.setAttribute('position', new THREE.BufferAttribute(moved, 3));
 }
 /** A tube along a curve, for `onHead`: how thick it is at `t`, and where on the atlas it's coloured from. */
-function tube(line: THREE.Curve<THREE.Vector3>, wide: (t: number) => number, on: (t: number, k: number) => [number, number], to: { pos: number[]; uv: number[]; index: number[] }, N = 16, S = 10, from = 0, till = 1) {
+function tube(line: THREE.Curve<THREE.Vector3>, wide: (t: number) => number, on: (t: number, k: number) => [number, number], to: { pos: number[]; uv: number[]; index: number[] }, N = 16, S = 10, from = 0, till = 1, square?: THREE.Vector3 /* (to a ring's own plane) */) {
   const first = to.pos.length / 3, side = new THREE.Vector3(), up = new THREE.Vector3();
   for (let i = 0; i <= N; i++) {
-    const t = from + (till - from) * (i / N), p = line.getPoint(t), way = line.getTangent(t); side.set(1, 0, 0).addScaledVector(way, -way.x).normalize(); if (side.lengthSq() < 0.5) side.set(0, 0, 1); up.crossVectors(way, side);
+    const t = from + (till - from) * (i / N), p = line.getPoint(t), way = line.getTangent(t); if (square) side.copy(square); else side.set(1, 0, 0).addScaledVector(way, -way.x).normalize(); if (side.lengthSq() < 0.5) side.set(0, 0, 1); up.crossVectors(way, side);
     for (let k = 0; k <= S; k++) { const a = (k / S) * Math.PI * 2, w = wide(i / N); to.pos.push(p.x + (side.x * Math.cos(a) + up.x * Math.sin(a)) * w, p.y + (side.y * Math.cos(a) + up.y * Math.sin(a)) * w, p.z + (side.z * Math.cos(a) + up.z * Math.sin(a)) * w); to.uv.push(...on(i / N, k / S)); }
   }
   for (let i = 0; i < N; i++) for (let k = 0; k < S; k++) { const a = first + i * (S + 1) + k, b = a + 1, c = a + S + 1, d = c + 1; to.index.push(a, b, c, b, d, c); }
@@ -175,8 +175,8 @@ function tendrils(m: THREE.SkinnedMesh): THREE.BufferGeometry {
   if (headOf(m) < 0) return m.geometry;
   const to = { pos: [] as number[], uv: [] as number[], index: [] as number[] };
   const ways: [number[][], number, number[]][] = [
-    [[[0.08, 0.07, 0.21], [0.088, 0.01, 0.245], [0.1, -0.04, 0.3], [0.115, -0.11, 0.38], [0.125, -0.23, 0.46], [0.11, -0.37, 0.455], [0.085, -0.47, 0.47]], 0.053, [0.26]],
-    [[[0.17, 0.12, 0.09], [0.195, 0.06, 0.13], [0.218, 0.005, 0.195], [0.25, -0.07, 0.29], [0.28, -0.19, 0.38], [0.255, -0.33, 0.4], [0.2, -0.45, 0.43]], 0.06, [0.34, 0.62]]];
+    [[[0.08, 0.095, 0.22], [0.088, 0.035, 0.26], [0.1, -0.02, 0.31], [0.115, -0.1, 0.385], [0.125, -0.23, 0.46], [0.11, -0.37, 0.455], [0.085, -0.47, 0.47]], 0.053, [0.26]],
+    [[[0.17, 0.145, 0.1], [0.193, 0.088, 0.145], [0.216, 0.03, 0.205], [0.25, -0.06, 0.295], [0.28, -0.19, 0.38], [0.255, -0.33, 0.4], [0.2, -0.45, 0.43]], 0.06, [0.34, 0.62]]];
   for (const [way, w, bands] of ways) for (const s of [1, -1]) {
     const line = new THREE.CatmullRomCurve3(way.map(([x, y, z]) => new THREE.Vector3(s * x, y, z))), wide = (t: number) => w * (1.25 - 0.5 * t) * Math.sqrt(Math.max(0, 1 - t ** 5)) * (1 + 0.035 * Math.sin(t * 46));
     tube(line, wide, (t, k) => [0.03 + 0.06 * Math.abs(1 - 2 * k), 0.03 + 0.1 * t], to, 26);
@@ -185,7 +185,7 @@ function tendrils(m: THREE.SkinnedMesh): THREE.BufferGeometry {
   return onHead(m, 1, to.pos, to.uv, to.index);
 }
 /** A Tauren man's ring goes through his nose, from one nostril to the other, where the model's hung in the air before his chin (Steve 2026-12-28).
- *  A mob's or a boss's, part of his one mesh, is moved up to it. */
+ *  A mob's or a boss's, part of his one mesh, keeps its own metal. */
 function noseRing(m: THREE.SkinnedMesh, mask: Mask, size: number, own: boolean) {
   if (headOf(m) < 0) return;
   const g = m.geometry, p = g.getAttribute('position'), x = g.getIndex()!, by = toHead(m), at = Array.from({ length: p.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(by).divideScalar(size)), box = new THREE.Box3();
@@ -193,16 +193,13 @@ function noseRing(m: THREE.SkinnedMesh, mask: Mask, size: number, own: boolean) 
   if (!ring) return;
   // (how far out the nose stands between the nostrils)
   const y0 = 0.162; let z0 = 0; for (let i = 0; i < mask.points.length; i += 3) if (Math.abs(mask.points[i] / size) < 0.05 && Math.abs(mask.points[i + 1] / size - y0) < 0.03) z0 = Math.max(z0, mask.points[i + 2] / size);
-  if (!own) {
-    const home = by.clone().invert(), moved = new Float32Array(p.count * 3), up = y0 - 0.03 - box.max.y; for (let i = 0; i < p.count; i++) moved.set([p.getX(i), p.getY(i), p.getZ(i)], i * 3);
-    for (const l of [...partsOf(at, x)].filter(l => l.includes(ring[0]))) for (const i of l) { const v = at[i]; v.set(v.x * 0.85, box.max.y + up + (v.y - box.max.y) * 0.8, v.z + z0 - 0.73).multiplyScalar(size).applyMatrix4(home).toArray(moved, i * 3); }
-    m.geometry = g.clone(); m.geometry.setAttribute('position', new THREE.BufferAttribute(moved, 3)); return;
-  }
   const off = new Set(ring), keep: number[] = []; for (let i = 0; i < x.count; i += 3) if (!off.has(x.getX(i))) keep.push(x.getX(i), x.getX(i + 1), x.getX(i + 2));
-  const to = { pos: [] as number[], uv: [] as number[], index: [] as number[] }, line = new THREE.CatmullRomCurve3(Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * Math.PI, s = Math.sin(a); return new THREE.Vector3(0.108 * Math.cos(a) * (1 + 0.12 * s), y0 - 0.185 * s, z0 - 0.045 + 0.075 * Math.min(1, s * 1.6)); }));
-  tube(line, () => 0.02, GOLD, to, 24, 10); tube(line, t => 0.034 * Math.sqrt(Math.sin(Math.PI * Math.min(0.999, Math.max(0.001, t)))), GOLD, to, 10, 12, 0.42, 0.58);
+  const to = { pos: [] as number[], uv: [] as number[], index: [] as number[] }, R = 0.118, line = new THREE.CatmullRomCurve3(Array.from({ length: 24 }, (_, i) => { const a = (0.75 + (i / 23) * 1.5) * Math.PI, y = -0.062 + R * Math.sin(a); return new THREE.Vector3(R * Math.cos(a), y0 + y * 0.94, z0 - 0.035 - y * 0.34); }));
+  const uv = g.getAttribute('uv'), had = ring.filter(i => Math.abs(uv.getX(i) - uv.getX(ring[0])) < 0.03 && Math.abs(uv.getY(i) - uv.getY(ring[0])) < 0.2).sort((a, b) => uv.getY(a) - uv.getY(b)), gold: typeof GOLD = own ? GOLD : (_, k) => { const i = had[Math.round(Math.abs(1 - 2 * k) * (had.length - 1))]; return [uv.getX(i), uv.getY(i)]; };
+  tube(line, () => 0.02, gold, to, 36, 10, 0, 1, new THREE.Vector3(0, 0.34, 0.94)); // (a round ring, its top inside the nose, leaning out a little at the bottom)
   const rest = g.clone(); rest.setIndex(keep); const a = plain(rest, new THREE.Matrix4()), b = plain(onHead(m, size, to.pos, to.uv, to.index), new THREE.Matrix4());
-  for (const name of new Set([...Object.keys(a.attributes), ...Object.keys(b.attributes)])) if (!a.getAttribute(name) || !b.getAttribute(name)) { a.deleteAttribute(name); b.deleteAttribute(name); }
+  for (const name of Object.keys(b.attributes)) if (!a.getAttribute(name)) b.deleteAttribute(name);
+  for (const [name, had] of Object.entries(a.attributes)) if (!b.getAttribute(name)) { const n = b.getAttribute('position').count, k = had.itemSize, all = new Float32Array(n * k); for (let i = 0; i < all.length; i++) all[i] = had.getComponent(ring[0], i % k); b.setAttribute(name, new THREE.BufferAttribute(all, k)); } // (as the old ring had it)
   const whole = mergeGeometries([a, b]); if (whole) m.geometry = whole;
 }
 /** A Gnome's ears are WoW's: big, round and cupped, pink within, where the model's were an elf's points. */

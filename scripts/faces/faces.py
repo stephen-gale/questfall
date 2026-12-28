@@ -338,8 +338,11 @@ def make(key, mobs):
     # The painting, laid out by the mask's own columns and rows (so the close ones have the most of it).
     uu, vv = np.meshgrid((np.arange(TEX) + 0.5) / TEX, (np.arange(TEX) + 0.5) / TEX); a = np.interp(uu, np.linspace(0, 1, w), U); e = np.interp(vv, np.linspace(0, 1, h), V)
     B = point(a, e); fr = at(seen, B[..., 0], B[..., 1]) * (B[..., 2] > 0.02); img = np.stack([at(c[..., k], B[..., 0], B[..., 1]) for k in range(3)], -1); gl = at(glow, B[..., 0], B[..., 1]) * fr
+    if L.get('calm'):                                                                           # (plain skin below this height and round the jaw, where the flesh turns under and the painting's own lines would smear)
+        q = L['calm']; fr = fr * ss(q - 0.035, q + 0.045, B[..., 1]) * (1 - ss(0.13, 0.22, abs(B[..., 0])) * ss(q + 0.2, q + 0.1, B[..., 1]))
     mid, dark = rgb(L['skin'][1]), rgb(L['skin'][0]); plain = np.ones_like(img) * mid; plain = mix(plain, dark * 0.75, ss(0.03, -0.03, B[..., 1]) * 0.75)[...] if True else plain
     if own: plain = hide(L, plain, B, a, e)
+    if L.get('calm'): plain = mix(plain, rgb(L['skin'][2]), 0.34 * ss(0.0, 0.15, B[..., 2]) * ss(-0.01, 0.06, B[..., 1]) * ss(0.4, 0.3, B[..., 1]))
     img = mix(plain, img, ss(0.0, 0.7, fr)); img = mix(img, dark * 0.6, ss(0.012, -0.02, B[..., 1]) * 0.6)
     img = np.clip(img, 0, 1); os.makedirs(OUT, exist_ok=True)
     Image.fromarray(np.concatenate([(img * 255), (255 - gl * 200)[..., None]], -1).round().astype('u1'), 'RGBA').save(f'{OUT}/{key}.webp', quality=88, method=6, exact=True)
