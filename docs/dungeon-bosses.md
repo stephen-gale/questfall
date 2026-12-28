@@ -420,7 +420,7 @@ Left out: Hearthsinger Forresten: one of our rare elites, not a boss who's alway
 
 | Boss | Stands on | Where | Moves |
 |---|---|---|---|
-| Lieutenant Drake | Durnholde Sentry | Durnholde Keep | Mortal Strike, Whirlwind, Frightening Shout |
+| Lieutenant Drake | Durnholde Sentry | The Prisoners' Yard | Mortal Strike, Whirlwind, Frightening Shout |
 | Captain Skarloc | Durnholde Sentry | The Armory Court | Consecration, Holy Light, Hammer of Justice |
 | Epoch Hunter (the last) | Azure Drake | the lair | Sand Breath, Wing Buffet |
 

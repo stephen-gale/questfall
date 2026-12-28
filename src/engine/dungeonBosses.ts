@@ -241,7 +241,7 @@ export const DUNGEON_BOSSES: Record<DungeonBossId, Guardian> = {
   barthilas: boss('stratholmedead', 'Magistrate Barthilas', 'livingmonstrosity', 'giant', [blow('Draining Blow', 'blood', 1.5, 8), nova('Crowd Pummel', 'earth', 1.4, 4.8, 11), enrage('Furious Anger')]),
   ramstein: boss('stratholmedead', 'Ramstein the Gorger', 'abomination', 'giant', [nova('Trample', 'earth', 1.3, 5.6, 10), blow('Knockout', 'earth', 1.7, 9), blow('Flurry', 'blood', 1.4, 13)]),
   // Hellfire Ramparts, the Blood Furnace and the Shattered Halls.
-  gargolmar: boss('ramparts', 'Watchkeeper Gargolmar', 'felorc', 'heavy', [blow('Mortal Wound', 'blood', 1.7, 8), charge('Surge', 'earth', 1.4), nova('Retaliation', 'blood', 1.2, 3.8, 14)], PAIR),
+  gargolmar: boss('ramparts', 'Watchkeeper Gargolmar', 'felorc', 'heavy', [blow('Mortal Wound', 'blood', 1.5, 9), charge('Surge', 'earth', 1.3), nova('Retaliation', 'blood', 1.1, 3.8, 14)], PAIR),
   omor: boss('ramparts', 'Omor the Unscarred', 'doomguard', 'giant', [bolt('Shadow Bolt', 'venom', 'shadow', 1.4, 7), nova('Treacherous Aura', 'venom', 1.3, 5.4, 11), blow('Shadow Whip', 'venom', 1.4, 13), call('Summon Fiendish Hound', 'venom', 'felhound', 1, [0.6], 'Fiendish Hound')]),
   themaker: boss('bloodfurnace', 'The Maker', 'moarg', 'giant', [bolt('Exploding Beaker', 'fire', 'fireball', 1.4, 7), nova('Acid Spray', 'venom', 1.3, 5, 10), blow('Domination', 'venom', 1.4, 14)]),
   broggok: boss('bloodfurnace', 'Broggok', 'deathwatcher', 'giant', [nova('Poison Cloud', 'venom', 1.3, 5.4, 11), bolt('Poison Bolt', 'venom', 'shadow', 1.4, 7), nova('Slime Spray', 'venom', 1.2, 4.4, 14)]),

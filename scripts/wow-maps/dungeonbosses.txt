@@ -255,7 +255,7 @@ blackheart Blackheart's Stage
 vorpil Vorpil's Dais
 last murmur
 @oldhillsbrad
-lieutenantdrake Durnholde Keep
+lieutenantdrake The Prisoners' Yard
 skarloc The Armory Court
 last epochhunter
 @blackmorass
