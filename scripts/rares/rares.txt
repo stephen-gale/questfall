@@ -1,6 +1,6 @@
 # Every rare elite in the game: one of WoW's own rares, in its own zone, in the colours of its picture (docs/rares.md).
 # [zone]
-# whose place in a camp it takes (> what it is, if another kind; = its model, if not its kind's) | our name | WoW's | its picture on warcraft.wiki.gg, as seen | coat: part=colour (coats.py)
+# whose place in a camp it takes (> what it is, if another kind; = its model, if not its kind's) | our name | WoW's | its picture on warcraft.wiki.gg, as seen | coat: part=colour (coats.py); - in its body's own; x its size; @ his own spot, in cells, where no camp of ours stands
 [plains]
 kobold | Narg the Taskmaster | Narg the Taskmaster | grey-brown fur, blue clothes, pink snout, candle pack | cloth=2c4c84 fur=6c5c50 pink=c88490 ruff=3c2c24
 kobold | Gug Fatcandle | Gug Fatcandle | red-brown clothes, bright pink snout, candle pack | cloth=8c3420 fur=8c6248 pink=e08c94 ruff=5c3420
@@ -361,6 +361,8 @@ goblin | Verifonix | Verifonix | bright green skin, a yellow vest | skin=54882c 
 tiger>wargolem | Enigma Ward | Enigma Ward | grey stone, violet glow | stone=585c64 rune=8878b0
 crocolisk | Mahamba | Mahamba | dark blue-grey | hide=3c4858 belly=74787c green=404c5c
 tiger>lion | Pogeyan | Pogeyan | tan, a brown mane | fur=a87c4c pale=d0bc98
+frenzy=rippa | Rippa | Rippa | turquoise head and spines, a deep blue back, cream belly, orange at the fins and gills | - @56,155
+shark=oleary | Ol' Eary | Ol' Eary | a huge blue great white, old scars, a harpoon broken off in its back | - @34,136
 
 murloc | Gluggle | Gluggle | white, red fins | skin=d0d4cc fin=c83028
 [teldrassil]

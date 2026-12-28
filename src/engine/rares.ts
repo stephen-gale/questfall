@@ -11,6 +11,7 @@ export interface ZoneRare {
   ghost?: true; // a spirit: drawn a little see-through
   plain?: true; // in its body's own colours: no coat painted for it
   mane?: number; // a lion's mane, if not its own brown
+  at?: [number, number]; // his own spot, in the zone's cells, where he has one no camp stands on (a fish out in the sea): none but he is ever there
   size?: number; // how much bigger than its kind, where WoW's is a giant one (a beetle as big as a horse)
 }
 export { ZONE_RARES };
@@ -25,6 +26,9 @@ export const rareType = (r: ZoneRare): EnemyType => r.as ?? r.of;
 export const RARE_MOVES: { of: EnemyType[]; moves: GuardianMove[] }[] = [
   { of: ['basilisk'], moves: [
     { kind: 'nova', name: 'Crystal Burst', look: 'storm', every: 11, time: 1.5, radius: 4.5, hit: 1.4 }] },
+  { of: ['frenzy', 'shark'], moves: [
+    { kind: 'charge', name: 'Rush', look: 'water', every: 12, time: 0.7, from: 4, hit: 1.1 },
+    { kind: 'enrage', name: 'Blood Frenzy', look: 'blood', below: 0.35, hit: 1.25 }] },
   { of: ['turtle'], moves: [
     { kind: 'heal', name: 'Withdraw', look: 'water', every: 24, time: 3, below: 0.5, share: 0.08 },
     { kind: 'nova', name: 'Shell Slam', look: 'earth', every: 12, time: 1.5, radius: 4, hit: 1.4 }] },
@@ -229,6 +233,7 @@ const bolt = (name: string, look: MoveLook, shot: Extract<GuardianMove, { kind: 
 const rage = (name: string, look: MoveLook = 'blood', below = 0.35): GuardianMove => ({ kind: 'enrage', name, look, below, hit: 1.25 });
 const mend = (name: string, look: MoveLook = 'venom'): GuardianMove => ({ kind: 'heal', name, look, every: 25, time: 3, below: 0.5, share: 0.08 });
 export const RARE_OWN: Record<string, GuardianMove[]> = {
+  "Ol' Eary": [blow('Blood in the Water', 'blood', 11, 1.4), rage('Blood Frenzy')],
   'Crusty': [bolt('Bubblebeam', 'water', 'waterbolt'), blow('Claw Grasp', 'blood', 13), rage('Enrage')],
   'Mekthorg the Wild': [nova('Whirlwind', 'blood'), rush('Pike Vault', 'earth'), rage('Enrage')],
   'Fulgorge': [bolt('Poison Spit', 'venom', 'hex')],

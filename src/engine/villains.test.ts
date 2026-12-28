@@ -52,7 +52,7 @@ describe("WoW's named villains", () => {
   it('each stands near its spot in WoW, for the side whose enemy it is', () => {
     const far: string[] = [];
     for (const side of ['alliance', 'horde'] as const) for (const z of Object.keys(ZONE_VILLAINS) as ZoneKind[]) {
-      const Z = zone(zoneSeed(seedFor(1, side), z)), box = Z.dungeons[0].box!, who = Z.camps.filter(c => c.who);
+      const Z = zone(zoneSeed(seedFor(1, side), z)), box = Z.dungeons[0].box!, who = Z.camps.filter(c => c.who && !c.rare);
       expect(who.map(c => c.who).sort(), z).toEqual(villainsIn(z, side).map(v => v.name).sort());
       for (const c of who) { const [x, y] = villainNamed(c.who!)!.at, d = Math.hypot(c.x - (box.cx0 + x) * CELL, c.z - (box.cz0 + y) * CELL); if (d > 16 * CELL) far.push(`${z}: ${c.who} ${Math.round(d)} m`); }
     }

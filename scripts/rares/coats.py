@@ -297,7 +297,7 @@ def slug(name):
 
 
 def rows():
-    """(zone, camp's kind, its own kind, our name, WoW's name, how it looks, {part: colour}, ghost, model if not its kind's, size) for every rare."""
+    """(zone, camp's kind, its own kind, our name, WoW's name, how it looks, {part: colour}, ghost, model if not its kind's, size, his own spot) for every rare."""
     zone, out = '', []
     for line in (HERE / 'rares.txt').read_text().splitlines():
         if line.startswith('['):
@@ -307,7 +307,8 @@ def rows():
             kind, _, model = kind.partition('=')
             of, _, body = kind.partition('>')
             size = next((c[1:] for c in coat.split() if re.fullmatch(r'x[\d.]+', c)), '')
-            out.append((zone, of, body or of, name, wow, look, None if coat == '-' else dict(c.split('=') for c in coat.split() if '=' in c), more == ['ghost'], model, size))
+            at = next((c[1:] for c in coat.split() if re.fullmatch(r'@[\d.]+,[\d.]+', c)), '')
+            out.append((zone, of, body or of, name, wow, look, None if coat.split()[:1] == ['-'] else dict(c.split('=') for c in coat.split() if '=' in c), more == ['ghost'], model, size, at))
     return out
 
 
@@ -379,14 +380,14 @@ def write_table():
     f = ROOT / 'docs' / 'rares.md'
     text, mark = f.read_text(), '<!-- the table: made by scripts/rares/coats.py list -->'
     out = [mark, '', '| Zone | Rare | WoW\'s | In place of | Body | From its picture |', '|---|---|---|---|---|---|']
-    out += [f"| {zone} | {name} | {wow} | {of} | {model or body} | {look} |" for zone, of, body, name, wow, look, _coat, _ghost, model, _size in rows()]
+    out += [f"| {zone} | {name} | {wow} | {of} | {model or body} | {look} |" for zone, of, body, name, wow, look, _coat, _ghost, model, _size, _at in rows()]
     f.write_text(text[:text.index(mark)] + '\n'.join(out) + '\n')
 
 
 def write_list():
     zones = {}
-    for zone, of, body, name, _wow, _look, colours, ghost, model, size in rows():
-        row = [f"of: '{of}'"] + ([f"as: '{body}'"] if body != of else []) + [f'name: {name!r}' if "'" not in name else f'name: "{name}"'] + (['ghost: true'] if ghost else []) + (['plain: true'] if colours is None else []) + ([f"model: '{model}'"] if model else []) + ([f"mane: 0x{colours['mane']}"] if body == 'lion' and 'mane' in (colours or {}) else []) + ([f'size: {size}'] if size else [])
+    for zone, of, body, name, _wow, _look, colours, ghost, model, size, at in rows():
+        row = [f"of: '{of}'"] + ([f"as: '{body}'"] if body != of else []) + [f'name: {name!r}' if "'" not in name else f'name: "{name}"'] + (['ghost: true'] if ghost else []) + (['plain: true'] if colours is None else []) + ([f"model: '{model}'"] if model else []) + ([f"mane: 0x{colours['mane']}"] if body == 'lion' and 'mane' in (colours or {}) else []) + ([f'size: {size}'] if size else []) + ([f'at: [{at}]'] if at else [])
         zones.setdefault(zone, []).append('{ ' + ', '.join(row) + ' }')
     out = ["// Made by scripts/rares/coats.py from scripts/rares/rares.txt: change that and make it again.",
            "import type { ZoneRare } from './rares';", '', 'export const ZONE_RARES: Record<string, ZoneRare[]> = {']
@@ -402,7 +403,7 @@ if __name__ == '__main__':
         write_table()
     else:
         folder, only, of = Path(sys.argv[1]), sys.argv[2:], sources()
-        for _zone, _of, body, name, _wow, _look, colours, _ghost, model, _size in rows():
+        for _zone, _of, body, name, _wow, _look, colours, _ghost, model, _size, _at in rows():
             if (only and slug(name) not in only) or colours is None:
                 continue
             base = (model if model in PARTS else model.removeprefix('rare')) or (body if body in OWN else of.get(body, body))  # (a rare's own body keeps its kind's atlas)
