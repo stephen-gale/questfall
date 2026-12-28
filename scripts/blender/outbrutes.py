@@ -197,7 +197,7 @@ def gronn(form):
     m.paint(FORM, paint)
 
 
-def voidwraith():
+def voidwraith(plated=False):      # (plated: Pandemonius, in winged violet plate edged in silver)
     m = Man(KK, OUT, 'Voidwraith', leg=1.5, lift=0.1, sh=0.36, arm=1.45, w=1.05, ak=0.85, lk=0.6, hk=0.9, waist=0.5, bend={'spine': 10, 'chest': 16, 'head': -20}, hump=0.6)
     def sculpt(hb): hb(0, 0.02, 0.05, 0.15, 0.9, 1.15, 1.1); hb(0, -0.08, -0.07, 0.1, 0.85, 1.0, 1.2)
     m.head((0, -0.13, 0.13), sculpt, 1.1); hp, tg, HC = m.hp, m.tg, m.HC
@@ -210,11 +210,21 @@ def voidwraith():
         for k in range(3): c, d, r = m.on(f'lowerarm.{x}', 0.2 + 0.25 * k); tg(c + V((0, 0.03, r * 0.7)), (-0.5 * s, 0.4, 1), 0.2, 0.05, WING, f'lowerarm.{x}')
     for k in range(6): p = K.hit(m.btree, m.HD.lerp(m.SP, k / 6) + V((0, 3, 1.2)), V((0, -3, -1.2)))[0]; p and tg(p, (0, 0.8, 1), 0.24, 0.055, WING, 'chest' if k < 4 else 'spine', bend=V((0, 1, 0)), bendk=0.6)
     m.claws(0.42, 0.045, n=3, spread=0.09, droop=1.2, pid=CLAW); m.wtree = m.btree
+    if plated:
+        CH, SP, HP = m.CH, m.SP, m.HP
+        for k, (z, w, th) in enumerate(((CH.z + 0.06, 0.3, 0.2), (SP.z + 0.12, 0.2, 0.18), (HP.z + 0.02, 0.12, 0.17))):      # the breastplate, in three pieces to a point
+            f = m.front(0, z) or CH
+            for pid, d, g in ((GLOW, 0.0, 1.0), (METAL, -0.035, 0.84)): c = f + V((0, -0.05 + d, 0)); vs = [c + V((x * w * g, 0.35 * abs(x) * w + y, zz * th * g)) for y in (0.0, 0.07) for x, zz in ((-1, 0.9), (0, 0.55), (1, 0.9), (0.85, -0.2), (0, -1.15), (-0.85, -0.2))]; m.bits.add(vs, [(5, 4, 3, 2, 1, 0), (6, 7, 8, 9, 10, 11)] + [(i, (i + 1) % 6, (i + 1) % 6 + 6, i + 6) for i in range(6)], pid, [0.5] * 12, 'chest' if k == 0 else 'spine' if k == 1 else 'hips')
+        for s, x in SIDES:
+            m.shell(s, x, (0.06, 0, 0.09), (0.31, 0.31, 0.2), GLOW, 0.35, 0.3); m.shell(s, x, (0.07, 0, 0.13), (0.29, 0.285, 0.2), METAL, 0.35, 0.3); u = bh(f'upperarm.{x}')
+            for a, L, r in ((0.2, 0.52, 0.16), (1.1, 0.36, 0.13)): tg(u + V((0.14 * s, 0, 0.16)), (a * s, 0, 1), L, r, GLOW, 'chest', flat=0.35, rings=6, bend=V((0.4 * s, 0, 1)), bendk=0.5); tg(u + V((0.14 * s, -0.045, 0.16)), (a * s, 0, 1), L * 0.8, r * 0.75, METAL, 'chest', flat=0.35, rings=6, bend=V((0.4 * s, 0, 1)), bendk=0.5)
+            cw = hp(0.17 * s, 0.0, -0.1); tg(cw, (0.25 * s, 0.1, 1), 0.44, 0.13, METAL, 'chest', flat=0.4, rings=6, bend=V((-0.5 * s, 0, 1)), bendk=0.5)
+        tg(hp(0, 0.16, 0.0), (0, 0.1, 1), 0.46, 0.17, GLOW, 'chest', flat=0.4, rings=6)
     def paint(b):
         v = np.abs(b.noise(5.0, 3, 4) - 0.5); vein = ss(0.06, 0.0, v) * ss(0.38, 0.55, b.noise(2.2, 2, 9)); dark = b.hide(rgb(6, 4, 16), rgb(26, 20, 58), rgb(66, 54, 128), 4.0); c = mix(dark, rgb(170, 150, 255), vein)
         hd = mix(c, rgb(60, 60, 220), ss(0.0, 0.8, b.front) * 0.45); smoke = mix(rgb(34, 26, 80), rgb(6, 4, 16), b.g) * one(b)
-        return b.layer(c, ((HEAD, hd), (WING, mix(dark, rgb(88, 70, 190), ss(0.6, 1.0, b.g) * 0.7)), (13, smoke), (CLAW, mix(dark, rgb(150, 130, 255), ss(0.5, 1, b.g) * 0.6)), (GLOW, rgb(140, 110, 255) * one(b)), (EYE, rgb(226, 230, 255) * one(b))))
-    m.paint(FORM, paint, glow=[EYE, GLOW])
+        return b.layer(c, ((HEAD, hd), (WING, mix(dark, rgb(88, 70, 190), ss(0.6, 1.0, b.g) * 0.7)), (13, smoke), (CLAW, mix(dark, rgb(150, 130, 255), ss(0.5, 1, b.g) * 0.6)), (GLOW, rgb(140, 110, 255) * one(b)), (EYE, rgb(226, 230, 255) * one(b))) + (((METAL, mix(b.hide(rgb(44, 20, 58), rgb(116, 66, 128), rgb(184, 132, 196), 5.0), rgb(170, 130, 190), ss(0.04, 0.02, np.abs(np.mod(b.z * 5 + b.ax * 2, 1) - 0.5) * 0.3) * 0.4) * b.occ), (GLOW, b.hide(rgb(96, 92, 104), rgb(178, 172, 186), rgb(240, 236, 246), 5.0) * b.occ)) if plated else ()))
+    m.paint(FORM, paint, glow=[EYE] if plated else [EYE, GLOW])
 
 
 def blocks(m, bone, items, pid, ids=None):
@@ -226,7 +236,7 @@ def blocks(m, bone, items, pid, ids=None):
         fs = [tuple(range(8))[::-1], tuple(range(24, 32))] + [(j * 8 + k, j * 8 + (k + 1) % 8, j * 8 + 8 + (k + 1) % 8, j * 8 + 8 + k) for j in range(3) for k in range(8)]; m.bits.add(vs, fs, pid, [0.1] * 8 + [0.4] * 8 + [0.75] * 8 + [1.0] * 8, bone)
 
 
-def colossus():
+def colossus(crystals=False):      # (crystals: Tavarok, pale stone with dark crystal standing off his back and shoulders)
     m = Man(KK, OUT, 'Colossus', leg=1.15, sh=0.5, arm=1.4, w=1.2, ak=0.9, lk=0.9, hk=1.0, fk=1.2, bend={'chest': 10, 'head': -8}, wide=1.5, hump=1.0); tg = m.tg
     CH, SP, HP, HD = m.CH, m.SP, m.HP, m.HD; B = lambda bone, it, pid=METAL: blocks(m, bone, it, pid)
     B('chest', [((0, -0.12, CH.z + 0.08), (0.42, 0.26, 0.22), (0.15, 0, 0)), ((0, 0.16, CH.z + 0.16), (0.44, 0.26, 0.28), (-0.2, 0, 0)), ((0.2, -0.3, CH.z + 0.14), (0.2, 0.12, 0.16), (0.2, 0.15, 0.1)), ((-0.2, -0.3, CH.z + 0.13), (0.2, 0.12, 0.16), (0.2, -0.15, -0.1))])
@@ -242,12 +252,18 @@ def colossus():
         for k in range(3): c = la.lerp(le, 0.25 + 0.25 * k); tg(c + V((0, 0.05, 0.16)), (-0.3 * s, 0.3, 1), 0.26, 0.055, GLOW if k == 1 else METAL, f'lowerarm.{x}', sides=5, rings=4)
         tg(ll + V((0, -0.17, 0)), (0, -0.8, 0.8), 0.2, 0.06, GLOW, f'lowerleg.{x}', sides=5, rings=4)
     for x, z, r in ((0.0, CH.z + 0.1, 0.075), (0.18, CH.z - 0.03, 0.05), (-0.16, CH.z + 0.22, 0.05), (0.05, SP.z + 0.06, 0.05)): tg(V((x, -0.36, z)), (0.2 * x, -1, 0.1), r * 2.6, r, GLOW, 'chest' if z > CH.z - 0.05 else 'spine', sides=5, rings=4, profile=lambda t: 1 - 0.8 * t)
+    if crystals:
+        for x, y, z, dx, L, r in ((0.0, 0.3, 0.3, 0.0, 1.35, 0.2), (0.24, 0.28, 0.28, 0.35, 0.95, 0.17), (-0.24, 0.28, 0.28, -0.35, 1.0, 0.17), (0.46, 0.2, 0.26, 0.75, 0.7, 0.14), (-0.46, 0.2, 0.26, -0.75, 0.75, 0.14), (0.12, 0.42, 0.1, 0.2, 0.7, 0.13), (-0.14, 0.42, 0.08, -0.2, 0.7, 0.13)): tg(V((x, y, CH.z + z)), (dx, 0.3, 1), L, r, GLOW, 'chest', sides=6, rings=5, profile=lambda t: 0.85 + 0.35 * min(t / 0.3, 1) - 1.2 * max(0, t - 0.3) / 0.7)
+        for s, x in SIDES: u = bh(f'upperarm.{x}'); [tg(u + V((dx * s, dy, 0.24)), (lx * s, dy, 1), L, 0.1, GLOW, f'upperarm.{x}', sides=6, rings=4) for dx, dy, lx, L in ((0.05, -0.1, 0.3, 0.5), (0.2, 0.06, 0.9, 0.55), (0.1, 0.2, 0.5, 0.6))]
     for k in range(4): tg(V((0.14 * (-1) ** k, 0.36, CH.z + 0.36 - 0.16 * k)), (0.3 * (-1) ** k, 0.9, 0.8), 0.4, 0.09, GLOW if k % 2 else METAL, 'chest' if k < 3 else 'spine', sides=5, rings=4)
     def paint(b):
         n = b.noise(4.0, 3, 5); rock = mix(rgb(24, 24, 32), rgb(84, 84, 98), 0.25 * n + 0.45 * ss(-0.3, 0.9, b.up) + 0.3 * b.g); rock = mix(rock, rgb(150, 154, 168), ss(0.86, 1.0, b.g) * 0.35); cr = ss(0.035, 0.0, np.abs(b.noise(3.0, 3, 8) - 0.5)); rock = mix(rock, rgb(14, 12, 18), cr * 0.7) * b.occ
         core = b.hide(rgb(16, 16, 22), rgb(48, 48, 58), rgb(86, 88, 100), 4.0) * b.occ
+        if crystals:
+            pale = mix(rgb(96, 88, 80), rgb(226, 220, 208), 0.25 * n + 0.5 * ss(-0.4, 0.8, b.up) + 0.25 * b.g); pale = mix(pale, rgb(84, 72, 66), cr * 0.35) * b.occ
+            return b.layer(pale * 0.7, ((METAL, pale), (GLOW, mix(rgb(38, 26, 32), rgb(126, 100, 108), ss(0.1, 1.0, b.g) * 0.7 + 0.3 * n) * b.occ), (EYE, rgb(70, 40, 40) * one(b))))
         return b.layer(core, ((METAL, rock), (GLOW, mix(rgb(20, 120, 100), rgb(150, 255, 210), ss(0.0, 1.0, b.g)) * (0.75 + 0.35 * n)), (EYE, rgb(140, 255, 210) * one(b))))
-    m.paint(FORM, paint, glow=[EYE, GLOW], strength=0.45)
+    m.paint(FORM, paint, glow=[] if crystals else [EYE, GLOW], strength=0.45)
 
 
 def felreaver(brass):
@@ -289,5 +305,5 @@ def felreaver(brass):
     m.paint(FORM, paint, glow=[EYE, GLOW], strength=0.55)
 
 
-FORMS = {'moarg': moarg, 'rockflayer': rockflayer, 'fungalgiant': fungalgiant, 'terrorfiend': terrorfiend, 'voidwraith': voidwraith, 'colossus': colossus, 'gronn': lambda: gronn('gronn'), 'durn': lambda: gronn('durn'), 'grulloc': lambda: gronn('grulloc'), 'felreaver': lambda: felreaver(False), 'doomwalker': lambda: felreaver(True)}
+FORMS = {'pandemonius': lambda: voidwraith(True), 'tavarok': lambda: colossus(True), 'moarg': moarg, 'rockflayer': rockflayer, 'fungalgiant': fungalgiant, 'terrorfiend': terrorfiend, 'voidwraith': voidwraith, 'colossus': colossus, 'gronn': lambda: gronn('gronn'), 'durn': lambda: gronn('durn'), 'grulloc': lambda: gronn('grulloc'), 'felreaver': lambda: felreaver(False), 'doomwalker': lambda: felreaver(True)}
 if __name__ == '__main__': FORMS[FORM]()

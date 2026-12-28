@@ -4,6 +4,7 @@
  "arakkoa": "c13b50cbcf802367",
  "broken": "7c2d05897c6d61e4",
  "centaur": "4c0114832ee746e7",
+ "colossus": "a9caddb6c3d86c3f",
  "corehound": "3ab86a2e4ebb06fb",
  "doomguard": "3278dadcc87b3259",
  "doomwalker": "557fa12d5aae5689",
@@ -41,10 +42,12 @@
  "protodrake": "ebd2541ead6c97bb",
  "quilboar": "2c5d4593c9241db9",
  "rogue": "684c19eeea094779",
+ "rogue_bloodelf": "ad8ed64d1c7acfc1",
  "rogue_nightelf": "7213087e78ae68a1",
  "satyr": "67e333c58c65f74f",
  "scalebane": "1e157a694d61d959",
  "valkyr": "6771fc031eef44ca",
+ "voidwraith": "8ab5d5a3da6e2de4",
  "vrykul": "05f56dcb992a470a",
  "wyrm": "09c6512789e5d7c5"
 }

@@ -9,7 +9,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Detailed new faces and hair for every race, rippling capes, and ability icons like WoW\'s',
     'Over 800 more mob camps, and WoW\'s named quest villains, from Garrick Padfoot on',
     'Over 80 bridges, 28 docks, lifts, signposts, graveyards; a ? on the maps for hand-ins',
-    'Every boss WoW has in the first 26 dungeons; a zone\'s last rare elites and boss turn up',
+    'Every boss WoW has in the first 42 dungeons; a zone\'s last rare elites and boss turn up',
     '38 new mounts to buy in seven new kinds, from Packhorns to crystal-backed Prismbacks',
     'Ragefire Chasm is Horde only, The Stockade Alliance only; new loading screens',
     'Blows given and taken fill your bar; crowd moves hit harder, classes are evened out',
