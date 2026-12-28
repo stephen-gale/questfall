@@ -2,7 +2,7 @@
 import { patrolOf } from './patrols';
 import { barred } from './risen';
 import { describe, expect, it } from 'vitest';
-import { fitCamps, mixOf, questTier, freshQuest, zoneQuests, carryOver, objectives, flights } from './sim';
+import { graveyardFor, fitCamps, mixOf, questTier, freshQuest, zoneQuests, carryOver, objectives, flights } from './sim';
 import { questsFor } from './maps/pact';
 import { type QuestId, killQuest, mods } from './talents';
 import type { } from './loot';
@@ -231,12 +231,12 @@ describe('the world', () => {
     expect(later.s.enemies.every(e => e.state === 'idle' && e.hp === e.maxHp)).toBe(true);
   });
 
-  it('Release Spirit: a ghost at the zone\'s graveyard (its flight master), running back faster, unseen', () => {
+  it('Release Spirit: a ghost at the nearest graveyard, running back faster, unseen', () => {
     const s = arena(['goblin', 0, -1.5]); s.player.hp = 0;
     const r = run(run(s, 1).s, 1, { release: true });
     expect(r.s.phase).toBe('ghost');
     expect(r.events.some(e => e.type === 'release')).toBe(true);
-    const land = zone(r.s.worldSeed).flight.land;
+    const land = graveyardFor(zone(r.s.worldSeed), r.s.corpse!);
     expect(Math.hypot(r.s.player.pos.x - land.x, r.s.player.pos.z - land.z)).toBeLessThan(1.5);
     // Faster than alive, on open ground by the corpse.
     const g = r.s; g.player.pos = { x: O.x, z: O.z + 6 }; g.player.vel = { x: 0, z: 0 };
