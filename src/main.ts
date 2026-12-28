@@ -22,7 +22,8 @@ import { isRift } from './engine/maps';
 import { scapeOf } from './ui/soundscape';
 import { BIOME_LABEL, settlementName } from './engine/names';
 import { markName } from './engine/landmarks';
-import { WAKING } from './engine/risen';
+import { WAKING, barred } from './engine/risen';
+import { offLimits } from './engine/maps/pact';
 import { contactOf, giverOf, inWordsOf, questStory, riserOf, slayLine, wardenOf, type Person } from './engine/story';
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
@@ -39,7 +40,7 @@ import { money } from './ui/money';
 import { itemIcon as iconOf, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
 import { CREST_AUTHORS, crest, repCard, repRows, standingName } from './ui/reputation';
-import { EXALTED, REPS, STANDINGS, repAt, repOf, repsOf, standingWith, type RepId } from './engine/reputation';
+import { EXALTED, REPS, STANDINGS, repAt, repsOf, standingWith, type RepId } from './engine/reputation';
 import { BuildingPortrait, Face, Faces, Portrait, TargetFace } from './ui/portrait';
 import { GearIcons } from './ui/gearIcons';
 import { checkAchievements, freezeStats, getAccountStats, getStats, noteClass, progress, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
@@ -49,7 +50,7 @@ import { sharedFinds } from './ui/sharedPool';
 import { hasTitle, titleBy, titleFor, titleShare, titlesFor, withTitle } from './ui/titles';
 import { ACHIEVEMENTS, achievementsOf, CATEGORIES, REGIONS, pointsIn, pointsOf, progressOf, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
 import { bossesAt, completed, doneOf, tallies, zoneTallies, type Found, type Tally } from './ui/dungeonLeft';
-import { ROAD, riftSpot, roadReached, stepOf, stepTier, stepOpen, stepsOpen, type Step } from './engine/rifts';
+import { roadOf, riftSpot, roadReached, stepOf, stepTier, stepOpen, stepsOpen, type Step } from './engine/rifts';
 import type { Input, Rift, State } from './engine/types';
 import { fetchPicture, hideLoading, keepPlace, loadBar, loadingUp, showLoading } from './ui/loading';
 import { buzz, hushAudio, isMuted, MUSIC_LEVELS, musicSetting, setMuted, setAmbience, setMusic, setMusicSetting, sfx, unlockAudio } from './ui/audio';
@@ -159,7 +160,7 @@ const PLAYS = loadProfile(), CLS = PLAYS.cls;
 /** Their town's seed: once a game's up, its own. */
 let townNow = (): number => seedFor(PLAYS.townSeed ?? 0, homeSide(PLAYS.race));
 /** Whose side you're on, and where a class learns in the city you're of. */
-const SIDE = homeSide(PLAYS.race), side = () => SIDE, hall = (cls = CLS) => hallOf(cls, cityOf(townNow()));
+const SIDE = homeSide(PLAYS.race), ROAD = roadOf(SIDE), side = () => SIDE, hall = (cls = CLS) => hallOf(cls, cityOf(townNow()));
 /** Its moves, and its big button's: Charge, the Archer's Concussive Shot or the Mage's Frostbolt (on the same big button). */
 const MY_IDS: readonly AbilityId[] = CLASS_ABILITIES[CLS], BIGS: readonly AbilityId[] = bigsOf(CLS);
 /** The one on the big button now (its loadout's: src/ui/loadout.ts). */
@@ -1894,7 +1895,7 @@ async function start() {
       standingsDue = Math.max(standingsDue, now + Math.max(0, wait) + 3000);
       if (wait > 0) { setTimeout(show, wait); return; }
       standingUntil = now + 3000;
-      showBanner(`${crest(id, 44)}<br>${esc(REPS[id].name)}`, `${standingName(n)}${n === EXALTED && repOf(id).side ? `<br>Title: ${titleFor(`exalted-${id}`, profile.cls)!.text}` : ''}`, undefined, 'standing');
+      showBanner(`${crest(id, 44)}<br>${esc(REPS[id].name)}`, `${standingName(n)}`, undefined, 'standing');
       view.ding('standing');
     };
     setTimeout(show, at - performance.now());
@@ -1934,8 +1935,10 @@ async function start() {
   /** A place's lore, then its bosses', each with his picture (the Lore Library's page for it, and the Meeting Stone's). */
   const loreOf = (k: WildKind) => `<p class="lore">${esc(placeLore(k))}</p>${bossesIn(k).map(b => `<div class="loreboss"><img src="${asset(`bosses/${b}.webp`)}" alt="" loading="lazy"><h3>${esc(ENEMY_NAMES[b])}</h3><p>${esc(bossLore(b))}</p></div>`).join('')}`;
   /** Whether his lore's open yet, and if not what opens it. */
-  const canRead = (k: WildKind) => (isRift(k) && riftsAny()) || loreOpen(state.level, state.recent, k);
+  const canRead = (k: WildKind) => (isRift(k) && riftsAny()) || loreOpen(state.level, state.recent, k, SIDE);
   const stepLock = (at: number) => state.level < ROAD[at].level ? `Level ${ROAD[at].level}` : `Defeat ${BIOME_LABEL[ROAD[at - 1].zone]} first`;
+  /** A region's places in the library: those your side can go to, and any you've been to all the same. */
+  const lorePlaces = (r: { zones: readonly string[] }) => (r.zones as WildKind[]).filter(k => !offLimits(k, SIDE) && !barred(k, profile.cls) || !!state.recent.places?.[k]?.length);
   const loreLock = (k: WildKind) => isRift(k) ? stepLock(ROAD.findIndex(st => st.zone === k)) : 'Not visited';
   /** The Lore Library (Steve 2026-12-24: "info about each zone, dungeon, boss"; read at its building in every capital, Steve 2026-12-27): every place by region, in
    *  the order you come to them; tap one to read about it, once it's unlocked (`loreOpen`). `at`: the place just read, to go back to where it's listed. */
@@ -1947,8 +1950,8 @@ async function start() {
   const wireBack = (go: () => void) => { for (const id of ['topback', 'back']) $(id).addEventListener('click', go); };
   const loreScreen = (at?: WildKind) => {
     statsBtn.classList.add('hidden');
-    show(`${topBar('Lore Library')}<div class="scroll">${REGIONS.map(r => `<details class="achcat lorecat${(r.zones as WildKind[]).some(k => newLore.has(k)) ? ' glow' : ''}" data-region="${r.id}"${openLore.has(r.id) ? ' open' : ''}><summary><b>${esc(r.of.replace(/^the /, ''))}</b><span>${(r.zones as WildKind[]).filter(canRead).length} / ${r.zones.length}</span></summary>
-      <div class="achlist">${(r.zones as WildKind[]).map(k => canRead(k) ? `<button class="loreplace${newLore.has(k) ? ' glow' : ''}" data-lore="${k}">${zoneIcon(k)}<b>${esc(BIOME_LABEL[k])}</b><span>${levelWords(k)}</span></button>`
+    show(`${topBar('Lore Library')}<div class="scroll">${REGIONS.map(r => `<details class="achcat lorecat${lorePlaces(r).some(k => newLore.has(k)) ? ' glow' : ''}" data-region="${r.id}"${openLore.has(r.id) ? ' open' : ''}><summary><b>${esc(r.of.replace(/^the /, ''))}</b><span>${lorePlaces(r).filter(canRead).length} / ${lorePlaces(r).length}</span></summary>
+      <div class="achlist">${lorePlaces(r).map(k => canRead(k) ? `<button class="loreplace${newLore.has(k) ? ' glow' : ''}" data-lore="${k}">${zoneIcon(k)}<b>${esc(BIOME_LABEL[k])}</b><span>${levelWords(k)}</span></button>`
         : `<button class="loreplace shut" disabled>${zoneIcon(k)}<b>${esc(BIOME_LABEL[k])}<small>${esc(loreLock(k))}</small></b><i class="lock" aria-label="Locked"></i></button>`).join('')}</div></details>`).join('')}
       <button id="back">Back</button></div>`);
     overlay.querySelectorAll<HTMLDetailsElement>('.lorecat').forEach(d => d.addEventListener('toggle', () => { if (d.open) openLore.add(d.dataset.region!); else openLore.delete(d.dataset.region!); }));
@@ -2149,15 +2152,15 @@ async function start() {
   const TOKEN = '<svg class="token" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#8a5a14"/><circle cx="12" cy="12" r="9" fill="#f0c860"/><circle cx="12" cy="12" r="7" fill="#c98f2c"/><path d="M8.2 9.6a4.6 4.6 0 1 0 7.4 0c-.2 2.6-1.7 3.9-3.5 3.9s-2.6-1.2-2.3-2.7" fill="none" stroke="#fff0b8" stroke-width="1.7" stroke-linecap="round"/></svg>';
   /** The Meeting Stone, once it has a dungeon open to you or yours to go on with: only scenery till then (Steve 2026-12-27: "Meeting
    *  stone shouldn't do anything until the first dungeon is available"). */
-  const stoneInUse = () => riftsAny() || state.rift || stepsOpen(state.level, state.recent) ? stoneAt(state) : null;
+  const stoneInUse = () => riftsAny() || state.rift || stepsOpen(state.level, state.recent, SIDE) ? stoneAt(state) : null;
   /** What can be read at the Lore Library now, and what's come since it was last looked in: it lights up for that (Steve 2026-12-27). */
-  const readable = () => REGIONS.flatMap(r => r.zones as WildKind[]).filter(canRead);
+  const readable = () => REGIONS.flatMap(lorePlaces).filter(canRead);
   const freshLore = () => { const seen = new Set(profile.loreSeen); return readable().filter(k => !seen.has(k)); };
   let libraryAt = 0, libraryNew = false;
   /** Whether the library's lit (worked out once a second: there's a lot to look through). */
   const libraryLit = () => { if (performance.now() > libraryAt) { libraryAt = performance.now() + 1000; libraryNew = freshLore().length > 0; } return libraryNew; };
   /** Whether something's opened at the Meeting Stone since you last looked. */
-  const stoneFresh = () => stepsOpen(state.level, state.recent) > (profile.stoneOpen ?? 0);
+  const stoneFresh = () => stepsOpen(state.level, state.recent, SIDE) > (profile.stoneOpen ?? 0);
   /** The rare elites slain: by this character, or by any while finds are shared. */
   const raresSlain = () => (SHARED.on ? getAccountStats() : getStats()).rares;
   /** What's been done and found, for what's left in a dungeon. */
@@ -2172,9 +2175,9 @@ async function start() {
    *  and raids ("default on the dungeon list"), filtered, at the last you ran or the furthest you've reached; tap one for what's left there, its set and
    *  tokens, and Enter, the arrows stepping along those listed. Its other faces: its lore, and that set's pieces to trade for. */
   const openStone = () => {
-    if (stoneFresh()) { profile.stoneOpen = stepsOpen(state.level, state.recent); saveProfile(profile); }
-    const r = state.rift, open = (st: Step) => riftsAny() || stepOpen(state.level, state.recent, st.id);
-    const furthest = ROAD.reduce((at, st, i) => stepOpen(state.level, state.recent, st.id) ? i : at, 0);
+    if (stepsOpen(state.level, state.recent, SIDE) !== (profile.stoneOpen ?? 0)) { profile.stoneOpen = stepsOpen(state.level, state.recent, SIDE); saveProfile(profile); }
+    const r = state.rift, open = (st: Step) => riftsAny() || stepOpen(state.level, state.recent, st.id, SIDE);
+    const furthest = ROAD.reduce((at, st, i) => stepOpen(state.level, state.recent, st.id, SIDE) ? i : at, 0);
     let face: 'dungeon' | 'pieces' | 'arms' | 'lore' | 'all' = 'all', at = ROAD.findIndex(st => st.id === (r && !r.home ? r.id : profile.stoneLast)); // (Steve: "default selected on the previous one ran")
     if (at < 0) at = furthest;
     const under = (st: Step) => stepTier(st, profile.cls) ?? `Level ${st.level}`;

@@ -29,12 +29,12 @@ describe('the Lore Library', () => {
   });
   it('opens a place as you unlock it: a zone once visited, a dungeon once open at the Meeting Stone', () => {
     const [first, second] = ROAD;
-    expect(loreOpen(60, {}, 'plains')).toBe(false);
-    expect(loreOpen(1, { places: { plains: [0] } }, 'plains')).toBe(true);
-    expect(loreOpen(first.level - 1, {}, first.zone)).toBe(false);
-    expect(loreOpen(first.level, {}, first.zone)).toBe(true); // (not beaten)
-    expect(loreOpen(60, {}, second.zone)).toBe(false);
-    expect(loreOpen(60, { rifts: [first.id] }, second.zone)).toBe(true);
+    expect(loreOpen(60, {}, 'plains', 'horde')).toBe(false);
+    expect(loreOpen(1, { places: { plains: [0] } }, 'plains', 'horde')).toBe(true);
+    expect(loreOpen(first.level - 1, {}, first.zone, 'horde')).toBe(false);
+    expect(loreOpen(first.level, {}, first.zone, 'horde')).toBe(true); // (not beaten)
+    expect(loreOpen(60, {}, second.zone, 'horde')).toBe(false);
+    expect(loreOpen(60, { rifts: [first.id] }, second.zone, 'horde')).toBe(true);
   });
   it('writes a "The" small unless it starts a sentence', () => {
     expect(fillNames('{barrens} are dry. {barrens} end at {barrens}.')).toBe('The Barrens are dry. The Barrens end at the Barrens.');

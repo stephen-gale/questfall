@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { carryOver, newGame as fresh, stoneAt, step } from './sim';
-import { NO_ONES, REP_IDS, REP_MAX, STANDINGS, earn, repAt, repOf, repsFrom, repsOf, standingAt, inWords, within, type RepId } from './reputation';
+import { NO_ONES, REP_IDS, REP_MAX, STANDINGS, earn, placesOfRep, repAt, repOf, repsFrom, repsOf, standingAt, inWords, within, type RepId } from './reputation';
 import { ZONES, zone, zoneSeed } from './world';
 import { BOUNTY, REPUTATION, RIFT } from './tuning';
 import { ROAD } from './rifts';
+import { offLimits } from './maps/pact';
 import { byBoard, finish, idle, newGame, run } from './testkit';
 import type { GameEvent, State } from './types';
 
@@ -32,13 +33,12 @@ const told = (ev: GameEvent[]) => ev.flatMap(e => e.type === 'rep' ? [e] : []), 
 describe('reputations', () => {
   it('every zone, dungeon and raid is one faction\'s, or known to be no one\'s', () => {
     for (const side of ['alliance', 'horde'] as const) for (const k of ZONES) {
-      const id = repAt(k, side);
-      expect(id === null, k).toBe(NO_ONES.includes(k) || side === 'alliance' && ['eversong', 'ghostlands'].includes(k)) /* (the Blood Elves' own lands: never seen by the Alliance) */;
-      if (id && side === 'alliance') expect(repsOf(side), k).toContain(id);
-      if (id && side === 'horde') expect(['arathor', 'stormpike', 'wildhammer', 'honorhold', 'kurenai', 'valiance'], k).not.toContain(id);
+      const id = repAt(k, side), none = NO_ONES.includes(k) || offLimits(k, side) && !repOf('violeteye').places.includes(k);
+      expect(id === null, `${side} ${k}`).toBe(none);
+      if (id) expect([side, undefined], `${side} ${k}`).toContain(repOf(id).side); // (never the other side's: Steve 2026-12-28)
     }
-    const all = repsOf('alliance').flatMap(id => [...repOf(id).places]); expect(new Set(all).size).toBe(all.length); // (one each)
-    expect(repAt('hellfire')).toBe('honorhold'); expect(repAt('hellfire', 'horde')).toBe('thrallmar'); expect(repAt('hillsbrad', 'horde')).toBe('undercity');
+    for (const side of ['alliance', 'horde'] as const) for (const id of repsOf(side)) expect(placesOfRep(id, side).filter(k => !offLimits(k, side)).length, `${side} ${id}`).toBeGreaterThan(0); // (each can be earned)
+    expect(repAt('hellfire')).toBe('honorhold'); expect(repAt('hellfire', 'horde')).toBe('thrallmar'); expect(repAt('hillsbrad', 'horde')).toBe('undercity'); expect(repAt('ragefire')).toBeNull(); expect(repAt('stockade', 'horde')).toBeNull();
     for (const id of REP_IDS) expect(repOf(id).places.length, id).toBeGreaterThan(0);
     expect(new Set(REP_IDS.map(id => repOf(id).name)).size).toBe(REP_IDS.length);
   });
@@ -47,7 +47,9 @@ describe('reputations', () => {
     expect([0, 2999, 3000, 8999, 9000, 21000, 41999, 42000, 1e6].map(n => STANDINGS[standingAt(n)])).toEqual(['Neutral', 'Neutral', 'Friendly', 'Friendly', 'Honored', 'Revered', 'Revered', 'Exalted', 'Exalted']);
     expect(within(4250)).toEqual({ got: 1250, of: 6000 }); expect(within(REP_MAX)).toEqual({ got: 1, of: 1 });
     const r = {}; expect(earn(r, 'hodir', 10000)).toEqual([1, 2]); expect(earn(r, 'hodir', 1e6)).toEqual([3, 4]); expect(r).toEqual({ reps: { hodir: REP_MAX } });
-    expect(repsFrom({ hodir: 5, nobody: 9, kirintor: NaN } as never)).toEqual({ hodir: 5 });
+    expect(repsFrom({ hodir: 5, nobody: 9, kirintor: NaN } as never, 'alliance')).toEqual({ hodir: 5 });
+    // (What was earned with the other side's goes to your own.)
+    expect(repsFrom({ kingsreach: 100, orgrimmar: 50, thunderbluff: 7 }, 'alliance')).toEqual({ kingsreach: 150, darnassus: 7 }); expect(repsFrom({ kingsreach: 100, orgrimmar: 42000 }, 'horde')).toEqual({ orgrimmar: REP_MAX });
   });
 
   it('a quest earns it with whoever\'s zone it was for', () => {

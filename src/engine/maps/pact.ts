@@ -6,7 +6,7 @@
 // The neutral towns are the same for both, but for whose beast flies you (`PACT_FLIERS`, peoples.ts). In the Alliance's own
 // country, where WoW's Horde has no town, a Horde character has a scouts' camp and no quests.
 import type { MarkKind } from '../landmarks';
-import type { Faction } from '../sides';
+import { closedTo, type Faction } from '../sides';
 import { SETTLEMENT } from '../town';
 import { postsIn } from './posts';
 import type { ZoneMap } from './types';
@@ -84,4 +84,6 @@ export function mapFor(k: ZoneId, side: Faction): ZoneMap {
   return map;
 }
 /** Whether a side is given quests for a zone: neither is where only the other has a town (Steve 2026-12-25: as WoW, both ways). */
+/** Whether a side never goes there: a zone it has no quests in (nor flights to: `flights`), or the dungeon in the other's capital. */
+export const offLimits = (k: string, side: Faction | undefined) => !!side && (!questsFor(k, side) || closedTo(k, side));
 export const questsFor = (k: string, side: Faction) => !(side === 'horde' ? PACT_TOWNS : CAMPS)[k as ZoneId]?.scouts;

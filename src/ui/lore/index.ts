@@ -2,6 +2,7 @@
 // is, read at the library in every capital and at the Meeting Stone. The words are in places.ts and bosses.ts; the names in them are written
 // `{id}`, a zone's, a boss's or one of PEOPLE's, so one that's renamed in the game is renamed here too.
 import { ROAD, stepOpen } from '../../engine/rifts';
+import type { Faction } from '../../engine/sides';
 import type { Recent } from '../../engine/types';
 import { GUARDIANS, guardianIn, type GuardianId } from '../../engine/guardians';
 import { mapOf } from '../../engine/maps';
@@ -33,6 +34,6 @@ export const placeLore = (k: WildKind) => fillNames(PLACE_LORE[k]);
 export const bossLore = (b: GuardianId) => fillNames(BOSS_LORE[b]);
 /** Whether a place's lore can be read (Steve 2026-12-24: "Open as you unlock them, not beat"): a zone's once you've set foot in it (every
  *  one is open to go to), a dungeon's or raid's once it's open at the Meeting Stone. */
-export const loreOpen = (level: number, recent: Pick<Recent, 'places' | 'rifts' | 'road'>, k: WildKind) => !!recent.places?.[k]?.length || ROAD.some(st => st.zone === k && stepOpen(level, recent, st.id));
+export const loreOpen = (level: number, recent: Pick<Recent, 'places' | 'rifts' | 'road'>, k: WildKind, side: Faction) => !!recent.places?.[k]?.length || ROAD.some(st => st.zone === k && stepOpen(level, recent, st.id, side));
 /** A place's bosses: a raid's in the order you meet them, anywhere else its one. */
 export const bossesIn = (k: WildKind): GuardianId[] => mapOf(k)?.bosses?.map(b => b[0]) ?? [guardianIn(k)].filter(g => !!g) as GuardianId[];
