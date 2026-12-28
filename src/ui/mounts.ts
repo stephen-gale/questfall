@@ -3,50 +3,15 @@
 // tack are painted here, a mount at a time, onto a small strip of a texture its corners pick from.
 import * as THREE from 'three';
 import { FIRST_MOUNT, isMount, mountDef, type MountId, type MountKind } from '../engine/mounts';
-import { loop, makeFigure, ready, request, type Figure, type MountKey } from './models';
+import { loop, makeFigure, ready, request, type Figure } from './models';
+import { BROWN, MOUNT_LOOK, STEEL, wornBy, type Tack } from './mountLooks';
 import { asset } from './asset';
+export { MOUNT_LOOK };
 
-/** The tack's colours: its saddlecloth, the trim round it, leather, metal, fleece (or pelt, or bone edging), and on a swift one the gems. */
-interface Tack { cloth: number; trim: number; leather?: number; metal?: number; gem?: number; fleece?: number }
-/** `plain`: a swift one in the ordinary set of tack. */
-interface MountLook { model: MountKey; tack: Tack; plain?: boolean }
-const BROWN = 0x8a5230, TAN = 0xb27a44, DUN = 0x5e4030, STEEL = 0x8a94a4, GOLD = 0xc8963a, BRONZE = 0x96704a, SILVER = 0xa4b0c0, BONE = 0xe6d8b8, PIPE = 0xd2d0c8;
-const L = (model: MountKey, cloth: number, trim: number, more: Partial<Tack> = {}): MountLook => ({ model, tack: { cloth, trim, ...more } });
-// Vanilla's own colours, mount by mount (the census and its table: mobs/mount_*/reference-brief.md, models branch): the ordinary
-// horses are all in blue edged with gold, the rams in green, the cats in violet, the wolves on a red seat over a pelt.
-const ROYAL = 0x2444a4, GREEN = 0x2c7a34, VIOLET = 0x5a3a86, RED = 0xa82a26;
-const horse = (m: MountKey) => L(m, ROYAL, GOLD, { leather: TAN }), ram = (m: MountKey) => L(m, GREEN, GOLD, { leather: DUN, fleece: 0xb8a488 }), sabre = (m: MountKey) => L(m, VIOLET, SILVER, { leather: DUN });
-const wolf = (m: MountKey, fleece: number) => L(m, RED, GOLD, { leather: BROWN, fleece }), raptor = (m: MountKey) => L(m, BROWN, BONE), strider = (m: MountKey) => L(m, 0x5c4630, GOLD, { leather: 0x6a4a34 });
-export const MOUNT_LOOK: Record<MountId, MountLook> = {
-  brownhorse: horse('mount_horse'), chestnutmare: horse('mount_horse_chestnut'), blackstallion: horse('mount_horse_black'), palomino: horse('mount_horse_palomino'), pinto: horse('mount_horse_pinto'), whitestallion: horse('mount_horse_white'),
-  swiftbrownsteed: L('mount_horse', 0x244470, 0xc8a040, { leather: 0x7a5428, metal: 0x4c4852, gem: 0xe82aff }), swiftpalomino: L('mount_horse_palomino', 0x244c7c, 0xd8b040, { leather: 0x4a5870, metal: 0x587084, gem: 0xffa01c }), swiftwhitesteed: L('mount_horse_white', 0x244c80, 0xd8a838, { leather: 0x8a6428, metal: 0x68645a, gem: 0x2ac8ff }),
-  whiteram: ram('mount_ram'), greyram: ram('mount_ram_grey'), brownram: ram('mount_ram_brown'), blackram: ram('mount_ram_black'), frostram: ram('mount_ram_frost'),
-  swiftwhiteram: L('mount_ram_storm', 0x1c5a48, GOLD, { metal: GOLD, gem: 0x7aff5a, fleece: 0xc8b490 }), swiftgreyram: L('mount_ram_dun', 0x4a3440, 0xc0a070, { leather: DUN, metal: GOLD, gem: 0x5ae0ff, fleece: 0xb8a488 }), swiftbrownram: L('mount_ram_brown', 0x7a1c58, 0xd0ac6c, { leather: DUN, metal: GOLD, gem: 0xff7ad8, fleece: 0xd8c4a0 }),
-  nightsabre: sabre('mount_sabre_night'), spottedfrostsabre: sabre('mount_sabre_spotted'), stripedfrostsabre: sabre('mount_sabre_frost'), bengaltiger: sabre('mount_sabre'),
-  swiftfrostsabre: L('mount_sabre_snow', 0x7a2030, 0xb4bcc0, { metal: 0x84928e, gem: 0x3aff4a }), swiftmistsabre: L('mount_sabre_mist', 0x6a3a34, 0x8c98a8, { leather: DUN, metal: 0x6c7c92, gem: 0x3ab0ff }), swiftstormsabre: L('mount_sabre_storm', 0x7c3a4e, GOLD, { metal: 0x98a07c, gem: 0x3aa8ff }),
-  redstrider: strider('mount_strider'), bluestrider: strider('mount_strider_blue'), greenstrider: strider('mount_strider_green'), barestrider: strider('mount_strider_bare'),
-  swiftgreenstrider: L('mount_strider_lime', 0x1e9a34, 0xd8c83a, { leather: 0x3c4450, metal: PIPE, gem: 0xffa040 }), swiftwhitestrider: L('mount_strider_white', 0xc8c8c0, 0xb02c28, { leather: 0x3c4450, metal: PIPE, gem: 0xff8a3a }), swiftyellowstrider: L('mount_strider_yellow', 0xb89c38, 0x6c7464, { leather: 0x3c4450, metal: PIPE, gem: 0x7aff6a }),
-  timberwolf: wolf('mount_wolf_timber', 0xe8cc98), direwolf: wolf('mount_wolf', 0x8c8478), brownwolf: wolf('mount_wolf_brown', 0xd8b890), blackwolf: wolf('mount_wolf_black', 0x6a5c52), arcticwolf: wolf('mount_wolf_silver', 0xe8e4dc),
-  swifttimberwolf: L('mount_wolf_silver', 0x4a3a34, STEEL, { leather: 0x6a4430, metal: 0x5e5a58, fleece: 0xe0d8cc }), swiftbrownwolf: L('mount_wolf_brown', 0x5c6440, STEEL, { leather: 0x5c5a48, metal: 0x626c7a, fleece: 0xd8c4a0 }), swiftgreywolf: L('mount_wolf', 0x8a3a24, BRONZE, { leather: 0x7a4228, metal: 0x7c6248, fleece: 0xd2bc98 }),
-  violetraptor: raptor('mount_raptor_violet'), emeraldraptor: raptor('mount_raptor_green'), redraptor: raptor('mount_raptor_red'), turquoiseraptor: raptor('mount_raptor_turquoise'),
-  swiftblueraptor: L('mount_raptor_turquoise', 0x1c5a54, 0xd8a83a, { fleece: BONE }), swiftoliveraptor: L('mount_raptor_olive', 0x5a3494, 0xd048c8, { leather: DUN, fleece: 0xd0b8a0 }), swiftorangeraptor: L('mount_raptor_orange', 0x6e6a68, 0x1f5a4c, { leather: DUN, fleece: 0xb4aca0 }),
-  // The rare ones, dropped (their census and table: the same briefs, and mobs/mount_charger's, _fel's, _bones', _kodo's and _tank's).
-  zuliantiger: L('mount_sabre', 0x5c2c5c, 0xa8bca0, { leather: DUN, metal: 0x8fa890, gem: 0xc8d048 }), wintersabre: { ...L('mount_sabre_winter', 0x5c4630, SILVER, { leather: DUN }), plain: true }, wartiger: L('mount_sabre_war', 0x6c3048, 0xb08a80, { leather: DUN, metal: 0x8c6460, gem: 0xe82ac8 }),
-  razzashiraptor: L('mount_raptor_moss', 0x9c2a2a, 0x2c9c94, { leather: DUN, fleece: BONE }), warraptor: L('mount_raptor_black', 0xa02430, 0xd0482c, { leather: DUN, fleece: BONE }),
-  warsteed: L('mount_horse_black', 0x244470, 0xd0a03c, { leather: 0xa06420, metal: 0x7c5a4e, gem: 0xe82aff }), warram: L('mount_ram_war', 0x54201c, 0x8c6a4c, { leather: DUN, metal: BRONZE, gem: 0x5affe8, fleece: 0x6c5c50 }), stormpike: L('mount_ram_storm', 0xa42420, 0xd8a848, { leather: DUN, metal: GOLD, gem: 0x5ac8ff, fleece: 0xc8b490 }),
-  battlestrider: L('mount_strider_black', 0x121418, 0x24282e, { leather: 0x3c4450, metal: PIPE, gem: 0xffc83a }),
-  warwolf: L('mount_wolf_black', 0x8a2420, STEEL, { leather: 0x7a2c20, metal: 0xa8a8a4, fleece: 0x4c4440 }), frostwolf: L('mount_wolf_silver', 0x2c5a94, STEEL, { leather: 0x3c4c6c, metal: 0x7c94b0, fleece: 0xe8eef4 }),
-  warhorse: L('mount_charger', 0x24406c, 0x9caab8, { leather: 0x7c5434, metal: 0x74849a, fleece: 0xdce4f0 }), charger: L('mount_charger', 0x1c3c78, 0xf0c04c, { leather: 0x4a4038, metal: 0xc88a24, gem: 0x7ae0a0, fleece: 0xe8f0ff }),
-  felsteed: L('mount_fel', 0, 0), dreadsteed: L('mount_fel_dread', 0, 0), // (no tack: painted whole, scripts/blender/felsteed.py)
-  deathcharger: L('mount_bones', 0x38407c, 0x4c4858, { leather: 0x5c4438, metal: 0x8480a0, gem: 0x6ae0d0, fleece: 0xe4e0d4 }), redwarhorse: L('mount_bones', 0x8c3030, 0x46504c, { leather: 0x48685c, metal: 0x7c8478, gem: 0xe04a8c, fleece: 0xf0e4e0 }),
-  warkodo: L('mount_kodo', 0x7c2018, 0x96543c, { leather: 0x7c8890, metal: 0x7e3620, gem: 0xff5a3a, fleece: 0xe8e4dc }),
-  bluetank: L('mount_tank', 0x1c5ce0, 0x3ca4e8, { leather: 0x2c2838, gem: 0xb4ff4a, fleece: 0x4c80a0 }), redtank: L('mount_tank', 0xd0181c, 0xe88a3c, { leather: 0x34282c, gem: 0xffc82a, fleece: 0xe4c4a4 }), yellowtank: L('mount_tank', 0xe8a41c, 0xf4cc5c, { leather: 0x34302c, gem: 0x3ae8ff, fleece: 0x4c5470 }),
-  greentank: L('mount_tank', 0x1ca070, 0x5cc498, { leather: 0x40302c, gem: 0xf03af0, fleece: 0xd4b898 }), blacktank: L('mount_tank', 0x3c2450, 0xc89a3c, { leather: 0x3c2c30, gem: 0xfff03a, fleece: 0xb0823c }),
-};
 /** A kind's own ways. `at`: the middle of its saddle on the model (its own measure); `high`: how high that is in the game
  *  (m), which sets its size; `run`: its running clip, at `pace` × the ground covered; `astride`: how far your thighs go out
- *  round it from hanging straight (radians); `foot`: what it's heard going on. */
-interface Kind { at: [number, number, number]; high: number; idle?: string; run: string; pace: number; astride: number; foot: 'hoof' | 'paw' | 'cog'; shadow: number }
+ *  round it from hanging straight (radians), or `crossed` under you; `foot`: what it's heard going on. */
+interface Kind { at: [number, number, number]; high: number; idle?: string; run: string; pace: number; astride: number; crossed?: boolean; foot: 'hoof' | 'paw' | 'cog'; shadow: number }
 export const KINDS: Record<MountKind, Kind> = {
   horse: { at: [0, 3.45, 0.223], high: 1.5, run: 'Gallop', pace: 1, astride: 1.15, foot: 'hoof', shadow: 1.5 },
   ram: { at: [0, 3.564, -0.193], high: 1.4, run: 'Gallop', pace: 1.1, astride: 1.15, foot: 'hoof', shadow: 1.5 },
@@ -59,6 +24,38 @@ export const KINDS: Record<MountKind, Kind> = {
   bones: { at: [0, 3.275, 0.216], high: 1.5, run: 'Gallop', pace: 1, astride: 1.15, foot: 'hoof', shadow: 1.5 },
   kodo: { at: [0, 4.51, 0.398], high: 1.85, run: 'Gallop', pace: 0.9, astride: 1.25, foot: 'hoof', shadow: 2 },
   tank: { at: [0, 1.4, 0.06], high: 1.35, idle: 'Silithid_Idle', run: 'Silithid_Walk', pace: 1.6, astride: 1.15, foot: 'paw', shadow: 1.8 },
+  hawkstrider: { at: [0, 1.719, 0.297], high: 1.75, run: 'Run', pace: 1, astride: 1.15, foot: 'paw', shadow: 1.5 },
+  elekk: { at: [0, 4.311, -0.58], high: 2.05, run: 'Gallop', pace: 0.9, astride: 1.25, foot: 'hoof', shadow: 2.1 },
+  talbuk: { at: [0, 2.937, -0.014], high: 1.5, run: 'Gallop', pace: 1, astride: 1.15, foot: 'hoof', shadow: 1.5 },
+  mammoth: { at: [0, 4.104, -0.605], high: 2.35, run: 'Gallop', pace: 0.9, astride: 1.25, foot: 'hoof', shadow: 2.1 },
+  bear: { at: [0, 1.874, -0.179], high: 1.45, run: 'Gallop', pace: 1, astride: 1.15, foot: 'paw', shadow: 1.5 },
+  warbear: { at: [0, 1.938, -0.261], high: 1.45, run: 'Gallop', pace: 1, astride: 1.15, foot: 'paw', shadow: 1.5 },
+  dreadhorse: { at: [0, 3.451, 0.223], high: 1.5, run: 'Gallop', pace: 1, astride: 1.15, foot: 'hoof', shadow: 1.5 },
+  invincible: { at: [0, 3.451, 0.223], high: 1.5, run: 'Gallop', pace: 1, astride: 1.15, foot: 'hoof', shadow: 1.5 },
+  celestial: { at: [0, 3.451, 0.223], high: 1.5, run: 'Gallop', pace: 1, astride: 1.15, foot: 'hoof', shadow: 1.5 },
+  zhevra: { at: [0, 3.396, 0.017], high: 1.45, run: 'Gallop', pace: 1, astride: 1.15, foot: 'hoof', shadow: 1.5 },
+  rhino: { at: [0, 4.223, -0.542], high: 1.9, run: 'Gallop', pace: 0.9, astride: 1.25, foot: 'hoof', shadow: 2.1 },
+  rooster: { at: [0, 1.37, 0.22], high: 1.45, run: 'Run', pace: 1, astride: 1.15, foot: 'paw', shadow: 1.5 },
+  ravenlord: { at: [0, 1.327, 0.159], high: 1.5, run: 'Run', pace: 1, astride: 1.15, foot: 'paw', shadow: 1.5 },
+  turtle: { at: [0, 2.548, -0.202], high: 1.2, run: 'Gallop', pace: 1, astride: 1.15, foot: 'paw', shadow: 1.5 },
+  gryphon: { at: [0, 1.384, -0.2], high: 1.45, run: 'Run', pace: 1, astride: 1.15, foot: 'paw', shadow: 1.5 },
+  wyvern: { at: [0, 1.379, -0.2], high: 1.45, run: 'Run', pace: 1, astride: 1.15, foot: 'paw', shadow: 1.5 },
+  hippogryph: { at: [0, 1.588, -0.175], high: 1.55, run: 'Run', pace: 1, astride: 1.15, foot: 'hoof', shadow: 1.5 },
+  dragonhawk: { at: [0, 1.047, -0.163], high: 1.25, run: 'Run', pace: 1, astride: 1.15, foot: 'paw', shadow: 1.5 },
+  netherray: { at: [0, 2.058, 0.096], high: 1.35, run: 'Run', pace: 1, astride: 1.15, foot: 'paw', shadow: 1.5 },
+  netherdrake: { at: [0, 1.776, -0.082], high: 1.65, run: 'Run', pace: 0.9, astride: 1.25, foot: 'paw', shadow: 2.1 },
+  drake: { at: [0, 1.776, -0.082], high: 1.65, run: 'Run', pace: 0.9, astride: 1.25, foot: 'paw', shadow: 2.1 },
+  protodrake: { at: [0, 1.994, -0.278], high: 1.75, run: 'Run', pace: 0.9, astride: 1.25, foot: 'paw', shadow: 2.1 },
+  frostwyrm: { at: [0, 1.398, -0.196], high: 1.65, run: 'Run', pace: 0.9, astride: 1.25, foot: 'paw', shadow: 2.1 },
+  scourgegryphon: { at: [0, 1.382, -0.2], high: 1.45, run: 'Run', pace: 1, astride: 1.15, foot: 'paw', shadow: 1.5 },
+  alar: { at: [0, 2.022, -0.255], high: 1.6, run: 'Run', pace: 0.9, astride: 1.25, foot: 'paw', shadow: 2.1 },
+  bike: { at: [0, 1.09, -0.16], high: 0.85, run: 'Run', pace: 1, astride: 1.15, foot: 'cog', shadow: 1.5 },
+  rocket: { at: [0, 1.62, 0.12], high: 1.25, run: 'Run', pace: 1, astride: 1.15, foot: 'cog', shadow: 1.5 },
+  shark: { at: [0, 1.43, 0.38], high: 1.15, run: 'Run', pace: 1, astride: 1.15, foot: 'cog', shadow: 1.5 },
+  copter: { at: [0, 1.68, 0.03], high: 1.4, run: 'Run', pace: 1, astride: 1.15, foot: 'cog', shadow: 1.5 },
+  carpet: { at: [0, 0.67, -0.1], high: 0.75, run: 'Run', pace: 1, astride: 1.15, crossed: true, foot: 'paw', shadow: 1.5 },
+  broom: { at: [0, 0.93, 0.12], high: 1, run: 'Run', pace: 1, astride: 1.15, foot: 'paw', shadow: 1.5 },
+  mimiron: { at: [0, 2.11, 0.05], high: 2, run: 'Run', pace: 0.9, astride: 1.25, foot: 'cog', shadow: 2.1 },
 };
 /** A swift one stands a little taller. */
 const SWIFT_TALL = 1.08;
@@ -70,7 +67,7 @@ const SEAT = 0.11;
 function tackTexture(t: Tack): THREE.CanvasTexture {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d')!, css = (x: THREE.Color) => `#${x.getHexString()}`;
-  [t.cloth, t.trim, t.leather ?? BROWN, t.metal ?? STEEL, 0x34343c, t.gem ?? 0x5ab0ff, t.fleece ?? 0xe4d6bc, 0x808080].forEach((hex, k) => {
+  [t.cloth, t.trim, t.leather ?? BROWN, t.metal ?? STEEL, 0x34343c, t.gem ?? 0x5ab0ff, t.fleece ?? 0xe4d6bc, t.spare ?? 0x34343c].forEach((hex, k) => {
     const base = new THREE.Color(hex), ramp = g.createLinearGradient(0, 0, 0, 64);
     ramp.addColorStop(0, css(base.clone().lerp(new THREE.Color(0xfff4e0), 0.3))); ramp.addColorStop(0.4, css(base)); ramp.addColorStop(1, css(base.clone().multiplyScalar(0.22)));
     g.fillStyle = ramp; g.fillRect(k * 8, 0, 8, 64);
@@ -85,7 +82,7 @@ const strips = new Map<MountId, THREE.CanvasTexture>();
 type Fire = readonly [bone: string, at: readonly [number, number, number], rise: number, n: number];
 const HOOVES: Fire[] = (['L', 'R'] as const).flatMap((n, i): Fire[] => [[`FF.${n}`, [i ? -0.42 : 0.42, 0.22, 1.42], 0.9, 8], [`FFB.${n}`, [i ? -0.42 : 0.42, 0.22, -1.7], 0.9, 8]]);
 const FIRES: Partial<Record<MountId, Fire[]>> = {
-  felsteed: HOOVES,
+  felsteed: HOOVES, fierywarhorse: HOOVES, headlesshorse: HOOVES, acherus: HOOVES, crimsoncharger: HOOVES,
   dreadsteed: [...HOOVES, ['Head', [0, 4.5, 2.35], 0.9, 4], ['Neck3', [0, 4.4, 2.1], 0.95, 5], ['Neck2', [0, 4.1, 1.8], 0.95, 5], ['Neck1', [0, 3.8, 1.45], 0.85, 5], ['Torso3', [0, 3.5, 1.1], 0.6, 3]],
 };
 /** The mechanostriders' exhausts smoke, a puff at a time: the same table, drawn grey. */
@@ -93,7 +90,11 @@ const PIPES: Fire[] = [['tail', [0, 1.97, -1.15], 0.95, 5], ['tail', [0.38, 1.81
 const BANKS: Fire[] = [1, -1].flatMap((s): Fire[] => [['hips', [0.82 * s, 1.84, -0.95], 1.05, 6], ['hips', [0.77 * s, 1.55, -0.82], 1.05, 4]]);
 const smokeOf = (id: MountId): Fire[] | undefined => mountDef(id).kind !== 'strider' ? undefined : mountDef(id).swift ? BANKS : PIPES;
 interface Tongue { bone: THREE.Object3D; at: THREE.Vector3; rise: number; off: number; pace: number; x: number; z: number }
-export interface Blaze { points: THREE.Points; tongues: Tongue[]; smoke?: boolean }
+export interface Blaze { points: THREE.Points; tongues: Tongue[]; smoke?: boolean; tint?: Tint }
+/** A flame's colour at its foot and at its tip (0 to 1 each); the warlocks' burn yellow to red. */
+type Tint = readonly [foot: readonly [number, number, number], tip: readonly [number, number, number]];
+const EMBER: Tint = [[1, 0.52, 0.12], [1, 0.18, 0]], WITCH: Tint = [[0.62, 0.9, 0.12], [0.15, 0.6, 0.1]], COLD: Tint = [[0.55, 0.8, 1], [0.1, 0.3, 0.9]];
+const TINTS: Partial<Record<MountId, Tint>> = { fierywarhorse: WITCH, headlesshorse: WITCH, acherus: COLD, crimsoncharger: COLD };
 /** How wide a tongue is on a horse you ride (m), and that horse's size (its model's scale): a bigger one's are as much wider. */
 const FLAME = 0.42, RIDDEN = 0.445;
 let flameLook: THREE.PointsMaterial | null = null;
@@ -139,7 +140,7 @@ export function blaze(s: { fig: Figure; speed: number; blaze?: Blaze }, now = pe
     const t = (now * f.pace * (b.smoke ? 0.5 : 1) + f.off) % 1, heat = Math.min(1, t * 6) * (1 - t);
     s.fig.root.worldToLocal(f.bone.localToWorld(flameAt.copy(f.at)));
     p.setXYZ(i, flameAt.x + f.x * (1 - t * 0.5) + Math.sin(now * 5 + i * 1.7) * 0.03 * t, flameAt.y + f.rise * t, flameAt.z + f.z * (1 - t * 0.5) - s.speed * (b.smoke ? 0.09 : 0.035) * t);
-    if (b.smoke) { const grey = 0.08 + 0.2 * t; c.setXYZW(i, grey, grey, grey * 1.04, 0.85 * heat); } else c.setXYZW(i, 1, 0.52 - 0.34 * t, 0.12 * (1 - t), heat);
+    if (b.smoke) { const grey = 0.08 + 0.2 * t; c.setXYZW(i, grey, grey, grey * 1.04, 0.85 * heat); } else { const [f0, f1] = b.tint ?? EMBER; c.setXYZW(i, f0[0] + (f1[0] - f0[0]) * t, f0[1] + (f1[1] - f0[1]) * t, f0[2] + (f1[2] - f0[2]) * t, heat); }
   });
   p.needsUpdate = c.needsUpdate = true;
 }
@@ -149,14 +150,14 @@ export interface Steed { id: MountId; kind: Kind; fig: Figure; seat: { bone: THR
 export const mountReady = (id: MountId) => ready(MOUNT_LOOK[id].model);
 export const requestMount = (id: MountId) => request([MOUNT_LOOK[id].model]);
 export function makeMount(id: MountId): Steed {
-  const def = mountDef(id), look = MOUNT_LOOK[id], kind = KINDS[def.kind], fig = makeFigure(look.model);
+  const def = mountDef(id), look = MOUNT_LOOK[id], kind = KINDS[def.kind], worn = wornBy(id), fig = makeFigure(look.model);
   const k = kind.high * (def.swift ? SWIFT_TALL : 1) / kind.at[1];
   fig.body.scale.multiplyScalar(k); fig.reach *= k;
   let map = strips.get(id); if (!map) strips.set(id, map = tackTexture(look.tack));
   let coat: THREE.SkinnedMesh | null = null;
   fig.body.traverse(o => {
-    const set = /^tack_(plain|epic|both|battle)/.exec(o.name)?.[1]; // (a set in two materials comes in as a group and its parts, named alike)
-    if (set) o.visible = set === 'both' || set === 'battle' ? set === 'both' || id === 'battlestrider' : (set === 'epic') === (!!def.swift && !look.plain);
+    const set = /^tack_([a-z]+)/.exec(o.name)?.[1]; // (a set in two materials comes in as a group and its parts, named alike)
+    if (set) o.visible = set === 'both' || worn.includes(set);
     const m = o as THREE.SkinnedMesh; if (!m.isMesh) return;
     if (!coat && m.isSkinnedMesh && (m.name === 'coat' || m.parent?.name === 'coat')) coat = m;
     const list = (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[];
@@ -180,7 +181,7 @@ export function makeMount(id: MountId): Steed {
       bone = c.skeleton.bones[ix.getComponent(i, top)];
     }
   }
-  const seat = { bone, at: bone.worldToLocal(at) }, fires = FIRES[id], pipes = smokeOf(id), fire = fires ? light(fires, fig, k) : pipes && light(pipes, fig, k, true); overShadow(fig);
+  const seat = { bone, at: bone.worldToLocal(at) }, fires = FIRES[id], pipes = smokeOf(id), fire = fires ? Object.assign(light(fires, fig, k), { tint: TINTS[id] }) : pipes && light(pipes, fig, k, true); overShadow(fig);
   loop(fig, kind.idle ?? 'Idle', 0);
   return { id, kind, fig, seat, speed: 0, blaze: fire };
 }
@@ -221,8 +222,10 @@ export function sit(s: Steed, rider: Figure, root: THREE.Object3D) {
     const thigh = boneOf(rider, `upperleg${end}`), shin = boneOf(rider, `lowerleg${end}`), foot = boneOf(rider, `foot${end}`);
     if (!thigh || !shin || !foot) continue;
     const was = [unheld(thigh), unheld(shin)];
-    way.set(side * Math.sin(s.kind.astride), -Math.cos(s.kind.astride), 0.45); aim(thigh, shin, root);
-    way.set(side * 0.22, -1, -0.12); aim(shin, foot, root);
+    if (s.kind.crossed) way.set(side * 0.7, 0, 0.7); else way.set(side * Math.sin(s.kind.astride), -Math.cos(s.kind.astride), 0.45);
+    aim(thigh, shin, root);
+    if (s.kind.crossed) way.set(-side * 0.85, -0.05, 0.15); else way.set(side * 0.22, -1, -0.12);
+    aim(shin, foot, root);
     [thigh, shin].forEach((b, i) => { b.userData.astride = { was: was[i], now: b.quaternion.clone() } satisfies Held; });
   }
 }

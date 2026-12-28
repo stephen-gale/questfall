@@ -660,8 +660,9 @@ def coat(src, rules):
     out = rgb.copy()
     done = np.zeros(mx.shape, bool)
     for which, stops, gain in rules:
-        m = pick(hsv, **{k: x for k, x in which.items() if k != 'part'}) & ~done
+        m = pick(hsv, **{k: x for k, x in which.items() if k not in ('part', 'where')}) & ~done
         if which.get('part'): m &= part(src, mx.shape)
+        if which.get('where'): m &= which['where'](mx.shape)
         out[m] = ramp(np.clip(hsv[2][m] * gain, 0, 1), stops)
         done |= m
     return Image.fromarray(np.dstack([out, a[..., 3]]).round().astype('uint8')).convert('RGB' if im.mode == 'RGB' else 'RGBA')

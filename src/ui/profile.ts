@@ -149,8 +149,8 @@ export function parseProfile(json: string | null, shared?: Found): Profile {
     if (p.mount) p.mount = mountNow(p.mount) as MountId;
     p.found = foundOf(stored); const all = shared ? together(p.found, shared) : p.found;
     p.mounts = [...new Set([...(p.mounts ?? []).map(mountNow).filter(isMount).filter(id => !mountDef(id).from), ...all.mounts])]; if (early && p.rides && !p.mounts.length) p.mounts = [FIRST_MOUNT];
-    // Paladins and Warlocks learn riding and a mount together (Steve 2026-12-24): whoever had paid for the riding before has the mount.
-    for (const swift of [false, true]) { const own = classMount(p.cls, swift); if (own && (swift ? p.rides && p.swiftRides : p.rides) && !p.mounts.includes(own)) p.mounts.push(own); }
+    // Some classes learn riding and a mount together (Steve 2026-12-24): whoever had paid for the riding before has the mount.
+    for (const swift of [false, true]) { const own = classMount(p as Profile, swift); if (own && (swift ? p.rides && p.swiftRides : p.rides) && !p.mounts.includes(own)) p.mounts.push(own); if (own && p.mounts.includes(own) && isMount(p.mount) && !p.mounts.includes(p.mount) && !!mountDef(p.mount).swift === swift) p.mount = own; } // (a Blood Elf Paladin rode the Humans' till 2026-12-28)
     if (!p.mount || !p.mounts.includes(p.mount) || !canRide(p as Profile, p.mount)) p.mount = p.mounts.find(id => canRide(p as Profile, id));
     // Ranks (2026-12-18): characters from before have every rank of what they'd trained that their level allows.
     p.ranks ??= Object.fromEntries(p.trained.map(id => [id, ranksAt(id, p.level)]));
@@ -347,7 +347,7 @@ export function spend(p: Profile, c: number): boolean {
 const found = (p: Profile) => (p.found ??= { pets: [], mounts: [] });
 /** The companions and mounts that are this character's own doing: found, bought or taught. */
 export const ownPets = (p: Profile): CompanionId[] => found(p).pets;
-export const ownMounts = (p: Profile): MountId[] => (p.mounts ?? []).filter(id => !asRareMounts([id]).length || found(p).mounts.includes(id) || (p.rides && id === classMount(p.cls, false)) || (p.swiftRides && id === classMount(p.cls, true)));
+export const ownMounts = (p: Profile): MountId[] => (p.mounts ?? []).filter(id => !asRareMounts([id]).length || found(p).mounts.includes(id) || (p.rides && id === classMount(p, false)) || (p.swiftRides && id === classMount(p, true)));
 /** A companion found; out with you at once if none is. False if you had it. */
 export function addCompanion(p: Profile, id: CompanionId): boolean {
   if (p.pets?.includes(id)) return false;
@@ -362,15 +362,15 @@ export const canLearnRiding = (p: Profile, swift = false) => p.level >= ridingLe
 /** Whether the trainer has an ability, a rank of one or riding that your level's up to and you can afford. */
 export const canTrain = (p: Profile) => {
   const gold = p.gold ?? 0;
-  return [false, true].some(swift => canLearnRiding(p, swift) && gold >= ridingPrice(p.cls, swift))
+  return [false, true].some(swift => canLearnRiding(p, swift) && gold >= ridingPrice(p, swift))
     || trainable(p).some(r => gold >= trainPrice(r.id, r.rank)) || skillsToBuy(p).some(k => gold >= skillPrice(k.level));
 };
 /** Riding, learnt from the trainer: Apprentice's, then Journeyman's, for the swift mounts. The mounts themselves are the market's (Steve 2026-12-23, as WoW),
- *  but a Paladin's and a Warlock's own come with it (`classMount`), ridden from now on. */
+ *  but a class's own come with it (`classMount`), ridden from now on. */
 export function buyRiding(p: Profile, swift = false): boolean {
-  if (!canLearnRiding(p, swift) || !spend(p, ridingPrice(p.cls, swift))) return false;
+  if (!canLearnRiding(p, swift) || !spend(p, ridingPrice(p, swift))) return false;
   if (swift) p.swiftRides = true; else { p.rides = true; p.mounts ??= []; }
-  const own = classMount(p.cls, swift);
+  const own = classMount(p, swift);
   if (own) { p.mounts = [...new Set([...(p.mounts ?? []), own])]; p.mount = own; }
   p.mount ??= p.mounts?.find(id => canRide(p, id)); // (one found before you could ride it)
   saveProfile(p); return true;

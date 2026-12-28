@@ -1,7 +1,7 @@
 # Shared by the mounts' bodies (mountbodies.py) and their saddles and armour (mounts.py): finding the skin under a point
 # and what bones move it, parts whose corners share several bones, locks of hair, and plates and cloths laid over a body
 # (a grid of rays cast in at it from round an axis, so what's laid there follows every curve and bends with the skin).
-import bpy, bmesh, math
+import bpy, bmesh, math, random
 from mathutils import Vector, Quaternion
 from mathutils.bvhtree import BVHTree
 import elemkit as K
@@ -24,6 +24,9 @@ class Skin:
             far = [bool(without and w and max(w, key=lambda q: q[1])[0].startswith(without)) for w in self.w[base:]]
             faces += [tuple(i + base for i in t.vertices) for t in o.data.loop_triangles if not any(far[i] for i in t.vertices)]
         self.f = faces; self.tree = BVHTree.FromPolygons(self.v, faces)
+    def but(self, off):
+        """The same skin less whatever lies wholly where `off` says: horns and tusks a helm must not climb."""
+        q = object.__new__(Skin); q.v, q.w = self.v, self.w; out = [off(v) for v in q.v]; q.f = [f for f in self.f if not all(out[i] for i in f)]; q.tree = BVHTree.FromPolygons(q.v, q.f); return q
     def blend(self, fi, p):
         acc = {}
         for i in self.f[fi]:
@@ -70,6 +73,7 @@ def path(part, pts, radii, nref, pid, w, flat=1.0, sides=7, g0=0.0, g1=1.0, cap=
             if len(r) > 1: fs.append(tuple(r))
     part.add(vs, fs, pid, gs, ws)
 
+def bezier(a, b, c, d, n=9): return [a * (1 - t) ** 3 + b * 3 * t * (1 - t) ** 2 + c * 3 * t * t * (1 - t) + d * t ** 3 for t in (i / (n - 1) for i in range(n))]
 def curve(base, d, length, curl, n=5):
     d = d.normalized(); return [base + d * (length * t) + curl * (length * t * t) for t in (i / (n - 1) for i in range(n))]
 
@@ -164,3 +168,45 @@ def ram_horn(H, s, t):
     q = min(t, 0.74) / 0.74; a = math.radians(48 + 232 * q); r = 0.8 * (1 - 0.12 * q); out = sm((t - 0.6) / 0.4)
     c = V((0.2 + 0.42 * sm(q / 0.45) + 0.36 * q, 0.38, 0.0)); f = max(0.0, t - 0.74) / 0.26
     return H + V((s * (c.x + 0.5 * out), c.y - math.cos(a) * r - 1.05 * f, c.z + math.sin(a) * r - 0.04 * f + 0.22 * f * f))
+
+CLOTH, TRIM, LEATHER, METAL, DARK, GEM, FLEECE, SPARE = range(8); NCOL = 8   # (the tack's colours, a column each of its strip)
+def lit(part, others, U, skin=None):
+    """The part built, each corner set in its colour's column, as light as it's open to the sky."""
+    vs, fs = (list(skin.v), list(skin.f)) if skin else ([], [])
+    for q in others: b = len(vs); vs += [V(v) for v in q.verts]; fs += [tuple(i + b for i in f) for f in q.faces]
+    tree = BVHTree.FromPolygons(vs, fs); R = random.Random(3); out = [0.0] * len(part.verts); nrm = [V((0, 0, 0)) for _ in part.verts]
+    o = part.build(); me = o.data; me.update()
+    for i, v in enumerate(me.vertices): nrm[i] = v.normal.copy()
+    dirs = [V((R.gauss(0, 1), R.gauss(0, 1), R.gauss(0, 1))).normalized() for _ in range(28)]
+    for i, v in enumerate(me.vertices):
+        n = nrm[i]; hitn = tot = 0
+        for d in dirs:
+            c = d.dot(n)
+            if c <= 0.05: continue
+            tot += c; h = tree.ray_cast(v.co + n * 0.02 * U, d, 0.5 * U)
+            if h[0] is not None: hitn += c * (1 - h[3] / (0.5 * U)) ** 0.5
+        out[i] = 1 - hitn / max(tot, 1e-6)
+    pid, g = [round(a.value) for a in me.attributes['pid'].data], [a.value for a in me.attributes['grad'].data]
+    uv = me.uv_layers.new(name='UVMap'); ups = [0.5 + 0.5 * n.z for n in nrm]
+    own = {}   # (a face is one colour all over: between two columns of the strip lie others)
+    for p in me.polygons: q = [pid[i] for i in p.vertices]; c = max(set(q), key=lambda k: (q.count(k), k not in (TRIM, METAL), k)); own.update((l, c) for l in p.loop_indices)
+    for l in me.loops:
+        i = l.vertex_index; k = clamp(g[i] * (0.35 + 0.65 * out[i]) + 0.1 * (ups[i] - 0.5), 0.03, 0.97); uv.data[l.index].uv = ((own[l.index] + 0.5) / NCOL, k)
+    mats = []
+    for nme, glow in (('mount_tack', 0), ('mount_tack_glow', 1)):
+        m = bpy.data.materials.get(nme)
+        if not m:
+            m = bpy.data.materials.new(nme); m.use_nodes = True; nt = m.node_tree; bs = nt.nodes['Principled BSDF']; bs.inputs['Roughness'].default_value = 0.8; t = nt.nodes.new('ShaderNodeTexImage'); t.image = palette(); t.interpolation = 'Linear'; nt.links.new(t.outputs['Color'], bs.inputs['Base Color'])
+            if glow: nt.links.new(t.outputs['Color'], bs.inputs['Emission Color']); bs.inputs['Emission Strength'].default_value = 1.0
+        mats.append(m); me.materials.append(m)
+    for p in me.polygons: p.material_index = 1 if pid[p.vertices[0]] == GEM else 0
+    K.strip_attrs([o]); return o
+def palette():
+    """Stand-in colours, for the renders (the game paints its own)."""
+    im = bpy.data.images.get('mount_tack')
+    if im: return im
+    cols = [((20, 30, 90), (60, 90, 200)), ((90, 50, 14), (255, 214, 110)), ((44, 24, 14), (176, 110, 64)), ((40, 46, 60), (222, 228, 238)), ((14, 14, 20), (96, 96, 112)), ((60, 160, 255), (200, 240, 255)), ((110, 92, 66), (246, 234, 208)), ((128, 128, 128), (128, 128, 128))]
+    w, h = NCOL * 8, 64; px = []
+    for y in range(h):
+        for x in range(w): a, b = cols[x // 8]; t = y / (h - 1); px += [(a[i] + (b[i] - a[i]) * t) / 255 for i in range(3)] + [1]
+    im = bpy.data.images.new('mount_tack', w, h); im.pixels = px; im.pack(); return im

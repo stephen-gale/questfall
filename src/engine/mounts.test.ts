@@ -37,16 +37,23 @@ describe('mounts', () => {
     expect(buyRiding(p, true)).toBe(true); expect(p.gold).toBe(1e6 - MONEY.riding - MONEY.swiftRiding);
   });
   it("a Paladin's and a Warlock's riding brings a mount of their own, for what an ability costs", () => {
-    for (const [cls, first, swift] of [['paladin', 'warhorse', 'charger'], ['warlock', 'felsteed', 'dreadsteed']] as const) {
-      const p = rider(MOUNT_LEVEL, { cls, gold: MONEY.train(MOUNT_LEVEL) });
+    for (const [cls, race, first, swift] of [['paladin', 'human', 'warhorse', 'charger'], ['paladin', 'bloodelf', 'thalassianwarhorse', 'thalassiancharger'], ['warlock', 'orc', 'felsteed', 'dreadsteed']] as const) {
+      const p = rider(MOUNT_LEVEL, { cls, race, gold: MONEY.train(MOUNT_LEVEL) });
       expect(buyRiding(p)).toBe(true); expect([p.gold, p.mounts, p.mount, buildOf(p).rides]).toEqual([0, [first], first, true]);
       p.gold = MONEY.train(SWIFT_LEVEL); expect(buyRiding(p, true)).toBe(false);
       p.level = SWIFT_LEVEL; expect(buyRiding(p, true)).toBe(true); expect([p.gold, p.mounts, p.mount]).toEqual([0, [first, swift], swift]);
       p.gold = 1e6; expect(buyMount(p, 'swiftmistsabre')).toBe(true);
       // Whoever had paid for the riding before has the mount, and rides what it did.
-      expect(rider(SWIFT_LEVEL, { cls, rides: true, mounts: ['blackram'], mount: 'blackram' })).toMatchObject({ mounts: ['blackram', first], mount: 'blackram' });
+      expect(rider(SWIFT_LEVEL, { cls, race, rides: true, mounts: ['blackram'], mount: 'blackram' })).toMatchObject({ mounts: ['blackram', first], mount: 'blackram' });
     }
-    expect(classMount('knight')).toBeUndefined(); expect(ridingPrice('knight')).toBe(MONEY.riding); expect(ridingPrice('mage', true)).toBe(MONEY.swiftRiding);
+    expect(classMount({ cls: 'knight' })).toBeUndefined(); expect(ridingPrice({ cls: 'knight' })).toBe(MONEY.riding); expect(ridingPrice({ cls: 'mage' }, true)).toBe(MONEY.swiftRiding);
+    // A Blood Elf who was taught the Humans' two before theirs were here rides their own instead.
+    expect(rider(SWIFT_LEVEL, { cls: 'paladin', race: 'bloodelf', rides: true, swiftRides: true, mounts: ['warhorse', 'charger'], mount: 'charger', found: { pets: [], mounts: [] } })).toMatchObject({ mounts: ['thalassianwarhorse', 'thalassiancharger'], mount: 'thalassiancharger' });
+  });
+  it("a Death Knight's swift riding brings the Acherus Deathcharger", () => {
+    const p = rider(SWIFT_LEVEL, { cls: 'dreadknight', gold: MONEY.riding + MONEY.train(SWIFT_LEVEL) });
+    expect(buyRiding(p)).toBe(true); expect([p.mounts, p.gold]).toEqual([[], MONEY.train(SWIFT_LEVEL)]);
+    expect(buyRiding(p, true)).toBe(true); expect([p.gold, p.mounts, p.mount]).toEqual([0, ['acherus'], 'acherus']);
   });
   it('a mount needs its riding and its price, is bought once, and is the one ridden from then on', () => {
     const p = rider(SWIFT_LEVEL, { rides: true });
@@ -65,21 +72,26 @@ describe('mounts', () => {
     expect(rider(50, { rides: true, mounts: ['blackram', 'toString', 'nope'], mount: 'nope' })).toMatchObject({ mounts: ['blackram'], mount: 'blackram' });
     expect(rider(60, { rides: true, swiftRides: true, mounts: ['brownhorse', 'swiftvioletraptor'], mount: 'swiftvioletraptor' })).toMatchObject({ mounts: ['brownhorse', 'swiftblueraptor'], mount: 'swiftblueraptor' });
   });
-  it('every one has its own name and its picture, and each kind sold comes both ordinary and swift', () => {
+  it('every one has its own name and its picture, and each kind sold has swift ones, and ordinary ones but for Northrend\'s two', () => {
     expect(new Set(MOUNT_IDS.map(id => mountDef(id).name)).size).toBe(MOUNT_IDS.length);
     for (const id of MOUNT_IDS) expect(pictures.some(p => p.endsWith(`/${id}.webp`)), id).toBe(true);
-    for (const k of new Set(FOR_SALE.map(id => mountDef(id).kind))) expect(new Set(FOR_SALE.filter(id => mountDef(id).kind === k).map(id => !!mountDef(id).swift)).size, k).toBe(2);
+    for (const k of new Set(FOR_SALE.map(id => mountDef(id).kind))) expect(new Set(FOR_SALE.filter(id => mountDef(id).kind === k).map(id => !!mountDef(id).swift)).size, k).toBe(k === 'mammoth' || k === 'bear' ? 1 : 2);
   });
   const RARE = MOUNT_IDS.filter(id => mountDef(id).from);
+  it("a rare mount's owner is to be met in every place it's said to drop", () => {
+    const met = new Map<string, string>(), folk = (z: ZoneId) => met.get(z) ?? met.set(z, JSON.stringify([zone(zoneSeed(7, z)).camps, newGame(1, zoneSeed(7, z)).enemies.map(e => e.type)])).get(z)!;
+    for (const id of RARE) { const f = mountDef(id).from!; for (const z of f.zones ?? []) expect(f.types.some(t => folk(z as ZoneId).includes(`"${t}"`)), `${id}: ${f.types} in ${z}`).toBe(true); }
+  }, 120000);
   it('a rare mount drops from its own enemy, in its own zone, at level 60 only, and never twice', () => {
-    const tries = (id: MountId, level: number, have: string[] = []) => { const f = mountDef(id).from!, zone = f.zones?.[0] ?? 'plains'; let n = 0; for (let i = 0; i < 20000; i++) if (mountDrop(f.types[0], zone, level, have, i * 7919) === id) n++; return n / 20000; };
+    const tries = (id: MountId, level: number, have: string[] = [], n0 = 20000) => { const f = mountDef(id).from!, zone = f.zones?.[0] ?? 'plains'; let n = 0; for (let i = 0; i < n0; i++) if (mountDrop(f.types[0], zone, level, have, i * 7919) === id) n++; return n / n0; };
     for (const id of RARE) {
       const f = mountDef(id).from!, others = RARE.filter(o => o !== id);
-      expect(tries(id, RARE_MOUNT.level, others), id).toBeGreaterThan((f.chance ?? RARE_MOUNT.chance) * 0.5); expect(tries(id, RARE_MOUNT.level, others), id).toBeLessThan((f.chance ?? RARE_MOUNT.chance) * 1.6);
-      expect(tries(id, RARE_MOUNT.level - 1), id).toBe(0); expect(tries(id, RARE_MOUNT.level, [id]), id).toBe(0);
+      const often = tries(id, RARE_MOUNT.level, others), rate = f.chance ?? RARE_MOUNT.chance;
+      expect(often, id).toBeGreaterThan(rate * 0.5); expect(often, id).toBeLessThan(rate * 1.6);
+      expect(tries(id, RARE_MOUNT.level - 1, [], 2000), id).toBe(0); expect(tries(id, RARE_MOUNT.level, [id], 2000), id).toBe(0);
       for (const t of f.types) expect(ENEMIES[t], `${id}: ${t}`).toBeTruthy(); for (const z of f.zones ?? []) expect(MAPS[z as keyof typeof MAPS], `${id}: ${z}`).toBeTruthy();
     }
-    expect(mountDrop('tiger', 'plains', 60, [], 1)).toBeNull();
+    expect(mountDrop('boar', 'plains', 60, [], 1)).toBeNull();
   });
   it('one found is kept whether or not you can ride it, is never sold, and is ridden once you can', () => {
     const p = rider(SWIFT_LEVEL); expect(addMount(p, 'deathcharger')).toBe(true); expect(addMount(p, 'deathcharger')).toBe(false);

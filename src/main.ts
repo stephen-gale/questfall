@@ -519,7 +519,7 @@ async function start() {
   ];
   /** The next thing a level will bring after `level`: its level and name. */
   /** A riding's name at the trainer: a Paladin's and a Warlock's is the mount it comes with. */
-  const ridingName = (swift: boolean) => { const own = classMount(CLS, swift); return own ? mountDef(own).name : `${swift ? 'Journeyman' : 'Apprentice'} Riding`; };
+  const ridingName = (swift: boolean) => { const own = classMount(profile, swift); return own ? mountDef(own).name : `${swift ? 'Journeyman' : 'Apprentice'} Riding`; };
   const nextLearned = (level: number) => {
     const all = [...[...MY_IDS, ...PASSIVES[CLS]].map(id => ({ level: ABILITIES[id].level, name: NAMES[id] })),
       ...(isRanged(CLS) ? [{ level: QUIVER_LEVEL, name: CLS === 'archer' ? 'Quiver' : 'Off-hand orb' }] : (STYLES_OF[CLS] ?? []).filter(st => st !== 'shield').map(st => ({ level: styleLevel(CLS, st), name: styleName(CLS, st) }))), ...[false, true].map(swift => ({ level: ridingLevel(swift), name: ridingName(swift) })),
@@ -1823,7 +1823,7 @@ async function start() {
     return list.length ? `<details class="own" data-own="${key}"${ownOpen[key] ?? mine ? ' open' : ''}><summary><b>${called[mine ? 0 : 1]}</b><span>${list.length}</span></summary>${grid(list, mine)}</details>` : '';
   }).join('');
   /** Mounts by sort (the ordinary ones, the swift, then the rare ones, never sold), and in each kind by kind. */
-  const MOUNT_SORTS = ['Ordinary', 'Swift', 'Rare'], sortOf = (id: MountId) => mountDef(id).from && !isClassMount(CLS, id) ? 'Rare' : mountDef(id).swift ? 'Swift' : 'Ordinary';
+  const MOUNT_SORTS = ['Ordinary', 'Swift', 'Rare'], sortOf = (id: MountId) => mountDef(id).from && !isClassMount(profile, id) ? 'Rare' : mountDef(id).swift ? 'Swift' : 'Ordinary';
   const inSorts = (ids: readonly MountId[]) => [...ids].sort((a, b) => MOUNT_SORTS.indexOf(sortOf(a)) - MOUNT_SORTS.indexOf(sortOf(b)) || KIND_ORDER.indexOf(mountDef(a).kind) - KIND_ORDER.indexOf(mountDef(b).kind));
   const mountTile = (id: MountId) => { const got = mountsNow().includes(id);
     return `<button class="comp${got ? '' : ' missing'}${got && profile.mount === id ? ' out' : ''}" data-mount="${id}" aria-label="${esc(mountDef(id).name)}${got ? '' : ' (not collected)'}">${mountIcon(id)}</button>`; };
@@ -1833,14 +1833,14 @@ async function start() {
     return list.length ? `<h3 class="mounthead"><b>${sort}</b> <small>${sort === 'Rare' ? `Found at level ${RARE_MOUNT.level}` : `+${pc(mountPace(list[0]))} speed${head(sort === 'Swift')}`}</small></h3><div class="comps">${list.map(mountTile).join('')}</div>` : '';
   }).join('');
   /** The riding a mount needs, if you haven't it. */
-  const ridingFor = (id: MountId) => canRide(profile, id) ? '' : `<p class="what compfrom needs">${isClassMount(CLS, id) ? `Learned at the ${hall().name} from level ${ridingLevel(mountDef(id).swift)}` : `Requires ${ridingName(!!mountDef(id).swift)}`}</p>`;
+  const ridingFor = (id: MountId) => canRide(profile, id) ? '' : `<p class="what compfrom needs">${isClassMount(profile, id) ? `Learned at the ${hall().name} from level ${ridingLevel(mountDef(id).swift)}` : `Requires ${ridingName(!!mountDef(id).swift)}`}</p>`;
   /** Tap one: its picture close to, then Ride it if it's yours, or (at the market) Buy it. */
   const wireMounts = (again: () => void, shop = false) => overlay.querySelectorAll<HTMLElement>('[data-mount]').forEach(el => el.addEventListener('click', () => {
     const id = el.dataset.mount as MountId, got = mountsNow().includes(id), on = profile.mount === id, price = mountPrice(id), gold = profile.gold ?? 0, from = mountDef(id).from;
     const box = tip(el, `<div class="comptip${got || shop ? '' : ' missing'}"><span class="pic">${mountIcon(id)}</span><h3>${esc(mountDef(id).name)}</h3>${from || got ? `<small>+${pc(mountPace(id))} speed</small>` : ''}</div>${
       got ? `${ridingFor(id)}<button class="cgo" ${on || !canRide(profile, id) ? 'disabled' : ''}>${on ? 'Riding' : 'Ride'}</button>`
       : shop ? `<button class="cbuy" ${gold >= price ? '' : 'disabled'}>Buy · ${money(price, gold)}</button>`
-      : `${isClassMount(CLS, id) ? '' : `<p class="what compfrom">${from ? dropsFrom(from) : `Sold at the market for ${money(price)}`}</p>`}${ridingFor(id)}`}`);
+      : `${isClassMount(profile, id) ? '' : `<p class="what compfrom">${from ? dropsFrom(from) : `Sold at the market for ${money(price)}`}</p>`}${ridingFor(id)}`}`);
     sfx.pick();
     box.querySelector('.cgo')?.addEventListener('click', () => { profile.mount = id; saveProfile(profile); state.mount = id; sfx.equip(); again(); });
     box.querySelector('.cbuy')?.addEventListener('click', () => { const first = noMount(); if (!buyMount(profile, id)) return; state.mount = id; state.mounts = [...profile.mounts!]; state.rides = true; sfx.sell(); showBanner(mountDef(id).name, first ? 'Run a moment to mount up' : 'New mount'); again(); });
@@ -2340,7 +2340,7 @@ async function start() {
     $('back').addEventListener('click', () => { overlay.classList.remove('on', 'page'); paused = false; last = performance.now(); setTimeout(keepRun, 0); });
   };
   /** Training (Steve, 2026-12-17): the class's trainer teaches each ability past level 1 once your level's up to it, for
-   *  coins (MONEY.train), and riding: Apprentice's from MOUNT_LEVEL, Journeyman's, for the swift mounts, from SWIFT_LEVEL (ridingPrice; a Paladin's and a Warlock's with a mount of their own, priced as an ability); talents are learnt here too. */
+   *  coins (MONEY.train), and riding: Apprentice's from MOUNT_LEVEL, Journeyman's, for the swift mounts, from SWIFT_LEVEL (ridingPrice; a class's with a mount of its own, priced as an ability); talents are learnt here too. */
   const applyTraining = () => { state.trained = [...(profile.trained ?? [])]; state.skills = [...(profile.skills ?? [])]; state.ranks = { ...profile.ranks }; state.rides = mounted(profile); state.mount = profile.mount; state.mounts = [...(profile.mounts ?? [])]; prev = state; };
   /** The trainer's filter (Steve, 2026-12-18), as WoW's: a drop-down of three ticks, what's ready to train (on at
    *  first), what's still above your level (red) and what you know already (grey). Kept while the game's open. */
@@ -2380,16 +2380,16 @@ async function start() {
     // The fighting styles, slot and demons (Steve 2026-12-21: "nothing auto acquired"), as Riding: one rank each.
     for (const k of skillsFor(profile.cls)) rows.push({ ...skillLook(k.id), n: 1, level: k.level, price: skillPrice(k.level), id: `sk-${k.id}`, st: profile.skills?.includes(k.id) ? 'known' : k.level <= profile.level ? 'avail' : 'unavail' });
     for (const swift of profile.rides ? [false, true] : [false]) {
-      const own = classMount(CLS, swift), level = ridingLevel(swift);
-      rows.push({ icon: own ? mountIcon(own) : gameIcon('riding'), name: ridingName(swift), n: 1, level, price: ridingPrice(CLS, swift), id: swift ? 'swiftriding' : 'riding', st: (swift ? profile.swiftRides : profile.rides) ? 'known' : profile.level >= level ? 'avail' : 'unavail' });
+      const own = classMount(profile, swift), level = ridingLevel(swift);
+      rows.push({ icon: own ? mountIcon(own) : gameIcon('riding'), name: ridingName(swift), n: 1, level, price: ridingPrice(profile, swift), id: swift ? 'swiftriding' : 'riding', st: (swift ? profile.swiftRides : profile.rides) ? 'known' : profile.level >= level ? 'avail' : 'unavail' });
     }
     const order = { avail: 0, unavail: 1, known: 2 };
     const shown = rows.filter(r => f[r.st]).sort((a, b) => order[a.st] - order[b.st] || a.level - b.level);
-    const ready = trainable(profile), buys = skillsToBuy(profile), rides = [false, true].filter(swift => classMount(CLS, swift) && canLearnRiding(profile, swift)), readyCost = rides.reduce((t, swift) => t + ridingPrice(CLS, swift), 0) + ready.reduce((t, r) => t + trainPrice(r.id, r.rank), 0) + buys.reduce((t, k) => t + skillPrice(k.level), 0);
+    const ready = trainable(profile), buys = skillsToBuy(profile), rides = [false, true].filter(swift => classMount(profile, swift) && canLearnRiding(profile, swift)), readyCost = rides.reduce((t, swift) => t + ridingPrice(profile, swift), 0) + ready.reduce((t, r) => t + trainPrice(r.id, r.rank), 0) + buys.reduce((t, k) => t + skillPrice(k.level), 0);
     // What each does (Steve 2026-12-18: "when purchasing an ability it needs to say what it does, and for an upgrade
     // show what extra it does compared to the previous rank, like gear comparisons do"): a new one's line, a new rank's
     // gain over the one before in green; tap the row for the whole tooltip.
-    const classRide = (id: string) => id === 'riding' || id === 'swiftriding' ? classMount(CLS, id === 'swiftriding') : undefined;
+    const classRide = (id: string) => id === 'riding' || id === 'swiftriding' ? classMount(profile, id === 'swiftriding') : undefined;
     const does = (r: Row) => classRide(r.id) ? `+${pc(r.id === 'swiftriding' ? MOUNT.swift : MOUNT.speed)} speed` : r.id === 'riding' ? `Mounts, +${pc(MOUNT.speed)} speed: sold at the market` : r.id === 'swiftriding' ? `Swift mounts, +${pc(MOUNT.swift)} speed: sold at the market` : r.id.startsWith('sk-') ? skillLook(r.id.slice(3)).line
       : r.st !== 'known' && r.n > 1 ? upLine(r.id as AbilityId, r.n)
       : `${LEARN_LINE[r.id] ?? ''}${(d => d ? ` · ${dmgText(d, r.id as AbilityId)}` : '')(abilityFigure(state, r.id as AbilityId, r.n))}`;
@@ -2408,7 +2408,7 @@ async function start() {
       <div class="purse">${money(gold)}</div>
       <div class="tfilter${trainFilterOpen ? ' open' : ''}"><button id="tfilt" class="alt" aria-expanded="${trainFilterOpen}">Filters <span class="caret">▾</span></button>
         <div class="tfmenu">${tick('avail', 'Available')}${tick('unavail', 'Unavailable')}${tick('known', 'Already known')}</div></div>
-      ${ready.length + buys.length + rides.length > 1 ? `<button id="trainall" class="wide" ${ready.some(r => gold >= trainPrice(r.id, r.rank)) || buys.some(k => gold >= skillPrice(k.level)) || rides.some(swift => gold >= ridingPrice(CLS, swift)) ? '' : 'disabled'}>Train all <small>${money(readyCost, gold)}</small></button>` : ''}
+      ${ready.length + buys.length + rides.length > 1 ? `<button id="trainall" class="wide" ${ready.some(r => gold >= trainPrice(r.id, r.rank)) || buys.some(k => gold >= skillPrice(k.level)) || rides.some(swift => gold >= ridingPrice(profile, swift)) ? '' : 'disabled'}>Train all <small>${money(readyCost, gold)}</small></button>` : ''}
       ${shown.length ? shown.map(row).join('') : `<p class="hint">${f.avail && !f.unavail && !f.known ? 'Nothing new to learn just now.' : 'Nothing to show.'}</p>`}
       ${fresh && canArrange() ? '<button id="skills" class="wide alt">Skill loadout</button>' : ''}<button id="back">Back</button>`, true, refresh);
     $('tfilt').addEventListener('click', () => { trainFilterOpen = !trainFilterOpen; trainerScreen(true); });
@@ -2439,7 +2439,7 @@ async function start() {
       for (let r = trainable(profile)[0]; r && trainNext(profile, r.id); r = trainable(profile)[0]) got.push(r.id);
       const bought: string[] = [];
       for (const k of skillsToBuy(profile)) if (buySkill(profile, k.id)) bought.push(k.id);
-      const mounts = [false, true].filter(swift => classMount(CLS, swift) && buyRiding(profile, swift)).map(ridingName); // (a Paladin's or Warlock's: priced as an ability)
+      const mounts = [false, true].filter(swift => classMount(profile, swift) && buyRiding(profile, swift)).map(ridingName); // (a class's own: priced as an ability)
       const n = got.length + bought.length + mounts.length;
       if (!n) return;
       showBanner(n > 1 ? 'Training' : got.length ? NAMES[got[0]] : bought.length ? skillLook(bought[0]).name : mounts[0], n > 1 ? `${n} learned` : got.length ? learnt(got[0]) : 'Learned');

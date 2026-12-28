@@ -8,8 +8,12 @@ import bpy, math, random
 import elemkit as K
 from elemkit import blob
 from mountkit import *
-CLOTH, TRIM, LEATHER, METAL, DARK, GEM, FLEECE = range(7)
-R = random.Random(11)
+CLOTH, TRIM, LEATHER, METAL, DARK, GEM, FLEECE, HIDE = range(8)
+R = random.Random(11); HORNS, LICKS = [], []
+def horns(part):   # (what only the warhorse has, on its armour: the horns, and the cold light under its hooves)
+    for c, fw in LICKS:
+        for k in range(5): a = TAU * (k + 0.5) / 5; d = V((math.cos(a), math.sin(a), 0)); path(part, curve(c + d * 0.29 + Z * 0.02, Z + d * 0.35, 0.26 + 0.1 * R.random(), d * -0.12, 5), [0.03, 0.045, 0.035, 0.02, 0.0], d, GEM, fw, flat=0.4, sides=5, g0=0.75, g1=0.4)
+    for pts in HORNS: ridged(part, pts, 0.135, FLEECE, [('Head', 1.0)], 11, 0.42, 1.0)
 
 def solid(part, name, blobs, pid, w, g=0.5, voxel=0.035, ratio=0.07, res=0.04, smooth=4):
     """Metaballs run into one smooth skin of one colour. blobs: (centre, r, sx, sy, sz[, turn]); w: weights, or f(p); g: a number or f(p)."""
@@ -37,7 +41,7 @@ def bones(rig):
     B_ = [((0, 1.12, 2.88), 0.56, 1.0, 1.0, 0.95), ((0, 0.5, 2.78), 0.5, 1.0, 1.15, 0.9), ((0, -0.2, 2.66), 0.58, 1.0, 1.1, 1.05), ((0, -0.95, 2.68), 0.64, 0.95, 0.95, 1.08), ((0, -1.1, 3.1), 0.34, 0.8, 1.5, 0.8), ((0, -1.55, 2.5), 0.4, 1.0, 0.9, 1.05)]
     B_ += rope((0, -1.35, 2.95), (0, -2.42, 4.05), 0.4, 0.2, 9, 0.62)
     for s in (1, -1): B_ += [((0.33 * s, -1.18, 2.45), 0.42, 0.7, 1.0, 1.35), ((0.35 * s, 1.08, 2.55), 0.5, 0.74, 1.1, 1.25)] + rope((0.42 * s, -1.33, 2.0), (0.42 * s, -1.4, 1.3), 0.22, 0.13) + rope((0.42 * s, 1.08, 2.0), (0.42 * s, 1.8, 1.45), 0.28, 0.14)
-    solid(P, 'hide', B_, DARK, near_bones(trunk), lambda p: 0.55 + 0.2 * sm((p.z - 2.2) / 1.2), ratio=0.055)
+    solid(P, 'hide', B_, HIDE, near_bones(trunk), lambda p: 0.55 + 0.2 * sm((p.z - 2.2) / 1.2), ratio=0.055)
     for y in [-0.9 + 0.3 * i for i in range(6)]:  # (ribs, standing out through it)
         for s in (1, -1):
             pts = [V((s * 0.66 * math.sin(math.radians(a)) * (1 - 0.03 * abs(y)), y + 0.12 * math.sin(math.radians(a)), 2.68 + 0.62 * math.cos(math.radians(a)))) for a in (12, 40, 68, 96, 124, 148)]
@@ -57,7 +61,7 @@ def bones(rig):
         for i in range(8): p = hp(0.46 + 0.07 * i, (0.115 - 0.005 * i) * s, -0.085); path(P, [p, p - UP * 0.09], [0.026, 0.016], X, FLEECE, HW, sides=5, g0=0.95, g1=0.6)
         ln = [V((0.16 * s, -0.02, 0)), V((0.3 * s, 0.06, 0.55)), V((0.5 * s, 0.24, 1.05)), V((0.6 * s, 0.32, 1.5)), V((0.5 * s, 0.24, 1.95))]; b0 = hp(-0.04, 0, 0.2); n = 23   # (the horns: up, out and back, in again at the tips)
         def bz(t): t *= 4; k = min(int(t), 3); u = t - k; g = lambda j: ln[clamp(j, 0, 4)]; a, b, c, d = g(k - 1), g(k), g(k + 1), g(k + 2); return b0 + 0.5 * ((2 * b) + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3)
-        ridged(P, [bz(i / (n - 1)) for i in range(n)], 0.135, FLEECE, HW, 11, 0.42, 1.0)
+        HORNS.append([bz(i / (n - 1)) for i in range(n)])
     for t0, k in ((0.12, 4), (0.55, 3), (0.86, 3)):  # what's left of a mane: lank hanks hanging from the bare bones, gaps between
         for i in range(k):
             for s in (1, -1): c = V((0, -2.3, 4.32)).lerp(V((0, -1.1, 3.45)), t0 + 0.055 * i); lock(P, c + X * s * 0.05, X * s * 0.55 - Z * 0.35, 1.0 + 0.35 * R.random(), 0.12, -Z * 0.75 - X * s * 0.32, DARK, nb(c), nref=X, flat=0.35)
@@ -72,7 +76,7 @@ def bones(rig):
             for k in range(9): a = TAU * k / 9; d = V((math.cos(a), math.sin(a), 0)); lock(P, V((x, (y0 + y1) / 2, 0.98)) + d * 0.09, -Z + d * 0.16, 0.62 + 0.15 * R.random(), 0.11, d * 0.16, LEATHER, w, nref=d)
             c = V((x, yf, 0)); path(P, [c + V((0, 0.03, 0.36)), c + V((0, 0, 0.18)), c + V((0, -0.05, 0))], [0.18, 0.24, 0.31], Y, FLEECE, fw, flat=1.1, sides=12, g0=0.6, g1=0.95)
             for k in range(14): a = TAU * (k + 0.5) / 14; d = V((math.cos(a), math.sin(a), 0)); lock(P, V((x, yf + 0.04, 0.72)) + d * 0.08, -Z + d * 0.42, 0.5 + 0.16 * R.random(), 0.1, d * 0.06, DARK, fw, nref=d)
-            for k in range(5): a = TAU * (k + 0.5) / 5; d = V((math.cos(a), math.sin(a), 0)); path(P, curve(c + d * 0.29 + Z * 0.02, Z + d * 0.35, 0.26 + 0.1 * R.random(), d * -0.12, 5), [0.03, 0.045, 0.035, 0.02, 0.0], d, GEM, fw, flat=0.4, sides=5, g0=0.75, g1=0.4)
+            LICKS.append((c, fw))
     head = (H, HF, UP, HS); return P, head
 
 def tank(rig):

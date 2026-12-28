@@ -18,10 +18,10 @@ export const asRareMounts = (ids: unknown): MountId[] => [...new Set(each(ids).m
 export const together = (...all: Found[]): Found => ({ pets: [...new Set(all.flatMap(f => f.pets))], mounts: [...new Set(all.flatMap(f => f.mounts))] });
 
 /** A character as stored, as much of it as matters here. */
-interface Raw { cls?: ClassId; level?: number; pets?: unknown; mounts?: unknown; found?: { pets?: unknown; mounts?: unknown } }
+interface Raw { cls?: ClassId; race?: string; level?: number; pets?: unknown; mounts?: unknown; found?: { pets?: unknown; mounts?: unknown } }
 /** What a stored character found; one from before that was kept (2026-12-26), all it had but its class's own mounts. */
 export const foundOf = (c: Raw): Found => c.found ? { pets: asPets(c.found.pets), mounts: asRareMounts(c.found.mounts) }
-  : { pets: asPets(c.pets), mounts: asRareMounts(c.mounts).filter(id => !isClassMount(c.cls, id)) };
+  : { pets: asPets(c.pets), mounts: asRareMounts(c.mounts).filter(id => !isClassMount(c, id)) };
 
 const CHARACTER = 'laststand-character', STATS = 'laststand-stats', ROSTER = 'laststand-roster';
 /** The shared lists there were till 2026-12-26, which didn't say who had found what (GitHub's older saves have them still). */
@@ -70,7 +70,7 @@ export function settleFinds() {
     const killed = (k: Kept, types: readonly string[]) => types.some(t => k.kills[t]);
     share('pets', pool.pets, k => asPets(k.raw.pets), (k, id) => killed(k, COMPANIONS[id].types));
     // (A class's own mount counts as found only if it was among those shared.)
-    share('mounts', pool.mounts, k => asRareMounts(k.raw.mounts).filter(id => !isClassMount(k.raw.cls, id) || pool.mounts.includes(id)),
+    share('mounts', pool.mounts, k => asRareMounts(k.raw.mounts).filter(id => !isClassMount(k.raw, id) || pool.mounts.includes(id)),
       (k, id) => (k.raw.level ?? 1) >= RARE_MOUNT.level && killed(k, mountDef(id).from!.types));
     keep(finds);
     for (const k of Object.values(POOL_KEYS)) localStorage.removeItem(k);

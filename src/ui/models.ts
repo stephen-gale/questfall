@@ -110,9 +110,20 @@ type TrollKey = 'icetroll' | 'icetrollhexer' | 'troll' | 'trollaxe' | 'trollhexe
 /** The mounts (scripts/blender/mounts.py): a model a kind, its other coats the same with its atlas swapped. Fetched only
  *  when one's ridden or looked at (src/ui/mounts.ts), never with the rest. */
 const MOUNT_COATS = {
-  horse: ['chestnut', 'black', 'palomino', 'white', 'pinto'], ram: ['grey', 'brown', 'black', 'frost', 'war', 'storm', 'dun'], sabre: ['night', 'frost', 'spotted', 'mist', 'storm', 'snow', 'war', 'winter'],
-  wolf: ['timber', 'brown', 'silver', 'black'], raptor: ['violet', 'green', 'turquoise', 'red', 'olive', 'orange', 'black', 'moss'], strider: ['blue', 'green', 'bare', 'lime', 'white', 'yellow', 'black'],
-  charger: [], fel: ['dread'], bones: [], kodo: [], tank: [], // (the rare ones' own)
+  horse: ['chestnut', 'black', 'palomino', 'white', 'pinto', 'dark', 'ash'], ram: ['grey', 'brown', 'black', 'frost', 'war', 'storm', 'dun', 'iron', 'violet', 'brewfest', 'rose'],
+  sabre: ['night', 'frost', 'spotted', 'mist', 'storm', 'snow', 'war', 'winter', 'dawn', 'darnassus', 'moon', 'ghost', 'ancient', 'black', 'sand', 'leopard', 'tawny', 'golden'],
+  wolf: ['timber', 'brown', 'silver', 'black', 'city', 'burgundy', 'warsong', 'red'],
+  raptor: ['violet', 'green', 'turquoise', 'red', 'olive', 'orange', 'black', 'moss', 'venom', 'darkspear', 'royal', 'ivory'],
+  strider: ['blue', 'green', 'bare', 'lime', 'white', 'yellow', 'black', 'city', 'turbo', 'icy', 'cream', 'purple', 'redblue', 'fluorescent'], charger: ['dark', 'pale', 'tan', 'slate'], fel: ['dread'], bones: [],
+  kodo: ['brown', 'gray', 'white', 'greatbrown', 'greatgray', 'greatwhite', 'bluff', 'golden', 'ale', 'green', 'teal'], tank: [],
+  hawkstrider: ['blue', 'black', 'purple', 'green', 'magenta', 'pink', 'white', 'silver', 'red', 'sunreaver'],
+  elekk: ['brown', 'gray', 'purple', 'blue', 'green', 'olive', 'war', 'exodar', 'red'], dreadhorse: ['acherus', 'fiery', 'crimson', 'horseman'], scourgegryphon: [], ravenlord: [],
+  warbear: [], talbuk: ['cobalt', 'silver', 'tan', 'white', 'warwhite', 'dark'], mammoth: ['wooly', 'ice', 'black'], bear: ['brown', 'black', 'white', 'blizzard', 'battle'], zhevra: ['quel', 'zebra'],
+  gryphon: ['ebon', 'snowy'], wyvern: ['blue', 'green'], netherray: ['green', 'purple', 'red', 'silver', 'blue'], netherdrake: ['onyx', 'azure', 'cobalt', 'purple', 'veridian', 'violet'],
+  drake: ['bronze', 'azure', 'blue', 'red', 'black', 'twilight', 'albino', 'onyxian'], protodrake: ['blue', 'red', 'black', 'green', 'violet', 'plagued', 'timelost', 'ironbound', 'rusted'],
+  hippogryph: ['cenarion', 'argent', 'silver', 'blazing'], dragonhawk: ['red', 'blue', 'sunreaver', 'black'], alar: [], mimiron: [], invincible: ['invincible'],
+  frostwyrm: ['icebound', 'bloodbathed', 'deadly', 'furious', 'relentless', 'wrathful'], broom: [], rocket: [], rooster: [], shark: [], celestial: ['celestial'], rhino: ['white'], bike: [],
+  copter: [], carpet: [], turtle: ['sea'], // (scripts/mounts/coats.py paints them)
 } as const;
 type Coats = typeof MOUNT_COATS;
 export type MountKey = { [K in keyof Coats]: `mount_${K}` | `mount_${K}_${Coats[K][number]}` }[keyof Coats];
@@ -120,7 +131,7 @@ export type MountKey = { [K in keyof Coats]: `mount_${K}` | `mount_${K}_${Coats[
 const PET_COATS = { crimsonsnake: 'snake', dunmoroghcub: 'bear', mulgorehatchling: 'strider', durotarscorpion: 'scorpid', hornedowl: 'owl', sproutling: 'treant', razormaw: 'baby_hatchling', leaping: 'baby_hatchling', deviate: 'baby_hatchling', darting: 'baby_hatchling', razzashi: 'baby_hatchling', ravasaur: 'baby_hatchling', gundrak: 'baby_hatchling', worgpup: 'worg', smoulderweb: 'spider', smoky: 'gnomebot', strandcrawler: 'crab', cobra: 'serpent', murky: 'murloc', spectraltiger: 'tiger', protowhelp: 'protodrake', windridercub: 'wyvern', hippogryph: 'hippogryph' } as const;
 type PetKey = `pet_${keyof typeof PET_COATS}`;
 const PET_TINTS = Object.fromEntries(Object.entries(PET_COATS).map(([k, from]) => [`pet_${k}`, { from: from as ModelKey, tex: `pet-${k}`, ...(k === 'spectraltiger' ? { ghost: true } : {}) }]));
-const MOUNT_TINTS = Object.fromEntries(Object.entries(MOUNT_COATS).flatMap(([k, coats]) => coats.map(c => [`mount_${k}_${c}`, { from: `mount_${k}` as ModelKey, tex: `mount-${k}-${c}`, only: k === 'fel' ? undefined : 'coat' }])));
+const MOUNT_TINTS = Object.fromEntries(Object.entries(MOUNT_COATS).flatMap(([k, coats]) => coats.map(c => [`mount_${k}_${c}`, { from: `mount_${k}` as ModelKey, tex: `mount-${k}-${c}`, only: k === 'fel' ? undefined : 'coat', ...(c === 'ghost' || c === 'celestial' ? { ghost: true } : {}) }])));
 const TINTS: Partial<Record<ModelKey, { from: ModelKey; tex?: string; ghost?: boolean; only?: string; mane?: number; kit?: number }>> = {
   ...PET_TINTS, ...MOUNT_TINTS, // (`ghost`: drawn a little see-through; `kit`: the colour of its parts that aren't on its atlas, a hydra's sails; `only`: just the part of that name re-coloured)
   gronnpriest: { from: 'ogremage', tex: 'g-gronnpriest' }, // (scripts/guardian_tints.py)
