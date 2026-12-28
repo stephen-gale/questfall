@@ -327,9 +327,9 @@ export const OUT_DRESS: Partial<Record<ZoneId, Dress>> = {
     rooms: [
       [['The Pumping Deck'], { set: [['pump', 5, 5, 1, 1, 'any']], second: 'edge', walls: 'ab', by: [['pump', 0.08], ['net', 0.1]] }],
       [['The Purifying Pools'], { set: [['shroom', 4, 4, 1, 1, 'any']], walls: 'ba', by: [['shroom', 0.24], ['coral', 0.1]] }],
-      [['The South Platforms', 'The North Platforms', 'The Drowned Rail'], { walls: 'aab', by: [['fish', 0.14], ['net', 0.1]] }],
-      [['The West Platform', 'The East Platform'], { second: 'edge', walls: 'ac', by: [['urn', 0.16], ['coral', 0.1]] }],
-      [['The Broken Bridge', "The Lurker's Pool"], { walls: 'bab', by: [['coral', 0.2], ['fish', 0.12]] }],
+      [['The South Platforms', 'The North Platforms', 'The Drowned Rail'], { kin: 'deck', walls: 'aab', by: [['fish', 0.14], ['net', 0.1]] }],
+      [['The West Platform', 'The East Platform'], { kin: 'deck', second: 'edge', walls: 'ac', by: [['urn', 0.16], ['coral', 0.1]] }],
+      [['The Broken Bridge', "The Lurker's Pool"], { kin: 'deck', walls: 'bab', by: [['coral', 0.2], ['fish', 0.12]] }],
       [["The Blind Man's Cell"], { second: 'edge', walls: 'cb', by: [['cage', 0.16], ['urn', 0.06]] }],
       [["The Tidelord's Hall", 'Coilfang Throne'], { second: 'edge', walls: 'acc', by: [['urn', 0.18], ['coral', 0.08]] }],
       [["Tidewalker's Tunnels"], { set: [['fish', 4, 4, 1, 1, 'any']], walls: 'bb', by: [['net', 0.18], ['fish', 0.14]] }],

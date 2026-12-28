@@ -2958,9 +2958,9 @@ export class View {
   /** A zone's lava (its solid pools that aren't deep water): dark crust on a glowing melt (water.ts), lighting the ground
    *  round it (light.ts); Felwood's is jadefire, the same in fel green. */
   private buildLava(c: Cave) {
-    const molten = new Set([...c.lava].filter(k => !c.deep.has(k)));
+    const molten = new Set([...c.lava, ...(c.overLava ?? [])].filter(k => !c.deep.has(k)));
     if (!molten.size) return;
-    const fel = c.kind === 'felwood' || c.zone === 'shadowmoon'; // (and Shadowmoon's)
+    const fel = c.kind === 'felwood' || c.zone === 'shadowmoon' || c.zone === 'naxxramas'; // (and Shadowmoon's, and Naxxramas's river of slime)
     this.caveBits.add(wetSheet('lava', molten, new Set(), { shallow: fel ? 0x34d014 : 0xff4a08, deep: fel ? 0xc0ff50 : 0xffb838, glow: 0, bank: fel ? 0x0a140a : 0x1a0e0c, glint: 0, foam: 0, murk: 1 }, 0.05, 2));
     this.lava.lay(molten, fel ? 0x34d014 : 0xff4a08, fel ? 0xc0ff50 : 0xffc040, fel ? 0x50ff30 : 0xff7a28);
     for (const cell of molten) { const [cx, cz] = cell.split(',').map(Number); if (cx % 3 || cz % 3) continue; this.poolLamps.push({ x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL, r: 11, colour: fel ? 0x50ff30 : 0xff6a28, kind: 'fire' }); }

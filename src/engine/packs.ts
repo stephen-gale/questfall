@@ -2,7 +2,7 @@
 // run but risk pulling too many mobs, or clear them out as they go"). `standInWay` puts packs on the way in to him as the zone's
 // made, where too few stand by it; `sparePacks` leaves out those that are too many.
 import { guardianIn } from './guardians';
-import { MAPS } from './maps';
+import { alongOf, MAPS } from './maps';
 import { route } from './nav';
 import { inTown } from './town';
 import { PASSIVE, PLAYER, RIFT } from './tuning';
@@ -17,6 +17,8 @@ const apart = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.z - b.z);
 const roomy = (z: Zone, p: Vec, r: number) => standable(z, p) && Array.from({ length: 8 }, (_, k) => k * Math.PI / 4).every(a => standable(z, { x: p.x + Math.sin(a) * r, z: p.z + Math.cos(a) * r }));
 /** By the tents at the way in, where nothing touches you: a pack there gives up the moment you hit it. */
 const byTents = (z: Zone, p: Vec) => !!z.town && inTown(z.town, p, RIFT.clear);
+/** On a bridge, or at its foot: they wait past it. */
+const onBridge = (z: Zone, p: Vec) => !!z.bridges?.some(b => { const { t, s } = alongOf(b, p.x, p.z); return Math.abs(t) < b.long / 2 + 4 && Math.abs(s) < b.wide + 4; });
 /** A pack that fights you. */
 const pack = (c: CampDef) => !c.boss && c.enemies.some(t => !PASSIVE.includes(t));
 /** One of the small camps set where WoW has them (`bands`): never moved, nor left out while others can be. */
@@ -94,7 +96,7 @@ export function standInWay(z: Zone) {
   for (let k = 1; k < way.length; k++) {
     const p = way[k];
     run = z.camps.some(c => pack(c) && apart(c, p) < RIFT.beside) ? 0 : run + apart(p, way[k - 1]);
-    if (run < RIFT.bare || apart(p, way[0]) < RIFT.clear + 3 || apart(p, room) < RIFT.clear || z.camps.some(c => c.boss && apart(c, p) < RIFT.clear) || byTents(z, p) || !roomy(z, p, 1.6)) continue;
+    if (run < RIFT.bare || apart(p, way[0]) < RIFT.clear + 3 || apart(p, room) < RIFT.clear || z.camps.some(c => c.boss && apart(c, p) < RIFT.clear) || byTents(z, p) || onBridge(z, p) || !roomy(z, p, 1.6)) continue;
     const from = z.camps.filter(c => pack(c) && !own(z, c) && !moved.has(c) && !beside(way, c) && !c.enemies.some(e => BY_WATER.includes(e))).sort((a, b) => apart(a, p) - apart(b, p))[0];
     if (!from) return;
     from.x = p.x; from.z = p.z; from.was = from.area; delete from.area; moved.add(from); run = 0; // (no longer one of its area's)

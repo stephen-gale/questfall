@@ -53,3 +53,5 @@ At anchor: Wild Shore (two pirate ships), Lost Rigger Cove (one).
 
 **Left out:** Rut'theran Village, Feathermoon's island, Fenris Isle and the Echo Isles (not on our maps); Caer Darrow, Vengeance Landing, Kaskala and Garrosh's Landing (no open water there on ours); Westfall's Longshore (a strip of sea too narrow for a ship);
 Brightwater Lake, Valorwind Lake, Lake Nazferiti, the Thondroril River, Misty Reed Strand and Southridge Beach (WoW has no dock there: ours were guesses). Darnassus's, Stormwind's and other cities' harbours are the cities' own.
+
+**Dungeons:** Old Hillsbrad Foothills has Southshore's dock (46.5, 125). The Deadmines had its harbour and ship already.

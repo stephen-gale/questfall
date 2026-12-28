@@ -370,13 +370,13 @@ def multishot():
     l = solid(glaive, '#ff80e0', zoom=1.05, at=(0, -.04), spin=28, tilt=(0, 0)); p.dim(blur(l.a, .05), .5); outline(p, l, '#ff70d0', 9, .9); p.lay(l, shadow=0); return p
 
 @icon
-def sting():  # (a scorpion's tail: Steve liked it, 2026-12-15)
-    p = Pic('#4a9a1c', '#0c2406', seed=16); p.add(smoke('#70d020', 5, k=.8)); m = stuff('#a8641c', .9, 20, 'brush', dark='#3a1604'); c = curve([(.2, -1.15, 0), (.78, -.55, 0), (.72, .3, 0), (.1, .66, 0), (-.34, .34, .1)], 8)
-    def tail(q):
-        d = None
-        for i in range(7): r = .27 - .018 * i; e = join(ball(q, (c[i] + c[i + 1]) / 2, r), ball(q, c[i] * .75 + c[i + 1] * .25, r * .92), .03); d = e if d is None else np.minimum(d, e)
-        return [(d, m), (join(ball(q, (-.38, .2, .12), (.23, .27, .22)), horn(q, [(-.42, .06, .14), (-.62, -.1, .16), (-.72, -.36, .16)], .15, .008, 8), .08), stuff('#4a2410', 1.0, 24, 'brush'))]
-    p.lay(solid(tail, '#c0ff60', zoom=.98, at=(-.02, 0)), halo='#60d020', halok=.7); drops(p, [(-.73, -.62, .13), (-.6, -.02 - .9, .07)], '#58d818', '#f0ffc0'); return p
+def sting():
+    p = Pic('#2c2824', '#040404', seed=16, glow=(.2, -.2)); p.add(streaks('#8c8074', 135, 6, .55)); m = stuff('#b4b2ac', 1.2, 26, 'metal', dark='#2a2724', edge=1.2, amount=1.4)
+    H = [(0, 1.14), (.36, .02), (.27, -.2), (.13, -.5), (-.13, -.5), (-.27, -.2), (-.36, .02)]; I = [(0, .62), (.17, .02), (.09, -.18), (-.09, -.18), (-.17, .02)]
+    def head(q): return [(cut(plate(q, H, .13, .55), plate(q - V(0, 0, .14), I, .07, .3), .01), m), (plate(q, I, .085, .8), stuff('#8c867c', 1.0, 26, 'metal', dark='#2a2622')), (rod(q, (0, -.36, 0), (0, -.72, 0), .13, .115), stuff('#b8b4ac', 1.3, 30, 'metal')), (rod(q, (0, -.6, 0), (0, -2.2, 0), .1), stuff('#a8641c', .4, 12, 'wood'))]
+    l = solid(head, '#fff4e0', zoom=1.12, at=(.1, -.1), spin=45, tilt=(0, 14)); p.dim(blur(l.a, .09), .8); p.lay(l, shadow=.8)
+    k = np.clip(((X + .8) * .6 - (Y - .8) * 1.15) / 1.68, 0, 1); d = np.hypot(X + .8 - .6 * k, Y - .8 + 1.15 * k); p.add(rgb('#ffffff') * (np.exp(-(d / .028) ** 2) * 1.1 + np.exp(-d / .06) * .3)[..., None])  # (its honed edge, catching the light)
+    return p
 
 @icon
 def trap(): return frostfield(19)

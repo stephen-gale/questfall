@@ -7,8 +7,9 @@ import re, sys
 
 WOOD = set('''LIFTW LOGY HHW THW FORW FORD SIGNW ANCD ANCW APFRAME BARKB BEARD BEARW BOGW DMAWP DOCKW FANGD FANGW FORDW GATET GATEW GLOOMW GWOOD HALFW HWOOD INNW LOGD LOGEND LOGW MAULW
 MAWWOOD MUDW NCAP NTIMB NWOOD OLDWOOD PLANK RATWOOD ROWET ROWEW RUSTW SHEDW SLATS SMOKE SPEARD SPEARF SPEARW STAKEW STRATW SWWOOD THATCHN TIMBER
-TIMBER_D TOTEMW VDARK VENTW VOLD VOLW VORDIN VRWOOD VWOOD'''.split())
-STONE = set('VSTONE GREYB GREYB_D RELD RELR'.split())
+SPIREW SPIREW_D TIMBER_D TOTEMW VDARK VENTW VOLD VOLW VORDIN VRWOOD VWOOD'''.split())
+STONE = set('AMANI AMANIP VSTONE GREYB GREYB_D RELD RELR'.split())
+WORN = set('CF_COPPER CF_COPPER_D CF_OLIVE CF_RUST CF_RUST_L CF_RUST_D'.split())  # (Coilfang's plate and pipe: mottled as rock is, where plain's streaks looked like planks)
 GUESS = set('''ARKMOSS FERNL GARL HAKMOSS LARISM LEAFH MOSSF MOSSY OLIVEF STATG SWLEAF VINEL IVYT RUBYG SHADEF VORDM RELM RELM2 RELMD RELMD2 VOID PANE
 SPOREV GRAPE LEAF BUSH'''.split())
 BARK = set('VORD GREYBARK PALEBARK WTRUNK IRONT PILLB'.split())  # (trunks big enough to be scenery: `Paint`s, but wood)
@@ -38,6 +39,7 @@ def matters():
                 a = b = None  # (as a block, as a lump)
                 if name in WOOD | BARK: a = 'wood'
                 elif name in STONE: a = 'stone'
+                elif name in WORN: a = 'rock'
                 elif GREENS.search(name): continue
                 elif WOODY.search(name): a = 'wood'
                 elif CLOTHY.search(name): a = 'plain'

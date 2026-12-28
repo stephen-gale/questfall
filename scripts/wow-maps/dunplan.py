@@ -26,7 +26,7 @@ def loadd():
         if t[0] in'-+x':
             D_[{'-':'cut','+':'add','x':'hole'}[t[0]]].append(patch(l.split()[1:],mv));continue
         if t[0]=='|':D_['wall'].append([mv(p) for p in l.split()[1:]]);continue
-        if t[0] in'=,~!':D_['paint'].append((t[0],)+patch(l.split()[1:],mv));continue
+        if t[0] in'=,~!v.':D_['paint'].append((t[0],)+patch(l.split()[1:],mv));continue
         if t[0]=='camp':D_['camp']=mv(t[1]);D_['on'].append((fl,)+D_['camp'])
         elif t[0]=='boss':D_['boss']=mv(t[1])
         elif t[0]=='b':D_.setdefault('bosses',[]).append((t[2],)+mv(t[1])) # (a raid's boss, in his own room)

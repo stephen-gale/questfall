@@ -1,11 +1,11 @@
 """Each dungeon's and raid's floor as its own WoW map draws it, traced -> traces/<key>.png (a pixel's value: 0 rock, 1 floor, 2 paved, 3 soft
-ground, 4 shallows, 5 lava), which dun.py lays out in place of dungeons.txt's plain rectangles and ellipses (those then only say
+ground, 4 shallows, 5 lava, 6 deep water), which dun.py lays out in place of dungeons.txt's plain rectangles and ellipses (those then only say
 which room is which). In dungeons.txt, under a dungeon:
     - <r|o> x,y,a,b[,turn]    not floor, though the map shows it (a roof, a picture's label)
     + <r|o> x,y,a,b[,turn]    floor the tracing missed
     + <breadth> x,y x,y ...  floor along a way; + p x,y x,y ... a patch by its corners (- too)
     x ...                     cut out last of all, through what `+` and the rooms add (on parchment `-` only clears what the map shows, before those)
-    = / , / ~ / ! <r|o> ...   paved, soft ground (grass or earth inside built halls), shallows, lava, where it's floor
+    = / , / ~ / ! / v / . <r|o> ...   paved, soft ground (grass or earth inside built halls), shallows, lava, deep water, plain floor again, where it's floor (each over the ones before it)
     | x,y x,y ...             a wall along those points, through what the tracing ran together
     ink <word ...>            how to read this map (`lava`: its orange is lava; `water`: its blue is shallows; `grass`: its green is soft;
                               `keep`: the small holes are pillars, not labels; `wide <n>`: look so far (%) round the rooms; `plain`: no tracing, only `+`; `drawn`: no tracing, the rooms and ways as written, `+` and `-`; `tight`: the parchment itself leaks in, so take less; `pale <n>`: floor is what's lighter than n and its rocks aren't)
@@ -92,9 +92,9 @@ def trace(k):
     if 'grass' in ink:C[(M>0)&(h_>28)&(h_<75)&(s_>70)]=3
     if 'water' in ink:C[(M>0)&(h_>88)&(h_<125)&(s_>90)]=4
     if 'lava' in ink:C[(M>0)&(h_<20)&(s_>190)&(v_>170)]=5
-    for c,s,a in d['paint']:C[fill(d,o,sh,[(s,a)])&(M>0)]={'=':2,',':3,'~':4,'!':5}[c]
+    for c,s,a in d['paint']:C[fill(d,o,sh,[(s,a)])&(M>0)]={'=':2,',':3,'~':4,'!':5,'v':6,'.':1}[c]
     cv2.imwrite(TR+k+'.png',C);os.makedirs(SHOW,exist_ok=True)
-    v=im.copy();COL={2:(200,120,255),3:(80,220,80),4:(255,160,60),5:(0,90,255)}
+    v=im.copy();COL={2:(200,120,255),3:(80,220,80),4:(255,160,60),5:(0,90,255),6:(120,60,0)}
     for i,c in COL.items():v[C==i]=(v[C==i]*.45+np.array(c)*.55).astype(np.uint8)
     v=cv2.resize(v,None,fx=2,fy=2);cs,_=cv2.findContours(cv2.resize(M,None,fx=2,fy=2,interpolation=cv2.INTER_NEAREST),cv2.RETR_CCOMP,cv2.CHAIN_APPROX_NONE);cv2.drawContours(v,cs,-1,(255,255,0),2)
     for r in d['rooms']:

@@ -108,7 +108,7 @@ export class MiniMap {
       // The roads (Steve 2026-12-18: "Shows paths on zone map"): earth-brown, lighter than dark ground, darker than pale.
       if (d.road) { g.fillStyle = roadOn(c.open); for (const k of d.road) { if (d.water.has(k) && !d.deck?.has(k)) continue; const [cx, cz] = k.split(',').map(Number), [px, py] = at(cx * CELL, cz * CELL); g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5); } }
       // (Deep water, and lava.)
-      for (const k of d.lava) { const [cx, cz] = k.split(',').map(Number), [px, py] = at(cx * CELL, cz * CELL); g.fillStyle = d.deep.has(k) ? '#2a6a88' : d.kind === 'felwood' || d.zone === 'shadowmoon' ? '#5cc83a' : '#d8601e'; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5); }
+      for (const k of d.lava) { const [cx, cz] = k.split(',').map(Number), [px, py] = at(cx * CELL, cz * CELL); g.fillStyle = d.deep.has(k) ? '#2a6a88' : d.kind === 'felwood' || d.zone === 'shadowmoon' || d.zone === 'naxxramas' ? '#5cc83a' : '#d8601e'; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5); }
     }
     // The town, walled (Orgrimmar: its valleys, the rock dark between them).
     const t = z.town;

@@ -68,7 +68,7 @@ const DROP = 12, LEDGE = 0.55;
 
 /** The cells that have ground: the halls', and any lava's or water's with the bank round it. */
 function footing(c: Cave) {
-  const out = new Set(c.open);
+  const out = new Set(c.open); for (const k of c.overDrop ?? []) out.delete(k);
   for (const s of [c.lava, c.water]) for (const k of s) { const [x, z] = k.split(',').map(Number); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) out.add(`${x + i},${z + j}`); }
   return out;
 }

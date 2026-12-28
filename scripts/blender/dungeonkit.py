@@ -510,7 +510,8 @@ class DKit(Kit):
                 X, Y = np.ogrid[:g.shape[0], :g.shape[1]]; left &= np.hypot(X - i[0], Y - i[1]) * cell > r + 0.12
         return out, reach
     def finish(self, out_dir):
-        b, reach = self.solids(); path = self.export(out_dir)
+        # (`solid`: a long thing's own circles, [x, z, r], where one big one would stand out past its sides.)
+        b, reach = self.solids(); b = getattr(self, 'solid', b); path = self.export(out_dir)
         json.dump(dict(r=round(reach, 1), b=b, l=self.lights), open(path[:-4] + '.json', 'w'))
 
 def inlays():
