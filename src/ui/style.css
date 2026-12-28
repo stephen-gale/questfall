@@ -388,8 +388,14 @@ body.firstmove:not(.menu) #ghost { display: block; }
 #frames { position: fixed; left: var(--pad); right: var(--pad); top: 0; display: flex; align-items: flex-start; gap: 10px; pointer-events: none; z-index: 2; will-change: transform; }
 body.menu #frames { display: none; }
 #pframe { display: flex; flex-direction: column; align-items: flex-start; width: 122px; }
-/* A dark plate behind each frame's name and bars, tucked under its portrait (Steve 2026-12-26: "add darker plate but not bigger bars"). */
-#vitals, #target .info { width: 100%; display: grid; gap: 2px; margin-top: -4px; padding: 10px 5px 5px; border-radius: 5px; background: linear-gradient(#0d0c10e0, #0d0c10b8); box-shadow: 0 2px 8px #0008, inset 0 0 0 1px #ffffff1c; }
+/* A soft shade behind each frame's name and bars (Steve 2026-12-28: "a bit more subtle so it's not a dark box"): darkest by
+   the portrait's side, thinning toward the middle of the screen, with no edge anywhere. The target's is mirrored. */
+#vitals, #target .info { position: relative; isolation: isolate; width: 100%; display: grid; gap: 2px; margin-top: -4px; padding: 10px 5px 5px; }
+#vitals::before, #target .info::before { content: ''; position: absolute; z-index: -1; inset: -6px -10px -8px -12px; pointer-events: none;
+  background: linear-gradient(90deg, #0d0c10a8, #0d0c1080 45%, #0d0c1000);
+  -webkit-mask: linear-gradient(90deg, #0000, #000 18px), linear-gradient(#0000, #000 16px calc(100% - 16px), #0000); -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, #0000, #000 18px), linear-gradient(#0000, #000 16px calc(100% - 16px), #0000); mask-composite: intersect; }
+#target .info::before { transform: scaleX(-1); inset: -6px -12px -8px -10px; }
 #vitals .nm, #target .info > span { font: 12px var(--title); color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: var(--outline), 0 0 6px #000; }
 #vitals .hp { height: 14px; }
 #vitals .hp span { font-size: 10px; }
