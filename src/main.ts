@@ -2182,10 +2182,10 @@ async function start() {
   /** Whether something's opened at the Meeting Stone since you last looked. */
   const stoneFresh = () => stepsOpen(state.level, state.recent, SIDE) > (profile.stoneOpen ?? 0);
   /** The rare elites slain: by this character, or by any while finds are shared. */
-  const raresSlain = () => (SHARED.on ? getAccountStats() : getStats()).rares;
+  const raresSlain = () => (SHARED.on ? getAccountStats() : getStats()).rares, villainsSlain = () => (SHARED.on ? getAccountStats() : getStats()).villains;
   /** What's been done and found, for what's left in a dungeon. */
-  const foundNow = (): Found => ({ cls: profile.cls, recent: state.recent, kills: getStats().kills, rares: raresSlain(), pets: profile.pets, mounts: profile.mounts, piece: gotPiece });
-  const LEFT_NAMES = { bosses: ['Boss', 'Bosses'], places: ['Place', 'Places'], rares: ['Rare elite', 'Rare elites'], pets: ['Companion', 'Companions'], mounts: ['Mount', 'Mounts'] };
+  const foundNow = (): Found => ({ cls: profile.cls, recent: state.recent, kills: getStats().kills, rares: raresSlain(), villains: villainsSlain(), pets: profile.pets, mounts: profile.mounts, piece: gotPiece });
+  const LEFT_NAMES = { bosses: ['Boss', 'Bosses'], places: ['Place', 'Places'], villains: ['Villain', 'Villains'], rares: ['Rare elite', 'Rare elites'], pets: ['Companion', 'Companions'], mounts: ['Mount', 'Mounts'] };
   /** What's left somewhere, a line a kind (a set has a line of its own). */
   const leftLines = (all: Tally[]) => all.map(t => t.kind === 'set' ? '' : `<p${t.got >= t.of ? ' class="full"' : ''}>${LEFT_NAMES[t.kind][t.of === 1 ? 0 : 1]}<b>${t.got} / ${t.of}</b></p>`).join('');
   /** The Meeting Stone's filters (Steve 2026-12-24: "a filters button. In there are 2 checkboxes - show unavailable and show completed"): what's

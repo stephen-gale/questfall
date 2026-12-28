@@ -10,6 +10,7 @@ import { MAPS, hasQuests, isRift } from '../engine/maps';
 import { ROAD, roadOf } from '../engine/rifts';
 import { offLimits } from '../engine/maps/pact';
 import { GUARDIANS, GUARDIAN_IDS, guardianIn } from '../engine/guardians';
+import { ZONE_VILLAINS } from '../engine/villains';
 import { ZONE_RARES } from '../engine/rares';
 import { ARMOUR_SLOTS, CLASSES, SETS, epicItem, type Item } from '../engine/loot';
 import { COMPANION_IDS } from '../engine/companions';
@@ -82,7 +83,7 @@ describe('achievements', () => {
   it('can each be earned: a character with everything has them all', () => {
     const much = 1e11, all = (ks: readonly string[]) => Object.fromEntries(ks.map(k => [k, much]));
     const stats = { ...emptyStats(), ...Object.fromEntries(['enemiesDefeated', 'bossesSlain', 'crits', 'damageDealt', 'itemsFound', 'dodges', 'campsCleared', 'quests', 'blues', 'discovered', 'dungeons', 'chests', 'coin', 'epics', 'boards', 'interrupts', 'furies', 'bigHit', 'atOnce', 'bestStreak'].map(k => [k, much])),
-      kills: all(Object.keys(ENEMY_NAMES)), questZones: all(ZONES.filter(hasQuests)), riftZones: all(ROAD.map(st => st.id)), cleanZones: all(ZONES.filter(isRift)), explored: all(ZONES), rares: all(Object.values(ZONE_RARES).flat().map(r => r.name)), classes: all(CLASSES) };
+      kills: all(Object.keys(ENEMY_NAMES)), questZones: all(ZONES.filter(hasQuests)), riftZones: all(ROAD.map(st => st.id)), cleanZones: all(ZONES.filter(isRift)), explored: all(ZONES), rares: all(Object.values(ZONE_RARES).flat().map(r => r.name)), villains: all(Object.values(ZONE_VILLAINS).flat().map(v => v.name)), classes: all(CLASSES) };
     const worn = Object.fromEntries(ARMOUR_SLOTS.map((sl, i) => [sl, epicItem('knight', sl as Item['kind'], i, 3)]));
     const p: Progress = { stats, account: stats, level: 60, worn, bags: 99, rides: true, swiftRides: true, pets: [...COMPANION_IDS], mounts: [...MOUNT_IDS], looks: SETS.flatMap((_, t) => ARMOUR_SLOTS.map(sl => `${sl}:t${t}`)),
       reps: Object.fromEntries(repsOf('alliance').map(id => [id, REP_MAX])) };
