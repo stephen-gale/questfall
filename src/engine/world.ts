@@ -640,17 +640,17 @@ function biomeZone(seed: number, kind: WildKind): Zone {
       });
     }
   });
-  // WoW's named villains (Steve 2026-12-28; villains.ts), each alone on his own spot, or the nearest open ground you can walk to: clear of
+  // WoW's named villains (Steve 2026-12-28; villains.ts), each alone on his own spot, or the nearest open ground you can walk to (a murloc the nearest shore): clear of
   // everyone else if there's room, else among them. After all the rest, and by no random numbers.
   const reached = villainsIn(kind, side).length ? footing(cave, town.flight.land) : null;
   for (const v of villainsIn(kind, side)) {
-    const cx = L.box.cx0 + Math.floor(v.at[0]), cz = L.box.cz0 + Math.floor(v.at[1]), wet = cave.water.has(`${cx},${cz}`), near: { x: number; z: number; d: number }[] = [];
-    for (let i = -VILLAIN.reach; i <= VILLAIN.reach; i++) for (let j = -VILLAIN.reach; j <= VILLAIN.reach; j++) {
+    const cx = L.box.cx0 + Math.floor(v.at[0]), cz = L.box.cz0 + Math.floor(v.at[1]), wet = cave.water.has(`${cx},${cz}`), near: { x: number; z: number; d: number }[] = [], byWater = BY_WATER.includes(v.type), reach = byWater ? BAND.shore : VILLAIN.reach;
+    for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
       const k = `${cx + i},${cz + j}`, p = { x: (cx + i + 0.5) * CELL, z: (cz + j + 0.5) * CELL };
-      if (reached!.has(k) && free(p, k)) near.push({ ...p, d: Math.hypot(i, j) + (cave.water.has(k) === wet ? 0 : BAND.wet) });
+      if (reached!.has(k) && free(p, k) && (!byWater || shore.has(k))) near.push({ ...p, d: Math.hypot(i, j) + (cave.water.has(k) === wet ? 0 : BAND.wet) });
     }
     near.sort((a, b) => a.d - b.d);
-    const p = VILLAIN.gaps.map(([gap, most]) => near.find(p => p.d <= most && spread.every(c => !within(c.x - p.x, c.z - p.z, c.who ? VILLAIN.apart : gap)))).find(Boolean) ?? near[0];
+    const off = byWater ? near[0]?.d ?? 0 : 0, p = VILLAIN.gaps.map(([gap, most]) => near.find(p => p.d - off <= most && spread.every(c => !within(c.x - p.x, c.z - p.z, c.who ? VILLAIN.apart : gap)))).find(Boolean) ?? near[0];
     if (p) spread.push({ id: spread.length + 1, x: p.x, z: p.z, enemies: [v.type], tier: 1, cave: true, who: v.name });
   }
   const wayside = map.dungeon ? layByHand(kind, cave, siteCells, siteClear) : layWayside(kind, cave, [town, ...(rival ? [rival] : [])], [{ ...lair, r: 30 }, ...marks.map(m => ({ x: m.x, z: m.z, r: m.r + 9 })), ...spread.map(c => ({ x: c.x, z: c.z, r: YARD.camp }))], siteCells, siteClear);

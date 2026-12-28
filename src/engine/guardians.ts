@@ -26,7 +26,7 @@ export type GuardianMove = { name: string; look: MoveLook } & (
   | { kind: 'charge'; every: number; time: number; from: number; hit: number }
   | { kind: 'bolt'; every: number; time: number; hit: number; shot: NonNullable<EnemyDef['ranged']>['shot']; speed: number }
   | { kind: 'heal'; every: number; time: number; below: number; share: number }
-  | { kind: 'call'; at: number[]; type: EnemyType; n: number }
+  | { kind: 'call'; at: number[]; type: EnemyType; n: number; as?: string }
   | { kind: 'enrage'; below: number; hit: number });
 /** What a move is made of: how the UI colours it. */
 export type MoveLook = 'earth' | 'frost' | 'fire' | 'storm' | 'venom' | 'blood' | 'water';

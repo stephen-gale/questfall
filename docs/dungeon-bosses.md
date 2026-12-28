@@ -194,3 +194,64 @@ Left out: The Lost Dwarves: Baelog, Eric and Olaf fight only the Horde, and are 
 | Hazzas | Azure Drake | The Chamber of the Dreamers | Acid Breath, Wing Flap |
 | Avatar of Hakkar | Cloud Serpent | The Hall of Serpents | Cause Insanity, Lash, Curse of Tongues |
 | Shade of Eranikus (the last) | The Ember Wyrm | the lair | War Stomp, Acid Breath, Thrash |
+
+### Blackrock Depths
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| High Interrogator Gerstahn | Shadow Council Warlock | The Detention Block | Shadow Word: Pain, Psychic Scream, Mana Burn |
+| Gorosh the Dervish | Blackrock Grunt | The Ring of Law | Whirlwind, Mortal Strike, Bloodlust |
+| Grizzle | Drakkari Earthshaker | The Ring of Law | Ground Tremor, Cleave, Frenzy |
+| Eviscerator | Nightbane Worgen | The Ring of Law | Vicious Rend, Shadow Bolt |
+| Ok'thor the Breaker | Boulderfist Magus | The Ring of Law | Arcane Explosion, Arcane Bolt |
+| Anub'shiah | Crypt Fiend | The Ring of Law | Shadow Bolt, Enveloping Web, Curse of Weakness |
+| Hedrum the Creeper | Green Recluse | The Ring of Law | Baneful Poison, Web Explosion |
+| Pyromancer Loregrain | Grimtotem Geomancer | The Shrine of Thaurissan | Molten Blast, Flame Shock |
+| Lord Incendius | Burning Exile | The Black Anvil | Fire Storm, Fiery Burst, Mighty Blow |
+| Warder Stilgiss | Dark Iron Geologist | The Vault | Frostbolt, Frost Nova |
+| Lord Roccor | Rock Elemental | The Dark Iron Highway | Ground Tremor, Flame Shock, Earth Shock |
+| Houndmaster Grebmar | Dark Iron Dwarf | The Dark Iron Highway | Demoralizing Shout, Pummel, Bloodlust |
+| General Angerforge | Dark Iron Dwarf | The Domicile | Sundering Strike, Hamstring, Call for Help, Enrage |
+| Fineous Darkvire | Dark Iron Dwarf | Fineous's Works | Holy Strike, Kick, Holy Light |
+| Phalanx | War Golem | The Grim Guzzler | Thunderclap, Mighty Blow, Fireball Volley |
+| Ribbly Screwspigot | Venture Co. Laborer | The Grim Guzzler | Gouge, Hamstring |
+| Plugger Spazzring | Venture Co. Laborer | The Grim Guzzler | Shadow Bolt, Immolate, Curse of Tongues |
+| Hurley Blackbreath | Dark Iron Dwarf | The Grim Guzzler | Flame Breath, Strike, Drunken Rage |
+| Doom'rel | Dark Iron Geologist | The Summoners' Tomb | Shadow Bolt Volley, Immolate, Curse of Weakness |
+| Golem Lord Argelmach | Dark Iron Geologist | The Mold Foundry | Chain Lightning, Lightning Shield, Shock |
+| Bael'Gar | Molten Giant | The Lava Causeway | Magma Splash, Summon Spawn of Bael'Gar, Slam |
+| Ambassador Flamelash | Flamewaker Protector | The Molten Bridge | Fire Blast, Burning Spirits |
+| Magmus | Molten Giant | The Lyceum | War Stomp, Fiery Burst |
+| Emperor Dagran Thaurissan (the last) | Dark Iron Dwarf | the lair | Hand of Thaurissan, Hammerfall, Avatar of Flame |
+
+Left out: The rest of the Seven: Anger'rel, Dope'rel, Gloom'rel, Hate'rel, Seeth'rel and Vile'rel rise one after another in one fight, which Doom'rel ends
+
+Left out: Princess Moira Bronzebeard: she heals the Emperor in his own fight, and the Alliance is there to save her
+
+Left out: Verek and Watchman Doomgrip: a hound and a guard in the Vault, not bosses of their own
+
+### Lower Blackrock Spire
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Highlord Omokk | Boulderfist Brute | The Lower Stores | War Stomp, Knock Away, Enrage |
+| Shadow Hunter Vosh'gajin | Bloodscalp Witch Doctor | Hearthsinger's Court | Hex, Cleave, Curse of Blood |
+| War Master Voone | Bloodscalp Headhunter | War Master's Hall | Throw Axe, Mortal Strike, Cleave, Snap Kick |
+| Mother Smolderweb | Green Recluse | Mother Smolderweb's Nest | Crystallize, Mother's Milk, Summon Spire Spiderling |
+| Urok Doomhowl | Boulderfist Brute | Urok's Doom | Intimidating Roar, Rend, Strike |
+| Quartermaster Zigris | Blackrock Grunt | Quartermaster's Hold | Shoot, Stun Bomb, Drink Healing Potion |
+| Halycon | Worg | Halycon's Kennels | Rend, Thrash |
+| Gizrul the Slavener | Worg | Gizrul's Den | Fatal Bite, Infected Bite, Enrage |
+| Overlord Wyrmthalak (the last) | Green Scalebane | the lair | Sweeping Slam, Frenzy, The Overlord's Defense |
+
+### Upper Blackrock Spire
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Pyroguard Emberseer | Burning Exile | Emberseer's Altar | Fire Nova, Pyroblast, Flame Buffet |
+| Solakar Flamewreath | Green Scalebane | The Rookery | War Stomp, Hatch Eggs, Strike |
+| Goraluk Anvilcrack | Blackrock Grunt | Goraluk's Forge | Backhand, Head Crack, Strike |
+| Warchief Rend Blackhand | Blackrock Grunt | The Blackrock Stadium | Whirlwind, Mortal Strike, Cleave, Enrage |
+| Gyth | Azure Drake | The Blackrock Stadium | Corrosive Acid, Freeze, Flame Breath |
+| The Beast | Core Hound | The Beast's Lair | Flamebreak, Berserker Charge, Fireball, Terrifying Roar |
+| General Drakkisath (the last) | Black Dragonspawn | the lair | Flamestrike, Conflagration, Rage |
