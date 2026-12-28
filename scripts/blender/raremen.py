@@ -145,12 +145,24 @@ def trollish(m, up=0.8): m.ball(m.hp(0, 0, 0), (0.001, 0.001, 0.001), HEAD, 'hea
 def _(m):      # Veyzhak the Cannibal: pale green, a tall red crest, planks for shoulders, a string of teeth, two bloodied cleavers
     crest(m, 0.44, 13, 0.08); [plank(m, s, x) for s, x in SIDES]; [m.tg((m.front(0.05 * i, m.CH.z + 0.0 - 0.09 * (1 - (i / 4) ** 2)) or m.CH) + V((0, -0.03, 0)), (0.05 * i, -0.2, -1), 0.1, 0.034, BONE, 'chest', rings=3) for i in range(-4, 5)]; cord(m, [(m.front(0.05 * i, m.CH.z - 0.09 * (1 - (i / 4) ** 2)) or m.CH) + V((0, -0.025, 0)) for i in range(-4, 5)], 0.02, STRAP, 'chest', n=17, sides=5)
     m.belt(0.03, 0.09, BONE, th=0.035); [wraps(m, f'lowerarm.{x}', 0.35, 0.95, 5, STRAP) for s, x in SIDES]; [wraps(m, f'lowerleg.{x}', 0.1, 0.8, 5, STRAP) for s, x in SIDES]; beard(m, 0.17, HEAD, 0.05); cleaver(m, 'r'); cleaver(m, 'l')
-def plank(m, s, x):
-    u = bh(f'upperarm.{x}'); slab(m, [(u.x + a * s, u.z + c) for a, c in ((-0.16, 0.24), (-0.08, 0.32), (0.34, 0.02), (0.3, -0.09), (0.08, 0.04))][::s], u.y - 0.2, u.y + 0.2, WOOD, 'chest', 0.95); [cord(m, [u + V(((-0.12) * s, y, 0.3)), u + V((0.33 * s, y, -0.0))], 0.01, STRAP, 'chest', n=4, sides=4) for y in (-0.07, 0.07)]
-    [feather(m, u + V((0.27 * s, 0.1 * j, -0.05)), (0.5 * s, 0.2 * j, -1), 0.24, 'chest', 0.09) for j in (-1, 0, 1)]
+BOARD = V((0.62, 0, -0.78)).normalized()      # (which way his shoulder boards slope, on his left)
+def plank(m, s, x):      # a box of weathered boards over each shoulder, steep, its sides planked too, bound at both ends
+    u = bh(f'upperarm.{x}'); d, n = V((BOARD.x * s, 0, BOARD.z)), V((-BOARD.z * s, 0, BOARD.x)); c = u + n * 0.02 + d * 0.03
+    def board(y0, y1, a0, a1, o0, o1):
+        q = [c + d * a + n * o + V((0, y, 0)) for a in (a0, a1) for o, y in ((o0, y0), (o0, y1), (o1, y1), (o1, y0))]; f = [(0, 1, 2, 3), (7, 6, 5, 4)] + [(k, 4 + k, 4 + (k + 1) % 4, (k + 1) % 4) for k in range(4)]
+        m.bits.add(q, f if s < 0 else [t[::-1] for t in f], WOOD, [0.75, 0.75, 1, 1] * 2, 'chest')
+    for i, (a, e) in enumerate(((-0.24, 0.3), (-0.27, 0.27), (-0.23, 0.31))): board(-0.21 + 0.142 * i, -0.075 + 0.142 * i, a, e, 0.09, 0.16)
+    for y in (-0.21, 0.175): board(y, y + 0.035, -0.22, 0.26, -0.08, 0.09)
+    for a in (-0.15, 0.18): board(-0.225, 0.225, a, a + 0.045, 0.155, 0.18)
+    [feather(m, u + V((0.2 * s, 0.1 * j, -0.17)), (0.5 * s, 0.2 * j, -1), 0.24, 'chest', 0.09) for j in (-1, 0, 1)]
+def grained(b):      # old grey-green boards: grain along the slope, darker streaks, a knot, a dark notch cut in each
+    u = bh('upperarm.l'); t = (b.ax - u.x) * BOARD.x + (b.z - u.z) * BOARD.z; o = (b.ax - u.x) * -BOARD.z + (b.z - u.z) * BOARD.x; y = b.y - u.y; w = np.where(np.abs(y) > 0.2, o, y) + 0.012 * np.sin(t * 17 + y * 9)
+    k = 0.5 + 0.5 * np.sin(w * 150 + 2.2 * np.sin(t * 6 + w * 21)); g = 0.5 + 0.5 * np.sin(w * 61 + 1.7 * np.sin(t * 9)); c = mix(rgb(150, 140, 86), rgb(204, 194, 132), g); c = mix(c, rgb(92, 82, 44), ss(0.35, 0.05, k) * 0.75)
+    knot = np.hypot((t + 0.09) / 1.5, w - 0.06); c = mix(c, rgb(84, 70, 38), ss(0.03, 0.018, knot) * 0.8); c = mix(c, rgb(70, 62, 36), np.maximum(ss(0.24, 0.3, t), ss(-0.2, -0.27, t)) * 0.6)
+    notch = (np.abs(y) < 0.075 * (1 - (t - 0.04) / 0.12)) & (t > 0.04) & (t < 0.16) & (o > 0.1); return np.where(notch[...], rgb(34, 28, 20), c * (0.72 + 0.28 * b.occ))
 TORN = banded(((90, 54, 24), (150, 100, 56), (200, 156, 106)), ((56, 70, 40), (110, 128, 84)), 14.0)
-BLOODY = lambda b: mix(MT(b, (96, 116, 116), (222, 238, 234)), rgb(110, 14, 14), ss(0.55, 0.8, np.sin(b.x * 21 + b.y * 17) * np.cos(b.z * 19 + b.y * 8) + 0.25) * 0.85)
-man('veyzhak', 'troll', 'knight', _, (None, None, TORN, None), bare=True, barefoot=True, light=(1.0, 0.9, 0.4), dye=dict(skin=((56, 78, 40), (196, 216, 156)), hair=((90, 6, 10), (240, 60, 60))), HAIR=((84, 4, 8), (176, 14, 22), (240, 74, 74)), WOOD=((64, 60, 36), (134, 130, 88), (190, 188, 140)), FEATHER=((20, 60, 56), (64, 120, 110), (140, 190, 176)), STRAP=((22, 28, 40), (58, 70, 92), (104, 118, 140)), SASH=((70, 54, 16), (140, 116, 48), (194, 170, 98)), METAL=BLOODY, BONE=((130, 134, 96), (214, 218, 176), (250, 252, 226)), last=lambda b, m, w: np.where(((b.ax > 0.1) & (b.ax < 0.2) & (b.z > m.HP.z + 0.05) & (b.z < m.HD.z)), cloth(b, ((60, 8, 10), (130, 24, 26), (180, 70, 60))), w))
+BLOODY = lambda b: mix(MT(b, (96, 116, 116), (222, 238, 234)), rgb(96, 12, 12), ss(0.25, 0.75, 0.5 * np.sin(b.x * 43 + 3 * np.sin(b.z * 31 + b.y * 13)) + 0.5 * np.sin(b.y * 57 + 3 * np.sin(b.x * 23 + b.z * 17)) + 0.35 * np.sin(b.z * 120 + b.x * 60)) * 0.9)
+man('veyzhak', 'troll', 'knight', _, (None, None, TORN, None), bare=True, barefoot=True, light=(1.0, 0.9, 0.4), dye=dict(skin=((56, 78, 40), (196, 216, 156)), hair=((90, 6, 10), (240, 60, 60))), HAIR=((84, 4, 8), (176, 14, 22), (240, 74, 74)), WOOD=grained, FEATHER=((20, 60, 56), (64, 120, 110), (140, 190, 176)), STRAP=((22, 28, 40), (58, 70, 92), (104, 118, 140)), SASH=((70, 54, 16), (140, 116, 48), (194, 170, 98)), METAL=BLOODY, BONE=((130, 134, 96), (214, 218, 176), (250, 252, 226)), last=lambda b, m, w: np.where(((b.ax > 0.1) & (b.ax < 0.2) & (b.z > m.HP.z + 0.05) & (b.z < m.HD.z)), cloth(b, ((60, 8, 10), (130, 24, 26), (180, 70, 60))), w))
 ZEK = lambda b: mix(cloth(b, ((14, 12, 16), (40, 36, 44), (82, 76, 88))), cloth(b, ((90, 6, 10), (178, 18, 24), (236, 76, 70))), ss(0.55, 0.75, np.sin(b.ax * 26 + 2 * np.sin(b.z * 14))))
 def _(m):      # Zekkis: a bone-pale yellow-green dead troll, a red crest, black leathers slashed in red, one great shoulder of bone and quills, a long bone spear
     crest(m, 0.46, 13, 0.08); vest(m, VEST); m.belt(0.02, 0.09, SASH, th=0.045); [m.tg((m.front(0.05 * i, m.CH.z - 0.02 - 0.05 * (1 - (i / 3) ** 2)) or m.CH) + V((0, -0.05, 0)), (0.08 * i, -0.3, -0.8), 0.09, 0.04, BONE, 'chest', rings=3) for i in range(-3, 4)]

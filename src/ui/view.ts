@@ -407,8 +407,6 @@ const GUARD_MODELS: Record<GarrisonType, ModelKey> = {
   guarddraenei: 'auchenai', priestdraenei: 'auchenaipriest', guardorc: 'guardorc', shamanorc: 'shamanorc', guardtroll: 'troll', axetroll: 'trollaxe', guardtauren: 'guardtauren', shamantauren: 'shamantauren', guarddeathless: 'guarddeathless', brewerdeathless: 'plaguebrewer',
   guardbloodelf: 'bloodelf', magebloodelf: 'bloodelfcaster',
 };
-/** The rares whose hooves burn, as the Felsteed's do. */
-const BURNING = new Set(['Shleipnarr']);
 /** Its own name, if it has colours of its own under it: a rare elite's or a villain's. */
 export const ownName = (e: Enemy) => e.rare ?? e.named;
 /** The model an enemy is drawn with, and how tall if not its own height. (`rare`: a rare
@@ -1692,7 +1690,7 @@ export class View {
       // (Half of each kind stand about in the library's idle and half in their own, and half fall its way: by id, so a
       // mob keeps its ways while in sight.)
       idle: CLIPS[shape].idle === 'Idle' && e.id % 2 ? has(fig, 'UAL_Idle', 'Idle') : CLIPS[shape].idle,
-      death: (e.id >> 1) % 2 ? has(fig, 'UAL_Death', CLIPS[shape].death) : CLIPS[shape].death, blows: 0, hits: 0, atk: null, gait: gaitOf(shape), pace: 0, lift: 0, footing: fig.body.position.y, roarT: 9, blaze: BURNING.has(e.rare ?? '') ? burning(fig) : undefined };
+      death: (e.id >> 1) % 2 ? has(fig, 'UAL_Death', CLIPS[shape].death) : CLIPS[shape].death, blows: 0, hits: 0, atk: null, gait: gaitOf(shape), pace: 0, lift: 0, footing: fig.body.position.y, roarT: 9, blaze: burning(fig, e.rare) };
     this.enemies.set(e.id, v);
     return v;
   }
