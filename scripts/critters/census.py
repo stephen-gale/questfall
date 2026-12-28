@@ -8,6 +8,8 @@ H=os.path.dirname(os.path.abspath(__file__))+'/';W=os.environ.get('CRITTERS','/t
 R=json.load(open(W+'crit.json'))['R'];XY=json.load(open(W+'spots.json'));FIT=json.load(open(W+'fit.json'));G=json.load(open(W+'ground.json'))
 ID=dict(stormwind='kingsreach',orgrimmar='orgrimar');CITY=['stormwind','ironforge','darnassus','exodar','thunderbluff','undercity','silvermoon','shattrath','dalaran','orgrimmar']
 LATER={l.split(':')[0]:[x.strip() for x in l.split(':')[1].split(',')] for l in open(H+'later.txt') if l[0] not in '#\n'}
+# WoW files most as critters; a few harmless ones it files as beasts, and those count too (Snowshoe Hare). Not: beasts that fight back (Vale Moth is one of our mobs), stabled mounts and pack mules, what only
+# comes on a holiday or for a quest (elekks, wolpertingers, Black Cat), and the Deeprun Tram's and Arathi Basin's, which ours has not.
 # One of a kind, or not a small beast on the ground.
 OUT={'School of Fish':'fish: wildlife.ts','Rainbow Trout':'fish: wildlife.ts','Parrot':'a bird: wildlife.ts','Sholazar Tickbird':'a bird: wildlife.ts','Rook':'a bird: wildlife.ts','Corvax':'a bird: wildlife.ts','Ragnarose':'a bird: wildlife.ts',
  'Belfry Bat':'only when the bell of Brill tolls','Glyx Brewright':'a Goblin trader, wrongly listed','Krakle\'s Thermometer':'a thing, not a beast','Sagan':'a pet dragonhawk indoors','Soot':'a pet dog in his kennel','Fang':'a pet wolf','Dog':'one dog, no picture found','Nibbles':'a pet, no picture found','Blood Parasite':'a worm of the Crimson Hall, no picture found'}
@@ -57,7 +59,7 @@ if __name__=='__main__':
     def row(k,label,sp,add,n0,late,why):
         T.append('\n@%s'%k+(' (all but its first few came after Wrath)' if late and late!=['-'] and k[:3]!='ahn' else ''))
         if not sp and not add:T.append('none: '+why)
-        for n in sorted(set(n0)|set(sp)|set(add),key=lambda n:-n0.get(n,0)):
+        for n in sorted(set(n0)|set(sp)|set(add),key=lambda n:(-n0.get(n,0),n)):
             if n in OUT and n not in add:T.append(f'- {n} {n0[n]}: {OUT[n]}');continue
             if n not in sp and n not in add:T.append(f'- {n} {n0[n]}: a neighbour\'s, over the border');continue
             T.append(f'= {n} {n0.get(n,0)}: {len(sp.get(n,[]))} + {add.get(n,0)}');tot[n]+=len(sp.get(n,[]))+add.get(n,0)
