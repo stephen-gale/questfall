@@ -79,8 +79,8 @@ describe('the mounts found are shared, not those bought', () => {
     const bea = loadProfile(); expect(bea.mounts).toEqual(['deathcharger']); expect(bea.mount).toBeUndefined(); expect(addMount(bea, 'deathcharger')).toBe(false);
     Object.assign(bea, { level: 60, gold: 1e6 }); expect(buyRiding(bea)).toBe(true); expect(bea.mount).toBeUndefined();
     expect(buyRiding(bea, true)).toBe(true); expect(bea.mount).toBe('deathcharger');
-    expect(buyMount(bea, 'timberwolf')).toBe(true); expect(ownMounts(bea)).toEqual(['timberwolf']);
-    deleteCharacter(ann); expect(loadProfile()).toMatchObject({ mounts: ['timberwolf'], mount: 'timberwolf' });
+    expect(buyMount(bea, 'pinto')).toBe(true); expect(ownMounts(bea)).toEqual(['pinto']);
+    deleteCharacter(ann); expect(loadProfile()).toMatchObject({ mounts: ['pinto'], mount: 'pinto' });
   });
   it('a mount its class taught stays its own', () => {
     store('laststand-character', { ...rider({ rides: false, swiftRides: false, mounts: [] }), cls: 'paladin' }); const p = loadProfile();

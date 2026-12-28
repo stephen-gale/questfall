@@ -53,6 +53,8 @@ the titans' halls to the Explorers (the Sons of Hodir for the Horde), the Cullin
 | The Sha'tar | The Sha'tar | gold barbed sun, light crystal cluster (#5c2678) | The Mechanar, The Botanica, The Arcatraz, Tempest Keep | the same |
 | Keepers of Time | Keepers of Time | gold ring, gold dragon head (#8e5410) | Old Hillsbrad Foothills, The Black Morass, The Culling of Stratholme | the same |
 | The Scale of the Sands | The Scale of the Sands | gold ouroboros, light sands of time (#76521a) | Hyjal Summit | the same |
+| Sha'tari Skyguard (beside another's) | Sha'tari Skyguard | teal manta ray, gold winged emblem (#8a3a14) | Terokkar Forest, Blade's Edge Mountains | the same |
+| Wintersaber Trainers (beside another's) | Wintersaber Trainers | ice snowflake, silver saber-toothed cat (#24565e) | Winterspring | none: the Alliance's own |
 | Netherwing | Netherwing | violet spiked dragon head (#1a3052) | Shadowmoon Valley | the same |
 | Ashtongue Deathsworn | Ashtongue Deathsworn | iron ring, sky cultist (#1c3632) | The Black Temple | the same |
 | Shattered Sun Offensive | Shattered Sun Offensive | silver winged shield, light sun (#2a2630) | Magisters' Terrace, Sunwell Plateau | the same |
@@ -75,10 +77,10 @@ the titans' halls to the Explorers (the Sons of Hodir for the Horde), the Cullin
 ## Left out
 
 - Those you must choose between in WoW (the Aldor or the Scryers, the Oracles or the Frenzyheart), as choosing shuts something off. The Oracles are in alone.
-- Those WoW earns by one long chore: Wintersaber Trainers, Ravenholdt, the Sha'tari Skyguard, the Kalu'ak.
+- Those WoW earns by one long chore: Ravenholdt, the Kalu'ak. (The Wintersaber Trainers and the Sha'tari Skyguard are in since 2026-12-28, for their mounts.)
 - Enemies' (the Bloodsail Buccaneers, the Syndicate), the Silver Covenant.
 - The four goblin towns are one company, and battlegrounds' factions are earned in the lands they're fought over.
 
 ## If it grows
 
-Not built: a quartermaster's stock, tabards to wear, reputation mounts, recipes sold for standing, and points for quests done before it was on. A purse, a rare and two epics came with the standings as first built; Steve took them out. The titles, taken out with them, came back on 2026-12-25 at his ask, with the other titles (`src/ui/titles.ts`).
+Reputation mounts came on 2026-12-28 (Steve: "Yes, mounts only"; `docs/mechanics.md`, Mounts). Not built: a quartermaster's stock, tabards to wear, recipes sold for standing, and points for quests done before it was on. A purse, a rare and two epics came with the standings as first built; Steve took them out. The titles, taken out with them, came back on 2026-12-25 at his ask, with the other titles (`src/ui/titles.ts`).

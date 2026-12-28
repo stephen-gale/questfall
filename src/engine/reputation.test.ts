@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { carryOver, newGame as fresh, stoneAt, step } from './sim';
-import { NO_ONES, REP_IDS, REP_MAX, STANDINGS, earn, placesOfRep, repAt, repOf, repsFrom, repsOf, standingAt, inWords, within, type RepId } from './reputation';
+import { NO_ONES, REP_IDS, REP_MAX, STANDINGS, earn, placesOfRep, repAt, repOf, repsAt, repsFrom, repsOf, standingAt, inWords, within, type RepId } from './reputation';
 import { ZONES, zone, zoneSeed } from './world';
 import { BOUNTY, REPUTATION, RIFT } from './tuning';
 import { ROAD } from './rifts';
@@ -56,6 +56,13 @@ describe('reputations', () => {
     const { s, events } = handedIn();
     expect(told(events).map(e => e.id)).toEqual(Array(BOUNTY.board).fill(repAt('arathi')));
     expect(Object.values(s.recent.reps!).reduce((a, b) => a + b, 0)).toBe(BOUNTY.board * REPUTATION.quest);
+  });
+
+  it('the Skyguard and the Wintersaber Trainers are earned beside whoever\'s place it is, by its quests', () => {
+    expect(repsAt('bladesedge', 'horde')).toEqual(['ogrila', 'skyguard']); expect(repsAt('terokkar', 'alliance')).toEqual(['lowercity', 'skyguard']);
+    expect(repsAt('snow', 'alliance')).toEqual(['steamwheedle', 'wintersaber']); expect(repsAt('snow', 'horde')).toEqual(['steamwheedle']); expect(repsAt('ragefire', 'alliance')).toEqual([]);
+    const s = run(byBoard(7, 'snow', { level: 60 }), 1, { board: 'snow' }).s, r = run(finish(s), 1, { board: 'snow' });
+    expect(r.s.recent.reps).toEqual({ steamwheedle: BOUNTY.board * REPUTATION.quest, wintersaber: BOUNTY.board * REPUTATION.quest });
   });
 
   it('a new standing is told, and brings nothing with it (Steve: achievements only)', () => {
