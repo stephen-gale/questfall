@@ -5,9 +5,10 @@
 # Trade District, red in Old Town, gold about the Cathedral, violet in the Mage Quarter, brown in the Dwarven District.
 #
 #   python scripts/blender/capital_stormwind.py <out dir> [name ...]
+import os
 from capitalkit import *
 ST = Stone('#9298a2', '#828a96', '#9fa2a8', '#a9abae', '#74808c', '#64646a'); PALE = Stone('#aeb4ba', '#9aa2aa', '#bcc1c4', '#cdd0d0', '#76848f', '#5e666e'); RUBBLE = Stone('#8a8680', '#77746f', '#9b968c', '#b0aba0', '#66696c', '#4a4846'); BRICK = Stone('#8c4a34', '#7a3e2c', '#9c5840', '#b8b0a4', '#6a3626', '#4a2a20')
-GOLD_R = Roof('#c08a26', '#a87418', '#7a5414'); VIOLET_R = Roof('#543a8c', '#46307a', '#302058'); OLD_R = Roof('#8c3a2a', '#7a3024', '#54201a'); ORANGE_R = Roof('#b06a20', '#985816', '#6e3e10'); TILE_R = Roof('#7a4630', '#683a28', '#4a2a1c')
+CATH = Stone('#8b939f', '#7e8794', '#99a0aa', '#a9afb7', '#66717f', '#535b66'); GOLD_R = Roof('#c08a26', '#a87418', '#7a5414'); VIOLET_R = Roof('#543a8c', '#46307a', '#302058'); OLD_R = Roof('#8c3a2a', '#7a3024', '#54201a'); ORANGE_R = Roof('#b06a20', '#985816', '#6e3e10'); TILE_R = Roof('#7a4630', '#683a28', '#4a2a1c')
 BEAM = P('#7a5230', '#8e643c', 0.75, 0.3, var='#684526'); BLUE = P('#1c3a86', '#2c52a8', 0.85, 0.12); GO = P('#c09434', '#e2be5c', 0.8, 0.12); WIN = P('#c89030', '#e8b850', 0.95, 0.15); GLASS = Paint('#2c62b8', top='#4c88dc', dark=0.95, blotch=0.3, glow=('#1c4488', 0.18)); SLATE = P('#5c5668', '#746e82', 0.8, 0.15)
 WATER = Paint('#2c7ec0', top='#5cb4e4', dark=0.95, glow=('#3a90d0', 0.12), refine=False); IVY = Paint('#2c5420', top='#4e7c30', dark=0.55, blotch=0.4, smooth=True); HEDGE = Paint('#2e5220', top='#4c7630', dark=0.6, blotch=0.4, smooth=True); OAK = Paint('#26481a', top='#4a7028', dark=0.5, blotch=0.45, smooth=True); STATUE = P('#858a92', '#a4a8ac', 0.6, 0.25); STATUE_D = P('#686d76', '#858a92', 0.6, 0.25)
 
@@ -82,13 +83,17 @@ def tree(k, x, y, h=3.0, r=1.0, z=0): k.tube([(x, y, z), (x + 0.05, y, z + h * 0
 # ---- the great buildings ----
 def cathedral(n):
     """The Cathedral of Light: pale stone under three tall spires, blue lancets three by three, a wide stair with its blue carpet."""
-    k = Cap(n, 11, PALE); T = PALE; k.house(13.6, 6.4, 0, 5.0, 6, at=(0, 1.4), nw=11, nd=5); ridge(k, 13.4, 6.2, 5.0, 2.0, GOLD_R, y=1.4, rows=4, over=0.25); k.box((14.2, 7.0, 0.7), (0, 1.4, 0), paint=T.foot, taper=0.98)
+    k = Cap(n, 11, CATH); T = CATH; k.house(13.6, 6.4, 0, 5.0, 6, at=(0, 1.4), nw=11, nd=5); ridge(k, 13.4, 6.2, 5.0, 2.0, GOLD_R, y=1.4, rows=4, over=0.25); k.box((14.2, 7.0, 0.7), (0, 1.4, 0), paint=T.foot, taper=0.98)
     def spire(x, y, w, h0, h, base=2.6):
-        k.box((w, w, h0), (x, y, 0), paint=T.tones[0], taper=0.94); [k.box((0.34, 0.34, h0 + 0.3), (x + sx * w / 2 * 0.98, y + sy * w / 2 * 0.98, 0), paint=T.trim, taper=0.8) for sx in (-1, 1) for sy in (-1, 1)]
+        k.house(w * 0.96, w * 0.96, 0, h0, 8, at=(x, y), nw=4, nd=4, corners=False)
+        for q in (-1, 1): # (its sloped flanks, a gilded cap where each dies into the wall, a pinnacle at its foot)
+            k.prism([(x + q * w * 0.46, 0), (x + q * (w * 0.46 + 0.85), 0), (x + q * (w * 0.46 + 0.8), h0 * 0.42), (x + q * w * 0.46, h0 * 0.95)], y - w * 0.62, y - w * 0.62 + 0.62, T.tones[1]); k.prism([(x + q * (w * 0.46 + 0.95), h0 * 0.40), (x + q * (w * 0.46 + 0.95), h0 * 0.47), (x + q * w * 0.44, h0 * 1.0), (x + q * w * 0.44, h0 * 0.93)], y - w * 0.65, y - w * 0.65 + 0.7, T.trim)
+            k.cyl(0.17, 0.0, 1.9, (x + q * (w * 0.46 + 0.72), y - w * 0.57, h0 * 0.44), n=6, paint=T.trim); k.box((0.42, 0.42, 0.3), (x + q * (w * 0.46 + 0.72), y - w * 0.57, h0 * 0.4), paint=GOLD_R.rows[0])
+        [k.box((0.34, 0.34, h0 + 0.3), (x + sx * w / 2 * 0.98, y + sy * w / 2 * 0.98, 0), paint=T.trim, taper=0.8) for sx in (-1, 1) for sy in (-1, 1)]
         k.box((w + 0.35, w + 0.35, 0.25), (x, y, h0 - 0.05), paint=T.trim); k.box((w * 0.86, w * 0.86, base), (x, y, h0 + 0.2), paint=T.tones[2], taper=0.74); lancet(k, x, y - w * 0.4, h0 + 0.35, 0.5, 1.7); z = h0 + base + 0.1; k.box((w * 0.8, w * 0.8, 0.2), (x, y, z), paint=T.trim)
         for sx in (-1, 1):
             for sy in (-1, 1): k.cyl(0.17, 0.0, 1.9, (x + sx * w * 0.42, y + sy * w * 0.42, h0 + 0.3), n=5, paint=T.trim); k.cyl(0.13, 0.0, 1.2, (x + sx * w * 0.33, y + sy * w * 0.33, z), n=5, paint=T.trim)
-        k.cyl(w * 0.36, 0.03, h, (x, y, z + 0.15), n=8, paint=T.tones[1]); [k.cyl(w * 0.36 * (1 - q) + 0.05, w * 0.36 * (1 - q - 0.05) + 0.05, 0.14, (x, y, z + 0.15 + h * q), n=8, paint=T.trim) for q in (0.2, 0.45, 0.68)]; k.ball(0.1, (x, y, z + h + 0.15), paint=GO, sub=1)
+        k.cyl(w * 0.42, w * 0.3, 0.7, (x, y, z + 0.1), n=8, paint=GOLD_R.rows[0]); k.cyl(w * 0.3, 0.03, h, (x, y, z + 0.15), n=8, paint=T.tones[1]); [k.cyl(w * 0.3 * (1 - q) + 0.05, w * 0.3 * (1 - q - 0.05) + 0.05, 0.14, (x, y, z + 0.15 + h * q), n=8, paint=T.trim) for q in (0.2, 0.45, 0.68)]; k.ball(0.1, (x, y, z + h + 0.15), paint=GO, sub=1)
     spire(0, -1.4, 3.6, 6.0, 5.8, 3.0); spire(-5.2, -1.5, 3.1, 5.0, 4.6); spire(5.2, -1.5, 3.1, 5.0, 4.6)
     for s in (-1, 1):
         for j in (-0.8, 0, 0.8): lancet(k, s * 5.2 + j, -3.1, 1.15, 0.52, 3.0 + 0.5 * (j == 0))
@@ -108,6 +113,7 @@ def keep(n):
     for s in (-1, 1): k.cyl(0.62, 0.62, 1.9, (s * 1.85, -1.5, 5.1), n=10, paint=ST.tones[0]); k.box((0.16, 0.1, 0.6), (s * 1.85, -2.12, 5.8), paint=VOID); cone(k, s * 1.85, -1.5, 7.0, 0.66, 1.7, BLUE_R, 3, 8); flag(k, s * 6.9, -3.42, 2.0, 5.2, 1.35); flag(k, s * 3.4, -1.16, 2.2, 4.6, 0.9)
     k.house(8.0, 3.4, 0, 7.4, 8, at=(0, 4.0), nw=7, nd=3, corners=False); gable(k, 5.0, 3.6, 7.4, 1.9, BLUE_R, 0, 4.0, rows=4, ends=ST.tones[0]); round_tower(k, 0, 5.2, 1.9, 12.4, 10, 10, teeth=0, flare=1.3); k.st = ST; k.cyl(2.3, 2.3, 1.3, (0, 5.2, 12.3), n=12, paint=ST.tones[2]); [k.box((0.3, 0.2, 0.7), (math.sin(a) * 2.28, 5.2 - math.cos(a) * 2.28, 12.6), rot=(0, 0, math.degrees(a)), paint=VOID) for a in (-0.8, 0, 0.8)]; cone(k, 0, 5.2, 13.6, 2.35, 3.0, BLUE_R, 5, 12); k.tube([(0, 5.2, 16.5), (0, 5.2, 17.9)], 0.05, IRON, n=4); k.prism([(0, 17.8), (1.1, 17.6), (0, 17.2)], 5.18, 5.24, BLUE)
     [(round_tower(k, s * 4.3, 4.4, 1.15, 9.0, 7, 8, teeth=0), cone(k, s * 4.3, 4.4, 9.0, 1.35, 2.0, BLUE_R, 4, 9)) for s in (-1, 1)]
+    [(k.box((1.7, 1.5, 0.4), (s * 3.5, -3.3, 0), paint=ST.trim), tree(k, s * 3.5, -3.3, 3.0, 0.95, 0.3)) for s in (-1, 1)]; [k.box((3.6 - i * 0.3, 0.45, 0.32 - i * 0.1), (0, -2.55 - i * 0.42, 0), paint=ST.tones[i % 2]) for i in range(3)]
     return k
 def stockade(n):
     """The Stockade: a squat many-sided block with corner turrets, out in the canal, a flared square tower standing on it."""
@@ -126,63 +132,72 @@ def gate_(n):
     k.ball(0.45, (0, -1.35, 5.45), scale=(1, 0.5, 1.1), paint=GO, sub=2); k.star(0, -1.2, 5.45, 0.75, GO, 9); return k
 
 # ---- the Valley of Heroes ----
-def plinth(k, r=1.6, h=1.5):
-    k.st = ST; k.drum(r * 1.12, r, -1.6, h, 4, n=12); k.lathe([(r, h - 0.05), (r * 1.18, h + 0.12), (r * 1.18, h + 0.32), (r * 0.3, h + 0.32)], (0, 0, 0), 16, ST.trim); k.box((1.1, 0.12, 0.5), (0, -r * 1.06, h * 0.35), paint=GO); return h + 0.3
-def hero(k, Z, s=1.25, robe=False, slim=1.0, arms=((1, -0.55, 2.3), (1, -0.55, 2.3)), pads=0.36, cape=True, head='hair', beard=False, stride=0.0):
-    """A figure in pale stone, 3.9 m by `s`: where each hand is (out from the middle, forward, up)."""
-    m = k.mark(); M, D = STATUE, STATUE_D
-    if robe:
-        k.lathe([(0.86, 0), (0.7, 0.5), (0.5, 1.3), (0.44, 1.8)], (0, 0, 0), 12, M); [k.tube([(math.cos(a) * 0.5, math.sin(a) * 0.5, 1.5), (math.cos(a) * 0.86, math.sin(a) * 0.86, 0.02)], 0.07, D, n=4) for a in (i * math.tau / 9 for i in range(9))]
-    else:
-        for q in (-1, 1): Y = q * stride; k.box((0.42, 0.66, 0.28), (q * 0.3, Y - 0.08, 0), paint=D, bevel=0.04); k.tube([(q * 0.31, Y, 0.2), (q * 0.3, Y * 0.6, 1.0), (q * 0.22, 0, 1.78)], [0.21 * slim, 0.23 * slim, 0.27 * slim], M, n=8); k.ball(0.2 * slim, (q * 0.31, Y * 0.7 - 0.14, 1.0), scale=(1, 0.8, 1), paint=D)
-        k.box((1.0 * slim, 0.6, 0.55), (0, 0, 1.5), paint=D, taper=0.85, bevel=0.04)
-    if not robe: [k.box((0.34, 0.12, 0.62), (q * 0.36 * slim, -0.3, 1.32), rot=(-7, q * 5, 0), paint=D, bevel=0.03) for q in (-1, 1)]; k.box((0.3, 0.1, 0.8), (0, -0.33, 1.12), paint=M)
-    k.box((0.92 * slim, 0.58, 1.12), (0, 0, 2.02), paint=M, taper=1.25, bevel=0.08); k.box((1.0 * slim, 0.64, 0.14), (0, 0, 1.98), paint=D); k.star(0, -0.34, 2.72, 0.2, D, 6, 0.06)
-    hands = []
-    for q, (o, f, u) in zip((-1, 1), arms):
-        X = q * 0.66 * slim; H = (q * o * 0.5 if o != 1 else q * 0.12, f, u); [k.ball(pads * (1 - 0.13 * j), (X + q * 0.09 * (2 - j) - q * 0.04, 0, 2.82 + 0.14 * j), scale=(1.0, 0.98, 0.52), paint=M if j == 1 else D, sub=2) for j in range(3)]; E = ((X + H[0]) / 2 + q * 0.2, H[1] * 0.45 + 0.05, (2.95 + H[2]) / 2 - 0.12); k.tube([(X, 0, 2.95), E, H], [0.17 * slim, 0.16 * slim, 0.13], M, n=8); k.ball(0.15, H, paint=D); hands.append(H)
-    k.tube([(0, 0, 3.05), (0, -0.02, 3.3)], [0.16, 0.15], M, n=8); k.ball(0.29, (0, -0.04, 3.55), scale=(0.88, 1.0, 1.12), paint=M, sub=2); k.box((0.1, 0.12, 0.16), (0, -0.33, 3.46), paint=M); k.box((0.36, 0.08, 0.07), (0, -0.29, 3.62), paint=D)
-    if head == 'hair': k.ball(0.32, (0, 0.07, 3.64), scale=(0.95, 0.95, 1.0), paint=D, sub=2)
-    if head == 'long': k.ball(0.33, (0, 0.07, 3.64), scale=(0.95, 0.95, 1.0), paint=D, sub=2); k.tube([(0, 0.2, 3.6), (0, 0.36, 3.1), (0, 0.38, 2.4)], [0.26, 0.28, 0.1], D, n=8, flat=(1, 0.5)); [k.fin([(q * 0.24, -0.02, 3.58), (q * 0.5, 0.1, 3.72), (q * 0.74, 0.2, 3.9)], [0.13, 0.1, 0.01], [0.05, 0.04, 0.01], M) for q in (-1, 1)]
-    if head == 'helm': k.ball(0.35, (0, 0.03, 3.62), scale=(0.95, 1.0, 1.02), paint=D, sub=2); k.tube([(0, -0.2, 3.95), (0, 0.15, 4.1), (0, 0.45, 3.8)], [0.06, 0.11, 0.05], D, n=6, flat=(0.4, 1))
-    if beard: k.tube([(0, -0.26, 3.42), (0, -0.36, 3.1), (0, -0.34, 2.75)], [0.2, 0.17, 0.03], D, n=7)
-    if cape: k.tube([(0, 0.3, 3.05), (0, 0.46, 2.0), (0, 0.6, 0.15)], [0.6 * slim, 0.66 * slim, 0.8], M, n=10, flat=(1, 0.18))
-    return m, hands
-def blade(k, a, b, w=0.2, guard=0.8):
-    """A sword from its pommel at a to its point at b."""
-    a, b = Vector(a), Vector(b); d = (b - a).normalized(); g = a + d * 0.5; k.tube([tuple(a), tuple(g)], 0.06, STATUE_D, n=6); k.ball(0.1, tuple(a), paint=STATUE_D); k.fin([tuple(g), tuple(g + (b - g) * 0.85), tuple(b)], [w, w * 0.85, 0.01], [0.07, 0.06, 0.01], P('#a8b0ba', '#c4cad0', 0.7, 0.15)); s = Vector((1, 0, 0)) if abs(d.x) < 0.7 else Vector((0, 0, 1)); k.tube([tuple(g - s * guard / 2), tuple(g + s * guard / 2)], 0.07, STATUE_D, n=5)
-def shield(k, x, y, z, s=1.0, turn=0):
-    m = k.mark(); k.prism([(-0.5 * s, 0.75 * s), (0, 0.9 * s), (0.5 * s, 0.75 * s), (0.46 * s, -0.1 * s), (0, -0.75 * s), (-0.46 * s, -0.1 * s)], -0.12, 0, STATUE_D); k.prism([(-0.38 * s, 0.62 * s), (0, 0.75 * s), (0.38 * s, 0.62 * s), (0.35 * s, -0.06 * s), (0, -0.56 * s), (-0.35 * s, -0.06 * s)], -0.18, -0.1, STATUE); k.star(0, -0.17, 0.12 * s, 0.24 * s, STATUE_D, 7, 0.06); k.at(m, x, y, z, turn)
+# (Each hero's own body, face and armour from the game, stood as WoW's statue is by scripts/statues.mjs, and carved here: WoW's blue-grey stone, light and dark as their gear is, its gilding kept.)
+CARVED = [P('#5e646f', '#757b87', 0.55, 0.2, var='#565c69'), P('#737985', '#8e949f', 0.55, 0.2, var='#6a707d'), P('#888e9a', '#a4aab4', 0.55, 0.2, var='#7e8490')]; GILT = P('#a88430', '#d4ae50', 0.65, 0.2)
+def carve(k, who, tall, tris=5200, stretch=1.12, plain=0.0):
+    """The figure of `who`, `tall` m high; gives back where their hands and head are."""
+    import json, colorsys, bpy; from mathutils.bvhtree import BVHTree
+    d = json.load(open(os.path.join(os.environ.get('STATUES', '/tmp/statues'), who + '.json'))); s = tall / d['tall']; to = lambda p: Vector((p[0] * s, -p[2] * s, p[1] * s * stretch))
+    at, paint = d['at'], d['paint']; n = len(paint) // 3; co = [to(at[i * 3:i * 3 + 3]) for i in range(n * 3)]; low = min(v.z for v in co); co = [v - Vector((0, 0, low)) for v in co]
+    neck = to(d['head']).z - low - plain; tree = BVHTree.FromPolygons(co, [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(n)]); rays = [Vector(r).normalized() for r in ((0, -1, 0.3), (0, 1, 0.3), (1, 0, 0.3), (-1, 0, 0.3), (0, 0, 1), (0.7, -0.7, 0.8), (-0.7, -0.7, 0.8), (0.7, 0.7, 0.6), (-0.7, 0.7, 0.6), (0, -0.7, -0.5))]
+    bm = bmesh.new(); vs = {}
+    def vert(v): q = (round(v.x, 3), round(v.y, 3), round(v.z, 3)); vs[q] = vs.get(q) or bm.verts.new(q); return vs[q]
+    for i in range(n):
+        a, b, c = co[i * 3:i * 3 + 3]; nor = (b - a).cross(c - a)
+        if nor.length < 1e-7: continue
+        nor.normalize(); m = (a + b + c) / 3; seen = [r.dot(nor) for r in rays if abs(r.dot(nor)) > 0.05 and tree.ray_cast(m + nor * math.copysign(0.012 * s, r.dot(nor)), r)[0] is None]
+        if not seen: continue # (what's under the armour)
+        if max(seen) < 0: b, c = c, b # (cloth drawn from its back)
+        h, sat, val = colorsys.rgb_to_hsv(*[x / 255 for x in paint[i * 3:i * 3 + 3]]); lum = 0.3 * paint[i * 3] + 0.59 * paint[i * 3 + 1] + 0.11 * paint[i * 3 + 2]
+        try: f = bm.faces.new([vert(a), vert(b), vert(c)])
+        except ValueError: continue
+        f.material_index = 3 if m.z < neck and 0.09 < h < 0.17 and sat > 0.42 and val > 0.5 else 0 if lum < 55 else 1 if lum < 125 else 2
+    me = bpy.data.meshes.new('carved'); [me.materials.append(bpy.data.materials.new(f'c{i}')) for i in range(4)]; bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('carved', me); bpy.context.scene.collection.objects.link(o)
+    q = o.modifiers.new('d', 'DECIMATE'); q.ratio = min(1, tris / max(1, len(me.polygons))); got = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    for c in range(4):
+        part = bmesh.new(); part.from_mesh(got); bmesh.ops.delete(part, geom=[f for f in part.faces if f.material_index != c], context='FACES'); [setattr(f, 'material_index', 0) for f in part.faces]
+        if part.faces: k._add(part, GILT if c == 3 else CARVED[c])
+    bpy.data.objects.remove(o); return [to(h) - Vector((0, 0, low)) for h in d['hands']], to(d['head']) - Vector((0, 0, low))
+def sword(k, a, b, w=0.2, guard=0.9, face=(1, 0, 0)):
+    """A great sword from its pommel at a to its point at b, its flat turned to `face`'s side."""
+    a, b = Vector(a), Vector(b); L = (b - a).length; d = (b - a).normalized(); s = Vector(face); s = (s - d * s.dot(d)).normalized(); f = d.cross(s); g = a + d * L * 0.24
+    k.tube([tuple(a), tuple(g)], w * 0.42, CARVED[0], n=8); [k.tube([tuple(a + d * L * q), tuple(a + d * L * (q + 0.018))], w * 0.5, GILT, n=8) for q in (0.05, 0.11, 0.17)]; k.ball(w * 0.62, tuple(a), paint=GILT, sub=2)
+    k.fin([tuple(g - s * guard / 2 - d * 0.12), tuple(g), tuple(g + s * guard / 2 - d * 0.12)], [w * 0.5, w * 0.95, w * 0.5], [w * 0.5, w * 0.6, w * 0.5], GILT)
+    def slab(p, w0, w1, t, paint): v = [tuple(p[i // 4] + s * (w0 if i < 4 else w1) * (1 if i % 4 in (0, 3) else -1) + f * t * (1 if i % 4 < 2 else -1)) for i in range(8)]; k.mesh(v, [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]], paint)
+    e = a + d * L * 0.93; slab((g, e), w, w * 0.8, w * 0.2, CARVED[2]); slab((e, b), w * 0.8, w * 0.04, w * 0.2, CARVED[2]); slab((g, a + d * L * 0.8), w * 0.24, w * 0.16, w * 0.28, CARVED[0])
+def plinth(k, r=1.88, h=1.5):
+    """WoW's: eight-sided, of great rough blocks, wider at its foot."""
+    k.st = ST; k.drum(r * 1.12, r * 1.0, -1.6, h - 0.15, 3, n=8); k.lathe([(r * 1.0, h - 0.2), (r * 1.07, h - 0.08), (r * 1.05, h + 0.06), (r * 0.96, h + 0.12), (0.05, h + 0.12)], (0, 0, 0), 8, ST.trim); k.disc(r * 0.6, (0, 0, h + 0.13), n=8, paint=ST.tones[1]); k.box((0.95, 0.14, 0.42), (0, -r * 1.12, h * 0.38), paint=GILT); return h + 0.12
 def turalyon(n):
-    """High General Turalyon: his greatsword planted before him, at the head of the valley."""
-    k = Cap(n, 15, ST); k.lathe([(2.5, 0), (2.5, 0.2), (2.2, 0.2), (2.2, 0.42), (0.1, 0.42)], (0, 0, 0), 8, ST.trim); k.st = ST; k.drum(1.75, 1.6, 0.4, 1.7, 3, n=12); k.lathe([(1.6, 1.65), (1.85, 1.8), (1.85, 2.0), (0.3, 2.0)], (0, 0, 0), 16, ST.trim); k.box((1.2, 0.12, 0.5), (0, -1.72, 0.8), paint=GO)
-    m, _ = hero(k, 0, pads=0.4, arms=((1, -0.6, 2.3), (1, -0.6, 2.36))); blade(k, (0, -0.72, 2.75), (0, -0.78, 0.05), 0.2, 1.25); k.at(m, 0, 0, 2.0, 0, 1.3); return k
+    """High General Turalyon at the head of the valley: his head bowed, his sword's hilt held up at his breast, his book in the crook of his arm."""
+    k = Cap(n, 15, ST); Z = plinth(k, 2.1, 1.3); m = k.mark(); (l, r), h = carve(k, 'turalyon', 5.6)
+    sword(k, r + Vector((0.0, -0.3, 0.5)), r + Vector((0.12, -0.35, -3.0)), 0.18, 0.95); b = k.mark(); k.box((0.95, 0.34, 1.2), (0, 0, -0.6), paint=CARVED[0], bevel=0.04); k.box((0.85, 0.26, 1.1), (0.09, 0, -0.55), paint=CARVED[2]); k.star(0, -0.18, 0, 0.26, GILT, 8, 0.06); k.group(b, rot=(0, 18, 10)); k.group(b, loc=tuple(l + Vector((0.1, -0.16, 0.05))))
+    [k.tube([(h.x + q * 0.42, h.y + 0.12, h.z + 0.75), (h.x + q * 0.56, h.y + 0.08, h.z + 0.3), (h.x + q * 0.5, h.y - 0.02, h.z - 0.18)], [0.18, 0.2, 0.06], CARVED[0], n=8, flat=(0.7, 1)) for q in (-1, 1)]; k.group(m, loc=(0, 0, Z)); return k
 def khadgar(n):
-    """Khadgar: robed and bearded, his staff raised, a raven flying off his other hand."""
-    k = Cap(n, 16, ST); Z = plinth(k); m, h = hero(k, 0, robe=True, slim=0.92, pads=0.33, beard=True, arms=((2.1, -0.45, 2.7), (2.0, -0.35, 3.7)))
-    x, y, _ = h[0]; k.tube([(x, y, 0.1), (x, y, 2.6), (x - 0.05, y, 4.2), (x - 0.3, y - 0.05, 4.75), (x - 0.05, y - 0.1, 5.0)], [0.07, 0.08, 0.08, 0.09, 0.05], STATUE_D, n=6); k.ball(0.13, (x - 0.06, y, 4.65), paint=STATUE)
-    x, y, z = h[1]; k.ball(0.22, (x + 0.05, y, z + 0.42), scale=(0.8, 1.5, 0.85), paint=STATUE_D, sub=2); k.ball(0.13, (x + 0.05, y - 0.32, z + 0.6), paint=STATUE_D); k.cyl(0.05, 0, 0.18, (x + 0.05, y - 0.42, z + 0.6), rot=(100, 0, 0), n=5, paint=STATUE_D)
-    for q in (-1, 1): [k.fin([(x + q * 0.14, y + 0.08 * j, z + 0.5), (x + q * (0.75 - 0.1 * j), y + 0.12 + 0.14 * j, z + 0.95), (x + q * (1.35 - 0.25 * j), y + 0.25 + 0.2 * j, z + 0.98 - 0.12 * j)], [0.3, 0.28, 0.03], [0.06, 0.05, 0.02], STATUE_D if j % 2 else STATUE) for j in range(3)]
-    k.at(m, 0, 0, Z, 0, 1.22); return k
+    """Khadgar: hooded, his beard to his belt, a tall staff planted at arm's length."""
+    k = Cap(n, 16, ST); Z = plinth(k); m = k.mark(); (l, r), h = carve(k, 'khadgar', 5.4)
+    a, b = Vector((l.x + 0.15, l.y - 0.45, 0.02)), Vector((l.x - 0.05, l.y + 0.12, l.z + 2.0)); d = b - a; k.tube([tuple(a), tuple(a + d * 0.5), tuple(b)], [0.1, 0.12, 0.13], CARVED[0], n=8); [k.tube([tuple(a + d * q), tuple(a + d * (q + 0.02))], 0.18, GILT, n=8) for q in (0.2, 0.36, 0.5, 0.74, 0.86)]
+    k.tube([tuple(b), tuple(b + Vector((0.05, 0, 0.35))), tuple(b + Vector((-0.25, 0, 0.75))), tuple(b + Vector((-0.6, 0, 0.6)))], [0.17, 0.28, 0.22, 0.06], CARVED[1], n=8); k.ball(0.24, tuple(b + Vector((-0.1, -0.1, 0.35))), paint=GILT, sub=2)
+    y = h.y - 0.5; k.tube([(h.x, y + 0.1, h.z + 0.18), (h.x, y - 0.16, h.z - 0.35), (h.x, y - 0.12, h.z - 1.0), (h.x, y - 0.05, h.z - 1.7)], [0.34, 0.4, 0.27, 0.04], CARVED[2], n=9, flat=(1, 0.55)); [k.tube([(h.x + q * 0.12, y - 0.18, h.z + 0.1), (h.x + q * 0.2, y - 0.38, h.z - 0.4), (h.x + q * 0.1, y - 0.28, h.z - 1.35)], [0.07, 0.09, 0.02], CARVED[1], n=6) for q in (-1, 0, 1)]
+    k.group(m, loc=(0, 0, Z)); return k
 def danath(n):
-    """Danath Trollbane: in plate, his shield before him and his sword over his shoulder."""
-    k = Cap(n, 17, ST); Z = plinth(k); m, h = hero(k, 0, pads=0.4, stride=0.14, arms=((1.75, -0.5, 2.35), (1.7, -0.3, 2.55))); shield(k, h[1][0] + 0.02, h[1][1] - 0.12, h[1][2] - 0.1, 1.15, 8); x, y, z = h[0]; blade(k, (x, y - 0.12, z - 0.35), (x - 0.42, y + 0.6, z + 2.35), 0.25, 0.8); k.at(m, 0, 0, Z, 0, 1.24); return k
+    """Danath Trollbane: bald and square, a fist at his hip, his great sword across his back."""
+    k = Cap(n, 17, ST); Z = plinth(k); m = k.mark(); (l, r), h = carve(k, 'danath', 5.5); k.ball(0.5, (h.x, h.y + 0.02, h.z + 0.55), scale=(0.86, 0.98, 0.82), paint=CARVED[2], sub=3); k.tube([(h.x, h.y - 0.36, h.z + 0.12), (h.x, h.y - 0.46, h.z - 0.12), (h.x, h.y - 0.4, h.z - 0.42)], [0.2, 0.2, 0.04], CARVED[0], n=8)
+    sword(k, (h.x - 1.25, h.y + 0.75, h.z + 1.15), (h.x + 1.0, h.y + 0.95, h.z - 3.0), 0.24, 1.15); k.tube([(h.x - 0.9, h.y + 0.5, h.z - 0.35), (h.x, h.y - 0.62, h.z - 1.1), (h.x + 0.8, h.y + 0.3, h.z - 1.75)], 0.11, CARVED[0], n=6); k.group(m, loc=(0, 0, Z)); return k
 def alleria(n):
-    """Alleria Windrunner: slender, long-haired and long-eared, her bow drawn up beside her."""
-    k = Cap(n, 18, ST); Z = plinth(k); m, h = hero(k, 0, slim=0.78, pads=0.26, head='long', arms=((2.2, -0.65, 2.95), (1, -0.35, 2.5)), stride=0.16); x, y, z = h[0]
-    k.tube([(x + 0.22, y + 0.1, z - 1.55), (x - 0.12, y - 0.1, z - 1.1), (x - 0.02, y, z - 0.3), (x, y, z), (x - 0.02, y, z + 0.3), (x - 0.12, y - 0.1, z + 1.1), (x + 0.22, y + 0.1, z + 1.55)], [0.03, 0.08, 0.07, 0.08, 0.07, 0.08, 0.03], STATUE_D, n=6); k.tube([(x + 0.22, y + 0.1, z - 1.55), (x + 0.22, y + 0.1, z + 1.55)], 0.018, STATUE, n=4)
-    k.tube([(0.3, 0.42, 2.2), (0.55, 0.5, 3.4)], [0.16, 0.18], STATUE_D, n=7); [k.tube([(0.5 + 0.06 * q, 0.5, 3.3), (0.6 + 0.09 * q, 0.52, 3.85)], 0.03, STATUE, n=4) for q in (-1, 0, 1)]; k.at(m, 0, 0, Z, 0, 1.24); return k
-def kurdran(n):
-    """Kurdran Wildhammer on his gryphon, wings spread, a stormhammer swung up."""
-    k = Cap(n, 19, ST); Z = plinth(k, 1.75); m = k.mark(); M, D = STATUE, STATUE_D
-    k.ball(0.75, (0, 0.35, 1.75), scale=(0.82, 1.45, 0.9), rot=(24, 0, 0), paint=M, sub=2, jitter=0.03); k.ball(0.6, (0, -0.55, 2.15), scale=(0.9, 0.95, 1.15), paint=M, sub=2); k.tube([(0, -0.7, 2.4), (0, -1.05, 2.95)], [0.42, 0.3], M, n=8); k.ball(0.34, (0, -1.15, 3.1), scale=(0.85, 1.1, 0.9), paint=M, sub=2); k.tube([(0, -1.4, 3.1), (0, -1.72, 3.02), (0, -1.78, 2.82)], [0.19, 0.13, 0.03], D, n=6); [k.fin([(q * 0.2, -1.0, 3.3), (q * 0.28, -0.85, 3.65)], [0.16, 0.02], [0.06, 0.02], D) for q in (-1, 1)]
+    """Alleria Windrunner: astride, her bow held low, a hawk alighting on her other hand."""
+    k = Cap(n, 18, ST); Z = plinth(k); m = k.mark(); (l, r), h = carve(k, 'alleria', 5.3, tris=6200, stretch=1.2, plain=0.9)
+    bow = k.mark(); k.tube([(-0.55, 0, -1.9), (0.05, 0, -1.5), (0.3, 0, -0.85), (0, 0, -0.3), (0, 0, 0.3), (0.3, 0, 0.85), (0.05, 0, 1.5), (-0.55, 0, 1.9)], [0.04, 0.11, 0.15, 0.13, 0.13, 0.15, 0.11, 0.04], CARVED[0], n=8); [k.tube([(0, 0, q), (0.02, 0, q + 0.12)], 0.18, GILT, n=8) for q in (-0.42, 0.3)]; k.group(bow, rot=(18, 62, 0)); k.group(bow, loc=tuple(l + Vector((0.05, -0.1, 0))))
+    x, y, z = r + Vector((0, -0.05, 0.62)); k.ball(0.36, (x, y, z), scale=(0.8, 1.0, 1.35), rot=(18, 0, 0), paint=CARVED[2], sub=2); k.ball(0.22, (x, y - 0.18, z + 0.55), scale=(0.95, 1.1, 1), paint=CARVED[2], sub=2); k.cyl(0.08, 0, 0.24, (x, y - 0.38, z + 0.53), rot=(110, 0, 0), n=6, paint=GILT); k.fin([(x, y + 0.25, z - 0.35), (x, y + 0.6, z - 1.0)], [0.2, 0.32], [0.08, 0.04], CARVED[1])
     for q in (-1, 1):
-        k.tube([(q * 0.42, 0.75, 1.4), (q * 0.55, 1.0, 0.75), (q * 0.5, 0.7, 0.1)], [0.36, 0.22, 0.16], M, n=7); k.box((0.36, 0.56, 0.18), (q * 0.5, 0.55, 0), paint=D, bevel=0.05); k.tube([(q * 0.36, -0.7, 1.9), (q * 0.5, -1.15, 1.3), (q * 0.45, -0.95, 0.75) if q > 0 else (q * 0.48, -1.0, 0.1)], [0.26, 0.17, 0.12], M, n=7); 
-        for j in range(5): k.fin([(q * 0.45, 0.0 + 0.14 * j, 2.35), (q * (1.35 - 0.08 * j), 0.3 + 0.18 * j, 3.7 - 0.2 * j), (q * (2.3 - 0.3 * j), 0.55 + 0.26 * j, 4.6 - 0.62 * j)], [0.42, 0.44, 0.05], [0.1, 0.08, 0.02], M if j % 2 else D)
-    k.tube([(0, 1.35, 1.6), (0, 1.75, 1.1), (0, 1.7, 0.5)], [0.12, 0.09, 0.16], M, n=6)
-    k.box((0.72, 0.52, 0.75), (0, 0.15, 2.55), paint=M, taper=1.2, bevel=0.06); [k.ball(0.28, (q * 0.48, 0.15, 3.25), paint=D, sub=2) for q in (-1, 1)]; [k.tube([(q * 0.3, 0.1, 2.6), (q * 0.75, -0.1, 2.2), (q * 0.72, -0.05, 1.65)], [0.2, 0.19, 0.15], M, n=7) for q in (-1, 1)]; k.ball(0.3, (0, 0.05, 3.6), scale=(0.95, 1, 1), paint=M, sub=2); k.tube([(0, -0.18, 3.5), (0, -0.32, 3.15), (0, -0.3, 2.75)], [0.24, 0.22, 0.05], D, n=7); k.ball(0.32, (0, 0.12, 3.7), scale=(0.95, 0.95, 0.9), paint=D, sub=2)
-    k.tube([(0.5, 0.15, 3.2), (0.95, 0.05, 3.5), (0.9, -0.05, 4.1)], [0.16, 0.15, 0.13], M, n=7); k.tube([(0.9, -0.05, 3.8), (0.95, 0.0, 5.0)], 0.06, D, n=6); k.box((0.85, 0.5, 0.46), (0.95, 0.0, 4.85), paint=D, bevel=0.06); k.tube([(-0.5, 0.15, 3.2), (-0.7, -0.35, 2.9), (-0.25, -0.75, 2.85)], [0.16, 0.14, 0.12], M, n=7)
-    k.at(m, 0, 0, Z, 0, 1.12); return k
+        for j in range(7): u = j / 6; k.fin([(x + q * (0.25 + 0.55 * u), y + 0.1, z + 0.35 + 0.22 * u), (x + q * (0.5 + 1.0 * u), y + 0.16, z - 0.35 + 0.65 * u), (x + q * (0.6 + 1.45 * u), y + 0.22, z - 1.0 + 1.45 * u)], [0.16, 0.17, 0.04], [0.05, 0.04, 0.02], CARVED[2] if j % 2 else CARVED[1])
+        k.tube([(x + q * 0.18, y + 0.05, z + 0.2), (x + q * 0.65, y + 0.08, z + 0.62), (x + q * 1.35, y + 0.14, z + 0.62)], [0.17, 0.15, 0.05], CARVED[2], n=7)
+    k.group(m, loc=(0, 0, Z)); return k
+def kurdran(n):
+    """Kurdran Wildhammer: feet planted wide, his beard to his belt, his stormhammer swung up over his head."""
+    k = Cap(n, 19, ST); Z = plinth(k); m = k.mark(); (l, r), h = carve(k, 'kurdran', 5.0)
+    d = Vector((-0.42, -0.12, 0.9)).normalized(); a, b = l - d * 0.75, l + d * 1.7; k.tube([tuple(a), tuple(b)], 0.13, CARVED[0], n=8); k.ball(0.2, tuple(a), paint=GILT, sub=2); [k.tube([tuple(l + d * q), tuple(l + d * (q + 0.07))], 0.18, GILT, n=8) for q in (-0.45, 0.45, 1.0)]
+    g = k.mark(); k.box((1.75, 0.95, 0.95), (0, 0, -0.475), paint=CARVED[1], bevel=0.1); [k.box((0.2, 1.08, 1.08), (q * 0.76, 0, -0.54), paint=CARVED[0], bevel=0.04) for q in (-1, 1)]; k.star(0, -0.5, 0, 0.36, GILT, 6, 0.08); k.star(0, 0.5, 0, 0.36, GILT, 6, 0.08); k.group(g, rot=(0, -25, 0)); k.group(g, loc=tuple(b)); k.group(m, loc=(0, 0, Z)); return k
 
 # ---- the Trade District ----
 def bank(n):
@@ -224,7 +239,8 @@ def champions(n):
     k = Cap(n, 26, ST); round_tower(k, 0.2, 2.0, 2.9, 7.0, 8, 14, teeth=9); k.st = ST; k.house(3.0, 3.2, 0, 4.4, 5, at=(-3.3, 1.2), nw=3, nd=3); crenels(k, 2.9, 3.1, 4.4, -3.3, 1.2, 0.6); k.house(2.8, 3.0, 0, 3.6, 4, at=(3.5, 1.2), nw=3, nd=3); crenels(k, 2.7, 2.9, 3.6, 3.5, 1.2, 0.6)
     k.house(4.2, 2.0, 0, 2.7, 3, at=(0.1, -0.3), nw=4, nd=2, corners=False); k.round_door(-1.32, 1.2, 2.1, 0.45, 0.1, wood=False); k.box((5.0, 2.5, 0.25), (0.1, -0.5, 2.7), paint=BEAM); k.box((4.7, 2.2, 1.25), (0.1, -0.5, 2.9), paint=TIMBER_D); [k.box((0.34, 0.2, 0.9), (0.1 - 1.9 + i * 0.63, -1.62, 3.08), paint=WIN) for i in range(7)]; [k.box((0.16, 0.26, 1.3), (0.1 - 2.2 + i * 0.63, -1.62, 2.88), paint=BEAM) for i in range(8)]; pent(k, 0.1, -0.7, 5.2, 4.75, OLD_R, 1.4, 3); corbelled(k, 4.8, -1.6, 2.85, 0.1, 6)
     for i in range(3): k.box((2.6, 0.42, 0.45 - i * 0.15), (0.1, -1.6 - i * 0.38, 0), paint=ST.trim)
-    for s in (-1, 1): X = 0.1 + s * 1.85; k.box((1.1, 1.0, 0.5), (X, -2.1, 0), paint=ST.foot); m, _ = hero(k, 0, s=1, pads=0.4, head='helm', cape=False, arms=((1, -0.5, 1.95), (1, -0.5, 2.0))); blade(k, (0, -0.52, 2.3), (0, -0.52, 0), 0.22, 0.8); k.at(m, X, -2.0, 0.5, 0, 0.68); flag(k, 0.1 + s * 3.4, -0.52, 1.5, 3.3, 0.85)
+    for s in (-1, 1):
+        X = 0.1 + s * 1.95; k.box((1.3, 1.2, 0.5), (X, -2.15, 0), paint=ST.foot); m = k.mark(); (l, r), h = carve(k, 'knight', 2.7, tris=2200); q = (l + r) / 2; sword(k, q + Vector((0, -0.05, 0.3)), (q.x, q.y - 0.1, 0.02), 0.1, 0.55); k.group(m, loc=(X, -2.1, 0.5)); flag(k, 0.1 + s * 3.4, -0.52, 1.5, 3.3, 0.85)
     signboard(k, -4.6, -0.3, 2.9, 'swords'); return k
 def home_old(n):
     """An Old Town house: plaster and oak over rubble, a steep red roof."""

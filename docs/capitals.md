@@ -96,20 +96,21 @@ make the rim again. How each looks (light, paving, rim, map): `src/ui/capitalLoo
 
 Steve: "Ensure stormwind looks like stormwind. I feel that city has remained largely untouched and looks like our made up place". It had been one walled square with lawns, a barrel tavern and a north gate; WoW's has canals, a district for each trade and
 half a dozen of the game's best-known buildings. Laid out from `WorldMap-StormwindCity.jpg`, 41 pictures more, 33 models (`lm_sw_*`, `scripts/blender/capital_stormwind.py`) and the rim (`stormwind` in `capital_rim.py`). The plan is `kingsreach` in `plans.py`; each ward's paving and roofs `CAPITAL` in `capitalLook.ts`.
-Its water is `pools`, a bridge is `open` ground over one; `lm_sw_roof_*` are the houses' upper storeys behind the walls.
+The heroes, and Champions' Hall's two knights, are the players' own figures in the game's armour, posed and written out by `scripts/statues.mjs <dir>`, then carved in one stone by `carve` (run the Blender script with `STATUES=<dir>`; what it wrote is with the sources).
+Behind the walls lies `yard` (`capitalLook.ts`), seen where a wall turns to glass. Its water is `pools`, a bridge is `open` ground over one; `lm_sw_roof_*` are the houses' upper storeys behind the walls.
 
 | District | Ours (`lm_sw_*`) | Pictures | What it shows | Verdict |
 |---|---|---|---|---|
-| Valley of Heroes | `turalyon`, `khadgar`, `danath`, `alleria`, `kurdran` | `Stormwind_City`, `Exploring_Azeroth_-_Stormwind` | a causeway over water, each hero in grey stone on a round plinth: sword, staff, sword and shield, bow, hammer and gryphon | matches; the statues plainer than WoW's |
+| Valley of Heroes | `turalyon`, `khadgar`, `danath`, `alleria`, `kurdran` | `Turalyon`, `Archmage_Khadgar_of_the_Kirin_Tor`, `Danath`, `Alleria`, `Kurdran`, `The_Valley_of_Heroes`, `Valleyofheroes` | grey stone on eight-sided plinths close by the causeway: his book and sword; a staff; a greatsword on his back, bald; a hawk on her raised hand, her bow low; a hammer raised (no gryphon) | matches |
 | Valley of Heroes | `gate` | `Stormwind_City` | an arch between round towers, blue lion banners, two small blue caps | matches |
 | Trade District | `bank` | `Stormwind_Counting_House` | a white battlemented hall, broad steps, a blue awning | matches |
 | Trade District | `home_rose`, `market`, `blacksmith` | `The_Gilded_Rose`, `The_Trade_District` | timbered fronts under blue roofs, cobbles, trees in planters | matches |
 | The Canals | the rim, `dock`, `boat` | `The_Canals`, `Canals` | deep water between pale walls, arched bridges, jetties and rowing boats | matches |
 | The Stockade | `stockade` | `Stormwind_Stockade` | a round grey keep in the water, a square tower on it | matches |
-| Cathedral Square | `cathedral` | `Cathedral_of_Light`, `Cathedral_Square` | three spires, tall blue windows, a blue carpet up the steps, gold roofs | matches; paler |
+| Cathedral Square | `cathedral` | `Cathedral_of_Light`, `Cathedral_Square` | three spires, tall blue windows, a blue carpet up the steps, gold roofs | matches |
 | Cathedral Square | `cityhall`, `home_cath`, `fountain` | `Stormwind_City_Hall`, `Stormwind_Orphanage` | white stone, a round corner turret, gold roofs | matches |
 | Dwarven District | `forge`, `tram`, `home_dwarf` | `The_Dwarven_District` | a red brick furnace, brown roofs, the Deeprun Tram's mouth | matches; the furnace's place from the map |
-| Stormwind Keep | `keep` | `Stormwind_Keep`, `Stormwind_Keep_Post_Cata` | great round towers, a barred arch, blue banners | its front only |
+| Stormwind Keep | `keep` | `Stormwind_Keep`, `Stormwind_Keep_Post_Cata` | great round towers, a barred arch, blue banners | matches: its gate, trees and stair (the camera sees no higher than its towers) |
 | Old Town | `si7`, `champions`, `home_old` | `SI7`, `Champions'_Hall`, `Old_Town` | a stone tower between ochre-roofed wings; a drum with a red porch between two stone knights; red roofs | matches |
 | Mage Quarter | `home_recluse`, `home_mage` | `The_Mage_Quarter`, `Blue_Recluse` | violet roofs, ivy, tables on the grass | matches |
 | Lion's Rest | `lionsrest` | `Lion's_Rest` | Varian's tomb under pale spires, in a garden by the water | the tomb and garden only |

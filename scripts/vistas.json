@@ -70,7 +70,7 @@
   "ironforge": ["square s"],
   "jungle": ["town bootybay", 40, 3],
   "karazhan": ["The Opera Hall", 0, -1],
-  "kingsreach": ["start s", 0, 15],
+  "kingsreach": ["start s", 0, 22.2, 13],
   "lochmodan": ["Stonewrought Dam", -20, 3],
   "lowerblackrock": ["Overlord's Seat"],
   "magisters": ["Grand Magister's Asylum"],
