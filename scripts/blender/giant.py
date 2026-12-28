@@ -286,7 +286,7 @@ print('TRIS', {o.name: K.tris(o) for o in parts}, sum(K.tris(o) for o in parts))
 
 # ---- Paint ----------------------------------------------------------------------------------------------------------
 COATS = {
-    'baelgar': dict(rock=rgb(206, 66, 12), light=rgb(255, 150, 36), dark=rgb(110, 26, 8), crack=rgb(16, 6, 6),
+    'baelgar': dict(rock=rgb(216, 104, 24), light=rgb(255, 186, 62), dark=rgb(120, 40, 12), crack=rgb(16, 6, 6),
                     face=rgb(150, 26, 8), moss=rgb(92, 82, 72), moss_l=rgb(150, 138, 124), moss_d=rgb(40, 34, 30),
                     grass=rgb(134, 104, 96), grass_t=rgb(236, 206, 196), eye=rgb(255, 220, 90), nail=rgb(110, 24, 10)),
     # Steve (2026-12-15): light grey stone, as Feralas's Cliff Giants, with bright yellow-green moss.
