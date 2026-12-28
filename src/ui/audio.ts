@@ -341,7 +341,7 @@ export const sfx = {
   /** All of a quest's objectives done: a harp's glissando ringing out (Steve, 2026-12-18: the synth arpeggio it
    *  replaces sounded like a mobile game); the old arpeggio if the sprite hasn't loaded. */
   questReady() { if (has('u_questReady')) play('u_questReady', 0.6, { vary: 0, wet: 0.25 }); else this.questItem(true); },
-  /** Not enough rage (or mana, energy): a dull knock of wood, not a buzzer. */
+  /** Not enough rage (or Mana, Focus): a dull knock of wood, not a buzzer. */
   noRage() { play('wood', 0.35, { rate: 0.7, wet: 0, lp: 1500 }); },
   /** A quest taken: a page turned and a faint rising chime (quieter: Steve, 2026-12-17). */
   questAccept() {

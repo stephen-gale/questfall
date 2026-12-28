@@ -870,7 +870,7 @@ Nothing here can be won, missed or got in the way of (Steve 2026-12-27; who and 
   cold, a pale see-through ghost of yourself, running **1.5×** your pace (`GHOST` in `tuning.ts`). Nothing sees you or
   wakes for you; no abilities, Hearthstone, quests or flights. The waypoint arrow (always, whatever Settings say) and a
   skull on the maps lead back to your body. Within **14 m** of it, **Resurrect** brings you back where you stand, with
-  **half** your health (rage, Focus, Mana and Energy as they were); the Hunter's pet comes to your side. No timer, no
+  **half** your health (rage, Focus and Mana as they were); the Hunter's pet comes to your side. No timer, no
   spirit healer, no sickness (nothing may run out with time). Each fall counts towards Deaths.
 - **Greens:** a cleared camp gives one **24%** of the time up to level 20, **18%** after (`LOOT.campChance`) (camps no longer count towards anything else); **10%** of those are a **blue** instead (`LOOT.blueChance`; quests give greens). Wherever a blue would drop (a camp, a rare elite, a chest, the board's reward), **10%** of the time it's an **epic** instead (`LOOT.epicShare`).
   **Gear is looted, not dropped on the ground** (Steve, 2026-12-17): the green goes into the body of the last of the camp
@@ -1689,7 +1689,7 @@ Steve 2026-12-23, as Diablo Immortal does it: each class has eight core moves an
 bought at the trainer as any other, and chooses which are on its buttons: **one big button and four slots**. Pop-ups and
 passives take none.
 
-- **The big button** holds a move that gives rage (Focus, Mana, Energy): the first move, or the one learnt at 36.
+- **The big button** holds a move that gives rage (Focus, Mana): the first move, or the one learnt at 36.
 - A newly bought skill goes on an empty slot by itself. With every slot full, the choice is on the Skills screen: from the
   trainer, or the Character screen (`src/ui/loadout.ts`). Swapping is free, any time you aren't fighting. Each character keeps
   its own set, the Druid one for each form.
@@ -1713,7 +1713,7 @@ passives take none.
 Abilities open by level and are then **trained** at the class's trainer for coins (see Money; the button appears once trained): **Charge is the big button** in the corner (dragging it
 walks, as dragging anywhere does), the rest in an arc round it; **Overpower** and **Execute** pop up, gold, **in a second arc outside it**, each in its own place,
 only while they can be used, and **every pop-up is free** (Steve 2026-12-23), in every class: those two, the interrupt and
-their twins cost no rage, Focus, Energy or Mana. An ability pressed without the rage shakes and nothing happens. Their damage is
+their twins cost no rage, Focus or Mana. An ability pressed without the rage shakes and nothing happens. Their damage is
 in units of a normal swing (43 at level 1): ×1.3 with a shield, ×1.65 two-handed, ×1.15 dual wield.
 
 | Ability | Level | Rage | Effect |
@@ -1796,7 +1796,7 @@ The third class (Change character → New character → Mage), her own character
 move for move**: the same rules and numbers under Classic WoW's mage spells, so the two ranged classes match and both
 match the Warrior. She wears **cloth** (60% of plate's armour, as leather), fights from range with a **staff or wand**
 (no melee), and her main attribute is **Intellect** (1% damage, 0.15% crit and 0.08% dodge a point, +3 a level; the
-other, Agility, a fifth of the damage). Her rage is **Mana**: a blue bar (see Rage, Energy, Focus and Mana), never draining (WoW's mana starts full and is
+other, Agility, a fifth of the damage). Her rage is **Mana**: a blue bar (see Rage, Focus and Mana), never draining (WoW's mana starts full and is
 spent; nothing here may run down with time). Drawn as KayKit's Mage: her hat is her helm, her robe her chest piece.
 
 - **Shoot** is her auto attack, the Hunter's Auto Shot: an arcane bolt from her wand or staff at her target **anywhere
@@ -1962,7 +1962,7 @@ The eighth class, **the Warrior's twin move for move** under Classic WoW's feral
 **Agility**, one-handed **maces, daggers and fist weapons** or a two-handed **mace, spear or staff**; no shield, no dual wield, never a
 block (dodging instead, as the Rogue). **Her forms are her fighting styles**: **Bear Form** in weapon and shield's
 place (one weapon; from level 1; Rage, red) and **Cat Form** in two-handed's (a two-hander; from **level 20**;
-Energy, yellow), switched with the style button (a bear's head or a cat's) and drawn as the Gray Bear or the
+Focus, orange), switched with the style button (a bear's head or a cat's) and drawn as the Gray Bear or the
 Stranglethorn Tiger in her place (herself again on the horse, on the Character screen and in her portrait). Races:
 Night Elf (and the cattle-folk once there are some). She learns her talents at the **Tree Shrine** in the city (a great old oak with a small altar under it).
 
@@ -2126,9 +2126,9 @@ against Battle and Berserker).
 
 A slower weapon's swings take longer by its speed and hit harder by as much.
 
-## Rage, Energy, Focus and Mana
+## Rage, Focus and Mana
 Every class's bar works the same way (Steve 2026-12-27: "All resources need to act the same"): Rage (Warrior, Druid in Bear
-Form), Focus (Hunter, Rogue), Energy (Druid in Cat Form), Mana (Mage, Priest, Warlock,
+Form), Focus (Hunter, Rogue, Druid in Cat Form), Mana (Mage, Priest, Warlock,
 Paladin, Shaman) and Runic Power (Death Knight) differ in name and colour alone. All are **0–100**, and none before level 2
 (nothing to spend it on).
 
@@ -2396,11 +2396,11 @@ The effect is a first rank's.
 
 | Talent | Row | Effect | Ranks |
 |---|---|---|---|
-| Ferocity | 1 | Everything costs 0.5 less Rage or Energy | 5 |
+| Ferocity | 1 | Everything costs 0.5 less Rage or Focus | 5 |
 | Thick Hide | 1 | +3% armour | 5 |
-| Furor | 1 | Pounce gives 5% more Rage or Energy | 5 |
+| Furor | 1 | Pounce gives 5% more Rage or Focus | 5 |
 | Feral Aggression | 2 | Claw and Mangle deal 3% more | 5 |
-| Primal Fury | 2 | Your Primary generates 6% more Rage or Energy | 2 |
+| Primal Fury | 2 | Your Primary generates 6% more Rage or Focus | 2 |
 | Feral Instinct | 2 | Swipe deals 5% more | 5 |
 | Sharpened Claws | 3 | +2% chance to crit | 3 |
 | Infected Wounds | 3 | Claw and Mangle slow for 2 s | 3 |
@@ -2410,7 +2410,7 @@ The effect is a first rank's.
 | King of the Jungle | 4 | Being hit makes your next 8 hits do 5% more | 3 |
 | Omen of Clarity | 4 | Auto attacks have a 10% chance to make your next ability free | 1 |
 | Predatory Instincts | 5 | Crits deal 4% more | 3 |
-| Improved Mangle | 5 | Mangle is ready 8% sooner and costs 1 less Rage or Energy | 3 |
+| Improved Mangle | 5 | Mangle is ready 8% sooner and costs 1 less Rage or Focus | 3 |
 | Survival Instincts | 5 | Once a fight, a killing blow leaves you at 30% health | 1 |
 | Gift of Nature | 5 | Your healing does 4% more | 5 |
 | Heart of the Wild | 6 | +2% damage | 5 |

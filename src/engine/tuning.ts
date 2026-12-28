@@ -365,7 +365,7 @@ export const ownMove = (cls: ClassKey | undefined, id: AbilityId): AbilityId =>
 export const RANK = { every: 8, unranked: ['trap', 'pummel', 'scatter'] as AbilityId[],
   /** What each rank past the first adds besides damage (Steve 2026-12-18, as WoW's ranks lengthen Hammer of Justice's
    *  stun and Thunder Clap's slow): Charge's stun (s) and Thunder Clap's and Concussive Shot's slows (s), and the rage
-   *  (Focus, Mana, Energy) Charge and Concussive Shot give. Their twins likewise. */
+   *  (Focus, Mana) Charge and Concussive Shot give. Their twins likewise. */
   extra: { stun: 0.1, slow: 1, daze: 0.5, gain: 1 } };
 /** The levels an ability's ranks come at (rank 1 first: the level it's learnt at). Every rank past the first comes at an
  *  even level (Steve 2026-12-18: "level requirements for skills always even numbers so they're easier to remember"), so
@@ -480,7 +480,7 @@ export const ABILITIES = {
   earthbind: { name: 'Earthbind Totem', level: 22, rage: 15 }, // as Frost Trap: set at his feet
   earthshock: { name: 'Earth Shock', level: 12, rage: 0 }, // as Rapid Fire
   elemastery: { name: 'Elemental Mastery', level: 34, rage: 0 }, // as Kill Shot
-  // The Druid's (each as its Warrior twin; Rage in Bear Form, Energy in Cat Form).
+  // The Druid's (each as its Warrior twin; Rage in Bear Form, Focus in Cat Form).
   pounce: { name: 'Pounce', level: 1, rage: -GIVES }, // as Charge
   claw: { name: 'Claw', level: 2, rage: 15 }, // as Heroic Strike (Maul in Bear Form)
   swipe: { name: 'Swipe', level: 6, rage: 20 }, // as Cleave
@@ -589,16 +589,16 @@ export const LEVEL_GAP = {
   avoidPer: 0.002,
 };
 
-/** Every class's bar (Rage, Runic Power, Energy, Focus, Mana) works the same way: 0 to `max`, filled mostly by the move on the
+/** Every class's bar (Rage, Runic Power, Focus, Mana) works the same way: 0 to `max`, filled mostly by the move on the
  *  big button (GIVES a press, skills.ts; RANK.extra.gain more a rank), and by fighting (Steve 2026-12-28: "Resource should accumulate
  *  on auto attack hits and taking damage"): an auto attack that lands gives `swing` for each second between that hand's swings (so
  *  much the same whatever the weapon; the off hand half), a blow taken or blocked `hit`. Nothing by time, crits or kills; talents
  *  may have the Primary give more (Effects.rageGain). It never drains (docs/design.md). */
 export const RAGE = { max: 100, swing: 2.5, off: 0.5, hit: 2 };
-export type Resource = 'dread' | 'rage' | 'focus' | 'mana' | 'energy';
-export const resourceOf = (cls: ClassKey | undefined, style: Style): Resource => cls === 'dreadknight' ? 'dread' : cls === 'druid' && style === 'two' ? 'energy' : cls === 'archer' || cls === 'rogue' ? 'focus' : !cls || cls === 'knight' || cls === 'druid' ? 'rage' : 'mana';
+export type Resource = 'dread' | 'rage' | 'focus' | 'mana';
+export const resourceOf = (cls: ClassKey | undefined, style: Style): Resource => cls === 'dreadknight' ? 'dread' : cls === 'archer' || cls === 'rogue' || (cls === 'druid' && style === 'two') ? 'focus' : !cls || cls === 'knight' || cls === 'druid' ? 'rage' : 'mana';
 /** This character's global cooldown, s. */
-export const gcdOf = (cls: ClassKey | undefined, style: Style) => cls === 'rogue' || resourceOf(cls, style) === 'energy' ? GCD_ENERGY : GCD;
+export const gcdOf = (cls: ClassKey | undefined, style: Style) => cls === 'rogue' || (cls === 'druid' && style === 'two') ? GCD_ENERGY : GCD;
 /** Death Grip: how fast what it drags comes, as a knock (it slides and fades), and how near him it stops, m. */
 export const GRIP = { pull: 4.9, stop: 1.4, recover: 0.35 };
 /** A press made while a move is still on its way is kept this long, s, and goes off as soon as it can: `after` s past the
