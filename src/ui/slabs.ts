@@ -9,7 +9,7 @@ const METAL = /^dg_(gno|mec|bot|arc|tk)_/;
  *  which made them all look alike): by its models' code, its colour and how much of the floor it covers (0 to 1). It lies in drifts,
  *  thickest in the joints, and where there's none the stones are trodden bare. */
 const MOSS = 0x47562a, DUST = 0x6e5e48, SAND = 0xa8864f, FROST = 0xc2d4e2, SOOT = 0x1e1816, RED = 0x6a3220;
-const LAIN: Record<string, [colour: number, much: number]> = {
+export const LAIN: Record<string, [colour: number, much: number]> = {
   wc: [MOSS, 0.6], mar: [MOSS, 0.55], st: [MOSS, 0.6], zg: [MOSS, 0.55], za: [MOSS, 0.5], gdk: [MOSS, 0.5], dtk: [0x5a5a30, 0.5], bot: [0x4a6a34, 0.4], dme: [MOSS, 0.55], dmw: [0x5a6a4a, 0.45], dmn: [0x5e5638, 0.5], ubg: [MOSS, 0.6], spn: [0x4a5a4a, 0.5], bfd: [0x2c5e50, 0.6], ssc: [0x2f625c, 0.5], stv: [0x3a5e54, 0.45], sml: [0x5c4632, 0.4], sma: [0x5c4632, 0.5], smc: [0x5c4632, 0.35], smg: [MOSS, 0.55],
   sfk: [0x4a4238, 0.5], stk: [0x7a6844, 0.5], kz: [0x5c4e4a, 0.45], ohb: [DUST, 0.5], uld: [0x96733f, 0.5], hos: [0x8c7c5c, 0.45], hol: [0x8c7c5c, 0.4], ulr: [0x84785e, 0.35], vau: [0x8a7a56, 0.4], toc: [SAND, 0.45], tcr: [0x5c564c, 0.35], sch: [0x43382e, 0.55], stl: [0x6c6054, 0.5], std: [0x4c423a, 0.55], dm: [DUST, 0.5],
   zf: [SAND, 0.6], aqr: [0xa06a48, 0.55], aqt: [0x9a6440, 0.5], sw: [0xb09058, 0.35], mgt: [0xa88a54, 0.35], tk: [0x7a64a0, 0.25], mec: [0x5a4a66, 0.3], arc: [0x54446a, 0.35],

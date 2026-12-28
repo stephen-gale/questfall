@@ -268,7 +268,7 @@ const merge = (ps: Piece[]): Piece => ({ pos: ps.flatMap(p => p.pos), nrm: ps.fl
 /** What grows in each zone: its pieces (each a few variants), how often each is picked, how many pieces to a 4 m cell on
  *  average (patchy: thick in drifts, thin between), and which pieces come in clusters (flowers in drifts). */
 interface Cover { pieces: Record<string, (v: number) => Piece>; weights: Record<string, number>; perCell: number; cluster?: string[] }
-const COVER: Partial<Record<string, Cover>> = {
+export const COVER: Partial<Record<string, Cover>> = {
   // Feralas (Feralas): lush grass, big ferns, moss and clover under the trees, the odd flower, pebble, twig, fallen leaves and red toadstool.
   forest: {
     pieces: { grass: v => grass(v, 11, 0.5, '#12300f', '#3f7a2a'), tall: v => grass(v + 9, 14, 0.75, '#102c0e', '#4a8430', 0.28),
