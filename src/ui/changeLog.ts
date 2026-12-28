@@ -9,7 +9,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Detailed new faces and hair for every race, rippling capes, and ability icons like WoW\'s',
     'Over 800 more mob camps where WoW has them, dungeons too; Redridge\'s orcs; patrols stroll',
     'Over 80 bridges, dungeons too, 28 docks with ships, lifts, signposts and graveyards',
-    'Every boss WoW has in the first 17 dungeons, from Mr. Smite to the Avatar of Hakkar',
+    'Every boss WoW has in the first 20 dungeons, from Mr. Smite to Rend Blackhand',
     'Ragefire Chasm is now Horde only, The Stockade Alliance only, and so are city reputations',
     'Loading screens show each place\'s best-known sight and dungeons their whole map',
     'Blows given and taken fill your bar; crowd moves hit harder, classes are evened out',
