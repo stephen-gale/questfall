@@ -1,0 +1,147 @@
+# Bringing in new content: an expansion, a zone, a dungeon, a city
+
+Steve, 2026-12-28: "Ensure the project rules cover all the things we've caught over the weeks, so if we introduce a new expansion later we don't remake all the same mistakes again. Ensure reviews would be as thorough as they are now."
+
+Read this before planning any new place, mob or gear, and before any review. It says what has gone wrong, what stops it now, and what "done" means. How each thing is built is in the docs it points to and in `CLAUDE.md`.
+**Dungeons here always means dungeons and raids.** Whatever is asked of zones is asked of dungeons and cities in the same piece of work, and the report says what was found in each.
+
+## The rules everything else comes from
+
+1. **Start from WoW's list, never from ours.** Every big miss came from checking what we had built: that can only find faults in it, never what isn't there.
+2. **No census, no build.** Everything WoW has of the kind is listed, pictured and tabled first. Nothing is made up to fill a gap; what we can't find a source for is said to Steve, not guessed.
+3. **A name in a list isn't a check, a picture is.** Several large pictures of each thing, from more than one side, set beside ours **as it looks in the game**, in that zone's light. No thumbnails, no renders alone, no judging from words.
+4. **What has no name is missed.** Bridges, docks, lifts, small camps and signposts are on no list of places, so they have reviews of their own.
+5. **Old things get every new review too.** Stormwind was the first city built, and was the last one anyone looked at properly.
+6. **Whatever is left out is written down with its reason**, where a test can see it.
+7. **Steve shouldn't need to spot check.** If he finds one, it's a hole in the review, not one thing to fix: see the last section.
+
+## The reviews
+
+`docs/reviews.csv` has a row for every zone, dungeon and city, and a column for each review below: the day it was done, `?` where it's still owed, `-` where there's nothing to review. `src/ui/reviews.test.ts` fails if a place has no row, or if one added after 2026-12-28 owes anything, **so a new place can't go live with a review skipped**.
+Write a date only when that place itself was looked at in that way, on that day, and what it found was put right. A place changed enough to look different is reviewed again.
+
+| Column | What is asked | Where the answer is kept |
+|---|---|---|
+| `map` | Is its outline and layout WoW's? Ours laid beside WoW's own map: edges, water, roads, where each settlement and subzone lies. A dungeon's outline is traced, floor by floor. | `docs/zone-maps.md`, `scripts/wow-maps/` |
+| `places` | Is every place WoW names there built, part of something built, or left out for a written reason? | `scripts/wow-maps/places.txt`, `census.test.ts`, `docs/landmark-census.md` |
+| `nameless` | Is everything with no name there: bridges, docks, ships, lifts, mines, signposts, graveyards, statues, gates, dungeon entrances? | `docs/bridges.md`, `docs/docks.md`, `docs/wayside.md` |
+| `mobs` | Is every group WoW spawns there, on its own spot, of the right kinds, under WoW's names? And is nothing there that WoW doesn't have? The small groups by the road matter as much as the crowds. | `scripts/wow-maps/groups.txt`, `groups.test.ts`, `src/ui/localNames.ts` |
+| `rares` | Is every rare elite WoW has there in the game, in its picture's colours? | `docs/rares.md`, `scripts/rares/rares.txt` |
+| `scenery` | Are the trees, rocks, grass, ground, water, sky, light and weather this place's own, against several pictures? | `docs/environment.md`, `docs/dungeon-rooms.md` |
+| `pieces` | Is each landmark and set piece right beside at least two WoW pictures, seen in the game, with nothing the picture shows left off? A dungeon's rooms: beside a recorded run. | `docs/landmark-census.md`, `docs/dungeon-walkthroughs.md` |
+| `town` | Has each settlement the building it's known by, its own people, the right flight master, and both sides' towns? A city: its districts, and the one trainer's building each class has everywhere. | `docs/settlement-folk.md`, `docs/horde-towns.md`, `docs/capitals.md` |
+| `rooms` | Is each boss's room made from pictures of the real one? | `docs/boss-rooms.md` |
+| `sight` | Is the loading picture its best-known sight, one a player knows without the name, with nothing in the way? | `docs/vistas.md` |
+
+What was owed when the sheet was begun is in it as `?`. When a review is done for an old place, put its date in.
+
+**A new kind of review** (Steve notices something none of these would have found) is a new column: a row in the table above, `?` for every place until it has been looked at, and all of them looked at, not only the place he named.
+
+## What we got wrong, and what stops it now
+
+### Finding what WoW has
+| What happened | Why | Now |
+|---|---|---|
+| Sentinel Hill had no tower | The census began from our own list of landmarks | From WoW's list to ours; every town has the building it's known by (`OWN`, `settlements.ts`) |
+| Places counted as built that weren't | "Part of" another place was judged from its words: of 188 looked at, 31 lacked something | `Part = Whole` only once its picture shows nothing the whole lacks; borrowed models are in `borrowed.txt`, each looked at beside WoW's picture |
+| Lists came back short | A long wiki page was cut off as it was read | Use the wiki's category pages, and check the count |
+| Land where bridges should be; no docks, lifts, mines, signposts or graveyards | They have no names, or were marked as repeats | The `nameless` review. A repeat of a thing is still a thing to build |
+| Redridge's orcs by the road missing | The zone maker kept only each zone's biggest crowds | Every spawn group is in `groups.txt`: placed, or `-` with its reason |
+| Grizzlies in Ashenvale that don't belong | Loose name matching, and spawns from over the border | Check each camp against the nearest real spawns |
+| No rare elites in Outland's zones | Rares were done when there was only the old world, and nobody went back | The `rares` column, for every place |
+| Dungeons skipped, again and again | Reviews were asked of "zones" | One sheet for all; the report covers each |
+
+### Looking right
+| What happened | Why | Now |
+|---|---|---|
+| Five Outland mobs wrong after passing a check | They were checked on a sheet of thumbnails | A large picture each, front view too; outline, stance, every limb counted, horns and plates by which way they point |
+| Landmarks right in the render, wrong in the game | The zone's light and colours change them | Compared in the game |
+| Telaar repainted and worse | The new one was only set beside WoW, not beside the old | Old, new and WoW side by side: a repaint never loses detail |
+| Raids, props and rooms made up | No source was looked for | Pictures, then a recorded run, for each room; otherwise ask |
+| Dungeons were rows of boxes | Outlines were drawn by eye | Traced off WoW's maps (`trace.py`, `redun.py`) |
+| Stormwind looked like "our made up place" | It came before the rules, and was never gone back to | Old things get each new review |
+| Bosses that didn't match their own kind | Each was modelled on its own | One body for each kind, a third bigger for a boss; its own body only if WoW gave it one (`kin.test.ts`) |
+| Flat doorways, water and fire; solid beams of light | Flat colours were left as modelled | `scripts/doorways.mjs` and `surfaces.mjs` after any new model; light is a row in `LIGHT` |
+| Wood drawn plain, leaves drawn as roof tiles | Its name wasn't known to the painter | `matter.py`, `paintRole`: look at `surfaces.mjs sheet` |
+| Styles that clashed | Textured packs were mixed in | The flat look is kept |
+
+### Standing right in the world
+| What happened | Now |
+|---|---|
+| Things floating on hills or sunk in hollows | `grounded.test.ts`, and pictures of each on a hill and in a hollow (`scripts/playtest/things.cjs`) |
+| Invisible walls | `walls.test.ts`; `walls.mjs` after any change of layout or of what's solid |
+| Roads ending nowhere, or running under water or through fields | `docs/zone-rules.md`; roads stop only at a place, and cross water by a bridge |
+| A pier in a pond | Docks stand on the zone's own water |
+| Quest boards, campfires and landing spots crowded | Settlements are laid round an open green (`townLies.ts`), looked at in the game |
+| Lamps out of line | In pairs straight across a path (`capitals.test.ts`) |
+| Zones "fixed" on the map that were still wrong | Every zone change is looked at in the game, on the spot |
+
+### Names and words
+- Every name is WoW's own, exactly, and looked up. A mob has the name it has in that zone.
+- An item renamed goes in `renames.ts`, so saved ones keep their set. Ids and browser keys never change.
+- Text never says what's obvious. Races and classes have capitals.
+
+### Rules of the game that new content must not bend
+- Level cap, tiers, classes, item slots and professions are Steve's to change. **Don't invent**: no tier, raid, boss, set or title WoW doesn't have; no legendaries yet.
+- Nothing earned runs out with time. No global cooldown, kill bar, rifts or difficulty settings, health globes, food and drink, rested XP, repairs or tabards. All were tried or offered, and turned down.
+- Quests are in zones only, dungeons at the Meeting Stone only, elites outdoors only rare ones and quest bosses.
+- What's aimed at one hits one. No new chores ("more admin").
+- Both sides are asked of every place: its towns, its posts, who lives there, who is shut out (`offLimits`). Races, classes, factions and dungeons may be one side's.
+- Saves: add to the **end** of `FAR_ORDER`, never reorder `CITIES`, bump `RUN_VERSION` when the state changes shape and `VERSION` in `public/sw.js` when files change.
+
+## Before anything is built: settle with Steve
+
+1. Which zones, dungeons, cities, races and classes, and in what order.
+2. The level cap (60 so far, with Outland and Northrend all 60) and the new zones' levels.
+3. If the expansion changed old zones (Cataclysm did), whether ours stay as they were. The wiki's pictures mix the two, so **say which era a picture is from** in every census.
+4. New tiers and which classes have them; whether professions are on.
+5. **Room to publish.** GitHub Pages holds 1,000 MB and the site was about 700 MB on 2026-12-27. Northrend and Outland took hundreds. Measure `dist/` and settle where the rest will go before starting.
+
+And find the sources:
+- **Maps and pictures**: warcraft.wiki.gg, and stills from recorded runs. Kept only in the private repo `questfall-maps`, never in this one.
+- **Where mobs stand**: the spawn tables used so far stop at Wrath of the Lich King. A later expansion needs another source, found and proved on one zone first. Without one, the `mobs` review can't be passed.
+- Fourteen places in `places.txt` are marked `later`: they came to the old zones with a later expansion. If it's the one being built, start there.
+
+## The order of work
+
+1. **Census**, whole expansion: places, nameless things, mobs by spawn count, rares, bosses, sets, loot, mounts and pets, factions, each with its pictures. Counts told to Steve before building.
+2. **One zone and one dungeon first, all the way**: built, every review passed, played in the game, shown to Steve. What he finds goes in this guide before the rest are begun.
+3. **Zones** from WoW's maps (`scripts/wow-maps/README.md`), then their scenery, landmarks and towns, both sides.
+4. **Mobs**, then bosses, on the shared bodies (skill `questfall-mob-build`). Stand-ins (`UNTIL`) are all gone before release.
+5. **Dungeons**: outline, rooms, bosses' rooms, their place in `ORDER`.
+6. **Gear**, sets, bosses' loot, then mounts, companions, factions, titles, lore, sounds.
+7. **The reviews**, every column, every place, each by looking afresh and not by whoever's notes say it's done.
+8. **Balance and the full playtest last**, once nothing else will change: a playtest before that has to be done again.
+
+## Done means
+
+**Any new place**
+- Its row in `docs/reviews.csv`, every review dated.
+- Its own look, not one lent to it: `reviews.test.ts` names any table it's missing from (`TONES`, `FAR_LOOK`, `MIX`, `COVER`, scenery, `LAIN`, `LOCAL_NAMES`, `PEOPLES`...). These tables fall back quietly, which is how places came to look alike.
+- Its loading picture, sounds and music, weather, wildlife, lore, faction, achievements and title.
+- Played through in the game on a phone's screen, and timed against `main` for frame rate, memory and download.
+
+**A zone** also: `docs/zone-rules.md` kept, at least three landmarks, quests for each side that lives there (never two running on the same mob), flight masters.
+
+**A dungeon** also: every room with things of its own, each boss in his own room fighting his own way with only the helpers WoW gives him, his picture, loot and lore, its level and place on the road, and beaten by every class in the set before (`BOSS_EASE`).
+
+**A city** also: everything in `capitals.test.ts` and `pact.test.ts`; the trainers' buildings the same as in the others.
+
+**A mob** also: material, voice, gait, idle habits, `HOOFED` or `ALOFT` if it is, at most about 4,500 triangles, beside its picture in the game, and no two lookalikes side by side.
+
+**A race or class** also: both sexes, every armour set on it, dais scene, face and hair, starting place, talents, and every class timed again.
+
+**Gear** also: WoW's names and pictures, on every race, both sexes, with no hair or nose showing through, and its icon made again.
+
+## Testing it
+
+- Read what's due first (`npm run playtest:due`) and log what's done (`npm run playtest:add`): nothing unchanged is tested twice.
+- One lucky run proves nothing: several seeds, and gear a player would really have by then.
+- Both sides, and every class, before a balance change ships.
+
+## When something still gets through
+
+1. Fix it, and find out **why the review passed it**.
+2. Look for the same thing in every zone, dungeon and city, not only where it was seen.
+3. Add what would have caught it: a test if a machine can tell, otherwise a column in `docs/reviews.csv`.
+4. Add its line to this guide.

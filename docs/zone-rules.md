@@ -11,6 +11,8 @@ Every review, census and fix covers the zones **and** the dungeons, raids being 
 
 ## Other continents
 
+Before any new one: `docs/expansions.md` (every mistake so far, the reviews each place must pass, the order of work).
+
 Their zones are rows in `src/engine/maps/continents.ts` (its head says how to add one), reached by gryphon. Their mobs are
 always level 60 and their boards only have quests from level 60 (Steve 2026-12-23). A new zone also needs
 a look in `SETTLES`, a guardian and an icon (`public/zones/`).
