@@ -1,41 +1,46 @@
-// Weather that comes and goes (Steve, 2026-12-27: "Do all"), only for the eye and ear: rain over the green lands, thunder with it over the darkest, sand blowing over the deserts, a
-// blizzard in the snows; and between times the shadows of clouds going over (light.ts draws them). It's each zone's own, eases in and out, and nothing in the game goes by it. Two draws while it's on, none when it isn't.
+// Weather that comes and goes (Steve, 2026-12-27: "Do all"), only for the eye and ear: rain, snow and blowing sand, each only where WoW has it (Steve, 2026-12-28: "Take a look at which
+// zones get which weather in real wow"; docs/environment.md, Weather), and between times the shadows of clouds going over (light.ts draws them). It eases in and out, and nothing in the game goes by it. Two draws while it's on, none when it isn't.
 import * as THREE from 'three';
 import { isRift, type ZoneId } from '../engine/maps';
-import { sceneKind, zoneKind, type DungeonKind } from '../engine/world';
+import { outdoors } from '../engine/outdoors';
+import { sceneKind, zoneKind, type Scene } from '../engine/world';
 import { setWeatherSound, thunder } from './audio';
 import { GFX, U } from './gfx';
 import { DAYLIGHT, setSky } from './light';
 import { wavesTex } from './water';
 
-type Kind = 'rain' | 'storm' | 'snow' | 'sand';
-/** `spell`, `clear`: how long it lasts and how long between (s); `ease`: how long it takes to come on or go; `under`: how often you come to a place with it on already. */
-const TIMES = { spell: [80, 170], clear: [150, 330], ease: 14, under: 0.3, bolt: [14, 34] } as const;
+export type Kind = 'rain' | 'snow' | 'sand' | 'blood' | 'arcane' | 'lightning';
+/** `spell`, `clear`: how long it lasts and how long between (s); `ease`: how long it takes to come on or go; `door`: and as you go in or out under a roof; `under`: how often you come to a place with it on already. */
+const TIMES = { spell: [80, 170], clear: [150, 330], ease: 14, door: 1.2, under: 0.3, bolt: [14, 34] } as const;
 /** How the clouds' shadows go: how fast (m/s, x and z) and how dark. */
 const CLOUDS = { drift: [1.5, 0.55], dark: 0.3, over: 520 } as const;
-/** How each looks: `light` what it does to the light, `veil` how thick what blows along the ground is, `bed` its sound and how loud. */
-const LOOK: Record<Kind, { light: readonly number[]; veil: number; veilColour: number; n: number; flake: number; vel: [number, number, number]; size: [number, number]; high: number; colour: number; alpha: number; bed: 'rain' | 'gale'; loud: number }> = {
+/** How each looks: `light` what it does to the light, `veil` how thick what blows along the ground is, `bed` its sound and how loud; `bolts`: lightning and its thunder, there all the time. */
+const LOOK: Record<Kind, { light: readonly number[]; veil: number; veilColour: number; n: number; flake: number; vel: [number, number, number]; size: [number, number]; high: number; colour: number; alpha: number; bed: 'rain' | 'gale' | null; loud: number; bolts?: true }> = {
   rain: { light: [0.7, 0.77, 0.87], veil: 0, veilColour: 0, n: 1, flake: 0, vel: [2.2, -17, 1], size: [0.032, 0.7], high: 13, colour: 0xd4e4f0, alpha: 0.6, bed: 'rain', loud: 0.8 },
-  storm: { light: [0.66, 0.73, 0.84], veil: 0, veilColour: 0, n: 1, flake: 0, vel: [5, -18, 2], size: [0.034, 0.8], high: 13, colour: 0xd4e4f0, alpha: 0.66, bed: 'rain', loud: 1 },
   snow: { light: [0.88, 0.94, 1], veil: 0.42, veilColour: 0xe6eef6, n: 1, flake: 1, vel: [6.5, -2.6, 2.2], size: [0.085, 0.085], high: 9, colour: 0xffffff, alpha: 0.85, bed: 'gale', loud: 0.85 },
   sand: { light: [0.98, 0.88, 0.72], veil: 0.5, veilColour: 0xd8b078, n: 0.8, flake: 0, vel: [13, -0.5, 4], size: [0.035, 1], high: 3.6, colour: 0xffeec8, alpha: 0.6, bed: 'gale', loud: 0.8 },
+  blood: { light: [0.86, 0.68, 0.68], veil: 0, veilColour: 0, n: 1, flake: 0, vel: [2.2, -17, 1], size: [0.036, 0.7], high: 13, colour: 0xc02020, alpha: 0.7, bed: 'rain', loud: 0.7 },
+  arcane: { light: [0.92, 0.86, 1.06], veil: 0, veilColour: 0, n: 0.3, flake: 0, vel: [4, -9, 1.5], size: [0.06, 0.55], high: 12, colour: 0xc890ff, alpha: 0.85, bed: null, loud: 0 },
+  lightning: { light: [1, 1, 1], veil: 0, veilColour: 0, n: 0, flake: 0, vel: [0, -1, 0], size: [0, 0], high: 1, colour: 0, alpha: 0, bed: null, loud: 0, bolts: true },
 };
-/** Which each look has. */
-const BY_LOOK: Partial<Record<DungeonKind, Kind>> = {
-  plains: 'rain', forest: 'rain', hinterlands: 'rain', jungle: 'storm', swamp: 'rain', moonwood: 'rain', haunted: 'storm', cove: 'rain', crater: 'rain', felwood: 'rain', barrens: 'rain', plague: 'rain', snow: 'snow', desert: 'sand', canyons: 'sand',
-};
-/** Where it's otherwise: null, none (roofed, or a sky of its own; Stormwind, which is `town`: Steve 2026-12-28, "It shouldn't rain in stormwind"). */
-const BY_PLACE: Record<string, Kind | null> = {
-  town: null, kingsreach: null, orgrimar: 'sand', thunderbluff: 'rain', darnassus: 'rain', silvermoon: null, dalaran: null, shattrath: null, ironforge: null, undercity: null, exodar: null,
-  durotar: 'sand', mulgore: 'rain', badlands: 'sand', searinggorge: null, peaks: null, blastedlands: null, eversong: null, ghostlands: null, enclave: null, hellfire: null, netherstorm: null, shadowmoon: null, bladesedge: null,
-  nagrand: 'rain', zangarmarsh: 'rain', terokkar: 'rain', grizzly: 'rain', sholazar: 'storm', crystalsong: null, epl: null,
+/** What each place under the sky has, as WoW has it there (its list: docs/environment.md, Weather); null, none. A new zone, city or open-air dungeon needs its row (weather.test.ts). */
+export const WEATHER: Partial<Record<Scene, Kind | null>> = {
+  // The old world: rain, snow, sand, and those with none.
+  plains: 'rain', westfall: 'rain', redridge: 'rain', haunted: 'rain', deadwind: 'rain', lochmodan: 'rain', wetlands: 'rain', arathi: 'rain', hillsbrad: 'rain', hinterlands: 'rain', silverpine: 'rain', tirisfal: 'rain', epl: 'rain', jungle: 'rain', teldrassil: 'rain', darkshore: 'rain', moonwood: 'rain', cove: 'rain', durotar: 'rain', mulgore: 'rain', desolace: 'rain', forest: 'rain', dustwallow: 'rain', crater: 'rain',
+  dunmorogh: 'snow', alterac: 'snow', snow: 'snow', badlands: 'sand', desert: 'sand', silithus: 'sand', blastedlands: 'lightning', enclave: 'blood', azuremyst: 'arcane',
+  canyons: null, barrens: null, thousandneedles: null, felwood: null, moonglade: null, plague: null, searinggorge: null, peaks: null, swamp: null, eversong: null, ghostlands: null, bloodmyst: null,
+  // Outland and Northrend.
+  zangarmarsh: 'rain', netherstorm: 'arcane', hellfire: null, terokkar: null, nagrand: null, bladesedge: null, shadowmoon: null,
+  sholazar: 'rain', dragonblight: 'snow', stormpeaks: 'snow', borean: null, howlingfjord: null, grizzly: null, zuldrak: null, icecrown: null, crystalsong: null, wintergrasp: null,
+  // The cities: Orgrimmar has Durotar's. Never in Stormwind, though WoW has it there (Steve, 2026-12-28: "It shouldn't rain in stormwind").
+  town: null, kingsreach: null, darnassus: 'rain', thunderbluff: 'rain', ironforge: null, undercity: null, exodar: null, silvermoon: null, shattrath: null, dalaran: null,
+  // Dungeons, wherever in them you're under the sky (outdoors.ts).
+  scarletgraveyard: 'rain', scarletlibrary: 'rain', scarletcathedral: 'rain', stratholmeliving: 'rain', stratholmedead: 'rain', zulgurub: 'rain', ahnruins: 'sand', ahntemple: 'sand',
+  razorfenkraul: null, razorfendowns: null, zulfarak: null, diremauleast: null, diremaulwest: null, diremaulnorth: null, ramparts: null, oldhillsbrad: null, blackmorass: null, zulaman: null, sunwell: null, hyjalsummit: null, oculus: null, culling: null, trialchampion: null, pitofsaron: null, eyeofeternity: null, rubysanctum: null,
 };
 const SUNLESS = new Set(['ironforge', 'undercity', 'exodar', 'netherstorm', 'shadowmoon']);
 /** The weather a place has: null if it has none. */
-export function weatherOf(seed: number, look: DungeonKind): Kind | null {
-  const k = zoneKind(seed), s = sceneKind(seed); if (isRift(k as ZoneId)) return null;
-  return s in BY_PLACE ? BY_PLACE[s] : BY_PLACE[k] !== undefined ? BY_PLACE[k] : BY_LOOK[look] ?? null;
-}
+export const weatherOf = (seed: number): Kind | null => WEATHER[sceneKind(seed)] ?? null;
 
 const FALLING = 560, SPLASHES = 200, BOX = [32, 42] as const;
 const between = ([a, b]: readonly [number, number]) => a + Math.random() * (b - a);
@@ -45,6 +50,8 @@ const HASH = 'float wH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 
 export class Weather {
   /** How much of it there is (0 to 1), and which. */
   amount = 0; kind: Kind | null = null;
+  /** How far out from under a roof you are (1: in the open), and when that's next asked, in a dungeon. */
+  private open = 1; private under = false; private roofs = false; private ask = 0;
   private seed = -1; private on = false; private left = 0; private sunless = false; private bolt = 0; private flash = 0; private strikes: { t: number; k: number }[] = []; private drift = Math.random() * 400; private rumble: { t: number; vol: number }[] = [];
   private u = { uT: U.time, uAt: { value: new THREE.Vector2() }, uN: { value: 0 }, uFlake: { value: 0 }, uVel: { value: new THREE.Vector3() }, uSize: { value: new THREE.Vector2() }, uHigh: { value: 10 }, uTint: { value: new THREE.Color() }, uAlpha: { value: 0 }, uDay: DAYLIGHT };
   private v = { uT: U.time, uAt: this.u.uAt, uAlpha: { value: 0 }, uTint: { value: new THREE.Color() }, uDay: DAYLIGHT, tWaves: { value: null as THREE.Texture | null } };
@@ -101,36 +108,37 @@ void main() {
   }
 
   /** Another place: its weather, now and then on already. */
-  private settle(seed: number, look: DungeonKind) {
-    this.seed = seed; this.kind = weatherOf(seed, look); this.sunless = isRift(zoneKind(seed) as ZoneId) || SUNLESS.has(sceneKind(seed)); this.on = !!this.kind && Math.random() < TIMES.under; this.amount = this.on ? 1 : 0; this.left = between(this.on ? TIMES.spell : TIMES.clear) * (0.3 + Math.random() * 0.7);
+  private settle(seed: number) {
+    this.seed = seed; this.kind = weatherOf(seed); this.roofs = isRift(zoneKind(seed) as ZoneId); this.open = 1; this.ask = 0; this.sunless = this.roofs || SUNLESS.has(sceneKind(seed)); this.on = !!this.kind && Math.random() < TIMES.under; this.amount = this.on ? 1 : 0; this.left = between(this.on ? TIMES.spell : TIMES.clear) * (0.3 + Math.random() * 0.7);
     this.bolt = between(TIMES.bolt); this.strikes = []; this.rumble = []; this.flash = 0;
     if (!this.kind) return;
     const L = LOOK[this.kind], u = this.u; u.uFlake.value = L.flake; u.uVel.value.set(...L.vel); u.uSize.value.set(...L.size); u.uHigh.value = L.high; u.uTint.value.setHex(L.colour, THREE.LinearSRGBColorSpace); this.v.uTint.value.setHex(L.veilColour, THREE.LinearSRGBColorSpace);
   }
 
   /** Whether it's raining where you are, enough to go in out of (folkLife.ts). */
-  raining(seed: number, look: DungeonKind) { if (seed !== this.seed) this.settle(seed, look); return !!this.kind && LOOK[this.kind].bed === 'rain' && this.amount > 0.2; }
+  raining(seed: number) { if (seed !== this.seed) this.settle(seed); return !!this.kind && LOOK[this.kind].bed === 'rain' && this.amount > 0.2; }
 
   /** Each frame, round where you are. */
-  update(seed: number, look: DungeonKind, x: number, z: number, dt: number) {
-    if (seed !== this.seed) this.settle(seed, look);
+  update(seed: number, x: number, z: number, dt: number) {
+    if (seed !== this.seed) this.settle(seed);
     this.drift += dt;
     const L = this.kind && LOOK[this.kind];
     if (L) {
+      if (this.roofs) { const first = !this.ask; if ((this.ask -= dt) <= 0) { this.ask = 0.25; this.under = !outdoors(seed, { x, z }); } this.open = first ? +!this.under : Math.max(0, Math.min(1, this.open + (this.under ? -dt : dt) / TIMES.door)); }
       if ((this.left -= dt) < 0) { this.on = !this.on; this.left = between(this.on ? TIMES.spell : TIMES.clear); }
       this.amount = Math.max(0, Math.min(1, this.amount + (this.on ? dt : -dt) / TIMES.ease));
       // Lightning, soft and seldom: a flicker or two, and its thunder after.
-      if (this.kind === 'storm' && this.amount > 0.8 && (this.bolt -= dt) < 0) { const near = Math.random(); this.bolt = between(TIMES.bolt); this.strikes.push({ t: 0, k: 0.35 + near * 0.3 }, { t: -0.16 - Math.random() * 0.1, k: 0.25 + near * 0.2 }); this.rumble.push({ t: 2.6 - near * 1.9, vol: 0.22 + near * 0.22 }); }
+      if (L.bolts && (this.bolt -= dt) < 0) { const near = Math.random(); this.bolt = between(TIMES.bolt); this.strikes.push({ t: 0, k: 0.35 + near * 0.3 }, { t: -0.16 - Math.random() * 0.1, k: 0.25 + near * 0.2 }); this.rumble.push({ t: 2.6 - near * 1.9, vol: 0.22 + near * 0.22 }); }
     }
     let f = 0; for (const s of this.strikes) { s.t += dt; if (s.t >= 0) f += s.k * Math.min(1, s.t / 0.04) * Math.exp(-Math.max(0, s.t - 0.04) * 7); } this.strikes = this.strikes.filter(s => s.t < 0.8); this.flash = f < 0.01 ? 0 : f;
     for (const r of this.rumble) if ((r.t -= dt) <= 0) thunder(r.vol); this.rumble = this.rumble.filter(r => r.t > 0);
-    const a = L ? this.amount * this.amount * (3 - 2 * this.amount) : 0, show = a > 0 && GFX.particles;
+    const a = L?.n ? this.amount * this.amount * (3 - 2 * this.amount) * this.open : 0, show = a > 0 && GFX.particles;
     setSky(a, L ? L.light : CLEAR, this.flash, (this.drift * CLOUDS.drift[0] / CLOUDS.over) % 1, (this.drift * CLOUDS.drift[1] / CLOUDS.over) % 1, this.sunless ? 0 : CLOUDS.dark * (1 - a));
     this.u.uAt.value.set(x, z); this.u.uN.value = a * (L ? L.n : 0); this.u.uAlpha.value = L ? L.alpha : 0;
     this.falling.visible = show; this.splashes.visible = show && !!L && L.bed === 'rain'; this.veil.visible = show && !!L && L.veil > 0;
     if (this.veil.visible) { this.v.tWaves.value ??= wavesTex(); this.v.uAlpha.value = a * L!.veil; }
   }
   /** What it sounds like now (each frame, by main.ts). */
-  sound(ducked: boolean, off: boolean) { const L = this.kind && LOOK[this.kind]; setWeatherSound(L && this.amount > 0 && !off ? L.bed : null, L ? this.amount * L.loud : 0, ducked); }
+  sound(ducked: boolean, off: boolean) { const L = this.kind && LOOK[this.kind]; setWeatherSound(L && this.amount > 0 && !off ? L.bed : null, L ? this.amount * this.open * L.loud : 0, ducked); }
 }
 const CLEAR = [1, 1, 1] as const;
