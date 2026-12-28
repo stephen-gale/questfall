@@ -388,8 +388,14 @@ body.firstmove:not(.menu) #ghost { display: block; }
 #frames { position: fixed; left: var(--pad); right: var(--pad); top: 0; display: flex; align-items: flex-start; gap: 10px; pointer-events: none; z-index: 2; will-change: transform; }
 body.menu #frames { display: none; }
 #pframe { display: flex; flex-direction: column; align-items: flex-start; width: 122px; }
-/* A dark plate behind each frame's name and bars, tucked under its portrait (Steve 2026-12-26: "add darker plate but not bigger bars"). */
-#vitals, #target .info { width: 100%; display: grid; gap: 2px; margin-top: -4px; padding: 10px 5px 5px; border-radius: 5px; background: linear-gradient(#0d0c10e0, #0d0c10b8); box-shadow: 0 2px 8px #0008, inset 0 0 0 1px #ffffff1c; }
+/* A soft shade behind each frame's name and bars (Steve 2026-12-28: "a bit more subtle so it's not a dark box"): darkest by
+   the portrait's side, thinning toward the middle of the screen, with no edge anywhere. The target's is mirrored. */
+#vitals, #target .info { position: relative; isolation: isolate; width: 100%; display: grid; gap: 2px; margin-top: -4px; padding: 10px 5px 5px; }
+#vitals::before, #target .info::before { content: ''; position: absolute; z-index: -1; inset: -6px -10px -8px -12px; pointer-events: none;
+  background: linear-gradient(90deg, #0d0c10a8, #0d0c1080 45%, #0d0c1000);
+  -webkit-mask: linear-gradient(90deg, #0000, #000 18px), linear-gradient(#0000, #000 16px calc(100% - 16px), #0000); -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, #0000, #000 18px), linear-gradient(#0000, #000 16px calc(100% - 16px), #0000); mask-composite: intersect; }
+#target .info::before { transform: scaleX(-1); inset: -6px -12px -8px -10px; }
 #vitals .nm, #target .info > span { font: 12px var(--title); color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: var(--outline), 0 0 6px #000; }
 #vitals .hp { height: 14px; }
 #vitals .hp span { font-size: 10px; }
@@ -1593,7 +1599,7 @@ i.lock { flex: none; width: 24px; height: 24px; background: url('./img/lock.svg'
 .charsel.making > :not(.selstage, .corner) { position: relative; flex: none; margin-bottom: 0; }
 /* FlipPad mode: the moves laid out as the pad's buttons are (places in layout.ts, `flipSpots`), each with its button's letter, and the gold frame the D-pad moves on menus. */
 html.flip #buttons :is(.ab, .ab.big) { width: calc(50px * var(--flipk, 1)); height: calc(50px * var(--flipk, 1)); }
-html.flip #buttons .strike { width: calc(76px * var(--flipk, 1)); height: calc(76px * var(--flipk, 1)); }
+html.flip #buttons .strike { width: calc(50px * var(--flipk, 1)); height: calc(50px * var(--flipk, 1)); }
 html.flip .cd[data-s]:not([data-s=""])::before, html.flip .strike > .cd[data-s]:not([data-s=""])::before { font-size: 19px; }
 html.flip :is(#autorun, #ghost, #stick, #tcycle) { display: none !important; }
 /* Its own places (Steve 2026-12-28): both frames along the top left, no place name by the mini map. No pause or mute: Start, and the pause menu;

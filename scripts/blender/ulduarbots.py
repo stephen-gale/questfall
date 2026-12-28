@@ -7,6 +7,8 @@
 #   xt          XT-002 Deconstructor: no head, one blue eye high in his breast, tall fins at his shoulders, hoses to huge fists, ribbed
 #               cages over his knees, flared boots on grey stone feet
 #   compactbot  the scrapyard's walker: two headlamps, broad shells of shoulders, a bowl of a belly with a red lamp, a wrecking ball, a drill
+#   techbot     Gnomeregan's own (Techbot, and the Crowd Pummeler in orange): a peaked hood, one lamp over open gears, a long plate to a point
+#   steamrigger a banded cap with goggles, a grey bowl of a belly, tall fins, a round plate and a ram for hands (and Capacitus in violet)
 #   mechagnome  a gnome of dark iron with a great head: bright eyes, a moustache, round ears, a split crest, lines of light in his mail
 #   arachnobot  a pot of a hull on six legs with five-sided knees and yellow spikes for feet, lamps before, a gnome in a tall cap on top
 #   bomberbot   a round black bomb with a lit plate, walking on two iron boots, two lamps slung under it
@@ -179,6 +181,63 @@ def compactbot(collect=False):      # (collect: the scrapyards' Collect-a-tron, 
     if collect: return done(m, dict(hull=((74, 72, 42), (164, 160, 112), (236, 234, 190)), steel=((44, 48, 38), (108, 114, 94), (186, 192, 166)), lamp=(236, 250, 140), fire=(236, 236, 130)), k=0.9)
     base = dict(hull=((92, 74, 22), (186, 158, 66), (240, 222, 142)), steel=((52, 50, 46), (126, 122, 110), (200, 196, 178)), lamp=(255, 240, 140), fire=(255, 92, 50))
     done(m, base, dict(assault=dict(hull=((92, 26, 10), (212, 84, 26), (252, 164, 70)), steel=((60, 44, 32), (140, 104, 70), (212, 176, 128)), lamp=(170, 255, 90), fire=(170, 255, 90))), k=0.86)
+
+
+def boot(m, x, s, f, g, cap=0.3, high=0.3):      # a great round riveted boot, a hooped skirt of plate over it
+    y = f.y - 0.06; drum((f.x, y, 0.0), (f.x, y, high), 0.36, 0.31, STEEL, f'foot.{x}', 12, 0.1); drum((f.x, y, 0.02), (f.x, y, 0.07), 0.375, 0.375, PIPE, f'foot.{x}', 12, 0.05)
+    for i in range(6): a = -math.pi / 2 + (i - 2.5) * 0.42; ball((f.x + 0.35 * math.cos(a), y + 0.35 * math.sin(a), high * 0.55), 0.042, DARK, f'foot.{x}', 7, 5)
+    drum((f.x, y, high - 0.02), (f.x, y, high + cap), 0.42, 0.13, HULL, f'foot.{x}', 8, 0.12); drum((f.x, y, high - 0.05), (f.x, y, high + 0.03), 0.435, 0.43, TRIM, f'foot.{x}', 8, 0.05); [spike((f.x + 0.38 * q, y + 0.02, high + 0.02), (f.x + 0.5 * q, y + 0.06, high - 0.17), 0.09, HULL, f'foot.{x}', 4) for q in (-1, 1)]
+    box((f.x, y - 0.24, high + cap * 0.55), (0.1, 0.14, cap * 0.7), TRIM, f'foot.{x}', 0.02, rot=Q4(V((1, 0, 0)), -0.75))
+
+
+@form
+def techbot():      # Gnomeregan's guards: tall in the breast under a peaked hood, one yellow lamp over open gears, a long plate tapering between the knees
+    m = bare('Techbot', leg=1.75, sh=0.6, arm=1.35, w=1.2, wide=2.15, spine=1.45); HP, SP, CH, HD = m.HP, m.SP, m.CH, m.HD; z = CH.z; c = V((0, CH.y, 0))
+    box(c + V((0, 0.12, z + 0.06)), (0.78, 0.74, 0.92), HULL, 'chest', 0.08, (0.92, 0.9)); box(c + V((0, -0.25, z + 0.06)), (0.56, 0.1, 0.62), DARK, 'chest', 0.03); [box(c + V((0.33 * s, -0.29, z + 0.05)), (0.13, 0.16, 0.84), HULL, 'chest', 0.03, (0.8, 1)) for s in (1, -1)]
+    drum(c + V((0, 0.06, z + 0.5)), c + V((0, -0.02, z + 0.86)), 0.52, 0.06, HULL, 'head', 6, 0.1); drum(c + V((0, 0.06, z + 0.45)), c + V((0, 0.06, z + 0.53)), 0.55, 0.54, TRIM, 'head', 6, 0.06)      # the peaked hood
+    gon(c + V((0.04, -0.4, z + 0.3)), (0, -1, 0.05), 0.2, 0.09, TRIM, 'head', 6, None); lamp(c + V((0.04, -0.47, z + 0.3)), (0, -1, 0.04), 0.13, 'head')
+    for x_, z_, r_ in ((-0.09, 0.03, 0.13), (0.1, -0.02, 0.1), (-0.17, -0.12, 0.09)):      # its works, bare in the opening
+        q = c + V((x_, -0.32, z + z_)); drum(q, q + V((0, -0.06, 0)), r_ * 0.72, r_ * 0.72, PIPE, 'chest', 9); [box(q + V((math.cos(TAU * i / 7) * r_ * 0.85, -0.03, math.sin(TAU * i / 7) * r_ * 0.85)), (0.05, 0.055, 0.05), PIPE, 'chest', 0.008) for i in range(7)]; ball(q + V((0, -0.07, 0)), 0.03, DARK, 'chest', 6, 4)
+    w0, w1 = HP.z + 0.42, 0.36      # the long belly plate, its pale panel on it, a point at its foot
+    for dy, k, pid, a_, b_ in ((0.0, 1.0, HULL, 0, 0), (-0.05, 0.66, STEEL, 0.2, 0.05)):
+        L_ = [(0.42, w0 - a_), (0.44, w0 - a_ - 0.2 * (1 - a_)), (0.33, w1 + 0.24), (0.16, w1 + b_)]; vs = [(x_ * k * q, -0.36 - 0.06 * (1 - i / 3) + dy + d, z_) for i, (x_, z_) in enumerate(L_) for q, d in ((-1, 0.05), (-0.45, -0.04), (0.45, -0.04), (1, 0.05))]; vs += [(v[0], v[1] + 0.12, v[2]) for v in vs]
+        fs = [(4 * i + j, 4 * i + 4 + j, 4 * i + 5 + j, 4 * i + 1 + j) for i in range(3) for j in range(3)]; fs += [tuple(16 + q for q in f_[::-1]) for f_ in fs]; rim = [0, 1, 2, 3, 7, 11, 15, 14, 13, 12, 8, 4]; fs += [(rim[i], rim[(i + 1) % 12], 16 + rim[(i + 1) % 12], 16 + rim[i]) for i in range(12)]; m.bits.add([V(v) for v in vs], fs, pid, [0.6] * 32, 'hips')
+    box((0, -0.12, HP.z + 0.1), (0.66, 0.42, 0.62), DARK, 'hips', 0.06, (1.1, 1)); [ball((0.055 * i, -0.47, w0 - 0.16), 0.026, PIPE, 'hips', 6, 4) for i in range(-3, 4, 2)]; drum(c + V((-0.1, 0.42, z + 0.3)), c + V((-0.1, 0.5, z + 1.05)), 0.13, 0.12, DARK, 'chest', 9, hollow=True)
+    for s, x in SIDES:
+        ua, ue = seg('upperarm', x); la, le = seg('lowerarm', x); ha, he = seg('hand', x); D = V((s, 0, 0)); uo, lo, n = f'upperarm.{x}', f'lowerarm.{x}', f'hand.{x}'
+        box(c + V((0.42 * s, 0.3, z + 0.62)), (0.22, 0.26, 0.56), STEEL, 'chest', 0.05, (0.8, 0.7), rot=Q4(V((0, 1, 0)), 0.42 * s)); box(c + V((0.53 * s, 0.3, z + 0.87)), (0.24, 0.28, 0.1), DARK, 'chest', 0.03, rot=Q4(V((0, 1, 0)), 0.42 * s))      # a square vent standing at each shoulder
+        box(ua + V((0.12 * s, 0.02, 0.16)), (0.62, 0.78, 0.4), HULL, 'chest', 0.12, (0.66, 0.8), rot=Q4(V((0, 1, 0)), 0.3 * s)); box(ua + V((0.12 * s, -0.36, -0.03)), (0.42, 0.14, 0.52), TRIM, 'chest', 0.05, (0.85, 1), rot=Q4(V((0, 1, 0)), 0.12 * s)); box(ua + V((0.12 * s, 0.02, -0.12)), (0.4, 0.6, 0.34), DARK, 'chest', 0.06); drum(ua + V((0.4 * s, -0.02, 0.0)), ua + V((0.52 * s, -0.02, -0.03)), 0.16, 0.13, STEEL, 'chest', 8)
+        drum(ua, la, 0.1, 0.1, STEEL, uo, 9); [drum(ua.lerp(la, t), ua.lerp(la, t + 0.09), 0.14, 0.14, PIPE, uo, 9) for t in (0.5, 0.78)]; ball(la, 0.16, STEEL, lo, 10, 8); drum(la, le, 0.12, 0.19, TRIM, lo, 9)
+        up = V((0, 0, 1)); w = le + D * 0.06      # a bundle of pipes lying across the wrist, a hammer's square head at either end of it
+        for q in (V((0, -0.09, 0)), V((0, 0.09, 0)), D * 0.13): drum(w + q - up * 0.36, w + q + up * 0.4, 0.085, 0.085, PIPE, n, 7)
+        for q in (-0.36, 0.32): box(w + D * 0.05 + up * q, (0.4, 0.42, 0.22), STEEL, n, 0.05); box(w + D * 0.05 + up * q, (0.16, 0.46, 0.25), TRIM, n, 0.03)
+        t0 = w + D * 0.2 + up * 0.3; drum(t0, t0 + D * 0.34, 0.1, 0.09, PIPE, n, 9); [drum(t0 + D * (0.1 + 0.09 * i), t0 + D * (0.14 + 0.09 * i), 0.125, 0.125, DARK, n, 9) for i in range(3)]; spike(t0 + D * 0.32, t0 + D * 0.68, 0.14, HULL, n, 7)      # a ribbed drill hanging outside it
+        u0, _ = seg('upperleg', x); l0 = bh(f'lowerleg.{x}'); f = bh(f'foot.{x}'); g = f'lowerleg.{x}'; drum(u0, l0, 0.14, 0.14, DARK, f'upperleg.{x}', 9); ball(l0, 0.17, STEEL, g, 10, 7); boot(m, x, s, f, g, 0.3, 0.4)
+    base = dict(hull=((34, 30, 20), (86, 76, 56), (150, 140, 110)), steel=((44, 50, 42), (110, 122, 104), (196, 206, 182)), trim=((120, 112, 60), (196, 188, 120), (246, 242, 190)), trim2=((92, 88, 50), (186, 180, 118), (244, 240, 188)), lamp=(255, 246, 130))
+    done(m, base, dict(pummeler=dict(hull=((66, 24, 8), (168, 74, 24), (240, 150, 74)), steel=((52, 42, 36), (126, 106, 92), (206, 188, 168)), trim=((110, 60, 14), (212, 142, 44), (252, 214, 120)), trim2=((110, 64, 20), (216, 150, 58), (252, 220, 132)), lamp=(255, 246, 130))), k=0.88)
+
+
+@form
+def steamrigger():      # a boiler of a bot: a banded cap with goggles between two lamps, a grey bowl of a belly, tall fins, a great round plate for one hand and a ram for the other
+    m = bare('Steamrigger', leg=1.95, sh=0.64, arm=1.35, w=1.2, wide=1.85, spine=1.15); HP, SP, CH, HD = m.HP, m.SP, m.CH, m.HD; z = CH.z; c = V((0, CH.y, 0)); b0 = HP.z - 0.02
+    K.lathe(m.bits, c + V((0, 0, b0)), V((0, 0, 1)), [(0, 0), (0, 0.3), (0.06, 0.4), (0.3, 0.6), (0.46, 0.62), (0.5, 0.55), (0.5, 0)], STEEL, 'chest', sides=10); drum(c + V((0, 0, b0 + 0.44)), c + V((0, 0, b0 + 0.56)), 0.63, 0.6, HULL, 'chest', 10, 0.08)
+    drum(c + V((0, 0, b0 + 0.54)), c + V((0, 0, z + 0.42)), 0.5, 0.42, HULL, 'chest', 10, 0.06); box(c + V((0, -0.33, b0 + 0.72)), (0.42, 0.2, 0.2), STEEL, 'chest', 0.04); [box(c + V((0, -0.4, z + 0.16 + 0.09 * i)), (0.48 - 0.05 * i, 0.12, 0.035), TRIM, 'chest', 0.01) for i in range(3)]
+    K.lathe(m.bits, c + V((0, 0, z + 0.4)), V((0, 0, 1)), [(0, 0), (0, 0.33), (0.2, 0.33), (0.4, 0.24), (0.52, 0.12), (0.54, 0)], HULL, 'head', sides=10); [drum(c + V((0, 0, z + t)), c + V((0, 0, z + t + 0.045)), r_, r_ - 0.02, TRIM, 'head', 10) for t, r_ in ((0.66, 0.315), (0.77, 0.27), (0.42, 0.36))]
+    box(c + V((0, -0.3, z + 0.53)), (0.4, 0.12, 0.13), DARK, 'head', 0.03); [ball(c + V((0.09 * s, -0.36, z + 0.53)), 0.055, SKIN, 'head', 8, 6) for s in (1, -1)]      # (goggles, green)
+    gon(c + V((0, -0.6, b0 + 0.26)), (0, -1, -0.25), 0.21, 0.09, HULL, 'chest', 6, FIRE); drum(c + V((0, 0, b0 - 0.16)), c + V((0, 0, b0 - 0.04)), 0.4, 0.44, HULL, 'hips', 10, 0.1); drum(c + V((0, 0, b0 - 0.28)), c + V((0, 0, b0 - 0.1)), 0.2, 0.26, STEEL, 'hips', 10); drum(c + V((0.1, 0.36, z + 0.2)), c + V((0.1, 0.42, z + 0.98)), 0.1, 0.09, DARK, 'chest', 8, hollow=True)
+    for s, x in SIDES:
+        ua, ue = seg('upperarm', x); la, le = seg('lowerarm', x); ha, he = seg('hand', x); D = V((s, 0, 0)); uo, lo, n = f'upperarm.{x}', f'lowerarm.{x}', f'hand.{x}'
+        lamp(c + V((0.34 * s, -0.34, z + 0.48)), (0.05 * s, -1, 0.03), 0.11, 'head'); drum(c + V((0.32 * s, -0.05, z + 0.47)), c + V((0.32 * s, -0.33, z + 0.48)), 0.06, 0.06, STEEL, 'head', 7); box(c + V((0.4 * s, 0.2, z + 0.62)), (0.16, 0.2, 0.42), STEEL, 'chest', 0.04, (0.8, 0.7), rot=Q4(V((0, 1, 0)), 0.35 * s))
+        fin = [(0.46, 0.3), (0.84, 0.34), (0.92, 0.66), (1.0, 1.16), (0.66, 0.72)]; vs = [V((x_ * s, 0.12 + dy, z + z_ - 0.04)) for dy in (-0.07, 0.07) for x_, z_ in fin]; m.bits.add(vs, [tuple(range(5)) if s > 0 else tuple(range(5))[::-1], tuple(range(5, 10))[::-1] if s > 0 else tuple(range(5, 10))] + [((i, (i + 1) % 5, 5 + (i + 1) % 5, 5 + i)[::-1] if s > 0 else (i, (i + 1) % 5, 5 + (i + 1) % 5, 5 + i)) for i in range(5)], HULL, [0.7] * 10, 'chest')
+        m.ball(ua + V((0.12 * s, 0, 0.06)), (0.36, 0.42, 0.34), TRIM, 'chest', rot((0, 1, 0), 0.35 * s), 0.7, 12, 8); drum(ua + V((0.14 * s, 0, 0.12)), ua + V((0.2 * s, 0, 0.34)), 0.41, 0.24, HULL, 'chest', 10, 0.1); box(ua + V((0.12 * s, -0.36, -0.12)), (0.17, 0.12, 0.42), STEEL, 'chest', 0.04, (1.2, 1))
+        drum(ua, la, 0.09, 0.09, STEEL, uo, 8); ball(la, 0.15, STEEL, lo); drum(la, le, 0.1, 0.13, STEEL, lo, 8); box(la + V((0.1 * s, 0, 0.16)), (0.3, 0.26, 0.16), HULL, lo, 0.04)
+        if s < 0: h = he + D * 0.12; drum(h + V((0, 0.13, 0)), h + V((0, -0.13, 0)), 0.42, 0.42, STEEL, n, 10, 0.1); drum(h + V((0, -0.12, 0)), h + V((0, -0.16, 0)), 0.33, 0.31, DARK, n, 12, 0.05); drum(h + V((0, 0.02, 0)), h + V((0, -0.05, 0)), 0.45, 0.45, HULL, n, 10, 0.05); [ball(h + V((0.375 * math.cos(a), -0.14, 0.375 * math.sin(a))), 0.026, PIPE, n, 6, 4) for a in [TAU * i / 10 for i in range(10)]]
+        else:
+            h = he + D * 0.02; [drum(h + V((0, 0.1 * math.cos(a), 0.1 * math.sin(a))) - D * 0.14, h + V((0, 0.1 * math.cos(a), 0.1 * math.sin(a))) + D * 0.36, 0.085, 0.085, PIPE, n, 7) for a in [TAU * i / 5 for i in range(5)]]; [drum(h + D * t, h + D * (t + 0.07), 0.215, 0.215, DARK, n, 10) for t in (-0.12, 0.3)]
+            for i in range(3): a = TAU * i / 3; q = V((0, math.cos(a), math.sin(a))); k0 = h + D * 0.36 + q * 0.12; k1 = k0 + D * 0.2 + q * 0.2; drum(k0, k1, 0.05, 0.05, STEEL, n, 6); box(k1, (0.2, 0.17, 0.17), HULL, n, 0.04); spike(k1 + D * 0.05, k1 + D * 0.3 - q * 0.1, 0.07, HULL, n, 5)
+        u0, _ = seg('upperleg', x); l0 = bh(f'lowerleg.{x}'); f = bh(f'foot.{x}'); g = f'lowerleg.{x}'; drum(V((0.2 * s, 0, u0.z)), V((u0.x + 0.06 * s, 0, u0.z)), 0.15, 0.13, HULL, 'hips', 8); drum(u0, l0, 0.09, 0.09, STEEL, f'upperleg.{x}', 8); box(u0.lerp(l0, 0.35), (0.22, 0.24, 0.16), STEEL, f'upperleg.{x}', 0.03); ball(l0, 0.13, STEEL, g, 9, 7); boot(m, x, s, f, g, 0.2, 0.33)
+    base = dict(hull=((104, 44, 6), (226, 124, 26), (255, 206, 104)), steel=((46, 48, 46), (118, 122, 116), (204, 206, 196)), trim=((96, 60, 20), (188, 140, 60), (246, 220, 140)), trim2=((92, 20, 8), (196, 60, 26), (250, 138, 76)), skin=((20, 70, 10), (70, 200, 40), (170, 255, 120)), lamp=(255, 246, 170), fire=(255, 176, 70))
+    done(m, base, dict(capacitus=dict(hull=((44, 28, 78), (124, 92, 178), (212, 186, 248)), steel=((34, 34, 50), (100, 100, 128), (188, 188, 214)), trim=((50, 40, 90), (140, 116, 200), (226, 208, 255)), trim2=((54, 28, 86), (132, 84, 176), (218, 178, 246)), skin=((40, 60, 200), (110, 140, 255), (210, 225, 255)), lamp=(150, 180, 255), fire=(240, 150, 255))), k=0.9)
 
 
 @form

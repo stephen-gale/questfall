@@ -1,0 +1,1992 @@
+# Every mob's name in the game, looked up in WoW's own creature tables (cmangos's classic-db, tbc-db and wotlk-db, `creature_template`), 2026-12-28.
+# src/ui/mobNames.test.ts reads it. `?` isn't in them: our own words for one of WoW's, or a mob WoW hasn't. Most of those are old ones no place has any more.
+# Never add a `?`: a mob that isn't in WoW's tables isn't put in the game.
+? Alliance Archer
+? Apatosaurus
+? Armabee
+? Captain Redbrine
+? Chieftain
+? Chieftain's Guard
+? Corsair
+? Deathguard
+? Deathstalker
+? Drowned Sailor
+? Finback
+? Forsaken Apothecary
+? Fox
+? Frost Raider
+? Ghost
+? Gnomeregan Guard
+? Gnomish Mage
+? Grown Mushnub
+? Headless Gunner
+? Hedge Witch
+? High Elf Guard
+? Jungle Tribesman
+? Keeper of the Grove
+? Mirefin
+? Monkroose
+? Mushnub
+? Old Thunderhoof
+? Parasaurolophus
+? Prickling
+? Reef Brute
+? Rival Druid
+? Rival Hunter
+? Rival Mage
+? Rival Priest
+? Rival Rogue
+? Rival Shaman
+? Rival Warlock
+? Rival Warrior
+? Sea Tentacle
+? Shrikebill
+? Snowling
+? Stegosaurus
+? Tauren Spiritwalker
+? The Bog Tyrant
+? The Ember Wyrm
+? The Hollow Hag
+? The Hollow King
+? The Jadefire Lord
+? The Lich
+? The Night Warden
+? The Rime Fiend
+? The Sand Reaver
+? The Storm Matriarch
+? The Tyrant King
+? The Vilebranch Warlord
+? The Witch Doctor
+? Thornhulk
+? Triceratops
+? Wild Bull
+? Wraith
+55-D Collect-a-tron
+Abomination
+Abyssal Flamebringer
+Aether Ray
+Agam'ar
+Aged Kodo
+Agitated Orc Spirit
+Ahn'kahar Slasher
+Ahn'kahar Swarmer
+Ahn'kahar Web Winder
+Aku'mai Servant
+Aku'mai Snapjaw
+Aldur'thar Sentry
+Alliance Rifleman
+Altar Warden
+Amani Axe Thrower
+Amani Bear
+Amani Crocolisk
+Amani Dragonhawk
+Amani Lynx
+Amani'shi Axe Thrower
+Amani'shi Berserker
+Amani'shi Medicine Man
+Amani'shi Tribesman
+Ancient Raven-Priest
+Ancient Skeletal Soldier
+Ancient Stone Keeper
+Angerclaw Bear
+Angered Skeleton
+Angershade
+Ango'rosh Ogre
+Angrathar Necrolord
+Anguished Dead
+Antlered Courser
+Anub'ar Crusher
+Anub'ar Crypt Fiend
+Anub'ar Slayer
+Anub'ar Warrior
+Anubisath Guardian
+Anubisath Sentinel
+Anvilrage Guardsman
+Apocalypse Guard
+Aqueous Lord
+Aqueous Spirit
+Arachnopod Destroyer
+Arcane Aberration
+Arcane Anomaly
+Arcane Devourer
+Arcane Nullifier X-21
+Arcane Patroller
+Arcane Protector
+Arcane Reaver
+Arcane Serpent
+Arcane Wyrm
+Arcatraz Defender
+Arcatraz Sentinel
+Archavon Warder
+Arctic Grizzly
+Arctic Grizzly Cub
+Arctic Ram
+Argent Lightwielder
+Argent Priestess
+Argus Shadow Mage
+Arkkoran Clacker
+Arkkoran Muckdweller
+Arkkoran Oracle
+Arugal's Voidwalker
+Ashenvale Bear
+Ashmane Boar
+Ashtongue Mystic
+Ashtongue Shaman
+Ashtongue Stalker
+Ashtongue Warrior
+Astromancer
+Atal'ai Corpse Eater
+Atal'ai Warrior
+Atal'ai Witch Doctor
+Auchenai Death-Speaker
+Auchenai Initiate
+Auchenai Soulpriest
+Auchenai Vindicator
+Avian Darkhawk
+Axxarien Hellcaller
+Azure Captain
+Azure Dragon
+Azure Drake
+Azure Enforcer
+Azure Inquisitor
+Azure Invader
+Azure Ley-Whelp
+Azure Manabeast
+Azure Ring Guardian
+Azure Scale-Binder
+Azure Scalebane
+Azure Skyrazor
+Azure Spellbinder
+Azure Spellbreaker
+Azure Spellweaver
+Azure Warder
+Banshee
+Banshee Soulclaimer
+Barbscale Crocolisk
+Barrens Giraffe
+Barrens Kodo
+Bash'ir Arcanist
+Battle Boar Horror
+Befouled Water Elemental
+Beryl Reclaimer
+Bile Golem
+Bile Spewer
+Bittertide Hydra
+Black Blood of Draenor
+Black Broodling
+Black Dragonspawn
+Black Drake
+Black Ooze
+Black Slayer
+Black Wyrmkin
+Blackened Basilisk
+Blackfang Tarantula
+Blackfathom Myrmidon
+Blackfathom Oracle
+Blackfathom Sea Witch
+Blackhand Dreadweaver
+Blackhand Elite
+Blackhand Incarcerator
+Blackhand Summoner
+Blackpaw Gnoll
+Blackpaw Shaman
+Blackrock Grunt
+Blackrock Outrunner
+Blackrock Sentry
+Blackrock Shadowcaster
+Blackrock Slayer
+Blackrock Warlock
+Blacksilt Seer
+Blacksilt Shorestriker
+Blackwater Deckhand
+Blackwind Sabercat
+Blackwing Legionnaire
+Blackwing Technician
+Blackwing Warlock
+Blackwood Totemic
+Blackwood Warrior
+Bladespire Brute
+Bladespire Raptor
+Bladespire Shaman
+Bladewing Bloodletter
+Blazing Fireguard
+Bleakheart Hellcaller
+Bleakheart Satyr
+Bleakheart Shadowstalker
+Bleakheart Trickster
+Bleeding Hollow Darkcaster
+Bleeding Hollow Worg
+Blight Falconer
+Blight Geist
+Blighted Abomination
+Blighted Surge
+Blightguard
+Blindlight Murloc
+Blindlight Oracle
+Blistering Oozeling
+Blistering Steamrager
+Blisterpaw Hyena
+Blood Beast
+Blood Elf Magister
+Blood Elf Scout
+Blood Elf Surveyor
+Blood of Mam'toth
+Bloodaxe Worg
+Bloodcursed Naga
+Bloodcursed Voyager
+Bloodfeather Harpy
+Bloodfeather Sorceress
+Bloodfen Raptor
+Bloodfury Harpy
+Bloodfury Windcaller
+Bloodhound
+Bloodmaul Dire Wolf
+Bloodpetal Flayer
+Bloodpetal Lasher
+Bloodsail Mage
+Bloodsail Swashbuckler
+Bloodscalp Axe Thrower
+Bloodscalp Headhunter
+Bloodscalp Warrior
+Bloodscalp Witch Doctor
+Bloodseeker Bat
+Bloodspore Firestarter
+Bloodspore Moth
+Bloodtalon Taillasher
+Bloodthirsty Tundra Wolf
+Bloodwarder Falconer
+Bloodwarder Legionnaire
+Bloodwarder Protector
+Bloodwarder Slayer
+Blue Scalebane
+Bluegill Oracle
+Bluegill Raider
+Bluffwatcher
+Bog Giant
+Bog Overlord
+Bogstrok Clacker
+Boiling Elemental
+Bonechewer Backbreaker
+Bonechewer Evoker
+Bonechewer Ravener
+Bonechewer Scavenger
+Bonechewer Taskmaster
+Boneflayer Ghoul
+Bonegrinder
+Bonelasher
+Bonescythe Ravager
+Bonestripper Buzzard
+Bony Construct
+Boomer XP-500
+Boulderfist Brute
+Boulderfist Mage
+Boulderfist Magus
+Boulderfist Warrior
+Bound Air Elemental
+Bound Fire Elemental
+Bound Water Elemental
+Brightscale Wyrm
+Bristleback Battleboar
+Bristleback Geomancer
+Bristleback Hunter
+Bristleback Quilboar
+Bristleback Shaman
+Bristlelimb Shaman
+Bristlelimb Ursa
+Bristlelimb Warrior
+Bristlelimb Windcaller
+Brittle Revenant
+Broken Skeleton
+Brood of Nozdormu
+Brunnhildar Challenger
+Burning Abyssal
+Burning Blade Bruiser
+Burning Blade Fanatic
+Burning Blade Felsworn
+Burning Blade Reaver
+Burning Blade Thug
+Burning Depths Necromancer
+Burning Exile
+Buzzard
+Cabal Assassin
+Cabal Familiar
+Cabal Skirmisher
+Cabal Warlock
+Canal Frenzy
+Cannibal Ghoul
+Carrion Condor
+Carrion Devourer
+Carrion Grub
+Carrion Lurker
+Carrion Swarmer
+Cataclysm Hound
+Cave Yeti
+Cavern Crawler
+Cavern Lurker
+Caverndeep Reaver
+Centrifuge Construct
+Chaos Gazer
+Charged Sphere
+Charscale Assaulter
+Charscale Commander
+Charscale Elite
+Charscale Invoker
+Chilled Earth Elemental
+Chillmere Oracle
+Chillwind Chimaera
+Chillwind Ravager
+Chromatic Drakonid
+Chromatic Elite Guard
+Clattering Scorpid
+Claw Tentacle
+Cleft Scorpid
+Clefthoof Bull
+Clefthoof Calf
+Cliff Giant
+Cliff Lurker
+Cliff Stormer
+Cliff Walker
+Clockwork Mechanic
+Clockwork Sapper
+Cloud Serpent
+Coast Strider
+Cobalt Broodling
+Cobalt Scalebane
+Cobalt Serpent
+Cobalt Wyrmkin
+Coilfang Defender
+Coilfang Enchantress
+Coilfang Engineer
+Coilfang Leper
+Coilfang Myrmidon
+Coilfang Priestess
+Coilfang Ray
+Coilfang Shatterer
+Coilfang Sorceress
+Coilfang Strider
+Coilskar Cobra
+Coilskar Myrmidon
+Coilskar Sea-Caller
+Coilskar Siren
+Coilskar Wrangler
+Coldarra Spellbinder
+Coldmist Widow
+Coldwind Witch
+Collapsing Voidwalker
+Colossus of Zora
+Congealed Void Horror
+Conquest Hold Berserker
+Constrictor Vine
+Converted Hero
+Coralshell Lurker
+Core Hound
+Corrosive Swamp Ooze
+Corrupt Force of Nature
+Corrupt Water Spirit
+Corrupted Rager
+Corrupted Red Whelp
+Corrupted Treant
+Coyote
+Cracked Golem
+Crag Boar
+Crag Coyote
+Crag Stalker
+Craghide Basilisk
+Crazed Dragonhawk
+Crazed Mana-Surge
+Crazed Mana-Wyrm
+Crazed Northsea Slaver
+Crazed Owlbeast
+Crazed Water Spirit
+Creeping Ooze
+Cresting Exile
+Crimson Guardsman
+Crimson Priest
+Crimson Whelp
+Crusher Tentacle
+Crushridge Ogre
+Crypt Crawler
+Crypt Fiend
+Crypt Reaver
+Crypt Slayer
+Crystal Flayer
+Crystalcore Mechanic
+Crystalcore Sentinel
+Crystalline Frayer
+Crystalline Ice Elemental
+Crystalline Ice Giant
+Crystalline Protector
+Crystalline Shardling
+Crystalline Tender
+Crystalweb Weaver
+Cult Adherent
+Cultist Infiltrator
+Cursed Atal'ai
+Cursed Darkhound
+Cursed Mage
+Cursed Marine
+Daggerspine Raider
+Daggerspine Shorehunter
+Daggerspine Shorestalker
+Daggerspine Siren
+Daggerspine Sorceress
+Dalaran Worker
+Damned Apothecary
+Damned Soul
+Dampscale Basilisk
+Dappled Stag
+Dark Conclave Talonite
+Dark Iron Agent
+Dark Iron Dwarf
+Dark Iron Geologist
+Dark Iron Insurgent
+Dark Iron Shadowcaster
+Dark Iron Slaver
+Dark Iron Spy
+Dark Iron Tunneler
+Dark Necromancer
+Dark Rune Acolyte
+Dark Rune Giant
+Dark Rune Ravager
+Dark Rune Stormcaller
+Dark Rune Warrior
+Dark Strand Cultist
+Dark Strand Enforcer
+Dark Strand Fanatic
+Dark Touched Warrior
+Dark Worg
+Darkclaw Bat
+Darkcrest Slaver
+Darkcrest Sorceress
+Darkfallen Archmage
+Darkfallen Blood Knight
+Darkfallen Tactician
+Darkfang Spider
+Darkshore Thresher
+Darkwater Crocolisk
+Darkweb Recluse
+Darnassian Druid
+Darnassian Scout
+Darnassus Champion
+Darnassus Sentinel
+Daughter of Destiny
+Deadwind Brute
+Deadwind Ogre Mage
+Deadwind Warlock
+Deadwood Avenger
+Deadwood Den Watcher
+Deadwood Warrior
+Death Knight Captain
+Death Knight Cavalier
+Death Knight Initiate
+Death Singer
+Death Talon Captain
+Death Talon Overseer
+Death Talon Seether
+Death Talon Wyrmguard
+Death Talon Wyrmkin
+Death Watcher
+Death's Head Geomancer
+Death's Head Necromancer
+Death's Watch
+Deathbound Ward
+Deathforge Imp
+Deathforge Technician
+Deathguard Elite
+Deathknight Captain
+Deathknight Cavalier
+Deathlash Scorpid
+Deatholme Necromancer
+Deathspeaker Zealot
+Deathstrike Tarantula
+Deathwhisper Necrolyte
+Decaying Colossus
+Decaying Ghoul
+Decomposed Ghoul
+Decomposing Ghoul
+Decrepit Clefthoof
+Deep Borer
+Deep Pool Threshfin
+Deepmoss Venomspitter
+Deeprot Stomper
+Deeprot Tangler
+Defendo-tank 66D
+Defias Captive
+Defias Cutpurse
+Defias Evoker
+Defias Insurgent
+Defias Night Runner
+Defias Overseer
+Defias Pillager
+Defias Pirate
+Defias Prisoner
+Defias Rogue Wizard
+Deranged Explorer
+Deranged Indu'le Villager
+Desert Rumbler
+Deviate Adder
+Deviate Crocolisk
+Deviate Dreadfang
+Deviate Lasher
+Deviate Lurker
+Deviate Ravager
+Deviate Shambler
+Deviate Viper
+Devouring Ectoplasm
+Dire Condor
+Diseased Drakkari
+Diseased Ghoul
+Diseased Grizzly
+Diseased Wolf
+Disembodied Protector
+Domesticated Felboar
+Doomfire Destroyer
+Doomwarder Captain
+Doomwhisperer
+Dormant Infernal
+Draconic Mageweaver
+Draenei Anchorite
+Dragon Turtle
+Dragonblight Mage Hunter
+Dragonbone Condor
+Dragonflayer Fanatic
+Dragonflayer Heartsplitter
+Dragonflayer Hunting Hound
+Dragonflayer Huscarl
+Dragonflayer Ironhelm
+Dragonflayer Runecaster
+Dragonflayer Seer
+Dragonmaw Enforcer
+Dragonmaw Raider
+Dragonmaw Shadowwarder
+Dragonmaw Shaman
+Dragonmaw Sky Stalker
+Drakkari Bat
+Drakkari Earthshaker
+Drakkari Fire Weaver
+Drakkari Frenzy
+Drakkari Golem
+Drakkari Guardian
+Drakkari Gutripper
+Drakkari Lancer
+Drakkari Oracle
+Drakkari Rhino
+Drakkari Shaman
+Drakkari Warrior
+Dread Swoop
+Dread Weaver
+Dreadbeast
+Dreadbone Construct
+Dreadbone Sentinel
+Dreadcaller
+Dreadfang Lurker
+Dreadlord
+Dreadmaul Ogre
+Dreadmaw Crocolisk
+Dreadwarden
+Dreaming Whelp
+Dredge Striker
+Dredge Worm
+Dreghood Brute
+Dreghood Drudge
+Dreghood Geomancer
+Dreghood Slave
+Druid of the Fang
+Druid of the Grove
+Dryad
+Drysnap Pincer
+Drywallow Snapper
+Drywhisker Kobold
+Dune Smasher
+Dunemaul Enforcer
+Durnholde Sentry
+Durnholde Tracking Hound
+Duskbat
+Duskhowl Prowler
+Dust Devil
+Dust Howler
+Dust Stormer
+Dustbelcher Ogre
+Dustwind Harpy
+Dustwind Storm Witch
+Earthborer
+Earthbound Revenant
+Earthen Stonebreaker
+Earthen Warder
+Earthen Warrior
+Eclipsion Soldier
+Eclipsion Spellbinder
+Elder Black Bear
+Elder Cloud Serpent
+Elder Diemetradon
+Elder Dragonkin
+Elder Mistvale Gorilla
+Elder Mottled Boar
+Elder Thunder Lizard
+Eldreth Darter
+Eldreth Seether
+Eldreth Sorcerer
+Eldreth Spirit
+Elekk Demolisher
+Elemental Slave
+Emaciated Mammoth
+Emaciated Mammoth Calf
+Embalming Slime
+Ember Worg
+Emerald Lasher
+Emerald Skytalon
+Emeraldon Boughguard
+Emeraldon Oracle
+Emperor Cobra
+En'kilah Gargoyle
+En'kilah Ghoul
+Enraged Air Spirit
+Enraged Crusher
+Enraged Fire Spirit
+Enraged Mammoth
+Enraged Ravager
+Enraged Tempest
+Enraged Water Spirit
+Enslaved Minion
+Enslaved Proto-Drake
+Enslaved Servant
+Entropic Beast
+Eredar Deathbringer
+Eredar Soul-Eater
+Erekem Guard
+Ethereal Arcanist
+Ethereal Crypt Raider
+Ethereal Plunderer
+Ethereal Spellbinder
+Ethereal Thief
+Ethereum Nullifier
+Ethereum Slayer
+Ethereum Smuggler
+Ethereum Wave-Caster
+Evolving Ectoplasm
+Exodar Champion
+Exodar Peacekeeper
+Eye Stalk
+Eye Tentacle
+Eye of Culuthas
+Eye of Dar'Khan
+Faceless Horror
+Fallen Champion
+Fallen Hero's Spirit
+Fallenroot Hellcaller
+Fallenroot Satyr
+Fallenroot Shadowstalker
+Famished Scourge Troll
+Fanggore Worg
+Farahlon Lasher
+Fear Fiend
+Fel Corrupter
+Fel Overseer
+Fel Stalker
+Felblade Doomguard
+Felfire Diemetradon
+Felflame Infernal
+Felguard
+Felguard Brute
+Felguard Elite
+Felhound
+Felhound Defender
+Felpaw Wolf
+Fen Creeper
+Fen Ray
+Feral Mountain Lion
+Feral Scar Yeti
+Feral Tender
+Feralfen Hunter
+Fern Feeder Moth
+Ferocious Grizzled Bear
+Fire Roc
+Fire Spirit
+Firegut Ogre
+Firelord
+Firemane Flamecaller
+Firemane Scalebane
+Firemane Scout
+Firewing Bloodwarder
+Fizzcrank Mechagnome
+Fjord Crawler
+Fjord Crow
+Fjord Hawk
+Flame Imp
+Flame Revenant
+Flame Warder
+Flamekin Torcher
+Flamescale Dragonspawn
+Flamescale Wyrmkin
+Flamewaker Imp
+Flamewaker Priest
+Flamewaker Protector
+Flatland Prowler
+Flesh Eater
+Flesh Hunter
+Fleshbeast
+Fleshfiend
+Fleshripper
+Forest Lurker
+Forest Moss Creeper
+Forest Spider
+Forest Swarmer
+Foreststrider
+Forge Camp Legionnaire
+Forgotten Depths Slayer
+Forgotten One
+Forgotten Peasant
+Fouled Water Spirit
+Foulweald Totemic
+Foulweald Warrior
+Frayer
+Frayfeather Hippogryph
+Frenzied Bat
+Frenzied Gargoyle
+Frenzied Geist
+Frenzied Pterrordax
+Frenzyheart Hunter
+Frost Warder
+Frostbringer
+Frostbrood Destroyer
+Frostbrood Sentry
+Frostbrood Whelp
+Frostfeather Screecher
+Frostfeather Witch
+Frostfloe Rift
+Frosthorn Ram
+Frosthowl Screecher
+Frostmane Headhunter
+Frostmane Seer
+Frostmaul Giant
+Frostpaw Shaman
+Frostpaw Warrior
+Frostsaber
+Frostskull Magus
+Frostwing Chimaera
+Frostwing Whelp
+Frostworg
+Frozen Elemental
+Frozen Soul
+Fungal Giant
+Galak Mauler
+Galak Windchaser
+Galak Wrangler
+Gan'arg Engineer
+Gan'arg Servant
+Gan'arg Technician
+Gan'arg Tinkerer
+Gan'arg Underling
+Gargoyle
+Garm Watcher
+Geist Ambusher
+Gelkis Stamper
+Gelkis Windchaser
+Ghostclaw Lynx
+Ghostly Denizen
+Ghostly Marauder
+Ghostly Priest
+Ghostpaw Runner
+Ghoul
+Ghoul Tormentor
+Giant Moss Creeper
+Gjalerhorn Worker
+Glacial Spirit
+Glasshide Gazer
+Glassweb Spider
+Glob of Viscidus
+Glutinous Ooze
+Glutton
+Gnarlpine Shaman
+Gnarlpine Warrior
+Goblin Engineer
+Goblin Sapper
+Goblin Siege Engineer
+Gogger Geomancer
+Gordok Brute
+Gordok Mage-Lord
+Gordok Mastiff
+Gordunni Back-Breaker
+Gordunni Brute
+Gordunni Elementalist
+Gore-Scythe Ravager
+Goretalon Roc
+Gorishi Reaver
+Gorishi Wasp
+Gorishi Worker
+Gorloc Steam Belcher
+Gravelsnout Kobold
+Gray Bear
+Gray Forest Wolf
+Graymist Hunter
+Great Goretusk
+Greater Bogstrok
+Greater Crust Burster
+Greater Kraul Bat
+Greater Lava Spider
+Greater Plainstrider
+Greater Shadowbat
+Greater Sporebat
+Greater Tarantula
+Greater Thunderhawk
+Green Recluse
+Green Scalebane
+Grell
+Greyheart Shield-Bearer
+Greyheart Technician
+Greymist Coastrunner
+Greymist Seer
+Grimscale Forager
+Grimscale Seer
+Grimtotem Bandit
+Grimtotem Brute
+Grimtotem Geomancer
+Grimtotem Naturalist
+Grimtotem Raider
+Grimtotem Ruffian
+Grimtotem Sorcerer
+Grishna Falconwing
+Gritjaw Basilisk
+Grizzled Brown Bear
+Grizzly Bear
+Groddoc Thunderer
+Gronn-Priest
+Grovestalker Lynx
+Guardian Lasher
+Guardian of Zim'Rhuk
+Gundrak Raptor
+Gurubashi Axe Thrower
+Gurubashi Berserker
+Gurubashi Blood Drinker
+Haal'eshi Talonguard
+Hakkari Frostwing
+Hakkari Priest
+Hardened Steel Reaver
+Hardknuckle Forager
+Harvest Collector
+Harvest Golem
+Harvest Watcher
+Hatefury Betrayer
+Hatefury Hellcaller
+Hatefury Shadowstalker
+Hath'ar Necromagus
+Haunted Servitor
+Haunting Phantasm
+Havenshire Stallion
+Hazzali Stinger
+Hazzali Tunneler
+Hazzali Wasp
+Heavy War Golem
+Hecklefang Hyena
+Hederine Initiate
+Hederine Manastalker
+Helboar
+Hellfire Channeler
+Hellfire Imp
+Hellfire Warder
+High Elf Ranger
+Highborne Apparition
+Highland Mustang
+Highland Razormaw
+Highland Strider
+Highperch Wyvern
+Hive'Ashi Worker
+Hive'Zara Drone
+Hive'Zara Larva
+Hive'Zara Soldier
+Hive'Zara Stinger
+Hive'Zora Reaver
+Hive'Zora Wasp
+Homunculus
+Hooktooth Frenzy
+Horde Headhunter
+Horde Shaman
+Hound of Culuthas
+Howling Wolvar Lookout
+Hulking Atrocity
+Hulking Corpse
+Hulking Helboar
+Hulking Horror
+Hulking Jormungar
+Hungering Ghoul
+Hungering Plaguehound
+Hungering Soul Fragment
+Hungering Wraith
+Hungry Jormungar
+Hyldsmeet Warbear
+Ice Claw Bear
+Ice Elemental
+Ice Revenant
+Ice Serpent
+Ice Steppe Rhino
+Ice Thistle Yeti
+Iceborn Proto-Drake
+Icehollow Behemoth
+Icemane Yeti
+Icepaw Bear
+Iceshard Elemental
+Iceskin Sentry
+Icetouched Earthrager
+Ichor Globule
+Illidari Boneslicer
+Illidari Centurion
+Illidari Fearbringer
+Illidari Nightlord
+Illidari Overseer
+Illidari Shadowstalker
+Illidari Shocktrooper
+Imp
+Imperial Eagle
+Infected Nightstalker Runt
+Infernal
+Infernal Sentry
+Infernal Warbringer
+Infested Root-Walker
+Infinite Adversary
+Infinite Agent
+Infinite Assassin
+Infinite Chronomancer
+Infinite Defiler
+Infinite Saboteur
+Iron Rune Binder
+Iron Rune Destroyer
+Iron Rune Laborer
+Iron Rune Sage
+Iron Rune Steelguard
+Iron Rune Stonecaller
+Iron Rune-Shaper
+Iron Rune-Smith
+Ironbeak Hunter
+Ironforge Mountaineer
+Ironfur Bear
+Ironhide Devilsaur
+Ironjaw Basilisk
+Ironspine Gazer
+Irontree Stomper
+Irontree Wanderer
+Irradiated Mechano-Tank
+Irradiated Pillager
+Irradiated Slime
+Irradiated Wildkin
+Jade Ooze
+Jadefire Felsworn
+Jadefire Hellcaller
+Jadefire Rogue
+Jadefire Satyr
+Jademir Boughguard
+Jademir Oracle
+Jademir Tree Warder
+Jadespine Basilisk
+Jaedenar Darkweaver
+Jaedenar Enforcer
+Jaedenar Hound
+Jaedenar Legionnaire
+Jotunheim Warrior
+Kil'sorrow Deathsworn
+Kirin'Var Apprentice
+Kobold Geomancer
+Kobold Miner
+Kodo Bull
+Kolkar Drudge
+Kolkar Marauder
+Kolkar Mauler
+Kolkar Stormer
+Kolkar Windchaser
+Kor'kron Battle-Mage
+Kor'kron Reaver
+Kraul Bat
+Kurzen Jungle Fighter
+Kvaldir Raider
+Lagoon Eel
+Lair Brute
+Lake Frenzy
+Lake Snapper
+Lake Spirit
+Land Walker
+Landing Crawler
+Laughing Skull Rogue
+Lava Annihilator
+Leech Stalker
+Legashi Hellcaller
+Legashi Rogue
+Legashi Satyr
+Legion Hound
+Leper Gnome
+Leprous Defender
+Leprous Servant
+Leprous Technician
+Lesser Infernal
+Lesser Nether Drake
+Lesser Water Elemental
+Leviathan
+Ley Hunter
+Library Guardian
+Lifeblood Elemental
+Lightning Sentry
+Lion Seal
+Living Constellation
+Living Decay
+Living Mojo
+Living Monstrosity
+Loch Crocolisk
+Loch Frenzy
+Longneck Grazer
+Longtooth Runner
+Lost Drakkari Spirit
+Lost One Muckdweller
+Lost Spirit
+Lumbering Abomination
+Lumbering Atrocity
+Lupine Horror
+Lurking Basilisk
+Lykul Wasp
+Mad Servant
+Mage Hunter Initiate
+Mage Slayer
+Magma Elemental
+Magmoth Forager
+Magnataur Alpha
+Magnataur Huntress
+Magnataur Patriarch
+Maiden of Discipline
+Makrinni Razorclaw
+Makrura Clacker
+Makrura Shellhide
+Male Frost Leopard
+Mam'toth Disciple
+Mammoth Calf
+Mana Feeder
+Mana Leech
+Mana Serpent
+Mana Stalker
+Mana Wraith
+Mana Wyrm
+Mangal Crocolisk
+Mangled Cadaver
+Mangrove Ent
+Mangy Mountain Boar
+Mannoroc Lasher
+Marauding Crust Burster
+Marauding Geist
+Marsh Caribou
+Marsh Inkspewer
+Marsh Lurker
+Marsh Oracle
+Marsh Walker
+Marshfang Ripper
+Marshlight Bleeder
+Marshrock Threshalisk
+Mature Netherwing Drake
+Mature Silkwing
+Mechagnome Laborer
+Mechanar Tinkerer
+Mechanar Wrecker
+Mechanized Sentry
+Mechano-Tank
+Mesa Buzzard
+Mindless Ghoul
+Mindless Servant
+Mire Hydra
+Mirefin Muckdweller
+Mirefin Oracle
+Mist Creeper
+Mistbat
+Mistress of Pain
+Mistvale Gorilla
+Mistwhisper Oracle
+Mjordin Water Magus
+Mo'arg Doomsmith
+Mo'arg Engineer
+Mo'arg Overseer
+Mo'arg Warp-Master
+Mo'arg Weaponsmith
+Mo'grosh Ogre
+Molten Colossus
+Molten Elemental
+Molten Giant
+Molten War Golem
+Monstrous Wight
+Moongraze Stag
+Moonkin
+Moonkin Oracle
+Moonrage Glutton
+Moonrest Highborne
+Moonstalker
+Mosh'Ogg Warmonger
+Moss Stalker
+Mossflayer Cannibal
+Mossflayer Shadowhunter
+Mossflayer Zombie
+Mosshide Brute
+Mosshide Fenrunner
+Mosshide Mystic
+Mosshoof Stag
+Mossy Rampager
+Mottled Raptor
+Mottled Worg
+Mountain Boar
+Mountain Buzzard
+Mountain Lion
+Mountain Yeti
+Muck Spawn
+Muck Splash
+Muckshell Razorclaw
+Muckshell Scrabbler
+Mudfin Frenzy
+Mudrock Spikeshell
+Mudsnout Gnoll
+Mudsnout Shaman
+Mummified Atal'ai
+Mummified Headhunter
+Murk Spitter
+Murk Worm
+Murkblood Oracle
+Murkblood Raider
+Murkblood Spearman
+Murkgill Warrior
+Murloc Coastrunner
+Murloc Flesheater
+Murloc Forager
+Murloc Hunter
+Murloc Minor Tidecaller
+Murloc Oracle
+Mutant Horror
+Mutate Fleshlasher
+Mutate Horror
+Mutated Owlkin
+Myst Spinner
+Naga Explorer
+Nascent Val'kyr
+Naxxanar Caster
+Naxxramas Acolyte
+Naxxramas Cultist
+Nazzivus Rogue
+Nazzivus Satyr
+Necro Knight
+Necro Knight Guardian
+Necrotech
+Needles Cougar
+Negaton Warp-Master
+Nerub'ar Broodkeeper
+Nerub'ar Skitterer
+Nerubian Burrower
+Nerubis Centurion
+Nerubis Guard
+Nether Drake
+Nether Maiden
+Nether Ray
+Netherhound
+Nethermine Burster
+Nethermine Ravager
+Netherskate
+Netherspite Infernal
+Nethervine Inciter
+Nethervine Reaper
+Nethervine Trickster
+Netherwing Drake
+Nexus Drake Hatchling
+Nexus Lord
+Nexus Terror
+Niffelem Forefather
+Niffelem Frost Giant
+Night Web Spider
+Nightbane Dark Runner
+Nightbane Shadow Weaver
+Nightbane Worgen
+Nightmare Scalebane
+Nightmare Whelp
+Nightmare Wyrmkin
+Nightsaber
+Njorndar Spear-Sister
+Northsea Mercenary
+Northspring Harpy
+Northspring Windcaller
+Noxious Plaguebat
+Noxious Slime
+Oasis Snapjaw
+Obsidian Destroyer
+Obsidian Eradicator
+Oil-covered Hawk
+Onslaught Bloodhound
+Onslaught Death Knight
+Onslaught Deckhand
+Onslaught Footman
+Onslaught Harbor Guard
+Onyx Blaze Mistress
+Onyx Brood General
+Onyx Flight Captain
+Onyx Sanctum Guardian
+Onyxian Warder
+Onyxian Whelp
+Orc Prisoner
+Orgrimmar Grunt
+Outcast Necromancer
+Overmine Flayer
+Palemane Tanner
+Panther
+Patchwork Construct
+Patchwork Golem
+Pesterhide Hyena
+Petrified Treant
+Phantasmal Seeker
+Phantom Guest
+Phantom Mage
+Phase Hound
+Phase Hunter
+Phase Wyrm
+Phoenix-Hawk
+Plague Ghoul
+Plague Lurker
+Plague Scientist
+Plague Spreader
+Plague Walker
+Plaguebone Pillager
+Plagueborn Horror
+Plagued Bat
+Plagued Deathhound
+Plagued Ghoul
+Plagued Hatchling
+Plagued Snapper
+Plagued Swine
+Plaguehound
+Plains Creeper
+Plainstrider
+Plated Stegodon
+Poison Sprite
+Power Spark
+Prairie Wolf
+Pridewing Wyvern
+Priest of Rhunok
+Priestess of Torment
+Primitive Owlbeast
+Primordial Behemoth
+Primordial Drake
+Promenade Sentinel
+Protean Horror
+Proto-Drake
+Pterrordax
+Pustulating Horror
+Putrid Abomination
+Putrid Gargoyle
+Putrid Wight
+Putridus Shadowstalker
+Putridus Trickster
+Qiraji Mindslayer
+Qiraji Scarab
+Qiraji Scorpion
+Qiraji Swarmguard
+Qiraji Warrior
+Quillfang Ravager
+Rabid Brown Bear
+Rabid Longtooth
+Rabid Warhound
+Rage Talon Dragon Guard
+Rage Talon Dragonspawn
+Rage Talon Fire Tongue
+Rage Talon Flamescale
+Rageclaw Berserker
+Ragefire Shaman
+Ragefire Trogg
+Ragereaver Golem
+Ragged Scavenger
+Ragged Timber Wolf
+Raging Colossus
+Raging Flame
+Raging Ghoul
+Raging Moonkin
+Raging Skeleton
+Raging Thunder Lizard
+Rampaging Earth Elemental
+Rat
+Rattlecage Skeleton
+Ravaged Cadaver
+Ravager Specimen
+Ravasaur
+Raven's Wood Leafbeard
+Ravenclaw Guardian
+Ravenclaw Slave
+Ravenous Ghoul
+Ravenous Jaws
+Ravenous Windroc
+Razorbeak Gryphon
+Razorfen Battleguard
+Razorfen Earthbreaker
+Razorfen Thornweaver
+Razorfen Warrior
+Razormane Battleguard
+Razormane Geomancer
+Razormane Quilboar
+Razorthorn Ravager
+Razzashi Adder
+Razzashi Raptor
+Razzashi Serpent
+Razzashi Venombrood
+Reanimated Corpse
+Reanimated Crusader
+Reanimated Frost Wyrm
+Reanimated Miner
+Red Wyrmkin
+Redridge Basher
+Redridge Mystic
+Redstone Crystalhide
+Ridge Huntress
+Ring-Lord Sorceress
+Ripfang Lynx
+Risen Bonewarder
+Risen Champion
+Risen Construct
+Risen Drakkari Soulmage
+Risen Drakkari Warrior
+Risen Guard
+Risen Hungerer
+Risen Longrunner
+Risen Reaver
+Risen Vrykul Ancestor
+Risen Wintergarde Mage
+Risen Witch Doctor
+Risen Zombie
+Riven Widow
+River Crocolisk
+River Thresher
+Riverpaw Brute
+Riverpaw Gnoll
+Riverpaw Mongrel
+Riverpaw Mystic
+Riverpaw Outrunner
+Riverpaw Taskmaster
+Roaming Felguard
+Roaming Jormungar
+Roc
+Rock Borer
+Rock Elemental
+Rock Stalker
+Rockjaw Trogg
+Rockwing Gargoyle
+Rogue Flame Spirit
+Rogue Voidwalker
+Rookery Whelp
+Root Trapper
+Rot Hide Brute
+Rot Hide Gnoll
+Rotlimb Marauder
+Rotted One
+Rotten Ghoul
+Rotting Behemoth
+Rotting Cadaver
+Rotting Dead
+Rotting Ghoul
+Rotting Highborne
+Rotting Maggot
+Rotting Slime
+Royal Blue Flutterer
+Royal Teromoth
+Rubble
+Ruins Dweller
+Rumbling Exile
+Runed Giant
+Runeforged Sentry
+Sable Jaguar
+Salt Flats Vulture
+Saltscale Oracle
+Saltspittle Puddlejumper
+Saltstone Basilisk
+Saltstone Crystalhide
+Saltwater Snapjaw
+Sanctum Sentry
+Sand Skitterer
+Sand Turtle
+Sandfury Blood Drinker
+Sandfury Guardian
+Sandfury Hideskinner
+Sandfury Shadowhunter
+Sandfury Witch Doctor
+Sap Beast
+Sapphire Hive Drone
+Sapphire Hive Wasp
+Sargeron Hellcaller
+Saturated Ooze
+Savage Cave Beast
+Savage Proto-Drake
+Savage Worg
+Savannah Huntress
+Savannah Patriarch
+Savannah Prowler
+Sawfin Frenzy
+Sawtooth Crocolisk
+Scalded Basilisk
+Scalding Whelp
+Scalebane Captain
+Scalebane Royal Guard
+Scalewing Serpent
+Scarab
+Scarlet Adept
+Scarlet Captain
+Scarlet Centurion
+Scarlet Chaplain
+Scarlet Crusader
+Scarlet Evoker
+Scarlet Fleet Defender
+Scarlet Hound
+Scarlet Infantryman
+Scarlet Marksman
+Scarlet Medic
+Scarlet Miner
+Scarlet Monk
+Scarlet Myrmidon
+Scarlet Paladin
+Scarlet Peasant
+Scarlet Praetorian
+Scarlet Preacher
+Scarlet Scryer
+Scarlet Torturer
+Scarlet Tracking Hound
+Scarlet Zealot
+Scarshield Legionnaire
+Scholomance Necromancer
+Scion of Eternity
+Scion of Quetz'lun
+Scion of Storm
+Scorch Imp
+Scorched Guardian
+Scorching Elemental
+Scorchshell Pincer
+Scorpashi Snapper
+Scorpid Bonecrawler
+Scorpid Dunestalker
+Scorpid Hunter
+Scorpid Terror
+Scorpok Stinger
+Scourge Champion
+Scourge Deathspeaker
+Scourge Hulk
+Scourge Technician
+Scourgebeak Fleshripper
+Scourged Flamespitter
+Scourged Footman
+Screeching Harpy
+Screeching Windcaller
+Scythetooth Raptor
+Sea Spray
+Searing Blade Cultist
+Searing Blade Enforcer
+Searing Elemental
+Searing Ghoul
+Searing Hatchling
+Searing Infernal
+Seeping Sludge
+Seething Revenant
+Sen'jin Watcher
+Sentinel Infiltrator
+Sentry Worg
+Sentry-bot 57-K
+Serpentshrine Lurker
+Servant of Drakuru
+Servant of Freya
+Servant of the Throne
+Sethekk Guard
+Sethekk Oracle
+Shadethicket Bark Ripper
+Shadethicket Wood Shaper
+Shadow Council Felsworn
+Shadow Council Warlock
+Shadow Panther
+Shadow Sprite
+Shadowbat
+Shadowfang Moonwalker
+Shadowfang Ragetooth
+Shadowforge Chanter
+Shadowforge Darkcaster
+Shadowforge Digger
+Shadowforge Ruffian
+Shadowforge Warrior
+Shadowhide Warrior
+Shadowhoof Summoner
+Shadowmaw Panther
+Shadowmoon Darkcaster
+Shadowmoon Darkweaver
+Shadowmoon Deathshaper
+Shadowmoon Riding Hound
+Shadowmoon Slayer
+Shadowmoon Warlock
+Shadowpine Catlord
+Shadowpine Headhunter
+Shadowpine Hexxer
+Shadowpine Ripper
+Shadowpine Witch
+Shadowshard Rumbler
+Shadowsilk Poacher
+Shadowsword Deathbringer
+Shadowsword Guardian
+Shadowsworn Cultist
+Shadowsworn Drakonid
+Shadowsworn Enforcer
+Shadowsworn Thug
+Shadowwing Owl
+Shadowy Necromancer
+Shaleskin Flayer
+Shandaral Warrior Spirit
+Shard-Hide Boar
+Shardhorn Rhino
+Shardtooth Bear
+Sharptooth Frenzy
+Shattered Hand Brawler
+Shattered Hand Warhound
+Shattertusk Mammoth
+Shienor Talonite
+Shimmerscale Eel
+Shimmerwing Moth
+Sholazar Guardian
+Shore Crawler
+Shore Strider
+Shoveltusk Calf
+Shoveltusk Stag
+Shrike Bat
+Sifreldar Runekeeper
+Silithid Grub
+Silithid Invader
+Silithid Ravager
+Silithid Searcher
+Silithid Swarmer
+Silt Crawler
+Siltfin Murloc
+Siltfin Oracle
+Silverbrook Hunter
+Silvermane Wolf
+Silvermoon Champion
+Silvermoon Guardian
+Sinewy Wolf
+Sister of Celebrian
+Sister of Grief
+Sister of Torment
+Skadir Raider
+Skeletal Acolyte
+Skeletal Berserker
+Skeletal Footsoldier
+Skeletal Guardian
+Skeletal Mage
+Skeletal Miner
+Skeletal Smith
+Skeletal Waiter
+Skeletal Warrior
+Skeletal Woodcutter
+Skettis Windwalker
+Skittering Crawler
+Skittering Infector
+Skittering Swarmer
+Skulking Witch
+Sky Shadow
+Slag
+Slave Worker
+Slavering Worg
+Slime Maggot
+Slitherblade Myrmidon
+Slitherblade Sea Witch
+Sludge Belcher
+Smolderthorn Axe Thrower
+Smolderthorn Witch Doctor
+Snapjaw
+Snapping Crustacean
+Sneed's Shredder
+Snickerfang Hyena
+Snobold Vassal
+Snow Leopard
+Snowblind Digger
+Snowblind Follower
+Snowblind Ghoul
+Snowdrift Jormungar
+Snowfall Elk
+Snowfall Glade Reaver
+Snowfall Glade Wolvar
+Son of Arkkoroc
+Son of Corok
+Son of Hakkar
+Soulflayer
+Soulguard Animator
+Soulguard Bonecaster
+Soulguard Reaper
+Soulguard Watchman
+Southsea Brigand
+Southsea Freebooter
+Sparkleshell Snapper
+Sparktouched Warrior
+Spectral Charger
+Spectral Citizen
+Spectral Footman
+Spectral Patron
+Spectral Performer
+Spectral Researcher
+Spectral Warden
+Spell Shade
+Spindleweb Lurker
+Spined Crawler
+Spire Gargoyle
+Spire Scarab
+Spire Scorpid
+Spire Spider
+Spirestone Enforcer
+Spirestone Ogre Magus
+Spirit of Maraudos
+Spirit of Naxxramas
+Spiteful Apparition
+Spiteful Temptress
+Spitelash Myrmidon
+Spitelash Siren
+Spitting Cobra
+Splinter Fist Warrior
+Splinterbone Captain
+Splinterbone Centurion
+Splinterbone Skeleton
+Spore
+Sporebat
+Spotted Hippogryph
+Springpaw Stalker
+Sprite Darter
+Sprite Dragon
+Starving Dire Wolf
+Starving Snickerfang
+Steam Rager
+Steam Surger
+Steelforged Defender
+Steeljaw Snapper
+Stitched Horror
+Stoic Mammoth
+Stolid Snapjaw
+Stone Behemoth
+Stone Golem
+Stone Guardian
+Stone Steward
+Stonelash Flayer
+Stonescythe Ambusher
+Stoneskin Gargoyle
+Stonespine Gargoyle
+Stonesplinter Geomancer
+Stonesplinter Seer
+Stonesplinter Skullthumper
+Stonetusk Boar
+Stonevault Bonesnapper
+Stonevault Brawler
+Stonevault Oracle
+Stonevault Shaman
+Stonewing Slayer
+Storm Revenant
+Storm Tempered Keeper
+Stormcrest Eagle
+Stormforged Giant
+Stormforged Magus
+Stormforged Raider
+Stormforged Runeshaper
+Stormforged Tactician
+Storming Vortex
+Stormscale Myrmidon
+Stormwind Champion
+Stormwind City Guard
+Stranglethorn Raptor
+Stranglethorn Tiger
+Strigid Owl
+Subterranean Diemetradon
+Succubus
+Suffering Highborne
+Sul'lithuz Broodling
+Sunblade Arch Mage
+Sunblade Blood Knight
+Sunblade Dragonhawk
+Sunblade Magister
+Sunblade Protector
+Sunblade Sentinel
+Sunblade Vindicator
+Sundered Rumbler
+Sunfury Guardsman
+Sunfury Magister
+Sunfury Nethermancer
+Sunhawk Agent
+Sunhawk Reclaimer
+Sunscale Screecher
+Sunseeker Astromage
+Sunseeker Botanist
+Surf Crawler
+Swamp Ooze
+Swarm Scarab
+Syndicate Footpad
+Syndicate Highwayman
+Syndicate Watchman
+Tainted Ooze
+Talbuk Doe
+Talbuk Stag
+Tallhorn Stag
+Taloned Swoop
+Tangled Horror
+Tar Lurker
+Tarantula
+Tempest Revenant
+Tempest Warder
+Tempest-Forge Destroyer
+Tempest-Forge Patroller
+Tempest-Forge Peacekeeper
+Temple Concubine
+Terrorfiend
+Terrorguard
+Terrowulf Fleshripper
+Terrowulf Shadow Weaver
+Thaurissan Firewalker
+Thaurissan Spy
+The Damned
+Theramore Deserter
+Thessala Hydra
+Thistle Bear
+Thistle Lasher
+Thistlefur Avenger
+Thistlefur Totemic
+Thistleshrub Dew Collector
+Thornvine Creeper
+Thunder Lizard
+Thunderhead Hippogryph
+Thundering Boulderkin
+Thuzadin Necromancer
+Thuzadin Shadowcaster
+Tide Crawler
+Tidewalker Shaman
+Tidewalker Warrior
+Timber Wolf
+Timber Worg
+Timberling Bark Ripper
+Timbermaw Shaman
+Timbermaw Ursa
+Timbermaw Warder
+Timberstrider
+Timberweb Recluse
+Tirisfal Farmer
+Titanium Siegebreaker
+Titanium Thunderer
+Toad
+Tomb Fiend
+Tomb Reaver
+Tormented Drakkari
+Torn Fin Coastrunner
+Torn Fin Oracle
+Tortured Druid
+Tortured Rifleman
+Tortured Sentinel
+Tortured Skeleton
+Towering Infernal
+Toxic Horror
+Toxic Sporebat
+Trapdoor Crawler
+Tundra Ram
+Tundra Wolf
+Tunnel Rat Geomancer
+Tunnel Rat Kobold
+Tunneling Ghoul
+Tuurem Hunter
+Twilight Aquamancer
+Twilight Avenger
+Twilight Bodyguard
+Twilight Darkcaster
+Twilight Disciple
+Twilight Emissary
+Twilight Fire Guard
+Twilight Frost Mage
+Twilight Geolord
+Twilight Geomancer
+Twilight Guardian
+Twilight Reaver
+Twilight Runner
+Twilight Thug
+Twilight Whelp
+Twilight Worshipper
+Tyrant Devilsaur
+Umbraglow Stinger
+Un'Goro Stomper
+Unbound Devastator
+Unbound Dryad
+Unbound Ent
+Unbound Ethereal
+Unbound Firestorm
+Unbound Seer
+Unbound Trickster
+Undead Excavator
+Undead Ravager
+Underbat
+Underbog Colossus
+Underbog Frenzy
+Underbog Lurker
+Undercity Champion
+Unholy Axe
+Unliving Caretaker
+Unliving Mossflayer
+Unliving Resident
+Unrelenting Construct
+Unstable Mur'ghoul
+Unstable Voidwraith
+Unyielding Constrictor
+Unyielding Footman
+Val'kyr Battle-maiden
+Val'kyr Shadowguard
+Val'kyr Taskmistress
+Val'kyr Watcher
+Vale Moth
+Valhalas Vargul
+Vampiric Duskbat
+Vampiric Mistbat
+Vargul Slayer
+Vekh'nir Dreadhawk
+Vekniss Drone
+Vekniss Guardian
+Vekniss Stinger
+Vekniss Warrior
+Vengeful Fleshreaper
+Vengeful Geist
+Vengeful Husk
+Vengeful Taunka Spirit
+Venom Belcher
+Venom Mist Lurker
+Venom Stalker
+Venom Web Spider
+Venture Co. Enforcer
+Venture Co. Gemologist
+Venture Co. Laborer
+Venture Co. Logger
+Venture Co. Miner
+Venture Co. Ruffian
+Venture Co. Saboteur
+Venture Co. Shredder
+Venture Co. Straggler
+Venture Co. Worker
+Verdantine Boughguard
+Verdantine Oracle
+Verdantine Tree Warder
+Veridian Whelp
+Vicious Geist
+Vicious Gray Bear
+Vile Bat
+Vile Creeper
+Vile Familiar
+Vile Fin Lakestalker
+Vile Fin Minor Oracle
+Vile Fin Muckdweller
+Vile Fin Tidecaller
+Vile Larva
+Vile Scarab
+Vile Slime
+Vilebranch Headhunter
+Vilebranch Raiding Wolf
+Vir'aani Arcanist
+Viscous Oil
+Void Anomaly
+Void Sentinel
+Void Sentry
+Volatile Felfire Fiend
+Volatile Mutation
+Volatile Ooze
+Wailer
+Wailing Ancestor
+Wailing Death
+Wailing Spectre
+Wandering Shadow
+Wanton Hostess
+War Golem
+War Reaver
+Warmaul Warlock
+Warp Chaser
+Warp Stalker
+Warpwood Moss Flayer
+Warpwood Tangler
+Warpwood Treant
+Warsong Aberration
+Warsong Champion
+Wastewalker Worker
+Wastewander Bandit
+Water Elemental
+Water Revenant
+Water Terror
+Wavethrasher
+Webwood Spider
+Wetlands Crocolisk
+Whip Lasher
+Whirlwind Shredder
+Whispering Wind
+Wild Buck
+Wild Elekk
+Wild Grell
+Wild Wyrm
+Wildervar Sentry
+Wildspawn Hellcaller
+Wildspawn Imp
+Wildspawn Satyr
+Wildspawn Shadowstalker
+Wildthorn Lurker
+Wildthorn Stalker
+Windfury Matriarch
+Windfury Sorceress
+Windroc Hunter
+Windshear Digger
+Windshear Geomancer
+Windyreed Wretch
+Winter Jormungar
+Winter Rumbler
+Winterfall Den Watcher
+Winterfall Shaman
+Winterfin Warrior
+Winterskorn Rune-Seer
+Winterskorn Shield-Maiden
+Winterskorn Warrior
+Winterspring Owl
+Witchwing Harpy
+Witchwing Slayer
+Witherbark Axe Thrower
+Witherbark Broodguard
+Witherbark Headhunter
+Witherbark Witch Doctor
+Withered Mistress
+Withered Troll
+Withered Warrior
+Woodpaw Alpha
+Woodpaw Mystic
+Woodpaw Reaver
+Wooly Mammoth
+Wooly Rhino Bull
+Wooly Rhino Calf
+Worg
+Wrath Corruptor
+Wrathbone Coldwraith
+Wrathbone Laborer
+Wrathbone Sorcerer
+Wrathbringer
+Wrathfin Sentry
+Wrathfin Warrior
+Wrathscale Myrmidon
+Wrathscale Siren
+Wrathtail Myrmidon
+Wrathtail Priestess
+Wrekt Seer
+Wretched Bruiser
+Wretched Urchin
+Writhing Highborne
+Wyrmcult Blackwhelp
+Wyrmcult Hewer
+Wyrmkin Dreamwalker
+XD-175 Compactobot
+Xavian Hellcaller
+Ymirjar Battle-Maiden
+Ymirjar Frostbinder
+Ymirjar Necromancer
+Ymirjar Warrior
+Young Black Ravager
+Young Forest Bear
+Young Goretusk
+Young Murk Thresher
+Young Thistle Boar
+Young Threshadon
+Young Wendigo
+Zanzil Zombie
+Zaxxis Raider
+Zhevra Runner
+Ziggurat Defender
+Zombie Chow
+Zombified Grimscale
+Zukk'ash Tunneler
+Zukk'ash Wasp
+Zul'Drak Bat
+Zul'Farrak Zombie
+Zulian Crocolisk
+Zulian Panther
+Zulian Tiger

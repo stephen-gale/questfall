@@ -32,8 +32,8 @@ export const WEATHER: Partial<Record<Scene, Kind | null>> = {
   // Outland and Northrend.
   zangarmarsh: 'rain', netherstorm: 'arcane', hellfire: null, terokkar: null, nagrand: null, bladesedge: null, shadowmoon: null,
   sholazar: 'rain', dragonblight: 'snow', stormpeaks: 'snow', borean: null, howlingfjord: null, grizzly: null, zuldrak: null, icecrown: null, crystalsong: null, wintergrasp: null,
-  // The cities: Orgrimmar has Durotar's. Never in Stormwind, though WoW has it there (Steve, 2026-12-28: "It shouldn't rain in stormwind").
-  town: null, kingsreach: null, darnassus: 'rain', thunderbluff: 'rain', ironforge: null, undercity: null, exodar: null, silvermoon: null, shattrath: null, dalaran: null,
+  // The cities: Orgrimmar has Durotar's, Stormwind (`town`, `kingsreach`) rain (Steve, 2026-12-28: "Have rain in stormwind").
+  town: 'rain', kingsreach: 'rain', darnassus: 'rain', thunderbluff: 'rain', ironforge: null, undercity: null, exodar: null, silvermoon: null, shattrath: null, dalaran: null,
   // Dungeons, wherever in them you're under the sky (outdoors.ts).
   scarletgraveyard: 'rain', scarletlibrary: 'rain', scarletcathedral: 'rain', stratholmeliving: 'rain', stratholmedead: 'rain', zulgurub: 'rain', ahnruins: 'sand', ahntemple: 'sand',
   razorfenkraul: null, razorfendowns: null, zulfarak: null, diremauleast: null, diremaulwest: null, diremaulnorth: null, ramparts: null, oldhillsbrad: null, blackmorass: null, zulaman: null, sunwell: null, hyjalsummit: null, oculus: null, culling: null, trialchampion: null, pitofsaron: null, eyeofeternity: null, rubysanctum: null,

@@ -1905,18 +1905,18 @@ export const COIN_FOLK = new Set<string>([...GARRISON_TYPES, 'fleetdefender', 's
 /** The bags a merchant sells, one after another, each adding its slots to the inventory (it starts at BAG.base). */
 export const BAG = {
   base: 12, // (Steve 2026-12-18: the starting bag holds only 12, so there's reason to buy bigger; was 24)
-  /** The bag you start with (its slots are `base`); each bought is bigger, as Steve wants them to grow: a small sack, a
-   *  little bag, a satchel, a backpack (2026-12-18). */
-  start: 'Small Sack',
+  /** The bag you start with (its slots are `base`); each bought is bigger. All are WoW's own, a colour each, in the order
+   *  of their size there (Steve 2026-12-28; docs/bags.md). */
+  start: 'Small Red Pouch',
   /** How many of the same grey go in one slot (Steve 2026-12-24). */
   stack: 64,
   /** Free slots at or under which the bag button's count turns orange (red when none: Steve 2026-12-18). */
   low: 3,
   bags: [
-    { name: 'Linen Pouch', slots: 4, price: 1000, level: 1 },
-    { name: 'Woollen Satchel', slots: 6, price: 4000, level: 14 },
-    { name: "Traveller's Pack", slots: 8, price: 15000, level: 28 },
-    { name: 'Silk Haversack', slots: 8, price: 40000, level: 42 },
+    { name: 'Blue Leather Bag', slots: 4, price: 1000, level: 1 },
+    { name: 'Large Green Sack', slots: 6, price: 4000, level: 14 },
+    { name: "Traveler's Backpack", slots: 8, price: 15000, level: 28 },
+    { name: 'Imbued Netherweave Bag', slots: 8, price: 40000, level: 42 },
   ],
 };
 /** Grey junk, by what dropped it: the first rule whose pattern matches the mob's type id; each piece a name

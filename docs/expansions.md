@@ -46,6 +46,7 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 ### Finding what WoW has
 | What happened | Why | Now |
 |---|---|---|
+| A mob WoW hasn't, the Skeletal Archer, stood in nine zones | It was older than the rule, and every census went from WoW's list to ours, never back to ask what of ours WoW hasn't | Every mob's name is looked up in WoW's own tables (`names.txt`, `mobNames.test.ts`) |
 | Sentinel Hill had no tower | The census began from our own list of landmarks | From WoW's list to ours; every town has the building it's known by (`OWN`, `settlements.ts`) |
 | Places counted as built that weren't | "Part of" another place was judged from its words: of 188 looked at, 31 lacked something | `Part = Whole` only once its picture shows nothing the whole lacks; borrowed models are in `borrowed.txt`, each looked at beside WoW's picture |
 | Lists came back short | A long wiki page was cut off as it was read | Use the wiki's category pages, and check the count |

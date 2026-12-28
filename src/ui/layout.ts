@@ -172,16 +172,16 @@ let covered = 0;
 /** Told how much of the screen's foot is hidden (px); how high what's left is: ask this, never `innerHeight`, for where the page ends. */
 export const setCovered = (px: number) => { covered = px; };
 export const screenH = () => innerHeight - covered;
-/** Its moves laid out as the pad's own buttons are (Steve 2026-12-28: "like a +"): X at the top, A (the big one) right, B at the bottom, Y left,
- *  B, X and Y drawn in close round it (Steve 2026-12-28), R1 above A and R2 (whichever pop-up is up) above Y, as they lie on the pad; a second
+/** Its moves laid out as the pad's own buttons are (Steve 2026-12-28: "like a +"): X at the top, A right, B at the bottom, Y left,
+ *  close together and all one size (Steve 2026-12-28), R1 above A and R2 (whichever pop-up is up) above Y, as they lie on the pad; a second
  *  pop-up, or Loot, goes by Y's foot. The Hearthstone and the bag are where they always are (`CORNER`; Steve 2026-12-28), `pause` above them only while no controller's there. Centres
  *  in px from the screen's bottom-left corner, all drawn smaller on a phone under `wide`; `at`: each from the middle of the + (px), the same
  *  gap between every two that lie side by side, R1's and R2's too (Steve 2026-12-28). */
-export const FLIP_PAD = { wide: 393, big: 76, slot: 50, round: 54, pop: 50,
-  at: { a: [56, 0], b: [0, -42], x: [0, 42], y: [-38.5, 0], r1: [49.8, 69.7], pops: [[-55.6, 54.4], [-77, -42], [-134, -42]] } };
+export const FLIP_PAD = { wide: 393, big: 50, slot: 50, round: 54, pop: 50,
+  at: { a: [40.3, 0], b: [0, -40.3], x: [0, 40.3], y: [-40.3, 0], r1: [55.1, 55.1], pops: [[-55.1, 55.1], [-80.6, -40.3], [-137.6, -40.3]] } };
 export const flipSpots = (width: number) => {
   const F = FLIP_PAD, k = Math.min(1, (width - 2 * EDGE.pad) / (F.wide - 2 * EDGE.pad)), low = EDGE.floor + EDGE.rim;
-  const mid = { x: width - EDGE.pad - (EDGE.rim + F.big / 2 + F.at.a[0]) * k, y: low + (F.slot / 2 - F.at.b[1]) * k }, by = ([x, y]: number[]) => ({ x: mid.x + x * k, y: mid.y + y * k });
+  const mid = { x: width - EDGE.pad - (EDGE.rim + F.slot / 2 + F.at.r1[0]) * k, y: low + (F.slot / 2 - F.at.b[1]) * k }, by = ([x, y]: number[]) => ({ x: mid.x + x * k, y: mid.y + y * k });
   const { hearth, bagbtn } = CORNER;
   return { k, big: by(F.at.a), slots: [F.at.b, F.at.x, F.at.y, F.at.r1].map(by), pops: F.at.pops.map(by), top: mid.y + (F.at.r1[1] + F.slot / 2 + EDGE.rim) * k,
     hearth, bagbtn, pause: { x: bagbtn.x, y: 2 * bagbtn.y - hearth.y } };

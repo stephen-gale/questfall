@@ -137,7 +137,7 @@ from the list on warcraft.wiki.gg's "Weather effects" page, vanilla to Wrath; wh
 
 | Weather | Where |
 |---|---|
-| Rain | Arathi Highlands, Ashenvale, Azshara, Darkshore, Deadwind Pass, Desolace, Durotar, Duskwood, Dustwallow Marsh, Eastern Plaguelands, Elwynn Forest, Feralas, Hillsbrad Foothills, The Hinterlands, Loch Modan, Mulgore, Redridge Mountains, Silverpine Forest, Stranglethorn Vale, Teldrassil, Tirisfal Glades, Un'Goro Crater, Westfall, Wetlands; Zangarmarsh; Sholazar Basin; Orgrimmar, Thunder Bluff, Darnassus; Stratholme, Zul'Gurub, and Scarlet Monastery's graveyard, cloisters and gardens |
+| Rain | Arathi Highlands, Ashenvale, Azshara, Darkshore, Deadwind Pass, Desolace, Durotar, Duskwood, Dustwallow Marsh, Eastern Plaguelands, Elwynn Forest, Feralas, Hillsbrad Foothills, The Hinterlands, Loch Modan, Mulgore, Redridge Mountains, Silverpine Forest, Stranglethorn Vale, Teldrassil, Tirisfal Glades, Un'Goro Crater, Westfall, Wetlands; Zangarmarsh; Sholazar Basin; Stormwind, Orgrimmar, Thunder Bluff, Darnassus; Stratholme, Zul'Gurub, and Scarlet Monastery's graveyard, cloisters and gardens |
 | Snow | Alterac Mountains, Dun Morogh, Winterspring, Dragonblight, The Storm Peaks |
 | Sandstorms | Badlands, Silithus, Tanaris, the Ruins of Ahn'Qiraj and the open terrace of the Temple |
 | Arcane storms | Azuremyst Isle, Netherstorm |
@@ -145,5 +145,5 @@ from the list on warcraft.wiki.gg's "Weather effects" page, vanilla to Wrath; wh
 | Lightning, with no rain | Blasted Lands |
 | None | Stonetalon Mountains, The Barrens, Thousand Needles, Felwood, Moonglade, Western Plaguelands, Searing Gorge, Burning Steppes, Swamp of Sorrows, Eversong Woods, Ghostlands, Bloodmyst Isle; the rest of Outland and Northrend; every other city and dungeon |
 
-Not as WoW: Stormwind has none (Steve: "It shouldn't rain in stormwind"). Left out: the rain in Dragonblight's Emerald Dragonshrine alone, and Freya's in Ulduar, which are a corner and a fight, not a place's weather.
+Left out: the rain in Dragonblight's Emerald Dragonshrine alone, and Freya's in Ulduar, which are a corner and a fight, not a place's weather.
 The falling flakes and drifting dust a zone always has are its air (`LOOKS`, `gfx.ts`), not weather.

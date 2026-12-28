@@ -230,8 +230,8 @@ const CLOSE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 4.
 /** The Hearthstone: a smooth grey-blue stone with a glowing rune on it (our own drawing). */
 /** Loot's pouch: a painted drawstring purse of worn, stitched leather tied with a gold cord, empty and slumped (Steve:
  * you may have little or nothing in it; scripts/blender/loot_icon.py, like the ability icons). */
-/** The bag you carry, painted (scripts/blender/bag_icons.py): tier 0 the satchel you start with, then each bag the
- *  merchant sells (BAG.bags), as WoW's bag icons. The inventory button above the Hearthstone, Loot and the merchant's
+/** The bag you carry, painted (scripts/icons/bags.py): tier 0 the pouch you start with, then each bag the
+ *  merchant sells (BAG.bags), each one of WoW's own (docs/bags.md). The inventory button above the Hearthstone, Loot and the merchant's
  *  Buy row all show it (Steve, 2026-12-18). */
 // The target portrait's dragon frames (an elite's gold, a rare's silver), from public/ by their hashed addresses.
 for (const k of ['pad', 'floor'] as const) document.documentElement.style.setProperty(`--${k}`, `${EDGE[k]}px`); // (the padding round the screen)
@@ -291,7 +291,7 @@ function placeArc(known: AbilityId[], heroicBig = false) {
     const k = `flip|${known.join()}|${innerWidth}`; if (k === arcKey) return; arcKey = k;
     const f = flipNow(); fanTop = f.top - CLUSTER_AT.bottom; put(bStrike, f.inBox(f.big));
     [['A', f.big, FLIP_PAD.big], ...['B', 'X', 'Y', 'R1'].map((key, i) => [key, f.slots[i], FLIP_PAD.slot]), ['R2', f.pops[0], FLIP_PAD.pop]].forEach(([key, spot, size], i) => {
-      const id = `pk${i}`, el = document.getElementById(id) ?? (key === 'R2' ? procs : $('buttons')).appendChild(Object.assign(document.createElement('i'), { id, className: 'padkey', textContent: key as string })), p = f.inBox(spot as { x: number; y: number });
+      const id = `pk${i}`, el = document.getElementById(id) ?? procs.appendChild(Object.assign(document.createElement('i'), { id, className: 'padkey', textContent: key as string })), p = f.inBox(spot as { x: number; y: number });
       put(el, { x: p.x, y: p.y + (size as number) / 2 * f.k }); el.hidden = key === 'R2' || i > known.length; // (R2's while there's a pop-up: `placeLoot`)
     });
     popsKey = '';

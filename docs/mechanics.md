@@ -84,9 +84,9 @@ stats. Everything is saved in the browser (`warrior-character`).
   ("4c") and into your money.
 - **Loot feed:** above the bag, the last four things looted (coins, and gear and junk in their rarity's colour), each
   line fading after a few seconds (`#lootfeed`).
-- **Bags:** the inventory holds **12** (the **Small Sack** you start with; 24 until 2026-12-18); a city's merchant sells bags one after another, each adding slots for good: Linen
-  Pouch +4 (10 silver, level 1), Woollen Satchel +6 (40 silver, level 14), Traveller's Pack +8 (1.5 gold, level 28),
-  Silk Haversack +8 (4 gold, level 42): 38 in all. The shop shows the size you'd have and the one you've now ("22 slots, up from 16"; Steve 2026-12-28). A character already carrying more than the bag holds keeps it all
+- **Bags:** the inventory holds **12** (the **Small Red Pouch** you start with; 24 until 2026-12-18); a city's merchant sells bags one after another, each adding slots for good: Blue
+  Leather Bag +4 (10 silver, level 1), Large Green Sack +6 (40 silver, level 14), Traveler's Backpack +8 (1.5 gold, level 28),
+  Imbued Netherweave Bag +8 (4 gold, level 42): 38 in all. Each is one of WoW's own, a colour a bag (red, blue, green, gold, violet; `docs/bags.md`). The shop shows the size you'd have and the one you've now ("22 slots, up from 16"; Steve 2026-12-28). A character already carrying more than the bag holds keeps it all
   (nothing is lost), but picks up nothing more till there's room.
 - **Training:** each ability past level 1 opens at its level (no card for it: a new character's second quest sends them to the class trainer, its card showing that building turning slowly),
   then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists the class's abilities and riding, each
@@ -3963,7 +3963,7 @@ What each makes, its best (tier 6) and its name at each tier; the lower tiers ar
 
 ## Mounts
 
-264 of them, every one WoW has up to Wrath of the Lich King (`src/engine/mountList.ts`, the rules in `mounts.ts`; their looks in `src/ui/mountLooks.ts` and `mounts.ts`): 124 sold (25 of them for a faction's standing), 133 rare ones found (below) and 7 taught by a class's trainer. **The flying ones run** (Steve 2026-12-28: "Flying mounts will use their running animation and not fly in Questfall"): dragons, gryphons, wind riders and hippogryphs gallop on their feet, wings folded or half spread; what has no legs to run on (rays, dragonhawks, Al'ar, carpets, rockets, the broom, the machines) skims a hand's breadth off the ground. Those sold are each bought once on the **Mounts** tab at a city's market and kept for good. The market shows only mounts you have the riding for: no Mounts tab before Apprentice Riding, no swift ones before Journeyman. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Whoever has one may ride it.
+264 of them, every one WoW has up to Wrath of the Lich King (`src/engine/mountList.ts`, the rules in `mounts.ts`; their looks in `src/ui/mountLooks.ts` and `mounts.ts`): 135 sold (35 of them for a faction's standing), 122 rare ones found (below) and 7 taught by a class's trainer. **The flying ones run** (Steve 2026-12-28: "Flying mounts will use their running animation and not fly in Questfall"): dragons, gryphons, wind riders and hippogryphs gallop on their feet, wings folded or half spread; what has no legs to run on (rays, dragonhawks, Al'ar, carpets, rockets, the broom, the machines) skims a hand's breadth off the ground. Those sold are each bought once on the **Mounts** tab at a city's market and kept for good. The market shows only mounts you have the riding for: no Mounts tab before Apprentice Riding, no swift ones before Journeyman. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Whoever has one may ride it.
 
 **Where they're sold, and to whom** (Steve 2026-12-28: "Ensure race reputation works like in wow. E.g. a human must be exalted with NE to get a sabre mount, and can only be bought in Darnassus, not stormwind"; `soldAt`, `repFor`, `mounts.ts`): only in the cities. A race's own are sold in its city alone: to its own people at once, to the rest of its side once **Exalted** with it, never to the other side. The market shows those you've yet to earn, with the standing they take. Any of the other side's bought or found before is kept.
 
@@ -3979,10 +3979,11 @@ What each makes, its best (tier 6) and its name at each tier; the lower tiers ar
 | Tauren's kodos | Thunder Bluff | Exalted with Thunder Bluff |
 | The Forsaken's skeletal horses | Undercity | Exalted with Undercity |
 | Blood Elves' hawkstriders | Silvermoon City | Exalted with Silvermoon City |
-| Gryphons (the Alliance's), wind riders (the Horde's) | Shattrath City, Dalaran | no standing |
+| Gryphons (the Alliance's), wind riders (the Horde's) | Shattrath City, Dalaran; the Armored Snowy Gryphon and Armored Blue Wind Rider Dalaran alone | no standing |
+| Winged Steed of the Ebon Blade (Death Knights') | Dalaran | no standing |
 | Traveler's Tundra Mammoth, Armored Brown Bear | Dalaran | no standing, both sides |
 
-**Reputation mounts** (Steve 2026-12-28, "Yes, mounts only"): 25 that WoW's factions sell, for the price of any swift one, at the standing WoW asks. They drop from nothing.
+**Reputation mounts** (Steve 2026-12-28, "Yes, mounts only"; "Match wow with all where you can"): 35 that WoW's factions sell, for the price of any swift one, at the standing WoW asks. They drop from nothing.
 
 | Mounts | Standing | Sold in |
 |---|---|---|
@@ -3994,6 +3995,7 @@ What each makes, its best (tier 6) and its name at each tier; the lower tiers ar
 | Ice Mammoth | Revered with The Sons of Hodir | Dalaran |
 | Grand Ice Mammoth | Exalted with The Sons of Hodir | Dalaran |
 | Green Proto-Drake | Revered with The Oracles | Dalaran |
+| Swift Gray Steed, Swift Violet Ram, Turbostrider, Swift Moonsaber, Great Red Elekk; Swift Burgundy Wolf, Swift Purple Raptor, Great Golden Kodo, White Skeletal Warhorse, Swift Red Hawkstrider (the Argent Tournament's; its Champion's Seals are gold here) | Exalted with the city or people whose mount it is, its own people too | as that race's mounts |
 | Winterspring Frostsaber (the Alliance's alone) | Exalted with the Wintersaber Trainers | Darnassus |
 
 | | Needs | A mount costs | Speed |
@@ -4031,7 +4033,7 @@ All WoW's own, matched to them one by one (Steve 2026-12-23: a full census, and 
 | Wolf | A red seat on a pelt, no bridle | An iron mask, tusks, a spiked collar, bound shins |
 | Raptor | A leather saddle, reins in a loop | A hide mask with a fan of feathers, plates down to the tail, thigh guards |
 
-**The Paladin's, the Warlock's and the Death Knight's own** (Steve 2026-12-24, as WoW): their trainer teaches riding and a mount together, for what any ability of that level costs (`MONEY.train`), Train all included. They may still buy any mount the riding is good for. Whoever had already paid for the riding has the mount. **A class's mounts are its alone** (Steve 2026-12-28: "Class mounts should be reserved for that class"): nothing drops these, and the two WoW keeps for one class, the Winged Steed of the Ebon Blade and the Argent Charger, drop only for it. No one else is shown them, and their collection, its achievements and what's left in a place are complete without them (`mountsFor`, `mayHave`): 208 for the Alliance and 204 for the Horde, a Warlock or Death Knight two more, a Paladin three.
+**The Paladin's, the Warlock's and the Death Knight's own** (Steve 2026-12-24, as WoW): their trainer teaches riding and a mount together, for what any ability of that level costs (`MONEY.train`), Train all included. They may still buy any mount the riding is good for. Whoever had already paid for the riding has the mount. **A class's mounts are its alone** (Steve 2026-12-28: "Class mounts should be reserved for that class"): nothing drops these, and of the two others WoW keeps for one class, the Winged Steed of the Ebon Blade is sold only to it and the Argent Charger drops only for it. No one else is shown them, and their collection, its achievements and what's left in a place are complete without them (`mountsFor`, `mayHave`): 203 for the Alliance and 199 for the Horde, a Warlock or Death Knight two more, a Paladin three.
 
 | Class | Level 40 | Level 60 |
 |---|---|---|
@@ -4061,7 +4063,6 @@ All WoW's own, matched to them one by one (Steve 2026-12-23: a full census, and 
 | Swift Warstrider | +100% | Blood Elves | anywhere |
 | Black War Elekk | +100% | Draenei | anywhere |
 | Venomhide Ravasaur | +100% | ravasaurs | Un'Goro Crater |
-| Winged Steed of the Ebon Blade (Death Knights only) | +100% | Death Knights (1%) | Icecrown |
 | Fiery Warhorse | +100% | Attumen the Huntsman (1%) | Karazhan |
 | Raven Lord | +100% | Anzu (1%) | Sethekk Halls |
 | Swift White Hawkstrider | +100% | Kael'thas Sunstrider (4%) | Magisters' Terrace |
@@ -4072,9 +4073,9 @@ All WoW's own, matched to them one by one (Steve 2026-12-23: a full census, and 
 | Black War Mammoth, Black War Bear | +100% | elementals | Wintergrasp |
 | Grand Black War Mammoth | +100% | Archavon the Stone Watcher (1%) | Wintergrasp |
 | White Polar Bear | +100% | bears | The Storm Peaks |
-| Stormwind Steed, Ironforge Ram, Gnomeregan Mechanostrider, Exodar Elekk, Darnassian Nightsaber, Swift Gray Steed, Swift Violet Ram, Turbostrider, Great Red Elekk, Swift Moonsaber, Quel'dorei Steed, Swift Alliance Steed, Silver Covenant Hippogryph | +100% | Alliance champions | Trial of the Crusader |
+| Stormwind Steed, Ironforge Ram, Gnomeregan Mechanostrider, Exodar Elekk, Darnassian Nightsaber, Quel'dorei Steed, Swift Alliance Steed, Silver Covenant Hippogryph | +100% | Alliance champions | Trial of the Crusader |
 | Crusader's White Warhorse, Crusader's Black Warhorse | +100% | Anub'arak (1%) | Trial of the Crusader |
-| Orgrimmar Wolf, Darkspear Raptor, Thunder Bluff Kodo, Forsaken Warhorse, Silvermoon Hawkstrider, Swift Burgundy Wolf, Swift Purple Raptor, Great Golden Kodo, White Skeletal Warhorse, Swift Red Hawkstrider, Sunreaver Hawkstrider, Swift Horde Wolf, Sunreaver Dragonhawk | +100% | Horde champions | Trial of the Crusader |
+| Orgrimmar Wolf, Darkspear Raptor, Thunder Bluff Kodo, Forsaken Warhorse, Silvermoon Hawkstrider, Sunreaver Hawkstrider, Swift Horde Wolf, Sunreaver Dragonhawk | +100% | Horde champions | Trial of the Crusader |
 | Argent Charger (Paladins only), Argent Warhorse, Argent Hippogryph | +100% | the Argent Crusade | anywhere |
 | Bronze Drake | +100% | Mal'Ganis (1%) | The Culling of Stratholme |
 | Azure Drake, Blue Drake | +100% | Malygos (2%) | The Eye of Eternity |
