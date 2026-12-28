@@ -12,7 +12,7 @@ const HAIR = 1, CROWN = 0.5;
 
 export function cutHair(f: Figure, cut: Cut) {
   const heads: THREE.SkinnedMesh[] = [];
-  f.body.traverse(o => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh && m.name !== 'Face' && /_Head/.test(m.name + (m.parent?.name ?? '')) && !/Hooded/.test(m.name + (m.parent?.name ?? '')) && headOf(m) >= 0) heads.push(m); });
+  f.body.traverse(o => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh && m.name !== 'Face' && /_Head/.test(m.name + (m.parent?.name ?? '')) && !/Hooded/.test(m.name + (m.parent?.name ?? '')) && headOf(m) >= 0 && m.geometry.getAttribute('uv')) heads.push(m); });
   const m = heads.find(h => h.visible) ?? heads[0]; if (!m) return;
   if (cut !== 'long') for (const h of heads) shave(h, cut === 'bald' ? -9 : CROWN);
   if (m.userData.cut) return; m.userData.cut = true;
@@ -27,6 +27,36 @@ export function cutHair(f: Figure, cut: Cut) {
 }
 /** A bare head's shape, in a human head's measure: its middle, how far it goes each way from there, and how square it is. */
 const SKULL = { at: new THREE.Vector3(0, 0.3, 0), wide: new THREE.Vector3(0.33, 0.42, 0.438), square: 2.8 };
+/** Tall hats of the Church's and the captains', which no set of the game's has: how far out and how high each ring is, in a human head's measure, whether
+ *  it's the trim's colour, and how much higher it stands in front (its peaks). */
+const HATS: Record<string, readonly (readonly [out: number, up: number, trim: 0 | 1, peak?: number])[]> = {
+  mitre: [[0.37, 0.5, 1], [0.385, 0.5, 1], [0.39, 0.6, 1], [0.375, 0.61, 0], [0.38, 0.78, 0], [0.4, 0.79, 1], [0.405, 0.85, 1], [0.39, 0.86, 0], [0.43, 1.16, 0], [0.44, 1.17, 1], [0.45, 1.22, 1], [0.4, 1.23, 1], [0.38, 1.16, 0], [0, 1.14, 0]],
+  crown: [[0.37, 0.5, 1], [0.385, 0.5, 1], [0.39, 0.6, 1], [0.38, 0.61, 0], [0.43, 0.82, 0], [0.52, 0.98, 0, 0.04], [0.56, 1.02, 1, 0.08], [0.55, 1.06, 1, 0.12], [0.5, 1.04, 1, 0.1], [0.42, 0.9, 0], [0, 0.88, 0]],
+  shako: [[0.36, 0.5, 1], [0.41, 0.49, 1], [0.42, 0.56, 1, 0.1], [0.38, 0.58, 0, 0.1], [0.35, 0.8, 0], [0.32, 1.02, 0], [0.33, 1.03, 1], [0.33, 1.09, 1], [0.29, 1.1, 1], [0, 1.1, 0]],
+};
+/** A hat (`mitre a01c18 d8a43c`: its shape, its colour and its trim's) on the head he has. */
+export function hatted(f: Figure, hat: string) {
+  let m: THREE.SkinnedMesh | undefined; f.body.traverse(o => { const h = o as THREE.SkinnedMesh; if (h.isSkinnedMesh && h.name === 'Face') m ??= h; });
+  if (!m || f.body.getObjectByName('Hat')) return;
+  f.body.traverse(o => { // (his hair goes no higher than its band)
+    const h = o as THREE.SkinnedMesh; if (!h.isSkinnedMesh || h.name === 'Face' || !/_Head/.test(h.name + (h.parent?.name ?? '')) || headOf(h) < 0) return;
+    const x = h.geometry.getIndex(), P = h.geometry.getAttribute('position'), by = toHead(h), v = new THREE.Vector3(), keep: number[] = []; if (!x) return;
+    for (let i = 0; i < x.count; i += 3) { const t = [x.getX(i), x.getX(i + 1), x.getX(i + 2)]; if (t.some(k => v.fromBufferAttribute(P, k).applyMatrix4(by).y < 0.56)) keep.push(...t); }
+    h.geometry = h.geometry.clone(); h.geometry.setIndex(keep);
+  });
+  const [shape, main, trim] = hat.split(' '), rings = HATS[shape], S = 32, pos: number[] = [], uv: number[] = [], index: number[] = [], tint: number[] = [], c = new THREE.Color(), sq = (v: number) => Math.sign(v) * Math.abs(v) ** 0.8;
+  // (each band's own points, so its colour and its edge are sharp)
+  for (let r = 0; r < rings.length - 1; r++) {
+    c.set(`#${rings[r][2] && rings[r + 1][2] ? trim : main}`); const first = pos.length / 3;
+    for (const [out, up, , peak = 0] of [rings[r], rings[r + 1]]) for (let k = 0; k <= S; k++) {
+      const a = (k / S) * Math.PI * 2, s = Math.sin(a), z = Math.cos(a); pos.push(sq(s) * out * 0.96, up + peak * Math.abs(z) ** 6, 0.02 + sq(z) * out * 1.14); uv.push(k / S, up); tint.push(c.r, c.g, c.b);
+    }
+    for (let k = 0; k < S; k++) { const a = first + k, b = a + 1, d = a + S + 1, e = d + 1; index.push(a, b, d, b, e, d); }
+  }
+  const g = onHead(m, 1, pos, uv, index); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(tint), 3));
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: THREE.DoubleSide }); mat.name = 'hat_cloth'; keepPaint(mat); f.materials.push(mat);
+  const on = new THREE.SkinnedMesh(g, mat); on.name = 'Hat'; on.castShadow = true; on.frustumCulled = false; on.bind(m.skeleton, m.bindMatrix); on.position.copy(m.position); on.quaternion.copy(m.quaternion); on.scale.copy(m.scale); m.parent!.add(on);
+}
 /** The hair above `from` made skin, and brought down on to the skull. */
 function shave(m: THREE.SkinnedMesh, from: number) {
   if (m.geometry.userData.shaven) return; // (a head put back as it was by dressing him again is shaven again)

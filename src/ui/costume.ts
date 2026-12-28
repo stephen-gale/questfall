@@ -9,7 +9,7 @@ import type { RivalType } from '../engine/rivals';
 import { ENEMIES, type EnemyType } from '../engine/tuning';
 import { dress, setsWorn } from './gearLook';
 import { complexion } from './faces';
-import { cutHair, type Cut } from './locks';
+import { cutHair, hatted, type Cut } from './locks';
 import { figureOf, type Figure, type ModelKey } from './models';
 import { keepPaint } from './paint';
 import type { RaceId, Sex } from './races';
@@ -28,6 +28,8 @@ export interface Person {
   skirt?: string;
   /** How his hair's cut, if not cropped close as the figure's is (locks.ts). */
   cut?: Cut;
+  /** A tall hat of his own (`HATS`, locks.ts): its shape, colour and trim. */
+  hat?: string;
   /** His beard's shape (beards.ts), and its colour if not his hair's. */
   beard?: Beard; beardhair?: number;
 }
@@ -65,6 +67,7 @@ export function dressPerson(f: Figure, p: Person, ghost = false): Figure {
     for (const [slot, m] of Object.entries(mats) as [GearSlot, THREE.Material][]) plainAs(m, p.plain?.[slot], p.skin);
     if (p.hair !== undefined || p.skin !== undefined) dyed(f, p);
     if (p.cut) cutHair(f, p.cut);
+    if (p.hat) hatted(f, p.hat);
     if (p.beard) void wearBeard(f.body, p.beard, p.beardhair ?? p.hair).then(show); else show();
   };
   const show = () => {
