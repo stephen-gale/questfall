@@ -14,7 +14,8 @@ import { MAX_LEVEL, TALENT_LEVEL, abilityFigure, withRank, rankGain, con, type C
 import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleIn, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
-import { mightOf, debuffLeft, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, raresUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questSpots, questWay, questDef, step, townOf } from './engine/sim';
+import { mightOf, debuffTime, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, raresUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questSpots, questWay, questDef, step, townOf } from './engine/sim';
+import { DebuffRow, type Debuffed } from './ui/debuffRow';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, sceneKind, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { CITIES, CITY_LABEL, cityName, cityOf, cityless, homeSide, seedFor, sideOf, type City } from './engine/sides';
@@ -2781,6 +2782,7 @@ async function start() {
   const foeName = (e: State['enemies'][number]) => e.rival ? rivalName(e.rival) : e.rare ?? e.named ?? LOCAL_NAMES[hereKind(state)]?.[e.type] ?? garrisoned(e) ?? ENEMY_NAMES[e.type];
   const drawTarget = (e: State['enemies'][number] | undefined) => {
     targetEl.hidden = !e || state.phase !== 'fight';
+    if (targetEl.hidden) tgtDebuffs.clear();
     if (!e) return;
     const shape = shapeOf(e), k = `${e.id}|${shape}`;
     if (k !== tgtKey && enemyReady(shape, coatOf(e), e.rare)) { // (its portrait once its model's in)
@@ -2797,26 +2799,16 @@ async function start() {
     tgtFill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`; drawBite(tgtBite, biteOf(`${e.id} target`, Math.max(0, e.hp / e.maxHp), performance.now() / 1000));
     write(tgtHp, shownHealth(e.hp, e.maxHp, mightOf(e)).join(' / '));
     // Its debuffs under its health, as over its bar (Rend, Sunder Armor; the Archer's Serpent Sting, Hunter's Mark).
-    const db = view.debuffsOf(e.id), dk = rowKey(e.id, db);
-    if (dk !== tgtDebuffs) { tgtDebuffs = dk; $('tdebuffs').innerHTML = debuffRow(e.id, db); }
-    drawSpent($('tdebuffs'), e, db);
+    if (!targetEl.hidden) tgtDebuffs.show(e.id, debuffsOn(e));
     tface.tick();
   };
-  let tgtDebuffs = '';
-  /** How many times over a debuff is on an enemy (Sunder Armor and its twins). */
-  const deepOf = (id: number, base: string) => { const e = base === 'sunder' || base === 'mark' ? state.enemies.find(o => o.id === id) : undefined; return e?.stacks ?? 1; };
-  /** A row of debuffs, each with its count once it's stacked; `rowKey` changes when the row does. */
-  const debuffRow = (id: number, db: readonly string[]) => db.map(d => { const n = deepOf(id, d); return `<span class="deb">${debuffIcon(d)}<i></i>${n > 1 ? `<b>${n}</b>` : ''}</span>`; }).join('');
-  const rowKey = (id: number, db: readonly string[]) => `${db.map(d => d + deepOf(id, d)).join()}|${mods(state).weapon}`;
-  /** How long each of a row's debuffs has left: its icon darkens round from the top as it runs out, as a cooldown does (Steve 2026-12-27).
-   *  In steps, and written only as one's reached, so a pack's cost nothing to draw. */
-  const SPENT = 24;
-  const drawSpent = (row: HTMLElement, e: State['enemies'][number], db: readonly string[]) => db.forEach((d, k) => {
-    const shade = row.children[k]?.children[1] as HTMLElement | undefined, gone = String(Math.round((1 - debuffLeft(state, e, d)) * SPENT));
-    if (shade && shade.dataset.gone !== gone) { shade.dataset.gone = gone; shade.style.setProperty('--gone', `${+gone / SPENT}turn`); }
-  });
+  const tgtDebuffs = new DebuffRow($('tdebuffs'));
+  /** An enemy's debuffs for its row: how many times over each is on (Sunder Armor and its twins), and how long it has left. */
+  const debuffsOn = (e: State['enemies'][number]): Debuffed[] => view.debuffsOf(e.id).map(id =>
+    ({ id, src: debuffSrc(id), deep: id === 'sunder' || id === 'mark' ? e.stacks ?? 1 : 1, ...debuffTime(state, e, id) }));
   /** A debuff's icon: its move's. */
-  const debuffIcon = (base: string) => `<img src="${ABILITY_ICON(ownMove(CLS, base as AbilityId) as AbilityId, mods(state).weapon)}" alt="">`;
+  const debuffSrc = (base: string) => ABILITY_ICON(ownMove(CLS, base as AbilityId) as AbilityId, mods(state).weapon);
+  const debuffIcon = (base: string) => `<img src="${debuffSrc(base)}" alt="">`;
   // A debuff going on (Steve 2026-12-23: "pop up bigger over the affected mob, and do a shake before shrinking and
   // animating down into them"): its icon springs up big over the mob, shakes, then shrinks down into it, and only then
   // takes its place under the plate. Kept cheap for a whole pack: a few elements used again, moved by transforms only.
@@ -2859,7 +2851,7 @@ async function start() {
   // target only): its name, a red health bar (yellow for those that leave you be) and its level in a box on the right,
   // where its own little bar was; the quest's sword on a medal on the left for one the quest wants; a
   // caster's spell winding up in a cast bar under it; and its debuffs under that (Steve 2026-12-19). Your target's is lit (gold name, full strength), the others' bars dimmed.
-  type Plate = { el: HTMLElement; nm: HTMLElement; fill: HTMLElement; bite: HTMLElement; lv: HTMLElement; q: HTMLElement; cb: HTMLElement; cbFill: HTMLElement; cbName: HTMLElement; db: HTMLElement; key: string; dbKey: string; cast: string };
+  type Plate = { el: HTMLElement; nm: HTMLElement; fill: HTMLElement; bite: HTMLElement; lv: HTMLElement; q: HTMLElement; cb: HTMLElement; cbFill: HTMLElement; cbName: HTMLElement; db: DebuffRow; who: number; key: string; cast: string };
   const platesEl = $('plates'), plates: Plate[] = [];
   const newPlate = (): Plate => {
     const el = document.createElement('div');
@@ -2867,7 +2859,7 @@ async function start() {
     el.innerHTML = `<span class="db"></span><span class="nm"></span><div class="pb"><u class="bite"></u><i></i></div><b class="lv"></b><i class="q">${gameIcon('strike')}</i><div class="cb"><i></i><span></span></div>`;
     platesEl.append(el);
     const q = <T extends HTMLElement>(sel: string) => el.querySelector<T>(sel)!;
-    return { el, nm: q('.nm'), fill: q('.pb i'), bite: q('.pb .bite'), lv: q('.lv'), q: q('.q'), cb: q('.cb'), cbFill: q('.cb i'), cbName: q('.cb span'), db: q('.db'), key: '', dbKey: '', cast: '' };
+    return { el, nm: q('.nm'), fill: q('.pb i'), bite: q('.pb .bite'), lv: q('.lv'), q: q('.q'), cb: q('.cb'), cbFill: q('.cb i'), cbName: q('.cb span'), db: new DebuffRow(q('.db')), who: 0, key: '', cast: '' };
   };
   /** Casters whose spell was broken off (the 'interrupted' event), and when (the tick): their cast bar shows
    *  "Interrupted" a moment (PLATES.broken s of game time). */
@@ -2898,11 +2890,12 @@ async function start() {
     }
     platesAt = placed.map(r => ({ ...r, w: PLATES.wide }));
     view.setPlated(shown.map(o => o.e.id));
-    while (plates.length < shown.length) plates.push(newPlate());
-    plates.forEach((pl, i) => {
-      const o = shown[i];
-      pl.el.hidden = !o;
-      if (!o) return;
+    // (each keeps the plate it had, so its debuffs' shaking and dropping aren't cut short as others come nearer)
+    for (const pl of plates) if (!shown.some(o => o.e.id === pl.who)) { pl.who = 0; pl.el.hidden = true; pl.db.clear(); }
+    for (const o of shown) {
+      let pl = plates.find(p => p.who === o.e.id) ?? plates.find(p => !p.who);
+      if (!pl) plates.push(pl = newPlate());
+      pl.who = o.e.id; pl.el.hidden = false;
       const { e, at } = o, c = con(e.level, state.level), name = foeName(e), k = `${e.id}|${name}|${e.level}|${c}|${e === tgt}`;
       if (k !== pl.key) {
         pl.key = k; pl.nm.textContent = name;
@@ -2915,16 +2908,15 @@ async function start() {
       pl.q.hidden = !questMob(state, e);
       pl.fill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`; drawBite(pl.bite, biteOf(`${e.id}`, Math.max(0, e.hp / e.maxHp), performance.now() / 1000)); // (what a blow took, pale a moment: bite.ts)
       // Its debuffs under it (under its cast bar while it casts), your target's too.
-      const db = view.debuffsOf(e.id).filter(d => !popping(e.id, d)), dk = rowKey(e.id, db); // (one still popping up over it joins them as it lands)
-      if (dk !== pl.dbKey) { pl.dbKey = dk; pl.db.innerHTML = debuffRow(e.id, db); }
-      drawSpent(pl.db, e, db);
+      const up = (id: string) => popping(e.id, id); // (one still popping up over it joins them as it lands)
+      pl.db.show(e.id, debuffsOn(e).filter(d => !up(d.id)), up);
       // Its cast bar: the spell filling as it winds up; "Interrupted" in red when it's broken off.
       const spell = castName(e), cast = casting(e) ? 'on' : broken.has(e.id) ? 'off' : '';
       if (cast !== pl.cast) { pl.cast = cast; pl.cb.className = `cb ${cast}`; pl.el.classList.toggle('casting', !!cast); pl.cbName.textContent = cast === 'off' ? 'Interrupted' : spell ?? ''; }
       if (cast === 'on') pl.cbFill.style.width = `${Math.min(1, Math.max(0, 1 - e.t / e.castT!)) * 100}%`;
       pl.el.style.zIndex = e === tgt ? '3' : '2';
       pl.el.style.transform = `translate(${Math.round(at.x - 46)}px, ${Math.round(at.y - 4)}px)`;
-    });
+    }
   };
   // Names over the loot on the ground, in its rarity's colour (Steve 2026-12-23, from an Immortal clip), once it's
   // landed: each lifted clear of the nameplates and of nearer loot's names, sliding there so none jump as mobs move.

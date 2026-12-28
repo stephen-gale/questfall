@@ -1,6 +1,6 @@
 // The later skills (skills.ts): every one learnt, paid for and doing what it's made of, and what sets the classes apart.
 import { describe, expect, it } from 'vitest';
-import { chargesLeft, debuffLeft, inRangeFor, newGame, setStyle, step } from './sim';
+import { chargesLeft, debuffLeft, debuffTime, inRangeFor, newGame, setStyle, step } from './sim';
 import { abilityFigure, mods } from './talents';
 import { CLASSES, isRanged, kitOf, ratingFor, type ClassId, type Item, type Style } from './loot';
 import { ABILITIES, CLASS_ABILITIES, ENEMIES, TICK, TWIN, ownMove, rankLevels, type AbilityId, type EnemyType } from './tuning';
@@ -214,6 +214,6 @@ describe("how much of a debuff's time is left (its icon darkens by it)", () => {
   });
   it("a mark's is by its own time", () => {
     const s = fight('knight', 60), e = s.enemies[0]; e.sunderT = ABILITIES.sunder.time / 2; e.markT = ABILITIES.mark.time;
-    expect(debuffLeft(s, e, 'sunder')).toBe(0.5); expect(debuffLeft(s, e, 'mark')).toBe(1); expect(debuffLeft(s, e, 'rip')).toBe(0);
+    expect(debuffLeft(s, e, 'sunder')).toBe(0.5); expect(debuffTime(s, e, 'sunder')).toEqual({ left: 10, whole: 20 }); expect(debuffLeft(s, e, 'mark')).toBe(1); expect(debuffLeft(s, e, 'rip')).toBe(0);
   });
 });
