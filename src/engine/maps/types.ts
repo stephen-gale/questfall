@@ -25,6 +25,8 @@ export interface ZoneMap {
   pockets: [EnemyType, number, 0 | 1, [number, number][]][];
   /** Its small camps, a pack or two to five on the very spots WoW has them (scripts/wow-maps/camps.py): who, how hard, where. */
   bands?: [EnemyType, number, [number, number][]][];
+  /** A dungeon's or raid's: every kind that may stand there (scripts/wow-maps/crowds.txt), so a room's mob brings along only those of its kind that WoW has there. */
+  kinds?: EnemyType[];
   chests: [number, number][];
   /** The other side's town, as a side finds it (`mapFor`, pact.ts): its middle and its name; and its smaller places, by the
    *  landmark each stands at, with whose they are (posts.ts). */

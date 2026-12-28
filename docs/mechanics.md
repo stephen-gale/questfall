@@ -1005,6 +1005,8 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   settlement's gates where its roads leave, and lays the roads: from each gate to its farthest landmark, then a branch to each
   other one and the lair, along the map's own roads where it has them, two cells wide, so none stops short of somewhere.
   Roads cut through woods and cross water on a causeway. A side that's mostly deep water is open sea.
+- **Dungeons and raids**: each has every crowd of three or more that WoW has in it (`scripts/wow-maps/crowds.txt`), the smaller ones as camps on WoW's own spots, and only the
+  kinds WoW has there (its map's `kinds`): a room's mobs bring along none that aren't. Those camps are never moved or left out on the way to the boss.
 - **Pockets**: a map's pocket of mobs is one kind (with its casters and leaders: `VARIANTS`), some `SPREAD.count` spread
   round the spots WoW's own spawns are thickest, at tier 0 (by the settlement) to 3 (far out); **quiet ground** has only
   `LONE` (3) of a wildlife kind wandering.

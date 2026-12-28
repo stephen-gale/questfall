@@ -19,6 +19,8 @@ const roomy = (z: Zone, p: Vec, r: number) => standable(z, p) && Array.from({ le
 const byTents = (z: Zone, p: Vec) => !!z.town && inTown(z.town, p, RIFT.clear);
 /** A pack that fights you. */
 const pack = (c: CampDef) => !c.boss && c.enemies.some(t => !PASSIVE.includes(t));
+/** One of the small camps set where WoW has them (`bands`): never moved, nor left out while others can be. */
+const own = (z: Zone, c: CampDef) => z.kind !== 'town' && (c.area ?? 0) >= MAPS[z.kind].pockets.length;
 /** Whether a raid has a string of bosses on the way to its last (not Onyxia's, Gruul's or Magtheridon's lairs). */
 export const manyBosses = (k: ZoneKind) => k !== 'town' && (MAPS[k].bosses?.length ?? 0) > 2;
 
@@ -78,8 +80,8 @@ export function sparePacks(z: Zone): Set<number> {
   };
   // (And none by the tents.)
   const way = wayIn(z), many = manyBosses(z.kind);
-  thin(way, RIFT.packs[many ? 1 : 0], () => false);
-  if (many) thin(round(z), RIFT.packs[2], c => beside(way, c));
+  thin(way, RIFT.packs[many ? 1 : 0], c => own(z, c));
+  if (many) thin(round(z), RIFT.packs[2], c => beside(way, c) || own(z, c));
   return out;
 }
 
@@ -93,7 +95,7 @@ export function standInWay(z: Zone) {
     const p = way[k];
     run = z.camps.some(c => pack(c) && apart(c, p) < RIFT.beside) ? 0 : run + apart(p, way[k - 1]);
     if (run < RIFT.bare || apart(p, way[0]) < RIFT.clear + 3 || apart(p, room) < RIFT.clear || z.camps.some(c => c.boss && apart(c, p) < RIFT.clear) || byTents(z, p) || !roomy(z, p, 1.6)) continue;
-    const from = z.camps.filter(c => pack(c) && !moved.has(c) && !beside(way, c) && !c.enemies.some(e => BY_WATER.includes(e))).sort((a, b) => apart(a, p) - apart(b, p))[0];
+    const from = z.camps.filter(c => pack(c) && !own(z, c) && !moved.has(c) && !beside(way, c) && !c.enemies.some(e => BY_WATER.includes(e))).sort((a, b) => apart(a, p) - apart(b, p))[0];
     if (!from) return;
     from.x = p.x; from.z = p.z; from.was = from.area; delete from.area; moved.add(from); run = 0; // (no longer one of its area's)
   }

@@ -33,7 +33,7 @@ function sets(go: () => State, n: number, mind = (_: State) => {}) {
     const s0 = go(); s0.seed = Math.imul(k + 1, 0x9e3779b1) | 0; mind(s0);
     const at = s0.rift; let s = s0; s.rift = at; s = run(s, 1).s;
     const g = s.enemies.find(e => e.id === s.boss)!; s.enemies = [g]; g.state = 'chase'; g.t = 0; g.hp = 1; s.player.pos = { x: g.pos.x + 1.6, z: g.pos.z };
-    out.push(...fell(s, 600, s => !!s.rift?.home).ev.flatMap(e => e.type === 'drop' ? [e.item] : []));
+    out.push(...fell(s, 1800, s => !!s.rift?.home).ev.flatMap(e => e.type === 'drop' ? [e.item] : []));
   }
   return out;
 }

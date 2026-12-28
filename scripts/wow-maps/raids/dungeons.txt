@@ -172,7 +172,7 @@ b 88.5,51 rajax
 o 77.5,47.5,3,3 swarmguard|The Canal Bank
 r 48.5,37,4.5,4,-35 obsidian|The Reservoir|dg_aqr_obelisk
 b 48,37 moamm
-o 48,51.5,3,3 ooze|The Comb
+o 48,51.5,3,3 silithid|The Comb
 r 67,67,9,9 anubisath|Watchers' Terrace|dg_aqr_crystal
 boss 65,69
 last ossiriann

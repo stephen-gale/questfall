@@ -7,7 +7,7 @@ export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-28', lines: [
     'Stormwind rebuilt after WoW\'s: its canals, nine districts, Cathedral, Keep and heroes',
     'Detailed new faces and hair for every race, rippling capes, and ability icons like WoW\'s',
-    'Nearly 800 more mob camps where WoW has them, as Redridge\'s roadside orcs; patrols stroll',
+    'Over 800 more mob camps where WoW has them, dungeons too; Redridge\'s orcs; patrols stroll',
     '48 bridges, 27 docks with ships, signposts, and a graveyard by every town',
     'Auto attacks and blows taken fill your bar too, and Rogues and Cat Form use Focus',
     'Ragefire Chasm is now Horde only, The Stockade Alliance only, and so are city reputations',

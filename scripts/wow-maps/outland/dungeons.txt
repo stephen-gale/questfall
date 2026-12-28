@@ -77,7 +77,7 @@ l 56,19.6,2.2,1.4
 l 68.5,7.4,2.2,1.4
 c 5 75,13.5 81,14.5 81,27
 o 81,20,2.8,3.4 warhound|The Hound Walk
-o 80.5,34,8,7.6 ogremage|The Warbringer's Ring|dg_shh_arena
+o 80.5,34,8,7.6 felorc|The Warbringer's Ring|dg_shh_arena
 c 5 87,34 98,34 101.5,37 101.5,49
 o 101.3,40,2.8,4 felorc|The Warchief's Walk
 r 100.5,55,8,7 felorc|Hall of the Blades|dg_shh_blades
@@ -147,7 +147,7 @@ c 6 117,44 123,41 122,36
 c 6 111,43 106,38 104,30 104,24
 o 107,38,3.6,6 broken|The Curving Stair|dg_ubg_cistern
 w 117,28,11,12
-o 117,28,11.5,12.5 hydra|Ghaz'an's Cistern
+o 117,28,11.5,12.5 naga|Ghaz'an's Cistern
 c 6 104,24 107,17 118,13 128,13
 c 6 107,17 99,17 94,21
 o 93,21,5,4.4 fenray|The Ray Pools
@@ -408,7 +408,7 @@ c 5 64,29.5 50,29
 o 43,29,6.6,7 eredar|The Soul-Eaters' Turn
 c 5 43,36 43,52
 o 43,41,5,3.6 tempestgolem|The Sentinels' Lock
-r 43,57,5.6,6 felguard|The Devastators' Post
+r 43,57,5.6,6 doomguard|The Devastators' Post
 o 42.5,70,8.4,8 shivarra|Stasis Block: Maximus|dg_arc_dais
 r 30,79,7,5.4,-28 satyr|The Scryer's Cell
 r 55,79,7,5.4,28 shivarra|The Doomsayer's Cell
@@ -443,7 +443,7 @@ o 100,56,11,8.6 bloodelf|The Sunblade Court|dg_mgt_fountain
 c 5 89,56 80,56
 r 64,56,15,8.4 bloodelfcaster|Observation Grounds|dg_mgt_garden
 o 74,51,5,5 succubus|The Tormentors' Lawn
-o 52,56,6,7 dragonhawk|Delrissa's Garden
+o 52,56,6,7 ethereal|Delrissa's Garden
 c 5 49,56 40,51 21,50
 o 13,50,8.6,8.6 bloodelfcaster|Grand Magister's Asylum|dg_mgt_throne
 boss 12,50
@@ -599,7 +599,7 @@ c 6.5 103.5,56 93,59 88,64
 c 6.5 103.5,56 114,59 119,64
 o 92,60,3.5,3 hellwarder|The West Walk
 o 115,60,3.5,3 hellwarder|The East Walk
-o 86,67,5.8,5.8 felhound|The Blood Press|dg_mag_press
+o 86,67,5.8,5.8 hellwarder|The Blood Press|dg_mag_press
 o 121,67,5.8,5.8 infernal|The Warding Cubes|dg_mag_cube
 c 6 86,72 87,82 93,89 103.5,93 114,89 120,82 121,72
 c 7 103.5,93 103.5,82
@@ -774,7 +774,7 @@ c 5 100,38 100,53
 + p 28,28 113,28 113,45 28,45
 f BlackTemple6 93,10,.65,.65
 c 5 104,14 104,80 72,79
-o 104,45,4,8 satyrrogue|Grand Promenade|dg_bt_promenade
+o 104,45,4,8 arcaneguard|Grand Promenade|dg_bt_promenade
 r 68,79,8,4 bloodelfcaster|The Council's Hall
 o 70,52,9,6 bloodelfcaster|Chamber of Command|dg_bt_command
 b 64,44 gathios
