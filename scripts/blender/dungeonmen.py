@@ -446,17 +446,6 @@ def blaze(m, base, k=1.0):      # a dark plate each side, tongues of fire standi
     for s, x in SIDES:
         u = bh(f'upperarm.{x}'); m.shell(s, x, (0.05, 0, 0.05), (0.22 * k, 0.25 * k, 0.13 * k), base, 0.35, 0.6, bone='chest')
         [m.tg(u + V((a * s * k, 0.1 * j, z * k)), (d * s, 0.35 * j, 1), L * k, 0.17 * k, GLOW, 'chest', flat=0.5, rings=7, bend=V((0.3 * s, 0, 1)), bendk=0.3, profile=lambda t: 0.6 + 1.2 * t - 1.8 * t ** 2.2) for a, z, d, L, j in ((-0.02, 0.1, 0.0, 0.46, 0), (0.1, 0.1, 0.35, 0.56, -0.5), (0.1, 0.1, 0.35, 0.5, 0.6), (0.2, 0.06, 0.8, 0.5, -0.2), (0.24, -0.02, 1.3, 0.4, 0.2))]
-def closehood(m, pid, peak=0.1, rim=None):      # a close hood coming to a point over the brow, its cape lying round the shoulders
-    hp = m.hp; Z = [-0.24, -0.16, -0.07, 0.02, 0.09, 0.145, 0.19, 0.225, 0.25]; R = [0.222, 0.212, 0.204, 0.2, 0.193, 0.176, 0.14, 0.09, 0.02]; O = [0.62, 0.78, 0.86, 0.84, 0.72, 0.5, 0.2, 0.02, 0.0]; n = 17; vs = []; g = []
-    for k in (1.0, 0.86):      # cloth of some thickness, its mouth an arch come to a point
-        for z, r, o in zip(Z, R, O):
-            for i in range(n):
-                a = o + (math.tau - 2 * o) * i / (n - 1); e = max(0, 1 - min(i, n - 1 - i) / 2.2); f = max(0, math.cos(a)); lip = peak * f ** 6 * ss(0.08, 0.2, z) * ss(0.262, 0.225, z)
-                vs.append(hp(r * k * math.sin(a), 0.045 - r * k * 1.02 * math.cos(a) - 0.035 * e * (z < 0.2) - lip, z - 0.45 * lip + (0.012 if k == 1 else 0))); g.append(0.75 + 0.25 * e if k == 1 else 0.0)
-    h = len(Z); N_ = h * n; fs = [(q * n + i, q * n + i + 1, q * n + n + i + 1, q * n + n + i) for q in range(h - 1) for i in range(n - 1)]; fs += [tuple(v + N_ for v in f[::-1]) for f in fs]
-    fs += [f for q in range(h - 1) for a, c_ in ((q * n, 1), (q * n + n - 1, -1)) for f in ((a, a + n, a + n + N_, a + N_)[::c_],)]; m.bits.add([V(v) for v in vs], fs, pid, g, 'head')
-    lathe(m, m.HD + V((0, 0.03, -0.12)), V((0, -0.1, 1)), [(0, 0.27), (0.05, 0.26), (0.12, 0.2), (0.17, 0.165), (0.17, 0.14)], pid, 'chest', 18)
-    if rim: lathe(m, m.HD + V((0, 0.03, -0.13)), V((0, -0.1, 1)), [(0, 0.262), (-0.01, 0.285), (0.03, 0.285), (0.035, 0.262)], rim, 'chest', 18)
 def cowl(m, pid):      # a hood drawn down over the brow, open for the face, by the size of the head it's on
     q = np.array([v.co[:] for v in m.headm.data.vertices]); lo, hi = np.percentile(q, 3, 0), np.percentile(q, 97, 0); mid = (lo + hi) / 2; P = (V((0, mid[1], mid[2])), max(np.percentile(np.abs(q[q[:, 2] > mid[2]][:, 0]), 90), (hi[1] - lo[1]) / 2), (hi[2] - lo[2]) / 2); w = P[1] * 1.12; lathe(m, P[0] + V((0, 0.03, -P[2] * 1.15)), (0, 0.08, 1), [(0, w * 1.2), (P[2] * 0.6, w * 1.1), (P[2] * 1.2, w * 1.06), (P[2] * 1.75, w * 0.94), (P[2] * 2.2, w * 0.55), (P[2] * 2.4, 0.0)], pid, 'head', 18)
     m.bits.faces = [f for f in m.bits.faces if not (m.bits.pid[f[0]] == pid and m.bits.bone[f[0]] == 'head' and (lambda q: q.y < P[0].y - 0.4 * w and abs(q.x) < 0.62 * w and q.z < P[0].z + P[2] * 0.4)(sum((V(m.bits.verts[i]) for i in f), V((0, 0, 0))) / len(f)))]
