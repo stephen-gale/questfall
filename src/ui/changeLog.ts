@@ -11,7 +11,7 @@ export const CHANGE_LOG: LogDay[] = [
     '48 bridges, 27 docks with ships, signposts, and a graveyard by every town',
     'Auto attacks and blows taken fill your bar too, and Rogues and Cat Form use Focus',
     'Ragefire Chasm is now Horde only, The Stockade Alliance only, and so are city reputations',
-    'Loading screens show each place\'s best-known sight, dungeons their whole map; trainers nag less',
+    'Loading screens show each place\'s best-known sight and dungeons their whole map',
     'Blade Flurry, Cleave and the like hit far harder, big hits rock mobs, procs have an arc',
   ] },
   { day: '2026-12-27', lines: [
