@@ -1593,7 +1593,7 @@ i.lock { flex: none; width: 24px; height: 24px; background: url('./img/lock.svg'
 .charsel.making > :not(.selstage, .corner) { position: relative; flex: none; margin-bottom: 0; }
 /* FlipPad mode: the moves laid out as the pad's buttons are (places in layout.ts, `flipSpots`), each with its button's letter, and the gold frame the D-pad moves on menus. */
 html.flip #buttons :is(.ab, .ab.big) { width: calc(50px * var(--flipk, 1)); height: calc(50px * var(--flipk, 1)); }
-html.flip #buttons .strike { width: calc(58px * var(--flipk, 1)); height: calc(58px * var(--flipk, 1)); }
+html.flip #buttons .strike { width: calc(76px * var(--flipk, 1)); height: calc(76px * var(--flipk, 1)); }
 html.flip .cd[data-s]:not([data-s=""])::before, html.flip .strike > .cd[data-s]:not([data-s=""])::before { font-size: 19px; }
 html.flip #bagbtn b { right: -6px; font-size: 11px; height: 17px; line-height: 17px; padding: 0 4px; }
 html.flip :is(#autorun, #ghost, #stick, #tcycle) { display: none !important; }
