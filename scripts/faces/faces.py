@@ -135,6 +135,7 @@ def sculpt(L, base, X, Y):
     z += L['chin'] * bump(X, Y, 0, 0.028, 0.075, 0.036) - g('cleft', 0) * bump(X, Y, 0, 0.022, 0.009, 0.026)
     z += L['jaw'] * bump(a, Y, 0.225, 0.045, 0.07, 0.05, 0.5)
     z -= 0.006 * bump(a, Y, 0.275, ey + 0.03, 0.04, 0.06)                      # (the temple)
+    if g('roots'): z += 0.02 * bump(a, Y, 0.095, 0.015, 0.05, 0.04) + 0.022 * bump(a, Y, 0.215, 0.045, 0.05, 0.05)   # (a Draenei man's jaw, swelling into his tendrils: `tendrils` in faces.ts)
     # The mouth: the swell of the teeth, the groove under the lower lip.
     my, mw = L['mouth_y'], L['mouth_w']
     z += 0.013 * bump(X, Y, 0, my + 0.005, 0.12, 0.055) - 0.006 * bump(X, Y, 0, my - 0.05, 0.07, 0.014)
@@ -175,8 +176,10 @@ def sculpt(L, base, X, Y):
     # The eyes: a ball in each socket, a lid over it, open in an almond.
     r, sit = L['ball'], L['sit']; ax = (a - ex); lift = tilt * ax
     i0, j0 = int((ex - X0) / SPAN * N), int((ey - Y0) / SPAN * N); zc = z[j0, i0] + sit - r
-    rr = np.sqrt(np.maximum(r * r - (ax * 0.92) ** 2 - (Y - ey) ** 2, 0)); ball = zc + rr; lid = zc + np.sqrt(np.maximum((r + 0.0085) ** 2 - (ax * 0.92) ** 2 - (Y - ey) ** 2, 0))
-    out = np.hypot(ax / (hw * 1.28), (Y - ey - 0.004) / (hh * 1.1 + 0.02)); z = mix1(z, smax(z, lid, 0.012), ss(1.05, 0.72, out))
+    # (It lies along the face, which falls away to the temple: a ball facing dead ahead stands out at its outer corner, and bulges.)
+    di = int(hw / SPAN * N); lie = (z[j0, i0 + di] - z[j0, i0 - di]) / (2 * hw) * 0.85; zc = zc + lie * ax
+    rr = np.sqrt(np.maximum(r * r - (ax * 0.92) ** 2 - (Y - ey) ** 2, 0)); ball = zc + rr; thick = np.where(Y > ey + lift, 0.0085, 0.0085 - 0.006 * ss(0.0, hh, ey + lift - Y)); lid = zc + np.sqrt(np.maximum((r + thick) ** 2 - (ax * 0.92) ** 2 - (Y - ey) ** 2, 0))
+    out = np.hypot(ax / (hw * 1.2), (Y - ey - 0.004) / (hh * 1.1 + np.where(Y > ey, 0.02, 0.012))); z = mix1(z, smax(z, lid, 0.012), ss(1.05, 0.72, out))
     q = ax / hw                                                              # (-1 the inner corner .. 1 the outer)
     yu = ey + lift + hh * np.clip(1 - abs(q + 0.12) ** 2.3 / (1 + 0.12 * np.sign(q + 0.12) * 1.0) ** 2.3, 0, 1) ** 0.62
     yl = ey + lift - hh * L['low'] * np.clip(1 - abs(q - 0.1) ** 2.2 / (1 - 0.1 * np.sign(q - 0.1)) ** 2.2, 0, 1) ** 0.7
@@ -218,7 +221,7 @@ def paint(L, z, m, X, Y, side):
     c = mix(c, dark * np.array([0.78, 0.62, 0.62]), np.clip(hol * 1.2 - 0.75, 0, 0.5) * side)            # (the deepest go to a warm dark)
     if g('fur'): c = fur(L, c, a, X, Y, k)
     # Blood under the skin: cheeks, nose, lids; the face cooler toward the jaw.
-    blush = rgb(L['blush']); warm = bump(a, Y, 0.215, ey - 0.115, 0.075, 0.05) * L['rosy'] + m['tip'] * L['rosy'] * 1.1 + m['crease'] * 0.25 + m['bag'] * 0.12
+    blush = rgb(L['blush']); warm = bump(a, Y, 0.215, ey - 0.115, 0.075, 0.05) * L['rosy'] + m['tip'] * L['rosy'] * 1.1 + m['crease'] * 0.25 + m['bag'] * 0.06
     c = mix(c, c * 0.55 + blush * 0.45, np.clip(warm, 0, 1) * 0.5); c = mix(c, c * np.array(g('jawtone', [0.93, 0.95, 0.98])), ss(0.14, 0.0, Y))
     if g('weather'): c = mix(c, c * 0.86, np.clip(noise(5) - 0.9, 0, 1) * g('weather'))
     if g('freckles'):
@@ -250,7 +253,7 @@ def paint(L, z, m, X, Y, side):
         e = mix(c1, c2, ss(ir * 1.7, ir * 0.3, rad)); e = mix(e, np.ones(3), ss(ir * 0.95, 0.0, rad) * g('core', 0.4)); e = e * (0.72 + 0.28 * shade)[..., None]
         halo = np.exp(-np.maximum(np.maximum(Y - yu, yl - Y), 0) / 0.011) * np.exp(-np.maximum(abs(q) - 0.9, 0) / 0.16) * (1 - m['open']); c = mix(c, c * 0.6 + c1 * 0.55, halo * 0.6); 
     else:
-        e = mix(rgb(g('white', ('#8d8078', '#efe8dc'))[0]), rgb(g('white', ('#8d8078', '#efe8dc'))[1]), 0.25 + 0.75 * shade * (0.55 + 0.45 * ss(1.05, 0.55, abs(q)))); e = mix(e, rgb('#c98476'), ss(0.86, 1.0, -q) * 0.7)
+        e = mix(rgb(g('white', ('#8d8078', '#e0d6c8'))[0]), rgb(g('white', ('#8d8078', '#e0d6c8'))[1]), 0.25 + 0.75 * shade * (0.55 + 0.45 * ss(1.05, 0.55, abs(q)))); e = mix(e, rgb('#c98476'), ss(0.86, 1.0, -q) * 0.7)
         iris = mix(c2, c1, np.clip(0.5 - (Y - L['eye'][1]) / ir * 0.75, 0, 1)); iris = iris * (0.9 + 0.12 * np.sin(np.arctan2(Y - L['eye'][1], m['ax']) * 17))[..., None]; iris = mix(iris, c2 * 0.35, ss(ir * 0.72, ir * 0.97, rad)); iris = iris * (0.6 + 0.4 * shade)[..., None]
         e = mix(e, iris, ss(ir * 1.05, ir * 0.93, rad)); e = mix(e, np.array([0.03, 0.02, 0.02]), ss(ir * 0.52, ir * 0.42, rad))
         e = mix(e, np.ones(3), ss(0.0075, 0.005, np.hypot(X - np.sign(X) * L['eye'][0] - 0.008, Y - L['eye'][1] - 0.0095)) * 0.95)
@@ -288,6 +291,8 @@ def make(key, mobs):
     fig = 'knight' + ('' if race == 'human' else f'_{body}') + ('_f' if sex == 'f' else '')
     own = L.get('own'); fig = L.get('cast', fig); skin, hairs = old_head(f'{mobs}/{fig}/{fig}.glb', own); size, wide = L.get('size', 1.0), L.get('wide', 1.0)
     S = np.array([size * wide, size, size]); O = np.array([0, L.get('rise', 0), 0]); skin, hairs = (skin - O) / S, (hairs - O) / S   # (into a human's measurements)
+    if L.get('short'):                                                                          # (drawn up below this height: a Troll's muzzle, whose tusks and teeth go with it, `drawnUp` in faces.ts; an Orc woman's chin)
+        at, k = L['short']; skin = skin.copy(); y = skin[..., 1]; skin[..., 1] = np.where(y < at, at - (at - y) * k, y)
     AZ, LO, HI = (np.pi, -1.5, np.pi / 2) if own else (2.1, -1.35, 1.15)
     # The old face, as distances from the middle of the head; under the hair, carried on from what's seen, well inside it.
     C = np.array([0, 0.27, 0.03]); nu, nv = (361, 247) if own else (241, 201); az, el = np.linspace(-AZ, AZ, nu), np.linspace(LO, HI, nv); A, E = np.meshgrid(az, el)
