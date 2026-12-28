@@ -429,7 +429,7 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
     ],
     own: {
       "King's Square": 'lamppost*3 wagondown beams*2 housefront signpost', 'Market Row': 'awning*4 wagon trunks lamppost*2 dead', 'Festival Lane': 'awning*2 well_bit lamppost*2 wagondown signpost housefront', 'The Burnt Street': 'housefront*3 beams*3 pyre dead lamppost',
-      "Crusaders' Square": 'cannon*2 sandbags*2 pyre*2 wagon lamppost', 'The Scarlet Bastion Gate': 'cannon*2 sandbags*2 lamppost*2 wagon', 'The Hall of Lights': 'saint*4 candelabra*4 kneel*2 altar', 'The Hall of the High Command': 'wartable feast*2 beds!*3 arms!*2',
+      "Crusaders' Square": 'cannon*2 sandbags*2 pyre*2 wagon lamppost', 'The Scarlet Bastion Gate': 'cannon*2 sandbags*2 lamppost*2 wagon', 'The Hall of Lights': 'saint*4 candelabra*4 kneel*2 altar', 'The Hall of the High Command': 'wartable arms!*2 feast*2 beds!*3',
       'The Crimson Throne Way': 'saint*2 candelabra*3 arms!', "Balnazzar's Chamber": 'felbrazier*2 candelabra*2 dead', "The Elders' Square Gate": 'beams wagondown sandbags lamppost trunks',
     },
   },
