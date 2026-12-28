@@ -25,7 +25,7 @@ import { ZONE_RARES, rareType } from '../engine/rares';
 import { ZONE_VILLAINS, villainsIn } from '../engine/villains';
 import { MAX_LEVEL } from '../engine/talents';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from '../engine/companions';
-import { KIND_ORDER, MOUNT_IDS, isClassMount, mountDef, type MountId } from '../engine/mounts';
+import { FOR_SALE, KIND_ORDER, MOUNT_IDS, mayHave, mountDef, type MountId } from '../engine/mounts';
 import { ARMOUR_SLOTS, CLASSES, CLASS_NAMES, SLOT_NAMES, TIER_NAMES, hasSet, setTier, tiersOf, type ClassId, type GearSlot, type Item, type SetTier } from '../engine/loot';
 import type { Stats } from './stats';
 
@@ -316,11 +316,11 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   every('collections', 'sets-all', 'Best Dressed', 'Find every piece of every one of your class\u2019s sets', tiers, t => `Tier ${TIER_NAMES[t]}`, setDone, 100);
   counts('collections', 'pets', [[1, 'Loyal Friend'], [5, 'Little Pack'], [15, 'Menagerie', 25], [30, 'Pied Piper', 50]], n => n === 1 ? 'Find a companion' : `Find ${n} companions`, p => p.pets?.length ?? 0);
   every('collections', 'pets-all', 'One of Everything', 'Find every companion', COMPANION_IDS.filter(id => findable(COMPANIONS[id])), id => COMPANIONS[id].name, (p, id) => !!p.pets?.includes(id), 100);
-  const has = (p: Progress, id: MountId) => !!p.mounts?.includes(id), found = MOUNT_IDS.filter(id => mountDef(id).from && findable(mountDef(id).from)), sold = MOUNT_IDS.filter(id => !mountDef(id).from);
+  const has = (p: Progress, id: MountId) => !!p.mounts?.includes(id), found = MOUNT_IDS.filter(id => mountDef(id).from && mayHave({ cls }, id) && findable(mountDef(id).from)), sold = FOR_SALE;
   counts('collections', 'mounts', [[10, 'Stable Hand'], [25, 'Stable Master', 25]], n => `Own ${n} mounts`, p => p.mounts?.length ?? 0);
-  every('collections', 'mount-kinds', 'Horses for Courses', 'Own one of every kind of mount the market sells', KIND_ORDER.filter(k => sold.some(id => mountDef(id).kind === k)), k => KIND_NAMES[k] ?? k, (p, k) => sold.some(id => mountDef(id).kind === k && has(p, id)), 25);
-  every('collections', 'mounts-sold', 'Bought the Lot', 'Own every mount the market sells', sold, id => mountDef(id).name, has, 50);
-  counts('collections', 'found', [[1, 'Never for Sale', 25], [5, 'Spoils of the Hunt', 50]], n => n === 1 ? 'Find a rare mount' : `Find ${n} rare mounts`, p => p.mounts?.filter(id => found.includes(id) && !isClassMount(p, id)).length ?? 0);
+  every('collections', 'mount-kinds', 'Horses for Courses', 'Own one of every kind of mount sold in the cities', KIND_ORDER.filter(k => sold.some(id => mountDef(id).kind === k)), k => KIND_NAMES[k] ?? k, (p, k) => sold.some(id => mountDef(id).kind === k && has(p, id)), 25);
+  every('collections', 'mounts-sold', 'Bought the Lot', 'Own every mount sold in the cities', sold, id => mountDef(id).name, has, 50);
+  counts('collections', 'found', [[1, 'Never for Sale', 25], [5, 'Spoils of the Hunt', 50]], n => n === 1 ? 'Find a rare mount' : `Find ${n} rare mounts`, p => p.mounts?.filter(id => found.includes(id)).length ?? 0);
   every('collections', 'tanks', 'Bug Collector', 'Find all five Qiraji Battle Tanks', found.filter(id => mountDef(id).kind === 'tank'), id => mountDef(id).name, has, 50);
   every('collections', 'found-all', 'The Whole Herd', 'Find every rare mount', found, id => mountDef(id).name, has, 100);
   return a;

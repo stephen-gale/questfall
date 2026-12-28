@@ -116,16 +116,6 @@ button { font-family: var(--body); }
 #questcard .card.stone .toarms { display: block; width: 100%; min-height: 44px; margin: 8px 0 0; padding: 0 12px; font: 15px var(--title); color: var(--btn-text); background: var(--btn-alt); border: 0; border-radius: 5px; box-shadow: var(--btn-edge); text-shadow: var(--outline); } .card.stone .rwinfo .by { margin: 0 0 6px; font: 500 15px var(--body); color: #5a4426; }
 .card.stone .left { margin: 12px 2px 0; } #questcard .card.stone .left p { display: flex; justify-content: space-between; margin: 0; padding: 4px 0; font: 500 15px var(--body); text-align: left; } #questcard .card.stone .left p.full { color: #6a5636; }
 body.menu #quests { display: none; }
-/* The rare elites alive in this zone, in a rare's silver, down the left edge under pause and mute: clear of the fight and
-   of the quests, which start lower on the right. */
-#rares { position: fixed; left: var(--pad); top: calc(env(safe-area-inset-top) + var(--pad) + 56px); max-width: min(196px, 50vw); min-width: 44px; min-height: 44px; display: grid; align-content: start; justify-items: start; gap: 3px; padding: 4px 16px 6px 8px; z-index: 2;
-  text-align: left; border: 0; border-radius: 4px; background: linear-gradient(90deg, #0009 60%, transparent); cursor: pointer; }
-#rares[hidden], body.menu #rares { display: none; }
-#rares b, #rares span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: var(--outline), 0 0 6px #000; }
-#rares b { font: 12px var(--title); color: #b9c3d0; }
-#rares span { font: 13px var(--body); color: #f2f6fc; }
-#rares span.new { animation: rarenew 2.4s ease-out; }
-@keyframes rarenew { 0%, 40% { color: #fff; text-shadow: var(--outline), 0 0 10px #bfe0ff, 0 0 4px #bfe0ff; } }
 /* The Hearthstone: a round button on the right, in reach of the thumb; glowing while it's cast. */
 #hearth { position: fixed; left: calc(var(--pad) + 3px); bottom: calc(env(safe-area-inset-bottom) + var(--floor) + 3px); width: 54px; height: 54px; padding: 0; border-radius: 50%; z-index: 3;
   background: #0a1626; border: 0; box-shadow: 0 0 0 3px #8a8270, 0 4px 10px #000a; }
@@ -1601,12 +1591,21 @@ i.lock { flex: none; width: 24px; height: 24px; background: url('./img/lock.svg'
 /* A new character being made: them on their dais, Male or Female, their name, Create. */
 .charsel.making { padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
 .charsel.making > :not(.selstage, .corner) { position: relative; flex: none; margin-bottom: 0; }
-/* FlipPad mode: the moves in one row (places in layout.ts, `flipRow`), each with its button's letter, and the gold frame the D-pad moves on menus. */
-html.flip #buttons :is(.ab, .ab.big) { width: calc(44px * var(--flipk, 1)); height: calc(44px * var(--flipk, 1)); }
-html.flip #buttons .strike { width: calc(52px * var(--flipk, 1)); height: calc(52px * var(--flipk, 1)); }
+/* FlipPad mode: the moves laid out as the pad's buttons are (places in layout.ts, `flipSpots`), each with its button's letter, and the gold frame the D-pad moves on menus. */
+html.flip #buttons :is(.ab, .ab.big) { width: calc(50px * var(--flipk, 1)); height: calc(50px * var(--flipk, 1)); }
+html.flip #buttons .strike { width: calc(58px * var(--flipk, 1)); height: calc(58px * var(--flipk, 1)); }
 html.flip .cd[data-s]:not([data-s=""])::before, html.flip .strike > .cd[data-s]:not([data-s=""])::before { font-size: 19px; }
 html.flip #bagbtn b { right: -6px; font-size: 11px; height: 17px; line-height: 17px; padding: 0 4px; }
 html.flip :is(#autorun, #ghost, #stick, #tcycle) { display: none !important; }
+/* Its own places (Steve 2026-12-28): both frames along the top left, no place name by the mini map. No pause or mute: Start, and the pause menu;
+   pause comes back, over the bag, only while there's no controller. */
+html.flip { --top: calc(env(safe-area-inset-top) + var(--pad)); }
+html.flip #frames { top: var(--top); right: auto; gap: 6px; } html.flip :is(#pframe, #target) { width: min(122px, calc((100vw - 2 * var(--pad) - 132px) / 2)); } html.flip #target { margin-left: 0; }
+html.flip #target.elite { margin-top: 20px; } /* (its dragon's wing clear of the screen's top) */
+html.flip :is(#gmute, #pause, #subzone) { display: none; } html.flip:not(.padded) body:not(.menu) #pause:not(.hidden) { display: flex; top: auto; border-radius: 50%; } html.flip:not(.padded) #lootfeed { margin-bottom: 60px; }
+html.flip #saving { position: fixed; top: calc(var(--top) + 126px); right: var(--pad); width: 118px; margin: 0; justify-content: center; } html.flip #encounter { top: calc(var(--top) + 146px); }
+html.flip #err { top: 30%; } html.flip :is(#banner, #banner.levelup, #banner.standing, #banner.ach) { top: 27%; } html.flip #fps { top: auto; bottom: 34%; left: var(--pad); transform: none; }
+#pmute { display: inline-flex; align-items: center; justify-content: center; gap: 9px; } #pmute svg { width: 22px; height: 22px; fill: currentColor; }
 .padkey { display: none; position: absolute; z-index: 4; transform: translate(-50%, 50%); min-width: 17px; padding: 0 4px; border-radius: 9px; font: 700 11px/16px var(--body); text-align: center; color: #f4ead2; background: #0e0a06; box-shadow: 0 0 0 1px #8a8270; pointer-events: none; }
 html.flip .padkey:not([hidden]) { display: block; }
 .padat { outline: 3px solid #ffd86a !important; outline-offset: 1px; box-shadow: 0 0 14px #ffd86a99 !important; }
