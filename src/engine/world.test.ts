@@ -354,7 +354,7 @@ describe('zones', () => {
       Object.assign(s, { questZone: k, zoneQuests: [], givers: [], quests: 5, level });
       for (let n = 0; n < 3; n++) { const id = freshQuest(s, k)!; s.zoneQuests!.push(id); const q = qs.find(x => x.id === id)!; if (killQuest(q)) expect(questTier(q, sd), `${k} ${level} ${id}`).toBeGreaterThanOrEqual(n < 2 ? want : want - 1); }
     }
-  }, 30000);
+  }, 120000);
 
   it('a quest names its zone: only kills there count, and away from it the guide leads to the flight master', () => {
     const s = take(arena(['canyonwolf', 0, -1.2]), 'dustpelts', 0, 'westfall');

@@ -127,7 +127,9 @@ export const FOES = FAMILIES.flatMap(f => f.types);
 
 /** Those that can be met: a zone's own mobs, those that stand in for them, and the rare elites' kinds. (Some older kinds and
  *  bosses are in no zone now: nothing asks for them.) */
-const MET = new Set<EnemyType>(ZONES.flatMap(z => MAPS[z].pockets.map(p => p[0])));
+/** Every kind camped in a zone, its small camps' (`bands`) too. */
+const campedIn = (z: ZoneKind): EnemyType[] => { const m = MAPS[z as keyof typeof MAPS]; return [...m.pockets, ...(m.bands ?? [])].map(p => p[0]); };
+const MET = new Set<EnemyType>(ZONES.flatMap(campedIn));
 for (const v of VARIANTS) if (v.kinds.some(k => MET.has(k))) for (const k of [...v.kinds, ...(v.lead ?? [])]) MET.add(k);
 for (const r of Object.values(ZONE_RARES).flat()) MET.add(rareType(r));
 for (const t of GARRISON_TYPES) MET.add(t);
@@ -170,7 +172,7 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   const goes = (z: ZoneKind) => !barred(z, cls) && !offLimits(z, side), inOrder = IN_ORDER.filter(goes), regions = REGIONS.map(r => ({ ...r, zones: r.zones.filter(goes) })), road = roadOf(side);
   // (Nor for what's found only where he never goes: a companion's or mount's zones, a kind of mob's.)
   const findable = (d: { zones?: readonly string[] } | undefined) => !d?.zones || d.zones.some(z => goes(z as ZoneKind));
-  const lives = (z: ZoneKind) => [...MAPS[z as keyof typeof MAPS].pockets.map(p => p[0]), ...(ZONE_RARES[z] ?? []).map(rareType)];
+  const lives = (z: ZoneKind) => [...campedIn(z), ...(ZONE_RARES[z] ?? []).map(rareType)];
   const near = new Set<EnemyType>(inOrder.flatMap(lives)), far = new Set<EnemyType>(IN_ORDER.filter(z => !goes(z)).flatMap(lives).filter(t => !near.has(t)));
   const a: Achievement[] = [];
   const add = (cat: CategoryId, id: string, name: string, line: string, goal: number, have: (p: Progress) => number, points?: number) => a.push({ id, cat, name, line, goal, have, ...(points ? { points } : {}) });

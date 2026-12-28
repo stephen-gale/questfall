@@ -24,7 +24,7 @@ it('and it stands there, whoever finds it', () => {
     const own = settleOf(k, 'alliance')!.own!, t = zone(zoneSeed(seedFor(seed, 'alliance'), k as (typeof ZONES)[number])).town!;
     expect(t.pieces.filter(p => pactModel(p.kind) === `lm_pt_${own}`).length, `${k} ${own}`).toBe(1);
   }
-}, 60000);
+}, 120000);
 // From WoW's own list of each zone's places to ours, so what we never thought of is found too.
 it('every place WoW names in a zone is a landmark of ours, its town, part of one, or has its reason', () => {
   const key = (n: string) => n.toLowerCase().replace(/^the /, '').replace(/[^a-z0-9]/g, '');

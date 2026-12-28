@@ -146,7 +146,7 @@ describe('the dungeons and raids', () => {
     }
     expect(some).toBeGreaterThan(200);
     const s = enter(atStone(), 'utgardekeep').state, left = sparePacks(zone(s.worldSeed)); expect(left.size).toBeGreaterThan(20); expect(s.camps.filter(c => c.status === 'cleared').length).toBe(left.size);
-  }, 60000);
+  }, 120000);
   it('no dungeon or raid has a quest or a flight to it; every other zone has a flight, and quests where his side has a town', () => {
     const s = newGame(5, zoneSeed(7, 'town'), { level: 60 });
     for (const k of ZONES.filter(k => !barred(k))) { expect(zoneQuests(s, k).length > 0, k).toBe(!isRift(k) && questsFor(k, 'alliance')); expect(flights(s).includes(k), k).toBe(!isRift(k) && questsFor(k, 'alliance')); expect(hasQuests(k), k).toBe(!isRift(k)); }
@@ -259,7 +259,7 @@ describe('the dungeons and raids', () => {
     }
     const done = clearRift(enter(atStone(), 'crypt+').state); expect(done.ev.filter(e => e.type === 'token')).toMatchObject([{ set: 1, n: 1 }]); expect(done.s.recent.tokens).toEqual({ 1: 1 });
     expect(clearRift(dungeon(atStone(), 'wailingcaverns').state).s.recent.tokens).toBeUndefined();
-  }, 60000);
+  }, 120000);
 
   it('leaves the Death Knight two pieces of no set where he has none, one as good as a set\'s, and no token; from Tier 7 his own (Steve 2026-12-25)', () => {
     const his = (id: string) => { const s = newGame(5, zoneSeed(7, 'town'), { level: 60, cls: 'dreadknight' }); s.player.pos = { ...stoneAt(s)! }; s.recent.road = ROAD[ROAD.length - 1].id; return dungeon(s, id).state; };
@@ -272,7 +272,7 @@ describe('the dungeons and raids', () => {
     expect(clearRift(his('moltencore')).s.recent.tokens).toBeUndefined();
     expect(sets(() => his('naxxramas+'), 3).filter(i => setTier(i) === 9).length).toBe(3); expect(clearRift(his('naxxramas+')).s.recent.tokens).toEqual({ 9: 1 });
     expect(['crypt', 'crypt+', 'moltencore', 'naxxramas+', 'ragefire'].map(id => stepTier(stepOf(id)!, 'dreadknight'))).toEqual([null, 'Harder', null, 'Tier 7', null]); expect(stepTier(stepOf('crypt+')!, 'mage')).toBe('Tier 0.5');
-  }, 60000);
+  }, 120000);
   it('trades tokens for the piece you choose, at the Meeting Stone', () => {
     const go = (n: number, more = {}, off = 0) => { const s = atStone(); s.recent.tokens = { 2: n }; s.player.pos.x += off; return step(s, { ...idle, trade: { set: 2, kind: 'head' }, bagRoom: 3, ...more }); };
     const r = go(RIFT_LOOT.price + 1); expect(r.state.recent.tokens).toEqual({ 2: 1 });

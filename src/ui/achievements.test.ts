@@ -1,6 +1,6 @@
 import { barred } from '../engine/risen';
 import { describe, expect, it } from 'vitest';
-import { ACHIEVEMENTS, achievementsOf, pointsIn, BOSS_TYPES, CATEGORIES, FAMILIES, FOES, IN_ORDER, REGIONS, newlyEarned, progressOf, tally, type Progress } from './achievements';
+import { ACHIEVEMENTS, achievementsOf, pointsIn, BOSS_TYPES, CATEGORIES, FAMILIES, FOES, FOES_MET, IN_ORDER, REGIONS, newlyEarned, progressOf, tally, type Progress } from './achievements';
 import { emptyStats, track, getAccountStats, getStats, checkAchievements, earnedBy, progress } from './stats';
 import { parseProfile } from './profile';
 import { newborn } from './roster';
@@ -79,6 +79,10 @@ describe('achievements', () => {
     expect(asked.goal).toBe(GUARDIAN_IDS.filter(g => !barred(GUARDIANS[g].zone)).length); expect(achievementsOf('dreadknight').find(a => a.id === 'bosses-all')!.goal).toBe(GUARDIAN_IDS.length); // (the Scarlet Enclave is the Death Knight's alone)
     for (const z of ZONES) if ((MAPS[z].bosses?.length ?? 0) > 1) expect(ACHIEVEMENTS.find(a => a.id === `cleared-${z}`)?.goal, z).toBe(MAPS[z].bosses!.length); // (a raid cleared)
     for (const g of GUARDIAN_IDS) expect(ZONES as string[], g).toContain(GUARDIANS[g].zone);
+  });
+  it('ask for every kind of foe there is, those only in a zone\'s small camps too', () => {
+    const bosses = new Set<string>(BOSS_TYPES), camped = Object.values(MAPS).flatMap(m => [...m.pockets, ...(m.bands ?? [])].map(p => p[0]));
+    expect([...new Set(camped)].filter(t => !bosses.has(t) && !FOES_MET.includes(t))).toEqual([]);
   });
   it('can each be earned: a character with everything has them all', () => {
     const much = 1e11, all = (ks: readonly string[]) => Object.fromEntries(ks.map(k => [k, much]));
