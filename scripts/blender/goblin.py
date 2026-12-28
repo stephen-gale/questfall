@@ -29,6 +29,7 @@ from body import slim_body, BODY as SLIM
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 ADV, OUT = args[0], args[1]
+FORM = args[2] if len(args) > 2 else 'goblin'      # (or raregoblinminer, raregoblincaptain: two named villains', in their own hats)
 os.makedirs(OUT, exist_ok=True)
 SRC = f'{ADV}/addons/kaykit_character_pack_adventures/Characters/gltf/Barbarian.glb'
 
@@ -112,6 +113,8 @@ TROUSER_D, TROUSER = rgb(54, 36, 24), rgb(122, 86, 54)
 LEATHER_D, LEATHER = rgb(36, 22, 14), rgb(104, 64, 36)
 BRASS_D, BRASS = rgb(120, 82, 24), rgb(244, 210, 110)
 HAIR_D, HAIR, HAIR_L = rgb(14, 10, 14), rgb(46, 30, 36), rgb(110, 80, 84)
+if FORM == 'raregoblinminer': HAIR_D, HAIR = rgb(180, 156, 10), rgb(255, 226, 50)         # (the hat takes the topknot's place, and its paint)
+if FORM == 'raregoblincaptain': HAIR_D, HAIR = rgb(110, 8, 14), rgb(208, 32, 34)
 IRON_D, IRON, IRON_L, RUST = rgb(52, 52, 58), rgb(130, 132, 140), rgb(226, 228, 234), rgb(140, 74, 34)
 WOOD_D, WOOD = rgb(70, 42, 20), rgb(150, 100, 56)
 EYE, EYE_D = rgb(255, 200, 50), rgb(200, 70, 10)
@@ -214,15 +217,31 @@ blade_geo(ears, S_EARIN, tuple(ER + V(0.01, -0.024, 0.0)), V(1, 0.35, 0.62), V(0
           profile=(1.0, 1.0, 0.65, 0.3, 0.0))
 ears.build(); ears.build(mirror=True)
 
-# The topknot: black hair gathered on the crown, bound in a brass ring, standing up and falling back in a plume.
-hair = Part('Goblin_Topknot')
-KC = H0 + V(0, 0.04, 0.24)
-tube(hair, S_HAIR, [tuple(KC + V(0, 0, -0.05)), tuple(KC + V(0, 0, 0.02)), tuple(KC + V(0, 0.01, 0.08))], [0.06, 0.045, 0.04], HB, sides=8)
-tube(hair, S_BAND, [tuple(KC + V(0, 0.005, 0.04)), tuple(KC + V(0, 0.008, 0.07))], [0.05, 0.05], HB, sides=8)
-for k, (dx, dy, L) in enumerate([(0, 0.25, 0.3), (0.3, 0.45, 0.26), (-0.3, 0.45, 0.26), (0.0, 0.8, 0.32), (0.15, 1.0, 0.24), (-0.15, 1.0, 0.24)]):
-    blade_geo(hair, S_HAIR, tuple(KC + V(dx * 0.05, 0.01, 0.07)), V(dx, dy, 1.0), V(1, 0, 0), L, 0.1, t=0.05, bones=HB,
-              bend=V(dx * 0.1, 0.12 + 0.05 * k, -0.12), profile=(0.8, 1.0, 0.9, 0.6, 0.0))
-hair.build()
+if FORM == 'raregoblinminer':        # (Supervisor Fizsprocket: a miner's yellow hard hat, its brim and its lamp)
+    hat = Part('Goblin_Hat'); C0 = H0 + V(0, 0.02, 0.0)
+    tube(hat, S_HAIR, [tuple(C0 + V(0, -0.03 + 0.06 * t, 0.1 + z)) for t, z in ((0, 0), (0, 0.06), (0.1, 0.13), (0.2, 0.18), (0.3, 0.205))], [0.272, 0.26, 0.21, 0.13, 0.03], HB, sides=14)
+    tube(hat, S_HAIR, [tuple(C0 + V(0, -0.05, 0.085)), tuple(C0 + V(0, -0.045, 0.115))], [0.325, 0.3], HB, sides=16)
+    tube(hat, S_VEST2, [tuple(C0 + V(0, -0.03, 0.125)), tuple(C0 + V(0, -0.028, 0.165))], [0.276, 0.27], HB, sides=14)
+    tube(hat, S_IRON, [tuple(C0 + V(0, -0.27, 0.17)), tuple(C0 + V(0, -0.36, 0.18))], [0.07, 0.085], HB, sides=10)
+    tube(hat, S_TOOTH, [tuple(C0 + V(0, -0.35, 0.18)), tuple(C0 + V(0, -0.375, 0.182))], [0.068, 0.05], HB, sides=10)
+    hat.build(smooth=True)
+elif FORM == 'raregoblincaptain':    # (Captain Keelhaul: the Bloodsail's red cloth, knotted behind)
+    hat = Part('Goblin_Hat'); C0 = H0 + V(0, 0.02, 0.0)
+    tube(hat, S_HAIR, [tuple(C0 + V(0, y, 0.09 + z)) for y, z in ((-0.03, 0), (-0.025, 0.07), (-0.015, 0.15), (-0.005, 0.21), (0.0, 0.235))], [0.278, 0.274, 0.225, 0.14, 0.03], HB, sides=14)
+    tube(hat, S_HAIR, [tuple(C0 + V(0, -0.035, 0.085)), tuple(C0 + V(0, -0.03, 0.135))], [0.294, 0.29], HB, sides=14)
+    for dx in (-1, 1): blade_geo(hat, S_HAIR, tuple(C0 + V(0.02 * dx, 0.25, 0.1)), V(0.45 * dx, 0.7, -0.7), V(1, 0, 0), 0.3, 0.13, t=0.035, bones=HB, bend=V(0, 0.02, -0.06), profile=(0.5, 1.0, 0.95, 0.7, 0.1))
+    tube(hat, S_HAIR, [tuple(C0 + V(0, 0.22, 0.1)), tuple(C0 + V(0, 0.3, 0.08))], [0.06, 0.05], HB, sides=8)
+    hat.build(smooth=True)
+else:
+    # The topknot: black hair gathered on the crown, bound in a brass ring, standing up and falling back in a plume.
+    hair = Part('Goblin_Topknot')
+    KC = H0 + V(0, 0.04, 0.24)
+    tube(hair, S_HAIR, [tuple(KC + V(0, 0, -0.05)), tuple(KC + V(0, 0, 0.02)), tuple(KC + V(0, 0.01, 0.08))], [0.06, 0.045, 0.04], HB, sides=8)
+    tube(hair, S_BAND, [tuple(KC + V(0, 0.005, 0.04)), tuple(KC + V(0, 0.008, 0.07))], [0.05, 0.05], HB, sides=8)
+    for k, (dx, dy, L) in enumerate([(0, 0.25, 0.3), (0.3, 0.45, 0.26), (-0.3, 0.45, 0.26), (0.0, 0.8, 0.32), (0.15, 1.0, 0.24), (-0.15, 1.0, 0.24)]):
+        blade_geo(hair, S_HAIR, tuple(KC + V(dx * 0.05, 0.01, 0.07)), V(dx, dy, 1.0), V(1, 0, 0), L, 0.1, t=0.05, bones=HB,
+                  bend=V(dx * 0.1, 0.12 + 0.05 * k, -0.12), profile=(0.8, 1.0, 0.9, 0.6, 0.0))
+    hair.build()
 
 # Fingernails: a thick, dirty nail on each big hand's fingertips (the KayKit mitt kept, grown), so they read as hands.
 nails = Part('Goblin_Nails_L')
@@ -244,16 +263,20 @@ rolls.build(smooth=True); rolls.build(mirror=True, smooth=True)
 pick = Part('Goblin_Pick')
 def hl(x, y, z): return tuple(handslot_mw @ V(x, y, z))
 WB = {'hand.r': 1.0}
-tube(pick, S_WOOD, [hl(0, -0.18, 0), hl(0, 0.2, 0), hl(0, 0.68, 0)], [0.032, 0.034, 0.036], WB, sides=6)
+tube(pick, S_WOOD, [hl(0, -0.18, 0), hl(0, 0.05, 0), hl(0, 0.16, 0)] if FORM == 'raregoblincaptain' else [hl(0, -0.18, 0), hl(0, 0.2, 0), hl(0, 0.68, 0)], [0.032, 0.034, 0.036], WB, sides=6)
 tube(pick, (0, 6), [hl(0, -0.1, 0), hl(0, 0.0, 0), hl(0, 0.1, 0)], [0.04, 0.04, 0.04], WB, sides=6)
-tube(pick, S_BAND, [hl(0, 0.56, 0), hl(0, 0.66, 0)], [0.05, 0.05], WB, sides=8)
-tube(pick, S_IRON, [hl(0, 0.62, 0.09), hl(0, 0.64, -0.08), hl(0, 0.6, -0.24), hl(0, 0.5, -0.38), hl(0, 0.4, -0.45)],
-     [0.05, 0.05, 0.042, 0.03, 0.0], WB, sides=6)
-tube(pick, S_IRON, [hl(0, 0.62, 0.05), hl(0, 0.63, 0.17), hl(0, 0.58, 0.27)], [0.05, 0.045, 0.035], WB, sides=6, squash=(1.0, 0.45))
+if FORM != 'raregoblincaptain': tube(pick, S_BAND, [hl(0, 0.56, 0), hl(0, 0.66, 0)], [0.05, 0.05], WB, sides=8)
+if FORM == 'raregoblincaptain':      # a cutlass, not a pickaxe
+    tube(pick, S_BAND, [hl(0, 0.13, 0), hl(0, 0.17, 0)], [0.1, 0.1], WB, sides=10)
+    tube(pick, S_IRON, [hl(0, 0.16, 0), hl(0, 0.35, -0.02), hl(0, 0.55, 0.0), hl(0, 0.75, 0.05), hl(0, 0.95, 0.14)], [0.055, 0.065, 0.08, 0.075, 0.0], WB, sides=6, squash=(0.3, 1.0))
+else:
+    tube(pick, S_IRON, [hl(0, 0.62, 0.09), hl(0, 0.64, -0.08), hl(0, 0.6, -0.24), hl(0, 0.5, -0.38), hl(0, 0.4, -0.45)],
+         [0.05, 0.05, 0.042, 0.03, 0.0], WB, sides=6)
+    tube(pick, S_IRON, [hl(0, 0.62, 0.05), hl(0, 0.63, 0.17), hl(0, 0.58, 0.27)], [0.05, 0.045, 0.035], WB, sides=6, squash=(1.0, 0.45))
 pick.build()
 
 # ---- Hunched: spine and chest bent forward, the head tipped back up to look ahead; made the rest pose ----
 K.keep_rest(['hips', 'spine', 'chest', 'head', 'upperarm.l', 'upperarm.r', 'hand.l', 'hand.r', 'handslot.l', 'handslot.r'])  # (so the role variants can build in the upright frame)
 K.rest_pose_apply('Goblin', {'spine': 16, 'chest': 14, 'head': -26})
 
-K.export('Goblin', OUT, 'goblin')
+K.export('Goblin', OUT, FORM)

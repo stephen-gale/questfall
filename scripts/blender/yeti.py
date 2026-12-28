@@ -22,6 +22,8 @@ from mathutils.bvhtree import BVHTree
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 ADV, OUT = args[0], os.path.abspath(args[1])
+RAM = 'rareyetiram' in args[2:]      # (Shatterhorn's: a ram's great horns, curling down past his cheeks and out, two leather cuffs on them)
+NAME = 'rareyetiram' if RAM else 'yeti'
 os.makedirs(OUT, exist_ok=True)
 SRC = f'{ADV}/addons/kaykit_character_pack_adventures/Characters/gltf/Barbarian.glb'
 R = random.Random(41)
@@ -320,12 +322,12 @@ class Part:
         return o
 
 
-def sweep(part, pts, radii, pid, w, sides=12):
+def sweep(part, pts, radii, pid, w, sides=12, ref=None):
     """A tube along pts (a horn): rings of radii, closed at the root, a point at the tip; grad runs 0..1 root to tip."""
     n = len(pts); rings = []
     for i, p in enumerate(pts):
         d = (pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]).normalized()
-        a = d.cross(UP if abs(d.dot(UP)) < 0.9 else X).normalized(); b = d.cross(a)
+        a = d.cross(ref or (UP if abs(d.dot(UP)) < 0.9 else X)).normalized(); b = d.cross(a)      # (`ref`: one way for the whole tube, where it bends past upright)
         rings.append([part._add(p + (a * math.cos(2 * math.pi * j / sides) + b * math.sin(2 * math.pi * j / sides)) * radii[i], w, pid, i / (n - 1)) for j in range(sides)])
     tip = part._add(pts[-1] + (pts[-1] - pts[-2]).normalized() * radii[-1] * 2.5, w, pid, 1.0)
     for r0, r1 in zip(rings, rings[1:]):
@@ -349,7 +351,16 @@ for s in (1, -1):
         pts.append(HC + X * x + UP * up - F * (back - 0.005))
         r = 0.039 * (1 - 0.8 * t ** 0.9)
         radii.append(r * (1 + 0.1 * (0.5 + 0.5 * math.cos(2 * math.pi * 10 * t)) * (1 - t)))
-    sweep(kit, pts, radii, HORN, HW, sides=10)
+    if RAM:
+        N, pts, radii = 30, [], []
+        way = [(0.06, 0.1, 0.0), (0.13, 0.25, 0.0), (0.27, 0.32, 0.02), (0.38, 0.22, 0.05), (0.39, 0.05, 0.09), (0.37, -0.1, 0.13), (0.45, -0.19, 0.17), (0.58, -0.16, 0.17), (0.68, -0.1, 0.15)]      # (out, up, forward)
+        for i in range(N + 1):
+            t = i / N * (len(way) - 1); j = min(int(t), len(way) - 2); f = t - j; q = [Vector(way[max(0, min(len(way) - 1, k))]) for k in range(j - 1, j + 3)]
+            p = 0.5 * (2 * q[1] + (q[2] - q[0]) * f + (2 * q[0] - 5 * q[1] + 4 * q[2] - q[3]) * f * f + (3 * q[1] - q[0] - 3 * q[2] + q[3]) * f ** 3)
+            pts.append(HC + X * p.x * s + UP * p.y + F * p.z); u = i / N; radii.append(0.082 * (1 - 0.72 * u ** 1.6) * (1 + 0.09 * math.cos(2 * math.pi * 13 * u) * (1 - u)))
+        for a, b in ((3, 7), (24, 27)):      # the cuffs: dark leather bound round a horn
+            if (a == 3) == (s > 0) or a == 24: sweep(kit, [pts[k] for k in range(a, b + 1)] + [pts[b] + (pts[b + 1] - pts[b]) * 0.05], [radii[k] + 0.014 for k in range(a, b + 1)] + [0.004], SOCKET, HW, sides=10, ref=F)
+    sweep(kit, pts, radii, HORN, HW, sides=10, ref=F if RAM else None)
 # Eyes: small and dark, deep under the brow, each with a catchlight.
 for s in (1, -1):
     dv = (F + X * 0.25 * s).normalized()
@@ -438,7 +449,7 @@ set_mask(mouth, lambda o, v, p: (GUM / NPART, 0.0, 0.0))
 pa = ko.data.attributes['pid'].data; ga = ko.data.attributes['grad'].data
 set_mask(ko, lambda o_, v, p: (pa[v.index].value / NPART, 0.0, ga[v.index].value))
 parts = [body, head, jaw, mouth, ruff, ko]
-mat = bpy.data.materials.new('yeti'); mat.use_nodes = True
+mat = bpy.data.materials.new(NAME); mat.use_nodes = True
 for o in parts: o.data.materials.clear(); o.data.materials.append(mat)
 for o in bpy.data.objects: o.select_set(False)
 for o in parts: o.select_set(True)
@@ -537,11 +548,12 @@ def paint(P):
 def save(col, path):
     from PIL import Image
     Image.fromarray((np.flipud(col) * 255 + 0.5).astype(np.uint8)).resize((512, 512), Image.LANCZOS).quantize(192, dither=Image.Dither.NONE).convert('RGB').save(path)
-for k, P in PAL.items(): save(paint(P), f'{OUT}/{k}_texture.png')
+for k, P in PAL.items() if not RAM else (): save(paint(P), f'{OUT}/{k}_texture.png')
+if RAM: save(paint(PAL['yeti']), f'{OUT}/{NAME}_texture.png')
 
 nt = mat.node_tree; nt.nodes.clear(); N = nt.nodes.new; L = nt.links.new
 bsdf = N('ShaderNodeBsdfPrincipled'); bsdf.inputs['Roughness'].default_value = 0.85; bsdf.inputs['Specular IOR Level'].default_value = 0.2
-TEX = N('ShaderNodeTexImage'); TEX.image = bpy.data.images.load(f'{OUT}/yeti_texture.png'); TEX.image.name = 'yeti_texture'
+TEX = N('ShaderNodeTexImage'); TEX.image = bpy.data.images.load(f'{OUT}/{NAME}_texture.png'); TEX.image.name = f'{NAME}_texture'
 L(TEX.outputs['Color'], bsdf.inputs['Base Color']); L(bsdf.outputs[0], N('ShaderNodeOutputMaterial').inputs['Surface'])
 for o in parts:
     o.data.color_attributes.remove(o.data.color_attributes['mask'])
@@ -553,6 +565,6 @@ rig.data.pose_position = 'POSE'
 bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/yeti.blend')
 print('YETI triangles', sum(tris(o) for o in parts))
 for o in bpy.data.objects: o.select_set(o == rig or o in parts)
-bpy.ops.export_scene.gltf(filepath=f'{OUT}/yeti.glb', export_format='GLB', use_selection=True, export_animations=True,
+bpy.ops.export_scene.gltf(filepath=f'{OUT}/{NAME}.glb', export_format='GLB', use_selection=True, export_animations=True,
                           export_animation_mode='ACTIONS', export_skins=True, export_image_format='AUTO')
-print('WROTE', f'{OUT}/yeti.glb')
+print('WROTE', f'{OUT}/{NAME}.glb')

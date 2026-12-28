@@ -6,7 +6,7 @@ import type { ClassId, GearSlot, Item, Style } from '../engine/loot';
 import * as THREE from 'three';
 import { heroOf } from './physique';
 import { quickShaders } from './gfx';
-import { loop, freeFigure, makeFigure, type ModelKey } from './models';
+import { loop, freeFigure, makeFigure, shapeUnder, type ModelKey } from './models';
 import { propGroup } from './world';
 
 /** Spinning the doll: radians per pixel dragged, and how much of its spin it keeps each second after you let go. */
@@ -212,6 +212,9 @@ function ready(fig: ReturnType<typeof makeFigure>) {
   return ok;
 }
 
+/** Whose heads hang well below the bone they turn on: how far down the picture, and how much closer. */
+const LOW_HEADS: Partial<Record<string, [number, number]>> = { rareogresage: [0.2, 1.45], ogremage: [0.2, 1.45] };
+
 /** The target frame's portrait: whatever you've targeted, in a small view of its own (a still, Steve 2026-12-20),
  *  framed on its head. */
 export class TargetFace {
@@ -245,7 +248,7 @@ export class TargetFace {
     if (f.actions[idle]) loop(f, idle, 0);
     f.mixer.update(0.3); f.root.updateMatrixWorld(true);
     this.fig = f; this.acc = 1; this.left = PORTRAIT.redraws;
-    this.camera.zoom = heroOf(f.key) ? 0.72 : 1; this.camera.updateProjectionMatrix(); // (room for a hat)
+    this.camera.zoom = heroOf(f.key) ? 0.72 : LOW_HEADS[shapeUnder(f.key)]?.[1] ?? 1; this.camera.updateProjectionMatrix(); // (room for a hat)
     if (heroOf(f.key)) { frameHead(f, this.camera); f.redressed = () => { f.root.updateMatrixWorld(true); frameHead(f, this.camera); this.acc = 1; this.left = 2; }; return; } // (somebody on a player's figure, dressed piece by piece)
     // Framed on its head (its head bone), from in front of it and a little above: upright ones their head and shoulders,
     // beasts a little more of them; without a head bone, its top third.
@@ -254,7 +257,7 @@ export class TargetFace {
     f.root.traverse(o => { if (!head && o.name.toLowerCase() === 'head') head = o; });
     const upright = size.y > Math.max(size.x, size.z) * 1.1;
     const span = Math.max(0.5, upright ? size.y * 0.48 : Math.max(size.y * 0.9, Math.min(size.x, size.z) * 0.6));
-    const at = head ? (head as THREE.Object3D).getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, span * 0.12, 0)) : new THREE.Vector3(mid.x, box.max.y - span * 0.5, mid.z);
+    const at = head ? (head as THREE.Object3D).getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, span * (0.12 - (LOW_HEADS[shapeUnder(f.key)]?.[0] ?? 0)), 0)) : new THREE.Vector3(mid.x, box.max.y - span * 0.5, mid.z);
     const dist = span / 2 / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)), turn = f.root.rotation.y - 0.25;
     this.camera.position.set(at.x + Math.sin(turn) * dist, at.y + dist * 0.18, at.z + Math.cos(turn) * dist);
     this.camera.lookAt(at);
