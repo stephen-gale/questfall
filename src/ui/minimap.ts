@@ -12,8 +12,8 @@ import type { Vec } from '../engine/types';
 import { GAME_ICONS } from './gameIcons';
 import { markTexture } from './folk';
 
-/** Something else worth going to: loot lying about (its rarity's colour), a quest giver, a flight master or a rare elite. */
-export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'flight' | 'rare' | 'gather'; colour: string; glyph?: string; name?: string } // (name: what a tap on the zone's map says)
+/** Something else worth going to: loot lying about (its rarity's colour), a quest giver, the bounty board with a quest to hand in, a flight master or a rare elite. */
+export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'board' | 'flight' | 'rare' | 'gather'; colour: string; glyph?: string; name?: string } // (name: what a tap on the zone's map says)
 /** An objective: where to go (a quest giver's shows their ! or ? in place of the sword). */
 export type Goal = Vec & { glyph?: string };
 
@@ -143,21 +143,29 @@ export class MiniMap {
     // The quest's objectives: the gold sword (as by the quest's mobs' health bars), the three nearest only (the full map
     // has them all); if none is in the window, the nearest sits right on its edge with a pointer beyond it, the way to go.
     const c = Math.cos(turn), sn = Math.sin(turn), rim = r - 9 * S / 100;
-    // The nearest rare elite, if none is in the window: its star at the edge with a silver pointer beyond it, as an objective's (under the quest's mark, if they're the same way).
+    // A mark past the window sits at its edge with a pointer in its colour beyond it, as an objective's: `beyond` is which way it lies, if it's past.
     // (Edges are the round window's, or the clock's top where it lies over the foot of it: `edgeAt`.)
-    const rares = marks.filter(m => m.kind === 'rare').map(m => ({ m, d: Math.hypot(m.x - p.x, m.z - p.z) })).sort((a, b) => a.d - b.d);
-    const afar = rares.length ? (({ m, d }) => { const dx = (m.x - p.x) / d, dz = (m.z - p.z) / d; return { m, d, ux: dx * c - dz * sn, uy: dx * sn + dz * c }; })(rares[0]) : undefined;
-    const away = afar && afar.d * PX * k >= edgeAt(r, afar.uy) - 9 * S / 100 ? afar : undefined;
-    if (away) {
-      const { m, ux, uy } = away, e = edgeAt(r, uy) - 19 * S / 100; // (further in than a sword: the star's wider)
+    const beyond = (m: Mark) => {
+      const d = Math.hypot(m.x - p.x, m.z - p.z) || 1, dx = (m.x - p.x) / d, dz = (m.z - p.z) / d, ux = dx * c - dz * sn, uy = dx * sn + dz * c;
+      return d * PX * k >= edgeAt(r, uy) - 9 * S / 100 ? { ux, uy } : null;
+    };
+    const atEdge = (m: Mark, { ux, uy }: { ux: number; uy: number }) => {
+      const e = edgeAt(r, uy) - 19 * S / 100; // (further in than a sword: these are bigger)
       mark(g, r + ux * e, r + uy * e, 10 * S / 100, m);
       pointer(g, S, ux, uy, m.colour);
-    }
-    // Loot to pick up, givers and the like, where they're in the window.
-    for (const m of marks) {
-      if (m === away?.m) continue;
+    };
+    const inWindow = (m: Mark) => {
       const dx = m.x - p.x, dz = m.z - p.z, x = (dx * c - dz * sn) * PX * k, y = (dx * sn + dz * c) * PX * k;
       if (Math.hypot(x, y) < rim) mark(g, r + x, r + y, 10 * S / 100, m);
+    };
+    // The nearest rare elite, if none is in the window (under the quest's mark, if they're the same way).
+    const afar = (m: Mark) => Math.hypot(m.x - p.x, m.z - p.z);
+    const rare = marks.filter(m => m.kind === 'rare').sort((a, b) => afar(a) - afar(b))[0], way = rare && beyond(rare);
+    if (way) atEdge(rare, way);
+    // Loot to pick up, givers and the like, where they're in the window.
+    for (const m of marks) {
+      if (way && m === rare || m.kind === 'board') continue;
+      inWindow(m);
     }
     const near = goals.map(o => ({ o, d: Math.hypot(o.x - p.x, o.z - p.z) })).sort((a, b) => a.d - b.d).slice(0, 3);
     const inside = near.filter(n => n.d * PX * k < edgeAt(r, ((n.o.x - p.x) * sn + (n.o.z - p.z) * c) / (n.d || 1)) - 9 * S / 100);
@@ -170,6 +178,8 @@ export class MiniMap {
       if (o.glyph) glyphMark(g, r + x, r + y, 19 * S / 100, o.glyph); else questMark(g, r + x, r + y, 14 * S / 100);
       if (far) pointer(g, S, x / Math.hypot(x, y), y / Math.hypot(x, y), '#ffd24a');
     }
+    // The bounty board with a quest to hand in, however far (Steve 2026-12-28): over all the rest.
+    for (const m of marks) if (m.kind === 'board') { const b = beyond(m); if (b) atEdge(m, b); else inWindow(m); }
     arrow(g, r, r, S / 100, facing, turn);
     // N on the rim, wherever north is.
     const n = Math.PI * 3 / 2 + turn, nx = r + Math.cos(n) * r * 0.8, ny = r + Math.sin(n) * r * 0.8;
@@ -252,7 +262,7 @@ function rareStar(px: number) {
 
 /** Loot: a cut gem in its rarity's colour (as the gem in its beam). */
 export function mark(g: CanvasRenderingContext2D, x: number, y: number, size: number, m: Mark) {
-  if (m.kind === 'giver') { glyphMark(g, x, y, size * 1.9, m.glyph ?? '!', m.colour); return; }
+  if (m.kind === 'giver' || m.kind === 'board') { glyphMark(g, x, y, size * 1.9, m.glyph ?? '!', m.colour); return; }
   if (m.kind === 'flight') {
     // The flight master: a gold wing, its feathers fanning down and back.
     g.save(); g.translate(x - size * 0.45, y - size * 0.4); g.lineJoin = 'round';
