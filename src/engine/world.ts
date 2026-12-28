@@ -65,7 +65,7 @@ export interface CampDef { id: number; x: number; z: number; enemies: EnemyType[
 
 
 /** A piece of scenery. `r` is its collision radius (0 = walk through). `kind` names a model in public/models/props. */
-export interface Prop { kind: string; x: number; z: number; rot: number; scale: number; r: number; sy?: number; stand?: true } // sy: squash the height (low walls); stand: one of a stand's (`standOf`), never thinned out
+export interface Prop { kind: string; x: number; z: number; rot: number; scale: number; r: number; sy?: number; y?: number; stand?: true } // sy: squash the height (low walls); y: how far it's set up, or down on lower ground (m); stand: one of a stand's (`standOf`), never thinned out
 
 export interface Zone {
   /** Which zone this is (the forest, Feralas, or a biome), and its name for this run. */
