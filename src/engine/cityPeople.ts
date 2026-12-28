@@ -26,7 +26,7 @@ export const CITY_PEOPLE: Record<City, Named[]> = {
     { name: 'Arch Druid Fandral Staghelm', look: 'staghelm_nightelf', at: [-24.4, -27.4], face: -0.2 }, { name: 'Archmage Mordent Evenshade', title: 'The Highborne', look: 'mordent_nightelf', at: [15, 21], face: 0.2 },
   ],
   exodar: [
-    { name: 'Prophet Velen', look: 'velen_draenei', at: [0, -28.4], face: S }, { name: "O'ros", at: [0, -2], face: S, up: 5 }, { name: 'Farseer Nobundo', look: 'nobundo_broken', at: [38.6, -17.4], face: -0.4 },
+    { name: 'Prophet Velen', look: 'velen_draenei', at: [0, -28.4], face: S }, { name: "O'ros", at: [0, -2], face: S, up: 5 }, { name: 'Farseer Nobundo', look: 'nobundo_broken', at: [42.2, -16.6], face: -0.4 },
   ],
   orgrimar: [
     { name: 'Thrall', title: 'Warchief', look: 'thrall_orc', at: [-41, -20.6], face: S }, { name: "Vol'jin", look: 'voljin_troll', at: [-44, -20.4], face: 0.3 }, { name: 'Eitrigg', look: 'eitrigg_orc', at: [-38.4, -20.8], face: -0.3 },

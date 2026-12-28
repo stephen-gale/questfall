@@ -3,7 +3,7 @@
 Steve, 2026-12-28, of the review of what's missing from WoW, picked its second gap: the leaders and famous people of all ten cities. Ours had none: every
 capital was full of nameless townsfolk. Who stands where is `src/engine/cityPeople.ts` (name and title exactly as WoW writes them); the figures are
 `scripts/blender/cityfolk.py`, each the players' own body in his or her own clothes (`Hero`), but for General Marcus Jonathan on his horse (`enclavehorse.py`),
-Farseer Nobundo (`outfolk.py`, the Broken's body) and G'eras (M'uru's). They only stand about, like the townsfolk: no quests, no words, no waving. Come within 11 m and
+Farseer Nobundo (`outfolk.py`, the Broken's body) and G'eras (`sunfolk.py`). They only stand about, like the townsfolk: no quests, no words, no waving. Come within 11 m and
 their names go up over them in green, the title under it (`drawFolkNames`, `main.ts`).
 
 **How they were chosen.** From WoW's list to ours: every creature with a name of its own spawned in the ten cities in Wrath 3.3.5 (cmangos `wotlk-db`; about a
@@ -62,7 +62,7 @@ time is Wrath, as everywhere in the game: Varian is home, Sylvanas rules the Und
 | Shattrath City | A'dal | - | - | part of the city already: its name only | the landmark already |
 | Shattrath City | Khadgar | Sons of Lothar | `folk_khadgar_human` | blue robes, broad white and gold wings of a collar, a white beard, his staff | matches |
 | Shattrath City | Lady Liadrin | Blood Knight Matriarch | `folk_liadrin_bloodelf` | white steel winged at the shoulder, the Shattered Sun's black tabard, a notched blade | matches |
-| Shattrath City | G'eras | - | `folk_geras_naaru` | a naaru as M'uru is | matches |
+| Shattrath City | G'eras | - | `folk_geras_naaru` | a naaru of violet crystal: a crowned head of shards, wings and lances about a star, two long blades below | matches |
 | Shattrath City | Ishanah | High Priestess of the Aldor | `folk_ishanah_draenei` | white-haired, blue and silver, wings of light from her shoulders, a golden mace | matches |
 | Shattrath City | Voren'thal the Seer | - | `folk_vorenthal_bloodelf` | silver hair bound high, navy and gold, a white gown | matches |
 | Shattrath City | Haris Pilton | Socialite | `folk_haris_bloodelf` | mirrored glasses, a navy waistcoat, red breeches cut short | matches |
