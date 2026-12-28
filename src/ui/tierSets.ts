@@ -43,6 +43,9 @@ export const OWN_COVERS: Record<string, string> = {
   blue_aspect_helm: 'e', cowl_of_defiance: 'hen', malefic_mask_of_the_shadows: 'hen', geistlords_punishment_sack: 'hen', uni_mind_headdress: 'he',
 };
 
+/** What a helm that's put on by its file covers: a boss's own (`plate_golem_skull_helm`), or one of any class's set (`warlock7`, in a costume). */
+export const coversOf = (file: string): string => { const t = /^([a-z]+)(\d+)$/.exec(file); return t ? TIER_COVERS[t[1] as ClassId]?.[t[2]] ?? '' : OWN_COVERS[file.slice(file.indexOf('_') + 1)] ?? ''; };
+
 /** Helms with a beard of their own, modelled as their one part that isn't metal or alight: left off a woman (`<class><file>`). */
 const BEARDED = new Set(['knight8']);
 

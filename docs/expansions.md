@@ -137,6 +137,8 @@ And find the sources:
 
 **A city** also: everything in `capitals.test.ts` and `pact.test.ts`; the trainers' buildings the same as in the others.
 
+**Somebody of a playable people** (a villain, a leader, a boss) is dressed piece by piece from his picture, never his kind's body in other colours: his hat, hood, mask, tabard, shoulders and bare arms each go down on the list and are looked for on ours. The first 491 villains passed with "hats and tabards missing" noted as strays; 160 of them had lost what they're known by.
+
 **A mob** also: material, voice, gait, idle habits, `HOOFED` or `ALOFT` if it is, at most about 4,500 triangles, beside its picture in the game, and no two lookalikes side by side.
 
 **A race or class** also: both sexes, every armour set on it, dais scene, face and hair, starting place, talents, and every class timed again.
