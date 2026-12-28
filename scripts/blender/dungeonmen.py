@@ -11,7 +11,6 @@ from garrison import *
 from garrison import FORMS as _G
 from oldfolk import collar, front_panel, sleeves, mace, wand, stave, gown_, laces, crop, longhair, brows
 from oldtrolls import crest, mask as skullmask, fringe, shoes2, wraps, pauldron, tatters
-from enclavefolk import cloth as tabardcloth, bib, FL, crest as flamecrest
 _G.clear(); FORMS = {}
 CREST, VEST, SASH, CUFF, SOLE = 64, 65, 66, 67, 68      # (more of the clothes' own paints)
 SCALES = 69
@@ -57,6 +56,10 @@ def man(name, race, fig, wear, body=(None, None, None, None), glow=(), light=Non
 
 
 # ---- What they wear ----
+def tassets(m, pid, L=0.26, angles=(-1.35, -0.75, 0.75, 1.35), w=0.19):      # lames over the thighs, lying close and coming to a blunt point (garrison.py's hang square, and stood out like boards)
+    for a in angles:
+        p, q = m.at(a, m.HP.z + 0.05)
+        if p is not None: [N.panel(m.bits, [p + q * (0.03 + 0.045 * t + 0.012 * i) + V((0, 0, -L * t * (1 - 0.42 * i))) for t in np.linspace(0, 1, 5)], w * (0.78 - 0.08 * i), 0.028, pid, f"upperleg.{'l' if a > 0 else 'r'}", taper=0.55) for i in (0, 1)]
 def plates(m, pid, rim, r=(0.21, 0.24, 0.13), lift=0.0, tip=0.0):      # one swept plate a shoulder, its rim rolled, a point at its end
     for s, x in SIDES:
         u = bh(f'upperarm.{x}'); m.shell(s, x, (0.06, 0, 0.05 + lift), r, pid, 0.35, 0.6, bone='chest'); ring(m.bits, u + V((0.1 * s, 0, 0.06 + lift)), V((0.75 * s, 0, 1)), r[1] * 0.93, 0.05, 0.025, rim, 'chest', sides=16)
@@ -69,7 +72,7 @@ def jacket(m, pid, rim=None, far=0.42):      # a waistcoat open on the shirt, it
     if rim: [cord(m, [(m.front(x * s, z) or m.CH) + V((0, -0.05, 0)) for x, z in ((0.15, m.CH.z + 0.1), (0.1, m.CH.z - 0.08), (0.08, m.SP.z + 0.05))], 0.014, rim, 'chest', n=9, sides=5) for s in (1, -1)]
 def buttons(m, pid, n=5, x=0.0, r=0.018): [m.ball((m.front(x, z) or m.CH) + V((0, -0.025, 0)), r, pid, 'chest', g=1, seg=7, rings=5) for z in np.linspace(m.CH.z + 0.06, m.HP.z + 0.16, n)]
 def robes(m, pid=CLOTH, sleeve=None, rim=TRIM, w=0.12, z1=0.08, r1=0.44):
-    gown_(m, z1, r1, pid=pid); bell(m, sleeve or pid, rim, w)
+    gown_(m, z1, r1, pid=pid); bells(m, sleeve or pid, rim, w)      # (a sleeve from the shoulder's top stands out as a great disc once a broad race's arm is drawn on)
 def orb(m, side='r', r=0.09): c = N.slot(side)(0, 0.1, 0); m.ball(c, r, GLOW, f'hand.{side}', g=1)
 def scimitar(m, L=0.95, k=1.0):      # broad and hooked, for a big hand
     hl = m.staff(-0.14, 0.1, 0.026, LEATHER); m.ball(hl(0, -0.16, 0), 0.04, TRIM, 'hand.r'); m.blade(hl, [(-0.13, 0.13, 0.09), (-0.12, 0.12, 0.14)], TRIM, th=0.035); m.blade(hl, [(-0.05 + 0.26 * t * t - 0.05 * t, (0.05 + 0.12 * math.sin(math.pi * min(1, t * 1.05))) * k + 0.26 * t * t - 0.05 * t, 0.14 + (L - 0.14) * t) for t in np.linspace(0, 0.9, 8)] + [(0.24, 0.26, L)], METAL, th=0.024); return hl
@@ -115,8 +118,8 @@ man('kelris', 'orc', 'knight', _, (None, ((50, 8, 28), (108, 28, 60)), ((40, 28,
 
 def _(m): straps(m, STRAP); clasp(m, STRAP, 0.04, 0.14, TRIM); shorts(m, SASH, 0.52, 0.27); bracers(m, STRAP, METAL, 0.25); topknot(m, 0.24, CREST); [m.shell(1 if x == 'l' else -1, x, (0.08, 0, 0.08), (0.24, 0.25, 0.17), LEATHER, 0.35, 0.6, bone='chest') for x in ('r',)]; ring(m.bits, bh('upperarm.r') + V((-0.12, 0, 0.1)), V((-0.7, 0, 1)), 0.235, 0.05, 0.025, WOOD, 'chest', sides=14); dagger(m, 'r', 0.55, 1.2); dagger(m, 'l', 0.55, 1.2)
 man('targorr', 'orc', 'knight', _, dye=dict(skin=((26, 30, 34), (102, 108, 114)), hair=((8, 8, 10), (50, 50, 56))), bare=True, barefoot=True, STRAP=((44, 26, 14), (104, 68, 42), (156, 112, 78)), LEATHER=((46, 28, 14), (98, 64, 38), (146, 106, 70)), TRIM=((90, 58, 30), (190, 140, 80)), SASH=scroll(((46, 24, 50), (94, 60, 96)), (190, 150, 60), 11.0, 0.2), CREST=((6, 6, 8), (26, 26, 30), (64, 64, 72)))
-def _(m): topknot(m, 0.16); m.belt(0.02, 0.13, STRAP, th=0.045); [m.ball(p + q * 0.05, (0.022, 0.018, 0.022), METAL, 'hips', g=1, seg=7, rings=5) for a in np.linspace(-1.5, 1.5, 9) for p, q in (m.at(a, m.HP.z + 0.09),) if p]; bracers(m, CLOTH, None, 0.2, 0.05); [furry(m, f'lowerarm.{x}', t, 0.1, 10, 0.07, 0.6) for s, x in SIDES for t in (0.18, 0.75)]; boots(m, SOLE, CLOTH, 0.7, 0.06, SOLE); [furry(m, f'lowerleg.{x}', t, 0.13, 11, 0.08, 0.6) for s, x in SIDES for t in (0.2, 0.62)]; [furry(m, f'upperarm.{x}', 0.12, 0.16, 11, 0.09) for s, x in SIDES]; hammer(m, 0.9); shield(m, ROUND(0.36), SHIELD, METAL)
-man('deepfury', 'dwarf', 'knight', _, (None, ((36, 26, 30), (86, 68, 72)), ((38, 24, 28), (92, 66, 72)), None), dye=dict(skin=((44, 46, 62), (138, 142, 164)), hair=((8, 8, 18), (62, 64, 96))), VEST=((36, 24, 28), (84, 62, 66), (128, 102, 106)), CLOTH=((40, 46, 14), (96, 106, 36), (150, 158, 76)), SOLE=((20, 50, 14), (58, 108, 38)), FUR=((110, 118, 130), (196, 204, 212), (246, 250, 252)), HAIR=((8, 8, 18), (26, 28, 50), (70, 74, 108)), SHIELD=((70, 46, 22), (136, 98, 56), (186, 146, 96)), METAL=((90, 96, 112), (226, 232, 244)))
+def _(m): topknot(m, 0.12, z=-0.06); beard(m, 0.4, HAIR, 0.15); m.belt(0.02, 0.13, STRAP, th=0.045); [m.ball(p + q * 0.05, (0.022, 0.018, 0.022), METAL, 'hips', g=1, seg=7, rings=5) for a in np.linspace(-1.5, 1.5, 9) for p, q in (m.at(a, m.HP.z + 0.09),) if p]; bracers(m, CLOTH, None, 0.2, 0.05); [furry(m, f'lowerarm.{x}', t, 0.07, 18, 0.05, 0.25) for s, x in SIDES for t in (0.18, 0.75)]; boots(m, SOLE, CLOTH, 0.7, 0.06, SOLE); [furry(m, f'lowerleg.{x}', t, 0.08, 18, 0.055, 0.25) for s, x in SIDES for t in (0.2, 0.62)]; hammer(m, 0.9); shield(m, ROUND(0.36), SHIELD, METAL)
+man('deepfury', 'dwarf', 'knight', _, (None, ((36, 26, 30), (86, 68, 72)), ((38, 24, 28), (92, 66, 72)), None), bald=True, without=('Beard',), light=(1.0, 0.3, 0.1), dye=dict(skin=((44, 46, 62), (138, 142, 164)), hair=((8, 8, 18), (62, 64, 96))), VEST=((36, 24, 28), (84, 62, 66), (128, 102, 106)), CLOTH=((40, 46, 14), (96, 106, 36), (150, 158, 76)), SOLE=((20, 50, 14), (58, 108, 38)), FUR=((110, 118, 130), (196, 204, 212), (246, 250, 252)), HAIR=((8, 8, 18), (26, 28, 50), (70, 74, 108)), SHIELD=((70, 46, 22), (136, 98, 56), (186, 146, 96)), METAL=((90, 96, 112), (226, 232, 244)))
 def _(m): longhair(m, 0.3, 10); cord(m, [(m.front(0, z) or m.CH) + V((0, -0.04, 0)) for z in np.linspace(m.CH.z + 0.1, m.HP.z + 0.14, 5)], 0.022, TRIM, 'chest', n=9, sides=5); [buttons(m, TRIM, 4, 0.09 * s, 0.014) for s in (1, -1)]; collar(m, VEST, 0.16, 0.1, 0.02); m.belt(0.03, 0.1, SASH, th=0.045); f = m.front(0, m.HP.z + 0.08) or m.HP; m.ball(f + V((0, -0.055, 0)), (0.075, 0.025, 0.055), TRIM, 'hips', g=1); m.ball(f + V((0, -0.07, 0)), (0.045, 0.02, 0.035), FIN, 'hips', g=0.6); bracers(m, CUFF, TRIM, 0.72, 0.03); boots(m, SOLE, LEATHER, 0.62, 0.06, SOLE); dagger(m, 'r', 0.5, 1.5)
 man('dextren', 'human', 'knight', _, (((22, 16, 16), (60, 46, 44)), ((38, 14, 12), (88, 42, 34), (130, 72, 60)), ((32, 30, 22), (84, 78, 62), (120, 112, 92)), None), dye=dict(hair=((8, 8, 12), (66, 68, 80)), skin=((140, 116, 110), (250, 226, 216))), VEST=((38, 14, 12), (92, 42, 34), (136, 74, 62)), CUFF=((26, 16, 16), (66, 48, 46)), SASH=((18, 26, 40), (56, 74, 100)), LEATHER=((54, 36, 14), (122, 86, 40), (166, 126, 72)), SOLE=((52, 22, 10), (124, 62, 34), (172, 100, 62)), FIN=((110, 20, 20), (220, 90, 80)), HAIR=((6, 6, 10), (28, 28, 36), (76, 78, 92)))
 
@@ -135,39 +138,47 @@ man('greenskin', 'goblin', 'knight', _, (((60, 14, 4), (170, 54, 18), (214, 96, 
 
 # ---- The Scarlet Monastery to the Sunken Temple ----
 CRIMSON = ((60, 8, 22), (132, 28, 48), (190, 70, 88)); SCARLET = ((92, 8, 10), (190, 24, 24), (240, 84, 66))
+def flameon(b):      # the Crusade's white flame, painted: a tongue each side curled in over a third, on a stem
+    x, z = b.ax, b.z - b.man.CH.z + 0.04; bud = np.hypot((x - 0.052 + 0.25 * np.maximum(0, z - 0.02)) / 0.03, (z - 0.01) / 0.075); foot = np.hypot(x / 0.075, (z + 0.05) / 0.05)
+    return (b.y < 0) & ((np.abs(bud - 0.9) < 0.3) & (z > -0.05) | (np.abs(foot - 0.9) < 0.22) & (z < -0.04) | (x < 0.013) & (z > -0.13) & (z < -0.09) | (x < 0.02 * np.clip((0.045 - z) / 0.06, 0, 1)) & (z > -0.02))
+def livery(coat): return lambda b: np.where(flameon(b) | (b.ax >= 0.105) & (b.ax < 0.185), C3(b, ((150, 140, 128), (230, 224, 212), (255, 252, 246)), 3.0), np.where(b.ax < 0.105, cloth(b, SCARLET), np.where(b.ax < 0.212, cloth(b, ((130, 84, 20), (226, 168, 66), (252, 220, 140))), cloth(b, coat))))      # the later Crusade's: red down the middle, white beside it, gold at its edges
+def liveried(m):      # painted on the breast (livery) and hanging to the knee
+    for y, a in ((-1, 0), (1, math.pi)):
+        p = m.at(a, m.HP.z + 0.06)[0] or m.HP
+        for w, th, c in ((0.25, 0.02, TRIM), (0.215, 0.03, CORD), (0.13, 0.04, CUFF)): N.panel(m.bits, [p + V((0, y * (0.05 + 0.09 * t), 0.0 - 0.6 * t)) for t in np.linspace(0, 1, 7)], w, th, c, 'hips', taper=-0.05)
+    m.belt(0.0, 0.06, SASH, th=0.045); clasp(m, SASH, 0.03, 0.11, TRIM)
 def upto(cl, bone='lowerarm.l', d=0.0):      # sleeves to the elbow, his own arm below
     return lambda b: np.where(b.ax < bh(bone).x + d, cloth(b, cl), flesh(b))
-def crusade(m, plate=False):      # the Crusade's white tabard edged in gold, its flame on the breast; bound wrists and a red belt
-    tabard(m, CLOTH, 0.62, 0.25); flamecrest(m, 0.25); clasp(m, SASH, 0.03, 0.12)
+def crusade(m, plate=False):      # the Crusade's tabard, red down the middle and white at its sides, edged in gold, a white flame on the breast; bound wrists and a red belt
+    liveried(m)
     if plate: return
     for s, x in SIDES: rings(m, f'upperarm.{x}', (0.35, 0.62), 0.03, 0.12, 0.035, VEST, 13); rings(m, f'upperarm.{x}', (0.9,), 0.03, 0.05, 0.025, STRAP, 13); rings(m, f'lowerarm.{x}', (0.45, 0.58), 0.02, 0.05, 0.02, FUR, 13); m.cuff(f'lowerarm.{x}', 0.66, 1.05, 0.025, 0.03, SASH, th=0.03)
     [m.cuff(f'lowerleg.{x}', -0.1, 0.8, 0.03, 0.03, SOLE, th=0.03) for s, x in SIDES]; [rings(m, f'lowerleg.{x}', (0.15, 0.45, 0.75), 0.035, 0.1, 0.03, SOLE, 13) for s, x in SIDES]; shoes(m, SOLE)
-MONK = dict(CLOTH=lambda b: tabardcloth(b, b.man), TUNIC=FL, VEST=CRIMSON, SASH=((80, 12, 12), (170, 36, 30), (226, 98, 78)), SOLE=((52, 6, 16), (112, 20, 34), (164, 56, 66)), FUR=((130, 120, 118), (206, 196, 190), (244, 238, 232)), last=bib)
-def _(m): crusade(m); hoodcap(m, FEATHER); m.belt(0.0, 0.01, SASH); mace(m, 0.62, 0.9)
-man('vishas', 'human', 'knight', _, (upto(CRIMSON), CRIMSON, CRIMSON, None), dye=dict(skin=((58, 34, 24), (150, 100, 72)), hair=((14, 10, 10), (50, 40, 38))), **MONK, FEATHER=((50, 4, 10), (120, 16, 22), (172, 50, 50)), bald=True)
+MONK = dict(TRIM=((130, 84, 20), (252, 206, 104)), TUNIC=((170, 160, 148), (244, 238, 228), (255, 253, 248)), CORD=((150, 140, 128), (230, 224, 212), (255, 252, 246)), CUFF=SCARLET, VEST=CRIMSON, SASH=((80, 12, 12), (170, 36, 30), (226, 98, 78)), SOLE=((52, 6, 16), (112, 20, 34), (164, 56, 66)), FUR=((130, 120, 118), (206, 196, 190), (244, 238, 232)))
+def _(m): crusade(m); closehood(m, FEATHER, 0.05); m.belt(0.0, 0.01, SASH); mace(m, 0.62, 0.9)
+man('vishas', 'human', 'knight', _, (upto(CRIMSON), livery(CRIMSON), CRIMSON, None), dye=dict(skin=((58, 34, 24), (150, 100, 72)), hair=((14, 10, 10), (50, 40, 38))), **MONK, FEATHER=((50, 4, 10), (120, 16, 22), (172, 50, 50)), bald=True)
 def _(m):
     crusade(m); beard(m, 0.15, HAIR, 0.05, False); brows(m); [m.tg(m.hp(0.142 * math.sin(a), 0.02 - 0.142 * math.cos(a), 0.05), (0.25 * math.sin(a), 0.25, -1), 0.17, 0.05, HAIR, part=m.hair, flat=0.4, rings=5) for a in np.linspace(1.35, math.tau - 1.35, 11)]      # (bald on top, a fringe from ear to ear)
     hl = m.staff(-0.55, 0.75, 0.026, WOOD); [ring(m.bits, hl(0, y, 0), hl(0, 1, 0) - hl(0, 0, 0), 0.03, 0.06, 0.014, STRAP, 'hand.r', sides=9) for y in (-0.5, -0.1, 0.1, 0.7)]
-man('loksey', 'human', 'knight', _, (upto(CRIMSON), CRIMSON, CRIMSON, None), dye=dict(hair=((44, 28, 18), (120, 88, 62))), bald=True, **MONK, HAIR=((40, 26, 16), (92, 64, 42), (142, 108, 78)))
+man('loksey', 'human', 'knight', _, (upto(CRIMSON), livery(CRIMSON), CRIMSON, None), dye=dict(hair=((44, 28, 18), (120, 88, 62))), bald=True, **MONK, HAIR=((40, 26, 16), (92, 64, 42), (142, 108, 78)))
 def _(m):
-    gown_(m, 0.1, 0.46, pid=VEST, w=0.05); tabard(m, CLOTH, 0.02, 0.25); flamecrest(m, 0.22); clasp(m, SASH, 0.04, 0.12, TRIM); front_panel(m, CUFF, 0.17, 0.95); [m.cuff(f'upperarm.{x}', -0.05, 0.95, 0.03, 0.06, VEST, th=0.03) for s, x in SIDES]; [rings(m, f'lowerarm.{x}', (0.72, 0.84, 0.95), 0.02, 0.05, 0.02, p, 11) for s, x in SIDES for p in (SASH,)]
-    lathe(m, m.hp(0, 0.03, 0.1), V((0, 0.06, 1)), [(0, 0.17), (0.02, 0.185), (0.1, 0.18), (0.12, 0.17), (0.34, 0.2), (0.36, 0.19), (0.36, 0.0)], CREST, 'head', 18); [ring(m.bits, m.hp(0, 0.03 + z * 0.06, z), V((0, 0.06, 1)), r, 0.04, 0.02, TRIM, 'head', sides=18) for z, r in ((0.13, 0.187), (0.42, 0.2))]      # his tall cap, banded in gold
-    N.panel(m.bits, [m.hp(0, -0.17, 0.2), m.hp(0, -0.19, 0.42)], 0.06, 0.02, TRIM, 'head')
-man('fairbanks', 'deathless', 'mage', _, (None, SCARLET, None, None), dye=dict(skin=((84, 92, 70), (212, 214, 184)), hair=((20, 16, 14), (60, 52, 46))), **{**MONK, 'VEST': ((56, 6, 30), (116, 20, 56), (168, 56, 92)), 'SASH': ((60, 40, 30), (130, 98, 70), (190, 156, 116))}, CUFF=((40, 4, 4), (92, 14, 12), (136, 40, 34)), CREST=((80, 6, 10), (156, 18, 26), (214, 70, 66)), light=(0.95, 0.9, 0.3), barefoot=True, bald=True, keep=())
+    gown_(m, 0.1, 0.46, pid=VEST, w=0.05); clasp(m, SASH, 0.04, 0.12, TRIM); front_panel(m, CUFF, 0.17, 0.95); [m.tg(m.hp(0.045 * i, -0.15, -0.1), (0.04 * i, -0.1, -1), 0.15, 0.05, HAIR, part=m.hair, flat=0.5, rings=5) for i in (-1, 0, 1)]; [m.cuff(f'upperarm.{x}', -0.05, 0.95, 0.03, 0.06, VEST, th=0.03) for s, x in SIDES]; [rings(m, f'lowerarm.{x}', (0.72, 0.84, 0.95), 0.02, 0.05, 0.02, p, 11) for s, x in SIDES for p in (SASH,)]
+    lathe(m, m.hp(0, 0.03, 0.07), V((0, 0.06, 1)), [(0, 0.15), (0.02, 0.166), (0.08, 0.164), (0.22, 0.176), (0.24, 0.166), (0.24, 0.0)], CREST, 'head', 18); [ring(m.bits, m.hp(0, 0.03 + z * 0.06, z), V((0, 0.06, 1)), r, 0.03, 0.016, TRIM, 'head', sides=18) for z, r in ((0.09, 0.168), (0.29, 0.177))]      # his cap, banded in gold
+man('fairbanks', 'deathless', 'knight', _, (None, livery(((60, 40, 30), (150, 120, 90), (210, 180, 140))), None, None), dye=dict(skin=((84, 92, 70), (212, 214, 184)), hair=((20, 16, 14), (60, 52, 46))), **{**MONK, 'VEST': ((56, 6, 30), (116, 20, 56), (168, 56, 92)), 'SASH': ((60, 40, 30), (130, 98, 70), (190, 156, 116)), 'CUFF': ((40, 4, 4), (92, 14, 12), (136, 40, 34))}, CREST=((80, 6, 10), (156, 18, 26), (214, 70, 66)), light=(0.5, 0.95, 0.3), barefoot=True, bald=True, without=('Hair', 'Beard'), HAIR=((60, 62, 58), (140, 142, 134), (200, 202, 194)))
 def _(m):
     crusade(m, True); longhair(m, 0.28, 10); beard(m, 0.13, HAIR, 0.08); beard(m, 0.13, HAIR, 0.1, False); ring(m.bits, m.hp(0, 0.0, 0.085), V((0, 0.05, 1)), 0.162, 0.07, 0.016, FIN, 'head', sides=16)
     for s, x in SIDES:      # tall red wings of plate on the shoulders, gold along their edges
         u = bh(f'upperarm.{x}'); m.shell(s, x, (0.05, 0, 0.05), (0.23, 0.25, 0.13), FIN, 0.35, 0.6, bone='chest'); slab(m, [(u.x + a * s, u.z + c) for a, c in ((-0.13, 0.08), (0.3, -0.06), (0.36, 0.06), (0.14, 0.2), (-0.02, 0.46), (-0.1, 0.36))][::s], u.y - 0.11, u.y + 0.11, FIN, 'chest', 0.85); cord(m, [u + V((a * s, 0, c)) for a, c in ((0.36, 0.06), (0.14, 0.2), (-0.02, 0.46))], 0.022, TRIM, 'chest', n=9, sides=5)
         m.cuff(f'lowerarm.{x}', 0.2, 0.95, 0.05, 0.03, FIN, th=0.03); m.cuff(f'lowerarm.{x}', 0.12, 0.34, 0.13, 0.05, FIN, th=0.03); rings(m, f'lowerarm.{x}', (0.13, 0.9), 0.05, 0.05, 0.022, TRIM, 13); m.cuff(f'upperleg.{x}', 0.72, 1.05, 0.05, 0.08, FIN, th=0.03); m.cuff(f'lowerleg.{x}', -0.05, 0.95, 0.045, 0.045, SOLE, th=0.03); rings(m, f'lowerleg.{x}', (0.0, 0.9), 0.05, 0.05, 0.024, TRIM, 13)
     shoes(m, FIN, 1.05); bigmaul(m, 1.0)
-man('mograine', 'human', 'knight', _, (((110, 74, 40), (196, 150, 98), (240, 206, 152)), SCARLET, ((96, 64, 34), (178, 134, 84), (226, 188, 134)), SCARLET), dye=dict(hair=((110, 44, 10), (232, 150, 66))), **{**MONK, 'SOLE': scroll(SCARLET, (240, 170, 80), 12.0, 0.2)}, FIN=SCARLET, HAIR=((92, 38, 10), (178, 92, 34), (238, 164, 84)))
+man('mograine', 'human', 'knight', _, (((110, 74, 40), (196, 150, 98), (240, 206, 152)), livery(SCARLET), ((96, 64, 34), (178, 134, 84), (226, 188, 134)), SCARLET), dye=dict(hair=((110, 44, 10), (232, 150, 66))), **{**MONK, 'SOLE': scroll(SCARLET, (240, 170, 80), 12.0, 0.2)}, FIN=SCARLET, HAIR=((92, 38, 10), (178, 92, 34), (238, 164, 84)))
 RUNED = scroll(((30, 18, 10), (74, 48, 30), (116, 82, 54)), (206, 142, 56), 12.0, 0.11)
 def _(m):
     robes(m, CLOTH, VEST, TRIM, 0.03, 0.1, 0.42); front_panel(m, FIN, 0.12, 0.85); beard(m, 0.17, HAIR, 0.14); vest(m, VEST); clasp(m, SASH, 0.05, 0.13, TRIM); shoes(m, SOLE, 1.05)
     for s, x in SIDES:      # broad leather shoulders, a horn of copper curling up at the neck
-        pauldron(m, s, x, VEST, TRIM, 0.8); u = bh(f'upperarm.{x}'); m.tg(u + V((-0.02 * s, 0, 0.2)), (-0.15 * s, 0, 1), 0.42, 0.16, SOLE, 'chest', flat=0.4, rings=6, bend=V((0.25 * s, 0, 1)), bendk=0.5); m.cuff(f'lowerarm.{x}', 0.45, 1.0, 0.04, 0.05, FIN, th=0.03)
+        u = bh(f'upperarm.{x}'); [m.shell(s, x, (0.06 + 0.08 * i, 0, 0.09 - 0.08 * i), (0.21, 0.24, 0.12), VEST, 0.35, 0.6, bone='chest') for i in (0, 1)]; [m.tg(u + V((0.24 * s, 0.12 * j, 0.02)), (1 * s, 0.4 * j, 0.1), 0.2, 0.13, SOLE, 'chest', flat=0.4, rings=5) for j in (-1, 0, 1)]; m.tg(u + V((-0.05 * s, 0, 0.12)), (0.02 * s, 0, 1), 0.44, 0.16, SOLE, 'chest', flat=0.4, rings=6, bend=V((0.25 * s, 0, 1)), bendk=0.5); m.cuff(f'lowerarm.{x}', 0.45, 1.0, 0.04, 0.05, FIN, th=0.03)
     hammer(m, 1.05)
-man('galgann', 'dwarf', 'knight', _, (None, RUNED, ((26, 16, 12), (60, 42, 32), (96, 70, 54)), ((60, 26, 18), (132, 66, 44), (186, 110, 76))), bald=True, light=(1.0, 0.3, 0.1), dye=dict(skin=((30, 32, 38), (122, 126, 136)), hair=((130, 30, 4), (255, 130, 40))), split=0.05, CLOTH=edged(((30, 18, 14), (62, 42, 32), (98, 72, 56)), ((150, 80, 20), (230, 156, 70)), 0.2), VEST=RUNED, FIN=((76, 14, 6), (160, 44, 22), (214, 90, 54)), SASH=RUNED, SOLE=((60, 32, 14), (146, 86, 40), (210, 146, 82)), HAIR=((120, 26, 4), (222, 74, 14), (255, 150, 60)))
+man('galgann', 'dwarf', 'knight', _, (None, RUNED, ((26, 16, 12), (60, 42, 32), (96, 70, 54)), ((60, 26, 18), (132, 66, 44), (186, 110, 76))), bald=True, without=('Beard',), light=(1.0, 0.3, 0.1), dye=dict(skin=((30, 32, 38), (122, 126, 136)), hair=((130, 30, 4), (255, 130, 40))), split=0.05, CLOTH=edged(((30, 18, 14), (62, 42, 32), (98, 72, 56)), ((150, 80, 20), (230, 156, 70)), 0.2), VEST=RUNED, FIN=((76, 14, 6), (160, 44, 22), (214, 90, 54)), SASH=RUNED, SOLE=((60, 32, 14), (146, 86, 40), (210, 146, 82)), HAIR=((120, 26, 4), (222, 74, 14), (255, 150, 60)))
 
 # Zul'Farrak's and the Atal'ai's: lean and barefoot, a fan of hair up from the brow and a ruff of it round the jaw.
 def ruff(m, L=0.24): [m.tg(m.hp(0.125 * s, -0.05 + 0.05 * j, -0.05 - 0.035 * i), (0.9 * s, -0.25 + 0.3 * j, -0.35 - 0.35 * i), L * (1 - 0.12 * i), 0.07, HAIR, part=m.hair, flat=0.45, rings=5, bend=V((0, 0, -1)), bendk=0.5) for s in (1, -1) for i in range(3) for j in (0, 1)]
@@ -386,8 +397,8 @@ def _(m):      # Jandice Barov: black silk and a short skirt over long boots, bl
 SILK = ((16, 8, 14), (50, 34, 44), (96, 76, 88))
 man('jandice', 'human', 'mage', _, (SILK, SILK, lambda b: np.where(b.z > bh('hips').z - 0.05, cloth(b, SILK), flesh(b)), COAL), bald=True, glow=(GLOW,), split=0.05, light=(0.6, 0.3, 1.0), dye=dict(skin=PALLOR, hair=((8, 8, 10), (50, 46, 56))), VEST=SILK, LEATHER=COAL, SASH=COAL, SOLE=((36, 18, 30), (88, 56, 74), (146, 110, 128)), FIN=((130, 128, 136), (226, 224, 230)), METAL=((90, 90, 104), (210, 210, 222)), HAIR=RAVEN, GLOW=((90, 20, 180), (160, 90, 250), (230, 210, 255)))
 def _(m):      # Marduk Blackpool: a bone-limbed knight in black plate, masked, two horns curled off his helm
-    vest(m, VEST); plates(m, VEST, METAL, (0.2, 0.22, 0.12), 0.03, 0.14); clasp(m, LEATHER, 0.03, 0.13, METAL); [cord(m, [(m.front(0.2 * s, m.CH.z + 0.08) or m.CH) + V((0, -0.05, 0)), (m.front(0.06 * s, m.CH.z - 0.04) or m.CH) + V((0, -0.05, 0)), (m.front(0.12 * s, m.SP.z + 0.02) or m.SP) + V((0, -0.05, 0))], 0.018, METAL, 'chest', n=9, sides=5) for s in (1, -1)]; bracers(m, VEST, METAL, 0.05, 0.06); greaves(m, VEST, METAL)
-    lathe(m, m.hp(0, 0.03, -0.1), (0, 0.03, 1), [(0, 0.178), (0.1, 0.176), (0.22, 0.165), (0.3, 0.11), (0.33, 0.0)], VEST, 'head', 16); [m.tg(m.hp(0.13 * s, -0.02, 0.12), (1 * s, 0.1, 0.5), 0.34, 0.1, BONE, 'head', rings=8, bend=V((-0.2 * s, -0.2, -1)), bendk=1.2) for s in (1, -1)]; [m.ball(m.hp(0.06 * s, -0.152, 0.0), (0.03, 0.014, 0.014), GLOW, 'head', g=1) for s in (1, -1)]; sword(m, 1.1)
+    vest(m, VEST); plates(m, VEST, METAL, (0.2, 0.22, 0.12), 0.03, 0.14); clasp(m, LEATHER, 0.03, 0.13, METAL); bracers(m, VEST, METAL, 0.05, 0.06); greaves(m, VEST, METAL)
+    mask(m, VEST, LEATHER, METAL); [(cord(m, [m.hp(*p) for p in ((0.16 * s, 0.0, 0.1), (0.25 * s, 0.0, 0.12), (0.33 * s, -0.01, 0.08), (0.37 * s, -0.03, 0.0))], lambda t: 0.05 - 0.016 * t, BONE, 'head', n=12, sides=8), m.tg(m.hp(0.37 * s, -0.03, 0.01), (0.15 * s, -0.1, -1), 0.12, 0.036, BONE, 'head')) for s in (1, -1)]; sword(m, 1.1)
 man('marduk', 'deathless', 'knight', _, (((120, 100, 60), (214, 190, 130)), COAL, COAL, COAL), glow=(GLOW,), bald=True, dye=dict(skin=((110, 96, 70), (214, 196, 150)), hair=((8, 8, 10), (40, 40, 44))), VEST=((14, 14, 20), (52, 52, 62), (106, 106, 120)), LEATHER=((10, 10, 12), (34, 34, 38), (76, 76, 84)), BONE=((110, 72, 40), (196, 148, 98), (240, 206, 160)), GLOW=((230, 170, 30), (255, 224, 110), (255, 250, 210)))
 def _(m):      # Instructor Malicia: a Blood Elf in a black coat, a violet panel down her gown, white hair
     gown_(m, 0.08, 0.4, pid=CLOTH, w=0.03); front_panel(m, FIN, 0.12, 0.9); [cord(m, [(m.front(0.12 * s, m.HP.z) or m.HP) + V((0, -0.07, 0)), V((0.13 * s, -0.36, 0.16))], 0.016, TRIM, 'hips', n=7, sides=5) for s in (1, -1)]; vest(m, VEST); clasp(m, SASH, 0.03, 0.12, METAL); plates(m, VEST, TRIM, (0.17, 0.2, 0.1), 0.03, 0.1); collar(m, VEST, 0.15, 0.09, 0.02); parted(m, 0.32, 11); ring(m.bits, m.hp(0, 0.0, 0.085), V((0, 0.06, 1)), 0.152, 0.03, 0.012, SASH, 'head', sides=16); bracers(m, VEST, TRIM, 0.5, 0.03); orb(m, 'l', 0.08); stave(m, -0.7, 0.8, 0.026, SASH)
@@ -408,12 +419,6 @@ def _(m):      # Lady Illucia Barov: a black gown, wide sleeves, a teal bodice, 
     gown_(m, 0.06, 0.4, pid=CLOTH, w=0.05); bells(m, VEST, METAL, 0.12); vest(m, VEST); clasp(m, SASH, 0.03, 0.12, METAL); N.panel(m.bits, [(m.front(0, z) or m.CH) + V((0, -0.04, 0)) for z in np.linspace(m.CH.z + 0.12, m.HP.z + 0.16, 6)], 0.2, 0.02, FIN, 'chest', taper=0.35); plates(m, SASH, METAL, (0.17, 0.2, 0.1), 0.02, 0.11); collar(m, SASH, 0.13, 0.09, 0.0); parted(m, 0.42, 11); m.tg(m.hp(0.12, -0.115, 0.09), (0.25, -0.12, -1), 0.4, 0.05, BONE, part=m.hair, flat=0.5, rings=8, bend=V((0, 0, -1)), bendk=0.5); front_panel(m, VEST, 0.08, 0.8, tip=0.05); dagger(m, 'r', 0.4, 0.7); orb(m, 'l', 0.08)
 man('illucia', 'human', 'mage', _, (SILK, SILK, None, COAL), bald=True, glow=(GLOW,), light=(0.6, 0.3, 1.0), dye=dict(skin=PALLOR, hair=((8, 8, 10), (50, 46, 56))), CLOTH=edged(((12, 12, 14), (42, 42, 48), (90, 90, 98)), ((110, 110, 116), (210, 210, 216)), 0.12, 0.03), VEST=((12, 12, 14), (42, 42, 48), (92, 92, 100)), SASH=COAL, FIN=((8, 46, 64), (28, 104, 130), (90, 168, 188)), METAL=((90, 90, 104), (210, 210, 222)), BONE=((170, 168, 172), (240, 238, 242)), HAIR=RAVEN, GLOW=((90, 20, 180), (160, 90, 250), (230, 210, 255)))
 RUST = ((90, 26, 8), (176, 70, 28), (226, 130, 74)); EMBERS = scroll(((110, 16, 8), (196, 50, 24), (240, 112, 62)), (250, 186, 70), 12.0, 0.18)
-def livery(coat): return lambda b: np.where(b.ax < 0.105, cloth(b, SCARLET), np.where(b.ax < 0.185, C3(b, ((150, 140, 128), (230, 224, 212), (255, 252, 246)), 3.0), np.where(b.ax < 0.212, cloth(b, ((130, 84, 20), (226, 168, 66), (252, 220, 140))), cloth(b, coat))))      # the later Crusade's: red down the middle, white beside it, gold at its edges
-def liveried(m):      # painted on the breast and hanging to the knee, a white flame on it
-    for y, a in ((-1, 0), (1, math.pi)):
-        p = m.at(a, m.HP.z + 0.06)[0] or m.HP
-        for w, th, c in ((0.25, 0.02, TRIM), (0.215, 0.03, CORD), (0.13, 0.04, CUFF)): N.panel(m.bits, [p + V((0, y * (0.05 + 0.09 * t), 0.0 - 0.6 * t)) for t in np.linspace(0, 1, 7)], w, th, c, 'hips', taper=-0.05)
-    m.belt(0.0, 0.06, SASH, th=0.045); clasp(m, SASH, 0.03, 0.11, TRIM); flamecrest(m, 0.17)
 LIVERY = {**{k: v for k, v in MONK.items() if k != 'last'}, 'TUNIC': ((170, 160, 148), (244, 238, 228), (255, 253, 248)), 'CORD': ((150, 140, 128), (230, 224, 212), (255, 252, 246)), 'CUFF': SCARLET}
 def _(m):      # Cannon Master Willey: orange plate under the Crimson tabard, bald above long black hair, a gun
     liveried(m); horseshoe(m, 0.3); beard(m, 0.14, HAIR, 0.05, False); brows(m); collar(m, FIN, 0.12, 0.08, 0.0)
@@ -441,10 +446,25 @@ def blaze(m, base, k=1.0):      # a dark plate each side, tongues of fire standi
     for s, x in SIDES:
         u = bh(f'upperarm.{x}'); m.shell(s, x, (0.05, 0, 0.05), (0.22 * k, 0.25 * k, 0.13 * k), base, 0.35, 0.6, bone='chest')
         [m.tg(u + V((a * s * k, 0.1 * j, z * k)), (d * s, 0.35 * j, 1), L * k, 0.17 * k, GLOW, 'chest', flat=0.5, rings=7, bend=V((0.3 * s, 0, 1)), bendk=0.3, profile=lambda t: 0.6 + 1.2 * t - 1.8 * t ** 2.2) for a, z, d, L, j in ((-0.02, 0.1, 0.0, 0.46, 0), (0.1, 0.1, 0.35, 0.56, -0.5), (0.1, 0.1, 0.35, 0.5, 0.6), (0.2, 0.06, 0.8, 0.5, -0.2), (0.24, -0.02, 1.3, 0.4, 0.2))]
+def closehood(m, pid, peak=0.1, rim=None):      # a close hood coming to a point over the brow, its cape lying round the shoulders
+    hp = m.hp; Z = [-0.24, -0.16, -0.07, 0.02, 0.09, 0.145, 0.19, 0.225, 0.25]; R = [0.222, 0.212, 0.204, 0.2, 0.193, 0.176, 0.14, 0.09, 0.02]; O = [0.62, 0.78, 0.86, 0.84, 0.72, 0.5, 0.2, 0.02, 0.0]; n = 17; vs = []; g = []
+    for k in (1.0, 0.86):      # cloth of some thickness, its mouth an arch come to a point
+        for z, r, o in zip(Z, R, O):
+            for i in range(n):
+                a = o + (math.tau - 2 * o) * i / (n - 1); e = max(0, 1 - min(i, n - 1 - i) / 2.2); f = max(0, math.cos(a)); lip = peak * f ** 6 * ss(0.08, 0.2, z) * ss(0.262, 0.225, z)
+                vs.append(hp(r * k * math.sin(a), 0.045 - r * k * 1.02 * math.cos(a) - 0.035 * e * (z < 0.2) - lip, z - 0.45 * lip + (0.012 if k == 1 else 0))); g.append(0.75 + 0.25 * e if k == 1 else 0.0)
+    h = len(Z); N_ = h * n; fs = [(q * n + i, q * n + i + 1, q * n + n + i + 1, q * n + n + i) for q in range(h - 1) for i in range(n - 1)]; fs += [tuple(v + N_ for v in f[::-1]) for f in fs]
+    fs += [f for q in range(h - 1) for a, c_ in ((q * n, 1), (q * n + n - 1, -1)) for f in ((a, a + n, a + n + N_, a + N_)[::c_],)]; m.bits.add([V(v) for v in vs], fs, pid, g, 'head')
+    lathe(m, m.HD + V((0, 0.03, -0.12)), V((0, -0.1, 1)), [(0, 0.27), (0.05, 0.26), (0.12, 0.2), (0.17, 0.165), (0.17, 0.14)], pid, 'chest', 18)
+    if rim: lathe(m, m.HD + V((0, 0.03, -0.13)), V((0, -0.1, 1)), [(0, 0.262), (-0.01, 0.285), (0.03, 0.285), (0.035, 0.262)], rim, 'chest', 18)
 def cowl(m, pid):      # a hood drawn down over the brow, open for the face, by the size of the head it's on
     q = np.array([v.co[:] for v in m.headm.data.vertices]); lo, hi = np.percentile(q, 3, 0), np.percentile(q, 97, 0); mid = (lo + hi) / 2; P = (V((0, mid[1], mid[2])), max(np.percentile(np.abs(q[q[:, 2] > mid[2]][:, 0]), 90), (hi[1] - lo[1]) / 2), (hi[2] - lo[2]) / 2); w = P[1] * 1.12; lathe(m, P[0] + V((0, 0.03, -P[2] * 1.15)), (0, 0.08, 1), [(0, w * 1.2), (P[2] * 0.6, w * 1.1), (P[2] * 1.2, w * 1.06), (P[2] * 1.75, w * 0.94), (P[2] * 2.2, w * 0.55), (P[2] * 2.4, 0.0)], pid, 'head', 18)
     m.bits.faces = [f for f in m.bits.faces if not (m.bits.pid[f[0]] == pid and m.bits.bone[f[0]] == 'head' and (lambda q: q.y < P[0].y - 0.4 * w and abs(q.x) < 0.62 * w and q.z < P[0].z + P[2] * 0.4)(sum((V(m.bits.verts[i]) for i in f), V((0, 0, 0))) / len(f)))]
 def capes(m, pid, L=0.95, w=0.42): N.panel(m.bits, [V((0, (m.at(math.pi, z)[0] or m.CH).y + 0.07 + 0.14 * t, z)) for t in np.linspace(0, 1, 9) for z in (m.CH.z + 0.18 - L * t,)], w, 0.03, pid, 'chest', taper=-0.2)
+def mask(m, pid, dark=LEATHER, rim=TRIM, crown=0.0):      # a helm shut over the whole face: narrow at the jaw, two eyes burning in a dark slot, a ridge down the nose
+    lathe(m, m.hp(0, 0.02, -0.18), (0, 0.03, 1), [(0, 0.155), (0.05, 0.2), (0.14, 0.212), (0.24, 0.206), (0.32, 0.17), (0.38, 0.1), (0.41, 0.0)], pid, 'head', 18); ring(m.bits, m.hp(0, 0.015, 0.09), V((0, 0.03, 1)), 0.209, 0.035, 0.012, rim, 'head', sides=18)
+    for s in (1, -1): m.ball(m.hp(0.072 * s, -0.172, 0.035), (0.056, 0.03, 0.026), dark, 'head', g=0.2); m.ball(m.hp(0.07 * s, -0.197, 0.036), (0.028, 0.012, 0.012), GLOW, 'head', g=1); [m.ball(m.hp(0.045 * s + 0.03 * i * s, -0.178 + 0.008 * i, -0.06 - 0.028 * j), (0.008, 0.012, 0.008), dark, 'head', g=0) for i in (0, 1) for j in (0, 1, 2)]
+    m.tg(m.hp(0, -0.19, 0.1), (0, -0.02, -1), 0.24, 0.034, pid, 'head', flat=0.9, rings=6, profile=lambda t: 1 - 0.3 * t)
 def visor(m, pid, slit=GLOW):      # a closed helm with a slit like a T
     lathe(m, m.hp(0, 0.02, -0.19), (0, 0.03, 1), [(0, 0.17), (0.08, 0.192), (0.2, 0.196), (0.3, 0.17), (0.37, 0.1), (0.4, 0.0)], pid, 'head', 16); m.ball(m.hp(0, -0.17, 0.03), (0.115, 0.02, 0.026), slit, 'head', g=0.1); m.ball(m.hp(0, -0.175, -0.07), (0.02, 0.02, 0.1), slit, 'head', g=0.1); [cord(m, [m.hp(x0 * s, -0.17, z0) for x0, z0 in ((0.03, -0.17), (0.035, -0.02), (0.13, 0.0), (0.13, 0.065), (0.02, 0.075))], 0.011, TRIM, 'head', n=11, sides=5) for s in (1, -1)]
 def fullplate(m, pid, rim, sole=None): bracers(m, pid, rim, 0.0, 0.05); greaves(m, sole or pid, rim); [m.cuff(f'upperleg.{x}', 0.25, 0.9, 0.03, 0.03, pid, th=0.025) for s, x in SIDES]

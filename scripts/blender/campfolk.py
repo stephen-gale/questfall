@@ -20,17 +20,7 @@ def man(name, race, fig, wear, body=(None, None, None, None), hairs=None, skin=N
 
 
 # ---- What they wear, besides cityfolk.py's ----
-def cowl(m, pid, peak=0.1, rim=None):      # a close hood coming to a point over the brow, its cape lying round the shoulders
-    hp = m.hp; Z = [-0.24, -0.16, -0.07, 0.02, 0.09, 0.145, 0.19, 0.225, 0.25]; R = [0.222, 0.212, 0.204, 0.2, 0.193, 0.176, 0.14, 0.09, 0.02]; O = [0.62, 0.78, 0.86, 0.84, 0.72, 0.5, 0.2, 0.02, 0.0]; n = 17; vs = []; g = []
-    for k in (1.0, 0.86):      # cloth of some thickness, its mouth an arch come to a point
-        for z, r, o in zip(Z, R, O):
-            for i in range(n):
-                a = o + (math.tau - 2 * o) * i / (n - 1); e = max(0, 1 - min(i, n - 1 - i) / 2.2); f = max(0, math.cos(a)); lip = peak * f ** 6 * ss(0.08, 0.2, z) * ss(0.262, 0.225, z)
-                vs.append(hp(r * k * math.sin(a), 0.045 - r * k * 1.02 * math.cos(a) - 0.035 * e * (z < 0.2) - lip, z - 0.45 * lip + (0.012 if k == 1 else 0))); g.append(0.75 + 0.25 * e if k == 1 else 0.0)
-    h = len(Z); N_ = h * n; fs = [(q * n + i, q * n + i + 1, q * n + n + i + 1, q * n + n + i) for q in range(h - 1) for i in range(n - 1)]; fs += [tuple(v + N_ for v in f[::-1]) for f in fs]
-    fs += [f for q in range(h - 1) for a, c_ in ((q * n, 1), (q * n + n - 1, -1)) for f in ((a, a + n, a + n + N_, a + N_)[::c_],)]; m.bits.add([V(v) for v in vs], fs, pid, g, 'head')
-    lathe(m, m.HD + V((0, 0.03, -0.12)), V((0, -0.1, 1)), [(0, 0.27), (0.05, 0.26), (0.12, 0.2), (0.17, 0.165), (0.17, 0.14)], pid, 'chest', 18)
-    if rim: lathe(m, m.HD + V((0, 0.03, -0.13)), V((0, -0.1, 1)), [(0, 0.262), (-0.01, 0.285), (0.03, 0.285), (0.035, 0.262)], rim, 'chest', 18)
+cowl = D.closehood
 def combed(m, L, n=11, front=True):      # long hair swept straight back off the brow and lying down his back and neck
     mane(m, L, 0.075, n=n, a0=1.05, cap=(0.133, 0.145, 0.13)); hp = m.hp; [m.tg(hp(0.13 * s, -0.05 + 0.05 * j, 0.03), (0.06 * s, -0.05, -1), L * (0.95 - 0.1 * j), 0.055, HAIR, part=m.hair, flat=0.5, rings=7, bend=V((0, 0, -1)), bendk=0.4) for s in (1, -1) for j in ((0, 1) if front else (1,))]; [m.tg(hp(0.03 * j, -0.11, 0.155 - 0.004 * j * j), (0.12 * j, 0.6, 0.75), 0.22, 0.055, HAIR, part=m.hair, flat=0.5, rings=6, bend=V((0.1 * j, 0.6, -1)), bendk=1.5) for j in (-2.4, -1.2, 0, 1.2, 2.4)]
 def witchhat(m, pid, band, brim=0.31, tall=0.32):      # a wide brim, a tall crown bent at its point

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { expect, test } from 'vitest';
-import { buildOf, shape, type Build } from './physique';
+import { buildOf, settle, shape, type Build } from './physique';
 
 /** The rig's own hips, trunk, arm and leg, with a skin of its own bones. */
 function rig() {
@@ -36,4 +36,16 @@ test('the hips keep to the legs in a move', () => {
   shape(scene, [clip], b);
   expect(clip.tracks[0].values[1]).toBeCloseTo(scene.getObjectByName('hips')!.position.y, 5);
   expect(scene.userData.hips).toBeGreaterThan(1.2);
+});
+
+test("a boss's shoulder plates stay by his shoulder on a broad race's chest, and what hangs from his belt by his legs (Steve 2026-12-28, of Mokra)", () => {
+  for (const race of ['orc', 'dwarf', 'tauren', 'draenei', 'human']) {
+    const { scene, bones } = rig(), skin = scene.children.find(o => (o as THREE.SkinnedMesh).isSkinnedMesh) as THREE.SkinnedMesh, b = buildOf(race, false), hip = 0.52;
+    const at = [[0.5, 1.25, 0, 2], [0.1, hip - 0.25, 0.5, 0]]; // (a plate's edge on the chest; a panel's foot on the hips)
+    skin.geometry.setAttribute('position', new THREE.Float32BufferAttribute(at.flatMap(a => a.slice(0, 3)), 3)); skin.geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(at.flatMap(a => [a[3], 0, 0, 0]), 4)); skin.geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(at.flatMap(() => [1, 0, 0, 0]), 4));
+    settle(scene, b); shape(scene, [], b); scene.updateMatrixWorld(true);
+    const now = at.map((_, i) => skin.applyBoneTransform(i, new THREE.Vector3().fromBufferAttribute(skin.geometry.getAttribute('position'), i))), arm = bones[4].getWorldPosition(new THREE.Vector3());
+    expect(now[0].x - arm.x, race).toBeLessThan(0.5 - 0.21 + 0.12);
+    expect(now[1].z, race).toBeLessThan(0.45);
+  }
 });

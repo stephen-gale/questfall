@@ -95,6 +95,48 @@ export function shape(scene: THREE.Object3D, clips: THREE.AnimationClip[], b: Bu
   }
   scene.userData.hips = k;
 }
+/** Where a mesh's points stand by one of its bones, in the figure's own frame (`root`, its inverse). */
+function rest(sk: THREE.SkinnedMesh, n: number, root: THREE.Matrix4, out: THREE.Matrix4) { return out.copy(root).multiply(sk.skeleton.bones[n].matrixWorld).multiply(sk.skeleton.boneInverses[n]).multiply(sk.bindMatrix); }
+/** What a boss, mob or townsman wears over a player's body, before it's drawn to its build (Steve 2026-12-28, of Mokra: "shoulders looks far away"). Most of it
+ *  hangs on his chest and hips, so an orc's broad chest carried his shoulder plates half as far out again as they were made, and the panels made to
+ *  clear KayKit's round belly stood out before his thighs like boards. Here his plates are kept by his neck and his arms, and what hangs from his belt by his legs. */
+export function settle(scene: THREE.Object3D, b: Build) {
+  scene.updateMatrixWorld(true);
+  const done = new Set<THREE.BufferGeometry>(), m = new THREE.Matrix4(), back = new THREE.Matrix4(), p = new THREE.Vector3(), root = scene.matrixWorld.clone().invert();
+  const arm = scene.getObjectByName('upperarml'), leg = scene.getObjectByName('upperlegl');
+  if (!arm || !leg) return;
+  const at = scene.worldToLocal(arm.getWorldPosition(new THREE.Vector3())), hip = scene.worldToLocal(leg.getWorldPosition(new THREE.Vector3())).y;
+  const share = THREE.MathUtils.clamp((b.chest - 1.2) * 3, 0.3, SNUG.plates), broad = share / b.chest + 1 - share, deep = share / b.deep + 1 - share; // (of what the chest will make of it, the share that's taken off beforehand)
+  scene.traverse(o => {
+    const sk = o as THREE.SkinnedMesh, g = sk.geometry;
+    if (!sk.isSkinnedMesh || done.has(g)) return;
+    done.add(g);
+    const pos = g.attributes.position, idx = g.attributes.skinIndex, wt = g.attributes.skinWeight, hips = sk.skeleton.bones.findIndex(x => x.name === 'hips');
+    if (hips >= 0) rest(sk, hips, root, m);
+    const gowned = (() => { for (let i = 0; i < pos.count; i++) { let w = 0; for (let k = 0; k < 4; k++) if (idx.getComponent(i, k) === hips) w += wt.getComponent(i, k); if (w > 0.1 && p.fromBufferAttribute(pos, i).applyMatrix4(m).y < hip - 0.25 && Math.abs(p.x) > 0.32) return true; } return false; })(); // (a gown's own front already hangs clear of his legs)
+    for (const [n, name] of sk.skeleton.bones.map(x => x.name).entries()) {
+      if (!/^(chest|hips|upperleg[lr])$/.test(name)) continue;
+      rest(sk, n, root, m); back.copy(m).invert();
+      for (let i = 0; i < pos.count; i++) {
+        let w = 0; for (let k = 0; k < 4; k++) if (idx.getComponent(i, k) === n) w += wt.getComponent(i, k);
+        if (w < 0.98) continue;
+        p.fromBufferAttribute(pos, i).applyMatrix4(m);
+        if (name === 'chest') {
+          const up = THREE.MathUtils.smoothstep(p.y, at.y - 0.08, at.y + 0.08), far = Math.abs(p.x), neck = far * (1 + (broad - 1) * up), edge = at.x * (1 + (broad - 1) * up);
+          p.x = Math.sign(p.x) * (far > at.x ? edge + (far - at.x) * broad : neck); p.z = at.z + (p.z - at.z) * (1 + (deep - 1) * up);
+        } else if (p.y < hip && !gowned) {
+          const out = Math.abs(p.z) - SNUG.thigh; if (out <= 0) continue;
+          p.z = Math.sign(p.z) * (SNUG.thigh + out * (1 + (SNUG.hang - 1) * THREE.MathUtils.smoothstep(hip - p.y, 0, 0.1)));
+        } else continue;
+        p.applyMatrix4(back); pos.setXYZ(i, p.x, p.y, p.z);
+      }
+    }
+    pos.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere();
+  });
+}
+/** How close: `plates`, how much of a broad chest's push on the shoulder plates is taken off (an orc's or a dwarf's; less of a man's, whose own shoulders would come through them); `thigh`, how far before the hips his legs come (m), and `hang` the share kept of what stands out beyond. */
+const SNUG = { plates: 0.8, thigh: 0.27, hang: 0.4 };
+
 /** The skin alone, for a piece that's put on a figure already drawn to its build (tierSets.ts). */
 export function skin(scene: THREE.Object3D, b: Build) {
   const done = new Set<THREE.Matrix4>(), s = new THREE.Matrix4();

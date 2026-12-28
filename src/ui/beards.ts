@@ -8,12 +8,13 @@ import { coloursAt, headOf, maskOn, partsOf, toHead } from './faces';
 import { keepPaint } from './paint';
 
 /** `lip`: a moustache, and how far its ends hang by the mouth (m); `join`: it runs down into the beard; `chin`: half the chin's beard, in columns of the
- *  face (its mouth is 12); `cheeks`: along the jaw and up to the ears; `hang`: how far below the chin; `point`: how much it narrows to its end. */
-interface Style { lip?: number; join?: boolean; chin?: number; cheeks?: boolean; hang?: number; point?: number; thick?: number }
+ *  face (its mouth is 12); `cheeks`: along the jaw and up to the ears; `hang`: how far below the chin; `point`: how much it narrows to its end; `out`: how far it leans off his breast as it falls (a dwarf's stands out further than a man's). */
+interface Style { lip?: number; join?: boolean; chin?: number; cheeks?: boolean; hang?: number; point?: number; thick?: number; out?: number }
 export const STYLES = {
   full: { lip: 0.05, join: true, chin: 15, cheeks: true, hang: 0.06, point: 0.25 },
   long: { lip: 0.07, join: true, chin: 15, cheeks: true, hang: 0.22, point: 0.5, thick: 1.15 },
-  dwarf: { lip: 0.1, join: true, chin: 15, cheeks: true, hang: 0.42, point: 0.12, thick: 1.5 },
+  dwarf: { lip: 0.1, join: true, chin: 15, cheeks: true, hang: 0.44, point: 0.12, thick: 1.5, out: 0.42 },
+  belt: { lip: 0.13, join: true, chin: 15, cheeks: true, hang: 0.72, point: 0.3, thick: 1.6, out: 0.46 },
   goatee: { lip: 0.05, join: true, chin: 13, hang: 0.06, point: 0.45 },
   moustache: { lip: 0.05 },
   droop: { lip: 0.15, chin: 5, hang: 0.05, point: 0.6 },
@@ -30,7 +31,7 @@ export const BEARDS: Record<string, Beard | [Beard, number]> = {
   folk_faranell_deathless: 'point', folk_khadgar_human: ['long', 0xe0dedc], folk_rhonin_human: 'goatee', folk_vargoth_human: 'full',
   cobrahn: 'droop', pythas: 'goatee', serpentis: 'long', silverlaine: ['goatee', 0xb4aca4], springvale: 'full', lorgusjett: 'goatee', loksey: ['moustache', 0x6a3c1c], mograine: 'full', krastinov: 'goatee', alexei: 'goatee', willey: ['moustache', 0x3a2820], galford: 'full', skarloc: 'full',
   dalronn: 'long', urom: 'full', eadric: ['moustache', 0x9a968e], alerius: 'full', krick: 'full',
-  stoutbeard: 'dwarf', grebmar: 'dwarf', stilgiss: 'dwarf', fineous: 'dwarf', angerforge: 'dwarf', argelmach: 'dwarf', hurley: 'dwarf', doomrel: 'dwarf',
+  stoutbeard: 'belt', galgann: 'full', deepfury: 'belt', grebmar: 'dwarf', stilgiss: 'dwarf', fineous: 'dwarf', angerforge: 'dwarf', argelmach: 'dwarf', hurley: 'belt', doomrel: 'dwarf',
 };
 
 /** Bald men with a fringe of hair round the back, which hung in the air beside the head. */
@@ -134,7 +135,7 @@ function grown(grid: { rows: number; cols: number; points: Float32Array; normals
     const x = c - mid, m = inside(x, v, i), full = Math.min(1, Math.max(0, m / 0.028)), lock = Math.abs(Math.sin(x * 0.62 + 0.5 * Math.sin(v * 0.5 + x * 0.3))), up = m < 0 ? -0.012 : T * Math.sqrt(1 - (1 - full) ** 2) * (0.72 + 0.28 * lock) - 0.003;
     point(points, c, v, p); point(normals, c, v, n).normalize(); p.addScaledVector(n, up);
     const h = s.hang ? smooth(deep(33.5), chin, down[i]) * (1 - smooth(chin + 0.01, deep(43), down[i])) * full : 0;
-    if (h) { const out = Math.min(1, Math.abs(x) / Math.max(1, reach)), L = s.hang! * (1 - 0.65 * out * out) * (0.72 + 0.28 * lock) + 0.02; p.y -= L * h; p.z += L * h * 0.22; p.x *= 1 - (s.point ?? 0) * h ** 1.5; }
+    if (h) { const out = Math.min(1, Math.abs(x) / Math.max(1, reach)), L = s.hang! * (1 - 0.65 * out * out) * (0.72 + 0.28 * lock) + 0.02; p.y -= L * h; p.z += L * h * (s.out ?? 0.22); p.x *= 1 - (s.point ?? 0) * h ** 1.5; }
     pos.push(p.x, p.y, p.z); uv.push(c * wide / 0.2, (down[i] + (h ? s.hang! * h : 0)) / 0.3); inOf.push(m);
   } });
   for (let r = 0; r < V.length - 1; r++) for (let c = 0; c < cols - 1; c++) { const a = r * cols + c, b = a + 1, d = a + cols, e = d + 1; if (Math.max(inOf[a], inOf[b], inOf[d], inOf[e]) <= 0) continue; if (c < mid) index.push(a, d, e, a, e, b); else index.push(a, d, b, b, d, e); }

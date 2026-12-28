@@ -9,7 +9,7 @@
 export const WEARS: Record<string, string[]> = {
   knight: ['mastrogonde', 'enslavedservant', 'forgottenpeasant', 'deckhand', 'kirinvar', 'wyrmculthewer', 'tirisfalfarmer', 'deserter', 'dalaranworker', 'apothecary', 'falconer', 'dalronn', 'urom', 'eadric', 'alerius', 'bronjahm', 'zalaphil', 'spellscribe', 'azshir', 'deathsworn', 'forresten', 'minerjohnson', 'krastinov', 'alexei', 'willey', 'malor', 'galford', 'maleki', 'vishas', 'loksey', 'mograine', 'silverlaine', 'springvale', 'lorgusjett', 'dextren', 'fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletminer', 'scarletpeasant', 'valroth', 'guardhuman', 'bowhuman', 'arugal', 'bandit', 'banditmage', 'buccaneer', 'caliph', 'crusader', 'cultzealot', 'doane', 'durnholde', 'footpad', 'herod', 'inquisitor', 'lichking', 'naxcult', 'nothh', 'phantomman', 'razuvius', 'romullo', 'shadearan', 'thredd', 'trialknight', 'vancleeve', 'woodbandit', 'lieutenantdrake', 'skarloc'],
   knight_bloodelf: ['convertedelf', 'lorthander', 'guardhighelf', 'bloodelf', 'bloodknight', 'champpaladin', 'demonhunter', 'gathios', 'kaelthas', 'leotheras', 'pathaleon', 'sanguinar', 'tactician', 'telonicus', 'thaladred', 'valanar', 'veras', 'zerevor', 'darkhan', 'selin', 'freywinn'],
-  knight_deathless: ['scourgedfootman', 'unyieldingfootman', 'technician', 'visceri', 'falric', 'marduk', 'guarddeathless', 'gravewarden', 'deathknight', 'deathstalker', 'duskdoomsayer', 'gandling', 'heigann', 'helculer', 'marwyn', 'moroess', 'nathanos', 'plaguebrewer', 'putricide', 'teron'],
+  knight_deathless: ['fairbanks', 'scourgedfootman', 'unyieldingfootman', 'technician', 'visceri', 'falric', 'marduk', 'guarddeathless', 'gravewarden', 'deathknight', 'deathstalker', 'duskdoomsayer', 'gandling', 'heigann', 'helculer', 'marwyn', 'moroess', 'nathanos', 'plaguebrewer', 'putricide', 'teron'],
   knight_draenei: ['colosos', 'jurim', 'auchenai', 'maladaar'],
   knight_dwarf: ['stoutbeard', 'bruegal', 'darkironambassador', 'grebmar', 'stilgiss', 'fineous', 'angerforge', 'argelmach', 'hurley', 'doomrel', 'galgann', 'deepfury', 'guarddwarf', 'gundwarf', 'firebinder', 'irondwarf', 'ironguard', 'ironrunner', 'sjonnir', 'thaurisson'],
   knight_gnome: ['leprousservant', 'ambrose', 'krick', 'guardgnome', 'gnome', 'plaguegnome', 'sparkwright'],
@@ -20,7 +20,7 @@ export const WEARS: Record<string, string[]> = {
   knight_goblin: ['ribbly', 'plugger', 'greenskin'],
   mage: ['felcorrupter', 'telestra', 'paletress', 'jandice', 'illucia', 'gerstahn', 'scarletmedic', 'magus', 'argentpriest', 'cultadherent', 'faerlinna', 'julianne', 'necromancer', 'oldcrone', 'shadowmage', 'whitemane'],
   mage_bloodelf: ['surveyor', 'eressea', 'sepethrea', 'lethtendris', 'malicia', 'bowhighelf', 'bloodelfcaster', 'capernian', 'darkmage', 'malande', 'solarian'],
-  mage_deathless: ['fairbanks', 'champpriest'],
+  mage_deathless: ['champpriest'],
   mage_draenei: ['auchenaipriest'],
   mage_nightelf: ['nightelfdruid'],
   mage_orc: ['nagrandspirit', 'hellchanneler', 'hellwarder', 'pactwarlock'],

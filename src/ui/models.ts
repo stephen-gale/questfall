@@ -9,14 +9,14 @@ import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { modelLoader } from './gltf';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { bearded } from './beards';
-import { complexion, meld, wearMask } from './faces';
+import { BURNING, complexion, meld, wearMask } from './faces';
 import { tessellateScene } from './tessellate';
 import { figureHeights, paintFigure } from './paint';
 import { asset } from './asset';
 import { loadMoves, moveOf } from './moves';
 import { joinParts } from './bodies';
 import { WEARS } from './kin';
-import { buildOf, heroOf, shape, type Build } from './physique';
+import { buildOf, heroOf, settle, shape, type Build } from './physique';
 
 /** The companions with bodies of their own (scripts/blender/babies.py, frosty.py). */
 type BabyKey = `baby_${'pig' | 'cub' | 'corepup' | 'hatchling' | 'toothy' | 'bananas' | 'oozeling' | 'frosty'}`;
@@ -352,9 +352,9 @@ const faced = (k: ModelKey, g: GLTF) => {
   if (/_(broken|naaru)$|_jonathan_/.test(k)) return Promise.resolve(); // (no player's figure)
   if (dress) return dress === 'ebon' ? wearMask(g.scene, people) : wearMask(g.scene, people, WOMAN.test(dress), true);
   const body = BODY.get(k), h = heroOf(body ?? k);
-  return h ? wearMask(g.scene, h.race, h.woman, !!body) : Promise.resolve();
+  return h ? wearMask(g.scene, h.race, h.woman, !!body, BURNING[k]) : Promise.resolve();
 };
-const build = (k: ModelKey, g: GLTF) => { const b = builtAs(k); if (b) shape(g.scene, g.animations, b); };
+const build = (k: ModelKey, g: GLTF) => { const b = builtAs(k); if (b && BODY.has(k)) settle(g.scene, b); if (b) shape(g.scene, g.animations, b); };
 
 /** Every model's GLB, loaded once (and its tinted copies made once their source and atlas are in). */
 const gltfLoader = modelLoader();

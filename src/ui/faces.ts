@@ -38,9 +38,14 @@ function fetchMask(race: string, woman: boolean): Promise<Mask | null> {
   return p;
 }
 
+/** Mobs and bosses whose eyes burn in WoW's picture of them where their race's don't: the Dark Irons' and Blackrock's red. */
+export const BURNING: Record<string, number> = {
+  ...Object.fromEntries('deepfury galgann grebmar stilgiss fineous angerforge argelmach hurley doomrel gorosh goraluk rend zigris targorr ironguard firebinder gundwarf darkironambassador thaurisson'.split(' ').map(k => [k, 0xff3010])),
+  krick: 0x50e8ff,
+};
 /** Give a just-loaded figure of this race its face. Call before the model's painted, joined or drawn to its build. `far`: a townsman,
- *  a mob or a boss, never seen as close as a hero is on the character screen, so a quarter of the triangles do. */
-export async function wearMask(scene: THREE.Object3D, race = 'human', woman = false, far = false) {
+ *  a mob or a boss, never seen as close as a hero is on the character screen, so a quarter of the triangles do; `eyes`: what they burn with (BURNING). */
+export async function wearMask(scene: THREE.Object3D, race = 'human', woman = false, far = false, eyes?: number) {
   const kind = RACES[race]; if (!kind) return;
   const skins: THREE.SkinnedMesh[] = [];
   scene.traverse(o => { if ((o as THREE.SkinnedMesh).isSkinnedMesh) skins.push(o as THREE.SkinnedMesh); });
@@ -70,6 +75,7 @@ export async function wearMask(scene: THREE.Object3D, race = 'human', woman = fa
     mat.userData.face = { of: `${race}_${woman ? 'f' : 'm'}`, shine: !!kind.shine, skin: kind.skin, at: off[order[0]].at };
     const lit = parts.findIndex((_, i) => off[i].gone > 0 && shines(i));
     if (!own.length && lit >= 0) { mat.userData.face.shine = true; mat.userData.face.eyes = glowOf(parts[lit].material as THREE.MeshStandardMaterial, off[lit].at); }
+    if (eyes !== undefined) { mat.userData.face.shine = true; mat.userData.face.eyes = new THREE.Color().setHex(eyes).toArray(); }
     if (!own.length) complexion(mat, (on.material as THREE.MeshStandardMaterial).map);
     (own.length ? on : on.parent!).add(face);
   }

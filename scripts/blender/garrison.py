@@ -40,7 +40,7 @@ def tabard(m, pid, L=0.62, w=0.27):      # breast and back in cloth, a panel han
         N.panel(m.bits, [p + V((0, y * (0.04 + 0.1 * t), 0.03 - L * t)) for t in np.linspace(0, 1, 7)], w, 0.025, pid, 'hips', taper=-0.1)
 def pads(m, pid, rim, r=(0.2, 0.23, 0.12), rivets=True):      # two lames on each shoulder
     for s, x in SIDES:
-        u = bh(f'upperarm.{x}'); m.shell(s, x, (0.03, 0, 0.05), r, pid, 0.3, 0.6, bone='chest'); m.shell(s, x, (0.12, 0, -0.03), (r[0] * 0.88, r[1] * 0.9, r[2] * 0.75), pid, 0.65, 0.6)
+        u = bh(f'upperarm.{x}'); m.shell(s, x, (0.03, 0, 0.05), r, pid, 0.3, 0.6, bone='chest'); m.shell(s, x, (0.12, 0, -0.03), (r[0] * 0.88, r[1] * 0.9, r[2] * 0.75), pid, 0.65, 0.6, bone='chest')      # (hung on the arm, it turned its dark inside outwards on a broad race's shoulder)
         if rivets: [m.ball(u + V((0.13 * s, y, r[2] + 0.03 - abs(y) * 0.4)), 0.02, rim, 'chest', g=1, seg=8, rings=5) for y in (-0.12, 0, 0.12)]
 def limbs(m, pid, rim, leg=True):
     for s, x in SIDES:
