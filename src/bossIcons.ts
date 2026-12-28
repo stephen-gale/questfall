@@ -48,8 +48,8 @@ async function foe(name: string, turn = 0.35, own = false) { // (`own`: a Druid 
 Object.assign(window, { __foes: Object.keys(FOES), __foe: foe });
 
 /** Everyone on one body in a row beside whose it is, at the size the game draws them (`node scripts/kin.mjs sheet <dir>`). */
-async function row(body: ModelKey, ids: ModelKey[]) {
-  const W = 300 * (ids.length + 1), scene = new THREE.Scene(), step = 3.4, cam = new THREE.OrthographicCamera(); await request([body, ...ids]);
+async function row(body: ModelKey, ids: ModelKey[], step = 3.4) {
+  const W = 300 * (ids.length + 1), scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(); await request([body, ...ids]);
   scene.add(new THREE.HemisphereLight(0xdce6f4, 0x3a3024, 1.7)); const sun = new THREE.DirectionalLight(0xffe0b8, 2.8); sun.position.set(2, 3, 4); scene.add(sun);
   let far = 0, top = 0;
   [body, ...ids].forEach((k, i) => {

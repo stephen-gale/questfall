@@ -25,7 +25,7 @@ describe('the Lore Library', () => {
   });
   it('lists every place once, and every boss at his own', () => {
     expect(REGIONS.flatMap(r => r.zones).sort()).toEqual([...ZONES].sort());
-    expect(ZONES.flatMap(bossesIn).sort()).toEqual([...GUARDIAN_IDS].sort());
+    expect(ZONES.flatMap(k => bossesIn(k)).sort()).toEqual([...GUARDIAN_IDS].sort());
   });
   it('opens a place as you unlock it: a zone once visited, a dungeon once open at the Meeting Stone', () => {
     const [first, second] = ROAD;

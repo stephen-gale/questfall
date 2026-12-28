@@ -284,3 +284,96 @@ selin Selin's Font
 vexallus The Vault
 delrissa Delrissa's Garden
 last kaelthas
+@utgardekeep
+princekeleseth The Reavers' Hall
+skarvald Skarvald's Hall +-2,0
+dalronn Skarvald's Hall +4,0
+last ingvar
+@utgardepinnacle
+svala The Observance Hall
+gortok The Trophy Hall
+skadi The Raven's Watch
+last ymiron
+@nexus
+kolurg The Hall of Stasis
+stoutbeard The Hall of Stasis
+telestra Telestra's Circle
+anomalus The Anomaly's Nest
+ormorok Ormorok's Hollow
+last keristrasza
+@oculus
+drakos The Interrogator's Floor
+varos The Cloudstrider's Ring
+urom The Conjurers' Arc
+last eregos
+@azjolnerub
+krikthir The Gatewatcher's Bridge
+hadronox Hadronox's Lair
+last anubarak
+@ahnkahet
+nadox Nadox's Nursery
+princetaldaram The Befouled Terrace
+amanitar Amanitar's Hollow
+jedoga The Desecrated Altar
+last volazj
+@draktharon
+trollgore The Hall of Departure
+novos The Hall of Return
+kingdred The Raptor Pens
+last tharonja
+@violethold
+erekem The Arakkoa Cell
+moragg The West Tiers
+ichoron The Water Cell
+xevozz The Fallen Arch
+lavanthor The Guards' Post
+zuramat The Void Cell
+last cyanigosa
+@gundrak
+sladran The Den of Sseratus
+drakkaricolossus The Tomb of the Ancients
+eck Eck's Pool
+moorabi The Cave of Mam'toth
+last galdarah
+@hallsofstone
+krystallus Krystallus's Hollow
+maidengrief The Hall of Repose
+- Tribunal of Ages: an event, waves of iron dwarves while Brann works, with no boss in it
+last sjonnir
+@hallsoflightning
+bjarngrim The Unyielding Garrison
+volkhan Volkhan's Forge
+ionar The Terrestrial Watchtower
+last loken
+@culling
+meathook King's Square
+salramm Market Row
+epoch The Town Hall Steps
+corruptor The Slaughtered Square
+last malganis
+@trialchampion
+alerius The North-West Lists
+mokra The North-West Lists
+ambrose The South-West Lists
+eressea The South-West Lists
+colosos The South-East Lists
+runok The South-East Lists
+jaelyne The Champions' Gate
+zultore The Champions' Gate
+lana The Coliseum Floor +-10,0
+visceri The Coliseum Floor +-10,0
+eadric The Highlord's Stand
+paletress The Confessors' Ring
+last trialknight
+@forgeofsouls
+bronjahm Bronjahm's Isle
+last devourer
+@pitofsaron
+garfrost Garfrost's Forge
+ick Krick's Hollow
+krick Krick's Hollow +3,2
+last tyrannus
+@hallsofreflection
+falric Frostmourne's Hall
+- The Lich King: he can't be beaten here, only run from; he is Icecrown Citadel's last boss
+last marwyn

@@ -211,20 +211,27 @@ A boss leaves only what your class wears, and helms and shoulders only from leve
 | Kil'jaeden (Sunwell Plateau) | **Crown of Anasterian** (plate head), Cowl of Gul'dan (mail head), Cover of Ursol the Wise (leather head), Handguards of the Dawn (cloth hands) |
 | Ingvar the Plunderer (Utgarde Keep) | Staggering Legplates (plate legs), Plunderer's Helmet (mail head), Sharp-Barbed Leather Belt (leather waist), Breeches of the Caller (cloth legs) |
 | Keristrasza (The Nexus) | Flame-Bathed Steel Girdle (plate waist), Interwoven Scale Bracers (mail wrists), Crystal-Infused Tunic (leather chest), Gloves of Glistening Runes (cloth hands) |
-| Anub'arak (Azjol-Nerub) | Flamebeard's Bracers (plate wrists), Hollowed Mandible Legplates (mail legs), Spinneret Epaulets (leather shoulders), Sash of the Servant (cloth waist) |
+| Hadronox (Azjol-Nerub) | Hollowed Mandible Legplates (mail legs), Spinneret Epaulets (leather shoulders) |
+| Anub'arak (Azjol-Nerub) | Flamebeard's Bracers (plate wrists), Sash of the Servant (cloth waist) |
 | Herald Volazj (Ahn'kahet) | Greaves of Ancient Evil (plate feet), Fiery Obelisk Handguards (mail hands), Pyramid Embossed Belt (leather waist), Skirt of the Old Kingdom (cloth legs) |
-| The Prophet Tharon'ja (Drak'Tharon Keep) | **Breastplate of Undeath** (plate chest), Limb Regeneration Bracers (mail wrists), Leggings of the Winged Serpent (leather legs), Robes of Novos (cloth chest) |
-| Cyanigosa (The Violet Hold) | Bolstered Legplates (plate legs), Boots of the Portal Guardian (mail feet), Handguards of Rapid Pursuit (leather hands), Cyanigosa's Leggings (cloth legs) |
-| Gal'darah (Gundrak) | Horn-Tipped Gauntlets (plate hands), Grips of the Beast God (mail hands), Sash of Blood Removal (leather waist), Leggings of the Ruins Dweller (cloth legs) |
-| Sjonnir The Ironshaper (Halls of Stone) | **Sun-Emblazoned Chestplate** (plate chest), Hollow Geode Helm (mail head), Boots of the Whirling Mist (leather feet), Leggings of Burning Gleam (cloth legs) |
+| Novos the Summoner (Drak'Tharon Keep) | **Breastplate of Undeath** (plate chest), Robes of Novos (cloth chest) |
+| The Prophet Tharon'ja (Drak'Tharon Keep) | Limb Regeneration Bracers (mail wrists), Leggings of the Winged Serpent (leather legs) |
+| Ichoron (The Violet Hold) | Handguards of Rapid Pursuit (leather hands) |
+| Cyanigosa (The Violet Hold) | Bolstered Legplates (plate legs), Boots of the Portal Guardian (mail feet), Cyanigosa's Leggings (cloth legs) |
+| Eck the Ferocious (Gundrak) | Leggings of the Ruins Dweller (cloth legs) |
+| Gal'darah (Gundrak) | Horn-Tipped Gauntlets (plate hands), Grips of the Beast God (mail hands), Sash of Blood Removal (leather waist) |
+| Krystallus (Halls of Stone) | Hollow Geode Helm (mail head), Leggings of Burning Gleam (cloth legs) |
+| Sjonnir The Ironshaper (Halls of Stone) | **Sun-Emblazoned Chestplate** (plate chest), Boots of the Whirling Mist (leather feet) |
 | Loken (Halls of Lightning) | Fists of Loken (plate hands), Leather-Braced Chain Leggings (mail legs), Hood of the Furtive Assassin (leather head), Ornate Woolen Stola (cloth chest) |
 | Ley-Guardian Eregos (The Oculus) | Eregos' Ornamented Chestguard (plate chest), Headguard of Westrift (mail head), Mask of the Watcher (leather head), Vestments of the Scholar (cloth chest) |
 | Mal'Ganis (The Culling of Stratholme) | Discarded Silver Hand Spaulders (plate shoulders), Gauntlets of Dark Conversion (mail hands), Gloves of Northern Lordaeron (leather hands), Mantle of Deceit (cloth shoulders) |
 | King Ymiron (Utgarde Pinnacle) | Crown of Forgotten Kings (plate head), Sovereign's Belt (mail waist), Ceremonial Pyre Mantle (leather shoulders), Girdle of Bane (cloth waist) |
 | The Black Knight (Trial of the Champion) | Girdle of the Pallid Knight (plate waist), Leggings of the Bloodless Knight (mail legs), Shoulderpads of the Infamous Knave (leather shoulders), Handwraps of Surrendered Hope (cloth hands) |
-| Devourer of Souls (The Forge of Souls) | Brace Guards of the Starless Night (plate wrists), Soul Screaming Boots (mail feet), Robes of the Cheating Heart (leather chest), Mord'rethar Robes (cloth chest) |
+| Bronjahm (The Forge of Souls) | Robes of the Cheating Heart (leather chest) |
+| Devourer of Souls (The Forge of Souls) | Brace Guards of the Starless Night (plate wrists), Soul Screaming Boots (mail feet), Mord'rethar Robes (cloth chest) |
 | Scourgelord Tyrannus (Pit of Saron) | Scourgelord's Frigid Chestplate (plate chest), Gondria's Spectral Bracer (mail wrists), Shaggy Wyrmleather Leggings (leather legs), Palebone Robes (cloth chest) |
-| Marwyn (Halls of Reflection) | Chestpiece of High Treason (plate chest), Mitts of Burning Hail (mail hands), Carpal Tunnelers (leather hands), **Mantle of Tattered Feathers** (cloth shoulders) |
+| Falric (Halls of Reflection) | Chestpiece of High Treason (plate chest) |
+| Marwyn (Halls of Reflection) | Mitts of Burning Hail (mail hands), Carpal Tunnelers (leather hands), **Mantle of Tattered Feathers** (cloth shoulders) |
 | Sartharion (The Obsidian Sanctum) | Titan's Outlook (plate head), **Upstanding Spaulders** (mail shoulders), Leggings of the Honored (leather legs), The Sanctum's Flowing Vestments (cloth chest) |
 | Malygos (The Eye of Eternity) | Focusing Energy Epaulets (plate shoulders), **Blue Aspect Helm** (mail head), Footsteps of Malygos (leather feet), Gown of the Spell-Weaver (cloth chest) |
 | Flame Leviathan (Ulduar) | Iron Riveted War Helm (plate head), Firestrider Chestguard (mail chest), Handguards of Potent Cures (leather hands), Combustion Bracers (cloth wrists) |

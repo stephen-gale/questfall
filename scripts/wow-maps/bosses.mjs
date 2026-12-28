@@ -19,7 +19,7 @@ const zones = Object.keys(want).filter(k => !only.length || only.includes(k));
 for (const k of zones) { const [f, a, b] = entry(k); text[f] = text[f].slice(0, a) + text[f].slice(a, b).replace(/\n    bosses: .*/, '') + text[f].slice(b); }
 for (const f of FILES) writeFileSync(f, text[f]);
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true } });
-const { MAPS } = await vite.ssrLoadModule('/src/engine/maps/index.ts'), { zone, zoneSeed, standable, cellProps, CELL } = await vite.ssrLoadModule('/src/engine/world.ts'), { ENEMIES } = await vite.ssrLoadModule('/src/engine/tuning.ts');
+const { MAPS } = await vite.ssrLoadModule('/src/engine/maps/index.ts'), { zone, zoneSeed, standable, cellProps, CELL } = await vite.ssrLoadModule('/src/engine/world.ts'), { ENEMIES } = await vite.ssrLoadModule('/src/engine/tuning.ts'), { GUARDIANS } = await vite.ssrLoadModule('/src/engine/guardians.ts');
 /** Whether nothing solid is within r m of p (a big set piece reaches cells away from its own). */
 const clear = (seed, p, r) => { const cx = Math.floor(p.x / CELL), cz = Math.floor(p.z / CELL); for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) for (const q of cellProps(seed, cx + i, cz + j)) if (q.r > 0 && Math.hypot(q.x - p.x, q.z - p.z) < q.r + r) return false; return true; };
 for (const k of zones) {
@@ -31,11 +31,12 @@ for (const k of zones) {
     const r = (ENEMIES[id]?.radius ?? 1) + 1.2; let best = null;
     for (let i = 0; i <= 24 && !best; i++) for (let a = 0; a < Math.max(1, i * 4) && !best; a++) {
       const x = Math.round((px + Math.sin(a / Math.max(1, i * 4) * 6.283) * i * 0.5) * 2) / 2, y = Math.round((py + Math.cos(a / Math.max(1, i * 4) * 6.283) * i * 0.5) * 2) / 2, p = toWorld(x, y);
-      if (taken.some(q => Math.hypot(q.x - p.x, q.z - p.z) < APART) || Math.hypot(Z.flight.land.x - p.x, Z.flight.land.z - p.z) < 30) continue;
+      // (Two who fight for their sides may share a spot: nobody meets both.)
+      if (taken.some(q => !(q.fights && GUARDIANS[id].fights && q.fights !== GUARDIANS[id].fights) && Math.hypot(q.x - p.x, q.z - p.z) < APART) || Math.hypot(Z.flight.land.x - p.x, Z.flight.land.z - p.z) < 30) continue;
       if ([0, 1, 2, 3, 4, 5, 6, 7].every(n => standable(Z, { x: p.x + Math.sin(n * 0.785) * r, z: p.z + Math.cos(n * 0.785) * r })) && standable(Z, p) && clear(seed, p, r)) best = [x, y, p];
     }
     if (!best) throw new Error(`${k}: nowhere to stand ${id} by ${place}`);
-    taken.push(best[2]); out.push([id, best[0], best[1]]);
+    taken.push({ ...best[2], fights: GUARDIANS[id].fights }); out.push([id, best[0], best[1]]);
     if (Math.hypot(best[0] - px, best[1] - py) > 4) console.log(k, id, `stands ${Math.hypot(best[0] - px, best[1] - py).toFixed(1)} cells from the middle of ${place}`);
   }
   out.push([last, mx, my]);
@@ -45,7 +46,7 @@ for (const k of zones) {
 for (const f of FILES) writeFileSync(f, text[f]);
 // The list, for reading: every boss with the body he stands on, where, and what he does; and who's left out, and why.
 {
-  const { GUARDIANS } = await vite.ssrLoadModule('/src/engine/guardians.ts'), { ENEMY_NAMES } = await vite.ssrLoadModule('/src/engine/tuning.ts'), { BIOME_LABEL } = await vite.ssrLoadModule('/src/engine/names.ts');
+  const { ENEMY_NAMES } = await vite.ssrLoadModule('/src/engine/tuning.ts'), { BIOME_LABEL } = await vite.ssrLoadModule('/src/engine/names.ts');
   const DOC = 'docs/dungeon-bosses.md', MARK = '<!-- The list (scripts/wow-maps/bosses.mjs writes it) -->', rows = readFileSync('scripts/wow-maps/dungeonbosses.txt', 'utf8').split('\n@').slice(1).map(part => {
     const [k, ...lines] = part.trim().split('\n');
     return `### ${BIOME_LABEL[k]}\n\n| Boss | Stands on | Where | Moves |\n|---|---|---|---|\n${lines.filter(l => l && !l.startsWith('- ')).map(l => {
