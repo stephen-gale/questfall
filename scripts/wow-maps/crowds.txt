@@ -824,7 +824,7 @@
 + windserpent 9 Soulflayer | 1 100,59 102,56
 
 @ahnruins
-: anubisath borer frenzy grub obsidian qirajiwarrior scarab silithid silithidreaver silithidwasp swarmguard
+: anubisath frenzy grub obsidian ooze qirajiwarrior scarab silithid silithidreaver silithidwasp swarmguard
 = scarab 103 Silicate Feeder, Shrieker Scarab, Spitting Scarab
 = silithidwasp 50 Hive'Zara Wasp, Hive'Zara Stinger
 + frenzy 30 Canal Frenzy | 1 62,68 59,66 | 2 31,67 29,64
@@ -834,7 +834,7 @@
 = silithidreaver 18 Hive'Zara Sandstalker, Hive'Zara Soldier
 = obsidian 9 Obsidian Destroyer
 = anubisath 8 Anubisath Guardian
-+ borer 5 Flesh Hunter | 0 62,60 59,62
++ ooze 5 Flesh Hunter | 0 62,60 59,62
 - woodbandit 1 Colonel Zerran
 
 @ahntemple

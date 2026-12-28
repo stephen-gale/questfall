@@ -157,7 +157,7 @@ def xt():
 
 
 @form
-def compactbot():
+def compactbot(collect=False):      # (collect: the scrapyards' Collect-a-tron, scripts/blender/campbots.py: tall dark fins, a lamp on each shoulder, a hammer for a hand)
     m = bare('Compactbot', leg=1.7, sh=0.62, arm=1.45, w=1.2, wide=2.1, spine=1.0); HP, SP, CH, HD = m.HP, m.SP, m.CH, m.HD; z = CH.z; c = V((0, CH.y, 0))
     K.lathe(m.bits, c + V((0, 0, HP.z - 0.12)), V((0, 0, 1)), [(0, 0), (0, 0.2), (0.12, 0.42), (0.36, 0.6), (0.56, 0.64), (0.64, 0.58), (0.64, 0)], STEEL, 'chest', sides=12); drum(c + V((0, 0, HP.z + 0.44)), c + V((0, 0, HP.z + 0.52)), 0.67, 0.67, DARK, 'chest', 12); box(c + V((0, 0.05, z + 0.2)), (0.86, 0.74, 0.66), DARK, 'chest', 0.08, (0.8, 0.8)); [box(c + V((0, -0.36, z + 0.16 + 0.1 * i)), (0.5 - 0.05 * i, 0.12, 0.05), HULL, 'chest', 0.015) for i in range(3)]
     gon(c + V((0, -0.6, HP.z + 0.22)), (0, -1, -0.25), 0.19, 0.08, DARK, 'chest', 6, FIRE); drum(c + V((0, 0.05, z + 0.5)), c + V((0, 0.05, z + 0.72)), 0.2, 0.13, DARK, 'head', 8); box(c + V((0, -0.16, HP.z - 0.14)), (0.3, 0.3, 0.2), HULL, 'hips', 0.05)
@@ -166,10 +166,17 @@ def compactbot():
         ua, ue = seg('upperarm', x); la, le = seg('lowerarm', x); ha, he = seg('hand', x); D = V((s, 0, 0)); uo, lo, n = f'upperarm.{x}', f'lowerarm.{x}', f'hand.{x}'
         for i in range(2): m.ball(ua + V((0.02 * s + 0.12 * s * i, 0, 0.16 - 0.1 * i)), (0.32, 0.4, 0.28 - 0.03 * i), DARK if i else HULL, 'chest' if not i else uo, rot((0, 1, 0), 0.35 * s), 0.7, 10, 7)
         box(ua + V((0.12 * s, -0.36, -0.02)), (0.36, 0.16, 0.5), HULL, uo, 0.05, (1.25, 1)); drum(ua, la, 0.09, 0.09, STEEL, uo, 8); ball(la, 0.14, BRASS, lo); drum(la, le, 0.12, 0.15, STEEL, lo, 8); [drum(la.lerp(le, t), la.lerp(le, t + 0.1), 0.18, 0.18, HULL, lo, 8) for t in (0.2, 0.6)]
-        if s < 0: ball(he + D * 0.16, 0.32, STEEL, n, 12, 9); drum(he + D * 0.15, he + D * 0.22, 0.33, 0.33, DARK, n, 12); [spike(he + D * 0.16 + V((0.1 * s, math.cos(a) * 0.28, math.sin(a) * 0.28)), he + D * 0.2 + V((0.1 * s, math.cos(a) * 0.42, math.sin(a) * 0.42)), 0.06, HULL, n, 5) for a in [TAU * i / 6 for i in range(6)]]
+        if collect:
+            spike((0.32 * s, CH.y + 0.2, z + 0.5), (0.8 * s, CH.y + 0.34, z + 1.42), 0.27, DARK, 'chest', 4); drum((0.2 * s, CH.y + 0.3, z + 0.5), (0.22 * s, CH.y + 0.36, z + 1.0), 0.09, 0.1, PIPE, 'chest', 8, hollow=True); lamp(ua + V((0.2 * s, -0.38, 0.2)), (0.3 * s, -1, 0.15), 0.12, 'chest'); m.ball(ua + V((0.06 * s, -0.04, 0.27)), (0.36, 0.46, 0.2), HULL, 'chest', rot((0, 1, 0), 0.4 * s), 0.8, 9, 6); drum(l_ := la + D * 0.02, l_ + D * 0.1, 0.24, 0.24, STEEL, lo, 6)
+            if s < 0: drum(he + V((0, 0.34, 0)), he + V((0, -0.5, 0)), 0.33, 0.36, STEEL, n, 8, 0.12); drum(he + V((0, -0.5, 0)), he + V((0, -0.55, 0)), 0.3, 0.27, DARK, n, 8, 0.1); [drum(he + V((0, y_, 0)), he + V((0, y_ - 0.08, 0)), 0.38, 0.38, HULL, n, 8, 0.1) for y_ in (0.24, -0.36)]; box(he + D * -0.12, (0.3, 0.34, 0.34), HULL, n, 0.05)
+            else:
+                for j in range(3): a_ = TAU * j / 3; o_ = V((0, math.cos(a_), math.sin(a_))) * 0.12; drum(la + o_, he + D * 0.1 + o_, 0.085, 0.085, PIPE, lo, 7); [drum((la + o_).lerp(he + o_, t), (la + o_).lerp(he + o_, t + 0.05), 0.11, 0.11, DARK, lo, 7) for t in (0.2, 0.45, 0.7)]
+                drum(he, he + D * 0.16, 0.26, 0.3, STEEL, n, 8); [box(he + D * 0.3 + V((0, 0.2 * q, 0)), (0.36, 0.13, 0.26), HULL, n, 0.04, rot=Q4(V((0, 0, 1)), 0.25 * q * s)) for q in (-1, 1)]
+        elif s < 0: ball(he + D * 0.16, 0.32, STEEL, n, 12, 9); drum(he + D * 0.15, he + D * 0.22, 0.33, 0.33, DARK, n, 12); [spike(he + D * 0.16 + V((0.1 * s, math.cos(a) * 0.28, math.sin(a) * 0.28)), he + D * 0.2 + V((0.1 * s, math.cos(a) * 0.42, math.sin(a) * 0.42)), 0.06, HULL, n, 5) for a in [TAU * i / 6 for i in range(6)]]
         else: drum(he - D * 0.06, he + D * 0.34, 0.24, 0.22, STEEL, n, 8); drum(he + D * 0.34, he + D * 0.42, 0.27, 0.27, HULL, n, 8); [spike(he + D * 0.4 + V((0, math.cos(a), math.sin(a))) * 0.13, he + D * 0.78 + V((0, math.cos(a), math.sin(a))) * 0.05, 0.1, HULL, n, 5) for a in [TAU * i / 3 for i in range(3)]]
         u0, u1 = seg('upperleg', x); l0 = bh(f'lowerleg.{x}'); f = bh(f'foot.{x}'); g = f'lowerleg.{x}'; drum(u0, l0, 0.1, 0.1, DARK, f'upperleg.{x}', 8); drum(l0 - D * 0.17, l0 + D * 0.17, 0.14, 0.14, STEEL, g, 9); drum(l0, V((f.x, f.y, 0.3)), 0.1, 0.13, STEEL, g, 8)
         slab(m, [(f.x + a, b_) for a, b_ in ((-0.26, 0.0), (0.26, 0.0), (0.24, 0.24), (0.17, 0.38), (-0.17, 0.38), (-0.24, 0.24))], f.y - 0.42, f.y + 0.24, STEEL, f'foot.{x}', 0.84); [spike((f.x + 0.15 * q, f.y - 0.12, 0.34), (f.x + 0.3 * q, f.y - 0.1, 0.6), 0.14, HULL, g, 4) for q in (-1, 1)]; [ball((f.x + 0.11 * q, f.y - 0.42, 0.1), 0.035, DARK, f'foot.{x}', 6, 4) for q in (-1, 0, 1)]
+    if collect: return done(m, dict(hull=((74, 72, 42), (164, 160, 112), (236, 234, 190)), steel=((44, 48, 38), (108, 114, 94), (186, 192, 166)), lamp=(236, 250, 140), fire=(236, 236, 130)), k=0.9)
     base = dict(hull=((92, 74, 22), (186, 158, 66), (240, 222, 142)), steel=((52, 50, 46), (126, 122, 110), (200, 196, 178)), lamp=(255, 240, 140), fire=(255, 92, 50))
     done(m, base, dict(assault=dict(hull=((92, 26, 10), (212, 84, 26), (252, 164, 70)), steel=((60, 44, 32), (140, 104, 70), (212, 176, 128)), lamp=(170, 255, 90), fire=(170, 255, 90))), k=0.86)
 
@@ -189,17 +196,20 @@ def mechagnome():
 
 
 @form
-def arachnobot():
+def arachnobot(hull=None, C=None):      # (hull: draws another on the same six legs)
     J = {'f': ((0.34, -0.4, 0.92), (0.52, -0.95, 1.05), (0.8, -1.6, 0.0)), 'm': ((0.52, 0.05, 1.0), (1.35, -0.12, 1.42), (2.2, -0.45, 0.0)), 'b': ((0.42, 0.5, 1.0), (1.1, 0.95, 1.4), (1.7, 1.6, 0.0))}
     o = machine('arachnobot', [('hips', (0, 0, 1.0), (0, -0.5, 1.0), 'root'), ('driver', (0, 0.1, 1.75), (0, 0.1, 2.3), 'hips')] + [q for k, (a, b_, c) in J.items() for q in ((f'{k}up.*', a, b_, 'hips'), (f'{k}low.*', b_, c, f'{k}up.*'))]); H = 'hips'
-    K.lathe(o.bits, V((0, 0.05, 0.62)), V((0, 0, 1)), [(0, 0), (0, 0.34), (0.2, 0.6), (0.44, 0.68), (0.62, 0.62), (0.62, 0)], STEEL, H, sides=12); K.lathe(o.bits, V((0, 0.05, 1.18)), V((0, 0, 1)), [(0, 0), (0, 0.64), (0.3, 0.6), (0.58, 0.42), (0.66, 0.3), (0.66, 0)], HULL, H, sides=12); [drum((0, 0.05, zz), (0, 0.05, zz + 0.06), r, r, BRASS, H, 12) for zz, r in ((1.2, 0.68), (1.56, 0.55))]; [box((0, -0.5 + 0.06 * i, 1.32 + 0.11 * i), (0.5 - 0.05 * i, 0.12, 0.05), BRASS, H, 0.015) for i in range(3)]
-    gon((0, -0.62, 1.02), (0, -1, 0.05), 0.16, 0.1, STEEL, H, 6)
-    d = 'driver'; ball((0, 0.05, 1.98), (0.21, 0.19, 0.2), SKIN, d, 12, 9); box((0, -0.13, 1.9), (0.3, 0.1, 0.1), CLOTH, d, 0.03); drum((0, 0.06, 2.06), (0, 0.08, 2.52), 0.22, 0.17, STEEL, d, 10); drum((0, 0.08, 2.5), (0, 0.08, 2.62), 0.24, 0.24, HULL, d, 6)
+    if hull: hull()
+    else:
+        K.lathe(o.bits, V((0, 0.05, 0.62)), V((0, 0, 1)), [(0, 0), (0, 0.34), (0.2, 0.6), (0.44, 0.68), (0.62, 0.62), (0.62, 0)], STEEL, H, sides=12); K.lathe(o.bits, V((0, 0.05, 1.18)), V((0, 0, 1)), [(0, 0), (0, 0.64), (0.3, 0.6), (0.58, 0.42), (0.66, 0.3), (0.66, 0)], HULL, H, sides=12); [drum((0, 0.05, zz), (0, 0.05, zz + 0.06), r, r, BRASS, H, 12) for zz, r in ((1.2, 0.68), (1.56, 0.55))]; [box((0, -0.5 + 0.06 * i, 1.32 + 0.11 * i), (0.5 - 0.05 * i, 0.12, 0.05), BRASS, H, 0.015) for i in range(3)]
+        gon((0, -0.62, 1.02), (0, -1, 0.05), 0.16, 0.1, STEEL, H, 6)
+        d = 'driver'; ball((0, 0.05, 1.98), (0.21, 0.19, 0.2), SKIN, d, 12, 9); box((0, -0.13, 1.9), (0.3, 0.1, 0.1), CLOTH, d, 0.03); drum((0, 0.06, 2.06), (0, 0.08, 2.52), 0.22, 0.17, STEEL, d, 10); drum((0, 0.08, 2.5), (0, 0.08, 2.62), 0.24, 0.24, HULL, d, 6)
     for s in (1, -1):
-        lamp((0.36 * s, -0.42, 1.68), (0.08 * s, -1, 0.05), 0.12, H); ball((0.08 * s, -0.13, 2.02), 0.04, LAMP, d, g=1); drum((0.3 * s, 0.4, 1.5), (0.42 * s, 0.75, 1.95), 0.09, 0.11, PIPE, H, 9, hollow=True); x = 'L' if s > 0 else 'R'
+        if not hull: lamp((0.36 * s, -0.42, 1.68), (0.08 * s, -1, 0.05), 0.12, H); ball((0.08 * s, -0.13, 2.02), 0.04, LAMP, d, g=1); drum((0.3 * s, 0.4, 1.5), (0.42 * s, 0.75, 1.95), 0.09, 0.11, PIPE, H, 9, hollow=True)
+        x = 'L' if s > 0 else 'R'
         for k, (a, b_, c) in J.items():
             a, b_, c = (V((q[0] * s, q[1], q[2])) for q in (a, b_, c)); u, l = f'{k}up.{x}', f'{k}low.{x}'; out = V((b_.x - a.x, b_.y - a.y, 0)).normalized(); ball(a, 0.2, STEEL, H); drum(a, b_, 0.11, 0.1, DARK, u, 8); [drum(a.lerp(b_, t), a.lerp(b_, t + 0.12), 0.15, 0.15, STEEL, u, 8) for t in (0.25, 0.48)]
-            gon(b_ + V((0, -0.14, 0.0)) if k == 'm' else b_ + out * 0.12, (0, -1, 0.1) if k == 'm' else out, 0.27, 0.26, STEEL, l, 5, BRASS); e = b_.lerp(c, 0.45); drum(b_, e, 0.12, 0.15, PIPE, l, 8); [drum(b_.lerp(c, t), b_.lerp(c, t + 0.05), 0.17, 0.17, DARK, l, 8) for t in (0.2, 0.32)]; spike(e, c, 0.2, BRASS, l, 6)
+            gon(b_ + V((0, -0.14, 0.0)) if k == 'm' else b_ + out * 0.12, (0, -1, 0.1) if k == 'm' else out, 0.27, 0.26, STEEL, l, 5, TRIM if hull else BRASS); e = b_.lerp(c, 0.45); drum(b_, e, 0.12, 0.15, PIPE, l, 8); [drum(b_.lerp(c, t), b_.lerp(c, t + 0.05), 0.17, 0.17, DARK, l, 8) for t in (0.2, 0.32)]; spike(e, c, 0.2, BRASS, l, 6)
     def legs(fn): return {f'{k}{q}.{x}': (r, None) for i, k in enumerate('fmb') for x, X in (('L', 1), ('R', -1)) for q, r in zip(('up', 'low'), fn(i, X))}
     idle = lambda t: merge({'hips': ([rt(X_, 1 * Sn(t))], (0, 0, 0.04 * Sn(t))), 'driver': ([rt(Z_, 16 * Sn(t))], None)}, legs(lambda i, X: [[rt(Y_, X * 2.5 * Sn(t))], []]))
     def run(t):
@@ -208,6 +218,7 @@ def arachnobot():
     def bite(t): w = sm(t / 0.42) * (1 - sm((t - 0.45) / 0.1)); h = sm((t - 0.45) / 0.1) * (1 - sm((t - 0.65) / 0.35)); return merge(legs(lambda i, X: [[rt(X_, -44 * w + 6 * h)], [rt(X_, 26 * w - 6 * h)]] if i == 0 else [[rt(X_, 9 * w - 3 * h)], []]), {'hips': ([rt(X_, -15 * w + 7 * h)], (0, 0.12 * w - 0.32 * h, 0.16 * w - 0.06 * h)), 'driver': ([rt(X_, -10 * w + 16 * h)], None)})
     hit = lambda t: (lambda e: merge({'hips': ([rt(X_, -8 * e), rt(Z_, 6 * e)], (0, 0.14 * e, -0.05 * e)), 'driver': ([rt(X_, 20 * e)], None)}, legs(lambda i, X: [[rt(Y_, -X * 6 * e)], []])))(math.sin(math.pi * sm(t)))
     def death(t): k = sm(t / 0.5); q = math.exp(-5 * max(0, t - 0.45)) * math.sin(max(0, t - 0.45) * 30) * (t > 0.45); return merge(legs(lambda i, X: [[rt(Y_, -X * 32 * k)], [rt(Y_, -X * 26 * k)]]), {'hips': ([rt(X_, 5 * k), rt(Y_, 6 * k + 3 * q)], (0, 0, -0.56 * k + 0.05 * q)), 'driver': ([rt(X_, 52 * k), rt(Y_, 14 * k)], None)})
+    if hull: return built(o, C, (idle, run, bite, hit, death), k=0.88)
     built(o, dict(hull=((104, 46, 14), (206, 132, 40), (252, 214, 110)), steel=((62, 66, 68), (146, 152, 150), (218, 222, 214)), lamp=(255, 246, 150), trim=((110, 82, 20), (212, 178, 60), (255, 236, 140))), (idle, run, bite, hit, death), dict(blue=dict(hull=((58, 62, 70), (150, 156, 164), (232, 236, 236)), steel=((30, 52, 92), (74, 116, 172), (156, 194, 228)), lamp=(255, 236, 140), trim=((90, 80, 60), (170, 156, 124), (226, 216, 186)))), k=0.86)
 
 

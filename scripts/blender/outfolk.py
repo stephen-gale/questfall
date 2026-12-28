@@ -129,7 +129,7 @@ def ethereal(mage, prince=False):
     m.paint(FORM, paint, glow=[1, LEGS, HEAD, GLOW], strength=0.55)
 
 
-def broken(seer, robe=False):
+def broken(seer, robe=False, drudge=False):      # (drudge: a naga's slave, bare to the waist: a leather collar, great banded bracers, short breeches)
     m = stand('broken', 'Broken')
     def sculpt(hb):
         hb(0, 0.03, 0.05, 0.165, 0.95, 1.1, 1.05); hb(0, -0.06, -0.08, 0.12, 1.0, 1.0, 1.0); hb(0, -0.18, 0.0, 0.03, 0.9, 1, 1.8); hb(0, -0.12, 0.15, 0.09, 1.1, 0.7, 1.2)
@@ -146,6 +146,10 @@ def broken(seer, robe=False):
         f = bh(f'foot.{x}')
         for t in (1, -1): m.ball((f.x + 0.052 * t, f.y - 0.2, 0.06), (0.062, 0.13, 0.075), CLAW, f'toes.{x}', g=0.5, seg=9, rings=6)
         if robe: m.cuff(f'upperarm.{x}', 0.05, 1.0, 0.04, 0.06, FUR); m.cuff(f'lowerarm.{x}', -0.05, 0.9, 0.05, 0.15, FUR); c, d, r_ = m.on(f'lowerarm.{x}', 0.88); ring(m.bits, c, d, r_ + 0.13, 0.07, 0.025, METAL, f'lowerarm.{x}')
+        elif drudge:
+            m.cuff(f'lowerarm.{x}', 0.3, 1.0, 0.035, 0.085, LEATHER, th=0.03, sides=14)
+            for t, o_ in ((0.32, 0.05), (0.62, 0.075), (0.97, 0.105)): c, d, r_ = m.on(f'lowerarm.{x}', t); ring(m.bits, c, d, r_ + o_, 0.05, 0.022, METAL, f'lowerarm.{x}', sides=14); [m.ball(c + V((0, math.cos(a), math.sin(a))) * (r_ + o_ + 0.02), 0.018, FIN, f'lowerarm.{x}', seg=5, rings=4) for a in np.linspace(0, 5.5, 7)] if t != 0.62 else None
+            m.cuff(f'upperleg.{x}', 0.05, 0.6, 0.02, 0.025, FUR, sides=14); c, d, r_ = m.on(f'upperleg.{x}', 0.6); ring(m.bits, c, d, r_ + 0.03, 0.045, 0.02, METAL, f'upperleg.{x}', sides=14); m.cuff(f'lowerleg.{x}', 0.3, 0.95, 0.03, 0.045, FUR, sides=13); c, d, r_ = m.on(f'lowerleg.{x}', 0.3); ring(m.bits, c, d, r_ + 0.03, 0.05, 0.02, METAL, f'lowerleg.{x}', sides=13)
         elif seer:
             for t in (0.25, 0.45, 0.65, 0.85): c, d, r = m.on(f'lowerarm.{x}', t); ring(m.bits, c, d + V((0, 0.12, 0.1)), r - 0.008, 0.055, 0.02, LEATHER, f'lowerarm.{x}')
             m.cuff(f'upperarm.{x}', 0.5, 0.66, 0.018, 0.018, METAL)
@@ -153,7 +157,7 @@ def broken(seer, robe=False):
             m.cuff(f'lowerarm.{x}', 0.12, 0.98, 0.07, 0.035, METAL, wob=lambda a, t: 1 + (0.06 if t in (0, 1, 4) else 0) * math.sin(a * 3)); m.cuff(f'lowerarm.{x}', 0.05, 0.2, 0.1, 0.085, BONE)
             m.cuff(f'lowerleg.{x}', 0.1, 0.8, 0.06, 0.03, METAL); m.ball(bh(f'lowerleg.{x}') + V((0, -0.17, 0.0)), (0.09, 0.06, 0.12), METAL, f'lowerleg.{x}', g=0.9)
             m.cuff(f'upperleg.{x}', 0.35, 0.85, 0.03, 0.03, LEATHER)
-    m.belt(0.1, 0.11, METAL if robe else LEATHER, th=0.045); f = m.front(0, m.HP.z + 0.1) or m.HP; m.ball(f + V((0, -0.05, 0)), (0.085, 0.035, 0.07), METAL, 'hips', g=0.9)
+    m.belt(0.1, 0.11, METAL if robe or drudge else LEATHER, th=0.045); f = m.front(0, m.HP.z + 0.1) or m.HP; drudge or m.ball(f + V((0, -0.05, 0)), (0.085, 0.035, 0.07), METAL, 'hips', g=0.9)
     if robe: m.skirt(m.HP.z + 0.12, 0.42, 0.31, 0.44, FUR, wave=0.04, folds=8, rows=5, gap=0.55)
     if seer:
         m.skirt(m.HP.z + 0.1, 0.12 if robe else bh('lowerleg.l').z - 0.02, 0.27, 0.38, CLOTH, wave=0.09, folds=6, rows=4)
@@ -166,18 +170,25 @@ def broken(seer, robe=False):
         d = hl(0, 1, 0) - hl(0, 0, 0)
         for k in range(0 if robe else 3): a = math.tau * k / 3; tg(hl(0.02 * math.cos(a), 0.95, 0.02 * math.sin(a)), d * 0.6 + (hl(math.cos(a), 0, math.sin(a)) - hl(0, 0, 0)), 0.36, 0.036, BONE, 'hand.r', bend=d, bendk=2.0)
         for k, (L, w, q) in enumerate(() if robe else ((0.34, 0.06, 0), (0.22, 0.045, 0.3), (0.2, 0.04, -0.3))): tg(hl(0.05 * q, 1.02, 0.03 * k), d + (hl(q, 0, 0.2 * k) - hl(0, 0, 0)), L, w, GLOW, 'hand.r', sides=5, rings=4, profile=lambda t: 0.8 + 0.5 * t - 1.25 * t ** 2.5)
+    elif drudge:      # the collar: stiff leather lying on the shoulders, its front cut to a point, a dark edge to it
+        for s in (1, -1): p_ = m.front(0.1 * s, m.CH.z + 0.1) or m.CH; m.ball(p_ + V((0, -0.03, 0)), 0.02, METAL, 'chest')
     else:
         for sgn in (1, -1): N.panel(m.bits, [V((0, 0, 0)) + (m.front(0.0, z) if sgn > 0 else (K.hit(m.btree, V((0, 4, z)), V((0, -1, 0)))[0] or V((0, 0.2, z)))) + V((0.0, -0.02 * sgn, 0)) for z in (m.CH.z + 0.12, m.CH.z - 0.08, m.SP.z + 0.1, m.SP.z)], 0.055, 0.012, LEATHER, ['chest', 'chest', 'spine', 'spine'])
         for s, x in SIDES: m.shell(s, x, (0.02, 0, 0.05), (0.25, 0.27, 0.15), METAL, 0.35, 0.85); m.shell(s, x, (0.15, 0, 0.0), (0.2, 0.24, 0.13), METAL, 0.8, 0.55)
         hl = m.staff(-0.22, 0.42, 0.03, LEATHER); m.blade(hl, [(-0.05, 0.1, 0.3), (-0.05, 0.25, 0.36), (-0.03, 0.2, 0.5), (-0.03, 0.27, 0.62), (0.0, 0.2, 0.78), (0.06, 0.1, 0.92)], METAL, th=0.028)
     def paint(b):
-        sk = b.hide(rgb(48, 40, 84), rgb(122, 110, 170), rgb(180, 172, 216), 5.0) * b.occ; sk = mix(sk, rgb(78, 66, 124), ss(0.55, 0.7, b.noise(12.0, 2, 6)) * 0.4)
+        sk = b.hide(rgb(48, 40, 84), rgb(122, 110, 170), rgb(180, 172, 216), 5.0) * b.occ
+        if drudge: lim = ss(0.0, 0.5, b.ax - 0.35) * 0.8 + ss(m.HP.z + 0.1, m.HP.z - 0.35, b.z); sk = mix(b.hide(rgb(120, 84, 140), rgb(196, 160, 210), rgb(240, 214, 244), 3.0) * 0.25 + rgb(206, 170, 218) * 0.75, b.hide(rgb(54, 22, 84), rgb(122, 72, 156), rgb(176, 126, 204), 3.0) * 0.4 + rgb(122, 72, 156) * 0.6, np.clip(lim, 0, 1)) * b.occ; e_ = m.CH.z - 0.2 + b.ax * 1.0 + 0.012 * np.sign(np.sin(b.x * 60)); top = ss(0.44, 0.4, b.ax) * (b.z < m.HC.z + 0.15) * ss(0.25, 0.28, np.sqrt((b.x - m.HC.x) ** 2 + (b.y - m.HC.y) ** 2 + (b.z - m.HC.z - 0.02) ** 2)); sk = mix(sk, rgb(40, 16, 18), ss(e_ - 0.03, e_, b.z) * top); sk = mix(sk, b.hide(rgb(50, 22, 22), rgb(104, 58, 54), rgb(150, 98, 88), 6.0) * b.occ, ss(e_ + 0.015, e_ + 0.03, b.z) * top)
+        sk = mix(sk, rgb(78, 66, 124), ss(0.55, 0.7, b.noise(12.0, 2, 6)) * 0.4)
         sk = mix(sk, rgb(70, 60, 116), (N.line(b.x, 0.01) + N.line(np.mod(b.z - m.HP.z, 0.12) - 0.06, 0.008) * ss(0.14, 0.08, b.ax)) * ss(0.0, 0.5, b.front) * ss(m.CH.z + 0.1, m.CH.z, b.z) * (b.pid == 1)[..., None] * 0.6)
         lea = b.hide(rgb(36, 24, 20), rgb(98, 68, 48), rgb(150, 110, 78), 7.0) * b.occ; steel = b.metal(rgb(48, 50, 66), rgb(170, 174, 192)); pants = b.hide(rgb(22, 22, 34), rgb(64, 64, 88), rgb(108, 106, 132), 7.0) * b.occ
         cloth = b.hide(rgb(62, 40, 26), rgb(146, 104, 66), rgb(200, 156, 104), 6.0) * b.occ; cloth = mix(cloth, rgb(48, 60, 110), ss(0.05, 0.03, np.abs(b.g - 0.16)) * 0.8)
+        if drudge: lea = b.hide(rgb(28, 18, 14), rgb(70, 48, 36), rgb(118, 86, 62), 6.0) * b.occ; steel = b.metal(rgb(48, 38, 30), rgb(156, 134, 104)); pants = sk
         if robe: cloth = b.hide(rgb(16, 66, 104), rgb(48, 142, 184), rgb(120, 206, 230), 5.0) * b.occ; steel = b.hide(rgb(60, 130, 150), rgb(150, 224, 230), rgb(226, 252, 250)) * b.occ
         coat = b.hide(rgb(16, 30, 92), rgb(40, 84, 168), rgb(96, 150, 220), 5.0) * b.occ
         hd = mix(sk, rgb(30, 22, 56), np.exp(-(((b.ax - 0.077) / 0.045) ** 2 + ((b.z - HC.z - 0.013) / 0.03) ** 2)) * ss(0.1, 0.5, b.front) * 0.85)
+        if drudge: coat = b.hide(rgb(18, 14, 28), rgb(58, 48, 74), rgb(104, 92, 120), 6.0) * b.occ
+        if drudge: pants = np.where(b.z > m.HP.z - 0.2, coat, sk)
         out = b.layer(np.where(b.z < m.HP.z + 0.08, pants, np.where(b.ax < 0.13, cloth, coat) if robe else sk), ((FUR, coat), (LEGS, np.where(b.z > bh('lowerleg.l').z, cloth / np.maximum(b.occ, 0.05) if seer else pants, sk)), (HEAD, hd), (FIN, mix(sk, rgb(160, 150, 206), b.g)), (METAL, steel), (LEATHER, lea), (CLOTH, cloth), (BONE, b.horn(rgb(120, 40, 30), rgb(186, 70, 46), rgb(230, 130, 80)) if not seer else b.horn(rgb(90, 70, 50), rgb(190, 170, 130), rgb(240, 226, 190))), (CLAW, b.horn(rgb(40, 34, 44), rgb(84, 74, 90), rgb(120, 110, 126))), (GLOW, mix(rgb(210, 80, 255), rgb(255, 200, 255), b.g) * one(b)), (EYE, rgb(140, 220, 255) * one(b))))
         return out
     m.paint(FORM, paint, glow=[EYE, GLOW])
@@ -223,5 +234,5 @@ def ganarg():
     m.paint(FORM, paint, glow=[EYE, GLOW])
 
 
-FORMS = {'arakkoa': lambda: arakkoa(False), 'arakkoamage': lambda: arakkoa(True), 'shaffar': lambda: ethereal(False, True), 'ethereal': lambda: ethereal(False), 'etherealcaster': lambda: ethereal(True), 'broken': lambda: broken(False), 'brokenseer': lambda: broken(True), 'folk_nobundo_broken': lambda: broken(True, True), 'ganarg': ganarg}
+FORMS = {'arakkoa': lambda: arakkoa(False), 'arakkoamage': lambda: arakkoa(True), 'shaffar': lambda: ethereal(False, True), 'ethereal': lambda: ethereal(False), 'etherealcaster': lambda: ethereal(True), 'broken': lambda: broken(False), 'brokenseer': lambda: broken(True), 'dreghooddrudge': lambda: broken(False, drudge=True), 'folk_nobundo_broken': lambda: broken(True, True), 'ganarg': ganarg}
 if __name__ == '__main__': FORMS[FORM]()

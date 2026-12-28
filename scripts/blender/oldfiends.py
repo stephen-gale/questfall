@@ -6,6 +6,9 @@
 #   worgencaster    Nightbane Shadow Weaver: brown, a collar of bones, a green light in each hand
 #   anubisath       Anubisath Guardian: a tall jackal-headed man of black stone, a white and gold stole, a short skirt, sandals, a gold mace
 #   lostone         Lost One: tan and stooped, a hood, bound arms, great two-toed hooves, a club
+#   tuuremhunter    Tuurem Hunter: the same, near black, in violet wraps under layered violet shoulders, three skulls on his chest, a quiver
+#   shocktrooper    Illidari Shocktrooper: the felguard with a blue hide and an axe of blue crystal
+#   shadowsworn     Shadowsworn Drakonid: a black drakonid in white plate, a white helm, teal horns, tan-spiked shoulders
 #   dreadlord       Dreadlord: tall on goat's legs, green plate edged in gold, wings hanging to the ground like a cloak
 #   felguard        Felguard: broad and bare-chested, a small head sunk under a crown of black blades, long legs all in plate
 #
@@ -29,7 +32,8 @@ def apron(m, y, z, L, w, pid, tip=0.35, th=0.02, bone='hips'):      # a cloth hu
 # ---- Drakonids ----
 RED = dict(hide=((40, 8, 8), (104, 24, 20), (168, 62, 44)), belly=((96, 46, 26), (180, 116, 70), (226, 176, 124)), eye=(255, 190, 60))
 BLK = dict(hide=((16, 14, 18), (52, 46, 54), (104, 94, 104)), belly=((104, 46, 14), (186, 104, 44), (236, 170, 96)), eye=(255, 150, 40))
-def drakonid_(name, caster):
+WHITE, TEAL, TAN, RUNE = 81, 82, 83, 84
+def drakonid_(name, caster, sworn=False):
     TL = [(0, 0.14, 1.0), (0, 0.6, 0.8), (0, 1.1, 0.62), (0, 1.62, 0.54), (0, 2.2, 0.56)]
     m = stand('drakonid', name, bones=tailbones(TL)); m.w_ = 1.28; tg, HP, SP, CH, HD = unpack(m); HP_ = lambda q: V((q[0], q[1], q[2] * HP.z))
     def sculpt(hb):      # a dragon's face, short and broad: heavy brows, a blunt snout, a grin of teeth
@@ -43,7 +47,14 @@ def drakonid_(name, caster):
         for k in range(4): tg(hp(0.06 * s, -0.31 + 0.065 * k, -0.045), (0.1 * s, -0.05, -1), 0.07 + 0.035 * (k == 0), 0.018, TOOTH, sides=4, rings=3); tg(hp(0.05 * s, -0.28 + 0.065 * k, -0.108), (0.1 * s, -0.05, 1), 0.06, 0.016, TOOTH, sides=4, rings=3)
         for k, L in enumerate((0.3, 0.4)): tg(hp((0.03 + 0.045 * k) * s, -0.22 + 0.09 * k, -0.14), (0.12 * s, 0.02, -1), L, 0.03, HAIR, bend=V((0.4 * s, -0.3, 0)), bendk=0.5, rings=6)
         u = bh(f'upperarm.{x}')
-        if not caster:      # three grey lames over deep red, the lowest flared; the left with a horned plate standing off it
+        if sworn:      # one great white shell with a tan face, two spikes on it and one before; teal bands; a white guard flaring over the elbow
+            for dz, dx, q, a, p_ in ((-0.06, 0.18, 0.34, 0.8, PLATE), (0.06, 0.1, 0.36, 0.5, WHITE), (0.13, 0.06, 0.29, 0.4, TAN)): m.shell(s, x, (dx, 0.0, dz), (q * 1.1, q * 1.2, 0.17), p_, a, 0.5)
+            for dx, dy, dz, ex, ey, L in ((0.06, -0.14, 0.24, 0.25, -0.25, 0.42), (0.18, 0.04, 0.24, 0.6, 0.0, 0.46), (-0.02, 0.16, 0.24, 0.1, 0.4, 0.4)): tg(u + V((dx * s, dy, dz)), (ex * s, ey, 1), L, 0.105, TAN, 'chest', rings=6, bend=V((-0.4 * s, 0, 0.6)), bendk=0.5); c = u + V((dx * s, dy, dz)); ring(m.bits, c + V((0, 0, 0.05)), V((ex * s, ey, 1)).normalized(), 0.085, 0.05, 0.025, RUNE, 'chest', sides=9)
+            for t in (0.62, 0.8): c, d, r = m.on(f'upperarm.{x}', t); ring(m.bits, c, d, r + 0.01, 0.08, 0.03, TEAL, f'upperarm.{x}', sides=12)
+            m.cuff(f'lowerarm.{x}', -0.12, 0.62, 0.16, 0.05, WHITE, sides=9); m.cuff(f'lowerarm.{x}', 0.6, 0.98, 0.05, 0.06, PLATE, sides=9); c, d, r = m.on(f'lowerarm.{x}', 0.6); ring(m.bits, c, d, r + 0.05, 0.05, 0.03, RUNE, f'lowerarm.{x}', sides=9); c, d, r = m.on(f'lowerarm.{x}', 0.02); tg(c + V((0, 0.05, r + 0.08)), (-0.5 * s, 0.1, 1), 0.26, 0.17, WHITE, f'lowerarm.{x}', flat=0.4, rings=5)
+            for t in (0.5, 0.66): c, d, r = m.on(f'upperleg.{x}', t); ring(m.bits, c, d, r + 0.012, 0.09, 0.03, TEAL, f'upperleg.{x}', sides=13)
+            m.cuff(f'lowerleg.{x}', 0.12, 0.85, 0.06, 0.05, PLATE, sides=11); c, d, r = m.on(f'lowerleg.{x}', 0.4); [m.ball(c + V((0, -r - 0.06, 0)), (q, 0.03, q * 1.2), p_, f'lowerleg.{x}', g=0.8) for q, p_ in ((0.1, WHITE), (0.055, PLATE))]; tg(c + V((0, -r * 0.9, 0.12)), (0, -0.35, 1), 0.26, 0.12, WHITE, f'lowerleg.{x}', flat=0.35, rings=5)
+        elif not caster:      # three grey lames over deep red, the lowest flared; the left with a horned plate standing off it
             for dz, dx, q, a in ((-0.03, 0.2, 0.31, 0.85), (0.1, 0.1, 0.33, 0.5), (0.22, -0.03, 0.31, 0.2)): m.shell(s, x, (dx, 0.0, dz - 0.05), (q * 1.05, q * 1.12, 0.12), PLATE, a, 0.6); m.shell(s, x, (dx + 0.02, 0.0, dz), (q * 0.8, q * 0.86, 0.12), CLOTH, a, 0.5)
             tg(u + V((0.0, 0.06, 0.3)), (0.35 * s, 0.35, 1), 0.62 if s > 0 else 0.36, 0.17 if s > 0 else 0.11, BONE, 'chest', flat=0.5, rings=8, bend=V((-0.3 * s, 0, 0.5)), bendk=0.5)
             m.cuff(f'lowerarm.{x}', 0.02, 0.92, 0.09, 0.05, CLOTH, sides=11)
@@ -54,8 +65,17 @@ def drakonid_(name, caster):
             for t0, t1, o0, o1 in ((-0.05, 0.4, 0.03, 0.06), (0.35, 0.98, 0.035, 0.15)): m.cuff(f'lowerarm.{x}', t0, t1, o0, o1, CLOTH, th=0.03, sides=14)
             c, d, r = m.on(f'lowerarm.{x}', 0.95); ring(m.bits, c, d, r + 0.135, 0.05, 0.022, PLATE, f'lowerarm.{x}', sides=14)
         m.cuff(f'upperleg.{x}', 0.66, 0.8, 0.03, 0.03, LEATHER); c, d, r = m.on(f'lowerleg.{x}', 0.05); tg(c + V((0.05 * s, -r * 0.8, 0.02)), (0.1 * s, -1, -0.5), 0.16, 0.05, CLAW, f'lowerleg.{x}')
-    tg(hp(0, -0.27, 0.05), (0, -0.25, 1), 0.2, 0.045, BONE, rings=5); m.claws(0.19, 0.05, n=4, spread=0.13); m.toeclaws(0.3, 0.085)
-    if not caster:      # a breastplate over the top of the belly, chased edges
+    if sworn:      # the helm: a smooth white dome come to a point between the eyes, a cheek to each side
+        m.ball(hp(0, 0.0, 0.1), (0.25, 0.27, 0.2), WHITE, 'head', g=0.8); tg(hp(0, -0.12, 0.17), (0, -1, -0.42), 0.38, 0.12, WHITE, 'head', flat=0.45, rings=6)
+        for s in (1, -1): m.ball(hp(0.115 * s, -0.06, 0.02), (0.05, 0.13, 0.14), WHITE, 'head', g=0.5); tg(hp(0.115 * s, -0.11, -0.03), (0.0, -0.3, -1), 0.2, 0.06, WHITE, 'head', flat=0.4, rings=4)
+    else: tg(hp(0, -0.27, 0.05), (0, -0.25, 1), 0.2, 0.045, BONE, rings=5)
+    if 1: pass; m.claws(0.19, 0.05, n=4, spread=0.13); m.toeclaws(0.3, 0.085)
+    if sworn:      # a white breastplate down to the waist, a fanged face let into it
+        for z_, h_ in ((CH.z + 0.04, 0.22), (CH.z - 0.14, 0.18), (CH.z - 0.3, 0.14)): m.band(z_, h_, WHITE, 'chest', most=0.62)
+        [m.ball((m.front(0.18 * s, CH.z + 0.04) or CH) + V((0, 0.02, 0)), (0.2, 0.08, 0.17), WHITE, 'chest', g=0.8) for s in (1, -1)]; f = (m.front(0, CH.z - 0.08) or CH) + V((0, -0.06, 0)); m.ball(f, (0.12, 0.05, 0.13), RUNE, 'chest', g=0.7); m.ball(f + V((0, -0.03, -0.05)), (0.07, 0.04, 0.04), MOUTH, 'chest', g=0)
+        for s in (1, -1): m.ball(f + V((0.05 * s, -0.045, 0.045)), 0.022, WHITE, 'chest'); tg(f + V((0.05 * s, -0.05, -0.04)), (0.1 * s, -0.2, -1), 0.16, 0.024, TOOTH, 'chest', rings=4); tg(f + V((0.1 * s, -0.01, 0.06)), (0.7 * s, -0.1, 0.9), 0.2, 0.045, RUNE, 'chest', rings=5)
+        ring(m.bits, HD + V((0, -0.06, -0.14)), V((0, -0.35, 1)), 0.2, 0.09, 0.035, RUNE, 'chest', sides=16)
+    elif not caster:      # a breastplate over the top of the belly, chased edges
         m.band(CH.z - 0.02, 0.14, PLATE, 'chest', most=0.62); [m.ball((m.front(0.18 * s, CH.z + 0.02) or CH) + V((0, 0.02, 0)), (0.2, 0.06, 0.16), PLATE, 'chest', g=0.7) for s in (1, -1)]; f = m.front(0, CH.z - 0.02) or CH; tg(f + V((0, -0.05, 0.08)), (0, -0.1, -1), 0.3, 0.12, PLATE, 'chest', flat=0.4, rings=5)
     else: K.lathe(m.bits, HD + V((0, 0.02, -0.2)), V((0, -0.42, 1)), [(0, 0.36), (0.1, 0.33), (0.2, 0.36), (0.2, 0.31), (0.08, 0.27)], CLOTH, 'chest', sides=18); cord(m, [(m.front(0.0, z) or CH) + V((0, -0.03, 0)) for z in (CH.z + 0.08, CH.z - 0.06, SP.z + 0.1)], 0.045, PLATE, 'chest')
     m.belt(0.08, 0.15, CLOTH, th=0.05); m.belt(0.15, 0.03, LEATHER, th=0.062); f = m.front(0, HP.z + 0.08) or HP; w = 0.17 if not caster else 0.22
@@ -66,15 +86,21 @@ def drakonid_(name, caster):
     for c, a, k in (('Idle', 5, 1), ('2H_Melee_Idle', 5, 1), ('Running_A', 12, 1), ('2H_Melee_Attack_Chop', 8, 1), ('Spellcast_Shoot', 6, 1), ('Hit_A', 8, 0.5), ('Death_A', 5, 0.5)): O.key(c, lambda t, a=a, k=k: {f'tail_{i}': ((0, 0, 1), a * (0.5 + 0.25 * i) * O.S(t, k, -0.12 * i)) for i in range(4)})
     hl = m.staff(-0.6, 0.6, 0.036, LEATHER); d = hl(0, 1, 0) - hl(0, 0, 0)
     if caster: ring(m.bits, hl(0, 0.6, 0), d, 0.03, 0.1, 0.03, PLATE, 'hand.r', sides=8); m.ball(hl(0, 0.78, 0), (0.13, 0.13, 0.13), GLOW, 'hand.r', g=0.7); [tg(hl(0.02 * math.cos(a), 0.6, 0.02 * math.sin(a)), hl(math.cos(a), 0.9, math.sin(a)) - hl(0, 0, 0), 0.36, 0.05, BONE, 'hand.r', bend=d, bendk=1.4, rings=6) for a in (0.3, 1.87, 3.44, 5.0)]
+    elif sworn: m.blade(hl, [(-0.03, 0.05, 0.55), (-0.14, 0.12, 0.72), (-0.05, 0.22, 0.95), (0.0, 0.2, 1.2), (0.1, 0.16, 1.45)], GLOW, th=0.03); m.blade(hl, [(-0.05, 0.05, 0.5), (-0.09, 0.09, 0.62), (-0.04, 0.1, 0.8)], RUNE, th=0.05)
     else: ring(m.bits, hl(0, 0.6, 0), d, 0.03, 0.08, 0.05, PLATE, 'hand.r', sides=8); m.blade(hl, [(-0.05, 0.05, 0.6), (-0.08, 0.1, 0.8), (-0.07, 0.17, 1.05), (0.0, 0.24, 1.3), (0.2, 0.27, 1.52)], METAL, th=0.024)
     def paint(b, C):
         sk = C3(b, C['hide'], 5.0) * (0.85 + 0.3 * b.noise(7.0, 2, 6)); be = C3(b, C['belly']); saw = np.mod(b.z * 8 - 1.4 * b.ax, 1); be = mix(be, rgb(*C['belly'][0]) * b.occ, ss(0.25, 0.0, saw) * 0.7); body = mix(sk, be, ss(0.34, 0.27, b.ax) * ss(0.0, 0.25, b.front) * ss(CH.z + 0.25, CH.z + 0.1, b.z))
         HC = m.HC; hd = mix(sk * 1.05, be, ss(HC.z - 0.06, HC.z - 0.16, b.z) * 0.8); hd = mix(hd, rgb(*C['hide'][0]) * 0.6, np.exp(-(((b.ax - 0.092) / 0.05) ** 2 + ((b.z - HC.z - 0.06) / 0.04) ** 2)) * (b.front > 0) * 0.8); gr = MT(b, (58, 60, 70), (214, 216, 226)); gr = mix(gr, rgb(30, 28, 36), ss(0.62, 0.72, np.sin(b.noise(2.6, 2, 4) * 34)) * 0.45)
         cl = C3(b, ((52, 8, 10), (128, 28, 26), (186, 70, 58)), 3.0) * (0.92 + 0.08 * np.sin(b.x * 60))
-        return b.layer(body, ((LEGS, mix(sk, rgb(*C['hide'][0]) * 1.3 * b.occ, 0.45)), (HEAD, hd), (BONE, mix(b.horn(rgb(24, 20, 24), rgb(78, 68, 72), rgb(176, 162, 156)), rgb(24, 20, 24), ss(0.3, 0.8, np.sin(b.g * 44)) * 0.25)), (HAIR, C3(b, ((20, 14, 18), (60, 46, 50), (110, 92, 90)))), (PLATE, gr), (CLOTH, cl), (LEATHER, C3(b, ((60, 30, 12), (140, 84, 40), (206, 146, 84)))), (METAL, MT(b, (90, 88, 98), (240, 238, 236))), (TOOTH, IV(b)), (CLAW, b.horn(rgb(60, 48, 46), rgb(190, 172, 152), rgb(248, 240, 224))), (GLOW, mix(rgb(255, 120, 20), rgb(255, 232, 140), b.g)), (EYE, one_(b, *C['eye']))))
-    coated(m, paint, {'base': RED, 'black': BLK}, 'base', glow=[EYE] + ([GLOW] if caster else []), strength=0.55)
+        if sworn:
+            wh = C3(b, ((104, 100, 112), (206, 204, 212), (255, 255, 252)), 3.0); ed_ = ss(0.7, 0.95, b.g); st = C3(b, ((44, 44, 60), (108, 110, 136), (190, 194, 214)), 3.0); gr = mix(st, rgb(238, 240, 250), 0.5 * ed_); cl = C3(b, ((36, 34, 42), (92, 90, 102), (150, 150, 160)), 3.0) * (0.85 + 0.15 * np.sin(b.x * 60)); teal = C3(b, ((6, 58, 56), (24, 138, 124), (104, 214, 190)), 3.0); rib = 0.75 + 0.25 * np.sin(b.g * 50)
+            body = mix(body, C3(b, ((16, 20, 22), (52, 62, 62), (104, 120, 114)), 5.0), ss(0.2, 0.3, b.ax)); hd = mix(hd, C3(b, ((14, 16, 20), (46, 50, 58), (100, 108, 112)), 5.0), 0.9)
+        return b.layer(body, ((LEGS, mix(sk, rgb(*C['hide'][0]) * 1.3 * b.occ, 0.45)), (HEAD, hd), (BONE, mix(b.horn(rgb(24, 20, 24), rgb(78, 68, 72), rgb(176, 162, 156)), rgb(24, 20, 24), ss(0.3, 0.8, np.sin(b.g * 44)) * 0.25)), (HAIR, C3(b, ((20, 14, 18), (60, 46, 50), (110, 92, 90)))), (PLATE, gr), (CLOTH, cl), (LEATHER, C3(b, ((60, 30, 12), (140, 84, 40), (206, 146, 84)))), (METAL, MT(b, (90, 88, 98), (240, 238, 236))), (TOOTH, IV(b)), (CLAW, b.horn(rgb(60, 48, 46), rgb(190, 172, 152), rgb(248, 240, 224))), *(((BONE, teal * rib), (WHITE, mix(wh, rgb(96, 84, 110), 0.5 * ss(0.25, 0.0, b.g))), (TEAL, teal), (TAN, b.horn(rgb(120, 84, 48), rgb(204, 172, 120), rgb(250, 236, 200))), (RUNE, C3(b, ((92, 34, 10), (190, 92, 30), (244, 168, 84)), 3.0)), (MOUTH, one_(b, 40, 10, 10))) if sworn else ()), (GLOW, mix(rgb(120, 60, 220), rgb(250, 240, 255), b.g) if sworn else mix(rgb(255, 120, 20), rgb(255, 232, 140), b.g)), (EYE, one_(b, *C['eye']))))
+    coated(m, paint, {'base': dict(BLK, belly=BLK['hide'], eye=(255, 230, 90))} if sworn else {'base': RED, 'black': BLK}, 'base', glow=[EYE] + ([GLOW] if caster or sworn else []), strength=0.55)
 @form
 def drakonid(): drakonid_('Drakonid', False)
+@form
+def shadowsworn(): drakonid_('Shadowsworn', False, True)
 @form
 def drakonidcaster(): drakonid_('Drakonidcaster', True)
 
@@ -157,8 +183,8 @@ def anubisath():
 
 # ---- The Lost Ones ----
 @form
-def lostone():
-    m = make('Lostone', dict(leg=2.35, spine=1.12, sh=0.36, arm=1.72, w=0.98, ak=0.9, lk=0.88, hk=1.35, fk=1.0, waist=0.95, toes=0, fingers=3, wide=1.5, digi=0.8, hump=0.85, belly=0.8, bend={'spine': 6, 'chest': 18, 'head': -20})); tg, HP, SP, CH, HD = unpack(m); k = 1.3
+def lostone(hunter=False):      # (hunter: see tuuremhunter)
+    m = make('Tuuremhunter' if hunter else 'Lostone', dict(leg=2.35, spine=1.12, sh=0.36, arm=1.72, w=0.98, ak=0.9, lk=0.88, hk=1.35, fk=1.0, waist=0.95, toes=0, fingers=3, wide=1.5, digi=0.8, hump=0.85, belly=0.8, bend={'spine': 6, 'chest': 18, 'head': -20})); tg, HP, SP, CH, HD = unpack(m); k = 1.3
     def sculpt(hb):      # a draenei's face gone slack: a long heavy face, a flat nose, the mouth hanging
         hb(0, 0.03, 0.06, 0.13, 0.95, 1.1, 1.05); hb(0, -0.07, -0.05, 0.1, 0.95, 1.05, 1.2); hb(0, -0.1, -0.16, 0.07, 1.0, 1.0, 0.8); hb(0, -0.12, 0.055, 0.045, 1.9, 0.85, 0.6); hb(0, -0.16, -0.02, 0.034, 0.95, 0.9, 1.7)
         for s in (1, -1): hb(0.05 * s, -0.155, 0.018, 0.028, 1.15, 0.85, 0.7, neg=True); hb(0.08 * s, -0.08, -0.03, 0.045)
@@ -181,14 +207,30 @@ def lostone():
         for i, t in enumerate((0.05, 0.22, 0.4, 0.58)): c, d, r = m.on(f'lowerarm.{x}', t); ring(m.bits, c, (d + V((0.14 * (-1) ** i, 0.12, 0.05))).normalized(), r + 0.02, 0.1, 0.025, LEATHER, f'lowerarm.{x}', sides=13, bulge=0.012)
         f = bh(f'foot.{x}'); K.lathe(m.bits, V((f.x, f.y - 0.05, 0.02)), V((0, 0.1, 1)), [(0, 0.21), (0.1, 0.2), (0.24, 0.13), (0.24, 0.05)], LEGS, f'foot.{x}', sides=14); [tg(V((f.x + 0.09 * j, f.y - 0.12, 0.12)), (0.32 * j, -1, -0.28), 0.3, 0.125, HOOF, f'toes.{x}', rings=6, sides=8, flat=0.85, profile=lambda t: 1.0 - 0.75 * t ** 1.5) for j in (-1, 1)]
     m.belt(0.06, 0.1, CORD, th=0.045); apron(m, HP.y + 0.3, HP.z + 0.06, 0.5, 0.2, CORD); [tg(p + q * 0.03, q * 0.2 + V((0, 0, -1)), 0.32, 0.2, CORD, f'upperleg.{"l" if a > 0 else "r"}', flat=0.2, rings=5, sides=8, profile=lambda t: 1.0 - 0.7 * t ** 2.5) for a in (0.9, 1.5, 2.2, -0.9, -1.5, -2.2) for p, q in (m.at(a, HP.z + 0.08, m.wtree),) if p is not None]; fb = m.front(0, HP.z + 0.05) or HP; apron(m, fb.y - 0.19, HP.z + 0.05, 0.6, 0.17, CORD); m.ball(fb + V((-0.26, 0.05, -0.06)), (0.11, 0.08, 0.12), LEATHER, 'hips', g=0.5)
-    pts = [m.at(a, HD.z - 0.3 - 0.16 * math.cos(a)) for a in np.linspace(-0.8, 0.8, 7)]; pts = [p + q_ * 0.03 for p, q_ in pts if p is not None and abs(p.x) < 0.34]; cord(m, pts, 0.018, HAIR, 'chest'); [tg(p + V((0, -0.02, 0)), (0.3 * p.x, -0.3, -1), 0.16 + 0.07 * (i == 3), 0.04, BONE, 'chest', rings=5) for i, p in enumerate(pts) if 0 < i < 6]
-    tg(CH + V((0.2, 0.28, 0.1)), (0.55, 0.4, 0.9), 0.5, 0.07, HOOF, 'chest', rings=6, bend=V((0.5, 0, 0)), bendk=0.8)
-    hl = m.staff(-0.18, 0.7, 0.045, CORD, r1=0.095, wob=0.03); y = hl(0, 1, 0) - hl(0, 0, 0); [tg(hl(0, 0.35 + 0.11 * i, 0), hl(math.cos(i * 2.2), 0.3, math.sin(i * 2.2)) - hl(0, 0, 0), 0.17, 0.035, BONE, 'hand.r', rings=4) for i in range(4)]; [ring(m.bits, hl(0, q_, 0), y, 0.075, 0.05, 0.02, LEATHER, 'hand.r') for q_ in (0.3, 0.52)]
+    if hunter:      # violet wraps to the elbow, lapped violet shoulders with a horn curving off the left, three skulls on a cord, a quiver, a dark blade behind
+        for s, x in SIDES:
+            for dz, dx, q, a in ((-0.04, 0.15, 0.2, 0.9), (0.05, 0.08, 0.215, 0.6), (0.11, 0.01, 0.2, 0.3)): m.shell(s, x, (dx, 0.0, dz), (q, q * 1.1, 0.1), CORD, a, 0.6); m.shell(s, x, (dx + 0.01, 0.0, dz + 0.015), (q * 0.82, q * 0.9, 0.1), LEATHER, a, 0.5)
+            m.cuff(f'lowerleg.{x}', 0.1, 0.6, 0.03, 0.03, LEATHER, sides=12); c, d, r = m.on(f'lowerleg.{x}', 0.15); tg(c + V((0, -r, 0)), (0, -0.4, 1), 0.2, 0.08, LEATHER, f'lowerleg.{x}', flat=0.4, rings=4)
+        u = bh('upperarm.l'); tg(u + V((0.02, 0.05, 0.2)), (0.7, 0.2, 0.9), 0.62, 0.075, BONE, 'chest', rings=9, bend=V((1, 0, -0.15)), bendk=1.0)
+        f = m.front(0, HD.z - 0.52) or CH
+        for x_, r_ in ((0, 0.135), (0.21, 0.085), (-0.21, 0.085)):
+            c = (m.front(x_, HD.z - 0.52 + 0.05 * (x_ != 0)) or f) + V((0, -0.05, 0)); m.ball(c, (r_, r_ * 0.8, r_), PELT, 'chest', g=0.8); m.ball(c + V((0, -0.02, -r_ * 0.95)), (r_ * 0.62, r_ * 0.55, r_ * 0.5), PELT, 'chest', g=0.6); [m.ball(c + V((r_ * 0.4 * q, -r_ * 0.68, -r_ * 0.05)), (r_ * 0.27, r_ * 0.2, r_ * 0.26), MOUTH, 'chest', g=0) for q in (-1, 1)]; m.ball(c + V((0, -r_ * 0.78, -r_ * 0.42)), (r_ * 0.11, r_ * 0.12, r_ * 0.16), MOUTH, 'chest', g=0)
+        cord(m, [HD + V((-0.24, -0.1, -0.08)), (m.front(-0.2, HD.z - 0.3) or CH) + V((0, -0.03, 0)), f + V((0, -0.04, 0.05)), (m.front(0.2, HD.z - 0.3) or CH) + V((0, -0.03, 0)), HD + V((0.24, -0.1, -0.08))], 0.016, HAIR, 'chest')
+        qa, qb = CH + V((0.12, 0.42, -0.35)), CH + V((-0.26, 0.34, 0.4)); qd = (qb - qa).normalized(); K.lathe(m.bits, qa, qd, [(0, 0.0), (0, 0.085), ((qb - qa).length, 0.11), ((qb - qa).length, 0.09)], CLOTH, 'chest', sides=10); [ring(m.bits, qa.lerp(qb, t), qd, 0.09, 0.05, 0.02, LEATHER, 'chest', sides=10) for t in (0.2, 0.9)]
+        for i in range(5): o_ = V((0.045 * math.cos(i * 1.3), 0.045 * math.sin(i * 1.3), 0)); K.tongue(m.bits, qb + o_ - qd * 0.1, qd, 0.34, 0.012, HAIR, 'chest', sides=5, rings=3, profile=lambda t: 1.0); tg(qb + o_ + qd * 0.12, qd, 0.14, 0.045, FUR, 'chest', flat=0.2, rings=4, profile=lambda t: 1 - 0.3 * t)
+    pts = [] if hunter else [m.at(a, HD.z - 0.3 - 0.16 * math.cos(a)) for a in np.linspace(-0.8, 0.8, 7)]; pts = [p + q_ * 0.03 for p, q_ in pts if p is not None and abs(p.x) < 0.34]; hunter or cord(m, pts, 0.018, HAIR, 'chest'); [tg(p + V((0, -0.02, 0)), (0.3 * p.x, -0.3, -1), 0.16 + 0.07 * (i == 3), 0.04, BONE, 'chest', rings=5) for i, p in enumerate(pts) if 0 < i < 6]
+    hunter or tg(CH + V((0.2, 0.28, 0.1)), (0.55, 0.4, 0.9), 0.5, 0.07, HOOF, 'chest', rings=6, bend=V((0.5, 0, 0)), bendk=0.8)
+    if not hunter: hl = m.staff(-0.18, 0.7, 0.045, CORD, r1=0.095, wob=0.03); y = hl(0, 1, 0) - hl(0, 0, 0); [tg(hl(0, 0.35 + 0.11 * i, 0), hl(math.cos(i * 2.2), 0.3, math.sin(i * 2.2)) - hl(0, 0, 0), 0.17, 0.035, BONE, 'hand.r', rings=4) for i in range(4)]; [ring(m.bits, hl(0, q_, 0), y, 0.075, 0.05, 0.02, LEATHER, 'hand.r') for q_ in (0.3, 0.52)]
     def paint(b):
-        T = ((78, 62, 36), (166, 142, 94), (218, 198, 148)); sk = C3(b, T, 3.5); sk = muscle(b, m, sk, rgb(*T[0]), 0.45); sk = mix(sk, rgb(96, 78, 44) * b.occ, ss(0.58, 0.66, b.noise(4.0, 2, 3)) * 0.35); sk = mix(sk, rgb(232, 214, 166) * b.occ, ss(0.24, 0.08, b.ax) * ss(0.2, 0.6, b.front) * (b.z < CH.z) * 0.45)
+        T = ((78, 62, 36), (166, 142, 94), (218, 198, 148)) if not hunter else ((18, 18, 19), (58, 56, 54), (112, 108, 102)); sk = C3(b, T, 3.5); sk = muscle(b, m, sk, rgb(*T[0]), 0.45); sk = mix(sk, rgb(96, 78, 44) * b.occ, ss(0.58, 0.66, b.noise(4.0, 2, 3)) * 0.35); sk = mix(sk, rgb(232, 214, 166) * b.occ, ss(0.24, 0.08, b.ax) * ss(0.2, 0.6, b.front) * (b.z < CH.z) * 0.45)
         HC = m.HC; hd = mix(facepaint(b, m, sk, rgb(*T[0]) * 0.7, rgb(*T[0])), rgb(*T[0]) * b.occ, ss(0.4, 0.8, np.sin(b.z * 120)) * (b.z < HC.z - 0.02) * 0.25)
+        if hunter: vi = C3(b, ((28, 22, 62), (76, 66, 128), (136, 126, 186)), 3.0); gy = C3(b, ((40, 38, 54), (104, 100, 124), (170, 168, 188)), 3.0); return b.layer(mix(sk, C3(b, T, 3.0), 0.7), ((LEGS, sk), (HEAD, hd), (CLOTH, C3(b, ((16, 14, 22), (46, 42, 56), (88, 82, 100)), 3.0)), (LEATHER, vi), (CORD, mix(gy, vi, 0.45)), (HAIR, C3(b, ((20, 14, 14), (56, 42, 40), (96, 80, 74)))), (HOOF, b.horn(rgb(22, 18, 18), rgb(60, 50, 48), rgb(120, 106, 100))), (BONE, b.horn(rgb(96, 100, 104), rgb(200, 206, 204), rgb(250, 252, 246))), (PELT, C3(b, ((120, 70, 40), (206, 158, 112), (250, 220, 178)), 4.0)), (NOSE, MT(b, (50, 50, 66), (190, 194, 214))), (FUR, C3(b, ((60, 20, 90), (130, 70, 170), (196, 140, 226)))), (TOOTH, IV(b)), (MOUTH, one_(b, 30, 14, 14)), (EYE, one_(b, 90, 170, 255))))
         return b.layer(sk, ((LEGS, sk), (HEAD, hd), (CLOTH, C3(b, ((44, 26, 16), (104, 70, 46), (160, 118, 82)))), (LEATHER, C3(b, ((94, 48, 16), (180, 112, 54), (230, 172, 104)))), (CORD, C3(b, ((66, 32, 10), (140, 78, 32), (196, 130, 72)), 3.0)), (HAIR, C3(b, ((30, 20, 14), (76, 54, 38), (120, 92, 66)))), (HOOF, b.horn(rgb(96, 50, 36), rgb(196, 156, 124), rgb(246, 224, 190))), (BONE, MT(b, (120, 78, 50), (226, 190, 146))), (TOOTH, IV(b)), (MOUTH, one_(b, 70, 26, 24)), (EYE, one_(b, 255, 236, 80))))
     m.paint(FORM, paint, glow=[EYE], strength=0.55)
+
+
+@form
+def tuuremhunter(): lostone(True)
 
 
 # ---- Demons ----
@@ -262,6 +304,18 @@ def felguard_(name, boss=None, coat=None):      # boss, coat: as doomguard_'s (o
     m.paint(FORM, (lambda b: coat(b, paint(b), m)) if coat else paint, glow=[EYE, GLOW], strength=0.55)
 @form
 def felguard(): felguard_('Felguard')
+@form
+def shocktrooper():
+    def axe(m):      # blue crystal: a long hooked head low and high, a white edge, a point past it
+        hl = m.staff(-0.6, 0.8, 0.036, LEATHER); d = hl(0, 1, 0) - hl(0, 0, 0); [ring(m.bits, hl(0, q, 0), d, 0.035, 0.06, 0.025, METAL, 'hand.r', sides=9) for q in (-0.6, 0.3)]
+        m.blade(hl, [(-0.04, 0.12, 0.42), (-0.1, 0.4, 0.3), (-0.12, 0.5, 0.5), (-0.1, 0.36, 0.72), (-0.08, 0.42, 0.95), (-0.02, 0.24, 1.2), (0.0, 0.06, 1.42)], NOSE, th=0.05); m.blade(hl, [(0.0, 0.08, 0.5), (0.0, 0.2, 0.6), (0.02, 0.12, 0.9), (0.04, 0.09, 1.1)], GLOW, th=0.075); tg_ = hl(-1, 0.3, 0) - hl(0, 0, 0); m.tg(hl(-0.06, 0.55, 0), tg_, 0.3, 0.09, NOSE, 'hand.r', flat=0.4, rings=5)
+        f = (m.front(0, m.HP.z + 0.12) or m.HP) + V((0, -0.09, 0)); m.ball(f, (0.12, 0.05, 0.13), PLATE, 'hips', g=0.8); [m.ball(f + V((0.05 * s, -0.045, 0.03)), (0.026, 0.014, 0.014), GOLDW, 'hips', rot((0, 1, 0), 0.4 * s)) for s in (1, -1)]; [m.tg(f + V((0.09 * s, 0, 0.07)), (0.6 * s, -0.1, 1), 0.22, 0.045, METAL, 'hips', rings=5) for s in (1, -1)]; [m.tg(f + V((0.035 * s, -0.04, -0.06)), (0.1 * s, -0.1, -1), 0.1, 0.02, METAL, 'hips', rings=4) for s in (1, -1)]
+    def coat(b, o, m):
+        T = ((14, 46, 70), (46, 104, 134), (112, 174, 188)); sk = muscle(b, m, C3(b, T, 3.0), rgb(*T[0]), 0.6); hd = facepaint(b, m, sk, rgb(14, 30, 60), rgb(20, 40, 80)); rd = C3(b, ((40, 6, 6), (108, 18, 14), (178, 58, 40)), 3.0); bn = C3(b, ((104, 74, 50), (204, 172, 128), (252, 236, 200)), 3.0)
+        o = np.where((b.pid == 1)[..., None], sk, o)
+        for p_, c_ in ((HEAD, hd), (PLATE, rd), (LEGS, rd), (METAL, bn), (BONE, mix(rd * 0.9, rgb(250, 190, 150), 0.6 * ss(0.75, 1, b.g))), (NOSE, mix(rgb(48, 96, 190) * one(b), rgb(196, 232, 255), ss(0.2, 0.95, b.g)) * (0.6 + 0.4 * b.occ)), (GLOW, one_(b, 150, 220, 255)), (GOLDW, one_(b, 255, 214, 90))): o = np.where((b.pid == p_)[..., None], c_, o)
+        return o
+    felguard_('Shocktrooper', axe, coat)
 
 
 if __name__ == '__main__': FORMS[sys.argv[-1]]()

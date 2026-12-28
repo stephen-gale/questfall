@@ -50,42 +50,50 @@ def teeth(o, n, w0, y0, y1, zu, zl, L, r=0.03, jaw='jaw', gape=0.0):
             o.tg((px, py, zu), (0.08 * s, -0.12, -1), l, r, TOOTH, 'head', rings=4, sides=5); o.tg((px * 0.94, py + 0.03, zl - gape), (0.06 * s, -0.1, 1), l * 0.85, r * 0.9, TOOTH, jaw, rings=4, sides=5)
 
 
-@form
-def frenzy():
-    T = [(0, 0.3, 0.86), (0, 0.72, 0.86), (0, 1.12, 0.88), (0, 1.62, 0.9)]
-    B = [('hips', (0, 0.1, 0.84), (0, -0.35, 0.84), 'root'), ('head', (0, -0.42, 0.88), (0, -1.0, 0.92), 'hips'), ('jaw', (0, -0.52, 0.78), (0, -0.95, 0.66), 'head'), ('tail_0', T[0], T[1], 'hips'), ('tail_1', T[1], T[2], 'tail_0'), ('tail_2', T[2], T[3], 'tail_1'), ('fin.*', (0.2, -0.28, 0.62), (0.5, -0.02, 0.2), 'hips'), ('top', (0, -0.35, 1.2), (0, 0.1, 1.75), 'hips')]
+# A frenzy's four coats, each from its own pictures: head and jaw, back, flank, belly; a fin's root, middle and edge; its spots, its eye.
+FRENZIES = dict(
+    frenzy=((44, 150, 128), (20, 96, 100), (196, 142, 62), (226, 176, 92), (40, 120, 112), (196, 136, 48), (188, 74, 22), (240, 140, 40), (232, 170, 40)),      # Mudfin, Canal, Loch, Sharptooth
+    frenzy_gold=((226, 190, 64), (206, 160, 44), (52, 92, 172), (92, 142, 206), (60, 96, 180), (56, 84, 190), (200, 34, 96), (120, 40, 110), (250, 220, 80)),      # Lake, Hooktooth
+    frenzy_green=((104, 156, 58), (52, 112, 46), (204, 190, 74), (232, 218, 124), (84, 138, 56), (214, 178, 56), (206, 66, 26), (222, 90, 34), (240, 210, 60)),      # Sawfin
+    frenzy_coral=((240, 190, 170), (104, 84, 44), (212, 72, 40), (232, 104, 66), (190, 84, 48), (148, 92, 60), (64, 34, 168), (92, 52, 170), (90, 90, 190)))      # Drakkari
+def frenzied(name):
+    """Long and slim behind a snapping head: a steep fin on its back drawn out into a lure, a great spined fan of a tail, broad forefins with spines at the edge."""
+    T = [(0, 0.24, 0.9), (0, 0.72, 0.9), (0, 1.16, 0.92), (0, 1.7, 0.94)]
+    B = [('hips', (0, 0.06, 0.9), (0, -0.35, 0.9), 'root'), ('head', (0, -0.42, 0.94), (0, -1.05, 1.0), 'hips'), ('jaw', (0, -0.55, 0.84), (0, -1.0, 0.74), 'head'), ('tail_0', T[0], T[1], 'hips'), ('tail_1', T[1], T[2], 'tail_0'), ('tail_2', T[2], T[3], 'tail_1'), ('fin.*', (0.17, -0.3, 0.74), (0.6, 0.02, 0.34), 'hips'), ('top', (0, -0.3, 1.16), (0, 0.2, 1.7), 'hips')]
     def flesh(bl, tb):
-        bl((0, -0.3, 0.8), 0.33, 0.78, 1.15, 1.2); bl((0, 0.08, 0.86), 0.28, 0.72, 1.3, 1.1); tb((0, 0.3, 0.88), T[1], 0.2, 0.125, 6, sx=0.85); tb(T[1], T[2], 0.125, 0.09, 5, sx=0.8); tb(T[2], (0, 1.24, 0.88), 0.09, 0.1, 3, sx=0.6)
-        bl((0, -0.62, 0.98), 0.24, 0.85, 1.1, 0.82); tb((0, -0.66, 0.99), (0, -0.98, 0.95), 0.2, 0.14, 5, sx=0.95); bl((0, -0.36, 1.12), 0.18, 0.7, 1.2, 0.8)      # (a blunt snout under a steep brow)
-        tb((0, -0.5, 0.72), (0, -0.96, 0.68), 0.21, 0.17, 6, sx=1.08); bl((0, -1.02, 0.66), 0.15, 1.2, 0.75, 0.75); bl((0, -1.02, 0.83), 0.3, 1.0, 1.15, 0.3, neg=True)      # (the jaw juts out past it, the mouth open between)
-        for s, _ in SIDES: tb((0.15 * s, -0.3, 0.66), (0.42 * s, -0.08, 0.36), 0.12, 0.13, 5, sx=0.8); bl((0.17 * s, -0.7, 1.08), 0.07, 0.8, 1.3, 0.7)
-    o = Own('frenzy', B, flesh, ratio=0.13, voxel=0.02, bias={'jaw': 1.4}); tg = o.tg
-    teeth(o, 7, 0.165, -0.74, -1.08, 0.9, 0.74, 0.15, 0.034)
-    o.ball((0, -0.8, 0.82), (0.15, 0.22, 0.075), MOUTH, 'head', g=0.4)
-    # the brow's tall fin, a blade that thins to a whip curling back over it with a leaf at its end; the lower one behind it; a row of spines
-    o.sheet(line((0, -0.52, 1.1), (0, -0.34, 1.62), (0, 0.1, 1.98)), line((0, 0.1, 1.08), (0, 0.06, 1.42), (0, 0.16, 1.94)), 10, 5, WING, ['top'], th=0.02, up=(1, 0, 0), scallop=0.1, ribs=3, name='brow')
-    o.path(curve([(0, 0.08, 1.95), (0, 0.42, 2.06), (0, 0.72, 1.98)], 7), [0.034, 0.028, 0.022, 0.018, 0.018, 0.02, 0.01], WING, 'top', sides=6, flat=0.8); o.ball((0, 0.78, 1.93), (0.022, 0.17, 0.075), WING, 'top', rot(X_, -0.4), 1)
-    o.sheet(line((0, 0.12, 1.06), (0, 0.3, 1.34), (0, 0.62, 1.42)), line((0, 0.62, 0.94), (0, 0.6, 1.08), (0, 0.66, 1.4)), 8, 4, WING, ['tail_0'], th=0.016, up=(1, 0, 0), scallop=0.25, ribs=3, name='back')
-    o.sheet(line((0, 0.2, 0.62), (0, 0.42, 0.36), (0, 0.72, 0.3)), line((0, 0.62, 0.76), (0, 0.66, 0.6), (0, 0.76, 0.34)), 7, 4, WING, ['tail_0'], th=0.016, up=(1, 0, 0), scallop=0.25, ribs=3, name='vent')
-    # the tail: a fan of skin on spines that stand past its edge
-    A = [rad(a) for a in (72, 44, 16, -12, -40, -68)]; c = V((0, 1.12, 0.88)); P = lambda a, r: c + V((0, math.cos(a), math.sin(a))) * r
-    o.sheet(lambda t: c + V((0, 0.02, 0.1 - 0.2 * t)), lambda t: P(A[0] + (A[-1] - A[0]) * t, 0.6), 20, 5, WING2, ['tail_2'], th=0.02, up=(1, 0, 0), scallop=0.2, ribs=5, name='fan')
-    for a in A: tg(P(a, 0.12), (0, math.cos(a), math.sin(a)), 0.7, 0.03, SPIKE, 'tail_2', sides=5, rings=5, profile=lambda t: (1 - t) ** 0.6)
-    for s, x in SIDES:
-        d = V((0.62 * s, 0.35, -0.75)); e = V((0.44 * s, -0.06, 0.34))
-        o.path([V((p.x, p.y, p.z)) for p in curve([(0.36 * s, -0.12, 0.42), (0.5 * s, -0.02, 0.28), (0.62 * s, 0.08, 0.12)], 6)], [0.15, 0.17, 0.17, 0.15, 0.11, 0.05], WING, f'fin.{x}', flat=0.3, n0=(0.75 * s, 0, 0.6))
-        for k in range(3): tg(e + V((0.12 * s, 0.03 + 0.1 * k, -0.16 + 0.05 * k)), d + V((0.1 * s * (1 - k), 0.35 * (k - 1), 0)), 0.24, 0.032, SPIKE, f'fin.{x}', rings=5)
-        for k in range(4): tg((0.14 * s, -0.42 + 0.02 * k, 1.12 - 0.14 * k), (0.9 * s, 0.75, 0.28 - 0.16 * k), 0.24, 0.045, WING, 'hips', flat=0.4, rings=5)      # (the ruff at its gills)
-        for k in range(3): o.ball((0.185 * s, -0.12 + 0.2 * k, 1.0 - 0.02 * k), (0.02, 0.05, 0.035), HORN, 'hips', g=0.5, seg=8, rings=5)
-    o.eyes(0.14, -0.72, 1.06, (0.04, 0.066, 0.058))
-    for s, _ in SIDES: q = V((0.8 * s, -0.6, 0.1)).normalized(); at = K.hit(o.bt, V((0.14 * s, -0.72, 1.06)) + q * 0.6, -q)[0]; o.ball(at + q * 0.042, (0.012, 0.022, 0.034), LEG, 'head', rot(Z_, 0.6 * s), 0, 8, 5)
+        bl((0, -0.3, 0.92), 0.27, 0.8, 1.35, 1.12); bl((0, 0.0, 0.92), 0.24, 0.76, 1.4, 1.08); tb((0, 0.18, 0.92), T[1], 0.2, 0.135, 7, sx=0.8); tb(T[1], T[2], 0.135, 0.1, 5, sx=0.72); tb(T[2], (0, 1.3, 0.92), 0.1, 0.1, 3, sx=0.5)
+        tb((0, -0.5, 1.03), (0, -1.08, 1.05), 0.2, 0.105, 7, sx=0.98); bl((0, -0.62, 1.12), 0.13, 0.9, 1.6, 0.7)      # (the head runs down to a snout that turns up)
+        tb((0, -0.5, 0.8), (0, -1.06, 0.76), 0.18, 0.125, 7, sx=1.04); bl((0, -1.08, 0.79), 0.115, 1.1, 0.8, 0.8); bl((0, -1.02, 0.905), 0.25, 1.05, 1.15, 0.24, neg=True)
+        for s, _ in SIDES: tb((0.13 * s, -0.32, 0.78), (0.36 * s, -0.12, 0.54), 0.12, 0.085, 6, sx=0.7); bl((0.12 * s, -0.7, 1.1), 0.055, 0.8, 1.4, 0.8)
+    o = Own(name, B, flesh, ratio=0.13, voxel=0.018, bias={'jaw': 1.4}); tg = o.tg
+    teeth(o, 6, 0.125, -0.78, -1.12, 0.965, 0.84, 0.125, 0.026); o.ball((0, -0.84, 0.9), (0.12, 0.2, 0.05), MOUTH, 'head', g=0.4)
+    # the back's fin: broad at its foot, swept to a point that runs out in a short whip and a leaf; a smaller one with a spike behind it
+    o.sheet(line((0, -0.44, 1.12), (0, -0.18, 1.52), (0, 0.24, 1.74)), line((0, 0.36, 1.08), (0, 0.24, 1.38), (0, 0.3, 1.72)), 10, 5, WING, ['top'], th=0.022, up=(1, 0, 0), scallop=0.14, ribs=3, name='brow')
+    o.path(curve([(0, 0.22, 1.72), (0, 0.44, 1.82), (0, 0.62, 1.8)], 5), [0.034, 0.028, 0.024, 0.02, 0.014], WING, 'top', sides=6, flat=0.8); o.sheet(line((0, 0.56, 1.81), (0, 0.72, 1.87), (0, 0.92, 1.8)), line((0, 0.56, 1.79), (0, 0.72, 1.74), (0, 0.92, 1.79)), 6, 3, WING2, ['top'], th=0.02, up=(1, 0, 0), name='leaf')
+    o.sheet(line((0, 0.34, 1.06), (0, 0.5, 1.22), (0, 0.72, 1.24)), line((0, 0.76, 1.0), (0, 0.74, 1.1), (0, 0.76, 1.22)), 7, 3, WING, ['tail_0'], th=0.016, up=(1, 0, 0), scallop=0.2, ribs=2, name='back'); tg((0, 0.4, 1.2), (0, 0.95, 0.5), 0.34, 0.03, SPIKE, 'tail_0', sides=5, rings=5)
+    # under the belly, a hanging fin with spines to its edge
+    o.sheet(line((0, -0.5, 0.7), (0, -0.4, 0.42), (0, -0.05, 0.3)), line((0, 0.4, 0.76), (0, 0.36, 0.56), (0, 0.24, 0.36)), 9, 5, WING2, ['hips'], th=0.018, up=(1, 0, 0), scallop=0.25, ribs=4, name='keel'); [tg((0, -0.36 + 0.17 * k, 0.5 - 0.02 * k), (0, 0.15 + 0.2 * k, -1), 0.34, 0.024, SPIKE, 'hips', sides=5, rings=5) for k in range(4)]
+    # the tail: a round fan of skin, nine spines standing well past its edge
+    A = [rad(a) for a in (112, 86, 60, 34, 6, -22, -50, -78, -106)]; c = V((0, 1.2, 0.92)); P = lambda a, r: c + V((0, math.cos(a), math.sin(a))) * r
+    o.sheet(lambda t: P(A[0] + (A[-1] - A[0]) * t, 0.06), lambda t: P(A[0] + (A[-1] - A[0]) * t, 0.66 - 0.12 * abs(2 * t - 1) ** 2), 28, 6, WING2, ['tail_2'], th=0.022, up=(1, 0, 0), scallop=0.16, ribs=8, name='fan')
+    for i, a in enumerate(A): r = 0.66 - 0.12 * abs(i / 4 - 1) ** 2; tg(P(a, r * 0.62), (0, math.cos(a), math.sin(a)), r * 0.62, 0.026, SPIKE, 'tail_2', sides=5, rings=5, profile=lambda t: (1 - t) ** 0.7)
+    for s, x in SIDES:      # the forefins: a fleshy arm opening into a broad paddle, four spines at its edge
+        o.sheet(line((0.24 * s, -0.36, 0.7), (0.48 * s, -0.3, 0.46), (0.74 * s, -0.12, 0.2)), line((0.22 * s, 0.02, 0.66), (0.44 * s, 0.2, 0.48), (0.7 * s, 0.26, 0.2)), 10, 6, WING, [f'fin.{x}'], th=0.05, up=(0.6 * s, 0, 0.8), soft=0.3, name='paddle' + x)
+        for k in range(4): t = k / 3; tg(V((0.68 * s, -0.12 + 0.37 * t, 0.25)), (0.55 * s, -0.35 + 0.95 * t, -0.75), 0.27, 0.026, SPIKE, f'fin.{x}', rings=4, sides=5)
+        for k in range(3): o.sheet(line((0.15 * s, -0.5, 1.08 - 0.14 * k), (0.23 * s, -0.4, 1.1 - 0.15 * k), (0.28 * s, -0.24, 1.08 - 0.16 * k)), line((0.15 * s, -0.5, 0.96 - 0.14 * k), (0.22 * s, -0.4, 0.96 - 0.15 * k), (0.28 * s, -0.25, 1.05 - 0.16 * k)), 4, 2, HORN, ['hips'], th=0.02, up=(s, 0, 0), name=f'ruff{k}{x}')
+        for k in range(4): o.ball((0.165 * s, -0.12 + 0.17 * k, 1.04 - 0.01 * k), (0.018, 0.035, 0.026), HORN, 'hips', g=0.5, seg=8, rings=5)
+    o.eyes(0.115, -0.76, 1.1, (0.032, 0.05, 0.046))
+    for s, _ in SIDES: q = V((0.8 * s, -0.6, 0.1)).normalized(); at = K.hit(o.bt, V((0.115 * s, -0.76, 1.1)) + q * 0.6, -q)[0]; o.ball(at + q * 0.03, (0.012, 0.022, 0.03), LEG, 'head', rot(Z_, 0.6 * s), 0, 8, 5)
+    hd_, bk_, fl_, be_, f0, f1, f2, sp_, ey_ = (rgb(*c_) for c_ in FRENZIES[name])
     def paint(p):
-        q = p.noise(4.0); sk = mix(rgb(120, 78, 30), rgb(196, 146, 66), ss(0.2, 0.8, q)); bk = mix(rgb(14, 84, 86), rgb(56, 168, 150), ss(0.2, 0.85, p.noise(6.0)))
-        sk = mix(sk, bk, ss(0.86, 1.02, p.z + 0.06 * p.noise(5.0))); hd = ss(-0.5, -0.62, p.y); sk = mix(sk, mix(rgb(24, 116, 100), rgb(84, 190, 150), ss(0.8, 1.15, p.z)), hd * 0.8); sk = mix(sk, rgb(128, 226, 188), hd * ss(0.8, 0.72, p.z) * ss(0.5, 0.62, p.z) * 0.85)
-        sc = 0.5 + 0.5 * np.sin(p.y * 42) * np.sin(p.z * 42); sk = sk * (0.86 + 0.2 * sc * ss(-0.5, -0.3, p.y)) * (0.55 + 0.45 * p.occ)
-        rib = 0.8 + 0.25 * np.sin(p.y * 60 + p.z * 30); fin = mix(mix(rgb(22, 104, 104), rgb(70, 150, 120), ss(0.0, 0.5, p.g)), rgb(214, 122, 36), ss(0.45, 0.95, p.g)) * rib * (0.6 + 0.4 * p.occ); fan = mix(mix(rgb(46, 120, 104), rgb(180, 132, 56), ss(0.1, 0.5, p.g)), rgb(176, 70, 26), ss(0.55, 1, p.g)) * rib * (0.6 + 0.4 * p.occ)
-        return p.layer(sk, ((WING, fin), (WING2, fan), (SPIKE, mix(rgb(120, 170, 130), rgb(214, 246, 214), p.g)), (TOOTH, p.horn(rgb(206, 186, 140), rgb(250, 240, 212), rgb(255, 252, 240))), (MOUTH, rgb(120, 22, 26) * one(p)), (LEG, rgb(20, 16, 14) * one(p)), (HORN, rgb(232, 126, 32) * one(p)), (EYE, rgb(226, 160, 40) * one(p))))
+        q = p.noise(4.0); n6 = p.noise(6.0); lift = lambda c_, k: c_ * (1 + k * (n6[..., None] - 0.5) if n6.ndim == 1 and np.ndim(c_) > 1 else 1 + k * (n6 - 0.5))
+        sk = mix(fl_ * one(p), be_, ss(0.92, 0.74, p.z)); sk = mix(sk, fl_ * 0.72, ss(0.3, 0.75, q) * 0.45); sk = mix(sk, mix(bk_ * 0.75, bk_ * 1.25, q), ss(0.96, 1.06, p.z + 0.09 * (p.noise(5.0) - 0.5) + 0.05 * ss(0.2, 0.9, p.y)))
+        hd = ss(-0.4, -0.56, p.y + 0.1 * (p.z - 0.95)); sk = mix(sk, mix(hd_ * 0.82, hd_ * 1.15, ss(0.85, 1.1, p.z)), hd); sk = mix(sk, mix(hd_, rgb(250, 246, 236), 0.45), hd * ss(0.86, 0.78, p.z) * 0.8)
+        sc = 0.5 + 0.5 * np.sin(p.y * 40 + 3.1 * np.floor(p.z * 20)) * np.sin(p.z * 60); sk = sk * (0.88 + 0.16 * sc * ss(-0.5, -0.3, p.y)) * (0.55 + 0.45 * p.occ)
+        rib = 0.92 + 0.1 * np.sin(p.y * 46 + p.z * 22); fin = mix(mix(f0 * one(p), f1, ss(0.1, 0.5, p.g)), f2, ss(0.62, 0.95, p.g)) * rib * (0.62 + 0.38 * p.occ); fan = mix(mix(f0 * one(p), f1, ss(0.05, 0.4, p.g)), f2, ss(0.5, 0.85, p.g)) * rib * (0.62 + 0.38 * p.occ)
+        return p.layer(sk, ((WING, fin), (WING2, fan), (SPIKE, mix(mix(f1, rgb(230, 226, 200), 0.6) * one(p), rgb(246, 244, 226), p.g)), (TOOTH, p.horn(rgb(206, 170, 100), rgb(250, 232, 180), rgb(255, 252, 240))), (MOUTH, rgb(120, 22, 26) * one(p)), (LEG, rgb(20, 16, 14) * one(p)), (HORN, sp_ * one(p) * (0.7 + 0.3 * p.occ)), (EYE, ey_ * one(p))))
     o.paint(paint, strength=0.2); swims(o, ['tail_0', 'tail_1', 'tail_2'], ['fin'], sway=11, fall=0.5)
+for _n in FRENZIES: FORMS[_n] = (lambda n: lambda: frenzied(n))(_n)
 
 
 def sharkly(name, hammer):
@@ -121,66 +129,74 @@ def shark(): sharkly('shark', True)      # (Ravenous Jaws, hammer-headed: the on
 def greyshark(): sharkly('greyshark', False)      # (the plain one, for when there's a sea to put it in)
 
 
-@form
-def eel():
-    T = [(0, 0.2, 0.62), (0, 0.75, 0.6), (0, 1.3, 0.62), (0, 1.85, 0.66), (0, 2.4, 0.72)]
-    B = [('hips', (0, 0.0, 0.64), (0, -0.4, 0.68), 'root'), ('neck', (0, -0.4, 0.68), (0, -0.9, 0.78), 'hips'), ('head', (0, -0.9, 0.78), (0, -1.55, 0.74), 'neck'), ('jaw', (0, -1.02, 0.7), (0, -1.48, 0.62), 'head')] + [(f'tail_{i}', T[i], T[i + 1], f'tail_{i - 1}' if i else 'hips') for i in range(4)] + [('fin.*', (0.18, -0.55, 0.64), (0.6, -0.1, 0.52), 'neck')]
+# Its two coats: back, mark, belly; fins' root and edge; spines, eye.
+EELS = dict(eel=((62, 62, 196), (28, 26, 104), (232, 140, 220), (220, 40, 80), (255, 168, 214), (150, 110, 240), (255, 90, 60)), eel_shimmer=((38, 116, 80), (16, 62, 50), (150, 206, 170), (70, 160, 220), (226, 250, 255), (190, 236, 244), (80, 220, 255)))
+def eely(name):
+    """A sea serpent as thick as a man, finned from its head to its tail's tip above and below, a tall fan of webbed spines behind a dragon's long jaws."""
+    T = [(0, 0.2, 0.72), (0, 0.75, 0.7), (0, 1.3, 0.72), (0, 1.85, 0.76), (0, 2.45, 0.8)]
+    B = [('hips', (0, 0.0, 0.74), (0, -0.4, 0.78), 'root'), ('neck', (0, -0.4, 0.78), (0, -0.9, 0.88), 'hips'), ('head', (0, -0.9, 0.88), (0, -1.6, 0.84), 'neck'), ('jaw', (0, -1.0, 0.78), (0, -1.55, 0.68), 'head')] + [(f'tail_{i}', T[i], T[i + 1], f'tail_{i - 1}' if i else 'hips') for i in range(4)] + [('fin.*', (0.2, -0.5, 0.74), (0.7, 0.05, 0.6), 'neck')]
     def flesh(bl, tb):
-        tb((0, -0.9, 0.8), (0, -0.4, 0.68), 0.17, 0.22, 6, sx=0.9); tb((0, -0.4, 0.68), T[1], 0.22, 0.24, 8, sx=0.9); tb(T[1], T[2], 0.24, 0.2, 7, sx=0.86); tb(T[2], T[3], 0.2, 0.13, 7, sx=0.8); tb(T[3], T[4], 0.13, 0.05, 7, sx=0.7)
-        bl((0, -1.0, 0.84), 0.19, 0.95, 1.2, 0.85); tb((0, -1.05, 0.82), (0, -1.58, 0.74), 0.15, 0.085, 7, sx=1.05); tb((0, -1.0, 0.68), (0, -1.46, 0.62), 0.11, 0.065, 6, sx=1.1)
-        for s, _ in SIDES: bl((0.1 * s, -1.08, 0.94), 0.065, 0.9, 1.7, 0.6)
-    o = Own('eel', B, flesh, ratio=0.13, voxel=0.018, bias={'jaw': 1.4}); tg = o.tg
-    teeth(o, 5, 0.125, -1.12, -1.56, 0.73, 0.68, 0.07, 0.018)
-    o.sheet(line((0, -0.75, 0.86), (0, -0.2, 1.24), (0, 0.5, 1.12), (0, 0.98, 0.78)), line((0, -0.4, 0.8), (0, 0.2, 0.82), (0, 0.75, 0.78), (0, 1.0, 0.76)), 18, 4, WING, ['hips', 'tail_0'], th=0.016, up=(1, 0, 0), split=0.55, soft=0.3, scallop=0.0, name='sail')
-    for k in range(6): t = k / 5; b = V((0, -0.62 + 1.1 * t, 0.84)); tg(b, (0, 0.55 + 0.35 * t, 1 - 0.3 * t), 0.44 * math.sin(math.pi * (0.22 + 0.6 * t)) + 0.08, 0.026, SPIKE, 'neck' if t < 0.2 else 'hips' if t < 0.6 else 'tail_0', rings=5, sides=5)
-    o.sheet(line((0, 1.45, 0.78), (0, 1.95, 1.06), (0, 2.5, 1.12), (0, 2.95, 0.78)), line((0, 1.6, 0.52), (0, 2.0, 0.36), (0, 2.5, 0.36), (0, 2.95, 0.74)), 18, 6, WING2, ['tail_2', 'tail_3'], th=0.016, up=(1, 0, 0), split=0.35, soft=0.25, scallop=0.12, ribs=6, name='fan')
-    for k in range(5):
-        t = k / 4
-        for u in (1, -1): tg((0, 1.6 + 0.95 * t, 0.65 + 0.06 * t), (0, 0.75, 0.8 * u), 0.34 + 0.08 * math.sin(math.pi * t), 0.024, SPIKE, 'tail_2' if t < 0.4 else 'tail_3', rings=5, sides=5)
+        tb((0, -0.9, 0.9), (0, -0.4, 0.78), 0.2, 0.27, 6, sx=0.92); tb((0, -0.4, 0.78), T[1], 0.27, 0.27, 8, sx=0.86); tb(T[1], T[2], 0.27, 0.23, 7, sx=0.82); tb(T[2], T[3], 0.23, 0.16, 7, sx=0.76); tb(T[3], T[4], 0.16, 0.05, 7, sx=0.66)
+        bl((0, -1.0, 0.95), 0.2, 0.95, 1.2, 0.85); tb((0, -1.05, 0.93), (0, -1.66, 0.86), 0.155, 0.085, 8, sx=1.02); tb((0, -1.0, 0.76), (0, -1.6, 0.68), 0.125, 0.07, 7, sx=1.1); bl((0, -1.68, 0.89), 0.08, 1.0, 0.8, 0.9)
+        for s, _ in SIDES: bl((0.105 * s, -1.1, 1.05), 0.07, 0.9, 1.8, 0.65)
+    o = Own(name, B, flesh, ratio=0.13, voxel=0.019, bias={'jaw': 1.4}); tg = o.tg
+    teeth(o, 7, 0.125, -1.12, -1.68, 0.82, 0.74, 0.085, 0.018); o.ball((0, -1.25, 0.8), (0.1, 0.24, 0.035), MOUTH, 'jaw', g=0.3)
+    W = lambda nm, a, b, bones, n, k=6: o.sheet(line(*a), line(*b), n, 4, WING, bones, th=0.018, up=(1, 0, 0), scallop=0.3, ribs=k, soft=0.3, split=0.5, name=nm)
+    # the ridge's fin: a high crest behind the head falling to one height all down the back and round the tail, and its like beneath
+    W('crest', [(0, -0.86, 1.06), (0, -0.5, 1.5), (0, 0.0, 1.5), (0, 0.42, 1.1)], [(0, -0.72, 1.0), (0, -0.35, 1.0), (0, 0.1, 0.96), (0, 0.44, 0.93)], ['neck', 'hips'], 16); W('ridge', [(0, 0.36, 1.06), (0, 0.95, 1.2), (0, 1.75, 1.18), (0, 2.75, 1.12)], [(0, 0.36, 0.9), (0, 0.95, 0.9), (0, 1.75, 0.86), (0, 2.45, 0.8)], ['tail_0', 'tail_1', 'tail_2', 'tail_3'], 22, 9)
+    W('under', [(0, 0.5, 0.36), (0, 1.1, 0.3), (0, 1.85, 0.36), (0, 2.75, 0.5)], [(0, 0.5, 0.5), (0, 1.1, 0.54), (0, 1.85, 0.62), (0, 2.45, 0.78)], ['tail_0', 'tail_1', 'tail_2', 'tail_3'], 22, 8); o.sheet(line((0, 2.35, 0.86), (0, 2.62, 1.06), (0, 2.95, 0.98)), line((0, 2.35, 0.74), (0, 2.62, 0.56), (0, 2.95, 0.64)), 8, 5, WING2, ['tail_3'], th=0.018, up=(1, 0, 0), scallop=0.2, ribs=4, name='tip')
+    for k in range(7): t = k / 6; tg((0, -0.74 + 1.05 * t, 0.98), (0, 0.35 + 0.35 * t, 1), 0.5 * math.sin(math.pi * (0.25 + 0.62 * t)) + 0.12, 0.026, SPIKE, 'neck' if t < 0.35 else 'hips', rings=5, sides=5)
+    for k in range(8):
+        t = k / 7; b = f'tail_{min(3, int(t * 4))}'; tg((0, 0.5 + 1.95 * t, 0.9 - 0.06 * t), (0, 0.9, 0.75), 0.42, 0.02, SPIKE, b, rings=4, sides=5); tg((0, 0.6 + 1.85 * t, 0.52 + 0.2 * t), (0, 0.9, -0.7), 0.36, 0.02, SPIKE, b, rings=4, sides=5)
     for s, x in SIDES:
-        o.sheet(line((0.14 * s, -0.62, 0.68), (0.42 * s, -0.42, 0.66), (0.78 * s, 0.04, 0.56)), line((0.17 * s, -0.24, 0.6), (0.4 * s, -0.04, 0.56), (0.76 * s, 0.12, 0.54)), 8, 4, WING, [f'fin.{x}'], th=0.016, scallop=0.2, ribs=3, name='side' + x)
-        for k, (z, L) in enumerate(((0.92, 0.5), (0.8, 0.42), (0.7, 0.34))): tg((0.13 * s, -0.94, z), (0.42 * s, 1, 0.42 - 0.4 * k), L, 0.05, WING, 'head', flat=0.4, bend=V((0, 0.5, 0.2)), bendk=0.4)      # (blades back from its cheeks)
-        tg((0.05 * s, -1.5, 0.8), (0.3 * s, -0.5, 0.5), 0.36, 0.014, WING, 'head', bend=V((0.2 * s, 1, 0.1)), bendk=2.2, rings=8, sides=5)
-    o.eyes(0.115, -1.12, 0.9, (0.035, 0.05, 0.032))
+        o.sheet(line((0.18 * s, -0.66, 0.8), (0.56 * s, -0.36, 0.78), (0.96 * s, 0.3, 0.66)), line((0.2 * s, -0.12, 0.72), (0.42 * s, 0.1, 0.68), (0.72 * s, 0.4, 0.62)), 10, 5, WING, [f'fin.{x}'], th=0.018, scallop=0.3, ribs=4, name='side' + x); [tg((0.2 * s, -0.6 + 0.14 * k, 0.79 - 0.015 * k), (0.8 * s, 0.35 + 0.35 * k, -0.08), 0.8 - 0.1 * k, 0.024, SPIKE, f'fin.{x}', rings=5, sides=5) for k in range(4)]
+        # the fan either side of its head: three long spines, skin between
+        F = [((0.14 * s, -0.96, 1.06), (0.42 * s, -0.42, 1.62)), ((0.17 * s, -0.94, 0.96), (0.62 * s, -0.36, 1.26)), ((0.16 * s, -0.94, 0.84), (0.6 * s, -0.34, 0.86))]
+        for (a, b), (c, d) in zip(F, F[1:]): o.sheet(line(a, b), line(c, d), 6, 4, WING, ['head'], th=0.016, up=(s, 0.4, 0), scallop=0.0, name=f'fan{a[2]}{x}')
+        for a, b in F: d = V(b) - V(a); tg(a, d, d.length * 1.16, 0.034, SPIKE, 'head', rings=6, sides=5)
+        for k in range(2): tg((0.06 * s, -1.56 + 0.1 * k, 0.72 - 0.0 * k), (0.5 * s, -0.1 + 0.4 * k, -0.5), 0.46, 0.016, WING2, 'jaw', bend=V((0.1 * s, 1, 0.1)), bendk=1.6, rings=8, sides=5)      # (whiskers)
+        tg((0.05 * s, -1.62, 0.93), (0.3 * s, -0.2, 1), 0.2, 0.03, SPIKE, 'head', bend=V((0, 1, 0)), bendk=0.8, rings=5)
+    o.eyes(0.125, -1.16, 1.0, (0.036, 0.06, 0.034))
+    bk_, mk_, be_, f0, f1, sp_, ey_ = (rgb(*c_) for c_ in EELS[name])
     def paint(p):
-        q = p.noise(5.0); sk = mix(rgb(24, 34, 122), rgb(70, 74, 204), ss(0.2, 0.85, q)); sk = mix(sk, rgb(236, 150, 226), ss(0.62, 0.5, p.z) * ss(-1.0, -0.7, p.y) * 0.85); st = ss(0.35, 0.9, np.sin(p.y * 13 + 2 * p.noise(3.0))); sk = mix(sk, rgb(18, 20, 74), st * ss(0.6, 0.75, p.z) * 0.5) * (0.55 + 0.45 * p.occ)
-        ray = 0.85 + 0.15 * np.sin(p.y * 40); f = mix(rgb(120, 52, 190), rgb(255, 150, 200), ss(0.0, 0.7, 1 - p.g)) * ray; g = mix(rgb(90, 60, 210), rgb(255, 178, 236), ss(0.1, 0.9, np.abs(p.g - 0.5) * 2)) * ray
-        return p.layer(sk, ((WING, f), (WING2, g), (SPIKE, mix(rgb(90, 70, 220), rgb(255, 200, 240), p.g)), (TOOTH, rgb(250, 240, 236) * one(p)), (EYE, rgb(255, 120, 70) * one(p))))
+        q = p.noise(5.0); sk = mix(bk_ * 0.75 * one(p), bk_ * 1.2, ss(0.2, 0.85, q)); sc = np.abs(np.sin(p.y * 30)) * np.abs(np.sin(np.arctan2(p.x, p.z - 0.74) * 7 + 1.57 * np.floor(p.y * 30 / math.pi))); sk = mix(sk, mk_, ss(0.55, 0.15, sc) * 0.55); sk = mix(sk, be_, ss(0.66, 0.52, p.z) * ss(-1.3, -0.8, p.y) * 0.8) * (0.55 + 0.45 * p.occ); sk = mix(sk, mk_, np.exp(-(((p.ax - 0.13) / 0.06) ** 2 + ((p.z - 1.0) / 0.05) ** 2 + ((p.y + 1.16) / 0.1) ** 2)) * 0.9)
+        f = mix(f0 * one(p), f1, ss(0.1, 0.85, p.g)) * (0.92 + 0.08 * np.sin(p.y * 34)) * (0.75 + 0.25 * p.occ)
+        return p.layer(sk, ((WING, f), (WING2, f1 * one(p)), (SPIKE, mix(bk_ * one(p), sp_, ss(0.1, 0.7, p.g))), (TOOTH, rgb(250, 240, 220) * one(p)), (MOUTH, rgb(90, 20, 40) * one(p)), (EYE, ey_ * one(p))))
     o.paint(paint, strength=0.5); swims(o, ['tail_0', 'tail_1', 'tail_2', 'tail_3'], ['fin'], sway=10, fall=0.3, lie=60)
+for _n in EELS: FORMS[_n] = (lambda n: lambda: eely(n))(_n)
 
 
 @form
 def lionseal():
-    T = [(0, 0.45, 0.62), (0, 0.95, 0.42), (0, 1.4, 0.26), (0, 1.85, 0.16)]; A = [(0.34, -0.35, 0.78), (0.72, -0.52, 0.42), (0.86, -0.86, 0.1)]
-    B = [('hips', (0, 0.3, 0.62), (0, -0.05, 0.75), 'root'), ('chest', (0, -0.05, 0.75), (0, -0.5, 1.0), 'hips'), ('head', (0, -0.55, 1.12), (0, -1.25, 1.02), 'chest'), ('jaw', (0, -0.78, 0.94), (0, -1.2, 0.78), 'head'), ('tail_0', T[0], T[1], 'hips'), ('tail_1', T[1], T[2], 'tail_0'), ('tail_2', T[2], T[3], 'tail_1'), ('arm.*', A[0], A[1], 'chest'), ('paw.*', A[1], A[2], 'arm.*')]
+    T = [(0, 0.45, 0.62), (0, 0.95, 0.42), (0, 1.4, 0.26), (0, 1.85, 0.16)]; A = [(0.34, -0.35, 0.78), (0.84, -0.55, 0.42), (1.12, -0.92, 0.1)]
+    B = [('hips', (0, 0.3, 0.62), (0, -0.05, 0.75), 'root'), ('chest', (0, -0.05, 0.75), (0, -0.5, 1.0), 'hips'), ('head', (0, -0.55, 1.12), (0, -1.25, 1.02), 'chest'), ('jaw', (0, -0.78, 0.94), (0, -1.16, 0.7), 'head'), ('tail_0', T[0], T[1], 'hips'), ('tail_1', T[1], T[2], 'tail_0'), ('tail_2', T[2], T[3], 'tail_1'), ('arm.*', A[0], A[1], 'chest'), ('paw.*', A[1], A[2], 'arm.*')]
     def flesh(bl, tb):
         bl((0, -0.12, 0.8), 0.42, 1.0, 1.1, 1.0); bl((0, 0.25, 0.64), 0.4, 1.0, 1.15, 0.95); tb((0, 0.4, 0.58), T[1], 0.36, 0.24, 6); tb(T[1], T[2], 0.24, 0.13, 6); tb(T[2], (0, 1.55, 0.2), 0.13, 0.09, 4)
-        bl((0, -0.55, 1.08), 0.33, 1.0, 0.9, 1.05); bl((0, -0.72, 1.16), 0.25, 1.0, 1.0, 0.95); tb((0, -0.78, 1.14), (0, -1.18, 1.1), 0.22, 0.185, 6, sx=0.95); bl((0, -1.24, 1.08), 0.185, 1.05, 0.75, 0.95)      # (a long face, heavy and blunt at the nose)
-        tb((0, -0.76, 0.9), (0, -1.1, 0.79), 0.17, 0.12, 5, sx=1.0); bl((0, -1.16, 0.92), 0.24, 0.95, 1.2, 0.24, neg=True)
-        for s, _ in SIDES: q = [V((a[0] * s, a[1], a[2])) for a in A]; tb(q[0], q[1], 0.2, 0.155, 7); tb(q[1], q[2], 0.155, 0.13, 7, sx=1.1); bl((0.88 * s, -0.94, 0.1), 0.14, 1.15, 1.35, 0.5); bl((0.14 * s, -0.86, 1.3), 0.08, 1.2, 1.2, 0.7)
+        bl((0, -0.55, 1.08), 0.33, 1.0, 0.9, 1.05); bl((0, -0.72, 1.16), 0.25, 1.0, 1.0, 0.95); tb((0, -0.78, 1.14), (0, -1.18, 1.1), 0.22, 0.185, 6, sx=0.95); bl((0, -1.26, 1.09), 0.215, 1.02, 0.85, 1.0); [bl((0.09 * s, -1.3, 1.0), 0.13, 0.9, 0.85, 1.0) for s, _ in SIDES]; [bl((0.13 * s, -0.98, 1.31), 0.075, 1.3, 0.8, 0.6) for s, _ in SIDES]      # (a long face, heavy and blunt at the nose)
+        tb((0, -0.76, 0.86), (0, -1.08, 0.68), 0.18, 0.125, 5, sx=1.1); bl((0, -1.14, 0.87), 0.25, 0.95, 1.2, 0.36, neg=True)
+        for s, _ in SIDES: q = [V((a[0] * s, a[1], a[2])) for a in A]; tb(q[0], q[1], 0.2, 0.155, 7); tb(q[1], q[2], 0.155, 0.13, 7, sx=1.1); bl((1.14 * s, -1.0, 0.1), 0.17, 1.15, 1.35, 0.5); bl((0.14 * s, -0.86, 1.3), 0.08, 1.2, 1.2, 0.7)
     o = Own('lionseal', B, flesh, ratio=0.115, voxel=0.024, bias={'jaw': 1.4}); tg = o.tg
     # the mane: rows of thick locks swept back off the face, a tall crest standing over the brow
     o.ball((0, -0.42, 1.2), (0.42, 0.36, 0.42), FUR, 'head', rot(X_, 0.5), 0.25, 16, 10); o.ball((0, -0.12, 0.98), (0.47, 0.42, 0.44), FUR, 'chest', rot(X_, 0.5), 0.2, 16, 10)
-    for r, (y, z, w, h, L, n) in enumerate([(-0.66, 1.14, 0.27, 0.3, 0.46, 15), (-0.5, 1.13, 0.37, 0.4, 0.54, 16), (-0.32, 1.08, 0.43, 0.46, 0.6, 16), (-0.1, 0.98, 0.45, 0.45, 0.6, 16), (0.1, 0.86, 0.42, 0.42, 0.5, 13)]):
+    for r, (y, z, w, h, L, n) in enumerate([(-0.7, 1.08, 0.33, 0.37, 0.62, 15), (-0.5, 1.06, 0.41, 0.46, 0.85, 14), (-0.24, 1.02, 0.45, 0.47, 0.95, 13), (0.04, 0.9, 0.43, 0.42, 0.8, 11)]):
         for k in range(n):
             a = math.tau * (k + 0.5 * (r % 2)) / n; u, v = math.sin(a), math.cos(a); up = max(0, v)
-            if v < (-0.5 if r == 0 else -0.75): continue
-            tg((w * u * 0.88, y, z + h * v * 0.88), (u * 0.42, 1 - 0.3 * up, v * 0.42 + 0.35 * up - 0.16), L * (1 + 0.3 * up) * (0.85 + 0.3 * ((k * 5) % 3) / 2), 0.17, FUR, 'head' if r < 2 else 'chest', bend=V((-0.3 * u, 1, -0.5)), bendk=0.8, sides=6, rings=5, flat=0.42, profile=lambda t: (1 - t ** 2.4) * (0.8 + 0.35 * t))
+            tg((w * u * 0.88, y, z + h * v * 0.88), (u * (0.75 if r == 0 else 0.42), (0.55 if r == 0 else 1) - 0.3 * up, v * (0.8 if r == 0 else 0.42) + 0.35 * up - 0.16), L * (1 + 0.3 * up) * (0.85 + 0.3 * ((k * 5) % 3) / 2), 0.25, FUR, 'head' if r < 2 else 'chest', bend=V((-0.35 * u, 1, -0.35 - 0.3 * v)), bendk=1.1, sides=6, rings=6, flat=0.3, profile=lambda t: (1 - t ** 2.2) * (0.75 + 0.45 * t))
     for k in range(5): tg((0, -0.8 + 0.12 * k, 1.38 + 0.035 * k), (0, 0.18 + 0.16 * k, 1), 0.5 + 0.05 * k, 0.21, FUR, 'head', bend=V((0, 1, 0)), bendk=0.9, rings=6, flat=0.62, profile=lambda t: (1 - t ** 2) * (0.85 + 0.4 * t))
     for s, _ in SIDES:
         for k in range(4): tg((0.13 * s, -0.74 + 0.13 * k, 1.36 + 0.02 * k), (0.35 * s, 0.3 + 0.15 * k, 1), 0.42 + 0.04 * k, 0.17, FUR, 'head', bend=V((0, 1, 0)), bendk=0.9, rings=5, flat=0.6, profile=lambda t: (1 - t ** 2) * (0.85 + 0.4 * t))
-    teeth(o, 5, 0.13, -0.92, -1.26, 0.98, 0.9, 0.06, 0.022)
+    teeth(o, 5, 0.13, -0.92, -1.2, 0.97, 0.79, 0.06, 0.022)
     for s, x in SIDES:
-        tg((0.12 * s, -1.14, 1.0), (0.12 * s, -0.12, -1), 0.24, 0.042, TOOTH, 'head', rings=5); tg((0.1 * s, -1.08, 0.86), (0.14 * s, -0.15, 1), 0.17, 0.034, TOOTH, 'jaw', rings=5); tg((0.085 * s, -1.36, 1.17), (0.3 * s, -0.6, 0.2), 0.05, 0.034, HORN, 'head', rings=3)
+        tg((0.12 * s, -1.14, 1.0), (0.12 * s, -0.12, -1), 0.24, 0.042, TOOTH, 'head', rings=5); tg((0.1 * s, -1.08, 0.76), (0.14 * s, -0.15, 1), 0.2, 0.034, TOOTH, 'jaw', rings=5); tg((0.085 * s, -1.36, 1.17), (0.3 * s, -0.6, 0.2), 0.05, 0.034, HORN, 'head', rings=3)
         tg((0.21 * s, -0.68, 1.32), (0.95 * s, 0.25, 0.65), 0.3, 0.085, HEAD, 'head', flat=0.4, rings=6)      # (the ears)
-        for k in range(4): tg((0.88 * s + 0.085 * (k - 1.5), -1.02, 0.1), (0.16 * (k - 1.5), -1, -0.12), 0.26, 0.045, SPIKE, f'paw.{x}', bend=V((0, 0, -1)), bendk=0.5, rings=5)
+        for k in range(4): tg((1.14 * s + 0.1 * (k - 1.5), -1.12, 0.1), (0.2 * (k - 1.5) + 0.25 * s, -1, -0.12), 0.32, 0.06, SPIKE, f'paw.{x}', bend=V((0, 0, -1)), bendk=0.5, rings=5)
         o.sheet(line((0.03 * s, 1.42, 0.2), (0.28 * s, 1.66, 0.16), (0.52 * s, 2.06, 0.1)), line((0.0, 1.62, 0.18), (0.14 * s, 1.88, 0.14), (0.42 * s, 2.14, 0.1)), 8, 4, LEG, ['tail_2'], th=0.035, name='fluke' + x)
-    o.ball((0, -0.98, 0.93), (0.115, 0.22, 0.05), MOUTH, 'jaw', g=0.4); o.eyes(0.145, -0.94, 1.24, (0.04, 0.045, 0.034))
-    larger(o, ('head', 'jaw'), (0, -0.55, 1.0), 1.32)      # (WoW's is nearly half head)
+    o.ball((0, -0.96, 0.88), (0.13, 0.2, 0.09), MOUTH, 'head', g=0.4); o.eyes(0.16, -1.06, 1.205, (0.03, 0.062, 0.034)); [tg((0.05 * s, -1.12, 1.27), (1 * s, 0.35, 0.42), 0.24, 0.07, SKIN, 'head', flat=0.6, rings=5) for s, _ in SIDES]
+    larger(o, ('head', 'jaw'), (0, -0.55, 1.0), 1.4)      # (WoW's is nearly half head)
     def paint(p):
-        q = p.noise(4.0); sk = mix(rgb(86, 70, 60), rgb(178, 154, 128), ss(0.15, 0.85, q)); st = ss(0.2, 0.75, np.sin(p.y * 11 + 3.5 * p.noise(2.0))); sk = mix(sk, rgb(66, 60, 58), st * ss(0.0, 0.3, p.y) * ss(0.2, 0.6, p.up + 0.3) * 0.7); fold = ss(0.55, 0.95, np.sin((p.z + p.ax * 0.5) * 46)); sk = sk * (1 - 0.18 * fold * ss(0.45, 0.6, p.ax))
-        f = ss(-0.74, -0.86, p.y); sk = mix(sk, mix(rgb(122, 102, 88), rgb(206, 186, 164), ss(0.2, 0.9, q)), f); sk = mix(sk, rgb(44, 30, 34), f * np.exp(-(((p.ax - 0.15) / 0.06) ** 2 + ((p.z - 1.25) / 0.05) ** 2)) * 0.85) * (0.5 + 0.5 * p.occ)
-        hair = mix(mix(rgb(26, 46, 46), rgb(64, 104, 98), ss(0.0, 0.5, p.g + 0.25 * (p.noise(9.0) - 0.5))), rgb(134, 170, 156), ss(0.65, 1.0, p.g)) * (0.72 + 0.35 * (0.5 + 0.5 * np.sin(p.g * 6 + p.noise(16.0) * 9))) * (0.55 + 0.45 * p.occ)
+        q = p.noise(4.0); sk = mix(rgb(74, 60, 52), rgb(150, 128, 106), ss(0.15, 0.85, q)); st = ss(0.2, 0.75, np.sin(p.y * 11 + 3.5 * p.noise(2.0))); sk = mix(sk, rgb(66, 60, 58), st * ss(0.0, 0.3, p.y) * ss(0.2, 0.6, p.up + 0.3) * 0.7); fold = ss(0.55, 0.95, np.sin((p.z + p.ax * 0.5) * 46)); sk = sk * (1 - 0.18 * fold * ss(0.45, 0.6, p.ax))
+        f = ss(-0.74, -0.86, p.y); sk = mix(sk, mix(rgb(100, 82, 72), rgb(172, 148, 130), ss(0.2, 0.9, q)), f); sk = mix(sk, rgb(44, 30, 34), f * np.exp(-(((p.ax - 0.15) / 0.06) ** 2 + ((p.z - 1.23) / 0.07) ** 2)) * 0.85) * (0.5 + 0.5 * p.occ)
+        hair = mix(mix(rgb(20, 36, 38), rgb(50, 82, 80), ss(0.0, 0.5, p.g + 0.25 * (p.noise(9.0) - 0.5))), rgb(98, 134, 126), ss(0.65, 1.0, p.g)) * (0.7 + 0.4 * (0.5 + 0.5 * np.sin(p.x * 34 + p.z * 26 + p.noise(5.0) * 5))) * (0.55 + 0.45 * p.occ)
         return p.layer(sk, ((FUR, hair), (HEAD, mix(rgb(120, 84, 78), rgb(70, 56, 54), p.g)), (LEG, mix(rgb(120, 104, 90), rgb(62, 56, 54), p.g)), (SPIKE, p.horn(rgb(60, 66, 60), rgb(28, 32, 32), rgb(150, 160, 146))), (TOOTH, p.horn(rgb(206, 186, 130), rgb(248, 238, 200), rgb(255, 252, 236))), (MOUTH, rgb(130, 30, 30) * one(p)), (HORN, rgb(40, 28, 30) * one(p)), (EYE, rgb(190, 60, 255) * one(p))))
     o.paint(paint, strength=0.6)
     G = lambda ph, s: S(ph, 1, 0.0 if s > 0 else 0.5)

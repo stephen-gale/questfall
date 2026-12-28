@@ -36,13 +36,13 @@
 + ghoul 22 110,23 Festering Ghoul | 3 109,22 113,18 113,26 106,18 106,26
 + ghoul 18 145,34 En'kilah Ghoul | 1 144,33 149,29 143,38 144,29 147,33
 = ghoul 14 53,70 Unliving Swine
-+ ghoul 13 43,39 Coldarra Mage Slayer | 0 42,40 39,35 45,36 44,42 46,39
+- ghoul 13 43,39 Coldarra Mage Slayer
 - ghoul 8 141,42 En'kilah Ghoul
 = ghoul 3 145,27 En'kilah Ghoul
-= gnomebot 44 102,27 Scavenge-bot 004-A8, Fizzcrank Mechagnome
-= gnomebot 30 94,22 Sentry-bot 57-K, Fizzcrank Mechagnome
-= gnomebot 29 104,37 Sentry-bot 57-K, Fizzcrank Mechagnome
-= gnomebot 15 95,32 Sentry-bot 57-K, Scavenge-bot 004-A8
+= gnomebot 29 102,27 Scavenge-bot 004-A8, Sentry-bot 57-K
+= gnomebot 22 104,37 Sentry-bot 57-K, Scavenge-bot 004-A8
+= gnomebot 21 94,22 Sentry-bot 57-K, Scavenge-bot 004-A8
+= gnomebot 13 95,32 Sentry-bot 57-K, Scavenge-bot 004-A8
 - gnomebot 11 97,53 Scavenge-bot 005-B6
 + goblin 6 61,79 Goblin Siege Engineer | 3 60,79
 = gorloc 40 130,43 Gorloc Hunter, Gorloc Mud Splasher
@@ -67,6 +67,9 @@
 + mammothcalf 20 85,59 Mammoth Calf | 0 85,59 82,53 83,64 89,57 81,57
 - mammothcalf 19 90,49 Mammoth Calf
 + manawyrm 9 33,35 Arcane Serpent | 3 33,33 28,37 37,30 34,38 29,33
++ mechagnome 17 101,30 Fizzcrank Mechagnome | 3 100,30 93,26 96,34 101,24 103,31
+- mechagnome 7 93,22 Fizzcrank Mechagnome
+= mechagnome 6 105,38 Fizzcrank Mechagnome
 - brute 20 139,61 Ziggurat Defender
 + brute 12 109,23 Bone Warrior | 3 108,22 110,28 107,17 105,20 111,21
 = brute 10 145,42 Naxxanar Skeletal Mage
