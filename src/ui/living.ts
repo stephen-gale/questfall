@@ -25,7 +25,7 @@ const VESSEL = /vat|souls|tank|_lab|alembic|still|gears|thermaplugg|_maker|dream
 const SOFT = /_cap|mushroom|spore|toad|fung|egg|pod|cocoon|flower|bloom|lantern|lamp|globe|orb|naaru/;
 
 /** Models whose glow (what's fire's colour or fel's of it) is lava or fel running: streams down a slope, runs in a floor, cracks with it under them. */
-const RUNS = /_cracks$|felcrack|hellcrack|lavarun|moltenrun|guldan_peak|deathforge_rift|legion_forge|fel_pits|obsidian_lake|nax_geysers|aggonar_bones|lm_if_forge|mc_vent|ember_altar/;
+const RUNS = /_cracks$|felcrack|hellcrack|lavarun|moltenrun|guldan_peak|deathforge_rift|legion_forge|fel_pits|obsidian_lake|nax_geysers|aggonar_bones|lm_if_forge|lm_fire_plume|mc_vent|ember_altar/;
 const runny = (r: number, g: number, b: number) => { const m = Math.max(r, g, b); return m > 0.2 && b < m * 0.55 && Math.min(r, g, b) < m * 0.5; };
 /** What's made of nothing but light (Steve 2026-12-27: the Waygate "is light not solid beams", the Transitus Shield "a bubble not an opaque
  *  structure"), by model: never modelled solid, but named here and drawn see-through. In the model's own space (m): `beam` a standing

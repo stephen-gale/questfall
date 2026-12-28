@@ -1,8 +1,8 @@
 // The loading screens' pictures (Steve 2026-12-25): each zone, dungeon, raid and city seen from the ground, taken in the game itself.
-//   npx vite build && OUT=/tmp/vistas node scripts/vistas.cjs try <zone ...>     a sheet of small tries for each (its landmarks, its boss's room, its town, its bridges), named
+//   npx vite build && OUT=/tmp/vistas node scripts/vistas.cjs try <zone ...>     a sheet of small tries for each (its landmarks, its boss's room, its town, its bridges and docks), named
 //   OUT=/tmp/vistas node scripts/vistas.cjs look '{"redridge":[["bridge 0 a",-50,4],...]}'   a sheet of just those views, to choose between
 //   OUT=/tmp/vistas node scripts/vistas.cjs take [zone ...]                     the ones chosen in scripts/vistas.json, big, made to look filmed (vistas_grade.py), into public/vistas/<zone>.webp
-// vistas.json: a zone's [which try, by name (its best-known sight: `vistas.md` has why), turned by (degrees), nearer or further (m), how far up the camera looks (degrees), a step to the right (m)], all but the first left out where they're 0. SIDE=horde for the Horde's cities.
+// vistas.json: a zone's [which try, by name (its best-known sight: `docs/vistas.md`), turned by (degrees), nearer or further (m), how far up the camera looks (degrees), a step to the right (m)], all but the first left out where they're 0. SIDE=horde for the Horde's cities.
 // About 8 s a zone: run a few side by side, a third of the zones each. After the ground or a landmark changes, `take` them all again.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), DIST = process.env.DIST ?? path.join(ROOT, 'dist'), OUT = process.env.OUT ?? '/tmp/vistas', [how, ...ask] = process.argv.slice(2);
@@ -28,8 +28,9 @@ for (const d of [OUT, path.join(ROOT, 'public/vistas')]) fs.mkdirSync(d, { recur
     if (await p.evaluate(() => !!__game().rift?.on)) { await p.evaluate(() => __set(s => { delete s.rift; })); await go(process.env.SIDE === 'horde' ? 'orgrimar' : 'kingsreach'); }
     if (k !== keys[0] || k !== 'kingsreach' && k !== 'orgrimar') await go(k); // (it starts in its side's city)
     await p.waitForTimeout(take ? 1500 : 5000); // (its models come in as it's drawn)
-    // Where it can be seen from, by name: each landmark as you'd come up to it, a dungeon's boss's room (`lair`) and set pieces from the south, its town's own buildings (`town lakehall`), its bridges from
-    // the water either side (`bridge 0 a`), a city from its square, hearth, flight master and its start (Stormwind's, up the Valley of Heroes).
+    // Where it can be seen from, by name: each landmark as you'd come up to it, a dungeon's boss's room (`lair`) and set pieces from the south, its town's own buildings (`town lakehall`), its bridges and docks
+    // from the water either side (`bridge 0 a`, `dock 0 b`), a city from its square, hearth, flight master and its start (Stormwind's, up the Valley of Heroes).
+    await p.evaluate(k => { window.__dry = k === 'silvermoon'; }, k);
     const names = await p.evaluate(() => {
       const z = __zone(), c = z.flight.at, l = [], lair = z.lairs?.[z.kind], dg = (z.marks ?? []).some(m => m.kind.startsWith('dg_')) || !z.town;
       if (z.kind === 'town') for (const [name, q, d] of [['square', z.town, 6], ['hearth', z.town.hearth, 0], ['landing', z.flight.land, 0], ['start', z.town.start, 0]]) for (const a of [0, 1, 2, 3]) l.push({ name: `${name} ${'nesw'[a]}`, x: q.x, z: q.z, a: a * Math.PI / 2, d });
@@ -39,7 +40,7 @@ for (const d of [OUT, path.join(ROOT, 'public/vistas')]) fs.mkdirSync(d, { recur
         const called = m => (z.dungeons?.[0]?.places ?? []).reduce((a, q) => Math.hypot(q.x - m.x, q.z - m.z) < Math.hypot(a.x - m.x, a.z - m.z) ? q : a, { x: 1e9, z: 0, name: m.kind }).name;
         for (const m of ms) l.push({ name: called(m), x: m.x, z: m.z, a: dg ? Math.PI : Math.atan2(m.x - c.x, m.z - c.z), d: dg ? m.r + 3 : Math.max(8, m.r + 5) });
         for (const [name, q] of own) l.push({ name: `town ${name}`, x: q.x, z: q.z, a: Math.atan2(q.x - z.town.x, q.z - z.town.z), d: q.r + 8 });
-        (z.bridges ?? []).forEach((q, i) => { for (const s of [1, -1]) l.push({ name: `bridge ${i} ${s > 0 ? 'a' : 'b'}`, x: q.x, z: q.z, a: Math.atan2(-q.dz * s, q.dx * s), d: 14 }); });
+        for (const pier of [false, true]) (z.bridges ?? []).filter(q => !!q.pier === pier).forEach((q, i) => { for (const s of [1, -1]) l.push({ name: `${pier ? 'dock' : 'bridge'} ${i} ${s > 0 ? 'a' : 'b'}`, x: q.x, z: q.z, a: Math.atan2(-q.dz * s, q.dx * s), d: 14 }); });
       }
       window.__at = l; return l.map(q => q.name);
     });
@@ -62,6 +63,7 @@ for (const d of [OUT, path.join(ROOT, 'public/vistas')]) fs.mkdirSync(d, { recur
           v.usable.group.visible = false; // (no building lit up as one you can use: Steve, "Don't show buildings glowing")
           s.traverse(o => { if (o.isSprite && o.renderOrder === 5) o.visible = false; }); // (nor quests' marks)
           for (const q of v.world.pools.values()) for (const m of q.panes ?? []) m.visible = false; // (what's in the way isn't there at all: in the game it's glass)
+          if (window.__dry) s.traverse(o => { if (o.material?.name === 'vapour') o.visible = false; }); // (Silvermoon's fountain, stood before its spire, goes with its spray)
           for (const o of v.folk.list) if (Math.hypot(o.fig.root.position.x - c.position.x, o.fig.root.position.z - c.position.z) < 16) o.fig.root.visible = false; // (nobody's back fills the picture)
           // (Down by the ground, a longer lens, looking a little up: what's there stands tall against the sky.)
           const a = v.camYaw; c.position.y -= 1; c.fov = 44; c.updateProjectionMatrix();
@@ -79,6 +81,7 @@ for (const d of [OUT, path.join(ROOT, 'public/vistas')]) fs.mkdirSync(d, { recur
         };
       }, [t, turn, off, up, side]);
       await p.waitForTimeout(take || !j ? 2500 : 700);
+      await p.evaluate(() => __set(s => { s.enemies = []; })); await p.waitForTimeout(150); // (whoever has come to meet you)
       const f = path.join(OUT, `${k}${take ? '' : '-' + j}.png`); await p.screenshot({ path: f }); files.push('-label', LOOK[k] ? JSON.stringify(views[j]).slice(1, -1) : what, f);
     }
     if (take) {
