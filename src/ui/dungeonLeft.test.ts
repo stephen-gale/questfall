@@ -1,5 +1,6 @@
 // What's left to do in a dungeon or raid, and when it's completed (dungeonLeft.ts).
 import { describe, expect, it } from 'vitest';
+import { ZONE_VILLAINS, villainsIn } from '../engine/villains';
 import { completed, doneOf, tallies, zoneTallies, type Found } from './dungeonLeft';
 import { ROAD, stepOf } from '../engine/rifts';
 import { hasQuests, mapOf } from '../engine/maps';
@@ -13,6 +14,7 @@ import { MOUNT_IDS } from '../engine/mounts';
 const none = (): Found => ({ cls: 'knight', recent: {}, kills: {}, piece: () => false });
 /** Everything there is, done and found. */
 const all = (): Found => ({
+  villains: Object.fromEntries(Object.values(ZONE_VILLAINS).flat().map(v => [v.name, 1])),
   cls: 'knight', recent: { rifts: ROAD.map(s => s.id), places: Object.fromEntries(ROAD.map(s => [s.zone, [...Array(mapOf(s.zone)!.marks.length + 1).keys()]])) },
   kills: Object.fromEntries(ROAD.flatMap(s => mapOf(s.zone)!.bosses?.map(b => [b[0], 1]) ?? [])), rares: Object.fromEntries(Object.values(ZONE_RARES).flat().map(r => [r.name, 1])),
   pets: COMPANION_IDS, mounts: MOUNT_IDS, piece: () => true,
@@ -51,6 +53,10 @@ describe("what's left in a zone", () => {
   it('counts whatever its own mobs can leave, there alone or not', () => {
     expect(of('wetlands').pets).toBeGreaterThanOrEqual(2); // (the Crimson Whelpling and the Razormaw Hatchling)
     expect(of('teldrassil').pets).toBeGreaterThanOrEqual(2);
+  });
+  it('counts its named villains, those a side fights', () => {
+    for (const k of wild) for (const side of ['alliance', 'horde'] as const) expect(zoneTallies(k, side, none()).find(t => t.kind === 'villains')?.of ?? 0, k).toBe(villainsIn(k, side).length);
+    expect(villainsIn('nagrand', 'horde').length).toBeGreaterThan(3);
   });
   it('is never 100% with one thing missing', () => {
     expect(doneOf([{ kind: 'places', got: 299, of: 300 }])).toBe(99);
