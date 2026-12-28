@@ -1,0 +1,65 @@
+# Every boss WoW has in its smaller dungeons, and where each of ours stands (Steve 2026-12-28: "Yes do all"; docs/dungeon-bosses.md).
+# The list is WoW's own (its encounters, in order), checked by dungeonbosses.test.ts: a new dungeon needs its list here.
+#   `@zone`, then in the order you meet them: `id place`, near the middle of the room of that name (`+x,y`: that many cells off it),
+#   `last id`, the one at the end, at the zone's lair, and `- Name: why he isn't among them`.
+# Put into the maps by   node scripts/wow-maps/bosses.mjs   (which finds each the nearest open ground, clear of what's solid).
+@ragefire
+oggleflint Oggleflint's Rest
+jergosh Jergosh's Circle
+bazzalan Bazzalan's Ledge
+last taragamon
+@wailingcaverns
+kresh Kresh's Water
+verdan Verdan's Bough
+pythas Lord Pythas's Den
+cobrahn The Coiled Grotto
+serpentis Lord Serpentis's Terrace
+skum Skum's Wallow
+anacondra Lady Anacondra's Grove
+last mutanus
+@cave
+rhahkzor Rhahk'Zor's Chamber
+sneedshredder The Lumber Hall
+sneed The Lumber Hall +0,-7
+gilnid The Goblin Foundry
+smite Ironclad Cove
+greenskin The Iron Deck
+cookie The Iron Deck +2,8
+last vancleeve
+@shadowfang
+rethilgore The Holding Cells
+razorclaw The Kitchens
+silverlaine Baron Silverlaine's Chapel
+springvale The Banquet Hall
+odo The Battlements
+fenrus Fenrus's Lair
+nandos The Laboratory
+last arugal
+@blackfathom
+ghamoora Ghamoo-ra's Bank
+sarevess Lady Sarevess's Rest
+gelihast Gelihast's Shrine
+lorgusjett Moonshrine Ruins
+kelris The Moonshrine Sanctum
+serrakis The Shallow Way
+last akumei
+@stockade
+targorr The Riot Cells
+deepfury Kam Deepfury's Ring
+hamhock The West Cells
+dextren The East Cells
+last thredd
+@gnomeregan
+techbot The Hall of Gears
+grubbis Grubbis's Tunnel
+fallout The Tinkers' Court
+electrocutioner The Launch Bay
+pummeler Crowd Pummeller's Way
+last thermaplugg
+@razorfenkraul
+roogug Roogug's Stand
+aggem Aggem's Ring
+jargba Death Speaker's Hollow
+ramtusk Overlord Ramtusk's Ground
+agathelos Agathelos's Wallow
+last charlgah

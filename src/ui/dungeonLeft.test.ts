@@ -24,7 +24,7 @@ describe("what's left in a dungeon", () => {
     for (const st of ROAD) { expect(completed(st, none()), st.id).toBe(false); expect(completed(st, all()), st.id).toBe(true); }
   });
   it('counts only what a place has: no set before Tier 0, a companion or mount only where it drops nowhere else, never its places', () => {
-    expect(kinds('ragefire')).toEqual({ bosses: 1 });
+    expect(kinds('ragefire')).toEqual({ bosses: 4 });
     for (const st of ROAD) expect(kinds(st.id).places, st.id).toBeUndefined();
     expect(kinds('gnomeregan').pets).toBe(3); // (Lil' Smoky's, the Mechanopeep and Crashin' Thrashin' Robot)
     expect(kinds('stockade').mounts).toBeUndefined(); expect(kinds('stratholmedead').mounts).toBe(1);

@@ -3340,14 +3340,35 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Boss | Leaves |
 | --- | --- |
 | Taragaman the Hungerer (Ragefire Chasm) | Cursed Felblade (one-handed sword) |
-| Mutanus the Devourer (Wailing Caverns) | Venomstrike (bow), Stinging Viper (one-handed mace), Living Root (staff), Kresh's Back (shield) |
-| Edwin VanCleef (The Deadmines) | Cruel Barb (one-handed sword), Smite's Mighty Hammer (two-handed mace), Smite's Reaver (one-handed axe), Cookie's Tenderizer (one-handed mace), Emberstone Staff (staff), Buzzer Blade (dagger), Impaling Harpoon (spear) |
-| Archmage Arugal (Shadowfang Keep) | Butcher's Cleaver (one-handed axe), Meteor Shard (dagger), Odo's Ley Staff (staff), Arced War Axe (two-handed axe) |
-| Aku'mai (Blackfathom Deeps) | Strike of the Hydra (two-handed sword), Rod of the Sleepwalker (staff), Bite of Serra'kis (dagger), Fallenroot Longbow (bow) |
-| Bazil Thredd (The Stockade) | Prison Shank (dagger), Kam's Walking Stick (staff), Iron Knuckles (fist weapon) |
+| Sneed (The Deadmines) | Buzzer Blade (dagger) |
+| Mr. Smite (The Deadmines) | Smite's Mighty Hammer (two-handed mace), Smite's Reaver (one-handed axe) |
+| Cookie (The Deadmines) | Cookie's Tenderizer (one-handed mace) |
+| Captain Greenskin (The Deadmines) | Emberstone Staff (staff), Impaling Harpoon (spear) |
+| Edwin VanCleef (The Deadmines) | Cruel Barb (one-handed sword) |
+| Razorclaw the Butcher (Shadowfang Keep) | Butcher's Cleaver (one-handed axe) |
+| Commander Springvale (Shadowfang Keep) | Arced War Axe (two-handed axe) |
+| Odo the Blindwatcher (Shadowfang Keep) | Odo's Ley Staff (staff) |
+| Archmage Arugal (Shadowfang Keep) | Meteor Shard (dagger) |
+| Old Serra'kis (Blackfathom Deeps) | Bite of Serra'kis (dagger) |
+| Twilight Lord Kelris (Blackfathom Deeps) | Rod of the Sleepwalker (staff) |
+| Aku'mai (Blackfathom Deeps) | Strike of the Hydra (two-handed sword), Fallenroot Longbow (bow) |
+| Kam Deepfury (The Stockade) | Kam's Walking Stick (staff) |
+| Dextren Ward (The Stockade) | Prison Shank (dagger) |
+| Bazil Thredd (The Stockade) | Iron Knuckles (fist weapon) |
+| Kresh (Wailing Caverns) | Kresh's Back (shield) |
+| Lord Pythas (Wailing Caverns) | Stinging Viper (one-handed mace) |
+| Lord Serpentis (Wailing Caverns) | Venomstrike (bow) |
+| Verdan the Everliving (Wailing Caverns) | Living Root (staff) |
 | Bloodmage Thalnos (Scarlet Monastery Graveyard) | Morbid Dawn (two-handed sword), Necrotic Wand (wand) |
-| Mekgineer Thermaplugg (Gnomeregan) | Thermaplugg's Left Arm (two-handed axe), Thermaplugg's Central Core (shield), Hydrocane (staff), Electrocutioner Leg (one-handed sword), Manual Crowd Pummeler (two-handed mace), Glass Shooter (gun) |
-| Charlga Razorflank (Razorfen Kraul) | Corpsemaker (two-handed axe), Nightstalker Bow (bow), Heart of Agamaggan (shield), Swinetusk Shank (dagger), Death Prophet Spine (staff) |
+| Grubbis (Gnomeregan) | Glass Shooter (gun) |
+| Viscous Fallout (Gnomeregan) | Hydrocane (staff) |
+| Electrocutioner 6000 (Gnomeregan) | Electrocutioner Leg (one-handed sword) |
+| Crowd Pummeler 9-60 (Gnomeregan) | Manual Crowd Pummeler (two-handed mace) |
+| Mekgineer Thermaplugg (Gnomeregan) | Thermaplugg's Left Arm (two-handed axe), Thermaplugg's Central Core (shield) |
+| Aggem Thorncurse (Razorfen Kraul) | Death Prophet Spine (staff) |
+| Overlord Ramtusk (Razorfen Kraul) | Corpsemaker (two-handed axe) |
+| Agathelos the Raging (Razorfen Kraul) | Swinetusk Shank (dagger) |
+| Charlga Razorflank (Razorfen Kraul) | Nightstalker Bow (bow), Heart of Agamaggan (shield) |
 | Arcanist Doan (Scarlet Monastery Library) | Illusionary Rod (staff), Hypnotic Blade (dagger) |
 | Herod (Scarlet Monastery Armory) | Ravager (two-handed axe) |
 | High Inquisitor Whitemane (Scarlet Monastery Cathedral) | Hand of Righteousness (one-handed mace), Aegis of the Scarlet Commander (shield), Mograine's Might (two-handed mace) |
@@ -4612,6 +4633,50 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Ebonroc | 1800 | 33 | 1.25 s | 60 | One of Blackwing Lair's bosses: **Shadow Flame**, **Shadow of Ebonroc**, **Wing Buffet**. Blows can't be interrupted |
 | Flamegor | 1850 | 34 | 1.2 s | 60 | One of Blackwing Lair's bosses: **Shadow Flame**, **Fire Nova**, **Frenzy**. Blows can't be interrupted |
 | Chromaggus | 2200 | 36 | 1.15 s | 60 | One of Blackwing Lair's bosses: **Incinerate**, **Frost Burn**, **Corrosive Acid**, **Frenzy**. Blows can't be interrupted |
+| Oggleflint | 1000 | 22 | 1.05 s | 60 | One of Ragefire Chasm's bosses: **Cleave**, **Strike**. Blows can't be interrupted |
+| Jergosh the Invoker | 850 | 19 | 1.05 s | 60 | One of Ragefire Chasm's bosses: **Immolate**, **Curse of Weakness**. Blows can't be interrupted |
+| Bazzalan | 950 | 21 | 0.95 s | 60 | One of Ragefire Chasm's bosses: **Sinister Strike**, **Poison**. Blows can't be interrupted |
+| Lady Anacondra | 850 | 19 | 1.05 s | 60 | One of Wailing Caverns's bosses: **Lightning Bolt**, **Healing Touch**. Blows can't be interrupted |
+| Lord Cobrahn | 950 | 21 | 0.95 s | 60 | One of Wailing Caverns's bosses: **Lightning Bolt**, **Poison**, **Healing Touch**, **Cobrahn Serpent Form**. Blows can't be interrupted |
+| Kresh | 1250 | 23 | 1.1 s | 60 | One of Wailing Caverns's bosses: **Bite**, **Trample**. Blows can't be interrupted |
+| Lord Pythas | 950 | 21 | 0.95 s | 60 | One of Wailing Caverns's bosses: **Thunderclap**, **Lightning Bolt**, **Healing Touch**. Blows can't be interrupted |
+| Skum | 1300 | 26 | 1.1 s | 60 | One of Wailing Caverns's bosses: **Chained Bolt**, **Gore**. Blows can't be interrupted |
+| Lord Serpentis | 950 | 21 | 0.95 s | 60 | One of Wailing Caverns's bosses: **Lightning Bolt**, **Healing Touch**. Blows can't be interrupted |
+| Verdan the Everliving | 1250 | 28 | 1.4 s | 60 | One of Wailing Caverns's bosses: **Grasping Vines**, **Slam**. Blows can't be interrupted |
+| Rhahk'Zor | 1250 | 28 | 1.4 s | 60 | One of The Deadmines's bosses: **Rhahk'Zor Slam**, **Strike**. Blows can't be interrupted |
+| Sneed's Shredder | 1250 | 28 | 1.4 s | 60 | One of The Deadmines's bosses: **Terrify**, **Distracting Pain**. Blows can't be interrupted |
+| Sneed | 850 | 19 | 0.85 s | 60 | One of The Deadmines's bosses: **Disarm**, **Gouge**. Blows can't be interrupted |
+| Gilnid | 850 | 19 | 0.85 s | 60 | One of The Deadmines's bosses: **Molten Metal**, **Melt Ore**. Blows can't be interrupted |
+| Mr. Smite | 1150 | 25 | 1.2 s | 60 | One of The Deadmines's bosses: **Smite Stomp**, **Smite Slam**, **Thrash**. Blows can't be interrupted |
+| Cookie | 900 | 20 | 0.85 s | 60 | One of The Deadmines's bosses: **Acid Splash**, **Cookie's Cooking**. Blows can't be interrupted |
+| Captain Greenskin | 850 | 19 | 0.85 s | 60 | One of The Deadmines's bosses: **Cleave**, **Poisoned Harpoon**. Blows can't be interrupted |
+| Rethilgore | 1050 | 23 | 0.9 s | 60 | One of Shadowfang Keep's bosses: **Soul Drain**, **Rend**. Blows can't be interrupted |
+| Razorclaw the Butcher | 1050 | 23 | 0.9 s | 60 | One of Shadowfang Keep's bosses: **Butcher Drain**, **Cleave**, **Rend**. Blows can't be interrupted |
+| Baron Silverlaine | 950 | 21 | 0.95 s | 60 | One of Shadowfang Keep's bosses: **Veil of Shadow**, **Strike**. Blows can't be interrupted |
+| Commander Springvale | 1150 | 24 | 1.1 s | 60 | One of Shadowfang Keep's bosses: **Hammer of Justice**, **Holy Light**. Blows can't be interrupted |
+| Odo the Blindwatcher | 1050 | 23 | 0.9 s | 60 | One of Shadowfang Keep's bosses: **Howling Rage**. Blows can't be interrupted |
+| Fenrus the Devourer | 1000 | 22 | 0.8 s | 60 | One of Shadowfang Keep's bosses: **Toxic Saliva**, **Pounce**. Blows can't be interrupted |
+| Wolf Master Nandos | 1050 | 23 | 0.9 s | 60 | One of Shadowfang Keep's bosses: **Call Bleak Worg**, **Rend**. Blows can't be interrupted |
+| Ghamoo-ra | 1250 | 23 | 1.1 s | 60 | One of Blackfathom Deeps's bosses: **Trample**, **Bite**. Blows can't be interrupted |
+| Lady Sarevess | 850 | 19 | 1.05 s | 60 | One of Blackfathom Deeps's bosses: **Forked Lightning**, **Frost Nova**. Blows can't be interrupted |
+| Gelihast | 900 | 20 | 0.85 s | 60 | One of Blackfathom Deeps's bosses: **Net**, **Cleave**. Blows can't be interrupted |
+| Lorgus Jett | 1150 | 24 | 1.1 s | 60 | One of Blackfathom Deeps's bosses: **Lightning Bolt**, **Lightning Shield**. Blows can't be interrupted |
+| Old Serra'kis | 1200 | 25 | 1.15 s | 60 | One of Blackfathom Deeps's bosses: **Leech Pulse**, **Bite**. Blows can't be interrupted |
+| Twilight Lord Kelris | 850 | 19 | 1.05 s | 60 | One of Blackfathom Deeps's bosses: **Mind Blast**, **Sleep**. Blows can't be interrupted |
+| Targorr the Dread | 1150 | 24 | 1.1 s | 60 | One of The Stockade's bosses: **Thrash**, **Enrage**. Blows can't be interrupted |
+| Kam Deepfury | 1150 | 24 | 1.1 s | 60 | One of The Stockade's bosses: **Shield Slam**, **Shield Wall**. Blows can't be interrupted |
+| Hamhock | 1250 | 28 | 1.4 s | 60 | One of The Stockade's bosses: **Chain Lightning**, **Bloodlust**. Blows can't be interrupted |
+| Dextren Ward | 950 | 21 | 0.95 s | 60 | One of The Stockade's bosses: **Frightening Shout**, **Strike**. Blows can't be interrupted |
+| Techbot | 1150 | 24 | 1.15 s | 60 | One of Gnomeregan's bosses: **Battle Net**, **Patch**. Blows can't be interrupted |
+| Grubbis | 1000 | 22 | 1.05 s | 60 | One of Gnomeregan's bosses: **Ground Slam**, **Strike**. Blows can't be interrupted |
+| Viscous Fallout | 1150 | 22 | 1.05 s | 60 | One of Gnomeregan's bosses: **Toxic Volley**, **Radiation**. Blows can't be interrupted |
+| Electrocutioner 6000 | 1150 | 23 | 1.05 s | 60 | One of Gnomeregan's bosses: **Chain Bolt**, **Megavolt**, **Shock**. Blows can't be interrupted |
+| Crowd Pummeler 9-60 | 1150 | 24 | 1.15 s | 60 | One of Gnomeregan's bosses: **Crowd Pummel**, **Trample**, **Arcing Smash**. Blows can't be interrupted |
+| Roogug | 850 | 19 | 1.05 s | 60 | One of Razorfen Kraul's bosses: **Lightning Bolt**, **Summon Earth Rumbler**. Blows can't be interrupted |
+| Aggem Thorncurse | 1000 | 22 | 1.05 s | 60 | One of Razorfen Kraul's bosses: **Summon Boar Spirit**, **Chain Heal**, **Strike**. Blows can't be interrupted |
+| Death Speaker Jargba | 1150 | 24 | 1.1 s | 60 | One of Razorfen Kraul's bosses: **Shadow Bolt**, **Dominate Mind**. Blows can't be interrupted |
+| Overlord Ramtusk | 1150 | 24 | 1.1 s | 60 | One of Razorfen Kraul's bosses: **Thunderclap**, **Whirling Barrage**. Blows can't be interrupted |
+| Agathelos the Raging | 1150 | 24 | 1 s | 60 | One of Razorfen Kraul's bosses: **Rushing Charge**, **Rampage**, **Enrage**. Blows can't be interrupted |
 | Nefarian | 2800 | 40 | 1.35 s | 60 | Blackwing Lair's guardian: **Shadow Flame**, **Bellowing Roar**, **Veil of Shadow**, **The Bone Constructs** (4 run in at 20% health). Blows can't be interrupted |
 | Onyxia | 2700 | 39 | 1.35 s | 60 | Onyxia's Lair's guardian: **Deep Breath**, **Wing Buffet**, **Bellowing Roar**, **Onyxian Whelps** (6 run in at 65%, 40% health). Blows can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |

@@ -8,6 +8,7 @@ import { mountPace } from './mounts';
 import { IDENTITY, ownBleed, skillOf, strikes } from './skills';
 import type { SetBonus } from './sets';
 import { CLASS_TALENTS, TALENTS, ARCHER_TALENTS, MAGE_TALENTS, ROGUE_TALENTS, PRIEST_TALENTS, WARLOCK_TALENTS, PALADIN_TALENTS, SHAMAN_TALENTS, DRUID_TALENTS } from './talentTrees';
+import { isDungeonBoss } from './dungeonBosses';
 import { GUARDIANS, GUARDIAN_IDS, type GuardianId } from './guardians';
 import { GARRISON, GARRISON_TYPES, guardsWith, type Garrisoned, type GarrisonType } from './garrison';
 import { RIVAL_TYPES, type RivalType } from './rivals';
@@ -319,7 +320,7 @@ const PROWLERS: EnemyType[] = ['wolf', 'worg', 'hyena', 'lion', 'lioness', 'tige
 const assault = { kind: 'slay', item: '{tag} guard slain', items: '{tag} guards', need: 7, chance: 1, xp: 260 } as const;
 export const QUESTS: QuestDef[] = [
   // Each zone's guardian, waiting in its lair (guardians.ts): in place of the boss of its look.
-  ...GUARDIAN_IDS.map((g): QuestDef => ({ id: `guardian_${g}`, kind: 'boss', name: GUARDIANS[g].name, item: GUARDIANS[g].name, items: GUARDIANS[g].name, need: 1, chance: 1, from: [g], xp: 520, in: GUARDIANS[g].zone })),
+  ...GUARDIAN_IDS.map((g): QuestDef => ({ id: `guardian_${g}`, kind: 'boss', name: GUARDIANS[g].name, item: GUARDIANS[g].name, items: GUARDIANS[g].name, need: 1, chance: 1, from: [g], xp: 520, in: GUARDIANS[g].zone, ...(isDungeonBoss(g) ? { off: true } : {}) })), // (dungeons have no quests, so theirs have no story)
   { id: 'bones', kind: 'collect', name: 'Rattling Bones', item: 'Skeleton bone', items: 'Skeleton bones', need: 10, chance: 0.65, from: SKELETONS, xp: 260 },
   { id: 'ears', kind: 'collect', name: 'Goblin Trophies', item: 'Goblin ear', items: 'Goblin ears', need: 12, chance: 0.45, from: ['goblin', 'goblincaster'], xp: 260 },
   { id: 'pelts', kind: 'collect', name: 'Grey Pelts', item: 'Wolf pelt', items: 'Wolf pelts', need: 8, chance: 0.5, from: ['wolf'], xp: 260 },

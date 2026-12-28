@@ -30,6 +30,7 @@ Write a date only when that place itself was looked at in that way, on that day,
 | `scenery` | Are the trees, rocks, grass, ground, water, sky, light and weather this place's own, against several pictures? | `docs/environment.md`, `docs/dungeon-rooms.md` |
 | `pieces` | Is each landmark and set piece right beside at least two WoW pictures, seen in the game, with nothing the picture shows left off? A dungeon's rooms: beside a recorded run. | `docs/landmark-census.md`, `docs/dungeon-walkthroughs.md` |
 | `town` | Has each settlement the building it's known by, its own people, the right flight master, and both sides' towns? A city: its districts, and the one trainer's building each class has everywhere. | `docs/settlement-folk.md`, `docs/horde-towns.md`, `docs/capitals.md` |
+| `bosses` | Is every boss WoW has there in the game, not only the last, each in his own place, in his picture's looks, with his own WoW moves and loot? | `scripts/wow-maps/dungeonbosses.txt`, `dungeonbosses.test.ts`, `docs/dungeon-bosses.md` |
 | `rooms` | Is each boss's room made from pictures of the real one? | `docs/boss-rooms.md` |
 | `sight` | Is the loading picture its best-known sight, one a player knows without the name, with nothing in the way? | `docs/vistas.md` |
 
@@ -60,6 +61,7 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 | Raids, props and rooms made up | No source was looked for | Pictures, then a recorded run, for each room; otherwise ask |
 | Dungeons were rows of boxes | Outlines were drawn by eye | Traced off WoW's maps (`trace.py`, `redun.py`) |
 | Stormwind looked like "our made up place" | It came before the rules, and was never gone back to | Old things get each new review |
+| The smaller dungeons had only their last boss | Each was given one when they were made, and nothing counted the rest | WoW's own list for each (`dungeonbosses.txt`, `dungeonbosses.test.ts`) |
 | Bosses that didn't match their own kind | Each was modelled on its own | One body for each kind, a third bigger for a boss; its own body only if WoW gave it one (`kin.test.ts`) |
 | Flat doorways, water and fire; solid beams of light | Flat colours were left as modelled | `scripts/doorways.mjs` and `surfaces.mjs` after any new model; light is a row in `LIGHT` |
 | Wood drawn plain, leaves drawn as roof tiles | Its name wasn't known to the painter | `matter.py`, `paintRole`: look at `surfaces.mjs sheet` |

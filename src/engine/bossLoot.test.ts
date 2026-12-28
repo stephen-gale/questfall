@@ -1,6 +1,7 @@
 // Bosses' own weapons, shields and armour (Steve 2026-12-24).
 import { describe, expect, it } from 'vitest';
 import { BOSS_ARMS, armOf, armsAt, armsFrom, bossItem } from './bossLoot';
+import { isDungeonBoss } from './dungeonBosses';
 import { GUARDIANS, guardianIn, type GuardianId } from './guardians';
 import { CLASSES, hasSet, EPIC_SETS, SETS, epicItem, isSetPiece, upgradeItem, usable, type Item } from './loot';
 import { mapOf } from './maps';
@@ -48,7 +49,7 @@ describe('bosses\' own weapons, shields and armour', () => {
     for (const n of names) expect(pieces.has(n), n).toBe(false);
   });
   it('nearly every boss leaves something, and every class has plenty to find in each world', () => {
-    const none = [...new Set(ROAD.flatMap(st => bossesOf(st.zone)))].filter(b => !BOSS_ARMS.some(a => a.from.includes(b)));
+    const none = [...new Set(ROAD.flatMap(st => bossesOf(st.zone)))].filter(b => !BOSS_ARMS.some(a => a.from.includes(b)) && !isDungeonBoss(b)); // (a smaller dungeon's others leave a rare or epic of any kind, if none of their own)
     expect(none).toEqual(NONE);
     for (const st of ROAD) expect(bossesOf(st.zone).some(b => !none.includes(b)) || st.zone === 'archavon' || st.zone === 'rubysanctum', st.id).toBe(true);
     for (const cls of CLASSES) for (const [w, road] of [['old', old], ['far', far]] as const) expect(new Set(road.flatMap(st => armsAt(bossesOf(st.zone), cls))).size, `${cls}, ${w}`).toBeGreaterThan(15);

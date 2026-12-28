@@ -1,4 +1,5 @@
 // What the Lore Library says of each boss (index.ts fills in the names). Our own words on WoW's own story.
+import { DUNGEON_BOSS_LORE } from './dungeonBosses';
 import type { GuardianId } from '../../engine/guardians';
 
 export const BOSS_LORE: Record<GuardianId, string> = {
@@ -331,4 +332,5 @@ export const BOSS_LORE: Record<GuardianId, string> = {
   svalna: `A val'kyr who hunts heroes of the Argent Crusade in the Frostwing Halls. She throws a spear through them, and then raises them to stand next to her. She doesn't believe that anyone has ever turned her down.`,
   sindragosa: `Queen of the blue dragons, and {malygos}'s mate. When Deathwing turned on the other flights she was thrown halfway across the world, and died in the snow calling for a husband who had gone mad with grief. The Lich King dug her up and gave her someone to be angry with.`,
   lichking: `Arthas Menethil, prince of Lordaeron, who picked up a cursed sword to save his people and killed them with it. He put on the crown of the Lich King and has ruled the dead from the Frozen Throne since. He let you get this far on purpose: he wants the best the living have, and you have just walked it up to him.`,
+  ...DUNGEON_BOSS_LORE,
 };

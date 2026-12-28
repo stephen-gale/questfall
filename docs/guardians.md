@@ -4,7 +4,7 @@ Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. Dungeons
 and raids are played from the Meeting Stone (Steve, 2026-12-24): its boss waits in his own room, and ends it. An outdoor zone's is its boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
-**309 of 309 are in the game.** Every zone has its guardian.
+**309 of 309 are in the game.** Every zone has its guardian. A smaller dungeon's other bosses: `docs/dungeon-bosses.md`.
 
 Names stay as WoW's with a small change of spelling, except where the zone maps already use the name as it is (Hogger, Herod...).
 

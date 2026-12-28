@@ -6,15 +6,30 @@ A boss leaves only what your class wears, and helms and shoulders only from leve
 
 | Boss | Leaves |
 | --- | --- |
-| Taragaman the Hungerer (Ragefire Chasm) | Cavedweller Bracers (mail wrists), Chasm Walkers (leather feet) |
-| Mutanus the Devourer (Wailing Caverns) | Mutant Scale Breastplate (plate chest), Lady Anacondra's Satin Cuffs (cloth wrists) |
-| Edwin VanCleef (The Deadmines) | Goblin Treekickers (plate feet), Ogre-Sized Belt (mail waist), Smelting Pants (leather legs), **Captain's Tricorne** (cloth head) |
-| Archmage Arugal (Shadowfang Keep) | Baron Silverlaine's Greaves (plate feet), Shadowfang Pauldrons (mail shoulders), Boots of the Predator (leather feet), Belt of Arugal (cloth waist) |
-| Aku'mai (Blackfathom Deeps) | Algae Fists (plate hands), Moss Cinch (leather waist), Leech Pants (cloth legs) |
-| Bazil Thredd (The Stockade) | Jimmied Handcuffs (mail wrists), Blackrock Harness (leather chest), Bridgebreaker Bindings (cloth wrists) |
+| Jergosh the Invoker (Ragefire Chasm) | Cavedweller Bracers (mail wrists) |
+| Bazzalan (Ragefire Chasm) | Chasm Walkers (leather feet) |
+| Lady Anacondra (Wailing Caverns) | Lady Anacondra's Satin Cuffs (cloth wrists) |
+| Mutanus the Devourer (Wailing Caverns) | Mutant Scale Breastplate (plate chest) |
+| Rhahk'Zor (The Deadmines) | Ogre-Sized Belt (mail waist) |
+| Sneed's Shredder (The Deadmines) | Goblin Treekickers (plate feet) |
+| Gilnid (The Deadmines) | Smelting Pants (leather legs) |
+| Captain Greenskin (The Deadmines) | **Captain's Tricorne** (cloth head) |
+| Baron Silverlaine (Shadowfang Keep) | Baron Silverlaine's Greaves (plate feet) |
+| Fenrus the Devourer (Shadowfang Keep) | Boots of the Predator (leather feet) |
+| Wolf Master Nandos (Shadowfang Keep) | Shadowfang Pauldrons (mail shoulders) |
+| Archmage Arugal (Shadowfang Keep) | Belt of Arugal (cloth waist) |
+| Gelihast (Blackfathom Deeps) | Algae Fists (plate hands) |
+| Aku'mai (Blackfathom Deeps) | Moss Cinch (leather waist), Leech Pants (cloth legs) |
+| Targorr the Dread (The Stockade) | Blackrock Harness (leather chest) |
+| Kam Deepfury (The Stockade) | Bridgebreaker Bindings (cloth wrists) |
+| Bazil Thredd (The Stockade) | Jimmied Handcuffs (mail wrists) |
 | Bloodmage Thalnos (Scarlet Monastery Graveyard) | Polished Skullcap (mail head), Ebon Vise (leather hands), **Bloodmage Mantle** (cloth shoulders) |
-| Mekgineer Thermaplugg (Gnomeregan) | Glitchbot Helm (plate head), Lead Apron (mail chest), Emissary Cuffs (leather wrists), **Electromagnetic Gigaflux Reactivator** (cloth head) |
-| Charlga Razorflank (Razorfen Kraul) | Carnal Britches (mail legs), Geomancer Headdress (leather head), Death Speaker Robes (cloth chest) |
+| Techbot (Gnomeregan) | Glitchbot Helm (plate head) |
+| Viscous Fallout (Gnomeregan) | Lead Apron (mail chest) |
+| Mekgineer Thermaplugg (Gnomeregan) | Emissary Cuffs (leather wrists), **Electromagnetic Gigaflux Reactivator** (cloth head) |
+| Roogug (Razorfen Kraul) | Geomancer Headdress (leather head) |
+| Death Speaker Jargba (Razorfen Kraul) | Death Speaker Robes (cloth chest) |
+| Charlga Razorflank (Razorfen Kraul) | Carnal Britches (mail legs) |
 | Arcanist Doan (Scarlet Monastery Library) | Dog Training Gloves (leather hands), Mantle of Doan (cloth shoulders) |
 | Herod (Scarlet Monastery Armory) | **Herod's Shoulder** (plate shoulders), **Raging Berserker's Helm** (plate head) |
 | High Inquisitor Whitemane (Scarlet Monastery Cathedral) | Deft Strike Treads (mail feet), Incarnadine Scarlet Spaulders (leather shoulders), Leggings of Hallowed Fire (cloth legs), **Whitemane's Chapeau** (cloth head) |

@@ -9,10 +9,10 @@ export const CHANGE_LOG: LogDay[] = [
     'Detailed new faces and hair for every race, rippling capes, and ability icons like WoW\'s',
     'Over 800 more mob camps where WoW has them, dungeons too; Redridge\'s orcs; patrols stroll',
     'Over 80 bridges, dungeons too, 28 docks with ships, lifts, signposts and graveyards',
-    'Auto attacks and blows taken fill your bar too, and Rogues and Cat Form use Focus',
+    'Every boss WoW has in the first eight dungeons, from Mr. Smite to Fenrus the Devourer',
     'Ragefire Chasm is now Horde only, The Stockade Alliance only, and so are city reputations',
     'Loading screens show each place\'s best-known sight and dungeons their whole map',
-    'Multi-target moves hit harder, classes evened out, big hits rock mobs, procs have an arc',
+    'Blows given and taken fill your bar; crowd moves hit harder, classes are evened out',
   ] },
   { day: '2026-12-27', lines: [
     'Helms and plate reshaped to fit, a new Battlegear of Wrath helm, and a grander level up',

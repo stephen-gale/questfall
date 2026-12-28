@@ -4,6 +4,7 @@
 // spawnBoss). Every zone's guardian, built or not, and the pictures each was made from: docs/guardians.md.
 import type { EnemyDef, EnemyType } from './tuning';
 import type { ZoneId } from './maps/zones';
+import { DUNGEON_BOSSES, type DungeonBossId } from './dungeonBosses';
 import { rareMoves } from './rares';
 import type { GarrisonType } from './garrison';
 import { isRival, rivalMoves, type Rival, type RivalType } from './rivals';
@@ -30,7 +31,7 @@ export type GuardianMove = { name: string; look: MoveLook } & (
 /** What a move is made of: how the UI colours it. */
 export type MoveLook = 'earth' | 'frost' | 'fire' | 'storm' | 'venom' | 'blood' | 'water';
 
-export type GuardianId = 'valroth' | 'zulmarosh' | 'darkhan' | 'srisstiz' | 'sironas' | 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fozruk' | 'mosh' | 'vagash' | 'margol' | 'arikara' | 'arrachea' | 'brumeran' | 'oakenscowl' | 'besseleth' | 'murkdeep' | 'edana'
+export type GuardianId = DungeonBossId | 'valroth' | 'zulmarosh' | 'darkhan' | 'srisstiz' | 'sironas' | 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fozruk' | 'mosh' | 'vagash' | 'margol' | 'arikara' | 'arrachea' | 'brumeran' | 'oakenscowl' | 'besseleth' | 'murkdeep' | 'edana'
   | 'foereaper' | 'sooty' | 'maggoteye' | 'zaricotl' | 'volchan' | 'twinmage' | 'sharptalon' | 'zalazane' | 'emberstrife' | 'deathclasp' | 'azuregos' | 'banehollow' | 'mutanus' | 'eranikus' | 'alzzin' | 'balnazzar' | 'wyrmthalak' | 'somnus' | 'vancleeve' | 'herod' | 'arugal' | 'drakkisath' | 'thredd' | 'caliph' | 'nathanos' | 'doane' | 'whitemane' | 'gandling' | 'gathilzog' | 'nekrosk' | 'kromzer' | 'mugthul' | 'gordokk' | 'taragamon' | 'helculer' | 'thalnus' | 'ukorz' | 'charlgah' | 'thaurisson' | 'tortheldrim' | 'araj' | 'amnennar' | 'kazzek' | 'azrethok' | 'thermaplugg' | 'hexx' | 'omen' | 'akumei' | 'archaedus' | 'theradris' | 'rivendere'
   | 'crystalbark' | 'perobas' | 'thelzan' | 'ursoc' | 'drakuru' | 'krush' | 'timelost' | 'blackknight' | 'vyragosa' | 'archavon' // (Northrend's)
   | 'felreaver' | 'boglash' | 'terokk' | 'durn' | 'grulloc' | 'dimensius' | 'doomwalker' // (Outland's)
@@ -55,7 +56,7 @@ export interface Guardian {
   escort: EnemyType;
   def: Pick<EnemyDef, 'hp' | 'damage' | 'radius' | 'reach' | 'windup'> & Partial<EnemyDef>;
   moves: GuardianMove[];
-  /** One of a raid's lesser bosses: he waits in his own room (`ZoneMap.bosses`), and the raid's last is its guardian. */
+  /** One of a dungeon's or raid's lesser bosses: he waits in his own room (`ZoneMap.bosses`), and its last is its guardian. */
   room?: true;
   /** How he stands, where his weapon asks for other than his kind's way (a clip). */
   idle?: string;
@@ -1640,6 +1641,8 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'bolt', name: 'Soul Reaper', look: 'storm', every: 6, time: 1.4, hit: 1.5, shot: 'shadow', speed: 14 },
     { kind: 'nova', name: 'Defile', look: 'storm', every: 13, time: 2.1, radius: 6, hit: 1.6 },
     { kind: 'call', name: 'Summon Val\'kyr', look: 'frost', at: [0.75, 0.5, 0.25], type: 'valkyr', n: 1 }] },
+  // The smaller dungeons' other bosses.
+  ...DUNGEON_BOSSES,
 };
 
 export const GUARDIAN_IDS = Object.keys(GUARDIANS) as GuardianId[];

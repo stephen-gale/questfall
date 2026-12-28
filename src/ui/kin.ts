@@ -7,16 +7,17 @@
  *  kin.test.ts holds each to its body's bones, and to the version of it that it was built from (kin.json): change a body, and
  *  the test names everyone to be built again (scripts/kin.mjs). */
 export const WEARS: Record<string, string[]> = {
-  knight: ['fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletminer', 'scarletpeasant', 'valroth', 'guardhuman', 'bowhuman', 'arugal', 'bandit', 'banditmage', 'buccaneer', 'caliph', 'crusader', 'cultzealot', 'doane', 'durnholde', 'footpad', 'herod', 'inquisitor', 'lichking', 'naxcult', 'nothh', 'phantomman', 'razuvius', 'romullo', 'shadearan', 'thredd', 'trialknight', 'vancleeve', 'woodbandit'],
+  knight: ['silverlaine', 'springvale', 'lorgusjett', 'dextren', 'fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletminer', 'scarletpeasant', 'valroth', 'guardhuman', 'bowhuman', 'arugal', 'bandit', 'banditmage', 'buccaneer', 'caliph', 'crusader', 'cultzealot', 'doane', 'durnholde', 'footpad', 'herod', 'inquisitor', 'lichking', 'naxcult', 'nothh', 'phantomman', 'razuvius', 'romullo', 'shadearan', 'thredd', 'trialknight', 'vancleeve', 'woodbandit'],
   knight_bloodelf: ['guardhighelf', 'bloodelf', 'bloodknight', 'champpaladin', 'demonhunter', 'gathios', 'kaelthas', 'leotheras', 'pathaleon', 'sanguinar', 'tactician', 'telonicus', 'thaladred', 'valanar', 'veras', 'zerevor', 'darkhan'],
   knight_deathless: ['guarddeathless', 'gravewarden', 'deathknight', 'deathstalker', 'duskdoomsayer', 'gandling', 'heigann', 'helculer', 'marwyn', 'moroess', 'nathanos', 'plaguebrewer', 'putricide', 'teron'],
   knight_draenei: ['auchenai', 'maladaar'],
-  knight_dwarf: ['guarddwarf', 'gundwarf', 'firebinder', 'irondwarf', 'ironguard', 'ironrunner', 'sjonnir', 'thaurisson'],
+  knight_dwarf: ['deepfury', 'guarddwarf', 'gundwarf', 'firebinder', 'irondwarf', 'ironguard', 'ironrunner', 'sjonnir', 'thaurisson'],
   knight_gnome: ['guardgnome', 'gnome', 'plaguegnome', 'sparkwright'],
-  knight_nightelf: ['tortheldrim'],
-  knight_orc: ['guardorc', 'shamanorc', 'blackhande', 'champwarlock', 'felorc', 'felorccaster', 'gathilzog', 'gorgrim', 'gurtogg', 'kargath', 'kelidan', 'nekrosk', 'orc', 'orccaster', 'overlord', 'pactenforcer', 'saurfang'],
-  knight_tauren: ['guardtauren', 'shamantauren', 'naxxcaptain', 'champwarrior', 'tauren', 'taurencaster'],
+  knight_nightelf: ['cobrahn', 'pythas', 'serpentis', 'tortheldrim'],
+  knight_orc: ['jergosh', 'kelris', 'targorr', 'guardorc', 'shamanorc', 'blackhande', 'champwarlock', 'felorc', 'felorccaster', 'gathilzog', 'gorgrim', 'gurtogg', 'kargath', 'kelidan', 'nekrosk', 'orc', 'orccaster', 'overlord', 'pactenforcer', 'saurfang'],
+  knight_tauren: ['smite', 'guardtauren', 'shamantauren', 'naxxcaptain', 'champwarrior', 'tauren', 'taurencaster'],
   knight_troll: ['akilzon', 'zulmarosh', 'champrogue', 'drakkari', 'drakkarioracle', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'galdarah', 'halazzi', 'icetroll', 'icetrollhexer', 'janalai', 'jindoo', 'malacrass', 'mosscannibal', 'mossflayer', 'nalorakk', 'sandtroll', 'troll', 'trollaxe', 'trollhexer', 'ukorz', 'zuljin'],
+  knight_goblin: ['greenskin'],
   mage: ['scarletmedic', 'magus', 'argentpriest', 'cultadherent', 'faerlinna', 'julianne', 'necromancer', 'oldcrone', 'shadowmage', 'whitemane'],
   mage_bloodelf: ['bowhighelf', 'bloodelfcaster', 'capernian', 'darkmage', 'malande', 'solarian'],
   mage_deathless: ['champpriest'],
@@ -26,7 +27,7 @@ export const WEARS: Record<string, string[]> = {
   mage_troll: ['sandtrollhexer', 'arlokk', 'hexx', 'witheredmistress'],
   mage_gnome: ['magegnome'],
   rogue: ['argent'],
-  rogue_nightelf: ['duskzealot', 'nightelf'],
+  rogue_nightelf: ['anacondra', 'duskzealot', 'nightelf'],
 };
 
 /** Those sat on a mount, on a rig of the beast's own: the player's figure in the saddle (herokit.py's `seated`). */
@@ -51,6 +52,7 @@ export const KIN: Record<string, string[]> = {
   gnollbrute: ['hogger'],
   grulloc: ['durn'],
   magnataur: ['gormok'],
+  quilboar: ['jargba', 'ramtusk'],
   naga: ['kalithresh', 'karathress', 'najentus'],
   nerubian: ['anubarak'],
   ogre: ['gordokk', 'mugthul', 'rareogre'],

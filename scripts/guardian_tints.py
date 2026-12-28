@@ -52,6 +52,33 @@ BLACK = ['060608', '24242c', '6c6c78']
 
 # name: (the mob whose atlas, [(texels, ramp, brightness gain)])
 COATS = {
+    # The smaller dungeons' other bosses (Steve 2026-12-28: "Yes do all"), each from WoW's own figure of him: docs/dungeon-bosses.md.
+    'oggleflint': ('trogg', [(dict(hue=(0, 30), sat=(.6, 1), val=(.45, 1)), ['141a08', '3c4818', '748040', 'a8b068'], 1), (dict(hue=(0, 40), sat=(.1, .62), val=(.29, 1)), ['0c0a0c', '302c30', '5c5458', '8c8084'], .9), (dict(hue=(340, 40), sat=(.2, 1), val=(.04, .29)), ['3c0804', 'a82410', 'f05420', 'ff9850'], 2.6)]),
+    'bazzalan': ('satyrrogue', [(dict(hue=(308, 346), sat=(.45, 1)), ['1c0c08', '4c2818', '7c4830', 'a87450'], 1), (dict(hue=(240, 285)), ['140c0a', '40281c', '78503a', 'a88060'], 1), (dict(hue=(286, 307)), ['5c0c08', 'a81c14', 'dc3c28', 'f87858'], 1.1), (dict(hue=(330, 30), sat=(0, .45)), ['5c0c08', 'a81c14', 'dc3c28', 'f87858'], 1)]),
+    'kresh': ('turtle', [(dict(hue=(170, 230), sat=(.2, 1)), ['0c1c34', '20507c', '4488b4', '90c4dc'], 1.05), (dict(hue=(38, 90), sat=(.35, 1)), ['3c3810', '84803c', 'bcb468', 'e8e0a4'], 1)]),
+    'sneedshredder': ('shredder', [(dict(sat=(0, .3), val=(.2, .9)), ['14120e', '4c443a', '84786a', 'c4b8a4'], 1.05)]),
+    'skum': ('thunderlizard', [(dict(hue=(190, 235)), ['101818', '34423e', '5c6e68', '94a49c'], 1), (dict(hue=(140, 189)), ['3c4844', '7c8c84', 'b8c4b8', 'e4ece0'], 1)]),
+    'verdan': ('bogbeast', [(dict(hue=(345, 20), sat=(.3, 1)), ['3c0814', '8c1c34', 'a83048', 'c86874'], .95), (dict(hue=(70, 160)), ['141814', '3c4840', '6c7c6c', 'a0ac98'], 1.9), (dict(hue=(30, 69)), ['14140e', '3c3a2c', '6c6850', 'a09c80'], 1.1)]),
+    'rhahkzor': ('ogre', [(dict(hue=(200, 250), sat=(.2, 1)), ['3c0804', '98200c', 'd84018', 'f87840'], 1)]),
+    'sneed': ('goblin', [(dict(hue=(60, 135), sat=(.2, 1)), ['24280a', '666c14', 'a0a02c', 'd4d064'], 1), (dict(hue=(30, 59), sat=(.3, 1)), ['14200c', '34481c', '5c6c34', '94a060'], .9)]),
+    'gilnid': ('goblin', [(dict(hue=(60, 135), sat=(.2, 1)), ['24280a', '666c14', 'a0a02c', 'd4d064'], 1), (dict(hue=(30, 59), sat=(.3, 1)), ['20180e', '4c3c2c', '7c6854', 'ac9880'], 1)]),
+    'cookie': ('murloc', [(dict(hue=(50, 170), sat=(.2, 1)), ['083c68', '1884c0', '48c8ec', 'c0f8ff'], 1.15), (dict(hue=(335, 20), sat=(.4, 1)), ['6c5408', 'd8b014', 'fce040', 'fff080'], .9)]),
+    'rethilgore': ('worgen', [(dict(hue=(200, 268), sat=(.05, 1)), ['0c0604', '2c1a14', '5c3a2c', '946450'], 1.1)]),
+    'odo': ('worgen', [(dict(hue=(200, 268), sat=(.05, 1)), ['06060c', '1c2034', '3c4464', '8088a8'], 1.15)]),
+    'fenrus': ('wolf', [(dict(hue=(200, 260)), ['0c0808', '241a1c', '44343a', '746064'], 1), (dict(sat=(0, .2)), ['0a0608', '221619', '46343a', '8c787c'], .95)]),
+    'ghamoora': ('turtle', [(dict(hue=(170, 230), sat=(.2, 1)), ['3c1808', '8c4420', 'c87444', 'f0b080'], 1), (dict(hue=(38, 90), sat=(.35, 1)), ['141c1e', '3c4c50', '687c80', 'a0b4b4'], 1)]),
+    'sarevess': ('nagacaster', [(dict(hue=(145, 190), sat=(.25, 1)), ['4c1c08', 'a05418', 'd8a040', 'f4dc90'], .95), (dict(hue=(0, 60), sat=(.4, 1)), ['24083c', '5c1c9c', '8c3cd8', 'c080ff'], 1.1)]),
+    'gelihast': ('murloc', [(dict(hue=(50, 170), sat=(.2, 1)), ['6c1c04', 'd8500c', 'fc8c30', 'ffc060'], .9), (dict(hue=(335, 20), sat=(.4, 1)), ['240850', '6420b8', '9450e8', 'c8a0ff'], 1.15)]),
+    'serrakis': ('threshadon', [(dict(hue=(150, 200)), ['14240a', '44641c', '7ca034', 'bcd070'], 1.05), (dict(hue=(14, 60)), ['3c3c10', '94902c', 'd0c85c', 'f4f0a8'], 1.05)]),
+    'hamhock': ('ogremage', [(dict(hue=(195, 245), sat=(.2, 1)), ['4c2808', 'a4641c', 'd89840', 'f8d088'], 1.05), (dict(hue=(345, 12), sat=(.4, 1)), ['0c1848', '1c3c98', '3c68d0', '80a4f4'], 1.1)]),
+    'techbot': ('compactbot', [(dict(hue=(20, 60), sat=(.2, 1)), ['24241c', '646450', 'a0a080', 'dcdcb8'], 1.05)]),
+    'pummeler': ('compactbot', [(dict(hue=(20, 60), sat=(.2, 1)), ['4c1c04', 'b04c0c', 'f0842c', 'ffc47c'], 1.15), (dict(sat=(0, .2), val=(.08, .5)), ['301404', '8c3c0c', 'd06c20', 'f0a460'], 1)]),
+    'electrocutioner': ('arachnobot', [(dict(hue=(10, 59), sat=(.3, 1)), ['1c1a14', '504c38', '8c8868', 'c8c4a0'], 1)]),
+    'grubbis': ('trogg', [(dict(hue=(0, 30), sat=(.6, 1), val=(.45, 1)), ['2c2808', '706818', 'aca438', 'd8d078'], 1), (dict(hue=(0, 40), sat=(.1, .62), val=(.29, 1)), ['28383a', '64807c', 'a0bcb4', 'd8ece4'], 1), (dict(hue=(340, 40), sat=(.2, 1), val=(.04, .29)), ['0c1808', '2c481c', '54743c', '8ca868'], 2.4)]),
+    'fallout': ('waterelemental', [(dict(hue=(160, 215)), ['042c08', '0c7c1c', '40cc3c', 'c8ffb0'], .8), (dict(hue=(25, 60), sat=(.4, 1)), ['1c2024', '545c64', '949ca4', 'd4dce0'], 1)]),
+    'roogug': ('earthcaller', [(dict(hue=(308, 360), sat=(.2, 1)), ['1c0c08', '603828', 'a87858', 'e8c8a8'], 1.7), (dict(hue=(225, 300), sat=(.1, 1)), ['3c2418', '8c6450', 'c89c80', 'ecc8ac'], 1.05), (dict(hue=(33, 60), sat=(.6, 1), val=(.5, 1)), ['240838', '5c20a0', '9048d0'], 1), (dict(hue=(20, 110), sat=(.05, .75), val=(.08, .6)), ['042008', '0c5418', '1c9834', '68d470'], 2.3)]),
+    'aggem': ('quilboar', [(dict(hue=(205, 245), sat=(.3, 1)), ['0c0a0a', '3c3430', '7c6c60', 'c0b09c'], 1.35), (dict(hue=(55, 110), sat=(.15, 1)), ['240408', '6c1424', 'a42c40', 'd4646c'], 1.1), (dict(hue=(340, 30), sat=(.1, .7), val=(.1, .55)), ['240408', '701424', 'a83044', 'd86c74'], 1.5)]),
+    'agathelos': ('boar', [(dict(hue=(5, 40)), ['28181a', '745458', 'b08c8c', 'dcc4bc'], 1.05), (dict(hue=(190, 230)), ['080808', '1c1c20', '38383e', '68686c'], 1)]),
     # The Blood Elves' and Draenei's first zones (Eversong Woods, Ghostlands, Azuremyst and Bloodmyst Isle), each mob from its own zone's picture.
     'srisstiz': ('naga', [(dict(hue=(150, 200), sat=(.25, 1)), ['0a1614', '26443c', '4c7466', '8cb0a0'], 1.1), (dict(hue=(5, 62), sat=(.6, 1)), ['0c4858', '28a8b8', '78f0f0', 'dcffff'], 1), (dict(hue=(22, 50), sat=(.15, .6)), ['1c4450', '5494a0', '9cd8dc'], 1)]),
     'lynx_springpaw': ('lynx', [(dict(hue=(8, 45), sat=(.14, 1)), ['300c06', '982c0c', 'dc501c', 'f88844'], 1)]),
