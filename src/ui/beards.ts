@@ -26,6 +26,9 @@ export type Beard = keyof typeof STYLES;
 
 /** Who of the mobs and bosses has one, as WoW's picture of him; its colour is that of the hair he was modelled with, unless it's given. */
 export const BEARDS: Record<string, Beard | [Beard, number]> = {
+  bruegal: ['dwarf', 0x23234e], darkironambassador: 'belt', folk_greywhisker_dwarf: 'dwarf', folk_magellas_dwarf: 'dwarf', folk_magni_dwarf: ['dwarf', 0xe08a34], folk_rohan_dwarf: ['dwarf', 0x8f8d9a], folk_mekkatorque_gnome: 'full', folk_jepetto_gnome: 'full', folk_overspark_gnome: 'full',
+  mastrogonde: 'goatee', forgottenpeasant: 'goatee', wyrmculthewer: 'droop', tirisfalfarmer: 'goatee', deserter: 'goatee', dalaranworker: 'full', apothecary: 'goatee', unyieldingfootman: 'goatee',
+  scarletinfantry: 'long', scarletmarksman: 'full', scarletminer: 'full', scarletpeasant: 'goatee', valroth: 'full', caliph: 'chin', doane: 'full', naxcult: 'full', shadearan: 'long', moroess: 'droop', fairbanks: 'chin', veras: 'goatee',
   zalaphil: 'full', deathsworn: 'full', azshir: 'droop', minerjohnson: 'tuft', spellscribe: 'goatee', forresten: 'goatee', lorthander: ['chin', 0xc8702c],
   folk_shaw_human: 'goatee', folk_benedictus_human: ['full', 0xd4d0c8], folk_topper_human: 'full', folk_trias_human: 'tuft', folk_staghelm_nightelf: 'long', folk_mordent_nightelf: 'goatee',
   folk_faranell_deathless: 'point', folk_khadgar_human: ['long', 0xe0dedc], folk_rhonin_human: 'goatee', folk_vargoth_human: 'full',
@@ -35,9 +38,11 @@ export const BEARDS: Record<string, Beard | [Beard, number]> = {
 };
 
 /** Bald men with a fringe of hair round the back, which hung in the air beside the head. */
-const FRINGE = new Set(['spellscribe', 'loksey', 'willey', 'galford']);
+const FRINGE = new Set(['naxcult', 'apothecary', 'scarletmarksman', 'spellscribe', 'loksey', 'willey', 'galford']);
 /** A mob's, boss's or townsman's own, as he loads. */
 export async function bearded(k: string, body: THREE.Object3D) {
+  const face = body.getObjectByName('Face') as THREE.SkinnedMesh | undefined, dwarf = face && /^dwarf_m/.test((face.material as THREE.Material).userData.face?.of ?? ''); // (a dwarf's own great beard has locks up his cheeks: let be)
+  if (face && (!dwarf || k in BEARDS)) body.traverse(o => { if ((o as THREE.SkinnedMesh).isSkinnedMesh && o.name !== 'Face') combed(o as THREE.SkinnedMesh); });
   const b = BEARDS[k]; if (!b) return;
   if (FRINGE.has(k)) body.traverse(o => { if ((o as THREE.SkinnedMesh).isSkinnedMesh && o.name !== 'Face') fringe(o as THREE.SkinnedMesh); });
   await (Array.isArray(b) ? wearBeard(body, b[0], b[1], true) : wearBeard(body, b, undefined, true));
@@ -59,7 +64,7 @@ export async function wearBeard(body: THREE.Object3D, style: Beard, colour?: THR
   const img = await locks().catch(() => null); if (!img) return;
   const faces: THREE.SkinnedMesh[] = [], skins: THREE.SkinnedMesh[] = [];
   body.traverse(o => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh) (m.name === 'Face' ? faces : skins).push(m); });
-  let his: THREE.Color | undefined; if (mob) for (const m of skins) his = shave(m) ?? his;
+  let his: THREE.Color | undefined; if (mob) for (const m of skins) his = shave(m, 'cheeks' in STYLES[style]) ?? his;
   for (const face of faces) {
     const of = ((face.material as THREE.Material).userData.face as { of: string }).of, grid = maskOn(of), put = face.userData.put as number[] | undefined; if (!grid || !put || face.parent!.getObjectByName('Beard')) continue;
     const g = grown(grid, STYLES[style]).applyMatrix4(new THREE.Matrix4().fromArray(put)), n = g.getAttribute('position').count, bone = headOf(face), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
@@ -87,20 +92,46 @@ function fringe(m: THREE.SkinnedMesh) {
   }
   const all = new Float32Array(p.count * 3); at.forEach((v, i) => v.applyMatrix4(home).toArray(all, i * 3)); m.geometry = m.geometry.clone(); m.geometry.setAttribute('position', new THREE.BufferAttribute(all, 3));
 }
+/** Long hair as it was modelled stood off the head: the fringe swept out past the temples into the air, and a lock hung before each ear from nothing.
+ *  Here the fringe is laid down against the skull, and the locks brought in to the cheeks and up under it. */
+function combed(m: THREE.SkinnedMesh) {
+  const x = m.geometry.getIndex(); if (headOf(m) < 0 || !x) return;
+  const held = onHeadOnly(m), its: number[] = []; for (let i = 0; i < x.count; i += 3) if (held(x.getX(i)) && held(x.getX(i + 1)) && held(x.getX(i + 2))) its.push(x.getX(i), x.getX(i + 1), x.getX(i + 2));
+  if (!its.length) return;
+  const used = [...new Set(its)], as = new Map(used.map((v, i) => [v, i])), p = m.geometry.getAttribute('position'), by = toHead(m), at = used.map(i => new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(by)), box = new THREE.Box3(), moved = new Set<number>();
+  for (const l of partsOf(at, new THREE.BufferAttribute(new Uint32Array(its.map(v => as.get(v)!)), 1))) {
+    if (l.length < 20) continue;
+    box.makeEmpty(); for (const i of l) box.expandByPoint(at[i]);
+    const near = Math.min(Math.abs(box.min.x), Math.abs(box.max.x)), far = Math.max(-box.min.x, box.max.x), tall = box.max.y - box.min.y;
+    const fringe = (near < 0.13 || near > 0.42) && far > 0.42 && far < 0.62 && box.max.y > 0.8 && box.max.y < 0.96 && box.min.y > 0.36 && box.min.z > -0.12 && box.max.z > 0.28 && box.max.z < 0.62;
+    const lock = box.min.x * box.max.x > 0 && near > 0.2 && far < 0.46 && box.max.y > 0.385 && box.max.y < 0.52 && box.min.z > 0.08 && box.max.z < 0.46 && tall > 0.28;
+    if (!fringe && !lock) continue;
+    for (const i of l) {
+      const v = at[i], up = lock ? (v.y - box.min.y) / tall : 0; if (lock) v.y += 0.2 * up;
+      const r = Math.hypot(v.x / 0.37, (Math.max(v.y, 0.42) - 0.42) / 0.4, (v.z - 0.03) / 0.38); let to = r > 1.05 ? 1.05 + (r - 1.05) * 0.3 : r; if (fringe) to += 0.045; else to *= 1 - 0.1 * smooth(0.7, 1, up);
+      v.x *= to / r; v.z = 0.03 + (v.z - 0.03) * to / r; if (v.y > 0.42) v.y = 0.42 + (v.y - 0.42) * to / r; moved.add(i);
+    }
+  }
+  if (!moved.size) return;
+  const home = by.clone().invert(), all = new Float32Array(p.count * 3), q = new THREE.Vector3(); for (let i = 0; i < p.count; i++) q.fromBufferAttribute(p, i).toArray(all, i * 3);
+  for (const i of moved) at[i].applyMatrix4(home).toArray(all, used[i] * 3); m.geometry = m.geometry.clone(); m.geometry.setAttribute('position', new THREE.BufferAttribute(all, 3));
+}
 /** Whether a point is moved by the head's bone alone. */
 function onHeadOnly(m: THREE.SkinnedMesh) {
   const bone = headOf(m), si = m.geometry.getAttribute('skinIndex'), sw = m.geometry.getAttribute('skinWeight');
   return (i: number) => { let w = 0; for (let k = 0; k < 4; k++) if (si.getComponent(i, k) === bone) w += sw.getComponent(i, k); return w > 0.9; };
 }
 /** The tufts he was modelled with taken off: loose parts hung on the head alone, before the face and under the nose. Gives their colour. */
-function shave(m: THREE.SkinnedMesh): THREE.Color | undefined {
+function shave(m: THREE.SkinnedMesh, cheeks: boolean): THREE.Color | undefined {
   const x = m.geometry.getIndex(); if (headOf(m) < 0 || !x) return;
   const g = m.geometry, p = g.getAttribute('position'), uv = g.getAttribute('uv'), by = toHead(m), off = new Set<number>(), box = new THREE.Box3(), on: number[] = [];
   const at = Array.from({ length: p.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(by)), held = onHeadOnly(m);
   for (const l of partsOf(at, x)) {
     box.makeEmpty(); for (const i of l) box.expandByPoint(at[i]);
-    if (box.max.y > 0.27 || box.max.z < 0.24 || box.min.z < -0.02 || Math.max(-box.min.x, box.max.x) > 0.62 || !l.every(held)) continue;
-    for (const i of l) { off.add(i); if (uv) on.push(uv.getX(i), uv.getY(i)); }
+    const whisker = cheeks && l.length > 20 && box.max.y < 0.42 && box.max.y > 0.27 && box.min.y < 0.2 && box.max.y - box.min.y < 0.36; // (down before the ears)
+    const lip = l.length > 20 && box.max.y < 0.34 && box.min.z > 0.33; // (a great moustache)
+    if ((box.max.y > 0.27 && !whisker && !lip) || box.max.z < 0.24 || box.min.z < -0.02 || Math.max(-box.min.x, box.max.x) > 0.62 || !l.every(held)) continue;
+    for (const i of l) { off.add(i); if (uv && l.length > 20) on.push(uv.getX(i), uv.getY(i)); }
   }
   if (!off.size) return;
   const keep: number[] = []; for (let i = 0; i < x.count; i += 3) if (!off.has(x.getX(i))) keep.push(x.getX(i), x.getX(i + 1), x.getX(i + 2));
