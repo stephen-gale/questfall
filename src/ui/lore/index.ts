@@ -4,7 +4,7 @@
 import { ROAD, stepOpen } from '../../engine/rifts';
 import type { Faction } from '../../engine/sides';
 import type { Recent } from '../../engine/types';
-import { GUARDIANS, guardianIn, type GuardianId } from '../../engine/guardians';
+import { GUARDIANS, guardianIn, metBy, type GuardianId } from '../../engine/guardians';
 import { mapOf } from '../../engine/maps';
 import type { ZoneId } from '../../engine/maps/zones';
 import { BIOME_LABEL } from '../../engine/names';
@@ -36,4 +36,4 @@ export const bossLore = (b: GuardianId) => fillNames(BOSS_LORE[b]);
  *  one is open to go to), a dungeon's or raid's once it's open at the Meeting Stone. */
 export const loreOpen = (level: number, recent: Pick<Recent, 'places' | 'rifts' | 'road'>, k: WildKind, side: Faction) => !!recent.places?.[k]?.length || ROAD.some(st => st.zone === k && stepOpen(level, recent, st.id, side));
 /** A place's bosses: a raid's in the order you meet them, anywhere else its one. */
-export const bossesIn = (k: WildKind): GuardianId[] => mapOf(k)?.bosses?.map(b => b[0]) ?? [guardianIn(k)].filter(g => !!g) as GuardianId[];
+export const bossesIn = (k: WildKind, side?: Faction): GuardianId[] => mapOf(k)?.bosses?.map(b => b[0]).filter(b => metBy(b, side)) ?? [guardianIn(k)].filter(g => !!g) as GuardianId[];

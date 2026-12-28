@@ -2,9 +2,11 @@
 // dev server, opened by scripts/companion_icons.py bosses, which calls `__shoot(id)` for each (any mob works, `__shoot(id, 0)` head on, `__shoot(id, 0, name)` in a rare's coat). Not part of the game's build.
 import * as THREE from 'three';
 import { GUARDIAN_IDS, GUARDIANS, type GuardianId } from './engine/guardians';
-import { loop, makeFigure, request, type ModelKey } from './ui/models';
+import { wearBeard, type Beard } from './ui/beards';
+import { loadFolk, loop, makeFigure, request, type FolkKey, type ModelKey } from './ui/models';
 import { enemyFigure, enemyModel, idleClip } from './ui/view';
 import { FOES } from './engine/encounters';
+import { blaze, burning } from './ui/mounts';
 import { propGroup } from './ui/world';
 
 const canvas = document.getElementById('c') as HTMLCanvasElement;
@@ -15,8 +17,8 @@ const camera = new THREE.PerspectiveCamera(24, 1, 0.05, 200);
 async function shoot(id: GuardianId, turn = 0.5, rare = '') {
   if (id === 'valithria') return still('dg_icc_dream', -0.75); // (she lies where she is: a piece of her room)
   const [model, height] = enemyModel(id, 0, rare || undefined); await request([model]);
-  const fig = makeFigure(model, height); fig.root.rotation.y = turn;
-  loop(fig, GUARDIANS[id]?.idle ?? idleClip(id), 0); fig.mixer.update(0.3);
+  const fig = makeFigure(model, height), fire = burning(fig, rare); fig.root.rotation.y = turn;
+  loop(fig, GUARDIANS[id]?.idle ?? idleClip(id), 0); fig.mixer.update(0.3); if (fire) blaze({ fig, speed: 0, blaze: fire }, 3);
   return photo(fig.root);
 }
 /** A piece of the scenery, the same way. */
@@ -46,8 +48,8 @@ async function foe(name: string, turn = 0.35, own = false) { // (`own`: a Druid 
 Object.assign(window, { __foes: Object.keys(FOES), __foe: foe });
 
 /** Everyone on one body in a row beside whose it is, at the size the game draws them (`node scripts/kin.mjs sheet <dir>`). */
-async function row(body: ModelKey, ids: ModelKey[]) {
-  const W = 300 * (ids.length + 1), scene = new THREE.Scene(), step = 3.4, cam = new THREE.OrthographicCamera(); await request([body, ...ids]);
+async function row(body: ModelKey, ids: ModelKey[], step = 3.4) {
+  const W = 300 * (ids.length + 1), scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(); await request([body, ...ids]);
   scene.add(new THREE.HemisphereLight(0xdce6f4, 0x3a3024, 1.7)); const sun = new THREE.DirectionalLight(0xffe0b8, 2.8); sun.position.set(2, 3, 4); scene.add(sun);
   let far = 0, top = 0;
   [body, ...ids].forEach((k, i) => {
@@ -59,3 +61,13 @@ async function row(body: ModelKey, ids: ModelKey[]) {
   await new Promise(f => setTimeout(f, 80)); renderer.render(scene, cam); return canvas.toDataURL('image/jpeg', 0.88);
 }
 Object.assign(window, { __row: row });
+
+/** A head close up, for checking a face, hair or beard (`node scripts/heads.cjs out.jpg [turn] model ...`). */
+async function head(who: string, turn = 0.5) { // (`knight:goatee:#803010`: a hero given a beard)
+  const [name, beard, colour] = who.split(':'), id = name as ModelKey;
+  await (/^folk_/.test(id) ? loadFolk('', [id as FolkKey]) : request([id])); const fig = makeFigure(id); if (beard) await wearBeard(fig.body, beard as Beard, colour); fig.root.rotation.y = turn; loop(fig, 'Idle', 0); fig.mixer.update(0.3);
+  const scene = new THREE.Scene(), sun = new THREE.DirectionalLight(0xffe0b8, 2.8), rim = new THREE.DirectionalLight(0x9abcff, 2); sun.position.set(2, 3, 4); rim.position.set(-3, 2.5, -3); scene.add(new THREE.HemisphereLight(0xdce6f4, 0x3a3024, 1.7), sun, rim, fig.root); fig.root.updateMatrixWorld(true);
+  const at = fig.body.getObjectByName('head')!.getWorldPosition(new THREE.Vector3()), r = 0.42 * fig.tall / 1.9; at.y += r * 0.45;
+  camera.position.set(at.x, at.y + r, at.z + r / Math.tan(THREE.MathUtils.degToRad(12))); camera.lookAt(at); await new Promise(f => setTimeout(f, 60)); renderer.setClearColor(0x606a76, 1); renderer.render(scene, camera); const u = canvas.toDataURL('image/png'); renderer.setClearColor(0, 0); return u;
+}
+Object.assign(window, { __head: head });
