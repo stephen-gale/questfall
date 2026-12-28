@@ -408,7 +408,7 @@
       "hallsoflightning": {"print":"15b8b19c9e","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "hallsofreflection": {"print":"3adf08c7f6","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "hallsofstone": {"print":"aa8cfd6baf","day":"2026-12-25","commit":"25fc5e3c","runs":1},
-      "haunted": {"print":"f607fb9e63","day":"2026-12-28","commit":"994a31cf","runs":1},
+      "haunted": {"print":"756a4a1de6","day":"2026-12-28","commit":"0637649e","runs":1},
       "hellfire": {"print":"4c540621e4","day":"2026-12-28","commit":"994a31cf","runs":1},
       "hillsbrad": {"print":"244296e92b","day":"2026-12-28","commit":"994a31cf","runs":1},
       "hinterlands": {"print":"ed26cdeadf","day":"2026-12-28","commit":"994a31cf","runs":1},
@@ -439,7 +439,7 @@
       "onyxiaslair": {"print":"9d872eeb10","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "peaks": {"print":"12c726e8ba","day":"2026-12-28","commit":"994a31cf","runs":1},
       "pitofsaron": {"print":"4ac6d23663","day":"2026-12-25","commit":"25fc5e3c","runs":1},
-      "plague": {"print":"1f0da63f91","day":"2026-12-28","commit":"994a31cf","runs":1},
+      "plague": {"print":"6b7cc24194","day":"2026-12-28","commit":"0637649e","runs":1},
       "plains": {"print":"0a7f32d997","day":"2026-12-28","commit":"994a31cf","runs":1},
       "ragefire": {"print":"3910f3098f","day":"2026-12-27","commit":"e124b29c","runs":1},
       "ramparts": {"print":"4b006a1431","day":"2026-12-25","commit":"25fc5e3c","runs":1},
@@ -532,5 +532,5 @@
       "warlock": {"print":"f03c9dc418","day":"2026-12-27","commit":"e124b29c","runs":1}
     }
   },
-  "shared": {"play":{"print":"8ce1419fb1","day":"2026-12-28","commit":"77f1d81ee"},"screen":{"print":"d04bc8c2c6","day":"2026-12-27","commit":"0cbcc81e"}}
+  "shared": {"play":{"print":"8ce1419fb1","day":"2026-12-28","commit":"77f1d81ee"},"screen":{"print":"32ec8b06c5","day":"2026-12-28","commit":"0637649e"}}
 }

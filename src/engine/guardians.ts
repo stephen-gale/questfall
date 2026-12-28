@@ -344,7 +344,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Frost Nova', look: 'frost', every: 12, time: 1.7, radius: 5.5, hit: 1.2 },
     { kind: 'call', name: 'Summon Berserkers', look: 'venom', at: [0.75, 0.5, 0.25], type: 'minion', n: 2 }] },
   // Razorfen Downs' Amnennar the Coldbringer: Frostbolt, Frost Nova, Frost Spectres.
-  amnennar: { zone: 'razorfendowns', name: 'Amnennar the Coldbringer', base: 'skelmage', escort: 'archer', def: { hp: 1150, damage: 25, radius: 0.56, reach: 1.8, windup: 1.1, speed: 3.0, ranged: { shot: 'waterbolt', speed: 10, range: 5 } }, moves: [
+  amnennar: { zone: 'razorfendowns', name: 'Amnennar the Coldbringer', base: 'skelmage', escort: 'skelmage', def: { hp: 1150, damage: 25, radius: 0.56, reach: 1.8, windup: 1.1, speed: 3.0, ranged: { shot: 'waterbolt', speed: 10, range: 5 } }, moves: [
     { kind: 'bolt', name: 'Frostbolt', look: 'frost', every: 8, time: 1.9, hit: 1.5, shot: 'waterbolt', speed: 12 },
     { kind: 'nova', name: 'Frost Nova', look: 'frost', every: 11, time: 1.6, radius: 6, hit: 1.3 },
     { kind: 'call', name: 'Summon Frost Spectres', look: 'frost', at: [0.75, 0.5, 0.25], type: 'minion', n: 3 }] },

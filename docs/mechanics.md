@@ -516,7 +516,6 @@ WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has
   | Monkroose Tails | collect | 4 striped tails | the jungle's monkrooses | 70% | 260 |
   | Thick Hides | collect | 8 thick hides | the jungle's big dinosaurs (triceratops, parasaurolophus, apatosaurus, stegosaurus, devilsaur) | 60% | 260 |
   | Finback Fins | collect | 10 finback fins | the pirate cove's finbacks | 60% | 260 |
-  | Cut Their Strings | collect | 8 gut bowstrings | the crypt's Rattlers (skeleton archers) | 60% | 260 |
   | Moonbloom Seeds | collect | 8 moonbloom seeds | Moonwood's night elf druids | 60% | 260 |
   | Living Bark | collect | 6 strips of living bark | Feralas' Oldbough treants (stompers and tanglers) | 60% | 270 |
   | Bent Sawblades | collect | 5 bent sawblades | the jungle's goblin shredders | 60% | 260 |
@@ -1322,7 +1321,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   ash running out between crags and bones, a torch either side.
 - **The haunted woods** (Duskwood and Silverpine; open ground): dead leaf litter under a violet dusk, walled by dead trees and autumn pines, with
   graves, gravestones, pumpkins, candles, a witch's cauldron, and lantern posts glowing violet along its edge. Skeleton
-  bands (rattlers, archers, mages and warriors; shared with the Plaguelands), the deathless (the free risen dead: wardens
+  bands (rattlers, mages and warriors; shared with the Plaguelands), the deathless (the free risen dead: wardens
   with cleavers and hooded deathstalkers with two daggers in bands of three or more, plaguebrewers throwing plague among
   the later ones), worg packs (Shadowmaw Worgs) and Nightbane worgen bands (rippers, a nightcaller or two among the later
   ones); its ghosts, wraiths and hedge witches wait to be rebuilt. (The Scourge moved to the Plaguelands, 2026-12-15.) Its ways in: between dead
@@ -1591,7 +1590,7 @@ block button, no parry window.
   dodged or parried. On top of the table, the level gap still scales the damage each way (×1.12 a level, `MOB.step`).
 - At most **7** melee enemies attack you at once, fanned out round you; the rest stand behind them, waiting their turn.
 - Every enemy attack has a wind-up shown by a red wedge on the ground where it will land, filling as it winds up.
-- Light enemies (goblins, skeletons, archers, skeleton mages) flinch out of their wind-up when hit. Brutes and the
+- Light enemies (goblins, skeletons, skeleton mages) flinch out of their wind-up when hit. Brutes and the
   bosses have **poise**: they finish their swing whatever you do.
 - **Enemy spells** (Steve 2026-12-18, the WoW way): a caster's spell (its shot a fireball, shadow bolt, hex, lightning,
   frostbolt, moonfire or stone bolt; not arrows, spears, axes, a beast's breath or a flask) winds up **twice** its
@@ -5152,7 +5151,6 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | The Sand Reaver | 1150 | 22 | 0.95 s | 60 | The desert's boss: quick, short wind-ups, often. Can't be interrupted |
 | The Rime Fiend | 1500 | 34 | 1.5 s | 60 | The snowfields' boss: the toughest, a wide, crushing blow. Can't be interrupted |
 | Chieftain's Guard | 480 | 18 | 1.2 s | 10 | Two rise with the Chieftain, either side of him (the other bosses bring two of their ground's toughest, with at least as much health). Can't be interrupted |
-| Skeletal Archer | 102 | 8 | 0.9 s | 2 | Keeps about 8 m away and fires crossbow bolts |
 | Skeletal Mage | 135 | 16 | 1.1 s | 3 | Keeps about 9 m away and throws slow, heavy fireballs |
 | Rival Warrior | 900 | 18 | 0.8 s | 16 | A rival adventurer (melee); his moves under Rival adventurers |
 | Rival Hunter | 760 | 16 | 0.8 s | 16 | A rival adventurer (shoots); his moves under Rival adventurers |

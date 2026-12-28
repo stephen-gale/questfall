@@ -385,14 +385,14 @@
   drawn in to x 0.13), the arms × 1.4. The clips' hips keys are lowered by the lift as the hips near the floor, so the
   lying and death poses still lie on it. New bones built with `gnollkit` (tubes and balls, 1.5 × real thickness so they
   read): ribcage, spine, pelvis, collarbones, big hands with curled fingers, big splayed feet; rope belt and rags; a
-  rusty sword in `handslot.r`. Atlas painted from a palette; `skeleton-blue_texture.png` is the archer's colours.
+  rusty sword in `handslot.r`. Atlas painted from a palette.
 - **Role variants**, each opening `skeleton.blend` (`skelkit.py`: `open_skeleton`, `dome`, `spike`, `flap`):
   `skeleton_warrior.py` (type `brute`: helm, horns, pauldrons, tunic, tabard, bracers, fur cuffs, boots, falchion;
   also the Chieftain and his guards), `skeleton_mage.py` (type `skelmage`, and the Lich at 4.2 m: violet fire on the
   skull and in the eyes, `skeleton_mage_glow`; the staff turned upright in the fist, `STAFF_TILT` 115°),
-  `skeleton_archer.py` (type `archer`: the blue atlas, a quiver; the game still hands him the crossbow prop). Weapons are
+  Weapons are
   built in, so `enemyFigure` no longer attaches blades, axes or staffs to skeletons. Not in CHARACTERS (heads are theirs).
-  Heights: Rattler and Archer 1.91, Warrior 2.4, Mage 2.43 (its fire). Brief and census (47 wiki images):
+  Heights: Rattler 1.91, Warrior 2.4, Mage 2.43 (its fire). Brief and census (47 wiki images):
   `mobs/skeleton/` on the models branch. Bonecaster, warlord, berserker, labourer and bone construct rows to do.
 
 ## Furbolgs (2026-12-14)
