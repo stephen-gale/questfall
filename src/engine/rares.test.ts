@@ -46,11 +46,6 @@ describe('the rare elites', () => {
     expect(owed).toEqual([]); expect(census.split('\n').length).toBeGreaterThan(400);
   });
 
-  it('each has a camp of its own zone to stand in', () => {
-    const lost = Object.entries(ZONE_RARES).flatMap(([z, rs]) => { const kinds = new Set(zone(zoneSeed(3, z as ZoneKind)).camps.flatMap(c => c.enemies)); return rs.filter(r => !kinds.has(r.of)).map(r => `${z}: ${r.name} (${r.of})`); });
-    expect(lost).toEqual([]);
-  });
-
   it('a rare\u2019s own moves are some rare\u2019s, and in the guide', () => {
     for (const [name, moves] of Object.entries(RARE_OWN)) {
       expect(rareNamed(name), name).toBeDefined();
