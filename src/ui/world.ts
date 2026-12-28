@@ -29,6 +29,7 @@ import { TINTS } from './tints';
 import { effects, windOf, windy } from './gfx';
 import { floorAt, hillAt, NO_DECK } from './terrain';
 import { BEHIND, type Glass, type Seen } from './behind';
+import { crowned, markCrown } from './crowns';
 import { Pool, newPools, tiles, type Eye, type Hides } from './cull';
 import { capitalModel, hallAt } from '../engine/capitals';
 import { AFLOAT, footingSheets } from './footings';
@@ -192,7 +193,7 @@ function placed(mat: THREE.Material) {
   mat.userData.placed = true;
   const before = mat.onBeforeCompile.bind(mat);
   mat.onBeforeCompile = (sh, r) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeeWorld; varying float vFoot;\n#ifdef GLASS\nattribute float aLeft; varying float vLeft;\n#endif')
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeeWorld; varying float vFoot;\n#ifdef GLASS\nattribute float aLeft; varying float vLeft;\n#ifdef CROWN\nattribute float crown;\n#endif\n#endif')
       .replace('#include <project_vertex>', `#include <project_vertex>
   #ifdef USE_INSTANCING
     vFoot = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).y; // (how far up from the ground, before the hills)
@@ -201,6 +202,9 @@ function placed(mat: THREE.Material) {
   #endif
   #ifdef GLASS
     vLeft = aLeft;
+    #ifdef CROWN
+      if (crown > 0.5) vLeft = max(0.0, (aLeft - ${BEHIND.leaves}) / ${(1 - BEHIND.leaves).toFixed(2)}); // (a tree's crown goes altogether: crowns.ts)
+    #endif
   #endif
   #ifdef TERRAIN
     vSeeWorld = tWorld.xyz; // (worked out already, hills and all: terrain.ts)
@@ -213,6 +217,8 @@ function placed(mat: THREE.Material) {
   #endif`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeeWorld; varying float vFoot;\n#ifdef GLASS\nvarying float vLeft;\n#endif');
     before(sh, r); // (then the hills: terrain.ts)
+    // (What's gone of a crown isn't drawn at all, and what's going never hides its own trunk.)
+    sh.vertexShader = sh.vertexShader.replace(/}\s*$/, '\n#if defined(GLASS) && defined(CROWN)\n  if (crown > 0.5 && (vLeft <= 0.0 || GLASS == 0)) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);\n#endif\n}');
     sh.fragmentShader = sh.fragmentShader.replace(/}\s*$/, '\n#ifdef GLASS\n  gl_FragColor.a *= vLeft;\n#endif\n}');
   };
   mat.customProgramCacheKey = () => 'placed';
@@ -382,6 +388,7 @@ function parts(kind: string, g: GLTF) {
   if (/tree|oak|pine|palm|birch|willow|acacia|orchard|dead_|yew/.test(kind) && !/shrine|stump|log|^dg_|t_grove/.test(kind) && paintRole(bare(kind), aliasOf(kind)?.file ?? kind) === 'plant')
     for (const p of list) if (!leafy(p.material)) { const g = rooted(p, kind.length); if (g) p.geometry = g; } // (feet.ts)
   if (!isGear(kind)) paintHeights(list);
+  if (crowned(`${bare(kind)} ${aliasOf(kind)?.file ?? kind}`) && paintRole(bare(kind), aliasOf(kind)?.file ?? kind) === 'plant') markCrown(list.filter(p => !AIRY.test(p.material.name)));
   const light = lightOf(aliasOf(kind)?.file ?? kind); if (light) list.push({ geometry: light, material: flameMaterial(), matrix: new THREE.Matrix4() }); // (what's only light: living.ts)
   const role = paintRole(bare(kind), aliasOf(kind)?.file ?? kind), k = aliasOf(kind)?.lift ? 1 + LIFT_AT * (LIFT_BY - 1) : 1;
   if (BRIDGE.test(kind)) for (const p of list) p.material.defines = { ...p.material.defines, ...NO_DECK }; // (its deck is its own: it isn't lifted by it again)
