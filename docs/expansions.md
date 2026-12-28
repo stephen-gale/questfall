@@ -66,6 +66,7 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 | Bosses that didn't match their own kind | Each was modelled on its own | One body for each kind, a third bigger for a boss; its own body only if WoW gave it one (`kin.test.ts`) |
 | Flat doorways, water and fire; solid beams of light | Flat colours were left as modelled | `scripts/doorways.mjs` and `surfaces.mjs` after any new model; light is a row in `LIGHT` |
 | Wood drawn plain, leaves drawn as roof tiles | Its name wasn't known to the painter | `matter.py`, `paintRole`: look at `surfaces.mjs sheet` |
+| Floors meeting along a ruled line (Stormwind's districts, 54 dungeons, ploughed fields, paving behind four cities' walls) | Each floor was looked at alone, never the place where two meet | They wear into each other (`melt`, `floorSeams`), and `seams.test.ts` checks every dungeon and city. Picture the borders too, not only the middles |
 | Styles that clashed | Textured packs were mixed in | The flat look is kept |
 
 ### Standing right in the world
