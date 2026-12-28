@@ -24,7 +24,7 @@ describe("WoW's named villains", () => {
       if (!OWED.includes(z)) for (const r of rows) { const name = r.split(' | ')[0]; if (!villainNamed(name) && !left.has(name)) lost.push(`${z}: ${name}`); }
     }
     expect(lost).toEqual([]);
-    expect(OWED.length).toBeLessThanOrEqual(51); // (goes down as they're built)
+    expect(OWED.length).toBeLessThanOrEqual(42); // (goes down as they're built)
   });
 
   it('each is an ordinary kind, with moves of its own, a name nobody else has, its coat painted and its words said', () => {

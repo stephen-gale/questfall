@@ -32,7 +32,7 @@ BRUTE = {'cloth': [p(340, 9, (.5, 1)), p(195, 260, (.25, 1))], 'leather': [p(18,
 # Each body's parts, by the model it's drawn with (a tint's own source: the canyon wolf is the wolf's).
 PARTS = {
     'gnoll': {'cloth': [p(52, 90, (.3, 1))], 'cream': [p(13, 52, (.08, .44), (.3, 1))], 'fur': [p(13, 50, (.44, 1), (.24, 1))]},
-    'gnollbrute': {'cloth': [p(200, 260, (.01, .2), (.15, 1))], 'cream': [p(13, 52, (.08, .44), (.3, 1))], 'fur': [p(13, 50, (.44, 1), (.24, 1))]},
+    'gnollbrute': {'trousers': [p(200, 260, (.21, 1))], 'cloth': [p(200, 260, (.01, .2), (.15, 1))], 'cream': [p(13, 52, (.08, .44), (.3, 1))], 'fur': [p(13, 50, (.44, 1), (.24, 1))]},
     'gnollmystic': {'cloth': [p(60, 125, (.3, 1))], 'fur': [p(13, 50, (.44, 1), (.24, 1))]},
     'kobold': {'cloth': [p(2, 17, (.6, 1), (.2, .76))], 'pink': [p(335, 14, (.2, .59), (.4, 1))], 'ruff': [p(25, 47, (.15, .48), (.66, 1))], 'fur': [p(18, 45, (.55, 1), (.3, 1))]},
     'rockcaller': {'cloth': [p(205, 235, (.5, 1))], 'pink': [p(335, 14, (.2, .59), (.4, 1))], 'ruff': [p(8, 22, (.45, .8), (.1, .62))], 'fur': [p(18, 45, (.55, 1), (.3, 1))]},
@@ -158,7 +158,7 @@ PARTS = {
     'chimaera': {'membrane': [p(23, 46, (.5, 1), (.55, 1))], 'dark': [p(200, 260)], 'fur': [p(340, 34, (.4, 1))]},
     'crab': {'shell': [p(20, 46, (.45, 1))], 'pale': [p(45, 110, (0, .45), (.3, 1)), p(145, 200, (.2, 1))]},
     'crocolisk': {'green': [p(88, 140, (.15, 1), (.25, 1))], 'belly': [p(38, 58, (.12, 1), (.42, 1))], 'hide': [p(30, 160, (.08, 1))]},
-    'deathstalker': {'cloth': [p(270, 320, (.2, 1)), p(215, 245, (.18, .5), (.05, .62))], 'skin': [p(190, 212, (.1, .6), (.3, 1))], 'steel': [p(190, 230, (.02, .1), (.4, 1))]},
+    'deathstalker': {'hair': [p(262, 285, (.25, .7), (.28, 1))], 'cloth': [p(270, 320, (.2, 1)), p(215, 245, (.18, .5), (.05, .62))], 'skin': [p(190, 212, (.1, .6), (.3, 1))], 'steel': [p(190, 230, (.02, .1), (.4, 1))]},
     'drake': {'wing': [p(16, 42, (.15, .6), (.45, 1))], 'dark': [p(340, 15, (.4, 1), (0, .2))], 'hide': [p(340, 40, (.35, 1))]},
     'faerie': {'wing': [p(325, 22, (.5, 1), (.45, 1))], 'edge': [p(230, 275, (.4, 1))], 'body': [p(130, 200, (.3, 1))]},
     'felguard': {'skin': [p(210, 245, (.4, 1))], 'cloth': [p(345, 12, (.5, 1))], 'gold': [p(300, 350, (.1, .5))], 'plate': [p(220, 290, (0, .3), (.12, 1))]},
@@ -261,7 +261,7 @@ def hsv(rgb):
 
 
 # Parts told from what they lie among only when a coat names them.
-ASKED = {('raptor', 'belly'), ('bandit', 'hair'), ('woodbandit', 'hair'), ('banshee', 'gown')}
+ASKED = {('deathstalker', 'hair'), ('gnollbrute', 'trousers'), ('raptor', 'belly'), ('bandit', 'hair'), ('woodbandit', 'hair'), ('banshee', 'gown')}
 
 
 def coat(src, body, colours):

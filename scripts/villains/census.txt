@@ -133,10 +133,7 @@ Crown Sprayer | 49.4,46.4
 @darkshore
 Anaya Dawnrunner | 41.8,60.7
 Athrikus Narassin | 56.0,26.3
-Ruuzel | 25.5,95.6
 Shade of Elura | 31.6,44.9
-Xavaric | 54.1,47.0
-Xavathras | 48.1,86.4
 @desert
 Chronalis | 64.9,50.2
 Gor'marok the Ravager | 41.5,57.8
@@ -223,6 +220,8 @@ Overlord Ror | 48.2,94.3
 Rakaiah | 38.4,50.5
 Salia | 38.8,46.7
 Shadow Lord Fel'dan | 38.8,46.8
+Xavaric | 39.0,22.2
+Xavathras | 32.2,67.1
 @forest
 Cursed Sycamore | 55.4,67.6
 Lord Lakmaeran | 29.3,72.6
@@ -375,6 +374,7 @@ Ilkrud Magthrull | 25.3,60.7
 Keeper Ordanus | 62.1,51.4
 Mavoris Cloudsbreak | 74.8,74.3
 Ran Bloodtooth | 54.7,79.6
+Ruuzel | 7.4,13.4
 Shadethicket Oracle | 66.7,82.2
 Taneel Darkwood | 77.2,74.0
 Tideress | 48.7,70.6
