@@ -142,7 +142,8 @@ magmus The Lyceum +7,0
 last thaurisson
 - The rest of the Seven: Anger'rel, Dope'rel, Gloom'rel, Hate'rel, Seeth'rel and Vile'rel rise one after another in one fight, which Doom'rel ends
 - Princess Moira Bronzebeard: she heals the Emperor in his own fight, and the Alliance is there to save her
-- Verek and Watchman Doomgrip: a hound and a guard in the Vault, not bosses of their own
+- Verek: one of our rare elites, not a boss who's always there
+- Watchman Doomgrip: a guard in the Vault, not a boss of his own
 @lowerblackrock
 omokk The Lower Stores
 voshgajin Hearthsinger's Court
@@ -161,3 +162,52 @@ rend The Blackrock Stadium +0,-4
 gyth The Blackrock Stadium +0,3
 thebeast The Beast's Lair
 last drakkisath
+@diremauleast
+zevrim The Side Garden
+hydrospawn Hydrospawn's Hall
+lethtendris Lethtendris's Web
+last alzzin
+@diremaulwest
+tendris Tendris's Bough
+illyanna The Court of the Highborne
+kalendris The Athenaeum of Eldre'Thalas
+immolthar The Prison of Immol'thor +8,0
+last tortheldrim
+- Tsu'zee: one of our rare elites, not a boss who's always there
+@diremaulnorth
+moldar Guard Mol'dar's Post
+kreeg Stomper Kreeg's Rest
+fengus The Gordok Commons
+slipkik The Halls of Gordok
+kromcrush Captain Kromcrush's Hall
+chorush King Gordok's Seat +-6,3
+last gordokk
+@crypt
+kirtonos The Chamber of Summoning
+jandice The Great Ossuary
+rattlegore Rattlegore's Hall
+marduk The Viewing Room +-3,0
+vectus The Viewing Room +3,0
+rasfrostwhisper Ras's Chapel
+krastinov The Laboratory
+polkelt The Hall of Secrets
+ravenian The Hall of the Damned
+malicia The Coven
+alexei The Upper Study
+illucia The Shadow Vault
+last gandling
+@stratholmeliving
+unforgiven Festival Lane
+timmy Crusaders' Square
+willey The Scarlet Bastion Gate
+malor The Hall of Lights
+galford The Hall of the High Command
+last balnazzar
+- Hearthsinger Forresten: one of our rare elites, not a boss who's always there
+@stratholmedead
+anastari Baroness Anastari's Ziggurat
+nerubenkan Nerub'enkan's Ziggurat
+maleki Maleki's Ziggurat
+barthilas The Slaughter Gate
+ramstein Slaughter Square
+last rivendere

@@ -3,8 +3,8 @@
 // laid over the world's own low-resolution map (world.ts), which still says what colour each place is. Each zone has its own
 // three (MIX): what most of it is, what shows through in patches, and what its roads are made of.
 import * as THREE from 'three';
-import { U, effects } from './gfx';
-import { packOf, type Tile } from './tiles';
+import { ON_GROUND, U, effects } from './gfx';
+import { packOf, soilTile, type Tile } from './tiles';
 
 /** Soft noise that repeats without a seam, to break up edges and lay broad patches of light and dark: in red, and three times
  *  finer in green, so one look at it gives both (each look costs, on ground that fills the screen). */
@@ -28,6 +28,56 @@ function theNoise(): THREE.DataTexture {
   soft = new THREE.DataTexture(d, N, N, THREE.RGBAFormat);
   soft.wrapS = soft.wrapT = THREE.RepeatWrapping; soft.magFilter = THREE.LinearFilter; soft.minFilter = THREE.LinearMipmapLinearFilter; soft.generateMipmaps = true; soft.needsUpdate = true;
   return soft;
+}
+
+/** One floor running out over another: a sheet with `seam` at its corners (1 where it's whole, 0 where it's gone) thins out in worn, ragged
+ *  patches between, never along a line (Steve 2026-12-28: "The harsh line between one texture of floor and the other looks unrealistic"). */
+export function melt(sh: { uniforms: Record<string, { value: unknown }>; vertexShader: string; fragmentShader: string }) {
+  sh.uniforms.tMelt = { value: theNoise() };
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float seam; varying float vSeam; varying vec2 vMelt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSeam = seam; vec4 onMelt = vec4(position, 1.0);\n#ifdef USE_INSTANCING\nonMelt = instanceMatrix * onMelt;\n#endif\nvMelt = (modelMatrix * onMelt).xz;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tMelt; varying float vSeam; varying vec2 vMelt;').replace('#include <map_fragment>', `#include <map_fragment>
+{ vec2 m = texture2D(tMelt, vMelt / 9.0).rg; float s = clamp(vSeam, 0.0, 1.0);
+  diffuseColor.a *= smoothstep(0.08, 0.92, s + ((m.x - 0.5) * 1.0 + (m.y - 0.5) * 0.5 + (diffuseColor.g - 0.45) * 0.5) * 4.0 * s * (1.0 - s)); }`);
+}
+
+/** The earth turned over round a ploughed field's 4 m square, thinning into the grass: how far it goes (m), and its colour, the furrows' own. */
+const TURNED = { far: 1.9, colour: 0x969080 };
+let tilth: { geometry: THREE.BufferGeometry; material: THREE.Material } | undefined;
+export function turnedEarth() {
+  if (tilth) return tilth;
+  const side = 8, g = new THREE.PlaneGeometry(side, side, side * 2, side * 2).rotateX(-Math.PI / 2), at = g.getAttribute('position'), uv = g.getAttribute('uv'), on = new Float32Array(at.count);
+  for (let i = 0; i < at.count; i++) {
+    const x = at.getX(i), z = at.getZ(i); uv.setXY(i, x / 4, -z / 4);
+    on[i] = Math.max(0, 1 - Math.hypot(Math.max(0, Math.abs(x) - 1.9), Math.max(0, Math.abs(z) - 1.9)) / TURNED.far);
+  }
+  g.setAttribute('seam', new THREE.BufferAttribute(on, 1));
+  const material = new THREE.MeshLambertMaterial({ map: soilTile(), color: TURNED.colour, ...ON_GROUND.mat });
+  const before = material.onBeforeCompile.bind(material); // (what lifts it over the hills: terrain.ts)
+  material.onBeforeCompile = (sh, r) => { melt(sh); before(sh, r); }; material.customProgramCacheKey = () => 'turned-earth';
+  return tilth = { geometry: g, material };
+}
+
+/** How far a dungeon's floor runs out over the next one's (m; a cell is 4). */
+const RUNS_OUT = 3.4;
+/** A dungeon's floor's material, for where it runs out over the cell `dx`, `dz` from its own (engine/dungeons.ts, `floorSeams`): whole along the edge they share, gone
+ *  before the cell's far side. (It keeps its depth: a floor of planks is boards laid over their own dark gaps, which would else be drawn over them.) */
+const seamsOf = new WeakMap<THREE.Material, Map<string, THREE.Material>>();
+export function seamMaterial(own: THREE.Material, dx: number, dz: number): THREE.Material {
+  const made = seamsOf.get(own) ?? new Map<string, THREE.Material>(), key = `${dx},${dz}`, had = made.get(key); if (had) return had;
+  const mat = own.clone(), uFrom = { value: new THREE.Vector2(dx, dz) };
+  mat.transparent = true; mat.alphaTest = 0.02; mat.defines = { ...own.defines };
+  mat.onBeforeCompile = (sh, r) => {
+    own.onBeforeCompile.call(mat, sh, r);
+    Object.assign(sh.uniforms, { tMelt: { value: theNoise() }, uFrom });
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tMelt; uniform vec2 uFrom;').replace('#include <alphatest_fragment>', `{
+  vec2 at = fract(vSeeWorld.xz / 4.0) * 4.0, off = mix(vec2(0.0), mix(at, 4.0 - at, step(0.0, uFrom)), abs(uFrom)), m = texture2D(tMelt, vSeeWorld.xz / 9.0).rg;
+  float s = clamp(1.0 - length(off) / ${RUNS_OUT.toFixed(1)}, 0.0, 1.0);
+  diffuseColor.a = smoothstep(0.08, 0.92, s + ((m.x - 0.5) * 1.0 + (m.y - 0.5) * 0.5) * 4.0 * s * (1.0 - s));
+}
+#include <alphatest_fragment>`);
+  };
+  mat.customProgramCacheKey = () => `${own.customProgramCacheKey.call(own)}-seam`;
+  made.set(key, mat); seamsOf.set(own, made); return mat;
 }
 
 // ---- what each zone's ground is made of ----

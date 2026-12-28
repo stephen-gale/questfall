@@ -53,6 +53,22 @@ BLACK = ['060608', '24242c', '6c6c78']
 # name: (the mob whose atlas, [(texels, ramp, brightness gain)])
 COATS = {
     # The smaller dungeons' other bosses (Steve 2026-12-28: "Yes do all"), each from WoW's own figure of him: docs/dungeon-bosses.md.
+    'zevrim': ('satyr', [(dict(hue=(335, 359), sat=(.45, 1)), ['3c2c28', '8c7468', 'c0a898', 'ecdccc'], 1.0), (dict(hue=(5, 40), sat=(.15, 1)), ['300404', '8c0c0c', 'd02424', 'f87060'], 1.7), (dict(hue=(215, 290), sat=(.1, 1)), ['3c1c14', '7c4830', 'b07c58', 'e0b894'], 1)]),
+    'hydrospawn': ('waterelemental', [(dict(hue=(170, 230), sat=(.15, 1)), ['042c24', '086850', '20a47c', '9cf0d0'], .85)]),
+    'tendris': ('treant', [(dict(hue=(35, 75), sat=(.1, 1)), ['14180c', '3c4428', '68744c', '9cac78'], .95)]),
+    'moldar': ('gordokk', [(dict(hue=(345, 14), sat=(.5, 1)), ['34180a', '84481c', 'c88438', 'f4c878'], 1.2), (dict(hue=(14, 42), sat=(.28, .7), val=(.45, 1)), ['34504c', '7c988c', 'b4c4ac', 'e4e8d0'], 1), (dict(sat=(0, .3), val=(.1, .45)), ['101820', '303c4c', '58687c', '94a4b4'], 1.1)]),
+    'kreeg': ('ogre', [(dict(hue=(205, 250), sat=(.4, 1)), ['400c04', '9c2c10', 'dc5c28', 'f8a474'], 1.3)]),
+    'kirtonos': ('gargoyle', [(dict(hue=(200, 320), sat=(.03, 1)), ['08080a', '242428', '4c4c54', '94949c'], .95)]),
+    'rattlegore': ('bonyconstruct', [(dict(hue=(18, 55), sat=(.25, 1)), ['24180c', '6c5030', 'a48454', 'd8bc8c'], .95)]),
+    'vectus': ('thalnus', [(dict(hue=(320, 355), sat=(.4, 1)), ['3c0818', '90203c', 'd04c68', 'f49cac'], 1.25), (dict(hue=(180, 260), sat=(.05, .6)), ['14181c', '444c54', '7c8890', 'c0ccd0'], 1.25)]),
+    'rasfrostwhisper': ('amnennar', [(dict(hue=(200, 285), sat=(.25, 1)), ['20083c', '5c2c80', '9464b4', 'd0b0e0'], 1.05)]),
+    'polkelt': ('zombie', [(dict(hue=(110, 175), sat=(.12, 1)), ['0c3418', '2c7c44', '64bc74', 'b8f0b8'], 1.05)]),
+    'ravenian': ('feugenn', [(dict(hue=(180, 240), sat=(.03, .4), val=(.35, 1)), ['586060', '98a4a4', 'd0d8d8', 'fcfcfc'], 1)]),
+    'unforgiven': ('apparition', [(dict(), ['040c30', '0c40a0', '2c90f4', 'c0f0fc'], .85)]),
+    'timmy': ('ghoul', [(dict(hue=(20, 70), sat=(.1, .6)), ['382c24', '80685c', 'b8a498', 'e8dcd4'], 1)]),
+    'anastari': ('banshee', [(dict(hue=(120, 170), sat=(.3, 1)), ['040408', '18161e', '38343f', '706c7c'], .9), (dict(hue=(255, 25), sat=(.02, .3), val=(.3, 1)), ['1c1a1c', '4a4440', '7c7268', '6ca4a8'], .95), (dict(hue=(200, 254), sat=(.01, .4), val=(.45, 1)), ['302858', '6c609c', 'a09ccc', 'd8d4f0'], .9)]),
+    'nerubenkan': ('cryptfiend', [(dict(hue=(240, 310), sat=(.3, 1)), ['1c0428', '4c1060', '80309c', 'c084d4'], 1.05)]),
+    'ramstein': ('abomination', [(dict(hue=(80, 130), sat=(.5, 1)), ['3c0808', '8c2820', 'c85c50', 'f0a898'], .9), (dict(hue=(230, 345), sat=(.02, .3), val=(.3, 1)), ['50382c', 'a08070', 'd4b8a4', 'f4e4d4'], 1)]),
     'solakar': ('scalebane', [(dict(hue=(60, 178), sat=(.2, 1)), ['1c0c08', '6c3014', 'b86c30', 'e8b068'], 1.05), (dict(hue=(300, 359), sat=(.2, 1)), ['2c0404', '801410', 'c0301c', 'ec7858'], 1.3)]),
     'roccor': ('rockelemental', [(dict(hue=(15, 62), sat=(.45, 1)), ['581002', '9c2c04', 'd05408', 'f08424'], .8), (dict(hue=(15, 60), sat=(.04, .45)), ['060608', '1c1a1e', '3c3840', '7c7884'], .95)]),
     'eviscerator': ('worgen', [(dict(hue=(200, 262), sat=(.12, 1)), ['1c2420', '5c6860', '98a094', 'd0d4c4'], 1.5), (dict(hue=(28, 62), sat=(.4, 1)), ['4c2008', '9c5418', 'd08c38', 'f0c474'], 1)]),

@@ -1,12 +1,13 @@
 // How each capital's ground looks (src/engine/capitals): the paving it's floored with, or the bare ground its streets run over, and
 // for those built up on high (Thunder Bluff's mesas, Dalaran) how far down the country under them lies.
 import * as THREE from 'three';
-import { outOfCapital, wardOf } from '../engine/capitals';
+import { outOfCapital, poolOf, wardBox, wardOf } from '../engine/capitals';
 import type { Capital } from '../engine/sides';
 import type { Paint } from '../engine/settlements';
 import type { Town } from '../engine/town';
 import { effects } from './gfx';
 import { flagTile, type Paving } from './tiles';
+import { melt } from './ground';
 
 interface CapitalLook {
   /** Floored all over with this, in this colour (none: its own ground, painted as a zone's, in `FAR_LOOK`'s `floor`). */
@@ -21,9 +22,9 @@ interface CapitalLook {
   drop?: number;
   /** What lies behind its walls, seen where they turn to glass before you. */
   yard?: [Paving, colour: number];
-  /** Each of its districts' own paving, where they differ (`wards` in its plan): what it's laid with, stained with, and edged with along
-   *  its walls; `cobbled`: grass, its streets cobbled over it. */
-  wards?: Record<string, { paved: [Paving, colour: number]; stain: number; edge?: number; cobbled?: boolean }>;
+  /** Each of its districts' own paving, where they differ (`wards` in its plan): what it's laid with and stained with;
+   *  `cobbled`: grass, its streets cobbled over it. Where two meet they run into one another (`SEAM`). */
+  wards?: Record<string, { paved: [Paving, colour: number]; stain: number; cobbled?: boolean }>;
   map: { open: string; edge: string; rock: string };
 }
 export const CAPITAL_LOOKS: Record<Capital, CapitalLook> = {
@@ -31,7 +32,7 @@ export const CAPITAL_LOOKS: Record<Capital, CapitalLook> = {
   // in Old Town, russet in the Dwarven District, pale stone round the Cathedral, lawns and cobbled lanes in the Mage Quarter and by Lion's Rest.
   kingsreach: { paved: ['slabs', 0xa8a49c], stain: 0x8a8680, street: 0x9a9690, drop: 1.6, yard: ['turf', 0x5e7e40], map: { open: '#b4ae9e', edge: '#3f78b4', rock: '#4a5a44' }, wards: {
     valley: { paved: ['slabs', 0xa6a8ac], stain: 0x8c8e94 }, stockade: { paved: ['slabs', 0x9c9a94], stain: 0x7c7a74 }, trade: { paved: ['bricks', 0x989a9e], stain: 0x7c7e84 },
-    oldtown: { paved: ['bricks', 0x8c6a58], stain: 0x6c5448, edge: 0x7c7870 }, keep: { paved: ['slabs', 0xa8aab0], stain: 0x8c8e96 }, dwarven: { paved: ['bricks', 0xa0684c], stain: 0x7a5442 },
+    oldtown: { paved: ['bricks', 0x8c6a58], stain: 0x6c5448 }, keep: { paved: ['slabs', 0xa8aab0], stain: 0x8c8e96 }, dwarven: { paved: ['bricks', 0xa0684c], stain: 0x7a5442 },
     cathedral: { paved: ['slabs', 0xb6bcc0], stain: 0x98a0a8 }, harbour: { paved: ['slabs', 0xa49c8e], stain: 0x847c70 }, park: { paved: ['turf', 0x6a8a44], stain: 0x587838, cobbled: true }, mage: { paved: ['turf', 0x64863e], stain: 0x527434, cobbled: true } } },
   ironforge: { paved: ['slabs', 0xa68e7a], stain: 0x6a5244, street: 0, map: { open: '#a08468', edge: '#e07a2a', rock: '#3e3630' } },
   darnassus: { street: 0xc2c0d8, map: { open: '#5a7a68', edge: '#2e4a58', rock: '#243a4a' } },
@@ -62,13 +63,15 @@ export const HALL_LOOKS: Record<Capital, { tint: [number, number, number]; paint
 const AROUND = Array.from({ length: 8 }, (_, i) => [Math.cos(i * Math.PI / 4), Math.sin(i * Math.PI / 4)]);
 /** How far the paving runs in under the rim (m); over a drop, only to the kerb. */
 const UNDER = { rim: 1.2, drop: 0.25 }, CELL = 1, REPEAT = 4;
+/** How far one district's paving runs out over the next's (m): never a hard line between two floors (Steve 2026-12-28). */
+const SEAM = 3.6;
 
 const ramp = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** A capital's floor: its paving under every bit of open ground, stained in broad patches, trodden paler down the middle of its ways,
  *  dark with dirt along the walls and round the buildings' feet. (All in its corners' colours: nothing more to draw.) */
 export function capitalFloor(c: Capital, t: Town): THREE.Mesh[] {
   const look = CAPITAL_LOOKS[c]; if (!look.paved) return [];
-  const floors = look.wards ? Object.entries(look.wards).map(([ward, own]) => paving(c, t, { ...look, ...own }, ward)) : [paving(c, t, { ...look, paved: look.paved })];
+  const floors = look.wards ? Object.entries(look.wards).flatMap(([ward, own]) => [false, true].map(seam => paving(c, t, { ...look, ...own }, ward, seam))).filter(m => m.geometry.getAttribute('position').count) : [false, ...(look.drop ? [] : [true])].map(seam => paving(c, t, { ...look, paved: look.paved! }, undefined, seam)); // (none over a drop: its edge is its kerb)
   return look.yard ? [...floors, yard(t, look.yard, look.drop ?? 0)] : floors;
 }
 /** What lies behind its walls: one sheet under the whole city, just over the country it stands in and under its canals. */
@@ -85,8 +88,8 @@ export function cobbled(c: Capital, t: Town): Town {
   const on = ([a, b]: Town['streets'][number]) => !!w[wardOf(c, (a.x + b.x) / 2 - t.x, (a.z + b.z) / 2 - t.z) ?? '']?.cobbled;
   return { ...t, streets: t.streets.filter(on), lanes: t.lanes.filter(on) };
 }
-function paving(c: Capital, t: Town, { paved, drop, stain, spill, edge }: CapitalLook & { paved: [Paving, number]; edge?: number }, ward?: string): THREE.Mesh {
-  const pos: number[] = [], uv: number[] = [], col: number[] = [], nor: number[] = [], [base, other, lit, rim] = [paved[1], stain ?? paved[1], spill?.[0] ?? 0, edge ?? 0].map(hex => new THREE.Color(hex).toArray()), over = drop ? UNDER.drop : UNDER.rim;
+function paving(c: Capital, t: Town, { paved, drop, stain, spill }: CapitalLook & { paved: [Paving, number] }, ward?: string, seam = false): THREE.Mesh {
+  const pos: number[] = [], uv: number[] = [], col: number[] = [], nor: number[] = [], [base, other, lit] = [paved[1], stain ?? paved[1], spill?.[0] ?? 0].map(hex => new THREE.Color(hex).toArray()), over = drop ? UNDER.drop : UNDER.rim;
   // What stands on it, by 8 m squares (its rim's posts left out: `outOfCapital` knows where that is).
   const feet = new Map<string, { x: number; z: number; r: number }[]>(), FAR = 2.2, SQ = 8;
   for (const p of t.pieces) {
@@ -100,8 +103,8 @@ function paving(c: Capital, t: Town, { paved, drop, stain, spill, edge }: Capita
     for (const f of feet.get(`${Math.floor(x / SQ)},${Math.floor(z / SQ)}`) ?? []) foot = Math.min(foot, Math.hypot(f.x - x, f.z - z) - f.r);
     const wave = Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) * 0.5 + Math.sin(z * 0.27 - x * 0.08) * 0.35 + Math.sin(x * 0.71 + z * 0.53) * 0.25 * Math.sin(z * 0.61 - x * 0.37);
     const patch = ramp(-0.1, 0.75, wave) * 0.6, dirt = (1 - ramp(0, 2.8, inside + wave * 0.6)) * 0.3 + (1 - ramp(0, FAR, foot)) * 0.26, worn = ramp(2.5, 6.5, inside) * ramp(0.6, FAR, foot) * 0.09;
-    const s = (1 + 0.05 * wave + worn) * (1 - Math.min(0.45, dirt)), path = edge === undefined || inside > 1.15 || !AROUND.some(([ax, az]) => outOfCapital(c, x + ax * 1.15, z + az * 1.15) > 0) ? 0 : 0.85, glow = spill ? (1 - ramp(0.2, 3.4, inside)) * (1 - ramp(spill[1] - 3, spill[1], Math.hypot(x, z))) * 0.75 : 0;
-    const out = [0, 1, 2].map(k => { const a = base[k]; const b = a + (other[k] - a) * patch; return (b + (rim[k] - b) * path) * s + lit[k] * glow * 0.42; }) as [number, number, number];
+    const s = (1 + 0.05 * wave + worn) * (1 - Math.min(0.45, dirt)), glow = spill ? (1 - ramp(0.2, 3.4, inside)) * (1 - ramp(spill[1] - 3, spill[1], Math.hypot(x, z))) * 0.75 : 0;
+    const out = [0, 1, 2].map(k => { return (base[k] + (other[k] - base[k]) * patch) * s + lit[k] * glow * 0.42; }) as [number, number, number];
     done.set(key, out); return out;
   };
   // (Over a drop, corners past the kerb are drawn in to it: an edge that runs as the ground does, not in steps.)
@@ -113,19 +116,34 @@ function paving(c: Capital, t: Town, { paved, drop, stain, spill, edge }: Capita
     }
     return [x, z];
   };
-  const reach = drop ? over + 0.71 * CELL : over;
-  for (let x = -t.wide / 2 - 4; x < t.wide / 2 + 4; x += CELL) for (let z = -t.deep / 2 - 4; z < t.deep / 2 + 4; z += CELL) {
-    if (outOfCapital(c, x + CELL / 2, z + CELL / 2, !!drop) > reach || ward && wardOf(c, x + CELL / 2, z + CELL / 2) !== ward) continue;
-    const fine = edge !== undefined && outOfCapital(c, x + CELL / 2, z + CELL / 2, !!drop) > -3 ? 0.5 : 1; // (its edging's line kept crisp)
-    for (let u = 0; u < 1; u += fine) for (let v = 0; v < 1; v += fine) for (const [i, j] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) {
-      const [px, pz] = drop ? drawnIn(x + (u + i * fine) * CELL, z + (v + j * fine) * CELL) : [x + i * CELL, z + j * CELL];
-      pos.push(t.x + px, 0.02, t.z + pz); uv.push(px / REPEAT, -pz / REPEAT); nor.push(0, 1, 0); col.push(...shade(px, pz));
+  const reach = drop ? over + 0.71 * CELL : over, size = seam ? CELL / 2 : CELL, on: number[] = [];
+  // (How much of this district's paving lies on another's ground: all of it where they meet, none `SEAM` away. Of two, only the later in the plan lies over.)
+  const order = Object.keys(CAPITAL_LOOKS[c].wards ?? {}), mine = order.indexOf(ward ?? ''), known = new Map<string, number>();
+  const over2 = (x: number, z: number): number => {
+    const key = `${x},${z}`, had = known.get(key); if (had !== undefined) return had;
+    let w = wardOf(c, x, z) === ward ? 1 : 0;
+    for (let r = SEAM / 12; !w && r < SEAM; r += SEAM / 12) if (AROUND.some(([ax, az]) => wardOf(c, x + ax * r, z + az * r) === ward)) w = 1 - r / SEAM;
+    known.set(key, w); return w;
+  };
+  // (Behind its walls, which turn to glass by you, it wears out into the country there: whole as far as the paving lies in under them.)
+  const past = (x: number, z: number) => Math.max(0, Math.min(1, 1 - (outOfCapital(c, x, z) - over - 0.75 * CELL) / SEAM));
+  // (Only its own corner of the city looked over.)
+  const box = ward && wardBox(c, ward), W = t.wide / 2 + 4, H = t.deep / 2 + 4, [x0, z0, x1, z1] = box ? [Math.max(-W, Math.floor(box[0] - SEAM)), Math.max(-H, Math.floor(box[1] - SEAM)), Math.min(W, box[2] + SEAM), Math.min(H, box[3] + SEAM)] : [-W, -H, W, H];
+  for (let x = x0; x < x1; x += size) for (let z = z0; z < z1; z += size) {
+    const out = outOfCapital(c, x + size / 2, z + size / 2, !!drop), behind = seam && !ward;
+    if (behind ? out < over - CELL || out > over + SEAM + 1.5 * CELL || poolOf(c, x + size / 2, z + size / 2) : out > reach) continue;
+    const here = ward && wardOf(c, Math.floor(x) + CELL / 2, Math.floor(z) + CELL / 2); // (whose paving lies there: by the whole cell)
+    if (behind ? false : seam ? !here || order.indexOf(here) >= mine || ![[0, 0], [0, 1], [1, 1], [1, 0]].some(([i, j]) => over2(x + i * size, z + j * size)) : here !== ward) continue;
+    for (const [i, j] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) {
+      const cx = x + i * size, cz = z + j * size, [px, pz] = drop ? drawnIn(cx, cz) : [cx, cz];
+      pos.push(t.x + px, 0.02, t.z + pz); uv.push(px / REPEAT, -pz / REPEAT); nor.push(0, 1, 0); col.push(...shade(px, pz)); if (seam) on.push(behind ? past(cx, cz) : over2(cx, cz));
     }
   }
   const g = new THREE.BufferGeometry(), at = (n: string, a: number[], k: number) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(a), k));
   at('position', pos, 3); at('normal', nor, 3); at('uv', uv, 2); at('color', col, 3);
   const mat = new THREE.MeshLambertMaterial({ map: flagTile(paved[0]), vertexColors: true });
-  mat.onBeforeCompile = sh => effects(sh); mat.customProgramCacheKey = () => 'capital-floor';
-  const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.renderOrder = 2;
+  if (seam) { at('seam', on, 1); mat.transparent = true; mat.depthWrite = false; mat.polygonOffset = true; mat.polygonOffsetFactor = -1; }
+  mat.onBeforeCompile = sh => { if (seam) melt(sh); effects(sh); }; mat.customProgramCacheKey = () => `capital-floor-${seam}`;
+  const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.renderOrder = seam ? -0.6 : 2; // (a seam: over both floors, under the streets' cobbles, -0.5)
   return m;
 }

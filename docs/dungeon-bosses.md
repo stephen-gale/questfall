@@ -228,7 +228,9 @@ Left out: The rest of the Seven: Anger'rel, Dope'rel, Gloom'rel, Hate'rel, Seeth
 
 Left out: Princess Moira Bronzebeard: she heals the Emperor in his own fight, and the Alliance is there to save her
 
-Left out: Verek and Watchman Doomgrip: a hound and a guard in the Vault, not bosses of their own
+Left out: Verek: one of our rare elites, not a boss who's always there
+
+Left out: Watchman Doomgrip: a guard in the Vault, not a boss of his own
 
 ### Lower Blackrock Spire
 
@@ -255,3 +257,78 @@ Left out: Verek and Watchman Doomgrip: a hound and a guard in the Vault, not bos
 | Gyth | Azure Drake | The Blackrock Stadium | Corrosive Acid, Freeze, Flame Breath |
 | The Beast | Core Hound | The Beast's Lair | Flamebreak, Berserker Charge, Fireball, Terrifying Roar |
 | General Drakkisath (the last) | Black Dragonspawn | the lair | Flamestrike, Conflagration, Rage |
+
+### Dire Maul East
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Zevrim Thornhoof | Bleakheart Satyr | The Side Garden | Intense Pain, Sacrifice |
+| Hydrospawn | Water Elemental | Hydrospawn's Hall | Massive Geyser, Riptide, Summon Hydroling |
+| Lethtendris | Sunfury Magister | Lethtendris's Web | Void Bolt, Shadow Bolt Volley, Immolate |
+| Alzzin the Wildshaper (the last) | Bleakheart Satyr | the lair | Knock Away, Wither, Wild Regeneration, Come, Minions! |
+
+### Dire Maul West
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Tendris Warpwood | Irontree Stomper | Tendris's Bough | Trample, Uppercut, Grasping Vines |
+| Illyanna Ravenoak | Eldreth Seether | The Court of the Highborne | Multi-Shot, Volley, Immolation Trap |
+| Magister Kalendris | Eldreth Seether | The Athenaeum of Eldre'Thalas | Mind Blast, Mind Flay, Shadow Word: Pain |
+| Immol'thar | Core Hound | The Prison of Immol'thor | Trample, Infected Bite, Eye of Immol'thar, Frenzy |
+| Prince Tortheldrin (the last) | Eldreth Seether | the lair | Whirlwind, Arcane Blast, Thrash |
+
+Left out: Tsu'zee: one of our rare elites, not a boss who's always there
+
+### Dire Maul North
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Guard Mol'dar | Boulderfist Brute | Guard Mol'dar's Post | Shield Bash, Shield Charge, Frenzy |
+| Stomper Kreeg | Boulderfist Brute | Stomper Kreeg's Rest | War Stomp, Whirlwind, Booze Spit, Drunken Rage |
+| Guard Fengus | Boulderfist Brute | The Gordok Commons | Knock Away, Shield Charge, Frenzy |
+| Guard Slip'kik | Boulderfist Brute | The Halls of Gordok | Strike, Knock Away, Frenzy |
+| Captain Kromcrush | Boulderfist Brute | Captain Kromcrush's Hall | Mortal Cleave, Frightening Shout, Call Reavers, Enrage |
+| Cho'Rush the Observer | Boulderfist Magus | King Gordok's Seat | Chain Lightning, Arcane Explosion, Healing Wave |
+| King Gordok (the last) | Boulderfist Brute | the lair | Berserker Charge, War Stomp, Mortal Strike |
+
+### Scholomance
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Kirtonos the Herald | Stoneskin Gargoyle | The Chamber of Summoning | Shadow Bolt Volley, Swoop, Wing Flap |
+| Jandice Barov | Scholomance Necromancer | The Great Ossuary | Curse of Blood, Shadow Strike |
+| Rattlegore | Bony Construct | Rattlegore's Hall | War Stomp, Knock Away, Strike |
+| Marduk Blackpool | Death Knight Initiate | The Viewing Room | Shadow Bolt Volley, Cleave, Defiling Aura |
+| Vectus | Scholomance Necromancer | The Viewing Room | Blast Wave, Flamestrike, Fire Shield |
+| Ras Frostwhisper | The Lich | Ras's Chapel | Chill Nova, Frostbolt Volley, Knock Away |
+| Doctor Theolen Krastinov | Scholomance Necromancer | The Laboratory | Rend, Backhand, Enrage |
+| Lorekeeper Polkelt | Rotting Dead | The Hall of Secrets | Corrosive Acid, Noxious Catalyst, Volatile Infection |
+| The Ravenian | Living Monstrosity | The Hall of the Damned | Trample, Sundering Cleave, Knock Away |
+| Instructor Malicia | Sunfury Magister | The Coven | Corruption, Call of the Grave, Flash Heal |
+| Lord Alexei Barov | Death Knight Initiate | The Upper Study | Immolate, Veil of Shadow |
+| Lady Illucia Barov | Scholomance Necromancer | The Shadow Vault | Shadow Shock, Curse of Agony, Silence |
+| Darkmaster Gandling (the last) | Scholomance Necromancer | the lair | Shadow Bolt, Harsh Lesson, Rise! |
+
+### Stratholme Main Gate
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| The Unforgiven | Highborne Apparition | Festival Lane | Frost Nova, Frost Armor |
+| Timmy the Cruel | Rotting Ghoul | Crusaders' Square | Ravenous Claw, Thrash, Enrage |
+| Cannon Master Willey | Scarlet Crusader | The Scarlet Bastion Gate | Shoot, Knock Away, Pummel, Call Riflemen |
+| Malor the Zealous | Scarlet Crusader | The Hall of Lights | Ground Smash, Head Crack, Holy Light |
+| Archivist Galford | Scarlet Chaplain | The Hall of the High Command | Fire Nova, Pyroblast, Burning Winds |
+| Balnazzar (the last) | Dreadlord | the lair | Mind Blast, Psychic Scream, Fury of the Legion |
+
+Left out: Hearthsinger Forresten: one of our rare elites, not a boss who's always there
+
+### Stratholme Service Entrance
+
+| Boss | Stands on | Where | Moves |
+|---|---|---|---|
+| Baroness Anastari | Wailing Death | Baroness Anastari's Ziggurat | Banshee Wail, Banshee Curse, Silence |
+| Nerub'enkan | Crypt Fiend | Nerub'enkan's Ziggurat | Encasing Webs, Pierce Armor, Raise Undead Scarab |
+| Maleki the Pallid | Scholomance Necromancer | Maleki's Ziggurat | Frostbolt, Ice Tomb, Drain Life |
+| Magistrate Barthilas | Living Monstrosity | The Slaughter Gate | Draining Blow, Crowd Pummel, Furious Anger |
+| Ramstein the Gorger | Stitched Horror | Slaughter Square | Trample, Knockout, Flurry |
+| Baron Rivendare (the last) | Death Knight Cavalier | the lair | Ride Down, Unholy Aura, Shadow Bolt, Raise Dead |
