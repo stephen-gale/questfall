@@ -409,8 +409,9 @@
 = ghoul 4 23,117 Decaying Ghoul
 = ghoul 3 27,107 Decaying Ghoul
 + mammoth 13 132,59 Enraged Mammoth | 3 131,59 135,63 136,58 126,58 130,62
-+ mossflayer 15 48,66 Servant of Drakuru, Drakuru's Guard | 1 47,66 49,61 50,71 42,67 51,67
++ mossflayer 17 47,66 Servant of Drakuru, Drakuru's Guard | 1 47,66 49,61 50,71 42,67 43,63
 + mossflayer 6 49,77 Servant of Drakuru | 1 48,77 48,72 50,74
+= mossflayer 3 40,65 Blightblood Troll, Drakuru's Guard
 = nerubian 32 98,125 Hath'ar Skimmer, Hath'ar Necromagus
 + nerubian 31 43,68 Flying Fiend | 1 43,67 45,72 42,62 39,65 46,64
 = nerubian 15 102,114 Hath'ar Skimmer, Hath'ar Necromagus
@@ -440,7 +441,6 @@
 + wolvar 4 51,117 Rageclaw Berserker | 0 51,118 48,114
 = zombie 19 21,104 Withered Troll
 = zombie 7 14,101 Withered Troll
-+ zombie 4 42,65 Blightblood Troll | 3 40,66 43,63
 = zombie 3 31,104 Withered Troll
 
 @sholazar

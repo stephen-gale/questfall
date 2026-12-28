@@ -87,7 +87,7 @@ geist: Lithe Stalker, Vile Creeper
 nerubian: Nerub'ar Corpse Harvester
 fleshgiant: Corp'rethar Guardian
 deathstalker: Blight Falconer
-mossflayer: Drakuru Prophet, Servant of Drakuru, Drakuru's Guard
+mossflayer: Blightblood Troll, Drakuru Prophet, Servant of Drakuru, Drakuru's Guard
 spectralfootman: Forgotten Peasant, Forgotten Footman, Forgotten Rifleman, Forgotten Knight, Scourged Footman
 crusader: Unyielding Footman, Unyielding Knight, Unyielding Sorcerer
 phantommage: Tormented Citizen, Kirin'Var Apprentice

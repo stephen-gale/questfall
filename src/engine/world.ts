@@ -626,7 +626,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
         const k = `${cx + i},${cz + j}`, d = Math.hypot(i, j) + (cave.water.has(k) === wet ? 0 : BAND.wet);
         if (d <= reach && cave.open.has(k) && (!BY_WATER.includes(mob) || shore.has(k)) && (!SWIMS.includes(mob) || cave.water.has(k))) near.push({ x: (cx + i + 0.5) * CELL, z: (cz + j + 0.5) * CELL, d });
       }
-      const may = near.sort((a, b) => a.d - b.d).filter(p => !waiting || p.d < 3), ok = (p: Vec) => free(p) && posts.every(m => !within(m.x - p.x, m.z - p.z, POST_CLEAR)) && spread.every(c => !within(c.x - p.x, c.z - p.z, BAND.gap));
+      const may = near.sort((a, b) => a.d - b.d).filter(p => !waiting || p.d < 3), ok = (p: Vec) => free(p) && posts.every(m => !within(m.x - p.x, m.z - p.z, POST_CLEAR)) && spread.every(c => (SWIMS.includes(mob) && !SWIMS.includes(c.enemies[0])) || !within(c.x - p.x, c.z - p.z, BAND.gap)); // (a fish only from its own kind: it can't come ashore)
       const road = (p: Vec) => [...cave.road!].reduce((b, k) => { const [i, j] = k.split(',').map(Number), q = { x: (i + 0.5) * CELL, z: (j + 0.5) * CELL }, d = Math.hypot(q.x - p.x, q.z - p.z); return d < b.d ? { ...q, d } : b; }, { x: 0, z: 0, d: Infinity });
       const p = waiting ? may.filter(ok).map(p => ({ ...p, r: road(p) })).sort((a, b) => a.r.d - b.r.d || a.d - b.d)[0] : may.find(ok);
       if (!p) continue;

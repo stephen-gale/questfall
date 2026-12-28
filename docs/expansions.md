@@ -48,6 +48,7 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 | Places counted as built that weren't | "Part of" another place was judged from its words: of 188 looked at, 31 lacked something | `Part = Whole` only once its picture shows nothing the whole lacks; borrowed models are in `borrowed.txt`, each looked at beside WoW's picture |
 | Lists came back short | A long wiki page was cut off as it was read | Use the wiki's category pages, and check the count |
 | Land where bridges should be; no docks, lifts, mines, signposts or graveyards | They have no names, or were marked as repeats | The `nameless` review. A repeat of a thing is still a thing to build |
+| Up to 275 kinds of mob never matched, most of Outland's and Northrend's | The matcher skipped any name it didn't know, and anyone WoW marks as a person, without a word | `groups.py` and `crowds.py` stop at any creature with loot that no list knows; each is settled in `passed.txt`: which of ours it is, or why it's left out |
 | Redridge's orcs by the road missing | The zone maker kept only each zone's biggest crowds | Every spawn group is in `groups.txt`: placed, or `-` with its reason |
 | Grizzlies in Ashenvale that don't belong | Loose name matching, and spawns from over the border | Check each camp against the nearest real spawns |
 | No rare elites in Outland's zones | Rares were done when there was only the old world, and nobody went back | The `rares` column, for every place |
