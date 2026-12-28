@@ -9,7 +9,7 @@ import type { ClassId } from './loot';
 import type { ZoneKind } from './world';
 import { rand } from './rng';
 
-export type MountKind = 'horse' | 'ram' | 'sabre' | 'wolf' | 'raptor' | 'strider' | 'charger' | 'fel' | 'bones' | 'kodo' | 'tank';
+export type MountKind = 'horse' | 'ram' | 'sabre' | 'wolf' | 'raptor' | 'strider' | 'charger' | 'fel' | 'bones' | 'kodo' | 'tank' | 'packhorn' | 'grave' | 'heron' | 'crystal' | 'kudu' | 'mammoth' | 'bear';
 /** `from`: what a rare one drops from, in words and in kinds of enemy, in the zones named (none: anywhere), at its own `chance` (none: RARE_MOUNT's). */
 export interface MountFrom { who: string; types: EnemyType[]; zones?: ZoneKind[]; chance?: number }
 export interface MountDef { name: string; kind: MountKind; swift?: boolean; from?: MountFrom }
@@ -36,6 +36,20 @@ export const MOUNTS = {
   swifttimberwolf: M('wolf', 'Swift Timber Wolf', true), swiftbrownwolf: M('wolf', 'Swift Brown Wolf', true), swiftgreywolf: M('wolf', 'Swift Gray Wolf', true),
   violetraptor: M('raptor', 'Violet Raptor'), emeraldraptor: M('raptor', 'Emerald Raptor'), redraptor: M('raptor', 'Mottled Red Raptor'), turquoiseraptor: M('raptor', 'Turquoise Raptor'),
   swiftblueraptor: M('raptor', 'Swift Blue Raptor', true), swiftoliveraptor: M('raptor', 'Swift Olive Raptor', true), swiftorangeraptor: M('raptor', 'Swift Orange Raptor', true),
+  // The Tauren's, Forsaken's, Blood Elves' and Draenei's (2026-12-28): beasts, tack and names of our own.
+  dunpackhorn: M('packhorn', 'Dun Packhorn'), slatepackhorn: M('packhorn', 'Slate Packhorn'), umberpackhorn: M('packhorn', 'Umber Packhorn'),
+  sunpackhorn: M('packhorn', 'Swift Sunrise Packhorn', true), rainpackhorn: M('packhorn', 'Swift Raincloud Packhorn', true), duskpackhorn: M('packhorn', 'Swift Nightfall Packhorn', true),
+  bluepalemane: M('grave', 'Coldfire Palemane'), greenpalemane: M('grave', 'Marshlight Palemane'), redpalemane: M('grave', 'Ember Palemane'),
+  mourningpalemane: M('grave', 'Swift Mourning Palemane', true), vigilpalemane: M('grave', 'Swift Vigil Palemane', true), requiempalemane: M('grave', 'Swift Requiem Palemane', true),
+  roseribbonwing: M('heron', 'Rose Ribbonwing'), azureribbonwing: M('heron', 'Azure Ribbonwing'), inkribbonwing: M('heron', 'Ink Ribbonwing'),
+  dawnribbonwing: M('heron', 'Swift Dawn Ribbonwing', true), jaderibbonwing: M('heron', 'Swift Jade Ribbonwing', true), pearlribbonwing: M('heron', 'Swift Pearl Ribbonwing', true),
+  greyprismback: M('crystal', 'Gray Prismback'), sandprismback: M('crystal', 'Sand Prismback'), mossprismback: M('crystal', 'Moss Prismback'),
+  skyprismback: M('crystal', 'Swift Skylit Prismback', true), roseprismback: M('crystal', 'Swift Roselit Prismback', true), goldprismback: M('crystal', 'Swift Goldlit Prismback', true),
+  // Outland's and Northrend's (2026-12-28), our own too.
+  duskspirehorn: M('kudu', 'Dusk Spirehorn'), rustspirehorn: M('kudu', 'Rust Spirehorn'), palespirehorn: M('kudu', 'Pale Spirehorn'),
+  glassspirehorn: M('kudu', 'Swift Glass Spirehorn', true), emberspirehorn: M('kudu', 'Swift Ember Spirehorn', true), stormspirehorn: M('kudu', 'Swift Storm Spirehorn', true),
+  browndrifttusk: M('mammoth', 'Brown Drifttusk'), frostdrifttusk: M('mammoth', 'Frost Drifttusk'), irondrifttusk: M('mammoth', 'Swift Iron Drifttusk', true), auroradrifttusk: M('mammoth', 'Swift Aurora Drifttusk', true),
+  brownrimepaw: M('bear', 'Brown Rimepaw'), whiterimepaw: M('bear', 'White Rimepaw'), ironrimepaw: M('bear', 'Swift Iron Rimepaw', true), aurorarimepaw: M('bear', 'Swift Aurora Rimepaw', true),
   zuliantiger: F('sabre', 'Swift Zulian Tiger', true, 'tigers', ['tiger'], { zones: ['jungle'] }),
   razzashiraptor: F('raptor', 'Swift Razzashi Raptor', true, 'raptors', ['raptor'], { zones: ['jungle'] }),
   deathcharger: F('bones', "Rivendare's Deathcharger", true, 'Baron Rivendare', ['rivendere'], { chance: RARE_MOUNT.baron }),
@@ -53,7 +67,7 @@ export const MOUNTS = {
 } satisfies Record<string, MountDef>;
 export type MountId = keyof typeof MOUNTS;
 export const MOUNT_IDS = Object.keys(MOUNTS) as MountId[];
-export const KIND_ORDER: MountKind[] = ['horse', 'ram', 'sabre', 'strider', 'wolf', 'raptor', 'charger', 'fel', 'bones', 'kodo', 'tank'];
+export const KIND_ORDER: MountKind[] = ['horse', 'ram', 'sabre', 'strider', 'wolf', 'raptor', 'packhorn', 'grave', 'heron', 'crystal', 'kudu', 'mammoth', 'bear', 'charger', 'fel', 'bones', 'kodo', 'tank'];
 /** Those the market sells. */
 export const FOR_SALE = MOUNT_IDS.filter(id => !(MOUNTS[id] as MountDef).from);
 const RARE = MOUNT_IDS.filter(id => (MOUNTS[id] as MountDef).from);
