@@ -447,10 +447,14 @@ function wearFace(f: Figure, kind: 'plate' | 'leather' | 'cloth', n: number | un
     m.geometry = collar || covered('ears') ? knotless(knotted) : knotted;
   });
   const head = ['Knight_Head', 'Rogue_Head', 'Mage_Head'].map(k => f.body.getObjectByName(k) as THREE.Mesh | undefined).find(o => o?.isMesh);
-  if (!head) return;
+  if (!head) { // (a head in several parts, as the Blood Elves')
+    const open = kind === 'plate' && covered('hair') && !covered('ears') && heroOf(f.key)?.woman; // (a helm open at the eyes: her fringe filled the gap)
+    f.body.getObjectByName('Knight_Head')?.traverse(o => { const m = o as THREE.Mesh; if (!m.isMesh || !m.geometry.attributes.uv) return; const all = (m.userData.whole ??= m.geometry) as THREE.BufferGeometry; m.geometry = open ? fringeless(all) : all; });
+    return;
+  }
   const whole = (head.name === 'Mage_Head' ? head.geometry : head.userData.whole ??= head.geometry) as THREE.BufferGeometry;
   head.geometry = !covered('nose') ? whole : race === 'gnome' ? noseless(whole) : race === 'tauren' ? flatFaced(whole) : race === 'troll' && kind === 'plate' ? tusksIn(whole) : whole;
-  if (race === 'dwarf' && covered('ears') && head.name !== 'Mage_Head') head.geometry = flattened(whole); // (his thick hair came through a hood's side)
+  if (race === 'dwarf' && covered('ears')) head.geometry = flattened(whole); // (his thick hair came through a hood's side)
 }
 
 const pressed = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
@@ -484,6 +488,15 @@ function tusksIn(g: THREE.BufferGeometry): THREE.BufferGeometry {
   const out = g.clone(), pos = out.attributes.position, uv = g.attributes.uv;
   for (let i = 0; i < pos.count; i++) if (Math.floor(uv.getX(i) * 8) === 6 && Math.floor(uv.getY(i) * 4) === 3) pos.setXYZ(i, pos.getX(i) * 0.6, pos.getY(i), pos.getZ(i) * 0.85); // (the atlas's horn)
   sheathed.set(g, out); return out;
+}
+/** A woman's head with her fringe drawn back off her eyes, up into the helm. Worked out once per head. */
+const swept = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+function fringeless(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const had = swept.get(g); if (had) return had;
+  const out = g.clone(), pos = out.attributes.position, uv = g.attributes.uv; g.computeBoundingBox();
+  const { min, max } = g.boundingBox!, mid = (min.z + max.z) / 2;
+  for (let i = 0; i < pos.count; i++) if (Math.floor(uv.getX(i) * 8) === 1 && Math.floor(uv.getY(i) * 4) === 0 && pos.getZ(i) > mid) pos.setXYZ(i, pos.getX(i) * 0.85, pos.getY(i), mid + 0.45 * (pos.getZ(i) - mid)); // (the atlas's hair)
+  swept.set(g, out); return out;
 }
 /** Long hair ending inside a collar, where its ends came out through the back of it: its lower part drawn up. Worked out once per head. */
 const tucks = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
@@ -628,8 +641,16 @@ function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
     hold(o.parent ?? undefined, `ranged-${w}`, !own && r?.weapon === w ? r : undefined, o, undefined, false, fw, by);
     o.visible = own && w === 'wand';
   }
+  // (A Shaman of WoW's own may fight with maces, axes or a shield, where ours have only staves: src/ui/foePeople.ts.)
+  const wand = f.body.getObjectByName('1H_Wand'), left = f.body.getObjectByName('handslotl'), arms = !r && !!worn.main, half = new THREE.Matrix4().makeRotationY(Math.PI);
+  if (arms && wand) wand.visible = false;
+  hold(wand?.parent ?? undefined, 'main', arms ? worn.main : undefined, undefined, undefined, false, half, by);
+  hold(left, 'off', arms && !worn.shield ? worn.off : undefined, undefined, undefined, false, half, by);
+  hold(left, 'shield', arms ? worn.shield : undefined, SHIELD_AT, undefined, false, half, by);
   orbOn(f, worn.quiver?.kind === 'orb' ? worn.quiver : undefined);
 }
+/** Where a shield hangs in a left hand whose model has none to go by: the Knight's own place for it. */
+const SHIELD_AT = new THREE.Object3D(); SHIELD_AT.position.set(0, 0.017, 0.177); SHIELD_AT.scale.setScalar(0.4413);
 /** Her orb (or what she holds in her off hand), by class. */
 /** Her orb, held in her left hand. */
 function orbOn(f: Figure, it: Item | undefined) {

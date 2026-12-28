@@ -21,33 +21,8 @@ def icc_skybreaker(k):   # The Skybreaker: the lit cabin at her stern in cream a
     [(horn(k, [(s * 0.35, 1.1, 7.3), (s * 0.6, 2.0, 7.9), (s * 0.7, 3.0, 8.0)], 0.2, BRZ), k.box((0.1, 0.26, 0.1), (s * 0.42, 0.42, 7.05), paint=STU), [k.tube([(s * 0.5, 3.5, 5.6 + i * 0.12), (s * (1.9 + i * 0.35), 3.4, 6.9 + i * 0.05 - i * i * 0.1), (s * (4.6 - i * 0.35), 3.8, 7.5 - i * 0.62)], [0.3, 0.42, 0.06], BRZ if i % 2 else HULL, n=6, flat=(1.0, 0.35)) for i in range(4)]) for s in (-1, 1)]
     [turret(k, s * 5.1, 0.4, 0.92) for s in (-1, 1)]; [k.banner(s * 2.2, 0.9, 3.0, 0.9, RNG, BRZ, GOLD) for s in (-1, 1)]; k.lamp(0, 0.2, 9, '#ffc060')
 
-GRN = P('#1f6a3a', top='#58b45c', blotch=0.4, var='#6a9a30'); GRB = P('#7c8a3c', top='#c4c878', blotch=0.3); SPN = P('#44240f', top='#8a5426', blotch=0.35); IVO = P('#b09a60', top='#fff0c4', smooth=True); WNG = P('#7c8a1c', top='#d8d44c', blotch=0.3, soft=True); ORG = P('#a84414', top='#f08a34', blotch=0.2); CLW = P('#141414', top='#3c3c40')
 @remake
-def icc_dream(k):   # Valithria Dreamwalker lying low on her ring of blue runes: head along the floor to the left, a back of lapped brown plates, a wing folded each side, its claw hooked over
+def icc_dream(k):   # the ring of blue runes Valithria Dreamwalker lies on. She herself is a figure (dragon.py valithria, asleep: `drawDream`, view.ts); `solid` is her body as she lies
     k.dais(9.8, 9.8, 0.14, p=TED, round_=26); [k.tube([(math.sin(i * 0.2417) * r, math.cos(i * 0.2417) * r, 0.18) for i in range(27)], 0.09, BLU, n=4) for r in (4.6, 3.9)]; [k.box((0.16, 0.7, 0.04), (math.sin(a) * 4.25, math.cos(a) * 4.25, 0.17), rot=(0, 0, -math.degrees(a) + 30), paint=BLL) for a in [i * 0.5236 for i in range(12)]]
-    S = [(4.0, 0.9, 0.35), (4.3, 1.9, 0.5), (3.4, 2.3, 0.95), (2.2, 1.6, 1.45), (0.9, 0.9, 1.6), (-0.4, 0.4, 1.4), (-1.5, -0.1, 1.05), (-2.4, -0.7, 0.8)]; R = [0.1, 0.35, 0.8, 1.35, 1.45, 1.15, 0.85, 0.68]
-    k.tube(S, R, GRN, n=12); k.tube([(2.4, 1.0, 0.75), (0.8, 0.35, 0.8), (-0.7, -0.2, 0.7), (-2.2, -0.95, 0.5)], [0.8, 1.05, 0.75, 0.42], GRB, n=9)
-    # (the plates down her back, each lapping the next)
-    for i in range(13):
-        t = 0.9 + i * 0.47; j = min(int(t), 6); f = t - j; x, y, z = [S[j][c] + (S[j + 1][c] - S[j][c]) * f for c in range(3)]; r = R[j] + (R[j + 1] - R[j]) * f; h = math.degrees(math.atan2(S[j + 1][1] - S[j][1], S[j + 1][0] - S[j][0]))
-        k.ball(0.5, (x, y, z + r * 0.8), scale=(0.85, 0.6 + r * 0.95, 0.5 + r * 0.14), rot=(0, 0, h), paint=SPN, sub=2); k.cyl(0.13, 0, 0.42, (x, y, z + r * 0.98), rot=(0, 14, h), n=5, paint=IVO)
-    def head():
-        k.ball(0.8, (0, 0.3, 0.72), scale=(0.95, 1.15, 0.85), paint=GRN, sub=3); k.box((0.95, 1.5, 0.56), (0, -0.95, 0.4), paint=GRN, taper=0.78, bevel=0.12); k.ball(0.45, (0, -1.6, 0.68), scale=(1.0, 0.8, 0.7), paint=GRN, sub=2); k.box((0.84, 1.5, 0.24), (0, -0.85, 0.08), paint=GRB, bevel=0.06)
-        horn(k, [(0, -1.55, 0.95), (0, -1.8, 1.5), (0, -1.6, 2.05)], 0.24, IVO)
-        for s in (-1, 1):
-            horn(k, [(s * 0.42, 0.5, 1.3), (s * 0.85, 0.95, 2.4), (s * 0.72, 1.0, 3.7)], 0.27, IVO, 8); horn(k, [(s * 0.62, 0.3, 1.0), (s * 1.15, 0.75, 1.6), (s * 1.1, 1.0, 2.4)], 0.17, ORG, 6); horn(k, [(s * 0.7, 0.4, 0.6), (s * 1.2, 0.95, 0.85), (s * 1.35, 1.3, 1.4)], 0.13, IVO, 6)
-            k.ball(0.13, (s * 0.52, -0.42, 0.95), paint=P('#d8a020', top='#ffe070'), sub=2); k.box((0.3, 0.6, 0.12), (s * 0.45, -0.4, 1.02), rot=(0, s * 18, 0), paint=GRN); [k.cyl(0.055, 0, 0.2, (s * (0.4 - i * 0.02), -0.5 - i * 0.26, 0.42), rot=(180, 0, 0), n=4, paint=IVO) for i in range(5)]
-    at(k, -3.4, -1.5, -46, head)
-    # (the wings: up to the elbow, its orange claw hooked over, the long finger laid back along the floor and the skin hung between)
-    for s in (-1, 1):
-        a = Vector((-0.5, 0.2 + s * 0.7, 2.0)); e = Vector((-1.0, -0.2 + s * 1.9, 3.5 if s > 0 else 2.9)); tips = [Vector((3.9, 1.9 + s * 2.1, 0.35)), Vector((3.0, 1.1 + s * 2.5, 0.25)), Vector((1.6, 0.5 + s * 2.5, 0.25))]; root = Vector((2.4, 1.6 + s * 0.9, 1.7))
-        k.tube([a, a.lerp(e, 0.55) + Vector((-0.15, 0, 0.1)), e], [0.42, 0.34, 0.26], GRN, n=8); horn(k, [e, e + Vector((-0.75, -0.2, -0.05)), e + Vector((-0.95, -0.3, -0.85))], 0.27, ORG, 7); horn(k, [e + Vector((-0.92, -0.28, -0.7)), e + Vector((-0.9, -0.3, -1.4))], 0.12, CLW, 5)
-        fingers = [[e.lerp(t, q) + Vector((0, 0, 0.45 * math.sin(q * math.pi))) for q in (0, 0.35, 0.7, 1)] for t in tips]; [k.tube(f, [0.2, 0.17, 0.12, 0.05], GRN, n=6) for f in fingers]
-        edge = [root] + [None]; rows = [[a, a.lerp(root, 0.5), root, root]] + fingers
-        V = [tuple(v) for r in rows for v in r]; V += [tuple(Vector(v) - Vector((0, s * 0.05, 0.08))) for v in V]; F = []; n = 16
-        for i in range(3):
-            for j in range(3): q = [i * 4 + j, i * 4 + j + 1, i * 4 + j + 5, i * 4 + j + 4]; F += [tuple(q), tuple(n + c for c in q[::-1])]
-        k.sheet(V, F, WNG)
-    # (her forelegs, the claws spread on the runes)
-    for x, y in ((-1.5, -1.6), (0.9, -1.2)): k.tube([(x + 0.6, y + 0.7, 0.8), (x + 0.15, y - 0.1, 0.5), (x - 0.3, y - 0.5, 0.24)], [0.45, 0.32, 0.24], GRN, n=8); [horn(k, [(x - 0.35 + q * 0.22, y - 0.6, 0.3), (x - 0.45 + q * 0.3, y - 0.95, 0.32), (x - 0.5 + q * 0.32, y - 1.15, 0.12)], 0.11, CLW, 5) for q in (-1, 0, 1)]
+    k.solid = [[0.61, -0.66, 1.9], [-0.68, 0.73, 1.6], [-1.70, 1.97, 1.1], [-2.59, 2.92, 0.8], [-3.02, 0.74, 0.7], [-0.53, 3.06, 0.7], [-0.25, -2.96, 0.9], [2.97, 0.04, 0.9], [1.01, -3.43, 0.8], [3.35, -1.25, 0.8], [1.91, -2.05, 1.1]]
     k.lamp(0, -1.0, 10, '#4c9cff')

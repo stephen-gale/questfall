@@ -13,6 +13,7 @@
 #   rareogresage    Mogor, Mugdorg, Fingrom (named villains): two heads, one hooded, the cloth over that shoulder and across to the hip, a long panel hung before him, bone and banded bracers
 #   moonkin         Moonkin: a dark mantle hung with charms, long-feathered arms, a white belly, antlers. Coat: owlbeast
 #   moonkincaster   Moonkin Oracle: teal and blue, green charms, a light in each hand
+#   moonkin_nightelf, moonkin_tauren   a player Druid's Moonkin Form (the Faction Champions'): antlers or a bull's horns, silver charms
 #   murloc          Murloc Forager: green, red hands, feet and spines, down on its knuckles, a spear
 #   tideseer        Murloc Oracle: blue, yellow spines, green hands, a shell-topped staff
 #
@@ -298,13 +299,16 @@ def rareogresage(): ogre_('Rareogresage', ((28, 48, 110), (72, 112, 188), (140, 
 
 # ---- Moonkin ----
 MK = dict(leg=1.7, spine=1.4, sh=0.42, arm=1.75, w=1.4, ak=1.25, lk=1.6, hk=1.35, fk=1.6, waist=1.2, toes=3, fingers=3, wide=1.6, hump=1.0, belly=1.2, bend={'spine': 3, 'chest': 14, 'head': -14}, more=lambda m, bl: [bl(m.HP.lerp(m.CH, t) + V((0, -0.03, 0)), r, 1.12, 1.0, 1) for t, r in ((-0.1, 0.4), (0.12, 0.45), (0.35, 0.45), (0.6, 0.4), (0.85, 0.33))])
-def moonkin_(name, C, caster, coats=None):
+def moonkin_(name, C, caster, coats=None, druid='', orbs=None):   # (`druid`: a player Druid's form, silver discs for charms; the Tauren's with a bull's horns)
+    orbs = caster if orbs is None else orbs
     m = make(name, MK); tg, HP, SP, CH, HD = unpack(m); k = 1.45
     def sculpt(hb): hb(0, 0.04, 0.05, 0.13, 1.0, 1.1, 1.0); hb(0, -0.05, 0.02, 0.095, 1.0, 1.05, 1.0); hb(0, -0.04, -0.09, 0.09, 1.0, 1.05, 0.9); [(hb(0.055 * s, -0.09, 0.075, 0.036, 1.3, 1, 0.6), hb(0.06 * s, -0.115, 0.035, 0.024, neg=True)) for s in (1, -1)]
     m.head((0, -0.24, 0.05), sculpt, k, ratio=0.2, smooth=2); hp = m.hp; m.eyes(0.058, 0.035, (0.02, 0.012, 0.016), -0.3)
     tg(hp(0, -0.1, 0.05), (0, -1, -0.12), 0.2 * k, 0.062 * k, NOSE, bend=V((0, 0.1, -1)), bendk=1.5, rings=8, sides=9, profile=lambda t: 1.0 - 0.85 * t ** 1.8); tg(hp(0, -0.09, -0.045), (0, -1, -0.5), 0.14 * k, 0.06 * k, NOSE, rings=6, sides=8, flat=0.6); m.ball(hp(0, -0.12, -0.015), tuple(q * k for q in (0.04, 0.06, 0.028)), MOUTH, 'head', g=0.2)
     for s in (1, -1):
-        A = [hp(0.07 * s, 0.03, 0.12), hp(0.18 * s, 0.06, 0.22), hp(0.36 * s, 0.08, 0.3), hp(0.45 * s, 0.06, 0.46), hp(0.38 * s, 0.02, 0.66)]; pipe(m, [curve_(A, i / 23) for i in range(24)], lambda t: 0.042 * k * (1 - 0.7 * t), CLAW, 'head', sides=7); [tg(curve_(A, t), d, L * k, 0.066, CLAW, bend=V((0, 0, 1)), bendk=0.8, rings=6) for t, d, L in ((0.2, (0.1 * s, -0.8, 0.7), 0.26), (0.38, (-0.1 * s, 0.1, 1), 0.3), (0.55, (1 * s, 0.0, 0.5), 0.26), (0.75, (0.9 * s, 0.1, 0.8), 0.2))]
+        if druid == 'tauren':
+            A = [hp(0.03 * s, 0.03, 0.11), hp(0.13 * s, 0.03, 0.175), hp(0.27 * s, 0.02, 0.19), hp(0.4 * s, 0.0, 0.14), hp(0.47 * s, -0.02, 0.05)]; pipe(m, [curve_(A, i / 23) for i in range(24)], lambda t: 0.062 * k * (1 - 0.86 * t ** 1.5), CLAW, 'head', sides=9)
+        else: A = [hp(0.07 * s, 0.03, 0.12), hp(0.18 * s, 0.06, 0.22), hp(0.36 * s, 0.08, 0.3), hp(0.45 * s, 0.06, 0.46), hp(0.38 * s, 0.02, 0.66)]; pipe(m, [curve_(A, i / 23) for i in range(24)], lambda t: 0.042 * k * (1 - 0.7 * t), CLAW, 'head', sides=7); [tg(curve_(A, t), d, L * k, 0.066, CLAW, bend=V((0, 0, 1)), bendk=0.8, rings=6) for t, d, L in ((0.2, (0.1 * s, -0.8, 0.7), 0.26), (0.38, (-0.1 * s, 0.1, 1), 0.3), (0.55, (1 * s, 0.0, 0.5), 0.26), (0.75, (0.9 * s, 0.1, 0.8), 0.2))]
         tg(hp(0.11 * s, 0.03, 0.04), (1 * s, 0.35, 0.2), 0.22 * k, 0.085 * k, HEAD, flat=0.4, rings=6, profile=lambda t: 0.7 + 0.9 * t - 1.5 * t ** 2.2); [tg(hp(0.05 * s + 0.015 * j * s, -0.06, -0.12), (0.2 * s, -0.3, -1), 0.26 * k, 0.045 * k, FUR, part=m.hair, flat=0.5, rings=5) for j in range(3)]
     # the belly: rows of short broad feathers lapped like tiles, each row over the one below
     for i in range(6):
@@ -313,16 +317,18 @@ def moonkin_(name, C, caster, coats=None):
     # the mantle: dark, ragged-edged, over the shoulders and breast, charms hung round its hem with a feather under each
     for i, (z, L, w) in enumerate(((HD.z - 0.02, 0.34, 0.17), (CH.z + 0.13, 0.34, 0.19), (CH.z + 0.0, 0.32, 0.18))):
         for j in range(16): a = math.tau * (j + 0.5 * (i % 2)) / 16; p, q = m.at(a, z); p = p if p is None or abs(p.x) < 0.46 else V((math.copysign(0.44, p.x), p.y, z)); p is not None and tg(p - q * 0.01, q * 0.4 + V((0, 0, -1)), L, w, COVER, 'chest', part=m.hair, flat=0.35, rings=4)
-    for a in (-1.35, -0.8, -0.3, 0.3, 0.8, 1.35): p, q = m.at(a, CH.z - 0.12 - 0.1 * math.cos(a)); p = p if p is not None and abs(p.x) < 0.5 else (V((math.copysign(0.46, a), -0.2, CH.z - 0.02))); p = p + q * 0.07; m.ball(p + q * 0.07, (0.08, 0.055, 0.09), CHARM, 'chest', None, 0.8, 9, 7); [m.ball(p + q * 0.115 + V((0.024 * j, 0, 0.012)), 0.014, MOUTH, 'chest', None, 0, 6, 4) for j in (-1, 1)]; tg(p + q * 0.07 + V((0, 0, -0.06)), q * 0.1 + V((0, 0, -1)), 0.32, 0.08, QUILL_, 'chest', flat=0.3, rings=6)
+    for a in (-1.35, -0.8, -0.3, 0.3, 0.8, 1.35): p, q = m.at(a, CH.z - 0.12 - 0.1 * math.cos(a)); p = p if p is not None and abs(p.x) < 0.5 else (V((math.copysign(0.46, a), -0.2, CH.z - 0.02))); p = p + q * 0.07; m.ball(p + q * 0.07, (0.08, 0.055, 0.09), CHARM, 'chest', None, 0.8, 9, 7); [m.ball(p + q * 0.115 + V((0.024 * j, 0, 0.012)), 0.014, MOUTH, 'chest', None, 0, 6, 4) for j in (() if druid else (-1, 1))]; tg(p + q * 0.07 + V((0, 0, -0.06)), q * 0.1 + V((0, 0, -1)), 0.32, 0.08, LEGS if druid else QUILL_, 'chest', flat=0.3, rings=6)
     for s, x in SIDES:      # the arms: long feathers off the outside from shoulder to wrist, longest at the elbow
         for bn, ts, Ls in ((f'upperarm.{x}', (0.15, 0.45, 0.75), (0.42, 0.52, 0.6)), (f'lowerarm.{x}', (0.0, 0.25, 0.5, 0.75), (0.66, 0.64, 0.56, 0.44))):
             for t, L in zip(ts, Ls): c, d, r = m.on(bn, t); [tg(c + V((0, math.sin(a), math.cos(a))) * r * 0.85, d * 0.9 + V((0, math.sin(a), math.cos(a))) * 0.62, L * (1 - 0.18 * abs(a)), 0.13, QUILL_, bn, part=m.hair, flat=0.3, rings=6, bend=d, bendk=0.35, profile=lambda t: 0.75 + 0.7 * t - 1.35 * t ** 3) for a in (-0.7, 0.0, 0.7)]
         locks(m, f'upperleg.{x}', (0.4, 0.75), 0.2, 0.13, HIDE, n=9, out=0.25, down=0.95); locks(m, f'lowerleg.{x}', (0.1, 0.45), 0.2, 0.13, HIDE, n=9, out=0.3, down=0.95)
-        if caster: m.ball(bt(f'hand.{x}') + V((0.1 * s, -0.02, -0.12)), 0.1, GLOW, f'hand.{x}', g=0.8, seg=12)
+        if orbs: m.ball(bt(f'hand.{x}') + V((0.1 * s, -0.02, -0.12)), 0.1, GLOW, f'hand.{x}', g=0.8, seg=12)
     m.claws(0.2, 0.05, n=3, spread=0.13, pid=SPINE); m.toeclaws(0.22, 0.06, 3, SPINE)
     def paint(b, C):
         f = HR3(b, C['fur']); dk = HR3(b, C['dark']); pa = HR3(b, C['pale']); q = b.cells_(9.0) if hasattr(b, 'cells_') else 0; body = mix(f, dk, ss(CH.z - 0.1, CH.z + 0.02, b.z) * (b.ax < 0.5)); body = mix(body, pa, ss(0.36, 0.28, b.ax) * (b.front > 0.1) * (b.z < CH.z - 0.02) * 0.9); body = mix(body, rgb(*C['foot']) * b.occ, ss(bh('hand.l').x - 0.1, bh('hand.l').x + 0.05, b.ax) * 0.8); hd = mix(dk, pa, ss(-0.02, -0.09, (b.z - m.HC.z) / k) * 0.75); hd = mix(hd, rgb(10, 8, 12), np.exp(-(((b.ax - 0.058 * k) / 0.045) ** 2 + ((b.z - m.HC.z - 0.035 * k) / 0.035) ** 2)) * (b.front > 0) * 0.5)
-        wing = mix(mix(f, dk, 0.15), pa, ss(0.35, 0.85, b.g)); return b.layer(body, ((LEGS, mix(f, rgb(*C['foot']) * b.occ, ss(0.24, 0.12, b.z))), (HEAD, hd), (FUR, pa), (HIDE, mix(f, pa, ss(0.6, 1, b.g) * 0.35)), (BONE, mix(mix(pa, f, 0.28), rgb(*C['pale'][2]) * b.occ, ss(0.1, 0.95, b.g) * 0.8)), (COVER, mix(dk, rgb(*C['dark'][0]), ss(0.2, 0.0, b.g) * 0.5)), (QUILL_, wing), (CHARM, C3(b, C['charm'])), (NOSE, b.horn(*[rgb(*c) for c in C['beak']])), (CLAW, b.horn(*[rgb(*c) for c in C['antler']])), (SPINE, b.horn(rgb(30, 28, 34), rgb(82, 80, 92), rgb(168, 166, 176))), (MOUTH, one_(b, 90, 20, 26)), (GLOW, mix(rgb(120, 190, 255), rgb(240, 250, 255), b.g)), (EYE, one_(b, *C['eye']))))
+        wing = mix(mix(f, dk, 0.15), pa, ss(0.35, 0.85, b.g)); beard = pa
+        if 'wing' in C: w3 = HR3(b, C['wing']); wing = mix(w3, rgb(*C['tip']) * b.occ, ss(0.72, 0.86, b.g)); beard = HR3(b, C['beard']); hd = mix(hd, beard, ss(0.0, -0.08, (b.z - m.HC.z) / k))
+        return b.layer(body, ((LEGS, mix(f, rgb(*C['foot']) * b.occ, ss(0.24, 0.12, b.z))), (HEAD, hd), (FUR, beard), (HIDE, mix(f, pa, ss(0.6, 1, b.g) * 0.35)), (BONE, mix(mix(pa, f, 0.28), rgb(*C['pale'][2]) * b.occ, ss(0.1, 0.95, b.g) * 0.8)), (COVER, mix(dk, rgb(*C['dark'][0]), ss(0.2, 0.0, b.g) * 0.5)), (QUILL_, wing), (CHARM, C3(b, C['charm'])), (NOSE, b.horn(*[rgb(*c) for c in C['beak']])), (CLAW, b.horn(*[rgb(*c) for c in C['antler']])), (SPINE, b.horn(rgb(30, 28, 34), rgb(82, 80, 92), rgb(168, 166, 176))), (MOUTH, one_(b, 90, 20, 26)), (GLOW, mix(rgb(120, 190, 255), rgb(240, 250, 255), b.g)), (EYE, one_(b, *C['eye']))))
     if coats: coated(m, paint, {'base': C, **coats}, 'base', glow=[EYE], strength=0.6)
     else: m.paint(FORM, lambda b: paint(b, C), glow=[EYE, GLOW], strength=0.6)
 @form
@@ -330,6 +336,13 @@ def moonkin(): moonkin_('Moonkin', dict(fur=((84, 48, 14), (166, 106, 44), (222,
     {'owlbeast': dict(fur=((96, 14, 6), (196, 48, 20), (246, 120, 60)), dark=((8, 12, 24), (30, 38, 62), (76, 88, 124)), pale=((150, 96, 34), (236, 188, 96), (255, 238, 180)), foot=(222, 104, 28), charm=((90, 88, 84), (170, 168, 160), (232, 230, 222)), beak=((24, 24, 34), (66, 66, 84), (136, 136, 156)), antler=((18, 18, 28), (52, 54, 74), (118, 120, 146)), eye=(255, 160, 40))})
 @form
 def moonkincaster(): moonkin_('Moonkincaster', dict(fur=((6, 50, 70), (22, 122, 146), (90, 200, 210)), dark=((8, 12, 44), (24, 40, 104), (66, 96, 176)), pale=((40, 110, 160), (130, 208, 236), (224, 250, 255)), foot=(30, 130, 150), charm=((14, 70, 30), (46, 144, 72), (130, 218, 130)), beak=((30, 80, 130), (96, 170, 214), (190, 232, 250)), antler=((24, 70, 110), (76, 142, 180), (160, 212, 232)), eye=(210, 255, 90)), True)
+# A player Druid's Moonkin Form (docs/raid-encounters.md), as the Faction Champions': the Night Elf's in dark blue over plum with antlers, the Tauren's tawny
+# with white wings tipped in orange and a bull's horns. (FORMS' names are the models'.)
+SILVER = ((92, 100, 106), (174, 184, 190), (236, 242, 244))
+@form
+def moonkin_nightelf(): moonkin_('Moonkin_nightelf', dict(fur=((44, 24, 40), (104, 66, 88), (160, 116, 134)), dark=((6, 16, 26), (20, 44, 60), (58, 98, 116)), pale=((96, 122, 118), (178, 198, 188), (232, 242, 230)), foot=(122, 84, 100), charm=SILVER, beak=((16, 14, 22), (52, 48, 62), (112, 106, 124)), antler=((64, 52, 40), (136, 118, 94), (196, 180, 152)), eye=(255, 226, 60), wing=((8, 20, 30), (24, 54, 70), (62, 108, 124)), tip=(40, 84, 98), beard=((8, 20, 30), (26, 56, 74), (66, 108, 124))), True, druid='nightelf', orbs=False)
+@form
+def moonkin_tauren(): moonkin_('Moonkin_tauren', dict(fur=((70, 44, 16), (142, 98, 42), (196, 150, 82)), dark=((24, 14, 8), (62, 38, 22), (112, 76, 48)), pale=((140, 126, 100), (218, 208, 184), (252, 248, 236)), foot=(196, 128, 40), charm=SILVER, beak=((150, 78, 8), (238, 158, 34), (255, 216, 104)), antler=((44, 36, 30), (112, 98, 84), (172, 156, 136)), eye=(255, 236, 150), wing=((150, 140, 116), (222, 214, 194), (252, 248, 238)), tip=(214, 124, 36), beard=((150, 144, 134), (220, 216, 206), (252, 250, 246))), True, druid='tauren', orbs=False)
 
 
 # ---- Murlocs ----

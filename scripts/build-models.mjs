@@ -493,6 +493,7 @@ const MODELS = {
   magmadarr: { src: mob('magmadar'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   chromaggos: { src: mob('chromaggus'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   vaelastrass: { src: mob('vaelastrasz'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  valithria: { src: mob('valithria'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death', 'Sleep'] },
   nefarion: { src: mob('nefarian'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   onyxea: { src: mob('onyxia'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   // Zul'Gurub's (scripts/blender/gurubfolk.py, mandokir.py) and Ahn'Qiraj's (qirajifolk.py, qirajihive.py, obsidian.py).
@@ -642,7 +643,6 @@ const MODELS = {
   eydis: { src: mob('eydis'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   marrowgar: { src: mob('marrowgar'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   deathwhisper: { src: mob('deathwhisper'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
-  muradin: { src: mob('muradin'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   overlord: { src: mob('overlord'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   saurfang: { src: mob('saurfang'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   festergut: { src: mob('festergut'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['festergut-rotface'] },
@@ -972,6 +972,7 @@ const MODELS = {
   satyr: { src: mob('satyr'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   // The moonkin: scripts/blender/oldhides.py, both roles from one script.
   moonkin: { src: mob('moonkin'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'], tints: ['moonkin-owlbeast'] }, // (and the Primitive Owlbeast's red-and-black atlas)
+  ...Object.fromEntries(['moonkin_nightelf', 'moonkin_tauren'].map(k => [k, { src: mob(k), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] }])), // (the Faction Champions' Druids: oldhides.py)
   moonkincaster: { src: mob('moonkincaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The Imp: the Barbarian's rig, a head, horns, ears, claws, a fur kilt, a tail and fire of its own (scripts/blender/imp.py).
   imp: { src: mob('imp'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },

@@ -21,6 +21,8 @@ import { save } from './pack.mjs';
 
 /** The most triangles a mob needs, and how far a part's surface may move (a share of the part's size). */
 const TARGET = 4500, ERROR = 0.02;
+/** One who lies alone in a room of her own and fills the screen is let keep more, and so are bosses all feathers and charms. */
+const MORE = { valithria: 9000, moonkin_nightelf: 8000, moonkin_tauren: 8000 };
 /** How much a change of normal, of texture coordinate and of colour counts against one of shape. */
 const WEIGHT = { NORMAL: 0.5, TEXCOORD_0: 1, COLOR_0: 1 };
 const SKIP = /^(knight|rogue|mage|folk|mount|gryphon|blade|axe|crossbow|staff|arrow|rarefelsteed)(_|$)/;
@@ -48,13 +50,13 @@ for (const f of files) {
   const key = basename(f, '.glb');
   if (SKIP.test(key)) continue;
   const doc = await io.read(f), root = doc.getRoot(), prims = () => root.listMeshes().flatMap(m => m.listPrimitives()).filter(p => p.getMode() === 4 && !p.listTargets().length);
-  const was = prims().reduce((s, p) => s + triangles(p), 0);
-  if (was <= TARGET * 1.1 || root.getExtras().slimmed && !deep) continue;
+  const most = MORE[key] ?? TARGET, was = prims().reduce((s, p) => s + triangles(p), 0);
+  if (was <= most * 1.1 || root.getExtras().slimmed && !deep) continue;
   await doc.transform(weld());
   // (Small parts and glowing ones, eyes among them, are left whole: slimmed, a glowing eye sinks into its socket. So is what rarekit.py
   // sets on a body: made light already, its studs, petals and painted lines are the first to go.)
   const whole = p => !deep && (triangles(p) < 250 || /_(glow|kit)$/.test(p.getMaterial()?.getName() ?? '')), kept = prims().filter(whole).reduce((s, p) => s + triangles(p), 0);
-  for (const p of prims()) if (!whole(p)) slim(p, Math.max(0.2, (TARGET - kept) / (was - kept)));
+  for (const p of prims()) if (!whole(p)) slim(p, Math.max(0.2, (most - kept) / (was - kept)));
   const now = prims().reduce((s, p) => s + triangles(p), 0), size = statSync(f).size;
   root.setExtras({ ...root.getExtras(), slimmed: true });
   before += was; after += now;

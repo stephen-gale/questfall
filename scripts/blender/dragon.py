@@ -47,10 +47,12 @@ COATS.update({'': black, 'infinite': dict(black, cloth=rgb(74, 80, 84), cloth_d=
                               horn=rgb(170, 160, 170), horn_d=rgb(74, 70, 96), horn_l=rgb(226, 224, 236), spike=rgb(204, 214, 250), spike_d=rgb(60, 84, 160), cloth=rgb(140, 132, 158), cloth_d=rgb(40, 56, 110), steel=rgb(226, 238, 255), steel_d=rgb(120, 156, 240), paw=rgb(96, 116, 170)),
               'halion': dict(pale, main=rgb(88, 40, 150), light=rgb(142, 84, 200), dark=rgb(38, 16, 78), belly=rgb(176, 150, 158), belly_d=rgb(98, 74, 98), gold=rgb(170, 142, 156), gold_d=rgb(98, 72, 104), mem=rgb(124, 94, 116), mem_l=rgb(168, 134, 150), mem_d=rgb(66, 34, 96),
                              horn=rgb(168, 148, 160), horn_d=rgb(76, 58, 84), horn_l=rgb(224, 208, 214), spike=rgb(176, 120, 214), spike_d=rgb(70, 30, 120), cloth=rgb(130, 70, 170), cloth_d=rgb(54, 22, 96), wood=rgb(112, 56, 168), wood_d=rgb(58, 24, 100), leather=rgb(150, 100, 190), leather_d=rgb(70, 36, 116), paw=rgb(112, 58, 170))})
+# (brief: docs/raid-encounters.md): Valithria Dreamwalker of the green, asleep: jade hide, bronze plates down her back, yellow wings, great white horns and one on her nose
+COATS['valithria'] = dict(pale, main=rgb(100, 204, 96), light=rgb(196, 244, 120), dark=rgb(26, 118, 66), belly=rgb(206, 190, 128), belly_d=rgb(128, 106, 60), gold=rgb(212, 188, 120), gold_d=rgb(124, 98, 54), mem=rgb(226, 210, 66), mem_l=rgb(250, 240, 132), mem_d=rgb(92, 128, 40), horn=rgb(255, 246, 214), horn_d=rgb(206, 178, 126), horn_l=rgb(255, 252, 234), spike=rgb(196, 112, 50), spike_d=rgb(96, 44, 20), cloth=rgb(168, 92, 46), cloth_d=rgb(80, 36, 18), paw=rgb(150, 186, 96), leather=rgb(244, 166, 62), leather_d=rgb(170, 90, 30))
 for k_ in ('', 'sartharion', 'nefarian', 'onyxia'): COATS[k_].update({q: COATS[k_][q] * 1.5 for q in ('main', 'light', 'dark')})      # (the black flight's hide, lifted: it sank to pure black in a dungeon's light)
 for c_ in COATS.values(): c_.setdefault('paw', c_['light'] * 0.65 + c_['belly'] * 0.35); c_.setdefault('cloth', c_['light']); c_.setdefault('cloth_d', c_['dark'])
 RAM = VARIANT in ('cyanigosa', 'nefarian', 'onyxia', 'malygos')       # horns curled as a ram's
-EYE_ = {'keristrasza': (1.0, 0.8, 0.3), 'eregos': (0.8, 1.0, 1.0), 'cyanigosa': (0.9, 0.7, 1.0), 'vaelastrasz': (1.0, 0.75, 0.2), 'nefarian': (1.0, 0.45, 0.2), 'onyxia': (1.0, 0.85, 0.2), 'kalecgos': (1.0, 0.35, 0.8), 'infinite': (0.75, 1.0, 0.95), 'malygos': (0.8, 0.6, 1.0), 'halion': (0.3, 1.0, 0.9)}.get(VARIANT, (1.0, 0.35, 0.05))
+EYE_ = {'keristrasza': (1.0, 0.8, 0.3), 'eregos': (0.8, 1.0, 1.0), 'cyanigosa': (0.9, 0.7, 1.0), 'vaelastrasz': (1.0, 0.75, 0.2), 'nefarian': (1.0, 0.45, 0.2), 'onyxia': (1.0, 0.85, 0.2), 'kalecgos': (1.0, 0.35, 0.8), 'infinite': (0.75, 1.0, 0.95), 'malygos': (0.8, 0.6, 1.0), 'halion': (0.3, 1.0, 0.9), 'valithria': (1.0, 0.85, 0.3)}.get(VARIANT, (1.0, 0.35, 0.05))
 if VARIANT in COATS:
     PAL = COATS[VARIANT]
     if VARIANT in ('', 'sartharion', 'infinite', 'halion'): F['horns'] = [((0.92, 0.0, 0.08), (0.99, 0.0, 0.46), 0.075, None)]
@@ -61,6 +63,9 @@ if VARIANT in COATS:
     elif VARIANT not in ('cyanigosa', 'malygos'): F['horns'] = []; F['spikes'] = [(0.24 + 0.034 * i, 0.2 + 0.2 * max(0, 1 - abs(i - 9) / 7), 0.09) for i in range(20)]
     else: F['horns'] = []; F['spikes'] = [(0.3 + 0.036 * i, 0.12, 0.08) for i in range(14)]
 
+if VARIANT == 'valithria':      # two great horns up and back, orange ones before and behind them, a rhino's on her nose; lapped plates for spines
+    F['horns'] = []        # (hers curve: `consort`)
+    F['spikes'] = []; A['sleeps'] = True
 HK = 1.5       # (the head's trimmings are given for a skull of 0.33 half across: this one's half as big again)
 F['horns'] = [((a[0], a[1] * HK, a[2] * HK), (b[0], b[1] * HK, b[2] * HK), r * HK, k) for a, b, r, k in F['horns']]
 if VARIANT in ('nefarian', 'onyxia'): F['club'] = [(0.03, 0.8, 0.14, (-90, 90)), (0.08, 0.55, 0.12, (-90, 90)), (0.06, 0.4, 0.1, (0,))]
@@ -69,7 +74,7 @@ if VARIANT in ('vaelastrasz', 'nefarian', 'onyxia'): PAL.update(cloth=rgb(150, 5
 
 def consort(P):
     """What the standard dragon lacks: a hanging beard; Cyanigosa's ram's horns and the white crystals standing out of her."""
-    from dragonkit import Part, loft, cone, V, R_HORN, R_STEEL, R_LEATHER, R_GOLD, R_WOOD, R_CLOTH
+    from dragonkit import Part, loft, cone, resample, keyed, V, R_HORN, R_STEEL, R_LEATHER, R_GOLD, R_WOOD, R_CLOTH
     out = standard_parts(P, F); one = Part('Crown', smooth=True); hb = V(P['neck'][-1]); hd = V(P['head_dir']).normalized(); up = V(0, hd.z, -hd.y); at = lambda f, x, h: hb + hd * (P['head_len'] * f) + V(1, 0, 0) * (x * HK) + up * (h * HK)
     jr, jt = V(P['jaw'][0]), V(P['jaw'][1])
     folds_, fan = S.folds(P, 6, (0.44, 0.33)), S.throat(P)
@@ -83,9 +88,14 @@ def consort(P):
                 loft(one, [at(0.1, 0.16 * s, 0.22), at(-0.2, 0.32 * s, 0.44), at(-0.55, 0.44 * s, 0.5), at(-0.95, 0.46 * s, 0.4)], [0.16, 0.16, 0.12, 0.012], R_HORN, ['head'], sides=8)
                 for a, b in (((0.0, 0.29, 0.04), (-0.62, 0.86, 0.22)), ((0.0, 0.3, -0.1), (-0.6, 0.82, -0.2)), ((0.02, 0.27, -0.2), (-0.36, 0.6, -0.5))): cone(one, at(a[0], a[1] * s, a[2]), at(b[0], b[1] * s, b[2]), 0.08, ['head'], region=R_LEATHER, sides=5, n=4)
                 for a, b in (((-0.02, 0.29, -0.02), (-0.5, 0.74, 0.02)), ((0.0, 0.28, -0.15), (-0.4, 0.64, -0.3))): cone(one, at(a[0], a[1] * s, a[2]), at(b[0], b[1] * s, b[2]), 0.3, ['head'], region=R_WOOD, sides=5, n=4, flat=0.25)
+        if VARIANT == 'valithria':
+            loft(one, [at(0.88, 0, 0.06), at(1.04, 0, 0.26), at(1.1, 0, 0.5), at(1.04, 0, 0.74), at(0.93, 0, 0.92)], [0.2, 0.17, 0.125, 0.07, 0.01], R_HORN, ['head'], sides=9, up=(1, 0, 0))
+            for s in (1, -1):
+                loft(one, [at(0.1, 0.17 * s, 0.16), at(-0.02, 0.29 * s, 0.44), at(-0.18, 0.39 * s, 0.74), at(-0.33, 0.45 * s, 1.06), at(-0.42, 0.46 * s, 1.36), at(-0.45, 0.43 * s, 1.66)], [0.24, 0.215, 0.17, 0.125, 0.07, 0.01], R_HORN, ['head'], sides=9, up=(1, 0, 0))
+                for a, b, r in (((0.2, 0.1, 0.24), (0.02, 0.18, 0.72), 0.09), ((-0.04, 0.27, 0.12), (-0.5, 0.5, 0.6), 0.1), ((0.0, 0.3, -0.06), (-0.5, 0.62, 0.12), 0.09)): cone(one, at(a[0], a[1] * s, a[2]), at(b[0], b[1] * s, b[2]), r, ['head'], region=R_LEATHER, sides=6, n=4)
         if VARIANT == 'vaelastrasz':
             for s in (1, -1): cone(one, at(0.86, 0, 0.1), at(0.98, 0, 0.55), 0.12, ['head'], region=R_HORN, sides=6, n=4) if s > 0 else None; cone(one, at(-0.05, 0.3 * s, -0.12), at(-0.4, 0.6 * s, -0.5), 0.07, ['head'], region=R_HORN, sides=6, n=4)
-        for k, (f, L) in enumerate(((0.95, 0.75), (0.8, 0.6), (0.65, 0.42)) if VARIANT not in ('vaelastrasz', 'sartharion') else ((0.98, 1.05), (0.88, 0.9), (0.76, 0.6))):
+        for k, (f, L) in enumerate(() if VARIANT == 'valithria' else ((0.95, 0.75), (0.8, 0.6), (0.65, 0.42)) if VARIANT not in ('vaelastrasz', 'sartharion') else ((0.98, 1.05), (0.88, 0.9), (0.76, 0.6))):
             for s in ((1, -1) if k else (0,)): c = jr.lerp(jt, f) + V(0.07 * s, 0, -0.03); cone(one, c, c + V(0.05 * s, 0.12, -L), 0.07 * HK, ['jaw'], region=R_LEATHER, sides=5, n=5, bend=(0, -0.12, 0))
     elif VARIANT not in ('cyanigosa', 'malygos'):
         NEF = VARIANT == 'nefarian'; web = lambda a, b, r, bone, **k: cone(one, a, b, r * HK, [bone], sides=5, n=5, **k)
@@ -121,6 +131,13 @@ def consort(P):
             for f, L in ((0.95, 0.5), (0.75, 0.42), (0.55, 0.3)): gem(jr.lerp(jt, f) + V(0.09 * s, 0, -0.05), jr.lerp(jt, f) + V(0.16 * s, 0.08, -0.05 - L), 0.1, 'jaw')
             for leg, bone in ((P['front_leg'], 'forearm'), (P['back_leg'], 'shin')): k = V(leg[1]); k.x *= s; [gem(k + V(0, 0.08, 0.1 * j), k + V(0.14 * s * j, 0.55, 0.12 + 0.22 * j), 0.1, bone + ('.L' if s > 0 else '.R')) for j in (0, 1)]
     one.fixed = [{c[0]: 1.0} for c in one.cand]
+    if VARIANT == 'valithria':      # the bronze plates: broad, each lapping the next, from her skull to her tail
+        plates = Part('Plates', smooth=True); path, _ = resample(list(P['neck'][::-1]) + [P['mid'], P['hips']] + P['tail'][1:], 40); names = ['neck_3', 'neck_2', 'neck_1', 'neck_0', 'chest', 'hips', 'tail_0', 'tail_1', 'tail_2', 'tail_3']
+        for i in range(2, 32, 2):
+            c = V(path[i]); d = (V(path[i + 1]) - V(path[i - 1])).normalized(); u = V(1, 0, 0).cross(d).normalized(); u = u if u.z > 0 else -u; f = i / 39; r = keyed(F['trunk_r'], 1 - f); w_, h_ = (r if isinstance(r, (tuple, list)) else (r, r)); wide = max(0.12, w_ * 0.62)
+            top = c + u * h_ * 0.98; L = 0.21
+            loft(plates, [top - d * L * 0.6 - u * 0.05, top - d * L * 0.2 + u * 0.03, top + d * L * 0.8 + u * 0.1, top + d * L * 1.5 + u * 0.12], [(wide * 0.7, 0.05), (wide, 0.08), (wide * 0.94, 0.08), (wide * 0.35, 0.03)], R_CLOTH, names, sides=8, up=tuple(u))
+        out = out + [(plates, False, 0)]
     ends = [] if F['club'] else [(S.cone_club(P, F, k=1.5), False, 0)]
     if VARIANT in ('kalecgos', 'malygos', 'cyanigosa'):       # (their tails end in a burst of crystal)
         t = V(P['tail'][-1]); burst = Part('Burst', smooth=True); ends = [(burst, False, 0)]

@@ -936,6 +936,7 @@ export const GAITS: Partial<Record<EnemyType, Gait>> = {
   vaelastrass: { walk: 0, jog: 0, run: 0.987, dips: null, lie: -0.062, lie2: 0, lean: 0.04 },
   vagash: { walk: 0, jog: 0, run: 0.482, dips: [0, 0.041, 0.032, 0, 0, 0, 0, 0.041, 0.038, 0.003, 0, 0], lie: 0, lie2: 0, lean: 0.04 },
   valanar: { walk: 0.309, jog: 0.636, run: 1.494, dips: null, lie: 0, lie2: 0, lean: 0.05, bare: true },
+  valithria: { walk: 0, jog: 0, run: 0.911, dips: null, lie: -0.034, lie2: 0, lean: 0.04 },
   valkyr: { walk: 0.555, jog: 1.371, run: 2.612, dips: null, lie: -0.05, lie2: 0, lean: 0.04, bare: true },
   valroth: { walk: 0.363, jog: 0.875, run: 1.931, dips: null, lie: 0, lie2: 0, lean: 0.04 },
   vancleeve: { walk: 0.41, jog: 0.986, run: 2.212, dips: null, lie: -0.016, lie2: 0, lean: 0.04 },

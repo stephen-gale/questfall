@@ -26,10 +26,10 @@ import { villainNamed } from '../engine/villains';
 import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesFor, type GuardianId, type GuardianMove, type MoveLook } from '../engine/guardians';
 import { GARRISON_TYPES, isGarrison, type GarrisonType } from '../engine/garrison';
 import { foesOf, isRival, RIVALS, RIVAL_RACES, RIVAL_TYPES, type Rival, type RivalType } from '../engine/rivals';
-import type { RaceId } from './races';
 import { VILLAIN_PEOPLE } from './villainPeople';
+import { BOSS_PEOPLE, FOE_PEOPLE } from './foePeople';
 import { dressPerson, personModel, waysOfPerson } from './costume';
-import { championGear, rivalGear } from './rivalGear';
+import { rivalGear } from './rivalGear';
 import { DREAM, FOES, GUNSHIP, foeOf, SHIPS } from '../engine/encounters';
 import { LEADER, flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, PUNCHES, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
 import { lookOf } from '../engine/maps';
@@ -220,10 +220,9 @@ const TORCHBEARERS = new Set<EnemyType>(['woodbandit', 'bandit', 'footpad']);
  *  with their falchions. The Lich is a skeleton mage grown as tall; the other bosses their own (big) models, at that height
  *  too. The skeletons hold weapons built into their models; the archer is given his crossbow. */
 export function enemyFigure(type: EnemyType, coat = 0, rival?: Rival, level = 1, rare?: string, foe?: string): Figure {
-  const [key, height] = enemyModel(type, coat, rare, foe), who = foe && FOES[foe]?.type === type ? FOES[foe].who : undefined;
-  const fig = makeFigure(key, height), person = rare && VILLAIN_PEOPLE[rare];
-  if (person) return dressPerson(fig, person, villainNamed(rare)?.ghost);
-  if (who) { const g = championGear(who.cls, FOES[foe!].heals); dress(fig, g.worn, g.style, who.cls); return fig; }
+  const [key, height] = enemyModel(type, coat, rare, foe);
+  const fig = makeFigure(key, height), one = foe && personOf(type, foe), person = one || (rare ? VILLAIN_PEOPLE[rare] : !foe && BOSS_PEOPLE[type]);
+  if (person) return dressPerson(fig, person, !!rare && !one && villainNamed(rare)?.ghost);
   if (isRival(type)) { const g = rivalGear(rival ?? { cls: RIVALS[type].cls, race: RIVALS[type].races[0], name: '', rank: 0, seed: 1 }, level); dress(fig, g.worn, g.style, RIVALS[type].cls); }
   if (type === 'raider') attach(fig, 'Fist.R', makeProp('axe'));
   if (type === 'archer') attach(fig, 'handslot.r', makeProp('crossbow'));
@@ -235,11 +234,15 @@ export function enemyFigure(type: EnemyType, coat = 0, rival?: Rival, level = 1,
 export const coatOf = (e: Enemy) => e.rival ? RIVAL_RACES.indexOf(e.rival.race) : e.type === 'kodo' ? (e.camp * 5 + (e.slot ?? e.id)) % KODO_COATS.length : DRAGONSPAWN.has(e.type) ? COLOURS.indexOf(flight) : zoneCoat(e.type, e.id);
 const zoneCoat = (t: EnemyType, id: number) => { const c = ZONE_COATS[t]?.in[coatZone] ?? 0; return Array.isArray(c) ? c[id % c.length] : c; };
 /** Whose voice it has: a rival's, his people's (voices.ts). */
-export const voiceOf = (e: Enemy) => { const w = foeOf(e)?.who; return w && shapeOf(e) === e.type ? `rival_${w.race}` : e.named && VILLAIN_PEOPLE[e.named] ? `rival_${VILLAIN_PEOPLE[e.named].race}` : e.rival ? `rival_${e.rival.race}` : shapeOf(e); };
+export const voiceOf = (e: Enemy) => { const one = e.foe && personOf(shapeOf(e), e.foe); return one ? `rival_${one.race}` : e.named && VILLAIN_PEOPLE[e.named] ? `rival_${VILLAIN_PEOPLE[e.named].race}` : e.rival ? `rival_${e.rival.race}` : shapeOf(e); };
 /** Whether he's up and at it, and not himself for the while. */
 const turned = (e: Enemy) => e.state !== 'idle' && e.state !== 'home' && e.state !== 'dead';
+/** Whom one of a raid's fight's is drawn as, unless it's a beast's shape he's in. */
+const personOf = (type: EnemyType, foe: string) => (FOES[foe]?.form === type ? undefined : FOE_PEOPLE[foe]);
+/** How he moves and fights: a champion as his kind does, or by what's in his hands. */
+const foeWays = (foe: string, type: EnemyType) => (FOES[foe].who ? type : waysOfPerson(FOE_PEOPLE[foe], type));
 /** The shape an enemy is drawn in: a rival Druid fights as a bear, a champion in her own form, and falls as himself. */
-export const shapeOf = (e: Enemy): EnemyType => { const form = foeOf(e)?.form; return form && turned(e) ? form : !e.foe && e.type === 'rivaldruid' && turned(e) ? 'bear' : e.named && VILLAIN_PEOPLE[e.named] ? waysOfPerson(VILLAIN_PEOPLE[e.named], e.type) : e.type; };
+export const shapeOf = (e: Enemy): EnemyType => { const form = foeOf(e)?.form; return form && turned(e) ? form : e.foe && FOE_PEOPLE[e.foe] ? foeWays(e.foe, e.type) : !e.foe && e.type === 'rivaldruid' && turned(e) ? 'bear' : e.named && VILLAIN_PEOPLE[e.named] ? waysOfPerson(VILLAIN_PEOPLE[e.named], e.type) : e.type; };
 /** The dragonspawn wear their zone's flight's colours (tuning.ts FLIGHTS): the zone being drawn's, set as it's drawn. */
 const DRAGONSPAWN = new Set<EnemyType>(['dragonspawn', 'wyrmkin', 'scalebane']), COLOURS: Flight[] = ['green', 'red', 'blue', 'black'];
 let flight: Flight = 'green';
@@ -413,7 +416,8 @@ export const ownName = (e: Enemy) => e.rare ?? e.named;
  *  elite's or a named villain's name, `ownName`: its kind in colours of its own; `foe`: one of a raid's fight's, encounters.ts, who may be a champion with a body of his own.) */
 export function enemyModel(type: EnemyType, coat = 0, rare?: string, foe?: string): [ModelKey, number?] {
   const own = foe ? FOES[foe] : undefined;
-  if (own?.type === type && own.who) return [figureOf(own.who.cls, own.who.race as RaceId, own.who.sex)];
+  const one = foe && personOf(type, foe); if (one) return [personModel(one)];
+  const boss = !foe && !rare && BOSS_PEOPLE[type]; if (boss) { const k = personModel(boss); return [k, (heightOf(k) ?? 1.9) * 4 / 3]; } // (a third taller than his kind)
   if (own?.form === type && own.coat) return [own.coat as ModelKey];
   if (own?.model) return [own.model as ModelKey];
   const person = rare && VILLAIN_PEOPLE[rare]; if (person) { const k = personModel(person); return [k, (heightOf(k) ?? 1.9) * (villainNamed(rare)?.size ?? 1)]; }
@@ -444,15 +448,17 @@ export function mobModels(z: Zone, from: Vec = z.start): ModelKey[] {
   // (A raid's fight of its own: whoever's in it. The champions come as they're met, as rivals do.)
   const ours = z.marks?.find(m => m.kind === 'dg_icc_skybreaker'), theirs = z.marks?.find(m => m.kind === 'dg_icc_gunship'), crew = ours && theirs && SHIPS[theirs.x > ours.x ? 'horde' : 'alliance'];
   const extra: ModelKey[] = [];
-  if (crew) for (const n of [crew.captain, crew.mage, crew.shooter, ...crew.boarders]) { if (FOES[n].model) extra.push(FOES[n].model as ModelKey); else types.add(FOES[n].type); }
+  if (crew) for (const n of [crew.captain, crew.mage, crew.shooter, ...crew.boarders]) extra.push(personModel(FOE_PEOPLE[n]));
   if (z.camps.some(c => c.enemies[0] === 'valithria')) for (const n of [...DREAM.waves.flat(), 'Rot Worm']) types.add(FOES[n].type);
-  return [...extra, ...[...types].filter(t => !isRival(t) && t !== 'valithria').flatMap(t => {
+  return [...extra, ...[...types].filter(t => !isRival(t)).flatMap(t => {
     if (t === 'kodo') return KODO_COATS;
     const coats = DRAGONSPAWN.has(t) ? COLOURS.indexOf(flightOf(z.kind)) : ZONE_COATS[t]?.in[z.kind] ?? 0;
     return (Array.isArray(coats) ? coats : [coats]).map(c => enemyModel(t, c)[0]);
   })];
 }
 const foeSize = (e: Enemy) => { const f = foeOf(e); return f?.size ?? (f?.who && shapeOf(e) === e.type ? 4 / 3 : 1); };
+/** How high Valithria's ring of runes stands off the floor (m). */
+const DAIS = 0.16;
 /** How high over a guardian his bar floats: clear of his head, whatever his size. */
 const bossTop = (t: EnemyType, more = 0) => { const h = guardianOf(t) && heightOf(t as ModelKey); return h ? Math.max(2.2, h * 0.92) + more : undefined; };
 /** The clip an enemy stands about in. */
@@ -1779,7 +1785,7 @@ export class View {
     { const d = this.fx.dings, red = this.playerFlash > 0; flash(this.player, red ? 0.9 : d.shine, red ? 0xff2020 : d.colour); } // (hurt, red; a ding's light on them)
 
     this.looks.begin(); this.looks.aura(cur, px, pz, realDt);
-    this.drawPet(prev, cur, alpha, dt, realDt); this.drawPads(cur);
+    this.drawPet(prev, cur, alpha, dt, realDt); this.drawPads(cur); this.drawDream(cur, dt);
     this.companion.update(this.companionOut, cur, px, pz, dt);
     this.rivalAhead(cur);
     if (this.gasMesh?.visible && !this.enemies.get(this.gasBy)?.ways?.now) this.gasMesh.visible = false; // (its giant gone, or set upon)
@@ -2387,6 +2393,21 @@ export class View {
     if (lit < 0) { for (const p of this.pads) p.visible = false; return; }
     if (!this.pads.length) { this.pads = [0, 1].map(() => this.pool(2.6, 0xffa040, 0.6)); this.scene.add(...this.pads); }
     this.pads.forEach((p, k) => { p.visible = k === lit; p.position.set(at![k].x, 0.06, at![k].z); (p.material as THREE.MeshBasicMaterial).opacity = 0.55 + 0.3 * Math.sin(this.time * 4); });
+  }
+
+  /** Valithria Dreamwalker on her ring of runes: asleep till she's healed, then up on her feet. (Nobody can aim at her, so she's no enemy of the engine's.) */
+  private dream: { fig: Figure; shadow: THREE.Mesh; seed: number } | null = null;
+  private drawDream(s: State, dt: number) {
+    if (this.dream && this.dream.seed !== s.worldSeed) { this.scene.remove(this.dream.fig.root, this.dream.shadow); freeFigure(this.dream.fig.root); this.dream = null; }
+    const z = zone(s.worldSeed), i = z.kind === 'icecrowncitadel' ? z.camps.findIndex(c => c.enemies[0] === 'valithria') : -1; if (i < 0) return;
+    const { x, z: y } = z.marks?.find(m => m.kind === 'dg_icc_dream') ?? z.camps[i], near = Math.hypot(s.player.pos.x - x, s.player.pos.z - y) < 60;
+    if (!this.dream) {
+      if (!near || !enemyReady('valithria', 0)) return;
+      const fig = enemyFigure('valithria'), shadow = this.blob(4.2); markMob(fig.materials); outline(fig.body); this.scene.add(fig.root);
+      fig.root.position.set(x, DAIS, y); fig.root.rotation.y = -0.75; shadow.position.set(x, 0.03, y); this.dream = { fig, shadow, seed: s.worldSeed };
+    }
+    const { fig, shadow } = this.dream; fig.root.visible = shadow.visible = near; if (!near) return;
+    loop(fig, s.camps[z.camps[i].id]?.status === 'cleared' ? 'Idle' : 'Sleep', fig.current ? 1.2 : 0); fig.mixer.update(dt);
   }
 
   /** The Hunter's pet: made when it's out (again if she tames another), running, biting, lying where it fell. */

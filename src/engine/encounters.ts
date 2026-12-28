@@ -137,16 +137,16 @@ export const FOES: Record<string, Foe> = {
   // (Boarders: nine of them fall for the whole ship.)
   'Kor\'kron Reaver': { type: 'guardorc', hp: 0.075, hit: 0.42 }, 'Kor\'kron Sergeant': { type: 'guardtauren', hp: 0.12, hit: 0.5, moves: SERGEANT, size: 1.15 },
   'Kor\'kron Axethrower': { type: 'axetroll', hp: 0.05, hit: 0.3 }, 'Kor\'kron Battle-Mage': { type: 'magebloodelf', hp: 0.12, hit: 0.4, moves: BELOW_ZERO },
-  'High Overlord Saurfang': { type: 'overlord', hp: 0.5, hit: 0.55, moves: CAPTAIN, spared: 0.25 },
-  'Skybreaker Marine': { type: 'guardhuman', hp: 0.075, hit: 0.42 }, 'Skybreaker Sergeant': { type: 'guardhuman', model: 'guardhuman_gilt', hp: 0.12, hit: 0.5, moves: SERGEANT, size: 1.15 },
+  'High Overlord Saurfang': { type: 'overlord', hp: 0.5, hit: 0.55, moves: CAPTAIN, spared: 0.25, size: 4 / 3 },
+  'Skybreaker Marine': { type: 'guardhuman', hp: 0.075, hit: 0.42 }, 'Skybreaker Sergeant': { type: 'guardhuman', hp: 0.12, hit: 0.5, moves: SERGEANT, size: 1.15 },
   'Skybreaker Rifleman': { type: 'gundwarf', hp: 0.05, hit: 0.3 }, 'Skybreaker Sorcerer': { type: 'magegnome', hp: 0.12, hit: 0.4, moves: BELOW_ZERO },
-  'Muradin Bronzebeard': { type: 'overlord', hp: 0.5, hit: 0.55, moves: CAPTAIN, spared: 0.25, model: 'muradin' },
+  'Muradin Bronzebeard': { type: 'overlord', hp: 0.5, hit: 0.55, moves: CAPTAIN, spared: 0.25, size: 4 / 3 },
   // (Valithria's: a kill is worth to her what it took.)
   'Risen Archmage': { type: 'skelmage', model: 'araj', size: 0.75, hp: 0.11, hit: 0.5, gives: 0.055, moves: [nova('Frostbolt Volley', 'frost', 10, 1.8, 6, 1.1), nova('Column of Frost', 'frost', 14, 1.6, 4, 1.3)] },
-  'Blazing Skeleton': { type: 'skelmage', hp: 0.12, hit: 0.5, gives: 0.06, moves: [bolt('Fireball', 'fire', 8, 1.9, 1.3, 'fireball'), nova('Lay Waste', 'fire', 14, 2.2, 6, 1.3)] },
-  Suppresser: { type: 'geist', hp: 0.05, hit: 0.3, gives: 0.025 },
-  'Blistering Zombie': { type: 'vargul', model: 'vargul_blistered', size: 0.8, hp: 0.1, hit: 0.45, gives: 0.05, moves: [nova('Acid Burst', 'venom', 9, 1.7, 5, 1.4)] },
-  'Gluttonous Abomination': { type: 'abomination', hp: 0.16, hit: 0.65, gives: 0.08, moves: [nova('Gut Spray', 'venom', 9, 1.6, 5, 1.2)], leaves: ['Rot Worm', 2] },
+  'Blazing Skeleton': { type: 'skelmage', model: 'skelmage_blazing', hp: 0.12, hit: 0.5, gives: 0.06, moves: [bolt('Fireball', 'fire', 8, 1.9, 1.3, 'fireball'), nova('Lay Waste', 'fire', 14, 2.2, 6, 1.3)] },
+  Suppresser: { type: 'geist', model: 'geist_suppresser', hp: 0.05, hit: 0.3, gives: 0.025 },
+  'Blistering Zombie': { type: 'fleshgiant', model: 'fleshgiant_blistered', size: 0.72, hp: 0.1, hit: 0.45, gives: 0.05, moves: [nova('Acid Burst', 'venom', 9, 1.7, 5, 1.4)] },
+  'Gluttonous Abomination': { type: 'abomination', model: 'abomination_glutton', hp: 0.16, hit: 0.65, gives: 0.08, moves: [nova('Gut Spray', 'venom', 9, 1.6, 5, 1.2)], leaves: ['Rot Worm', 2] },
   'Rot Worm': { type: 'grub', hp: 0.02, hit: 0.25, gives: 0.01 },
 };
 export const foeOf = (e: { foe?: string }): Foe | undefined => (e.foe ? FOES[e.foe] : undefined);

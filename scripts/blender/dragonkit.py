@@ -651,6 +651,18 @@ def dragon_clips(rig, P, A):
                      neck(38 * k2, 40 * k2), {'head': ([(X_, rad(10 * k2)), (Y_, rad(25) * k2)], None)},
                      tail_sway(25 * k2, 1.5, 6 * k2), {'jaw': ([(X_, rad(22) * k2)], None)})
     key_clip(rig, 'Death', 30, death, poser)
+    # Sleep (Valithria's): on her belly, the legs drawn up, the neck laid out along the floor and turned a little, the wings half shut over her, breathing
+    if A.get('sleeps'):
+        def sleep(t):
+            b = math.sin(TAU * t); d = {}
+            for s, X in (('L', 1), ('R', -1)):
+                d[f'thigh.{s}'] = ([(Y_, -X * rad(38)), (X_, rad(-62))], None); d[f'shin.{s}'] = ([(X_, rad(84))], None); d[f'foot.{s}'] = ([(X_, rad(-22))], None)
+                d[f'upperarm.{s}'] = ([(Y_, -X * rad(26)), (X_, rad(-44))], None); d[f'forearm.{s}'] = ([(X_, rad(-18))], None); d[f'hand.{s}'] = ([(X_, rad(48))], None)
+            wing = {k: v for s, X in (('L', 1), ('R', -1)) for k, v in {f'wing1.{s}': ([(X_, rad(-10)), (Y_, X * rad(16 - 2 * b)), (Z_, X * rad(30))], None), f'wing2.{s}': ([(Y_, X * rad(18)), (Z_, X * rad(24))], None)}.items()}
+            return merge(d, wing, {'hips': ([(X_, rad(3))], (0, 0, (-1.0 + 0.012 * b) * A['size']))}, {'chest': ([(X_, rad(-2 - 1.2 * b))], None)},
+                         {'neck_0': ([(X_, rad(38))], None), 'neck_1': ([(X_, rad(22)), (Z_, rad(12))], None), 'neck_2': ([(X_, rad(4)), (Z_, rad(12))], None), 'neck_3': ([(X_, rad(-22)), (Z_, rad(8))], None), 'head': ([(X_, rad(-30)), (Z_, rad(6))], None)},
+                         {f'tail_{i}': ([(Z_, rad(16)), (X_, rad((20, 14, 6, 0, -4, -4)[min(i, 5)]))], None) for i in range(nT)}, {'jaw': ([(X_, rad(2 + b))], None)})
+        key_clip(rig, 'Sleep', 72, sleep, poser)
     rig.animation_data.action = None
     for pb in rig.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0)
 

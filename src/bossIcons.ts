@@ -6,23 +6,24 @@ import { wearBeard, type Beard } from './ui/beards';
 import { loadFolk, loop, makeFigure, request, type FolkKey, type ModelKey } from './ui/models';
 import { enemyFigure, enemyModel, idleClip } from './ui/view';
 import { FOES } from './engine/encounters';
+import { BOSS_PEOPLE } from './ui/foePeople';
 import { blaze, burning } from './ui/mounts';
-import { propGroup } from './ui/world';
 
 const canvas = document.getElementById('c') as HTMLCanvasElement;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.35;
 const camera = new THREE.PerspectiveCamera(24, 1, 0.05, 200);
 
+/** How he's pictured: standing, but for Valithria, who sleeps. */
+const restClip = (id: GuardianId) => id === 'valithria' ? 'Sleep' : GUARDIANS[id]?.idle ?? idleClip(id);
+
 async function shoot(id: GuardianId, turn = 0.5, rare = '') {
-  if (id === 'valithria') return still('dg_icc_dream', -0.75); // (she lies where she is: a piece of her room)
   const [model, height] = enemyModel(id, 0, rare || undefined); await request([model]);
-  const fig = makeFigure(model, height), fire = burning(fig, rare); fig.root.rotation.y = turn;
-  loop(fig, GUARDIANS[id]?.idle ?? idleClip(id), 0); fig.mixer.update(0.3); if (fire) blaze({ fig, speed: 0, blaze: fire }, 3);
+  const dressed = !rare && !!BOSS_PEOPLE[id], fig = dressed ? enemyFigure(id) : makeFigure(model, height), fire = burning(fig, rare); fig.root.rotation.y = turn;
+  if (dressed) await new Promise(f => setTimeout(f, 2500)); // (his armour comes piece by piece)
+  loop(fig, restClip(id), 0); fig.mixer.update(0.3); if (fire) blaze({ fig, speed: 0, blaze: fire }, 3);
   return photo(fig.root);
 }
-/** A piece of the scenery, the same way. */
-async function still(prop: string, turn: number) { const g = await propGroup(prop); g.rotation.y = turn; return photo(g); }
 async function photo(root: THREE.Object3D) {
   const scene = new THREE.Scene();
   scene.add(new THREE.HemisphereLight(0xdce6f4, 0x3a3024, 1.7));
@@ -39,13 +40,26 @@ async function photo(root: THREE.Object3D) {
 }
 Object.assign(window, { __ids: GUARDIAN_IDS, __shoot: shoot });
 
-/** One of the raids' fights' own, as he's drawn there (encounters.ts): `__foe('Maz\'dinah')`, twice, the second once his armour's in. */
-async function foe(name: string, turn = 0.35, own = false) { // (`own`: a Druid as himself, not his beast)
-  const f = FOES[name], t = own ? f.type : f.form ?? f.type; await request([enemyModel(t, 0, undefined, name)[0]]);
-  const fig = enemyFigure(t, 0, undefined, 60, undefined, name); fig.root.rotation.y = turn; await new Promise(f => setTimeout(f, 2500));
-  loop(fig, idleClip(t), 0); fig.mixer.update(0.3); return photo(fig.root);
+/** One of the raids' fights' own (encounters.ts), or any boss by his id, looked over from every side: `__round('Maz\'dinah')`: front, three-quarter, side,
+ *  behind, the game's own view, and his head twice, `px` each. (`own`: a Druid as himself, not his beast.) */
+async function round(name: string, px = 600, own = false) {
+  const f = FOES[name], t = f ? own ? f.type : f.form ?? f.type : name as GuardianId, who = f && name, [model, height] = enemyModel(t, 0, undefined, who); await request([model]);
+  const fig = f || BOSS_PEOPLE[t] ? enemyFigure(t, 0, undefined, 60, undefined, f && name) : makeFigure(model, height), root = fig.root; await new Promise(f => setTimeout(f, 2500)); // (his armour comes piece by piece)
+  loop(fig, f ? idleClip(t) : restClip(t as GuardianId), 0); fig.mixer.update(0.3);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x596270); scene.add(new THREE.HemisphereLight(0xdce6f4, 0x3a3024, 1.7));
+  const key = new THREE.DirectionalLight(0xffe0b8, 2.8); key.position.set(2, 3, 4); scene.add(key); const rim = new THREE.DirectionalLight(0x9abcff, 2); rim.position.set(-3, 2.5, -3); scene.add(rim);
+  scene.add(root); root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root, true), mid = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3()), r = Math.max(size.y, size.x, size.z) * 0.56;
+  const skull = root.getObjectByName('head')?.getWorldPosition(new THREE.Vector3()) ?? mid.clone(), at = skull.clone(); at.y += size.y * 0.09;
+  const out = document.createElement('canvas'), views: [turn: number, up: number, THREE.Vector3, number][] = [[0, 0.1, mid, r], [0.75, 0.1, mid, r], [Math.PI / 2, 0.1, mid, r], [Math.PI, 0.1, mid, r], [0.35, 1.2, mid, r], [0, 0.05, at, size.y * 0.2], [0.75, 0.05, at, size.y * 0.2]];
+  out.width = px * views.length; out.height = px; renderer.setSize(px, px, false); renderer.render(scene, camera); await new Promise(f => setTimeout(f, 60));
+  for (const [i, [turn, up, to, half]] of views.entries()) {
+    const d = half / Math.tan(THREE.MathUtils.degToRad(12)), a = -turn; camera.position.set(to.x + d * Math.sin(a) * Math.cos(up), to.y + d * Math.sin(up), to.z + d * Math.cos(a) * Math.cos(up)); camera.lookAt(to);
+    key.position.set(camera.position.x + 2, camera.position.y + 3, camera.position.z); renderer.render(scene, camera); out.getContext('2d')!.drawImage(canvas, px * i, 0);
+  }
+  return out.toDataURL('image/jpeg', 0.9);
 }
-Object.assign(window, { __foes: Object.keys(FOES), __foe: foe });
+Object.assign(window, { __foes: Object.keys(FOES), __round: round });
 
 /** Everyone on one body in a row beside whose it is, at the size the game draws them (`node scripts/kin.mjs sheet <dir>`). */
 async function row(body: ModelKey, ids: ModelKey[], step = 3.4) {

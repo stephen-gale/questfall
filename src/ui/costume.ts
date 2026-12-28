@@ -32,6 +32,8 @@ export interface Person {
   hat?: string;
   /** His beard's shape (beards.ts), and its colour if not his hair's. */
   beard?: Beard; beardhair?: number;
+  /** In a Priest's Shadowform: dark, violet and half seen through. */
+  shadow?: true;
 }
 const STUFF = { knight: 'plate', rogue: 'leather', mage: 'cloth' } as const;
 const WEAPON = { main: 'one', off: 'one', two: 'two', ranged: 'ranged', shield: 'shield', quiver: 'orb' } as const;
@@ -73,6 +75,7 @@ export function dressPerson(f: Figure, p: Person, ghost = false): Figure {
   const show = () => {
     f.body.traverse(o => { const m = o as THREE.Mesh; if (m.name === 'Beard' && !f.materials.includes(m.material as THREE.MeshStandardMaterial)) f.materials.push(m.material as THREE.MeshStandardMaterial); });
     if (ghost) haunt(f.body);
+    if (p.shadow) f.body.traverse(o => { const mesh = o as THREE.Mesh; if (mesh.isMesh) mesh.material = Array.isArray(mesh.material) ? mesh.material.map(inShadow) : inShadow(mesh.material); });
     f.body.visible = true; f.redressed?.();
   };
   void fetchWorn(sets.shared, sets.tiers, p.race === 'human' ? undefined : p.race, !!heroOf(f.key)?.other).then(next);
@@ -90,6 +93,10 @@ function skirted(f: Figure, shape: string) {
     g.setIndex(keep); g.userData.skirt = true; m.geometry = g;
   });
 }
+const inShadow = (from: THREE.Material): THREE.Material => {
+  const m = from.clone() as THREE.MeshStandardMaterial; keepPaint(m);
+  m.color?.multiply(new THREE.Color(0x6a48b0)); m.emissive?.set(0x1c0c34); m.transparent = true; m.opacity = 0.78; return m;
+};
 
 /** Whose beard or moustache, and whose brow and jaw, have squares of their own on the atlas's last row. */
 const BEARD = new Set<RaceId>(['dwarf', 'gnome']), BROW = new Set<RaceId>(['orc', 'troll']);
