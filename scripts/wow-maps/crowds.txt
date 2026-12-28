@@ -217,19 +217,16 @@
 = satyrcaster 17 Wildspawn Betrayer, Wildspawn Felsworn, Wildspawn Hellcaller
 = satyrrogue 16 Wildspawn Rogue, Wildspawn Shadowstalker
 = treantcaster 6 Warpwood Tangler
-- felguard 1 Zevrim Thornhoof
-- rockelemental 1 Hydrospawn
 
 @diremaulwest
 : apparition arcaneelemental minion nightelf nightelfdruid treant zombie
 = arcaneelemental 97 Arcane Feedback, Mana Remnant, Arcane Aberration
 = apparition 60 Eldreth Spirit, Eldreth Apparition, Eldreth Seether
 = minion 36 Skeletal Highborne, Rotting Highborne
-= treant 32 Petrified Treant, Ironbark Protector, Petrified Guardian
+= treant 31 Petrified Treant, Ironbark Protector, Petrified Guardian
 = nightelf 18 Highborne Summoner
 = nightelfdruid 9 Eldreth Darter
-= zombie 3 Tsu'zee, Magister Kalendris, Illyanna Ravenoak
-- felguard 1 Immol'thar
+= zombie 1 Tsu'zee
 
 @diremaulnorth
 : hyena lasher ogre ogremage scarab treant
@@ -240,11 +237,11 @@
 
 @crypt
 : abomination banshee ghoul minion necromancer skelmage whelp zombie
-= zombie 105 Risen Aberration, Reanimated Corpse, Unstable Corpse
+= zombie 99 Risen Aberration, Reanimated Corpse, Unstable Corpse
 = necromancer 89 Scholomance Adept, Scholomance Neophyte, Scholomance Necromancer
 = ghoul 25 Diseased Ghoul
 = whelp 22 Plagued Hatchling
-= minion 20 Risen Guard, Splintered Skeleton, Risen Warrior
+= minion 19 Risen Guard, Splintered Skeleton, Risen Warrior
 = banshee 17 Spectral Tutor, Spectral Researcher, Spectral Teacher
 = abomination 12 Risen Construct
 = skelmage 4 Risen Bonewarder
@@ -252,7 +249,7 @@
 
 @stratholmeliving
 : abomination banshee brute crusader ghoul inquisitor minion skelmage zombie
-= zombie 60 Mangled Cadaver, Ravaged Cadaver, Magistrate Barthilas
+= zombie 59 Mangled Cadaver, Ravaged Cadaver
 = crusader 52 Crimson Guardsman, Crimson Gallant, Crimson Defender
 = minion 48 Skeletal Guardian
 = brute 44 Skeletal Berserker
@@ -260,20 +257,22 @@
 + banshee 18 Spectral Citizen, Ghostly Citizen | 0 96,29 93,27 | 0 136,35 134,38
 = ghoul 18 Plague Ghoul
 = abomination 3 Patchwork Horror
+- barthilas 1 Magistrate Barthilas
 
 @stratholmedead
 : abomination abomspewer banshee brute cryptfiend deathknight gargoyle ghoul minion necromancer skelmage zombie
 = ghoul 53 Plague Ghoul, Ghoul Ravener, Fleshflayer Ghoul
-+ necromancer 33 Thuzadin Necromancer, Thuzadin Acolyte | 0 80,108 78,111 | 1 106,71 104,68
-= zombie 32 Ravaged Cadaver, Mangled Cadaver, Magistrate Barthilas
++ necromancer 33 Thuzadin Necromancer, Thuzadin Acolyte | 0 80,108 78,111 | 1 105,69 110,69
 = banshee 31 Shrieking Banshee, Spectral Citizen, Wailing Banshee
+= zombie 29 Ravaged Cadaver, Mangled Cadaver, Stonespine
 = minion 21 Skeletal Guardian
 = brute 19 Skeletal Berserker
-= cryptfiend 14 Crypt Crawler, Crypt Beast, Nerub'enkan
 = skelmage 14 Thuzadin Shadowcaster
+= cryptfiend 13 Crypt Crawler, Crypt Beast
 = abomspewer 9 Venom Belcher
 = gargoyle 7 Rockwing Gargoyle
 = abomination 6 Bile Spewer, Patchwork Horror
+- unforgiven 1 The Unforgiven
 
 @utgardekeep
 : geist ghoul protodrake vrykul vrykulmaiden vrykulseer worg

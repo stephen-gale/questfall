@@ -23,7 +23,13 @@ export type DungeonBossId = 'oggleflint' | 'jergosh' | 'bazzalan'
   | 'atalalarion' | 'dreamscythe' | 'weaver' | 'jammalan' | 'morphaz' | 'hazzas' | 'hakkaravatar'
   | 'gerstahn' | 'roccor' | 'grebmar' | 'gorosh' | 'grizzle' | 'eviscerator' | 'okthor' | 'anubshiah' | 'hedrum' | 'loregrain' | 'incendius' | 'stilgiss' | 'fineous' | 'baelgar' | 'angerforge' | 'argelmach' | 'hurley' | 'phalanx' | 'ribbly' | 'plugger' | 'flamelash' | 'doomrel' | 'magmus'
   | 'omokk' | 'voshgajin' | 'voone' | 'smolderweb' | 'urok' | 'zigris' | 'halycon' | 'gizrul'
-  | 'emberseer' | 'solakar' | 'goraluk' | 'rend' | 'gyth' | 'thebeast';
+  | 'emberseer' | 'solakar' | 'goraluk' | 'rend' | 'gyth' | 'thebeast'
+  | 'zevrim' | 'hydrospawn' | 'lethtendris'
+  | 'tendris' | 'illyanna' | 'kalendris' | 'immolthar'
+  | 'moldar' | 'kreeg' | 'fengus' | 'slipkik' | 'kromcrush' | 'chorush'
+  | 'kirtonos' | 'jandice' | 'rattlegore' | 'marduk' | 'vectus' | 'rasfrostwhisper' | 'malicia' | 'krastinov' | 'polkelt' | 'ravenian' | 'alexei' | 'illucia'
+  | 'unforgiven' | 'timmy' | 'willey' | 'malor' | 'galford'
+  | 'anastari' | 'nerubenkan' | 'maleki' | 'barthilas' | 'ramstein';
 /** A kind's boss, a third bigger than it: how wide, how far he reaches, how long he winds up, how fast he goes, his health and his blow. */
 const BODIES = {
   man: [0.56, 1.9, 0.95, 3.6, 950, 21], heavy: [0.62, 2.1, 1.1, 3.1, 1150, 24], caster: [0.56, 1.8, 1.05, 3.1, 850, 19], big: [0.8, 2.6, 1.2, 3.1, 1150, 25], giant: [1.13, 3.1, 1.4, 2.4, 1250, 28],
@@ -180,6 +186,44 @@ export const DUNGEON_BOSSES: Record<DungeonBossId, Guardian> = {
   rend: boss('upperblackrock', 'Warchief Rend Blackhand', 'orc', 'heavy', [nova('Whirlwind', 'blood', 1.4, 4.4, 9), blow('Mortal Strike', 'blood', 1.7, 11), nova('Cleave', 'blood', 1.4, 3.8, 13), enrage('Enrage')], CHOP),
   gyth: boss('upperblackrock', 'Gyth', 'drake', 'threshadon', [bolt('Corrosive Acid', 'venom', 'hex', 1.5, 8), nova('Freeze', 'frost', 1.2, 5.4, 13), nova('Flame Breath', 'fire', 1.4, 5, 10)]),
   thebeast: boss('upperblackrock', 'The Beast', 'corehound', 'lizard', [nova('Flamebreak', 'fire', 1.3, 5.6, 12), charge('Berserker Charge', 'blood', 1.4), bolt('Fireball', 'fire', 'fireball', 1.4, 9), nova('Terrifying Roar', 'blood', 1.1, 5.6, 17)]),
+  // Dire Maul.
+  zevrim: boss('diremauleast', 'Zevrim Thornhoof', 'satyr', 'big', [bolt('Intense Pain', 'venom', 'shadow', 1.4, 8), blow('Sacrifice', 'blood', 1.8, 12)]),
+  hydrospawn: boss('diremauleast', 'Hydrospawn', 'waterelemental', 'shapeless', [nova('Massive Geyser', 'water', 1.4, 5.6, 11), bolt('Riptide', 'water', 'waterbolt', 1.4, 8), call('Summon Hydroling', 'water', 'waterelemental', 2, [0.6], 'Hydroling')]),
+  lethtendris: boss('diremauleast', 'Lethtendris', 'bloodelfcaster', 'caster', [bolt('Void Bolt', 'venom', 'shadow', 1.6, 7), nova('Shadow Bolt Volley', 'venom', 1.3, 6, 11), blow('Immolate', 'fire', 1.4, 14)], { ...TWO, shot: 'shadow' }),
+  tendris: boss('diremaulwest', 'Tendris Warpwood', 'treant', 'giant', [nova('Trample', 'earth', 1.3, 5.6, 10), blow('Uppercut', 'earth', 1.7, 8), nova('Grasping Vines', 'venom', 1.2, 5, 14)]),
+  illyanna: boss('diremaulwest', 'Illyanna Ravenoak', 'nightelf', 'caster', [bolt('Multi-Shot', 'blood', 'bolt', 1.5, 7), nova('Volley', 'earth', 1.3, 5.6, 11), nova('Immolation Trap', 'fire', 1.3, 4.4, 14)], { clip: '1H_Ranged_Shoot', shot: 'bolt' }),
+  kalendris: boss('diremaulwest', 'Magister Kalendris', 'nightelf', 'caster', [bolt('Mind Blast', 'venom', 'shadow', 1.6, 8), bolt('Mind Flay', 'venom', 'shadow', 1.4, 11), blow('Shadow Word: Pain', 'venom', 1.4, 13)], { ...TWO, shot: 'shadow' }),
+  immolthar: boss('diremaulwest', 'Immol\'thar', 'corehound', 'lizard', [nova('Trample', 'earth', 1.4, 5.8, 10), blow('Infected Bite', 'venom', 1.6, 8), call('Eye of Immol\'thar', 'venom', 'eyetentacle', 2, [0.7, 0.35], 'Eye of Immol\'thar'), enrage('Frenzy')]),
+  moldar: boss('diremaulnorth', 'Guard Mol\'dar', 'ogre', 'giant', [blow('Shield Bash', 'earth', 1.4, 8), charge('Shield Charge', 'earth', 1.4), enrage('Frenzy')], { ...TWO, idle: '2H_Melee_Idle' }),
+  kreeg: boss('diremaulnorth', 'Stomper Kreeg', 'ogre', 'giant', [nova('War Stomp', 'earth', 1.3, 5.4, 11), nova('Whirlwind', 'blood', 1.4, 4.4, 9), bolt('Booze Spit', 'water', 'waterbolt', 1.3, 13), enrage('Drunken Rage')]),
+  fengus: boss('diremaulnorth', 'Guard Fengus', 'ogre', 'giant', [blow('Knock Away', 'earth', 1.6, 9), charge('Shield Charge', 'earth', 1.4), enrage('Frenzy')], { ...TWO, idle: '2H_Melee_Idle' }),
+  slipkik: boss('diremaulnorth', 'Guard Slip\'kik', 'ogre', 'giant', [blow('Strike', 'blood', 1.6, 7), blow('Knock Away', 'earth', 1.5, 11), enrage('Frenzy')], { ...TWO, idle: '2H_Melee_Idle' }),
+  kromcrush: boss('diremaulnorth', 'Captain Kromcrush', 'ogre', 'giant', [nova('Mortal Cleave', 'blood', 1.6, 4.4, 9), nova('Frightening Shout', 'blood', 1.1, 5.6, 14), call('Call Reavers', 'blood', 'ogre', 2, [0.5], 'Gordok Reaver'), enrage('Enrage')], { ...TWO, idle: '2H_Melee_Idle' }),
+  chorush: boss('diremaulnorth', 'Cho\'Rush the Observer', 'ogremage', 'big', [bolt('Chain Lightning', 'storm', 'lightning', 1.5, 7), nova('Arcane Explosion', 'storm', 1.3, 5, 11), heal('Healing Wave', 'water', 0.12)], { shot: 'lightning' }),
+  // Scholomance.
+  kirtonos: boss('crypt', 'Kirtonos the Herald', 'gargoyle', 'big', [nova('Shadow Bolt Volley', 'venom', 1.3, 6, 10), charge('Swoop', 'blood', 1.4), nova('Wing Flap', 'earth', 1.2, 4.8, 13)]),
+  jandice: boss('crypt', 'Jandice Barov', 'necromancer', 'caster', [nova('Curse of Blood', 'blood', 1.2, 5, 12), blow('Shadow Strike', 'venom', 1.6, 7)], CHOP),
+  rattlegore: boss('crypt', 'Rattlegore', 'bonyconstruct', 'big', [nova('War Stomp', 'earth', 1.3, 5.4, 11), blow('Knock Away', 'earth', 1.6, 8), blow('Strike', 'blood', 1.5, 13)]),
+  marduk: boss('crypt', 'Marduk Blackpool', 'deathknight', 'heavy', [nova('Shadow Bolt Volley', 'venom', 1.3, 5.6, 10), nova('Cleave', 'blood', 1.4, 3.8, 8), nova('Defiling Aura', 'venom', 1.1, 4.6, 14)], CHOP),
+  vectus: boss('crypt', 'Vectus', 'necromancer', 'caster', [nova('Blast Wave', 'fire', 1.4, 5, 10), bolt('Flamestrike', 'fire', 'fireball', 1.5, 7), nova('Fire Shield', 'fire', 1.1, 3.8, 14)], { shot: 'fireball' }),
+  rasfrostwhisper: boss('crypt', 'Ras Frostwhisper', 'lich', 'big', [nova('Chill Nova', 'frost', 1.3, 5.4, 11), nova('Frostbolt Volley', 'frost', 1.3, 6, 9), blow('Knock Away', 'frost', 1.5, 13)], { shot: 'waterbolt' }),
+  malicia: boss('crypt', 'Instructor Malicia', 'bloodelfcaster', 'caster', [bolt('Corruption', 'venom', 'shadow', 1.4, 7), nova('Call of the Grave', 'venom', 1.3, 5, 11), heal('Flash Heal', 'storm', 0.12)], { ...TWO, shot: 'shadow' }),
+  krastinov: boss('crypt', 'Doctor Theolen Krastinov', 'necromancer', 'heavy', [blow('Rend', 'blood', 1.6, 7), blow('Backhand', 'blood', 1.5, 11), enrage('Enrage')], CHOP),
+  polkelt: boss('crypt', 'Lorekeeper Polkelt', 'zombie', 'big', [bolt('Corrosive Acid', 'venom', 'hex', 1.5, 8), nova('Noxious Catalyst', 'venom', 1.3, 5, 12), blow('Volatile Infection', 'venom', 1.5, 10)]),
+  ravenian: boss('crypt', 'The Ravenian', 'livingmonstrosity', 'giant', [nova('Trample', 'earth', 1.3, 5.4, 11), nova('Sundering Cleave', 'blood', 1.5, 4.2, 8), blow('Knock Away', 'earth', 1.6, 13)]),
+  alexei: boss('crypt', 'Lord Alexei Barov', 'deathknight', 'heavy', [bolt('Immolate', 'fire', 'fireball', 1.4, 8), nova('Veil of Shadow', 'venom', 1.3, 5, 12)], CHOP),
+  illucia: boss('crypt', 'Lady Illucia Barov', 'necromancer', 'caster', [bolt('Shadow Shock', 'venom', 'shadow', 1.5, 7), blow('Curse of Agony', 'venom', 1.5, 10), nova('Silence', 'venom', 1, 5, 14)], { ...CHOP, shot: 'shadow' }),
+  // Stratholme.
+  unforgiven: boss('stratholmeliving', 'The Unforgiven', 'apparition', 'shapeless', [nova('Frost Nova', 'frost', 1.3, 5.4, 10), blow('Frost Armor', 'frost', 1.5, 8)]),
+  timmy: boss('stratholmeliving', 'Timmy the Cruel', 'ghoul', 'man', [blow('Ravenous Claw', 'blood', 1.6, 7), blow('Thrash', 'blood', 1.5, 10), enrage('Enrage')]),
+  willey: boss('stratholmeliving', 'Cannon Master Willey', 'crusader', 'heavy', [bolt('Shoot', 'blood', 'bolt', 1.5, 6), blow('Knock Away', 'earth', 1.5, 10), blow('Pummel', 'earth', 1.4, 13), call('Call Riflemen', 'fire', 'scarletmarksman', 2, [0.65, 0.3], 'Crimson Rifleman')], { clip: '1H_Ranged_Shoot', shot: 'bolt' }),
+  malor: boss('stratholmeliving', 'Malor the Zealous', 'crusader', 'heavy', [nova('Ground Smash', 'earth', 1.4, 5, 10), blow('Head Crack', 'earth', 1.6, 8), heal('Holy Light', 'storm', 0.12)], TWO),
+  galford: boss('stratholmeliving', 'Archivist Galford', 'inquisitor', 'caster', [nova('Fire Nova', 'fire', 1.4, 5.2, 10), bolt('Pyroblast', 'fire', 'fireball', 1.8, 9), nova('Burning Winds', 'fire', 1.2, 4.6, 14)], { ...CHOP, shot: 'fireball' }),
+  anastari: boss('stratholmedead', 'Baroness Anastari', 'banshee', 'big', [nova('Banshee Wail', 'frost', 1.3, 5.6, 10), bolt('Banshee Curse', 'venom', 'shadow', 1.4, 8), nova('Silence', 'venom', 1, 5, 14)]),
+  nerubenkan: boss('stratholmedead', 'Nerub\'enkan', 'cryptfiend', 'lizard', [nova('Encasing Webs', 'venom', 1.2, 5.2, 12), blow('Pierce Armor', 'blood', 1.6, 8), call('Raise Undead Scarab', 'venom', 'scarab', 3, [0.7, 0.35], 'Undead Scarab')]),
+  maleki: boss('stratholmedead', 'Maleki the Pallid', 'necromancer', 'caster', [bolt('Frostbolt', 'frost', 'waterbolt', 1.6, 7), nova('Ice Tomb', 'frost', 1.3, 5, 12), blow('Drain Life', 'venom', 1.4, 10)], { ...TWO, shot: 'waterbolt' }),
+  barthilas: boss('stratholmedead', 'Magistrate Barthilas', 'livingmonstrosity', 'giant', [blow('Draining Blow', 'blood', 1.5, 8), nova('Crowd Pummel', 'earth', 1.4, 4.8, 11), enrage('Furious Anger')]),
+  ramstein: boss('stratholmedead', 'Ramstein the Gorger', 'abomination', 'giant', [nova('Trample', 'earth', 1.3, 5.6, 10), blow('Knockout', 'earth', 1.7, 9), blow('Flurry', 'blood', 1.4, 13)]),
 };
 /** Whether he's one of them. */
 export const isDungeonBoss = (g: GuardianId): g is DungeonBossId => g in DUNGEON_BOSSES;
