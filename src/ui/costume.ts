@@ -10,7 +10,7 @@ import { ENEMIES, type EnemyType } from '../engine/tuning';
 import { dress, setsWorn } from './gearLook';
 import { complexion } from './faces';
 import { cutHair, hatted, type Cut } from './locks';
-import { figureOf, type Figure, type ModelKey } from './models';
+import { figureOf, haunt, type Figure, type ModelKey } from './models';
 import { keepPaint } from './paint';
 import type { RaceId, Sex } from './races';
 import { heroOf } from './physique';
@@ -72,7 +72,7 @@ export function dressPerson(f: Figure, p: Person, ghost = false): Figure {
   };
   const show = () => {
     f.body.traverse(o => { const m = o as THREE.Mesh; if (m.name === 'Beard' && !f.materials.includes(m.material as THREE.MeshStandardMaterial)) f.materials.push(m.material as THREE.MeshStandardMaterial); });
-    if (ghost) f.body.traverse(o => { for (const m of [(o as THREE.Mesh).material ?? []].flat()) { m.transparent = true; m.opacity = 0.82; } });
+    if (ghost) haunt(f.body);
     f.body.visible = true; f.redressed?.();
   };
   void fetchWorn(sets.shared, sets.tiers, p.race === 'human' ? undefined : p.race, !!heroOf(f.key)?.other).then(next);

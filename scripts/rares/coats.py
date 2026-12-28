@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The rare elites' coats and list, from rares.txt (docs/rares.md): each its body's own atlas in the colours of its picture.
 
-    node scripts/atlas.mjs <dir> bear tiger ...          (each body's atlas out of its GLB, as <dir>/<mob>.webp)
+    node scripts/atlas.mjs <dir> bear tiger ...          (each body's atlas out of its GLB, as <dir>/<mob>.webp;
+                                                          `tiger@` as well where on it each speck lies, for patterns.py)
     python3 scripts/rares/coats.py <dir> [rare ...]      (paints public/models/r-<rare>.webp; all of them by default)
     python3 scripts/rares/coats.py list                  (writes src/engine/rareList.ts and the table in docs/rares.md)
 
@@ -15,6 +16,8 @@ import sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
+
+from patterns import PATTERNS, patterned
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -330,7 +333,7 @@ def hsv(rgb):
 ASKED = {('nightelf', 'face'), ('deathstalker', 'hair'), ('gnollbrute', 'trousers'), ('raptor', 'belly'), ('bandit', 'hair'), ('woodbandit', 'hair'), ('banshee', 'gown'), ('scarletminer', 'skin'), ('scarletminer', 'hair'), ('bloodelfcaster', 'hair'), ('vrykul', 'hair'), ('vrykul', 'skin'), ('vrykulmaiden', 'hair'), ('vrykulmaiden', 'skin')}
 
 
-def coat(src, body, colours):
+def coat(src, body, colours, name=''):
     im = Image.open(src)
     a = np.asarray(im.convert('RGBA')).astype(float)
     h, s, v = hsv(a[..., :3])
@@ -355,6 +358,8 @@ def coat(src, body, colours):
         a[..., :3][m] = np.where(t < .5, mid * (.12 + .88 * t * 2), mid + (light - mid) * (t * 2 - 1))
     if 'spots' in colours:
         a = dappled(a, PARTS[body]['fur'], h, s, v, colours['spots'])
+    if name in PATTERNS:
+        a[..., :3] = patterned(a[..., :3], (h, s, v), name, Path(src).parent)
     return Image.fromarray(a.round().clip(0, 255).astype('uint8')).convert('RGB' if im.mode == 'RGB' else 'RGBA')
 
 
@@ -409,4 +414,4 @@ if __name__ == '__main__':
             base = (model if model in PARTS else model.removeprefix('rare')) or (body if body in OWN else of.get(body, body))  # (a rare's own body keeps its kind's atlas)
             wrong = set(colours) - set(PARTS[base]) - {'mane', 'spots'}  # (a lion's mane has an atlas of its own: tinted in the game)
             assert not wrong, (name, base, wrong)
-            coat(folder / f'{base}.webp', base, colours).save(OUT / f'r-{slug(name)}.webp', quality=72, method=6)
+            coat(folder / f'{base}.webp', base, colours, slug(name)).save(OUT / f'r-{slug(name)}.webp', quality=72, method=6)
