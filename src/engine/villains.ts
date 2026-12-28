@@ -22,7 +22,7 @@ export { ZONE_VILLAINS };
 const all = Object.entries(ZONE_VILLAINS).flatMap(([zone, l]) => l.map(v => ({ zone: zone as ZoneKind, v }))), NAMED = new Map(all.map(({ v }) => [v.name, v]));
 /** The villain of that name. */
 export const villainNamed = (name: string): Villain | undefined => NAMED.get(name);
-export const villainQuest = (name: string) => `villain_${name.toLowerCase().replace(/[^a-z]/g, '')}` as const;
+export const villainQuest = (name: string) => `villain_${name.toLowerCase().replace(/[^a-z0-9]/g, '')}` as const;
 /** Those who stand in a zone against a side. */
 export const villainsIn = (k: ZoneKind, side: Faction): Villain[] => (ZONE_VILLAINS[k] ?? []).filter(v => !v.side || v.side === side);
 

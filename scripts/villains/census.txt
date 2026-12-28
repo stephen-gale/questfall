@@ -1,12 +1,17 @@
 @alterac
+Alina | 20.4,86.4
 Baron Vardus | 47.8,17.1
+Dermot | 19.9,85.9
+Frostmaw | 36.5,67.8
 Glommus | 39.5,41.8
 Grel'borg the Miser | 35.2,54.2
 Jailor Borhuin | 63.1,43.5
+Kegan Darkmar | 17.8,83.2
 Lord Aliden Perenolde | 39.3,14.6
 Muckrake | 38.6,46.8
 Nagaz | 39.2,14.3
 Nancy Vishas | 32.3,32.8
+Ricter | 20.2,84.3
 Targ | 39.6,52.9
 @arathi
 Fardel Dabyrie | 56.5,38.7
@@ -34,9 +39,7 @@ Murdaloc | 49.6,66.2
 Ambassador Malcin | 48.5,95.6
 Barak Kodobane | 42.8,23.5
 Captain Fairmount | 61.8,54.7
-Dagun the Ravenous | 67.1,59.5
 Echeyakee | 56.1,17.4
-Enraged Panther | 40.0,93.3
 Grand Foreman Puzik Gallywix | 54.8,5.6
 Hezrul Bloodmark | 46.0,41.1
 Isha Awak | 63.5,53.9
@@ -49,9 +52,7 @@ Nak | 43.8,83.3
 Polly | 65.0,45.4
 Prospector Khazgorm | 48.3,86.2
 Sarilus Foulborne | 48.2,19.1
-Sarkoth | 66.4,32.0
 Serena Bloodfeather | 39.2,12.2
-Steelsnap | 37.9,91.2
 Supervisor Fizsprocket | 38.6,49.9
 Supervisor Lugwizzle | 56.3,8.6
 Tazan | 63.1,44.3
@@ -186,8 +187,10 @@ Fizzle Darkstorm | 42.1,26.7
 Grunt Kor'ja | 53.1,46.5
 Lieutenant Benedict | 59.7,58.3
 Minor Manifestation of Fire | 38.9,58.3
+Sarkoth | 40.5,66.9
 Yarrog Baneshadow | 42.7,53.0
 @dustwallow
+Dagun the Ravenous | 61,10.7
 Deadmire | 48.8,56.7
 @enclave
 Antoine Brack | 53.5,83.3
@@ -277,18 +280,13 @@ Warlord Morkh | 70.1,77.1
 Worg Master Kruush | 68.3,73.5
 Z'kral | 56.2,61.5
 @hillsbrad
-Alina | 26.7,24.0
 Clerk Horrace Whitesteed | 29.8,42.4
-Dermot | 26.3,23.6
 Farmer Getz | 36.7,39.4
 Farmer Kalaba | 36.0,46.5
 Farmer Ray | 33.2,34.8
 Foreman Bonds | 31.2,56.0
-Frostmaw | 40.8,7.8
-Kegan Darkmar | 24.4,21.2
 Magistrate Burnside | 29.7,41.6
 Miner Hackett | 31.1,58.6
-Ricter | 26.5,22.2
 @hinterlands
 Gammerita | 80.4,58.2
 Shadra | 33.4,73.0
@@ -552,7 +550,9 @@ Teribus the Cursed | 46.9,70.5
 Torgos | 26.9,57.8
 Urdak | 31.6,42.1
 @thousandneedles
+Enraged Panther | 22.7,24.7
 Rok'Alim the Pounder | 25.7,42.2
+Steelsnap | 17.8,19.9
 @tirisfal
 Captain Dargol | 52.8,26.4
 Captain Melrache | 79.5,25.1

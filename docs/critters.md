@@ -52,4 +52,4 @@ One model a shape, as WoW has, in each kind's own colours. Pictures: `https://st
 
 `critters.py` builds each from soft shapes run together (220 to 1,700 triangles; needs numpy, scikit-image and fast-simplification), `critters.mjs` packs all into `public/models/critters.glb` (290 KB, fetched once). The same corners say which joint they hang on and which of the coat's colours they take, so there are no skeletons or textures: the shader does both (`src/ui/critters.ts`).
 
-Only those near the screen are moved or drawn, a draw a kind and one for the shadows. FRAMETIME
+Only those near the screen are moved or drawn, a draw a kind and one for the shadows. Timed on a software renderer, a frame with them against one without (2026-12-28): Stormwind 138.5 ms against 137.8, Elwynn 114.5 against 112.1, Darnassus 142.6 against 139.8, Dun Morogh 72.1 against 70.2, Dustwallow 75.4 against 70.8, Scholomance 68.0 against 66.1: 0.5 to 6% longer, for 2 to 6 more draws; moving them is 0.01 to 0.05 ms of it. Not timed on a phone.
