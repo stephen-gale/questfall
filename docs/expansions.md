@@ -26,6 +26,7 @@ Write a date only when that place itself was looked at in that way, on that day,
 | `places` | Is every place WoW names there built, part of something built, or left out for a written reason? | `scripts/wow-maps/places.txt`, `census.test.ts`, `docs/landmark-census.md` |
 | `nameless` | Is everything with no name there: bridges, docks, ships, lifts, mines, signposts, graveyards, statues, gates, dungeon entrances? | `docs/bridges.md`, `docs/docks.md`, `docs/wayside.md` |
 | `mobs` | Is every group WoW spawns there, on its own spot, of the right kinds, under WoW's names? And is nothing there that WoW doesn't have? The small groups by the road matter as much as the crowds. | `scripts/wow-maps/groups.txt` (dungeons: `crowds.txt`), `groups.test.ts`, `src/ui/localNames.ts` |
+| `villains` | Is every one-of-a-kind enemy WoW's quests send you after there, on his own spot, in his picture's looks, with his quest? | `docs/villains.md`, `scripts/villains/`, `villains.test.ts` |
 | `rares` | Is every rare elite WoW has there in the game, in its picture's colours? | `docs/rares.md`, `scripts/rares/rares.txt` |
 | `scenery` | Are the trees, rocks, grass, ground, water, sky, light and weather this place's own, against several pictures? | `docs/environment.md`, `docs/dungeon-rooms.md` |
 | `pieces` | Is each landmark and set piece right beside at least two WoW pictures, seen in the game, with nothing the picture shows left off? A dungeon's rooms: beside a recorded run. | `docs/landmark-census.md`, `docs/dungeon-walkthroughs.md` |

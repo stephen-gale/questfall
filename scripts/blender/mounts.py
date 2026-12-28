@@ -11,19 +11,20 @@
 # cloth: steel for the Warhorse, gold for the Charger), `kodo` (the plains' kodo in spiked war plate), and `bones` and `tank` (rarebodies.py). The warlocks' two are felsteed.py's.
 #
 # `heron` and `crystal` (2026-12-28) are the Blood Elves' and the Draenei's: our own beasts (rarebodies.py) in our own tack.
+# `kudu` is Outland's, `mammoth` and `bear` Northrend's: our own tack again, on a new body and on two of the wild ones.
 # `grave` (2026-12-28) is the Forsaken's, our own tack on the undead horse: a mourning cloth and a lantern on a crook; the
 # swift one a hearse of a horse, in a hooded shroud with a lantern at each quarter and iron railings round the saddle.
 # `packhorn` (2026-12-28) is the Tauren's, a design of our own on the plains' horned beast: a woven blanket, a bedroll and
 # panniers on the ordinary ones; on the swift ones discs of beaten metal like suns, and a sunburst of feathers behind the saddle.
 #
-#   python scripts/blender/mounts.py <body .blend> <out dir> horse|ram|sabre|wolf|raptor|strider|charger|bones|kodo|tank|packhorn|grave|heron|crystal [coat.png]
+#   python scripts/blender/mounts.py <body .blend> <out dir> horse|ram|sabre|wolf|raptor|strider|charger|bones|kodo|tank|packhorn|grave|heron|crystal|kudu|mammoth|bear [coat.png]
 # writes <out>/mount_<form>.glb and .blend
 import bpy, math, sys, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import elemkit as K
 from mountkit import *
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
-SRC, OUT, FORM = args[0], os.path.abspath(args[1]), args[2]; BEAST = {'charger': 'horse', 'bones': 'horse', 'grave': 'horse', 'packhorn': 'kodo', 'heron': 'heron', 'crystal': 'crystal'}.get(FORM, FORM); os.makedirs(OUT, exist_ok=True)
+SRC, OUT, FORM = args[0], os.path.abspath(args[1]), args[2]; BEAST = {'charger': 'horse', 'bones': 'horse', 'grave': 'horse', 'packhorn': 'kodo', 'heron': 'heron', 'crystal': 'crystal', 'kudu': 'horse'}.get(FORM, FORM); os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=os.path.abspath(SRC)); scene = K.scene = bpy.context.scene; K.OUT = OUT
 rig = K.rig = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
 if rig.animation_data: rig.animation_data.action = None
@@ -34,7 +35,7 @@ coat = [o for o in bpy.data.objects if o.type == 'MESH' and not (gone and o.name
 for im in bpy.data.images:  # (an atlas kept beside its .blend, not in it)
     p = os.path.join(os.path.dirname(os.path.abspath(SRC)), f'{FORM}_texture.png')
     if im.source == 'FILE' and not im.packed_file and not os.path.exists(bpy.path.abspath(im.filepath)) and os.path.exists(p): im.filepath = p; im.reload()
-if FORM in ('bones', 'tank', 'grave', 'heron', 'crystal'):  # (a body of its own, in the tack's colours)
+if FORM in ('bones', 'tank', 'grave', 'heron', 'crystal', 'kudu'):  # (a body of its own, in the tack's colours)
     import rarebodies
     for o in coat: bpy.data.objects.remove(o)
     body, HEADF = (rarebodies.bones(rig, False) if FORM == 'grave' else rarebodies.crystalback(rig) if FORM == 'crystal' else getattr(rarebodies, FORM)(rig)); coat = [body.build()]
@@ -118,6 +119,8 @@ C = dict(
   kodo=dict(U=1.1, axis=((0, -1.6, 3.2), (0, 2.4, 2.8)), seat=(0.13, 0.4), cloth=(0.08, 0.5), girth=0.2, neck=((0, -2.0, 3.0), (0, -3.5, 1.7)), chest=((0, -1.6, 3.2), (0, -1.6, 1.6)), rump=(0.62, 0.98)),
   tank=dict(U=0.43, axis=((0, -0.35, 1.1), (0, 0.9, 1.15)), seat=(0.0, 0.42), cloth=(-0.05, 0.46), girth=0.2, neck=((0, -0.2, 1.16), (0, -1.18, 0.84)), chest=((0, -0.3, 1.3), (0, -0.3, 0.8)), rump=(0.7, 1.0)),
   heron=dict(U=0.4, axis=((0, -0.62, 1.16), (0, 0.32, 1.12)), seat=(0.2, 0.72), cloth=(0.12, 0.84), girth=0.4, neck=((0, -0.72, 1.32), (0, -0.88, 1.6)), chest=((0, -0.4, 1.35), (0, -0.4, 0.9)), rump=(0.8, 1.05)),
+  mammoth=dict(U=1.2, axis=((0, -1.6, 3.4), (0, 2.2, 2.9)), seat=(0.26, 0.56), cloth=(0.14, 0.7), girth=0.36, neck=((0, -1.8, 3.6), (0, -2.6, 4.1)), chest=((0, -1.5, 3.3), (0, -1.5, 2.2)), rump=(0.7, 1.0)),
+  bear=dict(U=0.72, axis=((0, -0.9, 1.6), (0, 0.8, 1.55)), seat=(0.3, 0.72), cloth=(0.2, 0.84), girth=0.42, neck=((0, -1.0, 1.75), (0, -1.75, 1.6)), chest=((0, -0.9, 1.7), (0, -0.9, 1.0)), rump=(0.72, 1.05)),
   crystal=dict(U=1.15, axis=((0, -1.7, 3.1), (0, 2.2, 3.0)), seat=(0.22, 0.52), cloth=(0.12, 0.62), girth=0.3, neck=((0, -1.8, 3.4), (0, -2.6, 3.7)), chest=((0, -1.5, 3.3), (0, -1.5, 2.2)), rump=(0.66, 1.0)),
 )[BEAST]
 U = C['U']; A0, A1 = V(C['axis'][0]), V(C['axis'][1]); ALEN = (A1 - A0).length; AX = (A1 - A0).normalized(); UPB = X.cross(AX); UPB = UPB if UPB.z > 0 else -UPB
@@ -126,7 +129,7 @@ def on(s, a):
     """The skin on the back's axis at s, a degrees round from the top (left positive)."""
     o = A0 + (A1 - A0) * s; d = UPB * math.cos(rad(a)) + X * math.sin(rad(a)); h = skin.cast(o + d * 3, -d, 3) or skin.near(o + d); return h
 s0, s1 = C['seat']; c0, c1 = C['cloth']
-PLAIN = ('horse', 'ram', 'sabre', 'wolf', 'raptor', 'strider', 'charger', 'packhorn', 'grave', 'heron', 'crystal')  # (the others are only ever armoured)
+PLAIN = ('horse', 'ram', 'sabre', 'wolf', 'raptor', 'strider', 'charger', 'packhorn', 'grave', 'heron', 'crystal', 'kudu', 'mammoth', 'bear')  # (the others are only ever armoured)
 MECH = FORM == 'strider'
 
 # ---- The saddle: a seat rising to a pommel in front and a cantle behind, on flaps ----
@@ -144,7 +147,7 @@ def saddle(part, high, seat=LEATHER, edge=DARK):
         path(part, ring, [U * 0.03] * 11, X, METAL, p1[2], sides=6, g0=0.7, g1=0.7, cap=False)
     girth = C['girth']
     if not MECH: shell(part, skin, back(girth, girth + 0.15 * U / ALEN * 1.0, 180), 2, 28, U * 0.05, U * 0.04, LEATHER, g=0.5, closed=True)
-EDGE = FLEECE if BEAST in ('horse', 'ram') and FORM not in ('bones', 'grave') else DARK
+EDGE = FLEECE if BEAST in ('horse', 'ram') and FORM not in ('bones', 'grave', 'kudu') else FLEECE if BEAST in ('mammoth', 'bear') else DARK
 if FORM in PLAIN: saddle(plain, 0, CLOTH if FORM == 'wolf' else LEATHER, EDGE)
 saddle(epic, 1.5 if FORM in ('sabre', 'wolf', 'ram') else -0.55 if BEAST == 'kodo' else 0.4, CLOTH if FORM == 'kodo' else LEATHER, TRIM if FORM in ('sabre', 'ram', 'charger', 'bones', 'kodo', 'tank') else DARK if FORM == 'horse' else EDGE)
 # ---- What's under it, as each kind has it: the horse's and ram's square cloth with a gilt border, the cat's ragged one,
@@ -162,14 +165,15 @@ elif FORM == 'raptor': under(epic, 70)
 # ---- Bridle and reins: the horse, the ram and the raptor are bridled; the cats and wolves are ridden without ----
 hf = head_frame()
 if FORM == 'raptor': a, b = bone('Head'); HF = V((0, -0.98, -0.12)).normalized(); UP = HF.cross(X); UP = UP if UP.z > 0 else -UP; hf = (a, HF, UP, 0.36)
+elif FORM in ('mammoth', 'bear'): HF = V((0, -0.9, -0.44)).normalized(); hf = (bone('Head')[0], HF, X.cross(HF) if X.cross(HF).z > 0 else -X.cross(HF), 1.2 if FORM == 'mammoth' else 0.62)
 elif BEAST == 'kodo': HF = V((0, -0.98, -0.2)).normalized(); hf = (V((0, -3.5, 1.5)), HF, X.cross(HF) if X.cross(HF).z > 0 else -X.cross(HF), 1.45)
-elif FORM in ('bones', 'tank', 'grave', 'heron', 'crystal'): hf = HEADF
+elif FORM in ('bones', 'tank', 'grave', 'heron', 'crystal', 'kudu'): hf = HEADF
 elif FORM == 'strider': hf = (V((0, -0.62, 2.34)), V((0, -1, -0.06)).normalized(), Z, 0.34)
 H, HF, UP, HS = hf; HW = [('head' if MECH else 'Head', 1.0)]
 hp = lambda f, x, u: H + (HF * f + X * x + UP * u) * HS
 def bit(f): h = skin.cast(hp(f, 1.6, -0.12), -X, 3 * HS); return h[0] if h else hp(f, 0.2, -0.12)
 nk0, nk1 = V(C['neck'][0]), V(C['neck'][1])
-if FORM in ('horse', 'ram', 'raptor', 'charger', 'bones', 'grave'):
+if FORM in ('horse', 'ram', 'raptor', 'charger', 'bones', 'grave', 'kudu'):
     fb, fe = {'horse': (0.78, 0.12), 'ram': (0.68, 0.14), 'raptor': (0.72, 0.1)}[BEAST]
     def ringstrap(part, f, wide, pid=LEATHER, u0=-0.08):
         shell(part, skin, round_(hp(f - wide / 2, 0, u0), hp(f + wide / 2, 0, u0), 180, up=UP), 1, 18, U * 0.02, U * 0.02, pid, g=0.55, closed=True, far=1.2 * HS)
@@ -496,6 +500,40 @@ elif FORM == 'crystal':
         h = on(c1 - 0.03, 24 * s); w = h[2]; d = (Z + Y * 0.22 + X * s * 0.3).normalized(); t = h[0] + d * 2.1; path(epic, [h[0], h[0].lerp(t, 0.5), t], [0.08, 0.06, 0.055], X, TRIM, w, sides=8, g0=0.5, g1=0.9)
         path(epic, [t - d * 0.06, t + d * 0.12, t + d * 0.3, t + d * 0.62], [0.08, 0.16, 0.12, 0.0], X, GEM, w, sides=6, g0=0.5, g1=1.0)
         q = curve(t - d * 0.42, Y * 0.85 + Z * 0.05, 1.5, -Z * 0.55, 9); path(epic, q, [0.3, 0.31, 0.3, 0.29, 0.27, 0.24, 0.19, 0.11, 0.0], X, CLOTH, w, flat=0.12, sides=8, g0=0.85, g1=0.5); path(epic, [v + X * s * 0.045 for v in q[:7]], [0.05, 0.07, 0.09, 0.1, 0.09, 0.06, 0.0], X, TRIM, w, flat=0.3, sides=6, g0=0.95, g1=0.8)
+elif FORM == 'kudu':
+    # A narrow striped rug and a collar of beads; the swift one's in glass and copper: a chain of plates along the neck, bells, a kite-shaped guard on each shoulder.
+    for part, A in ((plain, 70), (epic, 92)):
+        shell(part, skin, back(-0.02, 0.62, lambda s, A=A: A * (0.72 + 0.28 * math.sin(math.pi * s))), 16, 24, U * 0.06, U * 0.04, CLOTH, g=lambda s, t: 0.72 if int(abs(2 * t - 1) * 7) % 2 else 0.42, rim=TRIM, rw=U * 0.06)
+        for k, (t, r_) in enumerate(((0.16, 0.075), (0.27, 0.065))[:1 if part is plain else 2]):
+            o = nk0.lerp(nk1, t); ad = (nk1 - nk0).normalized()
+            for a in range(-165, 180, 15): d = NUP * math.cos(rad(a)) + X * math.sin(rad(a)); h = skin.cast(o + d * 3, -d, 3); h and ball(part, h[0] + d * 0.04, r_, (GEM, TRIM, LEATHER)[(a // 15) % 3], h[2], None or (1, 1, 1), None, 7, 5, 0.8)
+    neckplates(5, 44, 0.09, 0.36, 1.0, METAL, TRIM, 0.09, 1.3, 0.045)
+    for s in (1, -1):
+        c, nn = V((0.88 * s, -1.1, 3.0)), V((s, -0.35, 0.12)); surf, fw = shield(epic, c, nn, -Z, 1.45, 0.44, [('Torso2', 1.0)], belly=0.14, knob=0, swirl=False); q = surf(0.34, 0) + fw * 0.05; gem(epic, q, fw, 0.13, [('Torso2', 1.0)])
+        for k in range(4): h = on(0.1 + 0.15 * k, 90 * s); p = h[0] + h[1] * 0.12 - Z * 0.06; K.lathe(epic, p, -Z, [(0, 0.001), (0.02, 0.05), (0.14, 0.075), (0.18, 0.1), (0.18, 0.06)], METAL, h[2], sides=9, g=lambda j, k: (0.9, 0.8, 0.6, 1.0, 0.2)[j]); ball(epic, p - Z * 0.2, 0.035, DARK, h[2], None or (1, 1, 1), None, 6, 4, 0.4)
+elif FORM in ('mammoth', 'bear'):
+    # For the snow: a pelt under the saddle, rolled furs behind it and a lamp; the swift ones' plate is riveted iron like a longship's hull, with a carved prow of bone at the breast.
+    for part, A in ((plain, 78), (epic, 96)):
+        shell(part, skin, back(c0, c1, ragged(A, 5, 0.22)), 20, 24, U * 0.08, U * 0.06, FLEECE, g=lambda s, t: 0.6 + 0.16 * math.sin(s * 30 + t * 17)); shell(part, skin, back(c0 + 0.07, c1 - 0.07, A * 0.72), 8, 20, U * 0.15, U * 0.05, CLOTH, g=lambda s, t: 0.62 - 0.25 * abs(2 * t - 1), rim=TRIM, rw=U * 0.07); cheststrap(part, 0.45, 0.15, LEATHER, 0.06, (15,))
+        h = on(c1 - 0.02, 0); c = h[0] + h[1] * U * 0.34; w = h[2]
+        path(part, [c + X * x * U for x in (-0.62, -0.6, -0.3, 0, 0.3, 0.6, 0.62)], [U * k for k in (0.14, 0.23, 0.25, 0.25, 0.25, 0.23, 0.14)], Z, FLEECE, w, sides=11, g0=0.7, g1=0.7)
+        for x in (-0.34, 0.3): K.lathe(part, c + X * U * x, X, [(0, U * 0.22), (0, U * 0.275), (U * 0.08, U * 0.275), (U * 0.08, U * 0.22)], LEATHER, w, sides=12, g=lambda j, k: 0.7)
+        h = on(c1 - 0.03, 46); p = h[0] + h[1] * U * 0.32; ball(part, p, U * 0.13, GEM, h[2], (1, 1, 1.25), None, 9, 6, 0.85); [K.lathe(part, p + Z * U * z, Z, [(0, 0.001), (0, U * 0.15), (U * 0.05, U * 0.15), (U * 0.08, 0.001)], METAL, h[2], sides=8, g=lambda j, k: (0.3, 0.8, 0.9, 0.7)[j]) for z in (-0.2, 0.12)]
+    for s in (1, -1):      # strakes down either side of the neck and over the haunch, each lapped on the next, riveted
+        for lo_, hi_, f0, f1, ln in ((0.62, 0.98, 12, 84, 4), ):
+            for k in range(ln):
+                a0, a1 = f0 + (f1 - f0) * k / ln, f0 + (f1 - f0) * (k + 1.25) / ln; at = side(A0.lerp(A1, lo_ + 0.09), A0.lerp(A1, hi_), a0, a1, s); shell(epic, skin, at, 7, 3, U * (0.16 - 0.02 * k), U * 0.05, METAL, g=lambda q, t: 0.9 - 0.45 * t, rim=None)
+                rivets(epic, [(*h, U * (0.21 - 0.02 * k)) for q in (0.12, 0.5, 0.88) for o, d in (at(q, 0.75),) for h in (skin.cast(o + d * 4, -d, 4),) if h], U * 0.045)
+    neckplates(3, 70, 0.16, 0.0, 0.8, METAL, TRIM, 0.1, 1.25, 0.06)
+    h = skin.cast(ch0.lerp(ch1, 0.55), -Y, 4); w = [('Torso3', 1.0)]; c = h[0] - Y * U * 0.05; P = [c - Z * U * 0.45, c - Y * U * 0.2 - Z * U * 0.15, c - Y * U * 0.3 + Z * U * 0.05, c - Y * U * 0.34 + Z * U * 0.2, c - Y * U * 0.25 + Z * U * 0.32, c - Y * U * 0.13 + Z * U * 0.3, c - Y * U * 0.14 + Z * U * 0.22]
+    path(epic, P, [U * k for k in (0.05, 0.13, 0.14, 0.12, 0.1, 0.07, 0.0)], X, FLEECE, w, flat=1.0, sides=9, g0=0.5, g1=0.95)
+    for x, y0, y1, l, z1, z0 in ((0.61, -2.0, -1.88, 'FrontLowerLeg', 1.0, 0.45), (0.57, 2.45, 2.35, 'BackLowerLeg', 1.0, 0.45)) if FORM == 'mammoth' else ():      # (none on the bear: its legs swell as it runs)
+        for s, n in ((1, 'L'), (-1, 'R')):      # (a ring of plate as wide as the leg its bone carries, and moved by that bone alone)
+            lo, hi = V((x * s, y1, z0)), V((x * s, y0, z1)); ax = (hi - lo).normalized(); R_ = []
+            for t in (0.1, 0.5, 0.9):
+                o = lo.lerp(hi, t); uu, ww = K.frame(ax); q = [skin.cast(o, uu * math.cos(TAU * k / 12) + ww * math.sin(TAU * k / 12), 2) for k in range(12)]; q = sorted((h[0] - o).length for h in q if h); R_.append(q[len(q) * 2 // 3] if q else U * 0.4)
+            ln = (hi - lo).length; ra, rm, rb = (min(v, sorted(R_)[1] * 1.15) + U * 0.06 for v in R_)
+            K.lathe(epic, lo, ax, [(0, ra - U * 0.08), (0, ra + U * 0.03), (ln * 0.14, ra + U * 0.03), (ln * 0.16, ra), (ln * 0.5, rm + U * 0.02), (ln * 0.84, rb), (ln * 0.86, rb + U * 0.03), (ln, rb + U * 0.03), (ln, rb - U * 0.08)], METAL, [(f'{l}.{n}', 1.0)], sides=16, g=lambda j, k: (0.2, 0.7, 0.95, 0.5, 0.75, 0.5, 0.95, 0.8, 0.2)[j])
 elif FORM == 'tank': pass  # (its armour's its own shell)
 elif FORM == 'horse':
     # Vanilla's swift steeds and the Black War Steed, one suit in each one's metal: laps of plate down each side of the neck
@@ -713,7 +751,7 @@ def palette():
         for x in range(w): a, b = cols[x // 8]; t = y / (h - 1); px += [(a[i] + (b[i] - a[i]) * t) / 255 for i in range(3)] + [1]
     im = bpy.data.images.new('mount_tack', w, h); im.pixels = px; im.pack(); return im
 sets = [occlusion(p_, q_) for p_, q_ in ((plain, [plain, both]), (epic, [epic, both]), (both, [both, plain]), (battle, [battle, epic, both])) if p_.verts]
-if FORM in ('bones', 'tank', 'grave', 'heron', 'crystal'): [bpy.data.objects.remove(o) for o in coat]; coat = [occlusion(body, [])]
+if FORM in ('bones', 'tank', 'grave', 'heron', 'crystal', 'kudu'): [bpy.data.objects.remove(o) for o in coat]; coat = [occlusion(body, [])]
 print('TACK tris', [(o.name, K.tris(o)) for o in sets], 'coat', sum(K.tris(o) for o in coat))
 RUN = {'raptor': 'Run', 'heron': 'Run', 'strider': 'Run', 'tank': 'Silithid_Walk'}.get(FORM, 'Gallop')
 for a in list(bpy.data.actions):

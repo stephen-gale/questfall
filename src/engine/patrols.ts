@@ -31,7 +31,7 @@ const diceOf = (def: CampDef) => { let s = Math.imul(def.id + 7, 0x9e3779b1) | 0
 
 function walks(z: Zone, def: CampDef, rare: boolean): boolean {
   const t = def.enemies[0], d = ENEMIES[t], cave = z.dungeons[0];
-  if (!cave || def.boss || def.held || def.enemies.length !== 1 || PASSIVE.includes(t) || d.rooted || !d.speed) return false;
+  if (!cave || def.boss || def.held || def.who || def.enemies.length !== 1 || PASSIVE.includes(t) || d.rooted || !d.speed) return false;
   const r = diceOf(def); r();
   return rare || r() < (cave.dungeon ? PATROL.share.deep : lives(t) === 'alone' ? PATROL.share.alone : PATROL.share.folk);
 }

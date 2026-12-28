@@ -740,6 +740,9 @@ const MODELS = {
   mount_packhorn: { src: mob('mount_packhorn'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['dun', 'slate'].map(c => `mount-packhorn-${c}`) },
   mount_grave: { src: mob('mount_grave'), clips: ['Idle', 'Gallop'], lossy: true },
   mount_heron: { src: mob('mount_heron'), clips: ['Idle', 'Run'], lossy: true },
+  mount_kudu: { src: mob('mount_kudu'), clips: ['Idle', 'Gallop'], lossy: true },
+  mount_mammoth: { src: mob('mount_mammoth'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['mount-mammoth-frost'] },
+  mount_bear: { src: mob('mount_bear'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['mount-bear-white'] },
   mount_crystal: { src: mob('mount_crystal'), clips: ['Idle', 'Gallop'], lossy: true },
   raider: { src: raw('char__Viking_Male.gltf'), clips: ['Idle', 'Run', 'SwordSlash', 'RecieveHit', 'Death'] },
   // The Mountain Yeti: a new smooth body on KayKit's Barbarian rig, every clip kept (scripts/blender/yeti.py).
