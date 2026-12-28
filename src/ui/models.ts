@@ -108,7 +108,7 @@ type TrollKey = 'icetroll' | 'icetrollhexer' | 'troll' | 'trollaxe' | 'trollhexe
 const MOUNT_COATS = {
   horse: ['chestnut', 'black', 'palomino', 'white', 'pinto'], ram: ['grey', 'brown', 'black', 'frost', 'war', 'storm', 'dun'], sabre: ['night', 'frost', 'spotted', 'mist', 'storm', 'snow', 'war', 'winter'],
   wolf: ['timber', 'brown', 'silver', 'black'], raptor: ['violet', 'green', 'turquoise', 'red', 'olive', 'orange', 'black', 'moss'], strider: ['blue', 'green', 'bare', 'lime', 'white', 'yellow', 'black'],
-  charger: [], fel: ['dread'], bones: [], kodo: [], tank: [], packhorn: ['dun', 'slate'], grave: [], heron: [], crystal: [], kudu: [], mammoth: ['frost'], bear: ['white'], // (the rare ones' own)
+  charger: [], fel: ['dread'], bones: [], kodo: [], tank: [], // (the rare ones' own)
 } as const;
 type Coats = typeof MOUNT_COATS;
 export type MountKey = { [K in keyof Coats]: `mount_${K}` | `mount_${K}_${Coats[K][number]}` }[keyof Coats];
@@ -256,7 +256,7 @@ export const heightOf = (k: ModelKey) => HEIGHT[k];
 /** The rare elites' models (src/engine/rares.ts): their kind's, its atlas swapped for models/r-<name>.webp (scripts/rares/coats.py).
  *  Fetched only when one's about. */
 const RARE_KINDS = new Map<ModelKey, ModelKey>();
-export const rareCoat = (name: string) => `r-${name.toLowerCase().replace(/[^a-z]/g, '')}`;
+export const rareCoat = (name: string) => `r-${name.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
 export function rareModel(kind: ModelKey, name: string, ghost = false, mane?: number): ModelKey {
   const tex = rareCoat(name), k = tex as ModelKey;
   if (!RARE_KINDS.has(k)) { RARE_KINDS.set(k, kind); TINTS[k] = { from: TINTS[kind]?.from ?? kind, tex, ghost, mane }; }

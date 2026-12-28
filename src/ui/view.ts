@@ -74,6 +74,7 @@ import { actOf, beastActOf, RECOIL, STORM, stormOf, type Act } from './skillMove
 import { blowOf, dipAt, gaitOf, goAt, moveOf, onBeat, turnsOf, type Gait } from './moves';
 import { Warmer } from './warm';
 import { LavaLife } from './lava';
+import { Critters, critterShapes, strikeCritters } from './critters';
 import { Wildlife } from './wildlife';
 import { Weather } from './weather';
 import { BOOT, HOOF, PAW, Prints } from './prints';
@@ -900,6 +901,7 @@ export class View {
   readonly scene = new THREE.Scene();
   readonly camera = new THREE.PerspectiveCamera(TOP_FOV, 1, 0.3, 140);
   readonly fx: Fx;
+  private critters: Critters; // rabbits, rats, cows: WoW's critters
   private wildlife: Wildlife; // birds, butterflies and fish
   readonly weather: Weather; private prints: Prints;
   world: WorldView;
@@ -1049,7 +1051,7 @@ export class View {
     // (level tags drawn before the game's font had loaded are redrawn once it has)
     void document.fonts?.ready.then(() => { this.tags.clear(); for (const v of this.enemies.values()) v.lvlKey = ''; });
     this.fx = new Fx(this.scene, this.camera, popLayer);
-    this.wildlife = new Wildlife(this.scene, this.fx.ripples); this.weather = new Weather(this.scene); this.prints = new Prints(this.scene); this.healers = new SpiritHealers(this.scene);
+    this.wildlife = new Wildlife(this.scene, this.fx.ripples); this.critters = new Critters(this.scene); this.weather = new Weather(this.scene); this.prints = new Prints(this.scene); this.healers = new SpiritHealers(this.scene);
     this.meteors = new Meteors(this.fx);
     this.looks = new SkillLooks(this.fx, () => this.player.root.position); this.skillFx = new SkillFx(this.scene, this.fx, this.looks, this.spot);
     this.warmer = new Warmer(this.renderer, this.scene, this.camera);
@@ -1396,7 +1398,7 @@ export class View {
   prepare(s: State) {
     const p = s.player.pos, near = s.enemies.filter(e => e.state !== 'dead' && Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < 30);
     const mobs = Promise.all(near.map(e => requestMob(enemyModel(shapeOf(e), coatOf(e), ownName(e))[0])));
-    return Promise.all([this.world.whenReady(p.x, p.z), this.folk.loaded, Promise.race([mobs, new Promise(r => setTimeout(r, 4000))])]).then(() => { this.fx.warm(this.renderer); this.warmer.now(); }); // (4 s at most: on a poor line he goes in, and they appear as they come)
+    return Promise.all([this.world.whenReady(p.x, p.z), this.folk.loaded, Promise.race([mobs, new Promise(r => setTimeout(r, 4000))]), Promise.race([critterShapes(), new Promise(r => setTimeout(r, 4000))])]).then(() => { this.fx.warm(this.renderer); this.warmer.now(); }); // (4 s at most: on a poor line he goes in, and they appear as they come)
   }
 
   /** What stands right round him in, or `most` ms gone by: a poor phone goes in with the last of it still coming. */
@@ -1808,7 +1810,7 @@ export class View {
     this.sun.target.position.set(sx, 0, sz - 4);
     this.fx.dings.update(this.renderer.domElement.height, Math.max(0, 1 - Math.hypot(p1.vel.x, p1.vel.z) / 2)); this.fx.update(realDt); this.fx.ripples.update(dt); this.lava.update(px, pz, dt); this.tar.update(px, pz, dt);
     this.weather.update(cur.worldSeed, lightOf(cur.worldSeed), px, pz, dt); this.prints.update(stepOf(zoneKind(cur.worldSeed), cur.place), dt);
-    this.wildlife.update(cur.worldSeed, lightOf(cur.worldSeed), px, pz, !!p1.mounted, () => cur.enemies.filter(e => e.hp > 0).map(e => e.pos), dt); updateTread(px, pz, dt); stirTime(this.time);
+    this.wildlife.update(cur.worldSeed, lightOf(cur.worldSeed), px, pz, !!p1.mounted, () => cur.enemies.filter(e => e.hp > 0).map(e => e.pos), dt); this.critters.update(cur.worldSeed, px, pz, !!p1.mounted, cur.grounds, dt); updateTread(px, pz, dt); stirTime(this.time);
     this.updateCamera(px, pz, this.player.root.rotation.y, realDt);
     updateLight(px, pz, this.lampsIn(), this.lightsMoving(), realDt, this.time);
     U.time.value = GLEAM.value = this.time; this.ambient.update(px, pz, this.camera, this.renderer.domElement.height);
@@ -2709,7 +2711,7 @@ export class View {
         case 'thunderclap': {
           // The slam: a crack of thunder, a bright shockwave out to its full reach, dust and sparks, a big shake.
           if (this.cls === 'knight') sfx.thunderclap(); else sfx.cue(MOVE_SOUNDS[ownMove(this.cls, 'thunderclap')] ?? 's_blast', 0.85, { wet: 0.25 });
-          buzz([40, 30, 60]); this.fx.kick(0.85); flatten(e.pos.x, e.pos.z, e.radius); // (and the grass laid flat round him)
+          buzz([40, 30, 60]); this.fx.kick(0.85); flatten(e.pos.x, e.pos.z, e.radius); strikeCritters(e.pos.x, e.pos.z, e.radius); // (and the grass laid flat round him)
           const c = at(e.pos.x, e.pos.z, 0);
           if (this.looks.land(ownMove(this.cls, 'thunderclap'), { x: e.pos.x, z: e.pos.z, k: 1 }, e.radius)) break;
           this.fx.ring(c, e.radius, 0xbfe0ff, 0.5, 0.45);

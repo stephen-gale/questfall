@@ -646,7 +646,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   // everyone else if there's room, else among them. After all the rest, and by no random numbers.
   const reached = villainsIn(kind, side).length ? footing(cave, town.flight.land) : null;
   for (const v of villainsIn(kind, side)) {
-    const cx = L.box.cx0 + Math.floor(v.at[0]), cz = L.box.cz0 + Math.floor(v.at[1]), wet = cave.water.has(`${cx},${cz}`), near: { x: number; z: number; d: number }[] = [], byWater = BY_WATER.includes(v.type), reach = byWater ? BAND.shore : VILLAIN.reach;
+    const cx = L.box.cx0 + Math.floor(v.at[0]), cz = L.box.cz0 + Math.floor(v.at[1]), wet = cave.water.has(`${cx},${cz}`), near: { x: number; z: number; d: number }[] = [], byWater = shore.size > 0 && BY_WATER.includes(v.type), reach = byWater ? BAND.shore : VILLAIN.reach;
     for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
       const k = `${cx + i},${cz + j}`, p = { x: (cx + i + 0.5) * CELL, z: (cz + j + 0.5) * CELL };
       if (reached!.has(k) && free(p, k) && (!byWater || shore.has(k))) near.push({ ...p, d: Math.hypot(i, j) + (cave.water.has(k) === wet ? 0 : BAND.wet) });
