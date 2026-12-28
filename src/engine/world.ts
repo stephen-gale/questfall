@@ -22,7 +22,7 @@ import { giverOf } from './story';
 import { QUESTS, killQuest } from './talents';
 import { arrivalPieces, dressOf, dungeonFloor, dungeonProps } from './dungeons';
 import { farmFields, markRadius, placeMarksAt, type Mark, type MarkKind } from './landmarks';
-import { layMap, MAPS, mapOf, type HallStyle, type ZoneId } from './maps';
+import { layMap, MAPS, mapOf, OVERHEAD, RAIL, type Bridge, type HallStyle, type ZoneId } from './maps';
 import { GIRTH } from './girth';
 import { HOME_SCENERY, type HomeScenery } from './homeScenery';
 import { FAR_SCENERY } from './scenery';
@@ -99,6 +99,8 @@ export interface Zone {
   siteCells: Map<string, Prop[]>;
   /** A wild zone's landmarks (landmarks.ts), and the cells of their ground, which its own scattered scenery leaves to them. */
   marks?: Mark[]; siteClear?: Set<string>;
+  /** Its bridges (maps/bridges.ts). */
+  bridges?: Bridge[];
   /** The city's road out through its north gate, between the statues (only to look at: the gate is shut). */
   avenue?: [Vec, Vec];
 }
@@ -164,6 +166,8 @@ export interface Cave {
   farm?: { cells: Set<string>; x: number; z: number; r: number };
   /** Its roads (cells drawn as road). */
   road?: Set<string>;
+  /** The cells its bridges' decks lie over (open, and a road, with water under them). */
+  deck?: Set<string>;
   /** The Hinterlands' great crag behind the gryphons' aerie (round the aerie landmark, m): its solid cells drawn as grey
    *  pinnacles rather than the pines of the zone's other crags. */
   peak?: { x: number; z: number; r: number };
@@ -482,7 +486,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   seed = zoneSeed(PLAN_SEED, kind);
   let s = seed;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
-  const map = mapFor(kind, side), look = map.look, L = layMap(map, seed, markRadius), { lair, yard } = L, key = (p: Vec) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
+  const map = mapFor(kind, side), look = map.look, L = layMap(map, seed, markRadius, undefined, kind), { lair, yard } = L, key = (p: Vec) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
   const cave: Cave = { kind: look, zone: kind, name: map.name, box: L.box, start: yard, open: L.open, torches: [], water: L.water, lava: new Set([...L.lava, ...L.deep]), deep: L.deep, built: new Set(),
     road: L.road, places: L.places, chests: L.chests, ...(L.woods.size ? { woods: L.woods } : {}), ...(L.sea.length ? { sea: L.sea } : {}), ...(map.dungeon ? { dungeon: true, paved: L.paved, soft: L.soft } : {}), ...(map.hall ? { hall: map.hall } : {}) };
   if (map.grey) { const b = L.box; cave.alt = new Set(); for (let cx = b.cx0; cx <= b.cx1; cx++) for (let cz = b.cz0; cz <= b.cz1; cz++) cave.alt.add(`${cx},${cz}`); }
@@ -498,6 +502,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     const t = { x: (cx + 0.5 + wall[0] * 0.38) * CELL, z: (cz + 0.5 + wall[1] * 0.38) * CELL };
     if (!nearYard(yard, t) && !(L.rival && nearYard(L.rival.yard, t))) cave.torches.push(t);
   }
+  if (L.deck.size) cave.deck = L.deck;
   const camps: CampDef[] = L.camps.map((c, n) => ({ id: n + 1, x: c.x, z: c.z, cave: true, area: c.area, enemies: pocketMobs(c.mob, c.tier, c.lone, UNMIXED.has(kind)), tier: c.tier, ...(c.lone ? { lone: true } : {}) }));
   const siteCells = new Map<string, Prop[]>(), siteClear = new Set<string>();
   if (look === 'cove' && !map.dungeon) coveDressing(r, cave, camps, lair, siteCells);
@@ -506,6 +511,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   // (The Hinterlands' great crag, round the gryphons' aerie.)
   const aerie = marks.find(m => m.kind === 'aerie');
   if (aerie) cave.peak = { x: aerie.x, z: aerie.z, r: 46 };
+  for (const b of L.bridges) layBridge(b, siteCells, siteClear);
   if (cave.farm) farmFields(seed, cave, [lair, yard], siteCells, siteClear);
   // (Murlocs only by the water: Steve, 2026-12-17.)
   const shore = shoreOf(cave);
@@ -589,7 +595,20 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   }
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(look));
   return { kind, name: map.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps: spread, ruins: kind === 'forest' ? { x: lair.x, z: lair.z, r: RUINS_R } : { x: 1e5, z: 1e5, r: 0 }, dungeons: [cave], startIn: look, town, ...(rival ? { rival } : {}),
-    townCells: cellsOf(town, ...(rival ? [rival] : [])), woods: [], lairs: { [kind]: lair }, woodOf: new Map(), chunks, ridges: [], siteCells, marks, siteClear };
+    townCells: cellsOf(town, ...(rival ? [rival] : [])), woods: [], lairs: { [kind]: lair }, woodOf: new Map(), chunks, ridges: [], siteCells, marks, siteClear, ...(L.bridges.length ? { bridges: L.bridges } : {}) };
+}
+
+/** A bridge as it stands: its model, the rails that stop you (`_block`, unseen: they lie along the model's), and the heaped banks either side of its ends. Nothing
+ *  of the zone's own grows round it. */
+function layBridge(b: Bridge, cells: Map<string, Prop[]>, clear: Set<string>) {
+  const put = (kind: string, t: number, s: number, r: number, rot = 0) => { const x = b.x + b.dx * t + b.dz * s, z = b.z + b.dz * t - b.dx * s, k = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`; cells.set(k, [...(cells.get(k) ?? []), { kind, x, z, rot, scale: 1, r }]); };
+  const half = b.long / 2, rail = b.wide + RAIL.out;
+  put(b.model, 0, 0, 0, Math.atan2(b.dx, b.dz)); if (OVERHEAD.has(b.kind)) put(`${b.model}_top`, 0, 0, 0, Math.atan2(b.dx, b.dz));
+  for (const s of [-1, 1]) {
+    for (let t = 0.3 - half; t < half; t += RAIL.step) put('_block', t, s * rail, RAIL.r);
+    for (const e of [-1, 1]) for (let t = half - 1.4; t > half - 7.5; t -= 0.8) put('_block', e * t, s * (b.wide + 0.95), 0.5);
+  }
+  for (let t = -half - 6; t <= half + 6; t += 2) for (let s = -b.wide - 4; s <= b.wide + 4; s += 2) clear.add(`${Math.floor((b.x + b.dx * t + b.dz * s) / CELL)},${Math.floor((b.z + b.dz * t - b.dx * s) / CELL)}`);
 }
 
 /** Towns' pieces, by cell. */

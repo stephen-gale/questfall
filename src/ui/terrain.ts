@@ -12,6 +12,7 @@
 import { bossFloors, dressOf, dungeonFloor } from '../engine/dungeons';
 import * as THREE from 'three';
 import { CELL, WORLD, tarOf, townsIn, type Zone } from '../engine/world';
+import { alongOf, deckHeight, type Bridge } from '../engine/maps';
 import { effects } from './gfx';
 
 /** How high the hills go (m), how quickly they ease down to the flat places (m), how high the uplands stand (m) and
@@ -21,7 +22,7 @@ const HILLS = { height: 3.6, fade: 12, upland: 4.5, slope: 3, rim: 8 };
 /** The beds of the waters you wade: how far down they lie under the water's top (m), and how much of anyone's height it may cover, standing and lying dead (a share of it). */
 export const WADE = { deep: 0.62, most: 0.34, lying: 0.12 };
 
-interface Terrain { seed: number; key: string; phase: number[]; x0: number; z0: number; nx: number; nz: number; hill: Float32Array; lift: Float32Array; bed: Float32Array; tar: Set<string>; tex: THREE.DataTexture }
+interface Terrain { seed: number; key: string; phase: number[]; x0: number; z0: number; nx: number; nz: number; hill: Float32Array; lift: Float32Array; bed: Float32Array; tar: Set<string>; tex: THREE.DataTexture; bridges: Bridge[] }
 let T: Terrain | null = null;
 let main: THREE.WebGLRenderer | null = null;
 /** The hills' map and the sine hills' phases, shared by every lifted shader (their values swapped for each world: the
@@ -41,24 +42,45 @@ function sample(t: Terrain, a: Float32Array, x: number, z: number) {
   return (at(i, j) * (1 - fu) + at(i + 1, j) * fu) * (1 - fv) + (at(i, j + 1) * (1 - fu) + at(i + 1, j + 1) * fu) * fv;
 }
 
-/** The height (m) at a point. */
-export function heightAt(x: number, z: number): number {
-  if (!T) return 0;
-  return hillsOf(T, x, z);
+/** A bridge's deck lifts whoever's on it: all of it to `full` m past its rails, none from `none` m (what's drawn beside it stays by the water). */
+const DECK = { full: 1, none: 1.7 };
+/** How much of a point is up on the deck of a bridge (0 .. 1), and how high that lifts it (m). */
+function deckAt(t: Terrain, x: number, z: number): [number, number] {
+  for (const b of t.bridges) {
+    const { t: along, s } = alongOf(b, x, z), out = Math.abs(s) - b.wide; if (Math.abs(along) >= b.long / 2 || out >= DECK.none) continue;
+    const u = Math.max(0, (out - DECK.full) / (DECK.none - DECK.full)), on = 1 - u * u * (3 - 2 * u); return [on, on * deckHeight(b, along)];
+  }
+  return [0, 0];
 }
+/** The two bridges nearest you, for the shaders (no more are ever in view): where each is and which way it runs; half its length, its width, rise and ramp; how far it hangs, and 1 (0: no bridge). */
+const DECKS = { a: { value: [new THREE.Vector4(), new THREE.Vector4()] }, b: { value: [new THREE.Vector4(1, 0, 0, 1), new THREE.Vector4(1, 0, 0, 1)] }, c: { value: [new THREE.Vector2(), new THREE.Vector2()] } };
+/** Which bridges those are now. */
+export function decksNear(x: number, z: number) {
+  const near = T && T.bridges.length > 2 ? [...T.bridges].sort((p, q) => Math.hypot(p.x - x, p.z - z) - Math.hypot(q.x - x, q.z - z)) : T?.bridges ?? [];
+  for (let k = 0; k < 2; k++) { const b = near[k]; DECKS.c.value[k].set(b?.sag ?? 0, b ? 1 : 0); if (b) { DECKS.a.value[k].set(b.x, b.z, b.dx, b.dz); DECKS.b.value[k].set(b.long / 2, b.wide, b.rise, b.ramp); } }
+}
+/** For a material that keeps under the bridges, or is one: lifted by the hills alone. */
+export const NO_DECK = { NO_DECK: 1 };
+
+/** The height (m) at a point: the ground's, or a bridge's deck over it. */
+export const heightAt = (x: number, z: number): number => (T ? hillsOf(T, x, z) + deckAt(T, x, z)[1] : 0);
+/** The ground's own height, under any bridge. */
+export const hillAt = (x: number, z: number): number => (T ? hillsOf(T, x, z) : 0);
+/** Whether a point's on a bridge. */
+export const onDeck = (x: number, z: number) => !!T && deckAt(T, x, z)[0] > 0.5;
 function hillsOf(t: Terrain, x: number, z: number) {
   return HILLS.height * waves(t.phase, x, z) * sample(t, t.hill, x, z) + HILLS.upland * sample(t, t.lift, x, z);
 }
 
 /** How far down in the water a point is (0 dry or at the shore, 1 in the shallows' middle). Only the ground's own meshes dip by it (`floorAt`) and whoever's wading stands down in it
  *  (`sunk`): the water, what's built by it and what lies on it stay where they were. */
-export function wetAt(x: number, z: number): number {
-  if (!T) return 0;
+export const wetAt = (x: number, z: number): number => (T ? bedAt(T, x, z) * (1 - deckAt(T, x, z)[0]) : 0);
+function bedAt(T: Terrain, x: number, z: number) {
   const u = Math.max(0, Math.min(1, sample(T, T.bed, x, z) * 2 - 1)); // (nothing till it's past the edge of the wet cells, where the shore is drawn)
   return u * u * (3 - 2 * u);
 }
 /** The ground's height, its beds under water too: for the meshes of the ground itself. */
-export const floorAt = (x: number, z: number) => heightAt(x, z) - WADE.deep * wetAt(x, z);
+export const floorAt = (x: number, z: number) => T ? hillsOf(T, x, z) - WADE.deep * bedAt(T, x, z) : 0;
 /** How far down (m) someone `tall` m high stands in the water there; `lying`: dead, all but afloat. */
 export const sunk = (x: number, z: number, tall: number, lying = false) => { const w = wetAt(x, z); return w && w * Math.min(WADE.deep, tall * (lying ? WADE.lying : WADE.most)); };
 /** Whether what's wet there is tar. */
@@ -93,6 +115,7 @@ function hillMap(z: Zone) {
     }
   }
   for (const m of z.marks ?? []) disc(m.x, m.z, m.r + 2, false);
+  for (const b of z.bridges ?? []) for (const e of [-0.5, 0.5]) disc(b.x + b.dx * b.long * e, b.z + b.dz * b.long * e, b.wide + 2, true); // (a bridge's two ends, level with each other)
   for (const c of bossFloors(z)) disc(c.x, c.z, 14, false); // (a boss's own floor)
   if (z.dungeons.length && z.ruins.r) disc(z.ruins.x, z.ruins.z, z.ruins.r + 2, false);
   // (No bed under a landmark: a bridge or a jetty is walked on, not waded under.)
@@ -127,7 +150,7 @@ function hillMap(z: Zone) {
   for (let k = 0; k < N; k++) { hill[k] = data[k * 4] / 255; lift[k] = data[k * 4 + 1] / 255; }
   const tex = new THREE.DataTexture(data, nx, nz, THREE.RGBAFormat);
   tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false; tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.needsUpdate = true;
-  return { x0, z0, nx, nz, hill, lift, bed, tar, tex };
+  return { x0, z0, nx, nz, hill, lift, bed, tar, tex, bridges: z.bridges ?? [] };
 }
 
 const glsl = (t: Terrain) => {
@@ -139,10 +162,23 @@ float terrainWaves(vec2 q, vec4 p) {
   return 0.5 * sin(q.x * 0.09 + p.x) * sin(q.y * 0.08 + p.y) + 0.2 * sin((q.x * 0.6 + q.y * 0.8) * 0.06 + p.z)
     + 0.35 * sin((q.x * -0.8 + q.y * 0.5) * 0.17 + p.w) + 0.2 * sin((q.x * 0.3 - q.y * 0.9) * 0.26 + p.x + p.z) + 0.3;
 }
+#ifndef NO_DECK
+uniform vec4 deckA[2], deckB[2];
+uniform vec2 deckC[2];
+float deckH(vec2 q, vec4 a, vec4 b, vec2 c) {
+  vec2 d = q - a.xy; float t = dot(d, a.zw), out1 = abs(d.x * a.w - d.y * a.z) - b.y;
+  float u = clamp(t / (b.x * 2.0) + 0.5, 0.0, 1.0), e = min(1.0, min(u, 1.0 - u) / b.w), k = 4.0 * u * (1.0 - u);
+  return c.y * step(abs(t), b.x) * (1.0 - smoothstep(${f(DECK.full)}, ${f(DECK.none)}, out1)) * (b.z * e * (2.0 - e) - c.x * k * k);
+}
+#endif
 float terrainH(vec2 q) {
   vec2 uvOf = vec2(${f(t.x0)}, ${f(t.z0)}), size = vec2(${f(t.nx * CELL)}, ${f(t.nz * CELL)});
   vec4 m = texture2D(terrainMap, (q - uvOf) / size);
-  return ${f(HILLS.height)} * terrainWaves(q, terrainPhase) * m.r + ${f(HILLS.upland)} * m.g;
+  float h = ${f(HILLS.height)} * terrainWaves(q, terrainPhase) * m.r + ${f(HILLS.upland)} * m.g;
+#ifndef NO_DECK
+  h += deckH(q, deckA[0], deckB[0], deckC[0]) + deckH(q, deckA[1], deckB[1], deckC[1]);
+#endif
+  return h;
 }
 `;
 };
@@ -155,6 +191,7 @@ export function setTerrain(renderer: THREE.WebGLRenderer, seed: number, z: Zone)
   T = next; ready.delete(seed);
   while (ready.size > 3) { const [k, t] = ready.entries().next().value!; t.tex.dispose(); ready.delete(k); }
   MAP.value = T.tex; PHASE.value.set(T.phase[0], T.phase[1], T.phase[2], T.phase[3]);
+  decksNear(0, 0);
   // (The first world: every shader built before it, with no hills in it, built again with them.)
   if (first) { for (const m of lifted) m.needsUpdate = true; lifted.clear(); }
 }
@@ -196,7 +233,7 @@ export function lift(sh: { vertexShader: string; fragmentShader?: string; unifor
   if (!T || renderer !== main) return;
   if (sh.fragmentShader !== undefined) effects(sh as Parameters<typeof effects>[0]); // (the zone's colour grade and the figures' rim light: gfx.ts)
   let v = sh.vertexShader;
-  if (sh.uniforms) { sh.uniforms.terrainMap = MAP; sh.uniforms.terrainPhase = PHASE; }
+  if (sh.uniforms) { sh.uniforms.terrainMap = MAP; sh.uniforms.terrainPhase = PHASE; sh.uniforms.deckA = DECKS.a; sh.uniforms.deckB = DECKS.b; sh.uniforms.deckC = DECKS.c; }
   if (v.includes('terrainH')) return;
   v = v.replace('#include <common>', `#include <common>\n#define TERRAIN 1\n${glsl(T)}`)
     .replace('#include <project_vertex>', `vec4 mvPosition = vec4( transformed, 1.0 );

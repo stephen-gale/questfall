@@ -2,7 +2,7 @@
 // Each is laid out once and everything asked of it there: a zone's map is the same whatever the seed (the first test),
 // and laying one out is what takes the time, so a new rule for every zone belongs here rather than in a loop of its own.
 import { beforeAll, describe, expect, test } from 'vitest';
-import { hasQuests, MAPS, mapRows } from './maps';
+import { endOf, hasQuests, MAPS, mapRows } from './maps';
 import { FAR, FAR_LEVEL, FAR_ORDER, isFar } from './maps/continents';
 import { assaultAt, assaultIn } from './assaults';
 import { GARRISON, HOLD, isGarrison, type GarrisonType } from './garrison';
@@ -234,7 +234,7 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     const gates = z.town!.gates; let left = [...road].filter(c => !all.has(c)), parts = 1;
     while (left.length) { const s = reach(left[0], c => road.has(c), true); left = left.filter(c => !s.has(c)); parts++; }
     expect(parts).toBeLessThanOrEqual(gates.length);
-    const ends = [...z.marks!, z.lairs[k]!, ...gates.map(g => g.at), ...(z.rival?.gates ?? []).map(g => g.at)];
+    const ends = [...z.marks!, ...(z.bridges ?? []).flatMap(b => [endOf(b, -1), endOf(b, 1)]), z.lairs[k]!, ...gates.map(g => g.at), ...(z.rival?.gates ?? []).map(g => g.at)];
     for (const c of road) {
       const [x, y] = c.split(',').map(Number); let n = 0;
       for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if ((dx || dy) && road.has(`${x + dx},${y + dy}`)) n++;

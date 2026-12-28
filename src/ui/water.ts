@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { CELL } from '../engine/world';
 import { U, effects } from './gfx';
+import { NO_DECK } from './terrain';
 
 /** Ripples' slopes (red, green), a web of cells' edges (blue: 0 on an edge) and soft noise (alpha), 256 px, repeating. */
 let waves: THREE.DataTexture | null = null;
@@ -171,6 +172,7 @@ const LAVA = `{
 
 function sheetMat(kind: 'water' | 'lava' | 'sea', look: WaterLook, f?: ReturnType<typeof field>, solid = kind === 'sea') {
   const m = new THREE.MeshLambertMaterial({ transparent: !solid, depthWrite: solid, emissive: kind === 'lava' ? 0 : look.glow });
+  m.defines = { ...NO_DECK }; // (it goes on under the bridges)
   m.onBeforeCompile = (sh, r) => {
     Object.assign(sh.uniforms, {
       tWaves: { value: wavesTex() }, tField: { value: f?.tex ?? null }, uField: { value: f?.box ?? new THREE.Vector4(0, 0, 1, 1) }, uWetT: U.time,

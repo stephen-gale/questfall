@@ -17,7 +17,7 @@ import { Grip } from './ik';
 import { Lean, Twist, give, giveWay, tip, type Give } from './poise';
 import { Sheath } from './sheath';
 import { Portal } from './portal';
-import { heightAt, inTar, prepareTerrain, setTerrain, sunk, wetAt, withTerrain } from './terrain';
+import { decksNear, heightAt, inTar, onDeck, prepareTerrain, setTerrain, sunk, wetAt, withTerrain } from './terrain';
 import { askedBy, flightBearing, flightSeed, hearthSpot, homeOf, inbound, questDef, zoneRect } from '../engine/sim';
 import { ABILITIES, shownHit, ARPG, CHANNELS, FLIGHT, TWIN, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
@@ -1627,13 +1627,13 @@ export class View {
     { const f = p1.flight, smooth = (t: number) => { const u = Math.max(0, Math.min(1, t)); return u * u * (3 - 2 * u); };
       const goal = f ? FLIGHT.alt * smooth(f.leg === 0 ? f.d / FLIGHT.climb : Math.hypot(f.end.x - f.from.x, f.end.z - f.from.z) / FLIGHT.climb - f.d / FLIGHT.climb) : 0;
       this.alt += (goal - this.alt) * (1 - Math.exp(-realDt * 6)); if (!f && this.alt < 0.02) this.alt = 0; }
-    this.drawCave(px, pz, realDt);
+    this.drawCave(px, pz, realDt); decksNear(px, pz);
     // (Wading: down in the water, deeper in the middle; all but afloat once he's fallen.)
     const wet = this.alt < 0.5 ? wetAt(px, pz) : 0, down = wet ? sunk(px, pz, this.player.tall + (p1.mounted ? 0.8 : 0), cur.phase === 'dead') : 0;
     this.sink = cur.phase === 'dead' ? this.sink + (down - this.sink) * Math.min(1, dt * 3) : down;
     this.player.root.position.set(px, this.alt - this.sink + this.fx.dings.lift, pz);
     if (wet > 0.02) this.fx.ripples.wade('you', px, pz, p1.mounted ? 0.75 : 0.42, wet, dt, inTar(px, pz));
-    else if (this.alt < 0.1 && cur.phase === 'fight' && !this.ghosted) { const f = p1.mounted ? this.steed?.kind.foot ?? 'hoof' : ''; this.prints.walk('you', px, pz, f ? f === 'paw' ? PAW : HOOF : BOOT, f ? 0.42 : 0.36, f ? 0.55 : 0.3); }
+    else if (this.alt < 0.1 && cur.phase === 'fight' && !this.ghosted && !onDeck(px, pz)) { const f = p1.mounted ? this.steed?.kind.foot ?? 'hoof' : ''; this.prints.walk('you', px, pz, f ? f === 'paw' ? PAW : HOOF : BOOT, f ? 0.42 : 0.36, f ? 0.55 : 0.3); }
     this.drawShield(p1.shield ?? 0, px, pz, realDt);
     this.player.root.rotation.y = lerpAngle(p0.facing, p1.facing, alpha);
     this.playerShadow.position.set(px, 0.06, pz);
@@ -1643,7 +1643,7 @@ export class View {
       if (d > 3) this.lastStep = { x: px, z: pz, walked: 0 }; // a teleport or a new run
       else if (p1.action.kind !== 'charge') {
         this.lastStep.walked += d; this.lastStep.x = px; this.lastStep.z = pz;
-        if (this.lastStep.walked > (p1.mounted ? 1.1 : 1.4) && cur.phase === 'fight') { this.lastStep.walked = 0; const k = zoneKind(cur.worldSeed), g = stepOf(k, cur.place); this.heelDust(g, px, pz, p1.mounted, wet); if (wet > 0.3) { sfx.wade(p1.mounted); if (!inTar(px, pz)) this.fx.drops(px, pz, p1.mounted ? 0.6 : 0.35, p1.mounted ? 7 : 4); } else if (p1.mounted) sfx.ridden(g, this.steed?.kind.foot ?? 'hoof'); else sfx.step(g, scapeOf(k, cur.place).echo); }
+        if (this.lastStep.walked > (p1.mounted ? 1.1 : 1.4) && cur.phase === 'fight') { this.lastStep.walked = 0; const k = zoneKind(cur.worldSeed), deck = onDeck(px, pz), g = deck ? 'town' : stepOf(k, cur.place); if (!deck) this.heelDust(g, px, pz, p1.mounted, wet); if (wet > 0.3) { sfx.wade(p1.mounted); if (!inTar(px, pz)) this.fx.drops(px, pz, p1.mounted ? 0.6 : 0.35, p1.mounted ? 7 : 4); } else if (p1.mounted) sfx.ridden(g, this.steed?.kind.foot ?? 'hoof'); else sfx.step(g, scapeOf(k, cur.place).echo); }
       } else { this.lastStep.x = px; this.lastStep.z = pz; }
     } else this.lastStep = { x: px, z: pz, walked: 0 };
     this.ghostly(cur); this.playerShadow.visible = !this.ghosted && wet < SHADE_WET;
@@ -2086,7 +2086,7 @@ export class View {
     v.fig.root.position.y -= v.sunk;
     if (wet >= SHADE_WET) { v.shadow.visible = false; v.shadeless = true; } else if (v.shadeless) { v.shadeless = false; v.shadow.visible = !v.dead && (v.seen ?? 1) === 1; }
     if (wet > 0.02 && v.fig.root.visible && !v.aloft && (v.seen ?? 1) === 1) this.fx.ripples.wade(v.id, x, z, Math.min(2.2, ENEMIES[v.type].radius * (v.fig.body.userData.grown as number)), wet * (v.dead ? 0.45 : 1), dt, inTar(x, z));
-    else if (!v.dead && !v.aloft && v.fig.root.visible && !ALOFT.has(v.type)) { const grown = v.fig.body.userData.grown as number, r = ENEMIES[v.type].radius * grown, boots = !!v.fig.actions.Walking_A; this.prints.walk(v.id, x, z, boots ? BOOT : HOOFED.test(v.type) ? HOOF : PAW, boots ? 0.36 * grown : Math.min(0.9, 0.18 + r * 0.3), boots ? 0.3 * grown : Math.min(1.6, r * 0.9)); }
+    else if (!v.dead && !v.aloft && v.fig.root.visible && !ALOFT.has(v.type) && !onDeck(x, z)) { const grown = v.fig.body.userData.grown as number, r = ENEMIES[v.type].radius * grown, boots = !!v.fig.actions.Walking_A; this.prints.walk(v.id, x, z, boots ? BOOT : HOOFED.test(v.type) ? HOOF : PAW, boots ? 0.36 * grown : Math.min(0.9, 0.18 + r * 0.3), boots ? 0.3 * grown : Math.min(1.6, r * 0.9)); }
   }
 
   /** What it does while it's left alone, over its clip (habits.ts): a scratch, a howl, a word with the next one. */

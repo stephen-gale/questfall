@@ -67,7 +67,7 @@ function paintLand(d: Cave) {
   const key = (i: number, j: number) => `${i + d.box.cx0},${j + d.box.cz0}`, of = (set: Set<string> | undefined, r: number) => set?.size ? field(W, H, (i, j) => set.has(key(i, j)), r) : null;
   const c = FAR_LOOK[d.zone]?.map ?? AREA[d.kind], other = FAR_LOOK[d.zone]?.patch?.map, r = built ? 3 : 5;
   const land = field(W, H, (i, j) => { const k = key(i, j); return d.open.has(k) || d.water.has(k) || d.lava.has(k) || d.road?.has(k) === true; }, r);
-  const water = of(new Set([...d.water, ...d.lava]), r), deep = of(d.lava, built ? 3 : 4), road = built ? null : of(d.road, 3), woods = of(d.woods, 4), patch = other ? of(d.patch, 5) : null;
+  const water = of(new Set([...d.water, ...d.lava]), r), deep = of(d.lava, built ? 3 : 4), road = built ? null : of(d.road, 3), deck = of(d.deck, 3), woods = of(d.woods, 4), patch = other ? of(d.patch, 5) : null;
   const wet = tar.size ? WET.tar : d.kind === 'cove' ? WET.cove : WET.shallow, far = d.deep.size ? WET.deep : d.kind === 'felwood' || d.zone === 'shadowmoon' ? WET.fel : WET.lava;
   const open = rgb(c.open), shut = rgb(c.shut), two = rgb(other ?? c.open), wetC = rgb(wet), farC = rgb(far), pale = lum(c.open) > 150, track = rgb(pale ? '#8f6c42' : '#d3b680'), shore = rgb(pale ? '#fff2d0' : '#d9c890');
   // Broad light and dark over the ground, and a fine grain.
@@ -77,7 +77,7 @@ function paintLand(d: Cave) {
     const fx = (x * 0.8 + y * 0.6) / 40, fy = (y * 0.8 - x * 0.6 + w * 0.6) / 40, i = fx | 0, j = fy | 0, u = ease(fx - i, 0, 1), v = ease(fy - j, 0, 1), q = j * gw + i;
     const wide = lie[q] * (1 - u) * (1 - v) + lie[q + 1] * u * (1 - v) + lie[q + gw] * (1 - u) * v + lie[q + gw + 1] * u * v;
     const isLand = ease(land[n], 0.42, 0.56), wo = woods ? ease(woods[n], 0.35, 0.65) * 0.55 : 0, pa = patch ? ease(patch[n], 0.35, 0.65) : 0;
-    const wa = water ? ease(water[n], 0.44, 0.56) : 0, sh = water && !built ? ease(water[n], 0.12, 0.46) * 0.55 : 0, de = deep ? ease(deep[n], 0.45, built ? 0.55 : 0.9) : 0, ro = road ? ease(road[n], 0.26, 0.42) * (1 - wa) : 0;
+    const over = deck ? 1 - ease(deck[n], 0.3, 0.45) : 1, wa = over * (water ? ease(water[n], 0.44, 0.56) : 0), sh = water && !built ? ease(water[n], 0.12, 0.46) * 0.55 : 0, de = deep ? over * ease(deep[n], 0.45, built ? 0.55 : 0.9) : 0, ro = road ? ease(road[n], 0.26, 0.42) * (1 - wa) : 0;
     const light = (0.84 + wide * 0.32) * (0.97 + rnd() * 0.06) * (built ? 1 : 0.8 + 0.2 * ease(land[n], 0.5, 0.95));
     for (let k = 0; k < 3; k++) {
       let on = open[k] + (two[k] - open[k]) * pa; on += (shut[k] - on) * wo; on *= light;
