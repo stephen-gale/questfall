@@ -218,9 +218,6 @@ body.menu #lootfeed, body.fallen #lootfeed { display: none; }
 /* A piece of loot's name over it on the ground, in its rarity's colour. */
 .lootname { position: fixed; left: 0; top: 0; z-index: 1; padding: 2px 7px 3px; border-radius: 3px; background: #0b0907c8; box-shadow: 0 1px 3px #0008; white-space: nowrap;
   font: 13px/15px var(--title); text-shadow: 0 1px 2px #000; pointer-events: none; will-change: transform; }
-/* A city's own people: name and title, as WoW's friendly ones. */
-.folkname { position: fixed; left: 0; top: 0; z-index: 1; text-align: center; white-space: nowrap; font: 13px/15px var(--title); color: #5fe85a; text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 4px #000; pointer-events: none; will-change: transform; }
-.folkname b { display: block; font-weight: 600; } .folkname i { display: block; font: normal 11px/13px var(--title); }
 .lootname.poor { color: #b4b4b4; } .lootname.green { color: #4ae04a; } .lootname.blue { color: #5aaeff; } .lootname.epic { color: #c070ff; }
 .plate .nm[hidden] { display: none; }
 .plate .q[hidden] { display: none; } .plate .q svg { width: 100%; height: 100%; display: block; overflow: visible; }
