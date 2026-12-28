@@ -171,7 +171,7 @@ class Brush {
 
 const cloths = new Map<string, THREE.Texture>();
 /** A hat's shape on this head: its side, its lining, its cords and its stones. */
-function shaped(m: THREE.SkinnedMesh, h: Hat, main: string) {
+function shaped(m: THREE.SkinnedMesh, h: Hat, main: string, size: number) { // (`size`: an orc's brow is lower and narrower)
   const S = 64, R = 10, pos: number[] = [], uv: number[] = [], tint: number[] = [], index: number[] = [], white = new THREE.Color(1, 1, 1), lining = new THREE.Color(h.lining ?? main);
   const add = ([x, y, z]: Point, u: number, v: number, c = white) => (pos.push(x, y, z), uv.push(u, v), tint.push(c.r, c.g, c.b), pos.length / 3 - 1);
   const net = (first: number, across: number, up: number, flip = false) => { for (let r = 0; r < up; r++) for (let k = 0; k < across; k++) { const a = first + r * (across + 1) + k, d = a + across + 1; index.push(...(flip ? [a, d, a + 1, a + 1, d, d + 1] : [a, a + 1, d, a + 1, d + 1, d])); } };
@@ -190,15 +190,15 @@ function shaped(m: THREE.SkinnedMesh, h: Hat, main: string) {
     }
     for (let k = 0; k < S; k++) for (let i = 0; i < Q; i++) { const a = first + k * (Q + 1) + i, d = a + Q + 1; index.push(a, d, a + 1, a + 1, d, d + 1); }
   }
-  for (const [a, t, size, colour] of h.gems ?? []) {
+  for (const [a, t, wide, colour] of h.gems ?? []) {
     p.fromArray(side(a, t)); q.fromArray(side(a + 0.05, t)).sub(p).normalize(); up.fromArray(side(a, t + 0.05)).sub(p).normalize(); n.crossVectors(q, up).normalize();
     const N = 14, deep = new THREE.Color(colour).multiplyScalar(0.45), stone = new THREE.Color(colour), lit = stone.clone().lerp(white, 0.55);
     const dome = (rows: readonly (readonly [r: number, out: number])[], gold: boolean) => {
-      const first = pos.length / 3; rows.forEach(([r, f], j) => { for (let i = 0; i <= N; i++) { const w = i / N * TURN, c = p.clone().addScaledVector(n, f * size).addScaledVector(q, cos(w) * r * size).addScaledVector(up, sin(w) * r * size * 1.05); if (gold) add([c.x, c.y, c.z], 0.02 + 0.4 * abs(i / N * 2 - 1), 0.02 + 0.045 * j / (rows.length - 1)); else add([c.x, c.y, c.z], 0.75, 0.04, j === 0 ? deep : sin(w) - cos(w) > 0.9 && j === 2 ? lit : j < 2 ? deep.clone().lerp(stone, 0.6) : stone); } }); net(first, N, rows.length - 1);
+      const first = pos.length / 3; rows.forEach(([r, f], j) => { for (let i = 0; i <= N; i++) { const w = i / N * TURN, c = p.clone().addScaledVector(n, f * wide).addScaledVector(q, cos(w) * r * wide).addScaledVector(up, sin(w) * r * wide * 1.05); if (gold) add([c.x, c.y, c.z], 0.02 + 0.4 * abs(i / N * 2 - 1), 0.02 + 0.045 * j / (rows.length - 1)); else add([c.x, c.y, c.z], 0.75, 0.04, j === 0 ? deep : sin(w) - cos(w) > 0.9 && j === 2 ? lit : j < 2 ? deep.clone().lerp(stone, 0.6) : stone); } }); net(first, N, rows.length - 1);
     };
     dome([[1.45, 0], [1.4, 0.3], [1.18, 0.42], [0.98, 0.2]], true); dome([[1, 0.15], [0.93, 0.42], [0.62, 0.68], [0, 0.78]], false);
   }
-  const g = onHead(m, 1, pos, uv, index); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(tint), 3));
+  const g = onHead(m, size, pos, uv, index); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(tint), 3));
   const N = g.getAttribute('normal'); for (let r = 0; r <= R; r++) { const a = out + r * (S + 1), b = a + S; p.fromBufferAttribute(N, a).add(q.fromBufferAttribute(N, b)).normalize(); N.setXYZ(a, p.x, p.y, p.z); N.setXYZ(b, p.x, p.y, p.z); } // (no crease up the back, where it meets itself)
   return g;
 }
@@ -209,13 +209,13 @@ export function hatted(f: Figure, hat: string) {
   f.body.traverse(o => { // (his hair is pressed in under its band)
     const h = o as THREE.SkinnedMesh; if (!h.isSkinnedMesh || /^(Face|Hat|Beard)$/.test(h.name) || !/_Head/.test(h.name + (h.parent?.name ?? '')) || headOf(h) < 0 || h.geometry.userData.pressed) return; // (a head put back as it was by dressing him again is pressed again)
     const P = h.geometry.getAttribute('position'), by = toHead(h), back = by.clone().invert(), v = new THREE.Vector3(), to = new Float32Array(P.count * 3);
-    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(by); const k = ease(v.y, 0.42, 0.52); const r = ((abs(v.x) / 0.355) ** 2.5 + (abs(v.z - 0.02) / 0.42) ** 2.5) ** 0.4, on = mix(1, min(1, 0.84 / r), k); v.set(v.x * on, min(v.y, 0.56), 0.02 + (v.z - 0.02) * on).applyMatrix4(back).toArray(to, i * 3); }
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(by); const k = ease(v.y, 0.42, 0.52); const r = ((abs(v.x) / 0.355) ** 2.5 + (abs(v.z - 0.02) / 0.42) ** 2.5) ** 0.4, on = mix(1, min(1, 0.84 / r), k); (v.z < -0.43 ? v.set(0, 0.5, 0) /* (a tail of hair) */ : v.set(v.x * on, min(v.y, 0.56), 0.02 + (v.z - 0.02) * on)).applyMatrix4(back).toArray(to, i * 3); }
     h.geometry = h.geometry.clone(); h.geometry.setAttribute('position', new THREE.BufferAttribute(to, 3)); h.geometry.userData = { ...h.geometry.userData, pressed: true }; // (a copy's are the same as its own until then)
   });
   if (f.body.getObjectByName('Hat')) return;
   const [shape, main, trim] = hat.split(' '), h: Hat = HATS[shape as keyof typeof HATS]; let map = cloths.get(hat);
   if (!map) { const p = new Brush(); h.paint(p, `#${main}`, `#${trim}`); p.foot(`#${trim}`); map = new THREE.CanvasTexture(p.canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; cloths.set(hat, map); }
-  const g = shaped(m, h, `#${main}`), n = g.getAttribute('position').count, mat = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.75, side: THREE.DoubleSide }); mat.name = 'hat_cloth';
+  const g = shaped(m, h, `#${main}`, /orc/.test(f.key) ? 0.9 : 1), n = g.getAttribute('position').count, mat = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.75, side: THREE.DoubleSide }); mat.name = 'hat_cloth';
   const y = m.geometry.getAttribute('paintY'); // (put on a figure already painted: the grain by the face's own place, as a beard's)
   if (y) { g.setAttribute('paintY', new THREE.BufferAttribute(new Float32Array(n).fill(y.getX(Math.floor(y.count * 0.7))), 1)); g.setAttribute('paintP', g.getAttribute('position').clone()); mat.userData.fig = true; keepPaint(mat); }
   f.materials.push(mat);
