@@ -52,12 +52,12 @@ function deckAt(t: Terrain, x: number, z: number): [number, number] {
   }
   return [0, 0];
 }
-/** The two bridges nearest you, for the shaders (no more are ever in view): where each is and which way it runs; half its length, its width, rise and ramp; how far it hangs, and 1 (0: no bridge). */
+/** The two bridges nearest you, for the shaders (no more are ever in view): where each is and which way it runs; half its length, its width, rise and ramp; how far it hangs, and 1 (-1: a pier, 0: no bridge). */
 const DECKS = { a: { value: [new THREE.Vector4(), new THREE.Vector4()] }, b: { value: [new THREE.Vector4(1, 0, 0, 1), new THREE.Vector4(1, 0, 0, 1)] }, c: { value: [new THREE.Vector2(), new THREE.Vector2()] } };
 /** Which bridges those are now. */
 export function decksNear(x: number, z: number) {
   const near = T && T.bridges.length > 2 ? [...T.bridges].sort((p, q) => Math.hypot(p.x - x, p.z - z) - Math.hypot(q.x - x, q.z - z)) : T?.bridges ?? [];
-  for (let k = 0; k < 2; k++) { const b = near[k]; DECKS.c.value[k].set(b?.sag ?? 0, b ? 1 : 0); if (b) { DECKS.a.value[k].set(b.x, b.z, b.dx, b.dz); DECKS.b.value[k].set(b.long / 2, b.wide, b.rise, b.ramp); } }
+  for (let k = 0; k < 2; k++) { const b = near[k]; DECKS.c.value[k].set(b?.sag ?? 0, b ? b.pier ? -1 : 1 : 0); if (b) { DECKS.a.value[k].set(b.x, b.z, b.dx, b.dz); DECKS.b.value[k].set(b.long / 2, b.wide, b.rise, b.ramp); } }
 }
 /** For a material that keeps under the bridges, or is one: lifted by the hills alone. */
 export const NO_DECK = { NO_DECK: 1 };
@@ -167,8 +167,8 @@ uniform vec4 deckA[2], deckB[2];
 uniform vec2 deckC[2];
 float deckH(vec2 q, vec4 a, vec4 b, vec2 c) {
   vec2 d = q - a.xy; float t = dot(d, a.zw), out1 = abs(d.x * a.w - d.y * a.z) - b.y;
-  float u = clamp(t / (b.x * 2.0) + 0.5, 0.0, 1.0), e = min(1.0, min(u, 1.0 - u) / b.w), k = 4.0 * u * (1.0 - u);
-  return c.y * step(abs(t), b.x) * (1.0 - smoothstep(${f(DECK.full)}, ${f(DECK.none)}, out1)) * (b.z * e * (2.0 - e) - c.x * k * k);
+  float u = clamp(t / (b.x * 2.0) + 0.5, 0.0, 1.0), e = min(1.0, (c.y < 0.0 ? u : min(u, 1.0 - u)) / b.w), k = 4.0 * u * (1.0 - u);
+  return abs(c.y) * step(abs(t), b.x) * (1.0 - smoothstep(${f(DECK.full)}, ${f(DECK.none)}, out1)) * (b.z * e * (2.0 - e) - c.x * k * k);
 }
 #endif
 float terrainH(vec2 q) {

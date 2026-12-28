@@ -207,6 +207,7 @@ describe('a run', () => {
     // Two zones' quests held: the board last taken from, unless one of the other's is done; from its settlement, the city.
     const o = structuredClone(s); for (const g of o.givers) g.status = 'taken'; o.givers.push(...o.givers.map(g => ({ ...g, where: 'westfall' as const, status: 'taken' as const }))); o.took = 'plains'; expect(homeOf(o)).toBe('plains'); o.took = 'westfall'; expect(homeOf(o)).toBe('westfall');
     for (const g of o.givers) if (g.where === 'plains') { g.status = 'done'; break; } expect(homeOf(o)).toBe('plains');
+    s.camps = []; s.enemies = []; // (no one there to break the cast)
     const back = cast(s); expect(hereKind(back)).toBe('plains'); expect(hereKind(cast(back))).toBe('town');
     for (const g of s.givers) g.status = 'done';
     s.worldSeed = seedOf('westfall'); expect(homeOf(s)).toBe('plains'); s.worldSeed = seedOf('cave'); expect(homeOf(s)).toBe('town'); // (from a dungeon it's always the capital)

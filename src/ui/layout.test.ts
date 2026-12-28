@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PROCS, procRow, ARC_IDS, ARCHER_ARC, ARCHER_POPUPS, CLUSTER, FAN, POPUPS, REACH, SLOTS, SLOT_SIZE, STRIKE, STYLE_BTN, fan, PAD, PAD_PHONE, EDGE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './layout';
+import { PROCS, CORNER, CLUSTER_AT, procSpots, ARC_IDS, ARCHER_ARC, ARCHER_POPUPS, CLUSTER, FAN, POPUPS, REACH, SLOTS, SLOT_SIZE, STRIKE, STYLE_BTN, fan, PAD, PAD_PHONE, EDGE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './layout';
 import { ABILITY_IDS, ARCHER_IDS } from '../engine/tuning';
 
 describe('tablet joystick', () => {
@@ -73,12 +73,23 @@ describe('the padding round the screen', () => {
 });
 
 describe('the pop-ups', () => {
-  it('fit between his frame and his target\'s, big enough to tap', () => {
-    for (const w of [360, 393, 412, 450, 571]) {
-      const { size, across } = procRow(w), wide = across * size + (across - 1) * PROCS.gap + 2 * PROCS.rim;
-      expect(size).toBeGreaterThanOrEqual(44);
-      expect(wide).toBeLessThanOrEqual(w - 2 * PROCS.frame);
+  const own = REACH(PROCS.size), FRAME = EDGE.pad + 122; // (each frame reaches this far in from its side)
+  const corners = { none: Object.values(CORNER), joystick: Object.values(padArc(PAD_PHONE)), arrows: (({ hearth, autorun, bagbtn }) => [hearth, autorun, bagbtn])(arrowSpots()) };
+  it('sit clear of the cluster, the other corner\'s buttons and each other, on screen', () => {
+    for (const w of [360, 393, 412, 450, 571]) for (const [how, others] of Object.entries(corners)) {
+      const spots = procSpots(w, others), left = w - CLUSTER_AT.right - CLUSTER.w;
+      expect(spots).toHaveLength(4);
+      for (const [i, p] of spots.entries()) {
+        expect(left + p.x, `${w} ${how} ${i}`).toBeGreaterThanOrEqual(own); expect(left + p.x).toBeLessThanOrEqual(w - own);
+        for (const q of Object.values(SLOTS)) expect(Math.hypot(p.x - q.x, p.y - q.y)).toBeGreaterThanOrEqual(own + REACH(SLOT_SIZE) + 4);
+        for (const o of others) expect(Math.hypot(left + p.x - o.x, CLUSTER_AT.bottom + p.y - o.y), `${w} ${how} ${i}`).toBeGreaterThanOrEqual(own + 26);
+        for (const q of spots.slice(i + 1)) expect(Math.hypot(p.x - q.x, p.y - q.y)).toBeGreaterThanOrEqual(2 * own + PROCS.apart - 2);
+      }
+      expect(w - left - spots[1].x - own, 'his target\'s frame').toBeGreaterThanOrEqual(FRAME);
     }
-    expect(procRow(393).across).toBe(2);
+  });
+  it('all three a class has are on one arc round the big button on Steve\'s phone', () => {
+    const r = procSpots(393, corners.none).slice(0, 3).map(p => Math.hypot(p.x - STRIKE.x, p.y - STRIKE.y));
+    expect(Math.max(...r) - Math.min(...r)).toBeLessThan(2);
   });
 });

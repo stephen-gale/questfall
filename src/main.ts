@@ -60,7 +60,7 @@ import { matsLine, professionsScreen, readyCount } from './ui/professions';
 import { loadStore, takeIn } from './ui/materials';
 import { disenchant, type MatId, type Mats } from './engine/professions';
 import { gatherSpots } from './engine/gather';
-import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR, PROCS, procRow, SLOT_SIZE, STRIKE, REACH, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
+import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR, PROCS, CORNER, procSpots, SLOT_SIZE, STRIKE, REACH, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigsOf, hallOf, popsOf, slotSkillsOf } from './ui/classes';
 import { hintDue, keepHints, loadHints, runOn, type HintId, type Straight } from './ui/hints';
 import { SLOTS_HELD, loadoutOf, setFor, withSkill, type Loadout } from './ui/loadout';
@@ -166,7 +166,7 @@ const SIDE = homeSide(PLAYS.race), ROAD = roadOf(SIDE), side = () => SIDE, hall 
 const MY_IDS: readonly AbilityId[] = CLASS_ABILITIES[CLS], BIGS: readonly AbilityId[] = bigsOf(CLS);
 /** The one on the big button now (its loadout's: src/ui/loadout.ts). */
 let BIG: AbilityId = BIGS[0];
-// (the newer classes' buttons are made here, not in index.html: their arc in the cluster, their two pop-ups under the hero)
+// (the newer classes' buttons are made here, not in index.html: their arc in the cluster, their pop-ups in the second arc)
 for (const id of MY_IDS) if (!BIGS.includes(id) && !document.getElementById(`b-${id}`)) {
   const b = document.createElement('button'), pop = popsOf(CLS).includes(id);
   b.id = `b-${id}`; b.className = `btn ab${pop ? ' pop hidden' : ''}`; b.innerHTML = '<b class="cd"></b>';
@@ -284,11 +284,24 @@ function placeArc(known: AbilityId[], heroicBig = false) {
 // A new move's (or rank's) glow fades by itself; then it's an ordinary button again.
 document.addEventListener('animationend', e => { if (e.animationName === 'newfade') (e.target as HTMLElement).classList.remove('fresh', 'rankup'); });
 setTimeout(() => $('buttons').classList.add('anim'), 2500); // (no gliding as the game first lays them out)
+/** The pop-ups' places in the second arc: each move always comes up in its own, and Loot takes the first that's free. */
+let procAt: { x: number; y: number }[] = [], cornerBtns: { x: number; y: number }[] = Object.values(CORNER), lootAt = -1;
+function placeProcs() {
+  procAt = procSpots(innerWidth, cornerBtns, MY_POPS.length + 1); lootAt = -1;
+  procs.style.setProperty('--pop', `${PROCS.size}px`);
+  MY_POPS.forEach((id, i) => at(abilityBtn[id], procAt[i].x, procAt[i].y));
+}
+/** Loot's: it stays put unless a move comes up where it is. */
+function placeLoot(btn: HTMLElement) {
+  const free = (i: number) => i >= MY_POPS.length || abilityBtn[MY_POPS[i]].classList.contains('hidden');
+  if (lootAt >= 0 && free(lootAt)) return;
+  lootAt = procAt.findIndex((_, i) => free(i)); at(btn, procAt[lootAt].x, procAt[lootAt].y);
+}
 function placeButtons() {
   document.body.classList.toggle('lefty', lefty()); arcKey = '';
   at(bStrike, STRIKE.x, STRIKE.y); at(furyEl, STRIKE.x, STRIKE.y);
   placeArc([...MY_ARC]);
-  procs.style.gap = `${PROCS.gap}px`;
+  placeProcs();
   at(bStyle, STYLE_BTN.x, STYLE_BTN.y);
 }
 placeButtons();
@@ -485,9 +498,9 @@ async function start() {
     stormstrike: 'Lightning Bolt increases all damage your target takes', searing: 'Summons a totem that attacks your target', earthbind: 'Summons a totem that slows the attacks of nearby enemies',
     earthshock: 'Deals Nature damage. Usable after a critical strike', elemastery: 'Deals heavy damage and always crits. Usable on enemies under 20% health',
     // The Druid's
-    pounce: 'Leaps to an enemy and stuns it. Generates Rage or Energy', claw: 'Strikes instantly for heavy damage', swipe: 'Strikes up to four enemies, or six in Bear Form', rake: 'Makes your target bleed',
+    pounce: 'Leaps to an enemy and stuns it. Generates Rage or Focus', claw: 'Strikes instantly for heavy damage', swipe: 'Strikes up to four enemies, or six in Bear Form', rake: 'Makes your target bleed',
     faeriefire: 'Claw increases the damage your target takes', shred: 'Deals heavy damage. Usable after a dodge or parry', roar: 'Damages and slows all nearby enemies', bite: 'Deals heavy damage. Usable on enemies under 20% health',
-    cat: 'Allows you to fight in Cat Form, using Energy',
+    cat: 'Allows you to fight in Cat Form, using Focus',
   };
   /** The styles, slot and demons bought at the trainer (Steve 2026-12-21). */
   const sk = () => profile.skills ?? [];
@@ -510,7 +523,7 @@ async function start() {
   };
   /** Hold a button: its tooltip, as WoW's (Steve): the icon and name, what it costs, its range, cast and cooldown, and
    *  what it does (the learned card's line, then its numbers as they stand with your talents). */
-  const RES = { rage: 'Rage', focus: 'Focus', mana: 'Mana', energy: 'Energy', dread: 'Runic Power' } as const;
+  const RES = { rage: 'Rage', focus: 'Focus', mana: 'Mana', dread: 'Runic Power' } as const;
   const pc = (x: number) => `${Math.round(x * 100)}%`;
   const secs = (x: number) => `${+x.toFixed(1)}`;
   /** How many times over what a move leaves on an enemy builds up (Steve 2026-12-27: a badge on its tooltip), 1 if it doesn't: each class's Sunder Armor or Hunter's Mark, and the move that lays it once that's learnt. */
@@ -743,6 +756,7 @@ async function start() {
     }
     arcTop = placed ? Math.max(...Object.values(arc).map(c => c.y)) + 27 : 0;
     feed.style.bottom = placed ? bottom(arcTop + 18) : '';
+    cornerBtns = Object.values(placed ? arc : CORNER); placeProcs();
   };
   addEventListener('resize', fitPad); fitPad();
   controls.onFirstTouch = unlockAudio;
@@ -1328,7 +1342,7 @@ async function start() {
     bagBtn.classList.toggle('full', free <= 0); bagBtn.classList.toggle('low', free > 0 && free <= BAG.low);
   };
   bagBtn.innerHTML = '<i></i><b></b>';
-  procs.append(lootBtn); // (in the pop-ups' row, after Overpower and Execute: all three in a row when they're up)
+  procs.append(lootBtn); // (in the pop-ups' arc: placeLoot)
   lootBtn.addEventListener('click', () => { if (!paused && state.phase === 'fight') pendingLoot = true; });
   deathBox.addEventListener('click', e => { if (!(e.target as HTMLElement).closest('button') || paused) return; if (state.phase === 'dead') pendingRelease = true; else if (canRevive(state)) pendingRevive = true; });
   holdTip(hearthBtn, hearthTip, () => { if (!paused && state.phase === 'fight') { pendingHearth = true; controls.setAutoRun(false); } });
@@ -3026,9 +3040,9 @@ async function start() {
   let mapAt = 0; const MAP_EVERY = 66; // (ms between paintings of the minimap: 15 a second)
   // Where the buttons' foot is, less how tall his frame is (px): asked of the page only when either has changed size (and
   // twice a second, should anything else have moved them), not every frame, which laid the whole page out each time.
-  let foot = 0, framesTall = 0, footAt = -1e9;
+  let foot = 0, footAt = -1e9;
   const footSeen = new ResizeObserver(() => { footAt = -1e9; }); footSeen.observe(buttonsEl); footSeen.observe(frames); addEventListener('resize', () => { footAt = -1e9; });
-  const framesFoot = () => { const t = performance.now(); if (t - footAt > 500) { footAt = t; framesTall = frames.offsetHeight; foot = buttonsEl.getBoundingClientRect().bottom - framesTall; } return foot; };
+  const framesFoot = () => { const t = performance.now(); if (t - footAt > 500) { footAt = t; foot = buttonsEl.getBoundingClientRect().bottom - frames.offsetHeight; } return foot; };
   const frame = (now: number) => { if (!crashed) try { play(now); } catch (err) { crash(err); } };
   const play = (now: number) => {
     // The frame-rate cap (Settings → Graphics): skip screen refreshes until a frame's worth of time has gone by.
@@ -3318,7 +3332,7 @@ async function start() {
       b.classList.toggle('cooling', own); b.classList.toggle('pausing', !own && gcd > 0);
       b.classList.toggle('next', p.press?.id === id); // (pressed during it: goes off as it ends)
       // Lit only with the rage and an enemy in range. Else (Steve 2026-12-18): grey with nothing in range; red when what
-      // you're targeting is in range but you're short of rage (energy, mana).
+      // you're targeting is in range but you're short of rage (Focus, Mana).
       const inRange = inRangeFor(state, id), short = p.rage < m0.cost(id);
       b.classList.toggle('short', inRange && short && !!tgt);
       b.classList.toggle('poor', !inRange || (short && !tgt));
@@ -3328,21 +3342,15 @@ async function start() {
     document.body.classList.toggle('fighting', p.auto && !!tgt && state.phase === 'fight'); // (and a glow round the screen's edge)
     rageFill.style.width = `${p.rage / m0.rageMax * 100}%`;
     rageFill.parentElement!.classList.toggle('hidden', !m0.knows(MY_IDS[0])); // (no rage shown until he has something to spend it on)
-    const bar = barOf(CLS, state.style); // (the Hunter's and Rogue's Focus orange, the casters' and Paladin's Mana blue, the cat's Energy yellow)
-    for (const k of ['focus', 'mana', 'energy', 'dread'] as const) rageFill.parentElement!.classList.toggle(k, bar === k);
+    const bar = barOf(CLS, state.style); // (Focus orange, Mana blue)
+    for (const k of ['focus', 'mana', 'dread'] as const) rageFill.parentElement!.classList.toggle(k, bar === k);
     // Health and rage over his head.
     // (his frame and his target's: just above the ability fan's top button, Steve 2026-12-20)
     const oh = view.overHead(), clear = framesFoot() - Math.max(fanTop, arcTop) - FRAMES_CLEAR; // (and over the joystick's arc on a tablet)
     frames.style.transform = `translateY(${Math.round(clear)}px)`;
     castbar.style.transform = `translate(${Math.round(oh.x - 70)}px, ${Math.round(oh.y - 30)}px)`; // (over his head)
     drawTarget(tgt); drawDebuffPops(); drawPlates(tgt); drawLootNames(realDt);
-    // Overpower and the other pop-ups between his frame and his target's, their feet level (Steve 2026-12-25: "lower").
-    const wide = view.box.clientWidth;
-    if (procs.dataset.w !== String(wide)) {
-      procs.dataset.w = String(wide); const { size, across } = procRow(wide);
-      procs.style.setProperty('--pop', `${size}px`); procs.style.maxWidth = `${across * (size + PROCS.gap) - PROCS.gap}px`;
-    }
-    procs.style.transform = `translate(calc(${Math.round(wide / 2)}px - 50%), calc(${Math.round(clear + framesTall - PROCS.lift)}px - 100%))`;
+    placeLoot(lootBtn);
     // The style button: once there's a second style to switch to; it shows the style in use.
     const styles = stylesOf(state.kit, state.level, state.skills);
     bStyle.classList.add('hidden'); void styles; // (no style button in the game view: styles are picked on the Character screen)

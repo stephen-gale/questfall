@@ -48,5 +48,7 @@ models' script (`scripts/blender/lm_bridges.py`) alike, so change it there and b
 
 **Already landmarks:** Thandol Span, the Moon Bridge, Elrendar Crossing, Central Bridge, Gyro-Plank Bridge.
 
+**Docks** are laid the same way: `docs/docks.md`.
+
 **Left out:** where our plan has no far bank or no road over (Westfall to Duskwood, Duskwood's west, Durotar's west, a crossing in the Swamp of Sorrows and one in Zangarmarsh, Andorhal's south-west); streams we don't have (Feralas, Kharanos, Azshara);
 and bridges over gorges, which our land hasn't (Freewind Post, Sylvanaar, Netherstorm, Shadowmoon Valley, Wyrmskull Bridge, Arriga Footbridge).

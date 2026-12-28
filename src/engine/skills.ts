@@ -113,7 +113,7 @@ export const SKILLS = table({
   rip: { name: 'Rip', level: 16, rage: 15, aim: 'target', dot: { ticks: 5, every: 1, damage: 0.55 }, line: 'Makes your target bleed. Can be used alongside Rake' },
   frenziedregeneration: { name: 'Frenzied Regeneration', level: 20, rage: 25, aim: 'self', heal: 0.22, cooldown: 8, line: 'Restores health' },
   thrash: { name: 'Thrash', level: 28, rage: 25, aim: 'self', radius: 4.5, damage: 1.2, dot: { ticks: 3, every: 1, damage: 0.3 }, cooldown: 6, line: 'Damages all nearby enemies and makes them bleed' },
-  wildcharge: { name: 'Wild Charge', level: 36, rage: -GIVES, aim: 'target', range: 12, move: 'leap', damage: 1.3, slow: 5, cooldown: 5, charges: 2, line: 'Leaps to an enemy, damaging and slowing it. Generates Rage or Energy' },
+  wildcharge: { name: 'Wild Charge', level: 36, rage: -GIVES, aim: 'target', range: 12, move: 'leap', damage: 1.3, slow: 5, cooldown: 5, charges: 2, line: 'Leaps to an enemy, damaging and slowing it. Generates Rage or Focus' },
   savageroar: { name: 'Savage Roar', level: 44, rage: 20, aim: 'self', next: { n: 14, bonus: 0.8 }, cooldown: 12, line: 'Increases the damage of your next auto attacks' },
   berserk: { name: 'Berserk', level: 50, rage: 40, aim: 'self', cooldown: 20, ground: { ticks: 8, every: 0.4, radius: 5, damage: 1, follow: true }, line: 'Strikes all nearby enemies repeatedly as you move' },
   // The Death Knight's.
