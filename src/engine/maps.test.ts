@@ -189,7 +189,7 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
       const near = a.map(c => Math.min(...a.filter(o => o !== c).map(o => Math.hypot(o.x - c.x, o.z - c.z))));
       expect(near.filter(n => n >= SPREAD.gap * 0.5).length).toBeGreaterThanOrEqual(a.length * (k === 'cove' || BY_WATER.includes(a[0].enemies[0]) ? 0.5 : 0.6)); // (the shore is tight)
     }
-    const of = m.pockets.map(p => p[0]), kin = new Set([...of, ...VARIANTS.filter(v => [...v.kinds, ...v.lead ?? []].some(e => of.includes(e))).flatMap(v => [...v.kinds, ...v.lead ?? []]), ...(of.includes('goblin') ? ['shredder'] : [])]);
+    const of = [...m.pockets, ...(m.bands ?? [])].map(p => p[0]), kin = new Set([...of, ...VARIANTS.filter(v => [...v.kinds, ...v.lead ?? []].some(e => of.includes(e))).flatMap(v => [...v.kinds, ...v.lead ?? []]), ...(of.includes('goblin') ? ['shredder'] : [])]);
     for (const e of new Set(z.camps.filter(x => !x.boss && !x.held).flatMap(x => x.enemies))) expect(kin.has(e), e).toBe(true);
   });
   test('its boss waits in his lair, far off, with two of his toughest', () => {
@@ -255,7 +255,7 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     // (The cove's sea folk aside: their spots are moved out into the shallows as it's laid out, `coveDressing`.)
     // (Nor an area moved whole, its own spots cut off: layMap.)
     const cut = (area: number) => m.pockets[area][3].every(([hx, hy]) => !d.open.has(`${hx + d.box.cx0},${hy + d.box.cz0}`));
-    for (const c of z.camps) if (c.area !== undefined && !c.held && !c.boss && !cut(c.area) && !(m.look === 'cove' && ['tentacle', 'naga', 'waterelemental'].includes(m.pockets[c.area][0]))) expect(rounds[c.area].some(h => (h.far.get(key(c)) ?? Infinity) <= Math.hypot(h.x - c.x, h.z - c.z) * SPREAD.round + 2 * CELL), `${c.enemies[0]} ${Math.round(c.x)},${Math.round(c.z)}`).toBe(true);
+    for (const c of z.camps) if (c.area !== undefined && c.area < m.pockets.length && !c.boss && !cut(c.area) && !(m.look === 'cove' && ['tentacle', 'naga', 'waterelemental'].includes(m.pockets[c.area][0]))) expect(rounds[c.area].some(h => (h.far.get(key(c)) ?? Infinity) <= Math.hypot(h.x - c.x, h.z - c.z) * SPREAD.round + 2 * CELL), `${c.enemies[0]} ${Math.round(c.x)},${Math.round(c.z)}`).toBe(true);
   });
   test('no farm field on a road or the verge it spills over (Steve, 2026-12-27)', () => {
     for (const [c, props] of z.siteCells) if (props.some(p => p.kind.startsWith('lm_field_'))) {

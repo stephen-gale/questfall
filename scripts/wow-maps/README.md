@@ -21,10 +21,12 @@ To change a zone by hand, edit the tables here and run the steps from `build2.py
 | `redun.py` | lays out the dungeons again from those and puts them into the game's data: `python3 trace.py && python3 redun.py [zone ...]` (`--check` only compares; `WOW_SET=raids`, `outland`, `northrend` for theirs) |
 | `remark.py` | `dungeons.txt`'s set pieces and hall styles put straight into `data.ts`, without the source maps (a `~` before a style: built halls on ragged ground) |
 | `reswap.py` | `swap.py`'s new rows put straight into the packed maps, without the source maps |
+| `groups.py`, `events.py` | every group of mobs WoW has out in each zone against ours -> `groups.txt` (`outland/`, `northrend/`, `newlands/` too): `=` ours has it, `+` a small camp to add, `-` left out. `build2.py` keeps only each zone's biggest crowds; this is what finds the rest (`groups.test.ts`) |
+| `camps.py` | `groups.txt`'s small camps put into the maps as their `bands`, without the source maps; run it after `pack.py`, which leaves them out |
 | `draw.py` | the annotated plans |
 | `pack.py` | `data.ts` (its `SWAP`: pockets whose mob is set by hand) |
 
-    cd scripts/wow-maps && python3 build2.py && python3 draw.py && python3 dun.py && python3 pack.py
+    cd scripts/wow-maps && python3 build2.py && python3 draw.py && python3 dun.py && python3 pack.py && python3 camps.py
     python3 view.py <zone>     # look at one
 
 Then `npx vitest run src/engine/maps.test.ts`, and look at it in the game.
