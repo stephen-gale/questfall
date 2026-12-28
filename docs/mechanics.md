@@ -3636,22 +3636,39 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Grand Warlock Alythess, Lady Sacrolash (Sunwell Plateau) | Archon's Gavel (one-handed mace), Golden Bow of Quel'Thalas (bow), Shiv of Exsanguination (dagger), Grip of Mannoroth (fist weapon) |
 | M'uru, Entropius (Sunwell Plateau) | Aegis of Angelic Fortune (shield), Muramasa (one-handed sword) |
 | Kil'jaeden (Sunwell Plateau) | Apolyon, the Soul-Render (two-handed sword), Crux of the Apocalypse (dagger), Golden Staff of the Sin'dorei (staff), Hammer of Sanctification (one-handed mace), Sunflare (dagger), Hand of the Deceiver (fist weapon) |
-| Ingvar the Plunderer (Utgarde Keep) | Ingvar's Monolithic Cleaver (two-handed axe), Enraged Feral Staff (staff), Wand of the San'layn (wand), Dagger of Betrayal (dagger), Arm Blade of Augelmir (fist weapon) |
-| Keristrasza (The Nexus) | Glacier Sharpened Vileblade (dagger), War Mace of Unrequited Love (one-handed mace), Bulwark of the Noble Protector (shield), Drakonid Arm Blade (fist weapon) |
-| Anub'arak (Azjol-Nerub) | Rod of the Fallen Monarch (wand), Crypt Lord's Deft Blade (one-handed sword), Cobweb Machete (dagger), Life-Staff of the Web Lair (staff), The Facebreaker (fist weapon), The Spinebreaker (fist weapon), BRK-1000 (gun), Fezzik's Autocannon (gun) |
+| Prince Keleseth (Utgarde Keep) | Wand of the San'layn (wand) |
+| Skarvald the Constructor (Utgarde Keep) | Dagger of Betrayal (dagger) |
+| Dalronn the Controller (Utgarde Keep) | Arm Blade of Augelmir (fist weapon) |
+| Ingvar the Plunderer (Utgarde Keep) | Ingvar's Monolithic Cleaver (two-handed axe), Enraged Feral Staff (staff) |
+| Ormorok the Tree-Shaper (The Nexus) | Drakonid Arm Blade (fist weapon) |
+| Keristrasza (The Nexus) | Glacier Sharpened Vileblade (dagger), War Mace of Unrequited Love (one-handed mace), Bulwark of the Noble Protector (shield) |
+| Krik'thir the Gatewatcher (Azjol-Nerub) | Cobweb Machete (dagger) |
+| Hadronox (Azjol-Nerub) | Life-Staff of the Web Lair (staff) |
+| Anub'arak (Azjol-Nerub) | Rod of the Fallen Monarch (wand), Crypt Lord's Deft Blade (one-handed sword) |
 | Herald Volazj (Ahn'kahet) | Wand of Ahn'kahet (wand), Staff of Sinister Claws (staff), Titanium Compound Bow (bow), Amanitar Skullbow (crossbow) |
-| The Prophet Tharon'ja (Drak'Tharon Keep) | Tharon'ja's Aegis (shield), Mojo Masked Crusher (two-handed mace), Summoner's Stone Gavel (one-handed mace), Cursed Lich Blade (one-handed sword) |
-| Cyanigosa (The Violet Hold) | Jailer's Baton (staff), Saliva Corroded Pike (spear), Riot Shield (shield), The Key (one-handed axe), Prison Warden's Shotgun (gun) |
-| Gal'darah (Gundrak) | Witch Doctor's Wildstaff (staff), Wand of Sseratus (wand), Drakkari Hunting Bow (bow), Fist of the Deity (fist weapon) |
-| Sjonnir The Ironshaper (Halls of Stone) | The Fleshshaper (dagger), Hammer of Grief (two-handed mace) |
+| Novos the Summoner (Drak'Tharon Keep) | Summoner's Stone Gavel (one-handed mace), Cursed Lich Blade (one-handed sword) |
+| The Prophet Tharon'ja (Drak'Tharon Keep) | Tharon'ja's Aegis (shield), Mojo Masked Crusher (two-handed mace) |
+| Moragg (The Violet Hold) | Saliva Corroded Pike (spear) |
+| Xevozz (The Violet Hold) | Riot Shield (shield) |
+| Lavanthor (The Violet Hold) | The Key (one-handed axe), Prison Warden's Shotgun (gun) |
+| Cyanigosa (The Violet Hold) | Jailer's Baton (staff) |
+| Slad'ran (Gundrak) | Witch Doctor's Wildstaff (staff), Wand of Sseratus (wand) |
+| Drakkari Colossus (Gundrak) | Drakkari Hunting Bow (bow) |
+| Moorabi (Gundrak) | Fist of the Deity (fist weapon) |
+| Maiden of Grief (Halls of Stone) | Hammer of Grief (two-handed mace) |
+| Sjonnir The Ironshaper (Halls of Stone) | The Fleshshaper (dagger) |
 | Loken (Halls of Lightning) | Ancient Measuring Rod (wand), Colossal Skull-Clad Cleaver (two-handed axe), Lightning Giant Staff (staff), Projectile Activator (gun) |
-| Ley-Guardian Eregos (The Oculus) | Lifeblade of Belgaristrasz (dagger), The Interrogator (one-handed sword), Cloudstrider's Waraxe (one-handed axe) |
+| Drakos the Interrogator (The Oculus) | Lifeblade of Belgaristrasz (dagger), The Interrogator (one-handed sword) |
+| Varos Cloudstrider (The Oculus) | Cloudstrider's Waraxe (one-handed axe) |
 | Mal'Ganis (The Culling of Stratholme) | Leeka's Shield (shield), Dreadlord's Blade (two-handed sword), Royal Crest of Lordaeron (shield), Greed (fist weapon), Pierce's Pistol (gun) |
-| King Ymiron (Utgarde Pinnacle) | Trophy Gatherer (bow) |
+| Gortok Palehoof (Utgarde Pinnacle) | Trophy Gatherer (bow) |
 | The Black Knight (Trial of the Champion) | Spectral Kris (dagger), Peacekeeper Blade (one-handed sword), Aledar's Battlestar (one-handed mace), Marrowstrike (spear), True-Aim Long Rifle (gun) |
-| Devourer of Souls (The Forge of Souls) | Tower of the Mouldering Corpse (staff), Heartshiver (dagger), Seethe (one-handed sword), Lucky Old Sun (one-handed mace) |
-| Scourgelord Tyrannus (Pit of Saron) | Protector of Frigid Souls (shield), Engraved Gargoyle Femur (staff), Rimefang's Claw (one-handed sword), Surgeon's Needle (dagger), Rimebane Rifle (gun) |
-| Marwyn (Halls of Reflection) | Splintered Door of the Citadel (shield), Orca-Hunter's Harpoon (spear), Falric's Wrist-Chopper (one-handed axe), Soulsplinter (wand) |
+| Bronjahm (The Forge of Souls) | Lucky Old Sun (one-handed mace) |
+| Devourer of Souls (The Forge of Souls) | Tower of the Mouldering Corpse (staff), Heartshiver (dagger), Seethe (one-handed sword) |
+| Forgemaster Garfrost (Pit of Saron) | Surgeon's Needle (dagger) |
+| Scourgelord Tyrannus (Pit of Saron) | Protector of Frigid Souls (shield), Engraved Gargoyle Femur (staff), Rimefang's Claw (one-handed sword), Rimebane Rifle (gun) |
+| Falric (Halls of Reflection) | Falric's Wrist-Chopper (one-handed axe), Soulsplinter (wand) |
+| Marwyn (Halls of Reflection) | Splintered Door of the Citadel (shield), Orca-Hunter's Harpoon (spear) |
 | Sartharion (The Obsidian Sanctum) | Staff of Restraint (staff), Crimson Steel (fist weapon) |
 | Malygos (The Eye of Eternity) | Barricade of Eternity (shield), Greatstaff of the Nexus (staff), Hailstorm (one-handed sword), Ice Spire Scepter (one-handed mace) |
 | Flame Leviathan (Ulduar) | Firesoul (one-handed sword), Ironsoul (two-handed mace), Petrified Ivy Sprig (wand), Kinetic Ripper (fist weapon), Golden Saronite Dragon (fist weapon) |
@@ -3672,7 +3689,7 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Lord Jaraxxus (Trial of the Crusader) | Orcish Deathblade (dagger), Lionhead Slasher (one-handed axe), Death's Head Crossbow (crossbow) |
 | Gorgrim Shadowcleave (Trial of the Crusader) | Justicebringer (two-handed axe), Bastion of Purity (shield) |
 | Fjola Lightbane, Eydis Darkbane (Trial of the Crusader) | Icefall Blade (dagger), Reckoning (two-handed sword), Enlightenment (staff), The Diplomat (gun), Widebarrel Flintlock (gun) |
-| Anub'arak (Trial of the Crusader) | Archon Glaive (spear), Crusader's Glory (one-handed sword), Blackhorn Bludgeon (one-handed mace), Misery's End (one-handed mace) |
+| Anub'arak (Trial of the Crusader) | Archon Glaive (spear), Crusader's Glory (one-handed sword), Blackhorn Bludgeon (one-handed mace), Misery's End (one-handed mace), The Facebreaker (fist weapon), The Spinebreaker (fist weapon), BRK-1000 (gun), Fezzik's Autocannon (gun) |
 | Lord Marrowgar (Icecrown Citadel) | Bone Warden's Splitter (one-handed axe), Bryntroll, the Bone Arbiter (two-handed axe), Frozen Bonespike (dagger) |
 | Lady Deathwhisper (Icecrown Citadel) | Zod's Repeating Longbow (bow), Heartpierce (dagger), Nibelung (staff) |
 | High Overlord Saurfang (Icecrown Citadel) | Neverending Winter (shield), Midnight Sun (dagger) |
@@ -3955,23 +3972,33 @@ What each makes, its best (tier 6) and its name at each tier; the lower tiers ar
 
 ## Mounts
 
-69 of them (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`): 46 sold, in six kinds, and 23 rare ones found (below). Those sold are each bought once on the **Mounts** tab at any market and kept for good. The market shows only mounts you have the riding for: no Mounts tab before Apprentice Riding, no swift ones before Journeyman. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Any class or race may ride any of them.
+264 of them, every one WoW has up to Wrath of the Lich King (`src/engine/mountList.ts`, the rules in `mounts.ts`; their looks in `src/ui/mountLooks.ts` and `mounts.ts`): 99 sold and 165 rare ones found (below). **The flying ones run** (Steve 2026-12-28: "Flying mounts will use their running animation and not fly in Questfall"): dragons, gryphons, wind riders and hippogryphs gallop on their feet, wings folded or half spread; what has no legs to run on (rays, dragonhawks, Al'ar, carpets, rockets, the broom, the machines) skims a hand's breadth off the ground. Those sold are each bought once on the **Mounts** tab at any market and kept for good. The market shows only mounts you have the riding for: no Mounts tab before Apprentice Riding, no swift ones before Journeyman. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Any class or race may ride any of them.
 
 | | Needs | A mount costs | Speed |
 |---|---|---|---|
-| **Ordinary** (28) | Apprentice Riding: level 40, 2 gold | 50 silver | +60% |
-| **Swift** (18) | Journeyman Riding: level 60, 8 gold | 2 gold | +100% |
+| **Ordinary** (49) | Apprentice Riding: level 40, 2 gold | 50 silver | +60% |
+| **Swift** (50) | Journeyman Riding: level 60, 8 gold | 2 gold | +100% |
 
 | Kind | Ordinary | Swift |
 |---|---|---|
-| Horse | Brown Horse, Chestnut Mare, Black Stallion, Palomino, Pinto, White Stallion | Brown Steed, Palomino, White Steed |
-| Ram | White, Grey, Brown, Black, Frost | White, Grey, Brown |
-| Sabre | Striped Nightsaber, Spotted Frostsaber, Striped Frostsaber, Bengal Tiger | Frostsabre, Mistsabre, Stormsabre |
-| Mechanostrider | Red, Blue, Green, Unpainted | Green, White, Yellow |
-| Wolf | Timber, Dire, Brown, Black, Arctic | Timber, Brown, Grey |
-| Raptor | Violet, Emerald, Mottled Red, Turquoise | Blue, Olive, Orange |
+| Horse | Brown Horse, Chestnut Mare, Black Stallion, Palomino, Pinto, White Stallion | Swift Brown Steed, Swift Palomino, Swift White Steed |
+| Ram | White Ram, Gray Ram, Brown Ram, Black Ram, Frost Ram | Swift White Ram, Swift Gray Ram, Swift Brown Ram |
+| Sabre | Striped Nightsaber, Spotted Frostsaber, Striped Frostsaber, Bengal Tiger, Striped Dawnsaber | Swift Frostsaber, Swift Mistsaber, Swift Stormsaber, Ancient Frostsaber, Nightsaber |
+| Mechanostrider | Red Mechanostrider, Blue Mechanostrider, Green Mechanostrider, Unpainted Mechanostrider | Swift Green Mechanostrider, Swift White Mechanostrider, Swift Yellow Mechanostrider, Icy Blue Mechanostrider Mod A, White Mechanostrider Mod B |
+| Wolf | Timber Wolf, Dire Wolf, Brown Wolf, Black Wolf, Arctic Wolf | Swift Timber Wolf, Swift Brown Wolf, Swift Gray Wolf, Red Wolf |
+| Raptor | Violet Raptor, Emerald Raptor, Mottled Red Raptor, Turquoise Raptor | Swift Blue Raptor, Swift Olive Raptor, Swift Orange Raptor, Ivory Raptor |
+| Skeletal Horse | Red Skeletal Horse, Blue Skeletal Horse, Brown Skeletal Horse, Black Skeletal Horse | Green Skeletal Warhorse, Purple Skeletal Warhorse, Ochre Skeletal Warhorse |
+| Kodo | Brown Kodo, Gray Kodo, White Kodo | Great Brown Kodo, Great Gray Kodo, Great White Kodo, Green Kodo, Teal Kodo |
+| Hawkstrider | Red Hawkstrider, Blue Hawkstrider, Black Hawkstrider, Purple Hawkstrider | Swift Green Hawkstrider, Swift Purple Hawkstrider, Swift Pink Hawkstrider |
+| Elekk | Brown Elekk, Gray Elekk, Purple Elekk | Great Blue Elekk, Great Green Elekk, Great Purple Elekk |
+| Mammoth | none | Traveler's Tundra Mammoth |
+| Bear | none | Armored Brown Bear |
+| Gryphon | Golden Gryphon, Ebon Gryphon, Snowy Gryphon | Swift Blue Gryphon, Swift Red Gryphon, Swift Green Gryphon, Swift Purple Gryphon, Armored Snowy Gryphon |
+| Wind Rider | Tawny Wind Rider, Blue Wind Rider, Green Wind Rider | Swift Red Wind Rider, Swift Green Wind Rider, Swift Yellow Wind Rider, Swift Purple Wind Rider, Armored Blue Wind Rider |
 
-All vanilla's own, matched to them one by one (Steve 2026-12-23: a full census; the table and briefs are `mobs/mount_*/reference-brief.md` on the `models` branch). The swift ones stand a little taller, each kind in armour of its own:
+The first six kinds, the Tauren's kodos, the Forsaken's skeletal horses, the Blood Elves' hawkstriders, the Draenei's elekks, the gryphons, the wind riders, the Traveler's Tundra Mammoth and the Armored Brown Bear are what WoW's vendors sell for gold; whatever they ask reputation, badges, seals or honour for drops instead (below).
+
+All WoW's own, matched to them one by one (Steve 2026-12-23: a full census, and the 195 more of 2026-12-28; the tables and briefs are `mobs/mount_*/reference-brief.md` on the `models` branch). Each people's mounts wear their own armour (the great kodo's plates and horned mask, the skeletal warhorse's skirts and helm, the elekk's hood and tusk caps); of the first six kinds: The swift ones stand a little taller, each kind in armour of its own:
 
 | Kind | Ordinary | Swift |
 |---|---|---|
@@ -3982,14 +4009,16 @@ All vanilla's own, matched to them one by one (Steve 2026-12-23: a full census; 
 | Wolf | A red seat on a pelt, no bridle | An iron mask, tusks, a spiked collar, bound shins |
 | Raptor | A leather saddle, reins in a loop | A hide mask with a fan of feathers, plates down to the tail, thigh guards |
 
-**The Paladin's and the Warlock's own** (Steve 2026-12-24, as WoW): their trainer teaches riding and a mount together, for what any ability of that level costs (`MONEY.train`), Train all included. They may still buy any mount the riding is good for. Taught ones are the character's own, not shared, and don't count as rare mounts found; whoever had already paid for the riding has the mount. Every other class still finds these four as rare drops (below).
+**The Paladin's, the Warlock's and the Death Knight's own** (Steve 2026-12-24, as WoW): their trainer teaches riding and a mount together, for what any ability of that level costs (`MONEY.train`), Train all included. They may still buy any mount the riding is good for. Taught ones are the character's own, not shared, and don't count as rare mounts found; whoever had already paid for the riding has the mount. Every other class still finds them as rare drops (below), as a Blood Elf Paladin does the Humans' two.
 
 | Class | Level 40 | Level 60 |
 |---|---|---|
 | Paladin | Warhorse, 3 silver, +60% | Charger, 6 silver 50 copper, +100% |
+| Blood Elf Paladin | Thalassian Warhorse, 3 silver, +60% | Thalassian Charger, 6 silver 50 copper, +100% |
 | Warlock | Felsteed, 3 silver, +60% | Dreadsteed, 6 silver 50 copper, +100% |
+| Death Knight | none: Apprentice Riding, as anyone | Acherus Deathcharger, 6 silver 50 copper, +100% |
 
-**Rare mounts** (Steve 2026-12-23: "Have the other rare mounts to be drops from their appropriate mobs at level 60"): vanilla's that no shop sold. From level 60 every kill of the enemy named has a **0.3%** chance of each of its mounts you haven't (`RARE_MOUNT`); Baron Rivendare's is **2%**. One is yours at once and for good, never found twice by the same character, that character's alone (shared by all till 2026-12-26: `SHARED`), and can be ridden once you've the riding for its speed. Guardians' helpers and rivals drop none. Collections → Mounts lists them under Rare and says what each drops from.
+**Rare mounts** (Steve 2026-12-23: "Have the other rare mounts to be drops from their appropriate mobs at level 60"): WoW's that no vendor sells for gold: each from whoever leaves it there, or whose people ride it. From level 60 every kill of the enemy named has a **0.3%** chance of each of its mounts you haven't (`RARE_MOUNT`); a boss's is WoW's own, shown beside him (1% where WoW gives it whole for an achievement or a key). The Time-Lost Proto-Drake always leaves his in WoW, but is up once in days; ours is up far oftener, so his is 1%. One is yours at once and for good, never found twice by the same character, that character's alone (shared by all till 2026-12-26: `SHARED`), and can be ridden once you've the riding for its speed. Guardians' helpers and rivals drop none. Collections → Mounts lists them under Rare and says what each drops from.
 
 | Mount | Speed | Drops from | Where |
 |---|---|---|---|
@@ -3997,21 +4026,83 @@ All vanilla's own, matched to them one by one (Steve 2026-12-23: a full census; 
 | Swift Razzashi Raptor | +100% | raptors | Stranglethorn Vale |
 | Rivendare's Deathcharger | +100% | Baron Rivendare (2%) | Stratholme Service Entrance |
 | Winterspring Frostsaber | +100% | Frostsabers | Winterspring |
-| Blue, Red, Yellow, Green and Black Qiraji Battle Tank | +100% | silithids | Silithus |
+| Blue Qiraji Battle Tank, Red Qiraji Battle Tank, Yellow Qiraji Battle Tank, Green Qiraji Battle Tank, Black Qiraji Battle Tank | +100% | silithids | Silithus |
 | Black War Steed | +100% | Scarlet Crusade Crusaders | anywhere |
-| Black War Ram | +100% | dwarves (Ironguards, Firebinders) | anywhere |
-| Black War Tiger | +100% | night elves | anywhere |
-| Black Battlestrider | +100% | leper gnomes | anywhere |
-| Black War Wolf | +100% | orcs | anywhere |
-| Black War Raptor | +100% | trolls | anywhere |
-| Black War Kodo | +100% | tauren | anywhere |
-| Red Skeletal Warhorse | +100% | the Forsaken | anywhere |
-| Stormpike Battle Charger | +100% | dwarves | Dun Morogh |
-| Frostwolf Howler | +100% | orcs | Grizzly Hills, Wintergrasp |
+| Black War Ram | +100% | Dwarves | anywhere |
+| Black War Tiger, Swift Dawnsaber | +100% | Night Elves | anywhere |
+| Black Battlestrider, Mekgineer's Chopper, Turbo-Charged Flying Machine | +100% | Leper Gnomes | anywhere |
+| Black War Wolf | +100% | Orcs | anywhere |
+| Black War Raptor | +100% | Trolls | anywhere |
+| Black War Kodo | +100% | Tauren | anywhere |
+| Red Skeletal Warhorse, Blue Skeletal Warhorse | +100% | the Forsaken | anywhere |
+| Stormpike Battle Charger | +100% | Dwarves | Dun Morogh |
+| Frostwolf Howler | +100% | Orcs | Grizzly Hills, Wintergrasp |
 | Warhorse | +60% | Scarlet Crusade Crusaders | anywhere |
 | Charger | +100% | Scarlet Crusade Inquisitors | anywhere |
-| Felsteed | +60% | Shadow Council warlocks | anywhere |
+| Felsteed | +60% | Shadow Council Warlocks | anywhere |
 | Dreadsteed | +100% | dreadlords and felguards | anywhere |
+| Swift Warstrider, Thalassian Charger | +100% | Blood Elves | anywhere |
+| Thalassian Warhorse | +60% | Blood Elves | anywhere |
+| Black War Elekk | +100% | Draenei | anywhere |
+| Venomhide Ravasaur | +100% | ravasaurs | Un'Goro Crater |
+| Acherus Deathcharger | +100% | Death Knights | anywhere |
+| Winged Steed of the Ebon Blade | +100% | Death Knights (1%) | Icecrown |
+| Fiery Warhorse | +100% | Attumen the Huntsman (1%) | Karazhan |
+| Raven Lord | +100% | Anzu (1%) | Sethekk Halls |
+| Swift White Hawkstrider | +100% | Kael'thas Sunstrider (4%) | Magisters' Terrace |
+| Amani War Bear | +100% | Zul'jin (1%) | Zul'Aman |
+| Crimson Deathcharger, Invincible | +100% | The Lich King (1%) | Icecrown Citadel |
+| Cobalt Riding Talbuk, Silver Riding Talbuk, Tan Riding Talbuk, White Riding Talbuk, Dark Riding Talbuk, Cobalt War Talbuk, Silver War Talbuk, Tan War Talbuk, White War Talbuk, Dark War Talbuk | +100% | talbuks | Nagrand |
+| Wooly Mammoth | +100% | mammoths | anywhere |
+| Ice Mammoth, Grand Ice Mammoth | +100% | mammoths | The Storm Peaks |
+| Black War Mammoth, Black War Bear | +100% | elementals | Wintergrasp |
+| Grand Black War Mammoth | +100% | Archavon the Stone Watcher (1%) | Wintergrasp |
+| White Polar Bear | +100% | bears | The Storm Peaks |
+| Stormwind Steed, Ironforge Ram, Gnomeregan Mechanostrider, Exodar Elekk, Darnassian Nightsaber, Swift Gray Steed, Swift Violet Ram, Turbostrider, Great Red Elekk, Swift Moonsaber, Quel'dorei Steed, Swift Alliance Steed, Silver Covenant Hippogryph | +100% | Alliance champions | Trial of the Crusader |
+| Crusader's White Warhorse, Crusader's Black Warhorse | +100% | Anub'arak (1%) | Trial of the Crusader |
+| Orgrimmar Wolf, Darkspear Raptor, Thunder Bluff Kodo, Forsaken Warhorse, Silvermoon Hawkstrider, Swift Burgundy Wolf, Swift Purple Raptor, Great Golden Kodo, White Skeletal Warhorse, Swift Red Hawkstrider, Sunreaver Hawkstrider, Swift Horde Wolf, Sunreaver Dragonhawk | +100% | Horde champions | Trial of the Crusader |
+| Argent Charger, Argent Warhorse, Argent Hippogryph | +100% | the Argent Crusade | anywhere |
+| Green Riding Nether Ray, Purple Riding Nether Ray, Red Riding Nether Ray, Silver Riding Nether Ray, Blue Riding Nether Ray | +100% | nether rays | anywhere |
+| Onyx Netherwing Drake, Azure Netherwing Drake, Cobalt Netherwing Drake, Purple Netherwing Drake, Veridian Netherwing Drake, Violet Netherwing Drake | +100% | Netherwing drakes | Shadowmoon Valley |
+| Bronze Drake | +100% | Mal'Ganis (1%) | The Culling of Stratholme |
+| Azure Drake, Blue Drake | +100% | Malygos (2%) | The Eye of Eternity |
+| Red Drake, Albino Drake | +100% | drakes | Dragonblight |
+| Black Drake, Twilight Drake | +100% | Sartharion (1%) | The Obsidian Sanctum |
+| Onyxian Drake | +100% | Onyxia (1%) | Onyxia's Lair |
+| Blue Proto-Drake | +100% | King Ymiron (1%) | Utgarde Pinnacle |
+| Red Proto-Drake, Violet Proto-Drake | +100% | proto-drakes | anywhere |
+| Black Proto-Drake, Plagued Proto-Drake | +100% | Kel'Thuzad (1%) | Naxxramas |
+| Green Proto-Drake | +100% | the Oracles | Sholazar Basin |
+| Time-Lost Proto-Drake | +100% | the Time-Lost Proto-Drake (1%) | The Storm Peaks |
+| Ironbound Proto-Drake, Rusted Proto-Drake, Mimiron's Head | +100% | Yogg-Saron (1%) | Ulduar |
+| Cenarion War Hippogryph | +100% | hippogryphs | anywhere |
+| Blazing Hippogryph | +100% | Ragnaros (1%) | Molten Core |
+| Red Dragonhawk, Blue Dragonhawk, Black Dragonhawk | +100% | dragonhawks | anywhere |
+| Ashes of Al'ar | +100% | Kael'thas Sunstrider (2%) | Tempest Keep |
+| Icebound Frostbrood Vanquisher, Bloodbathed Frostbrood Vanquisher | +100% | Sindragosa (1%) | Icecrown Citadel |
+| Swift Nether Drake, Merciless Nether Drake, Vengeful Nether Drake, Brutal Nether Drake | +100% | nether drakes | anywhere |
+| Deadly Gladiator's Frost Wyrm, Furious Gladiator's Frost Wyrm, Relentless Gladiator's Frost Wyrm, Wrathful Gladiator's Frost Wyrm | +100% | frost wyrms | Icecrown |
+| Brewfest Ram, Brewfest Kodo | +60% | Dark Iron Dwarves | Blackrock Depths |
+| Swift Brewfest Ram, Great Brewfest Kodo | +100% | Dark Iron Dwarves | Blackrock Depths |
+| Magic Broom, Headless Horseman's Mount | +100% | the dead of the Scarlet Monastery | Scarlet Monastery Graveyard |
+| Big Love Rocket | +60% | the Forsaken | anywhere |
+| Spectral Tiger | +60% | tigers | anywhere |
+| Swift Spectral Tiger | +100% | tigers | anywhere |
+| Magic Rooster | +100% | tallstriders | anywhere |
+| Big Blizzard Bear, Big Battle Bear, Brown Polar Bear, Black Polar Bear | +100% | bears | anywhere |
+| X-51 Nether-Rocket | +60% | gan'arg | Netherstorm |
+| X-51 Nether-Rocket X-TREME, X-53 Touring Rocket | +100% | gan'arg | Netherstorm |
+| Celestial Steed | +100% | living constellations | anywhere |
+| Wooly White Rhino | +100% | rhinos | anywhere |
+| Swift Zhevra | +100% | zhevras | The Barrens |
+| Mechano-hog | +100% | Goblins | anywhere |
+| Flying Machine, Purple Mechanostrider, Red and Blue Mechanostrider, Fluorescent Green Mechanostrider | +60% | Leper Gnomes | anywhere |
+| Flying Carpet | +60% | Ethereals | anywhere |
+| Magnificent Flying Carpet | +100% | Ethereals | anywhere |
+| Frosty Flying Carpet | +100% | the mages of Icecrown | anywhere |
+| Sea Turtle | +60% | turtles | anywhere |
+| Primal Leopard | +60% | panthers | anywhere |
+| Tawny Sabercat, Golden Sabercat | +60% | lionesses | anywhere |
 
 The speed is the mount's, so an ordinary one is still 60% once you can ride swift ones. A character who could ride before there was a choice has the Brown Horse. The Hunter's or Warlock's pet keeps up with whichever you're on.
 
@@ -4971,6 +5062,65 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Selin Fireheart | 1150 | 24 | 1.1 s | 60 | One of Magisters' Terrace's bosses: **Fel Explosion**, **Drain Life**, **Mana Rage**. Blows can't be interrupted |
 | Vexallus | 1150 | 25 | 1.2 s | 60 | One of Magisters' Terrace's bosses: **Chain Lightning**, **Arcane Shock**, **Overload**, **Summon Pure Energy**. Blows can't be interrupted |
 | Priestess Delrissa | 1250 | 28 | 1.4 s | 60 | One of Magisters' Terrace's bosses: **Shadow Word: Pain**, **Flash Heal**, **Psychic Scream**. Blows can't be interrupted |
+| Prince Keleseth | 850 | 19 | 1.05 s | 60 | One of Utgarde Keep's bosses: **Frost Tomb**, **Shadow Bolt**, **Summon Skeletons**. Blows can't be interrupted |
+| Skarvald the Constructor | 1150 | 25 | 1.2 s | 60 | One of Utgarde Keep's bosses: **Charge**, **Stone Strike**, **Enrage**. Blows can't be interrupted |
+| Dalronn the Controller | 850 | 19 | 1.05 s | 60 | One of Utgarde Keep's bosses: **Shadow Bolt**, **Debilitate**, **Summon Skeletons**. Blows can't be interrupted |
+| Svala Sorrowgrave | 1150 | 25 | 1.2 s | 60 | One of Utgarde Pinnacle's bosses: **Call Flames**, **Sinister Strike**, **Ritual of the Sword**. Blows can't be interrupted |
+| Gortok Palehoof | 1250 | 28 | 1.4 s | 60 | One of Utgarde Pinnacle's bosses: **Arcing Smash**, **Impale**, **Withering Roar**. Blows can't be interrupted |
+| Skadi the Ruthless | 1150 | 25 | 1.2 s | 60 | One of Utgarde Pinnacle's bosses: **Whirlwind**, **Poisoned Spear**, **Crush**. Blows can't be interrupted |
+| Commander Kolurg | 1150 | 24 | 1.1 s | 60 | One of The Nexus's bosses: **Charge**, **Whirlwind**, **Frightening Shout**. Blows can't be interrupted |
+| Commander Stoutbeard | 1150 | 24 | 1.1 s | 60 | One of The Nexus's bosses: **Charge**, **Whirlwind**, **Frightening Shout**. Blows can't be interrupted |
+| Grand Magus Telestra | 850 | 19 | 1.05 s | 60 | One of The Nexus's bosses: **Firebomb**, **Ice Nova**, **Gravity Well**. Blows can't be interrupted |
+| Anomalus | 1250 | 28 | 1.4 s | 60 | One of The Nexus's bosses: **Spark**, **Charge Rifts**, **Create Rift**. Blows can't be interrupted |
+| Ormorok the Tree-Shaper | 1250 | 28 | 1.4 s | 60 | One of The Nexus's bosses: **Crystal Spikes**, **Trample**, **Frenzy**. Blows can't be interrupted |
+| Drakos the Interrogator | 1250 | 28 | 1.4 s | 60 | One of The Oculus's bosses: **Thundering Stomp**, **Unstable Sphere**, **Magic Pull**. Blows can't be interrupted |
+| Varos Cloudstrider | 1150 | 25 | 1.2 s | 60 | One of The Oculus's bosses: **Energize Cores**, **Arcane Volley**, **Amplify Magic**. Blows can't be interrupted |
+| Mage-Lord Urom | 850 | 19 | 1.05 s | 60 | One of The Oculus's bosses: **Empowered Arcane Explosion**, **Frostbomb**, **Time Bomb**. Blows can't be interrupted |
+| Krik'thir the Gatewatcher | 1150 | 25 | 1.2 s | 60 | One of Azjol-Nerub's bosses: **Mind Flay**, **Curse of Fatigue**, **Swarm**, **Frenzy**. Blows can't be interrupted |
+| Hadronox | 1300 | 26 | 1.1 s | 60 | One of Azjol-Nerub's bosses: **Acid Cloud**, **Web Grab**, **Pierce Armor**, **Leech Poison**. Blows can't be interrupted |
+| Elder Nadox | 1150 | 25 | 1.2 s | 60 | One of Ahn'kahet: The Old Kingdom's bosses: **Brood Plague**, **Berserk**, **Summon Swarmers**. Blows can't be interrupted |
+| Prince Taldaram | 850 | 19 | 1.05 s | 60 | One of Ahn'kahet: The Old Kingdom's bosses: **Conjure Flame Sphere**, **Bloodthirst**, **Embrace of the Vampyr**. Blows can't be interrupted |
+| Jedoga Shadowseeker | 850 | 19 | 1.05 s | 60 | One of Ahn'kahet: The Old Kingdom's bosses: **Cyclone Strike**, **Lightning Bolt**, **Thundershock**. Blows can't be interrupted |
+| Amanitar | 1250 | 28 | 1.4 s | 60 | One of Ahn'kahet: The Old Kingdom's bosses: **Bash**, **Venom Bolt Volley**, **Entangling Roots**. Blows can't be interrupted |
+| Trollgore | 1250 | 28 | 1.4 s | 60 | One of Drak'Tharon Keep's bosses: **Crush**, **Corpse Explode**, **Infected Wound**, **Summon Invaders**. Blows can't be interrupted |
+| Novos the Summoner | 1150 | 25 | 1.2 s | 60 | One of Drak'Tharon Keep's bosses: **Arcane Blast**, **Blizzard**, **Wrath of Misery**, **Summon Minions**. Blows can't be interrupted |
+| King Dred | 1300 | 26 | 1.1 s | 60 | One of Drak'Tharon Keep's bosses: **Grievous Bite**, **Bellowing Roar**, **Mangling Slash**, **Raptor Call**. Blows can't be interrupted |
+| Erekem | 1150 | 25 | 1.2 s | 60 | One of The Violet Hold's bosses: **Lightning Bolt**, **Chain Heal**, **Stormstrike**. Blows can't be interrupted |
+| Moragg | 1250 | 28 | 1.4 s | 60 | One of The Violet Hold's bosses: **Ray of Pain**, **Ray of Suffering**, **Optic Link**. Blows can't be interrupted |
+| Ichoron | 1150 | 25 | 1.2 s | 60 | One of The Violet Hold's bosses: **Water Bolt Volley**, **Water Blast**, **Frenzy**. Blows can't be interrupted |
+| Xevozz | 1150 | 25 | 1.2 s | 60 | One of The Violet Hold's bosses: **Arcane Barrage Volley**, **Arcane Buffet**, **Arcane Power**. Blows can't be interrupted |
+| Lavanthor | 1300 | 26 | 1.1 s | 60 | One of The Violet Hold's bosses: **Flame Breath**, **Firebolt**, **Cauterizing Flames**. Blows can't be interrupted |
+| Zuramat the Obliterator | 1250 | 28 | 1.4 s | 60 | One of The Violet Hold's bosses: **Shroud of Darkness**, **Void Shift**, **Summon Void Sentry**. Blows can't be interrupted |
+| Slad'ran | 1150 | 25 | 1.2 s | 60 | One of Gundrak's bosses: **Poison Nova**, **Venom Bolt**, **Powerful Bite**, **Summon Constrictors**. Blows can't be interrupted |
+| Drakkari Colossus | 1250 | 28 | 1.4 s | 60 | One of Gundrak's bosses: **Mighty Blow**, **Mojo Volley**, **Surge**. Blows can't be interrupted |
+| Moorabi | 1150 | 25 | 1.2 s | 60 | One of Gundrak's bosses: **Ground Tremor**, **Numbing Shout**, **Determined Stab**, **Mojo Frenzy**. Blows can't be interrupted |
+| Eck the Ferocious | 1300 | 26 | 1.1 s | 60 | One of Gundrak's bosses: **Eck Spring**, **Eck Spit**, **Eck Bite**, **Eck Berserk**. Blows can't be interrupted |
+| Krystallus | 1250 | 28 | 1.4 s | 60 | One of Halls of Stone's bosses: **Ground Slam**, **Boulder Toss**, **Ground Spike**. Blows can't be interrupted |
+| Maiden of Grief | 1250 | 28 | 1.4 s | 60 | One of Halls of Stone's bosses: **Storm of Grief**, **Shock of Sorrow**, **Pillar of Woe**. Blows can't be interrupted |
+| General Bjarngrim | 1150 | 25 | 1.2 s | 60 | One of Halls of Lightning's bosses: **Intercept**, **Whirlwind**, **Mortal Strike**. Blows can't be interrupted |
+| Volkhan | 1250 | 28 | 1.4 s | 60 | One of Halls of Lightning's bosses: **Shattering Stomp**, **Heat**, **Temper**. Blows can't be interrupted |
+| Ionar | 1150 | 25 | 1.2 s | 60 | One of Halls of Lightning's bosses: **Ball Lightning**, **Static Overload**, **Disperse**. Blows can't be interrupted |
+| Meathook | 1250 | 28 | 1.4 s | 60 | One of The Culling of Stratholme's bosses: **Disease Expulsion**, **Constricting Chains**, **Frenzy**. Blows can't be interrupted |
+| Salramm the Fleshcrafter | 850 | 19 | 1.05 s | 60 | One of The Culling of Stratholme's bosses: **Shadow Bolt**, **Explode Ghoul**, **Steal Flesh**, **Summon Ghouls**. Blows can't be interrupted |
+| Chrono-Lord Epoch | 1150 | 25 | 1.2 s | 60 | One of The Culling of Stratholme's bosses: **Wounding Strike**, **Time Warp**, **Curse of Exertion**. Blows can't be interrupted |
+| Infinite Corruptor | 1250 | 28 | 1.4 s | 60 | One of The Culling of Stratholme's bosses: **Corrupting Blight**, **Void Strike**. Blows can't be interrupted |
+| Marshal Jacob Alerius | 1150 | 24 | 1.1 s | 60 | One of Trial of the Champion's bosses: **Intercept**, **Bladestorm**, **Mortal Strike**. Blows can't be interrupted |
+| Ambrose Boltspark | 850 | 19 | 1.05 s | 60 | One of Trial of the Champion's bosses: **Fireball**, **Blast Wave**. Blows can't be interrupted |
+| Colosos | 1150 | 24 | 1.1 s | 60 | One of Trial of the Champion's bosses: **Chain Lightning**, **Healing Wave**, **Hex of Mending**. Blows can't be interrupted |
+| Jaelyne Evensong | 950 | 21 | 0.95 s | 60 | One of Trial of the Champion's bosses: **Lightning Arrows**, **Multi-Shot**. Blows can't be interrupted |
+| Lana Stouthammer | 950 | 21 | 0.95 s | 60 | One of Trial of the Champion's bosses: **Eviscerate**, **Fan of Knives**, **Poison Bottle**. Blows can't be interrupted |
+| Mokra the Skullcrusher | 1150 | 24 | 1.1 s | 60 | One of Trial of the Champion's bosses: **Intercept**, **Bladestorm**, **Mortal Strike**. Blows can't be interrupted |
+| Eressea Dawnsinger | 850 | 19 | 1.05 s | 60 | One of Trial of the Champion's bosses: **Fireball**, **Blast Wave**. Blows can't be interrupted |
+| Runok Wildmane | 1150 | 24 | 1.1 s | 60 | One of Trial of the Champion's bosses: **Chain Lightning**, **Healing Wave**, **Hex of Mending**. Blows can't be interrupted |
+| Zul'tore | 950 | 21 | 0.95 s | 60 | One of Trial of the Champion's bosses: **Lightning Arrows**, **Multi-Shot**. Blows can't be interrupted |
+| Deathstalker Visceri | 950 | 21 | 0.95 s | 60 | One of Trial of the Champion's bosses: **Eviscerate**, **Fan of Knives**, **Poison Bottle**. Blows can't be interrupted |
+| Eadric the Pure | 1150 | 24 | 1.1 s | 60 | One of Trial of the Champion's bosses: **Radiance**, **Hammer of the Righteous**, **Vengeance**. Blows can't be interrupted |
+| Argent Confessor Paletress | 850 | 19 | 1.05 s | 60 | One of Trial of the Champion's bosses: **Holy Smite**, **Holy Fire**, **Renew**, **Summon Memory**. Blows can't be interrupted |
+| Bronjahm | 1150 | 25 | 1.2 s | 60 | One of The Forge of Souls's bosses: **Magic's Bane**, **Corrupt Soul**, **Soulstorm**. Blows can't be interrupted |
+| Forgemaster Garfrost | 1250 | 28 | 1.4 s | 60 | One of Pit of Saron's bosses: **Throw Saronite**, **Permafrost**, **Chilling Wave**, **Deep Freeze**. Blows can't be interrupted |
+| Ick | 1250 | 28 | 1.4 s | 60 | One of Pit of Saron's bosses: **Mighty Kick**, **Poison Nova**, **Toxic Waste**. Blows can't be interrupted |
+| Krick | 850 | 19 | 0.85 s | 60 | One of Pit of Saron's bosses: **Shadow Bolt**, **Explosive Barrage**. Blows can't be interrupted |
+| Falric | 1150 | 25 | 1.2 s | 60 | One of Halls of Reflection's bosses: **Quivering Strike**, **Defiling Horror**, **Impending Despair**, **Hopelessness**. Blows can't be interrupted |
 | Nefarian | 2800 | 40 | 1.35 s | 60 | Blackwing Lair's guardian: **Shadow Flame**, **Bellowing Roar**, **Veil of Shadow**, **The Bone Constructs** (4 run in at 20% health). Blows can't be interrupted |
 | Onyxia | 2700 | 39 | 1.35 s | 60 | Onyxia's Lair's guardian: **Deep Breath**, **Wing Buffet**, **Bellowing Roar**, **Onyxian Whelps** (6 run in at 65%, 40% health). Blows can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |

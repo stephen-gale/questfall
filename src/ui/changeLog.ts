@@ -9,9 +9,9 @@ export const CHANGE_LOG: LogDay[] = [
     'Detailed new faces and hair for every race, rippling capes, and ability icons like WoW\'s',
     'Over 1,000 more mob camps, 58 more rare elites, WoW\'s named villains and critters',
     'Over 80 bridges, 28 docks, lifts, signposts, graveyards; a ? on the maps for hand-ins',
-    'Every boss of WoW\'s raids and first 42 dungeons: the Gunship Battle, Valithria, Wushoolay',
-    'Villains count towards a zone\'s score and achievements; last rare elites come sooner',
-    'Ragefire Chasm is Horde only, The Stockade Alliance only; new loading screens',
+    'Every boss of WoW\'s raids and dungeons, 250 of them new, and the Gunship Battle',
+    '195 more of WoW\'s mounts: kodos, hawkstriders, elekks, talbuks, dragons and machines',
+    'Villains count towards zones; Ragefire is Horde only, The Stockade Alliance only',
     'Blows given and taken fill your bar; crowd moves hit harder, classes are evened out',
   ] },
   { day: '2026-12-27', lines: [

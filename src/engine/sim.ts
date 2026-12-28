@@ -14,7 +14,7 @@ import {
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
   BOSS_CLASS,
   PROFESSIONS, TRAINER_CALL, PROC_STUN, ENRAGE, FLURRY, WOUND } from './tuning';
-import { GUARDIANS, guardianIn, movesFor } from './guardians';
+import { GUARDIANS, guardianIn, metBy, movesFor } from './guardians';
 import { DREAM, FIGHTS, FOES, foeOf, GUNSHIP, isFight, SHIPS, teamOf, WORK, type Fight, type FightId } from './encounters';
 import { ZONE_RARES, rareNamed, rareType, type ZoneRare } from './rares';
 import { rankAt, rankName, rollRival, typeOfRival } from './rivals';
@@ -3601,7 +3601,7 @@ function updateRare(s: State, z: Zone, came = false) {
  *  visit"): some never slain, its bosses all slain and its places found. Companions, mounts and sets are for farming, so never counted. */
 function raresOwed(s: State, z: Zone, all: { rare: ZoneRare }[]) {
   if (!slain || all.every(r => raresGot[r.rare.name]) || !allFound(s, z)) return false;
-  const bosses: readonly string[] = isRift(z.kind) ? mapOf(z.kind)?.bosses?.map(b => b[0]) ?? [guardianIn(z.kind)!] : zoneQuests(s, z.kind).filter(q => q.kind === 'boss').map(q => q.from[0]);
+  const bosses: readonly string[] = isRift(z.kind) ? mapOf(z.kind)?.bosses?.map(b => b[0]).filter(b => metBy(b, sideOf(s.townSeed))) ?? [guardianIn(z.kind)!] : zoneQuests(s, z.kind).filter(q => q.kind === 'boss').map(q => q.from[0]);
   return bosses.every(b => slain![b]);
 }
 /** Whether what was settled for a zone with no rare elite up still holds. */

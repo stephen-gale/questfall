@@ -44,7 +44,7 @@ def people():
         name, who, clothes = (c.strip() for c in line.split(' | '))
         cls, race, sex, *dyes = who.split()
         p = {'cls': cls, 'race': race, 'sex': sex}
-        p.update((k, int(v, 16)) for k, v in (d.split('=') for d in dyes))
+        p.update((k, v if k in ('cut', 'beard') else int(v, 16)) for k, v in (d.split('=') for d in dyes))
         worn, plain = {}, {}
         for part in filter(None, (c.strip() for c in clothes.split(';'))):
             slot, _, what = part.partition(' ')
@@ -52,10 +52,21 @@ def people():
                 worn.pop(slot[1:], None)
                 continue
             shape, *colours = what.split()
+            if slot == 'hat':
+                p['hat'] = what
+                worn.pop('head', None)
+                continue
+            if slot == 'skirt':
+                p['skirt'] = what
+                if not exists('chest', shape, race):
+                    wrong.append(f'line {n}, {name}: no robe {shape} for {race}')
+                continue
             for s in SETS.get(slot, (slot,)):
                 worn.pop(s, None)
                 plain.pop(s, None)
-                if shape in ('bare', 'plain'):
+                if shape == 'crop':
+                    plain[s] = {'crop': int(colours[0], 16)}
+                elif shape in ('bare', 'plain'):
                     plain[s] = int(colours[0], 16) if colours else 'bare'
                 else:
                     worn[s] = what
@@ -69,9 +80,9 @@ def people():
 
 def write():
     rows = [f"  {json.dumps(n, ensure_ascii=False)}: {{ cls: '{p['cls']}', race: '{p['race']}', sex: '{p['sex']}'"
-            + ''.join(f', {k}: 0x{p[k]:06x}' for k in ('hair', 'skin') if k in p)
+            + ''.join(f', {k}: 0x{p[k]:06x}' for k in ('hair', 'skin', 'beardhair') if k in p) + ''.join(f", {k}: '{p[k]}'" for k in ('cut', 'beard') if k in p) + ''.join(f", {k}: '{p[k]}'" for k in ('skirt', 'hat') if k in p)
             + f", worn: {{ {', '.join(f'{s}: {w!r}' for s, w in p['worn'].items())} }}"
-            + (f", plain: {{ {', '.join(f'{s}: ' + (repr(c) if c == 'bare' else f'0x{c:06x}') for s, c in p['plain'].items())} }}" if p['plain'] else '') + ' },\n' for n, p in people().items()]
+            + (f", plain: {{ {', '.join(f'{s}: ' + (repr(c) if c == 'bare' else f"{{ crop: 0x{c['crop']:06x} }}" if isinstance(c, dict) else f'0x{c:06x}') for s, c in p['plain'].items())} }}" if p['plain'] else '') + ' },\n' for n, p in people().items()]
     (ROOT / 'src/ui/villainPeople.ts').write_text(
         "// Made by scripts/villains/people.py from scripts/villains/people.txt: change that and make it again.\nimport type { Person } from './costume';\n\n"
         + 'export const VILLAIN_PEOPLE: Readonly<Record<string, Person>> = {\n' + ''.join(rows) + '};\n')

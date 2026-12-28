@@ -4,6 +4,7 @@
 import type { EnemyDef, EnemyType } from './tuning';
 import type { Guardian, GuardianId, GuardianMove, MoveLook } from './guardians';
 import type { ZoneId } from './maps/zones';
+import type { Faction } from './sides';
 
 export type DungeonBossId = 'oggleflint' | 'jergosh' | 'bazzalan'
   | 'anacondra' | 'cobrahn' | 'kresh' | 'pythas' | 'skum' | 'serpentis' | 'verdan'
@@ -45,7 +46,23 @@ export type DungeonBossId = 'oggleflint' | 'jergosh' | 'bazzalan'
   | 'gyrokill' | 'ironhand' | 'capacitus' | 'sepethrea'
   | 'sarannis' | 'freywinn' | 'thorngrin' | 'laj'
   | 'zereketh' | 'dalliah' | 'soccothrates'
-  | 'selin' | 'vexallus' | 'delrissa';
+  | 'selin' | 'vexallus' | 'delrissa'
+  | 'princekeleseth' | 'skarvald' | 'dalronn'
+  | 'svala' | 'gortok' | 'skadi'
+  | 'kolurg' | 'stoutbeard' | 'telestra' | 'anomalus' | 'ormorok'
+  | 'drakos' | 'varos' | 'urom'
+  | 'krikthir' | 'hadronox'
+  | 'nadox' | 'princetaldaram' | 'jedoga' | 'amanitar'
+  | 'trollgore' | 'novos' | 'kingdred'
+  | 'erekem' | 'moragg' | 'ichoron' | 'xevozz' | 'lavanthor' | 'zuramat'
+  | 'sladran' | 'drakkaricolossus' | 'moorabi' | 'eck'
+  | 'krystallus' | 'maidengrief'
+  | 'bjarngrim' | 'volkhan' | 'ionar'
+  | 'meathook' | 'salramm' | 'epoch' | 'corruptor'
+  | 'alerius' | 'ambrose' | 'colosos' | 'jaelyne' | 'lana' | 'mokra' | 'eressea' | 'runok' | 'zultore' | 'visceri' | 'eadric' | 'paletress'
+  | 'bronjahm'
+  | 'garfrost' | 'ick' | 'krick'
+  | 'falric';
 /** A kind's boss, a third bigger than it: how wide, how far he reaches, how long he winds up, how fast he goes, his health and his blow. */
 const BODIES = {
   man: [0.56, 1.9, 0.95, 3.6, 950, 21], heavy: [0.62, 2.1, 1.1, 3.1, 1150, 24], caster: [0.56, 1.8, 1.05, 3.1, 850, 19], big: [0.8, 2.6, 1.2, 3.1, 1150, 25], giant: [1.13, 3.1, 1.4, 2.4, 1250, 28],
@@ -64,9 +81,9 @@ const call = (name: string, look: MoveLook, type: EnemyType, n = 2, at = [0.6], 
 const enrage = (name: string, look: MoveLook = 'blood', hit = 1.3): GuardianMove => ({ kind: 'enrage', name, look, below: 0.35, hit });
 
 /** (`shot`: he casts from a few strides off.) */
-const boss = (zone: ZoneId, name: string, base: Guardian['base'], body: Body, moves: GuardianMove[], q: { shot?: Shot; clip?: string; at?: number; idle?: string } = {}): Guardian => {
+const boss = (zone: ZoneId, name: string, base: Guardian['base'], body: Body, moves: GuardianMove[], q: { shot?: Shot; clip?: string; at?: number; idle?: string; fights?: Faction } = {}): Guardian => {
   const [radius, reach, windup, speed, hp, damage] = BODIES[body];
-  return { zone, room: true, name, base, escort: base, moves, ...(q.idle ? { idle: q.idle } : {}), def: { hp, damage, radius, reach, windup, speed, ...(q.shot ? { ranged: { shot: q.shot, speed: 10, range: 5 } } : {}), ...(q.clip ? { clipAttack: q.clip, clipImpact: q.at ?? 0.55 } : {}) } };
+  return { zone, room: true, name, base, escort: base, moves, ...(q.idle ? { idle: q.idle } : {}), ...(q.fights ? { fights: q.fights } : {}), def: { hp, damage, radius, reach, windup, speed, ...(q.shot ? { ranged: { shot: q.shot, speed: 10, range: 5 } } : {}), ...(q.clip ? { clipAttack: q.clip, clipImpact: q.at ?? 0.55 } : {}) } };
 };
 const CHOP = { clip: '1H_Melee_Attack_Chop' }, TWO = { clip: '2H_Melee_Attack_Chop', at: 0.78 }, PAIR = { clip: 'Dualwield_Melee_Attack_Slice', at: 0.45 };
 
@@ -269,7 +286,7 @@ export const DUNGEON_BOSSES: Record<DungeonBossId, Guardian> = {
   // The Caverns of Time: Old Hillsbrad Foothills and the Black Morass.
   lieutenantdrake: boss('oldhillsbrad', 'Lieutenant Drake', 'durnholde', 'heavy', [blow('Mortal Strike', 'blood', 1.7, 9), nova('Whirlwind', 'blood', 1.3, 4.2, 12), nova('Frightening Shout', 'storm', 1, 5, 16)], CHOP),
   skarloc: boss('oldhillsbrad', 'Captain Skarloc', 'durnholde', 'heavy', [nova('Consecration', 'fire', 1.3, 4.8, 11), heal('Holy Light', 'storm', 0.12), blow('Hammer of Justice', 'storm', 1.4, 10)], TWO),
-  deja: boss('blackmorass', 'Chrono Lord Deja', 'drakonid', 'big', [bolt('Arcane Blast', 'storm', 'moonfire', 1.6, 8), nova('Arcane Discharge', 'storm', 1.3, 5.6, 11), nova('Time Lapse', 'venom', 1.1, 4.6, 15)]),
+  deja: boss('blackmorass', 'Chrono Lord Deja', 'drakonid', 'big', [bolt('Arcane Blast', 'storm', 'moonfire', 1.6, 8), nova('Arcane Discharge', 'storm', 1.3, 5.6, 11), nova('Time Lapse', 'venom', 1.1, 4.6, 15)], { ...TWO, idle: 'Idle' }),
   temporus: boss('blackmorass', 'Temporus', 'drake', 'giant', [blow('Mortal Wound', 'blood', 1.5, 7), nova('Wing Buffet', 'earth', 1.3, 5.2, 11), enrage('Hasten', 'storm')]),
   // Tempest Keep: the Mechanar, the Botanica and the Arcatraz.
   gyrokill: boss('mechanar', 'Gatewatcher Gyro-Kill', 'moarg', 'giant', [bolt('Saw Blade', 'blood', 'axe', 1.4, 7), nova('Stream of Machine Fluid', 'venom', 1.3, 5, 11), enrage('Shadow Power', 'venom')]),
@@ -287,6 +304,73 @@ export const DUNGEON_BOSSES: Record<DungeonBossId, Guardian> = {
   selin: boss('magisters', 'Selin Fireheart', 'bloodelf', 'heavy', [nova('Fel Explosion', 'fire', 1.3, 5.4, 9), bolt('Drain Life', 'blood', 'shadow', 1.4, 8), enrage('Mana Rage', 'venom')], CHOP),
   vexallus: boss('magisters', 'Vexallus', 'voidwraith', 'big', [nova('Chain Lightning', 'storm', 1.3, 5.6, 10), bolt('Arcane Shock', 'storm', 'lightning', 1.5, 8), enrage('Overload', 'storm'), call('Summon Pure Energy', 'storm', 'manawyrm', 1, [0.85, 0.5], 'Pure Energy')]),
   delrissa: boss('magisters', 'Priestess Delrissa', 'shivarra', 'giant', [bolt('Shadow Word: Pain', 'venom', 'shadow', 1.4, 7), heal('Flash Heal', 'storm', 0.1), nova('Psychic Scream', 'venom', 1, 5.2, 14)]),
+  // Utgarde Keep and Utgarde Pinnacle.
+  princekeleseth: boss('utgardekeep', 'Prince Keleseth', 'necromancer', 'caster', [nova('Frost Tomb', 'frost', 1.3, 4.8, 11), bolt('Shadow Bolt', 'venom', 'shadow', 1.4, 7), call('Summon Skeletons', 'venom', 'minion', 3, [0.8, 0.4], 'Vrykul Skeleton')], { clip: '1H_Melee_Attack_Chop', shot: 'shadow' }),
+  skarvald: boss('utgardekeep', 'Skarvald the Constructor', 'vrykul', 'big', [charge('Charge', 'earth', 1.4), blow('Stone Strike', 'earth', 1.6, 8), enrage('Enrage')], TWO),
+  dalronn: boss('utgardekeep', 'Dalronn the Controller', 'vrykulseer', 'caster', [bolt('Shadow Bolt', 'venom', 'shadow', 1.4, 7), nova('Debilitate', 'venom', 1.2, 4.8, 12), call('Summon Skeletons', 'venom', 'minion', 3, [0.6], 'Skeletal Minion')], { clip: 'Spellcast_Shoot', shot: 'shadow' }),
+  svala: boss('utgardepinnacle', 'Svala Sorrowgrave', 'valkyr', 'big', [nova('Call Flames', 'fire', 1.3, 5.4, 10), blow('Sinister Strike', 'blood', 1.5, 8), nova('Ritual of the Sword', 'blood', 1.5, 4, 14)], { clip: 'Spellcast_Shoot' }),
+  gortok: boss('utgardepinnacle', 'Gortok Palehoof', 'magnataur', 'giant', [blow('Arcing Smash', 'earth', 1.6, 8), blow('Impale', 'blood', 1.5, 11), nova('Withering Roar', 'storm', 1.2, 5.8, 12)], CHOP),
+  skadi: boss('utgardepinnacle', 'Skadi the Ruthless', 'vrykul', 'big', [nova('Whirlwind', 'blood', 1.4, 4.4, 11), bolt('Poisoned Spear', 'venom', 'spear', 1.5, 8), blow('Crush', 'earth', 1.6, 9)], TWO),
+  // The Nexus and the Oculus. (Commander Kolurg fights for the Horde and Commander Stoutbeard for the Alliance: you meet the other side's.)
+  kolurg: boss('nexus', 'Commander Kolurg', 'orc', 'heavy', [charge('Charge', 'earth', 1.4), nova('Whirlwind', 'blood', 1.4, 4.2, 11), nova('Frightening Shout', 'storm', 1, 5, 16)], { ...TWO, fights: 'horde' }),
+  stoutbeard: boss('nexus', 'Commander Stoutbeard', 'champwarrior', 'heavy', [charge('Charge', 'earth', 1.4), nova('Whirlwind', 'blood', 1.4, 4.2, 11), nova('Frightening Shout', 'storm', 1, 5, 16)], { ...TWO, fights: 'alliance' }),
+  telestra: boss('nexus', 'Grand Magus Telestra', 'bloodelfcaster', 'caster', [bolt('Firebomb', 'fire', 'fireball', 1.5, 7), nova('Ice Nova', 'frost', 1.4, 5.2, 10), nova('Gravity Well', 'storm', 1.1, 6, 15)], { clip: 'Spellcast_Shoot', shot: 'fireball' }),
+  anomalus: boss('nexus', 'Anomalus', 'voidwraith', 'giant', [bolt('Spark', 'storm', 'lightning', 1.4, 7), nova('Charge Rifts', 'storm', 1.3, 5.4, 12), call('Create Rift', 'storm', 'manawyrm', 2, [0.75, 0.5, 0.25], 'Crazed Mana-Wraith')], { shot: 'lightning' }),
+  ormorok: boss('nexus', 'Ormorok the Tree-Shaper', 'colossus', 'giant', [nova('Crystal Spikes', 'frost', 1.4, 5.8, 10), nova('Trample', 'earth', 1.3, 4.8, 13), enrage('Frenzy')], CHOP),
+  drakos: boss('oculus', 'Drakos the Interrogator', 'talonwing', 'giant', [nova('Thundering Stomp', 'storm', 1.4, 5.8, 10), bolt('Unstable Sphere', 'storm', 'moonfire', 1.4, 7), nova('Magic Pull', 'storm', 1, 6, 16)]),
+  varos: boss('oculus', 'Varos Cloudstrider', 'drakonid', 'big', [nova('Energize Cores', 'storm', 1.4, 5.8, 10), bolt('Arcane Volley', 'storm', 'moonfire', 1.4, 8), blow('Amplify Magic', 'storm', 1.4, 12)], { ...TWO, idle: 'Idle' }),
+  urom: boss('oculus', 'Mage-Lord Urom', 'shadowmage', 'caster', [nova('Empowered Arcane Explosion', 'storm', 1.5, 5.8, 11), bolt('Frostbomb', 'frost', 'waterbolt', 1.4, 7), nova('Time Bomb', 'storm', 1.3, 4.4, 14)], { clip: 'Spellcast_Shoot', shot: 'moonfire' }),
+  // Azjol-Nerub and Ahn'kahet: The Old Kingdom.
+  krikthir: boss('azjolnerub', 'Krik\'thir the Gatewatcher', 'faceless', 'big', [bolt('Mind Flay', 'venom', 'shadow', 1.4, 7), nova('Curse of Fatigue', 'venom', 1.2, 5.2, 12), call('Swarm', 'venom', 'scarab', 3, [0.7, 0.35], 'Skittering Swarmer'), enrage('Frenzy')], { clip: 'Spellcast_Shoot', shot: 'shadow' }),
+  hadronox: boss('azjolnerub', 'Hadronox', 'spiderlurker', 'lizard', [nova('Acid Cloud', 'venom', 1.4, 5.4, 10), nova('Web Grab', 'venom', 1.1, 6, 15), blow('Pierce Armor', 'blood', 1.5, 8), heal('Leech Poison', 'venom')]),
+  nadox: boss('ahnkahet', 'Elder Nadox', 'faceless', 'big', [bolt('Brood Plague', 'venom', 'shadow', 1.4, 7), blow('Berserk', 'blood', 1.5, 12), call('Summon Swarmers', 'venom', 'scarab', 3, [0.8, 0.4], 'Ahn\'kahar Swarmer')], { clip: 'Spellcast_Shoot', shot: 'shadow' }),
+  princetaldaram: boss('ahnkahet', 'Prince Taldaram', 'necromancer', 'caster', [bolt('Conjure Flame Sphere', 'fire', 'fireball', 1.6, 9), blow('Bloodthirst', 'blood', 1.5, 7), heal('Embrace of the Vampyr', 'blood', 0.12)], CHOP),
+  jedoga: boss('ahnkahet', 'Jedoga Shadowseeker', 'duskdoomsayer', 'caster', [nova('Cyclone Strike', 'storm', 1.4, 4.4, 9), bolt('Lightning Bolt', 'storm', 'lightning', 1.4, 7), nova('Thundershock', 'storm', 1.3, 5.2, 13)], { clip: 'Spellcast_Shoot', shot: 'lightning' }),
+  amanitar: boss('ahnkahet', 'Amanitar', 'fungalgiant', 'giant', [blow('Bash', 'earth', 1.5, 8), nova('Venom Bolt Volley', 'venom', 1.3, 6, 10), nova('Entangling Roots', 'earth', 1.1, 5, 15)], CHOP),
+  // Drak'Tharon Keep, the Violet Hold and Gundrak.
+  trollgore: boss('draktharon', 'Trollgore', 'diretroll', 'giant', [blow('Crush', 'earth', 1.6, 8), nova('Corpse Explode', 'blood', 1.4, 5, 11), blow('Infected Wound', 'venom', 1.4, 13), call('Summon Invaders', 'blood', 'drakkari', 2, [0.7, 0.35], 'Drakkari Invader')]),
+  novos: boss('draktharon', 'Novos the Summoner', 'lich', 'big', [bolt('Arcane Blast', 'storm', 'moonfire', 1.5, 7), nova('Blizzard', 'frost', 1.4, 5.6, 11), nova('Wrath of Misery', 'venom', 1.2, 4.8, 14), call('Summon Minions', 'venom', 'mossflayer', 2, [0.75, 0.4], 'Risen Drakkari Warrior')], { shot: 'moonfire' }),
+  kingdred: boss('draktharon', 'King Dred', 'trex', 'lizard', [blow('Grievous Bite', 'blood', 1.6, 8), nova('Bellowing Roar', 'storm', 1, 5.8, 15), blow('Mangling Slash', 'blood', 1.5, 11), call('Raptor Call', 'earth', 'velociraptor', 1, [0.7, 0.35], 'Drakkari Gutripper')]),
+  erekem: boss('violethold', 'Erekem', 'arakkoamage', 'big', [bolt('Lightning Bolt', 'storm', 'lightning', 1.4, 7), heal('Chain Heal', 'water', 0.1), blow('Stormstrike', 'storm', 1.5, 9)], { shot: 'lightning' }),
+  moragg: boss('violethold', 'Moragg', 'deathwatcher', 'giant', [bolt('Ray of Pain', 'blood', 'shadow', 1.4, 7), nova('Ray of Suffering', 'venom', 1.2, 5.6, 10), bolt('Optic Link', 'storm', 'lightning', 1.6, 13)]),
+  ichoron: boss('violethold', 'Ichoron', 'waterrevenant', 'big', [nova('Water Bolt Volley', 'water', 1.3, 6, 9), blow('Water Blast', 'water', 1.6, 8), enrage('Frenzy', 'water')]),
+  xevozz: boss('violethold', 'Xevozz', 'ethereal', 'big', [nova('Arcane Barrage Volley', 'storm', 1.3, 6, 9), blow('Arcane Buffet', 'storm', 1.5, 8), nova('Arcane Power', 'storm', 1.4, 4.4, 14)], { clip: 'Spellcast_Shoot', shot: 'moonfire' }),
+  lavanthor: boss('violethold', 'Lavanthor', 'corehound', 'lizard', [nova('Flame Breath', 'fire', 1.4, 5.2, 10), bolt('Firebolt', 'fire', 'fireball', 1.4, 7), nova('Cauterizing Flames', 'fire', 1.2, 6, 14)]),
+  zuramat: boss('violethold', 'Zuramat the Obliterator', 'voidwraith', 'giant', [nova('Shroud of Darkness', 'venom', 1.3, 5.4, 11), bolt('Void Shift', 'venom', 'shadow', 1.5, 8), call('Summon Void Sentry', 'venom', 'voidwalker', 1, [0.75, 0.4], 'Void Sentry')], { clip: 'Dualwield_Melee_Attack_Chop' }),
+  sladran: boss('gundrak', 'Slad\'ran', 'naga', 'big', [nova('Poison Nova', 'venom', 1.4, 5.8, 11), bolt('Venom Bolt', 'venom', 'shadow', 1.4, 7), blow('Powerful Bite', 'blood', 1.6, 9), call('Summon Constrictors', 'venom', 'serpent', 2, [0.7, 0.35], 'Slad\'ran Constrictor')], CHOP),
+  drakkaricolossus: boss('gundrak', 'Drakkari Colossus', 'wargolem', 'giant', [blow('Mighty Blow', 'earth', 1.6, 8), nova('Mojo Volley', 'water', 1.3, 5.8, 10), charge('Surge', 'water', 1.4)], TWO),
+  moorabi: boss('gundrak', 'Moorabi', 'drakkari', 'big', [nova('Ground Tremor', 'earth', 1.4, 5.6, 10), nova('Numbing Shout', 'storm', 1, 5, 14), blow('Determined Stab', 'blood', 1.6, 8), enrage('Mojo Frenzy')], TWO),
+  eck: boss('gundrak', 'Eck the Ferocious', 'ruinsdweller', 'lizard', [charge('Eck Spring', 'earth', 1.3), nova('Eck Spit', 'venom', 1.4, 5, 10), blow('Eck Bite', 'blood', 1.5, 8), enrage('Eck Berserk')]),
+  // The Halls of Stone and the Halls of Lightning.
+  krystallus: boss('hallsofstone', 'Krystallus', 'colossus', 'giant', [nova('Ground Slam', 'earth', 1.4, 5.8, 11), bolt('Boulder Toss', 'earth', 'rock', 1.4, 7), nova('Ground Spike', 'earth', 1.4, 3.8, 14)], CHOP),
+  maidengrief: boss('hallsofstone', 'Maiden of Grief', 'arcaneguard', 'giant', [nova('Storm of Grief', 'venom', 1.3, 5.4, 10), nova('Shock of Sorrow', 'storm', 1.2, 6, 14), bolt('Pillar of Woe', 'venom', 'shadow', 1.4, 8)], CHOP),
+  bjarngrim: boss('hallsoflightning', 'General Bjarngrim', 'ironvrykul', 'big', [charge('Intercept', 'earth', 1.3), nova('Whirlwind', 'blood', 1.4, 4.4, 11), blow('Mortal Strike', 'blood', 1.7, 9)], CHOP),
+  volkhan: boss('hallsoflightning', 'Volkhan', 'ironvrykul', 'giant', [nova('Shattering Stomp', 'earth', 1.5, 6, 12), blow('Heat', 'fire', 1.5, 8), call('Temper', 'fire', 'golemling', 2, [0.75, 0.4], 'Molten Golem')], TWO),
+  ionar: boss('hallsoflightning', 'Ionar', 'stormrevenant', 'big', [bolt('Ball Lightning', 'storm', 'lightning', 1.4, 7), nova('Static Overload', 'storm', 1.4, 5.4, 11), nova('Disperse', 'storm', 1.2, 6, 16)]),
+  // The Culling of Stratholme.
+  meathook: boss('culling', 'Meathook', 'patchgolem', 'giant', [nova('Disease Expulsion', 'venom', 1.4, 5, 9), blow('Constricting Chains', 'blood', 1.5, 11), enrage('Frenzy')]),
+  salramm: boss('culling', 'Salramm the Fleshcrafter', 'necromancer', 'caster', [bolt('Shadow Bolt', 'venom', 'shadow', 1.4, 7), nova('Explode Ghoul', 'blood', 1.4, 5, 12), blow('Steal Flesh', 'blood', 1.4, 10), call('Summon Ghouls', 'venom', 'ghoul', 2, [0.75, 0.4], 'Ghoul Minion')], { clip: 'Spellcast_Shoot', shot: 'shadow' }),
+  epoch: boss('culling', 'Chrono-Lord Epoch', 'drakonid', 'big', [blow('Wounding Strike', 'blood', 1.6, 8), nova('Time Warp', 'storm', 1.2, 6, 13), nova('Curse of Exertion', 'venom', 1.2, 4.8, 11)], { ...TWO, idle: 'Idle' }),
+  corruptor: boss('culling', 'Infinite Corruptor', 'talonwing', 'giant', [bolt('Corrupting Blight', 'venom', 'shadow', 1.5, 8), blow('Void Strike', 'venom', 1.6, 7)]),
+  // The Trial of the Champion. (Its champions are five of each side: you meet the other's.)
+  alerius: boss('trialchampion', 'Marshal Jacob Alerius', 'champwarrior', 'heavy', [charge('Intercept', 'earth', 1.3), nova('Bladestorm', 'blood', 1.5, 4.4, 12), blow('Mortal Strike', 'blood', 1.7, 8)], { ...CHOP, fights: 'alliance' }),
+  ambrose: boss('trialchampion', 'Ambrose Boltspark', 'gnome', 'caster', [bolt('Fireball', 'fire', 'fireball', 1.5, 6), nova('Blast Wave', 'fire', 1.4, 5, 11)], { clip: 'Spellcast_Shoot', shot: 'fireball', fights: 'alliance' }),
+  colosos: boss('trialchampion', 'Colosos', 'champwarrior', 'heavy', [bolt('Chain Lightning', 'storm', 'lightning', 1.4, 7), heal('Healing Wave', 'water', 0.1), nova('Hex of Mending', 'venom', 1.1, 4.8, 13)], { ...TWO, fights: 'alliance' }),
+  jaelyne: boss('trialchampion', 'Jaelyne Evensong', 'champwarrior', 'man', [bolt('Lightning Arrows', 'storm', 'bolt', 1.5, 7), nova('Multi-Shot', 'blood', 1.2, 5.6, 10)], { clip: '2H_Ranged_Shoot', shot: 'bolt', fights: 'alliance' }),
+  lana: boss('trialchampion', 'Lana Stouthammer', 'champrogue', 'man', [blow('Eviscerate', 'blood', 1.7, 8), nova('Fan of Knives', 'blood', 1.3, 5, 10), nova('Poison Bottle', 'venom', 1.3, 4, 13)], { ...PAIR, fights: 'alliance' }),
+  mokra: boss('trialchampion', 'Mokra the Skullcrusher', 'orc', 'heavy', [charge('Intercept', 'earth', 1.3), nova('Bladestorm', 'blood', 1.5, 4.4, 12), blow('Mortal Strike', 'blood', 1.7, 8)], { ...TWO, fights: 'horde' }),
+  eressea: boss('trialchampion', 'Eressea Dawnsinger', 'bloodelfcaster', 'caster', [bolt('Fireball', 'fire', 'fireball', 1.5, 6), nova('Blast Wave', 'fire', 1.4, 5, 11)], { clip: 'Spellcast_Shoot', shot: 'fireball', fights: 'horde' }),
+  runok: boss('trialchampion', 'Runok Wildmane', 'champwarrior', 'heavy', [bolt('Chain Lightning', 'storm', 'lightning', 1.4, 7), heal('Healing Wave', 'water', 0.1), nova('Hex of Mending', 'venom', 1.1, 4.8, 13)], { clip: 'Spellcast_Shoot', shot: 'lightning', fights: 'horde' }),
+  zultore: boss('trialchampion', 'Zul\'tore', 'champwarrior', 'man', [bolt('Lightning Arrows', 'storm', 'bolt', 1.5, 7), nova('Multi-Shot', 'blood', 1.2, 5.6, 10)], { clip: '2H_Ranged_Shoot', shot: 'bolt', fights: 'horde' }),
+  visceri: boss('trialchampion', 'Deathstalker Visceri', 'champrogue', 'man', [blow('Eviscerate', 'blood', 1.7, 8), nova('Fan of Knives', 'blood', 1.3, 5, 10), nova('Poison Bottle', 'venom', 1.3, 4, 13)], { ...PAIR, fights: 'horde' }),
+  eadric: boss('trialchampion', 'Eadric the Pure', 'argent', 'heavy', [nova('Radiance', 'fire', 1.4, 6, 11), bolt('Hammer of the Righteous', 'storm', 'rock', 1.6, 9), blow('Vengeance', 'fire', 1.5, 8)], CHOP),
+  paletress: boss('trialchampion', 'Argent Confessor Paletress', 'argentpriest', 'caster', [bolt('Holy Smite', 'fire', 'moonfire', 1.3, 6), nova('Holy Fire', 'fire', 1.3, 4.8, 11), heal('Renew', 'storm', 0.1), call('Summon Memory', 'venom', 'gnollbrute', 1, [0.5], 'Memory of Hogger')], { clip: 'Spellcast_Shoot', shot: 'moonfire' }),
+  // The Frozen Halls: the Forge of Souls, the Pit of Saron and the Halls of Reflection.
+  bronjahm: boss('forgeofsouls', 'Bronjahm', 'necromancer', 'big', [bolt('Magic\'s Bane', 'storm', 'shadow', 1.5, 7), nova('Corrupt Soul', 'venom', 1.3, 4.8, 11), nova('Soulstorm', 'frost', 1.4, 6, 14)], { clip: 'Spellcast_Shoot', shot: 'shadow' }),
+  garfrost: boss('pitofsaron', 'Forgemaster Garfrost', 'giant', 'giant', [bolt('Throw Saronite', 'earth', 'rock', 1.6, 8), nova('Permafrost', 'frost', 1.2, 6, 12), nova('Chilling Wave', 'frost', 1.4, 4.8, 10), blow('Deep Freeze', 'frost', 1.6, 15)], TWO),
+  ick: boss('pitofsaron', 'Ick', 'fleshgiant', 'giant', [blow('Mighty Kick', 'earth', 1.6, 9), nova('Poison Nova', 'venom', 1.5, 5.6, 12), nova('Toxic Waste', 'venom', 1.2, 4, 10)]),
+  krick: boss('pitofsaron', 'Krick', 'gnome', 'goblin', [bolt('Shadow Bolt', 'venom', 'shadow', 1.4, 7), nova('Explosive Barrage', 'fire', 1.4, 6, 11)], { clip: 'Spellcast_Shoot', shot: 'shadow' }),
+  falric: boss('hallsofreflection', 'Falric', 'necroknight', 'big', [blow('Quivering Strike', 'blood', 1.6, 7), nova('Defiling Horror', 'venom', 1.1, 5.4, 13), nova('Impending Despair', 'venom', 1.3, 4.6, 11), enrage('Hopelessness', 'venom')], CHOP),
 };
 /** Whether he's one of them. */
 export const isDungeonBoss = (g: GuardianId): g is DungeonBossId => g in DUNGEON_BOSSES;

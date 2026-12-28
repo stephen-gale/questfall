@@ -8,6 +8,7 @@ import { rand } from './rng';
 import { DECKS } from './encounters';
 import { standInWay } from './packs';
 import { VARIANTS, ROAD, SPREAD, SWIMS, type EnemyType } from './tuning';
+import { metBy } from './guardians';
 import type { Vec } from './types';
 import { mapFor } from './maps/pact';
 import { holdTier } from './assaults';
@@ -580,8 +581,8 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     // (Nor through a wall: a spot close by in a straight line but a long way round on foot is another room's.)
     return onFoot(home, p) <= Math.hypot(home.x - p.x, home.z - p.z) * SPREAD.round + 2 * CELL;
   });
-  // (A raid's bosses, each alone in his own room.)
-  for (const b of L.bosses) spread.push({ id: spread.length + 1, x: b.x, z: b.z, enemies: [b.boss], tier: 3, boss: true, cave: true });
+  // (A dungeon's bosses, each alone in his own room: of two who fight for their sides, the other side's.)
+  for (const b of L.bosses) if (metBy(b.boss, side)) spread.push({ id: spread.length + 1, x: b.x, z: b.z, enemies: [b.boss], tier: 3, boss: true, cave: true });
   // The settlement where you land (its gates where its roads leave), the flight master inside; a dungeon's,
   // the dungeon's own things about its way in.
   const settled = (r: () => number, at: Vec, gates: { side: Side; toward: Vec }[], whose: Faction) => layTown(r, at, gates.map(g => ({ side: g.side, toward: g.toward })), SETTLEMENT.wide, SETTLEMENT.deep, map.dungeon ? 'camp' : 'settlement', [0, 1, 2].map(k => giverOf(kind, k, whose).look), walledOf(kind, whose), settleOf(kind, whose), peoplesOf(kind, whose), flierOf(kind, whose));
