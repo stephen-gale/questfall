@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { coloursAt, headOf, onHead, toHead } from './faces';
 import type { Figure } from './models';
 import { keepPaint } from './paint';
+import { heroOf } from './physique';
 import { SKULLS } from './skulls';
 
 /** A place by the head: round it from the front (degrees, his left; -: his right), up it from its middle (degrees), and how far off its skin
@@ -150,7 +151,7 @@ export function made(s: Skull, st: Style, horn?: number): Made { if (horn !== un
 }
 
 /** The figure's bare heads: every one but a hood's. */
-const headsOf = (f: Figure) => { const l: THREE.SkinnedMesh[] = []; f.body.traverse(o => { const m = o as THREE.SkinnedMesh, n = m.name + (m.parent?.name ?? ''); if (m.isSkinnedMesh && !/^(Face|Beard|Locks|Scalp)$/.test(m.name) && /_Head/.test(n) && !/Hooded/.test(n) && headOf(m) >= 0 && m.geometry.getAttribute('uv')) l.push(m); }); return l; };
+const headsOf = (f: Figure) => { const l: THREE.SkinnedMesh[] = []; f.body.traverse(o => { const m = o as THREE.SkinnedMesh, n = m.name + (m.parent?.name ?? ''); if (m.isSkinnedMesh && !/^(Face|Beard|Locks|Scalp|Hairdo|Facial|Horns)$/.test(m.name) && /_Head/.test(n) && !/Hooded/.test(n) && headOf(m) >= 0 && m.geometry.getAttribute('uv')) l.push(m); }); return l; };
 const bares = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 /** A head with none of its hair: its own squares of the atlas, and the beads and ties in it. */
 export function bared(m: THREE.SkinnedMesh, race: string, woman: boolean): THREE.BufferGeometry {
@@ -168,12 +169,43 @@ export function bared(m: THREE.SkinnedMesh, race: string, woman: boolean): THREE
 }
 export const skullOf = (race: string, woman: boolean): Skull => SKULLS[`${race}_${woman ? 'f' : 'm'}`] ?? SKULLS.human_m;
 
+/** Something modelled on a figure put by, for under a helm (`underHelm`). */
+const stow = (f: Figure, name: string) => { const o = f.body.getObjectByName(name); if (o) { o.userData.stowed = true; o.visible = false; } };
+/** Whether a helm goes over the crown of the head (a circlet, crown or mask leaves the hair as it is). */
+const crowns = new WeakMap<THREE.BufferGeometry, boolean>();
+function crowned(f: Figure): boolean {
+  let over = false;
+  const seen = (o: THREE.Object3D | null): boolean => !o || o === f.body || o.visible && seen(o.parent); // (the figure itself may be hidden till it's dressed)
+  f.body.traverse(o => {
+    const m = o as THREE.SkinnedMesh; if (over || !seen(o) || !m.isSkinnedMesh || !/^Tier_head$|\d_head$|^Knight_Helmet|^Mage_Hat/.test(m.name + (/^(Knight_Helmet|Mage_Hat)/.test(m.parent?.name ?? '') ? 'x' : '')) && !/^(Knight_Helmet|Mage_Hat)/.test(m.parent?.name ?? '') || headOf(m) < 0) return;
+    let c = crowns.get(m.geometry);
+    if (c === undefined) {
+      const by = toHead(m), p = m.geometry.getAttribute('position'), x = m.geometry.getIndex(), n = x ? x.count : p.count, t = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], hit = new THREE.Vector3(), rays = [-0.12, 0, 0.12].map(z => new THREE.Ray(new THREE.Vector3(0.013, 3, z), new THREE.Vector3(0, -1, 0))), got = new Set<number>();
+      for (let i = 0; i < n; i += 3) { t.forEach((v, k) => v.fromBufferAttribute(p, x ? x.getX(i + k) : i + k).applyMatrix4(by)); rays.forEach((r, k) => { if (r.intersectTriangle(t[0], t[1], t[2], false, hit) && hit.y > 0.35) got.add(k); }); }
+      crowns.set(m.geometry, c = got.size >= 2);
+    }
+    over = c;
+  });
+  return over;
+}
+/** A style of one's own under what's on the head: what every helm was fitted over is the hair the figure was modelled with, so under one that's
+ *  closed on top it's that, in one's own colour (nothing, if bald; braids and tails modelled hanging out of it stay put by). `hair`, `ears`, `nose`: what else it covers (gearLook.ts). True if the hair modelled is what's showing. */
+export function underHelm(f: Figure, race: string | undefined, hair: boolean, ears: boolean, nose: boolean): boolean {
+  const kind = f.body.userData.hairdo as 'hair' | 'bald' | undefined, face = f.body.getObjectByName('Facial'), woman = heroOf(f.key)?.woman;
+  if (face) face.visible = /^(troll|draenei|dwarf)$/.test(race ?? '') ? !hair : woman ? !ears && !nose : !hair && !nose;
+  if (!kind) return true;
+  const over = kind === 'hair' && (hair || crowned(f)), as = over && !/^(orc|troll)$/.test(race ?? ''); // (as modelled; an Orc's or Troll's stood up through it, so theirs is all inside)
+  for (const h of headsOf(f)) if (h.userData.bare && h.userData.as !== as) { h.userData.as = as; h.geometry = as ? h.userData.full : h.userData.bare; delete h.userData.whole; delete h.userData.knotted; }
+  for (const n of ['Hairdo', 'Scalp']) { const o = f.body.getObjectByName(n); if (o) o.visible = !over; }
+  return as;
+}
 /** Take off the hair a figure was modelled with and give them this style (null: none). Before they're dressed. */
 export function dressHair(f: Figure, race: string, woman: boolean, style: Style | null) {
   const [m] = headsOf(f).sort((a, b) => b.geometry.getAttribute('position').count - a.geometry.getAttribute('position').count); if (!m) return;
-  for (const h of headsOf(f)) h.geometry = bared(h, race, woman);
-  for (const n of woman ? ['Race_Beard', 'Race_Hair'] : race === 'gnome' ? [] : ['Race_Hair']) if (!(woman && race === 'draenei' && n === 'Race_Beard')) f.body.getObjectByName(n)?.removeFromParent(); // (her braids; not a Draenei woman's tendrils, nor a Gnome man's moustache)
-  if (race === 'draenei' && !woman) f.body.getObjectByName('Race_Crest')?.removeFromParent(); // (each style has plates of its own)
+  for (const h of headsOf(f)) { h.userData.full = h.geometry; h.geometry = h.userData.bare = bared(h, race, woman); }
+  f.body.userData.hairdo = style ? 'hair' : 'bald';
+  for (const n of woman ? ['Race_Beard', 'Race_Hair'] : race === 'gnome' ? [] : ['Race_Hair']) if (!(woman && race === 'draenei' && n === 'Race_Beard')) stow(f, n); // (her braids; not a Draenei woman's tendrils, nor a Gnome man's moustache)
+  if (race === 'draenei' && !woman) stow(f, 'Race_Crest'); // (each style has plates of its own)
   const s = skullOf(race, woman), add = (made: Made, name: string) => hung(f, m, made, name);
   if (!/^(orc|troll|tauren)$/.test(race)) { const key = `${race}${woman}`; let skin = scalps.get(key); if (!skin) scalps.set(key, skin = scalp(s, f.body.getObjectByName('Face') as THREE.SkinnedMesh | undefined)); add(skin, 'Scalp'); }
   if (style) { collar = COLLAR[`${race}_${woman ? 'f' : 'm'}`] ?? [0.02, 0.46]; add(made(s, style), 'Hairdo'); }
@@ -185,13 +217,16 @@ export function dressFace(f: Figure, race: string, woman: boolean, m: Made, ring
   if (race === 'gnome' && !woman) f.body.getObjectByName('Race_Hair')?.removeFromParent();
   const [head] = headsOf(f).sort((a, b) => b.geometry.getAttribute('position').count - a.geometry.getAttribute('position').count); if (!head) return;
   if (race === 'troll' || !woman && (race === 'tauren' || race === 'gnome') || woman) {
-    let g = cleared.get(head.geometry);
+    const strip = (from: THREE.BufferGeometry) => {
+    let g = cleared.get(from);
     if (!g) {
-      g = head.geometry.clone(); const uv = g.getAttribute('uv'), p = g.getAttribute('position'), x = g.getIndex()!, keep: number[] = [], by = toHead(head), v = new THREE.Vector3();
+      g = from.clone(); const uv = g.getAttribute('uv'), p = g.getAttribute('position'), x = g.getIndex()!, keep: number[] = [], by = toHead(head), v = new THREE.Vector3();
       for (let i = 0; i < x.count; i += 3) { const a = x.getX(i), cell = `${Math.floor(uv.getX(a) * 8)},${Math.floor(uv.getY(a) * 4)}`; v.fromBufferAttribute(p, a).applyMatrix4(by); if (race === 'troll' ? cell === '6,3' : race === 'gnome' && !woman ? /^[01],3$/.test(cell) && v.y < 0.4 && v.z > 0.1 : woman ? cell === '3,0' /* (the studs she was modelled with) */ : (cell === '2,3' && (!ring || v.y < -0.12)) || cell === '1,0' && v.y < 0.12 && v.z > 0.1 && Math.abs(v.x) < 0.25) continue; keep.push(a, x.getX(i + 1), x.getX(i + 2)); }
-      g.setIndex(keep); if (!ring) cleared.set(head.geometry, g);
+      g.setIndex(keep); if (!ring) cleared.set(from, g);
     }
-    head.geometry = g;
+    return g;
+    };
+    const now = head.geometry; head.geometry = strip(now); if (head.userData.bare) { head.userData.bare = head.geometry; head.userData.full = strip(head.userData.full as THREE.BufferGeometry); }
   }
   if (m.index.length) hung(f, head, m, 'Facial');
 }
@@ -204,9 +239,13 @@ export function dressHorns(f: Figure, race: string, woman: boolean, style: Style
     hung(f, m, made(skullOf(race, woman), style), 'Horns', false); dusk = 0; return;
   }
   horns = HORN_COLOURS[colour] ?? HORN_COLOURS[2];
-  let g = hornless.get(m.geometry);
-  if (!g) { g = m.geometry.clone(); const uv = g.getAttribute('uv'), x = g.getIndex()!, keep: number[] = []; for (let i = 0; i < x.count; i += 3) if (Math.floor(uv.getX(x.getX(i)) * 8) !== 6 || Math.floor(uv.getY(x.getX(i)) * 4) !== 3) keep.push(x.getX(i), x.getX(i + 1), x.getX(i + 2)); g.setIndex(keep); hornless.set(m.geometry, g); }
-  m.geometry = g; hung(f, m, made(skullOf('tauren', woman), style), 'Horns', false);
+  const strip = (from: THREE.BufferGeometry) => {
+  let g = hornless.get(from);
+  if (!g) { g = from.clone(); const uv = g.getAttribute('uv'), x = g.getIndex()!, keep: number[] = []; for (let i = 0; i < x.count; i += 3) if (Math.floor(uv.getX(x.getX(i)) * 8) !== 6 || Math.floor(uv.getY(x.getX(i)) * 4) !== 3) keep.push(x.getX(i), x.getX(i + 1), x.getX(i + 2)); g.setIndex(keep); hornless.set(from, g); }
+  return g;
+  };
+  m.geometry = strip(m.geometry); if (m.userData.bare) { m.userData.bare = m.geometry; m.userData.full = strip(m.userData.full as THREE.BufferGeometry); }
+  hung(f, m, made(skullOf('tauren', woman), style), 'Horns', false);
 }
 /** What's been made for a head, hung on it. */
 function hung(f: Figure, m: THREE.SkinnedMesh, made: Made, name: string, hair = true) {

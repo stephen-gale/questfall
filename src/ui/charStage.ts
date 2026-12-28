@@ -5,6 +5,7 @@
 // movements: leaves sway, water ripples, lamps flicker and mist goes by, told where by the picture's map (<race>-map.webp).
 // Picking another character swaps the figure (a short fade), and the picture if their race's differs. Swipe to spin them.
 // The game isn't drawing while the home screen is up, so a renderer of its own costs little; thrown away when it goes.
+import { groom, type Look } from './groom';
 import { Grip } from './ik';
 import * as THREE from 'three';
 import { asset } from './asset';
@@ -66,7 +67,7 @@ const AIR = {
 
 /** How the stage is seen (m, radians, seconds). `eye`, `wide` and `up` are the camera the pictures were filmed with (CAM in
  *  scripts/dais/kit.py): how high it stands and how far back, and what of the plane the character stands on they hold. */
-const STAGE = { eye: [1.55, 8.2], wide: [-2.45, 2.45], up: [-1.7, 4.4], show: 2.52, tall: 2.9, foot: 0.3, pet: [-0.62, -0.75] as const, companion: [0.66, 0.1] as const, turn: 0.42, turnTwo: -0.6, perPx: 0.014, slow: 0.04, fade: 0.28 };
+const STAGE = { eye: [1.55, 8.2], wide: [-2.45, 2.45], up: [-1.7, 4.4], show: 2.52, tall: 2.9, foot: 0.3, pet: [-0.62, -0.75] as const, companion: [0.66, 0.1] as const, turn: 0.42, turnTwo: -0.6, /** close to: how many of their heights across and down, and how far over the neck its middle is */ head: [0.62, 0.5, 0.09] as const, zoom: 0.45, perPx: 0.014, slow: 0.04, fade: 0.28 };
 
 const at = (race: RaceId, map = '') => asset(`dais/${race}${map}.webp`);
 /** Fetch a race's picture ahead of its being looked at. */
@@ -145,6 +146,7 @@ export class CharStage {
   private spin = 0;
   private dragging = false;
   private turn = STAGE.turn;
+  private near = 0; private nearer = 0; private size: { w: number; h: number; foot: number; top: number } | null = null;
   private gone = false;
   /** Each figure's pet at their side (the Hunter's beast, the Warlock's demon), standing in their root so it turns and fades with them. */
   private pets = new Map<Figure, Figure>(); private companions = new Map<Figure, { fig: Figure; after: () => void }>();
@@ -199,13 +201,24 @@ export class CharStage {
     this.tick();
   }
 
+  /** Seen close to, their head filling what's above the buttons (`on`), or whole: the same camera, so the picture behind goes with them. */
+  close(on: boolean) { this.nearer = on ? 1 : 0; }
+  get closer() { return this.nearer === 1; }
   private fit = () => {
     const w = this.canvas.clientWidth || 300, h = this.canvas.clientHeight || 400, all = this.canvas.getBoundingClientRect(), b = this.box.getBoundingClientRect();
     this.renderer.setSize(w, h, false);
     // Their feet stand above the name, with the dais's front in view under them; the tallest just fit between there and the
     // top, so the smaller races stand smaller. `px`: how many pixels a metre is, where they stand.
-    const foot = b.bottom - all.top - this.under, top = Math.max(0, b.top - all.top) + 34;
-    const px = Math.min(w / STAGE.show, (foot - top) / (STAGE.tall + STAGE.foot)), y = foot - STAGE.foot * px;
+    this.size = { w, h, foot: b.bottom - all.top - this.under, top: Math.max(0, b.top - all.top) + 34 }; this.frame();
+  };
+  private frame() {
+    if (!this.size) return;
+    const { w, h, foot, top } = this.size;
+    let px = Math.min(w / STAGE.show, (foot - top) / (STAGE.tall + STAGE.foot)); let y = foot - STAGE.foot * px;
+    if (this.near > 0 && this.fig) { // (their head in the middle of it)
+      const e = this.near * this.near * (3 - 2 * this.near), tall = this.fig.tall, to = Math.min(w / (tall * STAGE.head[0]), (foot - top) / (tall * STAGE.head[1])), up = this.fig.body.getObjectByName('head')?.getWorldPosition(new THREE.Vector3()).y ?? tall * 0.7;
+      const was = px; px = was * (to / was) ** e; y += ((foot + top) / 2 + (up + tall * STAGE.head[2]) * px - y) * e;
+    }
     const [eye, back] = STAGE.eye, near = this.camera.near, k = near / back, left = -w / 2 / px, up = y / px, down = (y - h) / px;
     this.camera.position.set(0, eye, back); this.camera.rotation.set(0, 0, 0); this.camera.updateMatrixWorld();
     this.camera.projectionMatrix.makePerspective(left * k, -left * k, (up - eye) * k, (down - eye) * k, near, this.camera.far);
@@ -214,7 +227,7 @@ export class CharStage {
     this.back.uniforms.uBox.value.set(share(left, STAGE.wide), share(down, STAGE.up), share(-left, STAGE.wide), share(up, STAGE.up));
     this.back.uniforms.uFoot.value = 1 - (foot + 8) / h;
     this.air.uniforms.uPx.value = px * back * this.renderer.getPixelRatio();
-  };
+  }
 
   /** A race's homeland (its picture fetched the first time it's wanted, and faded in). */
   setRace(race: RaceId) {
@@ -244,10 +257,11 @@ export class CharStage {
 
   /** Put a character on the dais (the last one fades out as they fade in), with their class's colour on the ring, and
    *  their pet, if they have one out, beside them (once its model is in). */
-  show(key: ModelKey, worn: Partial<Record<GearSlot, Item>>, style: Style, colour: string, race: RaceId, cls?: ClassId, pet?: { model: ModelKey; height: number; idle: string }, companion?: CompanionId) {
+  show(key: ModelKey, worn: Partial<Record<GearSlot, Item>>, style: Style, colour: string, race: RaceId, cls?: ClassId, pet?: { model: ModelKey; height: number; idle: string }, companion?: CompanionId, look?: Look) {
     if (this.old) { this.scene.remove(this.old.root); this.pets.delete(this.old); this.companions.delete(this.old); this.old = null; }
+    if (this.fig?.key === key && look) { this.scene.remove(this.fig.root); this.pets.delete(this.fig); this.companions.delete(this.fig); this.fig = null; } // (the same one with another look: swapped at once)
     this.old = this.fig;
-    const f = makeFigure(key);
+    const f = groom(makeFigure(key), look);
     f.redressed = () => { if (!this.gone && this.fig === f) this.setOpacity(f, this.fadeT / STAGE.fade); };
     dress(f, worn, style, cls);
     if (!this.old && style === 'two') this.turn = STAGE.turnTwo; // (faced so that what they hold is in view)
@@ -293,6 +307,7 @@ export class CharStage {
   private tick = () => {
     const now = performance.now(), dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
     if (!this.dragging && Math.abs(this.spin) > 0.01) { this.turn += this.spin * dt; this.spin *= Math.pow(STAGE.slow, dt); }
+    if (this.near !== this.nearer) { const d = dt / STAGE.zoom; this.near = this.near < this.nearer ? Math.min(1, this.near + d) : Math.max(0, this.near - d); this.frame(); } else if (this.near) this.frame();
     if (this.fadeT < STAGE.fade) {
       this.fadeT = Math.min(STAGE.fade, this.fadeT + dt);
       const k = this.fadeT / STAGE.fade;

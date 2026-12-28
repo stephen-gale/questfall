@@ -367,11 +367,11 @@ function glowOf(m: THREE.MeshStandardMaterial, at: number[]): number[] {
   if (Math.max(e.r, e.g, e.b) > 0) l.multiply(e); return l.multiplyScalar(1 / Math.max(0.01, l.r, l.g, l.b)).toArray();
 }
 /** A face's skin brought to its wearer's own (an ice troll's, a fel orc's, a ghost's), told from the atlas the rest of him is painted
- *  from: ask again when he's given another (a tribe's or a rare's coat). */
-export function complexion(mat: THREE.Material, map: THREE.Texture | null) {
+ *  from: ask again when he's given another (a tribe's or a rare's coat). `exact`: a player's choice, a shade off or not. */
+export function complexion(mat: THREE.Material, map: THREE.Texture | null, exact = false) {
   const f = mat.userData.face as FaceLook, c = coloursAt(map, f.at); if (!c.length) return;
   const his = new THREE.Color().setRGB(middle(c.map(q => q[0])) / 255, middle(c.map(q => q[1])) / 255, middle(c.map(q => q[2])) / 255, THREE.SRGBColorSpace), theirs = new THREE.Color(f.skin);
-  const by = [his.r / theirs.r, his.g / theirs.g, his.b / theirs.b]; f.by = by.every(k => Math.abs(k - 1) < 0.22) ? undefined : by.map(k => Math.min(3, k));
+  const by = [his.r / theirs.r, his.g / theirs.g, his.b / theirs.b]; f.by = !exact && by.every(k => Math.abs(k - 1) < 0.22) ? undefined : by.map(k => Math.min(3, k));
   // (Too far from his race's for a shade over it, a green Orc's gone grey or to a ghost: the painting's light and dark only, in his own skin's colour.)
   f.own = by.some(k => k > 3) ? [his.r, his.g, his.b].map(k => k / (0.2126 * theirs.r + 0.7152 * theirs.g + 0.0722 * theirs.b)) : undefined;
 }
