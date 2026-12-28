@@ -59,7 +59,7 @@ async function hero(o: Hero & { person?: Person }): Promise<string> {
   const box = new THREE.Box3().setFromObject(f.root, true), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
   const cam = new THREE.PerspectiveCamera(26, w / h, 0.1, 50), d = Math.max(size.y, size.x * h / w) * 0.56 / Math.tan(THREE.MathUtils.degToRad(13));
   cam.position.set(mid.x, mid.y + size.y * 0.1, mid.z + d); cam.lookAt(mid);
-  const close = () => { f.root.updateMatrixWorld(true); const head = f.body.getObjectByName('head')!.getWorldPosition(new THREE.Vector3()); head.y += size.y * 0.09; cam.position.set(head.x, head.y + 0.1, head.z + d * 0.38); cam.lookAt(head); };
+  const close = () => { f.root.updateMatrixWorld(true); const head = f.body.getObjectByName('head')!.getWorldPosition(new THREE.Vector3()); head.y += size.y * 0.09; if (o.person?.hat) head.y += size.y * 0.06; cam.position.set(head.x, head.y + 0.1, head.z + d * (o.person?.hat ? 0.46 : 0.38)); cam.lookAt(head); };
   if (o.face) close();
   const whole = 1 + (o.turns?.length ?? 0), views = [f.root.rotation.y, ...(o.turns ?? []), ...(o.heads ?? [])];
   renderer.setSize(w * views.length, h, false); renderer.toneMappingExposure = 1.2; renderer.setScissorTest(true);

@@ -440,11 +440,12 @@ function wearFace(f: Figure, kind: 'plate' | 'leather' | 'cloth', n: number | un
   for (const s of ['L', 'R']) show(`Race_Brow_${s}`, !covered('hair') && !covered('ears') && !covered('nose')); // (the blood elves' long brows)
   show('Race_Crest', !covered('ears')); // (the plates on a draenei man's forehead: out over a mask, never through a helm)
   if (race === 'gnome') { show('Race_Ear_L', !covered('ears')); show('Race_Ear_R', !covered('ears')); }
-  // (The knot of hair at the nape of KayKit's Mage came out through collars and hoods.)
+  // (The knot of hair at the nape of KayKit's Mage came out through collars and hoods. A man's head has none: what's behind his face there is his neck and ears, wanted over a collar.)
+  const nape = heroOf(f.key)?.woman !== false;
   f.body.getObjectByName('Mage_Head')?.traverse(o => {
     const m = o as THREE.Mesh; if (!m.isMesh) return;
     const knotted = (m.userData.knotted ??= m.geometry) as THREE.BufferGeometry;
-    m.geometry = collar || covered('ears') ? knotless(knotted) : knotted;
+    m.geometry = (collar && nape) || covered('ears') ? knotless(knotted) : knotted;
   });
   const head = ['Knight_Head', 'Rogue_Head', 'Mage_Head'].map(k => f.body.getObjectByName(k) as THREE.Mesh | undefined).find(o => o?.isMesh);
   if (!head) { // (a head in several parts, as the Blood Elves')
