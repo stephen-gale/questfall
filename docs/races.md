@@ -60,3 +60,21 @@ Built 2026-12-27 (Steve: "Improve face models. They need a lot more texture and 
 - Hair (players only) is one tile of overlapping locks, run from the crown down, along each lock and round each braid's knot (`flow`), each lock its own shade and lit as if raised.
 - What it costs, by a software renderer: Stormwind's busiest spot 198 to 220 draw calls and 266,000 to 291,000 triangles; a camp in Westfall no different. 1.1 MB in all, fetched a race at a time.
 
+#### What makes each face (census, 2026-12-27)
+
+From three or more large WoW pictures of every race, men and women (Steve: "Check wow visual reference and census and do multiple cycles until you get it right"); ours were set beside them four times over. The pictures stay out of this repository.
+
+| Race | Men | Women |
+|---|---|---|
+| Human | Thick brows, broad blunt nose, stubble, wide lower lip | Large eyes, flicked lashes, reddish shadow, small nose, full red-brown lips |
+| Dwarf | Huge round nose over the moustache, bushy orange brows, lined forehead, green eyes | Broad button nose, purple shadow, green eyes, freckles, full lips |
+| Night Elf | Long face, amber glowing eyes, long leafy brows, straight nose | White glowing eyes, brows past the temples, marks round the eyes, blue-grey lips |
+| Gnome | Big round nose, thick brows, wide mouth, big round ears | Huge green eyes, heavy lashes, brown brows, small nose, a smile |
+| Draenei | Cyan eyes, dark brows, carved folds, plates in the skin's own colour | Large cyan eyes, flicked lashes, thin brows, mauve lips, a pale scale on the brow |
+| Forsaken | Yellow eyes, hollow cheeks (kept gentle: Steve) | Yellow eyes, dark lips, thin brows |
+| Blood Elf | Green glowing eyes, long rising golden brows, straight nose | Large green eyes, thin rising brows, rosy lips |
+| Orc | Short flat wide nose, a heavy ridge with no hair, orange eyes, teeth and tusks | Smaller tusks, black brows, dark lips, orange eyes |
+| Troll | Long drooping nose, heavy ridge, orange eyes, blue lips, big tusks | Strong nose, dark lips, orange eyes, small tusks |
+| Tauren | Pad nose high under blue eyes, heavy brow, ring, leaf-shaped ears | Softer face, lashes, wide pad nose, leaf-shaped ears |
+
+What isn't on the painted face is put right as the model loads (`src/ui/faces.ts`): the elves' long brows (`longBrow`), Gnomes' ears (`roundEar`), Tauren ears and a twisted tusk or horn (`mend`: the sound one mirrored). A mob that is all one mesh keeps its own of these.

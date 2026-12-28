@@ -308,6 +308,7 @@ export const HAIR = {
     base = max(base, vec3(0.034, 0.027, 0.024)); // (black hair is only very dark, or its locks are lost)
     float k = lay.r * 1.9 - 0.02 + (lay.b - 0.5) * 0.45; isHair = 1.0 - cut; hairLean = vec2(texture2D(tHair, on + dx).g, texture2D(tHair, on + dy).g) - lay.g;
     diffuseColor.rgb = base * mix(mix(vec3(0.75, 0.6, 0.62), vec3(1.0), smoothstep(0.15, 0.95, k)) * k, vec3(k), 0.35) + vec3(0.03, 0.028, 0.034) * smoothstep(0.5, 0.95, lay.r);
+    totalEmissiveRadiance += diffuseColor.rgb * cut * 0.4; // (its underside is turned from every light: black, without this)
   }`,
   relief: `
   if (isHair > 0.01) {

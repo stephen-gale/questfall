@@ -436,6 +436,23 @@ function wearFace(f: Figure, kind: 'plate' | 'leather' | 'cloth', n: number | un
   if (!head) return;
   const whole = (head.name === 'Mage_Head' ? head.geometry : head.userData.whole ??= head.geometry) as THREE.BufferGeometry;
   head.geometry = !covered('nose') ? whole : race === 'gnome' ? noseless(whole) : race === 'tauren' ? flatFaced(whole) : whole;
+  if (race === 'dwarf' && covered('ears') && head.name !== 'Mage_Head') head.geometry = flattened(whole); // (his thick hair came through a hood's side)
+}
+
+const pressed = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+/** A head with the hair on its top, sides and back pressed close, as under a hood: whatever's behind the brow is drawn in. */
+function flattened(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const had = pressed.get(g);
+  if (had) return had;
+  const out = g.clone(), pos = out.getAttribute('position').clone() as THREE.BufferAttribute, box = new THREE.Box3().setFromBufferAttribute(pos);
+  const mid = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+  for (let i = 0; i < pos.count; i++) {
+    const up = THREE.MathUtils.smoothstep((pos.getY(i) - box.min.y) / size.y, 0.45, 0.65), back = 1 - THREE.MathUtils.smoothstep((pos.getZ(i) - box.min.z) / size.z, 0.68, 0.88), k = 1 - 0.15 * up * back;
+    pos.setXYZ(i, mid.x + (pos.getX(i) - mid.x) * k, pos.getY(i), mid.z + (pos.getZ(i) - mid.z) * k);
+  }
+  out.setAttribute('position', pos);
+  pressed.set(g, out);
+  return out;
 }
 /** A Tauren's head under a closed helm: the muzzle, and the ring in it, drawn back inside, where they came out at the jaw. Worked out once per head. */
 const flat = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
