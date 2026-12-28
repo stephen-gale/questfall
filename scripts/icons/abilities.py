@@ -72,6 +72,13 @@ def streaks(col, ang=45, seed=5, k=1.0, n=9, at=(0, 0), lo=.5):
     """Speed lines the whole picture across, lying along `ang`."""
     x, y = turn(X - at[0], Y - at[1], ang); m = smooth(lo, .95, noise(x * .7, y * n, seed) * .6 + noise(x * 1.3, y * n * 2.7, seed + 1) * .45); return rgb(col) * (m * k)[..., None]
 
+def blaze(seed=180, at=(-.98, .98), k=1.0):
+    """Light bursting from a corner in hard streaks, dark red between them, as behind WoW's Heroic Strike."""
+    p = Pic('#7a1c08', '#1c0402', seed=seed, glow=(-.3, .3), size=1.6); dx, dy = X - at[0], Y - at[1]; r = np.hypot(dx, dy); a = np.arctan2(dy, dx); n = .6 * noise(a * 9, r * .5, seed) + .4 * noise(a * 26, r * .7, seed + 1); m = smooth(.4, .72, n)
+    p.add(ramp(np.clip(m * (.95 - .16 * r), 0, 1), (0, '#000000'), (.25, '#7a1a04'), (.5, '#e85a10'), (.75, '#ffb040'), (1, '#fff0c0')) * k); p.dim(smooth(.5, .3, n) * smooth(.2, .8, r), .6); return p
+def mottle(p, col, seed=3, k=.8, ring=.7):
+    """Billows of a deeper colour in a bright ground, and more of it round the rim, so that what's before it stands off it."""
+    p.tint(np.clip(smooth(.42, .68, fbm(X * 2.1, Y * 2.1, seed + 40)) * k + smooth(.5, 1.05, np.hypot(X, Y)) * ring, 0, .92), col); return p
 def burst(at, n, r0, r1, seed=4, ang=0):
     """A jagged star's outline, for `poly2`: how far inside each spot is."""
     g = np.random.default_rng(seed); pts = []
@@ -109,6 +116,15 @@ def shieldplate(m, trim, O=((-.78, .72), (-.3, .8), (0, .92), (.3, .8), (.78, .7
         x, y, z = p.T; e = poly(p, O); f = .28 - .3 * x * x - .12 * y * y; d = np.maximum(e, np.abs(z - f + .05) - .06) * .7; r = np.maximum(np.abs(e + .07) - .07, np.abs(z - f + .0) - .07) * .7; return [(d, m), (r, trim)]
     return parts
 
+def raised(d, cols, bevel=.16, rim='#ffffff', rimk=.8, grain=.35, seed=3, shine=.5, light=1.0, soft=.012):
+    """A flat shape stood up off the ground: `d` is how far inside its outline each spot is. Its edges slope up over `bevel`, meeting in
+    ridges, and it's lit from the upper left, hammered and worn, so nothing drawn as an outline is a flat patch (Steve 2026-12-28)."""
+    a = smooth(-soft, soft, d); t = np.clip(d / bevel, 0, 1); n = fbm(X * 5, Y * 5, seed, 5); h = bevel * t * (1 - .25 * t) + grain * .05 * n; e = 2 / S; gy, gx = np.gradient(ndi.gaussian_filter(h, 1.1), e); N = np.stack([-gx, gy, np.full_like(gx, .75)], -1); N /= length(N)[..., None]
+    L = V(-.55, .62, .55); L /= np.sqrt(L @ L); f = N @ L; H = L + V(0, 0, 1); H /= np.sqrt(H @ H); c = ramp(np.clip(.12 + .5 * smooth(-.1, .95, f) + .34 * (n - .5) * grain * 2 + .22 * smooth(.35, .95, f), 0, 1), *cols) * (.45 + .75 * smooth(-.3, .9, f))[..., None]
+    c = c + (shine * np.clip(N @ H, 0, 1) ** 26)[..., None] * rgb(rim) + rgb(rim) * (rimk * smooth(.045, .01, np.abs(d - .014)) * np.clip(f + .1, 0, 1) ** 1.5)[..., None]; return Layer(c * light * a[..., None], a)
+def backlit(l, inner, edge, w=.03, k=1.0, body=.8):
+    """`shade`, but the shape keeps its own modelling: chest, limbs and folds show in the dark by the light behind it."""
+    s = shade(l, inner, edge, w, k); g = (l.col @ V(.3, .59, .11)); g = np.clip(g / max(1e-3, np.percentile(g[l.a > .5], 97)), 0, 1.3) if (l.a > .5).any() else g; return Layer(s.col + rgb(edge) * (g ** 1.3 * body * .55)[..., None] * l.a[..., None], l.a)
 def outline(p, l, col, r=7, k=1.0):
     """A bright line round something, as WoW draws round its arrowheads."""
     p.paint(np.broadcast_to(rgb(col) * k, (S, S, 3)), np.clip(ndi.gaussian_filter(ndi.maximum_filter(l.a, r), .8) - l.a, 0, 1))
@@ -186,9 +202,9 @@ def _man(arms=1):
     return man
 
 def pillars(seed, men):
-    p = Pic('#ffa020', '#b03806', seed=seed, size=1.7); n = fbm(X * 6, Y * .9, 5, 5); p.add(ramp(np.clip(.55 + (n - .5) * 1.4 + .35 * smooth(.2, -1, Y) - .2 * np.abs(X), 0, 1), *FIRE) * .95)
+    p = Pic('#ffa020', '#b03806', seed=seed, size=1.7); n = fbm(X * 6, Y * .9, 5, 5); p.add(ramp(np.clip(.55 + (n - .5) * 1.4 + .35 * smooth(.2, -1, Y) - .2 * np.abs(X), 0, 1), *FIRE) * .95); p.dim(smooth(.5, .72, fbm(X * 2.6, Y * 1.3, seed + 3)), .6)
     for s in (-1, 1): p.dim(smooth(.45, 1.0, s * X + .25 * (fbm(X * 3, Y * 3, 7) - .5)), .55)
-    for x, y, z, a in men: l = solid(_man(), zoom=z, at=(x, y), spin=a); p.dim(blur(l.a, .03), .3); p.lay(shade(l, '#3a0602', '#ff8020', .03, 1.2), shadow=0)
+    for x, y, z, a in men: l = solid(_man(), zoom=z, at=(x, y), spin=a); p.dim(blur(l.a, .03), .3); p.lay(backlit(l, '#1a0302', '#ff7818', .035, 1.5, .22), shadow=.5)
     p.add(fire(at=(0, -1.1), h=.8, w=1.3, seed=seed % 9, k=.9)); return p
 
 def helm(m, trim):
@@ -200,8 +216,10 @@ def helm(m, trim):
     return parts
 
 def hammerlight(seed):
-    p = Pic('#ff9030', '#d83808', seed=seed, glow=(-.3, .3), size=1.8); p.add(rays('#ffd060', (-.45, .4), 22, k=1.8, reach=2.6)); x, y = turn(X + .3, Y - .32, 45); q = np.stack([x.ravel(), y.ravel()], -1); d = np.minimum(np.maximum(np.abs(x) - .52, np.abs(y - .32) - .25), np.maximum(np.abs(x) - .09, np.abs(y + .7) - .85))
-    p.paint(ramp(np.clip(.55 - d * 2.2, 0, 1), (0, '#ffc040'), (.6, '#ffec9a'), (1, '#ffffff')), smooth(.015, -.015, d)); p.add(rgb('#ffb030') * (np.exp(-np.clip(d, 0, 9) * 9) * .8)[..., None]); p.paint(np.broadcast_to(rgb('#fffbe0') * 1.3, (S, S, 3)), smooth(.03, .01, np.abs(d))); p.add(star('#ffffff', (-.52, .54), .5, .9)); return p
+    p = Pic('#ff9030', '#a82404', seed=seed, glow=(-.3, .3), size=1.5); p.add(rays('#ffd060', (-.45, .4), 22, k=1.8, reach=2.6)); p.dim(smooth(.45, .8, fbm(X * 2, Y * 2, seed)) * smooth(.3, 1, np.hypot(X + .4, Y - .4)), .6); x, y = turn(X + .2, Y - .22, 45); a = np.abs(x)
+    head = np.minimum(.5 - a, .25 - np.abs(y - .32) - .04 * smooth(.3, .1, a)); caps = np.minimum(.11 - np.abs(a - .47), .3 - np.abs(y - .32)); haft = np.maximum(np.minimum(.085 - a, .98 - np.abs(y + .7)), np.minimum(.13 - a, .06 - np.abs(y - .02))); d = np.maximum.reduce([head, caps, haft]); p.dim(smooth(.5, .0, -d), .8); p.add(rgb('#ff9018') * (np.exp(-np.clip(-d, 0, 9) * 14) * .6)[..., None]); G = ((0, '#c86810'), (.3, '#ffb438'), (.55, '#ffe898'), (1, '#ffffff'))
+    for q in (haft, head, caps): p.lay(raised(q, G, .08, '#ffffff', .5, .2, seed, .4, 1.4), shadow=.55)
+    p.add(rgb('#ffe090') * (np.exp(-(np.abs(np.abs(y - .32) - .1) / .012) ** 2) * (a < .3) * .3)[..., None]); p.add(sparks('#ffe8a0', 22, 5, (-.4, .4), 1.0, inner=.4)); p.add(star('#ffffff', (-.62, .3), .3, .7)); return p
 
 def fireskull(seed, jaw, z, m):
     """A skull of dark and flame: black bone, fire in its sockets and between its teeth."""
@@ -237,7 +255,7 @@ def brain(m, stem):
 
 def gale(seed, rim, more=False):
     """Wind rushing by, leaves caught up in it."""
-    p = Pic('#a0a8b0', '#3c4450', seed=seed, streak=-25, size=1.8); x, y = turn(X, Y, -24); u = y + .16 * np.sin(x * 1.7 + .5); b = noise(x * .6, u * 5, seed) * .6 + noise(x * .8, u * 12, seed + 1) * .4; p.paint(ramp(np.clip(b * 1.5 - .25, 0, 1), (0, '#3c4854'), (.45, '#8a949c'), (.8, '#d0d8dc'), (1, '#ffffff')), np.full((S, S), .85)); m = stuff('#58a030', .4, 14, 'brush', dark='#143808', edge=1)
+    p = Pic('#a0a8b0', '#3c4450', seed=seed, streak=-25, size=1.8); x, y = turn(X, Y, -24); u = y + .16 * np.sin(x * 1.7 + .5); b = noise(x * .6, u * 5, seed) * .6 + noise(x * .8, u * 12, seed + 1) * .4; p.paint(ramp(np.clip(b * 1.5 - .25, 0, 1), (0, '#1c2834'), (.4, '#5c6c78'), (.75, '#b8c8d0'), (1, '#ffffff')), np.full((S, S), .9)); h = np.gradient(blur(b, .02), axis=0) * 26; p.add(rgb('#e8f4ff') * (np.clip(h, 0, 1) * .5)[..., None]); p.dim(np.clip(-h, 0, 1), .55); m = stuff('#58a030', .4, 14, 'brush', dark='#143808', edge=1)
     L = [(0, .55), (.17, .3), (.22, .0), (.14, -.3), (0, -.45), (-.14, -.3), (-.22, .0), (-.17, .3)]
     leaf = lambda q: [(np.maximum(poly(q, L), np.abs(q[:, 2] - .25 * np.abs(q[:, 0]) + .3 * q[:, 1] ** 2) - .025) * .8, m), (rod(q, (0, .4, .0), (0, -.72, -.06), .028, .02), stuff('#c0e070', .3, 12))]
     for X0, Y0, z, a, t in ((-.42, .42, .62, 62, 20), (.44, .1, .72, 100, -30), (-.36, -.52, .66, 38, 30), (.62, .78, .42, 80, 0), (.52, -.72, .46, 120, 20)): p.lay(solid(leaf, rim, zoom=z, at=(X0, Y0), spin=a, tilt=(10, t)), shadow=.6)
@@ -264,11 +282,14 @@ def runecrest(seed, cols, hot, dark, metal, deep, glow):
 
 @kinds(ANYW)
 def _heroic(w):
-    p = Pic('#d83c10', '#6a1406', seed=180, glow=(0, 0), size=1.6); p.add(rays('#ff9a30', (-.98, .98), 50, k=2.6, reach=4)); p.add(rays('#ffe090', (-.98, .98), 60, 9, k=1.1, reach=3.4)); _held(p, w, 45, rim='#fff0d0', halo='#ff8030', k=1.18); return p
+    p = blaze(); _arm(p, w, 45, 1.28 if w == 'sword' else 1.1, k=1.15, rim='#ffc080', halo='#ff6010', halok=.5, light=.85, shine=.55, shadow=.9); p.add(sparks('#ffd890', 24, 8, (-.4, .4), 1.1, .022, inner=.4)); return p
 
 @kinds(ANYW)
-def _charge(w):
-    p = Pic('#5a0606', '#120202', seed=181); b = burst((0, 0), 11, .62, 1.25, 5, 12); p.paint(ramp(np.clip(.45 + b * .7, 0, 1), (0, '#a00808'), (.6, '#f01810'), (1, '#ff5030')) * (.8 + .35 * fbm(X * 2, Y * 6, 3))[..., None], smooth(-.01, .015, b)); _held(p, w, 45, rim='#ffd0c0', k=1.2); return p
+def _charge(w):  # (WoW's: the point of a blade before a ragged red arrow, driving on)
+    p = Pic('#1c0403', '#080202', seed=181); p.add(streaks('#90140a', 135, 8, .55, 9, lo=.58)); x, y = turn(X, Y, 45); g = np.random.default_rng(6); T = [(-.5 + i * .125, (-1.25 if i % 2 else -.55) + .3 * g.random()) for i in range(9)]
+    d = -poly(np.stack([x.ravel(), y.ravel()], -1), [(0, 1.04), (.86, .16), (.5, .2)] + T[::-1] + [(-.5, .2), (-.86, .16)]).reshape(S, S) + .04 * (fbm(X * 7, Y * 7, 4) - .5); p.add(rgb('#e01806') * (np.exp(-np.clip(-d, 0, 9) * 22) * .5)[..., None])
+    p.lay(raised(d, ((0, '#4c0403'), (.3, '#b00c08'), (.6, '#f01c10'), (.85, '#ff4a2c'), (1, '#ff8a60')), .2, '#ff7050', .7, .5, 5, .15, 1.25), shadow=.9)
+    _arm(p, w, 45, .84, k=.96, rim='#ff9080', light=.9, shine=.55, shadow=1.0); p.add(sparks('#ff7040', 14, 4, (.35, -.35), .9, .018, inner=.3)); return p
 
 @kinds(ANYW)
 def _cleave(w):
@@ -287,7 +308,7 @@ def thunderclap():
 
 @kinds(ANYW)
 def _overpower(w):
-    p = Pic('#102058', '#04060e', seed=184); _held(p, w, 45, True, rim='#90c0ff', halo='#2860ff', k=1.15); p.add(star('#c0dcff', (-.62, .62), .42, .9)); return p
+    p = Pic('#102058', '#04060e', seed=184); p.add(streaks('#3a70ff', 135, 4, .7)); _held(p, w, 45, True, rim='#90c0ff', halo='#2860ff', k=1.15); p.add(star('#c0dcff', (-.62, .62), .42, .9)); return p
 
 @kinds(ANYW)
 def _execute(w):
@@ -302,12 +323,12 @@ def _pummel(w):
 
 @kinds(ANYW)
 def _whirlwind(w):
-    p = Pic('#142838', '#04080c', seed=5); r = np.hypot(X, Y); a = (np.degrees(np.arctan2(Y, X)) + 720) % 360; f = ((135 - a) % 360) / 235; m = (f < 1) * smooth(.84, .8, r); s = .5 + .5 * np.sin(f * 60); p.paint(ramp(np.clip((1 - f) * .75 + .22 * s, 0, 1), (0, '#0a2838'), (.5, '#2a90c8'), (1, '#c0f4ff')), m * (.95 - .3 * f)); g = solid(lambda q: [(hoop(q, (0, 0, 0), .87, .075), stuff('#c89048', .8, 18, 'metal', dark='#4a2408'))], '#ffd890'); p.lay(g)
+    p = Pic('#142838', '#04080c', seed=5); r = np.hypot(X, Y); a = (np.degrees(np.arctan2(Y, X)) + 720) % 360; f = ((135 - a) % 360) / 235; m = (f < 1) * smooth(.84, .8, r); s = .5 + .5 * np.sin(f * 60); p.paint(ramp(np.clip((1 - f) * .75 + .22 * s, 0, 1), (0, '#0a2838'), (.5, '#2a90c8'), (1, '#c0f4ff')), m * (.95 - .3 * f)); e = np.gradient(blur(s, .008), axis=1) * 9; p.add(rgb('#d0f4ff') * (np.clip(e, 0, 1) * m * (1 - f).clip(0, 1) * .8)[..., None]); p.dim(np.clip(-e, 0, 1) * m, .5); p.dim(smooth(.55, .82, r) * smooth(.84, .8, r), .5); g = solid(lambda q: [(hoop(q, (0, 0, 0), .87, .075), stuff('#c89048', .8, 18, 'metal', dark='#4a2408'))], '#ffd890'); p.lay(g)
     _arm(p, w, 45, .98, {'sword': ('moonsteel_broadsword', 1.12)}, k=.86, rim='#c0f0ff', halo='#40b0e0', halok=.4); return p
 
 @kinds(ANYW)
 def _victoryrush(w):
-    p = Pic('#c81c14', '#2c0406', seed=6, glow=(-.1, .2)); p.add(rays('#ff5038', (0, .1), 16, k=1.6)); g = stuff('#e8b030', .9, 18, 'metal', dark='#5a3006')
+    p = Pic('#c81c14', '#2c0406', seed=6, glow=(-.1, .2)); p.add(rays('#ff5038', (0, .1), 16, k=1.6)); mottle(p, '#3c0204', 9); g = stuff('#e8b030', .9, 18, 'metal', dark='#5a3006')
     def wreath(q):
         d = None
         for s in (-1, 1):
@@ -339,7 +360,7 @@ def concussionblow():
 @kinds(ANYW)
 def _bladestorm(w):
     p = Pic('#ffb020', '#a04808', seed=11, glow=(.3, -.3), size=1.7); z = {'sword': ('merc_sword', 1.15), 'fist': ('muggs_crosser', .72)}
-    p.add(streaks('#ffd050', 135, 3, .5))
+    p.add(streaks('#ffd050', 135, 3, .5)); mottle(p, '#5a1404', 11)
     for a in (92, 70, 46, 22, 0): t = math.radians(a - 1); _arm(p, w, a, .86, z, k=1.0, at=(.72 - math.sin(t) * .78, -.72 + math.cos(t) * .78), rim='#ffc060', shine=.8, light=1.0, shadow=.8, flip=w == 'axe', chop=False)
     p.add(flare('#ffc050', (.62, -.62), .25, .9)); return p
 
@@ -383,7 +404,7 @@ def trap(): return frostfield(19)
 
 @icon
 def rapidfire():
-    p = Pic('#e01810', '#500404', seed=21, streak=0, size=1.4); p.add(streaks('#ff3018', 0, 9, .9)); l = solid(bowman, zoom=.92, at=(.08, -.02)); p.add(rgb('#ff4020') * (blur(l.a, .06) * 1.2)[..., None]); p.lay(shade(l, '#0c0203', '#ff5030', .02, 1.6), shadow=0); return p
+    p = Pic('#e01810', '#500404', seed=21, streak=0, size=1.4); p.add(streaks('#ff3018', 0, 9, .9)); l = solid(bowman, zoom=.92, at=(.08, -.02)); p.add(rgb('#ff4020') * (blur(l.a, .06) * 1.2)[..., None]); p.lay(backlit(l, '#0c0203', '#ff5030', .02, 1.7, .3), shadow=.5); p.add(sparks('#ff9060', 22, 6, inner=.4)); return p
 
 @icon
 def killshot():
@@ -407,12 +428,12 @@ def explosiveshot():
 
 @icon
 def killcommand():
-    p = Pic('#a02c10', '#1c0402', seed=25); p.add(slash(FIRE, (0, .1), 1.0, 170, 400, .34, k=.95)); p.add(slash(FIRE, (0, .1), 1.02, 10, 150, .2, k=.7, seed=4)); l = model('wolf', 1.28, (.1, -.06)); p.dim(blur(l.a, .08), .5); p.lay(shade(l, '#0c0403', '#ffc070', .018, 2.2), shadow=0); return p
+    p = Pic('#a02c10', '#1c0402', seed=25); p.add(slash(FIRE, (0, .1), 1.0, 170, 400, .34, k=.95)); p.add(slash(FIRE, (0, .1), 1.02, 10, 150, .2, k=.7, seed=4)); l = model('wolf', 1.28, (.1, -.06)); p.dim(blur(l.a, .08), .5); p.lay(backlit(l, '#0c0403', '#ff9040', .018, 2.0, .75), shadow=.4); p.add(sparks('#ffb050', 24, 5, (-.2, 0), 1.1, inner=.45)); return p
 
 @icon
 def volley():
     p = Pic('#3a0808', '#080202', seed=26); r = np.hypot(X + .22, Y - .16); n = .75 + .5 * fbm(X * 5, Y * 5, 4)
-    for a, b in ((0, .2), (.42, .68), (.92, 1.2)): p.paint(rgb('#d01410') * n[..., None], smooth(a - .015, a, r) * smooth(b, b - .02, r) if a else smooth(b, b - .02, r))
+    for a, b in ((-1, .2), (.42, .68), (.92, 1.2)): p.lay(raised(np.minimum(r - a, b - r) + .02 * (fbm(X * 6, Y * 6, 2) - .5), ((0, '#2c0404'), (.4, '#9c0c08'), (.7, '#e02014'), (1, '#ff7050')), .11, '#ffa080', .6, .9, 4, .3), shadow=.9)
     for x, y, z, a in ((.42, .3, .62, 60), (-.02, -.5, .62, 30), (.2, -.2, .98, 45)): p.lay(solid(arrow(stuff('#e0dcd0', 1.0, 24, 'metal'), big=1.4), '#ffe0c0', zoom=z, at=(x, y), spin=a, tilt=(0, 14)), shadow=.8)
     return p
 
@@ -433,10 +454,10 @@ def chimerashot():
 
 @icon
 def mark():
-    p = Pic('#300406', '#060102', seed=17); r = np.hypot(X, Y); p.paint(rgb('#b8b8bc') * (.7 + .5 * fbm(X * 2, Y * 3, 4))[..., None], smooth(.8, .78, r)); q = lambda p: [(join(np.minimum.reduce([join(ball(p, (0, .12, 0), (.42, .5, .4)), ball(p, (0, -.22, 0), (.36, .3, .3)), .1), horn(p, [(.36, .1, 0), (.55, .22, 0), (.8, .5, 0)], .12, .01, 6), horn(p, [(-.36, .1, 0), (-.55, .22, 0), (-.8, .5, 0)], .12, .01, 6)]), rod(p, (-.6, -.95, 0), (.6, -.95, 0), .4), .15), BLACK)]
-    l = solid(q, zoom=.92, at=(0, .0)); p.paint(np.broadcast_to(rgb('#060406'), (S, S, 3)), l.a * smooth(.8, .78, r))
+    p = Pic('#300406', '#060102', seed=17); r = np.hypot(X, Y); p.lay(raised(.8 - r, ((0, '#38343c'), (.4, '#88868e'), (.7, '#c0bec4'), (1, '#f4f0f0')), .3, '#ffffff', .3, 1.4, 4, .2)); p.dim(smooth(.55, .1, np.hypot(X, Y + .05)), .35); q = lambda p: [(join(np.minimum.reduce([join(ball(p, (0, .12, 0), (.42, .5, .4)), ball(p, (0, -.22, 0), (.36, .3, .3)), .1), horn(p, [(.36, .1, 0), (.55, .22, 0), (.8, .5, 0)], .12, .01, 6), horn(p, [(-.36, .1, 0), (-.55, .22, 0), (-.8, .5, 0)], .12, .01, 6)]), rod(p, (-.6, -.95, 0), (.6, -.95, 0), .4), .15), BLACK)]
+    l = solid(q, zoom=.92, at=(0, .0)); p.dim(blur(l.a, .04) * smooth(.8, .78, r), .6); f = backlit(l, '#080608', '#8a3a38', .025, .9, .4); p.paint(f.col, l.a * smooth(.8, .78, r))
     for s in (-1, 1): p.paint(np.broadcast_to(rgb('#f0f0f0'), (S, S, 3)), smooth(.095, .075, np.hypot((X - s * .17), (Y - .14) * 1.3))); p.dim(smooth(.045, .03, np.hypot(X - s * .16, Y - .13)), 1); p.paint(np.broadcast_to(rgb('#e8e0d0'), (S, S, 3)), smooth(0, .03, .07 - np.abs(X - s * .17) - .28 * np.clip(Y + .33, 0, 1)) * (Y > -.36) * (Y < -.12))
-    c = np.exp(-((r - .82) / .04) ** 2) + np.exp(-((r - .82) / .13) ** 2) * .3; k = (np.minimum(np.abs(X), np.abs(Y)) < .028) & (((r > .68) & (r < .98)) | (r < .13)); c = c + ndi.gaussian_filter(k.astype(np.float32), 1.0) * 1.3; p.paint(np.broadcast_to(rgb('#ff1c14') * 1.3, (S, S, 3)), np.clip(c, 0, 1)); return p
+    c = np.exp(-((r - .82) / .04) ** 2) + np.exp(-((r - .82) / .13) ** 2) * .3; k = (np.minimum(np.abs(X), np.abs(Y)) < .028) & (((r > .68) & (r < .98)) | (r < .13)); c = c + ndi.gaussian_filter(k.astype(np.float32), 1.0) * 1.3; p.add(rgb('#ff1810') * (np.exp(-np.abs(r - .84) / .1) * .5)[..., None]); p.lay(raised(np.maximum(np.minimum(r - .77, .9 - r), np.minimum(np.where((r > .62) & (r < 1.0), .035, np.where(r < .15, .03, -1)), .035 - np.minimum(np.abs(X), np.abs(Y)))), ((0, '#5a0604'), (.4, '#d81810'), (.7, '#ff2c1c'), (1, '#ff5a44')), .06, '#ff7060', .35, .4, 3, .25, 1.15), shadow=.7); return p
 
 @icon
 def pet():
@@ -533,7 +554,7 @@ def wandspec():
 
 @kinds(ROG)
 def _sinister(w):
-    p = Pic('#7a18e0', '#10022c', seed=50, streak=90); p.add(streaks('#8a30ff', 90, 6, .9)); _arm(p, w, 45, 1.1, {'dagger': ('scalpel', 1.5), 'axe': ('havocs_call', 1.42)}, rim='#d0a0ff', tint='#c8c8d0', tintk=.75, light=1.1, halo='#8020ff', halok=.9); return p
+    p = Pic('#7a18e0', '#10022c', seed=50, streak=90); p.add(streaks('#8a30ff', 90, 6, .9)); mottle(p, '#12042c', 5); _arm(p, w, 45, 1.1, {'dagger': ('scalpel', 1.5), 'axe': ('havocs_call', 1.42)}, rim='#d0a0ff', tint='#c8c8d0', tintk=.75, light=1.1, halo='#8020ff', halok=.9); return p
 
 @icon
 def cheapshot():
@@ -566,14 +587,14 @@ def fanofknives():
 
 @kinds(ROG)
 def _riposte(w):
-    p = Pic('#e84a10', '#7a1404', seed=54, size=1.5); p.add(rays('#ffb040', (0, .05), 14, k=1.6)); z = {'dagger': ('elven_magi', 1.55), 'sword': ('worn_sword', 1.55), 'fist': ('muggs_crosser', .95)}; x, t = (.34, .74) if w == 'fist' else (-.1, 1.3)
+    p = Pic('#e84a10', '#7a1404', seed=54, size=1.5); p.add(rays('#ffb040', (0, .05), 14, k=1.6)); mottle(p, '#3c0804', 4); z = {'dagger': ('elven_magi', 1.55), 'sword': ('worn_sword', 1.55), 'fist': ('muggs_crosser', .95)}; x, t = (.34, .74) if w == 'fist' else (-.1, 1.3)
     for s in (1, -1): _arm(p, w, 45 * s, t, z, k=1.05, at=(-x * s, -.06), flip=s < 0, rim='#ffd890', light=1.0, halo='#ffa030', halok=.5, shadow=.75)
     p.add(star('#fff8d0', (0, .1), .45, .8)); return p
 
 @kinds(ROG)
 def _eviscerate(w):
     p = Pic('#380406', '#060102', seed=56)
-    for i, y in enumerate((.95, .52, .08, -.36)): t = tear((-1.2, y - .35), (1.2, y + .55), .15, i + 3, .1, .12); p.paint(ramp(np.clip(t, 0, 1), (0, '#6a0406'), (.4, '#d8100c'), (1, '#ff3420')), smooth(0, .12, t))
+    for i, y in enumerate((.95, .52, .08, -.36)): t = tear((-1.2, y - .35), (1.2, y + .55), .15, i + 3, .1, .12); p.lay(raised(t * .15, ((0, '#3c0204'), (.4, '#b00c0a'), (.7, '#f02414'), (1, '#ff6040')), .11, '#ff6040', .5, 1.0, i, .3, 1.1), shadow=.8)
     _arm(p, w, 45, 1.12, {'dagger': ('gutgore_ripper', 1.55), 'sword': ('merc_sword', 1.5)}, k=1.05, rim='#ff9080', shine=.9, light=1.1, shadow=.85); return p
 
 @icon
@@ -589,7 +610,7 @@ def _sliceanddice(w):
 
 @icon
 def ambush():
-    p = Pic('#d83c10', '#6a1406', seed=58, size=1.6); p.add(rays('#ff9a30', (-.98, .98), 50, 7, k=2.6, reach=4)); p.add(rays('#ffe090', (-.98, .98), 60, 12, k=1.1, reach=3.4)); p.lay(model('unrequited', 1.75, (.42, -.42), 45, rim='#fff0d0', shine=1.0), halo='#ff8030', halok=.6); return p
+    p = blaze(58); p.lay(model('unrequited', 1.75, (.42, -.42), 45, rim='#fff0d0', shine=1.0), halo='#ff8030', halok=.6); return p
 
 @icon
 def instantpoison():
@@ -652,7 +673,7 @@ def holynova():
     p = Pic('#f0b030', '#6a3a04', seed=72, glow=(0, .6), size=1.5); p.add(rays('#ffe070', (0, .62), 34, k=2.6, reach=2.8))
     def priest(q):
         d = join(ball(q, (0, .22, 0), (.17, .2, .16)), rod(q, (0, -.1, 0), (0, -1.3, 0), .24, .52), .1); d = join(d, rod(q, (-.16, -.12, 0), (-.5, .3, 0), .1, .08), .05); d = join(d, rod(q, (.16, -.12, 0), (.5, .3, 0), .1, .08), .05); d = join(d, rod(q, (-.5, .3, 0), (-.34, .66, 0), .12, .06), .05); d = join(d, rod(q, (.5, .3, 0), (.34, .66, 0), .12, .06), .05); return [(d, BLACK)]
-    l = solid(priest, zoom=1.05, at=(0, -.1)); p.lay(shade(l, '#2a1604', '#ffd060', .03, 1.8), shadow=.2); p.add(flare('#ffd860', (0, .68), .3, 1.5)); p.add(star('#ffffff', (0, .68), .6, 1.0)); return p
+    l = solid(priest, zoom=1.05, at=(0, -.1)); p.lay(backlit(l, '#1c0c02', '#ffc040', .03, 1.7, .4), shadow=.4); p.add(flare('#ffd860', (0, .68), .3, 1.5)); p.add(star('#ffffff', (0, .68), .6, 1.0)); return p
 
 @icon
 def swpain():
@@ -674,7 +695,7 @@ def holyfire():
 
 @icon
 def silence():
-    p = Pic('#d0a040', '#5a3018', seed=80, size=1.5); p.add(smoke('#ffe080', 5, k=1.0)); m = stuff('#3a1c48', .5, 16, 'brush', dark='#0c0414', edge=1.2)
+    p = Pic('#d0a040', '#5a3018', seed=80, size=1.5); p.add(smoke('#ffe080', 5, k=1.0)); mottle(p, '#3a1450', 5, .9); m = stuff('#3a1c48', .5, 16, 'brush', dark='#0c0414', edge=1.2)
     def bat(q):
         x, y, z = q.T; k = np.stack([np.abs(x), y, z], -1); d = join(ball(k, (0, .22, .1), (.22, .27, .24)), ball(k, (0, -.25, 0), (.24, .42, .22)), .1); d = join(d, horn(k, [(.12, .4, .05), (.28, .65, 0), (.22, .92, 0)], .08, .01, 6), .03)
         w = plate(k, [(.1, .02), (.5, .5), (.98, .82), (.92, .3), (1.05, -.12), (.72, -.14), (.62, -.5), (.4, -.28), (.18, -.5)], .06, .3); d = np.minimum(d, w); d = join(d, horn(k, [(.14, -.55, 0), (.34, -.75, .1), (.26, -1.0, .1)], .12, .06, 6), .05); return [(d, m), (ball(k, (.09, .24, .32), (.05, .035, .05)), stuff('#ffe040', 0, 8, 'none', glow=2.6))]
@@ -704,7 +725,7 @@ def penance():
 
 @icon
 def powerinfusion():
-    p = Pic('#ffb020', '#d05006', seed=86, size=1.7); p.add(fire(h=2.4, w=1.4, seed=5, k=.75)); p.lay(solid(face(stuff('#a07858', .35, 14, dark='#3a2018', edge=1), '#ffe060', 0, None, None, 0, .6), '#ffe060', zoom=1.02, at=(.0, .06), tilt=(2, 14)), halo='#ffd040', halok=1.0, shadow=.3)
+    p = Pic('#ffb020', '#d05006', seed=86, size=1.7); p.add(fire(h=2.4, w=1.4, seed=5, k=.75)); mottle(p, '#a02404', 7); p.lay(solid(face(stuff('#a07858', .35, 14, dark='#3a2018', edge=1), '#ffe060', 0, None, None, 0, .6), '#ffe060', zoom=1.02, at=(.0, .06), tilt=(2, 14)), halo='#ffd040', halok=1.0, shadow=.3)
     for x in (-.31, .13): p.add(flare('#ffc030', (x, .23), .12, 1.0))
     return p
 
@@ -719,8 +740,8 @@ def halo():
 
 @icon
 def pwshield():
-    p = Pic('#ff8a30', '#a03008', seed=75, size=1.6); p.add(rays('#ffd890', (0, 0), 16, k=2.0)); r = np.hypot(X, Y); p.add(rgb('#fff0d0') * (np.exp(-((r - .86) / .07) ** 2) * .7)[..., None]); l = solid(shieldplate(stuff('#f4f0ff', .6, 20, 'metal', dark='#a890b8'), stuff('#b87848', .8, 20, 'metal', dark='#5a2c18', edge=1), ((-.62, .62), (-.4, .74), (-.2, .66), (0, .95), (.2, .66), (.4, .74), (.62, .62), (.6, .0), (.4, -.6), (0, -.98), (-.4, -.6), (-.6, .0))), '#ffffff', zoom=.98); p.lay(l, halo='#ffffff', halok=.8)
-    p.add(rgb('#ffffff') * (np.exp(-np.abs(X) * 9) * l.a * smooth(.9, .3, np.abs(Y)) * .5)[..., None]); return p
+    p = Pic('#ff8a30', '#a03008', seed=75, size=1.6); p.add(rays('#ffd890', (0, 0), 16, k=2.0)); mottle(p, '#a83810', 6, .8, .5); r = np.hypot(X, Y); p.add(rgb('#fff0d0') * (np.exp(-((r - .86) / .07) ** 2) * .7)[..., None]); l = solid(shieldplate(stuff('#f4f0ff', .6, 20, 'metal', dark='#a890b8'), stuff('#b87848', .8, 20, 'metal', dark='#5a2c18', edge=1), ((-.62, .62), (-.4, .74), (-.2, .66), (0, .95), (.2, .66), (.4, .74), (.62, .62), (.6, .0), (.4, -.6), (0, -.98), (-.4, -.6), (-.6, .0))), '#ffffff', zoom=.98); p.lay(l, halo='#ffffff', halok=.8)
+    p.add(rgb('#ffffff') * (np.exp(-np.abs(X) * 9) * l.a * smooth(.9, .3, np.abs(Y)) * .3)[..., None]); k = np.hypot(X, Y - .06); p.add(rgb('#ffd890') * (np.exp(-((np.abs(X) + np.abs(Y - .06) * .6 - .2) / .02) ** 2) * l.a * .5)[..., None]); p.dim(np.exp(-((np.abs(X) + np.abs(Y - .06) * .6 - .235) / .018) ** 2) * l.a, .35); p.dim(l.a * smooth(-.1, .5, X) * smooth(.9, .2, k), .3); p.add(star('#ffffff', (-.42, .56), .35, .8)); return p
 
 @icon
 def weaving():
@@ -780,14 +801,14 @@ def spelllock():
 
 @icon
 def immolate():
-    p = Pic('#ff9020', '#b83404', seed=96, size=1.6); p.add(fire(h=2.5, w=1.4, seed=5, k=.85, lick=1.3)); l = solid(_man(), zoom=1.18, at=(.02, -.1), spin=-6); p.dim(blur(l.a, .04), .5); p.lay(shade(l, '#0c0302', '#ff9020', .035, 1.7), shadow=0); f = fire(at=(0, -1.1), h=1.1, w=1.2, seed=12, k=.8); p.add(f); p.add(sparks('#ffd070', 22, 4)); return p
+    p = Pic('#ff9020', '#b83404', seed=96, size=1.6); p.add(fire(h=2.5, w=1.4, seed=5, k=.85, lick=1.3)); p.dim(smooth(.48, .72, fbm(X * 2.6, Y * 1.4, 8)), .6); l = solid(_man(), zoom=1.18, at=(.02, -.1), spin=-6); p.dim(blur(l.a, .04), .5); p.lay(backlit(l, '#0c0302', '#ff8020', .035, 1.7, .12), shadow=.6); f = fire(at=(0, -1.1), h=1.1, w=1.2, seed=12, k=.8); p.add(f); p.add(sparks('#ffd070', 22, 4)); return p
 
 @icon
 def drainlife(): return breath(97, FEL, '#60ff50', '#1c7a20', '#041004')
 
 @icon
 def curseofagony():
-    p = Pic('#ff6a20', '#7a1404', seed=98, size=1.5); p.add(rays('#ffc070', (0, 0), 18, k=1.6)); l = solid(shieldplate(stuff('#a8acb4', .9, 22, 'metal', dark='#30343c', edge=1), stuff('#c8c8cc', .9, 22, 'metal', dark='#44444c'), ((-.55, .82), (0, .98), (.55, .82), (.72, .3), (.66, -.3), (.42, -.75), (0, -.98), (-.42, -.75), (-.66, -.3), (-.72, .3))), '#ffb080', zoom=.98, spin=0, tilt=(0, 10)); p.lay(l, halo='#fff0c0', halok=.7)
+    p = Pic('#ff6a20', '#7a1404', seed=98, size=1.5); p.add(rays('#ffc070', (0, 0), 18, k=1.6)); mottle(p, '#5c1002', 5); l = solid(shieldplate(stuff('#a8acb4', .9, 22, 'metal', dark='#30343c', edge=1), stuff('#c8c8cc', .9, 22, 'metal', dark='#44444c'), ((-.55, .82), (0, .98), (.55, .82), (.72, .3), (.66, -.3), (.42, -.75), (0, -.98), (-.42, -.75), (-.66, -.3), (-.72, .3))), '#ffb080', zoom=.98, spin=0, tilt=(0, 10)); p.lay(l, halo='#fff0c0', halok=.7)
     g = np.random.default_rng(4); d, _ = _line(np.concatenate([_zig((-1.05, -.8), (-.1, -.08), .22, g, 4), _zig((-.1, -.08), (.12, .1), .5, g, 2), _zig((.12, .1), (1.05, .85), .22, g, 4)])); d = d - .05 - .26 * fbm(X * 4, Y * 4, 6) * smooth(.9, .0, np.hypot(X, Y)); p.add(rgb('#ff6020') * (np.exp(-np.clip(d, 0, 9) * 14) * .8)[..., None]); p.paint(np.broadcast_to(rgb('#080304'), (S, S, 3)), smooth(.015, -.01, d)); return p
 
 @icon
@@ -856,9 +877,9 @@ def holywrath():
 
 @kinds(KN)
 def _reckoning(w):
-    p = Pic('#e070e0', '#7a2090', seed=126, size=1.7); p.add(smoke('#ffc0ff', 5, k=1.0)); o = {'sword': ('moonsteel_broadsword', 1.4), 'mace': ('vigil_mace', 1.4)}
+    p = Pic('#d058e0', '#4a0c68', seed=126, size=1.35); p.add(rays('#ff90ff', (0, 0), 22, k=1.6)); p.add(smoke('#ffc0ff', 5, k=.8)); p.dim(smooth(.45, .75, fbm(X * 2.4, Y * 2.4, 9)), .55); o = {'sword': ('moonsteel_broadsword', 1.4), 'mace': ('vigil_mace', 1.4)}
     for s in (1, -1):
-        n, z = o.get(w) or _HELD[w][:2]; tip = 1.1 if w == 'sword' else .98; t = math.radians(45 * s); k = .93 * z - tip; l = model(n, z, (.05 * s + math.sin(t) * k, -.06 - math.cos(t) * k), 45 * s, s < 0, rim='#ff80ff'); p.add(rgb('#ffd0ff') * (np.clip(blur(l.a, .05) * 1.5, 0, 1) * .8)[..., None]); outline(p, l, '#ffe0ff', 5); p.lay(shade(l, '#120824', '#8040d0', .02, 1.2), shadow=0)
+        n, z = o.get(w) or _HELD[w][:2]; tip = 1.1 if w == 'sword' else .98; t = math.radians(45 * s); k = .93 * z - tip; l = model(n, z, (.05 * s + math.sin(t) * k, -.06 - math.cos(t) * k), 45 * s, s < 0, rim='#ff80ff'); p.add(rgb('#ffd0ff') * (np.clip(blur(l.a, .05) * 1.5, 0, 1) * .8)[..., None]); outline(p, l, '#ffe0ff', 5); p.lay(backlit(l, '#0e061e', '#9048e8', .02, 1.2, .9), shadow=.7)
     return p
 
 @icon
@@ -903,6 +924,7 @@ def divineshield():
 def avengingwrath():
     p = Pic('#f09030', '#8a3c08', seed=135, size=1.6)
     for i in range(3): p.add(rgb('#ffd070') * (np.exp(-((np.hypot(X, Y) - .55 - .28 * i + .05 * np.sin(np.arctan2(Y, X) * 5 + i)) / .035) ** 2) * .5)[..., None])
+    mottle(p, '#8a2c08', 6); p.add(rays('#ffe090', (0, .3), 18, k=.7))
     b = stuff('#d8a050', .9, 20, 'metal', dark='#4a2408', edge=1.1); f = lambda q: [(np.minimum(box(q, (0, .42, 0), (.64, .36, .34), .07), 9), b), (np.minimum(np.maximum(np.abs(np.abs(q[:, 0]) - .5) - .07, box(q, (0, .42, 0), (.7, .4, .38), .07)), hoop(rot(q, x=90), (0, 0, 0), .13, .06)), GOLD), (rod(q, (0, .2, 0), (0, -1.7, 0), .11), stuff('#8a5030', .3, 12, 'wood', dark='#2a1008')), (np.minimum.reduce([rod(q, (0, .6, .34), (-.2, .3, .34), .04), rod(q, (0, .6, .34), (.2, .3, .34), .04), rod(q, (-.2, .3, .34), (.2, .3, .34), .04)]), stuff('#fff0a0', 0, 8, 'none', glow=2.0))]
     p.lay(solid(f, '#ffe0a0', zoom=.98, at=(.08, -.1), spin=42, tilt=(6, 24)), halo='#ffd060', halok=.8); return p
 
@@ -918,7 +940,7 @@ def lightningbolt():
 
 @icon
 def frostshock():
-    p = Pic('#1c90e0', '#04244c', seed=105, size=1.3); p.add(rays('#a0e8ff', (0, 0), 44, k=2.6, reach=1.7)); a, b = np.abs(X), np.abs(Y); n = .16 * (noise(X * 9, Y * 9, 4) - .5); arm = np.minimum(np.maximum(a - .12 - .16 * b, b - .84 + a * .5), np.maximum(b - .12 - .16 * a, a - .84 + b * .5)) + n * .7; p.add(rgb('#40b0ff') * (np.exp(-np.clip(arm, 0, 9) * 9) * .7)[..., None]); p.paint(np.broadcast_to(rgb('#f4feff') * 1.4, (S, S, 3)), smooth(.03, -.05, arm)); p.add(sparks('#ffffff', 24, 3, inner=.6, spread=1.2, size=.022)); return p
+    p = Pic('#1c90e0', '#04244c', seed=105, size=1.3); p.add(rays('#a0e8ff', (0, 0), 44, k=2.6, reach=1.7)); a, b = np.abs(X), np.abs(Y); n = .16 * (noise(X * 9, Y * 9, 4) - .5); arm = np.minimum(np.maximum(a - .12 - .16 * b, b - .84 + a * .5), np.maximum(b - .12 - .16 * a, a - .84 + b * .5)) + n * .7; p.add(rgb('#40b0ff') * (np.exp(-np.clip(arm, 0, 9) * 9) * .7)[..., None]); p.lay(raised(-arm, ((0, '#2080d0'), (.35, '#80d0ff'), (.65, '#d8f6ff'), (1, '#ffffff')), .2, '#ffffff', .8, 1.0, 6, .7, 1.3), shadow=.3); p.add(flare('#a0e8ff', (0, 0), .22, .7)); p.add(sparks('#ffffff', 24, 3, inner=.6, spread=1.2, size=.022)); return p
 
 @icon
 def chainlightning():
@@ -930,7 +952,7 @@ def chainlightning():
 def flameshock():
     p = Pic('#ff9a10', '#b83c04', seed=107, size=1.6); p.add(fire(h=2.4, w=1.5, seed=4, k=.7)); x, y = X + .04, Y + .18; n = .12 * (fbm(X * 4, Y * 4, 3) - .5); body = np.hypot(x / .64, y / .62) - 1
     for a, b, r in (((-.42, -.05), (-.5, .75), .19), ((-.12, .1), (-.18, 1.0), .22), ((.2, .1), (.22, .85), .2), ((.46, -.05), (.62, .6), .16)): t = np.clip(((X - a[0]) * (b[0] - a[0]) + (Y - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2), 0, 1); body = np.minimum(body, (np.hypot(X - a[0] - t * (b[0] - a[0]) - .1 * np.sin(t * 3), Y - a[1] - t * (b[1] - a[1])) - r * (1 - t) - .01) * 1.6)
-    d = body + n; p.add(rgb('#ffe040') * (np.exp(-np.abs(d) * 7) * 1.1)[..., None]); p.paint(ramp(np.clip(-d * 1.1, 0, 1), (0, '#6a1c04'), (.25, '#200804'), (1, '#0a0202')), smooth(.02, -.03, d)); return p
+    d = body + n; p.add(rgb('#ffe040') * (np.exp(-np.abs(d) * 7) * 1.1)[..., None]); p.paint(ramp(np.clip(-d * 1.1, 0, 1), (0, '#6a1c04'), (.25, '#200804'), (1, '#0a0202')), smooth(.02, -.03, d)); l = raised(-d, ((0, '#0c0202'), (.55, '#280a04'), (.85, '#6a2006'), (1, '#c85010')), .5, '#ff9030', .5, 1.2, 7, .2); p.paint(l.col, l.a * .85); v = np.abs(fbm(X * 3, Y * 3, 12) - .5); p.add(rgb('#ff6010') * (np.exp(-(v / .018) ** 2) * smooth(.0, .15, -d) * .8)[..., None]); p.add(sparks('#ffd060', 22, 6, inner=.5)); return p
 
 @icon
 def earthbind():
@@ -939,7 +961,7 @@ def earthbind():
 @icon
 def earthshock():
     p = Pic('#c89c10', '#4a3404', seed=111, size=1.5); p.add(rays('#ffe040', (0, -.9), 24, k=1.8, reach=2.6)); T = lambda x, y, s: np.maximum(np.maximum(-(Y - y + .55 * s), (Y - y) * .55 + (X - x) * .85 - .32 * s), (Y - y) * .55 - (X - x) * .85 - .32 * s)
-    d = np.minimum.reduce([T(-.12, -.05, 1.25), T(.5, -.28, .85), T(-.72, -.4, .62)]) + .03 * (fbm(X * 7, Y * 7, 4) - .5); p.add(rgb('#ffe030') * (np.exp(-np.abs(d) * 14) * 1.3)[..., None]); p.paint(ramp(np.clip(.2 + .8 * fbm(X * 3, Y * 5, 8) * smooth(.3, -.4, X), 0, 1), (0, '#0c0802'), (1, '#6a4c10')), smooth(.012, -.012, d)); g = np.random.default_rng(4)
+    d = np.minimum.reduce([T(-.12, -.05, 1.25), T(.5, -.28, .85), T(-.72, -.4, .62)]) + .03 * (fbm(X * 7, Y * 7, 4) - .5); p.add(rgb('#ffe030') * (np.exp(-np.abs(d) * 14) * 1.3)[..., None]); p.lay(raised(-d, ((0, '#0c0802'), (.4, '#4a3408'), (.7, '#a87c1c'), (1, '#ffe070')), .55, '#ffe060', .8, 2.2, 8, .15), shadow=.3); g = np.random.default_rng(4)
     for i in range(4): a = (-1.1, -.72 - .09 * i); p.add(bolt(a, (1.1, -.74 - .1 * i), '#ffd020', .02, 30 + i, .12, 0, .8))
     p.add(bolt((-.1, .62), (.35, -.7), '#ffe040', .03, 5, .3, 2)); return p
 
@@ -1027,7 +1049,11 @@ def roar():
 
 @icon
 def shred():
-    p = Pic('#f07818', '#4a1804', seed=142, size=1.3); p.dim(np.full((S, S), .5)); p.add(rays('#ff8a20', (0, 0), 20, k=3.0)); _marks(p, (-.55, -.18, .19, .56), '#e01420', '#3a0206', .15, .55, 5); drops(p, [(-.62, -.72, .13), (-.2, -.86, .1), (.3, -.74, .12)]); return p
+    p = Pic('#f07818', '#3a1004', seed=142, size=1.2); p.dim(np.full((S, S), .5)); p.add(rays('#ff8a20', (0, 0), 20, k=3.0)); p.dim(smooth(.45, .75, fbm(X * 2.4, Y * 2.4, 5)), .5)
+    for i, x in enumerate((-.55, -.18, .19, .56)):
+        t = tear((x + .275, .82 - .06 * abs(i - 1)), (x - .275, -.82 + .1 * abs(i - 1)), .19, 5 + i); p.add(rgb('#ffd060') * (np.clip(blur(smooth(0, .1, t), .05) * 1.4, 0, 1) * .7)[..., None]); p.lay(raised((blur(np.clip(t * 4, 0, 1), .03) - .38) * .12, ((0, '#a83808'), (.5, '#f08020'), (1, '#ffc860')), .06, '#ffc060', .3, .8, i, .2), shadow=.6)
+        p.paint(ramp(np.clip(1 - t * 1.2 + .5 * (fbm(X * 8, Y * 3, i) - .5), 0, 1), (0, '#1c0204'), (.5, '#7a060c'), (1, '#e81c1c')), smooth(.02, .14, t)); lit = np.gradient(blur(np.clip(t, 0, 1), .012), axis=1) * 30; p.add(rgb('#ff5030') * (np.clip(lit, 0, 1) * smooth(.05, .3, t) * .6)[..., None])
+    drops(p, [(-.62, -.72, .13), (-.2, -.86, .1), (.3, -.74, .12)]); return p
 
 @icon
 def bite(): return catjaws(144)
@@ -1064,7 +1090,7 @@ def wildcharge():
 
 @icon
 def savageroar():
-    p = Pic('#ffc020', '#c07004', seed=150, size=1.9); p.add(rays('#fff080', (0, 0), 14, k=.9)); p.lay(model('tiger', 1.2, (-.14, .02), rim='#ffe080', tint='#7a4a28', tintk=.85, light=1.25), halo='#ffe060', halok=.4, shadow=.6); p.add(flare('#ff9020', (-9, 9), .05, .0)); return p
+    p = Pic('#ffc020', '#c07004', seed=150, size=1.9); p.add(rays('#fff080', (0, 0), 14, k=.9)); p.add(rays('#fff0a0', (-.55, -.1), 26, 7, k=1.0)); mottle(p, '#8a3406', 8); p.lay(model('tiger', 1.2, (-.14, .02), rim='#ffe080', tint='#7a4a28', tintk=.85, light=1.25), halo='#ffe060', halok=.4, shadow=.6); p.add(flare('#ff9020', (-9, 9), .05, .0)); return p
 
 @icon
 def berserk():
@@ -1167,4 +1193,4 @@ def creepingrot():
 @icon
 def thrall():
     p = Pic('#1c3850', '#04080c', seed=158, glow=(0, .15), size=.9); d = np.hypot(X, Y - .16); m = smooth(.78, .75, d); p.paint((rgb('#c0d8e8') * (.45 + .75 * noise(X * 1.2, Y * 7, 6))[..., None]) * .95, m); p.add(rgb('#80d0f0') * (np.exp(-np.clip(d - .76, 0, 9) * 5) * (1 - m) * .5)[..., None])
-    l = solid(hand(BLACK, 1.9, .45, .85, claws=BLACK), zoom=.92, at=(.0, -.22), spin=14); g = solid(ground(-.72)); u = Layer(l.col * 0, np.maximum(l.a, g.a)); p.add(rgb('#20e060') * (np.clip(blur(u.a, .06) * 1.6, 0, 1) * .75)[..., None]); outline(p, u, '#40ff80', 5, .7); p.paint(np.broadcast_to(rgb('#040806'), (S, S, 3)), u.a); return p
+    l = solid(hand(BLACK, 1.9, .45, .85, claws=BLACK), zoom=.92, at=(.0, -.22), spin=14); g = solid(ground(-.72)); u = Layer(l.col * 0, np.maximum(l.a, g.a)); p.add(rgb('#20e060') * (np.clip(blur(u.a, .06) * 1.6, 0, 1) * .75)[..., None]); outline(p, u, '#40ff80', 5, .7); p.lay(Layer(backlit(l, '#040806', '#30c868', .025, 1.3, .8).col + rgb('#0a1c10') * (g.a * (1 - l.a))[..., None], u.a), shadow=.4); return p
