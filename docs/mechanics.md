@@ -1549,6 +1549,8 @@ block button, no parry window.
   round every enemy you could keep as a target (14 m, the ranged classes' 20 m) but only those fighting you while any
   are, ordered by bearing from you, not distance, so the order holds as you turn; each once, then back to the first.
   With no target, either takes the nearest. Shown only while there's someone other than your target to go to.
+- Every auto attack (swings, Auto Shots, wand bolts) does **1.29×** what's worked out below (`AUTOS` in `tuning.ts`): what the fury, a ring they filled for three
+  blows at triple, used to add, spread over all of them when it went (Steve 2026-12-28).
 - **Auto attack by style** (sword; damage at level 1, before level power and gear):
 
 | Style | Swing | Damage | Damage a second |
@@ -1685,17 +1687,6 @@ Steve 2026-12-23 (`PRESS`): no press is lost.
 - In a fight a button goes off as it's touched, and held it goes again as soon as it's ready; the big button too, if the thumb stays
   put on it. Out of a fight, holding shows its tooltip.
 - **Charges:** some skills hold two (a count on the button). Each comes back a cooldown after the last.
-
-## The fury (every class)
-Steve 2026-12-23, from the Diablo Immortal review (`FURY` in `tuning.ts`). Auto attacks (swings, Auto Shots, wand
-bolts) fill it: each that lands adds 1 (2 where a talent has it catch another), and 18 fill it. Full, your next **3 auto attacks hit for triple** (+200%, added to its
-like's), and can't miss, be dodged or parried, or glance.
-- Nothing about it runs on time: part filled or part spent, it keeps between fights, zones and visits. A blow of a
-  fury's shot that meets nothing isn't spent.
-- Shown as a ring round the big button that fills, then burns in three parts, one going with each blow.
-- Timed against nine mobs (levels 6, 24 and 45, every class with its suggested skills): packs fall 5 to 22% sooner,
-  12% on average, the slowest classes gaining most (Rogue and Druid), casters about as much as melee.
-
 
 ## Skill loadout (every class)
 Steve 2026-12-23, as Diablo Immortal does it: each class has eight core moves and seven later skills (`src/engine/skills.ts`),
@@ -3725,7 +3716,7 @@ In each category those earned come first, then the rest, both in the same set or
 | Rare Elites | Defeat 1, 10, 50, 100 and 250 different ones; every one of each zone that has two or more, of each region, and of all |
 | Dungeons and Raids | Complete 10, 20 and each ten to 80 different places at the Meeting Stone (Tier 0.5's count apart), and every one (100); complete 50, 200 and 500; without falling, every dungeon of each of the three regions and every raid (50 each), and all of them (100) |
 | Slayer | Defeat 10,000, 50,000 and 100,000 enemies; 100 of every family; 1,000 of each of the twelve big families; one of every kind of foe |
-| Combat | Deal a billion and ten billion damage; 75,000 in one hit; defeat 15 within two seconds, and 1,000 and 5,000 in a row without falling; 25,000 critical hits; dodge 1,000 blows; interrupt 100 spells; fill the fury ring 2,500 times; clear 2,500 camps |
+| Combat | Deal a billion and ten billion damage; 75,000 in one hit; defeat 15 within two seconds, and 1,000 and 5,000 in a row without falling; 25,000 critical hits; dodge 1,000 blows; interrupt 100 spells; clear 2,500 camps |
 | Loot | Pick up 2,500 items, 250 blues, 100 epics; open 25 and 100 chests; earn 25 and 250 gold from quests and bodies; buy every bag; wear blue or better, epic, or one class set in all eight armour slots |
 | Collections | Find each of your class's 13 sets, and all; own 10 and 25 mounts, one of each kind sold, and all sold; find 1, 5, 15, 30 and all 45 companions; 1, 5 and all 23 rare mounts; the five Qiraji Battle Tanks |
 
@@ -3786,7 +3777,6 @@ A title does nothing but look good. Each is worn by the character who earned it.
 | *name* the Invincible | Defeat 5,000 enemies in a row without falling |
 | *name* the Untouchable | Dodge 1,000 blows |
 | Spellbreaker *name* | Interrupt 100 spells |
-| *name* the Furious | Fill the fury ring 2,500 times |
 | *name* the Hoarder | Pick up 2,500 items |
 | *name* the Wealthy | Earn 250 gold from quests and fallen enemies |
 | *name* the Magnificent | Find every piece of every one of your class’s sets |

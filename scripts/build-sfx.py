@@ -277,8 +277,6 @@ CUES = {
     's_quake': [[S('falling_rock_rubble_008', at=0.4, len=1.4, fade=0.7), S('Designed Rocks - RAW08', take=0, hit=0.02, len=1.0, gain=-4)]],
     's_blast': [[S('explosion_med_long_tail_01', len=1.2, fade=0.5), S('Designed Rocks - RAW08', take=0, hit=0.02, len=1.0, gain=-5)]],
     's_slam': [[S('4 x Punch, Body 02', take=2, len=0.45), S('falling_rock_rubble_008', len=1.0, gain=-5, fade=0.6)]],
-    's_fury': [[S('Designed Fire - Swooshes - Burst, evolving 34', hit=0.15, len=1.4, hp=160, fade=0.7), S('SWING SCRAPE Swift Melee Weapon Swing With A Long Blade 14', len=1.0, gain=-8, fade=0.4)]],
-    's_furyBlow': [[S('flesh and bone crunch - hard - 5', hit=0.01, len=0.6), S('Designed Fire - Impacts - Large, ignition 03', len=0.9, hp=160, gain=-3, fade=0.5)]],
     's_storm': [[S('MagicPack2_ElectricitySpells_Spell2-002', hit=0.05, len=1.4, fade=0.5), S('THUN_InsJ_Thunder_Extremely-Close_03', hit=0.05, len=2.0, gain=-5, fade=1.0)]],
     's_chain': [[S('electric_surge_blast_04', len=1.2, hp=150, fade=0.5), S('ArcDesign15', hit=0.02, len=0.7, gain=-4, delay=0.12)]],
     's_charge': [S('Magic_Spells_CastLong_Electricity11', len=1.4, fade=0.6)],

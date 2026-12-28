@@ -30,7 +30,7 @@ import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { SHIPS, fightName } from './engine/encounters';
 import { GUARDIANS, guardianIn } from './engine/guardians';
-import { shownHealth, shownWeapon, XP_LIT, SHARED, PROFESSIONS, REPUTATION, RIVAL, RIFT, ZONE_TOP, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { shownHealth, shownWeapon, XP_LIT, SHARED, PROFESSIONS, REPUTATION, RIVAL, RIFT, ZONE_TOP, RIFT_LOOT, RANK, BAG, BOUNTY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { TREE_BACK, talentIcon } from './ui/talentIcons';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions';
 import { companionIcon } from './ui/companion';
@@ -106,7 +106,7 @@ const buttonsEl = $('buttons'), frames = $('frames'), rageFill = $('ragefill'), 
 { const el = $('clock'), tick = () => { const d = new Date(); el.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }; tick(); setInterval(tick, 10000); }
 const questsEl = $('quests'), hearthBtn = $('hearth'), bagBtn = $('bagbtn'), autoRunBtn = $('autorun'), lootBtn = $('loot'), targetEl = $('target'), tgtFill = $('tgtfill'), tgtHp = $('tgthp'), tgtName = $('tgtname'), tgtLvl = $('tgtlvl'), castbar = $('castbar'), errEl = $('err'), questCard = $('questcard'), deathBox = $('deathbox');
 const bStyle = $('b-style'), bStrike = $('b-charge'), bPrev = $('b-tprev'), bNext = $('b-tnext'), tcycle = $('tcycle'); // (the big button: Charge)
-const furyEl = $('fury'), procs = $('procs');
+const procs = $('procs');
 /** The view: Diablo 3's, high and far back (the default), or behind him, WoW's third person (Steve's backlog, 2026-12-21);
  *  kept in the browser (Settings → Camera). (A new key: a browser may still hold the old setting's, from before the high view.) */
 const CAMERA_KEY = 'laststand-view';
@@ -300,7 +300,7 @@ function placeLoot(btn: HTMLElement) {
 }
 function placeButtons() {
   document.body.classList.toggle('lefty', lefty()); arcKey = '';
-  at(bStrike, STRIKE.x, STRIKE.y); at(furyEl, STRIKE.x, STRIKE.y);
+  at(bStrike, STRIKE.x, STRIKE.y);
   placeArc([...MY_ARC]);
   placeProcs();
   at(bStyle, STYLE_BTN.x, STYLE_BTN.y);
@@ -3321,7 +3321,6 @@ async function start() {
     // The abilities: learned ones shown (by level), greyed without the rage or on the global cooldown, Charge's and
     // Thunder Clap's cooldowns sweeping round; Overpower and Execute only while they can be used; dim out of range.
     const m0 = mods(state), tgt = state.enemies.find(e => e.id === p.target && e.state !== 'dead');
-    furyEl.classList.toggle('on', !!p.furyN); furyEl.style.setProperty('--f', String(p.furyN ? p.furyN / FURY.blows : (p.fury ?? 0) / FURY.hits));
     fitLoadout();
     placeArc([...MY_ARC], (CLS === 'knight' && !m0.knows('charge'))); // (the fan widens as you learn more; Heroic Strike big till Charge)
     if (m0.weapon !== iconWeapon) { iconWeapon = m0.weapon; dressButtons(iconWeapon); view.rendIcon(iconWeapon); } // (icons for the weapon in hand)

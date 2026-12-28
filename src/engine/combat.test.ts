@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { petOut, cycleTargets, mobAvoid, setStyle } from './sim';
 import { crushing, glancing, RUN, dealtBy, mobScale, canLearn, pointsAt, talent, mods, abilityFigure, rankGain, talentFx, validTalents } from './talents';
 import { type ClassId, CLASSES, kitOf, ratingFor, stylesOf, type Item } from './loot';
-import { ARPG, FIELD, ATTACKERS, CAST, spellOf, TWIN, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, CHANNELS, ABILITY_SCALE, ABILITIES, ABILITY_IDS, AUTO, CHARGE, DEFENCE, ENEMIES, MOUNT_LEVEL, STYLE_LEVEL, SWING, THUNDERCLAP, WEAPON_TYPES, DEMON_IDS, demonLevel, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
+import { ARPG, FIELD, ATTACKERS, CAST, spellOf, TWIN, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, CHANNELS, ABILITY_SCALE, ABILITIES, ABILITY_IDS, AUTO, AUTOS, CHARGE, DEFENCE, ENEMIES, MOUNT_LEVEL, STYLE_LEVEL, SWING, THUNDERCLAP, WEAPON_TYPES, DEMON_IDS, demonLevel, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
 import type { Enemy, GameEvent, State } from './types';
 import { lv, newGame, O, arena, run, secs, sure, at, press, defencePct } from './testkit';
 
@@ -29,7 +29,7 @@ describe('combat', () => {
     const r = run(s, secs(AUTO.shield.speed * ARPG.swing * 3 - 0.1), k => ({ strike: k === 0 }));
     expect(r.s.player.auto).toBe(true); expect(r.s.player.target).toBe(1);
     expect(r.events.filter(e => e.type === 'swing')).toHaveLength(3); // (three swings on its timer)
-    expect(r.events.filter(e => e.type === 'hit').map(e => (e as { damage: number }).damage)[0]).toBe(Math.round(AUTO.shield.damage * dealtBy(s.level - 3, s.level)));
+    expect(r.events.filter(e => e.type === 'hit').map(e => (e as { damage: number }).damage)[0]).toBe(Math.round(AUTO.shield.damage * AUTOS * dealtBy(s.level - 3, s.level)));
     // Out of reach: no swings, though auto attack stays on.
     const e = r.s.enemies[0]; e.pos = { x: O.x, z: O.z - 6 }; e.state = 'stunned'; e.t = 99;
     const away = run(r.s, secs(4));

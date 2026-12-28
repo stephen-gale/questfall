@@ -278,7 +278,6 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   counts('combat', 'crits', [[25000, 'Surgical', 25]], n => `Land ${num(n)} critical hits`, p => p.stats.crits);
   counts('combat', 'dodges', [[1000, 'Untouchable']], n => `Dodge ${num(n)} blows`, p => p.stats.dodges);
   counts('combat', 'interrupts', [[100, 'Spellbreaker']], n => `Interrupt ${n} spells`, p => p.stats.interrupts ?? 0);
-  add('combat', 'fury250', 'Pure Fury', 'Fill the fury ring 2,500 times', 2500, p => p.stats.furies ?? 0); // (250 till 2026-12-27: three hours' play)
   counts('combat', 'camps', [[2500, 'Scorched Earth', 25]], n => `Clear ${num(n)} camps`, p => p.stats.campsCleared);
   if (RIVAL.on) for (const n of [1, 10, 50]) add('combat', `honour${n}`, n === 1 ? 'An Honourable Kill' : `${n} Honourable Kills`, `Defeat ${n === 1 ? 'a rival adventurer' : `${n} rival adventurers`}`, n, p => kills(p, RIVAL_TYPES));
 
