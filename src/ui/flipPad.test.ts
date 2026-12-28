@@ -30,7 +30,7 @@ describe('FlipPad mode', () => {
     for (const w of [340, 360, 393, 412, 480]) {
       const f = flipSpots(w), F = FLIP_PAD, r = (size: number) => (size / 2 + EDGE.rim) * f.k, [b, x, y, r1] = f.slots, r2 = f.pops[0];
       expect(x.x).toBe(b.x); expect(x.y).toBeGreaterThan(b.y); expect(y.x).toBeLessThan(b.x); expect(f.big.x).toBeGreaterThan(b.x); expect(f.big.y).toBeCloseTo(y.y);
-      expect(r1.y).toBeCloseTo(x.y); expect(r1.x).toBeGreaterThan(x.x); expect(r2.x).toBeLessThan(x.x);
+      expect(r1.y).toBeGreaterThan(f.big.y); expect(r2.y).toBeGreaterThan(y.y); expect(r1.x).toBeGreaterThan(x.x); expect(r2.x).toBeLessThan(x.x);
       const all = [{ ...f.big, r: r(F.big) }, ...f.slots.map(p => ({ ...p, r: r(F.slot) })), ...f.pops.map(p => ({ ...p, r: r(F.pop) })), ...[f.hearth, f.bagbtn, f.pause].map(p => ({ ...p, r: r(F.round) }))];
       all.forEach((p, i) => {
         expect(p.x - p.r).toBeGreaterThanOrEqual(EDGE.pad - 0.01); expect(p.x + p.r).toBeLessThanOrEqual(w - EDGE.pad + 0.01); expect(p.y - p.r).toBeGreaterThanOrEqual(EDGE.floor - 0.01);
