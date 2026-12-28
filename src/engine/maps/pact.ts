@@ -57,10 +57,16 @@ export function rivalTown(k: ZoneId, side: Faction): { at: [number, number]; nam
 
 /** How far mobs' spots and chests stand from a town's middle, in cells: its yard and two more. */
 const WIDE = SETTLEMENT.wide / 8 + 2.5, DEEP = SETTLEMENT.deep / 8 + 2.5;
+/** Icecrown Citadel's two gunships, each where the other stands for the Alliance. */
+const OVER_THE_WAY: Record<string, [string, MarkKind]> = { 'The Skybreaker': ["Orgrim's Hammer", 'dg_icc_gunship'], "Orgrim's Hammer": ['The Skybreaker', 'dg_icc_skybreaker'] };
 const made = new Map<string, ZoneMap>();
 /** A zone's map, as a side finds it. */
 export function mapFor(k: ZoneId, side: Faction): ZoneMap {
   const own = MAPS[k], town = (side === 'horde' ? PACT_TOWNS : CAMPS)[k], rival = rivalTown(k, side), posts = postsIn(k, side);
+  if (k === 'icecrowncitadel' && side === 'horde') { // (each on his own side's ship, the other side's over the way)
+    let map = made.get('horde:icc'); if (!map) made.set('horde:icc', map = { ...own, marks: own.marks.map(([n, m, x, y]) => { const to = OVER_THE_WAY[n]; return to ? [...to, x, y] : [n, m, x, y]; }) });
+    return map;
+  }
   if (!town && !rival && !posts.length) return own;
   const id = `${side}:${k}`, hit = made.get(id); if (hit) return hit;
   const stood = town && typeof town.at === 'string' ? own.marks.find(m => m[0] === town.at) : undefined;

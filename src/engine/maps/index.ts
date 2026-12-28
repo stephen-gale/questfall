@@ -206,6 +206,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
   // Whatever can't be walked to from the settlement: a landmark or the lair is joined up by a way three cells
   // wide, the rest is closed.
   const start = at(yard), seen = new Uint8Array(n), todo = [start]; seen[start] = 1;
+  if (map.apart) { const i = map.apart[1] * W + map.apart[0]; todo.push(i); seen[i] = 1; }
   const flood = () => { while (todo.length) { const i = todo.pop()!, x = i % W; for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < n && !seen[j] && ground[j] === OPEN) { seen[j] = 1; todo.push(j); } } };
   flood();
   for (const p of [lair, ...bosses, ...marks.filter(m => m.kind), ...(theirs ? [theirs] : [])]) {

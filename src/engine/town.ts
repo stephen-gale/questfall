@@ -31,7 +31,7 @@ export const trainerPiece = (cls: string, city: City): string => (hallsIn(city) 
 export const SIDE_OUT: Record<Side, Vec> = { n: { x: 0, z: -1 }, s: { x: 0, z: 1 }, w: { x: -1, z: 0 }, e: { x: 1, z: 0 } };
 
 // (Not the world's own Prop, to keep this file free of world.ts: the same shape.)
-interface Piece { kind: string; x: number; z: number; rot: number; scale: number; r: number; sy?: number }
+interface Piece { kind: string; x: number; z: number; rot: number; scale: number; r: number; sy?: number; y?: number }
 
 /** How many quest givers stand in each settlement out in the wild (the zone's three quests, one each). The cities have none. */
 export const GIVER_SPOTS = 3;

@@ -11,6 +11,7 @@ import type { ClassId, Item, ItemKind, Kit, ShotWith, Style, SetTier } from './l
 import type { Effects, Talents } from './talents';
 import type { SkillId } from './skills';
 import type { Rival } from './rivals';
+import type { Fight, FightId } from './encounters';
 import type { RepId, Standing } from './reputation';
 import type { EnemyType, PetFamily } from './tuning';
 
@@ -21,6 +22,7 @@ export type PlayerAction =
   | { kind: 'swing'; hand: 'main' | 'off'; t: number; target: number | null; hit: boolean; with: 'auto' | 'heroic' | 'cleave'; n: number } // n: which of the style's swings (for the animation)
   | { kind: 'charge'; t: number; target: number | null; dir: Vec; hit: boolean; skill?: SkillId } // (skill: a leap in, landing as that skill does)
   | { kind: 'dash'; t: number; dur: number; dir: Vec } // sprung back (Blink, Disengage)
+  | { kind: 'rocket'; t: number; dur: number; from: Vec; to: Vec } // across from ship to ship by rocket pack (encounters.ts)
   | { kind: 'recover'; t: number; dur: number }
   | { kind: 'ability'; id: 'rend' | 'sunder' | 'overpower' | 'execute'; t: number; target: number | null; hit: boolean; skill?: SkillId } // (skill: one of skills.ts, swung as `id` is)
   | { kind: 'clap'; t: number; hit: boolean; skill?: SkillId }
@@ -115,6 +117,7 @@ export interface Enemy {
   rare?: string; // a rare elite (RARE): its own name; tougher, a silver frame, always a blue, likelier an epic
   rival?: Rival; // a rival adventurer (rivals.ts)
   left?: true; // a rival who has given up on you: off he goes
+  foe?: string; blow?: number; // one of a raid's fight (encounters.ts): its name there (FOES), and how hard it hits beside its kind
   owner?: number; // a rival's pet or demon: whose (it goes when he does, and is worth nothing)
   fought?: Vec; // where you stood when you last hurt its camp: it gives up the chase only once you're CAMP.leash past it (so kiting it, hitting as you go, is fine)
   onPet?: boolean; // the Hunter's pet bit it (Growl): it fights the pet till the pet falls
@@ -207,6 +210,7 @@ export interface State {
   rift?: Rift;
   trail?: Vec[]; // in a dungeon: the way you've come lately (HUNT), oldest first
   rival?: { m: number; who: Rival }; // the rival who'll come for you next, and metres till he does (RIVAL)
+  fight?: Fight; // the raid's fight of its own kind you've come to (encounters.ts)
   boss: number | null; // the Chieftain's id while he's up (a Chieftain quest's kills are done)
   /** Items lying on the ground (walk over one to pick it up), and those picked up this run. */
   lying?: { at: ZoneKind; loot: State['loot'] }; // Questfall: a wild zone's loot left on the ground while you're in town (Steve 2026-12-20: to sell and come back for it)
@@ -318,6 +322,7 @@ export type GameEvent =
   | { type: 'rep'; id: RepId; points: number; quest?: true } // reputation earned with a faction (reputation.ts), by a quest or a whole dungeon
   | { type: 'standing'; id: RepId; standing: Standing } // a new standing with one
   | { type: 'honour'; kills: number; who: Rival; rank?: string } // an Honourable Kill (all told), and the rank it brought
+  | { type: 'fight'; what: 'on' | 'wave' | 'volley' | 'heal' | 'ice' | 'thaw' | 'rocket' | 'won'; boss: FightId; pos: Vec; to?: Vec } // (a raid's fight of its own kind, encounters.ts: begun, more of them, your cannons' answer, her health back, your guns frozen and free, off by rocket pack, and won)
   | { type: 'gloat'; who: Rival } // you fell to a rival
   | { type: 'rare'; id: number; name: string } // a rare elite among a camp waking
   | { type: 'discover'; name: string; xp: number; pos: Vec } // a place found (once for good): its name and XP

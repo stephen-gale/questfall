@@ -2927,7 +2927,7 @@ left out and why: `docs/villains.md` (`src/engine/villains.ts`, made from `scrip
 
 ## Rare elites
 Steve, 2026-12-15, and 2026-12-23 ("There needs to be some logic behind it"): every **rare elite** is one of WoW's own rares or named elites, in
-the zone it's from, in its picture's colours, its name a letter or a word off WoW's (all of them: `docs/rares.md`; `ZONE_RARES` in
+the zone it's from, in its picture's colours, under its WoW name (all of them: `docs/rares.md`; `ZONE_RARES` in
 `src/engine/rareList.ts`). A zone whose original has none has none. A zone has **one at most**, about **one visit in three** (`RARE.up`; Steve, 2026-12-24), standing in for one of its kind in one of its camps (or of another's, where its own don't camp in the zone), never at a boss's lair;
 dungeons and raids the same. It's one **none of your characters has slain** while the zone has any left, then any of them (`updateRare` in `sim.ts`).
 **One that's up stays till you slay it** (Steve, 2026-12-28), wherever you go, however long you're gone, and through a reload or an update (`rareStill`, `carryOver`). With none up, that holds for **20 minutes** of play (`RARE.hold`), so leaving and coming
@@ -3014,7 +3014,62 @@ star marks it on the mini map and the full map; out of the mini map's window, th
 | treant, treantcaster | Thorn Volley, Entangling Roots |
 | faerie, manawyrm | Arcane Bolt, Mana Flare |
 
-Four rares call help too, as in WoW (`RARE_CALLS`), one at each mark: Terrorspark (**Summon Flamekin Rager**, 60% health), Silithid Harvester (**Summon Harvester Swarm**, 60%), Clutchmother Zavas (**Spawn Egg**, 80%, 55%, 30%) and Crystal Fang (**Summon Spire Spiderling**, 60%, 30%).
+These have what WoW gives them, by its own names, in place of their kind's (`RARE_OWN`, 2026-12-28; a blow is at whoever it's fighting, stepped out of or not):
+
+| Rare | Moves |
+|---|---|
+| Crusty | Bubblebeam, Claw Grasp, Enrage |
+| Mekthorg the Wild | Whirlwind, Pike Vault, Enrage |
+| Fulgorge | Poison Spit |
+| Vorakem Doomspeaker | Hamstring, Enrage |
+| Bog Lurker | War Stomp, Fungal Regrowth |
+| Coilfang Emissary | Frostbolt, Frost Nova, Arcane Explosion |
+| Marticar | Forked Lightning Tether, Magnetic Pull |
+| Crippler | Debilitating Strike, Bone Armor |
+| Doomsayer Jurim | Incinerate, Corruption, Fear |
+| Okrek | Fireball, Shadow Bolt, Scorch |
+| Bro'Gaz the Clanless | Flamestrike, Heal |
+| Goretooth | Gushing Wound, Blood Leech |
+| Voidhunter Yar | Shadow Bolt |
+| Hemathion | Flame Breath, Terrifying Roar, Devour |
+| Morcrush | War Stomp |
+| Speaker Mar'grom | Fireball, Frostbolt |
+| Chief Engineer Lorthander | Arcane Bolt, Slow |
+| Ever-Core the Punisher | Suppression |
+| Nuramoc | Poison Bolt |
+| Ambassador Jerrikar | Dark Strike |
+| Collidus the Warp-Watcher | Focused Bursts, Psychic Scream, Blink |
+| Kraator | Immolation |
+| King Ping | Belly Flop, Flipper Thwack |
+| Fumblub Gearwind | Machine Gun, Shoot |
+| Crazed Indu'le Survivor | Brutal Strike, Crazed |
+| Syreian the Bonecarver | Frost Arrow, Shoot, Improved Wing Clip |
+| Grocklar | Stone Fist, Stone Stomp |
+| Seething Hate | Seething Evil |
+| Griegen | Smash |
+| Aotona | Eye Peck, Wing Buffet |
+| Dirkee | Mechano Kick, Suppressive Fire |
+| Azshir the Sleepless | Call of the Grave, Soul Siphon, Terrify |
+| Dark Iron Ambassador | Fireball, Fire Shield |
+| Deathsworn Captain | Cleave, Hamstring |
+| Dustwraith | Sinister Strike, Virulent Poison |
+| Hearthsinger Forresten | Enchanting Lullaby, Demoralizing Shout, Shoot |
+| Meshlok the Harvester | Strike, War Stomp |
+| Miner Johnson | Pierce Armor |
+| Verek | Thrash, Enrage |
+| Tsu'zee | Sinister Strike, Gouge, Blind |
+| Watch Commander Zalaphil | Shield Bash |
+| Dalaran Spellscribe | Frostbolt, Freeze |
+| Gluggle | Acid Splash |
+| Skarr the Unbreakable | Cleave, Knockdown, Mortal Strike |
+| Veyzhak the Cannibal | Rend, Enrage |
+| Zekkis | Curse of Blood, Contagion of Rot |
+| The Behemoth | Ground Slam |
+| Silithid Ravager | Strong Cleave |
+| Greater Firebird | Fire Nova, Crimson Fury |
+| Soriid the Devourer | Rushing Charge, Rend |
+
+Five rares call help too, as in WoW (`RARE_CALLS`), one at each mark: the Dark Iron Ambassador (**Summon Burning Servant**, 60% health), Terrorspark (**Summon Flamekin Rager**, 60% health), Silithid Harvester (**Summon Harvester Swarm**, 60%), Clutchmother Zavas (**Spawn Egg**, 80%, 55%, 30%) and Crystal Fang (**Summon Spire Spiderling**, 60%, 30%).
 
 ## Rival adventurers
 **Out of the game for now** (Steve, 2026-12-23): `RIVAL.on` in `tuning.ts` is false, which also hides the ranks and their
@@ -3460,6 +3515,7 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Gri'lek (Zul'Gurub) | Gri'lek's Carver (two-handed axe) |
 | Hazza'rah (Zul'Gurub) | Thoughtblighter (wand) |
 | Renataki (Zul'Gurub) | Renataki's Soul Conduit (one-handed sword), Pitchfork of Madness (spear) |
+| Wushoolay (Zul'Gurub) | Wushoolay's Poker (dagger), Hoodoo Hunting Bow (bow) |
 | High Priestess Mar'li (Zul'Gurub) | Mar'li's Touch (wand) |
 | Bloodlord Mandokir (Zul'Gurub) | Halberd of Smiting (spear), Mandokir's Sting (bow) |
 | Hakkar (Zul'Gurub) | Ancient Hakkari Manslayer (one-handed axe), Warblade of the Hakkari (one-handed sword), Fang of the Faceless (dagger), Zin'rokh, Destroyer of Worlds (two-handed sword), Touch of Chaos (wand), Aegis of the Blood God (shield), Gurubashi Dwarf Destroyer (gun) |
@@ -3621,8 +3677,9 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Festergut (Icecrown Citadel) | Gutbuster (one-handed mace), Distant Land (staff), Black Bruise (fist weapon) |
 | Professor Putricide (Icecrown Citadel) | Flesh-Carving Scalpel (dagger), Rigormortis (one-handed sword) |
 | Prince Valanar, Prince Taldaram, Prince Keleseth (Icecrown Citadel) | Hersir's Greatspear (spear), Soulbreaker (one-handed sword), Wand of Ruby Claret (wand), Keleseth's Seducer (fist weapon) |
-| Sister Svalna (Icecrown Citadel) | Oxheart (two-handed mace), Nightmare Ender (wand), Sister Svalna's Aether Staff (staff) |
-| Sindragosa (Icecrown Citadel) | Lost Pavise of the Blue Flight (shield), Splintershard (fist weapon), Dreamhunter's Carbine (gun) |
+| Sister Svalna (Icecrown Citadel) | Sister Svalna's Aether Staff (staff) |
+| Valithria Dreamwalker (Icecrown Citadel) | Oxheart (two-handed mace), Nightmare Ender (wand), Dreamhunter's Carbine (gun) |
+| Sindragosa (Icecrown Citadel) | Lost Pavise of the Blue Flight (shield), Splintershard (fist weapon) |
 | Blood-Queen Lana'thel (Icecrown Citadel) | Bloodsipper (dagger), Icecrown Glacial Wall (shield), Dying Light (staff), Stakethrower (gun) |
 | The Lich King (Icecrown Citadel) | Bloodsurge, Kel'Thuzad's Blade of Agony (one-handed sword), Fal'inrush, Defender of Quel'Thalas (crossbow), Glorenzelg, High-Blade of the Silver Hand (two-handed sword), Havoc's Call, Blade of Lordaeron Kings (one-handed axe), Oathbinder, Charge of the Ranger-General (spear), Royal Scepter of Terenas II (one-handed mace), Archus, Greatstaff of Antonidas (staff), Heaven's Fall, Kryss of a Thousand Lies (dagger), Pugius, Fist of Defiance (fist weapon) |
 
@@ -4531,7 +4588,8 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Marwyn | 1600 | 32 | 1.05 s | 60 | Halls of Reflection's guardian: **Obliterate**, **Well of Corruption**, **Shared Suffering**. Blows can't be interrupted |
 | Lord Marrowgar | 3000 | 45 | 1.25 s | 60 | One of Icecrown Citadel's bosses: **Bone Storm**, **Coldflame**. Blows can't be interrupted |
 | Lady Deathwhisper | 2850 | 44 | 1.15 s | 60 | One of Icecrown Citadel's bosses: **Shadow Bolt**, **Death and Decay**, **Frostbolt Volley**, **Rise Up, Servants** (2 run in at 70%, 35% health). Blows can't be interrupted |
-| High Overlord Saurfang | 2900 | 45 | 1.05 s | 60 | One of Icecrown Citadel's bosses: **Cleaving Rush**, **Rocket Artillery**, **Battle Fury**, **Reavers, Attack!** (2 run in at 70%, 35% health). Blows can't be interrupted |
+| High Overlord Saurfang | 2900 | 45 | 1.05 s | 60 | One of Icecrown Citadel's bosses: the Gunship Battle, three boarders at a time and nine to sink her, over by rocket pack to thaw your cannons at 67%, 33% (docs/raid-encounters.md); the Horde's own meet Muradin Bronzebeard and The Skybreaker. Blows can't be interrupted |
+| Valithria Dreamwalker | 2900 | 44 | 1.2 s | 60 | One of Icecrown Citadel's bosses: she's never hurt; slay those who come for her to heal her from 50% to 100% (docs/raid-encounters.md). Blows can't be interrupted |
 | Deathbringer Saurfang | 3050 | 46 | 1.1 s | 60 | One of Icecrown Citadel's bosses: **Blood Nova**, **Boiling Blood**, **Rune of Blood**, **Call Blood Beasts** (2 run in at 80%, 55%, 30% health). Blows can't be interrupted |
 | Festergut | 3050 | 45 | 1.25 s | 60 | One of Icecrown Citadel's bosses: **Pungent Blight**, **Gaseous Blight**, **Vile Gas**. Blows can't be interrupted |
 | Rotface | 3050 | 45 | 1.25 s | 60 | One of Icecrown Citadel's bosses: **Slime Spray**, **Mutated Infection**, **Ooze Flood**, **Sticky Oozes** (2 run in at 70%, 35% health). Blows can't be interrupted |
@@ -4548,7 +4606,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Acidmaw | 2550 | 42 | 1.1 s | 60 | One of Trial of the Crusader's bosses: **Acidic Spew**, **Acid Spit**, **Paralytic Toxin**. Blows can't be interrupted |
 | Icehowl | 3000 | 45 | 1.3 s | 60 | One of Trial of the Crusader's bosses: **Furious Charge**, **Massive Crash**, **Arctic Breath**. Blows can't be interrupted |
 | Lord Jaraxxus | 3050 | 46 | 1.2 s | 60 | One of Trial of the Crusader's bosses: **Fel Fireball**, **Legion Flame**, **Fel Lightning**, **Infernal Eruption** (1 run in at 70%, 35% health). Blows can't be interrupted |
-| Gorgrim Shadowcleave | 2700 | 45 | 1 s | 60 | One of Trial of the Crusader's bosses: **Death Grip**, **Icebound Strike**, **Death Coil**. Blows can't be interrupted |
+| Gorgrim Shadowcleave | 2700 | 45 | 1 s | 60 | One of Trial of the Crusader's bosses: the Faction Champions, six of the other side's fourteen at once, two of them healers (docs/raid-encounters.md). Blows can't be interrupted |
 | Fjola Lightbane | 2700 | 43 | 1.05 s | 60 | One of Trial of the Crusader's bosses: **Light Vortex**, **Surge of Light**, **Twin Spike**. Blows can't be interrupted |
 | Eydis Darkbane | 2700 | 43 | 1.05 s | 60 | One of Trial of the Crusader's bosses: **Dark Vortex**, **Surge of Darkness**, **Twin Spike**. Blows can't be interrupted |
 | Anub'arak | 3700 | 46 | 1.25 s | 60 | Trial of the Crusader's guardian: **Impale**, **Leeching Swarm**, **Freezing Slash**, **Nerubian Burrowers** (2 run in at 80%, 55%, 30% health). Blows can't be interrupted |
@@ -4679,6 +4737,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Gri'lek | 1850 | 36 | 1.25 s | 60 | One of Zul'Gurub's bosses: **Avatar**, **Ground Tremor**, **Entangling Roots**. Blows can't be interrupted |
 | Hazza'rah | 1700 | 33 | 1.1 s | 60 | One of Zul'Gurub's bosses: **Chain Burn**, **Sleep**, **Nightmare Illusions** (3 run in at 75%, 45%, 20% health). Blows can't be interrupted |
 | Renataki | 1700 | 36 | 0.9 s | 60 | One of Zul'Gurub's bosses: **Ambush**, **Thousand Blades**, **Frenzy**. Blows can't be interrupted |
+| Wushoolay | 1700 | 34 | 1.1 s | 60 | One of Zul'Gurub's bosses: **Forked Lightning**, **Lightning Cloud**, **Chain Lightning**. Blows can't be interrupted |
 | Gahz'ranka | 2000 | 35 | 1.25 s | 60 | One of Zul'Gurub's bosses: **Frost Breath**, **Massive Geyser**, **Slam**. Blows can't be interrupted |
 | Jin'do the Hexxer | 1900 | 34 | 1.1 s | 60 | One of Zul'Gurub's bosses: **Hex**, **Delusions of Jin'do**, **Powerful Healing Ward**, **Shades of Jin'do** (3 run in at 70%, 40% health). Blows can't be interrupted |
 | Hakkar | 2800 | 40 | 1.35 s | 60 | Zul'Gurub's guardian: **Blood Siphon**, **Corrupted Blood**, **Cause Insanity**, **Sons of Hakkar** (3 run in at 66%, 33% health). Blows can't be interrupted |
@@ -4880,7 +4939,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Swamplord Musel'ek | 1150 | 24 | 1.1 s | 60 | One of The Underbog's bosses: **Aimed Shot**, **Multi-Shot**, **Knock Away**. Blows can't be interrupted |
 | Hydromancer Thespia | 1150 | 25 | 1.2 s | 60 | One of The Steamvault's bosses: **Lightning Cloud**, **Lung Burst**. Blows can't be interrupted |
 | Mekgineer Steamrigger | 1150 | 24 | 1.15 s | 60 | One of The Steamvault's bosses: **Saw Blade**, **Super Shrink Ray**, **Electrified Net**, **Summon Steamrigger Mechanics**. Blows can't be interrupted |
-| Pandemonius | 1150 | 25 | 1.2 s | 60 | One of Mana-Tombs's bosses: **Void Blast**, **Dark Shell**. Blows can't be interrupted |
+| Pandemonius | 1250 | 28 | 1.4 s | 60 | One of Mana-Tombs's bosses: **Void Blast**, **Dark Shell**. Blows can't be interrupted |
 | Tavarok | 1250 | 28 | 1.4 s | 60 | One of Mana-Tombs's bosses: **Earthquake**, **Arcing Smash**, **Crystal Prison**. Blows can't be interrupted |
 | Yor | 1300 | 26 | 1.1 s | 60 | One of Mana-Tombs's bosses: **Double Breath**, **Stomp**. Blows can't be interrupted |
 | Shirrak the Dead Watcher | 1250 | 28 | 1.4 s | 60 | One of Auchenai Crypts's bosses: **Focus Fire**, **Attract Magic**, **Carnivorous Bite**. Blows can't be interrupted |

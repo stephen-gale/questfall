@@ -77,12 +77,12 @@ def course(ring, z0, z1, paints, step, off=0, proud=0.09, back=0.0, lip=False):
         if out.y > 0.45: put(m.x, m.y, JOINT, [[tuple(v) for v in q]]); continue
         ctr = sum(q, Vector()) / 4; e = [ctr + (v - ctr) * 0.9 + out * proud * R.uniform(0.7, 1.4) for v in q]; e = [ctr + (v - ctr) * 0.92 + out * proud * 1.0 for v in q]; p = R.choice(paints)
         put(m.x, m.y, p, [[tuple(v) for v in e]]); put(m.x, m.y, JOINT, [[tuple(v) for v in (q[k], q[(k + 1) % 4], e[(k + 1) % 4], e[k])] for k in range(4)])
-def kerb(ring, h, w, step=1.6, z=0.0):
-    """A low stone edge along a ring's outside."""
+def kerb(ring, h, w, step=1.6, z=0.0, clear=None):
+    """A low stone edge along a ring's outside (`clear`: where it's wanted)."""
     c = cut(ring, step); n = len(c)
     for i in range(n):
         a, b = Vector((*c[i], z)), Vector((*c[(i + 1) % n], z)); d = (b - a)
-        if d.length < 0.05 or abs(a.x) > HX - 1 or abs(a.y) > HY - 1: continue
+        if d.length < 0.05 or abs(a.x) > HX - 1 or abs(a.y) > HY - 1 or (clear and not clear((a + b) / 2)): continue
         d.normalize(); o = Vector((d.y, -d.x, 0)); g = d * 0.03; u = Vector((0, 0, h * R.uniform(0.92, 1.08))); q = [a + g, b - g, b - g + o * w, a + g + o * w]; t = [v + u for v in q]
         put(a.x, a.y, LIP, [[tuple(v) for v in f] for f in ([t[3], t[2], t[1], t[0]][::-1], [q[3], q[2], t[2], t[3]][::-1], [q[0], q[1], t[1], t[0]], [q[1], q[2], t[2], t[1]], [q[3], q[0], t[0], t[3]])])
 
@@ -139,19 +139,24 @@ def walls():
     for k, z1 in enumerate(H):
         g = ALL.difference(OPEN.union(POOLS).buffer(0.12 + S['inset'][k], 8))
         if z1 > 1.6: g = g.difference(sweep(OPEN, z1 - 1.3))
+        if S.get('canal') and k: g = g.intersection(unary_union([translate(OPEN.union(POOLS), 0, 0.7 * i) for i in range(5)])).buffer(-1.05).buffer(1.05, join_style=2) # (Stormwind's walls stand tall only along the north, where you see their faces and they hide nothing: grass and houses behind them, never a solid block)
         g = g.buffer(-0.6, join_style=2).buffer(0.6, join_style=2).simplify(0.12); levels.append(unary_union(polys(g, 4 if k else 1.5)))
     for k, g in enumerate(levels):
         LOW[0] = int(k == 0 and 'canal' in S) # (Stormwind's lowest course is a parapet you see over: always drawn whole, so a wall by you never leaves the paving's edge bare)
         z0, z1 = (H[k - 1] if k else -0.2 - 1.4 * ('canal' in S)), H[k]; rough = S.get('rough', 0) if k else 0
-        for c in rings(g):
+        parapet = S.get('canal') and k == 0 # (Stormwind's lowest course is a wall with grass behind it, not a slab)
+        if S.get('canal') and k == 1: [course(c, -1.6, z0, S['face'], S['block']) for c in rings(g)]
+        for c in rings(g.difference(g.buffer(-0.7)) if parapet else g):
             if rough: c = [(x + rough * noise.noise((x * 0.4, y * 0.4, k)), y + rough * noise.noise((x * 0.4, y * 0.4, k + 9))) for x, y in cut(c, 1.4)]
             course(c, z0, z1, S['face'] if not rough else [S['face'][k]], S['block'] if not rough else 1.4, proud=0.09 if not rough else 0.02, back=0.0 if not rough else 0.5)
         nxt = levels[k + 1].buffer(-0.3) if k + 1 < len(levels) else Polygon(); top = g.difference(nxt)
         # (The coping along its edge, and the dark beyond it.)
-        edge = top.intersection(g.difference(g.buffer(-0.7)).union(OPEN.buffer(2.4))) if not rough else Polygon(); tris(edge, z1, 6, LIP); tris(top.difference(g.buffer(-0.7)) if rough else top.difference(edge), z1, 5, P(S['top'], None, 0.95, 0.3), 0.0 if not rough else 0.3)
+        edge = top.intersection(g.difference(g.buffer(-0.7)).union(Polygon() if parapet else OPEN.buffer(2.4))) if not rough else Polygon(); tris(edge, z1, 6, LIP); tris(Polygon() if parapet else top.difference(g.buffer(-0.7)) if rough else top.difference(edge), z1, 5, P(S['top'], None, 0.95, 0.3), 0.0 if not rough else 0.3)
         if S.get('canal'):
             above = levels[k + 1].buffer(0.9) if k + 1 < len(levels) else Polygon(); near = OPEN.union(POOLS).buffer(3.4)
             for c in rings(g): teeth(c, z1, lambda m: near.contains(Point(m.x, m.y)) and not above.contains(Point(m.x, m.y)), 0.4 if k == 0 else 0.7)
+            if k == 0: # (the parapet's coping, stone by stone)
+                for c in rings(g): kerb(c[::-1], 0.16, 0.72, 1.9, z1, lambda m: near.contains(Point(m.x, m.y)))
     LOW[0] = 0
     # Piers against the tall walls that face the camera, clear of whatever stands before them.
     if S['post'] in POSTS:
@@ -175,6 +180,8 @@ def walls():
             if len(trees) < 64 and OPEN.distance(p) < 15 and clear.contains(p) and all(math.dist((p.x, -p.y), t[1:3]) > 4.4 for t in trees): m, s = R.choice(kinds); trees.append([m, round(p.x, 1), round(-p.y, 1), round(R.uniform(0, 6), 1), round(s * R.uniform(0.85, 1.15), 2)])
     return trees
 ROOFS = dict(valley='blue', stockade='blue', trade='blue', oldtown='red', keep='blue', dwarven='brown', cathedral='gold', harbour='blue', park='purple', mage='purple')
+YARD = -1.45 # (how far below the paving the grass behind Stormwind's walls lies: `yard`, capitalLook.ts)
+GROWTH = [('f_bush_2_a', 1.5), ('f_bush_2_c', 1.5), ('f_bush_1_c', 1.5), ('lm_fd_bracken~frond', 0.7), ('lm_fd_bracken~frond', 0.6), ('f_grass_1_a', 1.5), ('f_grass_2_a', 1.5), ('sw_flower_3', 3), ('f_rock_1_a', 1.2)]
 def town():
     """The rest of Stormwind behind its walls: the upper storeys of each district's houses, and trees among them, where none hides the ground you walk."""
     out = []; full = OPEN.union(POOLS); mass = ALL.buffer(-6).difference(full.buffer(3.6)).difference(sweep(OPEN, 9.5)); green = ALL.buffer(-4).difference(full.buffer(2.2)).difference(sweep(OPEN, 7))
@@ -183,8 +190,14 @@ def town():
         p = Point(R.uniform(-HX, HX), R.uniform(-HY, HY)); house = i < 2200
         if OPEN.distance(p) > 17 or not (mass if house else green).contains(p): continue
         if any(math.dist((p.x, -p.y), t[1:3]) < (6.6 if house and 'roof' in t[0] else 4.4) for t in out): continue
-        if house: out.append([f"lm_sw_roof_{ROOFS[ward(p.x, -p.y)]}", round(p.x, 1), round(-p.y, 1), R.choice([0, 0, 0.25, -0.25, 1.571, -1.571]), round(R.uniform(0.92, 1.1), 2)])
-        elif sum('roof' not in t[0] for t in out) < 60: out.append([R.choice(['un_oak_1', 'un_oak_3', 'un_oak_5']), round(p.x, 1), round(-p.y, 1), round(R.uniform(0, 6), 1), round(R.uniform(2.3, 2.9), 2)])
+        if house: out.append([f"lm_sw_roof_{ROOFS[ward(p.x, -p.y)]}", round(p.x, 1), round(-p.y, 1), R.choice([0, 0, 0.25, -0.25, 1.571, -1.571]), round(R.uniform(0.92, 1.1), 2), YARD])
+        elif sum('roof' not in t[0] for t in out) < 60: out.append([R.choice(['un_oak_1', 'un_oak_3', 'un_oak_5']), round(p.x, 1), round(-p.y, 1), round(R.uniform(0, 6), 1), round(R.uniform(2.3, 2.9), 2), YARD])
+    # (Low growth on the grass before your feet south of a wall, nothing that would hide you: ferns, tufts, flowers and small rocks, thickest by the wall.)
+    low = ALL.buffer(-4).difference(full.buffer(1.3)).intersection(sweep(OPEN, 13)); had = []
+    for i in range(2600):
+        p = Point(R.uniform(-HX, HX), R.uniform(-HY, HY)); d = full.distance(p)
+        if len(had) >= 170 or not low.contains(p) or R.random() < d / 16 or any(math.dist((p.x, p.y), h) < 1.5 for h in had): continue
+        had.append((p.x, p.y)); m, s = R.choice(GROWTH); out.append([m, round(p.x, 1), round(-p.y, 1), round(R.uniform(0, 6), 1), round(s * R.uniform(0.8, 1.2), 2), YARD])
     return out
 def canals():
     """Stormwind's: deep water between walls of pale stone, a parapet along the banks, the bridges arched over it."""

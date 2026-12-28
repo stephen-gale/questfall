@@ -27,20 +27,25 @@ one = lambda b: np.ones_like(b.pos)
 up_to = lambda t: 1 - t
 
 
-def moarg():
+def moarg(arm=None):      # (arm: the Blood Furnace's and the Mechanar's own, in violet plate: what the left arm ends in, `cannon`, `saw` or `hammer`)
     m = Man(KK, OUT, 'Moarg', leg=1.4, sh=0.4, arm=1.25, w=1.3, ak=1.3, lk=1.25, hk=1.2, fk=1.4, bend={'spine': 6, 'chest': 12, 'head': -12}, belly=1.55, hump=1.2, wide=1.35)
     def sculpt(hb):
         hb(0, 0.02, 0.03, 0.15, 1.05, 1.05, 1.0); hb(0, -0.06, -0.08, 0.125, 1.15, 1.0, 0.8); hb(0, -0.17, -0.01, 0.035)
         for s in (1, -1): hb(0.15 * s, 0.02, 0.02, 0.05, 0.6, 1, 1.3)
     m.head((0, -0.16, 0.1), sculpt, 1.05); hp, tg, HC = m.hp, m.tg, m.HC
-    for s in (1, -1):
+    for s in (1,) if arm else (1, -1):
         m.ball(hp(0.062 * s, -0.14, 0.045), (0.055, 0.045, 0.055), METAL, 'head', g=0.4); m.ball(hp(0.062 * s, -0.175, 0.045), (0.038, 0.02, 0.038), EYE, 'head', g=1); tg(hp(0.06 * s, -0.16, -0.12), (0.1 * s, -0.3, 1), 0.1, 0.024, BONE, rings=4)
     K.lathe(m.bits, hp(0, 0.01, 0.02), V((0, 0.15, 1)), [(0, 0.15), (0, 0.172), (0.05, 0.172), (0.05, 0.15), (0, 0.15)], LEATHER, 'head', sides=16)
     # the harness: a broad red strap over the left shoulder, the canisters on his back
     pts = []
     for t in np.linspace(0, 1, 7): x = 0.3 - 0.52 * t; z = m.HD.z + 0.02 - 0.62 * t; f = m.front(x, z); pts.append((f or V((x, -0.3, z))) + V((0, -0.022, 0)))
     N.panel(m.bits, pts, 0.075, 0.016, HAIR, ['chest'] * 4 + ['spine'] * 3)
-    for i, x in enumerate((-0.2, 0.0, 0.2)):
+    if arm:      # two tall tanks standing over his head, the strap's buckle, a cap; one eye behind a red lens
+        for x in (-0.17, 0.15): c = V((x, 0.4, m.CH.z - 0.1)); K.lathe(m.bits, c, V((0, 0.03, 1)), [(0, 0.0), (0, 0.14), (0.3, 0.145), (0.31, 0.165), (0.38, 0.165), (0.39, 0.145), (0.74, 0.145), (0.75, 0.17), (0.86, 0.17), (0.86, 0.12), (0.8, 0.1), (0.8, 0.0)], WING, 'chest', sides=10)
+        K.lathe(m.bits, hp(0, 0.03, 0.06), V((0, 0.35, 1)), [(0, 0.185), (0.06, 0.18), (0.12, 0.13), (0.15, 0.0)], METAL, 'head', sides=14); tg(hp(-0.14, 0.06, 0.05), (-0.8, 0.5, -0.4), 0.24, 0.05, METAL, flat=0.4, rings=5)
+        b_ = pts[-2]; K.lathe(m.bits, b_ + V((0, -0.01, 0)), V((0, -1, 0)), [(0, 0.06), (0, 0.12), (0.035, 0.115), (0.035, 0.06)], BONE, 'spine', sides=4); m.ball(b_ + V((0, -0.02, 0)), (0.06, 0.02, 0.06), GLOW, 'spine', g=1)
+        for k in range(3): [tg(V((0.13 * j, (m.front(0.13 * j, m.HP.z + 0.1) or V((0, -0.35, 0))).y - 0.05 + 0.015 * k, m.HP.z + 0.1 - 0.13 * k)), (0.08 * j, -0.1, -1), 0.26, 0.15, METAL, 'hips', flat=0.25, rings=5, profile=lambda t: 1 - t ** 3) for j in (-1, 0, 1)]
+    for i, x in enumerate(() if arm else (-0.2, 0.0, 0.2)):
         c = V((x, 0.42 + (0.05 if x == 0 else 0), m.CH.z + 0.02)); K.lathe(m.bits, c, V((0, 0.12, 1)), [(0, 0.0), (0.0, 0.08), (0.05, 0.1), (0.3, 0.1), (0.34, 0.085), (0.36, 0.05), (0.42, 0.05), (0.42, 0.0)], METAL, 'chest', sides=12); K.lathe(m.bits, c + V((0, 0.0, 0.1)), V((0, 0.12, 1)), [(0, 0.09), (0.01, 0.112), (0.1, 0.112), (0.11, 0.09)], GLOW, 'chest', sides=12); tg(c + V((0, 0.04, 0.42)), (0, 0.2, 1), 0.24, 0.05, GLOW, 'chest', rings=5, bend=V((0.3 * (i - 1), 1, 0.4)), bendk=0.7)
     m.belt(0.14, 0.13, LEATHER, th=0.05); f = m.front(0, m.HP.z + 0.14) or m.HP; m.ball(f + V((0, -0.06, 0)), (0.1, 0.04, 0.09), METAL, 'hips', g=0.9)
     for s, x in SIDES:
@@ -50,8 +55,17 @@ def moarg():
     for k in (-1, 0, 1): tg(bh('upperarm.r') + V((-0.04, 0.12 * k, 0.24)), (-0.5, 0.35 * k, 1), 0.34, 0.06, BONE, 'upperarm.r', bend=V((0.4, 0, 1)), bendk=0.5)
     m.cuff('upperarm.l', 0.5, 1.0, 0.07, 0.1, METAL); m.cuff('lowerarm.l', 0.0, 0.35, 0.12, 0.16, METAL, sides=15); m.cuff('lowerarm.l', 0.35, 0.45, 0.1, 0.1, GLOW, sides=15); m.cuff('lowerarm.l', 0.45, 0.95, 0.17, 0.13, METAL, sides=15)
     h, e = bh('hand.l'), bt('hand.l'); d = (e - h).normalized(); a = h - d * 0.05; prof = []
-    for k in range(15): t = k / 14; prof.append((0.72 * t, (0.2 * (1 - t) + 0.004) * (1.16 if k % 2 else 0.9)))
-    K.lathe(m.bits, a, d, [(0, 0.24), (-0.03, 0.18)][::-1] + prof, BONE, 'hand.l', sides=12)
+    if arm:
+        L = lambda c, q, pr, pid, n=14: K.lathe(m.bits, c, q, pr, pid, 'hand.l', sides=n)
+        def saw(c, ax, r, bone):
+            K.lathe(m.bits, c - ax * 0.02, ax, [(0, 0), (0, r * 0.8), (0.04, r * 0.8), (0.04, 0)], BONE, bone, sides=18); K.lathe(m.bits, c - ax * 0.045, ax, [(0, 0), (0, r * 0.3), (0.09, r * 0.3), (0.09, 0)], METAL, bone, sides=10); u_, w_ = K.frame(ax); [tg(c + (u_ * math.cos(t) + w_ * math.sin(t)) * r * 0.72, (u_ * math.cos(t) + w_ * math.sin(t)) + (u_ * -math.sin(t) + w_ * math.cos(t)) * 0.7, r * 0.42, r * 0.16, BONE, bone, flat=0.35, rings=4, sides=5) for t in np.linspace(0, math.tau, 13)[:-1]]
+        L(a, d, [(-0.1, 0.0), (-0.1, 0.2), (0.0, 0.25), (0.05, 0.25), (0.06, 0.22), (0.24, 0.24), (0.26, 0.27), (0.32, 0.27), (0.34, 0.22)] + ([(0.62, 0.19), (0.64, 0.21), (0.7, 0.21), (0.7, 0.14), (0.6, 0.13), (0.6, 0.0)] if arm == 'cannon' else [(0.46, 0.13), (0.46, 0.0)]), METAL); L(a + d * 0.2, d, [(0, 0.235), (0.0, 0.262), (0.04, 0.262), (0.04, 0.235)], GLOW)
+        if arm == 'cannon': m.ball(a + d * 0.62, (0.13, 0.13, 0.13), GLOW, 'hand.l', g=1)
+        if arm == 'saw': [tg(a + d * 0.4 + V((0, 0.1 * j, 0)), d, 0.5, 0.05, METAL, 'hand.l', rings=4, profile=lambda t: 1.0) for j in (-1, 1)]; saw(a + d * 0.86, V((0, 1, 0)), 0.3, 'hand.l'); up = bh('upperarm.r') + V((-0.04, 0.02, 0.2)); tg(up, (-0.35, 0, 1), 0.5, 0.055, METAL, 'chest', rings=4, profile=lambda t: 1.0); saw(up + V((-0.17, 0, 0.5)), V((0, 1, 0)), 0.24, 'chest')
+        if arm == 'hammer': q = V((0, 0, 1)); L(a + d * 0.42, d, [(0, 0.08), (0.2, 0.08)], METAL); K.lathe(m.bits, a + d * 0.72 - q * 0.34, q, [(0, 0.0), (0, 0.17), (0.05, 0.21), (0.2, 0.21), (0.22, 0.17), (0.46, 0.17), (0.48, 0.21), (0.63, 0.21), (0.68, 0.17), (0.68, 0.0)], WING, 'hand.l', sides=8)
+    else:
+        for k in range(15): t = k / 14; prof.append((0.72 * t, (0.2 * (1 - t) + 0.004) * (1.16 if k % 2 else 0.9)))
+        K.lathe(m.bits, a, d, [(0, 0.24), (-0.03, 0.18)][::-1] + prof, BONE, 'hand.l', sides=12)
     m.cuff('lowerarm.r', 0.05, 0.95, 0.07, 0.12, METAL, sides=15); h, e = bh('hand.r'), bt('hand.r'); d = (e - h).normalized(); m.ball(h.lerp(e, 0.2), (0.17, 0.19, 0.15), METAL, 'hand.r', g=0.5)
     for sg, L in ((1, 0.62), (-1, 0.5)): tg(h.lerp(e, 0.5) + V((0, -0.11 * sg, 0)), d + V((0, -0.75 * sg, 0)), L, 0.1, BONE, 'hand.r', bend=V((d.x, 0.95 * sg, 0)), bendk=1.7, flat=0.55, rings=9, profile=lambda t: 1 - 0.85 * t ** 1.6)
     for x in ('l', 'r'): m.cuff(f'lowerleg.{x}', 0.45, 0.75, 0.02, 0.03, LEATHER)
@@ -59,8 +73,9 @@ def moarg():
     def paint(b):
         sk = b.hide(rgb(96, 78, 66), rgb(206, 184, 146), rgb(242, 230, 188), 4.0) * b.occ; sk = mix(sk, rgb(120, 190, 70), ss(0.55, 0.8, b.noise(3.0, 2, 6)) * 0.4); legc = b.hide(rgb(48, 32, 26), rgb(120, 84, 62), rgb(170, 128, 96), 4.0) * b.occ
         st = b.metal(rgb(52, 42, 82), rgb(150, 142, 190)); st = mix(st, rgb(80, 150, 160), ss(0.5, 0.7, b.noise(3.0, 2, 8)) * 0.5); lea = b.hide(rgb(30, 24, 34), rgb(80, 66, 84), rgb(126, 108, 126)) * b.occ; steel = b.metal(rgb(70, 78, 100), rgb(214, 222, 236)); strap = b.hide(rgb(90, 24, 14), rgb(196, 70, 36), rgb(240, 130, 76)) * b.occ
+        if arm: st = b.metal(rgb(62, 30, 58), rgb(168, 116, 156)); st = mix(st, rgb(56, 112, 128), ss(0.6, 0.75, b.noise(3.0, 2, 8)) * 0.6); lea = st; sk = mix(sk, rgb(110, 200, 80), np.exp(-(((b.x) / 0.26) ** 2 + ((b.z - m.HP.z - 0.25) / 0.2) ** 2)) * ss(0.0, 0.5, b.front) * 0.55 * (b.pid == 1)[..., None])
         hd = mix(sk, rgb(76, 34, 46), np.exp(-((b.ax / 0.09) ** 2 + ((b.z - HC.z + 0.1) / 0.014) ** 2)) * ss(0.1, 0.5, b.front) * 0.9)
-        return b.layer(sk, ((LEGS, legc), (HEAD, hd), (METAL, st), (LEATHER, lea), (HAIR, strap), (BONE, steel), (GLOW, mix(rgb(60, 220, 40), rgb(200, 255, 120), b.up * 0.5 + 0.5) * one(b)), (EYE, rgb(255, 60, 60) * one(b))))
+        return b.layer(sk, ((LEGS, legc), (HEAD, hd), (METAL, st), (LEATHER, lea), (HAIR, strap), (BONE, steel), (WING, mix(b.metal(rgb(20, 60, 24), rgb(96, 168, 78)), rgb(60, 200, 40), ss(0.55, 0.8, b.noise(3.0, 2, 5)) * 0.35)), (GLOW, mix(rgb(60, 220, 40), rgb(200, 255, 120), b.up * 0.5 + 0.5) * one(b)), (EYE, rgb(255, 60, 60) * one(b))))
     m.paint(FORM, paint, glow=[EYE, GLOW])
 
 
@@ -197,7 +212,7 @@ def gronn(form):
     m.paint(FORM, paint)
 
 
-def voidwraith(plated=False):      # (plated: Pandemonius, in winged violet plate edged in silver)
+def voidwraith():
     m = Man(KK, OUT, 'Voidwraith', leg=1.5, lift=0.1, sh=0.36, arm=1.45, w=1.05, ak=0.85, lk=0.6, hk=0.9, waist=0.5, bend={'spine': 10, 'chest': 16, 'head': -20}, hump=0.6)
     def sculpt(hb): hb(0, 0.02, 0.05, 0.15, 0.9, 1.15, 1.1); hb(0, -0.08, -0.07, 0.1, 0.85, 1.0, 1.2)
     m.head((0, -0.13, 0.13), sculpt, 1.1); hp, tg, HC = m.hp, m.tg, m.HC
@@ -210,21 +225,11 @@ def voidwraith(plated=False):      # (plated: Pandemonius, in winged violet plat
         for k in range(3): c, d, r = m.on(f'lowerarm.{x}', 0.2 + 0.25 * k); tg(c + V((0, 0.03, r * 0.7)), (-0.5 * s, 0.4, 1), 0.2, 0.05, WING, f'lowerarm.{x}')
     for k in range(6): p = K.hit(m.btree, m.HD.lerp(m.SP, k / 6) + V((0, 3, 1.2)), V((0, -3, -1.2)))[0]; p and tg(p, (0, 0.8, 1), 0.24, 0.055, WING, 'chest' if k < 4 else 'spine', bend=V((0, 1, 0)), bendk=0.6)
     m.claws(0.42, 0.045, n=3, spread=0.09, droop=1.2, pid=CLAW); m.wtree = m.btree
-    if plated:
-        CH, SP, HP = m.CH, m.SP, m.HP
-        for k, (z, w, th) in enumerate(((CH.z + 0.06, 0.3, 0.2), (SP.z + 0.12, 0.2, 0.18), (HP.z + 0.02, 0.12, 0.17))):      # the breastplate, in three pieces to a point
-            f = m.front(0, z) or CH
-            for pid, d, g in ((GLOW, 0.0, 1.0), (METAL, -0.035, 0.84)): c = f + V((0, -0.05 + d, 0)); vs = [c + V((x * w * g, 0.35 * abs(x) * w + y, zz * th * g)) for y in (0.0, 0.07) for x, zz in ((-1, 0.9), (0, 0.55), (1, 0.9), (0.85, -0.2), (0, -1.15), (-0.85, -0.2))]; m.bits.add(vs, [(5, 4, 3, 2, 1, 0), (6, 7, 8, 9, 10, 11)] + [(i, (i + 1) % 6, (i + 1) % 6 + 6, i + 6) for i in range(6)], pid, [0.5] * 12, 'chest' if k == 0 else 'spine' if k == 1 else 'hips')
-        for s, x in SIDES:
-            m.shell(s, x, (0.06, 0, 0.09), (0.31, 0.31, 0.2), GLOW, 0.35, 0.3); m.shell(s, x, (0.07, 0, 0.13), (0.29, 0.285, 0.2), METAL, 0.35, 0.3); u = bh(f'upperarm.{x}')
-            for a, L, r in ((0.2, 0.52, 0.16), (1.1, 0.36, 0.13)): tg(u + V((0.14 * s, 0, 0.16)), (a * s, 0, 1), L, r, GLOW, 'chest', flat=0.35, rings=6, bend=V((0.4 * s, 0, 1)), bendk=0.5); tg(u + V((0.14 * s, -0.045, 0.16)), (a * s, 0, 1), L * 0.8, r * 0.75, METAL, 'chest', flat=0.35, rings=6, bend=V((0.4 * s, 0, 1)), bendk=0.5)
-            cw = hp(0.17 * s, 0.0, -0.1); tg(cw, (0.25 * s, 0.1, 1), 0.44, 0.13, METAL, 'chest', flat=0.4, rings=6, bend=V((-0.5 * s, 0, 1)), bendk=0.5)
-        tg(hp(0, 0.16, 0.0), (0, 0.1, 1), 0.46, 0.17, GLOW, 'chest', flat=0.4, rings=6)
     def paint(b):
         v = np.abs(b.noise(5.0, 3, 4) - 0.5); vein = ss(0.06, 0.0, v) * ss(0.38, 0.55, b.noise(2.2, 2, 9)); dark = b.hide(rgb(6, 4, 16), rgb(26, 20, 58), rgb(66, 54, 128), 4.0); c = mix(dark, rgb(170, 150, 255), vein)
         hd = mix(c, rgb(60, 60, 220), ss(0.0, 0.8, b.front) * 0.45); smoke = mix(rgb(34, 26, 80), rgb(6, 4, 16), b.g) * one(b)
-        return b.layer(c, ((HEAD, hd), (WING, mix(dark, rgb(88, 70, 190), ss(0.6, 1.0, b.g) * 0.7)), (13, smoke), (CLAW, mix(dark, rgb(150, 130, 255), ss(0.5, 1, b.g) * 0.6)), (GLOW, rgb(140, 110, 255) * one(b)), (EYE, rgb(226, 230, 255) * one(b))) + (((METAL, mix(b.hide(rgb(44, 20, 58), rgb(116, 66, 128), rgb(184, 132, 196), 5.0), rgb(170, 130, 190), ss(0.04, 0.02, np.abs(np.mod(b.z * 5 + b.ax * 2, 1) - 0.5) * 0.3) * 0.4) * b.occ), (GLOW, b.hide(rgb(96, 92, 104), rgb(178, 172, 186), rgb(240, 236, 246), 5.0) * b.occ)) if plated else ()))
-    m.paint(FORM, paint, glow=[EYE] if plated else [EYE, GLOW])
+        return b.layer(c, ((HEAD, hd), (WING, mix(dark, rgb(88, 70, 190), ss(0.6, 1.0, b.g) * 0.7)), (13, smoke), (CLAW, mix(dark, rgb(150, 130, 255), ss(0.5, 1, b.g) * 0.6)), (GLOW, rgb(140, 110, 255) * one(b)), (EYE, rgb(226, 230, 255) * one(b))))
+    m.paint(FORM, paint, glow=[EYE, GLOW])
 
 
 def blocks(m, bone, items, pid, ids=None):
@@ -305,5 +310,5 @@ def felreaver(brass):
     m.paint(FORM, paint, glow=[EYE, GLOW], strength=0.55)
 
 
-FORMS = {'pandemonius': lambda: voidwraith(True), 'tavarok': lambda: colossus(True), 'moarg': moarg, 'rockflayer': rockflayer, 'fungalgiant': fungalgiant, 'terrorfiend': terrorfiend, 'voidwraith': voidwraith, 'colossus': colossus, 'gronn': lambda: gronn('gronn'), 'durn': lambda: gronn('durn'), 'grulloc': lambda: gronn('grulloc'), 'felreaver': lambda: felreaver(False), 'doomwalker': lambda: felreaver(True)}
+FORMS = {'themaker': lambda: moarg('cannon'), 'gyrokill': lambda: moarg('saw'), 'ironhand': lambda: moarg('hammer'), 'tavarok': lambda: colossus(True), 'moarg': moarg, 'rockflayer': rockflayer, 'fungalgiant': fungalgiant, 'terrorfiend': terrorfiend, 'voidwraith': voidwraith, 'colossus': colossus, 'gronn': lambda: gronn('gronn'), 'durn': lambda: gronn('durn'), 'grulloc': lambda: gronn('grulloc'), 'felreaver': lambda: felreaver(False), 'doomwalker': lambda: felreaver(True)}
 if __name__ == '__main__': FORMS[FORM]()

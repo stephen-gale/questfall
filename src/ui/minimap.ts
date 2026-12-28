@@ -4,7 +4,7 @@
 import { FAR_LOOK } from './farLooks';
 import { CELL, WORLD, sceneKind, townsIn, type Zone, tarOf } from '../engine/world';
 import { footprint, type Town } from '../engine/town';
-import { outOfCapital } from '../engine/capitals';
+import { outOfCapital, poolOf } from '../engine/capitals';
 import { isCapital } from '../engine/maps';
 import { outOf } from '../engine/orgrimar';
 import { CAPITAL_LOOKS } from './capitalLook';
@@ -112,8 +112,8 @@ export class MiniMap {
     }
     // The town, walled (Orgrimmar: its valleys, the rock dark between them).
     const t = z.town;
-    const scene = sceneKind(seed), capital = isCapital(scene) ? scene : null, ink = capital ? CAPITAL_LOOKS[capital].map : CANYON;
-    if (t?.canyon) for (let x = -t.wide / 2 - 2; x < t.wide / 2 + 2; x += 0.5) for (let zz = -t.deep / 2 - 2; zz < t.deep / 2 + 2; zz += 0.5) { const [px, py] = at(t.x + x, t.z + zz), d = capital ? outOfCapital(capital, x, zz) : outOf(x, zz); g.fillStyle = d < 0 ? ink.open : d < 1 ? ink.edge : ink.rock; g.fillRect(px, py, PX / 2 + 0.5, PX / 2 + 0.5); }
+    const scene = sceneKind(seed), capital = isCapital(scene) ? scene : null, ink: { open: string; edge: string; rock: string; water?: string } = capital ? CAPITAL_LOOKS[capital].map : CANYON;
+    if (t?.canyon) for (let x = -t.wide / 2 - 2; x < t.wide / 2 + 2; x += 0.5) for (let zz = -t.deep / 2 - 2; zz < t.deep / 2 + 2; zz += 0.5) { const [px, py] = at(t.x + x, t.z + zz), d = capital ? outOfCapital(capital, x, zz) : outOf(x, zz); g.fillStyle = d < 0 ? ink.open : ink.water && poolOf(capital!, x, zz) ? ink.water : d < 1 ? ink.edge : ink.rock; g.fillRect(px, py, PX / 2 + 0.5, PX / 2 + 0.5); }
     if (t?.canyon) return;
     this.sites = townsIn(z);
     g.save(); g.scale(PX, PX); g.translate(WORLD.hw, WORLD.hh); for (const t of this.sites) paintTown(g, t); g.restore();

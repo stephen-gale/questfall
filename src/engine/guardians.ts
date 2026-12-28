@@ -8,6 +8,7 @@ import { DUNGEON_BOSSES, type DungeonBossId } from './dungeonBosses';
 import { rareMoves, villainMoves } from './rares';
 import type { GarrisonType } from './garrison';
 import { isRival, rivalMoves, type Rival, type RivalType } from './rivals';
+import { FOES } from './encounters';
 
 /** A guardian's signature move, used between blows. None needs a quick thumb: the area ones hit once and are paid for in
  *  health, and the casts are there to be interrupted (or stunned) for less of it. `every`: s between uses.
@@ -38,7 +39,7 @@ export type GuardianId = DungeonBossId | 'valroth' | 'zulmarosh' | 'darkhan' | '
   | 'vazruden' | 'kelidan' | 'kargath' | 'quagmirran' | 'blackstalker' | 'kalithresh' | 'shaffar' | 'maladaar' | 'ikiss' | 'murmur' | 'epochhunter' | 'aeonus' | 'pathaleon' | 'warpsplinter' | 'skyriss' | 'kaelthas' // (Outland's dungeons')
   | 'ingvar' | 'ymiron' | 'keristrasza' | 'eregos' | 'anubarak' | 'volazj' | 'tharonja' | 'cyanigosa' | 'galdarah' | 'sjonnir' | 'loken' | 'malganis' | 'trialknight' | 'devourer' | 'tyrannus' | 'marwyn' // (Northrend's dungeons')
   | 'lucifronn' | 'magmadarr' | 'gehennash' | 'gharr' | 'geddonn' | 'shazrah' | 'sulfuronn' | 'golemmag' | 'executis' | 'ragnarros' | 'razorgorr' | 'vaelastrass' | 'lashlayar' | 'firemawe' | 'ebonrocc' | 'flamegorr' | 'chromaggos' | 'nefarion' | 'onyxea'
-  | 'venoxis' | 'jeklikk' | 'marlii' | 'thekall' | 'arlokk' | 'mandokirr' | 'grilek' | 'hazzarah' | 'renatakki' | 'gahzranka' | 'jindoo' | 'hakkarr' | 'kurinnax' | 'rajax' | 'moamm' | 'buruu' | 'ayamis' | 'ossiriann' | 'skeramm' | 'kryy' | 'yaujj' | 'vemm' | 'sarturra' | 'fankris' | 'viscidius' | 'huhurann' | 'veknilosh' | 'veklorr' | 'ourro' | 'cthunn'
+  | 'venoxis' | 'jeklikk' | 'marlii' | 'thekall' | 'arlokk' | 'mandokirr' | 'grilek' | 'hazzarah' | 'renatakki' | 'wushoolay' | 'gahzranka' | 'jindoo' | 'hakkarr' | 'kurinnax' | 'rajax' | 'moamm' | 'buruu' | 'ayamis' | 'ossiriann' | 'skeramm' | 'kryy' | 'yaujj' | 'vemm' | 'sarturra' | 'fankris' | 'viscidius' | 'huhurann' | 'veknilosh' | 'veklorr' | 'ourro' | 'cthunn'
   | 'anubrekhan' | 'faerlinna' | 'maexna' | 'nothh' | 'heigann' | 'lothebb' | 'razuvius' | 'gothikk' | 'korthaz' | 'blaumeuxx' | 'zelliek' | 'rivendair' | 'patchwerck' | 'grobulus' | 'glutt' | 'stalag' | 'feugenn' | 'thadius' | 'saphiron' | 'kelthuzadd'
   | 'hyakkis' | 'shadikkith' | 'rokadd' | 'attumenn' | 'moroess' | 'maidenvirtue' | 'bigbadwolf' | 'oldcrone' | 'romullo' | 'curattor' | 'shadearan' | 'illhooff' | 'netherspight' | 'blackhande' | 'nightbayne' | 'malchezzar' | 'kroshh' | 'olmm' | 'kigler' | 'blindeyes' | 'maulgarr' | 'gruull' | 'magtheridonn'
   | 'hydross' | 'lurkerbelow' | 'leotheras' | 'karathress' | 'morogrim' | 'vashj' | 'alar' | 'voidreaver' | 'solarian' | 'thaladred' | 'sanguinar' | 'capernian' | 'telonicus' | 'kaelthass' | 'winterchill' | 'anetheron' | 'kazrogal' | 'azgalor' | 'archimonde'
@@ -47,7 +48,7 @@ export type GuardianId = DungeonBossId | 'valroth' | 'zulmarosh' | 'darkhan' | '
   | 'tenebron' | 'shadron' | 'vesperon' | 'sartharion' | 'malygos' | 'flamewatcher' | 'stormwatcher' | 'icewatcher' | 'stonewatcher' | 'saviana' | 'baltharus' | 'zarithrian' | 'halion'
   | 'leviathan' | 'ignis' | 'razorscale' | 'xt' | 'steelbreaker' | 'molgeim' | 'brundir' | 'kologarn' | 'auriaya' | 'hodir' | 'thorim' | 'freya' | 'mimiron' | 'vezax' | 'algalon' | 'yoggsaron'
   | 'gormok' | 'dreadscale' | 'acidmaw' | 'icehowl' | 'jaraxxus' | 'gorgrim' | 'fjola' | 'eydis' | 'anubarakk'
-  | 'marrowgar' | 'deathwhisper' | 'overlord' | 'saurfang' | 'festergut' | 'rotface' | 'putricide' | 'valanar' | 'keleseth' | 'taldaram' | 'lanathel' | 'svalna' | 'sindragosa' | 'lichking'; // (the raids of the old world, each raid's bosses in their order, its last the last)
+  | 'marrowgar' | 'deathwhisper' | 'overlord' | 'saurfang' | 'festergut' | 'rotface' | 'putricide' | 'valanar' | 'keleseth' | 'taldaram' | 'lanathel' | 'svalna' | 'valithria' | 'sindragosa' | 'lichking'; // (the raids of the old world, each raid's bosses in their order, its last the last)
 
 export interface Guardian {
   zone: ZoneId; name: string;
@@ -791,6 +792,11 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'charge', name: 'Ambush', look: 'blood', every: 10, time: 0.7, from: 4, hit: 1.6 },
     { kind: 'nova', name: 'Thousand Blades', look: 'earth', every: 11, time: 1.5, radius: 6.5, hit: 1.2 },
     { kind: 'enrage', name: 'Frenzy', look: 'blood', below: 0.4, hit: 1.35 }] },
+  // Zul'Gurub's Wushoolay, of the Edge of Madness.
+  wushoolay: { zone: 'zulgurub', room: true, name: 'Wushoolay', base: 'drakkarioracle', escort: 'gurubashi', def: { hp: 1700, damage: 34, radius: 0.62, reach: 2.4, windup: 1.1, speed: 3.2, clipAttack: '2H_Melee_Attack_Chop' }, moves: [
+    { kind: 'bolt', name: 'Forked Lightning', look: 'storm', every: 8, time: 1.8, hit: 1.4, shot: 'lightning', speed: 13 },
+    { kind: 'nova', name: 'Lightning Cloud', look: 'storm', every: 13, time: 1.7, radius: 6, hit: 1.2 },
+    { kind: 'nova', name: 'Chain Lightning', look: 'storm', every: 17, time: 1.5, radius: 5, hit: 1.1 }] },
   // Zul'Gurub's Gahz'ranka.
   gahzranka: { zone: 'zulgurub', room: true, name: 'Gahz\'ranka', base: 'hydra', escort: 'crocolisk', def: { hp: 2000, damage: 35, radius: 1.5, reach: 3.5, windup: 1.25, speed: 2.9 }, moves: [
     { kind: 'bolt', name: 'Frost Breath', look: 'frost', every: 8, time: 1.8, hit: 1.4, shot: 'waterbolt', speed: 11 },
@@ -1545,10 +1551,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Fel Lightning', look: 'storm', every: 8, time: 1.5, radius: 6.5, hit: 1.4 },
     { kind: 'call', name: 'Infernal Eruption', look: 'fire', at: [0.7, 0.35], type: 'infernal', n: 1 }] },
   // the Trial of the Crusader's Gorgrim Shadowcleave, of the Horde's champions.
-  gorgrim: { zone: 'trialcrusader', room: true, name: 'Gorgrim Shadowcleave', base: 'giant', escort: 'champwarrior', def: { hp: 2700, damage: 45, radius: 0.71, reach: 2.6, windup: 1, speed: 3.9, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
-    { kind: 'charge', name: 'Death Grip', look: 'frost', every: 8, time: 0.9, from: 5, hit: 1.4 },
-    { kind: 'nova', name: 'Icebound Strike', look: 'frost', every: 9, time: 1.5, radius: 6, hit: 1.5 },
-    { kind: 'bolt', name: 'Death Coil', look: 'storm', every: 6, time: 1.4, hit: 1.4, shot: 'shadow', speed: 14 }] },
+  gorgrim: { zone: 'trialcrusader', room: true, name: 'Gorgrim Shadowcleave', base: 'giant', escort: 'champwarrior', def: { hp: 2700, damage: 45, radius: 0.71, reach: 2.6, windup: 1, speed: 3.9, clipAttack: '1H_Melee_Attack_Chop' }, moves: [] }, // (he fights in encounters.ts)
   // the Trial of the Crusader's Fjola Lightbane.
   fjola: { zone: 'trialcrusader', room: true, name: 'Fjola Lightbane', base: 'vrykulmaiden', escort: 'champpriest', def: { hp: 2700, damage: 43, radius: 1.25, reach: 4.1, windup: 1.05, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
     { kind: 'bolt', name: 'Light Vortex', look: 'fire', every: 6, time: 1.4, hit: 1.4, shot: 'lightning', speed: 15 },
@@ -1576,11 +1579,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Frostbolt Volley', look: 'frost', every: 9, time: 1.8, radius: 7, hit: 1.4 },
     { kind: 'call', name: 'Rise Up, Servants', look: 'storm', at: [0.7, 0.35], type: 'cultzealot', n: 2 }] },
   // Icecrown Citadel's High Overlord Saurfang, on his gunship.
-  overlord: { zone: 'icecrowncitadel', room: true, name: 'High Overlord Saurfang', base: 'giant', escort: 'orc', def: { hp: 2900, damage: 45, radius: 0.71, reach: 2.7, windup: 1.05, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
-    { kind: 'charge', name: 'Cleaving Rush', look: 'earth', every: 9, time: 1.0, from: 5, hit: 1.5 },
-    { kind: 'bolt', name: 'Rocket Artillery', look: 'fire', every: 7, time: 1.4, hit: 1.5, shot: 'fireball', speed: 13 },
-    { kind: 'nova', name: 'Battle Fury', look: 'fire', every: 12, time: 1.9, radius: 7.5, hit: 1.5 },
-    { kind: 'call', name: 'Reavers, Attack!', look: 'blood', at: [0.7, 0.35], type: 'orc', n: 2 }] },
+  overlord: { zone: 'icecrowncitadel', room: true, name: 'High Overlord Saurfang', base: 'giant', escort: 'orc', def: { hp: 2900, damage: 45, radius: 0.71, reach: 2.7, windup: 1.05, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [] }, // (he fights in encounters.ts)
   // Icecrown Citadel's Deathbringer Saurfang.
   saurfang: { zone: 'icecrowncitadel', room: true, name: 'Deathbringer Saurfang', base: 'giant', escort: 'fleshbeast', def: { hp: 3050, damage: 46, radius: 0.71, reach: 2.8, windup: 1.1, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
     { kind: 'nova', name: 'Blood Nova', look: 'blood', every: 9, time: 1.7, radius: 7.5, hit: 1.5 },
@@ -1630,6 +1629,8 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'bolt', name: 'Impaling Spear', look: 'frost', every: 6, time: 1.4, hit: 1.5, shot: 'waterbolt', speed: 15 },
     { kind: 'nova', name: 'Caress of Death', look: 'frost', every: 11, time: 2.0, radius: 8, hit: 1.6 },
     { kind: 'call', name: 'Revive Champion', look: 'frost', at: [0.95], type: 'ymirjar', n: 2 }] },
+  // Icecrown Citadel's Valithria Dreamwalker: hurt, and to be healed (encounters.ts: her fight is who comes for her).
+  valithria: { zone: 'icecrowncitadel', room: true, name: 'Valithria Dreamwalker', base: 'wyrm', escort: 'skelmage', def: { hp: 2900, damage: 44, radius: 2.4, reach: 5, windup: 1.2, speed: 0 }, moves: [] },
   // Icecrown Citadel's Sindragosa.
   sindragosa: { zone: 'icecrowncitadel', room: true, name: 'Sindragosa', base: 'wyrm', escort: 'bonewhelp', def: { hp: 3500, damage: 47, radius: 2.3, reach: 5, windup: 1.3, speed: 3.2 }, moves: [
     { kind: 'nova', name: 'Frost Breath', look: 'frost', every: 8, time: 1.7, radius: 7.5, hit: 1.5 },
@@ -1652,7 +1653,7 @@ export const guardianOf = (t: EnemyType): Guardian | undefined => GUARDIANS[t as
 /** A pack leader's one great blow (LEADER, tuning.ts). */
 export const LEADER_MOVES: GuardianMove[] = [{ kind: 'blow', name: 'Crushing Blow', look: 'blood', every: 9, time: 2.2, reach: 2.4, hit: 3 }];
 /** An enemy's own signature moves, if it has any. */
-export const movesFor = (e: { type: EnemyType; lead?: true; rare?: string; named?: string; rival?: Rival }): GuardianMove[] | undefined => (e.rare ? rareMoves(e.type, e.rare) : e.named ? villainMoves(e.type) : undefined) ?? (e.lead ? LEADER_MOVES : e.rival && isRival(e.type) ? rivalMoves(e.type, e.rival.race) : movesOf(e.type));
+export const movesFor = (e: { type: EnemyType; lead?: true; rare?: string; named?: string; rival?: Rival; foe?: string }): GuardianMove[] | undefined => e.foe ? FOES[e.foe]?.moves : (e.rare ? rareMoves(e.type, e.rare) : e.named ? villainMoves(e.type) : undefined) ?? (e.lead ? LEADER_MOVES : e.rival && isRival(e.type) ? rivalMoves(e.type, e.rival.race) : movesOf(e.type));
 export const movesOf = (t: EnemyType): GuardianMove[] | undefined => guardianOf(t)?.moves;
 /** A zone's guardian, if he's built. */
 export const guardianIn = (k: string): GuardianId | undefined => GUARDIAN_IDS.find(g => GUARDIANS[g].zone === k && !GUARDIANS[g].room);

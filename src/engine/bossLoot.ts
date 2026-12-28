@@ -218,6 +218,8 @@ const ROWS: readonly ArmRow[] = [
   ['thoughtblighter', 'Thoughtblighter', 'ranged wand', 'hazzarah'],
   ['soul_conduit', 'Renataki\'s Soul Conduit', 'one sword', 'renatakki'],
   ['pitchfork', 'Pitchfork of Madness', 'two spear', 'renatakki'],
+  ['wushoolay_poker', 'Wushoolay\'s Poker', 'one dagger', 'wushoolay'],
+  ['hoodoo_bow', 'Hoodoo Hunting Bow', 'ranged bow', 'wushoolay'],
   ['marli_touch', 'Mar\'li\'s Touch', 'ranged wand', 'marlii'],
   ['smiting_halberd', 'Halberd of Smiting', 'two spear', 'mandokirr'],
   ['mandokir_sting', 'Mandokir\'s Sting', 'ranged bow', 'mandokirr'],

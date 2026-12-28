@@ -200,7 +200,7 @@
       "hellfire": {"print":"5053310834","day":"2026-12-25","commit":"88f2f5d4","runs":10},
       "hillsbrad": {"print":"c383d383aa","day":"2026-12-26","commit":"5ffbf926","runs":10},
       "hinterlands": {"print":"e21c06db54","day":"2026-12-25","commit":"f2a56ba5","runs":10},
-      "howlingfjord": {"print":"3dfb7a1f35","day":"2026-12-25","commit":"f2a56ba5","runs":10},
+      "howlingfjord": {"print":"313d3773e8","day":"2026-12-28","commit":"77f1d81ee","runs":10},
       "hyjalsummit": {"print":"fef8c28f95","day":"2026-12-24","commit":"c0009a54","runs":5},
       "icecrown": {"print":"786fdd004c","day":"2026-12-28","commit":"2acc52967","runs":10,"found":"archer lost to blackknight"},
       "jungle": {"print":"dc7bf2d0b2","day":"2026-12-27","commit":"1c8c548c","runs":10},
@@ -213,7 +213,7 @@
       "moonglade": {"print":"4e5b0c8395","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "moonwood": {"print":"def430c617","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "mulgore": {"print":"20861d2db3","day":"2026-12-25","commit":"f2a56ba5","runs":10},
-      "nagrand": {"print":"be9acb9438","day":"2026-12-25","commit":"f2a56ba5","runs":10},
+      "nagrand": {"print":"e9974cc35b","day":"2026-12-28","commit":"77f1d81ee","runs":10},
       "naxxramas": {"print":"c06c4c64c9","day":"2026-12-24","commit":"67aa00cc","runs":20},
       "netherstorm": {"print":"43745469bd","day":"2026-12-25","commit":"f2a56ba5","runs":10},
       "nexus": {"print":"a882a5995e","day":"2026-12-24","commit":"d81cfa1c","runs":3},
@@ -226,7 +226,7 @@
       "ragefire": {"print":"3cc3eaa53d","day":"2026-12-23","commit":"6056995","runs":9},
       "razorfendowns": {"print":"f6e878c85e","day":"2026-12-23","commit":"6056995","runs":9},
       "razorfenkraul": {"print":"a6da4f0fa4","day":"2026-12-23","commit":"6056995","runs":9},
-      "redridge": {"print":"c094007467","day":"2026-12-28","commit":"85a65094","runs":10},
+      "redridge": {"print":"db08921536","day":"2026-12-28","commit":"77f1d81ee","runs":10},
       "scarletarmoury": {"print":"c7be853dd1","day":"2026-12-23","commit":"6056995","runs":9},
       "scarletcathedral": {"print":"4e582c5860","day":"2026-12-23","commit":"6056995","runs":9},
       "scarletgraveyard": {"print":"a4ed291fc0","day":"2026-12-23","commit":"6056995","runs":9},
@@ -298,7 +298,7 @@
       "hallsofreflection": {"print":"d3840e892e","day":"2026-12-26","commit":"32f50cb9","runs":1},
       "hallsofstone": {"print":"68eb074602","day":"2026-12-26","commit":"32f50cb9","runs":1},
       "hyjalsummit": {"print":"b785738574","day":"2026-12-26","commit":"32f50cb9","runs":1},
-      "icecrowncitadel": {"print":"607c391a8a","day":"2026-12-28","commit":"bb68920e6","runs":1},
+      "icecrowncitadel": {"print":"7862f950b8","day":"2026-12-28","commit":"e8348958","runs":3},
       "karazhan": {"print":"f0d21819dd","day":"2026-12-28","commit":"bb68920e6","runs":1},
       "lowerblackrock": {"print":"74aaa751d9","day":"2026-12-28","commit":"7e9a4e4c1","runs":3},
       "magisters": {"print":"c6eb725b52","day":"2026-12-28","commit":"d1a1462d0","runs":1},
@@ -337,7 +337,7 @@
       "sunwell": {"print":"191d0fe1a0","day":"2026-12-26","commit":"e2f0b0181","runs":1},
       "tempestkeep": {"print":"ffb3b4da8c","day":"2026-12-26","commit":"e2f0b0181","runs":1},
       "trialchampion": {"print":"108f7ccb3f","day":"2026-12-26","commit":"32f50cb9","runs":1},
-      "trialcrusader": {"print":"7f37dc8281","day":"2026-12-26","commit":"32f50cb9","runs":1},
+      "trialcrusader": {"print":"1713f4984d","day":"2026-12-28","commit":"e8348958","runs":3},
       "uldaman": {"print":"47b93e0b67","day":"2026-12-28","commit":"6a3423f16","runs":2},
       "ulduar": {"print":"c89c3c67bc","day":"2026-12-28","commit":"bb68920e6","runs":1},
       "underbog": {"print":"53b108e512","day":"2026-12-28","commit":"d1a1462d0","runs":1},
@@ -348,7 +348,7 @@
       "wailingcaverns": {"print":"30e9607b61","day":"2026-12-28","commit":"f778e6610","runs":3},
       "zulaman": {"print":"b6f5313544","day":"2026-12-26","commit":"e2f0b0181","runs":1},
       "zulfarak": {"print":"12ea301bbf","day":"2026-12-28","commit":"6a3423f16","runs":2},
-      "zulgurub": {"print":"9b74454a8a","day":"2026-12-28","commit":"bb68920e6","runs":1}
+      "zulgurub": {"print":"526e8e30e4","day":"2026-12-28","commit":"e8348958","runs":3}
     },
     "screen": {
       "ahnkahet": {"print":"df94318ecb","day":"2026-12-25","commit":"25fc5e3c","runs":1},
@@ -532,5 +532,5 @@
       "warlock": {"print":"f03c9dc418","day":"2026-12-27","commit":"e124b29c","runs":1}
     }
   },
-  "shared": {"play":{"print":"0764e97779","day":"2026-12-28","commit":"2acc52967"},"screen":{"print":"d04bc8c2c6","day":"2026-12-27","commit":"0cbcc81e"}}
+  "shared": {"play":{"print":"8ce1419fb1","day":"2026-12-28","commit":"77f1d81ee"},"screen":{"print":"d04bc8c2c6","day":"2026-12-27","commit":"0cbcc81e"}}
 }

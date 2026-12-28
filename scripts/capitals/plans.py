@@ -25,8 +25,10 @@ CITIES = {
     # Stormwind (Steve 2026-12-28: "Ensure stormwind looks like stormwind"): WoW's districts where its map has them, each its own island
     # in the canals: the Valley of Heroes' bridge up to the Trade District, the Stockade on its islet behind it, Cathedral Square and the
     # Dwarven District to the north, Old Town and the Keep to the east, the Mage Quarter, Lion's Rest and the harbour to the west.
+    # Open water only where WoW's map has it: the sea off the harbour and Lion's Rest, and the lake under the Valley of Heroes; elsewhere
+    # canals between districts, and walls (Steve 2026-12-28: "shouldn't just the north west side be water around the city?").
     'kingsreach': dict(code='sw', wide=146, deep=124, style='stormwind',
-        pools=[[7, 10, 31, 21, 1], [6, 45, 16, 17, 1], [6, 70, 40, 40, 1], [0, 78, 130, 42, 1], [2, -31, 7, 22, 1], [41, -24, 7, 18, 1], [-46, 2.5, 27, 5.5, 1], [-79, -40, 14, 15, 1]],
+        pools=[[7, 10, 31, 21, 1], [6, 69, 22, 41, 1], [2, -31, 7, 22, 1], [41, -24, 7, 18, 1], [-46, 2.5, 27, 5.5, 1], [-97, -36, 30, 44, 1]],
         wards=[['valley', -10, 28, 22, 70], ['stockade', -1, -9, 13, -2], ['trade', -19.5, -7, 32, 28], ['oldtown', 32, -7, 74, 44], ['keep', 40.5, -64, 74, -7], ['dwarven', 1.5, -64, 40.5, -7], ['cathedral', -44, -64, 1.5, -7], ['harbour', -74, -64, -44, -25], ['park', -74, -25, -44, 3], ['mage', -74, 3, -19.5, 44]],
         open=[[-4, 9, 16, 9, 9], [-4, 17, 16, 17, 9], [6, 24, 6, 33, 5.5], [6, 34, 6, 34, 7.5], [6, 36, 6, 57, 3.5],
               [6, 2, 6, -3.4, 2.6], [-10, 5, -11, -15, 2.6], [20, 5, 20, -17, 2.6], [22, 17.5, 40, 17.5, 2.6], [-11, 18, -27, 18, 2.6],

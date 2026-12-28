@@ -499,6 +499,7 @@ const MODELS = {
   witheredmistress: { src: mob('withered'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   hakkarr: { src: mob('hakkar'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   arlokk: { src: mob('arlokk'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  wushoolay: { src: mob('wushoolay'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   jindoo: { src: mob('jindo'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   mandokirr: { src: mob('mandokir'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   qirajiwarrior: { src: mob('qirajiwarrior'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['qirajiwarrior-gladiator', 'qirajiwarrior-rajaxx', 'qirajiwarrior-captain'] },
@@ -641,6 +642,7 @@ const MODELS = {
   eydis: { src: mob('eydis'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   marrowgar: { src: mob('marrowgar'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   deathwhisper: { src: mob('deathwhisper'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  muradin: { src: mob('muradin'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   overlord: { src: mob('overlord'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   saurfang: { src: mob('saurfang'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   festergut: { src: mob('festergut'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['festergut-rotface'] },
@@ -814,8 +816,13 @@ const MODELS = {
   blackheart: { src: mob('blackheart'), clips: ['Idle', 'Walking_A', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   mennu: { src: mob('mennu'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   muselek: { src: mob('muselek'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
-  pandemonius: { src: mob('pandemonius'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   tavarok: { src: mob('tavarok'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  omor: { src: mob('omor'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  hellmaw: { src: mob('hellmaw'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  themaker: { src: mob('themaker'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  gyrokill: { src: mob('gyrokill'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  ironhand: { src: mob('ironhand'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  anzu: { src: mob('anzu'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   gerstahn: { src: mob('gerstahn'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   grebmar: { src: mob('grebmar'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   gorosh: { src: mob('gorosh'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
@@ -1167,6 +1174,9 @@ const RARES = { rarecrocolisk: 'crocolisk', rarebasilisk: 'basilisk', rarecrab: 
   raregnoll: 'gnoll', rarequilboar: 'quilboar', rareorc: 'orc', raretroll: 'troll', rareabomination: 'abomination', rarecryptfiend: 'cryptfiend', raregargoyle: 'gargoyle', rareshredder: 'shredder', rarewaterelemental: 'waterelemental', raremakrura: 'makrura', rareimp: 'imp', raremoonkin: 'moonkin',
   rarefox: 'wolf', raremastiff: 'wolf', rareshalespider: 'spiderlurker', rarebonespider: 'spiderlurker', rarebeetle: 'scarab', rareeagle: 'vulture', rarewarboar: 'boar', rarefelsteed: 'zhevra', raremonkey: 'gorilla', rarecarvedone: 'treant', rarerammachine: 'wargolem', rareclocksquirrel: 'gnomestrider', rareclockrabbit: 'gnometank' };
 for (const [key, like] of Object.entries(RARES)) MODELS[key] = { ...MODELS[like], src: `${process.env.MOBS ?? 'mobs'}/rares/${key}.glb`, tints: undefined, like };
+// WoW's rares that had no body here (Steve, 2026-12-28): raremen.py, rarefar.py and rarebeasts.py's parrot, each with the clips of the kind it fights as.
+const RARES_OWN = { gyrocopter: 'bomberbot', mekthorg: 'felorc', wrathguard: 'terrorfiend', voidlord: 'voidwalker', lorthander: 'bloodelf', jurim: 'auchenaipriest', observer: 'sporebat', syreian: 'footpad', crazedtuskarr: 'vrykul', drakkarigolem: 'wargolem', penguin: 'strider', macaw: 'vulture', zalaphil: 'crusader', spellscribe: 'banditmage', veyzhak: 'mossflayer', zekkis: 'foresttroll', azshir: 'necromancer', bruegal: 'ironguard', darkironambassador: 'firebinder', deathsworn: 'crusader', dustwraith: 'sandtroll', forresten: 'footpad', minerjohnson: 'woodbandit', tsuzee: 'nightelf' };
+for (const [key, like] of Object.entries(RARES_OWN)) MODELS[key] = { ...MODELS[like], src: mob(key), tints: undefined, like };
 for (const [race, outfits] of Object.entries(TOWNSFOLK)) for (const o of outfits) {
   MODELS[`folk_${o}_${race}`] = { src: `${process.env.MOBS ?? 'mobs'}/townsfolk/folk_${o}_${race}.glb`, clips: ['Idle', 'Walking_A'] };
 }

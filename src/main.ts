@@ -18,7 +18,7 @@ import { mightOf, debuffTime, allDone, campsOf, capitals, questMats, wayToBoard,
 import { DebuffRow, runningOut, type Debuffed } from './ui/debuffRow';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, sceneKind, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
-import { CITIES, CITY_LABEL, cityName, cityOf, cityless, homeSide, seedFor, sideOf, type City } from './engine/sides';
+import { CITIES, CITY_LABEL, cityName, cityOf, cityless, homeSide, otherSide, seedFor, sideOf, type City } from './engine/sides';
 import { isRift } from './engine/maps';
 import { scapeOf } from './ui/soundscape';
 import { BIOME_LABEL, settlementName } from './engine/names';
@@ -28,6 +28,7 @@ import { offLimits } from './engine/maps/pact';
 import { contactOf, giverOf, inWordsOf, questStory, riserOf, slayLine, wardenOf, type Person } from './engine/story';
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
+import { SHIPS, fightName } from './engine/encounters';
 import { GUARDIANS, guardianIn } from './engine/guardians';
 import { shownHealth, shownWeapon, XP_LIT, SHARED, PROFESSIONS, REPUTATION, RIVAL, RIFT, ZONE_TOP, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { TREE_BACK, talentIcon } from './ui/talentIcons';
@@ -336,7 +337,7 @@ async function start() {
   const run = loadRun(), wakeAt = run && sideOf(run.state.worldSeed) === SIDE ? run.state.worldSeed : me.townSeed ? zoneSeed(seedFor(me.townSeed, homeSide(me.race)), startsIn(me)) : WORLD_SEED;
   showLoading(...wakesIn(run, me), false);
   if (run) setFlight(zoneKind(wakeAt)); // (the coats his zone's mobs wear)
-  const need = run ? run.state.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), ownName(e))[0]) : [];
+  const need = run ? run.state.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), ownName(e), e.foe)[0]) : [];
   if (me.cls === 'druid') need.push('bear', 'tiger');
   if (run?.state.pet) need.push(PET_FAMILIES[run.state.pet.family].model as ModelKey);
   void loadGround(); void loadClothes(); // (the ground's tiles and the plain clothes' cloth come alongside: waited for below)
@@ -2794,18 +2795,18 @@ async function start() {
   /** Whether it wears an elite's frame: a rare elite, a boss or a named villain anywhere; a boss's escort and a pack's leader
    *  in a dungeon or raid only (Steve 2026-12-24: "The only elites in open zones (not dungeons) should be the rare elites";
    *  "Yes the name quest bosses can be elites"). */
-  const isElite = (e: State['enemies'][number]) => !!e.rare || !!e.named || e.id === state.boss || isBoss(e.type) || isRift(hereKind(state)) && (e.camp === 0 || !!e.lead);
+  const isElite = (e: State['enemies'][number]) => !!e.rare || !!e.named || !!e.foe || e.id === state.boss || isBoss(e.type) || isRift(hereKind(state)) && (e.camp === 0 || !!e.lead);
   /** One of the other side's garrison, called after the place he holds. */
   const garrisoned = (e: State['enemies'][number]) => { if (!isGarrison(e.type)) return; const c = campsOf(zone(state.worldSeed)).get(e.camp); return c?.held && guardName(e.type, c.held); };
-  const foeName = (e: State['enemies'][number]) => e.rival ? rivalName(e.rival) : e.rare ?? e.named ?? e.as ?? LOCAL_NAMES[hereKind(state)]?.[e.type] ?? garrisoned(e) ?? ENEMY_NAMES[e.type];
+  const foeName = (e: State['enemies'][number]) => e.rival ? rivalName(e.rival) : e.foe ?? e.rare ?? e.named ?? e.as ?? LOCAL_NAMES[hereKind(state)]?.[e.type] ?? garrisoned(e) ?? ENEMY_NAMES[e.type];
   const drawTarget = (e: State['enemies'][number] | undefined) => {
     targetEl.hidden = !e || state.phase !== 'fight';
     if (targetEl.hidden) tgtDebuffs.clear();
     if (!e) return;
     const shape = shapeOf(e), k = `${e.id}|${shape}`;
-    if (k !== tgtKey && enemyReady(shape, coatOf(e), ownName(e))) { // (its portrait once its model's in)
+    if (k !== tgtKey && enemyReady(shape, coatOf(e), ownName(e), e.foe)) { // (its portrait once its model's in)
       tgtKey = k;
-      tface.show(`${shape}|${coatOf(e)}|${e.rival?.seed ?? ''}|${ownName(e) ?? ''}`, () => enemyFigure(shape, coatOf(e), e.rival, e.level, ownName(e)), idleClip(shape));
+      tface.show(`${shape}|${coatOf(e)}|${e.rival?.seed ?? ''}|${e.foe ?? ownName(e) ?? ''}`, () => enemyFigure(shape, coatOf(e), e.rival, e.level, ownName(e), e.foe), idleClip(shape));
       tgtName.textContent = foeName(e);
       targetEl.classList.toggle('elite', isElite(e));
       targetEl.classList.toggle('rare', !!e.rare); // (a rare elite: the dragon in silver)
@@ -2819,6 +2820,17 @@ async function start() {
     // Its debuffs under its health, as over its bar (Rend, Sunder Armor; the Archer's Serpent Sting, Hunter's Mark).
     if (!targetEl.hidden) tgtDebuffs.show(e.id, debuffsOn(e));
     tface.tick();
+  };
+  /** A raid's fight that isn't one boss (encounters.ts): its bar, once it's begun. */
+  const encEl = $('encounter'), encName = encEl.querySelector('b')!, encFill = encEl.querySelector('i')!, encPart = encEl.querySelector('span')!, encSay = encEl.querySelector('small')!;
+  const drawEncounter = () => {
+    const f = state.fight, on = !!f?.on && state.phase === 'fight';
+    if (encEl.hidden === on) encEl.hidden = !on;
+    if (!on) return;
+    encEl.classList.toggle('heal', f!.boss === 'valithria');
+    write(encName, fightName(f!.boss, otherSide(sideOf(state.townSeed)))); write(encPart, `${Math.ceil(f!.hp * 100 - 0.01)}%`);
+    write(encSay, f!.frozen && !f!.over ? 'Cannons frozen: take a rocket pack' : f!.over ? (f!.frozen ? `Slay the ${SHIPS[otherSide(sideOf(state.townSeed))].mage}` : 'Take a rocket pack back') : '');
+    const to = `scaleX(${f!.hp.toFixed(3)})`; if (encFill.style.transform !== to) encFill.style.transform = to;
   };
   const tgtDebuffs = new DebuffRow($('tdebuffs'), 1.3);
   /** An enemy's debuffs for its row: how many times over each is on (Sunder Armor and its twins), and how long it has left. */
@@ -3371,7 +3383,7 @@ async function start() {
     const oh = view.overHead(), clear = framesFoot() - Math.max(fanTop, arcTop) - FRAMES_CLEAR; // (and over the joystick's arc on a tablet)
     frames.style.transform = `translateY(${Math.round(clear)}px)`;
     castbar.style.transform = `translate(${Math.round(oh.x - 70)}px, ${Math.round(oh.y - 30)}px)`; // (over his head)
-    drawTarget(tgt); drawDebuffPops(); drawPlates(tgt); drawLootNames(realDt); drawFolkNames(realDt);
+    drawTarget(tgt); drawEncounter(); drawDebuffPops(); drawPlates(tgt); drawLootNames(realDt); drawFolkNames(realDt);
     placeLoot(lootBtn);
     // The style button: once there's a second style to switch to; it shows the style in use.
     const styles = stylesOf(state.kit, state.level, state.skills);
