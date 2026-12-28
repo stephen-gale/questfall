@@ -7,7 +7,7 @@ SETS = {}; tier = register(SETS)
 # ═════════ Wrynn's and Turalyon's: gold over blue or white, a crest of light on the brow between two boards, great pale blades behind the shoulders ═════════
 def crusader(k, w, blade_, boards):
     hx, hy = k.hc
-    B, F = helm(k, w.gold, w.rim, cheek=w.gold, dark=w.dark, brow=w.gold, open_=20, keel=0.1); eyes(k, w.light_g, r=0.036)
+    B, F = helm(k, w.gold, w.rim, cheek=w.gold, brow=w.gold, open_=33, keel=0.1)  # (the wearer's own face, as WoW's shows it)
     with k.on('head', 'metal') as p:
         for q in (-1, 1):  # boards set along the crown, their tops cut slantwise
             plaque(p, boards, w.rim, [(-0.13, -0.12), (0.1, -0.12), (0.17, 0.06), (0.15, 0.36), (0.0, 0.2), (-0.12, 0.06)] if q > 0 else [(-0.1, -0.12), (0.13, -0.12), (0.12, 0.06), (0.0, 0.2), (-0.15, 0.36), (-0.17, 0.06)], (0.24 * q, hy - 0.36, 2.02), (0.86, 0.5 * q, 0), (0.12 * q, 0.1, 1), HEAD, thick=0.05, rim_w=0.024)
@@ -80,13 +80,14 @@ def windrunner(k, w):
     ranger(k, w); F, G, B = trunk(k, w, waist=w.cloth, wrim=w.rim, collar=w.gold, belt=w.gold, h=0.1, skirt=[w.white, w.pelt_, w.cloth], L=0.3)
     with k.on('chest', 'metal') as p: emblem(p, w.gold, G, 1.05, 0, 0.14, 0.12, CHEST, w.rim, out=0.03, pts=CREST)
     k.gem('chest', w.amber_g, G.at(0, *G.row_at(1.06), 0.05), (0.036, 0.024, 0.055), CHEST); badge(k, w, B, w.gold, w.amber_g, pts=CREST, r=(0.12, 0.09)); limbs(k, w, brac=w.cloth, thigh=w.pelt_, knee=w.gold, greave=w.cloth, toe=w.gold, kk=1.3, r=0.15, flare=1.5, bflare=1.55); k.cape(w.cape)
-@tier('shaman9', glow=0xffa040, **_rn, helm=framed(edged(worn(0x8a4e24, 1, 0.55, 1.25)), 0xd08c44, 0.05), gold=framed(worn(0xc8803a, 2, 0.6, 1.2), 0xf0b870, 0.07), rim=rolled(0xd08c48), scroll=ringed(0xa89a98, 0x5a5054, 12), scale=framed(scales(0x1c6a64, 0x50b098, 7, 5), 0xd08c48, 0.07), cloth=framed(woven(0x6a5478, 3, folds=2), 0xd08c48, 0.06), fringe=pelt(0xa87a48, 4), under=woven(0x4a3a5a, 5), glove=hide(0x2a5a54, 6), breast=framed(scrolls(worn(0x7a4a44, 7, 0.55, 1.3), 0xe8a860, reps=1), 0xd08c48, 0.06), teal=framed(woven(0x1e7a68, 8, folds=2), 0xd08c48, 0.09), robe=flow(woven(0x6e5a80, 9, folds=5), 0x2a7a6a, n=2, seed=37, w=0.2, halo=0.0), hem=framed(woven(0x1e6a5c, 10), 0xe0943c, 0.18), front=framed(scales(0x5a2030, 0x9a4a50, 6, 7), 0xd08c48, 0.08), amber_g=bright(0xff8828), eye_g=bright(0xd8f0ff), cape=cape_cloth(woven(0x1c5e54, 11, folds=3), 0xd08c48, mark_flame))
+@tier('shaman9', glow=0xffa040, **_rn, helm=framed(edged(worn(0x8a4e24, 1, 0.55, 1.25)), 0xd08c44, 0.05), gold=framed(worn(0xc8803a, 2, 0.6, 1.2), 0xf0b870, 0.07), rim=rolled(0xd08c48), scroll=ringed(0xa89a98, 0x5a5054, 12), scale=framed(scales(0x5e2c44, 0xa05a62, 7, 5), 0xd08c48, 0.07), cloth=framed(woven(0x6a5478, 3, folds=2), 0xd08c48, 0.06), fringe=pelt(0xa87a48, 4), under=woven(0x54304e, 5), glove=hide(0x2a5a54, 6), breast=framed(scrolls(worn(0x7a4a44, 7, 0.55, 1.3), 0xe8a860, reps=1), 0xd08c48, 0.06), teal=framed(woven(0x1e7a68, 8, folds=2), 0xd08c48, 0.09), robe=woven(0x5e3c6a, 9, folds=5), hem=framed(woven(0x1e6a5c, 10), 0xe0943c, 0.18), front=framed(scales(0x74283c, 0xb05458, 6, 7), 0xd08c48, 0.08), amber_g=bright(0xff8828), eye_g=bright(0xd8f0ff), cape=cape_cloth(woven(0x1c5e54, 11, folds=3), 0xd08c48, mark_flame))
 def nobundo(k, w):
     ranger(k, w); F, G, B = trunk(k, w, collar=w.gold, belt=w.teal, h=0.1, back=w.cloth, rows=((1.18, 0.78), (1.08, 0.92), (0.97, 1.0), (0.85, 0.98), (0.74, 0.99)), pouch=w.cloth); s = k.HD(0.41, 0.44, [(1.28, 0.98), (1.18, 1.02), (1.06, 1.2)], -75, 75)
     with k.on('head') as p: sheet(p, w.teal, HEAD, s, ns=10, rim=w.rim, rim_w=0.016)
     with k.on('chest', 'metal') as p: emblem(p, w.gold, G, 0.98, 0, 0.15, 0.13, CHEST, w.rim, out=0.03, pts=CREST)
     k.gem('chest', w.amber_g, G.at(0, *G.row_at(0.98), 0.05), (0.04, 0.024, 0.055), CHEST); badge(k, w, B, w.gold, w.amber_g, pts=((0, -1.5), (0.8, 0), (0.5, 0.9), (-0.5, 0.9), (-0.8, 0)), r=(0.09, 0.1))
     gown(k, w, w.robe, w.hem, front=w.front, fw=24, side=w.teal, sa=45, sw=11, brac=w.teal, back=w.gold, m='metal', shoe=w.gold); k.hang(w.teal, w.rim, [(-0.13, 0), (0.13, 0), (0.14, 0.1), (0.0, 0.27), (-0.14, 0.1)], at=(0, -0.4, 0.62), tilt=0.13); k.cape(w.cape)
+    with k.on('chest', 'metal') as p: plaque(p, w.front, w.rim, [(-0.2, 0.2), (0.2, 0.2), (0.2, -0.02), (0, -0.17), (-0.2, -0.02)], (0, -0.452, 0.34), (1, 0, 0), (0, 0.17, 1), HIPS, thick=0.03, rim_w=0.018, warp=lambda x, y: -0.4 * x * x)  # the dark red scales down the front
 
 
 # ═════════ Malfurion's: moss and old gold, a cowl with an owl's beak, small birds' heads at the shoulders holding violet stones ═════════
@@ -117,7 +118,7 @@ def malfurion(k, w):
 # ═════════ Khadgar's and Kel'Thuzad's: a cowl behind a mask of steel, collar-high plates at the shoulders lapped by broad fins, a pointed apron ═════════
 def archmage(k, w):
     hx, hy = k.hc
-    k.hood(w.hood, w.rim, top=2.12, tip=(0, 0.12), deep=0.05, a=0.92, r=0.028); k.mantle(w.hood, w.rim, a=17); k.inside(w.dark, a=62, rows=((1.9, 0.9), (1.6, 1.0), (1.2, 0.86))); eyes(k, w.eye_g, z=1.66, x=(0.06, 0.13, 0.2), r=0.032, up=0.03, y=0.49)
+    k.hood(w.hood, w.rim, top=2.12, tip=(0, 0.12), deep=0.05, a=1.0, r=0.028); k.mantle(w.hood, w.rim, a=17)
     with k.on('head', 'metal') as p:
         plaque(p, w.steel, w.rim, [(0, -0.3), (0.045, -0.06), (0.17, -0.12), (0.24, 0.0), (0.12, 0.13), (0, 0.24), (-0.12, 0.13), (-0.24, 0.0), (-0.17, -0.12), (-0.045, -0.06)], (0, hy - 0.55, 1.9), (1, 0, 0), (0, 0.26, 1), HEAD, thick=0.04, rim_w=0.018, warp=lambda x, y: 1.6 * x * x)
         for q in (-1, 1): plaque(p, w.steel, w.rim, [(-0.05, 0.2), (0.05, 0.16), (0.06, -0.08), (0.02, -0.26), (-0.05, -0.1)] if q > 0 else [(-0.05, 0.16), (0.05, 0.2), (0.05, -0.1), (-0.02, -0.26), (-0.06, -0.08)], (0.27 * q, hy - 0.5, 1.5), (0.82, 0.57 * q, 0), UP, HEAD, thick=0.035, rim_w=0.016)
@@ -145,25 +146,11 @@ def kelthuzad(k, w):
 
 
 # ═════════ Velen's: gold shells on sea-blue, a crown with a dark veil falling from it, stones like deep water ═════════
-@tier('priest9', glow=0x70f0ff, veil=woven(0x24487a, 1, folds=3), rim=rolled(0xc89a50), gold=framed(edged(worn(0xb88844, 2, 0.55, 1.25)), 0xf0cc80, 0.07), teal=framed(edged(worn(0x3a8a98, 3, 0.55, 1.35)), 0xd8a858, 0.07), robe=flow(woven(0x5a4234, 4, folds=5), 0x3a5a7a, n=2, seed=42, w=0.12, halo=0.0), hem=framed(scrolls(woven(0x4a3428, 5), 0xd8a858, reps=5), 0xc89a50, 0.12), front=framed(edge_line(woven(0x24588a, 6, folds=1), 0xd8a858, ((0.25, 0.03),)), 0xc89a50, 0.12), under=woven(0x2c3c50, 7), glove=hide(0x4a3a34, 8), dark=lambda u, v: hexc(0x101828)[None, None] * (0.7 + 0.5 * v), gem_g=bright(0x40e8ff), smoke_g=lambda u, v: hexc(0x3080c0)[None, None] * (1.0 - 0.5 * v), breast=framed(edged(worn(0x44909c, 9, 0.55, 1.35)), 0xd8a858, 0.06), orange=framed(woven(0x9a5a28, 10, folds=1), 0xd8a858, 0.09), blue=framed(woven(0x2a5a8a, 11, folds=2), 0xc89a50, 0.07), cape=cape_cloth(woven(0x20446e, 12, folds=3), 0xc89a50, mark_diamonds))
+@tier('priest9', glow=0x70f0ff, hood=woven(0x1c3c90, 1, folds=3), rim=rolled(0xc08850), steel=framed(edged(worn(0xc08a50, 2, 0.55, 1.25)), 0xe4b478, 0.07), plate=framed(flow(worn(0x66708e, 3, 0.55, 1.3), 0x5a6488, n=2, seed=42, w=0.1, halo=0.0), 0xc08c54, 0.08), robe=flow(woven(0x4c3c38, 4, folds=5), 0x3a4a78, n=2, seed=43, w=0.14, halo=0.0), hem=framed(scrolls(woven(0x4a342c, 5), 0xc89458, reps=5), 0xb88048, 0.12), front=framed(edge_line(woven(0x2048a0, 6, folds=1), 0xc89458, ((0.25, 0.03),)), 0xb88048, 0.12), belt=framed(scrolls(worn(0x8088a0, 7, 0.55, 1.3), 0xc89458, reps=4), 0xc08850, 0.13), under=woven(0x20386e, 8, folds=2), glove=hide(0x4a3430, 9), dark=lambda u, v: hexc(0x101828)[None, None] * (0.7 + 0.5 * v), gold=worn(0xc08c50, 10, 0.6, 1.2), gem_g=bright(0x40e8ff), jewel_g=bright(0x50f0ff), breast=framed(edged(worn(0x7c88a8, 11, 0.55, 1.3)), 0xc08c54, 0.07), blue=framed(woven(0x2048a0, 12, folds=2), 0xb88048, 0.08), cape=cape_cloth(woven(0x1c3c88, 13, folds=3), 0xc08850, mark_diamonds))
 def velen(k, w):
-    hx, hy = k.hc
-    k.hood(w.veil, w.rim, top=2.07, tip=(0, 0.1), deep=0.02, a=1.0, r=0.024); k.mantle(w.veil, w.rim, a=17)
-    with k.on('head') as p: s = k.HD(0.36, 0.475, [(1.62, 1.0, 0.03), (1.46, 1.03, 0.04), (1.3, 0.94, 0.02), (1.16, 0.84)], -44, 44, keel=0.02); sheet(p, w.dark, HEAD, s, ns=8)
-    with k.on('head', 'metal') as p:  # the crown over the hood: five leaves of gold, the middle one tall
-        sheet(p, w.gold, HEAD, k.HD(0.47, 0.545, [(2.0, 0.84, 0.0), (1.92, 0.94, 0.02), (1.84, 1.0, 0.03)], -84, 84, keel=0.05), ns=12, rim=w.rim, top_rim=True, rim_w=0.022)
-        for a, L in ((0, 0.42), (32, 0.3), (62, 0.24)):
-            for q in ((1,) if a == 0 else (-1, 1)): t = math.radians(a); o = V(math.sin(t) * q, -math.cos(t), 0); plaque(p, w.gold, w.rim, [(-0.085, -0.05), (0, -0.1), (0.085, -0.05), (0.08, L * 0.45), (0, L), (-0.08, L * 0.45)], V(0, hy, 1.95) + V(o.x * 0.43, o.y * 0.5, 0), (math.cos(t), math.sin(t) * q, 0), V(-o.x * 0.25, -o.y * 0.3, 1), HEAD, thick=0.035, rim_w=0.018)
-    k.gem('head', w.gem_g, (0, hy - 0.54, 2.02), (0.04, 0.026, 0.07), HEAD)
-    k.lames(3, 0.19, w.blue, w.rim, sleeve=w.under, m='metal')
-    with k.on('shoulders', 'metal', True, True) as p:  # shells, lip over lip
-        for r, z in ((0.34, 0.0), (0.27, 0.09), (0.19, 0.17)): sheet(p, w.gold if r != 0.27 else w.teal, SHO, Sheet(Q + AX * z, AX, FRONT, r * 1.05, r, [(0.12, 0.42), (0.08, 0.76), (0.0, 1.04), (-0.05, 1.12)], 0, 360), ns=12, rim=w.rim, rim_w=0.028, cap=0.13)
-        blade(p, w.gold, w.rim, Q + V(-0.04, 0.02, 0.14), 82, 0.4, 0.1, SHO, thick=0.045, rim_w=0.022, hook=-0.8); blade(p, w.gold, w.rim, Q + V(0.2, 0.0, 0.0), 14, 0.34, 0.1, SHO, thick=0.045, rim_w=0.022, hook=0.8)
-    for a in (-75, -10): t = math.radians(a); k.gem('shoulders', w.gem_g, Q + V(0.31 * math.cos(t), 0.31 * math.sin(t), 0.06), (0.05, 0.05, 0.05), SHO, True, True, rings=5, sides=9)
-    with k.on('shoulders', 'glow', True, True) as p: [great_horn(p, w.smoke_g, Q + V(x, 0.14, 0.14), (0.3, 0.1, 1), L, 0.055, SHO, curl=(c, 0, 0.1), sides=6, n=6) for x, L, c in ((0.06, 0.42, 0.4), (0.18, 0.46, -0.4), (0.3, 0.36, 0.3))]
-    F, G, B = trunk(k, w, collar=w.gold, belt=w.gold, h=0.08, back=w.blue, rows=((1.18, 0.78), (1.08, 0.92), (0.97, 1.0), (0.85, 0.98), (0.74, 0.99)), pouch=w.blue)
-    with k.on('chest', 'metal') as p: sheet(p, w.orange, SPINE, k.BD(0.32, 0.345, [(0.92, 1.0), (0.84, 0.99), (0.75, 1.0)], -58, 58), ns=10, rim=w.rim, top_rim=True, rim_w=0.016); emblem(p, w.gold, G, 1.04, 0, 0.13, 0.11, CHEST, w.rim, out=0.03, pts=CREST)
-    k.gem('chest', w.gem_g, G.at(0, *G.row_at(1.05), 0.05), (0.038, 0.024, 0.045), CHEST); badge(k, w, B, w.gold, w.gem_g, pts=CREST, r=(0.12, 0.09))
-    gown(k, w, w.robe, w.hem, front=w.front, fw=18, side=w.blue, sa=40, sw=11, brac=w.teal, back=w.gold, m='metal', shoe=w.gold)
-    with k.on('chest', 'metal') as p: ring(p, w.gold, (0, -0.475, 0.34), 0.085, 0.026, HIPS, Y=(0, 0.12, 1), sq=1.35)
-    k.gem('chest', w.gem_g, (0, -0.475, 0.34), (0.06, 0.026, 0.085), HIPS, rings=6, sides=10); k.cape(w.cape)
+    archmage(k, w)
+    with k.on('shoulders', 'matte', True, True) as p: sheet(p, w.blue, SHO, Sheet(Q - AX * 0.02, AX, FRONT, 0.33, 0.33, [(-0.05, 1.0), (-0.17, 1.12), (-0.28, 1.2)], -150, 150), ns=12, rim=w.rim, rim_w=0.024)  # the blue cloth under the plates
+    with k.on('shoulders', 'metal', True, True) as p: ball(p, w.gold, Q + V(-0.14, -0.36, -0.1), (0.1, 0.045, 0.1), SHO, rings=5, sides=10)  # the medal at the breast's corner
+    k.gem('shoulders', w.gem_g, Q + V(-0.14, -0.405, -0.1), (0.055, 0.025, 0.055), SHO, True, True, rings=5, sides=9)
+    with k.on('chest', 'metal') as p: ring(p, w.gold, (0, -0.475, 0.2), 0.085, 0.026, HIPS, Y=(0, 0.12, 1), sq=1.35)
+    k.gem('chest', w.gem_g, (0, -0.475, 0.2), (0.075, 0.026, 0.05), HIPS, rings=6, sides=10)

@@ -15,8 +15,7 @@ const clips = (key: string) => {
 };
 
 describe('guardians', () => {
-  // (Valithria lies where she is, a piece of her room.)
-  it.each(GUARDIAN_IDS.filter(g => g !== 'valithria'))('%s has every clip he plays', id => {
+  it.each(GUARDIAN_IDS)('%s has every clip he plays', id => {
     const g = GUARDIANS[id], row = new RegExp(`\\n  ${g.base}: (\\{ idle: .*?\\})`).exec(view)![1];
     const base = Object.fromEntries([...row.matchAll(/(idle|run|hurt|stun|death|spawn): '(\w+)'/g)].map(m => [m[1], m[2]]));
     const need = Object.values({ ...base, idle: g.idle ?? base.idle, attack: ENEMIES[id].clipAttack }), have = clips(id);

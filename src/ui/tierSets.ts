@@ -23,16 +23,16 @@ export const tierFile = (cls: ClassId, slot: GearSlot, tier: SetTier | undefined
   (tier ?? 0) > 1 ? FILE[tier!] : FIRST[cls]?.includes(slot) ? (tier ? '05' : '0') : undefined;
 /** What each one's helm covers, as COVERS in gearLook.ts: `h` a race's beard and hair, `e` its ears, `n` its nose. */
 export const TIER_COVERS: Record<ClassId, Record<string, string>> = {
-  knight: { 2: 'hen', 25: 'en', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'hen', 7: 'hen', 8: 'he', 9: 'hen', 10: 'hen' },
-  paladin: { 2: 'hen', 25: 'en', 3: 'en', 4: 'he', 5: 'hen', 7: 'he', 8: 'hen', 9: 'hen', 10: 'he' },
-  rogue: { 2: 'hen', 25: 'hen', 3: 'hn', 4: 'hen', 5: 'hen', 7: 'hen', 8: 'hen', 9: 'hen', 10: 'hen' },
-  archer: { 2: 'hen', 25: 'he', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'he', 7: 'hen', 8: 'hen', 9: 'hen', 10: 'hen' },
-  druid: { '0': 'h', '05': 'h', 2: 'he', 25: 'he', 3: 'hen', 6: 'he', 7: 'he', 9: 'he', 10: 'he' },
-  mage: { 3: 'he', 5: 'he', 7: 'he', 8: 'hen', 9: 'hen', 10: 'he' },
-  priest: { 5: 'hen', 6: 'he', 8: 'hen', 9: 'hen', 10: 'he' },
-  warlock: { 2: 'hen', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'hen', 7: 'hen', 8: 'hen', 9: 'hen', 10: 'hen' },
-  shaman: { 2: 'e', 25: 'he', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'hen', 7: 'hen', 8: 'he', 9: 'hen', 10: 'hen' },
-  dreadknight: { '0': 'hen', 7: 'hen', 8: 'hen', 9: 'he', 10: 'hen' },
+  knight: { 2: 'hen', 25: 'en', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'hen', 7: 'hen', 8: 'he', 9: 'he', 10: 'hen', 90: 'hn', 93: 'h' },
+  paladin: { 2: 'hen', 25: 'en', 3: 'en', 4: 'he', 5: 'hen', 7: 'he', 8: 'hen', 9: 'he', 10: 'he', 90: 'hn' },
+  rogue: { 2: 'hen', 25: 'hen', 3: 'hn', 4: 'hen', 5: 'hen', 7: 'hen', 8: 'hen', 9: 'hen', 10: 'hen', 90: 'h', 96: 'n' },
+  archer: { 2: 'hen', 25: 'he', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'he', 7: 'hen', 8: 'hen', 9: 'hen', 10: 'hen', 90: 'h' },
+  druid: { '0': 'h', '05': 'h', 2: 'he', 25: 'he', 3: 'hen', 6: 'he', 7: 'he', 9: 'he', 10: 'he', 90: 'h' },
+  mage: { 3: 'he', 5: 'he', 7: 'he', 8: 'hen', 9: 'he', 10: 'he', 90: 'n', 93: 'he' },
+  priest: { 5: 'hen', 6: 'he', 8: 'hen', 9: 'he', 10: 'he', 90: 'n' },
+  warlock: { 2: 'hen', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'hen', 7: 'hen', 8: 'hen', 9: 'he', 10: 'hen', 90: 'n' },
+  shaman: { 2: 'e', 25: 'he', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'hen', 7: 'hen', 8: 'he', 9: 'hen', 10: 'hen', 90: 'h' },
+  dreadknight: { '0': 'hen', 7: 'hen', 8: 'hen', 9: 'he', 10: 'hen', 90: 'hn' },
 };
 
 /** The same for the helms bosses leave that are models of their own (src/engine/bossArmour.ts, scripts/blender/iconic.py), by

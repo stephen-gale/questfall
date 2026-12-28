@@ -11,7 +11,7 @@ export const WEARS: Record<string, string[]> = {
   knight_bloodelf: ['convertedelf', 'lorthander', 'guardhighelf', 'bloodelf', 'bloodknight', 'champpaladin', 'demonhunter', 'gathios', 'kaelthas', 'leotheras', 'pathaleon', 'sanguinar', 'tactician', 'telonicus', 'thaladred', 'valanar', 'veras', 'zerevor', 'darkhan', 'selin', 'freywinn'],
   knight_deathless: ['scourgedfootman', 'unyieldingfootman', 'technician', 'visceri', 'falric', 'marduk', 'guarddeathless', 'gravewarden', 'deathknight', 'deathstalker', 'duskdoomsayer', 'gandling', 'heigann', 'helculer', 'marwyn', 'moroess', 'nathanos', 'plaguebrewer', 'putricide', 'teron'],
   knight_draenei: ['colosos', 'jurim', 'auchenai', 'maladaar'],
-  knight_dwarf: ['stoutbeard', 'muradin', 'bruegal', 'darkironambassador', 'grebmar', 'stilgiss', 'fineous', 'angerforge', 'argelmach', 'hurley', 'doomrel', 'galgann', 'deepfury', 'guarddwarf', 'gundwarf', 'firebinder', 'irondwarf', 'ironguard', 'ironrunner', 'sjonnir', 'thaurisson'],
+  knight_dwarf: ['stoutbeard', 'bruegal', 'darkironambassador', 'grebmar', 'stilgiss', 'fineous', 'angerforge', 'argelmach', 'hurley', 'doomrel', 'galgann', 'deepfury', 'guarddwarf', 'gundwarf', 'firebinder', 'irondwarf', 'ironguard', 'ironrunner', 'sjonnir', 'thaurisson'],
   knight_gnome: ['leprousservant', 'ambrose', 'krick', 'guardgnome', 'gnome', 'plaguegnome', 'sparkwright'],
   knight_nightelf: ['darnassianscout', 'kalendris', 'cobrahn', 'pythas', 'serpentis', 'tortheldrim'],
   knight_orc: ['kolurg', 'mokra', 'mekthorg', 'gorosh', 'zigris', 'goraluk', 'rend', 'jergosh', 'kelris', 'targorr', 'guardorc', 'shamanorc', 'blackhande', 'champwarlock', 'felorc', 'felorccaster', 'gathilzog', 'gorgrim', 'gurtogg', 'kargath', 'kelidan', 'nekrosk', 'orc', 'orccaster', 'overlord', 'pactenforcer', 'saurfang', 'gargolmar', 'nethekurse', 'porung', 'vorpil'],
@@ -69,7 +69,7 @@ export const KIN: Record<string, string[]> = {
   worgen: ['marus'],
   vrykulmaiden: ['vigdis'],
   vrykul: ['jorfus', 'skadi', 'skarvald', 'bjarngrim', 'ingvar', 'ironvrykul', 'tyrannus', 'vrykulseer', 'ymirjar', 'ymirjarseer', 'ymiron'],
-  wyrm: ['cyanigosa', 'eregos', 'halion', 'kalecgos', 'keristrasza', 'malygos', 'nefarion', 'onyxea', 'sartharion', 'vaelastrass'],
+  wyrm: ['cyanigosa', 'eregos', 'halion', 'kalecgos', 'keristrasza', 'malygos', 'nefarion', 'onyxea', 'sartharion', 'vaelastrass', 'valithria'],
 };
 
 /** Bosses with a body of their own, as WoW gave them: nothing else in the game is of their kind, or theirs is a different shape from it. */

@@ -11,7 +11,7 @@ Steve, 2026-12-28, of the ranked list of what Questfall was missing from WoW: "1
 
 ## The Faction Champions (Trial of the Crusader)
 
-The other side's fourteen, of whom six fight you at once: two healers, two who fight hand to hand and two of any but healers, another six each time. They stand in a line before their stand till you come. Slain, they stay down; those who heal mend whoever's worst off. Each wears his class's Tier 9 on the players' own figure, a third taller, by his WoW race and sex. The two druids fight as a moonkin and a tree; the Hunter has his cat and the Warlock his felhunter, who go when they do.
+The other side's fourteen, of whom six fight you at once: two healers, two who fight hand to hand and two of any but healers, another six each time. They stand in a line before their stand till you come. Slain, they stay down; those who heal mend whoever's worst off. Each wears his class's Tier 9 on the players' own figure, a third taller, by his WoW race and sex: the Alliance's the players' own Tier 9, the Horde's WoW's other Tier 9 (`<class>90`, `scripts/blender/tier9horde.py`), with his own hair and weapons (`src/ui/foePeople.ts`). The two druids fight as a moonkin and a tree; the Hunter has his cat and the Warlock his felhunter, who go when they do.
 
 | Side | Who | What | Moves |
 |---|---|---|---|
@@ -48,18 +48,20 @@ The other side's fourteen, of whom six fight you at once: two healers, two who f
 
 You're on your side's ship, The Skybreaker or Orgrim's Hammer, and the other lies alongside. Three boarders at a time fall on your deck, and for each one slain your cannons answer: nine sink her. At two thirds and at one third their mage freezes your guns: take a rocket pack over, slay him, and take theirs home. Their captain is at you while you're there; he's beaten back at a quarter of his health and never killed, as in WoW. Nobody walks between the decks.
 
-| Who | Stands on | Moves |
+Both crews and both captains are the players' own figures, dressed (`src/ui/foePeople.ts`; their armour `scripts/blender/crews.py`).
+
+| Who | Drawn as | Moves |
 |---|---|---|
-| Kor'kron Reaver | the players' Orc, as the Horde's guards | none of his own |
-| Kor'kron Sergeant | the players' Tauren, as the Horde's guards | Bladestorm, Wounding Strike |
-| Kor'kron Axethrower | our axe-throwing Troll | none of his own |
-| Kor'kron Battle-Mage | our Blood Elf mage | Below Zero |
-| High Overlord Saurfang | the players' Orc, in his own plate | Cleave, Rending Throw, Battle Fury |
-| Skybreaker Marine | the players' Human, as the Alliance's guards | none of his own |
-| Skybreaker Sergeant | the players' Human, as the Alliance's guards, in gilt plate | Bladestorm, Wounding Strike |
-| Skybreaker Rifleman | our Dwarf rifleman | none of his own |
-| Skybreaker Sorcerer | our Gnome mage | Below Zero |
-| Muradin Bronzebeard | the players' Dwarf, in his own plate (`scripts/blender/raidmen.py`) | Cleave, Rending Throw, Battle Fury |
+| Kor'kron Reaver | Orc, Kor'kron plate, an axe in each hand | none of his own |
+| Kor'kron Sergeant | Tauren, the same plate, a two-handed axe | Bladestorm, Wounding Strike |
+| Kor'kron Axethrower | Troll, bare feet, throwing axes | none of his own |
+| Kor'kron Battle-Mage | Blood Elf, Kor'kron robes, a staff | Below Zero |
+| High Overlord Saurfang | Orc, his own spiked plate, a two-headed axe | Cleave, Rending Throw, Battle Fury |
+| Skybreaker Marine | Human, blue and steel plate, sword and shield | none of his own |
+| Skybreaker Sergeant | Human, his own plate, a two-handed axe | Bladestorm, Wounding Strike |
+| Skybreaker Rifleman | Dwarf, a gun | none of his own |
+| Skybreaker Sorcerer | Gnome, Skybreaker robes, a staff | Below Zero |
+| Muradin Bronzebeard | Dwarf, his own plate, axe and hammer | Cleave, Rending Throw, Battle Fury |
 
 The Skybreaker is `dg_icc_skybreaker` (`scripts/blender/dg_ships.py`), Orgrim's Hammer `dg_icc_gunship`; the Horde's characters have the two the other way about (`OVER_THE_WAY`, `maps/pact.ts`).
 
@@ -71,16 +73,16 @@ She's found with half her health and never hurt. Whoever comes for her and is sl
 |---|---|---|
 | Risen Archmage | our lich, in purple | Frostbolt Volley, Column of Frost |
 | Suppresser | our geist | none of his own |
-| Blistering Zombie | our vargul, green and blistered | Acid Burst |
+| Blistering Zombie | our flesh giant, small, green and blistered | Acid Burst |
 | Blazing Skeleton | our skeletal mage, in his plate and red skirts | Fireball, Lay Waste |
 | Gluttonous Abomination | our abomination | Gut Spray |
 | Rot Worm | our grub | none of his own |
 
-She lies in her ring as WoW has her, a piece of the room (`dg_icc_dream`, `dg_ships.py`).
+She's a dragon of her own on the dragons' body (`dragon.py` valithria), breathing in her sleep on her ring of runes (`dg_icc_dream`), and up on her feet once she's healed (`drawDream`, `view.ts`).
 
 ## Wushoolay (Zul'Gurub)
 
-An ordinary boss, the fourth of the Edge of Madness: Forked Lightning, Lightning Cloud, Chain Lightning. He's the players' Troll in his own plum and green (`raidmen.py`).
+An ordinary boss, the fourth of the Edge of Madness: Forked Lightning, Lightning Cloud, Chain Lightning. He's the players' Troll in his own plum and green (`rogue96`, `crews.py`; dressed by `BOSS_PEOPLE`, `foePeople.ts`).
 
 ## The pictures
 
@@ -88,9 +90,20 @@ From WoW's wiki, looked at large; none are kept here. Wushoolay: display 15269 (
 
 ## Set beside them (2026-12-28)
 
-Fifty entries listed, all fifty pictured, all in the game. Drawn one by one with `__foe('<name>')` (`src/bossIcons.ts`, `bosses.html`) and looked at beside WoW's. What strays, and why:
+Forty-eight are listed: the twenty-eight champions, Zhaagrym and Cat, the two captains, the two crews' eight, Valithria and her six attackers, and Wushoolay. Each was looked at again after Steve found the first ones "extremely poor": they had been judged from small pictures on one sheet. This time ours was drawn from seven sides at 600 px and set beside WoW's own model of that very one (by display id) and one or two more pictures, the head on its own, then seen in the game.
 
-- **The Horde's champions** wear the same Tier 9 as the Alliance's. WoW gave the Horde a Tier 9 of its own (dark, spiked, with red); ours has one look a tier.
-- **The enhancement Shamans** hold a staff, where WoW's have a weapon in each hand: our Shamans' figure holds only staves.
-- **The shadow Priests** aren't in their dark see-through form, nor the gunships' troll and dwarf in their WoW armour: they're our guards, as they stand in the zones.
-- **The Blistering Zombie** has a vargul's axe, and no boils standing off his back.
+| Who | Verdict |
+|---|---|
+| The Alliance's champions | The players' Tier 9. Its helms and hoods hid the face behind a black mask with lit eyes; WoW's show it for all but the Hunter, the Shaman and the Rogue, so the Warrior's, Paladin's, Mage's, Warlock's and Priest's were opened (the players' own too). The Shaman's robe was green, now plum over a dark red scaled front |
+| The Horde's champions | Wore the Alliance's sets. Now in their own (`<class>90`); the robes have their bright panel low in front |
+| Kavina Grovesong, Birana Stormhoof | Were the ordinary moonkin. Now a Night Elf's (dark blue, antlers) and a Tauren's (white and orange, a bull's horns), each a body of its own (`oldhides.py`) |
+| Melador Valestrider, Erin Misthoof | Our treant in the Tree of Life's colours: right in colour and stance; its leaves are clumps where WoW's hang |
+| The captains and crews | Were bosses' and guards' models recoloured. Now the players' figures in their own armour (`crews.py`), with their beards. The Sorcerer had been a bareheaded Gnome woman in pale blue; WoW's are hooded, in navy and brown, the men with a great pink beard |
+| Valithria Dreamwalker | Was part of the room. Now a dragon of her own, asleep on the ring |
+| Wushoolay | Was the Drakkari oracle's body. Now the players' Troll in plum and green |
+| Risen Archmage, Suppresser, Blistering Zombie, Gluttonous Abomination | Match in shape and colour |
+| Blazing Skeleton | Matches; ours holds a staff, WoW's nothing |
+| Zhaagrym | Our felhound, as WoW's |
+| Cat, Rot Worm | No picture of these very ones was found: ours are the ordinary cat and grub |
+
+What still strays: weapons are our own models of WoW's kind, not the very ones each holds.
