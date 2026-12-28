@@ -664,6 +664,7 @@ export interface EnemyDef {
   reach: number; damage: number; arc: number; // (arc: how wide its swing sweeps, for its description only: a blow lands whichever way you step)
   /** Heavy enemies shrug off normal hits mid-swing; only a parry or a charge stops them. */
   poise: boolean;
+  /** How far the blow that kills it knocks it back, against others (0: not at all). The living are never knocked back. */
   knockScale: number;
   spawn: number; // seconds to rise from the ground
   hurt: number; // flinch time

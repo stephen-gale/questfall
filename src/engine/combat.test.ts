@@ -36,6 +36,15 @@ describe('combat', () => {
     expect(away.events.some(x => x.type === 'swing')).toBe(false); expect(away.s.player.auto).toBe(true);
   });
 
+  it('no blow moves a living mob: the hardest hits leave it where it stands (Steve, 2026-12-28)', () => {
+    for (const move of ['heroic', 'overpower', 'thunderclap', 'execute', 'charge'] as const) {
+      const s = sure(arena(['goblin', 0, move === 'charge' ? -8 : -1.6])), e = s.enemies[0]; e.maxHp = 1e7; e.hp = move === 'execute' ? 1e6 : 1e7; e.cd = 99; e.state = 'stunned'; e.t = 99;
+      s.level = e.level = 60; s.player.rage = 100; s.player.overpowerT = 5; const from = { ...e.pos };
+      const r = run(s, secs(2), k => ({ strike: true, ...press(move)(k) })), hit = r.events.some(x => x.type === 'hit' && x.kind !== 'strike');
+      expect(hit, move).toBe(true); expect(Math.hypot(r.s.enemies[0].pos.x - from.x, r.s.enemies[0].pos.z - from.z), move).toBeLessThan(move === 'charge' ? 0.3 : 0.05); // (Charge ends up against it: only their bodies parting)
+    }
+  });
+
   it('a hard killing blow throws a light mob a few metres, the way it was struck, and it lies where it lands; a boss stays put', () => {
     const fell = (type: EnemyType) => {
       const s = sure(arena([type, 0, -1.6])), e = s.enemies[0]; e.hp = 1; e.cd = 99; s.level = e.level = 60; s.player.rage = 100;
@@ -451,7 +460,7 @@ describe('shots', () => {
   it('archers keep their distance and shoot', () => {
     const s = arena(['archer', 0, -3]);
     s.enemies[0].cd = 0;
-    const r = run(s, secs(2.5));
+    const r = run(s, secs(5)); // (it backs off on its own feet: your blows don't push it)
     const a = r.s.enemies[0];
     expect(Math.hypot(a.pos.x - r.s.player.pos.x, a.pos.z - r.s.player.pos.z)).toBeGreaterThan(4);
     expect(r.events.some(e => e.type === 'shot' && e.kind === 'bolt')).toBe(true);
