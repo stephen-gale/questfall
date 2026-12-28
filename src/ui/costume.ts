@@ -9,7 +9,8 @@ import type { RivalType } from '../engine/rivals';
 import { ENEMIES, type EnemyType } from '../engine/tuning';
 import { dress, setsWorn } from './gearLook';
 import { complexion } from './faces';
-import { cutHair, hatted, type Cut } from './locks';
+import { hatted } from './hats';
+import { cutHair, type Cut } from './locks';
 import { figureOf, haunt, type Figure, type ModelKey } from './models';
 import { keepPaint } from './paint';
 import type { RaceId, Sex } from './races';
@@ -28,7 +29,7 @@ export interface Person {
   skirt?: string;
   /** How his hair's cut, if not cropped close as the figure's is (locks.ts). */
   cut?: Cut;
-  /** A tall hat of his own (`HATS`, locks.ts): its shape, colour and trim. */
+  /** A tall hat of his own (`HATS`, hats.ts): its shape, colour and trim. */
   hat?: string;
   /** His beard's shape (beards.ts), and its colour if not his hair's. */
   beard?: Beard; beardhair?: number;
@@ -107,6 +108,7 @@ function dyed(f: Figure, p: Person) {
   f.body.traverse(o => {
     const m = o as THREE.Mesh, mat = m.material as THREE.MeshStandardMaterial;
     if (m.name === 'Face') { faces.push(m); return; }
+    if (m.name === 'Hat' || m.name === 'Beard') return;
     if (!m.isMesh || Array.isArray(m.material) || !/_Head|^Race_/.test(m.name + (m.parent?.name ?? '')) || !mat.map || m.userData.dyed) return;
     const src = mat.map, img = src.image as (CanvasImageSource & { width: number; height: number }) | undefined; if (!img?.width) return;
     const key = `${src.uuid} ${p.hair} ${p.skin}`; let t = dyes.get(key);

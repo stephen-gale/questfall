@@ -6,7 +6,7 @@
 #
 # Slots: head shoulders chest wrists hands waist legs feet; `suit` is all but head and shoulders, `all` the lot, a later one goes over an earlier;
 # `-slot` leaves it bare; `crop rrggbb` on the chest is a short top over a bare waist, `skirt` a robe's shape from the waist down under it,
-# `hat mitre|crown|shako` a tall hat in two colours (locks.ts). `cut` is his hair's: long, bald, balding (none on
+# `hat mitre|crown|cap|cocked` a tall hat in two colours (hats.ts). `cut` is his hair's: long, bald, balding (none on
 # top) or thinning (that, and long at the sides). Shapes: plate0 to 13, leather0 to 15, cloth0 to 28 (13 to 17 and 23 to 28 are mail), any class's set by its tier
 # (`warlock7`), or a boss's own piece (public/models/tiers). In the hand: main, off, two, ranged, shield: a weapon's name (public/models/props/gw_*) and its kind.
 
@@ -120,11 +120,11 @@ Squeeg Idolhunter | mage dwarf he hair=8c2c14 | suit cloth0 8c6c24 6c4c1c b89038
 High Cultist Zangus | mage orc he hair=a8a494 skin=5c5c4c | suit cloth18 a85c14 3c2414 38a070; shoulders warlock3 c87c1c 1c1c1c 50e070; hands cloth0 1c1c20 141418 34343c; chest cloth12 34241c a86418 40b078
 Torturer LeCraft | knight human he hair=5c3018 beard=chin | suit plate2 5c1c1c dcdcd4 c89c3c; head leather4 7c1414 5c0f0f 9c2c24; shoulders leather_mantle_of_wicked_revenge 2c2a2e 1e1c20 3c3a40; hands plate0 5c1c1c 34181a 7c2c2c; feet plate0 34181a 241012 5c1c1c; legs plate0 1c1c1e 141416 34343a; two arced_war_axe axe
 Blacksmith Goodman | knight human he hair=8c6c44 | suit plate2; main crowd_pummeler mace
-Bishop Street | mage human he hair=5c3c24 | suit cloth18 4c1c18 5c5854 c8942c; chest cloth10 d8d4c8 a01c18 c8942c; hat crown a01c18 d8a43c; shoulders cloth10 8c1c18 6c1410 d8a43c; hands cloth0 8c1c18 6c1410 a82c24
+Bishop Street | mage human he hair=5c3c24 | suit cloth18 4c1c18 5c5854 c8942c; chest cloth10 d8d4c8 a01c18 c8942c; hat crown 8c1416 c49440; shoulders cloth10 8c1c18 6c1410 d8a43c; hands cloth0 8c1c18 6c1410 a82c24
 Captain Emmy Malin | mage human she hair=2c1c18 | suit cloth18 5c4c90 2c2844 a0a0c4; chest mage3 1c7ca8 145c84 50d8e8; head mage3 1c6c9c 145074 60e0f0; shoulders mage3 34306c 5c4c90 a0c8e0
 Lieutenant Ta'zinni | mage troll he hair=34508c | suit cloth18 1c2c54 a8702c 1c5450; chest shaman10 2c3c64 a86c48 d8c8a8; head cloth11 6c5030 2c3c64 d8d0b8; shoulders shaman10 2c3454 a85424 50c8e0
 Onslaught Commander Iustus | knight human he | suit plate2 34343a c8c4b8 a01c1c; head plate_helm_of_endless_rage 48443c a01c1c 5c5c54; shoulders plate10 34343a 241e20 a01c1c; hands plate10 34343a a01c1c 5c5c60; feet plate10 1c1c1e 5c1414 a01c1c; main barovian_sword; shield eagle_shield
-Captain Brightwater | knight human he hair=8c3c1c beard=full | suit plate9 544468 3c3050 b8a470; hat shako 34407c d8d8e0; shoulders plate0 d8d8e4 b8b8c8 c8b078; feet plate0 2c2c30 dcdce0 1c1c20; main barovian_sword
+Captain Brightwater | knight human he hair=8c3c1c beard=full | suit plate9 544468 3c3050 b8a470; hat cocked 4450a0 e4e4cc; shoulders plate0 d8d8e4 b8b8c8 c8b078; feet plate0 2c2c30 dcdce0 1c1c20; main barovian_sword
 Captain Olster | knight human he hair=a8a8a4 cut=long beard=long | suit plate13 5c6068 44403c 8c9098; shoulders plate10 5c6068 484c54 8c9098; legs plate10 7c8088 5c3c1c a0a4ac; feet plate0 6c4c24 543a1c 8c6434; hands plate0 24262c 5c6068 34383e; main barovian_sword
 Sergeant Bonesnap | knight orc he hair=6c2c14 | suit plate0 4c3828 5c3018 a87c3c; head plate_horned_viking_helmet 7c7c80 5c4c34 a88c50; shoulders plate7 5c5448 48402f c0c4cc; feet plate0 34323a 28262c 4c4a54; two arced_war_axe axe
 Captain Zorna | knight orc she hair=17120f | suit plate2 5c1414 a0a094 7c1c1c; head plate2 a81414 7c0f0f d8d8d4; shoulders plate10 5c3034 44242a 8c8c84; main heavy_mithril_axe axe
@@ -140,7 +140,7 @@ Baelok | knight dwarf he hair=2c2c34 | all plate13 2c2c48 24243a 58607c; head pl
 Rokir | knight dwarf he | all plate13 2c2c48 24243a 58607c; head plate13 34344c 28283c 48a0e8; shoulders dreadknight8 2c2c48 24243a 3c84d8; two ebon_greatsword
 Sapph | knight bloodelf she hair=90b8d8 skin=c4c8d8 | suit plate13 2c2c48 24243a 3c84c8; shoulders dreadknight8 2c2c48 24243a 3c84d8; two ebon_greatsword
 Orbaz Bloodbane | knight human he | all knight7 341418 4c1c1c 8c8484; head dreadknight7 3c2020 281416 b89858; shoulders dreadknight7 34181c 4c1c1c a88c74; two ebon_greatsword
-Mayor Quimby | rogue human he hair=b87c5c beard=moustache beardhair=d0c8c0 | hat crown 5c2454 d8a43c; chest leather0 4c1c5c c4bca8 b88830; shoulders cloth0 c8c4b4 b0ac9c d8d4c4; waist leather0 a87420 84581a c89440; legs leather0 6c2450 581c42 7c305c; feet leather0 5c3420 44404c a87c34; main barons_scepter mace; shoulders plain d0ccbc
+Mayor Quimby | rogue human he hair=b87c5c beard=moustache beardhair=d0c8c0 | hat cap 7a3478 d0983c; chest leather0 4c1c5c c4bca8 b88830; shoulders cloth0 c8c4b4 b0ac9c d8d4c4; waist leather0 a87420 84581a c89440; legs leather0 6c2450 581c42 7c305c; feet leather0 5c3420 44404c a87c34; main barons_scepter mace; shoulders plain d0ccbc
 Jailor Borhuin | rogue human he hair=17120f skin=8a5030 cut=long beard=full | chest bare; shoulders bare; wrists cloth0 c8b890 a89870 e0d0a8; hands leather0 c8b890 5c3418 e0d0a8; waist leather5 c86c1c 6c3410 e8a83c; legs plain 4c8098; feet leather0 2c2c30 c8b890 4c4c50
 Spearcrafter Otembe | rogue troll he hair=9c1cac skin=8cb888 | chest bare; shoulders bare; hands bare; feet bare; wrists cloth0 7c1450 5c0f3c 9c2c6c; waist cloth0 8c2c54 5c1c34 a84c74; legs bare; two tribal_spear polearm
 Tazan | rogue troll he hair=1c5c5c skin=3cac90 | chest leather0 1c2c40 34506c c8c8b8; shoulders bare; hands leather0 24304c 4c2c6c 34506c; waist leather0 1c2434 141a26 5c5c7c; legs leather0 1c4c48 5c2c7c 2c3c5c; feet bare; main cross_dagger dagger
