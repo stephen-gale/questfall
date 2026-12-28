@@ -10,7 +10,7 @@ import type { Faction } from '../engine/sides';
 import { REPUTATION, SHARED } from '../engine/tuning';
 import { achievementsOf, progressOf, type Progress } from './achievements';
 
-export interface Title { id: string; text: string; before?: true /* goes before the name ("Archmage"), not after it ("the Explorer") */; cls?: ClassId /* only this class's */; rep?: RepId /* earned by being Exalted with it, not by an achievement (a faction only one side knows has none) */ }
+export interface Title { id: string; text: string; before?: true /* goes before the name ("Archmage"), not after it ("the Explorer") */; cls?: ClassId /* only this class's */; rep?: RepId /* earned by being Exalted with it, not by an achievement (read from its standing) */ }
 
 const before = (id: string, text: string): Title => ({ id, text, before: true });
 const after = (id: string, text: string): Title => ({ id, text });

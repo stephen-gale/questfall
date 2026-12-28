@@ -1,7 +1,7 @@
 // What's left to do in a zone (the flight master's list), and in a dungeon or raid of the Meeting Stone's, and whether it's completed (Steve 2026-12-24: "Completed is
-// when there's nothing left to do e.g. all set pieces have been found from it, all locations in it have been explored etc").
-// Counted: its bosses, its places, the rare elites that roam it, the companions and mounts that drop only there, and the pieces of the set its last
-// boss leaves (found anywhere: several places leave the same set).
+// when there's nothing left to do"). Counted in a dungeon: its bosses, the rare elites that roam it, the companions and mounts that drop only there, and
+// the pieces of the set its last boss leaves (found anywhere: several places leave the same set). Never its bosses' other loot, and no exploring (Steve
+// 2026-12-28: "Set pieces yes but other drops are not required to collect"; "Companions and mounts should be needed too").
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from '../engine/companions';
 import { GUARDIANS, guardianIn, type GuardianId } from '../engine/guardians';
 import { SETS, type ClassId, type ItemKind, type SetTier } from '../engine/loot';
@@ -35,7 +35,6 @@ export function tallies(st: Step, f: Found): Tally[] {
   const k = st.zone, last = guardianIn(k), out: Tally[] = [];
   const add = <T>(kind: LeftKind, all: readonly T[], got: (x: T) => boolean) => { if (all.length) out.push({ kind, got: all.filter(got).length, of: all.length }); };
   add('bosses', bossesAt(k), b => b === last ? !!f.recent.rifts?.includes(st.id) : !!f.kills[b]);
-  add('places', [-1, ...mapOf(k)!.marks.keys()].map(i => i + 1), i => !!f.recent.places?.[k]?.includes(i)); // (its way in, then its landmarks: placesOf)
   add('rares', ZONE_RARES[k] ?? [], r => !!f.rares?.[r.name]);
   add('pets', COMPANION_IDS.filter(id => ONLY[id] === k || ownDrop(k, COMPANIONS[id])), id => !!f.pets?.includes(id));
   add('mounts', MOUNT_IDS.filter(id => { const from = mountDef(id).from; return !!from && ownDrop(k, from); }), id => !!f.mounts?.includes(id));
@@ -52,7 +51,7 @@ export function zoneTallies(k: WildKind, side: Faction, f: Omit<Found, 'piece'>)
   const add = <T>(kind: LeftKind, all: readonly T[], got: (x: T) => boolean) => { if (all.length) out.push({ kind, got: all.filter(got).length, of: all.length }); };
   const here = (d: { zones?: string[]; types: string[] }) => d.zones ? d.zones.includes(k) : d.types.some(t => mobs.has(t) || t === boss);
   add('bosses', boss ? [boss] : [], b => !!f.kills[b]);
-  add('places', [-1, ...mapFor(k, side).marks.keys()].map(i => i + 1), i => !!f.recent.places?.[k]?.includes(i));
+  add('places', [-1, ...mapFor(k, side).marks.keys()].map(i => i + 1), i => !!f.recent.places?.[k]?.includes(i)); // (its way in, then its landmarks: placesOf)
   add('rares', ZONE_RARES[k] ?? [], r => !!f.rares?.[r.name]);
   add('pets', COMPANION_IDS.filter(id => here(COMPANIONS[id])), id => !!f.pets?.includes(id));
   add('mounts', MOUNT_IDS.filter(id => { const from = mountDef(id).from; return !!from && here(from); }), id => !!f.mounts?.includes(id));

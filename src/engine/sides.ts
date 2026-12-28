@@ -13,6 +13,10 @@ export const SIDE_RACES = {
 /** The side a race is on (one unknown: the Alliance's). */
 export const sideOfRace = (race: string | null | undefined): Faction => ((SIDE_RACES.horde as readonly string[]).includes(race ?? '') ? 'horde' : 'alliance');
 
+/** The dungeons in a side's own capital, closed to the other (Steve 2026-12-28: "I don't think this dungeon should even be accessible to alliance, same with the stormwind dungeon for horde"). */
+const IN_CITY: Partial<Record<string, Faction>> = { ragefire: 'horde', stockade: 'alliance' };
+export const closedTo = (k: string, side: Faction | undefined): boolean => !!side && !!IN_CITY[k] && IN_CITY[k] !== side;
+
 /** Whether the Horde can be played (its city and towns are being built: Steve 2026-12-24). Until then its races are
  *  hidden on New character, and anyone who is one already lives in Stormwind. */
 export const HORDE_OPEN: boolean = true;

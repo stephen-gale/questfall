@@ -94,8 +94,9 @@ const GUARD = { block: ['Block_Hit', 0.02, 1.6], dodge: ['Dodge_Backward', 0.05,
 type Guarded = [clip: string, from: number, rate: number];
 /** Turning on the spot, a mob steps round: how fast it must turn (rad a second), how long it goes on stepping after (s), and its walk's pace for each rad a second. */
 const PIVOT = { over: 0.8, on: 0.22, pace: 0.3, least: 0.6, most: 1.5 } as const;
-/** A blow's jolt: how far it leans (rad) and is shoved (m) by one of full weight, how fast that fades and rocks (a second). */
-const JOLT = { lean: 0.24, shove: 0.13, fade: 11, rock: 15 } as const;
+/** A blow's jolt: how far it leans (rad) and is shoved (m) by one of full weight, how fast that fades and rocks (a second), a heavy
+ *  blow's weight and the most any has. It's all the knock a living mob shows: none is moved from where it stands (Steve, 2026-12-28). */
+const JOLT = { lean: 0.24, shove: 0.13, fade: 11, rock: 15, heavy: 1.5, most: 1.8 } as const;
 /** What each ground gives off under your feet (0: the ground's own dust); the rest, nothing. */
 const HEELS: Partial<Record<Ground, number>> = { snow: 0xffffff, desert: 0, cove: 0, canyons: 0, barrens: 0, peaks: 0, crater: 0, plague: 0 };
 
@@ -2458,7 +2459,7 @@ export class View {
         case 'hit': {
           const v = this.enemies.get(e.id);
           if (v) v.flashT = e.heavy ? 0.1 : 0.07;
-          if (v && e.kind !== 'bleed' && e.kind !== 'thorns') { const d = Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) || 1, k = (e.kind === 'pet' ? 0.35 : e.heavy ? 1 : e.kind === 'strike' ? 0.5 : 0.75) * (e.crit ? 1.4 : 1); v.jolt = { x: (e.pos.x - p.pos.x) / d, z: (e.pos.z - p.pos.z) / d, k: v.jolt && v.jolt.t < 0.05 ? Math.max(k, v.jolt.k) : k, t: 0 }; }
+          if (v && e.kind !== 'bleed' && e.kind !== 'thorns') { const d = Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) || 1, k = Math.min(JOLT.most, (e.kind === 'pet' ? 0.35 : e.heavy ? JOLT.heavy : e.kind === 'strike' ? 0.5 : 0.75) * (e.crit ? 1.4 : 1)); v.jolt = { x: (e.pos.x - p.pos.x) / d, z: (e.pos.z - p.pos.z) / d, k: v.jolt && v.jolt.t < 0.05 ? Math.max(k, v.jolt.k) : k, t: 0 }; }
           if (e.kind === 'pet') {
             // Her pet's bite: smaller, softer than her own hits (no shake or buzz), its number in a pet's colour.
             const w = at(e.pos.x, e.pos.z, 1);

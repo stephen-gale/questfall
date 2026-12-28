@@ -245,6 +245,8 @@ Nothing here can be won, missed or got in the way of (Steve 2026-12-27; who and 
   gate, gold **!**; `HERALD` in `town.ts`, `WARDEN` in `story.ts`, the city's one quest giver) offers **A Letter for
   Goldshire** (`letter`): the letter above, back to Goldshire by the road through the gate or by gryphon (taking no room in
   the log). The Marshal has more work once you're back (his part 3 on). Neither quest is ever offered by a zone (`off`).
+  **Visits in the city**: the first set of three handed in at a board puts **Visit Your Trainer** in your quests, and after that a set does only once you've gone **4 levels** without
+  opening your trainer's building (`TRAINER_CALL`, Steve 2026-12-28); a set handed in with the bag full puts a visit to the market there. Opening the building does it.
   **Rewards to choose** (WoW's): every quest offers **3 items** (`CHAIN.rewards`), rolled when it's offered and shown on its
   card from the start under "Reward options:", none picked (icons with the green ▲ or red ▼ against what's worn; tap one to see it, again to close it, with how it changes your stats against what's worn in its slot, as the bag shows it: "vs" the worn piece, a column per hand for a one-hander), of your own class, each a
   different kind of piece where it can be (pieces you're missing likelier, as drops), always greens (Steve 2026-12-18: blues come only from mobs).
@@ -1590,6 +1592,7 @@ block button, no parry window.
   Settings → Interface → Nameplates: All enemies (the default) or Target only.
 - **Crits** (from Cruelty and Agility) double a hit's damage (more with Impale).
 - Hits have hit-stop: 50 ms (a swing), 80 ms (Charge), 100–160 ms (abilities), 70 ms on a crit.
+- **No blow moves a living mob** (Steve, 2026-12-28): it rocks back where it stands, harder for a heavy blow or a crit (`JOLT` in `src/ui/view.ts`). Only the blow that kills it knocks the body back (`THROW`).
 
 ## Pace and packs (every class)
 Steve 2026-12-25: "the game currently is way too fast-paced ... I would like us to return to a World of Warcraft style of play which feels more
@@ -3030,13 +3033,13 @@ none lost.
 WoW's factions, and how well each thinks of you (Character, Reputation). The factions, their crests and their places: `docs/reputations.md`;
 the code: `src/engine/reputation.ts`, `REPUTATION` in `tuning.ts`.
 
-- **Whose:** every zone, dungeon and raid (but Zul'Aman) is one of WoW's factions', 42 to a Alliance character. It's named on a zone's board and on a dungeon's page at the Meeting Stone.
+- **Whose:** every zone, dungeon and raid (but Zul'Aman) is one of WoW's factions', 40 to an Alliance character and 39 to a Horde one, never the other side's (Steve, 2026-12-28). It's named on a zone's board and on a dungeon's page at the Meeting Stone.
 - **Earning:** a quest handed in gives **500**. A dungeon's or raid's kills give **8** a point (a whole pack 8 points whatever its size at your level, half that in a raid with several bosses, a rare elite 10, a passive beast 1, a boss 25), and completing it **500**
   more, told together at the end; so a dungeon cleared on the way to its boss is worth three or four quests. Points are each character's own, never fall, and stop at 42,000.
   A quest's floats up under its XP ("+500 Stormwind"), several handed in at once added together; the board's card still up, both rise off its top edge.
 - **Standings**, WoW's own steps: Neutral from 0, Friendly 3,000, Honored 9,000, Revered 21,000, Exalted 42,000 (6, 18, 42 and 84 quests). They bring achievements
   and, Exalted, a title (Titles, below; Steve, 2026-12-24 and 25): no coin or items, and nothing to hand in or buy.
-- **Achievements:** Exalted with 1, 5, 10 and 20 factions; with every city, both Argent orders and both of Cenarius's (50 each); and one for each faction both sides know.
+- **Achievements:** Exalted with 1, 5, 10 and 20 factions; with each of your side's five cities, both Argent orders and both of Cenarius's (50 each); and one for each faction your side knows.
 
 ## Gear you can see
 Each armour piece worn shows on the warrior in its class's colours: the knight's own plate with its metal recoloured
@@ -3273,15 +3276,16 @@ WoW has him from the start, and with the last one down it's done; what's between
 pulling too many mobs, or clear them out as they go"; until then a bar filled by kills brought the boss out). No quests in them. The road: `ORDER` and `ROAD` in
 `src/engine/rifts.ts` (the code still says rift); how it runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.ts`; the portal home: `src/ui/portal.ts`.
 
-- **The Meeting Stone** stands alone in the middle of Stormwind's square, where the streets meet, on a round of brick with four waystones (`MEETING` in `town.ts`; the market is just off the square, by the landing), blue, not WoW's red (Steve: "Red looks nefarious"). It opens on the list of dungeons and raids (Steve, 2026-12-24), at the last you ran (at first, the furthest you've reached), each with the tier it leaves. It lists what's open to you with something left to do there; **Filters** has two ticks, both off at first, **Show unavailable** (those not open yet) and **Show completed**, which stay as set while the game's open. Tap one for what's left there, its set and tokens, its **Lore** (below, The Lore Library) and **Enter**; the arrows step along those listed. The one you're part way through has Continue in place of Enter, and Start again.
-  **Completed** is nothing left to do there (Steve: "all set pieces have been found from it, all locations in it have been explored etc"; `src/ui/dungeonLeft.ts`): its boss beaten, and each of a raid's; every place explored; every rare elite that roams it defeated; every companion and mount that drops only there found; and every piece of the set it leaves, for your class, wherever it was found. A place that comes twice has its boss to beat each time. Rare elites, companions and mounts count from any of your characters.
-  Till the first dungeon opens (Ragefire Chasm, level 13) it does nothing: no card, no mark on the map (Steve, 2026-12-27; `stoneInUse`, `main.ts`).
+- **The Meeting Stone** stands alone in the middle of Stormwind's square, where the streets meet, on a round of brick with four waystones (`MEETING` in `town.ts`; the market is just off the square, by the landing), blue, not WoW's red (Steve: "Red looks nefarious"). It opens on the list of dungeons and raids (Steve, 2026-12-24), at the last you ran (at first, the furthest you've reached), each with the tier it leaves. It lists what's open to you with something left to do there; **Filters** has two ticks, both off at first, **Show unavailable** (those not open yet) and **Show completed**, which stay as set while the game's open. Tap one for what's left there, its set and tokens, its story (below, The Lore Library) and **Enter**; the arrows step along those listed. The one you're part way through has Continue in place of Enter, and Start again.
+  **Completed** is nothing left to do there (`src/ui/dungeonLeft.ts`): its boss beaten, and each of a raid's; every rare elite that roams it defeated; every companion and mount that drops only there found; and every piece of the set it leaves, for your class, wherever it was found. A place that comes twice has its boss to beat each time. Its bosses' other loot doesn't count (Steve, 2026-12-28: "Set pieces yes but other drops are not required to collect"; "Companions and mounts should be needed too"), and there's no exploring: a dungeon's or raid's whole map shows from the start, with no places to discover.
+  Till the first dungeon opens (Ragefire Chasm at level 13 for the Horde, Wailing Caverns at 17 for the Alliance) it does nothing: no card, no mark on the map (Steve, 2026-12-27; `stoneInUse`, `main.ts`).
   It **glows** when something has opened since you last looked (`stepsOpen`; "Meeting stones should glow when a new dungeon becomes available").
-- **A step opens** at its level, once the one before it has been beaten. A character from before the road keeps what was open to it: by its level every one of the old world's dungeons, and the places as hard as its best rift (`roadReached`). Settings → Gameplay → Dungeons opens them all, for trying them.
+- **Each side's capital has its own dungeon** (Steve, 2026-12-28): Ragefire Chasm is closed to the Alliance and The Stockade to the Horde, never listed, not even with every dungeon opened in Settings, and the road goes on past them (`closedTo`, `sides.ts`; `roadOf`, `rifts.ts`). Neither leaves a set, a companion or a mount. The Lore Library and the achievements ask a character for nothing in them, nor in a zone or for a mob, companion or mount only the other side can get to (`offLimits`, `maps/pact.ts`).
+- **A step opens** at its level, once the one before it on your side's road has been beaten. A character from before the road keeps what was open to it: by its level every one of the old world's dungeons, and the places as hard as its best rift (`roadReached`). Settings → Gameplay → Dungeons opens them all, for trying them.
 
 | Places, in order | Level | Leaves | Enemies' health, first to last | Damage |
 |---|---|---|---|---|
-| Ragefire Chasm to the Sunken Temple: 17 dungeons by level | 13 to 50 | a rare, or 20% of the time an epic | as outside | as outside |
+| Ragefire Chasm to the Sunken Temple: 17 dungeons by level (16 to each side) | 13 to 50 | a rare, or 20% of the time an epic | as outside | as outside |
 | Blackrock Depths, Lower Blackrock Spire, Dire Maul East, West and North, Upper Blackrock Spire, Scholomance, Stratholme Living and Dead Side | 52 to 58 | Tier 0 | as outside | as outside |
 | The same nine again, picked for themselves ("Tier 0 and tier 0.5 need to be selections so players can get all tier 0") | 60 | Tier 0.5 | 1.25× to 3.1× | 1.4× to 4.7× |
 | Molten Core | 60 | Tier 1 | 3.3× | 4.9× |
@@ -3323,7 +3327,7 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 - **Armour** (Steve, 2026-12-24: "Names, plus the iconic pieces modelled"): 679 pieces of it, listed boss by boss in `docs/boss-armour.md`: WoW's names, on shapes the game has in their own colours, and fifty famous helms, shoulders and chests with models of their own.
 - **How often** (`RIFT_LOOT`): three quarters of the non-set pieces bosses leave are one of their own (`own`), the rest any epic (or rare, where there's no set).
 - **How good** (`bossItem`): a rare (1.5× a green's points) in the levelling dungeons, five levels above the dungeon's, and at Tier 0; past that an epic, its points between the set before the place's and its own. 60% go to your class's main attribute, the rest to Stamina.
-- **At the Meeting Stone**: Bosses' loot on a place's page lists those your class can use, who leaves each, and ticks the ones you've had (`Recent.arms`). They don't count towards Completed.
+- **At the Meeting Stone**: Boss loot on a place's page lists those your class can use, who leaves each, and ticks the ones you've had (`Recent.arms`). They don't count towards Completed.
 - **A Druid's staves**: the bosses' staves that were made for one in WoW (Hydrocane, Pillar of Ferocity and thirteen more: `both` in the tables) go to Druids as two-handers and to casters as ever.
 
 | Boss | Leaves |
@@ -3524,7 +3528,7 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | The Lich King (Icecrown Citadel) | Bloodsurge, Kel'Thuzad's Blade of Agony (one-handed sword), Fal'inrush, Defender of Quel'Thalas (crossbow), Glorenzelg, High-Blade of the Silver Hand (two-handed sword), Havoc's Call, Blade of Lordaeron Kings (one-handed axe), Oathbinder, Charge of the Ranger-General (spear), Royal Scepter of Terenas II (one-handed mace), Archus, Greatstaff of Antonidas (staff), Heaven's Fall, Kryss of a Thousand Lies (dagger), Pugius, Fist of Defiance (fist weapon) |
 
 ## The Lore Library
-A building in every capital (Steve, 2026-12-27: "Remove lore library from main menu. Is there a library model we could put in cities to house it? It'd light up when a new entry is added"; `t_library_*`), opened by tapping it or by the big button at its door. It lights up whenever there's a place you can read of that wasn't there at your last look in (`profile.loreSeen`, each character's own), and what's new glows in the list till you read it or leave. In it (Steve, 2026-12-24: "I want a Lore Library where it has info about each zone, dungeon, boss"): every zone, dungeon and raid by region, in the order you come to them, each with its story and those of its bosses, with their pictures. Each opens as you unlock it ("Open as you unlock them, not beat"; `loreOpen`): a zone's once you've been there, a dungeon's or raid's, all its bosses included, once it's open at the Meeting Stone; the rest are listed with a lock and what opens them. Back is at the top of every page as well as the foot, held there with the title. The Meeting Stone's **Lore** button shows the same for the dungeon picked, once it's open.
+A building in every capital (Steve, 2026-12-27: "Remove lore library from main menu. Is there a library model we could put in cities to house it? It'd light up when a new entry is added"; `t_library_*`), opened by tapping it or by the big button at its door. It lights up whenever there's a place you can read of that wasn't there at your last look in (`profile.loreSeen`, each character's own), and what's new glows in the list till you read it or leave. In it (Steve, 2026-12-24: "I want a Lore Library where it has info about each zone, dungeon, boss"): every zone, dungeon and raid by region, in the order you come to them, each with its story and those of its bosses, with their pictures. Each opens as you unlock it ("Open as you unlock them, not beat"; `loreOpen`): a zone's once you've been there, a dungeon's or raid's, all its bosses included, once it's open at the Meeting Stone; the rest are listed with a lock and what opens them. Back is at the top of every page as well as the foot, held there with the title. At the Meeting Stone, a dungeon's page has the start of its story beside its picture, once it's open; tap it to read the rest and its bosses'.
 The words are our own, on WoW's story: `src/ui/lore/places.ts` and `bosses.ts`. Names in them are written `{id}`, a zone's, a boss's or one of `PEOPLE`'s (`index.ts`), so they keep to the game's. A new zone or boss needs its words there (the types ask for them) and a boss his picture: `python3 -I scripts/companion_icons.py bosses <id>` into `public/bosses/`.
 
 ## Achievements
@@ -3549,7 +3553,7 @@ In each category those earned come first, then the rest, both in the same set or
 
 ## Titles
 Some achievements bring a **title** to wear with the name (Steve, 2026-12-24: "Add titles"). Pick one in Character → Collections → **Titles** (or tap the name on the Character screen, once one's earned); tap the one worn to take it off. It shows on the Character screen and on the character select's dais, never over the player's head (Steve, 2026-12-18). Defined in `src/ui/titles.ts`.
-A title does nothing but look good. Each is worn by the character who earned it. Achievements earned before titles came in have theirs already. Every faction brings one too, once Exalted with it (Steve, 2026-12-25: "And reputations"), read from the standing itself, as a faction only one side knows has no achievement. WoW's own title wherever it has one for much the same feat (its class orders', its raids', the Explorer, the Seeker, Loremaster, Jenkins), under our spelling of any name; the rest are ours.
+A title does nothing but look good. Each is worn by the character who earned it. Achievements earned before titles came in have theirs already. Every faction brings one too, once Exalted with it (Steve, 2026-12-25: "And reputations"), read from the standing itself. WoW's own title wherever it has one for much the same feat (its class orders', its raids', the Explorer, the Seeker, Loremaster, Jenkins), under our spelling of any name; the rest are ours.
 
 | Title | Earned by |
 |---|---|
@@ -3613,16 +3617,16 @@ A title does nothing but look good. Each is worn by the character who earned it.
 | *name* the Beastlord | Find every rare mount |
 | *name* the Diplomat | Become Exalted with 10 factions |
 | *name* the Exalted | Become Exalted with 20 factions |
-| Ambassador *name* | Become Exalted with every city |
+| Ambassador *name* | Become Exalted with each of your side's cities |
 | *name* the Argent Champion | Become Exalted with the Argent Dawn and the Argent Crusade |
 | *name*, Guardian of Cenarius | Become Exalted with the Cenarion Circle and the Cenarion Expeditioners |
-| *name* of Stormwind | Become Exalted with Stormwind |
-| *name* of Ironforge | Become Exalted with Ironforge |
-| *name* of the Gnomeregan Exiles | Become Exalted with the Gnomeregan Exiles |
-| *name* of Darnassus | Become Exalted with Darnassus |
-| *name* of Orgrimmar | Become Exalted with Orgrimmar |
-| *name* of Thunder Bluff | Become Exalted with Thunder Bluff |
-| *name* of the Under City | Become Exalted with the Under City |
+| *name* of Stormwind | Become Exalted with Stormwind (the Alliance only) |
+| *name* of Ironforge | Become Exalted with Ironforge (the Alliance only) |
+| *name* of the Gnomeregan Exiles | Become Exalted with the Gnomeregan Exiles (the Alliance only) |
+| *name* of Darnassus | Become Exalted with Darnassus (the Alliance only) |
+| *name* of Orgrimmar | Become Exalted with Orgrimmar (the Horde only) |
+| *name* of Thunder Bluff | Become Exalted with Thunder Bluff (the Horde only) |
+| *name* of the Under City | Become Exalted with the Under City (the Horde only) |
 | *name* of the League of Arathy | Become Exalted with the League of Arathy (the Alliance only) |
 | *name* of the Stormpike Guard | Become Exalted with the Stormpike Guard (the Alliance only) |
 | *name* of the Wildhammers | Become Exalted with the Wildhammers (the Alliance only) |
@@ -3650,7 +3654,7 @@ A title does nothing but look good. Each is worn by the character who earned it.
 | *name* of the Ashtongue Sworn | Become Exalted with the Ashtongue Sworn |
 | *name* of the Shattered Sun | Become Exalted with the Shattered Sun |
 | *name* of the Valiant Expedition | Become Exalted with the Valiant Expedition (the Alliance only) |
-| *name* of the Explorers' Guild | Become Exalted with the Explorers' Guild |
+| *name* of the Explorers' Guild | Become Exalted with the Explorers' Guild (the Alliance only) |
 | *name* of the Wyrmrest Pact | Become Exalted with the Wyrmrest Pact |
 | *name* of the Kirin Tor | Become Exalted with the Kirin Tor |
 | *name* of the Argent Crusade | Become Exalted with the Argent Crusade |

@@ -78,3 +78,5 @@ From three or more large WoW pictures of every race, men and women (Steve: "Chec
 | Tauren | Pad nose high under blue eyes, heavy brow, ring, leaf-shaped ears | Softer face, lashes, wide pad nose, leaf-shaped ears |
 
 What isn't on the painted face is put right as the model loads (`src/ui/faces.ts`): the elves' long brows (`longBrow`), Gnomes' ears (`roundEar`), Tauren ears and a twisted tusk or horn (`mend`: the sound one mirrored). A mob that is all one mesh keeps its own of these.
+
+After Steve's look (2026-12-28): eyes lie along the slope of the face and never stand out from it (`ball`, `sit`, `looks.py`); men's features sit higher, their brows and moustaches with them (`LOWER`, `lift`); a Troll's face is drawn up below the eyes (`short`), his tusks with it, mobs' too (`drawnUp`); a Draenei man's tendrils start inside his jaw, with a gold band close under it (`tendrils`; `roots`: the jaw swells to meet them); a Tauren man's ring goes from one nostril to the other (`noseRing`; a mob's is moved up).

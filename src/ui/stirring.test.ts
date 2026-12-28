@@ -29,12 +29,18 @@ test('every kind of cape blows', async () => {
   for (const file of ['wear/cloth4', 'wear/leather3_tauren', 'wear/plate8', 'tiers/knight2_tauren', 'tiers/mage3', 'tiers/paladin4', 'tiers/dreadknight9']) {
     let capes = 0;
     for (const n of (await io.read(`public/models/${file}.glb`)).getRoot().listNodes()) if (n.getSkin() && /chest$/.test(n.getName())) for (const p of n.getMesh()?.listPrimitives() ?? []) {
-      const m = new THREE.SkinnedMesh(geometry(p).setAttribute('skinIndex', attr(p, 'JOINTS_0', 4)).setAttribute('skinWeight', attr(p, 'WEIGHTS_0', 4)), new THREE.MeshLambertMaterial());
+      const m = new THREE.SkinnedMesh(geometry(p).setAttribute('skinIndex', attr(p, 'JOINTS_0', 4)).setAttribute('skinWeight', attr(p, 'WEIGHTS_0', 4)).setAttribute('normal', attr(p, 'NORMAL', 3)), new THREE.MeshLambertMaterial());
       m.skeleton = new THREE.Skeleton(n.getSkin()!.listJoints().map(j => Object.assign(new THREE.Bone(), { name: j.getName() })));
       cloaked(new THREE.Group(), m); if (m.geometry.attributes.aCape) capes++;
+      if (m.geometry.attributes.aCape) { const a = m.geometry.attributes.aCape, ix = m.geometry.index!; let cut = 0; for (let i = 0; i < ix.count; i += 3) if (a.getX(ix.getX(i)) > 0.5) cut++; expect(cut, `${file}: cut fine enough to fold`).toBeGreaterThan(400); }
     }
     expect(capes, file).toBe(1);
   }
+});
+
+test('a back plate is no cape', () => {
+  const sheet = () => new THREE.BoxGeometry(1, 2, 0.1, 6, 6, 1), of = (name: string) => { const m = new THREE.Mesh(sheet(), new THREE.MeshLambertMaterial({ name })); cloaked(new THREE.Group(), m); return !!m.geometry.attributes.aCape; };
+  expect(of('plate_7_metal')).toBe(false); expect(of('plate_7')).toBe(true);
 });
 
 test('what a blow took stays a moment, then drains', () => {

@@ -4,6 +4,13 @@
 export interface LogDay { /** London's date, as 2026-12-27. */ day: string; lines: string[] }
 
 export const CHANGE_LOG: LogDay[] = [
+  { day: '2026-12-28', lines: [
+    'Ragefire Chasm is now Horde only, The Stockade Alliance only, and so are city reputations',
+    'Capes fold and ripple as you run',
+    'Dungeons show their whole map, and exploring them no longer counts towards completing one',
+    'Quests send you to your trainer only after four levels without a visit',
+    'Big hits rock mobs where they stand instead of pushing them out of reach',
+  ] },
   { day: '2026-12-27', lines: [
     'Detailed faces and hair for all races, helms and plate reshaped to fit, grander level ups',
     'Every zone levels with you through a range; mobs patrol, fan out round you and hit harder',

@@ -7,7 +7,8 @@ import { newborn } from './roster';
 import { ENEMY_NAMES, type EnemyType } from '../engine/tuning';
 import { ZONES } from '../engine/world';
 import { MAPS, hasQuests, isRift } from '../engine/maps';
-import { ROAD } from '../engine/rifts';
+import { ROAD, roadOf } from '../engine/rifts';
+import { offLimits } from '../engine/maps/pact';
 import { GUARDIANS, GUARDIAN_IDS, guardianIn } from '../engine/guardians';
 import { ZONE_RARES } from '../engine/rares';
 import { ARMOUR_SLOTS, CLASSES, SETS, epicItem, type Item } from '../engine/loot';
@@ -107,6 +108,17 @@ describe('achievements', () => {
   it('count a dungeon, and how far along the road', () => {
     const z = ZONES.find(z => isRift(z) && !MAPS[z].raid)!, p = at({ cleanZones: { [z]: 1 }, riftZones: { [z]: 1, [ROAD[30].id]: 1 }, dungeons: 1 });
     expect(['cleanrifts-in-dungeons', 'cleanrifts-all', 'dungeons50', 'road10'].map(id => progressOf(ACHIEVEMENTS.find(a => a.id === id)!, p))).toEqual([1, 1, 1, 2]);
+  });
+  it('ask nobody for a place their side never goes to, and each can still be earned (Steve 2026-12-28)', () => {
+    for (const side of ['alliance', 'horde'] as const) {
+      const his = achievementsOf('knight', side), shut = ZONES.filter(z => offLimits(z, side));
+      expect(shut).toContain(side === 'horde' ? 'stockade' : 'ragefire');
+      for (const z of shut) for (const id of [`explore-${z}`, `zonequests-${z}`, `rares-${z}`, `boss-${guardianIn(z)}`]) expect(his.some(a => a.id === id), id).toBe(false);
+      const parts = (id: string) => his.find(a => a.id === id)!.parts!({ stats: emptyStats(), level: 60, worn: {}, side }).map(x => x.name);
+      expect(parts('pets-all').length).toBe(COMPANION_IDS.length - (side === 'horde' ? 5 : 4)); expect(parts('bestiary').includes('Kolkar Mauler')).toBe(side === 'horde'); expect(parts('bestiary').includes('Harvest Watcher')).toBe(side === 'alliance');
+      const road = roadOf(side).map(st => st.id), p: Progress = { stats: { ...emptyStats(), riftZones: Object.fromEntries(road.map(id => [id, 1])), cleanZones: Object.fromEntries(roadOf(side).map(st => [st.zone, 1])), explored: Object.fromEntries(ZONES.filter(z => !shut.includes(z)).map(z => [z, 1])) }, level: 60, worn: {}, side, reps: Object.fromEntries(repsOf(side).map(id => [id, REP_MAX])) };
+      const got = newlyEarned(p).map(a => a.id); expect(got).toEqual(expect.arrayContaining(['road-all', 'cleanrifts-all', 'explore-all', 'exalted-cities', ...repsOf(side).map(id => `exalted-${id}`)]));
+    }
   });
   it('come in the order you meet them: by level, then the raids, Outland and Northrend', () => {
     expect([...IN_ORDER].sort()).toEqual([...ZONES].sort());

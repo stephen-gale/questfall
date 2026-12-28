@@ -6,6 +6,7 @@
 // calls it a rift.) Where you step out and what stands in your way: packs.ts.
 import { hasSet, TIER_NAMES, type ClassId, type SetTier } from './loot';
 import { isRift } from './maps';
+import { closedTo, type Faction } from './sides';
 import { isBoss, PASSIVE, RIFT, RIFT_LOOT, ZONE_LEVEL, type EnemyType } from './tuning';
 import { ZONES, type WildKind, type ZoneKind } from './world';
 
@@ -44,18 +45,25 @@ export const ROAD: readonly Step[] = [
     level: set === 0 ? ZONE_LEVEL[k as WildKind] : RIFT.level, hard: hardness(set, i, places.length),
   }))).filter(st => (ZONES as string[]).includes(st.zone) && ORDER.slice(0, st.set!).every(ps => ps.some(k => (ZONES as string[]).includes(k)))), // (a set waits till each before it has a place: nobody could be dressed for it)
 ];
+/** The road as a side walks it: without the dungeon in the other's capital. */
+export const roadOf = (side?: Faction): readonly Step[] => side ? ROADS[side] : ROAD;
+const ROADS: Record<Faction, readonly Step[]> = { alliance: ROAD.filter(st => !closedTo(st.zone, 'alliance')), horde: ROAD.filter(st => !closedTo(st.zone, 'horde')) };
 const AT = new Map(ROAD.map((st, i) => [st.id, i]));
 export const stepOf = (id: string | undefined): Step | undefined => ROAD[AT.get(id ?? '') ?? -1];
 /** What a step's called beside its place: the tier whose set it leaves your class, or, the second time round and none for you, that it's harder. */
 export const stepTier = (st: Step, cls: ClassId): string | null => st.set !== null && hasSet(cls, st.set) ? `Tier ${TIER_NAMES[st.set]}` : st.id.endsWith('+') ? 'Harder' : null;
-/** Whether a step is open: from its level, once the one before it's been beaten (or it has, or it's no further than `road`, what a
+/** The step before one, on a side's road. */
+export const stepBefore = (id: string, side: Faction): Step | undefined => { const road = ROADS[side]; return road[road.findIndex(st => st.id === id) - 1]; };
+/** Whether a step is open to a side: from its level, once the one before it's been beaten (or it has, or it's no further than `road`, what a
  *  character from before the road had reached). */
-export const stepOpen = (level: number, recent: { rifts?: string[]; road?: string }, id: string): boolean => {
-  const i = AT.get(id) ?? -1, done = recent.rifts ?? [];
-  return i >= 0 && level >= ROAD[i].level && (i === 0 || done.includes(id) || done.includes(ROAD[i - 1].id) || i <= (AT.get(recent.road ?? '') ?? -1));
+export const stepOpen = (level: number, recent: { rifts?: string[]; road?: string }, id: string, side: Faction): boolean => {
+  const st = stepOf(id), done = recent.rifts ?? [];
+  if (!st || closedTo(st.zone, side) || level < st.level) return false;
+  const last = stepBefore(id, side);
+  return !last || done.includes(id) || done.includes(last.id) || AT.get(id)! <= (AT.get(recent.road ?? '') ?? -1);
 };
 /** How many are open: more than when you last looked, and the Meeting Stone glows (Steve 2026-12-24). */
-export const stepsOpen = (level: number, recent: { rifts?: string[]; road?: string }) => ROAD.filter(st => stepOpen(level, recent, st.id)).length;
+export const stepsOpen = (level: number, recent: { rifts?: string[]; road?: string }, side: Faction) => ROADS[side].filter(st => stepOpen(level, recent, st.id, side)).length;
 /** The furthest step a character from before the road had open: by level every one of the old world's dungeons, and by the hardest
  *  Nether Rift completed the places as hard. */
 export const roadReached = (level: number, bestRift = 0): string => ROAD.filter(st => st.level <= level && (st.hard <= 1 || (bestRift > 0 && st.hard <= bestRift + 9))).pop()?.id ?? '';

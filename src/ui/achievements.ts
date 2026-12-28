@@ -10,13 +10,13 @@
 import { GARRISON, GARRISON_TYPES, isGarrison, sideHeld } from '../engine/garrison';
 import { isRival, RIVAL_TYPES } from '../engine/rivals';
 import { GUARDIANS, GUARDIAN_IDS, guardianIn, type GuardianId } from '../engine/guardians';
-import { EXALTED, REP_IDS, REP_MAX, pointsWith, repOf, standingWith, inWords, type RepId } from '../engine/reputation';
+import { EXALTED, REP_MAX, pointsWith, repOf, repsOf, standingWith, inWords, type RepId } from '../engine/reputation';
 import type { Recent } from '../engine/types';
 import { SHARED, REPUTATION, RIVAL, BAG, BOSSES, ENEMY_NAMES, VARIANTS, ZONE_LEVEL, type EnemyType } from '../engine/tuning';
 import { ZONES, type ZoneKind } from '../engine/world';
-import { ROAD, stepOf, stepTier } from '../engine/rifts';
+import { ROAD, roadOf, stepOf, stepTier } from '../engine/rifts';
 import { MAPS, WORLD_AT, hasQuests, isRift, mapOf } from '../engine/maps';
-import { questsFor } from '../engine/maps/pact';
+import { offLimits, questsFor } from '../engine/maps/pact';
 import { WAKING, barred } from '../engine/risen';
 import type { Faction } from '../engine/sides';
 import { FAR, type FarZone } from '../engine/maps/continents';
@@ -164,8 +164,12 @@ const THOUSANDS: Record<string, string> = { beasts: 'Apex Predator', undead: 'Gr
 /** Every achievement as a class has them: its own sets' only, and the harder dungeons called by their tier only if it has a set of it. */
 function build(cls: ClassId, side?: Faction): Achievement[] {
   const tiers = tiersOf(cls);
-  // (Without the zone only Death Knights go to.)
-  const inOrder = IN_ORDER.filter(z => !barred(z, cls)), regions = REGIONS.map(r => ({ ...r, zones: r.zones.filter(z => !barred(z, cls)) }));
+  // (Without the zone only Death Knights go to, nor where his side never does.)
+  const goes = (z: ZoneKind) => !barred(z, cls) && !offLimits(z, side), inOrder = IN_ORDER.filter(goes), regions = REGIONS.map(r => ({ ...r, zones: r.zones.filter(goes) })), road = roadOf(side);
+  // (Nor for what's found only where he never goes: a companion's or mount's zones, a kind of mob's.)
+  const findable = (d: { zones?: readonly string[] } | undefined) => !d?.zones || d.zones.some(z => goes(z as ZoneKind));
+  const lives = (z: ZoneKind) => [...MAPS[z as keyof typeof MAPS].pockets.map(p => p[0]), ...(ZONE_RARES[z] ?? []).map(rareType)];
+  const near = new Set<EnemyType>(inOrder.flatMap(lives)), far = new Set<EnemyType>(IN_ORDER.filter(z => !goes(z)).flatMap(lives).filter(t => !near.has(t)));
   const a: Achievement[] = [];
   const add = (cat: CategoryId, id: string, name: string, line: string, goal: number, have: (p: Progress) => number, points?: number) => a.push({ id, cat, name, line, goal, have, ...(points ? { points } : {}) });
   /** One for all of a list of things. */
@@ -238,9 +242,9 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   // Dungeons and raids: how far along the road, how many, then every place of each region without falling. (Completing each is
   // defeating its boss, counted there.)
   counts('rifts', 'dungeons', [[50, 'Dungeon Crawler'], [200, 'Set in Stone', 25], [500, 'Part of the Furniture', 50]], n => `Complete ${n} dungeons and raids`, p => p.stats.dungeons ?? 0);
-  const passed = (p: Progress) => ROAD.filter(st => st.id in (p.stats.riftZones ?? {})).length;
-  for (const n of [10, 20, 30, 40, 50, 60, 70, 80]) if (n < ROAD.length) add('rifts', `road${n}`, `${n} Down the Road`, `Complete ${n} different dungeons and raids at the Meeting Stone`, n, passed, n < 30 ? 10 : n < 60 ? 25 : 50);
-  every('rifts', 'road-all', 'The End of the Road', `Complete every dungeon and raid at the Meeting Stone, ${hasSet(cls, 1) ? 'Tier 0.5' : 'the harder ones'} and all`, ROAD.map(st => st.id), id => label(stepOf(id)!.zone) + (id.endsWith('+') ? ` (${stepTier(stepOf(id)!, cls)})` : ''), (p, id) => id in (p.stats.riftZones ?? {}), 100);
+  const passed = (p: Progress) => road.filter(st => st.id in (p.stats.riftZones ?? {})).length;
+  for (const n of [10, 20, 30, 40, 50, 60, 70, 80]) if (n < road.length) add('rifts', `road${n}`, `${n} Down the Road`, `Complete ${n} different dungeons and raids at the Meeting Stone`, n, passed, n < 30 ? 10 : n < 60 ? 25 : 50);
+  every('rifts', 'road-all', 'The End of the Road', `Complete every dungeon and raid at the Meeting Stone, ${hasSet(cls, 1) ? 'Tier 0.5' : 'the harder ones'} and all`, road.map(st => st.id), id => label(stepOf(id)!.zone) + (id.endsWith('+') ? ` (${stepTier(stepOf(id)!, cls)})` : ''), (p, id) => id in (p.stats.riftZones ?? {}), 100);
   const unscathed = (p: Progress, z: ZoneKind) => z in (p.stats.cleanZones ?? {});
   for (const r of regions) if (r.zones.some(isRift)) every('rifts', `cleanrifts-in-${r.id}`, `Unscathed in ${r.of}`, `Complete every ${r.each} without falling`, r.zones.filter(isRift), label, unscathed, 50);
   every('rifts', 'cleanrifts-all', 'Dungeon Master', 'Complete every dungeon and raid without falling', inOrder.filter(isRift), label, unscathed, 100);
@@ -249,7 +253,7 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   counts('slayer', 'kills', [[10000, '10,000 Kills'], [50000, '50,000 Kills', 25], [100000, '100,000 Kills', 50]], n => `Defeat ${num(n)} enemies`, p => p.stats.enemiesDefeated);
   const families = FAMILIES.filter(f => f.types.some(t => FOES_MET.includes(t))).sort((a, b) => +!!THOUSANDS[b.id] - +!!THOUSANDS[a.id]); // (the big ones first)
   every('slayer', 'families-all', 'Enemy of Everyone', 'Defeat 100 of every family of foe', families, f => f.plural[0].toUpperCase() + f.plural.slice(1), (p, f) => kills(p, f.types) >= 100, 50);
-  every('slayer', 'bestiary', 'Bestiary', 'Defeat one of every kind of foe', FOES_MET.filter(t => !side || !isGarrison(t) || sideHeld(GARRISON[t].people) !== side), // (his own side's guards are no foes of his)
+  every('slayer', 'bestiary', 'Bestiary', 'Defeat one of every kind of foe', FOES_MET.filter(t => !far.has(t) && (!side || !isGarrison(t) || sideHeld(GARRISON[t].people) !== side)), // (his own side's guards are no foes of his)
     t => ENEMY_NAMES[t], (p, t) => !!p.stats.kills[t], 50);
   for (const f of families) if (THOUSANDS[f.id]) add('slayer', `thousand-${f.id}`, THOUSANDS[f.id], `Defeat 1,000 ${f.plural}`, 1000, p => kills(p, f.types), 25);
 
@@ -266,16 +270,16 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   counts('combat', 'camps', [[2500, 'Scorched Earth', 25]], n => `Clear ${num(n)} camps`, p => p.stats.campsCleared);
   if (RIVAL.on) for (const n of [1, 10, 50]) add('combat', `honour${n}`, n === 1 ? 'An Honourable Kill' : `${n} Honourable Kills`, `Defeat ${n === 1 ? 'a rival adventurer' : `${n} rival adventurers`}`, n, p => kills(p, RIVAL_TYPES));
 
-  // Reputations, while they're in the game (REPUTATION.on): how many Exalted, then each. Only those both sides know: the rest are one side's.
+  // Reputations, while they're in the game (REPUTATION.on): how many Exalted, then each his side knows.
   if (REPUTATION.on) {
-    const both = REP_IDS.filter(id => !repOf(id).side), exalted = (p: Progress, id: RepId) => standingWith(p, id) === EXALTED;
-    counts('character', 'exalted', [[1, 'Friends in High Places'], [5, 'Well Connected', 25], [10, 'Everybody\u2019s Friend', 25], [20, 'The Diplomatic Service', 50]], n => n === 1 ? 'Become Exalted with a faction' : `Become Exalted with ${n} factions`, p => REP_IDS.filter(id => exalted(p, id)).length);
+    const known = repsOf(side ?? 'alliance'), exalted = (p: Progress, id: RepId) => standingWith(p, id) === EXALTED;
+    counts('character', 'exalted', [[1, 'Friends in High Places'], [5, 'Well Connected', 25], [10, 'Everybody\u2019s Friend', 25], [20, 'The Diplomatic Service', 50]], n => n === 1 ? 'Become Exalted with a faction' : `Become Exalted with ${n} factions`, p => known.filter(id => exalted(p, id)).length);
     // (WoW's own for several together, each with its title: titles.ts)
     const all = (id: string, name: string, line: string, reps: RepId[], points: number) => every('character', id, name, line, reps, r => repOf(r).name, exalted, points);
-    all('exalted-cities', 'Ambassador', 'Become Exalted with every city', ['kingsreach', 'ironforge', 'gnomeregan', 'darnassus', 'orgrimmar', 'thunderbluff', 'undercity'], 50);
+    all('exalted-cities', 'Ambassador', 'Become Exalted with each of your side\u2019s cities', side === 'horde' ? ['orgrimmar', 'thunderbluff', 'undercity', 'silvermoon', 'darkspear'] : ['kingsreach', 'ironforge', 'gnomeregan', 'darnassus', 'exodar'], 50);
     all('exalted-argent', 'The Argent Champion', 'Become Exalted with the Argent Dawn and the Argent Crusade', ['argentdawn', 'argentcrusade'], 50);
     all('exalted-cenarios', 'Guardian of Cenarius', 'Become Exalted with the Cenarion Circle and the Cenarion Expeditioners', ['cenarion', 'expedition'], 50);
-    for (const id of both) add('character', `exalted-${id}`, repOf(id).name, `Become Exalted with ${inWords(id)}`, REP_MAX, p => pointsWith(p, id), 25);
+    for (const id of known) add('character', `exalted-${id}`, repOf(id).name, `Become Exalted with ${inWords(id)}`, REP_MAX, p => pointsWith(p, id), 25);
   }
 
   // Loot.
@@ -300,8 +304,8 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   tiers.forEach(t => every('collections', `set${t}`, `Tier ${TIER_NAMES[t]}`, `Find all eight pieces of your class\u2019s Tier ${TIER_NAMES[t]} set`, ARMOUR_SLOTS, sl => SLOT_NAMES[sl], (p, sl) => !!p.looks?.includes(`${sl}:t${t}`), t < 1 ? 10 : t < 6 ? 25 : 50));
   every('collections', 'sets-all', 'Best Dressed', 'Find every piece of every one of your class\u2019s sets', tiers, t => `Tier ${TIER_NAMES[t]}`, setDone, 100);
   counts('collections', 'pets', [[1, 'Loyal Friend'], [5, 'Little Pack'], [15, 'Menagerie', 25], [30, 'Pied Piper', 50]], n => n === 1 ? 'Find a companion' : `Find ${n} companions`, p => p.pets?.length ?? 0);
-  every('collections', 'pets-all', 'One of Everything', 'Find every companion', COMPANION_IDS, id => COMPANIONS[id].name, (p, id) => !!p.pets?.includes(id), 100);
-  const has = (p: Progress, id: MountId) => !!p.mounts?.includes(id), found = MOUNT_IDS.filter(id => mountDef(id).from), sold = MOUNT_IDS.filter(id => !mountDef(id).from);
+  every('collections', 'pets-all', 'One of Everything', 'Find every companion', COMPANION_IDS.filter(id => findable(COMPANIONS[id])), id => COMPANIONS[id].name, (p, id) => !!p.pets?.includes(id), 100);
+  const has = (p: Progress, id: MountId) => !!p.mounts?.includes(id), found = MOUNT_IDS.filter(id => mountDef(id).from && findable(mountDef(id).from)), sold = MOUNT_IDS.filter(id => !mountDef(id).from);
   counts('collections', 'mounts', [[10, 'Stable Hand'], [25, 'Stable Master', 25]], n => `Own ${n} mounts`, p => p.mounts?.length ?? 0);
   every('collections', 'mount-kinds', 'Horses for Courses', 'Own one of every kind of mount the market sells', KIND_ORDER.filter(k => sold.some(id => mountDef(id).kind === k)), k => KIND_NAMES[k] ?? k, (p, k) => sold.some(id => mountDef(id).kind === k && has(p, id)), 25);
   every('collections', 'mounts-sold', 'Bought the Lot', 'Own every mount the market sells', sold, id => mountDef(id).name, has, 50);
