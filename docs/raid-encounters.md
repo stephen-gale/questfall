@@ -51,12 +51,12 @@ You're on your side's ship, The Skybreaker or Orgrim's Hammer, and the other lie
 | Who | Stands on | Moves |
 |---|---|---|
 | Kor'kron Reaver | the players' Orc, as the Horde's guards | none of his own |
-| Kor'kron Sergeant | the players' Orc, as the Horde's guards | Bladestorm, Wounding Strike |
+| Kor'kron Sergeant | the players' Tauren, as the Horde's guards | Bladestorm, Wounding Strike |
 | Kor'kron Axethrower | our axe-throwing Troll | none of his own |
 | Kor'kron Battle-Mage | our Blood Elf mage | Below Zero |
 | High Overlord Saurfang | the players' Orc, in his own plate | Cleave, Rending Throw, Battle Fury |
 | Skybreaker Marine | the players' Human, as the Alliance's guards | none of his own |
-| Skybreaker Sergeant | the players' Human, as the Alliance's guards | Bladestorm, Wounding Strike |
+| Skybreaker Sergeant | the players' Human, as the Alliance's guards, in gilt plate | Bladestorm, Wounding Strike |
 | Skybreaker Rifleman | our Dwarf rifleman | none of his own |
 | Skybreaker Sorcerer | our Gnome mage | Below Zero |
 | Muradin Bronzebeard | the players' Dwarf, in his own plate (`scripts/blender/raidmen.py`) | Cleave, Rending Throw, Battle Fury |
@@ -69,10 +69,10 @@ She's found with half her health and never hurt. Whoever comes for her and is sl
 
 | Who | Stands on | Moves |
 |---|---|---|
-| Risen Archmage | our skeletal mage | Frostbolt Volley, Column of Frost |
+| Risen Archmage | our lich, in purple | Frostbolt Volley, Column of Frost |
 | Suppresser | our geist | none of his own |
-| Blistering Zombie | our zombie | Acid Burst |
-| Blazing Skeleton | our skeleton | Fireball, Lay Waste |
+| Blistering Zombie | our vargul, green and blistered | Acid Burst |
+| Blazing Skeleton | our skeletal mage, in his plate and red skirts | Fireball, Lay Waste |
 | Gluttonous Abomination | our abomination | Gut Spray |
 | Rot Worm | our grub | none of his own |
 
@@ -85,3 +85,12 @@ An ordinary boss, the fourth of the Edge of Madness: Forked Lightning, Lightning
 ## The pictures
 
 From WoW's wiki, looked at large; none are kept here. Wushoolay: display 15269 (not `Wushoolay.jpg`, another troll's). Champions: each one's own. The ships: Skybreaker deck.jpg, Skybreaker-sideview.jpg, Orgrim's Hammer ICC.jpg, Orgrim's Hammer cannons.jpg, Icecrown Gunship Battle.jpg. Muradin: display 30508. Valithria: Valithria Dreamwalker dragon.jpg, Valithria Dreamwalker.png, display 30318; those who come for her: displays 7919, 22773, 25592, 22124, 7858.
+
+## Set beside them (2026-12-28)
+
+Fifty entries listed, all fifty pictured, all in the game. Drawn one by one with `__foe('<name>')` (`src/bossIcons.ts`, `bosses.html`) and looked at beside WoW's. What strays, and why:
+
+- **The Horde's champions** wear the same Tier 9 as the Alliance's. WoW gave the Horde a Tier 9 of its own (dark, spiked, with red); ours has one look a tier.
+- **The enhancement Shamans** hold a staff, where WoW's have a weapon in each hand: our Shamans' figure holds only staves.
+- **The shadow Priests** aren't in their dark see-through form, nor the gunships' troll and dwarf in their WoW armour: they're our guards, as they stand in the zones.
+- **The Blistering Zombie** has a vargul's axe, and no boils standing off his back.
