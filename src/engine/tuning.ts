@@ -410,7 +410,7 @@ export const ABILITIES = {
   rend: { name: 'Rend', level: 4, rage: 10, ticks: 4, every: 1, damage: 0.4 }, // a bleed: each tick
   sunder: { name: 'Sunder Armor', level: 14, rage: 0, bonus: 0.04, stacks: 5, time: 20 }, // a passive: each Heroic Strike has its target take +bonus more damage, up to `stacks` times over, for `time` seconds from the last (Steve 2026-12-27: something to build up on bosses)
   overpower: { name: 'Overpower', level: 12, rage: 0, damage: 1.6, crit: 0.25 }, // after a target dodges or parries
-  thunderclap: { name: 'Thunder Clap', level: 6, rage: 20, cooldown: 4, radius: 5, damage: 1.8, slow: 10 }, // slow: seconds of slowed attacks
+  thunderclap: { name: 'Thunder Clap', level: 6, rage: 20, cooldown: 4, radius: 5, damage: 2.5, slow: 10 }, // slow: seconds of slowed attacks
   execute: { name: 'Execute', level: 34, rage: 0, below: 0.2, damage: 3 }, // a target under 20% health
   // The Archer's (Focus for rage): all ranged (no melee moves or weapons). Shots are instant (no stopping), at her target
   // anywhere in Auto Shot's range; each `damage` is in normal shots (an ability's unit).
@@ -468,11 +468,11 @@ export const ABILITIES = {
   // The Paladin's (Mana; each as its Warrior twin).
   hammerjustice: { name: 'Hammer of Justice', level: 1, rage: -GIVES }, // as Charge, thrown (no rush): a stun and Mana
   judgement: { name: 'Judgement', level: 2, rage: 15 }, // as Heroic Strike
-  sealcommand: { name: 'Seal of Command', level: 6, rage: 20, more: 1.4 }, // as Cleave
-  consecration: { name: 'Consecration', level: 4, rage: 10 }, // as Rend: holy ground under his target
+  sealcommand: { name: 'Seal of Command', level: 6, rage: 20, more: 1.6 }, // as Cleave
+  consecration: { name: 'Consecration', level: 4, rage: 10, more: 1.4 }, // as Rend: holy ground under his target
   crusader: { name: 'Judgement of the Crusader', level: 14, rage: 0 }, // a passive, as Sunder Armor: Judgement's target takes more
   reckoning: { name: 'Reckoning', level: 12, rage: 0 }, // as Overpower
-  holywrath: { name: 'Holy Wrath', level: 26, rage: 20, more: 1.25 }, // as Thunder Clap
+  holywrath: { name: 'Holy Wrath', level: 26, rage: 20, more: 1.45 }, // as Thunder Clap
   hammerwrath: { name: 'Hammer of Wrath', level: 34, rage: 0 }, // as Execute
   // The Shaman's (Mana; each as its Hunter twin).
   frostshock: { name: 'Frost Shock', level: 1, rage: -GIVES }, // as Concussive Shot
@@ -1658,7 +1658,7 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
 export const RIFT = { level: 60, xp: 0.3, pack: 8, rare: 10, passive: 1, raid: 0.5, boss: 25, side: 0.45, last: 0.75, half: 2, halfTo: 7, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, packs: [18, 24, 45], beside: 12, bare: 14, notice: 12, clear: 13, tents: 3, inside: 80, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
 /** The classes against a dungeon's or raid's bosses: how many times as hard each hits them (its pet and bleeds too), and is hit by them.
  *  The boss's escort and helpers count as him. Each gates the next. (Hunter and Shaman had bonuses here, and the Mage a bigger one, until the bot playtest of 2026-12-25: they never lost.) */
-export const BOSS_CLASS: Partial<Record<import('./loot').ClassId, { dealt?: number; taken?: number }>> = { mage: { dealt: 1.2, taken: 0.8 }, warlock: { dealt: 1.1, taken: 0.9 }, priest: { dealt: 0.8, taken: 1.4 } };
+export const BOSS_CLASS: Partial<Record<import('./loot').ClassId | 'cat', { dealt?: number; taken?: number }>> = { mage: { dealt: 0.95, taken: 0.8 }, warlock: { dealt: 1.1, taken: 0.9 }, priest: { dealt: 1.2, taken: 1.4 }, paladin: { dealt: 1.2 }, dreadknight: { dealt: 1.25 }, cat: { dealt: 0.8 } };
 /** What a dungeon's bosses leave (Steve 2026-12-24: "Dungeons 1-59, final boss drops an epic. Sub bosses drop a rare. Dungeons 60+, final boss
  *  drops a token and set piece, sub bosses drop a non set epic"), always: the piece any of its set's, had already or not ("like in wow. Makes it
  *  that much sweeter the right piece drops"), and Tier 0's places the same ("anything with a set piece should drop from the final boss. Other bosses a standalone

@@ -12,7 +12,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Ability icons made like WoW\'s; patrols stroll, big hits rock mobs, what\'s ending shakes',
     'Ragefire Chasm is now Horde only, The Stockade Alliance only, and so are city reputations',
     'Flight masters stand where WoW\'s do, trainers nag less, and dungeons show all their map',
-    'Blade Flurry, Cleave and the like hit far harder; procs pop up in a second arc',
+    'Multi-target moves hit far harder, classes are more even; procs pop up in a second arc',
   ] },
   { day: '2026-12-27', lines: [
     'Helms and plate reshaped to fit, a new Battlegear of Wrath helm, and a grander level up',
